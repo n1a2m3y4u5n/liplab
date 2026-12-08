@@ -35,7 +35,7 @@ export function Sparkline({ points, domain, band, height = 72, threshold, xLabel
   const last = pts[pts.length - 1];
   const maxN = Math.max(1, ...pts.map((p) => p.n ?? 1));
   return (
-    <div ref={ref} className={css.spark}>
+    <div ref={ref} className={css.spark} style={{ height }}>
       <svg width={w} height={height} viewBox={`0 0 ${w} ${height}`} role="img" aria-label={label}>
         {[0, 0.5, 1].map((g) => (
           <g key={g}>

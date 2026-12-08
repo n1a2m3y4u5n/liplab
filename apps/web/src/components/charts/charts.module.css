@@ -57,8 +57,10 @@
 .talkers i[data-on] { color: var(--paper); background: var(--ink-2); box-shadow: none; }
 
 /* ── sparkline ─────────────────────────────────────────── */
-.spark { width: 100%; min-width: 0; }
-.spark svg { overflow: visible; }
+/* The svg sits out of flow so it never props its cell open: the box takes the width the layout gives it (a table
+   cell on a phone included), and the measured width follows. In flow, a 260px first measure kept the cell at 260. */
+.spark { width: 100%; min-width: 0; position: relative; }
+.spark svg { overflow: visible; position: absolute; inset: 0 auto auto 0; }
 .sparkLine { stroke: var(--ink-2); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
 .sparkEnd { font-family: var(--font-mono); font-size: var(--fs-xs); fill: var(--ink); font-weight: 600; }
 
