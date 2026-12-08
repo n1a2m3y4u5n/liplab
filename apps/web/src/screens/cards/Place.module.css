@@ -81,7 +81,11 @@
   .bars { gap: var(--s-4); }
 }
 
+.bar[data-empty] .barName { color: var(--ink-3); font-weight: var(--fw-medium); }
+.bar[data-empty] .track { background: transparent; border: 1px dashed var(--hairline-strong); }
+.bar[data-empty] .barVal { color: var(--ink-3); }
 .live { min-height: 3.5rem; }
+.live:empty { min-height: 0; } /* nothing to say yet: no hole above the button */
 .measuring { display: grid; gap: var(--s-2); }
 .trace { width: 100%; height: 48px; display: block; background: var(--paper-2); border-radius: var(--r-md); }
 .trace polyline { fill: none; stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }

@@ -170,6 +170,18 @@ function Seats() {
       {spots.length === 0 && !busy && (
         <p className={css.lead}>앉을 만한 자리에서 한 곳씩 5초 동안 재요. 두 곳 이상 재면 어디가 더 조용한지 알려 줘요.</p>
       )}
+      {spots.length === 0 && !busy && (
+        // the empty instrument: where the seats will line up, so the result has a place before the first take
+        <ol className={css.bars} aria-hidden>
+          {Array.from({ length: MAX_SPOTS }, (_, i) => (
+            <li key={i} className={css.bar} data-empty>
+              <span className={css.barName}>{`자리 ${i + 1}`}</span>
+              <span className={css.track} />
+              <span className={`${css.barVal} mono`}>—</span>
+            </li>
+          ))}
+        </ol>
+      )}
       {ranked.length > 0 && (
         <ol className={css.bars} aria-label="자리별 소음, 가장 조용한 자리 기준">
           {ranked.map((s, i) => {
@@ -194,7 +206,7 @@ function Seats() {
           })}
         </ol>
       )}
-      {ranked.length > 1 && (
+      {(ranked.length > 1 || (spots.length === 0 && !busy)) && (
         <div className={css.axis} aria-hidden>
           <span className={css.axisTrack}>
             {[0, 3, 6, 10].map((d) => <i key={d} style={{ left: `${(d / SCALE_DB) * 100}%` }}>{d === 0 ? '0' : `+${d}`}</i>)}
