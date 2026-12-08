@@ -21,8 +21,26 @@ for (const [path, heading] of ROUTES) {
   test(`renders ${path}`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator('h1').first()).toHaveText(heading);
-    // no horizontal page scroll at any width
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(overflow, 'horizontal overflow px').toBeLessThanOrEqual(0);
+    // no horizontal page scroll at any width (after entrance animations settle)
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
+    const report = await page.evaluate(() => {
+      const W = document.documentElement.clientWidth;
+      const culprits: string[] = [];
+      for (const el of document.querySelectorAll('body *')) {
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.right <= W + 0.5) continue;
+        let a = el.parentElement;
+        let clipped = false;
+        while (a) {
+          if (/(auto|scroll|hidden|clip)/.test(getComputedStyle(a).overflowX)) { clipped = true; break; }
+          a = a.parentElement;
+        }
+        if (!clipped) culprits.push(`${el.tagName.toLowerCase()}.${String(el.getAttribute('class') ?? '').slice(0, 48)} right=${Math.round(r.right)} w=${Math.round(r.width)} "${(el.textContent ?? '').trim().slice(0, 24)}"`);
+      }
+      return { overflow: document.documentElement.scrollWidth - W, culprits: culprits.slice(0, 8) };
+    });
+    expect(report.overflow, `horizontal overflow px; culprits:
+${report.culprits.join('
+')}`).toBeLessThanOrEqual(0);
   });
 }
