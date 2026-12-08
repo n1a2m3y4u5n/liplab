@@ -3,28 +3,16 @@
  * and adds: clip lookup with voice fallback, synthesized Ling sounds, a live-gain player for the
  * level calibration, and one-buffer digits-in-noise stimuli with RMS-true SNR.
  */
-import clips from '../../data/devClips.json';
+import { clipUrlFor, type ClipVoice } from '../../audio/clips';
 import { audioContext, haptic, load, play, unlock, type Playback } from '../../audio/engine';
 
-export type Voice = 'f1' | 'm1' | 'f2' | 'm2' | 'm3';
-type ClipIndex = Record<string, Partial<Record<Voice, { id: string; ms: number }>>>;
-const CLIPS = clips as unknown as ClipIndex;
+export type Voice = ClipVoice;
+export { clipUrlFor };
 
 /** m3 is the old library's "검사용" voice: one steady male voice for the whole check. */
 export const CHECK_VOICES: Voice[] = ['m3', 'f1', 'm1'];
 export const LING_VOICES: Voice[] = ['f1', 'm1'];
 export const DIGIT_VOICES: Voice[] = ['m1', 'f1'];
-export const NOISE_URL = '/dev-sound/noise/ssn.ogg';
-
-export function clipUrlFor(text: string, voices: Voice[]): string | null {
-  const e = CLIPS[text];
-  if (!e) return null;
-  for (const v of voices) {
-    const c = e[v];
-    if (c) return `/dev-sound/${c.id}.ogg`;
-  }
-  return null;
-}
 
 export function loadText(text: string, voices: Voice[]): Promise<AudioBuffer> {
   const url = clipUrlFor(text, voices);

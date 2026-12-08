@@ -1,4 +1,4 @@
-import clips from '../../data/devClips.json';
+import { clipUrl as sourceUrl, voicesFor as sourceVoices, type ClipVoice } from '../../audio/clips';
 
 /** 대립 묶음. 한 문제의 보기는 groups 안의 세 글자예요. */
 export type SetDef = { id: string; label: string; groups: string[][] };
@@ -17,15 +17,10 @@ export const setById = (id: string) => SETS.find((s) => s.id === id);
 export const setSyllables = (s: SetDef) => s.groups.flat();
 export const ALL_SYLLABLES: string[] = [...new Set(SETS.flatMap(setSyllables))];
 
-export type Voice = 'f1' | 'm1' | 'f2' | 'm2' | 'm3';
+export type Voice = ClipVoice;
 export const VOICE_LABEL: Record<Voice, string> = { f1: '여1', m1: '남1', f2: '여2', m2: '남2', m3: '남3' };
 
-type ClipMap = Record<string, Partial<Record<Voice, { id: string; ms: number }>>>;
-const CLIPS = clips as ClipMap;
-
-export function voicesFor(syl: string): Voice[] {
-  return Object.keys(CLIPS[syl] ?? {}) as Voice[];
-}
+export const voicesFor = (syl: string): Voice[] => sourceVoices(syl);
 
 /** 같은 성별 음성을 먼저, 없으면 있는 것 중 하나. */
 export function pickVoice(syl: string, pref: 'f' | 'm'): Voice | null {
@@ -35,7 +30,8 @@ export function pickVoice(syl: string, pref: 'f' | 'm'): Voice | null {
   return order.find((v) => have.includes(v)) ?? have[0];
 }
 
-export const clipUrl = (syl: string, v: Voice) => `/dev-sound/${CLIPS[syl]![v]!.id}.ogg`;
+/** Callers pick `v` from voicesFor(), so the clip exists; '' only if the index changed under them. */
+export const clipUrl = (syl: string, v: Voice) => sourceUrl(syl, v) ?? '';
 
 /** 화자 이름이 '남'으로 시작하면 남성 음성을 맞춰요. */
 export const genderPref = (label: string): 'f' | 'm' => (label.trim().startsWith('남') ? 'm' : 'f');

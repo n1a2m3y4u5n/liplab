@@ -13,6 +13,7 @@ import { Doka, type DokaState } from '../components/Doka';
 import { Waveform } from '../components/Waveform';
 import { audioContext, envelope, haptic, load, play, unlock, type Playback } from '../audio/engine';
 import { mixInNoise } from '../audio/mix';
+import { ssnBuffer } from '../audio/ssn';
 import { weightedSnr } from '@liplab/engine';
 import { clipUrl, useSession, type Item } from '../session/useSession';
 import css from './Session.module.css';
@@ -42,14 +43,11 @@ const LIP_HINT: Record<string, string> = {
 
 type Clip = { buf: AudioBuffer; env: number[] };
 
-/** The masker for noisy items (dev server only until the content pipeline ships audio). */
+/** The masker for noisy items: speech-shaped noise generated on the device (no file to ship or fetch). */
 function useNoise(on: boolean) {
   const [buf, setBuf] = useState<AudioBuffer | null>(null);
   useEffect(() => {
-    if (!on) return;
-    let live = true;
-    load('/dev-sound/noise/ssn.ogg').then((b) => live && setBuf(b)).catch(() => {});
-    return () => { live = false; };
+    if (on) setBuf(ssnBuffer(audioContext()));
   }, [on]);
   return buf;
 }

@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { ArrowRight, Play } from '@phosphor-icons/react';
-import { load, unlock } from '../../../audio/engine';
+import { audioContext, unlock } from '../../../audio/engine';
+import { ssnBuffer } from '../../../audio/ssn';
 import { NumPad } from '../../../components/onboarding/NumPad';
 import { PlayStatus } from '../../../components/onboarding/PlayStatus';
 import { SilenceHelper } from '../../../components/onboarding/SilenceHelper';
 import { SnrTrack } from '../../../components/onboarding/SnrTrack';
 import { SpectralWave, spectralBars, type SpecBar } from '../../../components/onboarding/SpectralWave';
 import { usePlayer } from '../../../components/onboarding/usePlayer';
-import { DIGIT_VOICES, NOISE_URL, loadText, mixDin } from '../../../components/onboarding/checkAudio';
+import { DIGIT_VOICES, loadText, mixDin } from '../../../components/onboarding/checkAudio';
 import { checkStore, useCheck, type DinTrial } from '../../../components/onboarding/checkStore';
 import { isStreamRoute, profileStore, useProfile } from '../../../state/profile';
 import { Pad, StageHead, TrialTicks, finishCheck, sleep, useSilenceGuard, type StageProps } from './common';
@@ -63,12 +64,9 @@ export function Din({ onDone, onProgress }: StageProps) {
 
   useEffect(() => {
     let live = true;
-    Promise.all([
-      load(NOISE_URL),
-      ...POOL.map((d) => loadText(DIGITS[d], DIGIT_VOICES).then((b) => [d, b] as const)),
-    ]).then(([noise, ...ds]) => {
+    Promise.all(POOL.map((d) => loadText(DIGITS[d], DIGIT_VOICES).then((b) => [d, b] as const))).then((ds) => {
       if (!live) return;
-      bufs.current = { noise: noise as AudioBuffer, d: Object.fromEntries(ds as (readonly [string, AudioBuffer])[]) };
+      bufs.current = { noise: ssnBuffer(audioContext()), d: Object.fromEntries(ds) };
       setReady(true);
     }).catch(() => {});
     return () => { live = false; };

@@ -1,17 +1,9 @@
-import clips from '../data/devClips.json';
-import type { SessionLog, Voice } from '../state/practice';
+import { hasClip, voicesFor, type ClipVoice as Voice } from '../audio/clips';
+import type { SessionLog } from '../state/practice';
 import { LADDER, type Plan, type PlanItem, type Segment } from './plan';
 
 /** Deck building lives apart from the plan so the clip index only loads with the session screen. */
-type ClipIndex = Record<string, Partial<Record<Voice, { id: string; ms: number }>>>;
-const CLIPS = clips as ClipIndex;
-export const voicesFor = (text: string): Voice[] => Object.keys(CLIPS[text] ?? {}) as Voice[];
-const hasClip = (text: string) => voicesFor(text).length > 0;
-
-export function clipUrl(text: string, voice: Voice): string | null {
-  const c = CLIPS[text]?.[voice] ?? Object.values(CLIPS[text] ?? {})[0];
-  return c ? `/dev-sound/${c.id}.ogg` : null;
-}
+export { clipUrl, voicesFor } from '../audio/clips';
 
 /** mulberry32 — the same day and history give the same deck, so a reload doesn't reshuffle mid-practice. */
 function rng(seed: number) {
