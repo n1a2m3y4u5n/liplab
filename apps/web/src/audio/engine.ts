@@ -15,15 +15,34 @@ export async function unlock() {
   if (c.state === 'suspended') await c.resume();
 }
 
+/**
+ * Clips are Ogg Opus with an AAC (.m4a) copy beside each one. Safari before 18.4 and older iOS can't decode Ogg, so they
+ * get the .m4a; anything else that fails to decode an .ogg retries once with the .m4a.
+ */
+const OGG_RE = /\.ogg(?=$|\?)/;
+const oggOk = (() => {
+  try {
+    return typeof document === 'undefined' || document.createElement('audio').canPlayType('audio/ogg; codecs="opus"') !== '';
+  } catch {
+    return true;
+  }
+})();
+export const playableUrl = (url: string, ogg = oggOk) => (ogg ? url : url.replace(OGG_RE, '.m4a'));
+
+function fetchDecode(url: string): Promise<AudioBuffer> {
+  return fetch(url)
+    .then((r) => {
+      if (!r.ok) throw new Error(`audio ${r.status}`);
+      return r.arrayBuffer();
+    })
+    .then((b) => audioContext().decodeAudioData(b));
+}
+
 export function load(url: string): Promise<AudioBuffer> {
   let p = cache.get(url);
   if (!p) {
-    p = fetch(url)
-      .then((r) => {
-        if (!r.ok) throw new Error(`audio ${r.status}`);
-        return r.arrayBuffer();
-      })
-      .then((b) => audioContext().decodeAudioData(b));
+    const first = playableUrl(url);
+    p = fetchDecode(first).catch((e: unknown) => (first !== url || !OGG_RE.test(url) ? Promise.reject(e) : fetchDecode(url.replace(OGG_RE, '.m4a'))));
     cache.set(url, p);
     p.catch(() => cache.delete(url));
   }

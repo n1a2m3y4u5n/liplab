@@ -3,7 +3,8 @@
  *
  * - Development: the old app's library clips, served by the Vite dev middleware at /dev-sound (never bundled,
  *   never shipped — they're Supertonic output that v1 excludes, §3.3).
- * - Production: the reviewed content bank, `data/contentClips.json` (index) + `public/audio/<id>.ogg`, written by
+ * - Production: the reviewed content bank, `data/contentClips.json` (index) + `public/audio/<id>.ogg` and `<id>.m4a` (Safari
+ *   before 18.4 can't decode Ogg; audio/engine picks the copy), written by
  *   the content pipeline after human recording / TTS synthesis and the §3.6 review. Empty until then, and the
  *   screens say so plainly instead of offering a session that can't play.
  *
