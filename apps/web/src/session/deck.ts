@@ -47,7 +47,7 @@ export function buildDeck(plan: Plan, sessions: SessionLog[], seed: number): Pla
     const voice = [...vs].sort((a, b) => (voiceUse.get(a) ?? 0) - (voiceUse.get(b) ?? 0))[0] ?? 'f1';
     voiceUse.set(voice, (voiceUse.get(voice) ?? 0) + 1);
     const options = [...set].sort(() => r() - 0.5);
-    out.push({ key: `t${out.length}`, answer, options, voice, seg, contrast });
+    out.push({ key: `t${out.length}`, answer, options, voice, seg, contrast, noisy: !!plan.noise && (seg === 'core' || seg === 'review') });
   };
 
   for (let i = 0; i < plan.counts.warm; i++) push('warm', easy, step.focus);

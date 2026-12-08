@@ -79,7 +79,9 @@
 .rate button small { font-size: var(--fs-xs); color: var(--ink-3); }
 @media (max-width: 479px) { .rate button { padding: 0 10px; } .rate button small { display: none; } }
 .rate button[aria-checked='true'] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--hairline-strong); }
-.voice { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--ink-3); }
+.voice { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: var(--fs-xs); color: var(--ink-3); }
+.snr { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: var(--r-full); box-shadow: inset 0 0 0 1px var(--hairline-strong); color: var(--ink-2); }
+.snr b { color: var(--ink); font-weight: 600; }
 
 /* options */
 .answers { display: grid; gap: var(--s-3); }

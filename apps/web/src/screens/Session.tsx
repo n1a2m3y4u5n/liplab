@@ -10,7 +10,9 @@ import { josa } from '../lib/josa';
 import { ArrowClockwise, ArrowRight, Ear, Play, SpeakerHigh, X } from '@phosphor-icons/react';
 import { Doka, type DokaState } from '../components/Doka';
 import { Waveform } from '../components/Waveform';
-import { envelope, haptic, load, play, unlock, type Playback } from '../audio/engine';
+import { audioContext, envelope, haptic, load, play, unlock, type Playback } from '../audio/engine';
+import { mixInNoise } from '../audio/mix';
+import { weightedSnr } from '@liplab/engine';
 import { clipUrl, useSession, type Item } from '../session/useSession';
 import css from './Session.module.css';
 
@@ -38,6 +40,18 @@ const LIP_HINT: Record<string, string> = {
 };
 
 type Clip = { buf: AudioBuffer; env: number[] };
+
+/** The masker for noisy items (dev server only until the content pipeline ships audio). */
+function useNoise(on: boolean) {
+  const [buf, setBuf] = useState<AudioBuffer | null>(null);
+  useEffect(() => {
+    if (!on) return;
+    let live = true;
+    load('/dev-sound/noise/ssn.ogg').then((b) => live && setBuf(b)).catch(() => {});
+    return () => { live = false; };
+  }, [on]);
+  return buf;
+}
 
 function useClip(text: string | undefined, voice: Item['voice'] | undefined) {
   const [clip, setClip] = useState<Clip | null>(null);
@@ -104,7 +118,19 @@ export function Session() {
   const stopRef = useRef<() => void>(() => {});
 
   const item = s.item;
-  const clip = useClip(item?.answer, item?.voice);
+  const quiet = useClip(item?.answer, item?.voice);
+  const noiseBuf = useNoise(!!plan.noise);
+  // noise level: the engine's weighted up-down, carried through the session from the plan's start point
+  const snrRef = useRef(plan.noise?.state ?? null);
+  const [mixed, setMixed] = useState<(Clip & { key: string; snr: number }) | null>(null);
+  useEffect(() => {
+    if (!item?.noisy || !quiet || !noiseBuf || !snrRef.current) return;
+    const snr = snrRef.current.level;
+    const buf = mixInNoise(audioContext(), quiet.buf, noiseBuf, snr);
+    setMixed({ buf, env: envelope(buf, 36), key: item.key, snr });
+  }, [item?.key, item?.noisy, quiet, noiseBuf]);
+  const noisyNow = !!item?.noisy && !!plan.noise;
+  const clip = noisyNow ? (mixed?.key === item?.key ? mixed : null) : quiet;
   const pickedClip = useClip(s.phase === 'answered-retry' ? s.picked ?? undefined : undefined, item?.voice);
 
   useEffect(() => { setPlays(0); setPanel('none'); setPb(null); setCmp({ a: null, b: null, on: null }); }, [item?.key]);
@@ -120,7 +146,7 @@ export function Session() {
       startedAt: s.startedAt,
       endedAt: Date.now(),
       effort: null,
-      trials: s.outcomes.map((o) => ({ at: o.at, contrast: o.contrast, options: o.options, answer: o.answer, picked: o.picked, correct: o.picked === o.answer, retest: o.retest, hinted: o.hinted, ms: Math.round(o.ms), voice: o.voice })),
+      trials: s.outcomes.map((o) => ({ at: o.at, contrast: o.contrast, options: o.options, answer: o.answer, picked: o.picked, correct: o.picked === o.answer, retest: o.retest, hinted: o.hinted, ms: Math.round(o.ms), voice: o.voice, ...(o.snr !== undefined ? { snr: o.snr } : {}) })),
     });
     nav('/session/today/done', { state: { logId: id }, viewTransition: true, replace: true });
   }, [s.done, nav, s.outcomes, s.startedAt, plan]);
@@ -138,11 +164,12 @@ export function Session() {
   }, [clip, rate]);
 
   const compare = useCallback(async () => {
-    if (!clip || !pickedClip) return;
+    if (!quiet || !pickedClip) return;
     await unlock();
     setPanel('compare');
+    // comparison always plays the clean recordings: the difference is learned in quiet, then tried in noise
     for (const k of ['a', 'b', 'a', 'b'] as const) {
-      const buf = k === 'a' ? clip.buf : pickedClip.buf;
+      const buf = k === 'a' ? quiet.buf : pickedClip.buf;
       const p = play(buf, { rate: 0.9 });
       stopRef.current = p.stop;
       setCmp((c) => ({ ...c, [k]: p, on: k }));
@@ -150,15 +177,17 @@ export function Session() {
       await new Promise((r) => setTimeout(r, 380));
     }
     setCmp((c) => ({ ...c, on: null }));
-  }, [clip, pickedClip]);
+  }, [quiet, pickedClip]);
 
   const choose = useCallback((opt: string) => {
     if (s.phase !== 'ready') return;
     if (plays === 0) return;
     stopRef.current();
-    s.answer(opt);
+    const snr = noisyNow && mixed ? mixed.snr : undefined;
+    s.answer(opt, snr);
+    if (snr !== undefined && !item?.retest && snrRef.current) snrRef.current = weightedSnr(snrRef.current, opt === item?.answer ? 1 : 0);
     haptic(opt === item?.answer ? 'success' : 'retry');
-  }, [s, plays, item]);
+  }, [s, plays, item, noisyNow, mixed]);
 
   // keyboard: space = play, 1..n = choose, enter = next
   useEffect(() => {
@@ -223,7 +252,11 @@ export function Session() {
                 ))}
               </div>
             </div>
-            <p className={css.voice}><SpeakerHigh size={16} aria-hidden /> 기계 생성 음성 · {item.voice.startsWith('f') ? '여성' : '남성'} {item.voice.slice(1)}</p>
+            <p className={css.voice}>
+              <SpeakerHigh size={16} aria-hidden /> 기계 생성 음성 · {item.voice.startsWith('f') ? '여성' : '남성'} {item.voice.slice(1)}
+              {noisyNow && mixed && <span className={css.snr}>잡음 속 · 말소리가 <b className="mono">{mixed.snr >= 0 ? '+' : '−'}{Math.abs(Math.round(mixed.snr))} dB</b> 커요</span>}
+              {plan.noise && !item.noisy && <span className={css.snr}>조용한 곳</span>}
+            </p>
           </div>
         </section>
 
@@ -291,7 +324,7 @@ export function Session() {
                         <div key={k} className={`${css.cmpCard} sq`} data-on={cmp.on === k || undefined} data-k={k}>
                           <span className={css.cmpSyl}>{k === 'a' ? item.answer : s.picked}</span>
                           <span className={css.cmpTag}>{k === 'a' ? '정답' : '고른 답'}</span>
-                          <Waveform env={(k === 'a' ? clip : pickedClip)?.env ?? null} playback={cmp[k]} band={band} height={44} />
+                          <Waveform env={(k === 'a' ? quiet : pickedClip)?.env ?? null} playback={cmp[k]} band={band} height={44} />
                         </div>
                       ))}
                     </motion.div>

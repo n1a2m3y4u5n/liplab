@@ -7,7 +7,7 @@ export type { Voice };
 export type Item = PlanItem & { retest?: boolean };
 export type Outcome = {
   key: string; answer: string; picked: string; firstTry: boolean; retest: boolean; hinted: boolean; ms: number;
-  at: number; options: string[]; contrast: string; voice: Voice; seg: Segment;
+  at: number; options: string[]; contrast: string; voice: Voice; seg: Segment; snr?: number;
 };
 
 export { clipUrl };
@@ -31,14 +31,14 @@ export function useSession(initialDeck: PlanItem[]) {
   const item = deck[index];
   const done = deck.length > 0 && index >= deck.length;
 
-  const answer = useCallback((choice: string) => {
+  const answer = useCallback((choice: string, snr?: number) => {
     if (phase !== 'ready' || !item) return;
     const ok = choice === item.answer;
     setPicked(choice);
     setPhase(ok ? 'answered-correct' : 'answered-retry');
     setOutcomes((o) => [...o, {
       key: item.key, answer: item.answer, picked: choice, firstTry: ok && !item.retest, retest: !!item.retest, hinted, ms: performance.now() - shownAt.current,
-      at: Date.now(), options: item.options, contrast: item.contrast, voice: item.voice, seg: item.seg,
+      at: Date.now(), options: item.options, contrast: item.contrast, voice: item.voice, seg: item.seg, snr,
     }]);
     if (!ok && !item.retest) {
       const vs = voicesFor(item.answer);

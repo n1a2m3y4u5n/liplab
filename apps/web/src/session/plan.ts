@@ -1,3 +1,5 @@
+import { initialSnr, snrSessionStart, snrThreshold, weightedSnr, type SnrState } from '@liplab/engine';
+import { josa, ro } from '../lib/josa';
 import type { Band, Profile } from '../state/profile';
 import { phonemeMastery, targetPhoneme, type SessionLog, type Voice } from '../state/practice';
 
@@ -56,13 +58,37 @@ export const LADDER: Step[] = [
   },
 ];
 
-/** Where each start band enters the ladder (band 4 starts at ㅅ·ㅈ·ㅊ until noise mixing ships in the session). */
+/** Where each start band enters the ladder. Band 4 enters at ㅅ·ㅈ·ㅊ and practises the core in noise. */
 const ENTRY: Record<Exclude<Band, 0>, number> = { 1: 0, 2: 1, 3: 3, 4: 3 };
 
 export type Segment = 'warm' | 'core' | 'review' | 'close';
 export const SEGMENT_LABEL: Record<Segment, string> = { warm: '몸풀기', core: '핵심', review: '섞인 복습', close: '마무리' };
 
-export type PlanItem = { key: string; answer: string; options: string[]; voice: Voice; seg: Segment; contrast: string };
+export type PlanItem = { key: string; answer: string; options: string[]; voice: Voice; seg: Segment; contrast: string; noisy: boolean };
+
+/** Steady speech-shaped noise under the core items (band 4). Warm-up and close stay quiet as an anchor. */
+export const NOISE_START_DB = 15;
+export type NoisePlan = { kind: 'ssn'; start: number; threshold: number | null; state: SnrState };
+
+/**
+ * The SNR track rebuilt from the log (no extra storage): every noisy first-try item feeds the engine's
+ * weighted up-down at the level it was actually played. Step sizes restart each session.
+ */
+export function snrTrack(sessions: SessionLog[]): { state: SnrState; threshold: number | null; start: number } {
+  let s = initialSnr(NOISE_START_DB);
+  for (const log of [...sessions].sort((a, b) => a.startedAt - b.startedAt)) {
+    s = { ...s, sessionReversals: 0 };
+    for (const t of log.trials) {
+      if (t.snr === undefined || t.retest) continue;
+      s = weightedSnr({ ...s, level: t.snr }, t.correct ? 1 : 0);
+    }
+  }
+  const threshold = snrThreshold(s);
+  const start = snrSessionStart(threshold, NOISE_START_DB);
+  return { state: { ...s, level: start, sessionReversals: 0 }, threshold, start };
+}
+
+const signed = (db: number) => `${db > 0 ? '+' : db < 0 ? '−' : ''}${Math.abs(Math.round(db))}`;
 export type Plan = {
   listening: boolean; // false for band 0 (eyes-first) — Home shows the visual tools instead
   first: boolean; // no session logged yet
@@ -74,6 +100,7 @@ export type Plan = {
   why: string;
   /** most frequent confusion over the recent sessions, if any (drives the review segment) */
   confusion: { answer: string; picked: string; n: number } | null;
+  noise: NoisePlan | null;
 };
 
 const ITEMS_PER_MINUTES: Record<number, number> = { 5: 12, 10: 24, 15: 36 };
@@ -107,7 +134,16 @@ export function todayPlan(p: Pick<Profile, 'band' | 'minutes'>, sessions: Sessio
   const first = sessions.length === 0;
   const listenBand = (band === 0 ? 1 : band) as Exclude<Band, 0>;
   const stepIndex = currentStep(listenBand, sessions);
-  const step = LADDER[stepIndex]!;
+  const base = LADDER[stepIndex]!;
+  const track = band === 4 ? snrTrack(sessions) : null;
+  const noise: NoisePlan | null = track ? { kind: 'ssn', start: track.start, threshold: track.threshold, state: track.state } : null;
+  const step: Step = noise
+    ? {
+        ...base,
+        title: `잡음 속 ${base.title}`,
+        where: `말소리 모양의 일정한 잡음을 깔고 들어요. 말소리가 잡음보다 ${signed(noise.start)} dB 큰 데서 시작해서, 맞히면 잡음을 조금씩 키워요.`,
+      }
+    : base;
   const minutes = first ? 5 : p.minutes;
   const items = ITEMS_PER_MINUTES[minutes] ?? 12;
   const confusions = first ? [] : recentConfusions(sessions);
@@ -117,7 +153,7 @@ export function todayPlan(p: Pick<Profile, 'band' | 'minutes'>, sessions: Sessio
   const why = first
     ? '시작점 체크에서 고른 첫 단계예요. 맞히기 쉬운 것부터 시작해요.'
     : top
-      ? `지난 연습에서 ‘${top.answer}’를 ‘${top.picked}’로 들은 적이 ${top.n}번 있어서 그 짝을 복습에 섞었어요.`
+      ? `지난 연습에서 ‘${top.answer}’${josa(top.answer, '을', '를')} ‘${top.picked}’${ro(top.picked)} 들은 적이 ${top.n}번 있어서 그 짝을 복습에 섞었어요.`
       : '이 단계의 소리가 아직 ‘익숙해짐’ 전이에요. 다른 목소리로도 들어 봐요.';
-  return { listening: band !== 0, first, step, stepIndex, minutes, counts, items, why, confusion: top };
+  return { listening: band !== 0, first, step, stepIndex, minutes, counts, items, why, confusion: top, noise };
 }

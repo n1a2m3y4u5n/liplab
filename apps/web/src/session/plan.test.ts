@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SessionLog, TrialLog } from '../state/practice';
-import { LADDER, todayPlan } from './plan';
+import { LADDER, NOISE_START_DB, snrTrack, todayPlan } from './plan';
 import { buildDeck, deckSeed, voicesFor } from './deck';
 
 const NOW = new Date(2026, 11, 9, 10).getTime();
@@ -67,5 +67,31 @@ describe('buildDeck', () => {
   });
   it('is stable for the same day and history', () => {
     expect(buildDeck(plan, sessions, deckSeed(NOW, sessions))).toEqual(deck);
+  });
+});
+
+describe('noise (band 4)', () => {
+  it('starts at +15 dB with the core in noise and the warm-up/close in quiet', () => {
+    const p = todayPlan({ band: 4, minutes: 10 }, []);
+    expect(p.noise?.start).toBe(NOISE_START_DB);
+    expect(p.step.title).toMatch(/^잡음 속 /);
+    const deck = buildDeck(p, [], 1);
+    expect(deck.filter((d) => d.seg === 'warm' || d.seg === 'close').every((d) => !d.noisy)).toBe(true);
+    expect(deck.filter((d) => d.seg === 'core').every((d) => d.noisy)).toBe(true);
+  });
+  it('quiet bands have no noise', () => {
+    expect(todayPlan({ band: 3, minutes: 10 }, []).noise).toBeNull();
+    expect(buildDeck(todayPlan({ band: 3, minutes: 10 }, []), [], 1).some((d) => d.noisy)).toBe(false);
+  });
+  it('rebuilds the SNR track from logged levels and starts the next session 2 dB easier than the threshold', () => {
+    // alternate right/wrong around +6 dB: plenty of reversals → threshold near the played levels
+    const trials = Array.from({ length: 30 }, (_, i) => trial({ at: i, snr: i % 5 === 4 ? 6 : 4, correct: i % 5 !== 4, picked: i % 5 !== 4 ? '조' : '소' }));
+    const t = snrTrack([log(trials)]);
+    expect(t.threshold).not.toBeNull();
+    expect(t.start).toBeCloseTo(t.threshold! + 2, 4);
+    expect(todayPlan({ band: 4, minutes: 10 }, [log(trials)]).noise?.start).toBe(t.start);
+  });
+  it('ignores quiet trials and retests', () => {
+    expect(snrTrack([log([trial({}), trial({ snr: 3, retest: true })])]).state.trials).toBe(0);
   });
 });

@@ -8,3 +8,13 @@ export function josa(word: string, withFinal: string, withoutFinal: string): str
   if (code >= 0x3131 && code <= 0x314e) return withFinal; // ㄱ..ㅎ
   return withoutFinal; // ㅏ..ㅣ, digits, latin
 }
+
+/** 으로/로: '로' after a vowel or ㄹ final, '으로' after any other final consonant ('산으로', '살로', '사로'). */
+export function ro(word: string): string {
+  const code = word.trim().slice(-1).charCodeAt(0);
+  if (code >= 0xac00 && code <= 0xd7a3) {
+    const fin = (code - 0xac00) % 28;
+    return fin === 0 || fin === 8 ? '로' : '으로';
+  }
+  return '로';
+}

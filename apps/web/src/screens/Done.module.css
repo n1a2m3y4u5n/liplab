@@ -25,6 +25,13 @@
 .stats dd { margin: 0; font-size: var(--fs-2xl); font-weight: 600; line-height: 1.1; }
 .stats dd small { font-size: var(--fs-sm); color: var(--ink-3); margin-left: 1px; }
 .note { color: var(--ink-2); }
+.noise { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 4px var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--hairline); }
+.noiseHead { font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.noiseScale { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-md); }
+.noiseScale i { width: 36px; height: 1px; background: var(--ink-3); position: relative; }
+.noiseScale i::after { content: ''; position: absolute; right: -1px; top: -3px; border: 3.5px solid transparent; border-left: 5px solid var(--ink-3); border-right: 0; }
+.noiseScale small { font-size: var(--fs-xs); color: var(--ink-3); }
+.noiseNote { grid-column: 1 / -1; font-size: var(--fs-sm); color: var(--ink-2); }
 .note b { color: var(--ink); font-weight: var(--fw-semibold); }
 
 .effort { margin: 0; padding: 0; border: 0; display: grid; gap: var(--s-3); }

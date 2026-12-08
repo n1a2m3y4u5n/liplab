@@ -4,7 +4,7 @@ import { Doka } from '../components/Doka';
 import { SoundMap } from '../components/SoundMap';
 import { ButtonLink } from '../components/ui/Button';
 import { useCalm } from '../components/ui/useCalm';
-import { josa } from '../lib/josa';
+import { josa, ro } from '../lib/josa';
 import { PHONEMES } from '../data/phonemes';
 import { hearingLine, useProfile } from '../state/profile';
 import { phonemeMastery, practiceActions, summarize, usePractice, type Effort, type SessionLog } from '../state/practice';
@@ -54,6 +54,12 @@ export function Done() {
   const firstTime = sum.phonemes.filter((id) => !before[id]);
   const nowFamiliar = sum.phonemes.filter((id) => after[id]?.state === 'familiar' && before[id]?.state !== 'familiar');
   const focus = sum.phonemes.map((id) => LABEL.get(id)).filter((x): x is string => !!x);
+
+  // noise items: where the level started and ended this session (lower SNR = harder listening)
+  const noisy = log.trials.filter((t) => t.snr !== undefined && !t.retest);
+  const snrFrom = noisy[0]?.snr;
+  const snrTo = noisy.at(-1)?.snr;
+  const db = (x: number) => `${x >= 0 ? '+' : '−'}${Math.abs(Math.round(x))}`;
 
   const rise = (d: number) => (calm ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { delay: d, duration: 0.5, ease: [0.22, 1, 0.36, 1] as const } });
   const when = new Date(log.endedAt).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
@@ -112,13 +118,28 @@ export function Done() {
             <motion.p className={css.note} {...rise(0.32)}>
               {sum.confusion ? (
                 <>
-                  ‘{sum.confusion.answer}’가 ‘{sum.confusion.picked}’로 들린 적이 <b className="num">{sum.confusion.n}번</b> 있었어요.
+                  ‘{sum.confusion.answer}’{josa(sum.confusion.answer, '이', '가')} ‘{sum.confusion.picked}’{ro(sum.confusion.picked)} 들린 적이 <b className="num">{sum.confusion.n}번</b> 있었어요.
                   다음에 이 둘이 나오면 답한 뒤 <b>비교해 듣기</b>로 나란히 들어 보세요.
                 </>
               ) : (
                 <>이번에는 헷갈린 짝이 없었어요. 다음에는 다른 목소리로도 들려 드려요.</>
               )}
             </motion.p>
+
+            {snrFrom !== undefined && snrTo !== undefined && (
+              <motion.div className={css.noise} {...rise(0.36)}>
+                <span className={css.noiseHead}>잡음 속 {noisy.length}문항</span>
+                <span className={css.noiseScale} role="img" aria-label={`말소리가 잡음보다 ${db(snrFrom)} dB 큰 데서 시작해 ${db(snrTo)} dB에서 끝났어요`}>
+                  <b className="mono">{db(snrFrom)}</b>
+                  <i aria-hidden />
+                  <b className="mono">{db(snrTo)}</b>
+                  <small>dB</small>
+                </span>
+                <small className={css.noiseNote}>
+                  {snrTo < snrFrom ? '잡음이 커져도 따라갔어요. 숫자가 작을수록 어려운 조건이에요.' : snrTo > snrFrom ? '오늘은 잡음을 조금 줄여서 맞췄어요. 다음 연습은 여기서 2 dB 쉽게 시작해요.' : '같은 크기의 잡음에서 연습했어요.'}
+                </small>
+              </motion.div>
+            )}
 
             <motion.fieldset className={css.effort} {...rise(0.4)}>
               <legend>오늘 연습, 얼마나 힘들었나요?</legend>

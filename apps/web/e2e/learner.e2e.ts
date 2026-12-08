@@ -59,3 +59,10 @@ test('done and home read the same practice log', async ({ page }) => {
   await expect(page.getByRole('link', { name: /오늘 연습 10분 시작/ })).toBeVisible();
   await expect(page.getByText(/섞인 복습/)).toBeVisible();
 });
+
+test('band 4 practises the core in noise, starting at +15 dB', async ({ page }) => {
+  await seed(page, 4);
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: /^잡음 속 첫소리 ㅅ · ㅈ · ㅊ 구별$/ })).toBeVisible();
+  await expect(page.getByText(/잡음보다 \+15 dB 큰 데서 시작/)).toBeVisible();
+});

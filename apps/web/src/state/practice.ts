@@ -19,6 +19,8 @@ export type TrialLog = {
   hinted: boolean;
   ms: number;
   voice: Voice;
+  /** speech-to-noise ratio in dB when the item was mixed with noise; absent in quiet */
+  snr?: number;
 };
 export type Effort = 1 | 2 | 3 | 4 | 5;
 export type SessionLog = {
