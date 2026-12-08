@@ -23,6 +23,8 @@
 }
 /* phone: answers sit in the thumb zone; while the sheet is open leave room for it */
 .answers { margin-top: auto; }
+/* tablet portrait: a thumb zone 400px+ below the question reads as a broken page; answers follow the stage instead */
+@media (min-width: 600px) and (max-width: 899px) { .answers { margin-top: var(--s-2); } }
 .page[data-sheet] .main { padding-bottom: 300px; }
 @media (min-width: 900px) {
   /* the desk: stage on the left, answers and then the feedback right under them, all from the top edge */
