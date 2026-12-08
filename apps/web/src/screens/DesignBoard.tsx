@@ -23,7 +23,7 @@ const SWATCHES = [
 export function DesignBoard() {
   const [key, setKey] = useState(0);
   return (
-    <main style={{ padding: 'var(--s-8) var(--gutter)', maxWidth: 1200, margin: '0 auto', display: 'grid', gap: 'var(--s-10)' }}>
+    <main style={{ padding: 'var(--s-8) var(--gutter)', maxWidth: 1200, margin: '0 auto', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 'var(--s-10)' }}>
       <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <h1 className="visually-hidden">디자인 보드</h1>
         <Logo height={40} />
@@ -39,7 +39,7 @@ export function DesignBoard() {
             </figure>
           ))}
         </div>
-        <div style={{ display: 'flex', gap: 'var(--s-6)', alignItems: 'end', marginTop: 'var(--s-6)' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--s-6)', alignItems: 'end', marginTop: 'var(--s-6)' }}>
           {[24, 32, 48, 72, 160].map((n) => <Doka key={n} size={n} />)}
         </div>
       </section>
