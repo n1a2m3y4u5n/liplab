@@ -1,113 +1,43 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-env/
-venv/
-.venv/
-ENV/
-*.egg-info/
-dist/
-build/
+# 원자료·비공개 자료(자문 녹음·전사, 로컬 도구)
+_inputs/
+_tools/
 
-# Database
-*.db
-*.sqlite
-*.sqlite3
+# 하네스 실행 상태
+.harness/state.json
+.harness/budget.json
+.harness/STOP
+.harness/*.tmp
+.harness/hooks/__pycache__/
 
-# Environment variables
-.env
-.env.local
-
-# Node.js
-node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Build outputs
-frontend/dist/
-frontend/build/
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*.swn
-.DS_Store
-
-# Logs
-*.log
-logs/
-
-# Fly.io
-.fly/
-
-# Testing
-.pytest_cache/
-coverage/
-htmlcov/
-.coverage
-
-# === 백업용 공통 제외 규칙 (자동 추가) ===
-# === 자동 생성/의존성 (깃허브에 올리지 않음) ===
-node_modules/
-__pycache__/
-*.pyc
-*.pyo
-.venv/
-venv/
-env/
-dist/
-build/
-.next/
-.expo/
-.turbo/
-.cache/
-*.tsbuildinfo
-coverage/
-
-# === 환경변수·비밀정보 (.example 템플릿은 유지) ===
+# 비밀값
 .env
 .env.*
 !.env.example
-!.env.sample
 *.key
-*.pem
-serviceAccount*.json
+*.keys
 
-# === OS·에디터 ===
+# 빌드·의존성·캐시
+node_modules/
+dist/
+build/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+coverage/
+playwright-report/
+test-results/
+.turbo/
+*.tsbuildinfo
+
+# 로컬 데이터
+*.db
+*.sqlite3
+*.log
+
+# OS
 .DS_Store
 Thumbs.db
-*.log
-.idea/
-.vscode/
-
-# === 축 G 생성 콘텐츠 후보(검수 전) — 승인본 approved.json만 별도 관리 ===
-backend/data/curriculum/candidates_*.json
-
-# 축 A 학습 산출물(체크포인트·vocab) — 용량이 커서 저장소에 넣지 않는다.
-ckpt/
-
-# 축 B 채점식 스윕용 특징 덤프(GPU 세션 산출물) — 용량이 크고 언제든 재생성 가능하다.
-# 폴더 자체는 .gitkeep으로 남긴다(회수 시 scp 대상 폴더가 없으면 실패한다).
-data_out/*.npz
-# A4/audio2face 모델 가중치(대용량·torch 전용, 로컬/파드에서만 로드)
-backend/models/*.pt
-# 자체 학습 D-GOP 정렬기·채점기(각 1.26GB, 원본 liplab-lab/models/dgop_ours_2026-09-25). liplab-dev 빌드 때만 여기 둔다
-backend/models/dgop_ours/
-# S4 스트리밍 채점 학생 ONNX(104.6MB)·보정(원본 liplab-lab/models/dgop_stream_HC_2026-10-17). 켜고 빌드할 때만 여기 둔다(DEPLOY.md 10항)
-backend/models/dgop_stream/
-# 독화 ① 화소 입술 ROI 웹 모델(6.1MB, 원본 liplab-lab/models/lipread_roi_R2s0_2026-10-21). 켜고 빌드할 때만 여기 둔다(DEPLOY.md 11항)
-frontend/public/models/roi/
-
-# 공개 자원 배포 묶음(scripts/build_resource_release.py로 언제든 똑같이 다시 만든다)
-release/
-
-# P3 검사 영상·음성(얼굴이 나오는 개인정보라 저장소에 넣지 않는다, docs/pilot/battery.md)
-backend/data/pilot/media/
-# 후보 입술 읽기 모델(매니페스트와 내보낸 ONNX). 판정 전에는 배포에 넣지 않는다(11/03 검토 묶음 D)
-frontend/public/models/lipread/
