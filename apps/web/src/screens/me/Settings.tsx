@@ -18,8 +18,8 @@ type PresetKey = 'base' | 'large' | 'simple';
 const pct = (s: number) => Math.round(s * 100);
 const PRESETS: { key: PresetKey; label: string; hint: string; v: Pick<S, 'textScale' | 'bigButtons' | 'simple'> }[] = [
   { key: 'base', label: '기본', hint: '글자 100%', v: { textScale: 1, bigButtons: false, simple: false } },
-  { key: 'large', label: '큰 글씨 + 큰 버튼', hint: '글자 125% · 버튼 한 단계 크게', v: { textScale: 1.25, bigButtons: true, simple: false } },
-  { key: 'simple', label: '필요한 것만 크게', hint: '필요한 것만 보기 · 큰 버튼 · 글자 113%', v: { textScale: 1.125, bigButtons: true, simple: true } },
+  { key: 'large', label: '큰 글씨 + 큰 버튼', hint: '글자 125% · 버튼 크게', v: { textScale: 1.25, bigButtons: true, simple: false } },
+  { key: 'simple', label: '필요한 것만 크게', hint: '필요한 것만 · 큰 버튼 · 글자 113%', v: { textScale: 1.125, bigButtons: true, simple: true } },
 ];
 const DEFAULTS: S = { theme: 'system', textScale: 1, motion: 'system', contrast: 'normal', haptics: true, bigButtons: false, simple: false };
 
@@ -76,7 +76,7 @@ export function Settings() {
             <ChoiceList<PresetKey>
               name="preset"
               legend="한 번에 맞추기"
-              columns={3}
+              columns={1}
               value={preset}
               onChange={(k) => set(PRESETS.find((p) => p.key === k)!.v)}
               choices={PRESETS.map((p) => ({ value: p.key, label: p.label, hint: p.hint, art: <PresetArt k={p.key} /> }))}
