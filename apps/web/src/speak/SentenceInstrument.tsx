@@ -7,6 +7,7 @@ import { Segmented } from '../components/ui/Segmented';
 import { TickMeter } from '../components/ui/TickMeter';
 import { EASE_OUT, useCalm } from '../components/ui/useCalm';
 import { useMic } from '../components/practice/useMic';
+import { useMedia } from '../components/onboarding/useMedia';
 import { TakePlot, zoneOf, type TakePoint } from '../components/practice/Voice';
 import { SENTENCE_SETS } from '../data/speakSentences';
 import { authStore } from '../state/auth';
@@ -161,6 +162,7 @@ export function SentenceInstrument() {
     setLatency(null);
   };
 
+  const wide = useMedia('(min-width: 1100px)');
   const zone = zoneOf(meter.db);
   const levelPct = meter.db === null ? 0 : Math.max(0, Math.min(1, (meter.db + 60) / 60));
 
@@ -228,6 +230,8 @@ export function SentenceInstrument() {
           </div>
         </div>
 
+        {/* phone and tablet: the score right after reading, before the graph (on desks it sits in the side column) */}
+        {!wide && <div className={css.inlineScore}><ReferenceCard state={card} latencyMs={latency} /></div>}
         <section className={css.panel} aria-labelledby="take-h">
           <div className={css.panelHead}>
             <h2 id="take-h">높낮이 · 크기</h2>
@@ -244,7 +248,7 @@ export function SentenceInstrument() {
       </div>
 
       <aside className={css.side}>
-        <ReferenceCard state={card} latencyMs={latency} />
+        {wide && <ReferenceCard state={card} latencyMs={latency} />}
         <section className={page.block} aria-labelledby="tries-h">
           <div className={page.blockHead}>
             <h2 id="tries-h" className={css.sideH}>이번 시도</h2>
