@@ -1,0 +1,156 @@
+/* Lips practice: full screen like the listening session, the mouth on the left, the choices on the right (≥900px). */
+.page { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; background: var(--paper); }
+.top {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--s-3);
+  padding: calc(env(safe-area-inset-top) + var(--s-2)) var(--gutter) var(--s-2);
+}
+.close {
+  width: var(--touch); height: var(--touch); display: grid; place-items: center; border-radius: var(--r-md);
+  color: var(--ink-2); margin-left: calc(var(--s-2) * -1);
+}
+@media (hover: hover) { .close:hover { background: var(--paper-2); color: var(--ink); } }
+
+.code { font-size: var(--fs-sm); color: var(--ink-2); }
+.h1 { font-size: var(--fs-2xl); font-weight: var(--fw-bold); line-height: 1.25; letter-spacing: -0.01em; }
+.h1Jamo { color: var(--ink-2); font-weight: var(--fw-semibold); white-space: nowrap; }
+.lead { font-size: var(--fs-md); color: var(--ink-2); }
+
+/* ── intro ── */
+.intro {
+  width: 100%; max-width: var(--w-flow, 760px); margin: 0 auto; display: grid; gap: var(--s-4); align-content: start;
+  padding: var(--s-6) var(--gutter) calc(env(safe-area-inset-bottom) + var(--s-10));
+}
+.rules { list-style: none; margin: 0; padding: var(--s-4) 0; display: grid; gap: var(--s-3); border-block: 1px solid var(--hairline); }
+.rules li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: var(--s-3); align-items: start; font-size: var(--fs-md); line-height: 1.5; }
+.rules li svg { margin-top: 3px; color: var(--ink-2); }
+.settings { display: grid; gap: var(--s-5); padding-top: var(--s-2); }
+.honest {
+  display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--s-3); align-items: start;
+  padding: var(--s-4); border-radius: var(--r-md); background: var(--paper-2); font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.55;
+}
+.honest b { color: var(--ink); font-weight: var(--fw-semibold); }
+.honest svg { margin-top: 1px; color: var(--ink-2); }
+.field { display: grid; gap: var(--s-2); max-width: 360px; }
+.fieldLabel { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink-2); }
+.start { margin-top: var(--s-4); flex-direction: row-reverse; }
+@media (max-width: 599px) { .start { width: 100%; } }
+
+/* ── item ── */
+.main {
+  width: 100%; max-width: 1180px; margin: 0 auto;
+  padding: var(--s-2) var(--gutter) calc(env(safe-area-inset-bottom) + var(--s-8));
+  display: grid; gap: var(--s-5); align-content: start;
+}
+@media (min-width: 900px) {
+  .main { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--s-10); align-items: start; padding-top: var(--s-6); }
+}
+.watch { display: grid; gap: var(--s-3); min-width: 0; }
+.stages { display: grid; gap: var(--s-3); }
+.stages[data-n='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+@media (min-width: 600px) and (max-width: 1099px) { .stages[data-n='2'] { grid-template-columns: minmax(0, 1fr); } }
+.watchBar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-2); align-items: center; }
+.replay { width: 100%; }
+.slow { justify-self: start; padding: 0 var(--s-2); font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink-2); }
+.modeLine { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--ink-2); }
+
+.answerCol { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
+/* phone: the feedback sits right under the mouth it talks about, above the choices */
+@media (max-width: 899px) {
+  .prompt { order: -2; } .feedback { order: -1; }
+  /* answered: the question is done, the feedback takes its place (the heading stays for screen readers) */
+  .main[data-answered] .prompt .h1 {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+}
+.prompt { display: grid; gap: var(--s-2); }
+.badge {
+  justify-self: start; display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px 4px 10px; border-radius: var(--r-full);
+  background: var(--paper-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  font-size: var(--fs-sm); font-weight: var(--fw-semibold);
+}
+.cue { font-size: var(--fs-md); color: var(--ink); }
+.cue b { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: var(--r-full); background: var(--ink); color: var(--paper); font-size: var(--fs-xs); vertical-align: 2px; }
+
+.options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); }
+.options[data-n='2'], .options[data-n='4'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.opt {
+  position: relative; display: grid; place-items: center; min-height: 104px; border: 0; border-radius: var(--r-lg);
+  background: var(--surface); box-shadow: 0 0 0 1.5px var(--hairline-strong), 0 2px 0 var(--hairline-strong); color: var(--ink);
+  transition: background var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out), opacity var(--dur-move) var(--ease-out);
+}
+@media (hover: hover) { .opt[data-state='idle']:not(:disabled):hover { box-shadow: 0 0 0 1.5px var(--ink-2), 0 2px 0 var(--ink-2); } }
+.opt:disabled { cursor: default; }
+.opt[data-state='idle']:disabled { opacity: 0.55; }
+.opt::before { content: attr(data-key); content: attr(data-key) / ''; position: absolute; left: 12px; top: 10px; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-3); }
+.syl { font-size: var(--fs-3xl); font-weight: var(--fw-bold); line-height: 1; letter-spacing: -0.02em; }
+@media (min-width: 900px) { .opt { min-height: 120px; } .syl { font-size: var(--fs-4xl); } }
+.opt[data-state='correct'] { background: var(--correct-tint); box-shadow: 0 0 0 2.5px var(--correct), 0 2px 0 var(--correct); color: var(--correct-ink); }
+.opt[data-state='retry'] { background: var(--retry); box-shadow: 0 0 0 1.5px var(--hairline-strong); }
+.opt[data-state='reveal'] { box-shadow: 0 0 0 2.5px var(--correct), 0 2px 0 var(--correct); }
+/* a look-alike: not wrong, not right — the same mouth. Dashed ring = "same shape" */
+.opt[data-state='same'], .opt[data-state='lucky'] { background: var(--paper-2); box-shadow: none; outline: 1.5px dashed var(--ink-3); outline-offset: -1.5px; }
+.opt[data-state='lucky'] { outline-color: var(--ink); }
+.opt[data-state='dim'] { opacity: 0.45; }
+.mark { position: absolute; right: 12px; top: 12px; }
+.opt[data-state='retry'] .mark { color: var(--ink-2); }
+.tag, .tagQuiet {
+  position: absolute; right: 10px; top: 10px; padding: 2px 8px; border-radius: var(--r-full);
+  font-size: var(--fs-xs); font-weight: var(--fw-semibold);
+}
+.tag { background: var(--correct-ink); color: var(--on-correct); }
+.tagQuiet { background: var(--surface); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--hairline-strong); }
+.hint { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--ink-2); font-size: var(--fs-sm); }
+
+.feedback {
+  display: grid; gap: var(--s-2); padding: var(--s-4) var(--s-5) var(--s-5); border-radius: var(--r-lg);
+  background: var(--surface); box-shadow: 0 0 0 1px var(--hairline);
+}
+.feedback[data-tone='correct'] { background: color-mix(in oklab, var(--correct-tint) 70%, var(--surface)); }
+.feedback[data-tone='miss'] { background: var(--retry); box-shadow: none; }
+.feedback[data-tone='alike'] { background: var(--paper-2); box-shadow: none; outline: 1.5px dashed var(--ink-3); outline-offset: -1.5px; }
+.fbTitle { font-size: var(--fs-lg); font-weight: var(--fw-semibold); line-height: 1.4; }
+.fbTitle b { font-weight: var(--fw-bold); }
+.feedback[data-tone='correct'] .fbTitle { color: var(--correct-ink); }
+.fbSub { font-size: var(--fs-md); color: var(--ink-2); line-height: 1.5; }
+.fbMore { font-size: var(--fs-sm); color: var(--ink); line-height: 1.55; }
+.next { margin-top: var(--s-2); flex-direction: row-reverse; }
+@media (max-width: 599px) { .next { width: 100%; } }
+
+/* ── done ── */
+.done {
+  width: 100%; max-width: var(--w-flow, 760px); margin: 0 auto; display: grid; gap: var(--s-5); align-content: start;
+  padding: var(--s-6) var(--gutter) calc(env(safe-area-inset-bottom) + var(--s-10));
+}
+.doneHead { display: grid; gap: var(--s-1); }
+.score {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-5); align-items: center;
+  padding: var(--s-5); border-radius: var(--r-xl); background: var(--surface); box-shadow: 0 0 0 1px var(--hairline);
+}
+.scoreBig { display: inline-flex; align-items: baseline; gap: 4px; font-size: var(--fs-4xl); font-weight: var(--fw-bold); line-height: 1; letter-spacing: -0.02em; }
+.scoreBig i { font-style: normal; color: var(--ink-3); font-weight: 400; }
+.scoreBig span:last-child { color: var(--ink-2); }
+.scoreText { display: grid; gap: var(--s-2); font-size: var(--fs-md); }
+.small { font-size: var(--fs-sm); color: var(--ink-2); }
+.rowSoft { color: var(--ink-2); font-weight: 500; }
+.sets { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 6px; }
+.pairChip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: var(--r-full);
+  background: var(--retry); color: var(--ink); font-size: var(--fs-sm); font-weight: var(--fw-semibold); white-space: nowrap;
+}
+.pairInner { display: inline-flex; align-items: center; gap: 4px; }
+.pairChip b { font-weight: 500; color: var(--ink-2); }
+.same {
+  display: inline-block; padding: 2px 8px; border-radius: var(--r-full); font-size: var(--fs-xs); font-weight: var(--fw-semibold);
+  color: var(--ink-2); outline: 1.5px dashed var(--ink-3); outline-offset: -1.5px; white-space: nowrap;
+}
+.state { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.nextStep {
+  display: grid; gap: var(--s-4); padding: var(--s-5); border-radius: var(--r-xl); background: var(--paper-2);
+}
+.nextStep h2 { font-size: var(--fs-lg); font-weight: var(--fw-bold); }
+.nextStep p { font-size: var(--fs-md); color: var(--ink-2); line-height: 1.55; margin-top: 4px; }
+.nextActions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.nextActions > a:first-child { flex-direction: row-reverse; }
+@media (max-width: 599px) { .nextActions > * { flex: 1 1 100%; } }

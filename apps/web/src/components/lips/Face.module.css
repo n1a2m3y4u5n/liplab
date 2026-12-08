@@ -1,0 +1,55 @@
+/* 2D mouth: ink line drawing on the paper, the lips the one warm tint. Strokes keep their pixel width at every size
+   (non-scaling) and scale with --lw, which the stage sets per size. Colours are tokens or mixes of tokens. */
+.svg {
+  --lw: 1.6px;
+  --lip: color-mix(in oklab, var(--coral) 24%, var(--paper-2));
+  --lip-line: color-mix(in oklab, var(--coral-ink) 55%, var(--ink));
+  --mouth-in: var(--doka-ink);
+  --tongue: color-mix(in oklab, var(--coral) 72%, var(--doka-ink));
+  --tooth: var(--surface);
+  --lip-shade: color-mix(in oklab, var(--coral-ink) 14%, var(--lip));
+  display: block; width: 100%; height: auto; overflow: hidden;
+}
+:global(:root[data-theme='dark']) .svg {
+  --lip: color-mix(in oklab, var(--coral) 34%, var(--surface-2));
+  --lip-line: color-mix(in oklab, var(--coral-ink) 60%, var(--ink));
+  --tooth: color-mix(in oklab, var(--ink) 82%, var(--surface));
+}
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme='light'])) .svg {
+    --lip: color-mix(in oklab, var(--coral) 34%, var(--surface-2));
+    --lip-line: color-mix(in oklab, var(--coral-ink) 60%, var(--ink));
+    --tooth: color-mix(in oklab, var(--ink) 82%, var(--surface));
+  }
+}
+:global(:root[data-contrast='high']) .svg { --lip-line: var(--ink); }
+
+.svg path, .svg line { vector-effect: non-scaling-stroke; }
+
+.plane { fill: var(--surface); stroke: var(--hairline-strong); stroke-width: calc(var(--lw) * 0.75); }
+.sidePlane { fill: var(--surface); }
+.skin { fill: none; stroke: var(--ink-3); stroke-width: calc(var(--lw) * 0.8); stroke-linecap: round; stroke-linejoin: round; }
+.fold { fill: none; stroke: var(--ink-3); stroke-width: calc(var(--lw) * 0.7); stroke-linecap: round; opacity: 0.35; }
+.philtrum { fill: none; stroke: var(--ink-3); stroke-width: calc(var(--lw) * 0.75); stroke-linecap: round; opacity: 0.55; }
+.crease { fill: none; stroke: var(--ink-3); stroke-width: calc(var(--lw) * 0.7); stroke-linecap: round; opacity: 0.6; }
+
+.lips { fill: var(--lip); }
+.upper { fill: var(--lip-shade); }
+.lipLine { fill: none; stroke: var(--lip-line); stroke-width: calc(var(--lw) * 1.15); stroke-linejoin: round; }
+.lipsFill { fill: var(--lip); stroke: none; }
+.ghost { fill: none; stroke: var(--ink-2); stroke-width: var(--lw); stroke-dasharray: 3 3.5; }
+.cavity { fill: var(--mouth-in); }
+.tongue { fill: var(--tongue); stroke: color-mix(in oklab, var(--coral) 45%, var(--lip)); stroke-width: calc(var(--lw) * 0.6); }
+.teeth { fill: var(--tooth); }
+.teethGap { fill: none; stroke: var(--hairline-strong); stroke-width: calc(var(--lw) * 0.5); }
+.inner { fill: none; stroke: var(--lip-line); stroke-width: var(--lw); stroke-linejoin: round; }
+.seam { fill: none; stroke: var(--lip-line); stroke-width: calc(var(--lw) * 1.5); stroke-linecap: round; }
+
+.profile { fill: none; stroke: var(--ink); stroke-width: calc(var(--lw) * 1.1); stroke-linejoin: round; stroke-linecap: round; }
+
+/* instruments (side view): the resting lip line, dashed, and a tick ruler of how far the lips come forward */
+.ruler path { fill: none; stroke: var(--tick); stroke-width: calc(var(--lw) * 0.7); }
+.ruler .rest { stroke: var(--ink-3); stroke-dasharray: 2 3; }
+.mark { fill: none; stroke: var(--ink); stroke-width: calc(var(--lw) * 1.3); stroke-linecap: round; }
+
+.svg[data-crop='icon'] { --lw: 1.2px; }

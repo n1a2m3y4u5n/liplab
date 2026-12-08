@@ -1,0 +1,8 @@
+.dev { display: grid; gap: var(--s-3); padding-top: var(--s-3); border-top: 1px dashed var(--hairline-strong); }
+.note { font-size: var(--fs-sm); color: var(--ink-2); }
+.head { position: relative; aspect-ratio: 4 / 3; border-radius: var(--r-md); overflow: hidden; background: var(--surface-2); }
+.head canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.status {
+  position: absolute; left: var(--s-2); bottom: var(--s-2); padding: 2px 8px; border-radius: var(--r-full);
+  background: var(--surface); font-size: var(--fs-xs); color: var(--ink-2);
+}

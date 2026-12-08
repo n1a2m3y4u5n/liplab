@@ -14,4 +14,7 @@ export const shell: RouteObject[] = [
   { path: 'practice/review', lazy: async () => ({ Component: (await import('./Review')).Review }) },
   { path: 'practice/*', element: <Placeholder title="연습" /> },
 ];
-export const full: RouteObject[] = [];
+export const full: RouteObject[] = [
+  // same module as the lesson pages, so the entry gains no new chunk reference
+  { path: '/practice/lips/:lesson/practice', lazy: async () => ({ Component: (await import('./Lips')).LipsPractice }) },
+];

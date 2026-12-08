@@ -1,0 +1,64 @@
+/* The mouth stage: a paper well holding the front and side views at the same scale (the columns follow the two
+   viewBox widths, 240 : 108, so both pictures come out the same height), the word under it, live meters. */
+.stage {
+  position: relative; margin: 0; display: grid; gap: var(--s-3); min-width: 0;
+  padding: var(--s-3); border-radius: var(--r-lg); background: var(--paper-2);
+}
+.stage[data-size='lg'] { padding: var(--s-4); gap: var(--s-4); }
+.views { display: grid; grid-template-columns: minmax(0, 220fr) minmax(0, 108fr); gap: var(--s-2); align-items: stretch; }
+.views[data-tap] { cursor: pointer; }
+.stage[data-view='front'] .views { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 599px) {
+  .stage[data-narrow='front'] { padding: var(--s-2); gap: var(--s-2); }
+  .stage[data-narrow='front'] .views { grid-template-columns: minmax(0, 1fr); }
+  .stage[data-narrow='front'] .side { display: none; }
+}
+.front, .side { position: relative; border-radius: var(--r-md); overflow: hidden; background: var(--paper-2); min-width: 0; }
+.front :global(svg) { --lw: 1.6px; }
+.stage[data-size='lg'] .front :global(svg) { --lw: 1.9px; }
+.side :global(svg) { --lw: 1.5px; }
+.sideLabel {
+  position: absolute; right: var(--s-2); bottom: var(--s-2);
+  font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-2);
+}
+.tag {
+  justify-self: start; font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink-2);
+}
+
+.caption { display: grid; gap: var(--s-1); justify-items: start; min-width: 0; }
+.word { display: inline-flex; gap: 0.04em; font-size: var(--fs-2xl); font-weight: var(--fw-bold); line-height: 1.15; letter-spacing: -0.01em; }
+.stage[data-size='md'] .word { font-size: var(--fs-xl); }
+.word > span { color: var(--ink); box-shadow: inset 0 -3px 0 transparent; transition: color var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out); }
+.word > span[data-s='next'] { color: var(--ink-3); }
+.word > span[data-s='done'] { color: var(--ink-2); }
+.word > span[data-s='now'] { box-shadow: inset 0 -3px 0 var(--ink); }
+.now { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 28px; font-size: var(--fs-sm); color: var(--ink-2); }
+.jamo {
+  display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 8px;
+  background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  font-size: var(--fs-md); font-weight: var(--fw-bold); color: var(--ink);
+}
+.jamo[hidden] { display: none; }
+
+.meters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2) var(--s-4); padding-top: var(--s-3); border-top: 1px solid var(--hairline-strong); }
+@media (min-width: 600px) { .meters { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.meter { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-2); }
+.meter > span:first-child { min-width: 3.4em; }
+.meterTicks { display: inline-flex; gap: 3px; }
+.meterTicks i { width: 9px; height: 14px; border-radius: 2px; box-shadow: inset 0 0 0 1.2px var(--hairline-strong); }
+.meter[data-n='1'] i:nth-child(-n + 1),
+.meter[data-n='2'] i:nth-child(-n + 2),
+.meter[data-n='3'] i:nth-child(-n + 3),
+.meter[data-n='4'] i:nth-child(-n + 4),
+.meter[data-n='5'] i:nth-child(-n + 5) { background: var(--ink-2); box-shadow: none; }
+
+/* syllable ruler */
+.ruler { position: relative; height: 44px; margin: 0 var(--s-4); }
+.rail { position: absolute; left: 0; right: 0; top: 10px; height: 2px; background: var(--hairline-strong); border-radius: 1px; overflow: hidden; }
+.fill { position: absolute; inset: 0; background: var(--ink); transform: scaleX(0); transform-origin: left; }
+.tick {
+  position: absolute; top: 0; transform: translateX(-50%);
+  display: grid; justify-items: center; gap: 2px;
+  color: var(--ink-2); font-size: var(--fs-xs); font-weight: var(--fw-semibold);
+}
+.tick i { width: 2px; height: 22px; border-radius: 1px; background: var(--ink-3); }
