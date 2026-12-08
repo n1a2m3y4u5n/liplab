@@ -14,8 +14,8 @@ type Props = {
 };
 
 /**
- * A whole-row switch. State is shown three ways (knob position, check glyph, 켬/끔 word),
- * never by colour alone (03-brand §7).
+ * A whole-row switch, the one on/off control. State is shown three ways (knob position, check
+ * glyph, 켬/끔 word), never by colour alone (03-brand §7).
  */
 export function Toggle({ checked, onChange, label, hint, icon, disabled, children }: Props) {
   return (
@@ -34,11 +34,29 @@ export function Toggle({ checked, onChange, label, hint, icon, disabled, childre
           {hint && <small>{hint}</small>}
         </span>
         <span className={css.state} aria-hidden>{checked ? '켬' : '끔'}</span>
-        <span className={css.track} aria-hidden>
-          <span className={css.knob}>{checked && <Check size={14} weight="bold" />}</span>
-        </span>
+        <Track checked={checked} />
       </button>
       {children}
     </div>
+  );
+}
+
+function Track({ checked }: { checked: boolean }) {
+  return (
+    <span className={css.track} data-on={checked || undefined} aria-hidden>
+      <span className={css.knob}>{checked && <Check size={14} weight="bold" />}</span>
+    </span>
+  );
+}
+
+/**
+ * The same switch without the row, for places where the row itself is something else
+ * (e.g. an editable line). Needs its own accessible name.
+ */
+export function Switch({ checked, onChange, label, disabled }: { checked: boolean; onChange: (next: boolean) => void; label: string; disabled?: boolean }) {
+  return (
+    <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} className={css.bare} onClick={() => onChange(!checked)}>
+      <Track checked={checked} />
+    </button>
   );
 }

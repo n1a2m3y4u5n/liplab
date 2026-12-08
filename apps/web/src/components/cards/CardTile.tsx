@@ -1,7 +1,8 @@
 import { Link } from 'react-router';
 import { ArrowDown, ArrowsOutSimple, ArrowUp, PushPin } from '@phosphor-icons/react';
-import { cardActions, SITUATION_LABEL, type RequestCard } from '../../state/cards';
-import { Highlight, ToneMark } from './meta';
+import { cardActions, type RequestCard } from '../../state/cards';
+import { TickMeter } from '../ui/ProgressTicks';
+import { Highlight, SituationTag } from './meta';
 import css from './CardTile.module.css';
 
 type Props = {
@@ -28,17 +29,18 @@ export function CardTile({ card, deck, size = 'md', query = '', showSituation, f
   return (
     <article className={`${css.tile} sq`} data-size={size} data-flash={flash || undefined} data-editing={editing || undefined}>
       <div className={css.body}>
-        <span className={css.top}>
-          <ToneMark tone={card.tone} />
-          {(showSituation || card.custom) && (
-            <span className={css.meta}>
-              {showSituation && SITUATION_LABEL[card.situation]}
-              {showSituation && card.custom && ' · '}
-              {card.custom && '내가 만든 카드'}
-            </span>
-          )}
-          {card.uses > 0 && size === 'lg' && <span className={`${css.uses} num`}>{card.uses}번 보여 줌</span>}
-        </span>
+        {(showSituation || card.custom || card.uses > 0) && (
+          <span className={css.top}>
+            {showSituation && <SituationTag situation={card.situation} />}
+            {card.custom && <span className={css.meta}>내가 만든 카드</span>}
+            {card.uses > 0 && (
+              <span className={css.uses}>
+                <TickMeter value={card.uses} total={10} size="sm" label={`지금까지 ${card.uses}번 보여 줬어요`} />
+                <span className="mono" aria-hidden>{card.uses}회</span>
+              </span>
+            )}
+          </span>
+        )}
         <Link
           to={editing ? `/cards/${card.id}/edit` : `/cards/show/${card.id}?deck=${deck}`}
           className={css.hit}

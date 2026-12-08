@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { motion, useReducedMotion, type Transition } from 'motion/react';
+import { motion, type Transition } from 'motion/react';
+import { useCalm } from './ui/useCalm';
 import { arcPath, squirclePath } from '../lib/shape';
 
 export type DokaState = 'idle' | 'listening' | 'watching' | 'correct' | 'retry' | 'resting' | 'cheer';
@@ -45,7 +46,7 @@ function useBlink(enabled: boolean) {
 }
 
 export function Doka({ state = 'idle', size = 96, band = 'high', title, className }: Props) {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const blinkClosed = useBlink(!reduce && (state === 'idle' || state === 'listening' || state === 'watching'));
   const arcs = useMemo(
     () => [86, 100, 114].map((r, i) => ({ d: arcPath(100, 104, r, -28 + i * 2, 28 - i * 2), i })),

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'motion/react';
 import { DownloadSimple, FirstAid, Trash } from '@phosphor-icons/react';
 import { Button } from '../../components/ui/Button';
+import { Confirm } from '../../components/ui/Confirm';
 import { PageHead } from '../../components/ui/PageHead';
 import { Toggle } from '../../components/ui/Toggle';
 import { enter, useCalm } from '../../components/ui/useCalm';
@@ -55,7 +56,7 @@ export function Privacy() {
     setAskHealth(false);
   };
   const download = () => {
-    const data = { app: 'LIPLAB', exportedAt: new Date().toISOString(), note: '이 기기에 저장된 LIPLAB 기록 전부예요.', stores: Object.fromEntries(local.map((x) => [x.key, x.value])) };
+    const data = { app: 'LIPLAB', exportedAt: new Date().toISOString(), note: '이 기기에 저장된 립랩 기록 전부예요.', stores: Object.fromEntries(local.map((x) => [x.key, x.value])) };
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
@@ -88,12 +89,10 @@ export function Privacy() {
                   <div><dt>끄면</dt><dd>위 정보를 바로 지우고, 자기 평가와 연습 기록만으로 맞춰요. 앱은 그대로 쓸 수 있어요</dd></div>
                 </dl>
                 {askHealth && (
-                  <div className={`${m.confirm} ${css.inset}`} role="group" aria-label="건강정보 동의 끄기 확인">
-                    <p><b>동의를 끄면 기기와 청력검사 결과를 지워요.</b> 다시 켜면 프로필에서 새로 입력해요.</p>
-                    <div className={m.confirmRow}>
-                      <Button variant="ink" size="md" onClick={withdraw}>끄고 지우기</Button>
-                      <Button variant="quiet" size="md" onClick={() => setAskHealth(false)} autoFocus>그대로 두기</Button>
-                    </div>
+                  <div className={css.inset}>
+                    <Confirm label="건강정보 동의 끄기 확인" confirmLabel="끄고 지우기" onConfirm={withdraw} onCancel={() => setAskHealth(false)}>
+                      <p><b>동의를 끄면 기기와 청력검사 결과를 지워요.</b> 다시 켜면 프로필에서 새로 입력해요.</p>
+                    </Confirm>
                   </div>
                 )}
               </Toggle>
@@ -125,13 +124,17 @@ export function Privacy() {
                 <thead><tr><th scope="col">무엇</th><th scope="col" className="num">크기</th></tr></thead>
                 <tbody>
                   {local.length ? local.map((x) => (
-                    <tr key={x.key}><td>{STORE_NAMES[x.key] ?? x.key}<small className="mono">{x.key}</small></td><td className="mono">{x.bytes < 1024 ? `${x.bytes}B` : `${(x.bytes / 1024).toFixed(1)}KB`}</td></tr>
+                    <tr key={x.key}><td>{STORE_NAMES[x.key] ?? '그 밖의 기록'}</td><td className="mono">{x.bytes < 1024 ? `${x.bytes}B` : `${(x.bytes / 1024).toFixed(1)}KB`}</td></tr>
                   )) : <tr><td colSpan={2}>저장된 기록이 없어요.</td></tr>}
                 </tbody>
               </table>
+              <details className={css.keys}>
+                <summary>자세히: 저장 이름</summary>
+                <ul>{local.map((x) => <li key={x.key}><span>{STORE_NAMES[x.key] ?? '그 밖의 기록'}</span><code className="mono">{x.key}</code></li>)}</ul>
+              </details>
               <div className={css.dl}>
-                <Button variant="secondary" onClick={download} icon={<DownloadSimple size={20} aria-hidden />}>내 데이터 내려받기 (JSON)</Button>
-                <p className={m.note} aria-live="polite">{downloaded ? '내려받았어요. 다른 앱에서도 열 수 있는 형식이에요.' : '녹음은 들어 있지 않아요. 가족 목소리 녹음은 이 탭의 메모리에만 있어요.'}</p>
+                <Button variant="secondary" onClick={download} icon={<DownloadSimple size={20} aria-hidden />}>내 데이터 파일로 내려받기</Button>
+                <p className={m.note} aria-live="polite">{downloaded ? '내려받았어요. 다른 앱에서도 열 수 있는 형식(JSON)이에요.' : '녹음은 들어 있지 않아요. 가족 목소리 녹음은 이 탭의 메모리에만 있어요.'}</p>
               </div>
             </div>
           </motion.section>
@@ -146,24 +149,22 @@ export function Privacy() {
                 </>
               )}
               {del === 1 && (
-                <div className={m.confirm} role="group" aria-label="지우기 1단계">
+                <Confirm
+                  label="지우기 1단계"
+                  confirmLabel="계속"
+                  cancelLabel="그만두기"
+                  onConfirm={() => setDel(2)}
+                  onCancel={() => setDel(0)}
+                  extra={!downloaded ? <Button variant="secondary" size="md" onClick={download}>먼저 내려받기</Button> : undefined}
+                >
                   <p><b>정말 모두 지울까요?</b> 지우면 되돌릴 수 없어요.{!downloaded && ' 먼저 내려받아 두면 나중에 다시 볼 수 있어요.'}</p>
-                  <ul className={css.wipeList}>{local.map((x) => <li key={x.key}>{STORE_NAMES[x.key] ?? x.key}</li>)}</ul>
-                  <div className={m.confirmRow}>
-                    {!downloaded && <Button variant="secondary" size="md" onClick={download}>먼저 내려받기</Button>}
-                    <Button variant="ink" size="md" onClick={() => setDel(2)}>계속</Button>
-                    <Button variant="quiet" size="md" onClick={() => setDel(0)}>그만두기</Button>
-                  </div>
-                </div>
+                  <ul className={css.wipeList}>{local.map((x) => <li key={x.key}>{STORE_NAMES[x.key] ?? '그 밖의 기록'}</li>)}</ul>
+                </Confirm>
               )}
               {del === 2 && (
-                <div className={m.confirm} role="group" aria-label="지우기 2단계">
+                <Confirm label="지우기 2단계" confirmLabel="네, 모두 지울게요" cancelLabel="지우지 않을래요" onConfirm={wipe} onCancel={() => setDel(0)}>
                   <p><b>마지막 확인이에요.</b> 아래 버튼을 누르면 바로 지워져요.</p>
-                  <div className={m.confirmRow}>
-                    <Button variant="ink" size="md" onClick={wipe}>네, 모두 지울게요</Button>
-                    <Button variant="quiet" size="md" onClick={() => setDel(0)} autoFocus>지우지 않을래요</Button>
-                  </div>
-                </div>
+                </Confirm>
               )}
             </div>
           </motion.section>

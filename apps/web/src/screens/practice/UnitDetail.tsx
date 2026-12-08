@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { enter, useCalm } from '../../components/ui/useCalm';
 import { Check, Play, SpeakerHigh } from '@phosphor-icons/react';
 import { contrastsOf, unitById, UNITS, type ContrastUnit } from '../../data/curriculum';
 import { MIN_DAYS, MIN_TALKERS, MIN_TRIALS, STATS, THRESHOLD, VOICE_LABEL, VOICES, fmtDot, unitProgress } from '../../data/history';
@@ -10,7 +11,7 @@ import { load, play, unlock } from '../../audio/engine';
 import { PhonemeRuler } from '../../components/charts/PhonemeRuler';
 import { TalkerDots, TickBar, TickScale, TrialStrip } from '../../components/charts/TickBar';
 import { BAND_VAR, pct } from '../../components/charts/useWidth';
-import { PageHead, enter } from '../../components/practice/PageHead';
+import { PageHead } from '../../components/ui/PageHead';
 import page from '../../components/practice/page.module.css';
 import css from './UnitDetail.module.css';
 
@@ -46,7 +47,7 @@ function PairPlayer({ x }: { x: ContrastUnit }) {
 
 function Row({ x, highlight, i }: { x: ContrastUnit; highlight: boolean; i: number }) {
   const s = STATS[x.id];
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const ref = useRef<HTMLLIElement>(null);
   useEffect(() => {
     if (highlight) ref.current?.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
@@ -93,7 +94,7 @@ function Row({ x, highlight, i }: { x: ContrastUnit; highlight: boolean; i: numb
 export function UnitDetail() {
   const { unit: id = 'L3' } = useParams();
   const [q] = useSearchParams();
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const u = unitById(id) ?? UNITS[3];
   const xs = contrastsOf(u.id);
   const prog = unitProgress(u.id);
@@ -116,8 +117,8 @@ export function UnitDetail() {
         back={{ to: '/practice', label: '연습' }}
         code={u.id}
         title={u.title}
-        sub={u.summary}
-        aside={<><span className={page.badge} data-tone="quiet">{u.stage}</span><span className={page.badge} data-tone="quiet">밴드 {u.bands}</span></>}
+        lead={u.summary}
+        actions={<><span className={page.badge} data-tone="quiet">{u.stage}</span><span className={page.badge} data-tone="quiet">밴드 {u.bands}</span></>}
       />
 
       <div className={css.grid}>

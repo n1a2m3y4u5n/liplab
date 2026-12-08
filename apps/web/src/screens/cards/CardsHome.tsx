@@ -1,26 +1,31 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { motion } from 'motion/react';
-import { CaretRight, Check, MagnifyingGlass, PencilSimple, Plus, PushPin, X } from '@phosphor-icons/react';
+import { CaretDown, Check, MagnifyingGlass, PencilSimple, Plus, PushPin, X } from '@phosphor-icons/react';
 import { Button, ButtonLink } from '../../components/ui/Button';
+import { ChoiceList } from '../../components/ui/ChoiceList';
 import { PageHead } from '../../components/ui/PageHead';
+import { TickMeter } from '../../components/ui/ProgressTicks';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { CardTile } from '../../components/cards/CardTile';
 import { SITUATION_ICON } from '../../components/cards/meta';
 import { TogetherTeaser } from '../../components/cards/TogetherTeaser';
 import { cardActions, SITUATIONS, STARTER_CARDS, useCards, type Situation } from '../../state/cards';
+import { useSettings } from '../../state/settings';
 import css from './CardsHome.module.css';
 
 type Filter = Situation | 'all';
 
 export function CardsHome() {
   const cards = useCards((s) => s.cards);
+  const simple = useSettings((s) => s.simple);
   const calm = useCalm();
   const loc = useLocation();
   const flashId = (loc.state as { saved?: string } | null)?.saved;
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [editing, setEditing] = useState(false);
+  const [more, setMore] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
   // "/" jumps to search on a keyboard
@@ -39,6 +44,8 @@ export function CardsHome() {
   }, [flashId, calm]);
 
   const pinned = cards.filter((c) => c.pinned);
+  const shown = cards.reduce((a, c) => a + c.uses, 0);
+  const mostUsed = [...cards].filter((c) => c.uses > 0).sort((a, b) => b.uses - a.uses).slice(0, 3);
   const missingStarter = STARTER_CARDS.filter((sc) => !cards.some((c) => c.id === sc.id)).length;
   const counts = useMemo(() => {
     const m: Record<string, number> = { all: cards.length };
@@ -47,22 +54,29 @@ export function CardsHome() {
   }, [cards]);
   const q = query.trim();
   const results = q ? cards.filter((c) => c.text.includes(q) || (c.note ?? '').includes(q)) : [];
-  const groups = SITUATIONS.filter((s) => filter === 'all' || s.key === filter).map((s) => ({
-    ...s,
-    items: cards.filter((c) => c.situation === s.key),
-  }));
+  // On the 전체 view the pinned cards already stand on the shelf above: groups list the rest only.
+  const dedupe = filter === 'all' && !editing;
+  const groups = SITUATIONS.filter((s) => filter === 'all' || s.key === filter).map((s) => {
+    const all = cards.filter((c) => c.situation === s.key);
+    return { ...s, all, items: dedupe ? all.filter((c) => !c.pinned) : all };
+  });
+  const showGroups = !simple || more || editing || filter !== 'all';
+  const rest = cards.length - pinned.length;
 
   return (
     <div className={css.page}>
       <PageHead
         title="카드"
         lead="보여 주면 바로 전해지는 말이에요. 카드는 언제나 무료예요."
+        ledger={<>카드 <b>{cards.length}</b>장 · 고정 <b>{pinned.length}</b>장 · {shown ? <>지금까지 <b>{shown}</b>번 보여 줬어요</> : '아직 보여 준 적 없어요'}</>}
         actions={
           <>
-            <Button variant={editing ? 'ink' : 'quiet'} size="md" aria-pressed={editing} onClick={() => setEditing((e) => !e)} icon={editing ? <Check size={18} weight="bold" aria-hidden /> : <PencilSimple size={18} aria-hidden />}>
-              {editing ? '고치기 끝' : '고치기'}
-            </Button>
-            <ButtonLink to="/cards/new" variant="secondary" size="md" icon={<Plus size={18} weight="bold" aria-hidden />}>새 카드</ButtonLink>
+            {!simple && (
+              <Button variant="secondary" size="md" aria-pressed={editing} onClick={() => setEditing((e) => !e)} icon={editing ? <Check size={18} weight="bold" aria-hidden /> : <PencilSimple size={18} aria-hidden />}>
+                {editing ? '고치기 끝' : '고치기'}
+              </Button>
+            )}
+            <ButtonLink to="/cards/new" variant="primary" size="md" icon={<Plus size={18} weight="bold" aria-hidden />}>새 카드</ButtonLink>
           </>
         }
       />
@@ -89,25 +103,18 @@ export function CardsHome() {
               <kbd className={`${css.kbd} mono`} aria-hidden>/</kbd>
             </div>
 
-            {!q && (
-              <div className={css.filters} role="group" aria-label="상황으로 거르기">
-                {[{ key: 'all' as const, label: '전체' }, ...SITUATIONS].map((s) => {
-                  const Icon = s.key === 'all' ? null : SITUATION_ICON[s.key];
-                  return (
-                    <button
-                      key={s.key}
-                      type="button"
-                      className={`${css.chip} sq`}
-                      aria-pressed={filter === s.key}
-                      onClick={() => setFilter(s.key)}
-                    >
-                      {Icon && <Icon size={18} aria-hidden />}
-                      {s.label}
-                      <span className="mono">{counts[s.key] ?? 0}</span>
-                    </button>
-                  );
-                })}
-              </div>
+            {!q && !simple && (
+              <ChoiceList<Filter>
+                name="cards-filter"
+                legend="상황으로 거르기"
+                layout="chips"
+                value={filter}
+                onChange={setFilter}
+                choices={[{ value: 'all' as Filter, label: '전체', count: counts.all }, ...SITUATIONS.map((s) => {
+                  const Icon = SITUATION_ICON[s.key];
+                  return { value: s.key as Filter, label: s.label, count: counts[s.key] ?? 0, art: <Icon size={18} /> };
+                })]}
+              />
             )}
           </motion.div>
 
@@ -135,7 +142,7 @@ export function CardsHome() {
               ) : (
                 <div className={`${css.empty} sq`}>
                   <p><b>‘{q}’이(가) 들어간 카드가 없어요.</b> 이 말로 바로 카드를 만들 수 있어요.</p>
-                  <ButtonLink to={`/cards/new?text=${encodeURIComponent(q)}`} variant="primary" size="md" icon={<Plus size={18} weight="bold" aria-hidden />}>
+                  <ButtonLink to={`/cards/new?text=${encodeURIComponent(q)}`} variant="secondary" size="md" icon={<Plus size={18} weight="bold" aria-hidden />}>
                     ‘{q.length > 14 ? `${q.slice(0, 14)}…` : q}’ 카드 만들기
                   </ButtonLink>
                 </div>
@@ -147,7 +154,7 @@ export function CardsHome() {
                 <motion.section aria-labelledby="pinned-title" className={css.section} {...enter(1, calm)}>
                   <div className={css.sectionHead}>
                     <h2 id="pinned-title"><PushPin size={20} weight="fill" aria-hidden /> 고정한 카드</h2>
-                    <span className={`${css.count} num`}>{pinned.length}장</span>
+                    <span className={`${css.count} mono`}>{pinned.length}장</span>
                   </div>
                   {pinned.length ? (
                     <ul className={css.pinned}>
@@ -161,19 +168,20 @@ export function CardsHome() {
                 </motion.section>
               )}
 
-              {filter === 'all' && !editing && (
-                <motion.div className={css.teaserInline} {...enter(2, calm)}>
-                  <TogetherTeaser />
-                </motion.div>
+              {!showGroups && (
+                <Button variant="secondary" block onClick={() => setMore(true)} icon={<CaretDown size={20} weight="bold" aria-hidden />}>
+                  다른 카드 {rest}장 보기
+                </Button>
               )}
 
-              {groups.map((g, gi) => {
+              {showGroups && groups.map((g, gi) => {
                 const Icon = SITUATION_ICON[g.key];
+                const pinnedHere = g.all.length - g.items.length;
                 return (
-                  <motion.section key={g.key} aria-labelledby={`g-${g.key}`} className={css.section} {...enter(3 + gi, calm)}>
+                  <motion.section key={g.key} aria-labelledby={`g-${g.key}`} className={css.section} {...enter(2 + gi, calm)}>
                     <div className={css.sectionHead}>
                       <h2 id={`g-${g.key}`}><Icon size={22} aria-hidden /> {g.label}</h2>
-                      <span className={`${css.count} num`}>{g.items.length}장</span>
+                      <span className={`${css.count} mono`}>{g.all.length}장{pinnedHere > 0 && ` · 고정 ${pinnedHere}`}</span>
                     </div>
                     {g.items.length ? (
                       <ul className={css.grid}>
@@ -183,18 +191,42 @@ export function CardsHome() {
                           </li>
                         ))}
                       </ul>
+                    ) : g.all.length ? (
+                      <p className={css.hint}>이 상황의 카드는 모두 위에 고정했어요.</p>
                     ) : (
-                      <p className={css.hint}>아직 카드가 없어요. <Link to="/cards/new">{g.label} 카드 만들기</Link></p>
+                      <p className={css.hint}>아직 카드가 없어요. <Link to={`/cards/new?situation=${g.key}`}>{g.label} 카드 만들기</Link></p>
                     )}
                   </motion.section>
                 );
               })}
+
+              {filter === 'all' && !editing && (
+                <motion.div className={css.teaserInline} {...enter(9, calm)}>
+                  <TogetherTeaser />
+                </motion.div>
+              )}
             </>
           )}
         </div>
 
         <aside className={css.aside} aria-label="함께 카드와 도움말">
           <TogetherTeaser />
+          {mostUsed.length > 0 && (
+            <section className={css.most} aria-labelledby="most-title">
+              <h2 id="most-title">많이 꺼낸 카드</h2>
+              <ol>
+                {mostUsed.map((c) => (
+                  <li key={c.id}>
+                    <Link to={`/cards/show/${c.id}?deck=all`} viewTransition>{c.text}</Link>
+                    <span className={css.mostCount}>
+                      <TickMeter value={c.uses} total={10} size="sm" label={`${c.uses}번 보여 줬어요`} />
+                      <span className="mono" aria-hidden>{c.uses}회</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
           <div className={css.keys}>
             <h2>보여 주기 모드에서</h2>
             <dl>
@@ -204,9 +236,6 @@ export function CardsHome() {
             </dl>
             <p>휴대폰에서는 옆으로 밀어 넘겨요. 보여 주는 동안 화면이 꺼지지 않아요.</p>
           </div>
-          <Link to="/cards/new" className={css.asideLink}>
-            <Plus size={18} weight="bold" aria-hidden /> 내 말로 새 카드 만들기 <CaretRight size={16} aria-hidden />
-          </Link>
         </aside>
       </div>
     </div>

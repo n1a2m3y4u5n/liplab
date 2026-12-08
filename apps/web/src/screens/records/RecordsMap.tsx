@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { useReducedMotion, motion } from 'motion/react';
+import { motion } from 'motion/react';
+import { enter, useCalm } from '../../components/ui/useCalm';
 import { SoundMap } from '../../components/SoundMap';
 import { learner, mastery, type Mastery } from '../../data/mock';
 import { PHONEMES, BAND_LABEL, bandOf } from '../../data/phonemes';
@@ -8,7 +9,7 @@ import type { Band } from '../../components/Doka';
 import { PhonemeDetail } from '../../components/records/PhonemeDetail';
 import { Sparkline } from '../../components/charts/Sparkline';
 import { BAND_VAR } from '../../components/charts/useWidth';
-import { PageHead, enter } from '../../components/practice/PageHead';
+import { PageHead } from '../../components/ui/PageHead';
 import page from '../../components/practice/page.module.css';
 import css from './Records.module.css';
 
@@ -17,7 +18,7 @@ type BandF = Band | 'all';
 type StateF = Mastery | 'all';
 
 export function RecordsMap() {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const [sel, setSel] = useState<string | null>(null);
   const [band, setBand] = useState<BandF>('all');
   const [state, setState] = useState<StateF>('all');
@@ -34,7 +35,7 @@ export function RecordsMap() {
 
   return (
     <div className={page.page}>
-      <PageHead back={{ to: '/records', label: '기록' }} title="소리 지도 자세히" sub="말소리를 높낮이(가로)와 크기(세로)에 놓았어요. 점이 내 연습 상태예요." />
+      <PageHead back={{ to: '/records', label: '기록' }} title="소리 지도 자세히" lead="말소리를 높낮이(가로)와 크기(세로)에 놓았어요. 점이 내 연습 상태예요." />
       <motion.div className={css.mapPage} {...enter(1, reduce)}>
         <div className={css.filters}>
           <div className={css.filterGroup}>

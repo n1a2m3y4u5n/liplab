@@ -1,9 +1,7 @@
 .now { display: grid; gap: var(--s-4); margin-bottom: var(--s-8); }
-.now h2 { font-size: var(--fs-2xl); letter-spacing: -0.03em; line-height: 1.2; }
-@media (min-width: 1024px) { .now h2 { font-size: var(--fs-3xl); } }
 .promises { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
 .promises li { display: flex; align-items: flex-start; gap: var(--s-2); font-weight: var(--fw-medium); }
-.promises svg { flex: none; margin-top: 4px; color: var(--correct-ink); }
+.promises svg { flex: none; margin-top: 4px; color: var(--ink-2); }
 
 /* beta → launch, on a ruler */
 .timeline {
@@ -30,18 +28,21 @@
 @media (min-width: 1024px) { .cols { grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.2fr); } }
 
 /* always free: the highlighted list (ink panel) */
-.free { display: grid; gap: var(--s-3); padding: var(--s-6) var(--s-5); border-radius: var(--r-lg); background: var(--ink); color: var(--paper); align-content: start; }
+.free {
+  display: grid; gap: var(--s-3); padding: var(--s-6) var(--s-5); border-radius: var(--r-lg); align-content: start;
+  background: var(--inverse); color: var(--on-inverse); box-shadow: 0 0 0 1px var(--inverse-ring);
+}
 .free h2 { font-size: var(--fs-xl); letter-spacing: -0.02em; }
-.free > p { font-size: var(--fs-sm); opacity: 0.8; }
+.free > p { font-size: var(--fs-sm); color: var(--on-inverse-2); }
 .free ul { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: grid; }
 .free li {
   display: flex; gap: var(--s-3); align-items: flex-start; padding: var(--s-3) 0;
-  border-top: 1px solid color-mix(in oklab, var(--paper) 16%, transparent);
+  border-top: 1px solid var(--inverse-line);
 }
 .free li svg { flex: none; margin-top: 3px; }
 .free li span { display: grid; gap: 1px; line-height: 1.4; }
 .free li b { font-weight: var(--fw-semibold); }
-.free li small { font-size: var(--fs-sm); opacity: 0.72; }
+.free li small { font-size: var(--fs-sm); color: var(--on-inverse-2); }
 
 /* tiers: equal weight, no "recommended" */
 .tiers { display: grid; }
@@ -66,15 +67,6 @@
 .extra b { color: var(--ink); font-weight: var(--fw-semibold); }
 
 .ask { display: grid; }
-.intent { display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-4); cursor: pointer; }
-.intent input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.intent:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: -3px; }
-.box {
-  flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; margin-top: 2px;
-  box-shadow: inset 0 0 0 2px var(--ink-2); color: var(--on-action);
-}
-.intent:has(input:checked) .box { background: var(--action); box-shadow: none; }
-.intentText { display: grid; gap: 2px; line-height: 1.4; }
-.intentText b { font-weight: var(--fw-semibold); }
-.intentText small { font-size: var(--fs-sm); color: var(--ink-2); }
-:global(:root[data-contrast='high']) .free li { border-top-color: var(--paper); }
+:global(:root[data-contrast='high']) .free li { border-top-color: var(--on-inverse); }
+/* 필요한 것만 보기: the promise and what stays free; the price table and fine print step back */
+:global(:root[data-simple='on']) .timeline, :global(:root[data-simple='on']) .extra, :global(:root[data-simple='on']) .dateNote { display: none; }

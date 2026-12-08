@@ -1,12 +1,3 @@
-.hello { display: flex; align-items: center; gap: var(--s-4); margin: var(--s-4) 0 var(--s-8); }
-.hello h1 { font-size: var(--fs-2xl); letter-spacing: -0.025em; }
-.hello p { color: var(--ink-2); font-size: var(--fs-sm); font-weight: var(--fw-medium); }
-.avatar {
-  flex: none; width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center;
-  background: var(--ink); color: var(--paper); font-size: var(--fs-xl); font-weight: var(--fw-bold);
-}
-@media (min-width: 1024px) { .hello { margin-top: var(--s-8); margin-bottom: var(--s-10); } .hello h1 { font-size: var(--fs-3xl); } }
-
 .profile { display: grid; }
 .profileHead { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-4) var(--s-3) var(--s-2) var(--s-5); }
 .profileHead h2 { font-size: var(--fs-lg); }
@@ -32,11 +23,7 @@
 .facts dt { font-size: var(--fs-sm); color: var(--ink-2); }
 .facts dd { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-medium); }
 
-.emptyProfile { justify-items: start; }
-.emptyProfile h2 { font-size: var(--fs-xl); }
 
 .groupTitle { font-size: var(--fs-sm); color: var(--ink-2); font-weight: var(--fw-semibold); padding-left: var(--s-1); }
-.metaWide { display: none; max-width: 12rem; }
-.metaPhone.metaPhone { color: var(--ink); font-weight: var(--fw-medium); }
-@media (min-width: 600px) { .metaWide { display: block; } .metaPhone { display: none; } }
-@media (min-width: 1024px) and (max-width: 1279px) { .metaWide { display: none; } .metaPhone { display: block; } }
+/* 필요한 것만 보기: the profile keeps its sentences and starting point; the fact table steps back */
+:global(:root[data-simple='on']) .facts { display: none; }

@@ -8,12 +8,18 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; user-select: all;
 }
 .dim { color: var(--ink-3); }
+/* the copy press is the screen's forward action: iris, like every primary button */
 .btn {
   flex: none; display: inline-flex; align-items: center; gap: 6px;
   min-height: calc(var(--touch) - 4px); padding: 0 var(--s-4); border: 0; border-radius: 12px;
-  background: var(--ink); color: var(--paper); font-size: var(--fs-sm); font-weight: var(--fw-semibold);
+  background: var(--action); color: var(--on-action); font-size: var(--fs-sm); font-weight: var(--fw-bold);
   transition: background var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
+.btn[data-tone='secondary'] { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hairline-strong); font-weight: var(--fw-semibold); }
+@media (hover: hover) {
+  .btn:hover { background: var(--action-hover); }
+  .btn[data-tone='secondary']:hover { background: var(--surface-2); }
+}
 .btn:active { transform: scale(0.97); }
-.btn[data-state='done'] { background: var(--correct-ink); color: var(--on-action); }
 :global(:root[data-contrast='high']) .field { box-shadow: inset 0 0 0 2px var(--ink); }
+:global(:root[data-simple='on']) .btn { min-height: calc(var(--touch-primary) - 4px); font-size: var(--fs-md); }

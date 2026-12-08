@@ -1,0 +1,63 @@
+import type { ReactNode } from 'react';
+import { Link } from 'react-router';
+import { CaretRight } from '@phosphor-icons/react';
+import css from './Row.module.css';
+
+type RowsProps = {
+  children: ReactNode;
+  /** accessible name for the list when there is no visible heading */
+  label?: string;
+  /** false = no panel around the list (rows sit on the page with hairlines only) */
+  framed?: boolean;
+  className?: string;
+};
+
+/** A list of `Row`s: one panel, hairlines between rows. */
+export function Rows({ children, label, framed = true, className }: RowsProps) {
+  return (
+    <ul className={`${css.rows} ${className ?? ''}`} data-framed={framed || undefined} aria-label={label}>
+      {children}
+    </ul>
+  );
+}
+
+type RowProps = {
+  title: ReactNode;
+  description?: ReactNode;
+  /** a Phosphor icon; sits in the neutral well (never a coloured well) */
+  icon?: ReactNode;
+  /**
+   * The row's real value: a short measured text ("글자 100%", "3.2KB") or a small data graphic
+   * (`TickMeter`). Moves under the description when the row is narrow.
+   */
+  value?: ReactNode;
+  /** makes the whole row a link and adds the chevron */
+  to?: string;
+  /** controls after the row (e.g. a delete button); kept outside the link */
+  trailing?: ReactNode;
+};
+
+/** The one list row (critique 2026-12-09 §4): icon · title · description · value · chevron. */
+export function Row({ title, description, icon, value, to, trailing }: RowProps) {
+  const body = (
+    <>
+      {icon && <span className={css.icon} aria-hidden>{icon}</span>}
+      <span className={css.text}>
+        <b className={css.title}>{title}</b>
+        {description && <span className={css.desc}>{description}</span>}
+      </span>
+      {value !== undefined && value !== null && value !== false && <span className={css.value}>{value}</span>}
+      {to && <CaretRight size={18} aria-hidden className={css.chev} />}
+    </>
+  );
+  return (
+    <li className={css.li}>
+      {to ? (
+        <Link to={to} className={css.row} data-link viewTransition>{body}</Link>
+      ) : (
+        <div className={css.row}>{body}</div>
+      )}
+      {trailing && <span className={css.trailing}>{trailing}</span>}
+    </li>
+  );
+}

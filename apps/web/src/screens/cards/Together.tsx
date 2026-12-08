@@ -3,12 +3,14 @@ import { Link } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowClockwise, ArrowSquareOut, Plus, ShareNetwork, Trash } from '@phosphor-icons/react';
 import { Button } from '../../components/ui/Button';
+import { Confirm } from '../../components/ui/Confirm';
 import { CopyField } from '../../components/ui/CopyField';
 import { PageHead } from '../../components/ui/PageHead';
 import { QrCode } from '../../components/ui/QrCode';
 import { Segmented } from '../../components/ui/Segmented';
+import { Switch } from '../../components/ui/Toggle';
 import { EASE_OUT, enter, useCalm } from '../../components/ui/useCalm';
-import { shareUrl, useTogether } from '../../components/cards/useTogether';
+import { shareUrl, togetherTitle, useTogether } from '../../components/cards/useTogether';
 import { makeToken, togetherActions, type Side, type TogetherLine } from '../../state/cards';
 import { useProfile } from '../../state/profile';
 import css from './Together.module.css';
@@ -44,11 +46,6 @@ export function Together() {
         lead="가족이나 동료에게 보내는 카드예요. 프로필을 보고 만들었고, 내 말로 고칠 수 있어요."
       />
 
-      <div className={css.quick}>
-        <CopyField value={url} label="함께 카드 링크" display={{ dim: `${window.location.host}/t/`, strong: t.token }} />
-        <p>받는 사람은 로그인 없이 봐요. QR 코드와 미리 보기는 아래에 있어요.</p>
-      </div>
-
       <div className={css.layout}>
         <motion.section className={css.editor} aria-labelledby={`${uid}-lines`} {...enter(0, calm)}>
           <div className={css.basics}>
@@ -59,6 +56,7 @@ export function Together() {
                 className={`${css.input} sq`}
                 defaultValue={t.name}
                 maxLength={12}
+                placeholder="예: 지은"
                 onBlur={(e) => togetherActions.set({ name: e.target.value.trim() })}
               />
             </div>
@@ -119,16 +117,7 @@ export function Together() {
                         <Trash size={18} aria-hidden />
                       </button>
                     )}
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={l.on}
-                      aria-label={`카드에 넣기: ${l.text}`}
-                      className={css.mini}
-                      onClick={() => update(l.id, { on: !l.on })}
-                    >
-                      <span />
-                    </button>
+                    <Switch checked={l.on} label={`카드에 넣기: ${l.text}`} onChange={(on) => update(l.id, { on })} />
                   </div>
                 </motion.li>
               ))}
@@ -152,17 +141,15 @@ export function Together() {
         <motion.aside className={css.share} aria-label="보내기" {...enter(1, calm)}>
           <h2 className={css.shareTitle}>받는 사람이 보는 화면</h2>
           <div className={`${css.mini2} sq`} aria-hidden>
-            <p className={css.miniFrom}>{t.name} 님이 보낸 카드</p>
-            <p className={css.miniTitle}>{t.name} 님과 대화하는 법</p>
+            <p className={css.miniFrom}>{t.name ? `${t.name} 님이 보낸 카드` : '보낸 사람의 카드'}</p>
+            <p className={css.miniTitle}>{togetherTitle(t.name)}</p>
             <ol>
               {on.slice(0, 4).map((l, i) => <li key={l.id}><span className="mono">{String(i + 1).padStart(2, '0')}</span>{l.text}</li>)}
-              {on.length > 4 && <li className={css.more}><span className="mono">··</span>{on.length - 4}개 더</li>}
+              {on.length > 4 && <li className={css.more}><span className="mono" aria-hidden>+</span>{on.length - 4}개 더 있어요</li>}
             </ol>
           </div>
 
-          <div className={css.asideCopy}>
-            <CopyField value={url} label="함께 카드 링크" display={{ dim: `${window.location.host}/t/`, strong: t.token }} />
-          </div>
+          <CopyField value={url} label="함께 카드 링크" display={{ dim: `${window.location.host}/t/`, strong: t.token }} />
 
           <div className={css.qrRow}>
             <QrCode value={url} size={148} label={`함께 카드 링크 QR 코드: ${url}`} />
@@ -174,7 +161,7 @@ export function Together() {
 
           <div className={css.shareActions}>
             {canShare && (
-              <Button variant="primary" size="md" icon={<ShareNetwork size={18} aria-hidden />} onClick={() => navigator.share({ title: `${t.name} 님과 대화하는 법`, url }).catch(() => {})}>
+              <Button variant="secondary" size="md" icon={<ShareNetwork size={18} aria-hidden />} onClick={() => navigator.share({ title: togetherTitle(t.name), url }).catch(() => {})}>
                 메시지로 보내기
               </Button>
             )}
@@ -188,13 +175,9 @@ export function Together() {
             {!renewAsk ? (
               <button type="button" className={css.reset} onClick={() => setRenewAsk(true)}>새 링크로 바꾸기</button>
             ) : (
-              <div className={`${css.confirm} sq`} role="group" aria-label="새 링크 확인">
-                <p>새 링크를 만들면 예전 링크는 더 열리지 않아요.</p>
-                <div>
-                  <Button variant="ink" size="md" onClick={() => { togetherActions.newToken(); setRenewAsk(false); }}>새 링크 만들기</Button>
-                  <Button variant="quiet" size="md" onClick={() => setRenewAsk(false)}>그대로 두기</Button>
-                </div>
-              </div>
+              <Confirm label="새 링크 확인" confirmLabel="새 링크 만들기" onConfirm={() => { togetherActions.newToken(); setRenewAsk(false); }} onCancel={() => setRenewAsk(false)}>
+                <p>새 링크를 만들면 <b>예전 링크는 더 열리지 않아요.</b></p>
+              </Confirm>
             )}
           </div>
         </motion.aside>

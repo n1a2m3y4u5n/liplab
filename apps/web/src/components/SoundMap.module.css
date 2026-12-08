@@ -6,10 +6,10 @@
 .grid line[data-major] { stroke: var(--hairline-strong); stroke-opacity: 0.6; }
 .axis line { stroke: var(--tick); stroke-width: 1; }
 .axis line[data-major] { stroke: var(--ink-3); }
-.axis text { font-family: var(--font-mono); font-size: 11px; fill: var(--ink-3); letter-spacing: 0.02em; }
-.unit { fill: var(--ink-3); font-size: 10.5px !important; }
-.note { font-size: 12px; fill: var(--ink-2); font-weight: var(--fw-medium); }
-.bandText text { font-size: 12px; fill: var(--ink-2); font-weight: var(--fw-medium); }
+.axis text { font-family: var(--font-mono); font-size: var(--fs-xs); fill: var(--ink-2); }
+.unit { fill: var(--ink-2); }
+.note { font-size: var(--fs-xs); fill: var(--ink-2); font-weight: var(--fw-medium); }
+.bandText text { font-size: var(--fs-xs); fill: var(--ink-2); font-weight: var(--fw-medium); }
 
 .glyph { font-weight: var(--fw-bold); pointer-events: none; }
 .dot { cursor: pointer; outline: none; }
@@ -31,7 +31,8 @@
 .legend i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
 .legend i[data-k='familiar'] { background: conic-gradient(var(--coral) 0 33%, var(--saffron) 0 66%, var(--iris) 0); }
 .legend i[data-k='practicing'] { background: var(--surface); box-shadow: inset 0 0 0 2px var(--saffron); }
-.legend i[data-k='new'] { background: var(--paper-2); box-shadow: inset 0 0 0 1.4px var(--tick); }
+.legend i[data-k='new'] { background: var(--paper-2); box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.legend i[data-k='line'] { width: 18px; height: 2px; border-radius: 1px; background: var(--ink-2); }
 .legend i[data-k='hatch'] {
   border-radius: 3px;
   background: repeating-linear-gradient(45deg, var(--tick) 0 1.2px, transparent 1.2px 5px);

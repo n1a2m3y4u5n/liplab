@@ -2,7 +2,9 @@ import { useId, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowClockwise, ChalkboardTeacher, Copy, Check, UserCircle } from '@phosphor-icons/react';
 import { Button } from '../../components/ui/Button';
+import { Confirm } from '../../components/ui/Confirm';
 import { PageHead } from '../../components/ui/PageHead';
+import { TickMeter } from '../../components/ui/ProgressTicks';
 import { Toggle } from '../../components/ui/Toggle';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { dateKo, SEES, therapist } from './data';
@@ -33,15 +35,15 @@ export function Links() {
           {me.therapistConnected ? (
             <motion.section className={m.section} aria-labelledby="t-title" {...enter(0, calm)}>
               <div className={m.sectionHead}>
-                <h2 id="t-title">연결된 선생님</h2>
-                <span className={m.meta}><span className="num">{dateKo(therapist.since)}</span>부터</span>
+                <h2 id="t-title">연결된 선생님 <span className={css.example}>예시</span></h2>
+                <span className={m.meta}>연결되면 이렇게 보여요</span>
               </div>
               <div className={m.panel}>
                 <div className={css.person}>
                   <span className={`${css.avatar} sq`} aria-hidden>{therapist.name.slice(0, 1)}</span>
                   <div>
                     <b>{therapist.name} 선생님</b>
-                    <small>{therapist.role} · 숙제 {therapist.homework.length}개를 보냈어요</small>
+                    <small>{therapist.role} · <span className="num">{dateKo(therapist.since)}</span>부터 · 숙제 <span className="mono">{therapist.homework.length}</span>개</small>
                   </div>
                 </div>
                 <div className={css.homework}>
@@ -54,10 +56,7 @@ export function Links() {
                           <small>{h.detail} · 주 <span className="mono">{h.perWeek}</span>회 · <span className="num">{h.due}</span>까지</small>
                         </span>
                         <span className={css.hwCount}>
-                          <span className={m.ticks} aria-hidden>
-                            {Array.from({ length: h.perWeek }, (_, i) => <i key={i} data-on={i < h.done || undefined} />)}
-                          </span>
-                          <span className="mono">{h.done}/{h.perWeek}</span>
+                          <TickMeter value={h.done} total={h.perWeek} label={`이번 주 ${h.perWeek}회 중 ${h.done}회 했어요`} showCount />
                         </span>
                       </li>
                     ))}
@@ -78,15 +77,11 @@ export function Links() {
                 </div>
                 <div className={css.cut}>
                   {!askCut ? (
-                    <button type="button" className={m.linkBtn} onClick={() => setAskCut(true)}>연결 끊기</button>
+                    <button type="button" className={m.linkBtn} onClick={() => setAskCut(true)}>예시 닫기</button>
                   ) : (
-                    <div className={m.confirm}>
-                      <p>{therapist.name} 선생님과 연결을 끊을까요? 받은 숙제는 사라지고, 내 기록은 그대로 남아요.</p>
-                      <div className={m.confirmRow}>
-                        <Button variant="ink" size="md" onClick={() => { meStore.set({ therapistConnected: false }); setAskCut(false); }}>연결 끊기</Button>
-                        <Button variant="quiet" size="md" onClick={() => setAskCut(false)}>그대로 두기</Button>
-                      </div>
-                    </div>
+                    <Confirm label="예시 닫기 확인" confirmLabel="예시 닫기" onConfirm={() => { meStore.set({ therapistConnected: false }); setAskCut(false); }} onCancel={() => setAskCut(false)}>
+                      <p>실제로 연결하면 이 자리에서 <b>연결 끊기</b>를 할 수 있어요. 끊으면 받은 숙제는 사라지고, 내 기록은 그대로 남아요.</p>
+                    </Confirm>
                   )}
                 </div>
               </div>
@@ -94,8 +89,8 @@ export function Links() {
           ) : (
             <motion.section className={`${m.panel} ${m.panelPad}`} {...enter(0, calm)}>
               <ChalkboardTeacher size={28} aria-hidden />
-              <p><b>연결된 선생님이 없어요.</b> 언어재활사나 청능사에게 오른쪽 코드를 알려 주면 숙제를 받을 수 있어요.</p>
-              <button type="button" className={m.linkBtn} onClick={() => meStore.set({ therapistConnected: true })}>예시 연결 다시 보기</button>
+              <p><b>연결된 선생님이 없어요.</b> 언어재활사나 청능사에게 내 연결 코드를 알려 주면 숙제를 받을 수 있어요.</p>
+              <button type="button" className={m.linkBtn} onClick={() => meStore.set({ therapistConnected: true })}>연결되면 어떻게 보이는지 예시 보기</button>
             </motion.section>
           )}
 
@@ -116,7 +111,7 @@ export function Links() {
             </p>
             <p className={m.note}><span className="mono">{hoursLeft}</span>시간 동안, 한 번만 쓸 수 있어요. 코드를 받은 사람이 연결을 요청하면 <b>내가 허락해야</b> 이어져요.</p>
             <div className={css.codeBtns}>
-              <Button variant="ink" size="md" onClick={copy} icon={copied ? <Check size={18} weight="bold" aria-hidden /> : <Copy size={18} aria-hidden />}>{copied ? '복사했어요' : '코드 복사'}</Button>
+              <Button variant="primary" size="md" onClick={copy} icon={copied ? <Check size={18} weight="bold" aria-hidden /> : <Copy size={18} aria-hidden />}>{copied ? '복사했어요' : '코드 복사'}</Button>
               <Button variant="quiet" size="md" onClick={meActions.newCode} icon={<ArrowClockwise size={18} weight="bold" aria-hidden />}>새 코드</Button>
             </div>
           </section>

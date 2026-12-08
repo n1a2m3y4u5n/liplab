@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { useCalm } from '../ui/useCalm';
 import { bandOf, BAND_LABEL } from '../../data/phonemes';
 import { LING, type LingSound } from './checkStore';
 import css from './LingStrip.module.css';
@@ -27,7 +28,7 @@ type Props = { hits?: Record<LingSound, number> | null; reveal?: boolean };
  * after, a filled bar means "noticed at least once" and the two pips are the two presentations.
  */
 export function LingStrip({ hits, reveal }: Props) {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   return (
     <div className={css.strip}>
       <div className={css.axis} aria-hidden>

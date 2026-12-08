@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useCalm } from '../../../components/ui/useCalm';
 import { ArrowCounterClockwise, ArrowRight, Play } from '@phosphor-icons/react';
 import { haptic, play, unlock, type Playback } from '../../../audio/engine';
 import { PlayStatus } from '../../../components/onboarding/PlayStatus';
@@ -42,7 +43,7 @@ function Glyph({ same }: { same: boolean }) {
 type Result = { cat: string; a: string; b: string; ok: boolean };
 
 export function Discriminate({ onDone, onProgress }: StageProps) {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const { clips, ready } = useClips(TEXTS, CHECK_VOICES, 28);
   const [phase, setPhase] = useState<'intro' | 'run' | 'done'>('intro');
   const [queue, setQueue] = useState<number[]>(() => PAIRS.map((_, i) => i));

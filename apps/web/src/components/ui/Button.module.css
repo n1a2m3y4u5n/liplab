@@ -11,11 +11,19 @@
 .btn:disabled { cursor: not-allowed; opacity: 0.5; }
 
 .btn[data-variant='primary'] { background: var(--action); color: var(--on-action); }
-.btn[data-variant='secondary'] { background: var(--paper-2); color: var(--ink); }
+.btn[data-variant='primary']:active:not(:disabled) { background: var(--action-press); }
+.btn[data-variant='secondary'] { background: var(--paper-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hairline-strong); }
 .btn[data-variant='quiet'] { background: transparent; color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--hairline-strong); }
+/* reserved: see Button.tsx */
 .btn[data-variant='ink'] { background: var(--ink); color: var(--paper); }
+/* a mode button that is on (e.g. 고치기): same button, ink ring + the label says the state */
+.btn[aria-pressed='true'] { color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
 @media (hover: hover) {
   .btn[data-variant='primary']:hover:not(:disabled) { background: var(--action-hover); }
   .btn[data-variant='secondary']:hover:not(:disabled) { background: var(--hairline); }
   .btn[data-variant='quiet']:hover:not(:disabled) { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 }
+:global(:root[data-contrast='high']) .btn[data-variant='secondary'],
+:global(:root[data-contrast='high']) .btn[data-variant='quiet'] { box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); }
+/* 필요한 것만 보기: every button a touch bigger and the label never smaller than body */
+:global(:root[data-simple='on']) .btn[data-size='md'] { min-height: var(--touch-primary); font-size: var(--fs-md); padding: 0 var(--s-5); }

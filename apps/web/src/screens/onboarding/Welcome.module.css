@@ -1,7 +1,7 @@
 .page { min-height: 100dvh; background: var(--paper); }
 .top {
   display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
-  max-width: 1280px; margin: 0 auto;
+  max-width: var(--w-shell); margin: 0 auto;
   padding: calc(env(safe-area-inset-top) + var(--s-3)) var(--gutter) var(--s-2);
 }
 .account {
@@ -11,7 +11,7 @@
 @media (hover: hover) { .account:hover { color: var(--ink); text-decoration: underline; } }
 
 .main {
-  max-width: 1280px; margin: 0 auto;
+  max-width: var(--w-shell); margin: 0 auto;
   padding: var(--s-4) var(--gutter) calc(env(safe-area-inset-bottom) + var(--s-8));
   display: grid; gap: var(--s-8); grid-template-columns: minmax(0, 1fr);
 }

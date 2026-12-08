@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 import { useCards, linesFromProfile, type Side, type TogetherLine } from '../../state/cards';
 import { useProfile } from '../../state/profile';
-import { learner } from '../../data/mock';
 
 export type TogetherView = {
+  /** what the user asked to be called; '' until they type one (never a sample name) */
   name: string;
   side: Side;
   lines: TogetherLine[];
@@ -18,7 +18,7 @@ export function useTogether(): TogetherView {
   const profile = useProfile((p) => p);
   return useMemo(
     () => ({
-      name: t.name || learner.name,
+      name: t.name,
       side: t.side,
       lines: t.lines ?? linesFromProfile(profile, t.side),
       edited: t.lines !== null,
@@ -29,4 +29,6 @@ export function useTogether(): TogetherView {
   );
 }
 
+/** "지은 님과 대화하는 법", or "나와 대화하는 법" before a name is set. */
+export const togetherTitle = (name: string) => (name ? `${name} 님과 대화하는 법` : '나와 대화하는 법');
 export const shareUrl = (token: string) => `${window.location.origin}/t/${token}`;

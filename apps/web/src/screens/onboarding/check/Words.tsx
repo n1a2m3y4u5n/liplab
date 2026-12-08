@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useCalm } from '../../../components/ui/useCalm';
 import { ArrowCounterClockwise, ArrowRight, Play } from '@phosphor-icons/react';
 import { PlayStatus } from '../../../components/onboarding/PlayStatus';
 import { SilenceHelper } from '../../../components/onboarding/SilenceHelper';
@@ -28,7 +29,7 @@ const ITEMS: { target: string; options: string[] }[] = [
 const MAX_PLAYS = 2; // one listen + one replay (02 §2)
 
 export function Words({ onDone, onProgress }: StageProps) {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const { clips, ready } = useClips(ITEMS.map((i) => i.target), CHECK_VOICES, 32);
   const [phase, setPhase] = useState<'intro' | 'run' | 'done'>('intro');
   const [queue, setQueue] = useState<number[]>(() => ITEMS.map((_, i) => i));

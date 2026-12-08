@@ -3,7 +3,7 @@
 /* chrome that stays while questions slide */
 .top {
   position: sticky; top: 0; z-index: 5; background: var(--paper);
-  width: 100%; max-width: 1200px; margin: 0 auto;
+  width: 100%; max-width: var(--w-shell); margin: 0 auto;
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-2);
   padding: calc(env(safe-area-inset-top) + var(--s-2)) var(--gutter) var(--s-2);
 }
@@ -66,7 +66,7 @@
 @media (min-width: 1024px) {
   .top { padding-top: var(--s-5); }
   .main {
-    max-width: 1200px; grid-template-columns: minmax(0, 640px) minmax(300px, 380px);
+    max-width: var(--w-shell); grid-template-columns: minmax(0, 640px) minmax(300px, 380px);
     justify-content: space-between; column-gap: var(--s-16); padding-top: var(--s-10);
   }
   .aside { display: block; position: sticky; top: 96px; align-self: start; }

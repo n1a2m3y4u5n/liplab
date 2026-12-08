@@ -1,5 +1,6 @@
 import { useRef } from 'react';
-import { useInView, useReducedMotion } from 'motion/react';
+import { useInView } from 'motion/react';
+import { useCalm } from '../ui/useCalm';
 import type { Band } from '../Doka';
 import css from './charts.module.css';
 
@@ -25,7 +26,7 @@ type Props = {
 export function TickBar({ value, band, threshold = 0.85, ticks = 40, scale, mastered, empty, label }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const seen = useInView(ref, { once: true, amount: 0.6 });
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const on = empty ? -1 : Math.floor(value * ticks + 1e-6);
   const gate = threshold * 100;
   return (

@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { enter, useCalm } from '../../components/ui/useCalm';
 import { CaretRight } from '@phosphor-icons/react';
 import { CONTRASTS, HOSPITAL, LIP_LESSONS, PACKS, SPEAK_UNITS, UNITS } from '../../data/curriculum';
 import { DUE_TODAY, REVIEW, STATS, TODAY, addDays, daysBetween } from '../../data/history';
@@ -7,7 +8,7 @@ import { today } from '../../data/mock';
 import { BAND_VAR } from '../../components/charts/useWidth';
 import { ListenPath } from '../../components/practice/ListenPath';
 import { Mouth } from '../../components/practice/Mouth';
-import { PageHead, enter } from '../../components/practice/PageHead';
+import { PageHead } from '../../components/ui/PageHead';
 import page from '../../components/practice/page.module.css';
 import css from './PracticeHome.module.css';
 
@@ -32,7 +33,7 @@ function ListenTicks() {
 }
 
 function Tracks() {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   return (
     <motion.ul className={css.tracks} aria-label="연습 트랙" {...enter(1, reduce)}>
       <li>
@@ -82,7 +83,7 @@ function Tracks() {
 }
 
 function ReviewRow() {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const counts = Array.from({ length: 14 }, (_, i) =>
     REVIEW.filter((c) => (i === 0 ? daysBetween(c.due, TODAY) >= 0 : daysBetween(c.due, addDays(TODAY, i)) === 0)).length);
   const max = Math.max(...counts);
@@ -103,12 +104,12 @@ function ReviewRow() {
 }
 
 export function PracticeHome() {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   return (
     <div className={page.page}>
       <PageHead
         title="연습"
-        sub={<>듣기가 주 트랙이에요. 단원은 앱이 추천하지만, <b>직접 골라도 돼요.</b></>}
+        lead={<>듣기가 주 트랙이에요. 단원은 앱이 추천하지만, <b>직접 골라도 돼요.</b></>}
       />
       <div className={css.grid}>
         <div className={css.colTracks}>

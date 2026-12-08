@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
+import { enter, useCalm } from '../../components/ui/useCalm';
 import { ArrowClockwise, Check, Microphone, MicrophoneSlash, CaretRight } from '@phosphor-icons/react';
 import { SPEAK_UNITS, type SpeakUnit } from '../../data/curriculum';
 import { useMic, type MicState } from '../../components/practice/useMic';
 import { LevelMeter, PitchPlot, MODELS, TARGET, endMovement, zoneOf, type Contour, type LevelZone } from '../../components/practice/Voice';
-import { PageHead, enter } from '../../components/practice/PageHead';
+import { PageHead } from '../../components/ui/PageHead';
 import page from '../../components/practice/page.module.css';
 import css from './Speak.module.css';
 
@@ -97,7 +98,7 @@ function useVoice(state: MicState, read: () => { db: number; hz: number | null; 
 }
 
 function MicBar({ state, start, stop }: { state: MicState; start: () => void; stop: () => void }) {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const live = state === 'live';
   return (
     <div className={css.micBar} data-state={state}>
@@ -137,7 +138,7 @@ function Blocked({ state }: { state: MicState }) {
 }
 
 function Result({ a }: { a: Attempt }) {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const m = MODELS[a.model];
   const dir = a.move === null ? '' : a.move >= 1 ? '올라갔어요' : a.move <= -1 ? '내려갔어요' : '거의 평평했어요';
   const want = a.model === 'q' ? '올리기' : '내리기';
@@ -328,14 +329,14 @@ function UnitList({ current }: { current?: string }) {
 
 export function Speak() {
   const { unit } = useParams();
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const u = SPEAK_UNITS.find((s) => s.id === unit && s.ready);
   const badge = <span className={page.badge}><i />참고용이에요</span>;
 
   if (!u) {
     return (
       <div className={page.page}>
-        <PageHead back={{ to: '/practice', label: '연습' }} title="말하기" sub="내 목소리의 크기와 높낮이를 눈으로 보며 연습해요. 녹음은 저장하지 않아요." aside={badge} />
+        <PageHead back={{ to: '/practice', label: '연습' }} title="말하기" lead="내 목소리의 크기와 높낮이를 눈으로 보며 연습해요. 녹음은 저장하지 않아요." actions={badge} />
         <motion.div className={css.indexWrap} {...enter(1, reduce)}>
           <UnitList />
           <p className={page.note}>3~5단원은 발음 참고 점수 모델을 검증한 뒤 열려요. 그 전에는 점수 없이 그림으로만 보여 줘요.</p>
@@ -348,7 +349,7 @@ export function Speak() {
   const other = SPEAK_UNITS.filter((s) => s.ready && s.id !== u.id)[0];
   return (
     <div className={page.page}>
-      <PageHead back={{ to: '/practice/speak', label: '말하기' }} code={u.id} title={u.title} sub={u.what} aside={badge} />
+      <PageHead back={{ to: '/practice/speak', label: '말하기' }} code={u.id} title={u.title} lead={u.what} actions={badge} />
       <motion.div {...enter(1, reduce)}>
         <Instrument key={u.id} u={u} />
       </motion.div>

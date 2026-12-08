@@ -10,19 +10,28 @@
   color: var(--ink); border-radius: var(--r-sm); text-decoration: none;
 }
 @media (hover: hover) { .iconBtn:hover { background: var(--paper-2); } }
-.topTitle { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink-2); }
-.ticks { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; }
-.ticks li { width: 22px; height: 4px; border-radius: 2px; background: var(--hairline-strong); transition: background var(--dur-move) var(--ease-out); }
-.ticks li[data-on] { background: var(--ink); }
+.topTitle { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink); }
+.stepName { color: var(--ink-2); font-weight: var(--fw-medium); }
+@media (min-width: 1024px) { .top { max-width: var(--w-shell); width: 100%; margin: 0 auto; } }
 
-.main { flex: 1; width: 100%; max-width: 640px; margin: 0 auto; padding: var(--s-4) var(--gutter) var(--s-12); }
+/* focused flow: one column at the flow width; wide screens add the chart this entry will join */
+.layout { flex: 1; width: 100%; max-width: var(--w-flow); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.main { width: 100%; padding: var(--s-4) var(--gutter) var(--s-12); }
+.aside { display: none; }
+@media (min-width: 1024px) {
+  .layout { max-width: var(--w-shell); grid-template-columns: minmax(0, var(--w-flow)) minmax(18rem, 1fr); gap: var(--s-8); padding: 0 var(--gutter); }
+  .main { padding-left: 0; padding-right: 0; }
+  .aside { display: grid; gap: var(--s-3); position: sticky; top: calc(var(--touch) + var(--s-6)); padding-top: var(--s-10); }
+}
+.asideTitle { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink-2); }
+.chartEmpty { display: grid; gap: var(--s-3); padding: var(--s-4); border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px var(--hairline); background: var(--surface-2); }
+.chartEmpty p { font-size: var(--fs-sm); color: var(--ink-2); }
+.emptySvg { width: 100%; height: auto; overflow: visible; }
 .step { display: grid; gap: var(--s-5); }
 .h1 { margin: 0; font-size: var(--fs-xl); line-height: var(--lh-tight); font-weight: var(--fw-bold); letter-spacing: -0.01em; }
 @media (min-width: 600px) { .h1 { font-size: var(--fs-2xl); } .main { padding-top: var(--s-10); } }
 .lead { margin: 0; color: var(--ink-2); }
 .small { margin: calc(var(--s-2) * -1) 0 0; font-size: var(--fs-sm); color: var(--ink-3); }
-
-.art { color: var(--ink-2); }
 
 /* rating scale: five rows, top = best; a 5-tick meter echoes the app's tick motif */
 .scale { margin: 0; padding: 0; border: 0; display: grid; gap: var(--s-2); }
@@ -57,7 +66,7 @@
 
 .chart { margin: 0; padding: var(--s-4); background: var(--surface); border-radius: var(--r-lg); box-shadow: 0 0 0 1px var(--hairline); display: grid; gap: var(--s-3); }
 .chart svg { width: 100%; height: auto; overflow: visible; }
-.axis { font-family: var(--font-sans); font-size: 13px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+.axis { font-family: var(--font-sans); font-size: var(--fs-xs); fill: var(--ink-2); font-variant-numeric: tabular-nums; }
 .caption { display: flex; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; font-size: var(--fs-sm); color: var(--ink-2); }
 .caption span:first-child { font-weight: var(--fw-semibold); color: var(--ink); }
 .scaleNote { font-size: var(--fs-xs); color: var(--ink-3); }
@@ -66,3 +75,11 @@
 .noteDate { color: var(--ink-3); font-size: var(--fs-xs); padding-top: 3px; white-space: nowrap; }
 
 .notice { margin: 0; padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--paper-2); color: var(--ink-2); font-size: var(--fs-sm); }
+
+/* 필요한 것만 보기: bigger rating rows, the fine print steps back */
+:global(:root[data-simple='on']) .level { min-height: 80px; }
+:global(:root[data-simple='on']) .levelText { font-size: var(--fs-lg); }
+:global(:root[data-simple='on']) .small { display: none; }
+/* the side chart draws at ~0.8× its 400-unit viewBox: keep its labels at the readable size */
+.aside .axis { font-size: calc(var(--fs-xs) * 1.5); }
+.emptySvg line[stroke-dasharray] { stroke: var(--hairline-strong); }

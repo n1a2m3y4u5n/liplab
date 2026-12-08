@@ -2,7 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, Copy } from '@phosphor-icons/react';
 import css from './CopyField.module.css';
 
-type Props = { value: string; label: string; display?: { dim: string; strong: string } };
+type Props = {
+  value: string;
+  label: string;
+  display?: { dim: string; strong: string };
+  /** primary (default) when copying is the screen's forward action; secondary otherwise */
+  tone?: 'primary' | 'secondary';
+  /** button word, default '링크 복사' */
+  copyLabel?: string;
+};
 
 async function copyText(text: string) {
   try {
@@ -23,7 +31,7 @@ async function copyText(text: string) {
 }
 
 /** A link you can read (origin quiet, the part that matters strong) and copy in one press. */
-export function CopyField({ value, label, display }: Props) {
+export function CopyField({ value, label, display, tone = 'primary', copyLabel = '링크 복사' }: Props) {
   const [state, setState] = useState<'idle' | 'done' | 'fail'>('idle');
   const t = useRef(0);
   useEffect(() => () => window.clearTimeout(t.current), []);
@@ -39,11 +47,11 @@ export function CopyField({ value, label, display }: Props) {
       <output className={`${css.value} mono`} title={value}>
         {display ? (<><span className={css.dim}>{display.dim}</span>{display.strong}</>) : value}
       </output>
-      <button type="button" className={`${css.btn} sq`} data-state={state} onClick={onCopy}>
+      <button type="button" className={`${css.btn} sq`} data-state={state} data-tone={tone} onClick={onCopy}>
         {state === 'done' ? <Check size={18} weight="bold" aria-hidden /> : <Copy size={18} aria-hidden />}
-        <span>{state === 'done' ? '복사했어요' : state === 'fail' ? '길게 눌러 복사' : '링크 복사'}</span>
+        <span>{state === 'done' ? '복사했어요' : state === 'fail' ? '길게 눌러 복사' : copyLabel}</span>
       </button>
-      <span className="visually-hidden" aria-live="polite">{state === 'done' ? '링크를 복사했어요' : ''}</span>
+      <span className="visually-hidden" aria-live="polite">{state === 'done' ? `${label}을(를) 복사했어요` : ''}</span>
     </div>
   );
 }

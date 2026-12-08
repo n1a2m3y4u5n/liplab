@@ -1,0 +1,7 @@
+.box {
+  display: grid; gap: var(--s-3); width: 100%; padding: var(--s-4);
+  border-radius: var(--r-md); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.text { display: grid; gap: var(--s-2); font-size: var(--fs-md); line-height: 1.5; }
+.text b { font-weight: var(--fw-semibold); }
+.row { display: flex; gap: var(--s-2); flex-wrap: wrap; }

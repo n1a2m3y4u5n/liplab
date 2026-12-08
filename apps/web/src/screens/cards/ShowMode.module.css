@@ -8,32 +8,24 @@
   display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--s-3);
   padding: calc(env(safe-area-inset-top) + var(--s-3)) var(--gutter) var(--s-3);
 }
-.close {
-  display: inline-flex; align-items: center; gap: var(--s-2);
-  min-height: var(--touch-primary); padding: 0 var(--s-5) 0 var(--s-4); border: 0; border-radius: var(--r-md);
-  background: var(--ink); color: var(--paper); font-size: var(--fs-md); font-weight: var(--fw-bold);
-  transition: transform var(--dur-press) var(--ease-out);
-}
-.close:active { transform: scale(0.97); }
+.close.close { padding: 0 var(--s-5) 0 var(--s-4); color: var(--ink); }
 .where { display: flex; align-items: center; justify-content: center; gap: var(--s-3); min-width: 0; color: var(--ink-2); font-size: var(--fs-sm); }
-.where .mono { color: var(--ink); font-size: var(--fs-sm); }
-.where .mono i { font-style: normal; color: var(--ink-3); margin: 0 2px; }
 .deck { display: none; font-weight: var(--fw-semibold); white-space: nowrap; }
-.ticks { display: none; align-items: center; gap: 3px; height: 20px; }
-.ticks i { width: 4px; height: 10px; border-radius: 2px; background: var(--hairline-strong); transition: height var(--dur-move) var(--ease-out), background var(--dur-move) var(--ease-out); }
-.ticks i[data-on] { height: 18px; background: var(--ink); }
+/* phones: the counter only; the ruler joins from 600px (and only while it fits) */
+.where :global([role='progressbar']) { display: none; }
+@media (min-width: 600px) { .where:not([data-many]) :global([role='progressbar']) { display: flex; } }
 .wake {
   display: inline-flex; align-items: center; gap: 6px; justify-self: end;
   font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-3); white-space: nowrap;
 }
 .wake[data-state='on'] { color: var(--ink-2); }
-.wake[data-state='on'] svg { color: var(--saffron-ink); }
-@media (min-width: 600px) { .deck, .ticks { display: inline-flex; } }
+.wake[data-state='on'] svg { color: var(--ink); }
+@media (min-width: 600px) { .deck { display: inline-flex; } }
 
 /* stage: one big sheet. The slide is draggable, the rot layer turns 180° for the person across. */
 .stage {
   position: relative; margin: 0 var(--gutter); overflow: hidden;
-  border-radius: var(--r-xl); background: var(--surface); box-shadow: 0 0 0 1px var(--hairline);
+  border-radius: var(--r-xl); background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--hairline);
 }
 .slide { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; }
 .slide:active { cursor: grabbing; }
@@ -46,10 +38,6 @@
 @media (min-width: 1024px) { .box { inset: var(--s-12) var(--s-16); } }
 .fit { flex: none; width: 100%; display: grid; gap: calc(var(--fit, 2rem) * 0.16); font-size: var(--fit, var(--fs-3xl)); }
 .fit:not([data-ready]) { visibility: hidden; }
-.cardMeta {
-  display: flex; align-items: center; gap: var(--s-2);
-  font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink-2); line-height: 1.2;
-}
 .text {
   font-size: var(--fit, var(--fs-3xl)); font-weight: var(--fw-bold); line-height: 1.16; letter-spacing: -0.035em;
   text-wrap: balance; word-break: keep-all; overflow-wrap: normal;
@@ -81,7 +69,6 @@
   transition: background var(--dur-quick) var(--ease-out);
 }
 @media (hover: hover) { .flip:hover { background: var(--action-hover); } }
-.page[data-flipped] .flip { background: var(--ink); color: var(--paper); }
 .flipIcon { display: inline-grid; }
 .keys, .swipe { grid-column: 1 / -1; margin: 0; text-align: center; font-size: var(--fs-xs); color: var(--ink-3); }
 .keys { display: none; }
@@ -101,7 +88,8 @@
 }
 .missing h1 { font-size: var(--fs-xl); }
 .missing p { color: var(--ink-2); }
-.missingLink {
-  display: inline-flex; align-items: center; min-height: var(--touch-primary); padding: 0 var(--s-6); margin-top: var(--s-2);
-  border-radius: var(--r-md); background: var(--ink); color: var(--paper); font-weight: var(--fw-bold); text-decoration: none;
-}
+
+/* 필요한 것만 보기: no keyboard hints, bigger arrows */
+:global(:root[data-simple='on']) .keys { display: none; }
+:global(:root[data-simple='on']) .nav { width: calc(var(--touch-primary) + var(--s-2)); height: calc(var(--touch-primary) + var(--s-2)); }
+:global(:root[data-simple='on']) .bottom { grid-template-columns: auto minmax(0, 1fr) auto; }

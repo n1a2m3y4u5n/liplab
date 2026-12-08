@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { useCalm } from '../ui/useCalm';
 import { fmtDot, type Session, type Week } from '../../data/history';
 import { EASE, useWidth } from './useWidth';
 import css from './charts.module.css';
@@ -16,7 +17,7 @@ type Props = {
 /** 힘듦 1–5 per session as dots, with a 3-session running mean. Skipped ratings are tiny floor ticks. */
 export function EffortTrend({ sessions, weeks, markers = [], adjustedAt, height = 168 }: Props) {
   const [ref, w] = useWidth<HTMLDivElement>(360, 240);
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const days = weeks.length * 7;
   const m = { l: 34, r: 10, t: 22, b: 24 };
   const x = (idx: number) => m.l + ((idx + 0.5) / days) * (w - m.l - m.r);

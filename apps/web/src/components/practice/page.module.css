@@ -1,27 +1,5 @@
-/* Page scaffolding shared by the practice and records areas (matches Home's rhythm). */
-.page { padding: var(--s-2) var(--gutter) var(--s-12); max-width: 1440px; margin: 0 auto; }
-@media (min-width: 1024px) { .page { padding-top: var(--s-8); } }
-
-.head { display: grid; gap: var(--s-2); margin: var(--s-2) 0 var(--s-6); }
-@media (min-width: 1024px) { .head { margin-bottom: var(--s-8); } }
-.back {
-  justify-self: start; display: inline-flex; align-items: center; gap: 4px;
-  min-height: 44px; margin-left: calc(var(--s-2) * -1); padding: 0 var(--s-2);
-  border-radius: var(--r-sm); color: var(--ink-2); text-decoration: none;
-  font-size: var(--fs-sm); font-weight: var(--fw-semibold);
-}
-@media (hover: hover) { .back:hover { color: var(--ink); background: var(--paper-2); } }
-.titleRow { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-3) var(--s-5); flex-wrap: wrap; }
-.title { font-size: var(--fs-xl); letter-spacing: -0.02em; display: flex; align-items: baseline; gap: var(--s-3); flex-wrap: wrap; }
-@media (min-width: 1024px) { .title { font-size: var(--fs-2xl); } }
-.code {
-  font-size: var(--fs-sm); font-weight: 600; color: var(--ink-2); letter-spacing: 0;
-  padding: 2px 8px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--hairline-strong);
-  transform: translateY(-3px);
-}
-.aside { display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap; }
-.sub { color: var(--ink-2); font-size: var(--fs-md); max-width: 62ch; }
-.sub b { color: var(--ink); font-weight: var(--fw-semibold); }
+/* Page scaffolding shared by the practice and records areas. The header is ui/PageHead; widths are the shell's. */
+.page { padding: var(--s-2) var(--gutter) var(--s-12); max-width: var(--w-shell); margin: 0 auto; }
 
 /* sections */
 .block { display: grid; gap: var(--s-3); min-width: 0; align-content: start; }
@@ -71,9 +49,13 @@
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
   min-height: var(--touch); padding: 0 var(--s-4);
   border-radius: var(--r-md); border: 0; background: var(--paper-2); color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
   font-size: var(--fs-sm); font-weight: var(--fw-semibold); text-decoration: none;
   transition: background var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
+/* same recipe as ui/Button: high contrast rings, simple view enlarges */
+:global(:root[data-contrast='high']) .secondary { box-shadow: inset 0 0 0 2px var(--ink); }
+:global(:root[data-simple='on']) .secondary { min-height: var(--touch-primary); font-size: var(--fs-md); }
 @media (hover: hover) { .secondary:hover:not(:disabled) { background: var(--hairline); } }
 .secondary:active:not(:disabled) { transform: scale(0.98); }
 .secondary:disabled { opacity: 0.55; cursor: not-allowed; }

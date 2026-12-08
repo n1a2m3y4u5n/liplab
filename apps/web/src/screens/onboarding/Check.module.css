@@ -2,7 +2,7 @@
 
 /* ── chrome: back · five-stage ruler · stop ─────────── */
 .top {
-  width: 100%; max-width: 1200px; margin: 0 auto;
+  width: 100%; max-width: var(--w-shell); margin: 0 auto;
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s-3);
   padding: calc(env(safe-area-inset-top) + var(--s-2)) var(--gutter) var(--s-1);
 }
@@ -31,7 +31,7 @@
 
 /* the standing note: on every stage */
 .notice {
-  width: 100%; max-width: 1200px; margin: 0 auto;
+  width: 100%; max-width: var(--w-shell); margin: 0 auto;
   display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap;
   padding: var(--s-2) var(--gutter) var(--s-3); font-size: var(--fs-sm); color: var(--ink-2);
   border-bottom: 1px solid var(--hairline);
@@ -44,7 +44,7 @@
   .notice { border-bottom: 0; padding-bottom: 0; }
 }
 
-.main { width: 100%; max-width: 1200px; margin: 0 auto; padding: var(--s-5) var(--gutter) calc(env(safe-area-inset-bottom) + var(--s-6)); display: flex; }
+.main { width: 100%; max-width: var(--w-shell); margin: 0 auto; padding: var(--s-5) var(--gutter) calc(env(safe-area-inset-bottom) + var(--s-6)); display: flex; }
 .stageWrap { flex: 1; display: flex; min-width: 0; }
 
 /* ── stage layout: listen left, answer right ────────── */

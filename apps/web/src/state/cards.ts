@@ -6,15 +6,12 @@ import type { Profile } from './profile';
  * nothing here may ever check an entitlement. Local until the API exists; same shape the API will return.
  */
 export type Situation = 'hospital' | 'office' | 'meeting' | 'restaurant' | 'phone' | 'general';
-/** Colour band = a token, never a free colour. `ink` is the quiet default. */
-export type Tone = 'ink' | 'coral' | 'saffron' | 'iris';
 
 export type RequestCard = {
   id: string;
   text: string;
   note: string | null; // smaller second line for the reader
   situation: Situation;
-  tone: Tone;
   pinned: boolean;
   custom: boolean;
   uses: number;
@@ -34,7 +31,12 @@ export type Together = {
   updatedAt: string | null;
 };
 
-export type CardsState = { cards: RequestCard[]; together: Together };
+export type CardsState = {
+  cards: RequestCard[];
+  together: Together;
+  /** show mode keeps the card light (paper + ink) even in dark mode: a bright desk reads it better */
+  showLight: boolean;
+};
 
 export const SITUATIONS: { key: Situation; label: string }[] = [
   { key: 'hospital', label: '병원' },
@@ -46,44 +48,38 @@ export const SITUATIONS: { key: Situation; label: string }[] = [
 ];
 export const SITUATION_LABEL = Object.fromEntries(SITUATIONS.map((s) => [s.key, s.label])) as Record<Situation, string>;
 
-export const TONES: { key: Tone; label: string }[] = [
-  { key: 'ink', label: '잉크' },
-  { key: 'coral', label: '코랄' },
-  { key: 'saffron', label: '사프란' },
-  { key: 'iris', label: '아이리스' },
-];
-
 const T0 = '2026-12-01T09:00:00.000Z';
-type Seed = [id: string, situation: Situation, text: string, note: string | null, tone: Tone, pinned?: boolean];
+// Situations are told apart by their icon and group, never by a colour: coral·saffron·iris mean sound frequency only.
+type Seed = [id: string, situation: Situation, text: string, note: string | null, pinned?: boolean];
 const SEED: Seed[] = [
-  ['g-slow', 'general', '천천히 한 번 더 말씀해 주세요', '잘 듣지 못해서 그래요', 'ink', true],
-  ['g-write', 'general', '글로 써 주시겠어요?', null, 'ink', true],
-  ['g-face', 'general', '제 쪽을 보고 말씀해 주세요', '입모양을 보면 더 잘 알아들어요', 'ink'],
-  ['g-rephrase', 'general', '다른 말로 바꿔서 말씀해 주세요', null, 'ink'],
-  ['g-loud', 'general', '크게 말하지 않으셔도 돼요. 천천히만 말씀해 주세요', null, 'ink'],
-  ['h-mask', 'hospital', '마스크를 잠깐 내려 주실 수 있나요?', '입모양을 봐야 알아들을 수 있어요', 'coral', true],
-  ['h-name', 'hospital', '제 이름을 부르실 때 손짓으로도 알려 주세요', '대기실에서는 부르는 소리를 못 들을 수 있어요', 'coral'],
-  ['h-medicine', 'hospital', '약 먹는 방법을 종이에 적어 주세요', null, 'coral'],
-  ['h-exam', 'hospital', '검사 중에는 보청기를 빼서 잘 못 들어요. 손 신호를 미리 정해 주세요', null, 'coral'],
-  ['o-bell', 'office', '저는 청각장애가 있어요. 번호표 대신 진동벨이 있을까요?', null, 'saffron', true],
-  ['o-turn', 'office', '제 차례가 되면 손짓으로 알려 주세요', null, 'saffron'],
-  ['o-point', 'office', '적어야 할 곳을 손가락으로 짚어 주세요', null, 'saffron'],
-  ['o-interp', 'office', '수어 통역이나 문자 통역을 신청할 수 있나요?', null, 'saffron'],
-  ['m-turns', 'meeting', '한 사람씩 차례로 말씀해 주세요', null, 'iris'],
-  ['m-hand', 'meeting', '말하기 전에 손을 살짝 들어 주세요', '누가 말하는지 알면 따라가기 쉬워요', 'iris'],
-  ['m-notes', 'meeting', '결정된 내용은 채팅이나 메모로 남겨 주세요', null, 'iris'],
-  ['m-caption', 'meeting', '화상 회의에서는 자막을 켜 주세요', null, 'iris'],
-  ['r-point', 'restaurant', '메뉴판을 손가락으로 가리켜서 주문할게요', null, 'saffron'],
-  ['r-number', 'restaurant', '주문 번호가 나오면 화면이나 손짓으로 알려 주세요', null, 'saffron'],
-  ['r-quiet', 'restaurant', '조용한 자리에 앉을 수 있을까요?', null, 'saffron'],
-  ['p-text', 'phone', '전화는 잘 못 들어요. 문자로 연락해 주세요', null, 'iris'],
-  ['p-confirm', 'phone', '예약 확인은 문자로 보내 주시겠어요?', null, 'iris'],
-  ['p-relay', 'phone', '이 번호로 대신 전화해 주실 수 있나요?', '저는 통화 소리를 알아듣기 어려워요', 'iris'],
-  ['p-numbers', 'phone', '숫자는 글로 적어서 보여 주세요', '숫자는 비슷하게 들려서 헷갈려요', 'iris'],
+  ['g-slow', 'general', '천천히 한 번 더 말씀해 주세요', '잘 듣지 못해서 그래요', true],
+  ['g-write', 'general', '글로 써 주시겠어요?', null, true],
+  ['g-face', 'general', '제 쪽을 보고 말씀해 주세요', '입모양을 보면 더 잘 알아들어요'],
+  ['g-rephrase', 'general', '다른 말로 바꿔서 말씀해 주세요', null],
+  ['g-loud', 'general', '크게 말하지 않으셔도 돼요. 천천히만 말씀해 주세요', null],
+  ['h-mask', 'hospital', '마스크를 잠깐 내려 주실 수 있나요?', '입모양을 봐야 알아들을 수 있어요', true],
+  ['h-name', 'hospital', '제 이름을 부르실 때 손짓으로도 알려 주세요', '대기실에서는 부르는 소리를 못 들을 수 있어요'],
+  ['h-medicine', 'hospital', '약 먹는 방법을 종이에 적어 주세요', null],
+  ['h-exam', 'hospital', '검사 중에는 보청기를 빼서 잘 못 들어요. 손 신호를 미리 정해 주세요', null],
+  ['o-bell', 'office', '저는 청각장애가 있어요. 번호표 대신 진동벨이 있을까요?', null, true],
+  ['o-turn', 'office', '제 차례가 되면 손짓으로 알려 주세요', null],
+  ['o-point', 'office', '적어야 할 곳을 손가락으로 짚어 주세요', null],
+  ['o-interp', 'office', '수어 통역이나 문자 통역을 신청할 수 있나요?', null],
+  ['m-turns', 'meeting', '한 사람씩 차례로 말씀해 주세요', null],
+  ['m-hand', 'meeting', '말하기 전에 손을 살짝 들어 주세요', '누가 말하는지 알면 따라가기 쉬워요'],
+  ['m-notes', 'meeting', '결정된 내용은 채팅이나 메모로 남겨 주세요', null],
+  ['m-caption', 'meeting', '화상 회의에서는 자막을 켜 주세요', null],
+  ['r-point', 'restaurant', '메뉴판을 손가락으로 가리켜서 주문할게요', null],
+  ['r-number', 'restaurant', '주문 번호가 나오면 화면이나 손짓으로 알려 주세요', null],
+  ['r-quiet', 'restaurant', '조용한 자리에 앉을 수 있을까요?', null],
+  ['p-text', 'phone', '전화는 잘 못 들어요. 문자로 연락해 주세요', null],
+  ['p-confirm', 'phone', '예약 확인은 문자로 보내 주시겠어요?', null],
+  ['p-relay', 'phone', '이 번호로 대신 전화해 주실 수 있나요?', '저는 통화 소리를 알아듣기 어려워요'],
+  ['p-numbers', 'phone', '숫자는 글로 적어서 보여 주세요', '숫자는 비슷하게 들려서 헷갈려요'],
 ];
 
-export const STARTER_CARDS: RequestCard[] = SEED.map(([id, situation, text, note, tone, pinned]) => ({
-  id, situation, text, note, tone, pinned: !!pinned, custom: false, uses: 0, lastUsed: null, createdAt: T0,
+export const STARTER_CARDS: RequestCard[] = SEED.map(([id, situation, text, note, pinned]) => ({
+  id, situation, text, note, pinned: !!pinned, custom: false, uses: 0, lastUsed: null, createdAt: T0,
 }));
 
 const ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'; // no look-alikes (0/o, 1/l/i)
@@ -98,6 +94,7 @@ export function makeToken(len = 10): string {
 const initial: CardsState = {
   cards: STARTER_CARDS,
   together: { name: '', side: null, lines: null, token: '', tokenAt: T0, updatedAt: null },
+  showLight: true,
 };
 
 export const cardsStore = createStore<CardsState>('liplab.cards.v1', initial);
@@ -125,7 +122,7 @@ export const cardActions = {
     const s = cardsStore.get();
     const existing = card.id ? s.cards.find((c) => c.id === card.id) : undefined;
     if (existing) {
-      patchCard(existing.id, { text: card.text, note: card.note, situation: card.situation, tone: card.tone, pinned: card.pinned });
+      patchCard(existing.id, { text: card.text, note: card.note, situation: card.situation, pinned: card.pinned });
       return existing.id;
     }
     const id = `u-${makeToken(6)}`;
@@ -146,6 +143,7 @@ export const cardActions = {
       [list[i], list[j]] = [list[j], list[i]];
       return { cards: list };
     }),
+  setShowLight: (on: boolean) => cardsStore.set({ showLight: on }),
   resetStarter: () =>
     cardsStore.set((s) => ({ cards: [...s.cards.filter((c) => c.custom), ...STARTER_CARDS] })),
 };

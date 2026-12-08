@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { useCalm } from './ui/useCalm';
 import { PHONEMES, bandOf, BAND_LABEL, type Phoneme } from '../data/phonemes';
 import type { Mastery } from '../data/mock';
 import css from './SoundMap.module.css';
@@ -57,7 +58,7 @@ export function SoundMap({ mastery, audiogram, focus = [], reveal = false, compa
     if (selectedId === undefined) setSelInner(id);
     onSelect?.(id);
   };
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
 
   useEffect(() => {
     const el = wrap.current;
@@ -96,6 +97,11 @@ export function SoundMap({ mastery, audiogram, focus = [], reveal = false, compa
         }
       }
       for (const q of pts) { q.x += (q.ax - q.x) * 0.08; q.y += (q.ay - q.y) * 0.08; }
+    }
+    // never let the relaxation push a dot off the plot (it would sit outside the card)
+    for (const q of pts) {
+      q.x = Math.max(m.l + r, Math.min(w - m.r - r, q.x));
+      q.y = Math.max(m.t + r, Math.min(h - m.b - r, q.y));
     }
     return pts.sort((a, b) => a.p.hz - b.p.hz);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -171,7 +177,7 @@ export function SoundMap({ mastery, audiogram, focus = [], reveal = false, compa
               ))}
               {!compact && (
                 <text x={thr![thr!.length - 1][0] - 6} y={thr![thr!.length - 1][1] + 18} textAnchor="end" className={css.note}>
-                  내 보청 역치
+                  내가 듣는 가장 작은 소리
                 </text>
               )}
             </g>
@@ -227,14 +233,13 @@ export function SoundMap({ mastery, audiogram, focus = [], reveal = false, compa
                 <circle
                   cx={d.x} cy={d.y} r={r}
                   fill={st.state === 'familiar' ? BAND_COLOR[band] : st.state === 'practicing' ? 'var(--surface)' : 'var(--paper-2)'}
-                  stroke={st.state === 'new' ? 'var(--tick)' : st.state === 'practicing' ? BAND_COLOR[band] : 'none'}
-                  strokeWidth={st.state === 'new' ? 1.4 : 2}
-                  strokeDasharray={st.state === 'new' ? '3 3' : undefined}
+                  stroke={st.state === 'new' ? 'var(--ink-3)' : st.state === 'practicing' ? BAND_COLOR[band] : 'none'}
+                  strokeWidth={st.state === 'new' ? 1.5 : 2}
                 />
                 <text
                   x={d.x} y={d.y + r * 0.36} textAnchor="middle" className={css.glyph}
                   style={{ fontSize: r * 1.05 }}
-                  fill={st.state === 'familiar' ? (band === 'high' ? '#fff' : 'var(--ink)') : st.state === 'new' ? 'var(--ink-3)' : BAND_INK[band]}
+                  fill={st.state === 'familiar' ? (band === 'high' ? 'var(--on-action)' : 'var(--ink)') : st.state === 'new' ? 'var(--ink-3)' : BAND_INK[band]}
                 >
                   {d.p.label}
                 </text>
@@ -257,6 +262,7 @@ export function SoundMap({ mastery, audiogram, focus = [], reveal = false, compa
               <span className={css.legend}><i data-k="familiar" />익숙해요</span>
               <span className={css.legend}><i data-k="practicing" />연습 중</span>
               <span className={css.legend}><i data-k="new" />아직</span>
+              {thrPath && <span className={css.legend}><i data-k="line" />내가 듣는 가장 작은 소리</span>}
               {audiogram && <span className={css.legend}><i data-k="hatch" />들리기 어려울 수 있는 영역</span>}
               <span className={css.count}>익숙한 소리 <b className="mono">{familiar}/{PHONEMES.length}</b></span>
             </>

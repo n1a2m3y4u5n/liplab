@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { enter, useCalm } from '../../components/ui/useCalm';
 import { ArrowsOut, FirstAid, NotePencil } from '@phosphor-icons/react';
 import { SoundMap } from '../../components/SoundMap';
 import { learner, mastery } from '../../data/mock';
@@ -8,12 +9,12 @@ import { CONTRASTS } from '../../data/curriculum';
 import { MASTERED, TOTALS, WEEKS } from '../../data/history';
 import { PhonemeDetail } from '../../components/records/PhonemeDetail';
 import { CalendarPanel, EffortPanel, MasteredPanel, TransferPanel } from '../../components/records/Panels';
-import { PageHead, enter } from '../../components/practice/PageHead';
+import { PageHead } from '../../components/ui/PageHead';
 import page from '../../components/practice/page.module.css';
 import css from './Records.module.css';
 
 export function RecordsHome() {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const [sel, setSel] = useState<string | null>(null);
   const ledger = [
     { k: '연습한 날', v: `${TOTALS.days}`, u: '일' },
@@ -26,8 +27,8 @@ export function RecordsHome() {
     <div className={page.page}>
       <PageHead
         title="기록"
-        sub={<>지난 {WEEKS}주 동안 들은 소리와 연습한 날이에요. 점수보다 흐름을 봐요.</>}
-        aside={<>
+        lead={<>지난 {WEEKS}주 동안 들은 소리와 연습한 날이에요. 점수보다 흐름을 봐요.</>}
+        actions={<>
           <Link to="/records/notes" className={page.secondary} viewTransition><NotePencil size={18} aria-hidden />내 귀 노트</Link>
           <Link to="/records/report" className={page.secondary}><FirstAid size={18} aria-hidden />병원 갈 때 보여 주기</Link>
         </>}

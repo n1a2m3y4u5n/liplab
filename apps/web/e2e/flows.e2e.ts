@@ -2,7 +2,7 @@ import { test, expect } from './fixtures.ts';
 
 test('simple view setting reaches the whole app', async ({ page }) => {
   await page.goto('/me/settings');
-  const toggle = page.getByRole('switch', { name: /간단하게 보기/ });
+  const toggle = page.getByRole('switch', { name: /필요한 것만 보기/ });
   await toggle.click();
   await expect(page.locator('html')).toHaveAttribute('data-simple', 'on');
   await page.goto('/');
@@ -14,9 +14,9 @@ test('real-life check: pick a situation, rate, save, see the timeline', async ({
   // radios are visually hidden inside styled labels: click what a person clicks
   await page.getByText('회의·수업', { exact: true }).click();
   await expect(page.getByRole('radio', { name: /회의·수업/ })).toBeChecked();
-  await page.getByRole('button', { name: '다음' }).click();
+  await page.getByRole('button', { name: '‘회의·수업’으로 적기' }).click();
   await page.getByText('대부분 알아들었어요', { exact: true }).click();
-  await page.getByRole('button', { name: '다음' }).click();
+  await page.getByRole('button', { name: '이 느낌으로 적기' }).click();
   await page.getByRole('textbox').fill('가까운 사람 말은 따라갔어요.');
   await page.getByRole('button', { name: '기록하기' }).click();
   await expect(page.locator('h1')).toHaveText(/적어 두었어요/);

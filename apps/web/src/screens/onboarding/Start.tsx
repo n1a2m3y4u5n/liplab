@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useCalm } from '../../components/ui/useCalm';
 import { ArrowCounterClockwise, CaretRight, Cards, ChatCircleText, Handshake, Play } from '@phosphor-icons/react';
 import { Doka } from '../../components/Doka';
 import { Logo } from '../../components/Logo';
@@ -11,6 +12,7 @@ import { betterEar } from '../../components/onboarding/AudiogramEditor';
 import { HEARING } from '../../components/onboarding/labels';
 import { LING, useCheck } from '../../components/onboarding/checkStore';
 import { BAND_NAME, estimateBand, isStreamRoute, profileStore, useProfile, type Band } from '../../state/profile';
+import { SEGMENT_LABEL, todayPlan, type Plan, type Segment } from '../../session/plan';
 import { srtSentence } from './check/Din';
 import { useMedia } from '../../components/onboarding/useMedia';
 import css from './Start.module.css';
@@ -20,31 +22,28 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 /** What the band means, in plain words (02 §3). */
 const PLAIN: Record<Band, string> = {
   0: '지금은 눈으로 보는 도구부터 써요. 요청 카드와 ‘함께’가 먼저 나오고, 듣기 연습은 꺼 두었어요. 원할 때 켤 수 있어요.',
-  1: '소리가 났는지, 몇 번 났는지, 길었는지 짧았는지부터 연습해요. 맞히기 쉬운 것부터 시작해요.',
+  1: '소리가 한 번인지 두 번인지, 크게 다른 소리인지부터 연습해요. 맞히기 쉬운 것부터 시작해요.',
   2: '‘아’와 ‘이’처럼 크게 다른 소리를 둘이나 셋 중에서 골라요. 차이가 보이도록 두 소리를 나란히 비교해요.',
-  3: '조용한 곳에서 낱말을 넷 중에서 고르고, 짧은 구와 문장으로 넓혀 가요. 헷갈리면 입모양을 같이 봐요.',
-  4: '잡음, 여러 목소리, 전화 음질처럼 실제 생활에 가까운 소리로 연습해요.',
+  3: '조용한 곳에서 비슷하게 들리는 자음을 둘이나 셋 중에서 골라요. 헷갈린 짝은 나중에 복습에 섞여요.',
+  4: '이미 많이 알아들어요. 놓치기 쉬운 높은 소리 자음부터 여러 목소리로 확인해요.',
 };
 
-/** The first 5-minute session for each band. Ticks are 30 s each. */
-const FIRST: Record<Exclude<Band, 0>, { title: string; detail: string; focus: string[] }> = {
-  1: { title: '말소리 알아차리기', detail: '소리 있음·없음, 길고 짧음, 음절 수 · 보기 2개', focus: ['ㅏ', 'ㅜ'] },
-  2: { title: '큰 모음 ㅏ · ㅣ · ㅜ 구별', detail: '1음절 · 보기 2~3개 · 조용한 곳', focus: ['ㅏ', 'ㅣ', 'ㅜ'] },
-  3: { title: '첫소리 ㅅ · ㅈ · ㅊ 구별', detail: '1음절에서 2음절 낱말로 · 보기 3~4개', focus: ['ㅅ', 'ㅈ', 'ㅊ'] },
-  4: { title: '잡음 속 ㅅ · ㅈ · ㅊ 낱말', detail: '일정한 잡음 +15 dB에서 시작 · 보기 4개', focus: ['ㅅ', 'ㅈ', 'ㅊ'] },
+const SEGMENTS: Segment[] = ['warm', 'core', 'review', 'close'];
+/** '사' '자' '차' → the jamo the step is about ('ㅅ·ㅈ·ㅊ' → ['ㅅ','ㅈ','ㅊ']) */
+const focusOf = (plan: Plan) => plan.step.focus.split('·');
+const optionRange = (plan: Plan) => {
+  const n = plan.step.sets.map((x) => x.length);
+  const lo = Math.min(...n), hi = Math.max(...n);
+  return lo === hi ? `${lo}` : `${lo}~${hi}`;
 };
-const PLAN = [
-  { k: 'warm', label: '몸풀기', n: 2 },
-  { k: 'core', label: '핵심', n: 7 },
-  { k: 'close', label: '마무리', n: 1 },
-];
 
 function BandRuler({ band }: { band: Band }) {
+  const calm = useCalm();
   return (
     <ol className={css.ruler} aria-label={`시작점: 5단계 중 ${band + 1}번째, ${BAND_NAME[band]}`}>
       {([0, 1, 2, 3, 4] as Band[]).map((b) => (
         <li key={b} data-on={b === band || undefined} data-below={b < band || undefined}>
-          <i>{b === band && <motion.b layoutId="band-mark" transition={{ duration: 0.36, ease: EASE }} />}</i>
+          <i>{b === band && <motion.b layoutId="band-mark" transition={calm ? { duration: 0 } : { duration: 0.36, ease: EASE }} />}</i>
           <span>{BAND_NAME[b]}</span>
         </li>
       ))}
@@ -53,15 +52,17 @@ function BandRuler({ band }: { band: Band }) {
 }
 
 /** The one primary action. In the card on tablet/desktop; docked to the thumb zone on phones. */
-function PrimaryCta({ band, className }: { band: Band; className?: string }) {
+function PrimaryCta({ band, minutes, className }: { band: Band; minutes: number; className?: string }) {
   return band === 0 ? (
     <Link to="/cards" className={`${css.cta} ${className ?? ''} sq`}><Cards size={22} weight="fill" aria-hidden />요청 카드 둘러보기</Link>
   ) : (
-    <Link to="/session/demo" className={`${css.cta} ${className ?? ''} sq`} viewTransition><Play size={22} weight="fill" aria-hidden />오늘 연습 5분 시작</Link>
+    <Link to="/session/today" className={`${css.cta} ${className ?? ''} sq`} viewTransition><Play size={22} weight="fill" aria-hidden />오늘 연습 {minutes}분 시작</Link>
   );
 }
 
-function FirstSession({ band }: { band: Band }) {
+/** The first session exactly as Session will play it: todayPlan with no history yet. */
+function FirstSession({ band, plan }: { band: Band; plan: Plan }) {
+  const calm = useCalm();
   if (band === 0) {
     const tools = [
       { icon: <Cards size={22} aria-hidden />, t: '요청 카드', d: '상대에게 바로 보여 주는 큰 글자', to: '/cards' },
@@ -78,34 +79,42 @@ function FirstSession({ band }: { band: Band }) {
             </li>
           ))}
         </ul>
-        <PrimaryCta band={0} className={css.inCard} />
-        <Link to="/session/demo" className={css.alt}>듣기 연습도 5분 해 볼게요</Link>
+        <PrimaryCta band={0} minutes={plan.minutes} className={css.inCard} />
+        <Link to="/session/today" className={css.alt}>듣기 연습도 {plan.minutes}분 해 볼게요</Link>
       </section>
     );
   }
-  const f = FIRST[band];
+  const segs = SEGMENTS.filter((k) => plan.counts[k] > 0);
   return (
     <section className={`${css.first} sq`} aria-labelledby="first-title">
       <div className={css.firstHead}>
         <h2 id="first-title">첫 연습 미리 보기</h2>
-        <span className={`${css.min} mono`}>5분</span>
+        <span className={`${css.min} mono`}>{plan.minutes}분</span>
       </div>
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={band} className={css.firstBody} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4, transition: { duration: 0.16 } }} transition={{ duration: 0.28, ease: EASE }}>
-          <p className={css.firstTitle}>{f.title}</p>
-          <p className={css.firstDetail}>{f.detail}</p>
-          <FrequencyStrip focus={f.focus} />
+        <motion.div
+          key={plan.step.id}
+          className={css.firstBody}
+          initial={calm ? { opacity: 0 } : { opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={calm ? { opacity: 0 } : { opacity: 0, y: -4, transition: { duration: 0.16 } }}
+          transition={{ duration: calm ? 0.16 : 0.28, ease: EASE }}
+        >
+          <p className={css.firstTitle}>{plan.step.title}</p>
+          <p className={css.firstDetail}>{plan.step.where}</p>
+          <p className={css.firstSpec}>문항 <span className="mono">{plan.items}</span>개 · 보기 <span className="mono">{optionRange(plan)}</span>개 · 조용한 곳</p>
+          <FrequencyStrip focus={focusOf(plan)} />
         </motion.div>
       </AnimatePresence>
       <div className={css.plan}>
         <div className={css.planBar} aria-hidden>
-          {PLAN.flatMap((p) => Array.from({ length: p.n }, (_, i) => <i key={`${p.k}${i}`} data-k={p.k} data-first={i === 0 || undefined} />))}
+          {segs.flatMap((k) => Array.from({ length: plan.counts[k] }, (_, i) => <i key={`${k}${i}`} data-k={k} data-first={i === 0 || undefined} />))}
         </div>
-        <ol className={css.planLegend} aria-label="첫 연습 구성, 30초 단위">
-          {PLAN.map((p) => <li key={p.k} data-k={p.k}><i aria-hidden />{p.label} <span className="mono">{p.n * 30 >= 60 ? `${(p.n * 30) / 60}분` : `${p.n * 30}초`}</span></li>)}
+        <ol className={css.planLegend} aria-label={`첫 연습 구성, 문항 ${plan.items}개`}>
+          {segs.map((k) => <li key={k} data-k={k}><i aria-hidden />{SEGMENT_LABEL[k]} <span className="mono">{plan.counts[k]}</span></li>)}
         </ol>
       </div>
-      <PrimaryCta band={band} className={css.inCard} />
+      <PrimaryCta band={band} minutes={plan.minutes} className={css.inCard} />
     </section>
   );
 }
@@ -149,7 +158,7 @@ function Basis() {
 }
 
 export function Start() {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const desk = useMedia('(min-width: 1180px)');
   const p = useProfile((s) => s);
   const band: Band = p.band ?? estimateBand(p);
@@ -163,7 +172,9 @@ export function Start() {
   }, []);
 
   const move = (d: -1 | 1) => profileStore.set((s) => ({ band: Math.max(0, Math.min(4, (s.band ?? band) + d)) as Band }));
-  const focus = band === 0 ? [] : FIRST[band].focus;
+  // the same plan Session builds for a first visit (no history yet), so the preview never promises something else
+  const plan = todayPlan({ band, minutes: p.minutes }, []);
+  const focus = band === 0 ? [] : focusOf(plan);
   const enter = (i: number) => ({
     initial: reduce ? { opacity: 0 } : { opacity: 0, y: 12 },
     animate: { opacity: 1, y: 0 },
@@ -201,7 +212,7 @@ export function Start() {
 
           {!desk && (
             <motion.div className={css.firstWrap} {...enter(2)}>
-              <FirstSession band={band} />
+              <FirstSession band={band} plan={plan} />
             </motion.div>
           )}
         </div>
@@ -222,11 +233,11 @@ export function Start() {
 
         <motion.div className={css.colSide} {...enter(3)}>
           {/* on a desk the first session sits at the top of the right column, so its button is above the fold */}
-          {desk && <FirstSession band={band} />}
+          {desk && <FirstSession band={band} plan={plan} />}
           <Basis />
         </motion.div>
       </main>
-      <footer className={css.dock}><PrimaryCta band={band} /></footer>
+      <footer className={css.dock}><PrimaryCta band={band} minutes={plan.minutes} /></footer>
     </div>
   );
 }

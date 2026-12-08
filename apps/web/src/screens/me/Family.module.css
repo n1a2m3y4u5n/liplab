@@ -22,18 +22,13 @@
   .stepNum { position: absolute; left: var(--s-5); top: -0.8em; background: var(--paper); padding: 0 var(--s-1); }
 }
 
-/* recordings */
-.rec { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-4); min-height: 88px; flex-wrap: wrap; }
-.recMain { flex: 1; display: grid; gap: 4px; min-width: 12rem; }
-.recMain b { font-weight: var(--fw-semibold); font-size: var(--fs-md); }
-.recMain small { font-size: var(--fs-sm); color: var(--ink-2); }
-.recCount { font-size: var(--fs-sm); color: var(--ink); }
+.empty.empty { display: grid; gap: var(--s-3); }
+.empty b { font-weight: var(--fw-semibold); }
 .iconBtn {
   width: var(--touch); height: var(--touch); display: grid; place-items: center; border: 0; border-radius: var(--r-sm);
   background: transparent; color: var(--ink-2);
 }
 @media (hover: hover) { .iconBtn:hover { background: var(--paper-2); color: var(--ink); } }
-.askRow { display: flex; gap: var(--s-2); }
 
 .promise { margin: 0; display: grid; }
 .promise div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: var(--s-3); padding: var(--s-3) 0; border-top: 1px solid var(--hairline); }
@@ -43,5 +38,3 @@
 .inviteForm { display: grid; gap: var(--s-2); }
 .latest { display: grid; gap: var(--s-2); padding-top: var(--s-4); border-top: 1px solid var(--hairline); }
 .preview { display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch); font-weight: var(--fw-semibold); font-size: var(--fs-sm); color: var(--ink); }
-.pending li { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-2) var(--s-1); font-size: var(--fs-sm); }
-.pending b { font-weight: var(--fw-semibold); }

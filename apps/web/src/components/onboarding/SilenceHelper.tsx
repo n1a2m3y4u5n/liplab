@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { useCalm } from '../ui/useCalm';
 import { ArrowCounterClockwise, SlidersHorizontal } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import css from './SilenceHelper.module.css';
@@ -16,7 +17,7 @@ type Props = {
  * that look like silence. Those trials are put back in the queue, never counted as wrong.
  */
 export function SilenceHelper({ reason, onRetry, onDismiss }: Props) {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   return (
     <motion.section
       className={`${css.panel} sq`}

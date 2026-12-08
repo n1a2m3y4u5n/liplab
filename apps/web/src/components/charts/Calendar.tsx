@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { useCalm } from '../ui/useCalm';
 import { fmtDot, fmtWd, type Day, type Week } from '../../data/history';
 import { EASE, useWidth } from './useWidth';
 import css from './charts.module.css';
@@ -10,7 +11,7 @@ const MAX_MIN = 15;
  * Rest days are a short dash (rest is fine), future days a dotted floor.
  */
 export function WeekTicks({ days, todayIdx, goal }: { days: Day[]; todayIdx: number; goal: number }) {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   return (
     <div className={css.weekTicks}>
       <div className={css.weekScale} aria-hidden>
@@ -55,7 +56,7 @@ type Marker = { idx: number; label: string };
  */
 export function WeeksStrip({ weeks, todayIdx, goal, markers = [] }: { weeks: Week[]; todayIdx: number; goal: number; markers?: Marker[] }) {
   const [ref, w] = useWidth<HTMLDivElement>(560, 260);
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const h = 132;
   const m = { l: 22, r: 4, t: 22, b: 40 };
   const narrow = w < 420;

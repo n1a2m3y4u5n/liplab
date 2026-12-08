@@ -31,10 +31,18 @@
   background: var(--surface); box-shadow: 0 0 0 1px var(--hairline-strong), var(--shadow-press);
   transition: transform var(--dur-move) var(--ease-out);
 }
-.row[aria-checked='true'] .track { background: var(--action); box-shadow: none; }
-.row[aria-checked='true'] .knob { transform: translateX(22px); box-shadow: none; }
+.track[data-on] { background: var(--action); box-shadow: none; }
+.track[data-on] .knob { transform: translateX(22px); box-shadow: none; }
+.bare {
+  flex: none; display: grid; place-items: center; min-width: var(--touch); min-height: var(--touch);
+  padding: 0 var(--s-1); border: 0; border-radius: var(--r-sm); background: transparent;
+}
+.bare:disabled { cursor: not-allowed; opacity: 0.55; }
 :global(:root[data-contrast='high']) .track { box-shadow: inset 0 0 0 2px var(--ink); }
-:global(:root[data-contrast='high']) .row[aria-checked='true'] .track { box-shadow: inset 0 0 0 2px var(--ink); }
+:global(:root[data-contrast='high']) .track[data-on] { box-shadow: inset 0 0 0 2px var(--ink); }
 :global(:root[data-big='on']) .track { width: 64px; height: 40px; }
 :global(:root[data-big='on']) .knob { width: 32px; height: 32px; }
-:global(:root[data-big='on']) .row[aria-checked='true'] .knob { transform: translateX(24px); }
+:global(:root[data-big='on']) .track[data-on] .knob { transform: translateX(24px); }
+/* 필요한 것만 보기: the explanation stays (it says what the switch does), the row grows */
+:global(:root[data-simple='on']) .row { min-height: 80px; }
+:global(:root[data-simple='on']) .text b { font-size: var(--fs-lg); }

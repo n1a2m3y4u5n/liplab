@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useCalm } from '../../components/ui/useCalm';
 import { ArrowLeft, ArrowRight } from '@phosphor-icons/react';
 import { StepTicks } from '../../components/onboarding/StepTicks';
 import { LevelBars } from '../../components/onboarding/Pictograms';
@@ -57,7 +58,7 @@ function ProfileSheet({ current, list }: { current: StepId; list: StepId[] }) {
 export function Onboarding() {
   const { step } = useParams();
   const nav = useNavigate();
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const p = useProfile((s) => s);
   useOnb((s) => s.who + String(s.wantsListening)); // re-render on these answers (ready state, last label)
   const list = stepList(p);

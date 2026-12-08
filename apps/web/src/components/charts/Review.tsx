@@ -1,11 +1,12 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { useCalm } from '../ui/useCalm';
 import { addDays, daysBetween, fmtWd, type ReviewCard } from '../../data/history';
 import { BAND_VAR, EASE, useWidth } from './useWidth';
 import css from './charts.module.css';
 
 /** Cards due per day for the next two weeks: one tick per card, the daily cap as a dashed gate. */
 export function DueForecast({ cards, today, cap, days = 14 }: { cards: ReviewCard[]; today: Date; cap: number; days?: number }) {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const counts = Array.from({ length: days }, (_, i) => {
     const day = addDays(today, i);
     return cards.filter((c) => (i === 0 ? daysBetween(c.due, today) >= 0 : daysBetween(c.due, day) === 0)).length;
@@ -41,7 +42,7 @@ export function DueForecast({ cards, today, cap, days = 14 }: { cards: ReviewCar
  */
 export function IntervalTrack({ card, today, from = -42, to = 35 }: { card: ReviewCard; today: Date; from?: number; to?: number }) {
   const [ref, w] = useWidth<HTMLDivElement>(260, 160);
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const h = 40;
   const base = h - 9;
   const x = (d: number) => ((d - from) / (to - from)) * (w - 8) + 4;

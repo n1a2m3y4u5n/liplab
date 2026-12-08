@@ -1,7 +1,9 @@
 /* Shared layout + patterns for the 나 area. Page-specific details live in each screen's own module. */
-.page { padding: var(--s-2) var(--gutter) var(--s-16); max-width: 1180px; margin: 0 auto; }
+.page { padding: var(--s-2) var(--gutter) var(--s-16); max-width: var(--w-shell); margin: 0 auto; }
 .narrow { max-width: 46rem; }
 .cols { display: grid; gap: var(--s-8); grid-template-columns: minmax(0, 1fr); align-items: start; }
+/* one column (phones, tablets): keep rows a readable length instead of stretching to 800px */
+@media (max-width: 1023px) { .cols > * { max-width: 46rem; } }
 @media (min-width: 1024px) {
   .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-10); }
   .colsWide { grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr); }

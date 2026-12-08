@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useCalm } from '../../../components/ui/useCalm';
 import { ArrowRight, Ear, Pause, Play } from '@phosphor-icons/react';
 import { haptic, play, unlock } from '../../../audio/engine';
 import { LingStrip } from '../../../components/onboarding/LingStrip';
@@ -26,7 +27,7 @@ function buildTrials(): Trial[] {
 }
 
 export function Detect({ onDone, onProgress }: StageProps) {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const [phase, setPhase] = useState<'intro' | 'run' | 'done'>('intro');
   const [count, setCount] = useState(0);
   const [win, setWin] = useState<number | null>(null); // window id while open

@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useCalm } from '../ui/useCalm';
 import { ArrowRight, X } from '@phosphor-icons/react';
 import { PHONEMES, BAND_LABEL, bandOf } from '../../data/phonemes';
 import { mastery } from '../../data/mock';
@@ -16,7 +17,7 @@ const X_LABELS = [{ x: 0, text: '8주 전' }, { x: 4, text: '4주 전' }, { x: W
 
 /** What the map knows about one sound: 8-week accuracy, voices heard, what it got mixed up with, where to practise it. */
 export function PhonemeDetail({ id, onClose, onPick }: { id: string | null; onClose?: () => void; onPick?: (id: string) => void }) {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   return (
     <div className={css.detail} aria-live="polite">
       <AnimatePresence mode="wait" initial={false}>

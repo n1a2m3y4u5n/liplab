@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
+import { enter, useCalm } from '../../components/ui/useCalm';
 import { ArrowClockwise, ArrowRight, Check, CaretRight, Play } from '@phosphor-icons/react';
 import { HOSPITAL, PACKS, type Phrase, type RepairScenario } from '../../data/curriculum';
 import { cards as myCards } from '../../data/mock';
-import { PageHead, enter } from '../../components/practice/PageHead';
+import { PageHead } from '../../components/ui/PageHead';
 import page from '../../components/practice/page.module.css';
 import css from './Situations.module.css';
 
@@ -18,11 +19,11 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 /* ── index ─────────────────────────────────────────────── */
 
 function PackIndex() {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const heard = HOSPITAL.phrases.filter((p) => p.heard > 0).length;
   return (
     <div className={page.page}>
-      <PageHead back={{ to: '/practice', label: '연습' }} title="대화 준비" sub="자주 가는 장소에서 듣게 될 말을 미리 듣고, 못 들었을 때 되묻는 법을 연습해요." />
+      <PageHead back={{ to: '/practice', label: '연습' }} title="대화 준비" lead="자주 가는 장소에서 듣게 될 말을 미리 듣고, 못 들었을 때 되묻는 법을 연습해요." />
       <motion.ul className={css.packs} aria-label="장면 묶음 10개" {...enter(1, reduce)}>
         {PACKS.map((p) => {
           const n = p.ready ? HOSPITAL.phrases.length : p.phrases;
@@ -130,7 +131,7 @@ function HeardLine({ s }: { s: RepairScenario }) {
 }
 
 function Scenario({ s, n, pick, onPick }: { s: RepairScenario; n: number; pick: number | null; onPick: (i: number) => void }) {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const answered = pick !== null;
   const ok = pick === s.best;
   return (
@@ -205,7 +206,7 @@ function RepairQuiz() {
 /* ── hospital pack ─────────────────────────────────────── */
 
 function Hospital() {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const total = HOSPITAL.phrases.length;
   const heard = HOSPITAL.phrases.filter((p) => p.heard > 0).length;
   const firstSum = HOSPITAL.phrases.reduce((a, p) => a + p.first, 0);
@@ -215,8 +216,8 @@ function Hospital() {
       <PageHead
         back={{ to: '/practice/situations', label: '대화 준비' }}
         title="병원"
-        sub="접수에서 수납까지, 순서대로 듣게 되는 말이에요."
-        aside={<span className={page.badge} data-tone="quiet">기계 생성 음성</span>}
+        lead="접수에서 수납까지, 순서대로 듣게 되는 말이에요."
+        actions={<span className={page.badge} data-tone="quiet">기계 생성 음성</span>}
       />
       <div className={css.grid}>
         <div className={css.main}>

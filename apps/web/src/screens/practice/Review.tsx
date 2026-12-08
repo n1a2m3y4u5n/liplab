@@ -1,18 +1,19 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { enter, useCalm } from '../../components/ui/useCalm';
 import { Play } from '@phosphor-icons/react';
 import { DAILY_CAP, DUE_TODAY, REVIEW, TODAY, daysBetween, fmtDot, recall, type ReviewCard } from '../../data/history';
 import { DueForecast, IntervalTrack } from '../../components/charts/Review';
 import { BAND_VAR, EASE, useWidth } from '../../components/charts/useWidth';
-import { PageHead, enter } from '../../components/practice/PageHead';
+import { PageHead } from '../../components/ui/PageHead';
 import page from '../../components/practice/page.module.css';
 import css from './Review.module.css';
 
 /** Forgetting curves for three stabilities: the same 90% line is reached later as stability grows. */
 function RecallCurves() {
   const [ref, w] = useWidth<HTMLDivElement>(320, 220);
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const h = 150;
   const m = { l: 34, r: 12, t: 10, b: 26 };
   const D = 30;
@@ -71,7 +72,7 @@ function Row({ c }: { c: ReviewCard }) {
 }
 
 export function Review() {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const groups = useMemo(() => {
     const sorted = [...REVIEW].sort((a, b) => a.due.getTime() - b.due.getTime());
     return [
@@ -86,7 +87,7 @@ export function Review() {
 
   return (
     <div className={page.page}>
-      <PageHead back={{ to: '/practice', label: '연습' }} title="복습" sub="잊어 갈 때쯤 다시 만나요. 잘 기억하는 카드는 간격이 점점 길어져요." />
+      <PageHead back={{ to: '/practice', label: '연습' }} title="복습" lead="잊어 갈 때쯤 다시 만나요. 잘 기억하는 카드는 간격이 점점 길어져요." />
       <div className={css.top}>
         <motion.section className={`${page.card} ${css.today} sq`} aria-labelledby="today-h" {...enter(1, reduce)}>
           <h2 id="today-h" className="visually-hidden">오늘 복습</h2>

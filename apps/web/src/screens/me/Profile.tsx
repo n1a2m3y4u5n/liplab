@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { Lock } from '@phosphor-icons/react';
+import { Check, Lock } from '@phosphor-icons/react';
 import { BandLadder } from '../../components/me/BandLadder';
-import { Doka } from '../../components/Doka';
-import { Button, ButtonLink } from '../../components/ui/Button';
+import { ProfileEmpty } from '../../components/me/ProfileEmpty';
+import { Button } from '../../components/ui/Button';
 import { ChoiceList } from '../../components/ui/ChoiceList';
 import { PageHead } from '../../components/ui/PageHead';
 import { BAND_NAME, estimateBand, profileStore, useProfile, type Band, type Comm, type Device, type Goal, type Profile as P } from '../../state/profile';
@@ -30,11 +30,7 @@ export function Profile() {
     return (
       <div className={`${m.page} ${m.narrow}`}>
         <PageHead back={{ to: '/me', label: '나' }} title="듣기 프로필" />
-        <div className={`${m.panel} ${m.panelPad} ${css.empty}`}>
-          <Doka state="watching" size={72} />
-          <p><b>아직 프로필이 없어요.</b> 평소 어떻게 듣는지 알려 주면 연습 시작점과 함께 카드를 맞춰 드려요.</p>
-          <ButtonLink to="/welcome">내 프로필 3분 만들기</ButtonLink>
-        </div>
+        <div className={m.panel}><ProfileEmpty /></div>
       </div>
     );
   }
@@ -48,7 +44,7 @@ export function Profile() {
   return (
     <div className={`${m.page} ${m.narrow}`}>
       <PageHead back={{ to: '/me', label: '나' }} title="듣기 프로필" lead="언제든 바꿀 수 있어요. 바꾸면 바로 저장되고, 오늘의 연습과 함께 카드가 맞춰져요." />
-      <p className={css.saved} aria-live="polite">{saved}</p>
+      <p className={css.saved} aria-live="polite">{saved && <><Check size={16} weight="bold" aria-hidden />{saved}</>}</p>
 
       <div className={m.stack}>
         <section className={m.section} aria-labelledby="band-title">

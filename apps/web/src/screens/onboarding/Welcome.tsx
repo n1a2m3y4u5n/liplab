@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { useCalm } from '../../components/ui/useCalm';
 import { ArrowRight, Check, Minus, Play, SpeakerHigh } from '@phosphor-icons/react';
 import { Doka } from '../../components/Doka';
 import { Logo } from '../../components/Logo';
@@ -81,7 +82,7 @@ function Specimen() {
 }
 
 export function Welcome() {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const enter = (i: number) => ({
     initial: reduce ? { opacity: 0 } : { opacity: 0, y: 12 },
     animate: { opacity: 1, y: 0 },

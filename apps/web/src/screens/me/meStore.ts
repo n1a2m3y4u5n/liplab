@@ -13,6 +13,7 @@ type MeState = {
   invites: Invite[];
   linkCode: { code: string; createdAt: string };
   therapistSees: Record<string, boolean>;
+  /** true = the user opened the labelled example of a teacher link (no teacher service exists yet) */
   therapistConnected: boolean;
   hiddenVoices: string[];
 };
@@ -27,7 +28,7 @@ export const meStore = createStore<MeState>('liplab.me.v1', {
   invites: [],
   linkCode: { code: '', createdAt: new Date(0).toISOString() },
   therapistSees: { records: true, map: true, effort: true, notes: false },
-  therapistConnected: true,
+  therapistConnected: false,
   hiddenVoices: [],
 });
 export const useMe = meStore.use;

@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { useCalm } from '../ui/useCalm';
 import { ArrowRight, CaretRight } from '@phosphor-icons/react';
 import { UNITS, contrastsOf, type UnitId } from '../../data/curriculum';
 import { STATS, unitProgress } from '../../data/history';
@@ -24,7 +25,7 @@ type Props = {
  * Each node shows the unit's glyph set and a bar of its frequency-band mix.
  */
 export function ListenPath({ current, focus, focusIds }: Props) {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   return (
     <ol className={css.path} aria-label="듣기 단원 길 L0부터 L7까지">
       {UNITS.map((u, i) => {

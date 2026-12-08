@@ -1,0 +1,8 @@
+.empty { display: grid; gap: var(--s-4); justify-items: start; padding: var(--s-5); }
+.title { font-size: var(--fs-xl); letter-spacing: -0.015em; }
+.lead { color: var(--ink-2); max-width: 34rem; }
+.preview {
+  justify-self: stretch; display: grid; gap: var(--s-3); padding: var(--s-4) var(--s-4) var(--s-3);
+  border-radius: var(--r-md); box-shadow: inset 0 0 0 1px var(--hairline); background: var(--surface-2);
+}
+.previewLabel { font-size: var(--fs-sm); color: var(--ink-2); }

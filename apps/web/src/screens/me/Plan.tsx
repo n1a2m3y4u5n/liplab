@@ -1,4 +1,3 @@
-import { useId } from 'react';
 import { motion } from 'motion/react';
 import { Check } from '@phosphor-icons/react';
 import { PageHead } from '../../components/ui/PageHead';
@@ -37,16 +36,14 @@ const STEPS = [
 
 export function Plan() {
   const calm = useCalm();
-  const uid = useId();
   const news = useMe((s) => s.launchNews);
   const intent = useMe((s) => s.founderIntent);
 
   return (
     <div className={m.page}>
-      <PageHead back={{ to: '/me', label: '나' }} title="플랜" />
+      <PageHead back={{ to: '/me', label: '나' }} title="플랜" lead={<>지금은 베타예요. <b>모든 기능이 무료예요.</b></>} />
 
-      <motion.section className={css.now} aria-labelledby="now-title" {...enter(0, calm)}>
-        <h2 id="now-title">지금은 베타예요.<br />모든 기능이 무료예요.</h2>
+      <motion.section className={css.now} aria-label="베타 동안의 약속" {...enter(0, calm)}>
         <ul className={css.promises}>
           <li><Check size={18} weight="bold" aria-hidden />결제 정보를 받지 않아요</li>
           <li><Check size={18} weight="bold" aria-hidden />베타가 끝나도 내가 동의하지 않으면 결제되지 않아요</li>
@@ -110,17 +107,12 @@ export function Plan() {
             label="정식 출시 소식 받기"
             hint={news.at ? `${dateKo(news.at)}에 ${news.on ? '신청했어요' : '껐어요'} · 출시 60일 전에 한 번 알려 드려요` : '출시 60일 전에 한 번 알려 드려요. 광고는 보내지 않아요'}
           />
-          <label className={css.intent} htmlFor={`${uid}-intent`}>
-            <input id={`${uid}-intent`} type="checkbox" checked={intent.on} onChange={(e) => meActions.setFounderIntent(e.target.checked)} />
-            <span className={css.box} aria-hidden>{intent.on && <Check size={16} weight="bold" />}</span>
-            <span className={css.intentText}>
-              <b>창립 회원가로 이어서 쓸 생각이 있어요</b>
-              <small>
-                {intent.at ? `${dateKo(intent.at)}에 ${intent.on ? '표시했어요' : '지웠어요'}. ` : ''}
-                몇 분이 계속 쓰고 싶은지 정직하게 알기 위해 물어봐요. 약속이나 결제가 아니고, 언제든 바꿀 수 있어요.
-              </small>
-            </span>
-          </label>
+          <Toggle
+            checked={intent.on}
+            onChange={meActions.setFounderIntent}
+            label="창립 회원가로 이어서 쓸 생각이 있어요"
+            hint={`${intent.at ? `${dateKo(intent.at)}에 ${intent.on ? '표시했어요' : '지웠어요'}. ` : ''}몇 분이 계속 쓰고 싶은지 정직하게 알기 위해 물어봐요. 약속이나 결제가 아니고, 언제든 바꿀 수 있어요.`}
+          />
         </div>
       </motion.section>
     </div>

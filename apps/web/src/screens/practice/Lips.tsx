@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { enter, useCalm } from '../../components/ui/useCalm';
 import { ArrowClockwise, CaretRight, Pause, Play } from '@phosphor-icons/react';
 import { LIP_LESSONS, MOUTH, type LipLesson, type MouthShape } from '../../data/curriculum';
 import { Mouth, MouthProfile, PostureMeter, lerpShape } from '../../components/practice/Mouth';
-import { PageHead, enter } from '../../components/practice/PageHead';
+import { PageHead } from '../../components/ui/PageHead';
 import page from '../../components/practice/page.module.css';
 import css from './Lips.module.css';
 
@@ -86,7 +87,7 @@ const MOVE = 0.42; // seconds between keys at 1×
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 function Player({ l }: { l: LipLesson }) {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const keys = useMemo(() => sequence(l), [l]);
   const [rate, setRate] = useState<0.5 | 0.75 | 1>(0.75);
   const [t, setT] = useState(0);
@@ -187,7 +188,7 @@ function Player({ l }: { l: LipLesson }) {
 
 export function Lips() {
   const { lesson: id } = useParams();
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const l = LIP_LESSONS.find((x) => x.id === id);
   const [pick, setPick] = useState(0);
   useEffect(() => setPick(0), [id]);
@@ -195,7 +196,7 @@ export function Lips() {
   if (!l) {
     return (
       <div className={page.page}>
-        <PageHead back={{ to: '/practice', label: '연습' }} title="입모양 수업" sub="듣기의 힌트로 쓰는 '보는 법' 6가지예요. 모든 입모양에는 글자를 함께 보여 줘요." aside={<PreviewBadge />} />
+        <PageHead back={{ to: '/practice', label: '연습' }} title="입모양 수업" lead="듣기의 힌트로 쓰는 '보는 법' 6가지예요. 모든 입모양에는 글자를 함께 보여 줘요." actions={<PreviewBadge />} />
         <div className={css.indexGrid}>
           <LessonList />
           <p className={`${page.note} ${css.indexNote}`}>입모양만으로 구별되지 않는 소리도 있어요. 6번 수업에서 그 한계를 솔직하게 다뤄요.</p>
@@ -211,8 +212,8 @@ export function Lips() {
         back={{ to: '/practice/lips', label: '입모양 수업' }}
         code={`${l.n}/6`}
         title={<>{l.title} <span className={css.titleJamo}>{l.jamo.join('·')}</span></>}
-        sub={l.summary}
-        aside={<PreviewBadge />}
+        lead={l.summary}
+        actions={<PreviewBadge />}
       />
       <div className={css.grid}>
         <aside className={css.side}>

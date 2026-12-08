@@ -1,0 +1,49 @@
+.rows { list-style: none; margin: 0; padding: 0; container-type: inline-size; min-width: 0; }
+.rows[data-framed] {
+  border-radius: var(--r-lg); background: var(--surface); box-shadow: 0 0 0 1px var(--hairline); overflow: hidden;
+}
+.li { display: flex; align-items: center; min-width: 0; }
+.li + .li { border-top: 1px solid var(--hairline); }
+.rows:not([data-framed]) .li { border-bottom: 1px solid var(--hairline); }
+.rows:not([data-framed]) .li + .li { border-top: 0; }
+
+.row {
+  flex: 1; min-width: 0; display: grid; align-items: center; column-gap: var(--s-3); row-gap: var(--s-1);
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: 'icon text value chev';
+  min-height: 72px; padding: var(--s-3) var(--s-4);
+  color: inherit; text-decoration: none;
+  transition: background var(--dur-quick) var(--ease-out);
+}
+.rows:not([data-framed]) .row { padding-inline: 0; }
+.row[data-link]:active { background: var(--paper-2); }
+@media (hover: hover) { .row[data-link]:hover { background: var(--surface-2); } }
+.row[data-link]:focus-visible { outline-offset: -3px; }
+
+/* neutral icon well — the same one Toggle uses */
+.icon {
+  grid-area: icon; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+  background: var(--paper-2); color: var(--ink-2);
+}
+.text { grid-area: text; display: grid; gap: 2px; min-width: 0; line-height: 1.35; }
+.title { font-weight: var(--fw-semibold); }
+.desc { font-size: var(--fs-sm); color: var(--ink-2); }
+.value {
+  grid-area: value; justify-self: end; display: inline-flex; align-items: center; gap: var(--s-2);
+  max-width: 14rem; font-size: var(--fs-sm); color: var(--ink-2); text-align: right;
+}
+.chev { grid-area: chev; color: var(--ink-3); }
+.trailing { flex: none; display: flex; align-items: center; gap: var(--s-1); padding-right: var(--s-2); }
+
+/* narrow rows: the value drops under the description, still in the same column */
+@container (max-width: 30rem) {
+  .row { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'icon text chev' 'icon value chev'; }
+  .value { justify-self: start; max-width: none; text-align: left; color: var(--ink); font-weight: var(--fw-medium); }
+  .icon { align-self: start; margin-top: 2px; }
+}
+
+:global(:root[data-contrast='high']) .rows[data-framed] { box-shadow: 0 0 0 2px var(--ink); }
+:global(:root[data-contrast='high']) .li + .li { border-top-width: 2px; }
+/* 필요한 것만 보기: taller rows, title at a larger step */
+:global(:root[data-simple='on']) .row { min-height: 84px; }
+:global(:root[data-simple='on']) .title { font-size: var(--fs-lg); }

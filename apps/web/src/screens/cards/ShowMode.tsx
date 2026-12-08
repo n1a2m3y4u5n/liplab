@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowsClockwise, CaretLeft, CaretRight, Sun, X } from '@phosphor-icons/react';
 import { haptic } from '../../audio/engine';
 import { Doka } from '../../components/Doka';
-import { ToneMark } from '../../components/cards/meta';
+import { Button, ButtonLink } from '../../components/ui/Button';
+import { ProgressTicks } from '../../components/ui/ProgressTicks';
 import { useFit } from '../../components/cards/useFit';
 import { useWakeLock } from '../../components/cards/useWakeLock';
 import { EASE_OUT, useCalm } from '../../components/ui/useCalm';
@@ -22,10 +23,6 @@ function Shown({ card }: { card: RequestCard }) {
   return (
     <div className={css.box} ref={box}>
       <div className={css.fit} ref={fit} data-ready={size !== null || undefined}>
-        <div className={css.cardMeta} aria-hidden>
-          <ToneMark tone={card.tone} size="lg" />
-          {SITUATION_LABEL[card.situation]}
-        </div>
         <p className={css.text} style={{ viewTransitionName: `card-${card.id}` }}>{card.text}</p>
         {card.note && <p className={css.note}>{card.note}</p>}
       </div>
@@ -40,6 +37,7 @@ export function ShowMode() {
   const nav = useNavigate();
   const calm = useCalm();
   const cards = useCards((s) => s.cards);
+  const light = useCards((s) => s.showLight);
   const [flipped, setFlipped] = useState(false);
   const [dir, setDir] = useState<1 | -1>(1);
 
@@ -93,7 +91,7 @@ export function ShowMode() {
         <Doka state="retry" size={96} />
         <h1>이 카드를 찾지 못했어요</h1>
         <p>지웠거나 다른 기기에서 만든 카드일 수 있어요.</p>
-        <Link to="/cards" className={css.missingLink}>카드 목록으로</Link>
+        <ButtonLink to="/cards">카드 목록으로</ButtonLink>
       </div>
     );
   }
@@ -107,20 +105,10 @@ export function ShowMode() {
   return (
     <div className={css.page} data-flipped={flipped || undefined}>
       <header className={css.top}>
-        <button type="button" className={`${css.close} sq`} onClick={close}>
-          <X size={26} weight="bold" aria-hidden />
-          <span>닫기</span>
-        </button>
-        <div className={css.where}>
+        <Button variant="quiet" onClick={close} icon={<X size={24} weight="bold" aria-hidden />} className={css.close}>닫기</Button>
+        <div className={css.where} data-many={list.length > 24 || undefined}>
           <span className={css.deck}>{DECK_LABEL(inDeck >= 0 ? deckKey : 'all')}</span>
-          <span className="mono" aria-label={`${list.length}장 중 ${index + 1}번째`}>
-            {String(index + 1).padStart(2, '0')}<i>/</i>{String(list.length).padStart(2, '0')}
-          </span>
-          {list.length <= 30 && (
-            <span className={css.ticks} aria-hidden>
-              {list.map((c, i) => <i key={c.id} data-on={i === index || undefined} />)}
-            </span>
-          )}
+          <ProgressTicks total={list.length} index={index} unit="장" label={`${DECK_LABEL(inDeck >= 0 ? deckKey : 'all')}에서 보는 카드`} fit="compact" isDone={() => false} keys={list.map((c) => c.id)} />
         </div>
         <span className={css.wake} data-state={wake} title={wake === 'unsupported' ? '이 브라우저는 화면 꺼짐 방지를 지원하지 않아요' : undefined}>
           <Sun size={18} weight={wake === 'on' ? 'fill' : 'regular'} aria-hidden />
@@ -128,7 +116,8 @@ export function ShowMode() {
         </span>
       </header>
 
-      <main className={css.stage} aria-live="polite">
+      <main className={css.stage} aria-live="polite" data-sheet={light ? 'paper' : undefined}>
+        <h1 className="visually-hidden">상대에게 보여 주는 카드</h1>
         <AnimatePresence initial={false} custom={dir} mode="popLayout">
           <motion.div
             key={card.id}

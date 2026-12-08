@@ -19,3 +19,4 @@
 .labels li:last-child { text-align: right; }
 .labels li[data-on] { color: var(--ink); font-weight: var(--fw-bold); }
 :global(:root[data-contrast='high']) .rule { border-bottom: 2px solid var(--ink); }
+.ladder[data-empty] .labels { color: var(--ink-3); }

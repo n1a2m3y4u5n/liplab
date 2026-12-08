@@ -1,5 +1,5 @@
 .page { min-height: 100dvh; background: var(--paper); padding: calc(env(safe-area-inset-top) + var(--s-10)) var(--gutter) calc(env(safe-area-inset-bottom) + var(--s-8)); }
-.inner { max-width: 1120px; margin: 0 auto; display: grid; gap: var(--s-8); }
+.inner { max-width: var(--w-shell); margin: 0 auto; display: grid; gap: var(--s-8); }
 @media (min-width: 1024px) {
   .page { padding-top: var(--s-16); }
   .inner { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); column-gap: var(--s-16); row-gap: var(--s-10); align-items: start; }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type JSX } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useCalm } from '../../components/ui/useCalm';
 import { ArrowLeft, Info } from '@phosphor-icons/react';
 import { Calibrate } from './check/Calibrate';
 import { Detect } from './check/Detect';
@@ -16,7 +17,7 @@ const STAGES: ((p: StageProps) => JSX.Element)[] = [Calibrate, Detect, Discrimin
 export function Check() {
   const { stage } = useParams();
   const nav = useNavigate();
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const n = Number(stage);
   const valid = Number.isInteger(n) && n >= 0 && n <= 4;
   const [progress, setProgress] = useState(0);

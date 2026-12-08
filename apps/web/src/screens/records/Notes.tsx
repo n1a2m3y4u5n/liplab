@@ -1,10 +1,11 @@
 import { useId, useMemo, useState, type FormEvent } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
+import { enter, useCalm } from '../../components/ui/useCalm';
 import { NotePencil, Trash } from '@phosphor-icons/react';
 import { START, TODAY, TODAY_IDX, WEEK_LIST, daysBetween, fmtIso } from '../../data/history';
 import { learner } from '../../data/mock';
 import { WeeksStrip } from '../../components/charts/Calendar';
-import { PageHead, enter } from '../../components/practice/PageHead';
+import { PageHead } from '../../components/ui/PageHead';
 import page from '../../components/practice/page.module.css';
 import { HELPS, KIND_LABEL, addNote, byDateDesc, earNotes, removeNote, type EarNote, type NoteKind } from './notesStore';
 import css from './Notes.module.css';
@@ -101,7 +102,7 @@ function NoteForm({ onDone }: { onDone: () => void }) {
 }
 
 function Item({ n }: { n: EarNote }) {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   return (
     <motion.li
       layout={!reduce} className={css.item} data-kind={n.kind}
@@ -124,7 +125,7 @@ function Item({ n }: { n: EarNote }) {
 }
 
 export function Notes() {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const notes = earNotes.use((s) => s.notes);
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState<NoteKind | 'all'>('all');
@@ -149,8 +150,8 @@ export function Notes() {
       <PageHead
         back={{ to: '/records', label: '기록' }}
         title="내 귀 노트"
-        sub="기기, 조절, 힘들었던 상황을 적어 두면 연습 기록과 나란히 볼 수 있어요."
-        aside={!open && <button type="button" className={page.primary} onClick={() => setOpen(true)}><NotePencil size={20} aria-hidden />노트 쓰기</button>}
+        lead="기기, 조절, 힘들었던 상황을 적어 두면 연습 기록과 나란히 볼 수 있어요."
+        actions={!open && <button type="button" className={page.primary} onClick={() => setOpen(true)}><NotePencil size={20} aria-hidden />노트 쓰기</button>}
       />
       <div className={css.grid}>
         <div className={css.main}>

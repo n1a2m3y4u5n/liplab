@@ -1,11 +1,9 @@
 import type { Comm, Device, Goal, Onset, Profile } from '../../state/profile';
 
-/** Prototype data for the 나 area (family recordings, therapist link) until the API exists. */
-export const familyRecordings = [
-  { id: 'mom', who: '엄마', done: 20, total: 20, at: '2026-11-30', state: 'ready' as const },
-  { id: 'jun', who: '남편 준호', done: 8, total: 20, at: '2026-12-06', state: 'partial' as const },
-];
-
+/**
+ * What a connected teacher looks like, shown only when the user asks to see the example
+ * (labelled "예시" on screen). There is no teacher service yet; nothing here is the user's data.
+ */
 export const therapist = {
   name: '박선영',
   role: '언어재활사',

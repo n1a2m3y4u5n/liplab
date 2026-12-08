@@ -6,15 +6,18 @@ import { Doka } from '../../components/Doka';
 import { Logo } from '../../components/Logo';
 import { LiveWave } from '../../components/me/LiveWave';
 import { Button } from '../../components/ui/Button';
+import { Confirm } from '../../components/ui/Confirm';
+import { ProgressTicks } from '../../components/ui/ProgressTicks';
 import { EASE_OUT, useCalm } from '../../components/ui/useCalm';
-import { learner } from '../../data/mock';
 import { useNoIndex } from '../../components/ui/useNoIndex';
+import { cardsStore } from '../../state/cards';
 import { VOICE_SENTENCES } from './data';
 import { CONSENT_VERSION, useVoiceSessions, voiceMemory } from './meStore';
 import css from './VoiceRecord.module.css';
 
 type Step = 'intro' | 'consent' | 'asking' | 'record' | 'done' | 'denied' | 'unsupported';
 const STEP_INDEX: Record<Step, number> = { intro: 0, consent: 1, asking: 1, denied: 1, unsupported: 1, record: 2, done: 3 };
+const STEP_NAME = ['안내', '동의', '녹음', '끝'];
 const MAX_SEC = 15;
 
 function fmt(sec: number) {
@@ -27,9 +30,11 @@ export function VoiceRecord() {
   const { token = '' } = useParams();
   const [params] = useSearchParams();
   const who = params.get('who') ?? '';
-  const name = learner.name;
+  // the name the learner gave on their together card; never a sample name
+  const own = cardsStore.get().together.name;
+  const name = own ? `${own} 님` : '보낸 분';
   const calm = useCalm();
-  useNoIndex(`${name} 님의 목소리 부탁`);
+  useNoIndex(`${name}의 목소리 부탁`);
 
   const [step, setStep] = useState<Step>('intro');
   const [agree, setAgree] = useState(false);
@@ -131,13 +136,10 @@ export function VoiceRecord() {
   };
 
   const stepper = (
-    <ol className={css.stepper} aria-label="진행 단계">
-      {['안내', '동의', '녹음', '끝'].map((s, k) => (
-        <li key={s} data-on={k === STEP_INDEX[step] || undefined} data-done={k < STEP_INDEX[step] || undefined} aria-current={k === STEP_INDEX[step] ? 'step' : undefined}>
-          <i aria-hidden />{s}
-        </li>
-      ))}
-    </ol>
+    <div className={css.stepper}>
+      <span className={css.stepName} aria-hidden>{STEP_NAME[STEP_INDEX[step]]}</span>
+      <ProgressTicks total={4} index={STEP_INDEX[step]} unit="단계" label={`진행 단계: ${STEP_NAME[STEP_INDEX[step]]}`} fit="compact" />
+    </div>
   );
   const fade = calm ? { initial: { opacity: 0 }, animate: { opacity: 1 } } : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 } };
 
@@ -152,13 +154,13 @@ export function VoiceRecord() {
         <AnimatePresence mode="wait" initial={false}>
           {step === 'intro' && (
             <motion.section key="intro" className={css.card} {...fade} exit={{ opacity: 0 }} transition={{ duration: 0.36, ease: EASE_OUT }}>
-              <p className={css.from}>{name} 님이 부탁했어요</p>
+              <p className={css.from}>{name}이 부탁했어요</p>
               <h1 className={css.title}>{who ? `${who}의 목소리로` : '당신의 목소리로'}<br />듣기 연습을 하고 싶어요</h1>
-              <p className={css.lead}>{name} 님은 소리를 눈으로 보며 듣기 연습을 하고 있어요. 매일 듣는 목소리로 연습하면 실제 대화에 더 가까워져요.</p>
+              <p className={css.lead}>{name}은 소리를 눈으로 보며 듣기 연습을 하고 있어요. 매일 듣는 목소리로 연습하면 실제 대화에 더 가까워져요.</p>
               <dl className={css.facts}>
                 <div><dt>하는 일</dt><dd>짧은 문장 <b className="mono">20</b>개를 소리 내어 읽어요</dd></div>
                 <div><dt>걸리는 시간</dt><dd>약 <b className="mono">6</b>분. 중간에 쉬어도 돼요</dd></div>
-                <div><dt>쓰이는 곳</dt><dd>{name} 님의 듣기 연습에만 써요. 다른 사람에게 들려주지 않아요</dd></div>
+                <div><dt>쓰이는 곳</dt><dd>{name}의 듣기 연습에만 써요. 다른 사람에게 들려주지 않아요</dd></div>
                 <div><dt>지우기</dt><dd>이 링크에서 언제든 지울 수 있어요. 지우면 바로 사라져요</dd></div>
               </dl>
               <p className={css.read}>읽는 데 약 <span className="num">1</span>분</p>
@@ -172,7 +174,7 @@ export function VoiceRecord() {
               <label className={`${css.check} sq`} data-on={agree || undefined}>
                 <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="visually-hidden" />
                 <span className={css.box} aria-hidden>{agree && <Check size={18} weight="bold" />}</span>
-                <span>제 목소리를 {name} 님의 듣기 연습에만 쓰는 데 동의해요. 언제든 삭제를 요청할 수 있어요.</span>
+                <span>제 목소리를 {name}의 듣기 연습에만 쓰는 데 동의해요. 언제든 삭제를 요청할 수 있어요.</span>
               </label>
               <p className={css.keep}>녹음은 연습용으로만 보관하고, 삭제하면 바로 지워져요.</p>
               <p className={css.meta}>동의서 <span className="mono">{CONSENT_VERSION.voice}</span> · 동의한 시각을 함께 기록해요</p>
@@ -207,14 +209,13 @@ export function VoiceRecord() {
 
           {step === 'record' && (
             <motion.section key="record" className={css.rec} {...fade} exit={{ opacity: 0 }} transition={{ duration: 0.36, ease: EASE_OUT }}>
-              <div className={css.progress}>
-                <span className="mono" aria-label={`20개 중 ${i + 1}번째 문장`}>{String(i + 1).padStart(2, '0')}<i>/</i>20</span>
-                <span className={css.ticks} aria-hidden>
-                  {VOICE_SENTENCES.map((_, k) => (
-                    <i key={k} data-s={session?.takes.some((t) => t.index === k) ? 'done' : k === i ? 'now' : ''} />
-                  ))}
-                </span>
-              </div>
+              <ProgressTicks
+                total={VOICE_SENTENCES.length}
+                index={i}
+                unit="문장"
+                label="녹음한 문장"
+                isDone={(k) => !!session?.takes.some((t) => t.index === k)}
+              />
 
               <AnimatePresence mode="wait" initial={false}>
                 <motion.h1
@@ -246,7 +247,7 @@ export function VoiceRecord() {
 
               <div className={css.controls}>
                 {recording ? (
-                  <Button variant="ink" onClick={stop} icon={<Stop size={20} weight="fill" aria-hidden />}>녹음 끝내기</Button>
+                  <Button variant="primary" onClick={stop} icon={<Stop size={20} weight="fill" aria-hidden />}>녹음 끝내기</Button>
                 ) : take ? (
                   <>
                     <Button variant="secondary" onClick={listen} icon={<Play size={20} weight="fill" aria-hidden />}>{playing ? '듣는 중' : '들어 보기'}</Button>
@@ -270,19 +271,15 @@ export function VoiceRecord() {
               <p className={css.lead}>
                 문장 <b className="mono">{session?.takes.length ?? 0}</b>개를 녹음했어요
                 {session && session.takes.length > 0 && <> · 모두 <span className="num">{session.takes.reduce((a, t) => a + t.seconds, 0).toFixed(0)}초</span></>}.
-                {' '}{name} 님이 이 목소리로 듣기 연습을 할 수 있어요.
+                {' '}{name}이 이 목소리로 듣기 연습을 할 수 있어요.
               </p>
               <p className={css.keep}>녹음은 연습용으로만 보관하고, 삭제하면 바로 지워져요. 지금 이 창을 닫아도 돼요.</p>
               {!askDelete ? (
                 <button type="button" className={css.skip} onClick={() => setAskDelete(true)}>내 녹음 지우기</button>
               ) : session ? (
-                <div className={`${css.confirm} sq`}>
-                  <p>녹음 {session.takes.length}개를 모두 지울까요? 되돌릴 수 없어요.</p>
-                  <div className={css.row}>
-                    <Button variant="ink" size="md" onClick={() => { voiceMemory.remove(token); setAskDelete(false); }}>모두 지우기</Button>
-                    <Button variant="quiet" size="md" onClick={() => setAskDelete(false)}>그대로 두기</Button>
-                  </div>
-                </div>
+                <Confirm label="녹음 지우기 확인" confirmLabel="모두 지우기" onConfirm={() => { voiceMemory.remove(token); setAskDelete(false); }} onCancel={() => setAskDelete(false)}>
+                  <p>녹음 <span className="mono">{session.takes.length}</span>개를 모두 지울까요? <b>되돌릴 수 없어요.</b></p>
+                </Confirm>
               ) : (
                 <p className={css.keep}>녹음을 모두 지웠어요.</p>
               )}

@@ -1,5 +1,5 @@
 import { Bank, ChatsCircle, ForkKnife, Hospital, Phone, UsersThree, type Icon } from '@phosphor-icons/react';
-import type { Situation, Tone } from '../../state/cards';
+import { SITUATION_LABEL, type Situation } from '../../state/cards';
 import css from './meta.module.css';
 
 export const SITUATION_ICON: Record<Situation, Icon> = {
@@ -11,9 +11,18 @@ export const SITUATION_ICON: Record<Situation, Icon> = {
   general: ChatsCircle,
 };
 
-/** The card's colour band, drawn as a short tick (never a side stripe). */
-export function ToneMark({ tone, size = 'md' }: { tone: Tone; size?: 'md' | 'lg' }) {
-  return <i className={css.mark} data-tone={tone} data-size={size} aria-hidden />;
+/**
+ * Where a card belongs: its situation icon + name, in ink. Situations are never colour-coded —
+ * coral · saffron · iris mean sound frequency only (03-brand §3.1).
+ */
+export function SituationTag({ situation }: { situation: Situation }) {
+  const Icon = SITUATION_ICON[situation];
+  return (
+    <span className={css.tag}>
+      <Icon size={16} aria-hidden />
+      {SITUATION_LABEL[situation]}
+    </span>
+  );
 }
 
 /** Highlight the matched part of a search, without changing the words. */

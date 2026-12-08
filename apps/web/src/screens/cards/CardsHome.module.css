@@ -1,4 +1,4 @@
-.page { padding: var(--s-2) var(--gutter) var(--s-16); max-width: 1440px; margin: 0 auto; }
+.page { padding: var(--s-2) var(--gutter) var(--s-16); max-width: var(--w-shell); margin: 0 auto; }
 .layout { display: grid; gap: var(--s-8); grid-template-columns: minmax(0, 1fr); }
 .main { display: grid; gap: var(--s-8); align-content: start; min-width: 0; }
 .aside { display: none; }
@@ -37,31 +37,12 @@
 }
 @media (hover: hover) and (pointer: fine) { .kbd { display: grid; } .search:focus-within .kbd { display: none; } }
 
-.filters {
-  display: flex; gap: var(--s-2); overflow-x: auto; scrollbar-width: none;
-  margin: 0 calc(var(--gutter) * -1); padding: 2px var(--gutter);
-}
-.filters::-webkit-scrollbar { display: none; }
-.chip {
-  flex: none; display: inline-flex; align-items: center; gap: 6px;
-  min-height: var(--touch); padding: 0 var(--s-4) 0 var(--s-3); border: 0; border-radius: var(--r-full);
-  background: transparent; box-shadow: inset 0 0 0 1.5px var(--hairline-strong); color: var(--ink-2);
-  font-size: var(--fs-sm); font-weight: var(--fw-semibold); white-space: nowrap;
-  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
-}
-.chip:first-child { padding-left: var(--s-4); }
-.chip .mono { font-size: var(--fs-xs); color: var(--ink-3); font-weight: var(--fw-regular); }
-@media (hover: hover) { .chip:hover { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink-3); } }
-.chip[aria-pressed='true'] { background: var(--ink); color: var(--paper); box-shadow: none; }
-.chip[aria-pressed='true'] .mono { color: var(--paper); opacity: 0.72; }
-@media (min-width: 1024px) { .filters { margin: 0; padding: 2px 0; flex-wrap: wrap; overflow: visible; } }
-
 /* sections */
 .section { display: grid; gap: var(--s-3); min-width: 0; scroll-margin-top: var(--s-16); }
 .sectionHead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); padding-bottom: var(--s-2); border-bottom: 1px solid var(--hairline); }
 .sectionHead h2 { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-lg); }
 .sectionHead h2 svg { color: var(--ink-2); align-self: center; }
-.count { font-size: var(--fs-sm); color: var(--ink-3); }
+.count { font-size: var(--fs-sm); color: var(--ink-2); }
 
 .grid, .pinned { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
 .pinned { gap: var(--s-3); }
@@ -104,11 +85,15 @@
   font-size: var(--fs-xs); color: var(--ink);
 }
 .keys p { font-size: var(--fs-sm); color: var(--ink-2); }
-.asideLink {
-  display: flex; align-items: center; gap: var(--s-2); min-height: var(--touch);
-  color: var(--ink); text-decoration: none; font-weight: var(--fw-semibold); font-size: var(--fs-sm);
-}
-.asideLink svg:last-child { margin-left: auto; color: var(--ink-3); }
-@media (hover: hover) { .asideLink:hover { text-decoration: underline; } }
+.most { display: grid; gap: var(--s-2); }
+.most h2 { font-size: var(--fs-md); }
+.most ol { list-style: none; margin: 0; padding: 0; display: grid; }
+.most li { display: grid; gap: 4px; padding: var(--s-2) 0; border-top: 1px solid var(--hairline); }
+.most a { color: var(--ink); text-decoration: none; font-weight: var(--fw-semibold); font-size: var(--fs-sm); line-height: 1.4; min-height: var(--touch); display: flex; align-items: center; }
+@media (hover: hover) { .most a:hover { text-decoration: underline; text-underline-offset: 0.2em; } }
+.mostCount { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--ink-2); }
 :global(:root[data-contrast='high']) .sectionHead { border-bottom: 2px solid var(--ink); }
 :global(:root[data-contrast='high']) .search { box-shadow: inset 0 0 0 2px var(--ink); }
+/* 필요한 것만 보기: pinned cards as one big list, nothing scrolls sideways */
+:global(:root[data-simple='on']) .pinned { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); overflow: visible; margin: 0; padding: 0; }
+@media (min-width: 600px) { :global(:root[data-simple='on']) .pinned { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

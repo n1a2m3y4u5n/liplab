@@ -1,4 +1,4 @@
-.page { padding: var(--s-2) var(--gutter) var(--s-16); max-width: 1280px; margin: 0 auto; }
+.page { padding: var(--s-2) var(--gutter) var(--s-16); max-width: var(--w-shell); margin: 0 auto; }
 .layout { display: grid; gap: var(--s-10); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1024px) {
   .layout { grid-template-columns: minmax(0, 1fr) 360px; gap: var(--s-12); align-items: start; }
@@ -48,11 +48,6 @@
 @media (hover: hover) { .lineText:hover { background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline); } }
 .lineText:focus { outline: none; background: var(--surface); box-shadow: inset 0 0 0 2px var(--ink); }
 .source { font-size: var(--fs-xs); color: var(--ink-3); }
-.quick { display: grid; gap: var(--s-2); margin: calc(var(--s-2) * -1) 0 var(--s-8); }
-.quick p { font-size: var(--fs-sm); color: var(--ink-2); }
-@media (min-width: 1024px) { .quick { display: none; } }
-.asideCopy { display: none; }
-@media (min-width: 1024px) { .asideCopy { display: block; } }
 .line[data-off] .lineText { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--hairline-strong); }
 .lineCtl { display: flex; align-items: center; gap: var(--s-1); padding-top: 2px; }
 .iconBtn {
@@ -60,23 +55,6 @@
   background: transparent; color: var(--ink-3);
 }
 @media (hover: hover) { .iconBtn:hover { color: var(--ink); background: var(--paper-2); } }
-
-/* compact switch for each line (the row text is the editable field, so the switch stands alone) */
-.mini {
-  position: relative; width: var(--touch); height: var(--touch); border: 0; background: transparent; display: grid; place-items: center;
-}
-.mini span {
-  position: relative; width: 44px; height: 26px; border-radius: var(--r-full);
-  background: var(--paper-2); box-shadow: inset 0 0 0 1.5px var(--hairline-strong);
-  transition: background var(--dur-quick) var(--ease-out);
-}
-.mini span::after {
-  content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
-  background: var(--surface); box-shadow: 0 0 0 1px var(--hairline-strong);
-  transition: transform var(--dur-move) var(--ease-out);
-}
-.mini[aria-checked='true'] span { background: var(--action); box-shadow: none; }
-.mini[aria-checked='true'] span::after { transform: translateX(18px); box-shadow: none; }
 
 .add { display: flex; gap: var(--s-2); align-items: center; }
 .add .input { flex: 1; min-width: 0; }
@@ -109,8 +87,6 @@
 .renew { display: grid; gap: var(--s-1); padding-top: var(--s-3); border-top: 1px solid var(--hairline); justify-items: start; }
 .meta { font-size: var(--fs-sm); color: var(--ink-2); }
 .meta .mono { color: var(--ink); }
-.confirm { display: grid; gap: var(--s-3); padding: var(--s-4); border-radius: var(--r-md); background: var(--retry); width: 100%; }
-.confirm div { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 
 :global(:root[data-contrast='high']) .mini2 { box-shadow: 0 0 0 2px var(--ink); }
 :global(:root[data-contrast='high']) .input { box-shadow: inset 0 0 0 2px var(--ink); }

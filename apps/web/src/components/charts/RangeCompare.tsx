@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { useCalm } from '../ui/useCalm';
 import { wilson } from '../../data/history';
 import { EASE, useWidth } from './useWidth';
 import css from './charts.module.css';
@@ -11,7 +12,7 @@ export type RangeRow = { id: string; label: string; sub: string; k: number; n: n
  */
 export function RangeCompare({ rows }: { rows: RangeRow[] }) {
   const [ref, w] = useWidth<HTMLDivElement>(320, 200);
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const rowH = 46;
   const m = { l: 4, r: 4, t: 6, b: 22 };
   const h = m.t + rows.length * rowH + m.b;

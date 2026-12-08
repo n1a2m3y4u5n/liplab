@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { Doka } from '../../components/Doka';
 import { Logo } from '../../components/Logo';
 import { EASE_OUT, useCalm } from '../../components/ui/useCalm';
-import { useTogether } from '../../components/cards/useTogether';
+import { togetherTitle, useTogether } from '../../components/cards/useTogether';
 import { useNoIndex } from '../../components/ui/useNoIndex';
 import css from './PublicTogether.module.css';
 
@@ -13,7 +13,7 @@ export function PublicTogether() {
   const t = useTogether();
   const calm = useCalm();
   const ok = token === t.token || token === 'demo';
-  useNoIndex(ok ? `${t.name} 님과 대화하는 법` : '열 수 없는 링크');
+  useNoIndex(ok ? togetherTitle(t.name) : '열 수 없는 링크');
   const lines = t.lines.filter((l) => l.on);
 
   if (!ok) {
@@ -30,8 +30,8 @@ export function PublicTogether() {
     <main className={css.page}>
       <div className={css.inner}>
         <header className={css.head}>
-          <p className={css.from}>{t.name} 님이 보낸 카드예요</p>
-          <h1 className={css.title}>{t.name} 님과<br />대화하는 법</h1>
+          <p className={css.from}>{t.name ? `${t.name} 님이 보낸 카드예요` : '대화를 부탁하는 카드예요'}</p>
+          <h1 className={css.title}>{t.name ? <>{t.name} 님과<br />대화하는 법</> : <>나와<br />대화하는 법</>}</h1>
           <p className={css.lead}>이렇게 해 주시면 대화가 훨씬 편해요. 읽어 주셔서 고마워요.</p>
         </header>
 
@@ -51,7 +51,7 @@ export function PublicTogether() {
 
         <footer className={css.foot}>
           <Logo height={18} />
-          <p>소리를 눈으로 보며 연습하는 LIPLAB에서 만든 카드예요. 로그인 없이 볼 수 있고, 검색에는 나오지 않아요.</p>
+          <p>소리를 눈으로 보며 연습하는 립랩에서 만든 카드예요. 로그인 없이 볼 수 있고, 검색에는 나오지 않아요.</p>
         </footer>
       </div>
     </main>

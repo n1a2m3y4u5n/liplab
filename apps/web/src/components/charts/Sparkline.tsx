@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { useCalm } from '../ui/useCalm';
 import type { Band } from '../Doka';
 import { BAND_VAR, EASE, useWidth } from './useWidth';
 import css from './charts.module.css';
@@ -25,7 +26,7 @@ type Props = {
  */
 export function Sparkline({ points, domain, band, height = 72, threshold, xLabels, label, bare }: Props) {
   const [ref, w] = useWidth<HTMLDivElement>(260);
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const m = bare ? { l: 4, r: 8, t: 6, b: 6 } : { l: 26, r: 34, t: 8, b: xLabels ? 20 : 6 };
   const x = (v: number) => m.l + ((v - domain[0]) / Math.max(1, domain[1] - domain[0])) * (w - m.l - m.r);
   const y = (v: number) => m.t + (1 - v) * (height - m.t - m.b);

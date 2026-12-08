@@ -1,4 +1,5 @@
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useCalm } from '../ui/useCalm';
 import css from './StepTicks.module.css';
 
 export type Tick = { id: string; group: number };
@@ -11,7 +12,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
  * instead of jumping. The counter digits roll.
  */
 export function StepTicks({ ticks, index, label }: { ticks: Tick[]; index: number; label: string }) {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const n = String(Math.min(index + 1, ticks.length)).padStart(2, '0');
   return (
     <div className={css.wrap}>

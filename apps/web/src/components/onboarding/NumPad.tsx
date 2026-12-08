@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { useCalm } from '../ui/useCalm';
 import { Backspace, Check } from '@phosphor-icons/react';
 import css from './NumPad.module.css';
 
@@ -14,7 +15,7 @@ const press = { type: 'spring', stiffness: 520, damping: 38 } as const;
 
 /** Phone-style keypad, big keys (64px+). Keyboard digits/Backspace/Enter are handled by the screen. */
 export function NumPad({ onDigit, onBack, onSubmit, canSubmit, disabled }: Props) {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const tap = reduce ? undefined : { scale: 0.95 };
   return (
     <div className={css.pad} role="group" aria-label="숫자 입력">

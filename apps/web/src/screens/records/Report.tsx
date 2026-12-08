@@ -31,7 +31,7 @@ function usePrintLight() {
 
 export function Report() {
   usePrintLight();
-  useEffect(() => { const t = document.title; document.title = `LIPLAB 연습 기록 ${ymd(TODAY)}`; return () => { document.title = t; }; }, []);
+  useEffect(() => { const t = document.title; document.title = `립랩 연습 기록 ${ymd(TODAY)}`; return () => { document.title = t; }; }, []);
   const notes = earNotes.use((s) => s.notes);
   const keyDates = [...notes].sort(byDateDesc).filter((n) => n.kind === 'mapping' || n.kind === 'device').slice(0, 4);
   const rows = [...PHONEMES].sort((a, b) => a.hz - b.hz);
@@ -55,7 +55,7 @@ export function Report() {
       <article className={css.sheet} aria-label="병원 갈 때 보여 주는 연습 기록">
         <header className={css.head}>
           <div>
-            <p className={css.brand}>LIPLAB 연습 기록</p>
+            <p className={css.brand}>립랩 연습 기록</p>
             <h1>{learner.name} <span>님의 듣기 연습 {WEEKS}주</span></h1>
           </div>
           <dl className={css.meta}>
@@ -65,7 +65,7 @@ export function Report() {
         </header>
 
         <p className={css.disclaimer}>
-          <b>청력검사 결과가 아니에요.</b> LIPLAB 앱에서 한 듣기 연습의 기록이에요. 수치는 앱 안 연습 문항에서 나온 것이라 상담할 때 이야기 거리로만 봐 주세요.
+          <b>청력검사 결과가 아니에요.</b> 립랩 앱에서 한 듣기 연습의 기록이에요. 수치는 앱 안 연습 문항에서 나온 것이라 상담할 때 이야기 거리로만 봐 주세요.
         </p>
 
         <dl className={css.ledger}>
@@ -163,7 +163,7 @@ export function Report() {
         </div>
 
         <footer className={css.foot}>
-          <span>LIPLAB · 연습 기록 요약</span>
+          <span>립랩 · 연습 기록 요약</span>
           <span>숙달 기준: 최근 첫 시도 85% 이상 · 12번 · 목소리 2명 · 2일 이상</span>
         </footer>
       </article>
