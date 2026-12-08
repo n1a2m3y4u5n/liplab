@@ -42,8 +42,10 @@
 .tickGroup i[data-s='practicing'] { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--c); height: 18px; }
 
 /* lips: the six lesson mouths */
-.mouths { gap: 4px; flex-wrap: wrap; }
-.mouths > span { display: block; padding: 2px; border-radius: 8px; opacity: 0.4; }
+/* one row of six at any width: the mouths shrink instead of wrapping five + one */
+.mouths { display: grid; grid-template-columns: repeat(6, minmax(0, 50px)); gap: 4px; }
+.mouths > span { display: block; min-width: 0; padding: 2px; border-radius: 8px; opacity: 0.4; }
+.mouths svg { display: block; width: 100%; height: auto; }
 .mouths > span[data-seen] { opacity: 1; }
 
 /* speaking units */

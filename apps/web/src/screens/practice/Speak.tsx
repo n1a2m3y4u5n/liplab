@@ -348,7 +348,7 @@ export function Speak() {
 
   if (!u) {
     return (
-      <div className={page.page}>
+      <div className={`${page.page} ${css.indexPage}`}>
         <PageHead back={{ to: '/practice', label: '연습' }} title="말하기" lead="내 목소리의 크기와 높낮이를 눈으로 보며 연습해요. 녹음은 저장하지 않아요." actions={badge} />
         <motion.div className={css.indexWrap} {...enter(1, reduce)}>
           <UnitList />

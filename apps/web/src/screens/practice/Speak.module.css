@@ -88,6 +88,7 @@
 
 /* unit index */
 .indexWrap { display: grid; gap: var(--s-4); max-width: 820px; }
+.indexPage > header { max-width: 820px; } /* the badge sits on the list's right edge, not the window's */
 .units { list-style: none; margin: 0; padding: 0; display: grid; background: var(--surface); border-radius: var(--r-lg); box-shadow: 0 0 0 1px var(--hairline); overflow: hidden; }
 .units li + li { border-top: 1px solid var(--hairline); }
 .unit {

@@ -12,6 +12,13 @@
 .panel + .panel { border-top: 1px solid var(--hairline); }
 .panelHead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); }
 .panelHead h2 { font-size: var(--fs-lg); font-weight: var(--fw-bold); }
+/* phone: the voice choice drops under the heading as three equal cells (it used to wrap to 2 + 1 beside a broken '모음 / 지도') */
+@media (max-width: 599px) {
+  .panelHead { flex-wrap: wrap; }
+  .panelHead h2 { white-space: nowrap; }
+  .panelHead [role='radiogroup'] { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); flex: 1 1 100%; }
+  .panelHead [role='radiogroup'] .sub { display: block; }
+}
 .state { font-size: var(--fs-sm); color: var(--ink-2); min-height: 1.4em; }
 .state b { color: var(--ink); font-size: var(--fs-md); margin-left: 4px; }
 
@@ -21,6 +28,8 @@
 @media (max-width: 599px) {
   .phrases { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--s-5) * -1); padding: 2px var(--s-5); }
   .phrases::-webkit-scrollbar { display: none; }
+  /* the right edge fades so a cut-off chip reads as 'more this way', not as clipped */
+  .phrases { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 2.5rem), transparent); }
   .phrase { flex: none; }
 }
 .phrase {

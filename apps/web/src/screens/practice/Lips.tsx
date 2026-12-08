@@ -279,7 +279,7 @@ export function Lips() {
 
   if (!l) {
     return (
-      <div className={page.page}>
+      <div className={`${page.page} ${css.indexPage}`}>
         <PageHead back={{ to: '/practice', label: '연습' }} title="입모양 수업" lead="듣기의 힌트로 쓰는 ‘보는 법’ 6가지예요. 모든 입모양에는 글자를 함께 보여 줘요." actions={<PreviewBadge />} />
         <motion.div className={css.indexGrid} {...enter(1, calm)}>
           <LessonList progress={progress} wide />

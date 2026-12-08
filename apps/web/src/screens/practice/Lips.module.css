@@ -8,6 +8,7 @@
   .side { order: 0; position: sticky; top: var(--s-8); }
 }
 .indexGrid { display: grid; gap: var(--s-4); max-width: 760px; }
+.indexPage > header { max-width: 760px; } /* the badge sits on the list's right edge, not the window's */
 .indexNote { padding: 0 var(--s-1); }
 .anchor { scroll-margin-top: var(--s-6); }
 /* phone and tablet: the talking mouth first, the lesson's caveat right after it */
