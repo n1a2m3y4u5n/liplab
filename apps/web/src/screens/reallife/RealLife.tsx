@@ -66,7 +66,7 @@ export function RealLife() {
           <Link to="/" className={css.iconBtn} aria-label="닫기"><X size={24} weight="bold" /></Link>
         )}
         <p className={css.topTitle}>실생활 체크{step < 3 && <span className={css.stepName}> · {STEPS[step]}</span>}</p>
-        <ProgressTicks total={3} index={step} unit="단계" label="실생활 체크 단계" fit="compact" />
+        <ProgressTicks total={3} index={step} unit="단계" label="실생활 체크 단계" />
       </header>
 
       <div className={css.layout}>

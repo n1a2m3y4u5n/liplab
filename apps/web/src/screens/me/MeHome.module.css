@@ -27,3 +27,5 @@
 .groupTitle { font-size: var(--fs-sm); color: var(--ink-2); font-weight: var(--fw-semibold); padding-left: var(--s-1); }
 /* 필요한 것만 보기: the profile keeps its sentences and starting point; the fact table steps back */
 :global(:root[data-simple='on']) .facts { display: none; }
+.nowStep { font-size: var(--fs-sm); color: var(--ink-2); word-break: keep-all; }
+.nowStep b { color: var(--ink); font-weight: var(--fw-semibold); margin-left: 4px; }

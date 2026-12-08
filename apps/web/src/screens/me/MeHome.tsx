@@ -13,6 +13,8 @@ import { BAND_NAME, estimateBand, useProfile } from '../../state/profile';
 import { useSettings } from '../../state/settings';
 import { useAuth } from '../../state/auth';
 import { useSyncStatus } from '../../state/sync';
+import { usePractice } from '../../state/practice';
+import { todayPlan } from '../../session/plan';
 import { linkCountsFor, sharingStore } from '../../state/sharing';
 import { dateKo, daysSince, GOAL_WORDS, profileSentences } from './data';
 import { useMe, useVoiceSessions } from './meStore';
@@ -36,6 +38,7 @@ function localBytes(): number {
 
 function ProfileCard() {
   const p = useProfile((s) => s);
+  const sessions = usePractice((s) => s.sessions);
   if (!p.onboarded) {
     return (
       <section className={m.panel} aria-labelledby="profile-title">
@@ -44,6 +47,7 @@ function ProfileCard() {
     );
   }
   const band = p.band ?? estimateBand(p);
+  const plan = todayPlan({ band, minutes: p.minutes }, sessions);
   const lines = profileSentences(p);
   const checkDays = p.check.doneAt ? daysSince(p.check.doneAt) : null;
   return (
@@ -60,6 +64,8 @@ function ProfileCard() {
       <div className={css.bandBlock}>
         <p className={css.bandTitle}>연습 시작점 <b>{BAND_NAME[band]}</b></p>
         <BandLadder band={band} />
+        {/* the ladder names a stage; say what is practised in it now (critique r2 P2: '낱말·문장' vs 사/자/차) */}
+        {plan.listening && <p className={css.nowStep}>지금 연습 <b>{plan.step.title}</b></p>}
         <p className={m.note}>청력 등급이 아니라 연습을 시작한 자리예요. 언제든 한 칸씩 옮길 수 있어요.</p>
       </div>
       <dl className={css.facts}>
