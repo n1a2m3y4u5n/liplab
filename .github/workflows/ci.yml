@@ -1,0 +1,31 @@
+name: ci
+on:
+  push:
+    branches: [new-liplab]
+  pull_request:
+    branches: [new-liplab]
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: lint
+        run: npm run lint -w apps/web
+      - name: typecheck + unit tests
+        run: npm run check -w apps/web
+      - name: build
+        run: npm run build -w apps/web
+
+  # api job is added when apps/api lands (pytest on Python 3.12)

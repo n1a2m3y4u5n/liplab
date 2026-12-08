@@ -28,7 +28,7 @@ const SETS: { contrast: string; options: string[] }[] = [
 ];
 const VOICES: Voice[] = ['f1', 'm1', 'f2', 'm2'];
 
-function buildDeck(n: number): Item[] {
+export function buildDeck(n: number): Item[] {
   const out: Item[] = [];
   let last = '';
   for (let i = 0; i < n; i++) {

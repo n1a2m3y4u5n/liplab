@@ -34,6 +34,12 @@ Read before working: `docs/01-strategy/` (01 product, 02 learning design, 03 bra
 - Reuse: `components/Doka`, `SoundMap`, `Waveform`, `FrequencyStrip`, `Logo`, `components/ui/*`. Check `components/ui` before making a new primitive.
 - Banned (AI look): gradient backgrounds/text/buttons, icon-in-circle 3-column cards, everything centred, card-in-card, coloured side stripes, glassmorphism, emoji icons, fake numbers/testimonials, "환영합니다 👋", eyebrow labels, `transition: all`.
 
+## Code structure
+- Each area owns `apps/web/src/screens/<area>/routes.tsx` (exports `shell` for routes inside AppShell, `full` for full-screen ones). App.tsx only collects them.
+- Load screens with route-level `lazy` (`lazy: async () => ({ Component: (await import('./X')).X })`) so a broken screen only breaks its own route, and bundles split per route.
+- Never import a file that doesn't exist yet, and keep shared components compiling at every save: all areas share one module graph.
+- Pure logic (engine, stores, scoring) gets unit tests next to it (`*.test.ts`, Vitest). `npm run check` must pass before commit.
+
 ## Layout
 - Responsive breakpoints: phone <600 (bottom tabs), tablet 600–1023 (rail), desktop ≥1024 (sidebar, "연습실 책상" multi-column). Don't just stretch the phone layout.
 - Verify at 390, 834, 1440 widths, light and dark, before calling a screen done.

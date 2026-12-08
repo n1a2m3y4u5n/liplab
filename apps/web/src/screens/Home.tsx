@@ -1,10 +1,12 @@
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
-import { ArrowRight, CaretRight, ChalkboardTeacher, Play, Stack } from '@phosphor-icons/react';
+import { ArrowRight, CaretRight, ChalkboardTeacher, NotePencil, Play, Stack } from '@phosphor-icons/react';
 import { Doka } from '../components/Doka';
 import { SoundMap } from '../components/SoundMap';
 import { FrequencyStrip } from '../components/FrequencyStrip';
 import { cards, learner, mastery, recent, today, todayIndex, week } from '../data/mock';
+import { useProfile } from '../state/profile';
+import { SITUATIONS, dueInfo, lastFor, suggestedSituation, useRealLife } from '../state/reallife';
 import css from './Home.module.css';
 
 const enter = (i: number) => ({
@@ -80,9 +82,30 @@ function MapBlock({ compact }: { compact?: boolean }) {
   );
 }
 
+function RealLifeRow() {
+  const entries = useRealLife((s) => s.entries);
+  const goals = useProfile((p) => p.goals);
+  const { due } = dueInfo(entries);
+  if (!due) return null;
+  const s = lastFor(entries)?.situation ?? suggestedSituation(goals);
+  return (
+    <li>
+      <Link to="/reallife" className={css.row} viewTransition>
+        <span className={css.rowIcon} data-tone="ink"><NotePencil size={22} aria-hidden /></span>
+        <span className={css.rowText}>
+          <b>실생활 체크 <span className="mono">1분</span></b>
+          <small>{entries.length ? `${SITUATIONS[s].where} 요즘 어땠는지 적어 두기` : '앱 밖에서 어떤지 처음 한 번 적어 두기'}</small>
+        </span>
+        <CaretRight size={18} aria-hidden className={css.chev} />
+      </Link>
+    </li>
+  );
+}
+
 function Rows() {
   return (
     <motion.ul className={css.rows} {...enter(4)}>
+      <RealLifeRow />
       <li>
         <Link to="/practice/review" className={css.row}>
           <span className={css.rowIcon} data-tone="iris"><Stack size={22} aria-hidden /></span>

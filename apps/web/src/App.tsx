@@ -10,10 +10,11 @@ import * as practice from './screens/practice/routes';
 import * as cards from './screens/cards/routes';
 import * as records from './screens/records/routes';
 import * as me from './screens/me/routes';
+import * as lab from './screens/lab/routes';
 import './state/settings';
 
 // Each area owns its routes file: `shell` routes render inside AppShell, `full` routes are full-screen.
-const areas = [onboarding, practice, cards, records, me];
+const areas = [onboarding, practice, cards, records, me, lab];
 
 const router = createBrowserRouter([
   {
@@ -23,6 +24,7 @@ const router = createBrowserRouter([
   ...areas.flatMap((a) => a.full),
   { path: '/session/:id', element: <Session /> },
   { path: '/session/:id/done', element: <Done /> },
+  { path: '/reallife', lazy: async () => ({ Component: (await import('./screens/reallife/RealLife')).RealLife }) },
   { path: '/design', element: <DesignBoard /> },
   { path: '*', element: <Placeholder title="없는 페이지" /> },
 ]);

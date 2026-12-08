@@ -18,3 +18,9 @@ main-desk는 Windows Smart App Control(SAC)이 켜져 있다. 사용자 규칙�
 ## 결과
 - 개발 서버 정상(약 0.1초 기동). 빌드는 WASM Rollup이라 조금 느릴 수 있다.
 - CI(GitHub Actions, Linux)는 영향 없음.
+
+## 추가 (2026-12-09)
+- **oxlint**도 네이티브 바인딩(`oxlint.win32-x64-msvc.node`)이 SAC에 막힌다. WASI 바인딩은 배포되지 않는다. 그래서 린트는 CI(Linux)에서만 돌고, 이 PC에서는 타입 검사와 단위 테스트(`npm run check`)로 확인한다.
+- **Python**: SQLAlchemy의 Cython 확장(.pyd)도 막혀서 `--no-binary sqlalchemy`로 순수 Python 설치했다. pydantic-core·cryptography·argon2·httptools·watchfiles는 통과했다(서명된 휠).
+- **TypeScript 7(tsgo)** 네이티브 실행 파일은 통과했다(서명됨).
+- 새 네이티브 의존성을 들일 때는 설치 직후 import를 시험한다(CLAUDE.md).

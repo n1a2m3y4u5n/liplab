@@ -117,6 +117,7 @@
 .rowIcon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; }
 .rowIcon[data-tone='iris'] { background: var(--iris-tint); color: var(--iris-ink); }
 .rowIcon[data-tone='saffron'] { background: var(--saffron-tint); color: var(--saffron-ink); }
+.rowIcon[data-tone='ink'] { background: var(--paper-2); color: var(--ink); }
 .rowText { display: grid; flex: 1; min-width: 0; line-height: 1.35; }
 .rowText b { font-weight: var(--fw-semibold); }
 .rowText small { font-size: var(--fs-sm); color: var(--ink-2); }
@@ -145,3 +146,16 @@
 .effort { display: inline-flex; gap: 2px; padding-top: 6px; }
 .effort i { width: 5px; height: 12px; border-radius: 2px; background: var(--hairline-strong); }
 .effort i[data-on] { background: var(--ink-2); }
+
+/* ── 간단하게 보기 (settings → simple): one column, only the essentials, bigger targets ── */
+:global(:root[data-simple='on']) .page { max-width: 720px; }
+:global(:root[data-simple='on']) .grid { grid-template-columns: minmax(0, 1fr); }
+:global(:root[data-simple='on']) .colMain,
+:global(:root[data-simple='on']) .colSide { grid-column: 1; grid-row: auto; }
+:global(:root[data-simple='on']) .colMap,
+:global(:root[data-simple='on']) .desktopOnly,
+:global(:root[data-simple='on']) .plan,
+:global(:root[data-simple='on']) .todayWhy + * { display: none; }
+:global(:root[data-simple='on']) .todayTitle { font-size: var(--fs-2xl); }
+:global(:root[data-simple='on']) .primary { min-height: 72px; font-size: var(--fs-lg); }
+:global(:root[data-simple='on']) .row { min-height: 72px; }
