@@ -15,6 +15,8 @@
 | 7 | 핵심 대립 문항 사람 녹음 2명(남·여) | 1명당 1시간 | 녹음 대본·녹음 페이지(제작 예정) | 2 콘텐츠 병목 | 키트 제작 예정 |
 | 8 | 부모 10명, 치료사·센터 5명에게 지불 의향 전화 인터뷰 | 1명당 15분 | §8 질문지 | 7 지불 의사 | 대기 |
 | 9 | 음성 합성 API 키 발급(Azure Speech 또는 Google Cloud TTS) 후 사용자 환경변수로 등록 | 30분 | 07 문서 TTS 절 | 2 콘텐츠 병목 | 대기 — 지금 이 PC에는 AIHUB_API_KEY만 있음 |
+| 10 | 이 PC에 Android Studio 설치(JDK·SDK 포함), SDK 라이선스 직접 동의 후 디버그 APK 빌드·실기기 설치 | 1시간 | §10 빌드 순서 | 10 네이티브 | 대기 |
+| 11 | 토스페이먼츠 정기결제 계약, 앱 안 결제 스토어 정책 확인, 약관·청약철회·결제 기록 보존 법률 검토 | 반나절 | 결정 0009 | 7 지불 의사 | 정식 출시 전 |
 
 > 앱을 폰에서 열려면, 지금은 개발 서버가 이 PC(127.0.0.1)에서만 열립니다. 같은 와이파이의 폰에서 보려면 `apps/web`에서 `npx vite --host`로 실행하세요. 배포가 아니라 집 안 네트워크 공유입니다. 끝나면 서버를 끄면 됩니다.
 
@@ -91,3 +93,15 @@
 5. 가격보다 더 중요한 조건이 있나요?
 
 답은 `docs/00-discovery/interviews/`에 익명으로 남깁니다.
+
+---
+
+## §10 네이티브 빌드 순서
+
+프로젝트는 준비돼 있습니다. `apps/web/android`(Gradle)와 `apps/web/ios`(Swift Package Manager, CocoaPods 불필요)를 저장소에 넣었고, 마이크 권한 문구도 들어 있습니다. 이 PC에는 JDK와 Android SDK가 없어서 실제 빌드는 아직 못 했습니다. SDK 라이선스 동의는 사람이 직접 해야 합니다.
+
+1. Android Studio를 설치하고 처음 실행할 때 SDK 설치와 라이선스 동의를 끝냅니다.
+2. `cd apps/web` → `npm run build` → `npx cap sync android` → `npx cap open android`.
+3. Android Studio에서 기기를 연결하고 실행(▶)합니다. 개발용 API 주소는 빌드할 때 `VITE_API_BASE`로 넣습니다.
+4. iOS는 Mac과 Xcode가 있어야 합니다: `npx cap sync ios` → `npx cap open ios` → 서명 팀 선택 → 실행.
+5. 확인할 것: 소리 재생(무음 스위치·블루투스 보청기), 마이크 권한 문구, 화면 꺼짐 방지, 뒤로 가기.
