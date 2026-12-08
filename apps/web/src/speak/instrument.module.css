@@ -1,6 +1,6 @@
-/* S3 길이와 박자 — same frame as the other speaking instruments (Speak.module.css): one surface, panels with hairlines,
-   a side column on desks. Ink for counts and my bars; the action colour only for "now" (the lit beat). The frequency
-   colours are not used here: this instrument is about time, not pitch or frequency. */
+/* Shared frame of the speaking instruments S3 (박자) and S4 (모음), same look as Speak.module.css: one surface, panels
+   with hairlines, a side column on desks. Ink for counts and my marks; the action colour only for "now" and the
+   target. The frequency colours (coral·saffron·iris) are not used: these instruments are about time and the mouth. */
 .grid { display: grid; gap: var(--s-6); grid-template-columns: minmax(0, 1fr); }
 .side { display: grid; gap: var(--s-6); align-content: start; min-width: 0; }
 @media (min-width: 1100px) {

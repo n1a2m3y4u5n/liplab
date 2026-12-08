@@ -13,10 +13,12 @@ import css from './Speak.module.css';
 
 // S5 '문장 읽기' (참고 점수, decision 0008). data/curriculum.ts is owned elsewhere and still lists S5 as '낱말·문장',
 // not ready; this screen overlays the unit until that file is updated (see the decision's follow-ups).
-// S3 '길이와 박자' is built here too (speak/RhythmInstrument); the same overlay opens it until curriculum.ts says ready.
-const UNITS: SpeakUnit[] = SPEAK_UNITS.map((s) => (s.id === SENTENCE_UNIT.id ? { ...s, ...SENTENCE_UNIT, ready: true } : s.id === 'S3' ? { ...s, ready: true } : s));
+// S3 '길이와 박자' and S4 '모음 만들기' are built here too (speak/RhythmInstrument, speak/VowelInstrument); the same
+// overlay opens them until curriculum.ts says ready.
+const UNITS: SpeakUnit[] = SPEAK_UNITS.map((s) => (s.id === SENTENCE_UNIT.id ? { ...s, ...SENTENCE_UNIT, ready: true } : s.id === 'S3' || s.id === 'S4' ? { ...s, ready: true } : s));
 const SentenceInstrument = lazy(async () => ({ default: (await import('../../speak/SentenceInstrument')).SentenceInstrument }));
 const RhythmInstrument = lazy(async () => ({ default: (await import('../../speak/RhythmInstrument')).RhythmInstrument }));
+const VowelInstrument = lazy(async () => ({ default: (await import('../../speak/VowelInstrument')).VowelInstrument }));
 
 const HIST = 90; // ~6 s at one sample every 66 ms
 const SILENCE_END = 0.45;
@@ -350,7 +352,7 @@ export function Speak() {
         <PageHead back={{ to: '/practice', label: '연습' }} title="말하기" lead="내 목소리의 크기와 높낮이를 눈으로 보며 연습해요. 녹음은 저장하지 않아요." actions={badge} />
         <motion.div className={css.indexWrap} {...enter(1, reduce)}>
           <UnitList />
-          <p className={page.note}>4단원은 준비 중이에요. 5단원의 <b>참고 점수</b>는 앱이 문장을 얼마나 알아들었는지 보여 주는 참고값이고, 발음이나 청력을 판정하지 않아요.</p>
+          <p className={page.note}>모든 단원이 참고용이에요. 5단원의 <b>참고 점수</b>는 앱이 문장을 얼마나 알아들었는지 보여 주는 참고값이고, 발음이나 청력을 판정하지 않아요.</p>
         </motion.div>
       </div>
     );
@@ -362,9 +364,9 @@ export function Speak() {
     <div className={page.page}>
       <PageHead back={{ to: '/practice/speak', label: '말하기' }} code={u.id} title={u.title} lead={u.what} actions={badge} />
       <motion.div {...enter(1, reduce)}>
-        {u.id === SENTENCE_UNIT.id || u.id === 'S3' ? (
+        {u.id === SENTENCE_UNIT.id || u.id === 'S3' || u.id === 'S4' ? (
           <Suspense fallback={<div className={css.loading} aria-busy="true" />}>
-            {u.id === 'S3' ? <RhythmInstrument /> : <SentenceInstrument />}
+            {u.id === 'S3' ? <RhythmInstrument /> : u.id === 'S4' ? <VowelInstrument /> : <SentenceInstrument />}
           </Suspense>
         ) : <Instrument key={u.id} u={u} />}
       </motion.div>

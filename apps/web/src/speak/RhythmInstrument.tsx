@@ -6,7 +6,7 @@ import { useWidth } from '../components/charts/useWidth';
 import { EASE_OUT, useCalm } from '../components/ui/useCalm';
 import page from '../components/practice/page.module.css';
 import { TEMPI, beatMs, compare, findNuclei, smooth, targetBeats, verdictText, type Frame, type RhythmResult, type Tempo } from './rhythm';
-import css from './RhythmInstrument.module.css';
+import css from './instrument.module.css';
 
 /** Everyday phrases, 4–8 syllables, one or more word breaks (띄어 읽기). */
 const PHRASES = ['물 주세요', '괜찮아요', '안녕하세요', '감사합니다', '다시 말해 주세요', '오늘 몇 시에 만나요', '천천히 말씀해 주세요'];
