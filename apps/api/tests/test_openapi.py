@@ -21,7 +21,8 @@ def test_paths_and_operation_ids() -> None:
         assert op_id.startswith(f"{tag}_"), op_id
     for must in ("/api/v1/auth/login", "/api/v1/me/entitlements", "/api/v1/learners/{learner_id}/sessions/{session_id}/attempts",
                  "/api/v1/learners/{learner_id}/hearing-profile", "/api/v1/me/export", "/api/v1/health",
-                 "/api/v1/learners/{learner_id}/practice-log"):
+                 "/api/v1/learners/{learner_id}/practice-log", "/api/v1/learners/{learner_id}/link-codes",
+                 "/api/v1/learners/{learner_id}/links/{link_id}/approve", "/api/v1/shared/redeem", "/api/v1/shared/{learner_id}"):
         assert must in spec["paths"], must
     assert "audio/wav" in spec["paths"]["/api/v1/learners/{learner_id}/speaking/check"]["post"]["requestBody"]["content"]
 

@@ -2,7 +2,8 @@ import { useSyncExternalStore } from 'react';
 import { createStore } from '../../state/store';
 import { makeToken } from '../../state/cards';
 
-/** Local state for the 나 area: consent log, launch opt-ins, invites, link code. Local until the API exists. */
+/** Local state for the 나 area: consent log, launch opt-ins, family-voice invites. (Teacher/guardian links live on the
+ * server: state/sharing.ts.) */
 export type ConsentEntry = { key: 'health' | 'family-voice' | 'launch-news' | 'founder-intent'; on: boolean; at: string; version: string; note?: string };
 export type Invite = { id: string; who: string; token: string; createdAt: string };
 
@@ -11,28 +12,19 @@ type MeState = {
   launchNews: { on: boolean; at: string | null };
   founderIntent: { on: boolean; at: string | null };
   invites: Invite[];
-  linkCode: { code: string; createdAt: string };
-  therapistSees: Record<string, boolean>;
-  /** true = the user opened the labelled example of a teacher link (no teacher service exists yet) */
-  therapistConnected: boolean;
   hiddenVoices: string[];
 };
 
 export const CONSENT_VERSION = { health: 'v1 · 2026-12', voice: 'v1 · 2026-12', launch: 'v1 · 2026-12' } as const;
 
-const code = () => makeToken(6).toUpperCase();
 export const meStore = createStore<MeState>('liplab.me.v1', {
   consentLog: [],
   launchNews: { on: false, at: null },
   founderIntent: { on: false, at: null },
   invites: [],
-  linkCode: { code: '', createdAt: new Date(0).toISOString() },
-  therapistSees: { records: true, map: true, effort: true, notes: false },
-  therapistConnected: false,
   hiddenVoices: [],
 });
 export const useMe = meStore.use;
-if (!meStore.get().linkCode.code) meStore.set({ linkCode: { code: code(), createdAt: new Date().toISOString() } });
 
 const now = () => new Date().toISOString();
 export const meActions = {
@@ -51,7 +43,6 @@ export const meActions = {
     return inv;
   },
   cancelInvite: (id: string) => meStore.set((s) => ({ invites: s.invites.filter((i) => i.id !== id) })),
-  newCode: () => meStore.set({ linkCode: { code: code(), createdAt: now() } }),
 };
 
 /* ── Family voice recordings: memory only (never persisted, gone on reload) ─────────────── */

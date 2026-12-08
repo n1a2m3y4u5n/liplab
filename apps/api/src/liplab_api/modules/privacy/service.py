@@ -20,6 +20,7 @@ from ..hearing.models import HearingProfile, SoundCheck
 from ..learners.models import LearnerProfile
 from ..practice.service import learner_rows, open_session
 from ..review.models import SrsCard
+from ..sharing.models import CareLink, LinkCode
 from ..training.models import Attempt, TrainingSession
 from .models import Consent
 
@@ -61,7 +62,7 @@ async def has_consent(db: AsyncSession, user_id: uuid.UUID, kind: str, learner_i
 
 
 # ---- export --------------------------------------------------------------------------------------------------------
-_SECRET_COLUMNS = {"password_hash", "token_hash", "csrf_secret", "dek_wrapped"}
+_SECRET_COLUMNS = {"password_hash", "token_hash", "csrf_secret", "dek_wrapped", "code_hash"}
 
 
 def _plain(row: Any, skip: set[str] | None = None) -> dict[str, Any]:
@@ -115,12 +116,24 @@ async def export_user(db: AsyncSession, keys: KeyRing, user: User) -> dict[str, 
             "practice_log": [
                 {**_plain(r, skip={"payload_mac"}), "session": await open_session(keys, r)} for r in await learner_rows(db, lid)
             ],
+            # Who this learner shares with (decision 0010): each link, its scopes and how the viewer introduced themselves.
+            "care_links": [
+                {**_plain(c), "viewer_name": await keys.open(OWNER_USER, c.viewer_user_id, "care_links", "viewer_name_enc", c.id,
+                                                             c.viewer_name_enc)}
+                for c in (await db.execute(select(CareLink).where(CareLink.learner_id == lid).order_by(CareLink.created_at))).scalars()
+            ],
+            "link_codes": await rows(LinkCode, LinkCode.created_at),  # id, times, use — never the code or its hash
         })
     consents = (await db.execute(select(Consent).where(Consent.user_id == user.id).order_by(Consent.created_at))).scalars()
     grants = (await db.execute(select(EntitlementGrant).where(EntitlementGrant.user_id == user.id))).scalars()
     usage = (await db.execute(select(UsageCount).where(UsageCount.user_id == user.id).order_by(UsageCount.day))).scalars()
     billing = (await db.execute(select(BillingEvent).where(BillingEvent.user_id == user.id).order_by(BillingEvent.created_at))).scalars()
     sessions = (await db.execute(select(AuthSession).where(AuthSession.user_id == user.id))).scalars()
+    # Learners who share with this account (as a therapist or guardian): the link only, never their data.
+    viewing = [
+        {**_plain(c), "my_name": await keys.open(OWNER_USER, user.id, "care_links", "viewer_name_enc", c.id, c.viewer_name_enc)}
+        for c in (await db.execute(select(CareLink).where(CareLink.viewer_user_id == user.id).order_by(CareLink.created_at))).scalars()
+    ]
     return {
         "format": EXPORT_FORMAT,
         "version": EXPORT_VERSION,
@@ -132,6 +145,7 @@ async def export_user(db: AsyncSession, keys: KeyRing, user: User) -> dict[str, 
         "billing_events": [_plain(b) for b in billing],
         "auth_sessions": [_plain(s) for s in sessions],
         "learners": learners_out,
+        "shared_with_me": viewing,
     }
 
 

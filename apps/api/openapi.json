@@ -1,6 +1,49 @@
 {
  "components": {
   "schemas": {
+   "ApproveIn": {
+    "additionalProperties": false,
+    "properties": {
+     "guardianConsent": {
+      "default": false,
+      "title": "Guardianconsent",
+      "type": "boolean"
+     },
+     "scopes": {
+      "items": {
+       "enum": [
+        "summary",
+        "sounds",
+        "sessions",
+        "effort"
+       ],
+       "type": "string"
+      },
+      "maxItems": 4,
+      "minItems": 1,
+      "title": "Scopes",
+      "type": "array"
+     },
+     "shownName": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shownname"
+     }
+    },
+    "required": [
+     "scopes"
+    ],
+    "title": "ApproveIn",
+    "type": "object"
+   },
    "AttemptIn": {
     "additionalProperties": false,
     "properties": {
@@ -289,6 +332,45 @@
     "title": "CheckoutOut",
     "type": "object"
    },
+   "ConfusionOut": {
+    "additionalProperties": false,
+    "properties": {
+     "a": {
+      "title": "A",
+      "type": "string"
+     },
+     "ab": {
+      "title": "Ab",
+      "type": "integer"
+     },
+     "b": {
+      "title": "B",
+      "type": "string"
+     },
+     "ba": {
+      "title": "Ba",
+      "type": "integer"
+     },
+     "n": {
+      "title": "N",
+      "type": "integer"
+     },
+     "pos": {
+      "title": "Pos",
+      "type": "string"
+     }
+    },
+    "required": [
+     "pos",
+     "a",
+     "b",
+     "ab",
+     "ba",
+     "n"
+    ],
+    "title": "ConfusionOut",
+    "type": "object"
+   },
    "ConsentIn": {
     "additionalProperties": false,
     "properties": {
@@ -441,6 +523,25 @@
      "purgeAfter"
     ],
     "title": "DeleteOut",
+    "type": "object"
+   },
+   "EffortOut": {
+    "additionalProperties": false,
+    "properties": {
+     "at": {
+      "title": "At",
+      "type": "integer"
+     },
+     "effort": {
+      "title": "Effort",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "at",
+     "effort"
+    ],
+    "title": "EffortOut",
     "type": "object"
    },
    "EntitlementValue": {
@@ -1077,6 +1178,94 @@
     "title": "LearnerCreate",
     "type": "object"
    },
+   "LearnerLinkOut": {
+    "additionalProperties": false,
+    "properties": {
+     "approvedAt": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Approvedat"
+     },
+     "createdAt": {
+      "format": "date-time",
+      "title": "Createdat",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "role": {
+      "enum": [
+       "therapist",
+       "guardian"
+      ],
+      "title": "Role",
+      "type": "string"
+     },
+     "scopes": {
+      "items": {
+       "enum": [
+        "summary",
+        "sounds",
+        "sessions",
+        "effort"
+       ],
+       "type": "string"
+      },
+      "title": "Scopes",
+      "type": "array"
+     },
+     "shownName": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shownname"
+     },
+     "status": {
+      "enum": [
+       "pending",
+       "active"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "viewerEmailHint": {
+      "title": "Vieweremailhint",
+      "type": "string"
+     },
+     "viewerName": {
+      "title": "Viewername",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "role",
+     "status",
+     "scopes",
+     "viewerName",
+     "viewerEmailHint",
+     "shownName",
+     "createdAt",
+     "approvedAt"
+    ],
+    "title": "LearnerLinkOut",
+    "type": "object"
+   },
    "LearnerOut": {
     "additionalProperties": false,
     "properties": {
@@ -1211,6 +1400,54 @@
     "title": "LearnerUpdate",
     "type": "object"
    },
+   "LinkCodeOut": {
+    "additionalProperties": false,
+    "description": "The code is shown once, here; the server keeps only its HMAC.",
+    "properties": {
+     "code": {
+      "title": "Code",
+      "type": "string"
+     },
+     "expiresAt": {
+      "format": "date-time",
+      "title": "Expiresat",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "code",
+     "expiresAt"
+    ],
+    "title": "LinkCodeOut",
+    "type": "object"
+   },
+   "LinkCodeStatus": {
+    "additionalProperties": false,
+    "properties": {
+     "expiresAt": {
+      "format": "date-time",
+      "title": "Expiresat",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "expiresAt"
+    ],
+    "title": "LinkCodeStatus",
+    "type": "object"
+   },
    "LoginIn": {
     "additionalProperties": false,
     "properties": {
@@ -1304,6 +1541,39 @@
     "title": "PhoneOut",
     "type": "object"
    },
+   "PhonemeOut": {
+    "additionalProperties": false,
+    "properties": {
+     "acc": {
+      "title": "Acc",
+      "type": "number"
+     },
+     "shaky": {
+      "title": "Shaky",
+      "type": "boolean"
+     },
+     "state": {
+      "enum": [
+       "familiar",
+       "practicing"
+      ],
+      "title": "State",
+      "type": "string"
+     },
+     "trials": {
+      "title": "Trials",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "state",
+     "acc",
+     "trials",
+     "shaky"
+    ],
+    "title": "PhonemeOut",
+    "type": "object"
+   },
    "PracticeLogIn": {
     "additionalProperties": false,
     "properties": {
@@ -1389,6 +1659,29 @@
     "title": "PracticeLogPage",
     "type": "object"
    },
+   "RedeemIn": {
+    "additionalProperties": false,
+    "properties": {
+     "code": {
+      "maxLength": 16,
+      "minLength": 1,
+      "title": "Code",
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "code",
+     "name"
+    ],
+    "title": "RedeemIn",
+    "type": "object"
+   },
    "RestoreIn": {
     "additionalProperties": false,
     "properties": {
@@ -1469,6 +1762,49 @@
      "response"
     ],
     "title": "ReviewAnswerIn",
+    "type": "object"
+   },
+   "ScopesIn": {
+    "additionalProperties": false,
+    "properties": {
+     "guardianConsent": {
+      "default": false,
+      "title": "Guardianconsent",
+      "type": "boolean"
+     },
+     "scopes": {
+      "items": {
+       "enum": [
+        "summary",
+        "sounds",
+        "sessions",
+        "effort"
+       ],
+       "type": "string"
+      },
+      "maxItems": 4,
+      "minItems": 1,
+      "title": "Scopes",
+      "type": "array"
+     },
+     "shownName": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shownname"
+     }
+    },
+    "required": [
+     "scopes"
+    ],
+    "title": "ScopesIn",
     "type": "object"
    },
    "ScoreQualityOut": {
@@ -1824,6 +2160,74 @@
     "title": "SessionResult",
     "type": "object"
    },
+   "SessionRowOut": {
+    "additionalProperties": false,
+    "properties": {
+     "endedAt": {
+      "title": "Endedat",
+      "type": "integer"
+     },
+     "firstCorrect": {
+      "title": "Firstcorrect",
+      "type": "integer"
+     },
+     "focus": {
+      "title": "Focus",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "items": {
+      "title": "Items",
+      "type": "integer"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "retestOk": {
+      "title": "Retestok",
+      "type": "integer"
+     },
+     "retests": {
+      "title": "Retests",
+      "type": "integer"
+     },
+     "startedAt": {
+      "title": "Startedat",
+      "type": "integer"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "track": {
+      "enum": [
+       "listen",
+       "lips"
+      ],
+      "title": "Track",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "track",
+     "title",
+     "focus",
+     "startedAt",
+     "endedAt",
+     "minutes",
+     "items",
+     "firstCorrect",
+     "retests",
+     "retestOk"
+    ],
+    "title": "SessionRowOut",
+    "type": "object"
+   },
    "SessionStartIn": {
     "additionalProperties": false,
     "properties": {
@@ -1918,6 +2322,174 @@
     "title": "SessionStartIn",
     "type": "object"
    },
+   "SharedLearner": {
+    "additionalProperties": false,
+    "properties": {
+     "displayName": {
+      "title": "Displayname",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "displayName"
+    ],
+    "title": "SharedLearner",
+    "type": "object"
+   },
+   "SharedView": {
+    "additionalProperties": false,
+    "description": "Only granted scopes are filled; a section that wasn't granted is null. ``locked``: granted by the learner but\nnot part of the viewer's plan (after the beta).",
+    "properties": {
+     "effort": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/EffortOut"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Effort"
+     },
+     "generatedAt": {
+      "format": "date-time",
+      "title": "Generatedat",
+      "type": "string"
+     },
+     "learner": {
+      "$ref": "#/components/schemas/SharedLearner"
+     },
+     "locked": {
+      "items": {
+       "enum": [
+        "summary",
+        "sounds",
+        "sessions",
+        "effort"
+       ],
+       "type": "string"
+      },
+      "title": "Locked",
+      "type": "array"
+     },
+     "role": {
+      "enum": [
+       "therapist",
+       "guardian"
+      ],
+      "title": "Role",
+      "type": "string"
+     },
+     "scopes": {
+      "items": {
+       "enum": [
+        "summary",
+        "sounds",
+        "sessions",
+        "effort"
+       ],
+       "type": "string"
+      },
+      "title": "Scopes",
+      "type": "array"
+     },
+     "sessions": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/SessionRowOut"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sessions"
+     },
+     "since": {
+      "format": "date-time",
+      "title": "Since",
+      "type": "string"
+     },
+     "sounds": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SoundsOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "summary": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SummaryOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "learner",
+     "role",
+     "scopes",
+     "locked",
+     "since",
+     "generatedAt"
+    ],
+    "title": "SharedView",
+    "type": "object"
+   },
+   "SharingOut": {
+    "additionalProperties": false,
+    "properties": {
+     "code": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LinkCodeStatus"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "learnerKind": {
+      "enum": [
+       "self",
+       "child"
+      ],
+      "title": "Learnerkind",
+      "type": "string"
+     },
+     "links": {
+      "items": {
+       "$ref": "#/components/schemas/LearnerLinkOut"
+      },
+      "title": "Links",
+      "type": "array"
+     }
+    },
+    "required": [
+     "learnerKind",
+     "code",
+     "links"
+    ],
+    "title": "SharingOut",
+    "type": "object"
+   },
    "SignupIn": {
     "additionalProperties": false,
     "properties": {
@@ -1957,7 +2529,8 @@
       "default": "self",
       "enum": [
        "self",
-       "guardian"
+       "guardian",
+       "therapist"
       ],
       "title": "Kind",
       "type": "string"
@@ -2172,6 +2745,36 @@
     "title": "SoundCheckRecorded",
     "type": "object"
    },
+   "SoundsOut": {
+    "additionalProperties": false,
+    "properties": {
+     "confusions": {
+      "items": {
+       "$ref": "#/components/schemas/ConfusionOut"
+      },
+      "title": "Confusions",
+      "type": "array"
+     },
+     "listeningSessions": {
+      "title": "Listeningsessions",
+      "type": "integer"
+     },
+     "phonemes": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/PhonemeOut"
+      },
+      "title": "Phonemes",
+      "type": "object"
+     }
+    },
+    "required": [
+     "phonemes",
+     "confusions",
+     "listeningSessions"
+    ],
+    "title": "SoundsOut",
+    "type": "object"
+   },
    "SpeakingCheckOut": {
     "additionalProperties": false,
     "properties": {
@@ -2228,6 +2831,67 @@
      "clipped"
     ],
     "title": "SpeakingCheckOut",
+    "type": "object"
+   },
+   "SummaryOut": {
+    "additionalProperties": false,
+    "properties": {
+     "days": {
+      "title": "Days",
+      "type": "integer"
+     },
+     "firstAt": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Firstat"
+     },
+     "lastAt": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lastat"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "sessions": {
+      "title": "Sessions",
+      "type": "integer"
+     },
+     "today": {
+      "title": "Today",
+      "type": "string"
+     },
+     "weeks": {
+      "items": {
+       "$ref": "#/components/schemas/WeekOut"
+      },
+      "title": "Weeks",
+      "type": "array"
+     }
+    },
+    "required": [
+     "sessions",
+     "days",
+     "minutes",
+     "firstAt",
+     "lastAt",
+     "today",
+     "weeks"
+    ],
+    "title": "SummaryOut",
     "type": "object"
    },
    "TherapistOut": {
@@ -2527,6 +3191,98 @@
     "title": "ValidationError",
     "type": "object"
    },
+   "ViewerLinkOut": {
+    "additionalProperties": false,
+    "description": "While pending the viewer learns nothing about the learner (no id, no name).",
+    "properties": {
+     "approvedAt": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Approvedat"
+     },
+     "createdAt": {
+      "format": "date-time",
+      "title": "Createdat",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "learnerId": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Learnerid"
+     },
+     "learnerName": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Learnername"
+     },
+     "role": {
+      "enum": [
+       "therapist",
+       "guardian"
+      ],
+      "title": "Role",
+      "type": "string"
+     },
+     "scopes": {
+      "items": {
+       "enum": [
+        "summary",
+        "sounds",
+        "sessions",
+        "effort"
+       ],
+       "type": "string"
+      },
+      "title": "Scopes",
+      "type": "array"
+     },
+     "status": {
+      "enum": [
+       "pending",
+       "active"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "role",
+     "status",
+     "scopes",
+     "learnerId",
+     "learnerName",
+     "createdAt",
+     "approvedAt"
+    ],
+    "title": "ViewerLinkOut",
+    "type": "object"
+   },
    "WebhookOut": {
     "additionalProperties": false,
     "properties": {
@@ -2547,6 +3303,38 @@
      "outcomes"
     ],
     "title": "WebhookOut",
+    "type": "object"
+   },
+   "WeekOut": {
+    "additionalProperties": false,
+    "properties": {
+     "dayMinutes": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Dayminutes",
+      "type": "array"
+     },
+     "days": {
+      "title": "Days",
+      "type": "integer"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "start": {
+      "title": "Start",
+      "type": "string"
+     }
+    },
+    "required": [
+     "start",
+     "minutes",
+     "days",
+     "dayMinutes"
+    ],
+    "title": "WeekOut",
     "type": "object"
    },
    "liplab_api__modules__auth__schemas__SessionOut": {
@@ -3434,6 +4222,257 @@
     ]
    }
   },
+  "/api/v1/learners/{learner_id}/link-codes": {
+   "delete": {
+    "operationId": "sharing_code_revoke",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sharing Code Revoke",
+    "tags": [
+     "sharing"
+    ]
+   },
+   "post": {
+    "description": "A new 8-character code, valid 24 hours, single use. Replaces the previous code. Returned only here.",
+    "operationId": "sharing_code_create",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LinkCodeOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sharing Code Create",
+    "tags": [
+     "sharing"
+    ]
+   }
+  },
+  "/api/v1/learners/{learner_id}/links/{link_id}": {
+   "delete": {
+    "description": "Cut an approved link or decline a request. The row is deleted: the viewer's next request is refused.",
+    "operationId": "sharing_link_cut",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "link_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Link Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sharing Link Cut",
+    "tags": [
+     "sharing"
+    ]
+   },
+   "patch": {
+    "description": "Change what an approved viewer sees; takes effect on their next request. Widening a child's scopes needs the\nguardian's consent again.",
+    "operationId": "sharing_link_update",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "link_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Link Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScopesIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LearnerLinkOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sharing Link Update",
+    "tags": [
+     "sharing"
+    ]
+   }
+  },
+  "/api/v1/learners/{learner_id}/links/{link_id}/approve": {
+   "post": {
+    "description": "Nothing is visible to the viewer before this. For a child profile the guardian's consent is required.",
+    "operationId": "sharing_link_approve",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "link_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Link Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ApproveIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LearnerLinkOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sharing Link Approve",
+    "tags": [
+     "sharing"
+    ]
+   }
+  },
   "/api/v1/learners/{learner_id}/practice-log": {
    "get": {
     "description": "Restore: sessions in the order the server received them (newest last). Pass ``nextCursor`` back as ``after``;\nkeep the last one to fetch only newer sessions next time.",
@@ -4114,6 +5153,50 @@
     ]
    }
   },
+  "/api/v1/learners/{learner_id}/sharing": {
+   "get": {
+    "description": "The live code (its id and expiry, never the code) and every link: pending requests and approved ones.",
+    "operationId": "sharing_overview",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SharingOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sharing Overview",
+    "tags": [
+     "sharing"
+    ]
+   }
+  },
   "/api/v1/learners/{learner_id}/sound-checks": {
    "get": {
     "operationId": "hearing_list_checks",
@@ -4365,6 +5448,154 @@
     "summary": "Privacy Export",
     "tags": [
      "privacy"
+    ]
+   }
+  },
+  "/api/v1/shared": {
+   "get": {
+    "operationId": "sharing_viewer_links",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ViewerLinkOut"
+         },
+         "title": "Response Sharing Viewer Links",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Sharing Viewer Links",
+    "tags": [
+     "sharing"
+    ]
+   }
+  },
+  "/api/v1/shared/links/{link_id}": {
+   "delete": {
+    "description": "The viewer withdraws a request or stops viewing (frees a therapist seat).",
+    "operationId": "sharing_leave",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "link_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Link Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sharing Leave",
+    "tags": [
+     "sharing"
+    ]
+   }
+  },
+  "/api/v1/shared/redeem": {
+   "post": {
+    "description": "Turn a learner's code into a *pending* request. Every attempt counts against per-user and per-IP limits.\nUnknown, expired and used codes all answer LINK_CODE_INVALID.",
+    "operationId": "sharing_redeem",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RedeemIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ViewerLinkOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sharing Redeem",
+    "tags": [
+     "sharing"
+    ]
+   }
+  },
+  "/api/v1/shared/{learner_id}": {
+   "get": {
+    "description": "Read-only, derived on the server, only the granted scopes. 404 unless there is an approved link.",
+    "operationId": "sharing_view",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SharedView"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sharing View",
+    "tags": [
+     "sharing"
     ]
    }
   }

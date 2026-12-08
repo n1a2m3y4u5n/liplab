@@ -125,6 +125,8 @@ ALWAYS_FREE_ROUTES = (
     "/learners/{learner_id}/review/", "/learners/{learner_id}/progress",
     "/learners/{learner_id}/sessions/{session_id}", "/learners/{learner_id}/sessions/active",
     "/learners/{learner_id}/practice-log",  # backing up your own practice is never paid (decision 0006)
+    # Controlling who sees your data is never paid (decision 0010): codes, approving, changing scopes, cutting.
+    "/learners/{learner_id}/sharing", "/learners/{learner_id}/link-codes", "/learners/{learner_id}/links/",
 )
 
 

@@ -13,6 +13,7 @@ import { BAND_NAME, estimateBand, useProfile } from '../../state/profile';
 import { useSettings } from '../../state/settings';
 import { useAuth } from '../../state/auth';
 import { useSyncStatus } from '../../state/sync';
+import { linkCountsFor, sharingStore } from '../../state/sharing';
 import { dateKo, daysSince, GOAL_WORDS, profileSentences } from './data';
 import { useMe, useVoiceSessions } from './meStore';
 import m from './me.module.css';
@@ -81,8 +82,12 @@ export function MeHome() {
   const settings = useSettings((s) => s);
   const me = useMe((s) => s);
   const voices = useVoiceSessions();
-  const { signedIn } = useAuth();
+  const { signedIn, learnerId } = useAuth();
   const sync = useSyncStatus();
+  sharingStore.use((s) => s.counts); // re-render when 연결 refreshes the counts
+  const links = linkCountsFor(learnerId);
+  // what the last visit to 연결 saw; nothing until this device has asked the server (never a guessed '없음')
+  const linkValue = !signedIn ? '로그인 필요' : !links ? undefined : links.pending ? `요청 ${links.pending}건` : links.active ? `${links.active}명과 연결` : '연결 없음';
   const checkDays = p.check.doneAt ? daysSince(p.check.doneAt) : null;
   const kb = (localBytes() / 1024).toFixed(1);
   const settingWords = [
@@ -124,7 +129,7 @@ export function MeHome() {
             <Rows>
               <Row to="/check/0" icon={<Ear size={22} />} title="소리 체크 다시 하기" description="청력검사가 아니에요. 연습 시작점을 다시 찾아요." value={checkValue} />
               <Row to="/me/family" icon={<Microphone size={22} />} title="가족 목소리" description="가족이 읽어 준 문장으로 연습해요" value={voiceValue} />
-              <Row to="/me/links" icon={<ChalkboardTeacher size={22} />} title="선생님·보호자 연결" description="숙제를 받고, 허락한 기록만 함께 봐요" value={me.therapistConnected ? '예시 보는 중' : '연결 없음'} />
+              <Row to="/me/links" icon={<ChalkboardTeacher size={22} />} title="선생님·보호자 연결" description="내가 허락한 기록만 함께 봐요" value={linkValue} />
             </Rows>
           </motion.section>
           <motion.section className={m.section} aria-labelledby="grp-1" {...enter(3, calm)}>

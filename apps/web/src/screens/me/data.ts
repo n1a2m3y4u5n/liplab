@@ -1,25 +1,18 @@
 import type { Comm, Device, Goal, Onset, Profile } from '../../state/profile';
+import type { Scope } from '../../state/sharing';
 
 /**
- * What a connected teacher looks like, shown only when the user asks to see the example
- * (labelled "예시" on screen). There is no teacher service yet; nothing here is the user's data.
+ * What a linked teacher or guardian can be allowed to see: the API's scopes (apps/api modules/sharing SCOPES), in
+ * screen order. Each is derived on the server from the backed-up practice log; nothing else is ever shared.
  */
-export const therapist = {
-  name: '박선영',
-  role: '언어재활사',
-  since: '2026-11-20',
-  homework: [
-    { id: 'hw1', title: 'ㅅ·ㅈ 구별', detail: '높은 소리 자음 · 첫소리', perWeek: 3, done: 1, due: '12월 14일' },
-    { id: 'hw2', title: '병원 접수 상황 팩', detail: '듣기 10문항 · 요청 카드 2장', perWeek: 1, done: 0, due: '12월 14일' },
-  ],
-};
-
-export const SEES: { key: string; label: string; hint: string }[] = [
-  { key: 'records', label: '연습 기록과 정답률', hint: '언제, 무엇을, 첫 시도에 몇 개 맞혔는지' },
-  { key: 'map', label: '내 소리 지도', hint: '헷갈리는 소리와 익숙해진 소리' },
+export const SEES: { key: Scope; label: string; hint: string }[] = [
+  { key: 'summary', label: '연습한 날과 시간', hint: '언제, 며칠, 몇 분 연습했는지' },
+  { key: 'sounds', label: '내 소리 지도', hint: '익숙해진 소리, 연습 중인 소리, 자주 바꿔 들은 짝' },
+  { key: 'sessions', label: '연습 기록과 정답률', hint: '회차마다 무엇을 연습했고 첫 시도에 몇 개 맞혔는지' },
   { key: 'effort', label: '힘듦 평정', hint: '연습이 끝날 때 고른 힘듦 1–5' },
-  { key: 'notes', label: '내 귀 노트', hint: '기기·매핑 날짜와 메모' },
 ];
+/** Said wherever sharing is decided, so nobody has to guess. */
+export const NEVER_SHARED = '녹음, 청력 프로필, 소리 체크 결과, 내 귀 노트, 카드는 어떤 경우에도 보이지 않아요.';
 
 /** 20 everyday sentences for family voice: short, natural, rich in high consonants (ㅅ·ㅈ·ㅊ). */
 export const VOICE_SENTENCES = [

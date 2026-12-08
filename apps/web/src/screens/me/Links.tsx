@@ -1,132 +1,503 @@
-import { useId, useState } from 'react';
+import { useCallback, useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
 import { m as motion } from 'motion/react';
-import { ArrowClockwise, ChalkboardTeacher, Copy, Check, UserCircle } from '@phosphor-icons/react';
-import { Button } from '../../components/ui/Button';
+import { ArrowClockwise, ChalkboardTeacher, Check, Copy, UserCircle } from '@phosphor-icons/react';
+import { WifiSlash } from '../../components/icons/lite';
+import { Button, ButtonLink } from '../../components/ui/Button';
 import { Confirm } from '../../components/ui/Confirm';
 import { PageHead } from '../../components/ui/PageHead';
-import { TickMeter } from '../../components/ui/ProgressTicks';
+import { Row, Rows } from '../../components/ui/Row';
 import { Toggle } from '../../components/ui/Toggle';
 import { enter, useCalm } from '../../components/ui/useCalm';
-import { dateKo, SEES, therapist } from './data';
-import { meActions, meStore, useMe } from './meStore';
+import { josa, ro } from '../../lib/josa';
+import { useAuth } from '../../state/auth';
+import { useProfile } from '../../state/profile';
+import {
+  DEFAULT_SCOPES, ROLE_WORD, normalizeCode, reachOf, sharing, sharingErrorText, sharingStore, shownCode,
+  type LearnerLink, type Reach, type Scope, type SharingOverview, type ViewerLink,
+} from '../../state/sharing';
+import { dateKo, NEVER_SHARED, SEES } from './data';
 import m from './me.module.css';
 import css from './Links.module.css';
 
+type Ready = { kind: 'ready'; overview: SharingOverview | null; mine: ViewerLink[] };
+type Load = { kind: 'loading' } | { kind: Reach } | Ready;
+
+/** Everything on this screen comes from the server; a refresh after each action keeps both sides honest. */
+function useSharing(signedIn: boolean, learnerId: string | null) {
+  const [load, setLoad] = useState<Load>(signedIn ? { kind: 'loading' } : { kind: 'signed-out' });
+  const refresh = useCallback(async () => {
+    if (!signedIn) return setLoad({ kind: 'signed-out' });
+    try {
+      const [overview, mine] = await Promise.all([learnerId ? sharing.overview(learnerId) : Promise.resolve(null), sharing.mine()]);
+      setLoad({ kind: 'ready', overview, mine });
+    } catch (e) {
+      setLoad({ kind: reachOf(e) });
+    }
+  }, [signedIn, learnerId]);
+  useEffect(() => {
+    void refresh();
+    const again = () => void refresh();
+    window.addEventListener('online', again);
+    return () => window.removeEventListener('online', again);
+  }, [refresh]);
+  return { load, refresh };
+}
+
+const scopeWords = (scopes: Scope[]) => SEES.filter((s) => scopes.includes(s.key)).map((s) => s.label).join(', ');
+const ordered = (set: Set<Scope>) => SEES.map((s) => s.key).filter((k) => set.has(k));
+
 export function Links() {
   const calm = useCalm();
-  const uid = useId();
-  const me = useMe((s) => s);
-  const [copied, setCopied] = useState(false);
-  const [entered, setEntered] = useState('');
-  const [pending, setPending] = useState<string | null>(null);
-  const [askCut, setAskCut] = useState(false);
-  const code = me.linkCode.code;
-  const hoursLeft = Math.max(0, 24 - Math.floor((Date.now() - new Date(me.linkCode.createdAt).getTime()) / 3600000));
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(code); setCopied(true); window.setTimeout(() => setCopied(false), 2200); } catch { /* ignore */ }
-  };
+  const { signedIn, learnerId } = useAuth();
+  const { load, refresh } = useSharing(signedIn, learnerId);
+  const ready = load.kind === 'ready' ? load : null;
+  const overview = ready?.overview ?? null;
+  const child = overview?.learnerKind === 'child';
+  const pending = overview?.links.filter((l) => l.status === 'pending') ?? [];
+  const active = overview?.links.filter((l) => l.status === 'active') ?? [];
 
   return (
     <div className={m.page}>
-      <PageHead back={{ to: '/me', label: '나' }} title="선생님·보호자 연결" lead="선생님이나 보호자와 연결하면 숙제를 받을 수 있어요. 기록은 내가 허락한 것만 함께 봐요." />
+      <PageHead
+        back={{ to: '/me', label: '나' }}
+        title="선생님·보호자 연결"
+        lead="선생님이나 보호자와 연결하면, 내가 허락한 기록만 함께 봐요. 무엇을 보여 줄지는 내가 정하고 언제든 바꾸거나 끊을 수 있어요."
+      />
 
       <div className={`${m.cols} ${m.colsWide}`}>
         <div className={m.stack}>
-          {me.therapistConnected ? (
-            <motion.section className={m.section} aria-labelledby="t-title" {...enter(0, calm)}>
+          {load.kind === 'loading' && (
+            <section className={`${m.panel} ${m.panelPad}`} aria-busy="true">
+              <p className={m.note} role="status">연결 상태를 불러오는 중이에요…</p>
+            </section>
+          )}
+          {(load.kind === 'signed-out' || load.kind === 'offline' || load.kind === 'error') && (
+            <motion.div {...enter(0, calm)}><Unreachable reach={load.kind} onRetry={refresh} /></motion.div>
+          )}
+
+          {ready && overview && learnerId && pending.length > 0 && (
+            <motion.section className={m.section} aria-labelledby="req-title" {...enter(0, calm)}>
               <div className={m.sectionHead}>
-                <h2 id="t-title">연결된 선생님 <span className={css.example}>예시</span></h2>
-                <span className={m.meta}>연결되면 이렇게 보여요</span>
+                <h2 id="req-title">연결 요청</h2>
+                <span className={m.meta}>허락하기 전에는 아무것도 보이지 않아요</span>
               </div>
-              <div className={m.panel}>
-                <div className={css.person}>
-                  <span className={`${css.avatar} sq`} aria-hidden>{therapist.name.slice(0, 1)}</span>
-                  <div>
-                    <b>{therapist.name} 선생님</b>
-                    <small>{therapist.role} · <span className="num">{dateKo(therapist.since)}</span>부터 · 숙제 <span className="mono">{therapist.homework.length}</span>개</small>
-                  </div>
-                </div>
-                <div className={css.homework}>
-                  <h3>이번 주 숙제</h3>
-                  <ul>
-                    {therapist.homework.map((h) => (
-                      <li key={h.id}>
-                        <span className={css.hwText}>
-                          <b>{h.title}</b>
-                          <small>{h.detail} · 주 <span className="mono">{h.perWeek}</span>회 · <span className="num">{h.due}</span>까지</small>
-                        </span>
-                        <span className={css.hwCount}>
-                          <TickMeter value={h.done} total={h.perWeek} label={`이번 주 ${h.perWeek}회 중 ${h.done}회 했어요`} showCount />
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className={m.note}>숙제는 오늘의 연습에 섞여 나와요. ‘선생님 숙제’ 표시가 붙어요.</p>
-                </div>
-                <div className={css.sees}>
-                  <h3>선생님이 볼 수 있는 것</h3>
-                  {SEES.map((s) => (
-                    <Toggle
-                      key={s.key}
-                      checked={!!me.therapistSees[s.key]}
-                      onChange={(v) => meStore.set((st) => ({ therapistSees: { ...st.therapistSees, [s.key]: v } }))}
-                      label={s.label}
-                      hint={s.hint}
-                    />
-                  ))}
-                </div>
-                <div className={css.cut}>
-                  {!askCut ? (
-                    <button type="button" className={m.linkBtn} onClick={() => setAskCut(true)}>예시 닫기</button>
-                  ) : (
-                    <Confirm label="예시 닫기 확인" confirmLabel="예시 닫기" onConfirm={() => { meStore.set({ therapistConnected: false }); setAskCut(false); }} onCancel={() => setAskCut(false)}>
-                      <p>실제로 연결하면 이 자리에서 <b>연결 끊기</b>를 할 수 있어요. 끊으면 받은 숙제는 사라지고, 내 기록은 그대로 남아요.</p>
-                    </Confirm>
-                  )}
-                </div>
-              </div>
-            </motion.section>
-          ) : (
-            <motion.section className={`${m.panel} ${m.panelPad}`} {...enter(0, calm)}>
-              <ChalkboardTeacher size={28} aria-hidden />
-              <p><b>연결된 선생님이 없어요.</b> 언어재활사나 청능사에게 내 연결 코드를 알려 주면 숙제를 받을 수 있어요.</p>
-              <button type="button" className={m.linkBtn} onClick={() => meStore.set({ therapistConnected: true })}>연결되면 어떻게 보이는지 예시 보기</button>
+              {pending.map((l) => <PendingCard key={l.id} link={l} learnerId={learnerId} child={child} onDone={refresh} />)}
             </motion.section>
           )}
 
-          <motion.section className={m.section} aria-labelledby="g-title" {...enter(1, calm)}>
-            <div className={m.sectionHead}><h2 id="g-title">보호자</h2><span className={m.meta}>연결 없음</span></div>
-            <div className={`${m.panel} ${m.panelPad} ${css.guardian}`}>
-              <UserCircle size={28} aria-hidden />
-              <p>보호자는 <b>주간 요약</b>(연습한 날, 힘듦)만 봐요. 정답률이나 녹음은 보지 않아요. 연결하려면 같은 연결 코드를 알려 주세요.</p>
-            </div>
-          </motion.section>
+          {ready && overview && learnerId && (
+            active.length ? (
+              <motion.section className={m.section} aria-labelledby="t-title" {...enter(1, calm)}>
+                <div className={m.sectionHead}>
+                  <h2 id="t-title">함께 보는 사람</h2>
+                  <span className={m.meta}><span className="mono">{active.length}</span>명</span>
+                </div>
+                {active.map((l) => <ActiveCard key={l.id} link={l} learnerId={learnerId} child={child} onChange={refresh} />)}
+              </motion.section>
+            ) : (
+              <>
+                <motion.section className={`${m.panel} ${m.panelPad}`} {...enter(1, calm)}>
+                  <ChalkboardTeacher size={28} aria-hidden />
+                  <p>
+                    <b>함께 보는 선생님·보호자가 없어요.</b> 언어재활사나 청능사, 보호자에게 {child ? '아이의' : '내'} 연결 코드를 알려 주세요.
+                    요청이 오면 여기에서 무엇을 보여 줄지 골라 허락해요.
+                  </p>
+                </motion.section>
+                <motion.section className={m.section} aria-labelledby="g-title" {...enter(2, calm)}>
+                  <div className={m.sectionHead}><h2 id="g-title">보호자</h2><span className={m.meta}>연결 없음</span></div>
+                  <div className={`${m.panel} ${m.panelPad} ${css.guardian}`}>
+                    <UserCircle size={28} aria-hidden />
+                    <p>보호자도 같은 연결 코드로 연결해요. 처음에는 <b>연습한 날과 시간, 힘듦</b>만 골라 둬요. 더 보여 줄지는 허락할 때 내가 정해요.</p>
+                  </div>
+                </motion.section>
+              </>
+            )
+          )}
+
+          {ready && ready.mine.length > 0 && <ViewerSection mine={ready.mine} onChange={refresh} />}
+          {ready && !overview && ready.mine.length === 0 && (
+            <motion.section className={`${m.panel} ${m.panelPad}`} {...enter(0, calm)}>
+              <ChalkboardTeacher size={28} aria-hidden />
+              <p><b>아직 함께 보는 학습자가 없어요.</b> 학습자에게 연결 코드를 받아 오른쪽에 넣으면 연결을 요청해요. 학습자가 허락한 것만 보여요.</p>
+            </motion.section>
+          )}
         </div>
 
         <motion.aside className={`${m.sticky} ${m.stack}`} aria-label="연결 코드" {...enter(1, calm)}>
-          <section className={`${m.panel} ${m.panelPad}`} aria-labelledby="code-title">
-            <h2 id="code-title" className={css.h2}>내 연결 코드</h2>
-            <p className={`${css.code} mono`} aria-label={`연결 코드 ${code.split('').join(' ')}`}>
-              {code.split('').map((ch, i) => <span key={i} className="sq">{ch}</span>)}
-            </p>
-            <p className={m.note}><span className="mono">{hoursLeft}</span>시간 동안, 한 번만 쓸 수 있어요. 코드를 받은 사람이 연결을 요청하면 <b>내가 허락해야</b> 이어져요.</p>
-            <div className={css.codeBtns}>
-              <Button variant="primary" size="md" onClick={copy} icon={copied ? <Check size={18} weight="bold" aria-hidden /> : <Copy size={18} aria-hidden />}>{copied ? '복사했어요' : '코드 복사'}</Button>
-              <Button variant="quiet" size="md" onClick={meActions.newCode} icon={<ArrowClockwise size={18} weight="bold" aria-hidden />}>새 코드</Button>
-            </div>
-          </section>
-
-          <section className={`${m.panel} ${m.panelPad}`} aria-labelledby="enter-title">
-            <h2 id="enter-title" className={css.h2}>선생님에게 코드를 받았나요?</h2>
-            <form className={css.enter} onSubmit={(e) => { e.preventDefault(); if (entered.trim().length >= 6) { setPending(entered.trim().toUpperCase()); setEntered(''); } }}>
-              <label htmlFor={`${uid}-code`} className="visually-hidden">받은 코드</label>
-              <input id={`${uid}-code`} className={`${m.input} mono`} value={entered} maxLength={8} autoCapitalize="characters" autoComplete="off" onChange={(e) => setEntered(e.target.value)} placeholder="받은 코드 6자리" />
-              <Button type="submit" variant="secondary" size="md" disabled={entered.trim().length < 6}>연결 요청</Button>
-            </form>
-            {pending && <p className={m.note} aria-live="polite"><b className="mono">{pending}</b> 코드로 요청을 보냈어요. 선생님이 확인하면 여기에 보여요.</p>}
-          </section>
+          {ready && overview && learnerId && <CodePanel learnerId={learnerId} overview={overview} child={child} primary={pending.length === 0} onChange={refresh} />}
+          {ready && <RedeemPanel onDone={refresh} />}
+          {!ready && <HowPanel />}
         </motion.aside>
       </div>
     </div>
+  );
+}
+
+// ── states ──────────────────────────────────────────────────────────────────────────────────
+function Unreachable({ reach, onRetry }: { reach: Reach; onRetry: () => void }) {
+  if (reach === 'signed-out') {
+    return (
+      <section className={`${m.panel} ${m.panelPad}`} aria-labelledby="out-title">
+        <ChalkboardTeacher size={28} aria-hidden />
+        <p id="out-title"><b>연결은 로그인한 뒤에 쓸 수 있어요.</b> 기록을 함께 보려면 계정과 인터넷 연결이 필요해요. 연습은 로그인 없이도 그대로 할 수 있어요.</p>
+        <div><ButtonLink to="/me/account?mode=login" variant="quiet" size="md">로그인</ButtonLink></div>
+      </section>
+    );
+  }
+  return (
+    <section className={`${m.panel} ${m.panelPad}`} aria-labelledby="off-title">
+      <WifiSlash size={28} aria-hidden />
+      <p id="off-title" role="status">
+        <b>{reach === 'offline' ? '서버에 연결하지 못했어요.' : '연결 상태를 불러오지 못했어요.'}</b> 연결은 서버를 거쳐야 해서 인터넷 연결이 필요해요.
+        연결되면 다시 불러올게요.
+      </p>
+      <div><Button variant="quiet" size="md" onClick={onRetry} icon={<ArrowClockwise size={18} weight="bold" aria-hidden />}>다시 불러오기</Button></div>
+    </section>
+  );
+}
+
+function HowPanel() {
+  return (
+    <section className={`${m.panel} ${m.panelPad}`} aria-labelledby="how-title">
+      <h2 id="how-title" className={css.h2}>연결은 이렇게 돼요</h2>
+      <ol className={css.how}>
+        <li><b>내가 연결 코드를 만들어 알려 줘요.</b> 24시간 동안, 한 번만 쓸 수 있어요.</li>
+        <li><b>선생님이나 보호자가 코드를 넣어 요청해요.</b> 이때는 아무것도 보이지 않아요.</li>
+        <li><b>내가 보여 줄 것을 골라 허락해요.</b> 언제든 바꾸거나 끊을 수 있어요.</li>
+      </ol>
+      <p className={m.note}>{NEVER_SHARED}</p>
+    </section>
+  );
+}
+
+// ── learner side ────────────────────────────────────────────────────────────────────────────
+function Person({ link }: { link: LearnerLink }) {
+  return (
+    <div className={css.person}>
+      <span className={`${css.avatar} sq`} aria-hidden>{link.viewerName.slice(0, 1)}</span>
+      <div>
+        <b>{link.viewerName}</b>
+        <small>
+          {ROLE_WORD[link.role]} · <span className="mono">{link.viewerEmailHint}</span> ·{' '}
+          {link.approvedAt ? <><span className="num">{dateKo(link.approvedAt)}</span>부터</> : <><span className="num">{dateKo(link.createdAt)}</span> 요청</>}
+        </small>
+      </div>
+    </div>
+  );
+}
+
+function ScopeToggles({ title, lead, value, onChange, disabled }: {
+  title: string; lead?: ReactNode; value: Scope[]; onChange: (next: Scope[]) => void; disabled?: boolean;
+}) {
+  const set = new Set(value);
+  return (
+    <div className={css.sees}>
+      {lead && <p className={css.ask}>{lead}</p>}
+      <h3>{title}</h3>
+      {SEES.map((s) => (
+        <Toggle
+          key={s.key}
+          checked={set.has(s.key)}
+          disabled={disabled || (set.has(s.key) && set.size === 1)}
+          onChange={(on) => {
+            const next = new Set(set);
+            if (on) next.add(s.key);
+            else next.delete(s.key);
+            onChange(ordered(next));
+          }}
+          label={s.label}
+          hint={s.hint}
+        />
+      ))}
+    </div>
+  );
+}
+
+function PendingCard({ link, learnerId, child, onDone }: { link: LearnerLink; learnerId: string; child: boolean; onDone: () => Promise<void> }) {
+  const uid = useId();
+  const label = useProfile((p) => p.label);
+  const [scopes, setScopes] = useState<Scope[]>(DEFAULT_SCOPES[link.role]);
+  const [name, setName] = useState(label?.trim() ?? '');
+  const [consent, setConsent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [askDecline, setAskDecline] = useState(false);
+  const can = scopes.length > 0 && name.trim().length > 0 && (!child || consent) && !busy;
+
+  const run = async (fn: () => Promise<unknown>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+      await onDone();
+    } catch (e) {
+      setError(sharingErrorText(e));
+      setBusy(false);
+    }
+  };
+  const approve = () => run(() => sharing.approve(learnerId, link.id, { scopes, shownName: name.trim(), ...(child ? { guardianConsent: true } : {}) }));
+  const decline = () => run(() => sharing.cut(learnerId, link.id));
+
+  return (
+    <div className={m.panel} data-link-status="pending">
+      <Person link={link} />
+      <ScopeToggles
+        title="허락하면 볼 수 있는 것"
+        lead={<><b>{link.viewerName}</b>님이 {child ? '아이의' : '내'} 기록을 함께 보고 싶어 해요. 허락하기 전에는 아무것도 보이지 않아요. 모르는 사람이라면 거절해 주세요.</>}
+        value={scopes} onChange={setScopes} disabled={busy}
+      />
+      <div className={css.decide}>
+        <div className={css.field}>
+          <label htmlFor={`${uid}-name`} className={css.label}>{link.viewerName}님에게 보일 {child ? '아이' : '내'} 이름</label>
+          <input id={`${uid}-name`} className={m.input} value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="예: 김민수" autoComplete="off" />
+        </div>
+        {child && (
+          <Toggle checked={consent} onChange={setConsent} disabled={busy} label="보호자로서 동의해요"
+            hint="아이의 기록을 위에서 고른 만큼 이 사람에게 보여 주는 데 동의해요. 언제든 거둘 수 있어요." />
+        )}
+        <p className={m.note}>{NEVER_SHARED}</p>
+        {error && <p className={css.error} role="alert">{error}</p>}
+        {askDecline ? (
+          <Confirm label="연결 요청 거절 확인" confirmLabel="거절하기" onConfirm={decline} onCancel={() => setAskDecline(false)}>
+            <p><b>{link.viewerName}</b>님의 요청을 거절할까요? 다시 연결하려면 새 코드가 필요해요.</p>
+          </Confirm>
+        ) : (
+          <div className={css.codeBtns}>
+            <Button variant="primary" size="md" onClick={approve} disabled={!can}>{busy ? '처리하는 중…' : '허락하고 연결'}</Button>
+            <Button variant="quiet" size="md" onClick={() => setAskDecline(true)} disabled={busy}>거절</Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ActiveCard({ link, learnerId, child, onChange }: { link: LearnerLink; learnerId: string; child: boolean; onChange: () => Promise<void> }) {
+  const [scopes, setScopes] = useState<Scope[]>(link.scopes);
+  const [ask, setAsk] = useState<null | { kind: 'cut' } | { kind: 'widen'; next: Scope[] }>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => setScopes(link.scopes), [link.scopes]);
+
+  const save = async (next: Scope[], consent = false) => {
+    const before = scopes;
+    setScopes(next);
+    setSaving(true);
+    setError(null);
+    setAsk(null);
+    try {
+      await sharing.update(learnerId, link.id, { scopes: next, ...(consent ? { guardianConsent: true } : {}) });
+      await onChange();
+    } catch (e) {
+      setScopes(before);
+      setError(sharingErrorText(e));
+    } finally {
+      setSaving(false);
+    }
+  };
+  const change = (next: Scope[]) => {
+    const widens = next.some((s) => !scopes.includes(s));
+    if (child && widens) setAsk({ kind: 'widen', next });
+    else void save(next);
+  };
+  const cut = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      await sharing.cut(learnerId, link.id);
+      await onChange();
+    } catch (e) {
+      setError(sharingErrorText(e));
+      setSaving(false);
+    }
+  };
+  const shown = link.shownName;
+  const added = ask?.kind === 'widen' ? scopeWords(ask.next.filter((s) => !scopes.includes(s))) : '';
+
+  return (
+    <div className={m.panel} data-link-status="active">
+      <Person link={link} />
+      <ScopeToggles title={`${link.viewerName}님이 볼 수 있는 것`} value={scopes} onChange={change} disabled={saving} />
+      <div className={css.decide}>
+        <p className={m.note} aria-live="polite">
+          {saving ? '바꾸는 중이에요…' : '바꾸면 바로 적용돼요. 하나도 보여 주지 않으려면 연결을 끊어 주세요.'}
+          {shown && <> {link.viewerName}님에게는 <b>{shown}</b>{ro(shown)} 보여요.</>}
+        </p>
+        {error && <p className={css.error} role="alert">{error}</p>}
+        {ask?.kind === 'widen' ? (
+          <Confirm label="보호자 동의 확인" confirmLabel="동의하고 보여 주기" onConfirm={() => void save(ask.next, true)} onCancel={() => setAsk(null)}>
+            <p>아이의 <b>{added}</b>{josa(added, '을', '를')} {link.viewerName}님에게 더 보여 줄까요? 보호자로서 동의해야 바뀌어요.</p>
+          </Confirm>
+        ) : ask?.kind === 'cut' ? (
+          <Confirm label="연결 끊기 확인" confirmLabel="연결 끊기" onConfirm={cut} onCancel={() => setAsk(null)}>
+            <p><b>{link.viewerName}</b>님과 연결을 끊을까요? 끊으면 <b>바로</b> {child ? '아이의' : '내'} 기록을 볼 수 없어요. 연습 기록은 그대로 남고, 다시 연결하려면 새 코드가 필요해요.</p>
+          </Confirm>
+        ) : (
+          <button type="button" className={m.linkBtn} onClick={() => setAsk({ kind: 'cut' })} disabled={saving}>연결 끊기</button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function CodePanel({ learnerId, overview, child, primary, onChange }: {
+  learnerId: string; overview: SharingOverview; child: boolean; primary: boolean; onChange: () => Promise<void>;
+}) {
+  sharingStore.use((s) => s.code); // re-render when a new code is remembered
+  const code = shownCode(learnerId, overview);
+  const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const hoursLeft = code ? Math.max(1, Math.ceil((new Date(code.expiresAt).getTime() - Date.now()) / 3_600_000)) : 0;
+
+  const make = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await sharing.newCode(learnerId);
+      await onChange();
+    } catch (e) {
+      setError(sharingErrorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const copy = async () => {
+    if (!code) return;
+    try { await navigator.clipboard.writeText(code.code); setCopied(true); window.setTimeout(() => setCopied(false), 2200); } catch { /* ignore */ }
+  };
+
+  return (
+    <section className={`${m.panel} ${m.panelPad}`} aria-labelledby="code-title">
+      <h2 id="code-title" className={css.h2}>{child ? '아이의 연결 코드' : '내 연결 코드'}</h2>
+      {code ? (
+        <>
+          <p className={`${css.code} mono`} aria-label={`연결 코드 ${code.code.split('').join(' ')}`} data-code={code.code}>
+            {code.code.split('').map((ch, i) => <span key={i} className="sq">{ch}</span>)}
+          </p>
+          <p className={m.note}>
+            <span className="mono">{hoursLeft}</span>시간 동안, 한 번만 쓸 수 있어요. 코드를 받은 사람이 연결을 요청하면 <b>내가 허락해야</b> 이어져요.
+          </p>
+          <div className={css.codeBtns}>
+            <Button variant={primary ? 'primary' : 'secondary'} size="md" onClick={copy} icon={copied ? <Check size={18} weight="bold" aria-hidden /> : <Copy size={18} aria-hidden />}>{copied ? '복사했어요' : '코드 복사'}</Button>
+            <Button variant="quiet" size="md" onClick={make} disabled={busy} icon={<ArrowClockwise size={18} weight="bold" aria-hidden />}>새 코드</Button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className={m.note}>
+            {overview.code
+              ? <>다른 기기에서 만든 코드가 아직 살아 있어요. 여기서 새로 만들면 그 코드는 더 쓸 수 없어요.</>
+              : <>코드를 만들어 선생님이나 보호자에게 알려 주세요. <b>24시간 동안, 한 번만</b> 쓸 수 있고, 요청이 와도 <b>내가 허락해야</b> 이어져요.</>}
+          </p>
+          <div className={css.codeBtns}>
+            <Button variant={primary ? 'primary' : 'secondary'} size="md" onClick={make} disabled={busy}>{overview.code ? '새 코드 만들기' : '연결 코드 만들기'}</Button>
+          </div>
+        </>
+      )}
+      {error && <p className={css.error} role="alert">{error}</p>}
+    </section>
+  );
+}
+
+// ── viewer side ─────────────────────────────────────────────────────────────────────────────
+function ViewerSection({ mine, onChange }: { mine: ViewerLink[]; onChange: () => Promise<void> }) {
+  const calm = useCalm();
+  const [ask, setAsk] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const withdraw = async (id: string) => {
+    setError(null);
+    try {
+      await sharing.leave(id);
+      setAsk(null);
+      await onChange();
+    } catch (e) {
+      setError(sharingErrorText(e));
+    }
+  };
+  return (
+    <motion.section className={m.section} aria-labelledby="v-title" {...enter(2, calm)}>
+      <div className={m.sectionHead}>
+        <h2 id="v-title">내가 함께 보는 학습자</h2>
+        <span className={m.meta}><span className="mono">{mine.length}</span>명</span>
+      </div>
+      <Rows label="내가 함께 보는 학습자">
+        {mine.map((l) =>
+          l.status === 'active' && l.learnerId ? (
+            <Row
+              key={l.id}
+              to={`/shared/${l.learnerId}`}
+              icon={<UserCircle size={22} />}
+              title={l.learnerName ?? '학습자'}
+              description={<>{l.approvedAt && <><span className="num">{dateKo(l.approvedAt)}</span>부터 · </>}{scopeWords(l.scopes)}</>}
+            />
+          ) : (
+            <Row
+              key={l.id}
+              icon={<UserCircle size={22} />}
+              title="허락을 기다리는 요청"
+              description={<><span className="num">{dateKo(l.createdAt)}</span>에 요청했어요. 학습자가 허락하면 열려요.</>}
+              trailing={ask === l.id ? undefined : <button type="button" className={m.linkBtn} onClick={() => setAsk(l.id)}>요청 거두기</button>}
+            />
+          ),
+        )}
+      </Rows>
+      {ask && (
+        <Confirm label="요청 거두기 확인" confirmLabel="요청 거두기" onConfirm={() => void withdraw(ask)} onCancel={() => setAsk(null)}>
+          <p>이 연결 요청을 거둘까요? 다시 연결하려면 학습자에게 새 코드를 받아야 해요.</p>
+        </Confirm>
+      )}
+      {error && <p className={css.error} role="alert">{error}</p>}
+    </motion.section>
+  );
+}
+
+function RedeemPanel({ onDone }: { onDone: () => Promise<void> }) {
+  const uid = useId();
+  const [code, setCode] = useState('');
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const normalized = normalizeCode(code);
+  const ok = !!normalized && name.trim().length > 0 && !busy;
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!ok || !normalized) return;
+    setBusy(true);
+    setError(null);
+    setSent(false);
+    try {
+      await sharing.redeem(normalized, name.trim());
+      setCode('');
+      setSent(true);
+      await onDone();
+    } catch (err) {
+      setError(sharingErrorText(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className={`${m.panel} ${m.panelPad}`} aria-labelledby="enter-title">
+      <h2 id="enter-title" className={css.h2}>연결 코드를 받았나요?</h2>
+      <p className={m.note}>학습자에게 받은 코드를 넣으면 연결을 요청해요. 학습자가 허락한 것만, 허락한 동안만 볼 수 있어요.</p>
+      <form className={css.enterForm} onSubmit={submit}>
+        <div className={css.field}>
+          <label htmlFor={`${uid}-code`} className={css.label}>받은 코드</label>
+          <input id={`${uid}-code`} className={`${m.input} mono ${css.codeInput}`} value={code} maxLength={9} autoCapitalize="characters" autoComplete="off" spellCheck={false}
+            onChange={(e) => setCode(e.target.value)} placeholder="8자리 코드" />
+        </div>
+        <div className={css.field}>
+          <label htmlFor={`${uid}-me`} className={css.label}>학습자에게 보일 내 이름</label>
+          <input id={`${uid}-me`} className={m.input} value={name} maxLength={40} autoComplete="off" onChange={(e) => setName(e.target.value)} placeholder="예: 박선영 언어재활사, 엄마" />
+        </div>
+        <Button type="submit" variant="secondary" size="md" disabled={!ok}>{busy ? '보내는 중…' : '연결 요청'}</Button>
+      </form>
+      {sent && <p className={m.note} aria-live="polite">요청을 보냈어요. 학습자가 허락하면 ‘내가 함께 보는 학습자’에 열려요.</p>}
+      {error && <p className={css.error} role="alert">{error}</p>}
+    </section>
   );
 }

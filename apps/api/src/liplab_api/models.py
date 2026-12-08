@@ -13,6 +13,7 @@ from .modules.learners.models import LearnerProfile
 from .modules.practice.models import PracticeLogSession
 from .modules.privacy.models import Consent
 from .modules.review.models import SrsCard
+from .modules.sharing.models import CareLink, LinkCode
 from .modules.training.models import Attempt, TrainingSession
 from .security.audit import AuditLog
 from .security.keyring import KeyRingEntry
@@ -23,6 +24,7 @@ __all__ = [
     "AuthSession",
     "BillingEvent",
     "Base",
+    "CareLink",
     "Confusion",
     "Consent",
     "EntitlementGrant",
@@ -35,6 +37,7 @@ __all__ = [
     "Job",
     "KeyRingEntry",
     "LearnerProfile",
+    "LinkCode",
     "LoginAttempt",
     "Phoneme",
     "PracticeLogSession",

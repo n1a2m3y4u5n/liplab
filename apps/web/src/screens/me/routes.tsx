@@ -1,7 +1,7 @@
 import type { RouteObject } from 'react-router';
 
 /**
- * Owned by the me area (profile, settings, family voice, links, plan, privacy) + the public recording page.
+ * Owned by the me area (profile, settings, family voice, links, shared view, plan, privacy) + the public recording page.
  * Screens load lazily so one area's half-written file never takes the whole app's module graph down.
  */
 export const shell: RouteObject[] = [
@@ -13,6 +13,8 @@ export const shell: RouteObject[] = [
   { path: 'me/plan', lazy: async () => ({ Component: (await import('./Plan')).Plan }) },
   { path: 'me/privacy', lazy: async () => ({ Component: (await import('./Privacy')).Privacy }) },
   { path: 'me/account', lazy: async () => ({ Component: (await import('./Account')).Account }) },
+  /** a viewer's read-only look at what one learner allowed (therapist / guardian sharing, decision 0010) */
+  { path: 'shared/:learnerId', lazy: async () => ({ Component: (await import('./Shared')).Shared }) },
 ];
 export const full: RouteObject[] = [
   { path: '/v/:token', lazy: async () => ({ Component: (await import('./VoiceRecord')).VoiceRecord }) },

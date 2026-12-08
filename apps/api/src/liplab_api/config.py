@@ -40,6 +40,11 @@ DEFAULT_RATE_RULES: dict[str, RateRule] = {
     # of ~1,000 sessions goes up at once but a client cannot grow storage faster than ~1,000 sessions a day.
     "practice.sync": RateRule(burst=30, per_sec=1 / 6),
     "practice.sync.sessions": RateRule(burst=1000, per_sec=1000 / 86400),
+    # Redeeming a link code (decision 0010): every attempt, right or wrong, per user and per IP (a clinic may share one
+    # IP). 8 characters of 31 make guessing hopeless at this pace, and a guessed code only opens a request the learner
+    # must approve.
+    "share.redeem": RateRule(burst=5, per_sec=1 / 120),
+    "share.redeem.ip": RateRule(burst=20, per_sec=1 / 60),
 }
 
 

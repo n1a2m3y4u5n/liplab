@@ -23,7 +23,7 @@ def _email(v: str) -> str:
 class SignupIn(ApiModel):
     email: str
     password: str = Field(min_length=1, max_length=256)
-    kind: Literal["self", "guardian"] = "self"
+    kind: Literal["self", "guardian", "therapist"] = "self"  # therapist: no learner of its own, views shared ones
     client: Client = "web"
     accept_terms: Literal[True]  # terms + privacy policy (recorded as consents)
     display_name: str | None = Field(default=None, min_length=1, max_length=40)
