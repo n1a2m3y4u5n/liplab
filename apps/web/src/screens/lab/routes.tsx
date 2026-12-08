@@ -1,10 +1,8 @@
 import type { RouteObject } from 'react-router';
-import { Placeholder } from '../Placeholder';
-import { ListenTest } from './ListenTest';
 
-/** Research kits for the owner's human-gated tasks (docs/03-owner-actions.md). Not in navigation. */
+/** Research kits for the owner's human-gated tasks (docs/03-owner-actions.md). Not in navigation; loaded on demand. */
 export const shell: RouteObject[] = [];
 export const full: RouteObject[] = [
-  { path: '/lab/listen-test', element: <ListenTest /> },
-  { path: '/lab/*', element: <Placeholder title="연구 도구" /> },
+  { path: '/lab/listen-test', lazy: async () => ({ Component: (await import('./ListenTest')).ListenTest }) },
+  { path: '/lab/*', lazy: async () => ({ Component: (await import('../RouteError')).NotFound }) },
 ];

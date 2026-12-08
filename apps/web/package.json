@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/sw-precache.mjs",
+    "build": "tsc -b && vite build && node scripts/sw-precache.mjs && node scripts/size-budget.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "typecheck": "tsc -b",

@@ -1,10 +1,7 @@
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { AppShell } from './components/AppShell';
 import { Home } from './screens/Home';
-import { DesignBoard } from './screens/DesignBoard';
 import { NotFound, RouteError } from './screens/RouteError';
-import { Session } from './screens/Session';
-import { Done } from './screens/Done';
 import * as onboarding from './screens/onboarding/routes';
 import * as practice from './screens/practice/routes';
 import * as cards from './screens/cards/routes';
@@ -27,10 +24,11 @@ const router = createBrowserRouter([
         children: [{ index: true, element: <Home /> }, ...areas.flatMap((a) => a.shell)],
       },
       ...areas.flatMap((a) => a.full),
-      { path: '/session/:id', element: <Session /> },
-      { path: '/session/:id/done', element: <Done /> },
+      // Home stays in the entry chunk (first paint); every other screen loads on demand.
+      { path: '/session/:id', lazy: async () => ({ Component: (await import('./screens/Session')).Session }) },
+      { path: '/session/:id/done', lazy: async () => ({ Component: (await import('./screens/Done')).Done }) },
       { path: '/reallife', lazy: async () => ({ Component: (await import('./screens/reallife/RealLife')).RealLife }) },
-      { path: '/design', element: <DesignBoard /> },
+      { path: '/design', lazy: async () => ({ Component: (await import('./screens/DesignBoard')).DesignBoard }) },
       { path: '*', element: <NotFound /> },
     ],
   },
