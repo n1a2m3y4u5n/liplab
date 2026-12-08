@@ -6,7 +6,8 @@ from .jobs.models import Job
 from .modules.adaptive.models import Confusion, ItemRating, SkillEstimate, Staircase
 from .modules.auth.models import AuthSession, LoginAttempt, User
 from .modules.content.models import Item, ItemPhoneme, Phoneme
-from .modules.entitlements.models import EntitlementGrant, EntitlementWouldBlock, FeatureFlag
+from .modules.billing.models import BillingEvent
+from .modules.entitlements.models import EntitlementGrant, EntitlementWouldBlock, FeatureFlag, UsageCount
 from .modules.hearing.models import HearingProfile, SoundCheck
 from .modules.learners.models import LearnerProfile
 from .modules.practice.models import PracticeLogSession
@@ -20,6 +21,7 @@ __all__ = [
     "Attempt",
     "AuditLog",
     "AuthSession",
+    "BillingEvent",
     "Base",
     "Confusion",
     "Consent",
@@ -42,6 +44,7 @@ __all__ = [
     "Staircase",
     "TrainingSession",
     "User",
+    "UsageCount",
 ]
 
 # Learner-scoped tables, deleted when a learner is deleted (children before parents).

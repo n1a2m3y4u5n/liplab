@@ -94,6 +94,8 @@ class Settings(BaseSettings):
     scorer_queue: int = 8
 
     # Product
+    # Dev/test payment provider (HMAC-signed JSON webhooks). Ignored when env == 'prod'.
+    billing_dev_secret: SecretStr | None = None
     beta_all_free: bool = True  # seeds the DB feature flag on first start (06-monetization §6.2)
     content_dir: Path = REPO_ROOT / "packages" / "content"
     deletion_grace_days: int = 7

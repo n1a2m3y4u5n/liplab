@@ -146,6 +146,33 @@
     "title": "AuthOut",
     "type": "object"
    },
+   "CatalogOut": {
+    "additionalProperties": false,
+    "properties": {
+     "betaAllFree": {
+      "title": "Betaallfree",
+      "type": "boolean"
+     },
+     "open": {
+      "title": "Open",
+      "type": "boolean"
+     },
+     "skus": {
+      "items": {
+       "$ref": "#/components/schemas/SkuOut"
+      },
+      "title": "Skus",
+      "type": "array"
+     }
+    },
+    "required": [
+     "open",
+     "betaAllFree",
+     "skus"
+    ],
+    "title": "CatalogOut",
+    "type": "object"
+   },
    "CheckSummary": {
     "additionalProperties": false,
     "properties": {
@@ -215,6 +242,51 @@
      }
     },
     "title": "CheckSummary",
+    "type": "object"
+   },
+   "CheckoutIn": {
+    "additionalProperties": false,
+    "properties": {
+     "sku": {
+      "title": "Sku",
+      "type": "string"
+     }
+    },
+    "required": [
+     "sku"
+    ],
+    "title": "CheckoutIn",
+    "type": "object"
+   },
+   "CheckoutOut": {
+    "additionalProperties": false,
+    "properties": {
+     "provider": {
+      "title": "Provider",
+      "type": "string"
+     },
+     "redirectUrl": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Redirecturl"
+     },
+     "ref": {
+      "title": "Ref",
+      "type": "string"
+     }
+    },
+    "required": [
+     "provider",
+     "ref",
+     "redirectUrl"
+    ],
+    "title": "CheckoutOut",
     "type": "object"
    },
    "ConsentIn": {
@@ -1905,6 +1977,49 @@
     "title": "SignupIn",
     "type": "object"
    },
+   "SkuOut": {
+    "additionalProperties": false,
+    "properties": {
+     "perMonthKrw": {
+      "title": "Permonthkrw",
+      "type": "integer"
+     },
+     "period": {
+      "enum": [
+       "month",
+       "year"
+      ],
+      "title": "Period",
+      "type": "string"
+     },
+     "plan": {
+      "title": "Plan",
+      "type": "string"
+     },
+     "priceKrw": {
+      "title": "Pricekrw",
+      "type": "integer"
+     },
+     "renews": {
+      "title": "Renews",
+      "type": "boolean"
+     },
+     "sku": {
+      "title": "Sku",
+      "type": "string"
+     }
+    },
+    "required": [
+     "sku",
+     "plan",
+     "period",
+     "priceKrw",
+     "perMonthKrw",
+     "renews"
+    ],
+    "title": "SkuOut",
+    "type": "object"
+   },
    "SoundCheckIn": {
     "additionalProperties": false,
     "description": "Non-diagnostic sound check result (02 §2). Exactly the fields for its ``kind``.",
@@ -2412,6 +2527,28 @@
     "title": "ValidationError",
     "type": "object"
    },
+   "WebhookOut": {
+    "additionalProperties": false,
+    "properties": {
+     "outcomes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Outcomes",
+      "type": "array"
+     },
+     "received": {
+      "title": "Received",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "received",
+     "outcomes"
+    ],
+    "title": "WebhookOut",
+    "type": "object"
+   },
    "liplab_api__modules__auth__schemas__SessionOut": {
     "additionalProperties": false,
     "properties": {
@@ -2792,6 +2929,110 @@
     "summary": "Auth Signup",
     "tags": [
      "auth"
+    ]
+   }
+  },
+  "/api/v1/billing/catalog": {
+   "get": {
+    "operationId": "billing_catalog",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CatalogOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Catalog",
+    "tags": [
+     "billing"
+    ]
+   }
+  },
+  "/api/v1/billing/checkout": {
+   "post": {
+    "operationId": "billing_checkout",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CheckoutIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CheckoutOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Checkout",
+    "tags": [
+     "billing"
+    ]
+   }
+  },
+  "/api/v1/billing/webhooks/{provider}": {
+   "post": {
+    "operationId": "billing_webhook",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "provider",
+      "required": true,
+      "schema": {
+       "title": "Provider",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WebhookOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Webhook",
+    "tags": [
+     "billing"
     ]
    }
   },
