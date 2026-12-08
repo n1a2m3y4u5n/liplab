@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { Voice } from '../state/practice';
+import type { SessionLog, TrialLog, Voice } from '../state/practice';
 import { itemsFor } from './bank';
 import { buildDeck, pickVoice, playable, requeue, type Seen } from './deck';
+import { HARD_P } from './learner';
 
 const ALL: Voice[] = ['f1', 'm1', 'f2', 'm2'];
 const everyone = () => ALL;
@@ -68,5 +69,55 @@ describe('unit decks', () => {
     const one = (): Voice[] => ['m1'];
     const deck = buildDeck({ unit: 'L4', step: 'w1', seed: 3, voicesOf: one });
     expect(requeue(deck, 0, one)[3]!.voice).toBe('m1');
+  });
+});
+
+describe('unit decks with the learner model (listen/learner)', () => {
+  const items = itemsFor('L4', 'w1');
+  // one earlier session: most right, the first four missed
+  const trials: TrialLog[] = items.slice(0, 16).map((it, i) => ({
+    at: 1000 + i * 30_000, contrast: it.id, options: ['a', 'b', 'c', 'd'], answer: 'a', picked: i < 4 ? 'b' : 'a', correct: i >= 4, retest: false, hinted: false, ms: 900, voice: 'f1',
+  }));
+  const log: SessionLog[] = [{ id: 'u1', unit: 'l4:w1', title: 't', focus: 'w1', startedAt: 1000, endedAt: 600_000, trials, effort: null }];
+  const h = new Map<string, Seen>(trials.map((t) => [t.contrast, { n: 1, lastAt: t.at, lastOk: t.correct }]));
+  const opts = { unit: 'L4' as const, step: 'w1' as const, seed: 21, voicesOf: everyone, history: h, log };
+  it('a full deck, every card with its P, the same for the same seed', () => {
+    const deck = buildDeck({ ...opts, model: true });
+    expect(deck).toHaveLength(12);
+    expect(new Set(deck.map((c) => c.key)).size).toBe(12);
+    for (const c of deck) expect(c.p).toBeGreaterThan(0);
+    expect(buildDeck({ ...opts, model: true })).toEqual(deck);
+  });
+  it('opens with a card that is not hard and never deals three hard ones in a row (when it can avoid it)', () => {
+    for (let seed = 0; seed < 20; seed++) {
+      const deck = buildDeck({ ...opts, seed, model: true });
+      const ps = deck.map((c) => c.p!);
+      if (ps.some((p) => p >= HARD_P)) expect(ps[0]).toBeGreaterThanOrEqual(HARD_P);
+      const easy = ps.filter((p) => p >= HARD_P).length;
+      let run = 0;
+      ps.forEach((p, i) => {
+        run = p < HARD_P ? run + 1 : 0;
+        if (i < easy * 3) expect(run).toBeLessThanOrEqual(2);
+      });
+    }
+  });
+  it('without a log, or with the model off, the deck is the old one', () => {
+    expect(buildDeck({ ...opts, log: undefined, model: true })).toEqual(buildDeck({ ...opts, log: undefined }));
+    expect(buildDeck({ ...opts, model: false })).toEqual(buildDeck({ ...opts, log: undefined }));
+  });
+  it('keeps pick decks as balanced over their answers as before (L0 has 8 있음 and 4 없음)', () => {
+    const counts = (model: boolean) => {
+      const n: Record<string, number> = {};
+      for (const c of buildDeck({ unit: 'L0', step: 'detect', seed: 4, voicesOf: everyone, log: [], model })) if (c.item.kind === 'pick') n[c.item.answer] = (n[c.item.answer] ?? 0) + 1;
+      return n;
+    };
+    expect(counts(true)).toEqual(counts(false));
+  });
+  it('after a miss on a model deck, the next card is the easiest close by (the retest still comes three later)', () => {
+    const deck = buildDeck({ ...opts, model: true }).map((c, i) => ({ ...c, p: [0.8, 0.6, 0.65, 0.9, 0.7, 0.75, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8][i]! }));
+    const again = requeue(deck, 0, everyone);
+    expect(again[1]!.key).toBe(deck[3]!.key);
+    expect(again[3]!.key).toBe(`${deck[0]!.key}:again`);
+    expect(again).toHaveLength(deck.length + 1);
   });
 });

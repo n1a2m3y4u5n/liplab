@@ -1,6 +1,7 @@
-import type { Voice } from '../state/practice';
-import { isSynth, itemsFor, textOf, type Item, type StepId, type UnitId } from './bank';
+import type { SessionLog, Voice } from '../state/practice';
+import { isSynth, itemsFor, textOf, UNIT_TAG, type Item, type StepId, type UnitId } from './bank';
 import { sentenceOptions, type SentenceChoice } from './keywords';
+import { bandFit, draw, easeAfterMiss, easeRuns, fitUnits, LEARNER_DEFAULT, predict, unitKeys, type UnitPrior } from './learner';
 import { numberOptions, type NumberChoice } from './numbers';
 import { pickOptions, type PickChoice } from './pick';
 import { hash, rng, shuffle } from './rand';
@@ -27,7 +28,8 @@ export type Choice =
   | ({ kind: 'sentence' } & SentenceChoice)
   | ({ kind: 'number' } & NumberChoice)
   | ({ kind: 'pick' } & PickChoice);
-export type Card = { key: string; item: Item; voice: Voice; choice: Choice; retest?: boolean };
+/** `p`: the learner model's chance of a right first try, when the model chose the deck (listen/learner). */
+export type Card = { key: string; item: Item; voice: Voice; choice: Choice; retest?: boolean; p?: number };
 
 /** What the log says about each item, for ordering (state/units `itemHistory`). */
 export type Seen = { n: number; lastAt: number; lastOk: boolean };
@@ -41,6 +43,14 @@ export type DeckOpts = {
   voicesOf: (text: string) => Voice[];
   history?: Map<string, Seen>;
   size?: number;
+  /**
+   * The practice log (unit sessions are read from it). With it, and the learner model on (`model`, default
+   * `LEARNER_DEFAULT.units`), the deck is chosen by predicted chance of a right first try instead of by misses-first.
+   */
+  log?: SessionLog[];
+  model?: boolean;
+  /** per-item prior for the model: a logit offset, negative = harder for this learner (listen/learner `UnitPrior`) */
+  prior?: UnitPrior;
 };
 
 /** The voices an item can be played in: its recordings (minus any the item rules out), or the synth marker. */
@@ -80,19 +90,53 @@ export function buildDeck(o: DeckOpts): Card[] {
   const pool = playable(o.unit, o.step, o.voicesOf, o.topic);
   const h = o.history ?? new Map<string, Seen>();
   const size = Math.min(o.size ?? DECK_SIZE[o.unit], pool.length);
-  const missed = shuffle(pool.filter((it) => h.get(it.id) && !h.get(it.id)!.lastOk), r);
-  const fresh = shuffle(pool.filter((it) => !h.get(it.id)), r);
-  const rest = pool.filter((it) => h.get(it.id)?.lastOk).sort((a, b) => h.get(a.id)!.lastAt - h.get(b.id)!.lastAt);
-  // at most a third of the deck is yesterday's misses; the rest is new or longest unheard
-  const first = missed.slice(0, Math.ceil(size / 3));
-  const order = [...first, ...fresh, ...missed.slice(first.length), ...rest];
-  const chosen = pool.every((it) => it.kind === 'pick') ? balanced(order, (it) => (it.kind === 'pick' ? it.answer : ''), size) : order.slice(0, size);
+  const picks = pool.every((it) => it.kind === 'pick');
+  const answerOf = (it: Item) => (it.kind === 'pick' ? it.answer : '');
+  const p = o.log && (o.model ?? LEARNER_DEFAULT.units) ? unitChances(o, pool) : null;
+  let order: Item[];
+  if (p) {
+    // the learner model: near the target band, misses and new items a little ahead, the last session's a little back
+    const newest = Math.max(0, ...[...h.values()].map((s) => s.lastAt));
+    const score = (it: Item) => {
+      const s = h.get(it.id);
+      return bandFit(p.get(it.id)!) + (!s ? 0.08 : !s.lastOk ? 0.12 : 0) - (s && newest - s.lastAt < RECENT_MS ? 0.08 : 0);
+    };
+    order = draw(pool, score, picks ? pool.length : size, r);
+  } else {
+    const missed = shuffle(pool.filter((it) => h.get(it.id) && !h.get(it.id)!.lastOk), r);
+    const fresh = shuffle(pool.filter((it) => !h.get(it.id)), r);
+    const rest = pool.filter((it) => h.get(it.id)?.lastOk).sort((a, b) => h.get(a.id)!.lastAt - h.get(b.id)!.lastAt);
+    // at most a third of the deck is yesterday's misses; the rest is new or longest unheard
+    const first = missed.slice(0, Math.ceil(size / 3));
+    order = [...first, ...fresh, ...missed.slice(first.length), ...rest];
+  }
+  const chosen = picks ? balanced(order, answerOf, size) : order.slice(0, size);
   const canHear = (w: string) => o.voicesOf(w).length > 0;
-  return shuffle(chosen, r).map((item, i) => {
+  const dealt = p ? easeRuns(shuffle(chosen, r), (it) => p.get(it.id)!) : shuffle(chosen, r);
+  return dealt.map((item, i) => {
     const vs = itemVoices(item, o.voicesOf);
     const voice = pickVoice(vs, i + (o.seed % 4));
-    return { key: item.id, item, voice, choice: choiceFor(item, rng(o.seed ^ hash(item.id)), canHear) };
+    return { key: item.id, item, voice, choice: choiceFor(item, rng(o.seed ^ hash(item.id)), canHear), ...(p ? { p: p.get(item.id)! } : {}) };
   });
+}
+
+/** Heard within this long of the newest answer in the step: the last session, kept a little back. */
+const RECENT_MS = 12 * 3_600_000;
+
+/**
+ * P(right first try) per item from the learner model: each decision (a word, each keyword of a sentence, each number
+ * group) is one answer among about four options (a pick shows `show`); the item is right when all of them are.
+ */
+function unitChances(o: DeckOpts, pool: Item[]): Map<string, number> {
+  const l = fitUnits(o.log ?? [], o.prior);
+  const family = `${UNIT_TAG[o.unit]}:${o.step}`;
+  return new Map(
+    pool.map((it) => {
+      const parts = it.kind === 'sentence' ? Math.max(1, it.keys.length) : it.kind === 'number' ? Math.max(1, it.groups.length) : 1;
+      const one = predict(l, unitKeys(family, it.id), it.kind === 'pick' ? 1 / Math.max(2, it.show) : 0.25, o.prior?.(it.id) ?? 0);
+      return [it.id, one ** parts];
+    }),
+  );
 }
 
 /** The i-th voice of the rotation f1 → m1 → f2 → m2 that this text has (any recorded one otherwise). */
@@ -104,14 +148,17 @@ export function pickVoice(have: Voice[], i: number): Voice {
   return have[0] ?? 'f1';
 }
 
-/** A missed card comes back three cards later (or last), in another voice when there is one. Once only. */
+/**
+ * A missed card comes back three cards later (or last), in another voice when there is one. Once only. On a deck the
+ * learner model chose, the next card also becomes an easier one when there is one close by (listen/learner).
+ */
 export function requeue(deck: Card[], index: number, voicesOf: (t: string) => Voice[]): Card[] {
   const card = deck[index];
   if (!card || card.retest || deck.some((c) => c.key === `${card.key}:again`)) return deck;
   const others = itemVoices(card.item, voicesOf).filter((v) => v !== card.voice);
   const again: Card = { ...card, key: `${card.key}:again`, retest: true, voice: others.length ? pickVoice(others, index) : card.voice };
   const at = Math.min(deck.length, index + 3);
-  return [...deck.slice(0, at), again, ...deck.slice(at)];
+  return easeAfterMiss([...deck.slice(0, at), again, ...deck.slice(at)], index, (c) => c.item.id === card.item.id);
 }
 
 export const deckSeed = (unit: UnitId, step: StepId, startedAt: number) => hash(`${unit}:${step}:${startedAt}`);

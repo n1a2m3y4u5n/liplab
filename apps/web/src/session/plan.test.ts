@@ -102,3 +102,45 @@ describe('noise (band 4)', () => {
     expect(snrTrack([log([trial({}), trial({ snr: 3, retest: true })])]).state.trials).toBe(0);
   });
 });
+
+describe('learner model in the core (listen/learner)', () => {
+  // ㅏ and ㅣ familiar (12 right each, two voices), ㅜ never heard: the step stays at 큰 모음
+  const voices = ['f1', 'm1'] as const;
+  const known = log((['아', '이'] as const).flatMap((answer) => Array.from({ length: 12 }, (_, k) => trial({ at: k, options: ['아', '이'], answer, picked: answer, voice: voices[k % 2]! }))));
+  const plan = todayPlan({ band: 2, minutes: 10 }, [known]);
+  it('the plan says which of the step’s sounds are already familiar', () => {
+    expect(plan.step.id).toBe('vowels');
+    expect([...(plan.familiar ?? [])].sort()).toEqual(['a', 'i']);
+    expect(todayPlan({ band: 2, minutes: 10 }, []).familiar).toEqual([]);
+  });
+  it('keeps the plan’s counts and segments, gives each core card its P, and is stable for the same seed', () => {
+    const deck = buildDeck(plan, [known], 77, { model: true });
+    expect(deck).toHaveLength(plan.items);
+    expect(deck.slice(0, 2).every((d) => d.seg === 'warm')).toBe(true);
+    expect(deck.at(-1)!.seg).toBe('close');
+    for (const d of deck) {
+      expect(d.options).toContain(d.answer);
+      if (d.seg === 'core') expect(d.p).toBeGreaterThan(0);
+      else expect(d.p).toBeUndefined();
+    }
+    expect(buildDeck(plan, [known], 77, { model: true })).toEqual(deck);
+  });
+  it('leans to the sound that is not familiar yet', () => {
+    const share = (model: boolean) => {
+      let n = 0;
+      let all = 0;
+      for (let seed = 1; seed <= 20; seed++) {
+        for (const d of buildDeck(plan, [known], seed, { model }).filter((x) => x.seg === 'core')) {
+          all++;
+          if (d.answer.endsWith('우') || d.answer === '수' || d.answer === '구' || d.answer === '우') n++;
+        }
+      }
+      return n / all;
+    };
+    expect(share(true)).toBeGreaterThan(share(false));
+  });
+  it('off by default until the simulation says otherwise, and the old deck is unchanged when off', () => {
+    expect(buildDeck(plan, [known], 77)).toEqual(buildDeck(plan, [known], 77, { model: false }));
+    expect(buildDeck(plan, [known], 77).some((d) => d.p !== undefined)).toBe(false);
+  });
+});

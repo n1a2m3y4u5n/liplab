@@ -1,4 +1,5 @@
 import { hasClip, voicesFor, type ClipVoice as Voice } from '../audio/clips';
+import { coreChooser, LEARNER_DEFAULT, type CoreTune, type ItemPrior } from '../listen/learner';
 import type { SessionLog } from '../state/practice';
 import { LADDER, type Plan, type PlanItem, type Segment } from './plan';
 
@@ -17,11 +18,21 @@ function rng(seed: number) {
   };
 }
 
-/** `_history` is kept for callers; what the history implies (step, due review pairs, noise) already lives in `plan`. */
-export function buildDeck(plan: Plan, _history: SessionLog[], seed: number): PlanItem[] {
+/**
+ * `model`: choose the core items with the learner model (listen/learner) instead of at random (default
+ * `LEARNER_DEFAULT.core`); `prior`: the model's per-item hook; `tune`: the simulator's ablations only.
+ */
+export type DeckOpts = { model?: boolean; prior?: ItemPrior; tune?: Partial<CoreTune> };
+
+/**
+ * What the history implies for the day (step, due review pairs, noise) already lives in `plan`. With the learner model
+ * on, the history also decides which of the step's items the core plays (near the target band, no long hard runs).
+ */
+export function buildDeck(plan: Plan, history: SessionLog[], seed: number, o: DeckOpts = {}): PlanItem[] {
   const r = rng(seed);
   const pick = <T,>(xs: readonly T[]) => xs[Math.floor(r() * xs.length)]!;
   const step = plan.step;
+  const model = (o.model ?? LEARNER_DEFAULT.core) ? coreChooser({ sets: step.sets, ladder: LADDER, history, familiar: plan.familiar, snr: plan.noise?.start, prior: o.prior, tune: o.tune }) : null;
   // warm-up and close use the easiest material: the previous step, or this step's two-option sets
   const easySets = plan.stepIndex > 0 ? LADDER[plan.stepIndex - 1]!.sets : step.sets.filter((s) => s.length === 2);
   const easy = easySets.length ? easySets : step.sets;
@@ -32,8 +43,9 @@ export function buildDeck(plan: Plan, _history: SessionLog[], seed: number): Pla
   const out: PlanItem[] = [];
   let last = '';
   const push = (seg: Segment, sets: string[][], contrast: string) => {
-    const set = pick(sets);
-    let answer = pick(set);
+    const chosen = seg === 'core' && model ? model.next(last, r) : null;
+    const set = chosen?.set ?? pick(sets);
+    let answer = chosen?.answer ?? pick(set);
     if (answer === last && set.length > 1) answer = set[(set.indexOf(answer) + 1) % set.length]!;
     last = answer;
     // rotate talkers so mastery sees at least two voices; only voices that recorded this syllable
@@ -41,7 +53,7 @@ export function buildDeck(plan: Plan, _history: SessionLog[], seed: number): Pla
     const voice = [...vs].sort((a, b) => (voiceUse.get(a) ?? 0) - (voiceUse.get(b) ?? 0))[0] ?? 'f1';
     voiceUse.set(voice, (voiceUse.get(voice) ?? 0) + 1);
     const options = [...set].sort(() => r() - 0.5);
-    out.push({ key: `t${out.length}`, answer, options, voice, seg, contrast, noisy: !!plan.noise && (seg === 'core' || seg === 'review') });
+    out.push({ key: `t${out.length}`, answer, options, voice, seg, contrast, noisy: !!plan.noise && (seg === 'core' || seg === 'review'), ...(chosen?.p !== undefined ? { p: chosen.p } : {}) });
   };
 
   for (let i = 0; i < plan.counts.warm; i++) push('warm', easy, step.focus);

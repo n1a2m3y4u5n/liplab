@@ -155,7 +155,7 @@ function Practice({ unit }: { unit: UnitId }) {
     const now = Date.now();
     void unlock();
     setStartedAt(now);
-    setDeck(buildDeck({ unit, step, topic: topicOk || null, seed: deckSeed(unit, step, now), voicesOf, history: itemHistory(sessions, unit) }));
+    setDeck(buildDeck({ unit, step, topic: topicOk || null, seed: deckSeed(unit, step, now), voicesOf, history: itemHistory(sessions, unit), log: sessions }));
     setIndex(0);
     setPhase('item');
   };

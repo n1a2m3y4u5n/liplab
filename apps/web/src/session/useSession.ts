@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { easeAfterMiss } from '../listen/learner';
 import type { Voice } from '../state/practice';
 import { clipUrl, voicesFor } from './deck';
 import type { PlanItem, Segment } from './plan';
@@ -47,7 +48,7 @@ export function useSession(initialDeck: PlanItem[]) {
         const at = Math.min(d.length, index + 3);
         const copy = [...d];
         copy.splice(at, 0, { ...item, key: `${item.key}r`, retest: true, voice: other });
-        return copy;
+        return easeAfterMiss(copy, index, (x) => x.answer === item.answer); // a model-chosen deck: an easier card next
       });
     }
   }, [phase, item, hinted, index]);

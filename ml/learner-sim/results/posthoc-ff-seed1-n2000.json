@@ -1,0 +1,33 @@
+{
+  "seed": 1,
+  "n": 2000,
+  "note": "post hoc, not pre-registered",
+  "R1": {
+    "reachedBoth": 1717,
+    "reachedOnlyM": 132,
+    "reachedOnlyH": 32,
+    "ffBothH": 0.047757716948165406,
+    "ffBothM": 0.057076295864880604,
+    "ffBothDiff": {
+      "est": 0.009318578916715198,
+      "lo": 0.0005824111822946981,
+      "hi": 0.017472335468841
+    },
+    "ffOnlyM": 0.26515151515151514,
+    "ffOnlyH": 0.3125
+  },
+  "R2": {
+    "reachedBoth": 1534,
+    "reachedOnlyM": 162,
+    "reachedOnlyH": 53,
+    "ffBothH": 0.0697522816166884,
+    "ffBothM": 0.0847457627118644,
+    "ffBothDiff": {
+      "est": 0.014993481095176009,
+      "lo": 0.0026075619295958252,
+      "hi": 0.026727509778357236
+    },
+    "ffOnlyM": 0.4012345679012346,
+    "ffOnlyH": 0.41509433962264153
+  }
+}
