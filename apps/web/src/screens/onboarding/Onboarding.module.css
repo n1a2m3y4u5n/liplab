@@ -173,10 +173,18 @@
 .agree {
   display: flex; align-items: center; gap: var(--s-3); min-height: 64px; padding: var(--s-3) var(--s-4);
   border-radius: var(--r-md); box-shadow: inset 0 0 0 1.5px var(--hairline-strong); background: var(--surface); cursor: pointer;
-  font-weight: var(--fw-semibold);
+  font-weight: var(--fw-semibold); text-wrap: balance; word-break: keep-all;
 }
 .agree:has(input:checked) { box-shadow: inset 0 0 0 2px var(--action); background: var(--iris-tint); }
-.agree input { width: 24px; height: 24px; flex: none; accent-color: var(--action); margin: 0; }
+/* drawn, not native: the native unchecked box is a filled grey square in dark mode and reads as disabled (r2 P2) */
+.agree input {
+  appearance: none; width: 24px; height: 24px; flex: none; margin: 0; border-radius: 6px; cursor: pointer;
+  display: grid; place-content: center; background: transparent; box-shadow: inset 0 0 0 2px var(--ink-2);
+  transition: background var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
+}
+.agree input:checked { background: var(--action); box-shadow: none; }
+.agree input:checked::after { content: ''; width: 11px; height: 6px; border: solid var(--on-action); border-width: 0 0 2.5px 2.5px; transform: translateY(-1px) rotate(-45deg); }
+.agree input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* ── audiogram ─────────────────────────────────────── */
 .agWrap { display: grid; gap: var(--s-6); }
