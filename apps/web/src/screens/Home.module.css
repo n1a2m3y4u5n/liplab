@@ -9,7 +9,7 @@
 /* layout */
 .grid { display: grid; gap: var(--s-5); grid-template-columns: minmax(0, 1fr); }
 .colMain, .colMap, .colSide { display: grid; gap: var(--s-5); align-content: start; min-width: 0; }
-.desktopOnly { display: none; }
+.wideOnly { display: none; }
 
 @media (min-width: 720px) {
   .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
@@ -28,7 +28,7 @@
   .colMain { grid-column: 1; grid-row: 1; }
   .colMap { grid-column: 2; grid-row: 1; }
   .colSide { grid-column: 3; grid-row: 1; }
-  .desktopOnly { display: block; }
+  .wideOnly { display: block; }
 }
 
 /* today card — the one primary thing */
@@ -102,6 +102,8 @@
 
 /* cards */
 .cardList { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.cardsLead .chip { min-height: 72px; font-size: var(--fs-lg); padding: var(--s-4) var(--s-5); background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline-strong); }
+.mapLater { color: var(--ink-2); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-2); }
 .chip {
   display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
   min-height: 56px; padding: var(--s-3) var(--s-4); border-radius: var(--r-md);
@@ -133,7 +135,7 @@
 :global(:root[data-simple='on']) .colMain,
 :global(:root[data-simple='on']) .colSide { grid-column: 1; grid-row: auto; }
 :global(:root[data-simple='on']) .colMap,
-:global(:root[data-simple='on']) .desktopOnly,
+:global(:root[data-simple='on']) .wideOnly,
 :global(:root[data-simple='on']) .plan,
 :global(:root[data-simple='on']) .todayWhy + * { display: none; }
 :global(:root[data-simple='on']) .todayTitle { font-size: var(--fs-2xl); }

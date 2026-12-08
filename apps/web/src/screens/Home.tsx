@@ -1,6 +1,6 @@
 import { Link, Navigate } from 'react-router';
 import { motion } from 'motion/react';
-import { ArrowRight, CaretRight, Cards, ChatCircleText, Handshake, NotePencil, Play } from '../components/icons/lite';
+import { ArrowRight, CaretRight, ChatCircleText, Handshake, NotePencil, Play } from '../components/icons/lite';
 import { Doka } from '../components/Doka';
 import { SoundMap } from '../components/SoundMap';
 import { FrequencyStrip } from '../components/FrequencyStrip';
@@ -12,7 +12,7 @@ import { PHONEMES } from '../data/phonemes';
 import { keepGroups } from '../lib/text';
 import { SEGMENT_LABEL, todayPlan, type Plan, type Segment } from '../session/plan';
 import { useCards } from '../state/cards';
-import { dayLabel, phonemeMastery, summarize, thisWeek, usePractice, type SessionLog } from '../state/practice';
+import { dayLabel, listeningOnly, phonemeMastery, summarize, thisWeek, usePractice, type SessionLog } from '../state/practice';
 import { hearingLine, useProfile } from '../state/profile';
 import { SITUATIONS, dueInfo, lastFor, suggestedSituation, useRealLife } from '../state/reallife';
 import css from './Home.module.css';
@@ -68,7 +68,6 @@ function TodayCard({ plan, enter }: { plan: Plan; enter: ReturnType<typeof useEn
 /** Band 0 (eyes first): the visual tools lead; listening stays one tap away. */
 function EyesFirstCard({ enter }: { enter: ReturnType<typeof useEnter> }) {
   const tools = [
-    { icon: <Cards size={22} aria-hidden />, t: '요청 카드', d: '상대에게 바로 보여 주는 큰 글자', to: '/cards' },
     { icon: <Handshake size={22} aria-hidden />, t: '함께', d: '‘나와 대화하는 법’ 카드 보내기', to: '/cards/together' },
     { icon: <ChatCircleText size={22} aria-hidden />, t: '대화 준비', d: '병원·은행에서 오갈 말 미리 보기', to: '/practice' },
   ];
@@ -144,12 +143,13 @@ function RealLifeRow() {
   );
 }
 
-function CardShortcut({ enter }: { enter: ReturnType<typeof useEnter> }) {
+/** `lead`: for eyes-first learners the cards are today's main tool, so they come big, right under the tools. */
+function CardShortcut({ enter, lead = false }: { enter: ReturnType<typeof useEnter>; lead?: boolean }) {
   const cards = useCards((s) => s.cards);
   const list = [...cards].sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.uses - a.uses).slice(0, 3);
   if (!list.length) return null;
   return (
-    <motion.section className={css.block} aria-labelledby="cards-title" {...enter(5)}>
+    <motion.section className={`${css.block} ${lead ? css.cardsLead : ''}`} aria-labelledby="cards-title" {...enter(lead ? 2 : 5)}>
       <div className={css.blockHead}>
         <h3 id="cards-title">바로 보여 줄 카드</h3>
         <Link to="/cards" className={css.more}>전체 <CaretRight size={16} weight="bold" aria-hidden /></Link>
@@ -165,6 +165,18 @@ function CardShortcut({ enter }: { enter: ReturnType<typeof useEnter> }) {
           </li>
         ))}
       </ul>
+    </motion.section>
+  );
+}
+
+/** Eyes first, no listening yet: the map is a promise, not an empty chart with a hearing line. */
+function MapLater({ enter }: { enter: ReturnType<typeof useEnter> }) {
+  return (
+    <motion.section className={css.block} aria-labelledby="map-title" {...enter(3)}>
+      <div className={css.blockHead}><h3 id="map-title">내 소리 지도</h3></div>
+      <p className={css.mapLater}>
+        듣기 연습을 하면 여기에 소리 지도가 생겨요. <Link to="/session/today" className={css.more}>5분 해 보기 <CaretRight size={16} weight="bold" aria-hidden /></Link>
+      </p>
     </motion.section>
   );
 }
@@ -221,6 +233,7 @@ export function Home() {
 
   const plan = todayPlan(profile, sessions);
   const focus = mapFocus(plan.step.focus);
+  const heard = listeningOnly(sessions).length > 0;
   const date = new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
 
   return (
@@ -238,15 +251,18 @@ export function Home() {
       <div className={css.grid}>
         <div className={css.colMain}>
           {plan.listening ? <TodayCard plan={plan} enter={enter} /> : <EyesFirstCard enter={enter} />}
+          {!plan.listening && <CardShortcut enter={enter} lead />}
           <RealLifeRow />
         </div>
         <div className={css.colMap}>
-          <MapBlock sessions={sessions} focus={focus} enter={enter} />
+          {plan.listening || heard ? <MapBlock sessions={sessions} focus={focus} enter={enter} /> : <MapLater enter={enter} />}
+          {/* 1280+: recent practice sits under the map, so the middle column has no hole (critique r2 P1-9) */}
+          <div className={css.wideOnly}><Recent sessions={sessions} enter={enter} /></div>
         </div>
         <div className={css.colSide}>
-          <Week sessions={sessions} goalMin={profile.minutes} enter={enter} />
-          <CardShortcut enter={enter} />
-          <div className={css.desktopOnly}><Recent sessions={sessions} enter={enter} /></div>
+          {/* the week gauge counts listening minutes against the goal: not an eyes-first learner's yardstick */}
+          {plan.listening && <Week sessions={sessions} goalMin={profile.minutes} enter={enter} />}
+          {plan.listening && <CardShortcut enter={enter} />}
         </div>
       </div>
     </div>
