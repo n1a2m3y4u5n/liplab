@@ -1,0 +1,42 @@
+name: android
+# Proves the Capacitor Android shell builds (debug APK). Store signing/release comes later (decision 0004: PWA → Android → iOS).
+on:
+  workflow_dispatch:
+  push:
+    branches: [new-liplab]
+    paths:
+      - 'apps/web/android/**'
+      - 'apps/web/capacitor.config.ts'
+      - 'apps/web/package.json'
+      - '.github/workflows/android.yml'
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+
+jobs:
+  debug-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - run: npm ci
+      - run: npm run build -w apps/web
+      - name: cap sync
+        working-directory: apps/web
+        run: npx cap sync android
+      - name: gradle assembleDebug
+        working-directory: apps/web/android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: apk size
+        run: ls -la apps/web/android/app/build/outputs/apk/debug/

@@ -87,9 +87,5 @@ export function level(an: AnalyserNode): number {
   return Math.min(1, Math.sqrt(s / arr.length) * 4);
 }
 
-export function haptic(kind: 'tap' | 'success' | 'retry') {
-  // Web fallback; Capacitor Haptics replaces this in native builds.
-  const nav = navigator as Navigator & { vibrate?: (p: number | number[]) => boolean };
-  if (!nav.vibrate || document.documentElement.dataset.haptics === 'off') return;
-  nav.vibrate(kind === 'success' ? [12, 40, 18] : kind === 'retry' ? [30] : 8);
-}
+/** Kept for existing callers; the platform adapter picks Capacitor Haptics (native) or navigator.vibrate (web). */
+export { haptic } from '../lib/platform';
