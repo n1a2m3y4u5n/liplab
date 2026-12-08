@@ -30,6 +30,10 @@ function useEnter() {
       : { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.04 * i, duration: 0.5, ease: [0.22, 1, 0.36, 1] as const } };
 }
 
+/** '첫소리 ㅅ · ㅈ · ㅊ 구별': never break inside the sound group ('ㅅ ·' / 'ㅈ · ㅊ' reads as two things). */
+const NBSP = '\u00a0';
+const keepGroups = (title: string) => title.replaceAll(' · ', `${NBSP}·${NBSP}`);
+
 const SEGMENTS: Segment[] = ['warm', 'core', 'review', 'close'];
 
 function PlanTicks({ plan }: { plan: Plan }) {
@@ -53,7 +57,7 @@ function TodayCard({ plan, enter }: { plan: Plan; enter: ReturnType<typeof useEn
   const strip = mapFocus(plan.step.focus);
   return (
     <motion.section className={`${css.today} sq`} aria-labelledby="today-title" {...enter(1)}>
-      <h2 id="today-title" className={css.todayTitle}>{plan.step.title}</h2>
+      <h2 id="today-title" className={css.todayTitle}>{keepGroups(plan.step.title)}</h2>
       <p className={css.todayWhy}>{plan.step.where} {plan.why}</p>
       {strip.length > 0 && <FrequencyStrip focus={strip} />}
       <PlanTicks plan={plan} />

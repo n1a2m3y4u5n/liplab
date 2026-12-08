@@ -13,9 +13,10 @@
 
 @media (min-width: 720px) {
   .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
-  .colMain { grid-column: 1; grid-row: 1; }
-  .colMap { grid-column: 2; grid-row: 1 / span 2; }
-  .colSide { grid-column: 1; grid-row: 2; }
+  /* tablet: today on the left, the map with this week and cards stacked on the right (no hole under the map) */
+  .colMain { grid-column: 1; grid-row: 1 / span 2; }
+  .colMap { grid-column: 2; grid-row: 1; }
+  .colSide { grid-column: 2; grid-row: 2; }
 }
 @media (min-width: 1024px) {
   .page { padding-top: var(--s-8); }
