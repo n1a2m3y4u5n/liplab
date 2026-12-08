@@ -10,6 +10,7 @@ import { enter, useCalm } from '../../components/ui/useCalm';
 import { CardTile } from '../../components/cards/CardTile';
 import { SITUATION_ICON } from '../../components/cards/meta';
 import { TogetherTeaser } from '../../components/cards/TogetherTeaser';
+import { PlaceTeaser } from '../../components/cards/PlaceTeaser';
 import { cardActions, SITUATIONS, STARTER_CARDS, useCards, type Situation } from '../../state/cards';
 import { useSettings } from '../../state/settings';
 import css from './CardsHome.module.css';
@@ -203,6 +204,7 @@ export function CardsHome() {
               {filter === 'all' && !editing && (
                 <motion.div className={css.teaserInline} {...enter(9, calm)}>
                   <TogetherTeaser />
+                  <PlaceTeaser />
                 </motion.div>
               )}
             </>
@@ -211,6 +213,7 @@ export function CardsHome() {
 
         <aside className={css.aside} aria-label="함께 카드와 도움말">
           <TogetherTeaser />
+          <PlaceTeaser />
           {mostUsed.length > 0 && (
             <section className={css.most} aria-labelledby="most-title">
               <h2 id="most-title">많이 꺼낸 카드</h2>

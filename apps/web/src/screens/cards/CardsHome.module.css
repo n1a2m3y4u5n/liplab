@@ -2,7 +2,7 @@
 .layout { display: grid; gap: var(--s-8); grid-template-columns: minmax(0, 1fr); }
 .main { display: grid; gap: var(--s-8); align-content: start; min-width: 0; }
 .aside { display: none; }
-.teaserInline { display: block; }
+.teaserInline { display: grid; gap: var(--s-3); }
 @media (min-width: 1024px) {
   .layout { grid-template-columns: minmax(0, 1fr) 340px; gap: var(--s-10); align-items: start; }
   .aside { display: grid; gap: var(--s-6); position: sticky; top: var(--s-8); }

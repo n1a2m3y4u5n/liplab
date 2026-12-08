@@ -23,6 +23,7 @@ const ROUTES: [path: string, heading: RegExp][] = [
   ['/practice/speak/S1', /./],
   ['/practice/speak/S3', /길이와 박자/],
   ['/practice/speak/S4', /모음 만들기/],
+  ['/cards/place', /자리 고르기/],
   ['/practice/situations/hospital', /./],
   ['/practice/review', /./],
   ['/records', /./],
