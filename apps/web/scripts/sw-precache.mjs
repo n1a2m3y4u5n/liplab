@@ -17,7 +17,8 @@ const files = [];
 // fonts are many small unicode-range subsets: precache only the ones the browser asks for (cache-first at runtime)
 const list = files.filter((f) => !SKIP.test(f) && !/\.woff2?$/.test(f) && f !== '/index.html').sort();
 const version = createHash('sha256').update(list.join('\n')).digest('hex').slice(0, 12);
-writeFileSync(join(dist, 'sw-precache.json'), JSON.stringify({ version, files: ['/', ...list] }));
+const fonts = files.filter((f) => /\.woff2?$/.test(f)).sort();
+writeFileSync(join(dist, 'sw-precache.json'), JSON.stringify({ version, files: ['/', ...list], fonts }));
 // stamp the version into sw.js so every build with different assets installs a new worker
 const swPath = join(dist, 'sw.js');
 writeFileSync(swPath, readFileSync(swPath, 'utf8').replace('__PRECACHE_VERSION__', version));

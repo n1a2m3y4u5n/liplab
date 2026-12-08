@@ -25,7 +25,41 @@ jobs:
         run: npm run lint -w apps/web
       - name: typecheck + unit tests
         run: npm run check -w apps/web
-      - name: build
+      - name: adaptive engine (shared vectors with the API)
+        run: npm run test:engine
+      - name: build (+ precache manifest, size budget)
         run: npm run build -w apps/web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: apps/web/dist
+          retention-days: 3
+
+  e2e:
+    needs: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: apps/web/dist
+      - name: install chromium
+        working-directory: apps/web
+        run: npx playwright install --with-deps chromium
+      - name: playwright (phone + desktop, against the production build)
+        run: npm run e2e -w apps/web
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: apps/web/test-results
+          retention-days: 7
 
   # api job is added when apps/api lands (pytest on Python 3.12)

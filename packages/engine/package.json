@@ -1,0 +1,21 @@
+{
+  "name": "@liplab/engine",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "LIPLAB adaptive learning engine (pure TypeScript port of apps/api adaptive/engine, locked to shared vectors)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run test"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "~7.0.2",
+    "vitest": "^3.2.7"
+  }
+}

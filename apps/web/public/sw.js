@@ -33,6 +33,40 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// The first visit runs before this worker controls the page, so the Pretendard subsets it downloaded never passed
+// through the fetch handler. The page posts those URLs once the worker takes control (main.tsx) and they're cached
+// here, so Korean text keeps the brand font offline.
+// 'warm-all' (sent only when the connection isn't metered/save-data) tops up every Pretendard unicode-range subset
+// (~3 MB) in the background, a few at a time, so screens with characters never seen online still render offline.
+async function topUpFonts() {
+  const res = await fetch('/sw-precache.json', { cache: 'no-store' });
+  const { fonts = [] } = await res.json();
+  const cache = await caches.open(FONTS);
+  const have = new Set((await cache.keys()).map((r) => new URL(r.url).pathname));
+  const missing = fonts.filter((f) => !have.has(f));
+  for (let i = 0; i < missing.length; i += 4) {
+    await Promise.all(missing.slice(i, i + 4).map((f) => cache.add(f).catch(() => undefined)));
+  }
+}
+
+self.addEventListener('message', (event) => {
+  const data = event.data;
+  if (data && data.type === 'warm-all') {
+    event.waitUntil(topUpFonts().catch(() => undefined));
+    return;
+  }
+  if (!data || data.type !== 'warm' || !Array.isArray(data.urls)) return;
+  const urls = data.urls.filter((u) => {
+    try {
+      const url = new URL(u, self.location.origin);
+      return url.origin === self.location.origin && /\.woff2?$/.test(url.pathname);
+    } catch {
+      return false;
+    }
+  });
+  event.waitUntil(caches.open(FONTS).then((c) => Promise.all(urls.map((u) => c.match(u).then((hit) => hit || c.add(u).catch(() => undefined))))));
+});
+
 const isStatic = (url) => url.pathname.startsWith('/assets/') || /\.(woff2?|png|svg|webmanifest|json)$/.test(url.pathname);
 
 self.addEventListener('fetch', (event) => {
