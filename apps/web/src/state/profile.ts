@@ -8,6 +8,9 @@ export type Memory = 'yes' | 'some' | 'little';
 export type Reading = 'fluent' | 'slow' | 'not-yet';
 export type Goal = 'family' | 'phone' | 'meeting' | 'noise' | 'public' | 'speaking' | 'music' | 'just';
 export type Band = 0 | 1 | 2 | 3 | 4;
+/** How sound reaches the ear during the check. Streaming straight to a HA/CI runs the processor's noise reduction. */
+export type ListenRoute = 'speaker' | 'ha-stream' | 'ci-stream' | 'wired' | 'external' | 'unknown';
+export const isStreamRoute = (r: ListenRoute | null) => r === 'ha-stream' || r === 'ci-stream';
 
 export type Profile = {
   onboarded: boolean;
@@ -26,6 +29,7 @@ export type Profile = {
   minutes: 5 | 10 | 15;
   check: {
     doneAt: string | null;
+    route: ListenRoute | null; // listening route chosen on the first check screen; comfortable gain is keyed by it
     detected: number | null; // Ling-6 detected (0..6)
     discrimination: number | null; // 0..1
     words: number | null; // 0..1
@@ -49,7 +53,7 @@ export const initialProfile: Profile = {
   isChild: false,
   goals: [],
   minutes: 10,
-  check: { doneAt: null, detected: null, discrimination: null, words: null, dinSrt: null },
+  check: { doneAt: null, route: null, detected: null, discrimination: null, words: null, dinSrt: null },
   band: null,
 };
 
@@ -76,5 +80,7 @@ export function estimateBand(p: Profile): Band {
   else if ((c.words ?? 0) < 0.5) fromCheck = 2;
   else if ((c.words ?? 0) < 0.8) fromCheck = 3;
   else fromCheck = 4;
+  // dinSrt is deliberately not an input: it never raises the band. With a direct-streaming route
+  // (isStreamRoute) the processor's noise reduction distorts speech-in-noise, so it is shown as 참고용 only.
   return Math.min(fromCheck, prior) as Band;
 }

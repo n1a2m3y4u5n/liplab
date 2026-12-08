@@ -26,6 +26,10 @@ const ROUTES: [path: string, heading: RegExp][] = [
   ['/records/map', /./],
   ['/records/notes', /./],
   ['/records/report', /./],
+  ['/welcome', /소리가 보이는/],
+  ['/onboarding/1', /./],
+  ['/check/0', /./],
+  ['/start', /./],
   ['/lab/listen-test', /듣기 확인 키트/],
   ['/this-does-not-exist', /없는 화면/],
 ];

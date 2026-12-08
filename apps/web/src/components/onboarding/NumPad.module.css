@@ -1,0 +1,15 @@
+.pad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+.key {
+  display: grid; place-items: center; min-height: 64px; border: 0; border-radius: var(--r-md);
+  background: var(--surface); color: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--hairline-strong), 0 2px 0 var(--hairline-strong);
+  font-size: var(--fs-2xl); font-weight: var(--fw-bold); line-height: 1;
+  transition: background var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
+}
+@media (min-width: 600px) { .key { min-height: 72px; } }
+@media (hover: hover) { .key:not(:disabled):hover { box-shadow: 0 0 0 2px var(--ink), 0 2px 0 var(--ink); } }
+.key[data-kind='fn'] { background: var(--paper-2); box-shadow: none; color: var(--ink-2); }
+.key[data-kind='ok'] { background: var(--action); color: var(--on-action); box-shadow: none; }
+.key[data-kind='ok']:disabled { background: var(--paper-2); color: var(--ink-3); }
+.key:disabled { cursor: default; }
+.key:not([data-kind]):disabled { opacity: 0.5; }

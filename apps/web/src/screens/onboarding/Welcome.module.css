@@ -1,0 +1,112 @@
+.page { min-height: 100dvh; background: var(--paper); }
+.top {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
+  max-width: 1280px; margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + var(--s-3)) var(--gutter) var(--s-2);
+}
+.account {
+  display: inline-flex; align-items: center; min-height: var(--touch); padding: 0 var(--s-3); margin-right: calc(var(--s-3) * -1);
+  border-radius: var(--r-sm); color: var(--ink-2); font-size: var(--fs-sm); font-weight: var(--fw-semibold); text-decoration: none;
+}
+@media (hover: hover) { .account:hover { color: var(--ink); text-decoration: underline; } }
+
+.main {
+  max-width: 1280px; margin: 0 auto;
+  padding: var(--s-4) var(--gutter) calc(env(safe-area-inset-bottom) + var(--s-8));
+  display: grid; gap: var(--s-8); grid-template-columns: minmax(0, 1fr);
+}
+
+/* intro */
+.intro { display: grid; gap: var(--s-4); }
+.title { font-size: var(--fs-3xl); line-height: 1.12; letter-spacing: -0.035em; font-weight: var(--fw-bold); }
+.lede { font-size: var(--fs-md); color: var(--ink-2); max-width: 30em; }
+
+/* specimen: a real sound, drawn */
+.specWrap { padding-top: var(--s-6); }
+.specimen {
+  position: relative; display: grid; gap: var(--s-4);
+  padding: var(--s-4) var(--s-4) var(--s-5);
+  border-radius: var(--r-xl); background: var(--surface); box-shadow: 0 0 0 1px var(--hairline);
+  transition: box-shadow var(--dur-quick) var(--ease-out);
+}
+.specimen[data-playing] { box-shadow: 0 0 0 2px var(--iris); }
+.specHead { display: flex; align-items: flex-end; justify-content: space-between; margin-top: calc(var(--s-10) * -1); }
+.waveWell {
+  padding: var(--s-3) var(--s-2); border-radius: var(--r-md);
+  background: linear-gradient(var(--hairline), var(--hairline)) center / 100% 1px no-repeat, var(--surface-2);
+}
+.ruler { display: grid; gap: var(--s-2); }
+.rulerTicks { position: relative; height: 24px; border-top: 1px solid var(--hairline-strong); }
+.rulerTicks span { position: absolute; top: 0; width: 1px; height: 6px; background: var(--ink-3); }
+.rulerTicks em { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+.rulerTicks b { position: absolute; right: 0; top: -18px; font-size: 10.5px; font-weight: var(--fw-regular); color: var(--ink-3); }
+.bands { display: flex; gap: 2px; }
+.bands > div { display: grid; gap: 4px; min-width: 0; }
+.bands i { display: block; height: 4px; border-radius: 2px; }
+.bands [data-b='low'] i { background: var(--coral); }
+.bands [data-b='mid'] i { background: var(--saffron); }
+.bands [data-b='high'] i { background: var(--iris); }
+.bands span { font-size: var(--fs-xs); color: var(--ink-2); font-weight: var(--fw-medium); white-space: nowrap; }
+.caption { display: grid; gap: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--hairline); }
+.caption p { font-size: var(--fs-sm); color: var(--ink-2); }
+.caption b { color: var(--ink); font-weight: var(--fw-semibold); }
+.specActions { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }
+.play {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  min-height: var(--touch); padding: 0 var(--s-5) 0 var(--s-4); border: 0; border-radius: var(--r-md);
+  background: var(--ink); color: var(--paper); font-size: var(--fs-sm); font-weight: var(--fw-bold);
+}
+.play:disabled { background: var(--paper-2); color: var(--ink-3); cursor: progress; }
+.voice { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-xs); color: var(--ink-3); }
+
+/* promise: what it is / isn't */
+.promise { display: grid; gap: var(--s-5); }
+.promise h2 { font-size: var(--fs-md); font-weight: var(--fw-bold); padding-bottom: var(--s-2); border-bottom: 1px solid var(--hairline-strong); }
+.promise ul { list-style: none; margin: 0; padding: 0; }
+.promise li {
+  display: flex; align-items: baseline; gap: var(--s-2); padding: var(--s-2) 0;
+  border-bottom: 1px solid var(--hairline); color: var(--ink);
+}
+.promise li svg { flex: none; position: relative; top: 3px; color: var(--ink-2); }
+.promise > div:last-child li { color: var(--ink-2); }
+
+/* call to action */
+.cta { display: grid; gap: var(--s-2); }
+.ask { font-size: var(--fs-lg); font-weight: var(--fw-bold); letter-spacing: -0.01em; }
+.meta { font-size: var(--fs-sm); color: var(--ink-2); margin-bottom: var(--s-2); }
+.meta  :global(.mono) { color: var(--ink); }
+.go {
+  display: flex; align-items: center; justify-content: center; gap: var(--s-2);
+  min-height: var(--touch-primary); padding: 0 var(--s-6); border-radius: var(--r-md);
+  background: var(--action); color: var(--on-action); font-size: var(--fs-md); font-weight: var(--fw-bold); text-decoration: none;
+  transition: transform var(--dur-press) var(--ease-out), background var(--dur-quick) var(--ease-out);
+}
+@media (hover: hover) { .go:hover { background: var(--action-hover); } }
+.go:active { transform: scale(0.98); background: var(--action-press); }
+.local { font-size: var(--fs-xs); color: var(--ink-3); margin-top: var(--s-1); }
+
+@media (min-width: 600px) {
+  .title { font-size: var(--fs-4xl); }
+  .promise { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6); }
+  .cta { max-width: 460px; }
+}
+
+/* desk: words left, the sound right */
+@media (min-width: 1024px) {
+  .main {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-areas: 'intro spec' 'promise spec' 'cta spec';
+    column-gap: var(--s-16); row-gap: var(--s-8);
+    align-items: start; padding-top: var(--s-12);
+  }
+  .intro { grid-area: intro; }
+  .promise { grid-area: promise; grid-template-columns: 1fr; gap: var(--s-5); }
+  .cta { grid-area: cta; }
+  .specWrap { grid-area: spec; padding-top: var(--s-16); position: sticky; top: var(--s-8); }
+  .specimen { padding: var(--s-6) var(--s-8) var(--s-6); gap: var(--s-5); }
+  .specHead { margin-top: calc(var(--s-16) * -1 + var(--s-2)); }
+  .waveWell { padding: var(--s-5) var(--s-4); }
+}
+@media (min-width: 1280px) {
+  .promise { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

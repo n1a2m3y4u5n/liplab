@@ -1,0 +1,17 @@
+.wave { display: flex; align-items: center; justify-content: center; gap: 3px; width: 100%; }
+.wave span {
+  flex: 1 1 0; max-width: 6px; min-width: 1px;
+  height: calc(var(--h) * 100%);
+  border-radius: 3px;
+  background: var(--saffron);
+  transform: scaleY(var(--boost, 1));
+  transition: opacity var(--dur-quick) var(--ease-out), transform 90ms linear;
+}
+.wave span[data-band='low'] { background: var(--coral); }
+.wave span[data-band='high'] { background: var(--iris); }
+/* while playing: what's still ahead is quiet, the playhead is ink */
+.wave[data-live] span { opacity: 0.28; }
+.wave[data-live] span[data-on='1'] { opacity: 1; }
+.wave[data-live] span[data-on='head'] { opacity: 1; background: var(--ink); }
+.wave[data-empty] span { background: var(--hairline-strong); }
+.wave[data-trace][data-live] span:not([data-on='1']):not([data-on='head']) { opacity: 0; }

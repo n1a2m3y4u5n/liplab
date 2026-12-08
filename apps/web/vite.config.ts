@@ -10,12 +10,23 @@ import path from 'node:path';
  */
 function devSound(): Plugin {
   const dir = process.env.LIPLAB_DEV_SOUND_DIR || 'D:/work/liplab-old/backend/data/sound/clips';
+  // Maskers for the sound check (digits-in-noise): /dev-sound/noise/ssn.ogg (speech-shaped noise), babble.
+  const noiseDir = path.join(dir, '..', 'noise');
   return {
     name: 'liplab-dev-sound',
     apply: 'serve',
     configureServer(server) {
       server.middlewares.use('/dev-sound', (req, res, next) => {
-        const name = path.basename((req.url || '').split('?')[0]);
+        const url = (req.url || '').split('?')[0];
+        const noise = /^\/noise\/(ssn|babble)\.(ogg|m4a)$/.exec(url);
+        if (noise) {
+          const file = path.join(noiseDir, `${noise[1]}.${noise[2]}`);
+          if (!fs.existsSync(file)) { res.statusCode = 404; return res.end(); }
+          res.setHeader('Content-Type', noise[2] === 'ogg' ? 'audio/ogg' : 'audio/mp4');
+          res.setHeader('Cache-Control', 'max-age=3600');
+          return fs.createReadStream(file).pipe(res);
+        }
+        const name = path.basename(url);
         if (!/^[0-9a-f]{16}\.(ogg|m4a)$/.test(name)) return next();
         const file = path.join(dir, name);
         if (!fs.existsSync(file)) { res.statusCode = 404; return res.end(); }
