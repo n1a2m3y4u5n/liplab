@@ -12,7 +12,7 @@ import { PHONEMES } from '../data/phonemes';
 import { keepGroups } from '../lib/text';
 import { SEGMENT_LABEL, todayPlan, type Plan, type Segment } from '../session/plan';
 import { useCards } from '../state/cards';
-import { dayLabel, listeningOnly, phonemeMastery, summarize, thisWeek, usePractice, type SessionLog } from '../state/practice';
+import { dayLabel, listeningOnly, phonemeMastery, startOfDay, summarize, thisWeek, usePractice, type SessionLog } from '../state/practice';
 import { hearingLine, useProfile } from '../state/profile';
 import { SITUATIONS, dueInfo, lastFor, suggestedSituation, useRealLife } from '../state/reallife';
 import css from './Home.module.css';
@@ -44,10 +44,26 @@ function PlanTicks({ plan }: { plan: Plan }) {
         {segs.map((k) => (
           <li key={k} data-k={k}><i aria-hidden />{SEGMENT_LABEL[k]} <span className="mono">{plan.counts[k]}</span></li>
         ))}
-        <li className={css.planUnit}>문항 · 약 <span className="mono">{plan.minutes}</span>분</li>
+        <li className={css.planUnit}>= <span className="mono">{plan.items}</span>문항, 약 <span className="mono">{plan.minutes}</span>분</li>
       </ol>
     </div>
   );
+}
+
+/**
+ * After the first session the greeting says where things stand, as facts and never as pressure (critique r2 P2):
+ * the card title and the frequency strip already name today's sounds.
+ */
+function Hello({ f, sessions }: { f: string; sessions: SessionLog[] }) {
+  const now = Date.now();
+  const last = Math.max(...listeningOnly(sessions).map((s) => s.startedAt));
+  const gap = Math.round((startOfDay(now) - startOfDay(last)) / 86_400_000);
+  if (gap <= 0) return <><em>{f}</em>, 오늘 한 번 더 해요</>;
+  if (gap === 1) {
+    const nth = thisWeek(sessions, now).filter((d) => !d.today && (d.minutes ?? 0) > 0).length + 1;
+    return nth === 1 ? <>어제에 이어 <em>{f}</em>, 이번 주 첫날이에요</> : <>어제에 이어 <em>{f}</em>, 이번 주 <span className="num">{nth}</span>일째예요</>;
+  }
+  return <><span className="num">{gap}</span>일 만에 <em>{f}</em> 이어서 해요</>;
 }
 
 function TodayCard({ plan, enter }: { plan: Plan; enter: ReturnType<typeof useEnter> }) {
@@ -82,8 +98,8 @@ function EyesFirstCard({ enter }: { enter: ReturnType<typeof useEnter> }) {
   );
 }
 
-function Week({ sessions, goalMin, enter }: { sessions: SessionLog[]; goalMin: number; enter: ReturnType<typeof useEnter> }) {
-  const days = thisWeek(sessions, Date.now());
+function Week({ sessions, goalMin, since, enter }: { sessions: SessionLog[]; goalMin: number; since: number; enter: ReturnType<typeof useEnter> }) {
+  const days = thisWeek(sessions, Date.now(), since);
   const done = days.filter((d) => (d.minutes ?? 0) > 0).length;
   return (
     <motion.section className={css.block} aria-labelledby="week-title" {...enter(2)}>
@@ -97,9 +113,9 @@ function Week({ sessions, goalMin, enter }: { sessions: SessionLog[]; goalMin: n
           const fill = d.minutes ? Math.min(1, d.minutes / goalMin) : 0;
           return (
             <li key={d.label} data-state={state} data-today={d.today || undefined}>
-              <span className={`${css.val} mono`} aria-hidden>{d.minutes ? <>{d.minutes}<small>분</small></> : d.minutes === 0 ? '–' : ''}</span>
+              <span className={`${css.val} mono`} aria-hidden>{d.minutes ? <>{d.minutes}<small>분</small></> : d.minutes === 0 && !d.today ? '–' : ''}</span>
               <span className={css.track} aria-hidden><i style={{ height: `${Math.max(fill, d.minutes ? 0.12 : 0) * 100}%` }} /></span>
-              <span className={css.dayLabel}>{d.label}<span className="visually-hidden">{d.minutes ? ` ${d.minutes}분 연습` : d.minutes === 0 ? ' 쉼' : ' 아직'}{d.today ? ', 오늘' : ''}</span></span>
+              <span className={css.dayLabel}>{d.label}<span className="visually-hidden">{d.minutes ? ` ${d.minutes}분 연습` : d.minutes === 0 && !d.today ? ' 쉼' : d.before ? ' 시작 전' : ' 아직'}{d.today ? ', 오늘' : ''}</span></span>
             </li>
           );
         })}
@@ -136,8 +152,7 @@ function RealLifeRow() {
         to="/reallife"
         icon={<NotePencil size={22} aria-hidden />}
         title="실생활 체크"
-        value={<span className="mono">1분</span>}
-        description={entries.length ? `${SITUATIONS[s].where} 요즘 어땠는지 적어 두기` : '앱 밖에서 어떤지 처음 한 번 적어 두기'}
+        description={entries.length ? `1분이면 돼요. ${SITUATIONS[s].where} 요즘 어땠는지 적어 두기` : '1분이면 돼요. 앱 밖에서 어떤지 처음 한 번 적어 두기'}
       />
     </Rows>
   );
@@ -235,6 +250,9 @@ export function Home() {
   const focus = mapFocus(plan.step.focus);
   const heard = listeningOnly(sessions).length > 0;
   const date = new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
+  const f = keepGroups(plan.step.focus.replaceAll('·', ' · '));
+  // the week starts at onboarding (or, for older profiles, the first session)
+  const since = profile.onboardedAt ?? (sessions.length ? Math.min(...sessions.map((s) => s.startedAt)) : Date.now());
 
   return (
     <div className={css.page}>
@@ -243,7 +261,7 @@ export function Home() {
         <div>
           <p className={css.date}>{date}</p>
           <h1 className={css.hello}>
-            {!plan.listening ? '오늘은 보이는 도구부터 써요' : plan.first ? <>첫 연습은 <em>{keepGroups(plan.step.focus.replaceAll('·', ' · '))}</em>부터 해요</> : <>오늘은 <em>{keepGroups(plan.step.focus.replaceAll('·', ' · '))}</em> 이어서 해요</>}
+            {!plan.listening ? '오늘은 보이는 도구부터 써요' : plan.first ? <>첫 연습은 <em>{f}</em>부터 해요</> : <Hello f={f} sessions={sessions} />}
           </h1>
         </div>
       </motion.header>
@@ -261,7 +279,7 @@ export function Home() {
         </div>
         <div className={css.colSide}>
           {/* the week gauge counts listening minutes against the goal: not an eyes-first learner's yardstick */}
-          {plan.listening && <Week sessions={sessions} goalMin={profile.minutes} enter={enter} />}
+          {plan.listening && <Week since={since} sessions={sessions} goalMin={profile.minutes} enter={enter} />}
           {plan.listening && <CardShortcut enter={enter} />}
         </div>
       </div>

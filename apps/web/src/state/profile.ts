@@ -27,6 +27,8 @@ export type Profile = {
   isChild: boolean;
   goals: Goal[];
   minutes: 5 | 10 | 15;
+  /** when onboarding finished (ms); the home week leaves days before it blank */
+  onboardedAt?: number;
   check: {
     doneAt: string | null;
     route: ListenRoute | null; // listening route chosen on the first check screen; comfortable gain is keyed by it

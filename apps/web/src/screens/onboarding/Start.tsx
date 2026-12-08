@@ -167,7 +167,7 @@ export function Start() {
   const [dokaState, setDokaState] = useState<'cheer' | 'idle'>('cheer');
 
   useEffect(() => {
-    profileStore.set((s) => ({ onboarded: true, band: s.band ?? estimateBand(s) }));
+    profileStore.set((s) => ({ onboarded: true, onboardedAt: s.onboardedAt ?? Date.now(), band: s.band ?? estimateBand(s) }));
     const t = window.setTimeout(() => setDokaState('idle'), 900);
     return () => window.clearTimeout(t);
   }, []);

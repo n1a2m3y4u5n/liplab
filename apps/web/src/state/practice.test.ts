@@ -105,6 +105,12 @@ describe('calendar', () => {
   it('counts a short session as a practice day', () => {
     expect(thisWeek([S({ startedAt: wed - 60_000, endedAt: wed - 40_000 })], wed)[2]!.minutes).toBe(1);
   });
+  it('leaves the days before the learner started blank, not as rest days', () => {
+    const w = thisWeek([], wed, wed);
+    expect(w.slice(0, 2).map((d) => [d.minutes, d.before])).toEqual([[null, true], [null, true]]);
+    expect(w[2]!.minutes).toBe(0); // today counts from the first day on
+    expect(thisWeek([], wed)[0]!.minutes).toBe(0); // without a start, past days are rest days as before
+  });
   it('labels relative days', () => {
     expect(dayLabel(wed, wed)).toBe('오늘');
     expect(dayLabel(wed - 86_400_000, wed)).toBe('어제');

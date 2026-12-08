@@ -143,7 +143,7 @@ export function phonemeMastery(sessions: SessionLog[]): Record<string, PhonemeMa
 
 // ── Calendar ──────────────────────────────────────────────────────────────────────────────
 const DAY = 86_400_000;
-const startOfDay = (t: number) => {
+export const startOfDay = (t: number) => {
   const d = new Date(t);
   return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 };
@@ -155,16 +155,21 @@ export function weekStart(now: number): number {
 }
 
 export const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'] as const;
-export type WeekDay = { label: (typeof WEEKDAYS)[number]; minutes: number | null; today: boolean };
+export type WeekDay = { label: (typeof WEEKDAYS)[number]; minutes: number | null; today: boolean; before?: true };
 
-/** Minutes practised per day this week (Mon..Sun). `null` = a day still ahead. */
-export function thisWeek(sessions: SessionLog[], now: number): WeekDay[] {
+/**
+ * Minutes practised per day this week (Mon..Sun). `null` = a day still ahead, or (with `since`) a day before the
+ * learner started: blank like the days ahead, never a rest day.
+ */
+export function thisWeek(sessions: SessionLog[], now: number, since?: number): WeekDay[] {
   const mon = weekStart(now);
   const today = Math.floor((startOfDay(now) - mon) / DAY);
+  const first = since === undefined ? -Infinity : startOfDay(since);
   return WEEKDAYS.map((label, i) => {
     const from = mon + i * DAY;
     const to = from + DAY;
     if (i > today) return { label, minutes: null, today: false };
+    if (from < first) return { label, minutes: null, today: false, before: true };
     const that = sessions.filter((s) => s.startedAt >= from && s.startedAt < to);
     const ms = that.reduce((a, s) => a + Math.max(0, s.endedAt - s.startedAt), 0);
     // any finished session makes it a practice day, even a short one (rounds up to 1 minute)
