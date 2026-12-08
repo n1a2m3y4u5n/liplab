@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { m as motion } from 'motion/react';
 import { CaretRight, Equals, NotEquals, Play } from '@phosphor-icons/react';
@@ -11,7 +11,10 @@ import { MouthFront, MouthSide } from '../../components/lips/Face';
 import { LipStage, Meters, SyllableRuler, useLipClock } from '../../components/lips/Stage';
 import { Transport, useClockTracks, type Speed } from '../../components/lips/Transport';
 import { stillParams } from '../../components/lips/tracks';
+import { useFaceView, type FaceMode } from '../../components/lips/faceView';
+import type { Camera3D } from '../../components/lips/Face3D';
 import { DevHeadToggle } from '../../components/lips/DevHead';
+import { Segmented } from '../../components/ui/Segmented';
 import { Button, ButtonLink } from '../../components/ui/Button';
 import { ChoiceList } from '../../components/ui/ChoiceList';
 import { PageHead } from '../../components/ui/PageHead';
@@ -76,10 +79,21 @@ function LessonList({ current, progress, wide = false }: { current?: string; pro
   );
 }
 
+const FACES: { value: FaceMode; label: ReactNode; aria: string }[] = [
+  { value: '2d', label: '그림', aria: '그림' },
+  { value: '3d', label: <>3D 얼굴<small className={css.preTag}>미리보기</small></>, aria: '3D 얼굴 미리보기' },
+];
+const CAMERAS: { value: Camera3D; label: string; aria: string }[] = [
+  { value: 'front', label: '앞', aria: '앞에서 보기' },
+  { value: 'side', label: '옆', aria: '옆에서 보기' },
+  { value: 'mouth', label: '입 가까이', aria: '입 가까이 보기' },
+];
+
 /** The talking mouth: one word at a time, front and side, live meters, the syllable ruler and the transport. */
-function Viewer({ l, word, setWord, cue }: { l: LipLesson; word: string; setWord: (w: string) => void; cue: number }) {
+function Viewer({ l, word, setWord, cue, asked }: { l: LipLesson; word: string; setWord: (w: string) => void; cue: number; asked: { face: string | null; cam: string | null } }) {
   const calm = useCalm();
   const content = LIP_CONTENT[l.id]!;
+  const [view, setView] = useFaceView(asked);
   const { clock, playing, looping } = useLipClock('viewer');
   const [speed, setSpeed] = useState<Speed>(calm ? 0.5 : 1);
   const [track] = useClockTracks(clock, [word], speed);
@@ -94,7 +108,7 @@ function Viewer({ l, word, setWord, cue }: { l: LipLesson; word: string; setWord
     <section className={`${page.card} ${css.viewer}`} aria-labelledby="viewer-h" id="viewer">
       <div className={css.sectionHead}>
         <h2 id="viewer-h">말하는 입</h2>
-        <span className={page.badge} data-tone="quiet">엔진이 그린 2D 입 · 소리 없음</span>
+        <span className={page.badge} data-tone="quiet">{view.face === '3d' ? '엔진이 움직이는 3D 얼굴 · 소리 없음' : '엔진이 그린 2D 입 · 소리 없음'}</span>
       </div>
       <ChoiceList
         name="lips-word"
@@ -108,10 +122,27 @@ function Viewer({ l, word, setWord, cue }: { l: LipLesson; word: string; setWord
           setAsk((n) => n + 1);
         }}
       />
+      <div className={css.faceBar}>
+        <div className={css.faceMode}>
+          <Segmented label="입을 보는 방식" value={view.face} options={FACES} onChange={(face) => setView({ face })} />
+        </div>
+        {view.face === '3d' && (
+          <div className={css.faceCam}>
+            <Segmented label="3D 얼굴을 보는 방향" value={view.camera} options={CAMERAS} onChange={(camera) => setView({ camera })} />
+          </div>
+        )}
+      </div>
+      {view.face === '3d' && (
+        <p className={css.faceNote}>
+          3D 얼굴은 <b>미리보기</b>예요. 사람이 읽기 쉬운지 확인하는 실험을 마치기 전이라, 입모양은 그림을 기준으로 익혀 주세요.
+        </p>
+      )}
       <LipStage
         clock={clock}
         track={track!}
-        label={`‘${word}’를 말하는 입, 앞모습과 옆모습`}
+        label={view.face === '3d' ? `‘${word}’를 말하는 3D 얼굴` : `‘${word}’를 말하는 입, 앞모습과 옆모습`}
+        face={view.face}
+        camera={view.camera}
         meters
         tapToPlay={() => {
           if (!clock.playing) played();
@@ -291,7 +322,7 @@ function Lesson({ l, progress }: { l: LipLesson; progress: Record<LessonId, Less
         <div className={css.main}>
           {l.limit && <p className={`${css.limit} sq`}>{l.limit}</p>}
           <motion.div ref={viewer} className={css.anchor} {...enter(1, calm)}>
-            <Viewer l={l} word={word} setWord={setWord} cue={cue} />
+            <Viewer l={l} word={word} setWord={setWord} cue={cue} asked={{ face: params.get('face'), cam: params.get('cam') }} />
           </motion.div>
           {/* watch, then practise; the still shapes and the comparison below are there to study */}
           <motion.div {...enter(2, calm)}><PracticeCta l={l} p={progress[l.id as LessonId]} /></motion.div>

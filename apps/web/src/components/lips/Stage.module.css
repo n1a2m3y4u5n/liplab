@@ -8,6 +8,8 @@
 .views { display: grid; grid-template-columns: minmax(0, 220fr) minmax(0, 108fr); gap: var(--s-2); align-items: stretch; }
 .views[data-tap] { cursor: pointer; }
 .stage[data-view='front'] .views { grid-template-columns: minmax(0, 1fr); }
+.stage[data-face='3d'] .views { grid-template-columns: minmax(0, 1fr); }
+.note3d { font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.5; }
 @media (max-width: 599px) {
   .stage[data-narrow='front'] { padding: var(--s-2); gap: var(--s-2); }
   .stage[data-narrow='front'] .views { grid-template-columns: minmax(0, 1fr); }

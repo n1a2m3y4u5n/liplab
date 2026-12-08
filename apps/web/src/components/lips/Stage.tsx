@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { emptyParams, evaluate, syllableAt, type Track } from '@liplab/avatar-motion';
 import { posture, type MouthParams } from '../../lips/geometry';
+import { useCalm } from '../ui/useCalm';
 import { LipClock } from './clock';
 import { MouthFront, MouthSide, type FaceHandle } from './Face';
+import { Face3D, hasWebGL, type Camera3D } from './Face3D';
 import { segmentAt, segmentJamo, segmentNote, syllableMoment } from './tracks';
 import css from './Stage.module.css';
 
@@ -48,13 +50,20 @@ type StageProps = {
   children?: ReactNode;
   /** a click on the picture plays / pauses (pointer convenience; the keyboard path is the play button) */
   tapToPlay?: () => void;
+  /** the drawing (default) or the procedural 3D head (미리보기), with its camera */
+  face?: '2d' | '3d';
+  camera?: Camera3D;
 };
 
 /**
  * One mouth on a clock: every frame evaluates the track and redraws both views through their handles. Captions and
  * meters change only when what they show changes (syllable, segment, meter step), never with a React render.
  */
-export function LipStage({ clock, track, label, view = 'both', size = 'lg', caption = 'full', meters = false, hideWord = false, tag, narrowFront = false, children, tapToPlay }: StageProps) {
+export function LipStage({ clock, track, label, view = 'both', size = 'lg', caption = 'full', meters = false, hideWord = false, tag, narrowFront = false, children, tapToPlay, face = '2d', camera = 'front' }: StageProps) {
+  const calm = useCalm();
+  // 3D needs WebGL; without it (or if the context is lost) the drawing comes back with a short note
+  const [can3d, setCan3d] = useState(true);
+  const show3d = face === '3d' && can3d && hasWebGL();
   const front = useRef<FaceHandle>(null);
   const side = useRef<FaceHandle>(null);
   const root = useRef<HTMLElement>(null);
@@ -119,22 +128,30 @@ export function LipStage({ clock, track, label, view = 'both', size = 'lg', capt
       off();
       unobserve();
     };
-  }, [clock, track, caption, meters]);
+    // show3d: the drawing remounts when the learner comes back to it and needs this frame drawn
+  }, [clock, track, caption, meters, show3d]);
 
   return (
-    <figure ref={root} className={css.stage} data-size={size} data-view={view} data-narrow={narrowFront ? 'front' : undefined} aria-label={label}>
+    <figure ref={root} className={css.stage} data-size={size} data-view={view} data-narrow={narrowFront ? 'front' : undefined} data-face={show3d ? '3d' : undefined} aria-label={label}>
       {tag && <span className={css.tag}>{tag}</span>}
       <div className={css.views} onClick={tapToPlay} data-tap={tapToPlay ? '' : undefined}>
-        <div className={css.front}>
-          <MouthFront params={initial} handle={front} />
-        </div>
-        {view === 'both' && (
-          <div className={css.side}>
-            <MouthSide params={initial} handle={side} />
-            <span className={css.sideLabel} aria-hidden>옆모습</span>
-          </div>
+        {show3d ? (
+          <Face3D clock={clock} track={track} camera={camera} calm={calm} onUnavailable={() => setCan3d(false)} />
+        ) : (
+          <>
+            <div className={css.front}>
+              <MouthFront params={initial} handle={front} />
+            </div>
+            {view === 'both' && (
+              <div className={css.side}>
+                <MouthSide params={initial} handle={side} />
+                <span className={css.sideLabel} aria-hidden>옆모습</span>
+              </div>
+            )}
+          </>
         )}
       </div>
+      {face === '3d' && !show3d && <p className={css.note3d}>이 기기에서는 3D 얼굴을 그릴 수 없어서 그림으로 보여 줘요.</p>}
       {caption !== 'none' && (
         <figcaption className={css.caption}>
           {!hideWord && (
