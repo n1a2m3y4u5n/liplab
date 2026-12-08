@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m as motion } from 'motion/react';
 import { useCalm } from '../components/ui/useCalm';
 import { ProgressTicks } from '../components/ui/ProgressTicks';
 import { contrastPoint, practiceActions, practiceStore, targetPhoneme } from '../state/practice';

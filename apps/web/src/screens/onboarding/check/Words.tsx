@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m as motion } from 'motion/react';
 import { useCalm } from '../../../components/ui/useCalm';
 import { ArrowCounterClockwise, ArrowRight, Play } from '@phosphor-icons/react';
 import { PlayStatus } from '../../../components/onboarding/PlayStatus';

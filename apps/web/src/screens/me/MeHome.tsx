@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import {
   ChalkboardTeacher, CloudCheck, CreditCard, Database, Ear, Microphone, PencilSimple, SlidersHorizontal,
 } from '@phosphor-icons/react';

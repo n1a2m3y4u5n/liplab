@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { CaretRight, Equals, NotEquals, Play } from '@phosphor-icons/react';
 import { LIP_LESSONS, type LipLesson } from '../../data/curriculum';
 import { LIP_CONTENT, type LessonId } from '../../lips/content';

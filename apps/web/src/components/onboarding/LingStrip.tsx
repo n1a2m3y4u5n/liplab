@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { useCalm } from '../ui/useCalm';
 import { bandOf, BAND_LABEL } from '../../data/phonemes';
 import { LING, type LingSound } from './checkStore';

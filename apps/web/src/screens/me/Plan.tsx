@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { Check } from '@phosphor-icons/react';
 import { PageHead } from '../../components/ui/PageHead';
 import { Toggle } from '../../components/ui/Toggle';

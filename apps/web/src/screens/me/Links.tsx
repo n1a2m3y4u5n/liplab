@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { ArrowClockwise, ChalkboardTeacher, Copy, Check, UserCircle } from '@phosphor-icons/react';
 import { Button } from '../../components/ui/Button';
 import { Confirm } from '../../components/ui/Confirm';

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m as motion } from 'motion/react';
 import { useCalm } from '../../components/ui/useCalm';
 import { ArrowLeft, ArrowRight } from '@phosphor-icons/react';
 import { StepTicks } from '../../components/onboarding/StepTicks';

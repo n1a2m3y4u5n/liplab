@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from 'react-router';
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { Doka } from '../components/Doka';
 import { SoundMap, type MapChange } from '../components/SoundMap';
 import { ButtonLink } from '../components/ui/Button';

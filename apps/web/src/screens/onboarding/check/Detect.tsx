@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m as motion } from 'motion/react';
 import { useCalm } from '../../../components/ui/useCalm';
 import { ArrowRight, Ear, Pause, Play } from '@phosphor-icons/react';
 import { haptic, play, unlock } from '../../../audio/engine';

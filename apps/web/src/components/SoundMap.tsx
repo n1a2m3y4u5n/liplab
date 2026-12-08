@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { useCalm } from './ui/useCalm';
 import { PHONEMES, bandOf, BAND_LABEL, type Phoneme } from '../data/phonemes';
 import type { PhonemeMastery } from '../state/practice';

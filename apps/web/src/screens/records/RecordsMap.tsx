@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { SoundMap } from '../../components/SoundMap';
 import { PHONEMES, BAND_LABEL, bandOf } from '../../data/phonemes';

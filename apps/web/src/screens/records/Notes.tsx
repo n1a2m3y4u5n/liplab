@@ -1,5 +1,5 @@
 import { useId, useMemo, useState, type FormEvent } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m as motion, AnimatePresence } from 'motion/react';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { NotePencil, Trash } from '@phosphor-icons/react';
 import { daysBetween, fmtIso, fromIso } from '../../lib/dates';

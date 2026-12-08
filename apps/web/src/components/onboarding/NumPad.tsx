@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { useCalm } from '../ui/useCalm';
 import { Backspace, Check } from '@phosphor-icons/react';
 import css from './NumPad.module.css';

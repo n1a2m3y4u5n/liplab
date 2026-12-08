@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m as motion } from 'motion/react';
 import { ArrowsClockwise, CaretLeft, CaretRight, Sun, X } from '@phosphor-icons/react';
 import { haptic } from '../../audio/engine';
 import { Doka } from '../../components/Doka';

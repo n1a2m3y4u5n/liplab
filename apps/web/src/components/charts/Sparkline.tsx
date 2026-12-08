@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { useCalm } from '../ui/useCalm';
 import type { Band } from '../Doka';
 import { BAND_VAR, EASE, useWidth } from './useWidth';

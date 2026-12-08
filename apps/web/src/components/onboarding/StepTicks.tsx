@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m as motion } from 'motion/react';
 import { useCalm } from '../ui/useCalm';
 import css from './StepTicks.module.css';
 

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { motion, AnimatePresence } from 'motion/react';
+import { m as motion, AnimatePresence } from 'motion/react';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { ArrowClockwise, ArrowRight, Check, CaretRight } from '@phosphor-icons/react';
 import { HOSPITAL, PACKS, type Phrase, type RepairScenario } from '../../data/curriculum';

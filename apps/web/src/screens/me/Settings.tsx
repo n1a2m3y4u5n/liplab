@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m as motion } from 'motion/react';
 import { CardsThree, CircleHalf, Hand, Monitor, Moon, Rows as RowsIcon, Sparkle, Sun, Vibrate } from '@phosphor-icons/react';
 import { haptic } from '../../audio/engine';
 import { SettingsPreview } from '../../components/me/SettingsPreview';

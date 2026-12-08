@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { useCalm } from '../ui/useCalm';
 import { wilson } from '../../lib/stats';
 import { EASE, useWidth } from './useWidth';

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { motion, type Transition } from 'motion/react';
+import { m as motion, type Transition } from 'motion/react';
 import { useCalm } from './ui/useCalm';
 import { arcPath, squirclePath } from '../lib/shape';
 

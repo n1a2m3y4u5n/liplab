@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { useCalm } from '../../components/ui/useCalm';
 import { ArrowRight, Check, Minus, Play, SpeakerHigh } from '@phosphor-icons/react';
 import { Doka } from '../../components/Doka';

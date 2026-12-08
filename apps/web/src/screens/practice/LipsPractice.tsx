@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m as motion } from 'motion/react';
 import { ArrowClockwise, ArrowRight, Check, Eye, SpeakerHigh, X } from '@phosphor-icons/react';
 import { unlock, audioContext } from '../../audio/engine';
 import { haptic } from '../../lib/platform';

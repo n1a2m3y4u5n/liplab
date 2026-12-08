@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { Play } from '@phosphor-icons/react';
 import { State, retrievability, type Card } from '@liplab/engine';
 import { enter, useCalm } from '../../components/ui/useCalm';

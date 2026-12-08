@@ -1,5 +1,5 @@
 import { Link, Navigate } from 'react-router';
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { ArrowRight, CaretRight, ChatCircleText, Handshake, NotePencil, Play } from '../components/icons/lite';
 import { Doka } from '../components/Doka';
 import { SoundMap } from '../components/SoundMap';

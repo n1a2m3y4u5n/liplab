@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { keepGroups } from '../../lib/text';
 import { Link } from 'react-router';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m as motion } from 'motion/react';
 import { useCalm } from '../../components/ui/useCalm';
 import { ArrowCounterClockwise, CaretRight, Cards, ChatCircleText, Handshake, Play } from '@phosphor-icons/react';
 import { Doka } from '../../components/Doka';

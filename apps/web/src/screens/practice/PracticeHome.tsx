@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router';
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { CaretRight } from '@phosphor-icons/react';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { CONTRASTS, HOSPITAL, LIP_LESSONS, PACKS, SPEAK_UNITS, UNITS, contrastsOf } from '../../data/curriculum';

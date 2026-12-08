@@ -1,5 +1,5 @@
 import { useParams } from 'react-router';
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { Doka } from '../../components/Doka';
 import { Logo } from '../../components/Logo';
 import { EASE_OUT, useCalm } from '../../components/ui/useCalm';

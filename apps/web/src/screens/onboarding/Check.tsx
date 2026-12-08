@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type JSX } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m as motion } from 'motion/react';
 import { useCalm } from '../../components/ui/useCalm';
 import { ArrowLeft, Info } from '@phosphor-icons/react';
 import { Calibrate } from './check/Calibrate';

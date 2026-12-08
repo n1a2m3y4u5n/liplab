@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { Check, Play, SpeakerHigh } from '@phosphor-icons/react';
 import { contrastsOf, unitById, UNITS, type ContrastUnit } from '../../data/curriculum';

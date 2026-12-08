@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m as motion } from 'motion/react';
 import { useCalm } from '../ui/useCalm';
 import { ArrowRight, Check, X } from '@phosphor-icons/react';
 import { PHONEMES, BAND_LABEL, bandOf } from '../../data/phonemes';

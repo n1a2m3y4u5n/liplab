@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { useCalm } from '../ui/useCalm';
 import { fmtDot } from '../../lib/dates';
 import type { SnrPoint, Week } from '../../state/records';

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { useSearchParams } from 'react-router';
 import { Check, CloudCheck, DeviceMobile, Eye, EyeSlash } from '@phosphor-icons/react';
 import { Button } from '../../components/ui/Button';

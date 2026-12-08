@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { useCalm } from '../ui/useCalm';
 import { Play } from '@phosphor-icons/react';
 import { PHONEMES, bandOf } from '../../data/phonemes';
