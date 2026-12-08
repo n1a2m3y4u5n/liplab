@@ -3,7 +3,7 @@ import { test, expect } from './fixtures.ts';
 // Every finished screen renders a heading without errors. Areas still being built are added as they land.
 const ROUTES: [path: string, heading: RegExp][] = [
   ['/', /소리가 보이는/], // a new visitor is sent to the welcome screen
-  ['/session/today', /소리를 골라/],
+  ['/session/today', /소리가 보이는/], // not set up yet: welcome first (an onboarded learner: learner.e2e)
   ['/reallife', /어떤 상황을/],
   ['/cards', /카드/],
   ['/cards/new', /카드/],

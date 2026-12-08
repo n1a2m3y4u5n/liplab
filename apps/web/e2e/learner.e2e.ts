@@ -45,6 +45,15 @@ test('eyes-first learners see the visual tools first', async ({ page }) => {
   await expect(page.getByRole('link', { name: /듣기 연습도 5분/ })).toBeVisible();
 });
 
+test('practice needs setup first; a set-up learner goes straight in', async ({ page }) => {
+  await page.goto('/session/today');
+  await expect(page).toHaveURL(/\/welcome\?from=practice$/);
+  await expect(page.getByText('연습은 답에 맞춰 골라요. 먼저 2분만 물어볼게요')).toBeVisible();
+  await seed(page, 3);
+  await page.goto('/session/today');
+  await expect(page.locator('h1').first()).toHaveText(/소리를 골라/);
+});
+
 test('done and home read the same practice log', async ({ page }) => {
   await seed(page, 3, [session(30)]);
   await page.goto('/session/today/done');

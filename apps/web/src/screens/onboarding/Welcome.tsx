@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { m as motion } from 'motion/react';
 import { useCalm } from '../../components/ui/useCalm';
 import { ArrowRight, Check, Minus, Play, SpeakerHigh } from '@phosphor-icons/react';
@@ -83,6 +83,7 @@ function Specimen() {
 
 export function Welcome() {
   const reduce = useCalm();
+  const fromPractice = useSearchParams()[0].get('from') === 'practice'; // sent here by Session: not set up yet
   const enter = (i: number) => ({
     initial: reduce ? { opacity: 0 } : { opacity: 0, y: 12 },
     animate: { opacity: 1, y: 0 },
@@ -139,7 +140,7 @@ export function Welcome() {
         </motion.section>
 
         <motion.section ref={ctaRef} className={css.cta} {...enter(3)}>
-          <p className={css.ask}>시작하기 전에 몇 가지 물어볼게요</p>
+          <p className={css.ask}>{fromPractice ? '연습은 답에 맞춰 골라요. 먼저 2분만 물어볼게요' : '시작하기 전에 몇 가지 물어볼게요'}</p>
           <p className={css.meta}>
             질문 <span className="mono">11</span>개 · 약 <span className="mono">2</span>분 · 언제든 건너뛸 수 있어요
           </p>

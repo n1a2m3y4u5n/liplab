@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, Navigate, useNavigate } from 'react-router';
 import { AnimatePresence, m as motion } from 'motion/react';
 import { useCalm } from '../components/ui/useCalm';
 import { ProgressTicks } from '../components/ui/ProgressTicks';
@@ -160,7 +160,15 @@ function Ticks({ deck, index }: { deck: { key: string; seg: string; retest?: boo
   );
 }
 
+/** A link to /session/today can reach someone who never set up (critique r2 P2). Practice is built from their
+ *  answers, so they go to the welcome screen first, which says why in one line. */
 export function Session() {
+  const onboarded = profileStore.use((s) => s.onboarded);
+  if (!onboarded) return <Navigate to="/welcome?from=practice" replace />;
+  return <SessionRun />;
+}
+
+function SessionRun() {
   const { plan, deck } = useTodayDeck();
   const s = useSession(deck);
   const nav = useNavigate();
