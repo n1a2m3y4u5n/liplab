@@ -2,7 +2,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router';
 import { AppShell } from './components/AppShell';
 import { Home } from './screens/Home';
 import { DesignBoard } from './screens/DesignBoard';
-import { Placeholder } from './screens/Placeholder';
+import { NotFound, RouteError } from './screens/RouteError';
 import { Session } from './screens/Session';
 import { Done } from './screens/Done';
 import * as onboarding from './screens/onboarding/routes';
@@ -18,15 +18,21 @@ const areas = [onboarding, practice, cards, records, me, lab];
 
 const router = createBrowserRouter([
   {
-    element: <AppShell />,
-    children: [{ index: true, element: <Home /> }, ...areas.flatMap((a) => a.shell)],
+    // Pathless root: one calm error screen for every route (chunk load failures offline/after deploy, render errors).
+    errorElement: <RouteError />,
+    children: [
+      {
+        element: <AppShell />,
+        children: [{ index: true, element: <Home /> }, ...areas.flatMap((a) => a.shell)],
+      },
+      ...areas.flatMap((a) => a.full),
+      { path: '/session/:id', element: <Session /> },
+      { path: '/session/:id/done', element: <Done /> },
+      { path: '/reallife', lazy: async () => ({ Component: (await import('./screens/reallife/RealLife')).RealLife }) },
+      { path: '/design', element: <DesignBoard /> },
+      { path: '*', element: <NotFound /> },
+    ],
   },
-  ...areas.flatMap((a) => a.full),
-  { path: '/session/:id', element: <Session /> },
-  { path: '/session/:id/done', element: <Done /> },
-  { path: '/reallife', lazy: async () => ({ Component: (await import('./screens/reallife/RealLife')).RealLife }) },
-  { path: '/design', element: <DesignBoard /> },
-  { path: '*', element: <Placeholder title="없는 페이지" /> },
 ]);
 
 export default function App() {
