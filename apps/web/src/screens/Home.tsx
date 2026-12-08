@@ -118,7 +118,7 @@ function MapBlock({ sessions, focus, enter }: { sessions: SessionLog[]; focus: s
         <h3 id="map-title">내 소리 지도</h3>
         <Link to="/records/map" className={css.more}>자세히 <CaretRight size={16} weight="bold" aria-hidden /></Link>
       </div>
-      <SoundMap mastery={mastery} audiogram={hearingLine(audiogram)} focus={focus} />
+      <SoundMap mastery={mastery} audiogram={hearingLine(audiogram)} focus={focus} interactive="wide" />
       {sessions.length === 0 && <p className={css.mapEmpty}>연습한 소리부터 점이 채워져요. 아직은 모든 점이 비어 있어요.</p>}
     </motion.section>
   );

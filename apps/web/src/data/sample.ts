@@ -21,7 +21,7 @@ export const SAMPLE_MASTERY: Record<string, PhonemeMastery> = {
   m: { state: 'familiar', acc: 0.92, trials: 40 },
   n: { state: 'familiar', acc: 0.9, trials: 36 },
   ng: { state: 'practicing', acc: 0.78, trials: 18 },
-  o: { state: 'familiar', acc: 0.88, trials: 44 },
+  o: { state: 'familiar', acc: 0.88, trials: 44, shaky: true },
   eo: { state: 'practicing', acc: 0.69, trials: 30 },
   a: { state: 'familiar', acc: 0.97, trials: 52 },
   r: { state: 'practicing', acc: 0.74, trials: 20 },

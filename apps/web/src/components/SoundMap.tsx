@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { useCalm } from './ui/useCalm';
 import { PHONEMES, bandOf, BAND_LABEL, type Phoneme } from '../data/phonemes';
@@ -6,13 +6,21 @@ import type { PhonemeMastery } from '../state/practice';
 import css from './SoundMap.module.css';
 
 type Mastery = PhonemeMastery['state'];
+type Dot = { state: Mastery; acc: number; trials: number; shaky?: boolean };
+/** What one session did to a sound: first-try accuracy before (null = first time) and after, and whether it just became familiar. */
+export type MapChange = { from: number | null; to: number; familiar?: boolean };
 
 type Props = {
-  mastery: Record<string, { state: Mastery; acc: number; trials: number }>;
+  mastery: Record<string, Dot>;
   audiogram?: { hz: number; db: number }[];
   focus?: string[]; // labels highlighted for today
-  /** light dots up in frequency order (session complete moment) */
+  /** light every dot up in frequency order (onboarding: the map appears) */
   reveal?: boolean;
+  /**
+   * Session-complete moment (critique r2 P1-5): only these sounds light up, low to high, over --dur-moment; each arc grows
+   * from the old accuracy to the new one, with the change written beside it. Other dots are there from the start.
+   */
+  changes?: Record<string, MapChange>;
   compact?: boolean;
   caption?: boolean;
   /** controlled selection (optional). Leave undefined to let the map manage its own. */
@@ -22,6 +30,8 @@ type Props = {
   dimmed?: string[];
   /** 'large' lets the map grow taller on wide screens (records map) */
   size?: 'normal' | 'large';
+  /** false: a picture, not buttons. 'wide': buttons only when not compact (a phone home sends people to 자세히 instead) */
+  interactive?: boolean | 'wide';
 };
 
 const HZ_MIN = 180;
@@ -35,6 +45,15 @@ const BANANA_LOUD = [[8600, 38], [6000, 40], [4000, 45], [2000, 51], [1000, 55],
 const BAND_COLOR = { low: 'var(--coral)', mid: 'var(--saffron)', high: 'var(--iris)' } as const;
 const BAND_INK = { low: 'var(--coral-ink)', mid: 'var(--saffron-ink)', high: 'var(--iris-ink)' } as const;
 const STATE_LABEL: Record<Mastery, string> = { familiar: '익숙해요', practicing: '연습 중', new: '아직 안 했어요' };
+const EASE = [0.22, 1, 0.36, 1] as const;
+const NEW: Dot = { state: 'new', acc: 0, trials: 0 };
+/** a familiar sound that wobbled stays familiar but is drawn hatched (critique r2 P1-4) */
+const stateLabel = (st: Dot) => (st.state === 'familiar' && st.shaky ? '다시 다지는 중' : STATE_LABEL[st.state]);
+const pctDelta = (c: MapChange) => {
+  if (c.from === null) return '처음';
+  const d = Math.round((c.to - c.from) * 100);
+  return d === 0 ? '±0%p' : `${d > 0 ? '+' : '−'}${Math.abs(d)}%p`;
+};
 
 function smooth(points: [number, number][]): string {
   // Catmull-Rom → cubic Bézier
@@ -51,7 +70,10 @@ function smooth(points: [number, number][]): string {
   return d;
 }
 
-export function SoundMap({ mastery, audiogram, focus = [], reveal = false, compact: compactProp = false, caption = true, selected: selectedId, onSelect, dimmed, size = 'normal' }: Props) {
+export function SoundMap({
+  mastery, audiogram, focus = [], reveal = false, changes, compact: compactProp = false, caption = true,
+  selected: selectedId, onSelect, dimmed, size = 'normal', interactive = true,
+}: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(600);
   const [selInner, setSelInner] = useState<string | null>(null);
@@ -61,6 +83,9 @@ export function SoundMap({ mastery, audiogram, focus = [], reveal = false, compa
     onSelect?.(id);
   };
   const reduce = useCalm();
+  // ids are per map: two maps on one page must not share a pattern (the second would paint with the first's)
+  const uid = useId().replace(/[^\w-]/g, '');
+  const ids = { banana: `${uid}-banana`, hatch: `${uid}-hatch`, shaky: `${uid}-shaky` };
 
   useEffect(() => {
     const el = wrap.current;
@@ -71,6 +96,7 @@ export function SoundMap({ mastery, audiogram, focus = [], reveal = false, compa
   }, []);
 
   const compact = compactProp || w < 480;
+  const canTap = interactive === true || (interactive === 'wide' && !compact);
   const h = compact
     ? Math.round(Math.min(260, w * 0.62))
     : size === 'large' ? Math.round(Math.min(600, Math.max(320, w * 0.56))) : Math.round(Math.min(440, Math.max(300, w * 0.6)));
@@ -79,11 +105,12 @@ export function SoundMap({ mastery, audiogram, focus = [], reveal = false, compa
   const x = (hz: number) => m.l + ((Math.log10(hz) - Math.log10(HZ_MIN)) / (Math.log10(HZ_MAX) - Math.log10(HZ_MIN))) * (w - m.l - m.r);
   const y = (db: number) => m.t + ((db - DB_MIN) / (DB_MAX - DB_MIN)) * (h - m.t - m.b);
 
-  // place dots, then relax overlaps (keeps true position via leader line)
+  // place dots, then relax overlaps (keeps true position via leader line). Each dot claims its focus ring, or at least
+  // a 24px target, so rings never cross (ㅅ·ㅈ·ㅊ near 4k) and touch targets keep their spacing (WCAG 2.5.8, P1-10).
+  const focusKey = focus.join('');
   const dots = useMemo(() => {
-    const pts = PHONEMES.map((p) => ({ p, ax: x(p.hz), ay: y(p.db), x: x(p.hz), y: y(p.db) }));
-    const minD = r * 2 + 3;
-    for (let it = 0; it < 40; it++) {
+    const pts = PHONEMES.map((p) => ({ p, ax: x(p.hz), ay: y(p.db), x: x(p.hz), y: y(p.db), rad: focus.includes(p.label) ? r + 7 : Math.max(r, 12) }));
+    const push = () => {
       for (let i = 0; i < pts.length; i++) {
         for (let j = i + 1; j < pts.length; j++) {
           const a = pts[i];
@@ -91,15 +118,20 @@ export function SoundMap({ mastery, audiogram, focus = [], reveal = false, compa
           const dx = b.x - a.x;
           const dy = b.y - a.y;
           const d = Math.hypot(dx, dy) || 0.01;
+          const minD = a.rad + b.rad + 3;
           if (d < minD) {
-            const push = (minD - d) / 2;
-            a.x -= (dx / d) * push; a.y -= (dy / d) * push;
-            b.x += (dx / d) * push; b.y += (dy / d) * push;
+            const k = (minD - d) / 2;
+            a.x -= (dx / d) * k; a.y -= (dy / d) * k;
+            b.x += (dx / d) * k; b.y += (dy / d) * k;
           }
         }
       }
+    };
+    for (let it = 0; it < 40; it++) {
+      push();
       for (const q of pts) { q.x += (q.ax - q.x) * 0.08; q.y += (q.ay - q.y) * 0.08; }
     }
+    for (let it = 0; it < 6; it++) push(); // end on separation, not on the pull back
     // never let the relaxation push a dot off the plot (it would sit outside the card)
     for (const q of pts) {
       q.x = Math.max(m.l + r, Math.min(w - m.r - r, q.x));
@@ -107,7 +139,7 @@ export function SoundMap({ mastery, audiogram, focus = [], reveal = false, compa
     }
     return pts.sort((a, b) => a.p.hz - b.p.hz);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [w, h, r]);
+  }, [w, h, r, focusKey]);
 
   const banana = useMemo(() => {
     const soft = BANANA_SOFT.map(([hz, db]) => [x(hz), y(db)] as [number, number]);
@@ -124,22 +156,85 @@ export function SoundMap({ mastery, audiogram, focus = [], reveal = false, compa
 
   const selected = sel ? PHONEMES.find((p) => p.id === sel) : null;
   const selM = sel ? mastery[sel] : null;
-  const familiar = Object.values(mastery).filter((v) => v.state === 'familiar').length;
+  const all = Object.values(mastery);
+  const familiar = all.filter((v) => v.state === 'familiar').length;
+  const anyShaky = all.some((v) => v.state === 'familiar' && v.shaky);
+
+  // the session moment: changed dots in Hz order, the whole sweep inside --dur-moment (0.9 s)
+  const revealAll = reveal && !changes;
+  const changed = changes ? dots.filter((d) => changes[d.p.id]).map((d) => d.p.id) : [];
+  const step = changed.length > 1 ? 0.5 / (changed.length - 1) : 0;
+  const play = !!changes && !reduce;
+  const arcR = r + 3.5;
+
+  // place each change label where it covers the fewest dots and earlier labels (right, left, above, below)
+  const labels = useMemo(() => {
+    if (!changes || compact) return [];
+    type Box = { x0: number; y0: number; x1: number; y1: number };
+    const placed: Box[] = [];
+    const out: { id: string; x: number; y: number; anchor: 'start' | 'end' | 'middle'; text: string; down: boolean }[] = [];
+    const hit = (b: Box, cx: number, cy: number, rad: number) => {
+      const dx = cx - Math.max(b.x0, Math.min(cx, b.x1));
+      const dy = cy - Math.max(b.y0, Math.min(cy, b.y1));
+      return Math.max(0, rad - Math.hypot(dx, dy));
+    };
+    const cross = (a: Box, b: Box) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+    for (const d of dots) {
+      const ch = changes[d.p.id];
+      if (!ch) continue;
+      const text = pctDelta(ch);
+      const tw = [...text].reduce((a, c) => a + (c.charCodeAt(0) > 0x3000 ? 12.5 : 7.6), 0);
+      const R = (focus.includes(d.p.label) ? r + 7 : arcR + 1.5) + 4;
+      const cands = [
+        { x: d.x + R, y: d.y - r * 0.2, anchor: 'start' as const },
+        { x: d.x - R, y: d.y - r * 0.2, anchor: 'end' as const },
+        { x: d.x, y: d.y - R - 3, anchor: 'middle' as const },
+        { x: d.x, y: d.y + R + 12, anchor: 'middle' as const },
+        { x: d.x + R * 0.75, y: d.y - R * 0.75 - 2, anchor: 'start' as const },
+        { x: d.x - R * 0.75, y: d.y - R * 0.75 - 2, anchor: 'end' as const },
+      ];
+      let best = cands[0];
+      let bestBox: Box | null = null;
+      let bestCost = Infinity;
+      cands.forEach((c, k) => {
+        const x0 = c.anchor === 'start' ? c.x : c.anchor === 'end' ? c.x - tw : c.x - tw / 2;
+        const box = { x0: x0 - 2, y0: c.y - 12, x1: x0 + tw + 2, y1: c.y + 3 };
+        let cost = k * 0.5; // prefer the earlier spots when free
+        for (const q of dots) cost += hit(box, q.x, q.y, q.p.id === d.p.id ? 0 : q.rad) * 4;
+        for (const b of placed) cost += cross(box, b);
+        if (box.x0 < m.l || box.x1 > w - 2 || box.y0 < m.t || box.y1 > h - m.b) cost += 500;
+        if (cost < bestCost) { bestCost = cost; best = c; bestBox = box; }
+      });
+      placed.push(bestBox!);
+      out.push({ id: d.p.id, x: best.x, y: best.y, anchor: best.anchor, text, down: ch.from !== null && ch.to < ch.from });
+    }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dots, changes, compact]);
 
   return (
     <figure className={css.figure} data-compact={compact || undefined}>
       <div ref={wrap} className={css.wrap}>
-        <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className={css.svg} role="group" aria-label="내 소리 지도: 말소리의 높낮이와 크기 위에 내 연습 기록을 표시한 그림">
+        <svg
+          width={w} height={h} viewBox={`0 0 ${w} ${h}`} className={css.svg}
+          role={canTap ? 'group' : 'img'}
+          aria-label={canTap
+            ? '내 소리 지도: 말소리의 높낮이와 크기 위에 내 연습 기록을 표시한 그림'
+            : `내 소리 지도: 말소리 ${PHONEMES.length}개 중 익숙한 소리 ${familiar}개${changed.length ? `, 오늘 연습한 소리 ${changed.length}개` : ''}`}
+        >
           <defs>
-            <linearGradient id="bananaFill" x1="0" x2="1" y1="0" y2="0" gradientUnits="objectBoundingBox">
+            <linearGradient id={ids.banana} x1="0" x2="1" y1="0" y2="0" gradientUnits="objectBoundingBox">
               <stop offset="0%" stopColor="var(--coral)" />
               <stop offset={`${lowStop}%`} stopColor="var(--coral)" />
               <stop offset={`${(lowStop + highStop) / 2}%`} stopColor="var(--saffron)" />
               <stop offset={`${highStop}%`} stopColor="var(--iris)" />
               <stop offset="100%" stopColor="var(--iris)" />
             </linearGradient>
-            <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <pattern id={ids.hatch} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <line x1="0" y1="0" x2="0" y2="7" stroke="var(--tick)" strokeWidth="1.2" />
+            </pattern>
+            <pattern id={ids.shaky} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="6" stroke="var(--surface)" strokeWidth="1.6" strokeOpacity="0.55" />
             </pattern>
           </defs>
 
@@ -169,8 +264,8 @@ export function SoundMap({ mastery, audiogram, focus = [], reveal = false, compa
           </g>
 
           {/* audibility: area softer than my threshold */}
-          {hiddenArea && <path d={hiddenArea} fill="url(#hatch)" opacity="0.55" />}
-          <path d={banana} fill="url(#bananaFill)" opacity="0.16" />
+          {hiddenArea && <path d={hiddenArea} fill={`url(#${ids.hatch})`} opacity="0.55" />}
+          <path d={banana} fill={`url(#${ids.banana})`} opacity="0.16" />
           {thrPath && (
             <g>
               <path d={thrPath} fill="none" stroke="var(--ink-2)" strokeWidth="2" strokeDasharray="1 0" />
@@ -201,54 +296,116 @@ export function SoundMap({ mastery, audiogram, focus = [], reveal = false, compa
 
           {/* phoneme dots */}
           {dots.map((d, i) => {
-            const st = mastery[d.p.id] ?? { state: 'new' as Mastery, acc: 0, trials: 0 };
+            const st = mastery[d.p.id] ?? NEW;
             const band = bandOf(d.p.hz);
             const isFocus = focus.includes(d.p.label);
             const moved = Math.hypot(d.x - d.ax, d.y - d.ay) > 4;
-            const arcLen = 2 * Math.PI * (r + 4);
+            const arcLen = 2 * Math.PI * arcR;
+            const ch = changes?.[d.p.id];
+            const t0 = ch ? 0.25 + changed.indexOf(d.p.id) * step : 0;
+            const shaky = st.state === 'familiar' && !!st.shaky;
+            const toggle = () => setSel(sel === d.p.id ? null : d.p.id);
+            const tap = canTap
+              ? {
+                  tabIndex: 0,
+                  role: 'button',
+                  'aria-label': `${d.p.label}, ${BAND_LABEL[band]}, ${stateLabel(st)}${st.trials ? `, 첫 시도 정답 ${Math.round(st.acc * 100)}퍼센트` : ''}${ch ? `, 오늘 ${pctDelta(ch).replace('%p', '퍼센트포인트')}` : ''}`,
+                  onClick: toggle,
+                  onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } },
+                }
+              : {};
+            // the 'was here' tick on the track: where the old accuracy ended
+            const fromA = ch?.from != null ? -Math.PI / 2 + ch.from * 2 * Math.PI : null;
             return (
               <motion.g
                 key={d.p.id}
                 className={css.dot}
                 data-state={st.state}
+                data-static={!canTap || undefined}
                 data-active={sel === d.p.id || undefined}
                 data-dim={dimmed?.includes(d.p.id) || undefined}
-                tabIndex={0}
-                role="button"
-                aria-label={`${d.p.label}, ${BAND_LABEL[band]}, ${STATE_LABEL[st.state]}${st.trials ? `, 첫 시도 정답 ${Math.round(st.acc * 100)}퍼센트` : ''}`}
-                onClick={() => setSel(sel === d.p.id ? null : d.p.id)}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSel(sel === d.p.id ? null : d.p.id); } }}
-                initial={reveal && !reduce ? { opacity: 0, scale: 0.6 } : false}
+                {...tap}
+                initial={revealAll && !reduce ? { opacity: 0, scale: 0.6 } : ch && play ? { opacity: 0.3, scale: 0.85 } : false}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: reveal ? 0.15 + i * 0.035 : 0, duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ delay: revealAll ? 0.15 + i * 0.035 : t0, duration: ch ? 0.3 : 0.42, ease: EASE }}
                 style={{ originX: `${d.x}px`, originY: `${d.y}px` }}
               >
+                {canTap && <circle className={css.hit} cx={d.x} cy={d.y} r={Math.max(r, 14)} />}
                 <g className={css.dotInner}>
-                {moved && <line x1={d.ax} y1={d.ay} x2={d.x} y2={d.y} stroke="var(--tick)" strokeWidth="1" />}
-                {isFocus && <circle cx={d.x} cy={d.y} r={r + 7} fill="none" stroke="var(--ink)" strokeWidth="1.5" />}
-                {st.state === 'practicing' && !compact && (
+                  {moved && <line x1={d.ax} y1={d.ay} x2={d.x} y2={d.y} stroke="var(--tick)" strokeWidth="1" />}
+                  {isFocus && <circle cx={d.x} cy={d.y} r={r + 7} fill="none" stroke="var(--ink)" strokeWidth="1.5" />}
+                  {ch && !compact && (
+                    <>
+                      <circle cx={d.x} cy={d.y} r={arcR} fill="none" stroke="var(--tick)" strokeWidth="1.5" strokeDasharray="1.5 3" />
+                      {fromA !== null && (
+                        <line
+                          x1={d.x + Math.cos(fromA) * (arcR - 3)} y1={d.y + Math.sin(fromA) * (arcR - 3)}
+                          x2={d.x + Math.cos(fromA) * (arcR + 3)} y2={d.y + Math.sin(fromA) * (arcR + 3)}
+                          stroke="var(--ink-3)" strokeWidth="1.5" strokeLinecap="round"
+                        />
+                      )}
+                      <g transform={`rotate(-90 ${d.x} ${d.y})`}>
+                        <motion.circle
+                          cx={d.x} cy={d.y} r={arcR} fill="none" stroke={BAND_COLOR[band]} strokeWidth="2.5" strokeLinecap="round"
+                          initial={play ? { pathLength: Math.max(0.001, ch.from ?? 0) } : false}
+                          animate={{ pathLength: Math.max(0.001, ch.to) }}
+                          transition={{ delay: t0 + 0.1, duration: 0.4, ease: EASE }}
+                        />
+                      </g>
+                    </>
+                  )}
+                  {!ch && st.state === 'practicing' && !compact && (
+                    <circle
+                      cx={d.x} cy={d.y} r={arcR} fill="none" stroke={BAND_COLOR[band]} strokeWidth="2" strokeLinecap="round"
+                      strokeDasharray={`${arcLen * st.acc} ${arcLen}`} transform={`rotate(-90 ${d.x} ${d.y})`} opacity="0.9"
+                    />
+                  )}
                   <circle
-                    cx={d.x} cy={d.y} r={r + 3.5} fill="none" stroke={BAND_COLOR[band]} strokeWidth="2" strokeLinecap="round"
-                    strokeDasharray={`${arcLen * st.acc} ${arcLen}`} transform={`rotate(-90 ${d.x} ${d.y})`} opacity="0.9"
+                    className={css.disc}
+                    cx={d.x} cy={d.y} r={r}
+                    fill={st.state === 'familiar' ? BAND_COLOR[band] : st.state === 'practicing' ? 'var(--surface)' : 'var(--paper-2)'}
+                    stroke={st.state === 'new' ? 'var(--ink-3)' : st.state === 'practicing' ? BAND_COLOR[band] : 'none'}
+                    strokeWidth={st.state === 'new' ? 1.5 : 2}
                   />
-                )}
-                <circle
-                  cx={d.x} cy={d.y} r={r}
-                  fill={st.state === 'familiar' ? BAND_COLOR[band] : st.state === 'practicing' ? 'var(--surface)' : 'var(--paper-2)'}
-                  stroke={st.state === 'new' ? 'var(--ink-3)' : st.state === 'practicing' ? BAND_COLOR[band] : 'none'}
-                  strokeWidth={st.state === 'new' ? 1.5 : 2}
-                />
-                <text
-                  x={d.x} y={d.y + r * 0.36} textAnchor="middle" className={css.glyph}
-                  style={{ fontSize: r * 1.05 }}
-                  fill={st.state === 'familiar' ? (band === 'high' ? 'var(--on-action)' : 'var(--ink)') : st.state === 'new' ? 'var(--ink-3)' : BAND_INK[band]}
-                >
-                  {d.p.label}
-                </text>
+                  {shaky && <circle cx={d.x} cy={d.y} r={r} fill={`url(#${ids.shaky})`} pointerEvents="none" />}
+                  <text
+                    x={d.x} y={d.y + r * 0.36} textAnchor="middle" className={css.glyph}
+                    // hatched disc: a halo in the band colour keeps the stripes from cutting through the glyph
+                    {...(shaky ? { stroke: BAND_COLOR[band], strokeWidth: 3, paintOrder: 'stroke', strokeLinejoin: 'round' as const } : {})}
+                    style={{ fontSize: r * 1.05 }}
+                    fill={st.state === 'familiar' ? (band === 'high' ? 'var(--on-action)' : 'var(--ink)') : st.state === 'new' ? 'var(--ink-3)' : BAND_INK[band]}
+                  >
+                    {d.p.label}
+                  </text>
+                  {ch?.familiar && play && (
+                    // just became familiar: three short arcs in the three band colours spread once
+                    <g transform={`rotate(-60 ${d.x} ${d.y})`} pointerEvents="none">
+                      {(['var(--coral)', 'var(--saffron)', 'var(--iris)'] as const).map((c, k) => (
+                        <g key={c} transform={`rotate(${k * 120} ${d.x} ${d.y})`}>
+                          <motion.circle
+                            cx={d.x} cy={d.y} fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeDasharray={`${r * 0.9} 999`}
+                            initial={{ r: r + 6, opacity: 0 }}
+                            animate={{ r: r + 17, opacity: [0, 1, 0] }}
+                            transition={{ delay: t0 + 0.45, duration: 0.6, ease: EASE }}
+                          />
+                        </g>
+                      ))}
+                    </g>
+                  )}
                 </g>
               </motion.g>
             );
           })}
+          {/* today's change beside each lit dot, on top of every dot */}
+          {labels.map((l) => (
+            <motion.text
+              key={l.id} x={l.x} y={l.y} textAnchor={l.anchor} className={css.delta} data-down={l.down || undefined}
+              initial={play ? { opacity: 0 } : false} animate={{ opacity: 1 }}
+              transition={{ delay: 0.25 + changed.indexOf(l.id) * step + 0.35, duration: 0.25 }}
+            >
+              {l.text}
+            </motion.text>
+          ))}
         </svg>
       </div>
       {caption && (
@@ -256,12 +413,22 @@ export function SoundMap({ mastery, audiogram, focus = [], reveal = false, compa
           {selected && selM ? (
             <>
               <strong>{selected.label}</strong>
-              <span>{BAND_LABEL[bandOf(selected.hz)]} · {STATE_LABEL[selM.state]}</span>
+              <span>{BAND_LABEL[bandOf(selected.hz)]} · {stateLabel(selM)}</span>
               {selM.trials > 0 && <span className="mono">첫 시도 {Math.round(selM.acc * 100)}% · {selM.trials}회</span>}
             </>
           ) : (
             <>
+              {changes && compact && changed.length > 0 && (
+                // on a phone the map has no room for labels: today's changes as one row, low to high
+                <span className={css.changes}>
+                  {changed.map((id) => {
+                    const p = dots.find((d) => d.p.id === id)!.p;
+                    return <span key={id} data-band={bandOf(p.hz)}><b>{p.label}</b><span className="mono">{pctDelta(changes[id])}</span></span>;
+                  })}
+                </span>
+              )}
               <span className={css.legend}><i data-k="familiar" />익숙해요</span>
+              {anyShaky && <span className={css.legend}><i data-k="shaky" />다시 다지는 중</span>}
               <span className={css.legend}><i data-k="practicing" />연습 중</span>
               <span className={css.legend}><i data-k="new" />아직</span>
               {thrPath && <span className={css.legend}><i data-k="line" />내가 듣는 가장 작은 소리</span>}

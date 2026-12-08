@@ -166,7 +166,7 @@ export function Report() {
               <section className={css.sec}>
                 <h2>소리 지도</h2>
                 <div className={css.map}>
-                  <SoundMap mastery={rec.mastery} audiogram={hearingLine(audiogram)} compact caption={false} />
+                  <SoundMap mastery={rec.mastery} audiogram={hearingLine(audiogram)} compact caption={false} interactive={false} />
                 </div>
                 <p className={css.small}>가로는 소리 높낮이, 세로는 크기예요.{hearingLine(audiogram) ? ' 빗금은 앱에 입력한 청력 곡선보다 작은 소리예요.' : ''} 채운 점은 익숙한 소리, 테두리 점은 연습 중, 빈 점은 아직 듣지 않은 소리예요.</p>
               </section>

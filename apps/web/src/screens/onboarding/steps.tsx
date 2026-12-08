@@ -216,7 +216,7 @@ function ConsentBody({ go }: { go: () => void }) {
 function AudiogramBody() {
   const ag = useProfile((p) => p.audiogram);
   const line = betterEar(ag);
-  // on desks the preview lives in the side column; render only one SoundMap (its hatch pattern id is shared)
+  // on desks the preview lives in the side column; render only one SoundMap (a second would be a duplicate picture)
   const wide = useMedia('(min-width: 1024px)');
   return (
     <div className={css.agWrap}>
@@ -235,7 +235,7 @@ export function AudiogramPreview({ line }: { line: { hz: number; db: number }[] 
     <section className={css.preview} aria-labelledby="ag-preview">
       <h2 id="ag-preview">내 소리 지도 미리 보기</h2>
       <p>{line ? '빗금 쪽은 이 결과로는 들리기 어려울 수 있는 영역이에요. 두 귀 중 더 잘 들리는 값으로 그렸어요.' : '점을 두 개 이상 넣으면 내 선이 지도 위에 그려져요.'}</p>
-      <SoundMap mastery={{}} audiogram={line} compact caption={false} />
+      <SoundMap mastery={{}} audiogram={line} compact caption={false} interactive={false} />
     </section>
   );
 }

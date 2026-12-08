@@ -13,14 +13,21 @@
 
 .glyph { font-weight: var(--fw-bold); pointer-events: none; }
 .dot { cursor: pointer; outline: none; }
+.dot[data-static] { cursor: default; }
+/* a 28px invisible target around every dot (the drawn disc is 20–34px; WCAG 2.5.8 wants 24) */
+.hit { fill: transparent; }
 .dotInner { transition: opacity var(--dur-move) var(--ease-out); }
 .dot[data-dim] .dotInner { opacity: 0.14; }
-.dot:focus-visible .dotInner > circle:last-of-type, .dot[data-active] .dotInner > circle:last-of-type {
-  stroke: var(--ink); stroke-width: 3; stroke-dasharray: none;
-}
+.dot:focus-visible .disc, .dot[data-active] .disc { stroke: var(--ink); stroke-width: 3; stroke-dasharray: none; }
 @media (hover: hover) {
-  .dot:hover .dotInner > circle:last-of-type { stroke: var(--ink); stroke-width: 2.5; }
+  .dot:not([data-static]):hover .disc { stroke: var(--ink); stroke-width: 2.5; }
 }
+/* today's change beside a dot: mono, with a paper halo so a neighbour's line never cuts it */
+.delta {
+  font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: var(--fw-semibold); fill: var(--ink);
+  paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; pointer-events: none;
+}
+.delta[data-down] { fill: var(--ink-2); }
 
 .caption {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4);
@@ -30,6 +37,9 @@
 .legend { display: inline-flex; align-items: center; gap: 6px; }
 .legend i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
 .legend i[data-k='familiar'] { background: conic-gradient(var(--coral) 0 33%, var(--saffron) 0 66%, var(--iris) 0); }
+.legend i[data-k='shaky'] {
+  background: repeating-linear-gradient(45deg, color-mix(in oklab, var(--surface) 80%, transparent) 0 1.6px, transparent 1.6px 4px), var(--saffron);
+}
 .legend i[data-k='practicing'] { background: var(--surface); box-shadow: inset 0 0 0 2px var(--saffron); }
 .legend i[data-k='new'] { background: var(--paper-2); box-shadow: inset 0 0 0 1.5px var(--ink-3); }
 .legend i[data-k='line'] { width: 18px; height: 2px; border-radius: 1px; background: var(--ink-2); }
@@ -37,5 +47,17 @@
   border-radius: 3px;
   background: repeating-linear-gradient(45deg, var(--tick) 0 1.2px, transparent 1.2px 5px);
 }
+/* phone: today's changes as one row of chips above the legend */
+.changes { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.changes > span {
+  display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 10px 3px 8px; border-radius: var(--r-full);
+  background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--ink);
+}
+.changes b { font-weight: var(--fw-bold); }
+.changes b::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: var(--c, var(--ink-3)); }
+.changes > span[data-band='low'] { --c: var(--coral); }
+.changes > span[data-band='mid'] { --c: var(--saffron); }
+.changes > span[data-band='high'] { --c: var(--iris); }
+.changes .mono { font-size: var(--fs-sm); }
 .count { margin-left: auto; color: var(--ink-2); font-size: var(--fs-sm); white-space: nowrap; }
 .count b { color: var(--ink); font-weight: 600; }

@@ -223,7 +223,7 @@ export function Start() {
             <h2 id="map-title">내 소리 지도</h2>
             <span className={css.mapSub}>첫 모습</span>
           </div>
-          <SoundMap mastery={{}} audiogram={audiogram} focus={focus} reveal caption={false} />
+          <SoundMap mastery={{}} audiogram={audiogram} focus={focus} reveal caption={false} interactive={false} />
           <div className={css.mapLegend}>
             <span><i data-k="new" />아직 연습 전</span>
             {focus.length > 0 && <span><i data-k="focus" />첫 연습에서 다룰 소리</span>}

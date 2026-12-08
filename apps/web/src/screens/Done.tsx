@@ -1,7 +1,7 @@
 import { Navigate, useLocation } from 'react-router';
 import { motion } from 'motion/react';
 import { Doka } from '../components/Doka';
-import { SoundMap } from '../components/SoundMap';
+import { SoundMap, type MapChange } from '../components/SoundMap';
 import { ButtonLink } from '../components/ui/Button';
 import { useCalm } from '../components/ui/useCalm';
 import { josa, ro } from '../lib/josa';
@@ -83,6 +83,14 @@ export function Done() {
   // a familiar sound that wobbled today stays familiar ('다시 다지는 중'); two such sessions in a row drop it (P1-4)
   const wobbled = sum.phonemes.filter((id) => after[id]?.shaky && !before[id]?.shaky);
   const dropped = sum.phonemes.filter((id) => before[id]?.state === 'familiar' && after[id]?.state !== 'familiar');
+  // the map moment lights only these, each arc growing from its old accuracy (critique r2 P1-5)
+  const changes: Record<string, MapChange> = Object.fromEntries(
+    sum.phonemes.filter((id) => after[id]).map((id) => [id, {
+      from: before[id]?.trials ? before[id].acc : null,
+      to: after[id].acc,
+      familiar: after[id].state === 'familiar' && before[id]?.state !== 'familiar',
+    }]),
+  );
 
   // noise items: where the level started and ended this session (lower SNR = harder listening)
   const noisy = log.trials.filter((t) => t.snr !== undefined && !t.retest);
@@ -134,7 +142,7 @@ export function Done() {
                 </span>
               )}
             </div>
-            <SoundMap mastery={after} audiogram={hearingLine(audiogram)} focus={focus} reveal />
+            <SoundMap mastery={after} audiogram={hearingLine(audiogram)} focus={focus} changes={changes} />
           </motion.section>
 
           <div className={css.side}>
