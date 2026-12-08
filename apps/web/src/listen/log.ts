@@ -1,4 +1,5 @@
 import type { TrialLog } from '../state/practice';
+import { isSynth } from './bank';
 import type { Card } from './deck';
 import { keyScore, logWord, type KeyScore } from './keywords';
 import { groupScore, logReading, near, type NumberScore } from './numbers';
@@ -45,7 +46,7 @@ const distinct = (xs: string[]) => [...new Set(xs)];
 
 export function trialsFor(o: Outcome): TrialLog[] {
   const { card, answer: a } = o;
-  const base = { at: o.at, retest: !!card.retest, hinted: o.hinted, ms: Math.round(o.ms), voice: card.voice, ...(o.snr !== undefined ? { snr: o.snr } : {}) };
+  const base = { at: o.at, retest: !!card.retest, hinted: o.hinted, ms: Math.round(o.ms), voice: isSynth(card.item) ? ('synth' as const) : card.voice, ...(o.snr !== undefined ? { snr: o.snr } : {}) };
   const c = card.choice;
   const it = card.item;
   if (c.kind === 'pick' && a.kind === 'pick') {

@@ -453,6 +453,19 @@ def test_phoneme_ids_match_the_web_sound_map() -> None:
     assert web == derive.PHONEME_IDS
 
 
+def test_synth_voice_is_accepted_and_packs(user: User) -> None:
+    # L0 생활 소리 / L1 Ling-6 trials are sounds made on the device: voice 'synth' (appended last, so old packs keep
+    # their indices), accepted by the upload and restored unchanged
+    s = session("sy", n=2, unit="l0:detect")
+    for t in s["trials"]:
+        t["voice"] = "synth"
+    stored = as_stored(s)
+    assert derive.unpack("sy", stored["startedAt"], stored["endedAt"], json.loads(json.dumps(derive.pack(stored)))) == stored
+    assert derive.VOICES.index("m3") == 4 and derive.VOICES[-1] == "synth"
+    lid = user.learner_id()
+    assert push(user, lid, s).status_code == 200
+
+
 def test_pack_round_trip_and_target_phoneme() -> None:
     s = as_stored(session("pk", n=3))
     s["trials"][0]["at"] = s["startedAt"] - 30_000

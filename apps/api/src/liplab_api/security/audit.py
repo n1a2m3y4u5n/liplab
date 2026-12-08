@@ -18,7 +18,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from sqlalchemy import Index, String, select, text
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -113,6 +113,12 @@ class AuditWriter:
                         await db.commit()
                         return
                     except IntegrityError:  # another process appended to the same head first
+                        await db.rollback()
+                    except OperationalError as e:
+                        # SQLite (WAL): two writers that both read the head cannot both upgrade to a write lock; the
+                        # loser gets SQLITE_BUSY at once, whatever busy_timeout says. Same remedy as a lost race.
+                        if db.get_bind().dialect.name != "sqlite" or "locked" not in str(e):
+                            raise
                         await db.rollback()
                 await asyncio.sleep(0.002 * (attempt + 1))
             raise RuntimeError("audit log: could not append after several tries")

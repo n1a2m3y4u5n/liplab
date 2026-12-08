@@ -74,7 +74,7 @@ describe('unit trials in the practice log', () => {
     const wrong = ch.options.findIndex((_, i) => i !== ch.answer);
     const t = trialsFor({ card, answer: { kind: 'pick', picked: wrong }, at: NOW, ms: 900, hinted: false });
     expect(t).toHaveLength(1);
-    expect(t[0]).toMatchObject({ contrast: card.item.id, options: ch.options, answer: ch.options[ch.answer], picked: ch.options[wrong], correct: false, voice: 'm3' });
+    expect(t[0]).toMatchObject({ contrast: card.item.id, options: ch.options, answer: ch.options[ch.answer], picked: ch.options[wrong], correct: false, voice: 'synth' });
     expect(score(card, { kind: 'pick', picked: ch.answer }).ok).toBe(true);
   });
 

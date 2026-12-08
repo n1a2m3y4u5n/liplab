@@ -50,6 +50,8 @@ def make_settings(db_path: Path, **over: Any) -> Settings:
 def create_schema(db_path: Path) -> None:
     engine = create_engine(f"sqlite:///{db_path.as_posix()}")
     Base.metadata.create_all(engine)
+    with engine.connect() as c:  # WAL from the start, as a migrated dev/prod file is: engines opening it at once
+        c.exec_driver_sql("PRAGMA journal_mode=WAL")  # then never race to switch the journal mode
     engine.dispose()
 
 

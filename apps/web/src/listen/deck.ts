@@ -16,9 +16,8 @@ import { wordOptions, type WordOptions } from './words';
  */
 export const PRACTICE_VOICES: Voice[] = ['f1', 'm1', 'f2', 'm2'];
 /**
- * The log needs a talker on every trial (the API takes f1·m1·f2·m2·m3). Sounds made on the device have none, so they
- * log m3, the sound check's voice, which no practice clip ever uses: a reader can always tell them apart (and the
- * `l0:` / `l1:ling` session tags already say what they were).
+ * A card made on the device has no talker. The card carries this clip voice only as a placeholder (nothing is loaded
+ * for it); the log writes 'synth' for such trials (listen/log.ts), which the API takes too.
  */
 export const SYNTH_VOICE: Voice = 'm3';
 export const DECK_SIZE: Record<UnitId, number> = { L0: 10, L1: 10, L4: 12, L5: 10, L6: 10, L7: 10 };

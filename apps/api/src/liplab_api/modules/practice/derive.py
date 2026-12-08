@@ -131,7 +131,7 @@ def phoneme_mastery(sessions: list[dict[str, Any]]) -> dict[str, dict[str, Any]]
 
 
 # ---- storage form ------------------------------------------------------------------------------------------------
-VOICES = ("f1", "m1", "f2", "m2", "m3")
+VOICES = ("f1", "m1", "f2", "m2", "m3", "synth")  # append only: packed trials store the index
 PACK_VERSION = 1
 _RETEST, _HINTED = 1, 2
 

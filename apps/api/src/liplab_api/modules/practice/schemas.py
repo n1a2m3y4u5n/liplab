@@ -14,8 +14,9 @@ from pydantic import Field, StrictBool, StrictInt, field_validator
 from ...schemas import ApiModel
 from ..adaptive.engine.staircase import SNR_HI, SNR_LO
 
-VOICES = ("f1", "m1", "f2", "m2", "m3")
-Voice = Literal["f1", "m1", "f2", "m2", "m3"]
+# "synth": a sound made on the device (L0 생활 소리, L1 Ling-6) — no talker. Appended last: the pack stores the index.
+VOICES = ("f1", "m1", "f2", "m2", "m3", "synth")
+Voice = Literal["f1", "m1", "f2", "m2", "m3", "synth"]
 MAX_SESSIONS = 20
 MAX_TRIALS = 200
 MAX_MS = 600_000  # one answer may take up to 10 minutes; longer is not a reaction time

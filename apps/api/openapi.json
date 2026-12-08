@@ -3365,7 +3365,8 @@
        "m1",
        "f2",
        "m2",
-       "m3"
+       "m3",
+       "synth"
       ],
       "title": "Voice",
       "type": "string"

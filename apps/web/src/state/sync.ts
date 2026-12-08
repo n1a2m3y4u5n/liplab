@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { api, ApiError, type FieldError } from '../lib/api';
 import { authActions, authStore } from './auth';
-import { practiceLog, SYNC_KEY, type Effort, type SessionLog, type TrialLog, type Voice } from './practice';
+import { practiceLog, SYNC_KEY, type Effort, type SessionLog, type TrialLog, type LogVoice } from './practice';
 import { createStore } from './store';
 
 /**
@@ -40,7 +40,7 @@ const MAX_AGE_MS = 400 * 86_400_000;
 const AT_SLACK_MS = 60_000;
 const SNR_LO = -10;
 const SNR_HI = 25;
-const VOICES: readonly Voice[] = ['f1', 'm1', 'f2', 'm2', 'm3'];
+const VOICES: readonly LogVoice[] = ['f1', 'm1', 'f2', 'm2', 'm3', 'synth'];
 const SESSION_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const UNIT = /^[a-z0-9:-]{1,32}$/;
 const SYLLABLES = /^[가-힣]{1,4}$/;
@@ -134,10 +134,10 @@ export function fromWire(x: unknown): SessionLog | null {
   for (const raw of s.trials as unknown[]) {
     const t = (raw ?? {}) as Record<string, unknown>;
     if (!isInt(t.at) || typeof t.contrast !== 'string' || !Array.isArray(t.options) || typeof t.answer !== 'string' || typeof t.picked !== 'string') return null;
-    if (!isBool(t.correct) || !isBool(t.retest) || !isBool(t.hinted) || !isInt(t.ms) || !VOICES.includes(t.voice as Voice)) return null;
+    if (!isBool(t.correct) || !isBool(t.retest) || !isBool(t.hinted) || !isInt(t.ms) || !VOICES.includes(t.voice as LogVoice)) return null;
     trials.push({
       at: t.at, contrast: t.contrast, options: (t.options as unknown[]).map(String), answer: t.answer, picked: t.picked,
-      correct: t.correct, retest: t.retest, hinted: t.hinted, ms: t.ms, voice: t.voice as Voice,
+      correct: t.correct, retest: t.retest, hinted: t.hinted, ms: t.ms, voice: t.voice as LogVoice,
       ...(typeof t.snr === 'number' ? { snr: t.snr } : {}),
     });
   }

@@ -10,6 +10,9 @@ import { createStore } from './store';
  * a learner who hasn't practised sees empty states, never sample numbers.
  */
 export type Voice = 'f1' | 'm1' | 'f2' | 'm2' | 'm3';
+/** A trial's talker in the log: a clip voice, or 'synth' for a sound made on the device (L0, L1 Ling-6). The API takes
+ *  the same list (practice/schemas.py). */
+export type LogVoice = Voice | 'synth';
 export type TrialLog = {
   at: number; // epoch ms
   contrast: string; // e.g. 'ㅅ·ㅈ·ㅊ'
@@ -20,7 +23,7 @@ export type TrialLog = {
   retest: boolean; // sound-only retest of an earlier miss
   hinted: boolean;
   ms: number;
-  voice: Voice;
+  voice: LogVoice;
   /** speech-to-noise ratio in dB when the item was mixed with noise; absent in quiet */
   snr?: number;
 };

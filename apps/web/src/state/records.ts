@@ -266,6 +266,7 @@ export function voiceStats(sessions: SessionLog[]): TalkerStat[] {
   const by = new Map<Voice, TalkerStat>();
   for (const s of listeningOnly(sessions)) {
     for (const t of first(s)) {
+      if (t.voice === 'synth') continue; // device-made sounds have no talker (and live in unit sessions anyway)
       const v = by.get(t.voice) ?? { voice: t.voice, n: 0, k: 0 };
       v.n++;
       v.k += t.correct ? 1 : 0;

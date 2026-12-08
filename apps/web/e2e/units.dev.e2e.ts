@@ -223,7 +223,7 @@ test('L0 생활 소리: 있음·없음 end to end, made on the device, the shape
   await expect(page.getByText('헷갈린 것')).toBeVisible();
   const [s] = await savedSessions(page);
   expect(s!.unit).toBe('l0:detect');
-  checkTrials(s!.trials, ['m3']);
+  checkTrials(s!.trials, ['synth']); // made on the device: no talker
   expect(s!.trials).toHaveLength(11);
   expect(asked).toEqual([]); // nothing fetched: every sound was made on the device
 
