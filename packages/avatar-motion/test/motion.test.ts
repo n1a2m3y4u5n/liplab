@@ -165,12 +165,19 @@ describe('amplitudes stay inside the table ranges', () => {
     for (const text of SAMPLE_TEXTS) {
       for (const preset of PRESETS) {
         const tr = buildTrack(text, { preset });
+        // track the extremes while scanning and assert once per track: same 4 ms coverage, no per-sample expect()
+        const lo: Record<string, number> = {};
+        const hi: Record<string, number> = {};
         scan(tr, 0, tr.duration, 0.004, (p) => {
           for (const c of MOUTH_CHANNELS) {
-            expect(p[c]).toBeGreaterThanOrEqual(CHANNEL_INFO[c].min - 1e-3);
-            expect(p[c]).toBeLessThanOrEqual(CHANNEL_INFO[c].max + 1e-3);
+            if (!(p[c] >= (lo[c] ?? Infinity))) lo[c] = p[c];
+            if (!(p[c] <= (hi[c] ?? -Infinity))) hi[c] = p[c];
           }
         });
+        for (const c of MOUTH_CHANNELS) {
+          expect(lo[c], `${text}/${preset}/${c} min`).toBeGreaterThanOrEqual(CHANNEL_INFO[c].min - 1e-3);
+          expect(hi[c], `${text}/${preset}/${c} max`).toBeLessThanOrEqual(CHANNEL_INFO[c].max + 1e-3);
+        }
       }
     }
   });

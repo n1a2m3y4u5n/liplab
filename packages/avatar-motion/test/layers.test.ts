@@ -24,7 +24,7 @@ describe('blinks', () => {
       }
     }
     expect(blinks).toBeGreaterThan(200);
-  });
+  }, 30_000); // exhaustive 2 ms scan over 25 seeds × 2 speeds: slow CI runners need more than the 5 s default
 
   it('blinks happen at a plausible rate and attach to phrase boundaries inside speech', () => {
     // The ±150 ms nucleus guard leaves room only at sentence breaks and the poses, so the speaking rate (20–26/min)
@@ -61,12 +61,11 @@ describe('head', () => {
         for (let seed = 1; seed <= 15; seed++) {
           const tr = buildTrack(text, { seed, mode });
           scan(tr, 0, tr.duration, 0.004, (p) => {
-            const tot = Math.hypot(p.headPitch, p.headYaw, p.headRoll);
-            peak = Math.max(peak, tot);
-            expect(tot).toBeLessThanOrEqual(cap);
+            peak = Math.max(peak, Math.hypot(p.headPitch, p.headYaw, p.headRoll));
           });
         }
       }
+      expect(peak).toBeLessThanOrEqual(cap); // the largest rotation anywhere, every text × seed
       expect(peak).toBeGreaterThan(0.3 * cap); // it does move
     }
   });
