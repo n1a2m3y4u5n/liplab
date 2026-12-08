@@ -4,6 +4,11 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* WCAG 2.2 SC 2.4.11: on phones the sticky top bar (~64px) and bottom tabs (~65px) must never cover the focused element.
+   Keyboard focus and scrollIntoView keep this much room. Screens without the bars just scroll a little earlier. */
+@media (max-width: 599px) {
+  html { scroll-padding-top: calc(env(safe-area-inset-top) + 76px); scroll-padding-bottom: calc(env(safe-area-inset-bottom) + 80px); }
+}
 body {
   margin: 0;
   background: var(--paper);

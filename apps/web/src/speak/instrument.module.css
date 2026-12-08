@@ -38,7 +38,7 @@
 .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); }
 .sub { font-size: var(--fs-xs); color: var(--ink-3); margin-left: 2px; }
 .buzz { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--touch); font-size: var(--fs-sm); color: var(--ink-2); cursor: pointer; }
-.buzz input { width: 22px; height: 22px; margin: 0; accent-color: var(--action); }
+.buzz input { width: 24px; height: 24px; margin: 0; accent-color: var(--action); }
 
 /* the beat line */
 .timeline { position: relative; min-width: 0; display: grid; gap: var(--s-3); }

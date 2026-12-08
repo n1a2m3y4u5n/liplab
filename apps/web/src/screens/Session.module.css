@@ -58,7 +58,7 @@
     linear-gradient(var(--hairline), var(--hairline)) center / 100% 1px no-repeat,
     var(--surface-2);
 }
-.padControls { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.padControls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); } /* wraps below ~340px (WCAG 1.4.10) */
 .play {
   display: inline-flex; align-items: center; gap: var(--s-2); white-space: nowrap; flex: none;
   min-height: var(--touch-primary); padding: 0 var(--s-6) 0 var(--s-5);
@@ -93,9 +93,9 @@
 @media (max-width: 899px) { .page[data-sheet] .freq { display: none; } }
 @media (min-width: 900px) { .freq { order: 0; margin-top: var(--s-4); } }
 :global(:root[data-simple='on']) .freq { display: none; }
-.options { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-3); }
-.options[data-n='2'] { grid-template-columns: repeat(2, 1fr); }
-.options[data-n='4'] { grid-template-columns: repeat(2, 1fr); }
+.options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); } /* minmax(0,…): a big syllable must not widen the page at 320px (WCAG 1.4.10) */
+.options[data-n='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.options[data-n='4'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .opt {
   position: relative; display: grid; place-items: center;
   min-height: 112px; border: 0; border-radius: var(--r-lg);

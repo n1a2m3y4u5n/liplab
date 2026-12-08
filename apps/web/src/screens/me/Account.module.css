@@ -7,7 +7,7 @@
 .node { display: grid; justify-items: center; gap: 4px; color: var(--ink); }
 .node small { font-size: var(--fs-xs); color: var(--ink-2); font-weight: var(--fw-medium); }
 .node > svg { width: 52px; height: 52px; padding: 13px; border-radius: 16px; background: var(--paper-2); box-sizing: border-box; }
-.route:not([data-linked]) .node[data-far] { opacity: 0.55; }
+.route:not([data-linked]) .node[data-far] > svg { opacity: 0.55; } /* dim the icon only: the label must keep its contrast (axe, 2026-12-09) */
 .route:not([data-linked]) .node[data-far] > svg { background: transparent; box-shadow: inset 0 0 0 1.5px var(--hairline-strong); }
 .route[data-linked] .node[data-far] > svg { background: var(--iris-tint); color: var(--action); }
 

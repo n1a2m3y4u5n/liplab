@@ -19,7 +19,7 @@
 /* times shown: a measured count, not a badge */
 .uses { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--ink-2); }
 
-.hit { color: inherit; text-decoration: none; outline: none; }
+.hit { display: block; min-height: 24px; color: inherit; text-decoration: none; outline: none; } /* the link's own box is the target axe measures; ::after only widens the hit area */
 .hit::after { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: 1; }
 .text {
   display: block; font-size: var(--fs-lg); font-weight: var(--fw-bold); line-height: 1.32; letter-spacing: -0.015em;

@@ -105,6 +105,7 @@
 }
 .levels button b { font-size: var(--fs-lg); color: var(--ink); font-weight: 600; }
 .levels button small { font-size: calc(var(--fs-xs) * 0.85); white-space: nowrap; }
+@media (max-width: 359px) { .levels button small { white-space: normal; text-align: center; line-height: 1.15; word-break: keep-all; } }
 .levels button[aria-checked='true'] { background: var(--ink); color: var(--paper); }
 .levels button[aria-checked='true'] b { color: var(--paper); }
 .textarea {

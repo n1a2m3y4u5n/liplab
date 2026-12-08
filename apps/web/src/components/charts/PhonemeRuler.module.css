@@ -1,5 +1,5 @@
 .wrap { width: 100%; min-width: 0; }
-.wrap svg { overflow: visible; display: block; }
+.wrap svg { overflow: visible; display: block; max-width: 100%; } /* % max-width: the svg no longer props its column open at its first measured width */
 .base { stroke: var(--hairline-strong); stroke-width: 1; }
 .major { stroke: var(--ink-3); stroke-width: 1; }
 .minor { stroke: var(--tick); stroke-width: 1; }
