@@ -1,5 +1,16 @@
 import type { RouteObject } from 'react-router';
-import { Placeholder } from '../Placeholder';
 
-export const shell: RouteObject[] = [{ path: 'cards/*', element: <Placeholder title="카드" /> }];
-export const full: RouteObject[] = [];
+/**
+ * Owned by the cards area. shell = inside AppShell; full = full-screen (show mode, public together card).
+ * Screens load lazily so a broken file in one area never takes the whole app's module graph down.
+ */
+export const shell: RouteObject[] = [
+  { path: 'cards', lazy: async () => ({ Component: (await import('./CardsHome')).CardsHome }) },
+  { path: 'cards/new', lazy: async () => ({ Component: (await import('./CardEditor')).CardEditor }) },
+  { path: 'cards/together', lazy: async () => ({ Component: (await import('./Together')).Together }) },
+  { path: 'cards/:id/edit', lazy: async () => ({ Component: (await import('./CardEditor')).CardEditor }) },
+];
+export const full: RouteObject[] = [
+  { path: '/cards/show/:id', lazy: async () => ({ Component: (await import('./ShowMode')).ShowMode }) },
+  { path: '/t/:token', lazy: async () => ({ Component: (await import('./PublicTogether')).PublicTogether }) },
+];

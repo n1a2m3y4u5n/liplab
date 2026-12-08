@@ -12,6 +12,7 @@ import * as records from './screens/records/routes';
 import * as me from './screens/me/routes';
 import * as lab from './screens/lab/routes';
 import './state/settings';
+import { AppMotionConfig } from './components/me/AppMotionConfig';
 
 // Each area owns its routes file: `shell` routes render inside AppShell, `full` routes are full-screen.
 const areas = [onboarding, practice, cards, records, me, lab];
@@ -36,5 +37,9 @@ const router = createBrowserRouter([
 ]);
 
 export default function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <AppMotionConfig>
+      <RouterProvider router={router} />
+    </AppMotionConfig>
+  );
 }

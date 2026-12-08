@@ -46,7 +46,9 @@
 
   /* ── Type ────────────────────────────────────────────── */
   --font-sans: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+  /* Geist Mono has no Hangul: Pretendard sits right after it so Korean inside mono runs falls back to the
+     brand sans, not the OS monospace (GulimChe/D2Coding render with wide, uneven spacing). */
+  --font-mono: 'Geist Mono Variable', 'Pretendard Variable', Pretendard, ui-monospace, 'SF Mono', Menlo, monospace;
   --fs-xs: 0.8125rem;   /* 13 */
   --fs-sm: 0.9375rem;   /* 15 */
   --fs-md: 1.125rem;    /* 18 body */

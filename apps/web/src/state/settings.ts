@@ -8,6 +8,8 @@ export type Settings = {
   contrast: 'normal' | 'high';
   haptics: boolean;
   bigButtons: boolean;
+  /** 간단하게 보기: only what's essential, bigger (data-simple="on"; Home/Session reduce data visuals). */
+  simple: boolean;
 };
 
 export const settingsStore = createStore<Settings>('liplab.settings.v1', {
@@ -17,6 +19,7 @@ export const settingsStore = createStore<Settings>('liplab.settings.v1', {
   contrast: 'normal',
   haptics: true,
   bigButtons: false,
+  simple: false,
 });
 export const useSettings = settingsStore.use;
 
@@ -32,6 +35,8 @@ export function applySettings(s: Settings) {
   el.style.fontSize = `${s.textScale * 100}%`;
   if (s.bigButtons) el.dataset.big = 'on';
   else delete el.dataset.big;
+  if (s.simple) el.dataset.simple = 'on';
+  else delete el.dataset.simple;
 }
 
 applySettings(settingsStore.get());

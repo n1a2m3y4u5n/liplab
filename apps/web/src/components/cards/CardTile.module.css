@@ -1,0 +1,47 @@
+.tile {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2);
+  padding: var(--s-3) var(--s-2) var(--s-3) var(--s-4);
+  border-radius: var(--r-md); background: var(--surface);
+  box-shadow: 0 0 0 1px var(--hairline);
+  transition: box-shadow var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
+}
+.tile:has(.hit:active) { transform: scale(0.985); }
+@media (hover: hover) { .tile:hover { box-shadow: 0 0 0 1.5px var(--ink-3); } }
+.tile:has(.hit:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.tile[data-flash] { animation: flash var(--dur-moment) var(--ease-out) 1; }
+@keyframes flash { 0% { box-shadow: 0 0 0 3px var(--action); } 100% { box-shadow: 0 0 0 1px var(--hairline); } }
+.tile[data-editing] { background: var(--surface-2); box-shadow: 0 0 0 1px var(--hairline-strong); }
+.tile[data-editing] .text { text-decoration: underline; text-decoration-color: var(--hairline-strong); text-underline-offset: 0.22em; text-decoration-thickness: 1.5px; }
+
+.body { display: grid; align-content: start; gap: 6px; min-width: 0; padding: var(--s-1) 0; }
+.top { display: flex; align-items: center; gap: var(--s-2); min-height: 12px; }
+.meta { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-2); }
+.uses { margin-left: auto; font-size: var(--fs-xs); color: var(--ink-3); }
+
+.hit { color: inherit; text-decoration: none; outline: none; }
+.hit::after { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: 1; }
+.text {
+  display: block; font-size: var(--fs-lg); font-weight: var(--fw-bold); line-height: 1.32; letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+.note { font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.45; }
+
+.side { display: flex; flex-direction: column; align-items: center; }
+.icon {
+  position: relative; z-index: 2; width: var(--touch); height: var(--touch); display: grid; place-items: center;
+  border: 0; border-radius: var(--r-sm); background: transparent; color: var(--ink-3);
+  transition: color var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
+}
+.icon[aria-pressed='true'] { color: var(--ink); }
+.icon:disabled { opacity: 0.3; cursor: default; }
+@media (hover: hover) { button.icon:hover:not(:disabled) { color: var(--ink); background: var(--paper-2); } }
+
+/* pinned: bigger type, room to read from a step away; the open glyph sits bottom-right */
+.tile[data-size='lg'] { min-height: 184px; padding: var(--s-4) var(--s-2) var(--s-4) var(--s-5); border-radius: var(--r-lg); }
+.tile[data-size='lg'] .body { align-content: start; gap: var(--s-2); }
+.tile[data-size='lg'] .text { font-size: var(--fs-xl); letter-spacing: -0.02em; line-height: 1.28; }
+.tile[data-size='lg'] .side { justify-content: space-between; }
+.open { width: var(--touch); height: var(--touch); display: grid; place-items: center; color: var(--ink-3); }
+@media (hover: hover) { .tile:hover .open { color: var(--ink); } }
+
+:global(:root[data-contrast='high']) .tile { box-shadow: 0 0 0 2px var(--ink); }

@@ -1,0 +1,18 @@
+.teaser {
+  display: grid; gap: var(--s-3); padding: var(--s-5);
+  border-radius: var(--r-lg); background: var(--ink); color: var(--paper); text-decoration: none;
+  transition: transform var(--dur-press) var(--ease-out);
+  view-transition-name: together-card;
+}
+.teaser:active { transform: scale(0.99); }
+.head { display: grid; gap: 2px; }
+.head b { font-size: var(--fs-lg); font-weight: var(--fw-bold); letter-spacing: -0.01em; }
+.head small { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); opacity: 0.78; }
+.lines { list-style: none; margin: 0; padding: 0; display: grid; }
+.lines li {
+  display: grid; grid-template-columns: 2rem 1fr; gap: var(--s-2); padding: var(--s-2) 0;
+  border-top: 1px solid color-mix(in oklab, var(--paper) 18%, transparent); font-size: var(--fs-sm); line-height: 1.45;
+}
+.lines .mono { font-size: var(--fs-xs); opacity: 0.6; padding-top: 2px; }
+.foot { display: inline-flex; align-items: center; gap: 6px; font-weight: var(--fw-semibold); font-size: var(--fs-sm); }
+@media (hover: hover) { .teaser:hover .foot { text-decoration: underline; text-underline-offset: 0.2em; } }

@@ -1,0 +1,40 @@
+.wrap { display: grid; }
+.row {
+  display: flex; align-items: center; gap: var(--s-3); width: 100%;
+  min-height: 72px; padding: var(--s-3) var(--s-4); border: 0; border-radius: 0;
+  background: transparent; text-align: left; color: inherit;
+  transition: background var(--dur-quick) var(--ease-out);
+}
+@media (hover: hover) { .row:hover:not(:disabled) { background: var(--surface-2); } }
+.row:disabled { cursor: not-allowed; opacity: 0.55; }
+.row:focus-visible { outline-offset: -3px; }
+.icon {
+  flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+  background: var(--paper-2); color: var(--ink-2);
+}
+.text { flex: 1; display: grid; gap: 2px; min-width: 0; line-height: 1.4; }
+.text b { font-weight: var(--fw-semibold); }
+.text small { font-size: var(--fs-sm); color: var(--ink-2); }
+.state {
+  flex: none; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-3);
+  min-width: 1.6em; text-align: right;
+}
+.row[aria-checked='true'] .state { color: var(--ink); }
+.track {
+  flex: none; position: relative; width: 56px; height: 34px; border-radius: var(--r-full);
+  background: var(--paper-2); box-shadow: inset 0 0 0 1.5px var(--hairline-strong);
+  transition: background var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
+}
+.knob {
+  position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center; color: var(--action);
+  background: var(--surface); box-shadow: 0 0 0 1px var(--hairline-strong), var(--shadow-press);
+  transition: transform var(--dur-move) var(--ease-out);
+}
+.row[aria-checked='true'] .track { background: var(--action); box-shadow: none; }
+.row[aria-checked='true'] .knob { transform: translateX(22px); box-shadow: none; }
+:global(:root[data-contrast='high']) .track { box-shadow: inset 0 0 0 2px var(--ink); }
+:global(:root[data-contrast='high']) .row[aria-checked='true'] .track { box-shadow: inset 0 0 0 2px var(--ink); }
+:global(:root[data-big='on']) .track { width: 64px; height: 40px; }
+:global(:root[data-big='on']) .knob { width: 32px; height: 32px; }
+:global(:root[data-big='on']) .row[aria-checked='true'] .knob { transform: translateX(24px); }

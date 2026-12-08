@@ -1,0 +1,35 @@
+.preview {
+  margin: 0; display: grid; gap: var(--s-3); padding: var(--s-5);
+  border-radius: var(--r-xl); background: var(--surface); box-shadow: 0 0 0 1px var(--hairline);
+}
+.cap { font-size: var(--fs-xs); color: var(--ink-2); font-weight: var(--fw-semibold); }
+.prompt { font-size: var(--fs-lg); font-weight: var(--fw-bold); letter-spacing: -0.015em; }
+.wave {
+  padding: var(--s-2); border-radius: var(--r-md);
+  background: linear-gradient(var(--hairline), var(--hairline)) center / 100% 1px no-repeat, var(--surface-2);
+}
+.play {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); justify-self: start;
+  min-height: var(--touch-primary); padding: 0 var(--s-5); border-radius: var(--r-md);
+  background: var(--action); color: var(--on-action); font-weight: var(--fw-bold);
+}
+.opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+.opt {
+  position: relative; display: grid; place-items: center; min-height: calc(var(--touch-primary) + var(--s-4));
+  border-radius: var(--r-md); background: var(--surface); box-shadow: 0 0 0 1.5px var(--hairline-strong);
+  font-size: var(--fs-2xl); font-weight: var(--fw-bold); line-height: 1;
+}
+.opt svg { position: absolute; top: 6px; right: 6px; }
+.opt[data-state='correct'] { background: var(--correct-tint); color: var(--correct-ink); box-shadow: 0 0 0 2.5px var(--correct); }
+.opt[data-state='retry'] { background: var(--retry); }
+.opt[data-state='retry'] svg { color: var(--ink-2); }
+.body { font-size: var(--fs-md); color: var(--ink-2); }
+:global(:root[data-contrast='high']) .preview { box-shadow: 0 0 0 2px var(--ink); }
+:global(:root[data-contrast='high']) .opt { box-shadow: 0 0 0 2px var(--ink); }
+:global(:root[data-contrast='high']) .opt[data-state='correct'] { box-shadow: 0 0 0 3px var(--correct-ink); }
+/* 간단하게 보기: fewer data visuals, bigger answers */
+:global(:root[data-simple='on']) .wave { display: none; }
+:global(:root[data-simple='on']) .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:global(:root[data-simple='on']) .opt:last-child { display: none; }
+:global(:root[data-simple='on']) .opt { min-height: calc(var(--touch-primary) * 1.6); font-size: var(--fs-3xl); }
+:global(:root[data-simple='on']) .cap { display: none; }

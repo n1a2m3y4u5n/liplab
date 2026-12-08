@@ -1,0 +1,11 @@
+.saved {
+  position: sticky; top: var(--s-2); z-index: 5; justify-self: start; min-height: 0; margin: calc(var(--s-4) * -1) 0 var(--s-4);
+  font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--correct-ink);
+}
+.saved:empty { visibility: hidden; }
+.bandBtns { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+.locked.locked { display: flex; align-items: flex-start; gap: var(--s-3); }
+.locked svg { flex: none; margin-top: 3px; color: var(--ink-2); }
+.locked b { font-weight: var(--fw-semibold); }
+.empty { justify-items: start; }
+.empty b { font-weight: var(--fw-semibold); }

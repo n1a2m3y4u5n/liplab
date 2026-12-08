@@ -1,0 +1,47 @@
+.h2 { font-size: var(--fs-lg); }
+.label { font-weight: var(--fw-semibold); }
+
+/* how it works: four steps on a ruler (vertical on phones, horizontal on wide screens) */
+.steps {
+  list-style: none; margin: 0 0 var(--s-10); padding: 0; display: grid; gap: 0;
+  border-left: 1px solid var(--hairline-strong); margin-left: var(--s-2);
+}
+.steps li { position: relative; display: grid; gap: 2px; padding: 0 0 var(--s-4) var(--s-5); }
+.steps li::before {
+  content: ''; position: absolute; left: -5px; top: 0.45em; width: 9px; height: 9px; border-radius: 3px;
+  background: var(--paper); box-shadow: inset 0 0 0 2px var(--ink);
+}
+.steps li:last-child::before { background: var(--ink); }
+.stepNum { font-size: var(--fs-xs); color: var(--ink-3); }
+.steps b { font-weight: var(--fw-semibold); font-size: var(--fs-md); }
+.steps li > span:last-child { font-size: var(--fs-sm); color: var(--ink-2); }
+@media (min-width: 834px) {
+  .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); border-left: 0; border-top: 1px solid var(--hairline-strong); margin-left: 0; gap: var(--s-6); }
+  .steps li { padding: var(--s-4) 0 0; }
+  .steps li::before { left: 0; top: -5px; }
+  .stepNum { position: absolute; left: var(--s-5); top: -0.8em; background: var(--paper); padding: 0 var(--s-1); }
+}
+
+/* recordings */
+.rec { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-4); min-height: 88px; flex-wrap: wrap; }
+.recMain { flex: 1; display: grid; gap: 4px; min-width: 12rem; }
+.recMain b { font-weight: var(--fw-semibold); font-size: var(--fs-md); }
+.recMain small { font-size: var(--fs-sm); color: var(--ink-2); }
+.recCount { font-size: var(--fs-sm); color: var(--ink); }
+.iconBtn {
+  width: var(--touch); height: var(--touch); display: grid; place-items: center; border: 0; border-radius: var(--r-sm);
+  background: transparent; color: var(--ink-2);
+}
+@media (hover: hover) { .iconBtn:hover { background: var(--paper-2); color: var(--ink); } }
+.askRow { display: flex; gap: var(--s-2); }
+
+.promise { margin: 0; display: grid; }
+.promise div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: var(--s-3); padding: var(--s-3) 0; border-top: 1px solid var(--hairline); }
+.promise dt { font-weight: var(--fw-semibold); font-size: var(--fs-sm); }
+.promise dd { margin: 0; color: var(--ink-2); font-size: var(--fs-sm); }
+
+.inviteForm { display: grid; gap: var(--s-2); }
+.latest { display: grid; gap: var(--s-2); padding-top: var(--s-4); border-top: 1px solid var(--hairline); }
+.preview { display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch); font-weight: var(--fw-semibold); font-size: var(--fs-sm); color: var(--ink); }
+.pending li { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-2) var(--s-1); font-size: var(--fs-sm); }
+.pending b { font-weight: var(--fw-semibold); }

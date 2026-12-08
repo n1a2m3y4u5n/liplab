@@ -1,0 +1,21 @@
+.ladder { display: grid; gap: var(--s-2); padding: 0 var(--s-2); }
+.rule {
+  position: relative; display: flex; justify-content: space-between; align-items: flex-end;
+  height: 26px; border-bottom: 1px solid var(--hairline-strong);
+}
+.rule i { width: 1px; height: 6px; background: var(--tick); }
+.rule i[data-major] { height: 14px; width: 2px; border-radius: 1px; background: var(--ink-3); }
+.rule i[data-on] { background: transparent; }
+.marker {
+  position: absolute; bottom: -9px; width: 18px; height: 18px; margin-left: -9px; border-radius: 6px;
+  background: var(--action); box-shadow: 0 0 0 3px var(--surface);
+}
+.labels {
+  list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  font-size: var(--fs-xs); color: var(--ink-3); line-height: 1.3; margin-inline: calc(var(--s-2) * -1);
+}
+.labels li { text-align: center; padding: var(--s-2) 2px 0; word-break: keep-all; }
+.labels li:first-child { text-align: left; }
+.labels li:last-child { text-align: right; }
+.labels li[data-on] { color: var(--ink); font-weight: var(--fw-bold); }
+:global(:root[data-contrast='high']) .rule { border-bottom: 2px solid var(--ink); }

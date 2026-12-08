@@ -1,0 +1,34 @@
+.h2 { font-size: var(--fs-lg); }
+.person { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-4) var(--s-5); }
+.person div { display: grid; gap: 2px; line-height: 1.35; }
+.person b { font-weight: var(--fw-semibold); font-size: var(--fs-md); }
+.person small { font-size: var(--fs-sm); color: var(--ink-2); }
+.avatar {
+  flex: none; width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center;
+  background: var(--saffron-tint); color: var(--saffron-ink); font-weight: var(--fw-bold); font-size: var(--fs-lg);
+}
+.homework, .sees { display: grid; gap: var(--s-2); padding: var(--s-4) var(--s-5); }
+.sees { padding-left: 0; padding-right: 0; padding-bottom: 0; }
+.sees h3 { padding: 0 var(--s-5); }
+.homework h3, .sees h3 { font-size: var(--fs-sm); color: var(--ink-2); font-weight: var(--fw-semibold); }
+.homework ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.homework li { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) 0; flex-wrap: wrap; }
+.homework li + li { border-top: 1px dashed var(--hairline); }
+.hwText { flex: 1; display: grid; gap: 2px; min-width: 12rem; line-height: 1.35; }
+.hwText b { font-weight: var(--fw-semibold); }
+.hwText small { font-size: var(--fs-sm); color: var(--ink-2); }
+.hwCount { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); }
+.cut { padding: var(--s-3) var(--s-5) var(--s-4); }
+.guardian.guardian { display: flex; align-items: flex-start; gap: var(--s-3); }
+.guardian svg { flex: none; color: var(--ink-2); }
+.guardian b { font-weight: var(--fw-semibold); }
+.code { display: flex; gap: 6px; font-size: var(--fs-2xl); margin: var(--s-1) 0; }
+.code span {
+  flex: 1; max-width: 3rem; aspect-ratio: 4 / 5; display: grid; place-items: center; border-radius: var(--r-sm);
+  background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--hairline-strong); color: var(--ink);
+}
+.code span:nth-child(3) { margin-right: var(--s-2); }
+.codeBtns { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+.enter { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+.enter input { flex: 1 1 10rem; letter-spacing: 0.12em; }
+.enter input::placeholder { font-family: var(--font-sans); letter-spacing: 0; }

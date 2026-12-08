@@ -1,0 +1,10 @@
+.wave { display: flex; align-items: center; gap: 3px; width: 100%; height: 100%; }
+.wave span {
+  flex: 1 1 0; max-width: 6px; min-width: 2px; height: calc(var(--h, 0.05) * 100%);
+  border-radius: 3px; background: var(--hairline-strong);
+  transition: height 60ms linear, background var(--dur-quick) var(--ease-out);
+}
+.wave[data-live] span { background: var(--tick); }
+.wave span[data-b='low'] { background: var(--coral); }
+.wave span[data-b='mid'] { background: var(--saffron); }
+.wave span[data-b='high'] { background: var(--iris); }
