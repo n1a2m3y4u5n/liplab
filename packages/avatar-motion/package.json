@@ -11,7 +11,8 @@
   "scripts": {
     "typecheck": "tsc -p .",
     "test": "vitest run",
-    "check": "npm run typecheck && npm run test"
+    "check": "npm run typecheck && npm run test",
+    "gates": "node eval/report.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
