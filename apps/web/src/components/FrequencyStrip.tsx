@@ -8,7 +8,7 @@ const TICKS = [200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 
 const LABELED = new Set([250, 500, 1000, 2000, 4000, 8000]);
 
 /** A ruler of the hearing range with today's focus sounds placed on it (labels spread, leader lines to true position). */
-export function FrequencyStrip({ focus }: { focus: string[] }) {
+export function FrequencyStrip({ focus, label }: { focus: string[]; label?: string }) {
   const items = PHONEMES.filter((p) => focus.includes(p.label)).sort((a, b) => a.hz - b.hz);
   const lo = Math.min(...items.map((p) => p.hz)) * 0.85;
   const hi = Math.max(...items.map((p) => p.hz)) * 1.18;
@@ -25,7 +25,7 @@ export function FrequencyStrip({ focus }: { focus: string[] }) {
     for (let i = 0; i < spread.length; i++) spread[i] = Math.min(96, Math.max(4, spread[i]));
   }
   return (
-    <div className={css.strip} data-band={band} role="img" aria-label={`오늘 연습할 소리 ${focus.join(', ')}의 높낮이 위치`}>
+    <div className={css.strip} data-band={band} role="img" aria-label={label ?? `오늘 연습할 소리 ${focus.join(', ')}의 높낮이 위치`}>
       <svg className={css.leaders} viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden>
         {items.map((p, i) => (
           <line key={p.id} x1={spread[i]} y1="16" x2={anchors[i]} y2="40" vectorEffect="non-scaling-stroke" />

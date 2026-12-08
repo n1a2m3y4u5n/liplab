@@ -12,6 +12,7 @@ import { josa } from '../lib/josa';
 import { ArrowClockwise, ArrowRight, Ear, Play, SpeakerHigh, X } from '@phosphor-icons/react';
 import { Doka, type DokaState } from '../components/Doka';
 import { Waveform } from '../components/Waveform';
+import { FrequencyStrip } from '../components/FrequencyStrip';
 import { audioContext, envelope, haptic, load, play, unlock, type Playback } from '../audio/engine';
 import { mixInNoise } from '../audio/mix';
 import { alignPair } from '../audio/align';
@@ -20,27 +21,28 @@ import { weightedSnr } from '@liplab/engine';
 import { clipUrl, useSession, type Item } from '../session/useSession';
 import css from './Session.module.css';
 
+/** What the learner can SEE on the speaker's face (they watch, not speak), and plainly when it is not visible. */
 const LIP_HINT: Record<string, string> = {
-  ㅏ: '입을 위아래로 크게 벌려요. 혀는 아래에 편하게 둬요.',
-  ㅣ: '입술을 옆으로 당기고 이가 거의 닫혀요.',
-  ㅜ: '입술을 동그랗게 앞으로 내밀어요. ㅗ보다 더 작게 모아요.',
-  ㅗ: '입술을 동그랗게 모으되 ㅜ보다 조금 더 벌려요.',
-  ㅅ: '이가 살짝 보이고, 입술은 편하게 둬요. 바람이 이 사이로 길게 새요.',
-  ㅆ: 'ㅅ과 같은 모양이지만 더 힘을 주고 짧게 터뜨려요.',
-  ㅈ: '혀끝이 잇몸에 닿았다 떨어져요. 입술이 아주 조금 앞으로 나와요.',
-  ㅉ: 'ㅈ 모양에서 목에 힘을 주고 바람 없이 단단하게요.',
-  ㅊ: 'ㅈ과 같은 모양인데, 떨어질 때 바람이 세게 나와요.',
-  ㅂ: '두 입술이 닫혔다가 열려요.',
-  ㅍ: 'ㅂ처럼 입술이 닫혔다 열리는데, 열릴 때 바람이 세게 나와요.',
-  ㄷ: '혀끝이 윗잇몸에 닿았다 떨어져요. 입술로는 잘 안 보여요.',
-  ㅌ: 'ㄷ과 같은 자리인데 떨어질 때 바람이 세게 나와요.',
-  ㄱ: '혀 뒤쪽이 올라가요. 입 밖으로는 거의 안 보여요.',
-  ㄲ: 'ㄱ 자리에서 목에 힘을 주고 짧게요.',
-  ㅋ: 'ㄱ 자리에서 바람이 세게 나와요.',
-  ㄴ: '혀끝이 윗잇몸에 붙은 채로 코로 소리가 울려요.',
-  ㄹ: '혀끝이 윗잇몸에 가볍게 닿아요. 코 울림이 없어요.',
-  ㅁ: '두 입술이 닫힌 채로 코로 소리가 울려요. 입술이 붙어 있는 게 보여요.',
-  ㅇ: '입술은 열려 있고 혀 뒤쪽이 올라가 코로 울려요.',
+  ㅏ: '입이 위아래로 크게 벌어지는 게 보여요. 턱이 가장 많이 내려가요.',
+  ㅣ: '입꼬리가 옆으로 당겨지고 위아래 이가 거의 맞닿아 보여요.',
+  ㅜ: '입술이 동그랗고 작게 모여 앞으로 나와요. ㅗ보다 구멍이 작아요.',
+  ㅗ: '입술이 동그랗게 모이지만 ㅜ보다 구멍이 조금 커요.',
+  ㅅ: '이가 살짝 보이고 입술은 편안해요. 바람이 길게 새는 소리예요.',
+  ㅆ: 'ㅅ과 모양이 같아요. 입으로는 구별이 어렵고, 더 짧고 단단한 소리로 알아요.',
+  ㅈ: '이가 살짝 보이고 입술이 아주 조금 앞으로 나와요. ㅅ보다 시작이 짧게 끊겨요.',
+  ㅉ: 'ㅈ과 모양이 같아요. 입으로는 구별이 어렵고, 더 짧고 단단한 소리로 알아요.',
+  ㅊ: 'ㅈ과 모양이 같아요. 입으로는 구별이 어렵고, 시작할 때 바람이 센 소리로 알아요.',
+  ㅂ: '두 입술이 닫혔다가 열리는 게 보여요.',
+  ㅍ: 'ㅂ처럼 두 입술이 닫혔다 열려요. 모양은 같고, 바람이 센 소리로 구별해요.',
+  ㄷ: '입술은 열려 있고, 혀끝이 윗니 뒤에 닿는 게 살짝 보일 수 있어요.',
+  ㅌ: 'ㄷ과 모양이 같아요. 입으로는 구별이 어렵고, 바람이 센 소리로 알아요.',
+  ㄱ: '입술 모양이 거의 변하지 않아요. 혀 뒤쪽에서 나는 소리라 입으로는 잘 안 보여요.',
+  ㄲ: 'ㄱ처럼 입으로는 잘 안 보여요. 짧고 단단한 소리로 알아요.',
+  ㅋ: 'ㄱ처럼 입으로는 잘 안 보여요. 바람이 센 소리로 알아요.',
+  ㄴ: '입술은 열린 채 혀끝이 윗니 뒤에 붙어요. 입술이 닫히지 않는 게 ㅁ과 달라요.',
+  ㄹ: '입술은 열려 있고, 혀끝이 위로 가볍게 튕기는 게 보일 수 있어요.',
+  ㅁ: '두 입술이 붙는 게 보여요. 받침이면 소리가 끝날 때 입이 닫혀요.',
+  ㅇ: '입술이 열린 채로 끝나요. 입이 닫히지 않는 게 ㅁ과 달라요.',
 };
 
 type Clip = { buf: AudioBuffer; env: number[] };
@@ -153,6 +155,7 @@ function Ticks({ deck, index }: { deck: { key: string; seg: string; retest?: boo
       groups={deck.map((d) => SEG_GROUP[d.seg] ?? 1)}
       marked={(i) => !!deck[i]?.retest}
       keys={deck.map((d) => d.key)}
+      addedText={(n) => `다시 들을 문제 ${n}개가 뒤에 붙었어요`}
     />
   );
 }
@@ -270,6 +273,8 @@ export function Session() {
   const target = point?.pos === '음절 수' ? '' : point?.jamo ?? '';
   const pickedPoint = s.picked ? contrastPoint(s.picked, item.options) : null;
   const pickedJamo = pickedPoint?.pos === '음절 수' ? '' : pickedPoint?.jamo ?? '';
+  // the sounds that tell this item's options apart, for the ruler by the answers
+  const optionJamo = [...new Set(item.options.map((o) => contrastPoint(o, item.options)).filter((p) => p && p.pos !== '음절 수').map((p) => p!.jamo).filter((j) => HZ_BY_LABEL.has(j)))];
 
   return (
     <div className={css.page} data-sheet={s.phase !== 'ready' || undefined}>
@@ -352,6 +357,7 @@ export function Session() {
             })}
           </div>
           {plays === 0 && <p className={css.hint}><Ear size={18} aria-hidden /> 먼저 소리를 들어 보세요</p>}
+          {optionJamo.length > 1 && <div className={css.freq}><FrequencyStrip focus={optionJamo} label={`이 문제의 소리 ${optionJamo.join(', ')}의 높낮이 위치`} /></div>}
         </section>
 
         <AnimatePresence>

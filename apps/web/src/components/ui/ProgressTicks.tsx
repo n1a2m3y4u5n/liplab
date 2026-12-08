@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { EASE_OUT, useCalm } from './useCalm';
 import css from './ProgressTicks.module.css';
@@ -22,14 +23,28 @@ type ProgressProps = {
   fit?: 'fill' | 'compact';
   /** stable ids per tick; with them, inserting a tick slides the ruler instead of jumping */
   keys?: string[];
+  /** read out (and shown as '+n' for 1.2 s) when ticks are added, e.g. a retest put at the end */
+  addedText?: (n: number) => string;
 };
 
 /**
  * The tick motif as progress (critique 2026-12-09 §4): one tick = one unit (question, step, card).
  * done = ink, now = iris and tall, next = hairline. The counter digits roll; calm mode just fades.
  */
-export function ProgressTicks({ total, index, label, unit = '문항', isDone, groups, marked, counter = true, fit = 'fill', keys }: ProgressProps) {
+export function ProgressTicks({ total, index, label, unit = '문항', isDone, groups, marked, counter = true, fit = 'fill', keys, addedText }: ProgressProps) {
   const calm = useCalm();
+  // a growing total is announced, never silent (critique r2 P2: 24 → 25 with no word)
+  const prevTotal = useRef(total);
+  const [added, setAdded] = useState(0);
+  useEffect(() => {
+    const d = total - prevTotal.current;
+    prevTotal.current = total;
+    if (d <= 0) return;
+    setAdded(d);
+    const t = setTimeout(() => setAdded(0), 1200);
+    return () => clearTimeout(t);
+  }, [total]);
+  const say = addedText ?? ((k: number) => `${unit} ${k}개가 뒤에 붙었어요`);
   const now = Math.min(index + 1, total);
   const n = String(now).padStart(2, '0');
   const done = isDone ?? ((i: number) => i < index);
@@ -76,6 +91,8 @@ export function ProgressTicks({ total, index, label, unit = '문항', isDone, gr
           {String(total).padStart(2, '0')}
         </span>
       )}
+      {added > 0 && <span className={css.added} aria-hidden>+{added}</span>}
+      <span className="visually-hidden" aria-live="polite">{added > 0 ? say(added) : ''}</span>
     </div>
   );
 }

@@ -87,6 +87,12 @@
 
 /* options */
 .answers { display: grid; gap: var(--s-3); }
+/* phone: the ruler sits above the options (filling the gap under the sound pad); from 900px it goes under them */
+.freq { order: -1; padding: 0 var(--s-1); }
+/* while the feedback sheet covers the bottom, the options must stay visible above it */
+@media (max-width: 899px) { .page[data-sheet] .freq { display: none; } }
+@media (min-width: 900px) { .freq { order: 0; margin-top: var(--s-4); } }
+:global(:root[data-simple='on']) .freq { display: none; }
 .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-3); }
 .options[data-n='2'] { grid-template-columns: repeat(2, 1fr); }
 .options[data-n='4'] { grid-template-columns: repeat(2, 1fr); }
