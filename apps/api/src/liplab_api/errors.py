@@ -41,6 +41,7 @@ DETAILS: dict[str, str] = {
     "LINK_CODE_INVALID": "코드가 맞지 않거나 시간이 지났어요. 학습자에게 새 코드를 받아 주세요.",
     "LINK_EXISTS": "이미 연결을 요청했거나 연결된 학습자예요.",
     "LINK_SELF": "내 계정의 학습자와는 연결할 수 없어요.",
+    "HOMEWORK_LIMIT": "지금 진행 중인 숙제가 많아요. 끝났거나 필요 없는 숙제를 먼저 정리해 주세요.",
     "PAYLOAD_TOO_LARGE": "보낸 내용이 너무 커요.",
     "UNSUPPORTED_MEDIA": "지원하지 않는 형식이에요.",
     "INVALID_AUDIO": "녹음 파일을 읽지 못했어요. 다시 녹음해 주세요.",

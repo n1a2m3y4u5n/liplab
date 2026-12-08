@@ -1,0 +1,36 @@
+/* Home: '선생님 숙제' — a quiet surface card under today's practice. Ink only; ticks for the count, no alarm colour. */
+.card {
+  background: var(--surface); border-radius: var(--r-lg); padding: var(--s-4) var(--s-4) var(--s-4) var(--s-5);
+  box-shadow: 0 0 0 1px var(--hairline); container-type: inline-size;
+}
+.list { list-style: none; margin: 0; padding: 0; display: grid; }
+.list li + li { border-top: 1px solid var(--hairline); }
+.row {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--s-3);
+  min-height: var(--touch-primary); padding: var(--s-2) 0; color: var(--ink); text-decoration: none;
+}
+.code {
+  display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 6px; border-radius: var(--r-sm);
+  background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  font-family: var(--font-mono); font-size: var(--fs-sm); font-weight: 600; color: var(--ink);
+}
+.text { display: grid; gap: 2px; min-width: 0; }
+.text b { font-weight: var(--fw-semibold); overflow-wrap: anywhere; word-break: keep-all; }
+.text small { font-size: var(--fs-sm); color: var(--ink-2); }
+.count { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); color: var(--ink); white-space: nowrap; }
+.count svg { color: var(--correct-ink); }
+.done { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--fw-semibold); }
+.plain { color: var(--ink-2); }
+.chev { color: var(--ink-3); }
+@media (hover: hover) { .row:hover .chev { color: var(--ink); } .row:hover b { text-decoration: underline; text-underline-offset: 0.2em; } }
+.row:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--r-sm); }
+.note { font-size: var(--fs-sm); color: var(--ink-2); }
+
+/* a narrow card (phones, and Home's first column on tablet and desktop): the count moves under the title */
+@container (max-width: 480px) {
+  .row { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'code text chev' 'code count chev'; row-gap: var(--s-1); }
+  .code { grid-area: code; align-self: start; }
+  .text { grid-area: text; }
+  .count { grid-area: count; }
+  .chev { grid-area: chev; }
+}

@@ -127,6 +127,8 @@ ALWAYS_FREE_ROUTES = (
     "/learners/{learner_id}/practice-log",  # backing up your own practice is never paid (decision 0006)
     # Controlling who sees your data is never paid (decision 0010): codes, approving, changing scopes, cutting.
     "/learners/{learner_id}/sharing", "/learners/{learner_id}/link-codes", "/learners/{learner_id}/links/",
+    # Doing homework is always free (06 §1.1 homework.do); so is declining or hiding it.
+    "/learners/{learner_id}/homework",
 )
 
 

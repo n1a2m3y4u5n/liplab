@@ -10,16 +10,18 @@ import { Toggle } from '../../components/ui/Toggle';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { josa, ro } from '../../lib/josa';
 import { useAuth } from '../../state/auth';
+import { homework, type LearnerHomework } from '../../state/homework';
 import { useProfile } from '../../state/profile';
 import {
   DEFAULT_SCOPES, ROLE_WORD, normalizeCode, reachOf, sharing, sharingErrorText, sharingStore, shownCode,
   type LearnerLink, type Reach, type Scope, type SharingOverview, type ViewerLink,
 } from '../../state/sharing';
 import { dateKo, NEVER_SHARED, SEES } from './data';
+import { LinkHomework } from './LinkHomework';
 import m from './me.module.css';
 import css from './Links.module.css';
 
-type Ready = { kind: 'ready'; overview: SharingOverview | null; mine: ViewerLink[] };
+type Ready = { kind: 'ready'; overview: SharingOverview | null; mine: ViewerLink[]; homework: LearnerHomework[] };
 type Load = { kind: 'loading' } | { kind: Reach } | Ready;
 
 /** Everything on this screen comes from the server; a refresh after each action keeps both sides honest. */
@@ -28,8 +30,13 @@ function useSharing(signedIn: boolean, learnerId: string | null) {
   const refresh = useCallback(async () => {
     if (!signedIn) return setLoad({ kind: 'signed-out' });
     try {
-      const [overview, mine] = await Promise.all([learnerId ? sharing.overview(learnerId) : Promise.resolve(null), sharing.mine()]);
-      setLoad({ kind: 'ready', overview, mine });
+      const [overview, mine, given] = await Promise.all([
+        learnerId ? sharing.overview(learnerId) : Promise.resolve(null),
+        sharing.mine(),
+        // homework is secondary here: if it fails, links can still be managed
+        learnerId ? homework.mine(learnerId).catch(() => [] as LearnerHomework[]) : Promise.resolve([]),
+      ]);
+      setLoad({ kind: 'ready', overview, mine, homework: given });
     } catch (e) {
       setLoad({ kind: reachOf(e) });
     }
@@ -92,7 +99,9 @@ export function Links() {
                   <h2 id="t-title">함께 보는 사람</h2>
                   <span className={m.meta}><span className="mono">{active.length}</span>명</span>
                 </div>
-                {active.map((l) => <ActiveCard key={l.id} link={l} learnerId={learnerId} child={child} onChange={refresh} />)}
+                {active.map((l) => (
+                  <ActiveCard key={l.id} link={l} learnerId={learnerId} child={child} onChange={refresh} homework={ready.homework.filter((h) => h.linkId === l.id)} />
+                ))}
               </motion.section>
             ) : (
               <>
@@ -272,7 +281,9 @@ function PendingCard({ link, learnerId, child, onDone }: { link: LearnerLink; le
   );
 }
 
-function ActiveCard({ link, learnerId, child, onChange }: { link: LearnerLink; learnerId: string; child: boolean; onChange: () => Promise<void> }) {
+function ActiveCard({ link, learnerId, child, onChange, homework: given }: {
+  link: LearnerLink; learnerId: string; child: boolean; onChange: () => Promise<void>; homework: LearnerHomework[];
+}) {
   const [scopes, setScopes] = useState<Scope[]>(link.scopes);
   const [ask, setAsk] = useState<null | { kind: 'cut' } | { kind: 'widen'; next: Scope[] }>(null);
   const [saving, setSaving] = useState(false);
@@ -318,6 +329,7 @@ function ActiveCard({ link, learnerId, child, onChange }: { link: LearnerLink; l
     <div className={m.panel} data-link-status="active">
       <Person link={link} />
       <ScopeToggles title={`${link.viewerName}님이 볼 수 있는 것`} value={scopes} onChange={change} disabled={saving} />
+      <LinkHomework items={given} learnerId={learnerId} viewerName={link.viewerName} onChange={onChange} />
       <div className={css.decide}>
         <p className={m.note} aria-live="polite">
           {saving ? '바꾸는 중이에요…' : '바꾸면 바로 적용돼요. 하나도 보여 주지 않으려면 연결을 끊어 주세요.'}

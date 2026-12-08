@@ -1108,6 +1108,157 @@
     "title": "HearingProfileOut",
     "type": "object"
    },
+   "HomeworkIn": {
+    "additionalProperties": false,
+    "properties": {
+     "dueOn": {
+      "format": "date",
+      "title": "Dueon",
+      "type": "string"
+     },
+     "focus": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Focus"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "perWeek": {
+      "maximum": 7.0,
+      "minimum": 1.0,
+      "title": "Perweek",
+      "type": "integer"
+     },
+     "startOn": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Starton"
+     },
+     "target": {
+      "maxLength": 40,
+      "minLength": 2,
+      "title": "Target",
+      "type": "string"
+     }
+    },
+    "required": [
+     "target",
+     "perWeek",
+     "dueOn"
+    ],
+    "title": "HomeworkIn",
+    "type": "object"
+   },
+   "HomeworkPatch": {
+    "additionalProperties": false,
+    "description": "Only the fields sent change; ``focus``/``note`` set to null are cleared.",
+    "properties": {
+     "dueOn": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Dueon"
+     },
+     "focus": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Focus"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "perWeek": {
+      "anyOf": [
+       {
+        "maximum": 7.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Perweek"
+     },
+     "startOn": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Starton"
+     },
+     "target": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "minLength": 2,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Target"
+     }
+    },
+    "title": "HomeworkPatch",
+    "type": "object"
+   },
    "LearnerCreate": {
     "additionalProperties": false,
     "properties": {
@@ -1176,6 +1327,160 @@
      "displayName"
     ],
     "title": "LearnerCreate",
+    "type": "object"
+   },
+   "LearnerHomeworkOut": {
+    "additionalProperties": false,
+    "properties": {
+     "countable": {
+      "title": "Countable",
+      "type": "boolean"
+     },
+     "createdAt": {
+      "format": "date-time",
+      "title": "Createdat",
+      "type": "string"
+     },
+     "dueOn": {
+      "format": "date",
+      "title": "Dueon",
+      "type": "string"
+     },
+     "focus": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Focus"
+     },
+     "fromName": {
+      "title": "Fromname",
+      "type": "string"
+     },
+     "fromRole": {
+      "enum": [
+       "therapist",
+       "guardian"
+      ],
+      "title": "Fromrole",
+      "type": "string"
+     },
+     "hidden": {
+      "title": "Hidden",
+      "type": "boolean"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "linkId": {
+      "format": "uuid",
+      "title": "Linkid",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "perWeek": {
+      "title": "Perweek",
+      "type": "integer"
+     },
+     "progress": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Progress"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "startOn": {
+      "format": "date",
+      "title": "Starton",
+      "type": "string"
+     },
+     "state": {
+      "enum": [
+       "upcoming",
+       "open",
+       "ended",
+       "declined"
+      ],
+      "title": "State",
+      "type": "string"
+     },
+     "target": {
+      "title": "Target",
+      "type": "string"
+     },
+     "updatedAt": {
+      "format": "date-time",
+      "title": "Updatedat",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "target",
+     "focus",
+     "perWeek",
+     "startOn",
+     "dueOn",
+     "note",
+     "state",
+     "countable",
+     "createdAt",
+     "updatedAt",
+     "linkId",
+     "fromName",
+     "fromRole",
+     "hidden",
+     "progress"
+    ],
+    "title": "LearnerHomeworkOut",
+    "type": "object"
+   },
+   "LearnerHomeworkPatch": {
+    "additionalProperties": false,
+    "properties": {
+     "declined": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Declined"
+     },
+     "hidden": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hidden"
+     }
+    },
+    "title": "LearnerHomeworkPatch",
     "type": "object"
    },
    "LearnerLinkOut": {
@@ -1657,6 +1962,38 @@
      "hasMore"
     ],
     "title": "PracticeLogPage",
+    "type": "object"
+   },
+   "Progress": {
+    "additionalProperties": false,
+    "description": "Counted on the server from the synced practice log: sessions on the target since ``startOn`` (up to ``dueOn``),\nand this Korean week (Monday start).",
+    "properties": {
+     "lastAt": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lastat"
+     },
+     "thisWeek": {
+      "title": "Thisweek",
+      "type": "integer"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "thisWeek",
+     "total",
+     "lastAt"
+    ],
+    "title": "Progress",
     "type": "object"
    },
    "RedeemIn": {
@@ -3191,6 +3528,112 @@
     "title": "ValidationError",
     "type": "object"
    },
+   "ViewerHomeworkOut": {
+    "additionalProperties": false,
+    "description": "``progress`` only when the learner granted 'summary' or 'sessions'; otherwise null (the item and its state only).",
+    "properties": {
+     "countable": {
+      "title": "Countable",
+      "type": "boolean"
+     },
+     "createdAt": {
+      "format": "date-time",
+      "title": "Createdat",
+      "type": "string"
+     },
+     "dueOn": {
+      "format": "date",
+      "title": "Dueon",
+      "type": "string"
+     },
+     "focus": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Focus"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "perWeek": {
+      "title": "Perweek",
+      "type": "integer"
+     },
+     "progress": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Progress"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "progressShared": {
+      "title": "Progressshared",
+      "type": "boolean"
+     },
+     "startOn": {
+      "format": "date",
+      "title": "Starton",
+      "type": "string"
+     },
+     "state": {
+      "enum": [
+       "upcoming",
+       "open",
+       "ended",
+       "declined"
+      ],
+      "title": "State",
+      "type": "string"
+     },
+     "target": {
+      "title": "Target",
+      "type": "string"
+     },
+     "updatedAt": {
+      "format": "date-time",
+      "title": "Updatedat",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "target",
+     "focus",
+     "perWeek",
+     "startOn",
+     "dueOn",
+     "note",
+     "state",
+     "countable",
+     "createdAt",
+     "updatedAt",
+     "progress",
+     "progressShared"
+    ],
+    "title": "ViewerHomeworkOut",
+    "type": "object"
+   },
    "ViewerLinkOut": {
     "additionalProperties": false,
     "description": "While pending the viewer learns nothing about the learner (no id, no name).",
@@ -4219,6 +4662,118 @@
     "summary": "Hearing Put Profile",
     "tags": [
      "hearing"
+    ]
+   }
+  },
+  "/api/v1/learners/{learner_id}/homework": {
+   "get": {
+    "description": "Everything assigned to this learner, with who gave it and how far along it is this week.",
+    "operationId": "homework_learner_list",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/LearnerHomeworkOut"
+         },
+         "title": "Response Homework Learner List",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Homework Learner List",
+    "tags": [
+     "homework"
+    ]
+   }
+  },
+  "/api/v1/learners/{learner_id}/homework/{homework_id}": {
+   "patch": {
+    "description": "Decline (the viewer sees 'declined') or hide (only the learner's own screens change); both can be taken back.",
+    "operationId": "homework_learner_update",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "homework_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Homework Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LearnerHomeworkPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LearnerHomeworkOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Homework Learner Update",
+    "tags": [
+     "homework"
     ]
    }
   },
@@ -5596,6 +6151,212 @@
     "summary": "Sharing View",
     "tags": [
      "sharing"
+    ]
+   }
+  },
+  "/api/v1/shared/{learner_id}/homework": {
+   "get": {
+    "description": "The caller's own assignments for this learner. Progress only with the 'summary' or 'sessions' scope.",
+    "operationId": "homework_viewer_list",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ViewerHomeworkOut"
+         },
+         "title": "Response Homework Viewer List",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Homework Viewer List",
+    "tags": [
+     "homework"
+    ]
+   },
+   "post": {
+    "operationId": "homework_create",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HomeworkIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ViewerHomeworkOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Homework Create",
+    "tags": [
+     "homework"
+    ]
+   }
+  },
+  "/api/v1/shared/{learner_id}/homework/{homework_id}": {
+   "delete": {
+    "operationId": "homework_delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "homework_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Homework Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Homework Delete",
+    "tags": [
+     "homework"
+    ]
+   },
+   "patch": {
+    "operationId": "homework_update",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "homework_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Homework Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HomeworkPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ViewerHomeworkOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Homework Update",
+    "tags": [
+     "homework"
     ]
    }
   }

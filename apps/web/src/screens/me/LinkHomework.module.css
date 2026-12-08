@@ -1,0 +1,31 @@
+/* Homework inside a linked person's card on /me/links (learner side). */
+.block { display: grid; gap: var(--s-3); padding: var(--s-4) var(--s-5); }
+.h3 { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink-2); }
+.h3 :global(.mono) { color: var(--ink); margin-left: 2px; }
+
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.item {
+  display: grid; gap: var(--s-1); padding: var(--s-3) var(--s-4); border-radius: var(--r-md); min-width: 0;
+  background: var(--paper-2);
+}
+.item[data-state='ended'], .item[data-state='declined'], .item[data-hidden] { background: transparent; box-shadow: inset 0 0 0 1px var(--hairline); }
+.head { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
+.title {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 32px;
+  font-weight: var(--fw-semibold); color: var(--ink); text-decoration: none; overflow-wrap: anywhere;
+}
+a.title { text-decoration: underline; text-underline-offset: 0.22em; text-decoration-color: var(--hairline-strong); }
+@media (hover: hover) { a.title:hover { text-decoration-color: var(--ink); } }
+.item[data-state='ended'] .title, .item[data-state='declined'] .title { color: var(--ink-2); }
+.meta { font-size: var(--fs-sm); color: var(--ink-2); }
+.meta b { color: var(--ink); font-weight: var(--fw-semibold); }
+.progress { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; font-size: var(--fs-sm); color: var(--ink-2); }
+.progress b { color: var(--ink); font-weight: var(--fw-semibold); }
+.progress span svg { display: inline-block; margin-left: 4px; vertical-align: -2px; color: var(--correct-ink); }
+.note { display: flex; gap: var(--s-2); align-items: flex-start; font-size: var(--fs-sm); color: var(--ink); overflow-wrap: anywhere; }
+.note svg { flex: none; margin-top: 3px; color: var(--ink-2); }
+.actions { display: flex; gap: var(--s-3); flex-wrap: wrap; margin-top: calc(var(--s-1) * -1); }
+.error {
+  padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--retry); color: var(--ink);
+  font-weight: var(--fw-medium); font-size: var(--fs-sm);
+}

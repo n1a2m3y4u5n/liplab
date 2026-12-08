@@ -1,0 +1,55 @@
+/* Homework on the viewer's /shared/:learnerId page: a ruled list of what I gave, then the short form. */
+
+.list { list-style: none; margin: 0; padding: 0; display: grid; }
+.item {
+  display: grid; gap: var(--s-2); padding: var(--s-4) 0; min-width: 0;
+  border-top: 1px solid var(--hairline);
+}
+.item:first-child { border-top: 0; padding-top: 0; }
+.item:last-child { padding-bottom: var(--s-1); }
+.item[data-state='ended'] .title, .item[data-state='declined'] .title { color: var(--ink-2); }
+
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }
+.title { font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.meta { font-size: var(--fs-sm); color: var(--ink-2); }
+.focus { color: var(--ink); font-weight: var(--fw-semibold); }
+
+.progress { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; font-size: var(--fs-sm); color: var(--ink-2); }
+.progress b { color: var(--ink); font-weight: var(--fw-semibold); }
+.progress span svg { display: inline-block; margin-left: 4px; vertical-align: -2px; color: var(--correct-ink); }
+
+.note {
+  display: flex; gap: var(--s-2); align-items: flex-start; padding: var(--s-3) var(--s-4); border-radius: var(--r-md);
+  background: var(--paper-2); font-size: var(--fs-sm); color: var(--ink); overflow-wrap: anywhere;
+}
+.note svg { flex: none; margin-top: 3px; color: var(--ink-2); }
+
+.actions { display: flex; gap: var(--s-2); flex-wrap: wrap; align-items: center; }
+
+/* the form: one column on phones, two short fields side by side when there is room */
+.form {
+  display: grid; gap: var(--s-4); padding: var(--s-4); border-radius: var(--r-md);
+  background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.item .form { margin-top: var(--s-1); }
+.field { display: grid; gap: var(--s-2); min-width: 0; }
+.label { font-weight: var(--fw-semibold); font-size: var(--fs-sm); }
+.label small { font-weight: var(--fw-regular); color: var(--ink-2); font-size: var(--fs-sm); }
+.hint { font-size: var(--fs-sm); color: var(--ink-2); }
+.row2 { display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 600px) { .row2 { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: end; } }
+.select { appearance: auto; padding-right: var(--s-3); }
+.textarea {
+  width: 100%; padding: var(--s-3) var(--s-4); border: 0; border-radius: var(--r-md); resize: vertical; font: inherit;
+  background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--hairline-strong); color: var(--ink); font-size: var(--fs-md);
+}
+.textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--ink); }
+.textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.textarea::placeholder { color: var(--ink-3); }
+
+.error {
+  padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--retry); color: var(--ink);
+  font-weight: var(--fw-medium); font-size: var(--fs-sm);
+}
+
+:global(:root[data-contrast='high']) .form { box-shadow: inset 0 0 0 2px var(--ink); }

@@ -1,3 +1,4 @@
+import { lazy, Suspense, useEffect } from 'react';
 import { Link, Navigate } from 'react-router';
 import { m as motion } from 'motion/react';
 import { ArrowRight, CaretRight, ChatCircleText, Handshake, NotePencil, Play } from '../components/icons/lite';
@@ -11,13 +12,17 @@ import { TickMeter } from '../components/ui/TickMeter';
 import { PHONEMES } from '../data/phonemes';
 import { keepGroups } from '../lib/text';
 import { SEGMENT_LABEL, todayPlan, type Plan, type Segment } from '../session/plan';
+import { useAuth } from '../state/auth';
 import { useCards } from '../state/cards';
+import { homeworkFor, refreshHomework, showOnHome, useHomework } from '../state/homework';
 import { dayLabel, listeningOnly, phonemeMastery, startOfDay, summarize, thisWeek, usePractice, type SessionLog } from '../state/practice';
 import { hearingLine, useProfile } from '../state/profile';
 import { SITUATIONS, dueInfo, lastFor, suggestedSituation, useRealLife } from '../state/reallife';
 import css from './Home.module.css';
 
 const WEEKLY_GOAL = 3; // 02-learning-design §5: three short days a week is enough
+// '선생님 숙제' loads on demand: most learners have none, and Home is in the entry chunk
+const HomeHomework = lazy(async () => ({ default: (await import('./HomeHomework')).HomeHomework }));
 const ON_MAP = new Set(PHONEMES.map((p) => p.label));
 const TENSE: Record<string, string> = { ㄲ: 'ㄱ', ㄸ: 'ㄷ', ㅃ: 'ㅂ', ㅆ: 'ㅅ', ㅉ: 'ㅈ' };
 /** focus labels that have a spot on the sound map (tense consonants sit at their plain partner) */
@@ -137,6 +142,22 @@ function MapBlock({ sessions, focus, enter }: { sessions: SessionLog[]; focus: s
       <SoundMap mastery={mastery} audiogram={hearingLine(audiogram)} focus={focus} interactive="wide" />
       {sessions.length === 0 && <p className={css.mapEmpty}>연습한 소리부터 점이 채워져요. 아직은 모든 점이 비어 있어요.</p>}
     </motion.section>
+  );
+}
+
+/** Open homework from a linked teacher or guardian (signed in only); the last known list shows while offline. */
+function HomeworkSlot({ enter }: { enter: ReturnType<typeof useEnter> }) {
+  const { signedIn, learnerId } = useAuth();
+  const cache = useHomework((s) => s);
+  useEffect(() => {
+    if (signedIn) void refreshHomework(learnerId);
+  }, [signedIn, learnerId]);
+  const open = signedIn ? homeworkFor(learnerId, cache).filter(showOnHome) : [];
+  if (!open.length) return null;
+  return (
+    <Suspense fallback={null}>
+      <HomeHomework items={open} motionProps={enter(2)} />
+    </Suspense>
   );
 }
 
@@ -270,6 +291,7 @@ export function Home() {
         <div className={css.colMain}>
           {plan.listening ? <TodayCard plan={plan} enter={enter} /> : <EyesFirstCard enter={enter} />}
           {!plan.listening && <CardShortcut enter={enter} lead />}
+          <HomeworkSlot enter={enter} />
           <RealLifeRow />
         </div>
         <div className={css.colMap}>

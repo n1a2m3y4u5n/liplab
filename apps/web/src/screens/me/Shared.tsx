@@ -19,6 +19,7 @@ import type { Effort } from '../../state/practice';
 import type { Day, Week } from '../../state/records';
 import { ROLE_WORD, reachOf, sharing, type Reach, type SharedSummary, type SharedView } from '../../state/sharing';
 import { dateKo, SEES } from './data';
+import { SharedHomework } from './SharedHomework';
 import page from '../../components/practice/page.module.css';
 import rec from '../../components/records/records.module.css';
 import m from './me.module.css';
@@ -109,6 +110,7 @@ export function Shared() {
       </motion.ul>
 
       <div className={css.grid}>
+        <motion.div {...enter(1, calm)}><SharedHomework learnerId={learnerId} name={name} /></motion.div>
         {v.summary && <motion.div {...enter(1, calm)}><SummaryPanel sum={v.summary} /></motion.div>}
         {v.sounds && <motion.div {...enter(2, calm)}><SoundsPanel sounds={v.sounds} /></motion.div>}
         {v.sessions && <motion.div {...enter(3, calm)}><SessionsList rows={v.sessions} now={new Date(v.generatedAt).getTime()} /></motion.div>}

@@ -17,6 +17,7 @@ from ..auth.models import AuthSession, LoginAttempt, User
 from ..billing.models import BillingEvent
 from ..entitlements.models import EntitlementGrant, EntitlementWouldBlock, UsageCount
 from ..hearing.models import HearingProfile, SoundCheck
+from ..homework.models import Homework
 from ..learners.models import LearnerProfile
 from ..practice.service import learner_rows, open_session
 from ..review.models import SrsCard
@@ -63,6 +64,14 @@ async def has_consent(db: AsyncSession, user_id: uuid.UUID, kind: str, learner_i
 
 # ---- export --------------------------------------------------------------------------------------------------------
 _SECRET_COLUMNS = {"password_hash", "token_hash", "csrf_secret", "dek_wrapped", "code_hash"}
+
+
+async def _homework(keys: KeyRing, hw: Homework) -> dict[str, Any]:
+    async def opened(column: str) -> str | None:
+        blob = getattr(hw, column)
+        return None if blob is None else await keys.open(OWNER_LEARNER, hw.learner_id, "homework", column, hw.id, blob)
+
+    return {**_plain(hw), "focus": await opened("focus_enc"), "note": await opened("note_enc")}
 
 
 def _plain(row: Any, skip: set[str] | None = None) -> dict[str, Any]:
@@ -123,6 +132,10 @@ async def export_user(db: AsyncSession, keys: KeyRing, user: User) -> dict[str, 
                 for c in (await db.execute(select(CareLink).where(CareLink.learner_id == lid).order_by(CareLink.created_at))).scalars()
             ],
             "link_codes": await rows(LinkCode, LinkCode.created_at),  # id, times, use — never the code or its hash
+            # Homework given to this learner (decision 0010 addendum): target, dates, and the sealed focus and note.
+            "homework": [await _homework(keys, hw) for hw in (
+                await db.execute(select(Homework).where(Homework.learner_id == lid).order_by(Homework.created_at))
+            ).scalars()],
         })
     consents = (await db.execute(select(Consent).where(Consent.user_id == user.id).order_by(Consent.created_at))).scalars()
     grants = (await db.execute(select(EntitlementGrant).where(EntitlementGrant.user_id == user.id))).scalars()
@@ -131,7 +144,13 @@ async def export_user(db: AsyncSession, keys: KeyRing, user: User) -> dict[str, 
     sessions = (await db.execute(select(AuthSession).where(AuthSession.user_id == user.id))).scalars()
     # Learners who share with this account (as a therapist or guardian): the link only, never their data.
     viewing = [
-        {**_plain(c), "my_name": await keys.open(OWNER_USER, user.id, "care_links", "viewer_name_enc", c.id, c.viewer_name_enc)}
+        {
+            **_plain(c), "my_name": await keys.open(OWNER_USER, user.id, "care_links", "viewer_name_enc", c.id, c.viewer_name_enc),
+            # homework this account gave through the link: what it wrote, not the learner's progress
+            "homework_given": [await _homework(keys, hw) for hw in (
+                await db.execute(select(Homework).where(Homework.link_id == c.id).order_by(Homework.created_at))
+            ).scalars()],
+        }
         for c in (await db.execute(select(CareLink).where(CareLink.viewer_user_id == user.id).order_by(CareLink.created_at))).scalars()
     ]
     return {

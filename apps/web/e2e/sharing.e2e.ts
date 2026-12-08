@@ -60,6 +60,7 @@ async function serve(page: Page, who: 'learner' | 'therapist', db: Db) {
     if (method === 'GET' && path === '/auth/session') return json(200, { user: { id: who, kind: who === 'learner' ? 'self' : 'therapist', status: 'active' }, csrfToken: `csrf-${who}` });
     if (method === 'GET' && path === '/learners') return json(200, who === 'learner' ? [{ id: LEARNER, kind: 'self', displayName: '나' }] : []);
     if (method === 'GET' && /\/practice-log/.test(path)) return json(200, { items: [], nextCursor: null, hasMore: false });
+    if (method === 'GET' && /\/homework$/.test(path)) return json(200, []); // e2e/homework.e2e.ts covers homework
     // Every account may view others; only the therapist here has asked to.
     if (method === 'GET' && path === '/shared') return json(200, who === 'therapist' ? db.links.map(linkFor) : []);
 

@@ -161,6 +161,7 @@ export function sharingErrorText(e: unknown): string {
     case 'NOT_FOUND': return '이미 끊겼거나 찾을 수 없는 연결이에요. 화면을 새로 고쳐 주세요.';
     case 'CONFLICT': return '다른 곳에서 먼저 바뀌었어요. 화면을 새로 고쳐 주세요.';
     case 'CSRF_FAILED': return '보안 확인에 실패했어요. 화면을 새로 고친 뒤 다시 해 주세요.';
+    case 'HOMEWORK_LIMIT': return '지금 진행 중인 숙제가 12개예요. 끝났거나 필요 없는 숙제를 먼저 지워 주세요.';
     case 'VALIDATION_FAILED': return '입력한 내용을 다시 확인해 주세요.';
     default: return '잠시 문제가 생겼어요. 다시 해 주세요.';
   }

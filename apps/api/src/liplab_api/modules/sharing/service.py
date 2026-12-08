@@ -262,11 +262,16 @@ async def plan_allows(ctx: Ctx, key: str) -> bool:
     return True
 
 
+async def effective_scopes(ctx: Ctx, link: CareLink) -> tuple[list[str], list[str]]:
+    """(what the viewer sees now, what the learner granted but the viewer's plan doesn't open yet)."""
+    granted = list(link.scopes or [])
+    locked = [s for s in granted if (link.role, s) in SCOPE_GATES and not await plan_allows(ctx, SCOPE_GATES[(link.role, s)])]
+    return [s for s in granted if s not in locked], locked
+
+
 async def shared_view(ctx: Ctx, learner_id: uuid.UUID) -> SharedView:
     link, learner = await active_link(ctx, learner_id)
-    granted = [s for s in link.scopes or []]
-    locked = [s for s in granted if (link.role, s) in SCOPE_GATES and not await plan_allows(ctx, SCOPE_GATES[(link.role, s)])]
-    scopes = [s for s in granted if s not in locked]
+    scopes, locked = await effective_scopes(ctx, link)
     rows = await learner_rows(ctx.db, learner.id)
     now = utcnow()
     name = await learner_name_for_viewer(ctx, link, learner)

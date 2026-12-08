@@ -1,0 +1,35 @@
+{
+  "about": "Homework targets ↔ practice-log session units. Run by apps/api tests/test_homework.py and apps/web src/state/homework.test.ts, so both sides count the same sessions.",
+  "countable": {
+    "L0": false, "L1": true, "L2": true, "L3": true, "L4": true, "L5": true, "L6": false, "L7": true,
+    "S1": false, "S2": false, "S3": false, "S4": false, "S5": false,
+    "lips:closed": true, "lips:hidden": true,
+    "pack:hospital": false, "pack:bank": false
+  },
+  "cases": [
+    ["L1", "detect", true],
+    ["L1", "vowels", false],
+    ["L2", "vowels", true],
+    ["L2", "o-u", true],
+    ["L2", "s-j-ch", false],
+    ["L3", "s-j-ch", true],
+    ["L3", "aspirated", true],
+    ["L3", "tense", true],
+    ["L3", "finals", true],
+    ["L3", "o-u", false],
+    ["L4", "l4:w1", true],
+    ["L4", "l4:w3", true],
+    ["L4", "l4", false],
+    ["L4", "l5:question", false],
+    ["L5", "l5:question", true],
+    ["L7", "l7:time", true],
+    ["L7", "l4:w1", false],
+    ["lips:closed", "lips:closed", true],
+    ["lips:closed", "lips:round", false],
+    ["lips:closed", "lips:closed:x", false],
+    ["S3", "s-j-ch", false],
+    ["pack:hospital", "hospital", false],
+    ["L0", "detect", false],
+    ["L6", "l6:noise", false]
+  ]
+}

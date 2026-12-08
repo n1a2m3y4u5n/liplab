@@ -142,8 +142,9 @@ staircases        PK(learner_id, track_key), level, reversals, last_dir, thresho
 confusions        PK(learner_id, target_unit, chosen_unit), n
 srs_cards         UQ(learner_id, card_key), stability, difficulty, due_at, lapses    IX(learner_id, due_at)
 speaking_results  attempt_id, scorer_version, calib_version, sentence_score, prosody, audio_ref_enc NULL
-care_links        UQ(learner_id, member_user_id, role), scopes, status, invite_code_hash, expires_at
-assignments       learner_id, link_id, spec, due_on, status
+link_codes        learner_id, created_by, code_hash UQ (HMAC), expires_at, used_at          (결정 0010)
+care_links        UQ(learner_id, viewer_user_id), role, status, scopes, viewer_name_enc, learner_label_enc, approved_at, guardian_consent
+homework          link_id, learner_id, target, focus_enc, per_week, start_on, due_on, note_enc, declined_at, hidden   (진척은 저장하지 않음)
 share_cards       token_hash UQ, learner_id, content_enc, expires_at
 entitlements      user_id, feature, source(beta|promo|apple|google|web), status, ends_at    IX(user_id, status)
 consents          user_id, learner_id, kind, version, granted       append-only
@@ -283,7 +284,34 @@ HSTS · nosniff · Referrer-Policy: no-referrer · Permissions-Policy: microphon
 - **건강정보(민감정보) 별도 동의**, 녹음 보관·연구 활용은 선택 동의다. 실명·전화번호는 받지 않는다.
 - 내보내기는 JSON+CSV ZIP(24시간 링크), 삭제는 즉시 잠금 → 7일 유예 → 행 삭제와 DEK 파기다.
 - 만 14세 미만은 보호자 계정의 `kind=child` 학습자로만 만들고 보호자 동의를 남긴다. 아이 화면에는 설정·공유·결제가 없다.
-- 치료사는 초대 코드(72시간, 1회용)로만 연결되고 `scopes` 범위만 본다.
+- **선생님·보호자 연결과 숙제**(결정 0010, 만든 그대로)
+  - 연결 코드
+    - 학습자가 8자 연결 코드(24시간, 1회용)를 만든다.
+    - 서버는 코드의 HMAC만 `link_codes`에 둔다.
+    - 보는 사람이 `POST /shared/redeem`으로 코드를 쓰면 `pending` 요청이 생긴다. 이 요청은 사용자·IP별 한도를 받는다.
+  - 허락과 범위
+    - 학습자가 범위를 골라 허락해야 `care_links.status=active`가 된다.
+    - 범위는 `summary`, `sounds`, `sessions`, `effort` 네 가지다.
+    - 보는 사람은 서버가 허락된 범위만 복호화해 계산한 요약을 받는다.
+    - 끊으면 바로 404가 된다.
+  - 학습자 경로
+    - `GET /learners/{id}/sharing`
+    - `POST`·`DELETE /learners/{id}/link-codes`
+    - `POST /learners/{id}/links/{link}/approve`
+    - `PATCH`·`DELETE /learners/{id}/links/{link}`
+  - 보는 사람 경로
+    - `GET /shared`
+    - `GET /shared/{learner_id}`
+    - `DELETE /shared/links/{link}`
+  - 숙제 경로
+    - 보는 사람: `GET`·`POST /shared/{learner_id}/homework`, `PATCH`·`DELETE /shared/{learner_id}/homework/{id}`
+    - 학습자: `GET`·`PATCH /learners/{id}/homework[/{id}]`
+  - 숙제
+    - `active` 연결의 선생님과 보호자가 낸다. 대상은 커리큘럼 id이고, 집중할 소리와 한마디는 학습자 키로 암호화한다.
+    - 진척은 저장하지 않는다. 동기화된 연습 기록에서 요청마다 센다.
+    - 보는 사람은 `summary`나 `sessions`가 허락됐을 때만 횟수를 본다.
+    - 학습자는 하지 않기로 하거나(보는 사람에게 보임) 숨길 수 있다(보이지 않음).
+    - 연결이 끊기면 숙제도 CASCADE로 지워진다.
 
 ## 7. ML 서빙
 - **D-GOP:** `apps/scorer`가 int8 정렬기·채점기(각 339MB)를 올리고 127.0.0.1에서 내부 토큰으로만 받는다. API와 프로세스를 나눠 메모리와 장애를 격리한다. 운영 기준은 CPU int8이고 GPU는 학습·평가에만 쓴다. 보정이 런타임에 묶여 있어 경로가 다르면 점수가 달라진다.
