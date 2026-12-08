@@ -81,9 +81,9 @@
 .planBar i { flex: 1; border-radius: 3px; background: var(--paper-2); }
 .planBar i[data-first] { margin-left: 5px; }
 .planBar i:first-child { margin-left: 0; }
-.planBar i[data-k='core'], .planLegend li[data-k='core'] i { background: var(--ink); }
-.planBar i[data-k='warm'], .planLegend li[data-k='warm'] i { background: var(--ink-3); }
-.planBar i[data-k='review'], .planLegend li[data-k='review'] i { background: var(--ink-2); }
+.planBar i[data-k='core'], .planLegend li[data-k='core'] i { background: var(--iris); } /* same rule as Home's plan bar (critique r2 P2) */
+.planBar i[data-k='warm'], .planLegend li[data-k='warm'] i { background: var(--iris-soft); }
+.planBar i[data-k='review'], .planLegend li[data-k='review'] i { background: var(--iris-tint); box-shadow: inset 0 0 0 1.5px var(--iris-soft); }
 .planBar i[data-k='close'], .planLegend li[data-k='close'] i { background: var(--paper-2); box-shadow: inset 0 0 0 1.5px var(--hairline-strong); }
 .planLegend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px var(--s-4); font-size: var(--fs-sm); color: var(--ink-2); }
 .planLegend li { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
