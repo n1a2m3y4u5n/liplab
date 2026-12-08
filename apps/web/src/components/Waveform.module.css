@@ -24,6 +24,18 @@
   transition: background var(--dur-quick) var(--ease-out), height 90ms linear;
 }
 .wave span[data-on='1'] { background: var(--c); }
+/* 'here they differ' (compare view): a band-tinted stretch behind the bars, bracketed on top */
+.mark {
+  position: absolute; top: 0; bottom: 0; z-index: -1; border-radius: 3px;
+  background: color-mix(in oklab, var(--c) 12%, transparent);
+  border-top: 2px solid color-mix(in oklab, var(--c) 55%, transparent);
+  transition: background var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out);
+}
+.mark::before, .mark::after { content: ''; position: absolute; top: -2px; width: 2px; height: 7px; background: inherit; background-color: color-mix(in oklab, var(--c) 55%, transparent); }
+.mark::before { left: 0; }
+.mark::after { right: 0; }
+.mark[data-on] { background: color-mix(in oklab, var(--c) 24%, transparent); border-top-color: var(--c); }
+.mark[data-on]::before, .mark[data-on]::after { background-color: var(--c); }
 /* noisy clip: the part of a played bar that sits inside the noise floor is noise-coloured, the tips are speech */
 .track[data-floor] span[data-on='1'] {
   --nc: color-mix(in oklab, var(--c) 28%, var(--tick));

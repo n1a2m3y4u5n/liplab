@@ -162,6 +162,9 @@
 .cmpCard { min-width: 0; }
 .cmpCard[data-on] { box-shadow: 0 0 0 2px var(--ink); }
 .cmpSyl { font-size: var(--fs-2xl); font-weight: var(--fw-bold); line-height: 1; grid-row: span 1; }
+.diffCue { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); color: var(--ink-2); padding: 2px 2px 0; }
+/* the same bracket as the mark on the waveform */
+.diffCue i { flex: none; width: 16px; height: 7px; border: 2px solid var(--ink-3); border-bottom: 0; border-radius: 2px 2px 0 0; }
 .cmpTag { font-size: var(--fs-xs); color: var(--ink-2); font-weight: var(--fw-semibold); }
 .lips { display: grid; gap: var(--s-2); overflow: hidden; }
 .lips p { display: flex; gap: var(--s-3); align-items: baseline; }

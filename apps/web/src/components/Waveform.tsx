@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import type { Aligned } from '../audio/align';
 import { level, type Playback } from '../audio/engine';
 import css from './Waveform.module.css';
 
@@ -10,14 +11,21 @@ type Props = {
   label?: string;
   /** noise-only bar heights on the same scale as `env`: drawn as a hatched floor the speech rises out of */
   noise?: number[] | null;
+  /** `env` covers this window of the clip (compare view, aligned at the vowel onset), so playback lights the right bars */
+  span?: Aligned['span'] | null;
+  /** 'here they differ': a tinted stretch with a bracket, as fractions of the width; stronger while `markOn` */
+  mark?: { from: number; to: number } | null;
+  markOn?: boolean;
 };
 
 /**
  * Bars are the sound's real envelope. While playing, bars light up in time with the audio
  * and the playhead bar breathes with the live level. No decoration: the motion is the sound.
  */
-export function Waveform({ env, playback, band = 'high', height = 72, label, noise }: Props) {
+export function Waveform({ env, playback, band = 'high', height = 72, label, noise, span, mark, markOn }: Props) {
   const ref = useRef<HTMLDivElement>(null);
+  const spanRef = useRef(span);
+  spanRef.current = span;
 
   useEffect(() => {
     const el = ref.current;
@@ -28,7 +36,8 @@ export function Waveform({ env, playback, band = 'high', height = 72, label, noi
     const tick = () => {
       const t = (ctx.currentTime - playback.startedAt) / playback.duration;
       const p = Math.max(0, Math.min(1, t));
-      const idx = Math.floor(p * bars.length);
+      const w = spanRef.current;
+      const idx = w ? Math.floor(((p * w.total - w.start) / w.len) * bars.length) : Math.floor(p * bars.length);
       const lv = level(playback.analyser);
       bars.forEach((b, i) => {
         b.dataset.on = i < idx ? '1' : i === idx ? 'head' : '';
@@ -51,6 +60,7 @@ export function Waveform({ env, playback, band = 'high', height = 72, label, noi
     <div className={css.wave} data-band={band} data-empty={!env || undefined} style={{ height }} role="img" aria-label={label ?? '소리의 모양'}>
       <div ref={ref} className={css.track} data-floor={floor ? '' : undefined} style={{ ['--n' as string]: bars.length }}>
         {clip && <div className={css.floor} style={{ clipPath: clip }} aria-hidden />}
+        {env && mark && <div className={css.mark} data-on={markOn || undefined} style={{ left: `${(mark.from * 100).toFixed(2)}%`, width: `${((mark.to - mark.from) * 100).toFixed(2)}%` }} aria-hidden />}
         {bars.map((v, i) => {
           const h = Math.max(0.06, v);
           // with a floor, each bar's middle (the noise it contains) is muted; only the speech above it takes the colour

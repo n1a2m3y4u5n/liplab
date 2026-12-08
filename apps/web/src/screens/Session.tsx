@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCalm } from '../components/ui/useCalm';
@@ -14,6 +14,7 @@ import { Doka, type DokaState } from '../components/Doka';
 import { Waveform } from '../components/Waveform';
 import { audioContext, envelope, haptic, load, play, unlock, type Playback } from '../audio/engine';
 import { mixInNoise } from '../audio/mix';
+import { alignPair } from '../audio/align';
 import { ssnBuffer } from '../audio/ssn';
 import { weightedSnr } from '@liplab/engine';
 import { clipUrl, useSession, type Item } from '../session/useSession';
@@ -118,6 +119,20 @@ function SnrLabel({ snr }: { snr: number }) {
   );
 }
 
+/** A few words under the compare view for what to look and listen for in the marked stretch. */
+function diffCue(pos: '첫소리' | '모음' | '받침' | '음절 수', a: string, b: string): string {
+  const pair = [a, b];
+  if (pos === '첫소리') {
+    if (pair.some((j) => j && 'ㅆㅉㄲㄸㅃ'.includes(j))) return '첫소리, 짧고 단단한 시작';
+    if (pair.some((j) => j && 'ㅊㅍㅌㅋ'.includes(j))) return '첫소리, 터지는 바람의 세기';
+    if (pair.every((j) => j && 'ㅅㅈ'.includes(j))) return '첫소리, 바람 소리의 길이';
+    return '첫소리, 소리가 시작되는 부분';
+  }
+  if (pos === '모음') return '모음, 가운데 울림의 모양';
+  if (pos === '받침') return '받침, 소리가 끝나는 부분';
+  return '소리의 수';
+}
+
 /** The plan is fixed when the screen opens, so recording the finished session can't reshuffle the deck. */
 function useTodayDeck() {
   return useState(() => {
@@ -170,6 +185,12 @@ export function Session() {
   const noisyNow = !!item?.noisy && !!plan.noise;
   const clip = noisyNow ? (mixed?.key === item?.key ? mixed : null) : quiet;
   const pickedClip = useClip(s.phase === 'answered-retry' ? s.picked ?? undefined : undefined, item?.voice);
+  // compare view: both clean clips on one time axis, aligned where the vowel starts, with the stretch that differs
+  const diffPos = item && s.picked ? contrastPoint(item.answer, item.options)?.pos ?? null : null;
+  const aligned = useMemo(
+    () => (quiet && pickedClip ? alignPair(quiet.buf.getChannelData(0), quiet.buf.sampleRate, pickedClip.buf.getChannelData(0), pickedClip.buf.sampleRate, diffPos, 40) : null),
+    [quiet, pickedClip, diffPos],
+  );
 
   useEffect(() => { setPlays(0); setPanel('none'); setPb(null); setCmp({ a: null, b: null, on: null }); }, [item?.key]);
   useEffect(() => {
@@ -362,9 +383,12 @@ export function Session() {
                           <div key={k} className={`${css.cmpCard} sq`} data-on={cmp.on === k || undefined} data-k={k}>
                             <span className={css.cmpSyl}>{k === 'a' ? item.answer : s.picked}</span>
                             <span className={css.cmpTag}>{k === 'a' ? '정답' : '고른 답'}</span>
-                            <Waveform env={(k === 'a' ? quiet : pickedClip)?.env ?? null} playback={cmp[k]} band={k === 'a' ? band : pickedBand} height={44} />
+                            <Waveform env={aligned ? aligned[k].env : (k === 'a' ? quiet : pickedClip)?.env ?? null} span={aligned?.[k].span} mark={aligned?.mark} markOn={cmp.on === k} playback={cmp[k]} band={k === 'a' ? band : pickedBand} height={44} />
                           </div>
                         ))}
+                        {aligned?.mark && point && (
+                          <p className={css.diffCue}><i aria-hidden />여기가 달라요 · {diffCue(point.pos, target, pickedJamo)}</p>
+                        )}
                       </motion.div>
                     )}
                     {panel === 'lips' && (
