@@ -25,7 +25,8 @@ export type TrialLog = {
 export type Effort = 1 | 2 | 3 | 4 | 5;
 export type SessionLog = {
   id: string;
-  unit: string; // curriculum unit id or 'demo'
+  /** listening: the ladder step id ('s-j-ch'); lipreading: 'lips:<lesson>'; see `trackOf` */
+  unit: string;
   title: string; // what was practised, for lists ('첫소리 ㅅ · ㅈ · ㅊ 구별')
   focus: string; // short label of the sounds in focus ('ㅅ·ㅈ·ㅊ')
   startedAt: number;
@@ -46,6 +47,11 @@ export const practiceActions = {
     practiceStore.set((s) => ({ sessions: s.sessions.map((x) => (x.id === id ? { ...x, effort } : x)) }));
   },
 };
+
+/** Which practice track a log belongs to. Lipreading answers say nothing about what a person hears. */
+export type Track = 'listen' | 'lips';
+export const trackOf = (log: Pick<SessionLog, 'unit'>): Track => (log.unit.startsWith('lips') ? 'lips' : 'listen');
+export const listeningOnly = <T extends Pick<SessionLog, 'unit'>>(sessions: T[]): T[] => sessions.filter((s) => trackOf(s) === 'listen');
 
 // ── Hangul → the phoneme a contrast tests ────────────────────────────────────────────────
 const INITIALS = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
@@ -92,10 +98,13 @@ export function contrastPoint(answer: string, options: string[]): { pos: '첫소
 
 export type PhonemeMastery = { state: 'familiar' | 'practicing' | 'new'; acc: number; trials: number };
 
-/** Per-phoneme mastery from first-try trials: bias-corrected EWMA + talker rule (engine `isMastered`). */
+/**
+ * Per-phoneme *listening* mastery from first-try trials: bias-corrected EWMA + talker rule (engine `isMastered`).
+ * Lipreading sessions are ignored — seeing ㅂ is not hearing it.
+ */
 export function phonemeMastery(sessions: SessionLog[]): Record<string, PhonemeMastery> {
   const acc = new Map<string, { raw: number; n: number; talkers: Set<string>; retests: boolean[]; hinted: boolean }>();
-  const trials = sessions.flatMap((s) => s.trials).sort((a, b) => a.at - b.at);
+  const trials = listeningOnly(sessions).flatMap((s) => s.trials).sort((a, b) => a.at - b.at);
   for (const t of trials) {
     const id = targetPhoneme(t.answer, t.options);
     if (!id) continue;

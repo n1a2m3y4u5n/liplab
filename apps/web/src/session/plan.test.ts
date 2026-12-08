@@ -45,6 +45,13 @@ describe('todayPlan', () => {
     const trials = LADDER[1]!.sets.flatMap((set) => set.flatMap((answer) => Array.from({ length: 12 }, (_, k) => trial({ at: k, options: set, answer, picked: answer, voice: voices[k % 2]! }))));
     expect(todayPlan({ band: 2, minutes: 5 }, [log(trials)]).step.id).toBe('o-u');
   });
+  it('is not moved by lipreading practice (first listening session stays first, no review from lips misses)', () => {
+    const lips = { ...log([trial({ answer: '조', picked: '소', correct: false }), trial({ answer: '조', picked: '소', correct: false })]), unit: 'lips:closed' };
+    const p = todayPlan({ band: 3, minutes: 10 }, [lips]);
+    expect(p.first).toBe(true);
+    expect(p.confusion).toBeNull();
+    expect(buildDeck(p, [lips], 1).some((x) => x.seg === 'review')).toBe(false);
+  });
 });
 
 describe('buildDeck', () => {

@@ -1,5 +1,5 @@
 import clips from '../data/devClips.json';
-import type { SessionLog, Voice } from '../state/practice';
+import { listeningOnly, type SessionLog, type Voice } from '../state/practice';
 import { LADDER, recentConfusions, type Plan, type PlanItem, type Segment } from './plan';
 
 /** Deck building lives apart from the plan so the clip index only loads with the session screen. */
@@ -25,7 +25,8 @@ function rng(seed: number) {
   };
 }
 
-export function buildDeck(plan: Plan, sessions: SessionLog[], seed: number): PlanItem[] {
+export function buildDeck(plan: Plan, all: SessionLog[], seed: number): PlanItem[] {
+  const sessions = listeningOnly(all);
   const r = rng(seed);
   const pick = <T,>(xs: readonly T[]) => xs[Math.floor(r() * xs.length)]!;
   const step = plan.step;

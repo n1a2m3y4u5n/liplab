@@ -1,7 +1,7 @@
 import { initialSnr, snrSessionStart, snrThreshold, weightedSnr, type SnrState } from '@liplab/engine';
 import { josa, ro } from '../lib/josa';
 import type { Band, Profile } from '../state/profile';
-import { phonemeMastery, targetPhoneme, type SessionLog, type Voice } from '../state/practice';
+import { listeningOnly, phonemeMastery, targetPhoneme, type SessionLog, type Voice } from '../state/practice';
 
 /**
  * Today's listening practice, decided once and shared by Home (what it says), Start (the first preview)
@@ -76,7 +76,7 @@ export type NoisePlan = { kind: 'ssn'; start: number; threshold: number | null; 
  */
 export function snrTrack(sessions: SessionLog[]): { state: SnrState; threshold: number | null; start: number } {
   let s = initialSnr(NOISE_START_DB);
-  for (const log of [...sessions].sort((a, b) => a.startedAt - b.startedAt)) {
+  for (const log of listeningOnly(sessions).sort((a, b) => a.startedAt - b.startedAt)) {
     s = { ...s, sessionReversals: 0 };
     for (const t of log.trials) {
       if (t.snr === undefined || t.retest) continue;
@@ -107,7 +107,7 @@ const ITEMS_PER_MINUTES: Record<number, number> = { 5: 12, 10: 24, 15: 36 };
 
 export function recentConfusions(sessions: SessionLog[]): { answer: string; picked: string; n: number }[] {
   const pairs = new Map<string, { answer: string; picked: string; n: number }>();
-  for (const s of [...sessions].sort((a, b) => b.endedAt - a.endedAt).slice(0, 5)) {
+  for (const s of listeningOnly(sessions).sort((a, b) => b.endedAt - a.endedAt).slice(0, 5)) {
     for (const t of s.trials) {
       if (t.retest || t.correct) continue;
       const k = `${t.answer}|${t.picked}`;
@@ -129,7 +129,8 @@ function currentStep(band: Exclude<Band, 0>, sessions: SessionLog[]): number {
   return LADDER.length - 1; // everything familiar: keep the last step as upkeep
 }
 
-export function todayPlan(p: Pick<Profile, 'band' | 'minutes'>, sessions: SessionLog[]): Plan {
+export function todayPlan(p: Pick<Profile, 'band' | 'minutes'>, all: SessionLog[]): Plan {
+  const sessions = listeningOnly(all); // lipreading practice doesn't move the listening ladder
   const band = (p.band ?? 2) as Band;
   const first = sessions.length === 0;
   const listenBand = (band === 0 ? 1 : band) as Exclude<Band, 0>;

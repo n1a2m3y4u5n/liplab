@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayLabel, phonemeMastery, summarize, targetPhoneme, thisWeek, type SessionLog, type TrialLog } from './practice';
+import { dayLabel, phonemeMastery, summarize, targetPhoneme, thisWeek, trackOf, type SessionLog, type TrialLog } from './practice';
 
 const T = (o: Partial<TrialLog>): TrialLog => ({
   at: 0, contrast: 'ㅅ·ㅈ·ㅊ', options: ['사', '자', '차'], answer: '사', picked: '사', correct: true, retest: false, hinted: false, ms: 900, voice: 'f1', ...o,
@@ -39,6 +39,12 @@ describe('phonemeMastery', () => {
     expect(m.state).toBe('familiar');
     expect(m.trials).toBe(10);
     expect(m.acc).toBeCloseTo(1, 5);
+  });
+  it('ignores lipreading sessions: seeing a sound is not hearing it', () => {
+    const seen = Array.from({ length: 10 }, (_, i) => T({ at: i, voice: (i % 2 ? 'm1' : 'f1') as TrialLog['voice'] }));
+    expect(phonemeMastery([S({ unit: 'lips:closed', trials: seen })])).toEqual({});
+    expect(trackOf({ unit: 'lips:round' })).toBe('lips');
+    expect(trackOf({ unit: 's-j-ch' })).toBe('listen');
   });
   it('does not count retests as new items', () => {
     const m = phonemeMastery([S({ trials: [T({ at: 1, correct: false, picked: '자' }), T({ at: 2, retest: true })] })]).s!;
