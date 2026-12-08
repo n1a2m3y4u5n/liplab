@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router';
-import { CardsThree, ChartScatter, House, UserCircle, Waveform } from '@phosphor-icons/react';
+import { CardsThree, ChartScatter, House, UserCircle, Waveform } from './icons/lite';
 import { Logo } from './Logo';
 import { useProfile } from '../state/profile';
 import { useSettings } from '../state/settings';

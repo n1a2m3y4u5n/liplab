@@ -1,6 +1,6 @@
 import { Link, Navigate } from 'react-router';
 import { motion } from 'motion/react';
-import { ArrowRight, CaretRight, Cards, ChatCircleText, Handshake, NotePencil, Play } from '@phosphor-icons/react';
+import { ArrowRight, CaretRight, Cards, ChatCircleText, Handshake, NotePencil, Play } from '../components/icons/lite';
 import { Doka } from '../components/Doka';
 import { SoundMap } from '../components/SoundMap';
 import { FrequencyStrip } from '../components/FrequencyStrip';

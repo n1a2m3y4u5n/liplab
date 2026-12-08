@@ -12,6 +12,7 @@ export const shell: RouteObject[] = [
   { path: 'me/links', lazy: async () => ({ Component: (await import('./Links')).Links }) },
   { path: 'me/plan', lazy: async () => ({ Component: (await import('./Plan')).Plan }) },
   { path: 'me/privacy', lazy: async () => ({ Component: (await import('./Privacy')).Privacy }) },
+  { path: 'me/account', lazy: async () => ({ Component: (await import('./Account')).Account }) },
 ];
 export const full: RouteObject[] = [
   { path: '/v/:token', lazy: async () => ({ Component: (await import('./VoiceRecord')).VoiceRecord }) },

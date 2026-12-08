@@ -1,0 +1,247 @@
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { motion } from 'motion/react';
+import { Check, CloudCheck, DeviceMobile, Eye, EyeSlash } from '@phosphor-icons/react';
+import { Button } from '../../components/ui/Button';
+import { Confirm } from '../../components/ui/Confirm';
+import { PageHead } from '../../components/ui/PageHead';
+import { Segmented } from '../../components/ui/Segmented';
+import { enter, useCalm } from '../../components/ui/useCalm';
+import { ApiError } from '../../lib/api';
+import { useAuth } from '../../state/auth';
+import { usePractice } from '../../state/practice';
+import { flush, learnerSync, syncStore, useSyncStatus, type SyncStatus } from '../../state/sync';
+import m from './me.module.css';
+import css from './Account.module.css';
+
+type Mode = 'signup' | 'login';
+
+/** Server error codes → what the person can do about it. Never echoes what they typed. */
+function errorText(e: unknown, mode: Mode): string {
+  if (!(e instanceof ApiError)) return '잠시 문제가 생겼어요. 다시 해 주세요.';
+  if (e.status === 0) return '서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.';
+  switch (e.code) {
+    case 'INVALID_CREDENTIALS': return '이메일이나 비밀번호가 맞지 않아요.';
+    case 'ACCOUNT_LOCKED': return '로그인 시도가 많았어요. 15분 뒤에 다시 해 주세요.';
+    case 'ACCOUNT_PENDING_DELETION': return '삭제를 기다리는 계정이에요. 이 이메일로는 지금 로그인할 수 없어요.';
+    case 'EMAIL_UNAVAILABLE': return '이 이메일로는 가입할 수 없어요. 이미 계정이 있다면 ‘로그인’을 눌러 주세요.';
+    case 'WEAK_PASSWORD': return '비밀번호는 8자 이상이고, 흔히 쓰는 비밀번호가 아니어야 해요.';
+    case 'RATE_LIMITED': return '요청이 많았어요. 잠시 뒤에 다시 해 주세요.';
+    case 'VALIDATION_FAILED': return mode === 'signup' ? '이메일 형식과 동의 여부를 확인해 주세요.' : '이메일 형식을 확인해 주세요.';
+    case 'CSRF_FAILED': return '보안 확인에 실패했어요. 화면을 새로 고친 뒤 다시 해 주세요.';
+    default: return '잠시 문제가 생겼어요. 다시 해 주세요.';
+  }
+}
+
+const hhmm = (t: number) => new Date(t).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
+
+/** One short headline (the state) and one line of what happens next. */
+function statusLine(s: SyncStatus): { head: string; next: string | null } {
+  switch (s.state) {
+    case 'syncing': return { head: '백업하는 중이에요', next: null };
+    case 'offline': return { head: `${s.pending}개가 백업을 기다려요`, next: '인터넷이 끊겼어요. 연결되면 바로 보내요.' };
+    case 'waiting': return {
+      head: `${s.pending}개가 백업을 기다려요`,
+      next: s.nextAttemptAt ? `서버에 닿지 않았어요. ${hhmm(s.nextAttemptAt)}에 다시 보내 볼게요.` : '서버에 닿지 않았어요. 잠시 뒤에 다시 보내 볼게요.',
+    };
+    case 'idle': return s.pending ? { head: `${s.pending}개가 곧 백업돼요`, next: '연습을 마치고 잠시 뒤에 보내요.' } : { head: '모든 기록이 백업됐어요', next: null };
+    default: return { head: '로그인하면 백업을 시작해요', next: null };
+  }
+}
+
+/** Where the practice log lives: this device ─ (backup). The line is the state, so it reads without the words. */
+function Route({ linked, moving, pending }: { linked: boolean; moving: boolean; pending: number }) {
+  const calm = useCalm();
+  return (
+    <div className={css.route} data-linked={linked || undefined} aria-hidden>
+      <span className={css.node}><DeviceMobile size={26} /><small>이 기기</small></span>
+      <span className={css.wire}>
+        {moving && !calm && (
+          <motion.i
+            className={css.packet}
+            initial={{ left: '0%', opacity: 0 }}
+            animate={{ left: ['0%', '100%'], opacity: [0, 1, 1, 0] }}
+            transition={{ duration: 1.1, ease: 'easeInOut', repeat: Infinity, repeatDelay: 0.25 }}
+          />
+        )}
+        {linked && pending > 0 && <b className={`${css.count} mono`}>{pending}</b>}
+      </span>
+      <span className={css.node} data-far><CloudCheck size={26} /><small>{linked ? '백업' : '백업 없음'}</small></span>
+    </div>
+  );
+}
+
+function SignedIn() {
+  const calm = useCalm();
+  const { learnerId, logout } = useAuth();
+  const status = useSyncStatus();
+  const sessions = usePractice((s) => s.sessions.length);
+  syncStore.use((d) => d); // re-render when the synced list changes
+  const ls = learnerId ? learnerSync(learnerId) : null;
+  const backed = ls?.synced.length ?? 0;
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const line = statusLine(status);
+
+  const now = async () => {
+    setBusy(true);
+    try { await flush(); } finally { setBusy(false); }
+  };
+
+  return (
+    <>
+      <motion.section className={`${m.panel} ${m.panelPad} ${css.status}`} aria-labelledby="acc-status" {...enter(1, calm)}>
+        <h2 id="acc-status" className="visually-hidden">백업 상태</h2>
+        <Route linked moving={status.state === 'syncing'} pending={status.pending} />
+        <div role="status">
+          <p className={css.line}>{line.head}</p>
+          {line.next && <p className={m.note}>{line.next}</p>}
+        </div>
+        <dl className={css.facts}>
+          <div><dt>이 기기 기록</dt><dd><span className="mono">{sessions}</span>회</dd></div>
+          <div><dt>백업된 기록</dt><dd><span className="mono">{backed}</span>회</dd></div>
+          {ls?.lastSyncAt && <div><dt>마지막 백업</dt><dd className="num">{hhmm(ls.lastSyncAt)}</dd></div>}
+        </dl>
+        {(ls?.conflicts.length ?? 0) + (ls?.rejected.length ?? 0) > 0 && (
+          <p className={m.note}>
+            서버에 있는 기록과 달라 그대로 둔 기록이 <span className="mono">{(ls?.conflicts.length ?? 0) + (ls?.rejected.length ?? 0)}</span>개 있어요.
+            이 기기의 기록은 지워지지 않아요.
+          </p>
+        )}
+        <div className={css.actions}>
+          <Button variant="secondary" size="md" onClick={now} disabled={busy || status.state === 'syncing'}>지금 백업하기</Button>
+        </div>
+      </motion.section>
+
+      <motion.section className={m.section} aria-labelledby="acc-out" {...enter(2, calm)}>
+        <h2 id="acc-out" className={css.h2}>이 기기에서 로그아웃</h2>
+        <p className={m.note}>로그아웃해도 이 기기의 연습 기록은 그대로 남아요. 다시 로그인하면 이어서 백업해요.</p>
+        {asking ? (
+          <Confirm label="로그아웃 확인" confirmLabel="로그아웃" onConfirm={() => { setAsking(false); void logout(); }} onCancel={() => setAsking(false)}>
+            <b>이 기기에서 로그아웃할까요?</b>
+            {status.pending > 0 && <p>아직 백업하지 못한 기록 <span className="mono">{status.pending}</span>개는 이 기기에만 남아요.</p>}
+          </Confirm>
+        ) : (
+          <div><Button variant="quiet" size="md" onClick={() => setAsking(true)}>로그아웃</Button></div>
+        )}
+      </motion.section>
+    </>
+  );
+}
+
+function SignedOut() {
+  const calm = useCalm();
+  const uid = useId();
+  const { signup, login } = useAuth();
+  const [mode, setMode] = useState<Mode>('signup');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [show, setShow] = useState(false);
+  const [agree, setAgree] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const errRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => { setError(null); }, [mode]);
+  useEffect(() => { if (error) errRef.current?.focus(); }, [error]);
+
+  const short = password.length > 0 && password.length < 8;
+  const ready = email.includes('@') && password.length >= (mode === 'signup' ? 8 : 1) && (mode === 'login' || agree);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!ready || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      if (mode === 'signup') await signup({ email: email.trim(), password, acceptTerms: true });
+      else await login(email.trim(), password);
+      setPassword('');
+    } catch (err) {
+      setError(errorText(err, mode));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <motion.section className={`${m.panel} ${m.panelPad} ${css.status}`} aria-labelledby="acc-where" {...enter(1, calm)}>
+        <h2 id="acc-where" className="visually-hidden">기록이 있는 곳</h2>
+        <Route linked={false} moving={false} pending={0} />
+        <p className={css.line}>지금 연습 기록은 이 기기에만 있어요.</p>
+        <p className={m.note}>계정 없이도 모든 연습을 할 수 있어요. 계정을 만들면 기록을 백업하고, 기기를 바꿔도 이어서 할 수 있어요.</p>
+      </motion.section>
+
+      <motion.section className={m.section} aria-labelledby="acc-form" {...enter(2, calm)}>
+        <h2 id="acc-form" className="visually-hidden">{mode === 'signup' ? '계정 만들기' : '로그인'}</h2>
+        <Segmented<Mode>
+          label="계정"
+          value={mode}
+          onChange={setMode}
+          options={[{ value: 'signup', label: '새로 만들기' }, { value: 'login', label: '로그인' }]}
+        />
+        <form className={css.form} onSubmit={submit} noValidate>
+          <div className={css.field}>
+            <label htmlFor={`${uid}-email`} className={css.label}>이메일</label>
+            <input
+              id={`${uid}-email`} className={m.input} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false}
+              value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} required
+            />
+          </div>
+          <div className={css.field}>
+            <label htmlFor={`${uid}-pw`} className={css.label}>비밀번호</label>
+            <div className={css.pw}>
+              <input
+                id={`${uid}-pw`} className={m.input} type={show ? 'text' : 'password'} maxLength={128} required
+                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                aria-describedby={mode === 'signup' ? `${uid}-pwhint` : undefined}
+                value={password} onChange={(e) => setPassword(e.target.value)}
+              />
+              <button type="button" className={css.eye} onClick={() => setShow((v) => !v)} aria-pressed={show} aria-label={show ? '비밀번호 가리기' : '비밀번호 보기'}>
+                {show ? <EyeSlash size={22} aria-hidden /> : <Eye size={22} aria-hidden />}
+              </button>
+            </div>
+            {mode === 'signup' && (
+              <p id={`${uid}-pwhint`} className={css.hint} data-warn={short || undefined}>8자 이상. 다른 곳에서 쓰지 않는 비밀번호를 권해요.</p>
+            )}
+          </div>
+
+          {mode === 'signup' && (
+            <div className={css.disclose}>
+              <p className={css.discloseHead}>백업하면 서버로 가는 것</p>
+              <ul>
+                <li>연습 기록: 들은 소리, 고른 답, 걸린 시간, 잡음 크기. 서버에서 암호화해 보관해요.</li>
+                <li>보내지 않는 것: 소리 체크 결과와 듣기 프로필, 녹음, 카드.</li>
+              </ul>
+              <label className={`${css.check} sq`} data-on={agree || undefined}>
+                <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="visually-hidden" />
+                <span className={css.box} aria-hidden>{agree && <Check size={18} weight="bold" />}</span>
+                <span>위 내용과 베타 이용 안내를 확인했어요. 계정과 기록은 ‘내 데이터’에서 언제든 지울 수 있어요.</span>
+              </label>
+            </div>
+          )}
+
+          {error && <p ref={errRef} tabIndex={-1} className={css.error} role="alert">{error}</p>}
+
+          <Button type="submit" variant="primary" disabled={!ready || busy} block>
+            {busy ? (mode === 'signup' ? '만드는 중…' : '확인하는 중…') : mode === 'signup' ? '계정 만들고 백업 시작' : '로그인'}
+          </Button>
+        </form>
+      </motion.section>
+    </>
+  );
+}
+
+export function Account() {
+  const { signedIn } = useAuth();
+  return (
+    <div className={`${m.page} ${m.narrow}`}>
+      <PageHead
+        back={{ to: '/me', label: '나' }}
+        title="계정과 백업"
+        lead={signedIn ? '이 기기의 연습 기록을 계정에 백업하고 있어요.' : '기록은 내 것이에요. 계정은 백업과 기기 옮기기에만 써요.'}
+      />
+      <div className={m.stack}>{signedIn ? <SignedIn /> : <SignedOut />}</div>
+    </div>
+  );
+}

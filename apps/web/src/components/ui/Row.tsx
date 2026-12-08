@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { CaretRight } from '@phosphor-icons/react';
+import { CaretRight } from '../icons/lite';
 import css from './Row.module.css';
 
 type RowsProps = {

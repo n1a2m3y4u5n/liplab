@@ -44,3 +44,22 @@ test('offline: after one visit every screen opens without network', async ({ pag
   await page.goto('/cards');
   await expect(page.locator('h1').first()).toHaveText(/카드/);
 });
+
+test('account: sign-up waits for the disclosure; an unreachable server is said plainly and nothing is lost', async ({ page }) => {
+  await page.route('**/api/**', (r) => r.abort('connectionrefused'));
+  await page.goto('/me/account');
+  await expect(page.locator('h1')).toHaveText('계정과 백업');
+  await expect(page.getByText('지금 연습 기록은 이 기기에만 있어요.')).toBeVisible();
+  const submit = page.getByRole('button', { name: '계정 만들고 백업 시작' });
+  await page.getByLabel('이메일').fill('a@example.com');
+  await page.getByLabel('비밀번호', { exact: true }).fill('long-enough-pass');
+  await expect(submit).toBeDisabled();
+  await page.getByText(/위 내용과 베타 이용 안내를 확인했어요/).click();
+  await expect(submit).toBeEnabled();
+  await submit.click();
+  await expect(page.getByRole('alert')).toHaveText(/서버에 연결하지 못했어요/);
+  await expect(page.getByText('지금 연습 기록은 이 기기에만 있어요.')).toBeVisible(); // still signed out, still local
+  await page.getByRole('radio', { name: '로그인' }).click();
+  await expect(page.getByText('백업하면 서버로 가는 것')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '로그인', exact: true })).toBeEnabled();
+});

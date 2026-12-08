@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { isRouteErrorResponse, useRouteError } from 'react-router';
-import { ArrowClockwise, House, WifiSlash } from '@phosphor-icons/react';
+import { ArrowClockwise, House, WifiSlash } from '../components/icons/lite';
 import { Doka, type DokaState } from '../components/Doka';
 import { Button, ButtonLink } from '../components/ui/Button';
 import css from './RouteError.module.css';

@@ -1,0 +1,77 @@
+/* 계정과 백업. The device ─ backup route is the state: dashed and faded until linked, solid when linked. */
+.status { gap: var(--s-4); }
+.line { font-size: var(--fs-lg); font-weight: var(--fw-semibold); line-height: 1.4; text-wrap: balance; }
+.h2 { font-size: var(--fs-lg); }
+
+.route { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--s-3); padding: var(--s-2) 0; }
+.node { display: grid; justify-items: center; gap: 4px; color: var(--ink); }
+.node small { font-size: var(--fs-xs); color: var(--ink-2); font-weight: var(--fw-medium); }
+.node > svg { width: 52px; height: 52px; padding: 13px; border-radius: 16px; background: var(--paper-2); box-sizing: border-box; }
+.route:not([data-linked]) .node[data-far] { opacity: 0.55; }
+.route:not([data-linked]) .node[data-far] > svg { background: transparent; box-shadow: inset 0 0 0 1.5px var(--hairline-strong); }
+.route[data-linked] .node[data-far] > svg { background: var(--iris-tint); color: var(--action); }
+
+.wire { position: relative; height: 2px; margin-bottom: 20px; /* sit on the icons' centre line, not the labels' */ }
+.wire::before {
+  content: ''; position: absolute; inset: 0;
+  background: repeating-linear-gradient(90deg, var(--hairline-strong) 0 6px, transparent 6px 12px);
+}
+.route[data-linked] .wire::before { background: var(--action); }
+.packet {
+  position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
+  background: var(--action); box-shadow: 0 0 0 4px var(--surface);
+}
+.count {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px; display: grid; place-items: center;
+  background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--action); color: var(--ink);
+  font-size: var(--fs-xs); font-weight: var(--fw-semibold);
+}
+
+.facts { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6); margin: 0; }
+.facts div { display: grid; gap: 2px; }
+.facts dt { font-size: var(--fs-xs); color: var(--ink-2); }
+.facts dd { margin: 0; font-weight: var(--fw-semibold); }
+.actions { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+
+.form { display: grid; gap: var(--s-5); margin-top: var(--s-2); }
+.field { display: grid; gap: var(--s-2); }
+.label { font-weight: var(--fw-semibold); }
+.pw { position: relative; }
+.pw input { padding-right: calc(var(--touch) + var(--s-2)); }
+.eye {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  width: var(--touch); height: var(--touch); border: 0; border-radius: var(--r-sm); display: grid; place-items: center;
+  background: transparent; color: var(--ink-2);
+}
+@media (hover: hover) { .eye:hover { color: var(--ink); background: var(--paper-2); } }
+.hint { font-size: var(--fs-sm); color: var(--ink-2); }
+.hint[data-warn] { color: var(--ink); font-weight: var(--fw-medium); }
+
+.disclose { display: grid; gap: var(--s-3); padding: var(--s-4); border-radius: var(--r-md); background: var(--paper-2); }
+.discloseHead { font-weight: var(--fw-semibold); }
+.disclose ul { margin: 0; padding-left: 1.1em; display: grid; gap: var(--s-1); font-size: var(--fs-sm); color: var(--ink); }
+.check {
+  display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-radius: var(--r-md);
+  background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--hairline-strong);
+  font-size: var(--fs-sm); font-weight: var(--fw-medium); line-height: 1.5; cursor: pointer;
+  transition: box-shadow var(--dur-quick) var(--ease-out);
+}
+.check:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.check[data-on] { box-shadow: inset 0 0 0 2px var(--ink); }
+.box {
+  flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
+  box-shadow: inset 0 0 0 2px var(--ink-2); color: var(--on-action);
+}
+.check[data-on] .box { background: var(--action); box-shadow: none; }
+
+/* errors are not red (02 design principles): a calm tinted block with the words carrying the meaning */
+.error {
+  padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--retry); color: var(--ink);
+  font-weight: var(--fw-medium); outline: none;
+}
+.error:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+:global(:root[data-contrast='high']) .check { box-shadow: inset 0 0 0 2px var(--ink); }
+:global(:root[data-contrast='high']) .wire::before { background: repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 12px); }
+:global(:root[data-contrast='high']) .route[data-linked] .wire::before { background: var(--ink); }

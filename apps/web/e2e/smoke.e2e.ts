@@ -13,6 +13,7 @@ const ROUTES: [path: string, heading: RegExp][] = [
   ['/me/settings', /보기 설정/],
   ['/me/plan', /./],
   ['/me/privacy', /./],
+  ['/me/account', /계정과 백업/],
   ['/me/profile', /./],
   ['/me/family', /./],
   ['/me/links', /./],

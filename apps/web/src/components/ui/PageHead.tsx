@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { CaretLeft } from '@phosphor-icons/react';
+import { CaretLeft } from '../icons/lite';
 import css from './PageHead.module.css';
 
 type Props = {

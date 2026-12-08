@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
 import {
-  ChalkboardTeacher, CreditCard, Database, Ear, Microphone, PencilSimple, SlidersHorizontal,
+  ChalkboardTeacher, CloudCheck, CreditCard, Database, Ear, Microphone, PencilSimple, SlidersHorizontal,
 } from '@phosphor-icons/react';
 import { BandLadder } from '../../components/me/BandLadder';
 import { ProfileEmpty } from '../../components/me/ProfileEmpty';
@@ -11,6 +11,8 @@ import { Row, Rows } from '../../components/ui/Row';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { BAND_NAME, estimateBand, useProfile } from '../../state/profile';
 import { useSettings } from '../../state/settings';
+import { useAuth } from '../../state/auth';
+import { useSyncStatus } from '../../state/sync';
 import { dateKo, daysSince, GOAL_WORDS, profileSentences } from './data';
 import { useMe, useVoiceSessions } from './meStore';
 import m from './me.module.css';
@@ -79,6 +81,8 @@ export function MeHome() {
   const settings = useSettings((s) => s);
   const me = useMe((s) => s);
   const voices = useVoiceSessions();
+  const { signedIn } = useAuth();
+  const sync = useSyncStatus();
   const checkDays = p.check.doneAt ? daysSince(p.check.doneAt) : null;
   const kb = (localBytes() / 1024).toFixed(1);
   const settingWords = [
@@ -128,6 +132,11 @@ export function MeHome() {
             <Rows>
               <Row to="/me/settings" icon={<SlidersHorizontal size={22} />} title="보기 설정" description="글자 크기, 테마, 고대비, 움직임, 진동" value={settingWords} />
               <Row to="/me/plan" icon={<CreditCard size={22} />} title="플랜" description="베타 동안 모든 기능이 무료예요" value="베타 · 무료" />
+              <Row
+                to="/me/account" icon={<CloudCheck size={22} />} title="계정과 백업"
+                description={signedIn ? '기기를 바꿔도 이어서 해요' : '계정 없이도 모든 연습을 할 수 있어요'}
+                value={!signedIn ? '이 기기에만' : sync.pending ? <><span className="mono">{sync.pending}</span>개 대기</> : '백업됨'}
+              />
               <Row to="/me/privacy" icon={<Database size={22} />} title="내 데이터" description="동의, 내려받기, 모두 지우기" value={<>이 기기 <span className="mono">{kb}KB</span></>} />
             </Rows>
           </motion.section>
