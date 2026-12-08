@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCalm } from '../components/ui/useCalm';
+import { ProgressTicks } from '../components/ui/ProgressTicks';
 import { contrastPoint, practiceActions, practiceStore } from '../state/practice';
 import { profileStore } from '../state/profile';
 import { todayPlan } from '../session/plan';
@@ -88,19 +89,18 @@ function useTodayDeck() {
   })[0];
 }
 
-function Ticks({ deck, index }: { deck: { seg: string; retest?: boolean }[]; index: number }) {
+/** The shared tick ruler: a wider gap after the warm-up and before the close; sound-only retests carry a hole. */
+const SEG_GROUP: Record<string, number> = { warm: 0, core: 1, review: 1, close: 2 };
+function Ticks({ deck, index }: { deck: { key: string; seg: string; retest?: boolean }[]; index: number }) {
   return (
-    <div className={css.ticks} role="progressbar" aria-valuemin={0} aria-valuemax={deck.length} aria-valuenow={index} aria-label="진행">
-      {deck.map((d, i) => (
-        <i
-          key={i}
-          data-s={i < index ? 'done' : i === index ? 'now' : 'next'}
-          data-retest={d.retest || undefined}
-          data-seg={d.seg}
-          data-break={(i > 0 && deck[i - 1]!.seg !== d.seg && (d.seg === 'close' || deck[i - 1]!.seg === 'warm')) || undefined}
-        />
-      ))}
-    </div>
+    <ProgressTicks
+      total={deck.length}
+      index={index}
+      label="연습 진행"
+      groups={deck.map((d) => SEG_GROUP[d.seg] ?? 1)}
+      marked={(i) => !!deck[i]?.retest}
+      keys={deck.map((d) => d.key)}
+    />
   );
 }
 
@@ -216,7 +216,6 @@ export function Session() {
       <header className={css.top}>
         <Link to="/" className={css.close} aria-label="연습 그만하기 (지금까지 한 건 저장돼요)"><X size={24} weight="bold" /></Link>
         <Ticks deck={s.deck} index={s.index} />
-        <span className={`${css.counter} mono`}>{s.index + 1}<i>/</i>{s.total}</span>
       </header>
 
       <main className={css.main}>

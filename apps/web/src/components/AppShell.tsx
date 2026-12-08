@@ -1,7 +1,8 @@
 import { NavLink, Outlet } from 'react-router';
-import { CardsThree, ChartScatter, House, Waveform } from '@phosphor-icons/react';
+import { CardsThree, ChartScatter, House, UserCircle, Waveform } from '@phosphor-icons/react';
 import { Logo } from './Logo';
 import { useProfile } from '../state/profile';
+import { useSettings } from '../state/settings';
 import css from './AppShell.module.css';
 
 const NAV = [
@@ -14,13 +15,17 @@ const NAV = [
 export function AppShell() {
   const label = useProfile((p) => p.label);
   const initial = label?.trim()[0] ?? '나';
+  // 필요한 것만 보기: the three places a person needs mid-conversation — today, cards, me
+  const simple = useSettings((s) => s.simple);
+  const nav = simple ? NAV.filter((n) => n.to === '/' || n.to === '/cards') : NAV;
+  const tabs = simple ? [...nav, { to: '/me', label: '나', Icon: UserCircle, end: false }] : nav;
   return (
     <div className={css.shell}>
       <a className={css.skip} href="#main">본문으로 건너뛰기</a>
       <aside className={css.side} aria-label="주 메뉴">
         <div className={css.brand}><Logo height={26} /></div>
         <nav className={css.nav}>
-          {NAV.map(({ to, label, Icon, end }) => (
+          {nav.map(({ to, label, Icon, end }) => (
             <NavLink key={to} to={to} end={end} className={css.item}>
               {({ isActive }) => (
                 <>
@@ -41,9 +46,11 @@ export function AppShell() {
 
       <header className={css.top}>
         <Logo height={22} />
-        <NavLink to="/me" className={css.meBtn} aria-label="나: 프로필과 설정">
-          <span className={css.avatar} aria-hidden>{initial}</span>
-        </NavLink>
+        {!simple && (
+          <NavLink to="/me" className={css.meBtn} aria-label="나: 프로필과 설정">
+            <span className={css.avatar} aria-hidden>{initial}</span>
+          </NavLink>
+        )}
       </header>
 
       <main id="main" className={css.main}>
@@ -51,7 +58,7 @@ export function AppShell() {
       </main>
 
       <nav className={css.tabs} aria-label="주 메뉴">
-        {NAV.map(({ to, label, Icon, end }) => (
+        {tabs.map(({ to, label, Icon, end }) => (
           <NavLink key={to} to={to} end={end} className={css.tab}>
             {({ isActive }) => (
               <>

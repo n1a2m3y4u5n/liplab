@@ -190,7 +190,7 @@ export function RecordPanel({ speaker, syllable, existing, onSaved }: Props) {
 
       <div className={css.actions}>
         {recording ? (
-          <Button block icon={<Stop size={22} weight="fill" />} variant="ink" onClick={() => stopBtn.current?.()}>멈추기</Button>
+          <Button block icon={<Stop size={22} weight="fill" />} variant="primary" onClick={() => stopBtn.current?.()}>멈추기</Button>
         ) : cand ? (
           <>
             <Button icon={<Play size={22} weight="fill" />} variant="secondary" onClick={listen}>들어 보기</Button>

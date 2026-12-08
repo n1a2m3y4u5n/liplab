@@ -2,7 +2,7 @@
 
 /* top: close · ticks · counter */
 .top {
-  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--s-3);
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--s-3);
   padding: calc(env(safe-area-inset-top) + var(--s-2)) var(--gutter) var(--s-2);
 }
 .close {
@@ -10,16 +10,6 @@
   color: var(--ink-2); margin-left: calc(var(--s-2) * -1);
 }
 @media (hover: hover) { .close:hover { background: var(--paper-2); color: var(--ink); } }
-.ticks { display: flex; gap: 3px; align-items: center; height: 20px; }
-.ticks i { flex: 1; height: 8px; border-radius: 2px; background: var(--hairline-strong); transition: background var(--dur-move) var(--ease-out), height var(--dur-move) var(--ease-out); }
-.ticks i[data-s='done'] { background: var(--ink); }
-.ticks i[data-s='now'] { background: var(--iris); height: 16px; }
-.ticks i[data-retest] { background-image: radial-gradient(circle at 50% 50%, var(--paper) 0 1.5px, transparent 2px); }
-/* segments: a wider gap after the warm-up and before the close; review items carry a hatch until done */
-.ticks i[data-break] { margin-left: 5px; }
-.ticks i[data-seg='review'][data-s='next'] { background-image: repeating-linear-gradient(135deg, transparent 0 2px, var(--paper) 2px 3.5px); }
-.counter { font-size: var(--fs-sm); color: var(--ink); min-width: 44px; text-align: right; }
-.counter i { font-style: normal; color: var(--ink-3); margin: 0 1px; }
 
 /* layout */
 .main {

@@ -1,4 +1,4 @@
-.page { padding: var(--s-2) var(--gutter) var(--s-12); max-width: 1440px; margin: 0 auto; }
+.page { padding: var(--s-2) var(--gutter) var(--s-12); max-width: var(--w-shell); margin: 0 auto; }
 
 /* greeting */
 .greet { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-2) 0 var(--s-5); }
@@ -61,18 +61,8 @@
 }
 @media (hover: hover) { .alt:hover { color: var(--ink); } }
 
-.primary {
-  margin-top: var(--s-2);
-  display: flex; align-items: center; justify-content: center; gap: var(--s-2);
-  min-height: var(--touch-primary); padding: 0 var(--s-5);
-  border-radius: var(--r-md);
-  background: var(--action); color: var(--on-action);
-  font-size: var(--fs-md); font-weight: var(--fw-bold); text-decoration: none;
-  transition: transform var(--dur-press) var(--ease-out), background var(--dur-quick) var(--ease-out);
-  view-transition-name: today-cta;
-}
-@media (hover: hover) { .primary:hover { background: var(--action-hover); } }
-.primary:active { transform: scale(0.98); background: var(--action-press); }
+/* the shared primary button; only its place in the card and the view-transition name are local */
+.primary { margin-top: var(--s-2); view-transition-name: today-cta; }
 
 /* generic block */
 .block { display: grid; gap: var(--s-3); min-width: 0; }
@@ -109,23 +99,6 @@
 .week li[data-today] .dayLabel { color: var(--ink); }
 .weekNote { font-size: var(--fs-sm); color: var(--ink-2); }
 
-/* rows */
-.rows { list-style: none; margin: 0; padding: 0; display: grid; background: var(--surface); border-radius: var(--r-lg); box-shadow: 0 0 0 1px var(--hairline); overflow: hidden; }
-.rows li + li { border-top: 1px solid var(--hairline); }
-.rows[data-flat] { background: transparent; box-shadow: none; border-radius: 0; border-top: 1px solid var(--hairline); }
-.rows[data-flat] .row { padding-inline: 0; }
-.row {
-  display: flex; align-items: center; gap: var(--s-3); padding: var(--s-4); min-height: 72px;
-  color: inherit; text-decoration: none;
-  transition: background var(--dur-quick) var(--ease-out);
-}
-@media (hover: hover) { .row:hover { background: var(--surface-2); } }
-.rowIcon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--paper-2); color: var(--ink); }
-.rowText { display: grid; flex: 1; min-width: 0; line-height: 1.35; }
-.rowText b { font-weight: var(--fw-semibold); }
-.rowText small { font-size: var(--fs-sm); color: var(--ink-2); }
-.chev { color: var(--ink-3); flex: none; }
-
 /* cards */
 .cardList { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
 .chip {
@@ -143,9 +116,6 @@
 .table td { padding: var(--s-3) var(--s-2) var(--s-3) 0; border-bottom: 1px solid var(--hairline); vertical-align: top; }
 .table td small { display: block; color: var(--ink-3); font-size: var(--fs-xs); }
 .table td:first-child { color: var(--ink-2); white-space: nowrap; }
-.effort { display: inline-flex; gap: 2px; padding-top: 6px; }
-.effort i { width: 5px; height: 12px; border-radius: 2px; background: var(--hairline-strong); }
-.effort i[data-on] { background: var(--ink-2); }
 .none { color: var(--ink-3); }
 
 /* empty state: an unmarked ruler waiting for the first reading */

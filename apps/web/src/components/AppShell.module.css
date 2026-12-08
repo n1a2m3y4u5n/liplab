@@ -98,3 +98,7 @@
   .meText b { font-size: var(--fs-sm); }
   .meText small { font-size: var(--fs-xs); color: var(--ink-2); }
 }
+
+/* 나: where you are (the avatar is its only mark) */
+.me[aria-current='page'] .avatar, .meBtn[aria-current='page'] .avatar { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--action); }
+@media (min-width: 1024px) { .me[aria-current='page'] { box-shadow: inset 0 0 0 1px var(--action); border-color: transparent; } }

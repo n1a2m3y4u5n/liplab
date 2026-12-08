@@ -6,7 +6,7 @@ const DOT = squirclePath(12, 12, 11, 11, 4.2, 48);
 /** Wordmark "liplab": the i's tittle is a tiny DOKA squircle with eyes. */
 export function Logo({ height = 24 }: { height?: number }) {
   return (
-    <span className={css.logo} style={{ fontSize: height }} role="img" aria-label="LIPLAB">
+    <span className={css.logo} style={{ fontSize: height }} role="img" aria-label="립랩">
       <span aria-hidden>l</span>
       <span className={css.i} aria-hidden>
         ı

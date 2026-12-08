@@ -5,6 +5,9 @@ import { Doka } from '../components/Doka';
 import { SoundMap } from '../components/SoundMap';
 import { FrequencyStrip } from '../components/FrequencyStrip';
 import { useCalm } from '../components/ui/useCalm';
+import { ButtonLink } from '../components/ui/Button';
+import { Row, Rows } from '../components/ui/Row';
+import { TickMeter } from '../components/ui/TickMeter';
 import { PHONEMES } from '../data/phonemes';
 import { SEGMENT_LABEL, todayPlan, type Plan, type Segment } from '../session/plan';
 import { useCards } from '../state/cards';
@@ -54,10 +57,9 @@ function TodayCard({ plan, enter }: { plan: Plan; enter: ReturnType<typeof useEn
       <p className={css.todayWhy}>{plan.step.where} {plan.why}</p>
       {strip.length > 0 && <FrequencyStrip focus={strip} />}
       <PlanTicks plan={plan} />
-      <Link to="/session/today" className={`${css.primary} sq`} viewTransition>
-        <Play size={22} weight="fill" aria-hidden />
+      <ButtonLink to="/session/today" block className={css.primary} icon={<Play size={22} weight="fill" aria-hidden />} viewTransition>
         {plan.first ? '첫 연습' : '오늘 연습'} {plan.minutes}분 시작
-      </Link>
+      </ButtonLink>
     </motion.section>
   );
 }
@@ -72,17 +74,9 @@ function EyesFirstCard({ enter }: { enter: ReturnType<typeof useEnter> }) {
   return (
     <motion.section className={`${css.today} sq`} aria-labelledby="today-title" {...enter(1)}>
       <h2 id="today-title" className={css.todayTitle}>오늘 쓸 도구</h2>
-      <ul className={css.rows} data-flat>
-        {tools.map((x) => (
-          <li key={x.t}>
-            <Link to={x.to} className={css.row}>
-              <span className={css.rowIcon}>{x.icon}</span>
-              <span className={css.rowText}><b>{x.t}</b><small>{x.d}</small></span>
-              <CaretRight size={18} aria-hidden className={css.chev} />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <Rows framed={false}>
+        {tools.map((x) => <Row key={x.t} to={x.to} icon={x.icon} title={x.t} description={x.d} />)}
+      </Rows>
       <Link to="/session/today" className={css.alt}>듣기 연습도 5분 해 볼게요</Link>
     </motion.section>
   );
@@ -137,18 +131,15 @@ function RealLifeRow() {
   if (!due) return null;
   const s = lastFor(entries)?.situation ?? suggestedSituation(goals);
   return (
-    <ul className={css.rows}>
-      <li>
-        <Link to="/reallife" className={css.row} viewTransition>
-          <span className={css.rowIcon}><NotePencil size={22} aria-hidden /></span>
-          <span className={css.rowText}>
-            <b>실생활 체크 <span className="mono">1분</span></b>
-            <small>{entries.length ? `${SITUATIONS[s].where} 요즘 어땠는지 적어 두기` : '앱 밖에서 어떤지 처음 한 번 적어 두기'}</small>
-          </span>
-          <CaretRight size={18} aria-hidden className={css.chev} />
-        </Link>
-      </li>
-    </ul>
+    <Rows>
+      <Row
+        to="/reallife"
+        icon={<NotePencil size={22} aria-hidden />}
+        title="실생활 체크"
+        value={<span className="mono">1분</span>}
+        description={entries.length ? `${SITUATIONS[s].where} 요즘 어땠는지 적어 두기` : '앱 밖에서 어떤지 처음 한 번 적어 두기'}
+      />
+    </Rows>
   );
 }
 
@@ -165,7 +156,7 @@ function CardShortcut({ enter }: { enter: ReturnType<typeof useEnter> }) {
       <ul className={css.cardList}>
         {list.map((c) => (
           <li key={c.id}>
-            <Link to={`/cards/show/${c.id}`} className={`${css.chip} sq`}>
+            <Link to={`/cards/show/${c.id}?deck=${c.pinned ? 'pinned' : 'all'}`} className={`${css.chip} sq`}>
               <span>{c.text}</span>
               <ArrowRight size={16} aria-hidden />
               <span className="visually-hidden">, 크게 보여 주기</span>
@@ -206,7 +197,7 @@ function Recent({ sessions, enter }: { sessions: SessionLog[]; enter: ReturnType
                   <td className="mono">{sum.items ? Math.round((sum.correctFirst / sum.items) * 100) : 0}%</td>
                   <td>
                     {r.effort ? (
-                      <span className={css.effort} role="img" aria-label={`힘듦 5단계 중 ${r.effort}`}>{[1, 2, 3, 4, 5].map((n) => <i key={n} data-on={n <= r.effort! || undefined} />)}</span>
+                      <TickMeter value={r.effort} total={5} size="sm" label={`힘듦 5단계 중 ${r.effort}`} />
                     ) : (
                       <span className={css.none}>–<span className="visually-hidden">기록 안 함</span></span>
                     )}
