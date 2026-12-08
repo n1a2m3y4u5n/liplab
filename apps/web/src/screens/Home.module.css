@@ -141,5 +141,7 @@
 :global(:root[data-simple='on']) .plan,
 :global(:root[data-simple='on']) .todayWhy + * { display: none; }
 :global(:root[data-simple='on']) .todayTitle { font-size: var(--fs-2xl); }
+/* simple mode keeps the reason to two lines (critique r2 P2); the full sentence is one tap away in the session */
+:global(:root[data-simple='on']) .todayWhy { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 :global(:root[data-simple='on']) .primary { min-height: 72px; font-size: var(--fs-lg); }
 :global(:root[data-simple='on']) .row { min-height: 72px; }
