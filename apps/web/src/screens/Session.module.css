@@ -60,7 +60,7 @@
 }
 .padControls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); } /* wraps below ~340px (WCAG 1.4.10) */
 .play {
-  display: inline-flex; align-items: center; gap: var(--s-2); white-space: nowrap; flex: none;
+  display: inline-flex; align-items: center; gap: var(--s-2); flex: 0 1 auto; min-width: 0; text-align: left; /* may wrap at a doubled text size, never widen the pad */
   min-height: var(--touch-primary); padding: 0 var(--s-6) 0 var(--s-5);
   border: 0; border-radius: var(--r-md);
   background: var(--action); color: var(--on-action);

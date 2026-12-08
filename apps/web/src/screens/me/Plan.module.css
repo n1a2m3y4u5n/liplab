@@ -51,13 +51,13 @@
 .tName { display: grid; gap: 1px; line-height: 1.35; }
 .tName b { font-weight: var(--fw-bold); font-size: var(--fs-md); }
 .tName small { font-size: var(--fs-sm); color: var(--ink-2); }
-.price { font-weight: var(--fw-semibold); text-align: right; white-space: nowrap; display: grid; }
+.price { font-weight: var(--fw-semibold); text-align: right; display: grid; overflow-wrap: anywhere; }
 .price small { font-size: var(--fs-xs); color: var(--ink-2); font-weight: var(--fw-regular); }
 .gives { grid-column: 1 / -1; font-size: var(--fs-sm); color: var(--ink-2); }
 @media (min-width: 600px) {
-  .tHead { display: grid; grid-template-columns: minmax(0, 1fr) 7rem 8rem; gap: var(--s-4); padding: var(--s-3) var(--s-5); font-size: var(--fs-xs); color: var(--ink-2); font-weight: var(--fw-semibold); }
+  .tHead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 7rem) minmax(0, 8rem); gap: var(--s-4); padding: var(--s-3) var(--s-5); font-size: var(--fs-xs); color: var(--ink-2); font-weight: var(--fw-semibold); }
   .tHead span:not(:first-child) { text-align: right; }
-  .tier { grid-template-columns: minmax(0, 1fr) 7rem 8rem; }
+  .tier { grid-template-columns: minmax(0, 1fr) minmax(0, 7rem) minmax(0, 8rem); } /* minmax(0,…): rem columns double with the text */
 }
 .extra { margin: var(--s-2) 0 0; display: grid; }
 .extra div { display: grid; gap: var(--s-1); padding: var(--s-3) 0; border-top: 1px solid var(--hairline); }

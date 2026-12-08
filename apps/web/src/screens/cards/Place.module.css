@@ -104,8 +104,7 @@
   transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
 }
 .levels button b { font-size: var(--fs-lg); color: var(--ink); font-weight: 600; }
-.levels button small { font-size: calc(var(--fs-xs) * 0.85); white-space: nowrap; }
-@media (max-width: 359px) { .levels button small { white-space: normal; text-align: center; line-height: 1.15; word-break: keep-all; } }
+.levels button small { font-size: calc(var(--fs-xs) * 0.85); text-align: center; line-height: 1.15; word-break: keep-all; } /* wraps at 320px or doubled text */
 .levels button[aria-checked='true'] { background: var(--ink); color: var(--paper); }
 .levels button[aria-checked='true'] b { color: var(--paper); }
 .textarea {

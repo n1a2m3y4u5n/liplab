@@ -68,9 +68,9 @@
   border-bottom: 1px solid var(--hairline);
 }
 .row:last-child { border-bottom: 0; }
-.label { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+.label { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s-2); min-width: 0; } /* the pair wraps under the dot rather than being cut (doubled text) */
 .label i { flex: none; width: 8px; height: 8px; border-radius: 2px; }
-.label b { font-weight: var(--fw-semibold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.label b { font-weight: var(--fw-semibold); white-space: nowrap; }
 .label small { flex: none; font-size: var(--fs-xs); color: var(--ink-2); }
 .nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
 .nums span { display: grid; gap: 0; line-height: 1.3; }
