@@ -35,9 +35,9 @@
 - [ ] 핵심 화면 시안 → 디자인 크리틱 → 수정
 
 ## 4. 구현 (localhost)
-- [ ] 스캐폴드: apps/web(React+TS+Vite), apps/api(FastAPI), packages, lint·type·test 스크립트
-- [ ] API 기반: 인증·세션, 프로필·청력 프로필, 필드 암호화, 레이트리밋·동시접속 제한, 감사 로그
-- [ ] 온보딩 + 청력 프로필 + 선별·배치 테스트
+- [x] 스캐폴드: apps/web(React+TS+Vite), apps/api(FastAPI), packages, lint·type·test 스크립트
+- [x] API 기반: 인증·세션, 프로필·청력 프로필, 필드 암호화, 레이트리밋·동시접속 제한, 감사 로그
+- [x] 온보딩 + 청력 프로필 + 선별·배치 테스트
 - [ ] 듣기 트랙 완성
 - [ ] 독화 트랙 + 3D 아바타(새 모션 엔진)
 - [ ] 발화 트랙 + 발음 피드백
