@@ -1,9 +1,10 @@
 /* progress ruler: 8px ticks, the current one stands 16px (same recipe as the session bar) */
 .wrap { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
 .ticks { display: flex; align-items: center; gap: 3px; height: 20px; min-width: 0; }
-.wrap[data-fit='fill'] .ticks { flex: 1; }
+/* fill: up to 12px a tick, shrinking to 3px when space is short; the count follows the ruler (critique r2 P1-8) */
+.wrap[data-fit='fill'] .ticks { flex: 0 1 auto; }
 .ticks i { display: block; height: 16px; }
-.wrap[data-fit='fill'] .ticks i { flex: 1 1 0; min-width: 3px; }
+.wrap[data-fit='fill'] .ticks i { flex: 0 1 auto; width: 12px; min-width: 3px; }
 .wrap[data-fit='compact'] .ticks { gap: 4px; }
 .wrap[data-fit='compact'] .ticks i { width: 5px; }
 .ticks i[data-gap] { margin-left: 9px; }

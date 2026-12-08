@@ -2,9 +2,13 @@
 
 /* top: close · ticks · counter */
 .top {
-  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--s-3);
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s-3);
+  width: 100%; max-width: var(--w-shell); margin-inline: auto;
   padding: calc(env(safe-area-inset-top) + var(--s-2)) var(--gutter) var(--s-2);
 }
+/* which part of today's session this is: 몸풀기 · 핵심 · 섞인 복습 · 마무리 (room for it from tablet width) */
+.seg { display: none; font-size: var(--fs-sm); color: var(--ink-2); white-space: nowrap; }
+@media (min-width: 720px) { .seg { display: inline; } }
 .close {
   width: var(--touch); height: var(--touch); display: grid; place-items: center; border-radius: var(--r-md);
   color: var(--ink-2); margin-left: calc(var(--s-2) * -1);
@@ -13,7 +17,7 @@
 
 /* layout */
 .main {
-  width: 100%; max-width: 1100px; margin: 0 auto;
+  width: 100%; max-width: var(--w-shell); margin: 0 auto;
   padding: var(--s-2) var(--gutter) calc(env(safe-area-inset-bottom) + var(--s-6));
   display: flex; flex-direction: column; gap: var(--s-6);
 }
@@ -21,8 +25,11 @@
 .answers { margin-top: auto; }
 .page[data-sheet] .main { padding-bottom: 300px; }
 @media (min-width: 900px) {
-  .main { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: var(--s-10); padding-top: var(--s-10); min-height: 70dvh; }
-  .answers { margin-top: 0; }
+  /* the desk: stage on the left, answers and then the feedback right under them, all from the top edge */
+  .main { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; column-gap: var(--s-10); row-gap: var(--s-5); padding-top: var(--s-8); }
+  .stage { grid-column: 1; grid-row: 1 / span 2; }
+  .answers { grid-column: 2; grid-row: 1; margin-top: 0; }
+  .page[data-sheet] .main { padding-bottom: calc(env(safe-area-inset-bottom) + var(--s-6)); }
 }
 
 .prompt { display: grid; gap: var(--s-2); margin-bottom: var(--s-8); }
@@ -118,7 +125,7 @@
   display: grid; gap: var(--s-4);
 }
 @media (min-width: 900px) {
-  .sheet { left: 0; right: 0; margin-inline: auto; bottom: var(--s-6); width: min(760px, calc(100vw - 4rem)); border-radius: var(--r-xl); border: 1px solid var(--hairline); grid-template-columns: minmax(0, 1fr) auto; align-items: end; padding: var(--s-5) var(--s-6); }
+  .sheet { position: sticky; grid-column: 2; grid-row: 2; bottom: var(--s-6); border-radius: var(--r-xl); border: 1px solid var(--hairline); padding: var(--s-5) var(--s-6); }
 }
 .sheet[data-tone='correct'] { background: color-mix(in oklab, var(--correct-tint) 70%, var(--surface)); }
 .sheetBody { display: grid; gap: var(--s-2); min-width: 0; }
