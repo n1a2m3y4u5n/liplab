@@ -1,0 +1,156 @@
+/**
+ * Rig mapping: engine parameters → morph weights + bone angles for one particular head. The engine stays rig-agnostic;
+ * a new head (the commissioned custom head, MetaHuman, Rocketbox) only needs a new RigProfile object.
+ *
+ * Each morph is a linear combination of sources, clamped to 0..1. Besides the raw parameters, sources include
+ *   lipPartOpen  = lipPart · (1 − closure)      lips can only part when not sealed
+ *   upperLipOpen = upperLip · (1 − closure)
+ *   jawOpenLips  = jaw · (1 − closure)          lets a rig with a jaw "dead zone" drop the lower lip with the jaw
+ *   tipReach     = tongueTip · jaw               the tongue rides on the jaw: an open jaw needs more tip lift to reach the ridge
+ *   seal         = closure · jawDeg · perDeg · gain   (a lip-closing morph that must grow with jaw opening)
+ */
+import type { Params } from './types.ts';
+
+type Derived = 'lipPartOpen' | 'upperLipOpen' | 'jawOpenLips' | 'tipReach';
+export type Source = keyof Params | Derived;
+export type MorphMap = Record<string, Partial<Record<Source, number>>>;
+
+export interface RigProfile {
+  id: string;
+  label: string;
+  /** jaw opening: a bone rotation (degrees at jaw = 1) and/or a morph */
+  jaw: { bone?: string; maxDeg: number; morph?: string; morphPerDeg?: number };
+  /** lip-seal morph that cancels the jaw's opening at the lips (closure constraint) */
+  seal?: { morph: string; perDeg: number; gain: number };
+  morphs: MorphMap;
+  /** tongue morphs are applied to the tongue mesh only (some rigs carry same-named morphs on the face) */
+  tongue: { mesh?: string; morphs: MorphMap };
+  eyes: { boneL?: string; boneR?: string; lookMorphDeg?: number };
+  bones: { head?: string; chest?: string };
+  /** morphs the engine must never drive: lip roll / bite (07 4.2) and rig-specific dead ends */
+  banned: readonly string[];
+}
+
+export interface RigPose {
+  morphs: Record<string, number>;
+  tongue: Record<string, number>;
+  jawDeg: number;
+  jawRad: number;
+  /** radians */
+  head: { pitch: number; yaw: number; roll: number };
+  /** radians, + yaw = avatar's left, + pitch = up */
+  eyes: { yaw: number; pitch: number };
+  breath: number;
+}
+
+const DEG = Math.PI / 180;
+const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
+
+export function emptyPose(): RigPose {
+  return { morphs: {}, tongue: {}, jawDeg: 0, jawRad: 0, head: { pitch: 0, yaw: 0, roll: 0 }, eyes: { yaw: 0, pitch: 0 }, breath: 0 };
+}
+
+const DERIVED = new Set<string>(['lipPartOpen', 'upperLipOpen', 'jawOpenLips', 'tipReach']);
+
+function sum(terms: Partial<Record<Source, number>>, p: Params, d: Record<Derived, number>): number {
+  let w = 0;
+  for (const k in terms) {
+    const c = terms[k as Source]!;
+    const v = DERIVED.has(k) ? d[k as Derived] : p[k as keyof Params];
+    w += c * v;
+  }
+  return w;
+}
+
+/** Map parameters to ARKit-style morph weights and bone angles for `rig`. Pass `out` to reuse objects per frame. */
+export function toArkit(p: Params, rig: RigProfile, out: RigPose = emptyPose()): RigPose {
+  const open = 1 - clamp01(p.closure);
+  const d = { lipPartOpen: p.lipPart * open, upperLipOpen: p.upperLip * open, jawOpenLips: p.jaw * open, tipReach: p.tongueTip * Math.max(0, p.jaw) };
+  const jawDeg = Math.max(0, p.jaw) * rig.jaw.maxDeg;
+  for (const name in rig.morphs) out.morphs[name] = clamp01(sum(rig.morphs[name]!, p, d));
+  if (rig.jaw.morph) out.morphs[rig.jaw.morph] = clamp01(jawDeg * (rig.jaw.morphPerDeg ?? 1 / rig.jaw.maxDeg));
+  if (rig.seal) out.morphs[rig.seal.morph] = clamp01(clamp01(p.closure) * jawDeg * rig.seal.perDeg * rig.seal.gain);
+  const look = rig.eyes.lookMorphDeg;
+  if (look) {
+    const gx = p.gazeX / look;
+    const gy = p.gazeY / look;
+    out.morphs.eyeLookOutLeft = clamp01(gx);
+    out.morphs.eyeLookInRight = clamp01(gx);
+    out.morphs.eyeLookInLeft = clamp01(-gx);
+    out.morphs.eyeLookOutRight = clamp01(-gx);
+    out.morphs.eyeLookUpLeft = clamp01(gy);
+    out.morphs.eyeLookUpRight = clamp01(gy);
+    out.morphs.eyeLookDownLeft = clamp01(-gy);
+    out.morphs.eyeLookDownRight = clamp01(-gy);
+  }
+  for (const name of rig.banned) if (name in out.morphs) out.morphs[name] = 0;
+  for (const name in rig.tongue.morphs) out.tongue[name] = clamp01(sum(rig.tongue.morphs[name]!, p, d));
+  out.jawDeg = jawDeg;
+  out.jawRad = jawDeg * DEG;
+  out.head.pitch = p.headPitch * DEG;
+  out.head.yaw = p.headYaw * DEG;
+  out.head.roll = p.headRoll * DEG;
+  out.eyes.yaw = p.gazeX * DEG;
+  out.eyes.pitch = p.gazeY * DEG;
+  out.breath = p.breath;
+  return out;
+}
+
+/**
+ * DEV STAND-IN ONLY: the old app's Character Creator head (frozen, 07 4.1). Measured quirks (old docs/viseme-calibration):
+ * its jawOpen morph barely moves the skin, so the jaw is the CC_Base_JawRoot bone (local +Z opens); lips stay touching
+ * up to ~3° of jaw, so small gaps come from mouthLowerDown/UpperUp; mouthClose seals the lips when its weight ≈ jaw
+ * angle / 30°. No philtrumStretch morph exists, so philtrum leans on pucker/shrug (the custom head adds it).
+ */
+export const CC_DEV_RIG: RigProfile = {
+  id: 'cc-dev',
+  label: 'CC 개발 대역 두상',
+  jaw: { bone: 'CC_Base_JawRoot', maxDeg: 22 },
+  seal: { morph: 'mouthClose', perDeg: 1 / 30, gain: 1.1 },
+  morphs: {
+    mouthPressLeft: { press: 0.6 },
+    mouthPressRight: { press: 0.6 },
+    mouthStretchLeft: { width: 0.5 },
+    mouthStretchRight: { width: 0.5 },
+    mouthSmileLeft: { width: 0.2, smile: 1 },
+    mouthSmileRight: { width: 0.2, smile: 1 },
+    mouthPucker: { round: 0.85, philtrum: 0.15 },
+    mouthFunnel: { round: 0.2, protrude: 0.55 },
+    mouthShrugUpper: { protrude: 0.1, philtrum: 0.12 },
+    mouthUpperUpLeft: { upperLipOpen: 0.55, lipPartOpen: 0.3 },
+    mouthUpperUpRight: { upperLipOpen: 0.55, lipPartOpen: 0.3 },
+    mouthLowerDownLeft: { lipPartOpen: 0.8, jawOpenLips: 0.25 },
+    mouthLowerDownRight: { lipPartOpen: 0.8, jawOpenLips: 0.25 },
+    eyeBlinkLeft: { blink: 1 },
+    eyeBlinkRight: { blink: 1 },
+    browInnerUp: { brow: 0.6 },
+    browOuterUpLeft: { brow: 0.35 },
+    browOuterUpRight: { brow: 0.35 },
+    cheekSquintLeft: { smile: 0.25 },
+    cheekSquintRight: { smile: 0.25 },
+  },
+  tongue: {
+    mesh: 'CC_Base_Tongue',
+    // Measured in the GLB (max vertex travel): T06 tip-up 30 mm (tip +10 mm), T01 body-up 19 mm (+16 mm),
+    // V_Tongue_Raise dorsum 13 mm, V_Tongue_up only 2 mm (useless here). T10/T11 are cheek bulges, not used.
+    morphs: {
+      T06_Tongue_Tip_Up: { tongueTip: 0.7, tipReach: 0.9 },
+      T01_Tongue_Up: { tongueTip: 0.2, tongueBody: 0.15 },
+      V_Tongue_Raise: { tongueBody: 0.8 },
+    },
+  },
+  eyes: { boneL: 'CC_Base_L_Eye', boneR: 'CC_Base_R_Eye', lookMorphDeg: 30 },
+  bones: { head: 'CC_Base_Head', chest: 'CC_Base_Spine02' },
+  banned: ['mouthRollLower', 'mouthRollUpper', 'jawOpen'],
+};
+
+/** A plain ARKit-52 head whose jawOpen morph does open the mouth (no jaw bone). Example of a second profile. */
+export const ARKIT_GENERIC: RigProfile = {
+  ...CC_DEV_RIG,
+  id: 'arkit-generic',
+  label: 'ARKit 52 일반',
+  jaw: { maxDeg: 22, morph: 'jawOpen', morphPerDeg: 1 / 25 },
+  seal: { morph: 'mouthClose', perDeg: 1 / 25, gain: 1 },
+  tongue: { morphs: { tongueOut: { tongueTip: 0 } } },
+  banned: ['mouthRollLower', 'mouthRollUpper'],
+};

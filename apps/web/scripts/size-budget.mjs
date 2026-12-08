@@ -6,7 +6,12 @@ import { join } from 'node:path';
 
 // 2026-12-09 baseline: entry JS 161 KB (React 19 + router + motion + icons), entry CSS 20.4 KB (most of it Pretendard's
 // unicode-range @font-face table), largest route 20 KB.
-const BUDGET = { entryJsGzKB: 175, entryCssGzKB: 24, routeChunkGzKB: 40 };
+const BUDGET = { entryJsGzKB: 175, entryCssGzKB: 24, routeChunkGzKB: 40, vendor3dGzKB: 190 };
+// vendor3dGzKB: three.js (+ GLTFLoader, meshopt decoder, RoomEnvironment) for the 3D avatar, split into its own
+// `three-*.js` chunk by vite.config.ts manualChunks. Only routes that render the head (today /lab/avatar) load it, so it
+// is measured on its own instead of against the 40 KB route budget, and it must never reach the entry/preload set.
+// 2026-12-09 baseline: three 0.187.0 ≈ see build log. Raise only with a decision record.
+const VENDOR_3D = /^three-[\w-]+\.js$/;
 const dist = new URL('../dist/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const html = readFileSync(join(dist, 'index.html'), 'utf8');
 const gz = (f) => gzipSync(readFileSync(join(dist, f))).length / 1024;
@@ -16,14 +21,23 @@ const entryCss = [...html.matchAll(/<link rel="stylesheet"[^>]+href="\/([^"]+\.c
 const js = [...entryJs, ...preload].reduce((a, f) => a + gz(f), 0);
 const css = entryCss.reduce((a, f) => a + gz(f), 0);
 const entrySet = new Set([...entryJs, ...preload]);
-const chunks = readdirSync(join(dist, 'assets')).filter((f) => f.endsWith('.js') && !entrySet.has(`assets/${f}`)).map((f) => [f, gz(`assets/${f}`)]);
+const assets = readdirSync(join(dist, 'assets')).filter((f) => f.endsWith('.js'));
+const chunks = assets.filter((f) => !entrySet.has(`assets/${f}`) && !VENDOR_3D.test(f)).map((f) => [f, gz(`assets/${f}`)]);
 const biggest = chunks.sort((a, b) => b[1] - a[1])[0];
+const vendor3d = assets.filter((f) => VENDOR_3D.test(f)).map((f) => [f, gz(`assets/${f}`)]);
 const rows = [
   ['entry JS (gzip)', js, BUDGET.entryJsGzKB],
   ['entry CSS (gzip)', css, BUDGET.entryCssGzKB],
   [`largest route chunk (${biggest?.[0] ?? '-'})`, biggest?.[1] ?? 0, BUDGET.routeChunkGzKB],
+  ...vendor3d.map(([f, kb]) => [`3D vendor chunk (${f}, lazy)`, kb, BUDGET.vendor3dGzKB]),
 ];
 let fail = false;
+for (const [f] of vendor3d) {
+  if (entrySet.has(`assets/${f}`)) {
+    fail = true;
+    console.log(`✗ 3D vendor chunk ${f} is in the entry/preload set: three must load only inside a lazy route`);
+  }
+}
 for (const [name, kb, max] of rows) {
   const over = kb > max;
   fail ||= over;

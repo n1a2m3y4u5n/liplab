@@ -27,6 +27,8 @@ jobs:
         run: npm run check -w apps/web
       - name: adaptive engine (shared vectors with the API)
         run: npm run test:engine
+      - name: avatar motion engine (typecheck + tests)
+        run: npm run test:avatar
       - name: build (+ precache manifest, size budget)
         run: npm run build -w apps/web
       - uses: actions/upload-artifact@v4

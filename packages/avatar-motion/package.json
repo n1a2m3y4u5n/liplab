@@ -1,0 +1,21 @@
+{
+  "name": "@liplab/avatar-motion",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "LIPLAB Korean lip-motion engine: Hangul -> jamo -> visemes -> Cohen-Massaro coarticulation + JALI scaling + secondary layers -> rig-agnostic parameter track (docs/01-strategy/07-ml-avatar.md 4.2-4.7)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run test"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "~7.0.2",
+    "vitest": "^3.2.7"
+  }
+}

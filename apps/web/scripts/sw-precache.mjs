@@ -15,7 +15,9 @@ const files = [];
   }
 })(dist);
 // fonts are many small unicode-range subsets: precache only the ones the browser asks for (cache-first at runtime)
-const list = files.filter((f) => !SKIP.test(f) && !/\.woff2?$/.test(f) && f !== '/index.html').sort();
+// the 3D vendor chunk (three.js, ~150 KB gzip) only serves the dev-model avatar lab: fetched on demand, never precached
+const ON_DEMAND = /^\/assets\/three-[\w-]+\.js$/;
+const list = files.filter((f) => !SKIP.test(f) && !ON_DEMAND.test(f) && !/\.woff2?$/.test(f) && f !== '/index.html').sort();
 const version = createHash('sha256').update(list.join('\n')).digest('hex').slice(0, 12);
 const fonts = files.filter((f) => /\.woff2?$/.test(f)).sort();
 writeFileSync(join(dist, 'sw-precache.json'), JSON.stringify({ version, files: ['/', ...list], fonts }));

@@ -12,8 +12,9 @@
     "dev:api": "node scripts/py.mjs -m uvicorn liplab_api.main:app --app-dir src --host 127.0.0.1 --port 8000 --reload",
     "test:web": "npm run check -w apps/web",
     "test:engine": "npm run check -w packages/engine",
+    "test:avatar": "npm run check -w packages/avatar-motion",
     "test:api": "node scripts/py.mjs -m pytest -q",
-    "check": "npm run test:web && npm run test:engine && npm run test:api"
+    "check": "npm run test:web && npm run test:engine && npm run test:avatar && npm run test:api"
   },
   "overrides": {
     "rollup": "npm:@rollup/wasm-node@^4"

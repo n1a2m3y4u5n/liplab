@@ -38,7 +38,33 @@ function devSound(): Plugin {
   };
 }
 
+/**
+ * DEV ONLY: serves the frozen dev stand-in head (the old app's Character Creator GLB — not ours to ship, see
+ * docs/01-strategy/07-ml-avatar.md 4.1) at /dev-model/<name>.glb for the /lab/avatar viewer. Never copied into the repo,
+ * public/ or the build. Set LIPLAB_DEV_MODEL_DIR to override the folder.
+ */
+function devModel(): Plugin {
+  const dir = process.env.LIPLAB_DEV_MODEL_DIR || 'D:/work/liplab-old/frontend/public/models';
+  return {
+    name: 'liplab-dev-model',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/dev-model', (req, res) => {
+        const name = (req.url || '').split('?')[0].replace(/^\//, '');
+        const file = path.join(dir, name);
+        if (!/^[a-z0-9_-]+\.glb$/.test(name) || !fs.existsSync(file)) { res.statusCode = 404; return res.end(); }
+        res.setHeader('Content-Type', 'model/gltf-binary');
+        res.setHeader('Content-Length', String(fs.statSync(file).size));
+        res.setHeader('Cache-Control', 'max-age=3600');
+        fs.createReadStream(file).pipe(res);
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), devSound()],
+  plugins: [react(), devSound(), devModel()],
   server: { host: '127.0.0.1', port: 5173 },
+  // three.js (lab/avatar only) gets its own vendor chunk with its own size budget (scripts/size-budget.mjs).
+  build: { rollupOptions: { output: { manualChunks: (id) => (id.includes('/node_modules/three/') ? 'three' : undefined) } } },
 });
