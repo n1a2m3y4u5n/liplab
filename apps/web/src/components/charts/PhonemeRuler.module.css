@@ -1,0 +1,14 @@
+.wrap { width: 100%; min-width: 0; }
+.wrap svg { overflow: visible; display: block; }
+.base { stroke: var(--hairline-strong); stroke-width: 1; }
+.major { stroke: var(--ink-3); stroke-width: 1; }
+.minor { stroke: var(--tick); stroke-width: 1; }
+.axis { font-family: var(--font-mono); font-size: calc(var(--fs-xs) * 0.85); fill: var(--ink-2); }
+.leader { stroke-width: 1.25; stroke: var(--iris); }
+.leader[data-band='mid'] { stroke: var(--saffron); }
+.leader[data-band='low'] { stroke: var(--coral); }
+.chip rect { fill: var(--iris); }
+.chip text { font-size: var(--fs-sm); font-weight: var(--fw-bold); fill: var(--on-action); }
+.chip[data-band='mid'] rect { fill: var(--saffron); }
+.chip[data-band='low'] rect { fill: var(--coral); }
+.chip[data-band='mid'] text, .chip[data-band='low'] text { fill: var(--doka-ink); }

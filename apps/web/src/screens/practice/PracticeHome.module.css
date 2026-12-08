@@ -1,0 +1,91 @@
+.grid { display: grid; gap: var(--s-8); grid-template-columns: minmax(0, 1fr); }
+.colTracks, .colPath { display: grid; gap: var(--s-4); align-content: start; min-width: 0; }
+@media (min-width: 1100px) {
+  .grid { grid-template-columns: minmax(340px, 0.82fr) minmax(0, 1.3fr); gap: var(--s-10); align-items: start; }
+  .colTracks { position: sticky; top: var(--s-8); }
+}
+
+/* tracks: one list, real progress per row */
+.tracks {
+  list-style: none; margin: 0; padding: 0; display: grid;
+  background: var(--surface); border-radius: var(--r-lg); box-shadow: 0 0 0 1px var(--hairline); overflow: hidden;
+}
+@media (min-width: 700px) and (max-width: 1099px) {
+  .tracks { grid-template-columns: 1fr 1fr; }
+  .tracks li:nth-child(2) { border-left: 1px solid var(--hairline); }
+  .tracks li:nth-child(4) { border-left: 1px solid var(--hairline); }
+  .tracks li:nth-child(n + 3) { border-top: 1px solid var(--hairline); }
+}
+@media (max-width: 699px), (min-width: 1100px) { .tracks li + li { border-top: 1px solid var(--hairline); } }
+.track {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--s-3); align-items: baseline;
+  padding: var(--s-4) var(--s-5) var(--s-5); color: inherit; text-decoration: none; height: 100%;
+  transition: background var(--dur-quick) var(--ease-out);
+}
+@media (hover: hover) { .track:hover { background: var(--surface-2); } }
+.trackName { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
+.trackName b { font-size: var(--fs-lg); font-weight: var(--fw-bold); }
+.trackCount { font-size: var(--fs-md); font-weight: 600; }
+.trackCount i { font-style: normal; color: var(--ink-3); margin: 0 1px; }
+.trackDesc { grid-column: 1 / -1; font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.5; }
+.trackDesc b { color: var(--ink); font-weight: var(--fw-semibold); }
+.trackViz { grid-column: 1 / -1; margin-top: var(--s-2); min-height: 22px; display: flex; align-items: flex-end; }
+
+/* listening: 53 contrast units grouped by unit */
+.ticks { display: flex; gap: 5px; flex-wrap: wrap; align-items: flex-end; }
+.tickGroup { display: inline-flex; gap: 2px; align-items: flex-end; }
+.tickGroup i { width: 4px; height: 12px; border-radius: 1.5px; background: var(--hairline-strong); }
+.tickGroup i[data-s='mastered'] { background: var(--c); height: 22px; }
+.tickGroup i[data-s='placed'] { background: var(--c); height: 22px; opacity: 0.45; }
+.tickGroup i[data-s='practicing'] { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--c); height: 18px; }
+
+/* lips: the six lesson mouths */
+.mouths { gap: 4px; flex-wrap: wrap; }
+.mouths > span { display: block; padding: 2px; border-radius: 8px; opacity: 0.4; }
+.mouths > span[data-seen] { opacity: 1; }
+
+/* speaking units */
+.units { gap: 4px; }
+.units i {
+  font-style: normal; font-size: var(--fs-xs); line-height: 1; padding: 5px 7px; border-radius: 7px;
+  color: var(--ink-3); box-shadow: inset 0 0 0 1px var(--hairline-strong); background: repeating-linear-gradient(135deg, transparent 0 4px, var(--hairline) 4px 5px);
+}
+.units i[data-ready] { color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--ink-2); }
+
+/* situation packs: one square each, the open pack fills by phrases heard */
+.packs { gap: 4px; }
+.packs i {
+  width: 20px; height: 20px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  background: repeating-linear-gradient(135deg, transparent 0 4px, var(--hairline) 4px 5px);
+}
+.packs i[data-ready] {
+  box-shadow: inset 0 0 0 1.5px var(--ink-2);
+  background: linear-gradient(to top, var(--ink-2) var(--f), var(--surface) var(--f));
+}
+
+/* review row */
+.review {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--s-4);
+  padding: var(--s-4) var(--s-5); min-height: 72px; border-radius: var(--r-lg);
+  background: var(--surface); box-shadow: 0 0 0 1px var(--hairline); color: inherit; text-decoration: none;
+  transition: background var(--dur-quick) var(--ease-out);
+}
+@media (hover: hover) { .review:hover { background: var(--surface-2); } }
+.reviewText { display: grid; line-height: 1.35; }
+.reviewText b { font-weight: var(--fw-semibold); }
+.reviewText small { font-size: var(--fs-sm); color: var(--ink-2); }
+.reviewTicks { display: flex; align-items: flex-end; gap: 2px; height: 28px; border-bottom: 1px solid var(--ink-3); }
+.reviewTicks i { width: 4px; border-radius: 1.5px 1.5px 0 0; background: var(--ink-3); }
+.reviewTicks i[data-today] { background: var(--action); }
+.chev { color: var(--ink-3); }
+
+/* path legend */
+.legend { list-style: none; margin: 0 0 var(--s-2); padding: 0; display: flex; flex-wrap: wrap; gap: 4px var(--s-4); font-size: var(--fs-xs); color: var(--ink-2); }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 16px; height: 4px; border-radius: 2px; background: var(--ink-2); }
+.legend i[data-s='practicing'] { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--ink-2); height: 5px; }
+.legend i[data-s='new'] { background: var(--hairline-strong); }
+.legendBands b { width: 8px; height: 4px; border-radius: 2px; margin-right: -4px; }
+.legendBands b:nth-child(1) { background: var(--coral); }
+.legendBands b:nth-child(2) { background: var(--saffron); }
+.legendBands b:nth-child(3) { background: var(--iris); margin-right: 2px; }

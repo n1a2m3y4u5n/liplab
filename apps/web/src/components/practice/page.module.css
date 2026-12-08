@@ -1,0 +1,89 @@
+/* Page scaffolding shared by the practice and records areas (matches Home's rhythm). */
+.page { padding: var(--s-2) var(--gutter) var(--s-12); max-width: 1440px; margin: 0 auto; }
+@media (min-width: 1024px) { .page { padding-top: var(--s-8); } }
+
+.head { display: grid; gap: var(--s-2); margin: var(--s-2) 0 var(--s-6); }
+@media (min-width: 1024px) { .head { margin-bottom: var(--s-8); } }
+.back {
+  justify-self: start; display: inline-flex; align-items: center; gap: 4px;
+  min-height: 44px; margin-left: calc(var(--s-2) * -1); padding: 0 var(--s-2);
+  border-radius: var(--r-sm); color: var(--ink-2); text-decoration: none;
+  font-size: var(--fs-sm); font-weight: var(--fw-semibold);
+}
+@media (hover: hover) { .back:hover { color: var(--ink); background: var(--paper-2); } }
+.titleRow { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-3) var(--s-5); flex-wrap: wrap; }
+.title { font-size: var(--fs-xl); letter-spacing: -0.02em; display: flex; align-items: baseline; gap: var(--s-3); flex-wrap: wrap; }
+@media (min-width: 1024px) { .title { font-size: var(--fs-2xl); } }
+.code {
+  font-size: var(--fs-sm); font-weight: 600; color: var(--ink-2); letter-spacing: 0;
+  padding: 2px 8px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  transform: translateY(-3px);
+}
+.aside { display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap; }
+.sub { color: var(--ink-2); font-size: var(--fs-md); max-width: 62ch; }
+.sub b { color: var(--ink); font-weight: var(--fw-semibold); }
+
+/* sections */
+.block { display: grid; gap: var(--s-3); min-width: 0; align-content: start; }
+.blockHead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }
+.blockHead h2 { font-size: var(--fs-lg); font-weight: var(--fw-bold); }
+.meta { font-size: var(--fs-sm); color: var(--ink-2); }
+.meta b { color: var(--ink); font-weight: var(--fw-semibold); }
+.more {
+  display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 var(--s-1);
+  font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink-2); text-decoration: none;
+}
+@media (hover: hover) { .more:hover { color: var(--ink); } }
+
+.card {
+  background: var(--surface); border-radius: var(--r-lg); box-shadow: 0 0 0 1px var(--hairline);
+  padding: var(--s-5);
+  min-width: 0;
+}
+@media (max-width: 599px) { .card { padding: var(--s-4); } }
+
+.note { font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.55; }
+.note b { color: var(--ink); font-weight: var(--fw-semibold); }
+
+/* honest status badges */
+.badge {
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  padding: 3px 10px; border-radius: var(--r-full);
+  font-size: var(--fs-xs); font-weight: var(--fw-semibold); line-height: 1.4;
+  color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink-3);
+}
+.badge[data-tone='quiet'] { color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--hairline-strong); }
+.badge[data-tone='solid'] { background: var(--ink); color: var(--paper); box-shadow: none; }
+.badge i { width: 6px; height: 6px; border-radius: 2px; background: currentColor; }
+
+/* primary action link (same recipe as Home) */
+.primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  min-height: var(--touch-primary); padding: 0 var(--s-6);
+  border-radius: var(--r-md); border: 0;
+  background: var(--action); color: var(--on-action);
+  font-size: var(--fs-md); font-weight: var(--fw-bold); text-decoration: none;
+  transition: transform var(--dur-press) var(--ease-out), background var(--dur-quick) var(--ease-out);
+}
+@media (hover: hover) { .primary:hover { background: var(--action-hover); } }
+.primary:active { transform: scale(0.98); background: var(--action-press); }
+.secondary {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  min-height: var(--touch); padding: 0 var(--s-4);
+  border-radius: var(--r-md); border: 0; background: var(--paper-2); color: var(--ink);
+  font-size: var(--fs-sm); font-weight: var(--fw-semibold); text-decoration: none;
+  transition: background var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
+}
+@media (hover: hover) { .secondary:hover:not(:disabled) { background: var(--hairline); } }
+.secondary:active:not(:disabled) { transform: scale(0.98); }
+.secondary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* segmented control */
+.seg { display: inline-flex; padding: 3px; border-radius: var(--r-md); background: var(--paper-2); gap: 2px; flex-wrap: wrap; }
+.seg button {
+  min-height: 42px; padding: 0 var(--s-3); border: 0; border-radius: 10px; background: transparent;
+  font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink-2); white-space: nowrap;
+  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+}
+.seg button[aria-pressed='true'], .seg button[aria-checked='true'] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--hairline-strong); }
+@media (hover: hover) { .seg button:hover { color: var(--ink); } }

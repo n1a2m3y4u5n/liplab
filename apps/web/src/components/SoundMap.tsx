@@ -12,6 +12,13 @@ type Props = {
   reveal?: boolean;
   compact?: boolean;
   caption?: boolean;
+  /** controlled selection (optional). Leave undefined to let the map manage its own. */
+  selected?: string | null;
+  onSelect?: (id: string | null) => void;
+  /** phoneme ids drawn faded (filters) */
+  dimmed?: string[];
+  /** 'large' lets the map grow taller on wide screens (records map) */
+  size?: 'normal' | 'large';
 };
 
 const HZ_MIN = 180;
@@ -41,10 +48,15 @@ function smooth(points: [number, number][]): string {
   return d;
 }
 
-export function SoundMap({ mastery, audiogram, focus = [], reveal = false, compact: compactProp = false, caption = true }: Props) {
+export function SoundMap({ mastery, audiogram, focus = [], reveal = false, compact: compactProp = false, caption = true, selected: selectedId, onSelect, dimmed, size = 'normal' }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(600);
-  const [sel, setSel] = useState<string | null>(null);
+  const [selInner, setSelInner] = useState<string | null>(null);
+  const sel = selectedId !== undefined ? selectedId : selInner;
+  const setSel = (id: string | null) => {
+    if (selectedId === undefined) setSelInner(id);
+    onSelect?.(id);
+  };
   const reduce = useReducedMotion();
 
   useEffect(() => {
@@ -56,7 +68,9 @@ export function SoundMap({ mastery, audiogram, focus = [], reveal = false, compa
   }, []);
 
   const compact = compactProp || w < 480;
-  const h = compact ? Math.round(Math.min(260, w * 0.62)) : Math.round(Math.min(440, Math.max(300, w * 0.6)));
+  const h = compact
+    ? Math.round(Math.min(260, w * 0.62))
+    : size === 'large' ? Math.round(Math.min(600, Math.max(320, w * 0.56))) : Math.round(Math.min(440, Math.max(300, w * 0.6)));
   const m = { l: compact ? 30 : 40, r: 14, t: compact ? 22 : 28, b: compact ? 30 : 38 };
   const r = Math.max(10, Math.min(17, w / 38));
   const x = (hz: number) => m.l + ((Math.log10(hz) - Math.log10(HZ_MIN)) / (Math.log10(HZ_MAX) - Math.log10(HZ_MIN))) * (w - m.l - m.r);
@@ -190,6 +204,7 @@ export function SoundMap({ mastery, audiogram, focus = [], reveal = false, compa
                 className={css.dot}
                 data-state={st.state}
                 data-active={sel === d.p.id || undefined}
+                data-dim={dimmed?.includes(d.p.id) || undefined}
                 tabIndex={0}
                 role="button"
                 aria-label={`${d.p.label}, ${BAND_LABEL[band]}, ${STATE_LABEL[st.state]}${st.trials ? `, 첫 시도 정답 ${Math.round(st.acc * 100)}퍼센트` : ''}`}
@@ -200,6 +215,7 @@ export function SoundMap({ mastery, audiogram, focus = [], reveal = false, compa
                 transition={{ delay: reveal ? 0.15 + i * 0.035 : 0, duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
                 style={{ originX: `${d.x}px`, originY: `${d.y}px` }}
               >
+                <g className={css.dotInner}>
                 {moved && <line x1={d.ax} y1={d.ay} x2={d.x} y2={d.y} stroke="var(--tick)" strokeWidth="1" />}
                 {isFocus && <circle cx={d.x} cy={d.y} r={r + 7} fill="none" stroke="var(--ink)" strokeWidth="1.5" />}
                 {st.state === 'practicing' && !compact && (
@@ -222,6 +238,7 @@ export function SoundMap({ mastery, audiogram, focus = [], reveal = false, compa
                 >
                   {d.p.label}
                 </text>
+                </g>
               </motion.g>
             );
           })}

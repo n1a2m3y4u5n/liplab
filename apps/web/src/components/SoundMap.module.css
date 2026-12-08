@@ -13,11 +13,13 @@
 
 .glyph { font-weight: var(--fw-bold); pointer-events: none; }
 .dot { cursor: pointer; outline: none; }
-.dot:focus-visible > circle:last-of-type, .dot[data-active] > circle:last-of-type {
+.dotInner { transition: opacity var(--dur-move) var(--ease-out); }
+.dot[data-dim] .dotInner { opacity: 0.14; }
+.dot:focus-visible .dotInner > circle:last-of-type, .dot[data-active] .dotInner > circle:last-of-type {
   stroke: var(--ink); stroke-width: 3; stroke-dasharray: none;
 }
 @media (hover: hover) {
-  .dot:hover > circle:last-of-type { stroke: var(--ink); stroke-width: 2.5; }
+  .dot:hover .dotInner > circle:last-of-type { stroke: var(--ink); stroke-width: 2.5; }
 }
 
 .caption {

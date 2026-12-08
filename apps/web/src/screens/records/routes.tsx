@@ -1,5 +1,15 @@
 import type { RouteObject } from 'react-router';
 import { Placeholder } from '../Placeholder';
 
-export const shell: RouteObject[] = [{ path: 'records/*', element: <Placeholder title="기록" /> }];
-export const full: RouteObject[] = [];
+/** Owned by the records area. shell = inside AppShell; full = full-screen. Each screen loads lazily. */
+export const shell: RouteObject[] = [
+  { path: 'records', lazy: async () => ({ Component: (await import('./RecordsHome')).RecordsHome }) },
+  { path: 'records/map', lazy: async () => ({ Component: (await import('./RecordsMap')).RecordsMap }) },
+  { path: 'records/notes', lazy: async () => ({ Component: (await import('./Notes')).Notes }) },
+  { path: 'records/*', element: <Placeholder title="기록" /> },
+];
+
+/** The printable report sits outside the app chrome so it prints as one clean A4 sheet. */
+export const full: RouteObject[] = [
+  { path: 'records/report', lazy: async () => ({ Component: (await import('./Report')).Report }) },
+];
