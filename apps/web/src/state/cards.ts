@@ -61,7 +61,7 @@ const SEED: Seed[] = [
   ['h-name', 'hospital', '제 이름을 부르실 때 손짓으로도 알려 주세요', '대기실에서는 부르는 소리를 못 들을 수 있어요'],
   ['h-medicine', 'hospital', '약 먹는 방법을 종이에 적어 주세요', null],
   ['h-exam', 'hospital', '검사 중에는 보청기를 빼서 잘 못 들어요. 손 신호를 미리 정해 주세요', null],
-  ['o-bell', 'office', '저는 청각장애가 있어요. 번호표 대신 진동벨이 있을까요?', null, true],
+  ['o-bell', 'office', '제가 소리를 잘 못 들어요. 번호표 대신 진동벨이 있을까요?', null, true],
   ['o-turn', 'office', '제 차례가 되면 손짓으로 알려 주세요', null],
   ['o-point', 'office', '적어야 할 곳을 손가락으로 짚어 주세요', null],
   ['o-interp', 'office', '수어 통역이나 문자 통역을 신청할 수 있나요?', null],
