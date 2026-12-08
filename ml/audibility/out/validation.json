@@ -1,0 +1,688 @@
+{
+ "source": "liplab-old Supertonic synthetic clips (DEV ONLY, licence unconfirmed); aggregates only",
+ "recogniser": {
+  "model": "dgop_ours/scorer int8 (dequantised fp32, bf16 autocast)",
+  "sha256": "e8340d58dd911e380eca508815526eb77ec658560456ce1fe4c16b9b6e3654c4"
+ },
+ "stimuli": {
+  "clips": 2363,
+  "texts": 598,
+  "voices": [
+   "f1",
+   "f2",
+   "m1",
+   "m2",
+   "m3"
+  ]
+ },
+ "audiograms": {
+  "archetype": 21,
+  "train": 40,
+  "test": 30,
+  "levels_db_spl": {
+   "normal": 62.35,
+   "raised": 68.34,
+   "loud": 74.85,
+   "shout": 82.3
+  }
+ },
+ "machine_clean": {
+  "phoneme_p_normal": {
+   "o:ㄱ": 0.869,
+   "o:ㄲ": 0.766,
+   "o:ㄴ": 0.861,
+   "o:ㄷ": 0.725,
+   "o:ㄸ": 0.776,
+   "o:ㄹ": 0.987,
+   "o:ㅁ": 0.935,
+   "o:ㅂ": 0.522,
+   "o:ㅃ": 0.616,
+   "o:ㅅ": 0.898,
+   "o:ㅆ": 0.838,
+   "o:ㅈ": 0.873,
+   "o:ㅉ": 0.7,
+   "o:ㅊ": 0.652,
+   "o:ㅋ": 0.584,
+   "o:ㅌ": 0.605,
+   "o:ㅍ": 0.812,
+   "o:ㅎ": 0.806,
+   "n:ㅏ": 0.956,
+   "n:ㅐ": 0.496,
+   "n:ㅓ": 0.82,
+   "n:ㅔ": 0.401,
+   "n:ㅗ": 0.784,
+   "n:ㅜ": 0.718,
+   "n:ㅡ": 0.838,
+   "n:ㅣ": 0.981,
+   "c:ㄱ": 0.672,
+   "c:ㄴ": 0.964,
+   "c:ㄷ": 0.56,
+   "c:ㄹ": 0.958,
+   "c:ㅁ": 0.754,
+   "c:ㅂ": 0.397,
+   "c:ㅇ": 0.913
+  },
+  "set_p_normal": {
+   "가/구": 0.998,
+   "가/까": 0.901,
+   "고/구": 0.789,
+   "공/콩": 0.864,
+   "나/나비": 1.0,
+   "다/타": 0.84,
+   "모/모자": 1.0,
+   "바/파": 0.766,
+   "배/배추": 0.913,
+   "사/시/수": 0.96,
+   "사/싸": 0.969,
+   "사/싸/짜": 0.971,
+   "사/자": 0.995,
+   "사/자/차": 0.925,
+   "산/살/삼/상": 0.925,
+   "산/상": 0.922,
+   "살/삼": 0.999,
+   "소/수": 0.95,
+   "소/조/초": 0.871,
+   "시/지/치": 0.936,
+   "아/우": 0.973,
+   "아/이": 0.997,
+   "아/이/우": 0.971,
+   "오/우": 0.835,
+   "우/우산": 1.0,
+   "이/우": 0.968,
+   "자/짜": 0.931,
+   "자/차": 0.872
+  },
+  "dropped_phonemes": [],
+  "dropped_sets": []
+ },
+ "agreement": {
+  "phoneme_pooled_spearman": 0.818,
+  "set_pooled_spearman": 0.796,
+  "phoneme_within_audiogram_spearman_mean": 0.095,
+  "phoneme_within_audiogram_ci95": [
+   0.05,
+   0.145
+  ],
+  "phoneme_within_audiogram_n": 79,
+  "initials_within_audiogram_spearman_mean": 0.158,
+  "initials_within_audiogram_ci95": [
+   0.098,
+   0.216
+  ],
+  "set_within_audiogram_spearman_mean": 0.062,
+  "set_within_audiogram_ci95": [
+   0.011,
+   0.106
+  ],
+  "hf_minus_lf_tilt_spearman_across_units": 0.435,
+  "tilt_o_s": {
+   "machine": -0.148,
+   "baseline": 0.481
+  },
+  "phoneme_within_audiogram_double_centred_mean": 0.122,
+  "phoneme_within_audiogram_double_centred_ci95": [
+   0.071,
+   0.173
+  ],
+  "initials_bias_free_within_audiogram_mean": 0.203,
+  "initials_bias_free_within_audiogram_ci95": [
+   0.15,
+   0.252
+  ],
+  "machine_order_explained_by_unit_fragility": "see heldout.*.within_audiogram_spearman.sii_only",
+  "within_step_pair_concordance": 0.525,
+  "within_step_pair_concordance_ci95": [
+   0.492,
+   0.558
+  ],
+  "within_step_cases": 395,
+  "emphasised_set_machine_harder_than_step_mean": 0.512,
+  "emphasised_set_is_machine_hardest": 0.224,
+  "emphasis_cases": 205,
+  "emphasis_rate_informative_audiograms": 0.333
+ },
+ "sanity": {
+  "machine": {
+   "hf_loss_hard6_mean": 0.644,
+   "hf_loss_other_initials_mean": 0.588,
+   "lf_loss_back_vowels_mean": 0.76,
+   "lf_loss_nasals_mean": 0.667,
+   "lf_loss_sibilants_mean": 0.611,
+   "hf_loss_back_vowels_mean": 0.467
+  },
+  "baseline": {
+   "hf_loss_hard6_mean": 0.589,
+   "hf_loss_other_initials_mean": 0.471,
+   "lf_loss_back_vowels_mean": 0.553,
+   "lf_loss_nasals_mean": 0.607,
+   "lf_loss_sibilants_mean": 0.281,
+   "hf_loss_back_vowels_mean": 0.209
+  },
+  "machine_top_confusions_steep": {
+   "ㅅ": [
+    [
+     "ㅎ",
+     0.094
+    ],
+    [
+     "ㅆ",
+     0.06
+    ]
+   ],
+   "ㅊ": [
+    [
+     "ㅅ",
+     0.428
+    ],
+    [
+     "ㅆ",
+     0.127
+    ]
+   ],
+   "ㅎ": [
+    [
+     "ㅅ",
+     0.14
+    ],
+    [
+     "ㄴ",
+     0.088
+    ]
+   ],
+   "ㅌ": [
+    [
+     "ㅍ",
+     0.217
+    ],
+    [
+     "ㄱ",
+     0.126
+    ]
+   ],
+   "ㅍ": [
+    [
+     "ㄱ",
+     0.118
+    ],
+    [
+     "ㅅ",
+     0.114
+    ]
+   ]
+  }
+ },
+ "heldout": {
+  "phoneme": {
+   "n_train_audiograms": 60,
+   "n_test_audiograms": 30,
+   "n_units": 33,
+   "null_mean": {
+    "mae": 0.314,
+    "ci95": [
+     0.264,
+     0.371
+    ]
+   },
+   "sii_only": {
+    "mae": 0.11,
+    "ci95": [
+     0.092,
+     0.128
+    ]
+   },
+   "baseline_calibrated": {
+    "mae": 0.091,
+    "ci95": [
+     0.078,
+     0.104
+    ]
+   },
+   "baseline_uncalibrated": {
+    "mae": 0.196,
+    "ci95": [
+     0.155,
+     0.237
+    ]
+   },
+   "compact_logistic": {
+    "mae": 0.06,
+    "ci95": [
+     0.05,
+     0.072
+    ]
+   },
+   "within_audiogram_spearman": {
+    "baseline": 0.148,
+    "compact_logistic": 0.861,
+    "sii_only": 0.783
+   },
+   "leave_one_family_out_mae": {
+    "cookie": {
+     "compact_logistic": 0.068,
+     "baseline_calibrated": 0.091
+    },
+    "flat": {
+     "compact_logistic": 0.059,
+     "baseline_calibrated": 0.047
+    },
+    "notch": {
+     "compact_logistic": 0.053,
+     "baseline_calibrated": 0.088
+    },
+    "profound": {
+     "compact_logistic": 0.043,
+     "baseline_calibrated": 0.03
+    },
+    "reverse": {
+     "compact_logistic": 0.076,
+     "baseline_calibrated": 0.1
+    },
+    "sloping": {
+     "compact_logistic": 0.04,
+     "baseline_calibrated": 0.055
+    },
+    "steep": {
+     "compact_logistic": 0.099,
+     "baseline_calibrated": 0.131
+    }
+   },
+   "compact_monotone": true
+  },
+  "set": {
+   "n_train_audiograms": 60,
+   "n_test_audiograms": 30,
+   "n_units": 28,
+   "null_mean": {
+    "mae": 0.272,
+    "ci95": [
+     0.227,
+     0.315
+    ]
+   },
+   "sii_only": {
+    "mae": 0.105,
+    "ci95": [
+     0.088,
+     0.124
+    ]
+   },
+   "baseline_calibrated": {
+    "mae": 0.101,
+    "ci95": [
+     0.089,
+     0.112
+    ]
+   },
+   "baseline_uncalibrated": {
+    "mae": 0.155,
+    "ci95": [
+     0.125,
+     0.182
+    ]
+   },
+   "compact_logistic": {
+    "mae": 0.067,
+    "ci95": [
+     0.059,
+     0.077
+    ]
+   },
+   "within_audiogram_spearman": {
+    "baseline": 0.056,
+    "compact_logistic": 0.836,
+    "sii_only": 0.805
+   },
+   "leave_one_family_out_mae": {
+    "cookie": {
+     "compact_logistic": 0.093,
+     "baseline_calibrated": 0.155
+    },
+    "flat": {
+     "compact_logistic": 0.085,
+     "baseline_calibrated": 0.074
+    },
+    "notch": {
+     "compact_logistic": 0.056,
+     "baseline_calibrated": 0.081
+    },
+    "profound": {
+     "compact_logistic": 0.117,
+     "baseline_calibrated": 0.062
+    },
+    "reverse": {
+     "compact_logistic": 0.088,
+     "baseline_calibrated": 0.121
+    },
+    "sloping": {
+     "compact_logistic": 0.063,
+     "baseline_calibrated": 0.074
+    },
+    "steep": {
+     "compact_logistic": 0.098,
+     "baseline_calibrated": 0.147
+    }
+   },
+   "compact_monotone": true
+  }
+ },
+ "baseline_slope_from_machine_sets": {
+  "median_c": 0.752
+ },
+ "per_archetype": {
+  "normal": {
+   "sii": 1.0,
+   "machine_initials_top3": [
+    "ㄱ",
+    "ㄲ",
+    "ㄴ"
+   ],
+   "baseline_initials_top3": [
+    "ㅋ",
+    "ㅌ",
+    "ㅊ"
+   ],
+   "machine_mean_difficulty": 0.0,
+   "baseline_mean_difficulty": 0.025
+  },
+  "flat-mild": {
+   "sii": 0.709,
+   "machine_initials_top3": [
+    "ㅃ",
+    "ㄸ",
+    "ㅌ"
+   ],
+   "baseline_initials_top3": [
+    "ㄷ",
+    "ㅎ",
+    "ㄱ"
+   ],
+   "machine_mean_difficulty": 0.357,
+   "baseline_mean_difficulty": 0.135
+  },
+  "flat-moderate": {
+   "sii": 0.081,
+   "machine_initials_top3": [
+    "ㅂ",
+    "ㅃ",
+    "ㄸ"
+   ],
+   "baseline_initials_top3": [
+    "ㅎ",
+    "ㄷ",
+    "ㄱ"
+   ],
+   "machine_mean_difficulty": 0.868,
+   "baseline_mean_difficulty": 0.606
+  },
+  "flat-modsevere": {
+   "sii": 0.0,
+   "machine_initials_top3": [
+    "ㄷ",
+    "ㄸ",
+    "ㅂ"
+   ],
+   "baseline_initials_top3": [
+    "ㅎ",
+    "ㅂ",
+    "ㄱ"
+   ],
+   "machine_mean_difficulty": 0.944,
+   "baseline_mean_difficulty": 0.918
+  },
+  "flat-severe": {
+   "sii": 0.0,
+   "machine_initials_top3": [
+    "ㄷ",
+    "ㄸ",
+    "ㅂ"
+   ],
+   "baseline_initials_top3": [
+    "ㄱ",
+    "ㄲ",
+    "ㄴ"
+   ],
+   "machine_mean_difficulty": 0.945,
+   "baseline_mean_difficulty": 0.999
+  },
+  "slope-1": {
+   "sii": 0.615,
+   "machine_initials_top3": [
+    "ㅊ",
+    "ㅌ",
+    "ㄸ"
+   ],
+   "baseline_initials_top3": [
+    "ㅅ",
+    "ㄷ",
+    "ㅌ"
+   ],
+   "machine_mean_difficulty": 0.426,
+   "baseline_mean_difficulty": 0.179
+  },
+  "slope-2": {
+   "sii": 0.305,
+   "machine_initials_top3": [
+    "ㅊ",
+    "ㅌ",
+    "ㅃ"
+   ],
+   "baseline_initials_top3": [
+    "ㅅ",
+    "ㅌ",
+    "ㄷ"
+   ],
+   "machine_mean_difficulty": 0.693,
+   "baseline_mean_difficulty": 0.377
+  },
+  "slope-3": {
+   "sii": 0.019,
+   "machine_initials_top3": [
+    "ㅂ",
+    "ㄸ",
+    "ㅌ"
+   ],
+   "baseline_initials_top3": [
+    "ㅅ",
+    "ㅎ",
+    "ㄱ"
+   ],
+   "machine_mean_difficulty": 0.914,
+   "baseline_mean_difficulty": 0.783
+  },
+  "slope-4": {
+   "sii": 0.0,
+   "machine_initials_top3": [
+    "ㄷ",
+    "ㄸ",
+    "ㅂ"
+   ],
+   "baseline_initials_top3": [
+    "ㄴ",
+    "ㅎ",
+    "ㅁ"
+   ],
+   "machine_mean_difficulty": 0.945,
+   "baseline_mean_difficulty": 0.982
+  },
+  "steep-1": {
+   "sii": 0.617,
+   "machine_initials_top3": [
+    "ㅊ",
+    "ㅌ",
+    "ㄸ"
+   ],
+   "baseline_initials_top3": [
+    "ㅅ",
+    "ㅆ",
+    "ㅈ"
+   ],
+   "machine_mean_difficulty": 0.36,
+   "baseline_mean_difficulty": 0.212
+  },
+  "steep-2": {
+   "sii": 0.405,
+   "machine_initials_top3": [
+    "ㅊ",
+    "ㅌ",
+    "ㅃ"
+   ],
+   "baseline_initials_top3": [
+    "ㅅ",
+    "ㅊ",
+    "ㅆ"
+   ],
+   "machine_mean_difficulty": 0.559,
+   "baseline_mean_difficulty": 0.386
+  },
+  "steep-3": {
+   "sii": 0.179,
+   "machine_initials_top3": [
+    "ㅊ",
+    "ㅌ",
+    "ㅃ"
+   ],
+   "baseline_initials_top3": [
+    "ㅅ",
+    "ㅊ",
+    "ㅋ"
+   ],
+   "machine_mean_difficulty": 0.764,
+   "baseline_mean_difficulty": 0.589
+  },
+  "ski-slope": {
+   "sii": 0.409,
+   "machine_initials_top3": [
+    "ㅊ",
+    "ㅌ",
+    "ㅃ"
+   ],
+   "baseline_initials_top3": [
+    "ㅅ",
+    "ㅊ",
+    "ㅆ"
+   ],
+   "machine_mean_difficulty": 0.533,
+   "baseline_mean_difficulty": 0.426
+  },
+  "notch-mild": {
+   "sii": 0.701,
+   "machine_initials_top3": [
+    "ㅊ",
+    "ㄸ",
+    "ㅌ"
+   ],
+   "baseline_initials_top3": [
+    "ㅅ",
+    "ㅈ",
+    "ㄷ"
+   ],
+   "machine_mean_difficulty": 0.276,
+   "baseline_mean_difficulty": 0.127
+  },
+  "notch-moderate": {
+   "sii": 0.511,
+   "machine_initials_top3": [
+    "ㅊ",
+    "ㅌ",
+    "ㅃ"
+   ],
+   "baseline_initials_top3": [
+    "ㅅ",
+    "ㅆ",
+    "ㅊ"
+   ],
+   "machine_mean_difficulty": 0.496,
+   "baseline_mean_difficulty": 0.278
+  },
+  "cookie-mild": {
+   "sii": 0.435,
+   "machine_initials_top3": [
+    "ㅃ",
+    "ㄸ",
+    "ㅌ"
+   ],
+   "baseline_initials_top3": [
+    "ㅎ",
+    "ㄱ",
+    "ㅋ"
+   ],
+   "machine_mean_difficulty": 0.65,
+   "baseline_mean_difficulty": 0.289
+  },
+  "cookie-moderate": {
+   "sii": 0.114,
+   "machine_initials_top3": [
+    "ㅂ",
+    "ㅃ",
+    "ㄸ"
+   ],
+   "baseline_initials_top3": [
+    "ㅎ",
+    "ㅋ",
+    "ㅍ"
+   ],
+   "machine_mean_difficulty": 0.822,
+   "baseline_mean_difficulty": 0.627
+  },
+  "reverse-mild": {
+   "sii": 0.816,
+   "machine_initials_top3": [
+    "ㅌ",
+    "ㅃ",
+    "ㅍ"
+   ],
+   "baseline_initials_top3": [
+    "ㅁ",
+    "ㄴ",
+    "ㅂ"
+   ],
+   "machine_mean_difficulty": 0.348,
+   "baseline_mean_difficulty": 0.168
+  },
+  "reverse-moderate": {
+   "sii": 0.39,
+   "machine_initials_top3": [
+    "ㄸ",
+    "ㅃ",
+    "ㅂ"
+   ],
+   "baseline_initials_top3": [
+    "ㅁ",
+    "ㅃ",
+    "ㅂ"
+   ],
+   "machine_mean_difficulty": 0.846,
+   "baseline_mean_difficulty": 0.53
+  },
+  "reverse-severe": {
+   "sii": 0.179,
+   "machine_initials_top3": [
+    "ㄷ",
+    "ㄸ",
+    "ㅂ"
+   ],
+   "baseline_initials_top3": [
+    "ㅁ",
+    "ㅃ",
+    "ㅂ"
+   ],
+   "machine_mean_difficulty": 0.917,
+   "baseline_mean_difficulty": 0.747
+  },
+  "profound-corner": {
+   "sii": 0.0,
+   "machine_initials_top3": [
+    "ㄷ",
+    "ㄸ",
+    "ㅂ"
+   ],
+   "baseline_initials_top3": [
+    "ㄱ",
+    "ㄲ",
+    "ㄴ"
+   ],
+   "machine_mean_difficulty": 0.945,
+   "baseline_mean_difficulty": 1.0
+  }
+ }
+}

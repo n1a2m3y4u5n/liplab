@@ -1,6 +1,7 @@
 import { State, initialSnr, snrSessionStart, snrThreshold, weightedSnr, type SnrState } from '@liplab/engine';
 import { josa, ro } from '../lib/josa';
 import { dueReview } from './review';
+import { contrastKeys, emphasisFor, hearingNote, soundDifficulty } from '../hearing/audibility';
 import type { Band, Profile } from '../state/profile';
 import { listeningOnly, phonemeMastery, targetPhoneme, type SessionLog, type Voice } from '../state/practice';
 
@@ -65,7 +66,8 @@ const ENTRY: Record<Exclude<Band, 0>, number> = { 1: 0, 2: 1, 3: 3, 4: 3 };
 export type Segment = 'warm' | 'core' | 'review' | 'close';
 export const SEGMENT_LABEL: Record<Segment, string> = { warm: '몸풀기', core: '핵심', review: '섞인 복습', close: '마무리' };
 
-export type PlanItem = { key: string; answer: string; options: string[]; voice: Voice; seg: Segment; contrast: string; noisy: boolean };
+/** `p`: the learner model's chance of a right first try, on the cards it chose (listen/learner). */
+export type PlanItem = { key: string; answer: string; options: string[]; voice: Voice; seg: Segment; contrast: string; noisy: boolean; p?: number };
 
 /** Steady speech-shaped noise under the core items (band 4). Warm-up and close stay quiet as an anchor. */
 export const NOISE_START_DB = 15;
@@ -103,7 +105,32 @@ export type Plan = {
   /** confused pairs due for spaced review today (FSRS, session/review.ts), most urgent first */
   reviewPairs: [string, string][];
   noise: NoisePlan | null;
+  /** sound-map ids of this step that are already familiar (the deck's learner model leans to the others) */
+  familiar?: string[];
+  /** what the audiogram changed in today's step (hearing/audibility), or null: nothing changed */
+  hearing?: HearingPlan | null;
 };
+
+/**
+ * An audiogram may only reorder and emphasise the current step's own sets: the hardest set that is still partly
+ * audible moves to the front and is listed twice, so the deck (uniform over `step.sets`) draws it about twice as often.
+ * Band, ladder entry, step choice and the mastery rule never look at the audiogram (currentStep reads LADDER, not
+ * this copy). Not on the first session (it promises 'easy first'), not on the first step (its sets are also the
+ * warm-up), and not when the step's sets hardly differ for this listener (hearing/audibility POLICY).
+ */
+export type HearingPlan = { emphasis: string[]; note: string };
+
+function withHearing(step: Step, stepIndex: number, first: boolean, p: Partial<Pick<Profile, 'audiogram' | 'device'>>): { step: Step; hearing: HearingPlan | null } {
+  if (first || stepIndex === 0 || !p.audiogram) return { step, hearing: null };
+  const m = soundDifficulty(p);
+  const e = m && emphasisFor(m, step.sets);
+  if (!m || !e) return { step, hearing: null };
+  const order = step.sets.map((set, i) => ({ set, d: e.scores[i]! })).sort((a, b) => b.d - a.d).map((x) => x.set);
+  const keys = (contrastKeys(e.set)?.keys ?? []).filter((k): k is string => !!k);
+  const note = hearingNote(m, 'emphasis', keys);
+  if (!note) return { step, hearing: null };
+  return { step: { ...step, sets: [...order, e.set] }, hearing: { emphasis: e.set, note } };
+}
 
 const ITEMS_PER_MINUTES: Record<number, number> = { 5: 12, 10: 24, 15: 36 };
 
@@ -121,32 +148,38 @@ export function recentConfusions(sessions: SessionLog[]): { answer: string; pick
   return [...pairs.values()].sort((a, b) => b.n - a.n);
 }
 
+const stepIds = (i: number) => new Set(LADDER[i]!.sets.flatMap((set) => set.map((a) => targetPhoneme(a, set))).filter((x): x is string => !!x));
+
 /** The step to practise: the first one from the entry point whose sounds aren't all familiar yet. */
-function currentStep(band: Exclude<Band, 0>, sessions: SessionLog[]): number {
-  const m = phonemeMastery(sessions);
+function currentStep(band: Exclude<Band, 0>, m: ReturnType<typeof phonemeMastery>): number {
   for (let i = ENTRY[band]; i < LADDER.length; i++) {
-    const ids = new Set(LADDER[i]!.sets.flatMap((set) => set.map((a) => targetPhoneme(a, set))).filter((x): x is string => !!x));
-    if ([...ids].some((id) => m[id]?.state !== 'familiar')) return i;
+    if ([...stepIds(i)].some((id) => m[id]?.state !== 'familiar')) return i;
   }
   return LADDER.length - 1; // everything familiar: keep the last step as upkeep
 }
 
-export function todayPlan(p: Pick<Profile, 'band' | 'minutes'>, all: SessionLog[], now = Date.now()): Plan {
+export function todayPlan(
+  p: Pick<Profile, 'band' | 'minutes'> & Partial<Pick<Profile, 'audiogram' | 'device'>>,
+  all: SessionLog[],
+  now = Date.now(),
+): Plan {
   const sessions = listeningOnly(all); // lipreading practice doesn't move the listening ladder
   const band = (p.band ?? 2) as Band;
   const first = sessions.length === 0;
   const listenBand = (band === 0 ? 1 : band) as Exclude<Band, 0>;
-  const stepIndex = currentStep(listenBand, sessions);
+  const mastery = phonemeMastery(sessions);
+  const stepIndex = currentStep(listenBand, mastery);
   const base = LADDER[stepIndex]!;
   const track = band === 4 ? snrTrack(sessions) : null;
   const noise: NoisePlan | null = track ? { kind: 'ssn', start: track.start, threshold: track.threshold, state: track.state } : null;
-  const step: Step = noise
+  const quiet: Step = noise
     ? {
         ...base,
         title: `잡음 속 ${base.title}`,
         where: `말소리처럼 고르게 깔리는 ‘쉬’ 소리를 섞어 들어요. 처음엔 말소리가 훨씬 크고, 맞히면 잡음을 조금씩 키워요.`,
       }
     : base;
+  const { step, hearing } = withHearing(quiet, stepIndex, first, p);
   const minutes = first ? 5 : p.minutes;
   const items = ITEMS_PER_MINUTES[minutes] ?? 12;
   const due = first ? [] : dueReview(sessions, now);
@@ -163,5 +196,6 @@ export function todayPlan(p: Pick<Profile, 'band' | 'minutes'>, all: SessionLog[
         ? `지난 연습에서 ‘${top.answer}’${josa(top.answer, '을', '를')} ‘${top.picked}’${ro(top.picked)} 들은 적이 ${top.n}번 있어서 그 짝을 복습에 섞었어요.`
         : '이 단계의 소리가 아직 ‘익숙해짐’ 전이에요. 다른 목소리로도 들어 봐요.';
   const reviewPairs = due.map((c) => c.pair);
-  return { listening: band !== 0, first, step, stepIndex, minutes, counts, items, why, confusion: top, reviewPairs, noise };
+  const familiar = [...stepIds(stepIndex)].filter((id) => mastery[id]?.state === 'familiar');
+  return { listening: band !== 0, first, step, stepIndex, minutes, counts, items, why, confusion: top, reviewPairs, noise, familiar, hearing };
 }

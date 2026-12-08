@@ -104,6 +104,7 @@ export function ListenPath({ steps, mastery, plan, onboarded }: Props) {
                 <section className={`${css.reco} sq`} aria-labelledby="reco-title">
                   <h4 id="reco-title" className={css.recoTitle}>{plan.first ? '첫 연습' : '오늘 연습'}은 여기서 해요</h4>
                   <p className={css.recoWhy}>{step.where} {plan.why}</p>
+                  {plan.hearing && <p className={css.recoWhy}>{plan.hearing.note}</p>}
                   {mapFocus(s.step.focus).length > 0 && <FrequencyStrip focus={mapFocus(s.step.focus)} />}
                   {onboarded
                     ? <ButtonLink to="/session/today" variant="primary" icon={<Play size={20} weight="fill" aria-hidden />} viewTransition>

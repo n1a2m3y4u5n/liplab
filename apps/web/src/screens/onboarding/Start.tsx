@@ -14,6 +14,7 @@ import { HEARING } from '../../components/onboarding/labels';
 import { LING, useCheck } from '../../components/onboarding/checkStore';
 import { BAND_NAME, estimateBand, isStreamRoute, profileStore, useProfile, type Band } from '../../state/profile';
 import { SEGMENT_LABEL, todayPlan, type Plan, type Segment } from '../../session/plan';
+import { hearingNote, soundDifficulty } from '../../hearing/audibility';
 import { srtSentence } from './check/Din';
 import { useMedia } from '../../components/onboarding/useMedia';
 import css from './Start.module.css';
@@ -176,6 +177,9 @@ export function Start() {
   // the same plan Session builds for a first visit (no history yet), so the preview never promises something else
   const plan = todayPlan({ band, minutes: p.minutes }, []);
   const focus = band === 0 ? [] : focusOf(plan);
+  // what the entered audiogram suggests (hearing/audibility): information only, the first session is unchanged
+  const model = soundDifficulty(p);
+  const hearing = model && hearingNote(model, 'none');
   const enter = (i: number) => ({
     initial: reduce ? { opacity: 0 } : { opacity: 0, y: 12 },
     animate: { opacity: 1, y: 0 },
@@ -229,6 +233,7 @@ export function Start() {
             {focus.length > 0 && <span><i data-k="focus" />첫 연습에서 다룰 소리</span>}
             {audiogram && <span><i data-k="hatch" />들리기 어려울 수 있는 영역</span>}
           </div>
+          {hearing && <p className={css.mapHearing}>{hearing}</p>}
           <p className={css.mapNote}>연습할 때마다 점이 색으로 채워져요. 지금 비어 있는 건 아직 기록이 없어서예요.</p>
         </motion.section>
 

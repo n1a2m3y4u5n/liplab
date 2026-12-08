@@ -33,10 +33,12 @@ function usePracticeData() {
   const sessions = usePractice((s) => s.sessions);
   const band = useProfile((p) => p.band);
   const minutes = useProfile((p) => p.minutes);
+  const audiogram = useProfile((p) => p.audiogram);
+  const device = useProfile((p) => p.device);
   const played = useLipsPlayed();
   return useMemo(() => {
     const now = Date.now();
-    const plan = todayPlan({ band, minutes }, sessions, now);
+    const plan = todayPlan({ band, minutes, audiogram, device }, sessions, now);
     const entry = todayPlan({ band, minutes }, [], now).stepIndex;
     const mastery = phonemeMastery(sessions);
     const steps = ladderStats(sessions, plan, entry);
@@ -55,7 +57,7 @@ function usePracticeData() {
       familiar: LADDER_SOUNDS.filter((id) => mastery[id]?.state === 'familiar').length,
       lipsDone,
     };
-  }, [sessions, band, minutes, played]);
+  }, [sessions, band, minutes, audiogram, device, played]);
 }
 type Data = ReturnType<typeof usePracticeData>;
 

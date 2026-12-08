@@ -41,6 +41,8 @@
 }
 .todayTitle { font-size: var(--fs-2xl); letter-spacing: -0.03em; line-height: 1.2; word-break: keep-all; text-wrap: balance; }
 .todayWhy { color: var(--ink-2); font-size: var(--fs-md); }
+/* why the audiogram moved a set to the front (session/plan withHearing): a quiet aside, not a second reason */
+.hearingNote { color: var(--ink-2); font-size: var(--fs-sm); }
 
 .plan { display: grid; gap: var(--s-2); margin-top: var(--s-1); }
 .planBar { display: flex; gap: 3px; height: 12px; }

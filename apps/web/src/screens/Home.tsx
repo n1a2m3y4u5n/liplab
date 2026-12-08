@@ -79,6 +79,7 @@ function TodayCard({ plan, enter }: { plan: Plan; enter: ReturnType<typeof useEn
       <p className={css.todayWhy}>{plan.step.where} {plan.why}</p>
       {strip.length > 0 && <FrequencyStrip focus={strip} />}
       <PlanTicks plan={plan} />
+      {plan.hearing && <p className={css.hearingNote}>{plan.hearing.note}</p>}
       <ButtonLink to="/session/today" block className={css.primary} icon={<Play size={22} weight="fill" aria-hidden />} viewTransition>
         {plan.first ? '첫 연습' : '오늘 연습'} {plan.minutes}분 시작
       </ButtonLink>
