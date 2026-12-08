@@ -5,9 +5,10 @@
 .title em { font-style: normal; color: var(--iris-ink); }
 .sub { margin-top: var(--s-2); color: var(--ink-2); }
 .meta { margin-top: var(--s-2); display: flex; flex-wrap: wrap; gap: 0 var(--s-3); color: var(--ink-2); font-size: var(--fs-sm); }
-/* the separator belongs to the item before it, so a wrapped line never starts with '|' */
+/* date | minutes on one line, the step title on its own: no separator can dangle at a line end or start one */
 .meta span { white-space: nowrap; }
-.meta span:not(:last-child)::after { content: ''; display: inline-block; width: 1px; height: 0.9em; margin-left: var(--s-3); vertical-align: -0.1em; background: var(--hairline-strong); }
+.meta span:first-child::after { content: ''; display: inline-block; width: 1px; height: 0.9em; margin-left: var(--s-3); vertical-align: -0.1em; background: var(--hairline-strong); }
+.meta span:last-child { flex-basis: 100%; white-space: normal; }
 @media (min-width: 900px) { .title { font-size: var(--fs-3xl); } .title br { display: none; } }
 
 .grid { display: grid; gap: var(--s-5); }

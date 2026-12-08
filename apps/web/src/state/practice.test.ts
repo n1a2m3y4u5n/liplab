@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayLabel, phonemeMastery, summarize, targetPhoneme, thisWeek, trackOf, type SessionLog, type TrialLog } from './practice';
+import { dayLabel, focusIds, phonemeMastery, summarize, summarizeFor, targetPhoneme, thisWeek, trackOf, type SessionLog, type TrialLog } from './practice';
 
 const T = (o: Partial<TrialLog>): TrialLog => ({
   at: 0, contrast: 'ㅅ·ㅈ·ㅊ', options: ['사', '자', '차'], answer: '사', picked: '사', correct: true, retest: false, hinted: false, ms: 900, voice: 'f1', ...o,
@@ -69,6 +69,28 @@ describe('summarize', () => {
   });
   it('has no confusion when everything was right', () => {
     expect(summarize({ trials: [T({})] }).confusion).toBeNull();
+  });
+  it("with a focus, counts only the day's contrast and looks for the confusion there first (critique r2 P1-3)", () => {
+    const warm = (o: Partial<TrialLog>) => T({ options: ['오', '우'], answer: '오', picked: '오', ...o });
+    const log = {
+      trials: [
+        warm({ picked: '우', correct: false }),
+        warm({ picked: '우', correct: false }),
+        warm({}),
+        T({ answer: '사', picked: '차', correct: false }),
+        T({ answer: '자' , options: ['사', '자', '차'], picked: '자' }),
+        T({ answer: '차', options: ['사', '자', '차'], picked: '차' }),
+      ],
+    };
+    const s = summarizeFor(log, 'ㅅ·ㅈ·ㅊ');
+    expect(s).toMatchObject({ items: 6, correctFirst: 3, focusItems: 3, focusCorrect: 2 });
+    expect(s.confusion).toEqual({ answer: '사', picked: '차', n: 1 }); // not the warm-up's 오→우 (n 2)
+    expect(summarize(log).confusion).toEqual({ answer: '오', picked: '우', n: 2 });
+    expect(summarize(log)).toMatchObject({ focusItems: 6, focusCorrect: 3 });
+  });
+  it('focusIds reads step labels, tense consonants with their plain pair', () => {
+    expect([...focusIds('ㅅ·ㅈ·ㅊ')].sort()).toEqual([...focusIds('ㅅ · ㅈ · ㅊ')].sort());
+    expect(focusIds('ㅅ·ㅈ·ㅊ').size).toBe(3);
   });
 });
 

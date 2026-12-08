@@ -171,18 +171,39 @@ export type Summary = {
   confusion: { answer: string; picked: string; n: number } | null;
   /** phonemes this session touched, sound-map ids */
   phonemes: string[];
+  /** first tries on the day's contrast only (warm-up and close excluded); equals items/correctFirst without a focus */
+  focusItems: number;
+  focusCorrect: number;
 };
 
-export function summarize(log: Pick<SessionLog, 'trials'>): Summary {
+/** Sound-map ids of a focus label like 'ㅅ·ㅈ·ㅊ' (tense consonants count with their plain pair, as in mastery). */
+export function focusIds(focus: string): Set<string> {
+  return new Set(focus.split('·').map((x) => mapId(x.trim())).filter((x): x is string => !!x));
+}
+
+/** One session in numbers, all first tries (one parameter on purpose: it is used as `.map(summarize)`). */
+export const summarize = (log: Pick<SessionLog, 'trials'>): Summary => summarizeFor(log);
+
+/**
+ * One session in numbers. With `focus` (the step's label, e.g. 'ㅅ·ㅈ·ㅊ') the focus counts and the confusion
+ * look at that contrast first: a ㅅ·ㅈ·ㅊ day is not summed up by its ㅗ/ㅜ warm-up (critique r2 P1-3).
+ */
+export function summarizeFor(log: Pick<SessionLog, 'trials'>, focus?: string): Summary {
   const first = log.trials.filter((t) => !t.retest);
   const retests = log.trials.filter((t) => t.retest);
-  const pairs = new Map<string, number>();
-  for (const t of first) {
-    if (t.correct) continue;
-    const k = `${t.answer}\u0000${t.picked}`;
-    pairs.set(k, (pairs.get(k) ?? 0) + 1);
-  }
-  const top = [...pairs].sort((a, b) => b[1] - a[1])[0];
+  const ids = focus ? focusIds(focus) : null;
+  const inFocus = (t: TrialLog) => !ids || ids.has(targetPhoneme(t.answer, t.options) ?? '');
+  const focusFirst = ids && ids.size ? first.filter(inFocus) : first;
+  const topPair = (ts: TrialLog[]) => {
+    const pairs = new Map<string, number>();
+    for (const t of ts) {
+      if (t.correct) continue;
+      const k = `${t.answer}\u0000${t.picked}`;
+      pairs.set(k, (pairs.get(k) ?? 0) + 1);
+    }
+    return [...pairs].sort((a, b) => b[1] - a[1])[0];
+  };
+  const top = topPair(focusFirst) ?? topPair(first);
   const phonemes = [...new Set(log.trials.map((t) => targetPhoneme(t.answer, t.options)).filter((x): x is string => !!x))];
   return {
     items: first.length,
@@ -191,6 +212,8 @@ export function summarize(log: Pick<SessionLog, 'trials'>): Summary {
     retestOk: retests.filter((t) => t.correct).length,
     confusion: top ? { answer: top[0].split('\u0000')[0]!, picked: top[0].split('\u0000')[1]!, n: top[1] } : null,
     phonemes,
+    focusItems: focusFirst.length,
+    focusCorrect: focusFirst.filter((t) => t.correct).length,
   };
 }
 

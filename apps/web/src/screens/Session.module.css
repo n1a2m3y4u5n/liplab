@@ -160,6 +160,8 @@
   flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px;
   background: var(--iris-tint); color: var(--iris-ink); font-size: var(--fs-lg);
 }
+.jamo[data-band='mid'] { background: var(--saffron-tint); color: var(--saffron-ink); }
+.jamo[data-band='low'] { background: var(--coral-tint); color: var(--coral-ink); }
 
 /* ── 간단하게 보기: answers become a stacked list of large buttons; decoration off ── */
 :global(:root[data-simple='on']) .options { grid-template-columns: minmax(0, 1fr); }

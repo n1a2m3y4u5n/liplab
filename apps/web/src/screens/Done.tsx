@@ -8,7 +8,7 @@ import { josa, ro } from '../lib/josa';
 import { keepGroups } from '../lib/text';
 import { PHONEMES } from '../data/phonemes';
 import { hearingLine, useProfile } from '../state/profile';
-import { phonemeMastery, practiceActions, summarize, usePractice, type Effort, type SessionLog } from '../state/practice';
+import { focusIds, phonemeMastery, practiceActions, summarizeFor, usePractice, type Effort, type SessionLog } from '../state/practice';
 import css from './Done.module.css';
 
 const EFFORT = ['아주 편했어요', '편했어요', '보통이에요', '힘들었어요', '아주 힘들었어요'];
@@ -44,16 +44,22 @@ export function Done() {
   const log: SessionLog | undefined = sessions.find((s) => s.id === loc.state?.logId) ?? [...sessions].sort((a, b) => b.endedAt - a.endedAt)[0];
   if (!log) return <Navigate to="/" replace />;
 
-  const sum = summarize(log);
-  const pct = sum.items ? Math.round((sum.correctFirst / sum.items) * 100) : 0;
   const contrast = log.focus;
+  const sum = summarizeFor(log, contrast);
+  const pct = sum.items ? Math.round((sum.correctFirst / sum.items) * 100) : 0;
+  // the title is about the day's contrast only: warm-up and close items don't count toward 'ㅅ·ㅈ·ㅊ을 N번 중'
+  const focusPct = sum.focusItems ? Math.round((sum.focusCorrect / sum.focusItems) * 100) : pct;
+  const ids = focusIds(contrast);
+  const focusFirstOrder = (a: string, b: string) => Number(ids.has(b)) - Number(ids.has(a));
   const minutes = Math.max(1, Math.round((log.endedAt - log.startedAt) / 60_000));
 
   // the map before and after this session: what actually changed
   const before = phonemeMastery(sessions.filter((s) => s.id !== log.id && s.endedAt <= log.endedAt));
   const after = phonemeMastery(sessions.filter((s) => s.endedAt <= log.endedAt));
-  const firstTime = sum.phonemes.filter((id) => !before[id]);
-  const nowFamiliar = sum.phonemes.filter((id) => after[id]?.state === 'familiar' && before[id]?.state !== 'familiar');
+  // the map tag speaks about the day's contrast; a warm-up vowel's first time is not today's news
+  const onFocus = (xs: string[]) => (ids.size ? xs.filter((id) => ids.has(id)) : xs);
+  const firstTime = onFocus(sum.phonemes.filter((id) => !before[id]).sort(focusFirstOrder));
+  const nowFamiliar = onFocus(sum.phonemes.filter((id) => after[id]?.state === 'familiar' && before[id]?.state !== 'familiar').sort(focusFirstOrder));
   const focus = sum.phonemes.map((id) => LABEL.get(id)).filter((x): x is string => !!x);
 
   // noise items: where the level started and ended this session (lower SNR = harder listening)
@@ -69,14 +75,14 @@ export function Done() {
     <main className={css.page}>
       <div className={css.inner}>
         <motion.header className={css.head} {...rise(0)}>
-          <Doka state={pct >= 60 ? 'cheer' : 'resting'} size={88} />
+          <Doka state={focusPct >= 60 ? 'cheer' : 'resting'} size={88} />
           <div>
             <h1 className={css.title}>
-              {pct >= 60 ? (
+              {focusPct >= 60 ? (
                 <>
                   <em>{contrast}</em>{josa(contrast, '을', '를')}{' '}
                   <br />
-                  <span className="num">{sum.items}</span>번 중 <span className="num">{sum.correctFirst}</span>번 구별했어요
+                  <span className="num">{sum.focusItems}</span>번 중 <span className="num">{sum.focusCorrect}</span>번 구별했어요
                 </>
               ) : (
                 <>
@@ -91,7 +97,7 @@ export function Done() {
               <span className="mono">{minutes}분</span>
               <span>{keepGroups(log.title)}</span>
             </p>
-            {pct < 60 && <p className={css.sub}>어려운 날의 기록도 내 소리 지도를 채워요.</p>}
+            {focusPct < 60 && <p className={css.sub}>어려운 날의 기록도 내 소리 지도를 채워요.</p>}
           </div>
         </motion.header>
 

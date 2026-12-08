@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCalm } from '../components/ui/useCalm';
 import { ProgressTicks } from '../components/ui/ProgressTicks';
-import { contrastPoint, practiceActions, practiceStore } from '../state/practice';
+import { contrastPoint, practiceActions, practiceStore, targetPhoneme } from '../state/practice';
+import { PHONEMES, bandOf } from '../data/phonemes';
 import { profileStore } from '../state/profile';
 import { todayPlan } from '../session/plan';
 import { buildDeck, deckSeed } from '../session/deck';
@@ -42,6 +43,23 @@ const LIP_HINT: Record<string, string> = {
 };
 
 type Clip = { buf: AudioBuffer; env: number[] };
+
+type Band = ReturnType<typeof bandOf>;
+const HZ = new Map(PHONEMES.map((p) => [p.id, p.hz]));
+const HZ_BY_LABEL = new Map(PHONEMES.map((p) => [p.label, p.hz]));
+/**
+ * The app's first rule: colour is frequency. An item is coloured by the sound that tells its options apart
+ * (ㅗ/ㅜ warm-up → low coral, ㅅ/ㅈ/ㅊ → high iris), not by the day's step (critique r2 P1-1).
+ */
+function itemBand(answer: string, options: string[], fallback: Band): Band {
+  const id = targetPhoneme(answer, options);
+  const hz = id ? HZ.get(id) : undefined;
+  return hz ? bandOf(hz) : fallback;
+}
+const jamoBand = (jamo: string, fallback: Band): Band => {
+  const hz = HZ_BY_LABEL.get(jamo);
+  return hz ? bandOf(hz) : fallback;
+};
 
 /** The masker for noisy items: speech-shaped noise generated on the device (no file to ship or fetch). */
 function useNoise(on: boolean) {
@@ -202,7 +220,8 @@ export function Session() {
 
   if (!item) return null;
 
-  const band = plan.step.freq;
+  const band = itemBand(item.answer, item.options, plan.step.freq);
+  const pickedBand = s.picked ? itemBand(s.picked, item.options, band) : band;
   const doka: DokaState = playing || cmp.on ? 'listening' : s.phase === 'answered-correct' ? 'correct' : s.phase === 'answered-retry' ? 'retry' : plays > 0 ? 'watching' : 'idle';
   const point = contrastPoint(item.answer, item.options);
   const target = point?.pos === '음절 수' ? '' : point?.jamo ?? '';
@@ -321,7 +340,7 @@ export function Session() {
                         <div key={k} className={`${css.cmpCard} sq`} data-on={cmp.on === k || undefined} data-k={k}>
                           <span className={css.cmpSyl}>{k === 'a' ? item.answer : s.picked}</span>
                           <span className={css.cmpTag}>{k === 'a' ? '정답' : '고른 답'}</span>
-                          <Waveform env={(k === 'a' ? quiet : pickedClip)?.env ?? null} playback={cmp[k]} band={band} height={44} />
+                          <Waveform env={(k === 'a' ? quiet : pickedClip)?.env ?? null} playback={cmp[k]} band={k === 'a' ? band : pickedBand} height={44} />
                         </div>
                       ))}
                     </motion.div>
@@ -329,11 +348,11 @@ export function Session() {
                   {panel === 'lips' && (
                     <motion.div className={css.lips} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
                       {target ? (
-                        <p><b className={css.jamo}>{target}</b>{LIP_HINT[target] ?? '입 모양으로는 구별이 어려운 소리예요. 앞뒤 말과 소리로 알아요.'}</p>
+                        <p><b className={css.jamo} data-band={jamoBand(target, band)}>{target}</b>{LIP_HINT[target] ?? '입 모양으로는 구별이 어려운 소리예요. 앞뒤 말과 소리로 알아요.'}</p>
                       ) : (
                         <p>소리가 몇 번 나는지 입이 열리고 닫히는 횟수로 세어 보세요. ‘{item.answer}’{josa(item.answer, '은', '는')} {item.answer.length}번이에요.</p>
                       )}
-                      {pickedJamo && pickedJamo !== target && LIP_HINT[pickedJamo] && <p><b className={css.jamo}>{pickedJamo}</b>{LIP_HINT[pickedJamo]}</p>}
+                      {pickedJamo && pickedJamo !== target && LIP_HINT[pickedJamo] && <p><b className={css.jamo} data-band={jamoBand(pickedJamo, band)}>{pickedJamo}</b>{LIP_HINT[pickedJamo]}</p>}
                       <small>3D 입모양은 언어재활사 검수 뒤에 열려요.</small>
                     </motion.div>
                   )}
