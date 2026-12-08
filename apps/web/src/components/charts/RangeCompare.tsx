@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
 import { useCalm } from '../ui/useCalm';
-import { wilson } from '../../data/history';
+import { wilson } from '../../lib/stats';
 import { EASE, useWidth } from './useWidth';
 import css from './charts.module.css';
 

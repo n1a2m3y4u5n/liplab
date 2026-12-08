@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Doka, type DokaState } from '../components/Doka';
 import { Logo } from '../components/Logo';
 import { SoundMap } from '../components/SoundMap';
-import { learner, mastery } from '../data/mock';
+import { SAMPLE_AUDIOGRAM, SAMPLE_MASTERY } from '../data/sample'; // dev-only board
 
 const STATES: { s: DokaState; label: string }[] = [
   { s: 'idle', label: '기본' },
@@ -56,7 +56,7 @@ export function DesignBoard() {
       </section>
       <section key={key} style={{ background: 'var(--surface)', borderRadius: 'var(--r-lg)', padding: 'var(--s-6)', boxShadow: '0 0 0 1px var(--hairline)' }}>
         <h2 style={{ fontSize: 'var(--fs-lg)', marginBottom: 'var(--s-4)' }}>내 소리 지도</h2>
-        <SoundMap mastery={mastery} audiogram={learner.audiogram} focus={['ㅅ', 'ㅈ', 'ㅊ']} reveal />
+        <SoundMap mastery={SAMPLE_MASTERY} audiogram={SAMPLE_AUDIOGRAM} focus={['ㅅ', 'ㅈ', 'ㅊ']} reveal />
       </section>
     </main>
   );

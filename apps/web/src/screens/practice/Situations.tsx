@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import { enter, useCalm } from '../../components/ui/useCalm';
-import { ArrowClockwise, ArrowRight, Check, CaretRight, Play } from '@phosphor-icons/react';
+import { ArrowClockwise, ArrowRight, Check, CaretRight } from '@phosphor-icons/react';
 import { HOSPITAL, PACKS, type Phrase, type RepairScenario } from '../../data/curriculum';
-import { cards as myCards } from '../../data/mock';
+import { useCards } from '../../state/cards';
+import { useProfile } from '../../state/profile';
 import { PageHead } from '../../components/ui/PageHead';
 import page from '../../components/practice/page.module.css';
 import css from './Situations.module.css';
@@ -20,10 +21,9 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 
 function PackIndex() {
   const reduce = useCalm();
-  const heard = HOSPITAL.phrases.filter((p) => p.heard > 0).length;
   return (
     <div className={page.page}>
-      <PageHead back={{ to: '/practice', label: '연습' }} title="대화 준비" lead="자주 가는 장소에서 듣게 될 말을 미리 듣고, 못 들었을 때 되묻는 법을 연습해요." />
+      <PageHead back={{ to: '/practice', label: '연습' }} title="대화 준비" lead="자주 가는 장소에서 듣게 될 말을 미리 읽어 두고, 못 들었을 때 되묻는 법을 골라 봐요." />
       <motion.ul className={css.packs} aria-label="장면 묶음 10개" {...enter(1, reduce)}>
         {PACKS.map((p) => {
           const n = p.ready ? HOSPITAL.phrases.length : p.phrases;
@@ -32,10 +32,10 @@ function PackIndex() {
               <span className={css.packTitle}>{p.title}</span>
               <span className={css.packWhere}>{p.where}</span>
               <span className={css.packTicks} aria-hidden>
-                {Array.from({ length: n }, (_, i) => <i key={i} data-on={p.ready && i < heard ? '' : undefined} />)}
+                {Array.from({ length: n }, (_, i) => <i key={i} data-on={p.ready ? '' : undefined} />)}
               </span>
               <span className={css.packMeta}>
-                {p.ready ? <><b className="mono">{heard}</b>/{n}문장 들어 봤어요</> : <>{n}문장 · 준비 중</>}
+                {p.ready ? <><b className="mono">{n}</b>문장 · 되묻기 {HOSPITAL.scenarios.length}장면</> : <>준비 중</>}
               </span>
             </>
           );
@@ -61,18 +61,6 @@ function Highlight({ p }: { p: Phrase }) {
   return <>{p.text.slice(0, i)}<mark className={css.key}>{p.key}</mark>{p.text.slice(i + p.key.length)}</>;
 }
 
-function HeardTicks({ p }: { p: Phrase }) {
-  const max = 6;
-  return (
-    <span className={css.heard} role="img" aria-label={p.heard ? `${p.heard}번 들었고 처음 시도에 ${p.first}번 맞혔어요` : '아직 안 들었어요'}>
-      <span className={css.heardTicks} aria-hidden>
-        {Array.from({ length: max }, (_, i) => <i key={i} data-s={i < p.first ? 'first' : i < p.heard ? 'heard' : undefined} />)}
-      </span>
-      <span className={`${css.heardN} mono`}>{p.heard ? `${p.first}/${p.heard}` : '—'}</span>
-    </span>
-  );
-}
-
 function Phrases() {
   const parts = useMemo(() => {
     const m = new Map<string, Phrase[]>();
@@ -83,26 +71,21 @@ function Phrases() {
     <section className={page.block} aria-labelledby="phr-h">
       <div className={page.blockHead}>
         <h2 id="phr-h">자주 듣는 말</h2>
-        <span className={css.legend} aria-hidden>
-          <span><i data-s="first" />처음에 맞힘</span>
-          <span><i data-s="heard" />다시 듣고 맞힘</span>
-        </span>
+        <span className={page.meta}><b className="num">{HOSPITAL.phrases.length}</b>문장 · 말이 오가는 순서대로</span>
       </div>
       <ol className={css.journey} aria-label="병원에서 말이 오가는 순서">
         {parts.map(([part, ps], i) => {
-          const heard = ps.filter((p) => p.heard > 0).length;
           return (
             <li key={part} className={css.stage}>
               <div className={css.stageHead}>
                 <span className={`${css.stageN} mono`}>{i + 1}</span>
                 <h3>{part}</h3>
-                <span className={css.stageMeta}><b className="mono">{heard}</b>/{ps.length}</span>
+                <span className={css.stageMeta}><b className="mono">{ps.length}</b>문장</span>
               </div>
               <ul className={css.phrases}>
                 {ps.map((p) => (
-                  <li key={p.text} data-new={p.heard === 0 || undefined}>
+                  <li key={p.text}>
                     <span className={css.phraseText}><Highlight p={p} /></span>
-                    <HeardTicks p={p} />
                   </li>
                 ))}
               </ul>
@@ -180,10 +163,20 @@ function Scenario({ s, n, pick, onPick }: { s: RepairScenario; n: number; pick: 
   );
 }
 
+/** The scene that calls a patient by name calls the learner by their own 호칭 (or a neutral ○○○), never a stranger. */
+const SCENE_NAME = '김지은';
+function personal(s: RepairScenario, name: string): RepairScenario {
+  const f = (t: string) => t.replaceAll(SCENE_NAME, name);
+  return { ...s, said: f(s.said), heard: s.heard.map((h) => (h === null ? null : f(h))), why: f(s.why), options: s.options.map((o) => ({ ...o, text: f(o.text) })) };
+}
+
 function RepairQuiz() {
+  const label = useProfile((p) => p.label);
+  const name = label?.trim() || '○○○';
+  const scenarios = useMemo(() => HOSPITAL.scenarios.map((s) => personal(s, name)), [name]);
   const [picks, setPicks] = useState<(number | null)[]>(() => HOSPITAL.scenarios.map(() => null));
   const done = picks.filter((p) => p !== null).length;
-  const best = picks.filter((p, i) => p === HOSPITAL.scenarios[i].best).length;
+  const best = picks.filter((p, i) => p === scenarios[i]!.best).length;
   return (
     <section className={page.block} aria-labelledby="quiz-h">
       <div className={page.blockHead}>
@@ -195,7 +188,7 @@ function RepairQuiz() {
       </div>
       <p className={page.note}>빗금 부분이 못 들은 곳이에요. 정답은 하나가 아니에요. 상대가 가장 짧게 다시 말할 수 있는 되묻기를 골라 봐요.</p>
       <ol className={css.quiz}>
-        {HOSPITAL.scenarios.map((s, i) => (
+        {scenarios.map((s, i) => (
           <Scenario key={s.id} s={s} n={i + 1} pick={picks[i]} onPick={(k) => setPicks(picks.map((p, j) => (j === i ? k : p)))} />
         ))}
       </ol>
@@ -207,17 +200,15 @@ function RepairQuiz() {
 
 function Hospital() {
   const reduce = useCalm();
-  const total = HOSPITAL.phrases.length;
-  const heard = HOSPITAL.phrases.filter((p) => p.heard > 0).length;
-  const firstSum = HOSPITAL.phrases.reduce((a, p) => a + p.first, 0);
-  const heardSum = HOSPITAL.phrases.reduce((a, p) => a + p.heard, 0);
+  const mine = useCards((s) => s.cards);
+  const has = (text: string) => mine.some((c) => c.text.trim() === text.trim());
   return (
     <div className={page.page}>
       <PageHead
         back={{ to: '/practice/situations', label: '대화 준비' }}
         title="병원"
         lead="접수에서 수납까지, 순서대로 듣게 되는 말이에요."
-        actions={<span className={page.badge} data-tone="quiet">기계 생성 음성</span>}
+
       />
       <div className={css.grid}>
         <div className={css.main}>
@@ -226,15 +217,12 @@ function Hospital() {
         </div>
         <motion.aside className={css.side} {...enter(1, reduce)}>
           <section className={`${page.card} ${css.cta} sq`} aria-labelledby="cta-h">
-            <h2 id="cta-h">병원 장면 듣기</h2>
-            <dl className={css.ctaStats}>
-              <div><dt>들어 본 문장</dt><dd className="mono">{heard}/{total}</dd></div>
-              <div><dt>처음에 맞힘</dt><dd className="mono">{firstSum}/{heardSum}</dd></div>
-            </dl>
-            <Link to="/session/demo" className={page.primary} viewTransition>
-              <Play size={18} weight="fill" aria-hidden />이 장면 연습
-            </Link>
-            <p className={page.note}>안 들어 본 문장부터 섞어서 10문장을 들려줘요. 소음은 대기실 정도로 시작해요.</p>
+            <div className={css.ctaHead}>
+              <h2 id="cta-h">병원 장면 듣기</h2>
+              <span className={page.badge} data-tone="quiet">준비 중</span>
+            </div>
+            <p className={page.note}>이 문장들을 소리로 듣고 핵심 낱말을 고르는 연습은 녹음을 준비하고 있어요. 열리면 대기실 정도의 소음과 함께 들려줘요.</p>
+            <p className={page.note}>지금은 문장을 읽어 두고, 아래에서 못 들었을 때 되묻는 법을 골라 볼 수 있어요.</p>
           </section>
           <section className={page.block} aria-labelledby="cards-h">
             <div className={page.blockHead}>
@@ -242,17 +230,14 @@ function Hospital() {
               <Link to="/cards" className={page.more}>카드<ArrowRight size={14} aria-hidden /></Link>
             </div>
             <ul className={css.cards}>
-              {HOSPITAL.cards.map((c) => {
-                const mine = myCards.includes(c);
-                return (
-                  <li key={c}>
-                    <Link to="/cards" className={css.cardRow} viewTransition>
-                      <span>{c}</span>
-                      <span className={css.cardState} data-mine={mine || undefined}>{mine ? '내 카드' : '보기'}</span>
-                    </Link>
-                  </li>
-                );
-              })}
+              {HOSPITAL.cards.map((c) => (
+                <li key={c}>
+                  <Link to="/cards" className={css.cardRow} viewTransition>
+                    <span>{c}</span>
+                    <span className={css.cardState} data-mine={has(c) || undefined}>{has(c) ? '내 카드' : '보기'}</span>
+                  </Link>
+                </li>
+              ))}
             </ul>
           </section>
         </motion.aside>

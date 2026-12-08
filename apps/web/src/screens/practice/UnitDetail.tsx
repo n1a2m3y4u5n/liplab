@@ -1,22 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { motion } from 'motion/react';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { Check, Play, SpeakerHigh } from '@phosphor-icons/react';
 import { contrastsOf, unitById, UNITS, type ContrastUnit } from '../../data/curriculum';
-import { MIN_DAYS, MIN_TALKERS, MIN_TRIALS, STATS, THRESHOLD, VOICE_LABEL, VOICES, fmtDot, unitProgress } from '../../data/history';
 import { PHONEMES } from '../../data/phonemes';
+import { fmtDot } from '../../lib/dates';
 import { clipUrl } from '../../session/useSession';
+import { LADDER, todayPlan } from '../../session/plan';
 import { load, play, unlock } from '../../audio/engine';
 import { PhonemeRuler } from '../../components/charts/PhonemeRuler';
 import { TalkerDots, TickBar, TickScale, TrialStrip } from '../../components/charts/TickBar';
 import { BAND_VAR, pct } from '../../components/charts/useWidth';
+import { ButtonLink } from '../../components/ui/Button';
 import { PageHead } from '../../components/ui/PageHead';
+import { phonemeMastery, usePractice, type PhonemeMastery } from '../../state/practice';
+import { useProfile } from '../../state/profile';
+import { MASTERY_RULE, VOICES, VOICE_LABEL, VOICE_SHORT, contrastRecord, coveringSteps, type ContrastRecord } from '../../state/records';
 import page from '../../components/practice/page.module.css';
 import css from './UnitDetail.module.css';
 
-const TALKERS = VOICES.map((v) => ({ id: v, short: VOICE_LABEL[v].replace('여성 ', '여').replace('남성 ', '남'), label: VOICE_LABEL[v] }));
-const STATE_LABEL = { mastered: '숙달', placed: '건너뜀', practicing: '연습 중', new: '아직' } as const;
+const TALKERS = VOICES.map((v) => ({ id: v, short: VOICE_SHORT[v], label: VOICE_LABEL[v] }));
+type RowState = 'soon' | 'new' | 'practicing' | 'familiar';
+const STATE_LABEL: Record<RowState, string> = { soon: '준비 중', new: '아직', practicing: '연습 중', familiar: '익숙해요' };
 
 function PairPlayer({ x }: { x: ContrastUnit }) {
   const [on, setOn] = useState<number | null>(null);
@@ -45,47 +51,56 @@ function PairPlayer({ x }: { x: ContrastUnit }) {
   );
 }
 
-function Row({ x, highlight, i }: { x: ContrastUnit; highlight: boolean; i: number }) {
-  const s = STATS[x.id];
+type Item = { x: ContrastUnit; steps: number[]; rec: ContrastRecord | null; state: RowState };
+
+function rowState(x: ContrastUnit, steps: number[], rec: ContrastRecord | null, m: Record<string, PhonemeMastery>): RowState {
+  if (!steps.length) return 'soon';
+  if (!rec?.n) return 'new';
+  return x.phonemes.length > 0 && x.phonemes.every((id) => m[id]?.state === 'familiar') ? 'familiar' : 'practicing';
+}
+
+function Row({ it, highlight, i }: { it: Item; highlight: boolean; i: number }) {
+  const { x, steps, rec, state } = it;
   const reduce = useCalm();
   const ref = useRef<HTMLLIElement>(null);
   useEffect(() => {
     if (highlight) ref.current?.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
   }, [highlight, reduce]);
   const label = `${x.set.join(' 대 ')}${x.where ? `, ${x.where}` : ''}`;
+  const acc = rec?.n ? rec.k / rec.n : 0;
+  const where = steps.map((s) => `${s + 1}단계 ${LADDER[s]!.title}`).join(', ');
   return (
-    <motion.li ref={ref} className={css.row} data-s={s.state} data-hl={highlight || undefined} {...enter(Math.min(i, 8) + 2, reduce)}>
+    <motion.li ref={ref} className={css.row} data-s={state} data-hl={highlight || undefined} {...enter(Math.min(i, 8) + 2, reduce)}>
       <div className={css.rowHead}>
         <span className={css.set} style={{ ['--c' as string]: BAND_VAR[x.band] }}>
           {x.set.map((g, k) => <span key={g}>{k > 0 && <i>/</i>}{g}</span>)}
         </span>
         {x.where && <span className={css.where}>{x.where}</span>}
-        <span className={css.state} data-s={s.state}>
-          {s.state === 'mastered' && <Check size={14} weight="bold" aria-hidden />}
-          {STATE_LABEL[s.state]}
-          {s.masteredAt && <span className="mono">{fmtDot(s.masteredAt)}</span>}
+        <span className={css.state} data-s={state}>
+          {state === 'familiar' && <Check size={14} weight="bold" aria-hidden />}
+          {STATE_LABEL[state]}
+          {rec?.lastAt && <span className="mono">{fmtDot(new Date(rec.lastAt))}</span>}
         </span>
       </div>
 
-      {s.state === 'placed' ? (
-        <p className={css.placed}>소리 체크에서 이미 확인했어요. 연습 목록에서는 건너뛰어요.</p>
-      ) : (
-        <div className={css.measure}>
-          <TickBar value={s.ewma} band={x.band} mastered={s.state === 'mastered'} empty={s.trials === 0} label={`${label} 최근 첫 시도 정답 ${pct(s.ewma)}퍼센트, 기준 85퍼센트`} />
-          <span className={`${css.val} mono`} data-empty={s.trials === 0 || undefined}>{s.trials ? <>{pct(s.ewma)}<small>%</small></> : '—'}</span>
-        </div>
-      )}
-
-      {s.state !== 'placed' && (
-        <div className={css.metaRow}>
-        <dl className={css.meta}>
-          <div><dt>시행</dt><dd className="mono">{s.trials}<small>/{MIN_TRIALS}+</small></dd></div>
-          <div><dt>목소리</dt><dd><TalkerDots heard={s.talkers} all={TALKERS} /></dd></div>
-          <div><dt>날</dt><dd className="mono">{s.days}<small>일</small></dd></div>
-          {s.recent.length > 0 && <div className={css.recent}><dt>최근 {s.recent.length}번</dt><dd><TrialStrip outcomes={s.recent} label={label} /></dd></div>}
-        </dl>
-        <div className={css.listen}><PairPlayer x={x} /></div>
-        </div>
+      {state === 'soon' ? null : (
+        <>
+          <div className={css.measure}>
+            <TickBar value={acc} band={x.band} mastered={state === 'familiar'} empty={!rec?.n} threshold={MASTERY_RULE.threshold}
+              label={rec?.n ? `${label} 첫 시도 정답 ${pct(acc)}퍼센트, ${rec.n}번 중 ${rec.k}번` : `${label} 아직 듣지 않았어요`} />
+            <span className={`${css.val} mono`} data-empty={!rec?.n || undefined}>{rec?.n ? <>{pct(acc)}<small>%</small></> : '—'}</span>
+          </div>
+          <div className={css.metaRow}>
+            <dl className={css.meta}>
+              <div><dt>첫 시도</dt><dd className="mono">{rec?.k ?? 0}<small>/{rec?.n ?? 0}</small></dd></div>
+              <div><dt>목소리</dt><dd><TalkerDots heard={rec?.voices ?? []} all={TALKERS} /></dd></div>
+              <div><dt>날</dt><dd className="mono">{rec?.days ?? 0}<small>일</small></dd></div>
+              {rec && rec.recent.length > 0 && <div className={css.recent}><dt>최근 {rec.recent.length}번</dt><dd><TrialStrip outcomes={rec.recent} label={label} /></dd></div>}
+            </dl>
+            <div className={css.listen}><PairPlayer x={x} /></div>
+          </div>
+          <p className={css.from}>{where}에서 들어요</p>
+        </>
       )}
     </motion.li>
   );
@@ -95,21 +110,31 @@ export function UnitDetail() {
   const { unit: id = 'L3' } = useParams();
   const [q] = useSearchParams();
   const reduce = useCalm();
-  const u = unitById(id) ?? UNITS[3];
+  const sessions = usePractice((s) => s.sessions);
+  const profile = useProfile((p) => p);
+  const u = unitById(id) ?? UNITS[3]!;
   const xs = contrastsOf(u.id);
-  const prog = unitProgress(u.id);
   const hl = q.get('c');
+  const items: Item[] = useMemo(() => {
+    const m = phonemeMastery(sessions);
+    return xs.map((x) => {
+      const steps = coveringSteps(x.examples);
+      const rec = steps.length ? contrastRecord(sessions, x.examples) : null;
+      return { x, steps, rec, state: rowState(x, steps, rec, m) };
+    });
+  }, [xs, sessions]);
   const sounds = useMemo(() => {
     const ids = new Set(xs.flatMap((x) => x.phonemes));
     return PHONEMES.filter((p) => ids.has(p.id));
   }, [xs]);
-  // engine priority (§4.3): the confusing area of my sound map first, then what I've been doing
-  const focusIds = new Set(['s', 'j', 'ch']);
-  const next = [...xs]
-    .filter((x) => STATS[x.id].state === 'practicing' && STATS[x.id].ewma < THRESHOLD)
-    .sort((a, b) => b.phonemes.filter((p) => focusIds.has(p)).length - a.phonemes.filter((p) => focusIds.has(p)).length || STATS[b.id].trials - STATS[a.id].trials)[0]
-    ?? xs.find((x) => STATS[x.id].state === 'new');
+  const count = (s: RowState) => items.filter((it) => it.state === s).length;
+  const live = items.length - count('soon');
+  const bands = (['low', 'mid', 'high'] as const).map((b) => xs.filter((x) => x.band === b).length);
+  const plan = todayPlan(profile, sessions);
   const idx = UNITS.findIndex((x) => x.id === u.id);
+  // the hardest contrast of this unit that today's step plays (lowest first-try rate), if any
+  const acc = (it: Item) => (it.rec?.n ? it.rec.k / it.rec.n : 1);
+  const next = items.filter((it) => it.steps.includes(plan.stepIndex) && it.state !== 'familiar').sort((a, b) => acc(a) - acc(b))[0];
 
   return (
     <div className={page.page}>
@@ -124,23 +149,42 @@ export function UnitDetail() {
       <div className={css.grid}>
         <motion.div className={css.ctaWrap} {...enter(1, reduce)}>
           <section className={`${page.card} ${css.cta} sq`} aria-labelledby="cta-h">
-            <h2 id="cta-h" className={css.ctaTitle}>
-              {next ? <>다음 블록은 <b>{next.set.join('/')}</b>{next.where ? ` ${next.where}` : ''}</> : '이 단원은 모두 익숙해요'}
-            </h2>
-            <p className={page.note}>목표 정답률 80%에 맞춰 한 번에 하나만 어려워져요. 틀린 문항은 조금 뒤 소리만으로 다시 나와요.</p>
-            <Link to="/session/demo" className={`${page.primary} sq`} viewTransition>
-              <Play size={20} weight="fill" aria-hidden />이 단원 연습
-            </Link>
-            <div className={css.mix} role="img" aria-label="이 단원의 소리 높낮이 구성">
+            {live > 0 ? (
+              <>
+                <h2 id="cta-h" className={css.ctaTitle}>
+                  대조 <b className="num">{xs.length}</b>개 중 <b className="num">{live}</b>개는 지금 연습 길에서 들어요
+                </h2>
+                <p className={page.note}>
+                  오늘 연습은 <b>{plan.step.title}</b> 단계예요.
+                  {next
+                    ? next.rec?.n
+                      ? <> 오늘 듣는 대조 중 가장 헷갈리는 건 <b>{next.x.set.join('/')}</b>(첫 시도 <span className="mono">{pct(acc(next))}%</span>)예요.</>
+                      : <> 오늘 듣는 대조 가운데 아직 듣지 않은 것: <b>{next.x.set.join('/')}</b>.</>
+                    : ' 이 단원의 대조는 다른 단계에서 들어요.'}
+                  {' '}단계는 기록을 보고 앱이 골라요.
+                </p>
+                {profile.onboarded
+                  ? <ButtonLink to="/session/today" variant="primary" icon={<Play size={20} weight="fill" aria-hidden />} viewTransition>
+                      {plan.first ? '첫 연습' : '오늘 연습'} {plan.minutes}분 시작
+                    </ButtonLink>
+                  : <ButtonLink to="/welcome" variant="primary">내 시작점 3분 만들기</ButtonLink>}
+              </>
+            ) : (
+              <>
+                <h2 id="cta-h" className={css.ctaTitle}>이 단원은 소리 자료를 만드는 중이에요</h2>
+                <p className={page.note}>대조 {xs.length}개의 목소리 녹음을 준비하고 있어요. 열리기 전까지는 연습 길의 단계가 비슷한 소리를 먼저 들려줘요.</p>
+                <ButtonLink to="/practice#listen-path" variant="secondary" size="md">연습 길 보기</ButtonLink>
+              </>
+            )}
+            <div className={css.mix} role="img" aria-label={`이 단원 대조의 높낮이: 낮은 ${bands[0]}, 중간 ${bands[1]}, 높은 ${bands[2]}`}>
               <span className={css.mixBar}>
-                {prog.bands.map((n, k) => n > 0 && <i key={k} style={{ flexGrow: n, background: BAND_VAR[(['low', 'mid', 'high'] as const)[k]] }} />)}
+                {bands.map((n, k) => n > 0 && <i key={k} style={{ flexGrow: n, background: BAND_VAR[(['low', 'mid', 'high'] as const)[k]] }} />)}
               </span>
               <span className={css.mixLegend}>
-                {(['낮은', '중간', '높은'] as const).map((b, k) => prog.bands[k] > 0 && <span key={b}>{b} <b className="mono">{prog.bands[k]}</b></span>)}
+                {(['낮은', '중간', '높은'] as const).map((b, k) => bands[k]! > 0 && <span key={b}>{b} <b className="mono">{bands[k]}</b></span>)}
               </span>
             </div>
           </section>
-
         </motion.div>
 
         <motion.aside className={css.side} {...enter(2, reduce)}>
@@ -152,41 +196,49 @@ export function UnitDetail() {
           )}
 
           <section className={css.rule} aria-labelledby="rule-h">
-            <h2 id="rule-h" className={css.sideH}>숙달 기준</h2>
+            <h2 id="rule-h" className={css.sideH}>익숙함 기준 <small>소리마다</small></h2>
             <dl className={css.ruleList}>
-              <div><dt className="mono">85%+</dt><dd>최근 첫 시도 정답</dd></div>
-              <div><dt className="mono">{MIN_TRIALS}번+</dt><dd>시행</dd></div>
-              <div><dt className="mono">{MIN_TALKERS}명+</dt><dd>서로 다른 목소리</dd></div>
-              <div><dt className="mono">{MIN_DAYS}일+</dt><dd>여러 날에 걸쳐</dd></div>
+              <div><dt className="mono">{pct(MASTERY_RULE.threshold)}%+</dt><dd>최근 첫 시도 정답</dd></div>
+              <div><dt className="mono">{MASTERY_RULE.minItems}번+</dt><dd>첫 시도</dd></div>
+              <div><dt className="mono">{MASTERY_RULE.minTalkers}명+</dt><dd>서로 다른 목소리</dd></div>
+              <div><dt className="mono">4/5</dt><dd>다시 들은 문항은 최근 5번 중 4번</dd></div>
             </dl>
-            <p className={page.note}>최근 기록에 더 무게를 둔 정답률이에요. 힌트를 본 뒤 맞힌 건 넣지 않아요.</p>
+            <p className={page.note}>최근 기록에 더 무게를 둔 정답률이에요. 대조에 든 소리가 모두 익숙해지면 그 대조도 ‘익숙해요’로 표시해요. 아래 막대는 그 대조의 첫 시도 정답을 그대로 센 값이에요.</p>
           </section>
         </motion.aside>
 
         <section className={css.list} aria-labelledby="list-h">
           <div className={page.blockHead}>
             <h2 id="list-h">대조 단위 <span className="mono">{xs.length}</span></h2>
-            <span className={page.meta}>숙달 <b className="num">{prog.mastered}</b>{prog.placed ? <> · 건너뜀 <b className="num">{prog.placed}</b></> : null} · 연습 중 <b className="num">{prog.practicing}</b> · 아직 <b className="num">{prog.total - prog.mastered - prog.practicing - prog.placed}</b></span>
+            <span className={page.meta}>
+              {count('familiar') > 0 && <>익숙해요 <b className="num">{count('familiar')}</b> · </>}
+              {count('practicing') > 0 && <>연습 중 <b className="num">{count('practicing')}</b> · </>}
+              {count('new') > 0 && <>아직 <b className="num">{count('new')}</b> · </>}
+              준비 중 <b className="num">{count('soon')}</b>
+            </span>
           </div>
-          <div className={css.scaleHead} aria-hidden>
-            <TickScale />
-            <span className="mono">최근</span>
-          </div>
+          {count('soon') > 0 && <p className={page.note}>‘준비 중’인 대조는 녹음을 만들고 있어요. 지금 연습 길에서는 나오지 않아요.</p>}
+          {live > 0 && (
+            <div className={css.scaleHead} aria-hidden>
+              <TickScale />
+              <span className="mono">첫 시도</span>
+            </div>
+          )}
           {u.steps.map((step) => {
-            const group = xs.filter((x) => x.step === step);
+            const group = items.filter((it) => it.x.step === step);
             if (!group.length) return null;
             return (
               <div key={step} className={css.group}>
                 <h3 className={css.step}>{step}</h3>
                 <ul className={css.rows}>
-                  {group.map((x, i) => <Row key={x.id} x={x} i={i} highlight={hl === x.id} />)}
+                  {group.map((it, i) => <Row key={it.x.id} it={it} i={i} highlight={hl === it.x.id} />)}
                 </ul>
               </div>
             );
           })}
           <nav className={css.pager} aria-label="다른 단원">
-            {idx > 0 && <Link to={`/practice/listen/${UNITS[idx - 1].id}`} className={page.secondary}><span className="mono">{UNITS[idx - 1].id}</span> {UNITS[idx - 1].title}</Link>}
-            {idx < UNITS.length - 1 && <Link to={`/practice/listen/${UNITS[idx + 1].id}`} className={page.secondary}><span className="mono">{UNITS[idx + 1].id}</span> {UNITS[idx + 1].title}</Link>}
+            {idx > 0 && <ButtonLink to={`/practice/listen/${UNITS[idx - 1]!.id}`} variant="secondary" size="md"><span className="mono">{UNITS[idx - 1]!.id}</span> {UNITS[idx - 1]!.title}</ButtonLink>}
+            {idx < UNITS.length - 1 && <ButtonLink to={`/practice/listen/${UNITS[idx + 1]!.id}`} variant="secondary" size="md"><span className="mono">{UNITS[idx + 1]!.id}</span> {UNITS[idx + 1]!.title}</ButtonLink>}
           </nav>
         </section>
       </div>

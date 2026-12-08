@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { useCalm } from './ui/useCalm';
 import { PHONEMES, bandOf, BAND_LABEL, type Phoneme } from '../data/phonemes';
-import type { Mastery } from '../data/mock';
+import type { PhonemeMastery } from '../state/practice';
 import css from './SoundMap.module.css';
+
+type Mastery = PhonemeMastery['state'];
 
 type Props = {
   mastery: Record<string, { state: Mastery; acc: number; trials: number }>;

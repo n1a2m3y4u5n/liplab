@@ -1,16 +1,28 @@
 .top { display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); margin-bottom: var(--s-10); }
 @media (min-width: 760px) { .top { grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.4fr); } .curveCard { grid-column: 1 / -1; } }
 @media (min-width: 1200px) { .top { grid-template-columns: minmax(260px, 0.75fr) minmax(0, 1.35fr) minmax(0, 1fr); } .curveCard { grid-column: auto; } }
+@media (min-width: 900px) { .top[data-empty] { grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); } .top[data-empty] .curveCard { grid-column: auto; } }
 
 .today { display: grid; gap: var(--s-3); align-content: start; }
+
+/* no pairs yet: Doka, two lines, the empty two-week ruler as a preview, one way to start */
+.empty { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-4) var(--s-5); align-items: start; align-content: start; }
+.emptyText { display: grid; gap: var(--s-2); }
+.emptyText h2 { font-size: var(--fs-xl); letter-spacing: -0.015em; }
+.emptyText p { color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.6; }
+.emptyPreview {
+  grid-column: 1 / -1; display: grid; gap: var(--s-2); padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.emptyPreview > span { font-size: var(--fs-xs); color: var(--ink-2); }
+.empty > a { grid-column: 1 / -1; justify-self: start; }
+@media (max-width: 599px) { .empty { grid-template-columns: minmax(0, 1fr); } .empty > a { justify-self: stretch; } }
 .big { display: flex; align-items: baseline; gap: 4px; line-height: 1; }
 .big :global(.mono) { font-size: var(--fs-3xl); font-weight: 600; letter-spacing: -0.03em; }
 .big small { font-size: var(--fs-md); color: var(--ink-2); font-weight: var(--fw-semibold); }
 .bigSub { font-size: var(--fs-sm); color: var(--ink-2); }
-.capBar { position: relative; display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; padding-bottom: 18px; }
-.capBar i { height: 16px; border-radius: 2px; background: var(--hairline-strong); }
-.capBar i[data-on] { background: var(--action); }
-.capBar span { position: absolute; right: 0; bottom: 0; font-size: calc(var(--fs-xs) * 0.85); color: var(--ink-2); }
+.bigSub b { color: var(--ink); font-weight: 600; }
+.today > a { justify-self: start; }
 .facts { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--hairline-strong); }
 .facts div { display: grid; gap: 2px; padding-top: var(--s-2); }
 .facts dt { font-size: var(--fs-xs); color: var(--ink-2); }

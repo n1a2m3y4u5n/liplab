@@ -34,10 +34,6 @@ a.pack:active { transform: scale(0.99); }
 }
 .sideH { font-size: var(--fs-md) !important; }
 
-.legend { display: inline-flex; gap: var(--s-4); font-size: var(--fs-xs); color: var(--ink-2); }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
-.legend i { width: 4px; height: 12px; border-radius: 1.5px; background: var(--ink); }
-.legend i[data-s='heard'] { background: var(--ink-3); }
 
 /* journey: 3 stages */
 .journey { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
@@ -56,15 +52,7 @@ a.pack:active { transform: scale(0.99); }
 .phrases li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--hairline); min-height: 48px; }
 .phrases li:last-child { border-bottom: 0; }
 .phraseText { font-size: var(--fs-sm); line-height: 1.45; color: var(--ink); }
-.phrases li[data-new] .phraseText { color: var(--ink-2); }
 .key { background: none; color: inherit; font-weight: var(--fw-bold); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: var(--ink); }
-.phrases li[data-new] .key { text-decoration-color: var(--ink-3); }
-.heard { display: inline-flex; align-items: center; gap: var(--s-2); }
-.heardTicks { display: inline-flex; gap: 2px; }
-.heardTicks i { width: 3px; height: 12px; border-radius: 1px; background: var(--hairline-strong); }
-.heardTicks i[data-s='first'] { background: var(--ink); }
-.heardTicks i[data-s='heard'] { background: var(--ink-3); }
-.heardN { font-size: var(--fs-xs); color: var(--ink-2); min-width: 2.4em; text-align: right; }
 
 /* quiz */
 .quiz { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); }
@@ -116,10 +104,6 @@ a.pack:active { transform: scale(0.99); }
 /* side */
 .cta { display: grid; gap: var(--s-4); }
 .cta h2 { font-size: var(--fs-lg); }
-.ctaStats { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--hairline-strong); }
-.ctaStats div { display: grid; gap: 2px; padding-top: var(--s-2); }
-.ctaStats dt { font-size: var(--fs-xs); color: var(--ink-2); }
-.ctaStats dd { margin: 0; font-size: var(--fs-lg); }
 .cards { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--hairline-strong); }
 .cards li { border-bottom: 1px solid var(--hairline); }
 .cardRow {
@@ -129,3 +113,4 @@ a.pack:active { transform: scale(0.99); }
 @media (hover: hover) { .cardRow:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; } }
 .cardState { flex: none; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-2); }
 .cardState[data-mine] { color: var(--ink); }
+.ctaHead { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }

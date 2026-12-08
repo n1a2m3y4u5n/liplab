@@ -5,10 +5,6 @@
 }
 .tool { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 var(--s-2); border-radius: var(--r-sm); color: var(--ink-2); text-decoration: none; font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
 .toolNote { flex: 1 1 14em; font-size: var(--fs-xs); color: var(--ink-2); }
-.print {
-  display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--touch); padding: 0 var(--s-5);
-  border: 0; border-radius: var(--r-md); background: var(--ink); color: var(--paper); font-size: var(--fs-sm); font-weight: var(--fw-bold);
-}
 
 /* the A4 sheet: fixed physical size on screen, scales down on phones */
 .sheet {
@@ -57,7 +53,12 @@
 .barTrack { position: relative; flex: 1; min-width: 20mm; height: 8px; border-bottom: 1px solid var(--hairline-strong); }
 .barRange { position: absolute; top: 2px; height: 5px; border-radius: 3px; background: var(--hairline-strong); }
 .barDot { position: absolute; top: 1px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: var(--ink); }
-.muted { color: var(--ink-3); }
+.muted { color: var(--ink-2); }
+.fam { margin-left: 3px; font-size: var(--fs-xs); color: var(--correct-ink); font-weight: var(--fw-bold); }
+.pairs small { font-size: var(--fs-xs); color: var(--ink-2); font-weight: var(--fw-medium); margin-left: 2px; }
+.emptySec { display: grid; gap: 2mm; padding: 4mm 5mm; border-radius: 3mm; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--hairline); }
+.emptySec h2 { font-size: var(--fs-md); font-weight: var(--fw-bold); }
+.emptySec p { font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.55; }
 
 .pairs { list-style: none; margin: 0; padding: 0; display: grid; }
 .pairs li { display: flex; justify-content: space-between; padding: 1mm 0; border-bottom: 1px solid var(--hairline); font-size: var(--fs-sm); }
@@ -81,17 +82,19 @@
   .head h1 { font-size: 17pt; }
   .head h1 span { font-size: 12pt; }
   .brand, .meta div, .keys, .ledger dd { font-size: 9pt; }
-  .disclaimer, .pairs li { font-size: 9.5pt; }
+  .disclaimer { font-size: 9.5pt; }
+  .pairs li { font-size: 9pt; }
   .ledger dt, .sec h2 small, .small { font-size: 8.5pt; }
   .ledger dd :global(.mono) { font-size: 14pt; }
   .sec h2, .ask h2 { font-size: 11pt; }
   .table { font-size: 8pt; }
   .table td { padding-top: 0.2mm; padding-bottom: 0.2mm; line-height: 1.2; }
   .table th { padding-bottom: 0.6mm; }
-  .pairs li { padding: 0.6mm 0; }
+  .pairs li { padding: 0.3mm 0; }
   .disclaimer { padding: 2.2mm 3.5mm; }
   .table b { font-size: 9.5pt; }
-  .map { max-width: 80mm; }
+  .map { max-width: 74mm; }
+  .stack { gap: 4mm; }
   .cols { gap: 6mm; }
   .foot { font-size: 8pt; }
   :global(*) { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

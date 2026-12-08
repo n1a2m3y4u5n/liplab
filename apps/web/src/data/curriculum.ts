@@ -224,7 +224,7 @@ export const SPEAK_UNITS: SpeakUnit[] = [
 
 /* ── 대화 준비 (§6.4) ─────────────────────────────────────────── */
 
-export type Phrase = { text: string; key: string; part: string; heard: number; first: number };
+export type Phrase = { text: string; key: string; part: string };
 export type RepairScenario = {
   id: string;
   place: string;
@@ -258,20 +258,20 @@ export const PACKS: SituationPack[] = [
 
 export const HOSPITAL = {
   phrases: [
-    { text: '성함이 어떻게 되세요?', key: '성함', part: '접수', heard: 6, first: 4 },
-    { text: '생년월일 말씀해 주세요.', key: '생년월일', part: '접수', heard: 5, first: 3 },
-    { text: '처음 오셨어요?', key: '처음', part: '접수', heard: 4, first: 4 },
-    { text: '신분증 보여 주세요.', key: '신분증', part: '접수', heard: 4, first: 2 },
-    { text: '어디가 불편해서 오셨어요?', key: '불편', part: '접수', heard: 3, first: 2 },
-    { text: '앉아서 기다리시면 불러 드릴게요.', key: '기다리시면', part: '접수', heard: 3, first: 3 },
-    { text: '언제부터 아프셨어요?', key: '언제부터', part: '진료', heard: 3, first: 1 },
-    { text: '열이 나세요?', key: '열', part: '진료', heard: 2, first: 2 },
-    { text: '숨을 크게 들이쉬세요.', key: '숨', part: '진료', heard: 2, first: 1 },
-    { text: '드시는 약 있으세요?', key: '약', part: '진료', heard: 1, first: 1 },
-    { text: '사흘 치 처방해 드릴게요.', key: '사흘', part: '수납·약', heard: 1, first: 0 },
-    { text: '수납은 1층에서 하세요.', key: '1층', part: '수납·약', heard: 1, first: 1 },
-    { text: '다음 주 수요일에 다시 오세요.', key: '수요일', part: '수납·약', heard: 0, first: 0 },
-    { text: '식후 30분에 드세요.', key: '식후', part: '수납·약', heard: 0, first: 0 },
+    { text: '성함이 어떻게 되세요?', key: '성함', part: '접수' },
+    { text: '생년월일 말씀해 주세요.', key: '생년월일', part: '접수' },
+    { text: '처음 오셨어요?', key: '처음', part: '접수' },
+    { text: '신분증 보여 주세요.', key: '신분증', part: '접수' },
+    { text: '어디가 불편해서 오셨어요?', key: '불편', part: '접수' },
+    { text: '앉아서 기다리시면 불러 드릴게요.', key: '기다리시면', part: '접수' },
+    { text: '언제부터 아프셨어요?', key: '언제부터', part: '진료' },
+    { text: '열이 나세요?', key: '열', part: '진료' },
+    { text: '숨을 크게 들이쉬세요.', key: '숨', part: '진료' },
+    { text: '드시는 약 있으세요?', key: '약', part: '진료' },
+    { text: '사흘 치 처방해 드릴게요.', key: '사흘', part: '수납·약' },
+    { text: '수납은 1층에서 하세요.', key: '1층', part: '수납·약' },
+    { text: '다음 주 수요일에 다시 오세요.', key: '수요일', part: '수납·약' },
+    { text: '식후 30분에 드세요.', key: '식후', part: '수납·약' },
   ] as Phrase[],
   cards: [
     '천천히 한 번 더 말씀해 주세요',

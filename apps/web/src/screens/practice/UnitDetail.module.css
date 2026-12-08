@@ -23,6 +23,9 @@
 .mixLegend b { color: var(--ink); font-weight: 600; }
 
 .sideH { font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--ink); margin-bottom: var(--s-2); }
+.sideH small { font-weight: var(--fw-medium); color: var(--ink-2); margin-left: 4px; font-size: var(--fs-xs); }
+.cta > a { justify-self: start; }
+@media (max-width: 599px) { .cta > a { justify-self: stretch; } }
 .strip { padding: 0 var(--s-1); }
 .ruleList { margin: 0 0 var(--s-3); display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--hairline-strong); }
 .ruleList div { display: grid; gap: 2px; padding: var(--s-2) 0; border-bottom: 1px solid var(--hairline); }
@@ -59,10 +62,14 @@
   font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-2);
   padding: 3px 10px; border-radius: var(--r-full); box-shadow: inset 0 0 0 1px var(--hairline-strong);
 }
-.state[data-s='mastered'] { color: var(--correct-ink); box-shadow: inset 0 0 0 1px var(--correct); background: var(--correct-tint); }
+.state[data-s='familiar'] { color: var(--correct-ink); box-shadow: inset 0 0 0 1px var(--correct); background: var(--correct-tint); }
+.state[data-s='soon'] { color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--hairline-strong); background: var(--paper-2); }
 .state[data-s='practicing'] { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink-3); }
 .state :global(.mono) { font-weight: 400; }
 .placed { font-size: var(--fs-sm); color: var(--ink-2); }
+.row[data-s='soon'] .set { color: var(--ink-2); }
+.row[data-s='soon'] .set::after { opacity: 0.45; }
+.from { font-size: var(--fs-xs); color: var(--ink-2); }
 
 .measure { display: grid; grid-template-columns: minmax(0, 1fr) 56px; gap: var(--s-3); align-items: center; }
 .val { font-size: var(--fs-lg); font-weight: 600; text-align: right; line-height: 1; }

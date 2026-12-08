@@ -2,19 +2,23 @@ import { useId, useMemo, useState, type FormEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { NotePencil, Trash } from '@phosphor-icons/react';
-import { START, TODAY, TODAY_IDX, WEEK_LIST, daysBetween, fmtIso } from '../../data/history';
-import { learner } from '../../data/mock';
+import { daysBetween, fmtIso, fromIso } from '../../lib/dates';
+import { WEEKLY_GOAL } from '../../state/records';
 import { WeeksStrip } from '../../components/charts/Calendar';
+import { useNoteMarkers, useRecords } from '../../components/records/useRecords';
+import { Button } from '../../components/ui/Button';
+import { ChoiceList } from '../../components/ui/ChoiceList';
 import { PageHead } from '../../components/ui/PageHead';
+import { Segmented } from '../../components/ui/Segmented';
 import page from '../../components/practice/page.module.css';
-import { HELPS, KIND_LABEL, addNote, byDateDesc, earNotes, removeNote, type EarNote, type NoteKind } from './notesStore';
+import { HELPS, KIND_LABEL, addNote, byDateDesc, earNotes, removeNote, type EarNote, type NoteKind } from '../../state/notes';
 import css from './Notes.module.css';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+const KINDS: NoteKind[] = ['situation', 'fatigue', 'mapping', 'device'];
 const LEVEL_Q: Partial<Record<NoteKind, string>> = { situation: '얼마나 어려웠나요', fatigue: '귀가 얼마나 피곤했나요' };
 const LEVEL_WORD = ['', '쉬웠어요', '조금', '보통', '힘들었어요', '아주 힘들었어요'];
-const toDate = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
-const fmtK = (iso: string) => { const d = toDate(iso); return `${d.getMonth() + 1}.${String(d.getDate()).padStart(2, '0')}`; };
+const fmtK = (iso: string) => { const d = fromIso(iso); return `${d.getMonth() + 1}.${String(d.getDate()).padStart(2, '0')}`; };
 
 function Level({ v }: { v: number }) {
   return (
@@ -27,7 +31,8 @@ function Level({ v }: { v: number }) {
 function NoteForm({ onDone }: { onDone: () => void }) {
   const uid = useId();
   const [kind, setKind] = useState<NoteKind>('situation');
-  const [date, setDate] = useState(fmtIso(TODAY));
+  const [today] = useState(() => fmtIso(new Date()));
+  const [date, setDate] = useState(today);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [level, setLevel] = useState<number | null>(null);
@@ -44,17 +49,13 @@ function NoteForm({ onDone }: { onDone: () => void }) {
     <form className={`${css.form} sq`} onSubmit={submit} aria-labelledby={`${uid}-h`}>
       <h2 id={`${uid}-h`} className={css.formH}>새 노트</h2>
       <div className={css.field}>
-        <span className={css.label} id={`${uid}-k`}>종류</span>
-        <div className={page.seg} role="radiogroup" aria-labelledby={`${uid}-k`}>
-          {(['situation', 'fatigue', 'mapping', 'device'] as NoteKind[]).map((k) => (
-            <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}>{KIND_LABEL[k]}</button>
-          ))}
-        </div>
+        <span className={css.label} aria-hidden>종류</span>
+        <Segmented label="노트 종류" value={kind} onChange={setKind} options={KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] }))} />
       </div>
       <div className={css.row2}>
         <label className={css.field}>
           <span className={css.label}>날짜</span>
-          <input type="date" value={date} max={fmtIso(TODAY)} onChange={(e) => setDate(e.target.value)} className={css.input} required />
+          <input type="date" value={date} max={today} onChange={(e) => setDate(e.target.value)} className={css.input} required />
         </label>
         <label className={css.field}>
           <span className={css.label}>한 줄 제목</span>
@@ -80,12 +81,9 @@ function NoteForm({ onDone }: { onDone: () => void }) {
       )}
       {kind === 'situation' && (
         <div className={css.field}>
-          <span className={css.label} id={`${uid}-h2`}>도움이 된 것</span>
-          <div className={css.chips} role="group" aria-labelledby={`${uid}-h2`}>
-            {HELPS.map((h) => (
-              <button key={h} type="button" aria-pressed={helped.includes(h)} onClick={() => setHelped(helped.includes(h) ? helped.filter((x) => x !== h) : [...helped, h])}>{h}</button>
-            ))}
-          </div>
+          <ChoiceList name={`${uid}-help`} legend="도움이 된 것" showLegend multiple layout="chips" value={helped}
+            choices={HELPS.map((h) => ({ value: h, label: h }))}
+            onChange={(h) => setHelped(helped.includes(h) ? helped.filter((x) => x !== h) : [...helped, h])} />
         </div>
       )}
       <label className={css.field}>
@@ -93,8 +91,8 @@ function NoteForm({ onDone }: { onDone: () => void }) {
         <textarea value={body} onChange={(e) => setBody(e.target.value)} className={css.textarea} rows={3} maxLength={300} placeholder="무엇이 들렸고, 무엇을 놓쳤나요?" />
       </label>
       <div className={css.actions}>
-        <button type="submit" className={page.primary}>저장</button>
-        <button type="button" className={page.secondary} onClick={onDone}>취소</button>
+        <Button type="submit" variant="primary">노트 저장</Button>
+        <Button variant="quiet" size="md" onClick={onDone}>취소</Button>
         <span className={css.privacy}>이 기기에만 저장돼요</span>
       </div>
     </form>
@@ -127,6 +125,8 @@ function Item({ n }: { n: EarNote }) {
 export function Notes() {
   const reduce = useCalm();
   const notes = earNotes.use((s) => s.notes);
+  const rec = useRecords();
+  const markers = useNoteMarkers(rec.cal);
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState<NoteKind | 'all'>('all');
   const sorted = useMemo(() => [...notes].sort(byDateDesc), [notes]);
@@ -139,9 +139,6 @@ export function Notes() {
 
   const keyDates = sorted.filter((n) => n.kind === 'mapping' || n.kind === 'device');
   const lastMap = sorted.find((n) => n.kind === 'mapping');
-  const markers = keyDates
-    .map((n) => ({ idx: daysBetween(START, toDate(n.date)), label: n.kind === 'mapping' ? '조절' : '기기' }))
-    .filter((m) => m.idx >= 0 && m.idx <= TODAY_IDX);
   const helpCount = HELPS.map((h) => ({ h, n: notes.filter((x) => x.helped?.includes(h)).length })).filter((x) => x.n).sort((a, b) => b.n - a.n);
   const hardest = notes.filter((n) => n.kind === 'situation' && n.level).sort((a, b) => (b.level ?? 0) - (a.level ?? 0)).slice(0, 3);
 
@@ -151,7 +148,7 @@ export function Notes() {
         back={{ to: '/records', label: '기록' }}
         title="내 귀 노트"
         lead="기기, 조절, 힘들었던 상황을 적어 두면 연습 기록과 나란히 볼 수 있어요."
-        actions={!open && <button type="button" className={page.primary} onClick={() => setOpen(true)}><NotePencil size={20} aria-hidden />노트 쓰기</button>}
+        actions={!open && <Button variant="primary" icon={<NotePencil size={20} aria-hidden />} onClick={() => setOpen(true)}>노트 쓰기</Button>}
       />
       <div className={css.grid}>
         <div className={css.main}>
@@ -165,14 +162,23 @@ export function Notes() {
 
           <section className={page.block} aria-labelledby="tl-h">
             <div className={page.blockHead}>
-              <h2 id="tl-h">지난 기록</h2>
-              <div className={page.seg} role="radiogroup" aria-label="종류 거르기">
-                {(['all', 'situation', 'fatigue', 'mapping', 'device'] as const).map((k) => (
-                  <button key={k} type="button" role="radio" aria-checked={filter === k} onClick={() => setFilter(k)}>{k === 'all' ? '전체' : KIND_LABEL[k]}</button>
-                ))}
-              </div>
+              <h2 id="tl-h">지난 노트 {notes.length > 0 && <span className="mono">{notes.length}</span>}</h2>
             </div>
-            {months.length === 0 && <p className={page.note}>이 종류의 노트는 아직 없어요.</p>}
+            {notes.length > 0 && (
+              <ChoiceList name="note-filter" legend="종류 거르기" layout="chips" value={filter} onChange={setFilter}
+                choices={(['all', ...KINDS] as const).map((k) => ({ value: k, label: k === 'all' ? '전체' : KIND_LABEL[k], count: k === 'all' ? notes.length : notes.filter((n) => n.kind === k).length }))} />
+            )}
+            {notes.length === 0 ? (
+              <div className={css.empty}>
+                <span className={css.emptyRule} aria-hidden>{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</span>
+                <p><b>아직 노트가 없어요.</b> 보청기나 인공와우를 바꾼 날, 조절 받은 날, 유난히 힘들었던 상황을 한 줄씩 적어 두면 여기에 날짜순으로 쌓여요.</p>
+                <ul className={css.kinds}>
+                  <li><i data-kind="device" aria-hidden />기기 · 맵핑·조절 <span>연습 그래프에 세로 점선으로 표시돼요</span></li>
+                  <li><i data-kind="situation" aria-hidden />상황 <span>얼마나 어려웠는지, 무엇이 도움이 됐는지</span></li>
+                  <li><i data-kind="fatigue" aria-hidden />피로 <span>귀가 얼마나 피곤했는지</span></li>
+                </ul>
+              </div>
+            ) : months.length === 0 && <p className={page.note}>이 종류의 노트는 아직 없어요.</p>}
             {months.map(([ym, ns]) => (
               <div key={ym} className={css.month}>
                 <h3 className={css.monthH}>{Number(ym.slice(0, 4))}년 {Number(ym.slice(5))}월</h3>
@@ -187,17 +193,25 @@ export function Notes() {
         <motion.aside className={css.side} {...enter(1, reduce)}>
           <section className={`${page.card} ${css.sideCard} sq`} aria-labelledby="ctx-h">
             <h2 id="ctx-h" className={css.sideH}>연습과 나란히</h2>
-            <p className={page.note}>세로 점선이 기기·조절 날짜예요. 원인이라고 단정하지 않고 맥락으로만 보여 줘요.</p>
-            <WeeksStrip weeks={WEEK_LIST} todayIdx={TODAY_IDX} goal={learner.weeklyGoal} markers={markers} />
+            {rec.sessions.length > 0 ? (
+              <>
+                <p className={page.note}>세로 점선이 기기·조절 날짜예요. 원인이라고 단정하지 않고 맥락으로만 보여 줘요.</p>
+                <WeeksStrip weeks={rec.cal.weeks} todayIdx={rec.cal.todayIdx} goal={WEEKLY_GOAL} markers={markers} />
+              </>
+            ) : (
+              <p className={page.note}>연습을 시작하면 연습한 날 막대 옆에 기기·조절 날짜가 세로 점선으로 놓여요.</p>
+            )}
           </section>
           <section className={`${page.card} ${css.sideCard} sq`} aria-labelledby="key-h">
             <h2 id="key-h" className={css.sideH}>기기·조절 날짜</h2>
-            <ol className={css.keys}>
-              {keyDates.map((n) => (
-                <li key={n.id}><span className="mono">{n.date.replace(/-/g, '.')}</span><span>{n.title}</span></li>
-              ))}
-            </ol>
-            {lastMap && <p className={page.note}>마지막 조절 뒤 <b className="mono">{daysBetween(toDate(lastMap.date), TODAY)}</b>일 지났어요.</p>}
+            {keyDates.length ? (
+              <ol className={css.keys}>
+                {keyDates.map((n) => (
+                  <li key={n.id}><span className="mono">{n.date.replace(/-/g, '.')}</span><span>{n.title}</span></li>
+                ))}
+              </ol>
+            ) : <p className={page.note}>적어 둔 날짜가 없어요. ‘기기’나 ‘맵핑·조절’ 노트를 쓰면 여기와 병원용 기록에 들어가요.</p>}
+            {lastMap && <p className={page.note}>마지막 조절 뒤 <b className="mono">{daysBetween(fromIso(lastMap.date), new Date())}</b>일 지났어요.</p>}
           </section>
           {(hardest.length > 0 || helpCount.length > 0) && (
             <section className={`${page.card} ${css.sideCard} sq`} aria-labelledby="sit-h">

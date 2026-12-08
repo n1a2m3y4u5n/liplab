@@ -27,16 +27,18 @@
 .trackName b { font-size: var(--fs-lg); font-weight: var(--fw-bold); }
 .trackCount { font-size: var(--fs-md); font-weight: 600; }
 .trackCount i { font-style: normal; color: var(--ink-3); margin: 0 1px; }
+/* content that exists (not learner progress): said in words so it can't be read as a score */
+.trackOpen { font-size: var(--fs-xs); color: var(--ink-2); font-weight: var(--fw-semibold); white-space: nowrap; }
 .trackDesc { grid-column: 1 / -1; font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.5; }
 .trackDesc b { color: var(--ink); font-weight: var(--fw-semibold); }
 .trackViz { grid-column: 1 / -1; margin-top: var(--s-2); min-height: 22px; display: flex; align-items: flex-end; }
 
-/* listening: 53 contrast units grouped by unit */
-.ticks { display: flex; gap: 5px; flex-wrap: wrap; align-items: flex-end; }
-.tickGroup { display: inline-flex; gap: 2px; align-items: flex-end; }
+/* listening: one tick per sound, grouped by ladder step; the current step sits on a rule */
+.ticks { display: flex; gap: 7px; flex-wrap: wrap; align-items: flex-end; }
+.tickGroup { display: inline-flex; gap: 2px; align-items: flex-end; padding-bottom: 4px; border-bottom: 2px solid transparent; }
+.tickGroup[data-current] { border-bottom-color: var(--ink); }
 .tickGroup i { width: 4px; height: 12px; border-radius: 1.5px; background: var(--hairline-strong); }
-.tickGroup i[data-s='mastered'] { background: var(--c); height: 22px; }
-.tickGroup i[data-s='placed'] { background: var(--c); height: 22px; opacity: 0.45; }
+.tickGroup i[data-s='familiar'] { background: var(--c); height: 22px; }
 .tickGroup i[data-s='practicing'] { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--c); height: 18px; }
 
 /* lips: the six lesson mouths */
@@ -52,16 +54,13 @@
 }
 .units i[data-ready] { color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--ink-2); }
 
-/* situation packs: one square each, the open pack fills by phrases heard */
+/* situation packs: one square each, open ones outlined */
 .packs { gap: 4px; }
 .packs i {
   width: 20px; height: 20px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--hairline-strong);
   background: repeating-linear-gradient(135deg, transparent 0 4px, var(--hairline) 4px 5px);
 }
-.packs i[data-ready] {
-  box-shadow: inset 0 0 0 1.5px var(--ink-2);
-  background: linear-gradient(to top, var(--ink-2) var(--f), var(--surface) var(--f));
-}
+.packs i[data-ready] { box-shadow: inset 0 0 0 1.5px var(--ink-2); background: var(--surface); }
 
 /* review row */
 .review {
@@ -76,7 +75,8 @@
 .reviewText small { font-size: var(--fs-sm); color: var(--ink-2); }
 .reviewTicks { display: flex; align-items: flex-end; gap: 2px; height: 28px; border-bottom: 1px solid var(--ink-3); }
 .reviewTicks i { width: 4px; border-radius: 1.5px 1.5px 0 0; background: var(--ink-3); }
-.reviewTicks i[data-today] { background: var(--action); }
+.reviewTicks i[data-zero] { height: 2px; background: var(--hairline-strong); }
+.reviewTicks i[data-today]:not([data-zero]) { background: var(--action); }
 .chev { color: var(--ink-3); }
 
 /* path legend */
@@ -89,3 +89,10 @@
 .legendBands b:nth-child(1) { background: var(--coral); }
 .legendBands b:nth-child(2) { background: var(--saffron); }
 .legendBands b:nth-child(3) { background: var(--iris); margin-right: 2px; }
+
+/* L0–L7 ahead */
+.roadmap { display: grid; gap: var(--s-3); margin-top: var(--s-8); padding-top: var(--s-6); border-top: 1px solid var(--hairline-strong); }
+.unitCode {
+  display: grid; place-items: center; width: 36px; height: 28px; border-radius: 8px;
+  font-size: var(--fs-xs); font-weight: 600; color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--hairline-strong);
+}
