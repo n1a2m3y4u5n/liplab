@@ -60,9 +60,11 @@ test('done and home read the same practice log', async ({ page }) => {
   await expect(page.getByText(/섞인 복습/)).toBeVisible();
 });
 
-test('band 4 practises the core in noise, starting at +15 dB', async ({ page }) => {
+// the +15 dB start is a unit test (plan.test.ts); Home says it in words and keeps dB for the item screen (critique r2 P1-7)
+test('band 4 practises the core in noise, described without dB on Home', async ({ page }) => {
   await seed(page, 4);
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /^잡음 속 첫소리 ㅅ · ㅈ · ㅊ 구별$/ })).toBeVisible();
-  await expect(page.getByText(/잡음보다 \+15 dB 큰 데서 시작/)).toBeVisible();
+  await expect(page.getByText(/처음엔 말소리가 훨씬 크고, 맞히면 잡음을 조금씩 키워요/)).toBeVisible();
+  await expect(page.getByText(/dB/)).toHaveCount(0);
 });

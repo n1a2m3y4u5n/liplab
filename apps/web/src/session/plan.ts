@@ -89,7 +89,6 @@ export function snrTrack(sessions: SessionLog[]): { state: SnrState; threshold: 
   return { state: { ...s, level: start, sessionReversals: 0 }, threshold, start };
 }
 
-const signed = (db: number) => `${db > 0 ? '+' : db < 0 ? '−' : ''}${Math.abs(Math.round(db))}`;
 export type Plan = {
   listening: boolean; // false for band 0 (eyes-first) — Home shows the visual tools instead
   first: boolean; // no session logged yet
@@ -145,7 +144,7 @@ export function todayPlan(p: Pick<Profile, 'band' | 'minutes'>, all: SessionLog[
     ? {
         ...base,
         title: `잡음 속 ${base.title}`,
-        where: `말소리 모양의 일정한 잡음을 깔고 들어요. 말소리가 잡음보다 ${signed(noise.start)} dB 큰 데서 시작해서, 맞히면 잡음을 조금씩 키워요.`,
+        where: `말소리처럼 고르게 깔리는 ‘쉬’ 소리를 섞어 들어요. 처음엔 말소리가 훨씬 크고, 맞히면 잡음을 조금씩 키워요.`,
       }
     : base;
   const minutes = first ? 5 : p.minutes;

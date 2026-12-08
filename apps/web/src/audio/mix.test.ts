@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeRms, mixSamples } from './mix';
+import { activeRms, mixEnvelopes, mixSamples, mixTracks } from './mix';
 
 const SR = 16_000;
 const db = (x: number) => 20 * Math.log10(x);
@@ -48,5 +48,30 @@ describe('mixSamples', () => {
   });
   it('pads with noise before and after the speech', () => {
     expect(mixSamples(burst(), noise(), SR, 10).length).toBe(Math.floor(0.45 * SR) + burst().length + Math.floor(0.3 * SR));
+  });
+});
+
+describe('mixTracks / mixEnvelopes (the noise floor under the bars)', () => {
+  it('the noise track is exactly what was added under the speech', () => {
+    const sp = burst(0.3);
+    const t = mixTracks(sp, noise(), SR, 5, { lead: 0.2, tail: 0.1 });
+    const lead = Math.floor(0.2 * SR);
+    for (const i of [10, lead - 1, lead + sp.length + 5]) expect(t.mix[i]).toBeCloseTo(t.noise[i]!, 6);
+    const i = lead + Math.round(0.3 * SR);
+    expect(t.mix[i]! - t.noise[i]!).toBeCloseTo(sp[i - lead]!, 5);
+  });
+  it('a lower SNR raises the floor relative to the loudest bar', () => {
+    const floorAt = (snr: number) => {
+      const t = mixTracks(burst(0.3), noise(), SR, snr);
+      const e = mixEnvelopes(t.mix, t.noise, SR, 30);
+      return Math.max(...e.floor) / Math.max(...e.env);
+    };
+    expect(floorAt(0)).toBeGreaterThan(floorAt(10));
+    expect(floorAt(10)).toBeGreaterThan(floorAt(20));
+    const t = mixTracks(burst(0.3), noise(), SR, 10);
+    const e = mixEnvelopes(t.mix, t.noise, SR, 30);
+    expect(e.env).toHaveLength(30);
+    expect(Math.max(...e.env)).toBeCloseTo(1, 5);
+    e.floor.forEach((f, k) => expect(f).toBeLessThanOrEqual(e.env[k]! + 0.05));
   });
 });

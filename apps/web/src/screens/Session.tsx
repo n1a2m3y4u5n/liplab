@@ -96,6 +96,28 @@ function CheckMark() {
   );
 }
 
+/**
+ * '잡음 속 · 말소리가 잡음보다 15 dB 커요', led by two small bars at the real amplitude ratio (speech · noise),
+ * so the number has a picture: at +15 the noise bar is a sliver, at 0 they are equal (critique r2 P1-7).
+ */
+function SnrLabel({ snr }: { snr: number }) {
+  const n = Math.abs(Math.round(snr));
+  const ratio = Math.pow(10, -Math.abs(snr) / 20); // the quieter one's height relative to the louder
+  const speechH = snr >= 0 ? 1 : ratio;
+  const noiseH = snr >= 0 ? ratio : 1;
+  return (
+    <span className={css.snr}>
+      <span className={css.snrBars} aria-hidden>
+        <i style={{ ['--h' as string]: Math.max(0.12, speechH).toFixed(2) }} />
+        <i data-noise style={{ ['--h' as string]: Math.max(0.12, noiseH).toFixed(2) }} />
+      </span>
+      잡음 속 · {n === 0 ? '말소리와 잡음이 같은 크기예요' : (
+        <>말소리가 잡음보다 <b><span className="mono">{n}</span>{'\u00a0'}<small>dB</small></b> {snr > 0 ? '커요' : '작아요'}</>
+      )}
+    </span>
+  );
+}
+
 /** The plan is fixed when the screen opens, so recording the finished session can't reshuffle the deck. */
 function useTodayDeck() {
   return useState(() => {
@@ -138,12 +160,12 @@ export function Session() {
   const noiseBuf = useNoise(!!plan.noise);
   // noise level: the engine's weighted up-down, carried through the session from the plan's start point
   const snrRef = useRef(plan.noise?.state ?? null);
-  const [mixed, setMixed] = useState<(Clip & { key: string; snr: number }) | null>(null);
+  const [mixed, setMixed] = useState<(Clip & { key: string; snr: number; floor: number[] }) | null>(null);
   useEffect(() => {
     if (!item?.noisy || !quiet || !noiseBuf || !snrRef.current) return;
     const snr = snrRef.current.level;
-    const buf = mixInNoise(audioContext(), quiet.buf, noiseBuf, snr);
-    setMixed({ buf, env: envelope(buf, 36), key: item.key, snr });
+    const m = mixInNoise(audioContext(), quiet.buf, noiseBuf, snr);
+    setMixed({ buf: m.buf, env: m.env, floor: m.floor, key: item.key, snr });
   }, [item?.key, item?.noisy, quiet, noiseBuf]);
   const noisyNow = !!item?.noisy && !!plan.noise;
   const clip = noisyNow ? (mixed?.key === item?.key ? mixed : null) : quiet;
@@ -246,7 +268,7 @@ export function Session() {
           <div className={`${css.pad} sq`} data-playing={playing || undefined}>
             <div className={css.dokaSpot}><Doka state={doka} size={64} band={band} /></div>
             <div className={css.waveWrap}>
-              <Waveform env={s.phase === 'ready' && plays === 0 ? null : clip?.env ?? null} playback={pb} band={band} height={84} label="지금 들은 소리의 모양" />
+              <Waveform env={s.phase === 'ready' && plays === 0 ? null : clip?.env ?? null} noise={noisyNow && clip === mixed ? mixed?.floor : null} playback={pb} band={band} height={84} label={noisyNow ? '지금 들은 소리의 모양. 빗금은 함께 깔린 잡음이에요' : '지금 들은 소리의 모양'} />
             </div>
             <div className={css.padControls}>
               <motion.button
@@ -271,7 +293,7 @@ export function Session() {
             </div>
             <p className={css.voice}>
               <SpeakerHigh size={16} aria-hidden /> 기계 생성 음성 · {item.voice.startsWith('f') ? '여성' : '남성'} {item.voice.slice(1)}
-              {noisyNow && mixed && <span className={css.snr}>잡음 속 · 말소리가 <b><span className="mono">{mixed.snr >= 0 ? '+' : '−'}{Math.abs(Math.round(mixed.snr))}</span><small>dB</small></b> 커요</span>}
+              {noisyNow && mixed && <SnrLabel snr={mixed.snr} />}
               {plan.noise && !item.noisy && <span className={css.snr}>조용한 곳</span>}
             </p>
           </div>

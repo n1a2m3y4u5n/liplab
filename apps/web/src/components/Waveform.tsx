@@ -8,19 +8,21 @@ type Props = {
   band?: 'low' | 'mid' | 'high';
   height?: number;
   label?: string;
+  /** noise-only bar heights on the same scale as `env`: drawn as a hatched floor the speech rises out of */
+  noise?: number[] | null;
 };
 
 /**
  * Bars are the sound's real envelope. While playing, bars light up in time with the audio
  * and the playhead bar breathes with the live level. No decoration: the motion is the sound.
  */
-export function Waveform({ env, playback, band = 'high', height = 72, label }: Props) {
+export function Waveform({ env, playback, band = 'high', height = 72, label, noise }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = ref.current;
     if (!el || !playback) return;
-    const bars = Array.from(el.children) as HTMLElement[];
+    const bars = Array.from(el.querySelectorAll<HTMLElement>(':scope > span'));
     const ctx = playback.analyser.context;
     let raf = 0;
     const tick = () => {
@@ -41,19 +43,21 @@ export function Waveform({ env, playback, band = 'high', height = 72, label }: P
   }, [playback]);
 
   const bars = env ?? Array.from({ length: 40 }, () => 0.08);
+  const floor = env && noise && noise.length === bars.length ? noise : null;
+  // the floor is a polygon through each bar's centre: top edge left to right, bottom edge back
+  const poly = floor && floor.map((v, i) => [((i + 0.5) / floor.length) * 100, Math.min(1, v) * 50] as const);
+  const clip = poly && `polygon(0% 50%, ${poly.map(([x, h]) => `${x.toFixed(2)}% ${(50 - h).toFixed(2)}%`).join(', ')}, 100% 50%, ${[...poly].reverse().map(([x, h]) => `${x.toFixed(2)}% ${(50 + h).toFixed(2)}%`).join(', ')})`;
   return (
-    <div
-      ref={ref}
-      className={css.wave}
-      data-band={band}
-      data-empty={!env || undefined}
-      style={{ height }}
-      role="img"
-      aria-label={label ?? '소리의 모양'}
-    >
-      {bars.map((v, i) => (
-        <span key={i} style={{ ['--h' as string]: Math.max(0.06, v).toFixed(3) }} />
-      ))}
+    <div className={css.wave} data-band={band} data-empty={!env || undefined} style={{ height }} role="img" aria-label={label ?? '소리의 모양'}>
+      <div ref={ref} className={css.track} data-floor={floor ? '' : undefined} style={{ ['--n' as string]: bars.length }}>
+        {clip && <div className={css.floor} style={{ clipPath: clip }} aria-hidden />}
+        {bars.map((v, i) => {
+          const h = Math.max(0.06, v);
+          // with a floor, each bar's middle (the noise it contains) is muted; only the speech above it takes the colour
+          const x = floor ? Math.max(0, (h - Math.min(h, floor[i]!)) / (2 * h)) * 100 : 0;
+          return <span key={i} style={{ ['--h' as string]: h.toFixed(3), ...(floor ? { ['--x' as string]: `${x.toFixed(1)}%` } : {}) }} />;
+        })}
+      </div>
     </div>
   );
 }

@@ -35,6 +35,25 @@ function EffortFace({ level }: { level: number }) {
   );
 }
 
+/** SNR on a fixed ruler, hard on the left: start = hollow dot, end = filled dot, the stretch between in ink. */
+const RULER = { lo: -10, hi: 25 } as const; // the engine's SNR range, so a dot is never clamped
+function SnrRuler({ from, to, label }: { from: number; to: number; label: string }) {
+  const x = (v: number) => `${((Math.min(RULER.hi, Math.max(RULER.lo, v)) - RULER.lo) / (RULER.hi - RULER.lo)) * 100}%`;
+  const ticks = [-10, -5, 0, 5, 10, 15, 20, 25];
+  const [a, b] = from <= to ? [from, to] : [to, from];
+  return (
+    <div className={css.ruler} role="img" aria-label={label}>
+      <div className={css.rulerTrack}>
+        {ticks.map((t) => <i key={t} style={{ left: x(t) }} data-zero={t === 0 || undefined} />)}
+        <span className={css.rulerSpan} style={{ left: x(a), width: `calc(${x(b)} - ${x(a)})` }} />
+        <b className={css.rulerFrom} style={{ left: x(from) }} />
+        <b className={css.rulerTo} style={{ left: x(to) }} />
+      </div>
+      <div className={css.rulerEnds} aria-hidden><span>어려움</span><span>쉬움</span></div>
+    </div>
+  );
+}
+
 export function Done() {
   const loc = useLocation() as { state?: { logId?: string } };
   const sessions = usePractice((s) => s.sessions);
@@ -136,14 +155,10 @@ export function Done() {
             {snrFrom !== undefined && snrTo !== undefined && (
               <motion.div className={css.noise} {...rise(0.36)}>
                 <span className={css.noiseHead}>잡음 속 {noisy.length}문항</span>
-                <span className={css.noiseScale} role="img" aria-label={`말소리가 잡음보다 ${db(snrFrom)} dB 큰 데서 시작해 ${db(snrTo)} dB에서 끝났어요`}>
-                  <b className="mono">{db(snrFrom)}</b>
-                  <i aria-hidden />
-                  <b className="mono">{db(snrTo)}</b>
-                  <small>dB</small>
-                </span>
+                <span className={css.noiseRange}><span className="mono">{db(snrFrom)}</span>{'\u00a0→\u00a0'}<span className="mono">{db(snrTo)}</span>{'\u00a0'}<small>dB</small></span>
+                <SnrRuler from={snrFrom} to={snrTo} label={`말소리가 잡음보다 ${db(snrFrom)} dB 큰 데서 시작해 ${db(snrTo)} dB에서 끝났어요`} />
                 <small className={css.noiseNote}>
-                  {snrTo < snrFrom ? '잡음이 커져도 따라갔어요. 숫자가 작을수록 어려운 조건이에요.' : snrTo > snrFrom ? '오늘은 잡음을 조금 줄여서 맞췄어요. 다음 연습은 여기서 2 dB 쉽게 시작해요.' : '같은 크기의 잡음에서 연습했어요.'}
+                  숫자가 작을수록 어려운 조건이에요. {snrTo < snrFrom ? '오늘은 잡음이 커져도 따라갔어요.' : snrTo > snrFrom ? '오늘은 잡음을 조금 줄여서 맞췄어요. 다음 연습은 오늘 맞힌 수준에 맞춰 시작해요.' : '같은 크기의 잡음에서 연습했어요.'}
                 </small>
               </motion.div>
             )}

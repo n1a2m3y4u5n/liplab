@@ -1,6 +1,17 @@
 .wave {
-  display: flex; align-items: center; justify-content: center; gap: 3px; width: 100%;
+  display: flex; align-items: center; justify-content: center; width: 100%;
   --c: var(--iris);
+}
+/* the bars' own box (6px bar + 3px gap each at most), so the noise floor can share their x positions */
+.track {
+  position: relative; isolation: isolate; height: 100%;
+  width: min(100%, calc(var(--n) * 9px - 3px));
+  display: flex; align-items: center; gap: 3px;
+}
+/* noise: a hatched band behind the bars; the lower the SNR, the higher it climbs toward the speech */
+.floor {
+  position: absolute; inset: 0; z-index: -1;
+  background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--ink-3) 55%, transparent) 0 1.5px, transparent 1.5px 5px);
 }
 .wave[data-band='mid'] { --c: var(--saffron); }
 .wave[data-band='low'] { --c: var(--coral); }
@@ -13,5 +24,10 @@
   transition: background var(--dur-quick) var(--ease-out), height 90ms linear;
 }
 .wave span[data-on='1'] { background: var(--c); }
+/* noisy clip: the part of a played bar that sits inside the noise floor is noise-coloured, the tips are speech */
+.track[data-floor] span[data-on='1'] {
+  --nc: color-mix(in oklab, var(--c) 28%, var(--tick));
+  background: linear-gradient(to bottom, var(--c) 0 var(--x), var(--nc) var(--x) calc(100% - var(--x)), var(--c) calc(100% - var(--x)) 100%);
+}
 .wave span[data-on='head'] { background: var(--ink); }
 .wave[data-empty] span { background: var(--hairline-strong); }

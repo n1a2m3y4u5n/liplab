@@ -36,10 +36,17 @@
 .note { color: var(--ink-2); }
 .noise { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 4px var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--hairline); }
 .noiseHead { font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
-.noiseScale { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-md); }
-.noiseScale i { width: 36px; height: 1px; background: var(--ink-3); position: relative; }
-.noiseScale i::after { content: ''; position: absolute; right: -1px; top: -3px; border: 3.5px solid transparent; border-left: 5px solid var(--ink-3); border-right: 0; }
-.noiseScale small { font-size: var(--fs-xs); color: var(--ink-3); }
+.noiseRange { font-size: var(--fs-md); white-space: nowrap; }
+.noiseRange small { font-size: var(--fs-xs); color: var(--ink-3); }
+/* −10 … +20 dB, hard on the left; the dots sit on the line, start hollow and end filled */
+.ruler { grid-column: 1 / -1; display: grid; gap: 4px; padding: var(--s-2) 0 0; }
+.rulerTrack { position: relative; height: 18px; margin: 0 7px; border-bottom: 1px solid var(--hairline-strong); }
+.rulerTrack i { position: absolute; bottom: -1px; width: 1px; height: 6px; background: var(--hairline-strong); }
+.rulerTrack i[data-zero] { height: 10px; background: var(--ink-3); }
+.rulerSpan { position: absolute; bottom: -1.5px; height: 3px; border-radius: 2px; background: var(--ink); }
+.rulerFrom, .rulerTo { position: absolute; bottom: -7px; width: 13px; height: 13px; margin-left: -6.5px; border-radius: 50%; border: 2px solid var(--ink); background: var(--surface); }
+.rulerTo { background: var(--ink); }
+.rulerEnds { display: flex; justify-content: space-between; font-size: var(--fs-xs); color: var(--ink-3); }
 .noiseNote { grid-column: 1 / -1; font-size: var(--fs-sm); color: var(--ink-2); }
 .note b { color: var(--ink); font-weight: var(--fw-semibold); }
 
