@@ -1182,6 +1182,91 @@
     "title": "OkOut",
     "type": "object"
    },
+   "PracticeLogIn": {
+    "additionalProperties": false,
+    "properties": {
+     "sessions": {
+      "items": {
+       "$ref": "#/components/schemas/SessionLogIn"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Sessions",
+      "type": "array"
+     }
+    },
+    "required": [
+     "sessions"
+    ],
+    "title": "PracticeLogIn",
+    "type": "object"
+   },
+   "PracticeLogOut": {
+    "additionalProperties": false,
+    "properties": {
+     "conflict": {
+      "title": "Conflict",
+      "type": "integer"
+     },
+     "created": {
+      "title": "Created",
+      "type": "integer"
+     },
+     "duplicate": {
+      "title": "Duplicate",
+      "type": "integer"
+     },
+     "results": {
+      "items": {
+       "$ref": "#/components/schemas/SessionResult"
+      },
+      "title": "Results",
+      "type": "array"
+     }
+    },
+    "required": [
+     "results",
+     "created",
+     "duplicate",
+     "conflict"
+    ],
+    "title": "PracticeLogOut",
+    "type": "object"
+   },
+   "PracticeLogPage": {
+    "additionalProperties": false,
+    "properties": {
+     "hasMore": {
+      "title": "Hasmore",
+      "type": "boolean"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/SessionLogOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "nextCursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nextcursor"
+     }
+    },
+    "required": [
+     "items",
+     "nextCursor",
+     "hasMore"
+    ],
+    "title": "PracticeLogPage",
+    "type": "object"
+   },
    "RestoreIn": {
     "additionalProperties": false,
     "properties": {
@@ -1264,6 +1349,136 @@
     "title": "ReviewAnswerIn",
     "type": "object"
    },
+   "SessionLogIn": {
+    "additionalProperties": false,
+    "properties": {
+     "effort": {
+      "anyOf": [
+       {
+        "maximum": 5.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Effort"
+     },
+     "endedAt": {
+      "maximum": 100000000000000.0,
+      "minimum": 0.0,
+      "title": "Endedat",
+      "type": "integer"
+     },
+     "focus": {
+      "default": "",
+      "maxLength": 40,
+      "title": "Focus",
+      "type": "string"
+     },
+     "id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Id",
+      "type": "string"
+     },
+     "startedAt": {
+      "maximum": 100000000000000.0,
+      "minimum": 0.0,
+      "title": "Startedat",
+      "type": "integer"
+     },
+     "title": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+     },
+     "trials": {
+      "items": {
+       "$ref": "#/components/schemas/TrialIn"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Trials",
+      "type": "array"
+     },
+     "unit": {
+      "pattern": "^[a-z0-9:-]{1,32}$",
+      "title": "Unit",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "unit",
+     "title",
+     "startedAt",
+     "endedAt",
+     "trials"
+    ],
+    "title": "SessionLogIn",
+    "type": "object"
+   },
+   "SessionLogOut": {
+    "additionalProperties": false,
+    "properties": {
+     "effort": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Effort"
+     },
+     "endedAt": {
+      "title": "Endedat",
+      "type": "integer"
+     },
+     "focus": {
+      "title": "Focus",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "startedAt": {
+      "title": "Startedat",
+      "type": "integer"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "trials": {
+      "items": {
+       "$ref": "#/components/schemas/TrialOut"
+      },
+      "title": "Trials",
+      "type": "array"
+     },
+     "unit": {
+      "title": "Unit",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "unit",
+     "title",
+     "focus",
+     "startedAt",
+     "endedAt",
+     "effort",
+     "trials"
+    ],
+    "title": "SessionLogOut",
+    "type": "object"
+   },
    "SessionPage": {
     "additionalProperties": false,
     "properties": {
@@ -1291,6 +1506,30 @@
      "nextCursor"
     ],
     "title": "SessionPage",
+    "type": "object"
+   },
+   "SessionResult": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "created",
+       "duplicate",
+       "conflict"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "status"
+    ],
+    "title": "SessionResult",
     "type": "object"
    },
    "SessionStartIn": {
@@ -1596,6 +1835,172 @@
      "bandName"
     ],
     "title": "SoundCheckRecorded",
+    "type": "object"
+   },
+   "TrialIn": {
+    "additionalProperties": false,
+    "properties": {
+     "answer": {
+      "pattern": "^[가-힣]{1,4}$",
+      "title": "Answer",
+      "type": "string"
+     },
+     "at": {
+      "maximum": 100000000000000.0,
+      "minimum": 0.0,
+      "title": "At",
+      "type": "integer"
+     },
+     "contrast": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Contrast",
+      "type": "string"
+     },
+     "correct": {
+      "title": "Correct",
+      "type": "boolean"
+     },
+     "hinted": {
+      "title": "Hinted",
+      "type": "boolean"
+     },
+     "ms": {
+      "maximum": 600000.0,
+      "minimum": 0.0,
+      "title": "Ms",
+      "type": "integer"
+     },
+     "options": {
+      "items": {
+       "pattern": "^[가-힣]{1,4}$",
+       "type": "string"
+      },
+      "maxItems": 4,
+      "minItems": 2,
+      "title": "Options",
+      "type": "array"
+     },
+     "picked": {
+      "pattern": "^[가-힣]{1,4}$",
+      "title": "Picked",
+      "type": "string"
+     },
+     "retest": {
+      "title": "Retest",
+      "type": "boolean"
+     },
+     "snr": {
+      "anyOf": [
+       {
+        "maximum": 25.0,
+        "minimum": -10.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Snr"
+     },
+     "voice": {
+      "enum": [
+       "f1",
+       "m1",
+       "f2",
+       "m2",
+       "m3"
+      ],
+      "title": "Voice",
+      "type": "string"
+     }
+    },
+    "required": [
+     "at",
+     "contrast",
+     "options",
+     "answer",
+     "picked",
+     "correct",
+     "retest",
+     "hinted",
+     "ms",
+     "voice"
+    ],
+    "title": "TrialIn",
+    "type": "object"
+   },
+   "TrialOut": {
+    "additionalProperties": false,
+    "properties": {
+     "answer": {
+      "title": "Answer",
+      "type": "string"
+     },
+     "at": {
+      "title": "At",
+      "type": "integer"
+     },
+     "contrast": {
+      "title": "Contrast",
+      "type": "string"
+     },
+     "correct": {
+      "title": "Correct",
+      "type": "boolean"
+     },
+     "hinted": {
+      "title": "Hinted",
+      "type": "boolean"
+     },
+     "ms": {
+      "title": "Ms",
+      "type": "integer"
+     },
+     "options": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Options",
+      "type": "array"
+     },
+     "picked": {
+      "title": "Picked",
+      "type": "string"
+     },
+     "retest": {
+      "title": "Retest",
+      "type": "boolean"
+     },
+     "snr": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Snr"
+     },
+     "voice": {
+      "title": "Voice",
+      "type": "string"
+     }
+    },
+    "required": [
+     "at",
+     "contrast",
+     "options",
+     "answer",
+     "picked",
+     "correct",
+     "retest",
+     "hinted",
+     "ms",
+     "voice"
+    ],
+    "title": "TrialOut",
     "type": "object"
    },
    "UserOut": {
@@ -2449,9 +2854,134 @@
     ]
    }
   },
+  "/api/v1/learners/{learner_id}/practice-log": {
+   "get": {
+    "description": "Restore: sessions in the order the server received them (newest last). Pass ``nextCursor`` back as ``after``;\nkeep the last one to fetch only newer sessions next time.",
+    "operationId": "practice_log_list",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "after",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "After"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PracticeLogPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Log List",
+    "tags": [
+     "practice"
+    ]
+   },
+   "post": {
+    "description": "Back up finished on-device sessions (≤ 20 per call). Idempotent per session id: a resend of the same session is\n``duplicate``; the same id with different content is ``conflict`` and the stored copy is kept. The server keeps raw\ntrials only and derives mastery itself.",
+    "operationId": "practice_log_upload",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PracticeLogIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PracticeLogOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Log Upload",
+    "tags": [
+     "practice"
+    ]
+   }
+  },
   "/api/v1/learners/{learner_id}/progress": {
    "get": {
-    "description": "Skills (Elo θ, EWMA estimate, mastery), staircases and the recommended next stage (never locked).",
+    "description": "Skills (Elo θ, EWMA estimate, mastery), staircases and the recommended next stage (never locked).\n\n``phonemes`` is per-phoneme mastery the server recomputes from the synced on-device practice log (decision 0006),\nthe same numbers the web shows; ``practiceLog`` counts what it was computed from.",
     "operationId": "training_learner_progress",
     "parameters": [
      {

@@ -64,7 +64,9 @@ function devModel(): Plugin {
 
 export default defineConfig({
   plugins: [react(), devSound(), devModel()],
-  server: { host: '127.0.0.1', port: 5173 },
+  // DEV ONLY: same-origin /api → the local API (apps/api, `python dev.py`). The API already lives under /api/v1, so no
+  // rewrite; Origin and cookies pass through untouched (CSRF checks the page origin, 127.0.0.1:5173).
+  server: { host: '127.0.0.1', port: 5173, proxy: { '/api': { target: 'http://127.0.0.1:8000' } } },
   // three.js (lab/avatar only) gets its own vendor chunk with its own size budget (scripts/size-budget.mjs).
   build: { rollupOptions: { output: { manualChunks: (id) => (id.includes('/node_modules/three/') ? 'three' : undefined) } } },
 });

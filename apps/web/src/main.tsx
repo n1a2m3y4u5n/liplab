@@ -10,6 +10,10 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
+// Local-first backup of the practice log (decision 0006): idle until the learner signs in, then sends new sessions
+// and restores them on a fresh device. Its own chunk, so the entry bundle doesn't grow.
+void import('./state/sync').then((m) => m.startSync());
+
 // App-shell service worker: production web only (dev uses HMR; native shells serve bundled files).
 if (import.meta.env.PROD && !isNative && 'serviceWorker' in navigator) {
   const warm = () => {

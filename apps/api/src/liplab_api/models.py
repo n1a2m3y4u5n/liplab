@@ -9,6 +9,7 @@ from .modules.content.models import Item, ItemPhoneme, Phoneme
 from .modules.entitlements.models import EntitlementGrant, EntitlementWouldBlock, FeatureFlag
 from .modules.hearing.models import HearingProfile, SoundCheck
 from .modules.learners.models import LearnerProfile
+from .modules.practice.models import PracticeLogSession
 from .modules.privacy.models import Consent
 from .modules.review.models import SrsCard
 from .modules.training.models import Attempt, TrainingSession
@@ -34,6 +35,7 @@ __all__ = [
     "LearnerProfile",
     "LoginAttempt",
     "Phoneme",
+    "PracticeLogSession",
     "SkillEstimate",
     "SoundCheck",
     "SrsCard",
@@ -43,4 +45,6 @@ __all__ = [
 ]
 
 # Learner-scoped tables, deleted when a learner is deleted (children before parents).
-LEARNER_TABLES = (Attempt, TrainingSession, SrsCard, SkillEstimate, Staircase, Confusion, SoundCheck, HearingProfile)
+LEARNER_TABLES = (
+    Attempt, TrainingSession, PracticeLogSession, SrsCard, SkillEstimate, Staircase, Confusion, SoundCheck, HearingProfile,
+)

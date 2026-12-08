@@ -17,6 +17,7 @@ from ..auth.models import AuthSession, LoginAttempt, User
 from ..entitlements.models import EntitlementGrant, EntitlementWouldBlock
 from ..hearing.models import HearingProfile, SoundCheck
 from ..learners.models import LearnerProfile
+from ..practice.service import learner_rows, open_session
 from ..review.models import SrsCard
 from ..training.models import Attempt, TrainingSession
 from .models import Consent
@@ -109,6 +110,10 @@ async def export_user(db: AsyncSession, keys: KeyRing, user: User) -> dict[str, 
             "staircases": await rows(Staircase, Staircase.track_key),
             "confusions": await rows(Confusion, Confusion.target_unit),
             "srs_cards": await rows(SrsCard, SrsCard.card_key),
+            # On-device practice sessions backed up by sync, decrypted into the web SessionLog shape (re-importable).
+            "practice_log": [
+                {**_plain(r, skip={"payload_mac"}), "session": await open_session(keys, r)} for r in await learner_rows(db, lid)
+            ],
         })
     consents = (await db.execute(select(Consent).where(Consent.user_id == user.id).order_by(Consent.created_at))).scalars()
     grants = (await db.execute(select(EntitlementGrant).where(EntitlementGrant.user_id == user.id))).scalars()

@@ -20,6 +20,7 @@ from .modules.entitlements.router import router as entitlements_router
 from .modules.entitlements.service import seed_flags
 from .modules.hearing.router import router as hearing_router
 from .modules.learners.router import router as learners_router
+from .modules.practice.router import router as practice_router
 from .modules.privacy.router import router as privacy_router
 from .modules.review.router import router as review_router
 from .modules.speaking.router import analyze
@@ -85,6 +86,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.scoring_gate = ScoringGate(settings.scorer_workers, settings.scorer_queue)
     app.state.audit = AuditWriter(sessionmaker, settings.ip_hmac_key_bytes)
     app.state.session_locks = KeyedLocks()
+    app.state.practice_locks = KeyedLocks()  # one practice-log batch at a time per learner
     app.state.speaking_analyzer = analyze
     app.state.content = load_pack(settings.content_dir)
 
@@ -103,7 +105,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api = APIRouter(prefix=API_PREFIX)
     for router in (
         health_router, auth_router, learners_router, hearing_router, content_router, training_router, review_router,
-        speaking_router, entitlements_router, privacy_router,
+        speaking_router, entitlements_router, privacy_router, practice_router,
     ):
         api.include_router(router)
     app.include_router(api)

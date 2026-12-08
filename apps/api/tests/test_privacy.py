@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import time
 import uuid
 from datetime import timedelta
 
@@ -20,6 +21,13 @@ def _seed(u: User) -> str:
     cur = u.get(f"/learners/{lid}/sessions/{s['id']}/next").json()
     u.post(f"/learners/{lid}/sessions/{s['id']}/attempts",
            {"clientAttemptId": "export-0001", "itemKey": cur["itemKey"], "response": cur["options"][0]})
+    start = int(time.time() * 1000) - 3_600_000
+    trial = {"at": start + 5_000, "contrast": "ㅅ·ㅈ", "options": ["사", "자"], "answer": "자", "picked": "사", "correct": False,
+             "retest": False, "hinted": False, "ms": 1200, "voice": "m1", "snr": 6.5}
+    r = u.post(f"/learners/{lid}/practice-log", {"sessions": [
+        {"id": "dev-1", "unit": "s-j-ch", "title": "첫소리 ㅅ · ㅈ 구별", "focus": "ㅅ·ㅈ", "startedAt": start,
+         "endedAt": start + 60_000, "effort": 2, "trials": [trial]}]})
+    assert r.status_code == 200 and r.json()["created"] == 1, r.text
     return lid
 
 
@@ -34,6 +42,9 @@ def test_export_contains_everything_decrypted(h: Harness, user: User) -> None:
     assert learner["hearing_profiles"][-1]["profile"]["label"] == "내 보청기"
     assert learner["sound_checks"][0]["result"]["detected"] == 5
     assert len(learner["attempts"]) == 1 and learner["training_sessions"]
+    (log,) = learner["practice_log"]  # the on-device log backed up by sync, decrypted
+    assert log["client_id"] == "dev-1" and log["session"]["effort"] == 2
+    assert log["session"]["trials"][0]["picked"] == "사" and log["session"]["trials"][0]["snr"] == 6.5
     assert {c["kind"] for c in data["consents"]} >= {"terms", "privacy", "health_data"}
     for s in data["auth_sessions"]:
         assert "token_hash" not in s and "csrf_secret" not in s
@@ -82,7 +93,8 @@ def test_purge_job_shreds_keys(h: Harness, user: User) -> None:
     uid = uuid.UUID(user.user_id).hex
     for table, col in (("users", "id"), ("learner_profiles", "owner_user_id"), ("auth_sessions", "user_id"), ("consents", "user_id")):
         assert h.sql(f"SELECT count(*) FROM {table} WHERE {col} = ?", (uid,))[0][0] == 0, table
-    for table in ("hearing_profiles", "sound_checks", "attempts", "training_sessions", "skill_estimates", "staircases"):
+    for table in ("hearing_profiles", "sound_checks", "attempts", "training_sessions", "skill_estimates", "staircases",
+                  "practice_log_sessions"):
         assert h.sql(f"SELECT count(*) FROM {table}")[0][0] == 0, table
     live = h.sql("SELECT owner_type FROM key_ring WHERE dek_wrapped IS NOT NULL")
     assert sorted(live) == [("learner",), ("user",)]  # only the other account's keys remain

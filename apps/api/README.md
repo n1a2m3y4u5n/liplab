@@ -41,6 +41,7 @@ py -3.12 -m venv .venv
 | `test_speaking.py` | WAV 검증(RIFF·16 kHz 모노·1 MB·15 s·잘림), 415/413, 사용자 한도, 503 |
 | `test_entitlements.py` | 베타 전부 열림, '막혔을' 횟수, 베이직 제한, 유료 부여, 베타 종료 유예, 항상 무료 경로에 이용권 의존성 없음 |
 | `test_privacy.py` | JSON 내보내기, 재인증 삭제·유예·복구, 정리 작업(키 파기), 감사 로그 해시 사슬 위조 검출 |
+| `test_practice_log.py` | 연습 기록 동기화(결정 0006): 왕복, created·duplicate·conflict, 422 필드 경로(값 미노출) 40여 경우, 경계값, 커서 페이지, 남의 학습자 404·보호자, 요청·세션 수 한도, 본문 상한(선언·스트림), CSRF, 저장 암호화·감사 로그(개수만), 내보내기·삭제, 서버 숙달 = 웹 벡터(독화 세션 제외) |
 | `test_engine_vectors.py` · `test_engine_anchors.py` · `test_engine_simulation.py` | 공유 벡터 재현, 손계산 값, 가상 청취자(확인 시드 1) |
 | `test_migrations.py` · `test_openapi.py` · `test_headers.py` · `test_devkeys.py` | 마이그레이션 = 모델, openapi.json 최신, 보안 헤더·CORS·운영 문서 닫힘·운영 키 거부, 개발 키 생성 |
 
@@ -50,6 +51,8 @@ py -3.12 -m venv .venv
 |---|---|
 | `.venv\Scripts\python scripts\export_openapi.py` | `openapi.json` 재생성(시험이 최신인지 검사) |
 | `.venv\Scripts\python scripts\gen_engine_vectors.py` | `packages/content/engine-vectors/*.json` 재생성(엔진 동작을 일부러 바꿀 때만, `ENGINE_VERSION`도 올림) |
+| `node _tools/sync/gen-practice-vectors.mjs` (저장소 루트, `_tools/`는 gitignore라 로컬 전용) | `tests/fixtures/practice_mastery_vectors.json` 재생성: 웹 `practice.ts`의 `phonemeMastery`를 직접 실행한 결과(웹 숙달 규칙을 일부러 바꿀 때만) |
+| `node _tools/sync/e2e-sync.mjs` (저장소 루트) | Vite(5173, `/api` 프록시)와 이 API를 띄운 상태에서 가입 → 자동 백업 → 새 브라우저 로그인 → 복원 확인 |
 | `.venv\Scripts\python scripts\rotate_kek.py` | `LIPLAB_KEK_V2` 추가 + `LIPLAB_KEK_ACTIVE=v2` 뒤 실행: DEK만 다시 감쌈, 감사 로그 기록 |
 | `$env:PYTHONPATH="src"; .venv\Scripts\python -m liplab_api.jobs` | 때가 된 작업 실행(유예 끝난 계정 정리) |
 
@@ -71,13 +74,14 @@ src/liplab_api/
     hearing         청력 프로필(암호화·버전), 소리 체크, 밴드
     content         콘텐츠 팩 적재·검증·DB 반영
     training        세션 계획·다음 문항·시도(서버 채점)·마치기·진척
+    practice        기기 연습 기록 백업(추가 전용·멱등, 시행 묶음 암호화), 복원 페이지, 받은 시행으로 숙달 재계산(derive.py = 웹 practice.ts)
     adaptive        engine/(elo, select, staircase, ladder, mastery, fatigue, bands, review) + 저장(능력·계단·혼동)
     review          FSRS 카드·복습
     speaking        녹음 검증·수준 측정(채점기는 M7)
     entitlements    키·플랜, beta_all_free, require_entitlement, 막혔을 횟수, 베타 종료
     privacy         동의, 내보내기, 삭제·정리
   jobs/             작업 테이블, 실행기(account.purge)
-alembic/            마이그레이션(0001 초기 스키마)
+alembic/            마이그레이션(0001 초기 스키마, 0002 연습 기록 동기화)
 ```
 
 콘텐츠: `packages/content/items/listening-core.v0.json`(ㅅ/ㅈ/ㅊ, ㅅ/ㅆ/ㅉ, 모음 3묶음, 문항 47개, 음소·밴드 태그). 엔진 벡터: `packages/content/engine-vectors/`.
@@ -107,6 +111,7 @@ alembic/            마이그레이션(0001 초기 스키마)
 | training | POST | `/learners/{learner_id}/sessions/{session_id}/attempts` | `training_sessions_attempt` |
 | training | POST | `/learners/{learner_id}/sessions/{session_id}/finish` | `training_sessions_finish` |
 | training | GET | `/learners/{learner_id}/progress` | `training_learner_progress` |
+| practice | GET · POST | `/learners/{learner_id}/practice-log` | `practice_log_list` · `practice_log_upload` |
 | review | GET | `/learners/{learner_id}/review/due` | `review_due` |
 | review | POST | `/learners/{learner_id}/review/answer` | `review_answer` |
 | speaking | POST | `/learners/{learner_id}/speaking/check` (`audio/wav`) | `speaking_check` |
@@ -121,6 +126,8 @@ alembic/            마이그레이션(0001 초기 스키마)
 
 - **밴드**: §5.6의 A–D 대신 0–4를 쓴다. 웹(`profile.ts`)과 02 문서가 0–4이고, 시작점 표는 4·3→A, 2→B, 1→C, 0→D로 대응했다.
 - **멱등성**: 일반 `Idempotency-Key`·`events:batch` 대신 시도마다 `clientAttemptId`(학습자 단위 유일)로 멱등 처리한다. 지금 쓰기 중 재시도가 위험한 곳이 시도·복습뿐이다.
+- **연습 기록**: 웹 세션은 기기에서 문항을 내고 채점한다. 서버 채점 경로는 그대로 두고, 끝난 세션의 원시 시행을 `practice-log`로 백업한다. 멱등 키는 기기의 세션 id이고, 같은 id에 다른 내용이 오면 `conflict`로 알리고 서버 사본을 지킨다. `progress.phonemes`는 받은 시행으로 서버가 다시 계산한다(결정 0006).
+  한도: `practice.sync` 사용자 30회 / 6초에 1회, `practice.sync.sessions` 하루 1000세션(요청마다 세션 수만큼 차감), 그 위에 `api.write`.
 - **내보내기**: 작업 + ZIP + 24시간 링크 대신 즉시 JSON 응답(사용자당 하루 2회). 서버에 남는 파일이 없어 따로 암호화할 사본도 없다.
 - **이용권 저장**: 06 문서의 `entitlement_grants` + `feature_flags` + `entitlement_would_block` 구조를 그대로 쓴다.
 - **엔진 벡터 위치**: `packages/engine/spec` 대신 `packages/content/engine-vectors`(작업 지시).
@@ -131,6 +138,8 @@ alembic/            마이그레이션(0001 초기 스키마)
 
 ## 알려진 문제 (다음에 할 일)
 
+- **스트림 본문 상한**: `EdgeMiddleware`는 선언된 `Content-Length`만 검사한다. 라우트에 `max_body_size`가 없는 경로는 길이를 밝히지 않은(chunked) 본문을 끝까지 받는다. `practice-log`는 라우트 상한이 있고, 말하기는 본문을 끝까지 받은 뒤에 길이를 검사한다. 실제 바이트 수로도 끊는 공통 상한이 미들웨어에 필요하다.
+- **연습 기록 커서**: UUIDv7 행 id를 받은 순서 커서로 쓴다. 단일 프로세스와 학습자별 잠금 덕분에 순서가 지켜진다. 여러 인스턴스로 늘리면 수신 순번 열이나 DB 시퀀스로 바꿔야 한다.
 - **숙달 판정의 거짓 숙달이 높다.** §5.4 규칙(EWMA ≥ 85, 8문항, 화자 2명)을 그대로 옮겼는데, 탐색 시뮬레이션(시드 0, 2,000명, 60문항, 매 문항 판정)에서
   참 정답률 0.70인 학습자의 59%, 0.60의 20%가 숙달로 판정됐다(§5.8 기준 7% 이하). 신뢰 하한(예: 최근 N문항 Wilson 하한 ≥ 0.85)이나 연속 k회 유지 같은
   대안을 사전등록 시뮬레이션으로 비교해 정해야 한다.

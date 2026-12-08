@@ -13,6 +13,7 @@ from ..adaptive.engine.mastery import STAGE_UNLOCK
 from ..adaptive.models import Staircase
 from ..learners.models import LearnerProfile
 from ..learners.service import require_learner
+from ..practice.service import derived_progress
 from .models import TrainingSession
 from .schemas import AttemptIn, FinishIn, SessionOut, SessionPage, SessionStartIn
 from .service import ensure_current, finish_session, load_session, present, record_attempt, start_session
@@ -117,7 +118,10 @@ async def sessions_finish(
 async def learner_progress(
     learner: LearnerProfile = Depends(require_learner("training")), ctx: Ctx = Depends(get_ctx)
 ) -> dict[str, Any]:
-    """Skills (Elo θ, EWMA estimate, mastery), staircases and the recommended next stage (never locked)."""
+    """Skills (Elo θ, EWMA estimate, mastery), staircases and the recommended next stage (never locked).
+
+    ``phonemes`` is per-phoneme mastery the server recomputes from the synced on-device practice log (decision 0006),
+    the same numbers the web shows; ``practiceLog`` counts what it was computed from."""
     skills = list((await store.skills_for(ctx.db, learner.id)).values())
     tracks = (await ctx.db.execute(select(Staircase).where(Staircase.learner_id == learner.id))).scalars().all()
     stages: dict[str, Any] = {}
@@ -131,4 +135,5 @@ async def learner_progress(
         "skills": [store.skill_out(s) for s in sorted(skills, key=lambda s: s.skill_key)],
         "staircases": [store.track_out(t) for t in sorted(tracks, key=lambda t: t.track_key)],
         "stages": stages,
+        **await derived_progress(ctx, learner.id),
     }

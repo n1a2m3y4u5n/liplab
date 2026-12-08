@@ -16,6 +16,7 @@ API_ROOT = Path(__file__).resolve().parents[2]  # apps/api
 REPO_ROOT = API_ROOT.parents[1]
 DEFAULT_ENV_FILE = API_ROOT / ".env"
 PLACEHOLDER_MARKERS = ("change-me", "placeholder", "replace-me")
+MAX_BODY_BYTES = 2 * 1024 * 1024  # declared length: EdgeMiddleware; streamed bytes: route max_body_size where set
 
 
 class RateRule(BaseModel):
@@ -35,6 +36,10 @@ DEFAULT_RATE_RULES: dict[str, RateRule] = {
     "speaking.score": RateRule(burst=10, per_sec=1 / 6),
     "speaking.score.day": RateRule(burst=300, per_sec=300 / 86400),
     "privacy.export": RateRule(burst=2, per_sec=2 / 86400),
+    # Practice-log sync (decision 0006): requests per user, and sessions per user (cost = batch size) so a cold backlog
+    # of ~1,000 sessions goes up at once but a client cannot grow storage faster than ~1,000 sessions a day.
+    "practice.sync": RateRule(burst=30, per_sec=1 / 6),
+    "practice.sync.sessions": RateRule(burst=1000, per_sec=1000 / 86400),
 }
 
 
@@ -67,7 +72,7 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://127.0.0.1:5173", "http://localhost:5173"]
     same_origins: list[str] = ["http://127.0.0.1:8000", "http://localhost:8000"]
     trusted_ip_header: str | None = None  # e.g. "fly-client-ip" behind a trusted proxy; never X-Forwarded-For
-    max_body_bytes: int = 2 * 1024 * 1024
+    max_body_bytes: int = MAX_BODY_BYTES
 
     # Sessions (§6.1)
     cookie_secure: bool = True
