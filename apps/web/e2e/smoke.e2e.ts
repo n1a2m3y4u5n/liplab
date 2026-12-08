@@ -39,8 +39,6 @@ for (const [path, heading] of ROUTES) {
       }
       return { overflow: document.documentElement.scrollWidth - W, culprits: culprits.slice(0, 8) };
     });
-    expect(report.overflow, `horizontal overflow px; culprits:
-${report.culprits.join('
-')}`).toBeLessThanOrEqual(0);
+    expect(report.overflow, `horizontal overflow px; culprits: ${report.culprits.join(' | ')}`).toBeLessThanOrEqual(0);
   });
 }
