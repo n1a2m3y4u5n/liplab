@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router';
 import { CardsThree, ChartScatter, House, Waveform } from '@phosphor-icons/react';
 import { Logo } from './Logo';
+import { useProfile } from '../state/profile';
 import css from './AppShell.module.css';
 
 const NAV = [
@@ -11,6 +12,8 @@ const NAV = [
 ];
 
 export function AppShell() {
+  const label = useProfile((p) => p.label);
+  const initial = label?.trim()[0] ?? '나';
   return (
     <div className={css.shell}>
       <a className={css.skip} href="#main">본문으로 건너뛰기</a>
@@ -30,8 +33,8 @@ export function AppShell() {
         </nav>
         <div className={css.sideFoot}>
           <NavLink to="/me" className={css.me}>
-            <span className={css.avatar} aria-hidden>지</span>
-            <span className={css.meText}><b>지은</b><small>베타 · 모든 기능 무료</small></span>
+            <span className={css.avatar} aria-hidden>{initial}</span>
+            <span className={css.meText}><b>{label ?? '나'}</b><small>베타 · 모든 기능 무료</small></span>
           </NavLink>
         </div>
       </aside>
@@ -39,7 +42,7 @@ export function AppShell() {
       <header className={css.top}>
         <Logo height={22} />
         <NavLink to="/me" className={css.meBtn} aria-label="나: 프로필과 설정">
-          <span className={css.avatar} aria-hidden>지</span>
+          <span className={css.avatar} aria-hidden>{initial}</span>
         </NavLink>
       </header>
 

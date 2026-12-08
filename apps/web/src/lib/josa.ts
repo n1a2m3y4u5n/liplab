@@ -1,0 +1,10 @@
+/**
+ * Korean particle after a word: 을/를, 이/가, 은/는, 과/와. Picks by whether the last sound has a final
+ * consonant. Bare jamo are read by name: consonants (시옷, 지읒…) end in a final consonant, vowels (아, 이…) don't.
+ */
+export function josa(word: string, withFinal: string, withoutFinal: string): string {
+  const code = word.trim().slice(-1).charCodeAt(0);
+  if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 ? withFinal : withoutFinal;
+  if (code >= 0x3131 && code <= 0x314e) return withFinal; // ㄱ..ㅎ
+  return withoutFinal; // ㅏ..ㅣ, digits, latin
+}

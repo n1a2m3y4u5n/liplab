@@ -35,6 +35,7 @@
   --correct: #0fa372;
   --correct-ink: #08734f;
   --correct-tint: #dcf5eb;
+  --on-correct: #ffffff;      /* text on a --correct-ink fill */
   --retry: #f1ece2;          /* "다시" is calm, not alarm */
   --retry-ink: var(--ink);
   --focus: var(--iris-ink);
@@ -101,7 +102,7 @@
     --saffron: #f6b73a; --saffron-ink: #f6c766; --saffron-tint: #352a12;
     --iris: #8a74ff; --iris-ink: #a594ff; --iris-tint: #25204a; --iris-soft: #4b3fa0;
     --action: #7d66ff; --action-hover: #8f7bff; --action-press: #6a52f0; --on-action: #0d0b1a;
-    --correct: #2cc08c; --correct-ink: #5fd8aa; --correct-tint: #12301f;
+    --correct: #2cc08c; --correct-ink: #5fd8aa; --correct-tint: #12301f; --on-correct: #0d0b1a;
     --retry: #24222c; --focus: #a594ff;
     --doka-body: #7d63ff; --doka-shade: #5a40e6; --doka-ink: #120f24;
     --shadow-float: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.45);
@@ -116,7 +117,7 @@
   --saffron: #f6b73a; --saffron-ink: #f6c766; --saffron-tint: #352a12;
   --iris: #8a74ff; --iris-ink: #a594ff; --iris-tint: #25204a; --iris-soft: #4b3fa0;
   --action: #7d66ff; --action-hover: #8f7bff; --action-press: #6a52f0; --on-action: #0d0b1a;
-  --correct: #2cc08c; --correct-ink: #5fd8aa; --correct-tint: #12301f;
+  --correct: #2cc08c; --correct-ink: #5fd8aa; --correct-tint: #12301f; --on-correct: #0d0b1a;
   --retry: #24222c; --focus: #a594ff;
   --doka-body: #7d63ff; --doka-shade: #5a40e6; --doka-ink: #120f24;
   --shadow-float: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.45);

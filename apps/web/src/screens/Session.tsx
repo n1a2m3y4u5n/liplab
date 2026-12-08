@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useCalm } from '../components/ui/useCalm';
+import { contrastPoint, practiceActions, practiceStore } from '../state/practice';
+import { profileStore } from '../state/profile';
+import { todayPlan } from '../session/plan';
+import { buildDeck, deckSeed } from '../session/deck';
+import { josa } from '../lib/josa';
 import { ArrowClockwise, ArrowRight, Ear, Play, SpeakerHigh, X } from '@phosphor-icons/react';
 import { Doka, type DokaState } from '../components/Doka';
 import { Waveform } from '../components/Waveform';
@@ -9,16 +15,26 @@ import { clipUrl, useSession, type Item } from '../session/useSession';
 import css from './Session.module.css';
 
 const LIP_HINT: Record<string, string> = {
+  ㅏ: '입을 위아래로 크게 벌려요. 혀는 아래에 편하게 둬요.',
+  ㅣ: '입술을 옆으로 당기고 이가 거의 닫혀요.',
+  ㅜ: '입술을 동그랗게 앞으로 내밀어요. ㅗ보다 더 작게 모아요.',
+  ㅗ: '입술을 동그랗게 모으되 ㅜ보다 조금 더 벌려요.',
   ㅅ: '이가 살짝 보이고, 입술은 편하게 둬요. 바람이 이 사이로 길게 새요.',
   ㅆ: 'ㅅ과 같은 모양이지만 더 힘을 주고 짧게 터뜨려요.',
   ㅈ: '혀끝이 잇몸에 닿았다 떨어져요. 입술이 아주 조금 앞으로 나와요.',
   ㅉ: 'ㅈ 모양에서 목에 힘을 주고 바람 없이 단단하게요.',
   ㅊ: 'ㅈ과 같은 모양인데, 떨어질 때 바람이 세게 나와요.',
-};
-const initial = (syl: string) => {
-  const code = syl.charCodeAt(0) - 0xac00;
-  const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
-  return code >= 0 && code < 11172 ? CHO[Math.floor(code / 588)] : syl;
+  ㅂ: '두 입술이 닫혔다가 열려요.',
+  ㅍ: 'ㅂ처럼 입술이 닫혔다 열리는데, 열릴 때 바람이 세게 나와요.',
+  ㄷ: '혀끝이 윗잇몸에 닿았다 떨어져요. 입술로는 잘 안 보여요.',
+  ㅌ: 'ㄷ과 같은 자리인데 떨어질 때 바람이 세게 나와요.',
+  ㄱ: '혀 뒤쪽이 올라가요. 입 밖으로는 거의 안 보여요.',
+  ㄲ: 'ㄱ 자리에서 목에 힘을 주고 짧게요.',
+  ㅋ: 'ㄱ 자리에서 바람이 세게 나와요.',
+  ㄴ: '혀끝이 윗잇몸에 붙은 채로 코로 소리가 울려요.',
+  ㄹ: '혀끝이 윗잇몸에 가볍게 닿아요. 코 울림이 없어요.',
+  ㅁ: '두 입술이 닫힌 채로 코로 소리가 울려요. 입술이 붙어 있는 게 보여요.',
+  ㅇ: '입술은 열려 있고 혀 뒤쪽이 올라가 코로 울려요.',
 };
 
 type Clip = { buf: AudioBuffer; env: number[] };
@@ -37,16 +53,6 @@ function useClip(text: string | undefined, voice: Item['voice'] | undefined) {
   return clip;
 }
 
-function Ticks({ total, index, retests }: { total: number; index: number; retests: Set<number> }) {
-  return (
-    <div className={css.ticks} role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={index} aria-label="진행">
-      {Array.from({ length: total }, (_, i) => (
-        <i key={i} data-s={i < index ? 'done' : i === index ? 'now' : 'next'} data-retest={retests.has(i) || undefined} />
-      ))}
-    </div>
-  );
-}
-
 function CheckMark() {
   return (
     <svg viewBox="0 0 24 24" className={css.check} aria-hidden>
@@ -59,10 +65,36 @@ function CheckMark() {
   );
 }
 
+/** The plan is fixed when the screen opens, so recording the finished session can't reshuffle the deck. */
+function useTodayDeck() {
+  return useState(() => {
+    const sessions = practiceStore.get().sessions;
+    const plan = todayPlan(profileStore.get(), sessions);
+    return { plan, deck: buildDeck(plan, sessions, deckSeed(Date.now(), sessions)) };
+  })[0];
+}
+
+function Ticks({ deck, index }: { deck: { seg: string; retest?: boolean }[]; index: number }) {
+  return (
+    <div className={css.ticks} role="progressbar" aria-valuemin={0} aria-valuemax={deck.length} aria-valuenow={index} aria-label="진행">
+      {deck.map((d, i) => (
+        <i
+          key={i}
+          data-s={i < index ? 'done' : i === index ? 'now' : 'next'}
+          data-retest={d.retest || undefined}
+          data-seg={d.seg}
+          data-break={(i > 0 && deck[i - 1]!.seg !== d.seg && (d.seg === 'close' || deck[i - 1]!.seg === 'warm')) || undefined}
+        />
+      ))}
+    </div>
+  );
+}
+
 export function Session() {
-  const s = useSession(12);
+  const { plan, deck } = useTodayDeck();
+  const s = useSession(deck);
   const nav = useNavigate();
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const [rate, setRate] = useState<1 | 0.8>(1);
   const [pb, setPb] = useState<Playback | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -76,7 +108,22 @@ export function Session() {
   const pickedClip = useClip(s.phase === 'answered-retry' ? s.picked ?? undefined : undefined, item?.voice);
 
   useEffect(() => { setPlays(0); setPanel('none'); setPb(null); setCmp({ a: null, b: null, on: null }); }, [item?.key]);
-  useEffect(() => { if (s.done) nav('/session/demo/done', { state: { stats: s.stats, outcomes: s.outcomes }, viewTransition: true }); }, [s.done, nav, s.stats, s.outcomes]);
+  useEffect(() => {
+    if (!s.done) return;
+    // the finished session goes into the local practice log first; Done reads it back by id (survives reload)
+    const id = `s${s.startedAt.toString(36)}`;
+    practiceActions.record({
+      id,
+      unit: plan.step.id,
+      title: plan.step.title,
+      focus: plan.step.focus,
+      startedAt: s.startedAt,
+      endedAt: Date.now(),
+      effort: null,
+      trials: s.outcomes.map((o) => ({ at: o.at, contrast: o.contrast, options: o.options, answer: o.answer, picked: o.picked, correct: o.picked === o.answer, retest: o.retest, hinted: o.hinted, ms: Math.round(o.ms), voice: o.voice })),
+    });
+    nav('/session/today/done', { state: { logId: id }, viewTransition: true, replace: true });
+  }, [s.done, nav, s.outcomes, s.startedAt, plan]);
 
   const playTarget = useCallback(async () => {
     if (!clip) return;
@@ -128,30 +175,32 @@ export function Session() {
 
   if (!item) return null;
 
-  const retests = new Set(s.deck.map((d, i) => (d.retest ? i : -1)).filter((i) => i >= 0));
+  const band = plan.step.freq;
   const doka: DokaState = playing || cmp.on ? 'listening' : s.phase === 'answered-correct' ? 'correct' : s.phase === 'answered-retry' ? 'retry' : plays > 0 ? 'watching' : 'idle';
-  const target = initial(item.answer);
-  const pickedInitial = s.picked ? initial(s.picked) : '';
+  const point = contrastPoint(item.answer, item.options);
+  const target = point?.pos === '음절 수' ? '' : point?.jamo ?? '';
+  const pickedPoint = s.picked ? contrastPoint(s.picked, item.options) : null;
+  const pickedJamo = pickedPoint?.pos === '음절 수' ? '' : pickedPoint?.jamo ?? '';
 
   return (
     <div className={css.page} data-sheet={s.phase !== 'ready' || undefined}>
       <header className={css.top}>
         <Link to="/" className={css.close} aria-label="연습 그만하기 (지금까지 한 건 저장돼요)"><X size={24} weight="bold" /></Link>
-        <Ticks total={s.total} index={s.index} retests={retests} />
+        <Ticks deck={s.deck} index={s.index} />
         <span className={`${css.counter} mono`}>{s.index + 1}<i>/</i>{s.total}</span>
       </header>
 
       <main className={css.main}>
         <section className={css.stage}>
           <div className={css.prompt}>
-            {item.retest ? <span className={css.badge}><ArrowClockwise size={16} weight="bold" aria-hidden />다시 들어 봐요 · 소리만</span> : <span className={css.contrast}>{item.contrast} 구별</span>}
+            {item.retest && <span className={css.badge}><ArrowClockwise size={16} weight="bold" aria-hidden />다시 들어 봐요 · 소리만</span>}
             <h1>들리는 소리를 골라 주세요</h1>
           </div>
 
           <div className={`${css.pad} sq`} data-playing={playing || undefined}>
-            <div className={css.dokaSpot}><Doka state={doka} size={64} band="high" /></div>
+            <div className={css.dokaSpot}><Doka state={doka} size={64} band={band} /></div>
             <div className={css.waveWrap}>
-              <Waveform env={s.phase === 'ready' && plays === 0 ? null : clip?.env ?? null} playback={pb} band="high" height={84} label="지금 들은 소리의 모양" />
+              <Waveform env={s.phase === 'ready' && plays === 0 ? null : clip?.env ?? null} playback={pb} band={band} height={84} label="지금 들은 소리의 모양" />
             </div>
             <div className={css.padControls}>
               <motion.button
@@ -168,8 +217,8 @@ export function Session() {
               </motion.button>
               <div className={css.rate} role="radiogroup" aria-label="빠르기">
                 {([1, 0.8] as const).map((r) => (
-                  <button key={r} type="button" role="radio" aria-checked={rate === r} onClick={() => setRate(r)} className="mono">
-                    {r === 1 ? '1×' : '0.8×'}
+                  <button key={r} type="button" role="radio" aria-checked={rate === r} onClick={() => setRate(r)}>
+                    {r === 1 ? '보통' : '천천히'}<small className="mono">{r === 1 ? '1×' : '0.8×'}</small>
                   </button>
                 ))}
               </div>
@@ -228,7 +277,7 @@ export function Session() {
             {s.phase === 'answered-correct' ? (
               <div className={css.sheetBody}>
                 <p className={css.sheetTitle}>맞았어요. <b>‘{item.answer}’</b>예요.</p>
-                <p className={css.sheetSub}>{item.retest ? '소리만으로 다시 알아들었어요.' : `첫소리 ${target}을 들었어요.`}</p>
+                <p className={css.sheetSub}>{item.retest ? '소리만으로 다시 알아들었어요.' : point?.pos === '음절 수' ? `${point.jamo}을 들었어요.` : point ? `${point.pos} ${point.jamo}${josa(point.jamo, '을', '를')} 들었어요.` : '잘 들었어요.'}</p>
               </div>
             ) : (
               <div className={css.sheetBody}>
@@ -242,15 +291,19 @@ export function Session() {
                         <div key={k} className={`${css.cmpCard} sq`} data-on={cmp.on === k || undefined} data-k={k}>
                           <span className={css.cmpSyl}>{k === 'a' ? item.answer : s.picked}</span>
                           <span className={css.cmpTag}>{k === 'a' ? '정답' : '고른 답'}</span>
-                          <Waveform env={(k === 'a' ? clip : pickedClip)?.env ?? null} playback={cmp[k]} band={k === 'a' ? 'high' : 'mid'} height={44} />
+                          <Waveform env={(k === 'a' ? clip : pickedClip)?.env ?? null} playback={cmp[k]} band={band} height={44} />
                         </div>
                       ))}
                     </motion.div>
                   )}
                   {panel === 'lips' && (
                     <motion.div className={css.lips} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
-                      <p><b className={css.jamo}>{target}</b>{LIP_HINT[target] ?? '입 모양으로는 구별이 어려운 소리예요. 앞뒤 말과 소리로 알아요.'}</p>
-                      {pickedInitial && pickedInitial !== target && <p><b className={css.jamo}>{pickedInitial}</b>{LIP_HINT[pickedInitial] ?? ''}</p>}
+                      {target ? (
+                        <p><b className={css.jamo}>{target}</b>{LIP_HINT[target] ?? '입 모양으로는 구별이 어려운 소리예요. 앞뒤 말과 소리로 알아요.'}</p>
+                      ) : (
+                        <p>소리가 몇 번 나는지 입이 열리고 닫히는 횟수로 세어 보세요. ‘{item.answer}’는 {item.answer.length}번이에요.</p>
+                      )}
+                      {pickedJamo && pickedJamo !== target && LIP_HINT[pickedJamo] && <p><b className={css.jamo}>{pickedJamo}</b>{LIP_HINT[pickedJamo]}</p>}
                       <small>3D 입모양은 언어재활사 검수 뒤에 열려요.</small>
                     </motion.div>
                   )}

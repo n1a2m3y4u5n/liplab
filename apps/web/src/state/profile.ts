@@ -84,3 +84,18 @@ export function estimateBand(p: Profile): Band {
   // (isStreamRoute) the processor's noise reduction distorts speech-in-noise, so it is shown as 참고용 only.
   return Math.min(fromCheck, prior) as Band;
 }
+
+/**
+ * The line drawn on the sound map: better ear per frequency (dB HL, clamped 0–80), or undefined with < 2 points.
+ * Pure twin of `betterEar` in components/onboarding/AudiogramEditor so screens outside onboarding don't pull that chunk.
+ */
+export function hearingLine(points: Profile['audiogram']): { hz: number; db: number }[] | undefined {
+  if (!points) return undefined;
+  const out = points
+    .map((p) => {
+      const vals = [p.left, p.right].filter((v): v is number => v !== undefined);
+      return vals.length ? { hz: p.hz, db: Math.max(0, Math.min(80, Math.min(...vals))) } : null;
+    })
+    .filter((p): p is { hz: number; db: number } => !!p);
+  return out.length >= 2 ? out : undefined;
+}
