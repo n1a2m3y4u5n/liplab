@@ -1,0 +1,262 @@
+{
+ "engine": "review",
+ "engineVersion": "py-1",
+ "spec": "05-architecture §5.7",
+ "description": "grade: first-try wrong → Again(1); correct with ≥ 2 replays or rt > 2× personal median → Hard(2); else Good(3). Schedules are py-fsrs 6 defaults with desired retention 0.9, maximum interval 60 days, fuzzing off, learning steps 1m/10m, relearning 10m.",
+ "tolerance": 1e-09,
+ "scheduler": {
+  "desiredRetention": 0.9,
+  "maximumIntervalDays": 60,
+  "fuzzing": false
+ },
+ "grade": [
+  {
+   "correct": false,
+   "replays": 0,
+   "rtMs": 900,
+   "medianRtMs": 1000,
+   "expected": 1
+  },
+  {
+   "correct": true,
+   "replays": 2,
+   "rtMs": 900,
+   "medianRtMs": 1000,
+   "expected": 2
+  },
+  {
+   "correct": true,
+   "replays": 1,
+   "rtMs": 2001,
+   "medianRtMs": 1000,
+   "expected": 2
+  },
+  {
+   "correct": true,
+   "replays": 1,
+   "rtMs": 2000,
+   "medianRtMs": 1000,
+   "expected": 3
+  },
+  {
+   "correct": true,
+   "replays": 0,
+   "rtMs": 5000,
+   "medianRtMs": null,
+   "expected": 3
+  },
+  {
+   "correct": true,
+   "replays": 0,
+   "rtMs": null,
+   "medianRtMs": 1000,
+   "expected": 3
+  },
+  {
+   "correct": true,
+   "replays": 0,
+   "rtMs": 800,
+   "medianRtMs": 1000,
+   "expected": 3
+  }
+ ],
+ "fsrsSequences": [
+  {
+   "name": "again-then-goods",
+   "events": [
+    {
+     "rating": 1,
+     "at": "2026-12-01T00:00:00+00:00"
+    },
+    {
+     "rating": 3,
+     "at": "2026-12-01T00:14:24+00:00"
+    },
+    {
+     "rating": 3,
+     "at": "2026-12-02T00:00:00+00:00"
+    },
+    {
+     "rating": 3,
+     "at": "2026-12-05T00:00:00+00:00"
+    },
+    {
+     "rating": 3,
+     "at": "2026-12-16T00:00:00+00:00"
+    }
+   ],
+   "expected": [
+    {
+     "state": 1,
+     "step": 0,
+     "stability": 0.212,
+     "difficulty": 6.4133,
+     "due": "2026-12-01T00:01:00+00:00"
+    },
+    {
+     "state": 1,
+     "step": 1,
+     "stability": 0.246689187776,
+     "difficulty": 6.402115069297,
+     "due": "2026-12-01T00:24:24+00:00"
+    },
+    {
+     "state": 2,
+     "step": null,
+     "stability": 0.284206359276,
+     "difficulty": 6.390941323524,
+     "due": "2026-12-03T00:00:00+00:00"
+    },
+    {
+     "state": 2,
+     "step": null,
+     "stability": 3.249803007381,
+     "difficulty": 6.379778751498,
+     "due": "2026-12-08T00:00:00+00:00"
+    },
+    {
+     "state": 2,
+     "step": null,
+     "stability": 17.240577035305,
+     "difficulty": 6.368627342043,
+     "due": "2027-01-02T00:00:00+00:00"
+    }
+   ]
+  },
+  {
+   "name": "lapse",
+   "events": [
+    {
+     "rating": 1,
+     "at": "2026-12-01T00:00:00+00:00"
+    },
+    {
+     "rating": 3,
+     "at": "2026-12-01T00:14:24+00:00"
+    },
+    {
+     "rating": 3,
+     "at": "2026-12-02T00:00:00+00:00"
+    },
+    {
+     "rating": 3,
+     "at": "2026-12-05T00:00:00+00:00"
+    },
+    {
+     "rating": 1,
+     "at": "2026-12-11T00:00:00+00:00"
+    },
+    {
+     "rating": 3,
+     "at": "2026-12-11T00:14:24+00:00"
+    },
+    {
+     "rating": 2,
+     "at": "2026-12-13T00:00:00+00:00"
+    }
+   ],
+   "expected": [
+    {
+     "state": 1,
+     "step": 0,
+     "stability": 0.212,
+     "difficulty": 6.4133,
+     "due": "2026-12-01T00:01:00+00:00"
+    },
+    {
+     "state": 1,
+     "step": 1,
+     "stability": 0.246689187776,
+     "difficulty": 6.402115069297,
+     "due": "2026-12-01T00:24:24+00:00"
+    },
+    {
+     "state": 2,
+     "step": null,
+     "stability": 0.284206359276,
+     "difficulty": 6.390941323524,
+     "due": "2026-12-03T00:00:00+00:00"
+    },
+    {
+     "state": 2,
+     "step": null,
+     "stability": 3.249803007381,
+     "difficulty": 6.379778751498,
+     "due": "2026-12-08T00:00:00+00:00"
+    },
+    {
+     "state": 3,
+     "step": 0,
+     "stability": 0.781146832887,
+     "difficulty": 8.795286262419,
+     "due": "2026-12-11T00:10:00+00:00"
+    },
+    {
+     "state": 2,
+     "step": null,
+     "stability": 0.834215048697,
+     "difficulty": 8.781719345453,
+     "due": "2026-12-12T00:14:24+00:00"
+    },
+    {
+     "state": 2,
+     "step": null,
+     "stability": 1.535739536218,
+     "difficulty": 9.17647689893,
+     "due": "2026-12-15T00:00:00+00:00"
+    }
+   ]
+  },
+  {
+   "name": "hard-path",
+   "events": [
+    {
+     "rating": 1,
+     "at": "2026-12-01T00:00:00+00:00"
+    },
+    {
+     "rating": 2,
+     "at": "2026-12-01T00:28:48+00:00"
+    },
+    {
+     "rating": 2,
+     "at": "2026-12-02T00:00:00+00:00"
+    },
+    {
+     "rating": 3,
+     "at": "2026-12-04T00:00:00+00:00"
+    }
+   ],
+   "expected": [
+    {
+     "state": 1,
+     "step": 0,
+     "stability": 0.212,
+     "difficulty": 6.4133,
+     "due": "2026-12-01T00:01:00+00:00"
+    },
+    {
+     "state": 1,
+     "step": 0,
+     "stability": 0.212,
+     "difficulty": 7.604209769077,
+     "due": "2026-12-01T00:34:18+00:00"
+    },
+    {
+     "state": 1,
+     "step": 0,
+     "stability": 0.212,
+     "difficulty": 8.394791170185,
+     "due": "2026-12-02T00:05:30+00:00"
+    },
+    {
+     "state": 1,
+     "step": 1,
+     "stability": 1.473480929303,
+     "difficulty": 8.381624748312,
+     "due": "2026-12-04T00:10:00+00:00"
+    }
+   ]
+  }
+ ]
+}

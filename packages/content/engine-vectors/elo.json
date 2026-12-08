@@ -1,0 +1,476 @@
+{
+ "engine": "elo",
+ "engineVersion": "py-1",
+ "spec": "05-architecture §5.1",
+ "description": "P = c + (1-c)·σ(θ-b); θ += w·K(n)·(r-P); b -= w·K(m)·(r-P). n/m count updates with w > 0.",
+ "tolerance": 1e-09,
+ "predict": [
+  {
+   "theta": 0,
+   "b": 0,
+   "c": 0.3333333333333333,
+   "expected": 0.666666666667
+  },
+  {
+   "theta": 0,
+   "b": 0,
+   "c": 0.5,
+   "expected": 0.75
+  },
+  {
+   "theta": 1.2,
+   "b": -0.5,
+   "c": 0.25,
+   "expected": 0.884151051187
+  },
+  {
+   "theta": -2,
+   "b": 2.5,
+   "c": 0.3333333333333333,
+   "expected": 0.340657961754
+  },
+  {
+   "theta": 3,
+   "b": -3,
+   "c": 0.5,
+   "expected": 0.998763688422
+  },
+  {
+   "theta": 0.4,
+   "b": 0.4,
+   "c": 1.0,
+   "expected": 1.0
+  }
+ ],
+ "kFactor": [
+  {
+   "n": 0,
+   "params": "theta",
+   "expected": 0.8
+  },
+  {
+   "n": 1,
+   "params": "theta",
+   "expected": 0.754716981132
+  },
+  {
+   "n": 10,
+   "params": "theta",
+   "expected": 0.5
+  },
+  {
+   "n": 50,
+   "params": "theta",
+   "expected": 0.2
+  },
+  {
+   "n": 150,
+   "params": "theta",
+   "expected": 0.1
+  },
+  {
+   "n": 1000,
+   "params": "theta",
+   "expected": 0.1
+  },
+  {
+   "n": 0,
+   "params": "b",
+   "expected": 0.4
+  },
+  {
+   "n": 1,
+   "params": "b",
+   "expected": 0.392156862745
+  },
+  {
+   "n": 10,
+   "params": "b",
+   "expected": 0.333333333333
+  },
+  {
+   "n": 50,
+   "params": "b",
+   "expected": 0.2
+  },
+  {
+   "n": 1000,
+   "params": "b",
+   "expected": 0.02
+  },
+  {
+   "n": 5000,
+   "params": "b",
+   "expected": 0.02
+  }
+ ],
+ "guessRate": [
+  {
+   "task": "ax",
+   "options": 2,
+   "expected": 0.5
+  },
+  {
+   "task": "identify",
+   "options": 2,
+   "expected": 0.5
+  },
+  {
+   "task": "identify",
+   "options": 3,
+   "expected": 0.333333333333
+  },
+  {
+   "task": "identify",
+   "options": 4,
+   "expected": 0.25
+  }
+ ],
+ "stepWeight": [
+  {
+   "step": "SOUND",
+   "expected": 1.0
+  },
+  {
+   "step": "RETEST",
+   "expected": 0.5
+  },
+  {
+   "step": "SOUND_TEXT",
+   "expected": 0.0
+  },
+  {
+   "step": "SOUND_LIPS",
+   "expected": 0.0
+  },
+  {
+   "step": "SLOW_LIPS",
+   "expected": 0.0
+  },
+  {
+   "step": "REVEAL",
+   "expected": 0.0
+  }
+ ],
+ "theta0": [
+  {
+   "bandTheta": 0.5,
+   "sameTaskThetas": [],
+   "expected": 0.5
+  },
+  {
+   "bandTheta": -1.0,
+   "sameTaskThetas": [
+    0.2,
+    -0.4
+   ],
+   "expected": -0.55
+  },
+  {
+   "bandTheta": 0.0,
+   "sameTaskThetas": [
+    1.0
+   ],
+   "expected": 0.5
+  },
+  {
+   "bandTheta": -2.0,
+   "sameTaskThetas": [
+    -1.5,
+    -2.5,
+    0.0
+   ],
+   "expected": -1.666666666667
+  }
+ ],
+ "b0": [
+  {
+   "difficulty": 1,
+   "expected": -1.5
+  },
+  {
+   "difficulty": 2,
+   "expected": -0.5
+  },
+  {
+   "difficulty": 3,
+   "expected": 0.5
+  },
+  {
+   "difficulty": 4,
+   "expected": 1.5
+  },
+  {
+   "difficulty": 5,
+   "expected": 2.5
+  }
+ ],
+ "sequences": [
+  {
+   "name": "identify-3way-first-tries",
+   "task": "identify",
+   "options": 3,
+   "c": 0.333333333333,
+   "updateB": true,
+   "start": {
+    "theta": 0.0,
+    "n": 0,
+    "b": -0.5,
+    "m": 0
+   },
+   "events": [
+    {
+     "r": 1,
+     "w": 1.0
+    },
+    {
+     "r": 1,
+     "w": 1.0
+    },
+    {
+     "r": 0,
+     "w": 1.0
+    },
+    {
+     "r": 1,
+     "w": 1.0
+    },
+    {
+     "r": 1,
+     "w": 1.0
+    },
+    {
+     "r": 0,
+     "w": 1.0
+    }
+   ],
+   "expected": [
+    {
+     "p": 0.748306220801,
+     "theta": 0.201355023359,
+     "n": 1,
+     "b": -0.60067751168,
+     "m": 1
+    },
+    {
+     "p": 0.79360606141,
+     "theta": 0.357124033616,
+     "n": 2,
+     "b": -0.681616311127,
+     "m": 2
+    },
+    {
+     "p": 0.825737921091,
+     "theta": -0.232688767163,
+     "n": 3,
+     "b": -0.364024803015,
+     "m": 3
+    },
+    {
+     "p": 0.688524595771,
+     "theta": -0.021519001585,
+     "n": 4,
+     "b": -0.481562691403,
+     "m": 4
+    },
+    {
+     "p": 0.742016360352,
+     "theta": 0.144922056253,
+     "n": 5,
+     "b": -0.577112187569,
+     "m": 5
+    },
+    {
+     "p": 0.782036542693,
+     "theta": -0.336331200789,
+     "n": 6,
+     "b": -0.292735262953,
+     "m": 6
+    }
+   ]
+  },
+  {
+   "name": "ax-mixed-weights",
+   "task": "ax",
+   "options": 2,
+   "c": 0.5,
+   "updateB": true,
+   "start": {
+    "theta": -1.0,
+    "n": 0,
+    "b": 0.5,
+    "m": 3
+   },
+   "events": [
+    {
+     "r": 0,
+     "w": 1.0
+    },
+    {
+     "r": 1,
+     "w": 0.5
+    },
+    {
+     "r": 1,
+     "w": 0.0
+    },
+    {
+     "r": 1,
+     "w": 1.0
+    },
+    {
+     "r": 0,
+     "w": 0.5
+    },
+    {
+     "r": 1,
+     "w": 1.0
+    }
+   ],
+   "expected": [
+    {
+     "p": 0.591212761903,
+     "theta": -1.472970209523,
+     "n": 1,
+     "b": 0.723099155435,
+     "m": 4
+    },
+    {
+     "p": 0.550052008584,
+     "theta": -1.303178514648,
+     "n": 2,
+     "b": 0.639775453321,
+     "m": 5
+    },
+    {
+     "p": 0.562661845452,
+     "theta": -1.303178514648,
+     "n": 2,
+     "b": 0.639775453321,
+     "m": 5
+    },
+    {
+     "p": 0.562661845452,
+     "theta": -0.990794118543,
+     "n": 3,
+     "b": 0.480743397122,
+     "m": 6
+    },
+    {
+     "p": 0.593354515819,
+     "theta": -1.191931242549,
+     "n": 4,
+     "b": 0.586699560661,
+     "m": 7
+    },
+    {
+     "p": 0.572236142253,
+     "theta": -0.915954560132,
+     "n": 5,
+     "b": 0.436606978995,
+     "m": 8
+    }
+   ]
+  },
+  {
+   "name": "transfer-item-never-moves-b",
+   "task": "identify",
+   "options": 4,
+   "c": 0.25,
+   "updateB": false,
+   "start": {
+    "theta": 0.5,
+    "n": 12,
+    "b": 1.5,
+    "m": 40
+   },
+   "events": [
+    {
+     "r": 1,
+     "w": 1.0
+    },
+    {
+     "r": 0,
+     "w": 1.0
+    },
+    {
+     "r": 1,
+     "w": 1.0
+    }
+   ],
+   "expected": [
+    {
+     "p": 0.451706066027,
+     "theta": 0.755020434406,
+     "n": 13,
+     "b": 1.5,
+     "m": 40
+    },
+    {
+     "p": 0.491437158235,
+     "theta": 0.534149801491,
+     "n": 14,
+     "b": 1.5,
+     "m": 40
+    },
+    {
+     "p": 0.456781313443,
+     "theta": 0.770331839125,
+     "n": 15,
+     "b": 1.5,
+     "m": 40
+    }
+   ]
+  },
+  {
+   "name": "hint-steps-weight-zero",
+   "task": "identify",
+   "options": 2,
+   "c": 0.5,
+   "updateB": true,
+   "start": {
+    "theta": 0.2,
+    "n": 5,
+    "b": 0.0,
+    "m": 9
+   },
+   "events": [
+    {
+     "r": 0,
+     "w": 0.0
+    },
+    {
+     "r": 0,
+     "w": 0.0
+    },
+    {
+     "r": 1,
+     "w": 0.0
+    }
+   ],
+   "expected": [
+    {
+     "p": 0.774916998656,
+     "theta": 0.2,
+     "n": 5,
+     "b": 0.0,
+     "m": 9
+    },
+    {
+     "p": 0.774916998656,
+     "theta": 0.2,
+     "n": 5,
+     "b": 0.0,
+     "m": 9
+    },
+    {
+     "p": 0.774916998656,
+     "theta": 0.2,
+     "n": 5,
+     "b": 0.0,
+     "m": 9
+    }
+   ]
+  }
+ ]
+}

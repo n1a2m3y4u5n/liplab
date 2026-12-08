@@ -1,0 +1,386 @@
+{
+ "engine": "bands",
+ "engineVersion": "py-1",
+ "spec": "02-learning-design §3 · apps/web/src/state/profile.ts estimateBand · 05-architecture §5.6",
+ "description": "estimateBand must match profile.ts exactly. bandStart maps 0..4 to the §5.6 start table (4→A, 3→A quiet until words mastered, 2→B, 1→C, 0→D).",
+ "tolerance": 1e-09,
+ "cases": [
+  {
+   "name": "empty-default-prior",
+   "profile": {
+    "comm": null,
+    "selfRating": null,
+    "check": {
+     "doneAt": null,
+     "detected": null,
+     "discrimination": null,
+     "words": null,
+     "dinSrt": null
+    }
+   },
+   "expected": 2
+  },
+  {
+   "name": "sign-no-check",
+   "profile": {
+    "comm": "sign",
+    "selfRating": null,
+    "check": {
+     "doneAt": null,
+     "detected": null,
+     "discrimination": null,
+     "words": null,
+     "dinSrt": null
+    }
+   },
+   "expected": 0
+  },
+  {
+   "name": "text-detected-2",
+   "profile": {
+    "comm": "text",
+    "selfRating": 5,
+    "check": {
+     "doneAt": null,
+     "detected": 2,
+     "discrimination": 0.9,
+     "words": 0.9,
+     "dinSrt": null
+    }
+   },
+   "expected": 0
+  },
+  {
+   "name": "sign-detected-3-uses-check",
+   "profile": {
+    "comm": "sign",
+    "selfRating": 5,
+    "check": {
+     "doneAt": null,
+     "detected": 3,
+     "discrimination": 0.9,
+     "words": 0.9,
+     "dinSrt": null
+    }
+   },
+   "expected": 4
+  },
+  {
+   "name": "both-is-not-eyes-first",
+   "profile": {
+    "comm": "both",
+    "selfRating": null,
+    "check": {
+     "doneAt": null,
+     "detected": null,
+     "discrimination": null,
+     "words": null,
+     "dinSrt": null
+    }
+   },
+   "expected": 2
+  },
+  {
+   "name": "self-1",
+   "profile": {
+    "comm": "speech",
+    "selfRating": 1,
+    "check": {
+     "doneAt": null,
+     "detected": null,
+     "discrimination": null,
+     "words": null,
+     "dinSrt": null
+    }
+   },
+   "expected": 1
+  },
+  {
+   "name": "self-2",
+   "profile": {
+    "comm": "speech",
+    "selfRating": 2,
+    "check": {
+     "doneAt": null,
+     "detected": null,
+     "discrimination": null,
+     "words": null,
+     "dinSrt": null
+    }
+   },
+   "expected": 1
+  },
+  {
+   "name": "self-3",
+   "profile": {
+    "comm": "speech",
+    "selfRating": 3,
+    "check": {
+     "doneAt": null,
+     "detected": null,
+     "discrimination": null,
+     "words": null,
+     "dinSrt": null
+    }
+   },
+   "expected": 2
+  },
+  {
+   "name": "self-4",
+   "profile": {
+    "comm": "speech",
+    "selfRating": 4,
+    "check": {
+     "doneAt": null,
+     "detected": null,
+     "discrimination": null,
+     "words": null,
+     "dinSrt": null
+    }
+   },
+   "expected": 3
+  },
+  {
+   "name": "self-5",
+   "profile": {
+    "comm": "speech",
+    "selfRating": 5,
+    "check": {
+     "doneAt": null,
+     "detected": null,
+     "discrimination": null,
+     "words": null,
+     "dinSrt": null
+    }
+   },
+   "expected": 4
+  },
+  {
+   "name": "detected-2",
+   "profile": {
+    "comm": "speech",
+    "selfRating": 5,
+    "check": {
+     "doneAt": null,
+     "detected": 2,
+     "discrimination": 1.0,
+     "words": 1.0,
+     "dinSrt": null
+    }
+   },
+   "expected": 0
+  },
+  {
+   "name": "detected-3-disc-null",
+   "profile": {
+    "comm": "speech",
+    "selfRating": 5,
+    "check": {
+     "doneAt": null,
+     "detected": 3,
+     "discrimination": null,
+     "words": null,
+     "dinSrt": null
+    }
+   },
+   "expected": 1
+  },
+  {
+   "name": "disc-0.59",
+   "profile": {
+    "comm": "speech",
+    "selfRating": 5,
+    "check": {
+     "doneAt": null,
+     "detected": 6,
+     "discrimination": 0.59,
+     "words": 0.9,
+     "dinSrt": null
+    }
+   },
+   "expected": 1
+  },
+  {
+   "name": "disc-0.60-words-null",
+   "profile": {
+    "comm": "speech",
+    "selfRating": 5,
+    "check": {
+     "doneAt": null,
+     "detected": 6,
+     "discrimination": 0.6,
+     "words": null,
+     "dinSrt": null
+    }
+   },
+   "expected": 2
+  },
+  {
+   "name": "words-0.49",
+   "profile": {
+    "comm": "speech",
+    "selfRating": 5,
+    "check": {
+     "doneAt": null,
+     "detected": 6,
+     "discrimination": 0.8,
+     "words": 0.49,
+     "dinSrt": null
+    }
+   },
+   "expected": 2
+  },
+  {
+   "name": "words-0.50",
+   "profile": {
+    "comm": "speech",
+    "selfRating": 5,
+    "check": {
+     "doneAt": null,
+     "detected": 6,
+     "discrimination": 0.8,
+     "words": 0.5,
+     "dinSrt": null
+    }
+   },
+   "expected": 3
+  },
+  {
+   "name": "words-0.79",
+   "profile": {
+    "comm": "speech",
+    "selfRating": 5,
+    "check": {
+     "doneAt": null,
+     "detected": 6,
+     "discrimination": 0.8,
+     "words": 0.79,
+     "dinSrt": null
+    }
+   },
+   "expected": 3
+  },
+  {
+   "name": "words-0.80",
+   "profile": {
+    "comm": "speech",
+    "selfRating": 5,
+    "check": {
+     "doneAt": null,
+     "detected": 6,
+     "discrimination": 0.8,
+     "words": 0.8,
+     "dinSrt": null
+    }
+   },
+   "expected": 4
+  },
+  {
+   "name": "check-high-prior-low",
+   "profile": {
+    "comm": "speech",
+    "selfRating": 2,
+    "check": {
+     "doneAt": null,
+     "detected": 6,
+     "discrimination": 0.9,
+     "words": 0.95,
+     "dinSrt": null
+    }
+   },
+   "expected": 1
+  },
+  {
+   "name": "check-low-prior-high",
+   "profile": {
+    "comm": "speech",
+    "selfRating": 5,
+    "check": {
+     "doneAt": null,
+     "detected": 4,
+     "discrimination": 0.5,
+     "words": 0.9,
+     "dinSrt": null
+    }
+   },
+   "expected": 1
+  },
+  {
+   "name": "detected-0-speech",
+   "profile": {
+    "comm": "speech",
+    "selfRating": null,
+    "check": {
+     "doneAt": null,
+     "detected": 0,
+     "discrimination": null,
+     "words": null,
+     "dinSrt": null
+    }
+   },
+   "expected": 0
+  }
+ ],
+ "bandStart": {
+  "0": {
+   "profile": "D",
+   "task": "ax",
+   "stage": "detect",
+   "optional": true,
+   "axLevel": 1,
+   "choices": 2,
+   "noise": "locked",
+   "snrStartDb": null,
+   "theta": -2.0,
+   "minutes": 3
+  },
+  "1": {
+   "profile": "C",
+   "task": "ax",
+   "stage": "discriminate",
+   "optional": false,
+   "axLevel": 1,
+   "choices": 2,
+   "noise": "locked",
+   "snrStartDb": null,
+   "theta": -1.0,
+   "minutes": 5
+  },
+  "2": {
+   "profile": "B",
+   "task": "identify",
+   "stage": "discriminate",
+   "optional": false,
+   "axLevel": 3,
+   "choices": 3,
+   "noise": "after_mastery",
+   "snrStartDb": 15.0,
+   "theta": 0.0,
+   "minutes": 8
+  },
+  "3": {
+   "profile": "A",
+   "task": "identify",
+   "stage": "identify",
+   "optional": false,
+   "axLevel": 4,
+   "choices": 4,
+   "noise": "after_mastery",
+   "snrStartDb": 10.0,
+   "theta": 0.5,
+   "minutes": 10
+  },
+  "4": {
+   "profile": "A",
+   "task": "identify",
+   "stage": "identify",
+   "optional": false,
+   "axLevel": 4,
+   "choices": 4,
+   "noise": "on",
+   "snrStartDb": 10.0,
+   "theta": 0.5,
+   "minutes": 10
+  }
+ }
+}

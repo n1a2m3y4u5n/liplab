@@ -1,0 +1,651 @@
+{
+ "engine": "ladder",
+ "engineVersion": "py-1",
+ "spec": "05-architecture §5.3",
+ "description": "Hint ladder. Steps SOUND→SOUND_TEXT→SOUND_LIPS→SLOW_LIPS→REVEAL→RETEST→DONE. Lip steps skipped if policy.lips is false or target and chosen share a viseme group. revealOnly jumps to REVEAL. Credit on DONE: 1.0 first try, 0.5 retest correct, 0 retest miss.",
+ "tolerance": 1e-09,
+ "retestGap": 2,
+ "paths": [
+  {
+   "name": "first-try-correct",
+   "policy": {
+    "lips": true,
+    "revealOnly": false
+   },
+   "sameViseme": false,
+   "events": [
+    {
+     "t": "ANSWER",
+     "correct": true
+    }
+   ],
+   "expected": [
+    {
+     "step": "DONE",
+     "credit": 1.0,
+     "hinted": false,
+     "usedLips": false,
+     "replays": 0
+    }
+   ]
+  },
+  {
+   "name": "text-hint-then-retest-correct",
+   "policy": {
+    "lips": true,
+    "revealOnly": false
+   },
+   "sameViseme": false,
+   "events": [
+    {
+     "t": "ANSWER",
+     "correct": false
+    },
+    {
+     "t": "ANSWER",
+     "correct": true
+    },
+    {
+     "t": "ANSWER",
+     "correct": true
+    }
+   ],
+   "expected": [
+    {
+     "step": "SOUND_TEXT",
+     "credit": null,
+     "hinted": true,
+     "usedLips": false,
+     "replays": 0
+    },
+    {
+     "step": "RETEST",
+     "credit": null,
+     "hinted": true,
+     "usedLips": false,
+     "replays": 0
+    },
+    {
+     "step": "DONE",
+     "credit": 0.5,
+     "hinted": true,
+     "usedLips": false,
+     "replays": 0
+    }
+   ]
+  },
+  {
+   "name": "text-hint-then-retest-miss",
+   "policy": {
+    "lips": true,
+    "revealOnly": false
+   },
+   "sameViseme": false,
+   "events": [
+    {
+     "t": "ANSWER",
+     "correct": false
+    },
+    {
+     "t": "ANSWER",
+     "correct": true
+    },
+    {
+     "t": "ANSWER",
+     "correct": false
+    }
+   ],
+   "expected": [
+    {
+     "step": "SOUND_TEXT",
+     "credit": null,
+     "hinted": true,
+     "usedLips": false,
+     "replays": 0
+    },
+    {
+     "step": "RETEST",
+     "credit": null,
+     "hinted": true,
+     "usedLips": false,
+     "replays": 0
+    },
+    {
+     "step": "DONE",
+     "credit": 0.0,
+     "hinted": true,
+     "usedLips": false,
+     "replays": 0
+    }
+   ]
+  },
+  {
+   "name": "full-ladder-with-lips",
+   "policy": {
+    "lips": true,
+    "revealOnly": false
+   },
+   "sameViseme": false,
+   "events": [
+    {
+     "t": "ANSWER",
+     "correct": false
+    },
+    {
+     "t": "ANSWER",
+     "correct": false
+    },
+    {
+     "t": "ANSWER",
+     "correct": false
+    },
+    {
+     "t": "ANSWER",
+     "correct": false
+    },
+    {
+     "t": "ANSWER",
+     "correct": true
+    },
+    {
+     "t": "ANSWER",
+     "correct": true
+    }
+   ],
+   "expected": [
+    {
+     "step": "SOUND_TEXT",
+     "credit": null,
+     "hinted": true,
+     "usedLips": false,
+     "replays": 0
+    },
+    {
+     "step": "SOUND_LIPS",
+     "credit": null,
+     "hinted": true,
+     "usedLips": true,
+     "replays": 0
+    },
+    {
+     "step": "SLOW_LIPS",
+     "credit": null,
+     "hinted": true,
+     "usedLips": true,
+     "replays": 0
+    },
+    {
+     "step": "REVEAL",
+     "credit": null,
+     "hinted": true,
+     "usedLips": true,
+     "replays": 0
+    },
+    {
+     "step": "RETEST",
+     "credit": null,
+     "hinted": true,
+     "usedLips": true,
+     "replays": 0
+    },
+    {
+     "step": "DONE",
+     "credit": 0.5,
+     "hinted": true,
+     "usedLips": true,
+     "replays": 0
+    }
+   ]
+  },
+  {
+   "name": "lips-hint-solves",
+   "policy": {
+    "lips": true,
+    "revealOnly": false
+   },
+   "sameViseme": false,
+   "events": [
+    {
+     "t": "ANSWER",
+     "correct": false
+    },
+    {
+     "t": "ASK_HINT"
+    },
+    {
+     "t": "ANSWER",
+     "correct": true
+    },
+    {
+     "t": "ANSWER",
+     "correct": true
+    }
+   ],
+   "expected": [
+    {
+     "step": "SOUND_TEXT",
+     "credit": null,
+     "hinted": true,
+     "usedLips": false,
+     "replays": 0
+    },
+    {
+     "step": "SOUND_LIPS",
+     "credit": null,
+     "hinted": true,
+     "usedLips": true,
+     "replays": 0
+    },
+    {
+     "step": "RETEST",
+     "credit": null,
+     "hinted": true,
+     "usedLips": true,
+     "replays": 0
+    },
+    {
+     "step": "DONE",
+     "credit": 0.5,
+     "hinted": true,
+     "usedLips": true,
+     "replays": 0
+    }
+   ]
+  },
+  {
+   "name": "no-lips-policy-skips-lips",
+   "policy": {
+    "lips": false,
+    "revealOnly": false
+   },
+   "sameViseme": false,
+   "events": [
+    {
+     "t": "ANSWER",
+     "correct": false
+    },
+    {
+     "t": "ANSWER",
+     "correct": false
+    },
+    {
+     "t": "ANSWER",
+     "correct": true
+    },
+    {
+     "t": "ASK_HINT"
+    }
+   ],
+   "expected": [
+    {
+     "step": "SOUND_TEXT",
+     "credit": null,
+     "hinted": true,
+     "usedLips": false,
+     "replays": 0
+    },
+    {
+     "step": "REVEAL",
+     "credit": null,
+     "hinted": true,
+     "usedLips": false,
+     "replays": 0
+    },
+    {
+     "step": "RETEST",
+     "credit": null,
+     "hinted": true,
+     "usedLips": false,
+     "replays": 0
+    },
+    {
+     "step": "DONE",
+     "credit": 0.0,
+     "hinted": true,
+     "usedLips": false,
+     "replays": 0
+    }
+   ]
+  },
+  {
+   "name": "same-viseme-skips-lips",
+   "policy": {
+    "lips": true,
+    "revealOnly": false
+   },
+   "sameViseme": true,
+   "events": [
+    {
+     "t": "ANSWER",
+     "correct": false
+    },
+    {
+     "t": "ANSWER",
+     "correct": false
+    },
+    {
+     "t": "ANSWER",
+     "correct": true
+    },
+    {
+     "t": "ANSWER",
+     "correct": true
+    }
+   ],
+   "expected": [
+    {
+     "step": "SOUND_TEXT",
+     "credit": null,
+     "hinted": true,
+     "usedLips": false,
+     "replays": 0
+    },
+    {
+     "step": "REVEAL",
+     "credit": null,
+     "hinted": true,
+     "usedLips": false,
+     "replays": 0
+    },
+    {
+     "step": "RETEST",
+     "credit": null,
+     "hinted": true,
+     "usedLips": false,
+     "replays": 0
+    },
+    {
+     "step": "DONE",
+     "credit": 0.5,
+     "hinted": true,
+     "usedLips": false,
+     "replays": 0
+    }
+   ]
+  },
+  {
+   "name": "mastered-reveal-only",
+   "policy": {
+    "lips": true,
+    "revealOnly": true
+   },
+   "sameViseme": false,
+   "events": [
+    {
+     "t": "ANSWER",
+     "correct": false
+    },
+    {
+     "t": "ANSWER",
+     "correct": true
+    },
+    {
+     "t": "ANSWER",
+     "correct": true
+    }
+   ],
+   "expected": [
+    {
+     "step": "REVEAL",
+     "credit": null,
+     "hinted": true,
+     "usedLips": false,
+     "replays": 0
+    },
+    {
+     "step": "RETEST",
+     "credit": null,
+     "hinted": true,
+     "usedLips": false,
+     "replays": 0
+    },
+    {
+     "step": "DONE",
+     "credit": 0.5,
+     "hinted": true,
+     "usedLips": false,
+     "replays": 0
+    }
+   ]
+  },
+  {
+   "name": "ask-hint-first",
+   "policy": {
+    "lips": true,
+    "revealOnly": false
+   },
+   "sameViseme": false,
+   "events": [
+    {
+     "t": "ASK_HINT"
+    },
+    {
+     "t": "REPLAY"
+    },
+    {
+     "t": "REPLAY"
+    },
+    {
+     "t": "ANSWER",
+     "correct": true
+    },
+    {
+     "t": "ANSWER",
+     "correct": true
+    }
+   ],
+   "expected": [
+    {
+     "step": "SOUND_TEXT",
+     "credit": null,
+     "hinted": true,
+     "usedLips": false,
+     "replays": 0
+    },
+    {
+     "step": "SOUND_TEXT",
+     "credit": null,
+     "hinted": true,
+     "usedLips": false,
+     "replays": 1
+    },
+    {
+     "step": "SOUND_TEXT",
+     "credit": null,
+     "hinted": true,
+     "usedLips": false,
+     "replays": 2
+    },
+    {
+     "step": "RETEST",
+     "credit": null,
+     "hinted": true,
+     "usedLips": false,
+     "replays": 2
+    },
+    {
+     "step": "DONE",
+     "credit": 0.5,
+     "hinted": true,
+     "usedLips": false,
+     "replays": 2
+    }
+   ]
+  },
+  {
+   "name": "replays-count",
+   "policy": {
+    "lips": true,
+    "revealOnly": false
+   },
+   "sameViseme": false,
+   "events": [
+    {
+     "t": "REPLAY"
+    },
+    {
+     "t": "REPLAY"
+    },
+    {
+     "t": "ANSWER",
+     "correct": true
+    },
+    {
+     "t": "REPLAY"
+    },
+    {
+     "t": "ANSWER",
+     "correct": true
+    }
+   ],
+   "expected": [
+    {
+     "step": "SOUND",
+     "credit": null,
+     "hinted": false,
+     "usedLips": false,
+     "replays": 1
+    },
+    {
+     "step": "SOUND",
+     "credit": null,
+     "hinted": false,
+     "usedLips": false,
+     "replays": 2
+    },
+    {
+     "step": "DONE",
+     "credit": 1.0,
+     "hinted": false,
+     "usedLips": false,
+     "replays": 2
+    },
+    {
+     "step": "DONE",
+     "credit": 1.0,
+     "hinted": false,
+     "usedLips": false,
+     "replays": 3
+    },
+    {
+     "step": "DONE",
+     "credit": 1.0,
+     "hinted": false,
+     "usedLips": false,
+     "replays": 3
+    }
+   ]
+  }
+ ],
+ "hintMode": [
+  {
+   "estimate": null,
+   "mastered": false,
+   "expected": "auto"
+  },
+  {
+   "estimate": 0.0,
+   "mastered": false,
+   "expected": "auto"
+  },
+  {
+   "estimate": 59.99,
+   "mastered": false,
+   "expected": "auto"
+  },
+  {
+   "estimate": 60.0,
+   "mastered": false,
+   "expected": "button"
+  },
+  {
+   "estimate": 84.99,
+   "mastered": false,
+   "expected": "button"
+  },
+  {
+   "estimate": 90.0,
+   "mastered": false,
+   "expected": "button"
+  },
+  {
+   "estimate": 90.0,
+   "mastered": true,
+   "expected": "reveal_only"
+  }
+ ],
+ "policyFor": [
+  {
+   "band": 0,
+   "lipsSetting": null,
+   "estimate": 70.0,
+   "mastered": false,
+   "expected": {
+    "lips": true,
+    "revealOnly": false,
+    "mode": "button",
+    "autoOpenText": true
+   }
+  },
+  {
+   "band": 1,
+   "lipsSetting": null,
+   "estimate": 70.0,
+   "mastered": false,
+   "expected": {
+    "lips": true,
+    "revealOnly": false,
+    "mode": "button",
+    "autoOpenText": true
+   }
+  },
+  {
+   "band": 2,
+   "lipsSetting": null,
+   "estimate": 70.0,
+   "mastered": false,
+   "expected": {
+    "lips": true,
+    "revealOnly": false,
+    "mode": "button",
+    "autoOpenText": false
+   }
+  },
+  {
+   "band": 3,
+   "lipsSetting": false,
+   "estimate": 70.0,
+   "mastered": false,
+   "expected": {
+    "lips": false,
+    "revealOnly": false,
+    "mode": "button",
+    "autoOpenText": false
+   }
+  },
+  {
+   "band": 3,
+   "lipsSetting": true,
+   "estimate": 70.0,
+   "mastered": false,
+   "expected": {
+    "lips": true,
+    "revealOnly": false,
+    "mode": "button",
+    "autoOpenText": false
+   }
+  },
+  {
+   "band": 4,
+   "lipsSetting": null,
+   "estimate": 70.0,
+   "mastered": false,
+   "expected": {
+    "lips": false,
+    "revealOnly": false,
+    "mode": "button",
+    "autoOpenText": false
+   }
+  }
+ ]
+}

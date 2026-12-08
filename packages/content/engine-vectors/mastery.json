@@ -1,0 +1,525 @@
+{
+ "engine": "mastery",
+ "engineVersion": "py-1",
+ "spec": "05-architecture §5.4",
+ "description": "Bias-corrected EWMA (old app): E ← E + a(100·r − E), estimate = E / (1 − (1 − a)^n), a = 0.08. Mastered: estimate ≥ 85, n ≥ 8, ≥ 2 distinct talkers with a sound-only first-try correct, and if any hint was used, ≥ 4 correct in the last 5 retests.",
+ "tolerance": 1e-09,
+ "alpha": 0.08,
+ "threshold": 85.0,
+ "minN": 8,
+ "sequences": [
+  {
+   "name": "all-correct",
+   "success": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "expected": [
+    {
+     "raw": 8.0,
+     "n": 1,
+     "estimate": 100.0
+    },
+    {
+     "raw": 15.36,
+     "n": 2,
+     "estimate": 100.0
+    },
+    {
+     "raw": 22.1312,
+     "n": 3,
+     "estimate": 100.0
+    },
+    {
+     "raw": 28.360704,
+     "n": 4,
+     "estimate": 100.0
+    },
+    {
+     "raw": 34.09184768,
+     "n": 5,
+     "estimate": 100.0
+    },
+    {
+     "raw": 39.3644998656,
+     "n": 6,
+     "estimate": 100.0
+    },
+    {
+     "raw": 44.215339876352,
+     "n": 7,
+     "estimate": 100.0
+    },
+    {
+     "raw": 48.678112686244,
+     "n": 8,
+     "estimate": 100.0
+    },
+    {
+     "raw": 52.783863671344,
+     "n": 9,
+     "estimate": 100.0
+    },
+    {
+     "raw": 56.561154577637,
+     "n": 10,
+     "estimate": 100.0
+    }
+   ]
+  },
+  {
+   "name": "early-misses",
+   "success": [
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "expected": [
+    {
+     "raw": 0.0,
+     "n": 1,
+     "estimate": 0.0
+    },
+    {
+     "raw": 0.0,
+     "n": 2,
+     "estimate": 0.0
+    },
+    {
+     "raw": 8.0,
+     "n": 3,
+     "estimate": 36.148062463852
+    },
+    {
+     "raw": 15.36,
+     "n": 4,
+     "estimate": 54.159445407279
+    },
+    {
+     "raw": 22.1312,
+     "n": 5,
+     "estimate": 64.916399391821
+    },
+    {
+     "raw": 28.360704,
+     "n": 6,
+     "estimate": 72.046397380458
+    },
+    {
+     "raw": 34.09184768,
+     "n": 7,
+     "estimate": 77.104117655406
+    },
+    {
+     "raw": 39.3644998656,
+     "n": 8,
+     "estimate": 80.866939355938
+    },
+    {
+     "raw": 44.215339876352,
+     "n": 9,
+     "estimate": 83.766774163514
+    },
+    {
+     "raw": 48.678112686244,
+     "n": 10,
+     "estimate": 86.062798840903
+    },
+    {
+     "raw": 52.783863671344,
+     "n": 11,
+     "estimate": 87.91996990995
+    },
+    {
+     "raw": 56.561154577637,
+     "n": 12,
+     "estimate": 89.448280896962
+    },
+    {
+     "raw": 60.036262211426,
+     "n": 13,
+     "estimate": 90.723900772851
+    },
+    {
+     "raw": 63.233361234512,
+     "n": 14,
+     "estimate": 91.801253000068
+    },
+    {
+     "raw": 66.174692335751,
+     "n": 15,
+     "estimate": 92.720262912229
+    },
+    {
+     "raw": 68.880716948891,
+     "n": 16,
+     "estimate": 93.510887289518
+    },
+    {
+     "raw": 71.37025959298,
+     "n": 17,
+     "estimate": 94.196045233895
+    },
+    {
+     "raw": 73.660638825541,
+     "n": 18,
+     "estimate": 94.793572068498
+    },
+    {
+     "raw": 75.767787719498,
+     "n": 19,
+     "estimate": 95.317556206807
+    },
+    {
+     "raw": 77.706364701938,
+     "n": 20,
+     "estimate": 95.779274958693
+    }
+   ]
+  },
+  {
+   "name": "credits",
+   "success": [
+    1,
+    0.5,
+    0,
+    1,
+    0.5,
+    1,
+    1,
+    0,
+    1,
+    1
+   ],
+   "expected": [
+    {
+     "raw": 8.0,
+     "n": 1,
+     "estimate": 100.0
+    },
+    {
+     "raw": 11.36,
+     "n": 2,
+     "estimate": 73.958333333333
+    },
+    {
+     "raw": 10.4512,
+     "n": 3,
+     "estimate": 47.223828802776
+    },
+    {
+     "raw": 17.615104,
+     "n": 4,
+     "estimate": 62.110954650491
+    },
+    {
+     "raw": 20.20589568,
+     "n": 5,
+     "estimate": 59.268995537176
+    },
+    {
+     "raw": 26.5894240256,
+     "n": 6,
+     "estimate": 67.546708624224
+    },
+    {
+     "raw": 32.462270103552,
+     "n": 7,
+     "estimate": 73.418569651014
+    },
+    {
+     "raw": 29.865288495268,
+     "n": 8,
+     "estimate": 61.352601502374
+    },
+    {
+     "raw": 35.476065415646,
+     "n": 9,
+     "estimate": 67.21005805209
+    },
+    {
+     "raw": 40.637980182395,
+     "n": 10,
+     "estimate": 71.847861815859
+    }
+   ]
+  },
+  {
+   "name": "slipping",
+   "success": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   "expected": [
+    {
+     "raw": 8.0,
+     "n": 1,
+     "estimate": 100.0
+    },
+    {
+     "raw": 15.36,
+     "n": 2,
+     "estimate": 100.0
+    },
+    {
+     "raw": 22.1312,
+     "n": 3,
+     "estimate": 100.0
+    },
+    {
+     "raw": 28.360704,
+     "n": 4,
+     "estimate": 100.0
+    },
+    {
+     "raw": 34.09184768,
+     "n": 5,
+     "estimate": 100.0
+    },
+    {
+     "raw": 39.3644998656,
+     "n": 6,
+     "estimate": 100.0
+    },
+    {
+     "raw": 44.215339876352,
+     "n": 7,
+     "estimate": 100.0
+    },
+    {
+     "raw": 48.678112686244,
+     "n": 8,
+     "estimate": 100.0
+    },
+    {
+     "raw": 52.783863671344,
+     "n": 9,
+     "estimate": 100.0
+    },
+    {
+     "raw": 56.561154577637,
+     "n": 10,
+     "estimate": 100.0
+    },
+    {
+     "raw": 60.036262211426,
+     "n": 11,
+     "estimate": 100.0
+    },
+    {
+     "raw": 63.233361234512,
+     "n": 12,
+     "estimate": 100.0
+    },
+    {
+     "raw": 58.174692335751,
+     "n": 13,
+     "estimate": 87.910786257365
+    },
+    {
+     "raw": 53.520716948891,
+     "n": 14,
+     "estimate": 77.700580539257
+    },
+    {
+     "raw": 49.23905959298,
+     "n": 15,
+     "estimate": 68.991005320405
+    },
+    {
+     "raw": 45.299934825541,
+     "n": 16,
+     "estimate": 61.498156339412
+    }
+   ]
+  }
+ ],
+ "isMastered": [
+  {
+   "name": "mastered",
+   "raw": 48.678112686244,
+   "n": 8,
+   "estimate": 100.0,
+   "talkers": [
+    "f1",
+    "m1"
+   ],
+   "retests": [],
+   "hinted": false,
+   "expected": true
+  },
+  {
+   "name": "seven-items-too-few",
+   "raw": 44.215339876352,
+   "n": 7,
+   "estimate": 100.0,
+   "talkers": [
+    "f1",
+    "m1"
+   ],
+   "retests": [],
+   "hinted": false,
+   "expected": false
+  },
+  {
+   "name": "one-talker",
+   "raw": 56.561154577637,
+   "n": 10,
+   "estimate": 100.0,
+   "talkers": [
+    "f1",
+    "f1"
+   ],
+   "retests": [],
+   "hinted": false,
+   "expected": false
+  },
+  {
+   "name": "early-miss-still-mastered",
+   "raw": 52.098381767745,
+   "n": 10,
+   "estimate": 92.109827242359,
+   "talkers": [
+    "f1",
+    "m1"
+   ],
+   "retests": [],
+   "hinted": false,
+   "expected": true
+  },
+  {
+   "name": "below-85-recent-misses",
+   "raw": 41.789954577637,
+   "n": 10,
+   "estimate": 73.884550076281,
+   "talkers": [
+    "f1",
+    "m1"
+   ],
+   "retests": [],
+   "hinted": false,
+   "expected": false
+  },
+  {
+   "name": "hinted-3-of-5",
+   "raw": 63.233361234512,
+   "n": 12,
+   "estimate": 100.0,
+   "talkers": [
+    "f1",
+    "m1"
+   ],
+   "retests": [
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   "hinted": true,
+   "expected": false
+  },
+  {
+   "name": "hinted-4-of-5",
+   "raw": 63.233361234512,
+   "n": 12,
+   "estimate": 100.0,
+   "talkers": [
+    "f1",
+    "m1"
+   ],
+   "retests": [
+    0,
+    1,
+    1,
+    0,
+    1,
+    1
+   ],
+   "hinted": true,
+   "expected": true
+  },
+  {
+   "name": "hinted-not-enough-retests",
+   "raw": 63.233361234512,
+   "n": 12,
+   "estimate": 100.0,
+   "talkers": [
+    "f1",
+    "m1"
+   ],
+   "retests": [
+    1,
+    1,
+    1
+   ],
+   "hinted": true,
+   "expected": false
+  }
+ ],
+ "oldAppEquivalence": {
+  "success": [
+   1,
+   0,
+   1,
+   1,
+   0.5,
+   1,
+   0,
+   1,
+   1,
+   1
+  ],
+  "expectedEstimates": [
+   100.0,
+   47.916666666667,
+   66.743782533256,
+   76.124711149625,
+   69.994281049187,
+   76.092307251122,
+   62.324722071153,
+   68.516462194141,
+   73.288153482508,
+   77.066272471338
+  ]
+ }
+}

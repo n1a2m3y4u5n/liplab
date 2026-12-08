@@ -1,0 +1,1473 @@
+{
+ "engine": "staircase",
+ "engineVersion": "py-1",
+ "spec": "05-architecture §5.2",
+ "description": "updown: 3-down-1-up on a discrete level (higher = harder). weightedSnr: ΔSNR = up·(1-s) - down·s; (down, up) = (1, 4) dB until 2 reversals this session, then (0.5, 2); range -10..25; threshold = mean of last 6 reversal levels once 4 exist, else mean of last 8 levels. testStair: old TEST_STAIR port. speed: 0.8/1.0/1.25, up after 10 of the last 12.",
+ "tolerance": 1e-09,
+ "snrRange": [
+  -10.0,
+  25.0
+ ],
+ "rates": [
+  0.8,
+  1.0,
+  1.25
+ ],
+ "updown": [
+  {
+   "name": "choices-climb-and-fall",
+   "lo": 2,
+   "hi": 4,
+   "nDown": 3,
+   "start": 3,
+   "correct": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    true
+   ],
+   "expected": [
+    {
+     "level": 3,
+     "streak": 1,
+     "lastDir": 0,
+     "reversals": 0,
+     "trials": 1
+    },
+    {
+     "level": 3,
+     "streak": 2,
+     "lastDir": 0,
+     "reversals": 0,
+     "trials": 2
+    },
+    {
+     "level": 4,
+     "streak": 0,
+     "lastDir": 1,
+     "reversals": 0,
+     "trials": 3
+    },
+    {
+     "level": 4,
+     "streak": 1,
+     "lastDir": 1,
+     "reversals": 0,
+     "trials": 4
+    },
+    {
+     "level": 4,
+     "streak": 2,
+     "lastDir": 1,
+     "reversals": 0,
+     "trials": 5
+    },
+    {
+     "level": 4,
+     "streak": 0,
+     "lastDir": 1,
+     "reversals": 0,
+     "trials": 6
+    },
+    {
+     "level": 3,
+     "streak": 0,
+     "lastDir": -1,
+     "reversals": 1,
+     "trials": 7
+    },
+    {
+     "level": 3,
+     "streak": 1,
+     "lastDir": -1,
+     "reversals": 1,
+     "trials": 8
+    },
+    {
+     "level": 3,
+     "streak": 2,
+     "lastDir": -1,
+     "reversals": 1,
+     "trials": 9
+    },
+    {
+     "level": 2,
+     "streak": 0,
+     "lastDir": -1,
+     "reversals": 1,
+     "trials": 10
+    },
+    {
+     "level": 2,
+     "streak": 0,
+     "lastDir": -1,
+     "reversals": 1,
+     "trials": 11
+    },
+    {
+     "level": 2,
+     "streak": 1,
+     "lastDir": -1,
+     "reversals": 1,
+     "trials": 12
+    },
+    {
+     "level": 2,
+     "streak": 2,
+     "lastDir": -1,
+     "reversals": 1,
+     "trials": 13
+    },
+    {
+     "level": 3,
+     "streak": 0,
+     "lastDir": 1,
+     "reversals": 2,
+     "trials": 14
+    }
+   ]
+  },
+  {
+   "name": "ax-level-floor",
+   "lo": 1,
+   "hi": 6,
+   "nDown": 3,
+   "start": 1,
+   "correct": [
+    false,
+    false,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "expected": [
+    {
+     "level": 1,
+     "streak": 0,
+     "lastDir": -1,
+     "reversals": 0,
+     "trials": 1
+    },
+    {
+     "level": 1,
+     "streak": 0,
+     "lastDir": -1,
+     "reversals": 0,
+     "trials": 2
+    },
+    {
+     "level": 1,
+     "streak": 1,
+     "lastDir": -1,
+     "reversals": 0,
+     "trials": 3
+    },
+    {
+     "level": 1,
+     "streak": 2,
+     "lastDir": -1,
+     "reversals": 0,
+     "trials": 4
+    },
+    {
+     "level": 2,
+     "streak": 0,
+     "lastDir": 1,
+     "reversals": 1,
+     "trials": 5
+    },
+    {
+     "level": 1,
+     "streak": 0,
+     "lastDir": -1,
+     "reversals": 2,
+     "trials": 6
+    },
+    {
+     "level": 1,
+     "streak": 1,
+     "lastDir": -1,
+     "reversals": 2,
+     "trials": 7
+    },
+    {
+     "level": 1,
+     "streak": 2,
+     "lastDir": -1,
+     "reversals": 2,
+     "trials": 8
+    },
+    {
+     "level": 2,
+     "streak": 0,
+     "lastDir": 1,
+     "reversals": 3,
+     "trials": 9
+    },
+    {
+     "level": 2,
+     "streak": 1,
+     "lastDir": 1,
+     "reversals": 3,
+     "trials": 10
+    },
+    {
+     "level": 2,
+     "streak": 2,
+     "lastDir": 1,
+     "reversals": 3,
+     "trials": 11
+    },
+    {
+     "level": 3,
+     "streak": 0,
+     "lastDir": 1,
+     "reversals": 3,
+     "trials": 12
+    }
+   ]
+  },
+  {
+   "name": "ax-level-ceiling",
+   "lo": 1,
+   "hi": 6,
+   "nDown": 3,
+   "start": 5,
+   "correct": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "expected": [
+    {
+     "level": 5,
+     "streak": 1,
+     "lastDir": 0,
+     "reversals": 0,
+     "trials": 1
+    },
+    {
+     "level": 5,
+     "streak": 2,
+     "lastDir": 0,
+     "reversals": 0,
+     "trials": 2
+    },
+    {
+     "level": 6,
+     "streak": 0,
+     "lastDir": 1,
+     "reversals": 0,
+     "trials": 3
+    },
+    {
+     "level": 6,
+     "streak": 1,
+     "lastDir": 1,
+     "reversals": 0,
+     "trials": 4
+    },
+    {
+     "level": 6,
+     "streak": 2,
+     "lastDir": 1,
+     "reversals": 0,
+     "trials": 5
+    },
+    {
+     "level": 6,
+     "streak": 0,
+     "lastDir": 1,
+     "reversals": 0,
+     "trials": 6
+    },
+    {
+     "level": 6,
+     "streak": 1,
+     "lastDir": 1,
+     "reversals": 0,
+     "trials": 7
+    },
+    {
+     "level": 6,
+     "streak": 2,
+     "lastDir": 1,
+     "reversals": 0,
+     "trials": 8
+    },
+    {
+     "level": 6,
+     "streak": 0,
+     "lastDir": 1,
+     "reversals": 0,
+     "trials": 9
+    },
+    {
+     "level": 5,
+     "streak": 0,
+     "lastDir": -1,
+     "reversals": 1,
+     "trials": 10
+    }
+   ]
+  }
+ ],
+ "weightedSnr": [
+  {
+   "name": "converge-from-plus10",
+   "start": 10.0,
+   "proportions": [
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0
+   ],
+   "expected": [
+    {
+     "level": 9.0,
+     "sessionReversals": 0,
+     "lastDir": -1,
+     "trials": 1,
+     "reversalLevels": [],
+     "threshold": null
+    },
+    {
+     "level": 8.0,
+     "sessionReversals": 0,
+     "lastDir": -1,
+     "trials": 2,
+     "reversalLevels": [],
+     "threshold": null
+    },
+    {
+     "level": 7.0,
+     "sessionReversals": 0,
+     "lastDir": -1,
+     "trials": 3,
+     "reversalLevels": [],
+     "threshold": null
+    },
+    {
+     "level": 11.0,
+     "sessionReversals": 1,
+     "lastDir": 1,
+     "trials": 4,
+     "reversalLevels": [
+      7.0
+     ],
+     "threshold": null
+    },
+    {
+     "level": 10.0,
+     "sessionReversals": 2,
+     "lastDir": -1,
+     "trials": 5,
+     "reversalLevels": [
+      7.0,
+      11.0
+     ],
+     "threshold": null
+    },
+    {
+     "level": 9.5,
+     "sessionReversals": 2,
+     "lastDir": -1,
+     "trials": 6,
+     "reversalLevels": [
+      7.0,
+      11.0
+     ],
+     "threshold": null
+    },
+    {
+     "level": 9.0,
+     "sessionReversals": 2,
+     "lastDir": -1,
+     "trials": 7,
+     "reversalLevels": [
+      7.0,
+      11.0
+     ],
+     "threshold": null
+    },
+    {
+     "level": 8.5,
+     "sessionReversals": 2,
+     "lastDir": -1,
+     "trials": 8,
+     "reversalLevels": [
+      7.0,
+      11.0
+     ],
+     "threshold": 9.1875
+    },
+    {
+     "level": 10.5,
+     "sessionReversals": 3,
+     "lastDir": 1,
+     "trials": 9,
+     "reversalLevels": [
+      7.0,
+      11.0,
+      8.5
+     ],
+     "threshold": 9.0
+    },
+    {
+     "level": 10.0,
+     "sessionReversals": 4,
+     "lastDir": -1,
+     "trials": 10,
+     "reversalLevels": [
+      7.0,
+      11.0,
+      8.5,
+      10.5
+     ],
+     "threshold": 9.25
+    },
+    {
+     "level": 9.5,
+     "sessionReversals": 4,
+     "lastDir": -1,
+     "trials": 11,
+     "reversalLevels": [
+      7.0,
+      11.0,
+      8.5,
+      10.5
+     ],
+     "threshold": 9.25
+    },
+    {
+     "level": 9.0,
+     "sessionReversals": 4,
+     "lastDir": -1,
+     "trials": 12,
+     "reversalLevels": [
+      7.0,
+      11.0,
+      8.5,
+      10.5
+     ],
+     "threshold": 9.25
+    },
+    {
+     "level": 8.5,
+     "sessionReversals": 4,
+     "lastDir": -1,
+     "trials": 13,
+     "reversalLevels": [
+      7.0,
+      11.0,
+      8.5,
+      10.5
+     ],
+     "threshold": 9.25
+    },
+    {
+     "level": 10.5,
+     "sessionReversals": 5,
+     "lastDir": 1,
+     "trials": 14,
+     "reversalLevels": [
+      7.0,
+      11.0,
+      8.5,
+      10.5,
+      8.5
+     ],
+     "threshold": 9.1
+    },
+    {
+     "level": 10.0,
+     "sessionReversals": 6,
+     "lastDir": -1,
+     "trials": 15,
+     "reversalLevels": [
+      7.0,
+      11.0,
+      8.5,
+      10.5,
+      8.5,
+      10.5
+     ],
+     "threshold": 9.3333
+    },
+    {
+     "level": 9.5,
+     "sessionReversals": 6,
+     "lastDir": -1,
+     "trials": 16,
+     "reversalLevels": [
+      7.0,
+      11.0,
+      8.5,
+      10.5,
+      8.5,
+      10.5
+     ],
+     "threshold": 9.3333
+    },
+    {
+     "level": 9.0,
+     "sessionReversals": 6,
+     "lastDir": -1,
+     "trials": 17,
+     "reversalLevels": [
+      7.0,
+      11.0,
+      8.5,
+      10.5,
+      8.5,
+      10.5
+     ],
+     "threshold": 9.3333
+    },
+    {
+     "level": 8.5,
+     "sessionReversals": 6,
+     "lastDir": -1,
+     "trials": 18,
+     "reversalLevels": [
+      7.0,
+      11.0,
+      8.5,
+      10.5,
+      8.5,
+      10.5
+     ],
+     "threshold": 9.3333
+    },
+    {
+     "level": 10.5,
+     "sessionReversals": 7,
+     "lastDir": 1,
+     "trials": 19,
+     "reversalLevels": [
+      7.0,
+      11.0,
+      8.5,
+      10.5,
+      8.5,
+      10.5,
+      8.5
+     ],
+     "threshold": 9.5833
+    },
+    {
+     "level": 10.0,
+     "sessionReversals": 8,
+     "lastDir": -1,
+     "trials": 20,
+     "reversalLevels": [
+      7.0,
+      11.0,
+      8.5,
+      10.5,
+      8.5,
+      10.5,
+      8.5,
+      10.5
+     ],
+     "threshold": 9.5
+    }
+   ]
+  },
+  {
+   "name": "word-proportions",
+   "start": 15.0,
+   "proportions": [
+    1.0,
+    0.75,
+    0.5,
+    0.25,
+    1.0,
+    1.0,
+    0.0,
+    0.8,
+    1.0,
+    1.0
+   ],
+   "expected": [
+    {
+     "level": 14.0,
+     "sessionReversals": 0,
+     "lastDir": -1,
+     "trials": 1,
+     "reversalLevels": [],
+     "threshold": null
+    },
+    {
+     "level": 14.25,
+     "sessionReversals": 1,
+     "lastDir": 1,
+     "trials": 2,
+     "reversalLevels": [
+      14.0
+     ],
+     "threshold": null
+    },
+    {
+     "level": 15.75,
+     "sessionReversals": 1,
+     "lastDir": 1,
+     "trials": 3,
+     "reversalLevels": [
+      14.0
+     ],
+     "threshold": null
+    },
+    {
+     "level": 18.5,
+     "sessionReversals": 1,
+     "lastDir": 1,
+     "trials": 4,
+     "reversalLevels": [
+      14.0
+     ],
+     "threshold": null
+    },
+    {
+     "level": 17.5,
+     "sessionReversals": 2,
+     "lastDir": -1,
+     "trials": 5,
+     "reversalLevels": [
+      14.0,
+      18.5
+     ],
+     "threshold": null
+    },
+    {
+     "level": 17.0,
+     "sessionReversals": 2,
+     "lastDir": -1,
+     "trials": 6,
+     "reversalLevels": [
+      14.0,
+      18.5
+     ],
+     "threshold": null
+    },
+    {
+     "level": 19.0,
+     "sessionReversals": 3,
+     "lastDir": 1,
+     "trials": 7,
+     "reversalLevels": [
+      14.0,
+      18.5,
+      17.0
+     ],
+     "threshold": null
+    },
+    {
+     "level": 19.0,
+     "sessionReversals": 3,
+     "lastDir": 1,
+     "trials": 8,
+     "reversalLevels": [
+      14.0,
+      18.5,
+      17.0
+     ],
+     "threshold": 16.375
+    },
+    {
+     "level": 18.5,
+     "sessionReversals": 4,
+     "lastDir": -1,
+     "trials": 9,
+     "reversalLevels": [
+      14.0,
+      18.5,
+      17.0,
+      19.0
+     ],
+     "threshold": 17.125
+    },
+    {
+     "level": 18.0,
+     "sessionReversals": 4,
+     "lastDir": -1,
+     "trials": 10,
+     "reversalLevels": [
+      14.0,
+      18.5,
+      17.0,
+      19.0
+     ],
+     "threshold": 17.125
+    }
+   ]
+  },
+  {
+   "name": "clamp-low",
+   "start": -8.0,
+   "proportions": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "expected": [
+    {
+     "level": -9.0,
+     "sessionReversals": 0,
+     "lastDir": -1,
+     "trials": 1,
+     "reversalLevels": [],
+     "threshold": null
+    },
+    {
+     "level": -10.0,
+     "sessionReversals": 0,
+     "lastDir": -1,
+     "trials": 2,
+     "reversalLevels": [],
+     "threshold": null
+    },
+    {
+     "level": -10.0,
+     "sessionReversals": 0,
+     "lastDir": -1,
+     "trials": 3,
+     "reversalLevels": [],
+     "threshold": null
+    },
+    {
+     "level": -10.0,
+     "sessionReversals": 0,
+     "lastDir": -1,
+     "trials": 4,
+     "reversalLevels": [],
+     "threshold": null
+    },
+    {
+     "level": -6.0,
+     "sessionReversals": 1,
+     "lastDir": 1,
+     "trials": 5,
+     "reversalLevels": [
+      -10.0
+     ],
+     "threshold": null
+    },
+    {
+     "level": -7.0,
+     "sessionReversals": 2,
+     "lastDir": -1,
+     "trials": 6,
+     "reversalLevels": [
+      -10.0,
+      -6.0
+     ],
+     "threshold": null
+    },
+    {
+     "level": -7.5,
+     "sessionReversals": 2,
+     "lastDir": -1,
+     "trials": 7,
+     "reversalLevels": [
+      -10.0,
+      -6.0
+     ],
+     "threshold": null
+    }
+   ]
+  },
+  {
+   "name": "clamp-high",
+   "start": 24.0,
+   "proportions": [
+    0.0,
+    0.0,
+    1.0,
+    0.0
+   ],
+   "expected": [
+    {
+     "level": 25.0,
+     "sessionReversals": 0,
+     "lastDir": 1,
+     "trials": 1,
+     "reversalLevels": [],
+     "threshold": null
+    },
+    {
+     "level": 25.0,
+     "sessionReversals": 0,
+     "lastDir": 1,
+     "trials": 2,
+     "reversalLevels": [],
+     "threshold": null
+    },
+    {
+     "level": 24.0,
+     "sessionReversals": 1,
+     "lastDir": -1,
+     "trials": 3,
+     "reversalLevels": [
+      25.0
+     ],
+     "threshold": null
+    },
+    {
+     "level": 25.0,
+     "sessionReversals": 2,
+     "lastDir": 1,
+     "trials": 4,
+     "reversalLevels": [
+      25.0,
+      24.0
+     ],
+     "threshold": null
+    }
+   ]
+  }
+ ],
+ "sessionStart": [
+  {
+   "threshold": null,
+   "fallback": 15.0,
+   "offsetDb": 0.0,
+   "expected": 15.0
+  },
+  {
+   "threshold": 4.5,
+   "fallback": 10.0,
+   "offsetDb": 0.0,
+   "expected": 6.5
+  },
+  {
+   "threshold": 4.5,
+   "fallback": 10.0,
+   "offsetDb": 2.0,
+   "expected": 8.5
+  },
+  {
+   "threshold": 24.0,
+   "fallback": 10.0,
+   "offsetDb": 2.0,
+   "expected": 25.0
+  },
+  {
+   "threshold": -11.0,
+   "fallback": 10.0,
+   "offsetDb": 0.0,
+   "expected": -9.0
+  }
+ ],
+ "testStair": [
+  {
+   "name": "old-rule-20",
+   "trials": [
+    [
+     10.0,
+     true
+    ],
+    [
+     6.0,
+     true
+    ],
+    [
+     2.0,
+     false
+    ],
+    [
+     6.0,
+     true
+    ],
+    [
+     2.0,
+     true
+    ],
+    [
+     0.0,
+     false
+    ],
+    [
+     2.0,
+     true
+    ],
+    [
+     0.0,
+     true
+    ],
+    [
+     -2.0,
+     false
+    ],
+    [
+     0.0,
+     false
+    ],
+    [
+     2.0,
+     true
+    ],
+    [
+     0.0,
+     true
+    ],
+    [
+     -2.0,
+     true
+    ],
+    [
+     -4.0,
+     false
+    ],
+    [
+     -2.0,
+     false
+    ],
+    [
+     0.0,
+     true
+    ],
+    [
+     -2.0,
+     true
+    ],
+    [
+     -4.0,
+     false
+    ],
+    [
+     -2.0,
+     true
+    ],
+    [
+     -4.0,
+     false
+    ]
+   ],
+   "nPractice": 0,
+   "expectedNext": -2.0,
+   "expectedSrt": -1.1
+  },
+  {
+   "name": "practice-5-then-test",
+   "trials": [
+    [
+     10.0,
+     true
+    ],
+    [
+     6.0,
+     true
+    ],
+    [
+     2.0,
+     false
+    ],
+    [
+     6.0,
+     true
+    ],
+    [
+     2.0,
+     true
+    ],
+    [
+     -2.0,
+     false
+    ],
+    [
+     0.0,
+     true
+    ],
+    [
+     -2.0,
+     null
+    ],
+    [
+     -2.0,
+     true
+    ],
+    [
+     -4.0,
+     false
+    ],
+    [
+     -2.0,
+     false
+    ],
+    [
+     0.0,
+     true
+    ],
+    [
+     -2.0,
+     true
+    ],
+    [
+     -4.0,
+     false
+    ],
+    [
+     -2.0,
+     true
+    ],
+    [
+     -4.0,
+     true
+    ],
+    [
+     -6.0,
+     false
+    ],
+    [
+     -4.0,
+     false
+    ],
+    [
+     -2.0,
+     true
+    ],
+    [
+     -4.0,
+     true
+    ],
+    [
+     -6.0,
+     false
+    ],
+    [
+     -4.0,
+     true
+    ],
+    [
+     -6.0,
+     false
+    ],
+    [
+     -4.0,
+     false
+    ],
+    [
+     -2.0,
+     true
+    ]
+   ],
+   "nPractice": 5,
+   "expectedNext": -4.0,
+   "expectedSrt": -3.5
+  },
+  {
+   "name": "too-short",
+   "trials": [
+    [
+     10.0,
+     true
+    ],
+    [
+     6.0,
+     false
+    ]
+   ],
+   "nPractice": 0,
+   "expectedNext": 10.0,
+   "expectedSrt": null
+  }
+ ],
+ "speed": [
+  {
+   "name": "up-after-10-of-12",
+   "correct": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "expected": [
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 1
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 2
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 3
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 4
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 5
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 6
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 7
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 8
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 9
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 10
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 11
+    },
+    {
+     "index": 2,
+     "rate": 1.25,
+     "window": 0
+    },
+    {
+     "index": 2,
+     "rate": 1.25,
+     "window": 1
+    }
+   ]
+  },
+  {
+   "name": "not-yet",
+   "correct": [
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true,
+    false
+   ],
+   "expected": [
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 1
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 2
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 3
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 4
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 5
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 6
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 7
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 8
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 9
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 10
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 11
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 12
+    }
+   ]
+  },
+  {
+   "name": "top-stays",
+   "correct": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "expected": [
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 1
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 2
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 3
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 4
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 5
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 6
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 7
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 8
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 9
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 10
+    },
+    {
+     "index": 1,
+     "rate": 1.0,
+     "window": 11
+    },
+    {
+     "index": 2,
+     "rate": 1.25,
+     "window": 0
+    },
+    {
+     "index": 2,
+     "rate": 1.25,
+     "window": 1
+    },
+    {
+     "index": 2,
+     "rate": 1.25,
+     "window": 2
+    },
+    {
+     "index": 2,
+     "rate": 1.25,
+     "window": 3
+    },
+    {
+     "index": 2,
+     "rate": 1.25,
+     "window": 4
+    },
+    {
+     "index": 2,
+     "rate": 1.25,
+     "window": 5
+    },
+    {
+     "index": 2,
+     "rate": 1.25,
+     "window": 6
+    },
+    {
+     "index": 2,
+     "rate": 1.25,
+     "window": 7
+    },
+    {
+     "index": 2,
+     "rate": 1.25,
+     "window": 8
+    },
+    {
+     "index": 2,
+     "rate": 1.25,
+     "window": 9
+    },
+    {
+     "index": 2,
+     "rate": 1.25,
+     "window": 10
+    },
+    {
+     "index": 2,
+     "rate": 1.25,
+     "window": 11
+    },
+    {
+     "index": 2,
+     "rate": 1.25,
+     "window": 12
+    },
+    {
+     "index": 2,
+     "rate": 1.25,
+     "window": 12
+    },
+    {
+     "index": 2,
+     "rate": 1.25,
+     "window": 12
+    },
+    {
+     "index": 2,
+     "rate": 1.25,
+     "window": 12
+    },
+    {
+     "index": 2,
+     "rate": 1.25,
+     "window": 12
+    },
+    {
+     "index": 2,
+     "rate": 1.25,
+     "window": 12
+    },
+    {
+     "index": 2,
+     "rate": 1.25,
+     "window": 12
+    }
+   ]
+  }
+ ]
+}

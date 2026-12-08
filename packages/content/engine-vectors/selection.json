@@ -1,0 +1,104 @@
+{
+ "engine": "selection",
+ "engineVersion": "py-1",
+ "spec": "05-architecture §5.1 pick",
+ "description": "score = -|P-target| + 0.15·weak + 0.10·reviewDue - 0.20·seenInLast5; rank desc, ties by id asc; pick uniformly among the top 3 (RNG not part of the vectors).",
+ "tolerance": 1e-09,
+ "weights": {
+  "weak": 0.15,
+  "review": 0.1,
+  "recent": 0.2,
+  "topK": 3,
+  "recentWindow": 5,
+  "introBlock": 4
+ },
+ "pickScore": [
+  {
+   "p": 0.8,
+   "targetP": 0.8,
+   "weak": false,
+   "reviewDue": false,
+   "recent": false,
+   "expected": 0.0
+  },
+  {
+   "p": 0.6,
+   "targetP": 0.8,
+   "weak": true,
+   "reviewDue": false,
+   "recent": false,
+   "expected": -0.05
+  },
+  {
+   "p": 0.95,
+   "targetP": 0.8,
+   "weak": false,
+   "reviewDue": true,
+   "recent": true,
+   "expected": -0.25
+  },
+  {
+   "p": 0.7,
+   "targetP": 0.75,
+   "weak": true,
+   "reviewDue": true,
+   "recent": false,
+   "expected": 0.2
+  },
+  {
+   "p": 0.5,
+   "targetP": 0.85,
+   "weak": false,
+   "reviewDue": false,
+   "recent": true,
+   "expected": -0.55
+  }
+ ],
+ "ranked": [
+  {
+   "scored": [
+    [
+     "a",
+     -0.1
+    ],
+    [
+     "b",
+     -0.05
+    ],
+    [
+     "c",
+     -0.2
+    ],
+    [
+     "d",
+     0.0
+    ],
+    [
+     "e",
+     -0.05
+    ]
+   ],
+   "expected": [
+    "d",
+    "b",
+    "e"
+   ]
+  },
+  {
+   "scored": [
+    [
+     "x",
+     0.1
+    ],
+    [
+     "y",
+     0.1
+    ]
+   ],
+   "expected": [
+    "x",
+    "y"
+   ]
+  }
+ ]
+}
