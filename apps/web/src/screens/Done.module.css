@@ -54,17 +54,33 @@
 
 .effort { margin: 0; padding: 0; border: 0; display: grid; gap: var(--s-3); }
 .effort legend { font-size: var(--fs-md); font-weight: var(--fw-semibold); margin-bottom: var(--s-3); padding: 0; }
-.faces { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.faces label {
-  display: grid; justify-items: center; gap: 4px; padding: var(--s-2) 2px; border-radius: var(--r-md);
-  color: var(--ink-2); cursor: pointer; text-align: center;
-  font-size: var(--fs-xs); line-height: 1.3; min-height: 92px; word-break: keep-all;
-  box-shadow: 0 0 0 1px var(--hairline);
-  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
+/* effort: five bars rising left to right (48px tall at the top step), the same tick motif as the home week table */
+.scale { display: grid; grid-template-columns: repeat(5, 1fr); row-gap: var(--s-2); align-items: end; }
+.scale label {
+  grid-row: 1; height: 60px; display: flex; align-items: flex-end; justify-content: center; cursor: pointer;
+  border-radius: var(--r-sm) var(--r-sm) 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--hairline-strong);
 }
-.faces label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
-.faces label[data-on] { background: var(--iris-tint); color: var(--ink); box-shadow: inset 0 0 0 2px var(--action); }
-:global(:root[data-contrast='high']) .faces label[data-on] { box-shadow: inset 0 0 0 3px var(--action); }
-@media (hover: hover) { .faces label:not([data-on]):hover { background: var(--surface); color: var(--ink); } }
-.effortReply { font-size: var(--fs-sm); color: var(--ink-2); }
+.scale label i {
+  display: block; width: min(100%, 30px); height: calc(14px + var(--i) * 9px); border-radius: 5px;
+  background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  transition: background var(--dur-quick) var(--ease-out) calc(var(--i) * 40ms), box-shadow var(--dur-quick) var(--ease-out);
+}
+.scale label[data-on] i { background: var(--ink); box-shadow: none; }
+.scale label[data-at] i { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+.scale label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (hover: hover) { .scale label:not([data-on]):hover i { background: var(--hairline-strong); } }
+.scaleEnd { grid-row: 2; font-size: var(--fs-sm); color: var(--ink-2); white-space: nowrap; }
+/* before a choice the two ends name the scale; after it, only the chosen step under its bar */
+.scaleName[data-at='1'] { justify-self: start; }
+.scaleName[data-at='5'] { justify-self: end; }
+.scaleEnd[data-end='lo'] { grid-column: 1 / span 2; }
+.scaleEnd[data-end='hi'] { grid-column: 4 / span 2; justify-self: end; }
+/* the chosen step's name, one line, under its own bar (kept inside the row at the two ends) */
+.scaleName {
+  grid-row: 2; grid-column: var(--at); white-space: nowrap; font-size: var(--fs-sm); font-weight: var(--fw-semibold);
+  color: var(--ink); justify-self: center;
+}
+.effortReply { font-size: var(--fs-sm); color: var(--ink-2); display: grid; gap: var(--s-3); justify-items: start; }
+.effortReply p { margin: 0; }
+.effortReply .done { color: var(--ink); }
 

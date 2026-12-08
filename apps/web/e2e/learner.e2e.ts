@@ -50,13 +50,16 @@ test('done and home read the same practice log', async ({ page }) => {
   await page.goto('/session/today/done');
   await expect(page.locator('h1')).toHaveText(/ㅅ·ㅈ·ㅊ을\s*12번 중 9번 구별했어요/);
   await expect(page.getByText(/로 들린 적이/)).toBeVisible();
-  await page.getByText('힘들었어요', { exact: true }).click();
+  // effort is five bars; a hard day offers to shorten tomorrow, and home follows (critique r2 P2)
+  await page.getByRole('radio', { name: '힘들었어요', exact: true }).check({ force: true });
   await expect(page.getByText(/알려 줘서 고마워요/)).toBeVisible();
+  await page.getByRole('button', { name: '내일부터 5분으로 줄이기' }).click();
+  await expect(page.getByRole('status')).toContainText('바꿨어요');
 
   await page.goto('/');
   await expect(page.locator('h1')).toHaveText(/오늘은 ㅅ\s·\sㅈ\s·\sㅊ 이어서/);
   await expect(page.getByText('목표 주 3일 중')).toContainText('1일');
-  await expect(page.getByRole('link', { name: /오늘 연습 10분 시작/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /오늘 연습 5분 시작/ })).toBeVisible();
   await expect(page.getByText(/섞인 복습/)).toBeVisible();
 });
 

@@ -3,11 +3,13 @@ import { m as motion } from 'motion/react';
 import { Doka } from '../components/Doka';
 import { SoundMap, type MapChange } from '../components/SoundMap';
 import { ButtonLink } from '../components/ui/Button';
+import { useState } from 'react';
 import { useCalm } from '../components/ui/useCalm';
+import { Button } from '../components/ui/Button';
 import { josa, ro } from '../lib/josa';
 import { keepGroups } from '../lib/text';
 import { PHONEMES } from '../data/phonemes';
-import { hearingLine, useProfile } from '../state/profile';
+import { hearingLine, profileStore, useProfile } from '../state/profile';
 import { focusIds, phonemeMastery, practiceActions, summarizeFor, usePractice, type Effort, type SessionLog } from '../state/practice';
 import css from './Done.module.css';
 
@@ -18,22 +20,6 @@ const list = (ids: string[]) => {
   const ls = ids.map((id) => LABEL.get(id) ?? '').filter(Boolean);
   return ls.length > 3 ? `${ls.slice(-3).join('·')} 외 ${ls.length - 3}개` : ls.join('·');
 };
-
-function EffortFace({ level }: { level: number }) {
-  // mouth curve goes from smile (1) to wobble (5); eyes squeeze as effort rises
-  const curve = [8, 5, 0, -4, -6][level - 1];
-  const eyeH = [3.6, 3.6, 3.4, 2.4, 1.4][level - 1];
-  return (
-    <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden>
-      <rect x="3" y="4" width="34" height="32" rx="12" fill="currentColor" opacity="0.14" />
-      <ellipse cx="14.5" cy="17" rx="2.6" ry={eyeH} fill="currentColor" />
-      <ellipse cx="25.5" cy="17" rx="2.6" ry={eyeH} fill="currentColor" />
-      {level === 5
-        ? <path d="M13 27q2.3 -2.5 4.6 0t4.6 0t4.6 0" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-        : <path d={`M13.5 ${26 - curve / 3}q6.5 ${curve} 13 0`} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />}
-    </svg>
-  );
-}
 
 /** SNR on a fixed ruler, hard on the left: start = hollow dot, end = filled dot, the stretch between in ink. */
 const RULER = { lo: -10, hi: 25 } as const; // the engine's SNR range, so a dot is never clamped
@@ -71,6 +57,8 @@ export function Done() {
   const ids = focusIds(contrast);
   const focusFirstOrder = (a: string, b: string) => Number(ids.has(b)) - Number(ids.has(a));
   const minutes = Math.max(1, Math.round((log.endedAt - log.startedAt) / 60_000));
+  const minutesNow = useProfile((p) => p.minutes);
+  const [shortened, setShortened] = useState(false);
 
   // the map before and after this session: what actually changed
   const before = phonemeMastery(sessions.filter((s) => s.id !== log.id && s.endedAt <= log.endedAt));
@@ -183,21 +171,37 @@ export function Done() {
 
             <motion.fieldset className={css.effort} {...rise(0.4)}>
               <legend>오늘 연습, 얼마나 힘들었나요?</legend>
-              <div className={css.faces}>
+              {/* five rising bars, filled up to the chosen one; only the ends are named, the chosen step under its bar */}
+              <div className={css.scale} data-picked={log.effort ?? undefined}>
                 {EFFORT.map((label, i) => (
-                  <label key={label} data-on={log.effort === i + 1 || undefined} data-level={i + 1}>
-                    <input type="radio" name="effort" value={i + 1} checked={log.effort === i + 1} onChange={() => practiceActions.setEffort(log.id, (i + 1) as Effort)} className="visually-hidden" />
-                    <EffortFace level={i + 1} />
-                    <span>{label}</span>
+                  <label key={label} data-on={(log.effort !== null && i < log.effort) || undefined} data-at={log.effort === i + 1 || undefined} style={{ '--i': i } as React.CSSProperties}>
+                    <input type="radio" name="effort" value={i + 1} checked={log.effort === i + 1} onChange={() => practiceActions.setEffort(log.id, (i + 1) as Effort)} className="visually-hidden" aria-label={label} />
+                    <i aria-hidden />
                   </label>
                 ))}
+                {log.effort === null ? (
+                  <>
+                    <span className={css.scaleEnd} data-end="lo" aria-hidden>{EFFORT[0]}</span>
+                    <span className={css.scaleEnd} data-end="hi" aria-hidden>{EFFORT[4]}</span>
+                  </>
+                ) : (
+                  <span className={css.scaleName} aria-hidden style={{ '--at': log.effort } as React.CSSProperties} data-at={log.effort}>{EFFORT[log.effort - 1]}</span>
+                )}
               </div>
-              {log.effort !== null && log.effort >= 4 && <p className={css.effortReply}>알려 줘서 고마워요. 힘든 날이 이어지면 나 › 프로필에서 하루 연습 시간을 줄여 보세요.</p>}
+              {log.effort !== null && log.effort >= 4 && (
+                <div className={css.effortReply}>
+                  <p>알려 줘서 고마워요. 힘든 날이 이어지면 하루 연습을 짧게 해도 괜찮아요.</p>
+                  {minutesNow > 5 && !shortened && (
+                    <Button variant="secondary" size="md" onClick={() => { profileStore.set({ minutes: 5 }); setShortened(true); }}>내일부터 5분으로 줄이기</Button>
+                  )}
+                  {shortened && <p className={css.done} role="status">바꿨어요. 내일부터 하루 <span className="mono">5분</span>이에요. 나 › 프로필에서 다시 바꿀 수 있어요.</p>}
+                </div>
+              )}
               {log.effort !== null && log.effort < 4 && <p className={css.effortReply}>기록해 두었어요. 기록 탭의 힘듦 흐름에 쌓여요.</p>}
             </motion.fieldset>
 
             <motion.div {...rise(0.48)}>
-              <ButtonLink to="/" block viewTransition>홈으로</ButtonLink>
+              <ButtonLink to="/" block viewTransition>기록하고 홈으로</ButtonLink>
             </motion.div>
           </div>
         </div>
