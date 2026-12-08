@@ -43,7 +43,7 @@ export function Done() {
   const rise = (d: number) => (reduce ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { delay: d, duration: 0.5, ease: [0.22, 1, 0.36, 1] as const } });
 
   return (
-    <div className={css.page}>
+    <main className={css.page}>
       <div className={css.inner}>
         <motion.header className={css.head} {...rise(0)}>
           <Doka state="cheer" size={88} />
@@ -103,6 +103,6 @@ export function Done() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

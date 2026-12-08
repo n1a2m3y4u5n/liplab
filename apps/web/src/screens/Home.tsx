@@ -136,7 +136,7 @@ function Recent() {
               <td>{r.when}</td>
               <td>{r.unit}<small className="mono">{r.items}문항</small></td>
               <td className="mono">{Math.round(r.first * 100)}%</td>
-              <td><span className={css.effort} aria-label={`힘듦 5단계 중 ${r.effort}`}>{[1, 2, 3, 4, 5].map((n) => <i key={n} data-on={n <= r.effort || undefined} />)}</span></td>
+              <td><span className={css.effort} role="img" aria-label={`힘듦 5단계 중 ${r.effort}`}>{[1, 2, 3, 4, 5].map((n) => <i key={n} data-on={n <= r.effort || undefined} />)}</span></td>
             </tr>
           ))}
         </tbody>

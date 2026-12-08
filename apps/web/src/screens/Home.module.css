@@ -96,7 +96,7 @@
   width: 100%; max-width: 44px; aspect-ratio: 1; border-radius: 13px;
   display: grid; place-items: center; font-size: var(--fs-sm);
 }
-.week li[data-state='done'] .cell { background: var(--iris); color: #fff; }
+.week li[data-state='done'] .cell { background: var(--action); color: var(--on-action); }
 .week li[data-state='rest'] .cell { background: var(--paper-2); }
 .week li[data-state='rest'] .cell i { width: 10px; height: 2px; border-radius: 1px; background: var(--tick); }
 .week li[data-state='future'] .cell { box-shadow: inset 0 0 0 1.5px var(--hairline-strong); background: repeating-linear-gradient(135deg, transparent 0 5px, var(--hairline) 5px 6px); }

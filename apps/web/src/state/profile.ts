@@ -1,0 +1,80 @@
+import { createStore } from './store';
+
+/** Hearing profile (02-learning-design §1). Health data: the server stores it encrypted; local until sign-up. */
+export type Comm = 'speech' | 'sign' | 'both' | 'text';
+export type Device = 'none' | 'ha-one' | 'ha-both' | 'ci-one' | 'ci-both' | 'bimodal' | 'other';
+export type Onset = 'birth' | 'prelingual' | 'postlingual' | 'recent' | 'unknown';
+export type Memory = 'yes' | 'some' | 'little';
+export type Reading = 'fluent' | 'slow' | 'not-yet';
+export type Goal = 'family' | 'phone' | 'meeting' | 'noise' | 'public' | 'speaking' | 'music' | 'just';
+export type Band = 0 | 1 | 2 | 3 | 4;
+
+export type Profile = {
+  onboarded: boolean;
+  label: string | null; // self-chosen 호칭, or null = no label
+  comm: Comm | null;
+  device: Device | null;
+  ciActivated: string | null; // ISO date
+  onset: Onset | null;
+  memory: Memory | null;
+  selfRating: 1 | 2 | 3 | 4 | 5 | null; // 1 = hard even 1:1 in quiet … 5 = fine in noisy groups
+  audiogram: { hz: number; left?: number; right?: number }[] | null;
+  healthConsent: boolean;
+  reading: Reading | null;
+  isChild: boolean;
+  goals: Goal[];
+  minutes: 5 | 10 | 15;
+  check: {
+    doneAt: string | null;
+    detected: number | null; // Ling-6 detected (0..6)
+    discrimination: number | null; // 0..1
+    words: number | null; // 0..1
+    dinSrt: number | null; // relative dB SNR
+  };
+  band: Band | null;
+};
+
+export const initialProfile: Profile = {
+  onboarded: false,
+  label: null,
+  comm: null,
+  device: null,
+  ciActivated: null,
+  onset: null,
+  memory: null,
+  selfRating: null,
+  audiogram: null,
+  healthConsent: false,
+  reading: null,
+  isChild: false,
+  goals: [],
+  minutes: 10,
+  check: { doneAt: null, detected: null, discrimination: null, words: null, dinSrt: null },
+  band: null,
+};
+
+export const profileStore = createStore<Profile>('liplab.profile.v1', initialProfile);
+export const useProfile = profileStore.use;
+
+export const BAND_NAME: Record<Band, string> = {
+  0: '눈으로 먼저',
+  1: '소리 알아차리기',
+  2: '소리 구별',
+  3: '낱말·문장',
+  4: '실생활 듣기',
+};
+
+/** 02-learning-design §3: prior from self-report, corrected by the check; if they disagree, start at the lower one. */
+export function estimateBand(p: Profile): Band {
+  const c = p.check;
+  if ((p.comm === 'sign' || p.comm === 'text') && (c.detected === null || c.detected <= 2)) return 0;
+  const prior = (p.selfRating ? Math.max(1, Math.min(4, p.selfRating - 1)) : 2) as Band;
+  if (c.detected === null) return prior;
+  let fromCheck: Band;
+  if (c.detected <= 2) fromCheck = 0;
+  else if ((c.discrimination ?? 0) < 0.6) fromCheck = 1;
+  else if ((c.words ?? 0) < 0.5) fromCheck = 2;
+  else if ((c.words ?? 0) < 0.8) fromCheck = 3;
+  else fromCheck = 4;
+  return Math.min(fromCheck, prior) as Band;
+}

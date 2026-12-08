@@ -129,3 +129,6 @@
 
 @media (min-width: 600px) { :root { --gutter: 1.5rem; } }
 @media (min-width: 1024px) { :root { --gutter: 2rem; } }
+
+/* Big-button comfort mode (settings) */
+:root[data-big="on"] { --touch: 56px; --touch-primary: 64px; }

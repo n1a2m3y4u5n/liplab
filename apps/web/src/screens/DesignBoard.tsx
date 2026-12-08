@@ -23,8 +23,9 @@ const SWATCHES = [
 export function DesignBoard() {
   const [key, setKey] = useState(0);
   return (
-    <div style={{ padding: 'var(--s-8) var(--gutter)', maxWidth: 1200, margin: '0 auto', display: 'grid', gap: 'var(--s-10)' }}>
+    <main style={{ padding: 'var(--s-8) var(--gutter)', maxWidth: 1200, margin: '0 auto', display: 'grid', gap: 'var(--s-10)' }}>
       <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <h1 className="visually-hidden">디자인 보드</h1>
         <Logo height={40} />
         <button onClick={() => setKey((k) => k + 1)} style={{ minHeight: 44, padding: '0 16px', borderRadius: 12, border: '1px solid var(--hairline-strong)', background: 'var(--surface)' }}>다시 재생</button>
       </header>
@@ -57,6 +58,6 @@ export function DesignBoard() {
         <h2 style={{ fontSize: 'var(--fs-lg)', marginBottom: 'var(--s-4)' }}>내 소리 지도</h2>
         <SoundMap mastery={mastery} audiogram={learner.audiogram} focus={['ㅅ', 'ㅈ', 'ㅊ']} reveal />
       </section>
-    </div>
+    </main>
   );
 }

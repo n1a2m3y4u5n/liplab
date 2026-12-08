@@ -197,10 +197,11 @@ export function Session() {
                   disabled={s.phase !== 'ready' || plays === 0}
                   onClick={() => choose(opt)}
                   whileTap={reduce || s.phase !== 'ready' ? undefined : { scale: 0.96 }}
-                  aria-label={`${i + 1}번 ${opt}${state === 'correct' ? ', 맞았어요' : state === 'retry' ? ', 고른 답' : state === 'reveal' ? ', 정답' : ''}`}
+                  data-key={i + 1}
+                  aria-keyshortcuts={String(i + 1)}
                 >
-                  <span className={css.optKey + ' mono'} aria-hidden>{i + 1}</span>
                   <span className={css.syl}>{opt}</span>
+                  {state !== 'idle' && state !== 'dim' && <span className="visually-hidden">{state === 'correct' ? ', 맞았어요' : state === 'retry' ? ', 고른 답' : ', 정답'}</span>}
                   {state === 'correct' && <CheckMark />}
                   {state === 'retry' && <ArrowClockwise className={css.retryIcon} size={22} weight="bold" aria-hidden />}
                   {state === 'reveal' && <span className={css.revealTag}>정답</span>}

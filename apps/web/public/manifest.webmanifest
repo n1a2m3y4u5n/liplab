@@ -1,0 +1,26 @@
+{
+  "name": "LIPLAB · 소리가 보이는 연습실",
+  "short_name": "LIPLAB",
+  "description": "청각장애인을 위한 한국어 듣기·말하기 연습",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f3ec",
+  "theme_color": "#f6f3ec",
+  "categories": ["education", "health", "accessibility"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "오늘 연습", "url": "/session/demo", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "요청 카드", "url": "/cards", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

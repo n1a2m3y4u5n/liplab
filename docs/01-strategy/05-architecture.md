@@ -3,6 +3,8 @@
 작성 2026-12-08 · 근거: 01-product, old-app-inventory(기존), ml-data-inventory(ML), research-literature(문헌), research-design. '초깃값'은 시뮬레이션·파일럿으로 조정한다.
 
 ## 0. 결정 요약
+> 2026-12-09 갱신: 라우터는 react-router 7을 유지하고, 상태·토큰 도구는 단계적으로 들인다. 자세한 것은 `docs/decisions/0003-frontend-stack-reconcile.md`.
+
 | 영역 | 결정 | 이유 |
 |---|---|---|
 | 라우터 | TanStack Router | 경로·검색 매개변수 타입 검사, 라우트별 분할, SPA라 Capacitor에 그대로 |

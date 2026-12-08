@@ -95,7 +95,8 @@
 .opt[data-state='idle']:disabled { opacity: 0.55; }
 .syl { font-size: var(--fs-3xl); font-weight: var(--fw-bold); line-height: 1; letter-spacing: -0.02em; }
 @media (min-width: 900px) { .syl { font-size: var(--fs-4xl); } }
-.optKey { position: absolute; left: 12px; top: 10px; font-size: 12px; color: var(--ink-3); }
+/* key hint drawn as generated content with empty alt text, so it's not part of the accessible name (shortcut is in aria-keyshortcuts) */
+.opt::before { content: attr(data-key); content: attr(data-key) / ''; position: absolute; left: 12px; top: 10px; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-3); }
 .opt[data-state='correct'] { background: var(--correct-tint); box-shadow: 0 0 0 2.5px var(--correct), 0 2px 0 var(--correct); color: var(--correct-ink); }
 .opt[data-state='retry'] { background: var(--retry); box-shadow: 0 0 0 1.5px var(--hairline-strong); }
 .opt[data-state='reveal'] { box-shadow: 0 0 0 2.5px var(--correct), 0 2px 0 var(--correct); }
