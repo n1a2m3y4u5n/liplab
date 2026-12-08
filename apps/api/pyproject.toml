@@ -9,6 +9,6 @@ pythonpath = ["src"]
 testpaths = ["tests"]
 addopts = "-q"
 filterwarnings = [
-    # Starlette's TestClient nags about httpx2; the app does not use httpx at runtime.
+    # Starlette's TestClient nags about httpx2 (the app itself uses httpx only to call the local scorer).
     "ignore:Using `httpx` with `starlette.testclient`",
 ]

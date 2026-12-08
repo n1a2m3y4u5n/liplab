@@ -43,10 +43,13 @@ export function detectPitch(buf: Float32Array, sr: number): { hz: number | null;
   return { hz: sr / refined, clarity: best };
 }
 
-/** Microphone → AnalyserNode. Nothing is recorded or stored; frames are read and dropped. */
+/**
+ * Microphone → AnalyserNode. Frames are read and dropped. `graph()` lets a caller tap the same input (the S5 take
+ * recorder); what it records is its own business and it must keep nothing after use.
+ */
 export function useMic() {
   const [state, setState] = useState<MicState>('idle');
-  const io = useRef<{ ctx: AudioContext; stream: MediaStream; an: AnalyserNode; buf: Float32Array<ArrayBuffer> } | null>(null);
+  const io = useRef<{ ctx: AudioContext; stream: MediaStream; src: MediaStreamAudioSourceNode; an: AnalyserNode; buf: Float32Array<ArrayBuffer> } | null>(null);
 
   const stop = useCallback(() => {
     const cur = io.current;
@@ -59,7 +62,8 @@ export function useMic() {
   }, []);
 
   const start = useCallback(async () => {
-    if (!navigator.mediaDevices?.getUserMedia) { setState('unsupported'); return; }
+    if (io.current) return true;
+    if (!navigator.mediaDevices?.getUserMedia) { setState('unsupported'); return false; }
     setState('asking');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
@@ -69,11 +73,13 @@ export function useMic() {
       const an = ctx.createAnalyser();
       an.fftSize = 2048;
       src.connect(an);
-      io.current = { ctx, stream, an, buf: new Float32Array(an.fftSize) };
+      io.current = { ctx, stream, src, an, buf: new Float32Array(an.fftSize) };
       setState('live');
+      return true;
     } catch (e) {
       const name = (e as DOMException)?.name;
       setState(name === 'NotAllowedError' || name === 'SecurityError' ? 'denied' : 'error');
+      return false;
     }
   }, []);
 
@@ -94,5 +100,7 @@ export function useMic() {
     if (cur) { cur.stream.getTracks().forEach((t) => t.stop()); cur.ctx.close().catch(() => {}); }
   }, []);
 
-  return { state, start, stop, read };
+  const graph = useCallback(() => (io.current ? { ctx: io.current.ctx, source: io.current.src as AudioNode } : null), []);
+
+  return { state, start, stop, read, graph };
 }

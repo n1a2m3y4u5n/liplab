@@ -1,0 +1,11 @@
+# D-GOP scorer (apps/scorer) — its own venv, so the API venv stays slim. CPU only.
+# Pinned to the versions the int8 files and scores were validated on in the old app
+# (liplab-old/backend/requirements-infer.txt: torch 2.14.0, transformers 5.17.0). A range would let a new
+# release change scores silently on a cold build.
+# Windows PyPI torch wheels are CPU-only; on Linux use --index-url https://download.pytorch.org/whl/cpu.
+torch==2.14.0
+transformers==5.17.0
+safetensors==0.8.0
+numpy==2.5.5
+# tests only
+pytest==9.2.0

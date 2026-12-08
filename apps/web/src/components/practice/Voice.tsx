@@ -135,3 +135,83 @@ export function endMovement(c: Contour): number | null {
   const mean = (xs: Contour) => xs.reduce((s, p) => s + p.st, 0) / xs.length;
   return mean(b) - mean(a);
 }
+
+/** One sentence take over time: pitch (semitones around the take's own middle) above, loudness bars below. */
+export type TakePoint = { t: number; db: number; st: number | null };
+const TAKE_ST = 8;
+
+export function TakePlot({ points, seconds, live, span, empty }: {
+  points: TakePoint[];
+  seconds: number;
+  live: boolean;
+  /** crop to the speech (+0.25 s) once the take is analysed */
+  span?: [number, number] | null;
+  empty?: string;
+}) {
+  const [ref, w] = useWidth<HTMLDivElement>(560, 260);
+  const narrow = w < 460;
+  const m = { l: 34, r: 12, t: 12, b: 26 };
+  const levelH = narrow ? 38 : 46;
+  const gap = 12;
+  const h = (narrow ? 196 : 228);
+  const pitchB = h - m.b - levelH - gap;
+  const t0 = span && !live ? Math.max(0, span[0] - 0.25) : 0;
+  const t1 = span && !live ? Math.min(seconds, span[1] + 0.25) : Math.max(4, seconds);
+  const dur = Math.max(0.5, t1 - t0);
+  const x = (t: number) => m.l + ((t - t0) / dur) * (w - m.l - m.r);
+  const y = (st: number) => m.t + (1 - (Math.max(-TAKE_ST, Math.min(TAKE_ST, st)) + TAKE_ST) / (2 * TAKE_ST)) * (pitchB - m.t);
+  const lv = (db: number) => (Math.max(DB_MIN, Math.min(DB_MAX, db)) - DB_MIN) / (DB_MAX - DB_MIN);
+  const levelTop = pitchB + gap;
+  const shown = points.filter((p) => p.t >= t0 && p.t <= t1);
+  const segs: [number, number][][] = [];
+  let prev: TakePoint | null = null;
+  for (const p of shown) {
+    if (p.st === null) { prev = null; continue; }
+    if (!prev || p.t - prev.t > 0.07) segs.push([]);
+    segs[segs.length - 1].push([x(p.t), y(p.st)]);
+    prev = p;
+  }
+  const step = dur > 8 ? 2 : dur > 3.5 ? 1 : 0.5;
+  const ticks = Array.from({ length: Math.floor(dur / step) + 1 }, (_, i) => i * step);
+  const barW = Math.max(1, ((w - m.l - m.r) / dur) * 0.02 - 1);
+  const voicedSt = shown.flatMap((p) => (p.st === null ? [] : [p.st]));
+  const range = voicedSt.length ? Math.max(...voicedSt) - Math.min(...voicedSt) : 0;
+  const label = points.length
+    ? `내 문장 그래프. 길이 ${dur.toFixed(1)}초, 높낮이 폭 ${range.toFixed(1)}반음.`
+    : '내 문장 그래프. 아직 녹음하지 않음.';
+  const last = segs.length ? segs[segs.length - 1][segs[segs.length - 1].length - 1] : null;
+  return (
+    <div ref={ref} className={css.plot} data-live={live || undefined}>
+      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label}>
+        {[-8, -4, 0, 4, 8].map((st) => (
+          <g key={st}>
+            <line x1={m.l} x2={w - m.r} y1={y(st)} y2={y(st)} className={st === 0 ? css.zero : css.grid} />
+            {Math.abs(st) < TAKE_ST && <text x={m.l - 6} y={y(st) + 3.5} textAnchor="end" className={css.axis}>{st > 0 ? `+${st}` : st}</text>}
+          </g>
+        ))}
+        <text x={m.l - 6} y={m.t + 3.5} textAnchor="end" className={css.axisUnit}>반음</text>
+        <rect x={m.l} y={levelTop + levelH * (1 - lv(TARGET[1]))} width={w - m.l - m.r} height={levelH * (lv(TARGET[1]) - lv(TARGET[0]))} className={css.takeTarget} />
+        <line x1={m.l} x2={w - m.r} y1={levelTop + levelH} y2={levelTop + levelH} className={css.tick} />
+        <text x={m.l - 6} y={levelTop + levelH / 2 + 3.5} textAnchor="end" className={css.axisUnit}>크기</text>
+        {shown.map((p) => {
+          const v = lv(p.db);
+          return v > 0.02 ? (
+            <rect key={p.t} x={x(p.t) - barW / 2} y={levelTop + levelH * (1 - v)} width={barW} height={levelH * v} rx={0.5}
+              className={css.takeBar} data-zone={zoneOf(p.db)} />
+          ) : null;
+        })}
+        {ticks.map((t, i) => (
+          <g key={t}>
+            <line x1={x(t0 + t)} x2={x(t0 + t)} y1={h - m.b} y2={h - m.b + 4} className={css.tick} />
+            <text x={x(t0 + t)} y={h - m.b + 16} textAnchor={i === 0 ? 'start' : 'middle'} className={css.axis}>{t.toFixed(step < 1 ? 1 : 0)}{i === ticks.length - 1 ? '초' : ''}</text>
+          </g>
+        ))}
+        {segs.map((sg, i) => <path key={i} d={smoothPath(sg)} className={css.mine} />)}
+        {live && last && <circle cx={last[0]} cy={last[1]} r={5} className={css.mineHead} />}
+        {!points.length && empty && (
+          <text x={(m.l + w - m.r) / 2} y={(m.t + pitchB) / 2 + 4} textAnchor="middle" className={css.emptyText}>{empty}</text>
+        )}
+      </svg>
+    </div>
+  );
+}

@@ -1,14 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { motion, AnimatePresence } from 'motion/react';
+import { m as motion, AnimatePresence } from 'motion/react';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { ArrowClockwise, Check, Microphone, MicrophoneSlash, CaretRight } from '@phosphor-icons/react';
 import { SPEAK_UNITS, type SpeakUnit } from '../../data/curriculum';
+import { SENTENCE_UNIT } from '../../data/speakSentences';
 import { useMic, type MicState } from '../../components/practice/useMic';
 import { LevelMeter, PitchPlot, MODELS, TARGET, endMovement, zoneOf, type Contour, type LevelZone } from '../../components/practice/Voice';
 import { PageHead } from '../../components/ui/PageHead';
 import page from '../../components/practice/page.module.css';
 import css from './Speak.module.css';
+
+// S5 '문장 읽기' (참고 점수, decision 0008). data/curriculum.ts is owned elsewhere and still lists S5 as '낱말·문장',
+// not ready; this screen overlays the unit until that file is updated (see the decision's follow-ups).
+const UNITS: SpeakUnit[] = SPEAK_UNITS.map((s) => (s.id === SENTENCE_UNIT.id ? { ...s, ...SENTENCE_UNIT, ready: true } : s));
+const SentenceInstrument = lazy(async () => ({ default: (await import('../../speak/SentenceInstrument')).SentenceInstrument }));
 
 const HIST = 90; // ~6 s at one sample every 66 ms
 const SILENCE_END = 0.45;
@@ -295,7 +301,10 @@ function FeedbackGlyph({ id }: { id: string }) {
         <path d="M6 4 L50 4 L28 25 Z" className={css.gTri} />
         <circle cx="20" cy="9" r="2.6" className={css.gOffDot} /><circle cx="38" cy="12" r="2.6" className={css.gOffDot} />
       </>)}
-      {id === 'S5' && [3, 9, 15, 21, 27, 33, 39, 45, 51].map((x, i) => <rect key={x} x={x} y={14 - [4, 7, 3, 8, 6, 2, 7, 5, 4][i]} width="3" height={[4, 7, 3, 8, 6, 2, 7, 5, 4][i] * 2} rx="1" className={css.gOff} />)}
+      {id === 'S5' && (<>
+        {[3, 9, 15, 21, 27, 33, 39, 45, 51].map((x, i) => <rect key={x} x={x} y={27 - [5, 8, 4, 9, 7, 3, 8, 6, 4][i]} width="3" height={[5, 8, 4, 9, 7, 3, 8, 6, 4][i]} rx="1" className={css.gBar} />)}
+        <path d="M2 11 C10 8 16 7 24 10 S38 15 46 9 S52 6 54 7" className={css.gLine} />
+      </>)}
     </svg>
   );
 }
@@ -303,7 +312,7 @@ function FeedbackGlyph({ id }: { id: string }) {
 function UnitList({ current }: { current?: string }) {
   return (
     <ol className={css.units} aria-label="말하기 단원">
-      {SPEAK_UNITS.map((s) => {
+      {UNITS.map((s) => {
         const body = (
           <>
             <span className={`${css.unitCode} mono`}>{s.id}</span>
@@ -330,7 +339,7 @@ function UnitList({ current }: { current?: string }) {
 export function Speak() {
   const { unit } = useParams();
   const reduce = useCalm();
-  const u = SPEAK_UNITS.find((s) => s.id === unit && s.ready);
+  const u = UNITS.find((s) => s.id === unit && s.ready);
   const badge = <span className={page.badge}><i />참고용이에요</span>;
 
   if (!u) {
@@ -339,24 +348,28 @@ export function Speak() {
         <PageHead back={{ to: '/practice', label: '연습' }} title="말하기" lead="내 목소리의 크기와 높낮이를 눈으로 보며 연습해요. 녹음은 저장하지 않아요." actions={badge} />
         <motion.div className={css.indexWrap} {...enter(1, reduce)}>
           <UnitList />
-          <p className={page.note}>3~5단원은 발음 참고 점수 모델을 검증한 뒤 열려요. 그 전에는 점수 없이 그림으로만 보여 줘요.</p>
+          <p className={page.note}>3·4단원은 준비 중이에요. 5단원의 <b>참고 점수</b>는 앱이 문장을 얼마나 알아들었는지 보여 주는 참고값이고, 발음이나 청력을 판정하지 않아요.</p>
         </motion.div>
       </div>
     );
   }
 
-  const i = SPEAK_UNITS.indexOf(u);
-  const other = SPEAK_UNITS.filter((s) => s.ready && s.id !== u.id)[0];
+  const ready = UNITS.filter((s) => s.ready);
+  const next = ready.length > 1 ? ready[(ready.indexOf(u) + 1) % ready.length] : null;
   return (
     <div className={page.page}>
       <PageHead back={{ to: '/practice/speak', label: '말하기' }} code={u.id} title={u.title} lead={u.what} actions={badge} />
       <motion.div {...enter(1, reduce)}>
-        <Instrument key={u.id} u={u} />
+        {u.id === SENTENCE_UNIT.id ? (
+          <Suspense fallback={<div className={css.loading} aria-busy="true" />}>
+            <SentenceInstrument />
+          </Suspense>
+        ) : <Instrument key={u.id} u={u} />}
       </motion.div>
-      {other && (
+      {next && (
         <nav className={css.pager} aria-label="다른 단원">
-          <Link to={`/practice/speak/${other.id}`} className={page.secondary} viewTransition>
-            {i === 0 ? '다음' : '이전'} · {other.id} {other.title}
+          <Link to={`/practice/speak/${next.id}`} className={page.secondary} viewTransition>
+            다음 · {next.id} {next.title}
           </Link>
         </nav>
       )}

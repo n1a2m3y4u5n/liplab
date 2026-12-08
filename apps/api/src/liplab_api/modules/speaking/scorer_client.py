@@ -1,0 +1,113 @@
+"""Client for the local D-GOP scorer process (apps/scorer, 127.0.0.1 only).
+
+Settings (env or apps/api/.env):
+    LIPLAB_SCORER_URL         default http://127.0.0.1:8100
+    LIPLAB_SCORER_TOKEN       shared secret (required in prod)
+    LIPLAB_SCORER_TOKEN_FILE  dev fallback, default apps/scorer/var/scorer.token (the scorer writes it on first start)
+    LIPLAB_SCORER_TIMEOUT_S   default 5 — the whole call; a slower scorer means "unavailable", not an error
+
+``score`` never raises: every failure becomes ``{"status": "abstain", "abstain": "busy" | "unavailable"}``.
+Logs carry the outcome and latency only — never audio, sentence, score or user.
+"""
+from __future__ import annotations
+
+import logging
+import time
+from pathlib import Path
+from typing import Protocol
+
+import httpx
+from pydantic import SecretStr, ValidationError
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from ...config import DEFAULT_ENV_FILE, REPO_ROOT
+from .schemas import ScorerOut
+
+log = logging.getLogger("liplab.speaking")
+UNAVAILABLE = ScorerOut(status="abstain", abstain="unavailable")
+BUSY = ScorerOut(status="abstain", abstain="busy")
+
+
+class ScorerSettings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="LIPLAB_SCORER_", env_file=DEFAULT_ENV_FILE, env_file_encoding="utf-8", extra="ignore"
+    )
+
+    url: str = "http://127.0.0.1:8100"
+    token: SecretStr | None = None
+    token_file: Path = REPO_ROOT / "apps" / "scorer" / "var" / "scorer.token"
+    timeout_s: float = 5.0
+    connect_timeout_s: float = 0.5
+
+
+class Scorer(Protocol):
+    async def score(self, data: bytes, text: str) -> ScorerOut: ...
+
+
+class ScorerClient:
+    def __init__(self, settings: ScorerSettings | None = None) -> None:
+        self.settings = settings or ScorerSettings()
+
+    def _token(self) -> str | None:
+        if self.settings.token is not None and self.settings.token.get_secret_value().strip():
+            return self.settings.token.get_secret_value().strip()
+        try:
+            return self.settings.token_file.read_text(encoding="ascii").strip() or None
+        except OSError:
+            return None
+
+    async def score(self, data: bytes, text: str) -> ScorerOut:
+        t0 = time.perf_counter()
+        out, outcome = await self._call(data, text)
+        log.info("scorer outcome=%s ms=%d", outcome, int((time.perf_counter() - t0) * 1000))
+        return out
+
+    async def _call(self, data: bytes, text: str) -> tuple[ScorerOut, str]:
+        token = self._token()
+        if not token:
+            return UNAVAILABLE, "no_token"
+        s = self.settings
+        timeout = httpx.Timeout(s.timeout_s, connect=s.connect_timeout_s)
+        try:
+            async with httpx.AsyncClient(timeout=timeout, trust_env=False) as client:
+                r = await client.post(
+                    f"{s.url.rstrip('/')}/v1/score",
+                    params={"text": text},
+                    content=data,
+                    headers={"X-Scorer-Token": token, "Content-Type": "audio/wav"},
+                )
+        except httpx.TimeoutException:
+            return UNAVAILABLE, "timeout"
+        except httpx.HTTPError as exc:
+            return UNAVAILABLE, f"down:{type(exc).__name__}"
+        if r.status_code == 503:
+            busy = _json(r).get("abstain") == "busy"
+            return (BUSY, "busy") if busy else (UNAVAILABLE, "loading")
+        if r.status_code != 200:
+            return UNAVAILABLE, f"http_{r.status_code}"
+        try:
+            out = ScorerOut.model_validate(_json(r))
+        except ValidationError:
+            return UNAVAILABLE, "bad_response"
+        if out.status == "scored" and (out.band is None or out.therapist is None):
+            return UNAVAILABLE, "bad_response"
+        if out.status == "abstain" and out.abstain is None:
+            return UNAVAILABLE, "bad_response"
+        return out, out.status if out.status == "scored" else f"abstain:{out.abstain}"
+
+
+def _json(r: httpx.Response) -> dict:
+    try:
+        body = r.json()
+    except ValueError:
+        return {}
+    return body if isinstance(body, dict) else {}
+
+
+def scorer_for(state) -> Scorer:
+    """``app.state.speaking_scorer`` if set (tests inject a fake), else a client built from the environment."""
+    scorer = getattr(state, "speaking_scorer", None)
+    if scorer is None:
+        scorer = ScorerClient()
+        state.speaking_scorer = scorer
+    return scorer

@@ -1,7 +1,9 @@
-"""Recording check (05 §6.6) behind the global scoring gate (§6.3).
+"""Recording check (05 §6.6) and the speaking 참고 점수, behind the global scoring gate (§6.3).
 
 Validates a 16 kHz mono 16-bit WAV (≤ 1 MB, ≤ 15 s, RIFF signature), measures it in memory and discards it.
-D-GOP sentence scoring (apps/scorer) plugs in behind the same gate in M7; until then ``scorer`` is null.
+With ``?text=<target sentence>`` the same bytes go to the local D-GOP scorer (apps/scorer, decision 0008) inside the
+gate slot; the result is a band or an abstention, never an error. Without ``text``, ``scorer`` is null.
+The sentence travels in the query string because the access-log filter drops request targets (security/logging.py).
 """
 from __future__ import annotations
 
@@ -12,16 +14,19 @@ import wave
 from array import array
 from typing import Any
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Query, Request
 
 from ...deps import Ctx, get_ctx, user_limit, user_rate_limit
 from ...errors import AppError
 from ..learners.models import LearnerProfile
 from ..learners.service import require_learner
+from .schemas import SpeakingCheckOut
+from .scorer_client import scorer_for
 
 router = APIRouter(tags=["speaking"], dependencies=[Depends(user_rate_limit)])
 MAX_BYTES = 1024 * 1024
 MAX_SECONDS = 15.0
+MAX_TEXT_CHARS = 80
 MIN_FRAMES = 1600  # 0.1 s
 SAMPLE_RATE = 16000
 FRAME = 160  # 10 ms
@@ -74,11 +79,17 @@ def analyze(data: bytes) -> dict[str, Any]:
 @router.post(
     "/learners/{learner_id}/speaking/check",
     dependencies=[Depends(user_limit("speaking.score")), Depends(user_limit("speaking.score.day"))],
+    response_model=SpeakingCheckOut,
     openapi_extra={"requestBody": {"content": {"audio/wav": {"schema": {"type": "string", "format": "binary"}}}, "required": True}},
 )
 async def speaking_check(
-    request: Request, learner: LearnerProfile = Depends(require_learner("speaking")), ctx: Ctx = Depends(get_ctx)
-) -> dict[str, Any]:
+    request: Request,
+    text: str | None = Query(
+        default=None, max_length=MAX_TEXT_CHARS, description="Target sentence the learner read (Hangul). Omit for the check only."
+    ),
+    learner: LearnerProfile = Depends(require_learner("speaking")),
+    ctx: Ctx = Depends(get_ctx),
+) -> SpeakingCheckOut:
     media = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
     if media not in ("audio/wav", "audio/x-wav", "audio/wave"):
         raise AppError(415, "UNSUPPORTED_MEDIA")
@@ -88,7 +99,9 @@ async def speaking_check(
     data = await request.body()
     if len(data) > MAX_BYTES:
         raise AppError(413, "PAYLOAD_TOO_LARGE")
+    sentence = (text or "").strip()
     async with ctx.state.scoring_gate.slot():
         stats = await asyncio.to_thread(ctx.state.speaking_analyzer, data)
+        scored = await scorer_for(ctx.state).score(data, sentence) if sentence else None
     del data  # processed in memory and discarded; nothing is stored
-    return {**stats, "scorer": None, "referenceOnly": True}
+    return SpeakingCheckOut(**stats, scorer=scored, reference_only=True)

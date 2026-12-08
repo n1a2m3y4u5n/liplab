@@ -39,6 +39,7 @@ py -3.12 -m venv .venv
 | `test_profile.py` | 청력 프로필, 건강정보 별도 동의(철회 시 건강 필드 삭제), 밴드 = `estimateBand`, 소리 체크 |
 | `test_training.py` | 계획, 다음 문항, 서버 채점, 힌트 사다리, 소리만 재확인, 복습 카드, 멱등성, 동시 시작 1개, 마치기·진척 |
 | `test_speaking.py` | WAV 검증(RIFF·16 kHz 모노·1 MB·15 s·잘림), 415/413, 사용자 한도, 503 |
+| `test_speaking_scorer.py` | 참고 점수: 게이트 안에서 채점기 호출, 문장 없으면 `scorer: null`, 80자 초과 422, 채점기 꺼짐·느림·바쁨·이상한 응답 → 오류 없이 `abstain`, 응답 필드 화이트리스트, 로그에 문장·점수·토큰 없음 |
 | `test_entitlements.py` | 베타 전부 열림, '막혔을' 횟수, 베이직 제한, 유료 부여, 베타 종료 유예, 항상 무료 경로에 이용권 의존성 없음 |
 | `test_privacy.py` | JSON 내보내기, 재인증 삭제·유예·복구, 정리 작업(키 파기), 감사 로그 해시 사슬 위조 검출 |
 | `test_practice_log.py` | 연습 기록 동기화(결정 0006): 왕복, created·duplicate·conflict, 422 필드 경로(값 미노출) 40여 경우, 경계값, 커서 페이지, 남의 학습자 404·보호자, 요청·세션 수 한도, 본문 상한(선언·스트림), CSRF, 저장 암호화·감사 로그(개수만), 내보내기·삭제, 서버 숙달 = 웹 벡터(독화 세션 제외) |
@@ -77,7 +78,7 @@ src/liplab_api/
     practice        기기 연습 기록 백업(추가 전용·멱등, 시행 묶음 암호화), 복원 페이지, 받은 시행으로 숙달 재계산(derive.py = 웹 practice.ts)
     adaptive        engine/(elo, select, staircase, ladder, mastery, fatigue, bands, review) + 저장(능력·계단·혼동)
     review          FSRS 카드·복습
-    speaking        녹음 검증·수준 측정(채점기는 M7)
+    speaking        녹음 검증·수준 측정, 참고 점수(로컬 채점기 apps/scorer 호출, scorer_client.py, 결정 0008)
     entitlements    키·플랜, beta_all_free, require_entitlement, 막혔을 횟수, 베타 종료
     privacy         동의, 내보내기, 삭제·정리
   jobs/             작업 테이블, 실행기(account.purge)
@@ -114,13 +115,24 @@ alembic/            마이그레이션(0001 초기 스키마, 0002 연습 기록
 | practice | GET · POST | `/learners/{learner_id}/practice-log` | `practice_log_list` · `practice_log_upload` |
 | review | GET | `/learners/{learner_id}/review/due` | `review_due` |
 | review | POST | `/learners/{learner_id}/review/answer` | `review_answer` |
-| speaking | POST | `/learners/{learner_id}/speaking/check` (`audio/wav`) | `speaking_check` |
+| speaking | POST | `/learners/{learner_id}/speaking/check` (`audio/wav`, `?text=` 읽은 문장) | `speaking_check` |
 | entitlements | GET | `/me/entitlements` | `entitlements_get` |
 | privacy | GET · POST | `/consents` | `privacy_consents_list` · `privacy_consents_record` |
 | privacy | POST | `/me/export` | `privacy_export` |
 | privacy | DELETE | `/me` | `privacy_delete_account` |
 
 전체 스키마는 `openapi.json`.
+
+## 발화 참고 점수 (speaking)
+
+`POST /learners/{learner_id}/speaking/check?text=<읽은 문장>` 본문은 16 kHz 모노 16-bit WAV. 녹음 검증(§6.6)을 한 뒤, 같은 바이트를 **전역 채점 게이트 슬롯 안에서** 로컬 채점기(`apps/scorer`, 127.0.0.1:8100)에 보낸다. 오디오는 메모리에서만 쓰고 버린다.
+
+- 응답 `scorer`: 문장이 없으면 `null`. 있으면 `{"status":"scored","band":"low|mid|high","therapist":{raw,display,mdc95,calibrated:false,…}}` 또는 `{"status":"abstain","abstain":<이유>}`. 채점기가 꺼졌거나 느리거나(기본 5초) 이상한 답을 주면 `unavailable`, 꽉 찼으면 `busy`. 이 기능 때문에 요청이 실패하는 일은 없다.
+- 학습자 화면은 `band`만 쓴다. 숫자·백분율은 보여 주지 않는다(07 §2). `therapist`는 치료사 보기용이며 소리별 값(`phones`)은 검증 전이라 `validated: false`.
+- 문장은 쿼리로 온다. 접근 로그 필터가 요청 대상(쿼리 포함)을 지우므로 로그에 남지 않는다. 로그에는 결과 종류와 지연(ms)만 남는다.
+- 설정: `LIPLAB_SCORER_URL`(기본 `http://127.0.0.1:8100`), `LIPLAB_SCORER_TOKEN`(운영 필수), `LIPLAB_SCORER_TOKEN_FILE`(개발: 채점기가 처음 켜질 때 만드는 `apps/scorer/var/scorer.token`을 읽음), `LIPLAB_SCORER_TIMEOUT_S`(기본 5).
+- 런타임에 `httpx`(이미 requirements.txt에 있음)를 쓴다. `pyproject.toml`의 경고 필터 주석("the app does not use httpx at runtime")은 이제 사실이 아니다. 내 담당 밖 파일이라 고치지 않았다.
+- 이용권 `speaking.precise_scores_per_day`(베이직 5회)는 아직 연결하지 않았다. 하루 사용 횟수를 저장할 곳이 필요하고, 베타 동안은 어차피 전부 열려 있다. 지금 한도는 `speaking.score`(10회, 6초에 1회)·`speaking.score.day`(300회)다.
 
 ## 05-architecture와 다른 점 (이유)
 
@@ -133,7 +145,7 @@ alembic/            마이그레이션(0001 초기 스키마, 0002 연습 기록
 - **엔진 벡터 위치**: `packages/engine/spec` 대신 `packages/content/engine-vectors`(작업 지시).
 - **FSRS**: 퍼징을 껐다(같은 입력 → 같은 일정, 벡터 재현).
 - **잠금**: 세션 시작·시도는 프로세스 안 `asyncio.Lock`으로 직렬화하고 DB 부분 유일 인덱스가 최종 방어선이다. 다중 인스턴스에서는 행 잠금(`FOR UPDATE`)·Redis 한도로 바꾼다(§6.3과 같음).
-- **뒤로 미룬 것**: 비밀번호 재설정·메일(→ 가입 시 이메일 열거 방지도 메일 확인이 생길 때 완성, 지금은 가입 IP 한도 5회/12분), 문항 신고, care(보호자·치료사 연결, 숙제, 공유 카드), 녹음 저장, scorer 연결(M7).
+- **뒤로 미룬 것**: 비밀번호 재설정·메일(→ 가입 시 이메일 열거 방지도 메일 확인이 생길 때 완성, 지금은 가입 IP 한도 5회/12분), 문항 신고, care(보호자·치료사 연결, 숙제, 공유 카드), 녹음 저장.
 - **Postgres**: 스키마·마이그레이션은 Postgres 호환으로 썼지만 이 PC에 Postgres가 없어 SQLite로만 시험했다.
 
 ## 알려진 문제 (다음에 할 일)

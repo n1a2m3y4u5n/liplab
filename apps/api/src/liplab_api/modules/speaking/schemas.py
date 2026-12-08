@@ -1,0 +1,82 @@
+"""Recording check + 참고 점수 (reference score) response.
+
+The scorer's JSON is re-validated here field by field (unknown fields dropped), so nothing the scorer adds later
+reaches clients by accident. The learner UI reads ``band`` only; ``therapist`` keeps the raw value, the ±MDC95 and
+the calibration state for a therapist view (07-ml-avatar §2: no number or percentage for learners).
+"""
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import ConfigDict, Field
+
+from ...schemas import ApiModel
+
+Band = Literal["low", "mid", "high"]
+AbstainReason = Literal[
+    # decided by the scorer (apps/scorer/src/liplab_scorer/scoring.py)
+    "no_speech", "low_snr", "too_short", "too_long", "alignment", "mismatch", "unsupported_text", "bad_audio",
+    # decided here: the scorer is full, or down/slow/misconfigured
+    "busy", "unavailable",
+]
+
+
+class _FromScorer(ApiModel):
+    model_config = ConfigDict(**{**ApiModel.model_config, "extra": "ignore"})
+
+
+class PhoneOut(_FromScorer):
+    """One aligned jamo. Not validated per sound (07 §1): never shown to learners as a judgement."""
+
+    token: str = Field(max_length=8)
+    value: float = Field(ge=0, le=1)
+    chip: float = Field(ge=0, le=1)
+    t0: float
+    t1: float
+    silent_h: bool = False
+    validated: Literal[False] = False
+
+
+class TherapistOut(_FromScorer):
+    raw: float = Field(ge=0, le=100, description="Mean scorer posterior over aligned jamo × 100 (model scale).")
+    display: float = Field(ge=0, le=100, description="2026-09-25 display scale; validation numbers live here.")
+    scale: str = Field(max_length=40)
+    mdc95: float = Field(description="Minimal detectable change (95 %) on the display scale: compare takes ± this.")
+    calibrated_value: float
+    calibrated: bool = Field(description="False until an isotonic table is fitted on SLP labels.")
+    calibration: str = Field(max_length=40)
+    phones: list[PhoneOut] = Field(default_factory=list, max_length=200)
+
+
+class ScoreQualityOut(_FromScorer):
+    snr_db: float | None = None
+    speech_ms: int | None = None
+    mismatch: float | None = None
+    noisy: bool = False
+
+
+class ScoreTimingOut(_FromScorer):
+    infer_ms: int | None = None
+    total_ms: int | None = None
+
+
+class ScorerOut(_FromScorer):
+    status: Literal["scored", "abstain"]
+    band: Band | None = None
+    abstain: AbstainReason | None = None
+    therapist: TherapistOut | None = None
+    quality: ScoreQualityOut | None = None
+    scorer_version: str | None = Field(default=None, max_length=80)
+    timing: ScoreTimingOut | None = None
+
+
+class SpeakingCheckOut(ApiModel):
+    duration_ms: int
+    peak_dbfs: float
+    active_level_dbfs: float | None
+    active_ratio: float
+    clipped: bool
+    scorer: ScorerOut | None = Field(
+        default=None, description="null when no sentence was sent; otherwise a result or an abstention, never an error."
+    )
+    reference_only: Literal[True] = True

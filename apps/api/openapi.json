@@ -1182,6 +1182,56 @@
     "title": "OkOut",
     "type": "object"
    },
+   "PhoneOut": {
+    "description": "One aligned jamo. Not validated per sound (07 §1): never shown to learners as a judgement.",
+    "properties": {
+     "chip": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Chip",
+      "type": "number"
+     },
+     "silentH": {
+      "default": false,
+      "title": "Silenth",
+      "type": "boolean"
+     },
+     "t0": {
+      "title": "T0",
+      "type": "number"
+     },
+     "t1": {
+      "title": "T1",
+      "type": "number"
+     },
+     "token": {
+      "maxLength": 8,
+      "title": "Token",
+      "type": "string"
+     },
+     "validated": {
+      "const": false,
+      "default": false,
+      "title": "Validated",
+      "type": "boolean"
+     },
+     "value": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Value",
+      "type": "number"
+     }
+    },
+    "required": [
+     "token",
+     "value",
+     "chip",
+     "t0",
+     "t1"
+    ],
+    "title": "PhoneOut",
+    "type": "object"
+   },
    "PracticeLogIn": {
     "additionalProperties": false,
     "properties": {
@@ -1347,6 +1397,176 @@
      "response"
     ],
     "title": "ReviewAnswerIn",
+    "type": "object"
+   },
+   "ScoreQualityOut": {
+    "properties": {
+     "mismatch": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mismatch"
+     },
+     "noisy": {
+      "default": false,
+      "title": "Noisy",
+      "type": "boolean"
+     },
+     "snrDb": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Snrdb"
+     },
+     "speechMs": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Speechms"
+     }
+    },
+    "title": "ScoreQualityOut",
+    "type": "object"
+   },
+   "ScoreTimingOut": {
+    "properties": {
+     "inferMs": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Inferms"
+     },
+     "totalMs": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Totalms"
+     }
+    },
+    "title": "ScoreTimingOut",
+    "type": "object"
+   },
+   "ScorerOut": {
+    "properties": {
+     "abstain": {
+      "anyOf": [
+       {
+        "enum": [
+         "no_speech",
+         "low_snr",
+         "too_short",
+         "too_long",
+         "alignment",
+         "mismatch",
+         "unsupported_text",
+         "bad_audio",
+         "busy",
+         "unavailable"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Abstain"
+     },
+     "band": {
+      "anyOf": [
+       {
+        "enum": [
+         "low",
+         "mid",
+         "high"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Band"
+     },
+     "quality": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ScoreQualityOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "scorerVersion": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Scorerversion"
+     },
+     "status": {
+      "enum": [
+       "scored",
+       "abstain"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "therapist": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TherapistOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "timing": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ScoreTimingOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "title": "ScorerOut",
     "type": "object"
    },
    "SessionLogIn": {
@@ -1835,6 +2055,125 @@
      "bandName"
     ],
     "title": "SoundCheckRecorded",
+    "type": "object"
+   },
+   "SpeakingCheckOut": {
+    "additionalProperties": false,
+    "properties": {
+     "activeLevelDbfs": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Activeleveldbfs"
+     },
+     "activeRatio": {
+      "title": "Activeratio",
+      "type": "number"
+     },
+     "clipped": {
+      "title": "Clipped",
+      "type": "boolean"
+     },
+     "durationMs": {
+      "title": "Durationms",
+      "type": "integer"
+     },
+     "peakDbfs": {
+      "title": "Peakdbfs",
+      "type": "number"
+     },
+     "referenceOnly": {
+      "const": true,
+      "default": true,
+      "title": "Referenceonly",
+      "type": "boolean"
+     },
+     "scorer": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ScorerOut"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null when no sentence was sent; otherwise a result or an abstention, never an error."
+     }
+    },
+    "required": [
+     "durationMs",
+     "peakDbfs",
+     "activeLevelDbfs",
+     "activeRatio",
+     "clipped"
+    ],
+    "title": "SpeakingCheckOut",
+    "type": "object"
+   },
+   "TherapistOut": {
+    "properties": {
+     "calibrated": {
+      "description": "False until an isotonic table is fitted on SLP labels.",
+      "title": "Calibrated",
+      "type": "boolean"
+     },
+     "calibratedValue": {
+      "title": "Calibratedvalue",
+      "type": "number"
+     },
+     "calibration": {
+      "maxLength": 40,
+      "title": "Calibration",
+      "type": "string"
+     },
+     "display": {
+      "description": "2026-09-25 display scale; validation numbers live here.",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Display",
+      "type": "number"
+     },
+     "mdc95": {
+      "description": "Minimal detectable change (95 %) on the display scale: compare takes ± this.",
+      "title": "Mdc95",
+      "type": "number"
+     },
+     "phones": {
+      "items": {
+       "$ref": "#/components/schemas/PhoneOut"
+      },
+      "maxItems": 200,
+      "title": "Phones",
+      "type": "array"
+     },
+     "raw": {
+      "description": "Mean scorer posterior over aligned jamo × 100 (model scale).",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Raw",
+      "type": "number"
+     },
+     "scale": {
+      "maxLength": 40,
+      "title": "Scale",
+      "type": "string"
+     }
+    },
+    "required": [
+     "raw",
+     "display",
+     "scale",
+     "mdc95",
+     "calibratedValue",
+     "calibrated",
+     "calibration"
+    ],
+    "title": "TherapistOut",
     "type": "object"
    },
    "TrialIn": {
@@ -3645,6 +3984,25 @@
        "title": "Learner Id",
        "type": "string"
       }
+     },
+     {
+      "description": "Target sentence the learner read (Hangul). Omit for the check only.",
+      "in": "query",
+      "name": "text",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 80,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Target sentence the learner read (Hangul). Omit for the check only.",
+       "title": "Text"
+      }
      }
     ],
     "requestBody": {
@@ -3663,9 +4021,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Speaking Check",
-         "type": "object"
+         "$ref": "#/components/schemas/SpeakingCheckOut"
         }
        }
       },

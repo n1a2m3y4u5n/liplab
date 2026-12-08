@@ -1,0 +1,11 @@
+[project]
+name = "liplab-scorer"
+version = "0.1.0"
+description = "LIPLAB D-GOP reference scorer (localhost process, CPU int8)"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["models: needs the real int8 models (LIPLAB_DGOP_DIR); skipped when they are missing"]

@@ -1,0 +1,8 @@
+# local venv, runtime files and test recordings (never commit models or audio)
+.venv/
+var/
+*.safetensors
+*.onnx
+*.wav
+__pycache__/
+.pytest_cache/
