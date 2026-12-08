@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { estimateBand, initialProfile, type Profile } from './profile';
 
-const p = (patch: Partial<Profile> & { check?: Partial<Profile['check']> } = {}): Profile => ({
+type Patch = Omit<Partial<Profile>, 'check'> & { check?: Partial<Profile['check']> };
+const p = (patch: Patch = {}): Profile => ({
   ...initialProfile,
   ...patch,
   check: { ...initialProfile.check, ...(patch.check ?? {}) },
