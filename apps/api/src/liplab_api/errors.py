@@ -1,0 +1,135 @@
+"""RFC 9457 problem responses (05-architecture §3.2).
+
+Clients choose on-screen wording by ``code``; ``detail`` is a short, blame-free Korean fallback.
+"""
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+log = logging.getLogger("liplab.errors")
+
+PROBLEM_MEDIA_TYPE = "application/problem+json"
+
+DETAILS: dict[str, str] = {
+    "BAD_REQUEST": "요청을 처리하지 못했어요.",
+    "VALIDATION_FAILED": "입력한 값을 다시 확인해 주세요.",
+    "UNAUTHENTICATED": "다시 로그인해 주세요.",
+    "INVALID_CREDENTIALS": "이메일이나 비밀번호가 맞지 않아요.",
+    "ACCOUNT_LOCKED": "로그인 시도가 많았어요. 15분 뒤에 다시 해 주세요.",
+    "ACCOUNT_PENDING_DELETION": "삭제를 기다리는 계정이에요. 되살리려면 계정 복구를 해 주세요.",
+    "EMAIL_UNAVAILABLE": "이 이메일로는 가입할 수 없어요.",
+    "WEAK_PASSWORD": "더 길거나 흔하지 않은 비밀번호를 써 주세요.",
+    "REAUTH_FAILED": "비밀번호를 다시 확인해 주세요.",
+    "CSRF_FAILED": "보안 확인에 실패했어요. 화면을 새로 고친 뒤 다시 해 주세요.",
+    "FORBIDDEN": "이 기능을 쓸 수 없어요.",
+    "NOT_FOUND": "찾는 내용이 없어요.",
+    "METHOD_NOT_ALLOWED": "지원하지 않는 요청이에요.",
+    "CONFLICT": "다른 요청과 겹쳤어요. 다시 해 주세요.",
+    "CONSENT_REQUIRED": "건강정보 동의가 있어야 저장할 수 있어요.",
+    "ENTITLEMENT_REQUIRED": "지금 요금제에서는 열리지 않는 기능이에요.",
+    "QUOTA_EXCEEDED": "오늘 쓸 수 있는 만큼 다 썼어요. 내일 다시 열려요.",
+    "SESSION_ACTIVE": "진행 중인 연습이 있어요. 이어서 하거나 끝낸 뒤 시작해 주세요.",
+    "SESSION_NOT_ACTIVE": "이미 끝난 연습이에요.",
+    "ITEM_MISMATCH": "지금 문항과 다른 답이 왔어요. 화면을 새로 고쳐 주세요.",
+    "LEARNER_LIMIT": "학습자를 더 만들 수 없어요.",
+    "PAYLOAD_TOO_LARGE": "보낸 내용이 너무 커요.",
+    "UNSUPPORTED_MEDIA": "지원하지 않는 형식이에요.",
+    "INVALID_AUDIO": "녹음 파일을 읽지 못했어요. 다시 녹음해 주세요.",
+    "RATE_LIMITED": "잠시 뒤에 다시 해 주세요.",
+    "SCORER_BUSY": "지금 요청이 많아요. 잠시 뒤에 다시 해 주세요.",
+    "KEY_DESTROYED": "지워진 데이터예요.",
+    "INTERNAL": "문제가 생겼어요. 잠시 뒤에 다시 해 주세요.",
+}
+
+STATUS_CODES: dict[int, str] = {
+    400: "BAD_REQUEST",
+    401: "UNAUTHENTICATED",
+    403: "FORBIDDEN",
+    404: "NOT_FOUND",
+    405: "METHOD_NOT_ALLOWED",
+    409: "CONFLICT",
+    413: "PAYLOAD_TOO_LARGE",
+    415: "UNSUPPORTED_MEDIA",
+    422: "VALIDATION_FAILED",
+    429: "RATE_LIMITED",
+    500: "INTERNAL",
+    503: "SCORER_BUSY",
+}
+
+
+class AppError(Exception):
+    """Raise anywhere; rendered as application/problem+json."""
+
+    def __init__(
+        self,
+        status: int,
+        code: str,
+        detail: str | None = None,
+        *,
+        headers: dict[str, str] | None = None,
+        extra: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(code)
+        self.status = status
+        self.code = code
+        self.detail = detail or DETAILS.get(code, DETAILS["BAD_REQUEST"])
+        self.headers = headers or {}
+        self.extra = extra or {}
+
+
+def problem_body(status: int, code: str, detail: str | None, request_id: str | None, **extra: Any) -> dict[str, Any]:
+    body: dict[str, Any] = {
+        "type": f"/problems/{code.lower().replace('_', '-')}",
+        "status": status,
+        "code": code,
+        "detail": detail or DETAILS.get(code, ""),
+        "request_id": request_id,
+    }
+    body.update(extra)
+    return body
+
+
+def problem_response(
+    request: Request | None,
+    status: int,
+    code: str,
+    detail: str | None = None,
+    *,
+    headers: dict[str, str] | None = None,
+    **extra: Any,
+) -> JSONResponse:
+    request_id = getattr(request.state, "request_id", None) if request is not None else None
+    return JSONResponse(
+        problem_body(status, code, detail, request_id, **extra),
+        status_code=status,
+        headers=headers,
+        media_type=PROBLEM_MEDIA_TYPE,
+    )
+
+
+def install_handlers(app: FastAPI) -> None:
+    @app.exception_handler(AppError)
+    async def _app_error(request: Request, exc: AppError) -> JSONResponse:
+        return problem_response(request, exc.status, exc.code, exc.detail, headers=exc.headers, **exc.extra)
+
+    @app.exception_handler(StarletteHTTPException)
+    async def _http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+        code = STATUS_CODES.get(exc.status_code, "BAD_REQUEST")
+        return problem_response(request, exc.status_code, code, headers=getattr(exc, "headers", None))
+
+    @app.exception_handler(RequestValidationError)
+    async def _validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
+        # Never echo inputs back (they may hold passwords or health data).
+        errors = [{"loc": list(e.get("loc", ())), "type": e.get("type", "")} for e in exc.errors()]
+        return problem_response(request, 422, "VALIDATION_FAILED", errors=errors)
+
+    @app.exception_handler(Exception)
+    async def _unhandled(request: Request, exc: Exception) -> JSONResponse:
+        log.error("unhandled error: %s", type(exc).__name__)
+        return problem_response(request, 500, "INTERNAL")

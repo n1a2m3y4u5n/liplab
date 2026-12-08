@@ -1,0 +1,2085 @@
+{
+ "schema": 1,
+ "pack": "listening-core",
+ "version": "0.1.0",
+ "reviewStatus": "draft",
+ "note": "Seed bank for the adaptive engine: 1-syllable closed-set items. Draft until SLP review (02 §10).",
+ "speakers": {
+  "train": [
+   "f1",
+   "m1",
+   "f2",
+   "m2"
+  ],
+  "transfer": [
+   "m3"
+  ]
+ },
+ "noise": {
+  "train": [
+   "ssn",
+   "babble"
+  ],
+  "test": [
+   "talker2"
+  ]
+ },
+ "phonemes": [
+  {
+   "jamo": "ㅅ",
+   "id": "s",
+   "visemeGroup": "teeth",
+   "freqBand": "high",
+   "manner": "fricative",
+   "phonation": "lax"
+  },
+  {
+   "jamo": "ㅆ",
+   "id": "ss",
+   "visemeGroup": "teeth",
+   "freqBand": "high",
+   "manner": "fricative",
+   "phonation": "tense"
+  },
+  {
+   "jamo": "ㅈ",
+   "id": "j",
+   "visemeGroup": "teeth",
+   "freqBand": "high",
+   "manner": "affricate",
+   "phonation": "lax"
+  },
+  {
+   "jamo": "ㅉ",
+   "id": "jj",
+   "visemeGroup": "teeth",
+   "freqBand": "high",
+   "manner": "affricate",
+   "phonation": "tense"
+  },
+  {
+   "jamo": "ㅊ",
+   "id": "ch",
+   "visemeGroup": "teeth",
+   "freqBand": "high",
+   "manner": "affricate",
+   "phonation": "aspirated"
+  },
+  {
+   "jamo": "ㅁ",
+   "id": "m",
+   "visemeGroup": "bilabial",
+   "freqBand": "low",
+   "manner": "nasal",
+   "phonation": "voiced"
+  },
+  {
+   "jamo": "ㄱ",
+   "id": "g",
+   "visemeGroup": "hidden",
+   "freqBand": "mid",
+   "manner": "stop",
+   "phonation": "lax"
+  },
+  {
+   "jamo": "ㅏ",
+   "id": "a",
+   "visemeGroup": "open",
+   "freqBand": "low",
+   "manner": "vowel",
+   "phonation": null
+  },
+  {
+   "jamo": "ㅓ",
+   "id": "eo",
+   "visemeGroup": "open",
+   "freqBand": "low",
+   "manner": "vowel",
+   "phonation": null
+  },
+  {
+   "jamo": "ㅗ",
+   "id": "o",
+   "visemeGroup": "round",
+   "freqBand": "low",
+   "manner": "vowel",
+   "phonation": null
+  },
+  {
+   "jamo": "ㅜ",
+   "id": "u",
+   "visemeGroup": "round",
+   "freqBand": "low",
+   "manner": "vowel",
+   "phonation": null
+  },
+  {
+   "jamo": "ㅡ",
+   "id": "eu",
+   "visemeGroup": "spread",
+   "freqBand": "low",
+   "manner": "vowel",
+   "phonation": null
+  },
+  {
+   "jamo": "ㅣ",
+   "id": "i",
+   "visemeGroup": "spread",
+   "freqBand": "mid",
+   "manner": "vowel",
+   "phonation": null
+  }
+ ],
+ "contrastSets": [
+  {
+   "id": "vowel.a-i-u",
+   "label": "ㅏ·ㅣ·ㅜ",
+   "kind": "vowel",
+   "position": "nucleus",
+   "contrastLevel": 2,
+   "units": [
+    "ㅏ",
+    "ㅣ",
+    "ㅜ"
+   ],
+   "bands": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "lesson": "L2",
+   "freqBand": "low"
+  },
+  {
+   "id": "vowel.eo-o",
+   "label": "ㅓ·ㅗ",
+   "kind": "vowel",
+   "position": "nucleus",
+   "contrastLevel": 2,
+   "units": [
+    "ㅓ",
+    "ㅗ"
+   ],
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "lesson": "L2",
+   "freqBand": "low"
+  },
+  {
+   "id": "vowel.eu-u",
+   "label": "ㅡ·ㅜ",
+   "kind": "vowel",
+   "position": "nucleus",
+   "contrastLevel": 2,
+   "units": [
+    "ㅡ",
+    "ㅜ"
+   ],
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "lesson": "L2",
+   "freqBand": "low"
+  },
+  {
+   "id": "cons.s-j-ch",
+   "label": "ㅅ·ㅈ·ㅊ",
+   "kind": "consonant",
+   "position": "onset",
+   "contrastLevel": 3,
+   "units": [
+    "ㅅ",
+    "ㅈ",
+    "ㅊ"
+   ],
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "lesson": "L3",
+   "freqBand": "high"
+  },
+  {
+   "id": "cons.s-ss-jj",
+   "label": "ㅅ·ㅆ·ㅉ",
+   "kind": "consonant",
+   "position": "onset",
+   "contrastLevel": 5,
+   "units": [
+    "ㅅ",
+    "ㅆ",
+    "ㅉ"
+   ],
+   "bands": [
+    3,
+    4
+   ],
+   "lesson": "L3",
+   "freqBand": "high"
+  }
+ ],
+ "items": [
+  {
+   "id": "identify.vowel.a-i-u.001",
+   "kind": "identify",
+   "set": "vowel.a-i-u",
+   "target": "아",
+   "unit": "ㅏ",
+   "options": [
+    "아",
+    "이",
+    "우"
+   ],
+   "optionUnits": {
+    "아": "ㅏ",
+    "이": "ㅣ",
+    "우": "ㅜ"
+   },
+   "frame": "ㅇ",
+   "phonemes": [
+    {
+     "jamo": "ㅏ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "low"
+   ],
+   "difficulty": 1,
+   "bands": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.vowel.a-i-u.002",
+   "kind": "identify",
+   "set": "vowel.a-i-u",
+   "target": "이",
+   "unit": "ㅣ",
+   "options": [
+    "아",
+    "이",
+    "우"
+   ],
+   "optionUnits": {
+    "아": "ㅏ",
+    "이": "ㅣ",
+    "우": "ㅜ"
+   },
+   "frame": "ㅇ",
+   "phonemes": [
+    {
+     "jamo": "ㅣ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "mid"
+   ],
+   "difficulty": 1,
+   "bands": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.vowel.a-i-u.003",
+   "kind": "identify",
+   "set": "vowel.a-i-u",
+   "target": "우",
+   "unit": "ㅜ",
+   "options": [
+    "아",
+    "이",
+    "우"
+   ],
+   "optionUnits": {
+    "아": "ㅏ",
+    "이": "ㅣ",
+    "우": "ㅜ"
+   },
+   "frame": "ㅇ",
+   "phonemes": [
+    {
+     "jamo": "ㅜ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "low"
+   ],
+   "difficulty": 1,
+   "bands": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.vowel.a-i-u.004",
+   "kind": "identify",
+   "set": "vowel.a-i-u",
+   "target": "사",
+   "unit": "ㅏ",
+   "options": [
+    "사",
+    "시",
+    "수"
+   ],
+   "optionUnits": {
+    "사": "ㅏ",
+    "시": "ㅣ",
+    "수": "ㅜ"
+   },
+   "frame": "ㅅ",
+   "phonemes": [
+    {
+     "jamo": "ㅅ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅏ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "low"
+   ],
+   "difficulty": 1,
+   "bands": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.vowel.a-i-u.005",
+   "kind": "identify",
+   "set": "vowel.a-i-u",
+   "target": "시",
+   "unit": "ㅣ",
+   "options": [
+    "사",
+    "시",
+    "수"
+   ],
+   "optionUnits": {
+    "사": "ㅏ",
+    "시": "ㅣ",
+    "수": "ㅜ"
+   },
+   "frame": "ㅅ",
+   "phonemes": [
+    {
+     "jamo": "ㅅ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅣ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "mid"
+   ],
+   "difficulty": 1,
+   "bands": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.vowel.a-i-u.006",
+   "kind": "identify",
+   "set": "vowel.a-i-u",
+   "target": "수",
+   "unit": "ㅜ",
+   "options": [
+    "사",
+    "시",
+    "수"
+   ],
+   "optionUnits": {
+    "사": "ㅏ",
+    "시": "ㅣ",
+    "수": "ㅜ"
+   },
+   "frame": "ㅅ",
+   "phonemes": [
+    {
+     "jamo": "ㅅ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅜ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "low"
+   ],
+   "difficulty": 1,
+   "bands": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.vowel.a-i-u.007",
+   "kind": "identify",
+   "set": "vowel.a-i-u",
+   "target": "마",
+   "unit": "ㅏ",
+   "options": [
+    "마",
+    "미",
+    "무"
+   ],
+   "optionUnits": {
+    "마": "ㅏ",
+    "미": "ㅣ",
+    "무": "ㅜ"
+   },
+   "frame": "ㅁ",
+   "phonemes": [
+    {
+     "jamo": "ㅁ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅏ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "low"
+   ],
+   "difficulty": 1,
+   "bands": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.vowel.a-i-u.008",
+   "kind": "identify",
+   "set": "vowel.a-i-u",
+   "target": "미",
+   "unit": "ㅣ",
+   "options": [
+    "마",
+    "미",
+    "무"
+   ],
+   "optionUnits": {
+    "마": "ㅏ",
+    "미": "ㅣ",
+    "무": "ㅜ"
+   },
+   "frame": "ㅁ",
+   "phonemes": [
+    {
+     "jamo": "ㅁ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅣ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "low",
+    "mid"
+   ],
+   "difficulty": 1,
+   "bands": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.vowel.a-i-u.009",
+   "kind": "identify",
+   "set": "vowel.a-i-u",
+   "target": "무",
+   "unit": "ㅜ",
+   "options": [
+    "마",
+    "미",
+    "무"
+   ],
+   "optionUnits": {
+    "마": "ㅏ",
+    "미": "ㅣ",
+    "무": "ㅜ"
+   },
+   "frame": "ㅁ",
+   "phonemes": [
+    {
+     "jamo": "ㅁ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅜ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "low"
+   ],
+   "difficulty": 1,
+   "bands": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.vowel.eo-o.001",
+   "kind": "identify",
+   "set": "vowel.eo-o",
+   "target": "어",
+   "unit": "ㅓ",
+   "options": [
+    "어",
+    "오"
+   ],
+   "optionUnits": {
+    "어": "ㅓ",
+    "오": "ㅗ"
+   },
+   "frame": "ㅇ",
+   "phonemes": [
+    {
+     "jamo": "ㅓ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "low"
+   ],
+   "difficulty": 3,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.vowel.eo-o.002",
+   "kind": "identify",
+   "set": "vowel.eo-o",
+   "target": "오",
+   "unit": "ㅗ",
+   "options": [
+    "어",
+    "오"
+   ],
+   "optionUnits": {
+    "어": "ㅓ",
+    "오": "ㅗ"
+   },
+   "frame": "ㅇ",
+   "phonemes": [
+    {
+     "jamo": "ㅗ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "low"
+   ],
+   "difficulty": 3,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.vowel.eo-o.003",
+   "kind": "identify",
+   "set": "vowel.eo-o",
+   "target": "서",
+   "unit": "ㅓ",
+   "options": [
+    "서",
+    "소"
+   ],
+   "optionUnits": {
+    "서": "ㅓ",
+    "소": "ㅗ"
+   },
+   "frame": "ㅅ",
+   "phonemes": [
+    {
+     "jamo": "ㅅ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅓ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "low"
+   ],
+   "difficulty": 3,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.vowel.eo-o.004",
+   "kind": "identify",
+   "set": "vowel.eo-o",
+   "target": "소",
+   "unit": "ㅗ",
+   "options": [
+    "서",
+    "소"
+   ],
+   "optionUnits": {
+    "서": "ㅓ",
+    "소": "ㅗ"
+   },
+   "frame": "ㅅ",
+   "phonemes": [
+    {
+     "jamo": "ㅅ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅗ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "low"
+   ],
+   "difficulty": 3,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.vowel.eo-o.005",
+   "kind": "identify",
+   "set": "vowel.eo-o",
+   "target": "머",
+   "unit": "ㅓ",
+   "options": [
+    "머",
+    "모"
+   ],
+   "optionUnits": {
+    "머": "ㅓ",
+    "모": "ㅗ"
+   },
+   "frame": "ㅁ",
+   "phonemes": [
+    {
+     "jamo": "ㅁ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅓ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "low"
+   ],
+   "difficulty": 3,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.vowel.eo-o.006",
+   "kind": "identify",
+   "set": "vowel.eo-o",
+   "target": "모",
+   "unit": "ㅗ",
+   "options": [
+    "머",
+    "모"
+   ],
+   "optionUnits": {
+    "머": "ㅓ",
+    "모": "ㅗ"
+   },
+   "frame": "ㅁ",
+   "phonemes": [
+    {
+     "jamo": "ㅁ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅗ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "low"
+   ],
+   "difficulty": 3,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.vowel.eo-o.007",
+   "kind": "identify",
+   "set": "vowel.eo-o",
+   "target": "거",
+   "unit": "ㅓ",
+   "options": [
+    "거",
+    "고"
+   ],
+   "optionUnits": {
+    "거": "ㅓ",
+    "고": "ㅗ"
+   },
+   "frame": "ㄱ",
+   "phonemes": [
+    {
+     "jamo": "ㄱ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅓ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "low",
+    "mid"
+   ],
+   "difficulty": 3,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.vowel.eo-o.008",
+   "kind": "identify",
+   "set": "vowel.eo-o",
+   "target": "고",
+   "unit": "ㅗ",
+   "options": [
+    "거",
+    "고"
+   ],
+   "optionUnits": {
+    "거": "ㅓ",
+    "고": "ㅗ"
+   },
+   "frame": "ㄱ",
+   "phonemes": [
+    {
+     "jamo": "ㄱ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅗ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "low",
+    "mid"
+   ],
+   "difficulty": 3,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.vowel.eu-u.001",
+   "kind": "identify",
+   "set": "vowel.eu-u",
+   "target": "으",
+   "unit": "ㅡ",
+   "options": [
+    "으",
+    "우"
+   ],
+   "optionUnits": {
+    "으": "ㅡ",
+    "우": "ㅜ"
+   },
+   "frame": "ㅇ",
+   "phonemes": [
+    {
+     "jamo": "ㅡ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "low"
+   ],
+   "difficulty": 3,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.vowel.eu-u.002",
+   "kind": "identify",
+   "set": "vowel.eu-u",
+   "target": "우",
+   "unit": "ㅜ",
+   "options": [
+    "으",
+    "우"
+   ],
+   "optionUnits": {
+    "으": "ㅡ",
+    "우": "ㅜ"
+   },
+   "frame": "ㅇ",
+   "phonemes": [
+    {
+     "jamo": "ㅜ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "low"
+   ],
+   "difficulty": 3,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.vowel.eu-u.003",
+   "kind": "identify",
+   "set": "vowel.eu-u",
+   "target": "스",
+   "unit": "ㅡ",
+   "options": [
+    "스",
+    "수"
+   ],
+   "optionUnits": {
+    "스": "ㅡ",
+    "수": "ㅜ"
+   },
+   "frame": "ㅅ",
+   "phonemes": [
+    {
+     "jamo": "ㅅ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅡ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "low"
+   ],
+   "difficulty": 3,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.vowel.eu-u.004",
+   "kind": "identify",
+   "set": "vowel.eu-u",
+   "target": "수",
+   "unit": "ㅜ",
+   "options": [
+    "스",
+    "수"
+   ],
+   "optionUnits": {
+    "스": "ㅡ",
+    "수": "ㅜ"
+   },
+   "frame": "ㅅ",
+   "phonemes": [
+    {
+     "jamo": "ㅅ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅜ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "low"
+   ],
+   "difficulty": 3,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.vowel.eu-u.005",
+   "kind": "identify",
+   "set": "vowel.eu-u",
+   "target": "므",
+   "unit": "ㅡ",
+   "options": [
+    "므",
+    "무"
+   ],
+   "optionUnits": {
+    "므": "ㅡ",
+    "무": "ㅜ"
+   },
+   "frame": "ㅁ",
+   "phonemes": [
+    {
+     "jamo": "ㅁ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅡ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "low"
+   ],
+   "difficulty": 2,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.vowel.eu-u.006",
+   "kind": "identify",
+   "set": "vowel.eu-u",
+   "target": "무",
+   "unit": "ㅜ",
+   "options": [
+    "므",
+    "무"
+   ],
+   "optionUnits": {
+    "므": "ㅡ",
+    "무": "ㅜ"
+   },
+   "frame": "ㅁ",
+   "phonemes": [
+    {
+     "jamo": "ㅁ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅜ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "low"
+   ],
+   "difficulty": 2,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.cons.s-j-ch.001",
+   "kind": "identify",
+   "set": "cons.s-j-ch",
+   "target": "사",
+   "unit": "ㅅ",
+   "options": [
+    "사",
+    "자",
+    "차"
+   ],
+   "optionUnits": {
+    "사": "ㅅ",
+    "자": "ㅈ",
+    "차": "ㅊ"
+   },
+   "frame": "ㅏ",
+   "phonemes": [
+    {
+     "jamo": "ㅅ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅏ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "low"
+   ],
+   "difficulty": 2,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.cons.s-j-ch.002",
+   "kind": "identify",
+   "set": "cons.s-j-ch",
+   "target": "자",
+   "unit": "ㅈ",
+   "options": [
+    "사",
+    "자",
+    "차"
+   ],
+   "optionUnits": {
+    "사": "ㅅ",
+    "자": "ㅈ",
+    "차": "ㅊ"
+   },
+   "frame": "ㅏ",
+   "phonemes": [
+    {
+     "jamo": "ㅈ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅏ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "low"
+   ],
+   "difficulty": 2,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.cons.s-j-ch.003",
+   "kind": "identify",
+   "set": "cons.s-j-ch",
+   "target": "차",
+   "unit": "ㅊ",
+   "options": [
+    "사",
+    "자",
+    "차"
+   ],
+   "optionUnits": {
+    "사": "ㅅ",
+    "자": "ㅈ",
+    "차": "ㅊ"
+   },
+   "frame": "ㅏ",
+   "phonemes": [
+    {
+     "jamo": "ㅊ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅏ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "low"
+   ],
+   "difficulty": 2,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.cons.s-j-ch.004",
+   "kind": "identify",
+   "set": "cons.s-j-ch",
+   "target": "소",
+   "unit": "ㅅ",
+   "options": [
+    "소",
+    "조",
+    "초"
+   ],
+   "optionUnits": {
+    "소": "ㅅ",
+    "조": "ㅈ",
+    "초": "ㅊ"
+   },
+   "frame": "ㅗ",
+   "phonemes": [
+    {
+     "jamo": "ㅅ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅗ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "low"
+   ],
+   "difficulty": 2,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.cons.s-j-ch.005",
+   "kind": "identify",
+   "set": "cons.s-j-ch",
+   "target": "조",
+   "unit": "ㅈ",
+   "options": [
+    "소",
+    "조",
+    "초"
+   ],
+   "optionUnits": {
+    "소": "ㅅ",
+    "조": "ㅈ",
+    "초": "ㅊ"
+   },
+   "frame": "ㅗ",
+   "phonemes": [
+    {
+     "jamo": "ㅈ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅗ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "low"
+   ],
+   "difficulty": 2,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.cons.s-j-ch.006",
+   "kind": "identify",
+   "set": "cons.s-j-ch",
+   "target": "초",
+   "unit": "ㅊ",
+   "options": [
+    "소",
+    "조",
+    "초"
+   ],
+   "optionUnits": {
+    "소": "ㅅ",
+    "조": "ㅈ",
+    "초": "ㅊ"
+   },
+   "frame": "ㅗ",
+   "phonemes": [
+    {
+     "jamo": "ㅊ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅗ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "low"
+   ],
+   "difficulty": 2,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.cons.s-j-ch.007",
+   "kind": "identify",
+   "set": "cons.s-j-ch",
+   "target": "수",
+   "unit": "ㅅ",
+   "options": [
+    "수",
+    "주",
+    "추"
+   ],
+   "optionUnits": {
+    "수": "ㅅ",
+    "주": "ㅈ",
+    "추": "ㅊ"
+   },
+   "frame": "ㅜ",
+   "phonemes": [
+    {
+     "jamo": "ㅅ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅜ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "low"
+   ],
+   "difficulty": 3,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.cons.s-j-ch.008",
+   "kind": "identify",
+   "set": "cons.s-j-ch",
+   "target": "주",
+   "unit": "ㅈ",
+   "options": [
+    "수",
+    "주",
+    "추"
+   ],
+   "optionUnits": {
+    "수": "ㅅ",
+    "주": "ㅈ",
+    "추": "ㅊ"
+   },
+   "frame": "ㅜ",
+   "phonemes": [
+    {
+     "jamo": "ㅈ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅜ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "low"
+   ],
+   "difficulty": 3,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.cons.s-j-ch.009",
+   "kind": "identify",
+   "set": "cons.s-j-ch",
+   "target": "추",
+   "unit": "ㅊ",
+   "options": [
+    "수",
+    "주",
+    "추"
+   ],
+   "optionUnits": {
+    "수": "ㅅ",
+    "주": "ㅈ",
+    "추": "ㅊ"
+   },
+   "frame": "ㅜ",
+   "phonemes": [
+    {
+     "jamo": "ㅊ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅜ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "low"
+   ],
+   "difficulty": 3,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.cons.s-j-ch.010",
+   "kind": "identify",
+   "set": "cons.s-j-ch",
+   "target": "시",
+   "unit": "ㅅ",
+   "options": [
+    "시",
+    "지",
+    "치"
+   ],
+   "optionUnits": {
+    "시": "ㅅ",
+    "지": "ㅈ",
+    "치": "ㅊ"
+   },
+   "frame": "ㅣ",
+   "phonemes": [
+    {
+     "jamo": "ㅅ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅣ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "mid"
+   ],
+   "difficulty": 3,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.cons.s-j-ch.011",
+   "kind": "identify",
+   "set": "cons.s-j-ch",
+   "target": "지",
+   "unit": "ㅈ",
+   "options": [
+    "시",
+    "지",
+    "치"
+   ],
+   "optionUnits": {
+    "시": "ㅅ",
+    "지": "ㅈ",
+    "치": "ㅊ"
+   },
+   "frame": "ㅣ",
+   "phonemes": [
+    {
+     "jamo": "ㅈ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅣ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "mid"
+   ],
+   "difficulty": 3,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.cons.s-j-ch.012",
+   "kind": "identify",
+   "set": "cons.s-j-ch",
+   "target": "치",
+   "unit": "ㅊ",
+   "options": [
+    "시",
+    "지",
+    "치"
+   ],
+   "optionUnits": {
+    "시": "ㅅ",
+    "지": "ㅈ",
+    "치": "ㅊ"
+   },
+   "frame": "ㅣ",
+   "phonemes": [
+    {
+     "jamo": "ㅊ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅣ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "mid"
+   ],
+   "difficulty": 3,
+   "bands": [
+    2,
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.cons.s-ss-jj.001",
+   "kind": "identify",
+   "set": "cons.s-ss-jj",
+   "target": "사",
+   "unit": "ㅅ",
+   "options": [
+    "사",
+    "싸",
+    "짜"
+   ],
+   "optionUnits": {
+    "사": "ㅅ",
+    "싸": "ㅆ",
+    "짜": "ㅉ"
+   },
+   "frame": "ㅏ",
+   "phonemes": [
+    {
+     "jamo": "ㅅ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅏ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "low"
+   ],
+   "difficulty": 3,
+   "bands": [
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.cons.s-ss-jj.002",
+   "kind": "identify",
+   "set": "cons.s-ss-jj",
+   "target": "싸",
+   "unit": "ㅆ",
+   "options": [
+    "사",
+    "싸",
+    "짜"
+   ],
+   "optionUnits": {
+    "사": "ㅅ",
+    "싸": "ㅆ",
+    "짜": "ㅉ"
+   },
+   "frame": "ㅏ",
+   "phonemes": [
+    {
+     "jamo": "ㅆ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅏ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "low"
+   ],
+   "difficulty": 3,
+   "bands": [
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.cons.s-ss-jj.003",
+   "kind": "identify",
+   "set": "cons.s-ss-jj",
+   "target": "짜",
+   "unit": "ㅉ",
+   "options": [
+    "사",
+    "싸",
+    "짜"
+   ],
+   "optionUnits": {
+    "사": "ㅅ",
+    "싸": "ㅆ",
+    "짜": "ㅉ"
+   },
+   "frame": "ㅏ",
+   "phonemes": [
+    {
+     "jamo": "ㅉ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅏ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "low"
+   ],
+   "difficulty": 3,
+   "bands": [
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.cons.s-ss-jj.004",
+   "kind": "identify",
+   "set": "cons.s-ss-jj",
+   "target": "소",
+   "unit": "ㅅ",
+   "options": [
+    "소",
+    "쏘",
+    "쪼"
+   ],
+   "optionUnits": {
+    "소": "ㅅ",
+    "쏘": "ㅆ",
+    "쪼": "ㅉ"
+   },
+   "frame": "ㅗ",
+   "phonemes": [
+    {
+     "jamo": "ㅅ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅗ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "low"
+   ],
+   "difficulty": 3,
+   "bands": [
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.cons.s-ss-jj.005",
+   "kind": "identify",
+   "set": "cons.s-ss-jj",
+   "target": "쏘",
+   "unit": "ㅆ",
+   "options": [
+    "소",
+    "쏘",
+    "쪼"
+   ],
+   "optionUnits": {
+    "소": "ㅅ",
+    "쏘": "ㅆ",
+    "쪼": "ㅉ"
+   },
+   "frame": "ㅗ",
+   "phonemes": [
+    {
+     "jamo": "ㅆ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅗ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "low"
+   ],
+   "difficulty": 3,
+   "bands": [
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.cons.s-ss-jj.006",
+   "kind": "identify",
+   "set": "cons.s-ss-jj",
+   "target": "쪼",
+   "unit": "ㅉ",
+   "options": [
+    "소",
+    "쏘",
+    "쪼"
+   ],
+   "optionUnits": {
+    "소": "ㅅ",
+    "쏘": "ㅆ",
+    "쪼": "ㅉ"
+   },
+   "frame": "ㅗ",
+   "phonemes": [
+    {
+     "jamo": "ㅉ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅗ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "low"
+   ],
+   "difficulty": 3,
+   "bands": [
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.cons.s-ss-jj.007",
+   "kind": "identify",
+   "set": "cons.s-ss-jj",
+   "target": "수",
+   "unit": "ㅅ",
+   "options": [
+    "수",
+    "쑤",
+    "쭈"
+   ],
+   "optionUnits": {
+    "수": "ㅅ",
+    "쑤": "ㅆ",
+    "쭈": "ㅉ"
+   },
+   "frame": "ㅜ",
+   "phonemes": [
+    {
+     "jamo": "ㅅ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅜ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "low"
+   ],
+   "difficulty": 4,
+   "bands": [
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.cons.s-ss-jj.008",
+   "kind": "identify",
+   "set": "cons.s-ss-jj",
+   "target": "쑤",
+   "unit": "ㅆ",
+   "options": [
+    "수",
+    "쑤",
+    "쭈"
+   ],
+   "optionUnits": {
+    "수": "ㅅ",
+    "쑤": "ㅆ",
+    "쭈": "ㅉ"
+   },
+   "frame": "ㅜ",
+   "phonemes": [
+    {
+     "jamo": "ㅆ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅜ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "low"
+   ],
+   "difficulty": 4,
+   "bands": [
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.cons.s-ss-jj.009",
+   "kind": "identify",
+   "set": "cons.s-ss-jj",
+   "target": "쭈",
+   "unit": "ㅉ",
+   "options": [
+    "수",
+    "쑤",
+    "쭈"
+   ],
+   "optionUnits": {
+    "수": "ㅅ",
+    "쑤": "ㅆ",
+    "쭈": "ㅉ"
+   },
+   "frame": "ㅜ",
+   "phonemes": [
+    {
+     "jamo": "ㅉ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅜ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "low"
+   ],
+   "difficulty": 4,
+   "bands": [
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.cons.s-ss-jj.010",
+   "kind": "identify",
+   "set": "cons.s-ss-jj",
+   "target": "시",
+   "unit": "ㅅ",
+   "options": [
+    "시",
+    "씨",
+    "찌"
+   ],
+   "optionUnits": {
+    "시": "ㅅ",
+    "씨": "ㅆ",
+    "찌": "ㅉ"
+   },
+   "frame": "ㅣ",
+   "phonemes": [
+    {
+     "jamo": "ㅅ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅣ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "mid"
+   ],
+   "difficulty": 4,
+   "bands": [
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.cons.s-ss-jj.011",
+   "kind": "identify",
+   "set": "cons.s-ss-jj",
+   "target": "씨",
+   "unit": "ㅆ",
+   "options": [
+    "시",
+    "씨",
+    "찌"
+   ],
+   "optionUnits": {
+    "시": "ㅅ",
+    "씨": "ㅆ",
+    "찌": "ㅉ"
+   },
+   "frame": "ㅣ",
+   "phonemes": [
+    {
+     "jamo": "ㅆ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅣ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "mid"
+   ],
+   "difficulty": 4,
+   "bands": [
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  },
+  {
+   "id": "identify.cons.s-ss-jj.012",
+   "kind": "identify",
+   "set": "cons.s-ss-jj",
+   "target": "찌",
+   "unit": "ㅉ",
+   "options": [
+    "시",
+    "씨",
+    "찌"
+   ],
+   "optionUnits": {
+    "시": "ㅅ",
+    "씨": "ㅆ",
+    "찌": "ㅉ"
+   },
+   "frame": "ㅣ",
+   "phonemes": [
+    {
+     "jamo": "ㅉ",
+     "position": "onset"
+    },
+    {
+     "jamo": "ㅣ",
+     "position": "nucleus"
+    }
+   ],
+   "freqBands": [
+    "high",
+    "mid"
+   ],
+   "difficulty": 4,
+   "bands": [
+    3,
+    4
+   ],
+   "syllables": 1,
+   "role": "train",
+   "reviewStatus": "draft"
+  }
+ ]
+}

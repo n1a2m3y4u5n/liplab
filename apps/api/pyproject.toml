@@ -1,0 +1,14 @@
+[project]
+name = "liplab-api"
+version = "0.1.0"
+description = "LIPLAB API server (FastAPI)"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = [
+    # Starlette's TestClient nags about httpx2; the app does not use httpx at runtime.
+    "ignore:Using `httpx` with `starlette.testclient`",
+]

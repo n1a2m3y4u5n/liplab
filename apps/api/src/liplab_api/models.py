@@ -1,0 +1,46 @@
+"""Import every table so ``Base.metadata`` is complete (Alembic, tests, purge)."""
+from __future__ import annotations
+
+from .db import Base
+from .jobs.models import Job
+from .modules.adaptive.models import Confusion, ItemRating, SkillEstimate, Staircase
+from .modules.auth.models import AuthSession, LoginAttempt, User
+from .modules.content.models import Item, ItemPhoneme, Phoneme
+from .modules.entitlements.models import EntitlementGrant, EntitlementWouldBlock, FeatureFlag
+from .modules.hearing.models import HearingProfile, SoundCheck
+from .modules.learners.models import LearnerProfile
+from .modules.privacy.models import Consent
+from .modules.review.models import SrsCard
+from .modules.training.models import Attempt, TrainingSession
+from .security.audit import AuditLog
+from .security.keyring import KeyRingEntry
+
+__all__ = [
+    "Attempt",
+    "AuditLog",
+    "AuthSession",
+    "Base",
+    "Confusion",
+    "Consent",
+    "EntitlementGrant",
+    "EntitlementWouldBlock",
+    "FeatureFlag",
+    "HearingProfile",
+    "Item",
+    "ItemPhoneme",
+    "ItemRating",
+    "Job",
+    "KeyRingEntry",
+    "LearnerProfile",
+    "LoginAttempt",
+    "Phoneme",
+    "SkillEstimate",
+    "SoundCheck",
+    "SrsCard",
+    "Staircase",
+    "TrainingSession",
+    "User",
+]
+
+# Learner-scoped tables, deleted when a learner is deleted (children before parents).
+LEARNER_TABLES = (Attempt, TrainingSession, SrsCard, SkillEstimate, Staircase, Confusion, SoundCheck, HearingProfile)

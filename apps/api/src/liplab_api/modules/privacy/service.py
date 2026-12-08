@@ -1,0 +1,179 @@
+"""Consents (append-only), JSON export, account deletion (lock → 7-day grace → purge + DEK destruction)."""
+from __future__ import annotations
+
+import uuid
+from datetime import date, datetime, timedelta
+from typing import Any
+
+from sqlalchemy import delete, func, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ...ids import utcnow
+from ...jobs.models import Job
+from ...models import LEARNER_TABLES
+from ...security.keyring import OWNER_LEARNER, OWNER_USER, KeyRing
+from ..adaptive.models import Confusion, SkillEstimate, Staircase
+from ..auth.models import AuthSession, LoginAttempt, User
+from ..entitlements.models import EntitlementGrant, EntitlementWouldBlock
+from ..hearing.models import HearingProfile, SoundCheck
+from ..learners.models import LearnerProfile
+from ..review.models import SrsCard
+from ..training.models import Attempt, TrainingSession
+from .models import Consent
+
+PURGE_JOB = "account.purge"
+EXPORT_FORMAT = "liplab-export"
+EXPORT_VERSION = 1
+
+
+# ---- consents ------------------------------------------------------------------------------------------------------
+async def record_consent(
+    db: AsyncSession, user_id: uuid.UUID, kind: str, version: str, granted: bool, learner_id: uuid.UUID | None = None
+) -> Consent:
+    row = Consent(user_id=user_id, learner_id=learner_id, kind=kind, version=version, granted=granted, created_at=utcnow())
+    db.add(row)
+    await db.flush()
+    return row
+
+
+async def latest_consents(db: AsyncSession, user_id: uuid.UUID) -> list[Consent]:
+    rows = (
+        await db.execute(select(Consent).where(Consent.user_id == user_id).order_by(Consent.created_at, Consent.id))
+    ).scalars().all()
+    latest: dict[tuple[str, uuid.UUID | None], Consent] = {}
+    for row in rows:
+        latest[(row.kind, row.learner_id)] = row
+    return list(latest.values())
+
+
+async def has_consent(db: AsyncSession, user_id: uuid.UUID, kind: str, learner_id: uuid.UUID | None = None) -> bool:
+    row = (
+        await db.execute(
+            select(Consent.granted)
+            .where(Consent.user_id == user_id, Consent.kind == kind, Consent.learner_id == learner_id)
+            .order_by(Consent.created_at.desc(), Consent.id.desc())
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+    return bool(row)
+
+
+# ---- export --------------------------------------------------------------------------------------------------------
+_SECRET_COLUMNS = {"password_hash", "token_hash", "csrf_secret", "dek_wrapped"}
+
+
+def _plain(row: Any, skip: set[str] | None = None) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for col in row.__table__.columns:
+        name = col.key
+        if name in _SECRET_COLUMNS or name.endswith("_enc") or (skip and name in skip):
+            continue
+        value = getattr(row, name)
+        if isinstance(value, uuid.UUID):
+            value = str(value)
+        elif isinstance(value, (datetime, date)):
+            value = value.isoformat()
+        out[name] = value
+    return out
+
+
+async def export_user(db: AsyncSession, keys: KeyRing, user: User) -> dict[str, Any]:
+    email = await keys.open(OWNER_USER, user.id, "users", "email_enc", user.id, user.email_enc)
+    learners_out = []
+    learners = (await db.execute(select(LearnerProfile).where(LearnerProfile.owner_user_id == user.id))).scalars().all()
+    for learner in learners:
+        lid = learner.id
+        name = await keys.open(OWNER_LEARNER, lid, "learner_profiles", "display_name_enc", lid, learner.display_name_enc)
+        profiles = []
+        for hp in (await db.execute(select(HearingProfile).where(HearingProfile.learner_id == lid).order_by(HearingProfile.version))).scalars():
+            profiles.append({
+                **_plain(hp),
+                "profile": await keys.open_json(OWNER_LEARNER, lid, "hearing_profiles", "payload_enc", hp.id, hp.payload_enc),
+                "band": await keys.open_json(OWNER_LEARNER, lid, "hearing_profiles", "band_enc", hp.id, hp.band_enc),
+            })
+        checks = []
+        for sc in (await db.execute(select(SoundCheck).where(SoundCheck.learner_id == lid).order_by(SoundCheck.created_at))).scalars():
+            checks.append({**_plain(sc), "result": await keys.open_json(OWNER_LEARNER, lid, "sound_checks", "result_enc", sc.id, sc.result_enc)})
+
+        async def rows(model: Any, order: Any) -> list[dict[str, Any]]:
+            return [_plain(r) for r in (await db.execute(select(model).where(model.learner_id == lid).order_by(order))).scalars()]
+
+        learners_out.append({
+            **_plain(learner),
+            "display_name": name,
+            "hearing_profiles": profiles,
+            "sound_checks": checks,
+            "training_sessions": await rows(TrainingSession, TrainingSession.started_at),
+            "attempts": await rows(Attempt, Attempt.created_at),
+            "skill_estimates": await rows(SkillEstimate, SkillEstimate.skill_key),
+            "staircases": await rows(Staircase, Staircase.track_key),
+            "confusions": await rows(Confusion, Confusion.target_unit),
+            "srs_cards": await rows(SrsCard, SrsCard.card_key),
+        })
+    consents = (await db.execute(select(Consent).where(Consent.user_id == user.id).order_by(Consent.created_at))).scalars()
+    grants = (await db.execute(select(EntitlementGrant).where(EntitlementGrant.user_id == user.id))).scalars()
+    sessions = (await db.execute(select(AuthSession).where(AuthSession.user_id == user.id))).scalars()
+    return {
+        "format": EXPORT_FORMAT,
+        "version": EXPORT_VERSION,
+        "exported_at": utcnow().isoformat(),
+        "account": {**_plain(user, skip={"email_bidx"}), "email": email},
+        "consents": [_plain(c) for c in consents],
+        "entitlement_grants": [_plain(g) for g in grants],
+        "auth_sessions": [_plain(s) for s in sessions],
+        "learners": learners_out,
+    }
+
+
+# ---- deletion ------------------------------------------------------------------------------------------------------
+async def request_deletion(db: AsyncSession, user: User, grace_days: int) -> datetime:
+    now = utcnow()
+    purge_at = now + timedelta(days=grace_days)
+    user.status = "deleting"
+    user.delete_after = purge_at
+    await db.execute(
+        update(AuthSession).where(AuthSession.user_id == user.id, AuthSession.revoked_at.is_(None)).values(revoked_at=now)
+    )
+    db.add(Job(kind=PURGE_JOB, payload={"user_id": str(user.id)}, run_after=purge_at))
+    await db.flush()
+    return purge_at
+
+
+async def cancel_deletion(db: AsyncSession, user: User) -> None:
+    user.status = "active"
+    user.delete_after = None
+    jobs = (await db.execute(select(Job).where(Job.kind == PURGE_JOB, Job.status == "queued"))).scalars().all()
+    for job in jobs:
+        if job.payload.get("user_id") == str(user.id):
+            job.status = "cancelled"
+    await db.flush()
+
+
+async def purge_learner(db: AsyncSession, keys: KeyRing, learner_id: uuid.UUID) -> None:
+    """Delete every learner-scoped row and destroy the learner's DEK (crypto-shredding covers backups)."""
+    for model in LEARNER_TABLES:
+        await db.execute(delete(model).where(model.learner_id == learner_id))
+    await db.execute(delete(Consent).where(Consent.learner_id == learner_id))
+    await db.execute(delete(LearnerProfile).where(LearnerProfile.id == learner_id))
+    await keys.destroy(OWNER_LEARNER, learner_id)
+    await db.flush()
+
+
+async def purge_account(db: AsyncSession, keys: KeyRing, user_id: uuid.UUID) -> bool:
+    user = await db.get(User, user_id)
+    if user is None:
+        return False
+    learner_ids = (await db.execute(select(LearnerProfile.id).where(LearnerProfile.owner_user_id == user_id))).scalars().all()
+    for lid in learner_ids:
+        await purge_learner(db, keys, lid)
+    await db.execute(delete(LoginAttempt).where(LoginAttempt.key == user.email_bidx))
+    for model in (AuthSession, Consent, EntitlementGrant, EntitlementWouldBlock):
+        await db.execute(delete(model).where(model.user_id == user_id))
+    await db.execute(delete(User).where(User.id == user_id))
+    await keys.destroy(OWNER_USER, user_id)
+    await db.flush()
+    return True
+
+
+async def count_user_rows(db: AsyncSession, user_id: uuid.UUID) -> int:
+    return (await db.execute(select(func.count()).select_from(User).where(User.id == user_id))).scalar_one()

@@ -1,0 +1,3245 @@
+{
+ "components": {
+  "schemas": {
+   "AttemptIn": {
+    "additionalProperties": false,
+    "properties": {
+     "clientAttemptId": {
+      "maxLength": 64,
+      "minLength": 8,
+      "pattern": "^[A-Za-z0-9_\\-:.]+$",
+      "title": "Clientattemptid",
+      "type": "string"
+     },
+     "itemKey": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Itemkey",
+      "type": "string"
+     },
+     "kind": {
+      "default": "answer",
+      "enum": [
+       "answer",
+       "ask_hint",
+       "confirm"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "replays": {
+      "default": 0,
+      "maximum": 50.0,
+      "minimum": 0.0,
+      "title": "Replays",
+      "type": "integer"
+     },
+     "response": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Response"
+     },
+     "rtMs": {
+      "anyOf": [
+       {
+        "maximum": 600000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rtms"
+     }
+    },
+    "required": [
+     "clientAttemptId",
+     "itemKey"
+    ],
+    "title": "AttemptIn",
+    "type": "object"
+   },
+   "AudiogramPoint": {
+    "additionalProperties": false,
+    "properties": {
+     "hz": {
+      "title": "Hz",
+      "type": "integer"
+     },
+     "left": {
+      "anyOf": [
+       {
+        "maximum": 130.0,
+        "minimum": -10.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Left"
+     },
+     "right": {
+      "anyOf": [
+       {
+        "maximum": 130.0,
+        "minimum": -10.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Right"
+     }
+    },
+    "required": [
+     "hz"
+    ],
+    "title": "AudiogramPoint",
+    "type": "object"
+   },
+   "AuthOut": {
+    "additionalProperties": false,
+    "properties": {
+     "csrfToken": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Csrftoken"
+     },
+     "session": {
+      "$ref": "#/components/schemas/liplab_api__modules__auth__schemas__SessionOut"
+     },
+     "token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Token"
+     },
+     "user": {
+      "$ref": "#/components/schemas/UserOut"
+     }
+    },
+    "required": [
+     "user",
+     "session"
+    ],
+    "title": "AuthOut",
+    "type": "object"
+   },
+   "CheckSummary": {
+    "additionalProperties": false,
+    "properties": {
+     "detected": {
+      "anyOf": [
+       {
+        "maximum": 6.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Detected"
+     },
+     "dinSrt": {
+      "anyOf": [
+       {
+        "maximum": 30.0,
+        "minimum": -20.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Dinsrt"
+     },
+     "discrimination": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Discrimination"
+     },
+     "doneAt": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Doneat"
+     },
+     "words": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Words"
+     }
+    },
+    "title": "CheckSummary",
+    "type": "object"
+   },
+   "ConsentIn": {
+    "additionalProperties": false,
+    "properties": {
+     "granted": {
+      "title": "Granted",
+      "type": "boolean"
+     },
+     "kind": {
+      "enum": [
+       "terms",
+       "privacy",
+       "health_data",
+       "guardian_child",
+       "recording_storage",
+       "research"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "learnerId": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Learnerid"
+     },
+     "version": {
+      "maxLength": 32,
+      "minLength": 1,
+      "title": "Version",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "version",
+     "granted"
+    ],
+    "title": "ConsentIn",
+    "type": "object"
+   },
+   "ConsentOut": {
+    "additionalProperties": false,
+    "properties": {
+     "createdAt": {
+      "format": "date-time",
+      "title": "Createdat",
+      "type": "string"
+     },
+     "granted": {
+      "title": "Granted",
+      "type": "boolean"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "learnerId": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Learnerid"
+     },
+     "version": {
+      "title": "Version",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "version",
+     "granted",
+     "learnerId",
+     "createdAt"
+    ],
+    "title": "ConsentOut",
+    "type": "object"
+   },
+   "CurrentSessionOut": {
+    "additionalProperties": false,
+    "properties": {
+     "csrfToken": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Csrftoken"
+     },
+     "session": {
+      "$ref": "#/components/schemas/liplab_api__modules__auth__schemas__SessionOut"
+     },
+     "user": {
+      "$ref": "#/components/schemas/UserOut"
+     }
+    },
+    "required": [
+     "user",
+     "session",
+     "csrfToken"
+    ],
+    "title": "CurrentSessionOut",
+    "type": "object"
+   },
+   "DeleteIn": {
+    "additionalProperties": false,
+    "properties": {
+     "password": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "password"
+    ],
+    "title": "DeleteIn",
+    "type": "object"
+   },
+   "DeleteOut": {
+    "additionalProperties": false,
+    "properties": {
+     "purgeAfter": {
+      "format": "date-time",
+      "title": "Purgeafter",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "purgeAfter"
+    ],
+    "title": "DeleteOut",
+    "type": "object"
+   },
+   "EntitlementValue": {
+    "additionalProperties": false,
+    "properties": {
+     "limit": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Limit"
+     },
+     "unlocked": {
+      "title": "Unlocked",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "unlocked",
+     "limit"
+    ],
+    "title": "EntitlementValue",
+    "type": "object"
+   },
+   "EntitlementsOut": {
+    "additionalProperties": false,
+    "properties": {
+     "alwaysFree": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Alwaysfree",
+      "type": "array"
+     },
+     "betaAllFree": {
+      "title": "Betaallfree",
+      "type": "boolean"
+     },
+     "cacheSeconds": {
+      "default": 60,
+      "title": "Cacheseconds",
+      "type": "integer"
+     },
+     "entitlements": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/EntitlementValue"
+      },
+      "title": "Entitlements",
+      "type": "object"
+     },
+     "plans": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Plans",
+      "type": "array"
+     },
+     "sources": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Sources",
+      "type": "array"
+     }
+    },
+    "required": [
+     "betaAllFree",
+     "plans",
+     "sources",
+     "entitlements",
+     "alwaysFree"
+    ],
+    "title": "EntitlementsOut",
+    "type": "object"
+   },
+   "FinishIn": {
+    "additionalProperties": false,
+    "properties": {
+     "effort": {
+      "anyOf": [
+       {
+        "enum": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Effort"
+     }
+    },
+    "title": "FinishIn",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "HearingProfileIn": {
+    "additionalProperties": false,
+    "properties": {
+     "audiogram": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/AudiogramPoint"
+        },
+        "maxItems": 22,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Audiogram"
+     },
+     "band": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Band"
+     },
+     "check": {
+      "$ref": "#/components/schemas/CheckSummary"
+     },
+     "ciActivated": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ciactivated"
+     },
+     "comm": {
+      "anyOf": [
+       {
+        "enum": [
+         "speech",
+         "sign",
+         "both",
+         "text"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Comm"
+     },
+     "device": {
+      "anyOf": [
+       {
+        "enum": [
+         "none",
+         "ha-one",
+         "ha-both",
+         "ci-one",
+         "ci-both",
+         "bimodal",
+         "other"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Device"
+     },
+     "goals": {
+      "items": {
+       "enum": [
+        "family",
+        "phone",
+        "meeting",
+        "noise",
+        "public",
+        "speaking",
+        "music",
+        "just"
+       ],
+       "type": "string"
+      },
+      "maxItems": 8,
+      "title": "Goals",
+      "type": "array"
+     },
+     "healthConsent": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Healthconsent"
+     },
+     "isChild": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ischild"
+     },
+     "label": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Label"
+     },
+     "memory": {
+      "anyOf": [
+       {
+        "enum": [
+         "yes",
+         "some",
+         "little"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Memory"
+     },
+     "minutes": {
+      "default": 10,
+      "enum": [
+       5,
+       10,
+       15
+      ],
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "onboarded": {
+      "default": false,
+      "title": "Onboarded",
+      "type": "boolean"
+     },
+     "onset": {
+      "anyOf": [
+       {
+        "enum": [
+         "birth",
+         "prelingual",
+         "postlingual",
+         "recent",
+         "unknown"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Onset"
+     },
+     "reading": {
+      "anyOf": [
+       {
+        "enum": [
+         "fluent",
+         "slow",
+         "not-yet"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reading"
+     },
+     "selfRating": {
+      "anyOf": [
+       {
+        "enum": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Selfrating"
+     }
+    },
+    "title": "HearingProfileIn",
+    "type": "object"
+   },
+   "HearingProfileOut": {
+    "additionalProperties": false,
+    "properties": {
+     "audiogram": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/AudiogramPoint"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Audiogram"
+     },
+     "band": {
+      "title": "Band",
+      "type": "integer"
+     },
+     "bandName": {
+      "title": "Bandname",
+      "type": "string"
+     },
+     "check": {
+      "$ref": "#/components/schemas/CheckSummary"
+     },
+     "ciActivated": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ciactivated"
+     },
+     "comm": {
+      "anyOf": [
+       {
+        "enum": [
+         "speech",
+         "sign",
+         "both",
+         "text"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Comm"
+     },
+     "device": {
+      "anyOf": [
+       {
+        "enum": [
+         "none",
+         "ha-one",
+         "ha-both",
+         "ci-one",
+         "ci-both",
+         "bimodal",
+         "other"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Device"
+     },
+     "goals": {
+      "items": {
+       "enum": [
+        "family",
+        "phone",
+        "meeting",
+        "noise",
+        "public",
+        "speaking",
+        "music",
+        "just"
+       ],
+       "type": "string"
+      },
+      "title": "Goals",
+      "type": "array"
+     },
+     "healthConsent": {
+      "title": "Healthconsent",
+      "type": "boolean"
+     },
+     "isChild": {
+      "title": "Ischild",
+      "type": "boolean"
+     },
+     "label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Label"
+     },
+     "learnerId": {
+      "format": "uuid",
+      "title": "Learnerid",
+      "type": "string"
+     },
+     "memory": {
+      "anyOf": [
+       {
+        "enum": [
+         "yes",
+         "some",
+         "little"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Memory"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "onboarded": {
+      "title": "Onboarded",
+      "type": "boolean"
+     },
+     "onset": {
+      "anyOf": [
+       {
+        "enum": [
+         "birth",
+         "prelingual",
+         "postlingual",
+         "recent",
+         "unknown"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Onset"
+     },
+     "reading": {
+      "anyOf": [
+       {
+        "enum": [
+         "fluent",
+         "slow",
+         "not-yet"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reading"
+     },
+     "selfRating": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Selfrating"
+     },
+     "updatedAt": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Updatedat"
+     },
+     "version": {
+      "title": "Version",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "learnerId",
+     "version",
+     "onboarded",
+     "label",
+     "comm",
+     "device",
+     "ciActivated",
+     "onset",
+     "memory",
+     "selfRating",
+     "audiogram",
+     "reading",
+     "goals",
+     "minutes",
+     "check",
+     "healthConsent",
+     "isChild",
+     "band",
+     "bandName",
+     "updatedAt"
+    ],
+    "title": "HearingProfileOut",
+    "type": "object"
+   },
+   "LearnerCreate": {
+    "additionalProperties": false,
+    "properties": {
+     "commMode": {
+      "anyOf": [
+       {
+        "enum": [
+         "speech",
+         "sign",
+         "both",
+         "text"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Commmode"
+     },
+     "displayName": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Displayname",
+      "type": "string"
+     },
+     "guardianConsent": {
+      "default": false,
+      "title": "Guardianconsent",
+      "type": "boolean"
+     },
+     "kind": {
+      "enum": [
+       "self",
+       "child"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "settings": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "integer"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Settings",
+      "type": "object"
+     }
+    },
+    "required": [
+     "kind",
+     "displayName"
+    ],
+    "title": "LearnerCreate",
+    "type": "object"
+   },
+   "LearnerOut": {
+    "additionalProperties": false,
+    "properties": {
+     "commMode": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Commmode"
+     },
+     "createdAt": {
+      "format": "date-time",
+      "title": "Createdat",
+      "type": "string"
+     },
+     "displayName": {
+      "title": "Displayname",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "settings": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "integer"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Settings",
+      "type": "object"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "displayName",
+     "commMode",
+     "settings",
+     "createdAt"
+    ],
+    "title": "LearnerOut",
+    "type": "object"
+   },
+   "LearnerUpdate": {
+    "additionalProperties": false,
+    "properties": {
+     "commMode": {
+      "anyOf": [
+       {
+        "enum": [
+         "speech",
+         "sign",
+         "both",
+         "text"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Commmode"
+     },
+     "displayName": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Displayname"
+     },
+     "settings": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "anyOf": [
+          {
+           "type": "boolean"
+          },
+          {
+           "type": "integer"
+          },
+          {
+           "type": "number"
+          },
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Settings"
+     }
+    },
+    "title": "LearnerUpdate",
+    "type": "object"
+   },
+   "LoginIn": {
+    "additionalProperties": false,
+    "properties": {
+     "client": {
+      "default": "web",
+      "enum": [
+       "web",
+       "ios",
+       "android"
+      ],
+      "title": "Client",
+      "type": "string"
+     },
+     "email": {
+      "title": "Email",
+      "type": "string"
+     },
+     "password": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "email",
+     "password"
+    ],
+    "title": "LoginIn",
+    "type": "object"
+   },
+   "OkOut": {
+    "additionalProperties": false,
+    "properties": {
+     "ok": {
+      "default": true,
+      "title": "Ok",
+      "type": "boolean"
+     }
+    },
+    "title": "OkOut",
+    "type": "object"
+   },
+   "RestoreIn": {
+    "additionalProperties": false,
+    "properties": {
+     "client": {
+      "default": "web",
+      "enum": [
+       "web",
+       "ios",
+       "android"
+      ],
+      "title": "Client",
+      "type": "string"
+     },
+     "email": {
+      "title": "Email",
+      "type": "string"
+     },
+     "password": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "email",
+     "password"
+    ],
+    "title": "RestoreIn",
+    "type": "object"
+   },
+   "ReviewAnswerIn": {
+    "additionalProperties": false,
+    "properties": {
+     "cardKey": {
+      "maxLength": 96,
+      "minLength": 1,
+      "title": "Cardkey",
+      "type": "string"
+     },
+     "clientAttemptId": {
+      "maxLength": 64,
+      "minLength": 8,
+      "pattern": "^[A-Za-z0-9_\\-:.]+$",
+      "title": "Clientattemptid",
+      "type": "string"
+     },
+     "replays": {
+      "default": 0,
+      "maximum": 50.0,
+      "minimum": 0.0,
+      "title": "Replays",
+      "type": "integer"
+     },
+     "response": {
+      "maxLength": 32,
+      "minLength": 1,
+      "title": "Response",
+      "type": "string"
+     },
+     "rtMs": {
+      "anyOf": [
+       {
+        "maximum": 600000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rtms"
+     }
+    },
+    "required": [
+     "clientAttemptId",
+     "cardKey",
+     "response"
+    ],
+    "title": "ReviewAnswerIn",
+    "type": "object"
+   },
+   "SessionPage": {
+    "additionalProperties": false,
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/liplab_api__modules__training__schemas__SessionOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "nextCursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nextcursor"
+     }
+    },
+    "required": [
+     "items",
+     "nextCursor"
+    ],
+    "title": "SessionPage",
+    "type": "object"
+   },
+   "SessionStartIn": {
+    "additionalProperties": false,
+    "properties": {
+     "condition": {
+      "anyOf": [
+       {
+        "enum": [
+         "quiet",
+         "noise"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Condition"
+     },
+     "kind": {
+      "default": "daily",
+      "enum": [
+       "daily",
+       "free"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "knob": {
+      "anyOf": [
+       {
+        "enum": [
+         "choices",
+         "snr",
+         "ax",
+         "rate"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Knob"
+     },
+     "minutes": {
+      "anyOf": [
+       {
+        "enum": [
+         5,
+         10,
+         15
+        ],
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Minutes"
+     },
+     "sets": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "maxItems": 10,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sets"
+     },
+     "task": {
+      "anyOf": [
+       {
+        "enum": [
+         "identify",
+         "ax"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Task"
+     }
+    },
+    "title": "SessionStartIn",
+    "type": "object"
+   },
+   "SignupIn": {
+    "additionalProperties": false,
+    "properties": {
+     "acceptTerms": {
+      "const": true,
+      "title": "Acceptterms",
+      "type": "boolean"
+     },
+     "client": {
+      "default": "web",
+      "enum": [
+       "web",
+       "ios",
+       "android"
+      ],
+      "title": "Client",
+      "type": "string"
+     },
+     "displayName": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Displayname"
+     },
+     "email": {
+      "title": "Email",
+      "type": "string"
+     },
+     "kind": {
+      "default": "self",
+      "enum": [
+       "self",
+       "guardian"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "password": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "email",
+     "password",
+     "acceptTerms"
+    ],
+    "title": "SignupIn",
+    "type": "object"
+   },
+   "SoundCheckIn": {
+    "additionalProperties": false,
+    "description": "Non-diagnostic sound check result (02 §2). Exactly the fields for its ``kind``.",
+    "properties": {
+     "correct": {
+      "anyOf": [
+       {
+        "maximum": 200.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Correct"
+     },
+     "detected": {
+      "anyOf": [
+       {
+        "maximum": 6.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Detected"
+     },
+     "falseAlarms": {
+      "anyOf": [
+       {
+        "maximum": 4.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Falsealarms"
+     },
+     "highDetected": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Highdetected"
+     },
+     "kind": {
+      "enum": [
+       "ling6",
+       "ax",
+       "words",
+       "din"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "srtDb": {
+      "anyOf": [
+       {
+        "maximum": 30.0,
+        "minimum": -20.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Srtdb"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "maximum": 200.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
+     }
+    },
+    "required": [
+     "kind"
+    ],
+    "title": "SoundCheckIn",
+    "type": "object"
+   },
+   "SoundCheckOut": {
+    "additionalProperties": false,
+    "properties": {
+     "createdAt": {
+      "format": "date-time",
+      "title": "Createdat",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "result": {
+      "additionalProperties": true,
+      "title": "Result",
+      "type": "object"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "result",
+     "createdAt"
+    ],
+    "title": "SoundCheckOut",
+    "type": "object"
+   },
+   "SoundCheckRecorded": {
+    "additionalProperties": false,
+    "properties": {
+     "band": {
+      "title": "Band",
+      "type": "integer"
+     },
+     "bandName": {
+      "title": "Bandname",
+      "type": "string"
+     },
+     "soundCheck": {
+      "$ref": "#/components/schemas/SoundCheckOut"
+     }
+    },
+    "required": [
+     "soundCheck",
+     "band",
+     "bandName"
+    ],
+    "title": "SoundCheckRecorded",
+    "type": "object"
+   },
+   "UserOut": {
+    "additionalProperties": false,
+    "properties": {
+     "email": {
+      "title": "Email",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "email",
+     "status"
+    ],
+    "title": "UserOut",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   },
+   "liplab_api__modules__auth__schemas__SessionOut": {
+    "additionalProperties": false,
+    "properties": {
+     "client": {
+      "title": "Client",
+      "type": "string"
+     },
+     "createdAt": {
+      "format": "date-time",
+      "title": "Createdat",
+      "type": "string"
+     },
+     "current": {
+      "default": false,
+      "title": "Current",
+      "type": "boolean"
+     },
+     "expiresAt": {
+      "format": "date-time",
+      "title": "Expiresat",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "lastSeenAt": {
+      "format": "date-time",
+      "title": "Lastseenat",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "client",
+     "createdAt",
+     "lastSeenAt",
+     "expiresAt"
+    ],
+    "title": "SessionOut",
+    "type": "object"
+   },
+   "liplab_api__modules__training__schemas__SessionOut": {
+    "additionalProperties": false,
+    "properties": {
+     "effort": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Effort"
+     },
+     "endedAt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Endedat"
+     },
+     "fatigueFlag": {
+      "title": "Fatigueflag",
+      "type": "boolean"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "plan": {
+      "additionalProperties": true,
+      "title": "Plan",
+      "type": "object"
+     },
+     "startedAt": {
+      "title": "Startedat",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "summary": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Summary"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "status",
+     "plan",
+     "startedAt",
+     "endedAt",
+     "effort",
+     "fatigueFlag"
+    ],
+    "title": "SessionOut",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "title": "LIPLAB API",
+  "version": "0.1.0"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/api/v1/auth/login": {
+   "post": {
+    "operationId": "auth_login",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoginIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AuthOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Auth Login",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/logout": {
+   "post": {
+    "operationId": "auth_logout",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OkOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Auth Logout",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/logout-all": {
+   "post": {
+    "operationId": "auth_logout_all",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OkOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Auth Logout All",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/restore": {
+   "post": {
+    "description": "Cancel a pending account deletion during the 7-day grace period (then log in as usual).",
+    "operationId": "auth_restore",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RestoreIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OkOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Auth Restore",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/session": {
+   "get": {
+    "description": "Who am I; also re-issues the CSRF token after a page reload (web).",
+    "operationId": "auth_current",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CurrentSessionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Auth Current",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/sessions": {
+   "get": {
+    "operationId": "auth_sessions",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/liplab_api__modules__auth__schemas__SessionOut"
+         },
+         "title": "Response Auth Sessions",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Auth Sessions",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/sessions/{session_id}": {
+   "delete": {
+    "operationId": "auth_revoke_session",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Session Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OkOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Auth Revoke Session",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/signup": {
+   "post": {
+    "operationId": "auth_signup",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SignupIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AuthOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Auth Signup",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/consents": {
+   "get": {
+    "operationId": "privacy_consents_list",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ConsentOut"
+         },
+         "title": "Response Privacy Consents List",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Consents List",
+    "tags": [
+     "privacy"
+    ]
+   },
+   "post": {
+    "operationId": "privacy_consents_record",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConsentIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsentOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Consents Record",
+    "tags": [
+     "privacy"
+    ]
+   }
+  },
+  "/api/v1/content/pack": {
+   "get": {
+    "description": "Summary of the loaded content pack (public; items are not secret, answers are re-scored on the server).",
+    "operationId": "content_get_pack",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Content Get Pack",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Content Get Pack",
+    "tags": [
+     "content"
+    ]
+   }
+  },
+  "/api/v1/health": {
+   "get": {
+    "operationId": "system_health",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response System Health",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "System Health",
+    "tags": [
+     "system"
+    ]
+   }
+  },
+  "/api/v1/learners": {
+   "get": {
+    "operationId": "learners_list",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/LearnerOut"
+         },
+         "title": "Response Learners List",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Learners List",
+    "tags": [
+     "learners"
+    ]
+   },
+   "post": {
+    "operationId": "learners_create",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LearnerCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LearnerOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Learners Create",
+    "tags": [
+     "learners"
+    ]
+   }
+  },
+  "/api/v1/learners/{learner_id}": {
+   "delete": {
+    "description": "Immediate: rows deleted and the learner's DEK destroyed (any copy of the ciphertext becomes unreadable).",
+    "operationId": "learners_delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Learners Delete",
+    "tags": [
+     "learners"
+    ]
+   },
+   "get": {
+    "operationId": "learners_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LearnerOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Learners Get",
+    "tags": [
+     "learners"
+    ]
+   },
+   "patch": {
+    "operationId": "learners_update",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LearnerUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LearnerOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Learners Update",
+    "tags": [
+     "learners"
+    ]
+   }
+  },
+  "/api/v1/learners/{learner_id}/hearing-profile": {
+   "get": {
+    "operationId": "hearing_get_profile",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HearingProfileOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Hearing Get Profile",
+    "tags": [
+     "hearing"
+    ]
+   },
+   "put": {
+    "operationId": "hearing_put_profile",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HearingProfileIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HearingProfileOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Hearing Put Profile",
+    "tags": [
+     "hearing"
+    ]
+   }
+  },
+  "/api/v1/learners/{learner_id}/progress": {
+   "get": {
+    "description": "Skills (Elo θ, EWMA estimate, mastery), staircases and the recommended next stage (never locked).",
+    "operationId": "training_learner_progress",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Training Learner Progress",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Learner Progress",
+    "tags": [
+     "training"
+    ]
+   }
+  },
+  "/api/v1/learners/{learner_id}/review/answer": {
+   "post": {
+    "operationId": "review_answer",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReviewAnswerIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Review Answer",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Review Answer",
+    "tags": [
+     "review"
+    ]
+   }
+  },
+  "/api/v1/learners/{learner_id}/review/due": {
+   "get": {
+    "description": "Due cards, at most 20 a day; the rest roll over to tomorrow without any 'overdue' pressure.",
+    "operationId": "review_due",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Review Due",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Review Due",
+    "tags": [
+     "review"
+    ]
+   }
+  },
+  "/api/v1/learners/{learner_id}/sessions": {
+   "get": {
+    "description": "Newest first; pass ``nextCursor`` back as ``cursor`` (UUIDv7 ids are time-ordered).",
+    "operationId": "training_sessions_list",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sessions List",
+    "tags": [
+     "training"
+    ]
+   },
+   "post": {
+    "operationId": "training_sessions_start",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SessionStartIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/liplab_api__modules__training__schemas__SessionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sessions Start",
+    "tags": [
+     "training"
+    ]
+   }
+  },
+  "/api/v1/learners/{learner_id}/sessions/active": {
+   "get": {
+    "description": "The session to resume after a reload (404 when there is none).",
+    "operationId": "training_sessions_active",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/liplab_api__modules__training__schemas__SessionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sessions Active",
+    "tags": [
+     "training"
+    ]
+   }
+  },
+  "/api/v1/learners/{learner_id}/sessions/{session_id}": {
+   "get": {
+    "operationId": "training_sessions_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Session Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/liplab_api__modules__training__schemas__SessionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sessions Get",
+    "tags": [
+     "training"
+    ]
+   }
+  },
+  "/api/v1/learners/{learner_id}/sessions/{session_id}/attempts": {
+   "post": {
+    "description": "Record one answer / hint request / REVEAL confirm. Idempotent by ``clientAttemptId``; the server re-scores.",
+    "operationId": "training_sessions_attempt",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Session Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AttemptIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Training Sessions Attempt",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sessions Attempt",
+    "tags": [
+     "training"
+    ]
+   }
+  },
+  "/api/v1/learners/{learner_id}/sessions/{session_id}/finish": {
+   "post": {
+    "operationId": "training_sessions_finish",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Session Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FinishIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Training Sessions Finish",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sessions Finish",
+    "tags": [
+     "training"
+    ]
+   }
+  },
+  "/api/v1/learners/{learner_id}/sessions/{session_id}/next": {
+   "get": {
+    "description": "The item on screen (idempotent until it is answered).",
+    "operationId": "training_sessions_next",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Session Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Training Sessions Next",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sessions Next",
+    "tags": [
+     "training"
+    ]
+   }
+  },
+  "/api/v1/learners/{learner_id}/sound-checks": {
+   "get": {
+    "operationId": "hearing_list_checks",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SoundCheckOut"
+         },
+         "title": "Response Hearing List Checks",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Hearing List Checks",
+    "tags": [
+     "hearing"
+    ]
+   },
+   "post": {
+    "operationId": "hearing_record_check",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SoundCheckIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SoundCheckRecorded"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Hearing Record Check",
+    "tags": [
+     "hearing"
+    ]
+   }
+  },
+  "/api/v1/learners/{learner_id}/speaking/check": {
+   "post": {
+    "operationId": "speaking_check",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "audio/wav": {
+       "schema": {
+        "format": "binary",
+        "type": "string"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Speaking Check",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Speaking Check",
+    "tags": [
+     "speaking"
+    ]
+   }
+  },
+  "/api/v1/me": {
+   "delete": {
+    "description": "Lock now, purge after the grace period (rows deleted, every DEK destroyed). Undo with POST /auth/restore.",
+    "operationId": "privacy_delete_account",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeleteIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DeleteOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Privacy Delete Account",
+    "tags": [
+     "privacy"
+    ]
+   }
+  },
+  "/api/v1/me/entitlements": {
+   "get": {
+    "operationId": "entitlements_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EntitlementsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Entitlements Get",
+    "tags": [
+     "entitlements"
+    ]
+   }
+  },
+  "/api/v1/me/export": {
+   "post": {
+    "description": "Everything we hold about the account and its learners, decrypted, as one JSON document.",
+    "operationId": "privacy_export",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Privacy Export",
+    "tags": [
+     "privacy"
+    ]
+   }
+  }
+ }
+}

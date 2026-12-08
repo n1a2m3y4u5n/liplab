@@ -1,0 +1,189 @@
+"""Sign-up, login (with the ported DB-atomic account lock), sessions, logout."""
+from __future__ import annotations
+
+import os
+import secrets
+import uuid
+from datetime import timedelta
+
+from sqlalchemy import delete, select, update
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ...config import Settings
+from ...deps import Ctx, token_hash
+from ...errors import AppError
+from ...ids import utcnow, uuid7
+from ...security.crypto import blind_index
+from ...security.keyring import OWNER_USER
+from ...security.passwords import check_policy
+from ..learners.service import create_learner
+from ..privacy.service import record_consent
+from .models import AuthSession, LoginAttempt, User
+
+TERMS_VERSION = "2026-12"
+
+
+async def create_session(db: AsyncSession, settings: Settings, user_id: uuid.UUID, client: str) -> tuple[AuthSession, str]:
+    """256-bit opaque token; only its SHA-256 is stored. Keeps at most N live sessions (oldest revoked)."""
+    token = secrets.token_urlsafe(32)
+    now = utcnow()
+    session = AuthSession(
+        id=uuid7(),
+        token_hash=token_hash(token),
+        user_id=user_id,
+        client=client,
+        csrf_secret=os.urandom(32),
+        last_seen_at=now,
+        idle_expires_at=now + timedelta(days=settings.session_idle_days),
+        expires_at=now + timedelta(days=settings.session_absolute_days),
+    )
+    db.add(session)
+    await db.flush()
+    live = (
+        await db.execute(
+            select(AuthSession)
+            .where(
+                AuthSession.user_id == user_id,
+                AuthSession.revoked_at.is_(None),
+                AuthSession.expires_at > now,
+                AuthSession.idle_expires_at > now,
+            )
+            .order_by(AuthSession.created_at.desc(), AuthSession.id.desc())
+        )
+    ).scalars().all()
+    for old in live[settings.max_sessions_per_user:]:
+        old.revoked_at = now
+    return session, token
+
+
+async def reserve_attempt(db: AsyncSession, key: str, limit: int, window_s: int) -> None:
+    """Ported from the old login_guard: an atomic UPDATE … WHERE attempts < limit shared by every worker."""
+    now = utcnow()
+    await db.execute(delete(LoginAttempt).where(LoginAttempt.expires_at <= now))
+    dialect = db.get_bind().dialect.name
+    if dialect == "sqlite":
+        from sqlalchemy.dialects.sqlite import insert
+    elif dialect == "postgresql":
+        from sqlalchemy.dialects.postgresql import insert
+    else:  # pragma: no cover
+        raise RuntimeError("unsupported database for the login lock")
+    await db.execute(
+        insert(LoginAttempt)
+        .values(key=key, attempts=0, expires_at=now + timedelta(seconds=window_s))
+        .on_conflict_do_nothing(index_elements=["key"])
+    )
+    result = await db.execute(
+        update(LoginAttempt).where(LoginAttempt.key == key, LoginAttempt.attempts < limit).values(attempts=LoginAttempt.attempts + 1)
+    )
+    await db.commit()
+    if result.rowcount != 1:
+        row = await db.get(LoginAttempt, key)
+        retry = max(1, int((row.expires_at - now).total_seconds())) if row else window_s
+        raise AppError(429, "ACCOUNT_LOCKED", headers={"Retry-After": str(retry)})
+
+
+async def clear_attempts(db: AsyncSession, key: str) -> None:
+    await db.execute(delete(LoginAttempt).where(LoginAttempt.key == key))
+
+
+async def find_user(db: AsyncSession, bidx: str) -> User | None:
+    return (await db.execute(select(User).where(User.email_bidx == bidx))).scalar_one_or_none()
+
+
+async def signup(ctx: Ctx, email: str, password: str, kind: str, client: str, display_name: str | None):
+    settings = ctx.settings
+    check_policy(password, email)
+    bidx = blind_index(settings.bidx_key_bytes, email)
+    if await find_user(ctx.db, bidx) is not None:
+        await ctx.state.passwords.burn(password)  # same cost as a real sign-up
+        raise AppError(409, "EMAIL_UNAVAILABLE")
+    user_id = uuid7()
+    await ctx.keys.create(OWNER_USER, user_id)
+    user = User(
+        id=user_id,
+        email_bidx=bidx,
+        email_enc=await ctx.keys.seal(OWNER_USER, user_id, "users", "email_enc", user_id, email.strip()),
+        password_hash=await ctx.state.passwords.hash(password),
+        kind=kind,
+        status="active",
+    )
+    ctx.db.add(user)
+    await ctx.db.flush()
+    for consent_kind in ("terms", "privacy"):
+        await record_consent(ctx.db, user_id, consent_kind, TERMS_VERSION, True)
+    if kind == "self":
+        await create_learner(ctx.db, ctx.keys, user_id, "self", display_name or "나")
+    session, token = await create_session(ctx.db, settings, user_id, client)
+    try:
+        await ctx.db.commit()
+    except IntegrityError as exc:  # concurrent sign-up with the same email
+        await ctx.db.rollback()
+        raise AppError(409, "EMAIL_UNAVAILABLE") from exc
+    await ctx.audit("auth.signup", actor_id=user_id, target=f"user:{user_id}", detail={"client": client, "kind": kind})
+    return user, session, token, email.strip()
+
+
+async def verify_credentials(ctx: Ctx, email: str, password: str, *, lock: bool = True) -> User:
+    settings = ctx.settings
+    bidx = blind_index(settings.bidx_key_bytes, email)
+    if lock:
+        try:
+            await reserve_attempt(ctx.db, bidx, settings.login_lock_attempts, settings.login_lock_window_s)
+        except AppError:
+            await ctx.audit("auth.lock", outcome="denied", target=f"bidx:{bidx[:12]}")
+            raise
+    user = await find_user(ctx.db, bidx)
+    if user is None:
+        await ctx.state.passwords.burn(password)
+        await ctx.audit("auth.login", outcome="fail", target=f"bidx:{bidx[:12]}")
+        raise AppError(401, "INVALID_CREDENTIALS")
+    ok, needs_rehash = await ctx.state.passwords.verify(user.password_hash, password)
+    if not ok:
+        await ctx.audit("auth.login", outcome="fail", actor_id=user.id, target=f"user:{user.id}")
+        raise AppError(401, "INVALID_CREDENTIALS")
+    if lock:
+        await clear_attempts(ctx.db, bidx)
+    if needs_rehash:
+        user.password_hash = await ctx.state.passwords.hash(password)
+    return user
+
+
+async def login(ctx: Ctx, email: str, password: str, client: str):
+    user = await verify_credentials(ctx, email, password)
+    if user.status != "active":
+        await ctx.db.commit()
+        raise AppError(403, "ACCOUNT_PENDING_DELETION")
+    session, token = await create_session(ctx.db, ctx.settings, user.id, client)
+    await ctx.db.commit()
+    await ctx.audit("auth.login", actor_id=user.id, target=f"user:{user.id}", detail={"client": client})
+    return user, session, token
+
+
+async def user_email(ctx: Ctx, user: User) -> str:
+    return await ctx.keys.open(OWNER_USER, user.id, "users", "email_enc", user.id, user.email_enc)
+
+
+async def list_sessions(db: AsyncSession, user_id: uuid.UUID) -> list[AuthSession]:
+    now = utcnow()
+    return list(
+        (
+            await db.execute(
+                select(AuthSession)
+                .where(
+                    AuthSession.user_id == user_id,
+                    AuthSession.revoked_at.is_(None),
+                    AuthSession.expires_at > now,
+                    AuthSession.idle_expires_at > now,
+                )
+                .order_by(AuthSession.created_at.desc())
+            )
+        ).scalars()
+    )
+
+
+async def revoke_all(db: AsyncSession, user_id: uuid.UUID) -> int:
+    result = await db.execute(
+        update(AuthSession).where(AuthSession.user_id == user_id, AuthSession.revoked_at.is_(None)).values(revoked_at=utcnow())
+    )
+    return result.rowcount or 0

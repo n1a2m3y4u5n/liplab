@@ -1,0 +1,110 @@
+"""App factory. Run with ``uvicorn liplab_api.main:create_app --factory`` (see dev.py)."""
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import APIRouter, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.routing import APIRoute
+
+from . import __version__
+from .config import DEFAULT_ENV_FILE, Settings
+from .db import make_engine, make_sessionmaker
+from .errors import install_handlers
+from .health import router as health_router
+from .modules.auth.router import router as auth_router
+from .modules.content.loader import load_pack, sync_to_db
+from .modules.content.router import router as content_router
+from .modules.entitlements.router import router as entitlements_router
+from .modules.entitlements.service import seed_flags
+from .modules.hearing.router import router as hearing_router
+from .modules.learners.router import router as learners_router
+from .modules.privacy.router import router as privacy_router
+from .modules.review.router import router as review_router
+from .modules.speaking.router import analyze
+from .modules.speaking.router import router as speaking_router
+from .modules.training.router import router as training_router
+from .modules.training.service import KeyedLocks
+from .security import logging as security_logging
+from .security.audit import AuditWriter
+from .security.concurrency import ScoringGate
+from .security.crypto import StaticKeyProvider
+from .security.edge import EdgeMiddleware
+from .security.passwords import Passwords
+from .security.ratelimit import TokenBucketLimiter
+
+API_PREFIX = "/api/v1"
+
+
+def _operation_id(route: APIRoute) -> str:
+    """operationId = module_action (05 §3.2)."""
+    tag = route.tags[0] if route.tags else "api"
+    return route.name if route.name.startswith(f"{tag}_") else f"{tag}_{route.name}"
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    async with app.state.sessionmaker() as db:
+        await sync_to_db(db, app.state.content)
+        await seed_flags(db, app.state.settings.beta_all_free)
+    yield
+    await app.state.engine.dispose()
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or Settings()
+    if settings.env == "dev" and settings.missing_secrets():
+        from .devkeys import ensure_dev_env
+
+        ensure_dev_env(DEFAULT_ENV_FILE)
+        settings = Settings()
+    settings.validate_runtime()
+    security_logging.install()
+
+    docs = settings.env != "prod"  # API docs are closed in production (05 §6.7)
+    app = FastAPI(
+        title="LIPLAB API",
+        version=__version__,
+        openapi_url=f"{API_PREFIX}/openapi.json" if docs else None,
+        docs_url=f"{API_PREFIX}/docs" if docs else None,
+        redoc_url=None,
+        lifespan=lifespan,
+        generate_unique_id_function=_operation_id,
+    )
+    engine = make_engine(settings.database_url)
+    sessionmaker = make_sessionmaker(engine)
+    app.state.settings = settings
+    app.state.engine = engine
+    app.state.sessionmaker = sessionmaker
+    app.state.key_provider = StaticKeyProvider(settings.keks, settings.kek_active)
+    app.state.limiter = TokenBucketLimiter(settings.rate_limits)
+    app.state.passwords = Passwords(
+        settings.argon2_time_cost, settings.argon2_memory_kib, settings.argon2_parallelism, settings.hash_concurrency
+    )
+    app.state.scoring_gate = ScoringGate(settings.scorer_workers, settings.scorer_queue)
+    app.state.audit = AuditWriter(sessionmaker, settings.ip_hmac_key_bytes)
+    app.state.session_locks = KeyedLocks()
+    app.state.speaking_analyzer = analyze
+    app.state.content = load_pack(settings.content_dir)
+
+    install_handlers(app)
+    app.add_middleware(EdgeMiddleware, docs_prefix=f"{API_PREFIX}/docs")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+        allow_headers=["Content-Type", "X-CSRF-Token", "Authorization", "Idempotency-Key"],
+        expose_headers=["Retry-After", "X-Request-ID", "Content-Disposition"],
+        max_age=600,
+    )
+
+    api = APIRouter(prefix=API_PREFIX)
+    for router in (
+        health_router, auth_router, learners_router, hearing_router, content_router, training_router, review_router,
+        speaking_router, entitlements_router, privacy_router,
+    ):
+        api.include_router(router)
+    app.include_router(api)
+    return app

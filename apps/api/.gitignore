@@ -1,0 +1,4 @@
+# Local SQLite databases and other runtime files
+var/
+# Secrets (also covered by the root .gitignore)
+.env
