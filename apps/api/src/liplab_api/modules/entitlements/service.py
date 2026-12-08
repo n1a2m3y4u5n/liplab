@@ -15,7 +15,7 @@ from ...errors import AppError
 from ...ids import kst_day, utcnow
 from ..auth.models import User
 from .keys import ALL_KEYS, UNLIMITED, Value, everything, is_unlocked, union
-from .models import EntitlementGrant, EntitlementWouldBlock, FeatureFlag
+from .models import EntitlementGrant, EntitlementWouldBlock, FeatureFlag, UsageCount
 
 BETA_FLAG = "beta_all_free"
 LAUNCH_GRACE_DAYS = 30
@@ -85,6 +85,25 @@ async def record_would_block(db: AsyncSession, user_id: uuid.UUID, feature: str)
     )
     if result.rowcount == 0:
         db.add(EntitlementWouldBlock(user_id=user_id, feature=feature, day=day, n=1))
+    await db.flush()
+
+
+async def used_today(db: AsyncSession, user_id: uuid.UUID, feature: str) -> int:
+    """Today's (KST) count for a quota key tracked in UsageCount."""
+    row = await db.get(UsageCount, (user_id, feature, kst_day(utcnow())))
+    return row.n if row else 0
+
+
+async def count_use(db: AsyncSession, user_id: uuid.UUID, feature: str) -> None:
+    """Add one use for today (KST). The caller commits."""
+    day = kst_day(utcnow())
+    result = await db.execute(
+        update(UsageCount)
+        .where(UsageCount.user_id == user_id, UsageCount.feature == feature, UsageCount.day == day)
+        .values(n=UsageCount.n + 1)
+    )
+    if result.rowcount == 0:
+        db.add(UsageCount(user_id=user_id, feature=feature, day=day, n=1))
     await db.flush()
 
 

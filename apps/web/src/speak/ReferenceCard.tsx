@@ -2,7 +2,7 @@ import { AnimatePresence, m as motion } from 'motion/react';
 import { ButtonLink } from '../components/ui/Button';
 import { EASE_OUT, useCalm } from '../components/ui/useCalm';
 import {
-  ABSTAIN_COPY, ABSTAIN_HINT, BAND_COPY, BANDS, FIXED_EXPLANATION, LIMITED, NATIVE_PENDING, NOISY_NOTE, SCORE_NAME, SCORING,
+  ABSTAIN_COPY, ABSTAIN_HINT, BAND_COPY, BANDS, FIXED_EXPLANATION, LIMITED, NATIVE_PENDING, QUOTA, QUOTA_SUB, NOISY_NOTE, SCORE_NAME, SCORING,
   SERVICE_REASONS, SIGNED_OUT, SIGNED_OUT_SUB,
 } from './copy';
 import type { ScoreOutcome } from './score';
@@ -100,6 +100,14 @@ function Message({ state }: { state: CardState }) {
       );
     case 'limited':
       return <p className={css.headline}>{LIMITED}</p>;
+    case 'quota':
+      return (
+        <>
+          <p className={css.headline}>{QUOTA}</p>
+          <p className={css.sub}>{QUOTA_SUB}</p>
+          <ButtonLink to="/me/plan" variant="quiet" size="md" className={css.login}>플랜 보기</ButtonLink>
+        </>
+      );
     case 'native':
       return <p className={css.headline}>{NATIVE_PENDING}</p>;
   }

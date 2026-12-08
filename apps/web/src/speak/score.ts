@@ -20,6 +20,8 @@ export type ScoreOutcome =
   | { kind: 'abstain'; reason: AbstainReason }
   | { kind: 'signed-out' }
   | { kind: 'limited' }
+  /** the plan's reference scores for today are used up (after beta; the graph stays free) */
+  | { kind: 'quota' }
   | { kind: 'native' };
 
 const BAND_SET = new Set<Band>(['low', 'mid', 'high']);
@@ -94,6 +96,7 @@ export async function requestScore({ learnerId, wav, text, signal, timeoutMs = 1
     if (res.status === 403 && code === 'CSRF_FAILED' && attempt === 0) { csrf = null; continue; }
     if (res.status === 401) return { kind: 'signed-out' };
     if (res.status === 429) return { kind: 'limited' };
+    if (res.status === 403 && code === 'QUOTA_EXCEEDED') return { kind: 'quota' };
     if (res.status === 503) return { kind: 'abstain', reason: 'busy' };
     if (res.status === 422 && code === 'INVALID_AUDIO') return { kind: 'abstain', reason: 'bad_audio' };
     if (res.status === 404) return { kind: 'signed-out' }; // learner not on this account any more

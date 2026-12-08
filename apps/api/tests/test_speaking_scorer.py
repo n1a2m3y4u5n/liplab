@@ -216,3 +216,28 @@ def test_logs_hold_outcome_and_latency_only(stub: Stub, caplog: pytest.LogCaptur
     assert "outcome=scored" in text and "outcome=abstain:mismatch" in text
     for leak in ("물", "s3cret", "81.8", "88.0", "high"):
         assert leak not in text
+
+
+# ---- metering (06-monetization: speaking.precise_scores_per_day) ---------------------------------------------------
+def test_only_scores_count_toward_the_daily_quota(h: Harness, user: User) -> None:
+    lid = user.learner_id()
+    h.client.app.state.speaking_scorer = FakeScorer()
+    assert check(user, lid, wav(), SENTENCE).status_code == 200
+    h.client.app.state.speaking_scorer = FakeScorer(ScorerOut.model_validate({"status": "abstain", "abstain": "mismatch"}))
+    assert check(user, lid, wav(), SENTENCE).status_code == 200  # an abstention is free
+    assert check(user, lid, wav(), None).status_code == 200  # the graph alone is never metered
+    assert [tuple(r) for r in h.sql("SELECT feature, n FROM usage_counts")] == [("speaking.precise_scores_per_day", 1)]
+
+
+def test_basic_plan_stops_at_the_daily_reference_scores(harness_factory: Harness) -> None:
+    h = harness_factory
+    h.start(beta_all_free=False)
+    u = User(h)
+    u.signup()
+    lid = u.learner_id()
+    h.client.app.state.speaking_scorer = FakeScorer()
+    for _ in range(5):  # basic: 5 a day
+        assert check(u, lid, wav(), SENTENCE).status_code == 200
+    r = check(u, lid, wav(), SENTENCE)
+    assert r.status_code == 403 and r.json()["code"] == "QUOTA_EXCEEDED" and r.json()["feature"] == "speaking.precise_scores_per_day"
+    assert check(u, lid, wav(), None).status_code == 200  # the graph stays free

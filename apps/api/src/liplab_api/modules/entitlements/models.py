@@ -41,3 +41,15 @@ class EntitlementWouldBlock(Base):
     feature: Mapped[str] = mapped_column(String(64), primary_key=True)
     day: Mapped[str] = mapped_column(String(10), primary_key=True)  # KST yyyy-mm-dd
     n: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class UsageCount(Base):
+    """Per-day use of a quota key that has no row of its own to count (e.g. speaking reference scores: the recording
+    is never stored, so the count is the only trace). KST day, like EntitlementWouldBlock."""
+
+    __tablename__ = "usage_counts"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    feature: Mapped[str] = mapped_column(String(64), primary_key=True)
+    day: Mapped[str] = mapped_column(String(10), primary_key=True)  # KST yyyy-mm-dd
+    n: Mapped[int] = mapped_column(Integer, default=0)

@@ -18,6 +18,7 @@ from fastapi import APIRouter, Depends, Query, Request
 
 from ...deps import Ctx, get_ctx, user_limit, user_rate_limit
 from ...errors import AppError
+from ..entitlements.service import check_limit, count_use, used_today
 from ..learners.models import LearnerProfile
 from ..learners.service import require_learner
 from .schemas import SpeakingCheckOut
@@ -76,6 +77,9 @@ def analyze(data: bytes) -> dict[str, Any]:
     }
 
 
+QUOTA = "speaking.precise_scores_per_day"
+
+
 @router.post(
     "/learners/{learner_id}/speaking/check",
     dependencies=[Depends(user_limit("speaking.score")), Depends(user_limit("speaking.score.day"))],
@@ -100,8 +104,15 @@ async def speaking_check(
     if len(data) > MAX_BYTES:
         raise AppError(413, "PAYLOAD_TOO_LARGE")
     sentence = (text or "").strip()
+    if sentence:
+        # the reference score is the metered part (06-monetization: speaking.precise_scores_per_day); the graph is free.
+        # In beta this only records what the free plan would have blocked.
+        await check_limit(ctx, QUOTA, await used_today(ctx.db, ctx.user.id, QUOTA))
     async with ctx.state.scoring_gate.slot():
         stats = await asyncio.to_thread(ctx.state.speaking_analyzer, data)
         scored = await scorer_for(ctx.state).score(data, sentence) if sentence else None
     del data  # processed in memory and discarded; nothing is stored
+    if scored is not None and scored.status == "scored":
+        await count_use(ctx.db, ctx.user.id, QUOTA)  # only a score counts: abstains (noise, wrong sentence) are free
+        await ctx.db.commit()
     return SpeakingCheckOut(**stats, scorer=scored, reference_only=True)

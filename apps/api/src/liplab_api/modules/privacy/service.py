@@ -14,7 +14,7 @@ from ...models import LEARNER_TABLES
 from ...security.keyring import OWNER_LEARNER, OWNER_USER, KeyRing
 from ..adaptive.models import Confusion, SkillEstimate, Staircase
 from ..auth.models import AuthSession, LoginAttempt, User
-from ..entitlements.models import EntitlementGrant, EntitlementWouldBlock
+from ..entitlements.models import EntitlementGrant, EntitlementWouldBlock, UsageCount
 from ..hearing.models import HearingProfile, SoundCheck
 from ..learners.models import LearnerProfile
 from ..practice.service import learner_rows, open_session
@@ -117,6 +117,7 @@ async def export_user(db: AsyncSession, keys: KeyRing, user: User) -> dict[str, 
         })
     consents = (await db.execute(select(Consent).where(Consent.user_id == user.id).order_by(Consent.created_at))).scalars()
     grants = (await db.execute(select(EntitlementGrant).where(EntitlementGrant.user_id == user.id))).scalars()
+    usage = (await db.execute(select(UsageCount).where(UsageCount.user_id == user.id).order_by(UsageCount.day))).scalars()
     sessions = (await db.execute(select(AuthSession).where(AuthSession.user_id == user.id))).scalars()
     return {
         "format": EXPORT_FORMAT,
@@ -125,6 +126,7 @@ async def export_user(db: AsyncSession, keys: KeyRing, user: User) -> dict[str, 
         "account": {**_plain(user, skip={"email_bidx"}), "email": email},
         "consents": [_plain(c) for c in consents],
         "entitlement_grants": [_plain(g) for g in grants],
+        "usage_counts": [_plain(u) for u in usage],
         "auth_sessions": [_plain(s) for s in sessions],
         "learners": learners_out,
     }
