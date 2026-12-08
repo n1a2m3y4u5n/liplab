@@ -66,5 +66,5 @@ test('band 4 practises the core in noise, described without dB on Home', async (
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /^잡음 속 첫소리 ㅅ · ㅈ · ㅊ 구별$/ })).toBeVisible();
   await expect(page.getByText(/처음엔 말소리가 훨씬 크고, 맞히면 잡음을 조금씩 키워요/)).toBeVisible();
-  await expect(page.getByText(/\bdB\b/)).toHaveCount(0);
+  await expect(page.locator('section[aria-labelledby="today-title"]')).not.toContainText('dB'); // the map axis may say dB; the card must not
 });
