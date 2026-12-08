@@ -13,7 +13,8 @@ import devClips from '../data/devClips.json';
 import bankClips from '../data/contentClips.json';
 
 export type ClipVoice = 'f1' | 'm1' | 'f2' | 'm2' | 'm3';
-export type ClipRef = { id: string; ms: number };
+/** `syl`: one [startMs, endMs] per Hangul syllable, for sentences (replay just a keyword or a number). */
+export type ClipRef = { id: string; ms: number; syl?: [number, number][] };
 export type ClipIndex = Record<string, Partial<Record<ClipVoice, ClipRef>>>;
 
 const DEV = import.meta.env.DEV;
@@ -43,4 +44,10 @@ export function clipUrlFor(text: string, voices: ClipVoice[]): string | null {
     if (c) return `${BASE}${c.id}.ogg`;
   }
   return null;
+}
+
+/** The clip for `text` in exactly `voice`, with its url and syllable timing (null when that voice didn't record it). */
+export function clipRef(text: string, voice: ClipVoice): (ClipRef & { url: string }) | null {
+  const c = INDEX[text]?.[voice];
+  return c ? { ...c, url: `${BASE}${c.id}.ogg` } : null;
 }

@@ -430,6 +430,23 @@ def test_progress_recomputes_web_mastery_from_synced_trials(user: User, case: di
     assert "skills" in body and "stages" in body  # the server-graded fields are still there
 
 
+def test_track_of_matches_web_rule() -> None:
+    # apps/web/src/state/practice.ts trackOf: lips first, then the listening units (l4: … l7:), else the ladder
+    cases = {"lips:3": "lips", "lips": "lips", "l4:w1": "unit", "l7:n2": "unit", "s-j-ch": "listen", "low-vowels": "listen",
+             "l4": "listen", "L4:w1": "listen"}
+    assert {u: derive.track_of({"unit": u}) for u in cases} == cases
+
+
+def test_unit_sessions_stay_out_of_sound_mastery() -> None:
+    case = VECTORS["cases"][0]
+    as_unit = deepcopy(case["sessions"])
+    for k, s in enumerate(as_unit):
+        s["id"] = f"u{k}"
+        s["unit"] = "l4:w1"
+    _close(derive.phoneme_mastery(case["sessions"] + as_unit), case["expected"], VECTORS["tolerance"])
+    assert derive.phoneme_mastery(as_unit) == {}
+
+
 def test_phoneme_ids_match_the_web_sound_map() -> None:
     src = (REPO_ROOT / "apps" / "web" / "src" / "data" / "phonemes.ts").read_text(encoding="utf-8")
     web = {label: pid for pid, label in re.findall(r"\{ id: '([a-z]+)', label: '(.)'", src)}

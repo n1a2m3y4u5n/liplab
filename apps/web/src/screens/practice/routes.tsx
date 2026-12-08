@@ -5,6 +5,14 @@ import { Placeholder } from '../Placeholder';
 export const shell: RouteObject[] = [
   { path: 'practice', lazy: async () => ({ Component: (await import('./PracticeHome')).PracticeHome }) },
   { path: 'practice/listen/:unit', lazy: async () => ({ Component: (await import('./UnitDetail')).UnitDetail }) },
+  // the listening units built so far (L4 낱말, L5 구·문장, L7 숫자): static paths outrank ':unit', so the others keep UnitDetail
+  ...(['L4', 'L5', 'L7'] as const).map((u): RouteObject => ({
+    path: `practice/listen/${u}`,
+    lazy: async () => {
+      const { UnitHome } = await import('./units/UnitHome');
+      return { Component: () => <UnitHome unit={u} /> };
+    },
+  })),
   { path: 'practice/lips', lazy: async () => ({ Component: (await import('./Lips')).Lips }) },
   { path: 'practice/lips/:lesson', lazy: async () => ({ Component: (await import('./Lips')).Lips }) },
   { path: 'practice/speak', lazy: async () => ({ Component: (await import('./Speak')).Speak }) },
@@ -17,4 +25,5 @@ export const shell: RouteObject[] = [
 export const full: RouteObject[] = [
   // same module as the lesson pages, so the entry gains no new chunk reference
   { path: '/practice/lips/:lesson/practice', lazy: async () => ({ Component: (await import('./Lips')).LipsPractice }) },
+  { path: '/practice/listen/:unit/practice', lazy: async () => ({ Component: (await import('./units/UnitPractice')).UnitPractice }) },
 ];

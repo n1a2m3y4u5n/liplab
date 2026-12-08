@@ -25,7 +25,7 @@ export type TrialLog = {
 export type Effort = 1 | 2 | 3 | 4 | 5;
 export type SessionLog = {
   id: string;
-  /** listening: the ladder step id ('s-j-ch'); lipreading: 'lips:<lesson>'; see `trackOf` */
+  /** listening: the ladder step id ('s-j-ch'); lipreading: 'lips:<lesson>'; listening units: 'l4:w1'; see `trackOf` */
   unit: string;
   title: string; // what was practised, for lists ('첫소리 ㅅ · ㅈ · ㅊ 구별')
   focus: string; // short label of the sounds in focus ('ㅅ·ㅈ·ㅊ')
@@ -49,8 +49,9 @@ export const practiceActions = {
 };
 
 /** Which practice track a log belongs to. Lipreading answers say nothing about what a person hears. */
-export type Track = 'listen' | 'lips';
-export const trackOf = (log: Pick<SessionLog, 'unit'>): Track => (log.unit.startsWith('lips') ? 'lips' : 'listen');
+export type Track = 'listen' | 'lips' | 'unit';
+/** 'unit' = the listening units L4–L7 ('l4:w1', state/units): their own progress, kept out of sound-by-sound mastery */
+export const trackOf = (log: Pick<SessionLog, 'unit'>): Track => (log.unit.startsWith('lips') ? 'lips' : /^l\d:/.test(log.unit) ? 'unit' : 'listen');
 export const listeningOnly = <T extends Pick<SessionLog, 'unit'>>(sessions: T[]): T[] => sessions.filter((s) => trackOf(s) === 'listen');
 
 // ── Hangul → the phoneme a contrast tests ────────────────────────────────────────────────

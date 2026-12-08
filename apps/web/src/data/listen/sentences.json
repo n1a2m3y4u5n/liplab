@@ -1,0 +1,181 @@
+{
+  "unit": "L5",
+  "about": "L5 구·문장 문항. text = 들려줄 말(녹음 색인의 글자 그대로). keys = 핵심어(말 속에 그대로 있는 낱말)와 alt(바꿔 넣을 낱말: 그 자리에 넣어도 말이 되는 것). 보기는 핵심어를 하나씩 바꿔 만들고, 채점은 핵심어마다 한다. question 단계는 replies(대답 보기)를 쓰고, says는 그 대답이 들었다고 보는 핵심어(keys 순서)다.",
+  "items": [
+    { "id": "p-01", "step": "phrase", "topic": "식당", "text": "물 좀 주세요", "keys": [{ "word": "물", "alt": ["불", "풀"] }] },
+    { "id": "p-02", "step": "phrase", "topic": "가게", "text": "봉투 주세요", "keys": [{ "word": "봉투", "alt": ["통장", "영수증"] }] },
+    { "id": "p-03", "step": "phrase", "topic": "은행", "text": "통장 주세요", "keys": [{ "word": "통장", "alt": ["봉투", "영수증"] }] },
+    { "id": "p-04", "step": "phrase", "topic": "가게", "text": "영수증 주세요", "keys": [{ "word": "영수증", "alt": ["봉투", "통장"] }] },
+    { "id": "p-05", "step": "phrase", "topic": "식당", "text": "물을 마셔요", "keys": [{ "word": "물을", "alt": ["차를", "술을"] }] },
+    { "id": "p-06", "step": "phrase", "topic": "식당", "text": "차를 마셔요", "keys": [{ "word": "차를", "alt": ["물을", "술을"] }] },
+    { "id": "p-07", "step": "phrase", "topic": "식당", "text": "밥 먹어요", "keys": [{ "word": "밥", "alt": ["빵", "떡"] }] },
+    { "id": "p-08", "step": "phrase", "topic": "병원", "text": "머리가 아파요", "keys": [{ "word": "머리가", "alt": ["허리가", "다리가"] }] },
+    { "id": "p-09", "step": "phrase", "topic": "약속", "text": "내일 만나요", "keys": [{ "word": "내일", "alt": ["모레", "오늘"] }] },
+    { "id": "p-10", "step": "phrase", "topic": "약속", "text": "비 와요", "keys": [{ "word": "비", "alt": ["눈", "차"] }] },
+    { "id": "p-11", "step": "phrase", "topic": "식당", "text": "따뜻한 걸로 줘", "keys": [{ "word": "따뜻한", "alt": ["차가운", "작은"] }] },
+    { "id": "p-12", "step": "phrase", "topic": "식당", "text": "설탕은 빼주세요", "keys": [{ "word": "설탕은", "alt": ["얼음은", "양파는"] }] },
+    { "id": "p-13", "step": "phrase", "topic": "식당", "text": "국 좀 더 줘", "keys": [{ "word": "국", "alt": ["밥", "물"] }] },
+    { "id": "p-14", "step": "phrase", "topic": "집", "text": "창문 좀 열어 주세요", "keys": [{ "word": "창문", "alt": ["방문"] }, { "word": "열어", "alt": ["닫아"] }] },
+    { "id": "p-15", "step": "phrase", "topic": "집", "text": "선풍기 좀 꺼 줄래요?", "keys": [{ "word": "꺼", "alt": ["켜", "돌려"] }] },
+    { "id": "p-16", "step": "phrase", "topic": "가게", "text": "계산해 주세요", "keys": [{ "word": "계산해", "alt": ["포장해", "확인해"] }] },
+    { "id": "p-17", "step": "phrase", "topic": "약속", "text": "천천히 말해 주세요", "keys": [{ "word": "천천히", "alt": ["크게", "다시"] }] },
+    { "id": "p-18", "step": "phrase", "topic": "약속", "text": "달이 밝아요", "keys": [{ "word": "달이", "alt": ["별이", "방이"] }] },
+
+    { "id": "s-01", "step": "sentence", "topic": "식당", "text": "따뜻한 물 한 잔 주세요", "keys": [{ "word": "따뜻한", "alt": ["차가운"] }, { "word": "물", "alt": ["차"] }] },
+    { "id": "s-02", "step": "sentence", "topic": "병원", "text": "약은 하루 세 번 드세요", "keys": [{ "word": "세", "alt": ["네", "두"] }] },
+    { "id": "s-03", "step": "sentence", "topic": "병원", "text": "약은 식사 후에 드세요", "keys": [{ "word": "후에", "alt": ["전에", "중에"] }] },
+    { "id": "s-04", "step": "sentence", "topic": "가게", "text": "계산은 카드로 할게요", "keys": [{ "word": "카드로", "alt": ["현금으로", "따로"] }] },
+    { "id": "s-05", "step": "sentence", "topic": "교통", "text": "다음 역에서 내리세요", "keys": [{ "word": "다음", "alt": ["이번"] }, { "word": "내리세요", "alt": ["타세요"] }] },
+    { "id": "s-06", "step": "sentence", "topic": "병원", "text": "아이가 열이 나요", "keys": [{ "word": "아이가", "alt": ["아빠가"] }, { "word": "열이", "alt": ["땀이"] }] },
+    { "id": "s-07", "step": "sentence", "topic": "병원", "text": "이 근처에 약국 있어요?", "keys": [{ "word": "약국", "alt": ["병원", "은행"] }] },
+    { "id": "s-08", "step": "sentence", "topic": "집", "text": "문이 잠겨 있어요", "keys": [{ "word": "잠겨", "alt": ["열려", "닫혀"] }] },
+    { "id": "s-09", "step": "sentence", "topic": "집", "text": "책상 위에 열쇠가 있어요", "keys": [{ "word": "위에", "alt": ["밑에", "옆에"] }, { "word": "열쇠가", "alt": ["안경이"] }] },
+    { "id": "s-10", "step": "sentence", "topic": "집", "text": "침대 옆에 안경이 있어요", "keys": [{ "word": "옆에", "alt": ["위에", "밑에"] }, { "word": "안경이", "alt": ["열쇠가"] }] },
+    { "id": "s-11", "step": "sentence", "topic": "교통", "text": "엘리베이터는 오른쪽에 있어요", "keys": [{ "word": "오른쪽에", "alt": ["왼쪽에", "뒤쪽에"] }] },
+    { "id": "s-12", "step": "sentence", "topic": "교통", "text": "주차장은 지하에 있어요", "keys": [{ "word": "지하에", "alt": ["옥상에", "뒤에"] }] },
+    { "id": "s-13", "step": "sentence", "topic": "병원", "text": "계단이 높으니 천천히 오세요", "keys": [{ "word": "높으니", "alt": ["좁으니", "많으니"] }] },
+    { "id": "s-14", "step": "sentence", "topic": "약속", "text": "내일 아침에 다시 올게요", "keys": [{ "word": "내일", "alt": ["모레"] }, { "word": "아침에", "alt": ["저녁에"] }] },
+    { "id": "s-15", "step": "sentence", "topic": "약속", "text": "저녁에 전화할게요", "keys": [{ "word": "저녁에", "alt": ["아침에", "점심에"] }] },
+    { "id": "s-16", "step": "sentence", "topic": "가게", "text": "카드는 안 되고 현금만 받아요", "keys": [{ "word": "현금만", "alt": ["수표만", "상품권만"] }] },
+    { "id": "s-17", "step": "sentence", "topic": "집", "text": "택배가 문 앞에 왔어요", "keys": [{ "word": "택배가", "alt": ["편지가", "손님이"] }] },
+    { "id": "s-18", "step": "sentence", "topic": "약속", "text": "비가 올 것 같으니까 우산을 꼭 챙겨 가세요", "keys": [{ "word": "우산을", "alt": ["모자를", "장갑을"] }] },
+    { "id": "s-19", "step": "sentence", "topic": "약속", "text": "주말에 등산하러 가요", "keys": [{ "word": "주말에", "alt": ["월요일에"] }, { "word": "등산하러", "alt": ["낚시하러"] }] },
+    { "id": "s-20", "step": "sentence", "topic": "교통", "text": "이번 역은 오른쪽 문이 열립니다", "keys": [{ "word": "오른쪽", "alt": ["왼쪽", "양쪽"] }] },
+    { "id": "s-21", "step": "sentence", "topic": "약속", "text": "회의가 다음 주로 미뤄졌어요", "keys": [{ "word": "회의가", "alt": ["수업이", "약속이"] }] },
+    { "id": "s-22", "step": "sentence", "topic": "교통", "text": "오늘은 버스를 타고 왔어요", "keys": [{ "word": "버스를", "alt": ["택시를", "지하철을"] }] },
+    { "id": "s-23", "step": "sentence", "topic": "교통", "text": "자전거 타고 출근해요", "keys": [{ "word": "자전거", "alt": ["자동차", "지하철"] }] },
+    { "id": "s-24", "step": "sentence", "topic": "병원", "text": "손을 깨끗이 씻으세요", "keys": [{ "word": "손을", "alt": ["발을", "컵을"] }] },
+    { "id": "s-25", "step": "sentence", "topic": "집", "text": "상자를 현관에 놓아 주세요", "keys": [{ "word": "현관에", "alt": ["부엌에", "거실에"] }] },
+    { "id": "s-26", "step": "sentence", "topic": "식당", "text": "물 한 잔만 가져다주실 수 있나요?", "keys": [{ "word": "물", "alt": ["차", "우유"] }] },
+    { "id": "s-27", "step": "sentence", "topic": "집", "text": "엄마가 국수를 삶았어요", "keys": [{ "word": "엄마가", "alt": ["아빠가"] }, { "word": "국수를", "alt": ["감자를"] }] },
+    { "id": "s-28", "step": "sentence", "topic": "교통", "text": "지하철이 버스보다 빨라요", "keys": [{ "word": "지하철이", "alt": ["택시가"] }, { "word": "빨라요", "alt": ["느려요"] }] },
+    { "id": "s-29", "step": "sentence", "topic": "식당", "text": "저는 커피보다 차가 좋아요", "keys": [{ "word": "커피보다", "alt": ["우유보다", "주스보다"] }] },
+
+    {
+      "id": "q-01", "step": "question", "topic": "병원", "text": "어디가 아프세요?",
+      "keys": [{ "word": "어디", "alt": ["언제"] }, { "word": "아프세요", "alt": ["가세요"] }],
+      "replies": [
+        { "text": "머리가 아파요", "says": ["어디", "아프세요"] },
+        { "text": "어제부터 아팠어요", "says": ["언제", "아프세요"] },
+        { "text": "서울역까지 가요", "says": ["어디", "가세요"] }
+      ]
+    },
+    {
+      "id": "q-02", "step": "question", "topic": "교통", "text": "어디까지 가세요?",
+      "keys": [{ "word": "어디", "alt": ["언제"] }, { "word": "가세요", "alt": ["아프세요"] }],
+      "replies": [
+        { "text": "서울역까지요", "says": ["어디", "가세요"] },
+        { "text": "세 시에 가요", "says": ["언제", "가세요"] },
+        { "text": "배가 아파요", "says": ["어디", "아프세요"] }
+      ]
+    },
+    {
+      "id": "q-03", "step": "question", "topic": "병원", "text": "언제부터 아프셨어요?",
+      "keys": [{ "word": "언제", "alt": ["어디"] }, { "word": "아프", "alt": ["가"] }],
+      "replies": [
+        { "text": "어제부터요", "says": ["언제", "아프"] },
+        { "text": "목이 아파요", "says": ["어디", "아프"] },
+        { "text": "내일 가요", "says": ["언제", "가"] }
+      ]
+    },
+    {
+      "id": "q-04", "step": "question", "topic": "병원", "text": "열도 나세요?",
+      "keys": [{ "word": "열도", "alt": ["기침도", "약도"] }],
+      "replies": [
+        { "text": "네, 어젯밤부터 열이 나요", "says": ["열도"] },
+        { "text": "기침은 안 해요", "says": ["기침도"] },
+        { "text": "약은 다 먹었어요", "says": ["약도"] }
+      ]
+    },
+    {
+      "id": "q-05", "step": "question", "topic": "병원", "text": "기침도 하세요?",
+      "keys": [{ "word": "기침도", "alt": ["열도", "약도"] }],
+      "replies": [
+        { "text": "네, 기침이 자꾸 나요", "says": ["기침도"] },
+        { "text": "열은 없어요", "says": ["열도"] },
+        { "text": "약은 안 먹어요", "says": ["약도"] }
+      ]
+    },
+    {
+      "id": "q-06", "step": "question", "topic": "은행", "text": "신분증 있으세요?",
+      "keys": [{ "word": "신분증", "alt": ["영수증", "번호표"] }],
+      "replies": [
+        { "text": "네, 여기 신분증이요", "says": ["신분증"] },
+        { "text": "영수증은 안 받았어요", "says": ["영수증"] },
+        { "text": "번호표는 뽑았어요", "says": ["번호표"] }
+      ]
+    },
+    {
+      "id": "q-07", "step": "question", "topic": "식당", "text": "몇 분이세요?",
+      "keys": [{ "word": "몇 분", "alt": ["몇 시", "어디"] }],
+      "replies": [
+        { "text": "두 명이에요", "says": ["몇 분"] },
+        { "text": "두 시예요", "says": ["몇 시"] },
+        { "text": "창가 자리요", "says": ["어디"] }
+      ]
+    },
+    {
+      "id": "q-08", "step": "question", "topic": "약속", "text": "수업이 몇 시에 끝나요?",
+      "keys": [{ "word": "몇 시", "alt": ["어디서"] }, { "word": "끝나요", "alt": ["시작해요"] }],
+      "replies": [
+        { "text": "네 시에 끝나요", "says": ["몇 시", "끝나요"] },
+        { "text": "한 시에 시작해요", "says": ["몇 시", "시작해요"] },
+        { "text": "삼 층에서 시작해요", "says": ["어디서", "시작해요"] }
+      ]
+    },
+    {
+      "id": "q-09", "step": "question", "topic": "병원", "text": "다음 진료 언제예요?",
+      "keys": [{ "word": "언제", "alt": ["어디", "몇 번"] }],
+      "replies": [
+        { "text": "다음 주 화요일이에요", "says": ["언제"] },
+        { "text": "이 층 삼 번 방이에요", "says": ["어디"] },
+        { "text": "하루 세 번이에요", "says": ["몇 번"] }
+      ]
+    },
+    {
+      "id": "q-10", "step": "question", "topic": "약속", "text": "오늘 몇 월 며칠이에요?",
+      "keys": [{ "word": "며칠", "alt": ["무슨 요일", "몇 시"] }],
+      "replies": [
+        { "text": "십이월 구 일이에요", "says": ["며칠"] },
+        { "text": "화요일이에요", "says": ["무슨 요일"] },
+        { "text": "세 시예요", "says": ["몇 시"] }
+      ]
+    },
+    {
+      "id": "q-11", "step": "question", "topic": "식당", "text": "점심 뭐 먹지?",
+      "keys": [{ "word": "뭐", "alt": ["언제", "어디서"] }],
+      "replies": [
+        { "text": "김밥 어때요?", "says": ["뭐"] },
+        { "text": "열두 시에 먹자", "says": ["언제"] },
+        { "text": "회사 앞 식당에서 먹자", "says": ["어디서"] }
+      ]
+    },
+    {
+      "id": "q-12", "step": "question", "topic": "식당", "text": "뭐 마실래?",
+      "keys": [{ "word": "뭐", "alt": ["어디서"] }, { "word": "마실래", "alt": ["먹을래"] }],
+      "replies": [
+        { "text": "커피 마실래요", "says": ["뭐", "마실래"] },
+        { "text": "김밥 먹을래요", "says": ["뭐", "먹을래"] },
+        { "text": "카페에서 마실래요", "says": ["어디서", "마실래"] }
+      ]
+    },
+    {
+      "id": "q-13", "step": "question", "topic": "교통", "text": "여기서 지하철역까지 걸어서 가면 시간이 얼마나 걸릴까요?",
+      "keys": [{ "word": "걸어서", "alt": ["버스로"] }, { "word": "얼마나", "alt": ["어디로"] }],
+      "replies": [
+        { "text": "걸어서 십 분쯤 걸려요", "says": ["걸어서", "얼마나"] },
+        { "text": "버스로 오 분이에요", "says": ["버스로", "얼마나"] },
+        { "text": "저쪽으로 걸어가세요", "says": ["걸어서", "어디로"] }
+      ]
+    },
+    {
+      "id": "q-14", "step": "question", "topic": "약속", "text": "요즘 어떻게 지내요?",
+      "keys": [{ "word": "어떻게", "alt": ["어디서", "누구랑"] }],
+      "replies": [
+        { "text": "그럭저럭 지내요", "says": ["어떻게"] },
+        { "text": "서울에서 지내요", "says": ["어디서"] },
+        { "text": "가족이랑 지내요", "says": ["누구랑"] }
+      ]
+    }
+  ]
+}

@@ -18,6 +18,7 @@ import { listeningOnly, phonemeMastery, usePractice } from '../../state/practice
 import { lipsProgress, useLipsPlayed } from '../../state/lips';
 import { useProfile } from '../../state/profile';
 import { coveringSteps, ladderStats, stepPhonemes } from '../../state/records';
+import { BUILT_UNITS, isBuilt, unitStatus } from './units/status';
 import page from '../../components/practice/page.module.css';
 import css from './PracticeHome.module.css';
 
@@ -159,15 +160,36 @@ function ReviewRow({ d }: { d: Data }) {
 
 /** L0–L7: the curriculum ahead. Not progress — how much of each unit today's ladder already plays. */
 function Roadmap() {
+  const sessions = usePractice((s) => s.sessions);
+  const built = useMemo(() => new Map(BUILT_UNITS.map((u) => [u, unitStatus(u, sessions)])), [sessions]);
+  const anyOpen = [...built.values()].some((b) => b.open);
   return (
     <section className={css.roadmap} aria-labelledby="ahead-h">
       <div className={page.blockHead}>
         <h2 id="ahead-h">앞으로 열릴 단원</h2>
         <span className={page.meta}>L0–L7 · 대조 <b className="num">{CONTRASTS.length}</b>개</span>
       </div>
-      <p className={page.note}>생활 소리부터 숫자 듣기까지 여덟 단원으로 넓혀 가요. 소리 자료를 만드는 중이라, 지금 연습 길이 이미 들려주는 대조만 눈금으로 채웠어요.</p>
+      <p className={page.note}>
+        생활 소리부터 숫자 듣기까지 여덟 단원으로 넓혀 가요. 소리 자료를 만드는 중이라, 지금 연습 길이 이미 들려주는 대조만 눈금으로 채웠어요.
+        {anyOpen ? ' 낱말, 구·문장, 숫자 듣기는 단원 안에서 바로 연습할 수 있어요.' : ' 낱말, 구·문장, 숫자 듣기는 문제를 준비해 두었고, 녹음이 준비되면 열려요.'}
+      </p>
       <Rows label="앞으로 열릴 단원">
         {UNITS.map((u) => {
+          const b = isBuilt(u.id) ? built.get(u.id) : undefined;
+          if (b) {
+            return (
+              <Row
+                key={u.id}
+                icon={<span className={`${css.unitCode} mono`}>{u.id}</span>}
+                title={u.title}
+                description={b.open
+                  ? `${u.stage} · 지금 연습할 수 있어요 · 단계 ${b.steps}개, 문제 ${b.ready}개`
+                  : `${u.stage} · 문제 ${b.items}개 준비 · 녹음이 준비되면 열려요`}
+                value={<TickMeter value={b.familiar} total={b.steps} size="sm" label={`${u.title} 단계 ${b.steps}개 중 ${b.familiar}개가 익숙해요`} />}
+                to={`/practice/listen/${u.id}`}
+              />
+            );
+          }
           const total = contrastsOf(u.id).length;
           const on = coveredIn(u.id);
           return (

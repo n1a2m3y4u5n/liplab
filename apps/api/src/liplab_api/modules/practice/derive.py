@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import re
 from typing import Any
 
 from ..adaptive.engine import mastery
@@ -56,9 +57,17 @@ def target_phoneme(answer: str, options: list[str]) -> str | None:
     return None
 
 
+_UNIT_RE = re.compile(r"^l\d:")
+
+
 def track_of(session: dict[str, Any]) -> str:
-    """'lips' for lipreading sessions (unit 'lips:<lesson>'), else 'listen'. Seeing ㅂ is not hearing it."""
-    return "lips" if session["unit"].startswith("lips") else "listen"
+    """Same rule as the web's ``trackOf`` (state/practice.ts): 'lips' for lipreading ('lips:<lesson>'; seeing ㅂ is
+    not hearing it), 'unit' for the listening units L4-L7 ('l4:w1'; their own progress, kept out of sound-by-sound
+    mastery), else 'listen'."""
+    unit = session["unit"]
+    if unit.startswith("lips"):
+        return "lips"
+    return "unit" if _UNIT_RE.match(unit) else "listen"
 
 
 def listening_only(sessions: list[dict[str, Any]]) -> list[dict[str, Any]]:
