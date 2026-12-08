@@ -8,6 +8,7 @@ Read before working: `docs/01-strategy/` (01 product, 02 learning design, 03 bra
 - **Secrets:** never print, log, or commit secrets or env values (`AIHUB_API_KEY`, `FLY_API_TOKEN`, any key). `.env*` is gitignored.
 - **Data:** raw datasets, video, ROI never enter the repo, app bundle, or cloud. Old synthetic clips are served by the dev server only (`/dev-sound`).
 - **Commits:** only the lead agent commits (author `n1a2m3y4u5n <n1a2m3y4u5n@gmail.com>`, Korean message). Sub-agents do not commit or push.
+  - Sub-agents never touch the git index either (no `git add`/`git rm`/`git mv`): a staged deletion once rode along in an unrelated lead commit and broke CI. The lead commits through `_tools/git/commit-set.sh <msg-file> <paths…>`, which refuses if anything outside the listed paths is staged.
 - **Wording:** never 진단/치료/청력 개선/정상. The sound check says "청력검사가 아니에요". Synthetic voices are labelled "기계 생성 음성". AI scores are "참고 점수".
 - **Smart App Control is on and must stay on.** Unsigned native binaries can be blocked. Web uses Vite 7 + `@rollup/wasm-node` (decision 0001). Python: if a C-extension import fails with "Application Control policy", reinstall that package with `--no-binary` (done for SQLAlchemy). Test imports after adding a native dependency.
 
