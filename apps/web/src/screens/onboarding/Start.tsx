@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { keepGroups } from '../../lib/text';
 import { Link } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCalm } from '../../components/ui/useCalm';
@@ -100,7 +101,7 @@ function FirstSession({ band, plan }: { band: Band; plan: Plan }) {
           exit={calm ? { opacity: 0 } : { opacity: 0, y: -4, transition: { duration: 0.16 } }}
           transition={{ duration: calm ? 0.16 : 0.28, ease: EASE }}
         >
-          <p className={css.firstTitle}>{plan.step.title}</p>
+          <p className={css.firstTitle}>{keepGroups(plan.step.title)}</p>
           <p className={css.firstDetail}>{plan.step.where}</p>
           <p className={css.firstSpec}>문항 <span className="mono">{plan.items}</span>개 · 보기 <span className="mono">{optionRange(plan)}</span>개 · 조용한 곳</p>
           <FrequencyStrip focus={focusOf(plan)} />

@@ -9,6 +9,7 @@ import { ButtonLink } from '../components/ui/Button';
 import { Row, Rows } from '../components/ui/Row';
 import { TickMeter } from '../components/ui/TickMeter';
 import { PHONEMES } from '../data/phonemes';
+import { keepGroups } from '../lib/text';
 import { SEGMENT_LABEL, todayPlan, type Plan, type Segment } from '../session/plan';
 import { useCards } from '../state/cards';
 import { dayLabel, phonemeMastery, summarize, thisWeek, usePractice, type SessionLog } from '../state/practice';
@@ -29,10 +30,6 @@ function useEnter() {
       ? {}
       : { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.04 * i, duration: 0.5, ease: [0.22, 1, 0.36, 1] as const } };
 }
-
-/** '첫소리 ㅅ · ㅈ · ㅊ 구별': never break inside the sound group ('ㅅ ·' / 'ㅈ · ㅊ' reads as two things). */
-const NBSP = '\u00a0';
-const keepGroups = (title: string) => title.replaceAll(' · ', `${NBSP}·${NBSP}`);
 
 const SEGMENTS: Segment[] = ['warm', 'core', 'review', 'close'];
 

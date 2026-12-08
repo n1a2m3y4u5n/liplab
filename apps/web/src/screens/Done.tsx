@@ -5,6 +5,7 @@ import { SoundMap } from '../components/SoundMap';
 import { ButtonLink } from '../components/ui/Button';
 import { useCalm } from '../components/ui/useCalm';
 import { josa, ro } from '../lib/josa';
+import { keepGroups } from '../lib/text';
 import { PHONEMES } from '../data/phonemes';
 import { hearingLine, useProfile } from '../state/profile';
 import { phonemeMastery, practiceActions, summarize, usePractice, type Effort, type SessionLog } from '../state/practice';
@@ -88,7 +89,7 @@ export function Done() {
             <p className={css.meta}>
               <span>{when}</span>
               <span className="mono">{minutes}분</span>
-              <span>{log.title}</span>
+              <span>{keepGroups(log.title)}</span>
             </p>
             {pct < 60 && <p className={css.sub}>어려운 날의 기록도 내 소리 지도를 채워요.</p>}
           </div>
