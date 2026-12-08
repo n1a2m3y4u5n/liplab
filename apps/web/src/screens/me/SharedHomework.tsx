@@ -133,7 +133,7 @@ function Item({ hw, name }: { hw: ViewerHomework; name: string }) {
           </span>
         </div>
       ) : (
-        <p className={page.note}>횟수는 {name}님이 ‘연습한 날과 시간’이나 ‘연습 기록과 정답률’을 보여 줄 때 보여요.</p>
+        <p className={page.note}>횟수는 {name}님이 ‘연습 기록과 정답률’을 보여 줄 때 보여요.</p>
       )}
       {hw.note && <p className={css.note}><NotePencil size={16} aria-hidden /><span>{hw.note}</span></p>}
     </>

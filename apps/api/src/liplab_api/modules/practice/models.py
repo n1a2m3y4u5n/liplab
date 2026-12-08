@@ -32,3 +32,19 @@ class PracticeLogSession(Base, IdMixin, TimestampMixin):
     trial_count: Mapped[int] = mapped_column(Integer)
     payload_mac: Mapped[str] = mapped_column(String(64))
     payload_enc: Mapped[str] = mapped_column(Text)
+
+
+class PracticeLogDigest(Base, TimestampMixin):
+    """What the read paths need from a learner's log, folded as sessions arrive (``digest.py``, security review H3).
+
+    ``sessions`` / ``high_id``: the log it describes (row count and the newest row id; rows are append-only, so the
+    pair changes with every insert). A read that finds them out of date rebuilds it once. ``payload_enc``: the derived
+    state (mastery fold, counts, newest rows), sealed with the learner's DEK like the log.
+    """
+
+    __tablename__ = "practice_log_digests"
+
+    learner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("learner_profiles.id", ondelete="CASCADE"), primary_key=True)
+    sessions: Mapped[int] = mapped_column(Integer)
+    high_id: Mapped[uuid.UUID]
+    payload_enc: Mapped[str] = mapped_column(Text)

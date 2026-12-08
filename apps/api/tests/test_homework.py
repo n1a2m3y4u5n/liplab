@@ -1,5 +1,6 @@
 """Homework (decision 0010 addendum): a linked teacher or guardian assigns, the learner sees, declines or hides, progress
-is counted on the server from the practice log and shown to the viewer only with the 'summary' or 'sessions' scope.
+is counted on the server from the practice log and shown to the viewer only with the 'sessions' scope (security review
+L2: with 'summary' alone, retargeting an item revealed what was practised unit by unit).
 Isolation, validation, limits, audit, CSRF, export and deletion."""
 from __future__ import annotations
 
@@ -44,7 +45,7 @@ def this_week_count(starts: list[int], since: date) -> int:
 @pytest.fixture
 def linked(h: Harness) -> tuple[User, str, User, list[int]]:
     """A learner with two 's-j-ch' sessions (L3) and one lipreading session in the last half hour, linked to a
-    therapist who may see the summary."""
+    therapist who may see the sessions."""
     learner = signup(h)
     lid = learner.learner_id()
     t0 = now_ms() - 40 * MIN
@@ -54,7 +55,7 @@ def linked(h: Harness) -> tuple[User, str, User, list[int]]:
         session("c", start=t0 + 24 * MIN, unit="lips:closed", title="입술", focus="ㅁ·ㅂ"),
     ).status_code == 200
     therapist = signup(h, "therapist")
-    link_up(learner, lid, therapist, ["summary"])
+    link_up(learner, lid, therapist, ["sessions"])
     return learner, lid, therapist, starts
 
 
@@ -93,7 +94,28 @@ def test_assign_see_progress_on_both_sides(h: Harness, linked: tuple[User, str, 
     assert [x["progress"]["total"] for x in again] == [3, 1]
 
 
-def test_progress_needs_summary_or_sessions(h: Harness) -> None:
+def test_summary_alone_shows_no_counts_whatever_the_target(h: Harness) -> None:
+    """Security review L2: a 'summary' viewer knows when and how long, not what; per-target counts would tell them."""
+    learner = signup(h)
+    lid = learner.learner_id()
+    t0 = now_ms() - 3 * HOUR
+    assert push(learner, lid, session("a", start=t0), session("b", start=t0 + HOUR, unit="lips:closed", title="입술",
+                                                                focus="ㅁ·ㅂ")).status_code == 200
+    viewer = signup(h, "therapist")
+    link_up(learner, lid, viewer, ["summary"])
+    hw = assign(viewer, lid, target="L1").json()
+    seen = []
+    for target in ("L1", "L2", "L3", "lips:closed", "lips:round"):
+        r = viewer.patch(f"/shared/{lid}/homework/{hw['id']}", {"target": target})
+        assert r.status_code == 200, r.text
+        seen.append((r.json()["progress"], r.json()["progressShared"]))
+    assert seen == [(None, False)] * 5
+    assert viewer.get(f"/shared/{lid}").json()["summary"]["sessions"] == 2  # the summary itself is still there
+    mine = learner.get(f"/learners/{lid}/homework").json()[0]
+    assert mine["progress"]["total"] == 0  # 'lips:round' is the target now; the learner always sees their own counts
+
+
+def test_progress_needs_sessions(h: Harness) -> None:
     learner = signup(h)
     lid = learner.learner_id()
     push(learner, lid, session("a", start=now_ms() - 30 * MIN))

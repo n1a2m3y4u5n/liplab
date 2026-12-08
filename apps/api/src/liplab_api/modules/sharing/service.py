@@ -18,7 +18,9 @@ from ...security.keyring import OWNER_LEARNER, OWNER_USER
 from ..auth.models import User
 from ..entitlements.service import check_limit, require
 from ..learners.models import LearnerProfile
-from ..practice.service import learner_rows, open_session, to_ms
+from ..practice import digest as log_digest_out
+from ..practice.models import PracticeLogSession
+from ..practice.service import log_digest, to_ms
 from . import derive
 from .models import CareLink, LinkCode
 from .schemas import (
@@ -182,31 +184,33 @@ async def redeem(ctx: Ctx, raw_code: str, name: str) -> CareLink:
     if exists is not None:
         raise AppError(409, "LINK_EXISTS")
     role = role_of(ctx.user)
-    if role == "therapist":
-        seats = (
-            await ctx.db.execute(
-                select(func.count()).select_from(CareLink).where(CareLink.viewer_user_id == ctx.user.id, CareLink.role == "therapist")
-            )
-        ).scalar_one()
-        await check_limit(ctx, "therapist.max_learners", seats)  # pending requests hold a seat too
-    # Single use, also under concurrency: only one UPDATE can flip used_at.
-    used = await ctx.db.execute(
-        update(LinkCode).where(LinkCode.id == row.id, LinkCode.used_at.is_(None), LinkCode.expires_at > now).values(used_at=now)
-    )
-    if used.rowcount != 1:
-        await ctx.db.rollback()
-        raise AppError(400, "LINK_CODE_INVALID")
-    link_id = uuid7()
-    link = CareLink(
-        id=link_id, learner_id=learner.id, viewer_user_id=ctx.user.id, role=role, status="pending", scopes=[],
-        viewer_name_enc=await ctx.keys.seal(OWNER_USER, ctx.user.id, TABLE, "viewer_name_enc", link_id, name),
-    )
-    ctx.db.add(link)
-    try:
-        await ctx.db.commit()
-    except IntegrityError as exc:  # the same viewer redeemed two codes for one learner at once
-        await ctx.db.rollback()
-        raise AppError(409, "LINK_EXISTS") from exc
+    # Seat count and insert as one step per viewer account (security review L3).
+    async with ctx.state.user_locks.get(ctx.user.id):
+        if role == "therapist":
+            seats = (
+                await ctx.db.execute(
+                    select(func.count()).select_from(CareLink).where(CareLink.viewer_user_id == ctx.user.id, CareLink.role == "therapist")
+                )
+            ).scalar_one()
+            await check_limit(ctx, "therapist.max_learners", seats)  # pending requests hold a seat too
+        # Single use, also under concurrency: only one UPDATE can flip used_at.
+        used = await ctx.db.execute(
+            update(LinkCode).where(LinkCode.id == row.id, LinkCode.used_at.is_(None), LinkCode.expires_at > now).values(used_at=now)
+        )
+        if used.rowcount != 1:
+            await ctx.db.rollback()
+            raise AppError(400, "LINK_CODE_INVALID")
+        link_id = uuid7()
+        link = CareLink(
+            id=link_id, learner_id=learner.id, viewer_user_id=ctx.user.id, role=role, status="pending", scopes=[],
+            viewer_name_enc=await ctx.keys.seal(OWNER_USER, ctx.user.id, TABLE, "viewer_name_enc", link_id, name),
+        )
+        ctx.db.add(link)
+        try:
+            await ctx.db.commit()
+        except IntegrityError as exc:  # the same viewer redeemed two codes for one learner at once
+            await ctx.db.rollback()
+            raise AppError(409, "LINK_EXISTS") from exc
     await ctx.audit("share.redeem", target=f"link:{link.id}", learner_id=learner.id, detail={"role": role})
     return link
 
@@ -272,7 +276,6 @@ async def effective_scopes(ctx: Ctx, link: CareLink) -> tuple[list[str], list[st
 async def shared_view(ctx: Ctx, learner_id: uuid.UUID) -> SharedView:
     link, learner = await active_link(ctx, learner_id)
     scopes, locked = await effective_scopes(ctx, link)
-    rows = await learner_rows(ctx.db, learner.id)
     now = utcnow()
     name = await learner_name_for_viewer(ctx, link, learner)
     data: dict[str, Any] = {
@@ -280,13 +283,19 @@ async def shared_view(ctx: Ctx, learner_id: uuid.UUID) -> SharedView:
         "since": link.approved_at or link.created_at, "generated_at": now,
     }
     if "summary" in scopes:  # start/end are plaintext columns: nothing is decrypted for a summary-only link
-        data["summary"] = derive.summary([(to_ms(r.started_at), to_ms(r.ended_at)) for r in rows], to_ms(now))
+        spans = (
+            await ctx.db.execute(
+                select(PracticeLogSession.started_at, PracticeLogSession.ended_at).where(PracticeLogSession.learner_id == learner.id)
+            )
+        ).all()
+        data["summary"] = derive.summary([(to_ms(a), to_ms(b)) for a, b in spans], to_ms(now))
     if {"sounds", "sessions", "effort"} & set(scopes):
-        sessions = [await open_session(ctx.keys, r) for r in rows]
+        # One decryption (the learner's log digest), not one per session (security review H3).
+        state = await log_digest(ctx, learner.id)
         if "sounds" in scopes:
-            data["sounds"] = derive.sounds(sessions)
+            data["sounds"] = log_digest_out.sounds_out(state)
         if "sessions" in scopes:
-            data["sessions"] = derive.session_rows(sessions)
+            data["sessions"] = log_digest_out.sessions_out(state)
         if "effort" in scopes:
-            data["effort"] = derive.effort_points(sessions)
+            data["effort"] = log_digest_out.effort_out(state)
     return SharedView.model_validate(data)

@@ -65,10 +65,18 @@ export function Privacy() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setDownloaded(true);
   };
-  const wipe = () => {
+  const wipe = async () => {
     try {
       Object.keys(localStorage).filter((k) => k.startsWith('liplab.')).forEach((k) => localStorage.removeItem(k));
     } catch { /* ignore */ }
+    // the listening-check kit's recordings (components/lab/store.ts) live in IndexedDB, not localStorage (review L7b)
+    await new Promise<void>((done) => {
+      const t = window.setTimeout(done, 1500); // another tab holding it open: the delete finishes when that tab closes
+      try {
+        const req = indexedDB.deleteDatabase('liplab-lab-listen');
+        req.onsuccess = req.onerror = req.onblocked = () => { window.clearTimeout(t); done(); };
+      } catch { window.clearTimeout(t); done(); }
+    });
     window.location.assign('/');
   };
 
@@ -162,7 +170,7 @@ export function Privacy() {
                 </Confirm>
               )}
               {del === 2 && (
-                <Confirm label="지우기 2단계" confirmLabel="네, 모두 지울게요" cancelLabel="지우지 않을래요" onConfirm={wipe} onCancel={() => setDel(0)}>
+                <Confirm label="지우기 2단계" confirmLabel="네, 모두 지울게요" cancelLabel="지우지 않을래요" onConfirm={() => void wipe()} onCancel={() => setDel(0)}>
                   <p><b>마지막 확인이에요.</b> 아래 버튼을 누르면 바로 지워져요.</p>
                 </Confirm>
               )}

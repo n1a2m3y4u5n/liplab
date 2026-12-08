@@ -1,6 +1,8 @@
 """Sign-up, login (with the ported DB-atomic account lock), sessions, logout."""
 from __future__ import annotations
 
+import hashlib
+import hmac
 import os
 import secrets
 import uuid
@@ -17,6 +19,7 @@ from ...ids import utcnow, uuid7
 from ...security.crypto import blind_index
 from ...security.keyring import OWNER_USER
 from ...security.passwords import check_policy
+from ...security.ratelimit import ip_subject
 from ..learners.service import create_learner
 from ..privacy.service import record_consent
 from .models import AuthSession, LoginAttempt, User
@@ -124,12 +127,27 @@ async def signup(ctx: Ctx, email: str, password: str, kind: str, client: str, di
     return user, session, token, email.strip()
 
 
+def lock_keys(settings: Settings, bidx: str, ip: str) -> tuple[str, str]:
+    """The two login-lock counters for an attempt (security review L5).
+
+    ``(account, network)``: ``login_lock_attempts`` (5) per window, so a stranger guessing from their own network locks
+    only themselves out. ``account``: a higher backstop, ``login_lock_account_attempts`` (50) per window, against
+    guessing spread over many networks. The network is an IPv4 address or an IPv6 /64 (``ip_subject``), stored only as
+    an HMAC with the IP key, like the audit log's IPs."""
+    pair = hmac.new(settings.ip_hmac_key_bytes, f"login-lock|{bidx}|{ip_subject(ip)}".encode(), hashlib.sha256).hexdigest()
+    return pair, bidx
+
+
 async def verify_credentials(ctx: Ctx, email: str, password: str, *, lock: bool = True) -> User:
+    """``lock=False`` is for nothing in the API today: every password check, including the re-check before deleting an
+    account (security review M1), counts toward the lock."""
     settings = ctx.settings
     bidx = blind_index(settings.bidx_key_bytes, email)
+    pair, account = lock_keys(settings, bidx, ctx.ip)
     if lock:
         try:
-            await reserve_attempt(ctx.db, bidx, settings.login_lock_attempts, settings.login_lock_window_s)
+            await reserve_attempt(ctx.db, pair, settings.login_lock_attempts, settings.login_lock_window_s)
+            await reserve_attempt(ctx.db, account, settings.login_lock_account_attempts, settings.login_lock_window_s)
         except AppError:
             await ctx.audit("auth.lock", outcome="denied", target=f"bidx:{bidx[:12]}")
             raise
@@ -143,7 +161,8 @@ async def verify_credentials(ctx: Ctx, email: str, password: str, *, lock: bool 
         await ctx.audit("auth.login", outcome="fail", actor_id=user.id, target=f"user:{user.id}")
         raise AppError(401, "INVALID_CREDENTIALS")
     if lock:
-        await clear_attempts(ctx.db, bidx)
+        await clear_attempts(ctx.db, pair)
+        await clear_attempts(ctx.db, account)
     if needs_rehash:
         user.password_hash = await ctx.state.passwords.hash(password)
     return user

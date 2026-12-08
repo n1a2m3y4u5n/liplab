@@ -1,5 +1,7 @@
+import { useSyncExternalStore } from 'react';
 import { HOLD_START, ewmaEstimate, ewmaUpdate, holdStep, isMastered, type Hold } from '@liplab/engine';
 import { PHONEMES } from '../data/phonemes';
+import { accountLearners, authStore, type AuthState } from './auth';
 import { createStore } from './store';
 
 /**
@@ -33,20 +35,133 @@ export type SessionLog = {
   endedAt: number;
   trials: TrialLog[];
   effort: Effort | null;
+  /**
+   * Device-only, never sent (sync.ts `toWire` lists the wire fields): the learner (server id) this session belongs to.
+   * Set when it is recorded while signed in, restored from that learner's backup, or adopted at the person's say-so.
+   * Absent = practised on this device without an account.
+   */
+  learnerId?: string;
+  /** Device-only: made without an account and the person chose to keep it on this device only (never offered again). */
+  local?: true;
 };
-type PracticeState = { sessions: SessionLog[] };
+/**
+ * `hidden`: learners whose records stay on this device but out of sight while nobody is signed in as them (signed out
+ * with 이 기기에서 지우기 while some records were not backed up yet; they go up at that learner's next sign-in).
+ * `owned`: the log has owner tags (set on every write; before it, `adoptLegacy` runs once).
+ */
+type PracticeState = { sessions: SessionLog[]; hidden?: string[]; owned?: 1 };
 
-export const practiceStore = createStore<PracticeState>('liplab.practice.v1', { sessions: [] });
+const PRACTICE_KEY = 'liplab.practice.v1';
+/** sync.ts bookkeeping (per learner: synced / conflicts / rejected ids); read here only by the one-time migration. */
+export const SYNC_KEY = 'liplab.sync.v1';
+const log = createStore<PracticeState>(PRACTICE_KEY, { sessions: [] });
+const write = (fn: (s: PracticeState) => Partial<PracticeState>) => log.set((s) => ({ ...fn(s), owned: 1 }));
+
+// ── who sees which records (H1/M4 of docs/security/review-2026-12-09.md) ─────────────────────────────────────────────
+/** The learner the device practises as while signed in; null when signed out (or an account with no learner). */
+export const viewerOf = (a: Pick<AuthState, 'signedIn' | 'learnerId'>): string | null => (a.signedIn && a.learnerId ? a.learnerId : null);
+
+/**
+ * Signed in as L: records made without an account plus L's own. Signed out: records made without an account plus any
+ * learner's records left on the device, except learners in `hidden`. Another account's records never show while
+ * signed in, and are never uploaded to it (sync.ts sends only `learnerId === L`).
+ */
+export function visibleTo(s: Pick<SessionLog, 'learnerId'>, viewer: string | null, hidden: readonly string[] = []): boolean {
+  if (!s.learnerId) return true;
+  return viewer ? s.learnerId === viewer : !hidden.includes(s.learnerId);
+}
+
+const NONE: readonly string[] = [];
+let memo: { src: PracticeState; viewer: string | null; out: PracticeState } | null = null;
+/** What screens see; the same object while nothing relevant changed (useSyncExternalStore needs stable snapshots). */
+function view(): PracticeState {
+  const st = log.get();
+  const viewer = viewerOf(authStore.get());
+  if (memo && memo.src === st && memo.viewer === viewer) return memo.out;
+  const hidden = st.hidden ?? NONE;
+  const out = st.sessions.every((s) => visibleTo(s, viewer, hidden)) ? st : { ...st, sessions: st.sessions.filter((s) => visibleTo(s, viewer, hidden)) };
+  memo = { src: st, viewer, out };
+  return out;
+}
+const subscribeView = (f: () => void) => {
+  const a = log.subscribe(f);
+  const b = authStore.subscribe(f);
+  return () => {
+    a();
+    b();
+  };
+};
+const EMPTY: PracticeState = { sessions: [] };
+
+/** The practice log as the current viewer may see it (every screen). Writes go through `practiceActions`. */
+export const practiceStore = {
+  get: view,
+  subscribe: subscribeView,
+  use: <S,>(sel: (s: PracticeState) => S): S => useSyncExternalStore(subscribeView, () => sel(view()), () => sel(EMPTY)),
+};
 export const usePractice = practiceStore.use;
 
+/** The whole device log, every owner: only the backup outbox and sign-out (sync.ts) work on it. */
+export const practiceLog = { get: log.get, subscribe: log.subscribe, set: write };
+
 export const practiceActions = {
-  record(log: SessionLog) {
-    practiceStore.set((s) => ({ sessions: [...s.sessions.filter((x) => x.id !== log.id), log] }));
+  /** Tags the session with the learner the device practises as (screens never pass an owner). */
+  record(entry: SessionLog) {
+    const owner = viewerOf(authStore.get());
+    const tagged: SessionLog = { ...entry };
+    delete tagged.learnerId;
+    delete tagged.local;
+    if (owner) tagged.learnerId = owner;
+    write((s) => ({ sessions: [...s.sessions.filter((x) => x.id !== entry.id), tagged] }));
   },
   setEffort(id: string, effort: Effort) {
-    practiceStore.set((s) => ({ sessions: s.sessions.map((x) => (x.id === id ? { ...x, effort } : x)) }));
+    write((s) => ({ sessions: s.sessions.map((x) => (x.id === id ? { ...x, effort } : x)) }));
   },
 };
+
+/**
+ * One-time migration of a log written before owner tags (runs at load, before any screen or the outbox reads it).
+ * Each untagged session goes to the learner whose sync bookkeeping lists it (the current learner wins a tie: the old
+ * outbox sent the same session to whoever signed in). Signed in now: the rest go to the current learner, which is
+ * where the old outbox would have sent them. Signed out: the rest stay records without an account.
+ */
+export function adoptLegacy(): void {
+  const st = log.get();
+  if (st.owned || !st.sessions.some((s) => !s.learnerId)) return;
+  type Book = { synced?: string[]; conflicts?: string[]; rejected?: string[] };
+  let book: Record<string, Book> = {};
+  try {
+    book = (JSON.parse(localStorage.getItem(SYNC_KEY) ?? '{}') as { learners?: Record<string, Book> }).learners ?? {};
+  } catch {
+    /* unreadable bookkeeping: nothing to recover */
+  }
+  const viewer = viewerOf(authStore.get());
+  const ownerOf = new Map<string, string>();
+  for (const [learner, b] of Object.entries(book)) {
+    for (const id of [...(b.synced ?? []), ...(b.conflicts ?? []), ...(b.rejected ?? [])]) {
+      if (!ownerOf.has(id) || learner === viewer) ownerOf.set(id, learner);
+    }
+  }
+  write((s) => ({
+    sessions: s.sessions.map((x) => {
+      if (x.learnerId) return x;
+      const owner = ownerOf.get(x.id) ?? viewer;
+      return owner ? { ...x, learnerId: owner } : x;
+    }),
+  }));
+}
+adoptLegacy();
+
+/** Signing in again shows the account's records that were waiting out of sight; from then on a sign-out that nobody
+ * asked for (401, expiry) leaves them visible, as before. */
+function unhide(a: AuthState): void {
+  const hidden = log.get().hidden;
+  if (!a.signedIn || !hidden?.length) return;
+  const mine = new Set(accountLearners(a));
+  if (hidden.some((x) => mine.has(x))) write((s) => ({ hidden: (s.hidden ?? []).filter((x) => !mine.has(x)) }));
+}
+unhide(authStore.get());
+authStore.subscribe(() => unhide(authStore.get()));
 
 /** Which practice track a log belongs to. Lipreading answers say nothing about what a person hears. */
 export type Track = 'listen' | 'lips' | 'unit';

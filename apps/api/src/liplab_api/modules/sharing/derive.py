@@ -92,24 +92,25 @@ def contrast_point(answer: str, options: list[str]) -> dict[str, str] | None:
     return None
 
 
-def confusions(sessions: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Port of web ``confusions``: first-try listening misses as unordered jamo pairs at the same position."""
-    pairs: dict[str, dict[str, Any]] = {}
-    for s in listening_only(sessions):
-        for t in _first(s):
-            if t["correct"]:
-                continue
-            pa = contrast_point(t["answer"], t["options"])
-            pp = contrast_point(t["picked"], t["options"])
-            if not pa or not pp or pa["pos"] == "음절 수" or pp["pos"] != pa["pos"] or pa["jamo"] == pp["jamo"]:
-                continue
-            x, y = sorted((pa["jamo"], pp["jamo"]))
-            key = f"{pa['pos']}:{x}/{y}"
-            c = pairs.setdefault(key, {"pos": pa["pos"], "x": x, "y": y, "xy": 0, "yx": 0})
-            if pa["jamo"] == x:
-                c["xy"] += 1
-            else:
-                c["yx"] += 1
+def add_pairs(pairs: dict[str, dict[str, Any]], s: dict[str, Any]) -> None:
+    """Count one listening session's first-try misses into ``pairs`` (order-free sums)."""
+    for t in _first(s):
+        if t["correct"]:
+            continue
+        pa = contrast_point(t["answer"], t["options"])
+        pp = contrast_point(t["picked"], t["options"])
+        if not pa or not pp or pa["pos"] == "음절 수" or pp["pos"] != pa["pos"] or pa["jamo"] == pp["jamo"]:
+            continue
+        x, y = sorted((pa["jamo"], pp["jamo"]))
+        key = f"{pa['pos']}:{x}/{y}"
+        c = pairs.setdefault(key, {"pos": pa["pos"], "x": x, "y": y, "xy": 0, "yx": 0})
+        if pa["jamo"] == x:
+            c["xy"] += 1
+        else:
+            c["yx"] += 1
+
+
+def pairs_out(pairs: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
     out = []
     for key, c in pairs.items():
         flip = c["yx"] > c["xy"]
@@ -121,30 +122,46 @@ def confusions(sessions: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [{k: v for k, v in p.items() if k != "key"} for p in out[:MAX_CONFUSIONS]]
 
 
-def sounds(sessions: list[dict[str, Any]]) -> dict[str, Any]:
-    mastery = phoneme_mastery(sessions)
+def confusions(sessions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Port of web ``confusions``: first-try listening misses as unordered jamo pairs at the same position."""
+    pairs: dict[str, dict[str, Any]] = {}
+    for s in listening_only(sessions):
+        add_pairs(pairs, s)
+    return pairs_out(pairs)
+
+
+def sounds_from(mastery: dict[str, dict[str, Any]], pairs: dict[str, dict[str, Any]], listening: int) -> dict[str, Any]:
     return {
         "phonemes": {pid: {"state": m["state"], "acc": m["acc"], "trials": m["trials"], "shaky": bool(m.get("shaky"))}
                      for pid, m in sorted(mastery.items())},
-        "confusions": confusions(sessions),
-        "listeningSessions": len(listening_only(sessions)),
+        "confusions": pairs_out(pairs),
+        "listeningSessions": listening,
     }
 
 
+def sounds(sessions: list[dict[str, Any]]) -> dict[str, Any]:
+    pairs: dict[str, dict[str, Any]] = {}
+    for s in listening_only(sessions):
+        add_pairs(pairs, s)
+    return sounds_from(phoneme_mastery(sessions), pairs, len(listening_only(sessions)))
+
+
 # ---- sessions and effort -----------------------------------------------------------------------------------------------
+def session_row(s: dict[str, Any]) -> dict[str, Any]:
+    """Counts only; no trial list, no effort (its own scope)."""
+    first = _first(s)
+    retests = [t for t in s["trials"] if t["retest"]]
+    return {
+        "id": s["id"], "track": track_of(s), "title": s["title"], "focus": s["focus"],
+        "startedAt": s["startedAt"], "endedAt": s["endedAt"], "minutes": _minutes([s]),
+        "items": len(first), "firstCorrect": sum(1 for t in first if t["correct"]),
+        "retests": len(retests), "retestOk": sum(1 for t in retests if t["correct"]),
+    }
+
+
 def session_rows(sessions: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Newest first, at most ``MAX_SESSION_ROWS``. Counts only; no trial list, no effort (its own scope)."""
-    rows = []
-    for s in sorted(sessions, key=lambda s: (s["startedAt"], s["id"]), reverse=True)[:MAX_SESSION_ROWS]:
-        first = _first(s)
-        retests = [t for t in s["trials"] if t["retest"]]
-        rows.append({
-            "id": s["id"], "track": track_of(s), "title": s["title"], "focus": s["focus"],
-            "startedAt": s["startedAt"], "endedAt": s["endedAt"], "minutes": _minutes([s]),
-            "items": len(first), "firstCorrect": sum(1 for t in first if t["correct"]),
-            "retests": len(retests), "retestOk": sum(1 for t in retests if t["correct"]),
-        })
-    return rows
+    """Newest first, at most ``MAX_SESSION_ROWS``."""
+    return [session_row(s) for s in sorted(sessions, key=lambda s: (s["startedAt"], s["id"]), reverse=True)[:MAX_SESSION_ROWS]]
 
 
 def effort_points(sessions: list[dict[str, Any]]) -> list[dict[str, Any]]:

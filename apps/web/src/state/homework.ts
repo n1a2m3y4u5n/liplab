@@ -1,5 +1,6 @@
 import { api } from '../lib/api';
 import { fromIso } from '../lib/dates';
+import { authStore, onSignedOut } from './auth';
 import { startOfDay, weekStart, type SessionLog } from './practice';
 import { createStore } from './store';
 
@@ -72,6 +73,10 @@ export const showOnHome = (hw: LearnerHomework) => hw.state === 'open' && !hw.hi
 type Cache = { learnerId: string | null; items: LearnerHomework[] };
 export const homeworkStore = createStore<Cache>('liplab.homework.v1', { learnerId: null, items: [] });
 export const useHomework = homeworkStore.use;
+// what a teacher or guardian sent is the account's: gone from the device at every sign-out (security review M4)
+const forget = () => homeworkStore.set({ learnerId: null, items: [] });
+onSignedOut(forget);
+if (!authStore.get().signedIn && homeworkStore.get().items.length) forget(); // left by a version before this rule
 export const homeworkFor = (learnerId: string | null, c: Cache = homeworkStore.get()) =>
   learnerId && c.learnerId === learnerId ? c.items : [];
 

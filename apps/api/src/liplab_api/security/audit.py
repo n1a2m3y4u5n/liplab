@@ -2,7 +2,11 @@
 
 Each row stores ``prev_hash`` and ``hash = sha256(prev_hash | canonical(row))``; editing or deleting a row breaks the
 chain, which ``verify_chain`` detects. Rows hold ids and an HMAC of the IP only, never emails or health values.
-Writes go through one asyncio lock per process; a multi-instance Postgres deployment should take an advisory lock.
+
+Several processes may write (security review M3): ``prev_hash`` is UNIQUE, so two writers that read the same head
+cannot both append to it; the loser re-reads the head and tries again. Postgres also takes a transaction-scoped
+advisory lock first, so writers queue instead of retrying. Within one process an asyncio lock keeps it cheap. A row's
+``ts`` is never earlier than its predecessor's, so ordering by ``(ts, id)`` is chain order.
 """
 from __future__ import annotations
 
@@ -10,10 +14,11 @@ import asyncio
 import hashlib
 import json
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
-from sqlalchemy import Index, String, select
+from sqlalchemy import Index, String, select, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -22,6 +27,8 @@ from ..ids import utcnow, uuid7
 from .crypto import keyed_hash
 
 GENESIS = "0" * 64
+ADVISORY_LOCK_KEY = 0x4C49504C4142  # 'LIPLAB': one chain, one lock (Postgres only)
+MAX_TRIES = 50
 
 
 class AuditLog(Base, IdMixin):
@@ -36,7 +43,7 @@ class AuditLog(Base, IdMixin):
     ip_hmac: Mapped[str | None] = mapped_column(String(64), nullable=True)
     outcome: Mapped[str] = mapped_column(String(16))
     detail: Mapped[dict[str, Any] | None] = mapped_column(JSONType, nullable=True)
-    prev_hash: Mapped[str] = mapped_column(String(64))
+    prev_hash: Mapped[str] = mapped_column(String(64), unique=True)  # one successor per row: the chain can't fork
     hash: Mapped[str] = mapped_column(String(64), unique=True)
 
 
@@ -77,25 +84,38 @@ class AuditWriter:
         detail: dict[str, Any] | None = None,
     ) -> None:
         ip_hmac = keyed_hash(self._ip_key, ip) if ip else None
-        async with self._lock, self._sessionmaker() as db:
-            last = (
-                await db.execute(select(AuditLog.hash).order_by(AuditLog.ts.desc(), AuditLog.id.desc()).limit(1))
-            ).scalar_one_or_none()
-            entry = AuditLog(
-                id=uuid7(),
-                ts=utcnow(),
-                actor_id=actor_id,
-                action=action,
-                target=target,
-                learner_id=learner_id,
-                ip_hmac=ip_hmac,
-                outcome=outcome,
-                detail=detail,
-                prev_hash=last or GENESIS,
-            )
-            entry.hash = _digest(entry.prev_hash, _row_fields(entry))
-            db.add(entry)
-            await db.commit()
+        async with self._lock:
+            for attempt in range(MAX_TRIES):
+                async with self._sessionmaker() as db:
+                    if db.get_bind().dialect.name == "postgresql":
+                        await db.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": ADVISORY_LOCK_KEY})
+                    head = (
+                        await db.execute(
+                            select(AuditLog.hash, AuditLog.ts).order_by(AuditLog.ts.desc(), AuditLog.id.desc()).limit(1)
+                        )
+                    ).first()
+                    now = utcnow()
+                    entry = AuditLog(
+                        id=uuid7(),
+                        ts=max(now, head.ts + timedelta(microseconds=1)) if head else now,
+                        actor_id=actor_id,
+                        action=action,
+                        target=target,
+                        learner_id=learner_id,
+                        ip_hmac=ip_hmac,
+                        outcome=outcome,
+                        detail=detail,
+                        prev_hash=head.hash if head else GENESIS,
+                    )
+                    entry.hash = _digest(entry.prev_hash, _row_fields(entry))
+                    db.add(entry)
+                    try:
+                        await db.commit()
+                        return
+                    except IntegrityError:  # another process appended to the same head first
+                        await db.rollback()
+                await asyncio.sleep(0.002 * (attempt + 1))
+            raise RuntimeError("audit log: could not append after several tries")
 
 
 async def verify_chain(db: AsyncSession) -> tuple[bool, int]:

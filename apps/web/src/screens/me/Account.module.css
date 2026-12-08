@@ -34,6 +34,35 @@
 .facts dd { margin: 0; font-weight: var(--fw-semibold); }
 .actions { display: flex; gap: var(--s-2); flex-wrap: wrap; }
 
+/* records made before signing in: one calm question, the answer is the two buttons */
+.ask { gap: var(--s-4); }
+.askText { display: grid; gap: var(--s-2); }
+
+/* the logout choice: radio rows in ink; the selected row gets the ink ring and a filled dot */
+.choices { margin: var(--s-1) 0 0; padding: 0; border: 0; min-width: 0; display: grid; gap: var(--s-2); }
+.choice {
+  display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-radius: var(--r-md);
+  background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--hairline-strong); cursor: pointer;
+  transition: box-shadow var(--dur-quick) var(--ease-out);
+}
+@media (hover: hover) { .choice:not([data-on]):hover { box-shadow: inset 0 0 0 1.5px var(--ink-3); } }
+.choice:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.choice[data-on] { box-shadow: inset 0 0 0 2px var(--ink); }
+.dot {
+  flex: none; width: 22px; height: 22px; margin-top: 2px; border-radius: 50%; display: grid; place-items: center;
+  box-shadow: inset 0 0 0 2px var(--ink-2); transition: box-shadow var(--dur-quick) var(--ease-out);
+}
+.dot::after {
+  content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--ink);
+  transform: scale(0); transition: transform var(--dur-quick) var(--ease-out);
+}
+.choice[data-on] .dot { box-shadow: inset 0 0 0 2px var(--ink); }
+.choice[data-on] .dot::after { transform: scale(1); }
+.choiceText { display: grid; gap: 2px; line-height: 1.45; min-width: 0; }
+.choiceText b { font-size: var(--fs-md); font-weight: var(--fw-semibold); }
+.choiceText small { font-size: var(--fs-sm); color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .choice, .dot, .dot::after { transition: none; } }
+
 .form { display: grid; gap: var(--s-5); margin-top: var(--s-2); }
 .field { display: grid; gap: var(--s-2); }
 .label { font-weight: var(--fw-semibold); }
@@ -73,5 +102,8 @@
 .error:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 :global(:root[data-contrast='high']) .check { box-shadow: inset 0 0 0 2px var(--ink); }
+:global(:root[data-contrast='high']) .choice { box-shadow: inset 0 0 0 2px var(--ink); }
+:global(:root[data-contrast='high']) .choice[data-on] { box-shadow: inset 0 0 0 3px var(--ink); }
+:global(:root[data-contrast='high']) .dot { box-shadow: inset 0 0 0 2px var(--ink); }
 :global(:root[data-contrast='high']) .wire::before { background: repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 12px); }
 :global(:root[data-contrast='high']) .route[data-linked] .wire::before { background: var(--ink); }

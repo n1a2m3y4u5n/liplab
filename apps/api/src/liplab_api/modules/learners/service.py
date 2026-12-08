@@ -34,11 +34,21 @@ async def create_learner(
         owner_user_id=owner_user_id,
         kind=kind,
         display_name_enc=name_enc,
-        comm_mode=comm_mode,
         settings=settings or {},
     )
+    await set_comm_mode(keys, row, comm_mode)
     db.add(row)
     return row
+
+
+async def set_comm_mode(keys: KeyRing, row: LearnerProfile, value: str | None) -> None:
+    row.comm_mode_enc = None if value is None else await keys.seal(OWNER_LEARNER, row.id, TABLE, "comm_mode_enc", row.id, value)
+
+
+async def comm_mode_of(keys: KeyRing, row: LearnerProfile) -> str | None:
+    if row.comm_mode_enc is None:
+        return None
+    return await keys.open(OWNER_LEARNER, row.id, TABLE, "comm_mode_enc", row.id, row.comm_mode_enc)
 
 
 async def count_learners(db: AsyncSession, owner_user_id: uuid.UUID) -> int:
@@ -72,7 +82,7 @@ async def to_out(keys: KeyRing, row: LearnerProfile) -> LearnerOut:
         id=row.id,
         kind=row.kind,
         display_name=name,
-        comm_mode=row.comm_mode,
+        comm_mode=await comm_mode_of(keys, row),
         settings=row.settings or {},
         created_at=row.created_at,
     )

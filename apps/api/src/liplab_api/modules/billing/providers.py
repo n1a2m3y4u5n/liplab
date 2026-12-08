@@ -84,6 +84,6 @@ class DevProvider:
 def providers_for(settings: Settings) -> dict[str, BillingProvider]:
     out: dict[str, BillingProvider] = {}
     secret = settings.billing_dev_secret
-    if settings.env != "prod" and secret is not None and secret.get_secret_value():
+    if settings.env in ("dev", "test") and secret is not None and secret.get_secret_value():
         out["dev"] = DevProvider(secret.get_secret_value().encode())
     return out

@@ -4,10 +4,13 @@ from __future__ import annotations
 import json
 import math
 
+from starlette.exceptions import HTTPException
+from starlette.requests import Request
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from ..errors import problem_body
 from ..ids import uuid7
+from .ratelimit import ip_subject
 
 API_CSP = (
     "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; "
@@ -29,6 +32,30 @@ SECURITY_HEADERS = [
     (b"cross-origin-opener-policy", b"same-origin"),
     (b"cross-origin-resource-policy", b"same-site"),
 ]
+
+
+class BodyTooLarge(HTTPException):
+    """413, rendered as problem+json ``PAYLOAD_TOO_LARGE`` by the HTTPException handler (errors.py).
+
+    An ``HTTPException`` on purpose: FastAPI re-raises those from body parsing instead of turning them into a 400."""
+
+    def __init__(self) -> None:
+        super().__init__(status_code=413)
+
+
+async def read_capped(request: Request, limit: int) -> bytes:
+    """Read a raw body but stop at ``limit`` bytes, chunked or not (for routes with a cap below the app-wide one)."""
+    declared = request.headers.get("content-length")
+    if declared and declared.isdigit() and int(declared) > limit:
+        raise BodyTooLarge()
+    parts: list[bytes] = []
+    size = 0
+    async for chunk in request.stream():
+        size += len(chunk)
+        if size > limit:
+            raise BodyTooLarge()
+        parts.append(chunk)
+    return b"".join(parts)
 
 
 class EdgeMiddleware:
@@ -61,19 +88,47 @@ class EdgeMiddleware:
                 add_headers(message)
             await send(message)
 
-        # Body cap (declared length). Routes that take uploads enforce their own tighter limits.
+        # Body cap, app-wide and before routing, auth or JSON parsing. A declared length over it is refused without
+        # reading; a chunked (or lying) body is counted as it arrives and refused at the first byte over it. Routes
+        # with a tighter cap (speaking audio, billing webhooks) also count with read_capped().
+        limit = settings.max_body_bytes
         headers = dict(scope.get("headers", []))
         declared = headers.get(b"content-length")
-        if declared is not None and declared.isdigit() and int(declared) > settings.max_body_bytes:
+        if declared is not None and declared.isdigit() and int(declared) > limit:
             await _problem(send_with_headers, 413, "PAYLOAD_TOO_LARGE", request_id)
             return
 
         ip = _client_ip(scope, headers, settings.trusted_ip_header)
-        allowed, retry = fastapi_app.state.limiter.hit("anon.default", ip)
+        allowed, retry = fastapi_app.state.limiter.hit("anon.default", ip_subject(ip))
         if not allowed:
             await _problem(send_with_headers, 429, "RATE_LIMITED", request_id, retry_after=retry)
             return
-        await self.app(scope, receive, send_with_headers)
+
+        received = 0
+        started = False
+
+        async def capped_receive() -> Message:
+            nonlocal received
+            message = await receive()
+            if message["type"] == "http.request":
+                received += len(message.get("body", b""))
+                if received > limit:
+                    raise BodyTooLarge()
+            return message
+
+        async def send_tracked(message: Message) -> None:
+            nonlocal started
+            if message["type"] == "http.response.start":
+                started = True
+            await send_with_headers(message)
+
+        try:
+            await self.app(scope, capped_receive, send_tracked)
+        except BodyTooLarge:
+            # Normally the route's exception handler renders it; this covers a read outside a route.
+            if started:
+                raise
+            await _problem(send_with_headers, 413, "PAYLOAD_TOO_LARGE", request_id)
 
 
 def _client_ip(scope: Scope, headers: dict[bytes, bytes], trusted: str | None) -> str:

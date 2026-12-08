@@ -1,26 +1,31 @@
 """Practice-log sync (decision 0006): append-only, idempotent per (learner, session id), sealed with the learner DEK."""
 from __future__ import annotations
 
+import asyncio
 import hmac
+import json
 import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from fastapi.exceptions import RequestValidationError
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...deps import Ctx
 from ...errors import AppError
 from ...ids import utcnow, uuid7
+from ...security.crypto import decrypt_field, field_aad
 from ...security.keyring import OWNER_LEARNER, KeyRing
 from ..learners.models import LearnerProfile
-from .derive import pack, payload_mac, phoneme_mastery, track_of, unpack
-from .models import PracticeLogSession
+from . import digest
+from .derive import pack, payload_mac, unpack
+from .models import PracticeLogDigest, PracticeLogSession
 from .schemas import PracticeLogIn, PracticeLogOut, PracticeLogPage, SessionLogOut, SessionResult
 
 TABLE = "practice_log_sessions"
+DIGEST_TABLE = "practice_log_digests"
 EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 _MS = timedelta(milliseconds=1)
 
@@ -102,6 +107,7 @@ async def upload(ctx: Ctx, learner: LearnerProfile, body: PracticeLogIn) -> Prac
                 )
             ).all()
         )
+        created: list[dict[str, Any]] = []
         for session, mac in zip(sessions, macs, strict=True):
             cid = session["id"]
             if cid in known:
@@ -114,8 +120,12 @@ async def upload(ctx: Ctx, learner: LearnerProfile, body: PracticeLogIn) -> Prac
                     payload_enc=await ctx.keys.seal_json(OWNER_LEARNER, learner.id, TABLE, "payload_enc", row_id, pack(session)),
                 ))
                 known[cid] = mac
+                created.append(session)
                 status = "created"
             results.append(SessionResult(id=cid, status=status))
+        if created:  # the digest moves in the same transaction as the rows it describes
+            await ctx.db.flush()
+            await _digest_after_insert(ctx, learner.id, created)
         try:
             await ctx.db.commit()
         except IntegrityError as exc:  # another instance inserted the same id first; the retry sees it
@@ -153,15 +163,95 @@ async def learner_rows(db: AsyncSession, learner_id: uuid.UUID) -> list[Practice
 
 async def derived_progress(ctx: Ctx, learner_id: uuid.UUID) -> dict[str, Any]:
     """Per-phoneme listening mastery recomputed on the server from the stored raw trials (same numbers as the web;
-    lipreading sessions are stored and restored but never count toward it)."""
-    rows = await learner_rows(ctx.db, learner_id)
-    sessions = [await open_session(ctx.keys, r) for r in rows]
-    return {
-        "phonemes": phoneme_mastery(sessions),
-        "practiceLog": {
-            "sessions": len(rows),
-            "trials": sum(r.trial_count for r in rows),
-            "listeningSessions": sum(1 for s in sessions if track_of(s) == "listen"),
-        },
-    }
+    lipreading sessions are stored and restored but never count toward it). Read from the digest: one decryption."""
+    return digest.progress_out(await log_digest(ctx, learner_id))
 
+
+# ---- digest (security review H3) -------------------------------------------------------------------------------------
+async def _log_mark(db: AsyncSession, learner_id: uuid.UUID) -> tuple[int, uuid.UUID | None]:
+    n, high = (
+        await db.execute(
+            select(func.count(), func.max(PracticeLogSession.id)).where(PracticeLogSession.learner_id == learner_id)
+        )
+    ).one()
+    return int(n), high
+
+
+async def _digest_row(db: AsyncSession, learner_id: uuid.UUID) -> PracticeLogDigest | None:
+    q = select(PracticeLogDigest).where(PracticeLogDigest.learner_id == learner_id).execution_options(populate_existing=True)
+    return (await db.execute(q)).scalar_one_or_none()
+
+
+async def _open_digest(ctx: Ctx, row: PracticeLogDigest) -> dict[str, Any]:
+    state = await ctx.keys.open_json(OWNER_LEARNER, row.learner_id, DIGEST_TABLE, "payload_enc", row.learner_id, row.payload_enc)
+    return state if isinstance(state, dict) and state.get("v") == digest.VERSION else {}
+
+
+async def _save_digest(ctx: Ctx, learner_id: uuid.UUID, row: PracticeLogDigest | None, state: dict[str, Any]) -> None:
+    n, high = await _log_mark(ctx.db, learner_id)
+    blob = await ctx.keys.seal_json(OWNER_LEARNER, learner_id, DIGEST_TABLE, "payload_enc", learner_id, state)
+    if row is None:
+        ctx.db.add(PracticeLogDigest(learner_id=learner_id, sessions=n, high_id=high, payload_enc=blob))
+    else:
+        row.sessions, row.high_id, row.payload_enc = n, high, blob
+
+
+def _build_sync(dek: bytes, rows: list[tuple[Any, ...]]) -> dict[str, Any]:
+    sessions = []
+    for row_id, client_id, started_at, ended_at, payload_enc in rows:
+        blob = json.loads(decrypt_field(dek, payload_enc, field_aad(TABLE, "payload_enc", str(row_id))))
+        sessions.append(unpack(client_id, to_ms(started_at), to_ms(ended_at), blob))
+    return digest.build(sessions)
+
+
+async def rebuild_digest(ctx: Ctx, learner_id: uuid.UUID) -> dict[str, Any]:
+    """The whole log, once: for a log that predates the digest, or a session that arrived out of order. Decryption and
+    the fold run in a worker thread, not on the event loop."""
+    rows = (
+        await ctx.db.execute(
+            select(PracticeLogSession.id, PracticeLogSession.client_id, PracticeLogSession.started_at,
+                   PracticeLogSession.ended_at, PracticeLogSession.payload_enc)
+            .where(PracticeLogSession.learner_id == learner_id)
+        )
+    ).all()
+    dek = await ctx.keys.get(OWNER_LEARNER, learner_id)
+    return await asyncio.to_thread(_build_sync, dek, [tuple(r) for r in rows])
+
+
+async def _digest_after_insert(ctx: Ctx, learner_id: uuid.UUID, created: list[dict[str, Any]]) -> None:
+    """Fold the sessions just inserted (from the request: nothing is decrypted) into the digest, or rebuild it when it
+    doesn't describe the log as it was before them, or when one of them sorts before the mastery watermark."""
+    n, _high = await _log_mark(ctx.db, learner_id)
+    row = await _digest_row(ctx.db, learner_id)
+    state: dict[str, Any] | None = None
+    if row is not None and row.sessions == n - len(created):
+        state = await _open_digest(ctx, row) or None
+        if state is not None and not digest.extend(state, created):
+            state = None
+    if state is None:
+        state = await rebuild_digest(ctx, learner_id)
+    await _save_digest(ctx, learner_id, row, state)
+
+
+async def log_digest(ctx: Ctx, learner_id: uuid.UUID) -> dict[str, Any]:
+    """The learner's digest for a read: one decryption when it is current (always, once written by an upload);
+    otherwise rebuilt and saved once, under the learner's practice lock."""
+    n, high = await _log_mark(ctx.db, learner_id)
+    if n == 0:
+        return digest.empty()
+    row = await _digest_row(ctx.db, learner_id)
+    if row is not None and row.sessions == n and row.high_id == high:
+        state = await _open_digest(ctx, row)
+        if state:
+            return state
+    async with ctx.state.practice_locks.get(learner_id):
+        row = await _digest_row(ctx.db, learner_id)
+        n, high = await _log_mark(ctx.db, learner_id)
+        if row is not None and row.sessions == n and row.high_id == high:
+            state = await _open_digest(ctx, row)
+            if state:
+                return state
+        state = await rebuild_digest(ctx, learner_id)
+        await _save_digest(ctx, learner_id, row, state)
+        await ctx.db.commit()
+    return state

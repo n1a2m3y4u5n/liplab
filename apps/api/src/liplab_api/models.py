@@ -11,7 +11,7 @@ from .modules.entitlements.models import EntitlementGrant, EntitlementWouldBlock
 from .modules.hearing.models import HearingProfile, SoundCheck
 from .modules.homework.models import Homework
 from .modules.learners.models import LearnerProfile
-from .modules.practice.models import PracticeLogSession
+from .modules.practice.models import PracticeLogDigest, PracticeLogSession
 from .modules.privacy.models import Consent
 from .modules.review.models import SrsCard
 from .modules.sharing.models import CareLink, LinkCode
@@ -42,6 +42,7 @@ __all__ = [
     "LinkCode",
     "LoginAttempt",
     "Phoneme",
+    "PracticeLogDigest",
     "PracticeLogSession",
     "SkillEstimate",
     "SoundCheck",
@@ -54,5 +55,5 @@ __all__ = [
 
 # Learner-scoped tables, deleted when a learner is deleted (children before parents).
 LEARNER_TABLES = (
-    Homework, Attempt, TrainingSession, PracticeLogSession, SrsCard, SkillEstimate, Staircase, Confusion, SoundCheck, HearingProfile,
+    Homework, Attempt, TrainingSession, PracticeLogDigest, PracticeLogSession, SrsCard, SkillEstimate, Staircase, Confusion, SoundCheck, HearingProfile,
 )

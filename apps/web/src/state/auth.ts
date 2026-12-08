@@ -8,8 +8,27 @@ import { createStore } from './store';
  * password, the CSRF token or a session token — the web session is an HttpOnly cookie, the CSRF token lives in
  * memory (re-issued by GET /auth/session after a reload), and a native token goes to `TokenVault`.
  */
-export type AuthState = { signedIn: boolean; learnerId: string | null };
+export type AuthState = {
+  signedIn: boolean;
+  learnerId: string | null;
+  /** the account's learner ids (from GET /learners), so signing out knows whose records on this device are the account's */
+  learners?: string[];
+};
 export const authStore = createStore<AuthState>('liplab.auth.v1', { signedIn: false, learnerId: null });
+
+/** Every learner of the signed-in account this device knows of (a guardian may have practised as several). */
+export function accountLearners(a: AuthState = authStore.get()): string[] {
+  return [...new Set([...(a.learners ?? []), ...(a.learnerId ? [a.learnerId] : [])])];
+}
+
+/** Device caches of server data (homework, sharing) forget it on every sign-out, asked for or not (401, expiry). */
+const signedOutHooks = new Set<() => void>();
+export function onSignedOut(fn: () => void): () => void {
+  signedOutHooks.add(fn);
+  return () => {
+    signedOutHooks.delete(fn);
+  };
+}
 
 /** Where a native app keeps its Bearer token. Default: memory only (sign in again after a restart) until a
  * Keychain/Keystore plugin is added — never localStorage. Web ignores it (cookie session). */
@@ -48,21 +67,28 @@ async function take(out: AuthOut): Promise<void> {
 }
 
 /** The learner this device practises as: the remembered one if still there, else the account's own, else the first. */
-async function resolveLearner(preferred: string | null): Promise<string | null> {
+async function resolveLearner(preferred: string | null): Promise<Pick<AuthState, 'learnerId' | 'learners'>> {
   const list = await api.get<Learner[]>('/learners');
-  if (preferred && list.some((l) => l.id === preferred)) return preferred;
-  return (list.find((l) => l.kind === 'self') ?? list[0])?.id ?? null;
+  const learners = list.map((l) => l.id);
+  if (preferred && learners.includes(preferred)) return { learnerId: preferred, learners };
+  return { learnerId: (list.find((l) => l.kind === 'self') ?? list[0])?.id ?? null, learners };
 }
 
 async function signedIn(out: AuthOut): Promise<void> {
   await take(out);
-  authStore.set({ signedIn: true, learnerId: await resolveLearner(authStore.get().learnerId) });
+  authStore.set({ signedIn: true, ...(await resolveLearner(authStore.get().learnerId)) });
 }
 
+/**
+ * This device is signed out (logout, 401, expiry). Records on the device stay as they are; what happens to the account's
+ * own records is the person's choice at logout (`forgetAccount` in sync.ts). Server caches are always forgotten.
+ */
 function markSignedOut(): void {
   credentials.clear();
   void vault.set(null);
-  if (authStore.get().signedIn || authStore.get().learnerId) authStore.set({ signedIn: false, learnerId: null });
+  const was = authStore.get();
+  if (was.signedIn || was.learnerId) authStore.set({ signedIn: false, learnerId: null, learners: undefined });
+  if (was.signedIn) signedOutHooks.forEach((f) => f());
 }
 
 export const authActions = {
@@ -81,7 +107,8 @@ export const authActions = {
     await signedIn(out);
   },
 
-  /** Ends this device's session. The practice log stays on the device (it was never the server's to take away). */
+  /** Ends this device's session. The account screen asks first what happens to the account's records here (sync.ts
+   * `forgetAccount`); records made without an account are never touched. */
   async logout(): Promise<void> {
     try {
       if (authStore.get().signedIn) await api.post('/auth/logout', undefined, { retries: 0 });
@@ -108,7 +135,7 @@ export const authActions = {
     try {
       const s = await api.get<SessionOut>('/auth/session', { retries: 1 });
       credentials.setCsrf(s.csrfToken ?? null);
-      authStore.set({ signedIn: true, learnerId: await resolveLearner(authStore.get().learnerId) });
+      authStore.set({ signedIn: true, ...(await resolveLearner(authStore.get().learnerId)) });
       return true;
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) {
@@ -119,11 +146,11 @@ export const authActions = {
     }
   },
 
-  /** Guardians: practise as another of the account's learners. */
+  /** Guardians: practise as another of the account's learners. Records, the outbox and the views follow the learner. */
   async setLearner(learnerId: string): Promise<void> {
     const list = await api.get<Learner[]>('/learners');
     if (!list.some((l) => l.id === learnerId)) throw new ApiError(404, 'NOT_FOUND');
-    authStore.set({ learnerId });
+    authStore.set({ learnerId, learners: list.map((l) => l.id) });
   },
 
   markSignedOut,

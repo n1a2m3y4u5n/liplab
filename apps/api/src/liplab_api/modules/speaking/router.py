@@ -18,7 +18,8 @@ from fastapi import APIRouter, Depends, Query, Request
 
 from ...deps import Ctx, get_ctx, user_limit, user_rate_limit
 from ...errors import AppError
-from ..entitlements.service import check_limit, count_use, used_today
+from ...security.edge import read_capped
+from ..entitlements.service import release_use, reserve_use
 from ..learners.models import LearnerProfile
 from ..learners.service import require_learner
 from .schemas import SpeakingCheckOut
@@ -97,22 +98,22 @@ async def speaking_check(
     media = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
     if media not in ("audio/wav", "audio/x-wav", "audio/wave"):
         raise AppError(415, "UNSUPPORTED_MEDIA")
-    declared = request.headers.get("content-length")
-    if declared and declared.isdigit() and int(declared) > MAX_BYTES:
-        raise AppError(413, "PAYLOAD_TOO_LARGE")
-    data = await request.body()
-    if len(data) > MAX_BYTES:
-        raise AppError(413, "PAYLOAD_TOO_LARGE")
+    data = await read_capped(request, MAX_BYTES)  # declared or chunked
     sentence = (text or "").strip()
+    # The reference score is the metered part (06-monetization: speaking.precise_scores_per_day); the graph is free.
+    # A use is reserved before scoring (atomic, security review L3) and given back unless a score came out: abstains
+    # (noise, wrong sentence) and errors are free. In beta this only records what the free plan would have blocked.
+    reserved = False
     if sentence:
-        # the reference score is the metered part (06-monetization: speaking.precise_scores_per_day); the graph is free.
-        # In beta this only records what the free plan would have blocked.
-        await check_limit(ctx, QUOTA, await used_today(ctx.db, ctx.user.id, QUOTA))
-    async with ctx.state.scoring_gate.slot():
-        stats = await asyncio.to_thread(ctx.state.speaking_analyzer, data)
-        scored = await scorer_for(ctx.state).score(data, sentence) if sentence else None
-    del data  # processed in memory and discarded; nothing is stored
-    if scored is not None and scored.status == "scored":
-        await count_use(ctx.db, ctx.user.id, QUOTA)  # only a score counts: abstains (noise, wrong sentence) are free
-        await ctx.db.commit()
+        await reserve_use(ctx, QUOTA)
+        reserved = True
+    scored = None
+    try:
+        async with ctx.state.scoring_gate.slot():
+            stats = await asyncio.to_thread(ctx.state.speaking_analyzer, data)
+            scored = await scorer_for(ctx.state).score(data, sentence) if sentence else None
+    finally:
+        del data  # processed in memory and discarded; nothing is stored
+        if reserved and (scored is None or scored.status != "scored"):
+            await release_use(ctx, QUOTA)
     return SpeakingCheckOut(**stats, scorer=scored, reference_only=True)

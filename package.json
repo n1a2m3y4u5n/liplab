@@ -9,7 +9,7 @@
   "scripts": {
     "dev:web": "npm run dev -w apps/web",
     "build:web": "npm run build -w apps/web",
-    "dev:api": "node scripts/py.mjs -m uvicorn liplab_api.main:app --app-dir src --host 127.0.0.1 --port 8000 --reload",
+    "dev:api": "node scripts/py.mjs dev.py",
     "test:web": "npm run check -w apps/web",
     "test:engine": "npm run check -w packages/engine",
     "test:avatar": "npm run check -w packages/avatar-motion",

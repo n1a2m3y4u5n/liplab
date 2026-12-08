@@ -107,6 +107,48 @@ async def count_use(db: AsyncSession, user_id: uuid.UUID, feature: str) -> None:
     await db.flush()
 
 
+async def reserve_use(ctx: Ctx, key: str) -> None:
+    """Take one of today's (KST) uses of a quota key *before* the work, atomically (security review L3): the count is
+    raised only while it is under the limit, in one UPDATE, so concurrent requests can't all pass a read-then-check.
+    ``release_use`` gives it back when the work didn't count (an abstention, an error). Commits."""
+    if key not in ALL_KEYS:
+        raise ValueError(f"unknown entitlement key {key}")
+    r = await resolve(ctx.db, ctx.user.id)
+    base, limit = r.base[key], r.values[key]
+    day = kst_day(utcnow())
+    if r.beta and base is not UNLIMITED and await used_today(ctx.db, ctx.user.id, key) >= base:
+        await record_would_block(ctx.db, ctx.user.id, key)
+    dialect = ctx.db.get_bind().dialect.name
+    if dialect == "sqlite":
+        from sqlalchemy.dialects.sqlite import insert
+    elif dialect == "postgresql":
+        from sqlalchemy.dialects.postgresql import insert
+    else:  # pragma: no cover
+        raise RuntimeError("unsupported database for usage counts")
+    await ctx.db.execute(
+        insert(UsageCount).values(user_id=ctx.user.id, feature=key, day=day, n=0)
+        .on_conflict_do_nothing(index_elements=["user_id", "feature", "day"])
+    )
+    q = update(UsageCount).where(UsageCount.user_id == ctx.user.id, UsageCount.feature == key, UsageCount.day == day)
+    if limit is not UNLIMITED:
+        q = q.where(UsageCount.n < limit)
+    taken = (await ctx.db.execute(q.values(n=UsageCount.n + 1))).rowcount == 1
+    await ctx.db.commit()
+    if not taken:
+        raise AppError(403, "QUOTA_EXCEEDED", extra={"feature": key, "limit": limit})
+
+
+async def release_use(ctx: Ctx, key: str) -> None:
+    """Give back a use taken by ``reserve_use`` today. Commits."""
+    day = kst_day(utcnow())
+    await ctx.db.execute(
+        update(UsageCount)
+        .where(UsageCount.user_id == ctx.user.id, UsageCount.feature == key, UsageCount.day == day, UsageCount.n > 0)
+        .values(n=UsageCount.n - 1)
+    )
+    await ctx.db.commit()
+
+
 async def require(ctx: Ctx, key: str) -> Value:
     if key not in ALL_KEYS:
         raise ValueError(f"unknown entitlement key {key}")

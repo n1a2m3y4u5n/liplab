@@ -74,45 +74,60 @@ def listening_only(sessions: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [s for s in sessions if track_of(s) == "listen"]
 
 
+def mastery_state() -> dict[str, Any]:
+    """JSON-safe fold state: per phoneme the EWMA, talkers, recent retests and hint flag, and the hysteresis hold."""
+    return {"acc": {}, "hold": {}}
+
+
+def fold_mastery(state: dict[str, Any], s: dict[str, Any]) -> None:
+    """Fold one listening session (callers go in start order); the rule is checked at the session's end."""
+    acc, hold = state["acc"], state["hold"]
+    touched: list[str] = []
+    for t in sorted(s["trials"], key=lambda t: t["at"]):
+        pid = target_phoneme(t["answer"], t["options"])
+        if not pid:
+            continue
+        m = acc.setdefault(pid, {"raw": 0.0, "n": 0, "talkers": [], "retests": [], "hinted": False})
+        if t["retest"]:
+            m["retests"].append(bool(t["correct"]))
+            del m["retests"][:-mastery.RETEST_WINDOW]  # only the last few count (is_mastered)
+        else:
+            m["raw"], m["n"] = mastery.ewma_update(m["raw"], m["n"], 1.0 if t["correct"] and not t["hinted"] else 0.0)
+            if t["voice"] not in m["talkers"]:
+                m["talkers"].append(t["voice"])
+            m["hinted"] = m["hinted"] or bool(t["hinted"])
+        if pid not in touched:
+            touched.append(pid)
+    for pid in touched:
+        m = acc[pid]
+        now = mastery.is_mastered(m["raw"], m["n"], m["talkers"], m["retests"], m["hinted"])
+        hold[pid] = list(mastery.hold_step(*hold.get(pid, (False, 0)), now))
+
+
+def mastery_out(state: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    out: dict[str, dict[str, Any]] = {}
+    for pid, m in state["acc"].items():
+        est = mastery.ewma_estimate(m["raw"], m["n"])
+        if est is None:
+            continue
+        familiar, shaky = state["hold"].get(pid, (False, 0))
+        out[pid] = {"state": "familiar" if familiar else "practicing", "acc": est / 100, "trials": m["n"]}
+        if familiar and shaky > 0:
+            out[pid]["shaky"] = True
+    return out
+
+
 def phoneme_mastery(sessions: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     """Per-phoneme *listening* mastery from first-try trials: bias-corrected EWMA + talker/retest rule (engine
     ``is_mastered``). Lipreading sessions are ignored.
 
     Same output as the web: ``{id: {"state": "familiar" | "practicing", "acc": 0..1, "trials": n}}``.
     """
-    acc: dict[str, dict[str, Any]] = {}
-    hold: dict[str, tuple[bool, int]] = {}
+    state = mastery_state()
     # session by session (stable by start); the rule is checked at each session's end with the hysteresis hold
     for s in sorted(listening_only(sessions), key=lambda s: s["startedAt"]):
-        touched: list[str] = []
-        for t in sorted(s["trials"], key=lambda t: t["at"]):
-            pid = target_phoneme(t["answer"], t["options"])
-            if not pid:
-                continue
-            m = acc.setdefault(pid, {"raw": 0.0, "n": 0, "talkers": [], "retests": [], "hinted": False})
-            if t["retest"]:
-                m["retests"].append(bool(t["correct"]))
-            else:
-                m["raw"], m["n"] = mastery.ewma_update(m["raw"], m["n"], 1.0 if t["correct"] and not t["hinted"] else 0.0)
-                if t["voice"] not in m["talkers"]:
-                    m["talkers"].append(t["voice"])
-                m["hinted"] = m["hinted"] or bool(t["hinted"])
-            if pid not in touched:
-                touched.append(pid)
-        for pid in touched:
-            m = acc[pid]
-            now = mastery.is_mastered(m["raw"], m["n"], m["talkers"], m["retests"], m["hinted"])
-            hold[pid] = mastery.hold_step(*hold.get(pid, (False, 0)), now)
-    out: dict[str, dict[str, Any]] = {}
-    for pid, m in acc.items():
-        est = mastery.ewma_estimate(m["raw"], m["n"])
-        if est is None:
-            continue
-        familiar, shaky = hold.get(pid, (False, 0))
-        out[pid] = {"state": "familiar" if familiar else "practicing", "acc": est / 100, "trials": m["n"]}
-        if familiar and shaky > 0:
-            out[pid]["shaky"] = True
-    return out
+        fold_mastery(state, s)
+    return mastery_out(state)
 
 
 # ---- storage form ------------------------------------------------------------------------------------------------

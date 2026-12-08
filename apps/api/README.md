@@ -13,7 +13,7 @@ py -3.12 -m venv .venv
 ```
 
 `dev.py`가 하는 일:
-1. `apps/api/.env`(gitignore)에 개발용 키(`LIPLAB_KEK_V1`, `LIPLAB_BIDX_KEY`, `LIPLAB_IP_HMAC_KEY`)가 없으면 만든다. 값은 출력하지 않는다.
+1. `LIPLAB_ENV`가 비었거나 `dev`이고 DB가 로컬 SQLite일 때만 진행한다(아니면 멈춘다). `apps/api/.env`(gitignore)에 개발용 키(`LIPLAB_KEK_V1`, `LIPLAB_BIDX_KEY`, `LIPLAB_IP_HMAC_KEY`)가 없으면 만들고 `LIPLAB_ENV=dev`, `LIPLAB_DEV_KEYS=true`를 적는다. 값은 출력하지 않는다. 앱(`create_app`)은 키를 만들지 않는다.
 2. `var/dev.db`(SQLite, gitignore)에 Alembic 마이그레이션을 적용한다.
 3. uvicorn을 `127.0.0.1:8000`에 띄운다(`--limit-concurrency 200`, 자동 재시작; 끄려면 `--no-reload`).
 
@@ -21,6 +21,7 @@ py -3.12 -m venv .venv
 - 문서: http://127.0.0.1:8000/api/v1/docs, 스키마: `/api/v1/openapi.json`(운영에서는 둘 다 닫힘)
 - CORS 허용: `http://127.0.0.1:5173`, `http://localhost:5173`(Vite)
 - 설정은 모두 `LIPLAB_` 환경변수다. 목록은 `.env.example`(자리표시자만)과 `src/liplab_api/config.py`.
+- `LIPLAB_ENV`(dev·test·prod)는 꼭 정해야 한다. 기본값이 없어서 빠지면 시작하지 않는다. 운영 시작 검사는 `Settings.validate_runtime`에 있다(https origin, `*` CORS 거부, dev 키·dev 결제 비밀 거부, 프로세스 1개).
 
 ## 시험
 
@@ -34,7 +35,7 @@ py -3.12 -m venv .venv
 |---|---|
 | `test_auth.py` | 가입·로그인·로그아웃, argon2id, 세션 5개 상한, Bearer는 네이티브만, 유휴·절대 만료, 보호자·자녀, 남의 학습자는 404 |
 | `test_csrf.py` | Origin·`X-CSRF-Token`·비단순 Content-Type 3중 검사, 로그인 CSRF |
-| `test_ratelimit.py` | 토큰 버킷(IP·사용자·경로), 계정 잠금(DB 원자 갱신), 본문 상한, 채점 세마포어, 로그에 비밀번호·이메일 없음 |
+| `test_ratelimit.py` | 토큰 버킷(IP·사용자·경로), 로그인 잠금 (계정, 네트워크)·계정 전체(DB 원자 갱신), 본문 상한(선언·chunked, 인증 전), 채점 세마포어, 로그에 비밀번호·이메일 없음 |
 | `test_encryption.py` | DB 파일(+WAL) 원시 바이트에 평문 없음, 위·변조 검출, KEK 회전 후 옛 KEK 제거, 학습자 삭제 = DEK 파기 |
 | `test_profile.py` | 청력 프로필, 건강정보 별도 동의(철회 시 건강 필드 삭제), 밴드 = `estimateBand`, 소리 체크 |
 | `test_training.py` | 계획, 다음 문항, 서버 채점, 힌트 사다리, 소리만 재확인, 복습 카드, 멱등성, 동시 시작 1개, 마치기·진척 |
@@ -44,7 +45,9 @@ py -3.12 -m venv .venv
 | `test_privacy.py` | JSON 내보내기, 재인증 삭제·유예·복구, 정리 작업(키 파기), 감사 로그 해시 사슬 위조 검출 |
 | `test_practice_log.py` | 연습 기록 동기화(결정 0006): 왕복, created·duplicate·conflict, 422 필드 경로(값 미노출) 40여 경우, 경계값, 커서 페이지, 남의 학습자 404·보호자, 요청·세션 수 한도, 본문 상한(선언·스트림), CSRF, 저장 암호화·감사 로그(개수만), 내보내기·삭제, 서버 숙달 = 웹 벡터(독화 세션 제외) |
 | `test_engine_vectors.py` · `test_engine_anchors.py` · `test_engine_simulation.py` | 공유 벡터 재현, 손계산 값, 가상 청취자(확인 시드 1) |
-| `test_migrations.py` · `test_openapi.py` · `test_headers.py` · `test_devkeys.py` | 마이그레이션 = 모델, openapi.json 최신, 보안 헤더·CORS·운영 문서 닫힘·운영 키 거부, 개발 키 생성 |
+| `test_practice_digest.py` | 연습 기록 다이제스트: 어떤 도착 순서로든 전체 계산과 같음, 1,000세션에서 읽기 복호화가 상수, 옛 기록·늦은 세션 재구성 1회, 봉인·삭제 |
+| `test_security_review.py` | 보안 검토(2026-12-09) 회귀: 보는 사람 내보내기, 동시 요청에도 지켜지는 하루 채점·프로필 한도, `comm_mode` 봉인, IPv6 /64·LRU 한도, 감사 사슬 두 writer |
+| `test_migrations.py` · `test_openapi.py` · `test_headers.py` · `test_devkeys.py` | 마이그레이션 = 모델, openapi.json 최신, 보안 헤더·CORS·운영 문서 닫힘·운영 키 거부·`LIPLAB_ENV` 필수·운영 https·프로세스 1개, 개발 키 생성 |
 
 ## 스크립트
 
@@ -68,21 +71,24 @@ src/liplab_api/
   deps.py           세션 해석(쿠키=웹, Bearer=네이티브), CSRF, 사용자 한도, Ctx
   devkeys.py health.py
   security/         crypto(AES-256-GCM, 봉투), keyring(DEK·파기·KEK 회전), passwords(argon2id), csrf,
-                    ratelimit(토큰 버킷), concurrency(채점 세마포어), audit(해시 사슬), edge(헤더·본문 상한·IP 한도), logging(가림)
+                    ratelimit(토큰 버킷, IPv6 /64, LRU), concurrency(채점 세마포어), audit(해시 사슬, prev_hash UNIQUE),
+                    edge(헤더·본문 상한(선언·스트림)·IP 한도, read_capped), logging(가림)
   modules/
     auth            가입·로그인·복구, 세션 목록·폐기, 계정 잠금
     learners        학습자(본인·자녀), require_learner
     hearing         청력 프로필(암호화·버전), 소리 체크, 밴드
     content         콘텐츠 팩 적재·검증·DB 반영
     training        세션 계획·다음 문항·시도(서버 채점)·마치기·진척
-    practice        기기 연습 기록 백업(추가 전용·멱등, 시행 묶음 암호화), 복원 페이지, 받은 시행으로 숙달 재계산(derive.py = 웹 practice.ts)
+    practice        기기 연습 기록 백업(추가 전용·멱등, 시행 묶음 암호화), 복원 페이지, 받은 시행으로 숙달 재계산(derive.py = 웹 practice.ts),
+                    학습자별 다이제스트(digest.py: 진도·공유 보기·숙제 진척을 복호화 1번으로)
     adaptive        engine/(elo, select, staircase, ladder, mastery, fatigue, bands, review) + 저장(능력·계단·혼동)
     review          FSRS 카드·복습
     speaking        녹음 검증·수준 측정, 참고 점수(로컬 채점기 apps/scorer 호출, scorer_client.py, 결정 0008)
     entitlements    키·플랜, beta_all_free, require_entitlement, 막혔을 횟수, 베타 종료
     privacy         동의, 내보내기, 삭제·정리
   jobs/             작업 테이블, 실행기(account.purge)
-alembic/            마이그레이션(0001 초기 스키마, 0002 연습 기록 동기화)
+alembic/            마이그레이션(0001 초기 스키마, 0002 연습 기록 동기화, 0003 사용 횟수, 0004 결제 이벤트, 0005 연결, 0006 숙제,
+                    0007 보안 검토: 연습 기록 다이제스트·감사 prev_hash UNIQUE·comm_mode 봉인·self 학습자 1개)
 ```
 
 콘텐츠: `packages/content/items/listening-core.v0.json`(ㅅ/ㅈ/ㅊ, ㅅ/ㅆ/ㅉ, 모음 3묶음, 문항 47개, 음소·밴드 태그). 엔진 벡터: `packages/content/engine-vectors/`.
@@ -132,7 +138,7 @@ alembic/            마이그레이션(0001 초기 스키마, 0002 연습 기록
 - 문장은 쿼리로 온다. 접근 로그 필터가 요청 대상(쿼리 포함)을 지우므로 로그에 남지 않는다. 로그에는 결과 종류와 지연(ms)만 남는다.
 - 설정: `LIPLAB_SCORER_URL`(기본 `http://127.0.0.1:8100`), `LIPLAB_SCORER_TOKEN`(운영 필수), `LIPLAB_SCORER_TOKEN_FILE`(개발: 채점기가 처음 켜질 때 만드는 `apps/scorer/var/scorer.token`을 읽음), `LIPLAB_SCORER_TIMEOUT_S`(기본 5).
 - 런타임에 `httpx`(이미 requirements.txt에 있음)를 쓴다. `pyproject.toml`의 경고 필터 주석("the app does not use httpx at runtime")은 이제 사실이 아니다. 내 담당 밖 파일이라 고치지 않았다.
-- 이용권 `speaking.precise_scores_per_day`(베이직 5회)는 아직 연결하지 않았다. 하루 사용 횟수를 저장할 곳이 필요하고, 베타 동안은 어차피 전부 열려 있다. 지금 한도는 `speaking.score`(10회, 6초에 1회)·`speaking.score.day`(300회)다.
+- 이용권 `speaking.precise_scores_per_day`(베이직 5회)는 `usage_counts`에 센다. 채점 전에 원자적 UPDATE로 1회를 예약하고, 점수가 나오지 않으면(abstain·오류) 돌려준다(동시 요청으로 한도를 넘지 못함). 요청 한도는 `speaking.score`(10회, 6초에 1회)·`speaking.score.day`(300회)다.
 
 ## 05-architecture와 다른 점 (이유)
 
@@ -150,7 +156,8 @@ alembic/            마이그레이션(0001 초기 스키마, 0002 연습 기록
 
 ## 알려진 문제 (다음에 할 일)
 
-- **스트림 본문 상한**: `EdgeMiddleware`는 선언된 `Content-Length`만 검사한다. 라우트에 `max_body_size`가 없는 경로는 길이를 밝히지 않은(chunked) 본문을 끝까지 받는다. `practice-log`는 라우트 상한이 있고, 말하기는 본문을 끝까지 받은 뒤에 길이를 검사한다. 실제 바이트 수로도 끊는 공통 상한이 미들웨어에 필요하다.
+- **프로세스 1개 전제**: 요청 한도, 채점 게이트, argon2 세마포어, 학습자·계정별 잠금이 프로세스 메모리에 있다. 운영은 프로세스가 둘 이상이면 시작을 거부하지만, 인스턴스(기계) 여러 대는 알아채지 못한다. 늘리려면 Redis 한도와 행 잠금이 먼저다.
+- **늦게 온 옛 연습 세션**: 다이제스트의 숙달은 시작 순서로 접기 때문에, 이미 접힌 세션보다 앞선 듣기 세션이 오면 그 업로드에서 기록 전체를 다시 접는다(작업 스레드, 업로드 한도 안). 체크포인트를 두면 줄일 수 있다.
 - **연습 기록 커서**: UUIDv7 행 id를 받은 순서 커서로 쓴다. 단일 프로세스와 학습자별 잠금 덕분에 순서가 지켜진다. 여러 인스턴스로 늘리면 수신 순번 열이나 DB 시퀀스로 바꿔야 한다.
 - **숙달 판정의 거짓 숙달이 높다.** §5.4 규칙(EWMA ≥ 85, 8문항, 화자 2명)을 그대로 옮겼는데, 탐색 시뮬레이션(시드 0, 2,000명, 60문항, 매 문항 판정)에서
   참 정답률 0.70인 학습자의 59%, 0.60의 20%가 숙달로 판정됐다(§5.8 기준 7% 이하). 신뢰 하한(예: 최근 N문항 Wilson 하한 ≥ 0.85)이나 연속 k회 유지 같은

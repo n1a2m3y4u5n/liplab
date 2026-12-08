@@ -97,7 +97,9 @@ async def privacy_export(ctx: Ctx = Depends(get_ctx)) -> Response:
 async def privacy_delete_account(body: DeleteIn, response: Response, ctx: Ctx = Depends(get_ctx)) -> DeleteOut:
     """Lock now, purge after the grace period (rows deleted, every DEK destroyed). Undo with POST /auth/restore."""
     try:
-        await verify_credentials(ctx, await user_email(ctx, ctx.user), body.password, lock=False)
+        # Counts toward the login lock like any password check (security review M1): a stolen session can't be used
+        # to guess the password through this route.
+        await verify_credentials(ctx, await user_email(ctx, ctx.user), body.password)
     except AppError as exc:
         if exc.code == "INVALID_CREDENTIALS":
             raise AppError(403, "REAUTH_FAILED") from exc

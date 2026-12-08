@@ -1,4 +1,5 @@
 import { api, ApiError } from '../lib/api';
+import { authStore, onSignedOut } from './auth';
 import { createStore } from './store';
 
 /**
@@ -54,7 +55,7 @@ export type SharedSummary = { sessions: number; days: number; minutes: number; f
 export type SharedPhoneme = { state: 'familiar' | 'practicing'; acc: number; trials: number; shaky: boolean };
 export type SharedConfusion = { pos: string; a: string; b: string; ab: number; ba: number; n: number };
 export type SharedSession = {
-  id: string; track: 'listen' | 'lips'; title: string; focus: string; startedAt: number; endedAt: number;
+  id: string; track: 'listen' | 'lips' | 'unit'; title: string; focus: string; startedAt: number; endedAt: number;
   minutes: number; items: number; firstCorrect: number; retests: number; retestOk: number;
 };
 export type SharedView = {
@@ -73,7 +74,15 @@ export type SharedView = {
 // ── device cache ────────────────────────────────────────────────────────────────────────────
 type CachedCode = LinkCode & { learnerId: string };
 type SharingCache = { code: CachedCode | null; counts: { learnerId: string; active: number; pending: number } | null };
-export const sharingStore = createStore<SharingCache>('liplab.sharing.v1', { code: null, counts: null });
+/**
+ * `code` lives in memory only: the server shows a link code once and keeps only its HMAC, so the device must not keep
+ * it either (security review L7a). `counts` (how many people see this learner) is remembered for the 나 screen and
+ * forgotten at sign-out.
+ */
+export const sharingStore = createStore<SharingCache>('liplab.sharing.v1', { code: null, counts: null }, { persist: ['counts'] });
+const forget = () => sharingStore.set({ code: null, counts: null });
+onSignedOut(forget);
+if (!authStore.get().signedIn && sharingStore.get().counts) forget(); // signed out while this module wasn't loaded
 
 const live = (c: { expiresAt: string }, now = Date.now()) => new Date(c.expiresAt).getTime() > now;
 

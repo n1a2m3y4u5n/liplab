@@ -19,6 +19,7 @@ from ..entitlements.models import EntitlementGrant, EntitlementWouldBlock, Usage
 from ..hearing.models import HearingProfile, SoundCheck
 from ..homework.models import Homework
 from ..learners.models import LearnerProfile
+from ..learners.service import comm_mode_of
 from ..practice.service import learner_rows, open_session
 from ..review.models import SrsCard
 from ..sharing.models import CareLink, LinkCode
@@ -66,12 +67,33 @@ async def has_consent(db: AsyncSession, user_id: uuid.UUID, kind: str, learner_i
 _SECRET_COLUMNS = {"password_hash", "token_hash", "csrf_secret", "dek_wrapped", "code_hash"}
 
 
-async def _homework(keys: KeyRing, hw: Homework) -> dict[str, Any]:
+async def _homework(keys: KeyRing, hw: Homework, *, viewer: bool = False) -> dict[str, Any]:
+    """``viewer``: the copy in the giver's export leaves out ``hidden``, the learner's own screen choice, which the API
+    never shows the viewer either (security review L1)."""
     async def opened(column: str) -> str | None:
         blob = getattr(hw, column)
         return None if blob is None else await keys.open(OWNER_LEARNER, hw.learner_id, "homework", column, hw.id, blob)
 
-    return {**_plain(hw), "focus": await opened("focus_enc"), "note": await opened("note_enc")}
+    out = {**_plain(hw), "focus": await opened("focus_enc"), "note": await opened("note_enc")}
+    if viewer:
+        out.pop("hidden", None)
+    return out
+
+
+# A viewer's own export lists their links with what GET /shared shows them and no more (security review L1): while a
+# link is pending, nothing about the learner (no id); the learner's side of the link (their label, a guardian's
+# consent) is never included.
+_VIEWER_LINK_FIELDS = ("id", "role", "status", "scopes", "created_at", "updated_at", "approved_at")
+
+
+def _viewer_link(c: CareLink) -> dict[str, Any]:
+    plain = _plain(c)
+    out = {k: plain.get(k) for k in _VIEWER_LINK_FIELDS}
+    active = c.status == "active"
+    out["learner_id"] = plain["learner_id"] if active else None
+    if not active:
+        out["scopes"], out["approved_at"] = [], None
+    return out
 
 
 def _plain(row: Any, skip: set[str] | None = None) -> dict[str, Any]:
@@ -113,6 +135,7 @@ async def export_user(db: AsyncSession, keys: KeyRing, user: User) -> dict[str, 
         learners_out.append({
             **_plain(learner),
             "display_name": name,
+            "comm_mode": await comm_mode_of(keys, learner),
             "hearing_profiles": profiles,
             "sound_checks": checks,
             "training_sessions": await rows(TrainingSession, TrainingSession.started_at),
@@ -145,9 +168,10 @@ async def export_user(db: AsyncSession, keys: KeyRing, user: User) -> dict[str, 
     # Learners who share with this account (as a therapist or guardian): the link only, never their data.
     viewing = [
         {
-            **_plain(c), "my_name": await keys.open(OWNER_USER, user.id, "care_links", "viewer_name_enc", c.id, c.viewer_name_enc),
-            # homework this account gave through the link: what it wrote, not the learner's progress
-            "homework_given": [await _homework(keys, hw) for hw in (
+            **_viewer_link(c),
+            "my_name": await keys.open(OWNER_USER, user.id, "care_links", "viewer_name_enc", c.id, c.viewer_name_enc),
+            # homework this account gave through the link: what it wrote, not the learner's progress or private choices
+            "homework_given": [await _homework(keys, hw, viewer=True) for hw in (
                 await db.execute(select(Homework).where(Homework.link_id == c.id).order_by(Homework.created_at))
             ).scalars()],
         }

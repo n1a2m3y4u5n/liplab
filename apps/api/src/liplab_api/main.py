@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.routing import APIRoute
 
 from . import __version__
-from .config import DEFAULT_ENV_FILE, Settings
+from .config import Settings
 from .db import make_engine, make_sessionmaker
 from .errors import install_handlers
 from .health import router as health_router
@@ -57,16 +57,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
+    # The app never makes or writes keys itself (security review M2): dev.py does that for local development only.
     settings = settings or Settings()
-    if settings.env == "dev" and settings.missing_secrets():
-        from .devkeys import ensure_dev_env
-
-        ensure_dev_env(DEFAULT_ENV_FILE)
-        settings = Settings()
     settings.validate_runtime()
     security_logging.install()
 
-    docs = settings.env != "prod"  # API docs are closed in production (05 §6.7)
+    docs = settings.env in ("dev", "test")  # API docs are closed in production (05 §6.7)
     app = FastAPI(
         title="LIPLAB API",
         version=__version__,
@@ -90,6 +86,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.audit = AuditWriter(sessionmaker, settings.ip_hmac_key_bytes)
     app.state.session_locks = KeyedLocks()
     app.state.practice_locks = KeyedLocks()  # one practice-log batch at a time per learner
+    app.state.user_locks = KeyedLocks()  # count-then-insert per account: learner profiles, therapist seats
     app.state.speaking_analyzer = analyze
     app.state.content = load_pack(settings.content_dir)
 

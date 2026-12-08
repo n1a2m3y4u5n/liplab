@@ -12,7 +12,8 @@ from ...errors import AppError
 from ...ids import utcnow, uuid7
 from ...security.keyring import OWNER_LEARNER
 from ..learners.models import LearnerProfile
-from ..practice.service import learner_rows, open_session, to_ms
+from ..practice import digest as log_digest_out
+from ..practice.service import log_digest, to_ms
 from ..sharing.derive import kst_date
 from ..sharing.models import CareLink
 from ..sharing.service import effective_scopes, viewer_name
@@ -25,8 +26,10 @@ from .schemas import (
 TABLE = "homework"
 # Open items per link. Not a plan limit (assigning is free, 06 §2.4): a short list a learner can actually do.
 MAX_OPEN_PER_LINK = 12
-# Either scope lets the viewer see counts: 'summary' already shows when and how long; 'sessions' shows what.
-PROGRESS_SCOPES = frozenset({"summary", "sessions"})
+# Counts per target say *what* was practised, so only 'sessions' (which already lists each session's title) shows
+# them. 'summary' alone (when and how long) used to as well, and retargeting one item revealed the learner's practice
+# unit by unit (security review L2).
+PROGRESS_SCOPES = frozenset({"sessions"})
 
 
 def today_kst() -> date:
@@ -55,32 +58,49 @@ def check_dates(start: date, due: date, today: date, *, creating: bool) -> None:
 
 
 # ---- progress --------------------------------------------------------------------------------------------------------
-def progress(hw: Homework, sessions: list[dict[str, Any]], today: date) -> Progress | None:
-    """Sessions on the target between start and due (Korean days); 'this week' = from Monday (or the start) to today."""
+Units = dict[str, dict[str, list[int]]]  # unit -> Korean day (ISO) -> [sessions started that day, latest endedAt]
+
+
+def unit_days(sessions: list[dict[str, Any]]) -> Units:
+    """The per-unit, per-day counts homework progress needs (the log digest keeps the same map up to date)."""
+    out: Units = {}
+    for s in sessions:
+        cell = out.setdefault(s["unit"], {}).setdefault(kst_date(s["startedAt"]).isoformat(), [0, 0])
+        cell[0] += 1
+        cell[1] = max(cell[1], s["endedAt"])
+    return out
+
+
+def progress(hw: Homework, sessions: list[dict[str, Any]] | Units, today: date) -> Progress | None:
+    """Sessions on the target between start and due (Korean days); 'this week' = from Monday (or the start) to today.
+    ``sessions``: decrypted sessions, or their ``unit_days`` map (what the read paths have)."""
     if not targets.countable(hw.target):
         return None
+    units = sessions if isinstance(sessions, dict) else unit_days(sessions)
     week_from = max(today - timedelta(days=today.weekday()), hw.start_on)
     week_to = min(today, hw.due_on)
     total = week = 0
     last: int | None = None
-    for s in sessions:
-        if not targets.matches(hw.target, s["unit"]):
+    for unit, days in units.items():
+        if not targets.matches(hw.target, unit):
             continue
-        day = kst_date(s["startedAt"])
-        if day < hw.start_on or day > hw.due_on:
-            continue
-        total += 1
-        last = max(last or 0, s["endedAt"])
-        if week_from <= day <= week_to:
-            week += 1
+        for iso, (n, ended) in days.items():
+            day = date.fromisoformat(iso)
+            if day < hw.start_on or day > hw.due_on:
+                continue
+            total += n
+            last = max(last or 0, ended)
+            if week_from <= day <= week_to:
+                week += n
     return Progress(this_week=week, total=total, last_at=last)
 
 
-async def learner_sessions(ctx: Ctx, learner_id: uuid.UUID, items: list[Homework]) -> list[dict[str, Any]]:
-    """Decrypts the log only when some item can be counted; only ``unit`` and the times are used."""
+async def learner_sessions(ctx: Ctx, learner_id: uuid.UUID, items: list[Homework]) -> Units:
+    """Per-unit day counts from the learner's log digest (one decryption, security review H3), only when some item can
+    be counted."""
     if not any(targets.countable(h.target) for h in items):
-        return []
-    return [await open_session(ctx.keys, r) for r in await learner_rows(ctx.db, learner_id)]
+        return {}
+    return log_digest_out.units_out(await log_digest(ctx, learner_id))
 
 
 # ---- sealing ---------------------------------------------------------------------------------------------------------
@@ -124,7 +144,7 @@ async def progress_visible(ctx: Ctx, link: CareLink) -> bool:
 async def viewer_out(ctx: Ctx, link: CareLink, items: list[Homework]) -> list[ViewerHomeworkOut]:
     today = today_kst()
     shared = await progress_visible(ctx, link)
-    sessions = await learner_sessions(ctx, link.learner_id, items) if shared else []
+    sessions = await learner_sessions(ctx, link.learner_id, items) if shared else {}
     return [
         ViewerHomeworkOut(**await _base(ctx, hw, today), progress=progress(hw, sessions, today) if shared else None, progress_shared=shared)
         for hw in items

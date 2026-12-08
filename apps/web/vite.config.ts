@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -62,11 +62,41 @@ function devModel(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), devSound(), devModel()],
+/**
+ * BUILD ONLY: a Content-Security-Policy <meta> for the app document (security review L8). The dev server is left alone:
+ * its React refresh preamble is an inline script. Scripts come only from this origin ('wasm-unsafe-eval' lets three.js
+ * decoders compile WebAssembly; no eval); the API is this origin or the absolute VITE_API_BASE; recordings and exports
+ * are blob:. style-src keeps 'unsafe-inline': motion's popLayout inserts a <style> at runtime, and styles cannot run
+ * code. frame-ancestors (clickjacking) and report-uri are ignored in a <meta>: the host must send them as headers.
+ */
+function csp(apiBase: string | undefined): Plugin {
+  const api = apiBase && /^https?:\/\//i.test(apiBase) ? ` ${new URL(apiBase).origin}` : '';
+  const policy = [
+    "default-src 'self'",
+    "script-src 'self' 'wasm-unsafe-eval'",
+    "style-src 'self' 'unsafe-inline'",
+    `connect-src 'self'${api}`,
+    "img-src 'self' data: blob:",
+    "media-src 'self' data: blob:",
+    "font-src 'self' data:",
+    "worker-src 'self'",
+    "manifest-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join('; ');
+  return {
+    name: 'liplab-csp',
+    apply: 'build',
+    transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: policy }, injectTo: 'head-prepend' }],
+  };
+}
+
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), devSound(), devModel(), csp(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_BASE)],
   // DEV ONLY: same-origin /api → the local API (apps/api, `python dev.py`). The API already lives under /api/v1, so no
   // rewrite; Origin and cookies pass through untouched (CSRF checks the page origin, 127.0.0.1:5173).
   server: { host: '127.0.0.1', port: 5173, proxy: { '/api': { target: 'http://127.0.0.1:8000' } } },
   // three.js (lab/avatar only) gets its own vendor chunk with its own size budget (scripts/size-budget.mjs).
   build: { rollupOptions: { output: { manualChunks: (id) => (id.includes('/node_modules/three/') ? 'three' : undefined) } } },
-});
+}));

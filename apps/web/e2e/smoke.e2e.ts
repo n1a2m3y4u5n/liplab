@@ -34,7 +34,7 @@ const ROUTES: [path: string, heading: RegExp][] = [
   ['/onboarding/1', /./],
   ['/check/0', /./],
   ['/start', /./],
-  ['/lab/listen-test', /듣기 확인 키트/],
+  ['/lab/listen-test', /없는 화면/], // research kits exist in development builds only (security review L7c)
   ['/this-does-not-exist', /없는 화면/],
 ];
 

@@ -77,6 +77,16 @@ def test_delete_requires_reauth_then_grace_and_restore(h: Harness, user: User) -
     assert h.sql("SELECT status FROM jobs") == [("cancelled",)]
 
 
+def test_delete_reauth_counts_toward_the_login_lock(h: Harness, user: User) -> None:
+    """Security review M1: a stolen session can't guess the password through DELETE /me without limit."""
+    codes = [user.delete("/me", {"password": f"wrong-password-{k}"}).status_code for k in range(6)]
+    assert codes == [403] * 5 + [429]
+    r = user.delete("/me", {"password": PASSWORD})
+    assert r.status_code == 429 and r.json()["code"] == "ACCOUNT_LOCKED"
+    assert user.get("/auth/session").status_code == 200  # still signed in, nothing deleted
+    assert h.sql("SELECT count(*) FROM jobs")[0][0] == 0
+
+
 def test_purge_job_shreds_keys(h: Harness, user: User) -> None:
     _seed(user)
     keep = User(h)

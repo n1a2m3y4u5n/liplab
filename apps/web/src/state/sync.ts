@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { api, ApiError, type FieldError } from '../lib/api';
 import { authActions, authStore } from './auth';
-import { practiceStore, type Effort, type SessionLog, type TrialLog, type Voice } from './practice';
+import { practiceLog, SYNC_KEY, type Effort, type SessionLog, type TrialLog, type Voice } from './practice';
 import { createStore } from './store';
 
 /**
@@ -18,6 +18,9 @@ import { createStore } from './store';
  * - Sessions the server would refuse (checked here with the same rules) are kept locally and listed in `rejected`.
  * - Bookkeeping lives under its own localStorage key, per learner; practice.ts is never modified except to merge
  *   restored sessions in.
+ * - Owners (docs/security/review-2026-12-09.md H1): every session carries the learner it belongs to (practice.ts tags it
+ *   when it is recorded, restore tags what it brings). The outbox sends a learner only that learner's sessions; records
+ *   made without an account go up only after the person says so (`adoptDeviceSessions`), asked once per session.
  */
 export const BATCH_MAX = 20;
 export const BATCH_MAX_BYTES = 768 * 1024; // server cap 2 MiB
@@ -44,7 +47,7 @@ const SYLLABLES = /^[가-힣]{1,4}$/;
 
 type LearnerSync = { synced: string[]; conflicts: string[]; rejected: string[]; cursor: string | null; lastSyncAt: number | null };
 type SyncDoc = { learners: Record<string, LearnerSync> };
-export const syncStore = createStore<SyncDoc>('liplab.sync.v1', { learners: {} });
+export const syncStore = createStore<SyncDoc>(SYNC_KEY, { learners: {} });
 
 const EMPTY: LearnerSync = { synced: [], conflicts: [], rejected: [], cursor: null, lastSyncAt: null };
 export const learnerSync = (learnerId: string): LearnerSync => syncStore.get().learners[learnerId] ?? EMPTY;
@@ -162,7 +165,7 @@ const target = () => {
   return signedIn && learnerId ? learnerId : null;
 };
 
-/** Sessions still to send, oldest first, and when the next unsettled one becomes ready. */
+/** This learner's sessions still to send, oldest first, and when the next unsettled one becomes ready. */
 function collect(learnerId: string, now: number): { ready: SessionLog[]; wakeAt: number | null; invalid: string[] } {
   const st = learnerSync(learnerId);
   const done = new Set([...st.synced, ...st.conflicts, ...st.rejected]);
@@ -172,8 +175,8 @@ function collect(learnerId: string, now: number): { ready: SessionLog[]; wakeAt:
   const later = (t: number) => {
     wakeAt = wakeAt === null ? t : Math.min(wakeAt, t);
   };
-  for (const s of practiceStore.get().sessions) {
-    if (done.has(s.id)) continue;
+  for (const s of practiceLog.get().sessions) {
+    if (s.learnerId !== learnerId || done.has(s.id)) continue; // never another learner's, never one without an owner
     const until = deferred.get(s.id);
     if (until && until > now) {
       later(until);
@@ -325,7 +328,9 @@ async function run(): Promise<FlushResult> {
 /**
  * Pull the signed-in learner's log from the server and merge it into the device log by id. The device copy always
  * wins; a server copy that differs is recorded as a conflict. `full` re-reads everything (new device); otherwise only
- * what arrived since the last restore.
+ * what arrived since the last restore. Restored sessions are tagged with the learner; a device copy without an owner
+ * that the server already holds for this learner is this learner's (backed up before owner tags) and is tagged too; a
+ * device copy that belongs to another learner stays theirs and counts as a conflict here.
  */
 export async function restore(opts: { full?: boolean } = {}): Promise<{ fetched: number; added: number }> {
   const learnerId = target();
@@ -346,10 +351,22 @@ export async function restore(opts: { full?: boolean } = {}): Promise<{ fetched:
   }
   if (target() !== learnerId) return { fetched: items.length, added: 0 };
 
-  const local = new Map(practiceStore.get().sessions.map((s) => [s.id, s]));
-  const fresh = items.filter((s) => !local.has(s.id));
-  const differ = items.filter((s) => local.has(s.id) && !sameSession(local.get(s.id)!, s)).map((s) => s.id);
-  const same = items.filter((s) => local.has(s.id) && !differ.includes(s.id)).map((s) => s.id);
+  const local = new Map(practiceLog.get().sessions.map((s) => [s.id, s]));
+  const fresh: SessionLog[] = [];
+  const differ: string[] = [];
+  const same: string[] = [];
+  const adopt = new Set<string>();
+  for (const s of items) {
+    const mine = local.get(s.id);
+    if (!mine) {
+      fresh.push({ ...s, learnerId });
+    } else if (mine.learnerId && mine.learnerId !== learnerId) {
+      differ.push(s.id);
+    } else {
+      if (!mine.learnerId) adopt.add(s.id);
+      (sameSession(mine, s) ? same : differ).push(s.id);
+    }
+  }
   // bookkeeping first, so the practice-store change below finds nothing to upload
   updateLearner(learnerId, (st) => ({
     synced: addIds(st.synced, [...fresh.map((s) => s.id), ...same]),
@@ -358,15 +375,86 @@ export async function restore(opts: { full?: boolean } = {}): Promise<{ fetched:
     lastSyncAt: Date.now(),
   }));
   let added = 0;
-  if (fresh.length) {
-    practiceStore.set((st) => {
+  if (fresh.length || adopt.size) {
+    practiceLog.set((st) => {
       const have = new Set(st.sessions.map((s) => s.id));
       const add = fresh.filter((s) => !have.has(s.id));
       added = add.length;
-      return { sessions: [...st.sessions, ...add].sort((a, b) => a.endedAt - b.endedAt || a.startedAt - b.startedAt) };
+      const kept = st.sessions.map((s) => (adopt.has(s.id) && !s.learnerId ? owned(s, learnerId) : s));
+      return { sessions: add.length ? [...kept, ...add].sort((a, b) => a.endedAt - b.endedAt || a.startedAt - b.startedAt) : kept };
     });
   }
   return { fetched: items.length, added };
+}
+
+const owned = (s: SessionLog, learnerId: string): SessionLog => {
+  const out: SessionLog = { ...s, learnerId };
+  delete out.local;
+  return out;
+};
+
+// ── records made without an account; signing out ───────────────────────────────────────────────────────────────────
+/** Records made on this device without an account that nobody has decided about yet (the account screen asks once). */
+export const awaitingChoice = (sessions: readonly SessionLog[]): number => sessions.filter((s) => !s.learnerId && !s.local).length;
+
+/** 올리기: this device's records made without an account become this learner's and go up with the next backup. */
+export function adoptDeviceSessions(learnerId: string): number {
+  let n = 0;
+  practiceLog.set((st) => ({
+    sessions: st.sessions.map((s) => {
+      if (s.learnerId || s.local) return s;
+      n += 1;
+      return owned(s, learnerId);
+    }),
+  }));
+  if (n) void flush();
+  return n;
+}
+
+/** 이 기기에만 두기: they stay on this device, are never uploaded, and are not asked about again. */
+export function keepDeviceSessions(): number {
+  let n = 0;
+  practiceLog.set((st) => ({
+    sessions: st.sessions.map((s) => {
+      if (s.learnerId || s.local) return s;
+      n += 1;
+      return { ...s, local: true as const };
+    }),
+  }));
+  return n;
+}
+
+/**
+ * After a logout from the account screen (M4). `remove`: the account's sessions the server already holds (backed up,
+ * restored, or kept there in another version) leave this device, and so does their bookkeeping (the next sign-in
+ * restores in full); sessions not backed up yet stay, out of sight until that learner signs in again, and then go up.
+ * Otherwise everything stays visible on this device, as before. Records made without an account are never touched.
+ */
+export function forgetAccount(learners: readonly string[], opts: { remove: boolean }): { removed: number; waiting: number } {
+  const ids = new Set(learners);
+  if (!ids.size) return { removed: 0, waiting: 0 };
+  if (!opts.remove) {
+    practiceLog.set((st) => ({ hidden: (st.hidden ?? []).filter((x) => !ids.has(x)) }));
+    return { removed: 0, waiting: 0 };
+  }
+  const onServer = new Set<string>();
+  for (const l of ids) for (const id of [...learnerSync(l).synced, ...learnerSync(l).conflicts]) onServer.add(id);
+  let removed = 0;
+  let waiting = 0;
+  practiceLog.set((st) => ({
+    sessions: st.sessions.filter((s) => {
+      if (!s.learnerId || !ids.has(s.learnerId)) return true;
+      if (onServer.has(s.id)) {
+        removed += 1;
+        return false;
+      }
+      waiting += 1;
+      return true;
+    }),
+    hidden: [...new Set([...(st.hidden ?? []), ...ids])],
+  }));
+  syncStore.set((doc) => ({ learners: Object.fromEntries(Object.entries(doc.learners).filter(([k]) => !ids.has(k))) }));
+  return { removed, waiting };
 }
 
 async function restoreThenFlush(): Promise<void> {
@@ -384,7 +472,7 @@ let stopFn: (() => void) | null = null;
 export function startSync(): () => void {
   if (stopFn) return stopFn;
   const offs: (() => void)[] = [];
-  offs.push(practiceStore.subscribe(() => schedule(DEBOUNCE_MS)));
+  offs.push(practiceLog.subscribe(() => schedule(DEBOUNCE_MS)));
   let current = target();
   offs.push(
     authStore.subscribe(() => {

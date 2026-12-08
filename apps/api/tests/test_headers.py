@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from conftest import Harness, make_settings, new_key
 
+PROD_ORIGINS = {"cors_origins": ["https://app.example.kr"], "same_origins": ["https://api.example.kr"]}
+
 REQUIRED = {
     "strict-transport-security": "max-age=63072000; includeSubDomains",
     "x-content-type-options": "nosniff",
@@ -48,7 +50,7 @@ def test_docs_open_in_dev_closed_in_prod(h: Harness, harness_factory: Harness) -
     docs = h.client.get("/api/v1/docs")
     assert docs.status_code == 200 and "cdn.jsdelivr.net" in docs.headers["content-security-policy"]
     h.stop()
-    prod = make_settings(harness_factory.db_path, env="prod", dev_keys=False, kek_v1=new_key())
+    prod = make_settings(harness_factory.db_path, env="prod", dev_keys=False, kek_v1=new_key(), **PROD_ORIGINS)
     harness_factory.start(prod)
     assert harness_factory.client.get("/api/v1/openapi.json").status_code == 404
     assert harness_factory.client.get("/api/v1/docs").status_code == 404
@@ -60,8 +62,43 @@ def test_prod_refuses_dev_or_placeholder_keys(tmp_path) -> None:
     from liplab_api.main import create_app
 
     with pytest.raises(RuntimeError, match="LIPLAB_DEV_KEYS"):
-        create_app(make_settings(tmp_path / "a.db", env="prod", dev_keys=True))
+        create_app(make_settings(tmp_path / "a.db", env="prod", dev_keys=True, **PROD_ORIGINS))
     with pytest.raises(RuntimeError, match="placeholder"):
-        create_app(make_settings(tmp_path / "a.db", env="prod", kek_v1="change-me-" + "a" * 33))
+        create_app(make_settings(tmp_path / "a.db", env="prod", kek_v1="change-me-" + "a" * 33, **PROD_ORIGINS))
     with pytest.raises(RuntimeError, match="LIPLAB_BIDX_KEY"):
         create_app(make_settings(tmp_path / "a.db", env="test", bidx_key=None))
+
+
+def test_never_quietly_dev(tmp_path, monkeypatch) -> None:
+    """Security review M2: no LIPLAB_ENV means no start (not dev); dev keys only with env=dev; no '*' CORS anywhere;
+    prod only with https origins, no dev payment provider, one process. Nothing writes keys on its own."""
+    import pytest
+
+    from liplab_api.config import Settings
+    from liplab_api.main import create_app
+
+    monkeypatch.delenv("LIPLAB_ENV", raising=False)
+    monkeypatch.delenv("WEB_CONCURRENCY", raising=False)
+    bare = Settings(_env_file=None, database_url=f"sqlite+aiosqlite:///{(tmp_path / 'x.db').as_posix()}",
+                    kek_v1=new_key(), bidx_key=new_key(), ip_hmac_key=new_key())
+    assert bare.env is None
+    with pytest.raises(RuntimeError, match="LIPLAB_ENV must be set"):
+        create_app(bare)
+    assert not list(tmp_path.iterdir())  # no .env, no keys, no database were made
+
+    def refuses(match: str, **over) -> None:
+        with pytest.raises(RuntimeError, match=match):
+            make_settings(tmp_path / "a.db", **over).validate_runtime()
+
+    refuses("LIPLAB_DEV_KEYS", env="test", dev_keys=True)
+    refuses("must list origins", env="dev", cors_origins=["*"])
+    refuses("https://", env="prod", cors_origins=["http://app.example.kr"], same_origins=["https://api.example.kr"])
+    refuses("https://", env="prod", cors_origins=["https://app.example.kr"])  # the default same_origins are http
+    refuses("BILLING_DEV_SECRET", env="prod", billing_dev_secret="x" * 32, **PROD_ORIGINS)
+    refuses("LIPLAB_WORKERS", env="prod", workers=4, **PROD_ORIGINS)
+    monkeypatch.setenv("WEB_CONCURRENCY", "3")
+    refuses("LIPLAB_WORKERS", env="prod", **PROD_ORIGINS)
+    make_settings(tmp_path / "a.db", env="test").validate_runtime()  # tests may run several workers
+    monkeypatch.delenv("WEB_CONCURRENCY")
+    make_settings(tmp_path / "a.db", env="prod", **PROD_ORIGINS).validate_runtime()
+    make_settings(tmp_path / "a.db", env="dev", dev_keys=True).validate_runtime()

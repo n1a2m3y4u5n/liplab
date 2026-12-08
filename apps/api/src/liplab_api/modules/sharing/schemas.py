@@ -123,7 +123,7 @@ class SoundsOut(ApiModel):
 
 class SessionRowOut(ApiModel):
     id: str
-    track: Literal["listen", "lips"]
+    track: Literal["listen", "lips", "unit"]  # practice.derive.track_of: the listening units L4-L7 are "unit"
     title: str
     focus: str
     started_at: int

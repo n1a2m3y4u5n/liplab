@@ -11,6 +11,7 @@ from ...ids import utcnow, uuid7
 from ...security.keyring import OWNER_LEARNER
 from ..adaptive.engine.bands import estimate_band
 from ..learners.models import LearnerProfile
+from ..learners.service import set_comm_mode
 from ..privacy.service import has_consent
 from .models import HearingProfile, SoundCheck
 from .schemas import HEALTH_FIELDS, HearingProfileIn
@@ -72,8 +73,7 @@ async def put_profile(ctx: Ctx, learner: LearnerProfile, body: HearingProfileIn)
     if has_health_values(payload) and not await has_consent(ctx.db, ctx.user.id, "health_data", learner.id):
         raise AppError(403, "CONSENT_REQUIRED", extra={"consent": "health_data", "fields": list(HEALTH_FIELDS)})
     row, band = await write_version(ctx, learner.id, payload)
-    if payload.get("comm") != learner.comm_mode:
-        learner.comm_mode = payload.get("comm")
+    await set_comm_mode(ctx.keys, learner, payload.get("comm"))  # sealed, like the profile it comes from
     return row, payload, band
 
 

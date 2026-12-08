@@ -2,7 +2,7 @@ import type { Browser, BrowserContext, Page, Route } from '@playwright/test';
 import { test, expect } from './fixtures';
 
 /**
- * Homework end to end, in two browsers: a therapist (already linked, with the learner's 연습한 날과 시간 shared) gives
+ * Homework end to end, in two browsers: a therapist (already linked, with the learner's 연습 기록과 정답률 shared) gives
  * practice from /shared/:learnerId; the learner sees it on Home and on /me/links, declines, takes it back, hides it;
  * the therapist edits and removes it. A small stateful fake of apps/api modules/homework answers both; the rules
  * themselves (who may give, what counts, who sees progress) are tested for real in apps/api/tests/test_homework.py.
@@ -46,7 +46,7 @@ async function serve(page: Page, who: 'learner' | 'therapist', db: Db) {
     if (method !== 'GET' && !req.headers()['x-csrf-token']) db.noCsrf.push(`${method} ${path}`);
     const body = () => (req.postDataJSON() ?? {}) as Record<string, unknown>;
     const now = new Date().toISOString();
-    const shared = db.scopes.includes('summary') || db.scopes.includes('sessions');
+    const shared = db.scopes.includes('sessions'); // per-target counts need 'sessions' (security review L2)
     const link = {
       id: LINK, role: 'therapist', status: 'active', scopes: db.scopes, viewerName: '박선영 언어재활사', shownName: '김민수',
       createdAt: now, approvedAt: now, viewerEmailHint: 's•••@example.com',
@@ -130,7 +130,7 @@ async function learnerContext(browser: Browser, viewport: { width: number; heigh
 
 test('homework: the therapist gives L3 → the learner sees it on Home and in links → declines, takes it back, hides → the therapist edits and removes', async ({ browser, page, viewport }) => {
   test.setTimeout(90_000);
-  const db: Db = { scopes: ['summary'], items: [], noCsrf: [], sent: [] };
+  const db: Db = { scopes: ['summary', 'sessions'], items: [], noCsrf: [], sent: [] };
   const learnerCtx = await learnerContext(browser, viewport);
   const learner = await learnerCtx.newPage();
   const therapist = page;
@@ -223,10 +223,10 @@ test('homework: the therapist gives L3 → the learner sees it on Home and in li
   await learnerCtx.close();
 });
 
-test('homework: without 연습한 날과 시간 or 연습 기록, the teacher sees the homework and its state, not the count', async ({ page }) => {
+test('homework: without 연습 기록, the teacher sees the homework and its state, not the count', async ({ page }) => {
   const now = new Date();
   const db: Db = {
-    scopes: ['effort'], noCsrf: [], sent: [],
+    scopes: ['summary', 'effort'], noCsrf: [], sent: [],
     items: [{ id: 'hw-1', target: 'lips:closed', focus: null, perWeek: 2, startOn: iso(now), dueOn: iso(new Date(now.getTime() + 13 * 86_400_000)), note: null, declined: false, hidden: false, createdAt: now.toISOString(), updatedAt: now.toISOString() }],
   };
   await page.addInitScript(() => localStorage.setItem('liplab.auth.v1', JSON.stringify({ signedIn: true, learnerId: null })));

@@ -238,16 +238,17 @@ REVEAL로 끝났거나 입모양 힌트까지 쓴 문항, 저장 문항, 숙제�
 - 세션은 256비트 불투명 토큰이고 DB에는 SHA-256만 둔다. 웹은 `__Host-lp_sid` 쿠키(HttpOnly, Secure, SameSite=Lax), 유휴 7일·절대 30일이다.
 - JWT를 고르지 않은 이유: 로그아웃·연결 해제·삭제를 즉시 반영하고 세션 수를 제한하려면 어차피 서버 상태가 필요하다.
 - 네이티브는 같은 토큰을 Keychain/Keystore에 두고 Bearer로 보낸다(`client=ios|android` 세션만 허용).
-- 계정별 15분 5회 실패면 잠근다(기존 DB 원자 갱신 이식). 패스키는 M9 뒤다.
+- 로그인 잠금은 DB 원자 갱신으로 두 칸을 센다(보안 검토 L5). (계정, 네트워크)는 15분에 5회, 계정 전체는 15분에 50회다. 네트워크는 IPv4 주소 또는 IPv6 /64이고, DB에는 IP 키로 만든 HMAC만 둔다. 계정 삭제 전 비밀번호 재확인도 같은 잠금에 센다(M1). 패스키는 M9 뒤다.
 
 ### 6.2 CSRF
 쿠키 세션의 상태 변경 요청은 `Origin`(또는 `Sec-Fetch-Site`) 확인, 세션 비밀에서 만든 `X-CSRF-Token`, JSON 본문을 모두 요구한다. Bearer 요청은 토큰을 면제한다.
 
 ### 6.3 요청 한도와 동시성
-토큰 버킷, 키는 `범위:주체`(IP·사용자·계정)다. 지금은 메모리 구현이고 다중 인스턴스에서는 Redis 구현으로 바꾼다.
+토큰 버킷, 키는 `범위:주체`(IP·사용자·계정)다. IP 주체는 IPv4 주소 또는 IPv6 /64다(주소를 바꿔 가며 피하지 못하게, 보안 검토 L6). 버킷 맵은 50,000개짜리 LRU라서 요청마다 O(1)이다.
+지금은 프로세스 메모리 구현이다. 그래서 운영(`LIPLAB_ENV=prod`)은 프로세스가 하나일 때만 시작한다. `LIPLAB_WORKERS`나 `WEB_CONCURRENCY`가 1보다 크거나 uvicorn 다중 워커가 감지되면 거부한다(M3). 인스턴스를 늘리려면 Redis 구현이 먼저다.
 ```yaml
 # burst / refill (초깃값). 넘으면 429 + Retry-After
-auth.login:     ip 10 / 1 per 6s;  account 5 fails / 15m → lock
+auth.login:     ip 10 / 1 per 6s;  (account, network) 5 fails / 15m → lock;  account 50 fails / 15m → lock
 auth.signup:    ip 5 / 1 per 12m
 api.read:       user 120 / 2 per s
 api.write:      user 60 / 1 per s    # events:batch = 1
@@ -255,7 +256,14 @@ speaking.score: user 10 / 1 per 6s;  user 300 / day
 privacy.export: user 2 / day
 anon.default:   ip 300 / 5 per s
 ```
-동시성: 사용자당 인증 세션 5개(넘으면 가장 오래된 것 폐기), 학습자당 진행 중 세션 1개(부분 유일 인덱스), 채점 전역 세마포어 = scorer 워커 수(2) + 대기열 8(넘으면 503), uvicorn `--limit-concurrency 200`.
+동시성:
+- 사용자당 인증 세션은 5개다(넘으면 가장 오래된 것을 폐기).
+- 학습자당 진행 중 세션은 1개다(부분 유일 인덱스). 계정당 `self` 학습자도 1개다(부분 유일 인덱스).
+- 채점 전역 세마포어 = scorer 워커 수(2) + 대기열 8이다(넘으면 503). uvicorn은 `--limit-concurrency 200`.
+- 정밀 채점의 하루 횟수는 채점 전에 원자적 UPDATE(`n < 한도`)로 예약하고, 점수가 나오지 않으면 돌려준다(보안 검토 L3).
+- 학습자 프로필 수와 치료사 좌석은 계정별 잠금 안에서 세고 넣는다.
+
+본문 상한(보안 검토 H2): 2MB는 앱 전체에 걸린다. `EdgeMiddleware`가 밝힌 길이(`Content-Length`)와 실제로 받은 바이트(chunked 포함)를 모두 세고, 라우팅·인증·JSON 해석보다 먼저 413을 돌려준다. 녹음(1MB)과 결제 웹훅(64KB)은 라우트에서 같은 방식으로 센다(`read_capped`).
 
 ### 6.4 필드 암호화
 ```
@@ -264,10 +272,25 @@ DEK   학습자별·사용자별 32B, key_ring.dek_wrapped = AES-256-GCM(KEK, DE
 field "v1." + b64(nonce12 | ct | tag16) = AES-256-GCM(DEK, pt, AAD = table|column|row_id)
 index email_bidx = HMAC-SHA256(LIPLAB_BIDX_KEY, normalize(email))
 ```
-청력 프로필 전부(밴드 포함), 소리 체크, 이메일, 이름, 공유 카드, 녹음, 내보내기를 암호화한다. KEK 회전은 DEK만 다시 감싼다. 삭제는 DEK 파기로 끝난다.
+청력 프로필 전부(밴드 포함), 소리 체크, 이메일, 이름, 의사소통 방식(`comm_mode_enc`, 보안 검토 L4), 공유 카드, 녹음, 내보내기를 암호화한다. KEK 회전은 DEK만 다시 감싼다. 삭제는 DEK 파기로 끝난다.
+
+연습 기록에서 파생한 값(보안 검토 H3):
+- 진도, 공유 보기(소리·회차·힘듦), 숙제 진척은 기록 전체를 복호화하지 않는다. 학습자별 다이제스트 하나(`practice_log_digests.payload_enc`, 학습자 DEK)만 연다.
+- 업로드는 같은 트랜잭션에서 새 세션을 요청 본문으로 다이제스트에 접어 넣는다(복호화 없음).
+- 숙달은 `(startedAt, id)` 순서로 접는다. 그래서 늦게 도착한 옛 듣기 세션이 있으면 그 업로드에서 기록 전체를 작업 스레드로 한 번 다시 접는다.
+- 행 수와 최신 행 id가 다이제스트와 다르면 첫 읽기에서 한 번 다시 만든다.
+- 요약(`summary`)은 평문 시각 두 열만 읽는다.
 
 ### 6.5 비밀값·감사 로그
-비밀값은 환경변수로만 받고 운영에서 없거나 개발 값이면 시작을 거부한다. CI와 pre-commit에서 gitleaks를 돌린다. 로그는 토큰·이메일·청력 값을 가린다. 감사 로그는 로그인·잠금, 본인 외 청력 조회, 연결, 내보내기, 삭제, 동의 변경, 키 회전을 `prev_hash` 사슬로 남긴다.
+비밀값은 환경변수로만 받는다. 시작 검사(보안 검토 M2):
+- `LIPLAB_ENV`(dev·test·prod)에는 기본값이 없어서, 빠지면 시작하지 않는다.
+- 앱은 키를 스스로 만들거나 파일에 쓰지 않는다. 개발 키는 `dev.py`가 로컬 SQLite일 때만 `.env`에 만든다.
+- `LIPLAB_DEV_KEYS`는 `LIPLAB_ENV=dev`에서만 허용한다. CORS `*`는 어느 환경에서도 거부한다.
+- 운영에서는 키가 없거나 개발·자리표시자 값일 때, http origin, dev 결제 비밀, 다중 프로세스를 거부한다.
+
+CI와 pre-commit에서 gitleaks를 돌린다. 로그는 토큰·이메일·청력 값을 가린다.
+
+감사 로그는 로그인·잠금, 본인 외 청력 조회, 연결, 내보내기, 삭제, 동의 변경, 키 회전을 `prev_hash` 사슬로 남긴다. `prev_hash`는 UNIQUE라서 여러 프로세스가 써도 사슬이 갈라지지 않는다. 겹치면 머리를 다시 읽고 재시도한다. Postgres는 advisory lock으로 줄을 세운다.
 
 ### 6.6 헤더·업로드
 ```
@@ -276,6 +299,14 @@ CSP: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self';
 HSTS · nosniff · Referrer-Policy: no-referrer · Permissions-Policy: microphone=(self), camera=() · no-store
 ```
 녹음은 16kHz 모노 WAV만, 1MB·15초 상한으로 받고 RIFF 서명을 확인한 뒤 메모리에서 처리하고 버린다.
+
+SPA 문서의 CSP(보안 검토 L8): 빌드할 때만 `<meta>`로 넣는다(`vite.config.ts`의 `csp()`, dev 서버는 React refresh의 인라인 스크립트 때문에 제외). 정책은 다음과 같다.
+```
+default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline';
+connect-src 'self' (+ 절대 주소 VITE_API_BASE의 origin); img-src 'self' data: blob:; media-src 'self' data: blob:;
+font-src 'self' data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'
+```
+`style-src`의 `'unsafe-inline'`은 motion이 실행 중에 넣는 `<style>` 때문이다. `frame-ancestors`와 보고 주소는 meta로 걸리지 않으므로 정적 호스트가 응답 헤더로 보낸다.
 
 ### 6.7 ASVS L2 점검(발췌)
 재설정 토큰 1회용·30분, 계정 열거 방지, 민감 변경 때 재인증, 모든 학습자 경로의 `require_learner`와 IDOR 행렬 시험, Pydantic strict, 정답·점수 서버 재계산, 키 분리, 운영에서 API 문서 닫기, 의존성 감사.
@@ -308,10 +339,39 @@ HSTS · nosniff · Referrer-Policy: no-referrer · Permissions-Policy: microphon
     - 학습자: `GET`·`PATCH /learners/{id}/homework[/{id}]`
   - 숙제
     - `active` 연결의 선생님과 보호자가 낸다. 대상은 커리큘럼 id이고, 집중할 소리와 한마디는 학습자 키로 암호화한다.
-    - 진척은 저장하지 않는다. 동기화된 연습 기록에서 요청마다 센다.
-    - 보는 사람은 `summary`나 `sessions`가 허락됐을 때만 횟수를 본다.
+    - 진척은 따로 저장하지 않는다. 동기화된 연습 기록의 다이제스트(§6.4)에서 요청마다 센다.
+    - 보는 사람은 `sessions`가 허락됐을 때만 횟수를 본다. `summary`만으로는 숙제 대상을 바꿔 가며 무엇을 연습했는지 알아낼 수 있어서 뺐다(보안 검토 L2).
     - 학습자는 하지 않기로 하거나(보는 사람에게 보임) 숨길 수 있다(보이지 않음).
     - 연결이 끊기면 숙제도 CASCADE로 지워진다.
+  - 보는 사람의 내보내기에는 `GET /shared`가 보여 주는 만큼만 담는다(보안 검토 L1). 대기 중인 연결에는 학습자 id가 없고, 준 숙제에는 학습자의 숨김 표시가 없다.
+
+### 6.9 기기의 연습 기록과 계정 (보안 검토 H1·M4·L7)
+- **주인 표시**
+  - 기기의 연습 기록(`SessionLog`)은 주인 학습자를 기기에만 적어 둔다(`learnerId`). 서버로는 보내지 않는다.
+  - 표시가 없으면 계정 없이 한 기록이다. `local: true`는 사람이 "이 기기에만 두기"를 고른 기록이다.
+  - 새 기록은 `practiceActions.record`에서 한 번에 표시한다. 로그인해 학습자가 정해져 있으면 그 학습자이고, 아니면 표시하지 않는다.
+- **보기**
+  - 학습자 L로 로그인했으면 표시 없는 기록과 L의 기록을 보인다.
+  - 로그아웃 상태면 표시 없는 기록과, 숨김 목록에 없는 학습자의 기록을 보인다.
+  - 보호자가 학습자를 바꾸면 보기, 업로드, 새 기록 표시가 함께 바뀐다.
+- **업로드와 복원**
+  - L의 보낼 목록에는 L의 기록만 들어간다. 표시 없는 기록은 받아들여지기 전에는 보내지 않는다.
+  - 복원한 새 기록은 L로 표시한다.
+  - 같은 id의 표시 없는 기기 사본은 L의 것이 되고 `local`이 풀린다. 다른 학습자 M의 사본은 M의 것으로 두고, 그 id를 L의 충돌로 기록한다.
+- **옛 기록**
+  - 주인이 없는 옛 기록(`local`이 아닌 것)이 있으면 '계정과 백업'에서 묻는다("이 기기에 있는 연습 기록을 이 계정에 올릴까요?").
+  - 올리기를 고르면 현재 학습자로 표시하고 올린다. 이 기기에만 두기를 고르면 `local`로 표시하고, 다시 묻지 않는다.
+  - 처음 한 번 하는 이전: 동기화 장부(synced·conflicts·rejected)에 id가 있는 기록은 그 학습자 것으로 정한다. 나머지는 로그인 중이면 현재 학습자 것으로 정하고, 아니면 표시 없이 둔다.
+- **로그아웃**
+  - 계정 화면에서 로그아웃할 때 고른다.
+  - **이 기기에서 지우기**(기본): 그 계정 학습자의 백업된 기록과 충돌 기록, 동기화 장부를 지운다. 아직 백업되지 않은 기록은 숨겨 두었다가, 그 학습자가 있는 계정으로 다시 로그인하면 보이고 올라간다. 계정 없이 한 기록은 건드리지 않는다.
+  - **이 기기에 남겨 두기**: 아무것도 지우지 않는다.
+  - 401이나 만료처럼 묻지 않고 로그아웃되면 기록을 그대로 둔다.
+  - 어떤 로그아웃이든 숙제 캐시와 공유 개수 캐시는 지운다.
+- **그 밖의 기기 데이터**
+  - 연결 코드는 메모리에만 둔다(L7a).
+  - '내 데이터 지우기'는 `liplab.*` localStorage와 IndexedDB `liplab-lab-listen`을 지운다(L7b).
+  - `/lab/*` 연구 키트는 DEV 빌드에만 있다(L7c).
 
 ## 7. ML 서빙
 - **D-GOP:** `apps/scorer`가 int8 정렬기·채점기(각 339MB)를 올리고 127.0.0.1에서 내부 토큰으로만 받는다. API와 프로세스를 나눠 메모리와 장애를 격리한다. 운영 기준은 CPU int8이고 GPU는 학습·평가에만 쓴다. 보정이 런타임에 묶여 있어 경로가 다르면 점수가 달라진다.

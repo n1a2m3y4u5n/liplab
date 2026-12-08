@@ -119,7 +119,7 @@ describe('flush', () => {
     const r = await sync.flush();
     expect(r).toMatchObject({ created: 1, conflict: 1 });
     expect(sync.learnerSync(L1)).toMatchObject({ conflicts: ['s1'], synced: ['s2'] });
-    expect(practice.practiceStore.get().sessions.find((s) => s.id === 's1')).toEqual(mine);
+    expect(practice.practiceStore.get().sessions.find((s) => s.id === 's1')).toEqual({ ...mine, learnerId: L1 }); // + its owner tag (device only)
     await sync.flush();
     expect(server.posts).toHaveLength(1);
   });
@@ -239,7 +239,7 @@ describe('restore', () => {
     const local = practice.practiceStore.get().sessions;
     expect(local.map((s) => s.id)).toEqual(['s1', 's5', 's7', 's9']);
     expect(local.find((s) => s.id === 's7')!.effort).toBe(5);
-    expect(local.find((s) => s.id === 's1')).toEqual(S(1)); // snr: null on the wire → absent locally
+    expect(local.find((s) => s.id === 's1')).toEqual({ ...S(1), learnerId: L1 }); // snr: null on the wire → absent locally; tagged
     expect(local.find((s) => s.id === 's1')!.trials[0]).not.toHaveProperty('snr');
     expect(sync.learnerSync(L1)).toMatchObject({ conflicts: ['s7'], cursor: '4' });
     expect(sync.learnerSync(L1).synced.sort()).toEqual(['s1', 's5', 's9']);

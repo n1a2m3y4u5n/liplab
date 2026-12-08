@@ -8,9 +8,11 @@ import { PageHead } from '../../components/ui/PageHead';
 import { Segmented } from '../../components/ui/Segmented';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { ApiError } from '../../lib/api';
-import { useAuth } from '../../state/auth';
+import { accountLearners, useAuth } from '../../state/auth';
 import { usePractice } from '../../state/practice';
-import { flush, learnerSync, syncStore, useSyncStatus, type SyncStatus } from '../../state/sync';
+import {
+  adoptDeviceSessions, awaitingChoice, flush, forgetAccount, keepDeviceSessions, learnerSync, syncStore, useSyncStatus, type SyncStatus,
+} from '../../state/sync';
 import m from './me.module.css';
 import css from './Account.module.css';
 
@@ -71,8 +73,46 @@ function Route({ linked, moving, pending }: { linked: boolean; moving: boolean; 
   );
 }
 
+/**
+ * Records made on this device before signing in are not the account's until the person says so (security review H1):
+ * the device may be shared, so nothing goes up on its own. Asked once; either answer settles every such record.
+ */
+function DeviceRecords({ learnerId }: { learnerId: string }) {
+  const calm = useCalm();
+  const count = usePractice((s) => awaitingChoice(s.sessions));
+  if (!count) return null;
+  return (
+    <motion.section className={`${m.panel} ${m.panelPad} ${css.ask}`} aria-labelledby="acc-device" {...enter(1, calm)}>
+      <div className={css.askText}>
+        <h2 id="acc-device" className={css.line}>이 기기에 있는 연습 기록을 이 계정에 올릴까요?</h2>
+        <p className={m.note}>
+          로그인하기 전에 한 연습 <span className="mono">{count}</span>회가 이 기기에 있어요. 내 기록이 아니라면 이 기기에만 두세요.
+        </p>
+      </div>
+      <div className={css.actions}>
+        <Button variant="primary" size="md" onClick={() => adoptDeviceSessions(learnerId)}>올리기</Button>
+        <Button variant="quiet" size="md" onClick={() => keepDeviceSessions()}>이 기기에만 두기</Button>
+      </div>
+    </motion.section>
+  );
+}
+
+type AfterLogout = 'remove' | 'keep';
+
+/** One radio row of the logout choice: ink, not the action colour (only the screen's main button is iris). */
+function Choice({ name, value, on, onPick, title, hint }: { name: string; value: AfterLogout; on: boolean; onPick: (v: AfterLogout) => void; title: string; hint: string }) {
+  return (
+    <label className={css.choice} data-on={on || undefined}>
+      <input type="radio" name={name} value={value} checked={on} onChange={() => onPick(value)} className="visually-hidden" />
+      <span className={css.dot} aria-hidden />
+      <span className={css.choiceText}><b>{title}</b><small>{hint}</small></span>
+    </label>
+  );
+}
+
 function SignedIn() {
   const calm = useCalm();
+  const uid = useId();
   const { learnerId, logout } = useAuth();
   const status = useSyncStatus();
   const sessions = usePractice((s) => s.sessions.length);
@@ -80,6 +120,7 @@ function SignedIn() {
   const ls = learnerId ? learnerSync(learnerId) : null;
   const backed = ls?.synced.length ?? 0;
   const [asking, setAsking] = useState(false);
+  const [after, setAfter] = useState<AfterLogout>('remove');
   const [busy, setBusy] = useState(false);
   const line = statusLine(status);
 
@@ -88,8 +129,17 @@ function SignedIn() {
     try { await flush(); } finally { setBusy(false); }
   };
 
+  /** M4: the account's records leave a shared device unless the person keeps them. Read the account first: logout forgets it. */
+  const signOut = async () => {
+    const learners = accountLearners();
+    setAsking(false);
+    await logout();
+    forgetAccount(learners, { remove: after === 'remove' });
+  };
+
   return (
     <>
+      {learnerId && <DeviceRecords learnerId={learnerId} />}
       <motion.section className={`${m.panel} ${m.panelPad} ${css.status}`} aria-labelledby="acc-status" {...enter(1, calm)}>
         <h2 id="acc-status" className="visually-hidden">백업 상태</h2>
         <Route linked moving={status.state === 'syncing'} pending={status.pending} />
@@ -115,11 +165,27 @@ function SignedIn() {
 
       <motion.section className={m.section} aria-labelledby="acc-out" {...enter(2, calm)}>
         <h2 id="acc-out" className={css.h2}>이 기기에서 로그아웃</h2>
-        <p className={m.note}>로그아웃해도 이 기기의 연습 기록은 그대로 남아요. 다시 로그인하면 이어서 백업해요.</p>
+        <p className={m.note}>로그아웃할 때 이 계정의 연습 기록을 이 기기에 남길지 고를 수 있어요. 받은 숙제는 이 기기에서 지워요.</p>
         {asking ? (
-          <Confirm label="로그아웃 확인" confirmLabel="로그아웃" onConfirm={() => { setAsking(false); void logout(); }} onCancel={() => setAsking(false)}>
+          <Confirm label="로그아웃 확인" confirmLabel="로그아웃" onConfirm={() => void signOut()} onCancel={() => setAsking(false)}>
             <b>이 기기에서 로그아웃할까요?</b>
-            {status.pending > 0 && <p>아직 백업하지 못한 기록 <span className="mono">{status.pending}</span>개는 이 기기에만 남아요.</p>}
+            <fieldset className={css.choices}>
+              <legend className="visually-hidden">이 계정의 연습 기록</legend>
+              <Choice
+                name={`${uid}-after`} value="remove" on={after === 'remove'} onPick={setAfter}
+                title="이 기기에서 지우기" hint="백업된 기록을 이 기기에서 지워요. 다시 로그인하면 돌아와요."
+              />
+              <Choice
+                name={`${uid}-after`} value="keep" on={after === 'keep'} onPick={setAfter}
+                title="이 기기에 남겨 두기" hint="이 기기를 쓰는 다른 사람도 기록을 볼 수 있어요."
+              />
+            </fieldset>
+            {status.pending > 0 && (
+              <p className={m.note}>
+                아직 백업하지 못한 기록 <span className="mono">{status.pending}</span>개는{' '}
+                {after === 'remove' ? '이 기기에 숨겨 두었다가 다시 로그인하면 백업해요.' : '이 기기에만 남아요.'}
+              </p>
+            )}
           </Confirm>
         ) : (
           <div><Button variant="quiet" size="md" onClick={() => setAsking(true)}>로그아웃</Button></div>

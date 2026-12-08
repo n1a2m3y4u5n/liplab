@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import base64
 import binascii
+import multiprocessing
+import os
 from pathlib import Path
 from typing import Literal
 
@@ -16,7 +18,7 @@ API_ROOT = Path(__file__).resolve().parents[2]  # apps/api
 REPO_ROOT = API_ROOT.parents[1]
 DEFAULT_ENV_FILE = API_ROOT / ".env"
 PLACEHOLDER_MARKERS = ("change-me", "placeholder", "replace-me")
-MAX_BODY_BYTES = 2 * 1024 * 1024  # declared length: EdgeMiddleware; streamed bytes: route max_body_size where set
+MAX_BODY_BYTES = 2 * 1024 * 1024  # app-wide, declared or streamed (EdgeMiddleware); some routes cap lower
 
 
 class RateRule(BaseModel):
@@ -60,7 +62,9 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    env: Literal["dev", "test", "prod"] = "dev"
+    # No default (security review M2): a deploy that forgets LIPLAB_ENV must not quietly run as dev. validate_runtime
+    # refuses to start without it; dev tooling (dev.py) writes LIPLAB_ENV=dev into the gitignored .env.
+    env: Literal["dev", "test", "prod"] | None = None
     database_url: str = Field(default_factory=_default_db_url)
 
     # Field encryption (§6.4). KEKs are 32 bytes, base64url. Up to four versions can be loaded at once for rotation.
@@ -71,7 +75,7 @@ class Settings(BaseSettings):
     kek_v4: SecretStr | None = None
     bidx_key: SecretStr | None = None  # HMAC key for the email blind index
     ip_hmac_key: SecretStr | None = None  # HMAC key for audit-log IPs
-    dev_keys: bool = False  # set by dev tooling when it generated the keys; refused in prod
+    dev_keys: bool = False  # set by dev tooling when it generated the keys; allowed only with LIPLAB_ENV=dev
 
     # HTTP
     cors_origins: list[str] = ["http://127.0.0.1:5173", "http://localhost:5173"]
@@ -84,7 +88,8 @@ class Settings(BaseSettings):
     session_idle_days: int = 7
     session_absolute_days: int = 30
     max_sessions_per_user: int = 5
-    login_lock_attempts: int = 5
+    login_lock_attempts: int = 5  # per account and network (IPv4 address or IPv6 /64)
+    login_lock_account_attempts: int = 50  # per account from anywhere: the backstop against spread-out guessing
     login_lock_window_s: int = 900
 
     # argon2id (§6.1: m=19MiB, t=2, p=1, four hashes at once)
@@ -97,9 +102,13 @@ class Settings(BaseSettings):
     rate_limits: dict[str, RateRule] = Field(default_factory=lambda: dict(DEFAULT_RATE_RULES))
     scorer_workers: int = 2
     scorer_queue: int = 8
+    # How many API processes this deployment runs (uvicorn/gunicorn workers). Limits, the scoring gate, the argon2
+    # semaphore and per-learner locks live in process memory, so production refuses more than one (security review M3)
+    # until a shared backend exists. WEB_CONCURRENCY (what uvicorn and gunicorn read) counts too.
+    workers: int = 1
 
     # Product
-    # Dev/test payment provider (HMAC-signed JSON webhooks). Ignored when env == 'prod'.
+    # Dev/test payment provider (HMAC-signed JSON webhooks). Only with env dev/test; prod refuses to start with it.
     billing_dev_secret: SecretStr | None = None
     beta_all_free: bool = True  # seeds the DB feature flag on first start (06-monetization §6.2)
     content_dir: Path = REPO_ROOT / "packages" / "content"
@@ -150,18 +159,46 @@ class Settings(BaseSettings):
                 problems.append(f"{name} (malformed)")
         return problems
 
+    def process_count(self) -> int:
+        """The larger of LIPLAB_WORKERS and WEB_CONCURRENCY; 2 when this already is a multiprocessing worker."""
+        declared = [self.workers]
+        raw = os.environ.get("WEB_CONCURRENCY", "").strip()
+        if raw.isdigit():
+            declared.append(int(raw))
+        if multiprocessing.parent_process() is not None:  # uvicorn --workers N (N > 1) or --reload spawns children
+            declared.append(2)
+        return max(declared)
+
     def validate_runtime(self) -> None:
-        """Refuse to start without keys; in prod also refuse dev or placeholder keys (§6.5)."""
+        """Refuse to start on settings that would quietly weaken the defences (§6.5, security review M2/M3).
+
+        Every env: keys present and well-formed; LIPLAB_ENV set explicitly; no ``*`` CORS origin (with credentials
+        Starlette would reflect any origin); dev keys only with LIPLAB_ENV=dev.
+        prod: no placeholder keys, Secure cookies, https origins only, no dev payment provider, one process."""
         problems = self.missing_secrets()
+        if self.env is None:
+            problems.append("LIPLAB_ENV must be set to dev, test or prod")
+        if self.dev_keys and self.env != "dev":
+            problems.append("LIPLAB_DEV_KEYS is only allowed with LIPLAB_ENV=dev")
+        if any(o.strip() == "*" for o in self.cors_origins):
+            problems.append("LIPLAB_CORS_ORIGINS must list origins, not '*'")
         if self.env == "prod":
-            if self.dev_keys:
-                problems.append("LIPLAB_DEV_KEYS must be false in prod")
             for name in ("kek_v1", "kek_v2", "kek_v3", "kek_v4", "bidx_key", "ip_hmac_key"):
                 secret = getattr(self, name)
                 if secret is not None and any(m in secret.get_secret_value().lower() for m in PLACEHOLDER_MARKERS):
                     problems.append(f"LIPLAB_{name.upper()} is a placeholder")
             if not self.cookie_secure:
                 problems.append("LIPLAB_COOKIE_SECURE must be true in prod")
+            insecure = [o for o in (*self.cors_origins, *self.same_origins) if not o.strip().lower().startswith("https://")]
+            if insecure:
+                problems.append("LIPLAB_CORS_ORIGINS and LIPLAB_SAME_ORIGINS must be https:// origins in prod")
+            if self.billing_dev_secret is not None and self.billing_dev_secret.get_secret_value():
+                problems.append("LIPLAB_BILLING_DEV_SECRET must not be set in prod")
+            if self.process_count() > 1:
+                problems.append(
+                    "LIPLAB_WORKERS / WEB_CONCURRENCY must be 1 in prod: rate limits, locks and the scoring gate are "
+                    "in process memory (run one process per instance, and one instance, until a shared backend exists)"
+                )
         if problems:
             raise RuntimeError("LIPLAB API cannot start; fix these settings: " + ", ".join(problems))
 

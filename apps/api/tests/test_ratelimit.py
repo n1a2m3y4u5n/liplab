@@ -5,7 +5,7 @@ import asyncio
 
 import pytest
 
-from conftest import PASSWORD, Harness, User
+from conftest import ORIGIN, PASSWORD, Harness, User
 from liplab_api.config import RateRule
 from liplab_api.errors import AppError
 from liplab_api.security.concurrency import ScoringGate
@@ -50,10 +50,42 @@ def test_account_lock_after_five_failures(h: Harness, user: User) -> None:
     assert codes == [401] * 5 + [429]
     r = other.login()  # even the right password waits out the window
     assert r.status_code == 429 and r.json()["code"] == "ACCOUNT_LOCKED" and int(r.headers["Retry-After"]) > 800
-    assert h.exec("DELETE FROM login_attempts") == 1
+    assert h.exec("DELETE FROM login_attempts") == 2  # one counter for (account, network), one for the account
     assert other.login().status_code == 200
     rows = h.sql("SELECT action, outcome FROM audit_log")
     assert ("auth.lock", "denied") in rows and rows.count(("auth.login", "fail")) == 5
+
+
+def _login_from(u: User, ip: str, password: str = PASSWORD):
+    u.token = None
+    return u._take(u.request("POST", "/auth/login", json={"email": u.email, "password": password, "client": u.kind},
+                             headers={"X-Real-IP": ip}))
+
+
+def test_a_stranger_locks_only_their_own_network(harness_factory: Harness) -> None:
+    """Security review L5: five wrong passwords from one network lock that network out of the account, not the owner
+    on another network. IPv6 counts per /64, so rotating addresses inside one doesn't buy more guesses."""
+    h = harness_factory
+    h.start(trusted_ip_header="X-Real-IP")
+    owner = User(h)
+    assert owner.signup().status_code == 201
+    stranger = User(h, email=owner.email)
+    codes = [_login_from(stranger, f"2001:db8:5:7::{k:x}", "wrong-password-xyz").status_code for k in range(6)]
+    assert codes == [401] * 5 + [429]
+    assert _login_from(stranger, "2001:db8:5:7::99").json()["code"] == "ACCOUNT_LOCKED"  # even with the right password
+    assert _login_from(User(h, email=owner.email), "198.51.100.20").status_code == 200  # the owner, elsewhere
+
+
+def test_the_account_backstop_still_stops_spread_out_guessing(harness_factory: Harness) -> None:
+    h = harness_factory
+    h.start(trusted_ip_header="X-Real-IP", login_lock_account_attempts=8)
+    owner = User(h)
+    assert owner.signup().status_code == 201
+    guesser = User(h, email=owner.email)
+    codes = [_login_from(guesser, f"203.0.113.{k}", "wrong-password-xyz").status_code for k in range(9)]
+    assert codes == [401] * 8 + [429]
+    r = _login_from(User(h, email=owner.email), "198.51.100.20")
+    assert r.status_code == 429 and r.json()["code"] == "ACCOUNT_LOCKED"
 
 
 def test_successful_login_clears_counter(h: Harness, user: User) -> None:
@@ -87,6 +119,39 @@ def test_anonymous_ip_limit_at_the_edge(harness_factory: Harness) -> None:
 def test_body_cap(h: Harness, user: User) -> None:
     big = b"x" * (h.settings.max_body_bytes + 1)
     r = user.request("POST", "/learners", content=big, headers={"Content-Type": "application/json"})
+    assert r.status_code == 413 and r.json()["code"] == "PAYLOAD_TOO_LARGE"
+
+
+def _chunks(size: int, step: int = 64 * 1024):
+    sent = 0
+    while sent < size:
+        n = min(step, size - sent)
+        sent += n
+        yield b"{" + b" " * (n - 1) if sent == n else b" " * n
+
+
+def test_chunked_body_is_capped_before_auth_and_json(h: Harness) -> None:
+    """Security review H2: a body without Content-Length is counted as it arrives, app-wide, before the route parses
+    JSON or checks credentials (anonymous /auth/login here), and refused at the cap with the usual problem body."""
+    big = h.settings.max_body_bytes + 512 * 1024
+    r = h.client.post("/api/v1/auth/login", content=_chunks(big), headers={"Content-Type": "application/json", "Origin": ORIGIN})
+    assert "content-length" not in r.request.headers
+    assert r.status_code == 413 and r.json()["code"] == "PAYLOAD_TOO_LARGE"
+    assert r.headers["x-request-id"] and r.headers["x-content-type-options"] == "nosniff"  # edge headers still on it
+    # A small chunked body still works normally (validation, not a cap).
+    r = h.client.post("/api/v1/auth/login", content=iter([b'{"email": 1}']),
+                      headers={"Content-Type": "application/json", "Origin": ORIGIN})
+    assert r.status_code == 422
+
+
+def test_route_caps_below_the_app_cap_count_chunked_bodies_too(h: Harness, user: User) -> None:
+    lid = user.learner_id()
+    phone = User(h, email=user.email, client_kind="ios")
+    phone.login()
+    audio = b"RIFF" + b"\x00" * (1024 * 1024 + 10)  # speaking audio is capped at 1 MiB, under the 2 MiB app cap
+    parts = iter([audio[k:k + 65536] for k in range(0, len(audio), 65536)])
+    r = phone.request("POST", f"/learners/{lid}/speaking/check", content=parts, headers={"Content-Type": "audio/wav"})
+    assert "content-length" not in r.request.headers
     assert r.status_code == 413 and r.json()["code"] == "PAYLOAD_TOO_LARGE"
 
 

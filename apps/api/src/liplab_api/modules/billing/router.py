@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, Request
 
 from ...deps import Ctx, get_anon_ctx, get_ctx, user_rate_limit
 from ...errors import AppError
+from ...security.edge import read_capped
 from ...schemas import ApiModel
 from ..entitlements.service import BETA_FLAG, get_flag
 from .catalog import SKUS
@@ -83,12 +84,7 @@ async def webhook(provider: str, request: Request, ctx: Ctx = Depends(get_anon_c
     p = providers_for(ctx.settings).get(provider)
     if p is None:
         raise AppError(404, "NOT_FOUND")
-    declared = request.headers.get("content-length")
-    if declared and declared.isdigit() and int(declared) > MAX_WEBHOOK_BYTES:
-        raise AppError(413, "PAYLOAD_TOO_LARGE")
-    body = await request.body()
-    if len(body) > MAX_WEBHOOK_BYTES:
-        raise AppError(413, "PAYLOAD_TOO_LARGE")
+    body = await read_capped(request, MAX_WEBHOOK_BYTES)  # declared or chunked
     events = p.handle_event(body, {k.lower(): v for k, v in request.headers.items()})
     outcomes = await apply_events(ctx.db, p.name, events)
     return WebhookOut(received=len(events), outcomes=outcomes)

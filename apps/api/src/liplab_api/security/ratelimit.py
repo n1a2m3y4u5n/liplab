@@ -1,13 +1,21 @@
 """In-memory token buckets keyed by ``scope:subject`` (05-architecture §6.3).
 
-Single-process only: with several instances each one counts separately. Swap ``TokenBucketLimiter`` for a Redis
-implementation with the same ``hit`` signature when scaling out.
+Single-process only: with several instances each one counts separately (``Settings.validate_runtime`` refuses a
+multi-worker production start without a shared backend). Swap ``TokenBucketLimiter`` for a Redis implementation with
+the same ``hit`` signature when scaling out.
+
+The map is bounded: past ``MAX_KEYS`` the least recently used bucket is dropped in O(1) (security review L6: the old
+full sweep ran under the lock on every request once 50 000 un-refilled keys piled up). Dropping a bucket only forgets a
+limit, it never blocks anyone; to reset their own bucket a client would need ``MAX_KEYS`` fresh subjects, and IPv6
+subjects are whole /64s (``ip_subject``).
 """
 from __future__ import annotations
 
+import ipaddress
 import math
 import threading
 import time
+from collections import OrderedDict
 from collections.abc import Callable
 
 from fastapi import Request
@@ -22,7 +30,7 @@ class TokenBucketLimiter:
     def __init__(self, rules: dict[str, RateRule], clock: Callable[[], float] = time.monotonic) -> None:
         self.rules = rules
         self.clock = clock
-        self._buckets: dict[str, tuple[float, float]] = {}  # key -> (tokens, last_ts)
+        self._buckets: OrderedDict[str, tuple[float, float]] = OrderedDict()  # key -> (tokens, last_ts), LRU order
         self._lock = threading.Lock()
 
     def hit(self, scope: str, subject: str, cost: float = 1.0) -> tuple[bool, float]:
@@ -42,19 +50,10 @@ class TokenBucketLimiter:
                 self._buckets[key] = (tokens, now)
                 allowed = False
                 retry = (cost - tokens) / rule.per_sec if rule.per_sec > 0 else 3600.0
-            if len(self._buckets) > MAX_KEYS:
-                self._sweep(now)
+            self._buckets.move_to_end(key)
+            while len(self._buckets) > MAX_KEYS:
+                self._buckets.popitem(last=False)
         return allowed, retry
-
-    def _sweep(self, now: float) -> None:
-        # Drop buckets that have refilled completely; they carry no state.
-        full = []
-        for k, (tokens, last) in self._buckets.items():
-            rule = self.rules.get(k.split(":", 1)[0])  # scopes never contain ':'; subjects (IPv6) may
-            if rule is None or tokens + (now - last) * rule.per_sec >= rule.burst:
-                full.append(k)
-        for k in full:
-            self._buckets.pop(k, None)
 
     def check(self, scope: str, subject: str, cost: float = 1.0) -> None:
         allowed, retry = self.hit(scope, subject, cost)
@@ -71,11 +70,25 @@ def client_ip(request: Request, settings: Settings) -> str:
     return request.client.host if request.client else "unknown"
 
 
+def ip_subject(ip: str) -> str:
+    """The subject an IP is limited as: an IPv4 address, or the whole IPv6 /64 (one home or one VM gets a /64 and can
+    rotate through it at will). IPv4-mapped IPv6 counts as the IPv4 address. Anything unparsable is used as is."""
+    try:
+        addr = ipaddress.ip_address(ip.strip().split("%", 1)[0])
+    except ValueError:
+        return ip[:64]
+    if isinstance(addr, ipaddress.IPv6Address):
+        if addr.ipv4_mapped is not None:
+            return str(addr.ipv4_mapped)
+        return str(ipaddress.IPv6Network((addr, 64), strict=False))
+    return str(addr)
+
+
 def ip_limit(scope: str) -> Callable:
     """Dependency: per-IP bucket for ``scope`` (used before authentication, e.g. auth.login)."""
 
     async def _dep(request: Request) -> None:
         settings: Settings = request.app.state.settings
-        request.app.state.limiter.check(scope, client_ip(request, settings))
+        request.app.state.limiter.check(scope, ip_subject(client_ip(request, settings)))
 
     return _dep
