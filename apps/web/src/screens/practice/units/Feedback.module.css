@@ -82,3 +82,40 @@
   font-style: normal; padding: 1px 8px; border-radius: var(--r-full); margin-left: 4px;
   font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink-3);
 }
+
+/* L0 무슨 소리: what each of the two sounds is like, in words */
+.cues { margin: 0; display: grid; gap: var(--s-1); }
+.cues > div { display: grid; grid-template-columns: minmax(5.5em, auto) 1fr; gap: var(--s-3); align-items: baseline; }
+.cues dt { font-weight: var(--fw-bold); font-size: var(--fs-md); }
+.cues dd { margin: 0; font-size: var(--fs-md); color: var(--ink-2); line-height: 1.5; word-break: keep-all; }
+@media (max-width: 599px) { .cues > div { grid-template-columns: 1fr; gap: 0; } }
+
+/* L1 높낮이: the measured pitch line, the 말끝 drawn heavier; ink only (the band colours mean frequency) */
+.pitch { width: 100%; height: 56px; display: block; overflow: visible; }
+.pitchMid { stroke: var(--hairline-strong); stroke-width: 1; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
+.pitchLine { fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.pitchEnd { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+
+/* Ling-6: where the sound sits, low to high, on a log axis (125 Hz – 8 kHz) */
+.ruler { margin: 0; display: grid; gap: 6px; padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--surface); box-shadow: 0 0 0 1px var(--hairline); }
+.ruler figcaption { display: flex; justify-content: space-between; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-2); }
+.rulerTrack { position: relative; height: 64px; border-bottom: 1px solid var(--hairline-strong); }
+.rulerBand {
+  position: absolute; top: 6px; height: 24px; min-width: 28px; display: grid; place-items: center; border-radius: 6px;
+  background: var(--iris-tint); color: var(--iris-ink); box-shadow: inset 0 0 0 1.5px var(--iris);
+}
+.rulerBand[data-row='1'] { top: 34px; box-shadow: inset 0 0 0 1.5px var(--ink-3); background: var(--paper-2); color: var(--ink-2); }
+.rulerBand[data-band='mid'][data-row='0'] { background: var(--saffron-tint); color: var(--saffron-ink); box-shadow: inset 0 0 0 1.5px var(--saffron); }
+.rulerBand[data-band='low'][data-row='0'] { background: var(--coral-tint); color: var(--coral-ink); box-shadow: inset 0 0 0 1.5px var(--coral); }
+.rulerBand b { font-size: var(--fs-sm); font-weight: var(--fw-bold); line-height: 1; }
+.rulerTicks { position: relative; height: 1.2em; font-size: var(--fs-xs); color: var(--ink-2); font-family: var(--font-mono); }
+.rulerTicks span { position: absolute; transform: translateX(-50%); }
+.rulerTicks span:last-child { transform: translateX(-100%); }
+
+/* stacked compare cards: the tag over the name, the shape under it (long names, pitch lines) */
+.cmp[data-stack] { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 2px; }
+.cmp[data-stack] .cmpTag { grid-row: 1; justify-self: start; }
+.cmp[data-stack] .cmpWord { font-size: var(--fs-xl); line-height: 1.25; word-break: keep-all; }
+.cmp[data-stack] > :last-child { margin-top: var(--s-2); }
+@media (max-width: 599px) { .compare[data-rows] { grid-template-columns: minmax(0, 1fr); } }
+.rulerTicks span { white-space: nowrap; }

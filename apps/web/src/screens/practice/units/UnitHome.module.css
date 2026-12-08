@@ -36,6 +36,12 @@
 .sampleNum { font-size: var(--fs-2xl); font-weight: var(--fw-bold); letter-spacing: -0.01em; }
 .sampleNum :global(.mono) { font-weight: 600; }
 .sampleChips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sampleSteps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--fs-md); color: var(--ink-2); }
+.sampleSteps b { font-size: var(--fs-lg); font-weight: 600; color: var(--ink); }
+.sampleSteps svg { color: var(--ink-3); }
+.samplePitch { display: grid; gap: 4px; font-size: var(--fs-xl); font-weight: var(--fw-bold); letter-spacing: -0.01em; }
+.samplePitch > span { display: inline-flex; align-items: center; gap: var(--s-2); }
+.tail { width: 40px; height: 18px; fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
 .sampleChips > span {
   display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: var(--r-full);
   font-size: var(--fs-sm); font-weight: var(--fw-semibold); background: var(--retry); color: var(--ink);

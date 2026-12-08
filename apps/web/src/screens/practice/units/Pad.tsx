@@ -25,11 +25,19 @@ type Props = {
   /** the stretch to mark on the waveform (keyword / number), as fractions of the clip */
   mark?: { from: number; to: number } | null;
   label: string;
+  /** keep the sound's shape hidden (counting, length, 있음·없음 would be read off it): the bars show time only */
+  conceal?: boolean;
+  /** what made the sound, when it isn't a plain recorded voice ('기계로 만든 소리', '… · 전화 음질') */
+  source?: string;
+  /** offer 보통/천천히 (not for sounds made on the device: slowing them changes their pitch) */
+  rated?: boolean;
   children?: ReactNode;
 };
 
+const FLAT = Array.from({ length: 48 }, () => 0.14);
+
 /** The sound pad: Doka over the card, the clip's real shape, one play button, the rate, and whose voice this is. */
-export function Pad({ clip, state, playing, band, plays, onPlay, rate, setRate, voice, doka, mark, label, children }: Props) {
+export function Pad({ clip, state, playing, band, plays, onPlay, rate, setRate, voice, doka, mark, label, conceal, source, rated = true, children }: Props) {
   const calm = useCalm();
   const part = playing?.part;
   const span = clip && part ? { start: -part.from, len: clip.dur, total: part.to - part.from } : null;
@@ -39,14 +47,16 @@ export function Pad({ clip, state, playing, band, plays, onPlay, rate, setRate, 
       <div className={css.dokaSpot}><Doka state={doka} size={64} band={band ?? 'mid'} /></div>
       <div className={css.waveWrap}>
         <Waveform
-          env={plays === 0 ? null : clip?.env ?? null}
+          env={plays === 0 ? null : conceal ? FLAT : clip?.env ?? null}
           playback={playing?.pb ?? null}
           span={span}
-          mark={mark ?? null}
+          mark={conceal ? null : mark ?? null}
           markOn={!!part}
+          noise={conceal ? null : clip?.floor ?? null}
+          steady={conceal}
           band={band ?? 'mid'}
           height={84}
-          label={label}
+          label={conceal ? '소리 모양은 답한 뒤에 보여 줘요' : label}
         />
       </div>
       {broken ? (
@@ -68,20 +78,20 @@ export function Pad({ clip, state, playing, band, plays, onPlay, rate, setRate, 
             {plays === 0 ? <Play size={28} weight="fill" aria-hidden /> : <ArrowClockwise size={26} weight="bold" aria-hidden />}
             <span>{!clip ? '준비 중' : plays === 0 ? '소리 듣기' : '다시 듣기'}</span>
           </motion.button>
-          <div className={css.rate} role="radiogroup" aria-label="빠르기">
+          {rated && <div className={css.rate} role="radiogroup" aria-label="빠르기">
             {([1, 0.8] as const).map((r) => (
               <button key={r} type="button" role="radio" aria-checked={rate === r} onClick={() => setRate(r)}>
                 {r === 1 ? '보통' : '천천히'}
                 <small className="mono">{r === 1 ? '1×' : '0.8×'}</small>
               </button>
             ))}
-          </div>
+          </div>}
         </div>
       )}
       {children}
       <p className={css.voice}>
         <SpeakerHigh size={16} aria-hidden />
-        기계 생성 음성 · {VOICE_NAME[clip?.voice ?? voice]}
+        {source ?? <>기계 생성 음성 · {VOICE_NAME[clip?.voice ?? voice]}</>}
       </p>
     </div>
   );

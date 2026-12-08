@@ -110,3 +110,14 @@
 .nextActions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .nextActions > a:first-child { flex-direction: row-reverse; }
 @media (max-width: 599px) { .nextActions > * { flex: 1 1 100%; } }
+
+/* L6 소음 result: the level of each first try as a staircase (filled = right, hollow = missed); ink only */
+.snrPath { display: block; width: 100%; max-width: 420px; height: auto; margin: var(--s-2) 0 var(--s-3); overflow: visible; }
+.snrGrid { stroke: var(--hairline); stroke-width: 1; }
+.snrTick { font-family: var(--font-mono); font-size: 12px; fill: var(--ink-2); }
+.snrLine { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+.snrDot { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+.snrDot[data-ok] { fill: var(--ink); }
+.honest[data-small] { padding: var(--s-3); max-width: 420px; }
+.quiet { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); margin: var(--s-1) 0 var(--s-2); color: var(--ink); }
+.quiet b { font-weight: var(--fw-semibold); }

@@ -3,7 +3,7 @@ export type Want = { voices: Set<string>; syl: boolean; legacy?: boolean };
 export type Ref = { id: string; ms: number; syl?: [number, number][] };
 export type Index = Record<string, Record<string, Ref>>;
 export type ManifestClips = Record<string, Record<string, { id: string; ms: number; syl?: [number, number][] }>>;
-export type Banks = { words?: { items: { word: string; alts?: string[] }[] }; sentences?: { items: { text: string }[] }; numbers?: { items: { text: string }[] } };
+export type Banks = { words?: { items: { word: string; alts?: string[] }[] }; sentences?: { items: { text: string }[] }; numbers?: { items: { text: string }[] }; pitch?: { items: { q: string; s: string }[] } };
 export const VOICE_ORDER: string[];
 export const PRACTICE_VOICES: string[];
 export const LEGACY: [string[], string[]][];

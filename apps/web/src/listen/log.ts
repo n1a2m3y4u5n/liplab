@@ -5,25 +5,30 @@ import { groupScore, logReading, near, type NumberScore } from './numbers';
 
 /**
  * Answers → practice-log trials, in the shape the server accepts (sync `checkSession`): one trial per decision. A word
- * is one decision; a sentence is one per keyword the options varied; a number is one per group (hour, minute…).
+ * is one decision; a sentence is one per keyword the options varied; a number is one per group (hour, minute…); a pick
+ * (L0, L1) is one decision whose options are the answer keys shown.
  * `contrast` is the item id (+ '.k' for the keyword or group), so progress can regroup trials into items.
  */
 export type Answer =
   | { kind: 'word'; picked: string }
   | { kind: 'sentence'; picked: number }
   | { kind: 'number'; picked: number }
-  | { kind: 'typed'; heard: (number | null)[] };
+  | { kind: 'typed'; heard: (number | null)[] }
+  | { kind: 'pick'; picked: number };
 
-export type Outcome = { card: Card; answer: Answer; at: number; ms: number; hinted: boolean };
+/** `snr`: the speech-to-babble level the item was played at (L6 소음), logged on each of its trials. */
+export type Outcome = { card: Card; answer: Answer; at: number; ms: number; hinted: boolean; snr?: number };
 
 export type Scored =
   | { kind: 'word'; ok: boolean; picked: string }
   | { kind: 'sentence'; ok: boolean; score: KeyScore; picked: number }
-  | { kind: 'number'; ok: boolean; score: NumberScore; heard: (number | null)[]; picked: number | null };
+  | { kind: 'number'; ok: boolean; score: NumberScore; heard: (number | null)[]; picked: number | null }
+  | { kind: 'pick'; ok: boolean; picked: number };
 
 export function score(card: Card, a: Answer): Scored {
   const c = card.choice;
   if (c.kind === 'word' && a.kind === 'word') return { kind: 'word', ok: a.picked === c.answer, picked: a.picked };
+  if (c.kind === 'pick' && a.kind === 'pick') return { kind: 'pick', ok: a.picked === c.answer, picked: a.picked };
   if (c.kind === 'sentence' && a.kind === 'sentence') {
     const s = keyScore(c.options[c.answer].heard, c.options[a.picked].heard);
     return { kind: 'sentence', ok: s.all, score: s, picked: a.picked };
@@ -40,9 +45,14 @@ const distinct = (xs: string[]) => [...new Set(xs)];
 
 export function trialsFor(o: Outcome): TrialLog[] {
   const { card, answer: a } = o;
-  const base = { at: o.at, retest: !!card.retest, hinted: o.hinted, ms: Math.round(o.ms), voice: card.voice };
+  const base = { at: o.at, retest: !!card.retest, hinted: o.hinted, ms: Math.round(o.ms), voice: card.voice, ...(o.snr !== undefined ? { snr: o.snr } : {}) };
   const c = card.choice;
   const it = card.item;
+  if (c.kind === 'pick' && a.kind === 'pick') {
+    const answer = c.options[c.answer]!;
+    const picked = c.options[a.picked]!;
+    return [{ ...base, contrast: it.id, options: [...c.options], answer, picked, correct: answer === picked }];
+  }
   if (c.kind === 'word' && a.kind === 'word') {
     return [{ ...base, contrast: it.id, options: [...c.options], answer: c.answer, picked: a.picked, correct: a.picked === c.answer }];
   }

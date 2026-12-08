@@ -5,8 +5,9 @@ import { Placeholder } from '../Placeholder';
 export const shell: RouteObject[] = [
   { path: 'practice', lazy: async () => ({ Component: (await import('./PracticeHome')).PracticeHome }) },
   { path: 'practice/listen/:unit', lazy: async () => ({ Component: (await import('./UnitDetail')).UnitDetail }) },
-  // the listening units built so far (L4 낱말, L5 구·문장, L7 숫자): static paths outrank ':unit', so the others keep UnitDetail
-  ...(['L4', 'L5', 'L7'] as const).map((u): RouteObject => ({
+  // the listening units built so far (L0 생활 소리, L1 말소리의 모양, L4 낱말, L5 구·문장, L6 실생활, L7 숫자): static
+  // paths outrank ':unit', so the others (L2, L3) keep UnitDetail. Same list as units/status.ts BUILT_UNITS.
+  ...(['L0', 'L1', 'L4', 'L5', 'L6', 'L7'] as const).map((u): RouteObject => ({
     path: `practice/listen/${u}`,
     lazy: async () => {
       const { UnitHome } = await import('./units/UnitHome');

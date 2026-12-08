@@ -6,16 +6,18 @@ import { Row, Rows } from '../../../components/ui/Row';
 import { TickMeter } from '../../../components/ui/TickMeter';
 import { enter, useCalm } from '../../../components/ui/useCalm';
 import { josa, ro } from '../../../lib/josa';
-import { STEPS, UNIT_NAME, type StepId, type UnitId } from '../../../listen/bank';
+import { isSynth, itemsFor, STEPS, UNIT_NAME, type StepId, type UnitId } from '../../../listen/bank';
 import type { Card } from '../../../listen/deck';
 import type { Scored } from '../../../listen/log';
 import { label } from '../../../listen/numbers';
+import { pickLabel } from '../../../listen/pick';
+import { fmtSnr, SNR } from '../../../listen/snr';
 import { usePractice, type SessionLog } from '../../../state/practice';
 import { nextUnitStep, unitProgress, unitReport, UNIT_FAMILIAR, UNIT_STATE_LABEL, type NextUnitStep } from '../../../state/units';
 import { stepCounts } from './audio';
 import css from './UnitPractice.module.css';
 
-export type Result = { card: Card; scored: Scored; hinted: boolean };
+export type Result = { card: Card; scored: Scored; hinted: boolean; snr?: number };
 type Pair = { said: string; heard: string; near: boolean; n: number };
 
 /** What was heard as what: L4 word → word, L5 keyword → keyword, L7 number → number (first tries only). */
@@ -30,6 +32,7 @@ function confusions(results: Result[]): Pair[] {
   for (const { card, scored } of results) {
     if (card.retest || scored.ok) continue;
     if (scored.kind === 'word' && card.choice.kind === 'word') add(card.choice.answer, scored.picked);
+    if (scored.kind === 'pick' && card.choice.kind === 'pick') add(answerName(card.choice.options[card.choice.answer]!), answerName(card.choice.options[scored.picked]!));
     if (scored.kind === 'sentence') for (const s of scored.score.slots) if (!s.ok) add(s.word, s.heard);
     if (scored.kind === 'number' && card.item.kind === 'number') {
       const it = card.item;
@@ -43,11 +46,71 @@ function confusions(results: Result[]): Pair[] {
   return [...out.values()].sort((a, b) => b.n - a.n).slice(0, 8);
 }
 
+/** A level as on the pad: the signed number in mono, the unit in text. */
+const Db = ({ v }: { v: number }) => <><span className="mono">{v > 0 ? `+${v}` : v}</span> dB</>;
+/** The number is speech minus noise (bigger = easier), so it is said that way, never as '소음 크기 +10 dB' (reads backwards). */
+const Ahead = ({ v }: { v: number }) => (v <= 0 ? <>소음과 같은 크기</> : <>말소리가 <span className="mono">{v}</span> dB 큰 곳</>);
+
+/** A pick answer as a short name for the 헷갈린 것 chips ('있었어요' reads oddly out of its question). */
+const answerName = (k: string) => (k === '있음' ? '소리 있음' : k === '없음' ? '소리 없음' : pickLabel(k));
+
+const CAPTION: Record<UnitId, string> = {
+  L0: '들려준 소리 → 고른 답.',
+  L1: '들려준 소리 → 고른 답.',
+  L4: '들려준 낱말 → 고른 낱말.',
+  L5: '들려준 핵심어 → 고른 핵심어.',
+  L6: '들려준 핵심어 → 고른 핵심어.',
+  L7: '들려준 수 → 들은 수. 테두리가 있는 것은 소리가 비슷한 수예요.',
+};
+
+/** L6: what made it harder this time, in plain words (the sentences are L5's; only the sound changed). */
+const HARDER: Partial<Record<StepId, string>> = {
+  phone: '전화처럼 300~3,400 Hz만 남기고, 큰 소리와 작은 소리의 차이를 줄였어요. 낮은 울림과 ‘스’ 같은 높은 소리가 빠져요.',
+  pa: '신호음 뒤에, 넓은 곳의 방송 스피커처럼 울림을 더했어요. 앞 소리의 울림이 뒤 소리를 덮어요.',
+};
+
+/** L6 소음: each first try at its level, joined as a staircase. Filled = right, hollow = missed. */
+function SnrPath({ steps }: { steps: { snr: number; ok: boolean }[] }) {
+  const W = 320, H = 96, l = 34, r = 8, t = 8, b = 8;
+  const x = (i: number) => l + (steps.length < 2 ? 0 : (i / (steps.length - 1)) * (W - l - r));
+  const y = (db: number) => t + ((SNR.ceil - db) / (SNR.ceil - SNR.floor)) * (H - t - b);
+  const d = steps.map((p, i) => `${i ? `H${x(i).toFixed(1)}V` : `M${x(i).toFixed(1)} `}${y(p.snr).toFixed(1)}`).join('');
+  return (
+    <svg className={css.snrPath} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`말소리와 소음의 차이 변화: ${steps.map((p) => `${fmtSnr(p.snr)} ${p.ok ? '맞힘' : '놓침'}`).join(', ')}`}>
+      {[SNR.ceil, SNR.start, 5, SNR.floor].map((db) => (
+        <g key={db}>
+          <line x1={l} x2={W - r} y1={y(db)} y2={y(db)} className={css.snrGrid} />
+          <text x={l - 6} y={y(db) + 4} textAnchor="end" className={css.snrTick}>{db === 0 ? '0' : `+${db}`}</text>
+        </g>
+      ))}
+      <path d={d} className={css.snrLine} />
+      {steps.map((p, i) => <circle key={i} cx={x(i)} cy={y(p.snr)} r={4.5} className={css.snrDot} data-ok={p.ok || undefined} />)}
+    </svg>
+  );
+}
+
+/** L0 있음·없음: first tries by how quiet the sound was (20 / 30 dB under the others), and the quiet windows. */
+function quietRows(results: Result[]) {
+  const rows = new Map<string, { label: string; n: number; ok: number }>();
+  for (const { card, scored } of results) {
+    const it = card.item;
+    if (card.retest || it.kind !== 'pick' || it.step !== 'detect' || it.src.kind !== 'synth') continue;
+    const spec = it.src.spec;
+    const label = spec.type === 'sound' ? `${-(spec.gainDb ?? 0)} dB 작게` : '소리 없음';
+    const r = rows.get(label) ?? { label, n: 0, ok: 0 };
+    r.n += 1;
+    r.ok += scored.ok ? 1 : 0;
+    rows.set(label, r);
+  }
+  return [...rows.values()].sort((a, b) => a.label.localeCompare(b.label));
+}
+
 const STEP_TEXT = (unit: UnitId, s: NextUnitStep, here: StepId): { title: string; desc: string; to: string; cta: string } => {
   const def = (id: StepId) => STEPS[unit].find((x) => x.id === id)!;
   const to = (id: StepId, extra = '') => `/practice/listen/${unit}/practice?step=${id}${extra}`;
   switch (s.kind) {
     case 'slower':
+      if (itemsFor(unit, here).every(isSynth)) return { title: '한 번 더', desc: '이번엔 헷갈린 문제가 많았어요. 답한 뒤에 보여 준 소리 모양을 떠올리며 같은 단계를 한 번 더 들어 봐요.', to: to(here), cta: '다시 연습' };
       return { title: '천천히 한 번 더', desc: '이번엔 헷갈린 문제가 많았어요. 0.8× 빠르기로 같은 단계를 한 번 더 들어 봐요.', to: to(here, '&rate=0.8'), cta: '0.8×로 다시 연습' };
     case 'next':
       return { title: `다음 단계: ${def(s.step).label}`, desc: `${def(here).label}${josa(def(here).label, '은', '는')} 익숙해졌어요. ${def(s.step).lead}`, to: to(s.step), cta: '다음 단계 연습' };
@@ -58,8 +121,9 @@ const STEP_TEXT = (unit: UnitId, s: NextUnitStep, here: StepId): { title: string
   }
 };
 
-export function Done({ unit, step, log, results, close, topic, mode }: {
+export function Done({ unit, step, log, results, close, topic, mode, snr }: {
   unit: UnitId; step: StepId; log: SessionLog | null; results: Result[]; close: ReactNode; topic: string; mode: 'choose' | 'type';
+  snr?: { start: number; end: number } | null;
 }) {
   const calm = useCalm();
   const sessions = usePractice((s) => s.sessions);
@@ -81,7 +145,12 @@ export function Done({ unit, step, log, results, close, topic, mode }: {
   }
   const next = STEP_TEXT(unit, nextUnitStep(unit, step, report, progress), step);
   const p = progress.find((x) => x.step === step)!;
-  const parts = unit === 'L5' ? '핵심어' : unit === 'L7' ? '숫자 묶음' : null;
+  const parts = unit === 'L5' || unit === 'L6' ? '핵심어' : unit === 'L7' ? '숫자 묶음' : null;
+  const made = itemsFor(unit, step).every(isSynth);
+  const path = results.flatMap((r) => (r.snr !== undefined && !r.card.retest ? [{ snr: r.snr, ok: r.scored.ok }] : []));
+  const hardest = path.length ? Math.min(...path.filter((p) => p.ok).map((p) => p.snr), SNR.ceil) : null;
+  const nextStart = snr ? Math.min(SNR.ceil, Math.max(SNR.floor, snr.end + SNR.ease)) : null;
+  const quiet = unit === 'L0' && step === 'detect' ? quietRows(results) : [];
   const nears = pairs.filter((x) => x.near).reduce((n, x) => n + x.n, 0);
   const helped = results.filter((r) => r.hinted && !r.card.retest).length;
   const level = { new: 0, practising: 1, familiar: 3 }[p.state] + (p.state === 'practising' && (p.recentAcc ?? 0) >= UNIT_FAMILIAR.recentAcc ? 1 : 0);
@@ -109,6 +178,11 @@ export function Done({ unit, step, log, results, close, topic, mode }: {
               </p>
             )}
             {helped > 0 && <p className={css.small}>숫자 부분을 따로 들은 {helped}문제는 ‘도움 받음’으로 기록했어요.</p>}
+            {snr && path.length > 0 && (
+              <p className={css.small}>
+                <Ahead v={snr.start} />에서 시작해 <Ahead v={snr.end} />에서 마쳤어요. 다음 연습은 <Ahead v={nextStart!} />에서 시작해요.
+              </p>
+            )}
           </div>
         </motion.section>
 
@@ -127,13 +201,41 @@ export function Done({ unit, step, log, results, close, topic, mode }: {
                         </span>
                       ))}
                     </span>
-                    {unit === 'L7' ? '들려준 수 → 들은 수. 테두리가 있는 것은 소리가 비슷한 수예요.' : unit === 'L5' ? '들려준 핵심어 → 고른 핵심어.' : '들려준 낱말 → 고른 낱말.'}
+                    {CAPTION[unit]}
+                  </>
+                }
+              />
+            )}
+            {snr && path.length > 0 && (
+              <Row
+                title="무엇이 어렵게 했나요"
+                description={
+                  <>
+                    <SnrPath steps={path} />
+                    여러 사람이 떠드는 소리 속에서 들었어요. 숫자는 말소리가 소음보다 몇 dB 큰지예요. 작을수록 어려워요.
+                    {hardest !== null && hardest < SNR.ceil && <> 맞힌 것 가운데 가장 어려웠던 곳은 <Db v={hardest} />예요.</>}
+                  </>
+                }
+              />
+            )}
+            {HARDER[step] && unit === 'L6' && <Row title="무엇이 어렵게 했나요" description={HARDER[step]} />}
+            {quiet.length > 0 && (
+              <Row
+                title="작게 들려준 소리"
+                description={
+                  <>
+                    <span className={css.quiet}>
+                      {quiet.map((q) => (
+                        <span key={q.label}><b>{q.label}</b> <span className="mono">{q.ok}/{q.n}</span></span>
+                      ))}
+                    </span>
+                    처음 들은 문제 가운데 맞게 고른 수예요. 크기는 기기 볼륨에 따라 달라서, 청력검사가 아니에요.
                   </>
                 }
               />
             )}
             {report.retests > 0 && (
-              <Row title="다시 나온 문제" description="틀린 문제를 다른 목소리로 한 번 더 들었어요." value={<span className="mono">{report.retestOk}/{report.retests}</span>} />
+              <Row title="다시 나온 문제" description={made ? '틀린 문제를 한 번 더 들었어요.' : '틀린 문제를 다른 목소리로 한 번 더 들었어요.'} value={<span className="mono">{report.retestOk}/{report.retests}</span>} />
             )}
             <Row
               title={`이 단계 · ${def.label}`}

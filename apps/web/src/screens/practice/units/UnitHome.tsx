@@ -16,8 +16,65 @@ import { stepCounts, unitOpen, voicesOf } from './audio';
 import page from '../../../components/practice/page.module.css';
 import css from './UnitHome.module.css';
 
+/** The end of a pitch line, as on the answer tiles: rising for a question, falling for an answer. */
+const Tail = ({ up }: { up: boolean }) => (
+  <svg className={css.tail} viewBox="0 0 48 20" aria-hidden>
+    <path d={up ? 'M2 14 C 16 14, 26 15, 34 12 S 42 5, 46 3' : 'M2 6 C 16 6, 26 5, 34 8 S 42 15, 46 17'} />
+  </svg>
+);
+
+/** A step's meter: one tick per item up to 40, then scaled to 40 ticks (a long bank must not push the row wider). */
+const MAX_TICKS = 40;
+const ticks = (seen: number, total: number) =>
+  total > MAX_TICKS ? { value: Math.round((seen / total) * MAX_TICKS), total: MAX_TICKS } : { value: seen, total: Math.max(1, total) };
+
+/** What the learner is told about where the unit's sounds come from, and that it measures nothing. */
+const VOICE_LINE: Record<UnitId, string> = {
+  L0: '소리는 모두 기계로 만든 소리예요. 크기는 기기 볼륨에 따라 달라요. 청력검사가 아니에요.',
+  L1: '말소리는 기계 생성 음성, Ling-6는 기계로 만든 소리예요. 청력검사가 아니에요.',
+  L4: '소리는 모두 기계 생성 음성이에요. 청력을 재거나 판정하는 검사가 아니에요.',
+  L5: '소리는 모두 기계 생성 음성이에요. 청력을 재거나 판정하는 검사가 아니에요.',
+  L6: '소리는 모두 기계 생성 음성이에요. 소음 크기는 기기 볼륨에 따라 달라요. 청력검사가 아니에요.',
+  L7: '소리는 모두 기계 생성 음성이에요. 청력을 재거나 판정하는 검사가 아니에요.',
+};
+
 /** A worked example of how the unit scores, drawn with the same marks the practice uses. */
 function Sample({ unit }: { unit: UnitId }) {
+  if (unit === 'L0') {
+    return (
+      <div className={css.sample} aria-label="예: 딩동 소리를 듣고 초인종을 골라요. 보기에는 전화벨, 전자레인지처럼 비슷한 소리가 함께 나와요">
+        <p className={css.sampleNum} aria-hidden>딩동</p>
+        <p className={css.sampleChips} aria-hidden>
+          <span data-ok><Check size={14} weight="bold" />초인종</span>
+          <span>전화벨</span>
+          <span>전자레인지</span>
+        </p>
+        <p>무슨 소리인지, 몇 번 울렸는지 골라요. 비슷한 소리끼리 보기로 나와요. 답한 뒤에 소리 모양을 보여 줘요.</p>
+      </div>
+    );
+  }
+  if (unit === 'L1') {
+    return (
+      <div className={css.sample} aria-label="예: 집에 가요? 는 끝이 올라가는 질문, 집에 가요. 는 끝이 내려가는 대답이에요">
+        <p className={css.samplePitch} aria-hidden>
+          <span>집에 가요? <Tail up /></span>
+          <span>집에 가요. <Tail up={false} /></span>
+        </p>
+        <p>같은 말도 끝이 올라가면 질문, 내려가면 대답이에요. 뜻보다 소리의 모양을 들어요. 음절 수와 길이도 같은 방법으로 들어요.</p>
+      </div>
+    );
+  }
+  if (unit === 'L6') {
+    return (
+      <div className={css.sample} aria-label="예: 따뜻한 물 한 잔 주세요를 소음 속에서 들어요. 두 번 연달아 맞히면 소음이 커져요">
+        <p className={css.sampleLine} aria-hidden><mark>따뜻한</mark> <mark>물</mark> 한 잔 주세요</p>
+        <p className={css.sampleSteps} aria-hidden>
+          소음 <b className="mono">+10</b><ArrowRight size={14} weight="bold" /><b className="mono">+7</b><ArrowRight size={14} weight="bold" /><b className="mono">+4</b> dB
+        </p>
+        <p>구·문장의 말을 소음, 전화, 안내 방송 소리로 바꿔 들어요. 소음은 두 번 연달아 맞히면 조금 커지고, 틀리면 작아져요.</p>
+      </div>
+    );
+  }
   if (unit === 'L4') {
     const set = ['밥', '방', '밤'];
     return (
@@ -93,19 +150,19 @@ export function UnitHome({ unit }: { unit: UnitId }) {
           {open ? (
             <>
               <span className={css.kicker}>{progress.some((p) => p.sessions) ? '다음으로 들을 단계' : '여기서 시작해요'}</span>
-              <h2 id="cta-h" className={css.ctaTitle}>{sDef.label} <small>{sDef.short}</small></h2>
+              <h2 id="cta-h" className={css.ctaTitle}>{sDef.label}{sDef.short !== sDef.label && <> <small>{sDef.short}</small></>}</h2>
               <p className={page.note}>{sDef.lead}</p>
               <ButtonLink to={to(suggested)} variant="primary" icon={<Play size={20} weight="fill" aria-hidden />}>
                 {sDef.label} 연습 시작
               </ButtonLink>
-              <p className={css.voice}>소리는 모두 기계 생성 음성이에요. 청력을 재거나 판정하는 검사가 아니에요.</p>
+              <p className={css.voice}>{VOICE_LINE[unit]}</p>
             </>
           ) : (
             <>
               <span className={css.kicker}><SpeakerSlash size={16} aria-hidden /> 준비 중</span>
               <h2 id="cta-h" className={css.ctaTitle}>녹음이 준비되면 열려요</h2>
               <p className={page.note}>
-                문제 <b className="num">{total}</b>개는 준비해 두었어요. 목소리 녹음과 검수가 끝나면 이 화면에서 바로 연습할 수 있어요.
+                문제 <b className="num">{total}</b>개는 준비해 두었어요. {unit === 'L6' ? '구·문장 녹음과 검수가 끝나면 그 말을 소음, 전화, 방송 소리로 바꿔 들려줘요.' : '목소리 녹음과 검수가 끝나면 이 화면에서 바로 연습할 수 있어요.'}
                 그동안 듣기 길의 단계가 비슷한 소리를 먼저 들려줘요.
               </p>
               <ButtonLink to="/practice#listen-path" variant="secondary" size="md">듣기 길 보기</ButtonLink>
@@ -142,7 +199,7 @@ export function UnitHome({ unit }: { unit: UnitId }) {
                     <p className={css.stepLead}>{s.lead}</p>
                     {ts.length > 0 && <p className={css.topics}>{ts.map((t) => <span key={t}>{t}</span>)}</p>}
                     <div className={css.measure}>
-                      <TickMeter value={p.seen} total={Math.max(1, ready ? c.ready : c.all)} size="sm" label={`${s.label}: 문제 ${ready ? c.ready : c.all}개 중 ${p.seen}개를 들었어요`} />
+                      <TickMeter {...ticks(p.seen, ready ? c.ready : c.all)} size="sm" label={`${s.label}: 문제 ${ready ? c.ready : c.all}개 중 ${p.seen}개를 들었어요`} />
                       <span className={css.measureText}>
                         들은 문제 <b className="mono">{p.seen}</b>/<span className="mono">{ready ? c.ready : c.all}</span>
                         {p.recentAcc !== null && <> · 최근 첫 시도 <b className="mono">{pct(p.recentAcc)}%</b></>}

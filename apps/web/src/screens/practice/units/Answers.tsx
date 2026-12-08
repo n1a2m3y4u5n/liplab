@@ -8,6 +8,7 @@ import type { NumberGroup, NumberItem } from '../../../listen/bank';
 import { bandOfJamo, diffs, syllables } from '../../../listen/hangul';
 import { segments, type SentenceOption } from '../../../listen/keywords';
 import { digitsOf, parseEntry, show, slotLength, type NumberOption } from '../../../listen/numbers';
+import { PICK, type PickOption } from '../../../listen/pick';
 import css from './Answers.module.css';
 
 export type TileState = 'idle' | 'correct' | 'retry' | 'reveal' | 'dim';
@@ -70,6 +71,58 @@ export function WordGrid({ options, answer, picked, disabled, onPick }: {
             aria-keyshortcuts={String(i + 1)}
           >
             <Word word={opt} answer={answer} show={picked !== null && state !== 'dim'} />
+            <Marks state={state} />
+          </motion.button>
+        );
+      })}
+    </div>
+  );
+}
+
+// ---- L0, L1: labelled picks ------------------------------------------------------------------------------------------
+
+/** Beats as dots, a pitch ending as a line that rises or falls, short and long as bars: drawn in ink, never colour. */
+export function Glyph({ g }: { g: NonNullable<PickOption['glyph']> }) {
+  if ('dots' in g) return <span className={css.dots} aria-hidden>{Array.from({ length: g.dots }, (_, i) => <i key={i} />)}</span>;
+  if ('bar' in g) return <span className={css.bar} data-long={g.bar === 'long' || undefined} aria-hidden><i /></span>;
+  return (
+    <svg className={css.arrow} viewBox="0 0 48 20" aria-hidden>
+      <path d={g.arrow === 'up' ? 'M2 14 C 16 14, 26 15, 34 12 S 42 5, 46 3' : 'M2 6 C 16 6, 26 5, 34 8 S 42 15, 46 17'} />
+    </svg>
+  );
+}
+
+export function PickGrid({ options, answer, picked, disabled, onPick }: {
+  options: string[]; answer: number; picked: number | null; disabled: boolean; onPick: (i: number) => void;
+}) {
+  const calm = useCalm();
+  const ok = picked === answer;
+  const long = options.some((k) => (PICK[k]?.label.length ?? 0) > 4);
+  return (
+    <div className={css.grid} data-n={options.length} data-kind="pick" data-long={long || undefined}>
+      {options.map((k, i) => {
+        const o = PICK[k] ?? { key: k, label: k };
+        const state = tileState(picked !== null, picked === i, i === answer, ok);
+        return (
+          <motion.button
+            key={k}
+            type="button"
+            className={`${css.tile} ${css.pick} sq`}
+            data-state={state}
+            data-band={o.band}
+            data-testanswer={import.meta.env.DEV && i === answer ? '1' : undefined}
+            disabled={disabled || picked !== null}
+            onClick={() => onPick(i)}
+            whileTap={calm || picked !== null ? undefined : { scale: 0.96 }}
+            transition={PRESS}
+            data-key={i + 1}
+            aria-keyshortcuts={String(i + 1)}
+          >
+            <span className={css.pickBody}>
+              {o.glyph && <Glyph g={o.glyph} />}
+              <span className={css.pickLabel}>{o.label}</span>
+              {o.sub && <span className={css.pickSub}>{o.sub}</span>}
+            </span>
             <Marks state={state} />
           </motion.button>
         );

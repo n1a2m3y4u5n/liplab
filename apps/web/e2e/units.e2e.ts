@@ -2,10 +2,11 @@ import { test, expect } from './fixtures.ts';
 import type { Page } from '@playwright/test';
 
 /**
- * The production build has no clips for L4 낱말, L5 구·문장, L7 숫자: every place that leads to them must say plainly
- * that they open once recordings are ready, and never offer a start button that leads nowhere.
+ * The production build has no clips. L4 낱말, L5 구·문장, L6 실생활, L7 숫자 wait for recordings: every place that leads
+ * to them must say so plainly and never offer a start button that leads nowhere. L0 생활 소리 is made on the device, so it
+ * is open; L1 말소리의 모양 opens its Ling-6 step (made on the device) and says the other three wait for recordings.
  */
-const UNITS: [id: string, title: RegExp][] = [['L4', /낱말/], ['L5', /구·문장/], ['L7', /숫자/]];
+const WAITING: [id: string, title: RegExp][] = [['L4', /낱말/], ['L5', /구·문장/], ['L6', /실생활/], ['L7', /숫자/]];
 
 async function noOverflow(page: Page) {
   await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
@@ -13,17 +14,29 @@ async function noOverflow(page: Page) {
   expect(over, 'horizontal overflow px').toBeLessThanOrEqual(0);
 }
 
-test('the roadmap lists the three units as waiting for recordings', async ({ page }) => {
+/** Play the item (it autoplays when the browser lets it), pick the first option, and see the feedback frame. */
+async function answerOne(page: Page) {
+  const play = page.getByRole('button', { name: /소리 듣기|다시 듣기/ });
+  await expect(play).toBeEnabled({ timeout: 15_000 });
+  if ((await play.textContent())?.includes('소리 듣기')) await play.click();
+  await page.locator('button[data-state="idle"]').first().click();
+  await expect(page.locator('[aria-live="polite"][data-tone]')).toBeVisible();
+}
+
+test('the roadmap: 생활 소리 open, 말소리의 모양 partly open, the four recorded units waiting', async ({ page }) => {
   await page.goto('/practice');
   const list = page.getByRole('list', { name: '앞으로 열릴 단원' });
-  for (const name of ['낱말', '구·문장', '숫자 듣기']) {
+  for (const name of ['낱말', '구·문장', '실생활', '숫자 듣기']) {
     const row = list.getByRole('link', { name: new RegExp(`^${name} .*녹음이 준비되면 열려요`) });
     await expect(row).toBeVisible();
     await expect(row).not.toContainText('지금 연습할 수 있어요');
   }
+  await expect(list.getByRole('link', { name: /^생활 소리 .*지금 연습할 수 있어요/ })).toBeVisible();
+  await expect(list.getByRole('link', { name: /^말소리의 모양 .*단계 4개 중 1개는 지금 연습할 수 있어요/ })).toBeVisible();
+  await expect(page.getByText(/생활 소리, 말소리의 모양은 단원 안에서 바로 연습할 수 있어요/)).toBeVisible();
 });
 
-for (const [id, title] of UNITS) {
+for (const [id, title] of WAITING) {
   test(`${id}: the unit page and the practice screen say it opens with recordings`, async ({ page }) => {
     await page.goto(`/practice/listen/${id}`);
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
@@ -41,7 +54,42 @@ for (const [id, title] of UNITS) {
   });
 }
 
-test('the other units keep their contrast page', async ({ page }) => {
+test('L0 생활 소리 runs in the release build: made on the device, labelled as made, never a hearing test', async ({ page }) => {
+  await page.goto('/practice/listen/L0');
+  await expect(page.getByRole('heading', { level: 1, name: /생활 소리/ })).toBeVisible();
+  await expect(page.getByText(/기계로 만든 소리예요.*청력검사가 아니에요/)).toBeVisible();
+  await expect(page.getByText('녹음 대기')).toHaveCount(0);
+  await noOverflow(page);
+  await page.getByRole('link', { name: '있음·없음 연습 시작' }).click();
+  await expect(page.getByText('소리는 모두 기계로 만든 소리예요.', { exact: false })).toBeVisible();
+  // a made sound has no speed: slowing it only lowers its pitch
+  await expect(page.getByRole('radiogroup', { name: '빠르기' })).toHaveCount(0);
+  await page.getByRole('button', { name: '시작하기' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: '소리가 있었나요?' })).toBeVisible();
+  await expect(page.getByText('기계로 만든 소리', { exact: true })).toBeVisible();
+  await answerOne(page);
+  await noOverflow(page);
+});
+
+test('L1 말소리의 모양: Ling-6 opens in the release build, the recorded steps wait', async ({ page }) => {
   await page.goto('/practice/listen/L1');
-  await expect(page.locator('h1').first()).toHaveText(/말소리의 모양/);
+  await expect(page.getByRole('heading', { level: 1, name: /말소리의 모양/ })).toBeVisible();
+  await expect(page.getByText('녹음 대기').first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ling-6 연습 시작' })).toBeVisible();
+  await noOverflow(page);
+
+  await page.goto('/practice/listen/L1/practice?step=syllables');
+  await expect(page.getByText('이 단계는 녹음이 준비되면 열려요.')).toBeVisible();
+  await expect(page.getByRole('button', { name: '시작하기' })).toBeDisabled();
+
+  await page.goto('/practice/listen/L1/practice?step=ling');
+  await page.getByRole('button', { name: '시작하기' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: '어떤 소리였나요?' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /없었어요/ })).toBeVisible();
+  await answerOne(page);
+});
+
+test('the units without a screen of their own keep their contrast page', async ({ page }) => {
+  await page.goto('/practice/listen/L2');
+  await expect(page.locator('h1').first()).toHaveText(/모음/);
 });

@@ -16,13 +16,15 @@ type Props = {
   /** 'here they differ': a tinted stretch with a bracket, as fractions of the width; stronger while `markOn` */
   mark?: { from: number; to: number } | null;
   markOn?: boolean;
+  /** no live-level breathing on the playhead: the bars show time only (a sound whose shape is not shown yet) */
+  steady?: boolean;
 };
 
 /**
  * Bars are the sound's real envelope. While playing, bars light up in time with the audio
  * and the playhead bar breathes with the live level. No decoration: the motion is the sound.
  */
-export function Waveform({ env, playback, band = 'high', height = 72, label, noise, span, mark, markOn }: Props) {
+export function Waveform({ env, playback, band = 'high', height = 72, label, noise, span, mark, markOn, steady }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const spanRef = useRef(span);
   spanRef.current = span;
@@ -38,10 +40,10 @@ export function Waveform({ env, playback, band = 'high', height = 72, label, noi
       const p = Math.max(0, Math.min(1, t));
       const w = spanRef.current;
       const idx = w ? Math.floor(((p * w.total - w.start) / w.len) * bars.length) : Math.floor(p * bars.length);
-      const lv = level(playback.analyser);
+      const lv = steady ? 0 : level(playback.analyser);
       bars.forEach((b, i) => {
         b.dataset.on = i < idx ? '1' : i === idx ? 'head' : '';
-        if (i === idx) b.style.setProperty('--boost', String(1 + lv * 0.5));
+        if (i === idx && !steady) b.style.setProperty('--boost', String(1 + lv * 0.5));
         else b.style.removeProperty('--boost');
       });
       if (p < 1) raf = requestAnimationFrame(tick);
@@ -49,7 +51,7 @@ export function Waveform({ env, playback, band = 'high', height = 72, label, noi
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playback]);
+  }, [playback, steady]);
 
   const bars = env ?? Array.from({ length: 40 }, () => 0.08);
   const floor = env && noise && noise.length === bars.length ? noise : null;

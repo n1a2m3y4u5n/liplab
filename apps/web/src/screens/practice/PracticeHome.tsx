@@ -3,7 +3,8 @@ import { Link } from 'react-router';
 import { m as motion } from 'motion/react';
 import { CaretRight } from '@phosphor-icons/react';
 import { enter, useCalm } from '../../components/ui/useCalm';
-import { CONTRASTS, HOSPITAL, LIP_LESSONS, PACKS, SPEAK_UNITS, UNITS, contrastsOf } from '../../data/curriculum';
+import { CONTRASTS, HOSPITAL, LIP_LESSONS, PACKS, SPEAK_UNITS, UNITS, contrastsOf, unitById } from '../../data/curriculum';
+import { josa } from '../../lib/josa';
 import { PHONEMES, bandOf } from '../../data/phonemes';
 import { addDays, aheadLabel, daysBetween, startOfDay } from '../../lib/dates';
 import { BAND_VAR } from '../../components/charts/useWidth';
@@ -162,7 +163,10 @@ function ReviewRow({ d }: { d: Data }) {
 function Roadmap() {
   const sessions = usePractice((s) => s.sessions);
   const built = useMemo(() => new Map(BUILT_UNITS.map((u) => [u, unitStatus(u, sessions)])), [sessions]);
-  const anyOpen = [...built.values()].some((b) => b.open);
+  const names = (open: boolean) => BUILT_UNITS.filter((u) => built.get(u)!.open === open).map((u) => unitById(u)!.title);
+  const list = (xs: string[]) => xs.join(', ');
+  const openNames = names(true);
+  const waitNames = names(false);
   return (
     <section className={css.roadmap} aria-labelledby="ahead-h">
       <div className={page.blockHead}>
@@ -171,7 +175,8 @@ function Roadmap() {
       </div>
       <p className={page.note}>
         생활 소리부터 숫자 듣기까지 여덟 단원으로 넓혀 가요. 소리 자료를 만드는 중이라, 지금 연습 길이 이미 들려주는 대조만 눈금으로 채웠어요.
-        {anyOpen ? ' 낱말, 구·문장, 숫자 듣기는 단원 안에서 바로 연습할 수 있어요.' : ' 낱말, 구·문장, 숫자 듣기는 문제를 준비해 두었고, 녹음이 준비되면 열려요.'}
+        {openNames.length > 0 && ` ${list(openNames)}${josa(openNames[openNames.length - 1]!, '은', '는')} 단원 안에서 바로 연습할 수 있어요.`}
+        {waitNames.length > 0 && ` ${list(waitNames)}${josa(waitNames[waitNames.length - 1]!, '은', '는')} 문제를 준비해 두었고, 녹음이 준비되면 열려요.`}
       </p>
       <Rows label="앞으로 열릴 단원">
         {UNITS.map((u) => {
@@ -182,9 +187,11 @@ function Roadmap() {
                 key={u.id}
                 icon={<span className={`${css.unitCode} mono`}>{u.id}</span>}
                 title={u.title}
-                description={b.open
-                  ? `${u.stage} · 지금 연습할 수 있어요 · 단계 ${b.steps}개, 문제 ${b.ready}개`
-                  : `${u.stage} · 문제 ${b.items}개 준비 · 녹음이 준비되면 열려요`}
+                description={!b.open
+                  ? `${u.stage} · 문제 ${b.items}개 준비 · 녹음이 준비되면 열려요`
+                  : b.stepsOpen < b.steps
+                    ? `${u.stage} · 단계 ${b.steps}개 중 ${b.stepsOpen}개는 지금 연습할 수 있어요 · 나머지는 녹음 대기`
+                    : `${u.stage} · 지금 연습할 수 있어요 · 단계 ${b.steps}개, 문제 ${b.ready}개`}
                 value={<TickMeter value={b.familiar} total={b.steps} size="sm" label={`${u.title} 단계 ${b.steps}개 중 ${b.familiar}개가 익숙해요`} />}
                 to={`/practice/listen/${u.id}`}
               />

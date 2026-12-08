@@ -137,3 +137,30 @@
 :global(:root[data-simple='on']) .grid { grid-template-columns: minmax(0, 1fr); }
 :global(:root[data-simple='on']) .tile { min-height: 88px; }
 :global(:root[data-simple='on']) .tile::before { display: none; }
+
+/* ── picks (L0 생활 소리, L1 말소리의 모양): a label, the sound written out, and a small ink glyph ── */
+.pickBody { display: grid; justify-items: center; gap: 6px; text-align: center; }
+.pickLabel { font-size: var(--fs-2xl); font-weight: var(--fw-bold); line-height: 1.15; letter-spacing: -0.02em; word-break: keep-all; }
+.grid[data-kind='pick'][data-long] .pickLabel { font-size: var(--fs-xl); }
+@media (min-width: 900px) { .grid[data-kind='pick']:not([data-long]) .pickLabel { font-size: var(--fs-3xl); } }
+.pickSub { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--ink-2); }
+.tile[data-state='correct'] .pickSub { color: var(--correct-ink); }
+/* Ling-6: once answered, the sound's band shows under the label (colour = frequency) */
+.pick[data-band] .pickLabel { padding-bottom: 6px; background: linear-gradient(var(--u, transparent), var(--u, transparent)) center bottom / 60% 3px no-repeat; }
+.pick[data-band='low'] { --b: var(--coral); }
+.pick[data-band='mid'] { --b: var(--saffron); }
+.pick[data-band='high'] { --b: var(--iris); }
+.pick[data-band]:is([data-state='correct'], [data-state='retry'], [data-state='reveal']) .pickLabel { --u: var(--b); }
+.dots { display: inline-flex; gap: 6px; height: 10px; align-items: center; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--ink-2); }
+.tile[data-state='correct'] .dots i { background: var(--correct-ink); }
+.bar { display: inline-flex; width: 64px; height: 10px; align-items: center; }
+.bar i { width: 16px; height: 6px; border-radius: 3px; background: var(--ink-2); }
+.bar[data-long] i { width: 64px; }
+.arrow { width: 48px; height: 20px; fill: none; stroke: var(--ink-2); stroke-width: 2.5; stroke-linecap: round; }
+.tile[data-state='correct'] .bar i { background: var(--correct-ink); }
+.tile[data-state='correct'] .arrow { stroke: var(--correct-ink); }
+@media (min-width: 900px) {
+  .grid[data-kind='pick'][data-n='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid[data-kind='pick'][data-n='3'] > :last-child:nth-child(odd) { grid-column: auto; }
+}

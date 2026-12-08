@@ -3,8 +3,8 @@ import type { Page } from '@playwright/test';
 import { stubClips } from './support/tone.ts';
 
 /**
- * The listening units L4 낱말, L5 구·문장, L7 숫자, run end to end on the Vite dev server (the only place clips exist
- * today) with every clip replaced by a generated tone. One wrong answer first, so the retry path and the retest run too.
+ * The listening units L0–L1 and L4–L7 run end to end on the Vite dev server (the only place clips exist today) with
+ * every clip replaced by a generated tone (L0 and Ling-6 make their own sounds; L6 changes the L5 clips on the device). One wrong answer first, so the retry path and the retest run too.
  */
 async function seed(page: Page) {
   await page.addInitScript(() => {
@@ -52,7 +52,7 @@ async function savedSessions(page: Page) {
   return page.evaluate(() => JSON.parse(localStorage.getItem('liplab.practice.v1') ?? '{}').sessions as Array<{ unit: string; focus: string; title: string; trials: Array<Record<string, unknown>> }>);
 }
 
-function checkTrials(trials: Array<Record<string, unknown>>) {
+function checkTrials(trials: Array<Record<string, unknown>>, voices = VOICES) {
   for (const t of trials) {
     const options = t.options as string[];
     expect(options.length).toBeGreaterThanOrEqual(2);
@@ -61,7 +61,7 @@ function checkTrials(trials: Array<Record<string, unknown>>) {
     expect(options).toContain(t.answer);
     expect(options).toContain(t.picked);
     expect(t.correct).toBe(t.picked === t.answer);
-    expect(VOICES).toContain(t.voice);
+    expect(voices).toContain(t.voice);
     expect(String(t.contrast).length).toBeLessThanOrEqual(40);
   }
 }
@@ -193,4 +193,128 @@ test('L7 숫자: choose among close numbers, then type one on the keypad, scored
   const typed = all.find((x) => x.focus === '가격·개수 · 입력');
   expect(typed?.trials.length).toBe(1);
   checkTrials(typed!.trials);
+});
+
+// ---- L0 생활 소리, L1 말소리의 모양, L6 실생활 ----------------------------------------------------------------------------
+
+const wrongPick = (page: Page) => page.locator('button[data-state="idle"]:not([data-testanswer])').first();
+const rightPick = (page: Page) => page.locator('button[data-testanswer="1"]');
+
+test('L0 생활 소리: 있음·없음 end to end, made on the device, the shape hidden until answered', async ({ page }) => {
+  test.setTimeout(180_000);
+  await seed(page);
+  const asked = await stubClips(page);
+  await page.goto('/practice/listen/L0');
+  await expect(page.getByText('여기서 시작해요')).toBeVisible();
+  await page.getByRole('link', { name: '있음·없음 연습 시작' }).click();
+  await page.getByRole('button', { name: '시작하기' }).click();
+  await expect(page.getByText('기계로 만든 소리', { exact: true })).toBeVisible();
+  await expect(page.getByRole('img', { name: '소리 모양은 답한 뒤에 보여 줘요' })).toBeVisible();
+
+  const answers = await runToEnd(page, async (wrong) => {
+    await (wrong ? wrongPick(page) : rightPick(page)).click();
+    if (wrong) {
+      await expect(page.locator('[aria-live="polite"][data-tone="retry"]')).toContainText(/소리가 (있었어요|없었어요)/);
+      await expect(page.getByText(/조금 뒤에 한 번 더 나와요/)).toBeVisible();
+    }
+  });
+  expect(answers).toBe(11);
+  await expect(page.getByRole('heading', { level: 1, name: '연습을 마쳤어요' })).toBeVisible();
+  await expect(page.getByText('헷갈린 것')).toBeVisible();
+  const [s] = await savedSessions(page);
+  expect(s!.unit).toBe('l0:detect');
+  checkTrials(s!.trials, ['m3']);
+  expect(s!.trials).toHaveLength(11);
+  expect(asked).toEqual([]); // nothing fetched: every sound was made on the device
+
+  // 무슨 소리: a miss puts the two sounds side by side
+  await page.goto('/practice/listen/L0/practice?step=identify');
+  await page.getByRole('button', { name: '시작하기' }).click();
+  await expect(rightPick(page)).toBeEnabled({ timeout: 15_000 });
+  await wrongPick(page).click();
+  await expect(page.getByText('들려준 소리')).toBeVisible();
+  await expect(page.getByText('고른 소리')).toBeVisible();
+  await page.getByRole('button', { name: '번갈아 듣기' }).click();
+  await page.getByRole('link', { name: /연습 그만하기/ }).click();
+  await expect(page).toHaveURL(/\/practice\/listen\/L0$/);
+});
+
+test('L1 말소리의 모양: 음절 수 end to end, then 높낮이 and Ling-6 feedback', async ({ page }) => {
+  test.setTimeout(180_000);
+  await seed(page);
+  await stubClips(page);
+  await page.goto('/practice/listen/L1/practice?step=syllables');
+  await page.getByRole('button', { name: '시작하기' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: '몇 음절이었나요?' })).toBeVisible();
+  const answers = await runToEnd(page, async (wrong) => {
+    await (wrong ? wrongPick(page) : rightPick(page)).click();
+    if (wrong) {
+      await expect(page.getByRole('list', { name: '음절' })).toBeVisible();
+      await expect(page.getByText(/조금 뒤에 다른 목소리로 한 번 더 나와요/)).toBeVisible();
+    }
+  });
+  expect(answers).toBe(11);
+  const [s] = await savedSessions(page);
+  expect(s!.unit).toBe('l1:syllables');
+  checkTrials(s!.trials);
+
+  // 높낮이: the same words as a question and as an answer, both pitch lines, heard in turn
+  await page.goto('/practice/listen/L1/practice?step=pitch');
+  await page.getByRole('button', { name: '시작하기' }).click();
+  await expect(rightPick(page)).toBeEnabled({ timeout: 15_000 });
+  await wrongPick(page).click();
+  await expect(page.getByText(/같은 말 · (질문|대답)/)).toBeVisible();
+  await expect(page.getByRole('img', { name: /의 높낮이: 끝이/ })).toHaveCount(2);
+  await expect(page.getByRole('button', { name: '번갈아 듣기' })).toBeEnabled({ timeout: 15_000 });
+  await page.getByRole('link', { name: /연습 그만하기/ }).click();
+
+  // Ling-6: where the sound sits from low to high
+  await page.goto('/practice/listen/L1/practice?step=ling');
+  await page.getByRole('button', { name: '시작하기' }).click();
+  await expect(rightPick(page)).toBeEnabled({ timeout: 15_000 });
+  await rightPick(page).click();
+  await expect(page.locator('[aria-live="polite"][data-tone="correct"]')).toBeVisible();
+  const all = await savedSessions(page);
+  expect(all.map((x) => x.unit)).toEqual(expect.arrayContaining(['l1:syllables', 'l1:pitch']));
+});
+
+test('L6 실생활: 소음 end to end with the level moving, then 전화 and 안내 방송', async ({ page }) => {
+  test.setTimeout(240_000);
+  await seed(page);
+  await stubClips(page);
+  await page.goto('/practice/listen/L6');
+  await expect(page.getByText('여기서 시작해요')).toBeVisible();
+  await page.getByRole('link', { name: '소음 연습 시작' }).click();
+  await expect(page.getByText(/말소리가 소음보다 10 dB 큰 데서 시작해요/)).toBeVisible();
+  await page.getByRole('button', { name: '시작하기' }).click();
+  await expect(page.getByText(/기계 생성 음성 · .+ · 소음 \+10 dB/)).toBeVisible({ timeout: 15_000 });
+
+  const answers = await runToEnd(page, async (wrong) => {
+    await (wrong ? page.locator('ol button[data-state="idle"]:not([data-testanswer])').first() : rightPick(page)).click();
+    if (wrong) {
+      await expect(page.getByText(/떠드는 소리 속에서 들었어요/)).toBeVisible();
+      await expect(page.getByRole('button', { name: '소음 없이 듣기' })).toBeVisible();
+    }
+  });
+  expect(answers).toBe(11);
+  await expect(page.getByRole('heading', { level: 1, name: '연습을 마쳤어요' })).toBeVisible();
+  await expect(page.getByText('무엇이 어렵게 했나요')).toBeVisible();
+  await expect(page.getByRole('img', { name: /^말소리와 소음의 차이 변화/ })).toBeVisible();
+  const [s] = await savedSessions(page);
+  expect(s!.unit).toBe('l6:noise');
+  checkTrials(s!.trials);
+  const levels = s!.trials.map((t) => t.snr as number);
+  expect(levels.every((x) => typeof x === 'number' && x >= 0 && x <= 15)).toBe(true);
+  expect(levels[0]).toBe(10);
+  expect(Math.min(...levels)).toBeLessThan(10); // right answers in a row made it harder
+
+  for (const [step, tag, clean] of [['phone', '전화 음질', '전화 없이 듣기'], ['pa', '안내 방송', '울림 없이 듣기']] as const) {
+    await page.goto(`/practice/listen/L6/practice?step=${step}`);
+    await page.getByRole('button', { name: '시작하기' }).click();
+    await expect(page.getByText(new RegExp(`기계 생성 음성 · .+ · ${tag}`))).toBeVisible({ timeout: 15_000 });
+    await expect(rightPick(page)).toBeEnabled({ timeout: 15_000 });
+    await page.locator('ol button[data-state="idle"]:not([data-testanswer])').first().click();
+    await expect(page.getByRole('button', { name: clean })).toBeVisible();
+    await page.getByRole('link', { name: /연습 그만하기/ }).click();
+  }
 });

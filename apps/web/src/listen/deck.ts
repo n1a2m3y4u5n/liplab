@@ -1,7 +1,8 @@
 import type { Voice } from '../state/practice';
-import { itemsFor, spoken, type Item, type StepId, type UnitId } from './bank';
+import { isSynth, itemsFor, textOf, type Item, type StepId, type UnitId } from './bank';
 import { sentenceOptions, type SentenceChoice } from './keywords';
 import { numberOptions, type NumberChoice } from './numbers';
+import { pickOptions, type PickChoice } from './pick';
 import { hash, rng, shuffle } from './rand';
 import { wordOptions, type WordOptions } from './words';
 
@@ -10,11 +11,23 @@ import { wordOptions, type WordOptions } from './words';
  * deck size and shuffled (seeded, so a reload rebuilds the same deck). Voices rotate so the same word comes from
  * different speakers across the deck. A missed item comes back three cards later in another voice, with the same
  * options, so the second try is about hearing, not about a new set of choices.
+ *
+ * Pick decks (L0, L1) are also balanced over their answers, so 1·2·3 음절 or 질문·대답 come up about equally often.
  */
 export const PRACTICE_VOICES: Voice[] = ['f1', 'm1', 'f2', 'm2'];
-export const DECK_SIZE: Record<UnitId, number> = { L4: 12, L5: 10, L7: 10 };
+/**
+ * The log needs a talker on every trial (the API takes f1·m1·f2·m2·m3). Sounds made on the device have none, so they
+ * log m3, the sound check's voice, which no practice clip ever uses: a reader can always tell them apart (and the
+ * `l0:` / `l1:ling` session tags already say what they were).
+ */
+export const SYNTH_VOICE: Voice = 'm3';
+export const DECK_SIZE: Record<UnitId, number> = { L0: 10, L1: 10, L4: 12, L5: 10, L6: 10, L7: 10 };
 
-export type Choice = ({ kind: 'word' } & WordOptions) | ({ kind: 'sentence' } & SentenceChoice) | ({ kind: 'number' } & NumberChoice);
+export type Choice =
+  | ({ kind: 'word' } & WordOptions)
+  | ({ kind: 'sentence' } & SentenceChoice)
+  | ({ kind: 'number' } & NumberChoice)
+  | ({ kind: 'pick' } & PickChoice);
 export type Card = { key: string; item: Item; voice: Voice; choice: Choice; retest?: boolean };
 
 /** What the log says about each item, for ordering (state/units `itemHistory`). */
@@ -31,15 +44,36 @@ export type DeckOpts = {
   size?: number;
 };
 
-/** Items in this step (and topic) that have at least one recording. */
+/** The voices an item can be played in: its recordings (minus any the item rules out), or the synth marker. */
+export function itemVoices(it: Item, voicesOf: (t: string) => Voice[]): Voice[] {
+  if (isSynth(it)) return [SYNTH_VOICE];
+  const have = voicesOf(textOf(it) ?? '');
+  const skip = it.kind === 'pick' && it.src.kind === 'clip' ? it.src.skip ?? [] : [];
+  return have.filter((v) => !skip.includes(v));
+}
+
+/** Items in this step (and topic) that can play: a recording, or a sound made on the device. */
 export function playable(unit: UnitId, step: StepId, voicesOf: (t: string) => Voice[], topic?: string | null): Item[] {
-  return itemsFor(unit, step).filter((it) => (!topic || it.topic === topic) && voicesOf(spoken(it)).length > 0);
+  return itemsFor(unit, step).filter((it) => (!topic || it.topic === topic) && itemVoices(it, voicesOf).length > 0);
 }
 
 export function choiceFor(item: Item, r: () => number, canHear?: (w: string) => boolean): Choice {
   if (item.kind === 'word') return { kind: 'word', ...wordOptions(item, r, canHear) };
   if (item.kind === 'sentence') return { kind: 'sentence', ...sentenceOptions(item, r) };
+  if (item.kind === 'pick') return { kind: 'pick', ...pickOptions(item, r) };
   return { kind: 'number', ...numberOptions(item, r) };
+}
+
+/** Take `size` from an ordered list, round-robin over `key` groups, so no answer dominates the deck. */
+export function balanced<T>(ordered: T[], key: (x: T) => string, size: number): T[] {
+  const groups = new Map<string, T[]>();
+  for (const x of ordered) groups.set(key(x), [...(groups.get(key(x)) ?? []), x]);
+  const out: T[] = [];
+  const lists = [...groups.values()];
+  for (let k = 0; out.length < size && lists.some((l) => l.length > k); k++) {
+    for (const l of lists) if (l[k] !== undefined && out.length < size) out.push(l[k]!);
+  }
+  return out;
 }
 
 export function buildDeck(o: DeckOpts): Card[] {
@@ -52,10 +86,11 @@ export function buildDeck(o: DeckOpts): Card[] {
   const rest = pool.filter((it) => h.get(it.id)?.lastOk).sort((a, b) => h.get(a.id)!.lastAt - h.get(b.id)!.lastAt);
   // at most a third of the deck is yesterday's misses; the rest is new or longest unheard
   const first = missed.slice(0, Math.ceil(size / 3));
-  const chosen = [...first, ...fresh, ...missed.slice(first.length), ...rest].slice(0, size);
+  const order = [...first, ...fresh, ...missed.slice(first.length), ...rest];
+  const chosen = pool.every((it) => it.kind === 'pick') ? balanced(order, (it) => (it.kind === 'pick' ? it.answer : ''), size) : order.slice(0, size);
   const canHear = (w: string) => o.voicesOf(w).length > 0;
   return shuffle(chosen, r).map((item, i) => {
-    const vs = o.voicesOf(spoken(item));
+    const vs = itemVoices(item, o.voicesOf);
     const voice = pickVoice(vs, i + (o.seed % 4));
     return { key: item.id, item, voice, choice: choiceFor(item, rng(o.seed ^ hash(item.id)), canHear) };
   });
@@ -74,7 +109,7 @@ export function pickVoice(have: Voice[], i: number): Voice {
 export function requeue(deck: Card[], index: number, voicesOf: (t: string) => Voice[]): Card[] {
   const card = deck[index];
   if (!card || card.retest || deck.some((c) => c.key === `${card.key}:again`)) return deck;
-  const others = voicesOf(spoken(card.item)).filter((v) => v !== card.voice);
+  const others = itemVoices(card.item, voicesOf).filter((v) => v !== card.voice);
   const again: Card = { ...card, key: `${card.key}:again`, retest: true, voice: others.length ? pickVoice(others, index) : card.voice };
   const at = Math.min(deck.length, index + 3);
   return [...deck.slice(0, at), again, ...deck.slice(at)];

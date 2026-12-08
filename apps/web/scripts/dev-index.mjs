@@ -17,7 +17,8 @@
  *      they had. Re-running never drops or changes those clips.
  *   2. The listening units' item banks (apps/web/src/data/listen/*.json): every spoken text in the practice voices
  *      f1·m1·f2·m2 (m3 is the sound check's test voice, kept out of practice). L4 also indexes the answer options so a
- *      learner can hear the word they picked next to the one that was said.
+ *      learner can hear the word they picked next to the one that was said. L1 높낮이 (pitch.json) indexes both halves
+ *      of each question/answer pair. (L0 and L1 Ling-6 are made on the device and need no clips; L6 reuses L5's.)
  * Texts with no clip in the manifest are reported and left out; the units mark those items '녹음 필요'.
  *
  * Env: LIPLAB_OLD_SOUND overrides the manifest folder (default D:/work/liplab-old/backend/data/sound).
@@ -72,6 +73,10 @@ export function unitWants(banks) {
   }
   for (const it of banks.sentences?.items ?? []) add(it.text, PRACTICE_VOICES, /\s/.test(it.text));
   for (const it of banks.numbers?.items ?? []) add(it.text, PRACTICE_VOICES, true);
+  for (const it of banks.pitch?.items ?? []) {
+    add(it.q, PRACTICE_VOICES, false);
+    add(it.s, PRACTICE_VOICES, false);
+  }
   return want;
 }
 
@@ -144,7 +149,7 @@ export const PATHS = {
 
 export function readBanks(dir = PATHS.banks) {
   const read = (f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
-  return { words: read('words.json'), sentences: read('sentences.json'), numbers: read('numbers.json') };
+  return { words: read('words.json'), sentences: read('sentences.json'), numbers: read('numbers.json'), pitch: read('pitch.json') };
 }
 
 /** Builds the file text from disk. Returns null when the manifest isn't on this machine. */
