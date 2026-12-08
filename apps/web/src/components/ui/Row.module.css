@@ -1,17 +1,19 @@
+/* Apple inset-grouped list (09-design-language §3–4): a white card, inset separators, 64px rows. */
 .rows { list-style: none; margin: 0; padding: 0; container-type: inline-size; min-width: 0; }
-.rows[data-framed] {
-  border-radius: var(--r-lg); background: var(--surface); box-shadow: 0 0 0 1px var(--hairline); overflow: hidden;
+.rows[data-framed] { border-radius: var(--r-lg); background: var(--surface); overflow: hidden; }
+.li { position: relative; display: flex; align-items: center; min-width: 0; }
+.li + .li::before {
+  content: ''; position: absolute; top: 0; right: 0; left: var(--s-5); height: 1px; background: var(--hairline);
 }
-.li { display: flex; align-items: center; min-width: 0; }
-.li + .li { border-top: 1px solid var(--hairline); }
-.rows:not([data-framed]) .li { border-bottom: 1px solid var(--hairline); }
-.rows:not([data-framed]) .li + .li { border-top: 0; }
+.li + .li:has(.icon)::before { left: calc(var(--s-5) + 40px + var(--s-4)); }
+.rows:not([data-framed]) .li + .li::before { left: 0; }
+.rows:not([data-framed]) .li + .li:has(.icon)::before { left: calc(40px + var(--s-4)); }
 
 .row {
-  flex: 1; min-width: 0; display: grid; align-items: center; column-gap: var(--s-3); row-gap: var(--s-1);
+  flex: 1; min-width: 0; display: grid; align-items: center; column-gap: var(--s-4); row-gap: 2px;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   grid-template-areas: 'icon text value chev';
-  min-height: 72px; padding: var(--s-3) var(--s-4);
+  min-height: 64px; padding: var(--s-3) var(--s-5);
   color: inherit; text-decoration: none;
   transition: background var(--dur-quick) var(--ease-out);
 }
@@ -20,30 +22,35 @@
 @media (hover: hover) { .row[data-link]:hover { background: var(--surface-2); } }
 .row[data-link]:focus-visible { outline-offset: -3px; }
 
-/* neutral icon well — the same one Toggle uses */
+/* icon tile: neutral by default; `tone` gives it a meaning colour (Apple Settings) */
 .icon {
   grid-area: icon; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
   background: var(--paper-2); color: var(--ink-2);
 }
+.icon[data-tone='blue'] { background: var(--action-tint); color: var(--action); }
+.icon[data-tone='green'] { background: var(--correct-tint); color: var(--correct-ink); }
+.icon[data-tone='orange'] { background: var(--coral-tint); color: var(--coral-ink); }
+.icon[data-tone='purple'] { background: var(--iris-tint); color: var(--iris-ink); }
+.icon[data-tone='red'] { background: var(--danger-tint); color: var(--danger-ink); }
 .text { grid-area: text; display: grid; gap: 2px; min-width: 0; line-height: 1.35; }
-.title { font-weight: var(--fw-semibold); }
-.desc { font-size: var(--fs-sm); color: var(--ink-2); }
+.title { font-weight: var(--fw-semibold); font-size: var(--fs-md); }
+.desc { font-size: var(--fs-sm); color: var(--ink-3); }
 .value {
   grid-area: value; justify-self: end; display: inline-flex; align-items: center; gap: var(--s-2);
-  max-width: 14rem; font-size: var(--fs-sm); color: var(--ink-2); text-align: right;
+  max-width: 14rem; font-size: var(--fs-sm); color: var(--ink-3); text-align: right; font-variant-numeric: tabular-nums;
 }
-.chev { grid-area: chev; color: var(--ink-3); }
-.trailing { flex: none; display: flex; align-items: center; gap: var(--s-1); padding-right: var(--s-2); }
+.chev { grid-area: chev; color: var(--ink-4); }
+.trailing { flex: none; display: flex; align-items: center; gap: var(--s-1); padding-right: var(--s-3); }
 
-/* narrow rows: the value drops under the description, still in the same column */
+/* narrow rows: the value drops under the description */
 @container (max-width: 30rem) {
   .row { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'icon text chev' 'icon value chev'; }
-  .value { justify-self: start; max-width: none; text-align: left; color: var(--ink); font-weight: var(--fw-medium); }
+  .value { justify-self: start; max-width: none; text-align: left; }
   .icon { align-self: start; margin-top: 2px; }
 }
 
 :global(:root[data-contrast='high']) .rows[data-framed] { box-shadow: 0 0 0 2px var(--ink); }
-:global(:root[data-contrast='high']) .li + .li { border-top-width: 2px; }
-/* 필요한 것만 보기: taller rows, title at a larger step */
-:global(:root[data-simple='on']) .row { min-height: 84px; }
+:global(:root[data-contrast='high']) .li + .li::before { height: 2px; }
+/* 필요한 것만 보기: taller rows, title one step up */
+:global(:root[data-simple='on']) .row { min-height: 80px; }
 :global(:root[data-simple='on']) .title { font-size: var(--fs-lg); }

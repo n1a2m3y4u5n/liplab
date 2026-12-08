@@ -1,5 +1,6 @@
-.set { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: var(--s-2); }
-.legend { padding: 0; font-weight: var(--fw-semibold); font-size: var(--fs-md); }
+/* Flow-screen choices (토스 선택 목록): filled cells, the chosen one gets a blue ring and a filled check. */
+.set { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: var(--s-3); }
+.legend { padding: 0; font-weight: var(--fw-semibold); font-size: var(--fs-lg); }
 .list { display: grid; gap: var(--s-2); min-width: 0; }
 @media (min-width: 600px) {
   .list[data-cols='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -8,26 +9,26 @@
 
 .item {
   position: relative; display: flex; align-items: center; gap: var(--s-3);
-  min-height: 64px; padding: var(--s-3) var(--s-4);
-  border-radius: var(--r-md); background: var(--surface);
-  box-shadow: inset 0 0 0 1.5px var(--hairline-strong);
-  cursor: pointer;
-  transition: box-shadow var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+  min-height: 64px; padding: var(--s-3) var(--s-4) var(--s-3) var(--s-5);
+  border-radius: 16px; background: var(--paper-2);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: box-shadow var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
-@media (hover: hover) { .item:hover { box-shadow: inset 0 0 0 1.5px var(--ink-3); } }
+.item:active { transform: scale(0.985); }
+@media (hover: hover) { .item:hover:not([data-on]) { background: var(--paper-3); } }
 .item:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
-.item[data-on] { background: var(--iris-tint); box-shadow: inset 0 0 0 2px var(--action); }
+.item[data-on] { background: var(--action-tint); box-shadow: inset 0 0 0 2px var(--action); }
 .art { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: var(--ink-2); }
-.item[data-on] .art { color: var(--ink); }
-.text { flex: 1; display: grid; line-height: 1.35; min-width: 0; }
-.text b { font-weight: var(--fw-semibold); }
-.text small { font-size: var(--fs-sm); color: var(--ink-2); }
+.item[data-on] .art { color: var(--action-ink); }
+.text { flex: 1; display: grid; gap: 2px; line-height: 1.35; min-width: 0; }
+.text b { font-weight: var(--fw-semibold); font-size: var(--fs-md); }
+.text small { font-size: var(--fs-sm); color: var(--ink-3); }
 .count { font-size: var(--fs-xs); font-weight: var(--fw-regular); color: var(--ink-3); }
 .item[data-on] .count { color: var(--ink-2); }
 .mark {
   flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
-  box-shadow: inset 0 0 0 1.5px var(--hairline-strong); color: var(--on-action);
-  transition: background var(--dur-quick) var(--ease-out);
+  box-shadow: inset 0 0 0 2px var(--hairline-strong); color: var(--on-action); background: var(--surface);
+  transition: background var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
 }
 .mark[data-multi] { border-radius: 8px; }
 .item[data-on] .mark { background: var(--action); box-shadow: none; }
@@ -47,12 +48,12 @@
 .list[data-layout='chips']::-webkit-scrollbar { display: none; }
 @media (min-width: 1024px) { .list[data-layout='chips'] { margin: 0; padding: 3px 0; flex-wrap: wrap; overflow: visible; } }
 .list[data-layout='chips'] .item {
-  flex: none; min-height: var(--touch); padding: 0 var(--s-4) 0 var(--s-3); gap: 6px;
+  flex: none; min-height: 40px; padding: 0 var(--s-4); gap: 6px;
   border-radius: var(--r-full); font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink-2); white-space: nowrap;
 }
-.list[data-layout='chips'] .item[data-on] { color: var(--ink); }
-.chipArt { display: inline-grid; color: var(--ink-3); }
-.chipCheck { color: var(--action); }
+.list[data-layout='chips'] .item[data-on] { background: var(--ink); color: var(--paper); box-shadow: none; }
+.chipArt { display: inline-grid; color: inherit; opacity: 0.8; }
+.chipCheck { color: inherit; }
 .chipLabel { line-height: 1; }
 
 :global(:root[data-contrast='high']) .item { box-shadow: inset 0 0 0 2px var(--ink); }

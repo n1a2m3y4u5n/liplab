@@ -1,11 +1,11 @@
+/* Apple segmented control: a white pill slides inside a fill. */
 .seg {
   display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px;
-  padding: 4px; border-radius: var(--r-md); background: var(--paper-2);
-  box-shadow: inset 0 0 0 1px var(--hairline);
+  padding: 3px; border-radius: 12px; background: var(--paper-2);
 }
 .opt {
-  position: relative; min-height: calc(var(--touch) - 8px); padding: 0 var(--s-2);
-  border: 0; border-radius: 12px; background: transparent; color: var(--ink-2);
+  position: relative; min-height: calc(var(--touch) - 6px); padding: 0 var(--s-2);
+  border: 0; border-radius: 10px; background: transparent; color: var(--ink-2);
   font-size: var(--fs-sm); font-weight: var(--fw-semibold); line-height: 1.2;
   transition: color var(--dur-quick) var(--ease-out);
 }
@@ -14,8 +14,8 @@
 @media (hover: hover) { .opt:hover { color: var(--ink); } }
 .opt:focus-visible { outline-offset: -2px; }
 .thumb {
-  position: absolute; inset: 0; border-radius: 12px; background: var(--surface);
-  box-shadow: 0 0 0 1px var(--hairline-strong), var(--shadow-press);
+  position: absolute; inset: 0; border-radius: 10px; background: var(--seg-thumb);
+  box-shadow: 0 1px 3px rgb(0 20 50 / 0.12), 0 0 0 0.5px rgb(0 20 50 / 0.04);
 }
 .inner { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 :global(:root[data-contrast='high']) .thumb { box-shadow: 0 0 0 2px var(--ink); }

@@ -1,27 +1,31 @@
+/* 09-design-language §4: 56/48 high, radius 14, 17px semibold. Press = 0.97. */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
   border: 0; border-radius: var(--r-md); text-decoration: none;
-  font-weight: var(--fw-bold); line-height: 1.2; text-align: center;
-  transition: transform var(--dur-press) var(--ease-out), background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
+  font-weight: var(--fw-semibold); line-height: 1.2; text-align: center; letter-spacing: var(--track-body);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-press) var(--ease-out), background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out), opacity var(--dur-quick) var(--ease-out);
 }
 .btn[data-size='lg'] { min-height: var(--touch-primary); padding: 0 var(--s-6); font-size: var(--fs-md); }
-.btn[data-size='md'] { min-height: var(--touch); padding: 0 var(--s-4); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.btn[data-size='md'] { min-height: var(--touch); padding: 0 var(--s-4); font-size: var(--fs-sm); }
 .btn[data-block] { display: flex; width: 100%; }
-.btn:active:not(:disabled) { transform: scale(0.98); }
-.btn:disabled { cursor: not-allowed; opacity: 0.5; }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { cursor: not-allowed; opacity: 0.4; }
 
 .btn[data-variant='primary'] { background: var(--action); color: var(--on-action); }
 .btn[data-variant='primary']:active:not(:disabled) { background: var(--action-press); }
-.btn[data-variant='secondary'] { background: var(--paper-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hairline-strong); }
-.btn[data-variant='quiet'] { background: transparent; color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--hairline-strong); }
+.btn[data-variant='secondary'] { background: var(--paper-2); color: var(--ink); }
+.btn[data-variant='secondary']:active:not(:disabled) { background: var(--paper-3); }
+.btn[data-variant='quiet'] { background: transparent; color: var(--ink-2); }
+.btn[data-variant='quiet']:active:not(:disabled) { background: var(--paper-2); }
 /* reserved: see Button.tsx */
 .btn[data-variant='ink'] { background: var(--ink); color: var(--paper); }
-/* a mode button that is on (e.g. 고치기): same button, ink ring + the label says the state */
-.btn[aria-pressed='true'] { color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+/* a mode button that is on (e.g. 고치기): tinted, and the label says the state */
+.btn[aria-pressed='true'] { background: var(--action-tint); color: var(--action-ink); }
 @media (hover: hover) {
   .btn[data-variant='primary']:hover:not(:disabled) { background: var(--action-hover); }
-  .btn[data-variant='secondary']:hover:not(:disabled) { background: var(--hairline); }
-  .btn[data-variant='quiet']:hover:not(:disabled) { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .btn[data-variant='secondary']:hover:not(:disabled) { background: var(--paper-3); }
+  .btn[data-variant='quiet']:hover:not(:disabled) { background: var(--paper-2); color: var(--ink); }
 }
 :global(:root[data-contrast='high']) .btn[data-variant='secondary'],
 :global(:root[data-contrast='high']) .btn[data-variant='quiet'] { box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); }

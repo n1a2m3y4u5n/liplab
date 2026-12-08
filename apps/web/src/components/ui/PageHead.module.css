@@ -1,30 +1,30 @@
-.head { display: grid; gap: var(--s-2); margin: var(--s-4) 0 var(--s-6); }
+/* Large title (Apple HIG) on tab screens, one step smaller under a tab. Lead: one sentence. */
+.head { display: grid; gap: var(--s-2); margin: var(--s-5) 0 var(--s-6); }
 .back {
   justify-self: start; display: inline-flex; align-items: center; gap: 2px;
-  min-height: var(--touch); padding: 0 var(--s-3) 0 var(--s-1); margin: calc(var(--s-2) * -1) 0 0 calc(var(--s-2) * -1);
-  border-radius: var(--r-sm); color: var(--ink-2); text-decoration: none;
-  font-size: var(--fs-sm); font-weight: var(--fw-semibold);
-  transition: color var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
+  min-height: var(--touch); padding: 0 var(--s-3) 0 var(--s-1); margin: calc(var(--s-3) * -1) 0 0 calc(var(--s-2) * -1);
+  border-radius: var(--r-sm); color: var(--ink); text-decoration: none;
+  font-size: var(--fs-md); font-weight: var(--fw-medium);
+  transition: background var(--dur-quick) var(--ease-out);
 }
-@media (hover: hover) { .back:hover { color: var(--ink); background: var(--paper-2); } }
+@media (hover: hover) { .back:hover { background: var(--paper-2); } }
 .row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-3) var(--s-4); flex-wrap: wrap; }
 .title {
-  display: flex; align-items: baseline; gap: var(--s-3); flex-wrap: wrap;
-  font-size: var(--fs-2xl); letter-spacing: -0.025em; line-height: 1.2;
+  display: flex; align-items: baseline; gap: var(--s-2); flex-wrap: wrap;
+  font-size: var(--fs-2xl); letter-spacing: var(--track-title); line-height: 1.25;
 }
-.head[data-level='sub'] .title { font-size: var(--fs-xl); letter-spacing: -0.02em; }
+.head[data-level='sub'] .title { font-size: var(--fs-xl); }
 .code {
-  align-self: center; font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink-2); letter-spacing: 0;
-  padding: 2px 8px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  align-self: center; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-2); letter-spacing: 0;
+  padding: 3px 8px; border-radius: var(--r-full); background: var(--paper-2); font-variant-numeric: tabular-nums;
 }
 .actions { display: flex; gap: var(--s-2); flex-wrap: wrap; align-items: center; }
-.lead { color: var(--ink-2); font-size: var(--fs-md); max-width: 40rem; }
+.lead { color: var(--ink-2); font-size: var(--fs-md); max-width: 36rem; }
 .lead b { color: var(--ink); font-weight: var(--fw-semibold); }
-.ledger { font-variant-numeric: tabular-nums; font-size: var(--fs-sm); color: var(--ink-2); }
-/* the measured values are mono; the words around them stay in the text face */
-.ledger b { font-family: var(--font-mono); color: var(--ink); font-weight: var(--fw-semibold); }
+.ledger { font-variant-numeric: tabular-nums; font-size: var(--fs-sm); color: var(--ink-3); }
+.ledger b { color: var(--ink); font-weight: var(--fw-semibold); }
 @media (min-width: 1024px) {
-  .head { margin-top: var(--s-8); margin-bottom: var(--s-8); }
-  .title { font-size: var(--fs-3xl); letter-spacing: -0.03em; }
-  .head[data-level='sub'] .title { font-size: var(--fs-2xl); letter-spacing: -0.025em; }
+  .head { margin-top: var(--s-10); margin-bottom: var(--s-8); }
+  .title { font-size: var(--fs-3xl); }
+  .head[data-level='sub'] .title { font-size: var(--fs-2xl); }
 }

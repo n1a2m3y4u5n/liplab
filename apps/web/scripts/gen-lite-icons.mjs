@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const LITE = [
-  'ArrowClockwise', 'ArrowRight', 'Cards', 'CardsThree', 'CaretLeft', 'CaretRight', 'ChartScatter', 'ChatCircleText',
+  'ArrowClockwise', 'Info', 'ArrowRight', 'Cards', 'CardsThree', 'CaretLeft', 'CaretRight', 'ChartScatter', 'ChatCircleText',
   'Handshake', 'House', 'NotePencil', 'Play', 'UserCircle', 'Waveform', 'WifiSlash',
 ];
 const WEIGHTS = ['regular', 'bold', 'fill'];

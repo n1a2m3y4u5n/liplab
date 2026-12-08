@@ -24,8 +24,10 @@ export function Rows({ children, label, framed = true, className }: RowsProps) {
 type RowProps = {
   title: ReactNode;
   description?: ReactNode;
-  /** a Phosphor icon; sits in the neutral well (never a coloured well) */
+  /** a Phosphor icon in a 40px tile */
   icon?: ReactNode;
+  /** the tile's meaning colour (Apple Settings); neutral grey when absent */
+  tone?: 'blue' | 'green' | 'orange' | 'purple' | 'red';
   /**
    * The row's real value: a short measured text ("글자 100%", "3.2KB") or a small data graphic
    * (`TickMeter`). Moves under the description when the row is narrow.
@@ -38,16 +40,16 @@ type RowProps = {
 };
 
 /** The one list row (critique 2026-12-09 §4): icon · title · description · value · chevron. */
-export function Row({ title, description, icon, value, to, trailing }: RowProps) {
+export function Row({ title, description, icon, tone, value, to, trailing }: RowProps) {
   const body = (
     <>
-      {icon && <span className={css.icon} aria-hidden>{icon}</span>}
+      {icon && <span className={css.icon} data-tone={tone} aria-hidden>{icon}</span>}
       <span className={css.text}>
         <b className={css.title}>{title}</b>
         {description && <span className={css.desc}>{description}</span>}
       </span>
       {value !== undefined && value !== null && value !== false && <span className={css.value}>{value}</span>}
-      {to && <CaretRight size={18} aria-hidden className={css.chev} />}
+      {to && <CaretRight size={18} weight="bold" aria-hidden className={css.chev} />}
     </>
   );
   return (

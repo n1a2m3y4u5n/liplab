@@ -1,15 +1,14 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Link, Navigate } from 'react-router';
 import { m as motion } from 'motion/react';
-import { ArrowRight, CaretRight, ChatCircleText, Handshake, NotePencil, Play } from '../components/icons/lite';
+import { ArrowRight, CaretRight, ChatCircleText, Handshake, Info, NotePencil, Play } from '../components/icons/lite';
 import { Doka } from '../components/Doka';
 import { SoundMap } from '../components/SoundMap';
-import { FrequencyStrip } from '../components/FrequencyStrip';
 import { useCalm } from '../components/ui/useCalm';
 import { ButtonLink } from '../components/ui/Button';
 import { Row, Rows } from '../components/ui/Row';
 import { TickMeter } from '../components/ui/TickMeter';
-import { PHONEMES } from '../data/phonemes';
+import { BAND_LABEL, PHONEMES } from '../data/phonemes';
 import { keepGroups } from '../lib/text';
 import { SEGMENT_LABEL, todayPlan, type Plan, type Segment } from '../session/plan';
 import { useAuth } from '../state/auth';
@@ -38,18 +37,22 @@ function useEnter() {
 
 const SEGMENTS: Segment[] = ['warm', 'core', 'review', 'close'];
 
-function PlanTicks({ plan }: { plan: Plan }) {
+/** Today's make-up as one rounded bar (토스 진행 막대) with the parts named underneath. */
+function PlanBar({ plan }: { plan: Plan }) {
   const segs = SEGMENTS.filter((k) => plan.counts[k] > 0);
   return (
     <div className={css.plan}>
+      <div className={css.planHead}>
+        <span className={css.stat}><b className="num">{plan.minutes}</b>분</span>
+        <span className={css.stat}><b className="num">{plan.items}</b>문항</span>
+      </div>
       <div className={css.planBar} aria-hidden>
-        {segs.flatMap((k) => Array.from({ length: plan.counts[k] }, (_, i) => <i key={`${k}${i}`} data-k={k} data-first={i === 0 || undefined} />))}
+        {segs.map((k) => <i key={k} data-k={k} style={{ flexGrow: plan.counts[k] }} />)}
       </div>
       <ol className={css.planLegend} aria-label={`오늘 연습 구성, 모두 ${plan.items}문항`}>
         {segs.map((k) => (
-          <li key={k} data-k={k}><i aria-hidden />{SEGMENT_LABEL[k]} <span className="mono">{plan.counts[k]}</span></li>
+          <li key={k} data-k={k}><i aria-hidden />{SEGMENT_LABEL[k]} <span className="num">{plan.counts[k]}</span></li>
         ))}
-        <li className={css.planUnit}>= <span className="mono">{plan.items}</span>문항, 약 <span className="mono">{plan.minutes}</span>분</li>
       </ol>
     </div>
   );
@@ -72,15 +75,24 @@ function Hello({ f, sessions }: { f: string; sessions: SessionLog[] }) {
 }
 
 function TodayCard({ plan, enter }: { plan: Plan; enter: ReturnType<typeof useEnter> }) {
-  const strip = mapFocus(plan.step.focus);
+  const letters = plan.step.focus.split('·');
   return (
-    <motion.section className={`${css.today} sq`} aria-labelledby="today-title" {...enter(1)}>
+    <motion.section className={`${css.today} card`} aria-labelledby="today-title" {...enter(1)}>
+      <p className={css.kicker}>{plan.first ? '첫 연습' : '오늘 연습'}</p>
       <h2 id="today-title" className={css.todayTitle}>{keepGroups(plan.step.title)}</h2>
-      <p className={css.todayWhy}>{plan.step.where} {plan.why}</p>
-      {strip.length > 0 && <FrequencyStrip focus={strip} />}
-      <PlanTicks plan={plan} />
-      {plan.hearing && <p className={css.hearingNote}>{plan.hearing.note}</p>}
-      <ButtonLink to="/session/today" block className={css.primary} icon={<Play size={22} weight="fill" aria-hidden />} viewTransition>
+      <div className={css.letters} data-band={plan.step.freq}>
+        <ul aria-label={`오늘 들을 소리: ${letters.join(', ')}`}>
+          {letters.map((l) => <li key={l} aria-hidden>{l}</li>)}
+        </ul>
+        <span>{BAND_LABEL[plan.step.freq]}</span>
+      </div>
+      <p className={css.todayWhy}>{plan.step.where}</p>
+      {plan.why && <p className={css.todayWhy2}>{plan.why}</p>}
+      <PlanBar plan={plan} />
+      {plan.hearing && (
+        <p className={css.hearingNote}><Info size={18} weight="fill" aria-hidden /><span>{plan.hearing.note}</span></p>
+      )}
+      <ButtonLink to="/session/today" block className={css.primary} icon={<Play size={20} weight="fill" aria-hidden />} viewTransition>
         {plan.first ? '첫 연습' : '오늘 연습'} {plan.minutes}분 시작
       </ButtonLink>
     </motion.section>
@@ -90,14 +102,14 @@ function TodayCard({ plan, enter }: { plan: Plan; enter: ReturnType<typeof useEn
 /** Band 0 (eyes first): the visual tools lead; listening stays one tap away. */
 function EyesFirstCard({ enter }: { enter: ReturnType<typeof useEnter> }) {
   const tools = [
-    { icon: <Handshake size={22} aria-hidden />, t: '함께', d: '‘나와 대화하는 법’ 카드 보내기', to: '/cards/together' },
-    { icon: <ChatCircleText size={22} aria-hidden />, t: '대화 준비', d: '병원·은행에서 오갈 말 미리 보기', to: '/practice' },
+    { icon: <Handshake size={22} weight="fill" aria-hidden />, tone: 'purple' as const, t: '함께', d: '‘나와 대화하는 법’ 카드 보내기', to: '/cards/together' },
+    { icon: <ChatCircleText size={22} weight="fill" aria-hidden />, tone: 'blue' as const, t: '대화 준비', d: '병원·은행에서 오갈 말 미리 보기', to: '/practice' },
   ];
   return (
-    <motion.section className={`${css.today} sq`} aria-labelledby="today-title" {...enter(1)}>
+    <motion.section className={`${css.today} card`} aria-labelledby="today-title" {...enter(1)}>
       <h2 id="today-title" className={css.todayTitle}>오늘 쓸 도구</h2>
       <Rows framed={false}>
-        {tools.map((x) => <Row key={x.t} to={x.to} icon={x.icon} title={x.t} description={x.d} />)}
+        {tools.map((x) => <Row key={x.t} to={x.to} icon={x.icon} tone={x.tone} title={x.t} description={x.d} />)}
       </Rows>
       <Link to="/session/today" className={css.alt}>듣기 연습도 5분 해 볼게요</Link>
     </motion.section>
@@ -108,7 +120,7 @@ function Week({ sessions, goalMin, since, enter }: { sessions: SessionLog[]; goa
   const days = thisWeek(sessions, Date.now(), since);
   const done = days.filter((d) => (d.minutes ?? 0) > 0).length;
   return (
-    <motion.section className={css.block} aria-labelledby="week-title" {...enter(2)}>
+    <motion.section className={`${css.block} card`} aria-labelledby="week-title" {...enter(2)}>
       <div className={css.blockHead}>
         <h3 id="week-title">이번 주</h3>
         <span className={css.meta}>목표 주 {WEEKLY_GOAL}일 중 <b className="num">{done}일</b></span>
@@ -116,17 +128,16 @@ function Week({ sessions, goalMin, since, enter }: { sessions: SessionLog[]; goa
       <ol className={css.week}>
         {days.map((d) => {
           const state = d.minutes === null ? 'future' : d.minutes > 0 ? 'done' : 'rest';
-          const fill = d.minutes ? Math.min(1, d.minutes / goalMin) : 0;
+          const full = !!d.minutes && d.minutes >= goalMin;
           return (
-            <li key={d.label} data-state={state} data-today={d.today || undefined}>
-              <span className={`${css.val} mono`} aria-hidden>{d.minutes ? <>{d.minutes}<small>분</small></> : d.minutes === 0 && !d.today ? '–' : ''}</span>
-              <span className={css.track} aria-hidden><i style={{ height: `${Math.max(fill, d.minutes ? 0.12 : 0) * 100}%` }} /></span>
+            <li key={d.label} data-state={state} data-today={d.today || undefined} data-full={full || undefined}>
+              <span className={css.dot} aria-hidden>{d.minutes ? <span className="num">{d.minutes}</span> : null}</span>
               <span className={css.dayLabel}>{d.label}<span className="visually-hidden">{d.minutes ? ` ${d.minutes}분 연습` : d.minutes === 0 && !d.today ? ' 쉼' : d.before ? ' 시작 전' : ' 아직'}{d.today ? ', 오늘' : ''}</span></span>
             </li>
           );
         })}
       </ol>
-      <p className={css.weekNote}>막대 끝이 하루 목표 <span className="mono">{goalMin}분</span>이에요. 쉬는 날도 괜찮아요.</p>
+      <p className={css.weekNote}>동그라미 안 숫자는 연습한 분이에요. 하루 목표는 <b className="num">{goalMin}분</b>, 쉬는 날도 괜찮아요.</p>
     </motion.section>
   );
 }
@@ -135,7 +146,7 @@ function MapBlock({ sessions, focus, enter }: { sessions: SessionLog[]; focus: s
   const audiogram = useProfile((p) => p.audiogram);
   const mastery = phonemeMastery(sessions);
   return (
-    <motion.section className={`${css.block} ${css.mapBlock}`} aria-labelledby="map-title" {...enter(3)}>
+    <motion.section className={`${css.block} ${css.mapBlock} card`} aria-labelledby="map-title" {...enter(3)}>
       <div className={css.blockHead}>
         <h3 id="map-title">내 소리 지도</h3>
         <Link to="/records/map" className={css.more}>자세히 <CaretRight size={16} weight="bold" aria-hidden /></Link>
@@ -172,7 +183,8 @@ function RealLifeRow() {
     <Rows>
       <Row
         to="/reallife"
-        icon={<NotePencil size={22} aria-hidden />}
+        icon={<NotePencil size={22} weight="fill" aria-hidden />}
+        tone="orange"
         title="실생활 체크"
         description={entries.length ? `1분이면 돼요. ${SITUATIONS[s].where} 요즘 어땠는지 적어 두기` : '1분이면 돼요. 앱 밖에서 어떤지 처음 한 번 적어 두기'}
       />
@@ -186,7 +198,7 @@ function CardShortcut({ enter, lead = false }: { enter: ReturnType<typeof useEnt
   const list = [...cards].sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.uses - a.uses).slice(0, 3);
   if (!list.length) return null;
   return (
-    <motion.section className={`${css.block} ${lead ? css.cardsLead : ''}`} aria-labelledby="cards-title" {...enter(lead ? 2 : 5)}>
+    <motion.section className={`${css.block} ${lead ? css.cardsLead : ''} card`} aria-labelledby="cards-title" {...enter(lead ? 2 : 5)}>
       <div className={css.blockHead}>
         <h3 id="cards-title">바로 보여 줄 카드</h3>
         <Link to="/cards" className={css.more}>전체 <CaretRight size={16} weight="bold" aria-hidden /></Link>
@@ -194,7 +206,7 @@ function CardShortcut({ enter, lead = false }: { enter: ReturnType<typeof useEnt
       <ul className={css.cardList}>
         {list.map((c) => (
           <li key={c.id}>
-            <Link to={`/cards/show/${c.id}?deck=${c.pinned ? 'pinned' : 'all'}`} className={`${css.chip} sq`}>
+            <Link to={`/cards/show/${c.id}?deck=${c.pinned ? 'pinned' : 'all'}`} className={css.chip}>
               <span>{c.text}</span>
               <ArrowRight size={16} aria-hidden />
               <span className="visually-hidden">, 크게 보여 주기</span>
@@ -209,7 +221,7 @@ function CardShortcut({ enter, lead = false }: { enter: ReturnType<typeof useEnt
 /** Eyes first, no listening yet: the map is a promise, not an empty chart with a hearing line. */
 function MapLater({ enter }: { enter: ReturnType<typeof useEnter> }) {
   return (
-    <motion.section className={css.block} aria-labelledby="map-title" {...enter(3)}>
+    <motion.section className={`${css.block} card`} aria-labelledby="map-title" {...enter(3)}>
       <div className={css.blockHead}><h3 id="map-title">내 소리 지도</h3></div>
       <p className={css.mapLater}>
         듣기 연습을 하면 여기에 소리 지도가 생겨요. <Link to="/session/today" className={css.more}>5분 해 보기 <CaretRight size={16} weight="bold" aria-hidden /></Link>
@@ -222,15 +234,15 @@ function Recent({ sessions, enter }: { sessions: SessionLog[]; enter: ReturnType
   const now = Date.now();
   const rows = [...sessions].sort((a, b) => b.endedAt - a.endedAt).slice(0, 4);
   return (
-    <motion.section className={css.block} aria-labelledby="recent-title" {...enter(4)}>
+    <motion.section className={`${css.block} card`} aria-labelledby="recent-title" {...enter(4)}>
       <div className={css.blockHead}>
         <h3 id="recent-title">최근 연습</h3>
         {rows.length > 0 && <Link to="/records" className={css.more}>기록 <CaretRight size={16} weight="bold" aria-hidden /></Link>}
       </div>
       {rows.length === 0 ? (
         <div className={css.empty}>
-          <span className={css.emptyRule} aria-hidden>{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</span>
-          <p>첫 연습을 마치면 날짜, 문항 수, 첫 시도에 맞힌 비율이 여기에 쌓여요.</p>
+          <Doka state="idle" size={44} />
+          <p>첫 연습을 마치면 여기에 쌓여요.</p>
         </div>
       ) : (
         <table className={css.table}>
@@ -243,8 +255,8 @@ function Recent({ sessions, enter }: { sessions: SessionLog[]; enter: ReturnType
               return (
                 <tr key={r.id}>
                   <td>{dayLabel(r.endedAt, now)}</td>
-                  <td>{r.focus}<small className="mono">{sum.items}문항</small></td>
-                  <td className="mono">{sum.items ? Math.round((sum.correctFirst / sum.items) * 100) : 0}%</td>
+                  <td>{r.focus}<small className="num">{sum.items}문항</small></td>
+                  <td className="num">{sum.items ? Math.round((sum.correctFirst / sum.items) * 100) : 0}%</td>
                   <td>
                     {r.effort ? (
                       <TickMeter value={r.effort} total={5} size="sm" label={`힘듦 5단계 중 ${r.effort}`} />
@@ -277,7 +289,7 @@ export function Home() {
   const since = profile.onboardedAt ?? (sessions.length ? Math.min(...sessions.map((s) => s.startedAt)) : Date.now());
 
   return (
-    <div className={css.page}>
+    <div className={`${css.page} hub`}>
       <motion.header className={css.greet} {...enter(0)}>
         <Doka state="idle" size={56} band={plan.step.freq} />
         <div>

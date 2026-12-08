@@ -1,19 +1,20 @@
-.page { padding: var(--s-2) var(--gutter) var(--s-12); max-width: var(--w-shell); margin: 0 auto; }
+/* 오늘 (hub): DOKA greeting, then white cards on the grouped grey (09-design-language §3). */
+.page { padding: var(--s-2) var(--gutter) var(--s-12); }
+.page > * { max-width: var(--w-shell); margin-inline: auto; }
 
 /* greeting */
-.greet { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-2) 0 var(--s-5); }
-.date { font-size: var(--fs-sm); color: var(--ink-2); font-weight: var(--fw-medium); }
-.hello { font-size: var(--fs-xl); font-weight: var(--fw-bold); letter-spacing: -0.02em; text-wrap: balance; word-break: keep-all; }
-.hello em { font-style: normal; color: var(--iris-ink); }
+.greet { display: flex; align-items: center; gap: var(--s-4); margin: var(--s-3) auto var(--s-6); }
+.date { font-size: var(--fs-sm); color: var(--ink-3); font-weight: var(--fw-medium); }
+.hello { margin-top: 2px; font-size: var(--fs-xl); font-weight: var(--fw-bold); letter-spacing: var(--track-title); line-height: 1.32; text-wrap: balance; word-break: keep-all; }
+.hello em { font-style: normal; color: var(--action-ink); }
 
 /* layout */
-.grid { display: grid; gap: var(--s-5); grid-template-columns: minmax(0, 1fr); }
-.colMain, .colMap, .colSide { display: grid; gap: var(--s-5); align-content: start; min-width: 0; }
+.grid { display: grid; gap: var(--s-3); grid-template-columns: minmax(0, 1fr); }
+.colMain, .colMap, .colSide { display: grid; gap: var(--s-3); align-content: start; min-width: 0; }
 .wideOnly { display: none; }
-
 @media (min-width: 720px) {
-  .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
-  /* tablet: today on the left, the map with this week and cards stacked on the right (no hole under the map) */
+  .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: var(--s-4); }
+  .colMain, .colMap, .colSide { gap: var(--s-4); }
   .colMain { grid-column: 1; grid-row: 1 / span 2; }
   .colMap { grid-column: 2; grid-row: 1; }
   .colSide { grid-column: 2; grid-row: 2; }
@@ -24,126 +25,110 @@
   .hello { font-size: var(--fs-2xl); }
 }
 @media (min-width: 1280px) {
-  .grid { grid-template-columns: minmax(340px, 0.9fr) minmax(0, 1.5fr) minmax(280px, 0.8fr); gap: var(--s-6); }
-  .colMain { grid-column: 1; grid-row: 1; }
+  .grid { grid-template-columns: minmax(360px, 1fr) minmax(0, 1.35fr); }
+  .colMain { grid-column: 1; grid-row: 1 / span 2; }
   .colMap { grid-column: 2; grid-row: 1; }
-  .colSide { grid-column: 3; grid-row: 1; }
+  .colSide { grid-column: 2; grid-row: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wideOnly { display: block; }
 }
 
-/* today card — the one primary thing */
-.today {
-  background: var(--surface);
-  border-radius: var(--r-lg);
-  padding: var(--s-5) var(--s-5) var(--s-5);
-  box-shadow: 0 0 0 1px var(--hairline);
-  display: grid; gap: var(--s-3);
+/* ── today card ───────────────────────────────────────── */
+.today { display: grid; gap: var(--s-3); }
+.kicker { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--action-ink); }
+.todayTitle { font-size: var(--fs-xl); line-height: 1.3; letter-spacing: var(--track-title); word-break: keep-all; text-wrap: balance; margin-top: -4px; }
+@media (min-width: 1024px) { .todayTitle { font-size: var(--fs-2xl); } }
+
+/* the sounds of today, as big letters (the band names where they live) */
+.letters { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-1) 0; }
+.letters ul { display: flex; gap: var(--s-2); list-style: none; margin: 0; padding: 0; }
+.letters li {
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px;
+  font-size: 1.625rem; font-weight: var(--fw-bold); line-height: 1;
+  background: var(--iris-tint); color: var(--iris-ink);
 }
-.todayTitle { font-size: var(--fs-2xl); letter-spacing: -0.03em; line-height: 1.2; word-break: keep-all; text-wrap: balance; }
-.todayWhy { color: var(--ink-2); font-size: var(--fs-md); }
-/* why the audiogram moved a set to the front (session/plan withHearing): a quiet aside, not a second reason */
-.hearingNote { color: var(--ink-2); font-size: var(--fs-sm); }
+.letters[data-band='low'] li { background: var(--coral-tint); color: var(--coral-ink); }
+.letters[data-band='mid'] li { background: var(--saffron-tint); color: var(--saffron-ink); }
+.letters > span { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink-3); }
+.todayWhy { color: var(--ink-2); font-size: var(--fs-md); word-break: keep-all; text-wrap: pretty; }
+.todayWhy2 { color: var(--ink-3); font-size: var(--fs-sm); word-break: keep-all; text-wrap: pretty; margin-top: calc(var(--s-2) * -1); }
 
-.plan { display: grid; gap: var(--s-2); margin-top: var(--s-1); }
-.planBar { display: flex; gap: 3px; height: 12px; }
-.planBar i { flex: 1; border-radius: 3px; background: var(--paper-2); }
-.planBar i[data-first] { margin-left: 5px; }
-.planBar i:first-child { margin-left: 0; }
-.planBar i[data-k='core'], .planLegend li[data-k='core'] i { background: var(--iris); }
-.planBar i[data-k='warm'], .planLegend li[data-k='warm'] i { background: var(--iris-soft); }
-.planBar i[data-k='review'], .planLegend li[data-k='review'] i { background: var(--iris-tint); box-shadow: inset 0 0 0 1.5px var(--iris-soft); }
-.planBar i[data-k='close'], .planLegend li[data-k='close'] i { background: var(--paper-2); box-shadow: inset 0 0 0 1.5px var(--hairline-strong); }
-/* one sentence: 몸풀기 2 · 핵심 16 · 복습 5 · 마무리 1 = 24문항, 약 10분 (each part kept whole when it wraps) */
-.planLegend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: var(--fs-sm); color: var(--ink-2); }
-.planLegend li:not(.planUnit):has(+ li:not(.planUnit))::after { content: '·'; color: var(--ink-3); margin-left: 2px; }
-.planLegend li { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.planLegend li i { width: 10px; height: 10px; border-radius: 3px; }
-.planLegend .mono { color: var(--ink); font-size: var(--fs-xs); }
-.planLegend .planUnit { display: inline; color: var(--ink-2); }
-.alt {
-  justify-self: center; display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--s-3);
-  font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px;
+/* make-up: minutes and items big, one rounded bar, the parts named */
+.plan { display: grid; gap: var(--s-2); padding: var(--s-4); border-radius: var(--r-md); background: var(--paper-2); margin-top: var(--s-1); }
+.planHead { display: flex; gap: var(--s-5); }
+.stat { font-size: var(--fs-sm); color: var(--ink-2); font-weight: var(--fw-medium); }
+.stat b { font-size: var(--fs-xl); font-weight: var(--fw-bold); color: var(--ink); margin-right: 2px; letter-spacing: -0.01em; }
+.planBar { display: flex; gap: 3px; height: 8px; }
+.planBar i { display: block; flex-basis: 0; border-radius: var(--r-full); background: var(--ink-4); }
+.planBar i[data-k='core'] { background: var(--action); }
+.planBar i[data-k='review'] { background: var(--iris); }
+.planBar i[data-k='warm'], .planBar i[data-k='close'] { background: var(--hairline-strong); }
+.planLegend { display: flex; flex-wrap: wrap; gap: 2px var(--s-3); list-style: none; margin: 0; padding: 0; font-size: var(--fs-xs); color: var(--ink-3); font-weight: var(--fw-medium); }
+.planLegend li { display: inline-flex; align-items: center; gap: 5px; }
+.planLegend i { width: 8px; height: 8px; border-radius: 50%; background: var(--hairline-strong); }
+.planLegend li[data-k='core'] i { background: var(--action); }
+.planLegend li[data-k='review'] i { background: var(--iris); }
+
+.hearingNote {
+  display: flex; gap: var(--s-2); align-items: flex-start;
+  font-size: var(--fs-sm); color: var(--ink-2); word-break: keep-all; text-wrap: pretty; line-height: 1.5;
 }
-@media (hover: hover) { .alt:hover { color: var(--ink); } }
+.hearingNote svg { flex: none; margin-top: 2px; color: var(--ink-4); }
+.primary { margin-top: var(--s-2); }
+.alt { justify-self: center; font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--action-ink); text-decoration: none; padding: var(--s-2); }
 
-/* the shared primary button; only its place in the card and the view-transition name are local */
-.primary { margin-top: var(--s-2); view-transition-name: today-cta; }
-
-/* generic block */
-.block { display: grid; gap: var(--s-3); min-width: 0; }
+/* ── blocks (cards) ───────────────────────────────────── */
+.block { display: grid; gap: var(--s-4); min-width: 0; }
 .blockHead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); }
-.blockHead h3 { font-size: var(--fs-lg); font-weight: var(--fw-bold); }
-.meta { font-size: var(--fs-sm); color: var(--ink-2); }
+.blockHead h3 { font-size: var(--fs-lg); font-weight: var(--fw-bold); letter-spacing: var(--track-title); }
+.meta { font-size: var(--fs-sm); color: var(--ink-3); }
 .meta b { color: var(--ink); font-weight: var(--fw-bold); }
 .more {
-  display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 var(--s-1);
-  font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink-2); text-decoration: none;
+  display: inline-flex; align-items: center; gap: 2px; font-size: var(--fs-sm); font-weight: var(--fw-semibold);
+  color: var(--ink-3); text-decoration: none; padding: var(--s-1) 0;
 }
 @media (hover: hover) { .more:hover { color: var(--ink); } }
 
-.mapBlock {
-  background: var(--surface); border-radius: var(--r-lg); padding: var(--s-4) var(--s-4) var(--s-3);
-  box-shadow: 0 0 0 1px var(--hairline);
+/* this week: seven circles (토스 출석 체크) */
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-1); list-style: none; margin: 0; padding: 0; }
+.week li { display: grid; justify-items: center; gap: 6px; }
+.dot {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--paper-2); color: var(--ink-3); font-size: var(--fs-xs); font-weight: var(--fw-bold);
 }
-.mapEmpty { font-size: var(--fs-sm); color: var(--ink-2); }
-
-/* week — one gauge per day: the bar fills toward the daily goal, minutes on top, unit included */
-.week { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-.week li { display: grid; grid-template-rows: 18px 56px auto; justify-items: center; gap: 6px; min-width: 0; }
-.val { font-size: var(--fs-xs); color: var(--ink); line-height: 18px; white-space: nowrap; }
-.val small { font-size: 0.85em; color: var(--ink-3); margin-left: 1px; }
-.week li[data-state='rest'] .val { color: var(--ink-3); }
-.track {
-  position: relative; width: 100%; max-width: 30px; height: 100%; border-radius: 8px; overflow: hidden;
-  background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--hairline);
-}
-.track i { position: absolute; inset: auto 0 0 0; background: var(--action); border-radius: 0 0 8px 8px; transition: height var(--dur-move) var(--ease-out); }
-.week li[data-state='future'] .track { background: repeating-linear-gradient(135deg, transparent 0 5px, var(--hairline) 5px 6px); box-shadow: inset 0 0 0 1.5px var(--hairline-strong); }
-.week li[data-today] .track { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
-.dayLabel { font-size: var(--fs-xs); color: var(--ink-2); font-weight: var(--fw-semibold); }
+.week li[data-state='done'] .dot { background: var(--action-tint); color: var(--action-ink); }
+.week li[data-full] .dot { background: var(--action); color: var(--on-action); }
+.week li[data-state='future'] .dot { background: transparent; box-shadow: inset 0 0 0 1.5px var(--hairline); }
+.week li[data-today] .dot { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+.dayLabel { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-3); }
 .week li[data-today] .dayLabel { color: var(--ink); }
-.weekNote { font-size: var(--fs-sm); color: var(--ink-2); }
+.weekNote { font-size: var(--fs-xs); color: var(--ink-3); }
+.weekNote b { color: var(--ink-2); font-weight: var(--fw-semibold); }
 
-/* cards */
+/* sound map */
+.mapBlock { gap: var(--s-3); }
+.mapEmpty, .mapLater { font-size: var(--fs-sm); color: var(--ink-3); word-break: keep-all; }
+
+/* card shortcuts: big tappable pills */
+.cardsLead { order: -1; }
 .cardList { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
-.cardsLead .chip { min-height: 72px; font-size: var(--fs-lg); padding: var(--s-4) var(--s-5); background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline-strong); }
-.mapLater { color: var(--ink-2); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-2); }
 .chip {
   display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
   min-height: 56px; padding: var(--s-3) var(--s-4); border-radius: var(--r-md);
-  background: var(--paper-2); color: var(--ink); text-decoration: none; font-weight: var(--fw-semibold); line-height: 1.35;
-  transition: background var(--dur-quick) var(--ease-out);
+  background: var(--paper-2); color: var(--ink); text-decoration: none;
+  font-weight: var(--fw-semibold); word-break: keep-all;
+  transition: background var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
-.chip svg { flex: none; color: var(--ink-3); }
-@media (hover: hover) { .chip:hover { background: var(--hairline); } }
+.chip:active { transform: scale(0.98); }
+.chip svg { flex: none; color: var(--ink-4); }
+@media (hover: hover) { .chip:hover { background: var(--paper-3); } }
 
-/* recent table */
+/* recent: a quiet list table */
+.empty { display: flex; align-items: center; gap: var(--s-3); color: var(--ink-3); font-size: var(--fs-sm); }
 .table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
-.table th { text-align: left; font-weight: var(--fw-medium); color: var(--ink-3); font-size: var(--fs-xs); padding: 0 0 var(--s-2); border-bottom: 1px solid var(--hairline-strong); }
-.table td { padding: var(--s-3) var(--s-2) var(--s-3) 0; border-bottom: 1px solid var(--hairline); vertical-align: top; }
-.table td small { display: block; color: var(--ink-3); font-size: var(--fs-xs); }
-.table td:first-child { color: var(--ink-2); white-space: nowrap; }
-.none { color: var(--ink-3); }
-
-/* empty state: an unmarked ruler waiting for the first reading */
-.empty { display: grid; gap: var(--s-3); padding: var(--s-4) 0; border-top: 1px solid var(--hairline-strong); }
-.empty p { font-size: var(--fs-sm); color: var(--ink-2); }
-.emptyRule { display: flex; align-items: flex-end; gap: 0; height: 14px; }
-.emptyRule i { flex: 1; height: 6px; border-left: 1px solid var(--tick); }
-.emptyRule i:nth-child(4n + 1) { height: 14px; }
-.emptyRule i:last-child { border-right: 1px solid var(--tick); }
-
-/* ── 간단하게 보기 (settings → simple): one column, only the essentials, bigger targets ── */
-:global(:root[data-simple='on']) .page { max-width: 720px; }
-:global(:root[data-simple='on']) .grid { grid-template-columns: minmax(0, 1fr); }
-:global(:root[data-simple='on']) .colMain,
-:global(:root[data-simple='on']) .colSide { grid-column: 1; grid-row: auto; }
-:global(:root[data-simple='on']) .colMap,
-:global(:root[data-simple='on']) .wideOnly,
-:global(:root[data-simple='on']) .plan,
-:global(:root[data-simple='on']) .todayWhy + * { display: none; }
-:global(:root[data-simple='on']) .todayTitle { font-size: var(--fs-2xl); }
-/* simple mode keeps the reason to two lines (critique r2 P2); the full sentence is one tap away in the session */
-:global(:root[data-simple='on']) .todayWhy { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-:global(:root[data-simple='on']) .primary { min-height: 72px; font-size: var(--fs-lg); }
-:global(:root[data-simple='on']) .row { min-height: 72px; }
+.table th { text-align: left; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-3); padding: 0 0 var(--s-2); }
+.table td { padding: var(--s-3) 0; border-top: 1px solid var(--hairline); vertical-align: middle; }
+.table td:first-child { color: var(--ink-3); white-space: nowrap; padding-right: var(--s-3); }
+.table td small { display: block; font-size: var(--fs-xs); color: var(--ink-3); }
+.table td.num { font-weight: var(--fw-bold); }
+.table th:nth-child(3), .table td:nth-child(3) { text-align: right; padding-right: var(--s-3); }
+.none { color: var(--ink-4); }

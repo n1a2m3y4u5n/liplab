@@ -1,99 +1,105 @@
-/* LIPLAB design tokens — "보이는 소리"
-   Source of truth: docs/01-strategy/03-brand-design.md. Do not use raw values in components. */
+/* LIPLAB design tokens v2 — 토스·Apple 계보 (decision 0012, docs/01-strategy/09-design-language.md)
+   Variable names are the v1 names (101 modules read them); the values are the new language. No raw values in components. */
 
 :root {
-  /* ── Neutrals: paper & ink ───────────────────────────── */
-  --paper: #f6f3ec;          /* app background */
-  --paper-2: #efebe2;        /* sunken areas, wells */
+  /* ── Neutrals ─────────────────────────────────────────── */
+  --paper: #ffffff;          /* page background (flow screens) */
+  --grouped: #f2f4f6;        /* hub background: white cards sit on it */
+  --paper-2: #f2f4f6;        /* fills: chips, inputs, info boxes, wells */
+  --paper-3: #e8ebee;        /* pressed fill */
   --surface: #ffffff;        /* cards, sheets */
-  --surface-2: #fbf9f4;      /* raised-quiet rows */
-  --ink: #18161d;            /* text 16.2:1 on paper */
-  --ink-2: #4d4a55;          /* secondary text 7.8:1 */
-  --ink-3: #6b6773;          /* tertiary / captions 5.0:1 (>=15px only) */
-  --hairline: #e3ded3;       /* 1px dividers, ticks */
-  --hairline-strong: #cfc8ba;
-  --tick: #b9b2a3;
+  --surface-2: #f9fafb;      /* quiet raised rows */
+  --seg-thumb: #ffffff;      /* segmented control's sliding pill */
+  --ink: #191c21;            /* text 17.1:1 on white */
+  --ink-2: #4b525c;          /* secondary 7.9:1 */
+  --ink-3: #656d78;          /* tertiary 5.2:1 (4.75 on --grouped) */
+  --ink-4: #aab1ba;          /* chevrons, disabled glyphs (not text) */
+  --hairline: #e8ebee;       /* separators */
+  --hairline-strong: #d5dadf;
+  --tick: #c3c9d0;           /* chart grid only */
 
-  /* ── Frequency spectrum (data colour) ───────────────── */
-  --coral: #ff6a3d;          /* low band  ~250–900 Hz */
-  --coral-ink: #b23a12;
-  --coral-tint: #ffe7dd;
-  --saffron: #f2a516;        /* mid band  ~900–3500 Hz */
+  /* ── Sound bands (data colour, charts only) ─────────── */
+  --coral: #f2701c;          /* low  ~250–900 Hz */
+  --coral-ink: #c2540a;
+  --coral-tint: #fff0e6;
+  --saffron: #f5a000;        /* mid  ~900–3500 Hz */
   --saffron-ink: #8a5a00;
-  --saffron-tint: #fdf0d2;
-  --iris: #5b3df5;           /* high band ~3500–8000 Hz · brand */
-  --iris-ink: #4a2fd6;       /* iris text on paper 7.1:1, white on it 7.9:1 */
-  --iris-tint: #ebe6ff;
+  --saffron-tint: #fff5db;
+  --iris: #7856f5;           /* high ~3500–8000 Hz */
+  --iris-ink: #6440e6;
+  --iris-tint: #f0ebff;
   --iris-soft: #c9bdff;
 
   /* ── Semantic ────────────────────────────────────────── */
-  --brand: var(--iris);
-  --action: var(--iris-ink);
-  --action-hover: #3f25c4;
-  --action-press: #3520a8;
+  --brand: var(--doka-body);
+  --action: #2b6fea;          /* white on it 4.6:1 */
+  --action-hover: #2363d9;
+  --action-press: #1f5ac6;
+  --action-ink: #1f5fd6;      /* links, selected text 5.7:1 */
+  --action-tint: #eaf2ff;
   --on-action: #ffffff;
-  --correct: #0fa372;
-  --correct-ink: #08734f;
-  --correct-tint: #dcf5eb;
-  --on-correct: #ffffff;      /* text on a --correct-ink fill */
-  --retry: #f1ece2;          /* "다시" is calm, not alarm */
+  --correct: #0fa968;
+  --correct-ink: #087a4c;
+  --correct-tint: #e3f8ee;
+  --on-correct: #ffffff;
+  --danger: #e5313e;
+  --danger-ink: #d02634;
+  --danger-tint: #ffedee;
+  --retry: #f2f4f6;           /* "다시" is calm, not alarm */
   --retry-ink: var(--ink);
-  --focus: var(--iris-ink);
-  /* Inverse panel (one strong ink block per screen). Dark mode keeps it a quiet raised surface,
-     never a cream slab that becomes the brightest thing on screen. */
-  --inverse: var(--ink);
-  --on-inverse: var(--paper);
-  --on-inverse-2: color-mix(in oklab, var(--paper) 74%, var(--ink));
-  --inverse-line: color-mix(in oklab, var(--paper) 18%, transparent);
+  --focus: #2b6fea;
+  --inverse: #191c21;
+  --on-inverse: #ffffff;
+  --on-inverse-2: #b4bac3;
+  --inverse-line: rgb(255 255 255 / 0.14);
   --inverse-ring: transparent;
 
-  /* DOKA */
+  /* DOKA: the one character colour on screen */
   --doka-body: #6c4ff6;
   --doka-shade: #4f33dc;
   --doka-ink: #16132b;
 
-  /* ── Type ────────────────────────────────────────────── */
-  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
-  /* Geist Mono has no Hangul: Pretendard sits right after it so Korean inside mono runs falls back to the
-     brand sans, not the OS monospace (GulimChe/D2Coding render with wide, uneven spacing). */
-  --font-mono: 'Geist Mono Variable', 'Pretendard Variable', Pretendard, ui-monospace, 'SF Mono', Menlo, monospace;
-  --fs-xs: 0.8125rem;   /* 13 */
-  --fs-sm: 0.9375rem;   /* 15 */
-  --fs-md: 1.125rem;    /* 18 body */
-  --fs-lg: 1.3125rem;   /* 21 */
-  --fs-xl: 1.625rem;    /* 26 */
-  --fs-2xl: 2.125rem;   /* 34 */
-  --fs-3xl: 2.75rem;    /* 44 */
-  --fs-4xl: 3.75rem;    /* 60 */
-  --lh-body: 1.6;
-  --lh-tight: 1.3;
+  /* ── Type: Pretendard only ───────────────────────────── */
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --font-mono: var(--font-sans); /* v1 name kept: numbers use tabular figures, never a monospace face */
+  --fs-xs: 0.8125rem;   /* 13 caption */
+  --fs-sm: 0.9375rem;   /* 15 sub */
+  --fs-md: 1.0625rem;   /* 17 body */
+  --fs-lg: 1.1875rem;   /* 19 title 3 */
+  --fs-xl: 1.375rem;    /* 22 title 2 */
+  --fs-2xl: 1.75rem;    /* 28 large title */
+  --fs-3xl: 2.125rem;   /* 34 figure */
+  --fs-4xl: 2.75rem;    /* 44 hero figure */
+  --lh-body: 1.55;
+  --lh-tight: 1.32;
   --fw-regular: 400;
-  --fw-medium: 520;
-  --fw-semibold: 650;
-  --fw-bold: 760;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --track-title: -0.02em;
+  --track-body: -0.005em;
 
   /* ── Space (4px grid) ────────────────────────────────── */
   --s-1: 0.25rem; --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem; --s-5: 1.25rem;
   --s-6: 1.5rem; --s-8: 2rem; --s-10: 2.5rem; --s-12: 3rem; --s-16: 4rem;
-  --gutter: 1rem;
+  --gutter: 1.25rem;
 
   /* ── Shape ───────────────────────────────────────────── */
-  --r-sm: 10px; --r-md: 16px; --r-lg: 24px; --r-xl: 32px; --r-full: 999px;
+  --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 28px; --r-full: 999px;
   --touch: 48px;
   --touch-primary: 56px;
-  /* Page widths: screens inside the app shell, and focused one-task flows (critique 2026-12-09 §4) */
-  --w-shell: 1180px;
-  --w-flow: 760px;
+  --w-shell: 1080px;
+  --w-flow: 640px;
 
   /* ── Elevation (floating things only) ───────────────── */
-  --shadow-float: 0 1px 2px rgb(24 22 29 / 0.06), 0 8px 24px rgb(24 22 29 / 0.10);
-  --shadow-press: 0 1px 0 rgb(24 22 29 / 0.08);
+  --shadow-float: 0 2px 8px rgb(0 20 50 / 0.05), 0 16px 40px rgb(0 20 50 / 0.12);
+  --shadow-press: 0 1px 2px rgb(0 20 50 / 0.06);
 
   /* ── Motion ──────────────────────────────────────────── */
-  --dur-press: 110ms;
+  --dur-press: 120ms;
   --dur-quick: 160ms;
-  --dur-move: 240ms;
-  --dur-page: 360ms;
+  --dur-move: 260ms;
+  --dur-page: 320ms;
   --dur-moment: 900ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
@@ -102,46 +108,48 @@
   color-scheme: light;
 }
 
-/* Dark: warm-black paper, spectrum one step brighter */
+/* Dark (Apple layering: page → card → fill, each one step lighter) */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: #121117; --paper-2: #0d0c11; --surface: #1b1a22; --surface-2: #211f29;
-    --ink: #f2efe8; --ink-2: #bdb8c6; --ink-3: #a9a4b4;
-    --hairline: #2c2a35; --hairline-strong: #3a3745; --tick: #4a4656;
-    --coral: #ff7f57; --coral-ink: #ff9a7a; --coral-tint: #3a2119;
-    --saffron: #f6b73a; --saffron-ink: #f6c766; --saffron-tint: #352a12;
-    --iris: #8a74ff; --iris-ink: #a594ff; --iris-tint: #25204a; --iris-soft: #4b3fa0;
-    --action: #7d66ff; --action-hover: #8f7bff; --action-press: #6a52f0; --on-action: #0d0b1a;
-    --correct: #2cc08c; --correct-ink: #5fd8aa; --correct-tint: #12301f; --on-correct: #0d0b1a;
-    --retry: #24222c; --focus: #a594ff;
-    --inverse: var(--surface-2); --on-inverse: var(--ink); --on-inverse-2: var(--ink-2); --inverse-line: var(--hairline); --inverse-ring: var(--hairline-strong);
+    --paper: #0f1013; --grouped: #0f1013; --paper-2: #26292e; --paper-3: #30343a; --surface: #1c1e22; --surface-2: #222429; --seg-thumb: #3a3e45;
+    --ink: #f3f4f6; --ink-2: #b4bac3; --ink-3: #8e959f; --ink-4: #5b616a;
+    --hairline: #2a2d33; --hairline-strong: #3a3e45; --tick: #3f434a;
+    --coral: #ff8a3d; --coral-ink: #ffa067; --coral-tint: #3a2216;
+    --saffron: #ffb627; --saffron-ink: #ffc75a; --saffron-tint: #362a10;
+    --iris: #9c83ff; --iris-ink: #b19dff; --iris-tint: #251f45; --iris-soft: #4b3fa0;
+    --action: #2b6fea; --action-hover: #3a7bf0; --action-press: #2363d9; --action-ink: #6ea2ff; --action-tint: #18264a; --on-action: #ffffff;
+    --correct: #2cc08c; --correct-ink: #3fd08f; --correct-tint: #11301f; --on-correct: #06140d;
+    --danger: #ff5a64; --danger-ink: #ff6b74; --danger-tint: #3a1519;
+    --retry: #26292e; --focus: #6ea2ff;
+    --inverse: #26292e; --on-inverse: var(--ink); --on-inverse-2: var(--ink-2); --inverse-line: var(--hairline); --inverse-ring: var(--hairline-strong);
     --doka-body: #7d63ff; --doka-shade: #5a40e6; --doka-ink: #120f24;
-    --shadow-float: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.45);
+    --shadow-float: 0 2px 8px rgb(0 0 0 / 0.4), 0 16px 40px rgb(0 0 0 / 0.5);
     color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
-  --paper: #121117; --paper-2: #0d0c11; --surface: #1b1a22; --surface-2: #211f29;
-  --ink: #f2efe8; --ink-2: #bdb8c6; --ink-3: #a9a4b4;
-  --hairline: #2c2a35; --hairline-strong: #3a3745; --tick: #4a4656;
-  --coral: #ff7f57; --coral-ink: #ff9a7a; --coral-tint: #3a2119;
-  --saffron: #f6b73a; --saffron-ink: #f6c766; --saffron-tint: #352a12;
-  --iris: #8a74ff; --iris-ink: #a594ff; --iris-tint: #25204a; --iris-soft: #4b3fa0;
-  --action: #7d66ff; --action-hover: #8f7bff; --action-press: #6a52f0; --on-action: #0d0b1a;
-  --correct: #2cc08c; --correct-ink: #5fd8aa; --correct-tint: #12301f; --on-correct: #0d0b1a;
-  --retry: #24222c; --focus: #a594ff;
-  --inverse: var(--surface-2); --on-inverse: var(--ink); --on-inverse-2: var(--ink-2); --inverse-line: var(--hairline); --inverse-ring: var(--hairline-strong);
+  --paper: #0f1013; --grouped: #0f1013; --paper-2: #26292e; --paper-3: #30343a; --surface: #1c1e22; --surface-2: #222429; --seg-thumb: #3a3e45;
+  --ink: #f3f4f6; --ink-2: #b4bac3; --ink-3: #8e959f; --ink-4: #5b616a;
+  --hairline: #2a2d33; --hairline-strong: #3a3e45; --tick: #3f434a;
+  --coral: #ff8a3d; --coral-ink: #ffa067; --coral-tint: #3a2216;
+  --saffron: #ffb627; --saffron-ink: #ffc75a; --saffron-tint: #362a10;
+  --iris: #9c83ff; --iris-ink: #b19dff; --iris-tint: #251f45; --iris-soft: #4b3fa0;
+  --action: #2b6fea; --action-hover: #3a7bf0; --action-press: #2363d9; --action-ink: #6ea2ff; --action-tint: #18264a; --on-action: #ffffff;
+  --correct: #2cc08c; --correct-ink: #3fd08f; --correct-tint: #11301f; --on-correct: #06140d;
+  --danger: #ff5a64; --danger-ink: #ff6b74; --danger-tint: #3a1519;
+  --retry: #26292e; --focus: #6ea2ff;
+  --inverse: #26292e; --on-inverse: var(--ink); --on-inverse-2: var(--ink-2); --inverse-line: var(--hairline); --inverse-ring: var(--hairline-strong);
   --doka-body: #7d63ff; --doka-shade: #5a40e6; --doka-ink: #120f24;
-  --shadow-float: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.45);
+  --shadow-float: 0 2px 8px rgb(0 0 0 / 0.4), 0 16px 40px rgb(0 0 0 / 0.5);
   color-scheme: dark;
 }
 
-/* A light sheet inside dark mode: the show-mode card (shown to a clerk at a bright desk) can stay
-   paper + ink when the user keeps "보여 줄 때는 늘 밝게" on. Same values as the light theme. */
+/* A light sheet inside dark mode: the show-mode card (shown to a clerk at a bright desk) stays white + ink when the
+   user keeps "보여 줄 때는 늘 밝게" on. Same values as the light theme. */
 [data-sheet='paper'] {
-  --paper: #f6f3ec; --paper-2: #efebe2; --surface: #ffffff; --surface-2: #fbf9f4;
-  --ink: #18161d; --ink-2: #4d4a55; --ink-3: #6b6773;
-  --hairline: #e3ded3; --hairline-strong: #cfc8ba; --tick: #b9b2a3;
+  --paper: #ffffff; --grouped: #f2f4f6; --paper-2: #f2f4f6; --paper-3: #e8ebee; --surface: #ffffff; --surface-2: #f9fafb; --seg-thumb: #ffffff;
+  --ink: #191c21; --ink-2: #4b525c; --ink-3: #656d78; --ink-4: #aab1ba;
+  --hairline: #e8ebee; --hairline-strong: #d5dadf; --tick: #c3c9d0;
   color-scheme: light;
 }
 
