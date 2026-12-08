@@ -1,0 +1,38 @@
+.figure { display: grid; gap: var(--s-3); }
+.wrap { width: 100%; min-width: 0; }
+.svg { display: block; overflow: visible; }
+
+.grid line { stroke: var(--hairline); stroke-width: 1; }
+.grid line[data-major] { stroke: var(--hairline-strong); stroke-opacity: 0.6; }
+.axis line { stroke: var(--tick); stroke-width: 1; }
+.axis line[data-major] { stroke: var(--ink-3); }
+.axis text { font-family: var(--font-mono); font-size: 11px; fill: var(--ink-3); letter-spacing: 0.02em; }
+.unit { fill: var(--ink-3); font-size: 10.5px !important; }
+.note { font-size: 12px; fill: var(--ink-2); font-weight: var(--fw-medium); }
+.bandText text { font-size: 12px; fill: var(--ink-2); font-weight: var(--fw-medium); }
+
+.glyph { font-weight: var(--fw-bold); pointer-events: none; }
+.dot { cursor: pointer; outline: none; }
+.dot:focus-visible > circle:last-of-type, .dot[data-active] > circle:last-of-type {
+  stroke: var(--ink); stroke-width: 3; stroke-dasharray: none;
+}
+@media (hover: hover) {
+  .dot:hover > circle:last-of-type { stroke: var(--ink); stroke-width: 2.5; }
+}
+
+.caption {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4);
+  font-size: var(--fs-sm); color: var(--ink-2); min-height: 28px;
+}
+.caption strong { font-size: var(--fs-lg); color: var(--ink); }
+.legend { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.legend i[data-k='familiar'] { background: conic-gradient(var(--coral) 0 33%, var(--saffron) 0 66%, var(--iris) 0); }
+.legend i[data-k='practicing'] { background: var(--surface); box-shadow: inset 0 0 0 2px var(--saffron); }
+.legend i[data-k='new'] { background: var(--paper-2); box-shadow: inset 0 0 0 1.4px var(--tick); }
+.legend i[data-k='hatch'] {
+  border-radius: 3px;
+  background: repeating-linear-gradient(45deg, var(--tick) 0 1.2px, transparent 1.2px 5px);
+}
+.count { margin-left: auto; color: var(--ink-2); font-size: var(--fs-sm); white-space: nowrap; }
+.count b { color: var(--ink); font-weight: 600; }

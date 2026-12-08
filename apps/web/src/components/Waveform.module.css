@@ -1,0 +1,17 @@
+.wave {
+  display: flex; align-items: center; justify-content: center; gap: 3px; width: 100%;
+  --c: var(--iris);
+}
+.wave[data-band='mid'] { --c: var(--saffron); }
+.wave[data-band='low'] { --c: var(--coral); }
+.wave span {
+  flex: 1 1 0; max-width: 6px; min-width: 1px;
+  height: calc(var(--h) * 100% * var(--boost, 1));
+  border-radius: 3px;
+  background: var(--tick);
+  transform-origin: center;
+  transition: background var(--dur-quick) var(--ease-out), height 90ms linear;
+}
+.wave span[data-on='1'] { background: var(--c); }
+.wave span[data-on='head'] { background: var(--ink); }
+.wave[data-empty] span { background: var(--hairline-strong); }

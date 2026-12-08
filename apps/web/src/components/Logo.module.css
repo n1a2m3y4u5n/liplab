@@ -1,0 +1,10 @@
+.logo {
+  display: inline-flex; align-items: baseline;
+  font-weight: 800; letter-spacing: -0.035em; line-height: 1; color: var(--ink);
+  font-feature-settings: 'ss01' 0;
+}
+.i { position: relative; display: inline-block; }
+.tittle {
+  position: absolute; left: 50%; top: -0.06em; width: 0.46em; height: 0.46em;
+  transform: translate(-50%, -38%) rotate(-6deg);
+}

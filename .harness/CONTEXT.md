@@ -10,8 +10,10 @@
 - ML 모델(독화·발음 채점 등) 출시 수준까지, 3D 아바타 움직임은 애니메이션 업계 이상, 소리 듣기 영역 완성.
 - 보안: API 호출 한도, 동시 접속 제한, 주요 정보 암호화.
 - 연산: main-desk(RTX 5070 Ti) + Tailscale로 연결된 lab-sub·lab-main·lab-black(ssh 별칭) 적극 활용.
-- 에이전트 모델은 난이도별(단순=Sonnet, 판단=Opus). 하루 예산 = 주간 한도의 14%(.harness/budget.json, 상태줄이 갱신).
+- 에이전트 모델은 난이도별(단순=Sonnet, 판단=Opus). 토큰 예산: 주간 한도의 50%까지는 자유 사용(2026-12-08 사용자 지시). 그 이후는 k일차 누적 14%×k 페이스. 한도 = max(50, 14×k)%(.harness/budget.json의 seven_day_used·pace_cap, 상태줄이 갱신).
 - 저장소: GitHub n1a2m3y4u5n/liplab, 브랜치 `new-liplab`에서 작업(작업 폴더 D:\work\liplab-next). 기존 코드 참고본 D:\work\liplab-old.
+
+- **UI/UX가 무엇보다 중요**(2026-12-08 사용자 강조): 누가 봐도 잘 만든 디자인, 밀도 높은 디자인 요소, 모션 그래픽, 분명한 디자인 철학. 외부 디자인 소스(글꼴·아이콘·일러스트·모션 라이브러리 등, 라이선스 확인) 활용 가능.
 
 ## 금지·안전 규칙
 - 배포 금지(사용자 허락 전까지). localhost에서만 개발·테스트. fly 앱 liplab·liplab-speaker-demo 절대 건드리지 않음.
@@ -20,6 +22,11 @@
 - 듣기 기능에 '치료·청력 개선' 표현 금지, '진단·치료하지 않아요' 고지, 합성 음성 표기.
 - 커밋: n1a2m3y4u5n <n1a2m3y4u5n@gmail.com>, 한국어 메시지, AI 트레일러 없음. force push 금지, main 직접 수정 금지.
 - Windows Smart App Control 끄지 않음. Impeccable 런처 바이너리 실행 금지.
+
+## 기록 규칙 (사용자 지시: 작업 과정 기록하며 진행)
+- 의미 있는 단계마다 docs/worklog/YYYY-MM-DD.md에 '한 일 / 왜 / 결과·근거 / 다음'을 쓴다.
+- 되돌리기 어렵거나 방향을 정하는 결정은 docs/decisions/NNNN-제목.md(맥락·선택지·결정·결과).
+- .harness/PROGRESS.md는 한 줄 요약, .harness/activity.log는 훅이 자동 기록(저장소 제외).
 
 ## 하네스 사용법
 - GOALS.md = 목표 체크리스트. PROGRESS.md = 실제 진척만 한 줄씩.

@@ -44,27 +44,41 @@ def main():
         cap = float(state.get("daily_budget_pct", 14))
         if cur is not None:
             cur = float(cur)
+            now = time.time()
             bpath = os.path.join(H, "budget.json")
             b = load(bpath, {})
             today = datetime.date.today().isoformat()
+            resets = sd.get("resets_at")
+            # Per-day delta (informational). Only a moved resets_at means a weekly reset;
+            # a lower reading inside the same window is noise from another session and is ignored.
             if b.get("date") != today:
-                b = {"date": today, "today_used": 0.0, "last_seen": b.get("last_seen")}
+                b["date"], b["today_used"] = today, 0.0
             last = b.get("last_seen")
             if last is None:
                 delta = 0.0
-            elif cur >= last:
-                delta = cur - float(last)
-            else:  # weekly window reset
-                delta = cur
+            elif resets and b.get("seven_day_resets_at") and resets > b["seven_day_resets_at"] + 3600:
+                delta, last = cur, 0.0
+            else:
+                delta = max(0.0, cur - float(last))
             b["today_used"] = round(float(b.get("today_used", 0.0)) + delta, 3)
-            b["last_seen"] = cur
-            b["seven_day_resets_at"] = sd.get("resets_at")
+            b["last_seen"] = cur if last is None else max(cur, float(last))
+            # Pace budget: day k of the 7-day window may use up to cap*k of the weekly limit.
+            day = None
+            if resets:
+                start = float(resets) - 7 * 86400
+                day = max(1, min(7, int((now - start) // 86400) + 1))
+                b["window_day"] = day
+                b["pace_cap"] = round(max(cap * day, float(state.get("weekly_free_pct", 0))), 1)
+            b["seven_day_used"] = b["last_seen"]  # max seen in this window
+            b["seven_day_resets_at"] = resets
             b["five_hour_used"] = fh.get("used_percentage")
-            b["five_hour_resets_at"] = fh.get("resets_at")
-            b["updated"] = int(time.time())
+            b["updated"] = int(now)
             b["cap"] = cap
             save(bpath, b)
-            line = f"7d {cur:.0f}% · 오늘 {b['today_used']:.1f}/{cap:.0f}%"
+            cur = b["last_seen"]
+            line = f"7d {cur:.0f}%"
+            if day:
+                line += f" · 한도 {cur:.0f}/{b['pace_cap']:.0f}% ({day}일차)"
             if fh.get("used_percentage") is not None:
                 line += f" · 5h {float(fh['used_percentage']):.0f}%"
         model = (inp.get("model") or {}).get("display_name")

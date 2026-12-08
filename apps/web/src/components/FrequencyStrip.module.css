@@ -1,0 +1,29 @@
+.strip { position: relative; height: 84px; margin-top: var(--s-1); }
+.leaders { position: absolute; left: 0; top: 14px; width: 100%; height: 40px; overflow: visible; }
+.leaders line { stroke: var(--iris); stroke-width: 1.25; }
+.strip[data-band='mid'] .leaders line { stroke: var(--saffron); }
+.strip[data-band='low'] .leaders line { stroke: var(--coral); }
+.ruler { position: absolute; inset: 54px 0 0 0; border-top: 1px solid var(--hairline-strong); }
+.tick { position: absolute; top: 0; width: 1px; height: 5px; background: var(--tick); }
+.tick[data-major] { height: 9px; background: var(--ink-3); }
+.tick em {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  font-style: normal; font-size: 11px; color: var(--ink-3); white-space: nowrap;
+}
+.unit { position: absolute; right: 0; top: -18px; font-size: 10.5px; color: var(--ink-3); }
+.range {
+  position: absolute; top: 44px; height: 10px; border-radius: 3px 3px 0 0;
+  background: repeating-linear-gradient(90deg, var(--iris) 0 2px, transparent 2px 4px);
+  opacity: 0.55;
+}
+.strip[data-band='mid'] .range { background: repeating-linear-gradient(90deg, var(--saffron) 0 2px, transparent 2px 4px); }
+.strip[data-band='low'] .range { background: repeating-linear-gradient(90deg, var(--coral) 0 2px, transparent 2px 4px); }
+.mark {
+  position: absolute; top: 0; transform: translateX(-50%);
+  width: 32px; height: 32px; border-radius: 10px;
+  display: grid; place-items: center;
+  background: var(--iris); color: #fff;
+  font-weight: var(--fw-bold); font-size: 17px; line-height: 1;
+}
+.strip[data-band='mid'] .mark { background: var(--saffron); color: var(--ink); }
+.strip[data-band='low'] .mark { background: var(--coral); color: var(--ink); }

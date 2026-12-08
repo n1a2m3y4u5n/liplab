@@ -1,0 +1,131 @@
+/* LIPLAB design tokens — "보이는 소리"
+   Source of truth: docs/01-strategy/03-brand-design.md. Do not use raw values in components. */
+
+:root {
+  /* ── Neutrals: paper & ink ───────────────────────────── */
+  --paper: #f6f3ec;          /* app background */
+  --paper-2: #efebe2;        /* sunken areas, wells */
+  --surface: #ffffff;        /* cards, sheets */
+  --surface-2: #fbf9f4;      /* raised-quiet rows */
+  --ink: #18161d;            /* text 16.2:1 on paper */
+  --ink-2: #4d4a55;          /* secondary text 7.8:1 */
+  --ink-3: #6b6773;          /* tertiary / captions 5.0:1 (>=15px only) */
+  --hairline: #e3ded3;       /* 1px dividers, ticks */
+  --hairline-strong: #cfc8ba;
+  --tick: #b9b2a3;
+
+  /* ── Frequency spectrum (data colour) ───────────────── */
+  --coral: #ff6a3d;          /* low band  ~250–900 Hz */
+  --coral-ink: #b23a12;
+  --coral-tint: #ffe7dd;
+  --saffron: #f2a516;        /* mid band  ~900–3500 Hz */
+  --saffron-ink: #8a5a00;
+  --saffron-tint: #fdf0d2;
+  --iris: #5b3df5;           /* high band ~3500–8000 Hz · brand */
+  --iris-ink: #4a2fd6;       /* iris text on paper 7.1:1, white on it 7.9:1 */
+  --iris-tint: #ebe6ff;
+  --iris-soft: #c9bdff;
+
+  /* ── Semantic ────────────────────────────────────────── */
+  --brand: var(--iris);
+  --action: var(--iris-ink);
+  --action-hover: #3f25c4;
+  --action-press: #3520a8;
+  --on-action: #ffffff;
+  --correct: #0fa372;
+  --correct-ink: #08734f;
+  --correct-tint: #dcf5eb;
+  --retry: #f1ece2;          /* "다시" is calm, not alarm */
+  --retry-ink: var(--ink);
+  --focus: var(--iris-ink);
+
+  /* DOKA */
+  --doka-body: #6c4ff6;
+  --doka-shade: #4f33dc;
+  --doka-ink: #16132b;
+
+  /* ── Type ────────────────────────────────────────────── */
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+  --fs-xs: 0.8125rem;   /* 13 */
+  --fs-sm: 0.9375rem;   /* 15 */
+  --fs-md: 1.125rem;    /* 18 body */
+  --fs-lg: 1.3125rem;   /* 21 */
+  --fs-xl: 1.625rem;    /* 26 */
+  --fs-2xl: 2.125rem;   /* 34 */
+  --fs-3xl: 2.75rem;    /* 44 */
+  --fs-4xl: 3.75rem;    /* 60 */
+  --lh-body: 1.6;
+  --lh-tight: 1.3;
+  --fw-regular: 400;
+  --fw-medium: 520;
+  --fw-semibold: 650;
+  --fw-bold: 760;
+
+  /* ── Space (4px grid) ────────────────────────────────── */
+  --s-1: 0.25rem; --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem; --s-5: 1.25rem;
+  --s-6: 1.5rem; --s-8: 2rem; --s-10: 2.5rem; --s-12: 3rem; --s-16: 4rem;
+  --gutter: 1rem;
+
+  /* ── Shape ───────────────────────────────────────────── */
+  --r-sm: 10px; --r-md: 16px; --r-lg: 24px; --r-xl: 32px; --r-full: 999px;
+  --touch: 48px;
+  --touch-primary: 56px;
+
+  /* ── Elevation (floating things only) ───────────────── */
+  --shadow-float: 0 1px 2px rgb(24 22 29 / 0.06), 0 8px 24px rgb(24 22 29 / 0.10);
+  --shadow-press: 0 1px 0 rgb(24 22 29 / 0.08);
+
+  /* ── Motion ──────────────────────────────────────────── */
+  --dur-press: 110ms;
+  --dur-quick: 160ms;
+  --dur-move: 240ms;
+  --dur-page: 360ms;
+  --dur-moment: 900ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+
+  color-scheme: light;
+}
+
+/* Dark: warm-black paper, spectrum one step brighter */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: #121117; --paper-2: #0d0c11; --surface: #1b1a22; --surface-2: #211f29;
+    --ink: #f2efe8; --ink-2: #bdb8c6; --ink-3: #a9a4b4;
+    --hairline: #2c2a35; --hairline-strong: #3a3745; --tick: #4a4656;
+    --coral: #ff7f57; --coral-ink: #ff9a7a; --coral-tint: #3a2119;
+    --saffron: #f6b73a; --saffron-ink: #f6c766; --saffron-tint: #352a12;
+    --iris: #8a74ff; --iris-ink: #a594ff; --iris-tint: #25204a; --iris-soft: #4b3fa0;
+    --action: #7d66ff; --action-hover: #8f7bff; --action-press: #6a52f0; --on-action: #0d0b1a;
+    --correct: #2cc08c; --correct-ink: #5fd8aa; --correct-tint: #12301f;
+    --retry: #24222c; --focus: #a594ff;
+    --doka-body: #7d63ff; --doka-shade: #5a40e6; --doka-ink: #120f24;
+    --shadow-float: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.45);
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --paper: #121117; --paper-2: #0d0c11; --surface: #1b1a22; --surface-2: #211f29;
+  --ink: #f2efe8; --ink-2: #bdb8c6; --ink-3: #a9a4b4;
+  --hairline: #2c2a35; --hairline-strong: #3a3745; --tick: #4a4656;
+  --coral: #ff7f57; --coral-ink: #ff9a7a; --coral-tint: #3a2119;
+  --saffron: #f6b73a; --saffron-ink: #f6c766; --saffron-tint: #352a12;
+  --iris: #8a74ff; --iris-ink: #a594ff; --iris-tint: #25204a; --iris-soft: #4b3fa0;
+  --action: #7d66ff; --action-hover: #8f7bff; --action-press: #6a52f0; --on-action: #0d0b1a;
+  --correct: #2cc08c; --correct-ink: #5fd8aa; --correct-tint: #12301f;
+  --retry: #24222c; --focus: #a594ff;
+  --doka-body: #7d63ff; --doka-shade: #5a40e6; --doka-ink: #120f24;
+  --shadow-float: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.45);
+  color-scheme: dark;
+}
+
+/* High contrast: heavier lines, all secondary text becomes ink */
+:root[data-contrast='high'] {
+  --ink-2: var(--ink); --ink-3: var(--ink);
+  --hairline: var(--ink-2); --tick: var(--ink-2);
+}
+
+@media (min-width: 600px) { :root { --gutter: 1.5rem; } }
+@media (min-width: 1024px) { :root { --gutter: 2rem; } }
