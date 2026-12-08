@@ -39,3 +39,19 @@ export function isMastered(raw: number, n: number, talkers: readonly string[], r
   if (hinted && retests.slice(-RETEST_WINDOW).filter(Boolean).length < RETEST_NEED) return false;
   return true;
 }
+
+/**
+ * Hysteresis (critique r2 P1-4): checked at the end of each session that touched the sound. Once familiar, a sound
+ * stays familiar through one session below the rule (`shaky`, shown as '다시 다지는 중') and drops back to practising
+ * only after `DROP_AFTER` such sessions in a row. Meeting the rule again clears it. One shaky day never erases weeks.
+ */
+export const DROP_AFTER = 2;
+export type Hold = { familiar: boolean; shaky: number };
+export const HOLD_START: Hold = { familiar: false, shaky: 0 };
+
+export function holdStep(h: Hold, masteredNow: boolean, dropAfter = DROP_AFTER): Hold {
+  if (masteredNow) return { familiar: true, shaky: 0 };
+  if (!h.familiar) return h;
+  const shaky = h.shaky + 1;
+  return shaky >= dropAfter ? { familiar: false, shaky: 0 } : { familiar: true, shaky };
+}

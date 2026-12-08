@@ -43,3 +43,16 @@ def is_mastered(raw: float, n: int, talkers: list[str], retests: list[int], hint
     if hinted and sum(1 for r in retests[-RETEST_WINDOW:] if r) < RETEST_NEED:
         return False
     return True
+
+# Hysteresis (critique r2 P1-4), same as mastery.ts holdStep: once familiar, a sound stays familiar through one
+# session below the rule ("shaky") and drops back only after DROP_AFTER such sessions in a row.
+DROP_AFTER = 2
+
+
+def hold_step(familiar: bool, shaky: int, mastered_now: bool, drop_after: int = DROP_AFTER) -> tuple[bool, int]:
+    if mastered_now:
+        return True, 0
+    if not familiar:
+        return familiar, shaky
+    shaky += 1
+    return (False, 0) if shaky >= drop_after else (True, shaky)

@@ -1,4 +1,4 @@
-import { ewmaEstimate, ewmaUpdate, isMastered } from '@liplab/engine';
+import { HOLD_START, ewmaEstimate, ewmaUpdate, holdStep, isMastered, type Hold } from '@liplab/engine';
 import { PHONEMES } from '../data/phonemes';
 import { createStore } from './store';
 
@@ -96,7 +96,8 @@ export function contrastPoint(answer: string, options: string[]): { pos: '첫소
   return null;
 }
 
-export type PhonemeMastery = { state: 'familiar' | 'practicing' | 'new'; acc: number; trials: number };
+/** `shaky`: familiar, but the last session was below the rule ('다시 다지는 중'); one more such session drops it. */
+export type PhonemeMastery = { state: 'familiar' | 'practicing' | 'new'; acc: number; trials: number; shaky?: true };
 
 /**
  * Per-phoneme *listening* mastery from first-try trials: bias-corrected EWMA + talker rule (engine `isMastered`).
@@ -104,28 +105,38 @@ export type PhonemeMastery = { state: 'familiar' | 'practicing' | 'new'; acc: nu
  */
 export function phonemeMastery(sessions: SessionLog[]): Record<string, PhonemeMastery> {
   const acc = new Map<string, { raw: number; n: number; talkers: Set<string>; retests: boolean[]; hinted: boolean }>();
-  const trials = listeningOnly(sessions).flatMap((s) => s.trials).sort((a, b) => a.at - b.at);
-  for (const t of trials) {
-    const id = targetPhoneme(t.answer, t.options);
-    if (!id) continue;
-    const m = acc.get(id) ?? { raw: 0, n: 0, talkers: new Set<string>(), retests: [], hinted: false };
-    if (t.retest) {
-      m.retests.push(t.correct);
-    } else {
-      const u = ewmaUpdate(m.raw, m.n, t.correct && !t.hinted ? 1 : 0);
-      m.raw = u.raw;
-      m.n = u.n;
-      m.talkers.add(t.voice);
-      m.hinted ||= t.hinted;
+  const hold = new Map<string, Hold>();
+  // session by session (stable by start), so the rule is checked where a learner would see it: at each session's end
+  const ordered = listeningOnly(sessions).map((s, i) => [s, i] as const).sort((a, b) => a[0].startedAt - b[0].startedAt || a[1] - b[1]);
+  for (const [s] of ordered) {
+    const touched = new Set<string>();
+    for (const t of [...s.trials].sort((a, b) => a.at - b.at)) {
+      const id = targetPhoneme(t.answer, t.options);
+      if (!id) continue;
+      const m = acc.get(id) ?? { raw: 0, n: 0, talkers: new Set<string>(), retests: [], hinted: false };
+      if (t.retest) {
+        m.retests.push(t.correct);
+      } else {
+        const u = ewmaUpdate(m.raw, m.n, t.correct && !t.hinted ? 1 : 0);
+        m.raw = u.raw;
+        m.n = u.n;
+        m.talkers.add(t.voice);
+        m.hinted ||= t.hinted;
+      }
+      acc.set(id, m);
+      touched.add(id);
     }
-    acc.set(id, m);
+    for (const id of touched) {
+      const m = acc.get(id)!;
+      hold.set(id, holdStep(hold.get(id) ?? HOLD_START, isMastered(m.raw, m.n, [...m.talkers], m.retests, m.hinted)));
+    }
   }
   const out: Record<string, PhonemeMastery> = {};
   for (const [id, m] of acc) {
     const est = ewmaEstimate(m.raw, m.n);
     if (est === null) continue;
-    const mastered = isMastered(m.raw, m.n, [...m.talkers], m.retests, m.hinted);
-    out[id] = { state: mastered ? 'familiar' : 'practicing', acc: est / 100, trials: m.n };
+    const h = hold.get(id) ?? HOLD_START;
+    out[id] = { state: h.familiar ? 'familiar' : 'practicing', acc: est / 100, trials: m.n, ...(h.familiar && h.shaky > 0 ? { shaky: true as const } : {}) };
   }
   return out;
 }

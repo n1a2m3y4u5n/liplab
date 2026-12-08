@@ -85,3 +85,12 @@ def test_bands_by_hand() -> None:
     assert bands.estimate_band(p("speech", 3, 6, 0.9, 0.9)) == 2  # never above the self-report prior
     assert bands.band_start(None) == bands.BAND_START[bands.DEFAULT_BAND]
     assert bands.BAND_START[0]["task"] == "ax" and bands.BAND_START[4]["noise"] == "on"
+
+def test_hold_step_by_hand() -> None:
+    assert mastery.hold_step(False, 0, False) == (False, 0)
+    h = mastery.hold_step(False, 0, True)
+    assert h == (True, 0)
+    h = mastery.hold_step(*h, False)
+    assert h == (True, 1)  # one weak session: still familiar, shaky
+    assert mastery.hold_step(*h, True) == (True, 0)
+    assert mastery.hold_step(*h, False) == (False, 0)  # DROP_AFTER = 2 in a row

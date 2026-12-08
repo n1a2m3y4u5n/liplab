@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALPHA, MIN_N, THRESHOLD, ewmaEstimate, ewmaUpdate, isMastered, oldAppUpdate } from '../src/index.ts';
+import { ALPHA, DROP_AFTER, HOLD_START, MIN_N, THRESHOLD, ewmaEstimate, ewmaUpdate, holdStep, isMastered, oldAppUpdate } from '../src/index.ts';
 import { close, loadVectors } from './vectors.ts';
 
 const v = loadVectors('mastery');
@@ -30,5 +30,19 @@ describe('mastery vectors', () => {
       est = oldAppUpdate(est, i, s);
       close(est, v.oldAppEquivalence.expectedEstimates[i], tol, `old[${i}]`);
     });
+  });
+});
+
+describe('holdStep (familiar keeps through one weak session)', () => {
+  it('never-familiar sounds just follow the rule', () => {
+    expect(holdStep(HOLD_START, false)).toEqual(HOLD_START);
+    expect(holdStep(HOLD_START, true)).toEqual({ familiar: true, shaky: 0 });
+  });
+  it(`one weak session makes it shaky, ${DROP_AFTER} in a row drop it, meeting the rule clears it`, () => {
+    let h = holdStep(HOLD_START, true);
+    h = holdStep(h, false);
+    expect(h).toEqual({ familiar: true, shaky: 1 });
+    expect(holdStep(h, true)).toEqual({ familiar: true, shaky: 0 });
+    expect(holdStep(h, false)).toEqual({ familiar: false, shaky: 0 });
   });
 });

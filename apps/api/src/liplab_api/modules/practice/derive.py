@@ -72,26 +72,37 @@ def phoneme_mastery(sessions: list[dict[str, Any]]) -> dict[str, dict[str, Any]]
     Same output as the web: ``{id: {"state": "familiar" | "practicing", "acc": 0..1, "trials": n}}``.
     """
     acc: dict[str, dict[str, Any]] = {}
-    trials = sorted((t for s in listening_only(sessions) for t in s["trials"]), key=lambda t: t["at"])  # stable sort
-    for t in trials:
-        pid = target_phoneme(t["answer"], t["options"])
-        if not pid:
-            continue
-        m = acc.setdefault(pid, {"raw": 0.0, "n": 0, "talkers": [], "retests": [], "hinted": False})
-        if t["retest"]:
-            m["retests"].append(bool(t["correct"]))
-        else:
-            m["raw"], m["n"] = mastery.ewma_update(m["raw"], m["n"], 1.0 if t["correct"] and not t["hinted"] else 0.0)
-            if t["voice"] not in m["talkers"]:
-                m["talkers"].append(t["voice"])
-            m["hinted"] = m["hinted"] or bool(t["hinted"])
+    hold: dict[str, tuple[bool, int]] = {}
+    # session by session (stable by start); the rule is checked at each session's end with the hysteresis hold
+    for s in sorted(listening_only(sessions), key=lambda s: s["startedAt"]):
+        touched: list[str] = []
+        for t in sorted(s["trials"], key=lambda t: t["at"]):
+            pid = target_phoneme(t["answer"], t["options"])
+            if not pid:
+                continue
+            m = acc.setdefault(pid, {"raw": 0.0, "n": 0, "talkers": [], "retests": [], "hinted": False})
+            if t["retest"]:
+                m["retests"].append(bool(t["correct"]))
+            else:
+                m["raw"], m["n"] = mastery.ewma_update(m["raw"], m["n"], 1.0 if t["correct"] and not t["hinted"] else 0.0)
+                if t["voice"] not in m["talkers"]:
+                    m["talkers"].append(t["voice"])
+                m["hinted"] = m["hinted"] or bool(t["hinted"])
+            if pid not in touched:
+                touched.append(pid)
+        for pid in touched:
+            m = acc[pid]
+            now = mastery.is_mastered(m["raw"], m["n"], m["talkers"], m["retests"], m["hinted"])
+            hold[pid] = mastery.hold_step(*hold.get(pid, (False, 0)), now)
     out: dict[str, dict[str, Any]] = {}
     for pid, m in acc.items():
         est = mastery.ewma_estimate(m["raw"], m["n"])
         if est is None:
             continue
-        mastered = mastery.is_mastered(m["raw"], m["n"], m["talkers"], m["retests"], m["hinted"])
-        out[pid] = {"state": "familiar" if mastered else "practicing", "acc": est / 100, "trials": m["n"]}
+        familiar, shaky = hold.get(pid, (False, 0))
+        out[pid] = {"state": "familiar" if familiar else "practicing", "acc": est / 100, "trials": m["n"]}
+        if familiar and shaky > 0:
+            out[pid]["shaky"] = True
     return out
 
 

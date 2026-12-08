@@ -6015,9 +6015,10 @@
    ],
    "expected": {
     "u": {
-     "state": "practicing",
+     "state": "familiar",
      "acc": 0.8433800543305321,
-     "trials": 29
+     "trials": 29,
+     "shaky": true
     },
     "a": {
      "state": "familiar",
@@ -6040,9 +6041,10 @@
      "trials": 36
     },
     "j": {
-     "state": "practicing",
+     "state": "familiar",
      "acc": 0.5009016424071769,
-     "trials": 53
+     "trials": 53,
+     "shaky": true
     },
     "o": {
      "state": "practicing",
@@ -11348,6 +11350,3263 @@
      "state": "practicing",
      "acc": 0.9104942673340325,
      "trials": 27
+    }
+   }
+  },
+  {
+   "name": "shaky-then-drop",
+   "note": "familiar ㅅ·ㅈ·ㅊ, then one weak session (still familiar, shaky), a good one (cleared), then two weak in a row (practising)",
+   "sessions": [
+    {
+     "id": "smuotolnm0",
+     "unit": "s-j-ch",
+     "title": "ㅅ·ㅈ·ㅊ 구별",
+     "focus": "ㅅ·ㅈ·ㅊ",
+     "startedAt": 1790816125090,
+     "endedAt": 1790816391901,
+     "effort": null,
+     "trials": [
+      {
+       "at": 1790816130087,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "사"
+       ],
+       "answer": "사",
+       "picked": "사",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4132,
+       "voice": "m3"
+      },
+      {
+       "at": 1790816138304,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "시",
+        "지",
+        "치"
+       ],
+       "answer": "지",
+       "picked": "지",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 3342,
+       "voice": "f2"
+      },
+      {
+       "at": 1790816146927,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "지",
+        "치",
+        "시"
+       ],
+       "answer": "치",
+       "picked": "치",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 2457,
+       "voice": "f2"
+      },
+      {
+       "at": 1790816153029,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자"
+       ],
+       "answer": "사",
+       "picked": "사",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 2825,
+       "voice": "m3"
+      },
+      {
+       "at": 1790816157996,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "소",
+        "초",
+        "조"
+       ],
+       "answer": "소",
+       "picked": "소",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5927,
+       "voice": "m3"
+      },
+      {
+       "at": 1790816163146,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "사"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 424,
+       "voice": "m3"
+      },
+      {
+       "at": 1790816169480,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "시",
+        "지",
+        "치"
+       ],
+       "answer": "치",
+       "picked": "치",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 3188,
+       "voice": "m1"
+      },
+      {
+       "at": 1790816177792,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자"
+       ],
+       "answer": "사",
+       "picked": "사",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 3163,
+       "voice": "f1"
+      },
+      {
+       "at": 1790816185531,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "지",
+        "시",
+        "치"
+       ],
+       "answer": "지",
+       "picked": "지",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5038,
+       "voice": "m3"
+      },
+      {
+       "at": 1790816189162,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "시",
+        "지",
+        "치"
+       ],
+       "answer": "지",
+       "picked": "지",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 456,
+       "voice": "f1"
+      },
+      {
+       "at": 1790816192187,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "소",
+        "조",
+        "초"
+       ],
+       "answer": "소",
+       "picked": "소",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4420,
+       "voice": "m1"
+      },
+      {
+       "at": 1790816202377,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4670,
+       "voice": "m3"
+      },
+      {
+       "at": 1790816205362,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "조",
+        "초",
+        "소"
+       ],
+       "answer": "초",
+       "picked": "조",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 4980,
+       "voice": "f1"
+      },
+      {
+       "at": 1790816211011,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "지",
+        "시",
+        "치"
+       ],
+       "answer": "지",
+       "picked": "지",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 3782,
+       "voice": "m2"
+      },
+      {
+       "at": 1790816216964,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "지",
+        "시",
+        "치"
+       ],
+       "answer": "지",
+       "picked": "지",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4937,
+       "voice": "f1"
+      },
+      {
+       "at": 1790816219413,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "조",
+        "초",
+        "소"
+       ],
+       "answer": "초",
+       "picked": "초",
+       "correct": true,
+       "retest": true,
+       "hinted": false,
+       "ms": 965,
+       "voice": "m1"
+      },
+      {
+       "at": 1790816229199,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자",
+        "차"
+       ],
+       "answer": "차",
+       "picked": "차",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 3686,
+       "voice": "f2"
+      },
+      {
+       "at": 1790816236521,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "사",
+        "차"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4908,
+       "voice": "f1"
+      },
+      {
+       "at": 1790816246899,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "조",
+        "소",
+        "초"
+       ],
+       "answer": "소",
+       "picked": "소",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5711,
+       "voice": "f2"
+      },
+      {
+       "at": 1790816253162,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "초",
+        "소",
+        "조"
+       ],
+       "answer": "조",
+       "picked": "조",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 1220,
+       "voice": "f1"
+      },
+      {
+       "at": 1790816256622,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "조",
+        "소",
+        "초"
+       ],
+       "answer": "조",
+       "picked": "조",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 515,
+       "voice": "m2"
+      },
+      {
+       "at": 1790816259637,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "초",
+        "소",
+        "조"
+       ],
+       "answer": "초",
+       "picked": "초",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5660,
+       "voice": "m3"
+      },
+      {
+       "at": 1790816269628,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "소",
+        "조",
+        "초"
+       ],
+       "answer": "초",
+       "picked": "초",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 6325,
+       "voice": "m3"
+      },
+      {
+       "at": 1790816276271,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "시",
+        "치",
+        "지"
+       ],
+       "answer": "지",
+       "picked": "지",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 1555,
+       "voice": "m3"
+      },
+      {
+       "at": 1790816279922,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "조",
+        "소",
+        "초"
+       ],
+       "answer": "소",
+       "picked": "소",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 2824,
+       "voice": "f2"
+      },
+      {
+       "at": 1790816283168,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "시",
+        "지",
+        "치"
+       ],
+       "answer": "지",
+       "picked": "지",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5268,
+       "voice": "f2"
+      },
+      {
+       "at": 1790816291871,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 2176,
+       "voice": "m1"
+      },
+      {
+       "at": 1790816296350,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자",
+        "차"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 6304,
+       "voice": "f2"
+      },
+      {
+       "at": 1790816299401,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4916,
+       "voice": "m1"
+      },
+      {
+       "at": 1790816303849,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "사",
+        "차"
+       ],
+       "answer": "사",
+       "picked": "사",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5953,
+       "voice": "f2"
+      },
+      {
+       "at": 1790816314419,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "소",
+        "조",
+        "초"
+       ],
+       "answer": "초",
+       "picked": "초",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 6249,
+       "voice": "m2"
+      },
+      {
+       "at": 1790816322561,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "차",
+        "자"
+       ],
+       "answer": "사",
+       "picked": "사",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 2933,
+       "voice": "m1"
+      },
+      {
+       "at": 1790816325114,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "사"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 3075,
+       "voice": "f2"
+      },
+      {
+       "at": 1790816332265,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "소",
+        "초",
+        "조"
+       ],
+       "answer": "초",
+       "picked": "초",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5903,
+       "voice": "m1"
+      },
+      {
+       "at": 1790816338676,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "소",
+        "조",
+        "초"
+       ],
+       "answer": "초",
+       "picked": "초",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 1972,
+       "voice": "m2"
+      },
+      {
+       "at": 1790816346307,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "치",
+        "시",
+        "지"
+       ],
+       "answer": "시",
+       "picked": "시",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 423,
+       "voice": "m1"
+      },
+      {
+       "at": 1790816352264,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "시",
+        "지",
+        "치"
+       ],
+       "answer": "시",
+       "picked": "시",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 1089,
+       "voice": "f2"
+      },
+      {
+       "at": 1790816363145,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "차",
+        "자",
+        "사"
+       ],
+       "answer": "사",
+       "picked": "사",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 3738,
+       "voice": "m1"
+      },
+      {
+       "at": 1790816369606,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 786,
+       "voice": "m3"
+      },
+      {
+       "at": 1790816379603,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "소",
+        "초",
+        "조"
+       ],
+       "answer": "조",
+       "picked": "조",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4506,
+       "voice": "f1"
+      },
+      {
+       "at": 1790816384818,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "조",
+        "소",
+        "초"
+       ],
+       "answer": "초",
+       "picked": "초",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4666,
+       "voice": "m1"
+      }
+     ]
+    },
+    {
+     "id": "smuq8eify1",
+     "unit": "s-j-ch",
+     "title": "ㅅ·ㅈ·ㅊ 구별",
+     "focus": "ㅅ·ㅈ·ㅊ",
+     "startedAt": 1790901314782,
+     "endedAt": 1790901539007,
+     "effort": null,
+     "trials": [
+      {
+       "at": 1790901325554,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "시",
+        "지",
+        "치"
+       ],
+       "answer": "시",
+       "picked": "시",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 2710,
+       "voice": "m3"
+      },
+      {
+       "at": 1790901328236,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "시",
+        "치",
+        "지"
+       ],
+       "answer": "지",
+       "picked": "지",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4645,
+       "voice": "m2"
+      },
+      {
+       "at": 1790901338776,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "조",
+        "초",
+        "소"
+       ],
+       "answer": "초",
+       "picked": "초",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5740,
+       "voice": "m3"
+      },
+      {
+       "at": 1790901342599,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "치",
+        "시",
+        "지"
+       ],
+       "answer": "지",
+       "picked": "치",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 3827,
+       "voice": "m1"
+      },
+      {
+       "at": 1790901348939,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "사"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 1800,
+       "voice": "m2"
+      },
+      {
+       "at": 1790901358623,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "조",
+        "소",
+        "초"
+       ],
+       "answer": "초",
+       "picked": "초",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4425,
+       "voice": "m2"
+      },
+      {
+       "at": 1790901362010,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "시",
+        "치",
+        "지"
+       ],
+       "answer": "지",
+       "picked": "지",
+       "correct": true,
+       "retest": true,
+       "hinted": false,
+       "ms": 589,
+       "voice": "f1"
+      },
+      {
+       "at": 1790901369280,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "소",
+        "조",
+        "초"
+       ],
+       "answer": "초",
+       "picked": "초",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 442,
+       "voice": "m1"
+      },
+      {
+       "at": 1790901373727,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "소",
+        "조",
+        "초"
+       ],
+       "answer": "소",
+       "picked": "소",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 3189,
+       "voice": "m2"
+      },
+      {
+       "at": 1790901378183,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "초",
+        "조",
+        "소"
+       ],
+       "answer": "소",
+       "picked": "소",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 489,
+       "voice": "f1"
+      },
+      {
+       "at": 1790901387227,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "사"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 3159,
+       "voice": "m1"
+      },
+      {
+       "at": 1790901392339,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "초",
+        "소",
+        "조"
+       ],
+       "answer": "초",
+       "picked": "초",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4103,
+       "voice": "m1"
+      },
+      {
+       "at": 1790901396748,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "차",
+        "자"
+       ],
+       "answer": "사",
+       "picked": "사",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 1496,
+       "voice": "m2"
+      },
+      {
+       "at": 1790901402714,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "사"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 909,
+       "voice": "f1"
+      },
+      {
+       "at": 1790901408296,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "지",
+        "시",
+        "치"
+       ],
+       "answer": "시",
+       "picked": "시",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5373,
+       "voice": "m3"
+      },
+      {
+       "at": 1790901417039,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "조",
+        "소",
+        "초"
+       ],
+       "answer": "초",
+       "picked": "초",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 2399,
+       "voice": "m1"
+      },
+      {
+       "at": 1790901427654,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4375,
+       "voice": "f1"
+      },
+      {
+       "at": 1790901435773,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "사"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5982,
+       "voice": "f1"
+      },
+      {
+       "at": 1790901446718,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자",
+        "차"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 880,
+       "voice": "f2"
+      },
+      {
+       "at": 1790901455049,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "사"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 809,
+       "voice": "f1"
+      },
+      {
+       "at": 1790901458526,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자"
+       ],
+       "answer": "사",
+       "picked": "사",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 2633,
+       "voice": "f1"
+      },
+      {
+       "at": 1790901464623,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "시",
+        "치",
+        "지"
+       ],
+       "answer": "치",
+       "picked": "치",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 2989,
+       "voice": "f1"
+      },
+      {
+       "at": 1790901474860,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "시",
+        "지",
+        "치"
+       ],
+       "answer": "시",
+       "picked": "시",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 2772,
+       "voice": "m2"
+      },
+      {
+       "at": 1790901483563,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "초",
+        "소",
+        "조"
+       ],
+       "answer": "소",
+       "picked": "소",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4938,
+       "voice": "f1"
+      },
+      {
+       "at": 1790901490450,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "시",
+        "지",
+        "치"
+       ],
+       "answer": "시",
+       "picked": "시",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 6194,
+       "voice": "m1"
+      },
+      {
+       "at": 1790901494526,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "초",
+        "소",
+        "조"
+       ],
+       "answer": "초",
+       "picked": "초",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 3223,
+       "voice": "m2"
+      },
+      {
+       "at": 1790901497152,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자",
+        "차"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4713,
+       "voice": "m2"
+      },
+      {
+       "at": 1790901505674,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "시",
+        "지",
+        "치"
+       ],
+       "answer": "지",
+       "picked": "지",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 3494,
+       "voice": "m1"
+      },
+      {
+       "at": 1790901514205,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "초",
+        "소",
+        "조"
+       ],
+       "answer": "초",
+       "picked": "초",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5614,
+       "voice": "m3"
+      },
+      {
+       "at": 1790901523695,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자"
+       ],
+       "answer": "사",
+       "picked": "사",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 3436,
+       "voice": "m3"
+      },
+      {
+       "at": 1790901527850,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "소",
+        "초",
+        "조"
+       ],
+       "answer": "소",
+       "picked": "소",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 2455,
+       "voice": "f2"
+      }
+     ]
+    },
+    {
+     "id": "smurns1l42",
+     "unit": "s-j-ch",
+     "title": "ㅅ·ㅈ·ㅊ 구별",
+     "focus": "ㅅ·ㅈ·ㅊ",
+     "startedAt": 1790987606536,
+     "endedAt": 1790987697722,
+     "effort": null,
+     "trials": [
+      {
+       "at": 1790987615719,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자"
+       ],
+       "answer": "사",
+       "picked": "사",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4548,
+       "voice": "m1"
+      },
+      {
+       "at": 1790987620900,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "소",
+        "초",
+        "조"
+       ],
+       "answer": "초",
+       "picked": "소",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 5691,
+       "voice": "f2"
+      },
+      {
+       "at": 1790987623034,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "조",
+        "소",
+        "초"
+       ],
+       "answer": "소",
+       "picked": "소",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5290,
+       "voice": "f2"
+      },
+      {
+       "at": 1790987625772,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "초",
+        "조",
+        "소"
+       ],
+       "answer": "초",
+       "picked": "조",
+       "correct": false,
+       "retest": true,
+       "hinted": false,
+       "ms": 2667,
+       "voice": "f1"
+      },
+      {
+       "at": 1790987634344,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "차",
+        "사"
+       ],
+       "answer": "사",
+       "picked": "차",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 3870,
+       "voice": "m3"
+      },
+      {
+       "at": 1790987642820,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 2860,
+       "voice": "m1"
+      },
+      {
+       "at": 1790987645342,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "시",
+        "치",
+        "지"
+       ],
+       "answer": "치",
+       "picked": "시",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 1043,
+       "voice": "m2"
+      },
+      {
+       "at": 1790987649730,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "사",
+        "차"
+       ],
+       "answer": "사",
+       "picked": "사",
+       "correct": true,
+       "retest": true,
+       "hinted": false,
+       "ms": 3638,
+       "voice": "f1"
+      },
+      {
+       "at": 1790987653999,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "시",
+        "지",
+        "치"
+       ],
+       "answer": "시",
+       "picked": "지",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 1992,
+       "voice": "f2"
+      },
+      {
+       "at": 1790987662501,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "초",
+        "소",
+        "조"
+       ],
+       "answer": "조",
+       "picked": "소",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 830,
+       "voice": "m3"
+      },
+      {
+       "at": 1790987670129,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "조",
+        "소",
+        "초"
+       ],
+       "answer": "조",
+       "picked": "조",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4470,
+       "voice": "f1"
+      },
+      {
+       "at": 1790987676750,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "시",
+        "치",
+        "지"
+       ],
+       "answer": "치",
+       "picked": "시",
+       "correct": false,
+       "retest": true,
+       "hinted": false,
+       "ms": 3697,
+       "voice": "f1"
+      },
+      {
+       "at": 1790987680142,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "치",
+        "지",
+        "시"
+       ],
+       "answer": "시",
+       "picked": "지",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 3792,
+       "voice": "f2"
+      },
+      {
+       "at": 1790987684939,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "지",
+        "시",
+        "치"
+       ],
+       "answer": "시",
+       "picked": "치",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 3015,
+       "voice": "m1"
+      },
+      {
+       "at": 1790987687101,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "소",
+        "조",
+        "초"
+       ],
+       "answer": "조",
+       "picked": "초",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 6020,
+       "voice": "m3"
+      },
+      {
+       "at": 1790987690811,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "시",
+        "지",
+        "치"
+       ],
+       "answer": "시",
+       "picked": "지",
+       "correct": false,
+       "retest": true,
+       "hinted": false,
+       "ms": 1337,
+       "voice": "f1"
+      }
+     ]
+    },
+    {
+     "id": "smut23gmh3",
+     "unit": "s-j-ch",
+     "title": "ㅅ·ㅈ·ㅊ 구별",
+     "focus": "ㅅ·ㅈ·ㅊ",
+     "startedAt": 1791072120041,
+     "endedAt": 1791072356942,
+     "effort": null,
+     "trials": [
+      {
+       "at": 1791072127980,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "지",
+        "치",
+        "시"
+       ],
+       "answer": "시",
+       "picked": "시",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4253,
+       "voice": "m2"
+      },
+      {
+       "at": 1791072137244,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 3530,
+       "voice": "f2"
+      },
+      {
+       "at": 1791072141756,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "사"
+       ],
+       "answer": "사",
+       "picked": "사",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 1800,
+       "voice": "f2"
+      },
+      {
+       "at": 1791072147821,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자"
+       ],
+       "answer": "사",
+       "picked": "사",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4794,
+       "voice": "m2"
+      },
+      {
+       "at": 1791072157116,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "초",
+        "소",
+        "조"
+       ],
+       "answer": "조",
+       "picked": "조",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5400,
+       "voice": "m1"
+      },
+      {
+       "at": 1791072167916,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "초",
+        "조",
+        "소"
+       ],
+       "answer": "초",
+       "picked": "초",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 1606,
+       "voice": "f2"
+      },
+      {
+       "at": 1791072174155,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "치",
+        "지",
+        "시"
+       ],
+       "answer": "지",
+       "picked": "지",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 1013,
+       "voice": "m2"
+      },
+      {
+       "at": 1791072180263,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "초",
+        "소",
+        "조"
+       ],
+       "answer": "초",
+       "picked": "초",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4885,
+       "voice": "m1"
+      },
+      {
+       "at": 1791072191232,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "사",
+        "차"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 3494,
+       "voice": "m2"
+      },
+      {
+       "at": 1791072195507,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "조",
+        "소",
+        "초"
+       ],
+       "answer": "초",
+       "picked": "초",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4150,
+       "voice": "f1"
+      },
+      {
+       "at": 1791072206158,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자",
+        "차"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 973,
+       "voice": "m1"
+      },
+      {
+       "at": 1791072209394,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자"
+       ],
+       "answer": "사",
+       "picked": "사",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 3658,
+       "voice": "m2"
+      },
+      {
+       "at": 1791072217018,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "사"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 2199,
+       "voice": "m2"
+      },
+      {
+       "at": 1791072220949,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "초",
+        "소",
+        "조"
+       ],
+       "answer": "조",
+       "picked": "조",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 2921,
+       "voice": "m2"
+      },
+      {
+       "at": 1791072229904,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "차",
+        "사"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 2963,
+       "voice": "f1"
+      },
+      {
+       "at": 1791072235412,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "사"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 1999,
+       "voice": "f1"
+      },
+      {
+       "at": 1791072239423,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 3508,
+       "voice": "m1"
+      },
+      {
+       "at": 1791072249211,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "소",
+        "조",
+        "초"
+       ],
+       "answer": "조",
+       "picked": "조",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 948,
+       "voice": "m1"
+      },
+      {
+       "at": 1791072256954,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "사",
+        "차"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5945,
+       "voice": "m2"
+      },
+      {
+       "at": 1791072263155,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "사"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 3443,
+       "voice": "m3"
+      },
+      {
+       "at": 1791072272681,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "시",
+        "지",
+        "치"
+       ],
+       "answer": "지",
+       "picked": "지",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 2124,
+       "voice": "m2"
+      },
+      {
+       "at": 1791072276763,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "조",
+        "초",
+        "소"
+       ],
+       "answer": "초",
+       "picked": "초",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5608,
+       "voice": "m1"
+      },
+      {
+       "at": 1791072279452,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "지",
+        "시",
+        "치"
+       ],
+       "answer": "지",
+       "picked": "지",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 6177,
+       "voice": "m2"
+      },
+      {
+       "at": 1791072288612,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "시",
+        "지",
+        "치"
+       ],
+       "answer": "시",
+       "picked": "시",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5944,
+       "voice": "m1"
+      },
+      {
+       "at": 1791072298447,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자",
+        "차"
+       ],
+       "answer": "차",
+       "picked": "차",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4479,
+       "voice": "f2"
+      },
+      {
+       "at": 1791072305542,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자",
+        "차"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 2651,
+       "voice": "m2"
+      },
+      {
+       "at": 1791072312217,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "지",
+        "치",
+        "시"
+       ],
+       "answer": "시",
+       "picked": "시",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5060,
+       "voice": "m1"
+      },
+      {
+       "at": 1791072321152,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "사",
+        "차"
+       ],
+       "answer": "차",
+       "picked": "차",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4074,
+       "voice": "m1"
+      },
+      {
+       "at": 1791072328408,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "사",
+        "차"
+       ],
+       "answer": "사",
+       "picked": "사",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5626,
+       "voice": "m1"
+      },
+      {
+       "at": 1791072334799,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "지",
+        "시",
+        "치"
+       ],
+       "answer": "지",
+       "picked": "지",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4638,
+       "voice": "m3"
+      }
+     ]
+    },
+    {
+     "id": "smuvyy4td4",
+     "unit": "s-j-ch",
+     "title": "ㅅ·ㅈ·ㅊ 구별",
+     "focus": "ㅅ·ㅈ·ㅊ",
+     "startedAt": 1791248231137,
+     "endedAt": 1791248374895,
+     "effort": null,
+     "trials": [
+      {
+       "at": 1791248241104,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "조",
+        "초",
+        "소"
+       ],
+       "answer": "조",
+       "picked": "소",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 1252,
+       "voice": "f2"
+      },
+      {
+       "at": 1791248247821,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "차",
+        "사",
+        "자"
+       ],
+       "answer": "차",
+       "picked": "자",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 4856,
+       "voice": "m1"
+      },
+      {
+       "at": 1791248250443,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자"
+       ],
+       "answer": "자",
+       "picked": "자",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 1843,
+       "voice": "m1"
+      },
+      {
+       "at": 1791248256290,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "소",
+        "조",
+        "초"
+       ],
+       "answer": "조",
+       "picked": "초",
+       "correct": false,
+       "retest": true,
+       "hinted": false,
+       "ms": 1743,
+       "voice": "f1"
+      },
+      {
+       "at": 1791248263749,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "소",
+        "조",
+        "초"
+       ],
+       "answer": "조",
+       "picked": "소",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 3745,
+       "voice": "m2"
+      },
+      {
+       "at": 1791248272070,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "지",
+        "시",
+        "치"
+       ],
+       "answer": "시",
+       "picked": "지",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 2924,
+       "voice": "m2"
+      },
+      {
+       "at": 1791248279574,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "차",
+        "자"
+       ],
+       "answer": "차",
+       "picked": "자",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 5307,
+       "voice": "f1"
+      },
+      {
+       "at": 1791248286918,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "차",
+        "사"
+       ],
+       "answer": "차",
+       "picked": "차",
+       "correct": true,
+       "retest": true,
+       "hinted": false,
+       "ms": 3413,
+       "voice": "f1"
+      },
+      {
+       "at": 1791248290195,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "차",
+        "자",
+        "사"
+       ],
+       "answer": "차",
+       "picked": "사",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 3988,
+       "voice": "m3"
+      },
+      {
+       "at": 1791248299901,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "시",
+        "치",
+        "지"
+       ],
+       "answer": "시",
+       "picked": "치",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 2398,
+       "voice": "m2"
+      },
+      {
+       "at": 1791248310864,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자"
+       ],
+       "answer": "자",
+       "picked": "사",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 648,
+       "voice": "f1"
+      },
+      {
+       "at": 1791248314737,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "조",
+        "소",
+        "초"
+       ],
+       "answer": "조",
+       "picked": "초",
+       "correct": false,
+       "retest": true,
+       "hinted": false,
+       "ms": 3576,
+       "voice": "f1"
+      },
+      {
+       "at": 1791248324074,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "시",
+        "지",
+        "치"
+       ],
+       "answer": "치",
+       "picked": "치",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5511,
+       "voice": "m1"
+      },
+      {
+       "at": 1791248327208,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자",
+        "차"
+       ],
+       "answer": "사",
+       "picked": "차",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 1049,
+       "voice": "m1"
+      },
+      {
+       "at": 1791248329920,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "초",
+        "조",
+        "소"
+       ],
+       "answer": "조",
+       "picked": "초",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 1505,
+       "voice": "m3"
+      },
+      {
+       "at": 1791248334719,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "지",
+        "시",
+        "치"
+       ],
+       "answer": "시",
+       "picked": "치",
+       "correct": false,
+       "retest": true,
+       "hinted": false,
+       "ms": 1665,
+       "voice": "f1"
+      },
+      {
+       "at": 1791248343051,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "시",
+        "지",
+        "치"
+       ],
+       "answer": "지",
+       "picked": "지",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 2890,
+       "voice": "m1"
+      },
+      {
+       "at": 1791248353748,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자"
+       ],
+       "answer": "자",
+       "picked": "사",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 4129,
+       "voice": "m2"
+      },
+      {
+       "at": 1791248357931,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "차",
+        "사",
+        "자"
+       ],
+       "answer": "차",
+       "picked": "자",
+       "correct": false,
+       "retest": true,
+       "hinted": false,
+       "ms": 1647,
+       "voice": "m1"
+      }
+     ]
+    },
+    {
+     "id": "smuxcithp5",
+     "unit": "s-j-ch",
+     "title": "ㅅ·ㅈ·ㅊ 구별",
+     "focus": "ㅅ·ㅈ·ㅊ",
+     "startedAt": 1791331497421,
+     "endedAt": 1791331603317,
+     "effort": null,
+     "trials": [
+      {
+       "at": 1791331504361,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "차",
+        "사",
+        "자"
+       ],
+       "answer": "사",
+       "picked": "차",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 1606,
+       "voice": "m2"
+      },
+      {
+       "at": 1791331510296,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "사"
+       ],
+       "answer": "사",
+       "picked": "자",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 1566,
+       "voice": "m2"
+      },
+      {
+       "at": 1791331518173,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "사"
+       ],
+       "answer": "사",
+       "picked": "사",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5846,
+       "voice": "f1"
+      },
+      {
+       "at": 1791331521447,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자",
+        "차"
+       ],
+       "answer": "사",
+       "picked": "차",
+       "correct": false,
+       "retest": true,
+       "hinted": false,
+       "ms": 1024,
+       "voice": "f1"
+      },
+      {
+       "at": 1791331530221,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "초",
+        "조",
+        "소"
+       ],
+       "answer": "조",
+       "picked": "초",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 5839,
+       "voice": "m2"
+      },
+      {
+       "at": 1791331532239,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "초",
+        "조",
+        "소"
+       ],
+       "answer": "초",
+       "picked": "소",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 4197,
+       "voice": "m1"
+      },
+      {
+       "at": 1791331535267,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "초",
+        "소",
+        "조"
+       ],
+       "answer": "초",
+       "picked": "조",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 590,
+       "voice": "f2"
+      },
+      {
+       "at": 1791331537447,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "사"
+       ],
+       "answer": "사",
+       "picked": "자",
+       "correct": false,
+       "retest": true,
+       "hinted": false,
+       "ms": 3059,
+       "voice": "f1"
+      },
+      {
+       "at": 1791331542123,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "지",
+        "시",
+        "치"
+       ],
+       "answer": "시",
+       "picked": "지",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 1518,
+       "voice": "m2"
+      },
+      {
+       "at": 1791331545451,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "사"
+       ],
+       "answer": "자",
+       "picked": "사",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 921,
+       "voice": "m2"
+      },
+      {
+       "at": 1791331551941,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "지",
+        "시",
+        "치"
+       ],
+       "answer": "지",
+       "picked": "시",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 2955,
+       "voice": "m1"
+      },
+      {
+       "at": 1791331554055,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "초",
+        "조",
+        "소"
+       ],
+       "answer": "조",
+       "picked": "소",
+       "correct": false,
+       "retest": true,
+       "hinted": false,
+       "ms": 2724,
+       "voice": "f1"
+      },
+      {
+       "at": 1791331562707,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "자",
+        "사"
+       ],
+       "answer": "자",
+       "picked": "사",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 2656,
+       "voice": "f2"
+      },
+      {
+       "at": 1791331567565,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "조",
+        "소",
+        "초"
+       ],
+       "answer": "조",
+       "picked": "조",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5530,
+       "voice": "f2"
+      },
+      {
+       "at": 1791331578542,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "사",
+        "자"
+       ],
+       "answer": "자",
+       "picked": "사",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 935,
+       "voice": "f2"
+      },
+      {
+       "at": 1791331581560,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "소",
+        "조",
+        "초"
+       ],
+       "answer": "초",
+       "picked": "조",
+       "correct": false,
+       "retest": true,
+       "hinted": false,
+       "ms": 4163,
+       "voice": "f1"
+      },
+      {
+       "at": 1791331589219,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "시",
+        "지",
+        "치"
+       ],
+       "answer": "치",
+       "picked": "치",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5543,
+       "voice": "m2"
+      },
+      {
+       "at": 1791331592858,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "차",
+        "사",
+        "자"
+       ],
+       "answer": "차",
+       "picked": "자",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 1606,
+       "voice": "m1"
+      },
+      {
+       "at": 1791331595850,
+       "contrast": "ㅅ·ㅈ·ㅊ",
+       "options": [
+        "초",
+        "소",
+        "조"
+       ],
+       "answer": "초",
+       "picked": "초",
+       "correct": true,
+       "retest": true,
+       "hinted": false,
+       "ms": 3368,
+       "voice": "f1"
+      }
+     ]
+    },
+    {
+     "id": "smuytoxzy6",
+     "unit": "o-u",
+     "title": "ㅗ·ㅜ 구별",
+     "focus": "ㅗ·ㅜ",
+     "startedAt": 1791420802846,
+     "endedAt": 1791421004489,
+     "effort": null,
+     "trials": [
+      {
+       "at": 1791420805173,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "수",
+        "소"
+       ],
+       "answer": "수",
+       "picked": "수",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 6200,
+       "voice": "m3"
+      },
+      {
+       "at": 1791420813472,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "우",
+        "오"
+       ],
+       "answer": "오",
+       "picked": "오",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 2040,
+       "voice": "f2"
+      },
+      {
+       "at": 1791420821746,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "우",
+        "오"
+       ],
+       "answer": "오",
+       "picked": "우",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 4977,
+       "voice": "f2"
+      },
+      {
+       "at": 1791420827658,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "오",
+        "우"
+       ],
+       "answer": "오",
+       "picked": "오",
+       "correct": true,
+       "retest": true,
+       "hinted": false,
+       "ms": 759,
+       "voice": "f1"
+      },
+      {
+       "at": 1791420832887,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "소",
+        "수"
+       ],
+       "answer": "수",
+       "picked": "수",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 6218,
+       "voice": "m3"
+      },
+      {
+       "at": 1791420838275,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "오",
+        "우"
+       ],
+       "answer": "오",
+       "picked": "오",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4659,
+       "voice": "f2"
+      },
+      {
+       "at": 1791420843576,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "우",
+        "오"
+       ],
+       "answer": "우",
+       "picked": "우",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 3141,
+       "voice": "f2"
+      },
+      {
+       "at": 1791420846534,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "수",
+        "소"
+       ],
+       "answer": "수",
+       "picked": "수",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 833,
+       "voice": "f1"
+      },
+      {
+       "at": 1791420853851,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "구",
+        "고"
+       ],
+       "answer": "구",
+       "picked": "구",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4946,
+       "voice": "f1"
+      },
+      {
+       "at": 1791420855861,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "오",
+        "우"
+       ],
+       "answer": "우",
+       "picked": "우",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5789,
+       "voice": "m1"
+      },
+      {
+       "at": 1791420862043,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "우",
+        "오"
+       ],
+       "answer": "오",
+       "picked": "오",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 3663,
+       "voice": "f1"
+      },
+      {
+       "at": 1791420868164,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "우",
+        "오"
+       ],
+       "answer": "오",
+       "picked": "오",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5955,
+       "voice": "m1"
+      },
+      {
+       "at": 1791420878816,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "구",
+        "고"
+       ],
+       "answer": "고",
+       "picked": "고",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5758,
+       "voice": "m1"
+      },
+      {
+       "at": 1791420885026,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "수",
+        "소"
+       ],
+       "answer": "수",
+       "picked": "수",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4823,
+       "voice": "m1"
+      },
+      {
+       "at": 1791420892156,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "우",
+        "오"
+       ],
+       "answer": "우",
+       "picked": "우",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 3715,
+       "voice": "f1"
+      },
+      {
+       "at": 1791420896907,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "구",
+        "고"
+       ],
+       "answer": "구",
+       "picked": "구",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 2817,
+       "voice": "f1"
+      },
+      {
+       "at": 1791420906250,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "수",
+        "소"
+       ],
+       "answer": "소",
+       "picked": "소",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 3892,
+       "voice": "f2"
+      },
+      {
+       "at": 1791420915703,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "소",
+        "수"
+       ],
+       "answer": "소",
+       "picked": "소",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 2908,
+       "voice": "m3"
+      },
+      {
+       "at": 1791420917819,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "오",
+        "우"
+       ],
+       "answer": "우",
+       "picked": "우",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5033,
+       "voice": "m3"
+      },
+      {
+       "at": 1791420920673,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "오",
+        "우"
+       ],
+       "answer": "우",
+       "picked": "우",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 6293,
+       "voice": "m3"
+      },
+      {
+       "at": 1791420931253,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "수",
+        "소"
+       ],
+       "answer": "수",
+       "picked": "수",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 1473,
+       "voice": "f1"
+      },
+      {
+       "at": 1791420940870,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "오",
+        "우"
+       ],
+       "answer": "우",
+       "picked": "우",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 6080,
+       "voice": "m1"
+      },
+      {
+       "at": 1791420948620,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "고",
+        "구"
+       ],
+       "answer": "구",
+       "picked": "구",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 510,
+       "voice": "f2"
+      },
+      {
+       "at": 1791420951753,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "오",
+        "우"
+       ],
+       "answer": "오",
+       "picked": "오",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 1325,
+       "voice": "m3"
+      },
+      {
+       "at": 1791420957410,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "수",
+        "소"
+       ],
+       "answer": "수",
+       "picked": "수",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 717,
+       "voice": "m3"
+      },
+      {
+       "at": 1791420967832,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "우",
+        "오"
+       ],
+       "answer": "우",
+       "picked": "우",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 6152,
+       "voice": "f1"
+      },
+      {
+       "at": 1791420973221,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "구",
+        "고"
+       ],
+       "answer": "구",
+       "picked": "구",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4548,
+       "voice": "f2"
+      },
+      {
+       "at": 1791420981490,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "구",
+        "고"
+       ],
+       "answer": "고",
+       "picked": "고",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 565,
+       "voice": "m1"
+      },
+      {
+       "at": 1791420987938,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "수",
+        "소"
+       ],
+       "answer": "수",
+       "picked": "수",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 4087,
+       "voice": "m2"
+      },
+      {
+       "at": 1791420994706,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "소",
+        "수"
+       ],
+       "answer": "소",
+       "picked": "소",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 6287,
+       "voice": "m2"
+      },
+      {
+       "at": 1791420997266,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "소",
+        "수"
+       ],
+       "answer": "수",
+       "picked": "수",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 6090,
+       "voice": "f2"
+      }
+     ]
+    },
+    {
+     "id": "smv07u4yx7",
+     "unit": "o-u",
+     "title": "ㅗ·ㅜ 구별",
+     "focus": "ㅗ·ㅜ",
+     "startedAt": 1791505025961,
+     "endedAt": 1791505129842,
+     "effort": null,
+     "trials": [
+      {
+       "at": 1791505035020,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "우",
+        "오"
+       ],
+       "answer": "우",
+       "picked": "오",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 2658,
+       "voice": "f1"
+      },
+      {
+       "at": 1791505041902,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "수",
+        "소"
+       ],
+       "answer": "소",
+       "picked": "소",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 3682,
+       "voice": "f1"
+      },
+      {
+       "at": 1791505046502,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "소",
+        "수"
+       ],
+       "answer": "수",
+       "picked": "수",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 1324,
+       "voice": "m3"
+      },
+      {
+       "at": 1791505050465,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "오",
+        "우"
+       ],
+       "answer": "우",
+       "picked": "오",
+       "correct": false,
+       "retest": true,
+       "hinted": false,
+       "ms": 2134,
+       "voice": "m1"
+      },
+      {
+       "at": 1791505059988,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "고",
+        "구"
+       ],
+       "answer": "구",
+       "picked": "고",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 1107,
+       "voice": "f1"
+      },
+      {
+       "at": 1791505062614,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "소",
+        "수"
+       ],
+       "answer": "소",
+       "picked": "수",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 660,
+       "voice": "m2"
+      },
+      {
+       "at": 1791505072371,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "수",
+        "소"
+       ],
+       "answer": "소",
+       "picked": "수",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 576,
+       "voice": "f2"
+      },
+      {
+       "at": 1791505079712,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "구",
+        "고"
+       ],
+       "answer": "구",
+       "picked": "구",
+       "correct": true,
+       "retest": true,
+       "hinted": false,
+       "ms": 988,
+       "voice": "m1"
+      },
+      {
+       "at": 1791505083625,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "고",
+        "구"
+       ],
+       "answer": "고",
+       "picked": "구",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 2863,
+       "voice": "m1"
+      },
+      {
+       "at": 1791505087324,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "수",
+        "소"
+       ],
+       "answer": "소",
+       "picked": "수",
+       "correct": false,
+       "retest": false,
+       "hinted": false,
+       "ms": 1612,
+       "voice": "m2"
+      },
+      {
+       "at": 1791505091928,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "수",
+        "소"
+       ],
+       "answer": "수",
+       "picked": "수",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 5146,
+       "voice": "f2"
+      },
+      {
+       "at": 1791505099338,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "수",
+        "소"
+       ],
+       "answer": "소",
+       "picked": "수",
+       "correct": false,
+       "retest": true,
+       "hinted": false,
+       "ms": 2786,
+       "voice": "f1"
+      },
+      {
+       "at": 1791505107356,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "구",
+        "고"
+       ],
+       "answer": "구",
+       "picked": "구",
+       "correct": true,
+       "retest": false,
+       "hinted": false,
+       "ms": 943,
+       "voice": "m3"
+      },
+      {
+       "at": 1791505109939,
+       "contrast": "ㅗ·ㅜ",
+       "options": [
+        "소",
+        "수"
+       ],
+       "answer": "소",
+       "picked": "소",
+       "correct": true,
+       "retest": true,
+       "hinted": false,
+       "ms": 1935,
+       "voice": "f1"
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "s": {
+     "state": "practicing",
+     "acc": 0.53016376344589,
+     "trials": 43
+    },
+    "j": {
+     "state": "practicing",
+     "acc": 0.4713607573728639,
+     "trials": 63
+    },
+    "ch": {
+     "state": "practicing",
+     "acc": 0.5647399006804927,
+     "trials": 34
+    },
+    "u": {
+     "state": "familiar",
+     "acc": 0.8554343904527341,
+     "trials": 24
+    },
+    "o": {
+     "state": "familiar",
+     "acc": 0.5811841013603634,
+     "trials": 16,
+     "shaky": true
     }
    }
   }

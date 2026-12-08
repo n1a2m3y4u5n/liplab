@@ -16,6 +16,7 @@ describe('practice mastery vectors (shared with apps/api)', () => {
     expect(Object.keys(got).sort()).toEqual(Object.keys(c.expected).sort());
     for (const [id, e] of Object.entries(c.expected)) {
       expect(got[id]!.state, id).toBe(e.state);
+      expect(got[id]!.shaky ?? false, id).toBe(e.shaky ?? false);
       expect(got[id]!.trials, id).toBe(e.trials);
       expect(Math.abs(got[id]!.acc - e.acc), id).toBeLessThanOrEqual(vectors.tolerance);
     }
@@ -25,6 +26,7 @@ describe('practice mastery vectors (shared with apps/api)', () => {
     const states = cases.flatMap((c) => Object.values(c.expected).map((e) => e.state));
     expect(states).toContain('familiar');
     expect(states).toContain('practicing');
+    expect(cases.some((c) => Object.values(c.expected).some((e) => e.shaky)), 'a shaky familiar case').toBe(true);
     expect(cases.some((c) => c.sessions.some((s) => s.unit.startsWith('lips')))).toBe(true);
   });
 });

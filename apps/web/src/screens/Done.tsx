@@ -80,6 +80,9 @@ export function Done() {
   const firstTime = onFocus(sum.phonemes.filter((id) => !before[id]).sort(focusFirstOrder));
   const nowFamiliar = onFocus(sum.phonemes.filter((id) => after[id]?.state === 'familiar' && before[id]?.state !== 'familiar').sort(focusFirstOrder));
   const focus = sum.phonemes.map((id) => LABEL.get(id)).filter((x): x is string => !!x);
+  // a familiar sound that wobbled today stays familiar ('다시 다지는 중'); two such sessions in a row drop it (P1-4)
+  const wobbled = sum.phonemes.filter((id) => after[id]?.shaky && !before[id]?.shaky);
+  const dropped = sum.phonemes.filter((id) => before[id]?.state === 'familiar' && after[id]?.state !== 'familiar');
 
   // noise items: where the level started and ended this session (lower SNR = harder listening)
   const noisy = log.trials.filter((t) => t.snr !== undefined && !t.retest);
@@ -151,6 +154,13 @@ export function Done() {
                 <>이번에는 헷갈린 짝이 없었어요. 다음에는 다른 목소리로도 들려 드려요.</>
               )}
             </motion.p>
+
+            {(wobbled.length > 0 || dropped.length > 0) && (
+              <motion.p className={css.hold} {...rise(0.34)}>
+                {wobbled.length > 0 && <>{list(wobbled)}{josa(list(wobbled), '은', '는')} 오늘 조금 흔들렸어요. 지도에는 ‘익숙해요’로 남고, 다음 연습에서 다시 기준을 넘으면 그대로 이어져요. </>}
+                {dropped.length > 0 && <>{list(dropped)}{josa(list(dropped), '은', '는')} 두 번 연달아 기준 아래라 ‘연습 중’으로 돌아갔어요. 쌓은 기록은 그대로예요.</>}
+              </motion.p>
+            )}
 
             {snrFrom !== undefined && snrTo !== undefined && (
               <motion.div className={css.noise} {...rise(0.36)}>

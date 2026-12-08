@@ -401,6 +401,7 @@ def _close(actual: dict[str, Any], expected: dict[str, Any], tol: float) -> None
     for pid, e in expected.items():
         a = actual[pid]
         assert a["state"] == e["state"] and a["trials"] == e["trials"], pid
+        assert a.get("shaky", False) == e.get("shaky", False), pid
         assert abs(a["acc"] - e["acc"]) <= tol, (pid, a["acc"], e["acc"])
 
 
