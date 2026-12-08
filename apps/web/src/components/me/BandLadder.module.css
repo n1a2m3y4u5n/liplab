@@ -1,4 +1,4 @@
-.ladder { display: grid; gap: var(--s-2); padding: 0 var(--s-2); }
+.ladder { display: grid; gap: var(--s-2); padding: 0 var(--s-2); container-type: inline-size; }
 .rule {
   position: relative; display: flex; justify-content: space-between; align-items: flex-end;
   height: 26px; border-bottom: 1px solid var(--hairline-strong);
@@ -14,7 +14,9 @@
   list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
   font-size: var(--fs-xs); color: var(--ink-3); line-height: 1.3; margin-inline: calc(var(--s-2) * -1);
 }
-.labels li { text-align: center; padding: var(--s-2) 2px 0; word-break: keep-all; }
+.labels li { text-align: center; padding: var(--s-2) 2px 0; word-break: keep-all; overflow-wrap: normal; }
+.short { display: none; }
+@container (max-width: 420px) { .full { display: none; } .short { display: inline; } }
 .labels li:first-child { text-align: left; }
 .labels li:last-child { text-align: right; }
 .labels li[data-on] { color: var(--ink); font-weight: var(--fw-bold); }

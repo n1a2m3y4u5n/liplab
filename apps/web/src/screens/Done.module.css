@@ -1,11 +1,13 @@
 .page { min-height: 100dvh; background: var(--paper); }
-.inner { max-width: 1180px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + var(--s-8)) var(--gutter) var(--s-12); display: grid; gap: var(--s-6); }
+.inner { max-width: var(--w-shell); margin: 0 auto; padding: calc(env(safe-area-inset-top) + var(--s-8)) var(--gutter) var(--s-12); display: grid; gap: var(--s-6); }
 .head { display: flex; align-items: center; gap: var(--s-4); }
 .title { font-size: var(--fs-xl); letter-spacing: -0.025em; line-height: 1.25; }
 .title em { font-style: normal; color: var(--iris-ink); }
 .sub { margin-top: var(--s-2); color: var(--ink-2); }
 .meta { margin-top: var(--s-2); display: flex; flex-wrap: wrap; gap: 0 var(--s-3); color: var(--ink-2); font-size: var(--fs-sm); }
-.meta span + span::before { content: ''; display: inline-block; width: 1px; height: 0.9em; margin-right: var(--s-3); vertical-align: -0.1em; background: var(--hairline-strong); }
+/* the separator belongs to the item before it, so a wrapped line never starts with '|' */
+.meta span { white-space: nowrap; }
+.meta span:not(:last-child)::after { content: ''; display: inline-block; width: 1px; height: 0.9em; margin-left: var(--s-3); vertical-align: -0.1em; background: var(--hairline-strong); }
 @media (min-width: 900px) { .title { font-size: var(--fs-3xl); } .title br { display: none; } }
 
 .grid { display: grid; gap: var(--s-5); }
@@ -18,6 +20,12 @@
 .delta i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--iris); }
 
 .side { display: grid; gap: var(--s-5); }
+/* 필요한 것만 보기 (P1-15): DOKA, one sentence, two numbers, effort, home. No map, no analysis. */
+:global(:root[data-simple='on']) .mapCard,
+:global(:root[data-simple='on']) .note,
+:global(:root[data-simple='on']) .noise,
+:global(:root[data-simple='on']) .stats div:nth-child(3) { display: none; }
+:global(:root[data-simple='on']) .stats { grid-template-columns: repeat(2, 1fr); }
 .stats { margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hairline-strong); }
 .stats div { padding: var(--s-3) var(--s-2) var(--s-3) 0; display: grid; gap: 2px; }
 .stats div + div { padding-left: var(--s-3); border-left: 1px solid var(--hairline); }

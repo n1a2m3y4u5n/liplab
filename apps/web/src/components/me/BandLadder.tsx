@@ -1,6 +1,9 @@
 import { BAND_NAME, type Band } from '../../state/profile';
 import css from './BandLadder.module.css';
 
+/** One word each, for the narrow ruler (phones): '소리 / 알아차리 / 기' must never happen. */
+const SHORT: Record<Band, string> = { 0: '눈으로', 1: '알아차리기', 2: '구별', 3: '낱말', 4: '실생활' };
+
 /**
  * The starting band shown as a position on a ruler, not a progress bar: every step is equally
  * fine, there is no "level up". Fine ticks between steps keep the instrument feel.
@@ -22,7 +25,7 @@ export function BandLadder({ band }: { band: Band | null }) {
       </div>
       <ol className={css.labels} aria-hidden>
         {([0, 1, 2, 3, 4] as Band[]).map((b) => (
-          <li key={b} data-on={b === band || undefined}>{BAND_NAME[b]}</li>
+          <li key={b} data-on={b === band || undefined}><span className={css.full}>{BAND_NAME[b]}</span><span className={css.short}>{SHORT[b]}</span></li>
         ))}
       </ol>
     </div>

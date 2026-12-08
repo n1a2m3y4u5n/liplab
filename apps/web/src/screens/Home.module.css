@@ -3,7 +3,7 @@
 /* greeting */
 .greet { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-2) 0 var(--s-5); }
 .date { font-size: var(--fs-sm); color: var(--ink-2); font-weight: var(--fw-medium); }
-.hello { font-size: var(--fs-xl); font-weight: var(--fw-bold); letter-spacing: -0.02em; }
+.hello { font-size: var(--fs-xl); font-weight: var(--fw-bold); letter-spacing: -0.02em; text-wrap: balance; word-break: keep-all; }
 .hello em { font-style: normal; color: var(--iris-ink); }
 
 /* layout */

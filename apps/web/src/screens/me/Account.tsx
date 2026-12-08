@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { motion } from 'motion/react';
+import { useSearchParams } from 'react-router';
 import { Check, CloudCheck, DeviceMobile, Eye, EyeSlash } from '@phosphor-icons/react';
 import { Button } from '../../components/ui/Button';
 import { Confirm } from '../../components/ui/Confirm';
@@ -132,7 +133,8 @@ function SignedOut() {
   const calm = useCalm();
   const uid = useId();
   const { signup, login } = useAuth();
-  const [mode, setMode] = useState<Mode>('signup');
+  const [params] = useSearchParams();
+  const [mode, setMode] = useState<Mode>(params.get('mode') === 'login' ? 'login' : 'signup');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);

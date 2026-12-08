@@ -49,16 +49,24 @@ img, svg { display: block; }
 /* Scrollbars that belong to the app */
 * { scrollbar-width: thin; scrollbar-color: var(--hairline-strong) transparent; }
 
+/*
+ * Reduced motion: transitions OFF (0s), not "1ms". transition-property defaults to `all`, so a forced 1ms duration
+ * turned every property change on every element into a transition, and code that sets a value and measures layout
+ * in the same frame (useFit on the show card) read the old value: the card text pinned to its min or max size
+ * (critique r2 P0-1). Animations keep 1ms so `both`/`forwards` fills still land on their end state.
+ */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 1ms !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }
 :root[data-motion='reduced'] *, :root[data-motion='reduced'] *::before, :root[data-motion='reduced'] *::after {
-  animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important;
+  animation-duration: 1ms !important; animation-iteration-count: 1 !important;
+  transition-duration: 0s !important; transition-delay: 0s !important;
 }
 
 /* Page transitions (View Transitions API; browsers without it just swap) */

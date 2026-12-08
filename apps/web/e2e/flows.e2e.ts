@@ -63,3 +63,25 @@ test('account: sign-up waits for the disclosure; an unreachable server is said p
   await expect(page.getByText('백업하면 서버로 가는 것')).toHaveCount(0);
   await expect(page.getByRole('button', { name: '로그인', exact: true })).toBeEnabled();
 });
+
+// critique r2 P0-1: the motion setting must never change layout. The show card's text size is measured on real
+// layout; with reduced motion a forced CSS transition made it read stale sizes (text pinned to its min or max).
+for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+  test(`show card: the text fits the sheet with reducedMotion=${reducedMotion}`, async ({ browser }) => {
+    for (const width of [390, 1280]) {
+      const ctx = await browser.newContext({ reducedMotion, viewport: { width, height: 844 }, locale: 'ko-KR' });
+      const page = await ctx.newPage();
+      await page.goto('/cards/show/g-slow');
+      const fit = page.locator('[data-ready]');
+      await expect(fit).toBeVisible();
+      const px = await fit.evaluate((el) => parseFloat((el as HTMLElement).style.getPropertyValue('--fit')));
+      expect(px, `--fit at ${width}px`).toBeGreaterThan(40);
+      expect(px, `--fit at ${width}px`).toBeLessThan(300);
+      const stage = await page.locator('main').boundingBox();
+      const text = await fit.boundingBox();
+      expect(text!.x).toBeGreaterThanOrEqual(stage!.x);
+      expect(text!.x + text!.width).toBeLessThanOrEqual(stage!.x + stage!.width + 1);
+      await ctx.close();
+    }
+  });
+}

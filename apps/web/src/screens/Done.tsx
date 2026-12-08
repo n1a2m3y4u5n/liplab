@@ -120,7 +120,7 @@ export function Done() {
               {sum.confusion ? (
                 <>
                   ‘{sum.confusion.answer}’{josa(sum.confusion.answer, '이', '가')} ‘{sum.confusion.picked}’{ro(sum.confusion.picked)} 들린 적이 <b className="num">{sum.confusion.n}번</b> 있었어요.
-                  다음에 이 둘이 나오면 답한 뒤 <b>비교해 듣기</b>로 나란히 들어 보세요.
+                  다음에 이 둘이 나오면 답한 뒤 <b>두 소리 비교하기</b>로 나란히 들어 보세요.
                 </>
               ) : (
                 <>이번에는 헷갈린 짝이 없었어요. 다음에는 다른 목소리로도 들려 드려요.</>

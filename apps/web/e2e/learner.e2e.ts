@@ -32,7 +32,7 @@ function session(minutesAgo: number) {
 test('home: the today card follows the profile, with designed empty states', async ({ page }) => {
   await seed(page, 2);
   await page.goto('/');
-  await expect(page.locator('h1')).toHaveText(/첫 연습은 ㅏ · ㅣ · ㅜ부터/);
+  await expect(page.locator('h1')).toHaveText(/첫 연습은 ㅏ\s·\sㅣ\s·\sㅜ부터/);
   await expect(page.getByRole('heading', { name: '큰 모음 ㅏ · ㅣ · ㅜ 구별' })).toBeVisible();
   await expect(page.getByRole('link', { name: /첫 연습 5분 시작/ })).toHaveAttribute('href', '/session/today');
   await expect(page.getByText('목표 주 3일 중')).toContainText('0일');
@@ -54,7 +54,7 @@ test('done and home read the same practice log', async ({ page }) => {
   await expect(page.getByText(/알려 줘서 고마워요/)).toBeVisible();
 
   await page.goto('/');
-  await expect(page.locator('h1')).toHaveText(/오늘은 ㅅ · ㅈ · ㅊ 이어서/);
+  await expect(page.locator('h1')).toHaveText(/오늘은 ㅅ\s·\sㅈ\s·\sㅊ 이어서/);
   await expect(page.getByText('목표 주 3일 중')).toContainText('1일');
   await expect(page.getByRole('link', { name: /오늘 연습 10분 시작/ })).toBeVisible();
   await expect(page.getByText(/섞인 복습/)).toBeVisible();

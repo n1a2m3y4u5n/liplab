@@ -251,7 +251,7 @@ export function Session() {
             </div>
             <p className={css.voice}>
               <SpeakerHigh size={16} aria-hidden /> 기계 생성 음성 · {item.voice.startsWith('f') ? '여성' : '남성'} {item.voice.slice(1)}
-              {noisyNow && mixed && <span className={css.snr}>잡음 속 · 말소리가 <b className="mono">{mixed.snr >= 0 ? '+' : '−'}{Math.abs(Math.round(mixed.snr))} dB</b> 커요</span>}
+              {noisyNow && mixed && <span className={css.snr}>잡음 속 · 말소리가 <b><span className="mono">{mixed.snr >= 0 ? '+' : '−'}{Math.abs(Math.round(mixed.snr))}</span><small>dB</small></b> 커요</span>}
               {plan.noise && !item.noisy && <span className={css.snr}>조용한 곳</span>}
             </p>
           </div>
@@ -306,12 +306,12 @@ export function Session() {
           >
             {s.phase === 'answered-correct' ? (
               <div className={css.sheetBody}>
-                <p className={css.sheetTitle}>맞았어요. <b>‘{item.answer}’</b>예요.</p>
+                <p className={css.sheetTitle}>맞았어요. <b>‘{item.answer}’</b>{josa(item.answer, '이에요', '예요')}.</p>
                 <p className={css.sheetSub}>{item.retest ? '소리만으로 다시 알아들었어요.' : point?.pos === '음절 수' ? `${point.jamo}을 들었어요.` : point ? `${point.pos} ${point.jamo}${josa(point.jamo, '을', '를')} 들었어요.` : '잘 들었어요.'}</p>
               </div>
             ) : (
               <div className={css.sheetBody}>
-                <p className={css.sheetTitle}><b>‘{item.answer}’</b>와 <b>‘{s.picked}’</b>가 헷갈렸어요.</p>
+                <p className={css.sheetTitle}><b>‘{item.answer}’</b>{josa(item.answer, '과', '와')} <b>‘{s.picked}’</b>{josa(s.picked ?? '', '이', '가')} 헷갈렸어요.</p>
                 <p className={css.sheetSub}>두 소리를 비교해 볼게요. 이 문제는 조금 뒤에 소리만으로 다시 나와요.</p>
 
                 <AnimatePresence initial={false}>
@@ -331,7 +331,7 @@ export function Session() {
                       {target ? (
                         <p><b className={css.jamo}>{target}</b>{LIP_HINT[target] ?? '입 모양으로는 구별이 어려운 소리예요. 앞뒤 말과 소리로 알아요.'}</p>
                       ) : (
-                        <p>소리가 몇 번 나는지 입이 열리고 닫히는 횟수로 세어 보세요. ‘{item.answer}’는 {item.answer.length}번이에요.</p>
+                        <p>소리가 몇 번 나는지 입이 열리고 닫히는 횟수로 세어 보세요. ‘{item.answer}’{josa(item.answer, '은', '는')} {item.answer.length}번이에요.</p>
                       )}
                       {pickedJamo && pickedJamo !== target && LIP_HINT[pickedJamo] && <p><b className={css.jamo}>{pickedJamo}</b>{LIP_HINT[pickedJamo]}</p>}
                       <small>3D 입모양은 언어재활사 검수 뒤에 열려요.</small>

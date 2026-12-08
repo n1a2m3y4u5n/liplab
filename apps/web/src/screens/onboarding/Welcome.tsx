@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
 import { useCalm } from '../../components/ui/useCalm';
@@ -61,7 +61,7 @@ function Specimen() {
         </div>
       </div>
       <figcaption className={css.caption}>
-        <p>막대의 색은 그 순간 소리의 <b>높낮이</b>예요. 모음은 대부분 낮은 소리라 주황으로, ‘세’의 쉬익 하는 ㅅ은 높은 소리라 보라로 보여요.</p>
+        <p>막대 색은 그 순간 소리가 <b>쇳소리처럼 높은 쪽</b>인지 <b>울림처럼 낮은 쪽</b>인지 보여 줘요. 모음은 대부분 낮은 쪽이라 주황으로, ‘세’의 쉬익 하는 ㅅ은 높은 쪽이라 보라로 보여요.</p>
         <div className={css.specActions}>
           <motion.button
             type="button"
@@ -89,11 +89,22 @@ export function Welcome() {
     transition: { delay: 0.06 * i, duration: 0.56, ease: EASE },
   });
 
+  // phone dock: shown until the in-page call to action is on screen (then one button, not two)
+  const ctaRef = useRef<HTMLElement>(null);
+  const [ctaSeen, setCtaSeen] = useState(false);
+  useEffect(() => {
+    const el = ctaRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => setCtaSeen(!!e?.isIntersecting), { threshold: 0.6 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
     <div className={css.page}>
       <header className={css.top}>
         <Logo height={26} />
-        <Link to="/auth/login" className={css.account}>이미 계정이 있어요</Link>
+        <Link to="/me/account?mode=login" className={css.account}>이미 계정이 있어요</Link>
       </header>
 
       <main className={css.main}>
@@ -127,7 +138,7 @@ export function Welcome() {
           </div>
         </motion.section>
 
-        <motion.section className={css.cta} {...enter(3)}>
+        <motion.section ref={ctaRef} className={css.cta} {...enter(3)}>
           <p className={css.ask}>시작하기 전에 몇 가지 물어볼게요</p>
           <p className={css.meta}>
             질문 <span className="mono">11</span>개 · 약 <span className="mono">2</span>분 · 언제든 건너뛸 수 있어요
@@ -138,6 +149,12 @@ export function Welcome() {
           <p className={css.local}>답은 이 기기에만 저장돼요. 계정은 첫 연습을 마친 뒤에 만들어도 돼요.</p>
         </motion.section>
       </main>
+      <footer className={css.dock} data-hide={ctaSeen || undefined} aria-hidden={ctaSeen || undefined}>
+        <Link to="/onboarding/name" className={`${css.go} sq`} viewTransition tabIndex={ctaSeen ? -1 : undefined}>
+          내 연습 시작점 찾기 <ArrowRight size={20} weight="bold" aria-hidden />
+        </Link>
+        <p className={css.dockMeta}>질문 <span className="mono">11</span>개 · 약 <span className="mono">2</span>분</p>
+      </footer>
     </div>
   );
 }

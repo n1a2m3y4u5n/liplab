@@ -22,8 +22,8 @@
   position: absolute; top: 0; transform: translateX(-50%);
   width: 32px; height: 32px; border-radius: 10px;
   display: grid; place-items: center;
-  background: var(--iris); color: #fff;
-  font-weight: var(--fw-bold); font-size: 17px; line-height: 1;
+  background: var(--iris); color: var(--on-action);
+  font-weight: var(--fw-bold); font-size: var(--fs-md); line-height: 1;
 }
 .strip[data-band='mid'] .mark { background: var(--saffron); color: var(--ink); }
 .strip[data-band='low'] .mark { background: var(--coral); color: var(--ink); }

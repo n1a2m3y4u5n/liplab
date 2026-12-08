@@ -89,7 +89,10 @@ function DeviceBody() {
   const years = Array.from({ length: 36 }, (_, i) => now.getFullYear() - i);
   const setDate = (yy: number | null, mm: number | null) => {
     if (!yy) return set({ ciActivated: null });
-    set({ ciActivated: `${yy}-${String(mm ?? 1).padStart(2, '0')}-01` });
+    const ciActivated = `${yy}-${String(mm ?? 1).padStart(2, '0')}-01`;
+    const m = ciMonths(ciActivated);
+    // the note below promises 5 minutes for the first three months: keep that promise (the minutes step can change it)
+    set(m !== null && m < 3 ? { ciActivated, minutes: 5 } : { ciActivated });
   };
   return (
     <div className={css.stack}>

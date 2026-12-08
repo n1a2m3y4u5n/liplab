@@ -230,7 +230,7 @@ export function Home() {
         <div>
           <p className={css.date}>{date}</p>
           <h1 className={css.hello}>
-            {!plan.listening ? '오늘은 보이는 도구부터 써요' : plan.first ? <>첫 연습은 <em>{plan.step.focus.replaceAll('·', ' · ')}</em>부터 해요</> : <>오늘은 <em>{plan.step.focus.replaceAll('·', ' · ')}</em> 이어서 해요</>}
+            {!plan.listening ? '오늘은 보이는 도구부터 써요' : plan.first ? <>첫 연습은 <em>{keepGroups(plan.step.focus.replaceAll('·', ' · '))}</em>부터 해요</> : <>오늘은 <em>{keepGroups(plan.step.focus.replaceAll('·', ' · '))}</em> 이어서 해요</>}
           </h1>
         </div>
       </motion.header>
