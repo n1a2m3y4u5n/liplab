@@ -1,0 +1,126 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LIPLAB 재구축 premortem · 2026-12-09</title>
+<style>
+:root{--bg:#0a0e1a;--panel:#111729;--line:#1f2740;--ink:#e9ecf5;--ink2:#a3acc4;--ink3:#7d87a3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+.wrap{max-width:1120px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:34px;line-height:1.25;margin:6px 0 10px;letter-spacing:-.01em}h2{font-size:21px;margin:48px 0 16px}
+.meta{color:var(--ink2);font-size:14px}.meta b{color:var(--ink)}
+.commit{margin:28px 0;border:1px solid #ff7a59;background:linear-gradient(0deg,#ff7a5914,#ff7a5914),var(--panel);border-radius:16px;padding:18px 20px}
+.commit strong{display:block;font-size:13px;color:#ff9a80;letter-spacing:.04em;margin-bottom:6px}.commit p{margin:4px 0}
+.syn{display:grid;gap:14px;grid-template-columns:1fr}@media(min-width:720px){.syn{grid-template-columns:1fr 1fr}}
+.syn section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.syn h3{margin:0 0 8px;font-size:14px;color:var(--ink2);font-weight:600}.syn p{margin:0}
+.syn .hidden{grid-column:1/-1;border-color:#8f7bff}.syn .hidden p{font-size:18px}
+ol.rev,ul.chk{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 20px 16px 40px;margin:0}
+ol.rev li,ul.chk li{margin:8px 0}.for{display:inline-block;font:12px ui-monospace,monospace;color:var(--ink3);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:4px;white-space:nowrap}
+.two{display:grid;gap:20px;grid-template-columns:1fr}@media(min-width:900px){.two{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+svg{width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+ul.over{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ul.over li{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:8px 10px;font-size:14px;display:grid}
+ul.over b{color:var(--c);font-size:12px}ul.over small{color:var(--ink3);font:12px ui-monospace,monospace}
+.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:16px;padding:18px 20px}
+.card header{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.card .no{font:700 13px ui-monospace,monospace;color:var(--c)}
+.card h3{margin:0;font-size:18px;flex:1}.card .kind{font-size:12px;color:var(--ink3)}
+.scores{display:flex;gap:18px;margin:10px 0;font-size:13px;color:var(--ink2)}.scores b{color:var(--ink)}
+.bar{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}.bar i{width:14px;height:6px;border-radius:2px}
+.card h4{margin:14px 0 4px;font-size:13px;color:var(--c);font-weight:600}.card p,.card ul{margin:0;color:var(--ink2);font-size:15px}
+.card .reason{color:var(--ink)}.card .assume{color:var(--ink);font-style:italic}.card ul{padding-left:18px}
+.card .mit{color:var(--ink);background:#ffffff08;border-radius:8px;padding:8px 10px}
+.gap{background:var(--panel);border:1px dashed #5cc8ff;border-radius:16px;padding:16px 20px}
+footer{margin-top:56px;color:var(--ink3);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+</style></head><body><div class="wrap">
+<p class="meta">PREMORTEM · 2026-12-09 · 시간 지평 <b>12개월 (2027년 12월)</b></p>
+<h1>LIPLAB 재구축 premortem: 1년 뒤 실패했다면, 왜?</h1>
+<p class="meta">청각장애인을 위한 한국어 듣기·말하기 연습 웹앱(LIPLAB) 재구축 계획 전체: docs/01-strategy 01~07. 베타 무료 → 구독, 웹 PWA → Capacitor 네이티브.</p>
+<div class="commit"><strong>이번 주 약속</strong><p>에이전트(Claude)는 2026-12-09 안에 결정 0004(베타 출시 등급)와 &#x27;사람만 할 수 있는 일&#x27; 목록을 쓰고, &#x27;간단하게 보기&#x27;와 &#x27;실생활 체크&#x27;를 앱에 넣는다.</p><p class="meta">소유자 확인 대기: 위 목록 중 이번 주에 직접 할 한 가지와 날짜(사용자가 자리에 없어 아직 받지 못함).</p></div>
+<div class="syn">
+<section><h3>가장 가능성 높은 실패</h3><p>1번 &#x27;범위가 사람의 시간을 넘음&#x27;(L5). 코드는 에이전트가 계속 만들지만 녹음·검수·사용자 테스트·커뮤니티 접촉·심사처럼 사람만 할 수 있는 일이 쌓여, 출시 가능한 상태에 닿지 못한다. 2·3·8번이 모두 이 병목에서 갈라져 나온다.</p></section>
+<section><h3>가장 위험한 실패</h3><p>2번 &#x27;콘텐츠 병목&#x27;(I5). 앱의 정체성인 ㅅ/ㅆ/ㅉ·평경격·모음 대립이 인공와우로 구별되지 않는 합성음이면, 핵심 고리 자체가 무의미해지고 어떤 디자인·엔진도 구할 수 없다. 6번 규제 사고도 I5지만 가능성은 낮다(L2).</p></section>
+<section class="hidden"><h3>숨은 가정</h3><p>&#x27;병목은 만드는 일이고, AI 에이전트가 그 병목을 없앤다.&#x27; 열 가지 실패 중 여덟 가지가 사람만 할 수 있는 일(사람 녹음, 언어재활사 검수, 당사자 사용성 테스트, 커뮤니티 운영진 접촉, 규제 사전 질의, 실기기 점검, 가격 인터뷰, Apple 계정)에서 시작된다. 지금 계획에는 이 일들의 담당자와 날짜가 없다.</p></section>
+</div>
+<h2>고친 계획</h2><ol class="rev"><li>출시 등급을 나눈다. 베타 R1 = 온보딩·소리 체크, 듣기 L0~L3, 내 소리 지도, 요청·함께 카드, 간단하게 보기. 입모양 3D·말하기 채점·치료사 포털·구독·네이티브는 개발은 계속하되 &#x27;미리보기&#x27; 표시와 출시 홍보에서 제외한다(결정 0004). <span class="for">원인 1·9</span></li><li>&#x27;사람만 할 수 있는 일&#x27; 목록(docs/03-owner-actions.md)을 만들고 각 항목에 준비물(에이전트가 만든 키트)과 걸리는 시간을 적는다. 에이전트는 키트까지 만들고, 소유자는 실행만 한다. <span class="for">원인 1·2·3·6·8·10</span></li><li>녹음 전에 TTS 대 사람 녹음 블라인드 청취 키트(/lab/listen-test)를 만든다. 사람 녹음은 8명이 아니라 2명(남·여)으로 핵심 대립부터 시작하고, 앱에 &#x27;검수된 문항 수&#x27;를 표시해 얇은 은행을 숨기지 않는다. <span class="for">원인 2</span></li><li>소리 체크에 듣는 경로 질문, 직결 경로의 소음 단계 참고용 처리, 무음 감지·복구, &#x27;너무 쉬움/어려움&#x27; 조정을 넣는다(진행 중). <span class="for">원인 4</span></li><li>목표 상황 기반 &#x27;실생활 체크&#x27;를 2주·4주차에 넣는다. 효과는 주장하지 않고 본인 비교만 받는다. <span class="for">원인 5</span></li><li>베타 중 결제 없는 출시 소식·창립 회원가 의향 체크로 지불 의사를 측정한다(진행 중). 가격은 측정 뒤 확정한다. <span class="for">원인 7</span></li><li>&#x27;간단하게 보기&#x27; 모드(정보 시각화 접기, 큰 보기, 반복 듣기 제한 없음)를 넣고, 65세 이상 1~2명 15분 관찰 키트를 만든다. <span class="for">원인 8</span></li><li>소리 체크·밴드 배치 기능 설명서 1장과 식약처 사전 질의 초안, 친척 녹음 동의 체크·보존 기간을 준비한다. <span class="for">원인 6</span></li><li>네이티브 순서는 &#x27;PWA → Android → iOS&#x27;로 하고, iOS는 실기기 PWA 7일 점검 결과를 보고 정한다. <span class="for">원인 10</span></li></ol>
+<h2>베타 전 점검 목록</h2><ul class="chk"><li>베타 전: CI 사용자 2~3명 블라인드 청취에서 핵심 대립 TTS 정답률이 우연 수준을 확실히 넘는지(넘지 못하면 그 대립은 사람 녹음 필수)</li><li>베타 전: 65세 이상 2명·CI 사용자 2명이 설명 없이 60초 안에 첫 문항을 시작하는지(관찰 기록 4건)</li><li>베타 전: 아이폰 실기기(블루투스 보청기 연결)에서 10분 세션 무음·중단 0회</li><li>베타 전: 식약처 의료기기 해당 여부 사전 질의 접수 번호, 법정대리인 동의 방식 확정</li><li>베타 4주차: 비지인 가입 비율 30% 이상, 지불 의향 체크 비율 측정 완료</li></ul>
+<h2>한눈에 보기: 조사 에이전트 10명</h2>
+<div class="two"><svg viewBox="0 0 520 380" role="img" aria-label="가능성과 영향 사분면">
+<rect x="302" y="48" width="170" height="114" fill="#ff7a59" fill-opacity="0.09"/>
+<text x="464" y="66" text-anchor="end" fill="#ff9a80" font-size="12">우선 대응</text>
+<line x1="48" y1="48" x2="48" y2="332" stroke="#1c2336"/><line x1="48" y1="48" x2="472" y2="48" stroke="#1c2336"/><line x1="133" y1="48" x2="133" y2="332" stroke="#1c2336"/><line x1="48" y1="105" x2="472" y2="105" stroke="#1c2336"/><line x1="218" y1="48" x2="218" y2="332" stroke="#1c2336"/><line x1="48" y1="162" x2="472" y2="162" stroke="#1c2336"/><line x1="302" y1="48" x2="302" y2="332" stroke="#1c2336"/><line x1="48" y1="218" x2="472" y2="218" stroke="#1c2336"/><line x1="387" y1="48" x2="387" y2="332" stroke="#1c2336"/><line x1="48" y1="275" x2="472" y2="275" stroke="#1c2336"/><line x1="472" y1="48" x2="472" y2="332" stroke="#1c2336"/><line x1="48" y1="332" x2="472" y2="332" stroke="#1c2336"/><g fill="#7d87a3" font-size="11"><text x="90" y="350" text-anchor="middle">1</text><text x="34" y="308" text-anchor="middle">1</text><text x="175" y="350" text-anchor="middle">2</text><text x="34" y="251" text-anchor="middle">2</text><text x="260" y="350" text-anchor="middle">3</text><text x="34" y="194" text-anchor="middle">3</text><text x="345" y="350" text-anchor="middle">4</text><text x="34" y="137" text-anchor="middle">4</text><text x="430" y="350" text-anchor="middle">5</text><text x="34" y="80" text-anchor="middle">5</text>
+<text x="260" y="370" text-anchor="middle">가능성 →</text>
+<text x="14" y="190" text-anchor="middle" transform="rotate(-90 14 190)">영향 →</text></g>
+<g><circle cx="430" cy="133" r="13" fill="#ff7a59"/><text x="430" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="#0a0e1a">1</text></g><g><circle cx="345" cy="76" r="13" fill="#f5b83d"/><text x="345" y="81" text-anchor="middle" font-size="12" font-weight="700" fill="#0a0e1a">2</text></g><g><circle cx="315" cy="133" r="13" fill="#8f7bff"/><text x="315" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="#0a0e1a">3</text></g><g><circle cx="345" cy="133" r="13" fill="#5cc8ff"/><text x="345" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="#0a0e1a">5</text></g><g><circle cx="375" cy="133" r="13" fill="#ffa46b"/><text x="375" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="#0a0e1a">8</text></g><g><circle cx="260" cy="133" r="13" fill="#3ccf9b"/><text x="260" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="#0a0e1a">4</text></g><g><circle cx="175" cy="76" r="13" fill="#ff6b9a"/><text x="175" y="81" text-anchor="middle" font-size="12" font-weight="700" fill="#0a0e1a">6</text></g><g><circle cx="345" cy="190" r="13" fill="#c3e05a"/><text x="345" y="194" text-anchor="middle" font-size="12" font-weight="700" fill="#0a0e1a">7</text></g><g><circle cx="245" cy="190" r="13" fill="#b18cff"/><text x="245" y="194" text-anchor="middle" font-size="12" font-weight="700" fill="#0a0e1a">9</text></g><g><circle cx="275" cy="190" r="13" fill="#6be0d0"/><text x="275" y="194" text-anchor="middle" font-size="12" font-weight="700" fill="#0a0e1a">10</text></g></svg><ul class="over"><li style="--c:#ff7a59"><b>1</b>범위가 사람의 시간을 넘음<small>L5 · I4</small></li><li style="--c:#f5b83d"><b>2</b>콘텐츠 병목(녹음·검수)<small>L4 · I5</small></li><li style="--c:#8f7bff"><b>3</b>만들었지만 아무도 오지 않음<small>L4 · I4</small></li><li style="--c:#3ccf9b"><b>4</b>기기·소리 경로가 학습 신호를 깸<small>L3 · I4</small></li><li style="--c:#5cc8ff"><b>5</b>체감 효과가 없어 동기가 꺼짐<small>L4 · I4</small></li><li style="--c:#ff6b9a"><b>6</b>규제·신뢰 사고<small>L2 · I5</small></li><li style="--c:#c3e05a"><b>7</b>낼 사람이 없음(지불 의사)<small>L4 · I3</small></li><li style="--c:#ffa46b"><b>8</b>실사용자 없이 만든 &#x27;심사위원용&#x27; 디자인<small>L4 · I4</small></li><li style="--c:#b18cff"><b>9</b>ML·아바타가 한 해를 삼킴<small>L3 · I3</small></li><li style="--c:#6be0d0"><b>10</b>네이티브·운영 부담<small>L3 · I3</small></li></ul></div>
+<h2>실패 원인별 심층 분석</h2><div class="cards"><article class="card" style="--c:#ff7a59">
+<header><span class="no">01</span><h3>범위가 사람의 시간을 넘음</h3><span class="kind">내부·평범</span></header>
+<div class="scores"><span>가능성 <b>5</b><span class="bar"><i style="background:#ff7a59"></i><i style="background:#ff7a59"></i><i style="background:#ff7a59"></i><i style="background:#ff7a59"></i><i style="background:#ff7a59"></i></span></span><span>영향 <b>4</b><span class="bar"><i style="background:#ff7a59"></i><i style="background:#ff7a59"></i><i style="background:#ff7a59"></i><i style="background:#ff7a59"></i><i style="background:#232a3d"></i></span></span></div>
+<p class="reason">사실상 1인 + AI 에이전트인데 범위(듣기·입모양 3D·말하기 ML·카드·가족 목소리·치료사·구독·두 스토어·콘텐츠·검수·고객 지원)가 소유자의 실제 시간을 넘었다. 학업·연구 마감에 밀려 아무것도 &#x27;완성&#x27;에 닿지 못했다.</p>
+<h4>어떻게 무너졌나</h4><p>1월에 모든 모듈을 동시에 열었다. 3월 개강과 학회 마감으로 5주 공백이 생겼고, 돌아오니 Elo·FSRS·밴드 로직이 세션마다 따로 만들어져 상태 모델이 세 갈래였다. 녹음 섭외, SLP 검수 패키지, 스토어 개인정보 고지처럼 사람만 할 수 있는 일은 늘 다음 주로 밀렸다. 베타 시작일은 네 번 바뀌었고 12월에도 사용자는 0명이었다.</p>
+<h4>숨은 가정</h4><p class="assume">AI가 코드 시간을 대신하니 소유자의 시간은 병목이 아니다(실제 병목은 판단·검수·섭외·출시 결정).</p>
+<h4>조기 경보</h4><ul><li>커밋·배포 없는 2주 이상 공백이 한 달에 두 번 이상, &#x27;진행 중&#x27; 모듈 3개 초과</li><li>소유자가 모듈 하나의 상태 모델을 직접 그리지 못함</li></ul>
+<h4>가장 싼 완화책</h4><p class="mit">한 장짜리 &#x27;베타 출시 범위 선언&#x27;: 듣기 핵심 고리 + 소리 지도 + 요청 카드. 나머지는 개발은 계속하되 &#x27;베타 이후&#x27;. 주당 실제 가용 시간을 달력에서 세어 적는다.</p></article><article class="card" style="--c:#f5b83d">
+<header><span class="no">02</span><h3>콘텐츠 병목(녹음·검수)</h3><span class="kind">내부</span></header>
+<div class="scores"><span>가능성 <b>4</b><span class="bar"><i style="background:#f5b83d"></i><i style="background:#f5b83d"></i><i style="background:#f5b83d"></i><i style="background:#f5b83d"></i><i style="background:#232a3d"></i></span></span><span>영향 <b>5</b><span class="bar"><i style="background:#f5b83d"></i><i style="background:#f5b83d"></i><i style="background:#f5b83d"></i><i style="background:#f5b83d"></i><i style="background:#f5b83d"></i></span></span></div>
+<p class="reason">적응 엔진과 다화자 숙달 규칙에 필요한 녹음·태깅·검수된 문항이 부족했다. 사람 녹음은 밀리고, TTS는 인공와우로 들으면 ㅅ/ㅆ/ㅉ·평경격·ㅓ/ㅗ 대립이 뭉개졌다. 열성 사용자는 2~3주 만에 문항을 다 썼다.</p>
+<h4>어떻게 무너졌나</h4><p>녹음은 &#x27;베타 중에&#x27;로 미뤄졌고 베타는 합성음으로 열렸다. CI 베타 사용자 7명 중 5명이 &#x27;정답이 구별이 안 된다&#x27;고 했다. 합성 화자를 늘려 &#x27;화자 2명 이상&#x27; 조건을 억지로 맞추자 합성음 특유 소리에 적응하는 학습이 됐다. SLP 검수는 주 몇 시간이라 L3 근처까지만 열렸고, 사용자는 목소리로 정답을 외웠다.</p>
+<h4>숨은 가정</h4><p class="assume">엔진·UI처럼 콘텐츠(녹음·검수)도 AI 속도로 따라온다.</p>
+<h4>조기 경보</h4><ul><li>베타 4주 전까지 녹음 0회·성우 동의서 0건, 또는 주당 검수 문항이 목표 미달</li><li>활성 사용자 1명당 남은 검수 문항이 14일치 미만 / TTS 최소대립쌍 CI 정답률이 우연 수준</li></ul>
+<h4>가장 싼 완화책</h4><p class="mit">CI 사용자 2~3명에게 TTS vs 휴대폰 사람 녹음 최소대립쌍 20쌍 블라인드 청취 테스트. 결과로 &#x27;TTS 가능 범위&#x27;와 &#x27;사람 녹음 필수 범위&#x27;를 가르고, SLP 1명과 주당 검수 시간을 서면 확정.</p></article><article class="card" style="--c:#8f7bff">
+<header><span class="no">03</span><h3>만들었지만 아무도 오지 않음</h3><span class="kind">외부·평범</span></header>
+<div class="scores"><span>가능성 <b>4</b><span class="bar"><i style="background:#8f7bff"></i><i style="background:#8f7bff"></i><i style="background:#8f7bff"></i><i style="background:#8f7bff"></i><i style="background:#232a3d"></i></span></span><span>영향 <b>4</b><span class="bar"><i style="background:#8f7bff"></i><i style="background:#8f7bff"></i><i style="background:#8f7bff"></i><i style="background:#8f7bff"></i><i style="background:#232a3d"></i></span></span></div>
+<p class="reason">한국 난청·청각장애 사용자층은 CI 카페, 보청기 모임, 부모 모임, &#x27;청각장애인&#x27;으로 자기 규정하지 않는 노년층, 구어 훈련에 경계심이 있는 농인 공동체로 쪼개져 있다. 유통이 뒷전이라 베타는 지인 수십 명에 그쳤다.</p>
+<h4>어떻게 무너졌나</h4><p>커뮤니티마다 운영진 승인이 필요했고 외부 앱 홍보 글은 지워졌다. 센터 시범은 아동 데이터 동의서와 원장 결재로 6월까지 숙제 링크 0건. &#x27;LIPLAB&#x27;은 검색어와 맞지 않았고 노년층은 &#x27;청능훈련&#x27;을 검색하지 않았다. 무료 기간 끝에 MAU 약 150, 유료 한 자릿수.</p>
+<h4>숨은 가정</h4><p class="assume">좋은 제품과 디자인을 만들면 사용자와 치료사가 알아서 찾아오고 퍼뜨린다.</p>
+<h4>조기 경보</h4><ul><li>베타 4주차 신규 가입 중 비지인 비율 30% 미만, 주간 신규 한 자릿수</li><li>소개 글 삭제·무응답, 치료사 2곳 이상이 &#x27;검토해 보겠다&#x27;만 하고 일정 없음</li></ul>
+<h4>가장 싼 완화책</h4><p class="mit">CI 카페·보청기 모임·부모 모임 3곳 운영진에게 &#x27;먼저 써 보고 공지 여부를 정해 달라&#x27;는 쪽지 + 초대 코드 20개 + 5분 소개 영상. 허락부터 구하고 응답을 표로 기록.</p></article><article class="card" style="--c:#3ccf9b">
+<header><span class="no">04</span><h3>기기·소리 경로가 학습 신호를 깸</h3><span class="kind">외부</span></header>
+<div class="scores"><span>가능성 <b>3</b><span class="bar"><i style="background:#3ccf9b"></i><i style="background:#3ccf9b"></i><i style="background:#3ccf9b"></i><i style="background:#232a3d"></i><i style="background:#232a3d"></i></span></span><span>영향 <b>4</b><span class="bar"><i style="background:#3ccf9b"></i><i style="background:#3ccf9b"></i><i style="background:#3ccf9b"></i><i style="background:#3ccf9b"></i><i style="background:#232a3d"></i></span></span></div>
+<p class="reason">보청기·인공와우 직결 스트리밍의 지연·압축·소음 억제가 소음 속 숫자와 소음 단계를 무의미하게 만들었다. WebView 오디오 해제·경로 변경 버그로 무음이 오답으로 기록됐다. &#x27;내 임플란트에선 안 된다&#x27;며 첫 주에 이탈.</p>
+<h4>어떻게 무너졌나</h4><p>프로세서 소음 억제가 말 모양 소음을 깎아 SNR 0dB가 +10dB처럼 들렸고 시작 밴드가 너무 어렵게 잡혔다. AirPods에서 MFi 보청기로 바뀌면 AudioContext가 멈춰 무음이 이어졌고, 엔진은 그 오답으로 난이도를 낮췄다. 고정 +150ms 지연은 기기마다 40~300ms로 어긋났다. 문의는 기기 조합마다 달라 재현이 불가능했다.</p>
+<h4>숨은 가정</h4><p class="assume">정답/오답은 사용자의 변별 능력을 반영하고, 앱이 낸 소리가 귀까지 그대로 간다.</p>
+<h4>조기 경보</h4><ul><li>출력 경로별 소리 체크 결과가 크게 갈림(직결 vs 스피커 DIN 5dB 이상 차이)</li><li>재생 뒤 무응답 연속 오답 3회 이상·AudioContext 비실행 상태 재생 시도 증가</li></ul>
+<h4>가장 싼 완화책</h4><p class="mit">소리 체크 첫 화면에 &#x27;지금 어떻게 듣고 계세요?&#x27;(6가지)를 넣어 경로를 저장·기록. 직결이면 소음 단계는 참고용, &#x27;소리가 안 들리나요?&#x27; 복구, 결과 화면 &#x27;너무 쉬움/어려움&#x27;. (2026-12-09 반영 지시함)</p></article><article class="card" style="--c:#5cc8ff">
+<header><span class="no">05</span><h3>체감 효과가 없어 동기가 꺼짐</h3><span class="kind">외부·사용자</span></header>
+<div class="scores"><span>가능성 <b>4</b><span class="bar"><i style="background:#5cc8ff"></i><i style="background:#5cc8ff"></i><i style="background:#5cc8ff"></i><i style="background:#5cc8ff"></i><i style="background:#232a3d"></i></span></span><span>영향 <b>4</b><span class="bar"><i style="background:#5cc8ff"></i><i style="background:#5cc8ff"></i><i style="background:#5cc8ff"></i><i style="background:#5cc8ff"></i><i style="background:#232a3d"></i></span></span></div>
+<p class="reason">앱 안 문항은 좋아졌지만(소리 지도는 참) 회의·전화·가족 대화에서는 차이를 못 느꼈다. 연속 기록 압박도 효과 약속도 없으니 2~6주 사이에 돌아올 이유가 사라졌다. 사람들은 무료 요청 카드만 남겨 썼다.</p>
+<h4>어떻게 무너졌나</h4><p>1주차에는 지도가 채워지는 재미가 있었다. 2주차부터 &#x27;그래서 회의에서 더 들리나?&#x27;에 앱은 &#x27;정확도 +6%p&#x27;만 보여 줬다. 쉬운 소리를 다 익히자 어려운 대비만 남아 세션이 좌절이 됐다. 4주차 주 3회 이상은 약 12%. 구독이 파는 &#x27;무제한 적응 훈련&#x27;은 효과를 못 느끼는 상품이었다.</p>
+<h4>숨은 가정</h4><p class="assume">소리 지도가 차오르는 것만으로 앱 안의 성취가 일상의 이득으로 느껴지고 사람들이 계속 온다.</p>
+<h4>조기 경보</h4><ul><li>2~3주차 세션 급감 + 지도 진행 상위 사용자가 먼저 이탈</li><li>&#x27;실생활에서 달라진 점&#x27; 1문항에서 &#x27;없음&#x27; 60% 이상</li></ul>
+<h4>가장 싼 완화책</h4><p class="mit">온보딩 목표 상황(전화·회의·가족 식사) 1개를 고르게 하고, 2주·4주차에 같은 상황의 짧은 실제 예문을 다시 들려주며 &#x27;이전보다 어떤가요?&#x27;만 묻는 &#x27;실생활 체크&#x27;. 효과 주장 없이 본인이 느끼는 비교점을 만든다.</p></article><article class="card" style="--c:#ff6b9a">
+<header><span class="no">06</span><h3>규제·신뢰 사고</h3><span class="kind">외부</span></header>
+<div class="scores"><span>가능성 <b>2</b><span class="bar"><i style="background:#ff6b9a"></i><i style="background:#ff6b9a"></i><i style="background:#232a3d"></i><i style="background:#232a3d"></i><i style="background:#232a3d"></i></span></span><span>영향 <b>5</b><span class="bar"><i style="background:#ff6b9a"></i><i style="background:#ff6b9a"></i><i style="background:#ff6b9a"></i><i style="background:#ff6b9a"></i><i style="background:#ff6b9a"></i></span></span></div>
+<p class="reason">심사관·식약처·경쟁사 민원이 소리 체크와 밴드 배치를 의료기기 소프트웨어로 보거나, 민감정보·아동 데이터·가족 음성 녹음에서 개인정보 문제가 생겼다. 출시가 몇 달 멈추고 작은 공동체의 신뢰가 무너졌다.</p>
+<h4>어떻게 무너졌나</h4><p>Apple은 청력도 입력·CI 활성화일·자가 청력 평가를 보고 &#x27;측정 기능&#x27;으로 반려했고, 웹 Toss 결제 안내도 지적했다. 같은 시기 식약처 민원이 들어와 밴드 로직을 급히 껐다. 보호자 동의 확인 방법과 친척 녹음 동의 기록이 없었고 감사 로그 보존 기간도 미정이었다. &#x27;아이 정보 문제 있는 앱&#x27;이라는 글이 단톡방에 돌았다.</p>
+<h4>숨은 가정</h4><p class="assume">&#x27;청력검사가 아니에요&#x27; 문구와 웰니스 포지셔닝이면 심사관과 규제기관이 기능이 아니라 문구로 판단한다.</p>
+<h4>조기 경보</h4><ul><li>심사 메모에 health·medical·measurement·hearing test가 한 번이라도 등장</li><li>법정대리인 동의·보존 기간이 &#x27;미정&#x27;인 채로 아동 계정·친척 녹음 링크 사용 증가</li></ul>
+<h4>가장 싼 완화책</h4><p class="mit">소리 체크·밴드 배치의 기능 설명서 1장(입력·출력·판정 없음)을 쓰고 식약처 의료기기 해당 여부 사전 질의를 준비한다. 친척 녹음 동의 체크와 잠정 보존 기간 1년을 넣는다(동의 체크는 2026-12-09 반영 지시).</p></article><article class="card" style="--c:#c3e05a">
+<header><span class="no">07</span><h3>낼 사람이 없음(지불 의사)</h3><span class="kind">외부</span></header>
+<div class="scores"><span>가능성 <b>4</b><span class="bar"><i style="background:#c3e05a"></i><i style="background:#c3e05a"></i><i style="background:#c3e05a"></i><i style="background:#c3e05a"></i><i style="background:#232a3d"></i></span></span><span>영향 <b>3</b><span class="bar"><i style="background:#c3e05a"></i><i style="background:#c3e05a"></i><i style="background:#c3e05a"></i><i style="background:#232a3d"></i><i style="background:#232a3d"></i></span></span></div>
+<p class="reason">무료가 넉넉했고 가장 많이 쓴 사람은 노년·저소득층이라 무료나 나눔 요금에 머물렀다. 부모는 낼 의사가 있었지만 치료실 수준 콘텐츠와 아동 화면을 기대했다. 센터 구매는 막혔다. 전환 약 1%로 필요 MAU가 1만을 넘었다.</p>
+<h4>어떻게 무너졌나</h4><p>베타가 끝나도 기본 무료 권장량으로 충분했다. 가족 요금제는 결제 뒤 &#x27;아이용이 아니다&#x27;로 해지됐고, 센터 계약은 결재·예산·증빙에서 멈췄다. 가격을 내려도 이미 한계 가격인 층에는 효과가 없었고 고정비는 그대로였다.</p>
+<h4>숨은 가정</h4><p class="assume">무료로 가장 많이 쓰는 사람이 나중에 돈을 낼 사람이다.</p>
+<h4>조기 경보</h4><ul><li>일일 권장량 소진 화면 → 결제 화면 클릭 3% 미만, 가입자 중 65세 이상 60% 초과</li><li>가족 체험 14일 재방문 낮음, 해지 사유 &#x27;아이용 아님·치료 수준 아님&#x27;</li></ul>
+<h4>가장 싼 완화책</h4><p class="mit">베타 중 결제 없이 &#x27;정식 출시 소식 받기&#x27; + &#x27;창립 회원가로 이어 쓸 생각이 있어요&#x27; 의향 측정(반영 지시함). 아동 부모 10명·치료사/센터 5명 전화 인터뷰로 1%와 4% 중 어디인지 가격 확정 전에 확인.</p></article><article class="card" style="--c:#ffa46b">
+<header><span class="no">08</span><h3>실사용자 없이 만든 &#x27;심사위원용&#x27; 디자인</h3><span class="kind">내부</span></header>
+<div class="scores"><span>가능성 <b>4</b><span class="bar"><i style="background:#ffa46b"></i><i style="background:#ffa46b"></i><i style="background:#ffa46b"></i><i style="background:#ffa46b"></i><i style="background:#232a3d"></i></span></span><span>영향 <b>4</b><span class="bar"><i style="background:#ffa46b"></i><i style="background:#ffa46b"></i><i style="background:#ffa46b"></i><i style="background:#ffa46b"></i><i style="background:#232a3d"></i></span></span></div>
+<p class="reason">에이전트가 스크린샷과 axe 검사만으로 다듬은 정보 밀도 높은 화면을 실제로 써 보니, 노년층은 소리 지도와 주파수 띠를 이해하지 못했고 CI 사용자는 더 크고 단순한 보기와 더 많은 반복을 원했다. 첫인상은 &#x27;예쁜데 어렵다&#x27;로 굳었다.</p>
+<h4>어떻게 무너졌나</h4><p>70대 보청기 사용자 3명이 &#x27;이 점들이 뭐예요?&#x27;라고 물었다. axe는 &#x27;이해되는가&#x27;를 검사하지 못한다. 반복 횟수처럼 지루한 기능은 시각 요소에 밀려 있었다. 아동 모드는 문서에만 있었고, 농인 사용자는 청력 질문을 침습적이라 느꼈다. 재작업은 6~9월에 끝났지만 첫인상은 이미 굳었다.</p>
+<h4>숨은 가정</h4><p class="assume">에이전트 화면이 &#x27;좋은 디자인&#x27; 기준을 통과하면 노년·청각장애 사용자에게도 좋은 도구다.</p>
+<h4>조기 경보</h4><ul><li>실사용자 관찰 기록 0건인 채로 한 달 경과</li><li>처음 보는 사용자가 설명 없이 60초 안에 &#x27;듣고 고르기&#x27;를 시작하지 못함</li></ul>
+<h4>가장 싼 완화책</h4><p class="mit">현재 빌드를 폰에 띄워 65세 이상 1~2명에게 설명 없이 15분: &#x27;소리 지도가 뭔지 설명해 보세요&#x27;, &#x27;정답을 골라 보세요&#x27;. 막힌 지점을 이후 작업의 최우선 입력으로. 앱에는 &#x27;간단하게 보기&#x27; 모드를 먼저 넣는다(반영 지시함).</p></article><article class="card" style="--c:#b18cff">
+<header><span class="no">09</span><h3>ML·아바타가 한 해를 삼킴</h3><span class="kind">내부</span></header>
+<div class="scores"><span>가능성 <b>3</b><span class="bar"><i style="background:#b18cff"></i><i style="background:#b18cff"></i><i style="background:#b18cff"></i><i style="background:#232a3d"></i><i style="background:#232a3d"></i></span></span><span>영향 <b>3</b><span class="bar"><i style="background:#b18cff"></i><i style="background:#b18cff"></i><i style="background:#b18cff"></i><i style="background:#232a3d"></i><i style="background:#232a3d"></i></span></span></div>
+<p class="reason">D-GOP는 청각장애 화자 발화에서 AUC 기준을 넘지 못했고(데이터 부족), 외주 3D 두상은 늦고 비쌌으며 한국어 동시조음이 실제 영상 옆에서 어색했다. 말하기·입모양은 1년 내내 미리보기였는데 홍보는 그 기능을 앞세웠다.</p>
+<h4>어떻게 무너졌나</h4><p>일반 화자 AUC 0.9가 청각장애 화자에서는 0.71. 라벨 데이터는 사람 문제라 학습 반복으로 풀리지 않았다. 두상은 3개월 지연, 예산 1.7배, ㅁ/ㅂ/ㅍ 폐쇄와 모음 전이가 어색했다. 학습은 논문 마감과 GPU를 다퉜다. 그 사이 듣기 콘텐츠는 얇아졌다.</p>
+<h4>숨은 가정</h4><p class="assume">연구 수준 ML·아바타를 일정 안에 출시 품질로 만들 수 있고, 그것이 핵심 제품과 자원을 다투지 않는다.</p>
+<h4>조기 경보</h4><ul><li>3월 말 청각장애 화자 평가셋 AUC 0.80 미만, 라벨 화자 수 목표의 절반 미만</li><li>두상 수정 요청 2회 초과·2주 이상 지연, 또는 주간 시간 중 ML/아바타 40% 초과인데 듣기 콘텐츠 증가 0</li></ul>
+<h4>가장 싼 완화책</h4><p class="mit">&#x27;ML/아바타 상한&#x27; 문서: 시간 주 20%, 비용 고정, 3월 말·6월 말 숫자 중단 조건. 마케팅은 출시된 기능만. 청각장애 화자 약 20명 평가셋으로 AUC 먼저 측정.</p></article><article class="card" style="--c:#6be0d0">
+<header><span class="no">10</span><h3>네이티브·운영 부담</h3><span class="kind">내부·평범</span></header>
+<div class="scores"><span>가능성 <b>3</b><span class="bar"><i style="background:#6be0d0"></i><i style="background:#6be0d0"></i><i style="background:#6be0d0"></i><i style="background:#232a3d"></i><i style="background:#232a3d"></i></span></span><span>영향 <b>3</b><span class="bar"><i style="background:#6be0d0"></i><i style="background:#6be0d0"></i><i style="background:#6be0d0"></i><i style="background:#232a3d"></i><i style="background:#232a3d"></i></span></span></div>
+<p class="reason">iOS 빌드에 Mac·개발자 계정·서명이 필요했고, WKWebView 오디오 문제가 아이폰 CI 사용자의 세션을 깼으며, Apple 디지털 구독 규칙이 웹 가격·나눔 가격과 충돌했다. 서버·백업·심사 대응이 파트타임 일이 됐고 네이티브 출시는 6개월 이상 밀렸다.</p>
+<h4>어떻게 무너졌나</h4><p>Windows + Smart App Control 환경이라 Mac을 구하고 인증서·프로파일에 3주를 썼다. 통화·블루투스 전환 뒤 AudioContext가 멈췄고, iOS가 IndexedDB 200MB 캐시를 7일 뒤 비웠다. 3.1.1 반려로 IAP 가격이 웹보다 비싸졌다. Play 건강 앱 양식은 세 번 반려.</p>
+<h4>숨은 가정</h4><p class="assume">웹 앱을 Capacitor로 감싸면 같은 기능으로 두 스토어에 거의 공짜로 낼 수 있다.</p>
+<h4>조기 경보</h4><ul><li>실제 아이폰(보청기·블루투스 연결)에서 세션 중 무음·중단 5% 이상</li><li>Mac 확보·Apple 개발자 가입 같은 선행 작업이 2주 이상 착수되지 않음</li></ul>
+<h4>가장 싼 완화책</h4><p class="mit">아이폰 실기기에서 PWA를 홈 화면에 설치해 오디오·마이크·IndexedDB 유지를 7일 점검하고, Apple 개발자 가입을 미리 신청. 결과로 &#x27;PWA 우선, Android 먼저&#x27;를 결정.</p></article></div>
+<h2>이 분석이 놓쳤을 것</h2><div class="gap">경쟁 대응을 거의 보지 않았다. 인공와우 제조사(Cochlear·MED-EL·Advanced Bionics)와 병원이 무료 재활 앱을 한국어로 내거나, 대형 플랫폼이 접근성 기능으로 비슷한 것을 넣으면 &#x27;무료 대체재&#x27;가 생긴다. 열린 질문으로 남긴다.</div>
+<footer>대상: 인공와우 성인(P1), 보청기·인공와우 직장인(P2), 청각장애 아동+보호자(P3), 노년 난청(P4), 치료사·가족. 만드는 쪽은 소유자 1인 + AI 에이전트.<br>성공 기준: 첫 세션 완주 70%, 4주차 주 3회 이상 35%, 손익분기 유료 약 106명(MAU 약 2,650), 신뢰(신고율 1% 미만).<br>방법: Klein premortem, 원인별 독립 에이전트 10명 병렬 분석 → 종합. 생성 2026-12-09.</footer>
+</div></body></html>

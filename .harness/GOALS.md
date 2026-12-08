@@ -6,7 +6,7 @@
 - [x] GitHub liplab 저장소에 `new-liplab` 브랜치 만들고 D:\work\liplab-next를 그 작업 폴더로 전환
 
 - [x] 작업 기록 체계: docs/worklog/(일지), docs/decisions/(결정 기록), .harness/activity.log(자동)
-- [ ] 자기 성능 장치: 프로젝트 CLAUDE.md, 역할별 하위 에이전트(.claude/agents), 스크린샷 검증 루프(Playwright)
+- [x] 자기 성능 장치: 프로젝트 CLAUDE.md, 역할별 하위 에이전트(.claude/agents), 스크린샷 검증 루프(Playwright)
 
 ## 1. 조사 (docs/00-discovery)
 - [x] A 기존 앱 기능·알고리즘·콘텐츠 인벤토리
@@ -27,7 +27,7 @@
 - [x] 수익화: 베타 무료 → 정식 구독/구매, 무료 맛보기 경계, 단가·손익분기 모델
 - [x] 기술 아키텍처: 모노레포, API 계약, 데이터 모델, 보안(레이트리밋·동시접속·암호화), Capacitor
 - [x] ML 로드맵(출시 게이트 지표, PC별 학습 배치) + 아바타 모션 개선 계획
-- [ ] 설계 검증: premortem, 다관점 리뷰(CEO·디자인·엔지니어링), 수정 반영
+- [x] 설계 검증: premortem, 다관점 리뷰(CEO·디자인·엔지니어링), 수정 반영
 
 ## 3. 디자인 시스템
 - [x] 디자인 원칙·토큰(색·타이포·간격·모션)·라이트/다크·접근성 기준
