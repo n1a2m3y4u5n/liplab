@@ -1,6 +1,6 @@
 import clips from '../data/devClips.json';
-import { listeningOnly, type SessionLog, type Voice } from '../state/practice';
-import { LADDER, recentConfusions, type Plan, type PlanItem, type Segment } from './plan';
+import type { SessionLog, Voice } from '../state/practice';
+import { LADDER, type Plan, type PlanItem, type Segment } from './plan';
 
 /** Deck building lives apart from the plan so the clip index only loads with the session screen. */
 type ClipIndex = Record<string, Partial<Record<Voice, { id: string; ms: number }>>>;
@@ -25,15 +25,16 @@ function rng(seed: number) {
   };
 }
 
-export function buildDeck(plan: Plan, all: SessionLog[], seed: number): PlanItem[] {
-  const sessions = listeningOnly(all);
+/** `_history` is kept for callers; what the history implies (step, due review pairs, noise) already lives in `plan`. */
+export function buildDeck(plan: Plan, _history: SessionLog[], seed: number): PlanItem[] {
   const r = rng(seed);
   const pick = <T,>(xs: readonly T[]) => xs[Math.floor(r() * xs.length)]!;
   const step = plan.step;
   // warm-up and close use the easiest material: the previous step, or this step's two-option sets
   const easySets = plan.stepIndex > 0 ? LADDER[plan.stepIndex - 1]!.sets : step.sets.filter((s) => s.length === 2);
   const easy = easySets.length ? easySets : step.sets;
-  const reviewSets = recentConfusions(sessions).filter((c) => hasClip(c.answer) && hasClip(c.picked)).map((c) => [c.answer, c.picked]);
+  // due FSRS pairs (plan.reviewPairs), most urgent first; only pairs both of whose syllables were recorded
+  const reviewSets = plan.reviewPairs.filter(([a, b]) => hasClip(a) && hasClip(b)).slice(0, 4).map((p) => [...p]);
   const voiceUse = new Map<Voice, number>();
 
   const out: PlanItem[] = [];

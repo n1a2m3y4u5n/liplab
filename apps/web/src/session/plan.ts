@@ -1,5 +1,6 @@
-import { initialSnr, snrSessionStart, snrThreshold, weightedSnr, type SnrState } from '@liplab/engine';
+import { State, initialSnr, snrSessionStart, snrThreshold, weightedSnr, type SnrState } from '@liplab/engine';
 import { josa, ro } from '../lib/josa';
+import { dueReview } from './review';
 import type { Band, Profile } from '../state/profile';
 import { listeningOnly, phonemeMastery, targetPhoneme, type SessionLog, type Voice } from '../state/practice';
 
@@ -98,8 +99,10 @@ export type Plan = {
   counts: Record<Segment, number>;
   items: number;
   why: string;
-  /** most frequent confusion over the recent sessions, if any (drives the review segment) */
+  /** the most urgent due review pair, as it was last confused (drives the 'why' copy) */
   confusion: { answer: string; picked: string; n: number } | null;
+  /** confused pairs due for spaced review today (FSRS, session/review.ts), most urgent first */
+  reviewPairs: [string, string][];
   noise: NoisePlan | null;
 };
 
@@ -129,7 +132,7 @@ function currentStep(band: Exclude<Band, 0>, sessions: SessionLog[]): number {
   return LADDER.length - 1; // everything familiar: keep the last step as upkeep
 }
 
-export function todayPlan(p: Pick<Profile, 'band' | 'minutes'>, all: SessionLog[]): Plan {
+export function todayPlan(p: Pick<Profile, 'band' | 'minutes'>, all: SessionLog[], now = Date.now()): Plan {
   const sessions = listeningOnly(all); // lipreading practice doesn't move the listening ladder
   const band = (p.band ?? 2) as Band;
   const first = sessions.length === 0;
@@ -147,14 +150,19 @@ export function todayPlan(p: Pick<Profile, 'band' | 'minutes'>, all: SessionLog[
     : base;
   const minutes = first ? 5 : p.minutes;
   const items = ITEMS_PER_MINUTES[minutes] ?? 12;
-  const confusions = first ? [] : recentConfusions(sessions);
-  const review = confusions.length ? Math.max(2, Math.round(items * 0.2)) : 0;
+  const due = first ? [] : dueReview(sessions, now);
+  const review = due.length ? Math.min(Math.max(2, Math.round(items * 0.2)), Math.max(2, due.length * 3)) : 0;
   const counts: Record<Segment, number> = { warm: 2, core: items - 3 - review, review, close: 1 };
-  const top = confusions[0] ?? null;
+  const lead = due[0] ?? null;
+  const top = lead ? { answer: lead.lastMiss.answer, picked: lead.lastMiss.picked, n: lead.lapses } : null;
+  const daysAgo = lead ? Math.max(1, Math.round((now - lead.lastMiss.at) / 86_400_000)) : 0;
   const why = first
     ? '시작점 체크에서 고른 첫 단계예요. 맞히기 쉬운 것부터 시작해요.'
-    : top
-      ? `지난 연습에서 ‘${top.answer}’${josa(top.answer, '을', '를')} ‘${top.picked}’${ro(top.picked)} 들은 적이 ${top.n}번 있어서 그 짝을 복습에 섞었어요.`
-      : '이 단계의 소리가 아직 ‘익숙해짐’ 전이에요. 다른 목소리로도 들어 봐요.';
-  return { listening: band !== 0, first, step, stepIndex, minutes, counts, items, why, confusion: top, noise };
+    : top && lead!.card.state === State.Review // a scheduled recall, not a fresh miss
+      ? `${daysAgo}일 전에 헷갈렸던 ‘${top.answer}’·‘${top.picked}’ 짝을 잊을 때쯤 다시 들어요. 맞히면 다음 복습은 더 뒤로 가요.`
+      : top
+        ? `지난 연습에서 ‘${top.answer}’${josa(top.answer, '을', '를')} ‘${top.picked}’${ro(top.picked)} 들은 적이 ${top.n}번 있어서 그 짝을 복습에 섞었어요.`
+        : '이 단계의 소리가 아직 ‘익숙해짐’ 전이에요. 다른 목소리로도 들어 봐요.';
+  const reviewPairs = due.map((c) => c.pair);
+  return { listening: band !== 0, first, step, stepIndex, minutes, counts, items, why, confusion: top, reviewPairs, noise };
 }
