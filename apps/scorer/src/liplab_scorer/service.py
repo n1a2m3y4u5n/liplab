@@ -77,11 +77,13 @@ class Pool:
     """``workers`` inference threads + at most ``queue`` waiting requests; anything beyond is refused at once (Busy).
     Keeps counts and recent latencies for /health — never audio, text or scores."""
 
-    def __init__(self, engine: LogProbEngine, workers: int = 1, queue: int = 4, lead_trim: bool = True):
+    def __init__(self, engine: LogProbEngine, workers: int = 1, queue: int = 4, lead_trim: bool = True,
+                 table: calibration.Isotonic = calibration.PLACEHOLDER):
         self.engine = engine
         self.workers = max(1, min(2, workers))
         self.capacity = self.workers + max(0, queue)
         self.lead_trim = lead_trim
+        self.table = table
         self._exec = ThreadPoolExecutor(max_workers=self.workers, thread_name_prefix="dgop")
         self._lock = threading.Lock()
         self._inside = 0
@@ -96,7 +98,7 @@ class Pool:
             self._inside += 1
         t0 = time.perf_counter()
         try:
-            fut = self._exec.submit(score_wav, self.engine, data, text, self.lead_trim)
+            fut = self._exec.submit(score_wav, self.engine, data, text, self.lead_trim, scoring.DEFAULT, self.table)
         except Exception:
             self._release(None)
             raise

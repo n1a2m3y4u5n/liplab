@@ -8,7 +8,7 @@ import time
 
 import numpy as np
 
-from . import __version__
+from . import __version__, calibration
 from .server import Config, ScorerServer
 from .service import Pool
 
@@ -47,7 +47,8 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     log = logging.getLogger("liplab.scorer")
     cfg = Config.from_env()
-    health: dict = {"status": "loading", "version": __version__}
+    table = calibration.load_table(cfg.calibration) if cfg.calibration else calibration.PLACEHOLDER  # bad file → no start
+    health: dict = {"status": "loading", "version": __version__, "calibration": table.version}
     server = ScorerServer(cfg.port, cfg.token, None, health, cfg.request_timeout_s)
     threading.Thread(target=server.serve_forever, name="http", daemon=True).start()
     log.info("listening on 127.0.0.1:%d (loading models from LIPLAB_DGOP_DIR)", cfg.port)
@@ -67,7 +68,7 @@ def main() -> None:
         "threads": info.threads,
         "rssMb": rss_mb(),
     })
-    server.pool = Pool(engine, workers=cfg.workers, queue=cfg.queue, lead_trim=cfg.lead_trim)
+    server.pool = Pool(engine, workers=cfg.workers, queue=cfg.queue, lead_trim=cfg.lead_trim, table=table)
     log.info("ready: load %.2fs, warm-up %.2fs, threads %d, workers %d, rss %s MB", info.load_seconds, warm, info.threads,
              server.pool.workers, health["rssMb"])
     try:

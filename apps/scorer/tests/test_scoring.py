@@ -121,6 +121,13 @@ def test_isotonic_fit_is_monotone_and_used_when_given():
     assert 0 <= r["therapist"]["calibratedValue"] <= 1
 
 
+def test_isotonic_fit_pools_tied_scores():
+    """Display scores are rounded to 0.1, so many clips share x. Tied points must be averaged, not dropped."""
+    t = C.fit_isotonic([50, 50, 60, 60, 60, 70], [0, 1, 1, 1, 0, 1], version="ties", low=0.5, high=0.8, source="test")
+    assert t(50) == pytest.approx(0.5) and t(60) == pytest.approx(2 / 3) and t(70) == 1.0
+    assert C.fit_isotonic([5, 5], [0, 1], version="one-x", low=0.5, high=0.8, source="t")(5) == pytest.approx(0.5)
+
+
 def test_isotonic_table_rejects_bad_input():
     with pytest.raises(ValueError):
         C.Isotonic("x", ((0, 1), (1, 0)), 0.3, 0.6, True)

@@ -16,12 +16,18 @@ Bands (provisional, display scale, to be re-set from SLP labels in M5 pre-regist
 - low  < 50: (raw ≈ 17) chosen so correctly read sentences rarely land here (gate: ≤ 10 % "low" for correct reads).
              At 65, 11.8 % of correct 608 reads fell below; 50 is 15 display points lower (≈ 2 SEM).
 - mid  otherwise.
+
+A fitted table lives in a JSON file (``TABLE_FORMAT``, written by ``apps/scorer/gate/calibrate.py``) and is used only
+when ``LIPLAB_SCORER_CALIBRATION`` points at it; without it the scorer keeps PLACEHOLDER. Its ``low``/``high`` are on
+the table's output scale (probability for an SLP-fitted table, docs/03-ml/dgop-gate-prereg.md §5).
 """
 from __future__ import annotations
 
 import bisect
+import json
 import math
 from dataclasses import dataclass, field
+from pathlib import Path
 
 FLOOR = 0.05
 # Fitted 2026-09-25 on AI Hub 538 (10 speakers × 300 sentences, rule-degraded) for the dgop_ours aligner/scorer.
@@ -102,10 +108,17 @@ def fit_isotonic(xs: list[float], ys: list[float], version: str, low: float, hig
     arrive; the product keeps using PLACEHOLDER until a pre-registered fit replaces it."""
     if len(xs) != len(ys) or len(xs) < 2:
         raise ValueError("need ≥2 paired points")
-    pairs = sorted(zip(xs, ys))
+    # Pool tied x first (display scores are rounded to 0.1, so ties are common): one weighted point per distinct x.
+    # Without this, equal-x points with rising y became separate blocks and all but the first were dropped.
+    pooled: dict[float, list[float]] = {}
+    for x, y in zip(xs, ys):
+        acc = pooled.setdefault(float(x), [0.0, 0.0])
+        acc[0] += float(y)
+        acc[1] += 1.0
     blocks: list[list[float]] = []  # [sum_y, n, x_min, x_max]
-    for x, y in pairs:
-        blocks.append([float(y), 1.0, float(x), float(x)])
+    for x in sorted(pooled):
+        s, n = pooled[x]
+        blocks.append([s, n, x, x])
         while len(blocks) > 1 and blocks[-2][0] / blocks[-2][1] > blocks[-1][0] / blocks[-1][1]:
             s, n, _, x_max = blocks.pop()
             blocks[-1][0] += s
@@ -119,3 +132,30 @@ def fit_isotonic(xs: list[float], ys: list[float], version: str, low: float, hig
     if len(points) == 1:
         points.append((points[0][0] + 1e-6, points[0][1]))
     return Isotonic(version=version, points=tuple(points), low=low, high=high, fitted=True, source=source)
+
+
+TABLE_FORMAT = "liplab-dgop-calibration/1"
+
+
+def table_to_dict(table: Isotonic, output_scale: str, meta: dict | None = None) -> dict:
+    """The on-disk form of a table: what ``load_table`` reads back bit for bit (``meta`` is informational only)."""
+    d = {"format": TABLE_FORMAT, "version": table.version, "inputScale": DISPLAY_SCALE, "outputScale": output_scale,
+         "points": [[x, y] for x, y in table.points], "low": table.low, "high": table.high, "fitted": table.fitted,
+         "source": table.source}
+    if meta:
+        d["meta"] = meta
+    return d
+
+
+def table_from_dict(d: dict) -> Isotonic:
+    if d.get("format") != TABLE_FORMAT:
+        raise ValueError(f"not a {TABLE_FORMAT} table")
+    if d.get("inputScale") != DISPLAY_SCALE:
+        raise ValueError(f"table was fitted on input scale {d.get('inputScale')!r}, the scorer reports {DISPLAY_SCALE!r}")
+    return Isotonic(version=str(d["version"]), points=tuple((float(x), float(y)) for x, y in d["points"]),
+                    low=float(d["low"]), high=float(d["high"]), fitted=bool(d["fitted"]), source=str(d.get("source", "")))
+
+
+def load_table(path: str | Path) -> Isotonic:
+    """Read a table written by gate/calibrate.py. Raises ValueError on any format problem (the scorer refuses to start)."""
+    return table_from_dict(json.loads(Path(path).read_text(encoding="utf-8")))

@@ -41,6 +41,7 @@ class Config:
     threads: int
     lead_trim: bool
     request_timeout_s: float
+    calibration: Path | None = None  # fitted table (gate/calibrate.py); None = placeholder identity
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> "Config":
@@ -54,6 +55,7 @@ class Config:
             threads=int(e.get("LIPLAB_SCORER_THREADS") or max(1, (os.cpu_count() or 2) // max(1, int(e.get("LIPLAB_SCORER_WORKERS", "1"))))),
             lead_trim=e.get("LIPLAB_SCORER_LEAD_TRIM", "1") != "0",
             request_timeout_s=float(e.get("LIPLAB_SCORER_REQUEST_TIMEOUT_S", "20")),
+            calibration=Path(e["LIPLAB_SCORER_CALIBRATION"]) if e.get("LIPLAB_SCORER_CALIBRATION") else None,
         )
 
 
