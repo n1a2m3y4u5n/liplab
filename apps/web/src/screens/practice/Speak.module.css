@@ -33,6 +33,8 @@
   position: relative; display: grid; grid-template-columns: 72px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
   height: clamp(330px, 46svh, 430px); min-width: 0; padding: 14px 26px 46px 0; border-radius: 28px; background: var(--tile-mint);
 }
+/* 단원마다 무대 색 하나: S1 크기 민트, S2 높낮이 보라 회색, S3 하늘, S4 살구, S5 민트(speak/instrument) */
+.stage[data-kind='pitch'] { background: #efeef4; }
 @media (min-width: 1024px) {
   /* 무대가 남는 세로를 채운다: 머리·마이크 줄·안내·다음 단원을 뺀 높이 */
   .stage { height: clamp(420px, calc(100dvh - 480px), 600px); grid-template-columns: 100px minmax(0, 1fr); padding: 22px 48px 54px 0; border-radius: 32px; }

@@ -2,7 +2,7 @@ import { useId, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { m as motion, AnimatePresence } from 'motion/react';
 import { enter, useCalm } from '../../components/ui/useCalm';
-import { CaretRight, NotePencil, Trash } from '@phosphor-icons/react';
+import { CaretRight, Check, NotePencil, Trash } from '@phosphor-icons/react';
 import { radioKeys, rovingTab } from '../../components/ui/radioKeys';
 import { daysBetween, fmtIso, fromIso } from '../../lib/dates';
 import { Button } from '../../components/ui/Button';
@@ -122,13 +122,20 @@ function Item({ n }: { n: EarNote }) {
     >
       <span className={`${css.date} num`}>{fmtK(n.date)}</span>
       <span className={css.dot} aria-hidden />
-      {/* 제목과 메모를 한 문단으로(결정 0020): 굵은 제목 뒤에 같은 크기의 메모. 종류·어려움·도움이 된 것은 그 아래 한 줄 */}
+      {/* 제목 한 줄 → 내가 적은 메모는 옅은 면 안에 진한 글씨(설명이 아니라 내 말) → 종류·어려움·도움이 된 것은 칩.
+          굵은 제목 뒤에 회색 메모를 잇던 것(결정 0020 덧붙임 금지 꼴)을 고쳤다(전문가 3차 채점 2026-12-09) */}
       <div className={css.body}>
-        <p className={css.text}><b>{n.title}</b>{n.body && <> {n.body}</>}</p>
+        <p className={css.title}>{n.title}</p>
+        {n.body && <p className={css.memo}>{n.body}</p>}
         <div className={css.meta}>
           <span className={css.kind}><span className="visually-hidden">종류 </span>{labels[n.kind]}</span>
           {n.level && <Level v={n.level} />}
-          {n.helped && <span className={css.helped}>도움이 된 것 {n.helped.join(', ')}</span>}
+          {n.helped && (
+            <>
+              <span className="visually-hidden">도움이 된 것: </span>
+              {n.helped.map((h) => <span key={h} className={css.helped}><Check size={14} weight="bold" aria-hidden />{h}</span>)}
+            </>
+          )}
         </div>
       </div>
       <button type="button" className={css.del} onClick={() => removeNote(n.id)} aria-label={`${n.title} 노트 지우기`}><Trash size={18} /></button>

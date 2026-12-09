@@ -105,6 +105,7 @@
 .partHead > b { font-size: 1.125rem; font-weight: var(--fw-heavy); letter-spacing: -0.02em; }
 .partHead > span { font-size: 1.0625rem; font-weight: var(--fw-semibold); color: var(--ink-2); }
 .partHead > span b { color: var(--ink); font-weight: var(--fw-heavy); }
+.partSay { display: none; }
 .keyChips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .keyChips li {
   display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 12px; background: var(--surface);
@@ -289,6 +290,17 @@
   .panel { padding: 28px; border-radius: 30px; box-shadow: inset 0 0 0 1.5px var(--paper-3); }
   .panelBody { height: 100%; }
   .stage { padding: 14px; }
+  /* 얼굴 칸이 화면 세로를 채운다(4:3 고정이면 PC 아래가 반쯤 비었다, 3차 점검) */
+  .mover { aspect-ratio: auto; height: clamp(360px, calc(100dvh - 340px), 620px); }
+  /* 첫 판의 묶음 타일이 판의 남는 높이를 나눠 채운다(머리는 위, 칩은 아래). 단추 위 빈자리를 없앤다 */
+  .partTiles { flex: 1 1 auto; grid-auto-rows: minmax(0, 1fr); }
+  .partTile { grid-template-rows: auto minmax(0, 1fr) auto; align-items: center; padding: 18px 20px 20px; }
+  .partSay {
+    display: block; font-size: 1.375rem; font-weight: var(--fw-heavy); line-height: 1.35; letter-spacing: -0.03em; color: var(--ink);
+    word-break: keep-all; text-wrap: balance;
+  }
+  .partHead > b { font-size: 1.25rem; }
+  .keyChips li { height: 44px; padding: 0 16px; font-size: 1.125rem; }
   .spoken { font-size: 1.875rem; }
   .choice { min-height: 148px; font-size: 1.625rem; }
   /* 고르기 전에는 보기 칸이 판의 남는 높이를 채우고, 답하면 풀이가 들어오며 함께 줄어든다 */

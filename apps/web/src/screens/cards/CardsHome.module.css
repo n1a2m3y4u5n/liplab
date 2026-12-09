@@ -136,7 +136,8 @@
 /* 두 줄까지 보인다(말줄임으로 끊기던 것, 전문가 채점 2026-12-09) */
 .mini span {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
-  padding: 8px 10px; border-radius: 12px; background: var(--surface); color: var(--ink);
+  /* 위아래 여백은 테두리로: 넘침 자르기는 안쪽 여백 끝에서 일어나서, 여백이면 셋째 줄 윗부분이 비쳐 보였다 */
+  padding: 0 10px; border-block: 8px solid var(--surface); border-radius: 12px; background: var(--surface); color: var(--ink);
   font-size: 0.9375rem; font-weight: var(--fw-bold); line-height: 1.35; word-break: keep-all;
 }
 

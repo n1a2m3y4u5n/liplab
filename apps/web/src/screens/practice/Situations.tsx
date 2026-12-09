@@ -262,6 +262,8 @@ function ListenIntro({ scene, onStart }: { scene: Scene; onStart: () => void }) 
               <b>{p.name}</b>
               <span><b className="num">{p.list.length}</b>문장</span>
             </div>
+            {/* PC: 그 묶음의 첫 문장을 미리 한 줄(실제로 듣게 될 말). 휴대폰은 칩만 */}
+            <p className={css.partSay}>“{p.list[0]!.text}”</p>
             <ul className={css.keyChips}>
               {p.list.map((x) => <li key={x.key}>{x.key}</li>)}
             </ul>
