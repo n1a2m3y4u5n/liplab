@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Track } from '@liplab/avatar-motion';
 import { Stage } from '../../screens/lab/avatar/Stage';
 import { Player } from '../../screens/lab/avatar/player';
-import { loadDevModel } from '../../screens/lab/avatar/model';
+import { HEADS, loadDevModel } from '../../screens/lab/avatar/model';
 import { emptyStats, type StageStatus } from '../../screens/lab/avatar/stats';
 import { useCalm } from '../ui/useCalm';
 import type { LipClock } from './clock';
@@ -30,7 +30,7 @@ export default function DevHeadStage({ clock, track }: { clock: LipClock; track:
   const missing = status.kind === 'missing' || status.kind === 'offline' || status.kind === 'nowebgl';
   return (
     <div className={css.head}>
-      {!missing && <Stage player={player} model={model} camera="mouth" calm={calm} stats={stats} onStatus={setStatus} />}
+      {!missing && <Stage player={player} model={model} rig={HEADS.cc.rig} camera="mouth" calm={calm} stats={stats} onStatus={setStatus} />}
       <p className={css.status}>
         {status.kind === 'ready' ? '개발용 머리 · 배포 안 함' : missing ? '개발용 머리 파일이 없어요 (/dev-model)' : status.kind === 'error' ? status.message : '불러오는 중…'}
       </p>

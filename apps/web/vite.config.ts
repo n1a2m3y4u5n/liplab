@@ -44,17 +44,40 @@ function devSound(): Plugin {
  * public/ or the build. Set LIPLAB_DEV_MODEL_DIR to override the folder.
  */
 function devModel(): Plugin {
-  const dir = process.env.LIPLAB_DEV_MODEL_DIR || 'D:/work/liplab-old/frontend/public/models';
+  // the old CC stand-in head, plus the MetaHuman bake (scripts/metahuman/build_glb.py) in the dev-assets folder
+  const dirs = [process.env.LIPLAB_DEV_MODEL_DIR || 'D:/work/liplab-old/frontend/public/models', 'D:/work/liplab-dev-assets/mh-glb'];
   return {
     name: 'liplab-dev-model',
     apply: 'serve',
     configureServer(server) {
       server.middlewares.use('/dev-model', (req, res) => {
         const name = (req.url || '').split('?')[0].replace(/^\//, '');
-        const file = path.join(dir, name);
-        if (!/^[a-z0-9_-]+\.glb$/.test(name) || !fs.existsSync(file)) { res.statusCode = 404; return res.end(); }
+        const file = dirs.map((d) => path.join(d, name)).find((f) => fs.existsSync(f));
+        if (!/^[a-z0-9_-]+\.glb$/.test(name) || !file) { res.statusCode = 404; return res.end(); }
         res.setHeader('Content-Type', 'model/gltf-binary');
         res.setHeader('Content-Length', String(fs.statSync(file).size));
+        res.setHeader('Cache-Control', 'max-age=3600');
+        fs.createReadStream(file).pipe(res);
+      });
+    },
+  };
+}
+
+/**
+ * DEV ONLY: mouth photos rendered from the dev stand-in head (src/lips/photos.ts) at /dev-lips/<name>.webp. Never copied
+ * into the repo, public/ or the build; the MetaHuman renders replace them in public/lips/. LIPLAB_DEV_LIPS_DIR overrides.
+ */
+function devLips(): Plugin {
+  const dir = process.env.LIPLAB_DEV_LIPS_DIR || 'D:/work/liplab-dev-assets/lips';
+  return {
+    name: 'liplab-dev-lips',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/dev-lips', (req, res) => {
+        const name = (req.url || '').split('?')[0].replace(/^\//, '');
+        const file = path.join(dir, name);
+        if (!/^[a-z0-9_-]+\.webp$/.test(name) || !fs.existsSync(file)) { res.statusCode = 404; return res.end(); }
+        res.setHeader('Content-Type', 'image/webp');
         res.setHeader('Cache-Control', 'max-age=3600');
         fs.createReadStream(file).pipe(res);
       });
@@ -93,7 +116,7 @@ function csp(apiBase: string | undefined): Plugin {
 }
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), devSound(), devModel(), csp(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_BASE)],
+  plugins: [react(), devSound(), devModel(), devLips(), csp(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_BASE)],
   // DEV ONLY: same-origin /api → the local API (apps/api, `python dev.py`). The API already lives under /api/v1, so no
   // rewrite; Origin and cookies pass through untouched (CSRF checks the page origin, 127.0.0.1:5173).
   server: { host: '127.0.0.1', port: 5173, proxy: { '/api': { target: 'http://127.0.0.1:8000' } } },

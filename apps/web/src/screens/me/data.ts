@@ -78,6 +78,30 @@ export const GOAL_WORDS: Record<Goal, string> = {
   just: '그냥 익숙해지기',
 };
 
+/** Short tags under the name on 나 (v4): a few words each, never a sentence. */
+export const DEVICE_SHORT: Record<Device, string> = {
+  none: '보청기 안 씀',
+  'ha-one': '보청기 한쪽',
+  'ha-both': '보청기 양쪽',
+  'ci-one': '인공와우 한쪽',
+  'ci-both': '인공와우 양쪽',
+  bimodal: '보청기와 인공와우',
+  other: '다른 기기',
+};
+export const COMM_SHORT: Record<Comm, string> = {
+  speech: '주로 말로 대화',
+  sign: '주로 수어로 대화',
+  both: '말과 수어로 대화',
+  text: '주로 글로 대화',
+};
+/** The device is health information: shown only after the health consent (same rule as `profileSentences`). */
+export function profileTags(p: Profile): string[] {
+  const out: string[] = [];
+  if (p.device && p.healthConsent) out.push(DEVICE_SHORT[p.device]);
+  if (p.comm) out.push(COMM_SHORT[p.comm]);
+  return out;
+}
+
 export function profileSentences(p: Profile): string[] {
   const out: string[] = [];
   if (p.device && p.healthConsent) out.push(DEVICE_WORDS[p.device]);

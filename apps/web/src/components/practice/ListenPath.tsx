@@ -16,7 +16,7 @@ const ON_MAP = new Set(PHONEMES.map((p) => p.label));
 const TENSE: Record<string, string> = { ㄲ: 'ㄱ', ㄸ: 'ㄷ', ㅃ: 'ㅂ', ㅆ: 'ㅅ', ㅉ: 'ㅈ' };
 /** focus labels that sit on the sound map (tense consonants at their plain partner) — same rule as Home */
 const mapFocus = (focus: string) => [...new Set(focus.split('·').map((l) => TENSE[l] ?? l))].filter((l) => ON_MAP.has(l));
-const STATE_WORD = { familiar: '익숙해요', current: '지금 단계', skipped: '시작점보다 앞 · 건너뜀', ahead: '다음에' } as const;
+const STATE_WORD = { familiar: '익숙해요', current: '지금 단계', skipped: '시작점보다 앞이라 건너뜀', ahead: '다음에' } as const;
 
 type Props = {
   steps: StepStat[];
@@ -30,6 +30,7 @@ type Props = {
  * The seven steps today's session actually plays (session/plan LADDER), as one line. The spine under each node
  * has one tick per sound the step tests: filled in its band colour once familiar, outlined while practising.
  * The app picks the step; nothing is locked — the start point skips what the sound check already showed.
+ * The audiogram note (plan.hearing) is not repeated here: the 연습 screen shows it once, in the 듣기 room.
  */
 export function ListenPath({ steps, mastery, plan, onboarded }: Props) {
   const reduce = useCalm();
@@ -78,7 +79,7 @@ export function ListenPath({ steps, mastery, plan, onboarded }: Props) {
                   <b>{step.title}</b>
                   <small>
                     {STATE_WORD[s.state]}
-                    {s.sessions > 0 && <> · 연습 <span className="mono">{s.sessions}</span>번 · 첫 시도 <span className="mono">{s.firstCorrect}/{s.items}</span></>}
+                    {s.sessions > 0 && <>, 연습 <span className="mono">{s.sessions}</span>번, 첫 시도 <span className="mono">{s.firstCorrect}/{s.items}</span></>}
                   </small>
                 </h3>
                 <span className={`${css.count} mono`} aria-label={`소리 ${s.phonemes.length}개 중 ${s.familiar}개 익숙해요`}>
@@ -103,7 +104,6 @@ export function ListenPath({ steps, mastery, plan, onboarded }: Props) {
                 <section className={`${css.reco} sq`} aria-labelledby="reco-title">
                   <h4 id="reco-title" className={css.recoTitle}>{plan.first ? '첫 연습' : '오늘 연습'}은 여기서 해요</h4>
                   <p className={css.recoWhy}>{step.where} {plan.why}</p>
-                  {plan.hearing && <p className={css.recoWhy}>{plan.hearing.note}</p>}
                   {mapFocus(s.step.focus).length > 0 && <FrequencyStrip focus={mapFocus(s.step.focus)} />}
                   {onboarded
                     ? <ButtonLink to="/session/today" variant="primary" icon={<Play size={20} weight="fill" aria-hidden />} viewTransition>

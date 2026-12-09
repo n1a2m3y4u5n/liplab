@@ -1,56 +1,196 @@
-.grid { display: grid; gap: var(--s-8); grid-template-columns: minmax(0, 1fr); }
-.colTracks, .colPath { display: grid; gap: var(--s-4); align-content: start; min-width: 0; }
-@media (min-width: 1100px) {
-  .grid { grid-template-columns: minmax(340px, 0.82fr) minmax(0, 1.3fr); gap: var(--s-10); align-items: start; }
-  .colTracks { position: sticky; top: var(--s-8); }
+/* 연습 (v4): _tools/design-v4/index.html (390) and pc.html (1440), "연습".
+   White ground, whitespace and thin hairlines between rooms, tinted --paper-2 panels without shadow, solid --action.
+   The layout keys off the content width (container), not the viewport: phone < 560 < medium < 820 ≤ wide (the PC comp). */
+
+.page { padding: calc(env(safe-area-inset-top) + 14px) 20px 40px; container-type: inline-size; }
+@media (min-width: 600px) { .page { padding: 32px var(--gutter) 56px; } }
+@media (min-width: 1024px) { .page { padding: 40px clamp(32px, 4.5vw, 64px) 72px; } }
+
+.inner {
+  max-width: 1120px; margin: 0 auto;
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'head' 'rooms' 'review' 'more';
 }
 
-/* tracks (v3): the Home tiles, each with its one number */
-.tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.tile {
-  position: relative; display: grid; align-content: space-between; height: 148px; padding: 16px; overflow: hidden;
-  border-radius: var(--r-lg); color: inherit; text-decoration: none;
+/* ── title ─────────────────────────────────────────────── */
+.head { grid-area: head; min-width: 0; }
+.title { font-size: 1.875rem; font-weight: var(--fw-heavy); line-height: 1.28; letter-spacing: -0.045em; }
+.sub { margin-top: 6px; font-size: var(--fs-sm); font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink-2); }
+
+/* ── rooms ─────────────────────────────────────────────── */
+.rooms { grid-area: rooms; margin-top: 22px; min-width: 0; }
+.room { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--hairline); min-width: 0; }
+.room:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+
+.side { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.name { font-size: 1.25rem; font-weight: var(--fw-heavy); line-height: 1.3; letter-spacing: -0.035em; }
+.status {
+  position: relative; display: inline-flex; align-items: center; gap: 2px;
+  font-size: 0.875rem; font-weight: var(--fw-bold); color: var(--ink-2); text-decoration: none; white-space: nowrap;
+}
+/* 44px target without making the header row taller */
+.status::after { content: ''; position: absolute; inset: -12px -8px -12px -10px; }
+.status em, .stat em { font-style: normal; font-weight: var(--fw-heavy); color: var(--action-ink); }
+@media (hover: hover) { .status:hover { color: var(--ink); } }
+.chev { flex: none; width: 16px; height: 16px; color: var(--ink-4); }
+.stat, .cta { display: none; }
+
+.visual { margin-top: 12px; min-width: 0; }
+
+/* 듣기: twenty sounds, coloured by where they stand (familiar first) */
+.grid20 { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; }
+.grid20 i {
+  aspect-ratio: 1; border-radius: 9px; display: grid; place-items: center;
+  font-style: normal; font-size: 0.875rem; font-weight: var(--fw-heavy); line-height: 1;
+  background: var(--paper-2); color: var(--ink-3);
+}
+.grid20 i[data-s='familiar'] { background: var(--action); color: var(--on-action); }
+.grid20 i[data-s='practicing'] { background: var(--action-tint); color: var(--action-ink); box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--action) 16%, transparent); }
+
+/* why the audiogram moved a set to the front: a quiet line, not a card */
+.note { margin-top: 12px; display: flex; align-items: flex-start; gap: 8px; font-size: 0.875rem; font-weight: var(--fw-medium); line-height: 1.55; color: var(--ink-2); }
+.noteIcon { flex: none; margin-top: 1px; color: var(--ink-3); }
+
+/* 입모양: real mouth photos with their letter; no photo → the letter, big, on a tint tile */
+.mouths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mouth {
+  position: relative; display: block; aspect-ratio: 6 / 5; border-radius: 18px; overflow: hidden;
+  background: var(--action-tint); color: var(--action-ink); text-decoration: none;
   transition: transform var(--dur-press) var(--ease-out);
 }
-.tile:active { transform: scale(0.97); }
-.tileName { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.tileName b { font-size: 1.125rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
-.tileName small { font-size: 11px; font-weight: var(--fw-bold); padding: 2px 7px; border-radius: var(--r-full); background: rgb(255 255 255 / 0.6); }
-.tileNum { display: grid; position: relative; z-index: 1; line-height: 1.15; }
-.tileNum b { font-size: var(--fs-xl); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
-.tileNum small { font-size: var(--fs-xs); font-weight: var(--fw-semibold); opacity: 0.8; }
-.tile img {
-  position: absolute; right: -6px; bottom: -8px; width: 72px; height: 72px;
-  filter: drop-shadow(0 8px 10px rgb(0 0 0 / 0.12)); transition: transform var(--dur-move) var(--ease-out);
+.mouth:active { transform: scale(0.98); }
+.mouth img { width: 100%; height: 100%; object-fit: cover; }
+.chip {
+  position: absolute; left: 8px; bottom: 8px; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 15px;
+  display: grid; place-items: center; background: var(--paper); color: var(--ink);
+  font-size: 1rem; font-weight: var(--fw-heavy); line-height: 1;
 }
-@media (hover: hover) { .tile:hover img { transform: translate(-2px, -3px) rotate(-4deg); } }
-.tile[data-tone='sky'] { background: var(--tile-sky); color: var(--tile-sky-ink); }
-.tile[data-tone='peach'] { background: var(--tile-peach); color: var(--tile-peach-ink); }
-.tile[data-tone='mint'] { background: var(--tile-mint); color: var(--tile-mint-ink); }
-.tile[data-tone='lemon'] { background: var(--tile-lemon); color: var(--tile-lemon-ink); }
+.bigJamo { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.5rem; font-weight: var(--fw-heavy); line-height: 1; }
+.moreMouths {
+  display: none; place-items: center; align-content: center; gap: 2px; padding: 8px; border-radius: 22px;
+  background: var(--paper-2); color: var(--ink-2); text-align: center; text-decoration: none;
+  font-size: 0.875rem; font-weight: var(--fw-bold); line-height: 1.35;
+}
+.moreMouths b { font-size: 1.5rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; color: var(--ink); }
+@media (hover: hover) { .moreMouths:hover { color: var(--ink); } }
 
-/* review row */
+/* 말하기: the model's pitch as a band, my voice as a line inside it */
+.voice { position: relative; height: 84px; border-radius: 18px; background: var(--paper-2); overflow: hidden; }
+.voice svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.band { fill: color-mix(in oklab, var(--iris-soft) 45%, var(--paper-2)); }
+.line { fill: none; stroke: var(--action); stroke-width: 3.2; stroke-linecap: round; }
+/* the line's end (676, 58 in the 780×150 drawing), kept round however the panel stretches */
+.dot {
+  position: absolute; left: 86.667%; top: 38.667%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%; background: var(--action); box-shadow: 0 0 0 2.5px var(--paper);
+}
+.legend { display: none; position: absolute; right: 18px; top: 14px; gap: 14px; font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; border-radius: 4px; }
+.legend i[data-k='band'] { background: color-mix(in oklab, var(--iris-soft) 45%, var(--paper-2)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--action) 30%, transparent); }
+.legend i[data-k='me'] { background: var(--action); }
+
+/* ── 다시 볼 짝: a tinted row on phones, a tint button beside the title when wide ── */
+.reviewSlot { grid-area: review; margin-top: 20px; min-width: 0; }
 .review {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--s-3);
-  padding: var(--s-4); min-height: 76px; border-radius: var(--r-lg);
-  background: var(--surface); box-shadow: var(--shadow-card); color: inherit; text-decoration: none;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 56px; padding: 0 16px; border-radius: 18px; background: var(--paper-2);
+  color: var(--ink); text-decoration: none; font-size: var(--fs-sm); font-weight: var(--fw-heavy); letter-spacing: -0.02em;
   transition: background var(--dur-quick) var(--ease-out);
 }
-@media (hover: hover) { .review:hover { background: var(--surface-2); } }
-.reviewText { display: grid; line-height: 1.35; }
-.reviewIcon { width: 44px; height: 44px; }
-.reviewText b { font-weight: var(--fw-heavy); letter-spacing: -0.02em; }
-.reviewText small { font-size: var(--fs-sm); color: var(--ink-2); }
-.reviewTicks { display: flex; align-items: flex-end; gap: 2px; height: 28px; border-bottom: 1px solid var(--ink-3); }
-.reviewTicks i { width: 4px; border-radius: 1.5px 1.5px 0 0; background: var(--ink-3); }
-.reviewTicks i[data-zero] { height: 2px; background: var(--hairline-strong); }
-.reviewTicks i[data-today]:not([data-zero]) { background: var(--action); }
-.reviewTicks i:not([data-zero]):not([data-today]) { background: #b6a8ff; }
-.chev { color: var(--ink-3); }
+@media (hover: hover) { .review:hover { background: var(--paper-3); } }
+.reviewValue { display: inline-flex; align-items: center; gap: 2px; color: var(--ink-2); font-weight: var(--fw-bold); }
+.reviewChev { width: 16px; height: 16px; color: var(--ink-4); }
 
-/* L0–L7 ahead */
-.roadmap { display: grid; gap: var(--s-3); margin-top: var(--s-10); }
-.unitCode {
-  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 14px;
-  font-size: var(--fs-xs); font-weight: var(--fw-heavy); color: var(--action-ink); background: var(--action-tint);
+/* ── quiet lists below: units, the listening path, lessons, the mirror ── */
+.more { grid-area: more; margin-top: 40px; display: grid; gap: 32px; min-width: 0; }
+.group { min-width: 0; }
+.groupTitle { font-size: var(--fs-md); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
+.list { list-style: none; margin: 6px 0 0; padding: 0; }
+.list > li { border-bottom: 1px solid var(--hairline); }
+.list > li:last-child { border-bottom: 0; }
+.li {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+  min-height: 54px; padding: 8px 0; border: 0; background: none; text-align: start;
+  color: var(--ink); text-decoration: none; font-size: 1rem; font-weight: var(--fw-bold); letter-spacing: -0.02em; line-height: 1.4;
+}
+.liTitle { flex: 1 1 auto; min-width: 0; }
+.liValue {
+  flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px;
+  font-size: 0.875rem; font-weight: var(--fw-semibold); color: var(--ink-3); text-align: end;
+}
+@media (hover: hover) { .li:hover .liTitle { color: var(--action-ink); } }
+.chevDown { transition: transform var(--dur-quick) var(--ease-out); }
+.li[aria-expanded='true'] .chevDown { transform: rotate(90deg); }
+.pathItem { scroll-margin-top: 16px; }
+.path { padding: 8px 0 24px; }
+
+/* ── medium: tablets and narrow desktop windows; same stack, bigger pictures ── */
+@container (min-width: 560px) {
+  .title { font-size: 2rem; }
+  .sub { font-size: var(--fs-md); }
+  .rooms { margin-top: 28px; }
+  .room { margin-top: 28px; padding-top: 26px; }
+  .name { font-size: 1.5rem; }
+  .status { font-size: var(--fs-sm); }
+  .visual { margin-top: 16px; }
+  .grid20 { gap: 8px; }
+  .grid20 i { border-radius: 14px; font-size: clamp(1rem, 3cqi, 1.375rem); }
+  .mouths { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 0.8fr); gap: 12px; }
+  .mouth { border-radius: 22px; }
+  .chip { left: 10px; bottom: 10px; min-width: 34px; height: 34px; border-radius: 17px; font-size: 1.125rem; }
+  .bigJamo { font-size: 3.25rem; }
+  .moreMouths { display: grid; }
+  .voice { height: 120px; border-radius: 22px; }
+  .line { stroke-width: 4; }
+  .dot { width: 14px; height: 14px; margin: -7px 0 0 -7px; box-shadow: 0 0 0 3px var(--paper); }
+  .legend { display: flex; }
+  .groupTitle { font-size: var(--fs-lg); }
+}
+
+/* ── wide: the PC comp. Head row with the review button; rooms as wide rows, 300px left, the picture right ── */
+@container (min-width: 820px) {
+  .inner { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'head review' 'rooms rooms' 'more more'; align-items: end; column-gap: 24px; }
+  .title { font-size: 2.25rem; line-height: 1.25; }
+  .reviewSlot { margin-top: 0; }
+  .review {
+    min-height: 48px; padding: 0 20px; border-radius: 16px; gap: 6px; justify-content: center;
+    background: var(--action-tint); color: var(--action-ink); font-size: 1rem;
+  }
+  @media (hover: hover) { .review:hover { background: color-mix(in oklab, var(--action-tint), var(--action) 8%); } }
+  .reviewValue { color: inherit; font-weight: var(--fw-heavy); gap: 6px; }
+  .reviewChev { width: 18px; height: 18px; color: inherit; }
+
+  .rooms { margin-top: 30px; }
+  .room, .room:first-child {
+    display: grid; grid-template-columns: clamp(220px, 28cqi, 300px) minmax(0, 1fr); gap: clamp(32px, 4.5cqi, 48px); align-items: center;
+    margin-top: 0; padding: 34px 0; border-top: 1px solid var(--hairline);
+  }
+  .side { display: block; }
+  .name { font-size: 1.75rem; letter-spacing: -0.045em; line-height: 1.25; }
+  .status { display: none; }
+  .stat { display: block; margin-top: 8px; font-size: 1rem; font-weight: var(--fw-bold); line-height: 1.5; color: var(--ink-2); }
+  .cta {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; min-height: 48px; padding: 0 20px; border-radius: 16px;
+    background: var(--action-tint); color: var(--action-ink); text-decoration: none; font-size: 1rem; font-weight: var(--fw-heavy); letter-spacing: -0.02em;
+    transition: background var(--dur-quick) var(--ease-out);
+  }
+  @media (hover: hover) { .cta:hover { background: color-mix(in oklab, var(--action-tint), var(--action) 8%); } }
+  .visual { margin-top: 0; }
+  .grid20 i { border-radius: 16px; font-size: clamp(1.125rem, 2.3cqi, 1.5rem); }
+  .note { font-size: var(--fs-sm); }
+  .mouth { border-radius: 24px; }
+  .chip { left: 12px; bottom: 12px; min-width: 38px; height: 38px; padding: 0 10px; border-radius: 19px; font-size: 1.25rem; }
+  .bigJamo { font-size: 4rem; }
+  .moreMouths { border-radius: 24px; font-size: var(--fs-sm); }
+  .moreMouths b { font-size: 1.75rem; }
+  .voice { height: 150px; border-radius: 24px; }
+  .line { stroke-width: 5; }
+  .dot { width: 18px; height: 18px; margin: -9px 0 0 -9px; box-shadow: 0 0 0 4px var(--paper); }
+  .legend { top: 16px; font-size: var(--fs-xs); }
+
+  .more {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; align-items: start;
+    margin-top: 0; padding-top: 34px; border-top: 1px solid var(--hairline);
+  }
 }

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { m as motion } from 'motion/react';
 import { ArrowsOut, ChartLineUp, FirstAid, Gauge, NotePencil, Smiley, Waveform } from '@phosphor-icons/react';
-import { Doka } from '../../components/Doka';
 import { SoundMap } from '../../components/SoundMap';
 import { PhonemeDetail } from '../../components/records/PhonemeDetail';
 import { CalendarPanel, EffortPanel, FamiliarPanel, LifePanel, NoisePanel, SessionsPanel } from '../../components/records/Panels';
@@ -21,36 +20,34 @@ import type { Totals } from '../../state/records';
 import page from '../../components/practice/page.module.css';
 import css from './Records.module.css';
 
-/** Totals in one hairline row. `null` draws the same row unfilled (the empty state's preview). */
+/** Totals in one hairline row (v4): numbers over their labels, thin rules between. `null` draws the same row unfilled. */
 function Ledger({ t }: { t: Totals | null }) {
   const cells = [
-    { k: '연습한 날', v: t?.days ?? null, u: '일', tone: 'sky', icon: 'calendar' },
-    { k: '연습 시간', v: t?.minutes ?? null, u: '분', tone: 'mint', icon: 'headphone' },
-    { k: '들은 문항', v: t?.items ?? null, u: '개', tone: 'peach', icon: 'speaker' },
-    { k: '첫 시도 정답', v: t ? pctOf(t.firstCorrect, t.items) : null, u: '%', tone: 'lemon', icon: 'check' },
-    { k: '익숙해진 소리', v: t?.familiar ?? null, u: `/${PHONEMES.length}`, tone: 'brand', icon: 'sparkles' },
+    { k: '연습한 날', v: t?.days ?? null, u: '일' },
+    { k: '연습 시간', v: t?.minutes ?? null, u: '분' },
+    { k: '들은 문항', v: t?.items ?? null, u: '개' },
+    { k: '첫 시도 정답', v: t ? pctOf(t.firstCorrect, t.items) : null, u: '%' },
+    { k: '익숙해진 소리', v: t?.familiar ?? null, u: `/${PHONEMES.length}`, bar: true },
   ];
   return (
     <dl className={css.ledger}>
       {cells.map((l) => (
-        <div key={l.k} data-tone={l.tone}>
+        <div key={l.k}>
           <dt>{l.k}</dt>
           <dd>{l.v === null ? <span className="num" data-empty>—</span> : <><span className="num">{l.v}</span><small>{l.u}</small></>}</dd>
-          <img src={`/f3d/${l.icon}.webp`} alt="" width={44} height={44} loading="lazy" />
-          {l.tone === 'brand' && t && <span className={css.famBar} aria-hidden><i style={{ width: `${(t.familiar / PHONEMES.length) * 100}%` }} /></span>}
+          {l.bar && <span className={css.famBar} aria-hidden><i style={{ width: `${((t?.familiar ?? 0) / PHONEMES.length) * 100}%` }} /></span>}
         </div>
       ))}
     </dl>
   );
 }
 
-/** No practice yet: what this page will hold, shown as the empty ledger it will fill, and the one way to start. */
+/** No practice yet: what this page will hold, shown as the empty ledger it will fill, and the one way to start (no mascot). */
 function Empty({ reduce }: { reduce: boolean }) {
   const profile = useProfile((p) => p);
   const plan = todayPlan(profile, []);
   return (
     <motion.section className={`${css.empty} sq`} aria-labelledby="rec-empty-h" {...enter(0, reduce)}>
-      <Doka state="watching" size={64} band={plan.step.freq} />
       <div className={css.emptyText}>
         <h2 id="rec-empty-h">아직 연습 기록이 없어요</h2>
         <p>연습을 한 번 마칠 때마다 날짜와 시간, 들은 소리, 첫 시도에 맞힌 비율이 이 화면에 쌓여요. 예시 숫자 없이, 내가 한 연습만 보여 줘요.</p>
@@ -95,7 +92,8 @@ export function RecordsHome() {
   return (
     <div className={page.page}>
       <PageHead
-        title="기록"
+        back={{ to: '/me', label: '나' }}
+        title="연습 기록"
         lead={empty
           ? <>연습한 날, 들은 소리, 헷갈린 짝이 이 기기에 쌓여요. 점수보다 흐름을 봐요.</>
           : <>{since} 첫 연습부터{weeks > 1 ? ` 최근 ${weeks}주` : ' 이번 주'} 동안 들은 소리와 연습한 날이에요. 점수보다 흐름을 봐요.</>}

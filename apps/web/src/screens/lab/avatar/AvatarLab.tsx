@@ -17,7 +17,7 @@ import { useNoIndex } from '../../../components/ui/useNoIndex';
 import { Curves } from './Curves';
 import { Transport } from './Transport';
 import { Player, type Repeat } from './player';
-import { loadDevModel } from './model';
+import { asHead, HEADS, loadDevModel, type HeadName } from './model';
 import { emptyStats, type StageStatus } from './stats';
 import type { CameraName } from './headScene';
 import css from './AvatarLab.module.css';
@@ -67,6 +67,7 @@ const LAYER_COPY: Record<LayerName, { ko: string; hint: string }> = {
   expression: { ko: '표정', hint: '쉴 때만, 말할 땐 아래 얼굴 보호' },
 };
 
+const HEAD_OPTIONS = (Object.keys(HEADS) as HeadName[]).map((value) => ({ value, label: HEADS[value].label }));
 const asCam = (v: string | null): CameraName => (v === 'side' || v === 'mouth' || v === 'tongue' ? v : 'front');
 const asSpeed = (v: string | null) => (v === '0.75' ? 0.75 : v === '0.5' ? 0.5 : 1);
 const asStyle = (v: string | null): PresetName => (v === 'normal' || v === 'fast' ? v : 'clear');
@@ -81,6 +82,7 @@ export function AvatarLab() {
   const [speed, setSpeed] = useState(() => asSpeed(sp.get('speed')));
   const [mode, setMode] = useState<Mode>(() => (sp.get('mode') === 'normal' ? 'normal' : 'lipreading'));
   const [cam, setCam] = useState<CameraName>(() => asCam(sp.get('cam')));
+  const [head, setHead] = useState<HeadName>(() => asHead(sp.get('head')));
   const [repeat, setRepeat] = useState<Repeat>('once');
   const [loopSyl, setLoopSyl] = useState(0);
   const [layers, setLayers] = useState<Record<LayerName, LayerSetting>>(() => ({ ...DEFAULT_LAYERS }));
@@ -162,7 +164,7 @@ export function AvatarLab() {
   }, [player]);
 
   // model + stage
-  const model = useMemo(() => loadDevModel(), []);
+  const model = useMemo(() => loadDevModel(HEADS[head].url), [head]);
   const [status, setStatus] = useState<StageStatus>({ kind: 'loading' });
   const [modelOk, setModelOk] = useState<boolean | null>(null);
   useEffect(() => {
@@ -198,11 +200,14 @@ export function AvatarLab() {
         <section className={css.stageCol} aria-label="얼굴과 재생">
           <div className={css.stageBar}>
             <Segmented<CameraName> label="카메라" value={cam} options={CAMERAS} onChange={setCam} />
+            {import.meta.env.DEV && (
+              <Segmented<HeadName> label="두상" value={head} options={HEAD_OPTIONS} onChange={(h) => { setStatus({ kind: 'loading' }); setModelOk(null); setHead(h); }} />
+            )}
           </div>
           <div className={`${css.stage} sq`} data-cam={cam}>
             {showStage && (
               <Suspense fallback={null}>
-                <Stage player={player} model={model} camera={cam} calm={calm} stats={stats} onStatus={onStatus} />
+                <Stage key={head} player={player} model={model} rig={HEADS[head].rig} camera={cam} calm={calm} stats={stats} onStatus={onStatus} />
               </Suspense>
             )}
             <StageNote status={status} />

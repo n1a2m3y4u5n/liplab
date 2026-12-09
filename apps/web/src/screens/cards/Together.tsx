@@ -41,7 +41,7 @@ export function Together() {
   return (
     <div className={css.page}>
       <PageHead
-        back={{ to: '/cards', label: '카드' }}
+        back={{ to: '/cards', label: '대화' }}
         title="나와 대화하는 법"
         lead="가족이나 동료에게 보내는 카드예요. 프로필을 보고 만들었고, 내 말로 고칠 수 있어요."
       />

@@ -117,7 +117,7 @@ export function Report() {
   return (
     <div className={css.screen}>
       <header className={css.toolbar}>
-        <Link to="/records" className={css.tool}><CaretLeft size={18} weight="bold" aria-hidden />기록</Link>
+        <Link to="/me" className={css.tool}><CaretLeft size={18} weight="bold" aria-hidden />나</Link>
         <p className={css.toolNote}>A4 한 장으로 인쇄하거나 PDF로 저장해서 보여 주세요.</p>
         <Button variant="primary" size="md" icon={<Printer size={20} aria-hidden />} onClick={() => window.print()}>인쇄 · PDF 저장</Button>
       </header>

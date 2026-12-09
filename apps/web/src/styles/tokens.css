@@ -100,11 +100,11 @@
   --shadow-press: 0 1px 2px rgb(27 24 51 / 0.06);
   --shadow-brand: 0 12px 24px -10px rgb(90 59 232 / 0.7);
 
-  /* ── v3 brand surfaces ───────────────────────────────── */
-  --brand-grad: linear-gradient(160deg, #7a5cff 0%, #5a3be8 100%);
-  --brand-hero: radial-gradient(110% 80% at 0% 0%, #9883ff 0%, rgb(152 131 255 / 0) 55%), linear-gradient(200deg, #5b3cea 0%, #6c4ff6 55%, #7457fb 100%);
+  /* ── 브랜드 면 (v4: 그라데이션 없이 단색 보라, 결정 0015) ─────── */
+  --brand-grad: var(--action);
+  --brand-hero: var(--action);
   --brand-deep: #4b2fd9;
-  --stage: radial-gradient(90% 80% at 50% 20%, #f3f0ff 0%, #ebe6ff 100%);
+  --stage: var(--paper-2);
   /* practice-kind tiles: pastel field + its ink */
   --tile-sky: #e6f3ff; --tile-sky-ink: #174a86;
   --tile-peach: #ffece6; --tile-peach-ink: #8c321b;

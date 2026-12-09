@@ -51,7 +51,7 @@ test('practice needs setup first; a set-up learner goes straight in', async ({ p
   await expect(page.getByText('연습은 답에 맞춰 골라요. 먼저 2분만 물어볼게요')).toBeVisible();
   await seed(page, 3);
   await page.goto('/session/today');
-  await expect(page.locator('h1').first()).toHaveText(/소리를 골라/);
+  await expect(page.locator('h1').first()).toHaveText(/어느 소리였어요/);
 });
 
 test('done and home read the same practice log', async ({ page }) => {
@@ -66,7 +66,7 @@ test('done and home read the same practice log', async ({ page }) => {
   await expect(page.getByRole('status')).toContainText('바꿨어요');
 
   await page.goto('/');
-  await expect(page.locator('h1')).toHaveText(/ㅅ\s·\sㅈ\s·\sㅊ, 오늘 한 번 더 해요/); // practised 30 minutes ago: the greeting says so
+  await expect(page.getByText(/ㅅ\s·\sㅈ\s·\sㅊ, 오늘 한 번 더 해요/)).toBeVisible(); // practised 30 minutes ago: the greeting says so
   await expect(page.getByText('목표 주 3일 중')).toContainText('1일');
   await expect(page.getByRole('link', { name: /오늘 연습 5분 시작/ })).toBeVisible();
   await expect(page.getByText(/섞인 복습/)).toBeVisible();

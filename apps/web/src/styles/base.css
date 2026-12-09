@@ -44,7 +44,7 @@ img, svg { display: block; }
 .mono { font-variant-numeric: tabular-nums; }
 
 /* Hub screens (오늘·연습·기록·나): grey grouped background, white cards (09-design-language §3) */
-.hub { background: var(--grouped); min-height: 100%; }
+.hub { background: var(--paper); min-height: 100%; } /* v4: 흰 바탕 */
 .card { background: var(--surface); border-radius: var(--r-lg); padding: var(--s-5); box-shadow: var(--shadow-card); }
 @media (min-width: 600px) { .card { padding: var(--s-6); } }
 .visually-hidden {

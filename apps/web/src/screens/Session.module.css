@@ -27,15 +27,27 @@
 @media (min-width: 600px) and (max-width: 899px) { .answers { margin-top: var(--s-2); } }
 .page[data-sheet] .main { padding-bottom: 300px; }
 @media (min-width: 900px) {
-  /* the desk: stage on the left, answers and then the feedback right under them, all from the top edge */
-  .main { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; column-gap: var(--s-10); row-gap: var(--s-5); padding-top: var(--s-8); }
-  .stage { grid-column: 1; grid-row: 1 / span 2; }
-  .answers { grid-column: 2; grid-row: 1; margin-top: 0; }
+  /* v4 PC: 왼쪽은 옅은 바닥 위 재생 무대(키 높이), 오른쪽은 질문 → 보기 → 피드백 */
+  .main {
+    max-width: 1240px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr;
+    align-items: start; column-gap: 48px; row-gap: var(--s-5); padding: var(--s-4) 48px var(--s-10);
+  }
+  .main > .stage { display: contents; }
+  .prompt { grid-column: 2; grid-row: 1; margin: var(--s-6) 0 0; }
+  .pad {
+    grid-column: 1; grid-row: 1 / span 3; align-self: stretch; align-content: center; gap: var(--s-5);
+    min-height: min(560px, calc(100dvh - 200px)); padding: 48px 32px 40px; border-radius: 40px; background: var(--paper-2);
+  }
+  .play { width: 184px; height: 184px; box-shadow: 0 0 0 18px var(--action-tint), 0 24px 40px -14px color-mix(in oklab, var(--action) 85%, transparent); }
+  .pad[data-playing] .play { box-shadow: 0 0 0 26px var(--action-tint), 0 24px 40px -14px color-mix(in oklab, var(--action) 85%, transparent); }
+  .play svg { width: 66px; height: 66px; }
+  .answers { grid-column: 2; grid-row: 2; margin-top: 0; }
   .page[data-sheet] .main { padding-bottom: calc(env(safe-area-inset-bottom) + var(--s-6)); }
 }
 
 .prompt { display: grid; gap: var(--s-2); margin: var(--s-2) 4px var(--s-6); }
-.prompt h1 { font-size: var(--fs-2xl); font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.3; }
+.prompt h1 { font-size: 30px; font-weight: var(--fw-heavy); letter-spacing: -0.045em; line-height: 1.28; }
+.prompt { gap: 4px; }
 .badge {
   justify-self: start; display: inline-flex; align-items: center; gap: 6px;
   padding: 4px 12px 4px 10px; border-radius: var(--r-full);
@@ -43,39 +55,29 @@
   font-size: var(--fs-sm); font-weight: var(--fw-semibold);
 }
 
-/* the sound stage (v3 comp): a lavender field with DOKA in the middle, the sound's shape under it, and the play and
-   speed controls sitting on its bottom edge */
+/* 소리 무대(v4): 큰 둥근 재생 버튼 하나가 주인공. 그 아래 소리 모양, 빠르기, 음성 표시.
+   휴대폰은 흰 바탕 그대로, PC는 옅은 바닥 위에 */
+.ask { font-size: 15px; font-weight: var(--fw-semibold); color: var(--ink-2); }
 .pad {
-  position: relative; border-radius: var(--r-xl);
-  background: var(--stage);
-  padding: var(--s-5) var(--s-4) var(--s-4);
-  display: grid; gap: var(--s-3); justify-items: center;
-  transition: box-shadow var(--dur-quick) var(--ease-out);
+  position: relative; display: grid; gap: var(--s-3); justify-items: center;
+  padding: var(--s-5) 0 var(--s-2);
 }
-.pad[data-playing] { box-shadow: 0 0 0 3px color-mix(in oklab, var(--action) 35%, transparent); }
-.waveWrap {
-  width: 100%;
-  padding: var(--s-2) var(--s-2);
-  border-radius: var(--r-md);
-  background: rgb(255 255 255 / 0.6);
-}
-.padControls {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-3);
-  position: relative; z-index: 1;
-} /* wraps below ~340px (WCAG 1.4.10) */
+.playSpot { display: grid; justify-items: center; gap: 14px; }
 .play {
-  display: inline-flex; align-items: center; gap: var(--s-2); flex: 0 1 auto; min-width: 0; text-align: left; /* may wrap at a doubled text size, never widen the pad */
-  min-height: 60px; padding: 0 var(--s-6) 0 var(--s-5);
-  border: 0; border-radius: var(--r-full);
-  background: var(--brand-grad); color: var(--on-action);
-  font-size: var(--fs-md); font-weight: var(--fw-heavy);
-  box-shadow: 0 10px 20px -6px rgb(90 59 232 / 0.6);
+  width: 148px; height: 148px; border: 0; border-radius: 50%; display: grid; place-items: center;
+  background: var(--action); color: var(--on-action);
+  box-shadow: 0 0 0 14px var(--action-tint), 0 18px 34px -12px color-mix(in oklab, var(--action) 80%, transparent);
+  transition: box-shadow var(--dur-move) var(--ease-out), background var(--dur-quick) var(--ease-out);
 }
-.play:disabled { background: var(--paper-2); color: var(--ink-3); cursor: progress; box-shadow: none; }
-@media (hover: hover) { .play:not(:disabled):hover { filter: brightness(1.06); } }
+.play svg { margin-left: 4px; }
+.pad[data-playing] .play { box-shadow: 0 0 0 22px var(--action-tint), 0 18px 34px -12px color-mix(in oklab, var(--action) 80%, transparent); }
+.play:disabled { background: var(--paper-2); color: var(--ink-3); cursor: progress; box-shadow: 0 0 0 14px var(--paper-2); }
+@media (hover: hover) { .play:not(:disabled):hover { background: var(--action-hover); } }
+.playCap { margin-top: 10px; font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--ink-2); }
+.waveWrap { width: 100%; max-width: 420px; }
+.padControls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-3); }
 .rate {
-  display: inline-flex; padding: 4px; border-radius: var(--r-full); background: var(--surface);
-  box-shadow: 0 6px 16px rgb(27 24 51 / 0.1);
+  display: inline-flex; padding: 4px; border-radius: var(--r-full); background: var(--paper-2);
 }
 .rate button {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 0 var(--s-3); white-space: nowrap;
@@ -84,7 +86,7 @@
 }
 .rate button small { font-size: var(--fs-xs); color: inherit; opacity: 0.75; }
 @media (max-width: 479px) { .rate button { padding: 0 12px; } .rate button small { display: none; } }
-.rate button[aria-checked='true'] { background: var(--action-tint); color: var(--brand-deep); }
+.rate button[aria-checked='true'] { background: var(--surface); color: var(--action-ink); box-shadow: 0 1px 3px rgb(27 24 51 / 0.12); }
 .voice { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-3); }
 .stage { display: grid; }
 .snr { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: var(--r-full); box-shadow: inset 0 0 0 1px var(--hairline-strong); color: var(--ink-2); }
@@ -107,23 +109,23 @@
 .options[data-n='4'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .opt {
   position: relative; display: grid; place-items: center;
-  min-height: 112px; border: 0; border-radius: var(--r-lg);
-  background: var(--surface); box-shadow: inset 0 0 0 2px var(--hairline), 0 4px 0 var(--hairline);
+  min-height: 112px; border: 0; border-radius: 24px;
+  background: var(--surface); box-shadow: inset 0 0 0 2px var(--hairline);
   color: var(--ink);
   transition: background var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out), opacity var(--dur-move) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
-@media (min-width: 900px) { .opt { min-height: 168px; } .waveWrap { padding: var(--s-5) var(--s-3); } .prompt h1 { font-size: var(--fs-2xl); } }
-@media (hover: hover) { .opt:not(:disabled):hover { box-shadow: inset 0 0 0 2.5px var(--action), 0 4px 0 var(--action); background: var(--action-tint); color: var(--brand-deep); } }
-.opt:not(:disabled):active { transform: translateY(3px); box-shadow: inset 0 0 0 2px var(--hairline), 0 1px 0 var(--hairline); }
+@media (min-width: 900px) { .opt { min-height: 176px; } .prompt h1 { font-size: 40px; } .ask { font-size: 17px; } }
+@media (hover: hover) { .opt:not(:disabled):hover { box-shadow: inset 0 0 0 2.5px var(--action); background: var(--action-tint); color: var(--brand-deep); } }
+.opt:not(:disabled):active { transform: scale(0.98); }
 .opt:disabled { cursor: default; }
 .opt[data-state='idle']:disabled { opacity: 1; } /* v4: 듣기 전에도 보기는 선명하게. 아래 안내 줄이 '먼저 들어 보세요'를 말한다 */
 .syl { font-size: 2.875rem; font-weight: var(--fw-heavy); line-height: 1; letter-spacing: -0.03em; }
 @media (min-width: 900px) { .syl { font-size: var(--fs-4xl); } }
 /* key hint drawn as generated content with empty alt text, so it's not part of the accessible name (shortcut is in aria-keyshortcuts) */
 .opt::before { content: attr(data-key); content: attr(data-key) / ''; position: absolute; left: 12px; top: 10px; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-3); }
-.opt[data-state='correct'] { background: var(--correct-tint); box-shadow: inset 0 0 0 2.5px var(--correct), 0 4px 0 var(--correct); color: var(--correct-ink); }
-.opt[data-state='retry'] { background: var(--retry); box-shadow: inset 0 0 0 2px var(--hairline-strong), 0 4px 0 var(--hairline-strong); }
-.opt[data-state='reveal'] { box-shadow: inset 0 0 0 2.5px var(--correct), 0 4px 0 var(--correct); }
+.opt[data-state='correct'] { background: var(--correct-tint); box-shadow: inset 0 0 0 2.5px var(--correct); color: var(--correct-ink); }
+.opt[data-state='retry'] { background: var(--retry); box-shadow: inset 0 0 0 2px var(--hairline-strong); }
+.opt[data-state='reveal'] { box-shadow: inset 0 0 0 2.5px var(--correct); }
 .opt[data-state='dim'] { opacity: 0.45; }
 .check { position: absolute; right: 10px; top: 10px; width: 28px; height: 28px; color: var(--correct-ink); }
 .retryIcon { position: absolute; right: 12px; top: 12px; color: var(--ink-2); }
@@ -143,7 +145,7 @@
   display: grid; gap: var(--s-4);
 }
 @media (min-width: 900px) {
-  .sheet { position: sticky; grid-column: 2; grid-row: 2; bottom: var(--s-6); border-radius: var(--r-xl); box-shadow: var(--shadow-float); padding: var(--s-6); }
+  .sheet { position: sticky; grid-column: 2; grid-row: 3; bottom: var(--s-6); border-radius: var(--r-xl); box-shadow: var(--shadow-float); padding: var(--s-6); }
 }
 .sheet[data-tone='correct'] { background: color-mix(in oklab, var(--correct-tint) 70%, var(--surface)); }
 .sheetBody { display: grid; gap: var(--s-2); min-width: 0; }

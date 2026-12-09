@@ -9,7 +9,7 @@
  */
 export * from './types.ts';
 export { buildTrack, evaluate, emptyParams, lipGap, syllableAt, segmentAt, segmentTargets, resolveSettings, simplify, DEFAULT_LAYERS, type BuildDebug } from './track.ts';
-export { toArkit, emptyPose, CC_DEV_RIG, ARKIT_GENERIC, type RigProfile, type RigPose, type MorphMap, type Source } from './rig.ts';
+export { toArkit, emptyPose, CC_DEV_RIG, ARKIT_GENERIC, METAHUMAN_RIG, type RigProfile, type RigPose, type MorphMap, type Source } from './rig.ts';
 export { g2p, tokenize, decompose, compose, VOWEL_PARTS, CONSONANT_CLASS, type G2P, type Phone, type PronSyllable } from './hangul.ts';
 export { CHANNEL_INFO, VISEMES, CLASS_DOMINANCE, CLASS_TARGET, DURATIONS_MS, POSES_S, PRESETS, JALI_AXIS, CLOSURE, LAYERS, TIME_CURVE, type T3, type Dom, type VisemeRow, type ChannelInfo } from './table.ts';
 export { placeBlinks } from './layers.ts';

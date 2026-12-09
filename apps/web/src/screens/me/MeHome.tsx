@@ -1,25 +1,24 @@
+import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { m as motion } from 'motion/react';
-import { PencilSimple } from '@phosphor-icons/react';
-import { BandLadder } from '../../components/me/BandLadder';
-import { ProfileEmpty } from '../../components/me/ProfileEmpty';
-import { PageHead } from '../../components/ui/PageHead';
-import { TickMeter } from '../../components/ui/ProgressTicks';
-import { Row, Rows } from '../../components/ui/Row';
-import { enter, useCalm } from '../../components/ui/useCalm';
+import { CaretRight } from '../../components/icons/lite';
+import { enter, EASE_OUT, useCalm } from '../../components/ui/useCalm';
+import { PHONEMES } from '../../data/phonemes';
+import { pctOf } from '../../lib/stats';
 import { BAND_NAME, estimateBand, useProfile } from '../../state/profile';
-import { useSettings } from '../../state/settings';
 import { useAuth } from '../../state/auth';
 import { useSyncStatus } from '../../state/sync';
-import { usePractice } from '../../state/practice';
-import { todayPlan } from '../../session/plan';
+import { phonemeMastery, usePractice, type PhonemeMastery } from '../../state/practice';
+import { totals } from '../../state/records';
+import { useEarNotes } from '../../state/notes';
 import { linkCountsFor, sharingStore } from '../../state/sharing';
-import { dateKo, daysSince, GOAL_WORDS, profileSentences } from './data';
+import { daysSince, profileTags } from './data';
 import { useMe, useVoiceSessions } from './meStore';
-import m from './me.module.css';
 import css from './MeHome.module.css';
 
-const THEME_WORD = { system: '기기 테마', light: '밝게', dark: '어둡게' } as const;
+type State = PhonemeMastery['state'];
+const STATE_WORD: Record<State, string> = { familiar: '익숙해짐', practicing: '연습 중', new: '아직' };
+const ORDER: Record<State, number> = { familiar: 0, practicing: 1, new: 2 };
 /** a sound check is suggested again after this many days */
 const CHECK_CYCLE = 28;
 
@@ -34,123 +33,149 @@ function localBytes(): number {
   return n * 2; // UTF-16
 }
 
-function ProfileCard() {
-  const p = useProfile((s) => s);
-  const sessions = usePractice((s) => s.sessions);
-  if (!p.onboarded) {
-    return (
-      <section className={m.panel} aria-labelledby="profile-title">
-        <ProfileEmpty headingId="profile-title" />
-      </section>
-    );
-  }
-  const band = p.band ?? estimateBand(p);
-  const plan = todayPlan({ band, minutes: p.minutes }, sessions);
-  const lines = profileSentences(p);
-  const checkDays = p.check.doneAt ? daysSince(p.check.doneAt) : null;
+/** One hairline row: title, a short real value, chevron. */
+function Item({ to, title, meta, className }: { to: string; title: string; meta?: ReactNode; className?: string }) {
   return (
-    <section className={`${m.panel} ${css.profile}`} aria-labelledby="profile-title">
-      <div className={css.profileHead}>
-        <h2 id="profile-title">내 듣기 프로필</h2>
-        <Link to="/me/profile" className={css.edit}><PencilSimple size={18} aria-hidden /> 고치기</Link>
-      </div>
-      {lines.length > 0 && (
-        <ul className={css.sentences}>
-          {lines.map((l) => <li key={l}>{l}</li>)}
-        </ul>
-      )}
-      <div className={css.bandBlock}>
-        <p className={css.bandTitle}>연습 시작점 <b>{BAND_NAME[band]}</b></p>
-        <BandLadder band={band} />
-        {/* the ladder names a stage; say what is practised in it now (critique r2 P2: '낱말·문장' vs 사/자/차) */}
-        {plan.listening && <p className={css.nowStep}>지금 연습 <b>{plan.step.title}</b></p>}
-        <p className={m.note}>청력 등급이 아니라 연습을 시작한 자리예요. 언제든 한 칸씩 옮길 수 있어요.</p>
-      </div>
-      <dl className={css.facts}>
-        <div><dt>목표</dt><dd>{p.goals.length ? p.goals.map((g) => GOAL_WORDS[g]).join(' · ') : '아직 고르지 않았어요'}</dd></div>
-        <div><dt>하루</dt><dd><span className="mono">{p.minutes}</span>분</dd></div>
-        <div>
-          <dt>소리 체크</dt>
-          <dd>
-            {p.check.doneAt ? (<><span className="num">{dateKo(p.check.doneAt)}</span> · <span className="mono">{checkDays}</span>일 전</>) : '아직 안 했어요'}
-          </dd>
-        </div>
-      </dl>
-    </section>
+    <li className={className}>
+      <Link to={to} className={css.item} viewTransition>
+        <span className={css.itemTitle}>{title}</span>
+        {meta !== undefined && meta !== null && <span className={css.itemMeta}>{meta}</span>}
+        <CaretRight size={18} weight="bold" aria-hidden className={css.chev} />
+      </Link>
+    </li>
+  );
+}
+
+/** Who: the initial in a violet circle, the name, two short tags. The whole row opens the profile. */
+function Who() {
+  const p = useProfile((s) => s);
+  const name = p.label?.trim() || '나';
+  const initial = name[0] ?? '나';
+  const tags = profileTags(p);
+  return (
+    <Link to={p.onboarded ? '/me/profile' : '/welcome'} className={css.who} aria-label={p.onboarded ? `${name}, 듣기 프로필 고치기` : '내 듣기 프로필 3분 만들기'}>
+      <span className={css.avatar} aria-hidden>{initial}</span>
+      <span className={css.whoText}>
+        <b className={css.name}>{name}</b>
+        {p.onboarded ? (
+          tags.length > 0 && <span className={css.tags}>{tags.map((t) => <span key={t}>{t}</span>)}</span>
+        ) : (
+          <span className={css.make}>내 듣기 프로필 3분 만들기</span>
+        )}
+      </span>
+      <CaretRight size={18} weight="bold" aria-hidden className={css.whoChev} />
+    </Link>
   );
 }
 
 export function MeHome() {
   const calm = useCalm();
   const p = useProfile((s) => s);
-  const settings = useSettings((s) => s);
+  const sessions = usePractice((s) => s.sessions);
+  const notes = useEarNotes((s) => s.notes);
   const me = useMe((s) => s);
   const voices = useVoiceSessions();
   const { signedIn, learnerId } = useAuth();
   const sync = useSyncStatus();
   sharingStore.use((s) => s.counts); // re-render when 연결 refreshes the counts
   const links = linkCountsFor(learnerId);
+
+  const { mastery, t } = useMemo(() => ({ mastery: phonemeMastery(sessions), t: totals(sessions) }), [sessions]);
+  const stateOf = (id: string): State => mastery[id]?.state ?? 'new';
+  const count = { familiar: 0, practicing: 0, new: 0 };
+  for (const ph of PHONEMES) count[stateOf(ph.id)]++;
+  const total = PHONEMES.length;
+  // the map panel reads like the meter: familiar first, then practising, then the rest, low sounds first in each
+  const tiles = [...PHONEMES].sort((a, b) => ORDER[stateOf(a.id)] - ORDER[stateOf(b.id)] || a.hz - b.hz);
+  const firstPct = pctOf(t.firstCorrect, t.items);
+
+  // real values only: what this device knows
+  const band = p.onboarded ? (p.band ?? estimateBand(p)) : null;
+  const checkDays = p.check.doneAt ? daysSince(p.check.doneAt) : null;
+  const checkValue = checkDays === null ? '아직 안 했어요' : checkDays >= CHECK_CYCLE ? '다시 해 볼 때' : checkDays === 0 ? '오늘' : `${checkDays}일 전`;
+  const voiceValue = voices.length ? `${voices.length}명` : me.invites.length ? `초대 ${me.invites.length}명` : '아직 없음';
   // what the last visit to 연결 saw; nothing until this device has asked the server (never a guessed '없음')
   const linkValue = !signedIn ? '로그인 필요' : !links ? undefined : links.pending ? `요청 ${links.pending}건` : links.active ? `${links.active}명과 연결` : '연결 없음';
-  const checkDays = p.check.doneAt ? daysSince(p.check.doneAt) : null;
+  const syncValue = !signedIn ? '이 기기에만' : sync.pending ? `${sync.pending}개 대기` : '백업됨';
   const kb = (localBytes() / 1024).toFixed(1);
-  const settingWords = [
-    `글자 ${Math.round(settings.textScale * 100)}%`,
-    THEME_WORD[settings.theme],
-    settings.simple && '필요한 것만',
-    settings.contrast === 'high' && '고대비',
-    settings.bigButtons && '큰 버튼',
-  ].filter(Boolean).join(' · ');
 
-  // real values only: what this device knows, measured
-  const checkValue = checkDays === null ? '아직 안 했어요' : (
-    <>
-      <TickMeter value={Math.min(checkDays, CHECK_CYCLE)} total={CHECK_CYCLE} size="sm" label={`지난 소리 체크 뒤 ${checkDays}일 지났어요. ${CHECK_CYCLE}일마다 권해요`} />
-      <span className="mono" aria-hidden>{checkDays >= CHECK_CYCLE ? '다시 할 때' : `${CHECK_CYCLE - checkDays}일 뒤`}</span>
-    </>
-  );
-  const firstVoice = voices[0];
-  const voiceValue = firstVoice ? (
-    <>
-      <TickMeter value={firstVoice.takes.length} total={20} size="sm" label={`${firstVoice.who}: 문장 20개 중 ${firstVoice.takes.length}개 녹음`} />
-      <span className="mono" aria-hidden>{firstVoice.takes.length}/20</span>
-    </>
-  ) : me.invites.length ? `초대 ${me.invites.length}명 · 녹음 전` : '아직 없어요';
+  const grow = (pct: number, delay: number) =>
+    calm ? { style: { width: `${pct}%` } } : { initial: { width: 0 }, animate: { width: `${pct}%` }, transition: { delay, duration: 0.7, ease: EASE_OUT } };
 
   return (
-    <div className={m.page}>
-      <PageHead
-        title="나"
-        lead={[p.label, '베타 · 모든 기능 무료'].filter(Boolean).join(' · ')}
-      />
+    <div className={css.page}>
+      <h1 className="visually-hidden">나</h1>
+      <div className={css.grid}>
+        <div className={css.main}>
+          <motion.div {...enter(0, calm)}><Who /></motion.div>
 
-      <div className={`${m.cols} ${m.colsWide}`}>
-        <motion.div {...enter(1, calm)}><ProfileCard /></motion.div>
+          <motion.section className={css.big} aria-labelledby="me-big" {...enter(1, calm)}>
+            <h2 id="me-big" className={css.bigLabel}>익숙해진 소리</h2>
+            <p className={css.num}>
+              <span aria-hidden>{count.familiar}<small>/ {total}</small></span>
+              <span className="visually-hidden">{total}개 중 {count.familiar}개</span>
+            </p>
+            <div className={css.meter} aria-hidden>
+              {count.familiar > 0 && <motion.b {...grow((count.familiar / total) * 100, 0.15)} />}
+              {count.practicing > 0 && <motion.b data-s="practicing" {...grow((count.practicing / total) * 100, 0.3)} />}
+            </div>
+            <ul className={css.legend}>
+              <li><i data-s="familiar" aria-hidden />익숙해짐 <span className="num">{count.familiar}</span></li>
+              <li><i data-s="practicing" aria-hidden />연습 중 <span className="num">{count.practicing}</span></li>
+              <li><i data-s="new" aria-hidden />아직 <span className="num">{count.new}</span></li>
+            </ul>
+            {sessions.length === 0 && <p className={css.hint}>듣기 연습을 마치면 들은 소리부터 채워져요.</p>}
+          </motion.section>
 
-        <div className={m.stack}>
-          <motion.section className={m.section} aria-labelledby="grp-0" {...enter(2, calm)}>
-            <h2 id="grp-0" className={css.groupTitle}>연습과 사람</h2>
-            <Rows>
-              <Row to="/check/0" tone="peach" icon={<img src="/f3d/ear.webp" alt="" width={30} height={30} />} title="소리 체크 다시 하기" description="청력검사가 아니에요. 연습 시작점을 다시 찾아요." value={checkValue} />
-              <Row to="/me/family" tone="mint" icon={<img src="/f3d/mic.webp" alt="" width={30} height={30} />} title="가족 목소리" description="가족이 읽어 준 문장으로 연습해요" value={voiceValue} />
-              <Row to="/me/links" tone="sky" icon={<img src="/f3d/teacher.webp" alt="" width={30} height={30} />} title="선생님·보호자 연결" description="숙제를 받고, 내가 허락한 기록만 함께 봐요" value={linkValue} />
-            </Rows>
-          </motion.section>
-          <motion.section className={m.section} aria-labelledby="grp-1" {...enter(3, calm)}>
-            <h2 id="grp-1" className={css.groupTitle}>앱</h2>
-            <Rows>
-              <Row to="/me/settings" tone="lavender" icon={<img src="/f3d/gear.webp" alt="" width={30} height={30} />} title="보기 설정" description="글자 크기, 테마, 고대비, 움직임, 진동" value={settingWords} />
-              <Row to="/me/plan" tone="lemon" icon={<img src="/f3d/credit-card.webp" alt="" width={30} height={30} />} title="플랜" description="베타 동안 모든 기능이 무료예요" value="베타 · 무료" />
-              <Row
-                to="/me/account" tone="sky" icon={<img src="/f3d/cloud.webp" alt="" width={30} height={30} />} title="계정과 백업"
-                description={signedIn ? '기기를 바꿔도 이어서 해요' : '계정 없이도 모든 연습을 할 수 있어요'}
-                value={!signedIn ? '이 기기에만' : sync.pending ? <><span className="mono">{sync.pending}</span>개 대기</> : '백업됨'}
-              />
-              <Row to="/me/privacy" tone="peach" icon={<img src="/f3d/card-box.webp" alt="" width={30} height={30} />} title="내 데이터" description="동의, 내려받기, 모두 지우기" value={<>이 기기 <span className="mono">{kb}KB</span></>} />
-              <Row to="/me/licenses" tone="mint" icon={<img src="/f3d/scroll.webp" alt="" width={30} height={30} />} title="오픈소스 고지" description="글꼴·아이콘·라이브러리의 라이선스" />
-            </Rows>
-          </motion.section>
+          <motion.dl className={css.stats} {...enter(2, calm)}>
+            <div><dt>연습한 날</dt><dd><span className="num">{t.days}</span><small>일</small></dd></div>
+            <div><dt>연습 시간</dt><dd><span className="num">{t.minutes}</span><small>분</small></dd></div>
+            <div><dt>첫 시도 정답</dt><dd>{firstPct === null ? <span className={css.none}>아직</span> : <><span className="num">{firstPct}</span><small>%</small></>}</dd></div>
+          </motion.dl>
+
+          <motion.ul className={css.list} aria-label="내 기록" {...enter(3, calm)}>
+            <Item to="/records/map" title="내 소리 지도" className={css.mapItem} />
+            <Item to="/records/report" title="병원에 보여 줄 보고서" />
+            <Item to="/me/family" title="가족 목소리로 연습" meta={voiceValue} />
+            <Item to="/records/notes" title="내 귀 노트" meta={notes.length ? `${notes.length}개` : '아직 없음'} />
+            <Item to="/records" title="연습 기록" meta={sessions.length ? `${sessions.length}번` : undefined} />
+            <Item to="/me/settings" title="설정" />
+          </motion.ul>
+
+          <motion.ul className={`${css.list} ${css.quiet}`} aria-label="계정과 앱" {...enter(4, calm)}>
+            {band !== null && <Item to="/me/profile" title="연습 시작점" meta={BAND_NAME[band]} />}
+            <Item to="/check/0" title="소리 체크 다시 하기" meta={checkValue} />
+            <Item to="/me/links" title="선생님·보호자 연결" meta={linkValue} />
+            <Item to="/me/account" title="계정과 백업" meta={syncValue} />
+            <Item to="/me/plan" title="플랜" meta="베타 동안 무료" />
+            <Item to="/me/privacy" title="내 데이터" meta={<>이 기기 <span className="num">{kb}KB</span></>} />
+            <Item to="/me/licenses" title="오픈소스 고지" />
+          </motion.ul>
         </div>
+
+        <motion.section className={css.map} aria-labelledby="me-map" {...enter(2, calm)}>
+          <div className={css.mapHead}>
+            <h2 id="me-map">내 소리 지도</h2>
+            <span>소리를 누르면 자세히 봐요</span>
+          </div>
+          <ul className={css.tiles}>
+            {tiles.map((ph) => {
+              const s = stateOf(ph.id);
+              return (
+                <li key={ph.id}>
+                  <Link to={`/records/map?s=${ph.id}`} className={css.tile} data-s={s} aria-label={`${ph.label}, ${STATE_WORD[s]}`} viewTransition>
+                    {ph.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <ul className={css.legend} aria-hidden>
+            <li><i data-s="familiar" />익숙해짐</li>
+            <li><i data-s="practicing" data-ring />연습 중</li>
+            <li><i data-s="tile" />아직</li>
+          </ul>
+        </motion.section>
       </div>
     </div>
   );

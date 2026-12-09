@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
 import { m as motion } from 'motion/react';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { SoundMap } from '../../components/SoundMap';
@@ -30,7 +30,16 @@ export function RecordsMap() {
   const rec = useRecords();
   const profile = useProfile((p) => p);
   const line = hearingLine(profile.audiogram);
-  const [sel, setSel] = useState<string | null>(null);
+  // ?s=<id>: a sound tapped on 나's map opens here already selected
+  const [q] = useSearchParams();
+  const asked = q.get('s');
+  const [sel, setSel] = useState<string | null>(() => (asked && PHONEMES.some((p) => p.id === asked) ? asked : null));
+  const detailRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // phones and tablets put the detail under the map: bring it up; wide screens already show it beside the map
+    const el = detailRef.current;
+    if (sel && sel === asked && el && el.getBoundingClientRect().top > window.innerHeight * 0.6) el.scrollIntoView({ block: 'start' });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [band, setBand] = useState<BandF>('all');
   const [state, setState] = useState<StateF>('all');
   const [audio, setAudio] = useState(true);
@@ -50,7 +59,7 @@ export function RecordsMap() {
   return (
     <div className={page.page}>
       <PageHead
-        back={{ to: '/records', label: '기록' }}
+        back={{ to: '/me', label: '나' }}
         title="소리 지도 자세히"
         lead="말소리를 높낮이(가로)와 크기(세로)에 놓았어요. 점의 모양이 내 연습 상태예요."
         ledger={heard ? <>들은 소리 <b>{heard}</b>/{PHONEMES.length} · 익숙해요 <b>{rec.totals.familiar}</b> · 최근 <b>{weeks}</b>주</> : undefined}
@@ -94,7 +103,7 @@ export function RecordsMap() {
             {line && audio && <p className={page.note}>빗금은 입력한 청력 곡선보다 작은 소리, 즉 <b>들리기 어려울 수 있는 영역</b>이에요. 청력검사 결과를 대신하지 않아요.</p>}
           </div>
           <aside className={css.mapAside}>
-            <div className={`${css.detailCard} sq`}>
+            <div className={`${css.detailCard} sq`} ref={detailRef}>
               <PhonemeDetail id={sel} rec={rec} onClose={() => setSel(null)} onPick={setSel} />
             </div>
           </aside>

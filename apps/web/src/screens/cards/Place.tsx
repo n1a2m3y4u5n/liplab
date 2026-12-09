@@ -33,7 +33,7 @@ export function Place() {
   return (
     <div className={css.page}>
       <PageHead
-        back={{ to: '/cards', label: '카드' }}
+        back={{ to: '/cards', label: '대화' }}
         title="자리 고르기"
         lead="가는 곳에 맞춰 준비하고, 앉을 자리 두세 곳의 소음을 휴대폰으로 비교해요."
       />

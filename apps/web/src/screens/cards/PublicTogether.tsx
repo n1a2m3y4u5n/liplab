@@ -1,6 +1,5 @@
 import { useParams } from 'react-router';
 import { m as motion } from 'motion/react';
-import { Doka } from '../../components/Doka';
 import { Logo } from '../../components/Logo';
 import { EASE_OUT, useCalm } from '../../components/ui/useCalm';
 import { togetherTitle, useTogether } from '../../components/cards/useTogether';
@@ -19,7 +18,6 @@ export function PublicTogether() {
   if (!ok) {
     return (
       <main className={css.missing}>
-        <Doka state="retry" size={96} />
         <h1>이 링크는 열 수 없어요</h1>
         <p>보낸 사람이 새 링크로 바꿨을 수 있어요. 보낸 분께 새 링크를 부탁해 주세요.</p>
       </main>

@@ -25,6 +25,15 @@ export const CC_LOOK: LookProfile = {
   hair: /Hair|Brow|Lash/i,
 };
 
+/** 메타휴먼 굽기 GLB(build_glb.py)의 재질 이름. 이·혀·잇몸은 한 메시(MH_Teeth)에 들어 있다. */
+export const MH_LOOK: LookProfile = {
+  skin: /^MH_Skin_/,
+  teeth: /^MH_Teeth$/,
+  mouthInside: /^MH_Saliva$/,
+  eyeWet: /^MH_Eye(Shell|Edge)$/,
+  hair: /^MH_Eyelash$/,
+};
+
 /** 스킨 셰이더가 받는 값. 화면 쪽에서 실시간으로 바꿀 수 있게 공유한다. */
 export const skinUniforms = {
   skinScatter: { value: new THREE.Vector3(0.48, 0.2, 0.12) }, // 채널별 감싸기 폭: 빨강이 그림자 너머로 가장 멀리 번진다

@@ -294,14 +294,12 @@ function SessionRun() {
         <section className={css.stage}>
           <div className={css.prompt}>
             {item.retest && <span className={css.badge}><ArrowClockwise size={16} weight="bold" aria-hidden />다시 들어 봐요 · 소리만</span>}
-            <h1>들리는 소리를 골라 주세요</h1>
+            <p className={css.ask}>잘 듣고 고르세요</p>
+            <h1>어느 소리였어요?</h1>
           </div>
 
-          <div className={`${css.pad} sq`} data-playing={playing || undefined}>
-            <div className={css.waveWrap}>
-              <Waveform env={s.phase === 'ready' && plays === 0 ? null : clip?.env ?? null} noise={noisyNow && clip === mixed ? mixed?.floor : null} playback={pb} band={band} height={84} label={noisyNow ? '지금 들은 소리의 모양. 빗금은 함께 깔린 잡음이에요' : '지금 들은 소리의 모양'} />
-            </div>
-            <div className={css.padControls}>
+          <div className={css.pad} data-playing={playing || undefined}>
+            <div className={css.playSpot}>
               <motion.button
                 type="button"
                 className={css.play}
@@ -311,9 +309,14 @@ function SessionRun() {
                 transition={{ type: 'spring', stiffness: 520, damping: 38 }}
                 aria-label={plays === 0 ? '소리 듣기' : '다시 듣기'}
               >
-                {plays === 0 ? <Play size={30} weight="fill" /> : <ArrowClockwise size={28} weight="bold" />}
-                <span>{!clip ? '준비 중' : plays === 0 ? '소리 듣기' : '다시 듣기'}</span>
+                {plays === 0 ? <Play size={54} weight="fill" /> : <ArrowClockwise size={50} weight="bold" />}
               </motion.button>
+              <p className={css.playCap} aria-hidden>{!clip ? '소리 준비 중' : plays === 0 ? '눌러서 들어요' : '한 번 더 듣기'}</p>
+            </div>
+            <div className={css.waveWrap}>
+              <Waveform env={s.phase === 'ready' && plays === 0 ? null : clip?.env ?? null} noise={noisyNow && clip === mixed ? mixed?.floor : null} playback={pb} band={band} height={84} label={noisyNow ? '지금 들은 소리의 모양. 빗금은 함께 깔린 잡음이에요' : '지금 들은 소리의 모양'} />
+            </div>
+            <div className={css.padControls}>
               <div className={css.rate} role="radiogroup" aria-label="빠르기">
                 {([1, 0.8] as const).map((r) => (
                   <button key={r} type="button" role="radio" aria-checked={rate === r} onClick={() => setRate(r)}>

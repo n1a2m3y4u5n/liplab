@@ -6,7 +6,6 @@ import { ChoiceList } from '../../components/ui/ChoiceList';
 import { Confirm } from '../../components/ui/Confirm';
 import { PageHead } from '../../components/ui/PageHead';
 import { Toggle } from '../../components/ui/Toggle';
-import { Doka } from '../../components/Doka';
 import { SITUATION_ICON } from '../../components/cards/meta';
 import { useFit } from '../../components/cards/useFit';
 import { useCalm } from '../../components/ui/useCalm';
@@ -90,8 +89,7 @@ export function CardEditor() {
   if (id && !existing) {
     return (
       <div className={css.page}>
-        <PageHead back={{ to: '/cards', label: '카드' }} title="이 카드를 찾지 못했어요" lead="지웠거나 다른 기기에서 만든 카드일 수 있어요." />
-        <Doka state="retry" size={88} />
+        <PageHead back={{ to: '/cards/all', label: '모든 카드' }} title="이 카드를 찾지 못했어요" lead="지웠거나 다른 기기에서 만든 카드일 수 있어요." />
       </div>
     );
   }
@@ -104,13 +102,13 @@ export function CardEditor() {
       return;
     }
     const saved = cardActions.save({ id: existing?.id, text: t, note: note.trim() || null, situation, pinned });
-    nav('/cards', { state: { saved }, viewTransition: true });
+    nav('/cards/all', { state: { saved }, viewTransition: true });
   };
 
   return (
     <div className={css.page}>
       <PageHead
-        back={{ to: '/cards', label: '카드' }}
+        back={isNew ? { to: '/cards', label: '대화' } : { to: '/cards/all', label: '모든 카드' }}
         title={isNew ? '새 카드 만들기' : '카드 고치기'}
         lead={isNew ? '내 상황에 맞는 말을 적어요. 짧을수록 더 크게 보여요.' : existing?.custom ? '내가 만든 카드예요.' : '기본 카드도 내 말투로 고칠 수 있어요.'}
       />
@@ -185,7 +183,7 @@ export function CardEditor() {
 
           <div className={css.actions}>
             <Button type="submit" variant="primary">{isNew ? '카드 저장하기' : '고친 내용 저장하기'}</Button>
-            <Link to="/cards" className={css.cancel}>저장하지 않고 나가기</Link>
+            <Link to={isNew ? '/cards' : '/cards/all'} className={css.cancel}>저장하지 않고 나가기</Link>
           </div>
 
           {!isNew && existing && (
@@ -198,7 +196,7 @@ export function CardEditor() {
                 <Confirm
                   label="카드 지우기 확인"
                   confirmLabel="지우기"
-                  onConfirm={() => { cardActions.remove(existing.id); nav('/cards', { replace: true }); }}
+                  onConfirm={() => { cardActions.remove(existing.id); nav('/cards/all', { replace: true }); }}
                   onCancel={() => setConfirmDelete(false)}
                 >
                   <p><b>‘{existing.text}’</b> 카드를 지울까요?{existing.custom ? ' 지우면 되돌릴 수 없어요.' : ' 기본 카드는 고치기 모드에서 다시 받을 수 있어요.'}</p>

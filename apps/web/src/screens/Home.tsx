@@ -1,194 +1,188 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { m as motion } from 'motion/react';
-import { ArrowRight, CaretRight, ChatCircleText, Handshake, Info, NotePencil } from '../components/icons/lite';
-import { SoundMap } from '../components/SoundMap';
+import { ArrowRight, ChatCircleText, Handshake, Info, NotePencil } from '../components/icons/lite';
+import { Logo } from '../components/Logo';
 import { useCalm } from '../components/ui/useCalm';
 import { Row, Rows } from '../components/ui/Row';
-import { TickMeter } from '../components/ui/TickMeter';
 import { PHONEMES } from '../data/phonemes';
 import { keepGroups } from '../lib/text';
-import { SEGMENT_LABEL, todayPlan, type Plan, type Segment } from '../session/plan';
+import { lipsPhoto } from '../lips/photos';
+import { todayPlan, type Plan } from '../session/plan';
 import { useAuth } from '../state/auth';
-import { useCards } from '../state/cards';
 import { homeworkFor, refreshHomework, showOnHome, useHomework } from '../state/homework';
-import { dayLabel, listeningOnly, phonemeMastery, startOfDay, summarize, thisWeek, usePractice, type SessionLog } from '../state/practice';
-import { hearingLine, useProfile } from '../state/profile';
+import { listeningOnly, phonemeMastery, thisWeek, usePractice, type SessionLog } from '../state/practice';
+import { useProfile } from '../state/profile';
 import { SITUATIONS, dueInfo, lastFor, suggestedSituation, useRealLife } from '../state/reallife';
 import css from './Home.module.css';
 
 const WEEKLY_GOAL = 3; // 02-learning-design §5: three short days a week is enough
 // '선생님 숙제' loads on demand: most learners have none, and Home is in the entry chunk
 const HomeHomework = lazy(async () => ({ default: (await import('./HomeHomework')).HomeHomework }));
-const ON_MAP = new Set(PHONEMES.map((p) => p.label));
-const TENSE: Record<string, string> = { ㄲ: 'ㄱ', ㄸ: 'ㄷ', ㅃ: 'ㅂ', ㅆ: 'ㅅ', ㅉ: 'ㅈ' };
-/** focus labels that have a spot on the sound map (tense consonants sit at their plain partner) */
-const mapFocus = (focus: string) => [...new Set(focus.split('·').map((l) => TENSE[l] ?? l))].filter((l) => ON_MAP.has(l));
 
 function useEnter() {
   const calm = useCalm();
   return (i: number) =>
     calm
       ? {}
-      : { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.04 * i, duration: 0.5, ease: [0.22, 1, 0.36, 1] as const } };
+      : { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.05 * i, duration: 0.5, ease: [0.22, 1, 0.36, 1] as const } };
 }
+type Enter = ReturnType<typeof useEnter>;
 
-const SEGMENTS: Segment[] = ['warm', 'core', 'review', 'close'];
+/** 오늘 배울 글자: 'ㅅ·ㅈ·ㅊ' → ['ㅅ','ㅈ','ㅊ'] (음절 수 같은 글자 아닌 초점은 비운다) */
+const jamoOf = (focus: string) => focus.split('·').map((s) => s.trim()).filter((s) => s.length === 1);
 
-/** Today's make-up as one rounded bar with the parts named underneath (minutes and items sit on the hero). */
-function PlanBar({ plan }: { plan: Plan }) {
-  const segs = SEGMENTS.filter((k) => plan.counts[k] > 0);
+const CalendarCheck = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <rect x="3.5" y="5" width="17" height="15" rx="3" />
+    <path d="M8 3v4M16 3v4M8.5 13l2.5 2.5 4.5-5" />
+  </svg>
+);
+
+/**
+ * 오늘 볼 입모양: 실사 얼굴 렌더. 지금은 개발용 렌더만 있어서(lips/photos.ts) 배포 빌드에서는 사진 대신
+ * 오늘의 글자를 크게 보여 준다. 사진을 못 불러와도 같은 자리로 돌아간다.
+ */
+function TodayVisual({ jamo }: { jamo: string[] }) {
+  const src = lipsPhoto('hero');
+  const [failed, setFailed] = useState(false);
+  if (src && !failed) {
+    return (
+      <figure className={css.photo}>
+        <img src={src} alt="" onError={() => setFailed(true)} decoding="async" />
+        <figcaption>소리와 입모양을 같이 봐요</figcaption>
+      </figure>
+    );
+  }
+  if (!jamo.length) return null;
   return (
-    <div className={css.plan}>
-      <div className={css.planBar} aria-hidden>
-        {segs.map((k) => <i key={k} data-k={k} style={{ flexGrow: plan.counts[k] }} />)}
-      </div>
-      <ol className={css.planLegend} aria-label={`오늘 연습 구성, 모두 ${plan.items}문항`}>
-        {segs.map((k) => (
-          <li key={k} data-k={k}><i aria-hidden />{SEGMENT_LABEL[k]} <span className="num">{plan.counts[k]}</span></li>
-        ))}
-      </ol>
+    <div className={css.bigJamo} aria-hidden>
+      {jamo.map((j) => <b key={j}>{j}</b>)}
     </div>
   );
 }
 
+const startOfDay = (t: number) => new Date(t).setHours(0, 0, 0, 0);
+
 /**
- * After the first session the greeting says where things stand, as facts and never as pressure (critique r2 P2):
- * the card title and the frequency strip already name today's sounds.
+ * 첫 연습 뒤의 인사: 지금 어디쯤인지 사실만, 재촉 없이(critique r2 P2). 제목과 글자 칸이 오늘 소리를 이미 말한다.
  */
-function Hello({ f, sessions }: { f: string; sessions: SessionLog[] }) {
+function hello(f: string, sessions: SessionLog[]): string {
   const now = Date.now();
   const last = Math.max(...listeningOnly(sessions).map((s) => s.startedAt));
   const gap = Math.round((startOfDay(now) - startOfDay(last)) / 86_400_000);
-  if (gap <= 0) return <><em>{f}</em>, 오늘 한 번 더 해요</>;
+  if (gap <= 0) return `${f}, 오늘 한 번 더 해요`;
   if (gap === 1) {
     const nth = thisWeek(sessions, now).filter((d) => !d.today && (d.minutes ?? 0) > 0).length + 1;
-    return nth === 1 ? <>어제에 이어 <em>{f}</em>, 이번 주 첫날이에요</> : <>어제에 이어 <em>{f}</em>, 이번 주 <span className="num">{nth}</span>일째예요</>;
+    return nth === 1 ? `어제에 이어 ${f}, 이번 주 첫날이에요` : `어제에 이어 ${f}, 이번 주 ${nth}일째예요`;
   }
-  return <><span className="num">{gap}</span>일 만에 <em>{f}</em> 이어서 해요</>;
+  return `${gap}일 만에 ${f} 이어서 해요`;
 }
 
-/** v3 hero (decision 0013): purple card with DOKA, today's title, two pills and one white start button; the why and the
- *  make-up sit on a white card tucked under it. One section, so the whole of today reads as one thing. */
-function TodayCard({ plan, enter }: { plan: Plan; enter: ReturnType<typeof useEnter> }) {
-  const label = plan.first ? '첫 연습' : '오늘 연습';
-  return (
-    <motion.section className={css.today} aria-labelledby="today-title" {...enter(1)}>
-      <div className={css.hero}>
-        <p className={css.tag}>{plan.first ? '첫 연습' : '오늘의 연습'}</p>
-        <h2 id="today-title" className={css.heroTitle}>{keepGroups(plan.step.title)}</h2>
-        <ul className={css.pills}>
-          <li><span><span className="num">{plan.minutes}</span>분</span></li>
-          <li><span><span className="num">{plan.items}</span>문항</span></li>
-        </ul>
-        <Link to="/session/today" className={css.go} viewTransition>
-          <span>{label} <span className="num">{plan.minutes}</span>분 시작</span>
-          <ArrowRight size={18} weight="bold" aria-hidden />
-        </Link>
-      </div>
-      <div className={css.detail}>
-        <p className={css.where}>{plan.step.where}</p>
-        {plan.why && <p className={css.why}>{plan.why}</p>}
-        <PlanBar plan={plan} />
-        {plan.hearing && (
-          <p className={css.hearingNote}><Info size={18} weight="fill" aria-hidden /><span>{plan.hearing.note}</span></p>
-        )}
-      </div>
-    </motion.section>
-  );
-}
-
-/** Band 0 (eyes first): the visual tools lead; listening stays one tap away. */
-function EyesFirstCard({ enter }: { enter: ReturnType<typeof useEnter> }) {
-  const tools = [
-    { icon: <Handshake size={22} weight="fill" aria-hidden />, tone: 'purple' as const, t: '함께', d: '‘나와 대화하는 법’ 카드 보내기', to: '/cards/together' },
-    { icon: <ChatCircleText size={22} weight="fill" aria-hidden />, tone: 'blue' as const, t: '대화 준비', d: '병원·은행에서 오갈 말 미리 보기', to: '/practice' },
-  ];
-  return (
-    <motion.section className={`${css.eyes} card`} aria-labelledby="today-title" {...enter(1)}>
-      <h2 id="today-title" className={css.eyesTitle}>오늘 쓸 도구</h2>
-      <Rows framed={false}>
-        {tools.map((x) => <Row key={x.t} to={x.to} icon={x.icon} tone={x.tone} title={x.t} description={x.d} />)}
-      </Rows>
-      <Link to="/session/today" className={css.alt}>듣기 연습도 5분 해 볼게요</Link>
-    </motion.section>
-  );
-}
-
-const Check = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <path d="m5 12.5 4.5 4.5L19 7.5" />
-  </svg>
-);
-
-/** This week as seven circles: a done day is a filled purple check, today is a ring (approved comp). */
-function Week({ days, enter }: { days: ReturnType<typeof thisWeek>; enter: ReturnType<typeof useEnter> }) {
+/** 이번 주 일곱 날: 한 날은 보라 동그라미, 오늘은 고리 */
+function Week({ days }: { days: ReturnType<typeof thisWeek> }) {
   const done = days.filter((d) => (d.minutes ?? 0) > 0).length;
   return (
-    <motion.section className={`${css.block} card`} aria-labelledby="week-title" {...enter(2)}>
-      <div className={css.blockHead}>
-        <h3 id="week-title">이번 주</h3>
-        <span className={css.meta}>목표 주 {WEEKLY_GOAL}일 중 <b className="num">{done}일</b></span>
+    <section className={css.week} aria-labelledby="week-title">
+      <div className={css.weekHead}>
+        <h2 id="week-title" className={css.label}>이번 주</h2>
+        <span className={css.goal}>목표 주 {WEEKLY_GOAL}일 중 <b className="num">{done}일</b></span>
       </div>
-      <ol className={css.week}>
+      <ol className={css.dots}>
         {days.map((d) => {
           const state = d.minutes === null ? 'future' : d.minutes > 0 ? 'done' : 'rest';
           return (
             <li key={d.label} data-state={state} data-today={d.today || undefined}>
-              <span className={css.dot} aria-hidden>{d.minutes ? <Check /> : null}</span>
-              <span className={css.dayLabel}>{d.label}<span className="visually-hidden">{d.minutes ? ` ${d.minutes}분 연습` : d.minutes === 0 && !d.today ? ' 쉼' : d.before ? ' 시작 전' : ' 아직'}{d.today ? ', 오늘' : ''}</span></span>
+              <span aria-hidden>{d.label}</span>
+              <span className="visually-hidden">{d.label}요일{d.minutes ? ` ${d.minutes}분 연습` : d.minutes === 0 && !d.today ? ' 쉼' : d.before ? ' 시작 전' : ' 아직'}{d.today ? ', 오늘' : ''}</span>
             </li>
           );
         })}
       </ol>
-    </motion.section>
+    </section>
   );
 }
 
-/** 골라서 연습하기: the four kinds of practice as pastel tiles with a 3D icon (Fluent Emoji 3D, MIT: public/f3d). */
-const KINDS = [
-  { to: '/practice', t: '듣기', d: '소리 구별', tone: 'sky', icon: 'ear-aid' },
-  { to: '/practice/lips', t: '입모양', d: '보고 맞히기', tone: 'peach', icon: 'mouth' },
-  { to: '/practice/speak', t: '말하기', d: '따라 말하기', tone: 'mint', icon: 'mic' },
-  { to: '/practice/situations', t: '대화 준비', d: '상황별 표현', tone: 'lemon', icon: 'balloon' },
-] as const;
-
-function Kinds({ enter }: { enter: ReturnType<typeof useEnter> }) {
+/** 익숙해진 소리 N/전체: 나 화면의 큰 숫자를 작게 */
+function Familiar() {
+  const sessions = usePractice((s) => s.sessions);
+  const m = phonemeMastery(sessions);
+  const total = PHONEMES.length;
+  const fam = PHONEMES.filter((p) => m[p.id]?.state === 'familiar').length;
+  const prac = PHONEMES.filter((p) => m[p.id]?.state === 'practicing').length;
   return (
-    <motion.section className={css.kinds} aria-labelledby="kinds-title" {...enter(3)}>
-      <h3 id="kinds-title" className={css.secTitle}>골라서 연습하기</h3>
-      <ul className={css.tiles}>
-        {KINDS.map((k) => (
-          <li key={k.to}>
-            <Link to={k.to} className={css.tile} data-tone={k.tone} viewTransition>
-              <b>{k.t}</b>
-              <small>{k.d}</small>
-              <img src={`/f3d/${k.icon}.webp`} alt="" width={76} height={76} loading="lazy" decoding="async" />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </motion.section>
+    <Link to="/me" className={css.familiar}>
+      <h2 className={css.label}>익숙해진 소리</h2>
+      <p className={css.num}><span className="num">{fam}</span><small>/ {total}</small></p>
+      <span className={css.meter} aria-hidden>
+        <i style={{ width: `${(fam / total) * 100}%` }} />
+        <i data-p style={{ width: `${(prac / total) * 100}%` }} />
+      </span>
+      <span className="visually-hidden">, 연습 중 {prac}개. 나 화면에서 자세히 보기</span>
+    </Link>
   );
 }
 
-function MapBlock({ sessions, focus, enter }: { sessions: SessionLog[]; focus: string[]; enter: ReturnType<typeof useEnter> }) {
-  const audiogram = useProfile((p) => p.audiogram);
-  const mastery = phonemeMastery(sessions);
+/** 오늘의 연습: 할 일 하나, 버튼 하나. 왼쪽 글, 오른쪽(휴대폰은 아래) 입모양 */
+function Today({ plan, label, sessions, enter }: { plan: Plan; label?: string; sessions: SessionLog[]; enter: Enter }) {
+  const jamo = jamoOf(plan.step.focus);
+  const f = keepGroups(plan.step.focus.replaceAll('·', ' · '));
+  const start = `${plan.first ? '첫 연습' : '오늘 연습'} ${plan.minutes}분 시작`;
   return (
-    <motion.section className={`${css.block} ${css.mapBlock} card`} aria-labelledby="map-title" {...enter(3)}>
-      <div className={css.blockHead}>
-        <h3 id="map-title">내 소리 지도</h3>
-        <Link to="/records/map" className={css.more}>자세히 <CaretRight size={16} weight="bold" aria-hidden /></Link>
-      </div>
-      <SoundMap mastery={mastery} audiogram={hearingLine(audiogram)} focus={focus} interactive="wide" />
-      {sessions.length === 0 && <p className={css.mapEmpty}>연습한 소리부터 점이 채워져요. 아직은 모든 점이 비어 있어요.</p>}
-    </motion.section>
+    <section className={css.today} aria-labelledby="today-title">
+      <motion.div className={css.copy} {...enter(1)}>
+        <p className={css.sub}>{plan.first ? `${label ? `${label}님, ` : ''}첫 연습이에요` : hello(f, sessions)}</p>
+        <h1 id="today-title" className={css.title}>
+          {plan.first ? <>첫 연습은 {f}부터</> : keepGroups(plan.step.title)}
+        </h1>
+        {plan.first && <h2 className={css.stepName}>{keepGroups(plan.step.title)}</h2>}
+        {plan.step.where && <p className={css.where}>{plan.step.where}</p>}
+        {jamo.length > 0 && (
+          <ul className={css.jamo} aria-label={`오늘 연습할 소리 ${jamo.join(', ')}`}>
+            {jamo.map((j) => <li key={j}>{j}</li>)}
+          </ul>
+        )}
+        <ul className={css.chips}>
+          <li><span className="num">{plan.minutes}</span>분</li>
+          <li><span className="num">{plan.items}</span>문항</li>
+          {plan.counts.review > 0 && <li>섞인 복습&nbsp;<span className="num">{plan.counts.review}</span></li>}
+          {plan.noise && <li>잡음 조금</li>}
+        </ul>
+        <div className={css.goBar}>
+          <Link to="/session/today" className={css.go} viewTransition>
+            <span>{start}</span>
+            <ArrowRight size={20} weight="bold" aria-hidden />
+          </Link>
+        </div>
+      </motion.div>
+      <motion.div className={css.visual} {...enter(2)}>
+        <TodayVisual jamo={jamo} />
+      </motion.div>
+    </section>
+  );
+}
+
+/** 보는 도구부터(듣기 0단계): 함께 카드와 대화 준비가 먼저, 듣기는 한 번 더 누르면 */
+function EyesFirst({ label, enter }: { label?: string; enter: Enter }) {
+  return (
+    <section className={css.eyes} aria-labelledby="today-title">
+      <motion.div {...enter(1)}>
+        <p className={css.sub}>{label ? `${label}님, ` : ''}오늘 쓸 도구예요</p>
+        <h1 id="today-title" className={css.title}>오늘은 보이는 도구부터 써요</h1>
+      </motion.div>
+      <motion.div className={css.eyesRows} {...enter(2)}>
+        <Rows framed={false}>
+          <Row to="/cards/together" icon={<Handshake size={22} weight="fill" aria-hidden />} tone="purple" title="함께" description="‘나와 대화하는 법’ 카드 보내기" />
+          <Row to="/cards" icon={<ChatCircleText size={22} weight="fill" aria-hidden />} tone="blue" title="대화" description="상대에게 보여 줄 말, 병원과 은행에서 오갈 말" />
+        </Rows>
+        <Link to="/session/today" className={css.alt}>듣기 연습도 5분 해 볼게요</Link>
+      </motion.div>
+    </section>
   );
 }
 
 /** Open homework from a linked teacher or guardian (signed in only); the last known list shows while offline. */
-function HomeworkSlot({ enter }: { enter: ReturnType<typeof useEnter> }) {
+function HomeworkSlot({ enter }: { enter: Enter }) {
   const { signedIn, learnerId } = useAuth();
   const cache = useHomework((s) => s);
   useEffect(() => {
@@ -198,7 +192,7 @@ function HomeworkSlot({ enter }: { enter: ReturnType<typeof useEnter> }) {
   if (!open.length) return null;
   return (
     <Suspense fallback={null}>
-      <HomeHomework items={open} motionProps={enter(2)} />
+      <HomeHomework items={open} motionProps={enter(4)} />
     </Suspense>
   );
 }
@@ -210,7 +204,7 @@ function RealLifeRow() {
   if (!due) return null;
   const s = lastFor(entries)?.situation ?? suggestedSituation(goals);
   return (
-    <Rows>
+    <Rows framed={false}>
       <Row
         to="/reallife"
         icon={<NotePencil size={22} weight="fill" aria-hidden />}
@@ -222,87 +216,6 @@ function RealLifeRow() {
   );
 }
 
-/** `lead`: for eyes-first learners the cards are today's main tool, so they come big, right under the tools. */
-function CardShortcut({ enter, lead = false }: { enter: ReturnType<typeof useEnter>; lead?: boolean }) {
-  const cards = useCards((s) => s.cards);
-  const list = [...cards].sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.uses - a.uses).slice(0, 3);
-  if (!list.length) return null;
-  return (
-    <motion.section className={`${css.block} ${lead ? css.cardsLead : ''} card`} aria-labelledby="cards-title" {...enter(lead ? 2 : 5)}>
-      <div className={css.blockHead}>
-        <h3 id="cards-title">바로 보여 줄 카드</h3>
-        <Link to="/cards" className={css.more}>전체 <CaretRight size={16} weight="bold" aria-hidden /></Link>
-      </div>
-      <ul className={css.cardList}>
-        {list.map((c) => (
-          <li key={c.id}>
-            <Link to={`/cards/show/${c.id}?deck=${c.pinned ? 'pinned' : 'all'}`} className={css.chip}>
-              <span>{c.text}</span>
-              <ArrowRight size={16} aria-hidden />
-              <span className="visually-hidden">, 크게 보여 주기</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </motion.section>
-  );
-}
-
-/** Eyes first, no listening yet: the map is a promise, not an empty chart with a hearing line. */
-function MapLater({ enter }: { enter: ReturnType<typeof useEnter> }) {
-  return (
-    <motion.section className={`${css.block} card`} aria-labelledby="map-title" {...enter(3)}>
-      <div className={css.blockHead}><h3 id="map-title">내 소리 지도</h3></div>
-      <p className={css.mapLater}>
-        듣기 연습을 하면 여기에 소리 지도가 생겨요. <Link to="/session/today" className={css.more}>5분 해 보기 <CaretRight size={16} weight="bold" aria-hidden /></Link>
-      </p>
-    </motion.section>
-  );
-}
-
-function Recent({ sessions, enter }: { sessions: SessionLog[]; enter: ReturnType<typeof useEnter> }) {
-  const now = Date.now();
-  const rows = [...sessions].sort((a, b) => b.endedAt - a.endedAt).slice(0, 4);
-  return (
-    <motion.section className={`${css.block} card`} aria-labelledby="recent-title" {...enter(4)}>
-      <div className={css.blockHead}>
-        <h3 id="recent-title">최근 연습</h3>
-        {rows.length > 0 && <Link to="/records" className={css.more}>기록 <CaretRight size={16} weight="bold" aria-hidden /></Link>}
-      </div>
-      {rows.length === 0 ? (
-        <div className={css.empty}>
-          <p>첫 연습을 마치면 여기에 쌓여요.</p>
-        </div>
-      ) : (
-        <table className={css.table}>
-          <thead>
-            <tr><th scope="col">언제</th><th scope="col">무엇</th><th scope="col" className="num">첫 시도</th><th scope="col">힘듦</th></tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => {
-              const sum = summarize(r);
-              return (
-                <tr key={r.id}>
-                  <td>{dayLabel(r.endedAt, now)}</td>
-                  <td>{r.focus}<small className="num">{sum.items}문항</small></td>
-                  <td className="num">{sum.items ? Math.round((sum.correctFirst / sum.items) * 100) : 0}%</td>
-                  <td>
-                    {r.effort ? (
-                      <TickMeter value={r.effort} total={5} size="sm" label={`힘듦 5단계 중 ${r.effort}`} />
-                    ) : (
-                      <span className={css.none}>–<span className="visually-hidden">기록 안 함</span></span>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      )}
-    </motion.section>
-  );
-}
-
 export function Home() {
   const profile = useProfile((p) => p);
   const sessions = usePractice((s) => s.sessions);
@@ -310,9 +223,7 @@ export function Home() {
   if (!profile.onboarded) return <Navigate to="/welcome" replace />;
 
   const plan = todayPlan(profile, sessions);
-  const focus = mapFocus(plan.step.focus);
   const heard = listeningOnly(sessions).length > 0;
-  const f = keepGroups(plan.step.focus.replaceAll('·', ' · '));
   // the week starts at onboarding (or, for older profiles, the first session)
   const since = profile.onboardedAt ?? (sessions.length ? Math.min(...sessions.map((s) => s.startedAt)) : Date.now());
   const days = thisWeek(sessions, Date.now(), since);
@@ -320,36 +231,36 @@ export function Home() {
 
   return (
     <div className={`${css.page} hub`}>
-      <motion.header className={css.greet} {...enter(0)}>
-        <div>
-          <p className={css.hi}>{profile.label ? `${profile.label}님, 안녕하세요` : '안녕하세요'}</p>
-          <h1 className={css.hello}>
-            {!plan.listening ? '오늘은 보이는 도구부터 써요' : plan.first ? <>첫 연습은 <em>{f}</em>부터 해요</> : <Hello f={f} sessions={sessions} />}
-          </h1>
-        </div>
+      <motion.header className={css.bar} {...enter(0)}>
+        <Logo height={24} />
         {plan.listening && doneDays > 0 && (
           <p className={css.streak}>
-            <img src="/f3d/fire.webp" alt="" width={26} height={26} />
-            <b className="num">{doneDays}</b>
-            <span className="visually-hidden">일, 이번 주에 연습한 날</span>
+            <CalendarCheck />
+            <span>이번 주 <b className="num">{doneDays}</b>일</span>
           </p>
         )}
       </motion.header>
 
-      <div className={css.grid}>
-        <div className={css.colMain}>
-          {plan.listening ? <TodayCard plan={plan} enter={enter} /> : <EyesFirstCard enter={enter} />}
-          {!plan.listening && <CardShortcut enter={enter} lead />}
-          {plan.listening && <Week days={days} enter={enter} />}
-          <HomeworkSlot enter={enter} />
-          <RealLifeRow />
-          <Kinds enter={enter} />
-        </div>
-        <div className={css.colSide}>
-          {plan.listening || heard ? <MapBlock sessions={sessions} focus={focus} enter={enter} /> : <MapLater enter={enter} />}
-          <Recent sessions={sessions} enter={enter} />
-          {plan.listening && <CardShortcut enter={enter} />}
-        </div>
+      {plan.listening ? <Today plan={plan} label={profile.label ?? undefined} sessions={sessions} enter={enter} /> : <EyesFirst label={profile.label ?? undefined} enter={enter} />}
+
+      <motion.div className={css.strip} {...enter(3)}>
+        <Week days={days} />
+        {plan.why && (
+          <div className={css.found}>
+            <h2 className={css.label}>{plan.first ? '이렇게 시작해요' : '지난 연습에서 찾은 것'}</h2>
+            <p>{plan.why}</p>
+          </div>
+        )}
+        {(plan.listening || heard) && <Familiar />}
+      </motion.div>
+
+      {plan.hearing && (
+        <p className={css.hearing}><Info size={18} weight="fill" aria-hidden /><span>{plan.hearing.note}</span></p>
+      )}
+
+      <div className={css.more}>
+        <HomeworkSlot enter={enter} />
+        <RealLifeRow />
       </div>
     </div>
   );

@@ -1,29 +1,38 @@
-import { useMemo } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Link, useLocation } from 'react-router';
 import { m as motion } from 'motion/react';
-import { CaretRight } from '@phosphor-icons/react';
+import { CaretRight, Info } from '../../components/icons/lite';
 import { enter, useCalm } from '../../components/ui/useCalm';
-import { CONTRASTS, LIP_LESSONS, PACKS, SPEAK_UNITS, UNITS, contrastsOf } from '../../data/curriculum';
-import { addDays, aheadLabel, daysBetween, startOfDay } from '../../lib/dates';
+import { LIP_LESSONS, SPEAK_UNITS, UNITS, contrastsOf } from '../../data/curriculum';
+import { PHONEMES } from '../../data/phonemes';
 import { ListenPath } from '../../components/practice/ListenPath';
-import { PageHead } from '../../components/ui/PageHead';
-import { Row, Rows } from '../../components/ui/Row';
-import { TickMeter } from '../../components/ui/TickMeter';
-import { LADDER, todayPlan } from '../../session/plan';
+import { lipsKeyFor, lipsPhoto } from '../../lips/photos';
+import { todayPlan } from '../../session/plan';
 import { reviewCards } from '../../session/review';
-import { josa } from '../../lib/josa';
-import { listeningOnly, phonemeMastery, usePractice } from '../../state/practice';
-import { lipsProgress, useLipsPlayed } from '../../state/lips';
+import { phonemeMastery, usePractice, type PhonemeMastery } from '../../state/practice';
+import { lipsProgress, useLipsPlayed, type LessonState } from '../../state/lips';
 import { useProfile } from '../../state/profile';
-import { coveringSteps, ladderStats, stepPhonemes } from '../../state/records';
+import { coveringSteps, ladderStats } from '../../state/records';
 import { BUILT_UNITS, isBuilt, unitStatus } from './units/status';
-import page from '../../components/practice/page.module.css';
 import css from './PracticeHome.module.css';
 
-const LADDER_SOUNDS = [...new Set(LADDER.flatMap(stepPhonemes))];
+/**
+ * 연습 (v4, _tools/design-v4 index.html·pc.html "연습"): 세 방(듣기·입모양·말하기)이 각자 실제로 하는 일을 그림으로
+ * 보여 준다. 듣기는 소리 20개 칸, 입모양은 입 사진, 말하기는 목표 띠 위의 내 목소리 선. 아래에는 단원과 듣기 길을
+ * 조용한 목록으로 둔다. 넓은 화면(내용 폭 820px 이상)에서는 방마다 왼쪽 300px 설명, 오른쪽 큰 그림.
+ */
+
+type SoundState = PhonemeMastery['state'];
+const ORDER: Record<SoundState, number> = { familiar: 0, practicing: 1, new: 2 };
+const SOUND_WORD: Record<SoundState, string> = { familiar: '익숙해짐', practicing: '연습 중', new: '아직' };
+
+/** the three mouths shown in the 입모양 room, each linking to its own lesson */
+const MOUTHS = ['ㅁ', 'ㅗ', 'ㅜ'] as const;
+const lessonOfJamo = (j: string) => LIP_LESSONS.find((l) => l.jamo.includes(j)) ?? LIP_LESSONS[0]!;
+const LIP_JAMO = LIP_LESSONS.reduce((n, l) => n + l.jamo.length, 0);
+
 /** curriculum contrasts today's ladder already plays (some step's option set holds all of its examples) */
 const coveredIn = (unit: (typeof UNITS)[number]['id']) => contrastsOf(unit).filter((x) => coveringSteps(x.examples).length > 0).length;
-const FORECAST = 14;
 
 function usePracticeData() {
   const sessions = usePractice((s) => s.sessions);
@@ -37,138 +46,245 @@ function usePracticeData() {
     const plan = todayPlan({ band, minutes, audiogram, device }, sessions, now);
     const entry = todayPlan({ band, minutes }, [], now).stepIndex;
     const mastery = phonemeMastery(sessions);
-    const steps = ladderStats(sessions, plan, entry);
+    const sounds = PHONEMES
+      .map((p) => ({ id: p.id, label: p.label, state: mastery[p.id]?.state ?? ('new' as SoundState) }))
+      .sort((a, b) => ORDER[a.state] - ORDER[b.state]);
     const cards = reviewCards(sessions);
-    const today = startOfDay(now);
-    const forecast = Array.from({ length: FORECAST }, (_, i) =>
-      cards.filter((c) => (i === 0 ? c.card.due < addDays(today, 1).getTime() : daysBetween(today, new Date(c.card.due)) === i)).length);
-    const later = cards.map((c) => c.card.due).filter((d) => d > now);
-    const lips = lipsProgress(sessions, played) as Record<string, { state: string }>;
-    const lipsDone = new Set(LIP_LESSONS.filter((l) => (lips[l.id]?.state ?? 'new') !== 'new').map((l) => l.id));
+    const lips = lipsProgress(sessions, played) as Record<string, { state: LessonState }>;
+    const lessonState = (id: string): LessonState => lips[id]?.state ?? 'new';
     return {
-      now, plan, mastery, steps, cards, forecast,
+      plan,
+      mastery,
+      steps: ladderStats(sessions, plan, entry),
+      sounds,
+      familiar: sounds.filter((s) => s.state === 'familiar').length,
+      practicing: sounds.filter((s) => s.state === 'practicing').length,
+      cards: cards.length,
       due: cards.filter((c) => c.card.due <= now).length,
-      next: later.length ? Math.min(...later) : null,
-      listened: listeningOnly(sessions).length,
-      familiar: LADDER_SOUNDS.filter((id) => mastery[id]?.state === 'familiar').length,
-      lipsDone,
+      lipsFamiliar: LIP_LESSONS.filter((l) => lessonState(l.id) === 'familiar').length,
+      lipsSeen: LIP_LESSONS.filter((l) => lessonState(l.id) !== 'new').length,
+      lipsNext: LIP_LESSONS.find((l) => lessonState(l.id) === 'new') ?? LIP_LESSONS.find((l) => lessonState(l.id) !== 'familiar') ?? LIP_LESSONS[0]!,
     };
   }, [sessions, band, minutes, audiogram, device, played]);
 }
 type Data = ReturnType<typeof usePracticeData>;
 
-/** The four kinds of practice as the Home tiles (v3), each with its one real number. */
-function Tracks({ d }: { d: Data }) {
-  const reduce = useCalm();
-  const lipsNext = LIP_LESSONS.find((l) => !d.lipsDone.has(l.id)) ?? LIP_LESSONS[0]!;
-  const lipsN = LIP_LESSONS.filter((l) => d.lipsDone.has(l.id)).length;
-  const speakReady = SPEAK_UNITS.filter((s) => s.ready).length;
-  const packsReady = PACKS.filter((p) => p.ready).length;
-  const tiles = [
-    { href: '#listen-path', t: '듣기', tag: '주 트랙', tone: 'sky', icon: 'ear-aid', n: `${d.familiar}/${LADDER_SOUNDS.length}`, sub: '익숙해진 소리', label: `듣기: 연습 길 소리 ${LADDER_SOUNDS.length}개 중 ${d.familiar}개 익숙해요` },
-    { to: `/practice/lips/${lipsNext.id}`, t: '입모양', tag: '미리보기', tone: 'peach', icon: 'mouth', n: `${lipsN}/${LIP_LESSONS.length}`, sub: '본 단원', label: `입모양: 단원 ${LIP_LESSONS.length}개 중 ${lipsN}개를 봤어요` },
-    { to: '/practice/speak', t: '말하기', tag: '참고용', tone: 'mint', icon: 'mic', n: `${speakReady}/${SPEAK_UNITS.length}`, sub: '열린 단원', label: `말하기: 단원 ${SPEAK_UNITS.length}개 중 ${speakReady}개 열림` },
-    { to: '/practice/situations/hospital', t: '대화 준비', tag: '', tone: 'lemon', icon: 'balloon', n: `${packsReady}/${PACKS.length}`, sub: '열린 장소', label: `대화 준비: 장소 ${PACKS.length}곳 중 ${packsReady}곳 열림` },
-  ] as const;
+const Chev = ({ className }: { className?: string }) => <CaretRight size={16} weight="bold" aria-hidden className={className ? `${css.chev} ${className}` : css.chev} />;
+
+/** 다시 볼 짝: one element; a full-width tinted row on phones, the tint button beside the title on wide screens. */
+function ReviewLink({ d }: { d: Data }) {
+  const value = d.cards === 0 ? '아직 없어요' : d.due > 0 ? `${d.due}개` : '오늘은 없어요';
   return (
-    <motion.ul className={css.tiles} aria-label="연습 트랙" {...enter(1, reduce)}>
-      {tiles.map((x) => {
-        const inner = (
-          <>
-            <span className={css.tileName}><b>{x.t}</b>{x.tag && <small>{x.tag}</small>}</span>
-            <span className={css.tileNum} aria-hidden><b className="num">{x.n}</b><small>{x.sub}</small></span>
-            <span className="visually-hidden">{x.label}</span>
-            <img src={`/f3d/${x.icon}.webp`} alt="" width={72} height={72} loading="lazy" decoding="async" />
-          </>
-        );
-        return (
-          <li key={x.t}>
-            {'href' in x
-              ? <a href={x.href} className={css.tile} data-tone={x.tone}>{inner}</a>
-              : <Link to={x.to} className={css.tile} data-tone={x.tone} viewTransition>{inner}</Link>}
-          </li>
-        );
-      })}
-    </motion.ul>
+    <Link to="/practice/review" className={css.review} viewTransition>
+      <span className={css.reviewLabel}>다시 볼 짝</span>
+      <span className={css.reviewValue}><span className="num">{value}</span><Chev className={css.reviewChev} /></span>
+    </Link>
   );
 }
 
-/** Spaced review of confused pairs (session/review.ts): how many are due now and the next two weeks, from the real cards. */
-function ReviewRow({ d }: { d: Data }) {
-  const reduce = useCalm();
-  const max = Math.max(1, ...d.forecast);
-  const total = d.cards.length;
-  const label = total
-    ? `앞으로 ${FORECAST}일 복습할 짝: ${d.forecast.map((n, i) => (n ? `${i === 0 ? '오늘' : `${i}일 뒤`} ${n}개` : null)).filter(Boolean).join(', ') || '없음'}`
-    : '아직 복습할 짝이 없어요';
+/** The room's header: name, then (phone) the status as a link with a chevron, or (wide) the status and a tint button. */
+function RoomSide({ id, name, status, wide, link, cta }: {
+  id: string;
+  name: string;
+  status: ReactNode;
+  wide: ReactNode;
+  link: { to: string; onClick?: () => void; hash?: boolean };
+  cta: { to: string; label: string };
+}) {
+  const inner = <><span className="visually-hidden">{name}: </span><span>{status}</span><Chev /></>;
   return (
-    <motion.div {...enter(2, reduce)}>
-      <Link to="/practice/review" className={css.review}>
-        <img className={css.reviewIcon} src="/f3d/calendar.webp" alt="" width={44} height={44} loading="lazy" />
-        <span className={css.reviewText}>
-          {total === 0
-            ? <><b>복습할 짝 아직 없어요</b><small>첫 시도에서 헷갈린 소리 짝은 카드가 되어 잊을 때쯤 다시 나와요.</small></>
-            : d.due > 0
-              ? <><b>오늘 복습할 짝 <span className="num">{d.due}</span>개</b><small>오늘 연습 안에 섞여 나와요 · 모두 {total}개</small></>
-              : <><b>오늘 복습할 짝은 없어요</b><small>{d.next ? `다음 복습은 ${aheadLabel(d.next, d.now)}` : ''} · 모두 {total}개</small></>}
-        </span>
-        <span className={css.reviewTicks} role="img" aria-label={label}>
-          {d.forecast.map((n, i) => <i key={i} data-today={i === 0 || undefined} data-zero={n === 0 || undefined} style={{ height: n ? `${Math.max(4, (n / max) * 28)}px` : undefined }} />)}
-        </span>
-        <CaretRight size={18} aria-hidden className={css.chev} />
-      </Link>
-    </motion.div>
+    <div className={css.side}>
+      <h2 id={id} className={css.name}>{name}</h2>
+      {link.hash
+        ? <a href={link.to} className={css.status} onClick={link.onClick}>{inner}</a>
+        : <Link to={link.to} className={css.status} viewTransition>{inner}</Link>}
+      <p className={css.stat}>{wide}</p>
+      <Link to={cta.to} className={css.cta} viewTransition>{cta.label}<CaretRight size={18} weight="bold" aria-hidden /></Link>
+    </div>
   );
 }
 
-/** L0–L7: the curriculum ahead. Not progress — how much of each unit today's ladder already plays. */
-function Roadmap() {
+function ListenRoom({ d, onboarded, openPath }: { d: Data; onboarded: boolean; openPath: () => void }) {
+  const reduce = useCalm();
+  const n = d.sounds.length;
+  const by = (s: SoundState) => d.sounds.filter((x) => x.state === s).map((x) => x.label).join(', ');
+  const label = (['familiar', 'practicing', 'new'] as const)
+    .filter((s) => d.sounds.some((x) => x.state === s))
+    .map((s) => `${SOUND_WORD[s]} ${by(s)}`).join('. ');
+  const cta = !onboarded
+    ? { to: '/welcome', label: '시작점 만들기' }
+    : { to: '/session/today', label: d.plan.first || !d.plan.listening ? '듣기 시작' : '이어서 듣기' };
+  return (
+    <motion.section className={css.room} aria-labelledby="room-listen" {...enter(1, reduce)}>
+      <RoomSide
+        id="room-listen"
+        name="듣기"
+        status={<><em className="num">{d.familiar}</em><span className="num">/{n}</span> 익숙해짐</>}
+        wide={<><em className="num">{d.familiar}</em><span className="num">/{n}</span> 익숙해짐{d.practicing > 0 && <>, <span className="num">{d.practicing}</span>개 연습 중</>}</>}
+        link={{ to: '#listen-path', hash: true, onClick: openPath }}
+        cta={cta}
+      />
+      <div className={css.visual}>
+        <div className={css.grid20} role="img" aria-label={`소리 ${n}개. ${label}`}>
+          {d.sounds.map((s) => <i key={s.id} data-s={s.state}>{s.label}</i>)}
+        </div>
+        {d.plan.hearing && (
+          <p className={css.note}><Info size={18} aria-hidden className={css.noteIcon} /><span>{d.plan.hearing.note}</span></p>
+        )}
+      </div>
+    </motion.section>
+  );
+}
+
+/** One mouth photo (dev renders only; see lips/photos.ts). No photo or a failed load: the letter, big, on a tint tile. */
+function Mouth({ jamo }: { jamo: string }) {
+  const key = lipsKeyFor(jamo);
+  const src = key ? lipsPhoto(key) : null;
+  const [failed, setFailed] = useState(false);
+  const lesson = lessonOfJamo(jamo);
+  const photo = !!src && !failed;
+  return (
+    <Link to={`/practice/lips/${lesson.id}`} className={css.mouth} data-photo={photo || undefined} viewTransition>
+      {photo
+        ? <><img src={src} alt="" onError={() => setFailed(true)} decoding="async" loading="lazy" /><b className={css.chip}>{jamo}</b></>
+        : <b className={css.bigJamo}>{jamo}</b>}
+      <span className="visually-hidden"> 입모양 보기</span>
+    </Link>
+  );
+}
+
+function LipsRoom({ d }: { d: Data }) {
+  const reduce = useCalm();
+  const total = LIP_LESSONS.length;
+  const status = d.lipsFamiliar > 0
+    ? <><em className="num">{d.lipsFamiliar}</em><span className="num">/{total}</span> 익숙해짐</>
+    : <><em className="num">{d.lipsSeen}</em><span className="num">/{total}</span> 단원 봤어요</>;
+  const more = LIP_JAMO - MOUTHS.length;
+  return (
+    <motion.section className={css.room} aria-labelledby="room-lips" {...enter(2, reduce)}>
+      <RoomSide
+        id="room-lips"
+        name="입모양"
+        status={status}
+        wide={<>{status}, 다음은 {d.lipsNext.title}</>}
+        link={{ to: `/practice/lips/${d.lipsNext.id}` }}
+        cta={{ to: `/practice/lips/${d.lipsNext.id}`, label: d.lipsSeen > 0 ? '이어서 보기' : '보기 시작' }}
+      />
+      <div className={`${css.visual} ${css.mouths}`}>
+        {MOUTHS.map((j) => <Mouth key={j} jamo={j} />)}
+        <Link to="/practice/lips" className={css.moreMouths} viewTransition>
+          <b className="num">+{more}</b>입모양 더 보기
+        </Link>
+      </div>
+    </motion.section>
+  );
+}
+
+/**
+ * A drawing of what the 말하기 instruments show (components/practice/Voice PitchPlot): the model's pitch as a soft band
+ * and my voice as a line inside it. Not live data — the app keeps no recording or speak history.
+ */
+function VoiceSketch() {
+  return (
+    <div className={css.voice} role="img" aria-label="목표 높낮이 띠 안에 내 목소리 선을 겹쳐 보여 줘요">
+      <svg viewBox="0 0 780 150" preserveAspectRatio="none" aria-hidden>
+        <path className={css.band} d="M0 86 C90 82 160 52 250 50 S380 72 450 64 S610 32 780 38 L780 82 C610 76 520 108 450 104 S340 90 250 94 S90 122 0 126 Z" />
+        <path className={css.line} d="M18 104 C90 100 160 72 250 70 S378 84 450 82 S590 54 676 58" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <i className={css.dot} aria-hidden />
+      <span className={css.legend} aria-hidden>
+        <span><i data-k="band" />목표 높낮이</span>
+        <span><i data-k="me" />내 목소리</span>
+      </span>
+    </div>
+  );
+}
+
+function SpeakRoom() {
+  const reduce = useCalm();
+  const first = SPEAK_UNITS[0]!;
+  return (
+    <motion.section className={css.room} aria-labelledby="room-speak" {...enter(3, reduce)}>
+      <RoomSide
+        id="room-speak"
+        name="말하기"
+        status={<>{first.title}부터</>}
+        wide={<>단원 <span className="num">{SPEAK_UNITS.length}</span>개, {first.title}부터</>}
+        link={{ to: '/practice/speak' }}
+        cta={{ to: '/practice/speak', label: '말하기 시작' }}
+      />
+      <div className={css.visual}><VoiceSketch /></div>
+    </motion.section>
+  );
+}
+
+/** L0–L7 as quiet rows: the unit's name and where it stands now. */
+function UnitsList() {
   const sessions = usePractice((s) => s.sessions);
   const built = useMemo(() => new Map(BUILT_UNITS.map((u) => [u, unitStatus(u, sessions)])), [sessions]);
-  const openNames = BUILT_UNITS.filter((u) => built.get(u)!.open).map((u) => UNITS.find((x) => x.id === u)!.title);
   return (
-    <section className={css.roadmap} aria-labelledby="ahead-h">
-      <div className={page.blockHead}>
-        <h2 id="ahead-h">앞으로 열릴 단원</h2>
-        <span className={page.meta}>L0–L7 · 대조 <b className="num">{CONTRASTS.length}</b>개</span>
-      </div>
-      <p className={page.note}>
-        생활 소리부터 숫자 듣기까지 여덟 단원으로 넓혀 가요.
-        {openNames.length > 0 && ` ${openNames.join(', ')}${josa(openNames[openNames.length - 1]!, '은', '는')} 단원 안에서 바로 연습할 수 있어요.`}
-      </p>
-      <Rows label="앞으로 열릴 단원">
+    <section className={css.group} aria-labelledby="units-h">
+      <h2 id="units-h" className={css.groupTitle}>듣기 단원</h2>
+      <ul className={css.list} aria-label="듣기 단원">
         {UNITS.map((u) => {
           const b = isBuilt(u.id) ? built.get(u.id) : undefined;
+          let value: string;
           if (b) {
-            return (
-              <Row
-                key={u.id}
-                icon={<span className={`${css.unitCode} mono`}>{u.id}</span>}
-                title={u.title}
-                description={!b.open
-                  ? `${u.stage} · 문제 ${b.items}개 준비 · 녹음이 준비되면 열려요`
-                  : b.stepsOpen < b.steps
-                    ? `${u.stage} · 단계 ${b.steps}개 중 ${b.stepsOpen}개는 지금 연습할 수 있어요 · 나머지는 녹음 대기`
-                    : `${u.stage} · 지금 연습할 수 있어요 · 단계 ${b.steps}개, 문제 ${b.ready}개`}
-                value={<TickMeter value={b.familiar} total={b.steps} size="sm" label={`${u.title} 단계 ${b.steps}개 중 ${b.familiar}개가 익숙해요`} />}
-                to={`/practice/listen/${u.id}`}
-              />
-            );
+            value = !b.open
+              ? '녹음이 준비되면 열려요'
+              : b.stepsOpen < b.steps
+                ? `단계 ${b.steps}개 중 ${b.stepsOpen}개 열림`
+                : b.familiar > 0
+                  ? `단계 ${b.steps}개 중 ${b.familiar}개 익숙해짐`
+                  : '지금 연습할 수 있어요';
+          } else {
+            const on = coveredIn(u.id);
+            value = on ? `짝 ${contrastsOf(u.id).length}개 중 ${on}개 연습 중` : '준비 중';
           }
-          const total = contrastsOf(u.id).length;
-          const on = coveredIn(u.id);
           return (
-            <Row
-              key={u.id}
-              icon={<span className={`${css.unitCode} mono`}>{u.id}</span>}
-              title={u.title}
-              description={on ? `${u.stage} · 대조 ${total}개 중 ${on}개는 지금 연습에서 들어요` : `${u.stage} · 대조 ${total}개 · 준비 중`}
-              value={<TickMeter value={on} total={total} size="sm" label={`${u.title} 대조 ${total}개 중 ${on}개를 지금 연습에서 들어요`} />}
-              to={`/practice/listen/${u.id}`}
-            />
+            <li key={u.id}>
+              <Link to={`/practice/listen/${u.id}`} className={css.li} viewTransition>
+                <span className={css.liTitle}>{u.title}</span>{' '}
+                <span className={css.liValue}><span>{value}</span><Chev /></span>
+              </Link>
+            </li>
           );
         })}
-      </Rows>
+      </ul>
+    </section>
+  );
+}
+
+/** Everything else this tab reaches: the listening path (opens in place; /practice#listen-path and #step-… open it), lessons, the mirror. */
+function MoreList({ d, onboarded, open, setOpen }: { d: Data; onboarded: boolean; open: boolean; setOpen: (v: boolean) => void }) {
+  return (
+    <section className={css.group} aria-labelledby="more-h">
+      <h2 id="more-h" className={css.groupTitle}>더 보기</h2>
+      <ul className={css.list}>
+        <li id="listen-path" className={css.pathItem}>
+          <button type="button" className={css.li} aria-expanded={open} aria-controls={open ? 'listen-path-steps' : undefined} onClick={() => setOpen(!open)}>
+            <span className={css.liTitle}>듣기 길</span>{' '}
+            <span className={css.liValue}><span>오늘은 <span className="num">{d.plan.stepIndex + 1}</span>단계</span><Chev className={css.chevDown} /></span>
+          </button>
+          {open && (
+            <div id="listen-path-steps" className={css.path}>
+              <ListenPath steps={d.steps} mastery={d.mastery} plan={d.plan} onboarded={onboarded} />
+            </div>
+          )}
+        </li>
+        <li>
+          <Link to="/practice/lips" className={css.li} viewTransition>
+            <span className={css.liTitle}>입모양 수업</span>{' '}
+            <span className={css.liValue}><span><span className="num">{LIP_LESSONS.length}</span>개</span><Chev /></span>
+          </Link>
+        </li>
+        <li>
+          <Link to="/practice/speak/mirror" className={css.li} viewTransition>
+            <span className={css.liTitle}>입모양 거울</span>{' '}
+            <span className={css.liValue}><span>카메라로 내 입 보기</span><Chev /></span>
+          </Link>
+        </li>
+      </ul>
     </section>
   );
 }
@@ -177,26 +293,35 @@ export function PracticeHome() {
   const reduce = useCalm();
   const d = usePracticeData();
   const onboarded = useProfile((p) => p.onboarded);
+  const { hash } = useLocation();
+  const wantsPath = /^#(listen-path|step-)/.test(hash);
+  // null = follow the address (#listen-path / #step-… open the path); a tap decides after that
+  const [toggled, setToggled] = useState<boolean | null>(null);
+  const pathOpen = toggled ?? wantsPath;
+
+  useEffect(() => {
+    if (!pathOpen || !wantsPath) return;
+    const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+    el?.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+  }, [pathOpen, wantsPath, hash, reduce]);
+
   return (
-    <div className={page.page}>
-      <PageHead
-        title="연습"
-        lead={<>오늘 할 단계는 앱이 골라요. <b>잠긴 단계는 없어요.</b></>}
-      />
-      <div className={css.grid}>
-        <div className={css.colTracks}>
-          <Tracks d={d} />
-          <ReviewRow d={d} />
+    <div className={css.page}>
+      <div className={css.inner}>
+        <motion.header className={css.head} {...enter(0, reduce)}>
+          <h1 className={css.title}>연습</h1>
+          <p className={css.sub}>내 귀와 눈에 맞춰 단계가 바뀌어요</p>
+        </motion.header>
+        <div className={css.reviewSlot}><ReviewLink d={d} /></div>
+        <div className={css.rooms}>
+          <ListenRoom d={d} onboarded={onboarded} openPath={() => setToggled(true)} />
+          <LipsRoom d={d} />
+          <SpeakRoom />
         </div>
-        <motion.section id="listen-path" className={css.colPath} aria-labelledby="path-title" {...enter(3, reduce)}>
-          <div className={page.blockHead}>
-            <h2 id="path-title">듣기 길</h2>
-            <span className={page.meta}>{LADDER.length}단계 · 익숙해진 소리 <b className="num">{d.familiar}</b>/{LADDER_SOUNDS.length}</span>
-          </div>
-          <p className={page.note}>단계마다 듣는 소리가 정해져 있어요. 앱이 오늘 할 단계를 골라요.</p>
-          <ListenPath steps={d.steps} mastery={d.mastery} plan={d.plan} onboarded={onboarded} />
-          <Roadmap />
-        </motion.section>
+        <div className={css.more}>
+          <UnitsList />
+          <MoreList d={d} onboarded={onboarded} open={pathOpen} setOpen={setToggled} />
+        </div>
       </div>
     </div>
   );

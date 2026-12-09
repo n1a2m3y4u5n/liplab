@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { applyLook, CC_LOOK, setupStudio, skinUniforms } from '../../../avatar-real/look';
+import { applyLook, CC_LOOK, MH_LOOK, setupStudio, skinUniforms } from '../../../avatar-real/look';
 import { emptyParams, emptyPose, toArkit, type Params, type RigPose, type RigProfile } from '@liplab/avatar-motion';
 
 export type CameraName = 'front' | 'side' | 'mouth' | 'tongue';
@@ -106,14 +106,18 @@ export class HeadScene {
       if (!dict || !infl) return;
       morphs += Object.keys(dict).length;
       const isTongue = mesh.name === this.rig.tongue.mesh;
-      const map = isTongue ? this.tongue : this.face;
-      for (const k of isTongue ? tongueKeys : faceKeys) {
-        const idx = dict[k];
-        if (idx === undefined) continue;
-        const list = map.get(k) ?? [];
-        list.push({ infl, idx });
-        map.set(k, list);
-      }
+      const bind = (map: Map<string, Binding[]>, keys: string[]) => {
+        for (const k of keys) {
+          const idx = dict[k];
+          if (idx === undefined) continue;
+          const list = map.get(k) ?? [];
+          list.push({ infl, idx });
+          map.set(k, list);
+        }
+      };
+      if (isTongue) bind(this.tongue, tongueKeys);
+      // MetaHuman: the tongue sits in the teeth mesh, which must follow the jaw and lips too
+      if (!isTongue || this.rig.tongue.alsoFace) bind(this.face, faceKeys);
     });
     const bone = (n?: string) => (n ? root.getObjectByName(n) : undefined);
     const jawBone = bone(this.rig.jaw.bone);
@@ -128,7 +132,7 @@ export class HeadScene {
       const b = chestBone.parent.worldToLocal(p.clone().add(new THREE.Vector3(0, 0.0018, 0)));
       this.chest = { bone: chestBone, rest: chestBone.position.clone(), up: b.sub(a) };
     }
-    applyLook(root, CC_LOOK);
+    applyLook(root, this.rig.id === 'metahuman' ? MH_LOOK : CC_LOOK);
     this.shots = this.frame(root);
     // 그림자 범위를 얼굴 크기에 맞춘다: 눈 높이 중심, 반지름 약 14cm
     this.studio.fitShadow(this.shots.front.target.clone(), 0.14);
@@ -140,18 +144,23 @@ export class HeadScene {
   /** Camera shots from the rig's own landmarks (eyes, teeth), so another head of the same family frames itself. */
   private frame(root: THREE.Object3D): Record<CameraName, Shot> {
     const w = (n: string, fb: THREE.Vector3) => root.getObjectByName(n)?.getWorldPosition(new THREE.Vector3()) ?? fb;
-    const eyeL = w(this.rig.eyes.boneL ?? '', new THREE.Vector3(0.033, 1.71, 0.06));
-    const eyeR = w(this.rig.eyes.boneR ?? '', new THREE.Vector3(-0.033, 1.71, 0.06));
-    const upper = w('CC_Base_Teeth01', new THREE.Vector3(0, 1.667, 0.054));
-    const lower = w('CC_Base_Teeth02', new THREE.Vector3(0, 1.642, 0.043));
-    const headP = w(this.rig.bones.head ?? '', new THREE.Vector3(0, 1.63, -0.013));
+    // a rig without bones names meshes instead: their bounding-box centres stand in (MetaHuman bake)
+    const c = (n: string) => new THREE.Box3().setFromObject(root.getObjectByName(n)!).getCenter(new THREE.Vector3());
+    const f = this.rig.frame;
+    const eyeL = f ? c(f.eyeL) : w(this.rig.eyes.boneL ?? '', new THREE.Vector3(0.033, 1.71, 0.06));
+    const eyeR = f ? c(f.eyeR) : w(this.rig.eyes.boneR ?? '', new THREE.Vector3(-0.033, 1.71, 0.06));
+    const teeth = f ? c(f.teeth) : null;
+    const upper = teeth ? teeth.clone().add(new THREE.Vector3(0, 0.006, 0)) : w('CC_Base_Teeth01', new THREE.Vector3(0, 1.667, 0.054));
+    const lower = teeth ? teeth.clone().add(new THREE.Vector3(0, -0.012, 0)) : w('CC_Base_Teeth02', new THREE.Vector3(0, 1.642, 0.043));
+    const headP = f ? c(f.head).setY(eyeL.y - 0.08) : w(this.rig.bones.head ?? '', new THREE.Vector3(0, 1.63, -0.013));
     const eyes = eyeL.clone().add(eyeR).multiplyScalar(0.5);
     const iod = eyeL.distanceTo(eyeR); // ≈ 6.7 cm; every distance below is in eye spacings
     const fwd = eyes.clone().sub(headP).setY(0).normalize();
     if (fwd.lengthSq() < 0.5) fwd.set(0, 0, 1);
     const side = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), fwd).normalize(); // avatar's left
     const mouth = upper.clone().add(lower).multiplyScalar(0.5).addScaledVector(fwd, 0.45 * iod);
-    mouth.y = upper.y - 0.42 * iod; // lip line sits ~2.8 cm under the upper-teeth bone
+    // lip line: ~2.8 cm under the CC upper-teeth bone; on a baked head, just above the teeth box centre (the bite)
+    mouth.y = teeth ? teeth.y + 0.002 : upper.y - 0.42 * iod;
     const oral = mouth.clone().addScaledVector(fwd, -0.55 * iod).add(new THREE.Vector3(0, 0.08 * iod, 0));
     const face = eyes.clone().lerp(mouth, 0.62).addScaledVector(fwd, -0.1 * iod);
     const at = (target: THREE.Vector3, dir: THREE.Vector3, dist: number, lift = 0) => target.clone().addScaledVector(dir, dist).add(new THREE.Vector3(0, lift, 0));

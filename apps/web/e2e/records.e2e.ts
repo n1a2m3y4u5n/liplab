@@ -24,7 +24,7 @@ test('a fresh learner sees designed empty states, never sample numbers', async (
   await seed(page, makeHistory({ empty: true, band: 2 }));
 
   await page.goto('/records');
-  await expect(page.locator('h1')).toHaveText('기록');
+  await expect(page.locator('h1')).toHaveText('연습 기록'); // v4: 기록 is no longer a tab; the page is 나 → 연습 기록
   await expect(page.getByRole('heading', { name: '아직 연습 기록이 없어요' })).toBeVisible();
   await expect(page.getByRole('link', { name: /첫 연습 \d+분 시작/ }).first()).toHaveAttribute('href', '/session/today');
   await expect(page.getByRole('heading', { name: '자주 바꿔 들은 짝' })).toBeVisible();
@@ -40,8 +40,8 @@ test('a fresh learner sees designed empty states, never sample numbers', async (
   await page.goto('/practice/review');
   await expect(page.getByRole('heading', { name: '아직 복습할 짝이 없어요' })).toBeVisible();
   await page.goto('/practice');
-  await expect(page.getByText('복습할 짝 아직 없어요')).toBeVisible();
-  await expect(page.getByRole('heading', { name: '앞으로 열릴 단원' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^다시 볼 짝 아직 없어요/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '듣기 단원' })).toBeVisible();
 });
 
 test('a seeded three-week history shows the same numbers on Records as on Home', async ({ page }) => {
@@ -54,8 +54,8 @@ test('a seeded three-week history shows the same numbers on Records as on Home',
   await expect(homeWeek.locator('li')).toHaveCount(7);
   const homeDays = await weekMinutes(homeWeek);
   const homeDone = Number(/중\s*(\d+)일/.exec((await page.getByText(/목표 주 3일 중/).textContent()) ?? '')?.[1]);
-  const homeFamiliar = (await page.getByText(/익숙한 소리/).first().textContent())?.match(/(\d+)\/\d+/)?.[1];
-  const homeFirst = await page.locator('section[aria-labelledby="recent-title"] tbody tr td:nth-child(3)').allTextContents();
+  // 오늘 화면의 '익숙해진 소리 N / 전체' (휴대폰에서는 숨지만 같은 숫자를 들고 있다)
+  const homeFamiliar = (await page.locator('a[href="/me"]').filter({ hasText: '익숙해진 소리' }).first().textContent())?.match(/(\d+)\s*\/\s*\d+/)?.[1];
 
   await page.goto('/records');
   const recWeek = page.locator('section[aria-labelledby="cal-h"] ol');
@@ -63,9 +63,6 @@ test('a seeded three-week history shows the same numbers on Records as on Home',
   expect(await weekMinutes(recWeek)).toEqual(homeDays);
   await expect(page.locator('section[aria-labelledby="cal-h"]')).toContainText(`${homeDone}일 연습했어요`);
   await expect(page.getByRole('heading', { name: /^익숙해진 소리/ })).toContainText(`${homeFamiliar}/`);
-  // the newest rows of the session list carry the same first-try % as Home's recent table
-  const recFirst = await page.locator('section[aria-labelledby="ses-h"] li').evaluateAll((els) => els.map((e) => [...e.querySelectorAll('.mono')].pop()?.textContent));
-  expect(recFirst.slice(0, homeFirst.length)).toEqual(homeFirst);
 
   // ledger totals, recomputed here from the seeded log with Home's day rule
   const byDay = new Map<string, number>();

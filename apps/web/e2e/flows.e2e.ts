@@ -42,7 +42,7 @@ test('offline: after one visit every screen opens without network', async ({ pag
   await page.goto('/reallife');
   await expect(page.locator('h1')).toHaveText(/어떤 상황을/);
   await page.goto('/cards');
-  await expect(page.locator('h1').first()).toHaveText(/카드/);
+  await expect(page.locator('h1').first()).toHaveText(/대화/);
 });
 
 test('account: sign-up waits for the disclosure; an unreachable server is said plainly and nothing is lost', async ({ page }) => {
@@ -85,3 +85,23 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
     }
   });
 }
+
+// 대화 (v4): a line typed in the say-box is shown big without being saved; closing keeps the draft, and the same
+// line can become a card. The full list (search, filters, pins, editing) is one step away.
+test('대화: a typed line shows big, the draft stays, and it can become a card', async ({ page }) => {
+  await page.goto('/cards');
+  await expect(page.locator('h1').first()).toHaveText('대화');
+  const say = page.getByRole('textbox', { name: '상대에게 보여 줄 말' });
+  await say.fill('저는 오른쪽 귀가 더 잘 들려요');
+  await page.getByRole('button', { name: '크게 보여 주기' }).click();
+  await expect(page).toHaveURL(/\/cards\/show\?text=/);
+  await expect(page.locator('[data-ready]')).toContainText('저는 오른쪽 귀가 더 잘 들려요');
+  await page.getByRole('button', { name: '닫기' }).click();
+  await expect(say).toHaveValue('저는 오른쪽 귀가 더 잘 들려요');
+  await page.getByRole('link', { name: '카드로 남기기' }).click();
+  await expect(page.getByRole('textbox', { name: /보여 줄 말/ })).toHaveValue('저는 오른쪽 귀가 더 잘 들려요');
+  await page.goto('/cards');
+  await page.getByRole('link', { name: /전체 \d+개 보고 고치기/ }).click();
+  await expect(page.locator('h1')).toHaveText('모든 카드');
+  await expect(page.getByRole('searchbox', { name: '카드에서 찾기' })).toBeVisible();
+});

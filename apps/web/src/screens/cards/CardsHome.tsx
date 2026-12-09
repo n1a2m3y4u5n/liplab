@@ -1,244 +1,219 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { m as motion } from 'motion/react';
-import { CaretDown, Check, MagnifyingGlass, PencilSimple, Plus, PushPin, X } from '@phosphor-icons/react';
-import { Button, ButtonLink } from '../../components/ui/Button';
-import { ChoiceList } from '../../components/ui/ChoiceList';
-import { PageHead } from '../../components/ui/PageHead';
-import { TickMeter } from '../../components/ui/ProgressTicks';
+import { Armchair, CornersOut, LinkSimple, Plus, X } from '@phosphor-icons/react';
+import { CaretRight } from '../../components/icons/lite';
 import { enter, useCalm } from '../../components/ui/useCalm';
-import { CardTile } from '../../components/cards/CardTile';
-import { SITUATION_ART } from '../../components/cards/meta';
-import { TogetherTeaser } from '../../components/cards/TogetherTeaser';
-import { PlaceTeaser } from '../../components/cards/PlaceTeaser';
-import { cardActions, SITUATIONS, STARTER_CARDS, useCards, type Situation } from '../../state/cards';
-import { useSettings } from '../../state/settings';
+import { useTogether } from '../../components/cards/useTogether';
+import { useCards, type RequestCard } from '../../state/cards';
+import { PREP } from './prep';
 import css from './CardsHome.module.css';
 
-type Filter = Situation | 'all';
+const DRAFT_KEY = 'liplab.cards.say';
+const MAX_SAY = 200;
+const FREQUENT = 4;
+const MINE = 4;
 
+const readDraft = () => {
+  try { return sessionStorage.getItem(DRAFT_KEY) ?? ''; } catch { return ''; }
+};
+const writeDraft = (v: string) => {
+  try { if (v) sessionStorage.setItem(DRAFT_KEY, v); else sessionStorage.removeItem(DRAFT_KEY); } catch { /* private mode */ }
+};
+
+/**
+ * 대화 (v4): one job, said to the person in front of you. Write a line and show it big, or tap a line you use often.
+ * Below: 가기 전에 준비 (the places, each with its words and practice). Everything else (all cards, filters, editing,
+ * together card, seat noise) is one step away, never on this screen.
+ */
 export function CardsHome() {
   const cards = useCards((s) => s.cards);
-  const simple = useSettings((s) => s.simple);
   const calm = useCalm();
-  const loc = useLocation();
-  const flashId = (loc.state as { saved?: string } | null)?.saved;
-  const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<Filter>('all');
-  const [editing, setEditing] = useState(false);
-  const [more, setMore] = useState(false);
-  const searchRef = useRef<HTMLInputElement>(null);
 
-  // "/" jumps to search on a keyboard
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (e.key === '/' && !/input|textarea/i.test(t.tagName)) { e.preventDefault(); searchRef.current?.focus(); }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
-
-  useEffect(() => {
-    if (!flashId) return;
-    document.getElementById(`tile-${flashId}`)?.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
-  }, [flashId, calm]);
-
-  const pinned = cards.filter((c) => c.pinned);
-  const shown = cards.reduce((a, c) => a + c.uses, 0);
-  const mostUsed = [...cards].filter((c) => c.uses > 0).sort((a, b) => b.uses - a.uses).slice(0, 3);
-  const missingStarter = STARTER_CARDS.filter((sc) => !cards.some((c) => c.id === sc.id)).length;
-  const counts = useMemo(() => {
-    const m: Record<string, number> = { all: cards.length };
-    for (const c of cards) m[c.situation] = (m[c.situation] ?? 0) + 1;
-    return m;
+  // pinned first, then the most shown; the starter order breaks ties
+  const frequent = useMemo(() => {
+    const order = new Map(cards.map((c, i) => [c.id, i]));
+    const ranked = [...cards].sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.uses - a.uses || order.get(a.id)! - order.get(b.id)!);
+    const pinned = cards.filter((c) => c.pinned).length;
+    return ranked.slice(0, Math.max(FREQUENT, Math.min(pinned, 6)));
   }, [cards]);
-  const q = query.trim();
-  const results = q ? cards.filter((c) => c.text.includes(q) || (c.note ?? '').includes(q)) : [];
-  // On the 전체 view the pinned cards already stand on the shelf above: groups list the rest only.
-  const dedupe = filter === 'all' && !editing;
-  const groups = SITUATIONS.filter((s) => filter === 'all' || s.key === filter).map((s) => {
-    const all = cards.filter((c) => c.situation === s.key);
-    return { ...s, all, items: dedupe ? all.filter((c) => !c.pinned) : all };
-  });
-  const showGroups = !simple || more || editing || filter !== 'all';
-  const rest = cards.length - pinned.length;
+  const mine = useMemo(() => cards.filter((c) => c.custom).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [cards]);
 
   return (
     <div className={css.page}>
-      <PageHead
-        title="카드"
-        lead="보여 주면 바로 전해지는 말이에요. 카드는 언제나 무료예요."
-        ledger={<>카드 <b>{cards.length}</b>장 · 고정 <b>{pinned.length}</b>장 · {shown ? <>지금까지 <b>{shown}</b>번 보여 줬어요</> : '아직 보여 준 적 없어요'}</>}
-        actions={
-          <>
-            {!simple && (
-              <Button variant="secondary" size="md" aria-pressed={editing} onClick={() => setEditing((e) => !e)} icon={editing ? <Check size={18} weight="bold" aria-hidden /> : <PencilSimple size={18} aria-hidden />}>
-                {editing ? '고치기 끝' : '고치기'}
-              </Button>
-            )}
-            <ButtonLink to="/cards/new" variant="primary" size="md" icon={<Plus size={18} weight="bold" aria-hidden />}>새 카드</ButtonLink>
-          </>
-        }
-      />
+      <h1 className={css.title}>대화</h1>
 
-      <div className={css.layout}>
-        <div className={css.main}>
-          <motion.div className={css.tools} {...enter(0, calm)}>
-            <div className={`${css.search} sq`} role="search">
-              <MagnifyingGlass size={22} aria-hidden className={css.searchIcon} />
-              <input
-                ref={searchRef}
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="카드에서 찾기 (예: 마스크, 문자)"
-                aria-label="카드에서 찾기"
-                enterKeyHint="search"
-              />
-              {query && (
-                <button type="button" className={css.clear} onClick={() => { setQuery(''); searchRef.current?.focus(); }} aria-label="찾는 말 지우기">
-                  <X size={18} weight="bold" />
-                </button>
-              )}
-              <kbd className={`${css.kbd} mono`} aria-hidden>/</kbd>
+      <div className={css.grid}>
+        <div className={css.col}>
+          <motion.div {...enter(0, calm)}><SayBox /></motion.div>
+
+          <motion.section className={css.section} aria-labelledby="say-often" {...enter(1, calm)}>
+            <div className={css.secHead}>
+              <h2 id="say-often">자주 쓰는 말</h2>
+              <span id="say-often-hint">눌러서 바로 보여 주기</span>
             </div>
-
-            {!q && !simple && (
-              <ChoiceList<Filter>
-                name="cards-filter"
-                legend="상황으로 거르기"
-                layout="chips"
-                value={filter}
-                onChange={setFilter}
-                choices={[{ value: 'all' as Filter, label: '전체', count: counts.all }, ...SITUATIONS.map((s) => {
-                  return { value: s.key as Filter, label: s.label, count: counts[s.key] ?? 0, art: <img src={`/f3d/${SITUATION_ART[s.key]}.webp`} width={20} height={20} alt="" /> };
-                })]}
-              />
+            {frequent.length ? (
+              <ul className={css.rows} aria-describedby="say-often-hint">
+                {frequent.map((c) => <PhraseRow key={c.id} card={c} deck={c.pinned ? 'pinned' : 'all'} />)}
+              </ul>
+            ) : (
+              <p className={css.empty}>아직 카드가 없어요. 위에 쓴 말을 카드로 남기면 여기에 모여요.</p>
             )}
-          </motion.div>
-
-          {editing && (
-            <p className={css.editNote} aria-live="polite">
-              카드를 누르면 문장을 고칠 수 있어요. 화살표로 상황 안에서 순서를 바꿔요.
-              {missingStarter > 0 && (
-                <> <button type="button" className={css.inlineBtn} onClick={cardActions.resetStarter}>지운 기본 카드 {missingStarter}장 다시 받기</button></>
-              )}
-            </p>
-          )}
-
-          {q ? (
-            <section aria-labelledby="results-title" className={css.section}>
-              <div className={css.sectionHead}>
-                <h2 id="results-title">‘{q}’ 찾은 카드</h2>
-                <span className={`${css.count} mono`} aria-live="polite">{results.length}장</span>
-              </div>
-              {results.length ? (
-                <ul className={css.grid}>
-                  {results.map((c) => (
-                    <li key={c.id} id={`tile-${c.id}`}><CardTile card={c} deck="all" query={q} showSituation editing={editing} first last /></li>
-                  ))}
-                </ul>
-              ) : (
-                <div className={`${css.empty} sq`}>
-                  <p><b>‘{q}’이(가) 들어간 카드가 없어요.</b> 이 말로 바로 카드를 만들 수 있어요.</p>
-                  <ButtonLink to={`/cards/new?text=${encodeURIComponent(q)}`} variant="secondary" size="md" icon={<Plus size={18} weight="bold" aria-hidden />}>
-                    ‘{q.length > 14 ? `${q.slice(0, 14)}…` : q}’ 카드 만들기
-                  </ButtonLink>
-                </div>
-              )}
-            </section>
-          ) : (
-            <>
-              {filter === 'all' && !editing && (
-                <motion.section aria-labelledby="pinned-title" className={css.section} {...enter(1, calm)}>
-                  <div className={css.sectionHead}>
-                    <h2 id="pinned-title"><img src="/f3d/pin.webp" alt="" width={28} height={28} /> 고정한 카드</h2>
-                    <span className={`${css.count} mono`}>{pinned.length}장</span>
-                  </div>
-                  {pinned.length ? (
-                    <ul className={css.pinned}>
-                      {pinned.map((c) => (
-                        <li key={c.id} id={`pin-${c.id}`}><CardTile card={c} deck="pinned" size="lg" showSituation flash={flashId === c.id} /></li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className={css.hint}>카드의 <PushPin size={16} aria-hidden /> 표시를 누르면 여기에 모여요. 창구 앞에서 바로 꺼낼 수 있어요.</p>
-                  )}
-                </motion.section>
-              )}
-
-              {!showGroups && (
-                <Button variant="secondary" block onClick={() => setMore(true)} icon={<CaretDown size={20} weight="bold" aria-hidden />}>
-                  다른 카드 {rest}장 보기
-                </Button>
-              )}
-
-              {showGroups && groups.map((g, gi) => {
-                const pinnedHere = g.all.length - g.items.length;
-                return (
-                  <motion.section key={g.key} aria-labelledby={`g-${g.key}`} className={css.section} {...enter(2 + gi, calm)}>
-                    <div className={css.sectionHead}>
-                      <h2 id={`g-${g.key}`}><img src={`/f3d/${SITUATION_ART[g.key]}.webp`} alt="" width={28} height={28} /> {g.label}</h2>
-                      <span className={`${css.count} mono`}>{g.all.length}장{pinnedHere > 0 && ` · 고정 ${pinnedHere}`}</span>
-                    </div>
-                    {g.items.length ? (
-                      <ul className={css.grid}>
-                        {g.items.map((c, ci) => (
-                          <li key={c.id} id={`tile-${c.id}`}>
-                            <CardTile card={c} deck={g.key} flash={flashId === c.id && !c.pinned} editing={editing} first={ci === 0} last={ci === g.items.length - 1} morph={!c.pinned || editing || filter !== 'all'} />
-                          </li>
-                        ))}
-                      </ul>
-                    ) : g.all.length ? (
-                      <p className={css.hint}>이 상황의 카드는 모두 위에 고정했어요.</p>
-                    ) : (
-                      <p className={css.hint}>아직 카드가 없어요. <Link to={`/cards/new?situation=${g.key}`}>{g.label} 카드 만들기</Link></p>
-                    )}
-                  </motion.section>
-                );
-              })}
-
-              {filter === 'all' && !editing && (
-                <motion.div className={css.teaserInline} {...enter(9, calm)}>
-                  <TogetherTeaser />
-                  <PlaceTeaser />
-                </motion.div>
-              )}
-            </>
-          )}
+            <Link to="/cards/all" className={css.all} viewTransition>
+              전체 {cards.length}개 보고 고치기
+              <CaretRight size={16} weight="bold" aria-hidden />
+            </Link>
+          </motion.section>
         </div>
 
-        <aside className={css.aside} aria-label="함께 카드와 도움말">
-          <TogetherTeaser />
-          <PlaceTeaser />
-          {mostUsed.length > 0 && (
-            <section className={css.most} aria-labelledby="most-title">
-              <h2 id="most-title">많이 꺼낸 카드</h2>
-              <ol>
-                {mostUsed.map((c) => (
-                  <li key={c.id}>
-                    <Link to={`/cards/show/${c.id}?deck=all`} viewTransition>{c.text}</Link>
-                    <span className={css.mostCount}>
-                      <TickMeter value={c.uses} total={10} size="sm" label={`${c.uses}번 보여 줬어요`} />
-                      <span className="mono" aria-hidden>{c.uses}회</span>
+        <div className={css.col}>
+          <motion.section className={css.section} data-first aria-labelledby="prep-title" {...enter(2, calm)}>
+            <div className={css.secHead}>
+              <h2 id="prep-title">가기 전에 준비</h2>
+              <span>말과 연습이 같이 있어요</span>
+            </div>
+            <ul className={css.places}>
+              {PREP.map((p) => (
+                <li key={p.id}>
+                  <Link to={p.to} className={`${css.place} sq`} viewTransition>
+                    <img src={`/f3d/${p.art}.webp`} alt="" width={56} height={56} loading="lazy" decoding="async" />
+                    <span className={css.placeText}>
+                      <b>{p.label}</b>
+                      {p.line && <small>{p.line}</small>}
                     </span>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
-          <div className={css.keys}>
-            <h2>보여 주기 모드에서</h2>
-            <dl>
-              <div><dt><kbd className="mono">←</kbd><kbd className="mono">→</kbd></dt><dd>앞뒤 카드</dd></div>
-              <div><dt><kbd className="mono">Space</kbd></dt><dd>상대 쪽으로 돌리기</dd></div>
-              <div><dt><kbd className="mono">Esc</kbd></dt><dd>닫기</dd></div>
-            </dl>
-            <p>휴대폰에서는 옆으로 밀어 넘겨요. 보여 주는 동안 화면이 꺼지지 않아요.</p>
-          </div>
-        </aside>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </motion.section>
+
+          <motion.section className={`${css.section} ${css.mine}`} aria-labelledby="mine-title" {...enter(3, calm)}>
+            <div className={css.secHead}>
+              <h2 id="mine-title">내가 만든 말</h2>
+              {mine.length > 0 && <span className="mono">{mine.length}개</span>}
+            </div>
+            {mine.length ? (
+              <ul className={css.rows}>
+                {mine.slice(0, MINE).map((c) => <PhraseRow key={c.id} card={c} deck="all" />)}
+              </ul>
+            ) : (
+              <p className={css.empty}>직접 쓴 말을 카드로 남기면 여기에 모여요.</p>
+            )}
+            <Link to="/cards/new" className={css.all} viewTransition>
+              <Plus size={16} weight="bold" aria-hidden />
+              새 카드 만들기
+            </Link>
+          </motion.section>
+
+          <motion.div {...enter(4, calm)}><MoreTools /></motion.div>
+        </div>
       </div>
     </div>
+  );
+}
+
+/* ── the say-box: write it, show it big ─────────────────── */
+
+function SayBox() {
+  const nav = useNavigate();
+  const uid = useId();
+  const [text, setText] = useState(readDraft);
+  const [nudge, setNudge] = useState(false);
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const said = text.trim();
+
+  useEffect(() => { writeDraft(text); }, [text]);
+  // grow with the words (no inner scrollbar for a sentence or two)
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [text]);
+
+  const show = (e?: FormEvent) => {
+    e?.preventDefault();
+    if (!said) { setNudge(true); ref.current?.focus(); return; }
+    nav(`/cards/show?text=${encodeURIComponent(said)}`, { viewTransition: true });
+  };
+  const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    // Enter shows it; Shift+Enter breaks the line. Never while a Korean syllable is still being composed.
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229) show(e);
+  };
+
+  return (
+    <form className={`${css.say} sq`} onSubmit={show} aria-label="상대에게 보여 줄 말">
+      <label htmlFor={`${uid}-say`} className="visually-hidden">상대에게 보여 줄 말</label>
+      <textarea
+        id={`${uid}-say`}
+        ref={ref}
+        className={css.input}
+        value={text}
+        onChange={(e) => { setText(e.target.value); setNudge(false); }}
+        onKeyDown={onKey}
+        placeholder="상대에게 보여 줄 말을 쓰세요"
+        rows={2}
+        maxLength={MAX_SAY}
+        enterKeyHint="go"
+        aria-describedby={nudge ? `${uid}-nudge` : undefined}
+      />
+      {text && (
+        <button type="button" className={css.clear} onClick={() => { setText(''); ref.current?.focus(); }} aria-label="쓴 말 지우기">
+          <X size={20} weight="bold" aria-hidden />
+        </button>
+      )}
+      <p id={`${uid}-nudge`} className={css.nudge} aria-live="polite">{nudge ? '보여 줄 말을 먼저 써 주세요.' : ''}</p>
+      <div className={css.actions}>
+        <Link
+          to={said ? `/cards/new?text=${encodeURIComponent(said)}` : '/cards/new'}
+          className={`${css.save} sq`}
+          viewTransition
+        >
+          <Plus size={18} weight="bold" aria-hidden />
+          {said ? '카드로 남기기' : '새 카드'}
+        </Link>
+        <button type="submit" className={`${css.show} sq`}>
+          <CornersOut size={20} weight="bold" aria-hidden />
+          크게 보여 주기
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function PhraseRow({ card, deck }: { card: RequestCard; deck: string }) {
+  return (
+    <li>
+      <Link to={`/cards/show/${card.id}?deck=${deck}`} className={css.row} viewTransition>
+        <span className={css.rowText}>{card.text}</span>
+        <CornersOut size={22} weight="bold" aria-hidden />
+      </Link>
+    </li>
+  );
+}
+
+/** The quieter tools of this tab: the together card to send, and the seat-noise check. */
+function MoreTools() {
+  const t = useTogether();
+  const asks = t.lines.filter((l) => l.on).length;
+  return (
+    <nav className={css.more} aria-label="함께 쓰는 도구">
+      <Link to="/cards/together" className={css.moreRow} viewTransition>
+        <LinkSimple size={24} aria-hidden className={css.moreIcon} />
+        <span>
+          <b>나와 대화하는 법</b>
+          <small>상대에게 링크로 보내는 함께 카드, 부탁 {asks}가지</small>
+        </span>
+        <CaretRight size={18} weight="bold" aria-hidden className={css.caret} />
+      </Link>
+      <Link to="/cards/place" className={css.moreRow} viewTransition>
+        <Armchair size={24} aria-hidden className={css.moreIcon} />
+        <span>
+          <b>자리 고르기</b>
+          <small>앉을 자리의 소음을 휴대폰으로 비교해요</small>
+        </span>
+        <CaretRight size={18} weight="bold" aria-hidden className={css.caret} />
+      </Link>
+    </nav>
   );
 }

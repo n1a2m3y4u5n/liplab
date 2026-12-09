@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 const LITE = [
   'ArrowClockwise', 'Info', 'ArrowRight', 'Cards', 'CardsThree', 'CaretLeft', 'CaretRight', 'ChartScatter', 'ChatCircleText',
   'Handshake', 'House', 'NotePencil', 'Play', 'UserCircle', 'Waveform', 'WifiSlash',
+  'Sun', 'ChatCircle', 'User',
 ];
 const WEIGHTS = ['regular', 'bold', 'fill'];
 

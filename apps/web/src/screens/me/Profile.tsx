@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Check, Lock } from '@phosphor-icons/react';
 import { BandLadder } from '../../components/me/BandLadder';
-import { ProfileEmpty } from '../../components/me/ProfileEmpty';
 import { Button } from '../../components/ui/Button';
 import { ChoiceList } from '../../components/ui/ChoiceList';
 import { PageHead } from '../../components/ui/PageHead';
 import { BAND_NAME, estimateBand, profileStore, useProfile, type Band, type Comm, type Device, type Goal, type Profile as P } from '../../state/profile';
 import { COMM_WORDS, DEVICE_WORDS, GOAL_WORDS } from './data';
+import { NoProfile } from './NoProfile';
 import m from './me.module.css';
 import css from './Profile.module.css';
 
@@ -30,7 +30,7 @@ export function Profile() {
     return (
       <div className={`${m.page} ${m.narrow}`}>
         <PageHead back={{ to: '/me', label: '나' }} title="듣기 프로필" />
-        <div className={m.panel}><ProfileEmpty /></div>
+        <NoProfile headingId="no-profile-h" />
       </div>
     );
   }

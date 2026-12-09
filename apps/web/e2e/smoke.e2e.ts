@@ -5,7 +5,8 @@ const ROUTES: [path: string, heading: RegExp][] = [
   ['/', /소리가 보이는/], // a new visitor is sent to the welcome screen
   ['/session/today', /소리가 보이는/], // not set up yet: welcome first (an onboarded learner: learner.e2e)
   ['/reallife', /어떤 상황을/],
-  ['/cards', /카드/],
+  ['/cards', /대화/], // v4: the 대화 tab
+  ['/cards/all', /모든 카드/],
   ['/cards/new', /카드/],
   ['/cards/together', /대화/],
   ['/t/demo', /./],

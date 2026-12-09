@@ -25,15 +25,25 @@ async function answerOne(page: Page) {
 
 test('the roadmap: 생활 소리 open, 말소리의 모양 partly open, the four recorded units waiting', async ({ page }) => {
   await page.goto('/practice');
-  const list = page.getByRole('list', { name: '앞으로 열릴 단원' });
+  const list = page.getByRole('list', { name: '듣기 단원' });
   for (const name of ['낱말', '구·문장', '실생활', '숫자 듣기']) {
     const row = list.getByRole('link', { name: new RegExp(`^${name} .*녹음이 준비되면 열려요`) });
     await expect(row).toBeVisible();
     await expect(row).not.toContainText('지금 연습할 수 있어요');
   }
   await expect(list.getByRole('link', { name: /^생활 소리 .*지금 연습할 수 있어요/ })).toBeVisible();
-  await expect(list.getByRole('link', { name: /^말소리의 모양 .*단계 4개 중 1개는 지금 연습할 수 있어요/ })).toBeVisible();
-  await expect(page.getByText(/생활 소리, 말소리의 모양은 단원 안에서 바로 연습할 수 있어요/)).toBeVisible();
+  await expect(list.getByRole('link', { name: /^말소리의 모양 .*단계 4개 중 1개 열림/ })).toBeVisible();
+});
+
+test('the listening path stays reachable: folded under 더 보기, opened by /practice#listen-path (Records links there)', async ({ page }) => {
+  await page.goto('/practice#listen-path');
+  await expect(page.getByRole('button', { name: /^듣기 길/ })).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('list', { name: /^듣기 연습 길/ })).toBeInViewport();
+  await page.goto('/practice');
+  const toggle = page.getByRole('button', { name: /^듣기 길/ });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  await expect(page.getByRole('list', { name: /^듣기 연습 길/ })).toBeVisible();
 });
 
 for (const [id, title] of WAITING) {

@@ -24,9 +24,11 @@ export interface RigProfile {
   seal?: { morph: string; perDeg: number; gain: number };
   morphs: MorphMap;
   /** tongue morphs are applied to the tongue mesh only (some rigs carry same-named morphs on the face) */
-  tongue: { mesh?: string; morphs: MorphMap };
+  tongue: { mesh?: string; morphs: MorphMap; /** the tongue mesh also carries face morphs (MetaHuman: teeth + gums + tongue move with jawOpen) */ alsoFace?: boolean };
   eyes: { boneL?: string; boneR?: string; lookMorphDeg?: number };
   bones: { head?: string; chest?: string };
+  /** framing without bones: object names whose bounding-box centres stand for the eyes, the mouth's teeth and the head */
+  frame?: { eyeL: string; eyeR: string; teeth: string; head: string };
   /** morphs the engine must never drive: lip roll / bite (07 4.2) and rig-specific dead ends */
   banned: readonly string[];
 }
@@ -152,5 +154,31 @@ export const ARKIT_GENERIC: RigProfile = {
   jaw: { maxDeg: 22, morph: 'jawOpen', morphPerDeg: 1 / 25 },
   seal: { morph: 'mouthClose', perDeg: 1 / 25, gain: 1 },
   tongue: { morphs: { tongueOut: { tongueTip: 0 } } },
+  banned: ['mouthRollLower', 'mouthRollUpper'],
+};
+
+/**
+ * MetaHuman head baked by scripts/metahuman (DNA → RigLogic → morph targets, no skeleton). jawOpen = 1 is the rig's
+ * own 22.2° jaw with lips, teeth and tongue following (measured on the UE 5.8 archetype). The tongue lives in the teeth
+ * mesh, which also carries the jaw and lip morphs. Tongue poses are LIPLAB's own: alveolar (ㄴㄷㄹ tip to the ridge),
+ * velar (ㄱㅇ back raised), behind lower teeth (ㅅ).
+ */
+export const METAHUMAN_RIG: RigProfile = {
+  ...CC_DEV_RIG,
+  id: 'metahuman',
+  label: 'MetaHuman',
+  jaw: { maxDeg: 22.2, morph: 'jawOpen', morphPerDeg: 1 / 22.2 },
+  seal: { morph: 'mouthClose', perDeg: 1 / 22.2, gain: 1 },
+  tongue: {
+    mesh: 'teeth_lod0_mesh',
+    alsoFace: true,
+    morphs: {
+      tongueAlveolar: { tongueTip: 0.8, tipReach: 0.6 },
+      tongueVelar: { tongueBody: 0.9 },
+    },
+  },
+  eyes: { lookMorphDeg: 30 },
+  bones: {},
+  frame: { eyeL: 'eyeLeft_lod0_mesh', eyeR: 'eyeRight_lod0_mesh', teeth: 'teeth_lod0_mesh', head: 'head_lod0_mesh' },
   banned: ['mouthRollLower', 'mouthRollUpper'],
 };

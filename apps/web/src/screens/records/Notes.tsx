@@ -145,7 +145,7 @@ export function Notes() {
   return (
     <div className={page.page}>
       <PageHead
-        back={{ to: '/records', label: '기록' }}
+        back={{ to: '/me', label: '나' }}
         title="내 귀 노트"
         lead="기기, 조절, 힘들었던 상황을 적어 두면 연습 기록과 나란히 볼 수 있어요."
         actions={!open && <Button variant="primary" icon={<NotePencil size={20} aria-hidden />} onClick={() => setOpen(true)}>노트 쓰기</Button>}

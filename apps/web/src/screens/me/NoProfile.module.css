@@ -1,0 +1,10 @@
+/* 프로필이 없을 때: 그림자 카드 없이, 연한 판 하나에 빈 눈금자 미리보기 */
+.empty { display: grid; gap: var(--s-4); justify-items: start; }
+.title { font-size: var(--fs-xl); letter-spacing: -0.035em; word-break: keep-all; }
+.lead { color: var(--ink-2); max-width: 34rem; word-break: keep-all; }
+.preview {
+  justify-self: stretch; display: grid; gap: var(--s-3); padding: var(--s-4) var(--s-4) var(--s-3);
+  border-radius: var(--r-lg); background: var(--paper-2);
+}
+.previewLabel { font-size: var(--fs-sm); color: var(--ink-2); }
+@media (max-width: 599px) { .empty > a { justify-self: stretch; } }

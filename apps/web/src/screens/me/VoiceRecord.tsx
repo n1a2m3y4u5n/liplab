@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { AnimatePresence, m as motion } from 'motion/react';
 import { ArrowClockwise, ArrowRight, Check, Microphone, MicrophoneSlash, Play, Stop } from '@phosphor-icons/react';
-import { Doka } from '../../components/Doka';
 import { Logo } from '../../components/Logo';
 import { LiveWave } from '../../components/me/LiveWave';
 import { Button } from '../../components/ui/Button';
@@ -188,7 +187,6 @@ export function VoiceRecord() {
 
           {step === 'asking' && (
             <motion.section key="asking" className={css.card} {...fade} exit={{ opacity: 0 }}>
-              <Doka state="listening" size={88} />
               <h1 className={css.titleSm}>마이크 허용을 기다리고 있어요</h1>
               <p className={css.lead}>주소창 근처에 뜬 창에서 ‘허용’을 눌러 주세요.</p>
             </motion.section>
@@ -266,7 +264,6 @@ export function VoiceRecord() {
 
           {step === 'done' && (
             <motion.section key="done" className={css.card} {...fade} exit={{ opacity: 0 }} transition={{ duration: 0.5, ease: EASE_OUT }}>
-              <Doka state="cheer" size={96} />
               <h1 className={css.title}>고마워요</h1>
               <p className={css.lead}>
                 문장 <b className="mono">{session?.takes.length ?? 0}</b>개를 녹음했어요

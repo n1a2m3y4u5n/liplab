@@ -3,7 +3,6 @@ import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { AnimatePresence, m as motion } from 'motion/react';
 import { ArrowsClockwise, CaretLeft, CaretRight, Sun, X } from '@phosphor-icons/react';
 import { haptic } from '../../audio/engine';
-import { Doka } from '../../components/Doka';
 import { Button, ButtonLink } from '../../components/ui/Button';
 import { ProgressTicks } from '../../components/ui/ProgressTicks';
 import { useFit } from '../../components/cards/useFit';
@@ -13,7 +12,13 @@ import { cardActions, SITUATION_LABEL, SITUATIONS, useCards, type RequestCard } 
 import css from './ShowMode.module.css';
 
 const DECK_LABEL = (key: string) =>
-  key === 'pinned' ? '고정한 카드' : key in SITUATION_LABEL ? `${SITUATION_LABEL[key as keyof typeof SITUATION_LABEL]} 카드` : '모든 카드';
+  key === 'say' ? '방금 쓴 말' : key === 'pinned' ? '고정한 카드' : key in SITUATION_LABEL ? `${SITUATION_LABEL[key as keyof typeof SITUATION_LABEL]} 카드` : '모든 카드';
+const SAY_MAX = 200;
+
+/** A line typed in the 대화 say-box: shown like a card, never saved or counted. */
+const sayCard = (text: string): RequestCard => ({
+  id: 'say', text, note: null, situation: 'general', pinned: false, custom: true, uses: 0, lastUsed: null, createdAt: '',
+});
 
 /** One card, sized to the largest type that fits. Owns its refs so slides in and out measure independently. */
 function Shown({ card }: { card: RequestCard }) {
@@ -33,7 +38,9 @@ function Shown({ card }: { card: RequestCard }) {
 export function ShowMode() {
   const { id } = useParams();
   const [params] = useSearchParams();
-  const deckKey = params.get('deck') ?? 'all';
+  const said = id ? '' : (params.get('text') ?? '').trim().slice(0, SAY_MAX);
+  const free = !id;
+  const deckKey = free ? 'say' : (params.get('deck') ?? 'all');
   const nav = useNavigate();
   const calm = useCalm();
   const cards = useCards((s) => s.cards);
@@ -42,21 +49,23 @@ export function ShowMode() {
   const [dir, setDir] = useState<1 | -1>(1);
 
   const deck = useMemo(() => {
+    if (free) return said ? [sayCard(said)] : [];
     if (deckKey === 'pinned') return cards.filter((c) => c.pinned);
     if (deckKey in SITUATION_LABEL) return cards.filter((c) => c.situation === deckKey);
     return SITUATIONS.flatMap((s) => cards.filter((c) => c.situation === s.key));
-  }, [cards, deckKey]);
-  const inDeck = deck.findIndex((c) => c.id === id);
-  const list = inDeck >= 0 ? deck : SITUATIONS.flatMap((s) => cards.filter((c) => c.situation === s.key));
-  const index = list.findIndex((c) => c.id === id);
+  }, [cards, deckKey, free, said]);
+  const cardId = free ? 'say' : id;
+  const inDeck = deck.findIndex((c) => c.id === cardId);
+  const list = inDeck >= 0 || free ? deck : SITUATIONS.flatMap((s) => cards.filter((c) => c.situation === s.key));
+  const index = list.findIndex((c) => c.id === cardId);
   const card = index >= 0 ? list[index] : undefined;
   const wake = useWakeLock(!!card);
 
   // count a "show" once per card (StrictMode-safe)
   const counted = useRef<string | null>(null);
   useEffect(() => {
-    if (card && counted.current !== card.id) { counted.current = card.id; cardActions.markUsed(card.id); }
-  }, [card]);
+    if (card && !free && counted.current !== card.id) { counted.current = card.id; cardActions.markUsed(card.id); }
+  }, [card, free]);
 
   const close = useCallback(() => {
     const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
@@ -88,10 +97,9 @@ export function ShowMode() {
   if (!card) {
     return (
       <div className={css.missing}>
-        <Doka state="retry" size={96} />
-        <h1>이 카드를 찾지 못했어요</h1>
-        <p>지웠거나 다른 기기에서 만든 카드일 수 있어요.</p>
-        <ButtonLink to="/cards">카드 목록으로</ButtonLink>
+        <h1>{free ? '보여 줄 말이 없어요' : '이 카드를 찾지 못했어요'}</h1>
+        <p>{free ? '대화 화면에서 상대에게 보여 줄 말을 먼저 써 주세요.' : '지웠거나 다른 기기에서 만든 카드일 수 있어요.'}</p>
+        <ButtonLink to={free ? '/cards' : '/cards/all'}>{free ? '대화로 돌아가기' : '카드 목록으로'}</ButtonLink>
       </div>
     );
   }
@@ -108,7 +116,7 @@ export function ShowMode() {
         <Button variant="quiet" onClick={close} icon={<X size={24} weight="bold" aria-hidden />} className={css.close}>닫기</Button>
         <div className={css.where} data-many={list.length > 24 || undefined}>
           <span className={css.deck}>{DECK_LABEL(inDeck >= 0 ? deckKey : 'all')}</span>
-          <ProgressTicks total={list.length} index={index} unit="장" label={`${DECK_LABEL(inDeck >= 0 ? deckKey : 'all')}에서 보는 카드`} fit="compact" isDone={() => false} keys={list.map((c) => c.id)} />
+          {!free && <ProgressTicks total={list.length} index={index} unit="장" label={`${DECK_LABEL(inDeck >= 0 ? deckKey : 'all')}에서 보는 카드`} fit="compact" isDone={() => false} keys={list.map((c) => c.id)} />}
         </div>
         <span className={css.wake} data-state={wake} title={wake === 'unsupported' ? '이 브라우저는 화면 꺼짐 방지를 지원하지 않아요' : undefined}>
           <Sun size={18} weight={wake === 'on' ? 'fill' : 'regular'} aria-hidden />
@@ -151,9 +159,11 @@ export function ShowMode() {
       </main>
 
       <footer className={css.bottom}>
-        <button type="button" className={`${css.nav} sq`} onClick={() => go(-1)} disabled={list.length < 2} aria-label="앞 카드">
-          <CaretLeft size={28} weight="bold" aria-hidden />
-        </button>
+        {free ? <span aria-hidden /> : (
+          <button type="button" className={`${css.nav} sq`} onClick={() => go(-1)} disabled={list.length < 2} aria-label="앞 카드">
+            <CaretLeft size={28} weight="bold" aria-hidden />
+          </button>
+        )}
         <motion.button
           type="button"
           className={`${css.flip} sq`}
@@ -172,11 +182,19 @@ export function ShowMode() {
           </motion.span>
           {flipped ? '내 쪽으로 돌리기' : '상대에게 보여 주기'}
         </motion.button>
-        <button type="button" className={`${css.nav} sq`} onClick={() => go(1)} disabled={list.length < 2} aria-label="다음 카드">
-          <CaretRight size={28} weight="bold" aria-hidden />
-        </button>
-        <p className={css.keys} aria-hidden><kbd>←</kbd><kbd>→</kbd> 넘기기 · <kbd>Space</kbd> 돌리기 · <kbd>Esc</kbd> 닫기</p>
-        <p className={css.swipe} aria-hidden>옆으로 밀어서 넘겨요</p>
+        {free ? <span aria-hidden /> : (
+          <button type="button" className={`${css.nav} sq`} onClick={() => go(1)} disabled={list.length < 2} aria-label="다음 카드">
+            <CaretRight size={28} weight="bold" aria-hidden />
+          </button>
+        )}
+        {free ? (
+          <p className={css.keys} aria-hidden><kbd>Space</kbd> 돌리기, <kbd>Esc</kbd> 닫기</p>
+        ) : (
+          <>
+            <p className={css.keys} aria-hidden><kbd>←</kbd><kbd>→</kbd> 넘기기, <kbd>Space</kbd> 돌리기, <kbd>Esc</kbd> 닫기</p>
+            <p className={css.swipe} aria-hidden>옆으로 밀어서 넘겨요</p>
+          </>
+        )}
       </footer>
     </div>
   );

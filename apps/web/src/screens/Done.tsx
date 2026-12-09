@@ -14,7 +14,6 @@ import { focusIds, phonemeMastery, practiceActions, summarizeFor, usePractice, t
 import css from './Done.module.css';
 
 const EFFORT = ['아주 편했어요', '편했어요', '보통이에요', '힘들었어요', '아주 힘들었어요'];
-const FACE = ['face-beam', 'face-smile', 'face-neutral', 'face-sweat', 'face-tired'];
 const LABEL = new Map(PHONEMES.map((p) => [p.id, p.label]));
 /** 'ㅅ·ㅈ·ㅊ' or 'ㅅ·ㅈ·ㅊ 외 2개' — keeps the badge to one short line */
 const list = (ids: string[]) => {
@@ -99,7 +98,6 @@ export function Done() {
       <div className={css.inner}>
         <div className={css.colA}>
           <motion.header className={css.stage} data-cheer={cheer || undefined} {...rise(0)}>
-            {cheer && <img className={css.party} src="/f3d/party.webp" alt="" width={64} height={64} />}
             {nowFamiliar.length > 0 && <span className={css.heroLabel}>새로 익숙해진 소리</span>}
             <span className={css.heroTile} aria-hidden>{nowFamiliar.length > 0 ? LABEL.get(nowFamiliar[0]!) : <Check size={64} weight="bold" />}</span>
             <h1 className={css.title}>
@@ -125,31 +123,47 @@ export function Done() {
             {!cheer && <p className={css.sub}>어려운 날의 기록도 내 소리 지도를 채워요.</p>}
           </motion.header>
 
-          <motion.section className={css.mapCard} aria-labelledby="map-h" {...rise(0.3)}>
-            <details open={mapOpen} onToggle={(e) => setMapOpen((e.currentTarget as HTMLDetailsElement).open)}>
-              <summary className={css.mapHead}>
-                <span className={css.mapTitle}>
-                  <h2 id="map-h">오늘 연습한 소리</h2>
-                  {delta && <span className={css.delta}><i aria-hidden />{delta}</span>}
-                </span>
-                <CaretDown size={18} weight="bold" aria-hidden className={css.caret} />
-              </summary>
-              <div className={css.mapBody}>
-                <SoundMap mastery={after} audiogram={hearingLine(audiogram)} focus={focus} changes={changes} />
+          <motion.fieldset className={css.effort} {...rise(0.34)}>
+            <legend>오늘 연습, 얼마나 힘들었나요?</legend>
+            <div className={css.faces}>
+              {EFFORT.map((label, i) => (
+                <label key={label} data-at={log.effort === i + 1 || undefined} data-dim={(log.effort !== null && log.effort !== i + 1) || undefined}>
+                  <input type="radio" name="effort" value={i + 1} checked={log.effort === i + 1} onChange={() => practiceActions.setEffort(log.id, (i + 1) as Effort)} className="visually-hidden" aria-label={label} />
+                  <span className={css.dot} aria-hidden />
+                </label>
+              ))}
+            </div>
+            <p className={css.faceName} aria-hidden>
+              {log.effort === null ? <><span>{EFFORT[0]}</span><span>{EFFORT[4]}</span></> : <b>{EFFORT[log.effort - 1]}</b>}
+            </p>
+            {log.effort !== null && log.effort >= 4 && (
+              <div className={css.effortReply}>
+                <p>알려 줘서 고마워요. 힘든 날이 이어지면 하루 연습을 짧게 해도 괜찮아요.</p>
+                {minutesNow > 5 && !shortened && (
+                  <Button variant="secondary" size="md" onClick={() => { profileStore.set({ minutes: 5 }); setShortened(true); }}>내일부터 5분으로 줄이기</Button>
+                )}
+                {shortened && <p className={css.done} role="status">바꿨어요. 내일부터 하루 <span className="mono">5분</span>이에요. 나 › 프로필에서 다시 바꿀 수 있어요.</p>}
               </div>
-            </details>
-          </motion.section>
+            )}
+            {log.effort !== null && log.effort < 4 && <p className={css.effortReply}>기록해 두었어요. 나 › 연습 기록의 힘듦 흐름에 쌓여요.</p>}
+          </motion.fieldset>
+
+          <motion.div className={css.cta} {...rise(0.4)}>
+            <ButtonLink to="/" block viewTransition>확인</ButtonLink>
+          </motion.div>
         </div>
 
         <div className={css.colB}>
           <motion.dl className={css.stats} {...rise(0.12)}>
-            <div data-tone="sky"><dt>문항</dt><dd className="num">{sum.items}</dd></div>
-            <div data-tone="mint"><dt>첫 시도</dt><dd className="num">{pct}<small>%</small></dd></div>
-            <div data-tone="peach"><dt>소리만 다시 맞힘</dt><dd className="num">{sum.retestOk}<small>/{sum.retests}</small></dd></div>
+            <div><dt>문항</dt><dd className="num">{sum.items}</dd></div>
+            <div><dt>첫 시도 정답</dt><dd className="num">{pct}<small>%</small></dd></div>
+            <div><dt>소리만 다시 맞힘</dt><dd className="num">{sum.retestOk}<small>/{sum.retests}</small></dd></div>
           </motion.dl>
 
           <motion.div className={css.tip} {...rise(0.2)}>
-            <img src="/f3d/bulb.webp" alt="" width={40} height={40} />
+            {sum.confusion && (
+              <span className={css.pair} aria-hidden><b>{sum.confusion.answer}</b><i>⇄</i><b>{sum.confusion.picked}</b></span>
+            )}
             <p className={css.note}>
               {sum.confusion ? (
                 <>
@@ -180,34 +194,20 @@ export function Done() {
             </motion.div>
           )}
 
-          <motion.fieldset className={css.effort} {...rise(0.34)}>
-            <legend>오늘 연습, 얼마나 힘들었나요?</legend>
-            <div className={css.faces}>
-              {EFFORT.map((label, i) => (
-                <label key={label} data-at={log.effort === i + 1 || undefined} data-dim={(log.effort !== null && log.effort !== i + 1) || undefined}>
-                  <input type="radio" name="effort" value={i + 1} checked={log.effort === i + 1} onChange={() => practiceActions.setEffort(log.id, (i + 1) as Effort)} className="visually-hidden" aria-label={label} />
-                  <img src={`/f3d/${FACE[i]}.webp`} alt="" width={48} height={48} />
-                </label>
-              ))}
-            </div>
-            <p className={css.faceName} aria-hidden>
-              {log.effort === null ? <><span>{EFFORT[0]}</span><span>{EFFORT[4]}</span></> : <b>{EFFORT[log.effort - 1]}</b>}
-            </p>
-            {log.effort !== null && log.effort >= 4 && (
-              <div className={css.effortReply}>
-                <p>알려 줘서 고마워요. 힘든 날이 이어지면 하루 연습을 짧게 해도 괜찮아요.</p>
-                {minutesNow > 5 && !shortened && (
-                  <Button variant="secondary" size="md" onClick={() => { profileStore.set({ minutes: 5 }); setShortened(true); }}>내일부터 5분으로 줄이기</Button>
-                )}
-                {shortened && <p className={css.done} role="status">바꿨어요. 내일부터 하루 <span className="mono">5분</span>이에요. 나 › 프로필에서 다시 바꿀 수 있어요.</p>}
+          <motion.section className={css.mapCard} aria-labelledby="map-h" {...rise(0.3)}>
+            <details open={mapOpen} onToggle={(e) => setMapOpen((e.currentTarget as HTMLDetailsElement).open)}>
+              <summary className={css.mapHead}>
+                <span className={css.mapTitle}>
+                  <h2 id="map-h">오늘 연습한 소리</h2>
+                  {delta && <span className={css.delta}><i aria-hidden />{delta}</span>}
+                </span>
+                <CaretDown size={18} weight="bold" aria-hidden className={css.caret} />
+              </summary>
+              <div className={css.mapBody}>
+                <SoundMap mastery={after} audiogram={hearingLine(audiogram)} focus={focus} changes={changes} />
               </div>
-            )}
-            {log.effort !== null && log.effort < 4 && <p className={css.effortReply}>기록해 두었어요. 기록 탭의 힘듦 흐름에 쌓여요.</p>}
-          </motion.fieldset>
-
-          <motion.div className={css.cta} {...rise(0.4)}>
-            <ButtonLink to="/" block viewTransition>기록하고 홈으로</ButtonLink>
-          </motion.div>
+            </details>
+          </motion.section>
         </div>
       </div>
     </main>

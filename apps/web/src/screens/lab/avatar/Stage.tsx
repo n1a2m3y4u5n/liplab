@@ -1,5 +1,5 @@
 import { useEffect, useRef, type MutableRefObject } from 'react';
-import { CC_DEV_RIG } from '@liplab/avatar-motion';
+import type { RigProfile } from '@liplab/avatar-motion';
 import { HeadScene, type CameraName } from './headScene';
 import type { Player } from './player';
 import type { ModelResult } from './model';
@@ -9,6 +9,7 @@ import css from './AvatarLab.module.css';
 type Props = {
   player: Player;
   model: Promise<ModelResult>;
+  rig: RigProfile;
   camera: CameraName;
   calm: boolean;
   stats: MutableRefObject<StageStats>;
@@ -16,7 +17,7 @@ type Props = {
 };
 
 /** three.js canvas. Lazy-loaded: three never reaches the entry chunk or other routes. */
-export function Stage({ player, model, camera, calm, stats, onStatus }: Props) {
+export function Stage({ player, model, rig, camera, calm, stats, onStatus }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<HeadScene | null>(null);
   const cameraRef = useRef(camera);
@@ -30,7 +31,7 @@ export function Stage({ player, model, camera, calm, stats, onStatus }: Props) {
     let disposed = false;
     let scene: HeadScene;
     try {
-      scene = new HeadScene(canvas, CC_DEV_RIG);
+      scene = new HeadScene(canvas, rig);
     } catch {
       onStatus({ kind: 'nowebgl' });
       return;
@@ -127,7 +128,7 @@ export function Stage({ player, model, camera, calm, stats, onStatus }: Props) {
       sceneRef.current = null;
     };
     // the scene lives for the page; player/model/stats are stable refs
-  }, [player, model, stats, onStatus]);
+  }, [player, model, rig, stats, onStatus]);
 
   useEffect(() => {
     sceneRef.current?.setCamera(camera, !calmRef.current);

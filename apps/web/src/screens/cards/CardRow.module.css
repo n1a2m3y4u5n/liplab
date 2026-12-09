@@ -1,0 +1,32 @@
+/* A card as a hairline row: the whole row opens show mode (stretched link), the pin sits on top of it. */
+.row {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-2);
+  min-height: 62px; padding: var(--s-2) 0; border-bottom: 1px solid var(--hairline);
+}
+.row:has(.hit:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--r-sm); }
+.row[data-flash] { animation: flash var(--dur-moment) var(--ease-out) 1; border-radius: var(--r-sm); }
+@keyframes flash { 0% { background: var(--action-tint); } 100% { background: transparent; } }
+
+.hit { display: grid; gap: 4px; min-width: 0; padding: var(--s-1) 0; color: var(--ink); text-decoration: none; outline: none; }
+.hit::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.text { font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: 1.4; letter-spacing: -0.03em; text-wrap: pretty; }
+.note { font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.45; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s-3); font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-2); }
+.row[data-editing] .text { text-decoration: underline; text-decoration-color: var(--hairline-strong); text-underline-offset: 0.22em; text-decoration-thickness: 1.5px; }
+@media (hover: hover) { .row:hover .text { color: var(--action-ink); } }
+.row:has(.hit:active) .text { opacity: 0.6; }
+
+.side { display: flex; align-items: center; }
+.icon {
+  position: relative; z-index: 2; width: 44px; height: 44px; display: grid; place-items: center;
+  border: 0; border-radius: 22px; background: transparent; color: var(--ink-3);
+  transition: color var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
+}
+.icon:focus-visible { border-radius: 22px; }
+.icon[aria-pressed='true'] { color: var(--action); }
+.icon:disabled { opacity: 0.3; cursor: default; }
+@media (hover: hover) { .icon:hover:not(:disabled) { color: var(--ink); background: var(--paper-2); } }
+.open { width: 32px; height: 44px; display: grid; place-items: center; color: var(--action); }
+
+@media (min-width: 900px) { .text { font-size: var(--fs-lg); } }
+:global(:root[data-simple='on']) .text { font-size: var(--fs-lg); }
