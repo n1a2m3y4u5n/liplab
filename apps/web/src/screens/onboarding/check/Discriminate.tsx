@@ -116,8 +116,8 @@ export function Discriminate({ onDone, onProgress }: StageProps) {
   if (phase === 'intro') {
     return (
       <div className={css.split}>
+        <StageHead title="두 소리가 같은지 달라요?" why="두 소리를 이어 듣고 같은지 다른지 골라요. 한 쌍은 두 번까지 들을 수 있어요." />
         <div className={css.left}>
-          <StageHead title="두 소리가 같은지 달라요?" why="두 소리를 이어 듣고 같은지 다른지 골라요. 한 쌍은 두 번까지 들을 수 있어요." />
           <div className={css.figure}>
             <p className={css.figTitle}>열두 쌍에 섞여 있는 것</p>
             <ul className={css.catList}>
@@ -128,6 +128,11 @@ export function Discriminate({ onDone, onProgress }: StageProps) {
           </div>
         </div>
         <div className={css.right}>
+          <ol className={css.howto}>
+            <li><b>두 소리 듣기</b>를 누르면 소리 두 개가 이어서 나와요.</li>
+            <li>같으면 <b>같아요</b>, 다르면 <b>달라요</b>를 눌러요. 숫자 키 1, 2도 돼요.</li>
+            <li>소리가 나오는 동안 그 모양이 함께 그려져요.</li>
+          </ol>
           <div className={css.actions}>
             <button type="button" className={`${css.primary} sq`} disabled={!ready} onClick={() => { setPhase('run'); unlock().catch(() => {}); }}>
               {ready ? <>구별 시작 <span className={css.btnMeta}>12쌍</span></> : '소리 준비 중'}
@@ -141,8 +146,8 @@ export function Discriminate({ onDone, onProgress }: StageProps) {
   if (phase === 'done') {
     return (
       <div className={css.split}>
+        <StageHead title="두 소리 구별을 마쳤어요" why="어떤 차이가 쉬웠고 어려웠는지는 시작점을 정하는 데만 써요." />
         <div className={css.left}>
-          <StageHead title="두 소리 구별을 마쳤어요" why="어떤 차이가 쉬웠고 어려웠는지는 시작점을 정하는 데만 써요." />
           <div className={css.figure}>
             <p className={css.figTitle}>들려 드린 쌍</p>
             <ul className={css.pairList}>
@@ -153,6 +158,9 @@ export function Discriminate({ onDone, onProgress }: StageProps) {
           </div>
         </div>
         <div className={css.right}>
+          <div className={css.figs}>
+            <p><b className="num">{Math.round((profileStore.get().check.discrimination ?? 0) * PAIRS.length)}<small>/{PAIRS.length}</small></b>같은지 다른지 맞힌 쌍</p>
+          </div>
           <div className={css.actions}>
             <button type="button" className={`${css.primary} sq`} onClick={() => onDone('next')}>
               다음: 낱말 고르기 <ArrowRight size={20} weight="bold" aria-hidden />
@@ -166,8 +174,8 @@ export function Discriminate({ onDone, onProgress }: StageProps) {
 
   return (
     <div className={css.split}>
+      <StageHead title="두 소리가 같은지 달라요?" why={last ? <>방금 들은 두 소리는 <b>{last.a}</b>, <b>{last.b}</b>{josa(last.b, '이에요', '예요')}.</> : '먼저 두 소리를 들어 보세요.'} />
       <div className={css.left}>
-        <StageHead title="두 소리가 같은지 달라요?" why={last ? <>방금 들은 두 소리는 <b>{last.a}</b>, <b>{last.b}</b>{josa(last.b, '이에요', '예요')}.</> : '먼저 두 소리를 들어 보세요.'} />
         <Pad
           active={!!on}
           status={<PlayStatus playing={!!on} what={on === 'a' ? '첫째 소리' : on === 'b' ? '둘째 소리' : undefined} idle={plays ? `${plays}번 들었어요` : '듣기 전'} />}

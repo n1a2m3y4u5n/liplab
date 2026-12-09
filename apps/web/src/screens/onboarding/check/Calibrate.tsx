@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { Bluetooth, DeviceMobileSpeaker, Headphones, Pause, Play, Question, Television } from '@phosphor-icons/react';
 import { haptic, unlock, type Playback } from '../../../audio/engine';
-import { ChoiceList } from '../../../components/ui/ChoiceList';
+import { Choices } from '../../../components/onboarding/Choices';
 import { LevelSlider } from '../../../components/onboarding/LevelSlider';
 import { PlayStatus } from '../../../components/onboarding/PlayStatus';
 import { SilenceHelper } from '../../../components/onboarding/SilenceHelper';
@@ -31,8 +31,8 @@ function RouteStep({ onNext }: { onNext: () => void }) {
   return (
     <div className={css.single}>
       <StageHead title="지금 어떻게 듣고 계세요?" why="듣는 길에 따라 알맞은 크기가 달라요. 길마다 따로 기억해 둘게요." />
-      <ChoiceList<ListenRoute>
-        name="route" legend="듣는 방법" columns={2} look="lines"
+      <Choices<ListenRoute>
+        name="route" legend="듣는 방법" columns={3} shape="tile"
         choices={ROUTES.map((r) => ({ value: r, label: ROUTE[r].label, hint: ROUTE[r].hint, art: ROUTE[r].icon }))}
         value={route} onChange={pick}
       />
@@ -41,7 +41,7 @@ function RouteStep({ onNext }: { onNext: () => void }) {
           기기로 바로 들으면 기기의 잡음 줄이기가 말소리를 바꿀 수 있어요. 그래서 마지막 ‘소음 속 숫자’는 참고로만 볼게요.
         </p>
       )}
-      <div className={css.actions}>
+      <div className={css.actionsEnd}>
         <button type="button" className={`${css.primary} sq`} disabled={!route} onClick={onNext}>이 방법으로 크기 맞추기</button>
       </div>
     </div>
@@ -99,17 +99,17 @@ function LevelStep({ onDone, onBackToRoute }: { onDone: StageProps['onDone']; on
 
   return (
     <div className={css.split}>
+      <StageHead
+        title="편하게 들리는 크기로 맞춰요"
+        why="기기 볼륨은 절반쯤에 두고, 여기서 편한 크기로 맞춰 주세요."
+        extra={
+          <p className={css.routeLine}>
+            듣는 방법 <b>{ROUTE[route].label}</b>
+            <button type="button" onClick={onBackToRoute}>바꾸기</button>
+          </p>
+        }
+      />
       <div className={css.left}>
-        <StageHead
-          title="편하게 들리는 크기로 맞춰요"
-          why="기기 볼륨은 절반쯤에 두고, 여기서 편한 크기로 맞춰 주세요."
-          extra={
-            <p className={css.routeLine}>
-              듣는 방법 <b>{ROUTE[route].label}</b>
-              <button type="button" onClick={onBackToRoute}>바꾸기</button>
-            </p>
-          }
-        />
         <Pad
           active={looping}
           status={<PlayStatus playing={looping} what="기준 문장" idle={played ? '멈춤' : '틀기 전'} />}

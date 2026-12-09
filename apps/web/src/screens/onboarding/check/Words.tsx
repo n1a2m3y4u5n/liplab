@@ -85,8 +85,8 @@ export function Words({ onDone, onProgress }: StageProps) {
   if (phase === 'intro') {
     return (
       <div className={css.split}>
+        <StageHead title="들린 낱말을 골라 주세요" why="낱말 하나를 듣고 보기 넷 중에서 골라요. 한 번 더 들을 수 있어요." />
         <div className={css.left}>
-          <StageHead title="들린 낱말을 골라 주세요" why="낱말 하나를 듣고 보기 넷 중에서 골라요. 한 번 더 들을 수 있어요." />
           <div className={css.figure}>
             <p className={css.figTitle}>이런 보기가 나와요</p>
             <div className={css.sample} aria-hidden>
@@ -95,6 +95,11 @@ export function Words({ onDone, onProgress }: StageProps) {
           </div>
         </div>
         <div className={css.right}>
+          <ol className={css.howto}>
+            <li><b>낱말 듣기</b>를 누르면 낱말 하나가 나와요.</li>
+            <li>보기 넷 중에서 들린 낱말을 눌러요. 숫자 키 1~4도 돼요.</li>
+            <li>모르겠으면 <b>잘 모르겠어요</b>를 눌러도 돼요.</li>
+          </ol>
           <div className={css.actions}>
             <button type="button" className={`${css.primary} sq`} disabled={!ready} onClick={() => setPhase('run')}>
               {ready ? <>낱말 고르기 시작 <span className={css.btnMeta}>10개</span></> : '소리 준비 중'}
@@ -110,11 +115,11 @@ export function Words({ onDone, onProgress }: StageProps) {
     const stop = words < 0.5;
     return (
       <div className={css.split}>
+        <StageHead
+          title={stop ? '오늘 체크는 여기까지 할게요' : '낱말 고르기를 마쳤어요'}
+          why={stop ? '소음 속 숫자는 건너뛸게요. 조용한 곳 낱말부터 차근차근 연습해요.' : '마지막은 잡음 속 숫자 세 개예요. 2분쯤 걸려요.'}
+        />
         <div className={css.left}>
-          <StageHead
-            title={stop ? '오늘 체크는 여기까지 할게요' : '낱말 고르기를 마쳤어요'}
-            why={stop ? '소음 속 숫자는 건너뛸게요. 조용한 곳 낱말부터 차근차근 연습해요.' : '마지막은 잡음 속 숫자 세 개예요. 2분쯤 걸려요.'}
-          />
           <div className={css.figure}>
             <p className={css.figTitle}>들려 드린 낱말</p>
             <div className={css.sample}>
@@ -123,6 +128,9 @@ export function Words({ onDone, onProgress }: StageProps) {
           </div>
         </div>
         <div className={css.right}>
+          <div className={css.figs}>
+            <p><b className="num">{Math.round(words * ITEMS.length)}<small>/{ITEMS.length}</small></b>맞힌 낱말</p>
+          </div>
           <div className={css.actions}>
             {stop ? (
               <button type="button" className={`${css.primary} sq`} onClick={() => { finishCheck('words'); onDone('start'); }}>시작점 보기</button>
@@ -142,8 +150,8 @@ export function Words({ onDone, onProgress }: StageProps) {
 
   return (
     <div className={css.split}>
+      <StageHead title="들린 낱말을 골라 주세요" why={last ? <>방금 들은 낱말은 <b>{last}</b>{josa(last, '이에요', '예요')}.</> : '먼저 낱말을 들어 보세요.'} />
       <div className={css.left}>
-        <StageHead title="들린 낱말을 골라 주세요" why={last ? <>방금 들은 낱말은 <b>{last}</b>{josa(last, '이에요', '예요')}.</> : '먼저 낱말을 들어 보세요.'} />
         <Pad
           active={player.playing}
           status={<PlayStatus playing={player.playing} what="낱말" idle={plays ? `${plays}번 들었어요` : '듣기 전'} />}

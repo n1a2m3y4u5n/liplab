@@ -1,17 +1,17 @@
-.strip { display: grid; gap: var(--s-2); --name: 44px; --pips: 34px; }
+.strip { display: grid; gap: var(--s-2); --name: 72px; --pips: 34px; container-type: inline-size; }
 .axis, .rows li { display: grid; grid-template-columns: var(--name) minmax(0, 1fr) var(--pips); align-items: center; gap: var(--s-2); }
-.axis { height: 28px; align-items: end; }
-.axis > :global(.mono) { font-size: 10.5px; color: var(--ink-3); padding-bottom: 2px; }
-.ruler { position: relative; height: 100%; border-bottom: 1px solid var(--hairline-strong); }
+.axis { height: 34px; align-items: end; }
+.axis > :global(.mono) { font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); padding-bottom: 2px; }
+.ruler { position: relative; height: 100%; border-bottom: 1.5px solid var(--paper-3); }
 .ruler i { position: absolute; bottom: 0; width: 1px; height: 4px; background: var(--tick); }
-.ruler i[data-major] { height: 8px; background: var(--ink-3); }
-.ruler em { position: absolute; bottom: 11px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+.ruler i[data-major] { height: 8px; background: var(--ink-2); }
+.ruler em { position: absolute; bottom: 11px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); white-space: nowrap; }
 
 .rows { list-style: none; margin: 0; padding: 0; display: grid; }
-.rows li { min-height: 40px; border-bottom: 1px solid var(--hairline); }
-.name { display: flex; align-items: baseline; gap: 4px; }
+.rows li { min-height: 44px; border-bottom: 1.5px solid var(--paper-3); }
+.name { display: flex; align-items: baseline; gap: 6px; }
 .name b { font-size: var(--fs-lg); font-weight: var(--fw-bold); line-height: 1; }
-.name small { font-size: 10.5px; color: var(--ink-3); font-weight: var(--fw-semibold); }
+.name small { font-size: 0.9375rem; color: var(--ink-2); font-weight: var(--fw-semibold); }
 .track { position: relative; height: 14px; }
 .track i { position: absolute; top: 0; height: 14px; border-radius: 4px; min-width: 8px; }
 .track i[data-band='low'] { --c: var(--coral); }
@@ -23,3 +23,9 @@
 .pips { display: flex; gap: 4px; justify-content: flex-end; }
 .pips i { width: 10px; height: 10px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--hairline-strong); }
 .pips i[data-on] { background: var(--data); box-shadow: none; }
+
+/* 좁은 칸(휴대폰 판 안): 이름 칸을 줄이고 눈금 글자는 하나 걸러 보여 겹치지 않게 */
+@container (max-width: 360px) {
+  .axis, .rows li { grid-template-columns: 56px minmax(0, 1fr) var(--pips); }
+  .ruler i[data-hz='500'] em, .ruler i[data-hz='2000'] em, .ruler i[data-hz='8000'] em { display: none; }
+}

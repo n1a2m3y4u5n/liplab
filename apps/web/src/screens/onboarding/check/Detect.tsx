@@ -157,11 +157,11 @@ export function Detect({ onDone, onProgress }: StageProps) {
   if (phase === 'intro') {
     return (
       <div className={css.split}>
+        <StageHead
+          title="소리가 나면 바로 눌러 주세요"
+          why="여섯 소리가 두 번씩 나오고, 소리 없는 때도 두 번 섞여 있어요."
+        />
         <div className={css.left}>
-          <StageHead
-            title="소리가 나면 바로 눌러 주세요"
-            why="여섯 소리가 두 번씩 나오고, 소리 없는 때도 두 번 섞여 있어요."
-          />
           <div className={css.figure}>
             <p className={css.figTitle}>나올 소리와 대략의 높낮이</p>
             <LingStrip />
@@ -190,13 +190,13 @@ export function Detect({ onDone, onProgress }: StageProps) {
     const low = detected <= 2;
     return (
       <div className={css.split}>
+        <StageHead
+          title={low ? '지금은 소리 알아차리기부터 시작할게요' : '들린 소리를 지도에 옮겼어요'}
+          why={low
+            ? '오늘은 여기까지 해요. 연습하면서 앱이 시작점을 계속 맞춰 가요.'
+            : `${noticed.length ? `알아차린 소리는 ${noticed.join(', ')}${josa(noticed[noticed.length - 1], '이에요', '예요')}` : '알아차린 소리가 없어요'}. 소리가 없을 때 누른 건 2번 중 ${fa ?? 0}번이에요.`}
+        />
         <div className={css.left}>
-          <StageHead
-            title={low ? '지금은 소리 알아차리기부터 시작할게요' : '들린 소리를 지도에 옮겼어요'}
-            why={low
-              ? '오늘은 여기까지 해요. 연습하면서 앱이 시작점을 계속 맞춰 가요.'
-              : `${noticed.length ? `알아차린 소리는 ${noticed.join(', ')}${josa(noticed[noticed.length - 1], '이에요', '예요')}` : '알아차린 소리가 없어요'}. 소리가 없을 때 누른 건 2번 중 ${fa ?? 0}번이에요.`}
-          />
           <div className={css.figure}>
             <LingStrip hits={ling} reveal />
             <div className={css.legendRow}>
@@ -205,6 +205,10 @@ export function Detect({ onDone, onProgress }: StageProps) {
           </div>
         </div>
         <div className={css.right}>
+          <div className={css.figs}>
+            <p><b className="num">{detected}<small>/6</small></b>알아차린 소리</p>
+            <p><b className="num">{fa ?? 0}<small>/2</small></b>소리 없을 때 누름</p>
+          </div>
           <div className={css.actions}>
             {low ? (
               <button type="button" className={`${css.primary} sq`} onClick={() => {
@@ -229,8 +233,8 @@ export function Detect({ onDone, onProgress }: StageProps) {
   // running
   return (
     <div className={css.split}>
+      <StageHead title="소리가 나면 바로 눌러 주세요" why="소리가 날 수도, 안 날 수도 있어요." />
       <div className={css.left}>
-        <StageHead title="소리가 나면 바로 눌러 주세요" why="소리가 날 수도, 안 날 수도 있어요." />
         <Pad
           active={win !== null}
           status={<span className={css.listenStatus} data-on={win !== null || undefined} role="status" aria-live="polite">

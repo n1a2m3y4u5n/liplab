@@ -17,10 +17,10 @@
   content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px;
   border-radius: 50%; background: var(--action);
 }
-.scale { position: relative; height: 30px; }
+.scale { position: relative; height: 34px; }
 .scale i { position: absolute; top: 0; width: 0; height: 0; background: none; } /* tick marks hidden; the numbers (em) stay */
 .scale em {
   position: absolute; top: 13px; left: 50%; transform: translateX(-50%);
-  font-style: normal; font-size: 11px; color: var(--ink-3); white-space: nowrap;
+  font-style: normal; font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); white-space: nowrap;
 }
-.ends { display: flex; justify-content: space-between; font-size: var(--fs-sm); color: var(--ink-2); font-weight: var(--fw-bold); margin: 0 -14px; }
+.ends { display: flex; justify-content: space-between; font-size: 1.0625rem; color: var(--ink-2); font-weight: var(--fw-bold); margin: 0 -14px; }

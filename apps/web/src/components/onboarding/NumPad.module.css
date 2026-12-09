@@ -12,6 +12,6 @@
 @media (hover: hover) { .key:not(:disabled):hover { box-shadow: inset 0 0 0 2.5px var(--action); } }
 .key[data-kind='fn'] { background: var(--paper-2); box-shadow: none; color: var(--ink-2); }
 .key[data-kind='ok'] { background: var(--action); color: var(--on-action); box-shadow: none; font-size: var(--fs-lg); }
-.key[data-kind='ok']:disabled { background: var(--paper-2); color: var(--ink-3); }
+.key[data-kind='ok']:disabled { background: var(--paper-2); color: var(--ink-2); opacity: 0.6; }
 .key:disabled { cursor: default; }
 .key:not([data-kind]):disabled { opacity: 0.5; }

@@ -1,27 +1,27 @@
 .panel {
   position: fixed; z-index: 30; left: var(--gutter); right: var(--gutter); bottom: calc(env(safe-area-inset-bottom) + var(--s-4));
   margin-inline: auto; max-width: 560px;
-  padding: var(--s-5); border-radius: var(--r-xl);
-  background: var(--surface); box-shadow: 0 0 0 1px var(--hairline), var(--shadow-float);
+  padding: 24px; border-radius: 30px;
+  background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--paper-3), 0 16px 40px rgb(27 24 51 / 0.10);
   display: grid; gap: var(--s-3);
 }
-.panel h2 { font-size: var(--fs-xl); letter-spacing: -0.02em; }
-.panel p { color: var(--ink-2); }
-.panel p b { color: var(--ink); font-weight: var(--fw-semibold); }
-.checks { margin: 0; padding: 0 0 0 1.2em; color: var(--ink-2); font-size: var(--fs-sm); display: grid; gap: 2px; }
-.checks li::marker { font-family: var(--font-mono); color: var(--ink-3); }
+.panel h2 { font-size: 1.5rem; font-weight: var(--fw-heavy); letter-spacing: -0.035em; }
+.panel p { font-size: 1.0625rem; line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
+.panel p b { color: var(--ink); font-weight: var(--fw-heavy); }
+.checks { margin: 0; padding: 0 0 0 1.3em; color: var(--ink); font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; display: grid; gap: 4px; }
+.checks li::marker { font-family: var(--font-mono); color: var(--action-ink); font-weight: var(--fw-heavy); }
 .actions { display: grid; gap: var(--s-2); margin-top: var(--s-1); }
 .primary, .secondary {
   display: flex; align-items: center; justify-content: center; gap: var(--s-2);
   border: 0; border-radius: var(--r-md); font-weight: var(--fw-bold); text-decoration: none;
   transition: background var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
-.primary { min-height: var(--touch-primary); background: var(--action); color: var(--on-action); font-size: var(--fs-md); }
-.secondary { min-height: var(--touch); background: var(--paper-2); color: var(--ink); font-size: var(--fs-sm); }
+.primary { min-height: 60px; border-radius: 20px; background: var(--action); color: var(--on-action); font-size: 1.125rem; font-weight: var(--fw-heavy); }
+.secondary { min-height: 52px; border-radius: 18px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--paper-3); color: var(--ink); font-size: 1.0625rem; font-weight: var(--fw-heavy); }
 .primary:active, .secondary:active { transform: scale(0.98); }
-.quiet { min-height: var(--touch); border: 0; background: transparent; color: var(--ink-2); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.quiet { min-height: var(--touch); border: 0; background: transparent; color: var(--ink-2); font-size: 1.0625rem; font-weight: var(--fw-bold); }
 @media (hover: hover) {
   .primary:hover { background: var(--action-hover); }
-  .secondary:hover { background: var(--hairline); }
+  .secondary:hover { box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ink) 18%, transparent); }
   .quiet:hover { color: var(--ink); }
 }

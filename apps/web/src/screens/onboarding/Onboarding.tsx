@@ -46,7 +46,7 @@ function ProfileSheet({ current, list }: { current: StepId; list: StepId[] }) {
         {rows.map((r) => (
           <div key={r.id} data-now={r.id === cur || undefined} data-group={GROUP[r.id]}>
             <dt>{r.k}{r.id === cur && <span className="visually-hidden"> (지금 질문)</span>}</dt>
-            <dd>{r.v ?? <span className={css.empty}>—</span>}</dd>
+            <dd>{r.v ?? <><span className={css.empty} aria-hidden /><span className="visually-hidden">아직 없음</span></>}</dd>
           </div>
         ))}
       </dl>

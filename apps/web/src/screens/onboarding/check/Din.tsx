@@ -127,8 +127,8 @@ export function Din({ onDone, onProgress }: StageProps) {
   if (phase === 'intro') {
     return (
       <div className={css.split}>
+        <StageHead title="잡음 속에서 숫자 세 개를 들어요" why="맞히면 잡음이 조금 커지고, 어려우면 작아져요." />
         <div className={css.left}>
-          <StageHead title="잡음 속에서 숫자 세 개를 들어요" why="맞히면 잡음이 조금 커지고, 어려우면 작아져요." />
           {stream && (
             <p className={css.callout}><b>참고용</b> 보청기·인공와우로 바로 들으면 기기의 잡음 줄이기가 말소리를 바꿔서, 이 결과는 시작점을 올리는 데 쓰지 않아요.</p>
           )}
@@ -141,6 +141,11 @@ export function Din({ onDone, onProgress }: StageProps) {
           </div>
         </div>
         <div className={css.right}>
+          <ol className={css.howto}>
+            <li>잡음 속에서 숫자 세 개가 이어서 나와요.</li>
+            <li>들린 숫자를 숫자판으로 누르고 확인을 눌러요. 키보드 숫자도 돼요.</li>
+            <li>잘 안 들리면 짐작해서 누르거나 <b>잘 안 들렸어요</b>를 눌러요.</li>
+          </ol>
           <div className={css.actions}>
             <button type="button" className={`${css.primary} sq`} disabled={!ready} onClick={() => { setPhase('run'); unlock().catch(() => {}); void present(START_SNR, null); }}>
               {ready ? <><Play size={20} weight="fill" aria-hidden /> 첫 숫자 듣기</> : '소리 준비 중'}
@@ -157,8 +162,8 @@ export function Din({ onDone, onProgress }: StageProps) {
     const srt = list.length ? srtOf(list) : null;
     return (
       <div className={css.split}>
+        <StageHead title="소음 속 숫자를 마쳤어요" why={srt !== null ? srtSentence(srt) : ''} />
         <div className={css.left}>
-          <StageHead title="소음 속 숫자를 마쳤어요" why={srt !== null ? srtSentence(srt) : ''} />
           {stream && <p className={css.callout}><b>참고용</b> 기기로 바로 연결해서 들은 결과라 시작점에는 쓰지 않아요.</p>}
           <div className={css.figure}>
             <p className={css.figTitle}>잡음 크기가 움직인 길 <span>위로 갈수록 말소리가 커요</span></p>
@@ -167,6 +172,9 @@ export function Din({ onDone, onProgress }: StageProps) {
           </div>
         </div>
         <div className={css.right}>
+          <div className={css.figs}>
+            <p><b className="num">{list.filter((t) => t.ok).length}<small>/{list.length}</small></b>맞힌 숫자 묶음</p>
+          </div>
           <div className={css.actions}>
             <button type="button" className={`${css.primary} sq`} onClick={() => { finishCheck(null); onDone('start'); }}>
               내 시작점 보기 <ArrowRight size={20} weight="bold" aria-hidden />
@@ -179,8 +187,8 @@ export function Din({ onDone, onProgress }: StageProps) {
 
   return (
     <div className={css.split}>
+      <StageHead title="들린 숫자 세 개를 눌러 주세요" why={stream ? '참고용으로 진행해요. 잘 안 들려도 괜찮아요.' : '잘 안 들려도 짐작해서 눌러도 돼요.'} />
       <div className={css.left}>
-        <StageHead title="들린 숫자 세 개를 눌러 주세요" why={stream ? '참고용으로 진행해요. 잘 안 들려도 괜찮아요.' : '잘 안 들려도 짐작해서 눌러도 돼요.'} />
         <Pad
           active={player.playing}
           status={<PlayStatus playing={player.playing} what="숫자 + 잡음" idle={heard ? '입력해 주세요' : '준비 중'} />}

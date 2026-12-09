@@ -36,7 +36,7 @@ export function LingStrip({ hits, reveal }: Props) {
         <div className={css.ruler}>
           {MINOR.map((hz) => <i key={hz} style={{ left: `${pos(hz)}%` }} />)}
           {MAJOR.map((hz) => (
-            <i key={hz} data-major style={{ left: `${pos(hz)}%` }}>
+            <i key={hz} data-major data-hz={hz} style={{ left: `${pos(hz)}%` }}>
               <em className="mono">{hz >= 1000 ? `${hz / 1000}k` : hz}</em>
             </i>
           ))}

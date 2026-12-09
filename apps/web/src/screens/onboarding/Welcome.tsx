@@ -137,11 +137,12 @@ function CardPic() {
   );
 }
 
+/** 하는 일 넷: 색 면 타일에 실제 화면 그림, 이름과 한마디는 같은 크기 한 문단(결정 0020) */
 const FEATURES = [
-  { pic: <ListenPic />, name: '듣기', line: '비슷한 소리를 듣고 골라요' },
-  { pic: <LipsPic />, name: '독화', line: '소리 없이 말하는 입을 보고 알아들어요' },
-  { pic: <SpeakPic />, name: '말하기', line: '내 목소리 높낮이를 겹쳐 보고 참고 점수를 받아요' },
-  { pic: <CardPic />, name: '대화 카드', line: '상대에게 큰 글자로 바로 보여 줘요' },
+  { pic: <ListenPic />, name: '듣기', line: '비슷한 소리를 듣고 골라요', tone: 'sky' },
+  { pic: <LipsPic />, name: '독화', line: '소리 없이 말하는 입을 보고 알아들어요', tone: 'lilac' },
+  { pic: <SpeakPic />, name: '말하기', line: '내 목소리 높낮이를 겹쳐 보고 참고 점수를 받아요', tone: 'mint' },
+  { pic: <CardPic />, name: '대화 카드', line: '상대에게 큰 글자로 바로 보여 줘요', tone: 'peach' },
 ];
 
 export function Welcome() {
@@ -196,10 +197,9 @@ export function Welcome() {
           <h2 id="features-title" className={css.featTitle}>립랩에서 하는 일</h2>
           <ul className={css.featList}>
             {FEATURES.map((f) => (
-              <li key={f.name}>
+              <li key={f.name} className={`${css.feat} sq`} data-tone={f.tone}>
                 <div className={`${css.pic} sq`} aria-hidden>{f.pic}</div>
-                <b>{f.name}</b>
-                <span>{f.line}</span>
+                <p className={css.featText}><b>{f.name}</b> {f.line}</p>
               </li>
             ))}
           </ul>

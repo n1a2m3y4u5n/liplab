@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Check, Lock } from '@phosphor-icons/react';
-import { ChoiceList } from '../../components/ui/ChoiceList';
 import { SoundMap } from '../../components/SoundMap';
+import { Choices } from '../../components/onboarding/Choices';
+import { EyesTools } from '../../components/onboarding/EyesTools';
 import { AudiogramEditor, betterEar } from '../../components/onboarding/AudiogramEditor';
 import { HearingPictogram } from '../../components/onboarding/Pictograms';
 import { COMM, DEVICE, GOAL, HEARING, LABELS, MEMORY, ONSET, READING, ciMonths, isCI } from '../../components/onboarding/labels';
@@ -28,9 +29,7 @@ export type StepDef = {
 function NameBody() {
   const label = useProfile((p) => p.label);
   const choices = [...LABELS.map((l) => ({ value: l as string, label: l })), { value: '', label: '말하지 않을래요', hint: '호칭 없이 말해요' }];
-  return (
-    <ChoiceList name="label" legend="부르는 말" look="lines" choices={choices} value={label} onChange={(v) => set({ label: v })} />
-  );
+  return <Choices name="label" legend="부르는 말" columns={2} choices={choices} value={label} onChange={(v) => set({ label: v })} />;
 }
 
 function CommBody() {
@@ -42,8 +41,8 @@ function CommBody() {
     text: '필담이나 문자, 자막으로 대화해요',
   };
   return (
-    <ChoiceList<Comm>
-      name="comm" legend="주로 쓰는 의사소통" look="lines"
+    <Choices<Comm>
+      name="comm" legend="주로 쓰는 의사소통"
       choices={(Object.keys(COMM) as Comm[]).map((k) => ({ value: k, label: COMM[k], hint: hints[k] }))}
       value={comm} onChange={(v) => set({ comm: v })}
     />
@@ -52,26 +51,11 @@ function CommBody() {
 
 function SignFirstBody({ go }: { go: () => void }) {
   const comm = useProfile((p) => p.comm);
-  const tools = [
-    { t: '요청 카드', d: '상대에게 바로 보여 주는 큰 글자 카드' },
-    { t: '나와 대화하는 법', d: '가족과 동료에게 부탁을 링크로 보내는 카드' },
-    { t: '가기 전에 준비', d: '병원, 은행, 관공서에서 할 일과 보여 줄 말' },
-  ];
   return (
     <div className={css.signFirst}>
       <p className={css.lead}>{comm === 'sign' ? '수어' : '글'}로 대화한다면 소리 체크 대신 대화를 돕는 도구부터 보여 드릴게요.</p>
-      {/* the first tool as it really looks: the big-text card you hold up to the other person */}
-      <figure className={`${css.cardPreview} sq`}>
-        <p>천천히<br />말해 주세요</p>
-        <figcaption>요청 카드를 열면 이렇게 크게 보여요</figcaption>
-      </figure>
-      <ul className={css.tools}>
-        {tools.map((x) => (
-          <li key={x.t}>
-            <span><b>{x.t}</b><small>{x.d}</small></span>
-          </li>
-        ))}
-      </ul>
+      {/* 도구가 실제로 보여 주는 것: 큰 글자 카드, 내 부탁, 준비가 있는 곳 */}
+      <EyesTools label="먼저 보여 드릴 도구" />
       <p className={css.note}>듣기 연습이 궁금해지면 ‘나’ 탭에서 언제든 켤 수 있어요.</p>
       <div className={css.ownActions}>
         <Link to="/start" className={`${css.primaryLink} sq`}>카드와 함께부터 시작</Link>
@@ -97,8 +81,8 @@ function DeviceBody() {
   };
   return (
     <div className={css.stack}>
-      <ChoiceList<Device>
-        name="device" legend="쓰는 기기" columns={2} look="lines"
+      <Choices<Device>
+        name="device" legend="쓰는 기기" columns={2}
         choices={(Object.keys(DEVICE) as Device[]).map((k) => ({ value: k, label: DEVICE[k] }))}
         value={device} onChange={(v) => set({ device: v, ...(isCI(v) ? {} : { ciActivated: null }) })}
       />
@@ -136,7 +120,7 @@ function DeviceBody() {
 function OnsetBody() {
   const onset = useProfile((p) => p.onset);
   return (
-    <ChoiceList<Onset> name="onset" legend="시기" look="lines"
+    <Choices<Onset> name="onset" legend="시기" columns={2}
       choices={(Object.keys(ONSET) as Onset[]).map((k) => ({ value: k, label: ONSET[k] }))}
       value={onset} onChange={(v) => set({ onset: v })} />
   );
@@ -150,7 +134,7 @@ function MemoryBody() {
     little: '말소리를 들어 본 기억이 거의 없어요',
   };
   return (
-    <ChoiceList<Memory> name="memory" legend="소리 기억" look="lines"
+    <Choices<Memory> name="memory" legend="소리 기억"
       choices={(Object.keys(MEMORY) as Memory[]).map((k) => ({ value: k, label: MEMORY[k], hint: hints[k] }))}
       value={memory} onChange={(v) => set({ memory: v })} />
   );
@@ -159,23 +143,17 @@ function MemoryBody() {
 function HearingBody() {
   const r = useProfile((p) => p.selfRating);
   return (
-    <fieldset className={css.scale}>
-      <legend className="visually-hidden">평소 듣기 정도, 5단계</legend>
-      <div className={css.lines}>
-        {([1, 2, 3, 4, 5] as const).map((n) => (
-          <label key={n} className={css.line} data-on={r === n || undefined}>
-            <input type="radio" name="hearing" value={n} checked={r === n} onChange={() => set({ selfRating: n })} className="visually-hidden" />
-            <span className={`${css.picWell} sq`}><HearingPictogram level={n} className={css.pic} /></span>
-            <span className={css.lineText}>
-              <b>{HEARING[n].where}</b>
-              <small>{HEARING[n].how}</small>
-            </span>
-            <span className={css.mark} aria-hidden>{r === n && <Check size={16} weight="bold" />}</span>
-          </label>
-        ))}
-      </div>
+    <div className={css.stack}>
+      <Choices<'1' | '2' | '3' | '4' | '5'>
+        name="hearing" legend="평소 듣기 정도, 5단계" art="picture"
+        choices={([1, 2, 3, 4, 5] as const).map((n) => ({
+          value: String(n) as '1', label: HEARING[n].where, hint: HEARING[n].how, art: <HearingPictogram level={n} />,
+        }))}
+        value={r === null ? null : (String(r) as '1')}
+        onChange={(v) => set({ selfRating: Number(v) as 1 | 2 | 3 | 4 | 5 })}
+      />
       <p className={css.scaleAxis} aria-hidden>위로 갈수록 조용하고 단순한 자리, 아래로 갈수록 시끄럽고 여럿인 자리예요.</p>
-    </fieldset>
+    </div>
   );
 }
 
@@ -242,7 +220,7 @@ function WhoBody() {
   const pick = (v: 'self' | 'child') => { onbStore.set({ who: v }); set({ isChild: v === 'child' }); };
   return (
     <div className={css.stack}>
-      <ChoiceList<'self' | 'child'> name="who" legend="연습하는 사람" look="lines"
+      <Choices<'self' | 'child'> name="who" legend="연습하는 사람" columns={2}
         choices={[
           { value: 'self', label: '제가 해요', hint: '청소년·성인' },
           { value: 'child', label: '아이가 해요', hint: '저는 보호자예요' },
@@ -271,7 +249,7 @@ function ReadingBody() {
     'not-yet': child ? '그림 보기로 할게요' : '그림 보기로 바꾸고, 보호자와 함께 쓰는 걸 권해요',
   };
   return (
-    <ChoiceList<Reading> name="reading" legend="한글 읽기" look="lines"
+    <Choices<Reading> name="reading" legend="한글 읽기"
       choices={(Object.keys(READING) as Reading[]).map((k) => ({ value: k, label: READING[k], hint: hints[k] }))}
       value={reading} onChange={(v) => set({ reading: v })} />
   );
@@ -286,7 +264,7 @@ function GoalsBody() {
   const toggle = (g: Goal) => set({ goals: goals.includes(g) ? goals.filter((x) => x !== g) : [...goals, g] });
   return (
     <div className={css.stack}>
-      <ChoiceList<Goal> name="goals" legend="연습 목표" multiple columns={2} look="lines"
+      <Choices<Goal> name="goals" legend="연습 목표" multiple columns={2}
         choices={(Object.keys(GOAL) as Goal[]).map((k) => ({ value: k, label: GOAL[k], hint: hints[k] }))}
         value={goals} onChange={toggle} />
       <p className={`${css.count} mono`} aria-live="polite">{goals.length}개 골랐어요</p>
@@ -307,16 +285,18 @@ function MinutesBody() {
   return (
     <fieldset className={css.minutes}>
       <legend className="visually-hidden">하루 연습 시간</legend>
-      <div className={css.lines}>
+      <div className={css.minTiles}>
         {opts.map((o) => (
-          <label key={o.v} className={css.line} data-on={minutes === o.v || undefined}>
+          <label key={o.v} className={`${css.minTile} sq`} data-on={minutes === o.v || undefined}>
             <input type="radio" name="minutes" checked={minutes === o.v} onChange={() => set({ minutes: o.v })} className="visually-hidden" />
-            <b className={`${css.minNum} num`}>{o.v}<small>분</small></b>
-            <span className={css.lineText}>
-              <small>{o.d}</small>
+            <span className={css.minTop}>
+              <b className={`${css.minNum} num`}>{o.v}<small>분</small></b>
+              <span className={css.mark} aria-hidden>{minutes === o.v && <Check size={16} weight="bold" />}</span>
+            </span>
+            <span className={css.minText}>
+              {o.d}
               {early && o.v === 5 && <span className={css.rec}>추천</span>}
             </span>
-            <span className={css.mark} aria-hidden>{minutes === o.v && <Check size={16} weight="bold" />}</span>
           </label>
         ))}
       </div>

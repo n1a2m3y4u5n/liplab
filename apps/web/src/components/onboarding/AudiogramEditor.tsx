@@ -36,7 +36,7 @@ export function AudiogramEditor({ value, onChange }: Props) {
   }, []);
 
   const h = Math.round(Math.min(380, Math.max(260, w * 0.68)));
-  const m = { l: 44, r: 14, t: 30, b: 10 };
+  const m = { l: 52, r: 16, t: 34, b: 10 };
   const x = (hz: number) => m.l + ((Math.log(hz) - Math.log(X_MIN)) / (Math.log(X_MAX) - Math.log(X_MIN))) * (w - m.l - m.r);
   const y = (db: number) => m.t + ((db - DB_MIN) / (DB_MAX - DB_MIN)) * (h - m.t - m.b);
   const dbAt = (py: number) => snap(DB_MIN + ((py - m.t) / (h - m.t - m.b)) * (DB_MAX - DB_MIN));
@@ -151,14 +151,14 @@ export function AudiogramEditor({ value, onChange }: Props) {
             {AG_FREQS.map((hz) => (
               <g key={hz}>
                 <line x1={x(hz)} x2={x(hz)} y1={m.t - 6} y2={m.t} />
-                <text x={x(hz)} y={m.t - 11} textAnchor="middle">{hzLabel(hz)}</text>
+                <text x={x(hz)} y={m.t - 12} textAnchor="middle">{hzLabel(hz)}</text>
               </g>
             ))}
-            <text x={m.l - 8} y={m.t - 11} textAnchor="end" className={css.unit}>Hz</text>
+            <text x={m.l - 10} y={m.t - 12} textAnchor="end" className={css.unit}>Hz</text>
             {[0, 20, 40, 60, 80, 100, 120].map((db) => (
-              <text key={db} x={m.l - 8} y={y(db) + 4} textAnchor="end">{db}</text>
+              <text key={db} x={m.l - 10} y={y(db) + 5} textAnchor="end">{db}</text>
             ))}
-            <text x={m.l - 8} y={y(-10) + 4} textAnchor="end" className={css.unit}>dB</text>
+            <text x={m.l - 10} y={y(-10) + 5} textAnchor="end" className={css.unit}>dB</text>
           </g>
 
           {drag && (

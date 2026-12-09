@@ -1,23 +1,20 @@
 /* 오늘 화면의 무대 밖 조각: 흰 바탕 위에 조용히. 판은 옅은 회색(paper-2) 하나, 글은 15px 이상 */
 
-/* ── 이렇게 맞췄어요 ─────────────────────────────── */
-.why { min-width: 0; }
-.whyHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.whyTitle { font-size: 1.0625rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
-.more {
-  min-height: 44px; padding: 0 4px 0 12px; border: 0; background: none; cursor: pointer;
-  font: inherit; font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--action-ink);
-}
-/* 휴대폰: 근거는 두 줄까지, '자세히'로 펼친다 */
-.reasons:not([data-open]) .reasonText { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.reasons { margin: 4px 0 0; padding: 0; list-style: none; }
-.reason { display: flex; gap: 14px; align-items: flex-start; padding: 10px 0; }
-.reasonText { min-width: 0; font-size: 1rem; line-height: 1.6; color: var(--ink-2); word-break: keep-all; text-wrap: pretty; }
+/* ── 이렇게 맞췄어요: 색 면 타일, 그림 + 한 문단(말줄임 없음) ─────────── */
+.why { min-width: 0; display: grid; gap: 12px; }
+.whyTitle { font-size: 1.125rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
+.reasons { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.reason { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 24px; background: var(--paper-2); }
+.reason[data-tone='peach'] { background: var(--tile-peach); }
+.reason[data-tone='sky'] { background: var(--tile-sky); }
+.reason[data-tone='mint'] { background: var(--tile-mint); }
+.reason[data-tone='lilac'] { background: #efeef4; }
+.reasonText { min-width: 0; font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.55; color: var(--ink-2); word-break: keep-all; text-wrap: pretty; }
 .reasonText h3, .reasonText p { display: inline; font-size: inherit; line-height: inherit; }
 .reasonText h3 { font-weight: var(--fw-heavy); color: var(--ink); letter-spacing: -0.02em; }
 .reasonText p b { color: var(--ink); font-weight: var(--fw-heavy); }
 .fig {
-  flex: none; width: 60px; height: 56px; border-radius: 18px; background: var(--paper-2);
+  flex: none; width: 64px; height: 60px; border-radius: 18px; background: var(--surface);
   display: grid; place-items: center; overflow: hidden; color: var(--ink);
 }
 .pair { display: inline-flex; align-items: center; gap: 2px; font-size: 1.25rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; }
@@ -58,9 +55,8 @@
 
 /* PC(넓은 칸): 근거는 다 펼쳐 두 칸으로 */
 @media (min-width: 1024px) {
-  .more { display: none; }
-  .reasons .reasonText { display: block !important; -webkit-line-clamp: unset; overflow: visible; }
-  .reasons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+  .reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .reason { align-items: flex-start; padding: 16px 18px; }
 }
 
 /* ── 옆 칸 도구 타일(결정 0020): 색 면에 실제 재료, 이름 한 줄 ─────────── */

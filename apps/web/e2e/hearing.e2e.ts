@@ -41,12 +41,8 @@ test('home says why the audiogram moved a set to the front; the 학습 tab recom
   // the reason sits in the card's '이렇게 맞췄어요' list, still a guess and not a hearing test
   await expect(rec.getByRole('heading', { name: '내 청력도에 맞춤' })).toBeVisible();
   await expect(rec.getByText(NOTE)).toBeVisible();
-  // 휴대폰은 근거를 두 줄로 줄이고 '자세히'로 편다(PC는 처음부터 다 보인다)
-  const more = rec.getByRole('button', { name: '자세히' });
-  if (await more.isVisible()) {
-    await more.click();
-    await expect(rec.getByRole('button', { name: '접기' })).toHaveAttribute('aria-expanded', 'true');
-  }
+  // 근거는 색 면 타일에 말줄임 없이 다 보인다(휴대폰에서도 '청력검사가 아니에요'까지): 펼치는 단추가 없다
+  await expect(rec.getByRole('button', { name: '자세히' })).toHaveCount(0);
   // 예전 학습 탭 듣기 방의 청력도 한 줄은 듣기 길과 함께 없어졌다(결정 0018): 학습 탭은 같은 단계에 '추천'을 붙여 오늘 연습으로 보낸다
   await page.goto('/practice');
   await expect(page.getByRole('tab', { name: /^듣기/ })).toHaveAttribute('aria-selected', 'true');

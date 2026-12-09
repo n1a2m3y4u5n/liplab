@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
+import { Suspense, lazy, useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useTogether } from '../../components/cards/useTogether';
 import { PHONEMES } from '../../data/phonemes';
@@ -110,25 +110,24 @@ function listenReasons(plan: Plan, line: ReturnType<typeof hearingLine>): Reason
   return rows;
 }
 
-/** 듣기 추천의 근거 목록. 휴대폰은 두 줄씩, '자세히'로 편다(PC는 다 보인다) */
+const REASON_TONE: Record<string, string> = { why: 'peach', hearing: 'sky', noise: 'mint', review: 'lilac' };
+
+/**
+ * 듣기 추천의 근거: 색 면 타일마다 실제 그림(헷갈린 짝·내 청력도·잡음 막대·복습 짝 수)과 한 문단(결정 0020).
+ * 말줄임·'자세히' 없이 다 보인다(전문가 채점 2026-12-09: 휴대폰에서 '청력검사가 아니에요'가 잘렸고, 회색 문단 5줄이 안 읽혔다).
+ */
 export function Reasons({ plan }: { plan: Plan }) {
   const audiogram = useProfile((p) => p.audiogram);
-  const [open, setOpen] = useState(false);
   const rows = listenReasons(plan, hearingLine(audiogram));
   if (!rows.length) return null;
   return (
     <section className={css.why} aria-labelledby="why-title">
-      <div className={css.whyHead}>
-        <h2 id="why-title" className={css.whyTitle}>이렇게 맞췄어요</h2>
-        <button type="button" className={css.more} aria-expanded={open} aria-controls="rec-reasons" onClick={() => setOpen((o) => !o)}>
-          {open ? '접기' : '자세히'}
-        </button>
-      </div>
-      <ul id="rec-reasons" className={css.reasons} data-open={open || undefined}>
+      <h2 id="why-title" className={css.whyTitle}>이렇게 맞췄어요</h2>
+      <ul className={css.reasons}>
         {rows.map((r) => (
-          <li key={r.key} className={css.reason}>
+          <li key={r.key} className={css.reason} data-tone={REASON_TONE[r.key]}>
             <span className={css.fig}>{r.fig}</span>
-            {/* 이름과 설명을 한 문단으로(사장님 "두꺼운 글씨 아래에 작은 글씨 설명 눈에 안 들어와") */}
+            {/* 이름과 까닭을 한 문단으로: 굵은 이름, 이어서 같은 크기의 까닭 */}
             <div className={css.reasonText}>
               <h3>{r.title}</h3> <p>{r.text}</p>
             </div>

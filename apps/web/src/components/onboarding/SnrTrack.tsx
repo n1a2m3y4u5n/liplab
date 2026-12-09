@@ -20,8 +20,8 @@ export function SnrTrack({ trials, total, srt, dimmed }: { trials: DinTrial[]; t
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const h = 168;
-  const m = { l: 34, r: 12, t: 12, b: 24 };
+  const h = 208;
+  const m = { l: 44, r: 12, t: 14, b: 30 };
   const x = (i: number) => m.l + (i / Math.max(1, total - 1)) * (w - m.l - m.r);
   const y = (snr: number) => m.t + ((HI - Math.max(LO, Math.min(HI, snr))) / (HI - LO)) * (h - m.t - m.b);
   const step = trials.map((t, i) => `${i ? 'H' : 'M'}${x(i).toFixed(1)}${i ? '' : ` ${y(t.snr).toFixed(1)}`}${i ? `V${y(t.snr).toFixed(1)}` : ''}`).join('');
@@ -30,17 +30,16 @@ export function SnrTrack({ trials, total, srt, dimmed }: { trials: DinTrial[]; t
     <div ref={wrap} className={css.wrap} data-dim={dimmed || undefined}>
       <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`잡음 속 숫자 진행 그래프${srt != null ? `, 상대 SRT ${fmt(srt)} dB` : ''}`}>
         <g className={css.grid}>
-          {[-12, -8, -4, 0, 4, 8, 12].map((v) => (
+          {[-12, -6, 0, 6, 12].map((v) => (
             <g key={v}>
               <line x1={m.l} x2={w - m.r} y1={y(v)} y2={y(v)} data-zero={v === 0 || undefined} />
-              <text x={m.l - 6} y={y(v) + 4} textAnchor="end">{fmt(v)}</text>
+              <text x={m.l - 8} y={y(v) + 5} textAnchor="end">{fmt(v)}</text>
             </g>
           ))}
           {Array.from({ length: total }, (_, i) => (
             <line key={i} x1={x(i)} x2={x(i)} y1={h - m.b} y2={h - m.b + (i % 5 === 4 ? 7 : 4)} data-tick />
           ))}
-          <text x={x(total - 1)} y={h - 4} textAnchor="end">{total}회</text>
-          <text x={m.l - 6} y={m.t - 1} textAnchor="end" className={css.unit}>dB</text>
+          <text x={x(total - 1)} y={h - 2} textAnchor="end">{total}회</text>
         </g>
         {srt != null && (
           <g className={css.srt}>

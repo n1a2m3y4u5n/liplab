@@ -1,0 +1,60 @@
+/* 고르기 칸(결정 0020): 흰 칸에 1.5px paper-3 선, 이름과 한마디를 같은 크기 한 문단으로. 작은 회색 둘째 줄 없음 */
+.set { margin: 0; padding: 0; border: 0; min-width: 0; }
+.list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+@media (min-width: 600px) {
+  .list[data-cols='2'], .list[data-cols='3'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .list[data-cols='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.item {
+  position: relative; display: flex; align-items: center; gap: 14px; min-width: 0;
+  min-height: 68px; padding: 14px 16px 14px 20px; border-radius: 20px;
+  background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--paper-3);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: box-shadow var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
+}
+.item:active { transform: scale(0.985); }
+@media (hover: hover) { .item:hover:not([data-on]) { box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ink) 18%, transparent); } }
+.item:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.item[data-on] { background: var(--action-tint); box-shadow: inset 0 0 0 2px var(--action); }
+
+.text {
+  flex: 1; min-width: 0; font-size: 1.125rem; font-weight: var(--fw-medium); line-height: 1.45; letter-spacing: -0.02em; color: var(--ink-2);
+  word-break: keep-all; text-wrap: pretty;
+}
+.text b { font-weight: var(--fw-heavy); letter-spacing: -0.03em; color: var(--ink); }
+.item[data-on] .text b { color: var(--action-ink); }
+
+/* 그림: 색 네모 없이 그대로 */
+.art { flex: none; display: grid; place-items: center; color: var(--ink-2); }
+.item[data-art='icon'] .art { width: 28px; height: 28px; }
+.item[data-art='picture'] { padding-left: 12px; }
+.item[data-art='picture'] .art { width: 96px; height: 62px; }
+.item[data-art='picture'] .art > * { width: 100%; height: auto; }
+.item[data-on] .art { color: var(--action-ink); }
+
+/* 체크: 고르기 전에는 비어 있고, 고르면 보라 원(여럿 고르기는 둥근 네모) */
+.mark {
+  flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  color: var(--on-action); transition: background var(--dur-quick) var(--ease-out);
+}
+.mark[data-multi] { border-radius: 9px; box-shadow: inset 0 0 0 2px var(--paper-3); }
+.item[data-on] .mark { background: var(--action); box-shadow: none; }
+
+@media (min-width: 1024px) {
+  .item { min-height: 76px; padding: 16px 18px 16px 22px; }
+  .item[data-art='picture'] .art { width: 108px; height: 70px; }
+  /* 큰 칸: 그림 위, 글 아래, 체크는 오른쪽 위 */
+  .list[data-shape='tile'] .item { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 18px; min-height: clamp(148px, calc((100dvh - 520px) / 2), 180px); padding: 24px 24px 22px; border-radius: 28px; }
+  .list[data-shape='tile'] .text { font-size: 1.1875rem; }
+  .list[data-shape='tile'] .art { width: 36px; height: 36px; }
+  .list[data-shape='tile'] .art svg { width: 36px; height: 36px; }
+  .list[data-shape='tile'] .text { flex: none; }
+  .list[data-shape='tile'] .mark { position: absolute; top: 18px; right: 18px; }
+}
+
+:global(:root[data-contrast='high']) .item { box-shadow: inset 0 0 0 2px var(--ink); }
+:global(:root[data-contrast='high']) .item[data-on] { box-shadow: inset 0 0 0 3px var(--action); }
+:global(:root[data-simple='on']) .item { min-height: 80px; }
