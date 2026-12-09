@@ -4,7 +4,7 @@
   background: var(--surface); padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
 }
 .half { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; min-height: 0; padding: 16px 16px 14px; }
-.half[data-them] { transform: rotate(180deg); background: #efeef4; }
+.half[data-them] { transform: rotate(180deg); background: var(--tile-lilac); }
 .half[data-me] { background: var(--surface); }
 
 .board { min-height: 0; overflow: auto; display: grid; align-content: center; padding: 4px 6px; }

@@ -34,7 +34,7 @@
 .specimen { margin: 0; min-width: 0; }
 .stage {
   display: grid; gap: 12px; min-width: 0;
-  padding: 18px; border-radius: 28px; background: #efeef4;
+  padding: 18px; border-radius: 28px; background: var(--tile-lilac);
   transition: box-shadow var(--dur-quick) var(--ease-out);
 }
 .specimen[data-playing] .stage { box-shadow: inset 0 0 0 2px var(--action); }
@@ -84,7 +84,7 @@
   display: grid; grid-template-rows: auto 1fr; gap: 12px; min-width: 0; padding: 10px 10px 16px; border-radius: 28px; background: var(--paper-2);
 }
 .feat[data-tone='sky'] { background: var(--tile-sky); }
-.feat[data-tone='lilac'] { background: #efeef4; }
+.feat[data-tone='lilac'] { background: var(--tile-lilac); }
 .feat[data-tone='mint'] { background: var(--tile-mint); }
 .feat[data-tone='peach'] { background: var(--tile-peach); }
 /* 이름과 하는 일 한마디를 같은 잉크색 한 문단으로(결정 0020: 굵은 이름 + 회색 설명 금지) */
@@ -113,7 +113,7 @@
 .lipsPic > * { min-height: 0; }
 .lipsChip {
   position: absolute; left: 10px; bottom: 10px; min-width: 36px; height: 34px; padding: 0 10px; border-radius: 17px;
-  display: grid; place-items: center; background: #efeef4; color: var(--ink); font-size: 1.0625rem; font-weight: var(--fw-heavy);
+  display: grid; place-items: center; background: var(--tile-lilac); color: var(--ink); font-size: 1.0625rem; font-weight: var(--fw-heavy);
 }
 
 /* 말하고 견줘 보기: 본보기 높낮이는 띠, 내 목소리는 선, 참고 점수 */

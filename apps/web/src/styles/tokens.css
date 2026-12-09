@@ -124,6 +124,7 @@
   --tile-peach: #ffece6; --tile-peach-ink: #8c321b;
   --tile-mint: #e3f7ee; --tile-mint-ink: #0f5c3d;
   --tile-lemon: #fff5d6; --tile-lemon-ink: #7a5600;
+  --tile-lilac: #efeef4;       /* 독화·보여 줄 말 판(디자인 언어 v4 §1). 화면마다 #efeef4로 적던 것을 토큰으로 */
 
   /* ── Motion ──────────────────────────────────────────── */
   --dur-press: 120ms;
