@@ -52,7 +52,7 @@
 .barName { grid-area: name; font-weight: var(--fw-semibold); display: grid; line-height: 1.2; }
 .barName small { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--action); }
 .track { grid-area: track; position: relative; height: 14px; border-radius: 999px; background: var(--paper-2); overflow: hidden; }
-.track i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--ink); }
+.track i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, var(--data-soft), var(--data)); }
 .bar[data-best] .track i { background: var(--action); }
 .track em { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--surface); opacity: 0.9; }
 .barVal { grid-area: val; text-align: right; font-size: var(--fs-sm); }
@@ -109,7 +109,7 @@
 }
 .levels button b { font-size: var(--fs-lg); color: var(--ink); font-weight: 600; }
 .levels button small { font-size: calc(var(--fs-xs) * 0.85); text-align: center; line-height: 1.15; word-break: keep-all; } /* wraps at 320px or doubled text */
-.levels button[aria-checked='true'] { background: var(--ink); color: var(--paper); }
+.levels button[aria-checked='true'] { background: var(--action); color: #ffffff; }
 .levels button[aria-checked='true'] b { color: var(--paper); }
 .textarea {
   width: 100%; padding: var(--s-3) var(--s-4); border: 0; border-radius: var(--r-md); resize: vertical;

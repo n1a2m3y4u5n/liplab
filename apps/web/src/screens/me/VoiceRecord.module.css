@@ -55,7 +55,7 @@
 .status { display: flex; align-items: center; gap: var(--s-2); font-weight: var(--fw-semibold); min-height: 1.6em; }
 .status .mono { font-weight: var(--fw-regular); }
 .max { color: var(--ink-3); font-weight: var(--fw-regular); font-size: var(--fs-sm); }
-.dot { width: 10px; height: 10px; border-radius: 3px; background: var(--ink); }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--data); }
 .ok { color: var(--ink); }
 .quiet { font-size: var(--fs-sm); color: var(--ink); background: var(--retry); padding: var(--s-2) var(--s-3); border-radius: var(--r-sm); }
 .controls { display: flex; gap: var(--s-2); flex-wrap: wrap; }

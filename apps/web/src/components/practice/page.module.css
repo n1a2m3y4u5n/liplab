@@ -31,7 +31,7 @@
   color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink-3);
 }
 .badge[data-tone='quiet'] { color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--hairline-strong); }
-.badge[data-tone='solid'] { background: var(--ink); color: var(--paper); box-shadow: none; }
+.badge[data-tone='solid'] { background: var(--action); color: #ffffff; box-shadow: none; }
 .badge i { width: 6px; height: 6px; border-radius: 2px; background: currentColor; }
 
 /* primary action link (same recipe as Home) */

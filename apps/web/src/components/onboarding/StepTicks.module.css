@@ -8,7 +8,7 @@
   transform: scaleY(0.5);
   transition: transform var(--dur-move) var(--ease-out), background var(--dur-move) var(--ease-out);
 }
-.ticks i[data-s='done'] b { background: var(--ink); }
+.ticks i[data-s='done'] b { background: var(--data); }
 .ticks i[data-s='now'] b { background: var(--iris); transform: scaleY(1); }
 .count { font-size: var(--fs-sm); color: var(--ink); display: inline-flex; align-items: baseline; white-space: nowrap; }
 .count i { font-style: normal; color: var(--ink-3); margin: 0 2px; }
