@@ -15,7 +15,7 @@
 .board .empty { font-size: 1.375rem; font-weight: var(--fw-bold); color: var(--ink-2); letter-spacing: -0.03em; line-height: 1.4; word-break: keep-all; }
 
 .composer { display: grid; gap: 8px; }
-.quick { margin: 0; padding: 0; list-style: none; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.quick { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; } /* 숨은 옆줄 대신 줄바꿈: 뒤의 단추가 보이게 */
 .quick::-webkit-scrollbar { display: none; }
 .quick button {
   flex: none; min-height: 44px; padding: 0 14px; border-radius: 14px; cursor: pointer; border: 1.5px solid var(--paper-3); background: var(--surface);
@@ -25,7 +25,7 @@
 .quick button:active { transform: scale(0.97); }
 .form { display: grid; grid-template-columns: minmax(0, 1fr) 52px; gap: 8px; align-items: end; }
 .input {
-  width: 100%; min-height: 52px; max-height: 120px; padding: 13px 16px; border: 1.5px solid var(--paper-3); border-radius: 18px; resize: none;
+  width: 100%; min-height: 52px; max-height: 120px; padding: 13px 16px; border: 1.5px solid var(--line-field); border-radius: 18px; resize: none;
   background: var(--surface); font: inherit; font-size: 1.125rem; font-weight: var(--fw-bold); line-height: 1.4; color: var(--ink); field-sizing: content;
 }
 .half[data-them] .input { border-color: transparent; }
@@ -38,7 +38,7 @@
 .send:active { transform: scale(0.95); }
 
 .mid {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; height: 56px; padding: 0 10px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 56px; padding: 6px 10px;
   border-block: 1.5px solid var(--paper-3); background: var(--surface);
 }
 .midName { text-align: center; font-size: 1rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; color: var(--ink-2); }

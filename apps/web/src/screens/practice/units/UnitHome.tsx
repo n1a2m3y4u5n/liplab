@@ -7,7 +7,8 @@ import { enter, useCalm } from '../../../components/ui/useCalm';
 import { BAND_VAR, pct } from '../../../components/charts/useWidth';
 import { unitById, UNITS } from '../../../data/curriculum';
 import { fmtDot } from '../../../lib/dates';
-import { STEPS, WORDS, type StepId, type UnitId } from '../../../listen/bank';
+import { itemsFor, STEPS, WORDS, type StepId, type UnitId } from '../../../listen/bank';
+import { pickLabel } from '../../../listen/pick';
 import { bandOfJamo, diffs } from '../../../listen/hangul';
 import { usePractice } from '../../../state/practice';
 import { suggestedStep, unitProgress, UNIT_FAMILIAR, UNIT_STATE_LABEL } from '../../../state/units';
@@ -113,43 +114,54 @@ export function Sample({ unit }: { unit: UnitId }) {
   );
 }
 
+/**
+ * 그 단계에서 실제로 듣는 것 몇 개(낱말 넷, 수 둘, 문장 하나). 단계 줄 안에 작은 판으로 보여, 무엇을 듣는지 글보다 먼저 보이게 한다.
+ * 있음·없음처럼 답이 소리 이름이 아닌 단계는 비워 둔다.
+ */
+function examplesOf(unit: UnitId, step: StepId): string[] {
+  const out = new Set<string>();
+  for (const it of itemsFor(unit, step)) {
+    const t = it.kind === 'word' ? it.word : it.kind === 'number' || it.kind === 'sentence' ? it.text
+      : it.answer === '있음' || it.answer === '없음' ? null : pickLabel(it.answer);
+    if (t) out.add(t);
+    if (out.size >= (it.kind === 'sentence' ? 1 : it.kind === 'number' ? 2 : 4)) break;
+  }
+  return [...out];
+}
+
 /** the step's name on screen: the clinical code 'Ling-6' is said as what it is */
 export const stepName = (s: { id: string; label: string }) => (s.id === 'ling' ? '여섯 소리' : s.label);
 
 /**
- * 듣기 단원의 같은 틀(결정 0017), UnitHome과 UnitDetail이 함께 쓴다: 맨 위 '무엇을 할지' 한 덩어리(작은 머리말, 구역 제목,
- * 한 줄 설명, 작은 안내)와 그 바로 아래 주 버튼(휴대폰은 탭 바 위에 붙어 따라온다). 판 안에 판을 두지 않는다.
+ * 듣기 단원의 같은 틀(결정 0017, 0020), UnitHome과 UnitDetail이 함께 쓴다. 왼쪽 칸(휴대폰은 맨 위):
+ * 하늘색 무대(그 단원의 실제 재료) → 작은 꼬리표 → 굵은 제목 → 17px 한 줄 → 꽉 찬 보라 단추 하나 → 안내 한 줄.
+ * PC에서는 왼쪽 칸이 붙어 다니고, 오른쪽 칸에 단계(또는 짝) 줄이 온다.
  */
-export function UnitStart({ kicker, title, lead, note, id = 'cta-h' }: { kicker: ReactNode; title: ReactNode; lead?: ReactNode; note?: ReactNode; id?: string }) {
+export function UnitLead({ stage, kicker, title, lead, cta, note, id = 'cta-h' }: {
+  stage: ReactNode; kicker: ReactNode; title: ReactNode; lead?: ReactNode; cta?: { to: string; label: ReactNode }; note?: ReactNode; id?: string;
+}) {
   const calm = useCalm();
   return (
-    <motion.section className={css.start} aria-labelledby={id} {...enter(1, calm)}>
+    <motion.section className={sub.leadCol} aria-labelledby={id} {...enter(1, calm)}>
+      {stage}
       <span className={css.kicker}>{kicker}</span>
-      <h2 id={id} className={css.startTitle}>{title}</h2>
-      {lead && <p className={css.startLead}>{lead}</p>}
-      {note && <p className={css.voice}>{note}</p>}
+      <h2 id={id} className={`${sub.big} ${css.startTitle}`}>{title}</h2>
+      {lead && <p className={sub.say}>{lead}</p>}
+      {cta && <Link to={cta.to} className={sub.go} viewTransition>{cta.label}</Link>}
+      {note && <p className={sub.quiet}>{note}</p>}
     </motion.section>
   );
 }
 
-/** the screen's one button: in place from 600px, at the end of the screen and stuck above the tab bar on phones */
-export function UnitCta({ to, children }: { to: string; children: ReactNode }) {
-  return (
-    <div className={`${sub.ctaBar} ${css.ctaSlot}`}>
-      <Link to={to} className={sub.cta} viewTransition>{children}</Link>
-    </div>
-  );
-}
-
 /** what is not open yet, in one line instead of a row each */
-export function SoonLine({ names, why = '녹음 대기 중이에요' }: { names: string[]; why?: string }) {
+export function SoonLine({ names, why = '녹음 대기 중이에요.' }: { names: string[]; why?: string }) {
   if (!names.length) return null;
-  return <p className={css.soonLine}><b>곧 열려요</b> {names.join(', ')}<span>{why}</span></p>;
+  return <p className={css.soonLine}><b>곧 열려요</b> {names.join(', ')}. {why}</p>;
 }
 
-/** the rule behind ‘익숙해요’, as one small line (결정 0017: not big numbers) */
+/** the rule behind ‘익숙해요’, as one quiet paragraph (결정 0017: not big numbers) */
 export function RuleLine({ children }: { children: ReactNode }) {
-  return <p className={css.rule}>{children}</p>;
+  return <p className={sub.rule}>{children}</p>;
 }
 
 export function UnitHome({ unit }: { unit: UnitId }) {
@@ -167,59 +179,88 @@ export function UnitHome({ unit }: { unit: UnitId }) {
   const topics = (step: StepId) => (unit === 'L4' ? [...new Set(WORDS.filter((w) => w.step === step && voicesOf(w.word).length).map((w) => w.topic))] : []);
   const ready = (id: StepId) => open && counts[id].ready > 0;
   const live = STEPS[unit].filter((s) => ready(s.id));
-  const soon = STEPS[unit].filter((s) => !ready(s.id));
   const familiar = progress.filter((p) => p.state === 'familiar').length;
   const prev = idx > 0 ? UNITS[idx - 1] : undefined;
   const next = idx < UNITS.length - 1 ? UNITS[idx + 1] : undefined;
 
+  // 무대: 이 단원이 어떻게 듣는지, 실제 연습과 같은 표시로
+  const stage = (
+    <div className={`${sub.stage} ${css.stage}`}>
+      <p className={sub.stageHead}>
+        <b>이렇게 들어요</b>
+        {live.length > 0 && <span>익숙해요 <b className="num">{familiar}</b> / {STEPS[unit].length}</span>}
+      </p>
+      <Sample unit={unit} />
+    </div>
+  );
+
   return (
     <div className={sub.page}>
-      <div className={sub.inner}>
+      <div className={sub.wide}>
         <SubHead back={{ to: '/practice?track=listen', label: '듣기' }} title={u.title} lead={u.summary} />
 
-        <div className={sub.stack}>
+        <div className={sub.split}>
           {open ? (
-            <>
-              <UnitStart
-                kicker={progress.some((p) => p.sessions) ? '다음으로 들을 단계' : '여기서 시작해요'}
-                title={stepName(sDef)} lead={sDef.lead} note={VOICE_LINE[unit]}
-              />
-              <UnitCta to={to(suggested)}><Play size={20} weight="fill" aria-hidden />{stepName(sDef)} 연습 시작</UnitCta>
-            </>
+            <UnitLead
+              stage={stage}
+              kicker={progress.some((p) => p.sessions) ? '다음으로 들을 단계' : '여기서 시작해요'}
+              title={stepName(sDef)}
+              lead={sDef.lead}
+              cta={{ to: to(suggested), label: <><Play size={20} weight="fill" aria-hidden />{stepName(sDef)} 연습 시작</> }}
+              note={VOICE_LINE[unit]}
+            />
           ) : (
-            <UnitStart
+            <UnitLead
+              stage={stage}
               kicker={<><SpeakerSlash size={16} aria-hidden />준비 중</>}
               title="녹음이 준비되면 열려요"
               lead={<>문제 <b className="num">{total}</b>개는 준비해 두었어요. {unit === 'L6' ? '녹음과 검수가 끝나면 그 말을 소음, 전화, 방송 소리로 바꿔 들려줘요.' : '녹음과 검수가 끝나면 여기서 바로 연습해요.'}</>}
-              note={<Link to="/practice?track=listen" className={css.textLink}>듣기 단계 보기<CaretRight size={14} weight="bold" aria-hidden /></Link>}
+              note={<Link to="/practice?track=listen">듣기 단계 보기</Link>}
             />
           )}
 
-          {/* what this practice does, drawn with the marks it uses: one quiet surface, nothing inside it but the example */}
-          <motion.section className={sub.section} aria-labelledby="how-h" {...enter(2, calm)}>
-            <div className={sub.secHead}><h2 id="how-h">이렇게 들어요</h2></div>
-            <div className={`${sub.panel} ${css.preview}`}><Sample unit={unit} /></div>
-          </motion.section>
-
-          <section className={sub.section} aria-labelledby="steps-h">
-            <div className={sub.secHead}>
-              <h2 id="steps-h">단계 {STEPS[unit].length}개</h2>
-              {live.length > 0 && <span>익숙해요 <em className="num">{familiar}</em>/{STEPS[unit].length}</span>}
-            </div>
-            {live.length > 0 && (
+          <div className={sub.sideCol}>
+            <section aria-labelledby="steps-h">
+              <div className={sub.sideHead}>
+                <h2 id="steps-h">단계 {STEPS[unit].length}개</h2>
+                {live.length > 0 && <span>익숙해요 <em className="num">{familiar}</em>/{STEPS[unit].length}</span>}
+              </div>
               <ol className={css.steps}>
                 {STEPS[unit].map((s, i) => {
-                  if (!ready(s.id)) return null;
+                  const ts = topics(s.id);
+                  const ex = examplesOf(unit, s.id);
+                  const para = (
+                    <>
+                      <span className={css.stepPara}>
+                        <h3 className={css.stepName}>{stepName(s)}</h3>{' '}
+                        <span>{s.lead}{ts.length > 0 && <> 주제는 {ts.join(', ')}.</>}</span>
+                      </span>
+                      {ex.length > 0 && (
+                        <span className={css.examples}>
+                          {ex.map((x) => <span key={x} aria-hidden>{x}</span>)}
+                          <span className="visually-hidden">예: {ex.join(', ')}</span>
+                        </span>
+                      )}
+                    </>
+                  );
+                  // 녹음을 기다리는 단계도 한 줄로 보인다: 무엇을 듣는지와 '녹음 대기'
+                  if (!ready(s.id)) {
+                    return (
+                      <motion.li key={s.id} data-s="soon" {...enter(i + 3, calm)}>
+                        <div className={css.step} data-s="soon">
+                          <span className={css.stepText}>{para}</span>
+                          <span className={css.state} data-s="soon">녹음 대기</span>
+                        </div>
+                      </motion.li>
+                    );
+                  }
                   const p = progress[i]!;
                   const n = counts[s.id].ready;
-                  const ts = topics(s.id);
                   return (
                     <motion.li key={s.id} data-s={p.state} {...enter(i + 3, calm)}>
                       <Link to={to(s.id)} className={css.step} data-s={p.state} viewTransition>
                         <span className={css.stepText}>
-                          <h3 className={css.stepName}>{stepName(s)}</h3>
-                          <small>{s.lead}</small>
-                          {ts.length > 0 && <small className={css.topics}>{ts.join(', ')}</small>}
+                          {para}
                           <span className={css.measure}>
                             <span className={css.bar} role="img" aria-label={`${stepName(s)}: 문제 ${n}개 중 ${p.seen}개를 들었어요`}>
                               <i style={{ width: `${Math.min(100, (p.seen / Math.max(1, n)) * 100)}%` }} />
@@ -233,22 +274,21 @@ export function UnitHome({ unit }: { unit: UnitId }) {
                         <span className={css.state} data-s={p.state}>
                           {p.state === 'familiar' && <Check size={14} weight="bold" aria-hidden />}
                           {UNIT_STATE_LABEL[p.state]}
-                          {p.lastAt && <small className="num">{fmtDot(new Date(p.lastAt))}</small>}
+                          {p.lastAt && <span className="num">{fmtDot(new Date(p.lastAt))}</span>}
                         </span>
-                        <CaretRight size={16} weight="bold" aria-hidden className={sub.chev} />
+                        <CaretRight size={18} weight="bold" aria-hidden className={css.chev} />
                       </Link>
                     </motion.li>
                   );
                 })}
               </ol>
-            )}
-            <SoonLine names={soon.map(stepName)} />
-          </section>
+            </section>
 
-          <RuleLine>
-            ‘익숙해요’는 한 단계에서 서로 다른 문제 {UNIT_FAMILIAR.minItems}개 이상을 {UNIT_FAMILIAR.minSessions}번 이상 따로 연습하고,
-            최근 첫 시도 {UNIT_FAMILIAR.recent}문제에서 {pct(UNIT_FAMILIAR.recentAcc)}% 이상 맞히면 붙어요. 다시 나온 문제는 세지 않아요.
-          </RuleLine>
+            <RuleLine>
+              ‘익숙해요’는 한 단계에서 서로 다른 문제 {UNIT_FAMILIAR.minItems}개 이상을 {UNIT_FAMILIAR.minSessions}번 이상 따로 연습하고,
+              최근 첫 시도 {UNIT_FAMILIAR.recent}문제에서 {pct(UNIT_FAMILIAR.recentAcc)}% 이상 맞히면 붙어요. 다시 나온 문제는 세지 않아요.
+            </RuleLine>
+          </div>
         </div>
 
         <nav className={sub.pager} aria-label="다른 단원">

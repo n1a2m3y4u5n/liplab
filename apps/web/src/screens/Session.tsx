@@ -10,6 +10,7 @@ import { SEGMENT_LABEL, todayPlan } from '../session/plan';
 import { buildDeck, deckSeed } from '../session/deck';
 import { josa } from '../lib/josa';
 import { ArrowClockwise, ArrowRight, Ear, Play, SpeakerHigh, X } from '@phosphor-icons/react';
+import { radioKeys, rovingTab } from '../components/ui/radioKeys';
 import { Waveform } from '../components/Waveform';
 import { audioContext, envelope, haptic, load, play, unlock, type Playback } from '../audio/engine';
 import { mixInNoise } from '../audio/mix';
@@ -356,9 +357,9 @@ function SessionRun() {
                 <Waveform env={clip?.env ?? null} noise={noisyNow && clip === mixed ? mixed?.floor : null} playback={pb} band={band} height={84} label={noisyNow ? '지금 들은 소리의 모양. 빗금은 함께 깔린 잡음이에요' : '지금 들은 소리의 모양'} />
               </div>
             )}
-            <div className={css.rate} role="radiogroup" aria-label="빠르기">
-              {([0.8, 1] as const).map((r) => ( /* 앱 어디서나 '천천히 | 보통' 순서 */
-                <button key={r} type="button" role="radio" aria-checked={rate === r} onClick={() => setRate(r)}>
+            <div className={css.rate} role="radiogroup" aria-label="빠르기" onKeyDown={radioKeys}>
+              {([0.8, 1] as const).map((r, i) => ( /* 앱 어디서나 '천천히 | 보통' 순서 */
+                <button key={r} type="button" role="radio" aria-checked={rate === r} tabIndex={rovingTab(rate === r, i, true)} onClick={() => setRate(r)}>
                   {r === 1 ? '보통' : '천천히'}
                 </button>
               ))}

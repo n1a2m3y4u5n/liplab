@@ -1,0 +1,22 @@
+/* 짝 듣기 단추(결정 0020): 흰 바탕 테두리 단추. 꽉 찬 보라는 화면의 주 행동 하나에만 쓴다. */
+.pair {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; cursor: pointer;
+  border: 1.5px solid var(--paper-3); border-radius: 999px; background: var(--surface); color: var(--action-ink);
+  font: inherit; font-size: 1rem; font-weight: var(--fw-bold); white-space: nowrap;
+  transition: border-color var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
+}
+@media (hover: hover) { .pair:hover:not(:disabled) { border-color: var(--action); } }
+.pair > span { display: inline-flex; gap: 6px; }
+.pair b { font-weight: var(--fw-heavy); color: var(--ink); transition: color var(--dur-quick) var(--ease-out); }
+.pair b[data-on] { color: var(--action-ink); text-decoration: underline 2px; text-underline-offset: 4px; }
+.pair:disabled { cursor: progress; }
+
+.round {
+  width: 44px; height: 44px; display: grid; place-items: center; padding: 0; cursor: pointer;
+  border: 0; border-radius: 50%; background: var(--surface); color: var(--action-ink);
+  transition: box-shadow var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
+}
+.round svg { margin-left: 2px; }
+@media (hover: hover) { .round:hover:not(:disabled) { box-shadow: inset 0 0 0 2px var(--action); } }
+.round:active:not(:disabled) { transform: scale(0.94); }
+.round:disabled { cursor: progress; box-shadow: inset 0 0 0 2px var(--action); }

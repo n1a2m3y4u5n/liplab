@@ -33,8 +33,8 @@ function Frame({ w, h, m, top, bottom, weeks, x, yTop, yBottom }: { w: number; h
   );
 }
 
-/** room for the right-hand word: 13px Korean glyphs + a gap */
-const wordRoom = (...words: string[]) => Math.max(...words.map((s) => s.length)) * 13 + 12;
+/** room for the right-hand word: 15px Korean glyphs(결정 0020: 15px 아래 글자 없음) + a gap */
+const wordRoom = (...words: string[]) => Math.max(...words.map((s) => s.length)) * 15 + 12;
 
 /** 힘듦 1–5: 고른 날마다 점, 최근 세 번의 평균을 선으로. 위가 '힘들었어요', 아래가 '쉬웠어요'. */
 export function EffortLine({ rows, weeks, markers = [] }: { rows: (Pick<SessionRow, 'id' | 'effort'> & { idx: number })[]; weeks: Week[]; markers?: Marker[] }) {

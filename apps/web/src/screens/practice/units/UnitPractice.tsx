@@ -482,7 +482,45 @@ function Item({ card, mode, rate, setRate, answered, onAnswer, onNext, onSkip, l
 
   return (
     <main className={css.main} data-answered={answered ? (answered.ok ? 'correct' : 'retry') : undefined} data-kind={it.kind}>
-      <section className={css.stage} aria-label="소리">
+      {/* 휴대폰: 질문 → 소리 무대 → 피드백 → 보기. PC: 왼쪽 하늘색 무대(키 꽉), 오른쪽 질문·피드백·보기 */}
+      <div className={css.colPad}>
+        <section className={css.stage} aria-label="소리">
+          <Pad
+            clip={clip}
+            state={state}
+            playing={now}
+            band={band}
+            plays={plays}
+            onPlay={playAll}
+            rate={rate}
+            setRate={setRate}
+            voice={card.voice}
+            mark={mark}
+            label={it.kind === 'word' ? '지금 들은 낱말의 소리 모양' : it.kind === 'pick' ? '지금 들은 소리의 모양' : '지금 들은 말의 소리 모양'}
+            conceal={it.kind === 'pick' && !answered}
+            source={sourceOf(card, clip, snr)}
+            rated={!clip?.made}
+            snr={condOf(it) === 'noise' ? snr ?? SNR.start : null}
+            answered={!!answered}
+          >
+            {sayPart && plays > 0 && !answered && (
+              <div className={css.padExtra}>
+                <button type="button" className={css.padBtn} onClick={playSay} disabled={!!now}>
+                  <Ear size={20} aria-hidden />숫자 부분만 다시 듣기
+                </button>
+                <span className={css.padNote}>쓰면 ‘도움 받음’으로 기록해요</span>
+              </div>
+            )}
+          </Pad>
+          {(state === 'failed' || state === 'none') && !answered && (
+            <Button variant="secondary" size="lg" onClick={onSkip} icon={<ArrowRight size={20} weight="bold" aria-hidden />} className={css.skip}>
+              건너뛰기
+            </Button>
+          )}
+        </section>
+      </div>
+
+      <div className={css.colAsk}>
         <div className={css.prompt}>
           <div className={css.promptTags}>
             {card.retest && <span className={css.badge}><ArrowClockwise size={16} weight="bold" aria-hidden />{isSynth(it) ? '다시 나온 문제' : '다시 나온 문제, 다른 목소리'}</span>}
@@ -491,57 +529,25 @@ function Item({ card, mode, rate, setRate, answered, onAnswer, onNext, onSkip, l
           </div>
           <h1 className={css.h1}>{PROMPT(card)}</h1>
         </div>
-        <Pad
-          clip={clip}
-          state={state}
-          playing={now}
-          band={band}
-          plays={plays}
-          onPlay={playAll}
-          rate={rate}
-          setRate={setRate}
-          voice={card.voice}
-          mark={mark}
-          label={it.kind === 'word' ? '지금 들은 낱말의 소리 모양' : it.kind === 'pick' ? '지금 들은 소리의 모양' : '지금 들은 말의 소리 모양'}
-          conceal={it.kind === 'pick' && !answered}
-          source={sourceOf(card, clip, snr)}
-          rated={!clip?.made}
-          snr={condOf(it) === 'noise' ? snr ?? SNR.start : null}
-        >
-          {sayPart && plays > 0 && !answered && (
-            <div className={css.padExtra}>
-              <Button variant="quiet" size="md" onClick={playSay} disabled={!!now} icon={<Ear size={20} aria-hidden />}>
-                숫자 부분만 다시 듣기
-              </Button>
-              <span className={css.padNote}>쓰면 ‘도움 받음’으로 기록해요</span>
-            </div>
+        <section className={css.answerCol} aria-label={mode === 'type' && it.kind === 'number' ? '숫자 입력' : '보기'}>
+          {feedback && <div ref={fb} className={css.feedbackWrap}>{feedback}</div>}
+          {card.choice.kind === 'word' && (
+            <WordGrid options={card.choice.options} answer={card.choice.answer} picked={answered?.kind === 'word' ? answered.picked : null} disabled={disabled} onPick={(w) => answer({ kind: 'word', picked: w })} />
           )}
-        </Pad>
-        {(state === 'failed' || state === 'none') && !answered && (
-          <Button variant="secondary" size="lg" onClick={onSkip} icon={<ArrowRight size={20} weight="bold" aria-hidden />} className={css.skip}>
-            건너뛰기
-          </Button>
-        )}
-      </section>
-
-      <section className={css.answerCol} aria-label={mode === 'type' && it.kind === 'number' ? '숫자 입력' : '보기'}>
-        {feedback && <div ref={fb} className={css.feedbackWrap}>{feedback}</div>}
-        {card.choice.kind === 'word' && (
-          <WordGrid options={card.choice.options} answer={card.choice.answer} picked={answered?.kind === 'word' ? answered.picked : null} disabled={disabled} onPick={(w) => answer({ kind: 'word', picked: w })} />
-        )}
-        {card.choice.kind === 'pick' && (
-          <PickGrid options={card.choice.options} answer={card.choice.answer} picked={answered?.kind === 'pick' ? answered.picked : null} disabled={disabled} onPick={(i) => answer({ kind: 'pick', picked: i })} />
-        )}
-        {card.choice.kind === 'sentence' && it.kind === 'sentence' && (
-          <SentenceList options={card.choice.options} answer={card.choice.answer} picked={answered?.kind === 'sentence' ? answered.picked : null} disabled={disabled} onPick={(i) => answer({ kind: 'sentence', picked: i })} question={it.step === 'question'} />
-        )}
-        {card.choice.kind === 'number' && it.kind === 'number' && (mode === 'type' && !answered ? (
-          <Keypad item={it} disabled={disabled} onSubmit={(heard) => answer({ kind: 'typed', heard })} />
-        ) : mode === 'type' ? null : (
-          <NumberGrid item={it} options={card.choice.options} answer={card.choice.answer} picked={answered?.kind === 'number' ? answered.picked : null} disabled={disabled} onPick={(i) => answer({ kind: 'number', picked: i })} />
-        ))}
-        {plays === 0 && state === 'ready' && <p className={css.hint}><Ear size={18} aria-hidden /> 먼저 소리를 들어 보세요</p>}
-      </section>
+          {card.choice.kind === 'pick' && (
+            <PickGrid options={card.choice.options} answer={card.choice.answer} picked={answered?.kind === 'pick' ? answered.picked : null} disabled={disabled} onPick={(i) => answer({ kind: 'pick', picked: i })} />
+          )}
+          {card.choice.kind === 'sentence' && it.kind === 'sentence' && (
+            <SentenceList options={card.choice.options} answer={card.choice.answer} picked={answered?.kind === 'sentence' ? answered.picked : null} disabled={disabled} onPick={(i) => answer({ kind: 'sentence', picked: i })} question={it.step === 'question'} />
+          )}
+          {card.choice.kind === 'number' && it.kind === 'number' && (mode === 'type' && !answered ? (
+            <Keypad item={it} disabled={disabled} onSubmit={(heard) => answer({ kind: 'typed', heard })} />
+          ) : mode === 'type' ? null : (
+            <NumberGrid item={it} options={card.choice.options} answer={card.choice.answer} picked={answered?.kind === 'number' ? answered.picked : null} disabled={disabled} onPick={(i) => answer({ kind: 'number', picked: i })} />
+          ))}
+          {plays === 0 && state === 'ready' && <p className={css.hint}><Ear size={18} aria-hidden /> 먼저 소리를 들어 보세요</p>}
+        </section>
+      </div>
     </main>
   );
 }

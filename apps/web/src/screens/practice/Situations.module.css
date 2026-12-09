@@ -90,13 +90,13 @@
 /* ── 되묻기: 장면 번호 → 들린 말 판 → 고르기 → 왜 ── */
 .dots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .dot {
-  width: 100%; display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 12px; cursor: pointer;
+  width: 100%; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 12px; cursor: pointer;
   border: 1.5px solid var(--paper-3); border-radius: 16px; background: var(--surface); color: var(--ink-2);
   font: inherit; font-size: 0.9375rem; font-weight: var(--fw-bold); text-align: left;
   transition: border-color var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
 }
 .dot .num { flex: none; font-size: 1.0625rem; font-weight: var(--fw-heavy); color: var(--ink); }
-.dotText { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dotText { min-width: 0; line-height: 1.25; word-break: keep-all; } /* 말줄임 대신 줄바꿈(글자 200%) */
 .dot[aria-current='step'] { border-color: var(--action); background: var(--action-tint); color: var(--action-ink); }
 .dot[aria-current='step'] .num { color: var(--action-ink); }
 .dot[data-state='best'] .num::after { content: ' ✓' / ''; color: var(--correct-ink); }

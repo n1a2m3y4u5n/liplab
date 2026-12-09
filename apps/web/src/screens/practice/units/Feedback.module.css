@@ -1,16 +1,16 @@
 /* Feedback after an answer: right = the correct tint, anything else = calm sand (--retry) with ↺. Never red.
-   글자 --t-*, 모서리 --r-*(결정 0017). */
+   결정 0020: 글자 15px 이상, 회색은 ink-2까지, 큰 판 모서리 28px. */
 .feedback {
-  display: grid; gap: var(--s-3); padding: 20px 22px 22px; border-radius: var(--r-tile);
+  display: grid; gap: var(--s-3); padding: 22px 24px 24px; border-radius: 28px;
   background: var(--paper-2); scroll-margin: var(--s-6);
 }
 @media (max-width: 599px) { .feedback { padding: var(--s-4); } }
 .feedback[data-tone='correct'] { background: var(--correct-tint); }
 .feedback[data-tone='retry'] { background: var(--retry); }
-.title { font-size: var(--t-section); font-weight: var(--fw-bold); letter-spacing: -0.03em; line-height: 1.4; word-break: keep-all; }
+.title { font-size: 1.375rem; font-weight: var(--fw-bold); letter-spacing: -0.03em; line-height: 1.35; word-break: keep-all; }
 .title b { font-weight: var(--fw-heavy); }
 .feedback[data-tone='correct'] .title { color: var(--correct-ink); }
-.sub { font-size: var(--t-body); color: var(--ink-2); line-height: 1.55; word-break: keep-all; }
+.sub { font-size: var(--t-body); font-weight: var(--fw-medium); color: var(--ink); line-height: 1.55; word-break: keep-all; }
 .small { font-size: var(--t-sub); color: var(--ink-2); line-height: 1.5; }
 .next { margin-top: var(--s-1); flex-direction: row-reverse; justify-self: start; }
 @media (max-width: 599px) { .next { width: 100%; } }
@@ -81,7 +81,7 @@
 .heard > span { font-size: var(--t-sub); }
 .near {
   font-style: normal; padding: 1px 8px; border-radius: var(--r-pill); margin-left: 4px;
-  font-size: var(--t-small); font-weight: var(--fw-semibold); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink-3);
+  font-size: var(--t-small); font-weight: var(--fw-semibold); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink-2);
 }
 
 /* L0 무슨 소리: what each of the two sounds is like, in words */
@@ -105,7 +105,7 @@
   position: absolute; top: 6px; height: 24px; min-width: 28px; display: grid; place-items: center; border-radius: var(--r-pill);
   background: var(--iris-tint); color: var(--iris-ink); box-shadow: inset 0 0 0 1.5px var(--iris);
 }
-.rulerBand[data-row='1'] { top: 34px; box-shadow: inset 0 0 0 1.5px var(--ink-3); background: var(--paper-2); color: var(--ink-2); }
+.rulerBand[data-row='1'] { top: 34px; box-shadow: inset 0 0 0 1.5px var(--ink-2); background: var(--paper-2); color: var(--ink-2); }
 .rulerBand[data-band='mid'][data-row='0'] { background: var(--saffron-tint); color: var(--saffron-ink); box-shadow: inset 0 0 0 1.5px var(--saffron); }
 .rulerBand[data-band='low'][data-row='0'] { background: var(--coral-tint); color: var(--coral-ink); box-shadow: inset 0 0 0 1.5px var(--coral); }
 .rulerBand b { font-size: var(--t-sub); font-weight: var(--fw-bold); line-height: 1; }

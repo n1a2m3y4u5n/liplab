@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import { m as motion, AnimatePresence } from 'motion/react';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { ArrowClockwise, Check, LockSimple, Microphone, MicrophoneSlash, CaretRight } from '@phosphor-icons/react';
+import { radioKeys, rovingTab } from '../../components/ui/radioKeys';
 import { CaretLeft } from '../../components/icons/lite';
 import { SPEAK_UNITS, type SpeakUnit } from '../../data/curriculum';
 import { SENTENCE_UNIT } from '../../data/speakSentences';
@@ -321,9 +322,9 @@ function PitchStage({ model, setModel, mine, live }: { model: 'q' | 's'; setMode
     <div className={css.stage} data-kind="pitch">
       <div className={css.stageTop}>
         <h2 id="pitch-h" className={css.stageName}>본보기와 내 높낮이</h2>
-        <div className={css.seg} role="radiogroup" aria-label="본보기">
-          {(['q', 's'] as const).map((k) => (
-            <button key={k} type="button" role="radio" aria-checked={model === k} onClick={() => setModel(k)}>
+        <div className={css.seg} role="radiogroup" aria-label="본보기" onKeyDown={radioKeys}>
+          {(['q', 's'] as const).map((k, i) => (
+            <button key={k} type="button" role="radio" aria-checked={model === k} tabIndex={rovingTab(model === k, i, true)} onClick={() => setModel(k)}>
               {MODELS[k].word} <span className={css.segSub}>{MODELS[k].label}</span>
             </button>
           ))}

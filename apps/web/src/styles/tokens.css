@@ -16,6 +16,7 @@
   --ink-4: #b3b0c4;          /* chevrons, disabled glyphs, idle tab icons (not text) */
   --hairline: #ecebf3;       /* separators, choice-card rims */
   --hairline-strong: #dcdae6;
+  --line-field: #8e8aa3;     /* 입력칸 테두리: 흰 바탕에서 3:1 이상(WCAG 1.4.11). paper-3은 1.25:1 */
   --tick: #c3c9d0;           /* chart grid only */
   --data: #6c4ff6;           /* chart marks (v3): the brand purple */
   --data-soft: #b6a8ff;      /* quieter marks: past bars, review cards */

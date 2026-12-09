@@ -8,6 +8,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (max-width: 599px) {
   html { scroll-padding-top: calc(env(safe-area-inset-top) + 76px); scroll-padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
 }
+/* 태블릿·PC: 오늘·학습의 종류 단추 줄이 위에 붙는다(약 80px) */
+@media (min-width: 600px) { html { scroll-padding-top: 96px; } }
 body {
   margin: 0;
   background: var(--paper);

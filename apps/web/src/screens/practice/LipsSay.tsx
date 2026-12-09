@@ -159,7 +159,7 @@ export function LipsSay() {
               ))}
             </div>
             {pair && (
-              <p className={css.verdict} data-same={alike || undefined}>
+              <p className={css.verdict} data-same={alike || undefined} role="status">
                 {alike ? '입으로는 거의 같아요. 말의 흐름이나 상황으로 가려야 해요.' : '입으로 달라 보여요. 차이 나는 순간을 천천히 봐요.'}
               </p>
             )}

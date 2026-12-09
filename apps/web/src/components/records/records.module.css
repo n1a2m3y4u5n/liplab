@@ -1,11 +1,12 @@
-/* 기록 부품(결정 0017): 글자는 --t-* 여섯 단계만, 모서리는 --r-tile / --r-control / --r-pill. 그림자 없음. */
+/* 기록 부품(결정 0017, 0020): 글자는 --t-*(15px 이상)만, 회색 글자는 ink-2까지. 모서리는 --r-tile / --r-control / --r-pill. 그림자 없음.
+   굵은 이름 아래 작은 설명 대신, 같은 줄·같은 크기의 한 문단으로 잇는다. */
 
 /* ── 함께 보는 기록(Shared)이 쓰는 판 ───────────────────── */
 .panel { display: grid; gap: var(--s-4); align-content: start; }
 .panelH { font-size: var(--t-section); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
 .panelLead { font-size: var(--t-sub); color: var(--ink-2); }
 .panelLead b { font-size: var(--t-section); color: var(--ink); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
-.panelLead span { margin-left: var(--s-2); font-size: var(--t-small); }
+.panelLead span { margin-left: var(--s-2); font-size: var(--t-sub); }
 .sesVal { display: inline-flex; align-items: center; gap: var(--s-2); }
 .sesVal :global(.mono) { min-width: 3.2em; text-align: right; color: var(--ink); font-weight: 600; }
 .moreBtn {
@@ -18,7 +19,7 @@
 .block { display: grid; gap: var(--s-3); min-width: 0; align-content: start; }
 .blockHead { display: flex; align-items: baseline; justify-content: space-between; gap: 4px var(--s-3); flex-wrap: wrap; }
 .blockHead h2 { font-size: var(--t-section); font-weight: var(--fw-heavy); letter-spacing: -0.03em; line-height: 1.3; }
-.blockHead > span { font-size: var(--t-small); font-weight: var(--fw-bold); color: var(--ink-3); }
+.blockHead > span { font-size: var(--t-sub); font-weight: var(--fw-bold); color: var(--ink-2); }
 .sesPct { font-size: var(--t-body); font-weight: var(--fw-bold); color: var(--ink); }
 .allBtn {
   justify-self: stretch; min-height: 48px; border: 0; border-radius: var(--r-control);
@@ -50,9 +51,9 @@
 
 /* 익숙해진 소리: 첫 주부터 오늘까지의 줄 위에 익숙해진 날 */
 .mst { list-style: none; margin: 0; padding: 0; display: grid; }
-.mst li { display: grid; grid-template-columns: 3.4em 2.4em minmax(0, 1fr); align-items: center; gap: var(--s-3); min-height: 48px; border-bottom: 1px solid var(--hairline); }
-.mst li.mstHead { min-height: 0; padding-bottom: 4px; border-bottom: 1px solid var(--hairline-strong); }
-.mstScale { position: relative; height: 1.3em; font-size: var(--t-small); color: var(--ink-3); }
+.mst li { display: grid; grid-template-columns: 3.4em 2.4em minmax(0, 1fr); align-items: center; gap: var(--s-3); min-height: 52px; border-bottom: 1.5px solid var(--paper-3); }
+.mst li.mstHead { min-height: 0; padding-bottom: 4px; border-bottom: 1.5px solid var(--paper-3); }
+.mstScale { position: relative; height: 1.3em; font-size: var(--t-small); font-weight: var(--fw-semibold); color: var(--ink-2); }
 .mstScale span { position: absolute; bottom: 0; white-space: nowrap; }
 .mstScale span + span { transform: translateX(-100%); color: var(--ink); font-weight: var(--fw-bold); }
 .mstDate { font-size: var(--t-sub); color: var(--ink-2); }
@@ -65,19 +66,19 @@
 
 /* sounds getting close to 익숙해요: the letter and what is left, in words */
 .near { display: grid; gap: var(--s-2); }
-.near h3 { font-size: var(--t-row); font-weight: var(--fw-bold); }
+.near h3 { font-size: 1.125rem; font-weight: var(--fw-heavy); letter-spacing: -0.02em; }
 .near ul { list-style: none; margin: 0; padding: 0; display: grid; }
-.near li { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); align-items: center; gap: var(--s-3); min-height: 48px; border-bottom: 1px solid var(--hairline); }
+.near li { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); align-items: center; gap: var(--s-3); min-height: 52px; border-bottom: 1.5px solid var(--paper-3); }
 .near li:last-child { border-bottom: 0; }
 .near li b {
   font-size: var(--t-section); font-weight: var(--fw-heavy);
   text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 3px; text-underline-offset: 6px;
 }
-.near li span { font-size: var(--t-sub); color: var(--ink-2); word-break: keep-all; }
+.near li span { font-size: var(--t-row); color: var(--ink-2); word-break: keep-all; }
 
 /* practice beside real life: one column per week, two lanes */
 .life { display: grid; gap: var(--s-1); }
-.lifeCap { font-size: var(--t-small); color: var(--ink-2); font-weight: var(--fw-bold); }
+.lifeCap { font-size: var(--t-small); color: var(--ink); font-weight: var(--fw-bold); }
 .lifeLane, .lifeWeeks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
 .lifeLane { padding-bottom: var(--s-3); }
 .lifeLane li { display: grid; justify-items: center; align-content: end; gap: 4px; min-width: 0; }
@@ -89,7 +90,7 @@
 .lifeLane small { font-size: var(--t-small); color: var(--ink-2); white-space: nowrap; }
 .lifeNone { width: 18px; height: 1px; margin-bottom: 20px; border-top: 1px dashed var(--hairline-strong); }
 .lifeWeeks { border-top: 1px solid var(--hairline-strong); padding-top: 4px; }
-.lifeWeeks li { text-align: center; font-size: var(--t-small); color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lifeWeeks li { text-align: center; font-size: var(--t-small); font-weight: var(--fw-semibold); color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .lifeWeeks li:last-child { color: var(--ink); font-weight: var(--fw-bold); }
 @media (max-width: 420px) { .lifeLane, .lifeWeeks { gap: 3px; } .lifeLane small { display: none; } }
 
@@ -103,18 +104,20 @@
 }
 .selGlyph[data-state='practicing'] { background: var(--surface); box-shadow: inset 0 0 0 2.5px var(--c); color: var(--ink); }
 .selGlyph[data-state='new'] { background: var(--paper-2); box-shadow: inset 0 0 0 1.5px var(--tick); color: var(--ink-2); }
-.selTitle h2 { font-size: var(--t-section); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
-.selTitle p { font-size: var(--t-sub); color: var(--ink-2); }
+/* 소리 이름(큰 글자)과 띠·상태를 한 문단으로 */
+.selTitle { font-size: var(--t-row); line-height: 1.45; color: var(--ink-2); word-break: keep-all; }
+.selTitle h2 { display: inline; margin-right: 8px; font-size: var(--t-section); font-weight: var(--fw-heavy); letter-spacing: -0.03em; color: var(--ink); }
+.selTitle p { display: inline; font-size: var(--t-row); font-weight: var(--fw-medium); color: var(--ink-2); }
 .close { width: 44px; height: 44px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--ink-2); display: grid; place-items: center; }
 @media (hover: hover) { .close:hover { background: var(--paper-2); color: var(--ink); } }
-.selStats { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: var(--s-5); border-top: 1px solid var(--hairline-strong); padding-top: var(--s-2); }
+.selStats { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: var(--s-5); border-top: 1.5px solid var(--paper-3); padding-top: var(--s-2); }
 .selStats div { display: grid; gap: 4px; align-content: start; }
-.selStats dt { font-size: var(--t-small); color: var(--ink-2); }
+.selStats dt { font-size: var(--t-small); font-weight: var(--fw-semibold); color: var(--ink-2); }
 .selStats dd { margin: 0; font-size: var(--t-row); font-weight: var(--fw-bold); }
 .selStats dd small { font-size: var(--t-small); color: var(--ink-2); margin-left: 1px; }
 @media (max-width: 420px) { .selStats { grid-template-columns: auto auto; } .selStats div:last-child { grid-column: 1 / -1; } }
 .selBlock { display: grid; gap: var(--s-2); }
-.selBlock h3 { font-size: var(--t-sub); font-weight: var(--fw-bold); color: var(--ink-2); }
+.selBlock h3 { font-size: var(--t-row); font-weight: var(--fw-heavy); color: var(--ink); }
 .few { font-size: var(--t-sub); color: var(--ink-2); padding: var(--s-3) var(--s-4); border-radius: var(--r-control); background: var(--paper-2); line-height: 1.55; }
 .few b { color: var(--ink); font-weight: var(--fw-semibold); }
 
@@ -129,12 +132,12 @@
 .confRow, .confBtn, .pairBtn {
   width: 100%; display: grid; grid-template-columns: minmax(0, 5em) minmax(2rem, 1fr) auto; align-items: center; gap: var(--s-3);
   /* minmax(0, …em): at a doubled text size (Android font scale in the app) the label column gives way instead of widening the page */
-  min-height: 48px; padding: 0 var(--s-1); border: 0; border-bottom: 1px solid var(--hairline); background: none; color: var(--ink); text-align: left;
+  min-height: 52px; padding: 0 var(--s-1); border: 0; border-bottom: 1.5px solid var(--paper-3); background: none; color: var(--ink); text-align: left;
   border-radius: 0; font-size: var(--t-body);
 }
 .confRow b { font-size: var(--t-sub); font-weight: var(--fw-semibold); }
 .confBtn b { display: inline-flex; align-items: baseline; gap: 6px; }
-.confBtn b small, .pair small { font-size: var(--t-small); color: var(--ink-2); font-weight: var(--fw-medium); }
+.confBtn b small, .pair small { font-size: var(--t-sub); color: var(--ink-2); font-weight: var(--fw-medium); }
 .confRow :global(.num), .confBtn :global(.num), .pairBtn :global(.num) { font-size: var(--t-sub); color: var(--ink-2); text-align: right; }
 @media (hover: hover) { .confBtn:hover:not(:disabled), .pairBtn:hover:not(:disabled) { background: var(--surface-2); } }
 .confBtn:disabled, .pairBtn:disabled { cursor: default; }
@@ -143,11 +146,10 @@
 .pairBtn { grid-template-columns: minmax(0, 8.5em) minmax(2rem, 1fr) auto; }
 .pair { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; white-space: nowrap; }
 .pair b { font-weight: var(--fw-bold); text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.pair i { font-style: normal; color: var(--ink-3); font-size: var(--t-sub); }
+.pair i { font-style: normal; color: var(--ink-2); font-size: var(--t-sub); }
 .pair small { margin-left: 4px; }
 .over h2 { font-size: var(--t-section); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
 .overSub { font-size: var(--t-sub); color: var(--ink-2); margin-top: calc(var(--s-3) * -1); }
-.overNote { font-size: var(--t-small); color: var(--ink-2); }
-.overEmpty { display: grid; gap: var(--s-3); padding: var(--s-4) 0 0; border-top: 1px solid var(--hairline-strong); }
+.overNote { font-size: var(--t-sub); color: var(--ink-2); }
+.overEmpty { display: grid; gap: var(--s-3); padding: var(--s-4) 0 0; border-top: 1.5px solid var(--paper-3); }
 .overEmpty p { font-size: var(--t-sub); color: var(--ink-2); line-height: 1.55; }
-.overEmpty p + p { font-size: var(--t-small); }

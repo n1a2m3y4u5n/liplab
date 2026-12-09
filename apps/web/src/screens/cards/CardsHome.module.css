@@ -117,7 +117,7 @@
 .seats > span { display: grid; justify-items: center; gap: 4px; }
 .seats i { width: 20px; height: calc(var(--h, 0.5) * 72px); border-radius: 6px; background: color-mix(in oklab, var(--ink) 28%, transparent); }
 .seats [data-best] i { background: var(--action); }
-.seats small { font-size: 0.875rem; font-weight: var(--fw-bold); color: var(--ink-2); }
+.seats small { font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--ink-2); }
 .seats [data-best] small { color: var(--action-ink); }
 
 /* 나와 대화하는 법: 내 카드의 실제 부탁 두 줄 */

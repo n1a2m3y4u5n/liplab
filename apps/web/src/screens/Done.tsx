@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
 import { CaretDown, CaretRight } from '@phosphor-icons/react';
 import { m as motion } from 'motion/react';
-import { ButtonLink, Button } from '../components/ui/Button';
 import { useCalm } from '../components/ui/useCalm';
 import { josa, ro } from '../lib/josa';
 import { PHONEMES } from '../data/phonemes';
@@ -41,8 +40,9 @@ function SnrRuler({ from, to, label }: { from: number; to: number; label: string
 }
 
 /**
- * 연습 끝(v4, 결정 0015·0017): 오늘의 글자 하나(새로 익숙해진 소리, 없으면 오늘 들은 글자)를 크게, 결과 한 문장, 숫자 한 줄,
- * 헷갈린 짝 한 줄, 힘듦 고르기, 확인. 잡음 크기와 소리 지도는 한 줄로만 드러내고 자세한 값은 접기·소리 지도 화면에 둔다.
+ * 연습 끝(결정 0015·0017·0020): 왼쪽 하늘색 무대에 오늘의 글자(새로 익숙해진 소리, 없으면 오늘 들은 글자)를 크게, 그 아래
+ * 결과 한 문장. 오른쪽에 숫자 셋, 헷갈린 짝, 힘듦 다섯 칸, 확인(꽉 찬 보라 하나)과 소리 지도. PC는 두 칸으로 빈자리 없이.
+ * 잡음 크기와 소리 지도는 한 줄로만 드러내고 자세한 값은 접기·소리 지도 화면에 둔다.
  */
 export function Done() {
   const loc = useLocation() as { state?: { logId?: string } };
@@ -92,15 +92,18 @@ export function Done() {
   return (
     <main className={css.page}>
       <div className={css.inner}>
-        <motion.header className={css.stage} {...rise(0)}>
-          {hero.length > 0 && (
-            <div className={css.hero} data-new={nowFamiliar.length > 0 || undefined}>
-              <span className={css.heroLabel}>{nowFamiliar.length > 0 ? '새로 익숙해진 소리' : '오늘 들은 소리'}</span>
+        {/* 왼쪽(휴대폰은 맨 위): 하늘색 무대에 오늘의 글자를 크게 → 결과 한 문장 → 무엇을, 언제, 몇 분 */}
+        <motion.header className={css.lead} {...rise(0)}>
+          <div className={css.stage} data-new={nowFamiliar.length > 0 || undefined}>
+            <p className={css.stageHead}>
+              <b>{hero.length > 0 ? (nowFamiliar.length > 0 ? '새로 익숙해진 소리' : '오늘 들은 소리') : '오늘 연습'}</b>
+            </p>
+            {hero.length > 0 ? (
               <ul className={css.letters} aria-label={`${nowFamiliar.length > 0 ? '새로 익숙해진 소리' : '오늘 들은 소리'} ${hero.join(', ')}`}>
                 {hero.map((j) => <li key={j}>{j}</li>)}
               </ul>
-            </div>
-          )}
+            ) : <span className={css.letters} aria-hidden />}
+          </div>
           <h1 className={css.title}>
             {cheer ? <><span className="num">{sum.focusItems}</span>번 중 <span className="num">{sum.focusCorrect}</span>번 구별했어요</> : <>오늘은 조금 어려웠어요</>}
           </h1>
@@ -109,8 +112,8 @@ export function Done() {
           {!cheer && <p className={css.result}>어려운 날의 기록도 내 소리 지도를 채워요.</p>}
         </motion.header>
 
+        {/* 오른쪽: 숫자 셋 → 헷갈린 짝 → 힘듦 다섯 칸 → 확인과 소리 지도 */}
         <div className={css.body}>
-          {/* 숫자 한 줄 */}
           <motion.dl className={css.stats} {...rise(0.12)}>
             {/* 제목의 'N번 중'은 오늘 소리만 센다. 여기는 몸풀기까지 전체라서 이름을 분명히 한다. */}
             <div><dt>전체 문항</dt><dd className="num">{sum.items}</dd></div>
@@ -119,7 +122,7 @@ export function Done() {
           </motion.dl>
 
           {/* 헷갈린 짝 한 줄 */}
-          <motion.p className={css.pairLine} {...rise(0.18)}>
+          <motion.p className={css.pairLine} data-none={!c || undefined} {...rise(0.18)}>
             {c ? (
               <>
                 <span className={css.pair} aria-hidden><b>{c.answer}</b><i>⇄</i><b>{c.picked}</b></span>
@@ -139,7 +142,7 @@ export function Done() {
 
           {snrFrom !== undefined && snrTo !== undefined && (
             <motion.details className={css.more} {...rise(0.24)}>
-              <summary>잡음 크기 자세히<CaretDown size={16} weight="bold" aria-hidden className={css.caret} /></summary>
+              <summary>잡음 크기 자세히<CaretDown size={18} weight="bold" aria-hidden className={css.caret} /></summary>
               <div className={css.moreBody}>
                 <SnrRuler from={snrFrom} to={snrTo} label={`말소리가 잡음보다 ${db(snrFrom)} 데서 시작해 ${db(snrTo)} 데서 끝났어요`} />
                 <p>말소리가 잡음보다 <span className="num">{db(snrFrom)}</span> 데서 시작해 <span className="num">{db(snrTo)}</span> 데서 끝났어요. 잡음 속 <span className="num">{noisy.length}</span>문항이었어요.</p>
@@ -164,7 +167,7 @@ export function Done() {
               <div className={css.effortReply}>
                 <p>알려 줘서 고마워요. 힘든 날이 이어지면 하루 연습을 짧게 해도 괜찮아요.</p>
                 {minutesNow > 5 && !shortened && (
-                  <Button variant="secondary" size="md" onClick={() => { profileStore.set({ minutes: 5 }); setShortened(true); }}>내일부터 5분으로 줄이기</Button>
+                  <button type="button" className={css.lineBtn} onClick={() => { profileStore.set({ minutes: 5 }); setShortened(true); }}>내일부터 5분으로 줄이기</button>
                 )}
                 {shortened && <p className={css.done} role="status">바꿨어요. 내일부터 하루 <span className="num">5분</span>이에요. 나 › 프로필에서 다시 바꿀 수 있어요.</p>}
               </div>
@@ -173,9 +176,9 @@ export function Done() {
           </motion.fieldset>
 
           <motion.div className={css.cta} {...rise(0.36)}>
-            <ButtonLink to="/" block viewTransition>확인</ButtonLink>
+            <Link to="/" className={css.go} viewTransition>확인</Link>
             <Link to="/records/map" className={css.mapLink} viewTransition>
-              소리 지도에서 보기 <CaretRight size={16} weight="bold" aria-hidden />
+              소리 지도에서 보기 <CaretRight size={18} weight="bold" aria-hidden />
             </Link>
           </motion.div>
         </div>

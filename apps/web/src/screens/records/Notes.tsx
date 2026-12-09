@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { m as motion, AnimatePresence } from 'motion/react';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { CaretRight, NotePencil, Trash } from '@phosphor-icons/react';
+import { radioKeys, rovingTab } from '../../components/ui/radioKeys';
 import { daysBetween, fmtIso, fromIso } from '../../lib/dates';
 import { Button } from '../../components/ui/Button';
 import { ChoiceList } from '../../components/ui/ChoiceList';
@@ -70,9 +71,9 @@ function NoteForm({ onDone }: { onDone: () => void }) {
       {LEVEL_Q[kind] && (
         <div className={css.field}>
           <span className={css.label} id={`${uid}-l`}>{LEVEL_Q[kind]} <small>(골라도 되고 안 골라도 돼요)</small></span>
-          <div className={css.levels} role="radiogroup" aria-labelledby={`${uid}-l`}>
-            {[1, 2, 3, 4, 5].map((k) => (
-              <button key={k} type="button" role="radio" aria-checked={level === k} aria-label={`${k}, ${LEVEL_WORD[k]}`} onClick={() => setLevel(level === k ? null : k)}>
+          <div className={css.levels} role="radiogroup" aria-labelledby={`${uid}-l`} onKeyDown={radioKeys}>
+            {[1, 2, 3, 4, 5].map((k, i) => (
+              <button key={k} type="button" role="radio" aria-checked={level === k} tabIndex={rovingTab(level === k, i, level !== null)} aria-label={`${k}, ${LEVEL_WORD[k]}`} onClick={() => setLevel(k)}>
                 <b className="num">{k}</b>
               </button>
             ))}

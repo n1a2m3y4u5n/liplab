@@ -1,79 +1,85 @@
-/* 복습 (결정 0017): 결과 문장 한 줄과 14일 막대 하나, 주 버튼 하나, 짝 목록. 곡선·안정도·지금 기억은 '자세히 보기' 안.
-   회색 판 없이 흰 바탕과 가는 선. 글자는 --t-*, 모서리는 --r-*만. */
+/* 복습 (결정 0017, 0020): 왼쪽 하늘색 무대에 앞으로 2주 막대(키를 채운다), 결과 한 문장, 주 단추 하나.
+   오른쪽에 오늘 다시 볼 짝(색 면 타일, 짝을 크게), 그 뒤 짝은 한 줄씩, 맨 아래 '왜 이 날짜인지'. 글자 15px 이상, 회색은 ink-2까지. */
 
-/* ── 요약: 한 문장 + 14일 막대 ── */
-.summaryBlock { display: grid; gap: 10px; min-width: 0; }
-.headline { font-size: var(--t-section); font-weight: var(--fw-heavy); line-height: 1.35; letter-spacing: -0.03em; word-break: keep-all; }
-
+/* ── 무대: 14일 막대 ── */
+.stage { height: clamp(260px, 36svh, 320px); }
+@container subwide (min-width: 860px) { .stage { height: 420px; } }
 .days {
-  list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px;
-  max-width: 560px;
+  list-style: none; margin: 0; padding: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(13, minmax(0, 1fr)); gap: 4px;
 }
-.days li { display: grid; gap: 6px; justify-items: center; min-width: 0; }
-.dayCol { position: relative; display: block; width: 100%; height: 72px; border-bottom: 1px solid var(--hairline-strong); }
+.days li { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; justify-items: center; min-width: 0; min-height: 0; }
+.dayCol { position: relative; display: block; width: 100%; min-height: 0; border-bottom: 1.5px solid color-mix(in oklab, var(--ink) 14%, transparent); }
 .dayCol i {
-  position: absolute; left: 18%; right: 18%; bottom: 0; display: block; border-radius: 4px 4px 1px 1px;
-  background: var(--action); transform-origin: bottom;
+  position: absolute; left: 14%; right: 14%; bottom: 0; height: var(--h); display: block; border-radius: 6px 6px 2px 2px;
+  background: color-mix(in oklab, var(--action) 50%, var(--surface)); transform-origin: bottom;
 }
-.days li:not([data-today]) .dayCol i { background: color-mix(in oklab, var(--action) 55%, var(--action-tint)); }
-.days li[data-empty] .dayCol i { left: 50%; right: auto; width: 4px; height: 4px; margin-left: -2px; bottom: 4px; border-radius: 50%; background: var(--hairline-strong); }
-.dayName { font-size: var(--t-small); font-weight: var(--fw-semibold); color: var(--ink-3); white-space: nowrap; }
-.days li[data-today] .dayName { color: var(--ink); font-weight: var(--fw-bold); }
+.days li[data-today] .dayCol i { background: var(--action); }
+.days li[data-empty] .dayCol i { left: 50%; right: auto; width: 6px; height: 6px; margin-left: -3px; bottom: 6px; border-radius: 50%; background: var(--surface); }
+/* 막대 위의 수: 그날 다시 나올 짝 */
+.dayCol em {
+  position: absolute; left: 0; right: 0; bottom: calc(var(--h) + 4px); text-align: center; font-style: normal;
+  font-size: 0.9375rem; font-weight: var(--fw-heavy); color: var(--ink); line-height: 1;
+}
+.days li[data-today] .dayCol em { color: var(--action-ink); font-size: 1.125rem; }
+.dayName { font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--ink-2); white-space: nowrap; line-height: 1; }
+.days li[data-today] .dayName { color: var(--ink); font-weight: var(--fw-heavy); }
+@container subwide (min-width: 860px) { .days { gap: 6px; } .dayName { font-size: 1rem; } }
 
-/* 주 버튼: 요약 바로 아래 제자리, 휴대폰은 맨 끝 자리에서 탭 바 위에 붙어 따라온다(sub.ctaBar) */
-.ctaSlot { margin-top: -16px; }
-@media (min-width: 600px) { .ctaSlot { margin-top: -20px; } }
-@media (max-width: 599px) { .ctaSlot { order: 99; margin-top: 0; background: var(--paper); box-shadow: 0 -8px 0 var(--paper); } }
+/* ── 오늘 다시 볼 짝: 색 면 타일, 짝을 크게, 한 줄, 모서리에 듣기 ── */
+.tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tiles > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* 위 4px 띠 = 짝을 가르는 소리의 높낮이 색 */
+.tile {
+  display: grid; align-content: space-between; gap: 14px; min-width: 0; padding: 18px 16px 14px 18px;
+  border-radius: 24px; background: var(--paper-2); box-shadow: inset 0 4px 0 var(--c);
+}
+.tileBig { display: block; font-size: 2.25rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.05; white-space: nowrap; }
+.tileBig i { font-style: normal; font-size: 1.25rem; margin: 0 8px; color: var(--action-ink); vertical-align: 0.2em; }
+.tileFoot { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; min-width: 0; }
+.tileLine { min-width: 0; font-size: 0.9375rem; font-weight: var(--fw-semibold); line-height: 1.45; color: var(--ink-2); word-break: keep-all; }
+@container subwide (min-width: 860px) { .tile { padding: 20px 16px 14px 20px; } .tileBig { font-size: 2.5rem; } .tileLine { font-size: 1rem; } }
 
-/* ── 짝 목록: 가는 선, 줄마다 짝 / 바꿔 들은 날 / 다시 나오는 날 ── */
+/* ── 그 뒤 짝: 한 줄씩(공용 Row). 짝 밑줄 = 가르는 소리의 높낮이 색 ── */
 .group { display: grid; gap: 4px; }
-.group + .group { margin-top: 12px; }
-.groupH { margin-top: 4px; font-size: var(--t-sub); font-weight: var(--fw-heavy); color: var(--ink-2); }
-.groupH :global(.num) { color: var(--ink-3); margin-left: 4px; font-weight: var(--fw-bold); }
-.rows { list-style: none; margin: 0; padding: 0; display: grid; }
-.row {
-  display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 12px;
-  min-height: 60px; padding: 8px 0; border-bottom: 1px solid var(--hairline);
-}
-.row:last-child { border-bottom: 0; }
-.dot { width: 8px; height: 8px; border-radius: 2px; }
-.rowText { display: grid; gap: 2px; min-width: 0; }
-.rowText b { font-size: var(--t-row); font-weight: var(--fw-heavy); letter-spacing: -0.02em; white-space: nowrap; }
-.rowText small { font-size: var(--t-small); font-weight: var(--fw-medium); color: var(--ink-2); word-break: keep-all; }
-.when { font-size: var(--t-sub); font-weight: var(--fw-bold); color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.when[data-due] { color: var(--action-ink); }
+.group + .group { margin-top: 20px; }
+.groupH { font-size: 1.125rem; font-weight: var(--fw-heavy); letter-spacing: -0.02em; color: var(--ink); }
+.groupH :global(.num) { color: var(--ink-2); margin-left: 4px; font-weight: var(--fw-bold); }
+.rowPair { white-space: nowrap; box-shadow: inset 0 -3px 0 var(--c); margin-right: 4px; }
 
-/* ── 자세히 보기 ── */
-.details { border-top: 1px solid var(--hairline); }
+/* ── 왜 이 날짜인지 ── */
+.why { display: grid; gap: 14px; min-width: 0; }
+.whyLine { font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
+.whyLine b { color: var(--ink); font-weight: var(--fw-heavy); }
+.details { border-top: 1.5px solid var(--paper-3); border-bottom: 1.5px solid var(--paper-3); }
 .summary {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; cursor: pointer; list-style: none;
-  font-size: var(--t-sub); font-weight: var(--fw-bold); color: var(--ink-2);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; cursor: pointer; list-style: none;
+  font-size: 1.0625rem; font-weight: var(--fw-heavy); color: var(--ink);
 }
 .summary::-webkit-details-marker { display: none; }
-@media (hover: hover) { .summary:hover { color: var(--ink); } }
-.caret { flex: none; color: var(--ink-3); transition: transform var(--dur-quick) var(--ease-out); }
+@media (hover: hover) { .summary:hover { color: var(--action-ink); } }
+.caret { flex: none; color: var(--ink-4); transition: transform var(--dur-quick) var(--ease-out); }
 .details[open] .caret { transform: rotate(180deg); }
-.detailBody { display: grid; gap: 16px; padding: 4px 0 8px; min-width: 0; }
+.detailBody { display: grid; gap: 18px; padding: 4px 0 18px; min-width: 0; }
 
 /* recall curves */
 .curves { width: 100%; max-width: 560px; min-width: 0; }
 .curves svg { display: block; overflow: visible; }
 .grid { stroke: var(--hairline); stroke-width: 1; }
 .gate { stroke: var(--data); stroke-width: 1; stroke-dasharray: 3 3; }
-.tick { stroke: var(--ink-3); stroke-width: 1; }
+.tick { stroke: var(--ink-2); stroke-width: 1; }
 .axis { font-family: var(--font-mono); font-size: var(--t-small); fill: var(--ink-2); }
-.curve { fill: none; stroke: var(--ink-3); stroke-width: 1.75; stroke-linecap: round; }
+.curve { fill: none; stroke: var(--ink-4); stroke-width: 1.75; stroke-linecap: round; }
 .curve[data-i='1'] { stroke: var(--ink-2); }
 .curve[data-i='2'] { stroke: var(--data); stroke-width: 2.25; }
 .hit { fill: var(--surface); stroke: var(--data); stroke-width: 1.5; }
 .curveLabel { font-size: var(--t-small); font-weight: var(--fw-semibold); fill: var(--ink); }
 
 .tracks { display: grid; gap: 4px; min-width: 0; }
-.trackHead { display: grid; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--hairline); }
+.trackHead { display: grid; gap: 8px; padding-bottom: 6px; border-bottom: 1.5px solid var(--paper-3); }
 .legend { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--t-small); color: var(--ink-2); }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
 .legend i { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink); }
-.legend i[data-k='again'] { background: var(--retry); box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.legend i[data-k='again'] { background: var(--retry); box-shadow: inset 0 0 0 1.5px var(--ink-2); }
 .legend i[data-k='due'] { border-radius: 2px; transform: rotate(45deg) scale(0.85); }
 .trackScale { position: relative; display: none; height: 1.4em; }
 .trackScale span { position: absolute; transform: translateX(-50%); font-size: var(--t-small); color: var(--ink-2); white-space: nowrap; }
@@ -81,10 +87,10 @@
 .trackScale span:last-child { transform: translateX(-100%); }
 .trackScale span[data-today] { color: var(--ink); font-weight: var(--fw-bold); }
 .detailRows { list-style: none; margin: 0; padding: 0; display: grid; }
-.detailRow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 10px 0; border-bottom: 1px solid var(--hairline); }
+.detailRow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 10px 0; border-bottom: 1.5px solid var(--paper-3); }
 .detailRow:last-child { border-bottom: 0; }
-.detailPair { font-size: var(--t-sub); font-weight: var(--fw-heavy); }
-.detailNums { font-size: var(--t-small); color: var(--ink-2); }
+.detailPair { font-size: 1.0625rem; font-weight: var(--fw-heavy); }
+.detailNums { font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); }
 @media (min-width: 720px) {
   .trackHead { grid-template-columns: 5.5em minmax(0, 1fr) 11em; align-items: end; }
   .trackHead .legend { grid-column: 1 / -1; }

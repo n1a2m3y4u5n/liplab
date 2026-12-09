@@ -15,17 +15,17 @@
 button.syl:active { transform: scale(0.96); }
 .syl[data-on] { box-shadow: 0 0 0 3px var(--action), var(--shadow-card); }
 .syl:disabled { opacity: 0.4; cursor: default; }
-.sylWave { position: relative; display: grid; align-items: center; min-height: 0; padding-bottom: 20px; overflow: hidden; }
+.sylWave { position: relative; display: grid; align-items: center; min-height: 0; padding-bottom: 20px; overflow-x: clip; } /* 세로는 자르지 않는다: '첫소리' 글자가 잘렸다 */
 .sylWait { display: block; height: 4px; margin: 0 12px; border-radius: 2px; background: var(--paper-3); }
 /* 첫소리 구간: 모양 아래 꺾쇠와 이름 */
 .onset {
   position: absolute; left: 0; bottom: 18px; height: 14px; border: 2px solid var(--action); border-top: 0; border-radius: 0 0 6px 6px;
 }
 .onset::after {
-  content: '첫소리'; position: absolute; top: 100%; left: 50%; transform: translate(-50%, 2px); white-space: nowrap;
-  font-size: 0.875rem; font-weight: var(--fw-heavy); color: var(--action-ink);
+  content: '첫소리'; position: absolute; top: 100%; left: 0; transform: translateY(2px); white-space: nowrap; /* 꺾쇠 왼쪽에 맞춘다: 짧은 꺾쇠에서 가운데 맞춤은 판 밖으로 잘렸다 */
+  font-size: 0.9375rem; font-weight: var(--fw-heavy); color: var(--action-ink); line-height: 1.2;
 }
-.sylWave:has(.onset) { padding-bottom: 34px; }
+.sylWave:has(.onset) { padding-bottom: 38px; }
 .listenFoot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 4px; font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); }
 .legend { display: inline-flex; align-items: center; gap: 6px; }
 .legend i { width: 10px; height: 10px; border-radius: 3px; }

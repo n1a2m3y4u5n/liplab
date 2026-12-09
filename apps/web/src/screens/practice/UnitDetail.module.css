@@ -1,61 +1,60 @@
-/* 모음, 자음 단원(결정 0017): 틀은 units/UnitHome.module.css와 같다. 여기에는 소리의 자리 판과 짝 줄만 둔다.
-   한 줄로 쌓고(옆 칸 없음), 판 안에 판 없음, 그림자 없음. 글자는 --t-*, 모서리는 --r-*만. */
+/* 모음, 자음 단원(결정 0017, 0020): 틀은 units/UnitHome.module.css와 sub.module.css의 넓은 틀과 같다.
+   여기에는 무대 안의 소리 자리(자 + 띠 셋)와 짝 줄만 둔다. 줄은 1.5px 선, 글자는 15px 이상, 회색은 ink-2까지. */
 
-/* 이 단원 소리의 자리: 옅은 면 하나에 자와 높낮이 비율 */
-.where2 { gap: 16px; }
-.mix { display: grid; gap: 6px; padding-top: 14px; border-top: 1px solid var(--hairline-strong); }
-.mixBar { display: flex; gap: 2px; height: 6px; }
-.mixBar i { border-radius: 2px; }
-.mixLegend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--t-small); font-weight: var(--fw-medium); color: var(--ink-2); }
-.mixLegend b { color: var(--ink); font-weight: var(--fw-bold); }
-
-/* 짝 줄 */
-.scaleHead {
-  position: sticky; top: 64px; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) 56px; gap: 12px;
-  padding: 8px 0 0; background: var(--paper);
+/* ── 무대: 이 단원 소리의 자리 ── */
+.stage { min-height: 300px; }
+@container subwide (min-width: 860px) { .stage { min-height: 400px; } }
+.stageBody { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 18px; min-height: 0; }
+.ruler { padding: 10px 14px 4px; border-radius: 20px; background: rgb(255 255 255 / 0.7); }
+/* 띠 셋: 낮은 소리 · 중간 · 높은 소리, 그 띠의 소리 글자를 크게, 짝 수 */
+.bands { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; min-height: 0; }
+.bands li {
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; min-width: 0; padding: 14px 14px 12px;
+  border-radius: 20px; background: var(--surface); box-shadow: inset 0 4px 0 var(--c);
 }
-@media (min-width: 600px) { .scaleHead { top: 0; } }
-.scaleHead > span { font-size: var(--t-small); font-weight: var(--fw-medium); color: var(--ink-2); text-align: right; align-self: start; }
-.group { display: grid; gap: 4px; }
-.step { font-size: var(--t-row); font-weight: var(--fw-bold); letter-spacing: -0.02em; color: var(--ink); padding: 16px 0 0; word-break: keep-all; }
-.rows { list-style: none; margin: 0; padding: 0; display: grid; }
-.row { display: grid; gap: 10px; padding: 16px 0; scroll-margin: 120px; transition: background var(--dur-move) var(--ease-out); }
-.row + .row { border-top: 1px solid var(--hairline); }
-.row[data-hl] { margin: 0 -12px; padding: 16px 12px; background: var(--action-tint); border-radius: var(--r-control); }
-.rowHead { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.bands li[data-empty] { background: rgb(255 255 255 / 0.5); }
+.bandName { font-size: 0.9375rem; font-weight: var(--fw-heavy); color: var(--ink); }
+.bandGlyphs { display: flex; flex-wrap: wrap; align-content: center; gap: 2px 10px; font-size: 1.75rem; font-weight: var(--fw-heavy); line-height: 1.15; color: var(--ink); }
+.bandGlyphs b { font-weight: var(--fw-heavy); }
+.bands li[data-empty] .bandGlyphs { color: var(--ink-4); }
+.bandPairs { font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); }
+.bandPairs b { color: var(--ink); font-weight: var(--fw-heavy); }
+@container subwide (min-width: 860px) { .bandGlyphs { font-size: 2.25rem; } .bands { gap: 10px; } }
+@media (max-width: 420px) { .bands li { padding: 12px 10px 10px; } .bandGlyphs { font-size: 1.5rem; gap: 2px 8px; } }
+
+/* ── 짝 줄 ── */
+.scaleHead {
+  position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 12px;
+  padding: 8px 0 4px; background: var(--paper);
+}
+.scaleHead > span { font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--ink-2); text-align: right; align-self: start; }
+.group { display: grid; gap: 0; }
+.step { padding: 20px 0 6px; font-size: 1.125rem; font-weight: var(--fw-heavy); letter-spacing: -0.02em; color: var(--ink); word-break: keep-all; }
+.rows { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1.5px solid var(--paper-3); }
+.row { display: grid; gap: 12px; padding: 18px 0; border-bottom: 1.5px solid var(--paper-3); scroll-margin: 120px; transition: background var(--dur-move) var(--ease-out); }
+.row[data-hl] { margin: 0 -14px; padding: 18px 14px; background: var(--action-tint); border-radius: 20px; }
+.rowHead { display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; }
 .set {
   position: relative; display: inline-flex; align-items: baseline; gap: 2px;
-  font-size: var(--t-section); font-weight: var(--fw-heavy); letter-spacing: -0.02em; padding-bottom: 3px;
+  font-size: 1.625rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; line-height: 1.2; padding-bottom: 4px;
 }
-.set::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 1px; background: var(--c); }
-.set i { font-style: normal; color: var(--ink-3); font-weight: var(--fw-regular); margin: 0 4px; }
-.where { font-size: var(--t-sub); font-weight: var(--fw-medium); color: var(--ink-2); }
+.set::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px; background: var(--c); }
+.set i { font-style: normal; color: var(--ink-4); font-weight: var(--fw-medium); margin: 0 6px; }
+.where { font-size: 1.0625rem; font-weight: var(--fw-bold); color: var(--ink-2); }
 .state {
   margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
-  font-size: var(--t-sub); font-weight: var(--fw-bold); color: var(--ink-3); white-space: nowrap;
+  font-size: 1rem; font-weight: var(--fw-heavy); color: var(--ink-2); white-space: nowrap;
 }
 .state[data-s='familiar'] { color: var(--correct-ink); }
 .state[data-s='practicing'] { color: var(--ink); }
-.state small { font-size: var(--t-small); font-weight: var(--fw-medium); color: var(--ink-3); }
+.state :global(.num) { font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); }
 
-.measure { display: grid; grid-template-columns: minmax(0, 1fr) 56px; gap: 12px; align-items: center; }
-.val { font-size: var(--t-row); font-weight: var(--fw-bold); text-align: right; line-height: 1; }
-.val small { font-size: var(--t-small); color: var(--ink-2); font-weight: var(--fw-medium); margin-left: 1px; }
-.val[data-empty] { color: var(--ink-3); }
+.measure { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 12px; align-items: center; }
+.val { font-size: 1.25rem; font-weight: var(--fw-heavy); text-align: right; line-height: 1; letter-spacing: -0.02em; }
+.val small { font-size: 0.9375rem; color: var(--ink-2); font-weight: var(--fw-bold); margin-left: 1px; }
+.val[data-empty] { color: var(--ink-4); }
 
-.metaRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
-.meta { display: grid; gap: 2px; min-width: 0; font-size: var(--t-sub); font-weight: var(--fw-medium); color: var(--ink-2); line-height: 1.5; word-break: keep-all; }
-.meta :global(.num) { color: var(--ink); font-weight: var(--fw-semibold); }
-.meta small { font-size: var(--t-small); color: var(--ink-3); }
-
-.pair {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
-  border: 0; border-radius: var(--r-pill); background: var(--action-tint); color: var(--action-ink);
-  font-size: var(--t-sub); font-weight: var(--fw-bold);
-  transition: background var(--dur-quick) var(--ease-out);
-}
-@media (hover: hover) { .pair:hover:not(:disabled) { background: color-mix(in oklab, var(--action-tint), var(--action) 8%); } }
-.pair span { display: inline-flex; gap: 6px; }
-.pair b { font-weight: var(--fw-bold); color: var(--action-ink); opacity: 0.8; transition: color var(--dur-quick) var(--ease-out); }
-.pair b[data-on] { opacity: 1; text-decoration: underline 2px; text-underline-offset: 4px; }
-.pair:disabled { cursor: progress; }
+/* 같은 크기 한 문단: 첫 시도, 목소리, 날, 어느 단계에서 듣는지 */
+.metaRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.meta { flex: 1 1 16rem; min-width: 0; font-size: 1.0625rem; font-weight: var(--fw-medium); color: var(--ink-2); line-height: 1.55; word-break: keep-all; text-wrap: pretty; }
+.meta :global(.num) { color: var(--ink); font-weight: var(--fw-bold); }

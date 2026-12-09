@@ -35,6 +35,8 @@ type Props = {
   rated?: boolean;
   /** L6 소음: the speech-to-noise gap now (dB); drawn as five noise steps so the moving level is seen, not hidden */
   snr?: number | null;
+  /** answered: '다음'이 주 행동이라 다시 듣기는 흰 원 + 보라 테두리(꽉 찬 보라 단추는 하나) */
+  answered?: boolean;
   children?: ReactNode;
 };
 
@@ -44,10 +46,10 @@ const FLAT = Array.from({ length: 48 }, () => 0.14);
 const noiseStep = (snr: number) => Math.max(1, Math.min(5, Math.round(((SNR.ceil - snr) / (SNR.ceil - SNR.floor)) * 4) + 1));
 
 /**
- * The sound pad of the listening units (v4, as the session's): one big round play button, the clip's real shape under
- * it, the rate, and whose voice this is. No mascot.
+ * 듣기 단원의 소리 무대(결정 0020, 듣기 연습 Session과 같은 결): 하늘색 면 안에 큰 둥근 재생 단추, 그 아래 소리 모양,
+ * 빠르기, 누구 목소리인지. 마스코트 없음.
  */
-export function Pad({ clip, state, playing, band, plays, onPlay, rate, setRate, voice, mark, label, conceal, source, rated = true, snr = null, children }: Props) {
+export function Pad({ clip, state, playing, band, plays, onPlay, rate, setRate, voice, mark, label, conceal, source, rated = true, snr = null, answered, children }: Props) {
   const calm = useCalm();
   const part = playing?.part;
   const span = clip && part ? { start: -part.from, len: clip.dur, total: part.to - part.from } : null;
@@ -55,7 +57,7 @@ export function Pad({ clip, state, playing, band, plays, onPlay, rate, setRate, 
   const cap = !clip ? '준비 중' : plays === 0 ? '소리 듣기' : '다시 듣기';
   const step = snr === null ? null : noiseStep(snr);
   return (
-    <div className={css.pad} data-playing={playing ? '' : undefined} data-tone={band ? undefined : 'ink'}>
+    <div className={css.pad} data-playing={playing ? '' : undefined} data-answered={answered || undefined} data-tone={band ? undefined : 'ink'}>
       {broken ? (
         <p className={css.honest}>
           <SpeakerSlash size={20} aria-hidden />
@@ -94,7 +96,8 @@ export function Pad({ clip, state, playing, band, plays, onPlay, rate, setRate, 
       </div>
       {!broken && rated && (
         <div className={css.rate} role="radiogroup" aria-label="빠르기">
-          {([1, 0.8] as const).map((r) => (
+          {/* 천천히를 먼저(듣기 연습·독화와 같은 순서) */}
+          {([0.8, 1] as const).map((r) => (
             <button key={r} type="button" role="radio" aria-checked={rate === r} onClick={() => setRate(r)}>
               {r === 1 ? '보통' : '천천히'}
             </button>

@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
+import { Link } from 'react-router';
 import { m as motion } from 'motion/react';
 import { ArrowRight } from '@phosphor-icons/react';
 import { ButtonLink } from '../../../components/ui/Button';
@@ -154,114 +155,108 @@ export function Done({ unit, step, log, results, close, topic, mode, snr }: {
   const helped = results.filter((r) => r.hinted && !r.card.retest).length;
   const level = { new: 0, practising: 1, familiar: 3 }[p.state] + (p.state === 'practising' && (p.recentAcc ?? 0) >= UNIT_FAMILIAR.recentAcc ? 1 : 0);
 
+  const minutes = Math.max(1, Math.round((log.endedAt - log.startedAt) / 60_000));
+  const named = [UNIT_NAME[unit], stepName(def), topic, mode === 'type' && unit === 'L7' ? '숫자판' : ''].filter(Boolean).join(', ');
+
   return (
     <div className={css.page}>
       <header className={css.top}>{close}</header>
       <main className={css.done}>
-        <motion.div className={css.doneHead} {...enter(0, calm)}>
-          <span className={css.code}>{[UNIT_NAME[unit], stepName(def), topic, mode === 'type' && unit === 'L7' ? '숫자판' : ''].filter(Boolean).join(', ')}</span>
-          <h1 className={css.h1}>연습을 마쳤어요</h1>
-        </motion.div>
+        <motion.h1 className={css.h1} {...enter(0, calm)}>연습을 마쳤어요</motion.h1>
 
-        <motion.section className={css.score} aria-label="이번 결과" {...enter(1, calm)}>
-          <p className={css.scoreBig}>
-            <span className="mono">{report.firstOk}</span><i>/</i><span className="mono">{report.firsts}</span>
-          </p>
-          <div className={css.scoreText}>
-            <span className={css.scoreBar} role="img" aria-label={`처음 들은 ${report.firsts}문제 중 ${report.firstOk}개 맞혔어요`}>
-              <i style={{ width: `${(report.firstOk / Math.max(1, report.firsts)) * 100}%` }} />
-            </span>
-            <p>처음 들은 {report.firsts}문제 중 {report.firstOk}개를 맞혔어요.</p>
+        <div className={css.doneGrid}>
+          {/* 왼쪽: 하늘색 무대에 이번 결과(큰 수 + 막대 + 한 문장), 그 아래 결과를 풀어 쓴 문장 */}
+          <motion.div className={css.doneLead} {...enter(1, calm)}>
+            <section className={css.score} aria-label="이번 결과">
+              <p className={css.scoreHead}><b>{named}</b><span><span className="num">{minutes}</span>분</span></p>
+              <p className={css.scoreBig}>
+                <span className="mono">{report.firstOk}</span><i>/</i><span className="mono">{report.firsts}</span>
+              </p>
+              <span className={css.scoreBar} role="img" aria-label={`처음 들은 ${report.firsts}문제 중 ${report.firstOk}개 맞혔어요`}>
+                <i style={{ width: `${(report.firstOk / Math.max(1, report.firsts)) * 100}%` }} />
+              </span>
+              <p className={css.scoreText}>처음 들은 {report.firsts}문제 중 {report.firstOk}개를 맞혔어요.</p>
+            </section>
             {parts && report.parts.total > report.firsts && (
-              <p className={css.small}>
+              <p className={css.say}>
                 {parts} <span className="mono">{report.parts.total}</span>개 중 <span className="mono">{report.parts.hit}</span>개를 들었어요.
                 {nears > 0 && <> 놓친 것 중 <span className="mono">{nears}</span>개는 소리가 비슷한 수였어요.</>}
               </p>
             )}
-            {helped > 0 && <p className={css.small}>숫자 부분을 따로 들은 {helped}문제는 ‘도움 받음’으로 기록했어요.</p>}
+            {helped > 0 && <p className={css.say}>숫자 부분을 따로 들은 {helped}문제는 ‘도움 받음’으로 기록했어요.</p>}
             {snr && path.length > 0 && (
-              <p className={css.small}>
+              <p className={css.say}>
                 <Ahead v={snr.start} />에서 시작해 <Ahead v={snr.end} />에서 마쳤어요. 다음 연습은 <Ahead v={nextStart!} />에서 시작해요.
               </p>
             )}
-          </div>
-        </motion.section>
+          </motion.div>
 
-        <motion.section className={css.details} aria-label="이번 연습 자세히" {...enter(2, calm)}>
-          <ul className={css.detailList}>
-            {pairs.length > 0 && (
-              <li>
-                <b className={css.dTitle}>헷갈린 것</b>
-                <span className={css.sets}>
-                  {pairs.map((c) => (
-                    <span key={c.said + c.heard} className={css.pairChip} data-near={c.near || undefined}>
-                      <span aria-hidden className={css.pairInner}>{c.said}<ArrowRight size={12} weight="bold" />{c.heard}{c.n > 1 && <b className="mono"> ×{c.n}</b>}</span>
-                      <span className="visually-hidden">‘{c.said}’{josa(c.said, '을', '를')} ‘{c.heard}’{ro(c.heard)} {c.n}번 들었어요{c.near ? ', 비슷한 소리' : ''}</span>
+          {/* 오른쪽: 이번 연습 자세히(이름과 설명은 같은 크기 한 문단, 그림·판은 그 아래) → 다음에 할 일과 단추 */}
+          <motion.div className={css.doneSide} {...enter(2, calm)}>
+            <section className={css.details} aria-label="이번 연습 자세히">
+              <ul className={css.detailList}>
+                {pairs.length > 0 && (
+                  <li>
+                    <p className={css.dPara}><b className={css.dTitle}>헷갈린 것</b> {CAPTION[unit]}</p>
+                    <span className={css.sets}>
+                      {pairs.map((c) => (
+                        <span key={c.said + c.heard} className={css.pairChip} data-near={c.near || undefined}>
+                          <span aria-hidden className={css.pairInner}>{c.said}<ArrowRight size={14} weight="bold" />{c.heard}{c.n > 1 && <b className="mono"> ×{c.n}</b>}</span>
+                          <span className="visually-hidden">‘{c.said}’{josa(c.said, '을', '를')} ‘{c.heard}’{ro(c.heard)} {c.n}번 들었어요{c.near ? ', 비슷한 소리' : ''}</span>
+                        </span>
+                      ))}
                     </span>
-                  ))}
-                </span>
-                <span className={css.dNote}>{CAPTION[unit]}</span>
-              </li>
-            )}
-            {snr && path.length > 0 && (
-              <li>
-                <b className={css.dTitle}>무엇이 어렵게 했나요</b>
-                <SnrPath steps={path} />
-                <span className={css.dNote}>
-                  여러 사람이 떠드는 소리 속에서 들었어요. 숫자는 말소리가 소음보다 몇 dB 큰지예요. 작을수록 어려워요.
-                  {hardest !== null && hardest < SNR.ceil && <> 맞힌 것 가운데 가장 어려웠던 곳은 <Db v={hardest} />예요.</>}
-                </span>
-              </li>
-            )}
-            {HARDER[step] && unit === 'L6' && (
-              <li>
-                <b className={css.dTitle}>무엇이 어렵게 했나요</b>
-                <span className={css.dNote}>{HARDER[step]}</span>
-              </li>
-            )}
-            {quiet.length > 0 && (
-              <li>
-                <b className={css.dTitle}>작게 들려준 소리</b>
-                <span className={css.quiet}>
-                  {quiet.map((q) => (
-                    <span key={q.label}><b>{q.label}</b> <span className="mono">{q.ok}/{q.n}</span></span>
-                  ))}
-                </span>
-                <span className={css.dNote}>처음 들은 문제 가운데 맞게 고른 수예요. 크기는 기기 볼륨에 따라 달라서, 청력검사가 아니에요.</span>
-              </li>
-            )}
-            {report.retests > 0 && (
-              <li className={css.dRow}>
-                <span>
-                  <b className={css.dTitle}>다시 나온 문제</b>
-                  <span className={css.dNote}>{made ? '틀린 문제를 한 번 더 들었어요.' : '틀린 문제를 다른 목소리로 한 번 더 들었어요.'}</span>
-                </span>
-                <span className={`${css.dValue} mono`}>{report.retestOk}/{report.retests}</span>
-              </li>
-            )}
-            <li className={css.dRow}>
-              <span>
-                <b className={css.dTitle}>이 단계: {stepName(def)}</b>
-                <span className={css.dNote}>들은 문제 {p.seen}/{p.total}, 연습 {p.sessions}번</span>
-              </span>
-              <span className={css.state} data-s={p.state} aria-label={`진행: ${UNIT_STATE_LABEL[p.state]}, 3칸 중 ${level}칸`}>
-                <span className={css.stateDots} aria-hidden>{[1, 2, 3].map((i) => <i key={i} data-on={i <= level || undefined} />)}</span>
-                {UNIT_STATE_LABEL[p.state]}
-              </span>
-            </li>
-          </ul>
-        </motion.section>
-
-        <motion.section className={css.nextStep} aria-labelledby="next-h" {...enter(3, calm)}>
-          <div>
-            <h2 id="next-h">{next.title}</h2>
-            <p>{next.desc}</p>
-          </div>
-          <div className={css.nextActions}>
-            <ButtonLink to={next.to} variant="primary" size="lg" icon={<ArrowRight size={20} weight="bold" aria-hidden />}>{next.cta}</ButtonLink>
-            <ButtonLink to={`/practice/listen/${unit}`} variant="secondary" size="lg">단원으로 돌아가기</ButtonLink>
-          </div>
-        </motion.section>
+                  </li>
+                )}
+                {snr && path.length > 0 && (
+                  <li>
+                    <p className={css.dPara}>
+                      <b className={css.dTitle}>무엇이 어렵게 했나요</b> 여러 사람이 떠드는 소리 속에서 들었어요. 숫자는 말소리가 소음보다 몇 dB 큰지예요. 작을수록 어려워요.
+                      {hardest !== null && hardest < SNR.ceil && <> 맞힌 것 가운데 가장 어려웠던 곳은 <Db v={hardest} />예요.</>}
+                    </p>
+                    <SnrPath steps={path} />
+                  </li>
+                )}
+                {HARDER[step] && unit === 'L6' && (
+                  <li>
+                    <p className={css.dPara}><b className={css.dTitle}>무엇이 어렵게 했나요</b> {HARDER[step]}</p>
+                  </li>
+                )}
+                {quiet.length > 0 && (
+                  <li>
+                    <p className={css.dPara}><b className={css.dTitle}>작게 들려준 소리</b> 처음 들은 문제 가운데 맞게 고른 수예요. 크기는 기기 볼륨에 따라 달라서, 청력검사가 아니에요.</p>
+                    <span className={css.quiet}>
+                      {quiet.map((q) => (
+                        <span key={q.label}><b>{q.label}</b> <span className="mono">{q.ok}/{q.n}</span></span>
+                      ))}
+                    </span>
+                  </li>
+                )}
+                {report.retests > 0 && (
+                  <li className={css.dRow}>
+                    <p className={css.dPara}><b className={css.dTitle}>다시 나온 문제</b> {made ? '틀린 문제를 한 번 더 들었어요.' : '틀린 문제를 다른 목소리로 한 번 더 들었어요.'}</p>
+                    <span className={`${css.dValue} mono`}>{report.retestOk}/{report.retests}</span>
+                  </li>
+                )}
+                <li className={css.dRow}>
+                  <p className={css.dPara}><b className={css.dTitle}>이 단계: {stepName(def)}</b> 들은 문제 {p.seen}/{p.total}, 연습 {p.sessions}번</p>
+                  <span className={css.state} data-s={p.state} aria-label={`진행: ${UNIT_STATE_LABEL[p.state]}, 3칸 중 ${level}칸`}>
+                    <span className={css.stateDots} aria-hidden>{[1, 2, 3].map((i) => <i key={i} data-on={i <= level || undefined} />)}</span>
+                    {UNIT_STATE_LABEL[p.state]}
+                  </span>
+                </li>
+              </ul>
+            </section>
+            <section className={css.nextStep} aria-labelledby="next-h">
+              <h2 id="next-h">{next.title}</h2>
+              <p>{next.desc}</p>
+              <div className={css.nextActions}>
+                <Link to={next.to} className={css.nextGo} viewTransition>{next.cta}<ArrowRight size={20} weight="bold" aria-hidden /></Link>
+                <Link to={`/practice/listen/${unit}`} className={css.lineBtn} viewTransition>단원으로 돌아가기</Link>
+              </div>
+            </section>
+          </motion.div>
+        </div>
       </main>
     </div>
   );

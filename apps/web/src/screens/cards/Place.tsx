@@ -2,6 +2,7 @@ import { useId, useState, type CSSProperties, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { m as motion } from 'motion/react';
 import { ArrowUpRight, Check, CornersOut, Plus } from '@phosphor-icons/react';
+import { radioKeys, rovingTab } from '../../components/ui/radioKeys';
 import { Chips } from '../../components/cards/Chips';
 import { ButtonLink, Button } from '../../components/ui/Button';
 import { PageHead } from '../../components/ui/PageHead';
@@ -177,9 +178,9 @@ function After({ place, title }: { place: PlaceT; title: string }) {
   }
   return (
     <form className={css.afterForm} onSubmit={save}>
-      <div className={css.levels} role="radiogroup" aria-labelledby="pl-after">
-        {[1, 2, 3, 4, 5].map((k) => (
-          <button key={k} type="button" role="radio" aria-checked={level === k} onClick={() => setLevel(level === k ? null : k)}>
+      <div className={css.levels} role="radiogroup" aria-labelledby="pl-after" onKeyDown={radioKeys}>
+        {[1, 2, 3, 4, 5].map((k, i) => (
+          <button key={k} type="button" role="radio" aria-checked={level === k} tabIndex={rovingTab(level === k, i, level !== null)} onClick={() => setLevel(k)}>
             <b className="num">{k}</b><span>{LEVEL_WORD[k]}</span>
           </button>
         ))}

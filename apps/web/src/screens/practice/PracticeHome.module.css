@@ -173,7 +173,7 @@ a.tile:active { transform: scale(0.98); }
 .quote { font-size: 1.5rem; font-weight: var(--fw-heavy); line-height: 1.3; letter-spacing: -0.04em; word-break: keep-all; }
 .sayPicks { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
 .sayPicks a {
-  display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 14px; background: color-mix(in oklab, var(--surface) 70%, transparent);
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 14px; background: color-mix(in oklab, var(--surface) 70%, transparent);
   color: var(--ink); text-decoration: none; font-size: 0.9375rem; font-weight: var(--fw-bold); word-break: keep-all;
 }
 @media (hover: hover) { .sayPicks a:hover { background: var(--surface); } }

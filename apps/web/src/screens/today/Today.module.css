@@ -14,6 +14,8 @@
 .back b { font-weight: var(--fw-heavy); }
 .backGo { flex: none; height: 32px; padding: 0 12px; border-radius: var(--r-pill); display: inline-flex; align-items: center; background: var(--action); color: var(--on-action); font-weight: var(--fw-heavy); }
 .title { font-size: 2rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.15; word-break: keep-all; text-wrap: balance; outline: none; }
+/* '돌아가기'로 제목에 포커스가 오면 키보드 사용자에게 위치를 보인다(접근성 검토 2026-12-09) */
+.title:focus-visible { outline: 3px solid var(--action); outline-offset: 4px; border-radius: 8px; }
 .why { margin-top: 6px; font-size: 1.0625rem; font-weight: var(--fw-semibold); color: var(--ink); line-height: 1.45; word-break: keep-all; text-wrap: pretty; }
 .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .meta span {
@@ -56,8 +58,8 @@
 }
 .mode[aria-pressed='true'] { border-color: var(--action); background: var(--action-tint); color: var(--action-ink); }
 .modeRec {
-  position: absolute; top: -9px; left: 50%; transform: translateX(-50%); height: 20px; padding: 0 7px; border-radius: var(--r-pill);
-  display: inline-flex; align-items: center; background: var(--action); color: var(--on-action); font-size: 0.75rem; font-weight: var(--fw-heavy);
+  position: absolute; top: -10px; left: 50%; transform: translateX(-50%); height: 22px; padding: 0 8px; border-radius: var(--r-pill);
+  display: inline-flex; align-items: center; background: var(--action); color: var(--on-action); font-size: 0.8125rem; font-weight: var(--fw-heavy);
 }
 
 .line { display: none; margin: 18px 20px 0; font-size: 1rem; font-weight: var(--fw-medium); color: var(--ink-2); line-height: 1.5; word-break: keep-all; }
@@ -121,5 +123,5 @@
   .miniText:focus-visible { outline: none; }
   .miniText:focus-visible::after { outline: 3px solid var(--action); outline-offset: 2px; }
   .miniText b { display: inline-flex; align-items: center; gap: 6px; font-size: 1.0625rem; font-weight: var(--fw-heavy); }
-  .miniRec { height: 20px; padding: 0 7px; border-radius: var(--r-pill); display: inline-flex; align-items: center; background: var(--action); color: var(--on-action); font-size: 0.75rem; font-weight: var(--fw-heavy); }
+  .miniRec { height: 22px; padding: 0 8px; border-radius: var(--r-pill); display: inline-flex; align-items: center; background: var(--action); color: var(--on-action); font-size: 0.8125rem; font-weight: var(--fw-heavy); }
 }
