@@ -150,11 +150,16 @@
   .grid { grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr); gap: 28px 36px; }
   .stageCol { position: sticky; top: 24px; }
   .stage { padding: 14px; }
+  /* 얼굴 하나일 때는 칸이 화면 세로를 채운다(4:3 고정이면 PC 아래가 비었다, 3차 점검). 둘 견주기는 3:4 그대로 */
+  .stage:not([data-two]) .mover { aspect-ratio: auto; height: clamp(380px, calc(100dvh - 300px), 640px); }
   .spoken { font-size: 2rem; }
   .stage[data-two] .spoken { font-size: 1.5rem; }
   /* 오른쪽 열은 얼굴 높이에 맞춰 늘린다(빈자리 없이): 남는 높이는 글자 줄·판정 타일이 받고, 쪽 넘김·각주는 바닥에 */
   .side { align-self: stretch; display: flex; flex-direction: column; gap: 26px; }
   .side > .tile { flex: 1; align-content: space-between; }
+  /* 견줄 짝이 타일 높이를 채우게: 한 줄에 한 짝, 크게(타일 안 빈 면을 없앤다, 3차 점검) */
+  .side > .tile .tilePairs { flex-direction: column; gap: 10px; font-size: 2.75rem; }
+  .side > .tile .tilePairs i { margin: 0 14px; font-size: 1.75rem; }
   .line { font-size: 1.3125rem; }
   .stills { flex: 1; grid-auto-rows: 1fr; }
   /* 줄이 얼굴 높이만큼 늘어나니 글자 칸과 낱말도 크게(흰 상자만 남지 않게) */
