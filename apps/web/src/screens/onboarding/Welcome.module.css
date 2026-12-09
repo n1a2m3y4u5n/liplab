@@ -18,7 +18,7 @@
 
 /* intro */
 .intro { display: grid; gap: var(--s-4); }
-.title { font-size: var(--fs-3xl); line-height: 1.12; letter-spacing: -0.035em; font-weight: var(--fw-bold); }
+.title { font-size: var(--fs-3xl); line-height: 1.15; letter-spacing: -0.045em; font-weight: var(--fw-heavy); }
 .lede { font-size: var(--fs-md); color: var(--ink-2); max-width: 30em; }
 
 /* specimen: a real sound, drawn */
@@ -26,7 +26,7 @@
 .specimen {
   position: relative; display: grid; gap: var(--s-4);
   padding: var(--s-4) var(--s-4) var(--s-5);
-  border-radius: var(--r-xl); background: var(--surface); box-shadow: 0 0 0 1px var(--hairline);
+  border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--shadow-card);
   transition: box-shadow var(--dur-quick) var(--ease-out);
 }
 .specimen[data-playing] { box-shadow: 0 0 0 2px var(--iris); }
@@ -54,16 +54,16 @@
 .play {
   display: inline-flex; align-items: center; gap: var(--s-2);
   min-height: var(--touch); padding: 0 var(--s-5) 0 var(--s-4); border: 0; border-radius: var(--r-md);
-  background: var(--paper-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  background: var(--action-tint); color: var(--action-ink); box-shadow: none; font-weight: var(--fw-heavy);
   font-size: var(--fs-sm); font-weight: var(--fw-bold);
 }
-@media (hover: hover) { .play:not(:disabled):hover { background: var(--hairline); } }
-.play:disabled { background: var(--paper-2); color: var(--ink-3); cursor: progress; }
+@media (hover: hover) { .play:not(:disabled):hover { filter: brightness(0.97); } }
+.play:disabled { background: var(--paper-2); color: var(--ink-3); box-shadow: none; filter: none; cursor: progress; }
 .voice { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-xs); color: var(--ink-3); }
 
 /* promise: what it is / isn't */
 .promise { display: grid; gap: var(--s-5); }
-.promise h2 { font-size: var(--fs-md); font-weight: var(--fw-bold); padding-bottom: var(--s-2); border-bottom: 1px solid var(--hairline-strong); }
+.promise h2 { font-size: var(--fs-lg); font-weight: var(--fw-heavy); letter-spacing: -0.035em; padding-bottom: var(--s-2); }
 .promise ul { list-style: none; margin: 0; padding: 0; }
 .promise li {
   display: flex; align-items: baseline; gap: var(--s-2); padding: var(--s-2) 0;
@@ -80,11 +80,11 @@
 .go {
   display: flex; align-items: center; justify-content: center; gap: var(--s-2);
   min-height: var(--touch-primary); padding: 0 var(--s-6); border-radius: var(--r-md);
-  background: var(--action); color: var(--on-action); font-size: var(--fs-md); font-weight: var(--fw-bold); text-decoration: none;
+  background: var(--brand-grad); color: var(--on-action); box-shadow: var(--shadow-brand); font-size: var(--fs-md); font-weight: var(--fw-heavy); text-decoration: none;
   transition: transform var(--dur-press) var(--ease-out), background var(--dur-quick) var(--ease-out);
 }
-@media (hover: hover) { .go:hover { background: var(--action-hover); } }
-.go:active { transform: scale(0.98); background: var(--action-press); }
+@media (hover: hover) { .go:hover { filter: brightness(1.05); } }
+.go:active { transform: scale(0.98); filter: brightness(0.94); }
 .local { font-size: var(--fs-xs); color: var(--ink-3); margin-top: var(--s-1); }
 
 /* phone: the start button waits in the thumb zone until the real one scrolls into view */

@@ -23,7 +23,7 @@
 .col { display: flex; flex-direction: column; min-width: 0; }
 .stage { position: relative; flex: 1; }
 .panel { display: grid; align-content: start; padding-bottom: var(--s-6); }
-.title { font-size: var(--fs-xl); letter-spacing: -0.025em; line-height: 1.28; }
+.title { font-size: var(--fs-xl); font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.3; word-break: keep-all; }
 .title:focus { outline: none; }
 .why { margin-top: var(--s-2); color: var(--ink-2); font-size: var(--fs-md); }
 .body { margin-top: var(--s-5); min-width: 0; }
@@ -45,12 +45,12 @@
 .next {
   flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
   min-height: var(--touch-primary); padding: 0 var(--s-6); border: 0; border-radius: var(--r-md);
-  background: var(--action); color: var(--on-action); font-size: var(--fs-md); font-weight: var(--fw-bold);
+  background: var(--brand-grad); color: var(--on-action); box-shadow: var(--shadow-brand); font-size: var(--fs-md); font-weight: var(--fw-bold);
   transition: transform var(--dur-press) var(--ease-out), background var(--dur-quick) var(--ease-out), opacity var(--dur-quick) var(--ease-out);
 }
-.next:active:not(:disabled) { transform: scale(0.98); background: var(--action-press); }
-.next:disabled { background: var(--paper-2); color: var(--ink-3); cursor: default; }
-@media (hover: hover) { .next:not(:disabled):hover { background: var(--action-hover); } }
+.next:active:not(:disabled) { transform: scale(0.98); filter: brightness(0.94); }
+.next:disabled { background: var(--paper-2); color: var(--ink-3); box-shadow: none; filter: none; cursor: default; }
+@media (hover: hover) { .next:not(:disabled):hover { filter: brightness(1.05); } }
 
 .aside { display: none; }
 .phoneOnly { display: block; }
@@ -141,28 +141,28 @@
 .tools li > span:last-child { display: grid; line-height: 1.4; }
 .tools b { font-weight: var(--fw-semibold); }
 .tools small { font-size: var(--fs-sm); color: var(--ink-2); }
-.toolIcon { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--paper-2); color: var(--ink); }
+.toolIcon { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: var(--action-tint); color: var(--action-ink); }
 .note { font-size: var(--fs-sm); color: var(--ink-2); }
 .ownActions { display: grid; gap: var(--s-2); margin-top: var(--s-2); }
 @media (min-width: 600px) { .ownActions { grid-auto-flow: column; justify-content: start; } }
 .primaryLink, .primaryBtn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
   min-height: var(--touch-primary); padding: 0 var(--s-6); border: 0; border-radius: var(--r-md);
-  background: var(--action); color: var(--on-action); font-size: var(--fs-md); font-weight: var(--fw-bold); text-decoration: none;
+  background: var(--brand-grad); color: var(--on-action); box-shadow: var(--shadow-brand); font-size: var(--fs-md); font-weight: var(--fw-heavy); text-decoration: none;
   transition: transform var(--dur-press) var(--ease-out), background var(--dur-quick) var(--ease-out);
 }
-.primaryBtn:disabled { background: var(--paper-2); color: var(--ink-3); cursor: default; }
+.primaryBtn:disabled { background: var(--paper-2); color: var(--ink-3); box-shadow: none; filter: none; cursor: default; }
 .primaryLink:active, .primaryBtn:active:not(:disabled) { transform: scale(0.98); }
-@media (hover: hover) { .primaryLink:hover, .primaryBtn:not(:disabled):hover { background: var(--action-hover); } }
+@media (hover: hover) { .primaryLink:hover, .primaryBtn:not(:disabled):hover { filter: brightness(1.05); } }
 .secondaryBtn {
   min-height: var(--touch-primary); padding: 0 var(--s-5); border: 0; border-radius: var(--r-md);
-  background: var(--paper-2); color: var(--ink); font-size: var(--fs-md); font-weight: var(--fw-semibold);
+  background: var(--action-tint); color: var(--action-ink); font-size: var(--fs-md); font-weight: var(--fw-bold);
 }
-@media (hover: hover) { .secondaryBtn:hover { background: var(--hairline); } }
+@media (hover: hover) { .secondaryBtn:hover { filter: brightness(0.97); } }
 
 /* ── consent ───────────────────────────────────────── */
 .consent { display: grid; gap: var(--s-4); }
-.consentDoc { border-radius: var(--r-lg); background: var(--surface); box-shadow: 0 0 0 1px var(--hairline); padding: var(--s-4) var(--s-4) var(--s-2); }
+.consentDoc { border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-card); padding: var(--s-4) var(--s-4) var(--s-2); }
 .consentDoc h2 { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-md); padding-bottom: var(--s-3); border-bottom: 1px solid var(--hairline-strong); }
 .consentDoc h2 span { color: var(--ink-3); font-weight: var(--fw-medium); }
 .consentDoc dl { margin: 0; }
@@ -191,7 +191,7 @@
 .preview { display: grid; gap: var(--s-2); }
 .preview h2 { font-size: var(--fs-md); }
 .preview p { font-size: var(--fs-sm); color: var(--ink-2); margin-bottom: var(--s-2); }
-.aside .preview { padding: var(--s-5); border-radius: var(--r-lg); background: var(--surface); box-shadow: 0 0 0 1px var(--hairline); }
+.aside .preview { padding: var(--s-5); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-card); }
 
 /* ── who / guardian ────────────────────────────────── */
 .guardian { display: flex; gap: var(--s-3); align-items: flex-start; padding: var(--s-4); border-radius: var(--r-md); background: var(--paper-2); }
@@ -223,7 +223,7 @@
 .minutes .ciNote { grid-column: 1 / -1; margin-top: var(--s-2); }
 
 /* ── desktop record sheet ──────────────────────────── */
-.sheet { border-radius: var(--r-lg); background: var(--surface); box-shadow: 0 0 0 1px var(--hairline); padding: var(--s-5) var(--s-5) var(--s-4); display: grid; gap: var(--s-3); }
+.sheet { border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-card); padding: var(--s-5) var(--s-5) var(--s-4); display: grid; gap: var(--s-3); }
 .sheetHead { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: var(--s-2); border-bottom: 1px solid var(--hairline-strong); }
 .sheetHead h2 { font-size: var(--fs-md); }
 .sheetHead  :global(.mono) { font-size: var(--fs-xs); color: var(--ink-2); }

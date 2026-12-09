@@ -1,26 +1,26 @@
 .slider { display: grid; gap: 2px; padding: 0 14px; }
 .track { position: relative; height: 48px; touch-action: none; cursor: pointer; border-radius: var(--r-sm); }
 .track:focus-visible { outline-offset: 6px; }
-.rail, .fill { position: absolute; left: 0; right: 0; top: 50%; height: 6px; margin-top: -3px; border-radius: 3px; }
-.rail { background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--hairline-strong); }
-.fill { background: var(--ink); transform-origin: left center; transform: scaleX(var(--p)); }
+.rail, .fill { position: absolute; left: 0; right: 0; top: 50%; height: 10px; margin-top: -5px; border-radius: 5px; }
+.rail { background: var(--action-tint); }
+.fill { background: linear-gradient(90deg, var(--data-soft), var(--data)); transform-origin: left center; transform: scaleX(var(--p)); }
 .thumbRail {
   position: absolute; left: 0; right: 0; top: 0; bottom: 0; pointer-events: none;
   transform: translateX(calc((var(--p) - 1) * 100%));
 }
 .thumb {
-  position: absolute; right: -14px; top: 50%; width: 28px; height: 36px; margin-top: -18px;
-  border-radius: var(--r-sm); background: var(--surface);
-  box-shadow: 0 0 0 2px var(--ink), var(--shadow-float);
+  position: absolute; right: -16px; top: 50%; width: 32px; height: 32px; margin-top: -16px;
+  border-radius: 50%; background: #ffffff;
+  box-shadow: 0 0 0 3px var(--data), 0 6px 14px -4px rgb(90 59 232 / 0.5);
 }
 .thumb::after {
-  content: ''; position: absolute; left: 50%; top: 9px; bottom: 9px; width: 2px; margin-left: -1px;
-  border-radius: 1px; background: var(--ink);
+  content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px;
+  border-radius: 50%; background: var(--data);
 }
 .scale { position: relative; height: 30px; }
 .scale i { position: absolute; top: 0; width: 1px; height: 6px; background: var(--tick); }
 .scale i[data-major] { height: 10px; background: var(--ink-3); }
-.scale i[data-on] { background: var(--ink-2); }
+.scale i[data-on] { background: var(--data-soft); }
 .scale em {
   position: absolute; top: 13px; left: 50%; transform: translateX(-50%);
   font-style: normal; font-size: 11px; color: var(--ink-3); white-space: nowrap;

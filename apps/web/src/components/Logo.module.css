@@ -6,5 +6,6 @@
 .i { position: relative; display: inline-block; }
 .tittle {
   position: absolute; left: 50%; top: -0.06em; width: 0.46em; height: 0.46em;
-  transform: translate(-50%, -38%) rotate(-6deg);
+  transform: translate(-50%, -40%);
+  filter: drop-shadow(0 0.03em 0.04em rgb(90 59 232 / 0.35));
 }
