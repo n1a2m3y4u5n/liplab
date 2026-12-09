@@ -169,11 +169,13 @@ export const METAHUMAN_RIG: RigProfile = {
   label: 'MetaHuman',
   jaw: { maxDeg: 22.2, morph: 'jawOpen', morphPerDeg: 1 / 22.2 },
   seal: { morph: 'mouthClose', perDeg: 1 / 22.2, gain: 1 },
-  // RigLogic의 pucker·funnel은 CC보다 얕다(최대 이동 8.3·11 mm): 둥근 모음(ㅗ·ㅜ)이 읽히도록 둥글기 가중치를 올린다
+  // 메타휴먼 굽기(scripts/metahuman/arkit_poses.json)에서 pucker = 오므리기 + 입꼬리 좁히기(둥글림), funnel = 깔때기 +
+  // 입술 앞으로(돌출). 그래서 pucker는 둥글림만, funnel은 돌출만 받는다. 메시에서 잰 값(2026-12-09, 보정 모프 포함):
+  // ㅜ 입꼬리 너비 73%·열림 0.39 cm·내밀기 5.4 mm, ㅗ 80%·1.02 cm·5.7 mm (ㅗ가 더 내밀고 ㅜ가 더 오므린다)
   morphs: {
     ...CC_DEV_RIG.morphs,
-    mouthPucker: { round: 1.35, philtrum: 0.2 },
-    mouthFunnel: { round: 0.45, protrude: 0.9 },
+    mouthPucker: { round: 1.45 },
+    mouthFunnel: { protrude: 1.25 },
   },
   tongue: {
     mesh: 'teeth_lod0_mesh',

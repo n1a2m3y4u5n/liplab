@@ -119,7 +119,8 @@ export default defineConfig(({ mode }) => ({
   plugins: [react(), devSound(), devModel(), devLips(), csp(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_BASE)],
   // DEV ONLY: same-origin /api → the local API (apps/api, `python dev.py`). The API already lives under /api/v1, so no
   // rewrite; Origin and cookies pass through untouched (CSRF checks the page origin, 127.0.0.1:5173).
-  server: { host: '127.0.0.1', port: 5173, proxy: { '/api': { target: 'http://127.0.0.1:8000' } } },
+  // 시험용 임시 빌드(dist-*.local 등)를 감시하면 파일 잠김(EBUSY)으로 개발 서버가 죽는다
+  server: { host: '127.0.0.1', port: 5173, proxy: { '/api': { target: 'http://127.0.0.1:8000' } }, watch: { ignored: ['**/dist*/**', '**/test-results/**', '**/playwright-report/**'] } },
   // three.js (lab/avatar only) gets its own vendor chunk with its own size budget (scripts/size-budget.mjs).
   build: { rollupOptions: { output: { manualChunks: (id) => (id.includes('/node_modules/three/') ? 'three' : undefined) } } },
 }));

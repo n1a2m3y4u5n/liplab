@@ -55,6 +55,8 @@ export class HeadScene {
   private readonly pose: RigPose = emptyPose();
   private face = new Map<string, Binding[]>();
   private tongue = new Map<string, Binding[]>();
+  /** 보정 모프 "A__B", "A__B__C"(scripts/metahuman/bake_combos.py): 가중치 = 채널 가중치의 곱. 리그의 조합 보정(PSD)을 모프 합으로 흉내 낸다 */
+  private combos: (Binding & { parts: string[] })[] = [];
   private jaw?: { bone: THREE.Object3D; rest: THREE.Quaternion; axis: THREE.Vector3 };
   private head?: WorldRotor;
   private eyes: WorldRotor[] = [];
@@ -115,6 +117,10 @@ export class HeadScene {
           map.set(k, list);
         }
       };
+      for (const [k, idx] of Object.entries(dict)) {
+        const parts = k.split('__');
+        if (parts.length > 1) this.combos.push({ infl, idx, parts });
+      }
       if (isTongue) bind(this.tongue, tongueKeys);
       // MetaHuman: the tongue sits in the teeth mesh, which must follow the jaw and lips too
       if (!isTongue || this.rig.tongue.alsoFace) bind(this.face, faceKeys);
@@ -245,6 +251,11 @@ export class HeadScene {
     for (const [k, list] of this.tongue) {
       const v = pose.tongue[k] ?? 0;
       for (const b of list) b.infl[b.idx] = v;
+    }
+    for (const c of this.combos) {
+      let w = 1;
+      for (const k of c.parts) w *= Math.max(0, pose.morphs[k] ?? pose.tongue[k] ?? 0);
+      c.infl[c.idx] = w;
     }
     // 입안 그늘: 입을 벌린 만큼 입안이 밝아진다
     skinUniforms.mouthOpen.value = Math.min(1, Math.max(pose.morphs.jawOpen ?? 0, pose.jawRad / 0.3));

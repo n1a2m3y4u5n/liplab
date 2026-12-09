@@ -14,6 +14,7 @@ MetaHuman 얼굴 DNA 파일을 순수 Python(numpy만 사용)으로 읽는다. R
 | `dna_reader.py` | DNA 바이트를 읽어 numpy 배열 묶음(`DNA` 객체)으로 돌려준다. 2.1(구역 오프셋표)과 2.2~2.8(레이어 색인표) 모두 읽는다. |
 | `riglogic.py` | `evaluate(dna, raw_controls)` → 관절 변환, 블렌드셰이프 가중치, 애니메이티드 맵(주름 마스크) 값. |
 | `pose_mesh.py` | `posed_vertices(dna, 메시, raw_controls)` → LOD0 메시의 움직인 정점 (N,3). 블렌드셰이프를 먼저 더하고 선형 블렌드 스키닝을 한다. |
+| `bake_combos.py` | 굽기 결과에 보정 모프(`A__B`, `A__B__C`)를 더한다. 모프를 더하기만 하면 리그와 달라지는 조합(턱+둥글게, 닫음+둥글게)을 리그 계산으로 맞춘다. 앱은 가중치에 채널 가중치의 곱을 넣는다. |
 | `bake_poses.py` | 자세표(JSON)를 받아 메시별 중립 정점·UV·면과 자세별 차이값(.npy), `manifest.json`, 확인용 OBJ를 쓴다. |
 | `arkit_poses.json` | ARKit 52개 이름 → MetaHuman 원시 컨트롤, 한국어 혀 자세 3개. 불확실한 대응에는 `_note`가 있다. |
 | `validate.py` | 정점 수, 중립 재현, jawOpen·입술 오므리기·왼쪽 미소·왼눈 깜빡임 방향, PSD, GUI→원시, 혀 접촉 거리를 검사하고 OBJ를 쓴다. |
@@ -35,6 +36,16 @@ python bake_poses.py SKM_Face.dna arkit_poses.json D:/임시/bake --obj neutral,
 # 4) Epic 시험 데이터와 대조 (OpenRigLogic 저장소 경로)
 python check_fixtures.py path/to/openriglogic
 ```
+
+보정 모프 굽기(`bake_combos.py`, 굽기 다음·GLB 전):
+
+```bash
+python bake_combos.py SKM_Face.dna arkit_poses.json D:/임시/bake     # 기본: 말할 때 쓰는 20채널 짝 + 입술 14채널 세 묶음
+```
+
+- 짝은 "단일 모프로 남는 차이"를 가중치 격자(0.35, 0.7, 1)에서 최소제곱으로 맞춘다. 채널 자체의 휘어짐도 함께 흡수한다.
+- 세 묶음은 순수 3자 상호작용(상자 꼭짓점 8개 포함배제)으로 맞춘다. 짝에서 남은 오차가 묶음으로 새지 않게 하려는 것이다.
+- 측정(LIPLAB 얼굴, 문장 5개 60fps, 짝만): 프레임 95% 입 둘레 오차가 0.23~0.52 cm에서 0.06~0.11 cm로 줄었다. 단순 합에서 34~38% 커지던 저크도 리그와 같아졌다.
 
 웹용 GLB로 묶기(`build_glb.py`):
 
@@ -136,7 +147,7 @@ glTF로 옮길 때 지킬 것:
 
 ## 선형 모프의 한계
 
-구운 차이값을 앱에서 더하면 리그를 직접 계산한 결과와 다르다. PSD 조합 보정이 빠지고, 관절 회전과 스키닝이 선형으로 합쳐지지 않기 때문이다. Ada에서 두 자세를 함께 켰을 때 최대 오차는 jawOpen+왼쪽 미소 0.31 cm, jawOpen+입술 오므리기(UL) 0.66 cm, 깜빡임+볼 올리기 0.44 cm였다. 자주 함께 쓰는 조합(입 벌림 + 입술 모양, 혀 + 턱)은 조합 자체를 따로 굽거나 `_base`로 기준을 옮겨 굽는 것이 낫다.
+구운 차이값을 앱에서 더하기만 하면 리그를 직접 계산한 결과와 다르다(`bake_combos.py`가 이 차이를 보정 모프로 줄인다). PSD 조합 보정이 빠지고, 관절 회전과 스키닝이 선형으로 합쳐지지 않기 때문이다. Ada에서 두 자세를 함께 켰을 때 최대 오차는 jawOpen+왼쪽 미소 0.31 cm, jawOpen+입술 오므리기(UL) 0.66 cm, 깜빡임+볼 올리기 0.44 cm였다. 자주 함께 쓰는 조합(입 벌림 + 입술 모양, 혀 + 턱)은 조합 자체를 따로 굽거나 `_base`로 기준을 옮겨 굽는 것이 낫다.
 
 ## ARKit 대응과 혀 자세
 
