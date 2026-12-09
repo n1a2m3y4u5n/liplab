@@ -40,15 +40,16 @@ export function unitAudiogram(seed: number) {
     return { hz, left: db, right: db };
   });
 }
-/** The truth's audibility term (§9.5): per word, centred within its step, 1 logit per unit of difficulty, uncapped. */
-function unitAudTruth(audiogram: ReturnType<typeof unitAudiogram>): Map<string, number> {
+/** The truth's audibility term (§9.5): per word, centred within its step, `k` (default 1) logits per unit of difficulty,
+ * uncapped. The hearing-prior check (learner-model.md §11) also runs k = 0 and −1. */
+function unitAudTruth(audiogram: ReturnType<typeof unitAudiogram>, k = 1): Map<string, number> {
   const m = soundDifficulty({ audiogram });
   const out = new Map<string, number>();
   if (!m) return out;
   for (const step of ['w1', 'w2', 'w3'] as const) {
     const words = itemsFor('L4', step) as WordItem[];
     const sets = words.map((it) => [it.word, ...pickDistractors(it, 3)]);
-    const hp = hearingPrior(m, sets, { scale: 1, cap: Infinity });
+    const hp = hearingPrior(m, sets, { scale: k, cap: Infinity });
     words.forEach((it, i) => out.set(it.id, hp(it.word, sets[i]!)));
   }
   return out;
@@ -91,6 +92,8 @@ export type UnitOpts = {
   /** the hearing check (§9.5): an audiogram in the profile, a truth that partly follows it; `noPrior` ignores it */
   audiogram?: boolean;
   noPrior?: boolean;
+  /** the hearing-prior check (learner-model.md §11): the truth's slope on the audiogram (default 1, as in §9.5) */
+  audK?: number;
   sessions?: number;
   checkDeterminism?: boolean;
   timing?: number[];
@@ -101,7 +104,7 @@ export function runUnits(L: UnitLearner, o: UnitOpts): Run {
   const gaps = rand(hash(`gaps:${L.seed}`));
   const audiogram = o.audiogram ? unitAudiogram(L.seed) : null;
   const hearing = audiogram ? soundDifficulty({ audiogram }) : null;
-  const st: State = { a: L.a, step: new Map(), item: new Map(), ...(audiogram ? { aud: unitAudTruth(audiogram) } : {}) };
+  const st: State = { a: L.a, step: new Map(), item: new Map(), ...(audiogram ? { aud: unitAudTruth(audiogram, o.audK ?? 1) } : {}) };
   const sessions: SessionLog[] = [];
   const stats: SessionStat[] = [];
   const preds: Run['preds'] = { model: [], base: [], ewma: [] };

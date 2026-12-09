@@ -1,0 +1,89 @@
+{
+ "A": {
+  "plus": {
+   "gates": {
+    "primary": true,
+    "F50": true,
+    "FF": true,
+    "ECE": true,
+    "R2": true,
+    "notSlowerR1": true,
+    "notSlowerR2": true,
+    "R3": true
+   },
+   "pass": true
+  },
+  "zero": {
+   "gates": {
+    "primary": true,
+    "F50": true,
+    "FF": true,
+    "ECE": true,
+    "R2": true,
+    "notSlowerR1": true,
+    "notSlowerR2": true,
+    "R3": true
+   },
+   "pass": true
+  },
+  "minus": {
+   "gates": {
+    "primary": true,
+    "F50": true,
+    "FF": true,
+    "ECE": true,
+    "R2": true,
+    "notSlowerR1": true,
+    "notSlowerR2": true,
+    "R3": true
+   },
+   "pass": true
+  },
+  "prior": "on"
+ },
+ "B": {
+  "plus": {
+   "gates": {
+    "primaryNonInferior": true,
+    "secondaryR3": true,
+    "E95": true,
+    "F50": true,
+    "FF": false,
+    "ECE": true,
+    "R2": true,
+    "notSlowerR1": true,
+    "notSlowerR2": true
+   },
+   "pass": false
+  },
+  "zero": {
+   "gates": {
+    "primaryNonInferior": true,
+    "secondaryR3": true,
+    "E95": true,
+    "F50": true,
+    "FF": true,
+    "ECE": true,
+    "R2": true,
+    "notSlowerR1": true,
+    "notSlowerR2": true
+   },
+   "pass": true
+  },
+  "minus": {
+   "gates": {
+    "primaryNonInferior": true,
+    "secondaryR3": true,
+    "E95": true,
+    "F50": true,
+    "FF": true,
+    "ECE": true,
+    "R2": true,
+    "notSlowerR1": true,
+    "notSlowerR2": false
+   },
+   "pass": false
+  },
+  "prior": "off"
+ }
+}

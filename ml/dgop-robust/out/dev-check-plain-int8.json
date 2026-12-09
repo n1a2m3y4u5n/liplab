@@ -1,0 +1,1007 @@
+{
+ "base": "zeroth-dev--base@lab-main",
+ "cand": "zeroth-dev--dgop_robust@lab-main",
+ "rows": 10928,
+ "items": 683,
+ "clusters": 6,
+ "sameSignalAbstains": true,
+ "diff": {
+  "fail:clean": {
+   "est": -0.00293,
+   "lo": -0.0059,
+   "hi": 0.0
+  },
+  "nothigh:clean": {
+   "est": -0.00146,
+   "lo": -0.00439,
+   "hi": 0.0
+  },
+  "fail:babble20": {
+   "est": -0.03367,
+   "lo": -0.04486,
+   "hi": -0.01929
+  },
+  "nothigh:babble20": {
+   "est": -0.0366,
+   "lo": -0.04942,
+   "hi": -0.0194
+  },
+  "fail:babble15": {
+   "est": -0.08638,
+   "lo": -0.10365,
+   "hi": -0.07289
+  },
+  "nothigh:babble15": {
+   "est": -0.08346,
+   "lo": -0.09841,
+   "hi": -0.07101
+  },
+  "fail:babble10": {
+   "est": -0.10981,
+   "lo": -0.13108,
+   "hi": -0.09012
+  },
+  "nothigh:babble10": {
+   "est": -0.11274,
+   "lo": -0.13549,
+   "hi": -0.08841
+  },
+  "fail:pink20": {
+   "est": -0.00146,
+   "lo": -0.00735,
+   "hi": 0.00723
+  },
+  "nothigh:pink20": {
+   "est": -0.00293,
+   "lo": -0.01156,
+   "hi": 0.00594
+  },
+  "fail:pink15": {
+   "est": -0.00293,
+   "lo": -0.00587,
+   "hi": 0.0
+  },
+  "nothigh:pink15": {
+   "est": -0.01171,
+   "lo": -0.02312,
+   "hi": -0.00298
+  },
+  "fail:pink10": {
+   "est": -0.01903,
+   "lo": -0.02754,
+   "hi": -0.01168
+  },
+  "nothigh:pink10": {
+   "est": -0.02635,
+   "lo": -0.03504,
+   "hi": -0.01737
+  },
+  "fail:reverb04": {
+   "est": -0.00293,
+   "lo": -0.00597,
+   "hi": 0.0
+  },
+  "nothigh:reverb04": {
+   "est": 0.0,
+   "lo": -0.00446,
+   "hi": 0.00438
+  },
+  "fail:reverb08": {
+   "est": -0.02196,
+   "lo": -0.02802,
+   "hi": -0.01734
+  },
+  "nothigh:reverb08": {
+   "est": -0.0366,
+   "lo": -0.05155,
+   "hi": -0.02053
+  },
+  "fail:phone_eq": {
+   "est": -0.00146,
+   "lo": -0.00595,
+   "hi": 0.00292
+  },
+  "nothigh:phone_eq": {
+   "est": -0.00293,
+   "lo": -0.00599,
+   "hi": 0.0
+  },
+  "fail:telephone": {
+   "est": -0.00146,
+   "lo": -0.00437,
+   "hi": 0.0
+  },
+  "nothigh:telephone": {
+   "est": -0.00439,
+   "lo": -0.0073,
+   "hi": -0.00146
+  },
+  "fail:compress": {
+   "est": -0.00146,
+   "lo": -0.00439,
+   "hi": 0.0
+  },
+  "nothigh:compress": {
+   "est": -0.00146,
+   "lo": -0.00872,
+   "hi": 0.00434
+  },
+  "fail:tempo085": {
+   "est": -0.00293,
+   "lo": -0.0102,
+   "hi": 0.00295
+  },
+  "nothigh:tempo085": {
+   "est": -0.00146,
+   "lo": -0.00885,
+   "hi": 0.00579
+  },
+  "fail:tempo120": {
+   "est": 0.0,
+   "lo": -0.00439,
+   "hi": 0.00434
+  },
+  "nothigh:tempo120": {
+   "est": -0.00146,
+   "lo": -0.00588,
+   "hi": 0.00295
+  },
+  "fail:pitch-25": {
+   "est": -0.00586,
+   "lo": -0.01445,
+   "hi": 0.00148
+  },
+  "nothigh:pitch-25": {
+   "est": -0.00439,
+   "lo": -0.01158,
+   "hi": 0.00292
+  },
+  "fail:pitch+25": {
+   "est": -0.00439,
+   "lo": -0.00744,
+   "hi": -0.00144
+  },
+  "nothigh:pitch+25": {
+   "est": -0.00586,
+   "lo": -0.01177,
+   "hi": -0.00144
+  },
+  "fail:mean15": {
+   "est": -0.01972,
+   "lo": -0.02161,
+   "hi": -0.018
+  },
+  "nothigh:mean15": {
+   "est": -0.02216,
+   "lo": -0.0263,
+   "hi": -0.01896
+  },
+  "subAUC:clean": {
+   "est": -9e-05,
+   "lo": -0.00068,
+   "hi": 0.0005
+  },
+  "subValue:clean": {
+   "est": 0.00051,
+   "lo": 4e-05,
+   "hi": 0.00122
+  },
+  "subDrop:clean": {
+   "est": -0.02015,
+   "lo": -0.03849,
+   "hi": -0.00014
+  },
+  "mmHigh:clean": {
+   "est": 0.00073,
+   "lo": 0.0,
+   "hi": 0.00224
+  },
+  "mmHigh:noisy": {
+   "est": 0.0,
+   "lo": -0.00015,
+   "hi": 0.00015
+  },
+  "mmAUC:clean": {
+   "est": 0.00149,
+   "lo": -1e-05,
+   "hi": 0.00302
+  }
+ },
+ "baseMetrics": {
+  "fail:clean": {
+   "est": 0.01464,
+   "lo": 0.00583,
+   "hi": 0.02482
+  },
+  "nothigh:clean": {
+   "est": 0.01757,
+   "lo": 0.00875,
+   "hi": 0.02924
+  },
+  "fail:babble20": {
+   "est": 0.11567,
+   "lo": 0.07658,
+   "hi": 0.15351
+  },
+  "nothigh:babble20": {
+   "est": 0.12152,
+   "lo": 0.07806,
+   "hi": 0.16474
+  },
+  "fail:babble15": {
+   "est": 0.34114,
+   "lo": 0.28613,
+   "hi": 0.39736
+  },
+  "nothigh:babble15": {
+   "est": 0.34407,
+   "lo": 0.28759,
+   "hi": 0.40295
+  },
+  "fail:babble10": {
+   "est": 0.74231,
+   "lo": 0.67166,
+   "hi": 0.80523
+  },
+  "nothigh:babble10": {
+   "est": 0.74963,
+   "lo": 0.67686,
+   "hi": 0.81487
+  },
+  "fail:pink20": {
+   "est": 0.01318,
+   "lo": 0.00439,
+   "hi": 0.02193
+  },
+  "nothigh:pink20": {
+   "est": 0.0205,
+   "lo": 0.00439,
+   "hi": 0.04215
+  },
+  "fail:pink15": {
+   "est": 0.01171,
+   "lo": 0.00588,
+   "hi": 0.01887
+  },
+  "nothigh:pink15": {
+   "est": 0.04392,
+   "lo": 0.0177,
+   "hi": 0.08708
+  },
+  "fail:pink10": {
+   "est": 0.06003,
+   "lo": 0.0313,
+   "hi": 0.09565
+  },
+  "nothigh:pink10": {
+   "est": 0.16398,
+   "lo": 0.08163,
+   "hi": 0.2689
+  },
+  "fail:reverb04": {
+   "est": 0.01464,
+   "lo": 0.00583,
+   "hi": 0.02482
+  },
+  "nothigh:reverb04": {
+   "est": 0.02343,
+   "lo": 0.01158,
+   "hi": 0.03666
+  },
+  "fail:reverb08": {
+   "est": 0.09956,
+   "lo": 0.08012,
+   "hi": 0.12301
+  },
+  "nothigh:reverb08": {
+   "est": 0.22548,
+   "lo": 0.15994,
+   "hi": 0.30347
+  },
+  "fail:phone_eq": {
+   "est": 0.01025,
+   "lo": 0.00438,
+   "hi": 0.01744
+  },
+  "nothigh:phone_eq": {
+   "est": 0.01757,
+   "lo": 0.00878,
+   "hi": 0.02924
+  },
+  "fail:telephone": {
+   "est": 0.02635,
+   "lo": 0.01031,
+   "hi": 0.04545
+  },
+  "nothigh:telephone": {
+   "est": 0.07613,
+   "lo": 0.03387,
+   "hi": 0.12192
+  },
+  "fail:compress": {
+   "est": 0.01464,
+   "lo": 0.00727,
+   "hi": 0.02346
+  },
+  "nothigh:compress": {
+   "est": 0.02343,
+   "lo": 0.01299,
+   "hi": 0.03639
+  },
+  "fail:tempo085": {
+   "est": 0.01903,
+   "lo": 0.00441,
+   "hi": 0.03363
+  },
+  "nothigh:tempo085": {
+   "est": 0.02489,
+   "lo": 0.01319,
+   "hi": 0.03655
+  },
+  "fail:tempo120": {
+   "est": 0.01903,
+   "lo": 0.01158,
+   "hi": 0.02774
+  },
+  "nothigh:tempo120": {
+   "est": 0.03221,
+   "lo": 0.01625,
+   "hi": 0.05058
+  },
+  "fail:pitch-25": {
+   "est": 0.03514,
+   "lo": 0.01473,
+   "hi": 0.05848
+  },
+  "nothigh:pitch-25": {
+   "est": 0.06003,
+   "lo": 0.02823,
+   "hi": 0.09551
+  },
+  "fail:pitch+25": {
+   "est": 0.02343,
+   "lo": 0.01322,
+   "hi": 0.03358
+  },
+  "nothigh:pitch+25": {
+   "est": 0.05857,
+   "lo": 0.0279,
+   "hi": 0.08746
+  },
+  "fail:mean15": {
+   "est": 0.10307,
+   "lo": 0.08431,
+   "hi": 0.12187
+  },
+  "nothigh:mean15": {
+   "est": 0.13236,
+   "lo": 0.10108,
+   "hi": 0.16832
+  },
+  "subAUC:clean": {
+   "est": 0.98902,
+   "lo": 0.9865,
+   "hi": 0.9915
+  },
+  "subValue:clean": {
+   "est": 0.00698,
+   "lo": 0.00438,
+   "hi": 0.01105
+  },
+  "subDrop:clean": {
+   "est": 2.84218,
+   "lo": 2.75929,
+   "hi": 2.92387
+  },
+  "mmHigh:clean": {
+   "est": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "mmHigh:noisy": {
+   "est": 0.00088,
+   "lo": 0.0001,
+   "hi": 0.00228
+  },
+  "mmAUC:clean": {
+   "est": 0.99243,
+   "lo": 0.9872,
+   "hi": 0.99698
+  }
+ },
+ "candMetrics": {
+  "fail:clean": {
+   "est": 0.01171,
+   "lo": 0.00579,
+   "hi": 0.0189
+  },
+  "nothigh:clean": {
+   "est": 0.01611,
+   "lo": 0.00875,
+   "hi": 0.02493
+  },
+  "fail:babble20": {
+   "est": 0.08199,
+   "lo": 0.0549,
+   "hi": 0.1103
+  },
+  "nothigh:babble20": {
+   "est": 0.08492,
+   "lo": 0.05522,
+   "hi": 0.11628
+  },
+  "fail:babble15": {
+   "est": 0.25476,
+   "lo": 0.19787,
+   "hi": 0.30814
+  },
+  "nothigh:babble15": {
+   "est": 0.26061,
+   "lo": 0.20146,
+   "hi": 0.31541
+  },
+  "fail:babble10": {
+   "est": 0.6325,
+   "lo": 0.55294,
+   "hi": 0.70845
+  },
+  "nothigh:babble10": {
+   "est": 0.6369,
+   "lo": 0.55459,
+   "hi": 0.71429
+  },
+  "fail:pink20": {
+   "est": 0.01171,
+   "lo": 0.00587,
+   "hi": 0.01608
+  },
+  "nothigh:pink20": {
+   "est": 0.01757,
+   "lo": 0.00724,
+   "hi": 0.03245
+  },
+  "fail:pink15": {
+   "est": 0.00878,
+   "lo": 0.00297,
+   "hi": 0.01458
+  },
+  "nothigh:pink15": {
+   "est": 0.03221,
+   "lo": 0.0102,
+   "hi": 0.06544
+  },
+  "fail:pink10": {
+   "est": 0.041,
+   "lo": 0.0162,
+   "hi": 0.07413
+  },
+  "nothigh:pink10": {
+   "est": 0.13763,
+   "lo": 0.05685,
+   "hi": 0.23401
+  },
+  "fail:reverb04": {
+   "est": 0.01171,
+   "lo": 0.00294,
+   "hi": 0.02047
+  },
+  "nothigh:reverb04": {
+   "est": 0.02343,
+   "lo": 0.01017,
+   "hi": 0.03768
+  },
+  "fail:reverb08": {
+   "est": 0.0776,
+   "lo": 0.05357,
+   "hi": 0.1038
+  },
+  "nothigh:reverb08": {
+   "est": 0.18887,
+   "lo": 0.12388,
+   "hi": 0.25986
+  },
+  "fail:phone_eq": {
+   "est": 0.00878,
+   "lo": 0.00293,
+   "hi": 0.01734
+  },
+  "nothigh:phone_eq": {
+   "est": 0.01464,
+   "lo": 0.00297,
+   "hi": 0.0289
+  },
+  "fail:telephone": {
+   "est": 0.02489,
+   "lo": 0.00882,
+   "hi": 0.04532
+  },
+  "nothigh:telephone": {
+   "est": 0.07174,
+   "lo": 0.02941,
+   "hi": 0.11466
+  },
+  "fail:compress": {
+   "est": 0.01318,
+   "lo": 0.00727,
+   "hi": 0.01915
+  },
+  "nothigh:compress": {
+   "est": 0.02196,
+   "lo": 0.01492,
+   "hi": 0.02894
+  },
+  "fail:tempo085": {
+   "est": 0.01611,
+   "lo": 0.00588,
+   "hi": 0.02624
+  },
+  "nothigh:tempo085": {
+   "est": 0.02343,
+   "lo": 0.0104,
+   "hi": 0.03628
+  },
+  "fail:tempo120": {
+   "est": 0.01903,
+   "lo": 0.01201,
+   "hi": 0.02478
+  },
+  "nothigh:tempo120": {
+   "est": 0.03075,
+   "lo": 0.01778,
+   "hi": 0.04624
+  },
+  "fail:pitch-25": {
+   "est": 0.02928,
+   "lo": 0.01042,
+   "hi": 0.04956
+  },
+  "nothigh:pitch-25": {
+   "est": 0.05564,
+   "lo": 0.02504,
+   "hi": 0.08671
+  },
+  "fail:pitch+25": {
+   "est": 0.01903,
+   "lo": 0.00882,
+   "hi": 0.02924
+  },
+  "nothigh:pitch+25": {
+   "est": 0.05271,
+   "lo": 0.02229,
+   "hi": 0.08017
+  },
+  "fail:mean15": {
+   "est": 0.08336,
+   "lo": 0.06528,
+   "hi": 0.10141
+  },
+  "nothigh:mean15": {
+   "est": 0.1102,
+   "lo": 0.08051,
+   "hi": 0.14262
+  },
+  "subAUC:clean": {
+   "est": 0.98892,
+   "lo": 0.98661,
+   "hi": 0.9913
+  },
+  "subValue:clean": {
+   "est": 0.00749,
+   "lo": 0.00451,
+   "hi": 0.01162
+  },
+  "subDrop:clean": {
+   "est": 2.82203,
+   "lo": 2.73833,
+   "hi": 2.90184
+  },
+  "mmHigh:clean": {
+   "est": 0.00073,
+   "lo": 0.0,
+   "hi": 0.00224
+  },
+  "mmHigh:noisy": {
+   "est": 0.00088,
+   "lo": 5e-05,
+   "hi": 0.00234
+  },
+  "mmAUC:clean": {
+   "est": 0.99393,
+   "lo": 0.99025,
+   "hi": 0.99701
+  }
+ },
+ "basePerCondition": {
+  "clean": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.0146,
+   "medianDisplay": 86.9,
+   "meanChangeFromClean": 0.0,
+   "abstainReasons": {
+    "mismatch": 10
+   }
+  },
+  "babble20": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.1157,
+   "medianDisplay": 88.8,
+   "meanChangeFromClean": 1.2,
+   "abstainReasons": {
+    "mismatch": 79
+   }
+  },
+  "babble15": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.3411,
+   "medianDisplay": 87.3,
+   "meanChangeFromClean": -0.61,
+   "abstainReasons": {
+    "mismatch": 233
+   }
+  },
+  "babble10": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.7423,
+   "medianDisplay": 83.9,
+   "meanChangeFromClean": -5.29,
+   "abstainReasons": {
+    "mismatch": 507
+   }
+  },
+  "pink20": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.0132,
+   "medianDisplay": 87.5,
+   "meanChangeFromClean": 0.22,
+   "abstainReasons": {
+    "mismatch": 9
+   }
+  },
+  "pink15": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.0117,
+   "medianDisplay": 85.2,
+   "meanChangeFromClean": -2.31,
+   "abstainReasons": {
+    "mismatch": 8
+   }
+  },
+  "pink10": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.0542,
+   "medianDisplay": 77.5,
+   "meanChangeFromClean": -9.28,
+   "abstainReasons": {
+    "mismatch": 37
+   }
+  },
+  "reverb04": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.0146,
+   "medianDisplay": 87.5,
+   "meanChangeFromClean": 0.21,
+   "abstainReasons": {
+    "mismatch": 10
+   }
+  },
+  "reverb08": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.0922,
+   "medianDisplay": 75.3,
+   "meanChangeFromClean": -11.52,
+   "abstainReasons": {
+    "mismatch": 63
+   }
+  },
+  "phone_eq": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.0102,
+   "medianDisplay": 86.6,
+   "meanChangeFromClean": -0.21,
+   "abstainReasons": {
+    "mismatch": 7
+   }
+  },
+  "telephone": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.0264,
+   "medianDisplay": 81.0,
+   "meanChangeFromClean": -6.18,
+   "abstainReasons": {
+    "mismatch": 18
+   }
+  },
+  "compress": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.0146,
+   "medianDisplay": 87.0,
+   "meanChangeFromClean": 0.08,
+   "abstainReasons": {
+    "mismatch": 9,
+    "alignment": 1
+   }
+  },
+  "tempo085": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.019,
+   "medianDisplay": 85.7,
+   "meanChangeFromClean": -1.04,
+   "abstainReasons": {
+    "mismatch": 13
+   }
+  },
+  "tempo120": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.019,
+   "medianDisplay": 85.0,
+   "meanChangeFromClean": -2.65,
+   "abstainReasons": {
+    "mismatch": 13
+   }
+  },
+  "pitch-25": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.0351,
+   "medianDisplay": 82.4,
+   "meanChangeFromClean": -4.25,
+   "abstainReasons": {
+    "mismatch": 24
+   }
+  },
+  "pitch+25": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.022,
+   "medianDisplay": 82.5,
+   "meanChangeFromClean": -4.64,
+   "abstainReasons": {
+    "mismatch": 15
+   }
+  }
+ },
+ "candPerCondition": {
+  "clean": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.0117,
+   "medianDisplay": 86.9,
+   "meanChangeFromClean": 0.0,
+   "abstainReasons": {
+    "mismatch": 8
+   }
+  },
+  "babble20": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.082,
+   "medianDisplay": 88.9,
+   "meanChangeFromClean": 1.35,
+   "abstainReasons": {
+    "mismatch": 56
+   }
+  },
+  "babble15": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.2533,
+   "medianDisplay": 87.2,
+   "meanChangeFromClean": -0.66,
+   "abstainReasons": {
+    "mismatch": 173
+   }
+  },
+  "babble10": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.6325,
+   "medianDisplay": 83.5,
+   "meanChangeFromClean": -5.41,
+   "abstainReasons": {
+    "mismatch": 432
+   }
+  },
+  "pink20": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.0117,
+   "medianDisplay": 87.5,
+   "meanChangeFromClean": 0.34,
+   "abstainReasons": {
+    "mismatch": 7,
+    "alignment": 1
+   }
+  },
+  "pink15": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.0088,
+   "medianDisplay": 85.4,
+   "meanChangeFromClean": -2.09,
+   "abstainReasons": {
+    "mismatch": 6
+   }
+  },
+  "pink10": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.0366,
+   "medianDisplay": 78.3,
+   "meanChangeFromClean": -8.85,
+   "abstainReasons": {
+    "mismatch": 25
+   }
+  },
+  "reverb04": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.0117,
+   "medianDisplay": 87.6,
+   "meanChangeFromClean": 0.21,
+   "abstainReasons": {
+    "mismatch": 8
+   }
+  },
+  "reverb08": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.0717,
+   "medianDisplay": 76.2,
+   "meanChangeFromClean": -10.8,
+   "abstainReasons": {
+    "mismatch": 49
+   }
+  },
+  "phone_eq": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.0088,
+   "medianDisplay": 86.7,
+   "meanChangeFromClean": -0.22,
+   "abstainReasons": {
+    "mismatch": 6
+   }
+  },
+  "telephone": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.0249,
+   "medianDisplay": 81.2,
+   "meanChangeFromClean": -6.07,
+   "abstainReasons": {
+    "mismatch": 17
+   }
+  },
+  "compress": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.0132,
+   "medianDisplay": 87.4,
+   "meanChangeFromClean": 0.21,
+   "abstainReasons": {
+    "mismatch": 8,
+    "alignment": 1
+   }
+  },
+  "tempo085": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.0161,
+   "medianDisplay": 86.0,
+   "meanChangeFromClean": -1.07,
+   "abstainReasons": {
+    "mismatch": 11
+   }
+  },
+  "tempo120": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.019,
+   "medianDisplay": 85.0,
+   "meanChangeFromClean": -2.65,
+   "abstainReasons": {
+    "mismatch": 13
+   }
+  },
+  "pitch-25": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.0293,
+   "medianDisplay": 82.7,
+   "meanChangeFromClean": -4.09,
+   "abstainReasons": {
+    "mismatch": 20
+   }
+  },
+  "pitch+25": {
+   "n": 683,
+   "signalAbstain": 0.0,
+   "contentAbstain": 0.019,
+   "medianDisplay": 82.7,
+   "meanChangeFromClean": -4.61,
+   "abstainReasons": {
+    "mismatch": 13
+   }
+  }
+ },
+ "gates": {
+  "G1": {
+   "metric": "fail:mean15",
+   "bound": "hi",
+   "value": -0.018,
+   "rule": "< 0.0",
+   "pass": true
+  },
+  "G2a": {
+   "metric": "fail:clean",
+   "bound": "hi",
+   "value": 0.0,
+   "rule": "<= 0.01",
+   "pass": true
+  },
+  "G2b": {
+   "metric": "nothigh:clean",
+   "bound": "hi",
+   "value": 0.0,
+   "rule": "<= 0.02",
+   "pass": true
+  },
+  "G3": {
+   "metric": "subAUC:clean",
+   "bound": "lo",
+   "value": -0.00068,
+   "rule": ">= -0.01",
+   "pass": true
+  },
+  "G4": {
+   "metric": "subValue:clean",
+   "bound": "hi",
+   "value": 0.00122,
+   "rule": "<= 0.005",
+   "pass": true
+  },
+  "G5a": {
+   "metric": "mmHigh:clean",
+   "bound": "hi",
+   "value": 0.00224,
+   "rule": "<= 0.005",
+   "pass": true
+  },
+  "G5b": {
+   "metric": "mmHigh:noisy",
+   "bound": "hi",
+   "value": 0.00015,
+   "rule": "<= 0.005",
+   "pass": true
+  },
+  "G5c": {
+   "metric": "mmAUC:clean",
+   "bound": "lo",
+   "value": -1e-05,
+   "rule": ">= -0.005",
+   "pass": true
+  },
+  "G6": {
+   "metric": "subDrop:clean",
+   "bound": "lo",
+   "value": -0.03849,
+   "rule": ">= -0.5",
+   "pass": true
+  }
+ },
+ "pass": true
+}

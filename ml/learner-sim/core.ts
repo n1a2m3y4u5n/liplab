@@ -66,9 +66,10 @@ export function simAudiogram(seed: number, weak: { high: number; low: number }) 
  * half the slope the app's prior assumes (hearing/audibility `hearingPrior` scale 2), so the prior is mis-specified.
  */
 export const AUD_K = 1;
-/** The truth's audibility term for a learner with an audiogram model: centred on the whole ladder, uncapped. */
-export function audTruth(m: HearingModel): ItemPrior {
-  const hp = hearingPrior(m, LADDER.flatMap((s) => s.sets), { scale: AUD_K, cap: Infinity });
+/** The truth's audibility term for a learner with an audiogram model: centred on the whole ladder, uncapped. `k`: logits
+ * per unit of audibility difficulty (the hearing-prior check, learner-model.md §11, also runs 0 and −1). */
+export function audTruth(m: HearingModel, k: number = AUD_K): ItemPrior {
+  const hp = hearingPrior(m, LADDER.flatMap((s) => s.sets), { scale: k, cap: Infinity });
   const memo = new Map<string, number>();
   return (answer, options) => {
     const k = `${answer}|${options.join('')}`;
@@ -149,6 +150,11 @@ export type CoreOpts = {
    */
   audiogram?: boolean;
   noPrior?: boolean;
+  /**
+   * The hearing-prior check (learner-model.md §11): `k` replaces AUD_K in the truth, `audiogram` replaces how the
+   * audiogram is drawn (default `simAudiogram`, tied to the learner's simulated weaknesses). Unset = §9.5 as it was.
+   */
+  aud?: { k?: number; audiogram?: (seed: number, weak: CoreLearner['weak']) => ReturnType<typeof simAudiogram> };
   sessions?: number;
   checkDeterminism?: boolean;
   timing?: number[];
@@ -157,9 +163,9 @@ export type CoreOpts = {
 export function runCore(L: CoreLearner, o: CoreOpts): Run {
   const r: Rand = rand(hash(`answers:${L.seed}`)); // same answer stream for both policies (common random numbers)
   const gaps = rand(hash(`gaps:${L.seed}`));
-  const audiogram = o.audiogram ? simAudiogram(L.seed, L.weak) : null;
+  const audiogram = o.audiogram ? (o.aud?.audiogram ?? simAudiogram)(L.seed, L.weak) : null;
   const ear = audiogram ? soundDifficulty({ audiogram }) : null;
-  const st: State = { a: L.a, s: new Map(L.s0), ...(ear ? { aud: audTruth(ear) } : {}) };
+  const st: State = { a: L.a, s: new Map(L.s0), ...(ear ? { aud: audTruth(ear, o.aud?.k ?? AUD_K) } : {}) };
   const sessions: SessionLog[] = [];
   const stats: SessionStat[] = [];
   const preds: { model: Pred[]; base: Pred[]; ewma: Pred[] } = { model: [], base: [], ewma: [] };
