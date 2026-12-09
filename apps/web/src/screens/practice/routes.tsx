@@ -16,6 +16,8 @@ export const shell: RouteObject[] = [
   })),
   // 독화 수업 목록은 학습 탭의 독화로 옮겼다(결정 0018)
   { path: 'practice/lips', element: <Navigate to="/practice?track=lips" replace /> },
+  // 아무 말 입모양(결정 0020): 적은 말을 3D 얼굴이 소리 없이 말한다. 정적 경로라 ':lesson'보다 먼저 맞는다
+  { path: 'practice/lips/say', lazy: async () => ({ Component: (await import('./LipsSay')).LipsSay }) },
   { path: 'practice/lips/:lesson', lazy: async () => ({ Component: (await import('./Lips')).Lips }) },
   // 모양 하나씩 보기(한 모양씩 + 나란히 비교): 수업 화면을 사진 한 장·주 버튼 하나로 덜어 내고 옮겨 온 하위 화면
   { path: 'practice/lips/:lesson/shapes', lazy: async () => ({ Component: (await import('./Lips')).LipShapes }) },

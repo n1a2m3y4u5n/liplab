@@ -1,18 +1,18 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { SpeakerHigh } from '@phosphor-icons/react';
-import { useLipClock } from '../../../components/lips/Stage';
-import { Mover } from '../../../components/lips/Mover';
-import { useClockTracks } from '../../../components/lips/Transport';
-import { syllableMoment } from '../../../components/lips/tracks';
-import { loadText } from '../../../components/onboarding/checkAudio';
-import { spectralBars, SpectralWave, type SpecBar } from '../../../components/onboarding/SpectralWave';
-import { usePlayer } from '../../../components/onboarding/usePlayer';
-import { useCalm } from '../../../components/ui/useCalm';
-import { HOSPITAL, LIP_LESSONS } from '../../../data/curriculum';
-import type { TrackId } from '../../../learn/core';
-import type { Plan } from '../../../session/plan';
-import type { Learn } from '../../../learn/tracks';
-import { LIP_CONTENT } from '../../../lips/content';
+import { useLipClock } from '../../components/lips/Stage';
+import { Mover } from '../../components/lips/Mover';
+import { useClockTracks } from '../../components/lips/Transport';
+import { syllableMoment } from '../../components/lips/tracks';
+import { loadText } from '../../components/onboarding/checkAudio';
+import { spectralBars, SpectralWave, type SpecBar } from '../../components/onboarding/SpectralWave';
+import { usePlayer } from '../../components/onboarding/usePlayer';
+import { useCalm } from '../../components/ui/useCalm';
+import { HOSPITAL, LIP_LESSONS } from '../../data/curriculum';
+import type { TrackId } from '../../learn/core';
+import type { Plan } from '../../session/plan';
+import type { Learn } from '../../learn/tracks';
+import { LIP_CONTENT } from '../../lips/content';
 import css from './live.module.css';
 
 /**

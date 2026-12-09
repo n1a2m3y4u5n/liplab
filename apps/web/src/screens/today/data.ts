@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
-import { TRACK_IDS, useLearn, type Item, type Learn, type TrackId } from '../../../learn/tracks';
-import { thisWeek, usePractice } from '../../../state/practice';
-import { useProfile } from '../../../state/profile';
+import { TRACK_IDS, useLearn, type Item, type Learn, type TrackId } from '../../learn/tracks';
+import { thisWeek, usePractice } from '../../state/practice';
+import { useProfile } from '../../state/profile';
 import { lipsNow } from './live';
 
-/** 세 시안이 같이 쓰는 오늘의 값: 추천 종류, 종류마다 지금 단계·다음 할 것·시작 주소·시작 버튼 말·권하는 이유 */
+/** 오늘 화면(과 시안 셋)이 같이 쓰는 오늘의 값: 추천 종류, 종류마다 지금 단계·다음 할 것·시작 주소·시작 버튼 말·권하는 이유 */
 export type TrackNow = {
   id: TrackId;
   name: string;
@@ -27,7 +27,10 @@ export function useConcept() {
   const learn = useLearn();
   const name = useProfile((p) => p.label);
   const sessions = usePractice((s) => s.sessions);
-  const week = useMemo(() => thisWeek(sessions, Date.now()), [sessions]);
+  const onboardedAt = useProfile((p) => p.onboardedAt);
+  // 이번 주는 시작점 체크(옛 기록은 첫 연습)부터 센다
+  const since = onboardedAt ?? (sessions.length ? Math.min(...sessions.map((s) => s.startedAt)) : null);
+  const week = useMemo(() => thisWeek(sessions, Date.now(), since ?? Date.now()), [sessions, since]);
   const days = week.filter((d) => (d.minutes ?? 0) > 0).length;
   const todayMin = Math.round(week.find((d) => d.today)?.minutes ?? 0);
   const met = todayMin >= learn.plan.minutes;
@@ -61,7 +64,7 @@ function tracksNow(learn: Learn, met: boolean): Record<TrackId, TrackNow> {
       out[id] = {
         ...base,
         title: plan.step.title,
-        line: `${plan.step.focus} 소리를 귀로 구별해요`,
+        line: plan.step.where,
         why: rec ? plan.why : progress,
         to: '/session/today',
         // 오늘 목표를 채운 날은 매듭을 짓고, 더 하고 싶으면 가볍게(페르소나 검토 2차)

@@ -46,11 +46,10 @@ test('a fresh learner sees designed empty states, never sample numbers', async (
   await page.goto('/practice/review');
   await expect(page.getByRole('heading', { name: '아직 복습할 짝이 없어요' })).toBeVisible();
   await page.goto('/practice');
-  await expect(page.getByRole('link', { name: /^다시 볼 짝 틀린 짝이 생기면 여기 모여요/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /다시 볼 짝 틀린 짝이 생기면 모여요/ })).toHaveAttribute('href', '/practice/review');
   // 예전 '듣기 단원' 목록 대신 듣기의 진도와 단계(결정 0018): 새 학습자는 0부터, 지어낸 숫자 없이
   await expect(page.getByRole('tab', { name: /^듣기/ })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByText(/^익숙해진 수업 0 \/ \d+$/)).toBeVisible();
-  await expect(page.getByRole('list', { name: /^소리 \d+개 중 익숙해진 소리 0개$/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: '단계', exact: true })).toBeVisible();
 });
 
@@ -74,16 +73,16 @@ test('a seeded three-week history shows the same numbers on Records as on Home',
   expect(await weekMinutes(recWeek)).toEqual(homeDays);
   // 이번 주 숫자 칸의 연습한 날 = 오늘 화면의 '목표 주 3일 중 N일'
   await expect(week.locator('dl')).toContainText(`연습한 날${homeDone}일`);
-  // 익숙해진 소리는 한 줄(소리 지도 자세히)의 값으로, 오늘 화면과 같은 숫자
+  // 익숙해진 소리는 '소리 지도 자세히' 타일의 숫자로, 오늘 화면과 같은 숫자
   await expect(page.getByRole('link', { name: /소리 지도 자세히/ })).toContainText(`${homeFamiliar}/`);
-  // 최근 연습은 5줄과 전체 보기, 입모양 연습은 줄 설명에 이름이 붙는다
+  // 최근 연습은 5줄과 전체 보기, 독화(입모양) 연습은 수업 이름 옆에 '독화' 꼬리표가 붙는다(결정 0020)
   const ses = page.locator('section[aria-labelledby="ses-h"]');
   await expect(ses.locator('li')).toHaveCount(5);
   await ses.getByRole('button', { name: /전체 보기/ }).click();
   expect(await ses.locator('li').count()).toBeGreaterThan(5);
-  await expect(ses.getByText(/입모양 연습/).first()).toBeVisible();
+  await expect(ses.getByText(/독화/).first()).toBeVisible();
 
-  // all-time totals live on 나 (same StatRow), recomputed here from the seeded log with Home's day rule
+  // all-time totals live on 나 ('지금까지' 숫자 셋), recomputed here from the seeded log with Home's day rule
   const byDay = new Map<string, number>();
   for (const s of sessions) {
     const d = new Date(s.startedAt).toDateString();

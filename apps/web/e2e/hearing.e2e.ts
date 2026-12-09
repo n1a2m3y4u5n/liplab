@@ -37,7 +37,7 @@ test('home says why the audiogram moved a set to the front; the 학습 tab recom
   await seed(page, { audiogram: STEEP, device: 'ha-both', sessions: [session()] });
   await page.goto('/');
   const rec = page.locator('section[aria-labelledby="rec-title"]');
-  await expect(rec.getByRole('heading', { level: 2, name: '첫소리 구별' })).toBeVisible();
+  await expect(rec.getByRole('heading', { level: 1, name: '첫소리 구별' })).toBeVisible();
   // the reason sits in the card's '이렇게 맞췄어요' list, still a guess and not a hearing test
   await expect(rec.getByRole('heading', { name: '내 청력도에 맞춤' })).toBeVisible();
   await expect(rec.getByText(NOTE)).toBeVisible();

@@ -41,14 +41,16 @@ type RowProps = {
   inline?: boolean;
 };
 
-/** The one list row (critique 2026-12-09 §4): icon · title · description · value · chevron. */
-export function Row({ title, description, icon, tone, value, to, trailing, inline }: RowProps) {
+/**
+ * The one list row. 결정 0020(사장님 2026-12-09 "두꺼운 글씨 아래에 작은 글씨 설명 눈에 ㅈㄴ 안들어와"): 아이콘 네모는
+ * 그리지 않고(`icon`·`tone`은 예전 호출을 위해 받기만 한다), 이름과 설명은 같은 크기의 한 문단(굵은 이름, 이어서 설명).
+ */
+export function Row({ title, description, value, to, trailing, inline }: RowProps) {
   const body = (
     <>
-      {icon && <span className={css.icon} data-tone={tone} aria-hidden>{icon}</span>}
       <span className={css.text}>
         <b className={css.title}>{title}</b>
-        {description && <span className={css.desc}>{description}</span>}
+        {description && <> <span className={css.desc}>{description}</span></>}
       </span>
       {value !== undefined && value !== null && value !== false && <span className={css.value}>{value}</span>}
       {to && <CaretRight size={18} weight="bold" aria-hidden className={css.chev} />}
@@ -57,9 +59,9 @@ export function Row({ title, description, icon, tone, value, to, trailing, inlin
   return (
     <li className={css.li}>
       {to ? (
-        <Link to={to} className={css.row} data-link data-noicon={!icon || undefined} data-inline={inline || undefined} viewTransition>{body}</Link>
+        <Link to={to} className={css.row} data-link data-inline={inline || undefined} viewTransition>{body}</Link>
       ) : (
-        <div className={css.row} data-noicon={!icon || undefined} data-inline={inline || undefined}>{body}</div>
+        <div className={css.row} data-inline={inline || undefined}>{body}</div>
       )}
       {trailing && <span className={css.trailing}>{trailing}</span>}
     </li>

@@ -1,70 +1,44 @@
-/* Apple inset-grouped list (09-design-language §3–4): a white card, inset separators, 64px rows. */
-.rows { list-style: none; margin: 0; padding: 0; container-type: inline-size; min-width: 0; }
-.rows[data-framed] { border-radius: var(--r-lg); background: var(--surface); overflow: hidden; box-shadow: var(--shadow-card); }
-.li { position: relative; display: flex; align-items: center; min-width: 0; }
-.li + .li::before {
-  content: ''; position: absolute; top: 0; right: 0; left: var(--s-5); height: 1px; background: var(--hairline);
+/* 줄 목록(결정 0020): 흰 바탕 위 1.5px 선, 아이콘 네모 없음. 이름과 설명은 17px 한 문단(굵은 이름 + ink-2 설명). */
+.rows {
+  list-style: none; margin: 0; padding: 0; container-type: inline-size; min-width: 0;
+  border-top: 1.5px solid var(--paper-3);
 }
-.li + .li:has(.icon)::before { left: calc(var(--s-5) + 40px + var(--s-4)); }
-.rows:not([data-framed]) .li + .li::before { left: 0; }
-.rows:not([data-framed]) .li + .li:has(.icon)::before { left: calc(40px + var(--s-4)); }
+.li { position: relative; display: flex; align-items: center; min-width: 0; border-bottom: 1.5px solid var(--paper-3); }
 
 .row {
-  flex: 1; min-width: 0; display: grid; align-items: center; column-gap: var(--s-4); row-gap: 2px;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  grid-template-areas: 'icon text value chev';
-  min-height: 64px; padding: var(--s-3) var(--s-5);
+  flex: 1; min-width: 0; display: grid; align-items: center; column-gap: 12px; row-gap: 4px;
+  grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'text value chev';
+  min-height: 64px; padding: 14px 4px;
   color: inherit; text-decoration: none;
   transition: background var(--dur-quick) var(--ease-out);
 }
-/* 그림 칸이 없는 줄은 그 칸과 칸 사이 간격도 없다(글자가 머리글과 같은 줄에서 시작) */
-.row[data-noicon] { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'text value chev'; }
-.rows:not([data-framed]) .row { padding-inline: 0; }
 .row[data-link]:active { background: var(--paper-2); }
-@media (hover: hover) { .row[data-link]:hover { background: var(--surface-2); } }
+@media (hover: hover) { .row[data-link]:hover .title { color: var(--action-ink); } .row[data-link]:hover .chev { color: var(--action); } }
 .row[data-link]:focus-visible { outline-offset: -3px; }
 
-/* icon tile: neutral by default; `tone` gives it a meaning colour (Apple Settings) */
-.icon {
-  grid-area: icon; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
-  background: var(--paper-2); color: var(--ink-2);
+.text {
+  grid-area: text; display: block; min-width: 0;
+  font-size: 1.0625rem; line-height: 1.55; color: var(--ink-2); word-break: keep-all; text-wrap: pretty;
 }
-.icon[data-tone='blue'] { background: var(--action-tint); color: var(--action); }
-.icon[data-tone='green'] { background: var(--correct-tint); color: var(--correct-ink); }
-.icon[data-tone='orange'] { background: var(--coral-tint); color: var(--coral-ink); }
-.icon[data-tone='purple'] { background: var(--iris-tint); color: var(--iris-ink); }
-.icon[data-tone='red'] { background: var(--danger-tint); color: var(--danger-ink); }
-/* v3: pastel tiles around a 3D image */
-.icon img { width: 30px; height: 30px; }
-.icon[data-tone='sky'] { background: var(--tile-sky); }
-.icon[data-tone='peach'] { background: var(--tile-peach); }
-.icon[data-tone='mint'] { background: var(--tile-mint); }
-.icon[data-tone='lemon'] { background: var(--tile-lemon); }
-.icon[data-tone='lavender'] { background: var(--action-tint); }
-.text { grid-area: text; display: grid; gap: 2px; min-width: 0; line-height: 1.35; }
-.title { font-weight: var(--fw-bold); font-size: var(--fs-md); letter-spacing: -0.02em; }
-.desc { font-size: var(--fs-sm); color: var(--ink-3); }
+.title { font-weight: var(--fw-heavy); color: var(--ink); letter-spacing: -0.02em; transition: color var(--dur-quick) var(--ease-out); }
+.desc { font-weight: var(--fw-medium); }
 .value {
-  grid-area: value; justify-self: end; display: inline-flex; align-items: center; gap: var(--s-2);
-  max-width: 14rem; font-size: var(--fs-sm); color: var(--ink-3); text-align: right; font-variant-numeric: tabular-nums;
+  grid-area: value; justify-self: end; display: inline-flex; align-items: center; gap: 8px;
+  max-width: 14rem; font-size: 1rem; font-weight: var(--fw-bold); color: var(--ink-2); text-align: right; font-variant-numeric: tabular-nums;
 }
-.chev { grid-area: chev; color: var(--ink-4); }
-.trailing { flex: none; display: flex; align-items: center; gap: var(--s-1); padding-right: var(--s-3); }
+.chev { grid-area: chev; color: var(--ink-4); transition: color var(--dur-quick) var(--ease-out); }
+.trailing { flex: none; display: flex; align-items: center; gap: 4px; padding-left: 8px; }
 
-/* narrow rows: the value drops under the description */
+/* 좁은 줄: 값은 글 아래로 */
 @container (max-width: 30rem) {
-  .row { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'icon text chev' 'icon value chev'; }
+  .row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'text chev' 'value chev'; }
   .value { justify-self: start; max-width: none; text-align: left; }
-  .icon { align-self: start; margin-top: 2px; }
-  .row[data-noicon] { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'text chev' 'value chev'; }
   /* 짧은 값(81%)은 좁아도 오른쪽에 */
-  .row[data-inline] { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: 'icon text value chev'; }
-  .row[data-inline][data-noicon] { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'text value chev'; }
+  .row[data-inline] { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'text value chev'; }
   .row[data-inline] .value { justify-self: end; text-align: right; }
 }
 
-:global(:root[data-contrast='high']) .rows[data-framed] { box-shadow: 0 0 0 2px var(--ink); }
-:global(:root[data-contrast='high']) .li + .li::before { height: 2px; }
-/* 필요한 것만 보기: taller rows, title one step up */
+:global(:root[data-contrast='high']) .rows, :global(:root[data-contrast='high']) .li { border-color: var(--ink); }
+/* 필요한 것만 보기: 더 큰 줄 */
 :global(:root[data-simple='on']) .row { min-height: 80px; }
-:global(:root[data-simple='on']) .title { font-size: var(--fs-lg); }
+:global(:root[data-simple='on']) .text { font-size: 1.1875rem; }

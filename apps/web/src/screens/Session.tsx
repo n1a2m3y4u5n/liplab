@@ -11,7 +11,6 @@ import { buildDeck, deckSeed } from '../session/deck';
 import { josa } from '../lib/josa';
 import { ArrowClockwise, ArrowRight, Ear, Play, SpeakerHigh, X } from '@phosphor-icons/react';
 import { Waveform } from '../components/Waveform';
-import { FrequencyStrip } from '../components/FrequencyStrip';
 import { audioContext, envelope, haptic, load, play, unlock, type Playback } from '../audio/engine';
 import { mixInNoise } from '../audio/mix';
 import { alignPair } from '../audio/align';
@@ -19,6 +18,7 @@ import { ssnBuffer } from '../audio/ssn';
 import { weightedSnr } from '@liplab/engine';
 import { clipUrl, useSession, type Item } from '../session/useSession';
 import { AddedNote } from '../components/session/SettingsSheet';
+import { LowHighStrip } from '../components/session/LowHighStrip';
 import css from './Session.module.css';
 
 /** What the learner can SEE on the speaker's face (they watch, not speak), and plainly when it is not visible. */
@@ -185,6 +185,8 @@ function SessionRun() {
   const [cmp, setCmp] = useState<{ a: Playback | null; b: Playback | null; on: 'a' | 'b' | null }>({ a: null, b: null, on: null });
   const stopRef = useRef<() => void>(() => {});
   const cmpRef = useRef<HTMLDivElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLElement>(null);
 
   const item = s.item;
   const quiet = useClip(item?.answer, item?.voice);
@@ -209,6 +211,19 @@ function SessionRun() {
   );
 
   useEffect(() => { setPlays(0); setPanel('none'); setPb(null); setCmp({ a: null, b: null, on: null }); }, [item?.key]);
+  // 휴대폰: 아래에 뜬 시트의 실제 높이만큼만 쪽 아래를 비워, 보기 칸이 시트 바로 위까지 차게 한다(빈 띠 없이)
+  const answeredNow = s.phase !== 'ready';
+  useEffect(() => {
+    const el = sheetRef.current;
+    const page = pageRef.current;
+    if (!answeredNow || !el || !page) return;
+    const ro = new ResizeObserver(() => page.style.setProperty('--sheet-h', `${Math.round(el.getBoundingClientRect().height)}px`));
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      page.style.removeProperty('--sheet-h');
+    };
+  }, [answeredNow, item?.key]);
   useEffect(() => {
     if (!s.done) return;
     // the finished session goes into the local practice log first; Done reads it back by id (survives reload)
@@ -290,12 +305,12 @@ function SessionRun() {
 
   // the two sounds of a miss on the low-to-high strip: on a phone the strip lives only here (critique 2026-12-09)
   const missJamo = [target, pickedJamo].filter((j, i, a) => j && HZ_BY_LABEL.has(j) && a.indexOf(j) === i);
-  const answered = s.phase !== 'ready';
+  const answered = answeredNow;
   const lay = reduce ? false : true;
   const layT = { duration: 0.34, ease: [0.22, 1, 0.36, 1] as const };
 
   return (
-    <div className={css.page} data-sheet={answered || undefined}>
+    <div ref={pageRef} className={css.page} data-sheet={answered || undefined}>
       <header className={css.top}>
         <Link to="/" className={css.close} aria-label="연습 그만하기 (지금까지 한 건 저장돼요)"><X size={24} weight="bold" /></Link>
         <Ticks deck={s.deck} index={s.index} />
@@ -322,15 +337,18 @@ function SessionRun() {
               <motion.div layout={lay ? 'position' : false} transition={layT} className={css.playText}>
                 <p className={css.playCap} aria-hidden>{!clip ? '소리 준비 중' : plays === 0 ? '눌러서 들어요' : '한 번 더 듣기'}</p>
                 <p className={css.voice}>
-                  <SpeakerHigh size={16} aria-hidden /> 기계 생성 음성, {item.voice.startsWith('f') ? '여성' : '남성'} {item.voice.slice(1)}
+                  <SpeakerHigh size={18} aria-hidden /> 기계 생성 음성, {item.voice.startsWith('f') ? '여성' : '남성'} {item.voice.slice(1)}
                   {noisyNow && mixed && <SnrLabel snr={mixed.snr} />}
                   {plan.noise && !item.noisy && <span className={css.snr}>조용한 곳</span>}
                 </p>
               </motion.div>
             </div>
-            <div className={css.waveWrap}>
-              <Waveform env={!answered && plays === 0 ? null : clip?.env ?? null} noise={noisyNow && clip === mixed ? mixed?.floor : null} playback={pb} band={band} height={84} label={noisyNow ? '지금 들은 소리의 모양. 빗금은 함께 깔린 잡음이에요' : '지금 들은 소리의 모양'} />
-            </div>
+            {/* 소리 모양은 한 번 들은 뒤에만: 듣기 전의 빈 점줄은 고장처럼 보였다(결정 0020) */}
+            {(plays > 0 || answered) && (
+              <div className={css.waveWrap}>
+                <Waveform env={clip?.env ?? null} noise={noisyNow && clip === mixed ? mixed?.floor : null} playback={pb} band={band} height={84} label={noisyNow ? '지금 들은 소리의 모양. 빗금은 함께 깔린 잡음이에요' : '지금 들은 소리의 모양'} />
+              </div>
+            )}
             <div className={css.rate} role="radiogroup" aria-label="빠르기">
               {([1, 0.8] as const).map((r) => (
                 <button key={r} type="button" role="radio" aria-checked={rate === r} onClick={() => setRate(r)}>
@@ -380,13 +398,14 @@ function SessionRun() {
               })}
             </div>
             {plays === 0 && <p className={css.hint}><Ear size={18} aria-hidden /> 먼저 소리를 들어 보세요</p>}
-            {optionJamo.length > 1 && <div className={css.freq}><FrequencyStrip focus={optionJamo} label={`이 문제의 소리 ${optionJamo.join(', ')}의 높낮이 위치`} /></div>}
+            {optionJamo.length > 1 && <div className={css.freq}><LowHighStrip focus={optionJamo} label={`이 문제의 소리 ${optionJamo.join(', ')}의 높낮이 위치`} /></div>}
           </motion.section>
 
           <AnimatePresence>
             {answered && (
               <motion.aside
                 key={item.key}
+                ref={sheetRef}
                 className={css.sheet}
                 data-tone={s.phase === 'answered-correct' ? 'correct' : 'retry'}
                 initial={reduce ? { opacity: 0 } : { opacity: 0, y: 28 }}
@@ -422,7 +441,7 @@ function SessionRun() {
                             <p className={css.diffCue}><i aria-hidden />여기가 달라요: {diffCue(point.pos, target, pickedJamo)}</p>
                           )}
                           {missJamo.length > 1 && (
-                            <div className={css.cmpFreq}><FrequencyStrip focus={missJamo} label={`${missJamo.join(', ')}의 높낮이 위치`} /></div>
+                            <div className={css.cmpFreq}><LowHighStrip focus={missJamo} label={`${missJamo.join(', ')}의 높낮이 위치`} /></div>
                           )}
                         </motion.div>
                       )}

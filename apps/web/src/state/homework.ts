@@ -76,7 +76,7 @@ export const useHomework = homeworkStore.use;
 // what a teacher or guardian sent is the account's: gone from the device at every sign-out (security review M4)
 const forget = () => homeworkStore.set({ learnerId: null, items: [] });
 onSignedOut(forget);
-if (!authStore.get().signedIn && homeworkStore.get().items.length) forget(); // left by a version before this rule
+if (!authStore.get().signedIn && (homeworkStore.get().items.length || homeworkStore.get().learnerId)) forget(); // left by a version before this rule, or signed out while this module wasn't loaded
 export const homeworkFor = (learnerId: string | null, c: Cache = homeworkStore.get()) =>
   learnerId && c.learnerId === learnerId ? c.items : [];
 

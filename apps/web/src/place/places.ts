@@ -11,10 +11,11 @@ import type { Situation as CardSituation } from '../state/cards';
  * starter cards of that situation (state/cards SEED: h-name, h-mask, h-medicine, o-bell, o-point, o-interp, o-turn)
  * and the 병원 practice pack's lines (data/curriculum HOSPITAL: amounts are best read on a screen or receipt).
  */
-export type PlaceId = 'hospital' | 'bank' | 'office' | 'restaurant' | 'meeting' | 'transit' | 'home' | 'hall';
+export type PlaceId = 'hospital' | 'bank' | 'office' | 'restaurant' | 'meeting' | 'transit' | 'home' | 'hall' | 'other';
 
 export type Tip = { head: string; why: string };
-export type Place = { id: PlaceId; label: string; tips: Tip[]; ask: { text: string; situation: CardSituation }; helps: string[] };
+/** hear: 그곳에서 처음 듣기 쉬운 말(한글만). 대화 탭의 장소 준비에서 3D 얼굴로 입모양을 미리 본다(결정 0020) */
+export type Place = { id: PlaceId; label: string; tips: Tip[]; ask: { text: string; situation: CardSituation }; helps: string[]; hear: string[] };
 
 export const PLACES: Place[] = [
   {
@@ -28,6 +29,7 @@ export const PLACES: Place[] = [
     ],
     ask: { text: '제 이름을 부르실 때 손짓으로도 알려 주세요', situation: 'hospital' },
     helps: ['글로 받음', '손짓 호출', '되말해 확인', '마스크 내려 달라고 함'],
+    hear: ['성함이 어떻게 되세요', '어디가 불편하세요', '언제부터 그러셨어요', '처방전 받아 가세요'],
   },
   {
     id: 'bank',
@@ -40,6 +42,7 @@ export const PLACES: Place[] = [
     ],
     ask: { text: '제가 소리를 잘 못 들어요. 번호표 대신 진동벨이 있을까요?', situation: 'office' },
     helps: ['글로 받음', '화면이나 진동벨 호출', '되말해 확인', '금액을 화면으로 봄'],
+    hear: ['번호표 뽑으셨어요', '신분증 주시겠어요', '비밀번호 눌러 주세요', '여기 서명해 주세요'],
   },
   {
     id: 'office',
@@ -52,6 +55,7 @@ export const PLACES: Place[] = [
     ],
     ask: { text: '제 차례가 되면 손짓으로 알려 주세요', situation: 'office' },
     helps: ['글로 받음', '손짓 호출', '짚어서 알려 줌', '통역 신청'],
+    hear: ['번호표 뽑으셨어요', '신분증 주시겠어요', '여기 적어 주세요', '저쪽 창구로 가세요'],
   },
   {
     id: 'restaurant',
@@ -64,6 +68,7 @@ export const PLACES: Place[] = [
     ],
     ask: { text: '음악 소리를 조금 줄여 주실 수 있을까요?', situation: 'restaurant' },
     helps: ['벽을 등진 자리', '창문을 등진 자리', '소음에서 먼 자리', '음악을 줄여 달라고 함'],
+    hear: ['몇 분이세요', '드시고 가세요', '포장해 가세요', '카드 꽂아 주세요'],
   },
   {
     id: 'meeting',
@@ -76,6 +81,7 @@ export const PLACES: Place[] = [
     ],
     ask: { text: '한 번에 한 분씩 말씀해 주시면 잘 따라갈 수 있어요.', situation: 'meeting' },
     helps: ['앞자리', '자료를 미리 받음', '자막이나 문자', '한 사람씩 말하기'],
+    hear: ['다음 안건으로 넘어갈게요', '질문 있으세요', '화면 보이세요', '다음 주까지 해 주세요'],
   },
   {
     id: 'transit',
@@ -88,6 +94,7 @@ export const PLACES: Place[] = [
     ],
     ask: { text: '중요한 이야기는 내려서 마주 보고 해 주세요.', situation: 'general' },
     helps: ['화면 안내', '얼굴이 보이는 자리', '창문과 음악 끔', '잘 들리는 쪽'],
+    hear: ['어디까지 가세요', '카드 대 주세요', '이번 역은 시청입니다', '내리실 분 계세요'],
   },
   {
     id: 'home',
@@ -100,6 +107,7 @@ export const PLACES: Place[] = [
     ],
     ask: { text: '한 사람씩, 저를 보고 말해 주세요.', situation: 'general' },
     helps: ['TV와 음악 끔', '얼굴이 보이는 자리', '한 사람씩 말하기', '함께 카드를 보여 줌'],
+    hear: ['밥 먹었어', '이리 와 봐', '언제 와', '잘 지냈어'],
   },
   {
     id: 'hall',
@@ -112,8 +120,50 @@ export const PLACES: Place[] = [
     ],
     ask: { text: '청각 보조 장치(유도 루프나 FM)가 있나요?', situation: 'general' },
     helps: ['앞쪽 가운데', '보조 장치', '자료를 미리 받음', '자막 회차'],
+    hear: ['자리에 앉아 주세요', '휴대폰을 꺼 주세요', '다 같이 일어나 주세요', '잠시 쉬었다 할게요'],
   },
 ];
+
+/**
+ * 목록에 없는 곳(사장님 2026-12-09 "기본으로 만들어진 쟤네 빼고 다른 상황에서는 못쓰는거잖아"): 어디서나 통하는 준비.
+ * 먼저 알리기, 밝은 자리, 미리 적어 가기, 숫자는 글로 — 위 여덟 곳의 공통 조언만 모았다(새로 지어낸 약속 없음).
+ */
+export const OTHER: Place = {
+  id: 'other',
+  label: '다른 곳',
+  tips: [
+    { head: '도착하면 잘 못 듣는다고 먼저 알려요', why: '처음에 한 번 말해 두면 상대가 얼굴을 보고 천천히 말해 줘요. 카드로 보여 줘도 돼요.' },
+    { head: '상대 얼굴이 밝게 보이는 자리', why: '창을 등지고 앉으면 상대 얼굴에 빛이 들어 입모양이 잘 보여요.' },
+    { head: '물어볼 말을 미리 적어 가요', why: '물어볼 것을 적어 두면 되묻는 횟수가 줄고, 대답도 글로 받기 쉬워요.' },
+    { head: '숫자와 시간은 글로 받아요', why: '숫자는 비슷하게 들리는 것이 많아 한 번 들은 것으로 확신하기 어려워요.' },
+  ],
+  ask: { text: '제가 잘 못 들어요. 얼굴을 보고 천천히 말씀해 주세요.', situation: 'general' },
+  helps: ['먼저 알림', '밝은 자리', '미리 적어 감', '글로 받음'],
+  hear: ['성함이 어떻게 되세요', '잠시만 기다려 주세요', '이쪽으로 오세요', '다시 말씀드릴까요'],
+};
+
+/** 적은 곳 이름의 낱말로 가까운 준비를 찾는다. 한 글자 이름(집·절·역·차)은 그 글자만 적었을 때만 맞춘다 */
+const WORDS: [PlaceId, string[], string[]][] = [
+  ['hospital', ['병원', '의원', '치과', '한의원', '약국', '보건소', '검진', '진료', '응급실', '이비인후과'], []],
+  ['bank', ['은행', '증권', '대출', '통장', '보험'], []],
+  ['office', ['관공서', '주민센터', '행정복지센터', '구청', '군청', '시청', '동사무소', '우체국', '세무서', '법원', '경찰서', '민원', '등기소', '출입국', '고용센터'], []],
+  ['restaurant', ['식당', '카페', '음식점', '술집', '레스토랑', '빵집', '편의점', '마트', '시장', '가게', '매장', '미용실', '백화점'], []],
+  ['meeting', ['회의', '수업', '학교', '강의실', '면접', '회사', '직장', '교육', '학원', '세미나', '상담'], []],
+  ['transit', ['버스', '지하철', '택시', '기차', '공항', '비행기', '자동차', '운전', '터미널', '정류장', '기차역', '지하철역'], ['역', '차']],
+  ['home', ['가족', '모임', '명절', '친척', '생일', '집들이', '시댁', '처가', '본가'], ['집']],
+  ['hall', ['강의', '강연', '공연', '예배', '교회', '성당', '사찰', '영화', '콘서트', '결혼식', '장례식', '박물관', '전시', '미사', '법회'], ['절']],
+];
+
+export function matchPlace(text: string): Place | null {
+  const t = text.replace(/\s+/g, '').toLowerCase();
+  if (!t) return null;
+  const exact = PLACES.find((p) => p.label.replace(/\s+/g, '') === t);
+  if (exact) return exact;
+  for (const [id, words, single] of WORDS) {
+    if (single.includes(t) || words.some((w) => t.includes(w))) return PLACES.find((p) => p.id === id)!;
+  }
+  return null;
+}
 
 /** 'counter' was the shared 병원·관공서 창구 entry before the split; old links land on 병원. */
 const ALIAS: Record<string, PlaceId> = { counter: 'hospital' };

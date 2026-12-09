@@ -2,86 +2,84 @@ import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { m as motion } from 'motion/react';
 import { CaretRight } from '../../components/icons/lite';
+import { Logo } from '../../components/Logo';
+import { useRecords } from '../../components/records/useRecords';
 import { enter, useCalm } from '../../components/ui/useCalm';
-import { StatRow } from '../../components/records/StatRow';
 import { PHONEMES } from '../../data/phonemes';
-import { useProfile } from '../../state/profile';
+import { fmtDot, fromIso } from '../../lib/dates';
+import { pctOf } from '../../lib/stats';
 import { useAuth } from '../../state/auth';
-import { useSyncStatus } from '../../state/sync';
-import { phonemeMastery, usePractice, type PhonemeMastery } from '../../state/practice';
-import { totals } from '../../state/records';
-import { useEarNotes } from '../../state/notes';
+import { byDateDesc, useEarNotes, type NoteKind } from '../../state/notes';
+import type { PhonemeMastery } from '../../state/practice';
+import { useProfile } from '../../state/profile';
 import { linkCountsFor, sharingStore } from '../../state/sharing';
-import { daysSince, profileTags } from './data';
+import { useSyncStatus } from '../../state/sync';
+import { MiniMap, Tile } from '../records/Tile';
+import tile from '../records/Tile.module.css';
+import { WeekBars } from '../records/WeekBars';
+import { VOICE_SENTENCES, daysSince, profileTags } from './data';
 import { useMe, useVoiceSessions } from './meStore';
 import css from './MeHome.module.css';
 
 type State = PhonemeMastery['state'];
 const STATE_WORD: Record<State, string> = { familiar: '익숙해요', practicing: '연습 중', new: '아직' };
 const ORDER: Record<State, number> = { familiar: 0, practicing: 1, new: 2 };
+const NOTE_KIND: Record<NoteKind, string> = { situation: '상황', fatigue: '피로', mapping: '조절', device: '기기' };
 /** a sound check is suggested again after this many days */
 const CHECK_CYCLE = 28;
+/** 가족 목소리 타일의 소리 모양: 짧은 말 한 마디의 크기 흐름(높낮이 %) */
+const WAVE = [18, 34, 58, 82, 64, 40, 72, 96, 78, 52, 30, 46, 66, 44, 24, 14];
 
-/** One hairline row: title, a short real value, chevron. */
-function Item({ to, title, meta, className }: { to: string; title: string; meta?: ReactNode; className?: string }) {
+/** 한 줄(결정 0020 §4): 이름과 오른쪽 값, 꺾쇠. 줄 전체를 누른다. */
+function Item({ to, title, meta }: { to: string; title: string; meta?: ReactNode }) {
   return (
-    <li className={className}>
+    <li>
       <Link to={to} className={css.item} viewTransition>
         <span className={css.itemTitle}>{title}</span>
-        {meta !== undefined && meta !== null && <span className={css.itemMeta}>{meta}</span>}
+        {meta !== undefined && meta !== null && <span className={css.itemMeta}><span className="visually-hidden">, </span>{meta}</span>}
         <CaretRight size={18} weight="bold" aria-hidden className={css.chev} />
       </Link>
     </li>
   );
 }
 
-/**
- * 나 탭의 기능 넷(사장님 2026-12-09 "아 이 서비스에는 이런 기능이 있구나"): 소리 지도, 보고서, 가족 목소리, 귀 노트를
- * 같은 크기의 칸으로. 칸마다 그 기능이 보여 주는 것을 작게 그린다(지도는 내 실제 20칸, 노트는 내 마지막 노트 제목).
- */
-type Tool = { to: string; name: string; text: string; fig: ReactNode; className?: string };
-function Tools({ tools }: { tools: Tool[] }) {
+/** 숫자 칸: 큰 숫자 위, 이름 아래(dt가 먼저라 낭독은 '연습한 날 10일') */
+function Num({ k, v, unit }: { k: string; v: number | null; unit: string }) {
   return (
-    <ul className={css.tools} aria-label="내 기록과 도구">
-      {tools.map((t) => (
-        <li key={t.to} className={t.className}>
-          <Link to={t.to} className={css.tool} viewTransition>
-            <span className={css.toolFig} aria-hidden>{t.fig}</span>
-            <span className={css.toolName}>{t.name}</span>
-            <span className={css.toolText}>{t.text}</span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <div>
+      <dt>{k}</dt>
+      <dd>{v === null ? <span className={css.none}>아직</span> : <><span className="num">{v}</span><small>{unit}</small></>}</dd>
+    </div>
   );
 }
 
-/** Who: the initial in a violet circle, the name, one plain line (no pills). The whole row opens the profile. */
+/** 나: 이름 한 줄. 오른쪽 값은 기기와 대화 방법(건강 정보 동의 뒤에만 기기). 줄 전체가 듣기 프로필로 간다. */
 function Who() {
   const p = useProfile((s) => s);
   const name = p.label?.trim() || '나';
-  const initial = name[0] ?? '나';
   const tags = profileTags(p);
   return (
-    <Link to={p.onboarded ? '/me/profile' : '/welcome'} className={css.who} aria-label={p.onboarded ? `${name}, 듣기 프로필 보기` : '내 듣기 프로필 3분 만들기'}>
-      <span className={css.avatar} aria-hidden>{initial}</span>
-      <span className={css.whoText}>
-        <b className={css.name}>{name}</b>
-        {p.onboarded ? (
-          <span className={css.sub}>{tags.length ? tags.join(', ') : '듣기 프로필'}</span>
-        ) : (
-          <span className={css.make}>내 듣기 프로필 3분 만들기</span>
-        )}
+    <Link to={p.onboarded ? '/me/profile' : '/welcome'} className={css.who} viewTransition>
+      <span className={css.avatar} aria-hidden>{name[0] ?? '나'}</span>
+      <b className={css.name}>{name}</b>
+      <span className={css.whoVal} data-make={!p.onboarded || undefined}>
+        <span className="visually-hidden">, </span>
+        {p.onboarded ? (tags.length ? tags.join(', ') : '듣기 프로필') : '듣기 프로필 3분 만들기'}
       </span>
-      <CaretRight size={18} weight="bold" aria-hidden className={css.whoChev} />
+      <CaretRight size={18} weight="bold" aria-hidden className={css.chev} />
     </Link>
   );
 }
 
+/**
+ * 나 탭(결정 0020): 흰 바탕, 제목 '나'. 이름 한 줄과 '지금까지' 숫자 셋 → 기능 타일(색 면에 실제 재료: 내 소리 지도 20칸,
+ * 실제 숫자가 든 미니 보고서, 가족 목소리의 소리 모양, 내 귀 노트 첫 줄) → 이번 주 막대(연습 기록으로) → 설정 한 줄 목록.
+ * PC(1200 이상)는 두 단: 왼쪽은 나·숫자·타일·목록, 오른쪽은 소리 지도 20칸과 이번 주 막대. 두 단 높이를 맞춘다.
+ */
 export function MeHome() {
   const calm = useCalm();
+  const rec = useRecords();
   const p = useProfile((s) => s);
-  const sessions = usePractice((s) => s.sessions);
   const notes = useEarNotes((s) => s.notes);
   const me = useMe((s) => s);
   const voices = useVoiceSessions();
@@ -90,83 +88,95 @@ export function MeHome() {
   sharingStore.use((s) => s.counts); // re-render when 연결 refreshes the counts
   const links = linkCountsFor(learnerId);
 
-  const { mastery, t } = useMemo(() => ({ mastery: phonemeMastery(sessions), t: totals(sessions) }), [sessions]);
-  const stateOf = (id: string): State => mastery[id]?.state ?? 'new';
-  const count = { familiar: 0, practicing: 0, new: 0 };
-  for (const ph of PHONEMES) count[stateOf(ph.id)]++;
+  const t = rec.totals;
   const total = PHONEMES.length;
-  // the map panel reads like the meter: familiar first, then practising, then the rest, low sounds first in each
-  const tiles = [...PHONEMES].sort((a, b) => ORDER[stateOf(a.id)] - ORDER[stateOf(b.id)] || a.hz - b.hz);
+  const stateOf = (id: string): State => rec.mastery[id]?.state ?? 'new';
+  const order = useMemo(() => [...PHONEMES].sort((a, b) => ORDER[stateOf(a.id)] - ORDER[stateOf(b.id)] || a.hz - b.hz), [rec.mastery]); // eslint-disable-line react-hooks/exhaustive-deps
+  const wk = rec.cal.weeks[rec.cal.weeks.length - 1]!;
+  const first = pctOf(t.firstCorrect, t.items);
+  const lastNote = useMemo(() => [...notes].sort(byDateDesc)[0], [notes]);
+  const owner = p.label?.trim() || null;
 
   // real values only: what this device knows
   const checkDays = p.check.doneAt ? daysSince(p.check.doneAt) : null;
   const checkValue = checkDays === null ? '아직 안 했어요' : checkDays >= CHECK_CYCLE ? '다시 해 볼 때' : checkDays === 0 ? '오늘' : `${checkDays}일 전`;
-  const voiceValue = voices.length ? `${voices.length}명` : me.invites.length ? `초대 ${me.invites.length}명` : '아직 없음';
+  const voiceValue = voices.length ? `가족 ${voices.length}명` : me.invites.length ? `초대 ${me.invites.length}명` : null;
   // what the last visit to 연결 saw; nothing until this device has asked the server (never a guessed '없음')
   const linkValue = !signedIn ? '로그인 필요' : !links ? undefined : links.pending ? `요청 ${links.pending}건` : links.active ? `${links.active}명과 연결` : '연결 없음';
   const syncValue = !signedIn ? '이 기기에만' : sync.pending ? `${sync.pending}개 대기` : '백업됨';
 
   return (
-    <div className={`${css.page} hub`} data-grey>
-      <h1 className="visually-hidden">나</h1>
+    <div className={`${css.page} hub`}>
+      <div className={css.bar}><Logo height={24} /></div>
+      <h1 className={css.title}>나</h1>
+
       <div className={css.grid}>
         <div className={css.main}>
-          <motion.div {...enter(0, calm)}><Who /></motion.div>
+          <motion.section className={`${css.card} ${css.o1}`} aria-labelledby="me-sum" {...enter(0, calm)}>
+            <Who />
+            <div className={css.sum}>
+              <h2 id="me-sum" className={css.h2}>지금까지</h2>
+              <dl className={css.nums} aria-label="지금까지 연습">
+                <Num k="연습한 날" v={t.days} unit="일" />
+                <Num k="연습 시간" v={t.minutes} unit="분" />
+                <Num k="첫 시도 정답" v={first} unit="%" />
+              </dl>
+            </div>
+          </motion.section>
 
-          {/* 숫자는 칸 셋만(연습 탭의 '4/20'과 겹치는 큰 숫자, 막대, 범례는 걷음). 연습 기록과 같은 부품 */}
-          <motion.div className={css.stats} {...enter(1, calm)}>
-            <StatRow t={t} label="지금까지 연습" />
-          </motion.div>
-
-          <motion.div {...enter(3, calm)}>
-            <Tools
-              tools={[
-                {
-                  to: '/records/map',
-                  name: '내 소리 지도',
-                  text: '소리 20개가 어디까지 왔는지',
-                  className: css.mapTool,
-                  fig: <span className={css.miniMap}>{tiles.map((ph) => <i key={ph.id} data-s={stateOf(ph.id)} />)}</span>,
-                },
-                {
-                  to: '/records/report',
-                  name: '병원에 보여 줄 보고서',
-                  text: '연습 기록을 한 장으로, PDF 저장',
-                  fig: (
-                    <span className={css.page1}>
-                      <b />
-                      <i style={{ width: '70%' }} />
-                      <i style={{ width: '52%' }} />
-                      <span className={css.page1Bar}><em style={{ width: `${(count.familiar / total) * 100}%` }} /></span>
-                      <i style={{ width: '60%' }} />
+          <motion.ul className={`${css.tiles} ${css.o2}`} aria-label="내 기록과 도구" {...enter(1, calm)}>
+            <li className={css.mapTile}>
+              <Tile to="/records/map" name="내 소리 지도" tone="lilac" label={`내 소리 지도, 소리 ${total}개 중 ${t.familiar}개 익숙해요`}>
+                <span className={tile.big}>{t.familiar}<small>/{total} 익숙해요</small></span>
+                <MiniMap stateOf={stateOf} letters />
+              </Tile>
+            </li>
+            <li>
+              <Tile to="/records/report" name="병원에 보여 줄 보고서" tone="sky" label="병원에 보여 줄 보고서, 연습 기록 한 장">
+                <span className={css.paper}>
+                  <span className={css.paperHead}>{owner ? `${owner} 님` : '듣기'} 연습 기록</span>
+                  {t.sessions ? (
+                    <span className={css.paperNums}>
+                      <span><b className="num">{t.days}</b>일</span>
+                      <span><b className="num">{t.minutes}</b>분</span>
                     </span>
-                  ),
-                },
-                {
-                  to: '/me/family',
-                  name: '가족 목소리로 연습',
-                  text: voices.length ? `가족 ${voiceValue}의 목소리로 들어요` : me.invites.length ? `${voiceValue}, 녹음을 기다려요` : '가족이 읽어 준 낱말로 듣기 연습',
-                  fig: <span className={css.wave}>{[10, 22, 34, 18, 40, 26, 14, 30, 20, 8].map((h, i) => <i key={i} style={{ height: h }} />)}</span>,
-                },
-                {
-                  to: '/records/notes',
-                  name: '내 귀 노트',
-                  text: notes.length ? `노트 ${notes.length}개` : '기기 설정, 들린 곳, 피곤한 날을 적어요',
-                  fig: notes.length
-                    ? <span className={css.note}>{notes[notes.length - 1]!.title}</span>
-                    : <span className={css.noteEmpty}><i /><i /><i /></span>,
-                },
-              ]}
-            />
-          </motion.div>
+                  ) : <span className={css.paperNone}>아직 연습 전</span>}
+                  <span className={css.paperBar}><i style={{ width: `${(t.familiar / total) * 100}%` }} /></span>
+                  <span className={css.paperLines}><i /><i /></span>
+                </span>
+              </Tile>
+            </li>
+            <li>
+              <Tile to="/me/family" name="가족 목소리로 연습" tone="peach" label={`가족 목소리로 연습${voiceValue ? `, ${voiceValue}` : ''}`}>
+                <span className={css.bubble}>{VOICE_SENTENCES[0]}</span>
+                <span className={css.wave}>{WAVE.map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</span>
+                {voiceValue && <span className={tile.chip}>{voiceValue}</span>}
+              </Tile>
+            </li>
+            <li>
+              <Tile to="/records/notes" name="내 귀 노트" tone="mint" label={notes.length ? `내 귀 노트, 노트 ${notes.length}개, 마지막 노트 ${lastNote!.title}` : '내 귀 노트, 첫 노트 쓰기'}>
+                {lastNote ? (
+                  <span className={css.note}>
+                    <span className={css.noteTop}><span className="num">{fmtDot(fromIso(lastNote.date))}</span> {NOTE_KIND[lastNote.kind]}</span>
+                    <b className={css.noteTitle}>{lastNote.title}</b>
+                  </span>
+                ) : (
+                  <span className={css.note} data-empty>
+                    <span className={css.noteTop}>첫 노트</span>
+                    <b className={css.noteTitle}>들린 곳, 피곤한 날을 한 줄로</b>
+                  </span>
+                )}
+                {notes.length > 1 && <span className={tile.chip}>노트 {notes.length}개</span>}
+              </Tile>
+            </li>
+          </motion.ul>
 
-          <motion.ul className={css.list} aria-label="내 기록" {...enter(3, calm)}>
-            <Item to="/records" title="연습 기록" meta={sessions.length ? `${sessions.length}번` : undefined} />
+          <motion.ul className={`${css.list} ${css.o4}`} aria-label="듣기와 보기" {...enter(3, calm)}>
+            <Item to="/check/0" title="소리 체크 다시 하기" meta={checkValue} />
             <Item to="/me/settings" title="보기 설정" />
           </motion.ul>
 
-          <motion.ul className={`${css.list} ${css.group}`} aria-label="계정과 앱" {...enter(4, calm)}>
-            <Item to="/check/0" title="소리 체크 다시 하기" meta={checkValue} />
+          <motion.ul className={`${css.list} ${css.o5}`} aria-label="계정과 앱" {...enter(4, calm)}>
             <Item to="/me/links" title="선생님·보호자 연결" meta={linkValue} />
             <Item to="/me/account" title="계정과 백업" meta={syncValue} />
             <Item to="/me/plan" title="플랜" meta="베타 동안 무료" />
@@ -175,29 +185,48 @@ export function MeHome() {
           </motion.ul>
         </div>
 
-        <motion.section className={css.map} aria-labelledby="me-map" {...enter(2, calm)}>
-          <div className={css.mapHead}>
-            <h2 id="me-map">내 소리 지도</h2>
-            <span>소리를 누르면 자세히 봐요</span>
-          </div>
-          <ul className={css.tiles}>
-            {tiles.map((ph) => {
-              const s = stateOf(ph.id);
-              return (
-                <li key={ph.id}>
-                  <Link to={`/records/map?s=${ph.id}`} className={css.tile} data-s={s} aria-label={`${ph.label}, ${STATE_WORD[s]}`} viewTransition>
-                    {ph.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-          <ul className={css.legend} aria-hidden>
-            <li><i data-s="familiar" />익숙해요</li>
-            <li><i data-s="practicing" data-ring />연습 중</li>
-            <li><i data-s="tile" />아직</li>
-          </ul>
-        </motion.section>
+        <div className={css.side}>
+          <motion.section className={css.map} aria-labelledby="me-map" {...enter(1, calm)}>
+            <div className={css.mapHead}>
+              <h2 id="me-map" className={css.h2}>내 소리 지도</h2>
+              <Link to="/records/map" className={css.mapAll} viewTransition>
+                <span>익숙해요 <b className="num">{t.familiar}</b>/{total}</span>
+                <CaretRight size={16} weight="bold" aria-hidden />
+              </Link>
+            </div>
+            <ul className={css.sounds}>
+              {order.map((ph) => {
+                const s = stateOf(ph.id);
+                return (
+                  <li key={ph.id}>
+                    <Link to={`/records/map?s=${ph.id}`} className={css.sound} data-s={s} aria-label={`${ph.label}, ${STATE_WORD[s]}`} viewTransition>
+                      {ph.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <ul className={css.legend} aria-hidden>
+              <li><i data-s="familiar" />익숙해요</li>
+              <li><i data-s="practicing" />연습 중</li>
+              <li><i data-s="new" />아직</li>
+            </ul>
+          </motion.section>
+
+          <motion.div className={`${css.weekWrap} ${css.o3}`} {...enter(2, calm)}>
+            <Link to="/records" className={css.week} aria-label={`연습 기록, 이번 주 ${wk.practiced}일 ${wk.minutes}분, 하루 목표 ${p.minutes}분`} viewTransition>
+              <span className={css.weekHead}>
+                <b className={css.h2}>연습 기록</b>
+                <span className={css.weekVal}>이번 주 <b className="num">{wk.practiced}</b>일, <b className="num">{wk.minutes}</b>분</span>
+                <CaretRight size={18} weight="bold" aria-hidden className={css.chev} />
+              </span>
+              <span className={css.weekPlot}>
+                <WeekBars days={wk.days} todayIdx={rec.cal.todayIdx} dailyGoal={p.minutes} hidden compact />
+              </span>
+              <span className={css.goalKey}><i aria-hidden />하루 목표 {p.minutes}분</span>
+            </Link>
+          </motion.div>
+        </div>
       </div>
     </div>
   );

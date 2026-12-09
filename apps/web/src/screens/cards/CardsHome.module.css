@@ -1,186 +1,151 @@
-/* 대화 (결정 0018 판 언어): 회색 바탕 위 흰 판. 보여 줄 말 판, 자주 쓰는 말 판, 장소 칸, 도구 칸. */
+/* 대화 (결정 0020): 흰 바탕. 왼쪽(휴대폰은 위) 보여 줄 말 판 + 자주 쓰는 말, 오른쪽 가기 전에 준비 + 도구 타일.
+   판은 색 면, 목록은 1.5px 선. 작은 회색 설명 없음 */
 .page {
-  max-width: var(--w-shell); margin: 0 auto;
-  padding: calc(env(safe-area-inset-top) + var(--s-4)) var(--gutter) var(--s-16);
+  min-height: 100%;
+  padding: calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 120px);
 }
-.title { font-size: 1.875rem; font-weight: var(--fw-heavy); line-height: 1.28; letter-spacing: -0.045em; }
+.title { font-size: 2rem; font-weight: var(--fw-heavy); line-height: 1.2; letter-spacing: -0.04em; }
 
-.grid { display: grid; grid-template-columns: minmax(0, 1fr); }
-.col { display: grid; align-content: start; min-width: 0; }
-.section { display: grid; min-width: 0; margin-top: var(--s-6); }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 16px; max-width: 1120px; }
+.col { display: grid; gap: 32px; align-content: start; min-width: 0; }
+.section { display: grid; min-width: 0; }
+.h2 { font-size: 1.375rem; font-weight: var(--fw-heavy); letter-spacing: -0.035em; }
+.h2 :global(.num) { margin-left: 4px; color: var(--ink-2); }
 
-/* section head: the name, and on the right one quiet hint */
-.secHead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); }
-.secHead h2 { font-size: var(--t-section); font-weight: var(--fw-heavy); letter-spacing: -0.035em; }
-.secHead span { font-size: 0.875rem; font-weight: var(--fw-bold); color: var(--ink-3); white-space: nowrap; }
-
-/* ── say-box ─────────────────────────────────────────── */
+/* ── 보여 줄 말 판: 옅은 보라 면, 큰 글 ─────────────────── */
 .say {
-  position: relative; margin-top: var(--s-4); padding: var(--s-4) var(--s-4) 14px;
-  border-radius: var(--r-lg); background: var(--surface);
+  position: relative; padding: 20px 20px 16px; border-radius: 32px; background: #efeef4;
   transition: box-shadow var(--dur-quick) var(--ease-out);
 }
-.say:focus-within { box-shadow: 0 0 0 3px var(--focus); }
+.say:focus-within { box-shadow: 0 0 0 3px var(--action); }
 .input {
-  display: block; width: 100%; min-height: 62px; padding: 0 var(--s-8) 0 0; margin: 0;
+  display: block; width: 100%; min-height: 72px; padding: 0 44px 0 0; margin: 0;
   border: 0; background: transparent; resize: none; overflow: hidden;
-  font-size: 1.375rem; font-weight: var(--fw-bold); line-height: 1.4; letter-spacing: -0.03em; color: var(--ink);
+  font-size: 1.625rem; font-weight: var(--fw-heavy); line-height: 1.35; letter-spacing: -0.035em; color: var(--ink);
   word-break: keep-all; overflow-wrap: anywhere;
 }
 .input:focus-visible { outline: none; }
-.input::placeholder { color: var(--ink-3); opacity: 1; }
+.input::placeholder { color: var(--ink-4); opacity: 1; }
 .clear {
-  position: absolute; top: var(--s-2); right: var(--s-2);
-  width: 44px; height: 44px; display: grid; place-items: center;
-  border: 0; border-radius: 22px; background: transparent; color: var(--ink-3);
+  position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; display: grid; place-items: center;
+  border: 0; border-radius: 22px; background: transparent; color: var(--ink-2); cursor: pointer;
 }
-.clear:focus-visible { border-radius: 22px; }
-@media (hover: hover) { .clear:hover { background: var(--paper-3); color: var(--ink); } }
-.nudge { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink-2); }
+@media (hover: hover) { .clear:hover { background: var(--surface); color: var(--ink); } }
+.nudge { font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); }
 .nudge:empty { display: none; }
-.actions { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
+.actions { margin-top: 14px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
 .save, .show {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: 44px; border: 0; border-radius: 22px; text-decoration: none;
-  font-size: var(--fs-sm); font-weight: var(--fw-heavy); letter-spacing: -0.02em; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 56px; border-radius: 18px; text-decoration: none; cursor: pointer;
+  font: inherit; font-size: 1.0625rem; font-weight: var(--fw-heavy); letter-spacing: -0.02em; white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
-  transition: transform var(--dur-press) var(--ease-out), background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+  transition: transform var(--dur-press) var(--ease-out), background var(--dur-quick) var(--ease-out);
 }
-.save:focus-visible, .show:focus-visible { border-radius: 22px; }
-.save { padding: 0 16px 0 12px; background: var(--paper-2); color: var(--ink-2); }
-.show { padding: 0 18px 0 16px; background: var(--action); color: var(--on-action); }
+.save { padding: 0 16px; border: 0; background: var(--surface); color: var(--ink); }
+.show { padding: 0 20px; border: 0; background: var(--action); color: var(--on-action); }
 .save:active, .show:active { transform: scale(0.97); }
-@media (hover: hover) {
-  .save:hover { color: var(--ink); }
-  .show:hover { background: var(--action-hover); }
-}
+@media (hover: hover) { .show:hover { background: var(--action-hover); } }
 
-/* ── phrase rows: tap to show big ────────────────────── */
-.rows { list-style: none; margin: 10px 0 0; padding: 2px 16px; border-radius: 22px; background: var(--surface); }
+/* ── 자주 쓰는 말: 한 줄씩, 줄 전체를 누른다 ───────────── */
+.rows { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1.5px solid var(--paper-3); }
 .row {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
-  min-height: 58px; padding: var(--s-2) 0; border-bottom: 1px solid var(--hairline);
+  display: flex; align-items: center; min-height: 60px; padding: 10px 4px; border-bottom: 1.5px solid var(--paper-3);
   color: var(--ink); text-decoration: none;
-  font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: 1.4; letter-spacing: -0.03em;
-  transition: color var(--dur-quick) var(--ease-out);
+  font-size: 1.125rem; font-weight: var(--fw-bold); line-height: 1.4; letter-spacing: -0.03em;
+  transition: color var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
 }
-.rows > li:last-child .row { border-bottom: 0; }
-.row svg { flex: none; color: var(--action); transition: transform var(--dur-quick) var(--ease-out); }
-.rowText { min-width: 0; text-wrap: pretty; }
-.row:active .rowText { opacity: 0.6; }
-@media (hover: hover) {
-  .row:hover { color: var(--action-ink); }
-  .row:hover svg { transform: scale(1.12); }
-}
-.empty { padding: var(--s-3) 0; font-size: var(--fs-sm); color: var(--ink-2); }
-
-/* the way into the full list (all cards, search, filters, pins, editing) */
+.rowText { min-width: 0; text-wrap: pretty; word-break: keep-all; }
+.row:active { background: var(--paper-2); }
+@media (hover: hover) { .row:hover { color: var(--action-ink); } }
+.empty { padding: 12px 0; font-size: 1rem; color: var(--ink-2); }
 .all {
-  justify-self: start; display: inline-flex; align-items: center; gap: 4px;
-  min-height: 44px; margin-top: 2px;
-  font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--ink-2); text-decoration: none;
+  justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-top: 4px;
+  font-size: 1rem; font-weight: var(--fw-bold); color: var(--action-ink); text-decoration: none;
 }
-@media (hover: hover) { .all:hover { color: var(--action-ink); } }
+@media (hover: hover) { .all:hover { text-decoration: underline; } }
 
-/* ── 가기 전에 준비: flat tinted tiles, one grey line icon, the place and what is behind it ── */
-.places { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
-.places > li { display: grid; min-width: 0; }
-.place {
-  min-height: 112px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
-  border-radius: 20px; background: var(--surface); color: var(--ink); text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
+/* ── 가기 전에 준비: 하늘 면, 적는 칸 + 아는 곳 여덟 ──────── */
+.prep { display: grid; gap: 12px; padding: 20px; border-radius: 32px; background: var(--tile-sky); }
+.prepForm { display: grid; grid-template-columns: minmax(0, 1fr) 56px; gap: 8px; }
+.prepInput {
+  width: 100%; height: 56px; padding: 0 16px; border: 0; border-radius: 18px; background: var(--surface);
+  font: inherit; font-size: 1.25rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; color: var(--ink);
+}
+.prepInput::placeholder { color: var(--ink-4); font-weight: var(--fw-bold); }
+.prepInput:focus { outline: none; box-shadow: 0 0 0 3px var(--action); }
+.prepGo {
+  height: 56px; border: 0; border-radius: 18px; cursor: pointer; display: grid; place-items: center;
+  background: var(--ink); color: var(--surface); transition: transform var(--dur-press) var(--ease-out);
+}
+.prepGo:active { transform: scale(0.95); }
+.prepNear { margin-top: -4px; font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--action-ink); }
+.prepNear:empty { display: none; }
+.placeChips { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.placeChip {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 14px;
+  background: color-mix(in oklab, var(--surface) 72%, transparent); color: var(--ink); text-decoration: none;
+  font-size: 1rem; font-weight: var(--fw-bold); white-space: nowrap;
   transition: background var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
-.place:focus-visible { border-radius: 20px; }
-.placeIcon { color: var(--ink-2); }
-.placeText { display: grid; gap: 2px; min-width: 0; }
-.placeText b { font-size: 1.0625rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
-.placeText small { font-size: 0.8125rem; font-weight: var(--fw-semibold); color: var(--ink-2); line-height: 1.4; word-break: keep-all; }
-.place:active { transform: scale(0.97); }
-@media (hover: hover) { .place:hover { box-shadow: var(--shadow-card); } }
+@media (hover: hover) { .placeChip:hover { background: var(--surface); } }
+.placeChip:active { transform: scale(0.97); }
 
-/* 내가 만든 말: the PC comp's right column only */
-.mine { display: none; }
-
-/* ── 함께 쓰는 도구: 칸 둘, 칸마다 실제로 보여 주는 것을 작게 ── */
-.more { margin-top: var(--s-8); }
-.moreTitle { font-size: var(--t-section); font-weight: var(--fw-heavy); letter-spacing: -0.035em; }
-.toolGrid { margin: 10px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+/* ── 도구: 색 면 타일, 안에 실제로 보이는 것, 이름 한 줄 ───── */
+.tools { display: grid; gap: 10px; }
+.toolGrid { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.toolGrid > li { display: grid; min-width: 0; }
+.toolWide { grid-column: 1 / -1; }
 .tool {
-  display: grid; grid-template-rows: auto auto 1fr; height: 100%; padding: 12px 12px 14px; border-radius: 22px;
-  background: var(--surface); color: var(--ink); text-decoration: none;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; min-height: 168px; padding: 16px 18px 18px; border-radius: 28px;
+  background: var(--paper-2); color: var(--ink); text-decoration: none;
   transition: box-shadow var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
-@media (hover: hover) { .tool:hover { box-shadow: var(--shadow-card); } }
+.tool[data-tone='peach'] { background: var(--tile-peach); }
+.tool[data-tone='mint'] { background: var(--tile-mint); }
+.tool[data-tone='lilac'] { background: #efeef4; }
+@media (hover: hover) { .tool:hover { box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ink) 12%, transparent); } }
 .tool:active { transform: scale(0.98); }
-.toolFig { height: 92px; border-radius: 16px; background: var(--paper-2); overflow: hidden; display: grid; place-items: center; padding: 10px; }
-.toolName { margin-top: 12px; font-size: 1rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
-.toolText { margin-top: 3px; font-size: 0.8125rem; font-weight: var(--fw-semibold); line-height: 1.45; color: var(--ink-2); word-break: keep-all; }
-/* 함께 카드: 실제 부탁 두 줄 */
-.mini { display: grid; gap: 5px; width: 100%; }
-.mini span {
-  display: block; padding: 5px 8px; border-radius: 8px; background: var(--action-tint); color: var(--action-ink);
-  font-size: 0.6875rem; font-weight: var(--fw-bold); line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
+.toolName { font-size: 1.125rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
+
+/* 마주 보고 글로: 위 반은 뒤집힌 상대 쪽, 아래 반은 내 쪽 */
+.across { display: grid; grid-template-rows: 1fr 1fr; gap: 4px; align-self: stretch; min-height: 92px; padding: 6px; border-radius: 18px; background: var(--surface); }
+.across span { display: grid; align-items: center; padding: 6px 12px; border-radius: 13px; font-size: 1rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; line-height: 1.25; }
+.across [data-them] { transform: rotate(180deg); background: #efeef4; }
+.across [data-me] { background: var(--paper-2); }
+
 /* 자리 고르기: 자리마다 소음 막대, 가장 조용한 자리 보라 */
-.seats { display: flex; align-items: flex-end; justify-content: center; gap: 14px; height: 72px; }
+.seats { display: flex; align-items: flex-end; justify-content: center; gap: 16px; height: 96px; }
 .seats > span { display: grid; justify-items: center; gap: 4px; }
-.seats i { width: 16px; height: calc(var(--h, 0.5) * 52px); border-radius: 4px; background: var(--ink-4); }
+.seats i { width: 20px; height: calc(var(--h, 0.5) * 72px); border-radius: 6px; background: color-mix(in oklab, var(--ink) 28%, transparent); }
 .seats [data-best] i { background: var(--action); }
-.seats small { font-size: 0.625rem; font-weight: var(--fw-bold); color: var(--ink-3); }
+.seats small { font-size: 0.875rem; font-weight: var(--fw-bold); color: var(--ink-2); }
 .seats [data-best] small { color: var(--action-ink); }
 
-/* ── tablet: same single column, roomier tiles ───────── */
+/* 나와 대화하는 법: 내 카드의 실제 부탁 두 줄 */
+.mini { display: grid; gap: 6px; align-content: center; width: 100%; min-width: 0; }
+.mini span {
+  display: block; padding: 8px 10px; border-radius: 12px; background: var(--surface); color: var(--ink);
+  font-size: 0.9375rem; font-weight: var(--fw-bold); line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
 @media (min-width: 600px) {
-  .page { padding-top: var(--s-8); }
-  .places { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .toolFig { height: 112px; }
+  .page { padding: 24px 32px 64px; }
 }
 
-/* ── desktop (PC comp): two columns, 1.35fr / 1fr, gap 56 ── */
-@media (min-width: 900px) {
-  .page { padding-top: var(--s-10); }
-  .title { font-size: 2.25rem; line-height: 1.25; }
-  .grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); column-gap: 56px; margin-top: 26px; align-items: start; }
-  .section { margin-top: 34px; }
-  .section[data-first] { margin-top: 0; }
-  .secHead h2 { font-size: 1.25rem; letter-spacing: -0.035em; }
-  .secHead span { font-size: var(--fs-sm); }
-
-  .say { margin-top: 0; padding: 28px 28px 22px; border-radius: 32px; }
-  .input { min-height: 132px; font-size: 2rem; line-height: 1.35; letter-spacing: -0.035em; }
-  .clear { top: var(--s-4); right: var(--s-4); }
-  .save { min-height: 52px; padding: 0 18px 0 14px; border-radius: 26px; }
-  .save:focus-visible { border-radius: 26px; }
-  .show { min-height: 56px; padding: 0 24px 0 22px; border-radius: 20px; font-size: var(--fs-md); box-shadow: var(--shadow-brand); }
-  .show:focus-visible { border-radius: 20px; }
-
-  .rows { margin-top: var(--s-2); }
-  .row { min-height: 62px; font-size: var(--fs-lg); }
-
-  .places { margin-top: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
-  .place { min-height: 150px; padding: var(--s-5); border-radius: 26px; }
-  .place:focus-visible { border-radius: 26px; }
-  .placeText b { font-size: 1.3125rem; letter-spacing: -0.04em; }
-  .placeText small { font-size: 0.875rem; font-weight: var(--fw-bold); }
-  .moreTitle { font-size: 1.25rem; letter-spacing: -0.035em; }
-  .tool { border-radius: 26px; padding: 14px 14px 18px; }
-  .toolFig { height: 128px; border-radius: 18px; }
-  .toolName { font-size: 1.125rem; margin-top: 14px; }
-  .mini span { font-size: 0.8125rem; padding: 7px 10px; }
-  .seats { height: 100px; gap: 20px; }
-  .seats i { width: 20px; height: calc(var(--h, 0.5) * 76px); }
-  .seats small { font-size: 0.75rem; }
-
-  .mine { display: grid; }
-  .more { margin-top: var(--s-8); }
+/* PC: 두 열(1.2fr / 1fr). 왼쪽 보여 줄 말·자주 쓰는 말, 오른쪽 준비·도구 */
+@media (min-width: 1024px) {
+  .page { padding: 36px 40px 64px; }
+  .title { font-size: 2.5rem; }
+  .grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 32px; margin-top: 22px; align-items: start; }
+  .say { padding: 28px 28px 22px; }
+  .input { min-height: 140px; font-size: 2.125rem; line-height: 1.3; }
+  .row { min-height: 64px; font-size: 1.1875rem; }
+  .prep { padding: 24px; }
+  .tool { min-height: 184px; }
+  .seats { height: 108px; }
 }
 
-:global(:root[data-contrast='high']) .say { box-shadow: inset 0 0 0 2px var(--ink); }
-:global(:root[data-contrast='high']) .say:focus-within { box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 3px var(--focus); }
-:global(:root[data-contrast='high']) .place { box-shadow: inset 0 0 0 2px var(--ink); }
-/* 필요한 것만 보기: bigger words in the rows */
-:global(:root[data-simple='on']) .row { font-size: var(--fs-lg); }
-
-/* 회색 바탕 허브(결정 0018) */
-.page:global(.hub) { background: var(--grouped); min-height: 100%; }
+:global(:root[data-contrast='high']) .say,
+:global(:root[data-contrast='high']) .prep,
+:global(:root[data-contrast='high']) .tool { box-shadow: inset 0 0 0 2px var(--ink); }
+/* 필요한 것만 보기: 줄 글자를 더 크게 */
+:global(:root[data-simple='on']) .row { font-size: 1.25rem; }

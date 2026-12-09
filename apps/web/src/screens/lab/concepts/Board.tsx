@@ -4,8 +4,8 @@ import { ArrowRight, CaretLeft, CaretRight, Check, Lock } from '@phosphor-icons/
 import { useCalm } from '../../../components/ui/useCalm';
 import type { Item, TrackId } from '../../../learn/core';
 import type { Learn } from '../../../learn/tracks';
-import { useConcept, type TrackNow } from './data';
-import { TrackLive } from './live';
+import { useConcept, type TrackNow } from '../../today/data';
+import { TrackLive } from '../../today/live';
 import { ConceptBar } from './ConceptBar';
 import css from './Board.module.css';
 

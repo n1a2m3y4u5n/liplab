@@ -18,4 +18,6 @@ export const full: RouteObject[] = [
   { path: '/cards/show', lazy: async () => ({ Component: (await import('./ShowMode')).ShowMode }) },
   { path: '/cards/show/:id', lazy: async () => ({ Component: (await import('./ShowMode')).ShowMode }) },
   { path: '/t/:token', lazy: async () => ({ Component: (await import('./PublicTogether')).PublicTogether }) },
+  // 마주 보고 글로(결정 0020): 탁자 위에서 위쪽 반을 뒤집어 상대와 글로 주고받는다. 탭 막대 없이 화면 전체
+  { path: '/cards/across', lazy: async () => ({ Component: (await import('./Across')).Across }) },
 ];

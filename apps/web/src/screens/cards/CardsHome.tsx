@@ -1,16 +1,13 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { m as motion } from 'motion/react';
-import { Bank, Buildings, CornersOut, FirstAidKit, ForkKnife, Plus, X, type Icon } from '@phosphor-icons/react';
+import { ArrowRight, CornersOut, Plus, X } from '@phosphor-icons/react';
 import { CaretRight } from '../../components/icons/lite';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { useTogether } from '../../components/cards/useTogether';
+import { PLACES, matchPlace } from '../../place/places';
 import { useCards, type RequestCard } from '../../state/cards';
-import { PREP } from './prep';
 import css from './CardsHome.module.css';
-
-/** 장소 칸의 선 아이콘(v4: 3D 이모지 판 대신 회색 선 아이콘 하나) */
-const PLACE_ICON: Record<string, Icon> = { hospital: FirstAidKit, bank: Bank, office: Buildings, restaurant: ForkKnife };
 
 const DRAFT_KEY = 'liplab.cards.say';
 const MAX_SAY = 200;
@@ -25,9 +22,10 @@ const writeDraft = (v: string) => {
 };
 
 /**
- * 대화 (v4): one job, said to the person in front of you. Write a line and show it big, or tap a line you use often.
- * Below: 가기 전에 준비 (the places, each opening its own preparation). Everything else (all cards, filters, editing,
- * together card, 자리 고르기) is one step away, never on this screen.
+ * 대화 (v4, 결정 0020): 앞에 있는 사람에게 보여 줄 말. 쓰고 크게 보여 주거나, 자주 쓰는 말을 누른다.
+ * 옆(PC)·아래(휴대폰): 가기 전에 준비(어디든 적으면 그곳 준비, 목록에 있는 곳은 한 번에), 도구 셋(마주 보고 글로,
+ * 자리 고르기, 나와 대화하는 법). 사장님 2026-12-09 "기본으로 만들어진 쟤네 빼고 다른 상황에서는 못쓰는거잖아",
+ * "'함께쓰는도구' 살짝 짜치는 것도 있는데 좀 신박하고 실속있는 것들로", "각 화면에서 빈자리 없게 해".
  */
 export function CardsHome() {
   const cards = useCards((s) => s.cards);
@@ -43,7 +41,7 @@ export function CardsHome() {
   const mine = useMemo(() => cards.filter((c) => c.custom).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [cards]);
 
   return (
-    <div className={`${css.page} hub`} data-grey>
+    <div className={`${css.page} hub`}>
       <h1 className={css.title}>대화</h1>
 
       <div className={css.grid}>
@@ -51,10 +49,8 @@ export function CardsHome() {
           <motion.div {...enter(0, calm)}><SayBox /></motion.div>
 
           <motion.section className={css.section} aria-labelledby="say-often" {...enter(1, calm)}>
-            <div className={css.secHead}>
-              <h2 id="say-often">자주 쓰는 말</h2>
-              <span id="say-often-hint">눌러서 바로 보여 주기</span>
-            </div>
+            <h2 id="say-often" className={css.h2}>자주 쓰는 말</h2>
+            <p id="say-often-hint" className="visually-hidden">눌러서 바로 크게 보여 줘요</p>
             {frequent.length ? (
               <ul className={css.rows} aria-describedby="say-often-hint">
                 {frequent.map((c) => <PhraseRow key={c.id} card={c} deck={c.pinned ? 'pinned' : 'all'} />)}
@@ -67,54 +63,64 @@ export function CardsHome() {
               <CaretRight size={16} weight="bold" aria-hidden />
             </Link>
           </motion.section>
-        </div>
 
-        <div className={css.col}>
-          <motion.section className={css.section} data-first aria-labelledby="prep-title" {...enter(2, calm)}>
-            <div className={css.secHead}>
-              <h2 id="prep-title">가기 전에 준비</h2>
-              <span>할 일과 보여 줄 말</span>
-            </div>
-            <ul className={css.places}>
-              {PREP.map((p) => {
-                const PlaceIcon = PLACE_ICON[p.id] ?? Buildings;
-                return (
-                  <li key={p.id}>
-                    <Link to={p.to} className={`${css.place} sq`} viewTransition>
-                      <PlaceIcon size={26} aria-hidden className={css.placeIcon} />
-                      <span className={css.placeText}>
-                        <b>{p.label}</b>
-                        {p.line && <small>{p.line}</small>}
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </motion.section>
-
-          <motion.section className={`${css.section} ${css.mine}`} aria-labelledby="mine-title" {...enter(3, calm)}>
-            <div className={css.secHead}>
-              <h2 id="mine-title">내가 만든 말</h2>
-              {mine.length > 0 && <span className="mono">{mine.length}개</span>}
-            </div>
-            {mine.length ? (
+          {mine.length > 0 && (
+            <motion.section className={css.section} aria-labelledby="mine-title" {...enter(2, calm)}>
+              <h2 id="mine-title" className={css.h2}>내가 만든 말 <span className="num">{mine.length}</span></h2>
               <ul className={css.rows}>
                 {mine.slice(0, MINE).map((c) => <PhraseRow key={c.id} card={c} deck="all" />)}
               </ul>
-            ) : (
-              <p className={css.empty}>직접 쓴 말을 카드로 남기면 여기에 모여요.</p>
-            )}
-            <Link to="/cards/new" className={css.all} viewTransition>
-              <Plus size={16} weight="bold" aria-hidden />
-              새 카드 만들기
-            </Link>
-          </motion.section>
+            </motion.section>
+          )}
+        </div>
 
-          <motion.div {...enter(4, calm)}><MoreTools /></motion.div>
+        <div className={css.col}>
+          <motion.div {...enter(2, calm)}><GoPrep /></motion.div>
+          <motion.div {...enter(3, calm)}><Tools /></motion.div>
         </div>
       </div>
     </div>
+  );
+}
+
+/* ── 가기 전에 준비: 어디든 적으면 그곳 준비 ─────────────── */
+
+function GoPrep() {
+  const nav = useNavigate();
+  const id = useId();
+  const [v, setV] = useState('');
+  const go = (e: FormEvent) => {
+    e.preventDefault();
+    const t = v.replace(/\s+/g, ' ').trim();
+    if (!t) return;
+    const exact = PLACES.find((p) => p.label === t);
+    nav(exact ? `/cards/place?at=${exact.id}` : `/cards/place?to=${encodeURIComponent(t)}`, { viewTransition: true });
+  };
+  const near = v.trim() ? matchPlace(v) : null;
+  return (
+    <section className={css.prep} aria-labelledby="prep-title">
+      <h2 id="prep-title" className={css.h2}>가기 전에 준비</h2>
+      <form className={css.prepForm} onSubmit={go}>
+        <label htmlFor={id} className="visually-hidden">어디 가요?</label>
+        <input
+          id={id}
+          className={css.prepInput}
+          value={v}
+          onChange={(e) => setV(e.target.value)}
+          placeholder="어디 가요? 약국, 면접…"
+          maxLength={20}
+          autoComplete="off"
+          enterKeyHint="go"
+        />
+        <button type="submit" className={css.prepGo} aria-label="준비 보기"><ArrowRight size={22} weight="bold" aria-hidden /></button>
+      </form>
+      <p className={css.prepNear} aria-live="polite">{near ? `‘${near.label}’ 준비로 보여 드려요` : ''}</p>
+      <ul className={css.placeChips}>
+        {PLACES.map((p) => (
+          <li key={p.id}><Link to={`/cards/place?at=${p.id}`} className={css.placeChip} viewTransition>{p.label}</Link></li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -192,45 +198,48 @@ function PhraseRow({ card, deck }: { card: RequestCard; deck: string }) {
     <li>
       <Link to={`/cards/show/${card.id}?deck=${deck}`} className={css.row} viewTransition>
         <span className={css.rowText}>{card.text}</span>
-        <CornersOut size={22} weight="bold" aria-hidden />
       </Link>
     </li>
   );
 }
 
 /**
- * 이 탭의 다른 도구 둘(사장님 2026-12-09 "아 이 서비스에는 이런 기능이 있구나"): 칸마다 그 도구가 실제로 보여 주는 것을
- * 작게 그린다. 함께 카드는 내 카드의 실제 첫 부탁 두 줄, 자리 고르기는 자리마다 잰 소음 막대(그림).
+ * 도구 셋(결정 0020): 칸마다 그 도구가 실제로 보여 주는 것을 그린다. 마주 보고 글로는 위 반이 뒤집힌 작은 화면,
+ * 자리 고르기는 자리마다 잰 소음 막대, 나와 대화하는 법은 내 카드의 실제 부탁. 이름은 한 줄.
  */
-function MoreTools() {
+function Tools() {
   const t = useTogether();
   const on = t.lines.filter((l) => l.on);
   return (
-    <section className={css.more} aria-labelledby="more-tools">
-      <h2 id="more-tools" className={css.moreTitle}>함께 쓰는 도구</h2>
+    <section className={css.tools} aria-labelledby="more-tools">
+      <h2 id="more-tools" className={css.h2}>도구</h2>
       <ul className={css.toolGrid}>
-        <li>
-          <Link to="/cards/together" className={css.tool} viewTransition>
-            <span className={css.toolFig} aria-hidden>
-              <span className={css.mini}>
-                {on.slice(0, 2).map((l) => <span key={l.id}>{l.text}</span>)}
-              </span>
+        <li className={css.toolWide}>
+          <Link to="/cards/across" className={css.tool} data-tone="peach" viewTransition>
+            <span className={css.across} aria-hidden>
+              <span data-them>안녕하세요. 글로 써 주세요</span>
+              <span data-me>네, 3시 맞아요</span>
             </span>
-            <span className={css.toolName}>나와 대화하는 법</span>
-            <span className={css.toolText}>부탁 {on.length}가지를 링크로 보내요</span>
+            <span className={css.toolName}>마주 보고 글로</span>
           </Link>
         </li>
         <li>
-          <Link to="/cards/seat" className={css.tool} viewTransition>
-            <span className={css.toolFig} aria-hidden>
-              <span className={css.seats}>
-                <span><i style={{ '--h': 0.78 } as CSSProperties} /><small>문 옆</small></span>
-                <span data-best><i style={{ '--h': 0.38 } as CSSProperties} /><small>안쪽</small></span>
-                <span><i style={{ '--h': 0.6 } as CSSProperties} /><small>창가</small></span>
-              </span>
+          <Link to="/cards/seat" className={css.tool} data-tone="mint" viewTransition>
+            <span className={css.seats} aria-hidden>
+              <span><i style={{ '--h': 0.78 } as CSSProperties} /><small>문 옆</small></span>
+              <span data-best><i style={{ '--h': 0.38 } as CSSProperties} /><small>안쪽</small></span>
+              <span><i style={{ '--h': 0.6 } as CSSProperties} /><small>창가</small></span>
             </span>
             <span className={css.toolName}>자리 고르기</span>
-            <span className={css.toolText}>앉을 자리의 소음을 휴대폰으로 재서 비교해요</span>
+          </Link>
+        </li>
+        <li>
+          <Link to="/cards/together" className={css.tool} data-tone="lilac" viewTransition>
+            <span className={css.mini} aria-hidden>
+              {on.slice(0, 2).map((l) => <span key={l.id}>{l.text}</span>)}
+            </span>
+            <span className={css.toolName}>나와 대화하는 법</span>
+            <span className="visually-hidden">: 부탁 {on.length}가지를 링크로 보내요</span>
           </Link>
         </li>
       </ul>

@@ -64,8 +64,8 @@
   /* ── Type: Pretendard only ───────────────────────────── */
   --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
   --font-mono: var(--font-sans); /* v1 name kept: numbers use tabular figures, never a monospace face */
-  --fs-xs: 0.8125rem;   /* 13 caption */
-  --fs-sm: 0.9375rem;   /* 15 sub */
+  --fs-xs: 0.9375rem;   /* 15 caption(결정 0020: 15px 아래 글자 없음) */
+  --fs-sm: 1rem;        /* 16 sub(결정 0020) */
   --fs-md: 1.0625rem;   /* 17 body */
   --fs-lg: 1.1875rem;   /* 19 title 3 */
   --fs-xl: 1.5rem;      /* 24 title 2 (v3) */
@@ -81,12 +81,12 @@
   --fw-heavy: 800;            /* v3 titles */
 
   /* ── 글자 역할 여섯 단계(결정 0017). 세부 화면은 이 여섯만 쓴다. 숫자 장식(--fs-3xl·4xl)은 따로 ── */
-  --t-page: 1.75rem;          /* 28 화면 제목, PC 30 (아래 미디어 쿼리) / 800 */
+  --t-page: 2rem;             /* 32 화면 제목, PC 40 (아래 미디어 쿼리) / 800 (결정 0020) */
   --t-section: 1.25rem;       /* 20 구역 제목 / 800 */
   --t-row: 1.0625rem;         /* 17 줄 제목 / 700 */
   --t-body: 1.0625rem;        /* 17 본문 / 400~500 */
-  --t-sub: 0.9375rem;         /* 15 보조 / 500 */
-  --t-small: 0.8125rem;       /* 13 작은 글, 각주 / 500 */
+  --t-sub: 1rem;              /* 16 보조 / 500(결정 0020: 작은 회색 설명이 눈에 안 들어와 키움) */
+  --t-small: 0.9375rem;       /* 15 작은 글, 각주 / 500(결정 0020) */
   --track-title: -0.035em;
   --track-body: -0.005em;
 
@@ -155,7 +155,7 @@
 
 @media (min-width: 600px) { :root { --gutter: 1.5rem; } }
 @media (min-width: 1024px) { :root { --gutter: 2rem; } }
-@media (min-width: 900px) { :root { --t-page: 1.875rem; --detail-top: 40px; } }
+@media (min-width: 900px) { :root { --t-page: 2.5rem; --detail-top: 40px; } }
 
 /* Big-button comfort mode (settings) */
 :root[data-big="on"] { --touch: 56px; --touch-primary: 64px; }

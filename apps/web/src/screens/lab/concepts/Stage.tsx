@@ -4,8 +4,8 @@ import { ArrowRight } from '@phosphor-icons/react';
 import { useMedia } from '../../../components/onboarding/useMedia';
 import { useCalm } from '../../../components/ui/useCalm';
 import type { TrackId } from '../../../learn/core';
-import { useConcept, type TrackNow } from './data';
-import { TrackLive } from './live';
+import { useConcept, type TrackNow } from '../../today/data';
+import { TrackLive } from '../../today/live';
 import { ConceptBar } from './ConceptBar';
 import css from './Stage.module.css';
 

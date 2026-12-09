@@ -1,24 +1,41 @@
-/* 입모양 거울 (결정 0017 세부 화면 틀): 맨 위 카메라 판과 켜기 버튼, 그 아래(PC는 오른쪽) 본보기.
-   고르기 칩은 한 줄 가로 스크롤. 그림자 없음, 고른 것만 단색 보라. 글자는 --t-*, 모서리는 --r-*만. */
+/* 입모양 거울 (결정 0017 세부 화면 틀, 0020): 맨 위 카메라 판과 켜기 버튼, 그 아래(PC는 오른쪽) 본보기.
+   고르기 칩은 한 줄 가로 스크롤. 그림자 없음, 고른 것만 단색 보라. 글자는 15px 이상, 회색은 ink-2까지. */
+
+/* 틀과 머리: 말하기 단원 화면(Speak.module.css)과 같은 값 */
+.page { padding: calc(env(safe-area-inset-top) + 8px) 20px 40px; }
+@media (min-width: 600px) { .page { padding: 24px 32px 56px; } }
+@media (min-width: 1024px) { .page { padding: 36px 40px 64px; } }
+.inner { max-width: 1120px; min-width: 0; }
+.head { display: grid; justify-items: start; margin-bottom: 22px; min-width: 0; }
+.back {
+  display: inline-flex; align-items: center; gap: 2px; height: 44px; margin-left: -8px; padding: 0 12px 0 6px;
+  border-radius: 14px; color: var(--ink-2); text-decoration: none; font-size: 1rem; font-weight: var(--fw-bold);
+  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+}
+@media (hover: hover) { .back:hover { background: var(--paper-2); color: var(--ink); } }
+.title { margin-top: 6px; font-size: 2rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.15; word-break: keep-all; }
+.lead { margin-top: 8px; max-width: 46rem; font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.45; color: var(--ink); word-break: keep-all; }
+@media (min-width: 1024px) { .head { margin-bottom: 28px; } .title { font-size: 2.5rem; } .lead { font-size: 1.125rem; } }
+.foot { margin-top: 32px; max-width: 46rem; font-size: 0.9375rem; font-weight: var(--fw-semibold); line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
 .grid { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: start; } }
 
 .mirror, .target { display: grid; gap: 14px; min-width: 0; align-content: start; }
 
 /* ── 카메라 ── */
-.stage { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r-tile); background: var(--paper-2); }
+.stage { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 28px; background: var(--tile-mint); }
 .video, .overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
 .video { opacity: 0; transition: opacity var(--dur-move) var(--ease-out); }
 .stage[data-on] .video { opacity: 1; }
 .overlay { color: var(--coral); pointer-events: none; }
-.stageHint { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; text-align: center; font-size: var(--t-body); font-weight: var(--fw-bold); color: var(--ink-3); word-break: keep-all; }
+.stageHint { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; text-align: center; font-size: var(--t-body); font-weight: var(--fw-bold); color: var(--ink-2); word-break: keep-all; }
 .progress { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--action); transition: width 120ms linear; }
 
 .controls { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
 .camBtn { flex: 0 0 auto; }
 @media (max-width: 599px) { .camBtn { flex: 1 1 100%; } }
 .status { flex: 1 1 14em; margin: 0; font-size: var(--t-sub); font-weight: var(--fw-semibold); color: var(--ink); line-height: 1.5; word-break: keep-all; }
-.privacy { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--t-small); font-weight: var(--fw-medium); color: var(--ink-3); }
+.privacy { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); }
 .blocked { margin: 0; padding: 14px 18px; border-radius: var(--r-control); background: var(--retry); font-size: var(--t-sub); line-height: 1.6; color: var(--ink); word-break: keep-all; }
 
 /* ── 고를 입모양: 한 줄, 가로로 밀어 넘김. 휴대폰은 화면 끝까지 흘러 칩이 잘려 보이지 않게 ── */
@@ -32,7 +49,7 @@
 
 .group { display: flex; align-items: center; gap: 8px; flex: none; }
 .group + .group { margin-left: 8px; padding-left: 16px; border-left: 1px solid var(--hairline); }
-.groupLabel { flex: none; scroll-snap-align: start; font-size: var(--t-small); font-weight: var(--fw-bold); color: var(--ink-3); white-space: nowrap; }
+.groupLabel { flex: none; scroll-snap-align: start; font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--ink-2); white-space: nowrap; }
 .item, .syl {
   flex: none; min-width: var(--touch); min-height: var(--touch); padding: 0 16px; scroll-snap-align: start;
   border: 0; border-radius: var(--r-control); background: var(--paper-2); color: var(--ink);

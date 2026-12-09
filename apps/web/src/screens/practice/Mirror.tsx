@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { markOpened } from '../../state/opened';
 import { Camera, CameraSlash, ArrowCounterClockwise, LockSimple } from '@phosphor-icons/react';
-import { SubHead } from '../../components/practice/SubHead';
+import { Link } from 'react-router';
+import { CaretLeft } from '../../components/icons/lite';
 import { MouthPhoto } from '../../components/practice/MouthPhoto';
 import sub from '../../components/practice/sub.module.css';
 import { ITEMS, KIND_LABEL, CLASS_NOTE, planFor, type ItemKind, type SyllableTarget } from '../../mirror/targets';
@@ -14,6 +15,7 @@ import css from './Mirror.module.css';
  * 입모양 거울 (/practice/speak/mirror): the learner's own mouth, mirrored, beside the engine's target shape, and one
  * cue per syllable after each try. On-device only (src/mirror). Practice feedback, not a judgement: no score.
  * 세부 화면 틀(결정 0017): 카메라 판과 켜기 버튼이 맨 위, 고르기 칩은 한 줄 가로 스크롤, 검수·안내는 맨 아래 각주.
+ * 결정 0020: 말하기 단원 화면과 같은 틀·머리(제목 2rem/PC 2.5rem, 아래 한 줄 17px 진한 글자), 글자는 15px 이상.
  */
 
 const BLOCKED: Partial<Record<CamState, string>> = {
@@ -95,9 +97,16 @@ export function Mirror() {
   };
 
   return (
-    <div className={sub.page}>
-      <div className={sub.inner}>
-        <SubHead back={{ to: '/practice?track=speak', label: '말하기' }} title="입모양 거울" lead="카메라로 내 입을 보며 본보기 입모양을 따라 해요." />
+    <div className={css.page}>
+      <div className={css.inner}>
+        <header className={css.head}>
+          <Link to="/practice?track=speak" className={css.back} viewTransition>
+            <CaretLeft size={18} weight="bold" aria-hidden />
+            말하기
+          </Link>
+          <h1 className={css.title}>입모양 거울</h1>
+          <p className={css.lead}>카메라로 내 입을 보며 본보기 입모양을 따라 해요.</p>
+        </header>
 
         <div className={css.grid}>
           {/* 맨 위: 카메라 판과 켜기 버튼(결정 0017, 할 일 하나가 첫 화면에) */}
@@ -132,7 +141,7 @@ export function Mirror() {
               )}
               <p className={css.status} role="status">{statusLine(m.state, m.live, m.leftPage)}</p>
             </div>
-            <p className={css.privacy}><LockSimple size={14} weight="bold" aria-hidden />영상은 이 기기 안에서만 쓰고 저장하지 않아요</p>
+            <p className={css.privacy}><LockSimple size={18} weight="bold" aria-hidden />영상은 이 기기 안에서만 쓰고 저장하지 않아요</p>
             {blocked && <p className={css.blocked}>{blocked}</p>}
             {m.state === 'running' && m.live.slow && (
               <p className={css.blocked}>이 기기에서는 화면이 느리게 움직여요. 다른 탭이나 앱을 닫으면 나아져요.</p>
@@ -187,7 +196,7 @@ export function Mirror() {
           </section>
         </div>
 
-        <p className={sub.footnote}>입모양만 비교하고, 소리나 발음을 판정하지 않아요. ㅁ, ㅂ, ㅍ은 입으로 같게 보여서 입술이 닫히는지는 낱말 가운데에서만 봐요.</p>
+        <p className={css.foot}>입모양만 비교하고, 소리나 발음을 판정하지 않아요. ㅁ, ㅂ, ㅍ은 입으로 같게 보여서 입술이 닫히는지는 낱말 가운데에서만 봐요.</p>
       </div>
     </div>
   );

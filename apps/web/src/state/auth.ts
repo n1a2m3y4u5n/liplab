@@ -80,6 +80,24 @@ async function signedIn(out: AuthOut): Promise<void> {
 }
 
 /**
+ * 서버 자료 캐시의 기기 저장분. 그 모듈이 아직 안 불렸어도(오늘 화면을 나중에 불러오면 숙제 모듈도 늦게 불린다) 로그아웃 때
+ * 여기서 바로 비운다(보안 리뷰 M4). 불린 모듈은 `onSignedOut` 훅이 메모리까지 비운다. 값은 각 저장소의 빈 상태(저장하는 칸만).
+ */
+const SERVER_CACHES: Record<string, unknown> = {
+  'liplab.homework.v1': { learnerId: null, items: [] },
+  'liplab.sharing.v1': { counts: null },
+};
+function clearServerCaches(): void {
+  for (const [key, empty] of Object.entries(SERVER_CACHES)) {
+    try {
+      if (localStorage.getItem(key) !== null) localStorage.setItem(key, JSON.stringify(empty));
+    } catch {
+      /* 저장소가 막힌 기기: 남은 것이 없다 */
+    }
+  }
+}
+
+/**
  * This device is signed out (logout, 401, expiry). Records on the device stay as they are; what happens to the account's
  * own records is the person's choice at logout (`forgetAccount` in sync.ts). Server caches are always forgotten.
  */
@@ -88,7 +106,10 @@ function markSignedOut(): void {
   void vault.set(null);
   const was = authStore.get();
   if (was.signedIn || was.learnerId) authStore.set({ signedIn: false, learnerId: null, learners: undefined });
-  if (was.signedIn) signedOutHooks.forEach((f) => f());
+  if (was.signedIn) {
+    clearServerCaches();
+    signedOutHooks.forEach((f) => f());
+  }
 }
 
 export const authActions = {

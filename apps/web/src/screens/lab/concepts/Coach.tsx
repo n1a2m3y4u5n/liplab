@@ -4,8 +4,8 @@ import { ArrowRight } from '@phosphor-icons/react';
 import { m as motion } from 'motion/react';
 import { useCalm } from '../../../components/ui/useCalm';
 import type { TrackId } from '../../../learn/core';
-import { useConcept } from './data';
-import { TrackLive } from './live';
+import { useConcept } from '../../today/data';
+import { TrackLive } from '../../today/live';
 import { ConceptBar } from './ConceptBar';
 import css from './Coach.module.css';
 

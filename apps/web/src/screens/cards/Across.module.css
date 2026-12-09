@@ -1,0 +1,54 @@
+/* 마주 보고 글로: 화면 전체. 위 반(뒤집힘, 옅은 보라)은 상대 쪽, 아래 반(흰색)은 내 쪽, 가운데 띠에 닫기·지우기 */
+.page {
+  height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  background: var(--surface); padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.half { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; min-height: 0; padding: 16px 16px 14px; }
+.half[data-them] { transform: rotate(180deg); background: #efeef4; }
+.half[data-me] { background: var(--surface); }
+
+.board { min-height: 0; overflow: auto; display: grid; align-content: center; padding: 4px 6px; }
+.board p { font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.25; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; white-space: pre-wrap; }
+.board p[data-size='xl'] { font-size: clamp(2.25rem, 10vw, 4rem); }
+.board p[data-size='lg'] { font-size: clamp(1.75rem, 7vw, 2.75rem); }
+.board p[data-size='md'] { font-size: clamp(1.375rem, 5vw, 2rem); line-height: 1.35; }
+.board .empty { font-size: 1.375rem; font-weight: var(--fw-bold); color: var(--ink-4); letter-spacing: -0.03em; }
+
+.composer { display: grid; gap: 8px; }
+.quick { margin: 0; padding: 0; list-style: none; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.quick::-webkit-scrollbar { display: none; }
+.quick button {
+  flex: none; min-height: 44px; padding: 0 14px; border-radius: 14px; cursor: pointer; border: 1.5px solid var(--paper-3); background: var(--surface);
+  font: inherit; font-size: 1rem; font-weight: var(--fw-bold); color: var(--ink); white-space: nowrap;
+}
+.half[data-them] .quick button { border-color: transparent; }
+.quick button:active { transform: scale(0.97); }
+.form { display: grid; grid-template-columns: minmax(0, 1fr) 52px; gap: 8px; align-items: end; }
+.input {
+  width: 100%; min-height: 52px; max-height: 120px; padding: 13px 16px; border: 1.5px solid var(--paper-3); border-radius: 18px; resize: none;
+  background: var(--surface); font: inherit; font-size: 1.125rem; font-weight: var(--fw-bold); line-height: 1.4; color: var(--ink); field-sizing: content;
+}
+.half[data-them] .input { border-color: transparent; }
+.input::placeholder { color: var(--ink-4); }
+.input:focus { outline: none; border-color: var(--action); box-shadow: 0 0 0 3px var(--action-tint); }
+.send {
+  height: 52px; border: 0; border-radius: 18px; cursor: pointer; display: grid; place-items: center;
+  background: var(--action); color: var(--on-action); transition: transform var(--dur-press) var(--ease-out);
+}
+.send:active { transform: scale(0.95); }
+
+.mid {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; height: 56px; padding: 0 10px;
+  border-block: 1.5px solid var(--paper-3); background: var(--surface);
+}
+.midName { text-align: center; font-size: 1rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; color: var(--ink-2); }
+.close, .clear {
+  display: inline-flex; align-items: center; gap: 4px; height: 44px; padding: 0 12px; border-radius: 14px; border: 0; cursor: pointer;
+  background: var(--paper-2); color: var(--ink); text-decoration: none; font: inherit; font-size: 0.9375rem; font-weight: var(--fw-bold);
+}
+@media (hover: hover) { .close:hover, .clear:hover { background: var(--paper-3); } }
+
+/* 넓은 화면(탁자 위 태블릿·PC): 판 글자를 더 크게, 가운데 폭을 줄여 읽기 쉽게 */
+@media (min-width: 768px) {
+  .half { padding: 24px max(24px, calc((100vw - 900px) / 2)) 20px; }
+}

@@ -1,0 +1,31 @@
+/* 낮은 소리 ↔ 높은 소리 띠(결정 0020): 숫자 눈금 없이 색 띠 하나와 소리 글자 칸. 글자 15px 이상, 회색은 ink-2까지 */
+.wrap { container: lowhigh / inline-size; min-width: 0; }
+.strip {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'low bar high';
+  align-items: center; gap: 8px 14px; min-width: 0;
+}
+.end { font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--ink-2); white-space: nowrap; }
+.end[data-k='low'] { grid-area: low; }
+.end[data-k='high'] { grid-area: high; }
+.bar {
+  grid-area: bar; position: relative; height: 12px; margin: 14px 0; border-radius: 999px;
+  background: linear-gradient(90deg,
+    color-mix(in oklab, var(--coral) 45%, white),
+    color-mix(in oklab, var(--saffron) 45%, white) 50%,
+    color-mix(in oklab, var(--iris) 45%, white));
+}
+.mark {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+  background: var(--iris); color: var(--on-action); box-shadow: 0 0 0 3px var(--surface);
+  font-size: 1.125rem; font-weight: var(--fw-heavy); line-height: 1;
+}
+.mark[data-band='mid'] { background: var(--saffron); color: var(--ink); }
+.mark[data-band='low'] { background: var(--coral); color: var(--ink); }
+
+/* 좁은 칸: 띠는 한 줄 가득, 양 끝 말은 그 아래 양쪽에 */
+@container lowhigh (max-width: 420px) {
+  .strip { grid-template-columns: 1fr 1fr; grid-template-areas: 'bar bar' 'low high'; }
+  .end[data-k='high'] { justify-self: end; }
+  .bar { margin: 16px 0 4px; }
+}

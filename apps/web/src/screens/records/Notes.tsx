@@ -6,9 +6,9 @@ import { CaretRight, NotePencil, Trash } from '@phosphor-icons/react';
 import { daysBetween, fmtIso, fromIso } from '../../lib/dates';
 import { Button } from '../../components/ui/Button';
 import { ChoiceList } from '../../components/ui/ChoiceList';
-import { PageHead } from '../../components/ui/PageHead';
 import { Segmented } from '../../components/ui/Segmented';
 import { HELPS, addNote, byDateDesc, earNotes, removeNote, type EarNote, type NoteKind } from '../../state/notes';
+import { Head } from './parts';
 import rec from './Records.module.css';
 import css from './Notes.module.css';
 
@@ -72,11 +72,12 @@ function NoteForm({ onDone }: { onDone: () => void }) {
           <span className={css.label} id={`${uid}-l`}>{LEVEL_Q[kind]} <small>(골라도 되고 안 골라도 돼요)</small></span>
           <div className={css.levels} role="radiogroup" aria-labelledby={`${uid}-l`}>
             {[1, 2, 3, 4, 5].map((k) => (
-              <button key={k} type="button" role="radio" aria-checked={level === k} onClick={() => setLevel(level === k ? null : k)}>
-                <b className="num">{k}</b><small>{LEVEL_WORD[k]}</small>
+              <button key={k} type="button" role="radio" aria-checked={level === k} aria-label={`${k}, ${LEVEL_WORD[k]}`} onClick={() => setLevel(level === k ? null : k)}>
+                <b className="num">{k}</b>
               </button>
             ))}
           </div>
+          <p className={css.levelEnds} aria-hidden><span>{LEVEL_WORD[1]}</span>{level && <b>{level}. {LEVEL_WORD[level]}</b>}<span>{LEVEL_WORD[5]}</span></p>
         </div>
       )}
       {kind === 'situation' && (
@@ -109,9 +110,9 @@ function Item({ n }: { n: EarNote }) {
       <span className={`${css.date} num`}>{fmtK(n.date)}</span>
       <span className={css.dot} aria-hidden />
       <div className={css.body}>
-        <span className={css.kind}>{KIND_LABEL[n.kind]}</span>
         <div className={css.itemHead}>
           <b>{n.title}</b>
+          <span className={css.kind}><span className="visually-hidden">, </span>{KIND_LABEL[n.kind]}</span>
           {n.level && <Level v={n.level} />}
         </div>
         {n.body && <p>{n.body}</p>}
@@ -144,11 +145,7 @@ export function Notes() {
 
   return (
     <div className={rec.page}>
-      <PageHead
-        back={{ to: '/me', label: '나' }}
-        title="내 귀 노트"
-        lead="기기를 바꾼 날, 조절 받은 날, 힘들었던 상황을 한 줄씩 적어요."
-      />
+      <Head back={{ to: '/me', label: '나' }} title="내 귀 노트" line="기기를 바꾼 날, 조절 받은 날, 힘들었던 상황을 한 줄씩 적어요." />
       <div className={css.grid}>
         <div className={css.main}>
           <AnimatePresence initial={false} mode="wait">
