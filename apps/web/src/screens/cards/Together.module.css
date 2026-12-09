@@ -26,12 +26,14 @@
 .field { display: grid; gap: 8px; min-width: 0; }
 .label { font-size: 1.0625rem; font-weight: var(--fw-heavy); letter-spacing: -0.02em; }
 .opt { font-weight: var(--fw-semibold); color: var(--ink-2); }
+/* 입력칸: 흰 바탕 + 1.5px 선(3:1 이상). 다른 화면의 입력칸(모든 카드 찾기 칸)과 같은 모양(접근성·디자이너 3차 채점: 회색 면 1.13:1) */
 .input {
   width: 100%; min-height: var(--touch-primary); padding: 0 16px; border: 0; border-radius: 18px;
-  background: var(--paper-2); color: var(--ink); font: inherit; font-size: 1.0625rem; font-weight: var(--fw-semibold);
-  transition: box-shadow var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
+  background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line-field);
+  color: var(--ink); font: inherit; font-size: 1.0625rem; font-weight: var(--fw-semibold);
+  transition: box-shadow var(--dur-quick) var(--ease-out);
 }
-.input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--action); background: var(--surface); }
+.input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--action); }
 .input::placeholder { color: var(--ink-2); font-weight: var(--fw-medium); opacity: 1; } /* 안내 글 4.5:1 이상 */
 
 /* ── 부탁하는 말: 한 줄씩. 문장(굵게) · 프로필 표 · 지우기 · 켜고 끄기 ─── */
@@ -49,15 +51,20 @@
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center;
   min-height: 68px; padding: 8px 0; border-bottom: 1.5px solid var(--paper-3);
 }
+/* 줄 글은 고칠 수 있는 칸: 늘 보이는 1.5px 밑줄(--line-field, 3:1 이상)과 오른쪽 연필. 누르면 보라 테두리 칸이 된다 */
+.lineEdit { position: relative; display: block; min-width: 0; margin-left: -8px; cursor: text; }
 .lineText {
-  width: 100%; min-height: 0; padding: 6px 8px; margin-left: -8px; border: 0; border-radius: 14px;
-  background: transparent; resize: none; field-sizing: content;
+  display: block; width: 100%; min-height: 0; padding: 6px 32px 7px 8px; border: 0; border-radius: 14px;
+  background: linear-gradient(var(--line-field), var(--line-field)) left 8px bottom 0 / calc(100% - 16px) 1.5px no-repeat;
+  resize: none; field-sizing: content;
   font: inherit; font-size: 1.0625rem; font-weight: var(--fw-bold); letter-spacing: -0.02em; line-height: 1.45; color: var(--ink);
   word-break: keep-all;
-  transition: background var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
+  transition: background-color var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
 }
-@media (hover: hover) { .lineText:hover { background: var(--paper-2); } }
+.pen { position: absolute; right: 8px; top: 10px; color: var(--ink-2); pointer-events: none; transition: color var(--dur-quick) var(--ease-out); }
+@media (hover: hover) { .lineEdit:hover .lineText { background-color: var(--paper-2); } .lineEdit:hover .pen { color: var(--action-ink); } }
 .lineText:focus { outline: none; background: var(--surface); box-shadow: inset 0 0 0 2px var(--action); }
+.lineEdit:focus-within .pen { color: var(--action-ink); }
 .line[data-off] .lineText { color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--ink-4); }
 .lineCtl { display: flex; align-items: center; gap: 4px; }
 .tag {
@@ -72,8 +79,9 @@
 }
 @media (hover: hover) { .iconBtn:hover { color: var(--ink); background: var(--paper-2); } }
 
-.add { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
-.add .input { flex: 1; min-width: 0; }
+.add { display: grid; gap: 8px; margin-top: 12px; }
+.addRow { display: flex; gap: 8px; align-items: center; }
+.addRow .input { flex: 1; min-width: 0; }
 
 /* ── 링크 바꾸기: 한 줄(만든 날 + 바꾸기) ─────────────────── */
 .renew { display: grid; gap: 12px; }
@@ -99,14 +107,17 @@
 
 /* ── 보내기: 하늘 면, QR과 링크 ──────────────────────────── */
 .share { display: grid; gap: 14px; padding: 20px; border-radius: 32px; background: var(--tile-sky); }
-.shareBody { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
-.shareMain { display: grid; gap: 12px; min-width: 0; }
+/* QR과 말 칸: 나란히 두되 좁아지면(글자 200%) 말 칸이 QR 아래로 내려간다(접근성 3차 채점 2번: 18px 넘침) */
+.shareBody { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.shareBody > svg { flex: none; }
+.shareMain { flex: 1 1 15rem; display: grid; gap: 12px; min-width: 0; }
 .qrSay { display: grid; gap: 8px; align-content: start; min-width: 0; }
 .qrText { font-size: 1.0625rem; font-weight: var(--fw-heavy); line-height: 1.4; letter-spacing: -0.02em; color: var(--ink); word-break: keep-all; }
 .facts { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
 .facts li {
   display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; border-radius: 10px;
-  background: color-mix(in oklab, var(--surface) 72%, transparent); color: var(--ink); font-size: 0.9375rem; font-weight: var(--fw-bold); white-space: nowrap;
+  background: color-mix(in oklab, var(--surface) 72%, transparent); color: var(--ink); font-size: 0.9375rem; font-weight: var(--fw-bold);
+  word-break: keep-all;
 }
 .shareActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .open {
@@ -115,9 +126,9 @@
 }
 @media (hover: hover) { .open:hover { text-decoration: underline; text-underline-offset: 0.22em; } }
 
-/* 휴대폰: QR은 위, 링크는 아래 전체 폭 */
+/* 휴대폰: QR 옆에 할 일 한 줄과 사실 칩, 링크는 아래 전체 폭 */
 @media (max-width: 599px) {
-  .shareBody { grid-template-columns: 112px minmax(0, 1fr); align-items: start; }
+  .shareBody { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: start; }
   .shareBody > svg { width: 112px; height: 112px; }
   .shareMain { display: contents; }
   .shareMain > :last-child { grid-column: 1 / -1; }
@@ -139,4 +150,5 @@
 :global(:root[data-contrast='high']) .preview,
 :global(:root[data-contrast='high']) .share { box-shadow: inset 0 0 0 2px var(--ink); }
 :global(:root[data-contrast='high']) .input { box-shadow: inset 0 0 0 2px var(--ink); }
+:global(:root[data-contrast='high']) .lineText { background-size: calc(100% - 16px) 2px; }
 :global(:root[data-contrast='high']) .line { border-bottom-width: 2px; }

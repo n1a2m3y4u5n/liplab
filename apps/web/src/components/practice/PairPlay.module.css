@@ -11,8 +11,9 @@
 .pair b[data-on] { color: var(--action-ink); text-decoration: underline 2px; text-underline-offset: 4px; }
 .pair:disabled { cursor: progress; }
 
+/* flex: none — 좁은 줄(복습 짝 타일, 글자 200%)에서도 44px 아래로 눌리지 않게(접근성 3차 채점: 22px까지 눌렸다, 2.5.8) */
 .round {
-  width: 44px; height: 44px; display: grid; place-items: center; padding: 0; cursor: pointer;
+  flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; cursor: pointer;
   border: 0; border-radius: 50%; background: var(--surface); color: var(--action-ink);
   transition: box-shadow var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }

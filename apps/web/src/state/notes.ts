@@ -43,5 +43,16 @@ export const useEarNotes = earNotes.use;
 export const addNote = (n: Omit<EarNote, 'id'>) =>
   earNotes.set((s) => ({ notes: [{ ...n, id: `n${Date.now().toString(36)}` }, ...s.notes] }));
 export const removeNote = (id: string) => earNotes.set((s) => ({ notes: s.notes.filter((n) => n.id !== id) }));
+/**
+ * 지운 노트를 그대로(같은 id, 같은 자리) 되살린다. 노트는 이 기기에만 있어서 '되돌리기' 말고는 되찾을 길이 없다
+ * (접근성 3차 채점 1번, WCAG 3.3.4). 이미 있으면 아무것도 하지 않는다.
+ */
+export const restoreNote = (n: EarNote, at?: number) =>
+  earNotes.set((s) => {
+    if (s.notes.some((x) => x.id === n.id)) return s;
+    const notes = [...s.notes];
+    notes.splice(at === undefined ? 0 : Math.max(0, Math.min(at, notes.length)), 0, n);
+    return { notes };
+  });
 
 export const byDateDesc = (a: EarNote, b: EarNote) => b.date.localeCompare(a.date);

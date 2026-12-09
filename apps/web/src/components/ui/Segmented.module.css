@@ -1,4 +1,6 @@
-/* Apple segmented control: a white pill slides inside a fill. */
+/* 고르기 칸(Segmented): 회색 홈 안에서 고른 칸이 미끄러진다.
+   고른 칸 = 옅은 보라 면 + 2px 보라 안쪽 선 + 보라 글자(접근성 3차 채점 2026-12-09: 흰 판과 회색 홈이 1.13:1이라
+   무엇을 골랐는지 안 보였다. 보라 선은 5:1). 앱 전체의 고른 칩과 같은 모양, 꽉 찬 보라는 주 단추에만(결정 0020 7항). */
 .seg {
   display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px;
   padding: 3px; border-radius: 12px; background: var(--paper-2);
@@ -10,12 +12,12 @@
   transition: color var(--dur-quick) var(--ease-out);
 }
 .seg[data-size='lg'] .opt { min-height: var(--touch-primary); font-size: var(--fs-md); }
-.opt[aria-checked='true'] { color: var(--ink); }
-@media (hover: hover) { .opt:hover { color: var(--ink); } }
+.opt[aria-checked='true'] { color: var(--action-ink); }
+@media (hover: hover) { .opt[aria-checked='false']:hover { color: var(--ink); } }
 .opt:focus-visible { outline-offset: -2px; }
 .thumb {
-  position: absolute; inset: 0; border-radius: 10px; background: var(--seg-thumb);
-  box-shadow: 0 1px 3px rgb(0 20 50 / 0.12), 0 0 0 0.5px rgb(0 20 50 / 0.04);
+  position: absolute; inset: 0; border-radius: 10px; background: var(--action-tint);
+  box-shadow: inset 0 0 0 2px var(--action);
 }
 .inner { white-space: nowrap; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-:global(:root[data-contrast='high']) .thumb { box-shadow: 0 0 0 2px var(--ink); }
+:global(:root[data-contrast='high']) .thumb { box-shadow: inset 0 0 0 3px var(--action-ink); }

@@ -98,28 +98,13 @@
 .seats small { font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--ink-2); }
 .seats [data-best] small { color: var(--action-ink); }
 
-/* ── 다녀와서: 옅은 회색 면, 어려움 다섯 칸이 먼저 ──────────── */
+/* ── 다녀와서: 옅은 회색 면, 힘듦 척도(EffortScale)가 먼저 ──────────── */
 .after { display: grid; gap: 14px; padding: 20px; border-radius: 32px; background: var(--paper-2); }
 .afterForm { display: grid; gap: 18px; }
-.levels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.levels button {
-  display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 64px; padding: 6px 2px;
-  border: 0; border-radius: 16px; background: var(--surface); color: var(--ink-2); cursor: pointer;
-  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
-}
-.levels button b { font-size: 1.25rem; font-weight: var(--fw-heavy); color: var(--ink); line-height: 1.1; }
-.levels button span { font-size: 0.9375rem; font-weight: var(--fw-bold); text-align: center; line-height: 1.2; word-break: keep-all; }
-.levelEnds { display: none; }
-/* 휴대폰: 칸 안의 말은 읽기 프로그램에만, 눈에는 양 끝 이름 한 줄 */
-@media (max-width: 599px) {
-  .levels button .levelWord { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .levels button { min-height: 56px; }
-  .levelEnds { display: flex; justify-content: space-between; margin-top: -10px; font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--ink-2); }
-}
-.levels button:active { transform: scale(0.96); }
-.levels button[aria-checked='true'] { background: var(--action); color: var(--on-action); }
-.levels button[aria-checked='true'] b { color: var(--on-action); }
-@media (hover: hover) { .levels button[aria-checked='false']:hover { background: var(--paper-3); } }
+/* 도움이 된 것: 고른 칩은 옅은 보라 면 + 1.5px 보라 안쪽 선 + 체크(꽉 찬 보라는 주 단추에만, 고치기 4차 a11y 3·designer 3).
+   Chips 부품의 단색 보라 규칙보다 세게 하려고 클래스를 겹친다 */
+.helpPick.helpPick label[data-on] { background: var(--action-tint); color: var(--action-ink); box-shadow: inset 0 0 0 1.5px var(--action); }
+:global(:root[data-contrast='high']) .helpPick.helpPick label[data-on] { box-shadow: inset 0 0 0 3px var(--action-ink); }
 .field { display: grid; gap: 8px; }
 .label { font-size: 1.0625rem; font-weight: var(--fw-bold); letter-spacing: -0.02em; }
 .textarea {
@@ -162,5 +147,4 @@
 :global(:root[data-contrast='high']) .hear,
 :global(:root[data-contrast='high']) .tool,
 :global(:root[data-contrast='high']) .after { box-shadow: inset 0 0 0 2px var(--ink); }
-:global(:root[data-contrast='high']) .levels button,
 :global(:root[data-contrast='high']) .other { box-shadow: inset 0 0 0 2px var(--ink-3); }

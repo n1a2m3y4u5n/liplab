@@ -2,7 +2,7 @@ import { test, expect } from './fixtures.ts';
 
 test('simple view setting reaches the whole app', async ({ page }) => {
   await page.goto('/me/settings');
-  const toggle = page.getByRole('switch', { name: /필요한 것만 보기/ });
+  const toggle = page.getByRole('switch', { name: /꼭 필요한 것만 남기기/ });
   await toggle.click();
   await expect(page.locator('html')).toHaveAttribute('data-simple', 'on');
   await page.goto('/');

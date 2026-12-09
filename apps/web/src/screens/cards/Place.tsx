@@ -1,10 +1,10 @@
-import { useId, useState, type CSSProperties, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { m as motion } from 'motion/react';
-import { ArrowRight, ArrowUpRight, CaretDown, Check, CornersOut, Plus } from '@phosphor-icons/react';
-import { radioKeys, rovingTab } from '../../components/ui/radioKeys';
+import { ArrowRight, CaretDown, Check, CornersOut, Plus } from '@phosphor-icons/react';
 import { Chips } from '../../components/cards/Chips';
 import { ButtonLink, Button } from '../../components/ui/Button';
+import { EffortScale } from '../../components/ui/EffortScale';
 import { PageHead } from '../../components/ui/PageHead';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { fmtIso } from '../../lib/dates';
@@ -14,7 +14,6 @@ import { useCards } from '../../state/cards';
 import { packFor } from './prep';
 import css from './Place.module.css';
 
-const LEVEL_WORD = ['', '쉬움', '조금', '보통', '어려움', '아주 어려움'];
 /** places where the seat decides how much you hear: the seat tool is one tap away from these */
 const SEATED: PlaceId[] = ['restaurant', 'meeting', 'home', 'hall'];
 
@@ -88,7 +87,8 @@ export function Place() {
                   <Link to={`/practice/lips/say?text=${encodeURIComponent(w)}`} className={css.hearRow} viewTransition>
                     <span>“{w}”</span>
                     <span className="visually-hidden"> 입모양 보기</span>
-                    <ArrowUpRight size={20} weight="bold" aria-hidden className={css.hearGo} />
+                    {/* 앱 안으로 가는 줄은 →(↗는 밖으로 나가는 링크로 읽혔다, 사용성 3차 채점 7번) */}
+                    <ArrowRight size={20} weight="bold" aria-hidden className={css.hearGo} />
                   </Link>
                 </li>
               ))}
@@ -122,7 +122,7 @@ export function Place() {
           )}
 
           <motion.section aria-labelledby="pl-after" className={css.after} {...enter(4, calm)}>
-            <h2 id="pl-after" className={css.tileHead}>다녀와서, 얼마나 어려웠나요?</h2>
+            <h2 id="pl-after" className={css.tileHead}>다녀와서, 얼마나 힘들었나요?</h2>
             <After place={place} title={title} />
           </motion.section>
         </div>
@@ -156,7 +156,10 @@ function Ask({ place }: { place: PlaceT }) {
   );
 }
 
-/** 다녀와서: 어려움 다섯 칸이 먼저 보이고, 하나를 고르면 도움이 된 것·메모·남기기가 펼쳐진다 */
+/**
+ * 다녀와서: 힘듦 척도(EffortScale, 1~5와 양 끝 '편해요'·'힘들어요')가 먼저 보이고, 하나를 고르면 도움이 된 것·메모·남기기가
+ * 펼쳐진다. 마침·노트와 같은 척도 하나(사용성 3차 채점 4번: 장소만 '쉬움~아주 어려움'이었다).
+ */
 function After({ place, title }: { place: PlaceT; title: string }) {
   const uid = useId();
   const [level, setLevel] = useState<number | null>(null);
@@ -164,55 +167,60 @@ function After({ place, title }: { place: PlaceT; title: string }) {
   const [body, setBody] = useState('');
   const [saved, setSaved] = useState(false);
   const open = level !== null || helped.length > 0 || body.length > 0;
+  // 남긴 뒤 폼이 사라지면 포커스가 갈 곳을 잃는다: 남겼다는 줄로, '하나 더 적기'면 척도의 탭 자리로 옮긴다
+  const box = useRef<HTMLDivElement>(null);
+  const moved = useRef(false);
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    const to = saved ? box.current?.querySelector<HTMLElement>('[data-focus]') : box.current?.querySelector<HTMLElement>('[role="radio"][tabindex="0"]');
+    to?.focus();
+  }, [saved]);
 
   const save = (e: FormEvent) => {
     e.preventDefault();
     addNote({ kind: 'situation', date: fmtIso(new Date()), title, level: level ?? undefined, helped: helped.length ? helped : undefined, body: body.trim() || undefined });
+    moved.current = true;
     setSaved(true);
     setLevel(null); setHelped([]); setBody('');
   };
 
-  if (saved) {
-    return (
-      <div className={css.saved} role="status">
-        <p className={css.savedLine}>내 귀 노트에 남겼어요.</p>
-        <span className="visually-hidden">다음에 {title}에 갈 때 무엇이 도움이 됐는지 볼 수 있어요.</span>
-        <div className={css.controls}>
-          <ButtonLink to="/records/notes" variant="secondary" size="md">노트 보기</ButtonLink>
-          <Button variant="quiet" size="md" onClick={() => setSaved(false)}>하나 더 적기</Button>
-        </div>
-      </div>
-    );
-  }
   return (
-    <form className={css.afterForm} onSubmit={save}>
-      <div className={css.levels} role="radiogroup" aria-labelledby="pl-after" onKeyDown={radioKeys}>
-        {[1, 2, 3, 4, 5].map((k, i) => (
-          <button key={k} type="button" role="radio" aria-checked={level === k} tabIndex={rovingTab(level === k, i, level !== null)} onClick={() => setLevel(k)}>
-            <b className="num">{k}</b><span className={css.levelWord}>{LEVEL_WORD[k]}</span>
-          </button>
-        ))}
-      </div>
-      {/* 휴대폰: 칸이 좁아 칸마다 말을 쓰면 꺾인다. 양 끝 이름만 아래 한 줄로(읽기 프로그램은 칸마다 말을 읽는다) */}
-      <p className={css.levelEnds} aria-hidden><span>{LEVEL_WORD[1]}</span><span>{LEVEL_WORD[5]}</span></p>
-      {open && (
-        <>
-          <Chips
-            name={`${uid}-help`} legend="도움이 된 것" showLegend multiple
-            options={place.helps.map((h) => ({ value: h, label: h }))}
-            value={helped}
-            onChange={(h) => setHelped(helped.includes(h) ? helped.filter((x) => x !== h) : [...helped, h])}
-          />
-          <label className={css.field}>
-            <span className={css.label}>메모</span>
-            <textarea value={body} onChange={(e) => setBody(e.target.value)} className={css.textarea} rows={2} maxLength={300} placeholder="예: 창가 자리는 시끄러웠고 안쪽 칸막이가 나았음" />
-          </label>
+    <div ref={box}>
+      {saved ? (
+        <div className={css.saved} role="status">
+          <p className={css.savedLine} tabIndex={-1} data-focus>내 귀 노트에 남겼어요.</p>
+          <span className="visually-hidden">다음에 {title}에 갈 때 무엇이 도움이 됐는지 볼 수 있어요.</span>
           <div className={css.controls}>
-            <Button type="submit" variant="secondary" size="md">노트에 남기기</Button>
-            <span className={css.fine}>이 기기에만 저장돼요</span>
+            <ButtonLink to="/records/notes" variant="secondary" size="md">노트 보기</ButtonLink>
+            <Button variant="quiet" size="md" onClick={() => { moved.current = true; setSaved(false); }}>하나 더 적기</Button>
           </div>
-        </>
+        </div>
+      ) : (
+        <form className={css.afterForm} onSubmit={save}>
+          <EffortScale value={level} onChange={setLevel} labelledBy="pl-after" />
+          {open && (
+            <>
+              <div className={css.helpPick}>
+                <Chips
+                  name={`${uid}-help`} legend="도움이 된 것" showLegend multiple
+                  options={place.helps.map((h) => ({ value: h, label: h }))}
+                  value={helped}
+                  onChange={(h) => setHelped(helped.includes(h) ? helped.filter((x) => x !== h) : [...helped, h])}
+                />
+              </div>
+              <label className={css.field}>
+                <span className={css.label}>메모</span>
+                <textarea value={body} onChange={(e) => setBody(e.target.value)} className={css.textarea} rows={2} maxLength={300} placeholder="예: 창가 자리는 시끄러웠고 안쪽 칸막이가 나았음" />
+              </label>
+              <div className={css.controls}>
+                <Button type="submit" variant="secondary" size="md">노트에 남기기</Button>
+                <span className={css.fine}>이 기기에만 저장돼요</span>
+              </div>
+            </>
+          )}
+        </form>
       )}
-    </form>
+    </div>
   );
 }

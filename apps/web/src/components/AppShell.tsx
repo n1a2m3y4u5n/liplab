@@ -17,12 +17,20 @@ const NAV = [
 /**
  * 화면이 바뀌면 화면 읽기 프로그램에 새 화면 이름(h1)을 한 번 알린다(접근성 채점 2026-12-09: 탭을 눌러도 아무 알림이 없었다).
  * 화면은 늦게 불러오므로 h1이 바뀔 때까지 잠깐(최대 2초) 기다린다. 처음 열 때는 알리지 않는다(문서 제목이 읽힌다).
+ * 세부 화면으로 들어가 누른 링크가 사라져 포커스가 BODY로 떨어졌으면 새 화면의 h1로 옮긴다(접근성 3차 채점 7번, 2.4.3).
+ * 탭 메뉴처럼 누른 것이 남아 있거나 화면이 스스로 포커스를 옮긴 때는 그대로 둔다.
  */
+/** 포커스가 어디에도 없다(누른 링크가 화면과 함께 사라졌다) */
+const lostFocus = () => { const a = document.activeElement; return !a || a === document.body || a === document.documentElement || !a.isConnected; };
+
 function useRouteNews(pathname: string) {
   const [news, setNews] = useState('');
-  const first = useRef(true);
+  // 마지막으로 본 경로. 처음 연 화면은 이 값과 같아서 알리지도, 포커스를 옮기지도 않는다
+  // (개발 모드 StrictMode는 effect를 두 번 돌린다: '처음 한 번' 표시로는 둘째 실행을 이동으로 잘못 보았다)
+  const seen = useRef(pathname);
   useEffect(() => {
-    if (first.current) { first.current = false; return; }
+    if (seen.current === pathname) return;
+    seen.current = pathname;
     const before = document.querySelector('main h1')?.textContent ?? '';
     const t0 = performance.now();
     let raf = 0;
@@ -31,7 +39,14 @@ function useRouteNews(pathname: string) {
       const h1 = document.querySelector('main h1');
       const name = h1?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
       const waited = performance.now() - t0;
-      if (name && (name !== before || waited > 400)) { setNews(`${name} 화면`); return; }
+      if (name && (name !== before || waited > 400)) {
+        setNews(`${name} 화면`);
+        if (h1 instanceof HTMLElement && lostFocus()) {
+          if (!h1.hasAttribute('tabindex')) h1.setAttribute('tabindex', '-1');
+          h1.focus({ preventScroll: true });
+        }
+        return;
+      }
       if (waited < 2000) raf = requestAnimationFrame(look);
     };
     raf = requestAnimationFrame(look);

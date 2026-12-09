@@ -4,7 +4,11 @@
   margin: 0; display: grid; gap: 16px; align-content: start; padding: 20px;
   border-radius: 28px; background: #efeef4;
 }
-@media (min-width: 1024px) { .preview { padding: 28px; border-radius: 32px; gap: 20px; } }
+@media (min-width: 1024px) {
+  /* PC: 판이 왼쪽 칸 높이만큼 늘어나므로 남는 높이는 재생 무대가 가운데에서 받고, 보기 칸은 바닥에 둔다(빈 띠 없음) */
+  .preview { padding: 28px; border-radius: 32px; gap: 20px; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .stage { align-content: center; }
+}
 .cap { font-size: 1.125rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; color: var(--ink); }
 /* 질문: 연습 화면처럼 왼쪽 정렬 */
 .head { display: grid; gap: 4px; }
@@ -32,6 +36,18 @@
 .opt[data-state='retry'] { background: var(--retry); }
 .opt[data-state='retry'] svg { color: var(--ink-2); }
 @media (min-width: 1024px) { .opt { min-height: 7rem; } .syl { font-size: 2.75rem; } }
+/* 휴대폰: 스위치 위에 놓이므로 한 화면에 스위치 첫 줄까지 보이게 낮게(재생 원·보기 칸을 줄인다) */
+@media (max-width: 599px) {
+  .preview { gap: 12px; padding: 18px; }
+  .prompt { font-size: 1.5rem; }
+  .stage { gap: 6px; padding: 0; }
+  .play { width: 4.25rem; height: 4.25rem; margin: 6px 0 2px; box-shadow: 0 0 0 8px var(--action-tint); }
+  .play svg { width: 26px; height: 26px; }
+  .playCap { margin-top: 4px; }
+  .wave { max-width: 260px; }
+  .opt { min-height: 4.5rem; border-radius: 18px; }
+  .syl { font-size: 1.875rem; }
+}
 :global(:root[data-contrast='high']) .preview { box-shadow: inset 0 0 0 2px var(--ink); }
 :global(:root[data-contrast='high']) .opt { box-shadow: inset 0 0 0 2px var(--ink); }
 :global(:root[data-contrast='high']) .opt[data-state='correct'] { box-shadow: inset 0 0 0 3px var(--correct-ink); }
@@ -43,3 +59,8 @@
 :global(:root[data-simple='on']) .opt:last-child { display: none; }
 :global(:root[data-simple='on']) .opt { min-height: 7rem; }
 :global(:root[data-simple='on']) .syl { font-size: 2.75rem; }
+@media (max-width: 599px) {
+  :global(:root[data-big='on']) .opt { min-height: 5.25rem; }
+  :global(:root[data-simple='on']) .opt { min-height: 5.5rem; }
+  :global(:root[data-simple='on']) .syl { font-size: 2.25rem; }
+}

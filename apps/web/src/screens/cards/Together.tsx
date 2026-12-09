@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
 import { AnimatePresence, m as motion } from 'motion/react';
-import { ArrowClockwise, ArrowSquareOut, Check, Plus, ShareNetwork, Trash } from '@phosphor-icons/react';
+import { ArrowClockwise, ArrowSquareOut, Check, PencilSimple, Plus, ShareNetwork, Trash } from '@phosphor-icons/react';
 import { Button } from '../../components/ui/Button';
 import { Confirm } from '../../components/ui/Confirm';
 import { CopyField } from '../../components/ui/CopyField';
@@ -104,13 +104,17 @@ export function Together() {
                     exit={{ opacity: 0, transition: { duration: 0.14 } }}
                     transition={{ duration: 0.24, ease: EASE_OUT }}
                   >
-                    <textarea
-                      className={css.lineText}
-                      value={l.text}
-                      rows={1}
-                      aria-label={`${i + 1}번 부탁하는 말`}
-                      onChange={(e) => update(l.id, { text: e.target.value })}
-                    />
+                    {/* 고칠 수 있는 칸임이 늘 보이게: 글 아래 1.5px 밑줄 + 연필(접근성 3차 채점 4번: 마우스를 올리기 전엔 그냥 글이었다) */}
+                    <label className={css.lineEdit}>
+                      <textarea
+                        className={css.lineText}
+                        value={l.text}
+                        rows={1}
+                        aria-label={`${i + 1}번 부탁하는 말`}
+                        onChange={(e) => update(l.id, { text: e.target.value })}
+                      />
+                      <PencilSimple size={18} weight="bold" aria-hidden className={css.pen} />
+                    </label>
                     <div className={css.lineCtl}>
                       {l.auto && l.source !== '기본' && (
                         <span className={css.tag} title={`프로필의 ‘${l.source}’에서 만들었어요`}>
@@ -129,17 +133,20 @@ export function Together() {
               </AnimatePresence>
             </ol>
 
+            {/* '더하기' 칸에도 보이는 이름(접근성 3차 채점 4번: 안내 글만 있어 쓰기 시작하면 무슨 칸인지 남지 않았다) */}
             <form className={css.add} onSubmit={(e) => { e.preventDefault(); add(); }}>
-              <label htmlFor={`${uid}-add`} className="visually-hidden">부탁하는 말 더하기</label>
+              <label htmlFor={`${uid}-add`} className={css.label}>부탁하는 말 더하기</label>
+              <div className={css.addRow}>
               <input
                 id={`${uid}-add`}
                 className={`${css.input} sq`}
                 value={draft}
                 maxLength={60}
                 onChange={(e) => setDraft(e.target.value)}
-                placeholder="예: 어깨를 두드려 불러 주세요"
+                placeholder="예: 어깨를 두드려 주세요"
               />
               <Button type="submit" variant="secondary" size="lg" icon={<Plus size={18} weight="bold" aria-hidden />} disabled={!draft.trim()}>더하기</Button>
+              </div>
             </form>
           </section>
 
