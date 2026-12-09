@@ -52,7 +52,7 @@ export function SnrTrend({ points, weeks, threshold, height = 176 }: Props) {
         {threshold !== null && (
           <g>
             <line className={css.threshold} x1={m.l} x2={w - m.r} y1={y(threshold)} y2={y(threshold)} />
-            <text className={css.snrGate} x={w - m.r} y={y(threshold) - 6} textAnchor="end">추정 문턱 {signed(threshold)} dB</text>
+            <text className={css.snrGate} x={m.l + 6} y={y(threshold) - 6} textAnchor="start">추정 문턱 {signed(threshold)} dB</text>
           </g>
         )}
         {points.map((p, i) => (

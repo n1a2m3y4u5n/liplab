@@ -20,20 +20,14 @@
 .tickbar { --c: var(--iris); display: grid; gap: 4px; min-width: 0; }
 .tickbar[data-band='mid'] { --c: var(--saffron); }
 .tickbar[data-band='low'] { --c: var(--coral); }
-.tickRow { position: relative; display: flex; justify-content: space-between; height: 18px; align-items: flex-end; }
-.tickRow i {
-  flex: none; width: 3px; height: 11px; border-radius: 1.5px;
-  background: var(--hairline-strong);
-  transform-origin: bottom;
-  transition: height var(--dur-move) var(--ease-out), background var(--dur-move) var(--ease-out);
+.tickRow { position: relative; height: 11px; border-radius: var(--r-full); background: var(--action-tint); overflow: hidden; }
+.barFill {
+  position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--r-full); background: var(--action);
+  transition: width 600ms var(--ease-out);
 }
-.tickRow i[data-major] { height: 14px; background: var(--tick); }
-.tickRow i[data-on] { background: var(--c); height: 18px; }
-.tickbar[data-mastered] .tickRow i[data-on] { background: var(--c); }
-.gate {
-  position: absolute; top: -5px; bottom: -3px; width: 2px; border-radius: 1px;
-  background: var(--data);
-}
+.barFill[data-calm] { transition: none; }
+/* the mastery threshold: a 2px white notch cut into the bar */
+.gate { position: absolute; top: 0; bottom: 0; width: 2px; background: #ffffff; }
 .tickScale { position: relative; height: 14px; font-size: calc(var(--fs-xs) * 0.85); color: var(--ink-2); }
 .tickScale span { position: absolute; top: 0; }
 .tickScale span[data-gate] { transform: translateX(-50%); color: var(--ink); font-weight: 600; }

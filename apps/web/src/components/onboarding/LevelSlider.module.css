@@ -18,9 +18,7 @@
   border-radius: 50%; background: var(--data);
 }
 .scale { position: relative; height: 30px; }
-.scale i { position: absolute; top: 0; width: 1px; height: 6px; background: var(--tick); }
-.scale i[data-major] { height: 10px; background: var(--ink-3); }
-.scale i[data-on] { background: var(--data-soft); }
+.scale i { position: absolute; top: 0; width: 0; height: 0; background: none; } /* tick marks hidden; the numbers (em) stay */
 .scale em {
   position: absolute; top: 13px; left: 50%; transform: translateX(-50%);
   font-style: normal; font-size: 11px; color: var(--ink-3); white-space: nowrap;

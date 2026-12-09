@@ -25,6 +25,7 @@
 .text small { font-size: var(--fs-sm); color: var(--ink-3); }
 .count { font-size: var(--fs-xs); font-weight: var(--fw-regular); color: var(--ink-3); }
 .item[data-on] .count { color: var(--ink-2); }
+.list[data-layout='chips'] .item[data-on] .count { color: rgb(255 255 255 / 0.8); font-weight: 700; }
 .mark {
   flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
   box-shadow: inset 0 0 0 2px var(--hairline-strong); color: var(--on-action); background: var(--surface);

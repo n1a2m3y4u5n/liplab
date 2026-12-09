@@ -19,7 +19,7 @@
   .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); border-left: 0; border-top: 1px solid var(--hairline-strong); margin-left: 0; gap: var(--s-6); }
   .steps li { padding: var(--s-4) 0 0; }
   .steps li::before { left: 0; top: -5px; }
-  .stepNum { position: absolute; left: var(--s-5); top: -0.8em; background: var(--paper); padding: 0 var(--s-1); }
+  .stepNum { position: absolute; left: var(--s-5); top: -0.8em; background: var(--grouped); padding: 0 var(--s-1); }
 }
 
 .empty.empty { display: grid; gap: var(--s-3); }

@@ -18,7 +18,7 @@
 .lead { color: var(--ink-2); }
 
 .panel {
-  border-radius: var(--r-lg); background: var(--surface); box-shadow: 0 0 0 1px var(--hairline);
+  border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-card);
   overflow: hidden;
 }
 .panelPad { padding: var(--s-5); display: grid; gap: var(--s-4); }

@@ -8,7 +8,7 @@ import { PageHead } from '../../components/ui/PageHead';
 import { TickMeter } from '../../components/ui/ProgressTicks';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { CardTile } from '../../components/cards/CardTile';
-import { SITUATION_ART, SITUATION_ICON } from '../../components/cards/meta';
+import { SITUATION_ART } from '../../components/cards/meta';
 import { TogetherTeaser } from '../../components/cards/TogetherTeaser';
 import { PlaceTeaser } from '../../components/cards/PlaceTeaser';
 import { cardActions, SITUATIONS, STARTER_CARDS, useCards, type Situation } from '../../state/cards';
@@ -112,8 +112,7 @@ export function CardsHome() {
                 value={filter}
                 onChange={setFilter}
                 choices={[{ value: 'all' as Filter, label: '전체', count: counts.all }, ...SITUATIONS.map((s) => {
-                  const Icon = SITUATION_ICON[s.key];
-                  return { value: s.key as Filter, label: s.label, count: counts[s.key] ?? 0, art: <Icon size={18} /> };
+                  return { value: s.key as Filter, label: s.label, count: counts[s.key] ?? 0, art: <img src={`/f3d/${SITUATION_ART[s.key]}.webp`} width={20} height={20} alt="" /> };
                 })]}
               />
             )}

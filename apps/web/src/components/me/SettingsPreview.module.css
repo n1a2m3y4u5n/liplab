@@ -11,7 +11,7 @@
 .play {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); justify-self: start;
   min-height: var(--touch-primary); padding: 0 var(--s-5); border-radius: var(--r-md);
-  background: var(--action); color: var(--on-action); font-weight: var(--fw-bold);
+  background: var(--brand-grad); color: var(--on-action); box-shadow: var(--shadow-brand); font-weight: var(--fw-heavy);
 }
 .opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
 .opt {

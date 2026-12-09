@@ -3,12 +3,18 @@
   position: relative; display: flex; justify-content: space-between; align-items: flex-end;
   height: 26px; border-bottom: 1px solid var(--hairline-strong);
 }
-.rule i { width: 1px; height: 6px; background: var(--tick); }
-.rule i[data-major] { height: 14px; width: 2px; border-radius: 1px; background: var(--ink-3); }
-.rule i[data-on] { background: transparent; }
+.rule i { display: none; }
+/* only the five band stops show, as round dots centred on their position */
+.rule i[data-major] { display: block; position: relative; width: 0; height: 0; }
+.rule i[data-major]::before {
+  content: ''; position: absolute; left: -5px; bottom: -5px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--paper-3, var(--hairline-strong));
+}
+.rule i[data-major][data-past]::before { background: var(--surface); box-shadow: inset 0 0 0 2px var(--action); }
+.rule i[data-major][data-on]::before { background: transparent; }
 .marker {
-  position: absolute; bottom: -9px; width: 18px; height: 18px; margin-left: -9px; border-radius: 6px;
-  background: var(--action); box-shadow: 0 0 0 3px var(--surface);
+  position: absolute; bottom: -9px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%;
+  background: var(--action); box-shadow: 0 0 0 6px var(--action-tint);
 }
 .labels {
   list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));

@@ -19,7 +19,7 @@ export function BandLadder({ band }: { band: Band | null }) {
     >
       <div className={css.rule} aria-hidden>
         {Array.from({ length: 17 }, (_, i) => (
-          <i key={i} data-major={i % 4 === 0 || undefined} data-on={band !== null && i === band * 4 ? '' : undefined} />
+          <i key={i} data-major={i % 4 === 0 || undefined} data-on={band !== null && i === band * 4 ? '' : undefined} data-past={band !== null && i < band * 4 ? '' : undefined} />
         ))}
         {band !== null && <b className={css.marker} style={{ left: `${(band / 4) * 100}%` }} />}
       </div>

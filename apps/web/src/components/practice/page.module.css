@@ -26,39 +26,40 @@
 /* honest status badges */
 .badge {
   display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
-  padding: 3px 10px; border-radius: var(--r-full);
+  height: 28px; padding: 0 12px; border-radius: var(--r-full);
   font-size: var(--fs-xs); font-weight: var(--fw-semibold); line-height: 1.4;
-  color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink-3);
+  background: var(--action-tint); color: var(--action-ink); box-shadow: none;
 }
-.badge[data-tone='quiet'] { color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--hairline-strong); }
+.badge[data-tone='quiet'] { background: var(--paper-2); color: var(--ink-2); }
 .badge[data-tone='solid'] { background: var(--action); color: #ffffff; box-shadow: none; }
-.badge i { width: 6px; height: 6px; border-radius: 2px; background: currentColor; }
+.badge i { display: none; }
 
 /* primary action link (same recipe as Home) */
 .primary {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
   min-height: var(--touch-primary); padding: 0 var(--s-6);
   border-radius: var(--r-md); border: 0;
-  background: var(--action); color: var(--on-action);
-  font-size: var(--fs-md); font-weight: var(--fw-bold); text-decoration: none;
-  transition: transform var(--dur-press) var(--ease-out), background var(--dur-quick) var(--ease-out);
+  background: var(--brand-grad); color: var(--on-action); box-shadow: var(--shadow-brand);
+  font-size: var(--fs-md); font-weight: var(--fw-heavy); text-decoration: none;
+  transition: transform var(--dur-press) var(--ease-out), filter var(--dur-quick) var(--ease-out);
 }
-@media (hover: hover) { .primary:hover { background: var(--action-hover); } }
-.primary:active { transform: scale(0.98); background: var(--action-press); }
+@media (hover: hover) { .primary:hover:not(:disabled) { filter: brightness(1.05); } }
+.primary:active:not(:disabled) { transform: scale(0.98); filter: brightness(0.96); }
+.primary:disabled { box-shadow: none; opacity: 0.55; cursor: not-allowed; }
 .secondary {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
   min-height: var(--touch); padding: 0 var(--s-4);
-  border-radius: var(--r-md); border: 0; background: var(--paper-2); color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  border-radius: var(--r-md); border: 0; background: var(--action-tint); color: var(--action-ink);
+  box-shadow: none;
   font-size: var(--fs-sm); font-weight: var(--fw-semibold); text-decoration: none;
-  transition: background var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
+  transition: filter var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
 /* same recipe as ui/Button: high contrast rings, simple view enlarges */
 :global(:root[data-contrast='high']) .secondary { box-shadow: inset 0 0 0 2px var(--ink); }
 :global(:root[data-simple='on']) .secondary { min-height: var(--touch-primary); font-size: var(--fs-md); }
-@media (hover: hover) { .secondary:hover:not(:disabled) { background: var(--hairline); } }
+@media (hover: hover) { .secondary:hover:not(:disabled) { filter: brightness(1.05); } }
 .secondary:active:not(:disabled) { transform: scale(0.98); }
-.secondary:disabled { opacity: 0.55; cursor: not-allowed; }
+.secondary:disabled { opacity: 0.55; box-shadow: none; cursor: not-allowed; }
 
 /* segmented control */
 .seg { display: inline-flex; padding: 3px; border-radius: var(--r-md); background: var(--paper-2); gap: 2px; flex-wrap: wrap; }

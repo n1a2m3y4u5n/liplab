@@ -268,9 +268,9 @@ export function SoundMap({
           <path d={banana} fill={`url(#${ids.banana})`} opacity="0.16" />
           {thrPath && (
             <g>
-              <path d={thrPath} fill="none" stroke="var(--ink-2)" strokeWidth="2" strokeDasharray="1 0" />
+              <path d={thrPath} fill="none" stroke="var(--ink-3)" strokeWidth="1.5" strokeDasharray="1 0" />
               {thr!.map(([cx, cy], i) => (
-                <circle key={i} cx={cx} cy={cy} r="3.5" fill="var(--surface)" stroke="var(--ink-2)" strokeWidth="1.6" />
+                <circle key={i} cx={cx} cy={cy} r="3.5" fill="var(--surface)" stroke="var(--ink-3)" strokeWidth="1.5" />
               ))}
               {!compact && (
                 <text x={thr![thr!.length - 1][0] - 6} y={thr![thr!.length - 1][1] + 18} textAnchor="end" className={css.note}>
@@ -333,7 +333,7 @@ export function SoundMap({
                 {canTap && <circle className={css.hit} cx={d.x} cy={d.y} r={Math.max(r, 14)} />}
                 <g className={css.dotInner}>
                   {moved && <line x1={d.ax} y1={d.ay} x2={d.x} y2={d.y} stroke="var(--tick)" strokeWidth="1" />}
-                  {isFocus && <circle cx={d.x} cy={d.y} r={r + 7} fill="none" stroke="var(--ink)" strokeWidth="1.5" />}
+                  {isFocus && <circle cx={d.x} cy={d.y} r={r + 7} fill="var(--action-tint)" stroke="var(--data)" strokeWidth="2.5" />}
                   {ch && !compact && (
                     <>
                       <circle cx={d.x} cy={d.y} r={arcR} fill="none" stroke="var(--tick)" strokeWidth="1.5" strokeDasharray="1.5 3" />

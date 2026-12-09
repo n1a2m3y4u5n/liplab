@@ -19,28 +19,20 @@ type Props = {
 };
 
 /**
- * Mastery as a measuring ruler: 41 thin ticks for 0–100% in 2.5% steps, filled in the sound's
- * band colour, with the mastery threshold drawn as an ink gate exactly on its tick.
- * Ticks light up left → right once, when the row comes into view.
+ * Mastery as one rounded bar: a lavender track filled in purple for 0-100%, with the mastery
+ * threshold shown as a 2px white notch. The bar fills left to right once, when the row comes into view.
  */
-export function TickBar({ value, band, threshold = 0.85, ticks = 40, scale, mastered, empty, label }: Props) {
+export function TickBar({ value, band, threshold = 0.85, scale, mastered, empty, label }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const seen = useInView(ref, { once: true, amount: 0.6 });
   const reduce = useCalm();
-  const on = empty ? -1 : Math.floor(value * ticks + 1e-6);
+  const shown = empty ? 0 : Math.max(0, Math.min(1, value));
   const gate = threshold * 100;
   return (
     <div className={css.tickbar} data-band={band} data-mastered={mastered || undefined} role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value * 100)} aria-label={label}>
       <div ref={ref} className={css.tickRow}>
-        {Array.from({ length: ticks + 1 }, (_, i) => (
-          <i
-            key={i}
-            data-on={(seen || reduce) && i <= on ? '' : undefined}
-            data-major={i % 10 === 0 || undefined}
-            style={{ transitionDelay: reduce ? undefined : `${i * 12}ms` }}
-          />
-        ))}
-        <span className={css.gate} style={{ left: `calc(${gate}% - ${(threshold * 3 - 0.5).toFixed(2)}px)` }} aria-hidden />
+        <span className={css.barFill} data-calm={reduce || undefined} style={{ width: seen || reduce ? `${shown * 100}%` : 0 }} aria-hidden />
+        <span className={css.gate} style={{ left: `calc(${gate}% - 1px)` }} aria-hidden />
       </div>
       {scale && (
         <div className={`${css.tickScale} mono`} aria-hidden>

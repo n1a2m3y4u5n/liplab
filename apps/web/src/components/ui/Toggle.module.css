@@ -11,8 +11,8 @@
 .row:disabled { cursor: not-allowed; opacity: 0.5; }
 .row:focus-visible { outline-offset: -3px; }
 .icon {
-  flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
-  background: var(--paper-2); color: var(--ink-2);
+  flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+  background: var(--action-tint); color: var(--action-ink);
 }
 .text { flex: 1; display: grid; gap: 2px; min-width: 0; line-height: 1.35; }
 .text b { font-weight: var(--fw-semibold); font-size: var(--fs-md); }
@@ -47,3 +47,5 @@
 /* 필요한 것만 보기: the explanation stays (it says what the switch does), the row grows */
 :global(:root[data-simple='on']) .row { min-height: 80px; }
 :global(:root[data-simple='on']) .text b { font-size: var(--fs-lg); }
+/* phones: the switch itself shows on/off, so the word would only wrap */
+@media (max-width: 599px) { .state { display: none; } }

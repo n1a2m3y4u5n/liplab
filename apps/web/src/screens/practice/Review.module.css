@@ -35,21 +35,21 @@
 .curves { width: 100%; min-width: 0; }
 .curves svg { display: block; overflow: visible; }
 .grid { stroke: var(--hairline); stroke-width: 1; }
-.gate { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
+.gate { stroke: var(--data); stroke-width: 1; stroke-dasharray: 3 3; }
 .tick { stroke: var(--ink-3); stroke-width: 1; }
 .axis { font-family: var(--font-mono); font-size: calc(var(--fs-xs) * 0.85); fill: var(--ink-2); }
 .curve { fill: none; stroke: var(--ink-3); stroke-width: 1.75; stroke-linecap: round; }
 .curve[data-i='1'] { stroke: var(--ink-2); }
-.curve[data-i='2'] { stroke: var(--ink); stroke-width: 2.25; }
-.hit { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.curve[data-i='2'] { stroke: var(--data); stroke-width: 2.25; }
+.hit { fill: var(--surface); stroke: var(--data); stroke-width: 1.5; }
 .curveLabel { font-size: var(--fs-xs); font-weight: var(--fw-semibold); fill: var(--ink); }
 
 /* list */
 .list { display: grid; gap: var(--s-6); }
 .listHead {
   position: sticky; top: 0; z-index: 2; display: grid; gap: var(--s-2) var(--s-4); align-items: end;
-  grid-template-columns: minmax(0, 1fr) auto; padding: var(--s-3) 0 var(--s-2); background: var(--paper);
-  border-bottom: 1px solid var(--hairline-strong);
+  grid-template-columns: minmax(0, 1fr) auto; padding: var(--s-3) 0 var(--s-2); background: var(--grouped);
+  backdrop-filter: blur(8px);
 }
 .listHead h2 { font-size: var(--fs-lg); }
 .trackScale { display: none; }

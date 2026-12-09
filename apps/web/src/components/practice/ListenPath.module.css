@@ -13,7 +13,7 @@
   color: var(--ink); text-decoration: none; overflow: hidden;
 }
 @media (min-width: 600px) { .node { width: 64px; height: 64px; } }
-.nodeCode { position: absolute; top: 9px; left: 0; right: 0; text-align: center; font-size: 10px; font-weight: var(--fw-heavy); color: var(--ink-3); line-height: 1; }
+.nodeCode { display: none; position: absolute; top: 9px; left: 0; right: 0; text-align: center; font-size: 10px; font-weight: var(--fw-heavy); color: var(--ink-3); line-height: 1; }
 .nodeGlyph { font-size: var(--fs-sm); font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1; margin-top: 8px; }
 .nodeGlyph[data-long] { font-size: var(--fs-xs); }
 .nodeBands { display: none; }

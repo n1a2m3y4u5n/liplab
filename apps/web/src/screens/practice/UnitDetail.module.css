@@ -36,7 +36,8 @@
 /* list */
 .scaleHead {
   position: sticky; top: 64px; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) 56px; gap: var(--s-3);
-  padding: var(--s-2) var(--s-4) 0; background: var(--paper);
+  padding: var(--s-2) var(--s-4) 0; background: var(--grouped);
+  backdrop-filter: blur(8px);
 }
 @media (min-width: 600px) { .scaleHead { top: 0; } }
 .scaleHead > span { font-size: calc(var(--fs-xs) * 0.85); color: var(--ink-2); text-align: right; align-self: start; }

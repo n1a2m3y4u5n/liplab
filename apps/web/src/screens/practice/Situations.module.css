@@ -45,7 +45,7 @@ a.pack:active { transform: scale(0.99); }
   .stage { background: none; border-radius: 0; box-shadow: none; }
   .stage + .stage { border-left: 1px solid var(--hairline); }
 }
-.stageHead { display: flex; align-items: baseline; gap: var(--s-2); padding-bottom: var(--s-2); border-bottom: 2px solid var(--ink); }
+.stageHead { display: flex; align-items: baseline; gap: var(--s-2); padding-bottom: var(--s-2); border-bottom: 0; }
 .stageHead h3 { font-size: var(--fs-md); font-weight: var(--fw-bold); }
 .stageN { font-size: var(--fs-xs); color: var(--ink-2); }
 .stageMeta { margin-left: auto; font-size: var(--fs-xs); color: var(--ink-2); }
@@ -54,7 +54,7 @@ a.pack:active { transform: scale(0.99); }
 .phrases li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--hairline); min-height: 48px; }
 .phrases li:last-child { border-bottom: 0; }
 .phraseText { font-size: var(--fs-sm); line-height: 1.45; color: var(--ink); }
-.key { background: none; color: inherit; font-weight: var(--fw-bold); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: var(--ink); }
+.key { background: none; color: inherit; font-weight: var(--fw-bold); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: var(--data-soft); }
 
 /* quiz */
 .quiz { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); }
@@ -68,8 +68,7 @@ a.pack:active { transform: scale(0.99); }
 .heardLine { font-size: var(--fs-xl); font-weight: var(--fw-semibold); line-height: 1.5; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35em; letter-spacing: -0.01em; }
 .gap {
   display: inline-block; height: 1.05em; border-radius: 6px; vertical-align: middle;
-  background: repeating-linear-gradient(135deg, transparent 0 5px, var(--ink-3) 5px 6.5px);
-  box-shadow: inset 0 0 0 1.5px var(--ink-3);
+  background: var(--action-tint);
 }
 .options { border: 0; margin: 0; padding: 0; display: grid; gap: var(--s-2); min-width: 0; }
 .options legend { padding: 0; margin-bottom: var(--s-2); font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink-2); }

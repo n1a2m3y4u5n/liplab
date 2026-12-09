@@ -1,9 +1,9 @@
 /* measured count: narrow vertical ticks, ink for the count */
 .meter { display: inline-flex; align-items: center; gap: var(--s-2); white-space: nowrap; }
-.meterTicks { display: inline-flex; align-items: center; gap: 3px; }
-.meterTicks i { width: 4px; height: 14px; border-radius: 2px; background: var(--hairline-strong); }
+.meterTicks { display: inline-flex; align-items: center; gap: 3px; width: 140px; }
+.meterTicks i { flex: 1 1 0; min-width: 0; height: 14px; border-radius: 2px; background: var(--hairline-strong); }
 .meter[data-size='sm'] .meterTicks { gap: 2px; }
-.meter[data-size='sm'] .meterTicks i { width: 3px; height: 10px; border-radius: 1.5px; }
+.meter[data-size='sm'] .meterTicks i { height: 10px; border-radius: 1.5px; }
 .meterTicks i[data-on] { background: var(--data); }
 .meterCount { font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--action-ink); }
 .meterCount i { font-style: normal; color: var(--ink-3); margin: 0 1px; }
