@@ -149,7 +149,7 @@ export function UnitDetail() {
   return (
     <div className={sub.page}>
       <div className={sub.inner}>
-        <SubHead back={{ to: '/practice', label: '연습' }} title={u.title} lead={u.summary} />
+        <SubHead back={{ to: '/practice?track=listen', label: '듣기' }} title={u.title} lead={u.summary} />
 
         <div className={sub.stack}>
           {live > 0 ? (
@@ -176,7 +176,7 @@ export function UnitDetail() {
               kicker="준비 중"
               title="이 단원은 소리 자료를 만드는 중이에요"
               lead={`짝 ${xs.length}개의 녹음을 준비하고 있어요. 그동안 연습 길이 비슷한 소리를 먼저 들려줘요.`}
-              note={<Link to="/practice#listen-path" className={home.textLink}>연습 길 보기<CaretRight size={14} weight="bold" aria-hidden /></Link>}
+              note={<Link to="/practice?track=listen" className={home.textLink}>듣기 단계 보기<CaretRight size={14} weight="bold" aria-hidden /></Link>}
             />
           )}
 

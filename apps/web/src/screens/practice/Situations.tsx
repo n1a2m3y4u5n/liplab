@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { markOpened } from '../../state/opened';
 import { Link, useParams } from 'react-router';
 import { m as motion, AnimatePresence } from 'motion/react';
 import { enter, useCalm } from '../../components/ui/useCalm';
@@ -33,7 +34,7 @@ function PackIndex() {
   return (
     <div className={sub.page}>
       <div className={sub.inner}>
-        <SubHead back={{ to: '/practice', label: '연습' }} title="상황 연습" lead="자주 가는 곳에서 듣게 될 말을 미리 읽고, 못 들었을 때 되묻는 법을 골라 봐요." />
+        <SubHead back={{ to: '/practice?track=talk', label: '학습' }} title="상황 연습" lead="자주 가는 곳에서 듣게 될 말을 미리 읽고, 못 들었을 때 되묻는 법을 골라 봐요." />
         <div className={sub.stack}>
           <motion.ul className={css.packs} aria-label={`열린 상황 ${open.length}개`} {...enter(1, reduce)}>
             {open.map((p) => (
@@ -236,10 +237,11 @@ function HelpCards() {
 /** The job first (read what you will hear, pick how to ask again), then the cards; what is not open yet is a footnote. */
 function Hospital() {
   const reduce = useCalm();
+  useEffect(() => markOpened('talk:hospital'), []);
   return (
     <div className={sub.page}>
       <div className={sub.inner}>
-        <SubHead back={{ to: '/practice/situations', label: '상황 연습' }} title="병원" lead="접수에서 수납까지 듣게 될 말을 읽고, 못 들었을 때 되묻기를 골라 봐요." />
+        <SubHead back={{ to: '/practice?track=talk', label: '상황 대화' }} title="병원" lead="접수에서 수납까지 듣게 될 말을 읽고, 못 들었을 때 되묻기를 골라 봐요." />
         <div className={sub.stack}>
           <motion.div {...enter(1, reduce)}><Phrases /></motion.div>
           <motion.div {...enter(2, reduce)}><RepairQuiz /></motion.div>

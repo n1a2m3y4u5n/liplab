@@ -58,6 +58,7 @@ export function SessionList({ rec, initial = 5 }: { rec: Records; initial?: numb
             title={plainFocus(r.focus)}
             description={<>{r.track === 'lips' ? '입모양 연습, ' : ''}{dayLabel(r.endedAt, rec.now)}, <span className="num">{r.minutes}</span>분</>}
             value={<span className={css.sesPct}><span className="num">{pctOf(r.firstCorrect, r.items) ?? 0}</span>%</span>}
+            inline
           />
         ))}
       </Rows>

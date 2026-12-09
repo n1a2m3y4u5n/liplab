@@ -24,23 +24,35 @@ test('lips: watch a lesson, practise lips-only to the end, the log is saved and 
   test.setTimeout(120_000);
   await seed(page);
 
-  // the list: six lessons, nothing seen yet
+  // the list: six lessons, nothing seen yet. 결정 0018: 예전 수업 목록 주소는 학습 탭 독화로 넘어가고, 수업 6개는 1단계 '입모양 익히기'에 있다
   await page.goto('/practice/lips');
-  const list = page.getByRole('list', { name: '입모양 수업 6개' });
+  await expect(page).toHaveURL(/\/practice\?track=lips$/);
+  await expect(page.getByRole('tab', { name: /^독화/ })).toHaveAttribute('aria-selected', 'true');
+  const look = page.getByRole('button', { name: /^1단계 입모양 익히기/ });
+  await expect(look).toHaveAttribute('aria-expanded', 'true'); // only the current step starts open
+  await expect(look).toContainText('0/6');
+  const list = page.locator(`#${await look.getAttribute('aria-controls')}`);
   await expect(list.getByRole('listitem')).toHaveCount(6);
   const first = list.getByRole('link', { name: /입술이 닫히는 소리/ });
-  await expect(first).toContainText('처음');
+  await expect(first).toContainText('추천'); // the first lesson not seen yet is the recommendation; the other five say 처음
+  await expect(list.getByRole('link').filter({ hasText: '처음' })).toHaveCount(5);
 
-  // a lesson (decision 0017): title + one line, one mouth picture with a row of letter chips, one primary button.
+  // a lesson (decision 0017): title + one line, a row of letter chips, one primary button.
   // The review status is a footnote, never a pill under the title; no dev toggle on a learner screen.
   await first.click();
   await expect(page.getByRole('heading', { level: 1, name: '입술이 닫히는 소리' })).toBeVisible();
+  await expect(page.getByRole('link', { name: '독화', exact: true })).toHaveAttribute('href', '/practice?track=lips');
+  await expect(page.locator('img[src*="lips/"]')).toHaveCount(0); // 입 캡처 사진은 쓰지 않는다(큰 글자 칸으로 대신)
   await expect(page.getByText(/언어재활사 검수 전/)).toHaveCount(1);
   await expect(page.getByText(/개발용|개발 서버/)).toHaveCount(0);
+  // '글자마다 입모양': 얼굴(시험에서는 입 선화)이 고른 글자의 순간에 멈춰 선다
+  const shapes = page.getByRole('region', { name: '글자마다 입모양' });
+  await expect(shapes.getByRole('img', { name: /^‘ㅁ’ 입모양/ })).toBeVisible();
   const letters = page.getByRole('radiogroup', { name: '볼 글자' });
   await expect(letters.getByRole('radio')).toHaveCount(3);
   await letters.getByRole('radio', { name: 'ㅍ' }).click();
   await expect(letters.getByRole('radio', { name: 'ㅍ' })).toHaveAttribute('aria-checked', 'true');
+  await expect(shapes.getByRole('img', { name: /^‘ㅍ’ 입모양, 눌러서 ‘.+’ 말하기$/ })).toBeVisible();
 
   // the talking mouth plays (the word's syllables get marked as it speaks); slow speed is one click away
   const viewer = page.locator('#viewer');
@@ -55,6 +67,17 @@ test('lips: watch a lesson, practise lips-only to the end, the log is saved and 
   await expect(page.getByRole('heading', { level: 1, name: '모양 하나씩 보기' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: '한 모양씩' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: '나란히 비교' })).toBeVisible();
+  await expect(page.locator('img[src*="lips/"]')).toHaveCount(0);
+  // 한 모양씩: 글자 줄 버튼(aria-pressed)으로 고르면 얼굴이 그 글자의 순간에 선다
+  const still = page.getByRole('region', { name: '한 모양씩' });
+  const pickM = still.getByRole('button', { name: '‘ㅁ’ 입모양을 얼굴에 보이기' });
+  const pickB = still.getByRole('button', { name: '‘ㅂ’ 입모양을 얼굴에 보이기' });
+  await expect(pickM).toHaveAttribute('aria-pressed', 'true');
+  await expect(pickB).toHaveAttribute('aria-pressed', 'false');
+  await pickB.click();
+  await expect(pickB).toHaveAttribute('aria-pressed', 'true');
+  await expect(pickM).toHaveAttribute('aria-pressed', 'false');
+  await expect(still.getByRole('img', { name: /^‘ㅂ’ 입모양/ })).toBeVisible();
   // a shape's '움직임 보기' goes back to the lesson with that word moving
   await page.getByRole('link', { name: /‘바’ 움직임 보기/ }).click();
   await expect(page).toHaveURL(/\/practice\/lips\/closed\?w=/);
@@ -116,9 +139,18 @@ test('lips: watch a lesson, practise lips-only to the end, the log is saved and 
     expect(t.contrast.length).toBeLessThanOrEqual(40);
   }
 
-  // back to the list: lesson 1 is now being practised, from the real log
-  await page.goto('/practice/lips');
-  await expect(page.getByRole('list', { name: '입모양 수업 6개' }).getByRole('link', { name: /입술이 닫히는 소리/ })).toContainText('연습 중');
+  // back to the list: lesson 1 is now being practised, from the real log.
+  // 결정 0018: 1단계(보기)에는 '봤어요', 2단계 '입만 보고 고르기'(눌러서 펼침)에는 '연습 중'
+  await page.goto('/practice?track=lips');
+  const seen = page.locator(`#${await look.getAttribute('aria-controls')}`);
+  await expect(seen.getByRole('link', { name: /입술이 닫히는 소리/ })).toContainText('봤어요');
+  const read = page.getByRole('button', { name: /^2단계 입만 보고 고르기/ });
+  await expect(read).toHaveAttribute('aria-expanded', 'false');
+  await read.click();
+  await expect(read).toHaveAttribute('aria-expanded', 'true');
+  const practised = page.locator(`#${await read.getAttribute('aria-controls')}`).getByRole('link', { name: /입술이 닫히는 소리 고르기/ });
+  await expect(practised).toHaveAttribute('href', '/practice/lips/closed/practice');
+  await expect(practised).toContainText('연습 중');
 });
 
 test('lips: the practice keeps the mouth moving in reduced motion, slowed by default', async ({ page }) => {

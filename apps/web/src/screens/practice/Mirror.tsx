@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { markOpened } from '../../state/opened';
 import { Camera, CameraSlash, ArrowCounterClockwise, LockSimple } from '@phosphor-icons/react';
 import { SubHead } from '../../components/practice/SubHead';
 import { MouthPhoto } from '../../components/practice/MouthPhoto';
@@ -75,6 +76,7 @@ function statusLine(state: CamState, live: Live, leftPage: boolean): string {
 }
 
 export function Mirror() {
+  useEffect(() => markOpened('speak:mirror'), []);
   const [itemText, setItemText] = useState(ITEMS[0]!.text);
   const plan = useMemo(() => planFor(itemText), [itemText]);
   const [sylPick, setSylPick] = useState(0);
@@ -95,7 +97,7 @@ export function Mirror() {
   return (
     <div className={sub.page}>
       <div className={sub.inner}>
-        <SubHead back={{ to: '/practice/speak', label: '말하기' }} title="입모양 거울" lead="카메라로 내 입을 보며 본보기 입모양을 따라 해요." />
+        <SubHead back={{ to: '/practice?track=speak', label: '말하기' }} title="입모양 거울" lead="카메라로 내 입을 보며 본보기 입모양을 따라 해요." />
 
         <div className={css.grid}>
           {/* 맨 위: 카메라 판과 켜기 버튼(결정 0017, 할 일 하나가 첫 화면에) */}

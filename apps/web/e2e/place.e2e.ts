@@ -85,7 +85,8 @@ test('장소 준비: each place tile opens its own preparation in the 대화 tab
   await expect(activeTab).toHaveText(/대화/); // the tab no longer jumps to 연습
   await page.getByRole('link', { name: /병원에서 듣게 될 말 연습/ }).click();
   await expect(page).toHaveURL(/\/practice\/situations\/hospital$/);
-  await expect(page.getByRole('link', { name: '상황 연습' })).toBeVisible();
+  // 결정 0018: 병원의 뒤로 가기는 학습 탭의 '상황 대화'
+  await expect(page.getByRole('link', { name: '상황 대화', exact: true })).toHaveAttribute('href', '/practice?track=talk');
 
   // the places without a tile stay one tap away; a note after the visit lands in 내 귀 노트
   await page.goto('/cards/place?at=hospital');
@@ -99,15 +100,21 @@ test('장소 준비: each place tile opens its own preparation in the 대화 tab
   await expect(page.getByText('회의·수업').first()).toBeVisible();
 });
 
+// 결정 0018: 상황 연습 목록은 학습 탭의 '상황 대화'로 넘어간다. 열린 곳(병원)은 실제 한 줄로 미리 보이고, 나머지 단계는 '곧 열려요' 한 줄
 test('상황 연습: one name, the open pack previewed with a real line, the rest in one line', async ({ page }) => {
   await page.addInitScript(onboarded);
   await page.goto('/practice/situations');
-  await expect(page.locator('h1')).toHaveText('상황 연습');
-  await expect(page.getByText('성함', { exact: true }).first()).toBeVisible();
-  await expect(page.getByText(/곧 열려요/)).toBeVisible();
+  await expect(page).toHaveURL(/\/practice\?track=talk$/);
+  await expect(page.locator('h1')).toHaveText('학습');
+  await expect(page.getByRole('tab', { name: /^상황 대화/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByText('성함이 어떻게 되세요?')).toBeVisible();
+  const path = page.getByRole('region', { name: '단계', exact: true });
+  await expect(path.getByRole('button').filter({ hasText: '곧 열려요' })).toHaveCount(2);
   await expect(page.getByText('준비 중', { exact: true })).toHaveCount(0);
-  await page.getByRole('link', { name: /병원/ }).click();
+  await path.getByRole('link', { name: /^병원/ }).click();
+  await expect(page).toHaveURL(/\/practice\/situations\/hospital$/);
   await expect(page.locator('h1')).toHaveText('병원');
+  await expect(page.getByRole('link', { name: '상황 대화', exact: true })).toHaveAttribute('href', '/practice?track=talk');
   // the job starts on the first screen: what you will hear, then how to ask again
   const first = await page.getByRole('heading', { level: 2 }).first().textContent();
   expect(first).toBe('자주 듣는 말');

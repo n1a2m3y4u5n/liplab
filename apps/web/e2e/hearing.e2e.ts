@@ -33,14 +33,24 @@ function session() {
 
 const NOTE = /입력한 청력도로 보면 ㅅ·ㅈ처럼 높은 소리가 잘 안 들릴 수 있어요\. 그래서 이 소리를 먼저, 조금 더 자주 넣었어요\. 보청기를 끼면 다를 수 있어요\. 앱의 예상이고, 청력검사가 아니에요\./;
 
-test('home and the practice path say why the audiogram moved a set to the front', async ({ page }) => {
+test('home says why the audiogram moved a set to the front; the 학습 tab recommends the same step', async ({ page }) => {
   await seed(page, { audiogram: STEEP, device: 'ha-both', sessions: [session()] });
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: '첫소리 구별' })).toBeVisible();
-  await expect(page.getByText(NOTE)).toBeVisible();
-  // the practice tab says the same thing in one line, still a guess and not a hearing test
+  const rec = page.locator('section[aria-labelledby="rec-title"]');
+  await expect(rec.getByRole('heading', { level: 2, name: '첫소리 구별' })).toBeVisible();
+  // the reason sits in the card's '이렇게 맞췄어요' list, still a guess and not a hearing test
+  await expect(rec.getByRole('heading', { name: '내 청력도에 맞춤' })).toBeVisible();
+  await expect(rec.getByText(NOTE)).toBeVisible();
+  // 휴대폰은 근거를 두 줄로 줄이고 '자세히'로 편다(PC는 처음부터 다 보인다)
+  const more = rec.getByRole('button', { name: '자세히' });
+  if (await more.isVisible()) {
+    await more.click();
+    await expect(rec.getByRole('button', { name: '접기' })).toHaveAttribute('aria-expanded', 'true');
+  }
+  // 예전 학습 탭 듣기 방의 청력도 한 줄은 듣기 길과 함께 없어졌다(결정 0018): 학습 탭은 같은 단계에 '추천'을 붙여 오늘 연습으로 보낸다
   await page.goto('/practice');
-  await expect(page.getByText(/내 청력도에 맞춰 ‘.+’를 먼저 넣었어요\. 앱의 예상이고, 청력검사가 아니에요\./)).toBeVisible();
+  await expect(page.getByRole('tab', { name: /^듣기/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('region', { name: '단계' }).getByRole('link', { name: /^첫소리 구별 .*추천$/ })).toHaveAttribute('href', '/session/today');
 });
 
 test('no audiogram or a cochlear implant: no note, same plan', async ({ page }) => {

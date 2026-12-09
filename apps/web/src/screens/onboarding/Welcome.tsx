@@ -1,4 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLipClock } from '../../components/lips/Stage';
+import { Mover } from '../../components/lips/Mover';
+import { useClockTracks } from '../../components/lips/Transport';
+import { syllableMoment } from '../../components/lips/tracks';
 import { Link, useSearchParams } from 'react-router';
 import { m as motion } from 'motion/react';
 import { useCalm } from '../../components/ui/useCalm';
@@ -8,7 +12,6 @@ import { loadText } from '../../components/onboarding/checkAudio';
 import { SpectralWave, spectralBars } from '../../components/onboarding/SpectralWave';
 import { useMedia } from '../../components/onboarding/useMedia';
 import { usePlayer } from '../../components/onboarding/usePlayer';
-import { lipsPhoto } from '../../lips/photos';
 import css from './Welcome.module.css';
 
 const GREETING = '안녕하세요 반가워요';
@@ -96,13 +99,31 @@ function ListenPic() {
   );
 }
 
+/**
+ * 독화 소개: 수업과 같은 말하는 입(개발·데모는 실사 3D 얼굴, 정식 빌드는 입술 선화)이 ‘우유’의 첫 모음 순간에 서 있고,
+ * 누르면 한 번 말한다. 두상 캡처 사진은 쓰지 않는다(사장님 2026-12-09).
+ */
 function LipsPic() {
-  const src = lipsPhoto('a');
-  const [failed, setFailed] = useState(false);
+  const { clock, playing } = useLipClock('welcome');
+  const [track] = useClockTracks(clock, ['우유'], 1);
+  const still = useMemo(() => syllableMoment(track!, 0), [track]);
+  useLayoutEffect(() => {
+    if (!playing) clock.seek(still);
+  }, [clock, still, playing]);
   return (
     <div className={css.lipsPic}>
-      {src && !failed ? <img src={src} alt="" decoding="async" loading="lazy" onError={() => setFailed(true)} /> : <b className={css.lipsJamo}>ㅏ</b>}
-      <span className={css.lipsChip}>ㅏ</span>
+      <Mover
+        clock={clock}
+        track={track!}
+        size="fill"
+        label="‘우유’를 말하는 입, 눌러서 보기"
+        onTap={() => {
+          if (playing) return;
+          clock.seek(0);
+          clock.play();
+        }}
+      />
+      <span className={css.lipsChip}>우유</span>
     </div>
   );
 }
@@ -129,7 +150,7 @@ function CardPic() {
 
 const FEATURES = [
   { pic: <ListenPic />, name: '듣고 고르기', line: '비슷한 소리를 듣고 골라요' },
-  { pic: <LipsPic />, name: '입모양 보기', line: '소리와 입모양을 같이 봐요' },
+  { pic: <LipsPic />, name: '독화', line: '소리 없이 말하는 입을 보고 알아들어요' },
   { pic: <SpeakPic />, name: '말하고 견줘 보기', line: '내 목소리 높낮이를 겹쳐 보고 참고 점수를 받아요' },
   { pic: <CardPic />, name: '대화 카드', line: '상대에게 큰 글자로 바로 보여 줘요' },
 ];

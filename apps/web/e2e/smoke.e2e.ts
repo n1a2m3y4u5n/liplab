@@ -30,7 +30,8 @@ const ROUTES: [path: string, heading: RegExp][] = [
   ['/cards/place', /병원/], // 장소 준비: the title is the place (no ?at= → 병원)
   ['/cards/place?at=bank', /은행/],
   ['/cards/seat', /자리 고르기/],
-  ['/practice/situations', /상황 연습/],
+  ['/practice/situations', /학습/], // 결정 0018: 학습 탭의 상황 대화(?track=talk)로 넘어간다
+  ['/practice/speak', /말하기/],
   ['/practice/situations/hospital', /병원/],
   ['/practice/review', /./],
   ['/records', /./],

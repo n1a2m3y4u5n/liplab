@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { emptyParams, evaluate, syllableAt, type Track } from '@liplab/avatar-motion';
 import { posture, type MouthParams } from '../../lips/geometry';
 import { useCalm } from '../ui/useCalm';
 import { LipClock } from './clock';
 import { MouthFront, MouthSide, type FaceHandle } from './Face';
 import { Face3D, hasWebGL, type Camera3D } from './Face3D';
+import { Head3DMover, want3d } from './head3d';
 import { segmentAt, segmentJamo, segmentNote, syllableMoment } from './tracks';
 import css from './Stage.module.css';
 
@@ -64,6 +65,9 @@ export function LipStage({ clock, track, label, view = 'both', size = 'lg', capt
   // 3D needs WebGL; without it (or if the context is lost) the drawing comes back with a short note
   const [can3d, setCan3d] = useState(true);
   const show3d = face === '3d' && can3d && hasWebGL();
+  // 실사 3D 얼굴(메타휴먼)이 있으면 선화 대신 그것으로 보인다(사장님 2026-12-09 "독화는 왜 그림만 남은거임").
+  // 준비될 때까지는 선화를 보이고, 실패하면 선화가 남는다. 옆모습 그림은 3D에서는 쓰지 않는다.
+  const [mh, setMh] = useState<'off' | 'loading' | 'ready'>(() => (face !== '3d' && want3d() ? 'loading' : 'off'));
   const front = useRef<FaceHandle>(null);
   const side = useRef<FaceHandle>(null);
   const root = useRef<HTMLElement>(null);
@@ -132,11 +136,18 @@ export function LipStage({ clock, track, label, view = 'both', size = 'lg', capt
   }, [clock, track, caption, meters, show3d]);
 
   return (
-    <figure ref={root} className={css.stage} data-size={size} data-view={view} data-narrow={narrowFront ? 'front' : undefined} data-face={show3d ? '3d' : undefined} aria-label={label}>
+    <figure ref={root} className={css.stage} data-size={size} data-view={view} data-narrow={narrowFront ? 'front' : undefined} data-face={show3d || mh !== 'off' ? '3d' : undefined} aria-label={label}>
       {tag && <span className={css.tag}>{tag}</span>}
       <div className={css.views} onClick={tapToPlay} data-tap={tapToPlay ? '' : undefined}>
         {show3d ? (
           <Face3D clock={clock} track={track} camera={camera} calm={calm} onUnavailable={() => setCan3d(false)} />
+        ) : mh !== 'off' && Head3DMover ? (
+          <div className={css.front} data-mh>
+            {mh !== 'ready' && <MouthFront params={initial} handle={front} />}
+            <Suspense fallback={null}>
+              <Head3DMover clock={clock} track={track} onState={(s) => setMh(s === 'ready' ? 'ready' : 'off')} />
+            </Suspense>
+          </div>
         ) : (
           <>
             <div className={css.front}>

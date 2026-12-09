@@ -107,7 +107,7 @@ export function MeHome() {
   const syncValue = !signedIn ? '이 기기에만' : sync.pending ? `${sync.pending}개 대기` : '백업됨';
 
   return (
-    <div className={css.page}>
+    <div className={`${css.page} hub`} data-grey>
       <h1 className="visually-hidden">나</h1>
       <div className={css.grid}>
         <div className={css.main}>

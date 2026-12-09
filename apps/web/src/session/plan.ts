@@ -167,13 +167,17 @@ export function todayPlan(
   p: Pick<Profile, 'band' | 'minutes'> & Partial<Pick<Profile, 'audiogram' | 'device'>>,
   all: SessionLog[],
   now = Date.now(),
+  /** 학습 탭에서 직접 고른 듣기 단계(결정 0018). 없거나 모르는 id면 앱이 고른다. */
+  pick?: string | null,
 ): Plan {
   const sessions = listeningOnly(all); // lipreading practice doesn't move the listening ladder
   const band = (p.band ?? 2) as Band;
   const first = sessions.length === 0;
   const listenBand = (band === 0 ? 1 : band) as Exclude<Band, 0>;
   const mastery = phonemeMastery(sessions);
-  const stepIndex = currentStep(listenBand, mastery);
+  const auto = currentStep(listenBand, mastery);
+  const picked = pick ? LADDER.findIndex((s) => s.id === pick) : -1;
+  const stepIndex = picked >= 0 ? picked : auto;
   const base = LADDER[stepIndex]!;
   const track = band === 4 ? snrTrack(sessions) : null;
   const noise: NoisePlan | null = track ? { kind: 'ssn', start: track.start, threshold: track.threshold, state: track.state } : null;
@@ -195,7 +199,9 @@ export function todayPlan(
   const lead = due[0] ?? null;
   const top = lead ? { answer: lead.lastMiss.answer, picked: lead.lastMiss.picked, n: lead.lapses } : null;
   const daysAgo = lead ? Math.max(1, Math.round((now - lead.lastMiss.at) / 86_400_000)) : 0;
-  const why = first
+  const why = picked >= 0 && picked !== auto
+    ? '학습 탭에서 직접 고른 단계예요. 추천 단계는 따로 그대로 있어요.'
+    : first
     ? '시작점 체크에서 고른 첫 단계예요. 맞히기 쉬운 것부터 시작해요.'
     : top && lead!.card.state === State.Review // a scheduled recall, not a fresh miss
       ? `${daysAgo}일 전에 헷갈렸던 ‘${top.answer}’·‘${top.picked}’ 짝을 잊을 때쯤 다시 들어요. 맞히면 다음 복습은 더 뒤로 가요.`

@@ -136,8 +136,8 @@ function Selected({ id, rec, onClose, onPick, reduce }: { id: string; rec: Recor
       )}
 
       {step && (
-        <ButtonLink to={`/practice#step-${step.id}`} variant="secondary" size="md" block icon={null}>
-          연습 길 {si + 1}단계, {step.title} <ArrowRight size={16} weight="bold" aria-hidden />
+        <ButtonLink to={`/session/today?step=${step.id}`} variant="secondary" size="md" block icon={null}>
+          듣기 {si + 1}단계 {step.title} 연습하기 <ArrowRight size={16} weight="bold" aria-hidden />
         </ButtonLink>
       )}
     </motion.section>

@@ -78,7 +78,7 @@ export function UnitPractice() {
       <div className={css.page}>
         <main className={css.intro}>
           <h1 className={css.h1}>없는 단원이에요</h1>
-          <ButtonLink to="/practice" variant="secondary">연습으로</ButtonLink>
+          <ButtonLink to="/practice?track=listen" variant="secondary">학습으로</ButtonLink>
         </main>
       </div>
     );

@@ -71,8 +71,12 @@ test('L4 낱말: the unit page, a full practice with a miss and its retest, the 
   await seed(page);
   const asked = await stubClips(page);
 
-  await page.goto('/practice');
-  await expect(page.getByRole('link', { name: /^낱말 \d+단계/ })).toBeVisible();
+  // 결정 0018: 예전 '듣기 단원' 목록 대신 학습 탭 듣기의 4단계 '낱말과 숫자'(지금 단계가 아니라 눌러서 펼친다). 녹음이 있으면 링크로 열린다
+  await page.goto('/practice?track=listen');
+  const words = page.getByRole('button', { name: /^4단계 낱말과 숫자/ });
+  await words.click();
+  await expect(words).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('link', { name: /^낱말 .*\d+단계$/ })).toHaveAttribute('href', '/practice/listen/L4');
 
   await page.goto('/practice/listen/L4');
   await expect(page.getByRole('heading', { level: 1, name: /낱말/ })).toBeVisible();

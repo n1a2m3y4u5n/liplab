@@ -1,8 +1,8 @@
-import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { AnimatePresence, m as motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { ArrowClockwise, CaretLeft, CaretRight, Check, Pause, Play } from '@phosphor-icons/react';
-import { emptyParams, evaluate, syllableAt, type Track } from '@liplab/avatar-motion';
+import { syllableAt, type Track } from '@liplab/avatar-motion';
 import { LIP_LESSONS, type LipLesson } from '../../data/curriculum';
 import { LIP_CONTENT, type LessonId } from '../../lips/content';
 import { buildLipDeck } from '../../lips/deck';
@@ -10,15 +10,14 @@ import { posture, type MouthParams } from '../../lips/geometry';
 import { looksSame } from '../../lips/visemes';
 import { lipsActions, lipsProgress, STATE_LABEL, useLipsPlayed, type LessonProgress, type LessonState } from '../../state/lips';
 import { usePractice } from '../../state/practice';
-import { MouthFront, type FaceHandle } from '../../components/lips/Face';
-import { hasWebGL } from '../../components/lips/Face3D';
 import { useLipClock } from '../../components/lips/Stage';
+import { Mover } from '../../components/lips/Mover';
 import { useClockTracks, type Speed } from '../../components/lips/Transport';
 import type { LipClock } from '../../components/lips/clock';
-import { stillParams } from '../../components/lips/tracks';
+import { momentOf, stillParams, syllableMoment } from '../../components/lips/tracks';
 import { Button } from '../../components/ui/Button';
 import { Segmented } from '../../components/ui/Segmented';
-import { EASE_OUT, enter, useCalm } from '../../components/ui/useCalm';
+import { enter, useCalm } from '../../components/ui/useCalm';
 import { MouthPhoto } from '../../components/practice/MouthPhoto';
 import { SubHead } from '../../components/practice/SubHead';
 import sub from '../../components/practice/sub.module.css';
@@ -94,63 +93,6 @@ function Chips<T extends string>({ label, options, value, onChange, big = false 
   );
 }
 
-/**
- * 움직이는 입 한 자리: 입술만(얼굴 선 없이) 엔진 트랙대로 매 프레임 다시 그린다. 실사 3D 얼굴이 오면 이 칸에 그대로 들어간다.
- * 칸은 입 사진과 같은 비율(16:10)의 옅은 면이다.
- */
-/**
- * 실사 3D 얼굴(메타휴먼, 결정 0014). 두상 파일이 개발 서버에만 있어서 개발·데모 빌드에서만 불린다.
- * 정식 빌드에서는 import.meta.env.DEV가 false라 three.js와 함께 번들에서 빠지고 선화가 그대로 나온다.
- */
-const Head3DMover = import.meta.env.DEV ? lazy(() => import('../../components/lips/Head3DMover')) : null;
-/** 자동 시험(e2e)은 배포와 같은 선화를 본다. 화면 확인용으로 켤 때만 localStorage 'liplab.dev3d'='1'. */
-const want3d = () => {
-  try {
-    return !navigator.webdriver || localStorage.getItem('liplab.dev3d') === '1';
-  } catch {
-    return false;
-  }
-};
-
-function Mover({ clock, track, label, onTap, size = 'lg' }: { clock: LipClock; track: Track; label: string; onTap?: () => void; size?: 'lg' | 'md' }) {
-  const handle = useRef<FaceHandle>(null);
-  // 3D 얼굴이 준비될 때까지는 선화를 보이고, 준비되면 그 위로 얼굴이 나타난다. 실패하면 선화가 남는다.
-  const [three, setThree] = useState<'off' | 'loading' | 'ready'>(() => (Head3DMover && want3d() && hasWebGL() ? 'loading' : 'off'));
-  const root = useRef<HTMLDivElement>(null);
-  const initial = useMemo(() => evaluate(track, Math.min(clock.t, track.duration)), [track, clock]);
-  useEffect(() => {
-    const out = emptyParams();
-    const off = clock.subscribe((t) => {
-      evaluate(track, Math.min(t, track.duration), out);
-      handle.current?.draw(out);
-    });
-    const unobserve = root.current ? clock.observe(root.current) : () => undefined;
-    return () => {
-      off();
-      unobserve();
-    };
-  }, [clock, track]);
-  return (
-    <div
-      ref={root}
-      className={css.mover}
-      data-size={size}
-      data-tap={onTap ? '' : undefined}
-      data-three={three === 'ready' || undefined}
-      onClick={onTap}
-      role={three === 'ready' ? 'img' : undefined}
-      aria-label={three === 'ready' ? label : undefined}
-    >
-      {three !== 'ready' && <MouthFront params={initial} handle={handle} crop="icon" label={label} />}
-      {Head3DMover && three !== 'off' && (
-        <Suspense fallback={null}>
-          <Head3DMover clock={clock} track={track} onState={(s) => setThree(s === 'ready' ? 'ready' : 'off')} />
-        </Suspense>
-      )}
-    </div>
-  );
-}
-
 /** 말하는 낱말: 지금 소리 나는 음절에 밑줄(매 프레임 React 렌더 없이) */
 function Spoken({ clock, track }: { clock: LipClock; track: Track }) {
   const syl = useRef<(HTMLSpanElement | null)[]>([]);
@@ -222,29 +164,52 @@ function LessonList({ progress }: { progress: Record<LessonId, LessonProgress> }
 
 /* ── 수업 하나 ─────────────────────────────────────────── */
 
-/** 실사 입 사진 한 장과 글자 칩 한 줄: 칩을 고르면 사진이 바뀌고(겹쳐 사라지며), 그 글자에서 볼 것을 한 줄로 */
+/**
+ * 글자 하나의 입모양: 실시간 3D 얼굴(배포 빌드는 입술 선화)이 그 글자가 가장 잘 보이는 순간에 멈춰 있다.
+ * 누르면 그 음절을 한 번 말하고 다시 그 순간으로 돌아온다. 캡처 사진은 쓰지 않는다(사장님 2026-12-09).
+ */
+function JamoFace({ l, jamo }: { l: LipLesson; jamo: string }) {
+  const still = LIP_CONTENT[l.id]?.still[jamo];
+  const word = still?.word ?? jamo;
+  const { clock, playing } = useLipClock('look');
+  const [track] = useClockTracks(clock, [word], 1);
+  const moment = useMemo(() => {
+    const segs = track!.segments;
+    const sym = still?.jamo ?? jamo;
+    const seg = segs.find((x) => x.sym === sym && x.syl >= 0) ?? segs.find((x) => x.role === 'nucleus');
+    return seg ? momentOf(seg) : track!.duration / 2;
+  }, [track, still, jamo]);
+  // 멈춰 있을 때는 늘 그 글자의 순간(처음에도, 한 번 말하고 난 뒤에도)
+  useLayoutEffect(() => {
+    if (!playing) clock.seek(moment);
+  }, [clock, moment, playing]);
+  return (
+    <div className={css.heroPic}>
+      <Mover
+        clock={clock}
+        track={track!}
+        size="fill"
+        label={`‘${jamo}’ 입모양, 눌러서 ‘${word}’ 말하기`}
+        onTap={() => {
+          if (playing) return;
+          clock.seek(0);
+          clock.play();
+        }}
+      />
+      <span className={css.heroHint} aria-hidden>눌러서 ‘{word}’ 보기</span>
+    </div>
+  );
+}
+
+/** 글자 칩 한 줄과 그 글자의 입모양: 칩을 고르면 3D 얼굴이 그 글자의 순간으로 바뀌고, 볼 것을 한 줄로 */
 function Look({ l }: { l: LipLesson }) {
-  const calm = useCalm();
   const [j, setJ] = useState(l.jamo[0]!);
   const glide = l.glide?.[j];
   return (
     <section className={css.look} aria-labelledby="look-h">
       <h2 id="look-h" className="visually-hidden">글자마다 입모양</h2>
       <figure className={css.hero}>
-        <div className={css.heroPic}>
-          <AnimatePresence initial={false}>
-            <motion.div
-              key={j}
-              className={css.heroLayer}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: calm ? 0.12 : 0.32, ease: EASE_OUT }}
-            >
-              <MouthPhoto jamo={j} size="xl" chip={false} />
-            </motion.div>
-          </AnimatePresence>
-        </div>
+        <JamoFace l={l} jamo={j} />
         <figcaption className={css.heroCap} aria-live="polite">
           <b className={css.heroJamo}>{j}</b>
           <span>
@@ -360,7 +325,7 @@ export function Lips() {
     return (
       <div className={sub.page}>
         <div className={sub.inner}>
-          <SubHead back={{ to: '/practice', label: '연습' }} title="입모양 수업" lead="듣기의 힌트로 쓰는 ‘보는 법’ 6가지예요. 입모양에는 늘 글자를 함께 보여 줘요." />
+          <SubHead back={{ to: '/practice?track=lips', label: '학습' }} title="독화 수업" lead="듣기의 힌트로 쓰는 ‘보는 법’ 6가지예요. 입모양에는 늘 글자를 함께 보여 줘요." />
           <motion.div className={css.index} {...enter(1, calm)}>
             <LessonList progress={progress} />
             <p className={sub.note}>입모양만으로 구별되지 않는 소리도 있어요. 마지막 수업 ‘안 보이는 소리’에서 그 한계를 솔직하게 다뤄요.</p>
@@ -395,7 +360,7 @@ function Lesson({ l, progress }: { l: LipLesson; progress: Record<LessonId, Less
   return (
     <div className={sub.page}>
       <div className={`${sub.inner} ${css.one}`}>
-        <SubHead back={{ to: '/practice/lips', label: '입모양 수업' }} title={l.title} lead={l.summary} />
+        <SubHead back={{ to: '/practice?track=lips', label: '독화' }} title={l.title} lead={l.summary} />
         <div className={`${sub.stack} ${css.col}`}>
           <motion.div className={css.lookWrap} {...enter(1, calm)}>
             <Look l={l} />
@@ -451,8 +416,13 @@ export function postureLine(p: MouthParams): string {
   return parts.map((x, i) => (i === parts.length - 1 ? x[1] : x[0])).join(' ') + '.';
 }
 
+/**
+ * 한 모양씩: 실시간 3D 얼굴 하나가 고른 글자의 가장 잘 보이는 순간에 서 있고, 아래(넓으면 옆) 글자 줄을 누르면 그 글자로
+ * 바뀐다. 줄마다 볼 것 한 줄과 엔진이 잰 자세 한 문장. 작은 입 그림·캡처 사진은 두지 않는다(사장님 2026-12-09).
+ */
 function Stills({ l }: { l: LipLesson }) {
   const content = LIP_CONTENT[l.id]!;
+  const [sel, setSel] = useState(l.jamo[0]!);
   const shapes = useMemo(
     () => l.jamo.map((j) => {
       const s = content.still[j]!;
@@ -464,17 +434,23 @@ function Stills({ l }: { l: LipLesson }) {
     <section className={sub.section} aria-labelledby="stills-h">
       <div className={sub.secHead}>
         <h2 id="stills-h">한 모양씩</h2>
-        <span>가장 잘 보이는 순간의 입</span>
+        <span>글자를 고르면 얼굴이 그 순간에 서요</span>
+      </div>
+      <div className={css.stillsWrap}>
+      <div className={css.stillsFace}>
+        <JamoFace l={l} jamo={sel} />
       </div>
       <ul className={css.stills}>
         {shapes.map(({ j, word, line }) => {
           const glide = l.glide?.[j];
+          const on = sel === j;
           return (
-            <li key={j} className={css.still} aria-labelledby={`still-${j}`}>
-              <MouthPhoto jamo={j} size="md" chip={false} className={css.stillPic} />
+            <li key={j} className={css.still} data-on={on || undefined} aria-labelledby={`still-${j}`}>
+              <button type="button" className={css.stillPick} aria-pressed={on} aria-label={`‘${j}’ 입모양을 얼굴에 보이기`} onClick={() => setSel(j)}>
+                {j}
+              </button>
               <div className={css.stillBody}>
                 <h3 id={`still-${j}`} className={css.stillHead}>
-                  <b className={css.big}>{j}</b>
                   <span className={css.ex}>{word}</span>
                   {glide && <span className={css.glide}>{glide[0]}에서 {glide[1]}로</span>}
                 </h3>
@@ -488,6 +464,7 @@ function Stills({ l }: { l: LipLesson }) {
           );
         })}
       </ul>
+      </div>
     </section>
   );
 }
@@ -505,6 +482,14 @@ function Compare({ l }: { l: LipLesson }) {
   useEffect(() => {
     if (ask > 0) clock.restart();
   }, [ask, clock]);
+  // 멈춰 있을 때는 두 입이 첫 모음을 내는 순간에 서 있다(다문 입 둘로는 차이가 안 보인다). 보기를 누르면 처음부터
+  const poster = useRef(true);
+  const still = useMemo(() => syllableMoment(ta!, 0), [ta]);
+  useLayoutEffect(() => {
+    if (playing) return;
+    clock.seek(still);
+    poster.current = true;
+  }, [clock, still, playing]);
   const alike = looksSame(pair.a, pair.b);
   // 옆모습 그림은 걷었으니(선화 얼굴 없음) 옆모습을 가리키는 문장은 보여 주지 않는다
   const note = pair.note.split(/(?<=\.)\s+/).filter((x) => !x.includes('옆모습')).join(' ');
@@ -537,7 +522,16 @@ function Compare({ l }: { l: LipLesson }) {
         {alike && same && <> {same}</>}
       </p>
       <div className={css.controls}>
-        <PlayButton clock={clock} playing={playing} onPlay={() => lipsActions.played(l.id)} label="같이 보기" />
+        <PlayButton
+          clock={clock}
+          playing={playing}
+          onPlay={() => {
+            if (poster.current) clock.seek(0);
+            poster.current = false;
+            lipsActions.played(l.id);
+          }}
+          label="같이 보기"
+        />
         <Segmented label="빠르기" value={speed} options={SPEED_OPTIONS} onChange={setSpeed} />
       </div>
     </section>

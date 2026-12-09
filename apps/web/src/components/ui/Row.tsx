@@ -37,10 +37,12 @@ type RowProps = {
   to?: string;
   /** controls after the row (e.g. a delete button); kept outside the link */
   trailing?: ReactNode;
+  /** a short value ("81%") stays at the right even when the row is narrow */
+  inline?: boolean;
 };
 
 /** The one list row (critique 2026-12-09 §4): icon · title · description · value · chevron. */
-export function Row({ title, description, icon, tone, value, to, trailing }: RowProps) {
+export function Row({ title, description, icon, tone, value, to, trailing, inline }: RowProps) {
   const body = (
     <>
       {icon && <span className={css.icon} data-tone={tone} aria-hidden>{icon}</span>}
@@ -55,9 +57,9 @@ export function Row({ title, description, icon, tone, value, to, trailing }: Row
   return (
     <li className={css.li}>
       {to ? (
-        <Link to={to} className={css.row} data-link viewTransition>{body}</Link>
+        <Link to={to} className={css.row} data-link data-noicon={!icon || undefined} data-inline={inline || undefined} viewTransition>{body}</Link>
       ) : (
-        <div className={css.row}>{body}</div>
+        <div className={css.row} data-noicon={!icon || undefined} data-inline={inline || undefined}>{body}</div>
       )}
       {trailing && <span className={css.trailing}>{trailing}</span>}
     </li>

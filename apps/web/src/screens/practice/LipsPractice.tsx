@@ -57,7 +57,7 @@ export function LipsPractice() {
       <div className={css.page}>
         <main className={css.intro}>
           <h1 className={css.h1}>없는 수업이에요</h1>
-          <ButtonLink to="/practice/lips" variant="secondary">입모양 수업 목록</ButtonLink>
+          <ButtonLink to="/practice?track=lips" variant="secondary">독화 수업 보기</ButtonLink>
         </main>
       </div>
     );
@@ -460,7 +460,7 @@ const STEP_TEXT = (s: NextStep, l: LipLesson): { title: string; desc: string; to
       return { title: `다음 수업: ${nx.title}`, desc: '이 수업은 익숙해졌어요. 다음 모양으로 넘어가요.', to: `/practice/lips/${nx.id}`, cta: '다음 수업 보기' };
     }
     case 'listen':
-      return { title: '소리와 함께 익히기', desc: '입으로 구별되지 않는 짝이 많았어요. 이 소리들은 듣기 연습과 함께 익혀요.', to: '/practice', cta: '듣기 연습으로' };
+      return { title: '소리와 함께 익히기', desc: '입으로 구별되지 않는 짝이 많았어요. 이 소리들은 듣기 연습과 함께 익혀요.', to: '/practice?track=listen', cta: '듣기 연습으로' };
     default:
       return { title: '다른 날 한 번 더', desc: '‘익숙해요’는 다른 날에도 입모양만으로 맞힐 때 붙어요. 하루 쉬고 다시 보면 더 오래 남아요.', to: `/practice/lips/${l.id}/practice`, cta: '한 번 더 연습' };
   }

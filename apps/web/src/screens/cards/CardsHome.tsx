@@ -43,7 +43,7 @@ export function CardsHome() {
   const mine = useMemo(() => cards.filter((c) => c.custom).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [cards]);
 
   return (
-    <div className={css.page}>
+    <div className={`${css.page} hub`} data-grey>
       <h1 className={css.title}>대화</h1>
 
       <div className={css.grid}>

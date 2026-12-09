@@ -32,25 +32,46 @@ function session(minutesAgo: number) {
 test('home: the today card follows the profile, with designed empty states', async ({ page }) => {
   await seed(page, 2);
   await page.goto('/');
+  // 결정 0018: h1은 '오늘은 이걸 추천해요', 추천 판의 제목(h2)이 오늘 단계 이름이다.
   // the title names the step without a letter group; the letters are the big chips under it (critique 2026-12-09)
-  await expect(page.locator('h1')).toHaveText('큰 모음 구별');
-  await expect(page.getByText('첫 연습이에요')).toBeVisible();
-  await expect(page.getByRole('list', { name: '오늘 연습할 소리 ㅏ, ㅣ, ㅜ' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /첫 연습 5분 시작/ })).toHaveAttribute('href', '/session/today');
+  await expect(page.locator('h1')).toHaveText('오늘은 이걸 추천해요');
+  const rec = page.locator('section[aria-labelledby="rec-title"]');
+  await expect(rec.getByRole('heading', { level: 2 })).toHaveText('큰 모음 구별');
+  await expect(rec).toContainText('듣기 · 2단계');
+  await expect(rec.getByText('내 수준 추천')).toBeVisible();
+  await expect(page.getByText('처음 오셨네요')).toBeVisible();
+  await expect(rec.getByRole('list', { name: '연습할 소리 ㅏ, ㅣ, ㅜ' })).toBeVisible();
+  await expect(rec.getByRole('link', { name: /첫 연습 5분 시작/ })).toHaveAttribute('href', '/session/today');
+  await expect(rec.getByRole('heading', { name: '이렇게 시작해요' })).toBeVisible();
   await expect(page.getByText('목표 주 3일 중')).toContainText('0일');
 });
 
 test('eyes-first learners see the visual tools first', async ({ page }) => {
   await seed(page, 0);
   await page.goto('/');
-  await expect(page.locator('h1')).toHaveText(/보이는 도구부터/);
-  await expect(page.getByRole('link', { name: /듣기 연습도 5분/ })).toBeVisible();
+  // 시작점 0(결정 0018): 예전 '오늘은 보이는 도구부터 써요' 대신 추천이 눈으로 하는 독화, 그 곁에 오늘 쓸 도구(함께, 대화)
+  const rec = page.locator('section[aria-labelledby="rec-title"]');
+  await expect(rec).toContainText('독화 · 1단계');
+  await expect(rec.getByRole('heading', { name: '눈으로 먼저' })).toBeVisible();
+  await expect(rec.getByRole('link', { name: '수업 시작' })).toHaveAttribute('href', /^\/practice\/lips\/[a-z]+$/);
+  await expect(page.getByRole('link', { name: /연습 \d+분 시작/ })).toHaveCount(0); // listening is not the main action
+  const tools = page.getByRole('list', { name: '오늘 쓸 도구' });
+  await expect(tools.getByRole('link', { name: /^함께/ })).toHaveAttribute('href', '/cards/together');
+  await expect(tools.getByRole('link', { name: /^대화/ })).toHaveAttribute('href', '/cards');
+  // 예전 '듣기 연습도 5분'처럼 듣기도 한 번 누르면 된다: '다른 학습 고르기'의 듣기 칸
+  const choose = page.getByRole('region', { name: '다른 학습 고르기' });
+  await expect(choose.getByRole('link', { name: /^듣기/ })).toHaveAttribute('href', '/practice?track=listen');
+  await expect(choose.getByRole('link', { name: /^독화 추천/ })).toHaveAttribute('href', '/practice?track=lips');
 });
 
 test('practice needs setup first; a set-up learner goes straight in', async ({ page }) => {
   await page.goto('/session/today');
   await expect(page).toHaveURL(/\/welcome\?from=practice$/);
   await expect(page.getByText('연습은 답에 맞춰 골라요. 먼저 2분만 물어볼게요')).toBeVisible();
+  // 결정 0018: 기능 이름은 당사자가 아는 말로. 첫 화면 '립랩에서 하는 일'의 예전 '입모양 보기'는 '독화'
+  const jobs = page.getByRole('region', { name: '립랩에서 하는 일' });
+  await expect(jobs.getByRole('listitem').filter({ has: page.getByText('독화', { exact: true }) })).toContainText('소리 없이 말하는 입을 보고 알아들어요');
+  await expect(jobs.getByText('입모양 보기')).toHaveCount(0);
   await seed(page, 3);
   await page.goto('/session/today');
   await expect(page.locator('h1').first()).toHaveText(/어느 소리였어요/);
@@ -84,7 +105,11 @@ test('done and home read the same practice log', async ({ page }) => {
 test('band 4 practises the core in noise, described without dB on Home', async ({ page }) => {
   await seed(page, 4);
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /^잡음 속 첫소리 구별$/ })).toBeVisible();
-  await expect(page.getByText(/처음엔 말소리가 훨씬 크고, 맞히면 잡음을 조금씩 키워요/)).toBeVisible();
-  await expect(page.locator('section[aria-labelledby="today-title"]')).not.toContainText('dB'); // the map axis may say dB; the card must not
+  const rec = page.locator('section[aria-labelledby="rec-title"]');
+  const title = rec.getByRole('heading', { level: 2, name: /^잡음 속 첫소리 구별$/ });
+  const what = rec.getByText(/처음엔 말소리가 훨씬 크고, 맞히면 잡음을 조금씩 키워요/);
+  await expect(title).toBeVisible();
+  await expect(what).toBeVisible();
+  // the map axis may say dB; the card must not. 예전 따로 있던 '이렇게 맞췄어요' 판이 추천 판 안으로 들어와서, 말로 설명하는 제목·설명·시작 버튼만 본다
+  for (const part of [title, what, rec.getByRole('link', { name: /분 시작/ })]) await expect(part).not.toContainText('dB');
 });

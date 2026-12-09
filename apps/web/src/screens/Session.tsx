@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { AnimatePresence, m as motion } from 'motion/react';
 import { useCalm } from '../components/ui/useCalm';
 import { ProgressTicks } from '../components/ui/ProgressTicks';
@@ -137,9 +137,12 @@ function diffCue(pos: '첫소리' | '모음' | '받침' | '음절 수', a: strin
 
 /** The plan is fixed when the screen opens, so recording the finished session can't reshuffle the deck. */
 function useTodayDeck() {
+  // ?step=<사다리 id>: 학습 탭에서 고른 듣기 단계(결정 0018)
+  const [params] = useSearchParams();
+  const pick = params.get('step');
   return useState(() => {
     const sessions = practiceStore.get().sessions;
-    const plan = todayPlan(profileStore.get(), sessions);
+    const plan = todayPlan(profileStore.get(), sessions, Date.now(), pick);
     return { plan, deck: buildDeck(plan, sessions, deckSeed(Date.now(), sessions)) };
   })[0];
 }

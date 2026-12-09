@@ -1,0 +1,5 @@
+.icon { flex: none; display: inline-grid; place-items: center; }
+.icon[data-track='listen'] { background: var(--tile-sky); color: #1f6fd6; }
+.icon[data-track='lips'] { background: var(--action-tint); color: var(--action-ink); }
+.icon[data-track='speak'] { background: var(--tile-mint); color: #0f8a5a; }
+.icon[data-track='talk'] { background: var(--tile-peach); color: #d4552b; }

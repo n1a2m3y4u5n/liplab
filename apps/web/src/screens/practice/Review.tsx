@@ -209,7 +209,7 @@ export function Review() {
   return (
     <div className={sub.page}>
       <div className={sub.inner}>
-        <SubHead back={{ to: '/practice', label: '연습' }} title="복습" lead="헷갈린 짝을 잊어 갈 때쯤 다시 들려줘요." />
+        <SubHead back={{ to: '/practice', label: '학습' }} title="복습" lead="헷갈린 짝을 잊어 갈 때쯤 다시 들려줘요." />
         <div className={sub.stack}>
           {empty ? (
             <>

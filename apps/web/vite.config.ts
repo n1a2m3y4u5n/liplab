@@ -89,7 +89,7 @@ function devLips(): Plugin {
  * BUILD ONLY: a Content-Security-Policy <meta> for the app document (security review L8). The dev server is left alone:
  * its React refresh preamble is an inline script. Scripts come only from this origin ('wasm-unsafe-eval' lets three.js
  * decoders compile WebAssembly; no eval); the API is this origin or the absolute VITE_API_BASE; recordings and exports
- * are blob:. style-src keeps 'unsafe-inline': motion's popLayout inserts a <style> at runtime, and styles cannot run
+ * are blob: (GLB-embedded textures are read back through fetch(blob:), hence connect-src blob:). style-src keeps 'unsafe-inline': motion's popLayout inserts a <style> at runtime, and styles cannot run
  * code. frame-ancestors (clickjacking) and report-uri are ignored in a <meta>: the host must send them as headers.
  */
 function csp(apiBase: string | undefined): Plugin {
@@ -98,7 +98,8 @@ function csp(apiBase: string | undefined): Plugin {
     "default-src 'self'",
     "script-src 'self' 'wasm-unsafe-eval'",
     "style-src 'self' 'unsafe-inline'",
-    `connect-src 'self'${api}`,
+    // blob:: three.js GLTFLoader가 GLB에 묶인 텍스처를 blob URL로 만들어 fetch로 읽는다(같은 문서가 만든 것만 해당)
+    `connect-src 'self' blob:${api}`,
     "img-src 'self' data: blob:",
     "media-src 'self' data: blob:",
     "font-src 'self' data:",

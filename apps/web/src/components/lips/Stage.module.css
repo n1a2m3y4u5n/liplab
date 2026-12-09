@@ -15,6 +15,8 @@
   .stage[data-narrow='front'] .views { grid-template-columns: minmax(0, 1fr); }
   .stage[data-narrow='front'] .side { display: none; }
 }
+/* 실사 3D 얼굴: 칸 비율을 정해 둔다(선화가 빠져도 높이가 남게) */
+.front[data-mh] { aspect-ratio: 16 / 10; display: grid; place-items: center; }
 .front, .side { position: relative; border-radius: var(--r-md); overflow: hidden; background: var(--paper-2); min-width: 0; }
 .front :global(svg) { --lw: 1.6px; }
 .stage[data-size='lg'] .front :global(svg) { --lw: 1.9px; }

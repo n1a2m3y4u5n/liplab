@@ -1,0 +1,9 @@
+/* 말하는 입 칸: 입 사진과 같은 비율의 옅은 면. 3D 얼굴은 캔버스가 칸을 채운다 */
+.mover {
+  position: relative; display: grid; place-items: center; width: 100%; max-width: 560px; aspect-ratio: 16 / 10;
+  border-radius: var(--r-tile); background: var(--paper-2); overflow: hidden;
+}
+.mover[data-tap] { cursor: pointer; }
+.mover :global(svg[data-crop]) { --lw: 2px; width: 74%; }
+.mover[data-size='md'] :global(svg[data-crop]) { --lw: 1.6px; width: 82%; }
+.mover[data-size='fill'] { max-width: none; aspect-ratio: auto; height: 100%; border-radius: 0; }

@@ -23,33 +23,67 @@ async function answerOne(page: Page) {
   await expect(page.locator('[aria-live="polite"][data-tone]')).toBeVisible();
 }
 
+/** 학습 탭 듣기의 한 단계를 펼치고(이미 펼쳐져 있으면 그대로) 그 단계의 수업 목록을 돌려준다 */
+async function openLevel(page: Page, head: RegExp) {
+  const button = page.getByRole('region', { name: '단계', exact: true }).getByRole('button', { name: head });
+  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  return { button, items: page.locator(`#${await button.getAttribute('aria-controls')}`) };
+}
+
+// 결정 0018: 예전 '듣기 단원' 목록은 학습 탭 듣기의 단계 목록이 되었다. 녹음을 기다리는 단원은 링크 없이 '곧 열려요'
 test('the roadmap: 생활 소리 open, 말소리의 모양 partly open, the four recorded units waiting', async ({ page }) => {
-  await page.goto('/practice');
-  const list = page.getByRole('list', { name: '듣기 단원' });
-  for (const name of ['낱말', '구와 문장', '실생활', '숫자 듣기']) {
-    const row = list.getByRole('link', { name: new RegExp(`^${name} .*녹음이 준비되면 열려요`) });
-    await expect(row).toBeVisible();
-    await expect(row).not.toContainText('지금 연습할 수 있어요');
+  await page.goto('/practice?track=listen');
+  for (const [level, names] of [[/^4단계 낱말과 숫자/, ['낱말', '숫자 듣기']], [/^5단계 문장/, ['구와 문장']], [/^6단계 실생활/, ['실생활']]] as const) {
+    const { button, items } = await openLevel(page, level);
+    await expect(button).toContainText('곧 열려요');
+    for (const name of names) {
+      const row = items.getByRole('listitem').filter({ hasText: new RegExp(`^${name}`) });
+      await expect(row).toBeVisible();
+      await expect(row).toContainText('곧 열려요');
+      await expect(row.getByRole('link')).toHaveCount(0); // never a start that leads nowhere
+    }
   }
-  await expect(list.getByRole('link', { name: /^생활 소리 \d+단계/ })).toBeVisible();
-  await expect(list.getByRole('link', { name: /^말소리의 모양 .*1\/4단계 열림/ })).toBeVisible();
+  const { items } = await openLevel(page, /^1단계 소리 알아차리기/);
+  await expect(items.getByRole('link', { name: /^생활 소리 .*\d+단계$/ })).toHaveAttribute('href', '/practice/listen/L0');
+  // 목록 줄은 이제 '1/4단계 열림'을 말하지 않는다: 일부만 열린 것은 단원 화면이 말한다(아래 L1 시험)
+  await expect(items.getByRole('link', { name: /^말소리의 모양 / })).toHaveAttribute('href', '/practice/listen/L1');
 });
 
-test('the listening path sits in the 듣기 room head (듣기 길 N/7단계), opened by /practice#listen-path (Records links there)', async ({ page }) => {
-  await page.goto('/practice#listen-path');
-  const listen = page.getByRole('region', { name: '듣기', exact: true });
-  await expect(listen.getByRole('button', { name: /^듣기 길 \d+\/7단계/ })).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByRole('list', { name: /^듣기 연습 길/ })).toBeInViewport();
+// 결정 0018: 예전 듣기 방의 '듣기 길 N/7단계'와 /practice#listen-path는 없어졌다. 사다리 단계는 학습 탭 듣기의 단계 안에 있고 직접 고른다
+test('the listening steps sit in the 학습 tab: the current step open, the others one 44px tap away, each picked directly', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    const profile = {
+      onboarded: true, label: null, comm: 'speech', device: 'ha-both', ciActivated: null, onset: 'postlingual', memory: 'yes', selfRating: 3,
+      audiogram: null, healthConsent: false, reading: 'fluent', isChild: false, goals: ['family'], minutes: 10,
+      check: { doneAt: null, route: 'speaker', detected: 6, discrimination: 0.8, words: null, dinSrt: null }, band: 2,
+    };
+    localStorage.setItem('liplab.profile.v1', JSON.stringify(profile));
+    localStorage.setItem('liplab.practice.v1', JSON.stringify({ sessions: [] }));
+  });
   await page.goto('/practice');
-  const toggle = page.getByRole('region', { name: '듣기', exact: true }).getByRole('button', { name: /^듣기 길/ });
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  // a 44px target, not a 22px text link
-  expect((await toggle.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  await toggle.click();
-  await expect(page.getByRole('list', { name: /^듣기 연습 길/ })).toBeVisible();
-  // one place for it: no second '듣기 길' row under 더 보기
-  await expect(page.getByRole('button', { name: /^듣기 길/ })).toHaveCount(1);
-  await expect(page.getByRole('heading', { name: '더 보기' })).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: /^듣기/ })).toHaveAttribute('aria-selected', 'true'); // the recommended kind by default
+  const path = page.getByRole('region', { name: '단계', exact: true });
+  // only the current step starts open, marked 추천; today's practice is its 추천 row
+  await expect(path.locator('button[aria-expanded="true"]')).toHaveCount(1);
+  const current = path.getByRole('button', { name: /^2단계 모음/ });
+  await expect(current).toHaveAttribute('aria-expanded', 'true');
+  await expect(current).toContainText('추천');
+  await expect(path.getByRole('link', { name: /^큰 모음 구별 .*추천$/ })).toHaveAttribute('href', '/session/today');
+  // another step: a 44px target, not a 22px text link
+  const consonants = path.getByRole('button', { name: /^3단계 자음/ });
+  await expect(consonants).toHaveAttribute('aria-expanded', 'false');
+  expect((await consonants.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await consonants.click();
+  await expect(consonants).toHaveAttribute('aria-expanded', 'true');
+  // a ladder step is picked directly (/session/today?step=<id>) and the practice starts there
+  const aspirated = path.getByRole('link', { name: /^거센소리 구별 / });
+  await expect(aspirated).toHaveAttribute('href', '/session/today?step=aspirated');
+  await aspirated.click();
+  await expect(page).toHaveURL(/\/session\/today\?step=aspirated$/);
+  await expect(page.locator('h1').first()).toHaveText(/어느 소리였어요/);
 });
 
 for (const [id, title] of WAITING) {

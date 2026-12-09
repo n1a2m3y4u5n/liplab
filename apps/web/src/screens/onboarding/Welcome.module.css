@@ -105,10 +105,9 @@
 }
 .miniOpts span[data-on] { background: var(--action); color: var(--on-action); }
 
-/* 입모양 보기: the real mouth photo (dev builds), or the letter big */
-.lipsPic { position: relative; display: grid; place-items: center; background: var(--action-tint); }
-.lipsPic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.lipsJamo { font-size: 3.5rem; font-weight: var(--fw-heavy); line-height: 1; color: var(--action-ink); }
+/* 독화: 수업과 같은 말하는 입(3D 또는 선화), 칸을 가득 채운다 */
+.lipsPic { position: relative; display: grid; background: var(--paper-2); overflow: hidden; }
+.lipsPic > * { min-height: 0; }
 .lipsChip {
   position: absolute; left: 10px; bottom: 10px; min-width: 32px; height: 32px; padding: 0 8px; border-radius: 16px;
   display: grid; place-items: center; background: var(--paper); color: var(--ink); font-size: 1.0625rem; font-weight: var(--fw-heavy);
@@ -189,7 +188,6 @@
   .featList span { font-size: var(--fs-md); }
   .miniOpts span { font-size: 1.5rem; border-radius: 14px; }
   .miniWave { height: 52px; }
-  .lipsJamo { font-size: 4.5rem; }
   .cardPic p { font-size: 1.75rem; border-radius: 18px; }
   .not { font-size: var(--fs-md); }
 }

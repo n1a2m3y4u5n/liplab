@@ -1,4 +1,4 @@
-/* 대화 (v4 comp: _tools/design-v4 index.html·pc.html). White ground, one tinted say-box, hairline rows, flat tiles. */
+/* 대화 (결정 0018 판 언어): 회색 바탕 위 흰 판. 보여 줄 말 판, 자주 쓰는 말 판, 장소 칸, 도구 칸. */
 .page {
   max-width: var(--w-shell); margin: 0 auto;
   padding: calc(env(safe-area-inset-top) + var(--s-4)) var(--gutter) var(--s-16);
@@ -11,13 +11,13 @@
 
 /* section head: the name, and on the right one quiet hint */
 .secHead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); }
-.secHead h2 { font-size: var(--fs-md); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
+.secHead h2 { font-size: var(--t-section); font-weight: var(--fw-heavy); letter-spacing: -0.035em; }
 .secHead span { font-size: 0.875rem; font-weight: var(--fw-bold); color: var(--ink-3); white-space: nowrap; }
 
 /* ── say-box ─────────────────────────────────────────── */
 .say {
   position: relative; margin-top: var(--s-4); padding: var(--s-4) var(--s-4) 14px;
-  border-radius: var(--r-lg); background: var(--paper-2);
+  border-radius: var(--r-lg); background: var(--surface);
   transition: box-shadow var(--dur-quick) var(--ease-out);
 }
 .say:focus-within { box-shadow: 0 0 0 3px var(--focus); }
@@ -47,7 +47,7 @@
   transition: transform var(--dur-press) var(--ease-out), background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
 }
 .save:focus-visible, .show:focus-visible { border-radius: 22px; }
-.save { padding: 0 16px 0 12px; background: var(--surface); color: var(--ink-2); }
+.save { padding: 0 16px 0 12px; background: var(--paper-2); color: var(--ink-2); }
 .show { padding: 0 18px 0 16px; background: var(--action); color: var(--on-action); }
 .save:active, .show:active { transform: scale(0.97); }
 @media (hover: hover) {
@@ -56,7 +56,7 @@
 }
 
 /* ── phrase rows: tap to show big ────────────────────── */
-.rows { list-style: none; margin: 6px 0 0; padding: 0; }
+.rows { list-style: none; margin: 10px 0 0; padding: 2px 16px; border-radius: 22px; background: var(--surface); }
 .row {
   display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
   min-height: 58px; padding: var(--s-2) 0; border-bottom: 1px solid var(--hairline);
@@ -87,7 +87,7 @@
 .places > li { display: grid; min-width: 0; }
 .place {
   min-height: 112px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
-  border-radius: 20px; background: var(--paper-2); color: var(--ink); text-decoration: none;
+  border-radius: 20px; background: var(--surface); color: var(--ink); text-decoration: none;
   -webkit-tap-highlight-color: transparent;
   transition: background var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
@@ -97,23 +97,23 @@
 .placeText b { font-size: 1.0625rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
 .placeText small { font-size: 0.8125rem; font-weight: var(--fw-semibold); color: var(--ink-2); line-height: 1.4; word-break: keep-all; }
 .place:active { transform: scale(0.97); }
-@media (hover: hover) { .place:hover { background: var(--paper-3); } }
+@media (hover: hover) { .place:hover { box-shadow: var(--shadow-card); } }
 
 /* 내가 만든 말: the PC comp's right column only */
 .mine { display: none; }
 
 /* ── 함께 쓰는 도구: 칸 둘, 칸마다 실제로 보여 주는 것을 작게 ── */
 .more { margin-top: var(--s-8); }
-.moreTitle { font-size: var(--fs-md); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
+.moreTitle { font-size: var(--t-section); font-weight: var(--fw-heavy); letter-spacing: -0.035em; }
 .toolGrid { margin: 10px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
 .tool {
   display: grid; grid-template-rows: auto auto 1fr; height: 100%; padding: 12px 12px 14px; border-radius: 22px;
-  background: var(--paper-2); color: var(--ink); text-decoration: none;
-  transition: background var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
+  background: var(--surface); color: var(--ink); text-decoration: none;
+  transition: box-shadow var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
-@media (hover: hover) { .tool:hover { background: var(--paper-3); } }
+@media (hover: hover) { .tool:hover { box-shadow: var(--shadow-card); } }
 .tool:active { transform: scale(0.98); }
-.toolFig { height: 92px; border-radius: 16px; background: var(--surface); overflow: hidden; display: grid; place-items: center; padding: 10px; }
+.toolFig { height: 92px; border-radius: 16px; background: var(--paper-2); overflow: hidden; display: grid; place-items: center; padding: 10px; }
 .toolName { margin-top: 12px; font-size: 1rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
 .toolText { margin-top: 3px; font-size: 0.8125rem; font-weight: var(--fw-semibold); line-height: 1.45; color: var(--ink-2); word-break: keep-all; }
 /* 함께 카드: 실제 부탁 두 줄 */
@@ -181,3 +181,6 @@
 :global(:root[data-contrast='high']) .place { box-shadow: inset 0 0 0 2px var(--ink); }
 /* 필요한 것만 보기: bigger words in the rows */
 :global(:root[data-simple='on']) .row { font-size: var(--fs-lg); }
+
+/* 회색 바탕 허브(결정 0018) */
+.page:global(.hub) { background: var(--grouped); min-height: 100%; }

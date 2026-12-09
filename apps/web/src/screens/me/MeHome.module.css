@@ -1,4 +1,4 @@
-/* 나 (v4, 승인 구조 그대로): 나 → 숫자 칸 셋 → 기능 칸 넷 → 목록. 흰 바탕, 여백과 얇은 선으로만 나누고 그림자 카드는 없다.
+/* 나 (결정 0018 판 언어): 나 → 숫자 칸 셋 → 기능 칸 넷 → 목록. 회색 바탕 위 흰 판으로 무리를 나눈다.
    PC(900px 이상)는 두 단: 왼쪽은 나·숫자·목록, 오른쪽은 소리 지도 20칸(_tools/design-v4/pc.html). 글자 --t-*, 모서리 --r-* (결정 0017) */
 .page {
   --mid: color-mix(in oklab, var(--action) 35%, var(--action-tint));
@@ -9,12 +9,12 @@
 
 /* ── who ─────────────────────────────────────────────── */
 .who {
-  display: flex; align-items: center; gap: 12px; min-height: var(--touch); margin: 0 -8px; padding: 6px 8px;
-  border-radius: var(--r-control); color: inherit; text-decoration: none;
-  transition: background var(--dur-quick) var(--ease-out);
+  display: flex; align-items: center; gap: 12px; min-height: var(--touch); padding: 16px 16px 16px 18px;
+  border-radius: var(--r-tile); background: var(--surface); color: inherit; text-decoration: none;
+  transition: box-shadow var(--dur-quick) var(--ease-out);
 }
-@media (hover: hover) { .who:hover { background: var(--paper-2); } }
-.who:active { background: var(--paper-2); }
+@media (hover: hover) { .who:hover { box-shadow: var(--shadow-card); } }
+.who:active { background: var(--surface-2); }
 .avatar {
   flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
   background: var(--action); color: #ffffff; font-size: var(--t-section); font-weight: var(--fw-heavy); letter-spacing: -0.02em;
@@ -27,23 +27,23 @@
 .whoChev { flex: none; color: var(--ink-4); }
 
 /* ── 숫자 칸 셋(components/records/StatRow) ─────────── */
-.stats { margin-top: var(--s-6); }
+.stats { margin-top: 12px; padding: 16px 18px; border-radius: var(--r-tile); background: var(--surface); }
 
 /* ── 기능 칸 넷: 칸마다 그 기능이 보여 주는 것을 작게 ── */
-.tools { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tools { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .tool {
   display: grid; grid-template-rows: auto auto 1fr; height: 100%; padding: 12px 12px 14px; border-radius: var(--r-tile);
-  background: var(--paper-2); color: var(--ink); text-decoration: none;
-  transition: background var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
+  background: var(--surface); color: var(--ink); text-decoration: none;
+  transition: box-shadow var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
-@media (hover: hover) { .tool:hover { background: var(--paper-3); } }
+@media (hover: hover) { .tool:hover { box-shadow: var(--shadow-card); } }
 .tool:active { transform: scale(0.98); }
-.toolFig { height: 84px; border-radius: var(--r-control); background: var(--surface); overflow: hidden; display: grid; place-items: center; padding: 10px; }
+.toolFig { height: 84px; border-radius: var(--r-control); background: var(--paper-2); overflow: hidden; display: grid; place-items: center; padding: 10px; }
 .toolName { margin-top: 12px; font-size: var(--t-row); font-weight: var(--fw-heavy); letter-spacing: -0.03em; line-height: 1.3; word-break: keep-all; }
 .toolText { margin-top: 3px; font-size: var(--t-small); font-weight: var(--fw-semibold); line-height: 1.45; color: var(--ink-2); word-break: keep-all; }
 /* 소리 지도: 내 실제 20칸 */
 .miniMap { display: grid; grid-template-columns: repeat(10, 10px); gap: 3px; }
-.miniMap i { width: 10px; height: 10px; border-radius: 3px; background: var(--paper-2); }
+.miniMap i { width: 10px; height: 10px; border-radius: 3px; background: var(--surface); }
 .miniMap i[data-s='familiar'] { background: var(--action); }
 .miniMap i[data-s='practicing'] { background: var(--mid); }
 /* 보고서: 종이 한 장 */
@@ -70,9 +70,9 @@
 .noteEmpty i:last-child { width: 60%; }
 
 /* ── 목록: 모양 하나(제목, 짧은 실제 값, 꺾쇠). 두 묶음은 여백으로만 나눈다 ── */
-.list { list-style: none; margin: 12px 0 0; padding: 0; }
+.list { list-style: none; margin: 12px 0 0; padding: 4px 16px; border-radius: var(--r-tile); background: var(--surface); }
 .list li + li { border-top: 1px solid var(--hairline); }
-.group { margin-top: var(--s-8); border-top: 1px solid var(--hairline); }
+.group { margin-top: 12px; }
 .item {
   display: flex; align-items: center; gap: var(--s-3); min-height: 56px; margin: 0 -8px; padding: 6px 8px;
   border-radius: var(--r-control); color: var(--ink); text-decoration: none;
@@ -102,13 +102,13 @@
 
   .who { gap: 16px; }
   .avatar { width: 64px; height: 64px; font-size: var(--t-page); }
-  .stats { margin-top: 32px; }
+  .stats { margin-top: 14px; }
   .list { margin-top: 12px; }
   .item { min-height: 58px; }
-  .group { margin-top: var(--s-10); }
+  .group { margin-top: 14px; }
 
   .map {
-    display: block; min-width: 0; padding: 30px 32px 28px; border-radius: var(--r-tile); background: var(--paper-2);
+    display: block; min-width: 0; padding: 30px 32px 28px; border-radius: var(--r-tile); background: var(--surface);
     position: sticky; top: var(--s-10);
   }
 }
@@ -126,7 +126,7 @@
 }
 .tile {
   display: grid; place-items: center; aspect-ratio: 20 / 21; max-height: 86px; width: 100%;
-  border-radius: var(--r-tile); background: var(--surface); color: var(--ink-3);
+  border-radius: var(--r-tile); background: var(--paper-2); color: var(--ink-3);
   font-size: var(--t-page); font-weight: var(--fw-heavy); line-height: 1; text-decoration: none;
   transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
 }
@@ -145,3 +145,9 @@
 :global(:root[data-contrast='high']) .list li + li { border-width: 2px; }
 /* 필요한 것만 보기: 목록 줄을 키운다 */
 :global(:root[data-simple='on']) .item { min-height: 64px; }
+
+/* 회색 바탕 허브(결정 0018) */
+.page:global(.hub) { background: var(--grouped); min-height: 100%; }
+
+/* 흰 판 안의 숫자 칸 셋: 위아래 선은 판이 대신한다 */
+.stats > * { border-top: 0 !important; border-bottom: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }

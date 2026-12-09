@@ -57,8 +57,11 @@
 .look { display: grid; gap: 16px; min-width: 0; }
 .hero { margin: 0; display: grid; gap: 12px; min-width: 0; }
 .heroPic { position: relative; width: 100%; max-width: 560px; aspect-ratio: 16 / 10; border-radius: var(--r-tile); overflow: hidden; background: var(--paper-2); }
-.heroLayer { position: absolute; inset: 0; }
-.heroLayer > span { height: 100%; }
+.heroHint {
+  position: absolute; left: 12px; bottom: 12px; height: 28px; padding: 0 10px; border-radius: var(--r-pill);
+  display: inline-flex; align-items: center; pointer-events: none;
+  background: rgb(255 255 255 / 0.86); color: var(--ink-2); font-size: 12px; font-weight: var(--fw-bold);
+}
 .heroCap { display: flex; align-items: baseline; gap: 12px; max-width: 560px; min-width: 0; font-size: var(--t-body); font-weight: var(--fw-medium); line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
 .heroJamo { flex: none; font-size: var(--t-page); font-weight: var(--fw-heavy); line-height: 1; letter-spacing: -0.02em; color: var(--ink); }
 .glide { color: var(--ink); font-weight: var(--fw-bold); }
@@ -105,13 +108,6 @@
 
 /* ── 움직이는 입 칸: 입 사진과 같은 비율의 옅은 면, 입술만 ── */
 .stage { margin: 0; display: grid; gap: 10px; min-width: 0; }
-.mover {
-  position: relative; display: grid; place-items: center; width: 100%; max-width: 560px; aspect-ratio: 16 / 10;
-  border-radius: var(--r-tile); background: var(--paper-2); overflow: hidden;
-}
-.mover[data-tap] { cursor: pointer; }
-.mover :global(svg[data-crop]) { --lw: 2px; width: 74%; }
-.mover[data-size='md'] :global(svg[data-crop]) { --lw: 1.6px; width: 82%; }
 .stageCap { min-width: 0; }
 .spoken { display: inline-flex; gap: 0.04em; font-size: var(--t-page); font-weight: var(--fw-heavy); line-height: 1.2; letter-spacing: -0.02em; }
 .stage[data-size='md'] .spoken { font-size: var(--t-section); }
@@ -122,15 +118,29 @@
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .play { min-width: 128px; border-radius: var(--r-control); }
 
-/* ── 모양 하나씩: 사진 + 글자·예 낱말 + 볼 것 + 엔진이 잰 자세 한 문장 ── */
+/* ── 모양 하나씩: 3D 얼굴 하나 + 글자 줄(누르면 얼굴이 그 글자로), 볼 것 + 엔진이 잰 자세 한 문장 ── */
+.stillsWrap { display: grid; gap: 20px; min-width: 0; }
+.stillsFace { min-width: 0; }
 .stills { list-style: none; margin: 0; padding: 0; display: grid; min-width: 0; }
 .still {
-  display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; align-items: start; min-width: 0;
-  padding: 20px 0; border-top: 1px solid var(--hairline);
+  display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 16px; align-items: start; min-width: 0;
+  padding: 18px 0; border-top: 1px solid var(--hairline);
 }
 .still:first-child { padding-top: 4px; border-top: 0; }
-@media (min-width: 600px) { .still { grid-template-columns: 168px minmax(0, 1fr); gap: 24px; } }
-.stillPic { width: 100%; }
+.stillPick {
+  width: 56px; height: 56px; border: 0; border-radius: var(--r-control); display: grid; place-items: center; cursor: pointer;
+  background: var(--paper-2); color: var(--ink); font: inherit; font-size: var(--t-page); font-weight: var(--fw-heavy); line-height: 1;
+  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.stillPick:active { transform: scale(0.96); }
+@media (hover: hover) { .stillPick[aria-pressed='false']:hover { background: color-mix(in oklab, var(--paper-2), var(--ink) 5%); } }
+.stillPick[aria-pressed='true'] { background: var(--action); color: var(--on-action); }
+/* 넓은 화면: 얼굴은 왼쪽에 붙어 있고(스크롤해도 보임) 글자 줄은 오른쪽 */
+@media (min-width: 1024px) {
+  .stillsWrap { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .stillsFace { position: sticky; top: 24px; }
+}
 .stillBody { display: grid; gap: 6px; justify-items: start; min-width: 0; }
 .stillHead { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
 .big { font-size: var(--t-page); font-weight: var(--fw-heavy); line-height: 1; letter-spacing: -0.02em; }

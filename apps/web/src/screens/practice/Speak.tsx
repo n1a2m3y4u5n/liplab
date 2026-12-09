@@ -6,9 +6,10 @@ import { ArrowClockwise, Check, LockSimple, Microphone, MicrophoneSlash, CaretRi
 import { SPEAK_UNITS, type SpeakUnit } from '../../data/curriculum';
 import { SENTENCE_UNIT } from '../../data/speakSentences';
 import { useMic, type MicState } from '../../components/practice/useMic';
+import { markOpened } from '../../state/opened';
 import { LevelMeter, PitchPlot, MODELS, endMovement, zoneOf, type Contour, type LevelZone } from '../../components/practice/Voice';
 import { SubHead } from '../../components/practice/SubHead';
-import { MouthPhoto } from '../../components/practice/MouthPhoto';
+import { SPEAK } from '../../learn/core';
 import sub from '../../components/practice/sub.module.css';
 import css from './Speak.module.css';
 
@@ -332,20 +333,28 @@ function FeedbackGlyph({ id }: { id: string }) {
         <circle cx="21" cy="11" r="3" className={css.gFill} />
       </>)}
       {id === 'S5' && <path d="M3 18 C9 12 14 11 20 15 S30 22 36 15 S46 8 53 12" className={css.gLine} />}
+      {id === 'mirror' && (<>
+        <path d="M12 9 V5 H17 M39 5 H44 V9 M44 23 V27 H39 M17 27 H12 V23" className={css.gLine} />
+        <path d="M19 16 C23 12.5 33 12.5 37 16 C33 20.5 23 20.5 19 16 Z" className={css.gFill} />
+      </>)}
     </svg>
   );
 }
 
-function UnitList({ current }: { current?: string }) {
+const MIRROR = { id: 'mirror', title: '입모양 거울', what: '카메라로 내 입을 보며 따라 해요', ready: true };
+
+/** 한 묶음의 단원 줄: 그 단원이 보여 주는 화면을 작게 그린 칸 + 이름 + 한 줄 */
+function UnitList({ ids, label }: { ids: string[]; label: string }) {
+  const units = ids.map((id) => (id === 'mirror' ? MIRROR : UNITS.find((s) => s.id === id))).filter((s): s is NonNullable<typeof s> => !!s);
   return (
-    <ol className={sub.list} aria-label="목소리 단원">
-      {UNITS.map((s) => {
+    <ol className={sub.list} aria-label={label}>
+      {units.map((s) => {
         const body = (
           <>
             <span className={css.tile}><FeedbackGlyph id={s.id} /></span>
             <span className={sub.rowText}>
               <b>{s.title}</b>
-              <small>{LINE[s.id] ?? s.what}</small>
+              <small>{(LINE as Record<string, string>)[s.id] ?? s.what}</small>
             </span>
             {s.ready ? <CaretRight size={16} weight="bold" aria-hidden className={sub.chev} /> : <span className={css.soon}>준비 중</span>}
           </>
@@ -353,7 +362,7 @@ function UnitList({ current }: { current?: string }) {
         return (
           <li key={s.id}>
             {s.ready
-              ? <Link to={`/practice/speak/${s.id}`} className={`${sub.row} ${css.unitRow}`} aria-current={current === s.id ? 'page' : undefined} viewTransition>{body}</Link>
+              ? <Link to={`/practice/speak/${s.id}`} className={`${sub.row} ${css.unitRow}`} viewTransition>{body}</Link>
               : <div className={`${sub.row} ${css.unitRow}`} data-off>{body}</div>}
           </li>
         );
@@ -373,34 +382,29 @@ export function Speak() {
   const { unit } = useParams();
   const reduce = useCalm();
   const u = UNITS.find((s) => s.id === unit && s.ready);
+  // 학습 탭의 '해 봤어요'(결정 0018): 말하기는 녹음을 남기지 않아 열어 본 것만 적는다
+  useEffect(() => {
+    if (u) markOpened(`speak:${u.id}`);
+  }, [u]);
   if (!u) {
     return (
       <div className={sub.page}>
         <div className={sub.inner}>
           <SubHead
-            back={{ to: '/practice', label: '연습' }} title="말하기" lead="내 목소리의 크기와 높낮이, 입모양을 눈으로 보며 연습해요."
+            back={{ to: '/practice?track=speak', label: '학습' }} title="말하기" lead="내 목소리의 크기와 높낮이, 입모양을 눈으로 보며 연습해요."
             tag={<><LockSimple size={14} weight="bold" aria-hidden />녹음과 영상은 이 기기 안에서만 쓰고 저장하지 않아요</>}
           />
           <motion.div className={sub.stack} {...enter(1, reduce)}>
-            <section className={sub.section} aria-labelledby="voice-h">
-              <div className={sub.secHead}><h2 id="voice-h">목소리</h2></div>
-              <UnitList />
-            </section>
-            <section className={sub.section} aria-labelledby="mouth-h">
-              <div className={sub.secHead}><h2 id="mouth-h">입모양</h2></div>
-              <ul className={sub.list}>
-                <li>
-                  <Link to="/practice/speak/mirror" className={`${sub.row} ${css.unitRow}`} viewTransition>
-                    <span className={`${css.tile} ${css.photoTile}`}><MouthPhoto jamo="ㅏ" size="sm" chip={false} className={css.mirrorPic} /></span>
-                    <span className={sub.rowText}>
-                      <b>입모양 거울</b>
-                      <small>카메라로 내 입을 보며 따라 해요</small>
-                    </span>
-                    <CaretRight size={16} weight="bold" aria-hidden className={sub.chev} />
-                  </Link>
-                </li>
-              </ul>
-            </section>
+            {/* 학습 탭 말하기의 단계와 같은 묶음(결정 0018) */}
+            {SPEAK.map((g, i) => (
+              <section key={g.title} className={sub.section} aria-labelledby={`speak-g${i}`}>
+                <div className={sub.secHead}>
+                  <h2 id={`speak-g${i}`}>{i + 1}단계 {g.title}</h2>
+                  <span>{g.what}</span>
+                </div>
+                <UnitList ids={g.units.map((u) => u[0])} label={`${g.title} 단원`} />
+              </section>
+            ))}
           </motion.div>
           <p className={sub.footnote}>목소리와 입모양을 눈으로 보며 연습하는 화면이에요. 발음이나 청력을 판정하지 않아요.</p>
         </div>
@@ -414,7 +418,7 @@ export function Speak() {
   return (
     <div className={sub.page}>
       <div className={sub.inner}>
-        <SubHead back={{ to: '/practice/speak', label: '말하기' }} title={u.title} lead={u.what} />
+        <SubHead back={{ to: '/practice?track=speak', label: '말하기' }} title={u.title} lead={u.what} />
         <motion.div {...enter(1, reduce)}>
           {built ? (
             <Suspense fallback={<div className={css.loading} aria-busy="true" />}>

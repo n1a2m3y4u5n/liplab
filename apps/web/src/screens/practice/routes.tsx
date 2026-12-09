@@ -14,14 +14,16 @@ export const shell: RouteObject[] = [
       return { Component: () => <UnitHome unit={u} /> };
     },
   })),
-  { path: 'practice/lips', lazy: async () => ({ Component: (await import('./Lips')).Lips }) },
+  // 독화 수업 목록은 학습 탭의 독화로 옮겼다(결정 0018)
+  { path: 'practice/lips', element: <Navigate to="/practice?track=lips" replace /> },
   { path: 'practice/lips/:lesson', lazy: async () => ({ Component: (await import('./Lips')).Lips }) },
   // 모양 하나씩 보기(한 모양씩 + 나란히 비교): 수업 화면을 사진 한 장·주 버튼 하나로 덜어 내고 옮겨 온 하위 화면
   { path: 'practice/lips/:lesson/shapes', lazy: async () => ({ Component: (await import('./Lips')).LipShapes }) },
   { path: 'practice/speak', lazy: async () => ({ Component: (await import('./Speak')).Speak }) },
   { path: 'practice/speak/mirror', lazy: async () => ({ Component: (await import('./Mirror')).Mirror }) },
   { path: 'practice/speak/:unit', lazy: async () => ({ Component: (await import('./Speak')).Speak }) },
-  { path: 'practice/situations', lazy: async () => ({ Component: (await import('./Situations')).Situations }) },
+  // 상황 연습 목록은 학습 탭의 상황 대화로 옮겼다(결정 0018). 장소 화면(:pack)은 그대로
+  { path: 'practice/situations', element: <Navigate to="/practice?track=talk" replace /> },
   { path: 'practice/situations/:pack', lazy: async () => ({ Component: (await import('./Situations')).Situations }) },
   { path: 'practice/review', lazy: async () => ({ Component: (await import('./Review')).Review }) },
   { path: 'practice/*', element: <Navigate to="/practice" replace /> },

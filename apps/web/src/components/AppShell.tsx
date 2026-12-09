@@ -8,7 +8,7 @@ import css from './AppShell.module.css';
 /** v4: 탭 4개(오늘·연습·대화·나). 기록은 나 안으로, 카드와 대화 준비는 대화로 합쳤다. */
 const NAV = [
   { to: '/', label: '오늘', Icon: Sun, end: true },
-  { to: '/practice', label: '연습', Icon: Waveform, end: false },
+  { to: '/practice', label: '학습', Icon: Waveform, end: false },
   { to: '/cards', label: '대화', Icon: ChatCircle, end: false },
   { to: '/me', label: '나', Icon: User, end: false },
 ];

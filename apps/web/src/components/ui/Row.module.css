@@ -17,6 +17,8 @@
   color: inherit; text-decoration: none;
   transition: background var(--dur-quick) var(--ease-out);
 }
+/* 그림 칸이 없는 줄은 그 칸과 칸 사이 간격도 없다(글자가 머리글과 같은 줄에서 시작) */
+.row[data-noicon] { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'text value chev'; }
 .rows:not([data-framed]) .row { padding-inline: 0; }
 .row[data-link]:active { background: var(--paper-2); }
 @media (hover: hover) { .row[data-link]:hover { background: var(--surface-2); } }
@@ -54,6 +56,11 @@
   .row { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'icon text chev' 'icon value chev'; }
   .value { justify-self: start; max-width: none; text-align: left; }
   .icon { align-self: start; margin-top: 2px; }
+  .row[data-noicon] { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'text chev' 'value chev'; }
+  /* 짧은 값(81%)은 좁아도 오른쪽에 */
+  .row[data-inline] { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: 'icon text value chev'; }
+  .row[data-inline][data-noicon] { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'text value chev'; }
+  .row[data-inline] .value { justify-self: end; text-align: right; }
 }
 
 :global(:root[data-contrast='high']) .rows[data-framed] { box-shadow: 0 0 0 2px var(--ink); }

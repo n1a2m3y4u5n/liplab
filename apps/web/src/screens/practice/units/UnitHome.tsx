@@ -175,7 +175,7 @@ export function UnitHome({ unit }: { unit: UnitId }) {
   return (
     <div className={sub.page}>
       <div className={sub.inner}>
-        <SubHead back={{ to: '/practice', label: '연습' }} title={u.title} lead={u.summary} />
+        <SubHead back={{ to: '/practice?track=listen', label: '듣기' }} title={u.title} lead={u.summary} />
 
         <div className={sub.stack}>
           {open ? (
@@ -191,7 +191,7 @@ export function UnitHome({ unit }: { unit: UnitId }) {
               kicker={<><SpeakerSlash size={16} aria-hidden />준비 중</>}
               title="녹음이 준비되면 열려요"
               lead={<>문제 <b className="num">{total}</b>개는 준비해 두었어요. {unit === 'L6' ? '녹음과 검수가 끝나면 그 말을 소음, 전화, 방송 소리로 바꿔 들려줘요.' : '녹음과 검수가 끝나면 여기서 바로 연습해요.'}</>}
-              note={<Link to="/practice#listen-path" className={css.textLink}>듣기 길 보기<CaretRight size={14} weight="bold" aria-hidden /></Link>}
+              note={<Link to="/practice?track=listen" className={css.textLink}>듣기 단계 보기<CaretRight size={14} weight="bold" aria-hidden /></Link>}
             />
           )}
 

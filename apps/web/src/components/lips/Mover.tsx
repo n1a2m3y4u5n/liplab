@@ -1,0 +1,49 @@
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { emptyParams, evaluate, type Track } from '@liplab/avatar-motion';
+import { MouthFront, type FaceHandle } from './Face';
+import type { LipClock } from './clock';
+import { Head3DMover, want3d } from './head3d';
+import css from './Mover.module.css';
+
+/**
+ * 말하는 입 하나: 실사 3D 얼굴(개발·데모 빌드) 또는 입술 선화. 독화 수업의 '말하는 입'·'나란히 비교', 학습 탭의
+ * 독화 머리가 같이 쓴다. 3D가 준비될 때까지 선화를 보이고, 준비되면 그 위로 얼굴이 나타난다. 실패하면 선화가 남는다.
+ */
+export function Mover({ clock, track, label, onTap, size = 'lg' }: { clock: LipClock; track: Track; label: string; onTap?: () => void; size?: 'lg' | 'md' | 'fill' }) {
+  const handle = useRef<FaceHandle>(null);
+  // 3D 얼굴이 준비될 때까지는 선화를 보이고, 준비되면 그 위로 얼굴이 나타난다. 실패하면 선화가 남는다.
+  const [three, setThree] = useState<'off' | 'loading' | 'ready'>(() => (want3d() ? 'loading' : 'off'));
+  const root = useRef<HTMLDivElement>(null);
+  const initial = useMemo(() => evaluate(track, Math.min(clock.t, track.duration)), [track, clock]);
+  useEffect(() => {
+    const out = emptyParams();
+    const off = clock.subscribe((t) => {
+      evaluate(track, Math.min(t, track.duration), out);
+      handle.current?.draw(out);
+    });
+    const unobserve = root.current ? clock.observe(root.current) : () => undefined;
+    return () => {
+      off();
+      unobserve();
+    };
+  }, [clock, track]);
+  return (
+    <div
+      ref={root}
+      className={css.mover}
+      data-size={size}
+      data-tap={onTap ? '' : undefined}
+      data-three={three === 'ready' || undefined}
+      onClick={onTap}
+      role={three === 'ready' ? 'img' : undefined}
+      aria-label={three === 'ready' ? label : undefined}
+    >
+      {three !== 'ready' && <MouthFront params={initial} handle={handle} crop="icon" label={label} />}
+      {Head3DMover && three !== 'off' && (
+        <Suspense fallback={null}>
+          <Head3DMover clock={clock} track={track} onState={(s) => setThree(s === 'ready' ? 'ready' : 'off')} />
+        </Suspense>
+      )}
+    </div>
+  );
+}

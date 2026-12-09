@@ -48,3 +48,21 @@ test('S4: a held ㅓ lands near ㅓ, and aiming for ㅏ says to open the mouth m
   await page.getByRole('button', { name: /소리 내기/ }).click();
   await expect(page.getByText('‘ㅓ’ 범위 안이에요.')).toBeVisible({ timeout: 8_000 });
 });
+
+// 결정 0018: 말하기 목록의 묶음은 학습 탭 말하기의 단계와 같은 이름(예전 '목소리/입모양' 묶음 대신), 입모양 거울은 2단계 안
+test('말하기 list: the same three steps as the 학습 tab, 입모양 거울 in step 2, a unit goes back to 말하기', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('liplab.profile.v1', JSON.stringify({ onboarded: true, minutes: 10, band: 3, goals: [], audiogram: null })));
+  await page.goto('/practice/speak');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('link', { name: '학습', exact: true })).toHaveAttribute('href', '/practice?track=speak');
+  for (const step of ['1단계 목소리', '2단계 박자와 모음', '3단계 문장']) {
+    await expect(main.getByRole('region', { name: step, exact: true })).toBeVisible();
+  }
+  await expect(main.getByRole('region', { name: '2단계 박자와 모음', exact: true }).getByRole('link', { name: /^입모양 거울/ })).toHaveAttribute('href', '/practice/speak/mirror');
+  // 학습 탭 말하기도 같은 세 단계
+  await page.goto('/practice?track=speak');
+  const path = page.getByRole('region', { name: '단계', exact: true });
+  for (const step of [/^1단계 목소리/, /^2단계 박자와 모음/, /^3단계 문장/]) await expect(path.getByRole('button', { name: step })).toBeVisible();
+  await page.goto('/practice/speak/S4');
+  await expect(page.getByRole('main').getByRole('link', { name: '말하기', exact: true })).toHaveAttribute('href', '/practice?track=speak');
+});
