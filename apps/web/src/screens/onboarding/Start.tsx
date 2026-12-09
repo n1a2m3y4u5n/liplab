@@ -14,6 +14,7 @@ import { HEARING } from '../../components/onboarding/labels';
 import { LING, useCheck } from '../../components/onboarding/checkStore';
 import { BAND_NAME, estimateBand, isStreamRoute, profileStore, useProfile, type Band } from '../../state/profile';
 import { LADDER, SEGMENT_LABEL, todayPlan, type Plan, type Segment } from '../../session/plan';
+import { LISTEN_LEVELS, listenAt } from '../../learn/core';
 import { hearingNote, soundDifficulty } from '../../hearing/audibility';
 import css from './Start.module.css';
 
@@ -25,7 +26,7 @@ const PLAIN: Record<Band, string> = {
   1: '소리가 한 번인지 두 번인지, 크게 다른 소리인지부터 연습해요.',
   2: '‘아’와 ‘이’처럼 크게 다른 소리를 둘이나 셋 중에서 골라요.',
   3: '조용한 곳에서 비슷하게 들리는 자음을 둘이나 셋 중에서 골라요.',
-  4: '놓치기 쉬운 높은 소리 자음부터 여러 목소리로 확인해요.',
+  4: '비슷하게 들리는 자음을 잡음 속에서, 여러 목소리로 골라요.',
 };
 const BANDS: Band[] = [0, 1, 2, 3, 4];
 
@@ -47,7 +48,7 @@ const optionRange = (plan: Plan) => {
 function BandLadder({ band }: { band: Band }) {
   const calm = useCalm();
   return (
-    <ol className={css.ladder} aria-label={`시작점: 5단계 중 ${band + 1}번째, ${BAND_NAME[band]}`}>
+    <ol className={css.ladder} aria-label={`시작점: 다섯 칸 중 ${band + 1}번째, ${BAND_NAME[band]}`}>
       {BANDS.map((b) => (
         <li key={b} data-on={b === band || undefined}>
           {b === band && <motion.i className={css.ladderMark} layoutId="band-mark" transition={calm ? { duration: 0 } : { duration: 0.36, ease: EASE }} aria-hidden />}
@@ -91,6 +92,8 @@ function FirstSession({ band, plan }: { band: Band; plan: Plan }) {
   }
   const segs = SEGMENTS.filter((k) => plan.counts[k] > 0);
   const jamo = jamoOf(plan);
+  // 제목(h1)이 첫 수업 이름이라 판 머리는 그 수업이 든 학습 탭 단계('3단계 자음')
+  const lv = listenAt(plan);
   return (
     <section className={`${css.first} sq`} aria-labelledby="first-title">
       <AnimatePresence mode="wait" initial={false}>
@@ -103,7 +106,7 @@ function FirstSession({ band, plan }: { band: Band; plan: Plan }) {
           transition={{ duration: calm ? 0.16 : 0.28, ease: EASE }}
         >
           <p className={css.tileLabel}>첫 연습</p>
-          <h2 id="first-title" className={css.firstTitle}>{keepGroups(plan.step.title)}</h2>
+          <h2 id="first-title" className={css.firstTitle}>{lv + 1}단계 {LISTEN_LEVELS[lv]!.title}</h2>
           {jamo.length > 0 && (
             <ul className={css.jamo} aria-label={`첫 연습에서 다룰 소리 ${jamo.join(', ')}`}>
               {jamo.map((j) => <li key={j}>{j}</li>)}
@@ -112,7 +115,7 @@ function FirstSession({ band, plan }: { band: Band; plan: Plan }) {
           <p className={css.firstSpec}>
             <span className="num">{plan.minutes}</span>분, 보기 <span className="num">{optionRange(plan)}</span>개,{' '}
             {plan.noise && plan.noise.start > 0
-              ? <>핵심 문항에는 말소리보다 <span className="num">{plan.noise.start}</span>dB 작은 잡음을 섞어요.</>
+              ? <>{SEGMENT_LABEL.core} 문제에는 말소리보다 <span className="num">{plan.noise.start}</span>dB 작은 잡음을 섞어요.</>
               : '조용한 곳에서 해요.'}
           </p>
         </motion.div>
@@ -121,7 +124,7 @@ function FirstSession({ band, plan }: { band: Band; plan: Plan }) {
         <div className={css.planBar} aria-hidden>
           {segs.flatMap((k) => Array.from({ length: plan.counts[k] }, (_, i) => <i key={`${k}${i}`} data-k={k} data-first={i === 0 || undefined} />))}
         </div>
-        <ol className={css.planLegend} aria-label={`첫 연습 구성, 문항 ${plan.items}개`}>
+        <ol className={css.planLegend} aria-label={`첫 연습 구성, 문제 ${plan.items}개`}>
           {segs.map((k) => <li key={k} data-k={k}><i aria-hidden />{SEGMENT_LABEL[k]} <span className="num">{plan.counts[k]}</span></li>)}
         </ol>
         {/* what runs behind the session (session/deck learner model, session/review FSRS), said once: ink 한 줄 */}
@@ -138,12 +141,21 @@ function NextSteps({ plan }: { plan: Plan }) {
   if (!next.length) return null;
   return (
     <section className={css.path} aria-labelledby="path-title">
-      <h2 id="path-title" className={css.secTitle}>이어서 배울 단계</h2>
+      <h2 id="path-title" className={css.secTitle}>이어서 배울 수업</h2>
       <ol className={css.checkSteps}>
         {next.map((x, i) => <li key={x.id}><span className="num">{i + 1}</span>{keepGroups(x.title)}</li>)}
       </ol>
     </section>
   );
+}
+
+/**
+ * 청력 지도 아래 한 줄(디자이너 3차 채점: 잉크 두 줄 문단을 '높은 소리가 약해요 · 앱의 예상' 한 줄로).
+ * hearingNote 문장에서 소리 영역 한 낱말만 읽는다. 청력검사가 아니라는 말은 읽기 프로그램에 이어 읽힌다.
+ */
+function hearingShort(note: string): string {
+  const m = /처럼 (?:(높은|낮은|중간) )?소리가/.exec(note);
+  return m?.[1] ? `${m[1]} 소리가 약해 보여요` : '몇몇 소리가 약해 보여요';
 }
 
 /** 소음 속 숫자 결과를 단위 없이 한 줄로(결정 0017 §5). 정확한 값은 소리 체크 결과 화면에 있다. */
@@ -241,7 +253,8 @@ export function Start() {
         {/* 제목: 어디서 시작하는지와 그 뜻 한 줄 */}
         <motion.section className={css.head} aria-labelledby="start-title" {...enter(0)}>
           <p className={css.sub}>{p.label ? `${p.label}님, ` : ''}시작점을 찾았어요</p>
-          <h1 id="start-title" className={css.title}><em>‘{BAND_NAME[band]}’</em>부터 시작해요</h1>
+          {/* 제목은 실제 첫 수업(학습과학·리서처 3차 채점). 시작점 이름은 아래 사다리에 */}
+          <h1 id="start-title" className={css.title}><em>‘{band === 0 ? BAND_NAME[0] : keepGroups(plan.step.title)}’</em>부터 시작해요</h1>
           <AnimatePresence mode="wait" initial={false}>
             <motion.p key={band} className={css.plain} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.24 }}>
               {PLAIN[band]}
@@ -264,7 +277,13 @@ export function Start() {
               {focus.length > 0 && <span><i data-k="focus" />첫 연습에서 다룰 소리</span>}
               {audiogram && <span><i data-k="hatch" />들리기 어려울 수 있는 영역</span>}
             </div>
-            {hearing && <p className={css.mapHearing}>{hearing}</p>}
+            {hearing && (
+              <p className={css.mapHearing}>
+                {hearingShort(hearing)}
+                {/* 듣기 고지는 눈에 보이게 남긴다(문구 규칙: '청력검사가 아니에요') */}
+                <span className={css.est}><span className="visually-hidden">, </span>앱의 예상 · 청력검사가 아니에요</span>
+              </p>
+            )}
           </motion.section>
         </div>
 

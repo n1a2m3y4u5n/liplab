@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { HOLD_START, ewmaEstimate, ewmaUpdate, holdStep, isMastered, type Hold } from '@liplab/engine';
 import { PHONEMES } from '../data/phonemes';
+import { unsureOf } from '../session/unsure';
 import { accountLearners, authStore, type AuthState } from './auth';
 import { createStore } from './store';
 
@@ -215,28 +216,56 @@ export function contrastPoint(answer: string, options: string[]): { pos: '첫소
   return null;
 }
 
-/** `shaky`: familiar, but the last session was below the rule ('다시 다지는 중'); one more such session drops it. */
-export type PhonemeMastery = { state: 'familiar' | 'practicing' | 'new'; acc: number; trials: number; shaky?: true };
+/**
+ * `shaky`: familiar, but the last session was below the rule ('다시 다지는 중'); one more such session drops it.
+ * `talkers`: voices heard on first tries (the rule needs two), for '익숙해지기까지 남은 것' copy.
+ */
+export type PhonemeMastery = { state: 'familiar' | 'practicing' | 'new'; acc: number; trials: number; shaky?: true; talkers?: number };
+
+/**
+ * 한 연습의 답을 시간 순으로: 고른 답(trials)과 '모르겠어요'(session/unsure, 이 기기에만). '모르겠어요'는 첫 시도로 읽고
+ * `credit`은 보기 수 분의 1(2지 0.5, 3지 0.33)이다. 찍었을 때의 기댓값과 같아서, 85% 기준의 뜻이 그대로이고 찍는 것보다
+ * 손해도 아니다(언어재활사 3차 채점 1번: 확실할 때만 고르고 나머지를 넘기면 우연 수준 짝도 '익숙해요'가 붙었다).
+ */
+export type Attempt = TrialLog & { unsure?: true; credit: number };
+export function attemptsOf(s: SessionLog): Attempt[] {
+  const picked: Attempt[] = s.trials.map((t) => ({ ...t, credit: t.correct && !t.hinted ? 1 : 0 }));
+  const unsure: Attempt[] = unsureOf(s).map((u) => ({
+    at: u.at, contrast: u.contrast, options: u.options, answer: u.answer, picked: '', correct: false, retest: false, hinted: false, ms: 0,
+    voice: u.voice, ...(u.snr !== undefined ? { snr: u.snr } : {}), unsure: true as const, credit: 1 / Math.max(2, u.options.length),
+  }));
+  return (unsure.length ? [...picked, ...unsure] : picked).sort((a, b) => a.at - b.at);
+}
 
 /**
  * Per-phoneme *listening* mastery from first-try trials: bias-corrected EWMA + talker rule (engine `isMastered`).
- * Lipreading sessions are ignored — seeing ㅂ is not hearing it.
+ * Lipreading sessions are ignored — seeing ㅂ is not hearing it. '모르겠어요' counts as a first try worth 1/options
+ * (`attemptsOf`): in the 8-item minimum and in the estimate.
  */
 export function phonemeMastery(sessions: SessionLog[]): Record<string, PhonemeMastery> {
+  return masteryBy(sessions, targetPhoneme);
+}
+
+/**
+ * The mastery rule of `phonemeMastery`, counted under any key: `keyOf` names what an answer is evidence for
+ * (null = nothing). session/plan `stepMastery` uses it per sound *and* lesson ('manner:s'), so ㅅ learned against ㄷ
+ * is not taken as ㅅ learned against ㅊ (언어재활사 3차 채점 3번).
+ */
+export function masteryBy(sessions: SessionLog[], keyOf: (answer: string, options: string[]) => string | null): Record<string, PhonemeMastery> {
   const acc = new Map<string, { raw: number; n: number; talkers: Set<string>; retests: boolean[]; hinted: boolean }>();
   const hold = new Map<string, Hold>();
   // session by session (stable by start), so the rule is checked where a learner would see it: at each session's end
   const ordered = listeningOnly(sessions).map((s, i) => [s, i] as const).sort((a, b) => a[0].startedAt - b[0].startedAt || a[1] - b[1]);
   for (const [s] of ordered) {
     const touched = new Set<string>();
-    for (const t of [...s.trials].sort((a, b) => a.at - b.at)) {
-      const id = targetPhoneme(t.answer, t.options);
+    for (const t of attemptsOf(s)) {
+      const id = keyOf(t.answer, t.options);
       if (!id) continue;
       const m = acc.get(id) ?? { raw: 0, n: 0, talkers: new Set<string>(), retests: [], hinted: false };
       if (t.retest) {
         m.retests.push(t.correct);
       } else {
-        const u = ewmaUpdate(m.raw, m.n, t.correct && !t.hinted ? 1 : 0);
+        const u = ewmaUpdate(m.raw, m.n, t.credit);
         m.raw = u.raw;
         m.n = u.n;
         m.talkers.add(t.voice);
@@ -255,7 +284,7 @@ export function phonemeMastery(sessions: SessionLog[]): Record<string, PhonemeMa
     const est = ewmaEstimate(m.raw, m.n);
     if (est === null) continue;
     const h = hold.get(id) ?? HOLD_START;
-    out[id] = { state: h.familiar ? 'familiar' : 'practicing', acc: est / 100, trials: m.n, ...(h.familiar && h.shaky > 0 ? { shaky: true as const } : {}) };
+    out[id] = { state: h.familiar ? 'familiar' : 'practicing', acc: est / 100, trials: m.n, ...(h.familiar && h.shaky > 0 ? { shaky: true as const } : {}), talkers: m.talkers.size };
   }
   return out;
 }
@@ -298,8 +327,11 @@ export function thisWeek(sessions: SessionLog[], now: number, since?: number): W
 
 // ── Per-session summary (Done screen, recent list) ────────────────────────────────────────
 export type Summary = {
-  items: number; // first presentations
+  /** first presentations, '모르겠어요' included (session/unsure): the same count the Done screen shows */
+  items: number;
   correctFirst: number;
+  /** '모르겠어요' among `items` (no answer picked: never a confusion) */
+  unsure: number;
   retests: number;
   retestOk: number;
   /** most frequent first-try confusion this session: what was played vs what was picked */
@@ -309,6 +341,8 @@ export type Summary = {
   /** first tries on the day's contrast only (warm-up and close excluded); equals items/correctFirst without a focus */
   focusItems: number;
   focusCorrect: number;
+  /** '모르겠어요' among `focusItems` */
+  focusUnsure: number;
 };
 
 /** Sound-map ids of a focus label like 'ㅅ·ㅈ·ㅊ' (tense consonants count with their plain pair, as in mastery). */
@@ -324,11 +358,21 @@ export const summarize = (log: Pick<SessionLog, 'trials'>): Summary => summarize
  * look at that contrast first: a ㅅ·ㅈ·ㅊ day is not summed up by its ㅗ/ㅜ warm-up (critique r2 P1-3).
  */
 export function summarizeFor(log: Pick<SessionLog, 'trials'>, focus?: string): Summary {
+  const ids = focus ? focusIds(focus) : null;
+  return summarizeBy(log, ids && ids.size ? (answer, options) => ids.has(targetPhoneme(answer, options) ?? '') : null);
+}
+
+/**
+ * One session in numbers, with the day's contrast picked by `inFocus` (null: everything is the day's contrast).
+ * '모르겠어요'(session/unsure) is a first presentation with no answer: in `items` and `focusItems`, never right, never a
+ * confusion — so Records and 나 divide by the same number as the Done screen (언어재활사 3차 채점 1번).
+ */
+export function summarizeBy(log: Pick<SessionLog, 'trials'>, inFocus: ((answer: string, options: string[]) => boolean) | null): Summary {
   const first = log.trials.filter((t) => !t.retest);
   const retests = log.trials.filter((t) => t.retest);
-  const ids = focus ? focusIds(focus) : null;
-  const inFocus = (t: TrialLog) => !ids || ids.has(targetPhoneme(t.answer, t.options) ?? '');
-  const focusFirst = ids && ids.size ? first.filter(inFocus) : first;
+  const unsure = unsureOf(log as SessionLog);
+  const focusFirst = inFocus ? first.filter((t) => inFocus(t.answer, t.options)) : first;
+  const focusUnsure = inFocus ? unsure.filter((u) => inFocus(u.answer, u.options)).length : unsure.length;
   const topPair = (ts: TrialLog[]) => {
     const pairs = new Map<string, number>();
     for (const t of ts) {
@@ -339,16 +383,18 @@ export function summarizeFor(log: Pick<SessionLog, 'trials'>, focus?: string): S
     return [...pairs].sort((a, b) => b[1] - a[1])[0];
   };
   const top = topPair(focusFirst) ?? topPair(first);
-  const phonemes = [...new Set(log.trials.map((t) => targetPhoneme(t.answer, t.options)).filter((x): x is string => !!x))];
+  const phonemes = [...new Set([...log.trials, ...unsure].map((t) => targetPhoneme(t.answer, t.options)).filter((x): x is string => !!x))];
   return {
-    items: first.length,
+    items: first.length + unsure.length,
     correctFirst: first.filter((t) => t.correct).length,
+    unsure: unsure.length,
     retests: retests.length,
     retestOk: retests.filter((t) => t.correct).length,
     confusion: top ? { answer: top[0].split('\u0000')[0]!, picked: top[0].split('\u0000')[1]!, n: top[1] } : null,
     phonemes,
-    focusItems: focusFirst.length,
+    focusItems: focusFirst.length + focusUnsure,
     focusCorrect: focusFirst.filter((t) => t.correct).length,
+    focusUnsure,
   };
 }
 

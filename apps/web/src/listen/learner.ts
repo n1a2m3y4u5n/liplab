@@ -1,5 +1,5 @@
 import { listeningOnly, phonemeMastery, targetPhoneme, trackOf, type SessionLog, type TrialLog } from '../state/practice';
-import { unsureOf } from '../session/unsure';
+import { pausedAtOf, unsureOf } from '../session/unsure';
 
 /**
  * Learner model: how likely this learner is to get an item right on the first try, read from the device-only practice
@@ -159,6 +159,11 @@ export const HELPED_WEIGHT = 0.5;
  * 문항이라는 뜻이지만, 찍지 않았으니 오답만큼 강한 증거는 아니다.
  */
 export const UNSURE_WEIGHT = 0.5;
+/**
+ * 연습 중 '잠깐 쉬어 갈까요?'(session/pause)를 보고도 이어 한 뒤의 오답·모르겠어요의 무게(곱): 지친 탓일 수 있어 절반만
+ * 믿는다(학습과학 3차 채점 8번). 맞힌 답은 그대로 센다.
+ */
+export const TIRED_WEIGHT = 0.5;
 
 const helped = (t: Pick<TrialLog, 'retest' | 'hinted'>) => (t.retest ? RETEST_HELP : 0) + (t.hinted ? HINT_HELP : 0);
 const weightOf = (t: Pick<TrialLog, 'retest' | 'hinted'>) => (t.retest || t.hinted ? HELPED_WEIGHT : 1);
@@ -216,6 +221,7 @@ export function coreObs(sessions: SessionLog[], ladder: Ladder, prior?: ItemPrio
   type Seen = { options: readonly string[]; voice: string; keys: string[]; guess: number; prior: number };
   const seen = new Map<string, Seen[]>();
   for (const s of recent(listeningOnly(sessions))) {
+    const paused = pausedAtOf(s);
     const unsure = unsureOf(s).map((u): TrialLog & { unsure: true } => ({
       at: u.at, contrast: u.contrast, options: u.options, answer: u.answer, picked: '', correct: false, retest: false, hinted: false, ms: 0, voice: u.voice,
       ...(u.snr !== undefined ? { snr: u.snr } : {}), unsure: true,
@@ -230,7 +236,8 @@ export function coreObs(sessions: SessionLog[], ladder: Ladder, prior?: ItemPrio
         list.push(it);
       }
       const offset = (t.snr === undefined ? 0 : SNR_SLOPE * (t.snr - 15)) + helped(t) + it.prior;
-      out.push({ at: t.at, keys: it.keys, correct: t.correct, guess: it.guess, offset, weight: t.unsure ? UNSURE_WEIGHT : weightOf(t) });
+      const tired = paused !== null && t.at >= paused && !t.correct ? TIRED_WEIGHT : 1;
+      out.push({ at: t.at, keys: it.keys, correct: t.correct, guess: it.guess, offset, weight: (t.unsure ? UNSURE_WEIGHT : weightOf(t)) * tired });
     }
   }
   return out;

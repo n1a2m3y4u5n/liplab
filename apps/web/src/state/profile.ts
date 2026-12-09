@@ -62,12 +62,16 @@ export const initialProfile: Profile = {
 export const profileStore = createStore<Profile>('liplab.profile.v1', initialProfile);
 export const useProfile = profileStore.use;
 
+/**
+ * 시작점 이름 = 학습 탭 듣기 단계 이름(learn/core LISTEN_LEVELS). 시작점에서 처음 하는 수업이 그 단계 안에 있다
+ * (언어재활사·학습과학 3차 채점: '낱말·문장부터'라더니 첫 연습은 자음 ㅁ·ㅅ·ㄷ였다). 4는 같은 자음 단계를 잡음 속에서.
+ */
 export const BAND_NAME: Record<Band, string> = {
   0: '눈으로 먼저',
   1: '소리 알아차리기',
-  2: '소리 구별',
-  3: '낱말·문장',
-  4: '실생활 듣기',
+  2: '모음',
+  3: '자음',
+  4: '잡음 속 자음',
 };
 
 /** 02-learning-design §3: prior from self-report, corrected by the check; if they disagree, start at the lower one. */

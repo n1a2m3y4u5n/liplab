@@ -23,18 +23,20 @@ type Try = { id: number; phrase: string; tempo: Tempo; result: RhythmResult; fra
 const canBuzz = typeof navigator !== 'undefined' && 'vibrate' in navigator
   && typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 
-/** 칸의 실제 폭과 높이: 그림을 무대 크기 그대로 그린다 */
-function useBox<T extends HTMLElement>(initial = { w: 600, h: 300 }) {
-  const ref = useRef<T>(null);
+/**
+ * 칸의 실제 폭과 높이: 그림을 무대 크기 그대로 그린다. 칸이 나중에 생겨도(준비가 끝난 뒤) 재도록 콜백 ref로 붙인다.
+ * 예전에는 처음 그릴 때 칸이 없으면 끝내 재지 않아 600px 그대로 남아 휴대폰에서 가로로 넘쳤다. 처음 값도 휴대폰 폭에 맞춘다.
+ */
+function useBox<T extends HTMLElement>(initial = { w: 320, h: 300 }) {
+  const [el, setEl] = useState<T | null>(null);
   const [box, setBox] = useState(initial);
   useEffect(() => {
-    const el = ref.current;
     if (!el) return;
     const ro = new ResizeObserver(([e]) => setBox({ w: Math.max(200, Math.round(e.contentRect.width)), h: Math.max(150, Math.round(e.contentRect.height)) }));
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
-  return [ref, box] as const;
+  }, [el]);
+  return [setEl, box] as const;
 }
 
 /**

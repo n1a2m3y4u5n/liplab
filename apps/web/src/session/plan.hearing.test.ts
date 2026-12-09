@@ -35,8 +35,27 @@ describe('todayPlan with an audiogram', () => {
     for (const extra of [{ audiogram: null }, { audiogram: STEEP, device: 'ci-both' as const }, { audiogram: FLAT }]) {
       expect(bare(todayPlan({ band: 3, minutes: 10, ...extra }, hist, NOW))).toEqual(plain);
     }
+    // 첫 연습: 강조·순서는 그대로 두고, ㅅ가 빗금 안이면 ㅅ 묶음만 그 단계 끝으로 미룬다(언어재활사 3차 채점 4번).
+    // 단계·문항 수·이유 줄은 같다. ㅅ가 빗금 밖(15dB 평탄)이거나 인공와우면 아무것도 바꾸지 않는다
     const first = todayPlan({ band: 3, minutes: 10, audiogram: STEEP }, [], NOW);
-    expect(bare(first)).toEqual(todayPlan({ band: 3, minutes: 10 }, [], NOW));
+    const none = todayPlan({ band: 3, minutes: 10 }, [], NOW);
+    expect(first.heldBack).toEqual([['사', '다'], ['마', '사', '다']]);
+    expect(first.step.sets).toEqual([['마', '바'], ['나', '다']]);
+    expect(first.step.focus).toBe('ㅁ·ㄷ');
+    expect(bare({ ...first, step: none.step, heldBack: [] })).toEqual(none);
+    expect(bare(todayPlan({ band: 3, minutes: 10, audiogram: ag([15, 15, 15, 15, 15, 15, 15, 15]) }, [], NOW))).toEqual(none);
+    expect(bare(todayPlan({ band: 3, minutes: 10, audiogram: STEEP, device: 'ci-both' }, [], NOW))).toEqual(none);
+  });
+
+  it('ㅅ 묶음은 그 단계의 다른 소리가 다 익숙해지면 돌아온다', () => {
+    const voices = ['f1', 'm1'] as const;
+    const known = (sets: string[][]) => sets.flatMap((set) => set.flatMap((answer) => Array.from({ length: 12 }, (_, k) => trial({ at: k, options: set, answer, picked: answer, voice: voices[k % 2]! }))));
+    const early = todayPlan({ band: 3, minutes: 10, audiogram: STEEP }, [log(known([['마', '바']]), 0, 'manner')], NOW);
+    expect(early.step.sets.some((s) => s.includes('사'))).toBe(false);
+    const late = todayPlan({ band: 3, minutes: 10, audiogram: STEEP }, [log(known([['마', '바'], ['나', '다']]), 0, 'manner')], NOW);
+    expect(late.step.id).toBe('manner');
+    expect(late.heldBack).toEqual([]);
+    expect(late.step.sets.some((s) => s.includes('사'))).toBe(true);
   });
 
   it('hands the deck the audiogram model only when there is a usable audiogram (none for a CI or no audiogram)', () => {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
 import { CaretDown, CaretRight } from '@phosphor-icons/react';
 import { m as motion } from 'motion/react';
@@ -6,15 +6,16 @@ import { useCalm } from '../components/ui/useCalm';
 import { josa, ro } from '../lib/josa';
 import { PHONEMES } from '../data/phonemes';
 import { profileStore, useProfile } from '../state/profile';
-import { focusIds, phonemeMastery, practiceActions, summarizeFor, targetPhoneme, usePractice, type Effort, type SessionLog } from '../state/practice';
+import { focusIds, phonemeMastery, practiceActions, usePractice, type Effort, type SessionLog } from '../state/practice';
 import { hasClip } from '../audio/clips';
 import { NOT_CARE } from '../listen/notice';
 import { unsureOf } from '../session/unsure';
 import { reviewCards } from '../session/review';
+import { LADDER, goalLine, masteryIn, nextGoal, stepMastery, summarizeStep } from '../session/plan';
+import { EffortScale } from '../components/ui/EffortScale';
 import { ListenLive, syllableFor } from './today/live';
 import css from './Done.module.css';
 
-const EFFORT = ['아주 편했어요', '편했어요', '보통이에요', '힘들었어요', '아주 힘들었어요'];
 const LABEL = new Map(PHONEMES.map((p) => [p.id, p.label]));
 /** 'ㅅ, ㅈ' or 'ㅅ, ㅈ 외 2개' — a short list for a sentence (no middle dots, decision 0015) */
 const list = (ids: string[]) => {
@@ -24,6 +25,14 @@ const list = (ids: string[]) => {
 /** A log title without its letter group: '첫소리 ㅅ · ㅈ · ㅊ 구별' (older logs) reads '첫소리 구별'; the letters are drawn big above. */
 const plainTitle = (t: string) =>
   t.replace(/\s*[ㄱ-ㅣ](?:\s*·\s*[ㄱ-ㅣ])+/g, '').replace(/\s*,\s*/g, ' ').replace(/\s+·\s+/g, ', ').replace(/\s{2,}/g, ' ').trim();
+/**
+ * 수업 이름은 지금 사다리 이름으로(같이 쓰는 이름 표): 예전 기록의 '첫소리 ㅅ · ㅈ · ㅊ 구별'도 학습 탭과 같은 '높은 소리 구별'로
+ * 읽힌다. 잡음 속 연습은 '잡음 속 '을 앞에 둔다. 사다리 밖 기록은 예전처럼 글자 묶음만 걷어 낸다.
+ */
+const stepTitle = (log: Pick<SessionLog, 'unit' | 'title'>) => {
+  const st = LADDER.find((x) => x.id === log.unit);
+  return st ? `${log.title.startsWith('잡음 속 ') ? '잡음 속 ' : ''}${st.title}` : plainTitle(log.title);
+};
 
 /** SNR on a fixed ruler, hard on the left: start = hollow dot, end = filled dot, the stretch between in ink. */
 const RULER = { lo: -10, hi: 25 } as const; // the engine's SNR range, so a dot is never clamped
@@ -46,7 +55,7 @@ function SnrRuler({ from, to, label }: { from: number; to: number; label: string
 
 /**
  * 연습 끝(결정 0015·0017·0020): 왼쪽 하늘색 무대에 오늘의 글자(새로 익숙해진 소리, 없으면 오늘 들은 글자)를 크게, 그 아래
- * 결과 한 문장. 오른쪽에 숫자 셋, 헷갈린 짝, 힘듦 다섯 칸, 확인(꽉 찬 보라 하나)과 소리 지도. PC는 두 칸으로 빈자리 없이.
+ * 결과 한 문장. 오른쪽에 숫자 셋, 헷갈린 짝, 다음 목표, 힘듦 다섯 칸, 확인(꽉 찬 보라 하나)과 소리 지도. PC는 두 칸으로 빈자리 없이.
  * 잡음 크기와 소리 지도는 한 줄로만 드러내고 자세한 값은 접기·소리 지도 화면에 둔다.
  */
 export function Done() {
@@ -55,26 +64,30 @@ export function Done() {
   const calm = useCalm();
   const minutesNow = useProfile((p) => p.minutes);
   const [shortened, setShortened] = useState(false);
+  const effortId = useId();
 
   const log: SessionLog | undefined = sessions.find((s) => s.id === loc.state?.logId) ?? [...sessions].sort((a, b) => b.endedAt - a.endedAt)[0];
   if (!log) return <Navigate to="/" replace />;
 
-  const contrast = log.focus;
-  const sum = summarizeFor(log, contrast);
-  const ids = focusIds(contrast);
-  // '모르겠어요'(session/unsure)는 기록(trials) 밖에 따로 있다. 고르지 못한 답이라 'N번 중'과 전체 문항에는 넣는다
+  // 본 연습 = 이 수업의 보기 묶음(session/plan summarizeStep). '모르겠어요'(session/unsure)도 고르지 못한 답이라 'N번 중'과
+  // 전체 문항에 이미 들어 있다(state/practice summarizeBy)
+  const sum = summarizeStep(log);
+  const ids = focusIds(log.focus);
   const unsure = unsureOf(log);
-  const unsureFocus = ids.size ? unsure.filter((u) => ids.has(targetPhoneme(u.answer, u.options) ?? '')).length : unsure.length;
-  const items = sum.items + unsure.length;
-  const focusItems = sum.focusItems + unsureFocus;
+  const items = sum.items;
+  const focusItems = sum.focusItems;
   const pct = items ? Math.round((sum.correctFirst / items) * 100) : 0;
-  // 제목은 오늘의 대비만 센다: 몸풀기·마무리 문항은 'N번 중'에 넣지 않는다
+  // 제목은 본 연습만 센다: 가볍게 시작·마무리 문항은 'N번 중'에 넣지 않는다
   const focusPct = focusItems ? Math.round((sum.focusCorrect / focusItems) * 100) : pct;
   const focusFirstOrder = (a: string, b: string) => Number(ids.has(b)) - Number(ids.has(a));
   const minutes = Math.max(1, Math.round((log.endedAt - log.startedAt) / 60_000));
-  // the map before and after this session: what actually changed
-  const before = phonemeMastery(sessions.filter((s) => s.id !== log.id && s.endedAt <= log.endedAt));
-  const after = phonemeMastery(sessions.filter((s) => s.endedAt <= log.endedAt));
+  // the map before and after this session: what actually changed. 사다리 수업이면 그 수업의 소리만(소리 + 수업 단위,
+  // 언어재활사 3차 채점 3번): 다른 수업에서 어려운 ㅅ가 이 수업의 ㅅ를 '돌아갔어요'로 만들지 않게
+  const ladder = LADDER.some((x) => x.id === log.unit);
+  const masteryOf = (xs: SessionLog[]) => (ladder ? masteryIn(log.unit, stepMastery(xs)) : phonemeMastery(xs));
+  const before = masteryOf(sessions.filter((s) => s.id !== log.id && s.endedAt <= log.endedAt));
+  const after = masteryOf(sessions.filter((s) => s.endedAt <= log.endedAt));
+  const goal = nextGoal(sessions, log);
   const onFocus = (xs: string[]) => (ids.size ? xs.filter((id) => ids.has(id)) : xs);
   const nowFamiliar = onFocus(sum.phonemes.filter((id) => after[id]?.state === 'familiar' && before[id]?.state !== 'familiar').sort(focusFirstOrder));
   // the letters of the day: the step's own sounds (not the warm-up's), at most four
@@ -136,19 +149,20 @@ export function Done() {
           <h1 className={css.title}>
             {cheer ? <>오늘 소리 <span className="num">{focusItems}</span>번 중 <span className="num">{sum.focusCorrect}</span>번 구별했어요</> : <>오늘은 조금 어려웠어요</>}
           </h1>
-          <p className={css.step}>{plainTitle(log.title)}, {when} <span className="num">{minutes}</span>분</p>
+          <p className={css.step}>{stepTitle(log)}, {when} <span className="num">{minutes}</span>분</p>
           {noiseLine && <p className={css.result}>{noiseLine}</p>}
           {!cheer && <p className={css.result}>어려운 날의 기록도 내 소리 지도를 채워요.</p>}
-          {unsure.length > 0 && <p className={css.result}>‘모르겠어요’ <span className="num">{unsure.length}</span>번은 틀린 답이 아니라 들어 본 소리로 남겼어요.</p>}
+          {unsure.length > 0 && <p className={css.result}>‘모르겠어요’ <span className="num">{unsure.length}</span>번은 헷갈린 짝에 넣지 않고, 다시 들을 소리로 남겼어요.</p>}
           <p className={css.notice}>{NOT_CARE}</p>
         </motion.header>
 
         {/* 오른쪽: 숫자 셋 → 헷갈린 짝 → 힘듦 다섯 칸 → 확인과 소리 지도 */}
         <div className={css.body}>
           <motion.dl className={css.stats} {...rise(0.12)}>
-            {/* 제목의 'N번 중'은 오늘 소리만 센다. 여기는 몸풀기까지 전체라서 이름을 풀어 쓴다(전문가 채점: 9와 26이 무엇이 다른지 몰랐다) */}
-            <div><dt>몸풀기까지 전체</dt><dd className="num">{items}<small>문항</small></dd></div>
-            <div><dt>처음에 바로 맞힘</dt><dd className="num">{pct}<small>%</small></dd></div>
+            {/* 첫 칸은 제목의 'N번 중'과 같은 수(본 연습), 둘째 칸은 가볍게 시작·마무리까지 전체(UX 리서처 3차 채점 4번:
+                9와 26이 무엇이 다른지 몰랐다). 셋째는 놓친 소리를 소리만으로 다시 맞힌 수 */}
+            <div><dt>본 연습</dt><dd><span className="num">{focusItems}</span><small>문항 중</small> <span className="num">{sum.focusCorrect}</span></dd></div>
+            <div><dt>가볍게 시작·마무리까지</dt><dd><span className="num">{items}</span><small>문항</small></dd></div>
             <div><dt>소리만 듣고 다시 맞힘</dt><dd className="num">{sum.retestOk}<small>/{sum.retests}</small></dd></div>
           </motion.dl>
 
@@ -164,10 +178,18 @@ export function Done() {
             )}
           </motion.p>
 
+          {/* 다음 목표 한 줄(학습과학 3차 채점 4번): 이 수업에서 아직 익숙하지 않은 소리 하나와 남은 조건 */}
+          {goal && (
+            <motion.p className={css.goal} {...rise(0.2)}>
+              <b className={css.goalJamo} aria-hidden>{goal.jamo}</b>
+              <span><span className="visually-hidden">다음 목표: </span>{goalLine(goal)}</span>
+            </motion.p>
+          )}
+
           {(wobbled.length > 0 || dropped.length > 0) && (
             <motion.p className={css.hold} {...rise(0.22)}>
               {wobbled.length > 0 && <>{list(wobbled)}{josa(list(wobbled), '은', '는')} 오늘 조금 흔들렸어요. ‘익숙해요’로 남고, 다음 연습에서 다시 기준을 넘으면 그대로 이어져요. </>}
-              {dropped.length > 0 && <>{list(dropped)}{josa(list(dropped), '은', '는')} 두 번 연달아 기준 아래라 ‘연습 중’으로 돌아갔어요. 쌓은 기록은 그대로예요.</>}
+              {dropped.length > 0 && <>{list(dropped)}{josa(list(dropped), '은', '는')} 이 수업에서 두 번 연달아 기준 아래라 ‘연습 중’으로 돌아갔어요. 쌓은 기록은 그대로예요.</>}
             </motion.p>
           )}
 
@@ -181,19 +203,10 @@ export function Done() {
             </motion.details>
           )}
 
-          <motion.fieldset className={css.effort} {...rise(0.3)}>
-            <legend>오늘 연습, 얼마나 힘들었나요?</legend>
-            <div className={css.faces}>
-              {EFFORT.map((label, i) => (
-                <label key={label} data-at={log.effort === i + 1 || undefined} data-dim={(log.effort !== null && log.effort !== i + 1) || undefined}>
-                  <input type="radio" name="effort" value={i + 1} checked={log.effort === i + 1} onChange={() => practiceActions.setEffort(log.id, (i + 1) as Effort)} className="visually-hidden" aria-label={label} />
-                  <span className={css.dot} aria-hidden />
-                </label>
-              ))}
-            </div>
-            <p className={css.faceName} aria-hidden>
-              {log.effort === null ? <><span>{EFFORT[0]}</span><span>{EFFORT[4]}</span></> : <b>{EFFORT[log.effort - 1]}</b>}
-            </p>
+          {/* 힘듦: 앱 어디서나 같은 척도 부품(숫자 1~5, 양 끝 '편해요'·'힘들어요', UX 리서처 3차 채점 4번) */}
+          <motion.section className={css.effort} aria-labelledby={effortId} {...rise(0.3)}>
+            <h2 id={effortId} className={css.effortQ}>오늘 연습, 얼마나 힘들었나요?</h2>
+            <EffortScale value={log.effort} onChange={(v) => practiceActions.setEffort(log.id, v as Effort)} labelledBy={effortId} on="page" />
             {log.effort !== null && log.effort >= 4 && (
               <div className={css.effortReply}>
                 <p>알려 줘서 고마워요. 힘든 날이 이어지면 하루 연습을 짧게 해도 괜찮아요.</p>
@@ -204,7 +217,7 @@ export function Done() {
               </div>
             )}
             {log.effort !== null && log.effort < 4 && <p className={css.effortReply}>기록해 두었어요. 연습 기록의 힘듦 흐름에 쌓여요.</p>}
-          </motion.fieldset>
+          </motion.section>
 
           <motion.div className={css.cta} {...rise(0.36)}>
             <NextReview sessions={sessions} />

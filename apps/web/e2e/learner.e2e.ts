@@ -83,11 +83,11 @@ test('done and home read the same practice log', async ({ page }) => {
   // one sentence for the result, the day's letters drawn big above it, the map one tap away
   await expect(page.locator('h1')).toHaveText(/^오늘 소리 12번 중 9번 구별했어요$/);
   await expect(page.getByRole('list', { name: /^(새로 익숙해진|오늘 들은) 소리 [ㅅㅈㅊ]/ })).toBeVisible();
-  await expect(page.getByText(/^첫소리 구별, /)).toBeVisible(); // an older log's dotted title is read without its letters
+  await expect(page.getByText(/^높은 소리 구별, /)).toBeVisible(); // an older log's title is read with today's ladder name
   await expect(page.getByText(/로 들린 적이/)).toBeVisible();
   await expect(page.getByRole('link', { name: '소리 지도에서 보기' })).toHaveAttribute('href', '/records/map');
   // effort is five bars; a hard day offers to shorten tomorrow, and home follows (critique r2 P2)
-  await page.getByRole('radio', { name: '힘들었어요', exact: true }).check({ force: true });
+  await page.getByRole('radio', { name: '4', exact: true }).click(); // 공용 힘듦 척도 1~5(양 끝 '편해요'·'힘들어요')
   await expect(page.getByText(/알려 줘서 고마워요/)).toBeVisible();
   await page.getByRole('button', { name: '내일부터 5분으로 줄이기' }).click();
   await expect(page.getByRole('status')).toContainText('바꿨어요');
@@ -101,7 +101,7 @@ test('done and home read the same practice log', async ({ page }) => {
   // 오늘 9분을 했고 목표가 5분으로 줄었으니, 시작 단추는 매듭을 짓고 '5분 더'를 권한다
   // 단추는 수업 이름 + '5분 더', 정말 5분만 연다(?min=5)
   await expect(page.getByRole('link', { name: /\S+ 5분 더 하기/ })).toHaveAttribute('href', '/session/today?min=5');
-  await expect(page.getByText(/섞인 복습/)).toBeVisible();
+  await expect(page.getByText(/다시 들을 짝/)).toBeVisible();
 });
 
 // the +15 dB start is a unit test (plan.test.ts); Home says it in words and keeps dB for the item screen (critique r2 P1-7)
@@ -110,7 +110,7 @@ test('band 4 practises the core in noise, described without dB on Home', async (
   await page.goto('/');
   const rec = page.locator('section[aria-labelledby="rec-title"]');
   // 3·4단계 새 학습자는 자음의 첫 자리 '방식 구별'부터(언어재활사 2차 채점 2026-12-09)
-  const title = rec.getByRole('heading', { level: 1, name: /^잡음 속 방식 구별$/ });
+  const title = rec.getByRole('heading', { level: 1, name: /^잡음 속 소리 내는 방식 구별$/ });
   // 잡음 설명은 '이렇게 맞췄어요'(본문 바로 아래)에 있다
   const what = page.getByText(/처음엔 또렷하게, 맞히면 잡음을 키워요/);
   await expect(title).toBeVisible();

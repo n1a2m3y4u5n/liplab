@@ -2,7 +2,7 @@ import { BAND_NAME, type Band } from '../../state/profile';
 import css from './BandLadder.module.css';
 
 /** One word each, for the narrow ruler (phones): '소리 / 알아차리 / 기' must never happen. */
-const SHORT: Record<Band, string> = { 0: '눈으로', 1: '알아차리기', 2: '구별', 3: '낱말', 4: '실생활' };
+const SHORT: Record<Band, string> = { 0: '눈으로', 1: '알아차리기', 2: '모음', 3: '자음', 4: '잡음 속' };
 
 /**
  * The starting band shown as a position on a ruler, not a progress bar: every step is equally
@@ -15,7 +15,7 @@ export function BandLadder({ band }: { band: Band | null }) {
       className={css.ladder}
       data-empty={band === null || undefined}
       role="img"
-      aria-label={band === null ? '연습 시작점: 아직 정하지 않았어요' : `연습 시작점: 5단계 중 ${band + 1}번째, ${BAND_NAME[band]}`}
+      aria-label={band === null ? '연습 시작점: 아직 정하지 않았어요' : `연습 시작점: 다섯 칸 중 ${band + 1}번째, ${BAND_NAME[band]}`}
     >
       <div className={css.rule} aria-hidden>
         {Array.from({ length: 17 }, (_, i) => (

@@ -3,6 +3,7 @@ import type { SessionLog, TrialLog } from '../state/practice';
 import { LADDER, NOISE_START_DB, PLACED_MIN, WARM_START, entryStep, snrTrack, todayPlan, warmSets } from './plan';
 import { buildDeck, deckSeed, ladderHearingPrior, refloor, voicesFor, widerSet } from './deck';
 import { phonemeMastery, targetPhoneme } from '../state/practice';
+import type { WithUnsure } from './unsure';
 
 const NOW = new Date(2026, 11, 9, 10).getTime();
 const trial = (o: Partial<TrialLog>): TrialLog => ({
@@ -41,10 +42,12 @@ describe('todayPlan', () => {
     expect(p.confusion).toEqual({ answer: '조', picked: '소', n: 2 });
     expect(p.why).toContain('‘조’를 ‘소’로');
   });
-  it('moves on once every sound of the step is familiar', () => {
+  it('moves on once every sound of the step is familiar, past the ㅗ/ㅜ side step (언어재활사 3차 채점 4번)', () => {
     const voices = ['f1', 'm1'] as const;
     const trials = LADDER[1]!.sets.flatMap((set) => set.flatMap((answer) => Array.from({ length: 12 }, (_, k) => trial({ at: k, options: set, answer, picked: answer, voice: voices[k % 2]! }))));
-    expect(todayPlan({ band: 2, minutes: 5 }, [log(trials)]).step.id).toBe('o-u');
+    expect(todayPlan({ band: 2, minutes: 5 }, [log(trials)]).step.id).toBe('manner');
+    // ㅗ/ㅜ는 곁가지: 학습 탭에서 고르면 그대로 한다
+    expect(todayPlan({ band: 2, minutes: 5 }, [log(trials)], NOW, 'o-u').step.id).toBe('o-u');
   });
   it('is not moved by lipreading practice (first listening session stays first, no review from lips misses)', () => {
     const lips = { ...log([trial({ answer: '조', picked: '소', correct: false }), trial({ answer: '조', picked: '소', correct: false })]), unit: 'lips:closed' };
@@ -106,9 +109,9 @@ describe('몸풀기·마무리: 이미 아는 것만', () => {
     }
   });
   it('그다음은 오늘 단계와 그 아래 가까운 단계에서 소리가 모두 익숙한 묶음만', () => {
-    // ㅏ·ㅣ·ㅜ familiar, ㅗ not yet: on ㅗ/ㅜ the warm-up is 큰 모음, never 소/수(언어재활사 2차 채점)
+    // ㅏ·ㅣ·ㅜ familiar, ㅗ not yet: on ㅗ/ㅜ(학습 탭에서 고름) the warm-up is 큰 모음, never 소/수(언어재활사 2차 채점)
     const hist = [log(knownTrials(LADDER[1]!.sets))];
-    const p = todayPlan({ band: 2, minutes: 10 }, hist);
+    const p = todayPlan({ band: 2, minutes: 10 }, hist, NOW, 'o-u');
     expect(p.step.id).toBe('o-u');
     const m = phonemeMastery(hist);
     for (const set of p.warm!) for (const a of set) expect(m[targetPhoneme(a, set)!]?.state).toBe('familiar');
@@ -264,5 +267,20 @@ describe('learner model in the core (listen/learner)', () => {
     expect(buildDeck(plan, [known], 77)).toEqual(buildDeck(plan, [known], 77, { model: true }));
     expect(buildDeck(plan, [known], 77).some((d) => d.p !== undefined)).toBe(true);
     expect(buildDeck(plan, [known], 77, { model: false }).some((d) => d.p !== undefined)).toBe(false);
+  });
+});
+
+// 언어재활사 3차 채점 1번: '모르겠어요'는 보기 수 분의 1(찍기 기댓값)로 익숙해짐에 든다. 나머지 시험은 plan.fix4.test.ts
+describe("'모르겠어요'와 익숙해짐", () => {
+  it('확실할 때만 골라 90%, 나머지는 모르겠어요 → 익숙해요 안 붙음', () => {
+    const picked = Array.from({ length: 10 }, (_, k) => trial({ at: NOW + k * 2, options: ['사', '자'], answer: '사', picked: k === 0 ? '자' : '사', correct: k !== 0, voice: k % 2 ? 'm1' : 'f1' }));
+    const unsure = Array.from({ length: 10 }, (_, k) => ({ at: NOW + k * 2 + 1, answer: '사', options: ['사', '자'], voice: (k % 2 ? 'm1' : 'f1') as 'm1' | 'f1', contrast: 'ㅅ·ㅈ·ㅊ' }));
+    // 고른 답만 세면 10번 중 9번(90%)이라 익숙해요가 붙는다
+    expect(phonemeMastery([log(picked)]).s!.state).toBe('familiar');
+    const withUnsure: WithUnsure = { ...log(picked), unsure };
+    const m = phonemeMastery([withUnsure]).s!;
+    expect(m.trials).toBe(20);
+    expect(m.acc).toBeLessThan(0.85);
+    expect(m.state).toBe('practicing');
   });
 });

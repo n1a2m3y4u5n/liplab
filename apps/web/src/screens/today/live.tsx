@@ -123,10 +123,13 @@ export function ListenLive({ sylls, size = 'md', marks = false }: { sylls: strin
       </div>
       {!small && (
         <div className={css.listenFoot}>
-          <span className={css.legend} aria-label="소리 모양 색: 보라는 높은 소리, 노랑은 중간 소리, 주황은 낮은 소리">
-            <i data-b="high" aria-hidden />높은
-            <i data-b="mid" aria-hidden />중간
-            <i data-b="low" aria-hidden />낮은 소리
+          {/* 역할 없는 span의 aria-label은 읽히지 않는다(접근성 3차 채점, ARIA 1.2): 뜻은 숨은 글로, 보이는 범례는 숨긴다.
+              항목마다 줄바꿈 없이, 좁으면 항목 단위로 다음 줄로(글자 200%) */}
+          <span className={css.legend}>
+            <span className="visually-hidden">소리 모양 색: 보라는 높은 소리, 노랑은 중간 소리, 주황은 낮은 소리</span>
+            <span className={css.legendItem} aria-hidden><i data-b="high" />높은</span>
+            <span className={css.legendItem} aria-hidden><i data-b="mid" />중간</span>
+            <span className={css.legendItem} aria-hidden><i data-b="low" />낮은 소리</span>
           </span>
           <span>기계 생성 음성</span>
         </div>

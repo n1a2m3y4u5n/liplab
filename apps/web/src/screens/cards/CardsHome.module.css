@@ -4,7 +4,7 @@
   min-height: 100%;
   padding: calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 120px);
 }
-.title { font-size: 2rem; font-weight: var(--fw-heavy); line-height: 1.2; letter-spacing: -0.04em; }
+.title { margin-top: 4px; font-size: 2rem; font-weight: var(--fw-heavy); line-height: 1.2; letter-spacing: -0.04em; } /* 네 탭 h1 같은 줄(오늘·학습·나와 4px 차이) */
 
 .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 16px; max-width: 1120px; }
 .col { display: grid; gap: 32px; align-content: start; min-width: 0; }
@@ -14,7 +14,7 @@
 
 /* ── 보여 줄 말 판: 옅은 보라 면, 큰 글 ─────────────────── */
 .say {
-  position: relative; display: grid; gap: 6px; padding: 18px 20px 16px; border-radius: 32px; background: #efeef4;
+  position: relative; display: grid; gap: 6px; padding: 18px 20px 16px; border-radius: 32px; background: var(--tile-lilac);
   transition: box-shadow var(--dur-quick) var(--ease-out);
 }
 .say:focus-within { box-shadow: 0 0 0 3px var(--action); }
@@ -112,7 +112,7 @@
 }
 .tool[data-tone='peach'] { background: var(--tile-peach); }
 .tool[data-tone='mint'] { background: var(--tile-mint); }
-.tool[data-tone='lilac'] { background: #efeef4; }
+.tool[data-tone='lilac'] { background: var(--tile-lilac); }
 @media (hover: hover) { .tool:hover { box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ink) 12%, transparent); } }
 .tool:active { transform: scale(0.98); }
 .toolName { font-size: 1.125rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
@@ -120,7 +120,7 @@
 /* 마주 보고 글로: 위 반은 뒤집힌 상대 쪽, 아래 반은 내 쪽 */
 .across { display: grid; grid-template-rows: 1fr 1fr; gap: 4px; align-self: stretch; min-height: 92px; padding: 6px; border-radius: 18px; background: var(--surface); }
 .across span { display: grid; align-items: center; padding: 6px 12px; border-radius: 13px; font-size: 1rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; line-height: 1.25; }
-.across [data-them] { transform: rotate(180deg); background: #efeef4; }
+.across [data-them] { transform: rotate(180deg); background: var(--tile-lilac); }
 .across [data-me] { background: var(--paper-2); }
 
 /* 자리 고르기: 견줄 자리 셋(의자와 자리 이름). 잰 결과는 화면 안에서만 */

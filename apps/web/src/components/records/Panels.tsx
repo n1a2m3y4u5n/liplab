@@ -49,7 +49,7 @@ export function SessionList({ rec, initial = 5 }: { rec: Records; initial?: numb
     <section className={css.block} aria-labelledby="ses-h">
       <div className={css.blockHead}>
         <h2 id="ses-h">최근 연습</h2>
-        <span>첫 시도에 맞힌 비율</span>
+        <span>처음에 바로 맞힘</span>
       </div>
       <Rows framed={false} label="연습 기록, 최근 것부터">
         {shown.map((r) => (
@@ -75,7 +75,7 @@ export function SessionList({ rec, initial = 5 }: { rec: Records; initial?: numb
 function needs(s: PhonemeStat): string {
   if (s.n < MASTERY_RULE.minItems) return `${MASTERY_RULE.minItems - s.n}번 더 들어 보면 돼요`;
   if (s.talkers.length < MASTERY_RULE.minTalkers) return `다른 목소리로 ${MASTERY_RULE.minTalkers - s.talkers.length}명 더 들어 보면 돼요`;
-  if (s.est < MASTERY_RULE.threshold) return '몇 번 더 첫 시도에 맞히면 돼요';
+  if (s.est < MASTERY_RULE.threshold) return '몇 번 더 처음에 바로 맞히면 돼요';
   return '힌트 없이 소리만으로 한 번 더 들어 보면 돼요';
 }
 
@@ -96,7 +96,7 @@ export function FamiliarView({ rec, limit = 8 }: { rec: Records; limit?: number 
         ? <>지금까지 <span className="num">{fam.length}</span>개가 익숙해졌어요. 가장 최근은 {latest}{josa(latest!, '이에요', '예요')}.</>
         : '아직 익숙해진 소리는 없어요. 여러 목소리로 충분히 들으면 날짜와 함께 올라와요.'}
       note={fam.length > limit ? <>그 밖에 {fam.length - limit}개 더 있어요. <Link to="/records/map">소리 지도에서 모두 보기</Link></> : undefined}
-      more={<>익숙해요 기준: 최근 첫 시도 정답 {pct(MASTERY_RULE.threshold)}% 이상, {MASTERY_RULE.minItems}번 이상, 목소리 {MASTERY_RULE.minTalkers}명 이상. 최근 기록에 더 무게를 둬요.</>}
+      more={<>익숙해요 기준: 최근에 처음에 바로 맞힘 {pct(MASTERY_RULE.threshold)}% 이상, {MASTERY_RULE.minItems}번 이상, 목소리 {MASTERY_RULE.minTalkers}명 이상. 최근 기록에 더 무게를 둬요.</>}
     >
       {fam.length > 0 && (
         <ol className={css.mst} aria-label="익숙해진 소리, 최근 것부터">
@@ -211,8 +211,8 @@ export function LifeView({ rec }: { rec: Records }) {
       note={inRange.length ? <><b>나란히 놓기만 해요.</b> 둘이 같이 움직여도 연습 때문이라고 단정하지 않아요.</> : outside ? `이 기간 밖의 체크 ${outside}번은 여기 없어요.` : undefined}
     >
       <div className={css.life} style={{ ['--n' as string]: weeks.length }}>
-        <span className={css.lifeCap} aria-hidden>듣기 연습, 첫 시도에 맞힌 만큼</span>
-        <ol className={css.lifeLane} aria-label="주별 듣기 연습 첫 시도 정답">
+        <span className={css.lifeCap} aria-hidden>듣기 연습, 처음에 바로 맞힌 만큼</span>
+        <ol className={css.lifeLane} aria-label="주별 듣기 연습, 처음에 바로 맞힘">
           {weeks.map((w) => {
             const p = pctOf(w.k, w.n);
             return (

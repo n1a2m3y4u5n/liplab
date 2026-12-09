@@ -94,7 +94,8 @@ test('a seeded three-week history shows the same numbers on Records as on Home',
   const ledger = page.locator('dl[aria-label="지금까지 연습"]');
   await expect(ledger).toContainText(`연습한 날${byDay.size}일`);
   await expect(ledger).toContainText(`연습 시간${minutes}분`);
-  await expect(ledger).toContainText(`첫 시도 정답${Math.round((first.filter((t) => t.correct).length / first.length) * 100)}%`);
+  // 대표 숫자는 익숙한 짝·보기 수, 처음에 바로 맞힌 비율은 그 아래 한 줄(언어재활사·시니어 3차 채점)
+  await expect(page.getByText(`처음에 바로 맞힘 ${Math.round((first.filter((t) => t.correct).length / first.length) * 100)}%, 80% 안팎이면 알맞아요`)).toBeVisible();
 
   // the confused pairs come from the listening log, on the sound map
   await page.goto('/records/map');

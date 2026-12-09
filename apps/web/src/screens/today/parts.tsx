@@ -10,6 +10,7 @@ import { homeworkFor, refreshHomework, showOnHome, useHomework } from '../../sta
 import { listeningOnly, phonemeMastery, usePractice, type SessionLog, type WeekDay } from '../../state/practice';
 import { hearingLine, useProfile } from '../../state/profile';
 import { SITUATIONS, dueInfo, lastFor, suggestedSituation, useRealLife } from '../../state/reallife';
+import type { NextReview } from './data';
 import css from './parts.module.css';
 
 /**
@@ -95,7 +96,7 @@ function hearingLineText(note: string): string {
  * 실제 값의 그림 하나와 한 줄로. 지난 연습에서 찾은 것(또는 시작), 청력도 맞춤, 잡음 크기, 섞인 복습.
  * 계획의 이유 한 줄은 제목 아래에 이미 있으니, 여기서는 그림이 말을 더하는 것만(헷갈린 짝의 횟수, 청력도, 잡음, 복습).
  */
-function listenReasons(plan: Plan, line: ReturnType<typeof hearingLine>): Reason[] {
+function listenReasons(plan: Plan, line: ReturnType<typeof hearingLine>, tomorrow: NextReview | null): Reason[] {
   const rows: Reason[] = [];
   const c = plan.confusion;
   // 제목 아래 이유 한 줄이 이미 그 짝을 말하면 겹쳐 쓰지 않는다(페르소나 점검 2026-12-09)
@@ -123,15 +124,19 @@ function listenReasons(plan: Plan, line: ReturnType<typeof hearingLine>): Reason
   }
   if (plan.counts.review > 0) {
     const n = plan.reviewPairs.length || plan.counts.review;
+    // 짝 이름은 앱 전체에서 '다시 들을 짝' 하나(리서처 3차 채점). 날짜에는 뜻을 붙인다: '내일 3짝 다시 나와요'(학습과학 3차 채점)
+    const next = tomorrow && tomorrow.gap >= 1 ? tomorrow : null;
     rows.push({
-      key: 'review', tone: 'lilac', name: '섞인 복습',
+      key: 'review', tone: 'lilac', name: '다시 들을 짝',
       fig: (
         <span className={css.reviewFig} aria-hidden>
           <span className={css.figBig}><span className="num">{n}</span><small>짝</small></span>
           <span className={css.pairChips}>{plan.reviewPairs.slice(0, 3).map((p) => <span key={p.join('/')}>{p.join('/')}</span>)}</span>
         </span>
       ),
-      line: <>헷갈린 짝을 <span className="num">{plan.counts.review}</span>문제 섞어요</>,
+      line: next
+        ? <>오늘 <span className="num">{plan.counts.review}</span>문제 섞고, {next.when} <span className="num">{next.n}</span>짝 다시 나와요</>
+        : <>오늘 <span className="num">{plan.counts.review}</span>문제 섞어요</>,
     });
   }
   return rows;
@@ -142,9 +147,9 @@ function listenReasons(plan: Plan, line: ReturnType<typeof hearingLine>): Reason
  * (헷갈린 짝·내 청력도·잡음 막대·복습 짝), 아래 결정 한 줄. PC는 두 칸 아래 전체 폭에 가로로 나란히, 휴대폰은 한 줄씩.
  * 청력도 맞춤이 있으면 '청력검사가 아니에요' 고지를 타일 아래 한 줄로 둔다.
  */
-export function Reasons({ plan }: { plan: Plan }) {
+export function Reasons({ plan, tomorrow = null }: { plan: Plan; tomorrow?: NextReview | null }) {
   const audiogram = useProfile((p) => p.audiogram);
-  const rows = listenReasons(plan, hearingLine(audiogram));
+  const rows = listenReasons(plan, hearingLine(audiogram), tomorrow);
   if (!rows.length) return null;
   const aided = plan.hearing?.note.includes('보청기') ?? false;
   return (

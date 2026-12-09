@@ -13,6 +13,7 @@ import { ArrowClockwise, ArrowRight, Ear, Play, Question, SpeakerHigh, X } from 
 import { Segmented } from '../components/ui/Segmented';
 import { NOT_CARE } from '../listen/notice';
 import { sessionPrefs } from '../session/prefs';
+import { pauseSignal } from '../session/pause';
 import type { WithUnsure } from '../session/unsure';
 import { Waveform } from '../components/Waveform';
 import { audioContext, envelope, haptic, load, play, unlock, type Playback } from '../audio/engine';
@@ -67,6 +68,10 @@ const jamoBand = (jamo: string, fallback: Band): Band => {
   const hz = HZ_BY_LABEL.get(jamo);
   return hz ? bandOf(hz) : fallback;
 };
+
+/** 보기마다 서로 다른 소리(자모), 음절 수 차이는 뺀다 */
+const optionsJamo = (options: string[]) =>
+  [...new Set(options.map((o) => contrastPoint(o, options)).filter((p) => p && p.pos !== '음절 수').map((p) => p!.jamo))];
 
 /** The masker for noisy items: speech-shaped noise generated on the device (no file to ship or fetch). */
 function useNoise(on: boolean) {
@@ -195,6 +200,10 @@ function SessionRun() {
   const [rate, setRate] = useState<1 | 0.8>(1);
   // 잡음 끄기(이번 연습만): 적응형 잡음 추적과 부딪히지 않게, 끈 동안은 조용히 들려주고 잡음 단계를 움직이지 않는다
   const [quietOnly, setQuietOnly] = useState(false);
+  // 쉬어 가기 신호(session/pause, 학습과학 3차 채점 8번): 'ask' 묻는 중, 'on' 보고도 이어 함. 한 연습에 한 번만 묻는다.
+  // 이어 한 때(pausedAt) 뒤의 오답은 학습자 모델이 절반만 믿는다(session/unsure, listen/learner TIRED_WEIGHT)
+  const [pause, setPause] = useState<'none' | 'ask' | 'on'>('none');
+  const pausedAt = useRef<number | null>(null);
   const numberKeys = sessionPrefs.use((p) => p.numberKeys);
   const playRef = useRef<HTMLButtonElement>(null);
   const [pb, setPb] = useState<Playback | null>(null);
@@ -208,6 +217,10 @@ function SessionRun() {
   const sheetRef = useRef<HTMLElement>(null);
 
   const item = s.item;
+  // 쉬어 가는 짝의 복습 문항: 보기가 모두 쉬어 가는 묶음 안에 있다
+  const restingNow = !!item && item.seg === 'review' && !item.retest && (plan.resting ?? []).some((r) => item.options.every((o) => r.set.includes(o)));
+  const setHinted = s.setHinted;
+  useEffect(() => { if (restingNow) setHinted(true); }, [item?.key, restingNow, setHinted]);
   const quiet = useClip(item?.answer, item?.voice);
   const noiseBuf = useNoise(!!plan.noise);
   // noise level: the engine's weighted up-down, carried through the session from the plan's start point
@@ -248,9 +261,13 @@ function SessionRun() {
       page.style.removeProperty('--sheet-h');
     };
   }, [answeredNow, item?.key]);
-  useEffect(() => {
-    if (!s.done) return;
-    // the finished session goes into the local practice log first; Done reads it back by id (survives reload)
+  /**
+   * 지금까지 한 것을 연습 기록에 남긴다: 끝까지 했을 때, '여기서 끝내기', 닫기(×의 '지금까지 한 건 저장돼요'가 참이
+   * 되게). `partial`이면 고른 답이 하나도 없을 때 남기지 않는다(서버 기록은 고른 답이 하나 이상이어야 받는다).
+   */
+  const save = useCallback((partial: boolean): string | null => {
+    if (partial && !s.outcomes.some((o) => !o.unsure)) return null;
+    // the session goes into the local practice log first; Done reads it back by id (survives reload)
     const id = `s${s.startedAt.toString(36)}`;
     const entry: WithUnsure = {
       id,
@@ -263,10 +280,30 @@ function SessionRun() {
       trials: s.outcomes.filter((o) => !o.unsure).map((o) => ({ at: o.at, contrast: o.contrast, options: o.options, answer: o.answer, picked: o.picked, correct: o.picked === o.answer, retest: o.retest, hinted: o.hinted, ms: Math.round(o.ms), voice: o.voice, ...(o.snr !== undefined ? { snr: o.snr } : {}) })),
       // '모르겠어요'는 오답과 따로, 이 기기에만 남긴다(session/unsure)
       unsure: s.outcomes.filter((o) => o.unsure).map((o) => ({ at: o.at, answer: o.answer, options: o.options, voice: o.voice, contrast: o.contrast, ...(o.snr !== undefined ? { snr: o.snr } : {}) })),
+      ...(pausedAt.current !== null ? { pausedAt: pausedAt.current } : {}),
     };
     practiceActions.record(entry);
+    return id;
+  }, [s.outcomes, s.startedAt, plan]);
+  useEffect(() => {
+    if (!s.done) return;
+    const id = save(false)!;
     nav('/session/today/done', { state: { logId: id }, viewTransition: true, replace: true });
-  }, [s.done, nav, s.outcomes, s.startedAt, plan]);
+  }, [s.done, nav, save]);
+  const endHere = useCallback(() => {
+    const id = save(true);
+    if (id) nav('/session/today/done', { state: { logId: id }, viewTransition: true, replace: true });
+    else nav('/', { viewTransition: true });
+  }, [save, nav]);
+  // 최근 문항이 앞보다 크게 떨어지고 느려지면 한 번 묻는다(답한 뒤 '다음'을 누르면 질문 위에 뜬다)
+  useEffect(() => {
+    if (pause === 'none' && pauseSignal(s.outcomes)) setPause('ask');
+  }, [s.outcomes, pause]);
+  const keepGoing = useCallback(() => {
+    pausedAt.current ??= Date.now();
+    setPause('on');
+    playRef.current?.focus({ preventScroll: true });
+  }, []);
 
   const playTarget = useCallback(async () => {
     if (!clip) return;
@@ -296,16 +333,23 @@ function SessionRun() {
     setCmp((c) => ({ ...c, on: null }));
   }, [quiet, pickedClip]);
 
-  /** `opt` null = '모르겠어요'. 잡음 단계는 고른 답만 움직인다(모르겠어요는 잡음 추적에 넣지 않는다) */
+  /**
+   * `opt` null = '모르겠어요'. 잡음 단계는 모르겠어요도 못 맞힘으로 움직인다: 어려운 잡음에서 모르겠어요만 누르면 잡음이
+   * 그대로였다(언어재활사 3차 채점 1번). 쉬어 가기를 묻는 중에 답하면 이어 하는 것으로 읽는다.
+   */
   const choose = useCallback((opt: string | null) => {
     if (s.phase !== 'ready') return;
     if (plays === 0) return;
     stopRef.current();
     const snr = noisyNow && mixed ? mixed.snr : undefined;
     s.answer(opt, snr);
-    if (opt !== null && snr !== undefined && !item?.retest && snrRef.current) snrRef.current = weightedSnr(snrRef.current, opt === item?.answer ? 1 : 0);
+    if (snr !== undefined && !item?.retest && snrRef.current) snrRef.current = weightedSnr(snrRef.current, opt !== null && opt === item?.answer ? 1 : 0);
+    if (pause === 'ask') {
+      pausedAt.current ??= Date.now();
+      setPause('on');
+    }
     haptic(opt === item?.answer ? 'success' : 'retry');
-  }, [s, plays, item, noisyNow, mixed]);
+  }, [s, plays, item, noisyNow, mixed, pause]);
 
   // keyboard: space = play, 1..n = choose, enter = next
   useEffect(() => {
@@ -339,6 +383,8 @@ function SessionRun() {
   const optionJamo = [...new Set(item.options.map((o) => contrastPoint(o, item.options)).filter((p) => p && p.pos !== '음절 수').map((p) => p!.jamo).filter((j) => HZ_BY_LABEL.has(j)))];
 
   // the two sounds of a miss on the low-to-high strip: on a phone the strip lives only here (critique 2026-12-09)
+  // 쉬어 가는 짝 힌트에 보일 글자: 보기마다 다른 소리
+  const restJamo = restingNow ? optionsJamo(item.options) : [];
   const missJamo = [target, pickedJamo].filter((j, i, a) => j && HZ_BY_LABEL.has(j) && a.indexOf(j) === i);
   const answered = answeredNow;
   const unsureNow = s.phase === 'answered-unsure';
@@ -350,7 +396,8 @@ function SessionRun() {
   return (
     <div ref={pageRef} className={css.page} data-sheet={answered || undefined} data-keys={numberKeys ? undefined : 'off'}>
       <header className={css.top}>
-        <Link to="/" className={css.close} aria-label="연습 그만하기 (지금까지 한 건 저장돼요)"><X size={24} weight="bold" /></Link>
+        {/* 닫아도 지금까지 고른 답은 기록에 남는다(단원·독화 연습과 같다). 이름의 '저장돼요'가 참이 되게 */}
+        <Link to="/" className={css.close} aria-label="연습 그만하기 (지금까지 한 건 저장돼요)" onClick={() => save(true)}><X size={24} weight="bold" /></Link>
         <Ticks deck={s.deck} index={s.index} />
         <span className={css.seg}>{SEGMENT_LABEL[item.seg]}</span>
         <AddedNote total={s.deck.length} text="놓친 소리가 조금 뒤에 소리만으로 다시 나와요" />
@@ -389,12 +436,12 @@ function SessionRun() {
                 <Waveform env={clip?.env ?? null} noise={noisyNow && clip === mixed ? mixed?.floor : null} playback={pb} band={band} height={84} label={noisyNow ? '지금 들은 소리의 모양. 빗금은 함께 깔린 잡음이에요' : '지금 들은 소리의 모양'} />
               </div>
             )}
-            {/* 빠르기는 독화 화면과 같은 고르기(회색 홈, 흰 칩). 잡음 단계(시작점 4)는 '조용하게만'으로 이번 연습만 끌 수 있다 */}
+            {/* 빠르기는 독화 화면과 같은 고르기(회색 홈, 흰 칩). 잡음 단계(시작점 4)는 '잡음 끄기'로 이번 연습만 끌 수 있다 */}
             <div className={css.controls}>
               <Segmented label="빠르기" value={rate} options={RATES} onChange={setRate} />
               {plan.noise && (
                 <button type="button" className={css.quietBtn} aria-pressed={quietOnly} onClick={() => setQuietOnly((q) => !q)}>
-                  조용하게만
+                  잡음 끄기
                 </button>
               )}
             </div>
@@ -402,11 +449,31 @@ function SessionRun() {
         </div>
 
         <div className={css.colAsk}>
+          {/* 쉬어 가기(session/pause): 최근 문항이 앞보다 크게 떨어지고 느려졌을 때 한 번만. 다음 문항이 뜬 자리에서 묻는다 */}
+          {pause === 'ask' && s.phase === 'ready' && (
+            <section className={css.rest} aria-live="polite" aria-label="쉬어 가기">
+              <p className={css.restLine}>잠깐 쉬어 갈까요? 여기서 끝내도 지금까지 한 것은 저장돼요.</p>
+              <div className={css.restActions}>
+                <button type="button" className={css.secondary} onClick={keepGoing}>이어 하기</button>
+                <button type="button" className={css.secondary} onClick={endHere}>여기서 끝내기</button>
+              </div>
+            </section>
+          )}
           <motion.div layout={lay ? 'position' : false} transition={layT} className={css.prompt}>
             {item.retest && <span className={css.badge}><ArrowClockwise size={16} weight="bold" aria-hidden />다시 들어 봐요, 소리만</span>}
             <p className={css.ask}>잘 듣고 고르세요</p>
             <h1>어느 소리였어요?</h1>
           </motion.div>
+          {/* 쉬어 가는 짝(session/plan restingSets)은 본 연습에서 빠지고, 섞인 복습에서만 입 모양 힌트를 켠 채로 나온다.
+              힌트를 본 답이라 익숙해짐 셈에는 절반만 든다(언어재활사 3차 채점 2번) */}
+          {restingNow && s.phase === 'ready' && (
+            <div className={css.restHint}>
+              <p className={css.restWhy}>‘{item.options.join('/')}’{josa(item.options.at(-1)!, '은', '는')} 지금 소리만으로 어려운 짝이라 입 모양과 함께 나와요.</p>
+              {restJamo.map((j) => (
+                <p key={j}><b className={css.jamo} data-band={jamoBand(j, band)}>{j}</b>{LIP_HINT[j] ?? '입 모양으로는 구별이 어려운 소리예요. 앞뒤 말과 소리로 알아요.'}</p>
+              ))}
+            </div>
+          )}
 
           <motion.section layout={lay ? 'position' : false} transition={layT} className={css.answers} aria-label="보기">
             <div className={css.options} data-n={item.options.length}>

@@ -39,7 +39,7 @@ test('home says why the audiogram moved a set to the front; the 학습 tab recom
   await seed(page, { audiogram: STEEP, device: 'ha-both', sessions: [session()] });
   await page.goto('/');
   const rec = page.locator('section[aria-labelledby="rec-title"]');
-  await expect(rec.getByRole('heading', { level: 1, name: '첫소리 구별' })).toBeVisible();
+  await expect(rec.getByRole('heading', { level: 1, name: '높은 소리 구별' })).toBeVisible();
   // the reason sits in '이렇게 맞췄어요' (본문 바로 아래, PC는 두 칸 아래 전체 폭), still a guess and not a hearing test
   await expect(page.getByRole('heading', { name: '내 청력도에 맞춤' })).toBeVisible();
   await expect(page.getByText(NOTE)).toBeVisible();
@@ -49,13 +49,13 @@ test('home says why the audiogram moved a set to the front; the 학습 tab recom
   // 예전 학습 탭 듣기 방의 청력도 한 줄은 듣기 길과 함께 없어졌다(결정 0018): 학습 탭은 같은 단계에 '추천'을 붙여 오늘 연습으로 보낸다
   await page.goto('/practice');
   await expect(page.getByRole('tab', { name: /^듣기/ })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('region', { name: '단계' }).getByRole('link', { name: /^첫소리 구별 .*추천$/ })).toHaveAttribute('href', '/session/today');
+  await expect(page.getByRole('region', { name: '단계' }).getByRole('link', { name: /^높은 소리 구별 .*추천$/ })).toHaveAttribute('href', '/session/today');
 });
 
 test('no audiogram or a cochlear implant: no note, same plan', async ({ page }) => {
   await seed(page, { audiogram: STEEP, device: 'ci-one', sessions: [session()] });
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: '첫소리 구별' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '높은 소리 구별' })).toBeVisible();
   await expect(page.getByText(/청력도로 보면/)).toHaveCount(0);
 });
 
@@ -63,5 +63,7 @@ test('the start screen explains the hatched area as a guess, not a hearing test'
   await seed(page, { audiogram: STEEP, device: 'none', sessions: [], onboarded: false });
   await page.goto('/start');
   await expect(page.getByText('들리기 어려울 수 있는 영역')).toBeVisible();
-  await expect(page.getByText(/입력한 청력도로 보면 .+처럼 높은 소리가 잘 안 들릴 수 있어요\. 앱의 예상이고, 청력검사가 아니에요\./)).toBeVisible();
+  // 청력 지도 아래 한 줄: 약해 보이는 소리 영역 + '앱의 예상 · 청력검사가 아니에요'(디자이너 3차 채점)
+  await expect(page.getByText('높은 소리가 약해 보여요')).toBeVisible();
+  await expect(page.getByText('앱의 예상 · 청력검사가 아니에요')).toBeVisible();
 });

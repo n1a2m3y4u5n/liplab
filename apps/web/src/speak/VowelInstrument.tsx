@@ -26,17 +26,17 @@ type Take = { id: number; target: Vowel; set: VoiceSet; auto: boolean; at: F12 &
 type Phase = 'idle' | 'hold' | 'done' | 'none';
 
 /** 칸의 실제 폭과 높이: 지도를 무대 크기 그대로 그린다 */
-function useBox<T extends HTMLElement>(initial = { w: 600, h: 320 }) {
-  const ref = useRef<T>(null);
+function useBox<T extends HTMLElement>(initial = { w: 320, h: 320 }) {
+  // 칸이 나중에 생겨도 재도록 콜백 ref(박자 그림과 같은 고침: 처음 600px이 남아 휴대폰에서 넘쳤다)
+  const [el, setEl] = useState<T | null>(null);
   const [box, setBox] = useState(initial);
   useEffect(() => {
-    const el = ref.current;
     if (!el) return;
     const ro = new ResizeObserver(([e]) => setBox({ w: Math.max(200, Math.round(e.contentRect.width)), h: Math.max(150, Math.round(e.contentRect.height)) }));
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
-  return [ref, box] as const;
+  }, [el]);
+  return [setEl, box] as const;
 }
 
 /**
