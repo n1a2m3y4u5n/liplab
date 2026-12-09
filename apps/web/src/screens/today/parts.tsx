@@ -23,8 +23,10 @@ const HomeHomework = lazy(async () => ({ default: (await import('../HomeHomework
 const startOfDay = (t: number) => new Date(t).setHours(0, 0, 0, 0);
 
 /** 첫 연습 뒤의 인사: 지금 어디쯤인지 사실만, 재촉 없이 */
-export function hello(sessions: SessionLog[], first: boolean): string {
+export function hello(sessions: SessionLog[], first: boolean, met = false): string {
   if (first) return '처음 오셨네요';
+  // 오늘 목표를 채운 날은 매듭부터(학습과학 3차 채점: '목표 채움' 옆에 '한 번 더 해요'는 끝없는 재촉으로 읽힌다)
+  if (met) return '오늘 목표를 채웠어요';
   const heard = listeningOnly(sessions);
   if (!heard.length) return '오늘도 반가워요';
   const last = Math.max(...heard.map((s) => s.startedAt));

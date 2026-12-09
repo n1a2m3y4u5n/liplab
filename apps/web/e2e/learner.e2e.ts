@@ -93,7 +93,8 @@ test('done and home read the same practice log', async ({ page }) => {
   await expect(page.getByRole('status')).toContainText('바꿨어요');
 
   await page.goto('/');
-  await expect(page.getByText('오늘 한 번 더 해요', { exact: true })).toBeVisible(); // practised 30 minutes ago: the greeting says so
+  // 30분 전에 9분을 했고 목표가 5분으로 줄었다: 인사는 매듭부터(학습과학 3차 채점)
+  await expect(page.getByText('오늘 목표를 채웠어요', { exact: true })).toBeVisible();
   // the days of this week are said once, in 이번 주 (no second pill in the header)
   await expect(page.getByText('목표 주 3일 중')).toContainText('1일');
   await expect(page.getByText(/^이번 주 \d+일$/)).toHaveCount(0);

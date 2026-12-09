@@ -20,7 +20,7 @@ import css from './Today.module.css';
  * "우선 A로 가보자".
  */
 export function Today() {
-  const { learn, name, now, order, week, todayMin, goalMin } = useConcept();
+  const { learn, name, now, order, week, todayMin, goalMin, met } = useConcept();
   const sessions = usePractice((s) => s.sessions);
   const wide = useMedia('(min-width: 1024px)');
   const calm = useCalm();
@@ -88,7 +88,7 @@ export function Today() {
         <section className={css.main} aria-labelledby="rec-title">
           <header className={css.top}>
             {atRec ? (
-              <p className={css.hello}>{name ? `${name}님, ` : ''}{hello(sessions, plan.first)}</p>
+              <p className={css.hello}>{name ? `${name}님, ` : ''}{hello(sessions, plan.first, met)}</p>
             ) : (
               <button
                 type="button"

@@ -78,7 +78,10 @@ export function itemVoices(it: Item, voicesOf: (t: string) => Voice[]): Voice[] 
 
 /** Items in this step (and topic) that can play: a recording, or a sound made on the device. */
 export function playable(unit: UnitId, step: StepId, voicesOf: (t: string) => Voice[], topic?: string | null): Item[] {
-  return itemsFor(unit, step).filter((it) => (!topic || it.topic === topic) && itemVoices(it, voicesOf).length > 0);
+  // 높낮이 문항은 짝 문장(같은 말의 질문·대답)도 들려야 견주기 판이 열린다. 짝 음원이 검수에서 빠졌으면 이 문항도 뺀다.
+  return itemsFor(unit, step).filter(
+    (it) => (!topic || it.topic === topic) && itemVoices(it, voicesOf).length > 0 && (it.kind !== 'pick' || !it.pair || voicesOf(it.pair).length > 0),
+  );
 }
 
 export function choiceFor(item: Item, r: () => number, canHear?: (w: string) => boolean): Choice {

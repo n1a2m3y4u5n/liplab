@@ -130,6 +130,15 @@
 
 /* ── finish ── */
 .cta { display: grid; gap: 6px; justify-items: center; }
+/* 다음 복습 예보: 옅은 보라 면 한 줄(누르면 복습 화면) */
+.next {
+  justify-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; margin-bottom: 4px;
+  padding: 0 16px; border-radius: 16px; background: var(--action-tint); color: var(--ink); text-decoration: none;
+  font-size: 1.0625rem; font-weight: var(--fw-semibold); word-break: keep-all;
+}
+.next b { font-weight: var(--fw-heavy); color: var(--action-ink); }
+.next svg { flex: none; color: var(--action-ink); }
+@media (hover: hover) { .next:hover { background: color-mix(in oklab, var(--action) 16%, var(--surface)); } }
 .go {
   display: flex; align-items: center; justify-content: center; width: 100%; height: 60px; border-radius: 20px;
   background: var(--action); color: var(--on-action); text-decoration: none; font-size: 1.125rem; font-weight: var(--fw-heavy);

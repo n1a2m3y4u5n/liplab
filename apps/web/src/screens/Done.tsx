@@ -10,6 +10,7 @@ import { focusIds, phonemeMastery, practiceActions, summarizeFor, targetPhoneme,
 import { hasClip } from '../audio/clips';
 import { NOT_CARE } from '../listen/notice';
 import { unsureOf } from '../session/unsure';
+import { reviewCards } from '../session/review';
 import { ListenLive, syllableFor } from './today/live';
 import css from './Done.module.css';
 
@@ -206,6 +207,7 @@ export function Done() {
           </motion.fieldset>
 
           <motion.div className={css.cta} {...rise(0.36)}>
+            <NextReview sessions={sessions} />
             <Link to="/" className={css.go} viewTransition>확인</Link>
             <Link to="/records/map" className={css.mapLink} viewTransition>
               소리 지도에서 보기 <CaretRight size={18} weight="bold" aria-hidden />
@@ -214,5 +216,31 @@ export function Done() {
         </div>
       </div>
     </main>
+  );
+}
+
+const DAY = 86_400_000;
+const dayStart = (t: number) => new Date(t).setHours(0, 0, 0, 0);
+
+/**
+ * 다음 복습 예보 한 줄(학습과학 3차 채점): '잊을 때쯤 다시 나온다'를 연습 직후에 바로 보인다.
+ * 가장 가까운 날 다시 나올 짝들을 세고, 첫 짝 이름 하나만 든다. 복습할 짝이 없으면 아무것도 두지 않는다.
+ */
+function NextReview({ sessions }: { sessions: SessionLog[] }) {
+  const now = Date.now();
+  const later = reviewCards(sessions).filter((c) => c.card.due > now).sort((a, b) => a.card.due - b.card.due);
+  if (!later.length) return null;
+  const day = dayStart(later[0]!.card.due);
+  const same = later.filter((c) => dayStart(c.card.due) === day);
+  const gap = Math.round((day - dayStart(now)) / DAY);
+  const when = gap <= 0 ? '오늘 조금 뒤' : gap === 1 ? '내일' : gap === 2 ? '모레' : `${gap}일 뒤`;
+  const [a, b] = same[0]!.pair;
+  return (
+    <Link to="/practice/review" className={css.next} viewTransition>
+      <span>
+        <b>{when}</b> ‘{a}/{b}’{same.length > 1 ? <> 등 <b className="num">{same.length}</b>짝이</> : '가'} 다시 나와요
+      </span>
+      <CaretRight size={18} weight="bold" aria-hidden />
+    </Link>
   );
 }
