@@ -73,7 +73,7 @@ export const skinUniforms = {
  * 혀·잇몸은 침 때문에 촉촉하지만 혀 돌기가 빛을 흩어서 넓고 약한 반사만 남는다. 깊은 곳은 검붉다.
  */
 export const mouthUniforms = {
-  mouthEnamelTint: { value: new THREE.Color(0.95, 0.87, 0.7) }, // 법랑질: 덜 하얗게, 상아색(회색으로 가면 틀니처럼 죽어 보인다)
+  mouthEnamelTint: { value: new THREE.Color(1.0, 0.9, 0.78) }, // 법랑질: 덜 하얗게, 따뜻한 상아색(회색이면 틀니 같고, 노랑이 짙으면 분홍 입술 옆에서 회녹색으로 보인다, 2026-12-09)
   mouthGumTint: { value: new THREE.Color(1.0, 0.96, 1.0) },
   mouthTongueTint: { value: new THREE.Color(1.1, 1.02, 1.12) }, // 그림의 갈색기를 분홍 쪽으로(더 하면 그늘에서 새빨갛다)
   mouthRough: { value: new THREE.Vector3(0.2, 0.42, 0.52) }, // 거칠기: 법랑질, 잇몸·입천장, 혀
@@ -84,7 +84,7 @@ export const mouthUniforms = {
   mouthWrap: { value: new THREE.Vector2(0.25, 0.1) }, // 빛 번짐(그림자 경계를 부드럽게): 살, 법랑질. 이에 크게 주면 둥근 면 명암이 사라져 납작한 상자가 된다
   // 이 사이·잇몸 경계 그늘: (둘레 반지름 UV, 이 가장자리 세기, 이 옆 잇몸 골 세기)와 이 가장자리 색(어둡고 누렇게)
   mouthGap: { value: new THREE.Vector3(0.009, 0.8, 0.5) },
-  mouthGapTint: { value: new THREE.Color(0.62, 0.56, 0.46) },
+  mouthGapTint: { value: new THREE.Color(0.64, 0.55, 0.47) },
   // 깊이 그늘: (안쪽 끝 m, 앞쪽 끝 m, 닫힘 밝기, 크게 벌림 밝기). 앞니 앞면 0, 얼굴 안쪽이 음수
   mouthShade: { value: new THREE.Vector4(-0.03, -0.003, 0.1, 0.42) }, // 더 어둡게 하면 ㄹ·ㄴ·ㄷ에서 들어 올린 혀가 안 보인다
   // 깊은 곳 채도 덜기: 화면 톤매핑(Neutral)이 어두운 색에서 가장 작은 채널을 빼서 입안이 새빨개진다. 어두울수록 이만큼 회색 쪽으로

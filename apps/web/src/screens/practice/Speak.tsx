@@ -168,7 +168,7 @@ function ResultLine({ id, ok, head, next }: { id: string | number; ok: boolean; 
   const reduce = useCalm();
   return (
     <motion.p
-      key={id} className={css.result} data-ok={ok || undefined} role="status"
+      key={id} className={css.result} data-ok={ok || undefined} /* 알림은 바깥 resultSlot(aria-live)이 맡는다: role="status"를 겹치면 두 번 읽혔다(접근성 채점 2026-12-09) */
       initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
     >
       <span className={css.resultIcon} aria-hidden>{ok ? <Check size={18} weight="bold" /> : <ArrowClockwise size={18} weight="bold" />}</span>
