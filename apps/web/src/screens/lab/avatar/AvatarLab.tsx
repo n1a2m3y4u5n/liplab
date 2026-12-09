@@ -94,6 +94,8 @@ export function AvatarLab() {
   useEffect(() => {
     const t = Number(sp.get('t'));
     if (t > 0) player.seek(t);
+    // dev: 입모양 사진 렌더 스크립트(scripts/render-lips.mjs)가 음절 시각으로 멈춰 찍는다. 배포 빌드에는 없다
+    if (import.meta.env.DEV) (window as unknown as { __avatarPlayer?: Player }).__avatarPlayer = player;
     return () => player.dispose();
     // first mount only
   }, [player]); // eslint-disable-line react-hooks/exhaustive-deps

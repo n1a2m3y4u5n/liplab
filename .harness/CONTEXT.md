@@ -35,4 +35,4 @@
 - 조사 결과: docs/00-discovery/*.md. 전략·설계: docs/01-strategy/*.md.
 
 - 2026-12-09 사용자 지시 "토큰에 제한을 두지 않을게 작업 계속해", 이어 "주간 한도 제한 폐지해": 한도 계산·표시·정지 조건을 모두 지웠다. 효율은 유지(가벼운 일은 Sonnet·낮은 effort).
-- 디자인 기준: 결정 0013(사장님이 처음 "괜찮네"라고 한 시안 /lab/pretty.html, 원본 _tools/design-v3). 규칙 문서가 아니라 시안을 직접 옮긴다.
+- 디자인 기준: 결정 0015 v4(탭 4개, 흰 바탕, 한 화면에 할 일 하나). 시안 _tools/design-v4(index.html 휴대폰, pc.html PC), 앱에 옮긴 뒤 사장님 "이번 디자인 괜찮네"(2026-12-09). 이미 옮긴 화면(Home·Session·Done·PracticeHome·CardsHome·MeHome)을 기준으로 삼는다. v3의 파스텔 판·3D 이모지·마스코트는 쓰지 않는다.
