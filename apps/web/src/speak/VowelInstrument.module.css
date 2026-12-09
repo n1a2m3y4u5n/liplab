@@ -1,26 +1,34 @@
-/* S4 모음 지도(결정 0017). 목표 범위만 보라(옅은 면), 내 표시는 먹색. 숫자 눈금 없이 축은 말로 읽는다. */
-.vowels { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-.vowel {
-  min-height: 56px; border: 0; border-radius: var(--r-control); background: var(--paper-2); color: var(--ink-2); cursor: pointer;
-  font: inherit; font-size: var(--t-section); font-weight: var(--fw-heavy);
-  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
-}
-.vowel[aria-checked='true'] { background: var(--action); color: var(--on-action); }
-.vowel:disabled { cursor: default; opacity: 0.6; }
-@media (hover: hover) { .vowel:not(:disabled):not([aria-checked='true']):hover { background: var(--action-tint); color: var(--action-ink); } }
-.mouth { font-size: var(--t-body); color: var(--ink-2); word-break: keep-all; text-wrap: pretty; }
-.mouth b { color: var(--ink); margin-right: 6px; font-weight: var(--fw-heavy); }
-.setLine { margin-top: 8px; font-size: var(--t-small); font-weight: var(--fw-medium); color: var(--ink-3); }
+/* S4 모음 지도(결정 0020): 살구색 무대를 지도가 채운다. 고른 모음의 범위는 흰 면에 보라 점선(S1 목표 띠와 같은 모양),
+   다른 모음은 옅은 흰 면. 내 소리는 보라 점. 숫자 눈금 없이 축은 말(15px 이상, ink-2 이상)로 읽는다. */
 
-.chart { min-width: 0; }
-.chart svg { display: block; overflow: visible; }
-.grid { stroke: var(--hairline); stroke-width: 1; }
-.axis { font-size: var(--t-small); font-weight: var(--fw-semibold); fill: var(--ink-2); }
-.region ellipse { fill: none; stroke: var(--hairline-strong); stroke-width: 1; stroke-dasharray: 3 3; }
-.region text { font-size: var(--t-row); font-weight: var(--fw-heavy); fill: var(--ink-3); }
-.region[data-on] ellipse { fill: color-mix(in oklab, var(--action) 14%, transparent); stroke: var(--action); stroke-dasharray: none; stroke-width: 1.5; }
-.region[data-on] text { fill: var(--action); }
-.frame { fill: var(--ink); opacity: 0.28; }
-.me { fill: var(--ink); stroke: var(--surface); stroke-width: 2.5; }
-.meLabel { font-size: var(--t-small); font-weight: var(--fw-bold); fill: var(--ink); }
-.toward { stroke: var(--ink-2); stroke-width: 1.25; stroke-dasharray: 4 4; }
+/* 모음 여섯 칸: 무대 위쪽 줄, 휴대폰은 한 줄을 같은 폭으로 */
+.vowels { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 599px) { .vowels { width: 100%; } }
+@media (min-width: 600px) { .vowels { grid-template-columns: repeat(6, 64px); } }
+/* 공통 .seg 단추보다 한 단계 구체적으로: 글자 하나를 크게 */
+.vowels .vowel { min-height: 52px; padding: 0; font-size: 1.5rem; line-height: 1; }
+@media (min-width: 1024px) { .vowels .vowel { min-height: 56px; font-size: 1.625rem; } }
+
+.map { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; min-width: 0; }
+.grid { stroke: rgb(255 255 255 / 0.85); stroke-width: 1.5; }
+.region ellipse { fill: rgb(255 255 255 / 0.5); }
+.region text { font-weight: var(--fw-heavy); fill: var(--ink-2); font-family: var(--font-sans, inherit); }
+.region[data-on] ellipse { fill: var(--surface); stroke: var(--action); stroke-width: 2.5; stroke-dasharray: 7 6; }
+.region[data-on] text { fill: var(--action-ink); }
+.frame { fill: color-mix(in oklab, var(--action) 38%, transparent); }
+.me { fill: var(--action); stroke: var(--surface); stroke-width: 3.5; }
+.meLabel { font-size: 1.0625rem; font-weight: var(--fw-heavy); fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.toward { stroke: var(--action); stroke-width: 2; stroke-dasharray: 4 5; stroke-linecap: round; }
+
+/* 축 말: 위 '입을 조금 벌림', 지도 안 왼쪽 아래 '입을 크게 벌림'(앞쪽·크게 벌린 모음은 없어 늘 비어 있는 자리),
+   지도 아래 줄 '혀가 앞으로 · 혀가 뒤로' */
+.axis { position: absolute; left: 10px; font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--ink-2); white-space: nowrap; pointer-events: none; }
+.axis[data-at='top'] { top: 4px; }
+.axis[data-at='bottom'] { bottom: 14px; }
+.axisRow {
+  display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px 0;
+  font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--ink-2); white-space: nowrap;
+}
+@media (min-width: 1024px) { .axis, .axisRow { font-size: 1rem; } }
+
+.setLine { color: var(--ink-2); }

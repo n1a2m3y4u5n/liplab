@@ -2,9 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, m as motion } from 'motion/react';
 import { ArrowClockwise, CaretDown, Check, Microphone, Stop } from '@phosphor-icons/react';
 import { detectPitch, useMic } from '../components/practice/useMic';
-import { useWidth } from '../components/charts/useWidth';
+import { radioKeys, rovingTab } from '../components/ui/radioKeys';
 import { EASE_OUT, useCalm } from '../components/ui/useCalm';
-import sub from '../components/practice/sub.module.css';
 import { REF, VOWELS, bark, feedback, formants, setForPitch, summarize, type F12, type Feedback, type VoiceSet, type Vowel } from './formants';
 import css from './instrument.module.css';
 import v from './VowelInstrument.module.css';
@@ -24,11 +23,26 @@ const SET_LABEL: Record<VoiceSet, string> = { m: '낮은 목소리', f: '높은 
 type Take = { id: number; target: Vowel; set: VoiceSet; auto: boolean; at: F12 & { n: number }; frames: F12[]; fb: Feedback };
 type Phase = 'idle' | 'hold' | 'done' | 'none';
 
+/** 칸의 실제 폭과 높이: 지도를 무대 크기 그대로 그린다 */
+function useBox<T extends HTMLElement>(initial = { w: 600, h: 320 }) {
+  const ref = useRef<T>(null);
+  const [box, setBox] = useState(initial);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setBox({ w: Math.max(200, Math.round(e.contentRect.width)), h: Math.max(150, Math.round(e.contentRect.height)) }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, box] as const;
+}
+
 /**
- * S4 모음 만들기. Hold a vowel for two seconds; each voiced frame's F1/F2 lands on a vowel chart (front vowels left,
- * open vowels low, as in any phonetics chart), and the take's median becomes "my" point. The regions are broad
- * reference areas, and the feedback speaks about the mouth (open, round, forward), never about right or wrong.
- * 결정 0017: Hz·F1·F2 숫자는 화면에 내지 않는다. 지도의 축은 말(입을 더 벌림, 혀가 뒤로)로만 읽는다.
+ * S4 모음 만들기 (결정 0020 단순하고 꽉 찬 화면). 살구색 무대 하나가 주인공이다: 위쪽 줄에서 모음과 기준 목소리를
+ * 고르고, 무대를 모음 지도가 채운다. 고른 모음의 범위는 흰 면에 보라 점선(S1의 목표 띠와 같은 모양), 다른 모음은 옅은 흰 면.
+ * 2초 동안 모음을 이어서 내면 소리 나는 동안의 자리가 작은 점으로, 이번 소리가 큰 보라 점 '나'로 찍힌다.
+ * 범위는 넓은 참고 영역이고, 결과는 맞다·틀리다가 아니라 입(벌림, 둥글게, 혀 앞뒤)에 대한 말로 한다.
+ * Hz·F1·F2 숫자는 화면에 내지 않는다. 지도의 축은 말(입을 크게 벌림, 혀가 뒤로)로만 읽는다.
  */
 export function VowelInstrument() {
   const mic = useMic();
@@ -96,79 +110,85 @@ export function VowelInstrument() {
   const words = last ? resultWords(last) : null;
 
   return (
-    <div className={sub.stack}>
-      <section className={sub.section} aria-labelledby="vw-set">
-        <h2 id="vw-set" className="visually-hidden">연습할 모음</h2>
-        <div className={v.vowels} role="radiogroup" aria-label="연습할 모음">
-          {VOWELS.map((k) => (
-            <button key={k} type="button" role="radio" aria-checked={k === target} className={v.vowel} onClick={() => { setTarget(k); setPhase('idle'); }} disabled={busy}>
-              {k}
-            </button>
-          ))}
-        </div>
-        <p className={v.mouth}><b>{target}</b> {MOUTH[target]}</p>
-      </section>
-
-      <section className={sub.section} aria-labelledby="vw-map">
-        <div className={sub.secHead}>
-          <h2 id="vw-map">모음 지도</h2>
-          <div className={`${css.seg} ${css.secSeg}`} role="radiogroup" aria-label="기준 목소리">
-            {(['auto', 'm', 'f'] as const).map((k) => (
-              <button key={k} type="button" role="radio" aria-checked={setPick === k} onClick={() => setSetPick(k)} disabled={busy}>
+    <div className={css.body}>
+      <section className={css.stage} data-kind="vowel" aria-labelledby="vw-h">
+        <h2 id="vw-h" className="visually-hidden">모음 지도</h2>
+        <div className={css.stageTop}>
+          <div className={`${css.seg} ${v.vowels}`} role="radiogroup" aria-label="연습할 모음" onKeyDown={radioKeys}>
+            {VOWELS.map((k, i) => (
+              <button key={k} type="button" role="radio" aria-checked={k === target} tabIndex={rovingTab(k === target, i, true)}
+                className={v.vowel} onClick={() => { setTarget(k); setPhase('idle'); }} disabled={busy}>
+                {k}
+              </button>
+            ))}
+          </div>
+          <div className={`${css.seg} ${css.segFill}`} role="radiogroup" aria-label="기준 목소리" onKeyDown={radioKeys}>
+            {(['auto', 'm', 'f'] as const).map((k, i) => (
+              <button key={k} type="button" role="radio" aria-checked={setPick === k} tabIndex={rovingTab(setPick === k, i, true)} onClick={() => setSetPick(k)} disabled={busy}>
                 {k === 'auto' ? '자동' : SET_LABEL[k]}
               </button>
             ))}
           </div>
         </div>
         <Chart set={voiceSet} target={target} live={live} take={phase === 'hold' ? null : last} />
-        <div className={css.controls}>
+      </section>
+
+      <div className={css.act}>
+        <div className={css.btns}>
           {busy ? (
-            <button type="button" className={sub.quietBtn} onClick={stop}><Stop size={18} weight="fill" aria-hidden />멈추기</button>
+            <button type="button" className={css.line} onClick={stop}><Stop size={20} weight="fill" aria-hidden />멈추기</button>
           ) : (
-            <button type="button" className={`${sub.cta} ${css.go}`} onClick={run} disabled={blocked}>
-              {last ? <ArrowClockwise size={20} weight="bold" aria-hidden /> : <Microphone size={20} weight="fill" aria-hidden />}
+            <button type="button" className={css.go} onClick={run} disabled={blocked || mic.state === 'asking'}>
+              {last ? <ArrowClockwise size={22} weight="bold" aria-hidden /> : <Microphone size={22} weight="fill" aria-hidden />}
               {last ? '한 번 더' : `‘${target}’ 소리 내기`}
             </button>
           )}
-          <span className={css.hint}>{busy ? `‘${target}—’ 하고 2초 동안 이어서 소리 내요.` : '누르면 2초 동안 들어요. 한 숨에 길게 이어서 내요.'}</span>
         </div>
-        {blocked && (
-          <p className={css.blocked} role="alert">
-            {mic.state === 'denied' ? '마이크 권한이 꺼져 있어요. 브라우저 주소창 옆 설정에서 마이크를 허용해 주세요.' : '이 기기에서는 마이크를 쓸 수 없어요.'}
-          </p>
-        )}
-        <div className={css.result} aria-live="polite">
+        <div className={css.say} aria-live="polite">
           <AnimatePresence mode="wait" initial={false}>
             {phase === 'none' ? (
-              <motion.div key="none" initial={false}>
-                <p className={css.headline}>모음 소리를 찾지 못했어요.</p>
-                <p className={css.subline}>입에서 한 뼘쯤 떨어져, 숨을 한 번 쉬고 같은 모음을 길게 이어서 내 주세요.</p>
-              </motion.div>
-            ) : last && words && phase !== 'hold' ? (
-              <motion.div key={last.id} initial={calm ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.24, ease: EASE_OUT }}>
-                <p className={css.headline}>{words.head}</p>
-                {words.tips.map((t) => <p key={t} className={css.subline}>{t}</p>)}
-                {setPick === 'auto' && <p className={v.setLine}>{SET_LABEL[last.set]} 기준으로 봤어요.</p>}
-              </motion.div>
-            ) : null}
+              <motion.p key="none" className={css.result} initial={false}>
+                <span className={css.resultIcon} aria-hidden><ArrowClockwise size={18} weight="bold" /></span>
+                <span className={css.resultText}><b>모음 소리를 찾지 못했어요.</b><span>입에서 한 뼘쯤 떨어져 같은 모음을 길게 이어서 내 주세요.</span></span>
+              </motion.p>
+            ) : last && words && !busy ? (
+              <motion.p key={last.id} className={css.result} data-ok={last.fb.inside || undefined}
+                initial={calm ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.26, ease: EASE_OUT }}>
+                <span className={css.resultIcon} aria-hidden>{last.fb.inside ? <Check size={18} weight="bold" /> : <ArrowClockwise size={18} weight="bold" />}</span>
+                <span className={css.resultText}>
+                  <b>{words.head}</b>
+                  {words.tips.map((t) => <span key={t}>{t}</span>)}
+                  {last.auto && <span className={v.setLine}>({SET_LABEL[last.set]} 기준)</span>}
+                </span>
+              </motion.p>
+            ) : (
+              <motion.p key="hint" className={css.hint} initial={false}>
+                {busy ? `‘${target}—’ 하고 2초 동안 이어서 소리 내요.` : <><b>{target}</b>{MOUTH[target]} 2초 동안 길게 내요.</>}
+              </motion.p>
+            )}
           </AnimatePresence>
         </div>
-      </section>
+      </div>
+      {blocked && (
+        <p className={css.blocked} role="alert">
+          {mic.state === 'denied' ? '주소창 왼쪽 자물쇠 모양을 눌러 마이크를 허용한 뒤 다시 시도해 주세요.' : '이 기기에서는 마이크를 쓸 수 없어요. 최신 크롬, 사파리, 엣지에서 열어 주세요.'}
+        </p>
+      )}
 
       {takes.length > 0 && (
-        <section className={sub.section} aria-labelledby="vw-tries">
-          <div className={sub.secHead}>
+        <section className={css.tries} aria-labelledby="vw-tries">
+          <div className={css.triesHead}>
             <h2 id="vw-tries">이번 시도</h2>
             <span>화면을 나가면 지워져요</span>
           </div>
-          <ol className={css.tries}>
+          <ol>
             {takes.map((t) => (
-              <li key={t.id} data-even={t.fb.inside || undefined}>
-                <span className={css.tryText}>{t.target}</span>
-                <span className={css.tryNum}>{t.fb.inside ? '범위 안' : `‘${t.fb.near}’ 쪽`}</span>
+              <li key={t.id} data-ok={t.fb.inside || undefined}>
                 <span className={css.tryMark} aria-label={t.fb.inside ? '범위 안' : '다시 해 보기'}>
                   {t.fb.inside ? <Check size={14} weight="bold" /> : <ArrowClockwise size={14} weight="bold" />}
                 </span>
+                <b>{t.target}</b>
+                <span>{t.fb.inside ? '범위 안' : `‘${t.fb.near}’ 쪽`}</span>
               </li>
             ))}
           </ol>
@@ -178,9 +198,9 @@ export function VowelInstrument() {
       <details className={css.how}>
         <summary>처음이라면 이렇게 해요<CaretDown size={18} weight="bold" aria-hidden /></summary>
         <ol className={css.steps}>
-          <li>위에서 모음을 골라요. 그 아래 한 줄이 입 모양 요령이에요.</li>
-          <li>버튼을 누르고 그 모음을 <b>2초 동안</b> 길게 이어서 내요.</li>
-          <li>작은 점들이 소리 나는 동안의 자리, 큰 점이 이번 소리예요. 색칠된 범위 쪽으로 가 보세요.</li>
+          <li>위에서 모음을 골라요. 단추 옆 한 줄이 입 모양 요령이에요.</li>
+          <li>단추를 누르고 그 모음을 <b>2초 동안</b> 길게 이어서 내요.</li>
+          <li>작은 점들이 소리 나는 동안의 자리, 큰 보라 점 ‘나’가 이번 소리예요. 점선 범위 쪽으로 가 보세요.</li>
           <li>지도에서 아래로 갈수록 입을 더 벌린 소리, 오른쪽으로 갈수록 혀가 뒤로 간 소리예요.</li>
         </ol>
       </details>
@@ -194,18 +214,23 @@ function resultWords(t: Take): { head: string; tips: string[] } {
   return { head: `‘${t.fb.near}’에 더 가까웠어요.`, tips: t.fb.tips.length ? t.fb.tips : [MOUTH[t.target]] };
 }
 
-const PAD = { l: 8, r: 8, t: 26, b: 52 };
-// chart window in Bark, wide enough for both reference sets
-const F1B = [bark(220), bark(1100)] as const;
-const F2B = [bark(3200), bark(650)] as const; // reversed: front (high F2) on the left
+// 지도의 창(Bark): 두 기준 목소리의 범위(타원)가 모두 칸 안에 들어오게 잡는다.
+// 예전 창(앞 3200~뒤 650, 220~1100)은 낮은 목소리 ㅗ의 오른쪽 끝과 높은 목소리 ㅏ의 아래 끝이 칸 밖으로 잘렸다.
+const F1B = [bark(200), bark(1200)] as const;
+const F2B = [bark(3500), bark(560)] as const; // 거꾸로: 혀가 앞(F2 높음)인 소리가 왼쪽
+// 칸 안 여백(px): 위는 '입을 조금 벌림' 글자 자리
+const PAD = { l: 10, r: 10, t: 34, b: 10 };
+const clamp01 = (u: number) => Math.max(0, Math.min(1, u));
 
 function Chart({ set, target, live, take }: { set: VoiceSet; target: Vowel; live: F12[]; take: Take | null }) {
-  const [ref, w] = useWidth<HTMLDivElement>(560, 260);
-  const h = Math.round(Math.min(420, Math.max(260, w * 0.62)));
-  const X = (f2: number) => PAD.l + ((bark(f2) - F2B[0]) / (F2B[1] - F2B[0])) * (w - PAD.l - PAD.r);
-  const Y = (f1: number) => PAD.t + ((bark(f1) - F1B[0]) / (F1B[1] - F1B[0])) * (h - PAD.t - PAD.b);
-  const rx = (0.9 / 0.7 / Math.abs(F2B[1] - F2B[0])) * (w - PAD.l - PAD.r); // the F2 axis runs backwards
-  const ry = (0.9 / (F1B[1] - F1B[0])) * (h - PAD.t - PAD.b);
+  const [ref, { w, h }] = useBox<HTMLDivElement>();
+  const pw = w - PAD.l - PAD.r, ph = h - PAD.t - PAD.b;
+  // 칸 밖의 소리도 지도 가장자리에 붙여 그린다(점이 무대 밖으로 사라지지 않게)
+  const X = (f2: number) => PAD.l + clamp01((bark(f2) - F2B[0]) / (F2B[1] - F2B[0])) * pw;
+  const Y = (f1: number) => PAD.t + clamp01((bark(f1) - F1B[0]) / (F1B[1] - F1B[0])) * ph;
+  const rx = (0.9 / 0.7 / Math.abs(F2B[1] - F2B[0])) * pw; // the F2 axis runs backwards
+  const ry = (0.9 / (F1B[1] - F1B[0])) * ph;
+  const big = w >= 600;
   const pts = take ? take.frames : live;
   const tgt = REF[set][target];
   const label = take
@@ -213,33 +238,39 @@ function Chart({ set, target, live, take }: { set: VoiceSet; target: Vowel; live
     : `모음 지도. ${target} 범위를 표시했어요`;
   const ticks2 = useMemo(() => [3000, 2000, 1500, 1000, 700], []);
   const ticks1 = useMemo(() => [300, 500, 700, 900], []);
+  // 고른 모음을 맨 위에 그려 다른 타원에 가리지 않게 한다
+  const order = [...VOWELS.filter((k) => k !== target), target];
   return (
-    <div ref={ref} className={v.chart}>
-      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label}>
-        {ticks2.map((f) => <line key={f} x1={X(f)} x2={X(f)} y1={PAD.t} y2={h - PAD.b} className={v.grid} />)}
-        {ticks1.map((f) => <line key={f} x1={PAD.l} x2={w - PAD.r} y1={Y(f)} y2={Y(f)} className={v.grid} />)}
-        <text x={w - PAD.r} y={h - 8} textAnchor="end" className={v.axis}>혀가 뒤로 →</text>
-        <text x={PAD.l} y={h - 8} className={v.axis}>← 혀가 앞으로</text>
-        <text x={PAD.l} y={PAD.t - 10} className={v.axis}>↑ 입을 조금 벌림</text>
-        <text x={PAD.l} y={h - PAD.b + 18} className={v.axis}>↓ 입을 크게 벌림</text>
-        {VOWELS.map((k) => {
-          const c = REF[set][k];
-          return (
-            <g key={k} className={v.region} data-on={k === target || undefined}>
-              <ellipse cx={X(c.f2)} cy={Y(c.f1)} rx={rx} ry={ry} />
-              <text x={X(c.f2)} y={Y(c.f1)} dominantBaseline="middle" textAnchor="middle">{k}</text>
+    <div className={v.map}>
+      <div ref={ref} className={css.field}>
+        <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label}>
+          {ticks2.map((f) => <line key={f} x1={X(f)} x2={X(f)} y1={PAD.t} y2={h - PAD.b} className={v.grid} />)}
+          {ticks1.map((f) => <line key={f} x1={PAD.l} x2={w - PAD.r} y1={Y(f)} y2={Y(f)} className={v.grid} />)}
+          {order.map((k) => {
+            const c = REF[set][k];
+            return (
+              <g key={k} className={v.region} data-on={k === target || undefined}>
+                <ellipse cx={X(c.f2)} cy={Y(c.f1)} rx={rx} ry={ry} />
+                <text x={X(c.f2)} y={Y(c.f1)} dominantBaseline="central" textAnchor="middle" style={{ fontSize: k === target ? (big ? 34 : 26) : (big ? 24 : 20) }}>{k}</text>
+              </g>
+            );
+          })}
+          {pts.map((p, i) => <circle key={i} cx={X(p.f2)} cy={Y(p.f1)} r={3.5} className={v.frame} />)}
+          {take && (
+            <g>
+              {!take.fb.inside && <line x1={X(take.at.f2)} y1={Y(take.at.f1)} x2={X(tgt.f2)} y2={Y(tgt.f1)} className={v.toward} />}
+              <circle cx={X(take.at.f2)} cy={Y(take.at.f1)} r={11} className={v.me} />
+              <text x={X(take.at.f2) + 16} y={Y(take.at.f1) - 12} className={v.meLabel}>나</text>
             </g>
-          );
-        })}
-        {pts.map((p, i) => <circle key={i} cx={X(p.f2)} cy={Y(p.f1)} r={2.5} className={v.frame} />)}
-        {take && (
-          <g>
-            {!take.fb.inside && <line x1={X(take.at.f2)} y1={Y(take.at.f1)} x2={X(tgt.f2)} y2={Y(tgt.f1)} className={v.toward} />}
-            <circle cx={X(take.at.f2)} cy={Y(take.at.f1)} r={8} className={v.me} />
-            <text x={X(take.at.f2) + 12} y={Y(take.at.f1) - 10} className={v.meLabel}>나</text>
-          </g>
-        )}
-      </svg>
+          )}
+        </svg>
+        <span className={v.axis} data-at="top" aria-hidden>↑ 입을 조금 벌림</span>
+        <span className={v.axis} data-at="bottom" aria-hidden>↓ 입을 크게 벌림</span>
+      </div>
+      <div className={v.axisRow} aria-hidden>
+        <span>← 혀가 앞으로</span>
+        <span>혀가 뒤로 →</span>
+      </div>
     </div>
   );
 }

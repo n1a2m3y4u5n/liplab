@@ -5,6 +5,7 @@ import { Segmented } from '../../components/ui/Segmented';
 import { Toggle } from '../../components/ui/Toggle';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { settingsStore, useSettings, type Settings as S } from '../../state/settings';
+import { sessionPrefs } from '../../session/prefs';
 import m from './me.module.css';
 import css from './Settings.module.css';
 
@@ -28,6 +29,7 @@ const L = ({ name, hint }: { name: string; hint: string }) => <>{name}<span clas
 export function Settings() {
   const calm = useCalm();
   const s = useSettings((x) => x);
+  const numberKeys = sessionPrefs.use((p) => p.numberKeys);
   const canVibrate = typeof navigator !== 'undefined' && 'vibrate' in navigator;
   const changed = (Object.keys(DEFAULTS) as (keyof typeof DEFAULTS)[]).some((k) => s[k] !== DEFAULTS[k]);
 
@@ -69,6 +71,8 @@ export function Settings() {
               <Toggle checked={s.motion === 'reduced'} onChange={(v) => set({ motion: v ? 'reduced' : 'system' })} label={<L name="움직임 적게" hint="미끄러지는 움직임을 잔잔한 바뀜으로 바꿔요" />} />
               <Toggle checked={s.haptics} onChange={(v) => set({ haptics: v })} label={<L name="진동으로도 알리기" hint={canVibrate ? '맞았을 때와 다시 할 때 진동으로도 알려 줘요' : '휴대폰 앱에서 맞았을 때와 다시 할 때 진동으로도 알려 줘요'} />} />
               <Toggle checked={s.contrast === 'high'} onChange={(v) => set({ contrast: v ? 'high' : 'normal' })} label={<L name="고대비" hint="선을 굵게, 흐린 글자를 진하게 해요" />} />
+              {/* 연습 화면의 숫자 키 단축(1·2·3)을 여기서도 끈다(접근성 2차 채점: WCAG 2.1.4, 음성 입력·스위치 사용자) */}
+              <Toggle checked={numberKeys} onChange={(v) => sessionPrefs.set({ numberKeys: v })} label={<L name="숫자 키로 답 고르기" hint="듣기 연습에서 1·2·3 키로 보기를 골라요. 음성 입력을 쓰면 끄세요" />} />
             </div>
             {changed && (
               <div className={m.actions}>
