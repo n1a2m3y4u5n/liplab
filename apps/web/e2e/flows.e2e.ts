@@ -101,7 +101,7 @@ test('대화: a typed line shows big, the draft stays, and it can become a card'
   await page.getByRole('link', { name: '카드로 남기기' }).click();
   await expect(page.getByRole('textbox', { name: /보여 줄 말/ })).toHaveValue('저는 오른쪽 귀가 더 잘 들려요');
   await page.goto('/cards');
-  await page.getByRole('link', { name: /전체 \d+개 보고 고치기/ }).click();
+  await page.getByRole('link', { name: /^모든 카드/ }).click();
   await expect(page.locator('h1')).toHaveText('모든 카드');
   await expect(page.getByRole('searchbox', { name: '카드에서 찾기' })).toBeVisible();
 });
