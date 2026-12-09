@@ -6,7 +6,6 @@ import { syllableAt, type Track } from '@liplab/avatar-motion';
 import { LIP_LESSONS, type LipLesson } from '../../data/curriculum';
 import { LIP_CONTENT, type LessonId } from '../../lips/content';
 import { buildLipDeck } from '../../lips/deck';
-import { posture, type MouthParams } from '../../lips/geometry';
 import { looksSame } from '../../lips/visemes';
 import { lipsActions, lipsProgress, STATE_LABEL, useLipsPlayed, type LessonProgress, type LessonState } from '../../state/lips';
 import { usePractice } from '../../state/practice';
@@ -14,7 +13,7 @@ import { useLipClock } from '../../components/lips/Stage';
 import { Mover } from '../../components/lips/Mover';
 import { useClockTracks, type Speed } from '../../components/lips/Transport';
 import type { LipClock } from '../../components/lips/clock';
-import { momentOf, stillParams, syllableMoment } from '../../components/lips/tracks';
+import { momentOf, syllableMoment } from '../../components/lips/tracks';
 import { Segmented } from '../../components/ui/Segmented';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { SubHead } from '../../components/practice/SubHead';
@@ -341,25 +340,6 @@ function Lesson({ l, progress }: { l: LipLesson; progress: Record<LessonId, Less
 
 /* ── 모양 하나씩 (하위 화면) ──────────────────────────── */
 
-const OPEN = [['거의 닫고', '거의 닫아요'], ['조금 벌리고', '조금 벌려요'], ['반쯤 벌리고', '반쯤 벌려요'], ['크게 벌리고', '크게 벌려요'], ['가장 크게 벌리고', '가장 크게 벌려요']] as const;
-const step5 = (v: number) => Math.max(1, Math.min(5, Math.round(v * 4) + 1));
-
-/** 엔진이 잰 입 자세(벌림·둥글기·내밀기·옆으로 다섯 단계)를 축 이름 없이 한 문장으로 */
-export function postureLine(p: MouthParams): string {
-  const m = posture(p);
-  const parts: (readonly [string, string])[] = [OPEN[step5(m.open) - 1]!];
-  const round = step5(m.round);
-  const out = step5(m.protrude);
-  const wide = step5(m.spread);
-  if (round >= 4) parts.push(['동그랗게 모으고', '동그랗게 모아요']);
-  else if (round === 3) parts.push(['조금 둥글게 하고', '조금 둥글게 해요']);
-  if (out >= 4) parts.push(['앞으로 내밀고', '앞으로 내밀어요']);
-  else if (out === 3) parts.push(['살짝 내밀고', '살짝 내밀어요']);
-  if (wide >= 4) parts.push(['옆으로 당기고', '옆으로 당겨요']);
-  else if (wide === 3 && round < 3) parts.push(['살짝 옆으로 펴고', '살짝 옆으로 펴요']);
-  return parts.map((x, i) => (i === parts.length - 1 ? x[1] : x[0])).join(' ') + '.';
-}
-
 /**
  * 글자 하나의 입모양: 실시간 3D 얼굴이 그 글자가 가장 잘 보이는 순간에 멈춰 있다.
  * 누르면 그 음절을 한 번 말하고 다시 그 순간으로 돌아온다. 캡처 사진은 쓰지 않는다(사장님 2026-12-09).
@@ -405,7 +385,7 @@ function Stills({ l }: { l: LipLesson }) {
   const shapes = useMemo(
     () => l.jamo.map((j) => {
       const s = content.still[j]!;
-      return { j, word: s.word, line: postureLine(stillParams(s.word, s.jamo)) };
+      return { j, word: s.word };
     }),
     [l, content],
   );
@@ -417,9 +397,10 @@ function Stills({ l }: { l: LipLesson }) {
         <div className={css.stageCol}>
           <figure className={css.stage}>
             <JamoFace l={l} jamo={sel} />
+            {/* 볼 것 한 줄은 얼굴 아래 하나만(글자 줄마다 설명 문단이 붙어 '굵은 이름 + 설명'으로 읽혔다, 결정 0020 덧붙임) */}
             <figcaption className={css.capLine} aria-live="polite">
               <b className={css.capJamo}>{cur.j}</b>
-              <span>{cur.line}</span>
+              <span>{l.notes[cur.j]}</span>
             </figcaption>
           </figure>
         </div>
@@ -432,10 +413,7 @@ function Stills({ l }: { l: LipLesson }) {
                 <li key={j}>
                   <button type="button" className={css.still} aria-pressed={on} aria-label={`‘${j}’ 입모양을 얼굴에 보이기`} onClick={() => setSel(j)}>
                     <b className={css.stillJamo} aria-hidden>{j}</b>
-                    <span className={css.stillBody} aria-hidden>
-                      <b className={css.stillWord}>{word}{glide && <> · {glide[0]}에서 {glide[1]}로</>}</b>
-                      <span className={css.stillNote}>{l.notes[j]}</span>
-                    </span>
+                    <span className={css.stillWord} aria-hidden>{word}{glide && <span className={css.stillGlide}>{glide[0]}에서 {glide[1]}로</span>}</span>
                   </button>
                 </li>
               );
@@ -521,10 +499,10 @@ function Compare({ l }: { l: LipLesson }) {
           </div>
           <div className={css.verdict} data-same={alike || undefined} aria-live="polite">
             <span className={css.vs} aria-hidden>{pair.a}<i>{alike ? '=' : '≠'}</i>{pair.b}</span>
-            <span className={css.verdictText}>
-              <b>{alike ? '입으로는 거의 같아요' : '입으로 달라 보여요'}</b>
-              <span>{note}{alike && same && <> {same}</>}</span>
-            </span>
+            {/* 판정은 = / ≠ 기호가 말한다. 굵은 판정 + 설명 문단 대신 볼 것 한 덩이만(결정 0020 덧붙임) */}
+            <span className="visually-hidden">{alike ? '입으로는 거의 같아요.' : '입으로 달라 보여요.'}</span>
+            {/* 같은 모양 짝은 수업의 규칙 한 덩이(짝 설명과 겹쳐 '입만 보고는 같아요'가 두 번 나왔다) */}
+            <span className={css.verdictText}>{alike && same ? same : note}</span>
           </div>
           <Link to={`/practice/lips/${l.id}/practice`} className={css.go} viewTransition>
             입만 보고 골라 보기

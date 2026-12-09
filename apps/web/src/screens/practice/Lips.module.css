@@ -128,13 +128,14 @@
 .still:active { transform: scale(0.99); }
 .stillJamo {
   width: 60px; height: 60px; display: grid; place-items: center; border-radius: 18px; background: #efeef4;
-  font-size: 1.75rem; font-weight: var(--fw-heavy); line-height: 1; color: var(--ink);
+  font-size: 2rem; font-weight: var(--fw-heavy); line-height: 1; color: var(--ink);
   transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
 }
 .still[aria-pressed='true'] .stillJamo { background: var(--action); color: var(--on-action); }
-.stillBody { display: grid; gap: 4px; min-width: 0; }
-.stillWord { font-size: 1.0625rem; font-weight: var(--fw-heavy); letter-spacing: -0.02em; color: var(--action-ink); }
-.stillNote { font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink); word-break: keep-all; }
+/* 줄에는 글자와 낱말만: 볼 것 문장은 얼굴 아래 한 줄 */
+.stillWord { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; min-width: 0; font-size: 1.5rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; color: var(--ink); }
+.still[aria-pressed='true'] .stillWord { color: var(--action-ink); }
+.stillGlide { font-size: 1.0625rem; font-weight: var(--fw-bold); letter-spacing: -0.02em; color: var(--ink); }
 
 /* 견준 결과 타일: 위에 두 말(같으면 =, 다르면 ≠), 아래에 한 줄 판정과 볼 것 */
 .verdict { display: grid; align-content: space-between; gap: 18px; padding: 20px 22px; border-radius: 28px; background: var(--tile-mint); word-break: keep-all; }
@@ -142,9 +143,7 @@
 .vs { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; font-size: 2.75rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1; color: var(--ink); }
 .vs i { font-style: normal; font-size: 1.75rem; color: var(--tile-mint-ink); }
 .verdict[data-same] .vs i { color: var(--tile-peach-ink); }
-.verdictText { display: grid; gap: 6px; }
-.verdictText b { font-size: 1.1875rem; font-weight: var(--fw-heavy); letter-spacing: -0.02em; color: var(--ink); }
-.verdictText span { font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.55; color: var(--ink); }
+.verdictText { font-size: 1.1875rem; font-weight: var(--fw-bold); line-height: 1.5; letter-spacing: -0.02em; color: var(--ink); }
 
 /* PC: 왼쪽 큰 얼굴(붙어 다님), 오른쪽 설명·칩·시작 */
 @media (min-width: 1024px) {
@@ -158,7 +157,13 @@
   .side > .tile { flex: 1; align-content: space-between; }
   .line { font-size: 1.3125rem; }
   .stills { flex: 1; grid-auto-rows: 1fr; }
-  .stills .still { height: 100%; }
+  /* 줄이 얼굴 높이만큼 늘어나니 글자 칸과 낱말도 크게(흰 상자만 남지 않게) */
+  .stills .still { height: 100%; grid-template-columns: 96px minmax(0, 1fr); gap: 24px; padding: 16px 24px 16px 16px; background: #f6f5f9; border-color: transparent; }
+  .stills .still[aria-pressed='true'] { background: var(--action-tint); border-color: var(--action); }
+  .stills .stillJamo { width: 96px; height: 96px; border-radius: 26px; font-size: 3rem; background: var(--surface); }
+  .stills .still[aria-pressed='true'] .stillJamo { background: var(--action); }
+  .stills .stillWord { font-size: 2.25rem; }
+  .stills .stillGlide { font-size: 1.25rem; }
   .side > a.play { align-self: flex-start; }
   .verdict { flex: 1; padding: 24px 26px; }
   .vs { font-size: 4rem; gap: 18px; }
