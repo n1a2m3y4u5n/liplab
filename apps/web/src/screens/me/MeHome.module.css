@@ -90,6 +90,9 @@
 
 /* ── 이번 주 막대(연습 기록으로): 옅은 회색 면 ─────────────── */
 .weekWrap { min-width: 0; }
+/* 휴대폰: 타일 다음 자리(.weekMain)만, PC: 오른쪽 칸(.weekSide)만 */
+.weekMain { order: 3; }
+.weekSide { display: none; }
 .week {
   display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 14px; height: 100%; padding: 18px 18px 16px; border-radius: 28px;
   background: var(--paper-2); color: inherit; text-decoration: none;
@@ -136,14 +139,14 @@
   transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
 }
 .sound[data-s='familiar'] { background: var(--action); color: var(--on-action); }
-.sound[data-s='practicing'] { background: var(--action-tint); color: var(--action-ink); box-shadow: inset 0 0 0 2px var(--iris-soft); }
+.sound[data-s='practicing'] { background: var(--surface); color: var(--action-ink); border: 2px dashed var(--action); } /* 모양으로도 구분: 점선 */
 @media (hover: hover) { .sound:hover { box-shadow: inset 0 0 0 2px var(--action); } }
 .sound:active { transform: scale(0.96); }
 .legend { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); }
 .legend li { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
-.legend i { width: 14px; height: 14px; border-radius: 4px; background: var(--paper-2); }
+.legend i { width: 16px; height: 16px; border-radius: 5px; background: var(--paper-2); }
 .legend i[data-s='familiar'] { background: var(--action); }
-.legend i[data-s='practicing'] { background: var(--action-tint); box-shadow: inset 0 0 0 1.5px var(--iris-soft); }
+.legend i[data-s='practicing'] { background: var(--surface); border: 2px dashed var(--action); }
 
 /* 태블릿 */
 @media (min-width: 600px) {
@@ -167,6 +170,7 @@
   .grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; align-items: stretch; }
   .main, .side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .weekWrap { flex: 1; display: grid; }
+  .weekMain { display: none; }
   .mapTile { display: none; }
   .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .tiles :global(a) { min-height: 210px; }

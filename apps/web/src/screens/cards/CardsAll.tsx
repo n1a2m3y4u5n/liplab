@@ -14,8 +14,9 @@ import css from './CardsAll.module.css';
 type Filter = Situation | 'all';
 
 /**
- * 모든 카드 (under 대화): every card, with search, situation filters, pins and 고치기 (edit text, reorder, restore the
- * starter cards). The 대화 hub shows only the lines used most; this is where the whole set is looked after.
+ * 모든 카드 (대화 탭 아래, 결정 0020): 찾기, 상황으로 거르기, 고정, 고치기(문장·순서·기본 카드 다시 받기).
+ * 카드 한 장은 한 줄(17px 이상 굵은 문장, 작은 회색 줄 없음). 고정한 카드는 맨 위 옅은 보라 면(PC는 안에서 두 단).
+ * PC는 상황 묶음을 두 단으로 흘려 빈자리 없이 채우고, 묶음이 하나뿐일 때(거르기·찾기)는 그 목록 자체를 두 단으로 나눈다.
  */
 export function CardsAll() {
   const cards = useCards((s) => s.cards);
@@ -29,7 +30,7 @@ export function CardsAll() {
   const [more, setMore] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  // "/" jumps to search on a keyboard
+  // 키보드의 '/'로 찾기 칸에 바로 간다
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
@@ -55,7 +56,7 @@ export function CardsAll() {
   }, [cards]);
   const q = query.trim();
   const results = q ? cards.filter((c) => c.text.includes(q) || (c.note ?? '').includes(q)) : [];
-  // On the 전체 view the pinned cards already stand at the top: groups list the rest only.
+  // 전체 보기에서는 고정한 카드가 이미 맨 위에 있으니, 묶음에는 나머지만 둔다
   const dedupe = filter === 'all' && !editing;
   const groups = SITUATIONS.filter((s) => filter === 'all' || s.key === filter).map((s) => {
     const all = cards.filter((c) => c.situation === s.key);
@@ -63,13 +64,21 @@ export function CardsAll() {
   });
   const showGroups = !simple || more || editing || filter !== 'all';
   const rest = cards.length - pinned.length;
+  const showPinned = filter === 'all' && !editing;
+  // 묶음이 하나뿐이면(거르기, 필요한 것만 보기) 두 단 대신 그 목록을 두 단으로
+  const single = !showGroups || filter !== 'all';
+
+  const keys = (
+    <p className={css.keys}>
+      크게 보여 줄 때 <kbd>←</kbd><kbd>→</kbd> 앞뒤 카드, <kbd>Space</kbd> 상대 쪽으로 돌리기, <kbd>Esc</kbd> 닫기
+    </p>
+  );
 
   return (
     <div className={css.page}>
       <PageHead
         back={{ to: '/cards', label: '대화' }}
         title="모든 카드"
-        lead={<>카드 {cards.length}장, {shown ? `지금까지 ${shown}번 보여 줬어요` : '아직 보여 준 적 없어요'}. 카드는 언제나 무료예요.</>}
         actions={
           <>
             {!simple && (
@@ -81,105 +90,107 @@ export function CardsAll() {
           </>
         }
       />
+      <p className={css.lead}>
+        카드 <span className="num">{cards.length}</span>장, {shown ? <>지금까지 <span className="num">{shown}</span>번 보여 줬어요</> : '아직 보여 준 적 없어요'}. 카드는 언제나 무료예요.
+      </p>
 
-      <div className={css.layout}>
-        <div className={css.main}>
-          <motion.div className={css.tools} {...enter(0, calm)}>
-            <div className={`${css.search} sq`} role="search">
-              <MagnifyingGlass size={22} aria-hidden className={css.searchIcon} />
-              <input
-                ref={searchRef}
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="카드에서 찾기 (예: 마스크, 문자)"
-                aria-label="카드에서 찾기"
-                enterKeyHint="search"
-              />
-              {query && (
-                <button type="button" className={css.clear} onClick={() => { setQuery(''); searchRef.current?.focus(); }} aria-label="찾는 말 지우기">
-                  <X size={18} weight="bold" />
-                </button>
-              )}
-              <kbd className={`${css.kbd} mono`} aria-hidden>/</kbd>
-            </div>
-
-            {!q && !simple && (
-              <Chips<Filter>
-                name="cards-filter"
-                legend="상황으로 거르기"
-                value={filter}
-                onChange={setFilter}
-                options={[{ value: 'all' as Filter, label: '전체', count: counts.all }, ...SITUATIONS.map((s) => ({ value: s.key as Filter, label: s.label, count: counts[s.key] ?? 0 }))]}
-              />
-            )}
-          </motion.div>
-
-          {editing && (
-            <p className={css.editNote} aria-live="polite">
-              카드를 누르면 문장을 고칠 수 있어요. 화살표로 상황 안에서 순서를 바꿔요.
-              {missingStarter > 0 && (
-                <> <button type="button" className={css.inlineBtn} onClick={cardActions.resetStarter}>지운 기본 카드 {missingStarter}장 다시 받기</button></>
-              )}
-            </p>
+      <motion.div className={css.tools} {...enter(0, calm)}>
+        <div className={`${css.search} sq`} role="search">
+          <MagnifyingGlass size={22} weight="bold" aria-hidden className={css.searchIcon} />
+          <input
+            ref={searchRef}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="카드에서 찾기 (예: 마스크, 문자)"
+            aria-label="카드에서 찾기"
+            enterKeyHint="search"
+          />
+          {query && (
+            <button type="button" className={css.clear} onClick={() => { setQuery(''); searchRef.current?.focus(); }} aria-label="찾는 말 지우기">
+              <X size={18} weight="bold" />
+            </button>
           )}
+          <kbd className={css.kbd} aria-hidden>/</kbd>
+        </div>
 
-          {q ? (
-            <section aria-labelledby="results-title" className={css.section}>
+        {!q && !simple && (
+          <Chips<Filter>
+            name="cards-filter"
+            legend="상황으로 거르기"
+            value={filter}
+            onChange={setFilter}
+            options={[{ value: 'all' as Filter, label: '전체', count: counts.all }, ...SITUATIONS.map((s) => ({ value: s.key as Filter, label: s.label, count: counts[s.key] ?? 0 }))]}
+          />
+        )}
+      </motion.div>
+
+      {editing && (
+        <p className={css.editNote} aria-live="polite">
+          카드를 누르면 문장을 고칠 수 있어요. 화살표로 상황 안에서 순서를 바꿔요.
+          {missingStarter > 0 && (
+            <> <button type="button" className={css.inlineBtn} onClick={cardActions.resetStarter}>지운 기본 카드 {missingStarter}장 다시 받기</button></>
+          )}
+        </p>
+      )}
+
+      {q ? (
+        <section aria-labelledby="results-title" className={css.section} data-wide>
+          <div className={css.sectionHead}>
+            <h2 id="results-title">‘{q}’ 찾은 카드</h2>
+            <span className={`${css.count} num`} aria-live="polite">{results.length}장</span>
+          </div>
+          {results.length ? (
+            <ul className={css.list}>
+              {results.map((c) => (
+                <li key={c.id} id={`tile-${c.id}`}><CardRow card={c} deck="all" query={q} showSituation editing={editing} first last /></li>
+              ))}
+            </ul>
+          ) : (
+            <div className={css.empty}>
+              <p><b>‘{q}’이(가) 들어간 카드가 없어요.</b> 이 말로 바로 카드를 만들 수 있어요.</p>
+              <ButtonLink to={`/cards/new?text=${encodeURIComponent(q)}`} variant="secondary" size="lg" icon={<Plus size={18} weight="bold" aria-hidden />}>
+                ‘{q.length > 14 ? `${q.slice(0, 14)}…` : q}’ 카드 만들기
+              </ButtonLink>
+            </div>
+          )}
+        </section>
+      ) : (
+        <>
+          {showPinned && (
+            <motion.section aria-labelledby="pinned-title" className={css.pinned} data-wide {...enter(1, calm)}>
               <div className={css.sectionHead}>
-                <h2 id="results-title">‘{q}’ 찾은 카드</h2>
-                <span className={`${css.count} mono`} aria-live="polite">{results.length}장</span>
+                <h2 id="pinned-title">고정한 카드</h2>
+                <span className={`${css.count} num`}>{pinned.length}장</span>
               </div>
-              {results.length ? (
+              {pinned.length ? (
                 <ul className={css.list}>
-                  {results.map((c) => (
-                    <li key={c.id} id={`tile-${c.id}`}><CardRow card={c} deck="all" query={q} showSituation editing={editing} first last /></li>
+                  {pinned.map((c) => (
+                    <li key={c.id} id={`pin-${c.id}`}><CardRow card={c} deck="pinned" showSituation flash={flashId === c.id} /></li>
                   ))}
                 </ul>
               ) : (
-                <div className={`${css.empty} sq`}>
-                  <p><b>‘{q}’이(가) 들어간 카드가 없어요.</b> 이 말로 바로 카드를 만들 수 있어요.</p>
-                  <ButtonLink to={`/cards/new?text=${encodeURIComponent(q)}`} variant="secondary" size="md" icon={<Plus size={18} weight="bold" aria-hidden />}>
-                    ‘{q.length > 14 ? `${q.slice(0, 14)}…` : q}’ 카드 만들기
-                  </ButtonLink>
-                </div>
+                <p className={css.hint}>카드의 <PushPin size={18} weight="bold" aria-hidden /> 단추를 누르면 여기에 모여요. 대화 첫 화면의 자주 쓰는 말에도 먼저 나와요.</p>
               )}
-            </section>
-          ) : (
-            <>
-              {filter === 'all' && !editing && (
-                <motion.section aria-labelledby="pinned-title" className={css.section} {...enter(1, calm)}>
+            </motion.section>
+          )}
+          <div className={css.board} data-single={single || undefined}>
+            {!showGroups && (
+              <Button variant="secondary" size="lg" block onClick={() => setMore(true)} icon={<CaretDown size={20} weight="bold" aria-hidden />}>
+                다른 카드 {rest}장 보기
+              </Button>
+            )}
+
+            {showGroups && groups.map((g, gi) => {
+              const pinnedHere = g.all.length - g.items.length;
+              return (
+                <motion.section key={g.key} aria-labelledby={`g-${g.key}`} className={css.section} data-wide={single || undefined} {...enter(2 + gi, calm)}>
                   <div className={css.sectionHead}>
-                    <h2 id="pinned-title">고정한 카드</h2>
-                    <span className={`${css.count} mono`}>{pinned.length}장</span>
+                    <h2 id={`g-${g.key}`}>{g.label}</h2>
+                    <span className={`${css.count} num`}>{g.all.length}장{pinnedHere > 0 && `, 고정 ${pinnedHere}`}</span>
                   </div>
-                  {pinned.length ? (
-                    <ul className={css.list}>
-                      {pinned.map((c) => (
-                        <li key={c.id} id={`pin-${c.id}`}><CardRow card={c} deck="pinned" showSituation flash={flashId === c.id} /></li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className={css.hint}>카드의 <PushPin size={16} aria-hidden /> 표시를 누르면 여기에 모여요. 대화 첫 화면의 자주 쓰는 말에도 먼저 나와요.</p>
-                  )}
-                </motion.section>
-              )}
-
-              {!showGroups && (
-                <Button variant="secondary" block onClick={() => setMore(true)} icon={<CaretDown size={20} weight="bold" aria-hidden />}>
-                  다른 카드 {rest}장 보기
-                </Button>
-              )}
-
-              {showGroups && groups.map((g, gi) => {
-                const pinnedHere = g.all.length - g.items.length;
-                return (
-                  <motion.section key={g.key} aria-labelledby={`g-${g.key}`} className={css.section} {...enter(2 + gi, calm)}>
-                    <div className={css.sectionHead}>
-                      <h2 id={`g-${g.key}`}>{g.label}</h2>
-                      <span className={`${css.count} mono`}>{g.all.length}장{pinnedHere > 0 && `, 고정 ${pinnedHere}`}</span>
-                    </div>
-                    {g.items.length ? (
+                  {g.items.length ? (
+                    <>
                       <ul className={css.list}>
                         {g.items.map((c, ci) => (
                           <li key={c.id} id={`tile-${c.id}`}>
@@ -187,23 +198,27 @@ export function CardsAll() {
                           </li>
                         ))}
                       </ul>
-                    ) : g.all.length ? (
-                      <p className={css.hint}>이 상황의 카드는 모두 위에 고정했어요.</p>
-                    ) : (
-                      <p className={css.hint}>아직 카드가 없어요. <Link to={`/cards/new?situation=${g.key}`}>{g.label} 카드 만들기</Link></p>
-                    )}
-                  </motion.section>
-                );
-              })}
-            </>
-          )}
-        </div>
+                      {filter !== 'all' && (
+                        <Link to={`/cards/new?situation=${g.key}`} className={css.addLink} viewTransition>
+                          <Plus size={18} weight="bold" aria-hidden />{g.label} 카드 더 만들기
+                        </Link>
+                      )}
+                    </>
+                  ) : g.all.length ? (
+                    <p className={css.hint}>이 상황의 카드는 모두 위에 고정했어요.</p>
+                  ) : (
+                    <p className={css.hint}>아직 카드가 없어요. <Link to={`/cards/new?situation=${g.key}`}>{g.label} 카드 만들기</Link></p>
+                  )}
+                </motion.section>
+              );
+            })}
 
-        {/* 키보드가 있는 화면에서만(휴대폰·태블릿 터치에서는 숨김, 결정 0017-5) */}
-        <p className={css.keys}>
-          크게 보여 줄 때 <kbd>←</kbd><kbd>→</kbd> 앞뒤 카드, <kbd>Space</kbd> 상대 쪽으로 돌리기, <kbd>Esc</kbd> 닫기
-        </p>
-      </div>
+            {/* 키보드가 있는 화면에서만(휴대폰·태블릿 터치에서는 숨김, 결정 0017-5). 두 단일 때는 짧은 단의 끝을 채운다 */}
+            {!single && keys}
+          </div>
+        </>
+      )}
+      {(single || !!q) && keys}
     </div>
   );
 }

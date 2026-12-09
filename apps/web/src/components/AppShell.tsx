@@ -20,6 +20,9 @@ export function AppShell() {
   // 필요한 것만 보기: 대화 중에 필요한 세 곳(오늘·대화·나)
   const simple = useSettings((s) => s.simple);
   const nav = simple ? NAV.filter((n) => n.to !== '/practice') : NAV;
+  // 휴대폰 아래 탭은 네 첫 화면에서만. 세부 화면은 위의 '뒤로'로 돌아가고, 탭이 시작 단추를 가리지 않는다
+  // (전문가 채점 2026-12-09: 63세 중도실청자·사용성 연구자가 '아래 메뉴가 단추를 가린다'를 첫째로 꼽음)
+  const hub = nav.some((n) => n.to === pathname);
   // 기록 화면은 나에 속한다
   const meToo = (to: string) => (to === '/me' && pathname.startsWith('/records')) || undefined;
   const items = (cls: string) =>
@@ -40,9 +43,12 @@ export function AppShell() {
         <div className={css.brand}><Logo height={26} /></div>
         <nav className={css.nav}>{items(css.item)}</nav>
         <div className={css.sideFoot}>
-          <NavLink to="/me" className={css.me} aria-label="나: 프로필과 설정">
+          {/* 보이는 글이 접근 이름에 그대로 들어가게(WCAG 2.5.3). 좁은 레일에서는 글이 숨어 '나'만 읽힌다 */}
+          <NavLink to="/me" className={css.me}>
             <span className={css.avatar} aria-hidden>{initial}</span>
-            <span className={css.meText}><b>{label ?? '나'}</b><small>베타 기간 모든 기능 무료</small></span>
+            <span className={css.meRail}>나</span>
+            {/* 이름과 요금 안내를 한 문단으로(결정 0020) */}
+            <span className={css.meText}><b>{label ?? '나'}</b> 지금은 모든 기능 무료</span>
           </NavLink>
         </div>
       </aside>
@@ -51,7 +57,7 @@ export function AppShell() {
         <Outlet />
       </main>
 
-      <nav className={css.tabs} aria-label="주 메뉴">{items(css.tab)}</nav>
+      <nav className={css.tabs} aria-label="주 메뉴" data-deep={!hub || undefined}>{items(css.tab)}</nav>
     </div>
   );
 }

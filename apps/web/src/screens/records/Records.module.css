@@ -172,17 +172,19 @@
 /* ── 흐름 자세히: 고르기(넷) | 흐름 하나 ─────────────────── */
 .trend { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; min-width: 0; }
 .picks { display: flex; flex-wrap: wrap; gap: 8px; align-content: start; }
+/* 고르기 넷: 색 면 타일, 지금 값이 크게(위), 이름 한 줄(아래) */
 .pick {
-  flex: 1 1 140px; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px; padding: 0 16px;
-  border: 0; border-radius: 18px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--paper-3);
+  flex: 1 1 140px; display: grid; align-content: space-between; gap: 6px; min-height: 104px; padding: 14px 18px 16px;
+  border: 0; border-radius: 24px; background: var(--paper-2);
   color: var(--ink); font: inherit; text-align: left; cursor: pointer;
-  transition: box-shadow var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
+  transition: box-shadow var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
-.pick b { font-size: 1.0625rem; font-weight: var(--fw-bold); letter-spacing: -0.02em; white-space: nowrap; }
-.pick span { font-size: 1.0625rem; font-weight: var(--fw-medium); color: var(--ink-2); white-space: nowrap; }
-@media (hover: hover) { .pick:hover { background: var(--surface-2); } }
-.pick[aria-checked='true'] { background: var(--action-tint); box-shadow: inset 0 0 0 2px var(--action); }
-.pick[aria-checked='true'] b, .pick[aria-checked='true'] span { color: var(--action-ink); }
+.pick b { font-size: 1.0625rem; font-weight: var(--fw-heavy); letter-spacing: -0.02em; white-space: nowrap; }
+.pickNow { order: -1; font-size: 1.75rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.1; white-space: nowrap; }
+@media (hover: hover) { .pick:hover { background: var(--paper-3); } }
+.pick:active { transform: scale(0.98); }
+.pick[aria-checked='true'] { background: var(--action); }
+.pick[aria-checked='true'] b, .pick[aria-checked='true'] .pickNow { color: var(--on-action); }
 .pick:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .view { min-width: 0; }
 /* PC에서만: 고르기 아래 남는 자리에 관련된 내 귀 노트(기기·조절 날짜는 힘듦 그래프의 점선) */
@@ -197,7 +199,8 @@
 @media (min-width: 1024px) {
   .trend { grid-template-columns: 300px minmax(0, 1fr); gap: 40px; align-items: start; }
   .picks { flex-direction: column; flex-wrap: nowrap; }
-  .pick { flex: none; min-height: 64px; padding: 0 20px; }
+  .pick { flex: none; min-height: 112px; padding: 16px 22px 18px; }
+  .pickNow { font-size: 2rem; }
   .notesRow { display: flex; min-height: 64px; padding: 0 20px; }
 }
 
@@ -237,13 +240,17 @@
 .near { display: grid; gap: 6px; }
 .near h3 { font-size: 1.0625rem; font-weight: var(--fw-heavy); }
 .near ul { list-style: none; margin: 0; padding: 0; display: grid; }
-.near li { display: grid; grid-template-columns: 2.6em minmax(0, 1fr); align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid var(--hairline); }
+.near li { display: grid; grid-template-columns: 2.6em minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; min-height: 56px; padding: 10px 0; border-bottom: 1px solid var(--hairline); }
 .near li:last-child { border-bottom: 0; }
-.near li b {
+.near li b { grid-row: 1 / span 2;
   font-size: 1.375rem; font-weight: var(--fw-heavy);
   text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 3px; text-underline-offset: 6px;
 }
-.near li span { font-size: 1.0625rem; color: var(--ink-2); word-break: keep-all; }
+.near li > span:nth-of-type(1) { font-size: 1.0625rem; font-weight: var(--fw-semibold); color: var(--ink); word-break: keep-all; }
+.nearMeter { grid-column: 2; position: relative; height: 10px; border-radius: 5px; background: var(--paper-2); }
+.nearMeter i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; }
+.nearMeter u { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--ink-2); }
+.nearPct { grid-column: 3; grid-row: 1 / span 2; font-size: 1.25rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
 
 /* 연습과 실생활: 한 주에 한 칸, 두 줄 */
 .life { display: grid; gap: 6px; }
@@ -266,3 +273,4 @@
 :global(:root[data-contrast='high']) .weekCard,
 :global(:root[data-contrast='high']) .ses,
 :global(:root[data-contrast='high']) .pick { box-shadow: inset 0 0 0 2px var(--ink-2); }
+:global(:root[data-contrast='high']) .pick[aria-checked='true'] { box-shadow: inset 0 0 0 3px var(--ink); }

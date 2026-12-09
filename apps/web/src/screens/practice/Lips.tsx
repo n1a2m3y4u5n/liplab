@@ -26,9 +26,10 @@ export { LipsPractice } from './LipsPractice';
 /** 검수 전 표시: 맨 아래 한 줄(결정 0017 §6). 결정 0020에 따라 15px, ink-2 */
 const FOOTNOTE = '언어재활사 검수 전 미리보기예요.';
 
+/** 빠르기는 앱 어디서나 '천천히 | 보통' 순서(전문가 채점: 화면마다 순서가 거꾸로였다) */
 const SPEED_OPTIONS = [
-  { value: 1 as Speed, label: '보통' },
   { value: 0.5 as Speed, label: '천천히' },
+  { value: 1 as Speed, label: '보통' },
 ];
 
 /* ── 한글 나누기: 낱말 속에서 이 수업의 글자 찾기 ─────────────── */

@@ -43,7 +43,7 @@ function Flow({ id, title, result, children, note, more }: { id: string; title: 
 function needs(s: PhonemeStat): string {
   if (s.n < MASTERY_RULE.minItems) return `${MASTERY_RULE.minItems - s.n}번 더 들어 보면 돼요`;
   if (s.talkers.length < MASTERY_RULE.minTalkers) return `다른 목소리로 ${MASTERY_RULE.minTalkers - s.talkers.length}명 더 들어 보면 돼요`;
-  if (s.est < MASTERY_RULE.threshold) return '몇 번 더 첫 시도에 맞히면 돼요';
+  if (s.est < MASTERY_RULE.threshold) return `첫 시도 ${pct(MASTERY_RULE.threshold)}%를 넘기면 돼요`;
   return '힌트 없이 소리만으로 한 번 더 들어 보면 돼요';
 }
 
@@ -95,6 +95,12 @@ export function FamiliarFlow({ rec, limit = 8 }: { rec: Records; limit?: number 
               <li key={s.id}>
                 <b style={{ ['--c' as string]: bandVar(s.id) }}>{labelOf(s.id)}</b>
                 <span>{needs(s)}</span>
+                {/* 지금 첫 시도 정답과 익숙해요 선(점선) */}
+                <span className={css.nearMeter} aria-hidden>
+                  <i style={{ width: `${pct(s.est)}%`, background: bandVar(s.id) }} />
+                  <u style={{ left: `${pct(MASTERY_RULE.threshold)}%` }} />
+                </span>
+                <span className={`${css.nearPct} num`}><span className="visually-hidden">지금 첫 시도 정답 </span>{pct(s.est)}%</span>
               </li>
             ))}
           </ul>

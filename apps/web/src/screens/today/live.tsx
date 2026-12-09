@@ -13,6 +13,7 @@ import type { TrackId } from '../../learn/core';
 import type { Plan } from '../../session/plan';
 import type { Learn } from '../../learn/tracks';
 import { LIP_CONTENT } from '../../lips/content';
+import { cleanSay } from '../../lips/say';
 import css from './live.module.css';
 
 /**
@@ -186,10 +187,11 @@ export function SpeakLive({ size = 'md' }: { size?: LiveSize }) {
   const [run, setRun] = useState(0);
   const pic = (
     <>
+      {/* 띠를 키우고 본보기 선은 처음부터 끝까지 띠 안에(전문가 채점: 선이 띠 밖에서 시작해 '작게 말하라'로 읽혔다) */}
       <svg viewBox="0 0 320 140" preserveAspectRatio="none" aria-hidden>
-        <rect x="0" y="44" width="320" height="52" rx="14" className={css.band} />
-        <path key={run} d="M8 104 C40 96 58 70 92 66 S150 84 182 64 S246 40 312 58" pathLength={1} className={css.voice} data-draw={(!calm && run > 0) || undefined} />
-        <circle cx="312" cy="58" r="6" className={css.dot} />
+        <rect x="0" y="28" width="320" height="84" rx="16" className={css.band} />
+        <path key={run} d="M8 84 C40 80 58 60 92 56 S150 74 182 58 S246 44 312 54" pathLength={1} className={css.voice} data-draw={(!calm && run > 0) || undefined} />
+        <circle cx="312" cy="54" r="6" className={css.dot} />
       </svg>
       <span className={css.speakTag}>알맞은 크기 띠</span>
       {size !== 'sm' && <span className={css.speakNote}>본보기 · 눌러서 다시 그리기</span>}
@@ -197,18 +199,33 @@ export function SpeakLive({ size = 'md' }: { size?: LiveSize }) {
   );
   if (size === 'sm') return <div className={css.speak} data-size={size}>{pic}</div>;
   return (
-    <button type="button" className={css.speak} data-size={size} onClick={() => setRun((r) => r + 1)} aria-label="목소리 선 본보기 다시 그리기">
+    <button type="button" className={css.speak} data-size={size} onClick={() => setRun((r) => r + 1)} aria-label="본보기, 눌러서 다시 그리기: 알맞은 크기 띠 안을 지나는 목소리 선">
       {pic}
     </button>
   );
 }
 
-/** 상황 대화: 병원 접수에서 처음 듣는 말, 열쇠 낱말에 밑줄 */
-export function TalkLive({ size = 'md' }: { size?: LiveSize }) {
+/** 상황 대화 무대의 3D 얼굴: 그 말을 소리 없이 말한다. 멈춰 있을 때는 첫 음절 순간에 서 있고, 누르면 처음부터 */
+function TalkFace({ text, id }: { text: string; id: string }) {
+  const { clock, playing } = useLipClock(id);
+  const [track] = useClockTracks(clock, [cleanSay(text)], 1);
+  const still = useMemo(() => syllableMoment(track!, 0), [track]);
+  useLayoutEffect(() => {
+    if (!playing) clock.seek(still);
+  }, [clock, still, playing]);
+  return (
+    <Mover clock={clock} track={track!} size="fill" label={`‘${text}’를 소리 없이 말하는 입, 눌러서 보기`} onTap={() => { clock.seek(0); clock.play(); }} />
+  );
+}
+
+/** 상황 대화: 병원 접수에서 처음 듣는 말, 열쇠 낱말에 밑줄. 큰 무대에서는 3D 얼굴이 그 말을 한다(빈 무대를 재료로) */
+export function TalkLive({ size = 'md', clockId }: { size?: LiveSize; clockId?: string }) {
   const { text, key, part } = TALK_LINE;
   const i = text.indexOf(key);
+  const face = size !== 'sm';
   return (
-    <figure className={css.talk} data-size={size}>
+    <figure className={css.talk} data-size={size} data-face={face || undefined}>
+      {face && <div className={css.talkFace}><TalkFace text={text} id={`${clockId ?? `talk-${size}`}-talk`} /></div>}
       <figcaption>병원 {part}에서 듣게 될 말</figcaption>
       <p>
         “{text.slice(0, i)}<u>{key}</u>{text.slice(i + key.length)}”
@@ -222,5 +239,5 @@ export function TrackLive({ id, learn, size = 'md', clockId, chips }: { id: Trac
   if (id === 'listen') return <ListenLive sylls={listenSylls(learn)} size={size} marks={chips || size === 'lg'} />;
   if (id === 'lips') return <LipsLive words={lipsNow(learn).words} id={clockId ?? `concept-${size}`} chips={chips} still={size === 'sm'} />;
   if (id === 'speak') return <SpeakLive size={size} />;
-  return <TalkLive size={size} />;
+  return <TalkLive size={size} clockId={clockId} />;
 }

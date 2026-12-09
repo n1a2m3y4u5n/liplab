@@ -12,7 +12,7 @@ import { useCalm } from '../../components/ui/useCalm';
 import { cardActions, SITUATION_LABEL, SITUATIONS, useCards, type Situation } from '../../state/cards';
 import css from './CardEditor.module.css';
 
-/** Show mode's stage on a 390×844 phone (viewport minus top/bottom bars). The preview is this stage, scaled. */
+/** 390×844 휴대폰에서 크게 보여 주기 무대의 크기(위아래 줄을 뺀 것). 미리 보기는 이 무대를 그대로 줄인 것이다. */
 const PHONE = { w: 358, h: 640 };
 const MAX_TEXT = 60;
 const MAX_NOTE = 40;
@@ -66,6 +66,11 @@ function Preview({ text, note, flipped }: { text: string; note: string; flipped:
   );
 }
 
+/**
+ * 카드 만들기·고치기 (결정 0020). 휴대폰 한 줄, PC 두 칸(1.2fr / 1fr): 왼쪽 = 보여 줄 말(옅은 보라 큰 면, 큰 글),
+ * 덧붙이는 말, 상황, 맨 위에 고정, 저장. 오른쪽 = 하늘 면에 휴대폰에서 보일 모습과 글자 크기 판단 한 줄.
+ * 제목 아래 회색 설명은 두지 않는다(짧을수록 크게 보인다는 것은 오른쪽 판단 줄이 말한다).
+ */
 export function CardEditor() {
   const { id } = useParams();
   const [params] = useSearchParams();
@@ -88,7 +93,8 @@ export function CardEditor() {
   if (id && !existing) {
     return (
       <div className={css.page}>
-        <PageHead back={{ to: '/cards/all', label: '모든 카드' }} title="이 카드를 찾지 못했어요" lead="지웠거나 다른 기기에서 만든 카드일 수 있어요." />
+        <PageHead back={{ to: '/cards/all', label: '모든 카드' }} title="이 카드를 찾지 못했어요" />
+        <p className={css.missing}>지웠거나 다른 기기에서 만든 카드일 수 있어요.</p>
       </div>
     );
   }
@@ -109,22 +115,23 @@ export function CardEditor() {
       <PageHead
         back={isNew ? { to: '/cards', label: '대화' } : { to: '/cards/all', label: '모든 카드' }}
         title={isNew ? '새 카드 만들기' : '카드 고치기'}
-        lead={isNew ? '내 상황에 맞는 말을 적어요. 짧을수록 더 크게 보여요.' : existing?.custom ? '내가 만든 카드예요.' : '기본 카드도 내 말투로 고칠 수 있어요.'}
       />
 
-      <form className={css.layout} onSubmit={(e) => { e.preventDefault(); save(); }} noValidate>
+      <form className={css.grid} onSubmit={(e) => { e.preventDefault(); save(); }} noValidate>
         <div className={css.form}>
-          <div className={css.field}>
-            <label htmlFor={`${uid}-text`} className={css.label}>
-              보여 줄 말 <span className={`${css.counter} mono`} data-near={text.length > MAX_TEXT - 10 || undefined}>{text.length}/{MAX_TEXT}</span>
+          {/* 보여 줄 말: 옅은 보라 큰 면, 적는 말이 곧 크게 보인다(대화의 보여 줄 말 판과 같은 짜임) */}
+          <div className={css.say} data-invalid={!!error || undefined}>
+            <label htmlFor={`${uid}-text`} className={css.sayHead}>
+              <span>보여 줄 말</span>
+              <span className={`${css.counter} num`} data-near={text.length > MAX_TEXT - 10 || undefined}>{text.length}/{MAX_TEXT}</span>
             </label>
             <textarea
               id={`${uid}-text`}
               ref={textRef}
-              className={`${css.textarea} sq`}
+              className={css.textarea}
               value={text}
               maxLength={MAX_TEXT}
-              rows={3}
+              rows={2}
               onChange={(e) => { setText(e.target.value); setError(''); }}
               placeholder="예: 천천히 한 번 더 말씀해 주세요"
               aria-invalid={!!error || undefined}
@@ -144,13 +151,14 @@ export function CardEditor() {
             {text.trim() ? (
               <Preview text={text} note={note} flipped={false} />
             ) : (
-              <p className={`${css.previewEmpty} sq`}>적은 말이 여기에 가장 크게 보여요</p>
+              <p className={css.previewEmpty}>적은 말이 여기에 가장 크게 보여요</p>
             )}
           </div>
 
           <div className={css.field}>
             <label htmlFor={`${uid}-note`} className={css.label}>
-              덧붙이는 말 <small>(선택)</small> <span className={`${css.counter} mono`}>{note.length}/{MAX_NOTE}</span>
+              <span>덧붙이는 말 <span className={css.opt}>(선택)</span></span>
+              <span className={`${css.counter} num`}>{note.length}/{MAX_NOTE}</span>
             </label>
             <input
               id={`${uid}-note`}
@@ -178,7 +186,7 @@ export function CardEditor() {
           />
 
           <div className={css.pinRow}>
-            <Toggle checked={pinned} onChange={setPinned} label="맨 위에 고정" hint="대화 탭을 열면 가장 먼저 보여요" />
+            <Toggle checked={pinned} onChange={setPinned} label="맨 위에 고정" />
           </div>
 
           <div className={css.actions}>
@@ -190,7 +198,7 @@ export function CardEditor() {
             <div className={css.danger}>
               {!confirmDelete ? (
                 <button type="button" className={css.deleteBtn} onClick={() => setConfirmDelete(true)}>
-                  <Trash size={18} aria-hidden /> 이 카드 지우기
+                  <Trash size={20} aria-hidden /> 이 카드 지우기
                 </button>
               ) : (
                 <Confirm
@@ -206,12 +214,14 @@ export function CardEditor() {
           )}
         </div>
 
-        <aside className={css.side} aria-label="미리 보기">
+        {/* PC: 하늘 면에 휴대폰에서 보일 모습 그대로, 상대 쪽으로 돌려 볼 수 있다 */}
+        <aside className={css.side} aria-labelledby={`${uid}-pv`}>
           <div className={css.sideHead}>
-            <h2>보여 줄 때 모습</h2>
-            <Button variant="quiet" size="md" onClick={() => setFlipped((f) => !f)} icon={<ArrowsClockwise size={18} weight="bold" aria-hidden />}>
+            <h2 id={`${uid}-pv`}>보여 줄 때 모습</h2>
+            <button type="button" className={css.flipBtn} onClick={() => setFlipped((f) => !f)} aria-pressed={flipped}>
+              <ArrowsClockwise size={18} weight="bold" aria-hidden />
               {flipped ? '내 쪽으로 돌리기' : '상대 쪽으로 돌려 보기'}
-            </Button>
+            </button>
           </div>
           <Preview text={text} note={note} flipped={flipped} />
         </aside>

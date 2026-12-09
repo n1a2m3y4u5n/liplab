@@ -32,7 +32,7 @@
 
 .stage {
   position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0;
-  height: clamp(300px, 44svh, 440px); border-radius: 32px; overflow: hidden; scroll-snap-align: center;
+  height: clamp(18.75rem, 44svh, 27.5rem); border-radius: 32px; overflow: hidden; scroll-snap-align: center;
   background: var(--paper-2);
 }
 .stage[data-track='listen'] { background: var(--tile-sky); }
@@ -50,8 +50,8 @@
 /* 종류 단추 넷: 테두리 있는 단추, 고른 것은 보라 테두리+옅은 보라, 추천은 글자 꼬리표 */
 .modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 14px; padding: 0 20px; }
 .mode {
-  position: relative; height: 52px; padding: 0 6px; border: 1.5px solid var(--paper-3); border-radius: 16px; cursor: pointer;
-  background: var(--surface); color: var(--ink); font: inherit; font-size: 1rem; font-weight: var(--fw-bold); white-space: nowrap;
+  position: relative; min-height: 3.25rem; padding: 4px 6px; border: 1.5px solid var(--paper-3); border-radius: 16px; cursor: pointer;
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 1rem; font-weight: var(--fw-bold); line-height: 1.2; word-break: keep-all;
   transition: border-color var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
 }
 .mode[aria-pressed='true'] { border-color: var(--action); background: var(--action-tint); color: var(--action-ink); }
@@ -93,7 +93,7 @@
   .top { padding: 0 0 22px; max-width: 760px; }
   .title { font-size: 2.5rem; }
   .why { font-size: 1.125rem; }
-  .stage { height: 480px; }
+  .stage { height: 30rem; }
   .modes { display: none; }
   .line { display: block; margin: 18px 0 0; }
   .go { display: inline-flex; margin: 16px 0 0; width: 360px; }

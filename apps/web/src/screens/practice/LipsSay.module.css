@@ -23,11 +23,11 @@
 
 .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .play {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 52px; padding: 0 22px; border-radius: 16px; cursor: pointer;
-  border: 1.5px solid var(--paper-3); background: var(--surface); color: var(--ink); font: inherit; font-size: 1.0625rem; font-weight: var(--fw-heavy);
-  transition: border-color var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 52px; min-width: 120px; padding: 0 22px; border-radius: 16px; cursor: pointer;
+  border: 0; background: var(--action); color: var(--on-action); font: inherit; font-size: 1.0625rem; font-weight: var(--fw-heavy);
+  transition: background var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
-@media (hover: hover) { .play:hover { border-color: var(--ink-4); } }
+@media (hover: hover) { .play:hover { background: var(--action-hover); } }
 .play:active { transform: scale(0.97); }
 
 .picksCol { display: grid; gap: 26px; align-content: start; min-width: 0; }
@@ -39,9 +39,10 @@
   font: inherit; font-size: 1.5rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; color: var(--ink);
   transition: border-color var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
 }
-.input::placeholder { color: var(--ink-4); font-weight: var(--fw-bold); }
+.input::placeholder { color: var(--ink-2); font-weight: var(--fw-bold); }
 .input:focus { outline: none; border-color: var(--action); box-shadow: 0 0 0 4px var(--action-tint); }
 .warn { font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); line-height: 1.5; }
+.inputRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .formRow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; margin-top: 6px; }
 .toggle {
   height: 56px; padding: 0 16px; border-radius: 18px; cursor: pointer; border: 1.5px solid var(--paper-3); background: var(--surface);
@@ -49,12 +50,27 @@
 }
 .toggle[aria-pressed='true'] { border-color: var(--action); background: var(--action-tint); color: var(--action-ink); }
 .go {
-  height: 56px; border: 0; border-radius: 18px; cursor: pointer; background: var(--action); color: var(--on-action);
-  font: inherit; font-size: 1.125rem; font-weight: var(--fw-heavy);
-  transition: background var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
+  width: 64px; height: 64px; display: grid; place-items: center; border: 0; border-radius: 18px; cursor: pointer;
+  background: var(--ink); color: var(--surface);
+  transition: transform var(--dur-press) var(--ease-out);
 }
-@media (hover: hover) { .go:hover { background: var(--action-hover); } }
-.go:active { transform: scale(0.98); background: var(--action-press); }
+.go:active { transform: scale(0.95); }
+.goWide {
+  height: 56px; border: 0; border-radius: 18px; cursor: pointer; background: var(--ink); color: var(--surface);
+  font: inherit; font-size: 1.0625rem; font-weight: var(--fw-heavy);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.goWide:active { transform: scale(0.98); }
+/* 글자 가리기: 얼굴 아래 글 대신 '글자 보기' */
+.hideBtn {
+  display: inline-flex; align-items: center; gap: 6px; height: 52px; padding: 0 16px; border-radius: 16px; cursor: pointer;
+  border: 1.5px solid var(--paper-3); background: var(--surface); color: var(--ink); font: inherit; font-size: 1rem; font-weight: var(--fw-bold);
+}
+.hideBtn[aria-pressed='true'] { border-color: var(--action); background: var(--action-tint); color: var(--action-ink); }
+.reveal {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border: 0; border-radius: 16px; cursor: pointer;
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 1.0625rem; font-weight: var(--fw-heavy);
+}
 
 .picks { display: grid; gap: 10px; }
 .pickTitle { font-size: 1.0625rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; }

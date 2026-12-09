@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
-import { ArrowClockwise, Pause, Play } from '@phosphor-icons/react';
+import { ArrowClockwise, ArrowRight, Eye, EyeSlash, Pause, Play } from '@phosphor-icons/react';
 import { syllableAt, type Track } from '@liplab/avatar-motion';
 import { Mover } from '../../components/lips/Mover';
 import { useLipClock } from '../../components/lips/Stage';
@@ -60,6 +60,9 @@ export function LipsSay() {
   const [speed, setSpeed] = useState<Speed>(0.5);
   const tracks = useClockTracks(clock, words, speed);
   const [go, setGo] = useState(0);
+  // 글자 가리기: 입을 먼저 읽고 글자는 눌러서 확인한다(인출 연습, 전문가 채점 2026-12-09). 새 말을 고르면 다시 가려진다
+  const [hide, setHide] = useState(false);
+  const [shown, setShown] = useState(false);
   const idA = useId();
   const idB = useId();
   // 새 말을 고르면 처음부터 한 번 보여 준다
@@ -79,6 +82,7 @@ export function LipsSay() {
     if (cb) rememberSay(cb);
     setRecent(recentSays());
     setGo((n) => n + 1);
+    setShown(false);
   };
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -96,17 +100,25 @@ export function LipsSay() {
         <div className={css.grid}>
           <form className={css.form} onSubmit={submit}>
             <label htmlFor={idA} className={css.label}>볼 말</label>
-            <input
-              id={idA}
-              className={css.input}
-              value={draftA}
-              maxLength={SAY_MAX + 10}
-              onChange={(e) => setDraftA(e.target.value)}
-              placeholder="예: 김민지 선생님"
-              autoComplete="off"
-              enterKeyHint="go"
-              lang="ko"
-            />
+            {/* 적는 칸 옆 화살표 하나로 바꾼다. 보기·다시 보기는 얼굴 아래 단추 하나가 맡는다(재생 단추가 둘이던 것을 하나로) */}
+            <div className={css.inputRow}>
+              <input
+                id={idA}
+                className={css.input}
+                value={draftA}
+                maxLength={SAY_MAX + 10}
+                onChange={(e) => setDraftA(e.target.value)}
+                placeholder="예: 김민지 선생님"
+                autoComplete="off"
+                enterKeyHint="go"
+                lang="ko"
+              />
+              {!two && (
+                <button type="submit" className={css.go}>
+                  <ArrowRight size={24} weight="bold" aria-hidden /><span className="visually-hidden">이 말로 보기</span>
+                </button>
+              )}
+            </div>
             {two && (
               <>
                 <label htmlFor={idB} className={css.label}>견줄 말</label>
@@ -128,7 +140,7 @@ export function LipsSay() {
               <button type="button" className={css.toggle} aria-pressed={two} onClick={() => setTwo((v) => !v)}>
                 {two ? '한 말만 보기' : '두 말 견주기'}
               </button>
-              <button type="submit" className={css.go}>입모양 보기</button>
+              {two && <button type="submit" className={css.goWide}>두 말로 보기</button>}
             </div>
           </form>
           <section className={css.stageCol} aria-label="말하는 얼굴">
@@ -138,7 +150,11 @@ export function LipsSay() {
                   <div className={css.mover}>
                     <Mover clock={clock} track={t!} label={`‘${words[i]}’를 말하는 입`} size="fill" onTap={() => clock.restart()} />
                   </div>
-                  <figcaption className={css.cap}><Spoken clock={clock} track={t!} /></figcaption>
+                  <figcaption className={css.cap}>
+                    {hide && !shown
+                      ? <button type="button" className={css.reveal} onClick={() => setShown(true)}><Eye size={20} weight="bold" aria-hidden />글자 보기</button>
+                      : <Spoken clock={clock} track={t!} />}
+                  </figcaption>
                 </figure>
               ))}
             </div>
@@ -157,6 +173,9 @@ export function LipsSay() {
                 {playing ? '멈추기' : atEnd ? '다시 보기' : '보기'}
               </button>
               <Segmented label="빠르기" value={speed} options={SPEEDS} onChange={setSpeed} />
+              <button type="button" className={css.hideBtn} aria-pressed={hide} onClick={() => { setHide((v) => !v); setShown(false); }}>
+                <EyeSlash size={20} weight="bold" aria-hidden />글자 가리기
+              </button>
             </div>
           </section>
 

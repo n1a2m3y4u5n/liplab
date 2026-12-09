@@ -61,8 +61,9 @@ export function Trends() {
                 key={o.value} type="button" role="radio" data-v={o.value} className={css.pick}
                 aria-checked={v === o.value} tabIndex={v === o.value ? 0 : -1} onClick={() => go(o.value)}
               >
+                {/* 색 면 타일(결정 0020): 지금 값이 크게, 이름은 한 줄. 읽는 순서는 이름 → 값 */}
                 <b>{o.label}</b>
-                <span><span className="visually-hidden">, </span>{o.now}</span>
+                <span className={css.pickNow}><span className="visually-hidden">, </span>{o.now}</span>
               </button>
             ))}
           </div>

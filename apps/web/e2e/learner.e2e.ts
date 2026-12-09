@@ -98,7 +98,8 @@ test('done and home read the same practice log', async ({ page }) => {
   await expect(page.getByText('목표 주 3일 중')).toContainText('1일');
   await expect(page.getByText(/^이번 주 \d+일$/)).toHaveCount(0);
   // 오늘 9분을 했고 목표가 5분으로 줄었으니, 시작 단추는 매듭을 짓고 '5분 더'를 권한다
-  await expect(page.getByRole('link', { name: /오늘 목표 채움 · 5분 더 하기/ })).toHaveAttribute('href', '/session/today');
+  // 단추는 수업 이름 + '5분 더', 정말 5분만 연다(?min=5)
+  await expect(page.getByRole('link', { name: /\S+ 5분 더 하기/ })).toHaveAttribute('href', '/session/today?min=5');
   await expect(page.getByText(/섞인 복습/)).toBeVisible();
 });
 

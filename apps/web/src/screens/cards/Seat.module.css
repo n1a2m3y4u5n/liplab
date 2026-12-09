@@ -1,67 +1,146 @@
-/* 자리 고르기 (결정 0017 세부 화면 틀). 결과 문장 한 줄이 먼저, 막대가 그 그림, 숫자는 '숫자로 보기' 안.
-   잰 것은 잉크, 가장 조용한 자리와 앞으로 가는 단추만 보라. 소리 높이 색(주황·노랑·보라)은 쓰지 않는다. */
+/* 자리 고르기 (결정 0020): 흰 바탕, 민트 무대 하나에 결과 문장과 자리마다 세로 소음 막대. 가장 조용한 자리만 보라.
+   휴대폰 한 줄, PC 두 칸(1.2fr / 1fr): 왼쪽 무대, 오른쪽 고르기·재기·재는 법·숫자로 보기·안내. 작은 회색 설명 없음. */
 .page {
-  box-sizing: content-box; max-width: var(--detail-w); margin-inline: 0;
-  padding: 0 var(--gutter) var(--s-16); /* 위 여백은 PageHead가 (안전 영역 + --detail-top) */
+  max-width: 1120px; margin-inline: 0;
+  padding: 0 20px calc(env(safe-area-inset-bottom) + 120px); /* 위 여백은 PageHead가 */
 }
-.body { display: grid; gap: var(--s-6); min-width: 0; max-width: 40rem; }
+@media (min-width: 600px) { .page { padding: 0 32px 64px; } }
+@media (min-width: 1024px) { .page { padding: 0 40px 64px; } }
 
-/* 결과 한 줄 */
-.answer:empty { display: none; }
-.verdict { font-size: var(--t-section); font-weight: var(--fw-heavy); line-height: 1.35; letter-spacing: -0.03em; word-break: keep-all; }
-.sub { margin-top: 2px; font-size: var(--t-sub); font-weight: var(--fw-medium); color: var(--ink-2); line-height: 1.55; word-break: keep-all; text-wrap: pretty; }
-.measuring { display: grid; gap: var(--s-2); }
-.measuring .sub { margin-top: 0; }
-.trace { width: 100%; height: 48px; display: block; margin-top: var(--s-1); background: var(--paper-2); border-radius: var(--r-control); }
-.trace polyline { fill: none; stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.trace line { stroke: var(--action); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.grid > * { min-width: 0; }
 
-/* 자리 막대: 이름, 막대, 다시 재기 / 아래에 한 줄 */
-.bars { list-style: none; margin: 0; padding: 0; display: grid; }
-.bar {
-  display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 44px; grid-template-areas: 'name track redo' '. words .';
-  align-items: center; column-gap: var(--s-3); row-gap: 2px; padding: var(--s-2) 0;
+/* ── 무대: 민트 면, 결과 한 문장, 그 아래 막대 셋 ─────────── */
+.stage {
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 20px;
+  padding: 22px 20px 20px; border-radius: 32px; background: var(--tile-mint);
 }
-.bar + .bar { border-top: 1px solid var(--hairline); }
-.barName { grid-area: name; font-size: var(--t-row); font-weight: var(--fw-bold); line-height: 1.3; word-break: keep-all; }
-.track { grid-area: track; position: relative; height: 14px; border-radius: var(--r-pill); background: var(--paper-2); overflow: hidden; }
-.track i { position: absolute; inset: 0 auto 0 0; border-radius: var(--r-pill); background: var(--ink-3); }
-.bar[data-best] .track i { background: var(--action); }
-.bar[data-best] .barName { color: var(--action-ink); }
-.barWords { grid-area: words; font-size: var(--t-small); font-weight: var(--fw-medium); color: var(--ink-2); line-height: 1.45; word-break: keep-all; }
+.stage:not([data-busy]) { grid-template-rows: auto minmax(0, 1fr); }
+.answer { display: grid; align-content: start; min-width: 0; }
+.verdict {
+  font-size: 1.625rem; font-weight: var(--fw-heavy); line-height: 1.3; letter-spacing: -0.04em; color: var(--ink);
+  word-break: keep-all; text-wrap: pretty;
+}
+.sub {
+  margin-top: 6px; font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; letter-spacing: -0.02em; color: var(--ink);
+  word-break: keep-all; text-wrap: pretty;
+}
+.liveHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.count {
+  flex: none; display: inline-flex; align-items: baseline; gap: 2px; margin-top: -4px;
+  font-size: 1.125rem; font-weight: var(--fw-heavy); color: var(--tile-mint-ink);
+}
+.count b { font-size: 3rem; line-height: 1; letter-spacing: -0.05em; color: var(--ink); }
+.trace { width: 100%; height: 64px; display: block; border-radius: 18px; background: color-mix(in oklab, var(--surface) 78%, transparent); }
+.trace polyline { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.trace line { stroke: var(--action); stroke-width: 3; vector-effect: non-scaling-stroke; }
+
+/* 자리 막대: 세 칸이 늘 같은 자리에 있다. 막대는 아래에서 차오르고, 이름·판단·소음 종류는 그 아래 */
+.seats {
+  list-style: none; margin: 0; padding: 0; min-height: 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+}
+.seat {
+  display: grid; grid-template-rows: minmax(168px, 1fr) auto auto auto auto; justify-items: center; align-content: stretch;
+  gap: 2px; min-width: 0; text-align: center;
+}
+.track {
+  position: relative; width: 100%; max-width: 148px; height: 100%; margin-bottom: 10px;
+  border-radius: 22px; background: color-mix(in oklab, var(--surface) 74%, transparent); overflow: hidden;
+}
+.track i {
+  position: absolute; left: 0; right: 0; bottom: 0; border-radius: 22px;
+  background: color-mix(in oklab, var(--tile-mint-ink) 44%, transparent);
+}
+.seat[data-best] .track { box-shadow: inset 0 0 0 3px var(--action); }
+.seat[data-best] .track i { background: var(--action); }
+.seat[data-live] .track i { background: color-mix(in oklab, var(--action) 48%, transparent); transition: height 120ms linear; }
+.seat[data-empty] .track { background: transparent; border: 2px dashed color-mix(in oklab, var(--tile-mint-ink) 30%, transparent); }
+.seat[data-next] .track { border-color: var(--action); background: color-mix(in oklab, var(--surface) 50%, transparent); }
+
+.seatName {
+  max-width: 100%; font-size: 1.0625rem; font-weight: var(--fw-heavy); line-height: 1.3; letter-spacing: -0.02em; color: var(--ink);
+  word-break: keep-all;
+}
+.seatWords { max-width: 100%; font-size: 1rem; font-weight: var(--fw-bold); line-height: 1.35; color: var(--ink); word-break: keep-all; text-wrap: balance; }
+.seatKind {
+  max-width: 100%; margin-top: 2px; font-size: 0.9375rem; font-weight: var(--fw-semibold); line-height: 1.35; color: var(--tile-mint-ink);
+  word-break: keep-all; text-wrap: balance;
+}
+.seat[data-best] .seatName, .seat[data-best] .seatWords { color: var(--action-ink); }
+.seat[data-empty] .seatName { color: var(--ink-2); }
+.seat[data-empty] .seatWords { color: var(--tile-mint-ink); font-weight: var(--fw-semibold); }
+.seat[data-next] .seatName { color: var(--ink); }
+.seat[data-next] .seatWords { color: var(--action-ink); font-weight: var(--fw-bold); }
 .redo {
-  grid-area: redo; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--r-pill);
-  background: transparent; color: var(--ink-2); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-top: 6px; padding: 0 14px;
+  border: 0; border-radius: 14px; background: color-mix(in oklab, var(--surface) 74%, transparent); color: var(--ink); cursor: pointer;
+  font: inherit; font-size: 0.9375rem; font-weight: var(--fw-bold);
+  transition: background var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
-.redo:disabled { opacity: 0.4; cursor: default; }
-@media (hover: hover) { .redo:not(:disabled):hover { background: var(--paper-2); color: var(--ink); } }
-.bar[data-empty] { min-height: 44px; }
-.bar[data-empty] .barName { color: var(--ink-3); font-weight: var(--fw-medium); }
-.bar[data-empty] .track { background: transparent; border: 1px dashed var(--hairline-strong); }
+.redo:disabled { opacity: 0.45; cursor: default; }
+.redo:active:not(:disabled) { transform: scale(0.96); }
+@media (hover: hover) { .redo:not(:disabled):hover { background: var(--surface); } }
 
-@media (max-width: 599px) {
-  .bar { grid-template-columns: minmax(0, 1fr) 44px; grid-template-areas: 'name redo' 'track track' 'words words'; row-gap: 6px; }
-  .bar[data-empty] { grid-template-columns: 4.5rem minmax(0, 1fr); grid-template-areas: 'name track'; }
+/* ── 오른쪽: 고르기, 재기, 재는 법, 숫자로 보기, 안내 ───────── */
+.side { display: grid; gap: 28px; align-content: start; }
+.act { display: grid; gap: 16px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.controls > [data-variant='primary'], .controls > [data-variant='secondary'] { flex: 1 1 220px; }
+.full { font-size: 1.0625rem; font-weight: var(--fw-bold); line-height: 1.5; letter-spacing: -0.02em; word-break: keep-all; }
+.blocked {
+  padding: 16px 18px; border-radius: 20px; background: var(--paper-2);
+  font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink); word-break: keep-all;
 }
+.section { display: grid; gap: 10px; min-width: 0; }
+.h2 { font-size: 1.375rem; font-weight: var(--fw-heavy); line-height: 1.3; letter-spacing: -0.035em; }
+.steps { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--paper-3); }
+.steps li {
+  display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 0; border-bottom: 1.5px solid var(--paper-3);
+  font-size: 1.0625rem; font-weight: var(--fw-bold); line-height: 1.4; letter-spacing: -0.02em; word-break: keep-all;
+}
+.steps b { flex: none; width: 18px; font-size: 1.1875rem; font-weight: var(--fw-heavy); color: var(--action-ink); }
 
-/* 재기 */
-.go { display: grid; gap: var(--s-3); }
-.how { font-size: var(--t-sub); font-weight: var(--fw-medium); color: var(--ink-2); line-height: 1.55; word-break: keep-all; }
-.controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
-
-/* 숫자로 보기: 보고 싶은 사람만 */
-.numbers { border-top: 1px solid var(--hairline); padding-top: var(--s-2); }
+/* 숫자로 보기: 보고 싶은 사람만. 옅은 회색 면 하나 */
+.numbers { padding: 0 18px; border-radius: 20px; background: var(--paper-2); }
 .numbers summary {
-  display: inline-flex; align-items: center; min-height: 44px; cursor: pointer;
-  font-size: var(--t-sub); font-weight: var(--fw-bold); color: var(--ink-2);
+  display: flex; align-items: center; justify-content: space-between; min-height: 60px; cursor: pointer; list-style: none;
+  font-size: 1.0625rem; font-weight: var(--fw-heavy); letter-spacing: -0.02em; color: var(--ink);
 }
-.numbers summary:hover { color: var(--ink); }
-.numbers ul { list-style: none; margin: var(--s-1) 0 0; padding: 0; display: grid; gap: var(--s-2); }
-.numbers li { display: grid; gap: 2px; font-size: var(--t-sub); }
-.numbers li b { font-weight: var(--fw-bold); }
-.numbers li span { color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.numbers p { margin-top: var(--s-3); font-size: var(--t-small); font-weight: var(--fw-medium); color: var(--ink-2); line-height: 1.55; word-break: keep-all; }
+.numbers summary::-webkit-details-marker { display: none; }
+.numbers summary::after {
+  content: ''; width: 9px; height: 9px; margin-right: 4px; border-right: 2.5px solid var(--ink-2); border-bottom: 2.5px solid var(--ink-2);
+  transform: rotate(45deg) translate(-2px, -2px); transition: transform var(--dur-quick) var(--ease-out);
+}
+.numbers[open] summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+.numbers ul { list-style: none; margin: 0; padding: 0; }
+.numbers li {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 12px 0;
+  border-top: 1.5px solid var(--paper-3); font-size: 1rem; line-height: 1.45;
+}
+.numbers li b { font-weight: var(--fw-bold); word-break: keep-all; }
+.numbers li span { text-align: right; color: var(--ink-2); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; word-break: keep-all; }
+.numbers p {
+  padding: 12px 0 16px; border-top: 1.5px solid var(--paper-3);
+  font-size: 0.9375rem; font-weight: var(--fw-medium); line-height: 1.55; color: var(--ink-2); word-break: keep-all;
+}
 
-.fine { font-size: var(--t-small); font-weight: var(--fw-medium); color: var(--ink-2); line-height: 1.55; word-break: keep-all; text-wrap: pretty; }
+.fine { font-size: 1rem; font-weight: var(--fw-semibold); line-height: 1.55; color: var(--ink-2); word-break: keep-all; text-wrap: pretty; }
 
-:global(:root[data-contrast='high']) .track { box-shadow: inset 0 0 0 1px var(--ink); }
+/* PC: 두 칸. 무대는 오른쪽 칸 높이까지 차고, 막대가 남는 높이를 채운다 */
+@media (min-width: 1024px) {
+  .grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 32px; align-items: stretch; }
+  .stage { gap: 24px; padding: 28px 28px 24px; }
+  .verdict { font-size: 2.125rem; }
+  .sub { font-size: 1.125rem; }
+  .seats { gap: 16px; }
+  .seat { grid-template-rows: minmax(250px, 1fr) auto auto auto auto; }
+  .seatName { font-size: 1.1875rem; }
+  .seatWords { font-size: 1.0625rem; }
+  .count b { font-size: 3.5rem; }
+  .trace { height: 80px; }
+}
+
+:global(:root[data-contrast='high']) .stage,
+:global(:root[data-contrast='high']) .numbers { box-shadow: inset 0 0 0 2px var(--ink); }
+:global(:root[data-contrast='high']) .track { box-shadow: inset 0 0 0 2px var(--ink); }

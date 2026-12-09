@@ -21,10 +21,10 @@
   --data-soft: #b6a8ff;      /* quieter marks: past bars, review cards */
 
   /* ── Sound bands (data colour, charts only) ─────────── */
-  --coral: #f2701c;          /* low  ~250–900 Hz */
+  --coral: #d4520a;          /* low  ~250–900 Hz. 중간(노랑)과 밝기 차를 벌림(접근성 검토 2026-12-09: 1.39:1 → 2.3:1), 예전 #f2701c */
   --coral-ink: #c2540a;
   --coral-tint: #fff0e6;
-  --saffron: #f5a000;        /* mid  ~900–3500 Hz */
+  --saffron: #f7b500;        /* mid  ~900–3500 Hz. 예전 #f5a000 */
   --saffron-ink: #8a5a00;
   --saffron-tint: #fff5db;
   --iris: #7856f5;           /* high ~3500–8000 Hz */

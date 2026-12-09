@@ -15,12 +15,12 @@ const DECK_LABEL = (key: string) =>
   key === 'say' ? '방금 쓴 말' : key === 'pinned' ? '고정한 카드' : key in SITUATION_LABEL ? `${SITUATION_LABEL[key as keyof typeof SITUATION_LABEL]} 카드` : '모든 카드';
 const SAY_MAX = 200;
 
-/** A line typed in the 대화 say-box: shown like a card, never saved or counted. */
+/** 대화 탭에 쓴 말: 카드처럼 보이지만 저장하거나 세지 않는다. */
 const sayCard = (text: string): RequestCard => ({
   id: 'say', text, note: null, situation: 'general', pinned: false, custom: true, uses: 0, lastUsed: null, createdAt: '',
 });
 
-/** One card, sized to the largest type that fits. Owns its refs so slides in and out measure independently. */
+/** 카드 한 장을 들어가는 가장 큰 글자로. 들어오고 나가는 장이 따로 재도록 ref를 저마다 가진다. */
 function Shown({ card }: { card: RequestCard }) {
   const box = useRef<HTMLDivElement>(null);
   const fit = useRef<HTMLDivElement>(null);
@@ -60,7 +60,7 @@ export function ShowMode() {
   const card = index >= 0 ? list[index] : undefined;
   const wake = useWakeLock(!!card);
 
-  // count a "show" once per card (StrictMode-safe)
+  // 보여 준 횟수는 카드마다 한 번만 센다(StrictMode에서도)
   const counted = useRef<string | null>(null);
   useEffect(() => {
     if (card && !free && counted.current !== card.id) { counted.current = card.id; cardActions.markUsed(card.id); }

@@ -50,9 +50,10 @@ export function Place() {
           <motion.section aria-labelledby="pl-todo" className={css.section} {...enter(1, calm)}>
             <h2 id="pl-todo" className={css.h2}>가기 전에 할 일</h2>
             <ol className={css.tips}>
-              {place.tips.map((t) => (
+              {place.tips.map((t, i) => (
                 <li key={t.head}>
-                  <span className={css.tick} aria-hidden><Check size={18} weight="bold" /></span>
+                  {/* 순서 숫자(체크 표시는 '이미 한 일'로 읽혔다, 전문가 채점 2026-12-09) */}
+                  <span className={css.tick} aria-hidden>{i + 1}</span>
                   {/* 할 일과 까닭을 한 문단으로: 굵은 할 일, 이어서 같은 크기의 까닭 */}
                   <p><b>{t.head}</b> {t.why}</p>
                 </li>

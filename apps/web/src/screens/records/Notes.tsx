@@ -109,14 +109,14 @@ function Item({ n }: { n: EarNote }) {
     >
       <span className={`${css.date} num`}>{fmtK(n.date)}</span>
       <span className={css.dot} aria-hidden />
+      {/* 제목과 메모를 한 문단으로(결정 0020): 굵은 제목 뒤에 같은 크기의 메모. 종류·어려움·도움이 된 것은 그 아래 한 줄 */}
       <div className={css.body}>
-        <div className={css.itemHead}>
-          <b>{n.title}</b>
-          <span className={css.kind}><span className="visually-hidden">, </span>{KIND_LABEL[n.kind]}</span>
+        <p className={css.text}><b>{n.title}</b>{n.body && <> {n.body}</>}</p>
+        <div className={css.meta}>
+          <span className={css.kind}><span className="visually-hidden">종류 </span>{KIND_LABEL[n.kind]}</span>
           {n.level && <Level v={n.level} />}
+          {n.helped && <span className={css.helped}>도움이 된 것 {n.helped.join(', ')}</span>}
         </div>
-        {n.body && <p>{n.body}</p>}
-        {n.helped && <p className={css.helped}>도움이 된 것: {n.helped.join(', ')}</p>}
       </div>
       <button type="button" className={css.del} onClick={() => removeNote(n.id)} aria-label={`${n.title} 노트 지우기`}><Trash size={18} /></button>
     </motion.li>
@@ -169,9 +169,9 @@ export function Notes() {
               <div className={css.empty}>
                 <p><b>아직 노트가 없어요.</b> 이런 날을 한 줄씩 적어요.</p>
                 <ul className={css.kinds}>
-                  <li><i data-kind="device" aria-hidden />기기, 조절 <span>흐름 자세히의 힘듦 그래프에 점선으로 보여요</span></li>
-                  <li><i data-kind="situation" aria-hidden />상황 <span>얼마나 어려웠는지, 무엇이 도움이 됐는지</span></li>
-                  <li><i data-kind="fatigue" aria-hidden />피로 <span>귀가 얼마나 피곤했는지</span></li>
+                  <li><i data-kind="device" aria-hidden /><p><b>기기, 조절</b> 흐름 자세히의 힘듦 그래프에 점선으로 보여요</p></li>
+                  <li><i data-kind="situation" aria-hidden /><p><b>상황</b> 얼마나 어려웠는지, 무엇이 도움이 됐는지</p></li>
+                  <li><i data-kind="fatigue" aria-hidden /><p><b>피로</b> 귀가 얼마나 피곤했는지</p></li>
                 </ul>
               </div>
             ) : months.map(([ym, ns]) => (

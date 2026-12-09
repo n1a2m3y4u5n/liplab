@@ -57,7 +57,7 @@ function tracksNow(learn: Learn, met: boolean): Record<TrackId, TrackNow> {
     const rec = id === recommended;
     const nextName = t.next?.title ?? lv.title;
     const progress = t.total
-      ? `${t.name}는 수업 ${t.total}개 중 ${t.done}개가 익숙해요. 다음은 ‘${nextName}’이에요.`
+      ? `${t.name}는 수업 ${t.total}개 중 ${t.done}개를 ${id === 'listen' ? '익혔어요' : '해 봤어요'}. 다음은 ‘${nextName}’이에요.`
       : `${t.name}는 처음이에요. ‘${nextName}’부터 가볍게 시작해요.`;
     const base = { id, name: t.name, where: `${lv.n}단계 ${lv.title}`, done: t.done, total: t.total, item: t.next };
     if (id === 'listen') {
@@ -66,9 +66,10 @@ function tracksNow(learn: Learn, met: boolean): Record<TrackId, TrackNow> {
         title: plan.step.title,
         line: plan.step.where,
         why: rec ? plan.why : progress,
-        to: '/session/today',
-        // 오늘 목표를 채운 날은 매듭을 짓고, 더 하고 싶으면 가볍게(페르소나 검토 2차)
-        go: met ? '오늘 목표 채움 · 5분 더 하기' : `${plan.first ? '첫 연습' : '오늘 연습'} ${plan.minutes}분 시작`,
+        // 오늘 목표를 채운 날은 매듭을 짓고, 더 하고 싶으면 가볍게: 정말 5분(12문항)만 연다(?min=5).
+        // 단추는 무엇을 하는지 말한다: 수업 이름 + 5분 더(전문가 채점 2026-12-09)
+        to: met ? '/session/today?min=5' : '/session/today',
+        go: met ? `${plan.step.title} 5분 더 하기` : `${plan.first ? '첫 연습' : '오늘 연습'} ${plan.minutes}분 시작`,
       };
     } else if (id === 'lips') {
       const { lesson } = lipsNow(learn);

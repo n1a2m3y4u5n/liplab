@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
 import { AnimatePresence, m as motion } from 'motion/react';
-import { ArrowClockwise, ArrowSquareOut, Plus, ShareNetwork, Trash } from '@phosphor-icons/react';
+import { ArrowClockwise, ArrowSquareOut, Check, Plus, ShareNetwork, Trash } from '@phosphor-icons/react';
 import { Button } from '../../components/ui/Button';
 import { Confirm } from '../../components/ui/Confirm';
 import { CopyField } from '../../components/ui/CopyField';
@@ -17,6 +17,13 @@ import css from './Together.module.css';
 
 const dateKo = (iso: string) => new Date(iso).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
 
+/**
+ * 나와 대화하는 법 (대화 탭, 결정 0020). 휴대폰 한 줄, PC 두 칸(1.2fr / 1fr):
+ * 왼쪽 = 부르는 이름·잘 들리는 쪽, 부탁하는 말(한 줄씩 고치고 켜고 끄기, 더하기), 링크 바꾸기.
+ * 오른쪽 = 받는 사람이 보는 화면을 크게(실제 받는 화면과 같은 짜임), 그 아래 보내기(QR·링크·메시지).
+ * 사장님 2026-12-09 "두꺼운 글씨 아래에 작은 글씨 설명 눈에 ㅈㄴ 안들어와": 줄마다 달던 회색 출처 문장은
+ * 오른쪽 '프로필' 표 하나로 줄였다(읽는 프로그램에는 출처 전체를 읽어 준다).
+ */
 export function Together() {
   const t = useTogether();
   const onboarded = useProfile((p) => p.onboarded);
@@ -28,7 +35,7 @@ export function Together() {
   const on = t.lines.filter((l) => l.on);
   const canShare = typeof navigator !== 'undefined' && 'share' in navigator;
 
-  // any edit freezes the generated lines into the user's own list
+  // 하나라도 고치면 프로필에서 만든 줄을 내 목록으로 굳힌다
   const write = (fn: (lines: TogetherLine[]) => TogetherLine[]) => togetherActions.setLines(fn(t.lines.map((l) => ({ ...l }))));
   const update = (id: string, patch: Partial<TogetherLine>) => write((ls) => ls.map((l) => (l.id === id ? { ...l, ...patch } : l)));
   const add = () => {
@@ -40,14 +47,10 @@ export function Together() {
 
   return (
     <div className={css.page}>
-      <PageHead
-        back={{ to: '/cards', label: '대화' }}
-        title="나와 대화하는 법"
-        lead="가족이나 동료에게 보내는 부탁 카드예요. 내 말로 고칠 수 있어요."
-      />
+      <PageHead back={{ to: '/cards', label: '대화' }} title="나와 대화하는 법" />
 
-      <div className={css.layout}>
-        <motion.section className={css.editor} aria-labelledby={`${uid}-lines`} {...enter(0, calm)}>
+      <div className={css.grid}>
+        <motion.div className={css.col} {...enter(0, calm)}>
           <div className={css.basics}>
             <div className={css.field}>
               <label htmlFor={`${uid}-name`} className={css.label}>부르는 이름</label>
@@ -61,7 +64,7 @@ export function Together() {
               />
             </div>
             <div className={css.field}>
-              <span className={css.label} id={`${uid}-side`}>더 잘 들리는 쪽 <small>(선택)</small></span>
+              <span className={css.label} id={`${uid}-side`}>더 잘 들리는 쪽 <span className={css.opt}>(선택)</span></span>
               <Segmented<Exclude<Side, null> | 'none'>
                 label="더 잘 들리는 쪽"
                 value={t.side ?? 'none'}
@@ -76,31 +79,31 @@ export function Together() {
             </div>
           </div>
 
-          <div className={css.linesHead}>
-            <h2 id={`${uid}-lines`}>부탁하는 말 <span className="mono">{on.length}/{t.lines.length}</span></h2>
-            {t.edited ? (
-              <button type="button" className={css.reset} onClick={togetherActions.resetToProfile}>
-                <ArrowClockwise size={16} weight="bold" aria-hidden /> 프로필에서 다시 만들기
-              </button>
-            ) : (
-              <span className={css.auto}>{onboarded ? '프로필에 맞춰 바뀌어요' : '기본 문장이에요. 프로필을 채우면 맞춰져요'}</span>
-            )}
-          </div>
+          <section className={css.section} aria-labelledby={`${uid}-lines`}>
+            <div className={css.linesHead}>
+              <h2 id={`${uid}-lines`} className={css.h2}>부탁하는 말 <span className="num">{on.length}/{t.lines.length}</span></h2>
+              {t.edited ? (
+                <button type="button" className={css.textBtn} onClick={togetherActions.resetToProfile}>
+                  <ArrowClockwise size={18} weight="bold" aria-hidden /> 프로필에서 다시 만들기
+                </button>
+              ) : (
+                <span className={css.auto}>{onboarded ? '프로필에 맞춰 바뀌어요' : '기본 문장이에요. 프로필을 채우면 맞춰져요'}</span>
+              )}
+            </div>
 
-          <ol className={css.lines}>
-            <AnimatePresence initial={false}>
-              {t.lines.map((l, i) => (
-                <motion.li
-                  key={l.id}
-                  className={css.line}
-                  data-off={!l.on || undefined}
-                  layout={calm ? false : 'position'}
-                  initial={calm ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, transition: { duration: 0.14 } }}
-                  transition={{ duration: 0.24, ease: EASE_OUT }}
-                >
-                  <div className={css.lineBody}>
+            <ol className={css.lines}>
+              <AnimatePresence initial={false}>
+                {t.lines.map((l, i) => (
+                  <motion.li
+                    key={l.id}
+                    className={css.line}
+                    data-off={!l.on || undefined}
+                    layout={calm ? false : 'position'}
+                    initial={calm ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, transition: { duration: 0.14 } }}
+                    transition={{ duration: 0.24, ease: EASE_OUT }}
+                  >
                     <textarea
                       className={css.lineText}
                       value={l.text}
@@ -108,78 +111,91 @@ export function Together() {
                       aria-label={`${i + 1}번 부탁하는 말`}
                       onChange={(e) => update(l.id, { text: e.target.value })}
                     />
-                    {(!l.auto || l.source !== '기본') && <small className={css.source}>{l.auto ? `프로필의 ‘${l.source}’에서 만들었어요` : l.source}</small>}
-                  </div>
-                  <div className={css.lineCtl}>
-                    {!l.auto && (
-                      <button type="button" className={css.iconBtn} onClick={() => write((ls) => ls.filter((x) => x.id !== l.id))} aria-label={`지우기: ${l.text}`}>
-                        <Trash size={18} aria-hidden />
-                      </button>
-                    )}
-                    <Switch checked={l.on} label={`카드에 넣기: ${l.text}`} onChange={(on) => update(l.id, { on })} />
-                  </div>
-                </motion.li>
-              ))}
-            </AnimatePresence>
-          </ol>
-
-          <form className={css.add} onSubmit={(e) => { e.preventDefault(); add(); }}>
-            <label htmlFor={`${uid}-add`} className="visually-hidden">부탁하는 말 더하기</label>
-            <input
-              id={`${uid}-add`}
-              className={`${css.input} sq`}
-              value={draft}
-              maxLength={60}
-              onChange={(e) => setDraft(e.target.value)}
-              placeholder="예: 어깨를 두드려 불러 주세요"
-            />
-            <Button type="submit" variant="secondary" size="md" icon={<Plus size={18} weight="bold" aria-hidden />} disabled={!draft.trim()}>더하기</Button>
-          </form>
-        </motion.section>
-
-        <motion.aside className={css.share} aria-label="보내기" {...enter(1, calm)}>
-          <h2 className={css.shareTitle}>받는 사람이 보는 화면</h2>
-          <div className={`${css.mini2} sq`} aria-hidden>
-            <p className={css.miniFrom}>{t.name ? `${t.name} 님이 보낸 카드` : '보낸 사람의 카드'}</p>
-            <p className={css.miniTitle}>{togetherTitle(t.name)}</p>
-            <ol>
-              {on.slice(0, 4).map((l) => <li key={l.id}>{l.text}</li>)}
-              {on.length > 4 && <li className={css.more}>{on.length - 4}개 더 있어요</li>}
+                    <div className={css.lineCtl}>
+                      {l.auto && l.source !== '기본' && (
+                        <span className={css.tag} title={`프로필의 ‘${l.source}’에서 만들었어요`}>
+                          프로필<span className="visually-hidden">의 ‘{l.source}’에서 만들었어요</span>
+                        </span>
+                      )}
+                      {!l.auto && (
+                        <button type="button" className={css.iconBtn} onClick={() => write((ls) => ls.filter((x) => x.id !== l.id))} aria-label={`지우기: ${l.text}`}>
+                          <Trash size={20} aria-hidden />
+                        </button>
+                      )}
+                      <Switch checked={l.on} label={`카드에 넣기: ${l.text}`} onChange={(next) => update(l.id, { on: next })} />
+                    </div>
+                  </motion.li>
+                ))}
+              </AnimatePresence>
             </ol>
-          </div>
 
-          <CopyField value={url} label="함께 카드 링크" display={{ dim: `${window.location.host}/t/`, strong: t.token }} />
-
-          <div className={css.qrRow}>
-            <QrCode value={url} size={148} label={`함께 카드 링크 QR 코드: ${url}`} />
-            <p>
-              <b>가까이 있으면 카메라로 찍어요</b>
-              로그인 없이 열리고, 검색에는 나오지 않아요.
-            </p>
-          </div>
-
-          <div className={css.shareActions}>
-            {canShare && (
-              <Button variant="secondary" size="md" icon={<ShareNetwork size={18} aria-hidden />} onClick={() => navigator.share({ title: togetherTitle(t.name), url }).catch(() => {})}>
-                메시지로 보내기
-              </Button>
-            )}
-            <Link to={`/t/${t.token}`} className={css.open}>
-              받는 화면 열어 보기 <ArrowSquareOut size={16} aria-hidden />
-            </Link>
-          </div>
+            <form className={css.add} onSubmit={(e) => { e.preventDefault(); add(); }}>
+              <label htmlFor={`${uid}-add`} className="visually-hidden">부탁하는 말 더하기</label>
+              <input
+                id={`${uid}-add`}
+                className={`${css.input} sq`}
+                value={draft}
+                maxLength={60}
+                onChange={(e) => setDraft(e.target.value)}
+                placeholder="예: 어깨를 두드려 불러 주세요"
+              />
+              <Button type="submit" variant="secondary" size="lg" icon={<Plus size={18} weight="bold" aria-hidden />} disabled={!draft.trim()}>더하기</Button>
+            </form>
+          </section>
 
           <div className={css.renew}>
-            <p className={css.meta}><span className="num">{dateKo(t.tokenAt)}</span>에 만든 링크</p>
-            {!renewAsk ? (
-              <button type="button" className={css.reset} onClick={() => setRenewAsk(true)}>새 링크로 바꾸기</button>
-            ) : (
+            <div className={css.renewRow}>
+              <p><span className="num">{dateKo(t.tokenAt)}</span>에 만든 링크</p>
+              {!renewAsk && <button type="button" className={css.textBtn} onClick={() => setRenewAsk(true)}>새 링크로 바꾸기</button>}
+            </div>
+            {renewAsk && (
               <Confirm label="새 링크 확인" confirmLabel="새 링크 만들기" onConfirm={() => { togetherActions.newToken(); setRenewAsk(false); }} onCancel={() => setRenewAsk(false)}>
                 <p>새 링크를 만들면 <b>예전 링크는 더 열리지 않아요.</b></p>
               </Confirm>
             )}
           </div>
-        </motion.aside>
+        </motion.div>
+
+        <motion.div className={css.col} {...enter(1, calm)}>
+          {/* 받는 사람이 보는 화면: 받는 화면(/t/…)과 같은 짜임을 그대로 작게 */}
+          <section className={css.preview} aria-labelledby={`${uid}-preview`}>
+            <h2 id={`${uid}-preview`} className={css.tileHead}>받는 사람이 보는 화면</h2>
+            <div className={`${css.screen} sq`} aria-hidden>
+              <p className={css.from}>{t.name ? `${t.name} 님이 보낸 카드예요` : '대화를 부탁하는 카드예요'}</p>
+              <p className={css.screenTitle}>{togetherTitle(t.name)}</p>
+              {on.length ? (
+                <ol>
+                  {on.map((l) => (
+                    <li key={l.id}><span className={css.tick}><Check size={14} weight="bold" /></span>{l.text}</li>
+                  ))}
+                </ol>
+              ) : (
+                <p className={css.none}>켜 둔 부탁이 없어요. 왼쪽에서 하나 이상 켜 주세요.</p>
+              )}
+            </div>
+          </section>
+
+          <section className={css.share} aria-labelledby={`${uid}-share`}>
+            <h2 id={`${uid}-share`} className={css.tileHead}>가족·동료에게 보내기</h2>
+            <div className={css.shareBody}>
+              <QrCode value={url} size={132} label={`함께 카드 링크 QR 코드: ${url}`} />
+              <div className={css.shareMain}>
+                <p className={css.qrText}><b>가까이 있으면 카메라로 찍어요.</b> 로그인 없이 열리고, 검색에는 나오지 않아요.</p>
+                <CopyField value={url} label="함께 카드 링크" display={{ dim: `${window.location.host}/t/`, strong: t.token }} />
+              </div>
+            </div>
+            <div className={css.shareActions}>
+              {canShare && (
+                <Button variant="secondary" size="md" icon={<ShareNetwork size={18} aria-hidden />} onClick={() => navigator.share({ title: togetherTitle(t.name), url }).catch(() => {})}>
+                  메시지로 보내기
+                </Button>
+              )}
+              <Link to={`/t/${t.token}`} className={css.open}>
+                받는 화면 열어 보기 <ArrowSquareOut size={18} aria-hidden />
+              </Link>
+            </div>
+          </section>
+        </motion.div>
       </div>
     </div>
   );

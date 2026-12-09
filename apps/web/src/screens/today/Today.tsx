@@ -4,7 +4,7 @@ import { ArrowRight } from '@phosphor-icons/react';
 import { Logo } from '../../components/Logo';
 import { useMedia } from '../../components/onboarding/useMedia';
 import { useCalm } from '../../components/ui/useCalm';
-import type { TrackId } from '../../learn/core';
+import { doneWord, type TrackId } from '../../learn/core';
 import { listeningOnly, usePractice } from '../../state/practice';
 import { useConcept, type TrackNow } from './data';
 import { TrackLive } from './live';
@@ -152,7 +152,7 @@ export function Today() {
           <p className={css.prog}>
             {t.name} {t.where}
             <span aria-hidden> · </span>
-            {t.total ? <>익숙해진 수업 <b>{t.done}</b>/{t.total}</> : '처음 시작해요'}
+            {t.total ? <>{doneWord(t.id)} <b>{t.done}</b>/{t.total}</> : '처음 시작해요'}
             <Link to={`/practice?track=${cur}`} className={css.all}>{t.name} 단계 전체</Link>
           </p>
 

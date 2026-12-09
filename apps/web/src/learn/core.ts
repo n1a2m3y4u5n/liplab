@@ -17,6 +17,11 @@ import { useProfile } from '../state/profile';
 
 export type TrackId = 'listen' | 'lips' | 'speak' | 'talk';
 export const TRACK_IDS: TrackId[] = ['listen', 'lips', 'speak', 'talk'];
+/**
+ * 진도 숫자의 이름. 듣기만 맞혀서 '익숙해짐'을 얻고, 독화(입모양 익히기)·말하기·상황 대화는 열어 본 것도 센다.
+ * 그래서 그 셋은 '해 본 수업'이라 부른다(학습과학 검토 2026-12-09: 열어 보기만 해도 '익숙해진'으로 보였다).
+ */
+export const doneWord = (id: TrackId) => (id === 'listen' ? '익숙해진 수업' : '해 본 수업');
 
 export type ItemState = 'new' | 'doing' | 'done' | 'soon';
 export type Item = {

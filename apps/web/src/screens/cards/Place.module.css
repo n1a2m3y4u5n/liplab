@@ -38,7 +38,10 @@
 /* ── 가기 전에 할 일: 체크 하나, 할 일과 까닭을 한 문단으로 ─── */
 .tips { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1.5px solid var(--paper-3); }
 .tips li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding: 16px 0; border-bottom: 1.5px solid var(--paper-3); }
-.tick { width: 24px; height: 24px; margin-top: 2px; display: grid; place-items: center; color: var(--action); }
+.tick {
+  width: 28px; height: 28px; margin-top: 0; display: grid; place-items: center; border-radius: 50%;
+  background: var(--action-tint); color: var(--action-ink); font-size: 1rem; font-weight: var(--fw-heavy);
+}
 .tips p { font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.6; color: var(--ink-2); word-break: keep-all; text-wrap: pretty; }
 .tips b { font-weight: var(--fw-heavy); color: var(--ink); letter-spacing: -0.02em; }
 
@@ -98,7 +101,7 @@
   background: var(--surface); color: var(--ink); font: inherit; font-size: 1.0625rem;
 }
 .textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--action); }
-.textarea::placeholder { color: var(--ink-4); }
+.textarea::placeholder { color: var(--ink-2); }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .fine { font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); }
 .saved { display: grid; gap: 12px; }

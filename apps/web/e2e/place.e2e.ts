@@ -64,12 +64,18 @@ test('장소 준비: each place tile opens its own preparation in the 대화 tab
   await page.addInitScript(onboarded);
   const activeTab = page.locator('a[aria-current="page"]:visible').first();
   const prep = page.getByRole('region', { name: '가기 전에 준비' });
+  // 대화 탭 안에 있다: PC는 옆 메뉴의 '대화'가 현재 쪽, 휴대폰은 세부 화면에서 아래 탭을 숨기므로 위 '대화'로 돌아가는 단추
+  const phone = (page.viewportSize()?.width ?? 1000) < 600;
+  const inTalk = async () => {
+    if (phone) await expect(page.getByRole('link', { name: '대화', exact: true })).toHaveAttribute('href', '/cards');
+    else await expect(activeTab).toHaveText(/대화/);
+  };
 
   await page.goto('/cards');
   await prep.getByRole('link', { name: /은행/ }).click();
   await expect(page).toHaveURL(/\/cards\/place\?at=bank/);
   await expect(page.locator('h1')).toHaveText('은행');
-  await expect(activeTab).toHaveText(/대화/);
+  await inTalk();
   await expect(page.getByText('금액과 날짜는 화면이나 종이로 확인해요')).toBeVisible();
 
   await page.goto('/cards');
@@ -82,7 +88,7 @@ test('장소 준비: each place tile opens its own preparation in the 대화 tab
   await prep.getByRole('link', { name: /병원/ }).click();
   await expect(page).toHaveURL(/\/cards\/place\?at=hospital/);
   await expect(page.locator('h1')).toHaveText('병원');
-  await expect(activeTab).toHaveText(/대화/); // the tab no longer jumps to 연습
+  await inTalk(); // the tab no longer jumps to 연습
   await page.getByRole('link', { name: /병원에서 듣게 될 말 연습/ }).click();
   await expect(page).toHaveURL(/\/practice\/situations\/hospital$/);
   // 결정 0018: 병원의 뒤로 가기는 학습 탭의 '상황 대화'

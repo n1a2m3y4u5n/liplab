@@ -3,12 +3,15 @@ import { createRoot } from 'react-dom/client';
 import './styles/base.css';
 import App from './App';
 import { isNative } from './lib/platform';
+import { startDocTitle } from './lib/docTitle';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
   </StrictMode>,
 );
+
+startDocTitle();
 
 // Local-first backup of the practice log (decision 0006): idle until the learner signs in, then sends new sessions
 // and restores them on a fresh device. Its own chunk, so the entry bundle doesn't grow.

@@ -105,6 +105,21 @@ export function MeHome() {
   const linkValue = !signedIn ? '로그인 필요' : !links ? undefined : links.pending ? `요청 ${links.pending}건` : links.active ? `${links.active}명과 연결` : '연결 없음';
   const syncValue = !signedIn ? '이 기기에만' : sync.pending ? `${sync.pending}개 대기` : '백업됨';
 
+  // 보이는 글이 곧 이름(aria-label을 따로 두지 않는다, WCAG 2.5.3)
+  const week = (
+    <Link to="/records" className={css.week} viewTransition>
+      <span className={css.weekHead}>
+        <b className={css.h2}>연습 기록</b>
+        <span className={css.weekVal}>이번 주 <b className="num">{wk.practiced}</b>일, <b className="num">{wk.minutes}</b>분</span>
+        <CaretRight size={18} weight="bold" aria-hidden className={css.chev} />
+      </span>
+      <span className={css.weekPlot}>
+        <WeekBars days={wk.days} todayIdx={rec.cal.todayIdx} dailyGoal={p.minutes} hidden compact />
+      </span>
+      <span className={css.goalKey}><i aria-hidden />하루 목표 {p.minutes}분</span>
+    </Link>
+  );
+
   return (
     <div className={`${css.page} hub`}>
       <div className={css.bar}><Logo height={24} /></div>
@@ -171,6 +186,10 @@ export function MeHome() {
             </li>
           </motion.ul>
 
+          {/* 휴대폰은 이번 주를 타일 다음에 둔다. 보이는 순서와 읽는 순서가 같도록 같은 판을 이 자리에 한 번 더 그리고,
+              PC에서는 오른쪽 칸의 것만 보인다(접근성 검토 2026-12-09: CSS order로 옮겨 포커스가 맨 끝에 갔다, WCAG 1.3.2·2.4.3) */}
+          <motion.div className={`${css.weekWrap} ${css.weekMain}`} {...enter(2, calm)}>{week}</motion.div>
+
           <motion.ul className={`${css.list} ${css.o4}`} aria-label="듣기와 보기" {...enter(3, calm)}>
             <Item to="/check/0" title="소리 체크 다시 하기" meta={checkValue} />
             <Item to="/me/settings" title="보기 설정" />
@@ -213,19 +232,7 @@ export function MeHome() {
             </ul>
           </motion.section>
 
-          <motion.div className={`${css.weekWrap} ${css.o3}`} {...enter(2, calm)}>
-            <Link to="/records" className={css.week} aria-label={`연습 기록, 이번 주 ${wk.practiced}일 ${wk.minutes}분, 하루 목표 ${p.minutes}분`} viewTransition>
-              <span className={css.weekHead}>
-                <b className={css.h2}>연습 기록</b>
-                <span className={css.weekVal}>이번 주 <b className="num">{wk.practiced}</b>일, <b className="num">{wk.minutes}</b>분</span>
-                <CaretRight size={18} weight="bold" aria-hidden className={css.chev} />
-              </span>
-              <span className={css.weekPlot}>
-                <WeekBars days={wk.days} todayIdx={rec.cal.todayIdx} dailyGoal={p.minutes} hidden compact />
-              </span>
-              <span className={css.goalKey}><i aria-hidden />하루 목표 {p.minutes}분</span>
-            </Link>
-          </motion.div>
+          <motion.div className={`${css.weekWrap} ${css.weekSide}`} {...enter(2, calm)}>{week}</motion.div>
         </div>
       </div>
     </div>

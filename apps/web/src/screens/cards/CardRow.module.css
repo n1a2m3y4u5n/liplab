@@ -1,32 +1,43 @@
-/* A card as a hairline row: the whole row opens show mode (stretched link), the pin sits on top of it.
-   누름 영역은 줄 전체이고, 링크 자체도 44px 이상(결정 0017, 점검 '카드 줄 32px'). */
+/* 카드 한 줄(결정 0020): 줄 전체가 크게 보여 주기(펼친 링크), 고정 단추만 그 위에 얹힌다.
+   문장 17px 굵게(PC 18px), 오른쪽 값 같은 줄, 단추 48px 조용하게. 선은 목록(.list > li)이 긋는다. */
 .row {
-  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-2);
-  min-height: 62px; padding: var(--s-2) 0; border-bottom: 1px solid var(--hairline);
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px;
+  min-height: 64px; padding: 6px 0;
 }
-.row:has(.hit:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--r-control); }
-.row[data-flash] { animation: flash var(--dur-moment) var(--ease-out) 1; border-radius: var(--r-control); }
+.row:has(.hit:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 16px; }
+.row[data-flash] { animation: flash var(--dur-moment) var(--ease-out) 1; border-radius: 16px; }
 @keyframes flash { 0% { background: var(--action-tint); } 100% { background: transparent; } }
 
-.hit { display: grid; align-content: center; gap: 4px; min-width: 0; min-height: 44px; padding: var(--s-1) 0; color: var(--ink); text-decoration: none; outline: none; }
+.hit {
+  display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 48px; padding: 6px 0;
+  color: var(--ink); text-decoration: none; outline: none;
+}
 .hit::after { content: ''; position: absolute; inset: 0; z-index: 1; }
-.text { font-size: var(--t-row); font-weight: var(--fw-bold); line-height: 1.4; letter-spacing: -0.02em; text-wrap: pretty; }
-.note { font-size: var(--t-sub); color: var(--ink-2); line-height: 1.45; }
-.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s-3); font-size: var(--t-small); font-weight: var(--fw-semibold); color: var(--ink-2); }
+.words {
+  flex: 1; min-width: 0; font-size: 1.0625rem; font-weight: var(--fw-bold); line-height: 1.4; letter-spacing: -0.02em;
+  word-break: keep-all; text-wrap: pretty;
+  transition: color var(--dur-quick) var(--ease-out);
+}
+.note { font-weight: var(--fw-medium); color: var(--ink-2); }
+.value { flex: none; font-size: 1rem; font-weight: var(--fw-semibold); color: var(--ink-2); white-space: nowrap; }
 .row[data-editing] .text { text-decoration: underline; text-decoration-color: var(--hairline-strong); text-underline-offset: 0.22em; text-decoration-thickness: 1.5px; }
-@media (hover: hover) { .row:hover .text { color: var(--action-ink); } }
-.row:has(.hit:active) .text { opacity: 0.6; }
+@media (hover: hover) { .row:hover .words { color: var(--action-ink); } .row:hover .open { color: var(--action); } }
+.row:has(.hit:active) .words { opacity: 0.6; }
 
 .side { display: flex; align-items: center; }
 .icon {
-  position: relative; z-index: 2; width: 44px; height: 44px; display: grid; place-items: center;
-  border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ink-3);
+  position: relative; z-index: 2; width: 48px; height: 48px; display: grid; place-items: center;
+  border: 0; border-radius: 16px; background: transparent; color: var(--ink-2); cursor: pointer;
   transition: color var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
 }
-.icon:focus-visible { border-radius: var(--r-pill); }
 .icon[aria-pressed='true'] { color: var(--action); }
 .icon:disabled { opacity: 0.3; cursor: default; }
-@media (hover: hover) { .icon:hover:not(:disabled) { color: var(--ink); background: var(--paper-2); } }
-.open { width: 44px; height: 44px; display: grid; place-items: center; color: var(--action); }
+@media (hover: hover) { .icon:hover:not(:disabled) { color: var(--ink); background: color-mix(in oklab, var(--ink) 6%, transparent); } }
+.icon[aria-pressed='true']:hover { color: var(--action); }
+.open { width: 44px; height: 48px; display: grid; place-items: center; color: var(--ink-4); transition: color var(--dur-quick) var(--ease-out); }
+
+/* 휴대폰: 크게 보기 표시는 그림뿐이라(줄 전체가 누르는 곳) 폭을 줄여 문장에 자리를 준다 */
+@media (max-width: 599px) { .open { width: 30px; } }
+@media (min-width: 1024px) { .words { font-size: 1.125rem; } }
 /* 필요한 것만 보기: 줄 글자를 한 단계 크게 */
-:global(:root[data-simple='on']) .text { font-size: var(--t-section); }
+:global(:root[data-simple='on']) .words { font-size: 1.25rem; }

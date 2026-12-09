@@ -12,7 +12,7 @@
 .board p[data-size='xl'] { font-size: clamp(2.25rem, 10vw, 4rem); }
 .board p[data-size='lg'] { font-size: clamp(1.75rem, 7vw, 2.75rem); }
 .board p[data-size='md'] { font-size: clamp(1.375rem, 5vw, 2rem); line-height: 1.35; }
-.board .empty { font-size: 1.375rem; font-weight: var(--fw-bold); color: var(--ink-4); letter-spacing: -0.03em; }
+.board .empty { font-size: 1.375rem; font-weight: var(--fw-bold); color: var(--ink-2); letter-spacing: -0.03em; line-height: 1.4; word-break: keep-all; }
 
 .composer { display: grid; gap: 8px; }
 .quick { margin: 0; padding: 0; list-style: none; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
@@ -29,7 +29,7 @@
   background: var(--surface); font: inherit; font-size: 1.125rem; font-weight: var(--fw-bold); line-height: 1.4; color: var(--ink); field-sizing: content;
 }
 .half[data-them] .input { border-color: transparent; }
-.input::placeholder { color: var(--ink-4); }
+.input::placeholder { color: var(--ink-2); }
 .input:focus { outline: none; border-color: var(--action); box-shadow: 0 0 0 3px var(--action-tint); }
 .send {
   height: 52px; border: 0; border-radius: 18px; cursor: pointer; display: grid; place-items: center;

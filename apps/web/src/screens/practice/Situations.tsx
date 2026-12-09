@@ -230,7 +230,9 @@ function Phrases({ current, onPick }: { current: string; onPick: (p: Phrase) => 
           </button>
         ))}
       </div>
-      <ul id="part-panel" role="tabpanel" aria-labelledby={`part-${tab}`} className={css.phrases}>
+      {/* 목록 의미를 지키려고 탭 패널은 목록을 감싼다(접근성 검토 2026-12-09, WCAG 1.3.1) */}
+      <div id="part-panel" role="tabpanel" aria-labelledby={`part-${tab}`}>
+      <ul className={css.phrases}>
         {ps.map((p) => {
           const on = p.text === current;
           return (
@@ -244,6 +246,7 @@ function Phrases({ current, onPick }: { current: string; onPick: (p: Phrase) => 
           );
         })}
       </ul>
+      </div>
     </section>
   );
 }
@@ -255,10 +258,12 @@ function HeardLine({ s }: { s: RepairScenario }) {
   const gaps = s.heard.filter((x) => x === null).length || 1;
   const gapLen = Math.max(2, Math.round((s.said.replace(/\s/g, '').length - got) / gaps));
   return (
-    <p className={css.heardLine} aria-label={`들린 말: ${s.heard.map((h) => h ?? '(못 들음)').join(' ')}`}>
+    <p className={css.heardLine}>
+      {/* 화면 읽기는 빈칸을 '못 들음'으로 읽는다(p의 aria-label은 읽히지 않는다, WCAG 1.3.1) */}
+      <span className="visually-hidden">들린 말: {s.heard.map((h) => h ?? '(못 들음)').join(' ')}</span>
       {s.heard.map((h, i) => h === null
         ? <span key={i} className={css.gap} style={{ width: `${gapLen * 0.95}em` }} aria-hidden />
-        : <span key={i}>{h}</span>)}
+        : <span key={i} aria-hidden>{h}</span>)}
     </p>
   );
 }
@@ -267,19 +272,22 @@ function Scenario({ s, pick, onPick, onSay }: { s: RepairScenario; pick: number 
   const reduce = useCalm();
   const answered = pick !== null;
   const ok = pick === s.best;
+  // 답한 뒤 포커스를 풀이로 옮긴다. 묶음을 disabled로 막으면 누른 단추가 꺼지면서 포커스가 사라졌다(WCAG 2.4.3)
+  const why = useRef<HTMLDivElement>(null);
   return (
     <div className={css.scn}>
       <div className={css.ear}>
         <span className={css.place}>{s.place}에서 들린 말</span>
         <HeardLine s={s} />
       </div>
-      <fieldset className={css.options} disabled={answered}>
+      <fieldset className={css.options} data-answered={answered || undefined}>
         <legend>빈칸을 어떻게 되물을까요?</legend>
         {s.options.map((o, i) => {
           const state = !answered ? undefined : i === s.best ? 'best' : i === pick ? 'picked' : 'rest';
           return (
             <motion.button
-              key={o.text} type="button" className={css.option} data-state={state} onClick={() => onPick(i)}
+              key={o.text} type="button" className={css.option} data-state={state} onClick={() => { if (answered) return; onPick(i); window.setTimeout(() => why.current?.focus(), 80); }}
+              aria-disabled={answered || undefined}
               whileTap={reduce || answered ? undefined : { scale: 0.985 }} transition={{ type: 'spring', stiffness: 520, damping: 38 }}
               aria-pressed={pick === i}
             >
@@ -297,7 +305,7 @@ function Scenario({ s, pick, onPick, onSay }: { s: RepairScenario; pick: number 
             className={css.why} data-ok={ok || undefined}
             initial={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} transition={{ duration: 0.34, ease: EASE }}
           >
-            <div className={css.whyInner} role="status">
+            <div className={css.whyInner} role="status" ref={why} tabIndex={-1}>
               <b>{ok ? '좋아요. 가장 짧게 풀리는 되묻기예요.' : '이것도 괜찮아요. 더 짧게 풀리는 방법이 있어요.'}</b>
               <p>{s.why}</p>
               <button type="button" className={css.said} onClick={() => onSay({ text: s.said })}>
@@ -351,6 +359,7 @@ function RepairQuiz({ onSay }: { onSay: (l: Line) => void }) {
             >
               <span className="num">{i + 1}</span>
               <span className={css.dotText}>{x.place.split(',')[0]}</span>
+              {picks[i] !== null && <span className="visually-hidden">{picks[i] === x.best ? ', 가장 짧은 되묻기로 답함' : ', 답함'}</span>}
             </button>
           </li>
         ))}

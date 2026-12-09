@@ -83,7 +83,8 @@ button.syl:active { transform: scale(0.96); }
 .speak[data-size='sm'] { padding: 34px 12px 12px; cursor: default; }
 .speak:focus-visible { outline: 3px solid var(--action); outline-offset: -4px; border-radius: inherit; }
 .speak svg { width: 100%; height: 100%; max-height: 180px; }
-.band { fill: rgb(255 255 255 / 0.75); stroke: color-mix(in oklab, var(--action) 35%, transparent); stroke-width: 1.5; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; }
+.speak[data-size='md'] svg, .speak[data-size='lg'] svg { max-height: 300px; }
+.band { fill: rgb(255 255 255 / 0.75); stroke: var(--action); stroke-width: 2; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; }
 .voice { fill: none; stroke: var(--action); stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .voice[data-draw] { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.6s var(--ease-out) forwards; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
@@ -91,7 +92,7 @@ button.syl:active { transform: scale(0.96); }
 .speakTag {
   position: absolute; right: 14px; top: 12px; height: 28px; padding: 0 12px; border-radius: var(--r-pill);
   display: inline-flex; align-items: center; background: var(--surface); color: var(--action-ink);
-  font-size: 0.875rem; font-weight: var(--fw-bold);
+  font-size: 0.9375rem; font-weight: var(--fw-bold);
 }
 .speakNote { position: absolute; left: 16px; bottom: 12px; font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); }
 
@@ -103,3 +104,13 @@ button.syl:active { transform: scale(0.96); }
 .talk[data-size='lg'] p { font-size: 2.125rem; }
 .talk[data-size='sm'] { padding: 14px 16px; gap: 4px; }
 .talk[data-size='sm'] p { font-size: 1.25rem; }
+/* 큰 무대: 위에 3D 얼굴(4:3, 칸 높이에 맞춤), 아래에 말 */
+.talk[data-face] { align-content: stretch; grid-template-rows: minmax(0, 1fr) auto auto; gap: 6px; padding: 8px 18px 18px; container: talk / size; }
+.talkFace {
+  justify-self: center; align-self: center; display: grid; min-height: 0; overflow: hidden; border-radius: 22px; background: var(--paper-2);
+  width: min(100cqw, calc((100cqh - 104px) * 4 / 3)); aspect-ratio: 4 / 3;
+}
+.talkFace > :first-child { min-height: 0; }
+.talk[data-face] figcaption { margin-top: 6px; }
+.talk[data-face] p { font-size: 1.375rem; }
+.talk[data-face][data-size='lg'] p { font-size: 1.625rem; }

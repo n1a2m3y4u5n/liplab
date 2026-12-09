@@ -140,9 +140,12 @@ function useTodayDeck() {
   // ?step=<사다리 id>: 학습 탭에서 고른 듣기 단계(결정 0018)
   const [params] = useSearchParams();
   const pick = params.get('step');
+  // ?min=5: 목표를 채운 날의 '5분 더'는 설정 길이와 상관없이 5분(12문항)
+  const extra = params.get('min') === '5';
   return useState(() => {
     const sessions = practiceStore.get().sessions;
-    const plan = todayPlan(profileStore.get(), sessions, Date.now(), pick);
+    const profile = profileStore.get();
+    const plan = todayPlan(extra ? { ...profile, minutes: 5 } : profile, sessions, Date.now(), pick);
     return { plan, deck: buildDeck(plan, sessions, deckSeed(Date.now(), sessions)) };
   })[0];
 }
@@ -282,7 +285,11 @@ function SessionRun() {
   // keyboard: space = play, 1..n = choose, enter = next
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!item) return;
+      if (!item || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+      // 단추·입력에 포커스가 있으면 Space·Enter는 그 단추가 맡는다(접근성 검토 2026-12-09: '다음'에서 Enter 한 번에
+      // 두 문항이 넘어가고, Space가 눌린 단추 대신 소리를 재생했다. WCAG 2.1.1)
+      const own = (e.target as HTMLElement | null)?.closest?.('button, a, input, textarea, select, [role="button"], [role="radio"], [role="tab"], [contenteditable="true"]');
+      if (own && (e.key === ' ' || e.key === 'Enter')) return;
       if (e.key === ' ' && s.phase === 'ready') { e.preventDefault(); playTarget(); }
       const n = Number(e.key);
       if (n >= 1 && n <= item.options.length) choose(item.options[n - 1]);
@@ -350,7 +357,7 @@ function SessionRun() {
               </div>
             )}
             <div className={css.rate} role="radiogroup" aria-label="빠르기">
-              {([1, 0.8] as const).map((r) => (
+              {([0.8, 1] as const).map((r) => ( /* 앱 어디서나 '천천히 | 보통' 순서 */
                 <button key={r} type="button" role="radio" aria-checked={rate === r} onClick={() => setRate(r)}>
                   {r === 1 ? '보통' : '천천히'}
                 </button>

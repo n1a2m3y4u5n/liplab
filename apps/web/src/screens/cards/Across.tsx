@@ -57,7 +57,7 @@ export function Across() {
   const [mine, setMine] = useState(HELLO);
   const [theirs, setTheirs] = useState('');
   return (
-    <div className={css.page}>
+    <main className={css.page}>
       <section className={css.half} data-them aria-label="상대 쪽(뒤집힌 화면)">
         <Board text={mine} empty="" label="내가 쓴 말" />
         <Composer label="상대가 쓸 말" placeholder="여기에 써 주세요" quick={THEIR_QUICK} onSend={setTheirs} />
@@ -67,16 +67,17 @@ export function Across() {
           <X size={20} weight="bold" aria-hidden />
           닫기
         </Link>
-        <span className={css.midName}>마주 보고 글로</span>
+        <h1 className={css.midName}>마주 보고 글로</h1>
         <button type="button" className={css.clear} onClick={() => { setMine(''); setTheirs(''); }}>
           <Eraser size={20} weight="bold" aria-hidden />
           지우기
         </button>
       </div>
       <section className={css.half} data-me aria-label="내 쪽">
-        <Board text={theirs} empty="상대가 쓴 말이 여기에 크게 떠요" label="상대가 쓴 말" />
+        {/* 처음 연 사람을 위한 쓰는 법(전문가 채점: 위쪽 글이 거꾸로라 놀랐다) */}
+        <Board text={theirs} empty="휴대폰을 탁자에 놓고 위쪽을 상대 쪽으로 돌려 주세요. 상대가 쓴 말이 여기에 크게 떠요." label="상대가 쓴 말" />
         <Composer label="내가 쓸 말" placeholder="상대에게 보여 줄 말" quick={MINE_QUICK} onSend={setMine} />
       </section>
-    </div>
+    </main>
   );
 }
