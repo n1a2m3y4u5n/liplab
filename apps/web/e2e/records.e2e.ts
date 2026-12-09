@@ -59,22 +59,26 @@ test('a seeded three-week history shows the same numbers on Records as on Home',
   await seed(page, data);
 
   await page.goto('/');
-  const homeWeek = page.locator('section[aria-labelledby="week-title"] ol');
-  await expect(homeWeek.locator('li')).toHaveCount(7);
-  const homeDays = await weekMinutes(homeWeek);
-  const homeDone = Number(/중\s*(\d+)일/.exec((await page.getByText(/목표 주 3일 중/).textContent()) ?? '')?.[1]);
-  // 오늘 화면의 '익숙해진 소리 N / 전체' (휴대폰에서는 숨지만 같은 숫자를 들고 있다)
-  const homeFamiliar = (await page.locator('a[href="/me"]').filter({ hasText: '익숙해진 소리' }).first().textContent())?.match(/(\d+)\s*\/\s*\d+/)?.[1];
+  // 오늘 화면 '이번 주' 줄의 연습한 날·시간을 읽는다(결정 0023: 이번 주 카드·익숙해진 소리 막대는 걷어 냈다)
+  const homeWeekLine = page.locator('section[aria-labelledby="today-week"]').getByRole('link', { name: /^연습한 날/ });
+  const homeWeekText = (await homeWeekLine.textContent()) ?? '';
+  const homeDone = Number(/(\d+)일/.exec(homeWeekText)?.[1]);
+  const homeMin = Number(/(\d+)분/.exec(homeWeekText)?.[1]);
+  expect(Number.isInteger(homeDone)).toBe(true);
+  expect(Number.isInteger(homeMin)).toBe(true);
 
   await page.goto('/records');
   const week = page.locator('section[aria-labelledby="week-h"]');
   const recWeek = week.locator('ol');
   await expect(recWeek.locator('li')).toHaveCount(7);
-  expect(await weekMinutes(recWeek)).toEqual(homeDays);
-  // 이번 주 숫자 칸의 연습한 날 = 오늘 화면의 '목표 주 3일 중 N일'
+  const recDays = await weekMinutes(recWeek);
+  expect(recDays.filter((m) => m > 0)).toHaveLength(homeDone);
+  expect(recDays.reduce((a, m) => a + m, 0)).toBe(homeMin);
+  // 이번 주 숫자 칸의 연습한 날과 시간 = 오늘 화면 '이번 주' 줄의 값
   await expect(week.locator('dl')).toContainText(`연습한 날${homeDone}일`);
-  // 익숙해진 소리는 '소리 지도 자세히' 타일의 숫자로, 오늘 화면과 같은 숫자
-  await expect(page.getByRole('link', { name: /소리 지도 자세히/ })).toContainText(`${homeFamiliar}/`);
+  await expect(week.locator('dl')).toContainText(`연습 시간${homeMin}분`);
+  const recFamiliar = (await page.getByRole('link', { name: /소리 지도 자세히/ }).textContent())?.match(/(\d+)\s*\/\s*\d+/)?.[1];
+  expect(recFamiliar).toBeTruthy();
   // 최근 연습은 5줄과 전체 보기, 독화(입모양) 연습은 수업 이름 옆에 '독화' 꼬리표가 붙는다(결정 0020)
   const ses = page.locator('section[aria-labelledby="ses-h"]');
   await expect(ses.locator('li')).toHaveCount(5);
@@ -91,6 +95,9 @@ test('a seeded three-week history shows the same numbers on Records as on Home',
   const minutes = [...byDay.values()].reduce((a, ms) => a + Math.max(1, Math.round(ms / 60000)), 0);
   const first = sessions.flatMap((s) => s.trials.filter((t) => !t.retest));
   await page.goto('/me');
+  // 익숙해진 소리 숫자와 이번 주 숫자는 나 화면에서도 연습 기록·오늘 화면과 같다
+  await expect(page.getByRole('link', { name: /^내 소리 지도/ })).toContainText(`${recFamiliar}/`);
+  await expect(page.getByRole('link', { name: /^연습 기록/ })).toContainText(`이번 주 ${homeDone}일, ${homeMin}분`);
   const ledger = page.locator('dl[aria-label="지금까지 연습"]');
   await expect(ledger).toContainText(`연습한 날${byDay.size}일`);
   await expect(ledger).toContainText(`연습 시간${minutes}분`);

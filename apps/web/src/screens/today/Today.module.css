@@ -1,156 +1,55 @@
-/* 오늘(결정 0019, 시안 A '무대'): 흰 바탕. 제목(오늘 추천) + 이유 한 줄 + 인사·오늘 분 한 줄, 무대 하나가 주인공, 종류 단추 넷,
-   시작 단추 하나. 그 아래(휴대폰)·옆(PC)에 이렇게 맞췄어요와 이번 주.
-   h1 자리는 네 탭이 같다(학습·대화·나와 같은 줄, 휴대폰 16 · 태블릿 28 · PC 40). 휴대폰 로고는 두지 않는다(디자이너 3차 채점) */
-.page { min-height: 100%; padding: calc(env(safe-area-inset-top) + 12px) 0 calc(120px + env(safe-area-inset-bottom)); }
-
-.body { display: grid; gap: 28px; }
-.main { display: grid; min-width: 0; }
-.top { padding: 4px 20px 16px; display: grid; gap: 4px; justify-items: start; }
-.back {
-  justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 8px; padding: 4px 6px 4px 14px; border: 0; border-radius: var(--r-pill);
-  background: var(--action-tint); color: var(--action-ink); font: inherit; font-size: 0.9375rem; font-weight: var(--fw-semibold); cursor: pointer; text-align: left;
+/* 오늘(디자인 v5): 인사 한 줄 → 제목 → 까닭 → 재료 판 하나(회색) → 주 단추 하나 → 줄 목록.
+   PC(1024 이상)는 두 칸: 왼쪽 재료 판, 오른쪽 단추와 줄 목록. 파스텔 판·미니 칸·종류 단추 없음. */
+.page {
+  min-height: 100%;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 20px calc(48px + env(safe-area-inset-bottom, 0px));
 }
-.back b { font-weight: var(--fw-heavy); }
-.backGo { flex: none; min-height: 32px; padding: 2px 12px; border-radius: var(--r-pill); display: inline-flex; align-items: center; background: var(--action); color: var(--on-action); font-weight: var(--fw-heavy); }
-.title { font-size: 2rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.2; word-break: keep-all; text-wrap: balance; outline: none; }
-/* '돌아가기'로 제목에 포커스가 오면 키보드 사용자에게 위치를 보인다(접근성 검토 2026-12-09) */
-.title:focus-visible { outline: 3px solid var(--action); outline-offset: 4px; border-radius: 8px; }
-.why { margin-top: 6px; font-size: 1.0625rem; font-weight: var(--fw-semibold); color: var(--ink); line-height: 1.45; word-break: keep-all; text-wrap: pretty; }
-/* 인사와 오늘 분: 알약 한 줄(진한 글자) */
-.meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.meta > span {
-  display: inline-block; min-height: 32px; padding: 5px 12px; border-radius: 16px;
-  background: var(--paper-2); font-size: 0.9375rem; font-weight: var(--fw-semibold); line-height: 1.45; color: var(--ink); word-break: keep-all;
-}
+.top { display: grid; gap: 8px; padding: 4px 0 20px; max-width: 46rem; }
+.meta { margin: 0; font-size: 1rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink); }
 .meta b { font-weight: var(--fw-heavy); }
+.title { margin: 0; font-size: 2rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.2; word-break: keep-all; text-wrap: balance; }
+.why { margin: 0; font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.55; color: var(--ink); word-break: keep-all; }
 
-/* 휴대폰: 옆으로 미는 무대 줄. 옆 무대는 이름표만 비쳐서 밀 수 있다는 걸 안다 */
-.rail {
-  display: grid; grid-auto-flow: column; grid-auto-columns: calc(100% - 44px); gap: 10px;
-  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 20px;
-  padding: 0 20px; scrollbar-width: none;
-}
-.rail::-webkit-scrollbar { display: none; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: var(--page-max); }
 
+/* 재료 판 하나: 회색. 위에 종류와 단계 한 줄, 나머지는 실제 재료(소리 모양·3D 입·높낮이 선·장면의 말) */
 .stage {
   position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0;
-  height: clamp(18.75rem, 44svh, 27.5rem); border-radius: 32px; overflow: hidden; scroll-snap-align: center;
-  background: var(--paper-2);
+  height: clamp(20rem, 46svh, 28rem); border-radius: 28px; overflow: hidden; background: var(--paper-2);
 }
-.stage[data-track='listen'] { background: var(--tile-sky); }
-.stage[data-track='lips'] { background: var(--tile-lilac); }
-.stage[data-track='speak'] { background: var(--tile-mint); }
-.stage[data-track='talk'] { background: var(--tile-peach); }
-.stageHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 18px 0; min-width: 0; }
-.where { min-width: 0; font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.where b { color: var(--ink); font-weight: var(--fw-heavy); margin-right: 4px; }
-/* 지금 수업의 익숙한 짝: 무대 머리 오른쪽(학습 탭 무대 머리의 진도와 같은 자리) */
-.stageCount { flex: none; font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); white-space: nowrap; }
-.stageCount b { color: var(--ink); font-weight: var(--fw-heavy); }
+.where { margin: 0; padding: 16px 20px 0; font-size: 1rem; font-weight: var(--fw-semibold); color: var(--ink); }
+.where b { font-weight: var(--fw-heavy); }
 .live { min-height: 0; }
-/* 옆으로 엿보이는 독화 카드: 보이는 것은 카드 끝 40px 안팎이라 볼 피부만 크게 찍혔다(디자이너 3차 채점 4번).
-   얼굴을 카드 가운데에만 두고 양 끝은 라일락 판으로 녹인다. 넘겨서 가운데로 오면 지금 카드(움직이는 얼굴)로 바뀐다 */
-.stage[data-track='lips'] .live[data-peek] :global(canvas) {
-  -webkit-mask-image: linear-gradient(90deg, transparent 14%, #000 42%, #000 58%, transparent 86%), linear-gradient(180deg, #000 88%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 14%, #000 42%, #000 58%, transparent 86%), linear-gradient(180deg, #000 88%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
-}
 
-/* 종류 단추 넷: 테두리 있는 단추, 고른 것은 보라 테두리+옅은 보라, 추천은 글자 꼬리표 */
-.modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 14px; padding: 0 20px; }
-.mode {
-  position: relative; min-height: 3.25rem; padding: 4px 6px; border: 1.5px solid var(--paper-3); border-radius: 16px; cursor: pointer;
-  background: var(--surface); color: var(--ink); font: inherit; font-size: 1rem; font-weight: var(--fw-bold); line-height: 1.2; word-break: keep-all;
-  transition: border-color var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
-}
-.mode[aria-pressed='true'] { border-color: var(--action); background: var(--action-tint); color: var(--action-ink); }
-.modeRec {
-  position: absolute; top: -10px; left: 50%; transform: translateX(-50%); min-height: 22px; padding: 1px 8px; border-radius: var(--r-pill);
-  display: inline-flex; align-items: center; white-space: nowrap; line-height: 1.2; background: var(--action); color: var(--on-action); font-size: 0.8125rem; font-weight: var(--fw-heavy);
-}
-
-.line { display: none; margin: 18px 20px 0; font-size: 1rem; font-weight: var(--fw-medium); color: var(--ink-2); line-height: 1.5; word-break: keep-all; }
-/* 시작 단추: 높이를 고정하지 않는다(글자 200%에서 잘렸다, 접근성 3차 채점) */
+.side { display: grid; gap: 36px; align-content: start; min-width: 0; }
+.acts { display: grid; gap: 10px; }
 .go {
-  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 60px; margin: 14px 20px 0; padding: 10px 20px; border-radius: 20px;
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 60px; padding: 10px 20px; border-radius: 20px;
   background: var(--action); color: var(--on-action); text-decoration: none; font-size: 1.125rem; font-weight: var(--fw-heavy); line-height: 1.3; text-align: center;
   transition: transform var(--dur-press) var(--ease-out), background var(--dur-quick) var(--ease-out);
 }
 .go svg { flex: none; }
 @media (hover: hover) { .go:hover { background: var(--action-hover); } }
 .go:active { transform: scale(0.98); background: var(--action-press); }
-/* 목표를 채운 날: 주 단추(복습 미리 듣기) 아래에 '5분 더'를 테두리 단추로 */
-.acts { display: grid; gap: 10px; margin: 14px 20px 0; }
-.acts .go { margin: 0; }
 .goMore {
   display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 10px 20px; border-radius: 20px;
-  background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--paper-3); color: var(--ink); text-decoration: none;
-  font-size: 1.0625rem; font-weight: var(--fw-heavy); line-height: 1.3; text-align: center;
-  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
+  background: var(--action-tint); color: var(--action-ink); text-decoration: none; font-size: 1.0625rem; font-weight: var(--fw-heavy); text-align: center;
+  transition: transform var(--dur-press) var(--ease-out);
 }
-@media (hover: hover) { .goMore:hover { box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ink) 22%, transparent); } }
 .goMore:active { transform: scale(0.98); }
-.prog { margin: 12px 20px 0; font-size: 0.9375rem; font-weight: var(--fw-medium); color: var(--ink-2); text-align: center; line-height: 1.6; }
-.prog b { color: var(--ink); font-weight: var(--fw-heavy); }
-.all { display: block; width: fit-content; margin: 2px auto 0; padding: 8px 4px; color: var(--action-ink); font-weight: var(--fw-bold); text-decoration: none; }
-@media (hover: hover) { .all:hover { text-decoration: underline; } }
+.prog { margin: 2px 0 0; font-size: 1rem; font-weight: var(--fw-semibold); color: var(--ink); text-align: center; }
+.prog b { font-weight: var(--fw-heavy); }
+.lists { display: grid; gap: 32px; min-width: 0; }
 
-.reasons { margin: 24px 20px 0; padding-top: 18px; border-top: 1px solid var(--hairline); }
-.reasons:empty { display: none; } /* 맞춘 까닭이 없는 첫 연습: 선 하나만 남았다 */
-.eyes { margin: 24px 20px 0; }
-.eyes > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.eyes a { height: 100%; align-content: space-between; }
-
-.side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; min-width: 0; padding: 0 20px; }
-
-/* 태블릿: 탭이 왼쪽으로 가고 로고는 탭 쪽에 있다 */
 @media (min-width: 600px) {
-  .page { padding-top: 24px; }
+  .page { padding: 24px 32px calc(56px + env(safe-area-inset-bottom, 0px)); }
 }
-
-/* PC: 큰 무대 하나 + 옆에 종류 넷(작은 살아 있는 칸, 지금 것은 보라 테두리)과 이번 주 */
 @media (min-width: 1024px) {
   .page { padding: 36px 40px 64px; }
-  /* 왼쪽 본문은 옆 칸 높이까지 늘고, 늘어난 만큼 무대가 받는다(시작 단추 아래가 120px 비었다, 디자이너 3차 채점 '빈자리') */
-  .body { grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; max-width: var(--page-max); align-items: stretch; }
-  .main { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; }
-  .side { grid-column: 2; grid-row: 1; align-self: start; }
-  .below { grid-column: 1 / -1; grid-row: 2; }
-  .top { padding: 4px 0 22px; max-width: 760px; }
+  .top { padding-bottom: 28px; }
   .title { font-size: 2.5rem; }
   .why { font-size: 1.125rem; }
-  .stage { flex: 1 0 auto; height: auto; min-height: 30rem; }
-  .modes { display: none; }
-  .line { display: block; margin: 18px 0 0; }
-  .go { display: inline-flex; margin: 16px 0 0; width: 360px; }
-  .acts { display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px; margin: 16px 0 0; }
-  .acts .go { width: 340px; }
-  .goMore { min-height: 60px; padding: 10px 24px; }
-  .prog { margin: 12px 0 0; text-align: left; }
-  .all { display: inline; margin: 0 0 0 12px; padding: 0; }
-  .reasons { margin: 0; }
-  .eyes { margin: 0; }
-  .side { padding: 0; }
-  .minis { display: grid; gap: 10px; }
-  .mini {
-    position: relative; display: grid; grid-template-rows: 104px auto; border-radius: 22px; overflow: hidden;
-    background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--paper-3); transition: box-shadow var(--dur-quick) var(--ease-out);
-  }
-  .mini[data-on] { box-shadow: inset 0 0 0 2.5px var(--action); }
-  .mini:hover { box-shadow: inset 0 0 0 1.5px var(--ink-4), var(--shadow-card); }
-  .mini[data-on]:hover { box-shadow: inset 0 0 0 2.5px var(--action), var(--shadow-card); }
-  .mini[data-track='listen'] .miniLive { background: var(--tile-sky); }
-  .mini[data-track='speak'] .miniLive { background: var(--tile-mint); }
-  .mini[data-track='talk'] .miniLive { background: var(--tile-peach); }
-  .mini[data-track='lips'] .miniLive { background: var(--tile-lilac); }
-  .miniLive { min-height: 0; overflow: hidden; margin: 2.5px 2.5px 0; border-radius: 20px 20px 0 0; }
-  .miniText { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 8px 16px; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
-  .miniCount { font-size: 1rem; font-weight: var(--fw-semibold); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .miniText .miniCount b { display: inline; font-size: inherit; color: var(--ink); font-weight: var(--fw-heavy); }
-  .miniText::after { content: ''; position: absolute; inset: 0; border-radius: 22px; }
-  .miniText:focus-visible { outline: none; }
-  .miniText:focus-visible::after { outline: 3px solid var(--action); outline-offset: 2px; }
-  .miniText b { display: inline-flex; align-items: center; gap: 6px; font-size: 1.0625rem; font-weight: var(--fw-heavy); }
-  .miniRec { height: 22px; padding: 0 8px; border-radius: var(--r-pill); display: inline-flex; align-items: center; background: var(--action); color: var(--on-action); font-size: 0.8125rem; font-weight: var(--fw-heavy); }
+  .grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+  .stage { position: sticky; top: 24px; height: clamp(30rem, 68svh, 44rem); }
+  .prog { text-align: left; }
 }

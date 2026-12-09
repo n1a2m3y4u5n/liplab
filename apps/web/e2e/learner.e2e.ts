@@ -32,36 +32,31 @@ function session(minutesAgo: number) {
 test('home: the today card follows the profile, with designed empty states', async ({ page }) => {
   await seed(page, 2);
   await page.goto('/');
-  // 결정 0019(시안 A '무대'): h1이 오늘 추천(단계 이름), 그 밑에 이유 한 줄, 그 종류의 실제 재료 무대, 시작 단추 하나
+  // 결정 0023: 인사 한 줄 → 제목(오늘 추천) → 까닭 → 재료 판 하나 → 주 단추 → '다른 연습'·'이번 주' 줄 목록
   await expect(page.locator('h1')).toHaveText('큰 모음 구별');
-  const rec = page.locator('section[aria-labelledby="rec-title"]');
-  await expect(rec).toContainText('듣기 2단계');
+  const stage = page.getByRole('region', { name: '듣기 미리보기' });
+  await expect(stage).toContainText('듣기 2단계');
   await expect(page.getByText('처음 오셨네요')).toBeVisible();
-  await expect(rec.getByRole('button', { name: /‘[가-힣]’ 들어 보기/ }).first()).toBeVisible(); // 무대: 들어 볼 수 있는 실제 소리
-  await expect(rec.getByRole('link', { name: /첫 연습 5분 시작/ })).toHaveAttribute('href', '/session/today');
-  // 종류 넷은 무대 밑 단추(휴대폰) 또는 옆 칸(PC)으로 둘러본다. 추천은 듣기
-  await expect(page.getByRole('button', { name: /^듣기[\s,]*추천/ }).first()).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByText('목표 주 3일 중')).toContainText('0일');
+  await expect(stage.getByRole('button', { name: /‘[가-힣]’ 들어 보기/ }).first()).toBeVisible(); // 재료 판: 들어 볼 수 있는 실제 소리
+  await expect(page.getByRole('link', { name: /첫 연습 5분 시작/ })).toHaveAttribute('href', '/session/today');
+  // 추천 종류(듣기)를 뺀 나머지 세 종류가 '다른 연습' 줄에 선다
+  const more = page.locator('section[aria-labelledby="today-more"]');
+  await expect(more.getByRole('link')).toHaveCount(3);
+  await expect(more.getByRole('link', { name: /^듣기/ })).toHaveCount(0);
+  await expect(page.locator('section[aria-labelledby="today-week"]').getByRole('link', { name: /^연습한 날/ })).toContainText('0일, 0분');
 });
 
 test('eyes-first learners see the visual tools first', async ({ page }) => {
   await seed(page, 0);
   await page.goto('/');
-  // 시작점 0(결정 0018·0019): 추천이 눈으로 하는 독화, 이유는 '눈으로 먼저', 그 곁에 오늘 쓸 도구(함께, 대화)
-  const rec = page.locator('section[aria-labelledby="rec-title"]');
-  await expect(rec).toContainText('독화 1단계');
-  await expect(rec).toContainText('‘눈으로 먼저’');
-  await expect(rec.getByRole('link', { name: / 보기$/ })).toHaveAttribute('href', /^\/practice\/lips\/[a-z]+$/);
+  // 시작점 0(결정 0018·0023): 추천이 눈으로 하는 독화, 이유는 '눈으로 먼저'. 듣기는 '다른 연습' 줄에서 한 번 눌러 연다
+  const stage = page.getByRole('region', { name: '독화 미리보기' });
+  await expect(stage).toContainText('독화 1단계');
+  await expect(page.getByText(/‘눈으로 먼저’/)).toBeVisible();
+  await expect(page.getByRole('link', { name: / 보기$/ })).toHaveAttribute('href', /^\/practice\/lips\/[a-z]+$/);
   await expect(page.getByRole('link', { name: /연습 \d+분 시작/ })).toHaveCount(0); // listening is not the main action
-  const tools = page.getByRole('list', { name: '오늘 쓸 도구' });
-  await expect(tools.getByRole('link', { name: /^함께/ })).toHaveAttribute('href', '/cards/together');
-  await expect(tools.getByRole('link', { name: /^대화/ })).toHaveAttribute('href', '/cards');
-  // 듣기도 한 번 누르면 된다: 종류 단추로 바꾸면 제목·시작 단추가 듣기로, 위에 '오늘 추천 … 돌아가기' 띠
-  await page.getByRole('button', { name: /^듣기/ }).first().click();
-  await expect(page.locator('h1')).toHaveText(/^듣기 · /);
-  await expect(rec.getByRole('link', { name: /연습 \d+분 시작/ })).toHaveAttribute('href', '/session/today');
-  await rec.getByRole('button', { name: /돌아가기/ }).click();
-  await expect(rec).toContainText('‘눈으로 먼저’');
+  const more = page.locator('section[aria-labelledby="today-more"]');
+  await expect(more.getByRole('link', { name: /^듣기/ })).toHaveAttribute('href', '/practice?track=listen');
 });
 
 test('practice needs setup first; a set-up learner goes straight in', async ({ page }) => {
@@ -96,7 +91,7 @@ test('done and home read the same practice log', async ({ page }) => {
   // 30분 전에 9분을 했고 목표가 5분으로 줄었다: 인사는 매듭부터(학습과학 3차 채점)
   await expect(page.getByText('오늘 목표를 채웠어요', { exact: true })).toBeVisible();
   // the days of this week are said once, in 이번 주 (no second pill in the header)
-  await expect(page.getByText('목표 주 3일 중')).toContainText('1일');
+  await expect(page.locator('section[aria-labelledby="today-week"]').getByRole('link', { name: /^연습한 날/ })).toContainText('1일');
   await expect(page.getByText(/^이번 주 \d+일$/)).toHaveCount(0);
   // 오늘 9분을 했고 목표가 5분으로 줄었으니, 시작 단추는 매듭을 짓고 '5분 더'를 권한다
   // 단추는 수업 이름 + '5분 더', 정말 5분만 연다(?min=5)
@@ -108,13 +103,11 @@ test('done and home read the same practice log', async ({ page }) => {
 test('band 4 practises the core in noise, described without dB on Home', async ({ page }) => {
   await seed(page, 4);
   await page.goto('/');
-  const rec = page.locator('section[aria-labelledby="rec-title"]');
   // 3·4단계 새 학습자는 자음의 첫 자리 '방식 구별'부터(언어재활사 2차 채점 2026-12-09)
-  const title = rec.getByRole('heading', { level: 1, name: /^잡음 속 소리 내는 방식 구별$/ });
-  // 잡음 설명은 '이렇게 맞췄어요'(본문 바로 아래)에 있다
-  const what = page.getByText(/처음엔 또렷하게, 맞히면 잡음을 키워요/);
+  const title = page.getByRole('heading', { level: 1, name: /^잡음 속 소리 내는 방식 구별$/ });
+  const start = page.getByRole('link', { name: /분 시작/ });
   await expect(title).toBeVisible();
-  await expect(what).toBeVisible();
-  // the map axis may say dB; the card must not. 예전 따로 있던 '이렇게 맞췄어요' 판이 추천 판 안으로 들어와서, 말로 설명하는 제목·설명·시작 버튼만 본다
-  for (const part of [title, what, rec.getByRole('link', { name: /분 시작/ })]) await expect(part).not.toContainText('dB');
+  await expect(start).toBeVisible();
+  // the map axis may say dB; Home must not
+  await expect(page.locator('main')).not.toContainText('dB');
 });
