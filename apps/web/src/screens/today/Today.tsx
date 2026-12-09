@@ -124,10 +124,8 @@ export function Today() {
                   {id === cur ? (
                     <div className={css.live}><TrackLive id={id} learn={learn} size="md" clockId={`today-${id}`} chips /></div>
                   ) : (
-                    <div className={css.poster} aria-hidden>
-                      <b>{now[id].name}</b>
-                      <span>{now[id].title}</span>
-                    </div>
+                    // 옆으로 엿보이는 카드도 실제 재료(작은 무대, 독화는 멈춘 3D 얼굴)를 그린다. 글자만 있는 회색 판으로 엿보였다(전문가 채점 2026-12-09)
+                    <div className={css.live} data-peek inert><TrackLive id={id} learn={learn} size="sm" clockId={`today-peek-${id}`} /></div>
                   )}
                 </div>
               ))}

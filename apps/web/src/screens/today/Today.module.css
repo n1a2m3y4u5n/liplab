@@ -45,9 +45,6 @@
 .where { min-width: 0; font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .where b { color: var(--ink); font-weight: var(--fw-heavy); margin-right: 4px; }
 .live { min-height: 0; }
-.poster { display: grid; align-content: center; justify-items: start; gap: 6px; padding: 0 22px 28px; }
-.poster b { font-size: 1.75rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
-.poster span { font-size: 1.0625rem; font-weight: var(--fw-semibold); color: var(--ink-2); }
 
 /* 종류 단추 넷: 테두리 있는 단추, 고른 것은 보라 테두리+옅은 보라, 추천은 글자 꼬리표 */
 .modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 14px; padding: 0 20px; }
