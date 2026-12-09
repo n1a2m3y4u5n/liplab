@@ -82,45 +82,59 @@
 }
 @media (hover: hover) { .all:hover { color: var(--action-ink); } }
 
-/* ── 가기 전에 준비: flat tinted tiles, the place's picture ── */
-.places { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
+/* ── 가기 전에 준비: flat tinted tiles, one grey line icon, the place and what is behind it ── */
+.places { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
 .places > li { display: grid; min-width: 0; }
 .place {
-  height: 86px; display: grid; justify-items: center; align-content: center; gap: 4px;
+  min-height: 112px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
   border-radius: 20px; background: var(--paper-2); color: var(--ink); text-decoration: none;
   -webkit-tap-highlight-color: transparent;
   transition: background var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
 .place:focus-visible { border-radius: 20px; }
-.place img { width: 34px; height: 34px; }
-.placeText { display: grid; justify-items: center; min-width: 0; }
-.placeText b { font-size: 0.875rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
-.placeText small { display: none; }
+.placeIcon { color: var(--ink-2); }
+.placeText { display: grid; gap: 2px; min-width: 0; }
+.placeText b { font-size: 1.0625rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
+.placeText small { font-size: 0.8125rem; font-weight: var(--fw-semibold); color: var(--ink-2); line-height: 1.4; word-break: keep-all; }
 .place:active { transform: scale(0.97); }
 @media (hover: hover) { .place:hover { background: var(--paper-3); } }
 
 /* 내가 만든 말: the PC comp's right column only */
 .mine { display: none; }
 
-/* ── together card + seat noise: quiet rows at the end ── */
-.more { margin-top: var(--s-8); border-top: 1px solid var(--hairline); }
-.moreRow {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px;
-  min-height: 68px; padding: var(--s-3) 0; border-bottom: 1px solid var(--hairline);
-  color: var(--ink); text-decoration: none;
+/* ── 함께 쓰는 도구: 칸 둘, 칸마다 실제로 보여 주는 것을 작게 ── */
+.more { margin-top: var(--s-8); }
+.moreTitle { font-size: var(--fs-md); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
+.toolGrid { margin: 10px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+.tool {
+  display: grid; grid-template-rows: auto auto 1fr; height: 100%; padding: 12px 12px 14px; border-radius: 22px;
+  background: var(--paper-2); color: var(--ink); text-decoration: none;
+  transition: background var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
-.moreRow b { display: block; font-size: var(--fs-md); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
-.moreRow small { display: block; margin-top: 2px; font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.4; }
-.moreIcon { color: var(--action); }
-.caret { color: var(--ink-4); }
-@media (hover: hover) { .moreRow:hover b { color: var(--action-ink); } .moreRow:hover .caret { color: var(--ink-2); } }
+@media (hover: hover) { .tool:hover { background: var(--paper-3); } }
+.tool:active { transform: scale(0.98); }
+.toolFig { height: 92px; border-radius: 16px; background: var(--surface); overflow: hidden; display: grid; place-items: center; padding: 10px; }
+.toolName { margin-top: 12px; font-size: 1rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
+.toolText { margin-top: 3px; font-size: 0.8125rem; font-weight: var(--fw-semibold); line-height: 1.45; color: var(--ink-2); word-break: keep-all; }
+/* 함께 카드: 실제 부탁 두 줄 */
+.mini { display: grid; gap: 5px; width: 100%; }
+.mini span {
+  display: block; padding: 5px 8px; border-radius: 8px; background: var(--action-tint); color: var(--action-ink);
+  font-size: 0.6875rem; font-weight: var(--fw-bold); line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+/* 자리 고르기: 자리마다 소음 막대, 가장 조용한 자리 보라 */
+.seats { display: flex; align-items: flex-end; justify-content: center; gap: 14px; height: 72px; }
+.seats > span { display: grid; justify-items: center; gap: 4px; }
+.seats i { width: 16px; height: calc(var(--h, 0.5) * 52px); border-radius: 4px; background: var(--ink-4); }
+.seats [data-best] i { background: var(--action); }
+.seats small { font-size: 0.625rem; font-weight: var(--fw-bold); color: var(--ink-3); }
+.seats [data-best] small { color: var(--action-ink); }
 
 /* ── tablet: same single column, roomier tiles ───────── */
 @media (min-width: 600px) {
   .page { padding-top: var(--s-8); }
-  .place { height: 104px; }
-  .place img { width: 42px; height: 42px; }
-  .placeText b { font-size: var(--fs-sm); }
+  .places { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .toolFig { height: 112px; }
 }
 
 /* ── desktop (PC comp): two columns, 1.35fr / 1fr, gap 56 ── */
@@ -145,15 +159,18 @@
   .row { min-height: 62px; font-size: var(--fs-lg); }
 
   .places { margin-top: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
-  .place {
-    height: 156px; padding: var(--s-5); border-radius: 26px;
-    display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
-  }
+  .place { min-height: 150px; padding: var(--s-5); border-radius: 26px; }
   .place:focus-visible { border-radius: 26px; }
-  .place img { width: 56px; height: 56px; }
-  .placeText { justify-items: start; gap: 2px; }
   .placeText b { font-size: 1.3125rem; letter-spacing: -0.04em; }
-  .placeText small { display: block; font-size: 0.875rem; font-weight: var(--fw-bold); color: var(--ink-2); }
+  .placeText small { font-size: 0.875rem; font-weight: var(--fw-bold); }
+  .moreTitle { font-size: 1.25rem; letter-spacing: -0.035em; }
+  .tool { border-radius: 26px; padding: 14px 14px 18px; }
+  .toolFig { height: 128px; border-radius: 18px; }
+  .toolName { font-size: 1.125rem; margin-top: 14px; }
+  .mini span { font-size: 0.8125rem; padding: 7px 10px; }
+  .seats { height: 100px; gap: 20px; }
+  .seats i { width: 20px; height: calc(var(--h, 0.5) * 76px); }
+  .seats small { font-size: 0.75rem; }
 
   .mine { display: grid; }
   .more { margin-top: var(--s-8); }

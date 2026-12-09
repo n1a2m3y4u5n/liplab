@@ -1,13 +1,16 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { m as motion } from 'motion/react';
-import { Armchair, CornersOut, LinkSimple, Plus, X } from '@phosphor-icons/react';
+import { Bank, Buildings, CornersOut, FirstAidKit, ForkKnife, Plus, X, type Icon } from '@phosphor-icons/react';
 import { CaretRight } from '../../components/icons/lite';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { useTogether } from '../../components/cards/useTogether';
 import { useCards, type RequestCard } from '../../state/cards';
 import { PREP } from './prep';
 import css from './CardsHome.module.css';
+
+/** 장소 칸의 선 아이콘(v4: 3D 이모지 판 대신 회색 선 아이콘 하나) */
+const PLACE_ICON: Record<string, Icon> = { hospital: FirstAidKit, bank: Bank, office: Buildings, restaurant: ForkKnife };
 
 const DRAFT_KEY = 'liplab.cards.say';
 const MAX_SAY = 200;
@@ -73,17 +76,20 @@ export function CardsHome() {
               <span>말과 연습이 같이 있어요</span>
             </div>
             <ul className={css.places}>
-              {PREP.map((p) => (
-                <li key={p.id}>
-                  <Link to={p.to} className={`${css.place} sq`} viewTransition>
-                    <img src={`/f3d/${p.art}.webp`} alt="" width={56} height={56} loading="lazy" decoding="async" />
-                    <span className={css.placeText}>
-                      <b>{p.label}</b>
-                      {p.line && <small>{p.line}</small>}
-                    </span>
-                  </Link>
-                </li>
-              ))}
+              {PREP.map((p) => {
+                const PlaceIcon = PLACE_ICON[p.id] ?? Buildings;
+                return (
+                  <li key={p.id}>
+                    <Link to={p.to} className={`${css.place} sq`} viewTransition>
+                      <PlaceIcon size={26} aria-hidden className={css.placeIcon} />
+                      <span className={css.placeText}>
+                        <b>{p.label}</b>
+                        {p.line && <small>{p.line}</small>}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </motion.section>
 
@@ -192,28 +198,42 @@ function PhraseRow({ card, deck }: { card: RequestCard; deck: string }) {
   );
 }
 
-/** The quieter tools of this tab: the together card to send, and the seat-noise check. */
+/**
+ * 이 탭의 다른 도구 둘(사장님 2026-12-09 "아 이 서비스에는 이런 기능이 있구나"): 칸마다 그 도구가 실제로 보여 주는 것을
+ * 작게 그린다. 함께 카드는 내 카드의 실제 첫 부탁 두 줄, 자리 고르기는 자리마다 잰 소음 막대(그림).
+ */
 function MoreTools() {
   const t = useTogether();
-  const asks = t.lines.filter((l) => l.on).length;
+  const on = t.lines.filter((l) => l.on);
   return (
-    <nav className={css.more} aria-label="함께 쓰는 도구">
-      <Link to="/cards/together" className={css.moreRow} viewTransition>
-        <LinkSimple size={24} aria-hidden className={css.moreIcon} />
-        <span>
-          <b>나와 대화하는 법</b>
-          <small>상대에게 링크로 보내는 함께 카드, 부탁 {asks}가지</small>
-        </span>
-        <CaretRight size={18} weight="bold" aria-hidden className={css.caret} />
-      </Link>
-      <Link to="/cards/place" className={css.moreRow} viewTransition>
-        <Armchair size={24} aria-hidden className={css.moreIcon} />
-        <span>
-          <b>자리 고르기</b>
-          <small>앉을 자리의 소음을 휴대폰으로 비교해요</small>
-        </span>
-        <CaretRight size={18} weight="bold" aria-hidden className={css.caret} />
-      </Link>
-    </nav>
+    <section className={css.more} aria-labelledby="more-tools">
+      <h2 id="more-tools" className={css.moreTitle}>함께 쓰는 도구</h2>
+      <ul className={css.toolGrid}>
+        <li>
+          <Link to="/cards/together" className={css.tool} viewTransition>
+            <span className={css.toolFig} aria-hidden>
+              <span className={css.mini}>
+                {on.slice(0, 2).map((l) => <span key={l.id}>{l.text}</span>)}
+              </span>
+            </span>
+            <span className={css.toolName}>나와 대화하는 법</span>
+            <span className={css.toolText}>부탁 {on.length}가지를 링크로 보내요</span>
+          </Link>
+        </li>
+        <li>
+          <Link to="/cards/place" className={css.tool} viewTransition>
+            <span className={css.toolFig} aria-hidden>
+              <span className={css.seats}>
+                <span><i style={{ '--h': 0.78 } as CSSProperties} /><small>문 옆</small></span>
+                <span data-best><i style={{ '--h': 0.38 } as CSSProperties} /><small>안쪽</small></span>
+                <span><i style={{ '--h': 0.6 } as CSSProperties} /><small>창가</small></span>
+              </span>
+            </span>
+            <span className={css.toolName}>자리 고르기</span>
+            <span className={css.toolText}>앉을 자리의 소음을 휴대폰으로 재서 비교해요</span>
+          </Link>
+        </li>
+      </ul>
+    </section>
   );
 }

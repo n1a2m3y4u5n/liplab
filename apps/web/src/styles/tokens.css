@@ -124,52 +124,9 @@
   color-scheme: light;
 }
 
-/* Dark (Apple layering: page → card → fill, each one step lighter) */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --paper: #100e1c; --grouped: #100e1c; --paper-2: #262338; --paper-3: #302c45; --surface: #1b1829; --surface-2: #211e31; --seg-thumb: #3a3652;
-    --ink: #f4f3fa; --ink-2: #bcb8cf; --ink-3: #9692ad; --ink-4: #5e5a75;
-    --hairline: #2a2740; --hairline-strong: #3a3652; --tick: #403c58;
-    --coral: #ff8a3d; --coral-ink: #ffa067; --coral-tint: #3a2216;
-    --saffron: #ffb627; --saffron-ink: #ffc75a; --saffron-tint: #362a10;
-    --iris: #9c83ff; --iris-ink: #b19dff; --iris-tint: #251f45; --iris-soft: #4b3fa0;
-    --action: #7558ff; --action-hover: #8269ff; --action-press: #6a4cf5; --action-ink: #b4a5ff; --action-tint: #2a2350; --on-action: #ffffff;
-    --correct: #2cc08c; --correct-ink: #3fd08f; --correct-tint: #11301f; --on-correct: #06140d;
-    --danger: #ff5a64; --danger-ink: #ff6b74; --danger-tint: #3a1519;
-    --retry: #262338; --focus: #9c86ff;
-    --inverse: #262338; --on-inverse: var(--ink); --on-inverse-2: var(--ink-2); --inverse-line: var(--hairline); --inverse-ring: var(--hairline-strong);
-    --doka-body: #7d63ff; --doka-shade: #5a40e6; --doka-ink: #120f24;
-    --shadow-float: 0 2px 8px rgb(0 0 0 / 0.4), 0 16px 40px rgb(0 0 0 / 0.5);
-    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
-    --stage: radial-gradient(90% 80% at 50% 20%, #2c2650 0%, #221d40 100%);
-    --tile-sky: #16263a; --tile-sky-ink: #a9d1ff; --tile-peach: #33201b; --tile-peach-ink: #ffc2ad;
-    --tile-mint: #13291f; --tile-mint-ink: #9fe5c4; --tile-lemon: #2e2712; --tile-lemon-ink: #ffdf8a;
-    color-scheme: dark;
-  }
-}
-:root[data-theme='dark'] {
-  --paper: #100e1c; --grouped: #100e1c; --paper-2: #262338; --paper-3: #302c45; --surface: #1b1829; --surface-2: #211e31; --seg-thumb: #3a3652;
-  --ink: #f4f3fa; --ink-2: #bcb8cf; --ink-3: #9692ad; --ink-4: #5e5a75;
-  --hairline: #2a2740; --hairline-strong: #3a3652; --tick: #403c58;
-  --coral: #ff8a3d; --coral-ink: #ffa067; --coral-tint: #3a2216;
-  --saffron: #ffb627; --saffron-ink: #ffc75a; --saffron-tint: #362a10;
-  --iris: #9c83ff; --iris-ink: #b19dff; --iris-tint: #251f45; --iris-soft: #4b3fa0;
-  --action: #7558ff; --action-hover: #8269ff; --action-press: #6a4cf5; --action-ink: #b4a5ff; --action-tint: #2a2350; --on-action: #ffffff;
-  --correct: #2cc08c; --correct-ink: #3fd08f; --correct-tint: #11301f; --on-correct: #06140d;
-  --danger: #ff5a64; --danger-ink: #ff6b74; --danger-tint: #3a1519;
-  --retry: #262338; --focus: #9c86ff;
-  --inverse: #262338; --on-inverse: var(--ink); --on-inverse-2: var(--ink-2); --inverse-line: var(--hairline); --inverse-ring: var(--hairline-strong);
-  --doka-body: #7d63ff; --doka-shade: #5a40e6; --doka-ink: #120f24;
-  --shadow-float: 0 2px 8px rgb(0 0 0 / 0.4), 0 16px 40px rgb(0 0 0 / 0.5);
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
-  --stage: radial-gradient(90% 80% at 50% 20%, #2c2650 0%, #221d40 100%);
-  --tile-sky: #16263a; --tile-sky-ink: #a9d1ff; --tile-peach: #33201b; --tile-peach-ink: #ffc2ad;
-  --tile-mint: #13291f; --tile-mint-ink: #9fe5c4; --tile-lemon: #2e2712; --tile-lemon-ink: #ffdf8a;
-  color-scheme: dark;
-}
+/* 다크 모드는 없다(2026-12-09 사장님 "다크모드를 넣지 말자 색감이 너무 구려진다"). 밝은 화면 하나만 쓴다. */
 
-/* A light sheet inside dark mode: the show-mode card (shown to a clerk at a bright desk) stays white + ink when the
-   user keeps "보여 줄 때는 늘 밝게" on. Same values as the light theme. */
+/* 보여 주기 카드의 흰 종이 면. 밝은 화면과 같은 값이라 지금은 차이가 없지만 data-sheet='paper'를 쓰는 곳이 있어 남긴다. */
 [data-sheet='paper'] {
   --paper: #ffffff; --grouped: #f6f5fb; --paper-2: #f1f0f6; --paper-3: #e7e5f0; --surface: #ffffff; --surface-2: #faf9fd; --seg-thumb: #ffffff;
   --ink: #1b1833; --ink-2: #5d5a73; --ink-3: #6f6c85; --ink-4: #b3b0c4;

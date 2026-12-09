@@ -9,12 +9,17 @@
   표정이 그 메시를 안 움직이면 버퍼 없는 접근자(전부 0)를 공유한다.
 - 타깃 이름은 mesh.extras.targetNames(three.js가 morphTargetDictionary로 읽는다).
 - 재질은 이름만 붙인 기본 PBR. 실제 피부·눈 재질은 앱의 avatar-real/look.ts와 텍스처가 맡는다.
+- --textures <폴더>: 메타휴먼 내보내기(export_head.py의 dcc 묶음)의 텍스처를 재질에 붙여 GLB 안에 넣는다.
+  파일 이름으로 부위(head·teeth·eye)와 종류(색·노멀·거칠기·그늘)를 가린다. 색은 JPEG, 노멀은 PNG,
+  거칠기·그늘은 glTF 규칙대로 한 장(R=그늘, G=거칠기, B=금속 0)으로 묶는다. 긴 변은 --tex-size(기본 2048).
 - 이 파일이 만드는 GLB는 개발 자산이다. 저장소·앱 번들에 넣지 않는다.
 """
 from __future__ import annotations
 
 import argparse
+import io
 import json
+import re
 import struct
 import sys
 from pathlib import Path
@@ -35,6 +40,60 @@ MATERIALS = {
     'cartilage': ('MH_Cartilage', (1.0, 1.0, 1.0, 0.0)),
 }
 F32, U16, U32 = 5126, 5123, 5125
+
+# 텍스처 파일 이름 → (부위, 종류). 메타휴먼 내보내기 이름이 판마다 조금씩 달라서 넓게 잡는다.
+TEX_PART = [('head', re.compile(r'(head|face|skin)', re.I)), ('teeth', re.compile(r'teeth|tooth|mouth', re.I)),
+            ('eyeLeft', re.compile(r'eye.*(_l\b|left)|(_l|left).*eye', re.I)), ('eyeRight', re.compile(r'eye.*(_r\b|right)|(_r|right).*eye', re.I))]
+TEX_KIND = [('normal', re.compile(r'normal|_nrm|_n(\.|_|$)', re.I)), ('rough', re.compile(r'rough|_r(\.|_|$)', re.I)),
+            ('ao', re.compile(r'cavity|occlusion|_ao(\.|_|$)', re.I)),
+            ('color', re.compile(r'base_?colou?r|albedo|diffuse|colou?r|_bc(\.|_|$)|_d(\.|_|$)', re.I))]
+TEX_EXT = {'.png', '.jpg', '.jpeg', '.tga', '.tif', '.tiff', '.bmp'}
+
+
+def find_textures(folder: Path) -> dict[str, dict[str, Path]]:
+    """폴더 아래 텍스처를 {부위: {종류: 경로}}로. 같은 자리에 둘이면 큰 파일(해상도가 높은 쪽)을 쓴다."""
+    out: dict[str, dict[str, Path]] = {}
+    for f in sorted(folder.rglob('*')):
+        if f.suffix.lower() not in TEX_EXT:
+            continue
+        stem = f.stem
+        part = next((k for k, rx in TEX_PART if rx.search(stem)), None)
+        kind = next((k for k, rx in TEX_KIND if rx.search(stem)), None)
+        if not part or not kind:
+            continue
+        cur = out.setdefault(part, {}).get(kind)
+        if cur is None or f.stat().st_size > cur.stat().st_size:
+            out[part][kind] = f
+    return out
+
+
+def encode_image(path: Path, size: int, fmt: str, mode: str = 'RGB') -> bytes:
+    from PIL import Image  # 텍스처를 넣을 때만 필요
+    im = Image.open(path)
+    im = im.convert(mode)
+    if max(im.size) > size:
+        im.thumbnail((size, size), Image.LANCZOS)
+    b = io.BytesIO()
+    if fmt == 'png':
+        im.save(b, 'PNG', optimize=True)
+    else:
+        im.save(b, 'JPEG', quality=90, optimize=True)
+    return b.getvalue()
+
+
+def orm_image(rough: Path | None, ao: Path | None, size: int) -> bytes:
+    """glTF 거칠기 텍스처: G=거칠기, B=금속(0), R=그늘(occlusionTexture가 같은 그림을 읽는다)."""
+    from PIL import Image
+    src = [Image.open(p).convert('L') for p in (rough, ao) if p]
+    w, h = src[0].size
+    r = Image.open(ao).convert('L').resize((w, h)) if ao else Image.new('L', (w, h), 255)
+    g = Image.open(rough).convert('L').resize((w, h)) if rough else Image.new('L', (w, h), 140)
+    im = Image.merge('RGB', (r, g, Image.new('L', (w, h), 0)))
+    if max(im.size) > size:
+        im.thumbnail((size, size), Image.LANCZOS)
+    b = io.BytesIO()
+    im.save(b, 'JPEG', quality=92, optimize=True)
+    return b.getvalue()
 
 
 class Writer:
@@ -95,6 +154,8 @@ def main(argv=None):
     ap.add_argument('--meshes', default='')
     ap.add_argument('--poses', default='')
     ap.add_argument('--no-normals', action='store_true', help='노멀 모프 생략(파일이 더 작아진다)')
+    ap.add_argument('--textures', default='', help='텍스처 폴더(메타휴먼 dcc 내보내기)')
+    ap.add_argument('--tex-size', type=int, default=2048, help='텍스처 긴 변 상한(px)')
     a = ap.parse_args(argv)
     bake = Path(a.bake)
     man = json.loads((bake / 'manifest.json').read_text(encoding='utf-8'))
@@ -105,6 +166,33 @@ def main(argv=None):
 
     w = Writer()
     gl_meshes, nodes, materials, mat_ix = [], [], [], {}
+    texs = find_textures(Path(a.textures)) if a.textures else {}
+    images, textures = [], []
+
+    def add_tex(data: bytes, mime: str) -> int:
+        images.append({'bufferView': w.view(data), 'mimeType': mime})
+        textures.append({'source': len(images) - 1, 'sampler': 0})
+        return len(textures) - 1
+
+    def dress(m: dict, key: str) -> None:
+        """재질에 이 부위 텍스처를 붙인다(없으면 그대로)."""
+        t = texs.get(key)
+        if not t:
+            return
+        pbr = m['pbrMetallicRoughness']
+        if 'color' in t:
+            pbr['baseColorTexture'] = {'index': add_tex(encode_image(t['color'], a.tex_size, 'jpg'), 'image/jpeg')}
+            pbr['baseColorFactor'] = [1.0, 1.0, 1.0, pbr['baseColorFactor'][3]]
+        if 'normal' in t:
+            m['normalTexture'] = {'index': add_tex(encode_image(t['normal'], a.tex_size, 'png'), 'image/png')}
+        if 'rough' in t or 'ao' in t:
+            i = add_tex(orm_image(t.get('rough'), t.get('ao'), a.tex_size), 'image/jpeg')
+            if 'rough' in t:
+                pbr['metallicRoughnessTexture'] = {'index': i}
+                pbr['roughnessFactor'] = 1.0
+            if 'ao' in t:
+                m['occlusionTexture'] = {'index': i}
+        print(f'텍스처 {key}: ' + ', '.join(f'{k}={v.name}' for k, v in t.items()))
     stats = []
     for mname in meshes:
         P, UV, N, L, I = load_mesh(bake / man['meshes'][mname]['dir'])
@@ -130,6 +218,7 @@ def main(argv=None):
             m = {'name': mat_name, 'pbrMetallicRoughness': {'baseColorFactor': list(color), 'metallicFactor': 0.0, 'roughnessFactor': 0.55}}
             if color[3] < 1:
                 m['alphaMode'] = 'BLEND'
+            dress(m, key)
             materials.append(m)
         prim = {'attributes': attrs, 'indices': ind, 'material': mat_ix[mat_name]}
         # 표정: 위치 색인별 차이값 -> glTF 정점으로 펼친 뒤 0이 아닌 행만
@@ -179,6 +268,8 @@ def main(argv=None):
         'nodes': nodes,
         'meshes': gl_meshes,
         'materials': materials,
+        **({'images': images, 'textures': textures,
+            'samplers': [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 10497}]} if images else {}),
         'accessors': w.accessors,
         'bufferViews': w.views,
         'buffers': [{'byteLength': len(w.bin)}],

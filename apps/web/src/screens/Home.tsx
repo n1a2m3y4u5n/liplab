@@ -1,7 +1,7 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link, Navigate } from 'react-router';
 import { m as motion } from 'motion/react';
-import { ArrowRight, ChatCircleText, Handshake, Info, NotePencil } from '../components/icons/lite';
+import { ArrowRight, ChatCircleText, Handshake, NotePencil } from '../components/icons/lite';
 import { Logo } from '../components/Logo';
 import { useCalm } from '../components/ui/useCalm';
 import { Row, Rows } from '../components/ui/Row';
@@ -12,7 +12,7 @@ import { todayPlan, type Plan } from '../session/plan';
 import { useAuth } from '../state/auth';
 import { homeworkFor, refreshHomework, showOnHome, useHomework } from '../state/homework';
 import { listeningOnly, phonemeMastery, thisWeek, usePractice, type SessionLog } from '../state/practice';
-import { useProfile } from '../state/profile';
+import { hearingLine, useProfile } from '../state/profile';
 import { SITUATIONS, dueInfo, lastFor, suggestedSituation, useRealLife } from '../state/reallife';
 import css from './Home.module.css';
 
@@ -142,12 +142,6 @@ function Today({ plan, label, sessions, enter }: { plan: Plan; label?: string; s
             {jamo.map((j) => <li key={j}>{j}</li>)}
           </ul>
         )}
-        <ul className={css.chips}>
-          <li><span className="num">{plan.minutes}</span>분</li>
-          <li><span className="num">{plan.items}</span>문항</li>
-          {plan.counts.review > 0 && <li>섞인 복습&nbsp;<span className="num">{plan.counts.review}</span></li>}
-          {plan.noise && <li>잡음 조금</li>}
-        </ul>
         <div className={css.goBar}>
           <Link to="/session/today" className={css.go} viewTransition>
             <span>{start}</span>
@@ -197,6 +191,99 @@ function HomeworkSlot({ enter }: { enter: Enter }) {
   );
 }
 
+/** 청력도 한 줄(좋은 귀, dB HL)을 작게: 가로는 음높이(로그), 세로는 아래로 갈수록 안 들림. 강조한 음역은 보라 띠. */
+function MiniAudiogram({ line, band }: { line: { hz: number; db: number }[]; band: 'high' | 'low' | 'mid' }) {
+  const x = (hz: number) => 6 + (Math.log2(hz / 250) / 5) * 52; // 250 Hz … 8 kHz → 6 … 58
+  const y = (db: number) => 8 + (db / 80) * 44;
+  const [a, b] = band === 'high' ? [2000, 8000] : band === 'low' ? [250, 750] : [750, 2000];
+  const d = line.map((p, i) => `${i ? 'L' : 'M'}${x(p.hz).toFixed(1)} ${y(p.db).toFixed(1)}`).join('');
+  return (
+    <svg viewBox="0 0 64 60" className={css.audio} aria-hidden>
+      <rect x={x(a) - 2} y="4" width={x(b) - x(a) + 4} height="52" rx="6" className={css.audioBand} />
+      <path d="M6 8H58" className={css.audioRef} />
+      <path d={d} className={css.audioLine} />
+      {line.map((p) => <circle key={p.hz} cx={x(p.hz)} cy={y(p.db)} r="2.6" className={css.audioDot} />)}
+    </svg>
+  );
+}
+
+/** 말소리와 잡음의 크기 차이(SNR)를 막대 둘로: 말소리 보라, 잡음 회색. 차이가 줄수록 잡음 막대가 자란다. */
+function SnrBars({ db }: { db: number }) {
+  const noise = Math.max(8, Math.min(40, 40 * 10 ** (-db / 40)));
+  return (
+    <span className={css.snr} aria-hidden>
+      <i style={{ height: 40 }} />
+      <i data-n style={{ height: noise }} />
+    </span>
+  );
+}
+
+/**
+ * 오늘 연습을 무엇에 맞췄는지(사장님 2026-12-09 "너무 뒤에서 알아서 돌아가면 너무 단순해보이는"): 계획이 뒤에서 내린
+ * 판단을 실제 값의 작은 그림 하나와 한 줄로 드러낸다. 지난 연습에서 찾은 것, 청력도 맞춤, 잡음 크기, 섞인 복습.
+ */
+function Tuned({ plan, enter }: { plan: Plan; enter: Enter }) {
+  const audiogram = useProfile((p) => p.audiogram);
+  const line = hearingLine(audiogram);
+  const rows: { key: string; fig: ReactNode; title: string; text: ReactNode }[] = [];
+  if (plan.why) {
+    const c = plan.confusion;
+    rows.push({
+      key: 'why',
+      fig: c
+        ? <span className={css.pair} aria-hidden><b>{c.answer}</b><i>⇄</i><b>{c.picked}</b></span>
+        : <span className={css.figText} aria-hidden>{plan.stepIndex + 1}<small>단계</small></span>,
+      title: plan.first ? '이렇게 시작해요' : '지난 연습에서 찾은 것',
+      text: plan.why,
+    });
+  }
+  if (plan.hearing) {
+    const n = plan.hearing.note;
+    const band = n.includes('높은') ? 'high' : n.includes('낮은') ? 'low' : 'mid';
+    rows.push({
+      key: 'hearing',
+      fig: line ? <MiniAudiogram line={line} band={band} /> : <span className={css.figText} aria-hidden>dB</span>,
+      title: '내 청력도에 맞춤',
+      text: n,
+    });
+  }
+  if (plan.noise) {
+    const db = Math.round(plan.noise.start);
+    rows.push({
+      key: 'noise',
+      fig: <SnrBars db={db} />,
+      title: '잡음 속에서 듣기',
+      text: <>말소리를 잡음보다 <b className="num">{db}dB</b> 크게 시작해요. 맞히면 차이를 조금씩 줄여요.</>,
+    });
+  }
+  if (plan.counts.review > 0) {
+    const pairs = plan.reviewPairs.slice(0, 2).map((p) => p.join('/')).join(', ');
+    rows.push({
+      key: 'review',
+      fig: <span className={css.figText} aria-hidden>{plan.reviewPairs.length || plan.counts.review}<small>짝</small></span>,
+      title: '섞인 복습',
+      text: <>헷갈렸던 짝{pairs ? `(${pairs})` : ''}을 사이사이 <b className="num">{plan.counts.review}</b>문항 섞어요. 잊을 때쯤 다시 나와요.</>,
+    });
+  }
+  if (!rows.length) return null;
+  return (
+    <motion.section className={css.tuned} aria-labelledby="tuned-title" {...enter(3)}>
+      <h2 id="tuned-title" className={css.tunedTitle}>오늘 연습은 이렇게 맞췄어요</h2>
+      <ul className={css.tunedList}>
+        {rows.map((r) => (
+          <li key={r.key} className={css.tunedRow}>
+            <span className={css.fig}>{r.fig}</span>
+            <div>
+              <h3>{r.title}</h3>
+              <p>{r.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </motion.section>
+  );
+}
+
 function RealLifeRow() {
   const entries = useRealLife((s) => s.entries);
   const goals = useProfile((p) => p.goals);
@@ -243,20 +330,12 @@ export function Home() {
 
       {plan.listening ? <Today plan={plan} label={profile.label ?? undefined} sessions={sessions} enter={enter} /> : <EyesFirst label={profile.label ?? undefined} enter={enter} />}
 
-      <motion.div className={css.strip} {...enter(3)}>
+      {plan.listening && <Tuned plan={plan} enter={enter} />}
+
+      <motion.div className={css.strip} {...enter(4)}>
         <Week days={days} />
-        {plan.why && (
-          <div className={css.found}>
-            <h2 className={css.label}>{plan.first ? '이렇게 시작해요' : '지난 연습에서 찾은 것'}</h2>
-            <p>{plan.why}</p>
-          </div>
-        )}
         {(plan.listening || heard) && <Familiar />}
       </motion.div>
-
-      {plan.hearing && (
-        <p className={css.hearing}><Info size={18} weight="fill" aria-hidden /><span>{plan.hearing.note}</span></p>
-      )}
 
       <div className={css.more}>
         <HomeworkSlot enter={enter} />

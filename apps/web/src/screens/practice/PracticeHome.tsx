@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router';
 import { m as motion } from 'motion/react';
 import { CaretRight, Info } from '../../components/icons/lite';
 import { enter, useCalm } from '../../components/ui/useCalm';
-import { LIP_LESSONS, SPEAK_UNITS, UNITS, contrastsOf } from '../../data/curriculum';
+import { HOSPITAL, LIP_LESSONS, SPEAK_UNITS, UNITS, contrastsOf } from '../../data/curriculum';
 import { PHONEMES } from '../../data/phonemes';
 import { ListenPath } from '../../components/practice/ListenPath';
 import { lipsKeyFor, lipsPhoto } from '../../lips/photos';
@@ -12,6 +12,7 @@ import { reviewCards } from '../../session/review';
 import { phonemeMastery, usePractice, type PhonemeMastery } from '../../state/practice';
 import { lipsProgress, useLipsPlayed, type LessonState } from '../../state/lips';
 import { useProfile } from '../../state/profile';
+import { SITUATIONS, lastFor, useRealLife } from '../../state/reallife';
 import { coveringSteps, ladderStats } from '../../state/records';
 import { BUILT_UNITS, isBuilt, unitStatus } from './units/status';
 import css from './PracticeHome.module.css';
@@ -50,6 +51,7 @@ function usePracticeData() {
       .map((p) => ({ id: p.id, label: p.label, state: mastery[p.id]?.state ?? ('new' as SoundState) }))
       .sort((a, b) => ORDER[a.state] - ORDER[b.state]);
     const cards = reviewCards(sessions);
+    const dueCards = cards.filter((c) => c.card.due <= now).sort((a, b) => +a.card.due - +b.card.due);
     const lips = lipsProgress(sessions, played) as Record<string, { state: LessonState }>;
     const lessonState = (id: string): LessonState => lips[id]?.state ?? 'new';
     return {
@@ -60,7 +62,9 @@ function usePracticeData() {
       familiar: sounds.filter((s) => s.state === 'familiar').length,
       practicing: sounds.filter((s) => s.state === 'practicing').length,
       cards: cards.length,
-      due: cards.filter((c) => c.card.due <= now).length,
+      due: dueCards.length,
+      /** the pair the review tile shows: the most overdue, else the most missed */
+      pair: (dueCards[0] ?? [...cards].sort((a, b) => b.lapses - a.lapses)[0])?.pair ?? null,
       lipsFamiliar: LIP_LESSONS.filter((l) => lessonState(l.id) === 'familiar').length,
       lipsSeen: LIP_LESSONS.filter((l) => lessonState(l.id) !== 'new').length,
       lipsNext: LIP_LESSONS.find((l) => lessonState(l.id) === 'new') ?? LIP_LESSONS.find((l) => lessonState(l.id) !== 'familiar') ?? LIP_LESSONS[0]!,
@@ -71,14 +75,73 @@ type Data = ReturnType<typeof usePracticeData>;
 
 const Chev = ({ className }: { className?: string }) => <CaretRight size={16} weight="bold" aria-hidden className={className ? `${css.chev} ${className}` : css.chev} />;
 
-/** 다시 볼 짝: one element; a full-width tinted row on phones, the tint button beside the title on wide screens. */
-function ReviewLink({ d }: { d: Data }) {
-  const value = d.cards === 0 ? '아직 없어요' : d.due > 0 ? `${d.due}개` : '오늘은 없어요';
+/**
+ * 다른 연습과 도구(사장님 2026-12-09 "모든 기능에 대해서 확인할 수 있어서 아 이 서비스에는 이런 기능이 있구나"):
+ * 거울, 다시 볼 짝, 상황 연습, 실생활 체크를 같은 크기의 칸 넷으로. 칸마다 그 기능이 실제로 보여 주는 것을 작게 그린다.
+ */
+function MirrorFig() {
+  const src = lipsPhoto('a');
+  const [failed, setFailed] = useState(false);
   return (
-    <Link to="/practice/review" className={css.review} viewTransition>
-      <span className={css.reviewLabel}>다시 볼 짝</span>
-      <span className={css.reviewValue}><span className="num">{value}</span><Chev className={css.reviewChev} /></span>
-    </Link>
+    <span className={css.mirror} aria-hidden>
+      {src && !failed ? <img src={src} alt="" onError={() => setFailed(true)} decoding="async" loading="lazy" /> : <b>ㅏ</b>}
+      <i className={css.frame} />
+      <i className={css.gauge}><span /></i>
+    </span>
+  );
+}
+
+function Tools({ d }: { d: Data }) {
+  const reduce = useCalm();
+  const entries = useRealLife((s) => s.entries);
+  const last = lastFor(entries);
+  const tools: { to: string; name: string; text: string; fig: ReactNode }[] = [
+    {
+      to: '/practice/speak/mirror',
+      name: '입모양 거울',
+      text: '카메라로 내 입을 보고 벌어진 정도를 재요',
+      fig: <MirrorFig />,
+    },
+    {
+      to: '/practice/review',
+      name: '다시 볼 짝',
+      text: d.cards === 0 ? '아직 없어요. 틀린 짝이 생기면 여기 모여요' : d.due > 0 ? `오늘 볼 짝 ${d.due}개` : `모은 짝 ${d.cards}개, 오늘은 쉬어요`,
+      fig: d.pair
+        ? <span className={css.pairFig} aria-hidden><b>{d.pair[0]}</b><i>⇄</i><b>{d.pair[1]}</b></span>
+        : <span className={css.pairFig} aria-hidden><b>가</b><i>⇄</i><b>카</b></span>,
+    },
+    {
+      to: '/practice/situations',
+      name: '상황 연습',
+      text: `병원 접수부터 수납까지 ${HOSPITAL.phrases.length}문장과 되묻기`,
+      fig: <span className={css.bubble} aria-hidden>{HOSPITAL.phrases[0]!.text}</span>,
+    },
+    {
+      to: '/reallife',
+      name: '실생활 체크',
+      text: last ? `${SITUATIONS[last.situation].label}, 지난번 ${last.rating}/5` : '앱 밖에서 어땠는지 1분 기록',
+      fig: (
+        <span className={css.rate} aria-hidden>
+          {[1, 2, 3, 4, 5].map((n) => <i key={n} data-on={last && n <= last.rating ? '' : undefined} />)}
+        </span>
+      ),
+    },
+  ];
+  return (
+    <motion.section className={css.tools} aria-labelledby="tools-h" {...enter(4, reduce)}>
+      <h2 id="tools-h" className={css.groupTitle}>다른 연습과 도구</h2>
+      <ul className={css.toolGrid}>
+        {tools.map((t) => (
+          <li key={t.to}>
+            <Link to={t.to} className={css.tool} viewTransition>
+              <span className={css.toolFig}>{t.fig}</span>
+              <span className={css.toolName}>{t.name}</span>
+              <span className={css.toolText}>{t.text}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </motion.section>
   );
 }
 
@@ -233,13 +296,13 @@ function UnitsList() {
             value = !b.open
               ? '녹음이 준비되면 열려요'
               : b.stepsOpen < b.steps
-                ? `단계 ${b.steps}개 중 ${b.stepsOpen}개 열림`
+                ? `${b.stepsOpen}/${b.steps}단계 열림`
                 : b.familiar > 0
-                  ? `단계 ${b.steps}개 중 ${b.familiar}개 익숙해짐`
-                  : '지금 연습할 수 있어요';
+                  ? `${b.familiar}/${b.steps}단계 익숙해짐`
+                  : `${b.steps}단계`;
           } else {
             const on = coveredIn(u.id);
-            value = on ? `짝 ${contrastsOf(u.id).length}개 중 ${on}개 연습 중` : '준비 중';
+            value = on ? `${on}/${contrastsOf(u.id).length}짝 연습 중` : '준비 중';
           }
           return (
             <li key={u.id}>
@@ -278,12 +341,6 @@ function MoreList({ d, onboarded, open, setOpen }: { d: Data; onboarded: boolean
             <span className={css.liValue}><span><span className="num">{LIP_LESSONS.length}</span>개</span><Chev /></span>
           </Link>
         </li>
-        <li>
-          <Link to="/practice/speak/mirror" className={css.li} viewTransition>
-            <span className={css.liTitle}>입모양 거울</span>{' '}
-            <span className={css.liValue}><span>카메라로 내 입 보기</span><Chev /></span>
-          </Link>
-        </li>
       </ul>
     </section>
   );
@@ -312,12 +369,12 @@ export function PracticeHome() {
           <h1 className={css.title}>연습</h1>
           <p className={css.sub}>내 귀와 눈에 맞춰 단계가 바뀌어요</p>
         </motion.header>
-        <div className={css.reviewSlot}><ReviewLink d={d} /></div>
         <div className={css.rooms}>
           <ListenRoom d={d} onboarded={onboarded} openPath={() => setToggled(true)} />
           <LipsRoom d={d} />
           <SpeakRoom />
         </div>
+        <Tools d={d} />
         <div className={css.more}>
           <UnitsList />
           <MoreList d={d} onboarded={onboarded} open={pathOpen} setOpen={setToggled} />

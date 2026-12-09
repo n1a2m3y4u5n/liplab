@@ -23,14 +23,24 @@
   font-size: var(--fs-xs);
   font-weight: 600;
 }
+.mark {
+  width: 120px; height: 120px; border-radius: 36px; display: grid; place-items: center; margin-bottom: var(--s-4);
+  background: var(--action); color: var(--on-action);
+  box-shadow: 0 0 0 12px var(--action-tint);
+}
+.mark[data-kind='offline'], .mark[data-kind='broken'] { background: var(--paper-2); color: var(--ink); box-shadow: none; }
+.q { font-size: 4.25rem; font-weight: var(--fw-heavy); line-height: 1; }
 .title {
-  font-size: var(--fs-xl);
-  letter-spacing: -0.02em;
+  font-size: 28px; font-weight: var(--fw-heavy);
+  letter-spacing: -0.045em; line-height: 1.28; word-break: keep-all;
   margin-top: var(--s-2);
 }
+@media (min-width: 900px) { .title { font-size: 36px; } }
 .body {
   color: var(--ink-2);
-  line-height: 1.65;
+  font-size: 16px;
+  line-height: 1.6;
+  word-break: keep-all;
   text-wrap: pretty;
 }
 .actions {

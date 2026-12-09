@@ -72,7 +72,7 @@ test('L4 낱말: the unit page, a full practice with a miss and its retest, the 
   const asked = await stubClips(page);
 
   await page.goto('/practice');
-  await expect(page.getByRole('link', { name: /낱말.*지금 연습할 수 있어요/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^낱말 \d+단계/ })).toBeVisible();
 
   await page.goto('/practice/listen/L4');
   await expect(page.getByRole('heading', { level: 1, name: /낱말/ })).toBeVisible();
@@ -265,7 +265,7 @@ test('L1 말소리의 모양: 음절 수 end to end, then 높낮이 and Ling-6 f
   await page.getByRole('button', { name: '시작하기' }).click();
   await expect(rightPick(page)).toBeEnabled({ timeout: 15_000 });
   await wrongPick(page).click();
-  await expect(page.getByText(/같은 말 · (질문|대답)/)).toBeVisible();
+  await expect(page.getByText(/같은 말, (질문|대답)/)).toBeVisible();
   await expect(page.getByRole('img', { name: /의 높낮이: 끝이/ })).toHaveCount(2);
   await expect(page.getByRole('button', { name: '번갈아 듣기' })).toBeEnabled({ timeout: 15_000 });
   await page.getByRole('link', { name: /연습 그만하기/ }).click();
@@ -289,7 +289,7 @@ test('L6 실생활: 소음 end to end with the level moving, then 전화 and 안
   await page.getByRole('link', { name: '소음 연습 시작' }).click();
   await expect(page.getByText(/말소리가 소음보다 10 dB 큰 데서 시작해요/)).toBeVisible();
   await page.getByRole('button', { name: '시작하기' }).click();
-  await expect(page.getByText(/기계 생성 음성 · .+ · 소음 \+10 dB/)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/기계 생성 음성, .+, 소음 \+10 dB/)).toBeVisible({ timeout: 15_000 });
 
   const answers = await runToEnd(page, async (wrong) => {
     await (wrong ? page.locator('ol button[data-state="idle"]:not([data-testanswer])').first() : rightPick(page)).click();
@@ -313,7 +313,7 @@ test('L6 실생활: 소음 end to end with the level moving, then 전화 and 안
   for (const [step, tag, clean] of [['phone', '전화 음질', '전화 없이 듣기'], ['pa', '안내 방송', '울림 없이 듣기']] as const) {
     await page.goto(`/practice/listen/L6/practice?step=${step}`);
     await page.getByRole('button', { name: '시작하기' }).click();
-    await expect(page.getByText(new RegExp(`기계 생성 음성 · .+ · ${tag}`))).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(new RegExp(`기계 생성 음성, .+, ${tag}`))).toBeVisible({ timeout: 15_000 });
     await expect(rightPick(page)).toBeEnabled({ timeout: 15_000 });
     await page.locator('ol button[data-state="idle"]:not([data-testanswer])').first().click();
     await expect(page.getByRole('button', { name: clean })).toBeVisible();

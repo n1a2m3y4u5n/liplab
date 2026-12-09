@@ -36,6 +36,22 @@ python bake_poses.py SKM_Face.dna arkit_poses.json D:/임시/bake --obj neutral,
 python check_fixtures.py path/to/openriglogic
 ```
 
+웹용 GLB로 묶기(`build_glb.py`):
+
+```bash
+# 굽기 결과 → GLB 한 파일(표정은 모프 타깃). 저장소 밖에만 둔다.
+python build_glb.py D:/임시/bake D:/work/liplab-dev-assets/mh-glb/head.glb
+# 메타휴먼 내보내기(export_head.py → mh-export/dcc)의 텍스처를 넣을 때
+python build_glb.py D:/임시/bake D:/work/liplab-dev-assets/mh-glb/head.glb --textures D:/work/liplab-dev-assets/mh-export/dcc --tex-size 2048
+```
+
+텍스처는 파일 이름으로 고른다.
+- 부위: head·face·skin, teeth·mouth, eye(+_l/left, _r/right)
+- 종류: base color·albedo·diffuse·color, normal, roughness, cavity·occlusion·ao
+- 같은 자리에 둘이면 큰 파일을 쓴다.
+- 거칠기와 그늘은 glTF 규칙대로 한 장(R=그늘, G=거칠기)으로 묶는다.
+- 앱의 피부 재질(avatar-real/look.ts)은 거칠기 텍스처가 있으면 그 값을 그대로 쓴다.
+
 `bake_poses.py` 옵션: `--lod 0`, `--meshes head_lod0_mesh,teeth_lod0_mesh`(기본은 LOD0 메시 전부), `--obj all|none|이름,이름`, `--eps 1e-4`(이보다 작게 움직인 정점은 뺀다, DNA 단위), `--no-normals`.
 
 Python에서 직접 쓸 때:

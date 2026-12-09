@@ -46,6 +46,27 @@ function Item({ to, title, meta, className }: { to: string; title: string; meta?
   );
 }
 
+/**
+ * 나 탭의 기능 넷(사장님 2026-12-09 "아 이 서비스에는 이런 기능이 있구나"): 소리 지도, 보고서, 가족 목소리, 귀 노트를
+ * 같은 크기의 칸으로. 칸마다 그 기능이 보여 주는 것을 작게 그린다(지도는 내 실제 20칸, 노트는 내 마지막 노트 제목).
+ */
+type Tool = { to: string; name: string; text: string; fig: ReactNode; className?: string };
+function Tools({ tools }: { tools: Tool[] }) {
+  return (
+    <ul className={css.tools} aria-label="내 기록과 도구">
+      {tools.map((t) => (
+        <li key={t.to} className={t.className}>
+          <Link to={t.to} className={css.tool} viewTransition>
+            <span className={css.toolFig} aria-hidden>{t.fig}</span>
+            <span className={css.toolName}>{t.name}</span>
+            <span className={css.toolText}>{t.text}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** Who: the initial in a violet circle, the name, two short tags. The whole row opens the profile. */
 function Who() {
   const p = useProfile((s) => s);
@@ -133,11 +154,49 @@ export function MeHome() {
             <div><dt>첫 시도 정답</dt><dd>{firstPct === null ? <span className={css.none}>아직</span> : <><span className="num">{firstPct}</span><small>%</small></>}</dd></div>
           </motion.dl>
 
+          <motion.div {...enter(3, calm)}>
+            <Tools
+              tools={[
+                {
+                  to: '/records/map',
+                  name: '내 소리 지도',
+                  text: '소리 20개가 어디까지 왔는지',
+                  className: css.mapTool,
+                  fig: <span className={css.miniMap}>{tiles.map((ph) => <i key={ph.id} data-s={stateOf(ph.id)} />)}</span>,
+                },
+                {
+                  to: '/records/report',
+                  name: '병원에 보여 줄 보고서',
+                  text: '연습 기록을 한 장으로, PDF 저장',
+                  fig: (
+                    <span className={css.page1}>
+                      <b />
+                      <i style={{ width: '70%' }} />
+                      <i style={{ width: '52%' }} />
+                      <span className={css.page1Bar}><em style={{ width: `${(count.familiar / total) * 100}%` }} /></span>
+                      <i style={{ width: '60%' }} />
+                    </span>
+                  ),
+                },
+                {
+                  to: '/me/family',
+                  name: '가족 목소리로 연습',
+                  text: voices.length ? `가족 ${voiceValue}의 목소리로 들어요` : me.invites.length ? `${voiceValue}, 녹음을 기다려요` : '가족이 읽어 준 낱말로 듣기 연습',
+                  fig: <span className={css.wave}>{[10, 22, 34, 18, 40, 26, 14, 30, 20, 8].map((h, i) => <i key={i} style={{ height: h }} />)}</span>,
+                },
+                {
+                  to: '/records/notes',
+                  name: '내 귀 노트',
+                  text: notes.length ? `노트 ${notes.length}개` : '기기 설정, 들린 곳, 피곤한 날을 적어요',
+                  fig: notes.length
+                    ? <span className={css.note}>{notes[notes.length - 1]!.title}</span>
+                    : <span className={css.noteEmpty}><i /><i /><i /></span>,
+                },
+              ]}
+            />
+          </motion.div>
+
           <motion.ul className={css.list} aria-label="내 기록" {...enter(3, calm)}>
-            <Item to="/records/map" title="내 소리 지도" className={css.mapItem} />
-            <Item to="/records/report" title="병원에 보여 줄 보고서" />
-            <Item to="/me/family" title="가족 목소리로 연습" meta={voiceValue} />
-            <Item to="/records/notes" title="내 귀 노트" meta={notes.length ? `${notes.length}개` : '아직 없음'} />
             <Item to="/records" title="연습 기록" meta={sessions.length ? `${sessions.length}번` : undefined} />
             <Item to="/me/settings" title="설정" />
           </motion.ul>

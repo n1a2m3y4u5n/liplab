@@ -113,7 +113,7 @@ function SnrLabel({ snr }: { snr: number }) {
         <i style={{ ['--h' as string]: Math.max(0.12, speechH).toFixed(2) }} />
         <i data-noise style={{ ['--h' as string]: Math.max(0.12, noiseH).toFixed(2) }} />
       </span>
-      잡음 속 · {n === 0 ? '말소리와 잡음이 같은 크기예요' : (
+      잡음 속, {n === 0 ? '말소리와 잡음이 같은 크기예요' : (
         <>말소리가 잡음보다 <b><span className="mono">{n}</span>{'\u00a0'}<small>dB</small></b> {snr > 0 ? '커요' : '작아요'}</>
       )}
     </span>
@@ -293,7 +293,7 @@ function SessionRun() {
       <main className={css.main}>
         <section className={css.stage}>
           <div className={css.prompt}>
-            {item.retest && <span className={css.badge}><ArrowClockwise size={16} weight="bold" aria-hidden />다시 들어 봐요 · 소리만</span>}
+            {item.retest && <span className={css.badge}><ArrowClockwise size={16} weight="bold" aria-hidden />다시 들어 봐요, 소리만</span>}
             <p className={css.ask}>잘 듣고 고르세요</p>
             <h1>어느 소리였어요?</h1>
           </div>
@@ -326,7 +326,7 @@ function SessionRun() {
               </div>
             </div>
             <p className={css.voice}>
-              <SpeakerHigh size={16} aria-hidden /> 기계 생성 음성 · {item.voice.startsWith('f') ? '여성' : '남성'} {item.voice.slice(1)}
+              <SpeakerHigh size={16} aria-hidden /> 기계 생성 음성, {item.voice.startsWith('f') ? '여성' : '남성'} {item.voice.slice(1)}
               {noisyNow && mixed && <SnrLabel snr={mixed.snr} />}
               {plan.noise && !item.noisy && <span className={css.snr}>조용한 곳</span>}
             </p>
@@ -401,7 +401,7 @@ function SessionRun() {
                           </div>
                         ))}
                         {aligned?.mark && point && (
-                          <p className={css.diffCue}><i aria-hidden />여기가 달라요 · {diffCue(point.pos, target, pickedJamo)}</p>
+                          <p className={css.diffCue}><i aria-hidden />여기가 달라요: {diffCue(point.pos, target, pickedJamo)}</p>
                         )}
                       </motion.div>
                     )}

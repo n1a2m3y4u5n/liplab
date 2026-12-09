@@ -1,8 +1,4 @@
-/* Scanners need dark modules on a light plate. In dark mode ink is light and paper is dark, so swap them. */
+/* Scanners need dark modules on a light plate. The app has one light look (2026-12-09), so ink on surface. */
 .qr { --qr-bg: var(--surface); --qr-fg: var(--ink); display: block; max-width: 100%; height: auto; }
-@media (prefers-color-scheme: dark) {
-  :global(:root:not([data-theme='light'])) .qr { --qr-bg: var(--ink); --qr-fg: var(--paper); }
-}
-:global(:root[data-theme='dark']) .qr { --qr-bg: var(--ink); --qr-fg: var(--paper); }
 .plate { fill: var(--qr-bg); }
 .ink { fill: var(--qr-fg); }

@@ -105,7 +105,7 @@ export function applyLook(root: THREE.Object3D, p: LookProfile) {
         m.clearcoat = 0.07; // 얇은 기름층: 두 번째 반사(코·이마에 살짝)
         m.clearcoatRoughness = 0.32;
         m.specularIntensity = 0.8;
-        m.roughness = 0.5;
+        m.roughness = m.roughnessMap ? 1 : 0.5; // 거칠기 텍스처(메타휴먼 굽기 GLB)가 있으면 그 값을 그대로
         m.color.multiply(new THREE.Color(0.93, 0.88, 0.86)); // 텍스처의 주황기를 살짝 누른다
         patchSkin(m);
         mesh.castShadow = true;

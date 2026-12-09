@@ -2,6 +2,7 @@ import { createStore } from './store';
 
 /** Display & comfort settings, applied as data-* attributes on <html> (tokens react to them). */
 export type Settings = {
+  /** 예전 저장분 호환용. 다크 모드가 없어서(2026-12-09) 적용하지 않는다. 설정 화면의 고르기 항목은 걷는다. */
   theme: 'system' | 'light' | 'dark';
   textScale: 1 | 1.125 | 1.25 | 1.5;
   motion: 'system' | 'reduced';
@@ -25,8 +26,7 @@ export const useSettings = settingsStore.use;
 
 export function applySettings(s: Settings) {
   const el = document.documentElement;
-  if (s.theme === 'system') delete el.dataset.theme;
-  else el.dataset.theme = s.theme;
+  delete el.dataset.theme; // 밝은 화면 하나만(다크 모드 없음)
   if (s.motion === 'reduced') el.dataset.motion = 'reduced';
   else delete el.dataset.motion;
   if (s.contrast === 'high') el.dataset.contrast = 'high';

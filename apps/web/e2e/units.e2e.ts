@@ -31,8 +31,8 @@ test('the roadmap: 생활 소리 open, 말소리의 모양 partly open, the four
     await expect(row).toBeVisible();
     await expect(row).not.toContainText('지금 연습할 수 있어요');
   }
-  await expect(list.getByRole('link', { name: /^생활 소리 .*지금 연습할 수 있어요/ })).toBeVisible();
-  await expect(list.getByRole('link', { name: /^말소리의 모양 .*단계 4개 중 1개 열림/ })).toBeVisible();
+  await expect(list.getByRole('link', { name: /^생활 소리 \d+단계/ })).toBeVisible();
+  await expect(list.getByRole('link', { name: /^말소리의 모양 .*1\/4단계 열림/ })).toBeVisible();
 });
 
 test('the listening path stays reachable: folded under 더 보기, opened by /practice#listen-path (Records links there)', async ({ page }) => {
@@ -85,7 +85,7 @@ test('L1 말소리의 모양: Ling-6 opens in the release build, the recorded st
   await page.goto('/practice/listen/L1');
   await expect(page.getByRole('heading', { level: 1, name: /말소리의 모양/ })).toBeVisible();
   await expect(page.getByText('녹음 대기').first()).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Ling-6 연습 시작' })).toBeVisible();
+  await expect(page.getByRole('link', { name: '여섯 소리 연습 시작' })).toBeVisible();
   await noOverflow(page);
 
   await page.goto('/practice/listen/L1/practice?step=syllables');
