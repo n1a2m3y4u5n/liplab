@@ -1,10 +1,11 @@
-import { Bank, ChatsCircle, ForkKnife, Hospital, Phone, UsersThree, type Icon } from '@phosphor-icons/react';
+import { Bank, Buildings, ChatsCircle, ForkKnife, Hospital, Phone, UsersThree, type Icon } from '@phosphor-icons/react';
 import { SITUATION_LABEL, type Situation } from '../../state/cards';
 import css from './meta.module.css';
 
 export const SITUATION_ICON: Record<Situation, Icon> = {
   hospital: Hospital,
-  office: Bank,
+  bank: Bank,
+  office: Buildings,
   meeting: UsersThree,
   restaurant: ForkKnife,
   phone: Phone,

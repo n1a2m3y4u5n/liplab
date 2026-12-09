@@ -5,7 +5,7 @@ import { profileStore, type Device, type Profile } from './profile';
  * Request cards + the "나와 대화하는 법" card (02-learning-design §6.4–6.5). Always free (06-monetization §1.1):
  * nothing here may ever check an entitlement. Local until the API exists; same shape the API will return.
  */
-export type Situation = 'hospital' | 'office' | 'meeting' | 'restaurant' | 'phone' | 'general';
+export type Situation = 'hospital' | 'bank' | 'office' | 'meeting' | 'restaurant' | 'phone' | 'general';
 
 export type RequestCard = {
   id: string;
@@ -40,6 +40,7 @@ export type CardsState = {
 
 export const SITUATIONS: { key: Situation; label: string }[] = [
   { key: 'hospital', label: '병원' },
+  { key: 'bank', label: '은행' },
   { key: 'office', label: '관공서' },
   { key: 'meeting', label: '회의' },
   { key: 'restaurant', label: '식당' },
@@ -78,7 +79,11 @@ const SEED: Seed[] = [
   ['h-name', 'hospital', '제 이름을 부르실 때 손짓으로도 알려 주세요', '대기실에서는 부르는 소리를 못 들을 수 있어요'],
   ['h-medicine', 'hospital', '약 먹는 방법을 종이에 적어 주세요', null],
   ['h-exam', 'hospital', EXAM_TEXT.ha, null],
-  ['o-bell', 'office', '제가 소리를 잘 못 들어요. 번호표 대신 진동벨이 있을까요?', null, true],
+  // 은행 묶음(중도실청 3차 채점: '모든 카드'에 은행이 없었다). 진동벨 카드는 은행 장소의 보여 줄 말이라 여기로 옮겼다.
+  ['o-bell', 'bank', '제가 소리를 잘 못 들어요. 번호표 대신 진동벨이 있을까요?', null, true],
+  ['b-call', 'bank', '번호를 부르시면 손짓도 해 주세요', '부르는 소리는 놓치기 쉬워요'],
+  ['b-pin', 'bank', '비밀번호 누를 때 화면으로 알려 주세요', null],
+  ['b-amount', 'bank', '금액은 숫자로 적어 보여 주세요', '숫자는 비슷하게 들려서 헷갈려요'],
   ['o-turn', 'office', '제 차례가 되면 손짓으로 알려 주세요', null],
   ['o-point', 'office', '적어야 할 곳을 손가락으로 짚어 주세요', null],
   ['o-interp', 'office', '수어 통역이나 문자 통역을 신청할 수 있나요?', null],
