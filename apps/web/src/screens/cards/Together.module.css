@@ -101,8 +101,13 @@
 .share { display: grid; gap: 14px; padding: 20px; border-radius: 32px; background: var(--tile-sky); }
 .shareBody { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
 .shareMain { display: grid; gap: 12px; min-width: 0; }
-.qrText { font-size: 1rem; font-weight: var(--fw-medium); line-height: 1.5; color: var(--ink-2); word-break: keep-all; text-wrap: pretty; }
-.qrText b { font-weight: var(--fw-heavy); color: var(--ink); }
+.qrSay { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.qrText { font-size: 1.0625rem; font-weight: var(--fw-heavy); line-height: 1.4; letter-spacing: -0.02em; color: var(--ink); word-break: keep-all; }
+.facts { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.facts li {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; border-radius: 10px;
+  background: color-mix(in oklab, var(--surface) 72%, transparent); color: var(--ink); font-size: 0.9375rem; font-weight: var(--fw-bold); white-space: nowrap;
+}
 .shareActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .open {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px;

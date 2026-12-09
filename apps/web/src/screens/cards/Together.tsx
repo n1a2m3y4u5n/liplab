@@ -180,7 +180,14 @@ export function Together() {
             <div className={css.shareBody}>
               <QrCode value={url} size={132} label={`함께 카드 링크 QR 코드: ${url}`} />
               <div className={css.shareMain}>
-                <p className={css.qrText}><b>가까이 있으면 카메라로 찍어요.</b> 로그인 없이 열리고, 검색에는 나오지 않아요.</p>
+                {/* 굵은 한 줄 + 회색 문단 대신: 할 일 한 줄 + 사실 칩 둘(결정 0020 덧붙임, 전문가 3차 채점) */}
+                <div className={css.qrSay}>
+                  <p className={css.qrText}>가까이 있으면 카메라로 찍어요</p>
+                  <ul className={css.facts}>
+                    <li>로그인 없이 열려요</li>
+                    <li>검색에 안 나와요</li>
+                  </ul>
+                </div>
                 <CopyField value={url} label="함께 카드 링크" display={{ dim: `${window.location.host}/t/`, strong: t.token }} />
               </div>
             </div>
