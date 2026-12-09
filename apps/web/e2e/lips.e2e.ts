@@ -46,14 +46,14 @@ test('lips: watch a lesson, practise lips-only to the end, the log is saved and 
   await expect(page.locator('img[src*="lips/"]')).toHaveCount(0); // 입 캡처 사진은 쓰지 않는다(큰 글자 칸으로 대신)
   await expect(page.getByText(/언어재활사 검수 전/)).toHaveCount(1);
   await expect(page.getByText(/개발용|개발 서버/)).toHaveCount(0);
-  // '글자마다 입모양': 얼굴(시험에서는 입 선화)이 고른 글자의 순간에 멈춰 선다
+  // '글자마다 입모양': 얼굴이 고른 글자의 순간에 멈춰 선다(시험 브라우저는 3D가 없어 그림 없이 한 줄, 칸은 눌러서 말하기 단추)
   const shapes = page.getByRole('region', { name: '글자마다 입모양' });
-  await expect(shapes.getByRole('img', { name: /^‘ㅁ’ 입모양/ })).toBeVisible();
+  await expect(shapes.getByRole('button', { name: /^‘ㅁ’ 입모양, 눌러서/ })).toBeVisible();
   const letters = page.getByRole('radiogroup', { name: '볼 글자' });
   await expect(letters.getByRole('radio')).toHaveCount(3);
   await letters.getByRole('radio', { name: 'ㅍ' }).click();
   await expect(letters.getByRole('radio', { name: 'ㅍ' })).toHaveAttribute('aria-checked', 'true');
-  await expect(shapes.getByRole('img', { name: /^‘ㅍ’ 입모양, 눌러서 ‘.+’ 말하기$/ })).toBeVisible();
+  await expect(shapes.getByRole('button', { name: /^‘ㅍ’ 입모양, 눌러서 ‘.+’ 말하기$/ })).toBeVisible();
 
   // 결정 0020: 얼굴은 하나. 글자를 고른 채 '보기'를 누르면 그 글자의 예를 한 번 말한다
   const viewer = page.locator('#viewer');
@@ -65,7 +65,7 @@ test('lips: watch a lesson, practise lips-only to the end, the log is saved and 
   await words.getByRole('radio', { name: '바다', exact: true }).click();
   await expect(words.getByRole('radio', { name: '바다', exact: true })).toHaveAttribute('aria-checked', 'true');
   await expect(letters.getByRole('radio', { checked: true })).toHaveCount(0);
-  await expect(viewer.getByRole('img', { name: '‘바다’를 말하는 입' })).toBeVisible();
+  await expect(viewer.getByRole('button', { name: '‘바다’를 말하는 입' })).toBeVisible();
   await expect(viewer.locator('[data-s="now"]').first()).toBeAttached({ timeout: 5_000 });
   await expect(viewer.getByRole('button', { name: '다시 보기', exact: true })).toBeVisible({ timeout: 15_000 });
   await viewer.getByRole('button', { name: '다시 보기', exact: true }).click();
@@ -88,7 +88,7 @@ test('lips: watch a lesson, practise lips-only to the end, the log is saved and 
   await pickB.click();
   await expect(pickB).toHaveAttribute('aria-pressed', 'true');
   await expect(pickM).toHaveAttribute('aria-pressed', 'false');
-  await expect(still.getByRole('img', { name: /^‘ㅂ’ 입모양/ })).toBeVisible();
+  await expect(still.getByRole('button', { name: /^‘ㅂ’ 입모양, 눌러서/ })).toBeVisible();
   // a shape's '움직임 보기' goes back to the lesson with that word moving
   await page.getByRole('link', { name: /‘바’ 움직임 보기/ }).click();
   await expect(page).toHaveURL(/\/practice\/lips\/closed\?w=/);

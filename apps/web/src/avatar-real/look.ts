@@ -73,7 +73,9 @@ export const skinUniforms = {
  * 혀·잇몸은 침 때문에 촉촉하지만 혀 돌기가 빛을 흩어서 넓고 약한 반사만 남는다. 깊은 곳은 검붉다.
  */
 export const mouthUniforms = {
-  mouthEnamelTint: { value: new THREE.Color(1.0, 0.9, 0.78) }, // 법랑질: 덜 하얗게, 따뜻한 상아색(회색이면 틀니 같고, 노랑이 짙으면 분홍 입술 옆에서 회녹색으로 보인다, 2026-12-09)
+  // 법랑질: 따뜻한 상아색. 색 비율(1 : 0.92 : 0.81)은 그대로 두고 밝기만 1.4배: 윗입술 그늘 속 이가 회녹색(#A29689 안팎)으로 가라앉았다
+  // (디자이너 채점 3차 2026-12-09, 목표 #EDE6DA 쪽). 지금 앞니 밝은 쪽 #BEB2A4 안팎. 더 밝히면 틀니처럼 고르게 하얘진다
+  mouthEnamelTint: { value: new THREE.Color(1.4, 1.29, 1.14) },
   mouthGumTint: { value: new THREE.Color(1.0, 0.96, 1.0) },
   mouthTongueTint: { value: new THREE.Color(1.1, 1.02, 1.12) }, // 그림의 갈색기를 분홍 쪽으로(더 하면 그늘에서 새빨갛다)
   mouthRough: { value: new THREE.Vector3(0.2, 0.42, 0.52) }, // 거칠기: 법랑질, 잇몸·입천장, 혀
@@ -86,11 +88,19 @@ export const mouthUniforms = {
   mouthGap: { value: new THREE.Vector3(0.009, 0.8, 0.5) },
   mouthGapTint: { value: new THREE.Color(0.64, 0.55, 0.47) },
   // 깊이 그늘: (안쪽 끝 m, 앞쪽 끝 m, 닫힘 밝기, 크게 벌림 밝기). 앞니 앞면 0, 얼굴 안쪽이 음수
-  mouthShade: { value: new THREE.Vector4(-0.03, -0.003, 0.1, 0.42) }, // 더 어둡게 하면 ㄹ·ㄴ·ㄷ에서 들어 올린 혀가 안 보인다
+  // 크게 벌림 밝기 0.42는 입안이 고른 분홍 면으로 보였다(디자이너 채점 3차). 앞쪽 끝을 더 안으로(-0.022) 당기면 ㄹ·ㄴ·ㄷ에서 들어 올린 혀가 안 보인다
+  mouthShade: { value: new THREE.Vector4(-0.03, -0.003, 0.1, 0.34) },
   // 깊은 곳 채도 덜기: 화면 톤매핑(Neutral)이 어두운 색에서 가장 작은 채널을 빼서 입안이 새빨개진다. 어두울수록 이만큼 회색 쪽으로
-  mouthDeepDesat: { value: 0.5 },
-  mouthLipOcc: { value: new THREE.Vector2(0.45, 0.004) }, // 윗입술 처마 그늘: (가장 어두운 몫, 이 끝에서 그만큼 어두워지는 높이 m)
+  mouthDeepDesat: { value: 0.6 },
+  // 깊은 곳 바닥 색(톤매핑 앞 선형 값): 검은 구멍 대신 짙은 자주 갈색. 잰 입안 평균 #2F0E0F~#351213(목표 #3A1F22보다 조금 어둡다).
+  // 0.1까지 올리면 입 구석이 탁한 회보라 면으로 떠 보였다(2026-12-09 탐침)
+  mouthDeepColor: { value: new THREE.Vector3(0.065, 0.041, 0.043) },
+  // 윗입술 처마 그늘: (가장 어두운 몫, 이 끝에서 그만큼 어두워지는 높이 m). 윗니를 내린 만큼 잇몸 쪽을 더 어둡게(윗잇몸 그늘)
+  mouthLipOcc: { value: new THREE.Vector2(0.32, 0.005) },
   mouthFwd: { value: new THREE.Vector3(0, 0, 1) }, // 얼굴 앞 방향(월드). bakeMouthDepth가 두상에 맞춘다
+  // 윗니 줄(이·잇몸)을 아래로 내리는 거리(월드 m). 앞니가 윗입술 밑에 얇은 판처럼 떠 보였다(디자이너 채점 3차 2026-12-09)
+  mouthUpperDrop: { value: 0.0009 },
+  mouthDown: { value: new THREE.Vector3(0, -1, 0) }, // 월드 아래 1 m를 이 메시 좌표로(bakeMouthDepth가 맞춘다)
 };
 
 const DIFFUSE_LINE = 'reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );';
@@ -196,8 +206,9 @@ function patchMouthAtlas(m: THREE.MeshStandardMaterial) {
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, mouthUniforms, { mouthOpen: skinUniforms.mouthOpen });
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float mouthDepth;\nattribute float toothEdge;\nvarying float vMouthDepth;\nvarying float vToothEdge;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMouthDepth = mouthDepth;\nvToothEdge = toothEdge;')
+      .replace('#include <common>', '#include <common>\nattribute float mouthDepth;\nattribute float toothEdge;\nvarying float vMouthDepth;\nvarying float vToothEdge;\nuniform float mouthUpperDrop;\nuniform vec3 mouthDown;')
+      // 윗줄(toothEdge > 0)만 통째로 조금 내린다: 윗입술 아래로 앞니가 2~3px 더 보인다
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMouthDepth = mouthDepth;\nvToothEdge = toothEdge;\ntransformed += mouthDown * ( mouthUpperDrop * step( 1e-6, toothEdge ) );')
       // 그림자 노멀 오프셋(피부의 그림자 줄무늬 막이, 2.5mm)이 입술과 이 사이 틈보다 커서 입술 그늘이 이에 덜 닿는다: 입안은 1/4로
       .replace(
         '#include <shadowmap_vertex>',
@@ -210,6 +221,7 @@ function patchMouthAtlas(m: THREE.MeshStandardMaterial) {
         uniform float mouthOpen;
         uniform vec3 mouthEnamelTint, mouthGumTint, mouthTongueTint, mouthTipColor, mouthFwd;
         uniform float mouthDeepDesat;
+        uniform vec3 mouthDeepColor;
         uniform vec3 mouthRough, mouthSpec;
         uniform vec2 mouthNormal;
         uniform vec2 mouthTip, mouthWrap;
@@ -332,11 +344,16 @@ function patchMouthAtlas(m: THREE.MeshStandardMaterial) {
       )
       .replace(
         '#include <opaque_fragment>',
-        `outgoingLight = mix( outgoingLight, vec3( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) ), mouthDeepDesat * ( 1.0 - mVis ) );
+        `{
+          float mDeep = 1.0 - mVis;
+          outgoingLight = mix( outgoingLight, vec3( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) ), mouthDeepDesat * mDeep );
+          // 깊은 곳의 바닥: 검은 구멍이 아니라 짙은 자주 갈색까지만 어두워진다
+          outgoingLight = max( outgoingLight, mouthDeepColor * smoothstep( 0.35, 0.85, mDeep ) );
+        }
         #include <opaque_fragment>`,
       );
   };
-  m.customProgramCacheKey = () => 'liplab-mouth-atlas-v3';
+  m.customProgramCacheKey = () => 'liplab-mouth-atlas-v4';
   m.userData.look = mouthUniforms; // 개발 중 값 맞추기(실험 스크립트가 바꿔 본다)
 }
 
@@ -409,7 +426,12 @@ export function bakeMouthDepth(root: THREE.Object3D, fwd: THREE.Vector3) {
       if (x > any) any = x;
       if (m.userData.teeth && x > front) front = x;
     }
-    if (m.userData.mouthAtlas) m.geometry.setAttribute('toothEdge', new THREE.BufferAttribute(toothEdgeOf(world, m.geometry.attributes.uv!), 1));
+    if (m.userData.mouthAtlas) {
+      m.geometry.setAttribute('toothEdge', new THREE.BufferAttribute(toothEdgeOf(world, m.geometry.attributes.uv!), 1));
+      // 월드 아래 방향을 메시 좌표로: 압축 GLB는 노드 변환에 크기가 들어 있어 1 m가 메시 좌표로 몇인지 따로 잰다
+      const inv = new THREE.Matrix3().setFromMatrix4(m.matrixWorld).invert();
+      mouthUniforms.mouthDown.value.set(0, -1, 0).applyMatrix3(inv);
+    }
     return d;
   });
   if (!Number.isFinite(front)) front = any;
@@ -418,6 +440,20 @@ export function bakeMouthDepth(root: THREE.Object3D, fwd: THREE.Vector3) {
     for (let i = 0; i < d.length; i++) d[i] = d[i]! - front;
     m.geometry.setAttribute('mouthDepth', new THREE.BufferAttribute(d, 1));
   });
+}
+
+/**
+ * 텍스처를 비스듬히 볼 때 번지지 않게: 밉맵(GLB 표본기 LINEAR_MIPMAP_LINEAR)에 비등방 필터 8을 더한다.
+ * 정면 카메라에서 인중·콧방울 아래는 면이 비스듬해 밉맵만으로는 흐릿하게 번졌다(디자이너 채점 3차 2026-12-09).
+ * three가 기기 최대값으로 줄여 쓴다.
+ */
+const ANISOTROPY = 8;
+function sharpen(m: THREE.Material) {
+  for (const v of Object.values(m)) {
+    if (!(v instanceof THREE.Texture) || v.anisotropy >= ANISOTROPY) continue;
+    v.anisotropy = ANISOTROPY;
+    v.needsUpdate = true;
+  }
 }
 
 /** 두상의 재질을 실사용으로 바꾸고, 그림자를 켠다. */
@@ -478,6 +514,7 @@ export function applyLook(root: THREE.Object3D, p: LookProfile) {
       mesh.receiveShadow = true;
       return src;
     });
+    for (const m of next) sharpen(m);
     mesh.material = Array.isArray(mesh.material) ? next : next[0]!;
   });
 }

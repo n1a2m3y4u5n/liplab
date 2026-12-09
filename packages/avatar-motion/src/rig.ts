@@ -170,11 +170,13 @@ export const METAHUMAN_RIG: RigProfile = {
   jaw: { maxDeg: 22.2, morph: 'jawOpen', morphPerDeg: 1 / 22.2 },
   seal: { morph: 'mouthClose', perDeg: 1 / 22.2, gain: 1 },
   // 메타휴먼 굽기(scripts/metahuman/arkit_poses.json)에서 pucker = 오므리기 + 입꼬리 좁히기(둥글림), funnel = 깔때기 +
-  // 입술 앞으로(돌출). 그래서 pucker는 둥글림만, funnel은 돌출만 받는다. 메시에서 잰 값(2026-12-09, 보정 모프 포함):
-  // ㅜ 입꼬리 너비 73%·열림 0.39 cm·내밀기 5.4 mm, ㅗ 80%·1.02 cm·5.7 mm (ㅗ가 더 내밀고 ㅜ가 더 오므린다)
+  // 입술 앞으로(돌출). 메시에서 잰 값(2026-12-09, 보정 모프 포함): ㅜ 입꼬리 너비 73%·열림 0.39 cm·내밀기 5.4 mm, ㅗ 80%·1.02 cm·5.7 mm.
+  // 다만 이 머리의 funnel은 혼자 켜면 입술을 바깥으로 뒤집어 위아래 이를 다 드러낸다(이를 보이는 깔때기). 그래서 ㅗ(돌출 큼)가
+  // 가로로 긴 틈에 이가 다 보여 ㅓ처럼 읽혔다(인공와우 사용자 채점 3차, 2026-12-09). 사람의 내민 입술은 입꼬리도 모이므로
+  // pucker가 돌출 몫(0.45)을 함께 받는다: ㅗ는 입꼬리가 모인 둥근 틈, 이는 입술 뒤로 숨는다(멈춘 ㅗ: 입술 너비 ㅓ의 약 74 %, 보이는 이 0)
   morphs: {
     ...CC_DEV_RIG.morphs,
-    mouthPucker: { round: 1.45 },
+    mouthPucker: { round: 1.45, protrude: 0.45 },
     mouthFunnel: { protrude: 1.25 },
   },
   tongue: {

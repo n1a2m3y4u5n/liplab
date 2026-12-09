@@ -3,10 +3,12 @@
   position: relative; display: grid; place-items: center; width: 100%; max-width: 560px; aspect-ratio: 4 / 3;
   border-radius: var(--r-tile); background: var(--paper-2); overflow: hidden;
 }
-/* 3D가 뜨면 턱 아래 빈 곳이 목 그늘처럼 보이게(흰 칸이면 얼굴이 오려 낸 것처럼 보였다) */
-/* 아래가 거의 검은 갈색(#3e2b26)이면 무대 안에 갈색 상자가 박힌 것처럼 보였다(전문가 채점 2026-12-09): 실제 목 그늘 정도의 중간 톤까지만 */
-.mover[data-three], .mover[data-loading] { background: linear-gradient(180deg, #b8917f 0%, #9d7867 60%, #87655a 100%); }
-.mover[data-loading]::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.16) 50%, transparent 70%); background-size: 220% 100%; animation: wait 1.4s linear infinite; }
+/* 3D가 뜨면 얼굴 뒤는 투명: 무대 색이 그대로 비친다(렌더러 alpha, 지움 색 투명). 예전 갈색 그라데이션은
+   복숭아·보라 무대 안에 갈색 상자로 보였다(디자이너 채점 3차 2026-12-09) */
+.mover[data-three] { background: transparent; }
+/* 목 아래는 무대 색으로 녹아든다: 칸 아래 끝 12 %만 얼굴을 서서히 걷는다(턱선은 거의 그대로) */
+.mover[data-three] :global(canvas) { mask-image: linear-gradient(180deg, #000 88%, transparent 100%); }
+.mover[data-loading]::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.5) 50%, transparent 70%); background-size: 220% 100%; animation: wait 1.4s linear infinite; }
 @keyframes wait { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 @media (prefers-reduced-motion: reduce) { .mover[data-loading]::after { animation: none; } }
 .mover[data-tap] { cursor: pointer; }
@@ -15,6 +17,9 @@
   background: rgb(255 255 255 / 0.86); color: var(--ink); font-size: 0.875rem; font-weight: var(--fw-bold); letter-spacing: -0.01em; white-space: nowrap;
 }
 .mover[data-tap]:focus-visible { outline: 3px solid var(--action); outline-offset: -3px; }
-.mover :global(svg[data-crop]) { --lw: 2px; width: 74%; }
-.mover[data-size='md'] :global(svg[data-crop]) { --lw: 1.6px; width: 82%; }
 .mover[data-size='fill'] { max-width: none; aspect-ratio: auto; height: 100%; border-radius: 0; }
+/* 3D를 그릴 수 없을 때: 그림 없이 잉크색 한 줄(만화 입 그림 금지, 사장님 2026-12-09) */
+.none {
+  margin: 0; padding: 16px 20px; max-width: 22em; text-align: center; word-break: keep-all;
+  font-size: 1.0625rem; font-weight: var(--fw-bold); line-height: 1.45; color: var(--ink);
+}

@@ -133,15 +133,15 @@ test('상황 연습: one name, the open pack previewed with a real line, the res
   // 입 보고 고른 뒤 글자 확인(언어재활사 검토): 고르기 전에는 얼굴이 소리 없이 말하고 글자는 가린다
   const face = page.getByRole('region', { name: '말하는 얼굴' });
   await page.getByRole('button', { name: '들을 말 14개 시작' }).click();
-  await expect(face.getByRole('img', { name: '소리 없이 말하는 얼굴' })).toBeVisible();
+  await expect(face.getByRole('button', { name: '소리 없이 말하는 얼굴' })).toBeVisible();
   await expect(page.getByText('성함이 어떻게 되세요?')).toHaveCount(0);
   const choices = page.getByRole('group', { name: '어느 말이 들어 있었나요?' });
   await expect(choices.getByRole('button')).toHaveCount(3);
   await choices.getByRole('button', { name: '생년월일', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: '성함이 어떻게 되세요?' })).toBeVisible();
-  await expect(face.getByRole('img', { name: '‘성함이 어떻게 되세요?’를 말하는 얼굴' })).toBeVisible();
+  await expect(face.getByRole('button', { name: '‘성함이 어떻게 되세요?’를 말하는 얼굴' })).toBeVisible();
   await page.getByRole('button', { name: '다음 말' }).click();
-  await expect(face.getByRole('img', { name: '소리 없이 말하는 얼굴' })).toBeVisible();
+  await expect(face.getByRole('button', { name: '소리 없이 말하는 얼굴' })).toBeVisible();
   // 되묻기는 한 번에 한 장면, 빈칸은 화면 읽기에 '못 들음'으로 읽힌다
   await steps.getByRole('button', { name: /되묻기/ }).click();
   await expect(page).toHaveURL(/step=repair/);

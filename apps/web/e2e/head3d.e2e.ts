@@ -17,9 +17,9 @@ async function seed(page: Page) {
   });
 }
 
-// 2026-12-09: the learner-facing 3D head was taken out (the quality was not there). The 2D mouth is the only
-// moving view; still pictures are mouth photos or the letter, big. The 3D code stays in src/avatar3d for later.
-test('lips: learners get the 2D mouth only, even from an old 3D link or a remembered 3D choice', async ({ page }) => {
+// 2026-12-09: 고르는 3D 보기는 없다. 3D 얼굴은 개발·데모 빌드에서만 그리고, 그릴 수 없으면(이 시험 브라우저처럼)
+// 그림 없이 한 줄만 쓴다. 예전 2D 입술 선화는 사장님 금지(만화 입 그림)라 걷어 냈다.
+test('lips: no 3D picker, and without 3D the viewer shows one line instead of a cartoon mouth', async ({ page }) => {
   await seed(page);
   await page.goto('/practice/lips/round?face=3d&cam=side');
   const viewer = page.locator('#viewer');
@@ -28,14 +28,15 @@ test('lips: learners get the 2D mouth only, even from an old 3D link or a rememb
   // no picker, no 3D choice, no canvas
   await expect(page.getByRole('radiogroup', { name: '입을 보는 방식' })).toHaveCount(0);
   await expect(page.getByRole('radio', { name: /3D/ })).toHaveCount(0);
-  await expect(page.getByText(/3D/)).toHaveCount(0);
+  await expect(page.getByText(/3D/)).toHaveCount(1);
+  await expect(viewer.getByText('이 기기에서는 3D 얼굴을 볼 수 없어요')).toBeVisible();
   await expect(viewer.locator('canvas')).toHaveCount(0);
 
-  // the 2D mouth (lips only, no line-drawn face) is there and speaks. 결정 0020: 얼굴은 하나로, 처음에는 첫 글자의 순간에 서 있다
-  await expect(viewer.getByRole('img', { name: /^‘ㅗ’ 입모양/ })).toBeVisible();
+  // 결정 0020: 얼굴은 하나로, 처음에는 첫 글자의 순간에 서 있다(칸은 눌러서 말하기 단추)
+  await expect(viewer.getByRole('button', { name: /^‘ㅗ’ 입모양/ })).toBeVisible();
   await expect(viewer.getByText('옆모습')).toHaveCount(0);
   await page.getByRole('radiogroup', { name: '볼 낱말' }).getByRole('radio', { name: '우유', exact: true }).click();
-  await expect(viewer.getByRole('img', { name: /말하는 입/ })).toBeVisible();
+  await expect(viewer.getByRole('button', { name: /말하는 입/ })).toBeVisible();
   await expect(viewer.getByRole('button', { name: '다시 보기', exact: true })).toBeVisible({ timeout: 15_000 });
   await expect(viewer.locator('canvas')).toHaveCount(0);
 });

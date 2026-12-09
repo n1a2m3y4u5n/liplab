@@ -69,7 +69,9 @@ export const CLASS_DOMINANCE: Record<PhoneClass, Record<ChannelGroup, Dom>> = {
   // a space between words: barely there, the mouth glides through
   pause: { jaw: { a: 0.15, pre: 100, post: 100 }, lips: { a: 0.15, pre: 100, post: 100 }, round: { a: 0.15, pre: 100, post: 100 }, seal: { a: 0.2, pre: 100, post: 100 }, tongue: { a: 0.15, pre: 100, post: 100 } },
   longpause: { jaw: { a: 0.6, pre: 150, post: 150 }, lips: { a: 0.6, pre: 150, post: 150 }, round: { a: 0.6, pre: 150, post: 150 }, seal: { a: 0.6, pre: 120, post: 120 }, tongue: { a: 0.4, pre: 150, post: 150 } },
-  rest: { jaw: { a: 1.5, pre: 150, post: 150 }, lips: { a: 1.5, pre: 150, post: 150 }, round: { a: 1.5, pre: 150, post: 150 }, seal: { a: 2, pre: 120, post: 60 }, tongue: { a: 1, pre: 150, post: 150 } },
+  // 끝 자세의 둥글림 무리는 늦게 당긴다(70 ms): 150 ms이면 끝 모음(홀로 선 '오'·'우')의 둥글림이 모음 32 %에서 정점을 찍고 내려가,
+  // 독화 수업이 멈추는 순간(모음 55 %, components/lips/tracks.ts momentOf)에 목표의 80 %만 보였다. 70 ms면 그 순간이 정점의 99 %다
+  rest: { jaw: { a: 1.5, pre: 150, post: 150 }, lips: { a: 1.5, pre: 150, post: 150 }, round: { a: 1.5, pre: 70, post: 150 }, seal: { a: 2, pre: 120, post: 60 }, tongue: { a: 1, pre: 150, post: 150 } },
   inhale: { jaw: { a: 1, pre: 80, post: 80 }, lips: { a: 1.5, pre: 80, post: 80 }, round: { a: 0.5, pre: 80, post: 80 }, seal: { a: 2.5, pre: 60, post: 80 }, tongue: { a: 0.3, pre: 80, post: 80 } },
 };
 
@@ -109,8 +111,10 @@ export const VISEMES: Record<string, VisemeRow> = {
   // ── vowels ────────────────────────────────────────────────────────────────
   'ㅏ': { ko: '턱 크게(사람 분포 안), 입술 중립~약간 넓게', cls: 'vowel', target: { jaw: r(0.45, 0.36, 0.55), lipPart: r(0.06, 0, 0.12), width: r(0.1, 0.04, 0.18), upperLip: r(0.08, 0, 0.15), round: r(0, 0, 0.05), protrude: r(0.04, 0, 0.1), philtrum: r(0, 0, 0.05), tongueBody: r(0, 0, 0.15) } },
   'ㅓ': { ko: '턱 중간, 둥글림·돌출 없음(입꼬리가 모이지 않음)', cls: 'vowel', target: { jaw: r(0.32, 0.24, 0.4), lipPart: r(0.05, 0, 0.1), width: r(0.02, 0, 0.08), upperLip: r(0.04, 0, 0.1), round: r(0.06, 0, 0.12), protrude: r(0.1, 0.04, 0.18), philtrum: r(0, 0, 0.05), tongueBody: r(0.15, 0.05, 0.3) } },
-  // 턱 0.24는 3D 얼굴에서 위아래 이가 다 보여 ㅓ처럼 읽혔다(인공와우 사용자 채점 2026-12-09). 턱을 줄이고 더 내밀어 입술이 이를 덮게
-  'ㅗ': { ko: '턱 중간~작게, 둥글림 중간, 돌출 큼(입술이 이를 덮음)', cls: 'vowel', target: { jaw: r(0.21, 0.15, 0.27), lipPart: r(0.04, 0, 0.08), width: r(0, 0, 0.03), upperLip: r(0, 0, 0.05), round: r(0.52, 0.4, 0.64), protrude: r(0.75, 0.6, 0.85), philtrum: r(0.2, 0.1, 0.35), tongueBody: r(0.3, 0.15, 0.45) }, dom: { round: { a: 1, pre: 170, post: 130 } } },
+  // 3D 얼굴에서 위아래 이가 다 보여 ㅓ처럼 읽혔다(인공와우 사용자 채점 2차·3차 2026-12-09). 원인은 턱이 아니라 돌출이었다:
+  // 메타휴먼 깔때기(돌출)는 혼자서는 입술을 바깥으로 벌려 이를 드러낸다. 그래서 리그에서 오므림이 돌출 몫을 함께 받게 했고(rig.ts),
+  // 입꼬리를 모은 입술 사이로 둥근 틈이 보이려면 턱은 중간(ㅓ보다 조금 작게)이어야 한다. 턱을 0.21로 줄이면 입술이 붙어 ㅜ와 같아진다
+  'ㅗ': { ko: '턱 중간(ㅓ보다 조금 작게), 둥글림 중간, 돌출 큼(둥근 틈, 입술이 이를 덮음)', cls: 'vowel', target: { jaw: r(0.3, 0.22, 0.36), lipPart: r(0.04, 0, 0.08), width: r(0, 0, 0.03), upperLip: r(0, 0, 0.05), round: r(0.52, 0.4, 0.64), protrude: r(0.8, 0.65, 0.85), philtrum: r(0.2, 0.1, 0.35), tongueBody: r(0.3, 0.15, 0.45) }, dom: { round: { a: 1, pre: 170, post: 130 } } },
   'ㅜ': { ko: '턱 작게, 둥글림 큼(작고 둥근 틈), 인중 늘림', cls: 'vowel', target: { jaw: r(0.11, 0.05, 0.17), lipPart: r(0.06, 0.02, 0.1), width: r(0, 0, 0.03), upperLip: r(0, 0, 0.05), round: r(0.75, 0.6, 0.88), protrude: r(0.45, 0.32, 0.6), philtrum: r(0.55, 0.4, 0.7), tongueBody: r(0.55, 0.4, 0.7) }, dom: { round: { a: 1, pre: 170, post: 130 } } },
   'ㅡ': { ko: '턱 작게, 입술 평평(ㅣ보다 덜 넓음), 둥글림 0', cls: 'vowel', target: { jaw: r(0.12, 0.07, 0.18), lipPart: r(0.05, 0.02, 0.1), width: r(0.18, 0.1, 0.26), upperLip: r(0.06, 0, 0.12), round: r(0, 0, 0.03), protrude: r(0, 0, 0.05), philtrum: r(0, 0, 0.03), tongueBody: r(0.5, 0.35, 0.65) } },
   'ㅣ': { ko: '턱 작게, 옆으로(사람 90백분위 안), 윗니 보임', cls: 'vowel', target: { jaw: r(0.09, 0.04, 0.15), lipPart: r(0.06, 0.02, 0.1), width: r(0.32, 0.22, 0.42), upperLip: r(0.22, 0.12, 0.32), round: r(0, 0, 0.03), protrude: r(0, 0, 0.05), philtrum: r(0, 0, 0.03), tongueBody: r(0.45, 0.3, 0.6), tongueTip: r(0.1, 0, 0.2) }, dom: { lips: { a: 1.1, pre: 140, post: 120 } } },
