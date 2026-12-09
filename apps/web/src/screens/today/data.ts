@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { familiarPairs, pairMastery, stepPairs } from '../../learn/pairs';
 import { TRACK_IDS, useLearn, type Item, type Learn, type TrackId } from '../../learn/tracks';
 import { nextReview, type NextReview } from '../../session/review';
+import { dueLips, lipShown, useLipReview, type LipReviewItem } from '../../state/lipsReview';
 import { thisWeek, usePractice } from '../../state/practice';
 import { useProfile } from '../../state/profile';
 import { lipsNow } from './live';
@@ -36,7 +37,10 @@ export function useConcept() {
   const days = week.filter((d) => (d.minutes ?? 0) > 0).length;
   const todayMin = Math.round(week.find((d) => d.today)?.minutes ?? 0);
   const met = todayMin >= learn.plan.minutes;
-  const now = useMemo(() => tracksNow(learn, met), [learn, met]);
+  // 오늘 다시 볼 '입으로 볼 것'(1·3·7일 간격 복습): 있으면 독화 카드가 그것부터 권한다
+  const lipItems = useLipReview();
+  const lipsDue = useMemo(() => dueLips(lipItems, Date.now()), [lipItems]);
+  const now = useMemo(() => tracksNow(learn, met, lipsDue), [learn, met, lipsDue]);
   const tomorrow = useMemo(() => nextReview(sessions, Date.now()), [sessions]);
   // 지금 듣기 수업의 짝: '익숙한 짝 0/3'(학습과학 3차 채점: 수업 단위 숫자는 0에 오래 머문다)
   const pairs = useMemo(() => {
@@ -61,7 +65,7 @@ export function useConcept() {
 /** 다음에 다시 나올 짝: 마침 화면과 같은 계산(session/review) */
 export { nextReview, type NextReview };
 
-function tracksNow(learn: Learn, met: boolean): Record<TrackId, TrackNow> {
+function tracksNow(learn: Learn, met: boolean, lipsDue: LipReviewItem[]): Record<TrackId, TrackNow> {
   const { plan, recommended } = learn;
   const out = {} as Record<TrackId, TrackNow>;
   for (const id of TRACK_IDS) {
@@ -86,14 +90,25 @@ function tracksNow(learn: Learn, met: boolean): Record<TrackId, TrackNow> {
       };
     } else if (id === 'lips') {
       const { lesson } = lipsNow(learn);
-      out[id] = {
-        ...base,
-        title: lesson.title,
-        line: lesson.summary,
-        why: rec ? '시작점 체크에서 ‘눈으로 먼저’를 골라서 입모양부터 권해요.' : progress,
-        to: t.next?.to ?? `/practice/lips/${lesson.id}`,
-        go: `${lesson.title} 보기`,
-      };
+      const due = lipsDue[0];
+      out[id] = due
+        ? {
+          // 놓친 입모양이 다시 나온 날: 그 문제로 바로 연다(LipsSay ?guess=…&or=…). 글자는 문제를 풀 때까지 가린다
+          ...base,
+          title: `입으로 볼 것 ${lipsDue.length}개`,
+          line: '전에 놓친 입모양을 글자 없이 다시 맞혀요.',
+          why: `놓친 말은 1·3·7일 뒤에 다시 나와요. 첫 문제는 ${lipShown(due).length > 10 ? '문장' : due.vs ? '헷갈린 두 입모양' : '놓친 말'}이에요.`,
+          to: `/practice/lips/say?guess=${encodeURIComponent(due.say)}${due.vs ? `&or=${encodeURIComponent(due.vs)}` : ''}`,
+          go: '입으로 볼 것 맞혀 보기',
+        }
+        : {
+          ...base,
+          title: lesson.title,
+          line: lesson.summary,
+          why: rec ? '시작점 체크에서 ‘눈으로 먼저’를 골라서 입모양부터 권해요.' : progress,
+          to: t.next?.to ?? `/practice/lips/${lesson.id}`,
+          go: `${lesson.title} 보기`,
+        };
     } else {
       out[id] = {
         ...base,
