@@ -4,9 +4,10 @@
  */
 import { weightedSnr, type SnrState } from '@liplab/engine';
 import { PHONEMES } from '../../apps/web/src/data/phonemes';
-import { buildDeck, deckSeed, voicesFor } from '../../apps/web/src/session/deck';
+import { hearingPrior, soundDifficulty, type HearingModel } from '../../apps/web/src/hearing/audibility';
+import { buildDeck, deckSeed, ladderHearingPrior, voicesFor } from '../../apps/web/src/session/deck';
 import { LADDER, todayPlan, type PlanItem } from '../../apps/web/src/session/plan';
-import { coreKeys, easeAfterMiss, familyIn, fitCore, predict, SNR_SLOPE, type CoreTune } from '../../apps/web/src/listen/learner';
+import { coreKeys, easeAfterMiss, familyIn, fitCore, predict, SNR_SLOPE, type CoreTune, type ItemPrior } from '../../apps/web/src/listen/learner';
 import { phonemeMastery, targetPhoneme, type SessionLog, type TrialLog, type Voice } from '../../apps/web/src/state/practice';
 import type { Pred } from './metrics';
 import { hash, hnorm, rand, sigmoid, type Rand } from './rand';
@@ -40,7 +41,42 @@ export type CoreLearner = {
   tau: number;
   s0: Map<string, number>;
   voice: Record<string, number>;
+  /** the high- and low-sound weaknesses drawn for s0 (0 = none), kept for the hearing check's audiogram */
+  weak: { high: number; low: number };
 };
+
+const GRID = [250, 500, 1000, 2000, 3000, 4000, 6000, 8000];
+/**
+ * The hearing check's audiogram (§9.5), drawn from its own stream so it changes nothing else about the learner: a flat
+ * part of 25–55 dB HL with a little jitter; a learner with the simulated high-sound weakness slopes down above 1 kHz in
+ * proportion to it, one with the low-sound weakness has the low end raised. Acoustic hearing (no implant).
+ */
+export function simAudiogram(seed: number, weak: { high: number; low: number }) {
+  const r = rand(hash(`audiogram:${seed}`));
+  const flat = 25 + 30 * r.u();
+  const hi: Record<number, number> = { 1000: 5, 2000: 15, 3000: 25, 4000: 35, 6000: 40, 8000: 45 };
+  const lo: Record<number, number> = { 250: 40, 500: 30, 1000: 15 };
+  return GRID.map((hz) => {
+    const db = Math.round(Math.min(110, Math.max(0, flat - weak.high * (hi[hz] ?? 0) - weak.low * (lo[hz] ?? 0) + r.normal(5))));
+    return { hz, left: db, right: db };
+  });
+}
+/**
+ * Logits of true difficulty per unit of audibility difficulty: the truth 'partly follows' the audiogram (§9.5), at
+ * half the slope the app's prior assumes (hearing/audibility `hearingPrior` scale 2), so the prior is mis-specified.
+ */
+export const AUD_K = 1;
+/** The truth's audibility term for a learner with an audiogram model: centred on the whole ladder, uncapped. */
+export function audTruth(m: HearingModel): ItemPrior {
+  const hp = hearingPrior(m, LADDER.flatMap((s) => s.sets), { scale: AUD_K, cap: Infinity });
+  const memo = new Map<string, number>();
+  return (answer, options) => {
+    const k = `${answer}|${options.join('')}`;
+    let v = memo.get(k);
+    if (v === undefined) memo.set(k, (v = hp(answer, options)));
+    return v;
+  };
+}
 
 export function makeCoreLearner(world: number, id: number): CoreLearner {
   const seed = hash(`core-learner:${world}:${id}`);
@@ -63,17 +99,18 @@ export function makeCoreLearner(world: number, id: number): CoreLearner {
   }
   const voice: Record<string, number> = {};
   for (const v of [...PRACTICE_VOICES, 'm3']) voice[v] = r.normal(0.2);
-  return { id, seed, band, minutes, a, eta, tau, s0, voice };
+  return { id, seed, band, minutes, a, eta, tau, s0, voice, weak: { high, low } };
 }
 
-type State = { a: number; s: Map<string, number> };
+/** `aud`: the truth's audibility term, in the hearing check only. */
+type State = { a: number; s: Map<string, number>; aud?: ItemPrior };
 
 /** The truth: P(right) for this learner now (§3.2). */
 function truth(world: number, L: CoreLearner, st: State, it: Item, voice: string, snr: number | undefined, retest: boolean) {
   const k = it.options.length;
   const setKey = [...it.options].sort().join('');
   const d = (D[it.family] ?? 0.3) + 0.25 * (k - 2) + hnorm(world, `set:${setKey}`, 0.3) + hnorm(world, `ans:${it.key}`, 0.3) + hnorm(L.seed, `item:${it.key}`, 0.2);
-  const z = st.a + (st.s.get(it.skill) ?? 0) - d + (L.voice[voice] ?? 0) + (snr === undefined ? 0 : 0.1 * (snr - 15)) + (retest ? 0.4 : 0);
+  const z = st.a + (st.s.get(it.skill) ?? 0) - d + (L.voice[voice] ?? 0) + (snr === undefined ? 0 : 0.1 * (snr - 15)) + (retest ? 0.4 : 0) + (st.aud?.(it.answer, it.options) ?? 0);
   const sig = sigmoid(z);
   return { p: 1 / k + (1 - 1 / k) * sig, sig };
 }
@@ -101,12 +138,28 @@ function forget(L: CoreLearner, st: State, days: number) {
   }
 }
 
-export type CoreOpts = { world: number; regime: Regime; model: boolean; tune?: Partial<CoreTune>; sessions?: number; checkDeterminism?: boolean; timing?: number[] };
+export type CoreOpts = {
+  world: number;
+  regime: Regime;
+  model: boolean;
+  tune?: Partial<CoreTune>;
+  /**
+   * The hearing check (§9.5): the learner entered an audiogram (the plan gets it, so the deck's model gets its prior)
+   * and the truth partly follows it. `noPrior`: the deck's model ignores the audiogram (the comparison arm).
+   */
+  audiogram?: boolean;
+  noPrior?: boolean;
+  sessions?: number;
+  checkDeterminism?: boolean;
+  timing?: number[];
+};
 
 export function runCore(L: CoreLearner, o: CoreOpts): Run {
   const r: Rand = rand(hash(`answers:${L.seed}`)); // same answer stream for both policies (common random numbers)
   const gaps = rand(hash(`gaps:${L.seed}`));
-  const st: State = { a: L.a, s: new Map(L.s0) };
+  const audiogram = o.audiogram ? simAudiogram(L.seed, L.weak) : null;
+  const ear = audiogram ? soundDifficulty({ audiogram }) : null;
+  const st: State = { a: L.a, s: new Map(L.s0), ...(ear ? { aud: audTruth(ear) } : {}) };
   const sessions: SessionLog[] = [];
   const stats: SessionStat[] = [];
   const preds: { model: Pred[]; base: Pred[]; ewma: Pred[] } = { model: [], base: [], ewma: [] };
@@ -119,7 +172,7 @@ export function runCore(L: CoreLearner, o: CoreOpts): Run {
   let lastTruth = 1; // the entry step's true P at the end of the last session (before the break's forgetting)
   const n = o.sessions ?? CORE_SESSIONS;
   for (let si = 0; si <= n; si++) {
-    const plan = todayPlan({ band: L.band, minutes: L.minutes }, sessions, now);
+    const plan = todayPlan({ band: L.band, minutes: L.minutes, ...(audiogram ? { audiogram } : {}) }, sessions, now);
     if (itf === null && plan.stepIndex !== entry) {
       itf = firsts;
       ff = lastTruth < 0.8;
@@ -127,20 +180,22 @@ export function runCore(L: CoreLearner, o: CoreOpts): Run {
     if (si === n) break;
     const seed = deckSeed(now, sessions);
     const t0 = performance.now();
-    let deck: (PlanItem & { retest?: boolean })[] = buildDeck(plan, sessions, seed, { model: o.model, tune: o.tune });
+    const dOpts = { model: o.model, tune: o.tune, ...(o.noPrior ? { prior: () => 0 } : {}) };
+    let deck: (PlanItem & { retest?: boolean })[] = buildDeck(plan, sessions, seed, dOpts);
     o.timing?.push(performance.now() - t0);
-    if (o.checkDeterminism && JSON.stringify(buildDeck(plan, sessions, seed, { model: o.model, tune: o.tune })) !== JSON.stringify(deck)) deterministic = false;
+    if (o.checkDeterminism && JSON.stringify(buildDeck(plan, sessions, seed, dOpts)) !== JSON.stringify(deck)) deterministic = false;
 
     // what the model (and two simple predictors) expected for each card, from the log before this session
-    const l = fitCore(sessions, LADDER);
+    const prior = o.noPrior ? undefined : ladderHearingPrior(plan.hearingModel);
+    const l = fitCore(sessions, LADDER, prior);
     const m = phonemeMastery(sessions);
-    const prior = sessions.flatMap((s) => s.trials).filter((t) => !t.retest);
-    const base = (prior.filter((t) => t.correct).length + 1) / (prior.length + 2);
+    const before = sessions.flatMap((s) => s.trials).filter((t) => !t.retest);
+    const base = (before.filter((t) => t.correct).length + 1) / (before.length + 2);
     const expect = (x: PlanItem) => {
       const it = itemOf(x.answer, x.options);
       const off = x.noisy && plan.noise ? SNR_SLOPE * (plan.noise.start - 15) : 0;
       const id = targetPhoneme(x.answer, x.options);
-      return { model: predict(l, coreKeys(x.answer, x.options, it.family), 1 / x.options.length, off), base, ewma: id && m[id] ? m[id]!.acc : base };
+      return { model: predict(l, coreKeys(x.answer, x.options, it.family), 1 / x.options.length, off + (prior?.(x.answer, x.options) ?? 0)), base, ewma: id && m[id] ? m[id]!.acc : base };
     };
     const expected = new Map(deck.map((x) => [x.key, expect(x)]));
 

@@ -1,11 +1,12 @@
+import { hearingPrior, type HearingModel } from '../hearing/audibility';
 import type { SessionLog, Voice } from '../state/practice';
-import { isSynth, itemsFor, textOf, UNIT_TAG, type Item, type StepId, type UnitId } from './bank';
+import { isSynth, itemsFor, textOf, UNIT_TAG, type Item, type StepId, type UnitId, type WordItem } from './bank';
 import { sentenceOptions, type SentenceChoice } from './keywords';
-import { bandFit, draw, easeAfterMiss, easeRuns, fitUnits, LEARNER_DEFAULT, predict, unitKeys, type UnitPrior } from './learner';
+import { BAND, bandFit, draw, easeAfterMiss, easeRuns, fitUnits, LEARNER_DEFAULT, predict, unitKeys, type UnitPrior } from './learner';
 import { numberOptions, type NumberChoice } from './numbers';
 import { pickOptions, type PickChoice } from './pick';
 import { hash, rng, shuffle } from './rand';
-import { wordOptions, type WordOptions } from './words';
+import { pickDistractors, wordOptions, type WordOptions } from './words';
 
 /**
  * One practice deck for a unit step: recent misses first in line, then items not heard yet, then the rest, cut to the
@@ -51,7 +52,21 @@ export type DeckOpts = {
   model?: boolean;
   /** per-item prior for the model: a logit offset, negative = harder for this learner (listen/learner `UnitPrior`) */
   prior?: UnitPrior;
+  /**
+   * The audiogram's sound-audibility model (hearing/audibility `soundDifficulty`), when the profile has a usable one:
+   * the default `prior` for word steps (`wordHearingPrior`). Nothing changes without it.
+   */
+  hearing?: HearingModel | null;
+  /** the model's choosing settings: the simulator's exploration only (docs/03-ml/learner-model.md) */
+  tune?: Partial<UnitTune>;
 };
+
+/**
+ * How the model chooses a unit deck: `target` P, lifts for items not heard yet (`fresh`) and last missed (`missed`),
+ * a drop for items heard in the last session (`recent`).
+ */
+export type UnitTune = { target: number; fresh: number; missed: number; recent: number };
+export const UNIT_TUNE: UnitTune = { target: BAND.target, fresh: 0.08, missed: 0.12, recent: 0.08 };
 
 /** The voices an item can be played in: its recordings (minus any the item rules out), or the synth marker. */
 export function itemVoices(it: Item, voicesOf: (t: string) => Voice[]): Voice[] {
@@ -86,20 +101,28 @@ export function balanced<T>(ordered: T[], key: (x: T) => string, size: number): 
 }
 
 export function buildDeck(o: DeckOpts): Card[] {
-  const r = rng(o.seed);
   const pool = playable(o.unit, o.step, o.voicesOf, o.topic);
+  return dealDeck(o, pool, o.log && (o.model ?? LEARNER_DEFAULT.units) ? unitChances(o, pool) : null);
+}
+
+/**
+ * The deck from the step's playable `pool`: by the rule when `p` is null, else by these chances of a right first try
+ * (the learner model's; the simulator also passes the simulated learner's true ones, as an upper bound).
+ */
+export function dealDeck(o: DeckOpts, pool: Item[], p: Map<string, number> | null): Card[] {
+  const r = rng(o.seed);
   const h = o.history ?? new Map<string, Seen>();
   const size = Math.min(o.size ?? DECK_SIZE[o.unit], pool.length);
   const picks = pool.every((it) => it.kind === 'pick');
   const answerOf = (it: Item) => (it.kind === 'pick' ? it.answer : '');
-  const p = o.log && (o.model ?? LEARNER_DEFAULT.units) ? unitChances(o, pool) : null;
   let order: Item[];
   if (p) {
     // the learner model: near the target band, misses and new items a little ahead, the last session's a little back
+    const t = { ...UNIT_TUNE, ...o.tune };
     const newest = Math.max(0, ...[...h.values()].map((s) => s.lastAt));
     const score = (it: Item) => {
       const s = h.get(it.id);
-      return bandFit(p.get(it.id)!) + (!s ? 0.08 : !s.lastOk ? 0.12 : 0) - (s && newest - s.lastAt < RECENT_MS ? 0.08 : 0);
+      return bandFit(p.get(it.id)!, t.target) + (!s ? t.fresh : !s.lastOk ? t.missed : 0) - (s && newest - s.lastAt < RECENT_MS ? t.recent : 0);
     };
     order = draw(pool, score, picks ? pool.length : size, r);
   } else {
@@ -128,15 +151,32 @@ const RECENT_MS = 12 * 3_600_000;
  * group) is one answer among about four options (a pick shows `show`); the item is right when all of them are.
  */
 function unitChances(o: DeckOpts, pool: Item[]): Map<string, number> {
-  const l = fitUnits(o.log ?? [], o.prior);
+  const prior = o.prior ?? wordHearingPrior(o.hearing, o.unit, o.step, (w) => o.voicesOf(w).length > 0);
+  const l = fitUnits(o.log ?? [], prior);
   const family = `${UNIT_TAG[o.unit]}:${o.step}`;
   return new Map(
     pool.map((it) => {
       const parts = it.kind === 'sentence' ? Math.max(1, it.keys.length) : it.kind === 'number' ? Math.max(1, it.groups.length) : 1;
-      const one = predict(l, unitKeys(family, it.id), it.kind === 'pick' ? 1 / Math.max(2, it.show) : 0.25, o.prior?.(it.id) ?? 0);
+      const one = predict(l, unitKeys(family, it.id), it.kind === 'pick' ? 1 / Math.max(2, it.show) : 0.25, prior?.(it.id) ?? 0);
       return [it.id, one ** parts];
     }),
   );
+}
+
+/**
+ * The audiogram as the unit model's starting prior for a word step: for each word, how hard its options (the same
+ * closest-first distractors the deck shows) are to tell apart by ear for this listener, against the step's average
+ * (hearing/audibility `hearingPrior`, ±1 logit at most). Items of other steps get 0. Undefined without a model or
+ * for steps that are not words (sentences, numbers, picks): then nothing changes.
+ */
+export function wordHearingPrior(m: HearingModel | null | undefined, unit: UnitId, step: StepId, canHear: (w: string) => boolean): UnitPrior | undefined {
+  if (!m) return undefined;
+  const words = itemsFor(unit, step).filter((it): it is WordItem => it.kind === 'word');
+  if (!words.length) return undefined;
+  const sets = words.map((it) => [it.word, ...pickDistractors(it, 3, canHear)]);
+  const hp = hearingPrior(m, sets);
+  const by = new Map(words.map((it, i) => [it.id, hp(it.word, sets[i]!)]));
+  return (id) => by.get(id) ?? 0;
 }
 
 /** The i-th voice of the rotation f1 → m1 → f2 → m2 that this text has (any recorded one otherwise). */

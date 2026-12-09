@@ -74,3 +74,25 @@ export function bootstrap(n: number, stat: (idx: number[]) => number, reps = 200
   const ok = draws.filter((x) => Number.isFinite(x));
   return { est, lo: quantile(ok, 0.025), hi: quantile(ok, 0.975) };
 }
+
+/**
+ * Two-stage bootstrap for learners grouped by item world (v2, docs/03-ml/learner-model.md §9.4): each resample draws
+ * the worlds with replacement, then the learners within each drawn world with replacement, so the interval carries
+ * the world-to-world spread (which items happen to be hard) as well as the learner-to-learner one. `stat` gets the
+ * pooled resampled items. Same percentile interval and seed as `bootstrap`.
+ */
+export function clusterBootstrap<T>(groups: readonly (readonly T[])[], stat: (xs: T[]) => number, reps = 2000, seed = 20261209) {
+  const r = rand(seed);
+  const est = stat(groups.flat());
+  const draws: number[] = [];
+  for (let k = 0; k < reps; k++) {
+    const xs: T[] = [];
+    for (let g = 0; g < groups.length; g++) {
+      const w = groups[Math.floor(r.u() * groups.length)]!;
+      for (let i = 0; i < w.length; i++) xs.push(w[Math.floor(r.u() * w.length)]!);
+    }
+    draws.push(stat(xs));
+  }
+  const ok = draws.filter((x) => Number.isFinite(x));
+  return { est, lo: quantile(ok, 0.025), hi: quantile(ok, 0.975) };
+}

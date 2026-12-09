@@ -265,8 +265,11 @@ export const BAND = { lo: 0.7, hi: 0.85, target: 0.78 } as const;
 export const HARD_P = 0.6;
 export const MAX_HARD_RUN = 2;
 
-/** Which decks use the model by default. The simulation (docs/03-ml/learner-model.md) decides each one. */
-export const LEARNER_DEFAULT = { core: false, units: false } as const;
+/**
+ * Which decks use the model by default. The simulation (docs/03-ml/learner-model.md) decides each one: both passed
+ * every pre-registered v2 gate on the confirmation seed (§9.3, §10). v1 had failed (§6), and the switch stays per deck.
+ */
+export const LEARNER_DEFAULT = { core: true, units: true } as const;
 
 /** 0 at the target, lower further away; outside the band counts double. */
 export function bandFit(p: number, target: number = BAND.target): number {
@@ -328,21 +331,58 @@ export function easeAfterMiss<T extends { p?: number; retest?: boolean }>(deck: 
 }
 
 // ── Core sessions (session/deck) ────────────────────────────────────────────────────────────────────────────────────
-/** One core card: its option set, the syllable played and the model's P (absent in the 'focus only' ablation). */
-export type CorePick = { set: string[]; answer: string; p?: number };
+/**
+ * One core card: its option set, the syllable played and the model's P (absent in the 'focus only' ablation).
+ * `check`: an upkeep card for a sound that is already familiar; `voices` then lists the talkers that sound was heard
+ * in least, so the deck can play it in one the learner has heard it in less (session/deck).
+ */
+export type CorePick = { set: string[]; answer: string; p?: number; check?: true; voices?: string[] };
 
 /**
- * The core chooser's settings (tuned on the simulator's exploration seed only). `open`: lift for sounds not familiar
- * yet; `repeat`: drop per earlier use in this deck; `useP: false` drops the model and keeps only the other two (the
- * simulator's 'focus only' ablation, never used by the app).
+ * The core chooser's settings (tuned on the simulator's exploration seeds only, never on a confirmation seed).
+ * `open`: lift for sounds not familiar yet; `repeat`: drop per earlier use in this deck; `keep`: upkeep cards per
+ * familiar sound per session; `held`: lift for an upkeep card's least-heard items; `cover`: the same lift for the
+ * other cards; `useP: false` drops the model and keeps the rest (the simulator's 'focus only' ablation, never used by
+ * the app).
  */
-export type CoreTune = { target: number; open: number; repeat: number; useP: boolean };
-export const CORE_TUNE: CoreTune = { target: BAND.target, open: 0.15, repeat: 0.06, useP: true };
+export type CoreTune = { target: number; open: number; repeat: number; keep: number; held: number; cover: number; useP: boolean };
+export const CORE_TUNE: CoreTune = { target: BAND.target, open: 0.15, repeat: 0.06, keep: 2, held: 0.1, cover: 0.1, useP: true };
+
+/** Least-heard voices first (ties in PRACTICE order), from per-voice counts. */
+const TALKERS = ['f1', 'm1', 'f2', 'm2'] as const;
+
+/**
+ * First tries per core item and per sound × talker, over the answers the model reads (the same recent window).
+ * Only the answers in `answers` (today's step) are counted; an item's key and sound are worked out once.
+ */
+function coreTally(sessions: SessionLog[], answers: ReadonlySet<string>) {
+  const item = new Map<string, number>();
+  const talker = new Map<string, number>();
+  const seen = new Map<string, { options: readonly string[]; key: string; id: string | null }[]>();
+  for (const s of recent(listeningOnly(sessions))) {
+    for (const t of s.trials) {
+      if (t.retest || t.options.length < 2 || !answers.has(t.answer)) continue;
+      let list = seen.get(t.answer);
+      if (!list) seen.set(t.answer, (list = []));
+      let it = list.find((x) => sameSet(x.options, t.options));
+      if (!it) list.push((it = { options: t.options, key: coreItemKey(t.answer, t.options), id: targetPhoneme(t.answer, [...t.options]) }));
+      item.set(it.key, (item.get(it.key) ?? 0) + 1);
+      if (it.id) talker.set(`${it.id}|${t.voice}`, (talker.get(`${it.id}|${t.voice}`) ?? 0) + 1);
+    }
+  }
+  return { item, talker };
+}
 
 /**
  * Chooses the core items of one session: each pick lands near the band, spreads over the step's items, prefers sounds
  * that are not familiar yet (the step moves on only when all are), never repeats the last answer when it can, and
  * never makes a third hard card in a row. Warm-up, review and close are left to the plan.
+ *
+ * Upkeep (v2, docs/03-ml/learner-model.md §9): leaning to the sounds not familiar yet would leave the familiar ones
+ * unheard, and an unheard sound keeps its 'familiar' however lucky the run that earned it. So `keep` of the `slots`
+ * core picks per familiar sound (at most half of them, spread evenly) check it again, on the items and talkers of that
+ * sound the learner has heard least. A lucky 'familiar' then meets the engine's own hold rule like it would in a mixed
+ * deck: one session below the rule marks it shaky, two drop it. Mastery itself is untouched.
  */
 export function coreChooser(o: {
   sets: string[][];
@@ -350,6 +390,8 @@ export function coreChooser(o: {
   history: SessionLog[];
   /** the step's sounds already familiar (session/plan `familiar`); worked out from the history when absent */
   familiar?: readonly string[];
+  /** how many core picks the deck will ask for (session/deck); 0 or absent = no upkeep schedule */
+  slots?: number;
   snr?: number;
   prior?: ItemPrior;
   tune?: Partial<CoreTune>;
@@ -358,26 +400,42 @@ export function coreChooser(o: {
   const l = fitCore(o.history, o.ladder, o.prior);
   const familiar = new Set(o.familiar ?? Object.entries(phonemeMastery(o.history)).filter(([, m]) => m.state === 'familiar').map(([id]) => id));
   const offset = o.snr === undefined ? 0 : SNR_SLOPE * (o.snr - 15);
+  const tally = coreTally(o.history, new Set(o.sets.flat()));
   const cands = o.sets.flatMap((set) => {
     const family = familyIn(o.ladder, set);
     return set.map((answer) => {
       const id = targetPhoneme(answer, set);
       const p = predict(l, coreKeys(answer, set, family), 1 / set.length, offset + (o.prior?.(answer, set) ?? 0));
-      return { set, answer, p, open: !id || !familiar.has(id), key: coreItemKey(answer, set) };
+      const key = coreItemKey(answer, set);
+      return { set, answer, p, id, open: !id || !familiar.has(id), key, heard: tally.item.get(key) ?? 0 };
     });
   });
+  // upkeep: the familiar sounds of the step, each `keep` times, on evenly spaced picks
+  const checked = [...new Set(cands.filter((c) => c.id && !c.open).map((c) => c.id!))].sort();
+  const slots = Math.max(0, o.slots ?? 0);
+  const nCheck = Math.min(Math.floor(slots / 2), tune.keep * checked.length);
+  const checkAt = new Set(Array.from({ length: nCheck }, (_, k) => Math.floor(((k + 0.5) * slots) / nCheck)));
+  const most = new Map<string, number>();
+  for (const c of cands) if (c.id) most.set(c.id, Math.max(most.get(c.id) ?? 0, c.heard));
+  const fresh = (c: (typeof cands)[number]) => (c.id ? 1 - c.heard / Math.max(1, most.get(c.id)!) : 0);
   const used = new Map<string, number>();
   let hardRun = 0;
+  let calls = 0;
+  let turn = 0;
   return {
     next(last: string, r: () => number): CorePick {
-      let pool = cands.filter((c) => c.answer !== last);
-      if (!pool.length) pool = cands;
+      const check = checkAt.has(calls++) ? checked[turn++ % checked.length]! : null;
+      const base = check ? cands.filter((c) => c.id === check) : cands;
+      let pool = base.filter((c) => c.answer !== last);
+      if (!pool.length) pool = base;
       if (tune.useP && hardRun >= MAX_HARD_RUN && pool.some((c) => c.p >= HARD_P)) pool = pool.filter((c) => c.p >= HARD_P);
-      const score = (x: (typeof cands)[number]) => (tune.useP ? bandFit(x.p, tune.target) : 0) + (x.open ? tune.open : 0) - tune.repeat * (used.get(x.key) ?? 0);
+      const score = (x: (typeof cands)[number]) =>
+        (tune.useP ? bandFit(x.p, tune.target) : 0) + (check ? tune.held * fresh(x) : (x.open ? tune.open : 0) + tune.cover * fresh(x)) - tune.repeat * (used.get(x.key) ?? 0);
       const c = draw(pool, score, 1, r)[0]!;
       used.set(c.key, (used.get(c.key) ?? 0) + 1);
       hardRun = c.p < HARD_P ? hardRun + 1 : 0;
-      return { set: [...c.set], answer: c.answer, ...(tune.useP ? { p: c.p } : {}) };
+      const voices = check ? [...TALKERS].sort((a, b) => (tally.talker.get(`${check}|${a}`) ?? 0) - (tally.talker.get(`${check}|${b}`) ?? 0)) : undefined;
+      return { set: [...c.set], answer: c.answer, ...(tune.useP ? { p: c.p } : {}), ...(check ? { check: true as const, voices } : {}) };
     },
   };
 }

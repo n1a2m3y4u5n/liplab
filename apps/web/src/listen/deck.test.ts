@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { SessionLog, TrialLog, Voice } from '../state/practice';
 import { itemsFor } from './bank';
-import { buildDeck, pickVoice, playable, requeue, type Seen } from './deck';
+import { soundDifficulty } from '../hearing/audibility';
+import { buildDeck, pickVoice, playable, requeue, wordHearingPrior, type Seen } from './deck';
 import { HARD_P } from './learner';
 
 const ALL: Voice[] = ['f1', 'm1', 'f2', 'm2'];
@@ -119,5 +120,37 @@ describe('unit decks with the learner model (listen/learner)', () => {
     expect(again[1]!.key).toBe(deck[3]!.key);
     expect(again[3]!.key).toBe(`${deck[0]!.key}:again`);
     expect(again).toHaveLength(deck.length + 1);
+  });
+});
+
+describe('the audiogram as the unit model’s prior (listen/deck wordHearingPrior)', () => {
+  const GRID = [250, 500, 1000, 2000, 3000, 4000, 6000, 8000];
+  const steep = soundDifficulty({ audiogram: GRID.map((hz, i) => ({ hz, left: [20, 20, 30, 55, 70, 80, 85, 90][i], right: [20, 20, 30, 55, 70, 80, 85, 90][i] })) });
+  const items = itemsFor('L4', 'w1');
+  const trials: TrialLog[] = items.slice(0, 12).map((it, i) => ({
+    at: 1000 + i * 30_000, contrast: it.id, options: ['a', 'b', 'c', 'd'], answer: 'a', picked: i % 4 ? 'a' : 'b', correct: i % 4 !== 0, retest: false, hinted: false, ms: 900, voice: 'f1',
+  }));
+  const log: SessionLog[] = [{ id: 'u1', unit: 'l4:w1', title: 't', focus: 'w1', startedAt: 1000, endedAt: 600_000, trials, effort: null }];
+  const h = new Map<string, Seen>(trials.map((t) => [t.contrast, { n: 1, lastAt: t.at, lastOk: t.correct }]));
+  const opts = { unit: 'L4' as const, step: 'w1' as const, seed: 5, voicesOf: everyone, history: h, log };
+  it('says nothing without an audiogram model, or for steps that are not words', () => {
+    expect(wordHearingPrior(null, 'L4', 'w1', () => true)).toBeUndefined();
+    expect(wordHearingPrior(steep, 'L5', 'phrase', () => true)).toBeUndefined();
+    expect(buildDeck({ ...opts, model: true, hearing: null })).toEqual(buildDeck({ ...opts, model: true }));
+  });
+  it('gives each word of the step a bounded offset that differs between words, and 0 to other items', () => {
+    const prior = wordHearingPrior(steep, 'L4', 'w1', () => true)!;
+    const vs = items.map((it) => prior(it.id));
+    for (const v of vs) expect(Math.abs(v)).toBeLessThanOrEqual(1);
+    expect(Math.max(...vs) - Math.min(...vs)).toBeGreaterThan(0.1);
+    expect(prior('w2-01')).toBe(0);
+  });
+  it('moves the model’s P with the audiogram when the model is on, and changes nothing when it is off', () => {
+    const p = (hearing: typeof steep) => new Map(buildDeck({ ...opts, model: true, hearing, size: 30 }).map((c) => [c.key, c.p!]));
+    const plain = p(null);
+    const withEar = p(steep);
+    const prior = wordHearingPrior(steep, 'L4', 'w1', () => true)!;
+    for (const [id, q] of withEar) if (plain.has(id) && Math.abs(prior(id)) > 0.2) expect(Math.sign(q - plain.get(id)!)).toBe(Math.sign(prior(id)));
+    expect(buildDeck({ ...opts, model: false, hearing: steep })).toEqual(buildDeck({ ...opts, model: false }));
   });
 });

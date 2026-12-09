@@ -23,7 +23,9 @@ function historyAt(id: string): SessionLog[] {
     st.sets.flatMap((set) => set.flatMap((answer) => Array.from({ length: 12 }, (_, k) => trial({ at: k, options: set, answer, picked: answer, voice: voices[k % 2]! })))));
   return [log(trials.length ? trials : [trial({})])];
 }
-const strip = <T extends { hearing?: unknown; step: { sets: string[][] } }>(p: T) => ({ ...p, hearing: undefined, step: { ...p.step, sets: undefined } });
+const strip = <T extends { hearing?: unknown; step: { sets: string[][] } }>(p: T) => ({ ...p, hearing: undefined, hearingModel: undefined, step: { ...p.step, sets: undefined } });
+/** The plan also hands the audiogram's model to the deck's learner model (a prior, session/deck); set it aside here. */
+const bare = <T,>(p: T) => ({ ...p, hearingModel: undefined });
 
 describe('todayPlan with an audiogram', () => {
   it('changes nothing without an audiogram, on the first session, with a CI, or when the step’s sets hardly differ', () => {
@@ -31,10 +33,19 @@ describe('todayPlan with an audiogram', () => {
     const plain = todayPlan({ band: 3, minutes: 10 }, hist, NOW);
     expect(plain.hearing ?? null).toBeNull();
     for (const extra of [{ audiogram: null }, { audiogram: STEEP, device: 'ci-both' as const }, { audiogram: FLAT }]) {
-      expect(todayPlan({ band: 3, minutes: 10, ...extra }, hist, NOW)).toEqual(plain);
+      expect(bare(todayPlan({ band: 3, minutes: 10, ...extra }, hist, NOW))).toEqual(plain);
     }
     const first = todayPlan({ band: 3, minutes: 10, audiogram: STEEP }, [], NOW);
-    expect(first).toEqual(todayPlan({ band: 3, minutes: 10 }, [], NOW));
+    expect(bare(first)).toEqual(todayPlan({ band: 3, minutes: 10 }, [], NOW));
+  });
+
+  it('hands the deck the audiogram model only when there is a usable audiogram (none for a CI or no audiogram)', () => {
+    const hist = historyAt('aspirated');
+    expect(todayPlan({ band: 3, minutes: 10 }, hist, NOW).hearingModel).toBeUndefined();
+    expect(todayPlan({ band: 3, minutes: 10, audiogram: null }, hist, NOW).hearingModel).toBeUndefined();
+    expect(todayPlan({ band: 3, minutes: 10, audiogram: STEEP, device: 'ci-both' }, hist, NOW).hearingModel).toBeUndefined();
+    expect(todayPlan({ band: 3, minutes: 10, audiogram: FLAT }, hist, NOW).hearingModel?.sii).toBeGreaterThan(0);
+    expect(todayPlan({ band: 3, minutes: 10, audiogram: STEEP }, [], NOW).hearingModel).toBeDefined();
   });
 
   it('only reorders and repeats sets inside the same step; band, step, counts and copy stay', () => {

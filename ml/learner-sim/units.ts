@@ -2,8 +2,10 @@
  * Context B: the listening unit L4 (낱말). Runs the app's unit deck, retest, scoring, logging and progress code; only
  * the learner's answers come from the simulated truth (docs/03-ml/learner-model.md §3).
  */
+import { hearingPrior, soundDifficulty } from '../../apps/web/src/hearing/audibility';
 import { itemsFor, type StepId, type WordItem } from '../../apps/web/src/listen/bank';
-import { buildDeck, deckSeed, playable, requeue, type Card } from '../../apps/web/src/listen/deck';
+import { pickDistractors } from '../../apps/web/src/listen/words';
+import { buildDeck, dealDeck, deckSeed, playable, requeue, wordHearingPrior, type Card, type UnitTune } from '../../apps/web/src/listen/deck';
 import { fitUnits, predict, unitKeys } from '../../apps/web/src/listen/learner';
 import { score, trialsFor } from '../../apps/web/src/listen/log';
 import type { SessionLog, TrialLog } from '../../apps/web/src/state/practice';
@@ -21,6 +23,37 @@ const TOTALS = { w1: playable('L4', 'w1', everyone).length, w2: playable('L4', '
 
 export type UnitLearner = { id: number; seed: number; a: number; eta: number; tau: number; voice: Record<string, number> };
 
+/**
+ * The hearing check's audiogram for a unit learner (§9.5), from its own stream: flat 25–55 dB HL, then one of a flat,
+ * a sloping (high-frequency) or a rising (low-frequency) shape, with a little jitter.
+ */
+export function unitAudiogram(seed: number) {
+  const r = rand(hash(`audiogram:${seed}`));
+  const flat = 25 + 30 * r.u();
+  const u = r.u();
+  const k = 0.4 + 0.6 * r.u();
+  const hi: Record<number, number> = { 1000: 5, 2000: 15, 3000: 25, 4000: 35, 6000: 40, 8000: 45 };
+  const lo: Record<number, number> = { 250: 40, 500: 30, 1000: 15 };
+  return [250, 500, 1000, 2000, 3000, 4000, 6000, 8000].map((hz) => {
+    const extra = u < 0.5 ? k * (hi[hz] ?? 0) : u < 0.75 ? k * (lo[hz] ?? 0) : 0;
+    const db = Math.round(Math.min(110, Math.max(0, flat + extra + r.normal(5))));
+    return { hz, left: db, right: db };
+  });
+}
+/** The truth's audibility term (§9.5): per word, centred within its step, 1 logit per unit of difficulty, uncapped. */
+function unitAudTruth(audiogram: ReturnType<typeof unitAudiogram>): Map<string, number> {
+  const m = soundDifficulty({ audiogram });
+  const out = new Map<string, number>();
+  if (!m) return out;
+  for (const step of ['w1', 'w2', 'w3'] as const) {
+    const words = itemsFor('L4', step) as WordItem[];
+    const sets = words.map((it) => [it.word, ...pickDistractors(it, 3)]);
+    const hp = hearingPrior(m, sets, { scale: 1, cap: Infinity });
+    words.forEach((it, i) => out.set(it.id, hp(it.word, sets[i]!)));
+  }
+  return out;
+}
+
 export function makeUnitLearner(world: number, id: number): UnitLearner {
   const seed = hash(`unit-learner:${world}:${id}`);
   const r = rand(seed);
@@ -32,11 +65,11 @@ export function makeUnitLearner(world: number, id: number): UnitLearner {
   return { id, seed, a, eta, tau, voice };
 }
 
-type State = { a: number; step: Map<string, number>; item: Map<string, number> };
+type State = { a: number; step: Map<string, number>; item: Map<string, number>; aud?: Map<string, number> };
 
 function truth(world: number, L: UnitLearner, st: State, it: WordItem, voice: string, k: number, retest: boolean) {
   const d = (D[it.step] ?? 0) + hnorm(world, `word:${it.id}`, 0.5) + hnorm(L.seed, `word:${it.id}`, 0.4) + hnorm(L.seed, `topic:${it.topic}`, 0.3);
-  const z = st.a + (st.step.get(it.step) ?? 0) + (st.item.get(it.id) ?? 0) - d + (L.voice[voice] ?? 0) + (retest ? 0.4 : 0);
+  const z = st.a + (st.step.get(it.step) ?? 0) + (st.item.get(it.id) ?? 0) - d + (L.voice[voice] ?? 0) + (retest ? 0.4 : 0) + (st.aud?.get(it.id) ?? 0);
   const sig = sigmoid(z);
   return { p: 1 / k + (1 - 1 / k) * sig, sig };
 }
@@ -48,12 +81,27 @@ function stepTruth(world: number, L: UnitLearner, st: State, step: StepId): numb
   return ps.reduce((x, y) => x + y, 0) / ps.length;
 }
 
-export type UnitOpts = { world: number; regime: Regime; model: boolean; sessions?: number; checkDeterminism?: boolean; timing?: number[] };
+export type UnitOpts = {
+  world: number;
+  regime: Regime;
+  model: boolean;
+  /** exploration only: choose by the learner's true P instead of the model's (an upper bound for any predictor) */
+  oracle?: boolean;
+  unitTune?: Partial<UnitTune>;
+  /** the hearing check (§9.5): an audiogram in the profile, a truth that partly follows it; `noPrior` ignores it */
+  audiogram?: boolean;
+  noPrior?: boolean;
+  sessions?: number;
+  checkDeterminism?: boolean;
+  timing?: number[];
+};
 
 export function runUnits(L: UnitLearner, o: UnitOpts): Run {
   const r = rand(hash(`answers:${L.seed}`));
   const gaps = rand(hash(`gaps:${L.seed}`));
-  const st: State = { a: L.a, step: new Map(), item: new Map() };
+  const audiogram = o.audiogram ? unitAudiogram(L.seed) : null;
+  const hearing = audiogram ? soundDifficulty({ audiogram }) : null;
+  const st: State = { a: L.a, step: new Map(), item: new Map(), ...(audiogram ? { aud: unitAudTruth(audiogram) } : {}) };
   const sessions: SessionLog[] = [];
   const stats: SessionStat[] = [];
   const preds: Run['preds'] = { model: [], base: [], ewma: [] };
@@ -66,18 +114,28 @@ export function runUnits(L: UnitLearner, o: UnitOpts): Run {
   for (let si = 0; si < n; si++) {
     const step = suggestedStep('L4', unitProgress(sessions, 'L4', TOTALS));
     const seed = deckSeed('L4', step, now);
-    const args = { unit: 'L4' as const, step, seed, voicesOf: everyone, history: itemHistory(sessions, 'L4'), log: sessions, model: o.model };
+    const args = {
+      unit: 'L4' as const, step, seed, voicesOf: everyone, history: itemHistory(sessions, 'L4'), log: sessions, model: o.model, tune: o.unitTune,
+      hearing, ...(o.noPrior ? { prior: () => 0 } : {}),
+    };
     const t0 = performance.now();
-    let deck: Card[] = buildDeck(args);
+    const deal = () => {
+      if (!o.oracle) return buildDeck(args);
+      const pool = playable('L4', step, everyone);
+      const p = new Map(pool.map((it) => [it.id, PRACTICE_VOICES.reduce((a, v) => a + truth(o.world, L, st, it as WordItem, v, 4, false).p, 0) / PRACTICE_VOICES.length]));
+      return dealDeck(args, pool, p);
+    };
+    let deck: Card[] = deal();
     o.timing?.push(performance.now() - t0);
-    if (o.checkDeterminism && JSON.stringify(buildDeck(args)) !== JSON.stringify(deck)) deterministic = false;
+    if (o.checkDeterminism && JSON.stringify(deal()) !== JSON.stringify(deck)) deterministic = false;
 
-    const l = fitUnits(sessions);
-    const prior = sessions.flatMap((s) => s.trials).filter((t) => !t.retest);
-    const base = (prior.filter((t) => t.correct).length + 1) / (prior.length + 2);
-    const mine = prior.filter((t) => t.contrast.startsWith(`${step}-`));
+    const prior = o.noPrior ? undefined : wordHearingPrior(hearing, 'L4', step, () => true);
+    const l = fitUnits(sessions, prior);
+    const before = sessions.flatMap((s) => s.trials).filter((t) => !t.retest);
+    const base = (before.filter((t) => t.correct).length + 1) / (before.length + 2);
+    const mine = before.filter((t) => t.contrast.startsWith(`${step}-`));
     const stepRate = (mine.filter((t) => t.correct).length + 1) / (mine.length + 2);
-    const expected = new Map(deck.map((c) => [c.key, predict(l, unitKeys(unitTag('L4', step), c.item.id), 0.25)]));
+    const expected = new Map(deck.map((c) => [c.key, predict(l, unitKeys(unitTag('L4', step), c.item.id), 0.25, prior?.(c.item.id) ?? 0)]));
 
     const trials: TrialLog[] = [];
     for (let i = 0; i < deck.length; i++) {

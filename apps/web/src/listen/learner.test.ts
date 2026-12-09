@@ -240,6 +240,47 @@ describe('frustration guards', () => {
   });
 });
 
+describe('upkeep of familiar sounds (v2)', () => {
+  // ㅅ heard often, always in 사/자 and mostly from f1; the other sets of the step never
+  const trials: TrialLog[] = Array.from({ length: 24 }, (_, i) => ({
+    at: 1000 + i, contrast: 'x', options: ['사', '자'], answer: '사', picked: '사', correct: true, retest: false, hinted: false, ms: 900, voice: i % 6 === 0 ? 'm1' : 'f1',
+  }));
+  const history: SessionLog[] = [{ id: 's', unit: 's-j-ch', title: 't', focus: 'f', startedAt: 1000, endedAt: 2000, trials, effort: null }];
+  const sets = LADDER[1]!.sets.map((s) => [...s]);
+  const deal = (seed: number, o: { slots?: number; familiar?: string[]; tune?: Parameters<typeof coreChooser>[0]['tune'] } = {}) => {
+    const c = coreChooser({ sets, ladder: LADDER, history, familiar: o.familiar ?? ['s'], slots: o.slots, tune: o.tune });
+    const r = rng(seed);
+    let last = '';
+    return Array.from({ length: o.slots ?? 9 }, () => {
+      const x = c.next(last, r);
+      last = x.answer;
+      return x;
+    });
+  };
+  it('checks each familiar sound twice per session (keep 2), on spaced slots, and only when the deck says how many slots', () => {
+    const picks = deal(1, { slots: 9 });
+    const checks = picks.map((x, i) => [x, i] as const).filter(([x]) => x.check);
+    expect(checks.map(([, i]) => i)).toEqual([2, 6]); // spread over nine
+    for (const [x] of checks) expect(['사', '소', '시']).toContain(x.answer); // ㅅ items
+    expect(deal(1).some((x) => x.check)).toBe(false); // no slots: no schedule, as in v1
+    expect(deal(1, { slots: 9, tune: { keep: 1 } }).map((x, i) => (x.check ? i : -1)).filter((i) => i >= 0)).toEqual([4]);
+    expect(deal(1, { slots: 9, familiar: ['s', 'j', 'ch'] }).filter((x) => x.check)).toHaveLength(4); // at most half
+  });
+  it('checks on the items and talkers of that sound heard least', () => {
+    let fresh = 0;
+    for (let seed = 0; seed < 40; seed++) {
+      const x = deal(seed, { slots: 9, tune: { keep: 1 } }).find((y) => y.check)!;
+      if (x.set.length > 2) fresh++; // 사/자 is the only set ㅅ was heard in
+      expect(x.voices?.slice(0, 2).sort()).toEqual(['f2', 'm2']); // never heard in f2 or m2, then m1, then f1
+      expect(x.voices?.at(-1)).toBe('f1');
+    }
+    expect(fresh).toBeGreaterThan(30);
+  });
+  it('keep 0 is the v1 chooser (no upkeep)', () => {
+    expect(deal(1, { slots: 9, tune: { keep: 0 } }).some((x) => x.check)).toBe(false);
+  });
+});
+
 describe('size and speed', () => {
   const long = (() => {
     const { log } = simulate(11, 40);

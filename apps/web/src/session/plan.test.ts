@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SessionLog, TrialLog } from '../state/practice';
 import { LADDER, NOISE_START_DB, snrTrack, todayPlan } from './plan';
-import { buildDeck, deckSeed, voicesFor } from './deck';
+import { buildDeck, deckSeed, ladderHearingPrior, voicesFor } from './deck';
 
 const NOW = new Date(2026, 11, 9, 10).getTime();
 const trial = (o: Partial<TrialLog>): TrialLog => ({
@@ -139,8 +139,33 @@ describe('learner model in the core (listen/learner)', () => {
     };
     expect(share(true)).toBeGreaterThan(share(false));
   });
-  it('off by default until the simulation says otherwise, and the old deck is unchanged when off', () => {
-    expect(buildDeck(plan, [known], 77)).toEqual(buildDeck(plan, [known], 77, { model: false }));
-    expect(buildDeck(plan, [known], 77).some((d) => d.p !== undefined)).toBe(false);
+  it('checks a familiar sound again on an upkeep card, in a talker it was heard in less', () => {
+    const deck = buildDeck(plan, [known], 77, { model: true });
+    const core = deck.filter((d) => d.seg === 'core');
+    // ㅏ and ㅣ were heard only from f1 and m1: their upkeep cards come from the other talkers when recorded
+    const checks = core.filter((d) => ['아', '이', '사', '시', '가'].includes(d.answer) && d.voice !== 'f1' && d.voice !== 'm1');
+    expect(checks.length).toBeGreaterThanOrEqual(1);
+  });
+  it('the audiogram prior is ladder-wide, bounded, and absent without an audiogram (then the model deck is unchanged)', () => {
+    expect(ladderHearingPrior(undefined)).toBeUndefined();
+    expect(buildDeck(plan, [known], 77, { model: true })).toEqual(buildDeck(plan, [known], 77, { model: true, prior: () => 0 }));
+    const GRID = [250, 500, 1000, 2000, 3000, 4000, 6000, 8000];
+    const steep = GRID.map((hz, i) => ({ hz, left: [20, 20, 30, 55, 70, 80, 85, 90][i], right: [20, 20, 30, 55, 70, 80, 85, 90][i] }));
+    const withEar = todayPlan({ band: 2, minutes: 10, audiogram: steep }, [known]);
+    const prior = ladderHearingPrior(withEar.hearingModel)!;
+    const at = (id: string) => LADDER.find((s) => s.id === id)!.sets.flatMap((set) => set.map((a) => prior(a, set)));
+    const all = LADDER.flatMap((s) => at(s.id));
+    for (const v of all) expect(Math.abs(v)).toBeLessThanOrEqual(1);
+    // a steep high-frequency loss: ㅅ·ㅈ·ㅊ start harder than the big vowels
+    const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+    expect(mean(at('s-j-ch'))).toBeLessThan(mean(at('vowels')) - 0.3);
+    expect(prior('가', ['가', '나', '다', '라', '마'])).toBe(0); // not a ladder set
+  });
+  // v1 shipped off; the v2 chooser passed every pre-registered gate on the confirmation seed (learner-model.md §10),
+  // so the core deck now uses the model unless told not to, and model: false still gives the old rule's deck
+  it('on by default since the v2 confirmation, and the old deck is unchanged when switched off', () => {
+    expect(buildDeck(plan, [known], 77)).toEqual(buildDeck(plan, [known], 77, { model: true }));
+    expect(buildDeck(plan, [known], 77).some((d) => d.p !== undefined)).toBe(true);
+    expect(buildDeck(plan, [known], 77, { model: false }).some((d) => d.p !== undefined)).toBe(false);
   });
 });

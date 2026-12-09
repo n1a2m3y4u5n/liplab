@@ -1,5 +1,6 @@
 import { hasClip, voicesFor, type ClipVoice as Voice } from '../audio/clips';
-import { coreChooser, LEARNER_DEFAULT, type CoreTune, type ItemPrior } from '../listen/learner';
+import { hearingPrior, type HearingModel } from '../hearing/audibility';
+import { coreChooser, familyIn, LEARNER_DEFAULT, type CoreTune, type ItemPrior } from '../listen/learner';
 import type { SessionLog } from '../state/practice';
 import { LADDER, type Plan, type PlanItem, type Segment } from './plan';
 
@@ -20,9 +21,23 @@ function rng(seed: number) {
 
 /**
  * `model`: choose the core items with the learner model (listen/learner) instead of at random (default
- * `LEARNER_DEFAULT.core`); `prior`: the model's per-item hook; `tune`: the simulator's ablations only.
+ * `LEARNER_DEFAULT.core`); `prior`: the model's per-item hook (default: the plan's audiogram, `ladderHearingPrior`);
+ * `tune`: the simulator's ablations only.
  */
 export type DeckOpts = { model?: boolean; prior?: ItemPrior; tune?: Partial<CoreTune> };
+
+/**
+ * The audiogram as the learner model's starting prior: which ladder items are harder or easier to tell apart by ear
+ * for this listener than the ladder's average (hearing/audibility `hearingPrior`, ±1 logit at most). Centred on the
+ * whole ladder, so it never says how good the learner is overall (that comes from their own answers); it does say
+ * that, for a high-frequency loss, ㅅ·ㅈ·ㅊ will start harder than the vowels. Option sets outside the ladder get 0.
+ * Undefined without a model (no audiogram, a cochlear implant, too few points), and then nothing changes.
+ */
+export function ladderHearingPrior(m: HearingModel | null | undefined): ItemPrior | undefined {
+  if (!m) return undefined;
+  const hp = hearingPrior(m, LADDER.flatMap((s) => s.sets));
+  return (answer, options) => (familyIn(LADDER, options) === 'other' ? 0 : hp(answer, options));
+}
 
 /**
  * What the history implies for the day (step, due review pairs, noise) already lives in `plan`. With the learner model
@@ -32,12 +47,16 @@ export function buildDeck(plan: Plan, history: SessionLog[], seed: number, o: De
   const r = rng(seed);
   const pick = <T,>(xs: readonly T[]) => xs[Math.floor(r() * xs.length)]!;
   const step = plan.step;
-  const model = (o.model ?? LEARNER_DEFAULT.core) ? coreChooser({ sets: step.sets, ladder: LADDER, history, familiar: plan.familiar, snr: plan.noise?.start, prior: o.prior, tune: o.tune }) : null;
   // warm-up and close use the easiest material: the previous step, or this step's two-option sets
   const easySets = plan.stepIndex > 0 ? LADDER[plan.stepIndex - 1]!.sets : step.sets.filter((s) => s.length === 2);
   const easy = easySets.length ? easySets : step.sets;
   // due FSRS pairs (plan.reviewPairs), most urgent first; only pairs both of whose syllables were recorded
   const reviewSets = plan.reviewPairs.filter(([a, b]) => hasClip(a) && hasClip(b)).slice(0, 4).map((p) => [...p]);
+  // review slots without a recorded pair fall back to the core, so they are the chooser's too
+  const slots = plan.counts.core + (reviewSets.length ? 0 : plan.counts.review);
+  const model = (o.model ?? LEARNER_DEFAULT.core)
+    ? coreChooser({ sets: step.sets, ladder: LADDER, history, familiar: plan.familiar, slots, snr: plan.noise?.start, prior: o.prior ?? ladderHearingPrior(plan.hearingModel), tune: o.tune })
+    : null;
   const voiceUse = new Map<Voice, number>();
 
   const out: PlanItem[] = [];
@@ -48,9 +67,11 @@ export function buildDeck(plan: Plan, history: SessionLog[], seed: number, o: De
     let answer = chosen?.answer ?? pick(set);
     if (answer === last && set.length > 1) answer = set[(set.indexOf(answer) + 1) % set.length]!;
     last = answer;
-    // rotate talkers so mastery sees at least two voices; only voices that recorded this syllable
+    // rotate talkers so mastery sees at least two voices; only voices that recorded this syllable. An upkeep card
+    // (the model checking a familiar sound) takes the talker that sound was heard in least, when it recorded it.
     const vs = voicesFor(answer);
-    const voice = [...vs].sort((a, b) => (voiceUse.get(a) ?? 0) - (voiceUse.get(b) ?? 0))[0] ?? 'f1';
+    const held = chosen?.check && answer === chosen.answer ? chosen.voices?.find((v) => vs.includes(v as Voice)) : undefined;
+    const voice = (held as Voice | undefined) ?? [...vs].sort((a, b) => (voiceUse.get(a) ?? 0) - (voiceUse.get(b) ?? 0))[0] ?? 'f1';
     voiceUse.set(voice, (voiceUse.get(voice) ?? 0) + 1);
     const options = [...set].sort(() => r() - 0.5);
     out.push({ key: `t${out.length}`, answer, options, voice, seg, contrast, noisy: !!plan.noise && (seg === 'core' || seg === 'review'), ...(chosen?.p !== undefined ? { p: chosen.p } : {}) });

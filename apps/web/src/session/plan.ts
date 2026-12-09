@@ -1,7 +1,7 @@
 import { State, initialSnr, snrSessionStart, snrThreshold, weightedSnr, type SnrState } from '@liplab/engine';
 import { josa, ro } from '../lib/josa';
 import { dueReview } from './review';
-import { contrastKeys, emphasisFor, hearingNote, soundDifficulty } from '../hearing/audibility';
+import { contrastKeys, emphasisFor, hearingNote, soundDifficulty, type HearingModel } from '../hearing/audibility';
 import type { Band, Profile } from '../state/profile';
 import { listeningOnly, phonemeMastery, targetPhoneme, type SessionLog, type Voice } from '../state/practice';
 
@@ -109,6 +109,12 @@ export type Plan = {
   familiar?: string[];
   /** what the audiogram changed in today's step (hearing/audibility), or null: nothing changed */
   hearing?: HearingPlan | null;
+  /**
+   * The audiogram's sound-audibility model (hearing/audibility `soundDifficulty`), present only when the profile has a
+   * usable audiogram. The deck's learner model reads it as a starting prior for which of a step's items are harder for
+   * this listener (session/deck). It never changes the step, the counts or anything the plan says.
+   */
+  hearingModel?: HearingModel;
 };
 
 /**
@@ -120,11 +126,10 @@ export type Plan = {
  */
 export type HearingPlan = { emphasis: string[]; note: string };
 
-function withHearing(step: Step, stepIndex: number, first: boolean, p: Partial<Pick<Profile, 'audiogram' | 'device'>>): { step: Step; hearing: HearingPlan | null } {
-  if (first || stepIndex === 0 || !p.audiogram) return { step, hearing: null };
-  const m = soundDifficulty(p);
-  const e = m && emphasisFor(m, step.sets);
-  if (!m || !e) return { step, hearing: null };
+function withHearing(step: Step, stepIndex: number, first: boolean, m: HearingModel | null): { step: Step; hearing: HearingPlan | null } {
+  if (first || stepIndex === 0 || !m) return { step, hearing: null };
+  const e = emphasisFor(m, step.sets);
+  if (!e) return { step, hearing: null };
   const order = step.sets.map((set, i) => ({ set, d: e.scores[i]! })).sort((a, b) => b.d - a.d).map((x) => x.set);
   const keys = (contrastKeys(e.set)?.keys ?? []).filter((k): k is string => !!k);
   const note = hearingNote(m, 'emphasis', keys);
@@ -179,7 +184,9 @@ export function todayPlan(
         where: `말소리처럼 고르게 깔리는 ‘쉬’ 소리를 섞어 들어요. 처음엔 말소리가 훨씬 크고, 맞히면 잡음을 조금씩 키워요.`,
       }
     : base;
-  const { step, hearing } = withHearing(quiet, stepIndex, first, p);
+  // null without an audiogram, with too few points, or with a cochlear implant (hearing/audibility)
+  const ear = p.audiogram ? soundDifficulty(p) : null;
+  const { step, hearing } = withHearing(quiet, stepIndex, first, ear);
   const minutes = first ? 5 : p.minutes;
   const items = ITEMS_PER_MINUTES[minutes] ?? 12;
   const due = first ? [] : dueReview(sessions, now);
@@ -197,5 +204,5 @@ export function todayPlan(
         : '이 단계의 소리가 아직 ‘익숙해짐’ 전이에요. 다른 목소리로도 들어 봐요.';
   const reviewPairs = due.map((c) => c.pair);
   const familiar = [...stepIds(stepIndex)].filter((id) => mastery[id]?.state === 'familiar');
-  return { listening: band !== 0, first, step, stepIndex, minutes, counts, items, why, confusion: top, reviewPairs, noise, familiar, hearing };
+  return { listening: band !== 0, first, step, stepIndex, minutes, counts, items, why, confusion: top, reviewPairs, noise, familiar, hearing, ...(ear ? { hearingModel: ear } : {}) };
 }

@@ -1,0 +1,72 @@
+A R1 done (240.1 s)
+A R1 hearing check done (364.0 s)
+A R2 done (612.6 s)
+A R2 hearing check done (750.1 s)
+B R1 done (790.6 s)
+B R1 hearing check done (847.8 s)
+B R2 done (882.1 s)
+B R2 hearing check done (937.8 s)
+
+== A R1 (n=2000, seed 2, design v2) ==
+ITF mean  H 214.7  M 200.0  diff -14.7 [-19.1, -10.1]   median H 156.0 M 156.0   reached H 86.5% M 87.3%
+F50       H 0.5%  M 0.4%  diff -0.1% [-0.1%, -0.0%]
+E95       H 19.0%  M 16.7%  diff -2.4% [-2.7%, -2.0%]
+in band   H 37.7%  M 39.9%   session acc H 85.1% M 84.6%
+R3 runs   H 6.7%  M 6.6%  diff -0.0% [-0.3%, 0.2%]
+FF        H 9.1%  M 8.4%  diff -0.8% [-2.0%, 0.5%]   matched (n 1669) -0.1% [-1.2%, 0.9%]   steps H 1.27 M 1.49
+ablation F (no P): ITF 202.8  F−H -11.9 [-16.4, -7.3]  M−F -2.8 [-6.8, 1.4]  E95 M−F -1.1% [-1.5%, -0.8%]  R3 F 7.5% (M−F -0.9% [-1.2%, -0.7%])  FF F 8.7% (F−H -0.5% [-1.7%, 0.8%])
+v1 chooser: ITF 186.8  V1−H -27.9 [-32.7, -23.2]  M−V1 13.2 [9.2, 17.1]  FF V1 10.0% (V1−H 0.8% [-0.5%, 2.1%], M−V1 -1.6% [-2.8%, -0.4%])  R3 V1−H 0.3% [0.0%, 0.6%]  reached V1 90.3%
+cold start (sessions 1–2) on M: n 60396  LL 0.508  ECE 0.027  slope 0.59
+pred on M: model LL 0.413 ECE 0.023 slope 0.88 | base LL 0.430 ECE 0.029 | ewma LL 0.564 ECE 0.067
+pred on H: model LL 0.400 ECE 0.021 slope 0.91 | base LL 0.418 | ewma LL 0.548
+
+== A R2 (n=2000, seed 2, design v2) ==
+ITF mean  H 254.2  M 245.3  diff -8.9 [-13.9, -4.0]   median H 204.0 M 192.0   reached H 77.1% M 78.6%
+F50       H 0.7%  M 0.5%  diff -0.1% [-0.2%, -0.0%]
+E95       H 17.0%  M 14.8%  diff -2.2% [-2.5%, -1.8%]
+in band   H 39.9%  M 42.9%   session acc H 83.7% M 83.2%
+R3 runs   H 8.3%  M 8.0%  diff -0.3% [-0.6%, -0.1%]
+FF        H 11.7%  M 12.6%  diff 0.9% [-0.8%, 2.4%]   matched (n 1467) 0.7% [-0.7%, 2.1%]   steps H 1.02 M 1.17
+ablation F (no P): ITF 248.2  F−H -6.0 [-10.9, -1.1]  M−F -2.9 [-7.2, 1.5]  E95 M−F -0.9% [-1.2%, -0.6%]  R3 F 9.3% (M−F -1.3% [-1.6%, -1.0%])  FF F 11.3% (F−H -0.4% [-2.1%, 1.2%])
+v1 chooser: ITF 228.9  V1−H -25.3 [-30.3, -20.2]  M−V1 16.4 [12.1, 20.8]  FF V1 14.5% (V1−H 2.7% [1.1%, 4.4%], M−V1 -1.9% [-3.4%, -0.4%])  R3 V1−H 0.1% [-0.2%, 0.4%]  reached V1 82.8%
+cold start (sessions 1–2) on M: n 60396  LL 0.519  ECE 0.031  slope 0.62
+pred on M: model LL 0.431 ECE 0.019 slope 0.93 | base LL 0.450 ECE 0.027 | ewma LL 0.572 ECE 0.061
+pred on H: model LL 0.418 ECE 0.018 slope 0.96 | base LL 0.438 | ewma LL 0.554
+
+== B R1 (n=2000, seed 2, design v2) ==
+ITF mean  H 51.2  M 48.0  diff -3.2 [-4.9, -1.6]   median H 36.0 M 36.0   reached H 98.7% M 99.2%
+F50       H 4.4%  M 4.0%  diff -0.4% [-0.7%, -0.2%]
+E95       H 6.2%  M 6.5%  diff 0.3% [-0.0%, 0.5%]
+in band   H 41.2%  M 41.8%   session acc H 74.5% M 75.1%
+R3 runs   H 15.3%  M 14.1%  diff -1.2% [-1.6%, -0.8%]
+FF        H 80.0%  M 80.9%  diff 0.9% [0.1%, 1.7%]   matched (n 1962) 0.8% [0.0%, 1.7%]   steps H 2.55 M 2.58
+cold start (sessions 1–2) on M: n 48000  LL 0.623  ECE 0.052  slope 0.41
+pred on M: model LL 0.551 ECE 0.034 slope 0.79 | base LL 0.555 ECE 0.040 | ewma LL 0.575 ECE 0.076
+pred on H: model LL 0.555 ECE 0.034 slope 0.83 | base LL 0.560 | ewma LL 0.579
+
+== B R2 (n=2000, seed 2, design v2) ==
+ITF mean  H 56.5  M 53.3  diff -3.3 [-5.2, -1.4]   median H 36.0 M 36.0   reached H 97.5% M 98.8%
+F50       H 5.8%  M 5.1%  diff -0.7% [-1.0%, -0.4%]
+E95       H 5.2%  M 5.7%  diff 0.5% [0.2%, 0.7%]
+in band   H 39.3%  M 40.0%   session acc H 72.6% M 73.4%
+R3 runs   H 17.7%  M 16.4%  diff -1.3% [-1.7%, -0.9%]
+FF        H 84.8%  M 84.9%  diff 0.1% [-0.5%, 0.7%]   matched (n 1936) -0.1% [-0.7%, 0.5%]   steps H 2.42 M 2.48
+cold start (sessions 1–2) on M: n 48000  LL 0.626  ECE 0.052  slope 0.41
+pred on M: model LL 0.567 ECE 0.030 slope 0.81 | base LL 0.571 ECE 0.036 | ewma LL 0.590 ECE 0.069
+pred on H: model LL 0.573 ECE 0.029 slope 0.83 | base LL 0.577 | ewma LL 0.595
+
+hearing check A R1 (n=1000, reported only): ITF H 212.4 prior 199.2 no prior 201.6 | prior−no prior -2.4 [-7.5, 2.8]  prior−H -13.2 [-19.5, -6.9] | FF prior−no prior 1.2% [-0.6%, 3.1%] prior−H 0.1% [-1.8%, 2.1%] | R3 prior−no prior -0.0% [-0.4%, 0.3%]
+  prediction: LL prior 0.414 vs 0.415; cold (sessions 1–2) 0.507 vs 0.506; ECE 0.023 vs 0.023
+
+hearing check A R2 (n=1000, reported only): ITF H 255.1 prior 243.0 no prior 244.3 | prior−no prior -1.3 [-7.6, 5.1]  prior−H -12.2 [-19.4, -5.4] | FF prior−no prior 0.0% [-2.1%, 2.1%] prior−H 0.0% [-2.3%, 2.3%] | R3 prior−no prior 0.1% [-0.3%, 0.5%]
+  prediction: LL prior 0.433 vs 0.434; cold (sessions 1–2) 0.519 vs 0.517; ECE 0.019 vs 0.019
+
+hearing check B R1 (n=1000, reported only): ITF H 49.3 prior 46.4 no prior 48.2 | prior−no prior -1.8 [-3.8, 0.2]  prior−H -2.9 [-5.2, -0.4] | FF prior−no prior 1.1% [0.1%, 2.2%] prior−H 1.4% [0.3%, 2.5%] | R3 prior−no prior -0.5% [-1.0%, 0.0%]
+  prediction: LL prior 0.546 vs 0.549; cold (sessions 1–2) 0.618 vs 0.617; ECE 0.035 vs 0.034
+
+hearing check B R2 (n=1000, reported only): ITF H 54.8 prior 51.7 no prior 53.1 | prior−no prior -1.3 [-3.8, 1.2]  prior−H -3.0 [-5.8, -0.2] | FF prior−no prior 0.5% [-0.3%, 1.2%] prior−H -0.2% [-1.0%, 0.6%] | R3 prior−no prior -0.5% [-1.1%, 0.0%]
+  prediction: LL prior 0.562 vs 0.564; cold (sessions 1–2) 0.621 vs 0.621; ECE 0.030 vs 0.030
+
+speed (1,000 sessions; core 14204 trials, units 16350): core H 0.02 ms, M 1.88 ms (p95 2.98); units H 0.03 ms, M 1.74 ms (p95 2.76); same twice true
+decision: {"A":{"checks":{"primary":true,"F50":true,"FF":true,"ECE":true,"R2":true,"speed":true,"determinism":true,"R3":true},"ship":true},"B":{"checks":{"primaryNonInferior":true,"secondaryR3":true,"F50":true,"FF":true,"ECE":true,"R2":true,"speed":true,"determinism":true,"E95":true},"ship":true}}
+wrote D:\work\liplab-next\ml\learner-sim\results\seed2-v2-n2000.json in 938.1 s

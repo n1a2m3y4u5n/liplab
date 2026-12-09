@@ -129,9 +129,11 @@ test('L5 구·문장: sentences scored by keyword, the said sentence shown with 
   });
   expect(answers).toBe(11);
   await expect(page.getByRole('heading', { level: 1, name: '연습을 마쳤어요' })).toBeVisible();
-  await expect(page.getByText(/핵심어 \d+개 중 \d+개를 들었어요/)).toBeVisible();
+  await expect(page.getByText(/처음 들은 \d+문제 중 \d+개를 맞혔어요/)).toBeVisible();
 
   const [s] = await savedSessions(page);
+  // the learner model picks the sentences: the keyword tally shows only when a picked sentence had 2+ keywords
+  if (s!.trials.length > answers) await expect(page.getByText(/핵심어 \d+개 중 \d+개를 들었어요/)).toBeVisible();
   expect(s!.unit).toBe('l5:sentence');
   checkTrials(s!.trials);
   // one trial per keyword: more trials than items when some sentences have two keywords
