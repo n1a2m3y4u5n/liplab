@@ -7,6 +7,7 @@
 - [0018](../decisions/0018-learning-tracks.md): 학습 종류 넷 × 단계
 - [0020](../decisions/0020-simple-full-screens.md): 심플·꽉 참, 작은 설명 금지
 - [0021](../decisions/0021-local-only-transcription.md)
+- [0022](../decisions/0022-design-language-v4.md): 이 문서를 디자인 언어로 삼는다
 
 v3 문서(보라 히어로 카드, 파스텔 3D 이모지, 마스코트)는 이 문서로 대체한다.
 
