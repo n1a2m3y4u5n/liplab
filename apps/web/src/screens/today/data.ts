@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { familiarPairs, pairMastery, stepPairs } from '../../learn/pairs';
 import { TRACK_IDS, useLearn, type Item, type Learn, type TrackId } from '../../learn/tracks';
-import { reviewCards } from '../../session/review';
-import { thisWeek, usePractice, type SessionLog } from '../../state/practice';
+import { nextReview, type NextReview } from '../../session/review';
+import { thisWeek, usePractice } from '../../state/practice';
 import { useProfile } from '../../state/profile';
 import { lipsNow } from './live';
 
@@ -58,23 +58,8 @@ export function useConcept() {
   };
 }
 
-const DAY = 86_400_000;
-const dayStart = (t: number) => new Date(t).setHours(0, 0, 0, 0);
-
-/**
- * 다음에 다시 나올 짝(학습과학 3차 채점: '잊을 때쯤 다시 나온다'를 오늘 화면에서도). 가장 가까운 날에 다시 나올 짝들과
- * 그날의 이름('내일', '모레', 'n일 뒤'). 마침 화면의 예보 한 줄과 같은 계산(session/review reviewCards). 없으면 null.
- */
-export type NextReview = { when: string; gap: number; n: number; pair: [string, string] };
-export function nextReview(sessions: SessionLog[], now: number): NextReview | null {
-  const later = reviewCards(sessions).filter((c) => c.card.due > now).sort((a, b) => a.card.due - b.card.due);
-  if (!later.length) return null;
-  const day = dayStart(later[0]!.card.due);
-  const same = later.filter((c) => dayStart(c.card.due) === day);
-  const gap = Math.round((day - dayStart(now)) / DAY);
-  const when = gap <= 0 ? '오늘 조금 뒤' : gap === 1 ? '내일' : gap === 2 ? '모레' : `${gap}일 뒤`;
-  return { when, gap, n: same.length, pair: same[0]!.pair };
-}
+/** 다음에 다시 나올 짝: 마침 화면과 같은 계산(session/review) */
+export { nextReview, type NextReview };
 
 function tracksNow(learn: Learn, met: boolean): Record<TrackId, TrackNow> {
   const { plan, recommended } = learn;

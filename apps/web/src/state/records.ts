@@ -1,7 +1,7 @@
 import { MIN_N, MIN_TALKERS, THRESHOLD } from '@liplab/engine';
 import { PHONEMES } from '../data/phonemes';
 import { addDays, daysBetween, mondayOf, startOfDay } from '../lib/dates';
-import { LADDER, snrTrack, type Plan, type Step } from '../session/plan';
+import { LADDER, masteryIn, snrTrack, stepMastery, type Plan, type Step } from '../session/plan';
 import {
   contrastPoint, listeningOnly, phonemeMastery, summarize, targetPhoneme, trackOf,
   type Effort, type SessionLog, type Summary, type Track, type TrialLog, type Voice,
@@ -430,9 +430,12 @@ export type StepStat = {
  * where the learner's start point entered the ladder (todayPlan for the same band with no history).
  */
 export function ladderStats(sessions: SessionLog[], plan: Pick<Plan, 'stepIndex'>, entry: number): StepStat[] {
-  const m = phonemeMastery(sessions);
+  // 익숙해짐은 소리 + 수업 단위로 센다(session/plan stepMastery, 연습 화면·마침 화면과 같은 규칙).
+  // 소리 하나로 세면 다른 수업에서 익힌 ㅅ가 이 수업에서도 익숙한 것으로 잡혀 학습 탭 숫자가 앞서 나갔다.
+  const sm = stepMastery(sessions);
   return LADDER.map((step, index) => {
     const ids = stepPhonemes(step);
+    const m = masteryIn(step.id, sm);
     const familiar = ids.filter((id) => m[id]?.state === 'familiar').length;
     const logs = sessions.filter((s) => s.unit === step.id);
     const sums = logs.map((s) => summarize(s));

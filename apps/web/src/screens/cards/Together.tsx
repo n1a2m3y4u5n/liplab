@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
 import { AnimatePresence, m as motion } from 'motion/react';
-import { ArrowClockwise, ArrowSquareOut, Check, PencilSimple, Plus, ShareNetwork, Trash } from '@phosphor-icons/react';
+import { ArrowClockwise, ArrowRight, Check, PencilSimple, Plus, ShareNetwork, Trash } from '@phosphor-icons/react';
 import { Button } from '../../components/ui/Button';
 import { Confirm } from '../../components/ui/Confirm';
 import { CopyField } from '../../components/ui/CopyField';
@@ -205,7 +205,7 @@ export function Together() {
                 </Button>
               )}
               <Link to={`/t/${t.token}`} className={css.open}>
-                받는 화면 열어 보기 <ArrowSquareOut size={18} aria-hidden />
+                받는 화면 열어 보기 <ArrowRight size={18} weight="bold" aria-hidden />{/* 앱 안 이동은 →, 밖으로 나가는 것만 ↗(결정 0022) */}
               </Link>
             </div>
           </section>

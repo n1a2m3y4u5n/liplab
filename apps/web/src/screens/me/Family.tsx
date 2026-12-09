@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
 import { m as motion } from 'motion/react';
-import { ArrowSquareOut, Plus, Trash } from '@phosphor-icons/react';
+import { ArrowRight, Plus, Trash } from '@phosphor-icons/react';
 import { Button } from '../../components/ui/Button';
 import { Confirm } from '../../components/ui/Confirm';
 import { CopyField } from '../../components/ui/CopyField';
@@ -74,7 +74,7 @@ export function Family() {
               <div className={css.latest}>
                 <p className={m.note}><b>{latest.who}</b>에게 보낼 링크예요</p>
                 <CopyField value={`${window.location.origin}/v/${latest.token}?who=${encodeURIComponent(latest.who)}`} label={`${latest.who}에게 보낼 링크`} display={{ dim: `${window.location.host}/v/`, strong: latest.token }} />
-                <Link to={`/v/${latest.token}?who=${encodeURIComponent(latest.who)}`} className={m.linkBtn}>가족이 보는 화면 미리 보기 <ArrowSquareOut size={18} aria-hidden /></Link>
+                <Link to={`/v/${latest.token}?who=${encodeURIComponent(latest.who)}`} className={m.linkBtn}>가족이 보는 화면 미리 보기 <ArrowRight size={18} weight="bold" aria-hidden /></Link>
               </div>
             )}
           </motion.section>

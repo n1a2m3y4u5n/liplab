@@ -231,7 +231,8 @@ export function Start() {
 
   const move = (d: -1 | 1) => profileStore.set((s) => ({ band: Math.max(0, Math.min(4, (s.band ?? band) + d)) as Band }));
   // the same plan Session builds for a first visit (no history yet), so the preview never promises something else
-  const plan = todayPlan({ band, minutes: p.minutes }, []);
+  // 청력도와 기기도 넘긴다: 연습(Session)은 프로필 전체로 계획을 짜므로, 빠지면 ㅅ 묶음을 미루는 첫 수업이 여기서만 달라졌다
+  const plan = todayPlan({ band, minutes: p.minutes, audiogram: p.audiogram, device: p.device }, []);
   const focus = band === 0 ? [] : focusOf(plan);
   // what the entered audiogram suggests (hearing/audibility): information only, the first session is unchanged
   const model = soundDifficulty(p);
