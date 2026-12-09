@@ -1,58 +1,66 @@
 import { useMemo, useState } from 'react';
-import { m as motion } from 'motion/react';
+import { Link } from 'react-router';
+import { Printer } from '@phosphor-icons/react';
+import { CaretRight } from '../../components/icons/lite';
 import { useRecords, type Records } from '../../components/records/useRecords';
+import { Badge } from '../../components/ui/Badge';
 import { ButtonLink } from '../../components/ui/Button';
-import { enter, useCalm } from '../../components/ui/useCalm';
+import { KpiStrip } from '../../components/ui/KpiStrip';
+import { Line, Lines } from '../../components/ui/Lines';
+import { Panel } from '../../components/ui/Panel';
+import { SheetHead } from '../../components/ui/SheetHead';
 import { PHONEMES } from '../../data/phonemes';
 import { familiarPairs, pairMastery } from '../../learn/pairs';
 import { pctOf } from '../../lib/stats';
 import { todayPlan } from '../../session/plan';
+import { useEarNotes } from '../../state/notes';
 import { dayLabel, type PhonemeMastery } from '../../state/practice';
 import { useProfile } from '../../state/profile';
 import { WEEKLY_GOAL, effortMean, totals } from '../../state/records';
-import { Head, lessonName, letters } from './parts';
-import { MiniMap, Tile } from './Tile';
-import tile from './Tile.module.css';
+import { useMe, useVoiceSessions } from '../me/meStore';
+import { lessonName, letters } from './parts';
+import { MiniMap } from './Tile';
 import { WeekBars } from './WeekBars';
 import css from './Records.module.css';
 
 const SHOWN = 5;
 
-/** No practice yet: what this page will hold in one sentence, and the one way to start (no sample numbers). */
 function Empty({ rec }: { rec: Records }) {
   const profile = useProfile((p) => p);
   const plan = todayPlan(profile, []);
   const wk = rec.cal.weeks[rec.cal.weeks.length - 1]!;
   return (
-    <section className={css.empty} aria-labelledby="rec-empty-h">
-      <h2 id="rec-empty-h">아직 연습 기록이 없어요</h2>
-      {/* 회색 설명 문단 대신 잉크색 한 줄(결정 0020) */}
-      <p>연습을 마치면 날과 시간, 익숙해진 짝이 쌓여요.</p>
-      {profile.onboarded
-        ? <ButtonLink to="/session/today" variant="primary">{plan.listening ? `첫 연습 ${plan.minutes}분 시작` : `듣기 연습 ${plan.minutes}분 해 보기`}</ButtonLink>
-        : <ButtonLink to="/welcome" variant="primary">내 시작점 3분 만들기</ButtonLink>}
-      {/* 이번 주 막대 자리: 연습하면 여기에 막대가 선다(빈 칸과 목표 점선만) */}
-      <div className={css.emptyWeek}>
-        <WeekBars days={wk.days} todayIdx={rec.cal.todayIdx} dailyGoal={profile.minutes} hidden compact />
+    <Panel title="아직 연습 기록이 없어요" titleId="rec-empty-h">
+      <div className={css.emptyBox}>
+        <p className={css.emptyText}>연습을 마치면 날과 시간, 익숙해진 짝이 쌓여요.</p>
+        <div className={css.emptyAct}>
+          {profile.onboarded ? (
+            <ButtonLink to="/session/today" variant="primary">
+              {plan.listening ? `첫 연습 ${plan.minutes}분 시작` : `듣기 연습 ${plan.minutes}분 해 보기`}
+            </ButtonLink>
+          ) : (
+            <ButtonLink to="/welcome" variant="primary">내 시작점 3분 만들기</ButtonLink>
+          )}
+        </div>
+        <div className={css.emptyWeek}>
+          <WeekBars days={wk.days} todayIdx={rec.cal.todayIdx} dailyGoal={profile.minutes} hidden compact />
+        </div>
       </div>
-    </section>
+    </Panel>
   );
 }
 
-/**
- * 최근 연습: 한 줄에 날, 수업 이름(굵게)과 그 수업의 자모, 시간, 처음에 바로 맞힌 비율. 5줄과 전체 보기.
- * 휴대폰에서는 자모가 늘 이름 아래 줄이다(이름이 짧은 줄만 한 줄로 붙어 줄마다 높이가 달랐다, 디자이너 3차 채점).
- */
 function Sessions({ rec }: { rec: Records }) {
   const [all, setAll] = useState(false);
   const rows = [...rec.rows].reverse();
   const shown = all ? rows : rows.slice(0, SHOWN);
   return (
-    <section className={css.ses} aria-labelledby="ses-h">
-      <div className={css.cardHead}>
-        <h2 id="ses-h">최근 연습</h2>
-        <span>처음에 바로 맞힘</span>
-      </div>
+    <Panel
+      title="최근 연습"
+      titleId="ses-h"
+      meta="처음에 바로 맞힘"
+      flush
+    >
       <ul className={css.sesList} aria-label="연습 기록, 최근 것부터">
         {shown.map((r) => {
           const name = lessonName(r.title, r.focus);
@@ -62,34 +70,51 @@ function Sessions({ rec }: { rec: Records }) {
               <span className={css.sesDay}>{dayLabel(r.endedAt, rec.now)}</span>
               <span className={css.sesWhat}>
                 <b>{name}</b>
-                {r.track === 'lips' && <span className={css.tag}><span className="visually-hidden">, </span>독화</span>}
-                {abc !== name && <span className={css.jamo}><span className="visually-hidden">, </span>{abc}</span>}
+                {r.track === 'lips' && (
+                  <Badge tone="accent" className={css.sesTag}>
+                    <span className="visually-hidden">, </span>독화
+                  </Badge>
+                )}
+                {abc !== name && (
+                  <span className={css.jamo}>
+                    <span className="visually-hidden">, </span>{abc}
+                  </span>
+                )}
               </span>
-              <span className={css.sesMin}><span className="visually-hidden">, </span><span className="num">{r.minutes}</span>분</span>
-              <span className={css.sesPct}><span className="visually-hidden">, 처음에 바로 맞힘 </span><span className="num">{pctOf(r.firstCorrect, r.items) ?? 0}</span>%</span>
+              <span className={css.sesMin}>
+                <span className="visually-hidden">, </span>
+                <span className="num">{r.minutes}</span>분
+              </span>
+              <span className={css.sesPct}>
+                <span className="visually-hidden">, 처음에 바로 맞힘 </span>
+                <span className="num">{pctOf(r.firstCorrect, r.items) ?? 0}</span>%
+              </span>
             </li>
           );
         })}
       </ul>
       {rows.length > SHOWN && (
-        <button type="button" className={css.allBtn} onClick={() => setAll(!all)} aria-expanded={all}>
-          {all ? '최근 것만 보기' : <>전체 보기 <span className="num">{rows.length}</span></>}
-        </button>
+        <div className={css.sesFoot}>
+          <button type="button" className={css.allBtn} onClick={() => setAll(!all)} aria-expanded={all}>
+            {all ? '최근 것만 보기' : <>전체 보기 <span className="num">{rows.length}</span></>}
+          </button>
+        </div>
       )}
-    </section>
+    </Panel>
   );
 }
 
 /**
- * 연습 기록(결정 0020): "이번 주 무엇을 했나"를 맨 위 판 하나로 답한다(숫자 셋 + 통 막대, 목표는 점선 하나, 쪽 폭을 다 쓴다).
- * 그 아래 최근 연습 줄과, 옆(PC)·아래(휴대폰)에 자세히 볼 두 타일(소리 지도 20칸, 힘듦 흐름).
- * 대표 숫자 셋째는 '익숙한 짝'이다. 처음에 바로 맞힌 %는 문제가 맞춰 어려워져 80% 근처에 머물러서, 큰 숫자로 두면
- * 늘지 않는 성적표처럼 읽힌다(언어재활사·시니어 3차 채점). 그 %는 판 아래 잉크색 한 줄로 작게 둔다.
+ * 기록(v6, 결정 0024):
+ * 최상위 독립 탭으로 승격. 상단 4칸 KPI 스트립 → 7:5(이번 주 그래프 : 소리 지도·흐름·노트·가족 목소리) → 최근 연습 표.
+ * 병원에 보여 줄 A4 보고서 인쇄가 머리 오른쪽에서 한 번 누르기로 바로 열린다.
  */
 export function RecordsHome() {
-  const calm = useCalm();
   const rec = useRecords();
   const dailyGoal = useProfile((p) => p.minutes);
+  const notes = useEarNotes((s) => s.notes);
+  const me = useMe((s) => s);
+  const voices = useVoiceSessions();
   const empty = rec.sessions.length === 0;
   const wk = rec.cal.weeks[rec.cal.weeks.length - 1]!;
   const week = useMemo(() => totals(rec.sessions.filter((s) => s.startedAt >= wk.start.getTime())), [rec.sessions, wk]);
@@ -99,71 +124,159 @@ export function RecordsHome() {
   const effort = effortMean(rec.rows, 10);
   const familiar = rec.totals.familiar;
   const pairs = useMemo(() => familiarPairs(pairMastery(rec.sessions)), [rec.sessions]);
+  const voiceValue = voices.length ? `가족 ${voices.length}명` : me.invites.length ? `초대 ${me.invites.length}명` : '초대하기';
 
   return (
-    <div className={css.page}>
-      <Head
-        back={{ to: '/me', label: '나' }}
+    <div className={`${css.page} hub`}>
+      <SheetHead
         title="연습 기록"
-        line={empty ? '연습한 날과 시간이 이 기기에 쌓여요.' : '쉰 날은 비워 두고, 연속 기록은 세지 않아요.'}
+        summary={empty ? '연습한 날과 시간이 이 기기에 쌓여요.' : '쉰 날은 비워 두고, 연속 기록은 세지 않아요.'}
+        actions={
+          <ButtonLink
+            to="/records/report"
+            variant="secondary"
+            size="lg"
+            icon={<Printer size={18} weight="bold" aria-hidden />}
+            viewTransition
+          >
+            병원에 보여 줄 보고서
+          </ButtonLink>
+        }
       />
 
-      <div className={css.home}>
-        {empty ? (
-          <motion.div className={css.homeMain} {...enter(0, calm)}><Empty rec={rec} /></motion.div>
-        ) : (
-          <>
-            <motion.section className={css.weekCard} aria-labelledby="week-h" {...enter(0, calm)}>
-              <div className={css.cardHead}>
-                <h2 id="week-h">이번 주</h2>
-                <span className={css.goalKey}><i aria-hidden />하루 목표 {dailyGoal}분, 주 {WEEKLY_GOAL}일</span>
-              </div>
+      {!empty && (
+        <KpiStrip
+          label="누적 연습 요약"
+          items={[
+            {
+              key: 'familiar',
+              label: '익숙해진 소리',
+              value: `${familiar}`,
+              unit: `/ ${PHONEMES.length}`,
+              lead: true,
+              to: '/records/map',
+            },
+            {
+              key: 'days',
+              label: '누적 연습한 날',
+              value: rec.totals.days,
+              unit: '일',
+            },
+            {
+              key: 'pairs',
+              label: '익숙한 짝',
+              value: pairs,
+              unit: '개',
+            },
+            {
+              key: 'minutes',
+              label: '누적 연습 시간',
+              value: rec.totals.minutes,
+              unit: '분',
+            },
+          ]}
+        />
+      )}
+
+      <div className={css.midGrid}>
+        <div className={css.mainCol}>
+          {empty ? (
+            <Empty rec={rec} />
+          ) : (
+            <Panel
+              title="이번 주"
+              titleId="week-h"
+              meta={
+                <span className={css.goalKey}>
+                  <i aria-hidden="true" />하루 목표 {dailyGoal}분, 주 {WEEKLY_GOAL}일
+                </span>
+              }
+            >
               <div className={css.weekBody}>
                 <dl className={css.nums} aria-label="이번 주 연습">
-                  <div><dt>연습한 날</dt><dd><span className="num">{week.days}</span><small>일</small></dd></div>
-                  <div><dt>연습 시간</dt><dd><span className="num">{week.minutes}</span><small>분</small></dd></div>
-                  <div><dt>익숙한 짝</dt><dd><span className="num">{pairs}</span><small>개</small></dd></div>
+                  <div>
+                    <dt>연습한 날</dt>
+                    <dd><span className="num">{week.days}</span><small>일</small></dd>
+                  </div>
+                  <div>
+                    <dt>연습 시간</dt>
+                    <dd><span className="num">{week.minutes}</span><small>분</small></dd>
+                  </div>
+                  <div>
+                    <dt>익숙한 짝</dt>
+                    <dd><span className="num">{pairs}</span><small>개</small></dd>
+                  </div>
                 </dl>
                 <div className={css.weekPlot}>
-                  <WeekBars days={wk.days} todayIdx={rec.cal.todayIdx} dailyGoal={dailyGoal} label={`이번 주 연습 시간, 하루 목표 ${dailyGoal}분, 주 ${WEEKLY_GOAL}일`} />
+                  <WeekBars
+                    days={wk.days}
+                    todayIdx={rec.cal.todayIdx}
+                    dailyGoal={dailyGoal}
+                    label={`이번 주 연습 시간, 하루 목표 ${dailyGoal}분, 주 ${WEEKLY_GOAL}일`}
+                  />
                 </div>
               </div>
               {!week.sessions && <p className={css.note}>이번 주는 아직 연습하지 않았어요. 쉬어도 괜찮아요.</p>}
               {first !== null && (
-                <p className={css.firstLine}>처음에 바로 맞힘 <b className="num">{first}%</b>, 80% 안팎이면 알맞아요</p>
+                <p className={css.firstLine}>
+                  처음에 바로 맞힘 <b className="num">{first}%</b>, 80% 안팎이면 알맞아요
+                </p>
               )}
-            </motion.section>
-            <motion.div className={css.homeMain} {...enter(1, calm)}><Sessions rec={rec} /></motion.div>
-          </>
-        )}
+            </Panel>
+          )}
+        </div>
 
-        <motion.nav className={css.more} aria-label="더 자세히" {...enter(2, calm)}>
-          <Tile
-            to="/records/map" name="소리 지도 자세히" tone="lilac"
-            label={`소리 지도 자세히, 소리 ${PHONEMES.length}개 중 ${familiar}개 익숙해요, 자주 바꿔 들은 짝`}
+        <nav className={css.sideCol} aria-label="더 자세히">
+          <Link
+            to="/records/map"
+            className={css.mapCard}
+            aria-label={`소리 지도 자세히, 소리 ${PHONEMES.length}개 중 ${familiar}개 익숙해요, 자주 바꿔 들은 짝`}
+            viewTransition
           >
-            <span className={tile.big}>{familiar}<small>/{PHONEMES.length} 익숙해요</small></span>
+            <div className={css.cardTop}>
+              <span className={css.cardTitle}>소리 지도 자세히</span>
+              <span className={css.cardVal}>
+                <b className="num">{familiar}</b>/{PHONEMES.length}
+                <CaretRight size={16} weight="bold" aria-hidden className={css.chev} />
+              </span>
+            </div>
             <MiniMap stateOf={stateOf} letters />
-          </Tile>
-          <Tile
-            to="/records/trends" name="흐름 자세히" tone="sky" fill
-            label={`흐름 자세히, 익숙해진 소리, 힘듦, 잡음 속 듣기, 실생활${effort ? `, 최근 힘듦 평균 5점 중 ${effort.mean.toFixed(1)}, 5가 가장 힘들어요` : ''}`}
-          >
-            {rated.length >= 2 ? (
-              <>
-                {/* 칩은 한 줄(휴대폰 반 칸에서 두 줄로 꺾였다, 디자이너 3차 채점). 1~5 눈금 뜻은 읽기 이름에 */}
-                <span className={`${tile.chip} ${css.effortChip}`}>힘듦 평균 <b className="num">{effort!.mean.toFixed(1)}</b>/5</span>
-                <span className={css.effort}>{rated.map((r) => <i key={r.id} style={{ height: `${(r.effort! / 5) * 100}%` }} />)}</span>
-              </>
-            ) : (
-              <>
-                <span className={tile.chip}>익숙해진 소리 {familiar}개</span>
-                <span className={css.effort} data-empty>{[2, 3, 2, 4, 3, 2].map((h, i) => <i key={i} style={{ height: `${h * 20}%` }} />)}</span>
-              </>
-            )}
-          </Tile>
-        </motion.nav>
+          </Link>
+
+          <Panel title="기록 도구" titleId="rec-tools" flush>
+            <div className={css.panelLines}>
+              <Lines id="rec-tools-list">
+                <Line
+                  to="/records/trends"
+                  title="흐름 자세히"
+                  meta={
+                    rated.length >= 2
+                      ? <>힘듦 평균 <span className="num">{effort!.mean.toFixed(1)}</span>/5</>
+                      : <>익숙해진 소리 <span className="num">{familiar}</span>개</>
+                  }
+                />
+                <Line
+                  to="/records/notes"
+                  title="내 귀 노트"
+                  meta={notes.length ? <>노트 <span className="num">{notes.length}</span>개</> : '첫 노트 쓰기'}
+                />
+                <Line
+                  to="/me/family"
+                  title="가족 목소리로 연습"
+                  meta={voiceValue}
+                />
+                <Line
+                  to="/records/report"
+                  title="병원에 보여 줄 보고서"
+                  meta="한 장으로 인쇄"
+                />
+              </Lines>
+            </div>
+          </Panel>
+        </nav>
       </div>
+
+      {!empty && <Sessions rec={rec} />}
     </div>
   );
 }

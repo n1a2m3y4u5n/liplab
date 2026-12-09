@@ -1,10 +1,12 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { m as motion } from 'motion/react';
-import { ArrowRight, CornersOut, X } from '@phosphor-icons/react';
+import { ArrowRight, CardsThree, ChatCircleText, CornersOut, Handshake, Waveform, X } from '@phosphor-icons/react';
+import { CaretRight } from '../../components/icons/lite';
 import { useTogether } from '../../components/cards/useTogether';
+import { Button, ButtonLink } from '../../components/ui/Button';
 import { Line, Lines } from '../../components/ui/Lines';
-import { enter, useCalm } from '../../components/ui/useCalm';
+import { Panel } from '../../components/ui/Panel';
+import { SheetHead } from '../../components/ui/SheetHead';
 import { PLACES, matchPlace } from '../../place/places';
 import { SITUATION_LABEL, useCards } from '../../state/cards';
 import { useEarNotes } from '../../state/notes';
@@ -23,15 +25,15 @@ const writeDraft = (v: string) => {
 };
 
 /**
- * 대화(디자인 v5, 결정 0023): 제목 → 까닭 한 줄 → 회색 재료 판 하나('상대에게 보여 줄 말' 입력) → 주 단추 하나('크게 보여 주기') → 줄 목록.
- * 파스텔 판, 도구 미리보기 그림, 장소 칩, '크게' 배지를 걷어 내고 '오늘'·'나'와 같은 문법으로 맞췄다.
- * PC(1024px 이상)는 두 칸: 왼쪽 재료 판(스크롤을 따라옴), 오른쪽 단추와 줄 목록(자주 쓰는 말, 가기 전에 준비, 도구).
+ * 대화(v6, 결정 0024):
+ * 상단 7:5 — 좌측 '즉시 큰 글씨 보드'(입력 + 크게 보여 주기 / 카드로 남기기), 우측 '현장 도구 4종' 2×2 카드.
+ * 하단 6:6 — 좌측 '자주 쓰는 말 · 내가 만든 말', 우측 '가기 전에 준비'(장소 검색 + 5개 장소).
+ * 모든 대화 도구가 첫 화면에서 한눈에 보이고 한 번 누르기로 열린다.
  */
 export function CardsHome() {
   const nav = useNavigate();
   const cards = useCards((s) => s.cards);
   const together = useTogether();
-  const calm = useCalm();
   const uid = useId();
   const formId = `${uid}-form`;
   const sayId = `${uid}-say`;
@@ -47,46 +49,61 @@ export function CardsHome() {
     const el = ref.current;
     if (!el) return;
     el.style.height = 'auto';
-    el.style.height = `${el.scrollHeight}px`;
+    el.style.height = `${Math.max(120, el.scrollHeight)}px`;
   }, [text]);
 
   const show = (e?: FormEvent) => {
     e?.preventDefault();
-    if (!said) { setNudge(true); ref.current?.focus(); return; }
+    if (!said) {
+      setNudge(true);
+      ref.current?.focus();
+      return;
+    }
     nav(`/cards/show?text=${encodeURIComponent(said)}`, { viewTransition: true });
   };
+
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    // Enter는 바로 크게 보여 주고, Shift+Enter는 줄을 바꾼다. 한글 조합 중에는 보내지 않는다.
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229) show(e);
   };
 
-  // 고정한 카드 먼저, 그다음 많이 보여 준 카드, 같으면 기본 순서
   const frequent = useMemo(() => {
     const order = new Map(cards.map((c, i) => [c.id, i]));
     const ranked = [...cards].sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.uses - a.uses || order.get(a.id)! - order.get(b.id)!);
     const pinned = cards.filter((c) => c.pinned).length;
     return ranked.slice(0, Math.max(FREQUENT, Math.min(pinned, 6)));
   }, [cards]);
+
   const mine = useMemo(() => cards.filter((c) => c.custom).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [cards]);
   const onCount = together.lines.filter((l) => l.on).length;
 
   return (
     <div className={`${css.page} hub`}>
-      <header className={css.top}>
-        <h1 className={css.title}>대화</h1>
-        <p className={css.why}>앞에 있는 사람에게 큰 글자로 보여 주고, 가기 전에 미리 준비해요.</p>
-      </header>
+      <SheetHead
+        title="대화"
+        summary="앞에 있는 사람에게 큰 글자로 보여 주고, 가기 전에 미리 준비해요."
+      />
 
-      <div className={css.grid}>
-        <motion.form
+      <div className={css.topGrid}>
+        <form
           id={formId}
-          className={css.stage}
+          className={css.board}
           onSubmit={show}
           aria-label="상대에게 보여 줄 말"
           onClick={(e) => { if (e.target === e.currentTarget) ref.current?.focus(); }}
-          {...enter(0, calm)}
         >
-          <label htmlFor={sayId} className={css.stageLabel}>상대에게 보여 줄 말</label>
+          <div className={css.boardHead}>
+            <label htmlFor={sayId} className={css.boardLabel}>상대에게 보여 줄 말</label>
+            {text && (
+              <button
+                type="button"
+                className={css.clear}
+                onClick={() => { setText(''); ref.current?.focus(); }}
+                aria-label="쓴 말 지우기"
+              >
+                <X size={18} weight="bold" aria-hidden />
+              </button>
+            )}
+          </div>
           <textarea
             id={sayId}
             ref={ref}
@@ -100,82 +117,119 @@ export function CardsHome() {
             enterKeyHint="go"
             aria-describedby={nudge ? nudgeId : undefined}
           />
-          {text && (
-            <button
-              type="button"
-              className={css.clear}
-              onClick={() => { setText(''); ref.current?.focus(); }}
-              aria-label="쓴 말 지우기"
+          <p id={nudgeId} className={css.nudge} aria-live="polite">
+            {nudge ? '보여 줄 말을 먼저 써 주세요.' : ''}
+          </p>
+          <div className={css.boardFoot}>
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              iconEnd={<CornersOut size={18} weight="bold" aria-hidden />}
             >
-              <X size={20} weight="bold" aria-hidden />
-            </button>
-          )}
-          <p id={nudgeId} className={css.nudge} aria-live="polite">{nudge ? '보여 줄 말을 먼저 써 주세요.' : ''}</p>
-        </motion.form>
-
-        <div className={css.side}>
-          <motion.div className={css.acts} {...enter(1, calm)}>
-            <button type="submit" form={formId} className={css.go}>
-              <span>크게 보여 주기</span>
-              <CornersOut size={20} weight="bold" aria-hidden />
-            </button>
-            <Link
+              크게 보여 주기
+            </Button>
+            <ButtonLink
               to={said ? `/cards/new?text=${encodeURIComponent(said)}` : '/cards/new'}
-              className={css.goMore}
+              variant="secondary"
+              size="lg"
               viewTransition
             >
               {said ? '카드로 남기기' : '새 카드'}
+            </ButtonLink>
+          </div>
+        </form>
+
+        <Panel title="현장 대화 도구" titleId="cards-tools" className={css.toolsPanel}>
+          <div className={css.toolGrid}>
+            <Link to="/cards/across" className={css.toolCard} viewTransition>
+              <div className={css.toolTop}>
+                <ChatCircleText size={20} weight="bold" aria-hidden className={css.toolIcon} />
+                <CaretRight size={16} weight="bold" aria-hidden className={css.chev} />
+              </div>
+              <span className={css.toolTitle}>마주 보고 글로</span>
+              <span className={css.toolMeta}>화면 나눠 대화</span>
             </Link>
-          </motion.div>
 
-          <motion.div className={css.lists} {...enter(2, calm)}>
+            <Link to="/cards/seat" className={css.toolCard} viewTransition>
+              <div className={css.toolTop}>
+                <Waveform size={20} weight="bold" aria-hidden className={css.toolIcon} />
+                <CaretRight size={16} weight="bold" aria-hidden className={css.chev} />
+              </div>
+              <span className={css.toolTitle}>자리 고르기</span>
+              <span className={css.toolMeta}>5초씩 소음 재기</span>
+            </Link>
+
+            <Link to="/cards/together" className={css.toolCard} viewTransition>
+              <div className={css.toolTop}>
+                <Handshake size={20} weight="bold" aria-hidden className={css.toolIcon} />
+                <CaretRight size={16} weight="bold" aria-hidden className={css.chev} />
+              </div>
+              <span className={css.toolTitle}>나와 대화하는 법</span>
+              <span className={css.toolMeta}>부탁 <span className="num">{onCount}</span>가지</span>
+            </Link>
+
+            <Link to="/cards/all" className={css.toolCard} viewTransition>
+              <div className={css.toolTop}>
+                <CardsThree size={20} weight="bold" aria-hidden className={css.toolIcon} />
+                <CaretRight size={16} weight="bold" aria-hidden className={css.chev} />
+              </div>
+              <span className={css.toolTitle}>모든 카드</span>
+              <span className={css.toolMeta}><span className="num">{cards.length}</span>개</span>
+            </Link>
+          </div>
+        </Panel>
+      </div>
+
+      <div className={css.bottomGrid}>
+        <div className={css.cardCol}>
+          <Panel
+            title="자주 쓰는 말"
+            titleId="say-often"
+            action={<Link to="/cards/all" className={css.headLink} viewTransition>전체 {cards.length}개</Link>}
+            flush
+          >
             {frequent.length ? (
-              <Lines title="자주 쓰는 말" id="say-often">
-                {frequent.map((c) => (
-                  <Line
-                    key={c.id}
-                    to={`/cards/show/${c.id}?deck=${c.pinned ? 'pinned' : 'all'}`}
-                    title={c.text}
-                    meta={SITUATION_LABEL[c.situation]}
-                  />
-                ))}
-              </Lines>
+              <div className={css.panelLines}>
+                <Lines id="say-often-list">
+                  {frequent.map((c) => (
+                    <Line
+                      key={c.id}
+                      to={`/cards/show/${c.id}?deck=${c.pinned ? 'pinned' : 'all'}`}
+                      title={c.text}
+                      meta={SITUATION_LABEL[c.situation]}
+                    />
+                  ))}
+                </Lines>
+              </div>
             ) : (
-              <section className={css.emptySec} aria-labelledby="say-often">
-                <h2 id="say-often" className={css.h2}>자주 쓰는 말</h2>
-                <p className={css.empty}>아직 카드가 없어요. 위에 쓴 말을 카드로 남기면 여기에 모여요.</p>
-              </section>
+              <p className={css.empty}>아직 카드가 없어요. 위에 쓴 말을 카드로 남기면 여기에 모여요.</p>
             )}
+          </Panel>
 
-            {mine.length > 0 && (
-              <Lines title="내가 만든 말" id="mine-title">
-                {mine.slice(0, MINE).map((c) => (
-                  <Line
-                    key={c.id}
-                    to={`/cards/show/${c.id}?deck=all`}
-                    title={c.text}
-                    meta={SITUATION_LABEL[c.situation]}
-                  />
-                ))}
-              </Lines>
-            )}
-
-            <GoPrep />
-
-            <Lines title="도구" id="cards-tools">
-              <Line to="/cards/across" title="마주 보고 글로" meta="화면 나눠 대화" />
-              <Line to="/cards/seat" title="자리 고르기" meta="5초씩 소음 재기" />
-              <Line to="/cards/together" title="나와 대화하는 법" meta={<>부탁 <span className="num">{onCount}</span>가지</>} />
-              <Line to="/cards/all" title="모든 카드" meta={<><span className="num">{cards.length}</span>개</>} />
-            </Lines>
-          </motion.div>
+          {mine.length > 0 && (
+            <Panel title="내가 만든 말" titleId="mine-title" flush>
+              <div className={css.panelLines}>
+                <Lines id="mine-list">
+                  {mine.slice(0, MINE).map((c) => (
+                    <Line
+                      key={c.id}
+                      to={`/cards/show/${c.id}?deck=all`}
+                      title={c.text}
+                      meta={SITUATION_LABEL[c.situation]}
+                    />
+                  ))}
+                </Lines>
+              </div>
+            </Panel>
+          )}
         </div>
+
+        <GoPrep />
       </div>
     </div>
   );
 }
-
-/* ── 가기 전에 준비: 어디든 적으면 그곳 준비, 목록은 장소마다 한 줄 ── */
 
 function GoPrep() {
   const nav = useNavigate();
@@ -198,37 +252,42 @@ function GoPrep() {
   };
 
   return (
-    <section className={css.prep} aria-labelledby="prep-title">
-      <h2 id="prep-title" className={css.h2}>가기 전에 준비</h2>
-      <form className={css.prepForm} onSubmit={go}>
-        <label htmlFor={id} className={css.fieldName}>어디 가요?</label>
-        <div className={css.field}>
-          <input
-            id={id}
-            className={css.prepInput}
-            value={v}
-            onChange={(e) => setV(e.target.value)}
-            placeholder="약국, 면접…"
-            maxLength={20}
-            autoComplete="off"
-            enterKeyHint="go"
-          />
-          <button type="submit" className={css.inGo} aria-label="준비 보기">
-            <ArrowRight size={20} weight="bold" aria-hidden />
-          </button>
-        </div>
-      </form>
-      <p className={css.prepNear} aria-live="polite">{near ? `‘${near.label}’ 준비로 보여 드려요` : ''}</p>
-      <Lines id="장소 목록">
-        {PLACES.map((p) => (
-          <Line
-            key={p.id}
-            to={`/cards/place?at=${p.id}`}
-            title={p.label}
-            meta={noteCountFor(p.label)}
-          />
-        ))}
-      </Lines>
-    </section>
+    <Panel title="가기 전에 준비" titleId="prep-title" flush>
+      <div className={css.prepBody}>
+        <form className={css.prepForm} onSubmit={go}>
+          <label htmlFor={id} className={css.fieldName}>어디 가요?</label>
+          <div className={css.field}>
+            <input
+              id={id}
+              className={css.prepInput}
+              value={v}
+              onChange={(e) => setV(e.target.value)}
+              placeholder="약국, 면접…"
+              maxLength={20}
+              autoComplete="off"
+              enterKeyHint="go"
+            />
+            <button type="submit" className={css.inGo} aria-label="준비 보기">
+              <ArrowRight size={18} weight="bold" aria-hidden />
+            </button>
+          </div>
+        </form>
+        {near && <p className={css.prepNear} aria-live="polite">‘{near.label}’ 준비로 보여 드려요</p>}
+        <ul className={css.placeGrid} aria-label="장소 목록">
+          {PLACES.map((p) => {
+            const count = noteCountFor(p.label);
+            return (
+              <li key={p.id}>
+                <Link to={`/cards/place?at=${p.id}`} className={css.placeCard} viewTransition>
+                  <span className={css.placeName}>{p.label}</span>
+                  {count && <span className={css.placeMeta}>{count}</span>}
+                  <CaretRight size={16} weight="bold" aria-hidden className={css.chev} />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </Panel>
   );
 }

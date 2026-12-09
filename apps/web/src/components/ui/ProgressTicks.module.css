@@ -1,38 +1,132 @@
-/* progress (v4): fill = one rounded 12px bar (done solid purple, now half, next tint) with a 2px notch where a section
-   changes; compact = small separate ticks (headers, card stacks) */
-.wrap { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
-.ticks { display: flex; align-items: center; gap: 3px; height: 16px; min-width: 0; }
-/* fill: up to 12px a tick, shrinking to 3px when space is short; the count follows the ruler (critique r2 P1-8) */
-.wrap[data-fit='fill'] .ticks { flex: 0 1 auto; }
-.ticks i { display: block; height: 12px; }
-.wrap[data-fit='fill'] .ticks i { flex: 0 1 auto; width: 12px; min-width: 3px; }
-.wrap[data-fit='compact'] .ticks { gap: 4px; }
-.wrap[data-fit='compact'] .ticks i { width: 5px; }
-.ticks i[data-gap] { margin-left: 9px; }
+/* v6 진행 눈금 막대: 옵틱 틸 채움, 연한 트랙, 15px tabular 숫자 */
+.wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.ticks {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 14px;
+  min-width: 0;
+}
+
+.wrap[data-fit='fill'] .ticks {
+  flex: 1 1 auto;
+  gap: 0;
+  height: 10px;
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  background: var(--raised);
+  border: 1px solid var(--border);
+}
+
+.ticks i {
+  display: block;
+  height: 10px;
+}
+
+.wrap[data-fit='fill'] .ticks i {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  height: 10px;
+}
+
+.wrap[data-fit='compact'] .ticks {
+  gap: 4px;
+}
+
+.wrap[data-fit='compact'] .ticks i {
+  width: 5px;
+}
+
+.ticks i[data-gap] {
+  margin-left: 8px;
+}
+
+.wrap[data-fit='fill'] .ticks i[data-gap] {
+  margin-left: 0;
+  box-shadow: inset 2px 0 0 var(--surface);
+}
+
 .ticks b {
-  display: block; height: 100%; border-radius: 6px;
-  background: var(--paper-2);
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--active);
   transition: transform var(--dur-move) var(--ease-out), background var(--dur-move) var(--ease-out);
 }
-.ticks i[data-s='done'] b { background: var(--action); }
-.ticks i[data-s='now'] b { background: #b6a8ff; transform: scaleY(1.25); }
-.ticks i[data-mark] b { background-image: radial-gradient(circle at 50% 50%, var(--paper) 0 1.5px, transparent 2px); }
-/* '+1' when a tick is appended: rises in, stays, then React removes it at 1.2 s (calm: no rise) */
-.added { flex: none; white-space: nowrap; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-2); padding: 1px 6px; border-radius: var(--r-full); background: var(--retry); box-shadow: inset 0 0 0 1px var(--hairline-strong); animation: addedIn var(--dur-move) var(--ease-out) both; }
-@keyframes addedIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-.count { font-size: var(--fs-sm); font-weight: var(--fw-heavy); color: var(--ink-3); display: inline-flex; align-items: baseline; white-space: nowrap; }
-.count i { font-style: normal; color: var(--ink-3); margin: 0 2px; }
-.roll { display: inline-block; overflow: hidden; height: 1.4em; line-height: 1.4em; }
-.roll > span { display: inline-block; }
 
-:global(:root[data-contrast='high']) .ticks b { box-shadow: inset 0 0 0 1px var(--ink); }
+.wrap[data-fit='fill'] .ticks b {
+  border-radius: 0;
+  background: transparent;
+}
 
-/* v4 막대: 칸을 이어 붙여 막대 하나로 보이게 한다. 구간이 바뀌는 곳만 2px 홈 */
-.wrap[data-fit='fill'] .ticks { flex: 1 1 auto; gap: 0; height: 12px; border-radius: 6px; overflow: hidden; background: var(--action-tint); }
-.wrap[data-fit='fill'] .ticks i { flex: 1 1 0; width: auto; min-width: 0; height: 12px; }
-.wrap[data-fit='fill'] .ticks i[data-gap] { margin-left: 0; box-shadow: inset 2px 0 0 var(--surface); }
-.wrap[data-fit='fill'] .ticks b { border-radius: 0; background: transparent; }
-.wrap[data-fit='fill'] .ticks i[data-s='done'] b { background: var(--action); }
-.wrap[data-fit='fill'] .ticks i[data-s='now'] b { background: color-mix(in oklab, var(--action) 45%, var(--action-tint)); transform: none; }
-.wrap[data-fit='fill'] .ticks i[data-mark] b { background-image: radial-gradient(circle at 50% 50%, var(--surface) 0 1.5px, transparent 2px); }
-.wrap[data-fit='fill'] .count { font-family: inherit; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ticks i[data-s='done'] b,
+.wrap[data-fit='fill'] .ticks i[data-s='done'] b {
+  background: var(--accent);
+}
+
+.ticks i[data-s='now'] b,
+.wrap[data-fit='fill'] .ticks i[data-s='now'] b {
+  background: var(--iris-soft);
+  transform: none;
+}
+
+.ticks i[data-mark] b,
+.wrap[data-fit='fill'] .ticks i[data-mark] b {
+  background-image: radial-gradient(circle at 50% 50%, var(--surface) 0 1.5px, transparent 2px);
+}
+
+.added {
+  flex: none;
+  white-space: nowrap;
+  font-size: var(--t-small);
+  font-weight: var(--fw-semibold);
+  color: var(--ink-2);
+  padding: 2px 8px;
+  border-radius: var(--r-chip);
+  background: var(--raised);
+  border: 1px solid var(--border);
+  animation: addedIn var(--dur-move) var(--ease-out) both;
+}
+
+@keyframes addedIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.count {
+  font-size: var(--t-sub);
+  font-weight: var(--fw-bold);
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.count i {
+  font-style: normal;
+  color: var(--ink-3);
+  margin: 0 2px;
+}
+
+.roll {
+  display: inline-block;
+  overflow: hidden;
+  height: 1.4em;
+  line-height: 1.4em;
+}
+
+.roll > span {
+  display: inline-block;
+}
+
+:global(:root[data-contrast='high']) .ticks b {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}

@@ -112,7 +112,7 @@ test('상황 연습: one name, the open pack previewed with a real line, the res
   await page.addInitScript(onboarded);
   await page.goto('/practice/situations');
   await expect(page).toHaveURL(/\/practice\?track=talk$/);
-  await expect(page.locator('h1')).toHaveText('학습');
+  await expect(page.locator('h1')).toHaveText('훈련');
   await expect(page.getByRole('tab', { name: /^상황 대화/ })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByText('성함이 어떻게 되세요?')).toBeVisible();
   const path = page.getByRole('region', { name: '단계', exact: true });

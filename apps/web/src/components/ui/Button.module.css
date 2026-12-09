@@ -1,35 +1,135 @@
-/* v3 (decision 0013): 56/48 high, radius 18, heavy label; primary = the brand gradient with its glow, secondary = lavender. Press = 0.97. */
+/* v6 버튼: 그림자·그라데이션 없음, 8px 모서리, 먹색 주 버튼 / 1px 테두리 보조 버튼 / 텍스트 버튼 */
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
-  border: 0; border-radius: var(--r-md); text-decoration: none;
-  font-weight: var(--fw-bold); line-height: 1.2; text-align: center; letter-spacing: var(--track-body);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r-control);
+  text-decoration: none;
+  font-weight: var(--fw-semibold);
+  line-height: 1.2;
+  text-align: center;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
-  transition: transform var(--dur-press) var(--ease-out), background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out), opacity var(--dur-quick) var(--ease-out);
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background var(--dur-quick) var(--ease-out),
+    border-color var(--dur-quick) var(--ease-out),
+    color var(--dur-quick) var(--ease-out);
 }
-.btn[data-size='lg'] { min-height: var(--touch-primary); padding: 0 var(--s-6); font-size: var(--fs-md); font-weight: var(--fw-heavy); letter-spacing: -0.02em; }
-.btn[data-size='md'] { min-height: var(--touch); padding: 0 var(--s-4); font-size: var(--fs-sm); }
-.btn[data-block] { display: flex; width: 100%; }
-.btn:active:not(:disabled) { transform: scale(0.97); }
-.btn:disabled { cursor: not-allowed; }
-/* 0017: 흐린 보라(투명도) 대신 회색 판과 읽히는 글자. 아직 못 누른다는 것만 알린다. */
-.btn[data-variant]:disabled { background: var(--paper-2); color: var(--ink-3); box-shadow: none; filter: none; }
 
-.btn[data-variant='primary'] { background: var(--brand-grad); color: var(--on-action); box-shadow: var(--shadow-brand); }
-.btn[data-variant='primary']:active:not(:disabled) { filter: brightness(0.94); }
-.btn[data-variant='secondary'] { background: var(--action-tint); color: var(--action-ink); }
-.btn[data-variant='secondary']:active:not(:disabled) { filter: brightness(0.96); }
-.btn[data-variant='quiet'] { background: transparent; color: var(--ink-2); }
-.btn[data-variant='quiet']:active:not(:disabled) { background: var(--paper-2); }
-/* reserved: see Button.tsx */
-.btn[data-variant='ink'] { background: var(--ink); color: var(--paper); }
-/* a mode button that is on (e.g. 고치기): tinted, and the label says the state */
-.btn[aria-pressed='true'] { background: var(--action-tint); color: var(--action-ink); }
-@media (hover: hover) {
-  .btn[data-variant='primary']:hover:not(:disabled) { filter: brightness(1.06); }
-  .btn[data-variant='secondary']:hover:not(:disabled) { filter: brightness(0.97); }
-  .btn[data-variant='quiet']:hover:not(:disabled) { background: var(--paper-2); color: var(--ink); }
+.btn[data-size='lg'] {
+  min-height: var(--touch-primary);
+  padding: 0 22px;
+  font-size: var(--t-body);
+  font-weight: var(--fw-bold);
 }
+
+.btn[data-size='md'] {
+  min-height: var(--touch);
+  padding: 0 16px;
+  font-size: var(--t-sub);
+}
+
+.btn[data-block] {
+  display: flex;
+  width: 100%;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+}
+
+.btn[data-variant]:disabled {
+  background: var(--raised);
+  border-color: var(--border);
+  color: var(--ink-3);
+}
+
+.btn[data-variant='primary'],
+.btn[data-variant='ink'] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.btn[data-variant='primary']:active:not(:disabled),
+.btn[data-variant='ink']:active:not(:disabled) {
+  background: var(--primary-press);
+}
+
+.btn[data-variant='accent'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn[data-variant='accent']:active:not(:disabled) {
+  background: var(--accent-press);
+}
+
+.btn[data-variant='secondary'] {
+  background: var(--surface);
+  border-color: var(--control);
+  color: var(--ink);
+}
+
+.btn[data-variant='secondary']:active:not(:disabled) {
+  background: var(--active);
+}
+
+.btn[data-variant='quiet'] {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-2);
+}
+
+.btn[data-variant='quiet']:active:not(:disabled) {
+  background: var(--raised);
+  color: var(--ink);
+}
+
+.btn[aria-pressed='true'] {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+@media (hover: hover) {
+  .btn[data-variant='primary']:hover:not(:disabled),
+  .btn[data-variant='ink']:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+  .btn[data-variant='accent']:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+  .btn[data-variant='secondary']:hover:not(:disabled) {
+    background: var(--raised);
+    border-color: var(--control-strong);
+  }
+  .btn[data-variant='quiet']:hover:not(:disabled) {
+    background: var(--raised);
+    color: var(--ink);
+  }
+}
+
 :global(:root[data-contrast='high']) .btn[data-variant='secondary'],
-:global(:root[data-contrast='high']) .btn[data-variant='quiet'] { box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); }
-/* 필요한 것만 보기: every button a touch bigger and the label never smaller than body */
-:global(:root[data-simple='on']) .btn[data-size='md'] { min-height: var(--touch-primary); font-size: var(--fs-md); padding: 0 var(--s-5); }
+:global(:root[data-contrast='high']) .btn[data-variant='quiet'] {
+  border-width: 2px;
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+:global(:root[data-simple='on']) .btn[data-size='md'] {
+  min-height: var(--touch-primary);
+  font-size: var(--t-body);
+  padding: 0 20px;
+}

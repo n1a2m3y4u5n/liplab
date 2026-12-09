@@ -1,104 +1,368 @@
-/* 대화(디자인 v5, 결정 0023): 제목 → 까닭 한 줄 → 회색 재료 판 하나 → 주 단추 하나 → 줄 목록.
-   PC(1024px 이상)는 두 칸: 왼쪽 재료 판(따라옴), 오른쪽 단추와 줄 목록. 파스텔 판·미니 그림·칩·배지 없음. */
+/* 대화(v6 Framed Sheet): 상단 7:5(즉시 큰 글씨 보드 : 현장 도구 4종), 하단 6:6(자주 쓰는 말 : 가기 전에 준비) */
+
 .page {
-  min-height: 100%;
-  padding: calc(env(safe-area-inset-top, 0px) + 12px) 20px calc(48px + env(safe-area-inset-bottom, 0px));
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 20px) var(--pad) 36px;
+  display: grid;
+  gap: var(--gap);
+  min-width: 0;
 }
-.top { display: grid; gap: 8px; padding: 4px 0 20px; max-width: 46rem; }
-.title { margin: 0; font-size: 2rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.2; word-break: keep-all; text-wrap: balance; }
-.why { margin: 0; font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.55; color: var(--ink); word-break: keep-all; }
 
-.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: var(--page-max); }
+.topGrid,
+.bottomGrid {
+  display: grid;
+  gap: var(--gap);
+  min-width: 0;
+}
 
-/* ── 재료 판 하나: 회색(--paper-2), 큰 글자로 쓰는 말 ── */
-.stage {
-  position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; min-width: 0;
-  padding: 18px 20px 20px; border-radius: 28px; background: var(--paper-2); cursor: text;
-  transition: box-shadow var(--dur-quick) var(--ease-out);
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: var(--panel-pad);
+  border: 1px solid var(--border);
+  border-radius: var(--r-panel);
+  background: var(--raised);
+  min-width: 0;
 }
-.stage:focus-within { box-shadow: 0 0 0 2.5px var(--action); }
-.stageLabel {
-  margin: 0; padding-right: 48px; font-size: 1rem; font-weight: var(--fw-heavy); letter-spacing: -0.02em; color: var(--ink);
-  cursor: pointer;
+
+.boardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
-.input {
-  display: block; width: 100%; min-height: 120px; padding: 0; margin: 0;
-  border: 0; background: transparent; resize: none; overflow: hidden;
-  font-size: 1.625rem; font-weight: var(--fw-heavy); line-height: 1.35; letter-spacing: -0.035em; color: var(--ink);
-  word-break: keep-all; overflow-wrap: anywhere;
+
+.boardLabel {
+  font-size: var(--t-section);
+  font-weight: var(--fw-bold);
+  color: var(--ink);
 }
-.input:focus-visible { outline: none; }
-.input::placeholder { color: var(--ink-2); opacity: 1; font-weight: var(--fw-bold); }
+
 .clear {
-  position: absolute; top: 10px; right: 12px; width: 44px; height: 44px; display: grid; place-items: center;
-  border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -8px -8px -8px 0;
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--ink-2);
+  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .clear:hover {
+    background: var(--active);
+    color: var(--ink);
+  }
+}
+
+.input {
+  flex: 1;
+  width: 100%;
+  min-height: 120px;
+  padding: 14px 16px;
+  border: 1px solid var(--control);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.375rem;
+  font-weight: var(--fw-bold);
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  resize: none;
+  word-break: keep-all;
+}
+
+.input::placeholder {
+  color: var(--ink-3);
+  font-weight: var(--fw-medium);
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+
+.nudge {
+  min-height: 1.4em;
+  font-size: var(--t-small);
+  font-weight: var(--fw-semibold);
+  color: var(--danger-ink);
+}
+
+.boardFoot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.boardFoot > *:first-child {
+  flex: 1 1 200px;
+}
+
+.boardFoot > *:last-child {
+  flex: 0 1 auto;
+}
+
+@media (max-width: 479px) {
+  .boardFoot > * {
+    flex: 1 1 100%;
+  }
+}
+
+/* ── 현장 대화 도구 2×2 닫힌 그리드 ── */
+.toolsPanel {
+  height: 100%;
+}
+
+.toolGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  height: 100%;
+}
+
+.toolCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 108px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--raised);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .toolCard:hover {
+    background: var(--surface);
+    border-color: var(--control-strong);
+  }
+}
+
+.toolTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.toolIcon {
+  color: var(--accent);
+}
+
+.chev {
+  color: var(--ink-4);
+}
+
+.toolTitle {
+  font-size: var(--t-body);
+  font-weight: var(--fw-bold);
+  color: var(--ink);
+  line-height: 1.3;
+  word-break: keep-all;
+}
+
+.toolMeta {
+  font-size: var(--t-small);
+  font-weight: var(--fw-medium);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 하단 6:6 ── */
+.cardCol {
+  display: grid;
+  gap: var(--gap);
+  align-content: start;
+  min-width: 0;
+}
+
+.headLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: var(--t-small);
+  font-weight: var(--fw-semibold);
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+.panelLines {
+  padding: 4px 12px 6px;
+}
+
+.panelLines ul,
+.prepLines ul {
+  border-top: 0;
+}
+
+.panelLines li:last-child,
+.prepLines li:last-child {
+  border-bottom: 0;
+}
+
+.empty {
+  padding: var(--panel-pad);
+  font-size: var(--t-body);
+  color: var(--ink-2);
+}
+
+.prepBody {
+  display: grid;
+  gap: 12px;
+  padding: 16px var(--panel-pad) var(--panel-pad);
+}
+
+.placeGrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.placeCard {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch);
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--raised);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: var(--t-sub);
+  font-weight: var(--fw-semibold);
+  transition: border-color var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .placeCard:hover {
+    background: var(--surface);
+    border-color: var(--control-strong);
+  }
+}
+
+.placeName {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.placeMeta {
+  flex: none;
+  font-size: var(--t-small);
+  font-weight: var(--fw-medium);
+  color: var(--accent-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 374px) {
+  .placeGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.prepForm {
+  display: grid;
+  gap: 6px;
+}
+
+.fieldName {
+  font-size: var(--t-sub);
+  font-weight: var(--fw-semibold);
+  color: var(--ink);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 14px;
+  border: 1px solid var(--control-strong);
+  border-radius: var(--r-control);
+  background: var(--surface);
+}
+
+.field:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-tint);
+}
+
+.prepInput {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  font-size: var(--t-body);
+  color: var(--ink);
+}
+
+.prepInput::placeholder {
+  color: var(--ink-3);
+}
+
+.prepInput:focus-visible {
+  outline: none;
+}
+
+.inGo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--r-chip);
+  background: var(--primary);
+  color: var(--on-primary);
   transition: background var(--dur-quick) var(--ease-out);
 }
-@media (hover: hover) { .clear:hover { background: var(--paper-3); } }
-.clear:active { background: var(--paper-3); }
-.nudge { margin: 0; font-size: 0.9375rem; font-weight: var(--fw-bold); line-height: 1.4; color: var(--action-ink); }
-.nudge:empty { display: none; }
 
-/* ── 오른쪽(휴대폰은 아래): 주 단추 + 보조 단추 + 줄 목록 묶음 ── */
-.side { display: grid; gap: 36px; align-content: start; min-width: 0; }
-.acts { display: grid; gap: 10px; }
-.go {
-  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 60px; padding: 10px 20px;
-  border: 0; border-radius: 20px; background: var(--action); color: var(--on-action);
-  font-size: 1.125rem; font-weight: var(--fw-heavy); line-height: 1.3; text-align: center;
-  transition: transform var(--dur-press) var(--ease-out), background var(--dur-quick) var(--ease-out);
+@media (hover: hover) {
+  .inGo:hover {
+    background: var(--primary-hover);
+  }
 }
-.go svg { flex: none; }
-@media (hover: hover) { .go:hover { background: var(--action-hover); } }
-.go:active { transform: scale(0.98); background: var(--action-press); }
-.goMore {
-  display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 10px 20px; border-radius: 20px;
-  background: var(--action-tint); color: var(--action-ink); text-decoration: none;
-  font-size: 1.0625rem; font-weight: var(--fw-heavy); text-align: center;
-  transition: transform var(--dur-press) var(--ease-out), background var(--dur-quick) var(--ease-out);
-}
-@media (hover: hover) { .goMore:hover { background: color-mix(in oklab, var(--action) 14%, var(--paper)); } }
-.goMore:active { transform: scale(0.98); }
 
-.lists { display: grid; gap: 32px; min-width: 0; }
-.h2 { margin: 0; font-size: 1.25rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; line-height: 1.3; }
-.emptySec { display: grid; gap: 8px; }
-.empty { margin: 0; font-size: 1rem; font-weight: var(--fw-medium); line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+.prepNear {
+  font-size: var(--t-small);
+  font-weight: var(--fw-semibold);
+  color: var(--accent-ink);
+}
 
-/* ── 가기 전에 준비: 상자 없이 입력칸 + 장소 줄 목록 ── */
-.prep { display: grid; gap: 12px; min-width: 0; }
-.prepForm { display: grid; gap: 6px; }
-.fieldName { font-size: 1rem; font-weight: var(--fw-bold); letter-spacing: -0.02em; color: var(--ink); }
-.field { position: relative; }
-.prepInput {
-  width: 100%; height: 54px; padding: 0 60px 0 16px; border: 1.5px solid var(--line-field); border-radius: 16px;
-  background: var(--paper); font: inherit; font-size: 1.0625rem; font-weight: var(--fw-bold); letter-spacing: -0.02em; color: var(--ink);
-  transition: border-color var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
+.prepLines {
+  margin-inline: -8px;
 }
-.prepInput::placeholder { color: var(--ink-2); opacity: 1; font-weight: var(--fw-semibold); }
-.prepInput:focus { outline: none; border-color: var(--action); box-shadow: 0 0 0 3px var(--action-tint); }
-.inGo {
-  position: absolute; top: 50%; right: 5px; width: 44px; height: 44px; margin-top: -22px; border: 0; border-radius: 50%;
-  display: grid; place-items: center; background: var(--action-tint); color: var(--action-ink);
-  transition: transform var(--dur-press) var(--ease-out), background var(--dur-quick) var(--ease-out);
-}
-@media (hover: hover) { .inGo:hover { background: color-mix(in oklab, var(--action) 16%, var(--paper)); } }
-.inGo:active { transform: scale(0.94); }
-.prepNear { margin: -4px 0 0; font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--action-ink); }
-.prepNear:empty { display: none; }
 
-@media (min-width: 600px) {
-  .page { padding: 24px 32px calc(56px + env(safe-area-inset-bottom, 0px)); }
-}
 @media (min-width: 1024px) {
-  .page { padding: 36px 40px 64px; }
-  .top { padding-bottom: 28px; }
-  .title { font-size: 2.5rem; }
-  .why { font-size: 1.125rem; }
-  .grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: start; }
-  .stage { position: sticky; top: 24px; min-height: clamp(19rem, 44svh, 28rem); padding: 24px 28px 28px; }
-  .input { min-height: 210px; font-size: 2.25rem; line-height: 1.3; }
-}
+  .page {
+    padding-top: 28px;
+  }
 
-:global(:root[data-contrast='high']) .stage { box-shadow: inset 0 0 0 2px var(--ink); }
-:global(:root[data-contrast='high']) .prepInput { border-color: var(--ink); }
+  .topGrid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: stretch;
+  }
+
+  .bottomGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}

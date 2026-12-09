@@ -1,17 +1,44 @@
-/* 오늘: 무대(screens/today)를 불러오는 동안의 자리. 같은 위치에 인사·제목·빈 무대 */
-.page { min-height: 100%; padding: env(safe-area-inset-top) 0 0; }
-.bar { display: flex; align-items: center; height: 48px; padding: 0 20px; }
-.top { padding: 4px 20px 16px; display: grid; gap: 4px; }
-.hello { font-size: 1rem; font-weight: var(--fw-semibold); color: var(--ink-2); }
-.title { font-size: 2rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.15; word-break: keep-all; }
-.stage { height: clamp(300px, 44svh, 440px); margin: 40px 20px 0; border-radius: 32px; background: var(--paper-2); }
+/* 홈 첫 묶음 로딩 자리(v6 Framed Sheet) */
+.page {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 20px) var(--pad) 32px;
+  display: grid;
+  gap: var(--gap);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+}
+
 @media (min-width: 600px) {
   .bar { display: none; }
-  .page { padding-top: 24px; }
 }
-@media (min-width: 1024px) {
-  .page { padding: 36px 40px 0; }
-  .top { padding: 0 0 22px; }
-  .title { font-size: 2.5rem; }
-  .stage { height: 480px; margin: 40px 0 0; max-width: 792px; }
+
+.top {
+  display: grid;
+  gap: 6px;
+}
+
+.hello {
+  font-size: var(--t-sub);
+  font-weight: var(--fw-semibold);
+  color: var(--ink-2);
+}
+
+.title {
+  font-size: var(--t-page);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--track-title);
+  color: var(--ink);
+}
+
+.stage {
+  min-height: 320px;
+  border-radius: var(--r-panel);
+  border: 1px solid var(--border);
+  background: var(--raised);
 }

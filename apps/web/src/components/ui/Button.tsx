@@ -3,37 +3,36 @@ import { Link, type LinkProps } from 'react-router';
 import css from './Button.module.css';
 
 /**
- * The only filled/outlined button in the app (critique 2026-12-09 §4).
- *
- * - `primary`   iris (`--action`). The one forward action of a screen: never two on one screen.
- * - `secondary` quiet fill + hairline. Every other action, including the confirm step of an
- *               irreversible action ("지우기") — deliberately calm, the words carry the weight.
- * - `quiet`     outline only. Cancel / close / "그대로 두기".
- * - `ink`       RESERVED. Ink fills are not a button style. The single documented exception is the
- *               "다음" after a wrong answer inside the session's '다시' sheet (Session.tsx), where an
- *               iris button would read as "you got it". Do not use it anywhere else.
+ * v6 공용 버튼:
+ * - `primary`   짙은 먹색(--primary). 화면당 하나의 주 동작.
+ * - `accent`    옵틱 틸(--accent). 데이터·특수 강조가 필요할 때만 제한 사용.
+ * - `secondary` 흰 바탕 + 1px --control 테두리. 보조 동작.
+ * - `quiet`     테두리 없는 텍스트 버튼. 취소·닫기·이동.
+ * - `ink`       primary와 같은 먹색(기존 세션 호환).
  */
-export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'ink';
+export type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'quiet' | 'ink';
 export type ButtonSize = 'md' | 'lg';
 
-type Common = { variant?: ButtonVariant; size?: ButtonSize; icon?: ReactNode; block?: boolean; children: ReactNode };
+type Common = { variant?: ButtonVariant; size?: ButtonSize; icon?: ReactNode; iconEnd?: ReactNode; block?: boolean; children: ReactNode };
 
 export const Button = forwardRef<HTMLButtonElement, Common & ButtonHTMLAttributes<HTMLButtonElement>>(
-  function Button({ variant = 'primary', size = 'lg', icon, block, children, className, type = 'button', ...rest }, ref) {
+  function Button({ variant = 'primary', size = 'lg', icon, iconEnd, block, children, className, type = 'button', ...rest }, ref) {
     return (
-      <button ref={ref} type={type} className={`${css.btn} sq ${className ?? ''}`} data-variant={variant} data-size={size} data-block={block || undefined} {...rest}>
+      <button ref={ref} type={type} className={`${css.btn} ${className ?? ''}`} data-variant={variant} data-size={size} data-block={block || undefined} {...rest}>
         {icon}
         <span>{children}</span>
+        {iconEnd}
       </button>
     );
   },
 );
 
-export function ButtonLink({ variant = 'primary', size = 'lg', icon, block, children, className, ...rest }: Common & LinkProps) {
+export function ButtonLink({ variant = 'primary', size = 'lg', icon, iconEnd, block, children, className, ...rest }: Common & LinkProps) {
   return (
-    <Link className={`${css.btn} sq ${className ?? ''}`} data-variant={variant} data-size={size} data-block={block || undefined} {...rest}>
+    <Link className={`${css.btn} ${className ?? ''}`} data-variant={variant} data-size={size} data-block={block || undefined} {...rest}>
       {icon}
       <span>{children}</span>
+      {iconEnd}
     </Link>
   );
 }

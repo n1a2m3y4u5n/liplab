@@ -1,168 +1,262 @@
-/* LIPLAB design tokens v3 — the approved comp (decision 0013, _tools/design-v3/pretty.html)
-   Variable names are the v1 names (101 modules read them); the values are the new language. No raw values in components. */
+/* LIPLAB 디자인 시스템 v6 — Framed Sheet · 시각 음향 스튜디오 (결정 0024)
+   기준: 밝은 화면 하나만, 그림자 없는 1px 경계와 톤 단계, 15px 이상 가독 글자, WCAG AA 이상 대비.
+   보라·라벤더·그라데이션·유리 효과를 폐기하고 스톤 L-프레임 + 흰 시트 + 먹색 주 동작 + 옵틱 틸 데이터 색을 쓴다. */
 
 :root {
-  /* ── Neutrals ─────────────────────────────────────────── */
-  --paper: #ffffff;          /* page background (flow screens) */
-  --grouped: #f6f5fb;        /* hub background: white cards sit on it (lavender-grey, v3) */
-  --paper-2: #f1f0f6;        /* fills: chips, inputs, info boxes, wells */
-  --paper-3: #e7e5f0;        /* pressed fill */
-  --surface: #ffffff;        /* cards, sheets */
-  --surface-2: #faf9fd;      /* quiet raised rows */
-  --seg-thumb: #ffffff;      /* segmented control's sliding pill */
-  --ink: #1b1833;            /* text 16.9:1 on white */
-  --ink-2: #5d5a73;          /* secondary 6.6:1 */
-  --ink-3: #5d5a73;          /* 결정 0020: 옅은 회색 글자를 없앰. ink-2와 같은 값(6.6:1). 예전 #6f6c85 */
-  --ink-4: #b3b0c4;          /* chevrons, disabled glyphs, idle tab icons (not text) */
-  --hairline: #ecebf3;       /* separators, choice-card rims */
-  --hairline-strong: #dcdae6;
-  --line-field: #8e8aa3;     /* 입력칸 테두리: 흰 바탕에서 3:1 이상(WCAG 1.4.11). paper-3은 1.25:1 */
-  --tick: #c3c9d0;           /* chart grid only */
-  --data: #6c4ff6;           /* chart marks (v3): the brand purple */
-  --data-soft: #b6a8ff;      /* quieter marks: past bars, review cards */
+  /* ── v6 표면과 경계 (Framed Sheet) ────────────────────── */
+  --ground: #f3f5f4;          /* L자 앱 프레임 바탕: 차분한 쿨 스톤-틸 기운(1% 채도) */
+  --surface: #ffffff;         /* 흰 작업 시트와 카드 면 */
+  --raised: #f7f8f8;          /* 보조 면: 입력 트랙, 요약 칸, 호버 바탕 */
+  --active: #eaecef;          /* 선택된 내비 행, 눌린 상태 */
+  --border: #dfe3e5;          /* 시트·카드 1px 테두리 (흰 바탕 대비 ~1.3:1) */
+  --rule: #eceff0;            /* 목록·표 내부 1px 구분선 */
+  --control: #c3c8cc;         /* 버튼·입력·선택 1px 테두리 */
+  --control-strong: #767d85;  /* 입력칸 강조·초점 전 테두리 (WCAG 1.4.11 >= 3:1) */
 
-  /* ── Sound bands (data colour, charts only) ─────────── */
-  --coral: #d4520a;          /* low  ~250–900 Hz. 중간(노랑)과 밝기 차를 벌림(접근성 검토 2026-12-09: 1.39:1 → 2.3:1), 예전 #f2701c */
-  --coral-ink: #c2540a;
-  --coral-tint: #fff0e6;
-  --saffron: #f7b500;        /* mid  ~900–3500 Hz. 예전 #f5a000 */
-  --saffron-ink: #8a5a00;
-  --saffron-tint: #fff5db;
-  --iris: #7856f5;           /* high ~3500–8000 Hz */
-  --iris-ink: #6440e6;
-  --iris-tint: #f0ebff;
-  --iris-soft: #c9bdff;
+  /* ── v6 글자 (모든 텍스트 4.5:1 이상) ──────────────────── */
+  --ink: #121417;             /* 본문·제목 먹색 (흰 바탕 18.4:1) */
+  --ink-2: #4b5058;           /* 보조 글자·라벨 (흰 바탕 8.1:1, ground 7.4:1) */
+  --ink-3: #525861;           /* 각주·단위·플레이스홀더 (흰 바탕 7.1:1) */
+  --ink-4: #8d949e;           /* 꺾쇠·비활성 아이콘 전용 (글자에 쓰지 않음) */
 
-  /* ── Semantic ────────────────────────────────────────── */
-  --brand: var(--doka-body);
-  --action: #6c4ff6;          /* brand purple is the action colour in v3; white on it 5.1:1 */
-  --action-hover: #6142f0;
-  --action-press: #5535e3;
-  --action-ink: #5a3be8;      /* links, selected text 6.3:1 */
-  --action-tint: #f1eeff;
-  --on-action: #ffffff;
-  --correct: #0fa968;
-  --correct-ink: #087a4c;
-  --correct-tint: #e3f8ee;
-  --on-correct: #ffffff;
-  --danger: #e5313e;
-  --danger-ink: #d02634;
-  --danger-tint: #ffedee;
-  --retry: #f1f0f6;           /* "다시" is calm, not alarm */
-  --retry-ink: var(--ink);
-  --focus: #6c4ff6;
-  --inverse: #1b1833;
-  --on-inverse: #ffffff;
-  --on-inverse-2: #b4bac3;
-  --inverse-line: rgb(255 255 255 / 0.14);
-  --inverse-ring: transparent;
+  /* ── v6 주 동작(먹색)과 단일 브랜드·데이터 색(옵틱 틸) ─── */
+  --primary: #14171a;         /* 화면당 하나인 주 버튼 채움 (흰 글자 17.9:1) */
+  --primary-hover: #262b31;
+  --primary-press: #0b0d0f;
+  --on-primary: #ffffff;
 
-  /* DOKA: the one character colour on screen */
-  --doka-body: #6c4ff6;
-  --doka-shade: #4f33dc;
-  --doka-ink: #16132b;
+  --accent: #0f6b78;          /* 옵틱 틸: 데이터·활성 탭 밑줄·진행 막대·강조 (흰 글자 5.9:1) */
+  --accent-hover: #0c5964;
+  --accent-press: #094952;
+  --accent-ink: #0a5560;      /* 흰 바탕 위 강조 글자·링크 (8.4:1) */
+  --accent-tint: #eaf4f5;     /* 선택 상태·활성 음절 옅은 면 */
+  --accent-border: #b4d8dd;   /* 활성 칩·강조 판 1px 선 */
+  --on-accent: #ffffff;
 
-  /* ── Type: Pretendard only ───────────────────────────── */
+  /* ── v6 상태 색 (옅은 면 + 같은 계열 짙은 글자) ─────────── */
+  --positive: #157347;
+  --positive-ink: #0f5635;    /* 8.7:1 */
+  --positive-bg: #e7f6ee;
+  --positive-border: #b6e0ca;
+
+  --warning: #a15c07;
+  --warning-ink: #7c4504;     /* 7.9:1 */
+  --warning-bg: #fef6e6;
+  --warning-border: #f0d7a3;
+
+  --danger: #c4242a;
+  --danger-ink: #991b1f;      /* 8.1:1 */
+  --danger-bg: #fdeeee;
+  --danger-border: #f2c2c4;
+
+  /* ── 음향 대역 색 (소리 모양 파형 전용, 접근성 명도 차 유지) ─ */
+  --coral: #c94a12;           /* 낮은 소리 ~250–900 Hz */
+  --coral-ink: #9e380b;
+  --coral-tint: #fdf0ea;
+  --saffron: #c98f00;         /* 중간 소리 ~900–3500 Hz */
+  --saffron-ink: #7a5400;
+  --saffron-tint: #fdf6e3;
+  --iris: #0f6b78;            /* 높은 소리 ~3500–8000 Hz (v6: 보라 폐기, 옵틱 틸로 통일) */
+  --iris-ink: #0a5560;
+  --iris-tint: #eaf4f5;
+  --iris-soft: #8bc4cc;
+
+  /* ── 타이포그래피 (Pretendard Variable, 15px 하한) ─────── */
   --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
-  --font-mono: var(--font-sans); /* v1 name kept: numbers use tabular figures, never a monospace face */
-  --fs-xs: 0.9375rem;   /* 15 caption(결정 0020: 15px 아래 글자 없음) */
-  --fs-sm: 1rem;        /* 16 sub(결정 0020) */
-  --fs-md: 1.0625rem;   /* 17 body */
-  --fs-lg: 1.1875rem;   /* 19 title 3 */
-  --fs-xl: 1.5rem;      /* 24 title 2 (v3) */
-  --fs-2xl: 1.625rem;   /* 26 large title (v3) */
-  --fs-3xl: 2.125rem;   /* 34 figure */
-  --fs-4xl: 2.75rem;    /* 44 hero figure */
+  --font-mono: var(--font-sans);
+
+  --t-page: 1.625rem;         /* 26px 모바일 화면 제목 (PC 28px) */
+  --t-kpi: 1.875rem;          /* 30px 대표 숫자 (tabular-nums) */
+  --t-section: 1.125rem;      /* 18px 구역 제목 */
+  --t-row: 1.0625rem;         /* 17px 목록·카드 제목 */
+  --t-body: 1rem;             /* 16px 본문 */
+  --t-sub: 0.9375rem;         /* 15px 보조 정보·값 (하한선 15px) */
+  --t-small: 0.9375rem;       /* 15px 각주·배지 (하한선 15px) */
+
   --lh-body: 1.55;
-  --lh-tight: 1.32;
+  --lh-tight: 1.28;
   --fw-regular: 400;
   --fw-medium: 500;
   --fw-semibold: 600;
   --fw-bold: 700;
-  --fw-heavy: 800;            /* v3 titles */
-
-  /* ── 글자 역할 여섯 단계(결정 0017). 세부 화면은 이 여섯만 쓴다. 숫자 장식(--fs-3xl·4xl)은 따로 ── */
-  --t-page: 2rem;             /* 32 화면 제목, PC 40 (아래 미디어 쿼리) / 800 (결정 0020) */
-  --t-section: 1.25rem;       /* 20 구역 제목 / 800 */
-  --t-row: 1.0625rem;         /* 17 줄 제목 / 700 */
-  --t-body: 1.0625rem;        /* 17 본문 / 400~500 */
-  --t-sub: 1rem;              /* 16 보조 / 500(결정 0020: 작은 회색 설명이 눈에 안 들어와 키움) */
-  --t-small: 0.9375rem;       /* 15 작은 글, 각주 / 500(결정 0020) */
-  --track-title: -0.035em;
+  --fw-heavy: 700;            /* v6: 과한 800 대신 정제된 700 */
+  --track-title: -0.028em;
   --track-body: -0.005em;
 
-  /* ── Space (4px grid) ────────────────────────────────── */
-  --s-1: 0.25rem; --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem; --s-5: 1.25rem;
-  --s-6: 1.5rem; --s-8: 2rem; --s-10: 2.5rem; --s-12: 3rem; --s-16: 4rem;
-  --gutter: 1.25rem;
+  /* ── 간격 (4px 기준, 통일된 거터) ──────────────────────── */
+  --s-1: 0.25rem;             /* 4 */
+  --s-2: 0.5rem;              /* 8 */
+  --s-3: 0.75rem;             /* 12 */
+  --s-4: 1rem;                /* 16 */
+  --s-5: 1.25rem;             /* 20 */
+  --s-6: 1.5rem;              /* 24 */
+  --s-8: 2rem;                /* 32 */
+  --s-10: 2.5rem;             /* 40 */
+  --s-12: 3rem;               /* 48 */
+  --s-16: 4rem;               /* 64 */
+  --gap: 16px;                /* 그리드 단일 거터 (PC 20px) */
+  --pad: 16px;                /* 시트 좌우 여백 (PC 28px) */
+  --panel-pad: 20px;          /* 카드 안쪽 여백 */
+  --gutter: 1rem;
 
-  /* ── Shape ───────────────────────────────────────────── */
-  --r-sm: 12px; --r-md: 18px; --r-lg: 24px; --r-xl: 30px; --r-full: 999px;
-  /* 모서리 세 가지(결정 0017): 칸·판 24, 버튼·입력 16, 알약 999 */
-  --r-tile: 24px; --r-control: 16px; --r-pill: 999px;
-  /* 세부 화면 틀(결정 0017): 뒤로 → 제목 → 설명 한 줄 → 내용. PC에서 본문 폭과 왼쪽 시작점을 하나로 */
-  --detail-w: 880px;
-  --detail-top: 12px;         /* 휴대폰: 뒤로가기 줄 위 */
+  /* ── 모서리 (엣지 있는 절제된 직선 기반 3단계 + 시트) ──── */
+  --r-sheet: 14px;            /* 흰 작업 시트 */
+  --r-panel: 10px;            /* 카드·패널 */
+  --r-control: 8px;           /* 버튼·입력·세그먼트 */
+  --r-chip: 6px;              /* 배지·작은 칩 */
+  --r-pill: 999px;            /* 진행 막대 트랙 등 원형 전용 */
+
+  /* ── 크기와 레이아웃 ───────────────────────────────────── */
+  --sidebar-w: 232px;
+  --rail-w: 84px;
+  --sheet-inset: 8px;
   --touch: 48px;
-  --touch-primary: 56px;
-  --w-shell: 1080px;
-  --w-flow: 640px;
+  --touch-primary: 52px;
+  --page-max: 1440px;         /* 넓은 모니터에서 빈 공간 없이 꽉 차도록 확장 */
+  --detail-w: 960px;
+  --detail-top: 16px;
+  --w-shell: 1200px;
+  --w-flow: 680px;
 
-  /* ── Elevation (floating things only) ───────────────── */
-  --shadow-card: 0 1px 2px rgb(27 24 51 / 0.04), 0 8px 24px rgb(27 24 51 / 0.06);
-  --shadow-float: 0 2px 8px rgb(27 24 51 / 0.05), 0 16px 40px rgb(27 24 51 / 0.12);
-  --shadow-press: 0 1px 2px rgb(27 24 51 / 0.06);
-  --shadow-brand: none;      /* 결정 0017: 주 버튼의 보라 번짐 그림자를 걷음. 오늘 화면 .go만 자체 그림자(승인 시안) */
+  /* ── 그림자 (정지 요소에는 없음, 플로팅 시트·모달 전용) ── */
+  --shadow-card: none;
+  --shadow-press: none;
+  --shadow-brand: none;
+  --shadow-float: 0 8px 28px rgb(18 20 23 / 0.12), 0 1px 3px rgb(18 20 23 / 0.08);
 
-  /* ── 브랜드 면 (v4: 그라데이션 없이 단색 보라, 결정 0015) ─────── */
-  --brand-grad: var(--action);
-  --brand-hero: var(--action);
-  --brand-deep: #4b2fd9;
-  --stage: var(--paper-2);
-  /* practice-kind tiles: pastel field + its ink */
-  --tile-sky: #e6f3ff; --tile-sky-ink: #174a86;
-  --tile-peach: #ffece6; --tile-peach-ink: #8c321b;
-  --tile-mint: #e3f7ee; --tile-mint-ink: #0f5c3d;
-  --tile-lemon: #fff5d6; --tile-lemon-ink: #7a5600;
-  --tile-lilac: #efeef4;       /* 독화·보여 줄 말 판(디자인 언어 v4 §1). 화면마다 #efeef4로 적던 것을 토큰으로 */
-
-  /* ── Motion ──────────────────────────────────────────── */
-  --dur-press: 120ms;
-  --dur-quick: 160ms;
-  --dur-move: 260ms;
-  --dur-page: 320ms;
-  --dur-moment: 900ms;
+  /* ── 움직임 (자연스러운 감속, 뜻이 있는 전환만) ────────── */
+  --dur-press: 100ms;
+  --dur-quick: 150ms;
+  --dur-move: 240ms;
+  --dur-page: 280ms;
+  --dur-moment: 800ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
   --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
 
+  /* ── 하위 화면 호환 별칭 (2단계 이관 전 화면도 v6 톤 자동 상속) ─ */
+  --paper: var(--surface);
+  --grouped: var(--ground);
+  --paper-2: var(--raised);
+  --paper-3: var(--active);
+  --surface-2: var(--raised);
+  --seg-thumb: var(--surface);
+  --hairline: var(--border);
+  --hairline-strong: var(--control);
+  --line-field: var(--control-strong);
+  --tick: #cfd4d8;
+  --data: var(--accent);
+  --data-soft: var(--iris-soft);
+
+  --brand: var(--accent);
+  --action: var(--primary);
+  --action-hover: var(--primary-hover);
+  --action-press: var(--primary-press);
+  --action-ink: var(--accent-ink);
+  --action-tint: var(--accent-tint);
+  --on-action: var(--on-primary);
+  --correct: var(--positive);
+  --correct-ink: var(--positive-ink);
+  --correct-tint: var(--positive-bg);
+  --on-correct: #ffffff;
+  --danger-tint: var(--danger-bg);
+  --retry: var(--raised);
+  --retry-ink: var(--ink);
+  --focus: var(--accent);
+  --inverse: #14171a;
+  --on-inverse: #ffffff;
+  --on-inverse-2: #c2c7ce;
+  --inverse-line: rgb(255 255 255 / 0.16);
+  --inverse-ring: transparent;
+
+  --doka-body: var(--accent);
+  --doka-shade: var(--accent-hover);
+  --doka-ink: var(--ink);
+  --brand-grad: var(--primary);
+  --brand-hero: var(--primary);
+  --brand-deep: var(--accent-ink);
+  --stage: var(--raised);
+
+  --tile-sky: var(--raised);
+  --tile-sky-ink: var(--accent-ink);
+  --tile-peach: var(--warning-bg);
+  --tile-peach-ink: var(--warning-ink);
+  --tile-mint: var(--positive-bg);
+  --tile-mint-ink: var(--positive-ink);
+  --tile-lemon: var(--warning-bg);
+  --tile-lemon-ink: var(--warning-ink);
+  --tile-lilac: var(--raised);
+
+  --fs-xs: var(--t-small);
+  --fs-sm: var(--t-sub);
+  --fs-md: var(--t-body);
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.625rem;
+  --fs-3xl: 2rem;
+  --fs-4xl: 2.5rem;
+
+  --r-sm: var(--r-chip);
+  --r-md: var(--r-control);
+  --r-lg: var(--r-panel);
+  --r-xl: var(--r-sheet);
+  --r-tile: var(--r-panel);
+
   color-scheme: light;
 }
 
-/* 다크 모드는 없다(2026-12-09 사장님 "다크모드를 넣지 말자 색감이 너무 구려진다"). 밝은 화면 하나만 쓴다. */
-
-/* 보여 주기 카드의 흰 종이 면. 밝은 화면과 같은 값이라 지금은 차이가 없지만 data-sheet='paper'를 쓰는 곳이 있어 남긴다. */
+/* 보여 주기 카드 흰 종이 면 */
 [data-sheet='paper'] {
-  --paper: #ffffff; --grouped: #f6f5fb; --paper-2: #f1f0f6; --paper-3: #e7e5f0; --surface: #ffffff; --surface-2: #faf9fd; --seg-thumb: #ffffff;
-  --ink: #1b1833; --ink-2: #5d5a73; --ink-3: #5d5a73; --ink-4: #b3b0c4;
-  --hairline: #ecebf3; --hairline-strong: #dcdae6; --tick: #c3c9d0;
+  --paper: #ffffff;
+  --surface: #ffffff;
+  --ground: #f3f5f4;
+  --raised: #f7f8f8;
+  --ink: #121417;
+  --ink-2: #4b5058;
+  --ink-3: #525861;
+  --border: #dfe3e5;
   color-scheme: light;
 }
 
-/* High contrast: heavier lines, all secondary text becomes ink */
-:root[data-contrast='high'], :root[data-contrast='high'] [data-sheet='paper'] {
-  --ink-2: var(--ink); --ink-3: var(--ink);
-  --hairline: var(--ink-2); --tick: var(--ink-2);
+/* 고대비 보기 설정: 경계선과 보조 글자를 짙게 */
+:root[data-contrast='high'],
+:root[data-contrast='high'] [data-sheet='paper'] {
+  --ink-2: var(--ink);
+  --ink-3: var(--ink);
+  --border: var(--ink);
+  --rule: var(--ink-2);
+  --control: var(--ink);
+  --hairline: var(--ink);
+  --hairline-strong: var(--ink);
+  --tick: var(--ink);
 }
 
-@media (min-width: 600px) { :root { --gutter: 1.5rem; } }
-@media (min-width: 1024px) { :root { --gutter: 2rem; } }
-/* 쪽 내용 폭: 넓은 모니터에서는 내용이 커지고 앱 틀이 가운데에 둔다(사장님 2026-12-09 "화면 비율이 이따구인데?": 1120px 왼쪽 붙임이라 오른쪽 절반이 비었다) */
-:root { --page-max: 1120px; }
-@media (min-width: 1600px) { :root { --page-max: 1240px; } }
-@media (min-width: 1840px) { :root { --page-max: 1400px; } }
-@media (min-width: 2200px) { :root { --page-max: 1560px; } }
-@media (min-width: 900px) { :root { --t-page: 2.5rem; --detail-top: 40px; } }
+@media (min-width: 600px) {
+  :root {
+    --pad: 24px;
+    --gutter: 1.5rem;
+    --gap: 18px;
+  }
+}
 
-/* Big-button comfort mode (settings) */
-:root[data-big="on"] { --touch: 56px; --touch-primary: 64px; }
+@media (min-width: 1024px) {
+  :root {
+    --pad: 32px;
+    --gutter: 2rem;
+    --gap: 20px;
+    --t-page: 1.75rem; /* 28px */
+    --detail-top: 28px;
+  }
+}
+
+@media (min-width: 1680px) {
+  :root {
+    --page-max: 1600px;
+  }
+}
+
+/* 큰 버튼 편안한 보기 */
+:root[data-big='on'] {
+  --touch: 56px;
+  --touch-primary: 60px;
+}
