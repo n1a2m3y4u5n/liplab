@@ -17,6 +17,8 @@
   --hairline: #ecebf3;       /* separators, choice-card rims */
   --hairline-strong: #dcdae6;
   --tick: #c3c9d0;           /* chart grid only */
+  --data: #6c4ff6;           /* chart marks (v3): the brand purple */
+  --data-soft: #b6a8ff;      /* quieter marks: past bars, review cards */
 
   /* ── Sound bands (data colour, charts only) ─────────── */
   --coral: #f2701c;          /* low  ~250–900 Hz */

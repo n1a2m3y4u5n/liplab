@@ -24,16 +24,21 @@ import css from './Records.module.css';
 /** Totals in one hairline row. `null` draws the same row unfilled (the empty state's preview). */
 function Ledger({ t }: { t: Totals | null }) {
   const cells = [
-    { k: '연습한 날', v: t?.days ?? null, u: '일' },
-    { k: '연습 시간', v: t?.minutes ?? null, u: '분' },
-    { k: '들은 문항', v: t?.items ?? null, u: '개' },
-    { k: '첫 시도 정답', v: t ? pctOf(t.firstCorrect, t.items) : null, u: '%' },
-    { k: '익숙해진 소리', v: t?.familiar ?? null, u: `/${PHONEMES.length}` },
+    { k: '연습한 날', v: t?.days ?? null, u: '일', tone: 'sky', icon: 'calendar' },
+    { k: '연습 시간', v: t?.minutes ?? null, u: '분', tone: 'mint', icon: 'headphone' },
+    { k: '들은 문항', v: t?.items ?? null, u: '개', tone: 'peach', icon: 'speaker' },
+    { k: '첫 시도 정답', v: t ? pctOf(t.firstCorrect, t.items) : null, u: '%', tone: 'lemon', icon: 'check' },
+    { k: '익숙해진 소리', v: t?.familiar ?? null, u: `/${PHONEMES.length}`, tone: 'brand', icon: 'sparkles' },
   ];
   return (
     <dl className={css.ledger}>
       {cells.map((l) => (
-        <div key={l.k}><dt>{l.k}</dt><dd>{l.v === null ? <span className="mono" data-empty>—</span> : <><span className="mono">{l.v}</span><small>{l.u}</small></>}</dd></div>
+        <div key={l.k} data-tone={l.tone}>
+          <dt>{l.k}</dt>
+          <dd>{l.v === null ? <span className="num" data-empty>—</span> : <><span className="num">{l.v}</span><small>{l.u}</small></>}</dd>
+          <img src={`/f3d/${l.icon}.webp`} alt="" width={44} height={44} loading="lazy" />
+          {l.tone === 'brand' && t && <span className={css.famBar} aria-hidden><i style={{ width: `${(t.familiar / PHONEMES.length) * 100}%` }} /></span>}
+        </div>
       ))}
     </dl>
   );

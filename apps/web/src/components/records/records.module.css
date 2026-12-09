@@ -1,10 +1,10 @@
 /* ── panels ───────────────────────────────────────────── */
 .panel { display: grid; gap: var(--s-4); align-content: start; }
-.panelH { font-size: var(--fs-lg); font-weight: var(--fw-bold); }
-.panelH :global(.mono) { font-size: var(--fs-md); color: var(--ink-2); font-weight: 500; margin-left: 4px; }
+.panelH { font-size: var(--fs-lg); font-weight: var(--fw-heavy); letter-spacing: -0.035em; }
+.panelH :global(.mono) { font-size: var(--fs-md); color: var(--action-ink); font-weight: var(--fw-heavy); margin-left: 4px; }
 .panelH :global(.mono) i { font-style: normal; color: var(--ink-3); margin: 0 1px; }
 .panelLead { font-size: var(--fs-sm); color: var(--ink-2); }
-.panelLead b { font-size: var(--fs-lg); color: var(--ink); font-weight: 600; }
+.panelLead b { font-size: var(--fs-xl); color: var(--ink); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
 .panelLead span { margin-left: var(--s-2); font-size: var(--fs-xs); }
 .panelSub { font-size: var(--fs-sm); color: var(--ink-2); margin-top: calc(var(--s-2) * -1); }
 .honest { padding-top: var(--s-3); border-top: 1px solid var(--hairline); }
@@ -21,9 +21,9 @@
 .mstSet b { font-size: var(--fs-lg); font-weight: var(--fw-bold); justify-self: start; text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .mstSet small { font-size: var(--fs-xs); color: var(--ink-2); margin-top: 3px; word-break: keep-all; } /* wraps rather than cutting the count off */
 .mstLine { position: relative; height: 12px; border-bottom: 1px solid var(--hairline-strong); }
-.mstLine i { position: absolute; bottom: -4px; width: 8px; height: 8px; margin-left: -4px; border-radius: 2px; transform: rotate(45deg); }
+.mstLine i { position: absolute; bottom: -4px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); }
 .mstLine em { position: absolute; bottom: -4px; height: 16px; width: 1px; background: var(--ink-3); }
-.mstCheck { color: var(--correct-ink); }
+.mstCheck { color: var(--action); }
 @media (max-width: 599px) {
   .mst li { grid-template-columns: minmax(0, 3.4em) minmax(0, 1fr) 14px; }
   .mst li.mstHead, .mstLine { display: none; }
@@ -49,11 +49,10 @@
 .sesVal { display: inline-flex; align-items: center; gap: var(--s-2); }
 .sesVal :global(.mono) { min-width: 3.2em; text-align: right; color: var(--ink); font-weight: 600; }
 .moreBtn {
-  justify-self: start; min-height: var(--touch); padding: 0 var(--s-2); margin-top: calc(var(--s-2) * -1);
-  border: 0; background: none; color: var(--ink-2); font-size: var(--fs-sm); font-weight: var(--fw-semibold);
-  text-decoration: underline; text-decoration-color: var(--hairline-strong); text-underline-offset: 4px;
+  justify-self: start; min-height: 40px; padding: 0 var(--s-4); margin-top: calc(var(--s-1) * -1);
+  border: 0; border-radius: var(--r-full); background: var(--action-tint); color: var(--action-ink); font-size: var(--fs-sm); font-weight: var(--fw-bold);
 }
-@media (hover: hover) { .moreBtn:hover { color: var(--ink); } }
+@media (hover: hover) { .moreBtn:hover { filter: brightness(0.97); } }
 
 /* practice beside real life: one column per week, two lanes */
 .life { display: grid; gap: var(--s-1); }
@@ -62,11 +61,11 @@
 .lifeLane { padding-bottom: var(--s-2); }
 .lifeLane li { display: grid; justify-items: center; align-content: end; gap: 4px; min-width: 0; font-size: var(--fs-xs); }
 .lifeLane li[data-empty] :global(.mono) { color: var(--ink-3); }
-.lifeBar { position: relative; width: 100%; max-width: 28px; height: 52px; border-bottom: 1px solid var(--ink-3); }
-.lifeBar i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 2px 2px 0 0; background: var(--ink-2); }
+.lifeBar { position: relative; width: 100%; max-width: 28px; height: 52px; border-bottom: 1px solid var(--hairline-strong); }
+.lifeBar i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, #8a73ff, #6244f0); }
 .lifeRate { display: grid; gap: 2px; width: 18px; }
 .lifeRate i { height: 4px; border-radius: 1.5px; background: var(--hairline-strong); }
-.lifeRate i[data-on] { background: var(--ink); }
+.lifeRate i[data-on] { background: var(--data); }
 .lifeLane small { font-size: calc(var(--fs-xs) * 0.9); color: var(--ink-2); white-space: nowrap; }
 .lifeNone { width: 18px; height: 1px; margin-bottom: 20px; border-top: 1px dashed var(--hairline-strong); }
 .lifeWeeks { border-top: 1px solid var(--hairline-strong); padding-top: 4px; }
@@ -81,7 +80,7 @@
 .sel, .over { display: grid; gap: var(--s-4); align-content: start; }
 .selHead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s-3); }
 .selGlyph {
-  width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center;
+  width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
   font-size: var(--fs-2xl); font-weight: var(--fw-bold); background: var(--c); color: var(--doka-ink);
 }
 .selGlyph[data-state='practicing'] { background: var(--surface); box-shadow: inset 0 0 0 2.5px var(--c); color: var(--ink); }
@@ -106,8 +105,8 @@
 .checks li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: var(--s-2); min-height: 32px; color: var(--ink-2); }
 .checks li :global(.mono) { color: var(--ink); }
 .checks li[data-ok] { color: var(--ink); }
-.checkMark { width: 16px; height: 16px; border-radius: 5px; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--hairline-strong); }
-.checks li[data-ok] .checkMark { background: var(--ink); color: var(--paper); box-shadow: none; }
+.checkMark { width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--hairline-strong); }
+.checks li[data-ok] .checkMark { background: var(--action); color: #ffffff; box-shadow: none; }
 
 .conf, .pairs { list-style: none; margin: 0; padding: 0; display: grid; }
 .confRow, .confBtn, .pairBtn {
@@ -122,8 +121,8 @@
 .confRow :global(.mono), .confBtn :global(.mono), .pairBtn :global(.mono) { font-size: var(--fs-sm); color: var(--ink-2); text-align: right; }
 @media (hover: hover) { .confBtn:hover:not(:disabled), .pairBtn:hover:not(:disabled) { background: var(--surface-2); } }
 .confBtn:disabled, .pairBtn:disabled { cursor: default; }
-.confBar { height: 8px; border-radius: 2px; background: var(--paper-2); overflow: hidden; }
-.confBar i { display: block; height: 100%; border-radius: 2px; background: var(--ink-2); }
+.confBar { height: 10px; border-radius: 5px; background: var(--paper-2); overflow: hidden; }
+.confBar i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #b6a8ff, #6c4ff6); }
 .pairBtn { grid-template-columns: minmax(0, 8.5em) minmax(2rem, 1fr) auto; }
 .pair { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; white-space: nowrap; }
 .pair b { font-weight: var(--fw-bold); text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 2px; text-underline-offset: 4px; }
