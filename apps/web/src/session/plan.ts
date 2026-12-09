@@ -2,6 +2,7 @@ import { State, initialSnr, snrSessionStart, snrThreshold, weightedSnr, type Snr
 import { josa, ro } from '../lib/josa';
 import { dueReview } from './review';
 import { contrastKeys, emphasisFor, hearingNote, soundDifficulty, type HearingModel } from '../hearing/audibility';
+import { familyIn } from '../listen/learner';
 import type { Band, Profile } from '../state/profile';
 import { listeningOnly, phonemeMastery, targetPhoneme, type SessionLog, type Voice } from '../state/practice';
 
@@ -38,6 +39,18 @@ export const LADDER: Step[] = [
     where: 'ㅗ와 ㅜ는 둘 다 입을 모아서 낮은 소리 쪽에서 비슷하게 들려요.',
     sets: [['오', '우'], ['고', '구'], ['소', '수']],
   },
+  // 자음은 방식 → 위치 → 높은 소리 순서(02-learning-design §4.1 대조 크기, §6.1 L3). 방식·위치 짝은 소리 지도의 빗금
+  // (들리기 어려운 곳) 밖에서도 구별되는 큰 차이라, 자음 연습의 첫 자리로 둔다(언어재활사 2차 채점 2026-12-09).
+  {
+    id: 'manner', title: '방식 구별', focus: 'ㅁ·ㅅ·ㄷ', freq: 'low',
+    where: '코로 울리는 ㅁ, 바람이 새는 ㅅ, 막았다 터지는 ㄷ은 소리를 내는 방식이 달라요.',
+    sets: [['마', '다'], ['마', '사'], ['사', '다'], ['마', '사', '다']],
+  },
+  {
+    id: 'place', title: '위치 구별', focus: 'ㅂ·ㄷ·ㄱ', freq: 'mid',
+    where: '입술(ㅂ), 혀끝(ㄷ), 혀 뒤(ㄱ)처럼 막는 자리가 달라 소리가 시작되는 모양이 달라요.',
+    sets: [['바', '다'], ['다', '가'], ['바', '가'], ['바', '다', '가']],
+  },
   {
     id: 's-j-ch', title: '첫소리 구별', focus: 'ㅅ·ㅈ·ㅊ', freq: 'high',
     where: '높은 소리라 작고 짧게 들려요. 첫소리의 바람 소리 길이가 달라요.',
@@ -60,8 +73,54 @@ export const LADDER: Step[] = [
   },
 ];
 
-/** Where each start band enters the ladder. Band 4 enters at ㅅ·ㅈ·ㅊ and practises the core in noise. */
+/**
+ * 시작 단계(band)마다 사다리에 들어서는 자리. 3·4단계는 자음을 ㅅ·ㅈ·ㅊ가 아니라 방식 구별부터 한다(높은 소리가 덜 들려도
+ * 구별되는 큰 차이). 4단계는 핵심을 잡음 속에서 한다. 자음 대비 가운데 방식이 잡음에 가장 강해서 잡음 속 첫 자리로도 쉽다.
+ */
 const ENTRY: Record<Exclude<Band, 0>, number> = { 1: 0, 2: 1, 3: 3, 4: 3 };
+/** 시작 단계가 들어서는 사다리 자리(첫 화면 미리보기, 학습 탭) */
+export const entryStep = (band: Band) => ENTRY[(band === 0 ? 1 : band) as Exclude<Band, 0>];
+
+/**
+ * 들어서는 자리가 바뀌어도 이미 한 연습은 빼앗지 않는다: 그 뒤 단계에 첫 시도가 PLACED_MIN 번 이상(짧은 연습 하나의 핵심쯤,
+ * 몸풀기나 복습 카드로 우연히 나온 몇 장은 세지 않는다) 있으면 거기서부터 오른다. 시도는 연습의 단계가 아니라
+ * 보기 묶음이 속한 단계(familyIn)로 센다.
+ */
+export const PLACED_MIN = 6;
+/** 사다리 단계별 첫 시도 수(보기 묶음이 속한 단계로 센다) */
+export function practisedSteps(sessions: SessionLog[]): Map<string, number> {
+  const n = new Map<string, number>();
+  for (const s of sessions) for (const t of s.trials) {
+    if (t.retest || t.options.length < 2) continue;
+    const f = familyIn(LADDER, t.options);
+    n.set(f, (n.get(f) ?? 0) + 1);
+  }
+  return n;
+}
+function placedAt(practised: Map<string, number>, entry: number): number {
+  for (let i = entry; i < LADDER.length; i++) if ((practised.get(LADDER[i]!.id) ?? 0) >= PLACED_MIN) return i;
+  return entry;
+}
+
+/**
+ * 몸풀기와 마무리(02-learning-design §5 '잘 아는 카드로, 성공으로 시작'). 이미 익숙한 대비만 쓴다: 오늘 단계와 그 아래에서,
+ * 실제로 연습한 단계(첫 시도 PLACED_MIN 번 이상)의 묶음 가운데 소리가 모두 '익숙해요'인 것, 가까운 단계부터.
+ * 소리 하나가 익숙해도 그 대비를 들어 본 적이 없으면 쓰지 않는다(ㅂ을 ㅍ과 구별해 익혔다고 ㅂ/ㄷ가 익숙한 것은 아니다).
+ * 그런 묶음이 없으면(첫 연습 등) 가장 큰 대비: 아/이, 한 음절과 두 음절.
+ */
+export const WARM_START: string[][] = [['아', '이'], ['배', '배추'], ['모', '모자'], ['나', '나비']];
+export function warmSets(stepIndex: number, mastery: ReturnType<typeof phonemeMastery>, practised: Map<string, number> = new Map()): string[][] {
+  const known = (set: string[]) => set.every((a) => {
+    const id = targetPhoneme(a, set);
+    return !!id && mastery[id]?.state === 'familiar';
+  });
+  for (let i = stepIndex; i >= 0; i--) {
+    if ((practised.get(LADDER[i]!.id) ?? 0) < PLACED_MIN) continue;
+    const sets = LADDER[i]!.sets.filter(known);
+    if (sets.length) return sets;
+  }
+  return WARM_START;
+}
 
 export type Segment = 'warm' | 'core' | 'review' | 'close';
 export const SEGMENT_LABEL: Record<Segment, string> = { warm: '몸풀기', core: '핵심', review: '섞인 복습', close: '마무리' };
@@ -107,6 +166,8 @@ export type Plan = {
   noise: NoisePlan | null;
   /** sound-map ids of this step that are already familiar (the deck's learner model leans to the others) */
   familiar?: string[];
+  /** 몸풀기·마무리의 보기 묶음: 이미 익숙한 대비, 없으면 가장 큰 대비(warmSets) */
+  warm?: string[][];
   /** what the audiogram changed in today's step (hearing/audibility), or null: nothing changed */
   hearing?: HearingPlan | null;
   /**
@@ -155,9 +216,9 @@ export function recentConfusions(sessions: SessionLog[]): { answer: string; pick
 
 const stepIds = (i: number) => new Set(LADDER[i]!.sets.flatMap((set) => set.map((a) => targetPhoneme(a, set))).filter((x): x is string => !!x));
 
-/** The step to practise: the first one from the entry point whose sounds aren't all familiar yet. */
-function currentStep(band: Exclude<Band, 0>, m: ReturnType<typeof phonemeMastery>): number {
-  for (let i = ENTRY[band]; i < LADDER.length; i++) {
+/** 연습할 단계: 오르기 시작하는 자리(들어서는 자리, 또는 이미 연습한 단계)부터 소리가 아직 다 익숙하지 않은 첫 단계 */
+function currentStep(band: Exclude<Band, 0>, m: ReturnType<typeof phonemeMastery>, practised: Map<string, number>): number {
+  for (let i = placedAt(practised, ENTRY[band]); i < LADDER.length; i++) {
     if ([...stepIds(i)].some((id) => m[id]?.state !== 'familiar')) return i;
   }
   return LADDER.length - 1; // everything familiar: keep the last step as upkeep
@@ -175,7 +236,8 @@ export function todayPlan(
   const first = sessions.length === 0;
   const listenBand = (band === 0 ? 1 : band) as Exclude<Band, 0>;
   const mastery = phonemeMastery(sessions);
-  const auto = currentStep(listenBand, mastery);
+  const practised = practisedSteps(sessions);
+  const auto = currentStep(listenBand, mastery, practised);
   const picked = pick ? LADDER.findIndex((s) => s.id === pick) : -1;
   const stepIndex = picked >= 0 ? picked : auto;
   const base = LADDER[stepIndex]!;
@@ -210,5 +272,6 @@ export function todayPlan(
         : '이 단계의 소리가 아직 ‘익숙해짐’ 전이에요. 다른 목소리로도 들어 봐요.';
   const reviewPairs = due.map((c) => c.pair);
   const familiar = [...stepIds(stepIndex)].filter((id) => mastery[id]?.state === 'familiar');
-  return { listening: band !== 0, first, step, stepIndex, minutes, counts, items, why, confusion: top, reviewPairs, noise, familiar, hearing, ...(ear ? { hearingModel: ear } : {}) };
+  const warm = warmSets(stepIndex, mastery, practised);
+  return { listening: band !== 0, first, step, stepIndex, minutes, counts, items, why, confusion: top, reviewPairs, noise, familiar, warm, hearing, ...(ear ? { hearingModel: ear } : {}) };
 }

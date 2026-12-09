@@ -108,7 +108,8 @@ test('band 4 practises the core in noise, described without dB on Home', async (
   await seed(page, 4);
   await page.goto('/');
   const rec = page.locator('section[aria-labelledby="rec-title"]');
-  const title = rec.getByRole('heading', { level: 1, name: /^잡음 속 첫소리 구별$/ });
+  // 3·4단계 새 학습자는 자음의 첫 자리 '방식 구별'부터(언어재활사 2차 채점 2026-12-09)
+  const title = rec.getByRole('heading', { level: 1, name: /^잡음 속 방식 구별$/ });
   // 잡음 설명은 '이렇게 맞췄어요'(본문 바로 아래)에 있다
   const what = page.getByText(/처음엔 또렷하게, 맞히면 잡음을 키워요/);
   await expect(title).toBeVisible();

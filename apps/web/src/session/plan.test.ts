@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { SessionLog, TrialLog } from '../state/practice';
-import { LADDER, NOISE_START_DB, snrTrack, todayPlan } from './plan';
-import { buildDeck, deckSeed, ladderHearingPrior, voicesFor } from './deck';
+import { LADDER, NOISE_START_DB, PLACED_MIN, WARM_START, entryStep, snrTrack, todayPlan, warmSets } from './plan';
+import { buildDeck, deckSeed, ladderHearingPrior, refloor, voicesFor, widerSet } from './deck';
+import { phonemeMastery, targetPhoneme } from '../state/practice';
 
 const NOW = new Date(2026, 11, 9, 10).getTime();
 const trial = (o: Partial<TrialLog>): TrialLog => ({
@@ -20,7 +21,7 @@ describe('todayPlan', () => {
     expect(todayPlan({ band: 1, minutes: 10 }, []).step.id).toBe('detect');
     expect(todayPlan({ band: 2, minutes: 10 }, []).step.id).toBe('vowels');
     const p3 = todayPlan({ band: 3, minutes: 10 }, []);
-    expect(p3.step.id).toBe('s-j-ch');
+    expect(p3.step.id).toBe('manner');
     expect(p3.first).toBe(true);
     expect(p3.minutes).toBe(5);
     expect(p3.items).toBe(12);
@@ -51,6 +52,94 @@ describe('todayPlan', () => {
     expect(p.first).toBe(true);
     expect(p.confusion).toBeNull();
     expect(buildDeck(p, [lips], 1).some((x) => x.seg === 'review')).toBe(false);
+  });
+});
+
+// 자음은 방식 → 위치 → 높은 소리(02-learning-design §4.1·§6.1 L3). 언어재활사 2차 채점: 첫 연습이 소리 지도 빗금 안의
+// ㅅ·ㅈ·ㅊ였고, 그 앞의 방식·위치 단계가 없었다
+describe('자음 사다리 순서와 시작 단계가 들어서는 자리', () => {
+  const at = (id: string) => LADDER.findIndex((s) => s.id === id);
+  it('방식·위치가 높은 소리 앞에 있고, 새 묶음은 모두 녹음이 있다', () => {
+    expect(at('manner')).toBeLessThan(at('place'));
+    expect(at('place')).toBeLessThan(at('s-j-ch'));
+    expect(at('o-u')).toBeLessThan(at('manner'));
+    for (const id of ['manner', 'place']) {
+      const step = LADDER[at(id)]!;
+      for (const set of step.sets) for (const syl of set) expect(voicesFor(syl).length, `${id}: ${syl}`).toBeGreaterThanOrEqual(4);
+      // 한 단계 안의 짝은 모두 첫소리만 다르다(같은 모음 ㅏ)
+      for (const set of step.sets) expect(new Set(set.map((x) => targetPhoneme(x, set))).size).toBe(set.length);
+    }
+  });
+  it('3·4단계는 자음을 방식부터, 1·2단계는 들어서는 자리 그대로', () => {
+    expect(entryStep(3)).toBe(at('manner'));
+    expect(entryStep(4)).toBe(at('manner'));
+    expect(todayPlan({ band: 4, minutes: 10 }, []).step.id).toBe('manner');
+    expect(entryStep(1)).toBe(0);
+    expect(entryStep(2)).toBe(at('vowels'));
+    // 2단계 학습자는 ㅗ/ㅜ 다음에 방식, 위치를 거쳐 오른다
+    const voices = ['f1', 'm1'] as const;
+    const known = (ids: string[]) => LADDER.filter((s) => ids.includes(s.id)).flatMap((st) => st.sets.flatMap((set) => set.flatMap((answer) => Array.from({ length: 12 }, (_, k) => trial({ at: k, options: set, answer, picked: answer, voice: voices[k % 2]! })))));
+    expect(todayPlan({ band: 2, minutes: 10 }, [log(known(['vowels', 'o-u']))]).step.id).toBe('manner');
+    expect(todayPlan({ band: 2, minutes: 10 }, [log(known(['vowels', 'o-u', 'manner']))]).step.id).toBe('place');
+  });
+  it('이미 연습하던 자리는 지킨다: 첫 시도가 충분한 뒤 단계에서 오르기 시작', () => {
+    const sjc = (n: number) => log(Array.from({ length: n }, (_, k) => trial({ at: k, options: ['사', '자', '차'], answer: '사', picked: k % 3 ? '사' : '자', correct: !!(k % 3) })));
+    expect(todayPlan({ band: 3, minutes: 10 }, [sjc(PLACED_MIN)]).step.id).toBe('s-j-ch');
+    expect(todayPlan({ band: 4, minutes: 10 }, [sjc(PLACED_MIN)]).step.id).toBe('s-j-ch');
+    // 뒤 단계 카드 몇 장(몸풀기, 복습 짝)으로는 자리가 바뀌지 않는다
+    expect(todayPlan({ band: 3, minutes: 10 }, [sjc(PLACED_MIN - 1)]).step.id).toBe('manner');
+    // 들어서는 자리 아래로는 내려가지 않는다: 모음 기록이 있는 3단계도 방식부터
+    const vowels = log(Array.from({ length: 12 }, (_, k) => trial({ at: k, options: ['아', '이'], answer: '아', picked: '아' })));
+    expect(todayPlan({ band: 3, minutes: 10 }, [vowels]).step.id).toBe('manner');
+  });
+});
+
+describe('몸풀기·마무리: 이미 아는 것만', () => {
+  const voices = ['f1', 'm1'] as const;
+  const knownTrials = (sets: string[][]) => sets.flatMap((set) => set.flatMap((answer) => Array.from({ length: 12 }, (_, k) => trial({ at: k, options: set, answer, picked: answer, voice: voices[k % 2]! }))));
+  it('첫 연습은 가장 큰 대비로, 익히지 않은 짝으로는 몸풀지 않는다', () => {
+    for (const band of [1, 2, 3, 4] as const) {
+      const p = todayPlan({ band, minutes: 5 }, []);
+      expect(p.warm).toEqual(WARM_START);
+      const deck = buildDeck(p, [], deckSeed(NOW, []));
+      for (const d of deck.filter((x) => x.seg === 'warm' || x.seg === 'close')) expect(WARM_START.map((s) => [...s].sort().join())).toContain([...d.options].sort().join());
+    }
+  });
+  it('그다음은 오늘 단계와 그 아래 가까운 단계에서 소리가 모두 익숙한 묶음만', () => {
+    // ㅏ·ㅣ·ㅜ familiar, ㅗ not yet: on ㅗ/ㅜ the warm-up is 큰 모음, never 소/수(언어재활사 2차 채점)
+    const hist = [log(knownTrials(LADDER[1]!.sets))];
+    const p = todayPlan({ band: 2, minutes: 10 }, hist);
+    expect(p.step.id).toBe('o-u');
+    const m = phonemeMastery(hist);
+    for (const set of p.warm!) for (const a of set) expect(m[targetPhoneme(a, set)!]?.state).toBe('familiar');
+    const ou = new Set(LADDER.find((x) => x.id === 'o-u')!.sets.map((x) => [...x].sort().join()));
+    expect(p.warm!.some((x) => ou.has([...x].sort().join()))).toBe(false);
+    const deck = buildDeck(p, hist, 5);
+    for (const d of deck.filter((x) => x.seg === 'warm' || x.seg === 'close')) expect(ou.has([...d.options].sort().join())).toBe(false);
+    // 그 단계와 아래에 익숙한 것이 없으면 → 큰 대비
+    expect(warmSets(3, {})).toEqual(WARM_START);
+  });
+  it('소리 하나가 익숙한 것으로는 모자라고, 그 대비를 연습했어야 한다', () => {
+    // ㅂ·ㄷ가 바/파, 다/타(거센소리)로만 익숙하다: 위치 짝 바/다는 들어 본 적이 없으니 몸풀기가 아니다
+    const hist = [log(knownTrials([['바', '파'], ['다', '타']]))];
+    const p = todayPlan({ band: 3, minutes: 10 }, hist);
+    const placeSets = new Set(LADDER.find((x) => x.id === 'place')!.sets.map((x) => [...x].sort().join()));
+    expect(p.warm!.some((x) => placeSets.has([...x].sort().join()))).toBe(false);
+  });
+});
+
+describe('보기 수 올리기: 익숙한 짝은 셋 가운데서 확인한다', () => {
+  it('두 소리가 모두 익숙할 때만 보기 2개를 그 단계의 3개 묶음으로 넓힌다', () => {
+    const steps = LADDER.find((s) => s.id === 's-j-ch')!.sets;
+    expect(widerSet(['사', '자'], steps, new Set(['s', 'j']))).toEqual(['사', '자', '차']);
+    expect(widerSet(['사', '자'], steps, new Set(['s']))).toBeNull();
+    expect(widerSet(['사', '자', '차'], steps, new Set(['s', 'j', 'ch']))).toBeNull();
+    expect(widerSet(['바', '파'], LADDER.find((s) => s.id === 'aspirated')!.sets, new Set(['b', 'p']))).toBeNull(); // 이 짝을 품은 보기 3개 묶음이 없다
+  });
+  it('모델의 확률을 더 낮은 찍기 바닥으로 옮긴다', () => {
+    expect(refloor(0.9, 2, 3)).toBeCloseTo(1 / 3 + (2 / 3) * 0.8, 6);
+    expect(refloor(0.5, 2, 3)).toBeCloseTo(1 / 3, 6);
+    expect(refloor(1, 2, 3)).toBe(1);
   });
 });
 
@@ -138,6 +227,14 @@ describe('learner model in the core (listen/learner)', () => {
       return n / all;
     };
     expect(share(true)).toBeGreaterThan(share(false));
+  });
+  it('익숙한 ㅏ/ㅣ는 핵심에서 아/이/우 셋 가운데 나오고, 둘만으로는 나오지 않는다', () => {
+    for (let seed = 1; seed <= 10; seed++) {
+      const core = buildDeck(plan, [known], seed).filter((d) => d.seg === 'core');
+      expect(core.some((d) => d.options.length === 2 && d.options.includes('아') && d.options.includes('이'))).toBe(false);
+    }
+    const all = Array.from({ length: 10 }, (_, i) => buildDeck(plan, [known], i + 1)).flat().filter((d) => d.seg === 'core');
+    expect(all.some((d) => [...d.options].sort().join() === ['아', '이', '우'].sort().join())).toBe(true);
   });
   it('checks a familiar sound again on an upkeep card, in a talker it was heard in less', () => {
     const deck = buildDeck(plan, [known], 77, { model: true });

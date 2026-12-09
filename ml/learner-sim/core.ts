@@ -18,7 +18,8 @@ const START = Date.UTC(2027, 0, 4, 9);
 export const CORE_SESSIONS = 30;
 
 /** Step difficulty of the truth (§3.2), by ladder id. */
-const D: Record<string, number> = { detect: -1.2, vowels: -0.6, 'o-u': 0.2, 's-j-ch': 0.4, aspirated: 0.2, tense: 0.6, finals: 0.3 };
+// 방식(마·사·다)은 큰 차이라 ㅅ·ㅈ·ㅊ보다 쉽고, 위치(바·다·가)는 높은 주파수 전이에 기대 중간(2026-12-09 사다리에 더함)
+const D: Record<string, number> = { detect: -1.2, vowels: -0.6, 'o-u': 0.2, manner: -0.2, place: 0.3, 's-j-ch': 0.4, aspirated: 0.2, tense: 0.6, finals: 0.3 };
 const ENTRY: Record<1 | 2 | 3 | 4, number> = { 1: 0, 2: 1, 3: 3, 4: 3 };
 const HZ = new Map(PHONEMES.map((p) => [p.id, p.hz]));
 

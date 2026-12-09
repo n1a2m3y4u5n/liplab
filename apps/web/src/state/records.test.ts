@@ -182,19 +182,22 @@ describe('practice path', () => {
   it('knows which sounds each ladder step plays', () => {
     expect(stepPhonemes(LADDER.find((s) => s.id === 's-j-ch')!)).toEqual(['s', 'j', 'ch']);
     expect(stepPhonemes(LADDER.find((s) => s.id === 'finals')!).sort()).toEqual(['m', 'n', 'ng', 'r']);
-    expect(stepOf('s')).toBe(3);
+    const idx = (id: string) => LADDER.findIndex((s) => s.id === id); // 사다리 위치는 id로(단계가 늘어도 시험이 버틴다)
+    expect(stepOf('s')).toBe(idx('manner'));
     expect(stepOf('h')).toBe(-1);
   });
   it('marks current, familiar, skipped and ahead steps from the log', () => {
     const ss = [S(at(2026, 12, 1), 9, sa(10))];
-    const st = ladderStats(ss, { stepIndex: 3 }, 1);
+    const idx = (id: string) => LADDER.findIndex((s) => s.id === id);
+    const st = ladderStats(ss, { stepIndex: idx('s-j-ch') }, 1);
     expect(st[0]!.state).toBe('skipped');
-    expect(st[3]).toMatchObject({ state: 'current', sessions: 1, items: 10, firstCorrect: 10, familiar: 1 });
-    expect(st[6]!.state).toBe('ahead');
+    expect(st[idx('s-j-ch')]).toMatchObject({ state: 'current', sessions: 1, items: 10, firstCorrect: 10, familiar: 1 });
+    expect(st[idx('finals')]!.state).toBe('ahead');
   });
   it('maps curriculum contrasts onto the steps that play them', () => {
-    expect(coveringSteps(['사', '자'])).toEqual([3]);
-    expect(coveringSteps(['자', '차'])).toEqual([3, 4]);
+    const idx = (id: string) => LADDER.findIndex((s) => s.id === id);
+    expect(coveringSteps(['사', '자'])).toEqual([idx('s-j-ch')]);
+    expect(coveringSteps(['자', '차'])).toEqual([idx('s-j-ch'), idx('aspirated')]);
     expect(coveringSteps(['어', '오'])).toEqual([]);
     const r = contrastRecord([S(at(2026, 12, 1), 9, [...sa(3, 1), { answer: '차', picked: '차' }])], ['사', '자']);
     expect(r).toMatchObject({ n: 3, k: 2, voices: ['f1', 'm1'], days: 1 });

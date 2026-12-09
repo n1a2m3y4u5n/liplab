@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { NOT_CARE, NOT_CARE_PHRASE } from './notice';
 
 /**
  * Wording rules for the listening units (02-learning-design §10, repo CLAUDE.md): listening practice never claims to
@@ -13,18 +14,43 @@ const DIRS = [HERE, join(SRC, 'screens/practice/units'), join(SRC, 'data/listen'
 const FILES = DIRS.filter(existsSync).flatMap((d) =>
   readdirSync(d).filter((f) => /\.(ts|tsx|css|json)$/.test(f) && !f.endsWith('.test.ts')).map((f) => join(d, f)),
 );
+/** 오늘의 듣기 연습(사다리)과 그 마침 화면도 같은 말 규칙을 따른다 */
+const SESSION_DIR = join(SRC, 'session');
+const PRACTICE = [
+  ...['screens/Session.tsx', 'screens/Session.module.css', 'screens/Done.tsx', 'screens/Done.module.css'].map((f) => join(SRC, f)),
+  ...readdirSync(SESSION_DIR).filter((f) => /\.tsx?$/.test(f) && !f.includes('.test.')).map((f) => join(SESSION_DIR, f)),
+];
 const BANNED = ['진단', '치료', '청력 개선', '청력이 좋아', '정상', '틀렸어요', '실패', '정확도', '합격', '불합격'];
 const read = (f: string) => readFileSync(f, 'utf8');
+/** 허용하는 것은 고지 문구 하나뿐: '진단·치료하지 않아요'(listen/notice). 그 밖의 '진단'·'치료'는 모두 막는다 */
+const withoutNotice = (text: string) => text.split(NOT_CARE_PHRASE).join('');
 
 describe('listening unit wording', () => {
   it('has files to check', () => {
     expect(FILES.length).toBeGreaterThan(5);
   });
 
-  it('no banned word in any unit file', () => {
-    for (const f of FILES) {
-      const text = readFileSync(f, 'utf8');
+  it('단원 파일, 연습·마침 화면, 연습 코드 어디에도 금지어가 없다', () => {
+    for (const f of [...FILES, ...PRACTICE]) {
+      const text = withoutNotice(readFileSync(f, 'utf8'));
       for (const w of BANNED) expect(text.includes(w), `${w} in ${f}`).toBe(false);
+    }
+  });
+
+  it('의료 낱말은 고지 문구 그대로일 때만 허용하고, 그 문구는 하지 않는다는 말이다', () => {
+    expect(NOT_CARE_PHRASE).toBe('진단·치료하지 않아요');
+    expect(NOT_CARE).toContain(NOT_CARE_PHRASE);
+    // 문구를 조금이라도 바꾸면(예: '진단합니다', '치료 효과') 허용 밖이라 위 시험이 잡는다
+    for (const bad of ['진단해요', '치료 효과', '진단·치료해요']) {
+      expect(BANNED.some((w) => withoutNotice(bad).includes(w)), bad).toBe(true);
+    }
+  });
+
+  it('연습 화면과 마침 화면에 고지가 한 줄로 있다', () => {
+    for (const f of ['screens/Session.tsx', 'screens/Done.tsx']) {
+      const text = read(join(SRC, f));
+      expect(text, f).toContain("import { NOT_CARE } from '../listen/notice'");
+      expect(text, f).toMatch(/<p className=\{css\.notice\}>\{NOT_CARE\}<\/p>/);
     }
   });
 

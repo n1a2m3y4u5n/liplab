@@ -1,8 +1,8 @@
 import { hasClip, voicesFor, type ClipVoice as Voice } from '../audio/clips';
 import { hearingPrior, type HearingModel } from '../hearing/audibility';
 import { coreChooser, familyIn, LEARNER_DEFAULT, type CoreTune, type ItemPrior } from '../listen/learner';
-import type { SessionLog } from '../state/practice';
-import { LADDER, type Plan, type PlanItem, type Segment } from './plan';
+import { phonemeMastery, targetPhoneme, type SessionLog } from '../state/practice';
+import { LADDER, WARM_START, type Plan, type PlanItem, type Segment } from './plan';
 
 /** Deck building lives apart from the plan so the clip index only loads with the session screen. */
 export { clipUrl, voicesFor } from '../audio/clips';
@@ -40,6 +40,26 @@ export function ladderHearingPrior(m: HearingModel | null | undefined): ItemPrio
 }
 
 /**
+ * 보기 수 올리기(02-learning-design §4.1 '보기 수 2 → 3 → 4'): a two-option core card whose sounds are both familiar
+ * is played as the step's three-option set that holds it (사/자 → 사/자/차), so a known pair is checked with a lower
+ * guessing floor (1/3, not 1/2). Only sets the step already has (every syllable recorded); review pairs stay pairs.
+ */
+export function widerSet(set: readonly string[], stepSets: readonly (readonly string[])[], familiar: ReadonlySet<string>): string[] | null {
+  if (set.length !== 2) return null;
+  if (!set.every((a) => familiar.has(targetPhoneme(a, [...set]) ?? ''))) return null;
+  const wide = stepSets.find((w) => w.length === 3 && set.every((a) => w.includes(a)));
+  return wide ? [...wide] : null;
+}
+
+/** 보기 from개에서 맞힐 확률을 보기 to개로 옮긴다: 아는 몫 k는 그대로 두고 찍어 맞힐 바닥 g만 바꾼다(P = g + (1 − g)·k) */
+export const refloor = (p: number, from: number, to: number) => {
+  const g0 = 1 / from;
+  const g1 = 1 / to;
+  const k = Math.min(1, Math.max(0, (p - g0) / (1 - g0)));
+  return g1 + (1 - g1) * k;
+};
+
+/**
  * What the history implies for the day (step, due review pairs, noise) already lives in `plan`. With the learner model
  * on, the history also decides which of the step's items the core plays (near the target band, no long hard runs).
  */
@@ -47,9 +67,12 @@ export function buildDeck(plan: Plan, history: SessionLog[], seed: number, o: De
   const r = rng(seed);
   const pick = <T,>(xs: readonly T[]) => xs[Math.floor(r() * xs.length)]!;
   const step = plan.step;
-  // warm-up and close use the easiest material: the previous step, or this step's two-option sets
-  const easySets = plan.stepIndex > 0 ? LADDER[plan.stepIndex - 1]!.sets : step.sets.filter((s) => s.length === 2);
-  const easy = easySets.length ? easySets : step.sets;
+  // 몸풀기·마무리: 이미 아는 대비, 없으면 가장 큰 대비(plan.warm, session/plan warmSets). 아직 익히지 않은 앞 단계는
+  // 쓰지 않는다(언어재활사 2차 채점: 몸풀기가 익히지 않은 수/소였다)
+  const easy = (plan.warm ?? WARM_START).filter((set) => set.every(hasClip));
+  const warmPool = easy.length ? easy : WARM_START;
+  const mastery = phonemeMastery(history);
+  const known = new Set(Object.entries(mastery).filter(([, m]) => m.state === 'familiar').map(([id]) => id));
   // due FSRS pairs (plan.reviewPairs), most urgent first; only pairs both of whose syllables were recorded
   const reviewSets = plan.reviewPairs.filter(([a, b]) => hasClip(a) && hasClip(b)).slice(0, 4).map((p) => [...p]);
   // review slots without a recorded pair fall back to the core, so they are the chooser's too
@@ -63,7 +86,8 @@ export function buildDeck(plan: Plan, history: SessionLog[], seed: number, o: De
   let last = '';
   const push = (seg: Segment, sets: string[][], contrast: string) => {
     const chosen = seg === 'core' && model ? model.next(last, r) : null;
-    const set = chosen?.set ?? pick(sets);
+    const drawn = chosen?.set ?? pick(sets);
+    const set = (seg === 'core' && widerSet(drawn, step.sets, known)) || drawn;
     let answer = chosen?.answer ?? pick(set);
     if (answer === last && set.length > 1) answer = set[(set.indexOf(answer) + 1) % set.length]!;
     last = answer;
@@ -74,10 +98,12 @@ export function buildDeck(plan: Plan, history: SessionLog[], seed: number, o: De
     const voice = (held as Voice | undefined) ?? [...vs].sort((a, b) => (voiceUse.get(a) ?? 0) - (voiceUse.get(b) ?? 0))[0] ?? 'f1';
     voiceUse.set(voice, (voiceUse.get(voice) ?? 0) + 1);
     const options = [...set].sort(() => r() - 0.5);
-    out.push({ key: `t${out.length}`, answer, options, voice, seg, contrast, noisy: !!plan.noise && (seg === 'core' || seg === 'review'), ...(chosen?.p !== undefined ? { p: chosen.p } : {}) });
+    // 모델의 P는 뽑은 묶음 기준이다. 보기를 늘리면 같은 '안다' 몫이 더 낮은 찍기 바닥 위에 선다
+    const p = chosen?.p === undefined ? {} : { p: set === drawn ? chosen.p : refloor(chosen.p, drawn.length, set.length) };
+    out.push({ key: `t${out.length}`, answer, options, voice, seg, contrast, noisy: !!plan.noise && (seg === 'core' || seg === 'review'), ...p });
   };
 
-  for (let i = 0; i < plan.counts.warm; i++) push('warm', easy, step.focus);
+  for (let i = 0; i < plan.counts.warm; i++) push('warm', warmPool, step.focus);
   // review items are spread through the core so the mix stays varied
   const core: Segment[] = [...Array(plan.counts.core).fill('core'), ...Array(plan.counts.review).fill('review')];
   for (let i = core.length - 1; i > 0; i--) {
@@ -88,7 +114,7 @@ export function buildDeck(plan: Plan, history: SessionLog[], seed: number, o: De
     if (seg === 'review' && reviewSets.length) push('review', reviewSets, step.focus);
     else push('core', step.sets, step.focus);
   }
-  for (let i = 0; i < plan.counts.close; i++) push('close', easy, step.focus);
+  for (let i = 0; i < plan.counts.close; i++) push('close', warmPool, step.focus);
   return out;
 }
 

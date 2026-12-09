@@ -23,7 +23,7 @@ from typing import Final
 LADDER_UNITS: Final[dict[str, tuple[str, ...]]] = {
     "L1": ("detect",),
     "L2": ("vowels", "o-u"),
-    "L3": ("s-j-ch", "aspirated", "tense", "finals"),
+    "L3": ("manner", "place", "s-j-ch", "aspirated", "tense", "finals"),
 }
 # Listening units with their own sessions: ``<tag>:<step>``.
 TAGGED_UNITS: Final[dict[str, str]] = {"L4": "l4", "L5": "l5", "L7": "l7"}

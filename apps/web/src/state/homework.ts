@@ -42,7 +42,7 @@ export type HomeworkPatch = Partial<HomeworkInput>;
 export const LADDER_UNITS: Record<string, readonly string[]> = {
   L1: ['detect'],
   L2: ['vowels', 'o-u'],
-  L3: ['s-j-ch', 'aspirated', 'tense', 'finals'],
+  L3: ['manner', 'place', 's-j-ch', 'aspirated', 'tense', 'finals'],
 };
 const TAGGED_UNITS: Record<string, string> = { L4: 'l4', L5: 'l5', L7: 'l7' };
 

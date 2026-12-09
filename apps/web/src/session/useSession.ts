@@ -6,18 +6,19 @@ import type { PlanItem, Segment } from './plan';
 
 export type { Voice };
 export type Item = PlanItem & { retest?: boolean };
+/** `unsure`: '모르겠어요'(session/unsure). 고른 보기가 없어(`picked`가 '') 헷갈린 짝이 되지 않는다 */
 export type Outcome = {
   key: string; answer: string; picked: string; firstTry: boolean; retest: boolean; hinted: boolean; ms: number;
-  at: number; options: string[]; contrast: string; voice: Voice; seg: Segment; snr?: number;
+  at: number; options: string[]; contrast: string; voice: Voice; seg: Segment; snr?: number; unsure?: true;
 };
 
 export { clipUrl };
 
-export type Phase = 'ready' | 'answered-correct' | 'answered-retry';
+export type Phase = 'ready' | 'answered-correct' | 'answered-retry' | 'answered-unsure';
 
 /**
- * Runs one practice deck (built by session/plan): a miss re-queues a sound-only retest 2–3 items later in a
- * different recorded voice (02-learning-design §4.4).
+ * 연습 한 벌(session/plan이 만든다)을 진행한다. 놓친 답이나 '모르겠어요'는 2~3문항 뒤에 다른 목소리로 소리만 다시
+ * 듣기를 넣는다(02-learning-design §4.4). 다시 듣기에는 '모르겠어요'가 없다: 이미 정답을 들었으니 직접 고르게 한다.
  */
 export function useSession(initialDeck: PlanItem[]) {
   const [deck, setDeck] = useState<Item[]>(initialDeck);
@@ -32,14 +33,16 @@ export function useSession(initialDeck: PlanItem[]) {
   const item = deck[index];
   const done = deck.length > 0 && index >= deck.length;
 
-  const answer = useCallback((choice: string, snr?: number) => {
+  /** `choice`가 null이면 '모르겠어요'(첫 시도에서만) */
+  const answer = useCallback((choice: string | null, snr?: number) => {
     if (phase !== 'ready' || !item) return;
+    if (choice === null && item.retest) return;
     const ok = choice === item.answer;
     setPicked(choice);
-    setPhase(ok ? 'answered-correct' : 'answered-retry');
+    setPhase(choice === null ? 'answered-unsure' : ok ? 'answered-correct' : 'answered-retry');
     setOutcomes((o) => [...o, {
-      key: item.key, answer: item.answer, picked: choice, firstTry: ok && !item.retest, retest: !!item.retest, hinted, ms: performance.now() - shownAt.current,
-      at: Date.now(), options: item.options, contrast: item.contrast, voice: item.voice, seg: item.seg, snr,
+      key: item.key, answer: item.answer, picked: choice ?? '', firstTry: ok && !item.retest, retest: !!item.retest, hinted, ms: performance.now() - shownAt.current,
+      at: Date.now(), options: item.options, contrast: item.contrast, voice: item.voice, seg: item.seg, snr, ...(choice === null ? { unsure: true as const } : {}),
     }]);
     if (!ok && !item.retest) {
       const vs = voicesFor(item.answer);
@@ -62,11 +65,11 @@ export function useSession(initialDeck: PlanItem[]) {
   }, []);
 
   const stats = useMemo(() => {
-    const first = outcomes.filter((o) => !o.retest);
+    const first = outcomes.filter((o) => !o.retest && !o.unsure);
     const correctFirst = first.filter((o) => o.firstTry).length;
     const retests = outcomes.filter((o) => o.retest);
     const retestOk = retests.filter((o) => o.picked === o.answer).length;
-    return { items: first.length, correctFirst, retests: retests.length, retestOk };
+    return { items: first.length, correctFirst, retests: retests.length, retestOk, unsure: outcomes.filter((o) => o.unsure).length };
   }, [outcomes]);
 
   return { deck, item, index, done, phase, picked, answer, next, hinted, setHinted, outcomes, stats, total: deck.length, startedAt };

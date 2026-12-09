@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Profile } from '../state/profile';
 import type { SessionLog, TrialLog } from '../state/practice';
-import { LADDER, todayPlan } from './plan';
+import { LADDER, entryStep, todayPlan } from './plan';
 
 /** The audiogram may reorder/emphasise sets inside today's step — and nothing else (hearing/audibility). */
 const GRID = [250, 500, 1000, 2000, 3000, 4000, 6000, 8000];
@@ -19,7 +19,7 @@ const log = (trials: TrialLog[], i = 0, unit = 's-j-ch'): SessionLog => ({ id: `
 function historyAt(id: string): SessionLog[] {
   const target = LADDER.findIndex((s) => s.id === id);
   const voices = ['f1', 'm1'] as const;
-  const trials = LADDER.slice(3, target).flatMap((st) =>
+  const trials = LADDER.slice(entryStep(3), target).flatMap((st) =>
     st.sets.flatMap((set) => set.flatMap((answer) => Array.from({ length: 12 }, (_, k) => trial({ at: k, options: set, answer, picked: answer, voice: voices[k % 2]! })))));
   return [log(trials.length ? trials : [trial({})])];
 }

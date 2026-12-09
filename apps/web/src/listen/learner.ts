@@ -1,4 +1,5 @@
 import { listeningOnly, phonemeMastery, targetPhoneme, trackOf, type SessionLog, type TrialLog } from '../state/practice';
+import { unsureOf } from '../session/unsure';
 
 /**
  * Learner model: how likely this learner is to get an item right on the first try, read from the device-only practice
@@ -153,6 +154,11 @@ export const RETEST_HELP = 0.4;
 export const HINT_HELP = 0.6;
 /** Weight of a retest or hinted answer (the engine's 0.5 for a sound-only retest, 05-architecture §5.1). */
 export const HELPED_WEIGHT = 0.5;
+/**
+ * '모르겠어요'(session/unsure)의 무게: 맞히지 못한 답으로 읽되 오답의 절반. 듣고도 구별하지 못했으니 지금은 어려운
+ * 문항이라는 뜻이지만, 찍지 않았으니 오답만큼 강한 증거는 아니다.
+ */
+export const UNSURE_WEIGHT = 0.5;
 
 const helped = (t: Pick<TrialLog, 'retest' | 'hinted'>) => (t.retest ? RETEST_HELP : 0) + (t.hinted ? HINT_HELP : 0);
 const weightOf = (t: Pick<TrialLog, 'retest' | 'hinted'>) => (t.retest || t.hinted ? HELPED_WEIGHT : 1);
@@ -210,7 +216,11 @@ export function coreObs(sessions: SessionLog[], ladder: Ladder, prior?: ItemPrio
   type Seen = { options: readonly string[]; voice: string; keys: string[]; guess: number; prior: number };
   const seen = new Map<string, Seen[]>();
   for (const s of recent(listeningOnly(sessions))) {
-    for (const t of byAt(s.trials)) {
+    const unsure = unsureOf(s).map((u): TrialLog & { unsure: true } => ({
+      at: u.at, contrast: u.contrast, options: u.options, answer: u.answer, picked: '', correct: false, retest: false, hinted: false, ms: 0, voice: u.voice,
+      ...(u.snr !== undefined ? { snr: u.snr } : {}), unsure: true,
+    }));
+    for (const t of byAt(unsure.length ? [...s.trials, ...unsure] : s.trials) as readonly (TrialLog & { unsure?: true })[]) {
       if (t.options.length < 2) continue;
       let list = seen.get(t.answer);
       if (!list) seen.set(t.answer, (list = []));
@@ -220,7 +230,7 @@ export function coreObs(sessions: SessionLog[], ladder: Ladder, prior?: ItemPrio
         list.push(it);
       }
       const offset = (t.snr === undefined ? 0 : SNR_SLOPE * (t.snr - 15)) + helped(t) + it.prior;
-      out.push({ at: t.at, keys: it.keys, correct: t.correct, guess: it.guess, offset, weight: weightOf(t) });
+      out.push({ at: t.at, keys: it.keys, correct: t.correct, guess: it.guess, offset, weight: t.unsure ? UNSURE_WEIGHT : weightOf(t) });
     }
   }
   return out;

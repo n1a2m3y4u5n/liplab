@@ -6,7 +6,11 @@ import { useCalm } from '../components/ui/useCalm';
 import { josa, ro } from '../lib/josa';
 import { PHONEMES } from '../data/phonemes';
 import { profileStore, useProfile } from '../state/profile';
-import { focusIds, phonemeMastery, practiceActions, summarizeFor, usePractice, type Effort, type SessionLog } from '../state/practice';
+import { focusIds, phonemeMastery, practiceActions, summarizeFor, targetPhoneme, usePractice, type Effort, type SessionLog } from '../state/practice';
+import { hasClip } from '../audio/clips';
+import { NOT_CARE } from '../listen/notice';
+import { unsureOf } from '../session/unsure';
+import { ListenLive, syllableFor } from './today/live';
 import css from './Done.module.css';
 
 const EFFORT = ['아주 편했어요', '편했어요', '보통이에요', '힘들었어요', '아주 힘들었어요'];
@@ -56,10 +60,15 @@ export function Done() {
 
   const contrast = log.focus;
   const sum = summarizeFor(log, contrast);
-  const pct = sum.items ? Math.round((sum.correctFirst / sum.items) * 100) : 0;
-  // the title is about the day's contrast only: warm-up and close items don't count toward 'N번 중'
-  const focusPct = sum.focusItems ? Math.round((sum.focusCorrect / sum.focusItems) * 100) : pct;
   const ids = focusIds(contrast);
+  // '모르겠어요'(session/unsure)는 기록(trials) 밖에 따로 있다. 고르지 못한 답이라 'N번 중'과 전체 문항에는 넣는다
+  const unsure = unsureOf(log);
+  const unsureFocus = ids.size ? unsure.filter((u) => ids.has(targetPhoneme(u.answer, u.options) ?? '')).length : unsure.length;
+  const items = sum.items + unsure.length;
+  const focusItems = sum.focusItems + unsureFocus;
+  const pct = items ? Math.round((sum.correctFirst / items) * 100) : 0;
+  // 제목은 오늘의 대비만 센다: 몸풀기·마무리 문항은 'N번 중'에 넣지 않는다
+  const focusPct = focusItems ? Math.round((sum.focusCorrect / focusItems) * 100) : pct;
   const focusFirstOrder = (a: string, b: string) => Number(ids.has(b)) - Number(ids.has(a));
   const minutes = Math.max(1, Math.round((log.endedAt - log.startedAt) / 60_000));
   // the map before and after this session: what actually changed
@@ -70,6 +79,20 @@ export function Done() {
   // the letters of the day: the step's own sounds (not the warm-up's), at most four
   const heard = (ids.size ? [...ids].filter((id) => sum.phonemes.includes(id)) : sum.phonemes).slice(0, 4);
   const hero = (nowFamiliar.length ? nowFamiliar.slice(0, 3) : heard).map((id) => LABEL.get(id)).filter((x): x is string => !!x);
+  // 무대 아래 오늘 소리의 실제 모양(오늘 화면과 같은 부품, 첫소리 꺾쇠까지): 글자마다 음절 하나(ㅅ → 사). 글자가 하나면
+  // 이 연습에서 그 음절과 함께 나온 보기를 곁에 둬서 대비로 보인다(ㅂ → 바·파, 언어재활사 2차 채점: 자모 하나가 아니라 짝)
+  const heroSylls = hero.map(syllableFor).filter((x): x is string => !!x);
+  const partners = (syl: string): string[] => {
+    const n = new Map<string, number>();
+    for (const t of log.trials) {
+      if (t.retest || !t.options.includes(syl)) continue;
+      const k = [...t.options].sort().join('|');
+      n.set(k, (n.get(k) ?? 0) + 1);
+    }
+    const top = [...n].sort((a, b) => b[1] - a[1])[0];
+    return top ? top[0].split('|').filter((o) => o !== syl) : [];
+  };
+  const waveSylls = (heroSylls.length === 1 ? [heroSylls[0]!, ...partners(heroSylls[0]!)] : heroSylls).filter(hasClip).slice(0, 3);
   // a familiar sound that wobbled today stays familiar ('다시 다지는 중'); two such sessions in a row drop it (P1-4)
   const wobbled = sum.phonemes.filter((id) => after[id]?.shaky && !before[id]?.shaky);
   const dropped = sum.phonemes.filter((id) => before[id]?.state === 'familiar' && after[id]?.state !== 'familiar');
@@ -78,7 +101,7 @@ export function Done() {
   const noisy = log.trials.filter((t) => t.snr !== undefined && !t.retest);
   const snrFrom = noisy[0]?.snr;
   const snrTo = noisy.at(-1)?.snr;
-  const db = (x: number) => `${Math.abs(Math.round(x))} dB ${x >= 0 ? '큰' : '작은'}`;
+  const db = (x: number) => `${Math.abs(Math.round(x))}데시벨 ${x >= 0 ? '큰' : '작은'}`;
   const noiseLine = snrFrom === undefined || snrTo === undefined ? null
     : snrTo < snrFrom ? '잡음이 커져도 끝까지 따라갔어요.'
     : snrTo > snrFrom ? '잡음을 조금 줄여서 맞췄어요. 다음엔 오늘 맞힌 크기에서 시작해요.'
@@ -94,7 +117,7 @@ export function Done() {
       <div className={css.inner}>
         {/* 왼쪽(휴대폰은 맨 위): 하늘색 무대에 오늘의 글자를 크게 → 결과 한 문장 → 무엇을, 언제, 몇 분 */}
         <motion.header className={css.lead} {...rise(0)}>
-          <div className={css.stage} data-new={nowFamiliar.length > 0 || undefined}>
+          <div className={css.stage} data-new={nowFamiliar.length > 0 || undefined} data-wave={waveSylls.length > 0 || undefined}>
             <p className={css.stageHead}>
               <b>{hero.length > 0 ? (nowFamiliar.length > 0 ? '새로 익숙해진 소리' : '오늘 들은 소리') : '오늘 연습'}</b>
             </p>
@@ -103,20 +126,27 @@ export function Done() {
                 {hero.map((j) => <li key={j}>{j}</li>)}
               </ul>
             ) : <span className={css.letters} aria-hidden />}
+            {waveSylls.length > 0 && (
+              <div className={css.wave}>
+                <ListenLive sylls={waveSylls} size="md" marks />
+              </div>
+            )}
           </div>
           <h1 className={css.title}>
-            {cheer ? <>오늘 소리 <span className="num">{sum.focusItems}</span>번 중 <span className="num">{sum.focusCorrect}</span>번 구별했어요</> : <>오늘은 조금 어려웠어요</>}
+            {cheer ? <>오늘 소리 <span className="num">{focusItems}</span>번 중 <span className="num">{sum.focusCorrect}</span>번 구별했어요</> : <>오늘은 조금 어려웠어요</>}
           </h1>
           <p className={css.step}>{plainTitle(log.title)}, {when} <span className="num">{minutes}</span>분</p>
           {noiseLine && <p className={css.result}>{noiseLine}</p>}
           {!cheer && <p className={css.result}>어려운 날의 기록도 내 소리 지도를 채워요.</p>}
+          {unsure.length > 0 && <p className={css.result}>‘모르겠어요’ <span className="num">{unsure.length}</span>번은 틀린 답이 아니라 들어 본 소리로 남겼어요.</p>}
+          <p className={css.notice}>{NOT_CARE}</p>
         </motion.header>
 
         {/* 오른쪽: 숫자 셋 → 헷갈린 짝 → 힘듦 다섯 칸 → 확인과 소리 지도 */}
         <div className={css.body}>
           <motion.dl className={css.stats} {...rise(0.12)}>
             {/* 제목의 'N번 중'은 오늘 소리만 센다. 여기는 몸풀기까지 전체라서 이름을 풀어 쓴다(전문가 채점: 9와 26이 무엇이 다른지 몰랐다) */}
-            <div><dt>몸풀기까지 전체</dt><dd className="num">{sum.items}<small>문항</small></dd></div>
+            <div><dt>몸풀기까지 전체</dt><dd className="num">{items}<small>문항</small></dd></div>
             <div><dt>처음에 바로 맞힘</dt><dd className="num">{pct}<small>%</small></dd></div>
             <div><dt>소리만 듣고 다시 맞힘</dt><dd className="num">{sum.retestOk}<small>/{sum.retests}</small></dd></div>
           </motion.dl>

@@ -84,11 +84,12 @@ export const soon = (key: string, title: string, detail: string): Item => ({ key
 /* ── 듣기 단계(메타) ─────────────────────────────── */
 
 /** 사다리 단계가 들어가는 듣기 단계(0부터) */
-export const LADDER_LEVEL: Record<string, number> = { detect: 0, vowels: 1, 'o-u': 1, 's-j-ch': 2, aspirated: 2, tense: 2, finals: 2 };
+// 방식·위치 구별(2026-12-09 사다리에 더함)은 자음 단계의 첫 자리
+export const LADDER_LEVEL: Record<string, number> = { detect: 0, vowels: 1, 'o-u': 1, manner: 2, place: 2, 's-j-ch': 2, aspirated: 2, tense: 2, finals: 2 };
 export const LISTEN_LEVELS: { title: string; what: string; units: UnitId[] }[] = [
   { title: '소리 알아차리기', what: '소리가 있는지, 몇 번인지, 무슨 소리인지', units: ['L0', 'L1'] },
   { title: '모음', what: 'ㅏ·ㅣ·ㅜ처럼 크게 다른 모음부터 ㅗ/ㅜ까지', units: ['L2'] },
-  { title: '자음', what: '첫소리, 거센소리, 된소리, 받침', units: ['L3'] },
+  { title: '자음', what: '소리 내는 방식과 자리, 첫소리, 거센소리, 된소리, 받침', units: ['L3'] },
   { title: '낱말과 숫자', what: '낱말을 듣고 고르기, 가격·시간·번호', units: ['L4', 'L7'] },
   { title: '문장', what: '짧은 구에서 문장, 질문에 답하기까지', units: ['L5'] },
   { title: '실생활', what: '소음 속, 전화 음질, 안내 방송', units: ['L6'] },

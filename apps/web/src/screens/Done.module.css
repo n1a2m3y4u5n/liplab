@@ -29,6 +29,18 @@
   .letters li { font-size: 120px; }
   .stage[data-new] .letters li { font-size: 152px; }
 }
+/* 오늘 소리의 실제 모양(오늘 화면과 같은 부품, 첫소리 꺾쇠까지): 글자는 조금 줄이고 아래 칸을 모양으로 채운다(빈 타일 채우기) */
+.stage[data-wave] { grid-template-rows: auto auto minmax(0, 1fr); height: auto; gap: 4px; }
+.stage[data-wave] .letters li { font-size: 64px; }
+.stage[data-wave][data-new] .letters li { font-size: 80px; }
+.wave { height: 196px; min-width: 0; margin: 0 -12px -12px; }
+@media (min-width: 900px) {
+  .stage[data-wave] { height: 420px; }
+  .stage[data-wave] .letters li { font-size: 88px; }
+  .stage[data-wave][data-new] .letters li { font-size: 112px; }
+  .wave { height: auto; min-height: 0; margin: 0 -16px -16px; }
+}
+.notice { margin-top: 12px; font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink); word-break: keep-all; }
 .title {
   margin-top: 20px; font-size: 2rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.2;
   word-break: keep-all; text-wrap: balance;
