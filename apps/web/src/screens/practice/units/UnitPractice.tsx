@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { m as motion } from 'motion/react';
 import { ArrowClockwise, ArrowRight, Ear, SpeakerSlash, X } from '@phosphor-icons/react';
+import { Badge } from '../../../components/ui/Badge';
 import { Button, ButtonLink } from '../../../components/ui/Button';
 import { ChoiceList } from '../../../components/ui/ChoiceList';
 import { ProgressTicks } from '../../../components/ui/ProgressTicks';
@@ -75,11 +76,13 @@ export function UnitPractice() {
   const loc = useLocation();
   if (!isUnit(unit)) {
     return (
-      <div className={css.page}>
-        <main className={css.intro}>
-          <h1 className={css.h1}>없는 수업이에요</h1>
-          <ButtonLink to="/practice?track=listen" variant="secondary">학습으로</ButtonLink>
-        </main>
+      <div className={css.shell}>
+        <div className={css.sheet}>
+          <main className={css.intro}>
+            <h1 className={css.h1}>없는 수업이에요</h1>
+            <ButtonLink to="/practice?track=listen" variant="secondary">학습으로</ButtonLink>
+          </main>
+        </div>
       </div>
     );
   }
@@ -213,27 +216,29 @@ function Practice({ unit }: { unit: UnitId }) {
   if (!hasDeck) {
     const openStep = open ? steps.find((s) => s.id !== step && counts[s.id].ready > 0) : undefined;
     return (
-      <div className={css.page}>
-        <header className={css.top}>{close}</header>
-        <motion.main className={css.intro} {...enter(0, calm)}>
-          <h1 className={css.h1}>{UNIT_NAME[unit]} <span className={css.h1Step}>{stepName(stepDef)}</span></h1>
-          <p className={css.honest}>
-            <SpeakerSlash size={20} aria-hidden />
-            {open ? (
-              <span><b>이 단계는 녹음이 준비되면 열려요.</b> 문제 {counts[step].all}개는 준비해 두었어요.</span>
-            ) : (
-              <span><b>녹음이 준비되면 열려요.</b> 문제 {itemsFor(unit).length}개는 준비해 두었어요. 목소리 녹음과 검수가 끝나면 여기서 바로 연습할 수 있어요.</span>
-            )}
-          </p>
-          <div className={css.closedActions}>
-            {openStep && (
-              <ButtonLink to={query(openStep.id)} replace variant="primary" size="lg" icon={<ArrowRight size={20} weight="bold" aria-hidden />}>
-                {stepName(openStep)} 연습 시작
-              </ButtonLink>
-            )}
-            <ButtonLink to={back} variant="secondary" size="lg">수업으로 돌아가기</ButtonLink>
-          </div>
-        </motion.main>
+      <div className={css.shell}>
+        <div className={css.sheet}>
+          <header className={css.top}>{close}</header>
+          <motion.main className={css.intro} {...enter(0, calm)}>
+            <h1 className={css.h1}>{UNIT_NAME[unit]} <span className={css.h1Step}>{stepName(stepDef)}</span></h1>
+            <p className={css.honest}>
+              <SpeakerSlash size={20} aria-hidden />
+              {open ? (
+                <span><b>이 단계는 녹음이 준비되면 열려요.</b> 문제 {counts[step].all}개는 준비해 두었어요.</span>
+              ) : (
+                <span><b>녹음이 준비되면 열려요.</b> 문제 {itemsFor(unit).length}개는 준비해 두었어요. 목소리 녹음과 검수가 끝나면 여기서 바로 연습할 수 있어요.</span>
+              )}
+            </p>
+            <div className={css.closedActions}>
+              {openStep && (
+                <ButtonLink to={query(openStep.id)} replace variant="primary" size="lg" iconEnd={<ArrowRight size={18} weight="bold" aria-hidden />}>
+                  {stepName(openStep)} 연습 시작
+                </ButtonLink>
+              )}
+              <ButtonLink to={back} variant="secondary" size="lg">수업으로 돌아가기</ButtonLink>
+            </div>
+          </motion.main>
+        </div>
       </div>
     );
   }
@@ -255,22 +260,23 @@ function Practice({ unit }: { unit: UnitId }) {
 
   const card = deck[index]!;
   return (
-    <div className={css.page}>
-      <header className={css.top} data-ticks>
-        {close}
-        <ProgressTicks
-          total={deck.length}
-          index={index}
-          label={`${UNIT_NAME[unit]} 연습 진행`}
-          keys={deck.map((d) => d.key)}
-          marked={(i) => !!deck[i]?.retest}
-          addedText={(n) => (made ? `틀린 문제 ${n}개가 조금 뒤에 다시 나와요` : `틀린 문제 ${n}개가 조금 뒤에 다른 목소리로 다시 나와요`)}
-          addedPill={false}
-        />
-        <span className={css.stepTag}>{stepName(stepDef)}{topicOk ? `, ${topicOk}` : ''}</span>
-        <GearButton open={sheet} onOpen={() => setSheet(true)} />
-      </header>
-      <SettingsSheet open={sheet} onClose={() => setSheet(false)}>
+    <div className={css.shell}>
+      <div className={css.sheet}>
+        <header className={css.top} data-ticks>
+          {close}
+          <ProgressTicks
+            total={deck.length}
+            index={index}
+            label={`${UNIT_NAME[unit]} 연습 진행`}
+            keys={deck.map((d) => d.key)}
+            marked={(i) => !!deck[i]?.retest}
+            addedText={(n) => (made ? `틀린 문제 ${n}개가 조금 뒤에 다시 나와요` : `틀린 문제 ${n}개가 조금 뒤에 다른 목소리로 다시 나와요`)}
+            addedPill={false}
+          />
+          <span className={css.stepTag}>{stepName(stepDef)}{topicOk ? `, ${topicOk}` : ''}</span>
+          <GearButton open={sheet} onOpen={() => setSheet(true)} />
+        </header>
+        <SettingsSheet open={sheet} onClose={() => setSheet(false)}>
         <SheetField
           label="단계"
           note={
@@ -343,6 +349,7 @@ function Practice({ unit }: { unit: UnitId }) {
         last={index + 1 >= deck.length}
         snr={noisy ? track.level : null}
       />
+      </div>
     </div>
   );
 }
@@ -523,9 +530,9 @@ function Item({ card, mode, rate, setRate, answered, onAnswer, onNext, onSkip, l
       <div className={css.colAsk}>
         <div className={css.prompt}>
           <div className={css.promptTags}>
-            {card.retest && <span className={css.badge}><ArrowClockwise size={16} weight="bold" aria-hidden />{isSynth(it) ? '다시 나온 문제' : '다시 나온 문제, 다른 목소리'}</span>}
-            {it.topic && <span className={css.topic}>{it.topic}</span>}
-            {it.kind === 'number' && mode === 'type' && <span className={css.topic}>숫자판으로 답해요</span>}
+            {card.retest && <Badge tone="neutral"><ArrowClockwise size={15} weight="bold" aria-hidden />{isSynth(it) ? '다시 나온 문제' : '다시 나온 문제, 다른 목소리'}</Badge>}
+            {it.topic && <Badge tone="accent">{it.topic}</Badge>}
+            {it.kind === 'number' && mode === 'type' && <Badge tone="accent">숫자판으로 답해요</Badge>}
           </div>
           <h1 className={css.h1}>{PROMPT(card)}</h1>
         </div>

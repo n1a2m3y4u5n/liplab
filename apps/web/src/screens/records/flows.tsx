@@ -10,13 +10,7 @@ import { josa } from '../../lib/josa';
 import { pctOf } from '../../lib/stats';
 import { RATING_LABEL, SITUATIONS, useRealLife } from '../../state/reallife';
 import { MASTERY_RULE, dayIndex, labelOf, practiceAndLife, type PhonemeStat } from '../../state/records';
-import css from './Records.module.css';
-import dx from './Detail.module.css';
-
-/*
- * 흐름 자세히의 두 흐름(익숙해진 소리, 연습과 실생활)을 이 화면 글자 규칙(15px 이상, ink-2까지)으로 다시 그린 것.
- * 내용과 문장은 components/records/Panels와 같다. 힘듦·잡음 속은 Panels 것을 그대로 쓴다.
- */
+import css from './Trends.module.css';
 
 const BY_ID = new Map(PHONEMES.map((p) => [p.id, p]));
 const bandVar = (id: string) => BAND_VAR[bandOf(BY_ID.get(id)?.hz ?? 1000)];
@@ -29,7 +23,7 @@ function Flow({ id, title, result, children, note, more }: { id: string; title: 
       <h2 id={id} className={css.flowH}>{title}</h2>
       <p className={css.result}>{result}</p>
       <div className={css.fig}>{children}</div>
-      {note && <p className={dx.note}>{note}</p>}
+      {note && <p className={css.note}>{note}</p>}
       {more && (
         <details className={css.moreNum}>
           <summary>숫자로 보기</summary>
@@ -61,9 +55,11 @@ export function FamiliarFlow({ rec, limit = 8 }: { rec: Records; limit?: number 
     <Flow
       id="fam-h"
       title="익숙해진 소리"
-      result={fam.length
-        ? <>지금까지 <span className="num">{fam.length}</span>개가 익숙해졌어요. 가장 최근은 {latest}{josa(latest!, '이에요', '예요')}.</>
-        : '아직 익숙해진 소리는 없어요.'}
+      result={
+        fam.length
+          ? <>지금까지 <span className="num">{fam.length}</span>개가 익숙해졌어요. 가장 최근은 {latest}{josa(latest!, '이에요', '예요')}.</>
+          : '아직 익숙해진 소리는 없어요.'
+      }
       note={fam.length > limit ? <>그 밖에 {fam.length - limit}개 더 있어요. <Link to="/records/map">소리 지도에서 모두 보기</Link></> : undefined}
       more={<>익숙해요 기준: 최근 처음에 바로 맞힘 {pct(MASTERY_RULE.threshold)}% 이상, {MASTERY_RULE.minItems}번 이상, 목소리 {MASTERY_RULE.minTalkers}명 이상. 최근 기록에 더 무게를 둬요.</>}
     >
@@ -95,13 +91,15 @@ export function FamiliarFlow({ rec, limit = 8 }: { rec: Records; limit?: number 
             {near.map((s) => (
               <li key={s.id}>
                 <b style={{ ['--c' as string]: bandVar(s.id) }}>{labelOf(s.id)}</b>
-                <span>{needs(s)}</span>
-                {/* 지금 처음에 바로 맞힌 비율과 익숙해요 선(점선) */}
+                <span className={css.nearNeed}>{needs(s)}</span>
                 <span className={css.nearMeter} aria-hidden>
                   <i style={{ width: `${pct(s.est)}%`, background: bandVar(s.id) }} />
                   <u style={{ left: `${pct(MASTERY_RULE.threshold)}%` }} />
                 </span>
-                <span className={`${css.nearPct} num`}><span className="visually-hidden">지금 처음에 바로 맞힘 </span>{pct(s.est)}%</span>
+                <span className={`${css.nearPct} num`}>
+                  <span className="visually-hidden">지금 처음에 바로 맞힘 </span>
+                  {pct(s.est)}%
+                </span>
               </li>
             ))}
           </ul>
@@ -112,8 +110,7 @@ export function FamiliarFlow({ rec, limit = 8 }: { rec: Records; limit?: number 
 }
 
 /**
- * Listening first-try accuracy and real-life check-ins, week by week, side by side. The check-in is the learner's
- * own feeling about one situation (state/reallife): never combined with practice, never called an effect.
+ * Listening first-try accuracy and real-life check-ins, week by week, side by side.
  */
 export function LifeFlow({ rec }: { rec: Records }) {
   const entries = useRealLife((s) => s.entries);
@@ -125,9 +122,11 @@ export function LifeFlow({ rec }: { rec: Records }) {
     <Flow
       id="life-h"
       title="연습과 실생활"
-      result={latest
-        ? <>최근에는 {SITUATIONS[latest.situation].where} {RATING_LABEL[latest.rating]}.</>
-        : '아직 실생활 체크가 없어요. 1분이면 돼요.'}
+      result={
+        latest
+          ? <>최근에는 {SITUATIONS[latest.situation].where} {RATING_LABEL[latest.rating]}.</>
+          : '아직 실생활 체크가 없어요. 1분이면 돼요.'
+      }
       note={inRange.length ? '나란히 놓기만 해요. 연습 효과로 단정하지 않아요.' : outside ? `이 기간 밖의 체크 ${outside}번은 여기 없어요.` : undefined}
     >
       <div className={css.life} style={{ ['--n' as string]: weeks.length }}>
@@ -165,7 +164,9 @@ export function LifeFlow({ rec }: { rec: Records }) {
         </ol>
       </div>
       {inRange.length === 0 && (
-        <ButtonLink to="/reallife" variant="secondary" size="md" icon={<NotePencil size={18} aria-hidden />}>실생활 체크 1분</ButtonLink>
+        <div className={css.lifeCta}>
+          <ButtonLink to="/reallife" variant="secondary" size="md" icon={<NotePencil size={18} aria-hidden />}>실생활 체크 1분</ButtonLink>
+        </div>
       )}
     </Flow>
   );

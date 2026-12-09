@@ -86,7 +86,6 @@ function Composer({ label, placeholder, quick, onSend }: { label: string; placeh
     setV('');
   };
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    // Enter 보내기, Shift+Enter 줄바꿈. 한글 조합 중에는 보내지 않는다
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229) send(e);
   };
   return (
@@ -96,12 +95,11 @@ function Composer({ label, placeholder, quick, onSend }: { label: string; placeh
           <li key={q}><button type="button" onClick={() => onSend(q)}>{q}</button></li>
         ))}
       </ul>
-      {/* 칸 위에 보이는 이름(접근성 채점 2026-12-09, 3.3.2). 보내기는 칸 안 오른쪽 끝 둥근 아이콘(대화 화면과 같은 부품) */}
       <form className={css.form} onSubmit={send}>
         <label htmlFor={id} className={css.fieldName}>{label}</label>
         <div className={css.field}>
           <textarea id={id} className={css.input} value={v} onChange={(e) => setV(e.target.value)} onKeyDown={onKey} placeholder={placeholder} rows={1} maxLength={200} enterKeyHint="send" />
-          <button type="submit" className={css.send} aria-label="보내기"><ArrowUp size={22} weight="bold" aria-hidden /></button>
+          <button type="submit" className={css.send} aria-label="보내기"><ArrowUp size={20} weight="bold" aria-hidden /></button>
         </div>
       </form>
     </div>
@@ -109,14 +107,13 @@ function Composer({ label, placeholder, quick, onSend }: { label: string; placeh
 }
 
 /**
- * 마주 보고 글로(결정 0020, 사장님 2026-12-09 "신박하고 실속있는 것들로"): 휴대폰·태블릿을 탁자에 놓고 마주 앉은 사람과
- * 글로 주고받는다. 위쪽 반은 뒤집혀 상대 쪽을 향하고, 내가 쓴 말이 그 판에 크게 뜬다. 상대가 쓴 말(또는 '네·아니요'
- * 단추)은 내 쪽 판에 크게 뜬다. 처음에는 상대에게 하는 인사 한 줄이 떠 있다. 아무것도 저장하지 않는다.
+ * 마주 보고 글로(v6 Framed Sheet 집중 화면, 결정 0024):
+ * 탁자 위에서 위쪽 반(보조 면, 180° 회전)은 상대 쪽, 아래쪽 반(흰 면)은 내 쪽.
+ * PC는 --ground 8px 인셋 안 흰 시트로 감싸고, 아무것도 저장하지 않는다.
  */
 export function Across() {
   const [mine, setMine] = useState(HELLO);
   const [theirs, setTheirs] = useState('');
-  // 내 쪽 판에 무엇을 보일지: 상대가 쓴 글, 또는 기기 안에서 받아 적은 상대 말(인공와우 사용자 3차 채점 2번)
   const [voice, setVoice] = useState(false);
   const sp = useLocalSpeech();
   const startVoice = async () => {
@@ -128,32 +125,41 @@ export function Across() {
     setTheirs(t);
   };
   return (
-    <main className={css.page}>
-      <section className={css.half} data-them aria-label="상대 쪽(뒤집힌 화면)">
-        <Board text={mine} empty="" label="내가 쓴 말" />
-        <Composer label="여기에 써 주세요" placeholder="예: 3시에 오세요" quick={THEIR_QUICK} onSend={typed} />
-      </section>
-      <div className={css.mid}>
-        <Link to="/cards" className={css.close} viewTransition>
-          <X size={20} weight="bold" aria-hidden />
-          닫기
-        </Link>
-        <h1 className={css.midName}>마주 보고 글로</h1>
-        <button type="button" className={css.clear} onClick={() => { setMine(''); setTheirs(''); sp.reset(); }}>
-          <Eraser size={20} weight="bold" aria-hidden />
-          지우기
-        </button>
-      </div>
-      <section className={css.half} data-me aria-label="내 쪽">
-        {/* 처음 연 사람을 위한 쓰는 법(전문가 채점: 위쪽 글이 거꾸로라 놀랐다) */}
-        {voice ? (
-          <VoiceBoard heard={sp.heard} onWord={(w) => setMine(`‘${w}’ 부분만 다시 말씀해 주세요`)} />
-        ) : (
-          <Board text={theirs} empty="위쪽을 상대에게 돌려 주세요. 상대 말이 여기에 크게 떠요." label="상대가 쓴 말" />
-        )}
-        <HearBar sp={sp} onStart={startVoice} />
-        <Composer label="내가 보여 줄 말" placeholder="예: 몇 시까지 오면 돼요?" quick={MINE_QUICK} onSend={setMine} />
-      </section>
-    </main>
+    <div className={css.shell}>
+      <main className={css.page}>
+        <section className={css.half} data-them aria-label="상대 쪽(뒤집힌 화면)">
+          <div className={css.halfInner}>
+            <Board text={mine} empty="" label="내가 쓴 말" />
+            <Composer label="여기에 써 주세요" placeholder="예: 3시에 오세요" quick={THEIR_QUICK} onSend={typed} />
+          </div>
+        </section>
+
+        <div className={css.mid}>
+          <div className={css.midInner}>
+            <Link to="/cards" className={css.close} viewTransition>
+              <X size={18} weight="bold" aria-hidden />
+              닫기
+            </Link>
+            <h1 className={css.midName}>마주 보고 글로</h1>
+            <button type="button" className={css.clear} onClick={() => { setMine(''); setTheirs(''); sp.reset(); }}>
+              <Eraser size={18} weight="bold" aria-hidden />
+              지우기
+            </button>
+          </div>
+        </div>
+
+        <section className={css.half} data-me aria-label="내 쪽">
+          <div className={css.halfInner}>
+            {voice ? (
+              <VoiceBoard heard={sp.heard} onWord={(w) => setMine(`‘${w}’ 부분만 다시 말씀해 주세요`)} />
+            ) : (
+              <Board text={theirs} empty="위쪽을 상대에게 돌려 주세요. 상대 말이 여기에 크게 떠요." label="상대가 쓴 말" />
+            )}
+            <HearBar sp={sp} onStart={startVoice} />
+            <Composer label="내가 보여 줄 말" placeholder="예: 몇 시까지 오면 돼요?" quick={MINE_QUICK} onSend={setMine} />
+          </div>
+        </section>
+      </main>
+    </div>
   );
 }

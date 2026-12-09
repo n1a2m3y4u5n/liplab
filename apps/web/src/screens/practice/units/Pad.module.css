@@ -1,75 +1,219 @@
-/* 듣기 단원의 소리 무대(결정 0020, Session.module.css와 같은 결): 하늘색 면(듣기의 색) 안에 큰 둥근 재생 단추가
-   주인공, 그 아래 소리 모양, 빠르기, 음성 표시. 휴대폰은 남는 세로를 채우고, PC는 왼쪽 칸의 키를 꽉 채운다.
-   답한 뒤에는 '다음'이 주 행동이라 재생 단추는 흰 원 + 보라 테두리. 글자 15px 이상, 회색은 ink-2까지, 그림자 없음. */
+/* 듣기 단원의 소리 무대(v6 Framed Sheet): 스튜디오 패널(--raised, 1px --border), 먹색 재생 단추 + 옵틱 틸 활성 */
+
 .pad {
-  position: relative; flex: 1 1 auto; display: grid; gap: var(--s-4); justify-items: center; align-content: center; min-width: 0;
-  padding: 28px 16px 22px; border-radius: 28px; background: var(--tile-sky);
-}
-@media (min-width: 900px) {
-  .pad { flex: 1; gap: var(--s-6); padding: 40px 32px; border-radius: 32px; }
+  position: relative;
+  flex: 1 1 auto;
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+  align-content: center;
+  min-width: 0;
+  padding: 24px 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-panel);
+  background: var(--raised);
+  transition: border-color var(--dur-quick) var(--ease-out);
 }
 
-/* a whole sentence has no single frequency: its shape is drawn in ink, the marked stretch in a darker ink */
-.pad[data-tone='ink'] [role='img'][data-band] { --c: var(--ink-2); }
+.pad[data-playing] {
+  border-color: var(--accent);
+}
 
-.playSpot { display: grid; justify-items: center; gap: 14px; }
+.pad[data-tone='ink'] [role='img'][data-band] {
+  --c: var(--ink-2);
+}
+
+.playSpot {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
 .play {
-  width: 140px; height: 140px; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
-  background: var(--action); color: var(--on-action);
-  box-shadow: 0 0 0 14px rgb(255 255 255 / 0.7);
-  transition: box-shadow var(--dur-move) var(--ease-out), background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+  width: 136px;
+  height: 136px;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: var(--primary);
+  color: var(--on-primary);
+  transition:
+    box-shadow var(--dur-move) var(--ease-out),
+    background var(--dur-quick) var(--ease-out),
+    border-color var(--dur-quick) var(--ease-out),
+    color var(--dur-quick) var(--ease-out);
 }
-.play svg { margin-left: 4px; }
-.pad[data-playing] .play { box-shadow: 0 0 0 22px rgb(255 255 255 / 0.7); }
-.play:disabled { background: rgb(255 255 255 / 0.7); color: var(--ink-2); cursor: progress; box-shadow: 0 0 0 14px rgb(255 255 255 / 0.4); }
-@media (hover: hover) { .play:not(:disabled):hover { background: var(--action-hover); } }
-.pad[data-answered] .play { background: var(--surface); color: var(--action-ink); box-shadow: inset 0 0 0 2.5px var(--action), 0 0 0 10px rgb(255 255 255 / 0.5); }
-@media (hover: hover) { .pad[data-answered] .play:not(:disabled):hover { background: var(--action-tint); } }
-@media (min-width: 900px) {
-  .play { width: 184px; height: 184px; box-shadow: 0 0 0 18px rgb(255 255 255 / 0.7); }
-  .pad[data-playing] .play { box-shadow: 0 0 0 26px rgb(255 255 255 / 0.7); }
-  .pad[data-answered] .play { box-shadow: inset 0 0 0 3px var(--action), 0 0 0 14px rgb(255 255 255 / 0.5); }
-  .play svg { width: 64px; height: 64px; }
-}
-.playCap { margin-top: 12px; font-size: 1.125rem; font-weight: var(--fw-heavy); color: var(--ink); }
 
-/* 휴대폰·태블릿에서 답한 뒤: 피드백과 보기가 올라오도록 무대를 한 줄로 접는다. 72px 다시 듣기 + 소리 모양, 그 아래 빠르기·음성 */
+.play svg { margin-left: 4px; }
+
+.pad[data-playing] .play {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 10px var(--accent-tint);
+}
+
+.play:disabled {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--ink-2);
+  cursor: progress;
+}
+
+@media (hover: hover) {
+  .play:not(:disabled):hover {
+    background: var(--primary-hover);
+  }
+}
+
+.pad[data-answered] .play {
+  background: var(--surface);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .pad[data-answered] .play:not(:disabled):hover {
+    background: var(--accent-tint);
+  }
+}
+
+.playCap {
+  font-size: var(--t-row);
+  font-weight: var(--fw-bold);
+  color: var(--ink);
+}
+
 @media (max-width: 899px) {
   .pad[data-answered] {
-    flex: 0 0 auto; grid-template-columns: auto minmax(0, 1fr); justify-items: stretch; align-items: center; gap: 10px 16px;
-    padding: 14px 16px; border-radius: 24px;
+    flex: 0 0 auto;
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: stretch;
+    align-items: center;
+    gap: 10px 14px;
+    padding: 14px 16px;
   }
+
   .pad[data-answered] .playSpot { gap: 0; }
-  .pad[data-answered] .play { width: 72px; height: 72px; box-shadow: inset 0 0 0 2.5px var(--action); }
-  .pad[data-answered] .play svg { width: 30px; height: 30px; margin-left: 2px; }
+  .pad[data-answered] .play { width: 64px; height: 64px; }
+  .pad[data-answered] .play svg { width: 28px; height: 28px; margin-left: 2px; }
   .pad[data-answered] .playCap { display: none; }
   .pad[data-answered] > :not(.playSpot):not(.waveWrap) { grid-column: 1 / -1; justify-self: center; }
 }
 
-.waveWrap { width: 100%; max-width: 440px; }
-
-.rate { display: inline-flex; padding: 4px; border-radius: 999px; background: rgb(255 255 255 / 0.6); }
-.rate button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 0 var(--s-5); white-space: nowrap; cursor: pointer;
-  border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 1rem; font-weight: var(--fw-bold); color: var(--ink-2);
-  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+.waveWrap {
+  width: 100%;
+  max-width: 440px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--surface);
 }
-@media (max-width: 479px) { .rate button { padding: 0 14px; } }
-.rate button[aria-checked='true'] { background: var(--surface); color: var(--action-ink); box-shadow: inset 0 0 0 1.5px var(--action); }
 
-/* L6 소음: five steps, the filled ones are how loud the noise is now */
-.noise { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; padding: 6px 14px; border-radius: 999px; background: rgb(255 255 255 / 0.7); font-size: 1rem; font-weight: var(--fw-bold); color: var(--ink); text-align: center; }
+.rate {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--surface);
+}
+
+.rate button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: var(--r-chip);
+  background: transparent;
+  font: inherit;
+  font-size: var(--t-sub);
+  font-weight: var(--fw-semibold);
+  color: var(--ink-2);
+  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out);
+}
+
+@media (max-width: 479px) {
+  .rate button { padding: 0 14px; }
+}
+
+.rate button[aria-checked='true'] {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: var(--fw-bold);
+}
+
+.noise {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  font-size: var(--t-small);
+  font-weight: var(--fw-semibold);
+  color: var(--ink);
+  text-align: center;
+}
+
 .noiseDots { display: inline-flex; gap: 4px; }
-.noiseDots i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink-2); }
-.noiseDots i[data-on] { background: var(--action); box-shadow: none; }
+.noiseDots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--control-strong); }
+.noiseDots i[data-on] { background: var(--accent); border-color: var(--accent); }
 
-.voice { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); text-align: center; }
-@media (min-width: 900px) { .voice { font-size: 1rem; } }
+.voice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 6px;
+  font-size: var(--t-small);
+  font-weight: var(--fw-medium);
+  color: var(--ink-2);
+  text-align: center;
+}
 
 .honest {
-  display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--s-3); align-items: start; justify-self: stretch;
-  padding: 16px 18px; border-radius: 20px; background: var(--surface);
-  font-size: 1rem; color: var(--ink-2); line-height: 1.55;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  justify-self: stretch;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  font-size: var(--t-body);
+  color: var(--ink-2);
+  line-height: 1.55;
 }
+
 .honest b { color: var(--ink); font-weight: var(--fw-bold); }
-.honest svg { margin-top: 1px; }
+.honest svg { margin-top: 2px; }
+
+@media (min-width: 900px) {
+  .pad {
+    flex: 1;
+    gap: 22px;
+    padding: 32px 28px;
+  }
+
+  .play {
+    width: 164px;
+    height: 164px;
+  }
+
+  .play svg {
+    width: 58px;
+    height: 58px;
+  }
+}

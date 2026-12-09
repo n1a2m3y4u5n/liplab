@@ -7,14 +7,14 @@ import { Mover } from '../../components/lips/Mover';
 import { useLipClock } from '../../components/lips/Stage';
 import { useClockTracks, type Speed } from '../../components/lips/Transport';
 import type { LipClock } from '../../components/lips/clock';
-import { SubHead } from '../../components/practice/SubHead';
 import { Button } from '../../components/ui/Button';
+import { Panel } from '../../components/ui/Panel';
 import { Segmented } from '../../components/ui/Segmented';
+import { SheetHead } from '../../components/ui/SheetHead';
 import { useCalm } from '../../components/ui/useCalm';
 import { SAY_MAX, SAY_OUT, SAY_PAIRS, cleanGuess, cleanSay, guessOptions, hasDropped, nextGuess, recentSays, rememberSay } from '../../lips/say';
 import { looksSame } from '../../lips/visemes';
 import { dueLips, lipReviewActions, lipReviewId, lipReviewStore, useLipReview, type LipReviewFrom } from '../../state/lipsReview';
-import sub from '../../components/practice/sub.module.css';
 import css from './LipsSay.module.css';
 
 const SPEEDS = [
@@ -24,8 +24,8 @@ const SPEEDS = [
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
- * 음절마다 뒤에 띄어쓰기가 오는지: 적은 말의 띄어쓰기를 음절 줄에 되살린다(전문가 채점 2026-12-09: '번호표뽑으셨어요'처럼
- * 붙어 보였다). 음절 수가 글자 수와 다르면 띄우지 않는다.
+ * 음절마다 뒤에 띄어쓰기가 오는지: 적은 말의 띄어쓰기를 음절 줄에 되살린다.
+ * 음절 수가 글자 수와 다르면 띄우지 않는다.
  */
 function gapsAfter(text: string, n: number): boolean[] {
   const out: boolean[] = [];
@@ -35,7 +35,7 @@ function gapsAfter(text: string, n: number): boolean[] {
   return out.length === n ? out : Array<boolean>(n).fill(false);
 }
 
-/** 말하는 말: 지금 소리 나는 음절에 보라 밑줄(매 프레임 React 렌더 없이). 가린 때는 음절마다 빈 칸 하나(박자만 보인다) */
+/** 말하는 말: 지금 소리 나는 음절에 옵틱 틸 밑줄(매 프레임 React 렌더 없이). 가린 때는 음절마다 빈 칸 하나 */
 function Spoken({ clock, track, text, hide = false }: { clock: LipClock; track: Track; text: string; hide?: boolean }) {
   const syl = useRef<(HTMLSpanElement | null)[]>([]);
   useEffect(() => {
@@ -62,10 +62,6 @@ function Spoken({ clock, track, text, hide = false }: { clock: LipClock; track: 
 
 /* ── 맞혀 보기 ─────────────────────────────────────────── */
 
-/**
- * 맞혀 보기 한 문제(학습과학 검토 2026-12-09, learning 6): 앱이 말을 골라 글자를 가린 채 얼굴이 말하고, 보기 셋(음절 수가
- * 비슷한 말) 중에서 고른 뒤 글자를 연다. 복습에서 넘어온 것(`review`)은 그 말·짝을 그대로 낸다.
- */
 type FromReview = { or?: string; from: LipReviewFrom; show?: string };
 type Guess = { answer: string; options: string[]; picked: string | null; round: number; review: FromReview | null };
 
@@ -91,67 +87,69 @@ function GuessPanel({ g, dueLeft, onPick, onNext, onCompare, onStop }: {
     if (answered) next.current?.focus({ preventScroll: true });
   }, [answered]);
   return (
-    <section className={css.guess} aria-labelledby="guess-h">
-      <div className={css.guessHead}>
-        <h2 id="guess-h" className={css.guessTitle}>{g.review ? '입으로 볼 것' : '맞혀 보기'}: 어느 말이었나요?</h2>
-      </div>
-      <div className={css.guessOpts} data-short={short || undefined} role="group" aria-labelledby="guess-h">
-        {g.options.map((o) => {
-          const state = !answered ? undefined : o === g.answer ? 'best' : o === g.picked ? 'picked' : 'rest';
-          return (
-            <motion.button
-              key={o}
-              type="button"
-              className={css.guessOpt}
-              data-state={state}
-              aria-pressed={g.picked === o}
-              aria-disabled={answered || undefined}
-              whileTap={calm || answered ? undefined : { scale: 0.97 }}
-              transition={{ type: 'spring', stiffness: 520, damping: 38 }}
-              onClick={() => { if (!answered) onPick(o); }}
+    <Panel
+      title={`${g.review ? '입으로 볼 것' : '맞혀 보기'}: 어느 말이었나요?`}
+      titleId="guess-h"
+      action={
+        <Button variant="quiet" size="md" onClick={onStop}>
+          그만하기
+        </Button>
+      }
+    >
+      <div className={css.guess}>
+        <div className={css.guessOpts} data-short={short || undefined} role="group" aria-labelledby="guess-h">
+          {g.options.map((o) => {
+            const state = !answered ? undefined : o === g.answer ? 'best' : o === g.picked ? 'picked' : 'rest';
+            return (
+              <motion.button
+                key={o}
+                type="button"
+                className={css.guessOpt}
+                data-state={state}
+                aria-pressed={g.picked === o}
+                aria-disabled={answered || undefined}
+                whileTap={calm || answered ? undefined : { scale: 0.98 }}
+                transition={{ type: 'spring', stiffness: 520, damping: 38 }}
+                onClick={() => { if (!answered) onPick(o); }}
+              >
+                <span lang="ko">{o}</span>
+                {state === 'best' && <span className={css.guessMark} data-ok aria-label="정답"><Check size={16} weight="bold" /></span>}
+                {state === 'picked' && <span className={css.guessMark} aria-label="고른 말">↺</span>}
+              </motion.button>
+            );
+          })}
+        </div>
+        <AnimatePresence initial={false}>
+          {answered && (
+            <motion.p
+              className={css.guessSaid}
+              data-ok={ok || undefined}
+              role="status"
+              initial={calm ? { opacity: 0 } : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.22, ease: EASE }}
             >
-              <span lang="ko">{o}</span>
-              {state === 'best' && <span className={css.guessMark} data-ok aria-label="정답"><Check size={16} weight="bold" /></span>}
-              {state === 'picked' && <span className={css.guessMark} aria-label="고른 말">↺</span>}
-            </motion.button>
-          );
-        })}
-      </div>
-      <AnimatePresence initial={false}>
+              {ok ? '맞아요. 입으로 잡았어요.' : '내일 복습에 다시 나와요.'}
+            </motion.p>
+          )}
+        </AnimatePresence>
         {answered && (
-          <motion.p
-            className={css.guessSaid}
-            data-ok={ok || undefined}
-            role="status"
-            initial={calm ? { opacity: 0 } : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.26, ease: EASE }}
-          >
-            {ok ? '맞아요. 입으로 잡았어요.' : '내일 복습에 다시 나와요.'}
-          </motion.p>
-        )}
-      </AnimatePresence>
-      <div className={css.guessFoot}>
-        {answered ? (
-          <>
-            {!ok && <Button variant="secondary" onClick={onCompare}>두 입 견주기</Button>}
-            <Button ref={next} onClick={onNext} icon={<ArrowRight size={20} weight="bold" aria-hidden />}>
+          <div className={css.guessFoot}>
+            <Button ref={next} variant="primary" size="lg" onClick={onNext} iconEnd={<ArrowRight size={18} weight="bold" aria-hidden />}>
               {dueLeft > 0 ? <>다음 복습 <span className="num">{dueLeft}</span>개</> : '다음 문제'}
             </Button>
-          </>
-        ) : null}
-        <button type="button" className={css.stop} onClick={onStop}>그만하기</button>
+            {!ok && <Button variant="secondary" size="lg" onClick={onCompare}>두 입 견주기</Button>}
+          </div>
+        )}
       </div>
-    </section>
+    </Panel>
   );
 }
 
 /**
- * 아무 말 입모양(결정 0020, 사장님 2026-12-09 "신박하고 실속있는 것들로"): 적은 말을 3D 얼굴이 소리 없이 말한다.
- * 동료 이름, 내릴 역, 병원에서 들을 말처럼 수업에 없는 말을 미리 봐 둔다. 두 말을 나란히 견주면 입으로 같아 보이는지도
- * 바로 알려 준다(물·불처럼 입으로는 같은 짝). 주소(?text=…&vs=…)로 다른 화면에서 말을 채워 열 수 있다.
- * '맞혀 보기'(?guess=…&or=…)는 글자를 가린 채 고르게 하고, 놓친 말은 복습 '입으로 볼 것'(1·3·7일)으로 보낸다.
- * 읽는 차례(Tab)와 보이는 차례가 같게 얼굴 칸이 입력 칸보다 앞에 있다(접근성 채점 2026-12-09, WCAG 2.4.3).
+ * 아무 말 입모양(v6 Framed Sheet, 결정 0024):
+ * 실시간 3D 얼굴 무대(7) + 입력·헷갈리는 짝·자주 듣는 말·최근 본 말(5)의 7:5 닫힌 그리드.
+ * Lips.tsx와 동일한 무대 문법과 SheetHead 주 동작('글자 없이 맞혀 보기')을 쓴다.
  */
 export function LipsSay() {
   const [params, setParams] = useSearchParams();
@@ -163,7 +161,6 @@ export function LipsSay() {
   const [recent, setRecent] = useState(recentSays);
   const queue = useLipReview();
   const dueCount = useMemo(() => dueLips(queue, Date.now()).length, [queue]);
-  // 맞혀 보기: 복습에서 넘어온 말(?guess=…&or=…)이면 바로 그 문제로 연다
   const [guess, setGuess] = useState<Guess | null>(() => {
     const ask = cleanGuess(params.get('guess'));
     if (!ask) return null;
@@ -176,13 +173,12 @@ export function LipsSay() {
   const [speed, setSpeed] = useState<Speed>(0.5);
   const tracks = useClockTracks(clock, words, speed);
   const [go, setGo] = useState(() => (guess ? 1 : 0));
-  // 글자 가리기: 입을 먼저 읽고 글자는 눌러서 확인한다(인출 연습, 전문가 채점 2026-12-09). 새 말을 고르면 다시 가려진다
   const [hide, setHide] = useState(false);
   const [shown, setShown] = useState(false);
   const idA = useId();
   const idB = useId();
   const stageRef = useRef<HTMLElement>(null);
-  // 새 말을 고르면 처음부터 한 번 보여 준다
+
   useEffect(() => {
     if (go > 0) clock.restart();
   }, [go, clock]);
@@ -207,7 +203,6 @@ export function LipsSay() {
     show(draftA, two ? draftB : '');
   };
 
-  // 맞혀 보기: 오늘 다시 볼 것이 있으면 그것부터, 없으면 밖에서 듣는 말 중 하나
   const startGuess = (round = 0, last: string | null = null) => {
     const due = nextDue();
     const g = due ? guessFor(due.say, round, { or: due.or, from: due.from, show: due.show }) : guessFor(nextGuess(round, last), round, null);
@@ -237,164 +232,206 @@ export function LipsSay() {
   const veiled = !!guess && guess.picked === null;
 
   return (
-    <div className={sub.page}>
-      <div className={css.inner}>
-        <SubHead back={{ to: '/practice?track=lips', label: '학습' }} title="아무 말 입모양" />
-        <div className={css.grid}>
-          <section ref={stageRef} className={css.stageCol} aria-label="말하는 얼굴">
-            <div className={css.stage} data-two={pair || undefined}>
+    <div className={css.page}>
+      <SheetHead
+        back={{ to: '/practice?track=lips', label: '독화' }}
+        title="아무 말 입모양"
+        actions={
+          !guess ? (
+            <Button
+              variant="primary"
+              size="lg"
+              onClick={() => startGuess()}
+              iconEnd={<ArrowRight size={18} weight="bold" aria-hidden />}
+            >
+              {dueCount > 0 ? <>입으로 볼 것 <span className="num">{dueCount}</span>개 맞혀 보기</> : '글자 없이 맞혀 보기'}
+            </Button>
+          ) : undefined
+        }
+      />
+
+      <div className={css.grid}>
+        <section ref={stageRef} className={css.stageCol} aria-label="말하는 얼굴">
+          <div className={css.stage}>
+            <div className={css.stageTop}>
+              <span className={css.stageKind}>{guess ? '맞혀 보기' : pair ? '두 말 견주기' : '한 말 보기'}</span>
+              <span className={css.madeTag}>기계로 만든 입</span>
+            </div>
+
+            <div className={css.faces} data-two={pair || undefined}>
               {tracks.map((t, i) => (
                 <figure key={`${words[i]}-${i}`} className={css.face}>
                   <div className={css.mover}>
-                    <Mover clock={clock} track={t!} label={veiled ? '소리 없이 말하는 얼굴' : `‘${words[i]}’를 말하는 입`} size="fill" onTap={() => clock.restart()} />
+                    <Mover
+                      clock={clock}
+                      track={t!}
+                      label={veiled ? '소리 없이 말하는 얼굴' : `‘${words[i]}’를 말하는 입`}
+                      size="fill"
+                      onTap={() => clock.restart()}
+                    />
                   </div>
                   <figcaption className={css.cap}>
-                    {veiled
-                      ? <><Spoken clock={clock} track={t!} text={words[i]!} hide /><span className="visually-hidden">글자는 고른 뒤에 보여요</span></>
-                      : hide && !shown && !guess
-                        ? <button type="button" className={css.reveal} onClick={() => setShown(true)}><Eye size={20} weight="bold" aria-hidden />글자 보기</button>
-                        : <Spoken clock={clock} track={t!} text={words[i]!} />}
+                    {veiled ? (
+                      <>
+                        <Spoken clock={clock} track={t!} text={words[i]!} hide />
+                        <span className="visually-hidden">글자는 고른 뒤에 보여요</span>
+                      </>
+                    ) : hide && !shown && !guess ? (
+                      <Button
+                        variant="secondary"
+                        size="md"
+                        icon={<Eye size={18} weight="bold" aria-hidden />}
+                        onClick={() => setShown(true)}
+                      >
+                        글자 보기
+                      </Button>
+                    ) : (
+                      <Spoken clock={clock} track={t!} text={words[i]!} />
+                    )}
                   </figcaption>
                 </figure>
               ))}
             </div>
+
             {pair && (
               <p className={css.verdict} data-same={alike || undefined} role="status">
                 {alike ? '입으로는 거의 같아요. 말의 흐름이나 상황으로 가려야 해요.' : '입으로 달라 보여요. 차이 나는 순간을 천천히 봐요.'}
               </p>
             )}
+
             <div className={css.controls}>
-              <button
-                type="button"
-                className={css.play}
-                data-quiet={guess ? '' : undefined}
+              <Button
+                variant="secondary"
+                size="md"
+                icon={playing ? <Pause size={18} weight="fill" aria-hidden /> : atEnd ? <ArrowClockwise size={18} weight="bold" aria-hidden /> : <Play size={18} weight="fill" aria-hidden />}
                 onClick={() => (atEnd ? clock.restart() : clock.toggle())}
               >
-                {playing ? <Pause size={20} weight="fill" aria-hidden /> : atEnd ? <ArrowClockwise size={20} weight="bold" aria-hidden /> : <Play size={20} weight="fill" aria-hidden />}
                 {playing ? '멈추기' : atEnd ? '다시 보기' : '보기'}
-              </button>
+              </Button>
               <Segmented label="빠르기" value={speed} options={SPEEDS} onChange={setSpeed} />
               {!guess && (
-                <button type="button" className={css.hideBtn} aria-pressed={hide} onClick={() => { setHide((v) => !v); setShown(false); }}>
-                  <EyeSlash size={20} weight="bold" aria-hidden />글자 가리기
+                <button
+                  type="button"
+                  className={css.hideBtn}
+                  aria-pressed={hide}
+                  onClick={() => { setHide((v) => !v); setShown(false); }}
+                >
+                  <EyeSlash size={18} weight="bold" aria-hidden />
+                  글자 가리기
                 </button>
               )}
             </div>
-          </section>
+          </div>
+        </section>
 
+        <div className={css.side}>
           {guess ? (
-            <div className={css.guessCol}>
-              <GuessPanel
-                g={guess}
-                dueLeft={dueCount}
-                onPick={pickGuess}
-                onNext={() => startGuess(guess.round + 1, guess.answer)}
-                onCompare={() => show(guess.answer, guess.picked ?? '')}
-                onStop={stopGuess}
-              />
-            </div>
+            <GuessPanel
+              g={guess}
+              dueLeft={dueCount}
+              onPick={pickGuess}
+              onNext={() => startGuess(guess.round + 1, guess.answer)}
+              onCompare={() => show(guess.answer, guess.picked ?? '')}
+              onStop={stopGuess}
+            />
           ) : (
             <>
-              <form className={css.form} onSubmit={submit}>
-                <label htmlFor={idA} className={css.label}>볼 말</label>
-                {/* 보내기는 칸 안 오른쪽 끝의 둥근 아이콘(결정 0020: 칸 밖 남색 채운 단추를 없앰, 대화·학습과 같은 부품).
-                    두 말일 때는 아래 '견줄 말' 칸 안에 둔다. 보기·다시 보기는 얼굴 아래 단추 하나가 맡는다 */}
-                <div className={css.inputRow}>
-                  <input
-                    id={idA}
-                    className={css.input}
-                    value={draftA}
-                    maxLength={SAY_MAX + 10}
-                    onChange={(e) => setDraftA(e.target.value)}
-                    placeholder="예: 김민지 선생님"
-                    autoComplete="off"
-                    enterKeyHint="go"
-                    lang="ko"
-                  />
-                  {!two && (
-                    <button type="submit" className={css.go} aria-label="이 말로 보기">
-                      <ArrowRight size={22} weight="bold" aria-hidden />
-                    </button>
-                  )}
-                </div>
-                {two && (
-                  <>
-                    <label htmlFor={idB} className={css.label}>견줄 말</label>
-                    <div className={css.inputRow}>
-                      <input
-                        id={idB}
-                        className={css.input}
-                        value={draftB}
-                        maxLength={SAY_MAX + 10}
-                        onChange={(e) => setDraftB(e.target.value)}
-                        placeholder="예: 김민희 선생님"
-                        autoComplete="off"
-                        enterKeyHint="go"
-                        lang="ko"
-                      />
-                      <button type="submit" className={css.go} aria-label="두 말로 보기">
-                        <ArrowRight size={22} weight="bold" aria-hidden />
-                      </button>
-                    </div>
-                  </>
-                )}
-                {dropped && <p className={css.warn} role="status">한글만 입모양으로 바꿔요. 숫자·영문·기호는 빼고 보여 줘요.</p>}
-                <div className={css.formRow}>
+              <Panel
+                title="직접 적고 보기"
+                titleId="say-input-h"
+                action={
                   <button type="button" className={css.toggle} aria-pressed={two} onClick={() => setTwo((v) => !v)}>
                     {two ? '한 말만 보기' : '두 말 견주기'}
                   </button>
-                </div>
-              </form>
+                }
+              >
+                <form className={css.form} onSubmit={submit}>
+                  <label htmlFor={idA} className={css.label}>볼 말</label>
+                  <div className={css.inputRow}>
+                    <input
+                      id={idA}
+                      className={css.input}
+                      value={draftA}
+                      maxLength={SAY_MAX + 10}
+                      onChange={(e) => setDraftA(e.target.value)}
+                      placeholder="예: 김민지 선생님"
+                      autoComplete="off"
+                      enterKeyHint="go"
+                      lang="ko"
+                    />
+                    {!two && (
+                      <button type="submit" className={css.go} aria-label="이 말로 보기">
+                        <ArrowRight size={20} weight="bold" aria-hidden />
+                      </button>
+                    )}
+                  </div>
+                  {two && (
+                    <>
+                      <label htmlFor={idB} className={css.label}>견줄 말</label>
+                      <div className={css.inputRow}>
+                        <input
+                          id={idB}
+                          className={css.input}
+                          value={draftB}
+                          maxLength={SAY_MAX + 10}
+                          onChange={(e) => setDraftB(e.target.value)}
+                          placeholder="예: 김민희 선생님"
+                          autoComplete="off"
+                          enterKeyHint="go"
+                          lang="ko"
+                        />
+                        <button type="submit" className={css.go} aria-label="두 말로 보기">
+                          <ArrowRight size={20} weight="bold" aria-hidden />
+                        </button>
+                      </div>
+                    </>
+                  )}
+                  {dropped && <p className={css.warn} role="status">한글만 입모양으로 바꿔요. 숫자·영문·기호는 빼고 보여 줘요.</p>}
+                </form>
+              </Panel>
 
-              <div className={css.picksCol}>
-                {/* 맞혀 보기: 색 면 + 가린 칸(실제 재료) + 이름 한 줄. 오늘 다시 볼 것이 있으면 그 수 */}
-                <button type="button" className={css.guessTile} onClick={() => startGuess()}>
-                  <span className={css.guessSlots} aria-hidden>
-                    {[3, 2, 4].map((n, w) => <span key={w}>{Array.from({ length: n }, (_, k) => <i key={k} />)}</span>)}
-                  </span>
-                  <span className={css.guessName}>
-                    <span>{dueCount > 0 ? <>입으로 볼 것 <span className="num">{dueCount}</span>개 맞혀 보기</> : '글자 없이 맞혀 보기'}</span>
-                    <ArrowRight size={20} weight="bold" aria-hidden />
-                  </span>
-                </button>
-                <section className={css.picks} aria-labelledby="say-pairs">
-                  <h2 id="say-pairs" className={css.pickTitle}>입으로 헷갈리는 짝</h2>
-                  <ul className={css.chips}>
-                    {SAY_PAIRS.map(([x, y]) => (
-                      <li key={x}>
-                        <button type="button" className={css.chip} onClick={() => show(x, y)}>
-                          {x}<i aria-hidden>·</i>{y}
-                          <span className="visually-hidden"> 견주기</span>
+              <Panel title="입으로 헷갈리는 짝" titleId="say-pairs">
+                <ul className={css.chips}>
+                  {SAY_PAIRS.map(([x, y]) => (
+                    <li key={x}>
+                      <button type="button" className={css.chip} onClick={() => show(x, y)}>
+                        {x}<i aria-hidden>·</i>{y}
+                        <span className="visually-hidden"> 견주기</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </Panel>
+
+              <Panel title="밖에서 자주 듣는 말" titleId="say-out">
+                <ul className={css.chips}>
+                  {SAY_OUT.map((w) => (
+                    <li key={w}>
+                      <button type="button" className={css.chip} onClick={() => show(w)}>
+                        {w}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </Panel>
+
+              {recent.length > 0 && (
+                <Panel title="최근 본 말" titleId="say-recent" flush>
+                  <ul className={css.recent}>
+                    {recent.slice(0, 3).map((w) => (
+                      <li key={w}>
+                        <button type="button" className={css.recentRow} onClick={() => show(w)}>
+                          <span className={css.recentText}>{w}</span>
+                          <span className={css.recentGo}>
+                            <Play size={15} weight="fill" aria-hidden />
+                            다시 보기
+                          </span>
                         </button>
                       </li>
                     ))}
                   </ul>
-                </section>
-                <section className={css.picks} aria-labelledby="say-out">
-                  <h2 id="say-out" className={css.pickTitle}>밖에서 자주 듣는 말</h2>
-                  <ul className={css.chips}>
-                    {SAY_OUT.map((w) => (
-                      <li key={w}><button type="button" className={css.chip} onClick={() => show(w)}>{w}</button></li>
-                    ))}
-                  </ul>
-                </section>
-                {/* 최근 본 말: 한 줄씩(PC 오른쪽 아래 빈자리, 디자이너 채점 2026-12-09) */}
-                {recent.length > 0 && (
-                  <section className={css.picks} aria-labelledby="say-recent">
-                    <h2 id="say-recent" className={css.pickTitle}>최근 본 말</h2>
-                    <ul className={css.recent}>
-                      {recent.slice(0, 3).map((w) => (
-                        <li key={w}>
-                          <button type="button" className={css.recentRow} onClick={() => show(w)}>
-                            <span className={css.recentText}>{w}</span>
-                            <span className={css.recentGo}><Play size={16} weight="fill" aria-hidden />다시 보기</span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                )}
-              </div>
+                </Panel>
+              )}
             </>
           )}
         </div>

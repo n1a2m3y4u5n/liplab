@@ -1,13 +1,14 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { markOpened } from '../../state/opened';
 import { Camera, CameraSlash, ArrowCounterClockwise, LockSimple } from '@phosphor-icons/react';
-import { Link } from 'react-router';
-import { CaretLeft } from '../../components/icons/lite';
 import { useLipClock } from '../../components/lips/Stage';
 import { Mover } from '../../components/lips/Mover';
 import { useClockTracks } from '../../components/lips/Transport';
 import { momentOf } from '../../components/lips/tracks';
-import sub from '../../components/practice/sub.module.css';
+import { Badge } from '../../components/ui/Badge';
+import { Button } from '../../components/ui/Button';
+import { Panel } from '../../components/ui/Panel';
+import { SheetHead } from '../../components/ui/SheetHead';
 import { ITEMS, KIND_LABEL, CLASS_NOTE, planFor, type ItemKind, type SyllableTarget } from '../../mirror/targets';
 import { bandOf } from '../../mirror/compare';
 import { useMirror, type CamState, type Live } from '../../mirror/useMirror';
@@ -15,10 +16,9 @@ import type { Shape } from '../../mirror/features';
 import css from './Mirror.module.css';
 
 /**
- * 입모양 거울 (/practice/speak/mirror): the learner's own mouth, mirrored, beside the engine's target shape, and one
- * cue per syllable after each try. On-device only (src/mirror). Practice feedback, not a judgement: no score.
- * 세부 화면 틀(결정 0017): 카메라 판과 켜기 버튼이 맨 위, 고르기 칩은 한 줄 가로 스크롤, 검수·안내는 맨 아래 각주.
- * 결정 0020: 말하기 단원 화면과 같은 틀·머리(제목 2rem/PC 2.5rem, 아래 한 줄 17px 진한 글자), 글자는 15px 이상.
+ * 입모양 거울 (/practice/speak/mirror, v6 Framed Sheet):
+ * 왼쪽 카메라 무대(6) + 오른쪽 본보기 3D 입과 3개 지표 막대(6)를 1px 경계 패널로 나란히 둔다.
+ * 온디바이스 전용(저장 안 함), 연습 참고용 피드백이며 발음 판정·점수를 내지 않는다.
  */
 
 const BLOCKED: Partial<Record<CamState, string>> = {
@@ -37,7 +37,6 @@ const RETRY_TEXT = {
   turned: '얼굴이 옆으로 돌아가 있어요. 카메라를 정면으로 봐 주세요.',
 } as const;
 
-/** Value ranges drawn on the three bars (feature units, see mirror/features.ts Shape). */
 const BAR = {
   open: { label: '벌림', lo: 0, hi: 0.3 },
   spread: { label: '옆으로', lo: -0.4, hi: 0.2 },
@@ -45,11 +44,6 @@ const BAR = {
 } as const;
 const pos = (k: keyof Shape, v: number) => Math.max(0, Math.min(100, ((v - BAR[k].lo) / (BAR[k].hi - BAR[k].lo)) * 100));
 
-/**
- * 본보기 입: 실사 3D 얼굴(기계로 만든 입)이 고른 음절의 모음 순간에 멈춰 있다. 입술을 닫는 음절(ㅁ·ㅂ·ㅍ 앞)은 닫힌 순간.
- * 누르면 말 전체를 소리 없이 한 번 말하고, 끝나면 다시 그 순간으로 돌아온다. 예전에는 글자 'ㅏ'만 쓴 큰 칸이라
- * 따라 할 모양이 보이지 않았다(4차 채점 전 점검). 3D를 못 그리는 기기는 Mover가 한 줄로 알린다.
- */
 function TargetFace({ text, k }: { text: string; k: number }) {
   const { clock, playing } = useLipClock('mirror');
   const [track] = useClockTracks(clock, [text], 1);
@@ -132,19 +126,20 @@ export function Mirror() {
 
   return (
     <div className={css.page}>
-      <div className={css.inner}>
-        <header className={css.head}>
-          <Link to="/practice?track=speak" className={css.back} viewTransition>
-            <CaretLeft size={18} weight="bold" aria-hidden />
-            말하기
-          </Link>
-          <h1 className={css.title}>입모양 거울</h1>
-          <p className={css.lead}>카메라로 내 입을 보며 본보기 입모양을 따라 해요.</p>
-        </header>
+      <SheetHead
+        back={{ to: '/practice?track=speak', label: '말하기' }}
+        title="입모양 거울"
+        summary="카메라로 내 입을 보며 본보기 입모양을 따라 해요."
+      />
 
-        <div className={css.grid}>
-          {/* 맨 위: 카메라 판과 켜기 버튼(결정 0017, 할 일 하나가 첫 화면에) */}
-          <section className={css.mirror} aria-label="내 입모양 (거울)">
+      <div className={css.grid}>
+        <Panel
+          title="내 입모양 (거울)"
+          titleId="mirror-cam-h"
+          action={<Badge tone="neutral">저장 안 함</Badge>}
+          className={css.mirrorPanel}
+        >
+          <div className={css.mirror}>
             <div className={css.stage} data-on={on || undefined}>
               <video ref={video} className={css.video} playsInline muted aria-hidden />
               <canvas ref={overlay} className={css.overlay} aria-hidden />
@@ -153,54 +148,85 @@ export function Mirror() {
                 <span className={css.progress} style={{ width: `${Math.round(m.live.progress * 100)}%` }} aria-hidden />
               )}
             </div>
+
             <div className={css.controls}>
               {on ? (
                 <>
                   {m.state === 'running' && m.live.phase === 'live' && (
-                    <button type="button" className={sub.quietBtn} onClick={m.recalibrate}>
-                      <ArrowCounterClockwise size={18} weight="bold" aria-hidden />
+                    <Button
+                      variant="secondary"
+                      size="md"
+                      icon={<ArrowCounterClockwise size={18} weight="bold" aria-hidden />}
+                      onClick={m.recalibrate}
+                    >
                       다시 맞추기
-                    </button>
+                    </Button>
                   )}
-                  <button type="button" className={sub.quietBtn} onClick={m.stop}>
-                    <CameraSlash size={18} weight="bold" aria-hidden />
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    icon={<CameraSlash size={18} weight="bold" aria-hidden />}
+                    onClick={m.stop}
+                  >
                     카메라 끄기
-                  </button>
+                  </Button>
                 </>
               ) : (
-                <button type="button" className={`${sub.cta} ${css.camBtn}`} onClick={m.start}>
-                  <Camera size={20} weight="fill" aria-hidden />
+                <Button
+                  variant="primary"
+                  size="lg"
+                  className={css.camBtn}
+                  icon={<Camera size={20} weight="fill" aria-hidden />}
+                  onClick={m.start}
+                >
                   {blocked ? '다시 시도' : '카메라 켜기'}
-                </button>
+                </Button>
               )}
               <p className={css.status} role="status">{statusLine(m.state, m.live, m.leftPage)}</p>
             </div>
-            <p className={css.privacy}><LockSimple size={18} weight="bold" aria-hidden />영상은 이 기기 안에서만 쓰고 저장하지 않아요</p>
+
+            <p className={css.privacy}>
+              <LockSimple size={16} weight="bold" aria-hidden />
+              영상은 이 기기 안에서만 쓰고 저장하지 않아요
+            </p>
             {blocked && <p className={css.blocked}>{blocked}</p>}
             {m.state === 'running' && m.live.slow && (
               <p className={css.blocked}>이 기기에서는 화면이 느리게 움직여요. 다른 탭이나 앱을 닫으면 나아져요.</p>
             )}
-          </section>
+          </div>
+        </Panel>
 
-          <section className={css.target} aria-labelledby="target-h">
-            <h2 id="target-h" className="visually-hidden">본보기</h2>
-            {/* 고를 입모양: 한 줄 가로 스크롤. 묶음 이름은 칩 사이의 작은 글자 */}
+        <Panel
+          title="본보기"
+          titleId="target-h"
+          action={<span className={css.madeTag}>기계로 만든 입</span>}
+          className={css.targetPanel}
+        >
+          <div className={css.target}>
             <nav className={css.items} aria-label="연습할 입모양">
               {groups.map(({ k, items }) => (
                 <div key={k} className={css.group} role="group" aria-label={KIND_LABEL[k]}>
                   <span className={css.groupLabel} aria-hidden>{KIND_LABEL[k]}</span>
                   {items.map((it) => (
-                    <button key={it.text} type="button" className={css.item} aria-pressed={it.text === itemText} onClick={() => pick(it.text)}>
+                    <button
+                      key={it.text}
+                      type="button"
+                      className={css.item}
+                      aria-pressed={it.text === itemText}
+                      onClick={() => pick(it.text)}
+                    >
                       {it.text}
                     </button>
                   ))}
                 </div>
               ))}
             </nav>
+
             <div className={css.targetHead}>
               <p className={css.targetWord} lang="ko">{plan.text}</p>
               <span className={css.targetNote}>{CLASS_NOTE[syl.closeBefore ? 'ㅁ' : syl.cls]}</span>
             </div>
+
             {plan.syllables.length > 1 && (
               <div className={css.syls} role="group" aria-label="음절">
                 {plan.syllables.map((s, i) => (
@@ -210,28 +236,35 @@ export function Mirror() {
                 ))}
               </div>
             )}
+
             <div className={css.drawing}>
               <TargetFace text={plan.text} k={Math.min(sylPick, plan.syllables.length - 1)} />
             </div>
-            <Bars mine={m.state === 'running' && m.live.phase === 'live' && !m.live.turned ? m.live.shape : null} target={syl} />
-            <div className={css.result} aria-live="polite">
-              {m.result && !results && <p className={sub.note}>입모양이 거의 움직이지 않았어요. 조금 더 크게 해 보세요.</p>}
-              {results && (
-                <ol className={css.cues}>
-                  {results.map((r, i) => (
-                    <li key={`${m.result!.id}-${i}`} data-similar={r.cue.key === 'similar' || undefined}>
-                      <b>{r.target.text}</b>
-                      <span>{r.cue.text}</span>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </div>
-          </section>
-        </div>
 
-        <p className={css.foot}>입모양만 비교하고, 소리나 발음을 판정하지 않아요. ㅁ, ㅂ, ㅍ은 입으로 같게 보여서 입술이 닫히는지는 낱말 가운데에서만 봐요.</p>
+            <Bars mine={m.state === 'running' && m.live.phase === 'live' && !m.live.turned ? m.live.shape : null} target={syl} />
+
+            {(m.result || results) && (
+              <div className={css.result} aria-live="polite">
+                {m.result && !results && <p className={css.cueNote}>입모양이 거의 움직이지 않았어요. 조금 더 크게 해 보세요.</p>}
+                {results && (
+                  <ol className={css.cues}>
+                    {results.map((r, i) => (
+                      <li key={`${m.result!.id}-${i}`} data-similar={r.cue.key === 'similar' || undefined}>
+                        <b>{r.target.text}</b>
+                        <span>{r.cue.text}</span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </div>
+            )}
+          </div>
+        </Panel>
       </div>
+
+      <p className={css.foot}>
+        입모양만 비교하고, 소리나 발음을 판정하지 않아요. ㅁ, ㅂ, ㅍ은 입으로 같게 보여서 입술이 닫히는지는 낱말 가운데에서만 봐요.
+      </p>
     </div>
   );
 }

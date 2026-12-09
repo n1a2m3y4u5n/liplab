@@ -1,15 +1,17 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
 import { Check, Lock } from '@phosphor-icons/react';
 import { SoundMap } from '../../components/SoundMap';
+import { Badge } from '../../components/ui/Badge';
+import { Button, ButtonLink } from '../../components/ui/Button';
+import { Panel } from '../../components/ui/Panel';
 import { Choices } from '../../components/onboarding/Choices';
 import { EyesTools } from '../../components/onboarding/EyesTools';
 import { AudiogramEditor, betterEar } from '../../components/onboarding/AudiogramEditor';
 import { HearingPictogram } from '../../components/onboarding/Pictograms';
 import { COMM, DEVICE, GOAL, HEARING, LABELS, MEMORY, ONSET, READING, ciMonths, isCI } from '../../components/onboarding/labels';
+import { useMedia } from '../../components/onboarding/useMedia';
 import { profileStore, useProfile, type Comm, type Device, type Goal, type Memory, type Onset, type Profile, type Reading } from '../../state/profile';
 import { onbStore, useOnb, type StepId } from './flow';
-import { useMedia } from '../../components/onboarding/useMedia';
 import css from './Onboarding.module.css';
 
 const set = profileStore.set;
@@ -54,12 +56,11 @@ function SignFirstBody({ go }: { go: () => void }) {
   return (
     <div className={css.signFirst}>
       <p className={css.lead}>{comm === 'sign' ? '수어' : '글'}로 대화한다면 소리 체크 대신 대화를 돕는 도구부터 보여 드릴게요.</p>
-      {/* 도구가 실제로 보여 주는 것: 큰 글자 카드, 내 부탁, 준비가 있는 곳 */}
       <EyesTools label="먼저 보여 드릴 도구" />
       <p className={css.note}>듣기 연습이 궁금해지면 ‘나’ 탭에서 언제든 켤 수 있어요.</p>
       <div className={css.ownActions}>
-        <Link to="/start" className={`${css.primaryLink} sq`}>카드와 함께부터 시작</Link>
-        <button type="button" className={css.secondaryBtn} onClick={go}>듣기 질문도 이어서 할게요</button>
+        <ButtonLink to="/start" variant="primary" size="lg">카드와 함께부터 시작</ButtonLink>
+        <Button variant="secondary" size="lg" onClick={go}>듣기 질문도 이어서 할게요</Button>
       </div>
     </div>
   );
@@ -76,7 +77,6 @@ function DeviceBody() {
     if (!yy) return set({ ciActivated: null });
     const ciActivated = `${yy}-${String(mm ?? 1).padStart(2, '0')}-01`;
     const m = ciMonths(ciActivated);
-    // the note below promises 5 minutes for the first three months: keep that promise (the minutes step can change it)
     set(m !== null && m < 3 ? { ciActivated, minutes: 5 } : { ciActivated });
   };
   return (
@@ -104,7 +104,7 @@ function DeviceBody() {
                 {Array.from({ length: 12 }, (_, i) => <option key={i} value={i + 1}>{i + 1}월</option>)}
               </select>
             </label>
-            {months !== null && <span className={`${css.since} mono`}>켠 지 {months}개월</span>}
+            {months !== null && <Badge tone="accent" className="num">켠 지 {months}개월</Badge>}
           </div>
           <p className={css.ciNote}>
             {months !== null && months < 3
@@ -168,21 +168,24 @@ function ConsentBody({ go }: { go: () => void }) {
   ];
   return (
     <div className={css.consent}>
-      <section className={`${css.consentDoc} sq`} aria-labelledby="consent-doc">
-        <h2 id="consent-doc"><Lock size={18} aria-hidden /> 건강정보 수집·이용 동의 <span>(선택)</span></h2>
-        <dl>
+      <Panel
+        tone="raised"
+        title={<span className={css.consentTitle}><Lock size={18} aria-hidden /> 건강정보 수집·이용 동의 <span>(선택)</span></span>}
+        titleId="consent-doc"
+      >
+        <dl className={css.consentList}>
           {rows.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
         </dl>
-      </section>
+      </Panel>
       <label className={css.agree}>
         <input type="checkbox" checked={consent} onChange={(e) => set({ healthConsent: e.target.checked, ...(e.target.checked ? {} : { audiogram: null }) })} />
         <span>위 내용을 읽었고, 청력검사 결과를 넣는 데 동의해요</span>
       </label>
       <div className={css.ownActions}>
-        <button type="button" className={`${css.primaryBtn} sq`} disabled={!consent} onClick={go}>동의하고 결과 넣기</button>
-        <button type="button" className={css.secondaryBtn} onClick={() => { set({ healthConsent: false, audiogram: null }); go(); }}>
+        <Button variant="primary" size="lg" disabled={!consent} onClick={go}>동의하고 결과 넣기</Button>
+        <Button variant="secondary" size="lg" onClick={() => { set({ healthConsent: false, audiogram: null }); go(); }}>
           결과 없이 넘어가기
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -191,7 +194,6 @@ function ConsentBody({ go }: { go: () => void }) {
 function AudiogramBody() {
   const ag = useProfile((p) => p.audiogram);
   const line = betterEar(ag);
-  // on desks the preview lives in the side column; render only one SoundMap (a second would be a duplicate picture)
   const wide = useMedia('(min-width: 1024px)');
   return (
     <div className={css.agWrap}>
@@ -207,11 +209,12 @@ function AudiogramBody() {
 
 export function AudiogramPreview({ line }: { line: { hz: number; db: number }[] | undefined }) {
   return (
-    <section className={css.preview} aria-labelledby="ag-preview">
-      <h2 id="ag-preview">내 소리 지도 미리 보기</h2>
-      <p>{line ? '빗금은 들리기 어려울 수 있는 곳, 더 잘 듣는 귀로 그렸어요.' : '점을 두 개 넣으면 내 선이 그려져요.'}</p>
-      <SoundMap mastery={{}} audiogram={line} compact caption={false} interactive={false} />
-    </section>
+    <Panel tone="raised" title="내 소리 지도 미리 보기" titleId="ag-preview">
+      <div className={css.previewBody}>
+        <p>{line ? '빗금은 들리기 어려울 수 있는 곳, 더 잘 듣는 귀로 그렸어요.' : '점을 두 개 넣으면 내 선이 그려져요.'}</p>
+        <SoundMap mastery={{}} audiogram={line} compact caption={false} interactive={false} />
+      </div>
+    </Panel>
   );
 }
 
@@ -227,14 +230,13 @@ function WhoBody() {
         ]}
         value={who} onChange={pick} />
       {who === 'child' && (
-        <div className={`${css.guardian} sq`}>
-          <p>아이와 함께라면 이렇게 바뀌어요</p>
-          <ul>
+        <Panel tone="accent" title="아이와 함께라면 이렇게 바뀌어요" titleId="guardian-h">
+          <ul className={css.guardianList}>
             <li>보기는 그림과 소리로 나오고, 글자 힌트는 쓰지 않아요.</li>
             <li>연습 기록은 보호자 화면에서 함께 봐요.</li>
             <li>아이 실명은 받지 않아요. 별명이면 충분해요.</li>
           </ul>
-        </div>
+        </Panel>
       )}
     </div>
   );
@@ -267,7 +269,7 @@ function GoalsBody() {
       <Choices<Goal> name="goals" legend="연습 목표" multiple columns={2}
         choices={(Object.keys(GOAL) as Goal[]).map((k) => ({ value: k, label: GOAL[k], hint: hints[k] }))}
         value={goals} onChange={toggle} />
-      <p className={`${css.count} mono`} aria-live="polite">{goals.length}개 골랐어요</p>
+      <p className={`${css.count} num`} aria-live="polite">{goals.length}개 골랐어요</p>
     </div>
   );
 }
@@ -287,7 +289,7 @@ function MinutesBody() {
       <legend className="visually-hidden">하루 연습 시간</legend>
       <div className={css.minTiles}>
         {opts.map((o) => (
-          <label key={o.v} className={`${css.minTile} sq`} data-on={minutes === o.v || undefined}>
+          <label key={o.v} className={css.minTile} data-on={minutes === o.v || undefined}>
             <input type="radio" name="minutes" checked={minutes === o.v} onChange={() => set({ minutes: o.v })} className="visually-hidden" />
             <span className={css.minTop}>
               <b className={`${css.minNum} num`}>{o.v}<small>분</small></b>
@@ -295,7 +297,7 @@ function MinutesBody() {
             </span>
             <span className={css.minText}>
               {o.d}
-              {early && o.v === 5 && <span className={css.rec}>추천</span>}
+              {early && o.v === 5 && <Badge tone="accent">추천</Badge>}
             </span>
           </label>
         ))}

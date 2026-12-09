@@ -1,98 +1,425 @@
-/* 입모양 거울 (결정 0017 세부 화면 틀, 0020): 맨 위 카메라 판과 켜기 버튼, 그 아래(PC는 오른쪽) 본보기.
-   고르기 칩은 한 줄 가로 스크롤. 그림자 없음, 고른 것만 단색 보라. 글자는 15px 이상, 회색은 ink-2까지. */
+/* 입모양 거울(v6 Framed Sheet): SheetHead + 좌우 균형 Panel(내 카메라 : 본보기 3D 입 + 지표 막대) */
 
-/* 틀과 머리: 말하기 단원 화면(Speak.module.css)과 같은 값 */
-.page { padding: calc(env(safe-area-inset-top) + 8px) 20px 40px; }
-@media (min-width: 600px) { .page { padding: 24px 32px 56px; } }
-@media (min-width: 1024px) { .page { padding: 36px 40px 64px; } }
-.inner { max-width: var(--page-max); min-width: 0; }
-.head { display: grid; justify-items: start; margin-bottom: 22px; min-width: 0; }
-.back {
-  display: inline-flex; align-items: center; gap: 2px; height: 44px; margin-left: -8px; padding: 0 12px 0 6px;
-  border-radius: 14px; color: var(--ink-2); text-decoration: none; font-size: 1rem; font-weight: var(--fw-bold);
-  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+.page {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) var(--pad) 36px;
+  display: grid;
+  gap: var(--gap);
+  min-width: 0;
 }
-@media (hover: hover) { .back:hover { background: var(--paper-2); color: var(--ink); } }
-.title { margin-top: 6px; font-size: 2rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.15; word-break: keep-all; }
-.lead { margin-top: 8px; max-width: 46rem; font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.45; color: var(--ink); word-break: keep-all; }
-@media (min-width: 1024px) { .head { margin-bottom: 28px; } .title { font-size: 2.5rem; } .lead { font-size: 1.125rem; } }
-.foot { margin-top: 32px; max-width: 46rem; font-size: 0.9375rem; font-weight: var(--fw-semibold); line-height: 1.55; color: var(--ink); word-break: keep-all; }
-.grid { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 900px) { .grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: start; } }
 
-.mirror, .target { display: grid; gap: 14px; min-width: 0; align-content: start; }
+.grid {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
 
-/* ── 카메라 ── */
-.stage { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 28px; background: var(--tile-mint); }
-.video, .overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-.video { opacity: 0; transition: opacity var(--dur-move) var(--ease-out); }
-.stage[data-on] .video { opacity: 1; }
-.overlay { color: var(--coral); pointer-events: none; }
-.stageHint { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; text-align: center; font-size: var(--t-body); font-weight: var(--fw-bold); color: var(--ink-2); word-break: keep-all; }
-.progress { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--action); transition: width 120ms linear; }
+.mirrorPanel,
+.targetPanel {
+  display: flex;
+  flex-direction: column;
+}
 
-.controls { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
-.camBtn { flex: 0 0 auto; }
-@media (max-width: 599px) { .camBtn { flex: 1 1 100%; } }
-.status { flex: 1 1 14em; margin: 0; font-size: var(--t-sub); font-weight: var(--fw-semibold); color: var(--ink); line-height: 1.5; word-break: keep-all; }
-.privacy { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); }
-.blocked { margin: 0; padding: 14px 18px; border-radius: var(--r-control); background: var(--retry); font-size: var(--t-sub); line-height: 1.6; color: var(--ink); word-break: keep-all; }
+.mirrorPanel > div:last-child,
+.targetPanel > div:last-child {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
 
-/* ── 고를 입모양: 한 줄, 가로로 밀어 넘김. 휴대폰은 화면 끝까지 흘러 칩이 잘려 보이지 않게 ── */
+.mirror,
+.target {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* ── 카메라 무대 ── */
+.stage {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--r-control);
+  border: 1px solid var(--border);
+  background: var(--raised);
+}
+
+.video,
+.overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.video {
+  opacity: 0;
+  transition: opacity var(--dur-move) var(--ease-out);
+}
+
+.stage[data-on] .video {
+  opacity: 1;
+}
+
+.overlay {
+  color: var(--coral);
+  pointer-events: none;
+}
+
+.stageHint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  font-size: var(--t-body);
+  font-weight: var(--fw-semibold);
+  color: var(--ink-2);
+  word-break: keep-all;
+}
+
+.progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--accent);
+  transition: width 120ms linear;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+}
+
+.camBtn {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 599px) {
+  .camBtn {
+    flex: 1 1 100%;
+  }
+}
+
+.status {
+  flex: 1 1 14em;
+  margin: 0;
+  font-size: var(--t-sub);
+  font-weight: var(--fw-semibold);
+  color: var(--ink);
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.privacy {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--t-small);
+  font-weight: var(--fw-medium);
+  color: var(--ink-2);
+}
+
+.madeTag {
+  font-size: var(--t-small);
+  font-weight: var(--fw-semibold);
+  color: var(--ink-2);
+}
+
+.blocked {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--r-control);
+  border: 1px solid var(--warning-border);
+  background: var(--warning-bg);
+  font-size: var(--t-sub);
+  font-weight: var(--fw-semibold);
+  line-height: 1.55;
+  color: var(--warning-ink);
+  word-break: keep-all;
+}
+
+/* ── 고를 입모양 ── */
 .items {
-  display: flex; align-items: center; gap: 8px; min-width: 0;
-  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none;
-  margin-inline: -20px; padding: 2px 20px; scroll-padding-inline: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  padding: 2px 0;
 }
-.items::-webkit-scrollbar { display: none; }
-@media (min-width: 600px) { .items { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; } }
 
-.group { display: flex; align-items: center; gap: 8px; flex: none; }
-.group + .group { margin-left: 8px; padding-left: 16px; border-left: 1px solid var(--hairline); }
-.groupLabel { flex: none; scroll-snap-align: start; font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--ink-2); white-space: nowrap; }
-.item, .syl {
-  flex: none; min-width: var(--touch); min-height: var(--touch); padding: 0 16px; scroll-snap-align: start;
-  border: 0; border-radius: var(--r-control); background: var(--paper-2); color: var(--ink);
-  font: inherit; font-size: var(--t-body); font-weight: var(--fw-bold); white-space: nowrap;
-  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
+.items::-webkit-scrollbar {
+  display: none;
 }
-@media (hover: hover) { .item:hover:not([aria-pressed='true']), .syl:hover:not([aria-pressed='true']) { background: var(--action-tint); color: var(--action-ink); } }
-.item:active, .syl:active { transform: scale(0.96); }
-/* 고른 칩: 옅은 보라 + 2px 보라 선(디자인 언어 v4 §4). 꽉 찬 보라는 '카메라 켜기' 하나 */
-.item[aria-pressed='true'], .syl[aria-pressed='true'] { background: var(--action-tint); color: var(--action-ink); box-shadow: inset 0 0 0 2px var(--action); }
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.group + .group {
+  margin-left: 6px;
+  padding-left: 14px;
+  border-left: 1px solid var(--rule);
+}
+
+.groupLabel {
+  flex: none;
+  scroll-snap-align: start;
+  font-size: var(--t-small);
+  font-weight: var(--fw-bold);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.item,
+.syl {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  scroll-snap-align: start;
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-body);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .item:hover:not([aria-pressed='true']),
+  .syl:hover:not([aria-pressed='true']) {
+    border-color: var(--control-strong);
+    background: var(--surface);
+  }
+}
+
+.item[aria-pressed='true'],
+.syl[aria-pressed='true'] {
+  background: var(--accent-tint);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: var(--fw-bold);
+}
 
 /* ── 본보기 ── */
-.targetHead { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin-top: 6px; }
-.targetWord { margin: 0; font-size: var(--t-page); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
-.targetNote { font-size: var(--t-sub); font-weight: var(--fw-semibold); color: var(--ink-2); word-break: keep-all; }
-.syls { display: flex; gap: 8px; flex-wrap: wrap; }
-/* 본보기 3D 입: 카메라 판과 같은 비율·모서리로 나란히(PC에서 두 칸 끝선이 맞게) */
-.drawing { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 22px; overflow: hidden; background: var(--tile-lilac); }
+.targetHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+  border-top: 1px solid var(--rule);
+}
 
-/* 실시간 재기: 본보기 범위(산호색 띠)와 지금 내 입(보라 막대) */
-.bars { display: grid; gap: 10px; margin: 0; }
-.bar { display: grid; grid-template-columns: 4em minmax(0, 1fr); align-items: center; gap: 8px; }
-.bar dt { font-size: var(--t-sub); font-weight: var(--fw-bold); color: var(--ink-2); }
-.bar dd { margin: 0; }
-.track { position: relative; display: block; height: 14px; border-radius: var(--r-pill); background: var(--paper-2); }
-.band { position: absolute; top: 0; bottom: 0; border-radius: var(--r-pill); background: var(--coral-tint); box-shadow: inset 0 0 0 1.5px var(--coral); }
-.dot { position: absolute; top: -4px; width: 8px; height: 22px; margin-left: -4px; border-radius: var(--r-pill); background: var(--action); transition: left 90ms linear; }
+.targetWord {
+  margin: 0;
+  font-size: var(--t-page);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
 
-.result { min-height: 3.5em; }
-.cues { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.cues li { display: flex; gap: 12px; align-items: baseline; padding: 12px 16px; border-radius: var(--r-control); background: var(--retry); font-size: var(--t-body); word-break: keep-all; }
-.cues li[data-similar] { background: var(--correct-tint); }
-.cues b { font-weight: var(--fw-heavy); }
+.targetNote {
+  font-size: var(--t-sub);
+  font-weight: var(--fw-semibold);
+  color: var(--ink-2);
+  word-break: keep-all;
+}
 
-/* PC 두 칸일 때: 오른쪽 칸이 좁아 끝이 가려지므로 묶음마다 한 줄로 내려 모두 보이게(가로 스크롤 없음) */
-@media (min-width: 900px) {
-  .items { display: grid; gap: 8px; overflow: visible; }
-  .items .group { flex-wrap: wrap; }
-  .items .group + .group { margin-left: 0; padding-left: 0; border-left: 0; }
-  .items .groupLabel { width: 3.2em; white-space: normal; line-height: 1.3; }
-  /* 두 칸 끝선(디자인 언어 v4 §5): 카메라 판이 오른쪽 칸(고르기·3D 본보기·막대) 높이만큼 늘어난다. 영상과 선은 cover라 비율이 깨지지 않는다 */
-  .grid { align-items: stretch; }
-  .mirror { grid-template-rows: minmax(0, 1fr); grid-auto-rows: auto; align-content: stretch; }
-  .stage { aspect-ratio: auto; min-height: 340px; }
-  .items .item { padding: 0 12px; }
+.syls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.drawing {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--r-control);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  background: var(--raised);
+}
+
+/* 실시간 재기 막대 */
+.bars {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-top: 4px;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.bar dt {
+  font-size: var(--t-small);
+  font-weight: var(--fw-semibold);
+  color: var(--ink-2);
+}
+
+.bar dd {
+  margin: 0;
+}
+
+.track {
+  position: relative;
+  display: block;
+  height: 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border);
+  background: var(--raised);
+}
+
+.band {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  border-radius: var(--r-pill);
+  background: var(--accent-tint);
+  border: 1.5px solid var(--accent);
+}
+
+.dot {
+  position: absolute;
+  top: -5px;
+  width: 8px;
+  height: 20px;
+  margin-left: -4px;
+  border-radius: var(--r-pill);
+  background: var(--primary);
+  transition: left 90ms linear;
+}
+
+.result {
+  display: grid;
+  gap: 8px;
+}
+
+.cueNote {
+  margin: 0;
+  font-size: var(--t-sub);
+  font-weight: var(--fw-semibold);
+  color: var(--ink-2);
+}
+
+.cues {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.cues li {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 10px 14px;
+  border-radius: var(--r-control);
+  border: 1px solid var(--border);
+  background: var(--raised);
+  font-size: var(--t-body);
+  word-break: keep-all;
+}
+
+.cues li[data-similar] {
+  border-color: var(--positive-border);
+  background: var(--positive-bg);
+  color: var(--positive-ink);
+}
+
+.cues b {
+  font-weight: var(--fw-bold);
+}
+
+.foot {
+  margin: 0;
+  max-width: 52rem;
+  font-size: var(--t-small);
+  font-weight: var(--fw-medium);
+  line-height: 1.55;
+  color: var(--ink-2);
+  word-break: keep-all;
+}
+
+@media (min-width: 960px) {
+  .page {
+    padding-top: 28px;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: stretch;
+  }
+
+  .stage {
+    flex: 1;
+    aspect-ratio: auto;
+    min-height: 360px;
+  }
+
+  .items {
+    display: grid;
+    gap: 8px;
+    overflow: visible;
+  }
+
+  .items .group {
+    flex-wrap: wrap;
+  }
+
+  .items .group + .group {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .items .groupLabel {
+    width: 3.4em;
+    white-space: normal;
+    line-height: 1.3;
+  }
+
+  .drawing {
+    aspect-ratio: auto;
+    height: 260px;
+  }
+}
+
+:global(:root[data-contrast='high']) .item,
+:global(:root[data-contrast='high']) .syl {
+  border-width: 2px;
+  border-color: var(--ink);
 }

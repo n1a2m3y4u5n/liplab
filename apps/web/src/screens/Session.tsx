@@ -10,6 +10,8 @@ import { SEGMENT_LABEL, todayPlan, type Plan } from '../session/plan';
 import { buildDeck, deckSeed, retestVoice, voiceFits, type VoicePref } from '../session/deck';
 import { josa } from '../lib/josa';
 import { ArrowClockwise, ArrowRight, CaretDown, Ear, Phone, Play, Question, SpeakerHigh, X } from '@phosphor-icons/react';
+import { Badge } from '../components/ui/Badge';
+import { Button } from '../components/ui/Button';
 import { Segmented } from '../components/ui/Segmented';
 import { NOT_CARE } from '../listen/notice';
 import { NOISE_LINE, NOISE_PICKS, RATE_PICKS, VOICE_PICKS, sessionPrefs, soundPrefs, type RatePref } from '../session/prefs';
@@ -520,16 +522,17 @@ function SessionRun() {
   const layT = { duration: 0.34, ease: [0.22, 1, 0.36, 1] as const };
 
   return (
-    <div ref={pageRef} className={css.page} data-sheet={answered || undefined} data-keys={numberKeys ? undefined : 'off'}>
-      <header className={css.top}>
-        {/* 닫아도 지금까지 고른 답은 기록에 남는다(단원·독화 연습과 같다). 이름의 '저장돼요'가 참이 되게 */}
-        <Link to="/" className={css.close} aria-label="연습 그만하기 (지금까지 한 건 저장돼요)" onClick={() => save(true)}><X size={24} weight="bold" /></Link>
-        <Ticks deck={s.deck} index={s.index} />
-        <span className={css.seg}>{SEGMENT_LABEL[item.seg]}</span>
-        <AddedNote total={s.deck.length} text="놓친 소리가 조금 뒤에 소리만으로 다시 나와요" />
-      </header>
+    <div ref={pageRef} className={css.shell} data-sheet={answered || undefined} data-keys={numberKeys ? undefined : 'off'}>
+      <div className={css.frame}>
+        <header className={css.top}>
+          {/* 닫아도 지금까지 고른 답은 기록에 남는다(단원·독화 연습과 같다). 이름의 '저장돼요'가 참이 되게 */}
+          <Link to="/" className={css.close} aria-label="연습 그만하기 (지금까지 한 건 저장돼요)" onClick={() => save(true)}><X size={22} weight="bold" /></Link>
+          <Ticks deck={s.deck} index={s.index} />
+          <Badge tone="neutral" className={css.seg}>{SEGMENT_LABEL[item.seg]}</Badge>
+          <AddedNote total={s.deck.length} text="놓친 소리가 조금 뒤에 소리만으로 다시 나와요" />
+        </header>
 
-      <main className={css.main} data-answered={answered || undefined}>
+        <main className={css.main} data-answered={answered || undefined}>
         <div className={css.colPad}>
           {/* 크기 움직임은 답한 때만(고르기를 펼칠 때 판 전체가 늘었다 줄었다 하지 않게, 펼침은 투명도+조금 내려오기) */}
           <motion.div layout={lay} layoutDependency={answered} transition={layT} className={css.pad} data-playing={playing || undefined}>
@@ -602,13 +605,13 @@ function SessionRun() {
             <section className={css.rest} aria-live="polite" aria-label="쉬어 가기">
               <p className={css.restLine}>잠깐 쉬어 갈까요? 여기서 끝내도 지금까지 한 것은 저장돼요.</p>
               <div className={css.restActions}>
-                <button type="button" className={css.secondary} onClick={keepGoing}>이어 하기</button>
-                <button type="button" className={css.secondary} onClick={endHere}>여기서 끝내기</button>
+                <Button variant="secondary" size="md" onClick={keepGoing}>이어 하기</Button>
+                <Button variant="secondary" size="md" onClick={endHere}>여기서 끝내기</Button>
               </div>
             </section>
           )}
           <motion.div layout={lay ? 'position' : false} transition={layT} className={css.prompt}>
-            {item.retest && <span className={css.badge}><ArrowClockwise size={16} weight="bold" aria-hidden />다시 들어 봐요, 소리만</span>}
+            {item.retest && <Badge tone="neutral"><ArrowClockwise size={15} weight="bold" aria-hidden />다시 들어 봐요, 소리만</Badge>}
             <p className={css.ask}>잘 듣고 고르세요</p>
             <h1>어느 소리였어요?</h1>
           </motion.div>
@@ -728,23 +731,24 @@ function SessionRun() {
                     </AnimatePresence>
 
                     <div className={css.sheetActions}>
-                      <button type="button" className={css.secondary} onClick={compare} disabled={!pickedClip || cmp.on !== null}>
-                        <Ear size={20} aria-hidden /> 두 소리 비교하기
-                      </button>
-                      <button type="button" className={css.secondary} onClick={() => { s.setHinted(true); setPanel('lips'); }}>
+                      <Button variant="secondary" size="md" onClick={compare} disabled={!pickedClip || cmp.on !== null} icon={<Ear size={18} aria-hidden />}>
+                        두 소리 비교하기
+                      </Button>
+                      <Button variant="secondary" size="md" onClick={() => { s.setHinted(true); setPanel('lips'); }}>
                         입모양 힌트
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 )}
-                <button type="button" className={`${css.next} sq`} onClick={s.next} autoFocus>
-                  다음 <ArrowRight size={20} weight="bold" aria-hidden />
-                </button>
+                <Button variant="primary" size="lg" className={css.next} onClick={s.next} autoFocus iconEnd={<ArrowRight size={18} weight="bold" aria-hidden />}>
+                  다음
+                </Button>
               </motion.aside>
             )}
           </AnimatePresence>
         </div>
       </main>
+      </div>
     </div>
   );
 }

@@ -35,6 +35,11 @@ function Shown({ card }: { card: RequestCard }) {
   );
 }
 
+/**
+ * 크게 보여 주기(v6 Framed Sheet, 결정 0024):
+ * 집중 전체 화면(AppShell 밖) — PC는 --ground 8px 인셋 안 흰 시트, 모바일은 풀폭 흰 시트.
+ * 가운데 1px 경계의 큰 글씨 무대와 하단 엄지 조작(앞 · 상대에게 보여 주기 · 다음).
+ */
 export function ShowMode() {
   const { id } = useParams();
   const [params] = useSearchParams();
@@ -95,10 +100,14 @@ export function ShowMode() {
 
   if (!card) {
     return (
-      <div className={css.missing}>
-        <h1>{free ? '보여 줄 말이 없어요' : '이 카드를 찾지 못했어요'}</h1>
-        <p>{free ? '대화 화면에서 상대에게 보여 줄 말을 먼저 써 주세요.' : '지웠거나 다른 기기에서 만든 카드일 수 있어요.'}</p>
-        <ButtonLink to={free ? '/cards' : '/cards/all'}>{free ? '대화로 돌아가기' : '카드 목록으로'}</ButtonLink>
+      <div className={css.shell}>
+        <div className={css.sheet}>
+          <main className={css.missing}>
+            <h1>{free ? '보여 줄 말이 없어요' : '이 카드를 찾지 못했어요'}</h1>
+            <p>{free ? '대화 화면에서 상대에게 보여 줄 말을 먼저 써 주세요.' : '지웠거나 다른 기기에서 만든 카드일 수 있어요.'}</p>
+            <ButtonLink to={free ? '/cards' : '/cards/all'} variant="primary">{free ? '대화로 돌아가기' : '카드 목록으로'}</ButtonLink>
+          </main>
+        </div>
       </div>
     );
   }
@@ -110,93 +119,94 @@ export function ShowMode() {
   };
 
   return (
-    <div className={css.page} data-flipped={flipped || undefined}>
-      <header className={css.top}>
-        <Button variant="quiet" onClick={close} icon={<X size={24} weight="bold" aria-hidden />} className={css.close}>닫기</Button>
-        <div className={css.where} data-many={list.length > 24 || undefined}>
-          <span className={css.deck}>{DECK_LABEL(inDeck >= 0 ? deckKey : 'all')}</span>
-          {!free && <ProgressTicks total={list.length} index={index} unit="장" label={`${DECK_LABEL(inDeck >= 0 ? deckKey : 'all')}에서 보는 카드`} fit="compact" isDone={() => false} keys={list.map((c) => c.id)} counter={false} />}
-          {/* '1/4': 0을 채우지 않는다(점검 '01/04') */}
-          {!free && <span className={`${css.count} num`} aria-hidden>{index + 1}/{list.length}</span>}
-        </div>
-        <span className={css.wake} data-state={wake} title={wake === 'unsupported' ? '이 브라우저는 화면 꺼짐 방지를 지원하지 않아요' : undefined}>
-          <Sun size={18} weight={wake === 'on' ? 'fill' : 'regular'} aria-hidden />
-          {wake === 'on' ? '화면 켜 둠' : wake === 'unsupported' ? '화면 꺼짐 방지 없음' : '화면 켜 두는 중'}
-        </span>
-      </header>
+    <div className={css.shell}>
+      <div className={css.sheet} data-flipped={flipped || undefined}>
+        <header className={css.top}>
+          <Button variant="quiet" size="md" onClick={close} icon={<X size={20} weight="bold" aria-hidden />} className={css.close}>닫기</Button>
+          <div className={css.where} data-many={list.length > 24 || undefined}>
+            <span className={css.deck}>{DECK_LABEL(inDeck >= 0 ? deckKey : 'all')}</span>
+            {!free && <ProgressTicks total={list.length} index={index} unit="장" label={`${DECK_LABEL(inDeck >= 0 ? deckKey : 'all')}에서 보는 카드`} fit="compact" isDone={() => false} keys={list.map((c) => c.id)} counter={false} />}
+            {!free && <span className={`${css.count} num`} aria-hidden>{index + 1}/{list.length}</span>}
+          </div>
+          <span className={css.wake} data-state={wake} title={wake === 'unsupported' ? '이 브라우저는 화면 꺼짐 방지를 지원하지 않아요' : undefined}>
+            <Sun size={18} weight={wake === 'on' ? 'fill' : 'regular'} aria-hidden />
+            {wake === 'on' ? '화면 켜 둠' : wake === 'unsupported' ? '화면 꺼짐 방지 없음' : '화면 켜 두는 중'}
+          </span>
+        </header>
 
-      <main className={css.stage} aria-live="polite">
-        <h1 className="visually-hidden">상대에게 보여 주는 카드</h1>
-        <AnimatePresence initial={false} custom={dir} mode="popLayout">
-          <motion.div
-            key={card.id}
-            className={css.slide}
-            custom={dir}
-            variants={slide}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={{ duration: calm ? 0.16 : 0.32, ease: EASE_OUT }}
-            drag={list.length > 1 ? 'x' : false}
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.32}
-            dragMomentum={false}
-            onDragEnd={(_, info) => {
-              if (info.offset.x < -64 || info.velocity.x < -480) go(1);
-              else if (info.offset.x > 64 || info.velocity.x > 480) go(-1);
-            }}
-          >
+        <main className={css.stage} aria-live="polite">
+          <h1 className="visually-hidden">상대에게 보여 주는 카드</h1>
+          <AnimatePresence initial={false} custom={dir} mode="popLayout">
             <motion.div
-              className={css.rot}
-              initial={false}
+              key={card.id}
+              className={css.slide}
+              custom={dir}
+              variants={slide}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: calm ? 0.16 : 0.32, ease: EASE_OUT }}
+              drag={list.length > 1 ? 'x' : false}
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.32}
+              dragMomentum={false}
+              onDragEnd={(_, info) => {
+                if (info.offset.x < -64 || info.velocity.x < -480) go(1);
+                else if (info.offset.x > 64 || info.velocity.x > 480) go(-1);
+              }}
+            >
+              <motion.div
+                className={css.rot}
+                initial={false}
+                animate={{ rotate: flipped ? 180 : 0 }}
+                transition={calm ? { duration: 0 } : { duration: 0.56, ease: EASE_OUT }}
+              >
+                <Shown card={card} />
+              </motion.div>
+            </motion.div>
+          </AnimatePresence>
+          <span className="visually-hidden">{flipped ? '상대 쪽으로 화면을 돌렸어요' : ''}</span>
+        </main>
+
+        <footer className={css.bottom}>
+          {free ? <span aria-hidden /> : (
+            <button type="button" className={css.nav} onClick={() => go(-1)} disabled={list.length < 2} aria-label="앞 카드">
+              <CaretLeft size={24} weight="bold" aria-hidden />
+            </button>
+          )}
+          <motion.button
+            type="button"
+            className={css.flip}
+            onClick={flip}
+            aria-pressed={flipped}
+            whileTap={calm ? undefined : { scale: 0.98 }}
+            transition={{ type: 'spring', stiffness: 520, damping: 38 }}
+          >
+            <motion.span
+              className={css.flipIcon}
               animate={{ rotate: flipped ? 180 : 0 }}
               transition={calm ? { duration: 0 } : { duration: 0.56, ease: EASE_OUT }}
+              aria-hidden
             >
-              <Shown card={card} />
-            </motion.div>
-          </motion.div>
-        </AnimatePresence>
-        <span className="visually-hidden">{flipped ? '상대 쪽으로 화면을 돌렸어요' : ''}</span>
-      </main>
-
-      <footer className={css.bottom}>
-        {free ? <span aria-hidden /> : (
-          <button type="button" className={`${css.nav} sq`} onClick={() => go(-1)} disabled={list.length < 2} aria-label="앞 카드">
-            <CaretLeft size={28} weight="bold" aria-hidden />
-          </button>
-        )}
-        <motion.button
-          type="button"
-          className={`${css.flip} sq`}
-          onClick={flip}
-          aria-pressed={flipped}
-          whileTap={calm ? undefined : { scale: 0.97 }}
-          transition={{ type: 'spring', stiffness: 520, damping: 38 }}
-        >
-          <motion.span
-            className={css.flipIcon}
-            animate={{ rotate: flipped ? 180 : 0 }}
-            transition={calm ? { duration: 0 } : { duration: 0.56, ease: EASE_OUT }}
-            aria-hidden
-          >
-            <ArrowsClockwise size={24} weight="bold" />
-          </motion.span>
-          {flipped ? '내 쪽으로 돌리기' : '상대에게 보여 주기'}
-        </motion.button>
-        {free ? <span aria-hidden /> : (
-          <button type="button" className={`${css.nav} sq`} onClick={() => go(1)} disabled={list.length < 2} aria-label="다음 카드">
-            <CaretRight size={28} weight="bold" aria-hidden />
-          </button>
-        )}
-        {free ? (
-          <p className={css.keys} aria-hidden><kbd>띄어쓰기 키</kbd> 돌리기, <kbd>나가기 키</kbd> 닫기</p>
-        ) : (
-          <>
-            <p className={css.keys} aria-hidden><kbd>←</kbd><kbd>→</kbd> 넘기기, <kbd>띄어쓰기 키</kbd> 돌리기, <kbd>나가기 키</kbd> 닫기</p>
-            <p className={css.swipe} aria-hidden>옆으로 밀어서 넘겨요</p>
-          </>
-        )}
-      </footer>
+              <ArrowsClockwise size={22} weight="bold" />
+            </motion.span>
+            {flipped ? '내 쪽으로 돌리기' : '상대에게 보여 주기'}
+          </motion.button>
+          {free ? <span aria-hidden /> : (
+            <button type="button" className={css.nav} onClick={() => go(1)} disabled={list.length < 2} aria-label="다음 카드">
+              <CaretRight size={24} weight="bold" aria-hidden />
+            </button>
+          )}
+          {free ? (
+            <p className={css.keys} aria-hidden><kbd>띄어쓰기 키</kbd> 돌리기, <kbd>나가기 키</kbd> 닫기</p>
+          ) : (
+            <>
+              <p className={css.keys} aria-hidden><kbd>←</kbd><kbd>→</kbd> 넘기기, <kbd>띄어쓰기 키</kbd> 돌리기, <kbd>나가기 키</kbd> 닫기</p>
+              <p className={css.swipe} aria-hidden>옆으로 밀어서 넘겨요</p>
+            </>
+          )}
+        </footer>
+      </div>
     </div>
   );
 }

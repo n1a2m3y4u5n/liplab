@@ -1,41 +1,176 @@
-.page { min-height: 100dvh; background: var(--paper); padding: calc(env(safe-area-inset-top) + var(--s-10)) var(--gutter) calc(env(safe-area-inset-bottom) + var(--s-8)); }
-.inner { max-width: var(--page-max); margin: 0 auto; display: grid; gap: var(--s-8); }
+/* 받는 사람이 보는 함께 카드(v6 Framed Sheet): 스톤 바탕 안 흰 시트, 5:7 2열 */
+
+.shell {
+  min-height: 100dvh;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet {
+  flex: 1;
+  background: var(--surface);
+  padding: calc(env(safe-area-inset-top, 0px) + 32px) var(--pad) calc(env(safe-area-inset-bottom, 0px) + 36px);
+}
+
+@media (min-width: 900px) {
+  .shell {
+    background: var(--ground);
+    padding: var(--sheet-inset);
+  }
+
+  .sheet {
+    border: 1px solid var(--border);
+    border-radius: var(--r-sheet);
+    padding: 48px var(--pad) 40px;
+  }
+}
+
+.inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: grid;
+  gap: 32px;
+}
+
 @media (min-width: 1024px) {
-  .page { padding-top: var(--s-16); }
-  .inner { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); column-gap: var(--s-16); row-gap: var(--s-10); align-items: start; }
-  .head { position: sticky; top: var(--s-16); }
-  .foot { grid-column: 1 / -1; }
+  .inner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: 48px;
+    row-gap: 36px;
+    align-items: start;
+  }
+
+  .head {
+    position: sticky;
+    top: 48px;
+  }
+
+  .foot {
+    grid-column: 1 / -1;
+  }
 }
 
-.head { display: grid; gap: var(--s-3); }
-.from { font-size: var(--t-sub); font-weight: var(--fw-bold); color: var(--action-ink); }
-.title { font-size: 1.875rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.15; }
-@media (min-width: 600px) { .title { font-size: 2.5rem; } }
-@media (min-width: 1024px) { .title { font-size: 2.75rem; } }
-.lead { font-size: var(--t-body); color: var(--ink-2); max-width: 26rem; }
+.head {
+  display: grid;
+  gap: 12px;
+}
 
-/* each request: a violet check, then the words big; hairlines between.
-   받는 사람이 읽는 꽉 찬 화면이라(크게 보여 주기와 같은 예외) 제목과 부탁 문장은 일부러 크다. */
-.lines { list-style: none; margin: 0; padding: 0; display: grid; }
+.from {
+  font-size: var(--t-sub);
+  font-weight: var(--fw-semibold);
+  color: var(--accent-ink);
+}
+
+.title {
+  font-size: 1.875rem;
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--track-title);
+  line-height: 1.18;
+  color: var(--ink);
+}
+
+@media (min-width: 600px) {
+  .title {
+    font-size: 2.375rem;
+  }
+}
+
+.lead {
+  font-size: var(--t-body);
+  color: var(--ink-2);
+  line-height: 1.55;
+  max-width: 26rem;
+  word-break: keep-all;
+}
+
+.lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  border: 1px solid var(--border);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+
 .lines li {
-  display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--s-3); align-items: start;
-  padding: var(--s-5) 0;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 18px var(--panel-pad);
 }
-.lines li + li { border-top: 1px solid var(--hairline); }
-.tick {
-  width: 30px; height: 30px; margin-top: 2px; border-radius: var(--r-pill); display: grid; place-items: center;
-  background: var(--action-tint); color: var(--action-ink);
-}
-.lines p { font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: 1.4; letter-spacing: -0.025em; text-wrap: pretty; word-break: keep-all; }
-@media (min-width: 1024px) { .lines p { font-size: var(--fs-2xl); line-height: 1.35; letter-spacing: -0.02em; } .lines li { padding: var(--s-6) 0; } }
 
-.foot { display: grid; gap: var(--s-2); padding-top: var(--s-4); }
-.foot p { font-size: var(--t-sub); color: var(--ink-2); max-width: 34rem; }
+.lines li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.tick {
+  width: 28px;
+  height: 28px;
+  margin-top: 2px;
+  border-radius: var(--r-chip);
+  display: grid;
+  place-items: center;
+  background: var(--accent-tint);
+  color: var(--accent-ink);
+}
+
+.lines p {
+  font-size: 1.25rem;
+  font-weight: var(--fw-bold);
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-wrap: pretty;
+  word-break: keep-all;
+}
+
+@media (min-width: 1024px) {
+  .lines p {
+    font-size: 1.375rem;
+  }
+
+  .lines li {
+    padding: 20px 24px;
+  }
+}
+
+.foot {
+  display: grid;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+
+.foot p {
+  font-size: var(--t-small);
+  color: var(--ink-2);
+  max-width: 34rem;
+}
 
 .missing {
-  min-height: 100dvh; display: grid; align-content: center; justify-items: start; gap: var(--s-3);
-  padding: var(--s-8) var(--gutter); max-width: 34rem; margin: 0 auto;
+  min-height: 60dvh;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 12px;
+  max-width: 34rem;
+  margin: 0 auto;
 }
-.missing h1 { font-size: var(--t-page); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
-.missing p { color: var(--ink-2); }
-:global(:root[data-contrast='high']) .lines li + li { border-top: 2px solid var(--ink); }
+
+.missing h1 {
+  font-size: var(--t-page);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--track-title);
+}
+
+.missing p {
+  font-size: var(--t-body);
+  color: var(--ink-2);
+}
+
+:global(:root[data-contrast='high']) .lines li + li {
+  border-top: 2px solid var(--ink);
+}

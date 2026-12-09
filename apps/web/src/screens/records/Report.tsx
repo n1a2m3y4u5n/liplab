@@ -52,8 +52,9 @@ function RateTable({ label, rows }: { label: string; rows: RateRow[] }) {
 }
 
 /**
- * One A4 sheet to bring to the audiologist: only what the learner actually did, from this device's log.
- * With no practice yet it still prints the device dates and the question lines, and says plainly what will fill it.
+ * 병원에 보여 줄 A4 한 장 보고서(v6 Framed Sheet, 결정 0024):
+ * 화면에서는 스톤 바탕(--ground) 위에 A4 흰 시트를 얹고 상단 도구 줄에서 인쇄한다.
+ * 인쇄 시(@media print) A4 한 장 레이아웃을 그대로 유지한다.
  */
 export function Report() {
   const rec = useRecords();
@@ -103,123 +104,127 @@ export function Report() {
   return (
     <div className={css.screen}>
       <header className={css.toolbar}>
-        <Link to="/me" className={css.tool} viewTransition><CaretLeft size={20} weight="bold" aria-hidden />나</Link>
-        <p className={css.toolNote}>A4 한 장으로 인쇄하거나 PDF로 저장해서 보여 주세요.</p>
-        <Button variant="primary" size="md" icon={<Printer size={20} aria-hidden />} onClick={() => window.print()}>인쇄하거나 PDF로 저장</Button>
+        <div className={css.toolbarInner}>
+          <Link to="/records" className={css.tool} viewTransition>
+            <CaretLeft size={18} weight="bold" aria-hidden />연습 기록
+          </Link>
+          <p className={css.toolNote}>A4 한 장으로 인쇄하거나 PDF로 저장해서 보여 주세요.</p>
+          <Button variant="primary" size="md" icon={<Printer size={18} aria-hidden />} onClick={() => window.print()}>
+            인쇄하거나 PDF로 저장
+          </Button>
+        </div>
       </header>
 
       <main className={css.sheetWrap}>
-      <article className={css.sheet} aria-label="병원 갈 때 보여 주는 연습 기록">
-        <header className={css.head}>
-          <div>
-            <p className={css.brand}>립랩 연습 기록</p>
-            <h1>{label ? <>{label} <span>님의 듣기 연습</span></> : '듣기 연습 기록'}</h1>
-          </div>
-          <dl className={css.meta}>
-            <div><dt>기간</dt><dd className="mono">{t.firstAt ? `${fmtYmd(new Date(t.firstAt))} – ${fmtYmd(today)}` : '아직 연습 전'}</dd></div>
-            <div><dt>만든 날</dt><dd className="mono">{fmtYmd(today)}</dd></div>
-          </dl>
-        </header>
-
-        <p className={css.disclaimer}>
-          <b>청력검사 결과가 아니에요.</b> 앱 안 듣기 연습의 기록이라, 상담할 때 이야기 거리로만 봐 주세요.
-        </p>
-
-        <dl className={css.ledger}>
-          <div><dt>연습한 날</dt><dd>{empty ? <span className={css.muted}>—</span> : <><span className="mono">{t.days}</span>일</>}</dd></div>
-          <div><dt>연습 시간</dt><dd>{empty ? <span className={css.muted}>—</span> : <><span className="mono">{t.minutes}</span>분</>}</dd></div>
-          <div><dt>들은 문항</dt><dd>{empty ? <span className={css.muted}>—</span> : <><span className="mono">{t.items}</span>개</>}</dd></div>
-          <div><dt>처음에 바로 맞힘</dt><dd>{first === null ? <span className={css.muted}>—</span> : <><span className="mono">{first}</span>%</>}</dd></div>
-          <div><dt>익숙해진 소리</dt><dd>{empty ? <span className={css.muted}>—</span> : <><span className="mono">{t.familiar}</span>/{PHONEMES.length}</>}</dd></div>
-        </dl>
-        {lips > 0 && <p className={css.small}>입모양 연습 {lips}번이 날·시간·문항에 들어 있어요. 소리별은 듣기만 셌어요.</p>}
-
-        {empty ? (
-          <>
-            <section className={css.emptySec}>
-              <h2>아직 연습 기록이 없어요</h2>
-              <p>듣기 연습을 마치면 이 종이가 채워져요. 지금은 기기·조절 날짜와 물어볼 것을 적어 가요.</p>
-            </section>
-            <div className={css.cols}>
-              <div className={css.stack}>{dates}{lifeSec}</div>
-              {ask}
+        <article className={css.sheet} aria-label="병원 갈 때 보여 주는 연습 기록">
+          <header className={css.head}>
+            <div>
+              <p className={css.brand}>립랩 연습 기록</p>
+              <h1>{label ? <>{label} <span>님의 듣기 연습</span></> : '듣기 연습 기록'}</h1>
             </div>
-          </>
-        ) : (
-          /* two stacked columns, so neither leaves a hole on the sheet: left = over time and context, right = the numbers */
-          <div className={css.cols}>
-            <div className={css.stack}>
-              <section className={css.sec}>
-                <h2>소리 지도</h2>
-                <div className={css.map}>
-                  <SoundMap mastery={rec.mastery} audiogram={hearingLine(audiogram)} compact caption={false} interactive={false} />
-                </div>
-                <p className={css.small}>가로 높낮이, 세로 크기.{hearingLine(audiogram) ? ' 빗금은 입력한 청력 곡선보다 작은 소리.' : ''} 채운 점 익숙, 테두리 점 연습 중, 빈 점 아직.</p>
+            <dl className={css.meta}>
+              <div><dt>기간</dt><dd className="mono">{t.firstAt ? `${fmtYmd(new Date(t.firstAt))} – ${fmtYmd(today)}` : '아직 연습 전'}</dd></div>
+              <div><dt>만든 날</dt><dd className="mono">{fmtYmd(today)}</dd></div>
+            </dl>
+          </header>
+
+          <p className={css.disclaimer}>
+            <b>청력검사 결과가 아니에요.</b> 앱 안 듣기 연습의 기록이라, 상담할 때 이야기 거리로만 봐 주세요.
+          </p>
+
+          <dl className={css.ledger}>
+            <div><dt>연습한 날</dt><dd>{empty ? <span className={css.muted}>—</span> : <><span className="mono">{t.days}</span>일</>}</dd></div>
+            <div><dt>연습 시간</dt><dd>{empty ? <span className={css.muted}>—</span> : <><span className="mono">{t.minutes}</span>분</>}</dd></div>
+            <div><dt>들은 문항</dt><dd>{empty ? <span className={css.muted}>—</span> : <><span className="mono">{t.items}</span>개</>}</dd></div>
+            <div><dt>처음에 바로 맞힘</dt><dd>{first === null ? <span className={css.muted}>—</span> : <><span className="mono">{first}</span>%</>}</dd></div>
+            <div><dt>익숙해진 소리</dt><dd>{empty ? <span className={css.muted}>—</span> : <><span className="mono">{t.familiar}</span>/{PHONEMES.length}</>}</dd></div>
+          </dl>
+          {lips > 0 && <p className={css.small}>입모양 연습 {lips}번이 날·시간·문항에 들어 있어요. 소리별은 듣기만 셌어요.</p>}
+
+          {empty ? (
+            <>
+              <section className={css.emptySec}>
+                <h2>아직 연습 기록이 없어요</h2>
+                <p>듣기 연습을 마치면 이 종이가 채워져요. 지금은 기기·조절 날짜와 물어볼 것을 적어 가요.</p>
               </section>
-              {snr.points.length > 0 && (
+              <div className={css.cols}>
+                <div className={css.stack}>{dates}{lifeSec}</div>
+                {ask}
+              </div>
+            </>
+          ) : (
+            <div className={css.cols}>
+              <div className={css.stack}>
                 <section className={css.sec}>
-                  <h2>잡음 속 듣기 <small>말소리 모양 잡음</small></h2>
+                  <h2>소리 지도</h2>
+                  <div className={css.map}>
+                    <SoundMap mastery={rec.mastery} audiogram={hearingLine(audiogram)} compact caption={false} interactive={false} />
+                  </div>
+                  <p className={css.small}>가로 높낮이, 세로 크기.{hearingLine(audiogram) ? ' 빗금은 입력한 청력 곡선보다 작은 소리.' : ''} 채운 점 익숙, 테두리 점 연습 중, 빈 점 아직.</p>
+                </section>
+                {snr.points.length > 0 && (
+                  <section className={css.sec}>
+                    <h2>잡음 속 듣기 <small>말소리 모양 잡음</small></h2>
+                    <p className={css.small}>
+                      잡음 속 문항 <span className="mono">{snr.points.reduce((a, p) => a + p.n, 0)}</span>개, 가장 시끄러웠던 때 말소리가 잡음보다 <span className="mono">{signed(Math.min(...snr.points.map((p) => p.low)))} dB</span>
+                      {snr.threshold !== null ? <>, 추정 문턱 <span className="mono">{signed(snr.threshold)} dB</span>(참고)</> : ', 문턱은 아직 추정 중'}
+                    </p>
+                  </section>
+                )}
+                <section className={css.sec}>
+                  <h2>힘듦 <small>1–5, 스스로 평가</small></h2>
+                  <EffortTrend sessions={pts} weeks={rec.cal.weeks} markers={markers} height={96} />
+                  <p className={css.small}>{effort ? `${effort.n}번 평가, 평균 ${effort.mean.toFixed(1)}.` : '아직 평가한 연습이 없어요.'}{weeks > 1 ? ` 최근 ${weeks}주를 그렸어요.` : ''}</p>
+                </section>
+                {dates}
+                {lifeSec}
+                {ask}
+              </div>
+
+              <div className={css.stack}>
+                <section className={css.sec}>
+                  <h2>소리별 처음에 바로 맞힘 <small>들은 소리 {rows.length}개, 듣기 연습 전체</small></h2>
+                  <RateTable label="소리" rows={rows.map((p) => {
+                    const st = rec.stats[p.id]!;
+                    const b = bandOf(p.hz);
+                    return {
+                      id: p.id, n: st.n, k: st.k,
+                      name: <><b>{p.label}</b>{st.state === 'familiar' && <span className={css.fam} aria-label="익숙해요">✓</span>}</>,
+                      sub: <><i className={css.bandDot} style={{ background: BAND_VAR[b] }} />{BAND_LABEL[b].replace(' 소리', '')}</>,
+                    };
+                  })} />
                   <p className={css.small}>
-                    잡음 속 문항 <span className="mono">{snr.points.reduce((a, p) => a + p.n, 0)}</span>개, 가장 시끄러웠던 때 말소리가 잡음보다 <span className="mono">{signed(Math.min(...snr.points.map((p) => p.low)))} dB</span>
-                    {snr.threshold !== null ? <>, 추정 문턱 <span className="mono">{signed(snr.threshold)} dB</span>(참고)</> : ', 문턱은 아직 추정 중'}
+                    {t.familiar > 0 && <>✓는 최근 기록으로 익숙해진 소리라서 전체 정답률과 다를 수 있어요. </>}
+                    {unheard.length > 0 && <>아직 듣지 않은 소리: {unheard.map((p) => p.label).join(' ')}</>}
+                    {unheard.some((p) => stepOf(p.id) < 0) && <> ({unheard.filter((p) => stepOf(p.id) < 0).map((p) => p.label).join(' ')}은 아직 연습에 없어요)</>}
                   </p>
                 </section>
-              )}
-              <section className={css.sec}>
-                <h2>힘듦 <small>1–5, 스스로 평가</small></h2>
-                <EffortTrend sessions={pts} weeks={rec.cal.weeks} markers={markers} height={96} />
-                <p className={css.small}>{effort ? `${effort.n}번 평가, 평균 ${effort.mean.toFixed(1)}.` : '아직 평가한 연습이 없어요.'}{weeks > 1 ? ` 최근 ${weeks}주를 그렸어요.` : ''}</p>
-              </section>
-              {dates}
-              {lifeSec}
-              {/* 물어볼 것은 짧은 왼쪽 칸 끝에: 두 칸 아래 끝이 맞는다(소리 표가 길어지는 오른쪽 대신) */}
-              {ask}
+                <section className={css.sec}>
+                  <h2>자주 바꿔 들은 소리 <small>처음 들었을 때</small></h2>
+                  {rec.confusions.length ? (
+                    <ol className={css.pairs}>
+                      {rec.confusions.slice(0, 5).map((c) => (
+                        <li key={c.key}><b>{c.a} ↔ {c.b} <small>{c.pos}</small></b><span className="mono">{c.n}번</span></li>
+                      ))}
+                    </ol>
+                  ) : <p className={css.small}>바꿔 들은 소리 짝이 아직 없어요.</p>}
+                </section>
+                <section className={css.sec}>
+                  <h2>목소리별 처음에 바로 맞힘 <small>기계 생성 음성</small></h2>
+                  {voices.length ? (
+                    <RateTable label="목소리" rows={voices.map((v) => ({ id: v.voice, n: v.n, k: v.k, name: VOICE_LABEL[v.voice], sub: null }))} />
+                  ) : <p className={css.small}>듣기 연습을 하면 목소리마다 나눠 보여요.</p>}
+                  <p className={css.small}>막대는 95% 범위예요. 문항이 적으면 넓어요.</p>
+                </section>
+              </div>
             </div>
+          )}
 
-            <div className={css.stack}>
-              <section className={css.sec}>
-                <h2>소리별 처음에 바로 맞힘 <small>들은 소리 {rows.length}개, 듣기 연습 전체</small></h2>
-                <RateTable label="소리" rows={rows.map((p) => {
-                  const st = rec.stats[p.id]!;
-                  const b = bandOf(p.hz);
-                  return {
-                    id: p.id, n: st.n, k: st.k,
-                    name: <><b>{p.label}</b>{st.state === 'familiar' && <span className={css.fam} aria-label="익숙해요">✓</span>}</>,
-                    sub: <><i className={css.bandDot} style={{ background: BAND_VAR[b] }} />{BAND_LABEL[b].replace(' 소리', '')}</>,
-                  };
-                })} />
-                <p className={css.small}>
-                  {t.familiar > 0 && <>✓는 최근 기록으로 익숙해진 소리라서 전체 정답률과 다를 수 있어요. </>}
-                  {unheard.length > 0 && <>아직 듣지 않은 소리: {unheard.map((p) => p.label).join(' ')}</>}
-                  {unheard.some((p) => stepOf(p.id) < 0) && <> ({unheard.filter((p) => stepOf(p.id) < 0).map((p) => p.label).join(' ')}은 아직 연습에 없어요)</>}
-                </p>
-              </section>
-              <section className={css.sec}>
-                <h2>자주 바꿔 들은 소리 <small>처음 들었을 때</small></h2>
-                {rec.confusions.length ? (
-                  <ol className={css.pairs}>
-                    {rec.confusions.slice(0, 5).map((c) => (
-                      <li key={c.key}><b>{c.a} ↔ {c.b} <small>{c.pos}</small></b><span className="mono">{c.n}번</span></li>
-                    ))}
-                  </ol>
-                ) : <p className={css.small}>바꿔 들은 소리 짝이 아직 없어요.</p>}
-              </section>
-              <section className={css.sec}>
-                <h2>목소리별 처음에 바로 맞힘 <small>기계 생성 음성</small></h2>
-                {voices.length ? (
-                  <RateTable label="목소리" rows={voices.map((v) => ({ id: v.voice, n: v.n, k: v.k, name: VOICE_LABEL[v.voice], sub: null }))} />
-                ) : <p className={css.small}>듣기 연습을 하면 목소리마다 나눠 보여요.</p>}
-                <p className={css.small}>막대는 95% 범위예요. 문항이 적으면 넓어요.</p>
-              </section>
-            </div>
-          </div>
-        )}
-
-        <footer className={css.foot}>
-          <span>립랩, 이 기기의 연습 기록 요약</span>
-          <span>익숙함 기준: 최근 처음에 바로 맞힘 {Math.round(MASTERY_RULE.threshold * 100)}% 이상, {MASTERY_RULE.minItems}번 이상, 목소리 {MASTERY_RULE.minTalkers}명 이상</span>
-        </footer>
-      </article>
+          <footer className={css.foot}>
+            <span>립랩, 이 기기의 연습 기록 요약</span>
+            <span>익숙함 기준: 최근 처음에 바로 맞힘 {Math.round(MASTERY_RULE.threshold * 100)}% 이상, {MASTERY_RULE.minItems}번 이상, 목소리 {MASTERY_RULE.minTalkers}명 이상</span>
+          </footer>
+        </article>
       </main>
     </div>
   );
