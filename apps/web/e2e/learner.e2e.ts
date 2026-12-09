@@ -81,7 +81,7 @@ test('done and home read the same practice log', async ({ page }) => {
   await seed(page, 3, [session(30)]);
   await page.goto('/session/today/done');
   // one sentence for the result, the day's letters drawn big above it, the map one tap away
-  await expect(page.locator('h1')).toHaveText(/^12번 중 9번 구별했어요$/);
+  await expect(page.locator('h1')).toHaveText(/^오늘 소리 12번 중 9번 구별했어요$/);
   await expect(page.getByRole('list', { name: /^(새로 익숙해진|오늘 들은) 소리 [ㅅㅈㅊ]/ })).toBeVisible();
   await expect(page.getByText(/^첫소리 구별, /)).toBeVisible(); // an older log's dotted title is read without its letters
   await expect(page.getByText(/로 들린 적이/)).toBeVisible();
@@ -109,7 +109,8 @@ test('band 4 practises the core in noise, described without dB on Home', async (
   await page.goto('/');
   const rec = page.locator('section[aria-labelledby="rec-title"]');
   const title = rec.getByRole('heading', { level: 1, name: /^잡음 속 첫소리 구별$/ });
-  const what = rec.getByText(/또렷하게 들려주고, 맞히면 잡음을 조금씩 키워요/);
+  // 잡음 설명은 '이렇게 맞췄어요'(본문 바로 아래)에 있다
+  const what = page.getByText(/또렷하게 들려주고, 맞히면 잡음을 조금씩 키워요/);
   await expect(title).toBeVisible();
   await expect(what).toBeVisible();
   // the map axis may say dB; the card must not. 예전 따로 있던 '이렇게 맞췄어요' 판이 추천 판 안으로 들어와서, 말로 설명하는 제목·설명·시작 버튼만 본다

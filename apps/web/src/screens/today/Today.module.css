@@ -92,6 +92,9 @@
 @media (min-width: 1024px) {
   .page { padding: 36px 40px 64px; }
   .body { grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; max-width: 1120px; align-items: start; }
+  .main { grid-column: 1; grid-row: 1; }
+  .side { grid-column: 2; grid-row: 1; }
+  .below { grid-column: 1 / -1; grid-row: 2; }
   .top { padding: 0 0 22px; max-width: 760px; }
   .title { font-size: 2.5rem; }
   .why { font-size: 1.125rem; }
@@ -101,8 +104,8 @@
   .go { display: inline-flex; margin: 16px 0 0; width: 360px; }
   .prog { margin: 12px 0 0; text-align: left; }
   .all { display: inline; margin: 0 0 0 12px; padding: 0; }
-  .reasons { margin: 28px 0 0; }
-  .eyes { margin: 28px 0 0; }
+  .reasons { margin: 0; }
+  .eyes { margin: 0; }
   .side { padding: 0; }
   .minis { display: grid; gap: 10px; }
   .mini {

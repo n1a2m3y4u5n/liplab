@@ -105,7 +105,7 @@ export function Done() {
             ) : <span className={css.letters} aria-hidden />}
           </div>
           <h1 className={css.title}>
-            {cheer ? <><span className="num">{sum.focusItems}</span>번 중 <span className="num">{sum.focusCorrect}</span>번 구별했어요</> : <>오늘은 조금 어려웠어요</>}
+            {cheer ? <>오늘 소리 <span className="num">{sum.focusItems}</span>번 중 <span className="num">{sum.focusCorrect}</span>번 구별했어요</> : <>오늘은 조금 어려웠어요</>}
           </h1>
           <p className={css.step}>{plainTitle(log.title)}, {when} <span className="num">{minutes}</span>분</p>
           {noiseLine && <p className={css.result}>{noiseLine}</p>}
@@ -115,10 +115,10 @@ export function Done() {
         {/* 오른쪽: 숫자 셋 → 헷갈린 짝 → 힘듦 다섯 칸 → 확인과 소리 지도 */}
         <div className={css.body}>
           <motion.dl className={css.stats} {...rise(0.12)}>
-            {/* 제목의 'N번 중'은 오늘 소리만 센다. 여기는 몸풀기까지 전체라서 이름을 분명히 한다. */}
-            <div><dt>전체 문항</dt><dd className="num">{sum.items}</dd></div>
-            <div><dt>첫 시도 정답</dt><dd className="num">{pct}<small>%</small></dd></div>
-            <div><dt>소리만 다시 맞힘</dt><dd className="num">{sum.retestOk}<small>/{sum.retests}</small></dd></div>
+            {/* 제목의 'N번 중'은 오늘 소리만 센다. 여기는 몸풀기까지 전체라서 이름을 풀어 쓴다(전문가 채점: 9와 26이 무엇이 다른지 몰랐다) */}
+            <div><dt>몸풀기까지 전체</dt><dd className="num">{sum.items}<small>문항</small></dd></div>
+            <div><dt>처음에 바로 맞힘</dt><dd className="num">{pct}<small>%</small></dd></div>
+            <div><dt>소리만 듣고 다시 맞힘</dt><dd className="num">{sum.retestOk}<small>/{sum.retests}</small></dd></div>
           </motion.dl>
 
           {/* 헷갈린 짝 한 줄 */}

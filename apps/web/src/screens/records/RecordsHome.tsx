@@ -140,7 +140,7 @@ export function RecordsHome() {
           >
             {rated.length >= 2 ? (
               <>
-                <span className={tile.chip}>힘듦 평균 {effort!.mean.toFixed(1)}</span>
+                <span className={tile.chip}>연습 힘듦 평균 {effort!.mean.toFixed(1)} (1 편함~5 힘듦)</span>
                 <span className={css.effort}>{rated.map((r) => <i key={r.id} style={{ height: `${(r.effort! / 5) * 100}%` }} />)}</span>
               </>
             ) : (

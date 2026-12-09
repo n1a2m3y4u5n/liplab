@@ -191,7 +191,7 @@ export function MeHome() {
           <motion.div className={`${css.weekWrap} ${css.weekMain}`} {...enter(2, calm)}>{week}</motion.div>
 
           <motion.ul className={`${css.list} ${css.o4}`} aria-label="듣기와 보기" {...enter(3, calm)}>
-            <Item to="/check/0" title="소리 체크 다시 하기" meta={checkValue} />
+            <Item to="/check/0" title={checkDays === null ? '소리 체크 하기' : '소리 체크 다시 하기'} meta={checkValue} />
             <Item to="/me/settings" title="보기 설정" />
           </motion.ul>
 

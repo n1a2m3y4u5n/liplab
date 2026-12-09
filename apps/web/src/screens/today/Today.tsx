@@ -156,10 +156,16 @@ export function Today() {
             <Link to={`/practice?track=${cur}`} className={css.all}>{t.name} 단계 전체</Link>
           </p>
 
-          {atRec && rec === 'listen' && <div className={css.reasons}><Reasons plan={plan} /></div>}
-          {/* 눈으로 먼저(듣기가 주 할 일이 아닐 때): 오늘 쓸 도구 둘을 본문 아래에 나란히(PC 왼쪽이 비지 않게) */}
-          {!plan.listening && <div className={css.eyes}><EyesTools /></div>}
         </section>
+
+        {/* 본문 아래 한 줄: '이렇게 맞췄어요' 또는 눈으로 먼저 쓸 도구 둘. PC에서는 두 칸 아래를 가로로 채운다
+            (왼쪽 칸 안에 있을 때 오른쪽 칸보다 200px 길어 오른쪽 아래가 비었다, 전문가 채점 2026-12-09). 읽는 순서는 본문 바로 다음 */}
+        {((atRec && rec === 'listen') || !plan.listening) && (
+          <div className={css.below}>
+            {atRec && rec === 'listen' && <div className={css.reasons}><Reasons plan={plan} /></div>}
+            {!plan.listening && <div className={css.eyes}><EyesTools /></div>}
+          </div>
+        )}
 
         <aside className={css.side} aria-label="학습 종류와 이번 주">
           {wide && (
