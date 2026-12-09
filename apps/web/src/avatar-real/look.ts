@@ -15,6 +15,8 @@ export interface LookProfile {
   mouthInside: RegExp; // 혀·잇몸·입안
   eyeWet: RegExp; // 각막·눈물막
   hair: RegExp;
+  /** 피부 색(텍스처)에 곱할 보정. 없으면 두상 파일의 색을 그대로 쓴다 */
+  skinTint?: readonly [number, number, number];
 }
 
 export const CC_LOOK: LookProfile = {
@@ -23,14 +25,19 @@ export const CC_LOOK: LookProfile = {
   mouthInside: /Tongue|Gum|Mouth/i,
   eyeWet: /Cornea|Eye_Occlusion|Tearline/i,
   hair: /Hair|Brow|Lash/i,
+  skinTint: [0.93, 0.88, 0.86], // 대역 두상 텍스처의 주황기를 살짝 누른다
 };
 
-/** 메타휴먼 굽기 GLB(build_glb.py)의 재질 이름. 이·혀·잇몸은 한 메시(MH_Teeth)에 들어 있다. */
+/**
+ * 메타휴먼 굽기 GLB(build_glb.py)의 재질 이름. 이·혀·잇몸은 한 메시(MH_Teeth)에 들어 있다.
+ * 피부·이·눈 색은 UE에서 꺼낸 텍스처를 그대로 쓴다(skinTint 없음, 2026-12-09).
+ * MH_EyeShell은 눈가 그늘을 구운 조명 없는 겹(검정 + 알파)이라 손대지 않는다(build_glb.py eye_shadow_image).
+ */
 export const MH_LOOK: LookProfile = {
   skin: /^MH_Skin_/,
   teeth: /^MH_Teeth$/,
   mouthInside: /^MH_Saliva$/,
-  eyeWet: /^MH_Eye(Shell|Edge)$/,
+  eyeWet: /^MH_EyeEdge$/,
   hair: /^MH_Eyelash$/,
 };
 
@@ -150,7 +157,7 @@ export function applyLook(root: THREE.Object3D, p: LookProfile) {
         m.clearcoatRoughness = 0.32;
         m.specularIntensity = 0.8;
         m.roughness = m.roughnessMap ? 1 : 0.5; // 거칠기 텍스처(메타휴먼 굽기 GLB)가 있으면 그 값을 그대로
-        m.color.multiply(new THREE.Color(0.93, 0.88, 0.86)); // 텍스처의 주황기를 살짝 누른다
+        if (p.skinTint) m.color.multiply(new THREE.Color(...p.skinTint));
         patchSkin(m);
         mesh.castShadow = true;
         mesh.receiveShadow = true;

@@ -52,16 +52,29 @@ python bake_combos.py SKM_Face.dna arkit_poses.json D:/임시/bake     # 기본:
 ```bash
 # 굽기 결과 → GLB 한 파일(표정은 모프 타깃). 저장소 밖에만 둔다.
 python build_glb.py D:/임시/bake D:/work/liplab-dev-assets/mh-glb/head.glb
-# 메타휴먼 내보내기(export_head.py → mh-export/dcc)의 텍스처를 넣을 때
-python build_glb.py D:/임시/bake D:/work/liplab-dev-assets/mh-glb/head.glb --textures D:/work/liplab-dev-assets/mh-export/dcc --tex-size 2048
+# UE에서 꺼낸 텍스처(mh-export/tex: hi·synth·mat 하위 폴더까지 본다)를 넣을 때. 지금 앱이 쓰는 두상(2026-12-09)
+python build_glb.py D:/work/liplab-dev-assets/mh-bake/MH_Head/bake D:/work/liplab-dev-assets/mh-glb/mh_head.glb --textures D:/work/liplab-dev-assets/mh-export/tex
 ```
 
-텍스처는 파일 이름으로 고른다.
-- 부위: head·face·skin, teeth·mouth, eye(+_l/left, _r/right)
-- 종류: base color·albedo·diffuse·color, normal, roughness, cavity·occlusion·ao
-- 같은 자리에 둘이면 큰 파일을 쓴다.
-- 거칠기와 그늘은 glTF 규칙대로 한 장(R=그늘, G=거칠기)으로 묶는다.
-- 앱의 피부 재질(avatar-real/look.ts)은 거칠기 텍스처가 있으면 그 값을 그대로 쓴다.
+텍스처는 파일 이름으로 고른다(`find_textures`).
+- 부위: teeth·mouth, eye(+_l/left, _r/right), head·face·skin 순서로 본다. UE `export_materials`가 쓴 `MI_<재질>__<텍스처>` 이름은 부위를 `__` 앞(재질)에서, 종류를 `__` 뒤(텍스처)에서 본다(`MI_Face_Teeth__…`가 얼굴로 잡히지 않게).
+- 종류: base color·albedo·diffuse·color·`_D`, normal·`_N`, roughness, occlusion·ao. 홍채 그림은 `iris_색`으로 따로 둔다.
+- 빼는 것: 주름 노멀(`Normal_Animated_WM1~3`), 표정 색(`BasecolorAnimatedCm1~3`), 1픽셀 자리 채움(`T_Flat_*`), 반복 세부 노멀(`DetailNormal`), 속옷·몸, `Cavity`. 메타휴먼 Cavity는 그늘(AO)이 아니라 여러 마스크를 묶은 그림이라 그늘로 쓰면 얼굴이 평균 0.16배로 어두워진다.
+- 같은 자리에 둘이면 큰 파일을 쓴다. 같은 그림(왼눈·오른눈)은 GLB에 한 번만 넣는다.
+- 색은 PNG(얼굴 1024² 그대로, 이·눈 1024²), 노멀은 JPEG 95·4:4:4(얼굴 2048² 1.6MB, PNG면 5MB라 `--normal-png`로만). 거칠기와 그늘은 glTF 규칙대로 한 장(R=그늘, G=거칠기)으로 묶는다.
+- 노멀 G 방향은 그림에서 판정한다(`normal_is_directx`: G를 위·아래로 읽은 두 기울기장의 회전량 비교). UE 노멀은 얼굴·이·눈·몸 모두 DirectX식이라 G를 뒤집어 넣는다. `--normal-y dx|gl`로 강제할 수 있다.
+- 눈: 흰자(`T_EyeSclera_D`) 가운데에 홍채(`T_Iris001_01_D`)를 눈 UV 0.5±0.15(`--iris-uv-radius`)로 얹는다. 눈 메시는 UV (0.5, 0.5)가 각막 중심이고, 각막이 부푼 경계가 UV 반지름 0.10~0.14다. 눈 노멀은 넣지 않는다.
+- 이: 그림 그대로면 앞니가 누런 카키색(렌더 155,141,119)이라 법랑질(밝고 채도 낮은 픽셀)만 채도를 줄이고 밝힌다(`--teeth-whiten 0.6`, 0이면 그대로). 잇몸·혀는 그대로다.
+- 속눈썹: `--lashes <종류>`(기본 `S_Sparse`)로 고른 카드 커버리지 `T_Eyelashes_<종류>_Coverage`를 알파로 넣고, 알파 블렌드·양면·짙은 밤색(반사 없음)으로 그린다. 종류는 `S_Sparse`·`S_Fine`·`S_Thin`·`L_Curl`·`L_SlightCurl`·`L_ThickCurl`이고 모두 같은 카드 배치를 쓴다(알파의 99% 이상이 카드 안). `--lashes none`이거나 그림을 못 찾으면 속눈썹 메시를 뺀다. 그림 없이 불투명 판으로 그리면 검은 덩어리와 아래 눈꺼풀의 회녹색 띠가 된다.
+  - 커버리지는 UE 플러그인(`/MetaHumanCharacter/Textures/Eyelashes`)에 있어서 `_tools/metahuman/ue/export_lashes.py`(저장소 밖, 개발 전용)로 `mh-export/tex/lash/`에 꺼낸다. 커맨드릿 `-run=pythonscript -nullrhi`로 15초, 아무것도 저장하지 않는다. 속눈썹·눈가 재질 파라미터는 `mh-logs/export_lashes.json`에 남긴다.
+  - LIPLAB 얼굴은 UE에서 속눈썹 종류가 None이라 `export_materials`가 커버리지(`M_Eyelashes_Cards`의 `Texture`) 자리에 검정 자리 채움(`T_Flat_Black_M`)을 넣었다. 그래서 dcc·mat 묶음만으로는 속눈썹 그림이 없다.
+- 눈가 그늘: 흰자 위쪽(위 눈꺼풀 아래)과 안쪽 눈구석을 살짝 어둡게 해서 흰자가 하얗게 떠 인형처럼 보이지 않게 한다. UE는 눈 위의 얇은 겹 메시(eyeshell)에 `MI_Face_EyeShell`(부모 `M_eye_occlusion_unified`)을 쓰는데, 이 재질은 텍스처 없이 UV로만 계산한다. 그래서 `--textures`가 있으면 같은 식을 256² 알파로 구워 그 겹에 검정·조명 없음(`KHR_materials_unlit`)·알파 블렌드로 넣는다(`eye_shadow_image`, 0.01MB).
+  - 식(재질 그래프에서 확인): 면마다 구마스크 `saturate((1 − 거리/반지름)/(1 − 경도))`, 그늘 `s = saturate((1 − Π(1 − 면 마스크)) × Π(1 − 테두리 마스크))²`, 계수 `lerp(1, ShadowTint, s) × lerp(1, 1 − ShadowMultiply, s)`. UV는 u=0 바깥 눈구석, u=1 안쪽 눈구석, v=0 위(glTF·UE 같음).
+  - 값은 이 얼굴의 MI 그대로(`EYE_SHADOW`): 위 0.7504/0.4864, 안쪽 0.2744/0.708, 바깥·아래 0, 테두리 바깥 0.102·안쪽 0.2044/0.3824·위 0.1844·아래 0.05, ShadowMultiply 0.25, ShadowTint 0.901. 가장 어두운 곳이 0.68배다. `--eye-shadow`로 세기를 바꾸고(1 = UE 그대로), 0이면 넣지 않는다.
+  - UE는 장면 색을 흐리는 블러(Blur*)도 섞지만 웹에는 그 단계가 없어 그늘만 옮겼다.
+  - 그래프 덤프는 `_tools/metahuman/ue/probe_occlusion.py`(저장소 밖, 커맨드릿 15초, 저장 없음) → `mh-logs/probe_occlusion.json`. 재질 속성 묶음(use_material_attributes)이라 출력 핀에서 거슬러 오를 수 없어서 재질 안의 식을 모두 돌며 `get_inputs_for_material_expression`으로 연결을 적는다.
+- 앱의 피부 재질(avatar-real/look.ts)은 거칠기 텍스처가 있으면 그 값을 그대로 쓰고, 메타휴먼 피부 색에는 보정을 곱하지 않는다(`MH_LOOK`에 `skinTint` 없음). 젖은 눈 처리(`eyeWet`)는 눈물선(`MH_EyeEdge`)에만 하고 그늘 겹(`MH_EyeShell`)은 그대로 둔다.
+- 2026-12-09 결과: 원본 59.3MB, meshopt 압축본 12.3MB(텍스처: 얼굴 색 1.0, 얼굴 노멀 1.6, 이 색 1.0, 이 노멀 0.3, 눈 0.9, 속눈썹 2048² 알파 약 0.4MB, 눈가 그늘 256² 0.01MB). 텍스처 전 GLB는 `mh-backup/20261209-glb-before-tex`, 속눈썹 넣기 전 GLB는 `mh-backup/20261209-glb-tex-v1`, 눈가 그늘 넣기 전 GLB는 `mh-backup/20261209-glb-tex-v2`.
 
 웹에 내어 줄 때는 meshopt로 압축한다(결정 0014). 앱의 GLTFLoader는 이미 MeshoptDecoder를 쓴다.
 
