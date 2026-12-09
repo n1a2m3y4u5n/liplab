@@ -1,10 +1,10 @@
 """Stop guard for the LIPLAB autonomous harness.
 
+(주간 토큰 한도로는 멈추지 않는다: 2026-12-09 폐지)
 Blocks the main session from ending its turn while unchecked goals remain in
 .harness/GOALS.md, unless one of these lets it stop:
   - harness inactive, a different session, or the kill switch file .harness/STOP exists
   - every goal is checked
-  - today's share of the weekly limit (budget.json, from the status line) reached the cap
   - too many consecutive blocks with no progress (GOALS.md / PROGRESS.md unchanged)
 Output follows the Stop hook contract: {"decision": "block", "reason": ...} to continue.
 """
@@ -69,13 +69,7 @@ def main():
     if not open_items:
         out({"systemMessage": "하네스: 모든 목표가 완료되어 정지를 허용합니다."})
 
-    cap = float(state.get("daily_budget_pct", 14))
-    b = load(os.path.join(H, "budget.json"), {})
-    used = b.get("seven_day_used")
-    pace = b.get("pace_cap")
-    if used is not None and pace is not None and float(used) >= float(pace):
-        out({"systemMessage": f"하네스: 주간 사용 {float(used):.0f}%가 페이스 한도 {float(pace):.0f}%({b.get('window_day')}일차×{cap:.0f}%)에 닿아 정지를 허용합니다. 크론 틱이 한도가 늘면 재개합니다."})
-    used_txt = f"{float(used):.0f}/{float(pace):.0f}%" if used is not None and pace is not None else "측정 전"
+    # 주간 토큰 한도 제한은 2026-12-09 사용자 지시("주간 한도 제한 폐지해")로 폐지했다. 사용량으로 멈추지 않는다.
 
     prog = max(mtime(gpath), mtime(os.path.join(H, "PROGRESS.md")))
     guard = state.get("guard") or {}
@@ -90,7 +84,7 @@ def main():
 
     nxt = "\n".join(f"  {i + 1}. {t.strip()}" for i, t in enumerate(open_items[:4]))
     reason = (
-        f"[하네스] 미완료 목표 {len(open_items)}개 · 주간 페이스 {used_txt} · 무진행 차단 {guard['blocks']}/{limit}\n"
+        f"[하네스] 미완료 목표 {len(open_items)}개 · 무진행 차단 {guard['blocks']}/{limit}\n"
         f"다음 목표:\n{nxt}\n"
         "규칙: 멈추지 말고 다음 목표를 이어서 진행한다(사용자 승인 불필요, 배포 금지). "
         "실제 진척이 있을 때만 .harness/PROGRESS.md에 한 줄 기록하고 GOALS.md를 체크한다. "
