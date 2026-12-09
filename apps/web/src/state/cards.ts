@@ -1,5 +1,5 @@
 import { createStore } from './store';
-import type { Profile } from './profile';
+import { profileStore, type Device, type Profile } from './profile';
 
 /**
  * Request cards + the "나와 대화하는 법" card (02-learning-design §6.4–6.5). Always free (06-monetization §1.1):
@@ -49,6 +49,23 @@ export const SITUATIONS: { key: Situation; label: string }[] = [
 export const SITUATION_LABEL = Object.fromEntries(SITUATIONS.map((s) => [s.key, s.label])) as Record<Situation, string>;
 
 const T0 = '2026-12-01T09:00:00.000Z';
+
+/**
+ * 검사 카드는 쓰는 기기에 맞는 말로(인공와우 사용자 채점 2026-12-09: '보청기를 빼서'는 내 기기 말이 아니다).
+ * 사용자가 고친 문장은 건드리지 않는다: 이 넷 중 하나일 때만 기기가 바뀌면 함께 바꾼다.
+ */
+const EXAM_TEXT = {
+  ha: '검사 중에는 보청기를 빼서 잘 못 들어요. 손 신호를 미리 정해 주세요',
+  ci: '검사 중에는 인공와우 외부 장치를 빼야 해서 못 들어요. 손 신호를 미리 정해 주세요',
+  both: '검사 중에는 보청기와 인공와우 외부 장치를 빼야 해서 못 들어요. 손 신호를 미리 정해 주세요',
+  none: '검사 중에는 소리를 잘 못 들을 수 있어요. 손 신호를 미리 정해 주세요',
+} as const;
+export function examText(device: Device | null): string {
+  if (device === 'ci-one' || device === 'ci-both') return EXAM_TEXT.ci;
+  if (device === 'bimodal') return EXAM_TEXT.both;
+  if (device === 'none' || device === 'other') return EXAM_TEXT.none;
+  return EXAM_TEXT.ha; // 보청기, 또는 아직 모름(기기는 건강정보 동의 뒤에만 받는다)
+}
 // Situations are told apart by their icon and group, never by a colour: coral·saffron·iris mean sound frequency only.
 type Seed = [id: string, situation: Situation, text: string, note: string | null, pinned?: boolean];
 const SEED: Seed[] = [
@@ -60,7 +77,7 @@ const SEED: Seed[] = [
   ['h-mask', 'hospital', '마스크를 잠깐 내려 주실 수 있나요?', '입모양을 봐야 알아들을 수 있어요', true],
   ['h-name', 'hospital', '제 이름을 부르실 때 손짓으로도 알려 주세요', '대기실에서는 부르는 소리를 못 들을 수 있어요'],
   ['h-medicine', 'hospital', '약 먹는 방법을 종이에 적어 주세요', null],
-  ['h-exam', 'hospital', '검사 중에는 보청기를 빼서 잘 못 들어요. 손 신호를 미리 정해 주세요', null],
+  ['h-exam', 'hospital', EXAM_TEXT.ha, null],
   ['o-bell', 'office', '제가 소리를 잘 못 들어요. 번호표 대신 진동벨이 있을까요?', null, true],
   ['o-turn', 'office', '제 차례가 되면 손짓으로 알려 주세요', null],
   ['o-point', 'office', '적어야 할 곳을 손가락으로 짚어 주세요', null],
@@ -105,6 +122,18 @@ if (!cardsStore.get().together.token) {
   cardsStore.set((s) => ({ together: { ...s.together, token: makeToken(), tokenAt: new Date().toISOString() } }));
 }
 
+// 기기가 바뀌면 기본 검사 카드도 그 기기 말로(고친 적 없는 문장만)
+const AUTO_EXAM = new Set<string>(Object.values(EXAM_TEXT));
+const syncExam = () => {
+  const want = examText(profileStore.get().device);
+  const c = cardsStore.get().cards.find((x) => x.id === 'h-exam');
+  if (c && !c.custom && c.text !== want && AUTO_EXAM.has(c.text)) {
+    cardsStore.set((s) => ({ cards: s.cards.map((x) => (x.id === 'h-exam' ? { ...x, text: want } : x)) }));
+  }
+};
+syncExam();
+profileStore.subscribe(syncExam);
+
 const now = () => new Date().toISOString();
 const patchCard = (id: string, patch: Partial<RequestCard>) =>
   cardsStore.set((s) => ({ cards: s.cards.map((c) => (c.id === id ? { ...c, ...patch } : c)) }));
@@ -144,8 +173,10 @@ export const cardActions = {
       return { cards: list };
     }),
   setShowLight: (on: boolean) => cardsStore.set({ showLight: on }),
-  resetStarter: () =>
-    cardsStore.set((s) => ({ cards: [...s.cards.filter((c) => c.custom), ...STARTER_CARDS] })),
+  resetStarter: () => {
+    cardsStore.set((s) => ({ cards: [...s.cards.filter((c) => c.custom), ...STARTER_CARDS] }));
+    syncExam();
+  },
 };
 
 /* ── "나와 대화하는 법" ─────────────────────────────────────────── */

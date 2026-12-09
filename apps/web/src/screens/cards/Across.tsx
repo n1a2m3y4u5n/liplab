@@ -39,10 +39,13 @@ function Composer({ label, placeholder, quick, onSend }: { label: string; placeh
           <li key={q}><button type="button" onClick={() => onSend(q)}>{q}</button></li>
         ))}
       </ul>
+      {/* 칸 위에 보이는 이름(접근성 채점 2026-12-09, 3.3.2). 보내기는 칸 안 오른쪽 끝 둥근 아이콘(대화 화면과 같은 부품) */}
       <form className={css.form} onSubmit={send}>
-        <label htmlFor={id} className="visually-hidden">{label}</label>
-        <textarea id={id} className={css.input} value={v} onChange={(e) => setV(e.target.value)} onKeyDown={onKey} placeholder={placeholder} rows={1} maxLength={200} enterKeyHint="send" />
-        <button type="submit" className={css.send} aria-label="보내기"><ArrowUp size={22} weight="bold" aria-hidden /></button>
+        <label htmlFor={id} className={css.fieldName}>{label}</label>
+        <div className={css.field}>
+          <textarea id={id} className={css.input} value={v} onChange={(e) => setV(e.target.value)} onKeyDown={onKey} placeholder={placeholder} rows={1} maxLength={200} enterKeyHint="send" />
+          <button type="submit" className={css.send} aria-label="보내기"><ArrowUp size={22} weight="bold" aria-hidden /></button>
+        </div>
       </form>
     </div>
   );
@@ -60,7 +63,7 @@ export function Across() {
     <main className={css.page}>
       <section className={css.half} data-them aria-label="상대 쪽(뒤집힌 화면)">
         <Board text={mine} empty="" label="내가 쓴 말" />
-        <Composer label="상대가 쓸 말" placeholder="여기에 써 주세요" quick={THEIR_QUICK} onSend={setTheirs} />
+        <Composer label="여기에 써 주세요" placeholder="예: 3시에 오세요" quick={THEIR_QUICK} onSend={setTheirs} />
       </section>
       <div className={css.mid}>
         <Link to="/cards" className={css.close} viewTransition>
@@ -76,7 +79,7 @@ export function Across() {
       <section className={css.half} data-me aria-label="내 쪽">
         {/* 처음 연 사람을 위한 쓰는 법(전문가 채점: 위쪽 글이 거꾸로라 놀랐다) */}
         <Board text={theirs} empty="휴대폰을 탁자에 놓고 위쪽을 상대 쪽으로 돌려 주세요. 상대가 쓴 말이 여기에 크게 떠요." label="상대가 쓴 말" />
-        <Composer label="내가 쓸 말" placeholder="상대에게 보여 줄 말" quick={MINE_QUICK} onSend={setMine} />
+        <Composer label="내가 보여 줄 말" placeholder="예: 몇 시까지 오면 돼요?" quick={MINE_QUICK} onSend={setMine} />
       </section>
     </main>
   );

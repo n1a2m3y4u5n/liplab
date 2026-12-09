@@ -1,22 +1,25 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
-import { markOpened } from '../../state/opened';
-import { Link, useParams } from 'react-router';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { m as motion, AnimatePresence } from 'motion/react';
-import { enter, useCalm } from '../../components/ui/useCalm';
-import { ArrowClockwise, ArrowRight, Check, CaretRight, CornersOut, Pause, Play, Plus } from '@phosphor-icons/react';
+import { ArrowClockwise, ArrowRight, CaretRight, Check, Pause, Play } from '@phosphor-icons/react';
 import { syllableAt, type Track } from '@liplab/avatar-motion';
-import { HOSPITAL, PACKS, type Phrase, type RepairScenario } from '../../data/curriculum';
-import { useCards } from '../../state/cards';
+import { PACKS, type Phrase, type RepairScenario } from '../../data/curriculum';
+import { cardActions, useCards } from '../../state/cards';
+import { markOpened } from '../../state/opened';
 import { useProfile } from '../../state/profile';
 import { Mover } from '../../components/lips/Mover';
 import { useLipClock } from '../../components/lips/Stage';
 import { useClockTracks, type Speed } from '../../components/lips/Transport';
 import { syllableMoment } from '../../components/lips/tracks';
 import type { LipClock } from '../../components/lips/clock';
+import { Button, ButtonLink } from '../../components/ui/Button';
+import { ProgressTicks } from '../../components/ui/ProgressTicks';
 import { Segmented } from '../../components/ui/Segmented';
+import { enter, useCalm } from '../../components/ui/useCalm';
 import { native, sino } from '../../listen/numbers';
 import { SubHead } from '../../components/practice/SubHead';
 import sub from '../../components/practice/sub.module.css';
+import { SCENES, choicesFor, partsOf, sceneById, type Scene } from './scenes';
 import css from './Situations.module.css';
 
 const KIND: Record<RepairScenario['options'][number]['kind'], string> = {
@@ -30,32 +33,27 @@ const SPEEDS = [
   { value: 0.5 as Speed, label: '천천히' },
   { value: 1 as Speed, label: '보통' },
 ];
+const BACK = { to: '/practice?track=talk', label: '상황 대화' };
 
-/* ── index ─────────────────────────────────────────────── */
+/* ── 목록(열리지 않은 묶음 주소로 왔을 때) ───────────────────────── */
 
-/**
- * 상황 연습 (one name everywhere, 결정 0017-7): the open packs, each previewed with one real line you will hear there.
- * Packs not open yet are not listed one by one; they are one line, "곧 열려요".
- */
+/** 열린 수업은 그곳에서 듣는 실제 한 줄로 미리 보이고, 아직 아닌 곳은 '곧 열려요' 한 줄이다(결정 0017-7) */
 function PackIndex() {
   const reduce = useCalm();
-  const open = PACKS.filter((p) => p.ready);
-  const soon = PACKS.filter((p) => !p.ready);
-  // the real preview of an open pack: one line you will hear there, the word to catch underlined
-  const sample = HOSPITAL.phrases[0];
+  const open = Object.values(SCENES);
+  const soon = PACKS.filter((p) => !p.ready && !(p.id in SCENES));
   return (
     <div className={sub.page}>
       <div className={sub.inner}>
         <SubHead back={{ to: '/practice?track=talk', label: '학습' }} title="상황 연습" />
         <div className={sub.stack}>
           <motion.ul className={css.packs} aria-label={`열린 상황 ${open.length}개`} {...enter(1, reduce)}>
-            {open.map((p) => (
-              <li key={p.id}>
-                <Link to={`/practice/situations/${p.id}`} className={css.pack} viewTransition>
+            {open.map((s) => (
+              <li key={s.id}>
+                <Link to={`/practice/situations/${s.id}`} className={css.pack} viewTransition>
                   <span className={css.packText}>
-                    <b className={css.packTitle}>{p.title}</b>
-                    {sample && <span className={css.packSample}>“<Highlight p={sample} />”</span>}
-                    <span className={css.packMeta}>문장 <b className="num">{HOSPITAL.phrases.length}</b>, 되묻기 {HOSPITAL.scenarios.length}장면</span>
+                    <b className={css.packTitle}>{s.title}</b>
+                    <span className={css.packSample}>“<Highlight p={s.phrases[0]!} />”</span>
                   </span>
                   <CaretRight size={18} weight="bold" className={css.packChev} aria-hidden />
                 </Link>
@@ -93,8 +91,11 @@ function sayable(text: string): string {
 /** 얼굴이 말하는 한 줄: 보여 줄 글(원문)과, 꼭 잡을 말 */
 type Line = { text: string; key?: string };
 
-/** 말하는 문장: 지금 소리 나는 음절이 보라로, 꼭 잡을 말은 밑줄. 낱말 사이는 띄운다(매 프레임 React 렌더 없이) */
-function Spoken({ clock, track, keyAt }: { clock: LipClock; track: Track; keyAt: [number, number] | null }) {
+/**
+ * 말하는 문장: 지금 소리 나는 음절이 보라로, 꼭 잡을 말은 밑줄. 낱말 사이는 띄운다(매 프레임 React 렌더 없이).
+ * 가린 때(hide)는 글자 대신 음절마다 빈 칸 하나: 몇 음절인지와 박자는 보이고 말은 보이지 않는다.
+ */
+function Spoken({ clock, track, keyAt, hide }: { clock: LipClock; track: Track; keyAt: [number, number] | null; hide: boolean }) {
   const syl = useRef<(HTMLSpanElement | null)[]>([]);
   useEffect(() => {
     let last = -9;
@@ -109,16 +110,16 @@ function Spoken({ clock, track, keyAt }: { clock: LipClock; track: Track; keyAt:
     });
   }, [clock, track]);
   return (
-    <span className={css.spoken} lang="ko">
+    <span className={css.spoken} lang="ko" data-hide={hide || undefined} aria-hidden={hide || undefined}>
       {track.syllables.map((y, i) => (
         <span
           key={i}
           ref={(el) => { syl.current[i] = el; }}
           data-s="rest"
           data-gap={i > 0 && y.word !== track.syllables[i - 1]!.word ? '' : undefined}
-          data-key={keyAt && i >= keyAt[0] && i < keyAt[1] ? '' : undefined}
+          data-key={!hide && keyAt && i >= keyAt[0] && i < keyAt[1] ? '' : undefined}
         >
-          {y.text}
+          {hide ? '' : y.text}
         </span>
       ))}
     </span>
@@ -126,10 +127,11 @@ function Spoken({ clock, track, keyAt }: { clock: LipClock; track: Track; keyAt:
 }
 
 /**
- * 맨 위 무대: 실시간 3D 얼굴이 고른 문장을 소리 없이 말한다(처음에는 '성함이 어떻게 되세요?').
- * 멈춰 있을 때는 꼭 잡을 말의 첫 음절을 내는 순간에 서 있어서, 말하는 얼굴로 보인다.
+ * 얼굴 무대: 실시간 3D 얼굴이 문장을 소리 없이 말한다. 들을 말과 되묻기에서는 고르기 전까지 글자를 가린다
+ * (언어재활사 검토: 글자를 먼저 보이면 입을 보지 않는다). 멈춰 있을 때는 꼭 잡을 말의 첫 음절 순간에 서 있다.
+ * `cue`가 바뀌면 처음부터 한 번 말한다. 말만 바뀌고 cue가 그대로면 말하는 순간의 정지 모습으로 선다.
  */
-function FaceStage({ line, cue, stageRef }: { line: Line; cue: number; stageRef: RefObject<HTMLElement | null> }) {
+function FaceStage({ line, cue, hide, stageRef }: { line: Line; cue: number; hide: boolean; stageRef: RefObject<HTMLElement | null> }) {
   const say = useMemo(() => sayable(line.text), [line.text]);
   const flat = say.replace(/\s/g, '');
   const keyFlat = line.key ? sayable(line.key).replace(/\s/g, '') : '';
@@ -139,14 +141,19 @@ function FaceStage({ line, cue, stageRef }: { line: Line; cue: number; stageRef:
   const [speed, setSpeed] = useState<Speed>(0.5);
   const [track] = useClockTracks(clock, [say], speed);
   const poster = useRef(true);
+  const seenCue = useRef(cue);
+  // 새 말이 cue 없이 오면(단계를 옮길 때) 다시 정지 모습으로
+  useLayoutEffect(() => {
+    if (cue === seenCue.current) poster.current = true;
+  }, [say, cue]);
   const k0 = Math.max(0, Math.min(keyAt?.[0] ?? 0, track!.syllables.length - 1));
   const still = useMemo(() => syllableMoment(track!, k0), [track, k0]);
   useLayoutEffect(() => {
     if (!playing && poster.current) clock.seek(still);
   }, [clock, still, playing]);
-  // 문장을 고르면 처음부터 한 번 말한다(시계가 새 트랙을 받은 뒤)
   useEffect(() => {
-    if (cue === 0) return;
+    if (cue === seenCue.current) return;
+    seenCue.current = cue;
     poster.current = false;
     clock.restart();
   }, [cue, clock]);
@@ -164,11 +171,11 @@ function FaceStage({ line, cue, stageRef }: { line: Line; cue: number; stageRef:
     <section ref={stageRef} className={css.stageCol} aria-label="말하는 얼굴">
       <figure className={css.stage}>
         <div className={css.mover}>
-          <Mover clock={clock} track={track!} label={`‘${line.text}’를 말하는 얼굴`} size="fill" onTap={play} />
+          <Mover clock={clock} track={track!} label={hide ? '소리 없이 말하는 얼굴' : `‘${line.text}’를 말하는 얼굴`} size="fill" onTap={play} />
         </div>
         <figcaption className={css.cap} data-still={(!playing && poster.current) || undefined} aria-live="polite">
-          <Spoken clock={clock} track={track!} keyAt={keyAt} />
-          {line.key && <span className={css.keyTag}>꼭 잡을 말 <b>{line.key}</b></span>}
+          <Spoken clock={clock} track={track!} keyAt={keyAt} hide={hide} />
+          {hide && <span className="visually-hidden">글자는 고른 뒤에 보여요</span>}
         </figcaption>
       </figure>
       <div className={css.controls}>
@@ -182,7 +189,10 @@ function FaceStage({ line, cue, stageRef }: { line: Line; cue: number; stageRef:
   );
 }
 
-/* ── 자주 듣는 말: 접수·진료·수납 세 칸 ─────────────────────── */
+/** 앞으로 가는 단추의 글자 + 뒤 화살표 */
+function Go({ children }: { children: ReactNode }) {
+  return <>{children}<ArrowRight className={css.goArrow} size={20} weight="bold" aria-hidden /></>;
+}
 
 function Highlight({ p }: { p: Phrase }) {
   const i = p.text.indexOf(p.key);
@@ -190,13 +200,178 @@ function Highlight({ p }: { p: Phrase }) {
   return <>{p.text.slice(0, i)}<mark className={css.key}>{p.key}</mark>{p.text.slice(i + p.key.length)}</>;
 }
 
-function Phrases({ current, onPick }: { current: string; onPick: (p: Phrase) => void }) {
-  const parts = useMemo(() => {
-    const m = new Map<string, Phrase[]>();
-    HOSPITAL.phrases.forEach((p) => m.set(p.part, [...(m.get(p.part) ?? []), p]));
-    return [...m.entries()];
-  }, []);
-  const [tab, setTab] = useState(0);
+/* ── 단계 줄: ① 들을 말 → ② 되묻기 → ③ 카드 담기 ──────────────── */
+
+const STEPS = [
+  { id: 'listen', name: '들을 말' },
+  { id: 'repair', name: '되묻기' },
+  { id: 'cards', name: '카드 담기' },
+] as const;
+type StepId = (typeof STEPS)[number]['id'];
+const stepOf = (v: string | null): StepId => (STEPS.some((s) => s.id === v) ? (v as StepId) : 'listen');
+
+function StepBar({ step, done, onGo }: { step: StepId; done: Record<StepId, boolean>; onGo: (s: StepId) => void }) {
+  const calm = useCalm();
+  return (
+    <nav className={css.steps} aria-label="수업 단계">
+      <ol>
+        {STEPS.map((s, i) => (
+          <li key={s.id}>
+            {i > 0 && <ArrowRight className={css.stepArrow} size={16} weight="bold" aria-hidden />}
+            <button
+              type="button"
+              className={css.step}
+              aria-current={s.id === step ? 'step' : undefined}
+              data-done={done[s.id] || undefined}
+              onClick={() => onGo(s.id)}
+            >
+              {s.id === step && (
+                <motion.span layoutId="situation-step" className={css.stepOn} transition={calm ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 38 }} aria-hidden />
+              )}
+              <span className={css.stepN} aria-hidden>{done[s.id] ? <Check size={15} weight="bold" /> : i + 1}</span>
+              <span className={css.stepName}>{s.name}</span>
+              {done[s.id] && <span className="visually-hidden">, 마침</span>}
+            </button>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+/* ── ① 들을 말: 입 보고 고르기 → 글자 확인 ─────────────────────── */
+
+/** 고른 꼭 잡을 말. '?'는 '모르겠어요' */
+type Answer = string | null;
+type Listen = { started: boolean; at: number; answers: Answer[] };
+
+const TILE = ['sky', 'mint', 'peach'] as const;
+
+function ListenIntro({ scene, onStart }: { scene: Scene; onStart: () => void }) {
+  const parts = partsOf(scene);
+  return (
+    <>
+      <div className={css.panelHead}>
+        <h2 id="step-h">{scene.span} <span className="num">{scene.phrases.length}</span>문장</h2>
+        <p className={css.lead}>입을 보고 고른 뒤 글자로 확인해요.</p>
+      </div>
+      <ul className={css.partTiles} aria-label="꼭 잡을 말">
+        {parts.map((p, i) => (
+          <li key={p.name} className={css.partTile} data-tone={TILE[i % TILE.length]}>
+            <div className={css.partHead}>
+              <b>{p.name}</b>
+              <span><b className="num">{p.list.length}</b>문장</span>
+            </div>
+            <ul className={css.keyChips}>
+              {p.list.map((x) => <li key={x.key}>{x.key}</li>)}
+            </ul>
+          </li>
+        ))}
+      </ul>
+      <div className={css.panelFoot}>
+        <Button block onClick={onStart}><Go>들을 말 {scene.phrases.length}개 시작</Go></Button>
+      </div>
+    </>
+  );
+}
+
+function ListenQuiz({ scene, st, onPick, onNext, onReplay }: { scene: Scene; st: Listen; onPick: (a: string) => void; onNext: () => void; onReplay: () => void }) {
+  const calm = useCalm();
+  const p = scene.phrases[st.at]!;
+  const choices = useMemo(() => choicesFor(scene, st.at), [scene, st.at]);
+  const picked = st.answers[st.at] ?? null;
+  const answered = picked !== null;
+  const ok = picked === p.key;
+  const groups = useMemo(() => {
+    const names = partsOf(scene).map((x) => x.name);
+    return scene.phrases.map((x) => names.indexOf(x.part));
+  }, [scene]);
+  const lastOpen = st.answers.every((a, i) => a !== null || i === st.at);
+  const foot = useRef<HTMLDivElement>(null);
+  // 답하면 풀이와 '다음 말'이 휴대폰 화면 안에 들어오게
+  useEffect(() => {
+    if (answered) foot.current?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' });
+  }, [answered, calm]);
+  return (
+    <>
+      <div className={css.quizTop}>
+        <span className={css.partNow}>{p.part}</span>
+        <ProgressTicks total={scene.phrases.length} index={st.at} label="들을 말" unit="문장" isDone={(i) => st.answers[i] !== null} groups={groups} />
+      </div>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={st.at}
+          className={css.quizBody}
+          initial={calm ? { opacity: 0 } : { opacity: 0, x: 24 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={calm ? { opacity: 0 } : { opacity: 0, x: -24 }}
+          transition={{ duration: 0.24, ease: EASE }}
+        >
+          <fieldset className={css.choices} data-answered={answered || undefined}>
+            <legend id="step-h">어느 말이 들어 있었나요?</legend>
+            <div className={css.choiceGrid}>
+              {choices.map((c) => {
+                const state = !answered ? undefined : c === p.key ? 'best' : c === picked ? 'picked' : 'rest';
+                return (
+                  <motion.button
+                    key={c}
+                    type="button"
+                    className={css.choice}
+                    data-state={state}
+                    aria-pressed={picked === c}
+                    aria-disabled={answered || undefined}
+                    whileTap={calm || answered ? undefined : { scale: 0.97 }}
+                    transition={{ type: 'spring', stiffness: 520, damping: 38 }}
+                    onClick={() => { if (!answered) onPick(c); }}
+                  >
+                    <span>{c}</span>
+                    {state === 'best' && <span className={css.choiceMark} data-ok aria-label="정답"><Check size={16} weight="bold" /></span>}
+                    {state === 'picked' && <span className={css.choiceMark} aria-label="고른 말">↺</span>}
+                  </motion.button>
+                );
+              })}
+            </div>
+          </fieldset>
+          <AnimatePresence initial={false}>
+            {answered && (
+              <motion.div
+                className={css.reveal}
+                initial={calm ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                transition={{ duration: 0.3, ease: EASE }}
+              >
+                <div className={css.revealInner} data-ok={ok || undefined} role="status">
+                  <b>{ok ? '맞아요. 입으로 잡았어요.' : '이번에는 이 말이었어요.'}</b>
+                  <p lang="ko"><Highlight p={p} /></p>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
+      </AnimatePresence>
+      <div ref={foot} className={css.panelFoot}>
+        {answered ? (
+          <Button block onClick={onNext}><Go>{lastOpen ? '결과 보기' : '다음 말'}</Go></Button>
+        ) : (
+          <div className={css.quizAlt}>
+            <button type="button" className={css.textBtn} onClick={onReplay}>
+              <ArrowClockwise size={18} weight="bold" aria-hidden />한 번 더 보기
+            </button>
+            <button type="button" className={css.textBtn} onClick={() => onPick('?')}>모르겠어요</button>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+function ListenDone({ scene, st, current, onSay, onRetry, onGo }: { scene: Scene; st: Listen; current: string; onSay: (i: number) => void; onRetry: () => void; onGo: () => void }) {
+  const right = st.answers.filter((a, i) => a === scene.phrases[i]!.key).length;
+  const missed = scene.phrases.length - right;
+  const parts = useMemo(() => partsOf(scene), [scene]);
+  const okAt = (p: Phrase) => st.answers[scene.phrases.indexOf(p)] === p.key;
+  // 처음 펼칠 칸: 놓친 말이 있는 첫 칸
+  const [tab, setTab] = useState(() => Math.max(0, parts.findIndex((x) => x.list.some((p) => !okAt(p)))));
   const tabs = useRef<HTMLDivElement>(null);
   const onKey = (e: KeyboardEvent) => {
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
@@ -206,17 +381,17 @@ function Phrases({ current, onPick }: { current: string; onPick: (p: Phrase) => 
     setTab(next);
     tabs.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
   };
-  const ps = parts[tab]![1];
+  const part = parts[tab]!;
   return (
-    <section className={css.block} aria-labelledby="phr-h">
-      <div className={css.blockHead}>
-        <h2 id="phr-h">자주 듣는 말</h2>
-        <span className={css.count}><b className="num">{HOSPITAL.phrases.length}</b>문장</span>
+    <>
+      <div className={css.panelHead}>
+        <h2 id="step-h"><span className="num">{scene.phrases.length}</span>개 중 <span className="num">{right}</span>개를 입으로 골랐어요</h2>
+        <p className={css.lead}>문장을 누르면 얼굴이 다시 말해요.</p>
       </div>
-      <div ref={tabs} className={css.tabs} role="tablist" aria-label="병원에서 말이 오가는 순서" onKeyDown={onKey}>
-        {parts.map(([name, list], i) => (
+      <div ref={tabs} className={css.tabs} role="tablist" aria-label={`${scene.title}에서 말이 오가는 순서`} onKeyDown={onKey}>
+        {parts.map((x, i) => (
           <button
-            key={name}
+            key={x.name}
             type="button"
             role="tab"
             id={`part-${i}`}
@@ -226,33 +401,42 @@ function Phrases({ current, onPick }: { current: string; onPick: (p: Phrase) => 
             className={css.tab}
             onClick={() => setTab(i)}
           >
-            {name}<span className="num">{list.length}</span>
+            {x.name}<span className="num">{x.list.filter(okAt).length}/{x.list.length}</span>
           </button>
         ))}
       </div>
       {/* 목록 의미를 지키려고 탭 패널은 목록을 감싼다(접근성 검토 2026-12-09, WCAG 1.3.1) */}
-      <div id="part-panel" role="tabpanel" aria-labelledby={`part-${tab}`}>
-      <ul className={css.phrases}>
-        {ps.map((p) => {
-          const on = p.text === current;
-          return (
-            <li key={p.text}>
-              <button type="button" className={css.phrase} aria-pressed={on} onClick={() => onPick(p)}>
-                <span className={css.phraseText}><Highlight p={p} /></span>
-                <span className={css.phraseMark} aria-hidden><Play size={16} weight={on ? 'fill' : 'bold'} /></span>
-                <span className="visually-hidden">, 얼굴로 보기</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <div id="part-panel" role="tabpanel" aria-labelledby={`part-${tab}`} className={css.donePart} data-tone={TILE[tab % TILE.length]}>
+        <ul className={css.phrases}>
+          {part.list.map((p) => {
+            const i = scene.phrases.indexOf(p);
+            const ok = okAt(p);
+            return (
+              <li key={p.text}>
+                <button type="button" className={css.phrase} aria-pressed={p.text === current} onClick={() => onSay(i)}>
+                  <span className={css.phraseText}><Highlight p={p} /></span>
+                  <span className={css.phraseMark} data-ok={ok || undefined} aria-label={ok ? '맞힘' : '다시 볼 말'}>
+                    {ok ? <Check size={15} weight="bold" /> : '↺'}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       </div>
-    </section>
+      <div className={css.panelFoot} data-two>
+        <Button variant="secondary" onClick={onRetry} icon={<ArrowClockwise size={18} weight="bold" aria-hidden />}>
+          {missed > 0 ? <>놓친 말 <span className="num">{missed}</span>개 다시</> : '처음부터 다시'}
+        </Button>
+        <Button onClick={onGo}><Go>되묻기로</Go></Button>
+      </div>
+    </>
   );
 }
 
-/* ── 되묻기: 한 번에 한 장면 ─────────────────────────────── */
+/* ── ② 되묻기: 한 번에 한 장면 ─────────────────────────────── */
 
+/** 들린 말: 놓친 곳은 밑줄과 물음표(켜고 끄는 단추처럼 보이던 알약 대신) */
 function HeardLine({ s }: { s: RepairScenario }) {
   const got = s.heard.filter(Boolean).join('').length;
   const gaps = s.heard.filter((x) => x === null).length || 1;
@@ -262,13 +446,13 @@ function HeardLine({ s }: { s: RepairScenario }) {
       {/* 화면 읽기는 빈칸을 '못 들음'으로 읽는다(p의 aria-label은 읽히지 않는다, WCAG 1.3.1) */}
       <span className="visually-hidden">들린 말: {s.heard.map((h) => h ?? '(못 들음)').join(' ')}</span>
       {s.heard.map((h, i) => h === null
-        ? <span key={i} className={css.gap} style={{ width: `${gapLen * 0.95}em` }} aria-hidden />
+        ? <span key={i} className={css.gap} style={{ minWidth: `${gapLen * 0.8}em` }} aria-hidden>?</span>
         : <span key={i} aria-hidden>{h}</span>)}
     </p>
   );
 }
 
-function Scenario({ s, pick, onPick, onSay }: { s: RepairScenario; pick: number | null; onPick: (i: number) => void; onSay: (l: Line) => void }) {
+function Scenario({ s, pick, onPick, onSay }: { s: RepairScenario; pick: number | null; onPick: (i: number) => void; onSay: () => void }) {
   const reduce = useCalm();
   const answered = pick !== null;
   const ok = pick === s.best;
@@ -277,7 +461,7 @@ function Scenario({ s, pick, onPick, onSay }: { s: RepairScenario; pick: number 
   return (
     <div className={css.scn}>
       <div className={css.ear}>
-        <span className={css.place}>{s.place}에서 들린 말</span>
+        <span className={css.place}>{s.place}</span>
         <HeardLine s={s} />
       </div>
       <fieldset className={css.options} data-answered={answered || undefined}>
@@ -286,7 +470,8 @@ function Scenario({ s, pick, onPick, onSay }: { s: RepairScenario; pick: number 
           const state = !answered ? undefined : i === s.best ? 'best' : i === pick ? 'picked' : 'rest';
           return (
             <motion.button
-              key={o.text} type="button" className={css.option} data-state={state} onClick={() => { if (answered) return; onPick(i); window.setTimeout(() => why.current?.focus(), 80); }}
+              key={o.text} type="button" className={css.option} data-state={state}
+              onClick={() => { if (answered) return; onPick(i); window.setTimeout(() => why.current?.focus(), 80); }}
               aria-disabled={answered || undefined}
               whileTap={reduce || answered ? undefined : { scale: 0.985 }} transition={{ type: 'spring', stiffness: 520, damping: 38 }}
               aria-pressed={pick === i}
@@ -306,9 +491,8 @@ function Scenario({ s, pick, onPick, onSay }: { s: RepairScenario; pick: number 
             initial={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} transition={{ duration: 0.34, ease: EASE }}
           >
             <div className={css.whyInner} role="status" ref={why} tabIndex={-1}>
-              <b>{ok ? '좋아요. 가장 짧게 풀리는 되묻기예요.' : '이것도 괜찮아요. 더 짧게 풀리는 방법이 있어요.'}</b>
-              <p>{s.why}</p>
-              <button type="button" className={css.said} onClick={() => onSay({ text: s.said })}>
+              <p className={css.whyText} data-ok={ok || undefined}>{ok ? '가장 짧게 풀리는 되묻기예요. ' : '더 짧게 풀리는 방법이 있어요. '}{s.why}</p>
+              <button type="button" className={css.said} onClick={onSay}>
                 <span>실제로 한 말 <b>“{s.said}”</b></span>
                 <span className={css.saidGo}><Play size={16} weight="fill" aria-hidden />입모양 보기</span>
               </button>
@@ -320,29 +504,27 @@ function Scenario({ s, pick, onPick, onSay }: { s: RepairScenario; pick: number 
   );
 }
 
-/** The scene that calls a patient by name calls the learner by their own 호칭 (or a neutral ○○○), never a stranger. */
+/** 이름을 부르는 장면은 학습자의 호칭(없으면 ○○○)으로 부른다. 모르는 사람 이름을 쓰지 않는다 */
 const SCENE_NAME = '김지은';
 function personal(s: RepairScenario, name: string): RepairScenario {
   const f = (t: string) => t.replaceAll(SCENE_NAME, name);
   return { ...s, said: f(s.said), heard: s.heard.map((h) => (h === null ? null : f(h))), why: f(s.why), options: s.options.map((o) => ({ ...o, text: f(o.text) })) };
 }
 
-function RepairQuiz({ onSay }: { onSay: (l: Line) => void }) {
+function RepairStep({ scenarios, picks, at, setAt, onPick, onReset, onSay, onGo }: {
+  scenarios: RepairScenario[]; picks: (number | null)[]; at: number; setAt: (i: number) => void;
+  onPick: (k: number) => void; onReset: () => void; onSay: () => void; onGo: () => void;
+}) {
   const calm = useCalm();
-  const label = useProfile((p) => p.label);
-  const name = label?.trim() || '○○○';
-  const scenarios = useMemo(() => HOSPITAL.scenarios.map((s) => personal(s, name)), [name]);
-  const [picks, setPicks] = useState<(number | null)[]>(() => HOSPITAL.scenarios.map(() => null));
-  const [at, setAt] = useState(0);
   const done = picks.filter((p) => p !== null).length;
   const best = picks.filter((p, i) => p === scenarios[i]!.best).length;
   const s = scenarios[at]!;
   const last = at === scenarios.length - 1;
   const answered = picks[at] !== null;
   return (
-    <section className={css.block} aria-labelledby="quiz-h">
-      <div className={css.blockHead}>
-        <h2 id="quiz-h">못 들었을 때 되묻기</h2>
+    <>
+      <div className={css.panelHead} data-row>
+        <h2 id="step-h">못 들었을 때 되묻기</h2>
         <span className={css.count}>
           {done < picks.length ? <>답함 <b className="num">{done}</b>/{picks.length}</> : <>가장 짧은 되묻기 <b className="num">{best}</b>/{picks.length}</>}
         </span>
@@ -372,108 +554,257 @@ function RepairQuiz({ onSay }: { onSay: (l: Line) => void }) {
           exit={calm ? { opacity: 0 } : { opacity: 0, x: -24 }}
           transition={{ duration: 0.24, ease: EASE }}
         >
-          <Scenario s={s} pick={picks[at] ?? null} onPick={(k) => setPicks(picks.map((p, j) => (j === at ? k : p)))} onSay={onSay} />
+          <Scenario s={s} pick={picks[at] ?? null} onPick={onPick} onSay={onSay} />
         </motion.div>
       </AnimatePresence>
-      {answered && (
-        <div className={css.quizNav}>
-          {!last ? (
-            <button type="button" className={css.next} onClick={() => setAt(at + 1)}>
-              다음 장면<ArrowRight size={18} weight="bold" aria-hidden />
-            </button>
-          ) : done < picks.length ? (
-            <button type="button" className={css.next} onClick={() => setAt(picks.findIndex((p) => p === null))}>
-              남은 장면<ArrowRight size={18} weight="bold" aria-hidden />
-            </button>
-          ) : (
-            <button
-              type="button"
-              className={css.next}
-              onClick={() => {
-                setPicks(picks.map(() => null));
-                setAt(0);
-              }}
-            >
-              <ArrowClockwise size={18} weight="bold" aria-hidden />처음부터
-            </button>
-          )}
-        </div>
-      )}
-    </section>
+      <div className={css.panelFoot} data-two={done === picks.length || undefined}>
+        {done === picks.length ? (
+          <>
+            <Button variant="secondary" onClick={onReset} icon={<ArrowClockwise size={18} weight="bold" aria-hidden />}>처음부터</Button>
+            <Button onClick={onGo}><Go>카드 담기로</Go></Button>
+          </>
+        ) : answered ? (
+          <Button block onClick={() => setAt(last ? picks.findIndex((p) => p === null) : at + 1)}><Go>{last ? '남은 장면' : '다음 장면'}</Go></Button>
+        ) : null}
+      </div>
+    </>
   );
 }
 
-/* ── 같이 쓰면 좋은 카드: 카드 한 장 = 누르는 칸 하나 ─────────── */
+/* ── ③ 카드 담기 ───────────────────────────────────────────── */
 
-/** 이미 내 카드면 누르면 크게 보여 주고, 아니면 누르면 카드로 남긴다. 칸 전체를 누른다 */
-function HelpCards() {
+/** 이미 내 카드면 '크게 보기'(보여 주기 화면), 아니면 '담기'(누르면 바로 내 카드). 칸 전체를 누른다 */
+function CardsStep({ scene }: { scene: Scene }) {
+  const calm = useCalm();
   const mine = useCards((s) => s.cards);
   const find = (text: string) => mine.find((c) => c.text.trim() === text.trim());
-  const have = HOSPITAL.cards.filter((t) => find(t)).length;
+  const left = scene.cards.filter((t) => !find(t));
+  const [said, setSaid] = useState('');
+  const save = (text: string) => cardActions.save({ text, note: null, situation: scene.situation, pinned: false });
+  const add = (text: string) => {
+    if (find(text)) return;
+    save(text);
+    setSaid(`‘${text}’를 내 카드에 담았어요.`);
+  };
+  const addAll = () => {
+    left.forEach(save);
+    setSaid(`카드 ${left.length}장을 내 카드에 담았어요.`);
+  };
   return (
-    <section className={css.block} aria-labelledby="cards-h">
-      <div className={css.blockHead}>
-        <h2 id="cards-h">같이 쓰면 좋은 카드</h2>
-        <span className={css.count}>내 카드 <b className="num">{have}</b>/{HOSPITAL.cards.length}</span>
+    <>
+      <div className={css.panelHead}>
+        <h2 id="step-h">같이 쓰면 좋은 카드</h2>
       </div>
-      <ul className={css.cards}>
-        {HOSPITAL.cards.map((text) => {
+      <ul className={css.cards} aria-label="같이 쓰면 좋은 카드">
+        {scene.cards.map((text) => {
           const card = find(text);
           return (
             <li key={text}>
-              <Link
-                to={card ? `/cards/show/${card.id}?deck=${card.situation}` : `/cards/new?situation=hospital&text=${encodeURIComponent(text)}`}
-                className={css.card} data-mine={card ? true : undefined} viewTransition
-              >
-                <span className={css.cardText}>{text}</span>
-                <span className={css.cardDo} aria-hidden>
-                  {card ? <CornersOut size={20} weight="bold" /> : <Plus size={20} weight="bold" />}
-                </span>
-                <span className="visually-hidden">{card ? ', 크게 보여 주기' : ', 카드로 남기기'}</span>
-              </Link>
+              {card ? (
+                <Link to={`/cards/show/${card.id}?deck=${card.situation}`} className={css.card} data-mine viewTransition>
+                  <span className={css.cardText}>{text}</span>
+                  <motion.span className={css.cardDo} initial={calm ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: EASE }}>크게 보기</motion.span>
+                </Link>
+              ) : (
+                <button type="button" className={css.card} onClick={() => add(text)}>
+                  <span className={css.cardText}>{text}</span>
+                  <span className={css.cardDo}>담기</span>
+                </button>
+              )}
             </li>
           );
         })}
       </ul>
+      <p className="visually-hidden" role="status">{said}</p>
+      <div className={css.panelFoot} data-two={left.length > 0 || undefined}>
+        {left.length > 0 ? (
+          <>
+            <ButtonLink variant="secondary" to={BACK.to} viewTransition>마치기</ButtonLink>
+            <Button onClick={addAll}>남은 카드 <span className="num">{left.length}</span>장 담기</Button>
+          </>
+        ) : (
+          <ButtonLink block to={BACK.to} viewTransition icon={<Check size={20} weight="bold" aria-hidden />}>마치기</ButtonLink>
+        )}
+      </div>
+    </>
+  );
+}
+
+/** ③에서 얼굴 대신: 이 수업에서 한 것(실제 숫자) */
+function Tally({ scene, right, best, have }: { scene: Scene; right: number; best: number; have: number }) {
+  const rows = [
+    { tone: 'sky', n: right, of: scene.phrases.length, name: '입으로 맞힌 말' },
+    { tone: 'mint', n: best, of: scene.scenarios.length, name: '가장 짧은 되묻기' },
+    { tone: 'peach', n: have, of: scene.cards.length, name: '내 카드' },
+  ];
+  return (
+    <section className={css.tally} aria-label="이 수업에서 한 것">
+      {rows.map((r) => (
+        <div key={r.name} className={css.tallyTile} data-tone={r.tone}>
+          <span className={css.tallyN}><b className="num">{r.n}</b><span className="num">/{r.of}</span></span>
+          <b className={css.tallyName}>{r.name}</b>
+        </div>
+      ))}
     </section>
   );
 }
 
-/* ── hospital pack ─────────────────────────────────────── */
+/* ── 수업 ─────────────────────────────────────────────────── */
+
+type Kept = { listen: Listen; picks: (number | null)[]; repairAt: number };
+/** 카드를 크게 보고 돌아와도 하던 곳이 남도록(이 탭에서만, 저장하지 않음) */
+const kept = new Map<string, Kept>();
 
 /**
- * 병원(결정 0020): 맨 위에 실시간 3D 얼굴 무대(PC는 왼쪽에 붙어 다님). 자주 듣는 말은 접수·진료·수납 세 칸으로 넘겨 보고,
- * 문장을 누르면 얼굴이 그 문장을 말한다. 되묻기는 한 번에 한 장면, 답한 뒤 '실제로 한 말'도 얼굴로 본다. 카드는 칸 전체를 누른다.
+ * 상황 대화 수업(결정 0020, 고치기 3차). 머리의 단계 줄 '① 들을 말 → ② 되묻기 → ③ 카드 담기'에서 지금 단계 하나만
+ * 펼치고, 꽉 찬 주 단추는 그 단계의 다음 일 하나다. PC는 왼쪽 실시간 3D 얼굴(따라 다님), 오른쪽 지금 단계.
  */
-function Hospital() {
-  const reduce = useCalm();
-  useEffect(() => markOpened('talk:hospital'), []);
-  const [line, setLine] = useState<Line>(() => HOSPITAL.phrases[0]!);
+function Lesson({ scene }: { scene: Scene }) {
+  const calm = useCalm();
+  const [params, setParams] = useSearchParams();
+  const step = stepOf(params.get('step'));
+  const label = useProfile((p) => p.label);
+  const name = label?.trim() || '○○○';
+  const scenarios = useMemo(() => scene.scenarios.map((s) => personal(s, name)), [scene, name]);
+  const [st, setSt] = useState<Kept>(() => kept.get(scene.id) ?? {
+    listen: { started: false, at: 0, answers: scene.phrases.map(() => null) },
+    picks: scene.scenarios.map(() => null),
+    repairAt: 0,
+  });
+  useEffect(() => { kept.set(scene.id, st); }, [scene.id, st]);
+  const cards = useCards((s) => s.cards);
+  const have = scene.cards.filter((t) => cards.some((c) => c.text.trim() === t.trim())).length;
+
+  const L = st.listen;
+  const n = scene.phrases.length;
+  const listenDone = L.answers.every((a) => a !== null);
+  const repairDone = st.picks.every((p) => p !== null);
+  const right = L.answers.filter((a, i) => a === scene.phrases[i]!.key).length;
+  const best = st.picks.filter((p, i) => p === scenarios[i]!.best).length;
+  const view = !L.started ? 'intro' : L.at >= n ? 'done' : 'quiz';
+  // 해 본 수업은 실제로 한 단계를 마쳤을 때만 센다(학습과학 검토: 열어 보기만 해도 세지 않는다)
+  useEffect(() => {
+    if (listenDone || repairDone) markOpened(`talk:${scene.id}`);
+  }, [listenDone, repairDone, scene.id]);
+
+  // 얼굴이 말할 줄
+  const [review, setReview] = useState(0);
   const [cue, setCue] = useState(0);
+  const replay = () => setCue((c) => c + 1);
+  const s = scenarios[st.repairAt]!;
+  const line: Line =
+    step === 'repair' ? { text: s.said }
+      : view === 'done' ? scene.phrases[review]!
+        : scene.phrases[Math.min(L.at, n - 1)]!;
+  const hide = step === 'repair' ? st.picks[st.repairAt] === null : view !== 'done' && L.answers[Math.min(L.at, n - 1)] === null;
+
   const stage = useRef<HTMLElement>(null);
-  const say = (l: Line) => {
-    setLine(l);
-    setCue((n) => n + 1);
+  const showFace = () => {
     // 얼굴이 화면 밖이면(휴대폰에서 아래 줄을 누를 때) 얼굴이 보이게 올린다
     const r = stage.current?.getBoundingClientRect();
     if (r && (r.top < -r.height * 0.4 || r.top > window.innerHeight - r.height * 0.5)) {
-      stage.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      stage.current?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
     }
   };
+
+  const setListen = (f: (l: Listen) => Listen) => setSt((x) => ({ ...x, listen: f(x.listen) }));
+  const order = STEPS.map((x) => x.id);
+  const [dir, setDir] = useState(1);
+  const go = (to: StepId) => {
+    if (to === step) return;
+    setDir(order.indexOf(to) > order.indexOf(step) ? 1 : -1);
+    setParams(to === 'listen' ? {} : { step: to }, { replace: true, preventScrollReset: true });
+    // 새 단계는 맨 위(단계 줄)부터 보인다
+    window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+  };
+
+  const firstOpen = (answers: Answer[], from = 0) => {
+    const i = answers.findIndex((a, k) => k >= from && a === null);
+    return i >= 0 ? i : answers.findIndex((a) => a === null);
+  };
+
+  let panel;
+  if (step === 'listen') {
+    panel =
+      view === 'intro' ? (
+        <ListenIntro scene={scene} onStart={() => { setListen((l) => ({ ...l, started: true, at: Math.max(0, firstOpen(l.answers)) })); replay(); }} />
+      ) : view === 'quiz' ? (
+        <ListenQuiz
+          scene={scene}
+          st={L}
+          onPick={(a) => { setListen((l) => ({ ...l, answers: l.answers.map((x, i) => (i === l.at ? a : x)) })); replay(); }}
+          onReplay={replay}
+          onNext={() => {
+            const next = firstOpen(L.answers, L.at + 1);
+            setListen((l) => ({ ...l, at: next < 0 ? n : next }));
+            if (next >= 0) replay();
+            else setReview(0);
+          }}
+        />
+      ) : (
+        <ListenDone
+          scene={scene}
+          st={L}
+          current={line.text}
+          onSay={(i) => { setReview(i); replay(); showFace(); }}
+          onRetry={() => {
+            const answers = L.answers.map((a, i) => (right === n || a !== scene.phrases[i]!.key ? null : a));
+            setListen(() => ({ started: true, at: Math.max(0, answers.findIndex((a) => a === null)), answers }));
+            replay();
+          }}
+          onGo={() => go('repair')}
+        />
+      );
+  } else if (step === 'repair') {
+    panel = (
+      <RepairStep
+        scenarios={scenarios}
+        picks={st.picks}
+        at={st.repairAt}
+        setAt={(i) => setSt((x) => ({ ...x, repairAt: i }))}
+        onPick={(k) => setSt((x) => ({ ...x, picks: x.picks.map((p, j) => (j === x.repairAt ? k : p)) }))}
+        onReset={() => setSt((x) => ({ ...x, picks: x.picks.map(() => null), repairAt: 0 }))}
+        onSay={() => { replay(); showFace(); }}
+        onGo={() => go('cards')}
+      />
+    );
+  } else {
+    panel = <CardsStep scene={scene} />;
+  }
+
+  const slide = calm
+    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.16 } }
+    : { initial: { opacity: 0, x: 28 * dir }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -28 * dir }, transition: { duration: 0.26, ease: EASE } };
+
   return (
     <div className={sub.page}>
       <div className={css.inner}>
-        <SubHead back={{ to: '/practice?track=talk', label: '상황 대화' }} title="병원" />
-        <div className={css.grid}>
-          <motion.div className={css.left} {...enter(1, reduce)}>
-            <FaceStage line={line} cue={cue} stageRef={stage} />
+        <SubHead
+          back={BACK}
+          title={scene.title}
+          aside={<StepBar step={step} done={{ listen: listenDone, repair: repairDone, cards: have === scene.cards.length }} onGo={go} />}
+        />
+        <div className={css.grid} data-step={step}>
+          <motion.div className={css.left} {...enter(1, calm)}>
+            <AnimatePresence mode="wait" initial={false}>
+              {step === 'cards' ? (
+                <motion.div key="tally" {...slide}>
+                  <Tally scene={scene} right={right} best={best} have={have} />
+                </motion.div>
+              ) : (
+                <motion.div key="face" {...slide}>
+                  <FaceStage line={line} cue={cue} hide={hide} stageRef={stage} />
+                </motion.div>
+              )}
+            </AnimatePresence>
           </motion.div>
-          <motion.div className={css.side} {...enter(2, reduce)}>
-            <Phrases current={line.text} onPick={say} />
-            <RepairQuiz onSay={say} />
-            <HelpCards />
-            <p className={css.later}>소리로 듣기는 녹음이 끝나면 대기실 소음과 함께 열려요.</p>
-          </motion.div>
+          <motion.section className={css.panel} aria-labelledby="step-h" {...enter(2, calm)}>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={step === 'listen' ? `listen-${view}` : step} className={css.panelBody} {...slide}>
+                {panel}
+              </motion.div>
+            </AnimatePresence>
+          </motion.section>
         </div>
       </div>
     </div>
@@ -482,6 +813,7 @@ function Hospital() {
 
 export function Situations() {
   const { pack } = useParams();
-  if (pack === 'hospital') return <Hospital />;
+  const scene = sceneById(pack);
+  if (scene) return <Lesson key={scene.id} scene={scene} />;
   return <PackIndex />;
 }

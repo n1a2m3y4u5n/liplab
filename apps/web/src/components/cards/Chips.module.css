@@ -5,17 +5,17 @@
 .chip {
   position: relative; display: inline-flex; align-items: center; gap: 6px;
   min-height: 44px; padding: 0 var(--s-4); border-radius: var(--r-pill);
-  background: var(--paper-2); color: var(--ink-2); cursor: pointer;
+  background: var(--surface); color: var(--ink); cursor: pointer; box-shadow: inset 0 0 0 1.5px var(--line-field); /* 안 고른 알약 경계 3:1 이상 */
   font-size: var(--t-sub); font-weight: var(--fw-semibold); letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
   transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
 }
 .chip:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
-.chip[data-on] { background: var(--action); color: var(--on-action); }
+.chip[data-on] { background: var(--action); color: var(--on-action); box-shadow: none; }
 .chip[data-off] { opacity: 0.45; cursor: default; }
-@media (hover: hover) { .chip:not([data-on]):not([data-off]):hover { background: var(--paper-3); color: var(--ink); } }
-.count { font-size: var(--t-small); font-weight: var(--fw-medium); color: var(--ink-3); }
-.chip[data-on] .count { color: rgb(255 255 255 / 0.82); }
+@media (hover: hover) { .chip:not([data-on]):not([data-off]):hover { background: var(--paper-2); box-shadow: inset 0 0 0 1.5px var(--ink-2); } }
+.count { font-size: var(--t-small); font-weight: var(--fw-semibold); color: var(--ink-2); }
+.chip[data-on] .count { color: #ffffff; } /* 보라 바탕 위 4.5:1 이상(3.99:1이던 것) */
 
 :global(:root[data-contrast='high']) .chip { box-shadow: inset 0 0 0 2px var(--ink); }
 :global(:root[data-contrast='high']) .chip[data-on] { box-shadow: inset 0 0 0 3px var(--ink); }

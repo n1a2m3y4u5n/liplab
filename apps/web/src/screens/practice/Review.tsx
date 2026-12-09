@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { m as motion } from 'motion/react';
-import { CaretDown, Play } from '@phosphor-icons/react';
+import { ArrowRight, CaretDown } from '@phosphor-icons/react';
 import { State, retrievability, type Card } from '@liplab/engine';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { IntervalTrack, TRACK_FROM, TRACK_TO } from '../../components/charts/Review';
@@ -10,7 +10,7 @@ import { PairPlay } from '../../components/practice/PairPlay';
 import { SubHead } from '../../components/practice/SubHead';
 import { Row, Rows } from '../../components/ui/Row';
 import { PHONEMES, bandOf } from '../../data/phonemes';
-import { addDays, aheadLabel, daysBetween, fmtDot, fmtWd, startOfDay } from '../../lib/dates';
+import { addDays, aheadLabel, daysBetween, fmtDay, fmtWd, startOfDay } from '../../lib/dates';
 import { josa, ro } from '../../lib/josa';
 import { todayPlan } from '../../session/plan';
 import { reviewCards, type PairCard } from '../../session/review';
@@ -124,45 +124,67 @@ function Stage({ counts, today, total }: { counts: number[]; today: Date; total:
   );
 }
 
-/** the one way on: today's practice (the review is mixed into it), or the starting point first */
+/** the one way on: today's practice (the review is mixed into it), or the starting point first. '〈수업 이름〉 시작 →'(오늘·학습과 같은 꼴) */
 function Start({ onboarded, label }: { onboarded: boolean; label: string }) {
   return onboarded
-    ? <Link to="/session/today" className={sub.go} viewTransition><Play size={18} weight="fill" aria-hidden />{label}</Link>
-    : <Link to="/welcome" className={sub.go}>내 시작점 3분 만들기</Link>;
+    ? <Link to="/session/today" className={sub.go} viewTransition>{label}<ArrowRight size={20} weight="bold" aria-hidden /></Link>
+    : <Link to="/welcome" className={sub.go}>내 시작점 3분 만들기<ArrowRight size={20} weight="bold" aria-hidden /></Link>;
 }
 
-/** what was heard as what, with the right particles: "12.02에 ‘콩’을 ‘공’으로 들었어요" */
+/** what was heard as what, with the right particles: "12월 2일에 ‘콩’을 ‘공’으로 들었어요" (읽기 프로그램용. 눈에는 큰 짝과 날짜 칩) */
 const missLine = (c: PairCard) => {
   const { answer, picked, at } = c.lastMiss;
-  return `${fmtDot(new Date(at))}에 ‘${answer}’${josa(answer, '을', '를')} ‘${picked}’${ro(picked)} 들었어요`;
+  return `${fmtDay(new Date(at))}에 ‘${answer}’${josa(answer, '을', '를')} ‘${picked}’${ro(picked)} 들었어요, 첫 시도에서 ${c.lapses}번 바꿔 들었어요`;
 };
 
-/** 오늘 다시 볼 짝 하나: 색 면에 짝을 크게, 그 아래 한 줄(언제 무엇으로 들었는지), 모서리에 짝 듣기 */
+/**
+ * 오늘 다시 볼 짝 하나: 색 면에 짝을 크게(밑줄 = 짝을 가르는 소리의 높낮이 색), 아래에 날짜 칩과 짝 듣기.
+ * 무엇을 무엇으로 들었는지는 큰 짝이 말하므로 회색 설명 줄은 두지 않는다(전문가 2차 채점 2026-12-09).
+ */
 function PairTile({ c }: { c: PairCard }) {
   const [a, b] = c.pair;
   return (
     <li className={css.tile} style={{ ['--c' as string]: pairColor(c.pair) }}>
       <span className={css.tileBig}>
         <span aria-hidden>{a}<i>⇄</i>{b}</span>
-        <span className="visually-hidden">{a} / {b}</span>
+        <span className="visually-hidden">{a} / {b}, {missLine(c)}</span>
       </span>
       <span className={css.tileFoot}>
-        <span className={css.tileLine}>{missLine(c)}<span className="visually-hidden">{`, 첫 시도에서 ${c.lapses}번 바꿔 들었어요`}</span></span>
+        <span className={css.tileDate} aria-hidden>{fmtDay(new Date(c.lastMiss.at))}</span>
         <PairPlay sounds={[a, b]} round />
       </span>
     </li>
   );
 }
 
-/** 일주일 안, 그 뒤: 한 줄씩(짝 + 같은 크기 설명, 오른쪽에 다시 나오는 날) */
+/** 일주일 안, 그 뒤: 한 줄씩(짝 이름 + 오른쪽에 다시 나오는 날) */
 function PairRow({ c }: { c: PairCard }) {
   return (
     <Row
-      title={<span className={css.rowPair} style={{ ['--c' as string]: pairColor(c.pair) }}>{c.pair[0]} / {c.pair[1]}</span>}
-      description={<>{missLine(c)}<span className="visually-hidden">{`, 첫 시도에서 ${c.lapses}번 바꿔 들었어요`}</span></>}
-      value={<span className="num">{fmtDot(new Date(c.card.due))}</span>}
+      title={<><span className={css.rowPair} style={{ ['--c' as string]: pairColor(c.pair) }}>{c.pair[0]} / {c.pair[1]}</span><span className="visually-hidden">, {missLine(c)}</span></>}
+      value={`${fmtDay(new Date(c.card.due))}에 다시`}
       inline
     />
+  );
+}
+
+/** 다시 들을 짝(일주일 안, 그 뒤): 왼쪽 시작 단추 아래에서 두 칸의 끝선을 맞춘다 */
+function Later({ groups, titled, lead }: { groups: { id: string; title: string; cards: PairCard[] }[]; titled: string; lead: boolean }) {
+  if (!groups.length) return null;
+  // 넓이에 따라 칸을 옮겨 다시 붙으므로 따로 등장 움직임을 두지 않는다(옮길 때 깜박이지 않게)
+  return (
+    <section className={css.later} data-lead={lead || undefined} aria-labelledby="list-h">
+      <div className={sub.sideHead}>
+        <h2 id="list-h">{titled}</h2>
+        <span><span className="num">{groups.reduce((n, g) => n + g.cards.length, 0)}</span>개</span>
+      </div>
+      {groups.map((g) => (
+        <div key={g.id} className={css.group}>
+          <h3 className={css.groupH}>{g.title} <span className="num">{g.cards.length}개</span></h3>
+          <Rows framed={false} label={`${g.title} 다시 나올 짝`}>{g.cards.map((c) => <PairRow key={c.key} c={c} />)}</Rows>
+        </div>
+      ))}
+    </section>
   );
 }
 
@@ -249,10 +271,14 @@ export function Review() {
   const empty = d.cards.length === 0;
   const todayCards = d.groups.find((g) => g.id === 'today')?.cards ?? [];
   const laterGroups = d.groups.filter((g) => g.id !== 'today');
+  // 두 칸(넓은 틀 860 이상)일 때만 다시 들을 짝을 왼쪽 시작 단추 아래로. 한 칸이면 오늘 짝 다음(읽는 차례 그대로)
+  const [wideRef, wideW] = useWidth<HTMLDivElement>(0, 0);
+  const two = wideW >= 860;
+  const later = <Later groups={laterGroups} lead={two} titled={todayCards.length ? '다음에 다시 들을 짝' : '다시 들을 짝'} />;
 
   return (
     <div className={sub.page}>
-      <div className={sub.wide}>
+      <div ref={wideRef} className={sub.wide}>
         <SubHead back={{ to: '/practice', label: '학습' }} title="복습" lead="헷갈린 짝을 잊어 갈 때쯤 다시 들려줘요." />
         <div className={sub.split}>
           {/* 왼쪽: 앞으로 2주 무대 → 결과 한 문장 → 오늘 연습에 섞이는 만큼 → 시작 단추 하나 */}
@@ -261,20 +287,22 @@ export function Review() {
             {empty ? (
               <>
                 <h2 id="due-h" className={sub.big}>아직 복습할 짝이 없어요</h2>
-                <p className={sub.say}>‘사’를 ‘자’로 바꿔 들으면 그 짝이 복습 카드가 되고, 잊어 갈 때쯤 오늘 연습에 섞여 나와요.</p>
-                <Start onboarded={profile.onboarded} label={d.first.listening ? `첫 연습 ${d.first.minutes}분 시작` : `듣기 연습 ${d.first.minutes}분 해 보기`} />
+                <p className={sub.say}>바꿔 들은 짝이 여기에 모여요</p>
+                <Start onboarded={profile.onboarded} label={`${d.first.step.title} 시작`} />
               </>
             ) : (
               <>
                 <h2 id="due-h" className={sub.big}>{dueSentence(d.counts, d.next, d.now)}</h2>
                 <p className={sub.say}>
                   {d.due.length
-                    ? <>오늘 연습 <b className="num">{d.plan.items}</b>문항 중 <b className="num">{d.plan.counts.review}</b>문항으로 섞여 나와요. 남은 짝은 다음 연습으로 넘어가요.</>
-                    : <>오늘 복습할 짝은 없어요. 오늘 연습은 새 소리로 채워요.</>}
+                    ? <>오늘 연습 <b className="num">{d.plan.items}</b>문제 중 <b className="num">{d.plan.counts.review}</b>문제로 섞여요</>
+                    : <>오늘은 새 소리로 연습해요</>}
                 </p>
-                <Start onboarded={profile.onboarded} label={`오늘 연습 ${d.plan.minutes}분 시작`} />
+                <Start onboarded={profile.onboarded} label={`${d.plan.step.title} 시작`} />
               </>
             )}
+            {/* PC: 다시 들을 짝을 시작 단추 아래에(빈자리 없이, 두 칸 끝선을 맞춘다). 휴대폰은 오른쪽 칸 차례(오늘 짝 다음) */}
+            {!empty && two && later}
           </motion.section>
 
           {/* 오른쪽: 오늘 다시 볼 짝(크게) → 일주일 안, 그 뒤(한 줄씩) → 왜 이 날짜인지 */}
@@ -295,20 +323,7 @@ export function Review() {
                     <ul className={css.tiles}>{todayCards.map((c) => <PairTile key={c.key} c={c} />)}</ul>
                   </motion.section>
                 )}
-                {laterGroups.length > 0 && (
-                  <motion.section aria-labelledby="list-h" {...enter(3, reduce)}>
-                    <div className={sub.sideHead}>
-                      <h2 id="list-h">{todayCards.length ? '다음에 다시 들을 짝' : '다시 들을 짝'}</h2>
-                      <span><span className="num">{laterGroups.reduce((n, g) => n + g.cards.length, 0)}</span>개</span>
-                    </div>
-                    {laterGroups.map((g) => (
-                      <div key={g.id} className={css.group}>
-                        <h3 className={css.groupH}>{g.title} <span className="num">{g.cards.length}개</span></h3>
-                        <Rows framed={false} label={`${g.title} 다시 나올 짝`}>{g.cards.map((c) => <PairRow key={c.key} c={c} />)}</Rows>
-                      </div>
-                    ))}
-                  </motion.section>
-                )}
+                {!two && later}
                 <Details cards={d.cards} now={d.now} meanR={d.meanR} />
               </>
             )}

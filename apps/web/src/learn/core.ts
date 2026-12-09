@@ -163,22 +163,30 @@ export function speakTrack(opened: Record<string, number>): TrackView {
 
 /* ── 상황 대화: 장소별 ─────────────────────────────────────────── */
 
+/** 열린 상황 대화 수업 하나(screens/practice/scenes.ts). '해 봤어요'는 들을 말이나 되묻기를 끝까지 했을 때 */
+const talkItem = (opened: Record<string, number>, id: string, title: string, detail: string): Item => {
+  const done = !!opened[`talk:${id}`];
+  return { key: `talk:${id}`, title, detail, to: `/practice/situations/${id}`, state: done ? 'done' : 'new', stateText: done ? '해 봤어요' : '처음', counts: true };
+};
+
 export function talkTrack(opened: Record<string, number>): TrackView {
-  const done = !!opened['talk:hospital'];
-  const hospital: Item = {
-    key: 'talk:hospital', title: '병원', detail: '접수부터 수납까지 듣게 될 말, 못 들었을 때 되묻기', to: '/practice/situations/hospital',
-    state: done ? 'done' : 'new', stateText: done ? '해 봤어요' : '처음', counts: true,
-  };
+  const hospital = talkItem(opened, 'hospital', '병원', '접수부터 수납까지 듣게 될 말, 못 들었을 때 되묻기');
+  const bank = talkItem(opened, 'bank', '은행', '번호표부터 금액 확인까지 듣게 될 말, 되묻기');
+  // 단계 이름은 장소가 아니라 내용으로(인공와우 사용자 검토: '병원'이 한 화면에 네다섯 번 되풀이됐다)
   const levels = [
-    level(1, '병원', '가장 자주, 가장 중요하게 듣는 곳부터', [hospital]),
-    level(2, '생활 속 창구', '약국, 은행, 주민센터, 식당, 택시', [
+    level(1, '접수·진료·수납', '가장 자주, 가장 중요하게 듣는 곳부터', [hospital]),
+    level(2, '생활 속 창구', '은행 먼저, 약국과 주민센터는 곧', [
+      bank,
       soon('talk:pharmacy', '약국', '처방전, 복약 안내'),
-      soon('talk:bank', '은행', '번호표, 창구'),
       soon('talk:office', '주민센터', '민원 창구'),
     ]),
     level(3, '여러 사람과 전화', '회의, 전화 예약, 면접', [soon('talk:phone', '전화', '예약, 확인 전화'), soon('talk:meeting', '회의', '여러 사람, 화면')]),
   ];
-  return finish('talk', levels, 0, hospital);
+  // 지금 단계: 아직 해 보지 않은 수업이 있는 첫 단계. 다음 수업: 아직 해 보지 않은 첫 수업(다 했으면 병원)
+  const open = [hospital, bank];
+  const next = open.find((i) => i.state === 'new') ?? hospital;
+  const at = Math.max(0, levels.findIndex((l) => l.items.includes(next)));
+  return finish('talk', levels, at, next);
 }
 
 /* ── 오늘의 추천(가벼움): 오늘 화면의 큰 판 ───────────── */

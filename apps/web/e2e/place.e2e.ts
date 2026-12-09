@@ -44,16 +44,17 @@ test('자리 고르기: its own screen from the 대화 tool tile, the answer fir
   await expect(page).toHaveURL(/\/cards\/seat$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('자리 고르기');
 
-  // a seat can carry its name, so the answer says where
+  // a seat can carry its name, so the answer says where. 첫 자리('창가')가 미리 골라져 있고, 단추는 고른 자리 이름(2026-12-09)
+  await expect(page.getByRole('button', { name: '창가 자리 재기' })).toBeVisible();
   await page.getByText('안쪽', { exact: true }).click();
   await page.getByRole('button', { name: '안쪽 자리 재기' }).click();
   await expect(page.getByText('안쪽 자리를 쟀어요')).toBeVisible({ timeout: 10_000 });
-  await page.getByRole('button', { name: '자리 2 재기' }).click();
-  await expect(page.getByRole('button', { name: '자리 3 재기' })).toBeVisible({ timeout: 10_000 });
+  await page.getByRole('button', { name: '창가 자리 재기' }).click();
+  await expect(page.getByRole('button', { name: '문 옆 자리 재기' })).toBeVisible({ timeout: 10_000 });
   await expect(page.getByText('자리끼리 소음이 거의 같아요.')).toBeVisible();
 
-  // relative numbers wait behind '숫자로 보기'; an absolute level never appears
-  const relative = page.getByText(/\+\d+ dB/).first();
+  // relative numbers wait behind '숫자로 보기' (in words, no dB: 2026-12-09); an absolute level never appears
+  const relative = page.getByText(/귀에는 .+ 크기로 들려요/).first();
   await expect(relative).toBeHidden();
   await page.getByText('숫자로 보기').click();
   await expect(relative).toBeVisible();
@@ -115,27 +116,53 @@ test('상황 연습: one name, the open pack previewed with a real line, the res
   await expect(page.getByRole('tab', { name: /^상황 대화/ })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByText('성함이 어떻게 되세요?')).toBeVisible();
   const path = page.getByRole('region', { name: '단계', exact: true });
-  await expect(path.getByRole('button').filter({ hasText: '곧 열려요' })).toHaveCount(2);
+  // 고치기 3차: 둘째 단계 '생활 속 창구'에 은행이 열렸다. 곧 열려요는 셋째 단계 하나
+  await expect(path.getByRole('button').filter({ hasText: '곧 열려요' })).toHaveCount(1);
   await expect(page.getByText('준비 중', { exact: true })).toHaveCount(0);
   await path.getByRole('link', { name: /^병원/ }).click();
   await expect(page).toHaveURL(/\/practice\/situations\/hospital$/);
   await expect(page.locator('h1')).toHaveText('병원');
   await expect(page.getByRole('link', { name: '상황 대화', exact: true })).toHaveAttribute('href', '/practice?track=talk');
-  // the job starts on the first screen: what you will hear, then how to ask again
+  // 고치기 3차: 머리의 단계 줄 '① 들을 말 → ② 되묻기 → ③ 카드 담기'에서 지금 단계 하나만 펼친다
+  const steps = page.getByRole('navigation', { name: '수업 단계' });
+  await expect(steps.getByRole('button')).toHaveCount(3);
+  await expect(steps.getByRole('button', { name: /들을 말/ })).toHaveAttribute('aria-current', 'step');
   const first = await page.getByRole('heading', { level: 2 }).first().textContent();
-  expect(first).toBe('자주 듣는 말');
-  // 결정 0020: 맨 위 얼굴이 첫 말을 말하고, 접수·진료·수납 세 칸으로 넘겨 본다. 문장을 누르면 얼굴이 그 문장을 말한다
+  expect(first).toBe('접수부터 수납까지 14문장');
+  await expect(page.getByRole('group', { name: '빈칸을 어떻게 되물을까요?' })).toHaveCount(0);
+  // 입 보고 고른 뒤 글자 확인(언어재활사 검토): 고르기 전에는 얼굴이 소리 없이 말하고 글자는 가린다
   const face = page.getByRole('region', { name: '말하는 얼굴' });
+  await page.getByRole('button', { name: '들을 말 14개 시작' }).click();
+  await expect(face.getByRole('img', { name: '소리 없이 말하는 얼굴' })).toBeVisible();
+  await expect(page.getByText('성함이 어떻게 되세요?')).toHaveCount(0);
+  const choices = page.getByRole('group', { name: '어느 말이 들어 있었나요?' });
+  await expect(choices.getByRole('button')).toHaveCount(3);
+  await choices.getByRole('button', { name: '생년월일', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: '성함이 어떻게 되세요?' })).toBeVisible();
   await expect(face.getByRole('img', { name: '‘성함이 어떻게 되세요?’를 말하는 얼굴' })).toBeVisible();
-  const parts = page.getByRole('tablist', { name: '병원에서 말이 오가는 순서' });
-  await expect(parts.getByRole('tab')).toHaveCount(3);
-  await parts.getByRole('tab', { name: /^진료/ }).click();
-  const fever = page.getByRole('tabpanel').getByRole('button', { name: /열이 나세요/ });
-  await fever.click();
-  await expect(fever).toHaveAttribute('aria-pressed', 'true');
-  await expect(face.getByRole('img', { name: '‘열이 나세요?’를 말하는 얼굴' })).toBeVisible();
-  // 되묻기는 한 번에 한 장면
+  await page.getByRole('button', { name: '다음 말' }).click();
+  await expect(face.getByRole('img', { name: '소리 없이 말하는 얼굴' })).toBeVisible();
+  // 되묻기는 한 번에 한 장면, 빈칸은 화면 읽기에 '못 들음'으로 읽힌다
+  await steps.getByRole('button', { name: /되묻기/ }).click();
+  await expect(page).toHaveURL(/step=repair/);
   await expect(page.getByRole('group', { name: '빈칸을 어떻게 되물을까요?' })).toHaveCount(1);
-  // 카드는 칸 전체를 누른다: 내 카드면 크게 보여 주기, 아니면 카드로 남기기
-  await expect(page.getByRole('link', { name: /카드로 남기기|크게 보여 주기/ })).toHaveCount(6);
+  await expect(page.getByText(/들린 말: \(못 들음\) 반에 다시 오세요/)).toHaveCount(1);
+  // 카드는 아이콘 대신 글자 단추: 내 카드면 '크게 보기', 아니면 '담기'(누르면 바로 내 카드)
+  await steps.getByRole('button', { name: /카드 담기/ }).click();
+  const cards = page.getByRole('list', { name: '같이 쓰면 좋은 카드' });
+  await expect(cards.getByText(/^(크게 보기|담기)$/)).toHaveCount(6);
+  const before = await cards.getByText('크게 보기', { exact: true }).count();
+  await cards.getByRole('button', { name: /담기$/ }).first().click();
+  await expect(cards.getByText('크게 보기', { exact: true })).toHaveCount(before + 1);
+});
+
+// 고치기 3차: 둘째 장면 은행(장소 준비의 은행 들을 말에서 가져옴). 같은 세 단계로 연다
+test('상황 연습: 은행 수업도 들을 말 → 되묻기 → 카드 담기', async ({ page }) => {
+  await page.addInitScript(onboarded);
+  await page.goto('/practice/situations/bank');
+  await expect(page.locator('h1')).toHaveText('은행');
+  await expect(page.getByRole('navigation', { name: '수업 단계' }).getByRole('button')).toHaveCount(3);
+  await expect(page.getByRole('list', { name: '꼭 잡을 말' })).toContainText('번호표');
+  await page.goto('/practice/situations/bank?step=repair');
+  await expect(page.getByText(/들린 말: 237번 고객님, \(못 들음\) 창구로 오세요/)).toHaveCount(1);
 });

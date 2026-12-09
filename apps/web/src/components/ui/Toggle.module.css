@@ -14,15 +14,15 @@
 .icon { flex: none; display: grid; place-items: center; width: 28px; color: var(--ink-2); }
 .text { flex: 1; display: grid; gap: 2px; min-width: 0; line-height: 1.35; }
 .text b { font-weight: var(--fw-bold); font-size: var(--fs-md); letter-spacing: -0.02em; }
-.text small { font-size: var(--fs-sm); color: var(--ink-3); }
+.text small { font-size: var(--fs-sm); color: var(--ink-2); }
 .state {
-  flex: none; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-3);
+  flex: none; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-2);
   min-width: 1.6em; text-align: right;
 }
 .row[aria-checked='true'] .state { color: var(--action-ink); }
 .track {
   flex: none; position: relative; width: 52px; height: 32px; border-radius: var(--r-full);
-  background: var(--paper-3);
+  background: var(--line-field); /* 꺼진 스위치도 바탕과 3:1 이상(1.4.11, 접근성 채점 2026-12-09: paper-3은 1.25:1) */
   transition: background var(--dur-move) var(--ease-out);
 }
 .knob {

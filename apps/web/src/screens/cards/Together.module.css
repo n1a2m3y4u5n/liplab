@@ -5,7 +5,7 @@
   padding: 0 20px calc(env(safe-area-inset-bottom) + 120px); /* 위 여백은 PageHead가 */
 }
 @media (min-width: 600px) { .page { padding: 0 32px 64px; } }
-@media (min-width: 1024px) { .page { padding: 0 40px 64px; } }
+@media (min-width: 1024px) { .page { max-width: calc(1120px + 80px); padding: 0 40px 64px; } } /* 내용 폭 1120: 탭 화면과 같은 끝선 */
 
 .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
 .col { display: grid; gap: 32px; align-content: start; min-width: 0; }

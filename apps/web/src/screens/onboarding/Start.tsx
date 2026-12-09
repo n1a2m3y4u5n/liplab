@@ -41,8 +41,8 @@ const optionRange = (plan: Plan) => {
 };
 
 /**
- * 다섯 단계를 한 줄씩(결정 0020: 세로 줄·번호 원 없음). 지금 시작점 줄만 옅은 보라 면으로, 줄마다 그 단계에서 하는 일을
- * 같은 크기 한 문단으로 붙인다. 위가 쉽고 아래가 어렵다.
+ * 다섯 단계 사다리(결정 0020 4번 덧붙임: 굵은 이름 뒤에 설명 문단을 잇지 않는다). 줄마다 계단 그림(어려운 만큼 높은 막대)과
+ * 이름 한 줄. 지금 시작점 줄만 옅은 보라 면과 '지금'. 지금 단계에서 하는 일은 제목 아래 한 줄이 이미 말한다.
  */
 function BandLadder({ band }: { band: Band }) {
   const calm = useCalm();
@@ -51,7 +51,11 @@ function BandLadder({ band }: { band: Band }) {
       {BANDS.map((b) => (
         <li key={b} data-on={b === band || undefined}>
           {b === band && <motion.i className={css.ladderMark} layoutId="band-mark" transition={calm ? { duration: 0 } : { duration: 0.36, ease: EASE }} aria-hidden />}
-          <p><b>{BAND_NAME[b]}</b> {PLAIN[b]}</p>
+          <span className={css.stair} aria-hidden>
+            {BANDS.map((k) => <i key={k} data-on={k <= b || undefined} style={{ height: `${36 + k * 16}%` }} />)}
+          </span>
+          <b className={css.ladderName}>{BAND_NAME[b]}</b>
+          <span className="visually-hidden">: {PLAIN[b]}</span>
           {b === band && <span className={css.ladderNow}>지금</span>}
         </li>
       ))}
@@ -59,14 +63,14 @@ function BandLadder({ band }: { band: Band }) {
   );
 }
 
-/** The one primary action: docked to the thumb zone on phones, in place from tablet width. */
-function PrimaryCta({ band, minutes }: { band: Band; minutes: number }) {
+/** The one primary action: docked to the thumb zone on phones, in place from tablet width. 이름은 '〈수업 이름〉 시작 →'(오늘·학습과 같은 꼴) */
+function PrimaryCta({ band, lesson }: { band: Band; lesson: string }) {
   return (
     <div className={css.goBar}>
       {band === 0 ? (
         <Link to="/cards" className={`${css.cta} sq`}><Cards size={22} weight="fill" aria-hidden />요청 카드 둘러보기</Link>
       ) : (
-        <Link to="/session/today" className={`${css.cta} sq`} viewTransition>오늘 연습 {minutes}분 시작<ArrowRight size={20} weight="bold" aria-hidden /></Link>
+        <Link to="/session/today" className={`${css.cta} sq`} viewTransition>{lesson} 시작<ArrowRight size={20} weight="bold" aria-hidden /></Link>
       )}
     </div>
   );
@@ -80,7 +84,7 @@ function FirstSession({ band, plan }: { band: Band; plan: Plan }) {
       <section className={css.eyes} aria-labelledby="first-title">
         <h2 id="first-title" className={css.secTitle}>먼저 열어 볼 것</h2>
         <EyesTools links label="먼저 열어 볼 도구" />
-        <PrimaryCta band={band} minutes={plan.minutes} />
+        <PrimaryCta band={band} lesson={plan.step.title} />
         <Link to="/session/today" className={css.alt}>듣기 연습도 {plan.minutes}분 해 볼게요</Link>
       </section>
     );
@@ -120,15 +124,15 @@ function FirstSession({ band, plan }: { band: Band; plan: Plan }) {
         <ol className={css.planLegend} aria-label={`첫 연습 구성, 문항 ${plan.items}개`}>
           {segs.map((k) => <li key={k} data-k={k}><i aria-hidden />{SEGMENT_LABEL[k]} <span className="num">{plan.counts[k]}</span></li>)}
         </ol>
-        {/* what runs behind the session (session/deck learner model, session/review FSRS), said once in plain words */}
-        <p className={css.planNote}>앱이 답을 보고 다음 문항을 고르고, 헷갈린 짝은 며칠 뒤 복습에 다시 꺼내요.</p>
+        {/* what runs behind the session (session/deck learner model, session/review FSRS), said once: ink 한 줄 */}
+        <p className={css.planNote}>헷갈린 짝은 며칠 뒤 복습에 다시 나와요</p>
       </div>
-      <PrimaryCta band={band} minutes={plan.minutes} />
+      <PrimaryCta band={band} lesson={plan.step.title} />
     </section>
   );
 }
 
-/** 첫 연습 다음에 이어지는 듣기 단계 둘(session/plan의 LADDER 순서 그대로). 근거 판이 길 때 옆 칸을 채운다. */
+/** 첫 연습 다음에 이어지는 듣기 단계 둘(session/plan의 LADDER 순서 그대로). 근거 판 아래에서 두 칸 끝선을 맞춘다. */
 function NextSteps({ plan }: { plan: Plan }) {
   const next = LADDER.slice(plan.stepIndex + 1, plan.stepIndex + 3);
   if (!next.length) return null;
@@ -165,7 +169,7 @@ function Basis() {
   const rows = ([
     p.selfRating ? { k: '평소 듣기', v: <><b>{HEARING[p.selfRating].where}</b>, {HEARING[p.selfRating].how}</> } : null,
     c.detected !== null ? { k: '알아차리기', v: <><b className="num">{c.detected}/6</b>{d.ling && <>, {noticed.join(', ') || '알아차린 소리 없음'}</>}</> } : null,
-    c.discrimination !== null ? { k: '두 소리 구별', v: <><b className="num">{Math.round(c.discrimination * 12)}/12</b>쌍</> } : null,
+    c.discrimination !== null ? { k: '두 소리 구별', v: <><b className="num">{Math.round(c.discrimination * 12)}/12</b>짝</> } : null,
     c.words !== null ? { k: '낱말 고르기', v: <b className="num">{Math.round(c.words * 10)}/10</b> } : null,
     c.dinSrt !== null ? { k: '소음 속 숫자', v: <>{dinWords(c.dinSrt)}{stream && <em className={css.ref}>참고용</em>}</> } : null,
   ] as (R | null)[]).filter((r): r is R => r !== null);
@@ -179,7 +183,7 @@ function Basis() {
   const checked = c.detected !== null || c.discrimination !== null || c.words !== null || c.dinSrt !== null;
   return (
     <section className={css.basis} aria-labelledby="basis-title">
-      <h2 id="basis-title" className={css.secTitle}>{rows.length ? '시작점을 정한 근거' : '시작점을 더 맞추려면'}</h2>
+      <h2 id="basis-title" className={css.secTitle}>{rows.length ? '이렇게 정했어요' : '시작점을 더 맞추려면'}</h2>
       {rows.length > 0 && (
         <dl>
           {rows.map((r) => <div key={r.k}><dt>{r.k}</dt><dd>{r.v}</dd></div>)}
@@ -188,12 +192,11 @@ function Basis() {
       {d.ling && <div className={css.ling}><LingStrip hits={d.ling} /></div>}
       {checked ? (
         <p className={css.foot}>
-          자기 평가와 체크가 다르면 낮은 쪽에서 시작해요.
-          {stream && ' 기기로 바로 들은 소음 속 숫자는 시작점에 쓰지 않았어요.'}
+          {stream ? '기기로 바로 들은 소음 속 숫자는 쓰지 않았어요' : '평소 듣기와 체크 중 낮은 쪽에서 시작해요'}
         </p>
       ) : (
         <>
-          <p className={css.basisLead}>소리 체크를 하면 들은 결과로 시작점을 다시 정해요. 자기 평가와 체크가 다르면 낮은 쪽에서 시작해요.</p>
+          <p className={css.basisLead}>소리 체크를 하면 들은 결과로 다시 정해요</p>
           <ol className={css.checkSteps} aria-label="소리 체크에서 하는 것">
             {CHECK_STEPS.map((x, i) => <li key={x}><span className="num">{i + 1}</span>{x}</li>)}
           </ol>
@@ -221,7 +224,6 @@ export function Start() {
   // what the entered audiogram suggests (hearing/audibility): information only, the first session is unchanged
   const model = soundDifficulty(p);
   const hearing = model && hearingNote(model, 'none');
-  const tested = useCheck((s) => s.ling !== null);
   const enter = (i: number) => ({
     initial: reduce ? { opacity: 0 } : { opacity: 0, y: 12 },
     animate: { opacity: 1, y: 0 },
@@ -247,14 +249,15 @@ export function Start() {
           </AnimatePresence>
         </motion.section>
 
-        {/* 첫 연습 무대(시작 단추 하나)와 내 소리 지도: PC는 나란히, 높이를 맞춘다 */}
+        {/* 첫 연습 무대(시작 단추 하나)와 내 청력과 소리: PC는 나란히, 높이를 맞춘다 */}
         <div className={css.hero}>
           <motion.div className={css.heroCell} {...enter(1)}>
             <FirstSession band={band} plan={plan} />
           </motion.div>
 
+          {/* '내 소리 지도'는 나·기록의 자모 격자만 가리킨다. 청력도 위 자모 그림은 '내 청력과 소리'(리서처 2차 채점) */}
           <motion.section className={`${css.map} sq`} aria-labelledby="map-title" {...enter(2)}>
-            <h2 id="map-title" className={css.secTitle}>내 소리 지도</h2>
+            <h2 id="map-title" className={css.secTitle}>내 청력과 소리</h2>
             <SoundMap mastery={{}} audiogram={audiogram} focus={focus} reveal caption={false} interactive={false} />
             <div className={css.mapLegend}>
               <span><i data-k="new" />아직 연습 전</span>
@@ -262,11 +265,10 @@ export function Start() {
               {audiogram && <span><i data-k="hatch" />들리기 어려울 수 있는 영역</span>}
             </div>
             {hearing && <p className={css.mapHearing}>{hearing}</p>}
-            <p className={css.mapNote}>연습할 때마다 점이 색으로 채워져요.</p>
           </motion.section>
         </div>
 
-        {/* 시작점 고치기와 근거: 선 판 둘, PC는 나란히 같은 높이 */}
+        {/* 시작점 고치기 | 근거와 이어서 배울 단계: 선 판, PC는 나란히. 왼쪽 사다리 판과 오른쪽 두 판의 끝선을 맞춘다 */}
         <motion.div className={css.more} {...enter(3)}>
           <div className={css.moreCol}>
             <section className={css.adjust} aria-labelledby="adjust-title">
@@ -276,11 +278,13 @@ export function Start() {
                 <button type="button" onClick={() => move(-1)} disabled={band === 0}><ArrowUp size={20} weight="bold" aria-hidden />너무 어려워요, 한 칸 쉽게</button>
                 <button type="button" onClick={() => move(1)} disabled={band === 4}><ArrowDown size={20} weight="bold" aria-hidden />너무 쉬워요, 한 칸 어렵게</button>
               </div>
-              <p className={css.auto}>연습하면서 맞힌 비율을 보고 앱이 시작점을 한 칸씩 옮겨요.</p>
+              <p className={css.auto}>맞힌 비율을 보고 앱도 한 칸씩 옮겨요</p>
             </section>
-            {band > 0 && tested && <NextSteps plan={plan} />}
           </div>
-          <Basis />
+          <div className={css.moreCol}>
+            <Basis />
+            {band > 0 && <NextSteps plan={plan} />}
+          </div>
         </motion.div>
       </main>
     </div>

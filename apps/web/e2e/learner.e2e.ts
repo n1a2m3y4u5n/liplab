@@ -110,7 +110,7 @@ test('band 4 practises the core in noise, described without dB on Home', async (
   const rec = page.locator('section[aria-labelledby="rec-title"]');
   const title = rec.getByRole('heading', { level: 1, name: /^잡음 속 첫소리 구별$/ });
   // 잡음 설명은 '이렇게 맞췄어요'(본문 바로 아래)에 있다
-  const what = page.getByText(/또렷하게 들려주고, 맞히면 잡음을 조금씩 키워요/);
+  const what = page.getByText(/처음엔 또렷하게, 맞히면 잡음을 키워요/);
   await expect(title).toBeVisible();
   await expect(what).toBeVisible();
   // the map axis may say dB; the card must not. 예전 따로 있던 '이렇게 맞췄어요' 판이 추천 판 안으로 들어와서, 말로 설명하는 제목·설명·시작 버튼만 본다

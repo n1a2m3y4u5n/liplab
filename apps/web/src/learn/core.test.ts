@@ -53,12 +53,17 @@ describe('말하기 트랙', () => {
 });
 
 describe('상황 대화 트랙', () => {
-  it('병원만 열려 있고 나머지는 곧 열림', () => {
+  it('병원과 은행이 열려 있고, 병원을 하면 은행으로 넘어감', () => {
     const t = talkTrack({});
     expect(t.next?.to).toBe('/practice/situations/hospital');
-    expect(t.total).toBe(1);
-    expect(t.levels.slice(1).every((l) => l.soon)).toBe(true);
-    expect(talkTrack({ 'talk:hospital': 1 }).done).toBe(1);
+    expect(t.at).toBe(0);
+    expect(t.total).toBe(2);
+    expect(t.levels[1]!.soon).toBe(false);
+    expect(t.levels[2]!.soon).toBe(true);
+    const after = talkTrack({ 'talk:hospital': 1 });
+    expect(after.done).toBe(1);
+    expect(after.next?.to).toBe('/practice/situations/bank');
+    expect(after.at).toBe(1);
   });
 });
 

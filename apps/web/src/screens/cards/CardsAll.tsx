@@ -70,7 +70,7 @@ export function CardsAll() {
 
   const keys = (
     <p className={css.keys}>
-      크게 보여 줄 때 <kbd>←</kbd><kbd>→</kbd> 앞뒤 카드, <kbd>Space</kbd> 상대 쪽으로 돌리기, <kbd>Esc</kbd> 닫기
+      크게 보여 줄 때 <kbd>←</kbd><kbd>→</kbd> 앞뒤 카드, <kbd>띄어쓰기 키</kbd> 상대 쪽으로 돌리기, <kbd>나가기 키</kbd> 닫기
     </p>
   );
 

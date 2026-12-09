@@ -31,7 +31,9 @@ function session() {
   return { id: 'e2e-hearing', unit: 's-j-ch', title: '첫소리 ㅅ · ㅈ · ㅊ 구별', focus: 'ㅅ·ㅈ·ㅊ', startedAt: start, endedAt: end, trials, effort: null };
 }
 
-const NOTE = /입력한 청력도로 보면 ㅅ·ㅈ처럼 높은 소리가 잘 안 들릴 수 있어요\. 그래서 이 소리를 먼저, 조금 더 자주 넣었어요\. 보청기를 끼면 다를 수 있어요\. 앱의 예상이고, 청력검사가 아니에요\./;
+// 오늘 '이렇게 맞췄어요' 타일: 무엇을 먼저 넣었는지 한 줄 + 아래 고지 한 줄(결정 0020 4번 덧붙임)
+const NOTE = /ㅅ·ㅈ처럼 높은 소리를 먼저 넣었어요/;
+const NOTICE = /청력도 맞춤은 앱의 예상이고, 청력검사가 아니에요\. 보청기를 끼면 다를 수 있어요\./;
 
 test('home says why the audiogram moved a set to the front; the 학습 tab recommends the same step', async ({ page }) => {
   await seed(page, { audiogram: STEEP, device: 'ha-both', sessions: [session()] });
@@ -41,6 +43,7 @@ test('home says why the audiogram moved a set to the front; the 학습 tab recom
   // the reason sits in '이렇게 맞췄어요' (본문 바로 아래, PC는 두 칸 아래 전체 폭), still a guess and not a hearing test
   await expect(page.getByRole('heading', { name: '내 청력도에 맞춤' })).toBeVisible();
   await expect(page.getByText(NOTE)).toBeVisible();
+  await expect(page.getByText(NOTICE)).toBeVisible();
   // 근거는 색 면 타일에 말줄임 없이 다 보인다(휴대폰에서도 '청력검사가 아니에요'까지): 펼치는 단추가 없다
   await expect(page.getByRole('button', { name: '자세히' })).toHaveCount(0);
   // 예전 학습 탭 듣기 방의 청력도 한 줄은 듣기 길과 함께 없어졌다(결정 0018): 학습 탭은 같은 단계에 '추천'을 붙여 오늘 연습으로 보낸다

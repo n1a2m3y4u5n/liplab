@@ -46,7 +46,7 @@ test('a fresh learner sees designed empty states, never sample numbers', async (
   await page.goto('/practice/review');
   await expect(page.getByRole('heading', { name: '아직 복습할 짝이 없어요' })).toBeVisible();
   await page.goto('/practice');
-  await expect(page.getByRole('link', { name: /다시 볼 짝 틀린 짝이 생기면 모여요/ })).toHaveAttribute('href', '/practice/review');
+  await expect(page.getByRole('link', { name: /다시 볼 짝\s?아직 없어요/ })).toHaveAttribute('href', '/practice/review');
   // 예전 '듣기 단원' 목록 대신 듣기의 진도와 단계(결정 0018): 새 학습자는 0부터, 지어낸 숫자 없이
   await expect(page.getByRole('tab', { name: /^듣기/ })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByText(/^익숙해진 수업 0 \/ \d+$/)).toBeVisible();

@@ -93,13 +93,13 @@ a.row { transition: background var(--dur-quick) var(--ease-out); border-radius: 
 .label { font-size: 1.0625rem; font-weight: var(--fw-bold); letter-spacing: -0.02em; color: var(--ink); }
 .input {
   width: 100%; min-height: var(--touch-primary); padding: 0 16px; border: 0; border-radius: 16px;
-  background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--paper-3); color: var(--ink); font-size: 1.0625rem;
+  background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line-field); color: var(--ink); font-size: 1.0625rem; /* 칸 경계 3:1 이상 */
   transition: box-shadow var(--dur-quick) var(--ease-out);
 }
 .input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--action); }
 .input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.input::placeholder { color: var(--ink-4); }
-.tile .input { box-shadow: none; }
+.input::placeholder { color: var(--ink-2); }
+.tile .input { box-shadow: inset 0 0 0 1.5px var(--line-field); }
 .tile .input:focus { box-shadow: inset 0 0 0 2px var(--action); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
 /* 못 누르는 단추: 흐린 보라 대신 꺼진 회색 하나(결정 0017 §4) */

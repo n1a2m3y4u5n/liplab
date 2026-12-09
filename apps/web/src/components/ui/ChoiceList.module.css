@@ -25,10 +25,10 @@
 .text small { font-size: var(--fs-sm); color: var(--ink-3); }
 .count { font-size: var(--fs-xs); font-weight: var(--fw-regular); color: var(--ink-3); }
 .item[data-on] .count { color: var(--ink-2); }
-.list[data-layout='chips'] .item[data-on] .count { color: rgb(255 255 255 / 0.8); font-weight: 700; }
+.list[data-layout='chips'] .item[data-on] .count { color: #ffffff; font-weight: 700; } /* 보라 바탕 위 4.5:1 이상(3.99:1이던 것) */
 .mark {
   flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
-  box-shadow: inset 0 0 0 2px var(--hairline-strong); color: var(--on-action); background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--line-field); color: var(--on-action); background: var(--surface); /* 안 고른 칸 3:1 이상 */
   transition: background var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
 }
 .mark[data-multi] { border-radius: 8px; }

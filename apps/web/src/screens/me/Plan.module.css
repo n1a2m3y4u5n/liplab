@@ -1,44 +1,74 @@
-/* 플랜(결정 0020): 하늘 면(지금), 한 문단 줄(출시까지), 같은 무게의 요금 네 칸, 민트 면(언제나 무료). 작은 회색 설명 없음. */
+/* 요금(결정 0020): 하늘 면(지금은 모두 무료)과 같은 무게의 요금 네 칸이 위 두 칸, 나머지는 모두 접는 한 줄.
+   굵은 이름 + 회색 문단 없음: 줄은 이름(17px heavy) + 오른쪽 값(17px ink-2), 까닭은 펼침 안의 ink 글. */
 .now .rows { margin-top: 4px; }
+/* PC: 약속 줄을 조금 넉넉하게(옆 요금 네 칸과 끝선을 맞춘다) */
+@media (min-width: 1024px) { .now li { min-height: 68px; } }
 .tick { flex: none; color: var(--tile-sky-ink); }
 .tickMint { flex: none; color: var(--tile-mint-ink); }
 
-/* 출시까지: 왼쪽에 때, 오른쪽에 한 문단(굵은 단계 + 같은 크기 설명) */
-.steps > li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 12px; align-items: baseline; }
-.steps .para { padding: 14px 2px 14px 0; }
-.when { padding-top: 14px; font-size: 1.0625rem; font-weight: var(--fw-bold); letter-spacing: -0.02em; color: var(--ink-2); word-break: keep-all; }
-.steps li[data-now] .when { color: var(--action-ink); }
-.steps li[data-now] .when::before {
-  content: ''; display: inline-block; width: 10px; height: 10px; margin: 0 8px 1px 0; border-radius: 50%;
-  background: var(--action); box-shadow: 0 0 0 3px var(--action-tint);
-}
-
-/* 출시 뒤 요금제: 같은 회색 면 네 칸, 큰 값. 휴대폰 둘씩, PC 넷 */
-.tiersSec { margin-top: 28px; }
+/* 출시 뒤 요금: 같은 회색 면 네 칸, 큰 값. 휴대폰·PC 둘씩(PC는 오른쪽 칸 안), 태블릿 넷 */
+.tiersSec { min-width: 0; }
 .tiers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.tier { display: grid; grid-template-rows: auto auto auto 1fr; gap: 8px; min-width: 0; padding: 18px 16px 18px; border-radius: 24px; background: var(--paper-2); }
-.price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 4px; font-size: 1.75rem; font-weight: var(--fw-heavy); letter-spacing: -0.045em; line-height: 1.15; }
-.price small { font-size: 1rem; font-weight: var(--fw-bold); letter-spacing: 0; color: var(--ink-2); }
-.year { font-size: 1rem; font-weight: var(--fw-medium); line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
-.year b { color: var(--ink); font-weight: var(--fw-heavy); }
-.gives { padding-top: 10px; border-top: 1.5px solid var(--paper-3); }
-/* 휴대폰: 한 칸씩, 이름과 값을 한 줄에 */
-@media (max-width: 599px) {
-  .tiers { grid-template-columns: minmax(0, 1fr); }
-  .tier { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: none; align-items: baseline; column-gap: 12px; padding: 16px 18px; }
-  .price { justify-self: end; font-size: 1.625rem; }
-  .year, .gives { grid-column: 1 / -1; }
+.tier {
+  display: grid; grid-template-rows: auto auto auto 1fr; gap: 6px; align-content: start; min-width: 0;
+  padding: 16px 16px 18px; border-radius: 24px; background: var(--paper-2);
 }
-@media (min-width: 900px) {
-  .tiers { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  .tier { padding: 22px 20px; border-radius: 28px; }
+.price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 4px; margin-top: 4px; font-size: 1.625rem; font-weight: var(--fw-heavy); letter-spacing: -0.045em; line-height: 1.15; }
+.price small { font-size: 1rem; font-weight: var(--fw-bold); letter-spacing: 0; color: var(--ink-2); }
+.year { font-size: 1rem; font-weight: var(--fw-semibold); line-height: 1.4; color: var(--ink-2); }
+/* 한 줄: 누구에게 무엇을(ink) */
+.short {
+  align-self: end; margin-top: 6px; padding-top: 10px; border-top: 1.5px solid var(--paper-3);
+  font-size: 1.0625rem; font-weight: var(--fw-heavy); line-height: 1.35; letter-spacing: -0.02em; color: var(--ink); word-break: keep-all;
+}
+@media (min-width: 760px) and (max-width: 1023px) { .tiers { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1024px) {
+  /* 오른쪽 칸을 끝까지: 구역이 칸 높이를 채우고(m.grow), 네 칸이 남은 높이를 나눈다 */
+  .tiersSec { grid-template-rows: auto minmax(0, 1fr); }
+  .tiers { gap: 12px; grid-auto-rows: 1fr; }
+  .tier { padding: 20px 20px 20px; border-radius: 28px; }
   .price { font-size: 2rem; }
 }
-@media (min-width: 1024px) { .tiersSec { margin-top: 32px; } }
 
-.free { font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink); word-break: keep-all; }
+/* ── 더 알아 둘 것: 접는 한 줄씩. PC는 두 줄기 ─────────────────── */
+.more { margin-top: 28px; }
+@media (min-width: 1024px) { .more { margin-top: 36px; } }
+.folds { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.foldCol { display: grid; align-content: start; min-width: 0; }
+.foldCol:first-child { border-top: 1.5px solid var(--paper-3); }
+@media (min-width: 1024px) {
+  .folds { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; align-items: start; }
+  .foldCol { border-top: 1.5px solid var(--paper-3); }
+}
+.fold { border-bottom: 1.5px solid var(--paper-3); interpolate-size: allow-keywords; }
+.fold summary {
+  display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 2px; cursor: pointer; list-style: none;
+  font-size: 1.0625rem; line-height: 1.4;
+}
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary b { flex: 1; min-width: 0; font-weight: var(--fw-heavy); letter-spacing: -0.02em; color: var(--ink); word-break: keep-all; }
+.foldVal { flex: none; max-width: 55%; text-align: right; font-weight: var(--fw-medium); color: var(--ink-2); word-break: keep-all; }
+.caret { flex: none; color: var(--ink-2); transition: transform var(--dur-move) var(--ease-out); }
+.fold[open] .caret { transform: rotate(180deg); }
+@media (hover: hover) { .fold summary:hover b { color: var(--action-ink); } }
+.fold::details-content {
+  block-size: 0; overflow: hidden; opacity: 0;
+  transition: block-size var(--dur-move) var(--ease-out), opacity var(--dur-move) var(--ease-out), content-visibility var(--dur-move) allow-discrete;
+}
+.fold[open]::details-content { block-size: auto; opacity: 1; }
+/* 펼친 글: ink 17px */
+.foldBody { display: grid; gap: 12px; padding: 0 2px 18px; }
+.foldBody p { font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.6; color: var(--ink); word-break: keep-all; text-wrap: pretty; }
+.foldBody p b { font-weight: var(--fw-heavy); }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.checks li { display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 1.0625rem; font-weight: var(--fw-bold); color: var(--ink); word-break: keep-all; }
+.lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lines li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 12px; align-items: baseline; font-size: 1.0625rem; line-height: 1.5; }
+.lines b { font-weight: var(--fw-heavy); color: var(--ink); word-break: keep-all; }
+.lines span { color: var(--ink); word-break: keep-all; }
+.lines li[data-now] b { color: var(--action-ink); }
+@media (max-width: 420px) { .lines li { grid-template-columns: 5.5rem minmax(0, 1fr); } }
+/* 스위치: 꺼진 트랙도 흰 바탕과 3:1 넘는 테두리로 보인다(접근성 2차 채점, WCAG 1.4.11). 트랙은 스위치 단추의 마지막 칸 */
+.switch [role='switch'] > span:last-child:not([data-on]) { box-shadow: inset 0 0 0 1.5px var(--line-field); }
 
-@media (max-width: 420px) { .steps > li { grid-template-columns: 6rem minmax(0, 1fr); } }
 :global(:root[data-contrast='high']) .tier { box-shadow: inset 0 0 0 2px var(--ink); }
-/* 필요한 것만 보기: 약속, 요금, 언제나 무료만 남기고 출시 단계와 잔글은 뒤로 */
-:global(:root[data-simple='on']) .fine { display: none; }

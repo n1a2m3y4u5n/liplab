@@ -1,6 +1,6 @@
-/* 시작점 (결정 0020): 흰 바탕 하나. 큰 제목과 17px ink 한 줄 → 첫 연습 무대(하늘 면, 시작 단추 하나)와 내 소리 지도
-   (옅은 보라 면)를 나란히 → 시작점 고치기와 근거(1.5px 선 판)를 나란히. PC에서는 나란한 칸의 높이를 맞춘다.
-   굵은 이름 + 작은 회색 설명 줄 없음: 이름과 값은 같은 크기 한 줄. */
+/* 시작점 (결정 0020): 흰 바탕 하나. 큰 제목과 17px ink 한 줄 → 첫 연습 무대(하늘 면, 시작 단추 하나)와 내 청력과 소리
+   (옅은 보라 면)를 나란히 → 시작점 고치기(사다리) | 근거와 이어서 배울 단계(1.5px 선 판)를 나란히. PC에서는 끝선을 맞춘다.
+   굵은 이름 + 회색 설명 문단 없음: 이름과 값은 한 줄, 안내는 ink 한 줄(25자 안팎). */
 .page { min-height: 100dvh; background: var(--paper); padding-bottom: calc(env(safe-area-inset-bottom) + 104px); }
 
 .top {
@@ -55,7 +55,7 @@
 .planLegend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 1rem; font-weight: var(--fw-bold); color: var(--ink); }
 .planLegend li { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .planLegend li i { width: 12px; height: 12px; border-radius: 4px; }
-.planNote { font-size: 1.0625rem; line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+.planNote { font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink); word-break: keep-all; }
 
 /* 시작 단추 하나: 휴대폰은 엄지 자리(이 화면엔 탭 막대가 없다), 태블릿부터 제자리 */
 .goBar {
@@ -79,7 +79,7 @@
 }
 .eyes { display: grid; gap: 14px; align-content: start; min-width: 0; }
 
-/* ── 내 소리 지도: 옅은 보라 면 ────────────────────── */
+/* ── 내 청력과 소리: 옅은 보라 면 ────────────────────── */
 .map { display: grid; gap: 14px; align-content: start; min-width: 0; padding: 22px 20px; border-radius: 32px; background: #efeef4; }
 .mapLegend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 1rem; font-weight: var(--fw-semibold); color: var(--ink-2); }
 .mapLegend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -89,7 +89,6 @@
 .mapLegend i[data-k='hatch'] { border-radius: 3px; background: repeating-linear-gradient(45deg, var(--tick) 0 1.2px, transparent 1.2px 5px); }
 /* 청력도로 본 앱의 짐작(청력검사가 아님): 한 곳에서 한 번 */
 .mapHearing { font-size: 1.0625rem; line-height: 1.5; color: var(--ink); font-weight: var(--fw-semibold); word-break: keep-all; }
-.mapNote { font-size: 1.0625rem; color: var(--ink-2); }
 
 /* ── 시작점 고치기·근거: 1.5px 선 판 둘 ───────────── */
 .more { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
@@ -99,19 +98,21 @@
   padding: 22px 20px; border-radius: 32px; box-shadow: inset 0 0 0 1.5px var(--paper-3);
 }
 
-/* 다섯 단계 한 줄씩: 이름(굵게)과 하는 일(같은 크기), 지금 줄은 옅은 보라 면 */
+/* 다섯 단계 사다리: 줄마다 계단 그림(쉬움 → 어려움, 그 단계까지 칠함) + 이름 한 줄. 지금 줄은 옅은 보라 면 */
 .ladder { list-style: none; margin: 0; padding: 0; display: grid; }
 .ladder li {
-  position: relative; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 14px;
+  position: relative; display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 8px 14px;
   border-top: 1.5px solid var(--paper-3);
 }
 .ladder li:first-child { border-top: 0; }
 .ladder li[data-on], .ladder li[data-on] + li { border-top-color: transparent; }
 .ladderMark { position: absolute; inset: 0; border-radius: 18px; background: var(--action-tint); box-shadow: inset 0 0 0 2px var(--action); }
-.ladder p { position: relative; flex: 1; min-width: 0; font-size: 1.0625rem; line-height: 1.45; color: var(--ink-2); word-break: keep-all; }
-.ladder b { font-weight: var(--fw-heavy); color: var(--ink); letter-spacing: -0.02em; }
-.ladder li[data-on] p { color: var(--ink); }
-.ladder li[data-on] b { color: var(--action-ink); }
+.stair { position: relative; flex: none; display: flex; align-items: flex-end; gap: 3px; width: 46px; height: 26px; }
+.stair i { flex: 1; border-radius: 2px; background: var(--paper-3); }
+.stair i[data-on] { background: var(--iris-soft); }
+.ladder li[data-on] .stair i[data-on] { background: var(--action); }
+.ladderName { position: relative; flex: 1; min-width: 0; font-size: 1.0625rem; font-weight: var(--fw-heavy); line-height: 1.4; letter-spacing: -0.02em; color: var(--ink); word-break: keep-all; }
+.ladder li[data-on] .ladderName { color: var(--action-ink); }
 .ladderNow {
   position: relative; flex: none; display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 15px;
   background: var(--action); color: var(--on-action); font-size: 0.9375rem; font-weight: var(--fw-heavy);
@@ -128,7 +129,7 @@
 .adjButtons button:active:not(:disabled) { transform: scale(0.98); }
 .adjButtons button:disabled { opacity: 0.4; cursor: default; }
 @media (hover: hover) { .adjButtons button:not(:disabled):hover { box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ink) 22%, transparent); } }
-.auto { font-size: 1.0625rem; line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+.auto { font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink); word-break: keep-all; }
 
 /* 근거: 이름(굵게)과 값(같은 크기) 한 줄 */
 .basis dl { margin: 0; }
@@ -138,14 +139,14 @@
 }
 .basis dl > div:first-child { border-top: 0; padding-top: 4px; }
 .basis dt { font-weight: var(--fw-heavy); color: var(--ink); letter-spacing: -0.02em; }
-.basis dd { margin: 0; min-width: 0; color: var(--ink-2); word-break: keep-all; }
+.basis dd { margin: 0; min-width: 0; color: var(--ink); word-break: keep-all; }
 .basis dd b { color: var(--ink); font-weight: var(--fw-heavy); }
 .ref {
   display: inline-block; margin-left: 8px; padding: 0 10px; border-radius: var(--r-full);
   background: var(--paper-2); color: var(--ink); font-size: 0.9375rem; font-style: normal; font-weight: var(--fw-heavy); line-height: 1.7;
 }
 .ling { min-width: 0; padding: 14px 16px 8px; border-radius: 22px; background: var(--paper-2); }
-.foot { font-size: 1.0625rem; line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+.foot { font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink); word-break: keep-all; }
 .basisLead { font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink); word-break: keep-all; }
 .checkSteps { list-style: none; margin: 0; padding: 0; display: grid; }
 .checkSteps li {
@@ -187,9 +188,10 @@
   .jamo li { width: 88px; height: 88px; border-radius: 26px; font-size: 2.875rem; }
   .map { padding: 30px 32px; }
   .adjust, .basis, .path { padding: 30px 32px; }
+  .more { gap: 24px; }
+  .moreCol { gap: 24px; }
+  /* 두 칸 끝선: 칸마다 마지막 판이 남은 높이를 채운다(차이는 수십 px 안쪽) */
   .moreCol > :last-child { flex: 1; }
-  .adjButtons { margin-top: auto; }
-  .basis > .recheck { margin-top: auto; }
 }
 
 :global(:root[data-contrast='high']) .first,

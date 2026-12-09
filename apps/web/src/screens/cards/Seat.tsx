@@ -50,7 +50,7 @@ export function Seat() {
 
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
-  const measure = useCallback(async (target?: Spot) => {
+  const measure = useCallback(async (target?: Spot, fresh?: string) => {
     if (!(await mic.start())) return;
     const g = mic.graph();
     if (!g) return;
@@ -64,7 +64,7 @@ export function Seat() {
     const sr = g.ctx.sampleRate;
     const dbs: number[] = [];
     const id = target?.id ?? nextId.current++;
-    const name = target?.name ?? (word ? `${word} 자리` : `자리 ${id}`);
+    const name = target?.name ?? fresh ?? `자리 ${id}`;
     const t0 = performance.now();
     let last = 0;
     setPhase({ kind: 'measuring', id, name });
@@ -85,7 +85,7 @@ export function Seat() {
       setPhase({ kind: 'idle' });
     };
     raf.current = requestAnimationFrame(tick);
-  }, [calm, mic, word]);
+  }, [calm, mic]);
 
   const stop = () => { cancelAnimationFrame(raf.current); setPhase({ kind: 'idle' }); };
   const clear = () => { setSpots([]); setWord(null); nextId.current = 1; mic.stop(); };
@@ -93,8 +93,12 @@ export function Seat() {
   const v = verdict(spots);
   const second = ranked[1];
   const near = second ? louder(second.diff).db < 3 : false;
-  const nextName = word ? `${word} 자리` : `자리 ${nextId.current}`;
   const used = new Set(spots.map((s) => s.name));
+  // 고른 자리가 없으면 아직 안 잰 첫 자리를 골라 둔다(전문가 채점 2026-12-09: 아무것도 안 골라져 있어 꼭 골라야 하는지 몰랐다)
+  const free = SEAT_WORDS.filter((w) => !used.has(`${w} 자리`));
+  const pick = word && free.includes(word as (typeof SEAT_WORDS)[number]) ? word : free[0] ?? null;
+  const nextName = pick ? `${pick} 자리` : `자리 ${nextId.current}`;
+  const after = free.filter((w) => w !== pick);
   const liveId = phase.kind === 'measuring' ? phase.id : null;
   const left = Math.max(0, Math.ceil((TAKE_MS / 1000) * (1 - trace.length / FRAMES)));
   const progress = Math.min(1, trace.length / FRAMES);
@@ -105,9 +109,12 @@ export function Seat() {
     return { kind: 'seat', spot: s, diff: ranked[i]!.diff, best: i === 0 && ranked.length > 1, live: s.id === liveId };
   });
   if (liveId !== null && !spots.some((s) => s.id === liveId) && phase.kind === 'measuring') slots.push({ kind: 'live', name: phase.name });
+  // 빈칸 이름: 다음 칸은 고른 자리, 그 뒤는 아직 안 잰 자리 이름 순서
+  const names = [...after];
   for (let k = 0; slots.length < MAX_SPOTS; k++) {
     const first = k === 0 && !busy;
-    slots.push({ kind: 'empty', name: first ? nextName : `자리 ${nextId.current + k}`, next: first });
+    const later = first ? undefined : names.shift();
+    slots.push({ kind: 'empty', name: first ? nextName : later ? `${later} 자리` : `자리 ${nextId.current + k}`, next: first });
   }
 
   return (
@@ -153,7 +160,8 @@ export function Seat() {
               if (s.kind === 'empty') {
                 return (
                   <li key={`e${i}`} className={css.seat} data-empty data-next={s.next || undefined} aria-hidden>
-                    <span className={css.track} />
+                    {/* 아직 안 잰 자리: 빈 점선 상자 대신 의자 하나가 놓인 기둥(잰 뒤에는 그 자리 소음 막대가 이 기둥을 채운다) */}
+                    <span className={css.track}><Armchair className={css.chair} size={44} weight={s.next ? 'fill' : 'duotone'} /></span>
                     <span className={css.seatName}>{s.name}</span>
                     <span className={css.seatWords}>{s.next ? '다음에 잴 자리' : '아직'}</span>
                   </li>
@@ -198,8 +206,8 @@ export function Seat() {
               <Chips
                 name="seat-word" legend="지금 잴 자리" showLegend
                 options={SEAT_WORDS.map((w) => ({ value: w, label: w, disabled: used.has(`${w} 자리`) }))}
-                value={word}
-                onChange={(w) => setWord(w === word ? null : w)}
+                value={pick}
+                onChange={(w) => setWord(w)}
               />
             )}
 
@@ -208,7 +216,7 @@ export function Seat() {
               {busy ? (
                 <Button variant="secondary" size="lg" onClick={stop} icon={<Stop size={18} weight="fill" aria-hidden />}>멈추기</Button>
               ) : spots.length < MAX_SPOTS ? (
-                <Button variant="primary" size="lg" onClick={() => measure()} disabled={blocked} icon={<Armchair size={22} aria-hidden />}>
+                <Button variant="primary" size="lg" onClick={() => measure(undefined, pick ? nextName : undefined)} disabled={blocked} icon={<Armchair size={22} aria-hidden />}>
                   {`${nextName} 재기`}
                 </Button>
               ) : null}
@@ -241,12 +249,12 @@ export function Seat() {
                   return (
                     <li key={s.id}>
                       <b>{s.name}</b>
-                      <span>{i === 0 ? '기준(가장 조용한 자리)' : `+${l.db} dB, 귀에는 ${times(l.sounds)} 크기로 들려요`}</span>
+                      <span>{i === 0 ? '기준(가장 조용한 자리)' : `귀에는 ${times(l.sounds)} 크기로 들려요`}</span>
                     </li>
                   );
                 })}
               </ul>
-              <p>말소리 높이(250~4000Hz)의 소음만 재요. 휴대폰 마이크로는 정확한 소리 크기를 잴 수 없어서, 같은 휴대폰으로 잰 자리끼리 차이만 봐요.</p>
+              <p>말소리와 같은 높이의 소음만 재요. 휴대폰 마이크로는 정확한 소리 크기를 잴 수 없어서, 같은 휴대폰으로 잰 자리끼리 차이만 봐요.</p>
             </details>
           )}
 

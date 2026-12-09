@@ -19,3 +19,23 @@
 .locked { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
 .locked svg { margin-top: 2px; color: var(--ink-2); }
 .inlineLink { color: var(--action-ink); font-weight: var(--fw-bold); text-underline-offset: 0.22em; }
+
+/* 청력도 범례 한 줄: 빗금 견본 + 뜻(설명 문단 대신, 결정 0020) */
+.legend { display: flex; align-items: center; gap: 10px; font-size: 1.0625rem; font-weight: var(--fw-bold); letter-spacing: -0.02em; color: var(--ink); word-break: keep-all; }
+.legend i {
+  flex: none; width: 28px; height: 18px; border-radius: 5px; background: var(--surface);
+  background-image: repeating-linear-gradient(45deg, var(--data-soft, var(--hairline-strong)) 0 2px, transparent 2px 6px);
+  box-shadow: inset 0 0 0 1.5px var(--line-field);
+}
+
+/* 인공와우: 청력도 대신 소리 체크 결과 셋. 한 줄에 이름 · 큰 숫자, 그 아래 막대 */
+.checks { margin: 0; display: grid; gap: 8px; }
+.checks > div {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'name num' 'bar bar'; align-items: baseline; gap: 8px 12px;
+  padding: 16px 18px 18px; border-radius: 20px; background: var(--surface);
+}
+.checks dt { grid-area: name; font-size: 1.0625rem; font-weight: var(--fw-bold); color: var(--ink); word-break: keep-all; }
+.checks dd { grid-area: num; margin: 0; font-size: 2rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.1; white-space: nowrap; }
+.checks dd small { margin-left: 2px; font-size: 1.0625rem; font-weight: var(--fw-bold); color: var(--ink-2); }
+.meter { grid-area: bar; height: 10px; border-radius: var(--r-pill); background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line-field); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: inherit; background: var(--action); }

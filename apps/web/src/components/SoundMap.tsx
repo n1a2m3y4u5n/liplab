@@ -33,8 +33,8 @@ type Props = {
   /** false: a picture, not buttons. 'wide': buttons only when not compact (a phone home sends people to 자세히 instead) */
   interactive?: boolean | 'wide';
   /**
-   * 'words' (결정 0017 §5): no Hz/dB numbers; the axes say what they mean in words (작은 소리 / 큰 소리, 낮은 소리 ← → 높은 소리).
-   * Default 'numbers' keeps the instrument look where it is used today.
+   * 'words' (결정 0017 §5, 기본): Hz·dB 숫자 없이 축의 뜻을 말로(작은 소리 / 큰 소리, 낮은 소리 ← → 높은 소리).
+   * 2026-12-09: 사용자에게 보이는 'Hz·dB·1k'를 걷어 내며 기본을 'words'로 바꿨다. 'numbers'는 개발용 보드에만.
    */
   axis?: 'numbers' | 'words';
 };
@@ -77,7 +77,7 @@ function smooth(points: [number, number][]): string {
 
 export function SoundMap({
   mastery, audiogram, focus = [], reveal = false, changes, compact: compactProp = false, caption = true,
-  selected: selectedId, onSelect, dimmed, size = 'normal', interactive = true, axis = 'numbers',
+  selected: selectedId, onSelect, dimmed, size = 'normal', interactive = true, axis = 'words',
 }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(600);
@@ -228,7 +228,10 @@ export function SoundMap({
           role={canTap ? 'group' : 'img'}
           aria-label={canTap
             ? '내 소리 지도: 말소리의 높낮이와 크기 위에 내 연습 기록을 표시한 그림'
-            : `내 소리 지도: 말소리 ${PHONEMES.length}개 중 익숙한 소리 ${familiar}개${changed.length ? `, 오늘 연습한 소리 ${changed.length}개` : ''}`}
+            : all.length === 0 && audiogram
+              // 연습 기록 없이 청력도만 그린 그림은 '내 청력과 말소리'('내 소리 지도'는 연습 기록 하나만 가리킨다)
+              ? '내 청력과 말소리: 말소리의 높낮이와 크기 위에 내 청력도 선을 그린 그림'
+              : `내 소리 지도: 말소리 ${PHONEMES.length}개 중 익숙한 소리 ${familiar}개${changed.length ? `, 오늘 연습한 소리 ${changed.length}개` : ''}`}
         >
           <defs>
             <linearGradient id={ids.banana} x1="0" x2="1" y1="0" y2="0" gradientUnits="objectBoundingBox">

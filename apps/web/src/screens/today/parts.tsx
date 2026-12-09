@@ -1,7 +1,9 @@
 import { Suspense, lazy, useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router';
+import { Info } from '@phosphor-icons/react';
 import { useTogether } from '../../components/cards/useTogether';
 import { PHONEMES } from '../../data/phonemes';
+import { josa, ro } from '../../lib/josa';
 import type { Plan } from '../../session/plan';
 import { useAuth } from '../../state/auth';
 import { homeworkFor, refreshHomework, showOnHome, useHomework } from '../../state/homework';
@@ -34,38 +36,61 @@ export function hello(sessions: SessionLog[], first: boolean): string {
 
 /* ── 이렇게 맞췄어요 ─────────────────────────────────── */
 
-/** 청력도 한 줄(좋은 귀, dB HL)을 작게: 가로는 음높이(로그), 세로는 아래로 갈수록 안 들림. 강조한 음역은 보라 띠. */
-function MiniAudiogram({ line, band }: { line: { hz: number; db: number }[]; band: 'high' | 'low' | 'mid' }) {
-  const x = (hz: number) => 6 + (Math.log2(hz / 250) / 5) * 52; // 250 Hz … 8 kHz → 6 … 58
-  const y = (db: number) => 8 + (db / 80) * 44;
+/** 청력도 한 줄(좋은 귀)을 타일 폭 그대로: 가로는 음높이(로그), 아래로 갈수록 안 들림. 강조한 음역은 보라 띠와 이름표.
+ *  폭에 맞춰 늘어나도 선 굵기와 점 모양은 그대로(non-scaling-stroke, 길이 0 선 + 둥근 끝 = 점). */
+function WideAudiogram({ line, band }: { line: { hz: number; db: number }[]; band: 'high' | 'low' | 'mid' }) {
+  const x = (hz: number) => 4 + (Math.log2(hz / 250) / 5) * 92; // 250 Hz … 8 kHz → 4 … 96 (%)
+  const y = (db: number) => 10 + (db / 80) * 80;
   const [a, b] = band === 'high' ? [2000, 8000] : band === 'low' ? [250, 750] : [750, 2000];
   const d = line.map((p, i) => `${i ? 'L' : 'M'}${x(p.hz).toFixed(1)} ${y(p.db).toFixed(1)}`).join('');
   return (
-    <svg viewBox="0 0 64 60" className={css.audio} aria-hidden>
-      <rect x={x(a) - 2} y="4" width={x(b) - x(a) + 4} height="52" rx="6" className={css.audioBand} />
-      <path d="M6 8H58" className={css.audioRef} />
-      <path d={d} className={css.audioLine} />
-      {line.map((p) => <circle key={p.hz} cx={x(p.hz)} cy={y(p.db)} r="2.6" className={css.audioDot} />)}
-    </svg>
-  );
-}
-
-/** 말소리와 잡음의 크기 차이(SNR)를 막대 둘로: 말소리 보라, 잡음 회색. 차이가 줄수록 잡음 막대가 자란다. */
-function SnrBars({ db }: { db: number }) {
-  const noise = Math.max(8, Math.min(34, 34 * 10 ** (-db / 40)));
-  return (
-    <span className={css.snr} aria-hidden>
-      <i style={{ height: 34 }} />
-      <i data-n style={{ height: noise }} />
+    <span className={css.audio} aria-hidden>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <rect x={x(a) - 3} y="0" width={x(b) - x(a) + 6} height="100" rx="0" className={css.audioBand} />
+        <path d="M2 10H98" className={css.audioRef} />
+        <path d={d} className={css.audioLine} />
+        {line.map((p) => <path key={p.hz} d={`M${x(p.hz).toFixed(1)} ${y(p.db).toFixed(1)}h0`} className={css.audioDot} />)}
+      </svg>
+      <b className={css.audioTag} style={{ left: `${x(a) - 3}%` }}>{band === 'high' ? '높은 소리' : band === 'low' ? '낮은 소리' : '중간 소리'}</b>
     </span>
   );
 }
 
-type Reason = { key: string; fig: ReactNode; title: string; text: ReactNode };
+/** 말소리와 잡음을 가로 막대 둘로: 말소리 보라, 잡음 회색(지금 크기), 점선은 맞히면 커지는 쪽. 오늘 화면에는 dB를 쓰지 않는다. */
+function SnrBars({ db }: { db: number }) {
+  const noise = Math.max(0.18, Math.min(0.9, 10 ** (-db / 40)));
+  return (
+    <span className={css.snr} aria-hidden>
+      <span className={css.snrRow}><b>말소리</b><span className={css.track}><i style={{ width: '100%' }} /></span></span>
+      <span className={css.snrRow}>
+        <b>잡음</b>
+        <span className={css.track}>
+          <i data-n style={{ width: `${noise * 100}%` }} />
+          <i data-grow style={{ left: `calc(${noise * 100}% + 4px)`, width: `calc(${(1 - noise) * 100}% - 4px)` }} />
+        </span>
+      </span>
+    </span>
+  );
+}
+
+/** 몇 번 바꿔 들었는지를 점으로(여덟 개까지) */
+function Times({ n }: { n: number }) {
+  return <span className={css.times} aria-hidden>{Array.from({ length: Math.min(8, n) }, (_, i) => <i key={i} />)}</span>;
+}
+
+/** 이름(타일 위 이름표), 그림 재료, 결정 한 줄(25자 안팎, ink). 굵은 이름 + 회색 문단은 쓰지 않는다(결정 0020 4번 덧붙임). */
+type Reason = { key: string; tone: string; name: string; fig: ReactNode; line: ReactNode };
+
+/** 청력도 짐작 문장(hearing/audibility hearingNote)에서 소리 글자와 음역 이름만: '입력한 청력도로 보면 ㅅ·ㅈ처럼 높은 소리가…' */
+function hearingLineText(note: string): string {
+  const m = /보면 (.+?)처럼 (?:(높은|낮은|중간) )?소리가/.exec(note);
+  if (!m) return '들리기 어려운 소리를 먼저 넣었어요';
+  return `${m[1]}처럼 ${m[2] ? `${m[2]} ` : ''}소리를 먼저 넣었어요`;
+}
 
 /**
  * 추천이 무엇에 맞췄는지(사장님 2026-12-09 "너무 뒤에서 알아서 돌아가면 너무 단순해보이는"): 계획이 뒤에서 내린 판단을
- * 실제 값의 작은 그림 하나와 한 줄로. 지난 연습에서 찾은 것(또는 시작), 청력도 맞춤, 잡음 크기, 섞인 복습.
+ * 실제 값의 그림 하나와 한 줄로. 지난 연습에서 찾은 것(또는 시작), 청력도 맞춤, 잡음 크기, 섞인 복습.
  * 계획의 이유 한 줄은 제목 아래에 이미 있으니, 여기서는 그림이 말을 더하는 것만(헷갈린 짝의 횟수, 청력도, 잡음, 복습).
  */
 function listenReasons(plan: Plan, line: ReturnType<typeof hearingLine>): Reason[] {
@@ -74,66 +99,70 @@ function listenReasons(plan: Plan, line: ReturnType<typeof hearingLine>): Reason
   // 제목 아래 이유 한 줄이 이미 그 짝을 말하면 겹쳐 쓰지 않는다(페르소나 점검 2026-12-09)
   if (c && !(plan.why.includes(c.answer) && plan.why.includes(c.picked)))
     rows.push({
-      key: 'why',
-      fig: <span className={css.pair} aria-hidden><b>{c.answer}</b><i>⇄</i><b>{c.picked}</b></span>,
-      title: '지난 연습에서 찾은 것',
-      text: <>‘{c.answer}’를 ‘{c.picked}’로 들은 적이 <b className="num">{c.n}</b>번 있어요. 그 짝을 오늘 연습에 섞었어요.</>,
+      key: 'why', tone: 'peach', name: '지난 연습',
+      fig: <span className={css.pairFig} aria-hidden><span className={css.pair}><b>{c.answer}</b><i>⇄</i><b>{c.picked}</b></span><Times n={c.n} /></span>,
+      line: <>‘{c.answer}’{josa(c.answer, '을', '를')} ‘{c.picked}’{ro(c.picked)} <span className="num">{c.n}</span>번 들어서 섞었어요</>,
     });
   if (plan.hearing) {
     const n = plan.hearing.note;
     const band = n.includes('높은') ? 'high' : n.includes('낮은') ? 'low' : 'mid';
     rows.push({
-      key: 'hearing',
-      fig: line ? <MiniAudiogram line={line} band={band} /> : <span className={css.figText} aria-hidden>dB</span>,
-      title: '내 청력도에 맞춤',
-      text: n,
+      key: 'hearing', tone: 'sky', name: '내 청력도에 맞춤',
+      fig: line ? <WideAudiogram line={line} band={band} /> : <span className={css.figBig} aria-hidden>{band === 'high' ? '높은 소리' : band === 'low' ? '낮은 소리' : '중간 소리'}</span>,
+      line: hearingLineText(n),
     });
   }
   if (plan.noise) {
-    const db = Math.round(plan.noise.start);
     rows.push({
-      key: 'noise',
-      fig: <SnrBars db={db} />,
-      title: '잡음 속에서 듣기',
-      text: <>처음엔 말소리를 잡음보다 또렷하게 들려주고, 맞히면 잡음을 조금씩 키워요.</>, // 오늘 화면에는 dB를 쓰지 않는다(그림 막대가 차이를 보인다)
+      key: 'noise', tone: 'mint', name: '잡음 속에서 듣기',
+      fig: <SnrBars db={Math.round(plan.noise.start)} />,
+      line: '처음엔 또렷하게, 맞히면 잡음을 키워요',
     });
   }
   if (plan.counts.review > 0) {
-    const pairs = plan.reviewPairs.slice(0, 2).map((p) => p.join('/')).join(', ');
+    const n = plan.reviewPairs.length || plan.counts.review;
     rows.push({
-      key: 'review',
-      fig: <span className={css.figText} aria-hidden>{plan.reviewPairs.length || plan.counts.review}<small>짝</small></span>,
-      title: '섞인 복습',
-      text: <>헷갈렸던 짝{pairs ? `(${pairs})` : ''}을 사이사이 <b className="num">{plan.counts.review}</b>문항 섞어요. 잊을 때쯤 다시 나와요.</>,
+      key: 'review', tone: 'lilac', name: '섞인 복습',
+      fig: (
+        <span className={css.reviewFig} aria-hidden>
+          <span className={css.figBig}><span className="num">{n}</span><small>짝</small></span>
+          <span className={css.pairChips}>{plan.reviewPairs.slice(0, 3).map((p) => <span key={p.join('/')}>{p.join('/')}</span>)}</span>
+        </span>
+      ),
+      line: <>헷갈린 짝을 <span className="num">{plan.counts.review}</span>문제 섞어요</>,
     });
   }
   return rows;
 }
 
-const REASON_TONE: Record<string, string> = { why: 'peach', hearing: 'sky', noise: 'mint', review: 'lilac' };
-
 /**
- * 듣기 추천의 근거: 색 면 타일마다 실제 그림(헷갈린 짝·내 청력도·잡음 막대·복습 짝 수)과 한 문단(결정 0020).
- * 말줄임·'자세히' 없이 다 보인다(전문가 채점 2026-12-09: 휴대폰에서 '청력검사가 아니에요'가 잘렸고, 회색 문단 5줄이 안 읽혔다).
+ * 듣기 추천의 근거(결정 0020 4번 덧붙임, 전문가 2차 채점 2026-12-09): 색 면 타일마다 위에 이름표, 가운데 실제 그림
+ * (헷갈린 짝·내 청력도·잡음 막대·복습 짝), 아래 결정 한 줄. PC는 두 칸 아래 전체 폭에 가로로 나란히, 휴대폰은 한 줄씩.
+ * 청력도 맞춤이 있으면 '청력검사가 아니에요' 고지를 타일 아래 한 줄로 둔다.
  */
 export function Reasons({ plan }: { plan: Plan }) {
   const audiogram = useProfile((p) => p.audiogram);
   const rows = listenReasons(plan, hearingLine(audiogram));
   if (!rows.length) return null;
+  const aided = plan.hearing?.note.includes('보청기') ?? false;
   return (
     <section className={css.why} aria-labelledby="why-title">
       <h2 id="why-title" className={css.whyTitle}>이렇게 맞췄어요</h2>
-      <ul className={css.reasons}>
+      <ul className={css.reasons} style={{ ['--n' as string]: rows.length }}>
         {rows.map((r) => (
-          <li key={r.key} className={css.reason} data-tone={REASON_TONE[r.key]}>
-            <span className={css.fig}>{r.fig}</span>
-            {/* 이름과 까닭을 한 문단으로: 굵은 이름, 이어서 같은 크기의 까닭 */}
-            <div className={css.reasonText}>
-              <h3>{r.title}</h3> <p>{r.text}</p>
-            </div>
+          <li key={r.key} className={css.reason} data-tone={r.tone}>
+            <h3 className={css.reasonName}>{r.name}</h3>
+            <div className={css.fig}>{r.fig}</div>
+            <p className={css.reasonLine}>{r.line}</p>
           </li>
         ))}
       </ul>
+      {plan.hearing && (
+        <p className={css.whyNote}>
+          <Info size={20} weight="bold" aria-hidden />
+          <span>청력도 맞춤은 앱의 예상이고, 청력검사가 아니에요.{aided && ' 보청기를 끼면 다를 수 있어요.'}</span>
+        </p>
+      )}
     </section>
   );
 }

@@ -1,7 +1,7 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { m as motion } from 'motion/react';
-import { ArrowRight, CornersOut, Plus, X } from '@phosphor-icons/react';
+import { Armchair, ArrowRight, CornersOut, Plus, X } from '@phosphor-icons/react';
 import { CaretRight } from '../../components/icons/lite';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { useTogether } from '../../components/cards/useTogether';
@@ -100,19 +100,23 @@ function GoPrep() {
   return (
     <section className={css.prep} aria-labelledby="prep-title">
       <h2 id="prep-title" className={css.h2}>가기 전에 준비</h2>
+      {/* 칸 위에 보이는 이름(접근성 채점 2026-12-09, 3.3.2: 쓰기 시작하면 안내 글이 사라져 무엇을 쓰는 칸인지 몰랐다).
+          보내기는 칸 안 오른쪽 끝의 둥근 아이콘(결정 0020: 칸 밖 남색 채운 단추를 없앰) */}
       <form className={css.prepForm} onSubmit={go}>
-        <label htmlFor={id} className="visually-hidden">어디 가요?</label>
-        <input
-          id={id}
-          className={css.prepInput}
-          value={v}
-          onChange={(e) => setV(e.target.value)}
-          placeholder="어디 가요? 약국, 면접…"
-          maxLength={20}
-          autoComplete="off"
-          enterKeyHint="go"
-        />
-        <button type="submit" className={css.prepGo} aria-label="준비 보기"><ArrowRight size={22} weight="bold" aria-hidden /></button>
+        <label htmlFor={id} className={css.fieldName}>어디 가요?</label>
+        <div className={css.field}>
+          <input
+            id={id}
+            className={css.prepInput}
+            value={v}
+            onChange={(e) => setV(e.target.value)}
+            placeholder="약국, 면접…"
+            maxLength={20}
+            autoComplete="off"
+            enterKeyHint="go"
+          />
+          <button type="submit" className={css.inGo} aria-label="준비 보기"><ArrowRight size={22} weight="bold" aria-hidden /></button>
+        </div>
       </form>
       <p className={css.prepNear} aria-live="polite">{near ? `‘${near.label}’ 준비로 보여 드려요` : ''}</p>
       <ul className={css.placeChips}>
@@ -155,7 +159,7 @@ function SayBox() {
 
   return (
     <form className={`${css.say} sq`} onSubmit={show} aria-label="상대에게 보여 줄 말">
-      <label htmlFor={`${uid}-say`} className="visually-hidden">상대에게 보여 줄 말</label>
+      <label htmlFor={`${uid}-say`} className={css.fieldName}>상대에게 보여 줄 말</label>
       <textarea
         id={`${uid}-say`}
         ref={ref}
@@ -163,7 +167,7 @@ function SayBox() {
         value={text}
         onChange={(e) => { setText(e.target.value); setNudge(false); }}
         onKeyDown={onKey}
-        placeholder="상대에게 보여 줄 말을 쓰세요"
+        placeholder="여기에 쓰세요"
         rows={2}
         maxLength={MAX_SAY}
         enterKeyHint="go"
@@ -198,6 +202,9 @@ function PhraseRow({ card, deck }: { card: RequestCard; deck: string }) {
     <li>
       <Link to={`/cards/show/${card.id}?deck=${deck}`} className={css.row} viewTransition>
         <span className={css.rowText}>{card.text}</span>
+        {/* 누르면 크게 보인다는 표시(전문가 채점 2026-12-09: 줄을 누를 수 있는지 몰랐다) */}
+        <span className={css.rowBig} aria-hidden><CornersOut size={20} weight="bold" />크게</span>
+        <span className="visually-hidden">, 크게 보여 주기</span>
       </Link>
     </li>
   );
@@ -205,7 +212,7 @@ function PhraseRow({ card, deck }: { card: RequestCard; deck: string }) {
 
 /**
  * 도구 셋(결정 0020): 칸마다 그 도구가 실제로 보여 주는 것을 그린다. 마주 보고 글로는 위 반이 뒤집힌 작은 화면,
- * 자리 고르기는 자리마다 잰 소음 막대, 나와 대화하는 법은 내 카드의 실제 부탁. 이름은 한 줄.
+ * 자리 고르기는 견줄 자리 셋(잰 결과처럼 보이던 막대 대신, 전문가 채점 2026-12-09), 나와 대화하는 법은 내 카드의 실제 부탁.
  */
 function Tools() {
   const t = useTogether();
@@ -226,11 +233,10 @@ function Tools() {
         <li>
           <Link to="/cards/seat" className={css.tool} data-tone="mint" viewTransition>
             <span className={css.seats} aria-hidden>
-              <span><i style={{ '--h': 0.78 } as CSSProperties} /><small>문 옆</small></span>
-              <span data-best><i style={{ '--h': 0.38 } as CSSProperties} /><small>안쪽</small></span>
-              <span><i style={{ '--h': 0.6 } as CSSProperties} /><small>창가</small></span>
+              {['창가', '안쪽', '문 옆'].map((w) => <span key={w}><Armchair size={26} weight="duotone" /><small>{w}</small></span>)}
             </span>
             <span className={css.toolName}>자리 고르기</span>
+            <span className="visually-hidden">: 자리마다 5초씩 재서 더 조용한 곳을 찾아요</span>
           </Link>
         </li>
         <li>

@@ -34,8 +34,9 @@ test('lips: watch a lesson, practise lips-only to the end, the log is saved and 
   const list = page.locator(`#${await look.getAttribute('aria-controls')}`);
   await expect(list.getByRole('listitem')).toHaveCount(6);
   const first = list.getByRole('link', { name: /입술이 닫히는 소리/ });
-  await expect(first).toContainText('추천'); // the first lesson not seen yet is the recommendation; the other five say 처음
-  await expect(list.getByRole('link').filter({ hasText: '처음' })).toHaveCount(5);
+  // the first lesson not seen yet is the recommendation. 진도는 글자로(2026-12-09): 처음인 수업 여섯은 화면에 비워 두고 읽기 프로그램에만 '처음'
+  await expect(first).toContainText('추천');
+  await expect(list.getByRole('link').filter({ hasText: '처음' })).toHaveCount(6);
 
   // a lesson (decision 0020): title, one face, the note for the chosen letter, letter and word chips, one primary button.
   // The review status is a footnote, never a pill under the title; no dev toggle on a learner screen.

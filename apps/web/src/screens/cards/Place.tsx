@@ -1,7 +1,7 @@
 import { useId, useState, type CSSProperties, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { m as motion } from 'motion/react';
-import { ArrowUpRight, Check, CornersOut, Plus } from '@phosphor-icons/react';
+import { ArrowRight, ArrowUpRight, CaretDown, Check, CornersOut, Plus } from '@phosphor-icons/react';
 import { radioKeys, rovingTab } from '../../components/ui/radioKeys';
 import { Chips } from '../../components/cards/Chips';
 import { ButtonLink, Button } from '../../components/ui/Button';
@@ -22,8 +22,10 @@ const same = (a: string, b: string) => a.replace(/[.\s]+$/, '').trim() === b.rep
 
 /**
  * 장소 준비 (대화 탭, 결정 0020). 제목은 그곳 이름. 휴대폰은 한 줄로, PC는 두 칸으로 꽉 차게:
- * 왼쪽 = 보여 줄 말(큰 면) + 가기 전에 할 일(할 일과 까닭을 한 문단으로), 오른쪽 = 들을 말 입모양 + 이어지는 도구 +
- * 다녀와서 + 다른 곳. 사장님 2026-12-09 "두꺼운 글씨 아래에 작은 글씨 설명 눈에 ㅈㄴ 안들어와", "꽉 차는 디자인".
+ * 왼쪽 = 보여 줄 말(큰 면) + 가기 전에 할 일(할 일 한 줄, 까닭은 눌러서 펼친다) + 다른 곳,
+ * 오른쪽 = 들을 말 입모양 + 이어지는 도구 + 다녀와서. 두 칸의 끝선이 비슷하게 맞도록 '다른 곳'을 왼쪽 아래에 둔다.
+ * 사장님 2026-12-09 "두꺼운 글씨 아래에 작은 글씨 설명 눈에 ㅈㄴ 안들어와", "꽉 차는 디자인".
+ * 결정 0020 4번 덧붙임: 굵은 할 일 뒤에 까닭 문단을 잇지 않는다. 할 일만 한 줄, 까닭은 펼침 안에.
  */
 export function Place() {
   const calm = useCalm();
@@ -53,14 +55,28 @@ export function Place() {
             <ol className={css.tips}>
               {place.tips.map((t, i) => (
                 <li key={t.head}>
-                  {/* 순서 숫자(체크 표시는 '이미 한 일'로 읽혔다, 전문가 채점 2026-12-09) */}
-                  <span className={css.tick} aria-hidden>{i + 1}</span>
-                  {/* 할 일과 까닭을 한 문단으로: 굵은 할 일, 이어서 같은 크기의 까닭 */}
-                  <p><b>{t.head}</b> {t.why}</p>
+                  {/* 할 일은 한 줄(순서 숫자 + 할 일), 까닭은 줄을 누르면 펼친다(전문가 2차 채점 2026-12-09) */}
+                  <details className={css.tip}>
+                    <summary>
+                      <span className={css.tick} aria-hidden>{i + 1}</span>
+                      <b>{t.head}</b>
+                      <CaretDown size={18} weight="bold" aria-hidden className={css.caret} />
+                    </summary>
+                    <p>{t.why}</p>
+                  </details>
                 </li>
               ))}
             </ol>
           </motion.section>
+
+          <nav aria-labelledby="pl-other" className={`${css.section} ${css.otherNav}`}>
+            <h2 id="pl-other" className={css.h2}>다른 곳</h2>
+            <ul className={css.others}>
+              {PLACES.filter((p) => typed || p.id !== place.id).map((p) => (
+                <li key={p.id}><Link to={`/cards/place?at=${p.id}`} className={css.other} replace>{p.label}</Link></li>
+              ))}
+            </ul>
+          </nav>
         </div>
 
         <div className={css.col}>
@@ -81,12 +97,12 @@ export function Place() {
 
           {pack && (
             <motion.div {...enter(3, calm)}>
-              <Link to="/practice/situations/hospital" className={css.tool} data-tone="peach" viewTransition>
+              <Link to={`/practice/situations/${pack.id}`} className={css.tool} data-tone="peach" viewTransition>
                 <span className={css.figs} aria-hidden>
                   <span><b className="num">{pack.phrases.length}</b>문장</span>
                   <span><b className="num">{pack.scenarios.length}</b>장면</span>
                 </span>
-                <span className={css.toolName}>{place.label}에서 듣게 될 말 연습</span>
+                <span className={css.toolName}>{place.label}에서 듣게 될 말 연습<ArrowRight size={20} weight="bold" aria-hidden /></span>
                 <span className="visually-hidden">: 듣기 {pack.phrases.length}문장과 되묻기 {pack.scenarios.length}장면</span>
               </Link>
             </motion.div>
@@ -99,7 +115,7 @@ export function Place() {
                   <span data-best><i style={{ '--h': 0.38 } as CSSProperties} /><small>안쪽</small></span>
                   <span><i style={{ '--h': 0.6 } as CSSProperties} /><small>창가</small></span>
                 </span>
-                <span className={css.toolName}>자리 고르기</span>
+                <span className={css.toolName}>자리 고르기<ArrowRight size={20} weight="bold" aria-hidden /></span>
                 <span className="visually-hidden">: 앉을 자리마다 소음을 재서 더 조용한 곳을 찾아요</span>
               </Link>
             </motion.div>
@@ -109,15 +125,6 @@ export function Place() {
             <h2 id="pl-after" className={css.tileHead}>다녀와서, 얼마나 어려웠나요?</h2>
             <After place={place} title={title} />
           </motion.section>
-
-          <nav aria-labelledby="pl-other" className={css.section}>
-            <h2 id="pl-other" className={css.h2}>다른 곳</h2>
-            <ul className={css.others}>
-              {PLACES.filter((p) => typed || p.id !== place.id).map((p) => (
-                <li key={p.id}><Link to={`/cards/place?at=${p.id}`} className={css.other} replace>{p.label}</Link></li>
-              ))}
-            </ul>
-          </nav>
         </div>
       </div>
     </div>
@@ -168,7 +175,8 @@ function After({ place, title }: { place: PlaceT; title: string }) {
   if (saved) {
     return (
       <div className={css.saved} role="status">
-        <p><b>내 귀 노트에 남겼어요.</b> 다음에 {title}에 갈 때 무엇이 도움이 됐는지 볼 수 있어요.</p>
+        <p className={css.savedLine}>내 귀 노트에 남겼어요.</p>
+        <span className="visually-hidden">다음에 {title}에 갈 때 무엇이 도움이 됐는지 볼 수 있어요.</span>
         <div className={css.controls}>
           <ButtonLink to="/records/notes" variant="secondary" size="md">노트 보기</ButtonLink>
           <Button variant="quiet" size="md" onClick={() => setSaved(false)}>하나 더 적기</Button>
@@ -181,10 +189,12 @@ function After({ place, title }: { place: PlaceT; title: string }) {
       <div className={css.levels} role="radiogroup" aria-labelledby="pl-after" onKeyDown={radioKeys}>
         {[1, 2, 3, 4, 5].map((k, i) => (
           <button key={k} type="button" role="radio" aria-checked={level === k} tabIndex={rovingTab(level === k, i, level !== null)} onClick={() => setLevel(k)}>
-            <b className="num">{k}</b><span>{LEVEL_WORD[k]}</span>
+            <b className="num">{k}</b><span className={css.levelWord}>{LEVEL_WORD[k]}</span>
           </button>
         ))}
       </div>
+      {/* 휴대폰: 칸이 좁아 칸마다 말을 쓰면 꺾인다. 양 끝 이름만 아래 한 줄로(읽기 프로그램은 칸마다 말을 읽는다) */}
+      <p className={css.levelEnds} aria-hidden><span>{LEVEL_WORD[1]}</span><span>{LEVEL_WORD[5]}</span></p>
       {open && (
         <>
           <Chips

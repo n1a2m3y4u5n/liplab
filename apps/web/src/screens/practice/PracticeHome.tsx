@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { m as motion } from 'motion/react';
 import { ArrowRight, CaretDown, Check } from '@phosphor-icons/react';
@@ -63,24 +63,32 @@ function TrackTabs({ value, rec, names, onPick }: { value: TrackId; rec: TrackId
 /* ── 단계 ─────────────────────────────────────────── */
 
 /**
- * 수업 한 줄: 상태 표시 · 이름 · 소리 글자 · (추천이면) 추천. 설명 한 줄은 추천 수업에만 둔다.
- * '봤어요'·'처음' 같은 상태 말은 표시(✓·반원·빈 원)가 맡고 읽기 프로그램에만 읽힌다.
+ * 진도는 그림(반쪽·빈 원·체크) 대신 글자로(전문가 채점 2026-12-09: 반쪽 원에 범례가 없어 뜻을 몰랐다).
+ * 한 것은 '익숙해요'·'해 봤어요', 하는 중은 '하는 중 1/3', 처음은 비워 둔다.
+ */
+function stateWord(item: Item): string {
+  if (item.state === 'done') return item.stateText === '익숙해짐' ? '익숙해요' : item.stateText;
+  if (item.state === 'doing') { const f = item.stateText.match(/\d+\/\d+/); return f ? `하는 중 ${f[0]}` : '하는 중'; }
+  return '';
+}
+
+/**
+ * 수업 한 줄: 이름 · 소리 글자 · 오른쪽 값 하나(진도 글자, 추천이면 '추천'). 설명 문단은 두지 않는다(결정 0020:
+ * 굵은 이름 뒤에 회색 까닭 문단이 붙던 것). 까닭은 읽기 프로그램에만 읽힌다.
  */
 function ItemRow({ item, next }: { item: Item; next: boolean }) {
+  const word = stateWord(item);
   const body = (
     <>
-      <span className={css.itemDot} data-state={item.state} aria-hidden>
-        {item.state === 'done' && <Check size={13} weight="bold" />}
+      <span className={css.itemTitle}>
+        {next ? <b>{item.title}</b> : item.title}
+        {item.tag && <span className={css.tag}><span className="visually-hidden">, 소리 </span>{item.tag}</span>}
+        {next && item.detail && <span className="visually-hidden">, {item.detail}</span>}
       </span>
-      <span className={css.itemBody}>
-        <span className={css.itemTitle}>
-          {next ? <b>{item.title}</b> : item.title}
-          {item.tag && <span className={css.tag}><span className="visually-hidden">, 소리 </span>{item.tag}</span>}
-          {/* 추천 수업만: 이름 뒤에 같은 크기로 까닭을 잇는다(결정 0020, 굵은 이름 아래 작은 회색 줄 금지) */}
-          {next && item.detail && <span className={css.itemDetail}>{item.detail}</span>}
-        </span>
-      </span>
-      {next ? <b className={css.itemRec}>추천</b> : <span className="visually-hidden">, {item.stateText}</span>}
+      {word
+        ? <span className={css.itemState} data-state={item.state}>{item.state === 'done' && <Check size={16} weight="bold" aria-hidden />}{word}</span>
+        : <span className="visually-hidden">, {item.stateText}</span>}
+      {next && <b className={css.itemRec}>추천</b>}
     </>
   );
   return (
@@ -120,7 +128,7 @@ function LevelRow({ level, index, t, open, onToggle }: { level: Level; index: nu
   );
 }
 
-function Path({ t }: { t: TrackView }) {
+function Path({ t, box }: { t: TrackView; box: RefObject<HTMLElement | null> }) {
   const [open, setOpen] = useState<Set<number>>(() => new Set([t.at]));
   // 종류를 바꾸면 그 종류의 지금 단계만 펼친다
   useEffect(() => setOpen(new Set([t.at])), [t.id, t.at]);
@@ -131,7 +139,7 @@ function Path({ t }: { t: TrackView }) {
     return n;
   });
   return (
-    <section className={css.pathWrap} aria-labelledby="path-h">
+    <section ref={box} className={css.pathWrap} aria-labelledby="path-h">
       <h2 id="path-h" className={css.groupTitle}>단계</h2>
       <ol className={css.path}>
         {t.levels.map((l, i) => <LevelRow key={l.n} level={l} index={i} t={t} open={open.has(i)} onToggle={() => toggle(i)} />)}
@@ -142,7 +150,7 @@ function Path({ t }: { t: TrackView }) {
 
 /* ── 도구 ─────────────────────────────────────────── */
 
-/** 아무 말 입모양: 타일 안의 입력칸에 적고 바로 연다 */
+/** 아무 말 입모양: 타일 안의 입력칸에 적고 바로 연다. 보내기는 칸 안 오른쪽 끝의 둥근 아이콘(결정 0020: 남색 채운 단추 없앰) */
 function SayTile() {
   const nav = useNavigate();
   const [v, setV] = useState('');
@@ -170,8 +178,7 @@ function SayTile() {
           enterKeyHint="go"
           lang="ko"
         />
-        <button type="submit" className={css.sayGo}>
-          <span className="visually-hidden">입모양 보기</span>
+        <button type="submit" className={css.sayGo} aria-label="입모양 보기">
           <ArrowRight size={22} weight="bold" aria-hidden />
         </button>
       </div>
@@ -185,11 +192,10 @@ function PairTile() {
   return (
     <Link to={`/practice/lips/say?text=${encodeURIComponent(a)}&vs=${encodeURIComponent(b)}`} className={css.tile} data-tone="peach" viewTransition>
       <span className={css.tileBig} aria-hidden>{a}<i>·</i>{b}</span>
-      {/* 이름과 지금 값을 한 줄로(결정 0020): 굵은 이름 뒤에 같은 크기의 값 */}
+      {/* 큰 재료와 이름 한 줄만(전문가 채점 2026-12-09: 이름 뒤에 붙은 '입으로 같아요'가 설명 줄로 읽혔다) */}
       <span className={css.tileFoot}>
         <span className={css.tileName}>두 말 견주기</span>
         <span className="visually-hidden">: {a}와 {b}는 입으로 {same ? '거의 같아요' : '달라요'}</span>
-        <span className={css.tileValue} aria-hidden> {same ? '입으로 같아요' : '입으로 달라요'}</span>
       </span>
     </Link>
   );
@@ -213,7 +219,7 @@ function ReviewTile() {
       )}
       <span className={css.tileFoot}>
         <span className={css.tileName}>다시 볼 짝</span>
-        <span className={css.tileValue}> {pairs.length === 0 ? '틀린 짝이 생기면 모여요' : due > 0 ? `오늘 ${due}개` : `${pairs.length}개, 오늘은 쉬어요`}</span>
+        <span className={css.tileValue}>{pairs.length === 0 ? '아직 없어요' : due > 0 ? `오늘 ${due}개` : '오늘은 쉬어요'}</span>
       </span>
     </Link>
   );
@@ -235,7 +241,7 @@ function MapTile() {
       </span>
       <span className={css.tileFoot}>
         <span className={css.tileName}>내 소리 지도</span>
-        <span className={css.tileValue}> 익숙한 소리 {rec.totals.familiar}개</span>
+        <span className="visually-hidden">: 소리 {PHONEMES.length}개 중 {rec.totals.familiar}개 익숙해요</span>
       </span>
     </Link>
   );
@@ -248,7 +254,7 @@ function CheckTile() {
       <span className={css.tileBig} aria-hidden>4<i>·</i>7<i>·</i>2</span>
       <span className={css.tileFoot}>
         <span className={css.tileName}>소리 체크</span>
-        <span className={css.tileValue}> 잡음 속 숫자 셋</span>
+        <span className="visually-hidden">: 잡음 속 숫자 셋</span>
       </span>
     </Link>
   );
@@ -261,7 +267,7 @@ function ShapesTile() {
       <span className={css.tileBig} aria-hidden>오<i>≠</i>우</span>
       <span className={css.tileFoot}>
         <span className={css.tileName}>모양 하나씩 보기</span>
-        <span className={css.tileValue}> 멈춰서 견주기</span>
+        <span className="visually-hidden">: 멈춰서 견주기</span>
       </span>
     </Link>
   );
@@ -337,6 +343,25 @@ function Tools({ id }: { id: TrackId }) {
   );
 }
 
+/**
+ * PC 빈자리(전문가 채점 2026-12-09: 학습 네 탭에서 한쪽 열이 180~250px 일찍 끝났다). 종류를 고를 때 한 번, 왼쪽 무대 칸과
+ * 오른쪽 단계 칸의 높이를 재서 도구 자리를 고른다: 아래 한 줄('row'), 왼쪽 무대 밑('path'), 오른쪽 단계 밑('lead').
+ * 두 열 끝의 차이가 가장 작은 자리. 단계를 펼칠 때마다 바꾸면 도구가 눈앞에서 옮겨 다니므로 종류가 바뀔 때만 잰다.
+ */
+type ToolsPlace = 'row' | 'path' | 'lead';
+const TOOLS_H = 380; // 두 단 도구 묶음의 대략 높이(제목 + 타일 두 줄)
+function useToolsPlace(id: TrackId, lead: RefObject<HTMLElement | null>, path: RefObject<HTMLElement | null>): ToolsPlace {
+  const [place, setPlace] = useState<ToolsPlace>('row');
+  useLayoutEffect(() => {
+    const L = lead.current?.getBoundingClientRect().height ?? 0;
+    const P = path.current?.getBoundingClientRect().height ?? 0;
+    if (!L || !P) return;
+    const gaps: [ToolsPlace, number][] = [['row', Math.abs(L - P)], ['path', Math.abs(L + TOOLS_H - P)], ['lead', Math.abs(L - P - TOOLS_H)]];
+    setPlace(gaps.sort((a, b) => a[1] - b[1])[0]![0]);
+  }, [id, lead, path]);
+  return place;
+}
+
 export function PracticeHome() {
   const reduce = useCalm();
   const wide = useMedia('(min-width: 1024px)');
@@ -352,14 +377,17 @@ export function PracticeHome() {
   // 시작 단추: 듣기는 오늘 연습(추천 단계의 추천 수업), 나머지는 그 종류의 다음 수업
   const to = id === 'listen' ? n.to : next?.to ?? n.to;
   const go = id === 'listen' ? n.go : next ? `${next.title} 시작` : n.go;
+  const lead = useRef<HTMLElement>(null);
+  const path = useRef<HTMLElement>(null);
+  const long = useToolsPlace(id, lead, path);
   return (
     <div className={`${css.page} hub`}>
       <motion.header className={css.top} {...enter(0, reduce)}>
         <h1 className={css.title}>학습</h1>
       </motion.header>
       <TrackTabs value={id} rec={learn.recommended} names={names} onPick={pick} />
-      <motion.div key={id} id="track-panel" role="tabpanel" aria-labelledby={`tab-${id}`} className={css.panel} {...enter(1, reduce)}>
-        <section className={css.lead} aria-labelledby="track-next">
+      <motion.div key={id} id="track-panel" role="tabpanel" aria-labelledby={`tab-${id}`} className={css.panel} data-long={long} {...enter(1, reduce)}>
+        <section ref={lead} className={css.lead} aria-labelledby="track-next">
           <div className={css.stage} data-track={id}>
             <p className={css.stageHead}>
               <span className={css.where}><b>{t.name}</b> {n.where}</span>
@@ -377,7 +405,7 @@ export function PracticeHome() {
           </Link>
           {id === 'speak' && <p className={css.note}>녹음은 저장하지 않고 이 기기 밖으로 보내지 않아요. 점수는 참고 점수예요.</p>}
         </section>
-        <Path t={t} />
+        <Path t={t} box={path} />
         <Tools id={id} />
       </motion.div>
     </div>

@@ -1,11 +1,12 @@
 /* 장소 준비 (결정 0020): 흰 바탕, 색 면 타일에 실제 재료, 이름 한 줄. 작은 회색 설명 없음.
-   휴대폰 한 줄, PC 두 칸(1.2fr / 1fr): 왼쪽 보여 줄 말·할 일, 오른쪽 들을 말·도구·다녀와서·다른 곳. */
+   휴대폰 한 줄, PC 두 칸(1.2fr / 1fr): 왼쪽 보여 줄 말·할 일·다른 곳, 오른쪽 들을 말·도구·다녀와서.
+   내용 폭은 탭 화면과 같은 1120(여백은 그 바깥, me.module.css와 같은 방식). */
 .page {
-  max-width: 1120px; margin-inline: 0;
+  max-width: calc(1120px + 40px); margin-inline: 0;
   padding: 0 20px calc(env(safe-area-inset-bottom) + 120px); /* 위 여백은 PageHead가 */
 }
-@media (min-width: 600px) { .page { padding: 0 32px 64px; } }
-@media (min-width: 1024px) { .page { padding: 0 40px 64px; } }
+@media (min-width: 600px) { .page { max-width: calc(1120px + 64px); padding: 0 32px 64px; } }
+@media (min-width: 1024px) { .page { max-width: calc(1120px + 80px); padding: 0 40px 64px; } }
 
 .basis {
   display: inline-flex; align-items: center; min-height: 36px; margin: -16px 0 20px; padding: 0 14px; border-radius: 12px;
@@ -35,15 +36,31 @@
 .askSave:active { transform: scale(0.97); }
 @media (hover: hover) { .askSave:hover { color: var(--action-ink); } }
 
-/* ── 가기 전에 할 일: 체크 하나, 할 일과 까닭을 한 문단으로 ─── */
+/* ── 가기 전에 할 일: 할 일 한 줄(순서 숫자 + 할 일 + 꺾쇠), 누르면 까닭이 ink 글로 펼쳐진다 ─── */
 .tips { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1.5px solid var(--paper-3); }
-.tips li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding: 16px 0; border-bottom: 1.5px solid var(--paper-3); }
-.tick {
-  width: 28px; height: 28px; margin-top: 0; display: grid; place-items: center; border-radius: 50%;
-  background: var(--action-tint); color: var(--action-ink); font-size: 1rem; font-weight: var(--fw-heavy);
+.tips li { border-bottom: 1.5px solid var(--paper-3); }
+.tip { interpolate-size: allow-keywords; }
+.tip summary {
+  display: grid; grid-template-columns: 22px minmax(0, 1fr) 20px; align-items: center; gap: 12px; min-height: 60px; padding: 10px 2px;
+  cursor: pointer; list-style: none; border-radius: 12px;
+  transition: color var(--dur-quick) var(--ease-out);
 }
-.tips p { font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.6; color: var(--ink-2); word-break: keep-all; text-wrap: pretty; }
-.tips b { font-weight: var(--fw-heavy); color: var(--ink); letter-spacing: -0.02em; }
+.tip summary::-webkit-details-marker { display: none; }
+.tip b { font-size: 1.0625rem; font-weight: var(--fw-heavy); line-height: 1.4; color: var(--ink); letter-spacing: -0.02em; word-break: keep-all; text-wrap: pretty; }
+.tick { font-size: 1.0625rem; font-weight: var(--fw-heavy); color: var(--action-ink); font-variant-numeric: tabular-nums; }
+.caret { color: var(--ink-2); transition: transform var(--dur-move) var(--ease-out); }
+.tip[open] .caret { transform: rotate(180deg); }
+@media (hover: hover) { .tip summary:hover b { color: var(--action-ink); } }
+/* 펼친 까닭: 같은 줄 안에서 ink 글 한두 줄. 높이는 자연스럽게 열린다(지원하는 브라우저) */
+.tip p {
+  padding: 0 32px 16px 34px; font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.6; color: var(--ink);
+  word-break: keep-all; text-wrap: pretty;
+}
+.tip::details-content {
+  block-size: 0; overflow: hidden; opacity: 0;
+  transition: block-size var(--dur-move) var(--ease-out), opacity var(--dur-move) var(--ease-out), content-visibility var(--dur-move) allow-discrete;
+}
+.tip[open]::details-content { block-size: auto; opacity: 1; }
 
 /* ── 들을 말: 하늘 면, 한 줄씩, 누르면 3D 얼굴이 그 말을 소리 없이 말한다 ── */
 .hear { display: grid; gap: 6px; padding: 20px 20px 8px; border-radius: 32px; background: var(--tile-sky); }
@@ -68,7 +85,9 @@
 .tool[data-tone='mint'] { background: var(--tile-mint); }
 @media (hover: hover) { .tool:hover { box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ink) 12%, transparent); } }
 .tool:active { transform: scale(0.98); }
-.toolName { font-size: 1.125rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
+.toolName { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 1.125rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
+.toolName svg { flex: none; transition: transform var(--dur-quick) var(--ease-out); }
+@media (hover: hover) { .tool:hover .toolName svg { transform: translateX(3px); } }
 .figs { display: flex; align-items: flex-end; gap: 20px; }
 .figs > span { display: inline-flex; align-items: baseline; gap: 4px; font-size: 1.0625rem; font-weight: var(--fw-bold); color: var(--tile-peach-ink); }
 .figs b { font-size: 3rem; font-weight: var(--fw-heavy); line-height: 1; letter-spacing: -0.05em; color: var(--ink); }
@@ -90,6 +109,13 @@
 }
 .levels button b { font-size: 1.25rem; font-weight: var(--fw-heavy); color: var(--ink); line-height: 1.1; }
 .levels button span { font-size: 0.9375rem; font-weight: var(--fw-bold); text-align: center; line-height: 1.2; word-break: keep-all; }
+.levelEnds { display: none; }
+/* 휴대폰: 칸 안의 말은 읽기 프로그램에만, 눈에는 양 끝 이름 한 줄 */
+@media (max-width: 599px) {
+  .levels button .levelWord { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .levels button { min-height: 56px; }
+  .levelEnds { display: flex; justify-content: space-between; margin-top: -10px; font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--ink-2); }
+}
 .levels button:active { transform: scale(0.96); }
 .levels button[aria-checked='true'] { background: var(--action); color: var(--on-action); }
 .levels button[aria-checked='true'] b { color: var(--on-action); }
@@ -105,8 +131,7 @@
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .fine { font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); }
 .saved { display: grid; gap: 12px; }
-.saved p { font-size: 1.0625rem; line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
-.saved b { color: var(--ink); }
+.savedLine { font-size: 1.1875rem; font-weight: var(--fw-heavy); line-height: 1.4; letter-spacing: -0.03em; color: var(--ink); }
 
 /* ── 다른 곳: 모두 보이게 줄바꿈 ─────────────────────────── */
 .others { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -117,6 +142,12 @@
   transition: background var(--dur-quick) var(--ease-out);
 }
 @media (hover: hover) { .other:hover { background: var(--paper-3); } }
+
+/* 휴대폰·태블릿: 한 줄. 두 칸 묶음을 풀고 '다른 곳'을 맨 아래로(PC에서는 왼쪽 칸 아래에서 끝선을 맞춘다) */
+@media (max-width: 1023px) {
+  .col { display: contents; }
+  .otherNav { order: 1; }
+}
 
 /* PC: 두 칸, 보여 줄 말을 더 크게 */
 @media (min-width: 1024px) {

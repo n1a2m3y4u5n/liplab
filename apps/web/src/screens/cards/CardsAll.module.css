@@ -5,7 +5,7 @@
   padding: 0 20px calc(env(safe-area-inset-bottom) + 120px); /* 위 여백은 PageHead가 */
 }
 @media (min-width: 600px) { .page { padding: 0 32px 64px; } }
-@media (min-width: 1024px) { .page { padding: 0 40px 64px; } }
+@media (min-width: 1024px) { .page { max-width: calc(1120px + 80px); padding: 0 40px 64px; } } /* 내용 폭 1120: 탭 화면과 같은 끝선 */
 
 /* 제목 아래 한 줄: 17px, 잉크 색(결정 0020-3) */
 .lead {
@@ -17,17 +17,18 @@
 .tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: 36px; }
 .search {
   position: relative; display: flex; align-items: center; gap: 10px;
-  min-height: 60px; padding: 0 8px 0 18px; border-radius: 20px; background: var(--paper-2);
+  min-height: 60px; padding: 0 8px 0 18px; border-radius: 20px; background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--line-field); /* 칸 경계 3:1 이상(접근성 채점 2026-12-09: 회색 면은 흰 바탕과 1.13:1) */
   transition: box-shadow var(--dur-quick) var(--ease-out);
 }
-.search:focus-within { box-shadow: 0 0 0 3px var(--action); }
+.search:focus-within { box-shadow: inset 0 0 0 1.5px var(--action), 0 0 0 3px var(--action-tint); }
 .searchIcon { flex: none; color: var(--ink-2); }
 .search input {
   flex: 1; min-width: 0; width: 0; height: 60px; border: 0; outline: none; background: transparent;
   font: inherit; font-size: 1.125rem; font-weight: var(--fw-semibold); letter-spacing: -0.02em; color: var(--ink);
 }
 .search input:focus-visible { outline: none; }
-.search input::placeholder { color: var(--ink-4); font-weight: var(--fw-medium); }
+.search input::placeholder { color: var(--ink-2); font-weight: var(--fw-medium); }
 .search input::-webkit-search-cancel-button { display: none; }
 .clear {
   width: 44px; height: 44px; flex: none; display: grid; place-items: center;

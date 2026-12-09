@@ -189,10 +189,10 @@ export function ShowMode() {
           </button>
         )}
         {free ? (
-          <p className={css.keys} aria-hidden><kbd>Space</kbd> 돌리기, <kbd>Esc</kbd> 닫기</p>
+          <p className={css.keys} aria-hidden><kbd>띄어쓰기 키</kbd> 돌리기, <kbd>나가기 키</kbd> 닫기</p>
         ) : (
           <>
-            <p className={css.keys} aria-hidden><kbd>←</kbd><kbd>→</kbd> 넘기기, <kbd>Space</kbd> 돌리기, <kbd>Esc</kbd> 닫기</p>
+            <p className={css.keys} aria-hidden><kbd>←</kbd><kbd>→</kbd> 넘기기, <kbd>띄어쓰기 키</kbd> 돌리기, <kbd>나가기 키</kbd> 닫기</p>
             <p className={css.swipe} aria-hidden>옆으로 밀어서 넘겨요</p>
           </>
         )}

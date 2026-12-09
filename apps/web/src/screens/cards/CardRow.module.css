@@ -24,20 +24,27 @@
 @media (hover: hover) { .row:hover .words { color: var(--action-ink); } .row:hover .open { color: var(--action); } }
 .row:has(.hit:active) .words { opacity: 0.6; }
 
-.side { display: flex; align-items: center; }
+.side { display: flex; align-items: center; gap: 2px; }
+/* 단추: 그림 + 이름(15px). 휴대폰은 그림 위·이름 아래로 쌓아 폭을 아낀다 */
 .icon {
-  position: relative; z-index: 2; width: 48px; height: 48px; display: grid; place-items: center;
-  border: 0; border-radius: 16px; background: transparent; color: var(--ink-2); cursor: pointer;
+  position: relative; z-index: 2; min-width: 48px; height: 52px; padding: 0 6px; display: grid; justify-items: center; align-content: center; gap: 1px;
+  border: 0; border-radius: 16px; background: transparent; color: var(--ink-2); cursor: pointer; font: inherit;
   transition: color var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
 }
+.word { font-size: 0.9375rem; font-weight: var(--fw-bold); line-height: 1.15; letter-spacing: -0.01em; white-space: nowrap; }
 .icon[aria-pressed='true'] { color: var(--action); }
 .icon:disabled { opacity: 0.3; cursor: default; }
 @media (hover: hover) { .icon:hover:not(:disabled) { color: var(--ink); background: color-mix(in oklab, var(--ink) 6%, transparent); } }
 .icon[aria-pressed='true']:hover { color: var(--action); }
-.open { width: 44px; height: 48px; display: grid; place-items: center; color: var(--ink-4); transition: color var(--dur-quick) var(--ease-out); }
+.open {
+  min-width: 48px; height: 52px; padding: 0 6px; display: grid; justify-items: center; align-content: center; gap: 1px;
+  color: var(--action-ink); transition: color var(--dur-quick) var(--ease-out);
+}
 
-/* 휴대폰: 크게 보기 표시는 그림뿐이라(줄 전체가 누르는 곳) 폭을 줄여 문장에 자리를 준다 */
-@media (max-width: 599px) { .open { width: 30px; } }
+/* 넓은 화면: 그림과 이름을 옆으로 나란히 */
+@media (min-width: 600px) {
+  .icon, .open { height: 48px; grid-auto-flow: column; gap: 4px; padding: 0 10px; }
+}
 @media (min-width: 1024px) { .words { font-size: 1.125rem; } }
 /* 필요한 것만 보기: 줄 글자를 한 단계 크게 */
 :global(:root[data-simple='on']) .words { font-size: 1.25rem; }

@@ -18,8 +18,20 @@ const SPEEDS = [
   { value: 1 as Speed, label: '보통' },
 ];
 
+/**
+ * 음절마다 뒤에 띄어쓰기가 오는지: 적은 말의 띄어쓰기를 음절 줄에 되살린다(전문가 채점 2026-12-09: '번호표뽑으셨어요'처럼
+ * 붙어 보였다). 음절 수가 글자 수와 다르면 띄우지 않는다.
+ */
+function gapsAfter(text: string, n: number): boolean[] {
+  const out: boolean[] = [];
+  for (const ch of text) {
+    if (ch === ' ') { if (out.length) out[out.length - 1] = true; } else out.push(false);
+  }
+  return out.length === n ? out : Array<boolean>(n).fill(false);
+}
+
 /** 말하는 말: 지금 소리 나는 음절에 보라 밑줄(매 프레임 React 렌더 없이) */
-function Spoken({ clock, track }: { clock: LipClock; track: Track }) {
+function Spoken({ clock, track, text }: { clock: LipClock; track: Track; text: string }) {
   const syl = useRef<(HTMLSpanElement | null)[]>([]);
   useEffect(() => {
     let last = -9;
@@ -33,10 +45,11 @@ function Spoken({ clock, track }: { clock: LipClock; track: Track }) {
       syl.current.forEach((el, i) => el?.setAttribute('data-s', !during ? 'rest' : i === k ? 'now' : i < k ? 'done' : 'next'));
     });
   }, [clock, track]);
+  const gaps = gapsAfter(text, track.syllables.length);
   return (
     <span className={css.spoken} lang="ko">
       {track.syllables.map((y, i) => (
-        <span key={i} ref={(el) => { syl.current[i] = el; }} data-s="rest">{y.text}</span>
+        <span key={i} ref={(el) => { syl.current[i] = el; }} data-s="rest" data-gap={gaps[i] || undefined}>{y.text}</span>
       ))}
     </span>
   );
@@ -100,7 +113,8 @@ export function LipsSay() {
         <div className={css.grid}>
           <form className={css.form} onSubmit={submit}>
             <label htmlFor={idA} className={css.label}>볼 말</label>
-            {/* 적는 칸 옆 화살표 하나로 바꾼다. 보기·다시 보기는 얼굴 아래 단추 하나가 맡는다(재생 단추가 둘이던 것을 하나로) */}
+            {/* 보내기는 칸 안 오른쪽 끝의 둥근 아이콘(결정 0020: 칸 밖 남색 채운 단추를 없앰, 대화·학습과 같은 부품).
+                두 말일 때는 아래 '견줄 말' 칸 안에 둔다. 보기·다시 보기는 얼굴 아래 단추 하나가 맡는다 */}
             <div className={css.inputRow}>
               <input
                 id={idA}
@@ -114,25 +128,30 @@ export function LipsSay() {
                 lang="ko"
               />
               {!two && (
-                <button type="submit" className={css.go}>
-                  <ArrowRight size={24} weight="bold" aria-hidden /><span className="visually-hidden">이 말로 보기</span>
+                <button type="submit" className={css.go} aria-label="이 말로 보기">
+                  <ArrowRight size={22} weight="bold" aria-hidden />
                 </button>
               )}
             </div>
             {two && (
               <>
                 <label htmlFor={idB} className={css.label}>견줄 말</label>
-                <input
-                  id={idB}
-                  className={css.input}
-                  value={draftB}
-                  maxLength={SAY_MAX + 10}
-                  onChange={(e) => setDraftB(e.target.value)}
-                  placeholder="예: 김민희 선생님"
-                  autoComplete="off"
-                  enterKeyHint="go"
-                  lang="ko"
-                />
+                <div className={css.inputRow}>
+                  <input
+                    id={idB}
+                    className={css.input}
+                    value={draftB}
+                    maxLength={SAY_MAX + 10}
+                    onChange={(e) => setDraftB(e.target.value)}
+                    placeholder="예: 김민희 선생님"
+                    autoComplete="off"
+                    enterKeyHint="go"
+                    lang="ko"
+                  />
+                  <button type="submit" className={css.go} aria-label="두 말로 보기">
+                    <ArrowRight size={22} weight="bold" aria-hidden />
+                  </button>
+                </div>
               </>
             )}
             {dropped && <p className={css.warn} role="status">한글만 입모양으로 바꿔요. 숫자·영문·기호는 빼고 보여 줘요.</p>}
@@ -140,7 +159,6 @@ export function LipsSay() {
               <button type="button" className={css.toggle} aria-pressed={two} onClick={() => setTwo((v) => !v)}>
                 {two ? '한 말만 보기' : '두 말 견주기'}
               </button>
-              {two && <button type="submit" className={css.goWide}>두 말로 보기</button>}
             </div>
           </form>
           <section className={css.stageCol} aria-label="말하는 얼굴">
@@ -153,7 +171,7 @@ export function LipsSay() {
                   <figcaption className={css.cap}>
                     {hide && !shown
                       ? <button type="button" className={css.reveal} onClick={() => setShown(true)}><Eye size={20} weight="bold" aria-hidden />글자 보기</button>
-                      : <Spoken clock={clock} track={t!} />}
+                      : <Spoken clock={clock} track={t!} text={words[i]!} />}
                   </figcaption>
                 </figure>
               ))}

@@ -13,11 +13,11 @@
 .meta { flex: none; max-width: 55%; text-align: right; font-weight: var(--fw-medium); color: var(--ink-2); word-break: keep-all; }
 .mark {
   flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
-  box-shadow: inset 0 0 0 2px var(--paper-3); color: var(--on-action);
+  box-shadow: inset 0 0 0 2px var(--line-field); color: var(--on-action); /* 안 고른 칸 경계 3:1 이상(1.4.11, 접근성 채점 2026-12-09: 1.25:1이었다) */
   transition: background var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
 }
 .mark[data-multi] { border-radius: 9px; }
-@media (hover: hover) { .row:hover .name { color: var(--action-ink); } .row:hover .mark { box-shadow: inset 0 0 0 2px var(--iris-soft); } }
+@media (hover: hover) { .row:hover .name { color: var(--action-ink); } .row:hover .mark { box-shadow: inset 0 0 0 2px var(--action); } }
 .row[data-on] .name { color: var(--action-ink); font-weight: var(--fw-heavy); }
 .row[data-on] .mark { background: var(--action); box-shadow: none; }
 

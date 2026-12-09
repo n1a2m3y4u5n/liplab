@@ -15,8 +15,11 @@ const DEFAULTS: Omit<S, 'theme'> = { textScale: 1, motion: 'system', contrast: '
 
 const set = (patch: Partial<S>) => settingsStore.set(patch);
 
-/** 켜고 끄는 줄의 이름 + 같은 크기 설명(결정 0020: 아래 작은 회색 줄 대신 한 문단) */
-const L = ({ name, hint }: { name: string; hint: string }) => <>{name} <span className={m.hint}>{hint}</span></>;
+/**
+ * 켜고 끄는 줄은 이름 한 줄 + 오른쪽 켬/끔(결정 0020-4: 굵은 이름 뒤에 회색 설명을 잇지 않는다, 2026-12-09).
+ * 무엇이 바뀌는지는 오른쪽 미리 보기가 보여 주고, 설명은 화면 읽기 프로그램에만 이어 읽힌다.
+ */
+const L = ({ name, hint }: { name: string; hint: string }) => <>{name}<span className="visually-hidden">: {hint}</span></>;
 
 /**
  * 보기 설정(결정 0020): 왼쪽 = 글자 크기(네 칸, 칸마다 실제 크기의 '가') + 편하게 보기(켜고 끄는 줄 다섯),
@@ -64,7 +67,7 @@ export function Settings() {
               <Toggle checked={s.simple} onChange={(v) => set({ simple: v })} label={<L name="필요한 것만 보기" hint="화면마다 꼭 필요한 것만 남기고 크게 보여 줘요" />} />
               <Toggle checked={s.bigButtons} onChange={(v) => set({ bigButtons: v })} label={<L name="큰 버튼" hint="누르는 곳을 한 단계 크게 해요" />} />
               <Toggle checked={s.motion === 'reduced'} onChange={(v) => set({ motion: v ? 'reduced' : 'system' })} label={<L name="움직임 적게" hint="미끄러지는 움직임을 잔잔한 바뀜으로 바꿔요" />} />
-              <Toggle checked={s.haptics} onChange={(v) => set({ haptics: v })} label={<L name="진동" hint={canVibrate ? '맞았을 때와 다시 할 때 진동으로도 알려 줘요' : '휴대폰 앱에서 맞았을 때와 다시 할 때 진동으로도 알려 줘요'} />} />
+              <Toggle checked={s.haptics} onChange={(v) => set({ haptics: v })} label={<L name="진동으로도 알리기" hint={canVibrate ? '맞았을 때와 다시 할 때 진동으로도 알려 줘요' : '휴대폰 앱에서 맞았을 때와 다시 할 때 진동으로도 알려 줘요'} />} />
               <Toggle checked={s.contrast === 'high'} onChange={(v) => set({ contrast: v ? 'high' : 'normal' })} label={<L name="고대비" hint="선을 굵게, 흐린 글자를 진하게 해요" />} />
             </div>
             {changed && (

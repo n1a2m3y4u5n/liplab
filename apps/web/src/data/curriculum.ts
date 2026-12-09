@@ -246,7 +246,7 @@ export type SituationPack = {
 export const PACKS: SituationPack[] = [
   { id: 'hospital', title: '병원', where: '접수, 진료, 수납', phrases: 30, ready: true },
   { id: 'pharmacy', title: '약국', where: '처방전, 복약 안내', phrases: 30, ready: false },
-  { id: 'bank', title: '은행', where: '번호표, 창구', phrases: 30, ready: false },
+  { id: 'bank', title: '은행', where: '번호표, 창구', phrases: 30, ready: true },
   { id: 'office', title: '주민센터', where: '민원 창구', phrases: 30, ready: false },
   { id: 'meeting', title: '회의', where: '여러 사람, 화면', phrases: 30, ready: false },
   { id: 'phone', title: '전화', where: '예약, 확인 전화', phrases: 30, ready: false },

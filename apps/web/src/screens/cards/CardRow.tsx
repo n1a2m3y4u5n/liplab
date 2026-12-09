@@ -20,8 +20,8 @@ type Props = {
 
 /**
  * 카드 한 장 = 한 줄(결정 0020). 문장은 17px 이상 굵게, 그 아래 작은 회색 줄은 없다. 오른쪽 값 하나(상황 이름이나
- * 보여 준 횟수, 같은 줄)와 조용한 단추 둘(고정, 크게 보기). 덧붙이는 말은 찾은 말이 거기 있을 때만 같은 크기로 잇는다.
- * 고치기 모드: 문장을 누르면 고치는 화면, 오른쪽은 위로·아래로.
+ * 보여 준 횟수, 같은 줄)와 이름 붙은 단추 둘('고정', '크게': 그림만 있던 단추가 무엇인지 몰랐다, 전문가 채점 2026-12-09).
+ * 덧붙이는 말은 찾은 말이 거기 있을 때만 같은 크기로 잇는다. 고치기 모드: 문장을 누르면 고치는 화면, 오른쪽은 위로·아래로.
  */
 export function CardRow({ card, deck, query = '', showSituation, flash, editing, first, last, morph = true }: Props) {
   const q = query.trim();
@@ -60,8 +60,9 @@ export function CardRow({ card, deck, query = '', showSituation, flash, editing,
               onClick={() => cardActions.togglePin(card.id)}
             >
               <PushPin size={20} weight={card.pinned ? 'fill' : 'regular'} aria-hidden />
+              <span className={css.word} aria-hidden>고정</span>
             </button>
-            <span className={css.open} aria-hidden><CornersOut size={20} weight="bold" /></span>
+            <span className={css.open} aria-hidden><CornersOut size={20} weight="bold" /><span className={css.word}>크게</span></span>
           </>
         )}
       </div>

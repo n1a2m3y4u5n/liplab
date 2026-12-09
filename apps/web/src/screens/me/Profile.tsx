@@ -8,6 +8,8 @@ import { PickRows, PickTiles } from '../../components/me/Pick';
 import { PageHead } from '../../components/ui/PageHead';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { soundDifficulty, standOut } from '../../hearing/audibility';
+import { LISTEN_LEVELS, listenAt } from '../../learn/core';
+import { isCI } from '../../components/onboarding/labels';
 import { todayPlan } from '../../session/plan';
 import { usePractice } from '../../state/practice';
 import { BAND_NAME, estimateBand, hearingLine, profileStore, useProfile, type Band, type Comm, type Device, type Goal, type Profile as P } from '../../state/profile';
@@ -18,18 +20,26 @@ import css from './Profile.module.css';
 
 const LABELS = ['청각장애인', '농인', '난청인', '인공와우 사용자'];
 const josa = (w: string) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 ? '을' : '를'; };
+/** 시작점마다 학습 탭에서 그 수준이 시작하는 듣기 단계(0부터): 알아차리기 → 1단계, 소리 구별 → 2단계 모음, 낱말·문장 → 4단계, 실생활 → 6단계 */
+const BAND_LEVEL: Record<Exclude<Band, 0>, number> = { 1: 0, 2: 1, 3: 3, 4: 5 };
 
 /**
- * What this profile changes in practice, in one line each, from the same plan the practice screen builds: today's step
- * and amount, and (with a usable audiogram) the sounds it leans on. The audiogram line is the app's guess, said so.
+ * 이 프로필이 연습에서 바꾸는 것, 한 줄씩. 연습 화면과 같은 계획에서 읽는다: 오늘 단계와 양, (쓸 수 있는 청력도가 있으면)
+ * 더 자주 넣는 소리. 단계 이름은 학습 탭의 것('3단계 자음'의 '첫소리 구별')만 쓴다(전문가 채점 2026-12-09: 단계 이름이
+ * 화면마다 셋이었고, "'낱말·문장'에서 시작해서 오늘은 '첫소리 구별'"은 앞뒤가 안 맞게 읽혔다).
  */
 function useEffectLines(p: P, band: Band) {
   const sessions = usePractice((s) => s.sessions);
   return useMemo(() => {
     const plan = todayPlan({ band, minutes: p.minutes, audiogram: p.audiogram, device: p.device }, sessions);
+    const lv = listenAt(plan);
+    const where = `‘${lv + 1}단계 ${LISTEN_LEVELS[lv]!.title}’의 ‘${plan.step.title}’`;
+    const amount = `하루 ${plan.minutes}분, ${plan.items}문제예요.`;
     const today = band === 0
       ? '‘눈으로 먼저’라서 입모양과 글로 먼저 연습해요.'
-      : `‘${BAND_NAME[band]}’에서 시작해서 오늘은 ‘${plan.step.title}’${josa(plan.step.title)} ${plan.minutes}분 동안 ${plan.items}문항 들어요.`;
+      : lv < BAND_LEVEL[band]
+        ? `그 전에 ${where}${josa(plan.step.title)} 먼저 해요. ${amount}`
+        : `오늘은 ${where}${josa(plan.step.title)} 들어요. ${amount}`;
     const model = soundDifficulty(p);
     let ear: string | null = null;
     if (model) {
@@ -37,7 +47,7 @@ function useEffectLines(p: P, band: Band) {
       if (keys.length) {
         const labels = [...new Set(keys.map((k) => k.slice(2)))].join(', ');
         ear = plan.hearing
-          ? `청력도를 보고 ${labels} 짝을 조금 더 자주 넣었어요. 앱의 예상이에요.`
+          ? `청력도를 보고 ${labels} 짝을 더 자주 넣었어요. 앱의 예상이에요.`
           : `청력도를 보고 ${labels}가 든 단계를 더 자주 넣어요. 앱의 예상이에요.`;
       }
     }
@@ -75,6 +85,9 @@ export function Profile() {
   const band = p.band ?? estimateBand(p);
   const effect = useEffectLines(p, band);
   const line = p.healthConsent ? hearingLine(p.audiogram) : undefined;
+  // 인공와우는 청력도(소리 크기 검사)로 듣기를 예상하지 않는다(hearing/audibility). 소리 체크 결과로 맞춘다
+  const ci = p.healthConsent && isCI(p.device);
+  const ck = p.check;
 
   if (!p.onboarded) {
     return (
@@ -95,7 +108,7 @@ export function Profile() {
       <PageHead back={{ to: '/me', label: '나' }} title="듣기 프로필" />
       {/* 늘 보이는 알약: 평소엔 '바로 저장돼요', 바꾸면 무엇을 저장했는지 */}
       <p className={css.saved} data-on={saved ? true : undefined} aria-live="polite">
-        {saved ? <><Check size={18} weight="bold" aria-hidden />{saved}</> : '바꾸면 바로 저장되고 오늘 연습에 반영돼요'}
+        {saved ? <><Check size={18} weight="bold" aria-hidden />{saved}</> : '바꾸면 바로 저장되고 오늘 연습도 바로 바뀌어요'}
       </p>
 
       <div className={m.grid}>
@@ -112,23 +125,51 @@ export function Profile() {
           </motion.section>
 
           <motion.section className={`${m.tile} ${m.grow} ${css.ag}`} data-tone="sky" aria-labelledby="ag-title" {...enter(1, calm)}>
-            <h2 id="ag-title" className={m.tileName}>내 청력도</h2>
-            {line ? (
+            <h2 id="ag-title" className={m.tileName}>{ci ? '소리 체크' : '내 청력도'}</h2>
+            {ci ? (
+              <>
+                {/* 인공와우 사용자 채점 2026-12-09: 청력도 판이 보청기 사용자 글이었다 */}
+                <p className={m.line}>인공와우는 청력도로 예상하지 않아요. 소리 체크 결과로 맞춰요.</p>
+                {ck.doneAt ? (
+                  // 결과 셋을 한 줄씩: 이름 · 큰 숫자 · 얼마나 찼는지 막대(빈 판이 남지 않게, 결정 0020 '꽉 참')
+                  <dl className={css.checks}>
+                    {([
+                      ['소리 알아차리기', ck.detected ?? 0, 6, '/6'],
+                      ...(ck.discrimination !== null ? [['소리 구별', Math.round(ck.discrimination * 100), 100, '%']] : []),
+                      ...(ck.words !== null ? [['낱말 듣기', Math.round(ck.words * 100), 100, '%']] : []),
+                    ] as [string, number, number, string][]).map(([name, v, max, unit]) => (
+                      <div key={name}>
+                        <dt>{name}</dt>
+                        <dd className="num">{v}<small>{unit}</small></dd>
+                        <span className={css.meter} aria-hidden><i style={{ width: `${Math.min(100, (v / max) * 100)}%` }} /></span>
+                      </div>
+                    ))}
+                  </dl>
+                ) : <p className={css.effect}>아직 소리 체크를 하지 않았어요.</p>}
+                {/* 맵핑이 바뀌면 들리는 것도 바뀐다: 언제 다시 하면 좋은지 한 줄 */}
+                {ck.doneAt && (
+                  <p className={css.effect}>
+                    {new Date(ck.doneAt).getMonth() + 1}월 {new Date(ck.doneAt).getDate()}일에 했어요. 맵핑을 받은 뒤에는 다시 해 보세요.
+                  </p>
+                )}
+                <div className={m.actions}><Link to="/check" className={m.btn}>{ck.doneAt ? '소리 체크 다시 하기' : '소리 체크 하기'}</Link></div>
+              </>
+            ) : line ? (
               <>
                 <p className={m.line}>{audiogramSentence(line)}</p>
                 <div className={css.chart}>
                   <MiniAudiogram line={line} label={`내 청력도, 두 귀 중 더 잘 들리는 쪽. ${audiogramSentence(line)}`} />
                 </div>
-                <p className={m.note}>두 귀 중 더 잘 들리는 쪽으로 그렸어요. 빗금은 들리기 어려울 수 있는 곳이에요.{effect.ear ? ` ${effect.ear}` : ''}</p>
+                {/* 설명 문단 대신 범례 한 줄과 판단 한 줄(결정 0020) */}
+                <p className={css.legend}><i aria-hidden />빗금은 들리기 어려울 수 있는 곳</p>
+                {effect.ear && <p className={css.effect}>{effect.ear}</p>}
                 <div className={m.actions}><Link to="/me/audiogram" className={m.btn}>고치기</Link></div>
               </>
             ) : (
               <>
                 <p className={m.line}>{p.healthConsent ? '아직 넣지 않았어요' : '동의한 뒤에 넣어요'}</p>
-                <p className={m.note}>
-                  {p.healthConsent
-                    ? '청력검사 결과지가 있으면 넣어요. 소리 지도에 들리기 어려울 수 있는 곳이 그려지고, 연습 순서에도 써요.'
-                    : '청력검사 결과는 건강정보라서 동의한 뒤에 넣어요. 넣으면 소리 지도와 연습 순서에 써요.'}
+                <p className={css.effect}>
+                  {p.healthConsent ? '결과지가 있으면 넣어요. 연습 순서에 써요.' : '청력검사 결과는 건강정보라 동의가 먼저예요.'}
                 </p>
                 <div className={m.actions}><Link to="/me/audiogram" className={m.btn}>{p.healthConsent ? '청력도 넣기' : '동의하고 넣기'}</Link></div>
               </>
