@@ -143,7 +143,7 @@ export function Din({ onDone, onProgress }: StageProps) {
         <div className={css.right}>
           <ol className={css.howto}>
             <li>잡음 속에서 숫자 세 개가 이어서 나와요.</li>
-            <li>들린 숫자를 숫자판으로 누르고 확인을 눌러요. 키보드 숫자도 돼요.</li>
+            <li>들린 숫자를 누르고 확인을 눌러요. 키보드도 돼요.</li>
             <li>잘 안 들리면 짐작해서 누르거나 <b>잘 안 들렸어요</b>를 눌러요.</li>
           </ol>
           <div className={css.actions}>
@@ -168,7 +168,7 @@ export function Din({ onDone, onProgress }: StageProps) {
           <div className={css.figure}>
             <p className={css.figTitle}>잡음 크기가 움직인 길 <span>위로 갈수록 말소리가 커요</span></p>
             <SnrTrack trials={list} total={TOTAL} srt={srt} dimmed={stream} />
-            <p className={css.small}>기기마다 소리 크기가 달라서 다른 사람과 견주는 값이 아니에요. 다음 체크 때 내 기록과만 비교해요.</p>
+            <p className={css.small}>기기마다 크기가 달라서, 내 다음 체크하고만 견줘요.</p>
           </div>
         </div>
         <div className={css.right}>

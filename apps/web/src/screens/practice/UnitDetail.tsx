@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { AnimatePresence, m as motion } from 'motion/react';
 import { enter, useCalm } from '../../components/ui/useCalm';
@@ -7,35 +7,29 @@ import { contrastsOf, unitById, UNITS, type ContrastUnit } from '../../data/curr
 import { PHONEMES, bandOf } from '../../data/phonemes';
 import { fmtDay } from '../../lib/dates';
 import { LADDER_LEVEL, LISTEN_LEVELS } from '../../learn/core';
+import { pairMastery, type PairStat } from '../../learn/pairs';
 import { LADDER, todayPlan, type Step } from '../../session/plan';
 import { PhonemeRuler } from '../../components/charts/PhonemeRuler';
 import { TickBar, TickScale } from '../../components/charts/TickBar';
 import { BAND_VAR, pct } from '../../components/charts/useWidth';
 import { PairPlay } from '../../components/practice/PairPlay';
 import { SubHead } from '../../components/practice/SubHead';
-import { phonemeMastery, usePractice, type PhonemeMastery } from '../../state/practice';
+import { usePractice } from '../../state/practice';
 import { useProfile } from '../../state/profile';
 import { MASTERY_RULE, VOICES, contrastRecord, coveringSteps, type ContrastRecord } from '../../state/records';
-import { UnitLead } from './units/UnitHome';
+import { UnitLead, VOICE_LINE } from './units/UnitHome';
 import home from './units/UnitHome.module.css';
 import sub from '../../components/practice/sub.module.css';
 import css from './UnitDetail.module.css';
 
 /**
- * 모음, 자음 단원(결정 0017, 0020): UnitHome과 같은 넓은 틀(sub.module.css).
- * 왼쪽 하늘색 무대는 이 단원 소리의 자리(낮은 소리에서 높은 소리까지, 띠마다 소리 글자를 크게), 그 아래 오늘 연습과 시작 단추,
- * 그리고 '곧 열려요' 짝 칩과 '익숙해요' 기준(접는 한 줄). 두 칸의 끝선을 맞춘다(전문가 2차 채점: 왼쪽 아래 380px가 비었다).
- * 오른쪽은 헷갈리기 쉬운 짝을 한 줄씩: 짝, 첫 시도 막대와 %, 듣기 단추. 숫자 설명(첫 시도·목소리·날, 어느 단계에서 듣는지)은
- * 줄마다 '자세히'를 눌러 펼친다(결정 0020 4번 덧붙임: 굵은 이름 뒤 회색 문단 금지).
- * 단계 이름은 학습 탭과 같은 꼴 '자음 · 첫소리 구별'(사다리 번호를 쓰지 않는다).
+ * 모음, 자음 화면(결정 0017, 0020): UnitHome과 같은 넓은 틀(sub.module.css). 화면에서는 '단원'이라 부르지 않는다.
+ * 왼쪽 하늘색 무대는 '자음 소리의 자리'(낮은 소리에서 높은 소리까지, 띠마다 소리 글자를 크게), 그 아래 들을 수업과 시작 단추,
+ * 기계 생성 음성·진단 고지, '곧 열려요' 짝 칩과 '익숙해요' 기준(접는 한 줄). 짧은 쪽 칸이 늘어나 두 칸의 끝선이 맞는다.
+ * 오른쪽은 헷갈리기 쉬운 짝을 학습 탭 수업 이름으로 묶어(같이 쓰는 이름: '높은 소리 구별 ㅅ·ㅈ·ㅊ') PC에서 한 줄씩:
+ * 짝 · 첫 시도 막대 · % · 짝 듣기 · 꺾쇠(디자이너 3차 채점 2번). 숫자 설명은 꺾쇠를 눌러 펼친다(결정 0020 4번 덧붙임).
+ * '익숙해요'는 학습 탭·오늘·나와 같은 짝 셈(learn/pairs): 소리 하나가 아니라 짝으로 센다(언어재활사 3차 채점 3번).
  */
-const STEP_NAME: Record<string, string> = {
-  '큰 대조': '크게 다른 모음',
-  '작은 대조': '조금 다른 모음',
-  방식: '소리 내는 방식',
-  위치: '소리 나는 자리',
-  '평음·경음·격음': '예사소리, 된소리, 거센소리(가 까 카)',
-};
 type RowState = 'soon' | 'new' | 'practicing' | 'familiar';
 const STATE_LABEL: Record<RowState, string> = { soon: '준비 중', new: '아직', practicing: '연습 중', familiar: '익숙해요' };
 const BANDS = ['low', 'mid', 'high'] as const;
@@ -43,24 +37,28 @@ const BAND_NAME = { low: '낮은 소리', mid: '중간', high: '높은 소리' }
 
 type Item = { x: ContrastUnit; steps: number[]; rec: ContrastRecord | null; state: RowState };
 
-/** 학습 탭 듣기와 같은 이름: '자음 · 첫소리 구별'(learn/core의 듣기 단계 + 사다리 단계 이름) */
+/** 학습 탭 듣기와 같은 이름: '자음 · 높은 소리 구별'(learn/core의 듣기 단계 + 사다리 수업 이름) */
 const stepName = (step: Step) => {
   const level = LISTEN_LEVELS[LADDER_LEVEL[step.id] ?? -1];
   return level ? `${level.title} · ${step.title}` : step.title;
 };
 
-function rowState(x: ContrastUnit, steps: number[], rec: ContrastRecord | null, m: Record<string, PhonemeMastery>): RowState {
+const keyOf = (a: string, b: string) => (a < b ? `${a}/${b}` : `${b}/${a}`);
+
+/** 짝 줄의 상태: 그 짝의 보기 음절끼리 짝(사/자)이 learn/pairs에서 모두 익숙하면 '익숙해요' */
+function rowState(x: ContrastUnit, steps: number[], rec: ContrastRecord | null, pairs: Map<string, PairStat>): RowState {
   if (!steps.length) return 'soon';
   if (!rec?.n) return 'new';
-  return x.phonemes.length > 0 && x.phonemes.every((id) => m[id]?.state === 'familiar') ? 'familiar' : 'practicing';
+  const keys = x.examples.flatMap((a, i) => x.examples.slice(i + 1).map((b) => keyOf(a, b)));
+  return keys.length > 0 && keys.every((k) => pairs.get(k)?.state === 'familiar') ? 'familiar' : 'practicing';
 }
 
 /**
- * 짝 한 줄(두 줄로): 위 = 짝·자리·상태(누르면 숫자 설명이 펼쳐진다), 아래 = 첫 시도 막대와 %, 짝 듣기.
- * 숫자 설명(첫 시도·목소리·날, 어느 단계에서 듣는지)은 펼침 안의 ink 글(결정 0020 4번 덧붙임).
+ * 짝 한 줄: 짝(익숙하면 체크) · 첫 시도 막대 · % · 짝 듣기 · 꺾쇠. PC는 한 줄, 휴대폰은 짝 줄 + 막대 줄.
+ * 상태 말과 숫자 설명(첫 시도·목소리·날, 마지막으로 들은 날)은 꺾쇠를 눌러 펼친다(결정 0020 4번 덧붙임).
  */
-function Row({ it, highlight, i }: { it: Item; highlight: boolean; i: number }) {
-  const { x, steps, rec, state } = it;
+function Row({ it, highlight, i, tagged }: { it: Item; highlight: boolean; i: number; tagged: boolean }) {
+  const { x, rec, state } = it;
   const reduce = useCalm();
   const ref = useRef<HTMLLIElement>(null);
   const [open, setOpen] = useState(false);
@@ -70,29 +68,26 @@ function Row({ it, highlight, i }: { it: Item; highlight: boolean; i: number }) 
   }, [highlight, reduce]);
   const label = `${x.set.join(' 대 ')}${x.where ? `, ${x.where}` : ''}`;
   const acc = rec?.n ? rec.k / rec.n : 0;
-  const where = steps.map((s) => `‘${stepName(LADDER[s]!)}’`).join(', ');
   const voices = rec?.voices.length ?? 0;
   return (
     <motion.li ref={ref} className={css.row} data-s={state} data-hl={highlight || undefined} {...enter(Math.min(i, 8) + 3, reduce)}>
-      <button type="button" className={css.rowHead} aria-expanded={open} aria-controls={metaId} onClick={() => setOpen((v) => !v)}>
+      <span className={css.rowName}>
         <span className={css.set} style={{ ['--c' as string]: BAND_VAR[x.band] }}>
           {x.set.map((g, k) => <span key={g}>{k > 0 && <i>/</i>}{g}</span>)}
         </span>
-        {x.where && <span className={css.where}>{x.where}</span>}
-        <span className={css.state} data-s={state}>
-          {state === 'familiar' && <Check size={14} weight="bold" aria-hidden />}
-          {STATE_LABEL[state]}
-          {rec?.lastAt && <span className="num">{fmtDay(new Date(rec.lastAt))}</span>}
-        </span>
-        <span className="visually-hidden">, 자세히</span>
-        <CaretDown size={18} weight="bold" aria-hidden className={css.caret} data-open={open || undefined} />
-      </button>
-      <div className={css.measure}>
+        {tagged && x.where && <span className={css.where}>{x.where}</span>}
+        {state === 'familiar' && <Check size={18} weight="bold" className={css.done} aria-hidden />}
+        <span className="visually-hidden">, {STATE_LABEL[state]}</span>
+      </span>
+      <span className={css.bar}>
         <TickBar value={acc} band={x.band} mastered={state === 'familiar'} empty={!rec?.n} threshold={MASTERY_RULE.threshold}
           label={rec?.n ? `${label} 첫 시도 정답 ${pct(acc)}퍼센트, ${rec.n}번 중 ${rec.k}번` : `${label} 아직 듣지 않았어요`} />
-        <span className={`${css.val} num`} data-empty={!rec?.n || undefined}>{rec?.n ? <>{pct(acc)}<small>%</small></> : '—'}</span>
-        <span className={css.play}><PairPlay sounds={x.examples} /></span>
-      </div>
+      </span>
+      <span className={`${css.val} num`} data-empty={!rec?.n || undefined}>{rec?.n ? <>{pct(acc)}<small>%</small></> : '—'}</span>
+      <span className={css.play}><PairPlay sounds={x.examples} /></span>
+      <button type="button" className={css.more} aria-expanded={open} aria-controls={metaId} aria-label={`${label} 자세히`} onClick={() => setOpen((v) => !v)}>
+        <CaretDown size={18} weight="bold" aria-hidden className={css.caret} data-open={open || undefined} />
+      </button>
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
@@ -103,10 +98,10 @@ function Row({ it, highlight, i }: { it: Item; highlight: boolean; i: number }) 
             transition={{ duration: reduce ? 0.15 : 0.26, ease: [0.22, 1, 0.36, 1] }}
           >
             <p className={css.meta}>
+              <b>{STATE_LABEL[state]}</b>{rec?.lastAt && <> · 마지막 <span className="num">{fmtDay(new Date(rec.lastAt))}</span></>}.{' '}
               {rec?.n
-                ? <>첫 시도 <span className="num">{rec.k}/{rec.n}</span>번, 목소리 {VOICES.length}명 중 <span className="num">{voices}</span>명, <span className="num">{rec.days}</span>일 들었어요. </>
-                : '아직 듣지 않았어요. '}
-              {where}에서 들어요.
+                ? <>첫 시도 <span className="num">{rec.k}/{rec.n}</span>번, 목소리 {VOICES.length}명 중 <span className="num">{voices}</span>명, <span className="num">{rec.days}</span>일 들었어요.</>
+                : '아직 듣지 않았어요.'}
             </p>
           </motion.div>
         )}
@@ -117,12 +112,12 @@ function Row({ it, highlight, i }: { it: Item; highlight: boolean; i: number }) 
 
 /**
  * 왼쪽 시작 단추 아래(결정 0020 빈자리 금지): 곧 열려요 짝은 칩으로(실제 재료), '익숙해요' 기준은 접는 한 줄.
- * 이름 + 오른쪽 값 한 줄, 기준 설명은 펼침 안의 ink 글.
+ * 이름 + 오른쪽 값 한 줄, 기준 설명은 펼침 안의 ink 글. 기준은 학습 탭·오늘의 '익숙한 짝'과 같다.
  */
 function LeadMore({ soon }: { soon: string[] }) {
   const t = pct(MASTERY_RULE.threshold);
   return (
-    <div className={css.leadMore}>
+    <div className={css.leadMore} data-more>
       {soon.length > 0 && (
         <section className={css.soon} aria-labelledby="soon-h">
           <div className={css.soonHead}>
@@ -135,17 +130,49 @@ function LeadMore({ soon }: { soon: string[] }) {
       <details className={css.rule}>
         <summary>
           <b>‘익숙해요’가 붙는 기준</b>
-          <span className={css.ruleVal}>첫 시도 <span className="num">{t}</span>% 이상</span>
+          <span className={css.ruleVal}>짝마다 첫 시도 <span className="num">{t}</span>%</span>
           <CaretDown size={18} weight="bold" aria-hidden className={css.caret} />
         </summary>
         <p>
-          최근 첫 시도에서 <b className="num">{t}%</b> 이상 맞히고, 첫 시도 <b className="num">{MASTERY_RULE.minItems}</b>번 이상을
-          목소리 <b className="num">{MASTERY_RULE.minTalkers}</b>명 이상으로 들으면 붙어요. 다시 들은 문제는 최근 5번 중 4번을 맞혀야 하고,
-          짝에 든 소리가 모두 익숙해지면 그 짝에도 붙어요.
+          짝마다 최근 첫 시도에서 <b className="num">{t}%</b> 이상 맞히고, 첫 시도 <b className="num">{MASTERY_RULE.minItems}</b>번 이상을
+          기계 목소리 <b className="num">{MASTERY_RULE.minTalkers}</b>명 이상으로 들으면 붙어요. 다시 들은 문제는 최근 5번 중 4번을
+          맞혀야 해요. 학습 탭과 오늘 화면의 '익숙한 짝'과 같은 기준이에요.
         </p>
       </details>
     </div>
   );
+}
+
+/**
+ * PC 두 칸 끝선(디자이너 3차 채점 2번): 왼쪽이 짧으면 무대가 늘어난다(CSS). 왼쪽이 더 길면 '곧 열려요'·기준 줄을 오른쪽
+ * 목록 아래로 옮긴다. 늘이지 않은 제 키로 재고, 화면 폭이 바뀌면 다시 잰다.
+ */
+function useMoreSide(split: RefObject<HTMLDivElement | null>, key: string): boolean {
+  const [right, setRight] = useState(false);
+  useLayoutEffect(() => {
+    const el = split.current;
+    if (!el) return;
+    const measure = () => {
+      const lead = el.querySelector<HTMLElement>('[data-col="lead"]');
+      const side = el.querySelector<HTMLElement>('[data-col="side"]');
+      const more = el.querySelector<HTMLElement>('[data-more]');
+      if (!lead || !side || !more) return;
+      const two = getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length > 1;
+      if (!two) return setRight(false);
+      el.dataset.measure = '';
+      const m = more.getBoundingClientRect().height + parseFloat(getComputedStyle(more).marginTop || '0');
+      const inRight = side.contains(more);
+      const L = lead.getBoundingClientRect().height + (inRight ? m : 0);
+      const R = side.getBoundingClientRect().height - (inRight ? m : 0);
+      delete el.dataset.measure;
+      setRight(L > R);
+    };
+    measure();
+    const ro = new ResizeObserver(() => measure());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [split, key]);
+  return right;
 }
 
 export function UnitDetail() {
@@ -158,11 +185,11 @@ export function UnitDetail() {
   const xs = contrastsOf(u.id);
   const hl = q.get('c');
   const items: Item[] = useMemo(() => {
-    const m = phonemeMastery(sessions);
+    const pairs = pairMastery(sessions);
     return xs.map((x) => {
       const steps = coveringSteps(x.examples);
       const rec = steps.length ? contrastRecord(sessions, x.examples) : null;
-      return { x, steps, rec, state: rowState(x, steps, rec, m) };
+      return { x, steps, rec, state: rowState(x, steps, rec, pairs) };
     });
   }, [xs, sessions]);
   const sounds = useMemo(() => {
@@ -175,30 +202,51 @@ export function UnitDetail() {
   const pairsIn = (b: (typeof BANDS)[number]) => xs.filter((x) => x.band === b).length;
   const plan = todayPlan(profile, sessions);
   const idx = UNITS.findIndex((x) => x.id === u.id);
-  // the hardest pair of this unit that today's step plays (lowest first-try rate), if any
   const acc = (it: Item) => (it.rec?.n ? it.rec.k / it.rec.n : 1);
-  const next = items.filter((it) => it.steps.includes(plan.stepIndex) && it.state !== 'familiar').sort((a, b) => acc(a) - acc(b))[0];
+  const hardest = (list: Item[]) => list.filter((it) => it.state !== 'familiar').sort((a, b) => acc(a) - acc(b))[0];
+  /*
+   * 시작 단추가 여는 수업: 오늘 연습이 이 화면의 짝을 들려주면 오늘 연습, 아니면 가장 헷갈리는 짝이 처음 나오는 수업.
+   * 예전에는 늘 오늘 연습으로 가서, 모음 화면에서 '자음' 연습이 열렸다.
+   */
+  const heardHere = items.filter((it) => it.steps.length);
+  const todayHere = heardHere.some((it) => it.steps.includes(plan.stepIndex));
+  const target = todayHere ? plan.stepIndex : (hardest(heardHere) ?? heardHere[0])?.steps[0] ?? plan.stepIndex;
+  const step = LADDER[target]!;
+  const inStep = items.filter((it) => it.steps.includes(target));
+  const next = hardest(inStep);
+  const goTo = target === plan.stepIndex ? '/session/today' : `/session/today?step=${step.id}`;
+  // 묶음: 그 짝이 처음 나오는 학습 탭 수업(사다리 순서), 이름도 학습 탭과 같다
+  const groups = LADDER.map((s, i) => ({ step: s, rows: items.filter((it) => it.state !== 'soon' && it.steps[0] === i) })).filter((g) => g.rows.length);
+  const splitRef = useRef<HTMLDivElement>(null);
+  const moreRight = useMoreSide(splitRef, `${u.id}:${live}:${soon.length}`);
+  const more = <LeadMore soon={soon.map((it) => it.x.set.join('/'))} />;
 
   // 무대: 이 단원 소리의 자리. 자 위에 소리 칩, 그 아래 띠마다 소리 글자를 크게(밑줄 색 = 높낮이), 띠마다 짝 수
   const stage = (
     <div className={`${sub.stage} ${css.stage}`}>
       <p className={sub.stageHead}>
-        <b>이 단원 소리의 자리</b>
+        <b>{u.title} 소리의 자리</b>
         <span>소리 <b className="num">{sounds.length}</b>개</span>
       </p>
       <div className={css.stageBody}>
         {sounds.length > 0 && (
           <div className={css.ruler}>
-            <PhonemeRuler items={sounds} label={`이 단원 소리 ${sounds.map((p) => p.label).join(', ')}의 높낮이 위치`} />
+            <PhonemeRuler items={sounds} label={`${u.title} 소리 ${sounds.map((p) => p.label).join(', ')}의 높낮이 위치`} />
           </div>
         )}
-        <ul className={css.bands} aria-label={`이 단원 짝의 높낮이: 낮은 소리 ${pairsIn('low')}개, 중간 ${pairsIn('mid')}개, 높은 소리 ${pairsIn('high')}개`}>
+        <ul className={css.bands} aria-label={`${u.title} 짝의 높낮이: 낮은 소리 ${pairsIn('low')}개, 중간 ${pairsIn('mid')}개, 높은 소리 ${pairsIn('high')}개`}>
           {BANDS.map((b) => {
             const ls = sounds.filter((p) => bandOf(p.hz) === b);
             return (
               <li key={b} style={{ ['--c' as string]: BAND_VAR[b] }} data-empty={!ls.length || undefined}>
                 <span className={css.bandName}>{BAND_NAME[b]}</span>
                 <span className={css.bandGlyphs} aria-hidden>{ls.length ? ls.map((p) => <b key={p.id}>{p.label}</b>) : '—'}</span>
+                {/* PC에서 무대가 늘어나면 그 띠의 짝이 칩으로 보인다(익숙한 짝은 초록 체크, 곧 열려요는 옅게) */}
+                <span className={css.bandList} aria-hidden>
+                  {items.filter((it) => it.x.band === b).map((it) => (
+                    <i key={it.x.id} data-s={it.state}>{it.state === 'familiar' && <Check size={13} weight="bold" />}{it.x.set.join('/')}</i>
+                  ))}
+                </span>
                 <span className={css.bandPairs}>짝 <b className="num">{pairsIn(b)}</b>개</span>
               </li>
             );
@@ -213,24 +261,25 @@ export function UnitDetail() {
       <div className={sub.wide}>
         <SubHead back={{ to: '/practice?track=listen', label: '듣기' }} title={u.title} lead={u.summary} />
 
-        <div className={sub.split}>
+        <div ref={splitRef} className={`${sub.split} ${css.split}`}>
           {live > 0 ? (
-            <motion.section className={sub.leadCol} aria-labelledby="cta-h" {...enter(1, reduce)}>
+            <motion.section className={`${sub.leadCol} ${css.lead}`} data-col="lead" aria-labelledby="cta-h" {...enter(1, reduce)}>
               {stage}
-              <span className={home.kicker}>오늘 연습 · {stepName(plan.step)}</span>
-              <h2 id="cta-h" className={`${sub.big} ${home.startTitle}`}>헷갈리기 쉬운 짝 <b className="num">{live}</b>개를 지금 연습에서 들어요</h2>
+              <span className={home.kicker}>{target === plan.stepIndex ? '오늘 연습' : '이어서 들을 수업'} · {stepName(step)}</span>
+              <h2 id="cta-h" className={`${sub.big} ${home.startTitle}`}>{step.title}에서 이 짝 <b className="num">{inStep.length}</b>개를 들어요</h2>
               <p className={sub.say}>
                 {next
                   ? next.rec?.n
                     ? <>가장 헷갈리는 짝은 <b>{next.x.set.join('/')}</b>, 첫 시도 <span className="num">{pct(acc(next))}%</span></>
                     : <>아직 듣지 않은 짝은 <b>{next.x.set.join('/')}</b></>
-                  : '이 단원의 짝은 다른 단계에서 들어요'}
+                  : '이 수업의 짝은 모두 익숙해요. 들으며 이어 가요'}
               </p>
               {/* 시작 단추: 오늘·학습과 같은 꼴 '〈수업 이름〉 시작 →' */}
               {profile.onboarded
-                ? <Link to="/session/today" className={sub.go} viewTransition>{plan.step.title} 시작<ArrowRight size={20} weight="bold" aria-hidden /></Link>
+                ? <Link to={goTo} className={sub.go} viewTransition>{step.title} 시작<ArrowRight size={20} weight="bold" aria-hidden /></Link>
                 : <Link to="/welcome" className={sub.go}>내 시작점 3분 만들기<ArrowRight size={20} weight="bold" aria-hidden /></Link>}
-              <LeadMore soon={soon.map((it) => it.x.set.join('/'))} />
+              {VOICE_LINE[u.id] && <p className={css.notice}>{VOICE_LINE[u.id]}</p>}
+              {!moreRight && more}
             </motion.section>
           ) : (
             <UnitLead
@@ -242,7 +291,7 @@ export function UnitDetail() {
             />
           )}
 
-          <div className={sub.sideCol}>
+          <div className={`${sub.sideCol} ${css.side}`} data-col="side">
             <section aria-labelledby="list-h">
               <div className={sub.sideHead}>
                 <h2 id="list-h">헷갈리기 쉬운 짝 {xs.length}개</h2>
@@ -259,24 +308,24 @@ export function UnitDetail() {
                   <span>첫 시도</span>
                 </div>
               )}
-              {u.steps.map((step) => {
-                const group = items.filter((it) => it.x.step === step && it.state !== 'soon');
-                if (!group.length) return null;
+              {groups.map((g) => {
+                // 자리 꼬리표('첫소리', '받침')는 한 묶음 안에서 가를 때만(UX 리서처 3차 채점 2번)
+                const tagged = new Set(g.rows.map((it) => it.x.where ?? '')).size > 1;
                 return (
-                  <div key={step} className={css.group}>
-                    <h3 className={css.step}>{STEP_NAME[step] ?? step}</h3>
+                  <div key={g.step.id} className={css.group}>
+                    <h3 className={css.step}>{g.step.title}<span className={css.stepTag}><span className="visually-hidden">, 소리 </span>{g.step.focus}</span></h3>
                     <ul className={css.rows}>
-                      {group.map((it, i) => <Row key={it.x.id} it={it} i={i} highlight={hl === it.x.id} />)}
+                      {g.rows.map((it, i) => <Row key={it.x.id} it={it} i={i} tagged={tagged} highlight={hl === it.x.id} />)}
                     </ul>
                   </div>
                 );
               })}
-              {live === 0 && <LeadMore soon={soon.map((it) => it.x.set.join('/'))} />}
             </section>
+            {(live === 0 || moreRight) && more}
           </div>
         </div>
 
-        <nav className={sub.pager} aria-label="다른 단원">
+        <nav className={sub.pager} aria-label="다른 듣기 수업">
           {idx > 0 && <Link to={`/practice/listen/${UNITS[idx - 1]!.id}`} viewTransition><CaretLeft size={16} weight="bold" aria-hidden />{UNITS[idx - 1]!.title}</Link>}
           {idx < UNITS.length - 1 && <Link to={`/practice/listen/${UNITS[idx + 1]!.id}`} viewTransition>{UNITS[idx + 1]!.title}<CaretRight size={16} weight="bold" aria-hidden /></Link>}
         </nav>

@@ -62,7 +62,7 @@ export function SharedHomework({ learnerId, name }: { learnerId: string; name: s
       {load.kind === 'error' && <p className={m.error} role="alert">{load.text}</p>}
       {load.kind === 'ready' && items.length === 0 && form === null && (
         <p className={m.note}>
-          아직 낸 숙제가 없어요. 단원과 일주일에 몇 번 할지 정해 보내면, 학습자 홈에 ‘선생님 숙제’로 보여요. 학습자는 하지 않기로 하거나 숨길 수 있어요.
+          아직 낸 숙제가 없어요. 보내면 학습자 홈에 ‘선생님 숙제’로 보여요.
         </p>
       )}
 
@@ -120,9 +120,9 @@ function Item({ hw, name }: { hw: ViewerHomework; name: string }) {
         주 <b className="num">{hw.perWeek}</b>번, <span className="num">{dayKo(hw.startOn)}</span> ~ <span className="num">{dayKo(hw.dueOn)}</span>
       </p>
       {hw.state === 'declined' ? (
-        <p className={m.note}>{name}님이 이번에는 하지 않기로 했어요. 고쳐서 다시 제안하거나 지울 수 있어요.</p>
+        <p className={m.note}>{name}님이 이번에는 하지 않기로 했어요.</p>
       ) : !hw.countable ? (
-        <p className={m.note}>{GROUP_WORD[targetInfo(hw.target).group]} 연습은 기록에 남지 않아서 횟수를 세지 않아요.</p>
+        <p className={m.note}>{GROUP_WORD[targetInfo(hw.target).group]} 연습은 횟수를 세지 않아요.</p>
       ) : p ? (
         <div className={css.progress}>
           <TickMeter value={done} total={hw.perWeek} size="sm" label={`이번 주 ${hw.perWeek}번 중 ${p.thisWeek}번 했어요`} />
@@ -132,7 +132,7 @@ function Item({ hw, name }: { hw: ViewerHomework; name: string }) {
           </span>
         </div>
       ) : (
-        <p className={m.note}>횟수는 {name}님이 ‘연습 기록과 정답률’을 보여 줄 때 보여요.</p>
+        <p className={m.note}>횟수는 {name}님이 ‘연습 기록과 정답률’을 허락하면 보여요.</p>
       )}
       {hw.note && <p className={css.note}><NotePencil size={18} aria-hidden /><span>{hw.note}</span></p>}
     </>
@@ -182,7 +182,7 @@ function HomeworkForm({ learnerId, initial, onDone, onCancel }: {
             </optgroup>
           ))}
         </select>
-        {!info.countable && <p className={m.note}>이 연습은 기록에 남지 않아서 횟수를 세지 않아요. 학습자 홈에는 그대로 보여요.</p>}
+        {!info.countable && <p className={m.note}>이 연습은 횟수를 세지 않아요.</p>}
       </div>
       <div className={m.field}>
         <label htmlFor={`${uid}-f`} className={m.label}>집중할 소리 <span className={m.hint}>(선택)</span></label>

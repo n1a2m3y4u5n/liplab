@@ -168,15 +168,14 @@ export function VoiceRecord() {
               <div className={css.card}>
               <p className={css.from}>{name}이 부탁했어요</p>
               <h1 className={css.title}>{who ? `${who}의 목소리로` : '당신의 목소리로'}<br />듣기 연습을 하고 싶어요</h1>
-              <p className={css.lead}>매일 듣는 목소리로 연습하면 실제 대화에 더 가까워져요.</p>
+              <p className={css.lead}>매일 듣는 목소리라 실제 대화에 가까워져요.</p>
+              {facts}
               <Button variant="primary" onClick={() => setStep('consent')} icon={<ArrowRight size={20} weight="bold" aria-hidden />}>다음: 동의 확인</Button>
               </div>
-              <div className={css.side}>
-                {facts}
-                <div className={css.sample}>
-                  <p className={css.sampleName}>이런 문장을 읽어요</p>
-                  <ul className={css.lines}>{VOICE_SENTENCES.slice(0, 6).map((t) => <li key={t}>{t}</li>)}</ul>
-                </div>
+              {/* 오른쪽(휴대폰은 아래): 읽을 문장 스무 개 전부. PC에서 왼쪽 칸 높이까지 채운다(결정 0020 빈자리 금지) */}
+              <div className={`${css.sample} ${css.sampleAll}`}>
+                <p className={css.sampleName}>이 문장들을 읽어요 <span className="num">{VOICE_SENTENCES.length}</span></p>
+                <ul className={css.lines}>{VOICE_SENTENCES.map((t) => <li key={t}>{t}</li>)}</ul>
               </div>
             </motion.section>
           )}
@@ -191,8 +190,8 @@ export function VoiceRecord() {
                 <span>제 목소리를 {name}의 듣기 연습에만 쓰는 데 동의해요. 언제든 삭제를 요청할 수 있어요.</span>
               </label>
               <p className={css.keep}>녹음은 연습용으로만 보관하고, 삭제하면 바로 지워져요.</p>
-              <p className={css.lead}>동의서 <span className="num">{CONSENT_VERSION.voice.replace(/\s*·\s*/g, ', ')}</span>, 동의한 시각도 함께 남겨요</p>
-              <p className={css.lead}>다음을 누르면 브라우저가 마이크를 써도 되는지 물어봐요. ‘허용’을 눌러 주세요.</p>
+              <p className={css.lead}>동의서 <span className="num">{CONSENT_VERSION.voice.replace(/\s*·\s*/g, ', ')}</span>와 동의 시각을 남겨요.</p>
+              <p className={css.lead}>마이크를 물어보면 ‘허용’을 눌러 주세요.</p>
               <div className={css.row}>
                 <Button variant="primary" disabled={!agree} onClick={openMic} icon={<Microphone size={20} weight="fill" aria-hidden />}>마이크 켜고 시작하기</Button>
                 <button type="button" className={css.ghost} onClick={() => setStep('intro')}>안내 다시 보기</button>
@@ -215,7 +214,7 @@ export function VoiceRecord() {
               <h1 className={css.titleSm}>{step === 'denied' ? '마이크를 쓸 수 없어요' : '이 브라우저에서는 녹음할 수 없어요'}</h1>
               <p className={css.lead}>
                 {step === 'denied'
-                  ? '주소창 왼쪽의 자물쇠를 누르고 마이크를 ‘허용’으로 바꾼 뒤 다시 눌러 주세요. 녹음은 동의한 연습에만 쓰여요.'
+                  ? '주소창 왼쪽 자물쇠에서 마이크를 ‘허용’으로 바꿔 주세요.'
                   : '휴대폰의 기본 브라우저(크롬, 사파리)로 이 링크를 열어 주세요.'}
               </p>
               {step === 'denied' && <Button variant="primary" onClick={openMic}>다시 시도하기</Button>}
@@ -244,7 +243,7 @@ export function VoiceRecord() {
                   {VOICE_SENTENCES[i]}
                 </motion.h1>
               </AnimatePresence>
-              <p className={css.lead}>평소 말하듯 편하게 읽어 주세요. 천천히 읽지 않아도 돼요.</p>
+              <p className={css.lead}>평소 말하듯 편하게 읽어 주세요.</p>
 
               <div className={`${css.well} sq`} data-rec={recording || undefined}>
                 <LiveWave analyser={analyser} recording={recording} onLevel={(l) => { if (l > peak.current) peak.current = l; }} />

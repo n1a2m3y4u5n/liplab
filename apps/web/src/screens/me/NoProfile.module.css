@@ -4,7 +4,7 @@
 .title { font-size: 2rem; font-weight: var(--fw-heavy); line-height: 1.2; letter-spacing: -0.045em; word-break: keep-all; text-wrap: balance; }
 .lead { max-width: 34rem; font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.55; color: var(--ink); word-break: keep-all; }
 .preview { display: grid; gap: 14px; align-content: center; padding: 24px 20px 20px; border-radius: 20px; background: var(--surface); }
-.previewLabel { font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+.previewLabel { font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink); word-break: keep-all; }
 @media (max-width: 599px) { .text > a { justify-self: stretch; } }
 @media (min-width: 1024px) {
   .empty { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; padding: 32px; border-radius: 32px; }

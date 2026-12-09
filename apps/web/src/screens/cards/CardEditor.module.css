@@ -99,7 +99,7 @@
 .pfit { flex: none; display: grid; gap: calc(var(--fit, 2rem) * 0.16); }
 .ptext { font-size: var(--fit, 2rem); font-weight: var(--fw-heavy); line-height: 1.16; letter-spacing: -0.04em; text-wrap: balance; word-break: keep-all; overflow-wrap: normal; }
 .ptext[data-empty] { font-size: 1.5rem; font-weight: var(--fw-bold); color: var(--ink-2); letter-spacing: -0.02em; }
-.pnote { font-size: max(1.25rem, calc(var(--fit, 2rem) * 0.34)); color: var(--ink-2); line-height: 1.35; font-weight: var(--fw-medium); text-wrap: balance; }
+.pnote { font-size: max(1.25rem, calc(var(--fit, 2rem) * 0.34)); color: var(--ink); line-height: 1.35; font-weight: var(--fw-semibold); text-wrap: balance; }
 
 /* 크기 판단: 문장 한 줄과 바늘 하나(글자 크기 숫자는 보이지 않는다) */
 .gauge { display: grid; gap: 8px; }

@@ -4,13 +4,14 @@ import { todayPlan, type Plan } from '../session/plan';
 import { lipsProgress, useLipsPlayed, type LessonState } from '../state/lips';
 import { usePractice, type SessionLog } from '../state/practice';
 import { useProfile } from '../state/profile';
+import { SPEAK_FAMILIAR_DAYS, passDays } from '../state/speakDone';
 
 /**
  * 학습 종류 넷 × 단계(결정 0018). 오늘 화면과 학습 탭이 같은 값을 읽는다.
  * - 잠그지 않는다. 내 수준에 맞는 자리에 '추천'만 붙인다(사장님 2026-12-09 "그 사람 학습 수준에 맞는 것을 추천하되
  *   다른 학습 유형도 선택해서 할 수 있게").
  * - 듣기 추천은 오늘 연습(todayPlan: 시작점 + 익숙해진 소리), 독화는 아직 안 본 첫 수업, 다 봤으면 아직 익숙하지 않은
- *   첫 수업의 문제. 말하기·상황 대화는 기록이 없어 아직 안 열어 본 첫 수업.
+ *   첫 수업의 문제. 말하기는 아직 익숙하지 않은 첫 수업(판정 기록), 상황 대화는 아직 끝까지 해 보지 않은 첫 수업.
  */
 /* 이 파일은 가볍게 둔다(오늘 화면이 첫 묶음에 싣는다). 듣기 단원의 소리 자료가 드는 계산은 tracks.ts에. */
 
@@ -18,10 +19,12 @@ import { useProfile } from '../state/profile';
 export type TrackId = 'listen' | 'lips' | 'speak' | 'talk';
 export const TRACK_IDS: TrackId[] = ['listen', 'lips', 'speak', 'talk'];
 /**
- * 진도 숫자의 이름. 듣기만 맞혀서 '익숙해짐'을 얻고, 독화(입모양 익히기)·말하기·상황 대화는 열어 본 것도 센다.
- * 그래서 그 셋은 '해 본 수업'이라 부른다(학습과학 검토 2026-12-09: 열어 보기만 해도 '익숙해진'으로 보였다).
+ * 진도 숫자의 이름(학습과학 3차 채점 1번: 모든 종류에서 '맞혀서 익숙해진 것'만 센다).
+ * - 듣기: 짝이 모두 익숙해진 수업. 독화: 2단계 '입만 보고 고르기'에서 익숙해진 수업(1단계 '봤어요'는 따로 센다).
+ * - 말하기: 다른 날 두 번 '알맞게' 해낸 수업(state/speakDone). 열어 보기만으로는 오르지 않는다.
+ * - 상황 대화: 들을 말이나 되묻기를 끝까지 한 수업이라 '해 본 수업'.
  */
-export const doneWord = (id: TrackId) => (id === 'listen' ? '익숙해진 수업' : '해 본 수업');
+export const doneWord = (id: TrackId) => (id === 'talk' ? '해 본 수업' : '익숙해진 수업');
 
 export type ItemState = 'new' | 'doing' | 'done' | 'soon';
 export type Item = {
@@ -41,11 +44,31 @@ export type Item = {
   lead?: string;
   /** 시작 단추 말(없으면 '<title> 시작') */
   go?: string;
+  /**
+   * 학습 탭 줄 오른쪽 값, 세는 것의 이름까지: '익숙한 짝 1/3', '익숙해요', '해낸 날 1/2', '봤어요'. 비우면 보이지 않는다
+   * (학습과학 3차 채점 1·4번: '하는 중 0/3'은 무엇의 0/3인지 말하지 않았다)
+   */
+  value?: string;
+  /** 무대 지도 칸의 큰 글자(소리 글자 'ㅁ·ㅅ·ㄷ', 단원 표시 '가나') */
+  mark?: string;
+  /** 수업 안에서 센 것: 익숙한 짝(듣기 사다리), 익숙한 연습(듣기 단원), 해낸 날(말하기) */
+  got?: number;
+  of?: number;
+  /** 듣기 사다리 수업에서 첫 시도가 가장 낮은 짝('ㅅ/ㅊ', 0.5). 한 번도 듣지 않았으면 없음 */
+  low?: { label: string; acc: number };
+  /** 듣기 사다리 수업의 짝마다 상태(learn/pairs의 짝, 학습 탭 무대의 '지금' 칸에 짝 글자로 보인다) */
+  parts?: { label: string; state: ItemState }[];
 };
-export type Level = { n: number; title: string; what: string; items: Item[]; done: number; doing: number; total: number; soon: boolean };
+/**
+ * word: 이 단계 줄 숫자의 이름('익숙한 수업', '본 수업', '해 본 수업'). tally: 종류 전체 진도에 넣는지
+ * (독화 1단계 '봤어요'는 넣지 않는다).
+ */
+export type Level = { n: number; title: string; what: string; items: Item[]; done: number; doing: number; total: number; soon: boolean; word: string; tally: boolean };
 export type TrackView = {
   id: TrackId;
   name: string;
+  /** 진도 숫자의 이름(doneWord) */
+  word: string;
   /** 한 줄: 이 학습이 무엇인지 */
   what: string;
   levels: Level[];
@@ -67,7 +90,7 @@ export const TRACK_WHAT: Record<TrackId, string> = {
   talk: '병원 같은 곳에서 오갈 말을 미리 읽고, 못 들었을 때 되묻는 법',
 };
 
-export const level = (n: number, title: string, what: string, items: Item[]): Level => {
+export const level = (n: number, title: string, what: string, items: Item[], o: { word?: string; tally?: boolean } = {}): Level => {
   const counted = items.filter((i) => i.counts);
   return {
     n, title, what, items,
@@ -75,14 +98,19 @@ export const level = (n: number, title: string, what: string, items: Item[]): Le
     doing: counted.filter((i) => i.state === 'doing').length,
     total: counted.length,
     soon: items.length > 0 && items.every((i) => i.state === 'soon'),
+    word: o.word ?? '익숙한 수업',
+    tally: o.tally ?? true,
   };
 };
-export const finish = (id: TrackId, levels: Level[], at: number, next: Item | null): TrackView => ({
-  id, name: TRACK_NAME[id], what: TRACK_WHAT[id], levels, at, next,
-  done: levels.reduce((n, l) => n + l.done, 0),
-  doing: levels.reduce((n, l) => n + l.doing, 0),
-  total: levels.reduce((n, l) => n + l.total, 0),
-});
+export const finish = (id: TrackId, levels: Level[], at: number, next: Item | null): TrackView => {
+  const tally = levels.filter((l) => l.tally);
+  return {
+    id, name: TRACK_NAME[id], word: doneWord(id), what: TRACK_WHAT[id], levels, at, next,
+    done: tally.reduce((n, l) => n + l.done, 0),
+    doing: tally.reduce((n, l) => n + l.doing, 0),
+    total: tally.reduce((n, l) => n + l.total, 0),
+  };
+};
 export const soon = (key: string, title: string, detail: string): Item => ({ key, title, detail, to: null, state: 'soon', stateText: '곧 열려요', counts: false });
 
 /* ── 듣기 단계(메타) ─────────────────────────────── */
@@ -106,24 +134,29 @@ export function lipsTrack(sessions: SessionLog[], played: Record<string, number>
   const st = (id: string): LessonState => prog[id]?.state ?? 'new';
   const look = LIP_LESSONS.map((l): Item => {
     const seen = st(l.id) !== 'new';
-    return { key: `lips:${l.id}`, title: l.title, detail: l.summary, tag: l.jamo.join('·'), to: `/practice/lips/${l.id}`, state: seen ? 'done' : 'new', stateText: seen ? '봤어요' : '처음', counts: true };
+    const tag = l.jamo.join('·');
+    return { key: `lips:${l.id}`, title: l.title, detail: l.summary, tag, mark: tag, to: `/practice/lips/${l.id}`, state: seen ? 'done' : 'new', stateText: seen ? '봤어요' : '처음', value: seen ? '봤어요' : '', counts: true };
   });
   const read = LIP_LESSONS.map((l): Item => {
     const s = st(l.id);
     const state: ItemState = s === 'familiar' ? 'done' : s === 'practising' ? 'doing' : 'new';
+    const tag = l.jamo.join('·');
     return {
       key: `lipsq:${l.id}`,
       title: `${l.title} 고르기`,
       detail: l.limit ? '입으로는 비슷해서 소리와 함께 골라요' : `${l.jamo.join(', ')}이 든 낱말을 입모양만 보고 골라요`,
-      tag: l.jamo.join('·'),
+      tag,
+      mark: tag,
       to: `/practice/lips/${l.id}/practice`,
       state,
       stateText: state === 'done' ? '익숙해짐' : state === 'doing' ? '연습 중' : '처음',
+      value: state === 'done' ? '익숙해요' : state === 'doing' ? '연습 중' : '',
       counts: true,
     };
   });
+  // 진도는 2단계에서 익숙해진 수업만 센다. 1단계는 '본 수업'으로 따로(학습과학 3차 채점 1번)
   const levels = [
-    level(1, '입모양 익히기', '소리마다 입술·턱·이가 어떻게 움직이는지 3D 얼굴로 봐요', look),
+    level(1, '입모양 익히기', '소리마다 입술·턱·이가 어떻게 움직이는지 3D 얼굴로 봐요', look, { word: '본 수업', tally: false }),
     level(2, '입만 보고 고르기', '소리 없이 말하는 입을 보고 낱말을 골라요', read),
     level(3, '문장 읽기', '짧은 문장을 입모양과 앞뒤 말로 알아들어요', [soon('lips:sentence', '짧은 문장 읽기', '병원·가게에서 자주 듣는 문장')]),
   ];
@@ -152,17 +185,31 @@ export const SPEAK: { title: string; what: string; units: [string, string, strin
   ] },
 ];
 
-export function speakTrack(opened: Record<string, number>): TrackView {
+/** 판정이 없는 도구(카메라 입모양 거울): 수업 줄에는 두되 진도에 넣지 않는다 */
+const SPEAK_TOOLS = new Set(['mirror']);
+
+/**
+ * 말하기 진도는 판정 기록(state/speakDone)으로 센다: 다른 날 두 번 '알맞게' 해내면 익숙해요, 한 번이면 '해낸 날 1/2'.
+ * 화면을 열어 보기만 해서는 오르지 않는다(학습과학 3차 채점 1번). done은 단원 id('S1')마다 해낸 시각들.
+ */
+export function speakTrack(done: Record<string, number[]>): TrackView {
   const levels = SPEAK.map((L, li) =>
     level(li + 1, L.title, L.what, L.units.map(([id, title, detail, to]): Item => {
-      const done = !!opened[`speak:${id}`];
-      return { key: `speak:${id}`, title, detail, to, state: done ? 'done' : 'new', stateText: done ? '해 봤어요' : '처음', counts: true };
+      if (SPEAK_TOOLS.has(id)) return { key: `speak:${id}`, title, detail, to, state: 'new', stateText: '도구', value: '', counts: false };
+      const days = passDays(done, id);
+      const state: ItemState = days >= SPEAK_FAMILIAR_DAYS ? 'done' : days > 0 ? 'doing' : 'new';
+      return {
+        key: `speak:${id}`, title, detail, to, state, got: Math.min(days, SPEAK_FAMILIAR_DAYS), of: SPEAK_FAMILIAR_DAYS,
+        stateText: state === 'done' ? '익숙해짐' : state === 'doing' ? `해낸 날 ${days}/${SPEAK_FAMILIAR_DAYS}` : '처음',
+        value: state === 'done' ? '익숙해요' : state === 'doing' ? `해낸 날 ${days}/${SPEAK_FAMILIAR_DAYS}` : '',
+        counts: true,
+      };
     })),
   );
-  // 지금 단계: 아직 다 해 보지 않은 첫 묶음. 다 해 봤으면 마지막 묶음
-  const open = levels.findIndex((l) => l.done < l.total);
-  const at = open < 0 ? levels.length - 1 : open;
-  const next = levels.flatMap((l) => l.items).find((i) => i.state === 'new') ?? levels[0]!.items[0]!;
+  // 다음 수업: 아직 익숙하지 않은 첫 수업(다 익숙하면 첫 수업). 지금 단계: 그 수업이 든 단계
+  const items = levels.flatMap((l) => l.items).filter((i) => i.counts);
+  const next = items.find((i) => i.state !== 'done') ?? items[0]!;
+  const at = Math.max(0, levels.findIndex((l) => l.items.includes(next)));
   return finish('speak', levels, at, next);
 }
 
@@ -173,7 +220,7 @@ const talkItem = (opened: Record<string, number>, id: string, title: string, det
   const done = !!opened[`talk:${id}`];
   return {
     key: `talk:${id}`, title, detail, lead, go: `${title} 대화 시작`, to: `/practice/situations/${id}`,
-    state: done ? 'done' : 'new', stateText: done ? '해 봤어요' : '처음', counts: true,
+    state: done ? 'done' : 'new', stateText: done ? '해 봤어요' : '처음', value: done ? '해 봤어요' : '', counts: true,
   };
 };
 
@@ -182,14 +229,15 @@ export function talkTrack(opened: Record<string, number>): TrackView {
   const hospital = talkItem(opened, 'hospital', '병원', '접수부터 수납까지 듣게 될 말, 못 들었을 때 되묻기', '병원 접수부터 수납까지');
   const bank = talkItem(opened, 'bank', '은행', '번호표부터 금액 확인까지 듣게 될 말, 되묻기', '은행 번호표부터 금액 확인까지');
   // 단계 이름은 장소가 아니라 내용으로(인공와우 사용자 검토: '병원'이 한 화면에 네다섯 번 되풀이됐다)
+  const word = '해 본 수업';
   const levels = [
-    level(1, '접수·진료·수납', '가장 자주, 가장 중요하게 듣는 곳부터', [hospital]),
+    level(1, '접수·진료·수납', '가장 자주, 가장 중요하게 듣는 곳부터', [hospital], { word }),
     level(2, '생활 속 창구', '은행 먼저, 약국과 주민센터는 곧', [
       bank,
       soon('talk:pharmacy', '약국', '처방전, 복약 안내'),
       soon('talk:office', '주민센터', '민원 창구'),
-    ]),
-    level(3, '여러 사람과 전화', '회의, 전화 예약, 면접', [soon('talk:phone', '전화', '예약, 확인 전화'), soon('talk:meeting', '회의', '여러 사람, 화면')]),
+    ], { word }),
+    level(3, '여러 사람과 전화', '회의, 전화 예약, 면접', [soon('talk:phone', '전화', '예약, 확인 전화'), soon('talk:meeting', '회의', '여러 사람, 화면')], { word }),
   ];
   // 지금 단계: 아직 해 보지 않은 수업이 있는 첫 단계. 다음 수업: 아직 해 보지 않은 첫 수업(다 했으면 병원)
   const open = [hospital, bank];

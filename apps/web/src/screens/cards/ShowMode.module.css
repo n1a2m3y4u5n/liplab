@@ -45,8 +45,8 @@
   text-wrap: balance; word-break: keep-all; overflow-wrap: normal;
 }
 .note {
-  font-size: max(var(--t-section), calc(var(--fit, 2rem) * 0.34)); font-weight: var(--fw-medium); line-height: 1.35;
-  color: var(--ink-2); letter-spacing: -0.015em; text-wrap: balance;
+  font-size: max(var(--t-section), calc(var(--fit, 2rem) * 0.34)); font-weight: var(--fw-semibold); line-height: 1.35;
+  color: var(--ink); letter-spacing: -0.015em; text-wrap: balance;
 }
 
 /* 아래 줄: 앞 · 돌리기 · 다음(엄지 닿는 곳) */
@@ -71,7 +71,7 @@
 }
 @media (hover: hover) { .flip:hover { background: var(--action-hover); } }
 .flipIcon { display: inline-grid; }
-.keys, .swipe { grid-column: 1 / -1; margin: 0; text-align: center; font-size: 0.9375rem; font-weight: var(--fw-semibold); line-height: 1.9; color: var(--ink-2); }
+.keys, .swipe { grid-column: 1 / -1; margin: 0; text-align: center; font-size: 1rem; font-weight: var(--fw-semibold); line-height: 1.9; color: var(--ink); }
 /* 키보드 안내는 키보드가 있는 넓은 화면에서만. 터치 기기(hover:none)에서는 숨기고 '옆으로 밀어서'만 */
 .keys { display: none; }
 @media (hover: hover) and (pointer: fine) and (min-width: 600px) { .keys { display: block; } .swipe { display: none; } }

@@ -19,7 +19,7 @@ const ITEMS = [
   { name: 'uqr', by: 'unjs', lic: 'MIT', use: 'QR 코드', href: 'https://github.com/unjs/uqr/blob/main/LICENSE' },
 ] as const;
 
-/** 오픈소스 고지(결정 0020): 한 줄에 굵은 이름 + 같은 크기의 쓰임·만든 곳, 오른쪽에 라이선스. PC 두 칸. */
+/** 오픈소스 고지(결정 0020): 한 줄에 굵은 이름, 오른쪽에 쓰임·만든 곳 값과 라이선스. PC 두 칸. */
 export function Licenses() {
   const calm = useCalm();
   return (
@@ -30,7 +30,7 @@ export function Licenses() {
         {ITEMS.map((x) => (
           <li key={x.name}>
             <a href={x.href} target="_blank" rel="noreferrer" className={css.item}>
-              <span className={css.name}><b>{x.name}</b> {x.use}, {x.by}</span>
+              <span className={css.name}><b>{x.name}</b><span className={css.use}><span className="visually-hidden">, </span>{x.use} · {x.by}</span></span>
               <span className={css.lic}>{x.lic}</span>
               <ArrowUpRight size={18} weight="bold" aria-hidden className={css.out} />
             </a>

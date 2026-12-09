@@ -167,7 +167,7 @@ export function RealLife() {
             ) : (
               <div className={css.chartEmpty}>
                 <EmptyAxis />
-                <p>처음 적으면 여기에 점이 하나 생겨요. <span className="num">{INTERVAL_DAYS}</span>일마다 같은 상황을 적으면 점이 이어져 선이 돼요.</p>
+                <p>적을 때마다 점이 생기고, 이어지면 선이 돼요.</p>
               </div>
             )}
           </aside>

@@ -24,7 +24,8 @@
   .aside[data-step='0'] { display: grid; gap: 12px; margin: -8px var(--gutter) 48px; padding: 20px; border-radius: 28px; background: var(--tile-sky); }
 }
 @media (min-width: 1024px) {
-  .layout { max-width: calc(1120px + 80px); grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; padding: 0 40px 64px; align-items: start; }
+  /* 두 칸 아래 끝을 맞춘다: 오른쪽 하늘 면이 왼쪽 질문 끝까지 내려온다(빈자리 없이, 결정 0020) */
+  .layout { max-width: calc(1120px + 80px); grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; padding: 0 40px 64px; align-items: stretch; align-content: start; }
   .layout[data-done] { grid-template-columns: minmax(0, 1fr); }
   .main { padding: 40px 0 0; }
   .aside {
@@ -38,10 +39,10 @@
   border-bottom: 1.5px solid color-mix(in oklab, var(--tile-sky-ink) 16%, transparent); font-size: 1.0625rem;
 }
 .hDate { font-weight: var(--fw-heavy); color: var(--ink); }
-.hVal { font-weight: var(--fw-medium); color: var(--ink-2); text-align: right; word-break: keep-all; }
+.hVal { font-weight: var(--fw-semibold); color: var(--ink-2); text-align: right; word-break: keep-all; }
 .asideTitle { font-size: 1.125rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; color: var(--ink); }
 .chartEmpty { display: grid; gap: 12px; padding: 20px; border-radius: 24px; background: var(--surface); }
-.chartEmpty p { font-size: 1.0625rem; font-weight: var(--fw-medium); color: var(--ink-2); line-height: 1.55; word-break: keep-all; }
+.chartEmpty p { font-size: 1.0625rem; font-weight: var(--fw-semibold); color: var(--ink); line-height: 1.55; word-break: keep-all; }
 .emptySvg { display: block; width: 100%; height: auto; overflow: visible; }
 .step { display: grid; gap: 20px; }
 .h1 { margin: 0; font-size: 1.875rem; line-height: 1.28; font-weight: var(--fw-heavy); letter-spacing: -0.045em; word-break: keep-all; }
@@ -55,9 +56,11 @@
 .scale { margin: 0; padding: 0; border: 0; display: grid; border-top: 1.5px solid var(--paper-3); }
 .level {
   position: relative; display: flex; align-items: center; gap: 16px;
-  min-height: 68px; padding: 10px 2px; border-bottom: 1.5px solid var(--paper-3);
-  cursor: pointer; transition: color var(--dur-quick) var(--ease-out);
+  min-height: 68px; padding: 10px 12px; border-bottom: 1.5px solid var(--paper-3);
+  cursor: pointer; transition: color var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
 }
+/* 고른 줄: 옅은 보라 면 + 1.5px 보라 선(꽉 찬 보라는 주 단추 하나, 결정 0020) */
+.level[data-on] { border-radius: 16px; background: var(--action-tint); box-shadow: inset 0 0 0 1.5px var(--action); border-bottom-color: transparent; }
 @media (hover: hover) { .level:hover .levelText { color: var(--action-ink); } }
 .level:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
 .level[data-on] .levelText { color: var(--action-ink); font-weight: var(--fw-heavy); }
@@ -97,11 +100,11 @@
   font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2);
 }
 .xLabel[data-end] { transform: translate(-100%, 20%); }
-.caption { font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+.caption { font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink); word-break: keep-all; }
 .caption b { color: var(--ink); font-weight: var(--fw-heavy); margin-right: 4px; }
 .notes {
   list-style: none; margin: 0; padding: 0; display: grid; border-top: 1.5px solid var(--paper-3);
-  font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.55; color: var(--ink-2);
+  font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.55; color: var(--ink);
 }
 .notes li { padding: 10px 0; border-bottom: 1.5px solid var(--paper-3); word-break: keep-all; }
 .notes li:last-child { border-bottom: 0; padding-bottom: 0; }

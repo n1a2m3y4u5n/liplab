@@ -19,6 +19,7 @@ import type { Effort } from '../../state/practice';
 import type { Day, Week } from '../../state/records';
 import { ROLE_WORD, reachOf, sharing, type Reach, type SharedSummary, type SharedView } from '../../state/sharing';
 import { dateKo, SEES } from './data';
+import { Facts } from './Facts';
 import { SharedHomework } from './SharedHomework';
 import page from '../../components/practice/page.module.css';
 import rec from '../../components/records/records.module.css';
@@ -90,9 +91,7 @@ export function Shared() {
           <motion.div className={m.col} {...enter(0, calm)}><Status load={load} onRetry={refresh} /></motion.div>
           <motion.section className={m.section} aria-labelledby="sh-sees" {...enter(1, calm)}>
             <h2 id="sh-sees" className={m.h2}>허락하면 볼 수 있는 것</h2>
-            <ul className={m.rows}>
-              {SEES.map((s) => <li key={s.key}><p className={m.para}><b>{s.label}</b> {s.hint}</p></li>)}
-            </ul>
+            <Facts items={SEES.map((s) => ({ key: s.key, t: s.label, d: s.hint }))} />
           </motion.section>
         </div>
       </div>
@@ -103,7 +102,7 @@ export function Shared() {
   return (
     <div className={m.page}>
       <PageHead back={{ to: '/me/links', label: '연결' }} title={`${name}님의 연습 기록`} />
-      <p className={m.lead}>학습자가 허락한 것만 보여요. 언제든 바뀌거나 끊길 수 있어요.</p>
+      <p className={m.lead}>학습자가 허락한 것만 보여요.</p>
 
       <motion.section className={`${m.tile} ${css.scopeTile}`} data-tone="lilac" aria-labelledby="sh-scope" {...enter(0, calm)}>
         <div className={m.head}>
@@ -116,7 +115,7 @@ export function Shared() {
             return (
               <li key={s.key} data-state={state}>
                 {state === 'on' ? <Check size={20} weight="bold" aria-hidden /> : state === 'locked' ? <LockSimple size={20} aria-hidden /> : <Minus size={20} aria-hidden />}
-                <p><b>{s.label}</b> {state === 'on' ? '보여요' : state === 'locked' ? '보호자 상세 보기에서 열려요' : '허락하지 않았어요'}</p>
+                <p><b>{s.label}</b><span><span className="visually-hidden">, </span>{state === 'on' ? '보여요' : state === 'locked' ? '보호자 상세 보기에서 열려요' : '허락하지 않았어요'}</span></p>
               </li>
             );
           })}
@@ -131,7 +130,7 @@ export function Shared() {
         {v.effort && <motion.div {...enter(4, calm)}><EffortPanel points={v.effort} sum={v.summary} now={new Date(v.generatedAt).getTime()} /></motion.div>}
       </div>
       <p className={`${m.note} ${css.foot}`}>
-        학습자가 백업한 연습 기록에서 서버가 계산한 숫자예요. 청력검사 결과가 아니에요. 녹음, 청력 프로필, 내 귀 노트는 보이지 않아요.
+        백업한 연습에서 계산한 숫자예요. 청력검사 결과가 아니에요.
       </p>
     </div>
   );
@@ -181,8 +180,8 @@ function SummaryPanel({ sum }: { sum: SharedSummary }) {
       <WeekTicks days={wk.days} todayIdx={todayIdx} weeklyGoal={WEEKLY_GOAL} dailyGoal={DAILY_GOAL} />
       {weeks.length > 1 && <WeeksStrip weeks={weeks} todayIdx={todayIdx} goal={WEEKLY_GOAL} />}
       <p className={m.note}>
-        모두 <b className="num">{sum.sessions}</b>회, <b className="num">{sum.days}</b>일, <b className="num">{sum.minutes}</b>분.
-        쉰 날은 비워 둬요. 연속 기록은 세지 않아요.
+        모두 <b className="num">{sum.sessions}</b>회, <b className="num">{sum.days}</b>일, <b className="num">{sum.minutes}</b>분이에요.
+        <span className="visually-hidden"> 쉰 날은 비워 둬요. 연속 기록은 세지 않아요.</span>
       </p>
     </section>
   );
@@ -201,7 +200,7 @@ function SoundsPanel({ sounds }: { sounds: NonNullable<SharedView['sounds']> }) 
       {sounds.confusions.length > 0 ? (
         <>
           <h3 className={css.h3}>자주 바꿔 들은 짝</h3>
-          <Rows framed={false} label="첫 시도에서 서로 바꿔 들은 소리 짝">
+          <Rows framed={false} label="서로 바꿔 들은 소리 짝">
             {sounds.confusions.slice(0, 6).map((c) => (
               <Row key={`${c.pos}${c.a}${c.b}`} title={<span className={css.pair}>{c.a}<i aria-label="와">↔</i>{c.b}</span>} description={c.pos}
                 value={<span className="num">{c.n}번</span>} inline />
@@ -209,7 +208,7 @@ function SoundsPanel({ sounds }: { sounds: NonNullable<SharedView['sounds']> }) 
           </Rows>
         </>
       ) : (
-        <p className={m.note}>{heard ? '첫 시도에서 서로 바꿔 들은 짝이 아직 없어요.' : '듣기 연습을 하면 들은 소리의 점이 채워져요.'}</p>
+        <p className={m.note}>{heard ? '서로 바꿔 들은 짝이 아직 없어요.' : '듣기 연습을 하면 점이 채워져요.'}</p>
       )}
       <p className={m.note}>입모양 연습은 소리 지도에 넣지 않아요.</p>
     </section>
@@ -223,7 +222,7 @@ function SessionsList({ rows, now }: { rows: NonNullable<SharedView['sessions']>
     <section className={`${m.frame} ${css.panel}`} aria-labelledby="sh-ses">
       <div className={m.head}>
         <h2 id="sh-ses" className={m.h2}>연습 기록 <span className="num">{rows.length}</span></h2>
-        <span className={m.headVal}>첫 시도에 맞힌 문항</span>
+        <span className={m.headVal}>처음에 바로 맞힘</span>
       </div>
       {rows.length ? (
         <Rows framed={false} label="연습 기록, 최근 것부터">
@@ -234,7 +233,7 @@ function SessionsList({ rows, now }: { rows: NonNullable<SharedView['sessions']>
               description={<><span className="num">{daysBetween(r.endedAt, now) === 0 ? '오늘' : fmtDay(new Date(r.endedAt))}</span>, <span className="mono">{r.minutes}분</span>{r.retests ? <>, 다시 듣기 <span className="mono">{r.retestOk}/{r.retests}</span></> : null}</>}
               value={
                 <span className={rec.sesVal}>
-                  <TickMeter value={r.firstCorrect} total={r.items} size="sm" label={`${r.items}문항 중 ${r.firstCorrect}문항 첫 시도에 맞힘`} />
+                  <TickMeter value={r.firstCorrect} total={r.items} size="sm" label={`${r.items}문항 중 ${r.firstCorrect}문항 처음에 바로 맞힘`} />
                   <span className="mono">{pctOf(r.firstCorrect, r.items) ?? 0}%</span>
                 </span>
               }

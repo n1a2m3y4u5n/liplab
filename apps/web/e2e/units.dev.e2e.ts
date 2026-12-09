@@ -76,7 +76,7 @@ test('L4 낱말: the unit page, a full practice with a miss and its retest, the 
   const words = page.getByRole('button', { name: /^4단계 낱말과 숫자/ });
   await words.click();
   await expect(words).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByRole('link', { name: /^낱말.*\d+단계$/ })).toHaveAttribute('href', '/practice/listen/L4');
+  await expect(page.getByRole('link', { name: /^낱말.*연습 \d+가지$/ })).toHaveAttribute('href', '/practice/listen/L4');
 
   await page.goto('/practice/listen/L4');
   await expect(page.getByRole('heading', { level: 1, name: /낱말/ })).toBeVisible();

@@ -1,0 +1,16 @@
+/* 기록 세부 화면(소리 지도·흐름 자세히)만의 덧칠(결정 0020). Records.module.css는 기록 첫 화면·노트와 같이 쓰므로
+   세부 화면에서 바꾸는 것은 여기에 둔다. 클래스를 두 번 겹쳐 써서 Records.module.css보다 앞선다. */
+
+/* 고른 흐름 칸: 옅은 보라 면 + 1.5px 보라 안쪽 선(꽉 찬 보라는 주 단추에만) */
+.pick.pick[aria-checked='true'] { background: var(--action-tint); box-shadow: inset 0 0 0 1.5px var(--action); }
+.pick.pick[aria-checked='true'] > * { color: var(--action-ink); }
+
+/* 안내 한 줄: 17px semibold ink, 25자 안팎(회색 작은 문단 대신) */
+.note.note { font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.55; color: var(--ink); word-break: keep-all; text-wrap: pretty; }
+.note.note b { font-weight: var(--fw-heavy); }
+
+/* 아직 듣지 않은 소리 한 줄: 이름 + 오른쪽 자모 */
+.rest.rest { color: var(--ink); }
+
+/* 첫 연습 전 지도 위 안내: 잉크색 */
+.mapEmpty.mapEmpty p { color: var(--ink); font-weight: var(--fw-semibold); }

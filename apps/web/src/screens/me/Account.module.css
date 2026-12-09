@@ -49,7 +49,7 @@
 /* 로그인 전에 이 기기에서 한 연습: 차분한 질문 하나, 답은 단추 둘 */
 .ask { gap: 12px; }
 
-/* 로그아웃 선택: 흰 줄, 고른 줄은 보라 테와 보라 체크. 이름과 설명은 한 문단 */
+/* 로그아웃 선택: 흰 줄, 고른 줄은 옅은 보라 면과 보라 체크. 이름 한 줄 + 오른쪽 짧은 값 */
 .choices { margin: 4px 0 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 8px; }
 .choice {
   display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: 16px;
@@ -58,13 +58,15 @@
 }
 @media (hover: hover) { .choice:not([data-on]):hover { box-shadow: inset 0 0 0 1.5px var(--paper-3); } }
 .choice:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
-.choice[data-on] { box-shadow: inset 0 0 0 2px var(--action); }
+/* 고른 줄: 옅은 보라 면 + 1.5px 보라 안쪽 선(꽉 찬 보라는 주 단추에만) */
+.choice[data-on] { background: var(--action-tint); box-shadow: inset 0 0 0 1.5px var(--action); }
 .dot {
   flex: none; width: 26px; height: 26px; margin-top: 1px; margin-left: auto; border-radius: 50%; display: grid; place-items: center;
   color: var(--on-action); box-shadow: inset 0 0 0 2px var(--paper-3);
 }
 .choice[data-on] .dot { background: var(--action); box-shadow: none; }
-.choiceText { min-width: 0; font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
+.choiceText { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; font-size: 1.0625rem; line-height: 1.5; color: var(--ink); word-break: keep-all; }
+.choiceVal { font-weight: var(--fw-semibold); color: var(--ink-2); }
 .choiceText b { font-weight: var(--fw-heavy); color: var(--ink); }
 .choice[data-on] .choiceText b { color: var(--action-ink); }
 @media (prefers-reduced-motion: reduce) { .choice { transition: none; } }
@@ -80,7 +82,7 @@
   background: transparent; color: var(--ink-2);
 }
 @media (hover: hover) { .eye:hover { color: var(--ink); background: var(--paper-2); } }
-.hint { font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+.hint { font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink); word-break: keep-all; }
 .hint[data-warn] { color: var(--ink); font-weight: var(--fw-bold); }
 
 .disclose { gap: 12px; }

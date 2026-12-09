@@ -13,7 +13,8 @@
 .scopes li[data-state='on'] { background: var(--surface); box-shadow: none; }
 .scopes li svg { flex: none; margin-top: 3px; color: var(--ink-2); }
 .scopes li[data-state='on'] svg { color: var(--action); }
-.scopes li p { min-width: 0; font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+/* 이름 + 오른쪽 값 한 줄(결정 0020) */
+.scopes li p { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
 .scopes li b { font-weight: var(--fw-heavy); letter-spacing: -0.02em; color: var(--ink); }
 .scopes li:not([data-state='on']) b { color: var(--ink-2); }
 
@@ -31,7 +32,7 @@
 /* 불러오지 못했을 때: 선 그림 + 큰 한 줄 */
 .status { gap: 16px; align-content: start; }
 .statusArt { color: var(--ink-2); }
-.statusLine { font-size: 1.1875rem; font-weight: var(--fw-medium); line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+.statusLine { font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink); word-break: keep-all; }
 .statusLine b { display: block; margin-bottom: 2px; font-size: 1.5rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.3; color: var(--ink); }
 
 .h3 { font-size: 1.0625rem; font-weight: var(--fw-heavy); letter-spacing: -0.025em; }

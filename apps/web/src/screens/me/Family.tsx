@@ -10,21 +10,29 @@ import { TickMeter } from '../../components/ui/ProgressTicks';
 import { Row, Rows } from '../../components/ui/Row';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { dateKo, VOICE_SENTENCES } from './data';
+import { Facts } from './Facts';
 import { meActions, useMe, useVoiceSessions, voiceMemory } from './meStore';
 import m from './me.module.css';
 import css from './Family.module.css';
 
 const TOTAL = VOICE_SENTENCES.length;
+/** 이렇게 돼요: 번호 + 이름 + 짧은 값 한 줄(결정 0020: 굵은 이름 뒤에 문단을 잇지 않는다) */
 const STEPS = [
-  { t: '링크 보내기', d: '로그인 없이 메시지로 보내요.' },
-  { t: '1분 안내와 동의', d: '어디에 쓰고 어떻게 지우는지 먼저 읽어요.' },
-  { t: `문장 ${TOTAL}개 녹음`, d: '약 6분, 몇 번이든 다시 녹음해요.' },
-  { t: '내 연습에 나와요', d: '그 목소리로 듣기 문항이 생겨요. 나에게만 들려요.' },
+  { t: '링크 보내기', d: '로그인 없이 메시지로' },
+  { t: '안내와 동의', d: '쓰는 곳과 지우는 법, 1분' },
+  { t: `문장 ${TOTAL}개 녹음`, d: '약 6분, 다시 녹음해도 돼요' },
+  { t: '내 연습에 나와요', d: '그 목소리 문항, 나에게만' },
+];
+/** 목소리를 다루는 약속: 이름 + 짧은 값 한 줄 */
+const PROMISE = [
+  { t: '쓰는 곳', d: '내 듣기 연습에만' },
+  { t: '지우기', d: '녹음한 사람도 나도 언제든' },
+  { t: '표시', d: '‘가족 목소리’, 기계 생성 음성과 따로' },
 ];
 
 /**
- * 가족 목소리(결정 0020): 왼쪽 = 초대 링크 만들기(살구 면, 이 화면의 주 단추) + 가족 목소리 목록,
- * 오른쪽 = 이렇게 돼요(한 문단 줄 넷) + 목소리를 다루는 약속 + 가족이 읽을 문장 20개(말풍선, 실제 재료).
+ * 가족 목소리(결정 0020): 왼쪽 = 초대 링크 만들기(살구 면, 이 화면의 주 단추) + 가족 목소리 목록 + 이렇게 돼요(번호 한 줄 넷),
+ * 오른쪽 = 목소리를 다루는 약속(한 줄 셋) + 가족이 읽을 문장 20개(말풍선, 실제 재료, 남은 높이를 채운다).
  */
 export function Family() {
   const calm = useCalm();
@@ -79,18 +87,18 @@ export function Family() {
             {rows.length === 0 ? (
               <div className={css.empty}>
                 <TickMeter value={0} total={TOTAL} label={`문장 ${TOTAL}칸, 아직 비어 있어요`} />
-                <p className={m.note}>가족이 읽은 문장만큼 {TOTAL}칸이 채워져요.</p>
+                <p className={m.note}>읽은 문장만큼 {TOTAL}칸이 채워져요.</p>
               </div>
             ) : (
               <Rows label="가족 목소리 목록" framed={false}>
                 {rows.map((r) => {
                   const n = r.session?.takes.length ?? 0;
-                  const state = !r.session ? '링크를 보냈어요. 아직 녹음 전이에요.' : r.session.finishedAt ? '녹음을 마쳤어요. 이 탭을 닫으면 사라져요.' : '녹음하는 중이에요. 이어서 할 수 있어요.';
+                  // 줄은 이름 + 상태 한 마디 + 막대(결정 0020: 이름 아래·뒤에 설명 문단을 잇지 않는다)
+                  const state = !r.session ? '녹음 전' : r.session.finishedAt ? '녹음 마침' : '녹음 중';
                   return (
                     <Row
                       key={r.key}
-                      title={r.who}
-                      description={<>{state} <span className="num">{dateKo(r.at)}</span></>}
+                      title={<>{r.who} <span className={css.state}>{state}</span><span className="visually-hidden">, {dateKo(r.at)}{r.session?.finishedAt ? ', 이 탭을 닫으면 사라져요' : ''}</span></>}
                       value={
                         <>
                           <TickMeter value={n} total={TOTAL} size="sm" label={`문장 ${TOTAL}개 중 ${n}개 녹음`} />
@@ -116,23 +124,17 @@ export function Family() {
             })()}
           </motion.section>
 
-          <motion.section className={m.section} aria-labelledby="promise-title" {...enter(2, calm)}>
-            <h2 id="promise-title" className={m.h2}>목소리를 이렇게 다뤄요</h2>
-            <ul className={m.rows}>
-              <li><p className={m.para}><b>쓰는 곳</b> 내 듣기 연습에만 써요.</p></li>
-              <li><p className={m.para}><b>지우기</b> 녹음한 사람도 나도 언제든 바로 지워요.</p></li>
-              <li><p className={m.para}><b>표시</b> ‘가족 목소리’로 표시해서 기계 생성 음성과 구별해요.</p></li>
-            </ul>
+          <motion.section className={m.section} aria-labelledby="steps-title" {...enter(2, calm)}>
+            <h2 id="steps-title" className={m.h2}>이렇게 돼요</h2>
+            <Facts items={STEPS} numbered />
           </motion.section>
 
         </div>
 
         <div className={m.col}>
-          <motion.section className={m.section} aria-labelledby="steps-title" {...enter(1, calm)}>
-            <h2 id="steps-title" className={m.h2}>이렇게 돼요</h2>
-            <ol className={m.rows}>
-              {STEPS.map((s) => <li key={s.t}><p className={m.para}><b>{s.t}</b> {s.d}</p></li>)}
-            </ol>
+          <motion.section className={m.section} aria-labelledby="promise-title" {...enter(1, calm)}>
+            <h2 id="promise-title" className={m.h2}>목소리를 이렇게 다뤄요</h2>
+            <Facts items={PROMISE} />
           </motion.section>
 
           <motion.section className={`${m.tile} ${m.grow}`} data-tone="lilac" aria-labelledby="lines-title" {...enter(3, calm)}>

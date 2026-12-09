@@ -8,6 +8,7 @@ import { Toggle } from '../../components/ui/Toggle';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { profileStore, useProfile } from '../../state/profile';
 import { dateKo } from './data';
+import { Facts } from './Facts';
 import { CONSENT_VERSION, meActions, useMe } from './meStore';
 import m from './me.module.css';
 import css from './Privacy.module.css';
@@ -109,13 +110,18 @@ export function Privacy() {
           <motion.section className={m.section} aria-labelledby="consent-title" {...enter(0, calm)}>
             <h2 id="consent-title" className={m.h2}>동의</h2>
             <div className={m.switches}>
-              <Toggle checked={p.healthConsent} onChange={setHealth} label={<>건강정보 동의 <span className={m.hint}>기기와 청력검사 결과로 연습을 맞춰요</span></>}>
-                <ul className={`${m.rows} ${css.explain}`}>
-                  <li><p className={m.para}><b>받는 것</b> 보청기나 인공와우, 인공와우 켠 날, 청력검사 결과</p></li>
-                  <li><p className={m.para}><b>쓰는 곳</b> 소리 지도와 연습 시작점 계산에만 써요</p></li>
-                  <li><p className={m.para}><b>보관</b> 가입 전엔 이 기기에만, 가입 뒤엔 암호화해서 둬요</p></li>
-                  <li><p className={m.para}><b>끄면</b> 바로 지우고, 연습 기록만으로 맞춰요</p></li>
-                </ul>
+              {/* 스위치 줄은 이름 하나. 무엇을 받고 어디에 쓰는지는 아래 한 줄 표(결정 0020: 이름 뒤 회색 설명 없음) */}
+              <Toggle checked={p.healthConsent} onChange={setHealth} label={<>건강정보 동의<span className="visually-hidden">: 기기와 청력검사 결과로 연습을 맞춰요</span></>}>
+                <Facts
+                  className={css.explain}
+                  label="건강정보 동의 내용"
+                  items={[
+                    { t: '받는 것', d: '기기, 인공와우 켠 날, 청력검사 결과' },
+                    { t: '쓰는 곳', d: '소리 지도와 연습 시작점 계산만' },
+                    { t: '보관', d: '가입 전 이 기기, 가입 뒤 암호화' },
+                    { t: '끄면', d: '바로 지우고 연습 기록으로만 맞춰요' },
+                  ]}
+                />
                 {askHealth && (
                   <div className={css.inset}>
                     <Confirm label="건강정보 동의 끄기 확인" confirmLabel="끄고 지우기" onConfirm={withdraw} onCancel={() => setAskHealth(false)}>
@@ -133,18 +139,20 @@ export function Privacy() {
               <span className={m.headVal}><b className="num">{log.length}</b>건</span>
             </div>
             {log.length ? (
+              // 기록 한 건 = 한 줄: 무엇을 켜고 껐는지 · 오른쪽 날짜. 지운 것과 판은 화면 읽기 글로 이어 읽는다
               <ol className={m.rows}>
                 {log.map((e, i) => (
-                  <li key={i}>
-                    <p className={m.para}>
-                      <b>{KEY_WORDS[e.key]} {e.on ? '동의' : '철회'}</b>{e.note ? `, ${e.note}` : ''}.{' '}
-                      <span className="num">{dateKo(e.at)} {new Date(e.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</span>, {e.version.replace(/\s*·\s*/g, ', ')}
-                    </p>
+                  <li key={i} className={m.row}>
+                    <span className={m.rowName}>
+                      {KEY_WORDS[e.key]} {e.on ? '동의' : '철회'}
+                      <span className="visually-hidden">{e.note ? `, ${e.note}` : ''}, {e.version.replace(/\s*·\s*/g, ', ')}</span>
+                    </span>
+                    <span className={`${m.rowVal} num`}>{dateKo(e.at)} {new Date(e.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</span>
                   </li>
                 ))}
               </ol>
             ) : (
-              <p className={`${m.note} ${css.empty}`}>이 기기에서 바꾼 기록이 아직 없어요. 처음 동의는 프로필을 만들 때 받았어요.</p>
+              <p className={`${m.note} ${css.empty}`}>처음 동의는 프로필을 만들 때 받았어요.</p>
             )}
           </motion.section>
         </div>
@@ -160,7 +168,7 @@ export function Privacy() {
               : <p className={m.note}>저장된 기록이 없어요.</p>}
             <div className={css.dl}>
               <button type="button" className={m.btn} onClick={download}><DownloadSimple size={20} aria-hidden />내 데이터 파일로 내려받기</button>
-              <p className={m.note} aria-live="polite">{downloaded ? '내려받았어요. 다른 앱에서도 여는 형식(JSON)이에요.' : '녹음은 들어 있지 않아요.'}</p>
+              <p className={m.note} aria-live="polite">{downloaded ? '내려받았어요. 다른 앱에서도 열려요(JSON).' : '녹음은 들어 있지 않아요.'}</p>
             </div>
           </motion.section>
 
@@ -168,7 +176,7 @@ export function Privacy() {
             <h2 id="del-title" className={m.tileName}>모두 지우기</h2>
             {del === 0 && (
               <>
-                <p className={m.note}>이 기기의 기록을 모두 지우고 처음 화면으로 돌아가요.</p>
+                <p className={m.note}>위 기록을 모두 지우고 처음 화면으로 가요.</p>
                 <div className={m.actions}><button type="button" className={m.btn} onClick={() => setDel(1)}><Trash size={20} aria-hidden />모든 기록 지우기</button></div>
               </>
             )}

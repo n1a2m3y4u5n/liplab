@@ -82,7 +82,7 @@ export function LinkHomework({ items, learnerId, viewerName, onChange }: {
         })}
       </ul>
       {error && <p className={m.error} role="alert">{error}</p>}
-      <p className={m.note}>하지 않기로 하면 {viewerName}님에게 그렇게 보여요. 숨기기는 내 화면에서만 빠지고, 알리지 않아요.</p>
+      <p className={m.note}>하지 않기로 하면 {viewerName}님에게 보여요. 숨기기는 알리지 않아요.</p>
     </div>
   );
 }

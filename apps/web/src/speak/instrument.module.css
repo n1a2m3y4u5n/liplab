@@ -12,8 +12,7 @@
   position: relative; display: flex; flex-direction: column; min-width: 0;
   height: clamp(400px, 54svh, 480px); padding: 16px 20px 20px; border-radius: 28px; background: var(--tile-mint);
 }
-.stage[data-kind='rhythm'] { background: var(--tile-sky); }
-.stage[data-kind='vowel'] { background: var(--tile-peach); }
+/* 박자·모음 무대도 말하기 색 하나(디자인 언어 v4 §1). 예전 하늘·복숭아는 듣기·대화 색과 겹쳤다 */
 /* 휴대폰: 모음 줄과 기준 목소리 줄이 둘 다 위에 있어서 지도 자리를 더 준다 */
 @media (max-width: 1023px) { .stage[data-kind='vowel'] { height: clamp(460px, 62svh, 560px); } }
 /* S5: 위쪽 줄과 읽을 문장이 더 있어서 조금 더 길게 */
@@ -85,8 +84,8 @@
 .beat[data-now] text { fill: var(--on-action); }
 .beat[data-worst] rect { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 6 4; }
 /* 본보기 박자 막대: 말하기 전부터 아래 줄을 옅은 보라로 채운다(디자이너 3차 채점: 점선 빈 기둥이 빈자리로 읽혔다).
-   폭은 음절 길이(자연 리듬에서는 낱말 끝이 길다). 테두리는 하늘 무대와 3:1 넘는 보라 */
-.model { fill: #d9d4ff; stroke: color-mix(in srgb, var(--action) 78%, var(--tile-sky)); stroke-width: 1.5; }
+   폭은 음절 길이(자연 리듬에서는 낱말 끝이 길다). 테두리는 민트 무대와 3:1 넘는 보라 */
+.model { fill: #d9d4ff; stroke: color-mix(in srgb, var(--action) 78%, var(--tile-mint)); stroke-width: 1.5; }
 .link { stroke: color-mix(in oklab, var(--action) 55%, transparent); stroke-width: 2; stroke-dasharray: 3 5; stroke-linecap: round; }
 .trace { fill: none; stroke: color-mix(in oklab, var(--action) 40%, transparent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 /* 내 음절: 본보기 막대 위에 진한 보라로 겹친다 */
@@ -96,7 +95,7 @@
 .head { stroke: var(--action); stroke-width: 3; stroke-linecap: round; transform: translateX(min(calc(var(--x, 0) * var(--span, 0px)), var(--max, 100vw))); }
 .count {
   position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; border-radius: 20px;
-  background: color-mix(in oklab, var(--tile-sky) 72%, transparent);
+  background: color-mix(in oklab, var(--tile-mint) 72%, transparent);
 }
 /* 큰 숫자 장식(3, 2, 1) */
 .count b { font-size: clamp(72px, 14vw, 132px); line-height: 1; color: var(--action-ink); font-weight: var(--fw-heavy); font-variant-numeric: tabular-nums; }

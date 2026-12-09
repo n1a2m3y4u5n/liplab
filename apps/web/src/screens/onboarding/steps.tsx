@@ -152,7 +152,7 @@ function HearingBody() {
         value={r === null ? null : (String(r) as '1')}
         onChange={(v) => set({ selfRating: Number(v) as 1 | 2 | 3 | 4 | 5 })}
       />
-      <p className={css.scaleAxis} aria-hidden>위로 갈수록 조용하고 단순한 자리, 아래로 갈수록 시끄럽고 여럿인 자리예요.</p>
+      <p className={css.scaleAxis} aria-hidden>위는 조용한 자리, 아래로 갈수록 시끄러워요.</p>
     </div>
   );
 }
@@ -160,11 +160,11 @@ function HearingBody() {
 function ConsentBody({ go }: { go: () => void }) {
   const consent = useProfile((p) => p.healthConsent);
   const rows: [string, string][] = [
-    ['쓰는 곳', '내 소리 지도에 ‘들리기 어려울 수 있는 영역’을 그리고, 연습 순서를 정해요.'],
-    ['받는 것', '주파수별 청력 역치(왼쪽 귀, 오른쪽 귀)와 넣은 날짜'],
-    ['보관', '가입 전에는 이 기기에만 있어요. 가입하면 암호화해서 보관해요.'],
-    ['지우기', '‘나 → 내 데이터’에서 언제든 지울 수 있고, 지우면 바로 사라져요.'],
-    ['동의하지 않으면', '불이익은 없어요. 자기 평가와 소리 체크로 시작점을 정해요.'],
+    ['쓰는 곳', '소리 지도의 ‘들리기 어려운 곳’과 연습 순서'],
+    ['받는 것', '높낮이별 들리는 크기(두 귀), 넣은 날짜'],
+    ['보관', '가입 전 이 기기, 가입 뒤 암호화'],
+    ['지우기', '‘나 → 내 데이터’에서 언제든, 바로 사라져요'],
+    ['동의하지 않으면', '불이익 없이 자기 평가와 소리 체크로'],
   ];
   return (
     <div className={css.consent}>
@@ -209,7 +209,7 @@ export function AudiogramPreview({ line }: { line: { hz: number; db: number }[] 
   return (
     <section className={css.preview} aria-labelledby="ag-preview">
       <h2 id="ag-preview">내 소리 지도 미리 보기</h2>
-      <p>{line ? '빗금 쪽은 이 결과로는 들리기 어려울 수 있는 영역이에요. 두 귀 중 더 잘 들리는 값으로 그렸어요.' : '점을 두 개 이상 넣으면 내 선이 지도 위에 그려져요.'}</p>
+      <p>{line ? '빗금은 들리기 어려울 수 있는 곳, 더 잘 듣는 귀로 그렸어요.' : '점을 두 개 넣으면 내 선이 그려져요.'}</p>
       <SoundMap mastery={{}} audiogram={line} compact caption={false} interactive={false} />
     </section>
   );
@@ -278,9 +278,9 @@ function MinutesBody() {
   const m = ciMonths(ci);
   const early = m !== null && m < 3;
   const opts: { v: 5 | 10 | 15; d: string }[] = [
-    { v: 5, d: '핵심 연습 한 묶음' },
-    { v: 10, d: '핵심 연습에 섞인 복습까지' },
-    { v: 15, d: '핵심 연습 두 묶음' },
+    { v: 5, d: '본 연습 한 묶음' },
+    { v: 10, d: '본 연습에 복습까지' },
+    { v: 15, d: '본 연습 두 묶음' },
   ];
   return (
     <fieldset className={css.minutes}>

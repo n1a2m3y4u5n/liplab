@@ -72,13 +72,13 @@
 a.row { transition: background var(--dur-quick) var(--ease-out); border-radius: 12px; margin: 0 -8px; padding-inline: 10px; }
 @media (hover: hover) { a.row:hover { background: var(--paper-2); } a.row:hover .rowName { color: var(--action-ink); } }
 .chev { flex: none; color: var(--ink-4); }
-/* 한 문단 줄: 굵은 이름에 이어서 같은 크기 설명(작은 회색 줄을 따로 두지 않는다) */
-.para { min-width: 0; font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.6; color: var(--ink-2); word-break: keep-all; text-wrap: pretty; }
+/* 한 문단 줄(예전 호출용). 굵은 이름 + 이어지는 문단은 결정 0020 덧붙임으로 쓰지 않는다: 새 화면은 .facts 한 줄이나 .note 한 줄 */
+.para { min-width: 0; font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.6; color: var(--ink); word-break: keep-all; text-wrap: pretty; }
 .para b, .para strong { font-weight: var(--fw-heavy); color: var(--ink); letter-spacing: -0.02em; }
 .rows .para { padding: 14px 2px; }
 
-/* 글 한 단락(설명·안내): 17px, ink-2 */
-.note { font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.6; color: var(--ink-2); word-break: keep-all; text-wrap: pretty; }
+/* 안내 한 줄(결정 0020): 17px semibold ink, 25자 안팎. 회색 안내 문단은 쓰지 않는다 */
+.note { font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.55; color: var(--ink); word-break: keep-all; text-wrap: pretty; }
 .note b { color: var(--ink); font-weight: var(--fw-bold); }
 /* 굵은 한 줄(상태·결과) */
 .line { font-size: 1.1875rem; font-weight: var(--fw-heavy); line-height: 1.4; letter-spacing: -0.03em; color: var(--ink); word-break: keep-all; text-wrap: balance; }
@@ -87,6 +87,28 @@ a.row { transition: background var(--dur-quick) var(--ease-out); border-radius: 
 .switches { min-width: 0; border-top: 1.5px solid var(--line, var(--paper-3)); }
 .switches > * { border-bottom: 1.5px solid var(--line, var(--paper-3)); }
 .hint { font-weight: var(--fw-medium); color: var(--ink-2); letter-spacing: -0.01em; }
+
+/* ── 한 줄 표(결정 0020 §4): 왼쪽 이름(굵게) · 오른쪽 짧은 값(ink), 줄마다 1.5px 선.
+   '굵은 이름 + 이어지는 회색 문단' 대신 쓴다. 값은 한 줄(25자 안팎)로 줄여 쓴다 ── */
+.facts {
+  margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 0;
+  border-top: 1.5px solid var(--line, var(--paper-3)); min-width: 0;
+}
+.facts > dt, .facts > dd {
+  display: flex; align-items: center; min-height: 56px; padding: 12px 0; margin: 0;
+  border-bottom: 1.5px solid var(--line, var(--paper-3));
+  font-size: 1.0625rem; line-height: 1.45; color: var(--ink); word-break: keep-all;
+}
+.facts > dt { gap: 10px; padding-right: 20px; font-weight: var(--fw-heavy); letter-spacing: -0.02em; white-space: nowrap; }
+.facts > dd { font-weight: var(--fw-semibold); letter-spacing: -0.015em; text-wrap: pretty; }
+.facts > dd b { font-weight: var(--fw-heavy); }
+.tile .facts > dt:last-of-type, .tile .facts > dd:last-of-type { border-bottom: 0; }
+/* 번호 붙은 줄(이렇게 돼요): 옅은 보라 원 안 숫자 */
+.factNo {
+  flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--action-tint); color: var(--action-ink); font-size: 0.9375rem; font-weight: var(--fw-heavy);
+}
+:global(:root[data-contrast='high']) .facts, :global(:root[data-contrast='high']) .facts > * { border-color: var(--ink); }
 
 /* ── 입력과 단추 ───────────────────────────────────────── */
 .field { display: grid; gap: 8px; min-width: 0; }

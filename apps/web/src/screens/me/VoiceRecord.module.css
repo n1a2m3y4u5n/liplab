@@ -21,7 +21,8 @@
 .title { font-size: 2rem; font-weight: var(--fw-heavy); letter-spacing: -0.045em; line-height: 1.22; word-break: keep-all; }
 @media (min-width: 1024px) { .title { font-size: 2.75rem; } }
 .titleSm { font-size: 1.625rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.3; }
-.lead { color: var(--ink-2); font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.6; max-width: 36rem; word-break: keep-all; }
+/* 제목 아래 한 줄: 잉크색(결정 0020: 회색 설명 없음) */
+.lead { color: var(--ink); font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.55; max-width: 36rem; word-break: keep-all; }
 .lead b { color: var(--ink); font-weight: var(--fw-heavy); }
 .bigIcon { color: var(--ink-2); }
 
@@ -34,7 +35,7 @@
 .facts div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 12px; padding: 16px 0; }
 .facts div + div { border-top: 1.5px solid color-mix(in oklab, var(--tile-sky-ink) 16%, transparent); }
 .facts dt { font-size: 1.0625rem; font-weight: var(--fw-heavy); color: var(--ink); letter-spacing: -0.02em; }
-.facts dd { margin: 0; font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+.facts dd { margin: 0; font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink); word-break: keep-all; }
 .facts b { color: var(--ink); font-weight: var(--fw-heavy); }
 @media (max-width: 420px) { .facts div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
 .row { display: flex; gap: 8px 12px; flex-wrap: wrap; }
@@ -44,6 +45,13 @@
 .sample { display: grid; gap: 12px; padding: 20px; border-radius: 28px; background: #efeef4; }
 @media (min-width: 1024px) { .sample { padding: 24px 28px; border-radius: 32px; } }
 .sampleName { font-size: 1.125rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
+.sampleName :global(.num) { margin-left: 4px; color: var(--action-ink); }
+/* 안내 화면의 문장 판: PC에서 왼쪽 칸 높이까지 늘어나고, 말풍선 줄을 그 높이에 고르게 나눠 채운다 */
+.sampleAll { align-content: start; }
+@media (min-width: 1024px) {
+  .sampleAll { grid-template-rows: auto minmax(0, 1fr); }
+  .sampleAll .lines { align-content: space-between; }
+}
 .lines { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .lines li {
   padding: 8px 14px; border-radius: 18px 18px 18px 6px; background: var(--surface);

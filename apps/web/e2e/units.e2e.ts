@@ -45,7 +45,7 @@ test('the roadmap: 생활 소리 open, 말소리의 모양 partly open, the four
     }
   }
   const { items } = await openLevel(page, /^1단계 소리 알아차리기/);
-  await expect(items.getByRole('link', { name: /^생활 소리 .*\d+단계$/ })).toHaveAttribute('href', '/practice/listen/L0');
+  await expect(items.getByRole('link', { name: /^생활 소리.*연습 \d+가지$/ })).toHaveAttribute('href', '/practice/listen/L0');
   // 목록 줄은 이제 '1/4단계 열림'을 말하지 않는다: 일부만 열린 것은 단원 화면이 말한다(아래 L1 시험)
   await expect(items.getByRole('link', { name: /^말소리의 모양 / })).toHaveAttribute('href', '/practice/listen/L1');
 });

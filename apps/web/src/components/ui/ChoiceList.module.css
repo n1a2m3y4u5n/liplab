@@ -25,7 +25,7 @@
 .text small { font-size: var(--fs-sm); color: var(--ink-3); }
 .count { font-size: var(--fs-xs); font-weight: var(--fw-regular); color: var(--ink-3); }
 .item[data-on] .count { color: var(--ink-2); }
-.list[data-layout='chips'] .item[data-on] .count { color: #ffffff; font-weight: 700; } /* 보라 바탕 위 4.5:1 이상(3.99:1이던 것) */
+.list[data-layout='chips'] .item[data-on] .count { color: var(--action-ink); font-weight: 700; }
 .mark {
   flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
   box-shadow: inset 0 0 0 2px var(--line-field); color: var(--on-action); background: var(--surface); /* 안 고른 칸 3:1 이상 */
@@ -52,7 +52,8 @@
   flex: none; min-height: 40px; padding: 0 var(--s-4); gap: 6px;
   border-radius: var(--r-full); font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink-2); white-space: nowrap;
 }
-.list[data-layout='chips'] .item[data-on] { background: var(--action); color: #ffffff; box-shadow: none; }
+/* 고른 칩도 옅은 보라 + 2px 보라 선(디자인 언어 v4 §4). 꽉 찬 보라는 화면의 주 단추 하나뿐이다 */
+.list[data-layout='chips'] .item[data-on] { background: var(--action-tint); color: var(--action-ink); box-shadow: inset 0 0 0 2px var(--action); }
 .chipArt { display: inline-grid; color: inherit; opacity: 0.8; }
 .chipCheck { color: inherit; }
 .chipLabel { line-height: 1; }
@@ -78,7 +79,9 @@
 .list[data-look='lines'] .item:active { transform: none; background: var(--paper-2); }
 @media (hover: hover) { .list[data-look='lines'] .item:hover:not([data-on]) { background: var(--paper-2); } }
 .list[data-look='lines'] .item:has(input:focus-visible) { outline-offset: -2px; }
-.list[data-look='lines'] .item[data-on] { background: transparent; box-shadow: none; }
+/* 고른 줄: 옅은 보라 면 + 1.5px 보라 선(디자인 언어 v4 §4, 세부 화면 채점: 보라 글자와 체크만으로는 고른 줄이 약했다) */
+.list[data-look='lines'] .item[data-on] { background: var(--action-tint); box-shadow: inset 0 0 0 1.5px var(--action); }
+.list[data-look='lines'] .item[data-on]::before { display: none; }
 .list[data-look='lines'] .text b { font-size: var(--fs-lg); font-weight: var(--fw-bold); letter-spacing: -0.025em; }
 .list[data-look='lines'] .item[data-on] .text b { color: var(--action-ink); font-weight: var(--fw-heavy); }
 .list[data-look='lines'] .text small { font-size: var(--fs-sm); color: var(--ink-3); }

@@ -1,0 +1,6 @@
+/* 소리 자세히 판(소리 지도 화면에서만 쓴다)의 글 줄(결정 0020): 회색 작은 설명 대신 잉크색 한 줄.
+   records.module.css는 기록 패널과 같이 쓰므로 여기서 클래스를 겹쳐 앞선다. */
+.ink.ink { font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink); word-break: keep-all; text-wrap: pretty; }
+.ink.ink b { color: var(--ink); font-weight: var(--fw-heavy); }
+/* 제목 바로 아래 한 줄은 제목과 붙여 둔다 */
+.sub.sub { margin-top: -4px; }

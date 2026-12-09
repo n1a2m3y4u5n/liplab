@@ -14,6 +14,7 @@ import { usePractice } from '../../state/practice';
 import {
   adoptDeviceSessions, awaitingChoice, flush, forgetAccount, keepDeviceSessions, learnerSync, syncStore, useSyncStatus, type SyncStatus,
 } from '../../state/sync';
+import { Facts } from './Facts';
 import m from './me.module.css';
 import css from './Account.module.css';
 
@@ -86,7 +87,7 @@ function DeviceRecords({ learnerId }: { learnerId: string }) {
     <motion.section className={`${m.tile} ${css.ask}`} data-tone="peach" aria-labelledby="acc-device" {...enter(0, calm)}>
       <h2 id="acc-device" className={m.line}>이 기기에 있는 연습 기록을 이 계정에 올릴까요?</h2>
       <p className={m.note}>
-        로그인하기 전에 한 연습 <b className="num">{count}</b>회가 이 기기에 있어요. 내 기록이 아니라면 이 기기에만 두세요.
+        로그인 전 연습 <b className="num">{count}</b>회가 있어요. 내 기록이 아니면 두세요.
       </p>
       <div className={m.actions}>
         <Button variant="primary" size="md" onClick={() => adoptDeviceSessions(learnerId)}>올리기</Button>
@@ -103,7 +104,8 @@ function Choice({ name, value, on, onPick, title, hint }: { name: string; value:
   return (
     <label className={css.choice} data-on={on || undefined}>
       <input type="radio" name={name} value={value} checked={on} onChange={() => onPick(value)} className="visually-hidden" />
-      <span className={css.choiceText}><b>{title}</b> {hint}</span>
+      {/* 이름 한 줄 + 오른쪽 짧은 값(결정 0020: 굵은 이름 뒤에 설명 문단을 잇지 않는다) */}
+      <span className={css.choiceText}><b>{title}</b><span className={css.choiceVal}><span className="visually-hidden">, </span>{hint}</span></span>
       <span className={css.dot} aria-hidden>{on && <Check size={16} weight="bold" />}</span>
     </label>
   );
@@ -114,10 +116,13 @@ function Disclosure({ title, id }: { title: string; id: string }) {
   return (
     <>
       <h2 id={id} className={m.tileName}>{title}</h2>
-      <ul className={m.rows}>
-        <li><p className={m.para}><b>연습 기록:</b> 들은 소리, 고른 답, 걸린 시간, 잡음 크기. 서버에서 암호화해 보관해요.</p></li>
-        <li><p className={m.para}><b>보내지 않는 것:</b> 소리 체크 결과와 듣기 프로필, 녹음, 카드.</p></li>
-      </ul>
+      <Facts
+        items={[
+          { t: '연습 기록', d: '들은 소리, 고른 답, 걸린 시간, 잡음 크기' },
+          { t: '보관', d: '서버에서 암호화해요' },
+          { t: '보내지 않음', d: '소리 체크, 듣기 프로필, 녹음, 카드' },
+        ]}
+      />
     </>
   );
 }
@@ -206,7 +211,7 @@ function SignedIn() {
 
         <motion.section className={`${m.section} ${m.grow}`} aria-labelledby="acc-out" {...enter(3, calm)}>
           <h2 id="acc-out" className={m.h2}>이 기기에서 로그아웃</h2>
-          <p className={m.note}>로그아웃할 때 이 계정의 연습 기록을 이 기기에 남길지 고를 수 있어요. 받은 숙제는 이 기기에서 지워요.</p>
+          <p className={m.note}>기록을 이 기기에 남길지 고를 수 있어요.<span className="visually-hidden"> 받은 숙제는 이 기기에서 지워요.</span></p>
           {asking ? (
             <Confirm label="로그아웃 확인" confirmLabel="로그아웃" onConfirm={() => void signOut()} onCancel={() => setAsking(false)}>
               <b>이 기기에서 로그아웃할까요?</b>
@@ -214,11 +219,11 @@ function SignedIn() {
                 <legend className="visually-hidden">이 계정의 연습 기록</legend>
                 <Choice
                   name={`${uid}-after`} value="remove" on={after === 'remove'} onPick={setAfter}
-                  title="이 기기에서 지우기" hint="백업된 기록을 이 기기에서 지워요. 다시 로그인하면 돌아와요."
+                  title="이 기기에서 지우기" hint="다시 로그인하면 돌아와요"
                 />
                 <Choice
                   name={`${uid}-after`} value="keep" on={after === 'keep'} onPick={setAfter}
-                  title="이 기기에 남겨 두기" hint="이 기기를 쓰는 다른 사람도 기록을 볼 수 있어요."
+                  title="이 기기에 남겨 두기" hint="다른 사람도 볼 수 있어요"
                 />
               </fieldset>
               {status.pending > 0 && (
@@ -329,7 +334,7 @@ function SignedOut() {
               </button>
             </div>
             {mode === 'signup' && (
-              <p id={`${uid}-pwhint`} className={css.hint} data-warn={short || undefined}>8자 이상. 다른 곳에서 쓰지 않는 비밀번호를 권해요.</p>
+              <p id={`${uid}-pwhint`} className={css.hint} data-warn={short || undefined}>8자 이상, 다른 곳과 다르게 지어요.</p>
             )}
           </div>
 

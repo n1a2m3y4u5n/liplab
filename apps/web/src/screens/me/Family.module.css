@@ -7,6 +7,8 @@
 /* 이름을 쓰기 전의 초대 단추: 흐린 보라 대신 꺼진 회색 하나(결정 0017 §4) */
 .make.make:disabled { background: color-mix(in oklab, var(--surface) 60%, transparent); color: var(--ink-2); opacity: 1; box-shadow: none; filter: none; }
 
+/* 목록 줄 이름 옆 상태 한 마디(녹음 전·녹음 중·녹음 마침) */
+.state { margin-left: 6px; font-weight: var(--fw-semibold); color: var(--ink-2); }
 .empty { display: grid; gap: 12px; padding: 16px 0 4px; border-top: 1.5px solid var(--paper-3); }
 .iconBtn {
   width: var(--touch); height: var(--touch); display: grid; place-items: center; border: 0; border-radius: 14px;

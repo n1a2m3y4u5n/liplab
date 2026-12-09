@@ -17,6 +17,7 @@ import {
   type LearnerLink, type Reach, type Scope, type SharingOverview, type ViewerLink,
 } from '../../state/sharing';
 import { dateKo, NEVER_SHARED, SEES } from './data';
+import { Facts } from './Facts';
 import { LinkHomework } from './LinkHomework';
 import m from './me.module.css';
 import css from './Links.module.css';
@@ -110,14 +111,12 @@ export function Links() {
               <>
                 <motion.section className={`${m.tile} ${css.empty}`} data-tone="lilac" {...enter(1, calm)}>
                   <p className={css.emptyLine}>
-                    <b>함께 보는 선생님·보호자가 없어요.</b> {child ? '아이의' : '내'} 연결 코드를 알려 주면, 요청이 올 때 보여 줄 것을 골라 허락해요.
+                    <b>함께 보는 선생님·보호자가 없어요.</b> 코드를 알려 주면 골라서 허락해요.
                   </p>
                 </motion.section>
                 <motion.section className={m.section} aria-labelledby="g-title" {...enter(2, calm)}>
                   <h2 id="g-title" className={m.h2}>보호자</h2>
-                  <ul className={m.rows}>
-                    <li><p className={m.para}>보호자도 같은 코드로 연결해요. 처음엔 <b>연습한 날과 시간, 힘듦</b>만 골라 둬요.</p></li>
-                  </ul>
+                  <Facts items={[{ t: '연결', d: '선생님과 같은 코드로' }, { t: '처음 고른 것', d: '연습한 날과 시간, 힘듦' }]} />
                 </motion.section>
                 {pending.length === 0 && <motion.div className={m.grow} {...enter(3, calm)}><SeesPanel /></motion.div>}
               </>
@@ -128,7 +127,7 @@ export function Links() {
           {ready && !overview && <motion.div className={m.grow} {...enter(2, calm)}><SeesPanel /></motion.div>}
           {ready && !overview && ready.mine.length === 0 && (
             <motion.section className={`${m.tile} ${css.empty}`} data-tone="lilac" {...enter(0, calm)}>
-              <p className={css.emptyLine}><b>아직 함께 보는 학습자가 없어요.</b> 학습자에게 받은 연결 코드를 넣으면, 허락한 것만 보여요.</p>
+              <p className={css.emptyLine}><b>아직 함께 보는 학습자가 없어요.</b> 받은 코드를 넣으면 허락한 것만 보여요.</p>
             </motion.section>
           )}
         </div>
@@ -162,7 +161,7 @@ function Unreachable({ reach, onRetry }: { reach: Reach; onRetry: () => void }) 
     <section className={`${m.tile} ${css.state}`} aria-labelledby="off-title">
       <WifiSlash size={40} aria-hidden className={css.stateArt} />
       <p id="off-title" role="status" className={css.stateLine}>
-        <b>{reach === 'offline' ? '서버에 연결하지 못했어요.' : '연결 상태를 불러오지 못했어요.'}</b> 인터넷이 연결되면 다시 불러올게요.
+        <b>{reach === 'offline' ? '서버에 연결하지 못했어요.' : '연결 상태를 불러오지 못했어요.'}</b> 인터넷이 되면 다시 불러올게요.
       </p>
       <div className={m.actions}><button type="button" className={m.btn} onClick={onRetry}><ArrowClockwise size={18} weight="bold" aria-hidden />다시 불러오기</button></div>
     </section>
@@ -174,9 +173,7 @@ function SeesPanel() {
   return (
     <section className={`${m.tile} ${css.sees}`} data-tone="sky" aria-labelledby="sees-title">
       <h2 id="sees-title" className={m.tileName}>허락하면 볼 수 있는 것</h2>
-      <ul className={m.rows}>
-        {SEES.map((s) => <li key={s.key}><p className={m.para}><b>{s.label}</b> {s.hint}</p></li>)}
-      </ul>
+      <Facts items={SEES.map((s) => ({ key: s.key, t: s.label, d: s.hint }))} />
       <p className={m.note}>{NEVER_SHARED}</p>
     </section>
   );
@@ -186,24 +183,31 @@ function HowPanel() {
   return (
     <section className={m.section} aria-labelledby="how-title">
       <h2 id="how-title" className={m.h2}>연결은 이렇게 돼요</h2>
-      <ol className={m.rows}>
-        <li><p className={m.para}><b>내가 연결 코드를 만들어 알려 줘요.</b> 24시간 동안, 한 번만 쓸 수 있어요.</p></li>
-        <li><p className={m.para}><b>선생님이나 보호자가 코드를 넣어 요청해요.</b> 이때는 아무것도 보이지 않아요.</p></li>
-        <li><p className={m.para}><b>내가 보여 줄 것을 골라 허락해요.</b> 언제든 바꾸거나 끊을 수 있어요.</p></li>
-      </ol>
+      {/* 번호 + 할 일 + 짧은 값 한 줄씩(결정 0020: 굵은 문장 뒤 회색 문단 없음) */}
+      <Facts
+        numbered
+        items={[
+          { t: '코드 알려 주기', d: '24시간, 한 번만 써요' },
+          { t: '상대가 요청', d: '이때는 아무것도 안 보여요' },
+          { t: '골라서 허락', d: '언제든 바꾸거나 끊어요' },
+        ]}
+      />
     </section>
   );
 }
 
 // ── learner side ────────────────────────────────────────────────────────────────────────────
-/** 사람 한 줄: 머리글자 원과 한 문단(굵은 이름, 이어서 역할·이메일·날짜) */
+/** 사람 한 줄: 머리글자 원, 굵은 이름, 오른쪽에 역할·이메일·날짜 값(결정 0020: 이름 + 오른쪽 값) */
 function Person({ link }: { link: LearnerLink }) {
   return (
     <div className={css.person}>
       <span className={css.avatar} aria-hidden>{link.viewerName.slice(0, 1)}</span>
-      <p className={m.para}>
-        <b className={css.personName}>{link.viewerName}</b> {ROLE_WORD[link.role]}, <span className="mono">{link.viewerEmailHint}</span>.{' '}
-        {link.approvedAt ? <><span className="num">{dateKo(link.approvedAt)}</span>부터 함께 봐요</> : <><span className="num">{dateKo(link.createdAt)}</span>에 요청했어요</>}
+      <p className={css.personLine}>
+        <b className={css.personName}>{link.viewerName}</b>
+        <span className={css.personVal}>
+          <span className="visually-hidden">, </span>{ROLE_WORD[link.role]}, <span className="mono">{link.viewerEmailHint}</span>,{' '}
+          {link.approvedAt ? <><span className="num">{dateKo(link.approvedAt)}</span>부터</> : <><span className="num">{dateKo(link.createdAt)}</span> 요청</>}
+        </span>
       </p>
     </div>
   );
@@ -267,7 +271,7 @@ function PendingCard({ link, learnerId, child, onDone }: { link: LearnerLink; le
       <Person link={link} />
       <ScopeToggles
         title="허락하면 볼 수 있는 것"
-        lead={<><b>{link.viewerName}</b>님이 {child ? '아이의' : '내'} 기록을 함께 보고 싶어 해요. 허락하기 전에는 아무것도 보이지 않아요. 모르는 사람이라면 거절해 주세요.</>}
+        lead={<><b>{link.viewerName}</b>님이 {child ? '아이의' : '내'} 기록을 보고 싶어 해요. 허락하기 전에는 아무것도 보이지 않아요. 모르는 사람이면 거절해요.</>}
         value={scopes} onChange={setScopes} disabled={busy}
       />
       <div className={css.decide}>
@@ -278,7 +282,7 @@ function PendingCard({ link, learnerId, child, onDone }: { link: LearnerLink; le
         {child && (
           <div className={m.switches}>
             <Toggle checked={consent} onChange={setConsent} disabled={busy}
-              label={<>보호자로서 동의해요 <span className={m.hint}>아이의 기록을 위에서 고른 만큼 이 사람에게 보여 주는 데 동의해요. 언제든 거둘 수 있어요.</span></>} />
+              label={<>보호자로서 동의해요 <span className={m.hint}>언제든 거둘 수 있어요</span><span className="visually-hidden">. 아이의 기록을 위에서 고른 만큼 이 사람에게 보여 주는 데 동의해요.</span></>} />
           </div>
         )}
         <p className={m.note}>{NEVER_SHARED}</p>
@@ -349,7 +353,7 @@ function ActiveCard({ link, learnerId, child, onChange, homework: given }: {
       <LinkHomework items={given} learnerId={learnerId} viewerName={link.viewerName} onChange={onChange} />
       <div className={css.decide}>
         <p className={m.note} aria-live="polite">
-          {saving ? '바꾸는 중이에요…' : '바꾸면 바로 적용돼요. 하나도 보여 주지 않으려면 연결을 끊어 주세요.'}
+          {saving ? '바꾸는 중이에요…' : '바꾸면 바로 적용돼요.'}
           {shown && <> {link.viewerName}님에게는 <b>{shown}</b>{ro(shown)} 보여요.</>}
         </p>
         {error && <p className={m.error} role="alert">{error}</p>}
@@ -405,7 +409,7 @@ function CodePanel({ learnerId, overview, child, primary, onChange }: {
             {code.code.split('').map((ch, i) => <span key={i} className="sq">{ch}</span>)}
           </p>
           <p className={m.note}>
-            <b className="num">{hoursLeft}</b>시간 동안, 한 번만 쓸 수 있어요. 코드를 받은 사람이 연결을 요청하면 <b>내가 허락해야</b> 이어져요.
+            <b className="num">{hoursLeft}</b>시간 동안, 한 번만 쓸 수 있어요. <b>내가 허락해야</b> 이어져요.
           </p>
           <div className={m.actions}>
             <Button variant={primary ? 'primary' : 'secondary'} size="md" onClick={copy} icon={copied ? <Check size={18} weight="bold" aria-hidden /> : <Copy size={18} aria-hidden />}>{copied ? '복사했어요' : '코드 복사'}</Button>
@@ -416,8 +420,8 @@ function CodePanel({ learnerId, overview, child, primary, onChange }: {
         <>
           <p className={m.note}>
             {overview.code
-              ? <>다른 기기에서 만든 코드가 아직 살아 있어요. 여기서 새로 만들면 그 코드는 더 쓸 수 없어요.</>
-              : <>코드를 만들어 선생님이나 보호자에게 알려 주세요. <b>24시간 동안, 한 번만</b> 쓸 수 있고, 요청이 와도 <b>내가 허락해야</b> 이어져요.</>}
+              ? <>다른 기기의 코드가 살아 있어요. 새로 만들면 그 코드는 끝나요.</>
+              : <><b>24시간 동안, 한 번만</b> 써요. <b>내가 허락해야</b> 이어져요.</>}
           </p>
           <div className={m.actions}>
             <Button variant={primary ? 'primary' : 'secondary'} size="md" onClick={make} disabled={busy}>{overview.code ? '새 코드 만들기' : '연결 코드 만들기'}</Button>
@@ -456,14 +460,16 @@ function ViewerSection({ mine, onChange }: { mine: ViewerLink[]; onChange: () =>
             <Row
               key={l.id}
               to={`/shared/${l.learnerId}`}
-              title={l.learnerName ?? '학습자'}
-              description={<>{l.approvedAt && <><span className="num">{dateKo(l.approvedAt)}</span>부터 함께 봐요. </>}{scopeWords(l.scopes)}</>}
+              title={<>{l.learnerName ?? '학습자'}<span className="visually-hidden">, 볼 수 있는 것: {scopeWords(l.scopes)}</span></>}
+              value={l.approvedAt ? <><span className="num">{dateKo(l.approvedAt)}</span>부터</> : undefined}
+              inline
             />
           ) : (
             <Row
               key={l.id}
               title="허락을 기다리는 요청"
-              description={<><span className="num">{dateKo(l.createdAt)}</span>에 요청했어요. 학습자가 허락하면 열려요.</>}
+              value={<><span className="num">{dateKo(l.createdAt)}</span> 요청</>}
+              inline
               trailing={ask === l.id ? undefined : <button type="button" className={m.linkBtn} onClick={() => setAsk(l.id)}>요청 거두기</button>}
             />
           ),
@@ -510,7 +516,7 @@ function RedeemPanel({ onDone }: { onDone: () => Promise<void> }) {
   return (
     <section className={m.frame} aria-labelledby="enter-title">
       <h2 id="enter-title" className={m.tileName}>연결 코드를 받았나요?</h2>
-      <p className={m.note}>학습자에게 받은 코드를 넣으면 연결을 요청해요. 학습자가 허락한 것만, 허락한 동안만 볼 수 있어요.</p>
+      <p className={m.note}>허락한 것만, 허락한 동안만 보여요.</p>
       <form className={css.enterForm} onSubmit={submit}>
         <div className={m.field}>
           <label htmlFor={`${uid}-code`} className={m.label}>받은 코드</label>
@@ -523,7 +529,7 @@ function RedeemPanel({ onDone }: { onDone: () => Promise<void> }) {
         </div>
         <Button type="submit" variant="secondary" size="md" disabled={!ok}>{busy ? '보내는 중…' : '연결 요청'}</Button>
       </form>
-      {sent && <p className={m.note} aria-live="polite">요청을 보냈어요. 학습자가 허락하면 ‘내가 함께 보는 학습자’에 열려요.</p>}
+      {sent && <p className={m.note} aria-live="polite">요청을 보냈어요. 허락하면 열려요.</p>}
       {error && <p className={m.error} role="alert">{error}</p>}
     </section>
   );

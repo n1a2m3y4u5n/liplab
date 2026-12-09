@@ -172,7 +172,7 @@ export function Detect({ onDone, onProgress }: StageProps) {
           <ol className={css.howto}>
             <li>‘듣는 시간’이 시작되면 귀를 기울여요.</li>
             <li>소리가 들리면 <b>들렸어요</b>를 눌러요. 스페이스 키도 돼요.</li>
-            <li>소리가 나는 동안에는 파형을 보여 주지 않아요. 눈이 아니라 귀로 찾는 단계라서요. 끝나면 모두 보여 드려요.</li>
+            <li>귀로만 찾도록 파형은 끝나고 보여 드려요.</li>
           </ol>
           <div className={css.actions}>
             <button type="button" className={`${css.primary} sq`} onClick={start} disabled={!ready}>

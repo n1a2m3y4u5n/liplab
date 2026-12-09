@@ -33,9 +33,9 @@
 .notice {
   width: 100%; max-width: calc(1120px + 40px); margin: 0 auto;
   display: flex; align-items: flex-start; gap: 8px;
-  padding: 10px 20px 0; font-size: 1rem; line-height: 1.5; color: var(--ink-2); word-break: keep-all;
+  padding: 10px 20px 0; font-size: 1rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink); word-break: keep-all;
 }
-.notice svg { flex: none; margin-top: 2px; color: var(--ink-2); }
+.notice svg { flex: none; margin-top: 2px; color: var(--ink); }
 .notice b { color: var(--ink); font-weight: var(--fw-heavy); }
 
 @media (min-width: 600px) {
@@ -75,9 +75,9 @@
   .left > .figure:last-child { align-content: center; }
   .sample:has(> span:nth-child(4):last-child) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .sample:has(> span:nth-child(4):last-child) span { display: grid; place-items: center; min-height: 112px; border-radius: 24px; font-size: 2rem; letter-spacing: -0.04em; }
+  /* 하는 법은 판의 남은 높이를 줄마다 나눠 채운다(빈자리 없이, 결정 0020) */
   .howto { font-size: 1.125rem; }
-  .howto li { padding-block: 18px; }
-  .howto li::before { top: calc(18px + 0.62em); }
+  .right > .howto { flex: 1; grid-auto-rows: 1fr; }
 }
 
 .head { display: grid; gap: 10px; }
@@ -95,7 +95,7 @@
   display: inline-block; margin-right: 8px; padding: 0 10px; border-radius: var(--r-full);
   background: var(--action); color: var(--on-action); font-size: 0.9375rem; font-weight: var(--fw-heavy); line-height: 1.75;
 }
-.routeLine { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 1.0625rem; font-weight: var(--fw-semibold); color: var(--ink-2); }
+.routeLine { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 1.0625rem; font-weight: var(--fw-semibold); color: var(--ink); }
 .routeLine b { color: var(--ink); font-weight: var(--fw-heavy); }
 .routeLine button {
   min-height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--paper-3);
@@ -113,8 +113,8 @@
 .padHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
 .waveWell { padding: 8px 0; min-width: 0; align-self: center; }
 .padControls { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-/* 기계 생성 음성 표시(법적 문구): 작게 숨기지 않고 15px ink-2 */
-.voice { font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); word-break: keep-all; }
+/* 기계 생성 음성 표시(법적 문구): 작게 숨기지 않고 16px 잉크색 */
+.voice { font-size: 1rem; font-weight: var(--fw-semibold); color: var(--ink); word-break: keep-all; }
 .play {
   display: inline-flex; align-items: center; gap: 8px;
   height: 56px; padding: 0 24px 0 20px; border: 0; border-radius: 20px;
@@ -181,13 +181,20 @@
 .legendRow i[data-k='on'] { background: linear-gradient(90deg, var(--coral) 0 33%, var(--saffron) 33% 66%, var(--iris) 66%); } /* 세 줄 띠: 소리 높낮이 색, 그라데이션 아님 */
 .legendRow i[data-k='off'] { box-shadow: inset 0 0 0 1.5px var(--tick); background: repeating-linear-gradient(45deg, var(--tick) 0 1px, transparent 1px 4px); }
 .legendRow i[data-k='pip'] { width: 8px; background: var(--action); }
-/* 하는 법: 줄마다 보라 점, 같은 크기 한 문단 */
-.howto { margin: 0; padding: 0; list-style: none; display: grid; color: var(--ink-2); font-size: 1.0625rem; }
-.howto li { position: relative; padding: 14px 0 14px 1.6em; line-height: 1.55; word-break: keep-all; }
-.howto li:first-child { padding-top: 0; }
+/* 하는 법(결정 0020): 줄마다 번호 원 + 잉크색 한 줄 */
+.howto { margin: 0; padding: 0; list-style: none; display: grid; color: var(--ink); font-size: 1.0625rem; font-weight: var(--fw-semibold); counter-reset: howto; }
+.howto li {
+  /* 옛 -webkit-box: 글과 <b>를 한 덩어리로 둔 채 세로 가운데에 둔다(flex는 <b> 앞뒤 띄어쓰기를 지운다) */
+  position: relative; display: -webkit-box; -webkit-box-orient: vertical; -webkit-box-pack: center;
+  min-height: 56px; padding: 12px 0 12px 44px;
+  line-height: 1.5; word-break: keep-all; text-wrap: pretty; counter-increment: howto;
+}
 .howto li + li { border-top: 1.5px solid var(--paper-3); }
-.howto li::before { content: ''; position: absolute; left: 0.3em; top: calc(14px + 0.62em); width: 8px; height: 8px; border-radius: 50%; background: var(--action); }
-.howto li:first-child::before { top: 0.62em; }
+.howto li::before {
+  content: counter(howto); position: absolute; left: 0; top: 50%; width: 28px; height: 28px; margin-top: -14px;
+  display: grid; place-items: center; border-radius: 50%; background: var(--action-tint); color: var(--action-ink);
+  font-size: 0.9375rem; font-weight: var(--fw-heavy);
+}
 .howto b { color: var(--ink); font-weight: var(--fw-heavy); }
 .catList { list-style: none; margin: 0; padding: 0; }
 .catList li { display: flex; justify-content: space-between; min-height: 52px; align-items: center; border-top: 1.5px solid color-mix(in oklab, var(--ink) 8%, transparent); font-size: 1.0625rem; }

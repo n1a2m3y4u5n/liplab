@@ -17,6 +17,7 @@ import { hearingLine, useProfile } from '../../state/profile';
 import type { PhonemeMastery } from '../../state/practice';
 import { Head } from './parts';
 import css from './Records.module.css';
+import dx from './Detail.module.css';
 
 type Mastery = PhonemeMastery['state'];
 const STATE_LABEL: Record<Mastery, string> = { familiar: '익숙해요', practicing: '연습 중', new: '아직' };
@@ -71,8 +72,8 @@ export function RecordsMap() {
       <div className={css.mapGrid}>
         <motion.section className={css.mapFig} aria-label="소리 지도" {...enter(0, reduce)}>
           {heard === 0 && (
-            <div className={`${css.mapEmpty} sq`}>
-              <p><b>아직 연습한 소리가 없어요.</b> 듣기 연습을 마치면 들은 소리의 점이 채워져요.</p>
+            <div className={`${css.mapEmpty} ${dx.mapEmpty} sq`}>
+              <p><b>아직 연습한 소리가 없어요.</b> 연습하면 점이 채워져요.</p>
               {profile.onboarded && plan.listening && <ButtonLink to="/session/today" variant="primary" size="md">첫 연습 {plan.minutes}분 시작</ButtonLink>}
             </div>
           )}
@@ -95,7 +96,7 @@ export function RecordsMap() {
               <Link to="/me/profile" className={css.profileLink}>청력도를 넣으면 겹쳐 볼 수 있어요</Link>
             )}
           </div>
-          {line && audio && <p className={css.note}>빗금은 입력한 청력도로 보면 들리기 어려울 수 있는 곳이에요. 앱의 예상이고, 청력검사가 아니에요.</p>}
+          {line && audio && <p className={dx.note}>빗금은 앱의 예상이에요. 청력검사가 아니에요.</p>}
         </motion.section>
 
         <div className={`${css.detailCard} sq`} ref={detailRef}>
@@ -115,8 +116,8 @@ export function RecordsMap() {
                 <tr>
                   <th scope="col">소리</th>
                   <th scope="col" className={css.tHide}>상태</th>
-                  <th scope="col" className={css.tSpark}>주별 첫 시도</th>
-                  <th scope="col" className={css.tNum}>최근 정답</th>
+                  <th scope="col" className={css.tSpark}>주별 흐름</th>
+                  <th scope="col" className={css.tNum}>처음에 바로 맞힘</th>
                 </tr>
               </thead>
               <tbody>
@@ -136,7 +137,7 @@ export function RecordsMap() {
                       <td className={`${css.tHide} ${css.tState}`}>{STATE_LABEL[s]}</td>
                       <td className={css.tSpark}>
                         {series.length >= 2
-                          ? <Sparkline points={series.map((x) => ({ x: x.w, y: x.acc, n: x.n }))} domain={[0, Math.max(1, weeks - 1)]} band={b} height={40} threshold={MASTERY_RULE.threshold} bare label={`${p.label} 주별 첫 시도 정답 ${series.map((x) => `${pct(x.acc)}%`).join(', ')}`} />
+                          ? <Sparkline points={series.map((x) => ({ x: x.w, y: x.acc, n: x.n }))} domain={[0, Math.max(1, weeks - 1)]} band={b} height={40} threshold={MASTERY_RULE.threshold} bare label={`${p.label} 주별 처음에 바로 맞힘 ${series.map((x) => `${pct(x.acc)}%`).join(', ')}`} />
                           : <span className={css.dim}>두 주 쌓이면 보여요</span>}
                       </td>
                       <td className={css.tNum}>{pct(st.est)}%</td>
@@ -148,11 +149,11 @@ export function RecordsMap() {
           </div>
         )}
         {unheard.length > 0 && (
-          <p className={css.rest}>
+          <p className={`${css.rest} ${dx.rest}`}>
             <b>아직 듣지 않은 소리 {unheard.length}개</b> <span>{unheard.map((p) => p.label).join(' ')}</span>
           </p>
         )}
-        <p className={css.note}>여러 목소리로 충분히 듣고 최근 첫 시도 정답이 {pct(MASTERY_RULE.threshold)}%를 넘으면 ‘익숙해요’가 돼요.</p>
+        <p className={dx.note}>‘익숙해요’ 기준: 처음에 바로 맞힘 {pct(MASTERY_RULE.threshold)}% 넘기, 여러 목소리</p>
       </section>
     </div>
   );

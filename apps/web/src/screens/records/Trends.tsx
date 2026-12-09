@@ -11,6 +11,7 @@ import { effortMean } from '../../state/records';
 import { FamiliarFlow, LifeFlow } from './flows';
 import { Head } from './parts';
 import css from './Records.module.css';
+import dx from './Detail.module.css';
 
 type V = 'sounds' | 'effort' | 'noise' | 'life';
 
@@ -58,7 +59,7 @@ export function Trends() {
           <div ref={group} className={css.picks} role="radiogroup" aria-label="볼 흐름" onKeyDown={onKey}>
             {options.map((o) => (
               <button
-                key={o.value} type="button" role="radio" data-v={o.value} className={css.pick}
+                key={o.value} type="button" role="radio" data-v={o.value} className={`${css.pick} ${dx.pick}`}
                 aria-checked={v === o.value} tabIndex={v === o.value ? 0 : -1} onClick={() => go(o.value)}
               >
                 {/* 색 면 타일(결정 0020): 지금 값이 크게, 이름은 한 줄. 읽는 순서는 이름 → 값 */}

@@ -9,7 +9,9 @@
 }
 @media (hover: hover) { .item:hover { background: var(--paper-2); } .item:hover b { color: var(--action-ink); } }
 .item:focus-visible { outline-offset: -2px; }
-.name { flex: 1; min-width: 0; font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+/* 이름 + 오른쪽 값(쓰임 · 만든 곳). 좁으면 값이 이름 아래로 내려가도 같은 크기 */
+.name { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; font-size: 1.0625rem; line-height: 1.5; word-break: keep-all; }
+.use { font-weight: var(--fw-semibold); color: var(--ink-2); }
 .name b { font-weight: var(--fw-heavy); color: var(--ink); letter-spacing: -0.02em; }
 .lic { flex: none; font-size: 1.0625rem; font-weight: var(--fw-bold); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .out { flex: none; color: var(--ink-2); }

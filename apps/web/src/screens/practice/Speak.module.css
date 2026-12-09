@@ -36,7 +36,8 @@
   height: 320px; min-width: 0; padding: 14px 26px 40px 0; border-radius: 28px; background: var(--tile-mint);
 }
 /* 단원마다 무대 색 하나: S1 크기 민트, S2 높낮이 보라 회색, S3 하늘, S4 살구, S5 민트(speak/instrument) */
-.stage[data-kind='pitch'] { background: #efeef4; }
+/* 말하기 무대는 모두 민트(디자인 언어 v4 §1: 색은 활동 종류만 나눈다. 학습 탭 말하기 타일과 같은 색) */
+.stage[data-kind='pitch'] { background: var(--tile-mint); }
 @media (min-width: 1024px) {
   .stage { height: 400px; grid-template-columns: 100px minmax(0, 1fr); padding: 22px 48px 50px 0; border-radius: 32px; }
 }

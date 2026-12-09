@@ -1,6 +1,6 @@
 /* 내 데이터(결정 0020): 저장 이름과 용량은 두지 않는다(결정 0017 §6). 설명은 한 문단 줄, 17px. */
 .explain { margin: 0 0 16px; border-top: 0; }
-.explain > li:last-child { border-bottom: 0; }
+.explain > dt:last-of-type, .explain > dd:last-of-type { border-bottom: 0; }
 .inset { margin: 0 0 16px; }
 .empty { padding: 14px 0; border-top: 1.5px solid var(--paper-3); }
 

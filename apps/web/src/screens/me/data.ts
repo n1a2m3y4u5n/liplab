@@ -6,13 +6,14 @@ import type { Scope } from '../../state/sharing';
  * screen order. Each is derived on the server from the backed-up practice log; nothing else is ever shared.
  */
 export const SEES: { key: Scope; label: string; hint: string }[] = [
-  { key: 'summary', label: '연습한 날과 시간', hint: '언제, 며칠, 몇 분 연습했는지' },
-  { key: 'sounds', label: '내 소리 지도', hint: '익숙해진 소리, 연습 중인 소리, 자주 바꿔 들은 짝' },
-  { key: 'sessions', label: '연습 기록과 정답률', hint: '회차마다 무엇을 연습했고 첫 시도에 몇 개 맞혔는지' },
-  { key: 'effort', label: '힘듦 평정', hint: '연습이 끝날 때 고른 힘듦 1–5' },
+  // hint는 이름 옆 오른쪽 값 한 줄(결정 0020: 짧게)
+  { key: 'summary', label: '연습한 날과 시간', hint: '언제, 며칠, 몇 분' },
+  { key: 'sounds', label: '내 소리 지도', hint: '익숙한 소리, 바꿔 들은 짝' },
+  { key: 'sessions', label: '연습 기록과 정답률', hint: '회차별 처음에 바로 맞힘' },
+  { key: 'effort', label: '힘듦 평정', hint: '연습 끝에 고른 1~5' },
 ];
 /** Said wherever sharing is decided, so nobody has to guess. */
-export const NEVER_SHARED = '녹음, 청력 프로필, 소리 체크 결과, 내 귀 노트, 카드는 어떤 경우에도 보이지 않아요.';
+export const NEVER_SHARED = '녹음·청력 프로필·소리 체크·귀 노트·카드는 늘 안 보여요.';
 
 /** 20 everyday sentences for family voice: short, natural, rich in high consonants (ㅅ·ㅈ·ㅊ). */
 export const VOICE_SENTENCES = [

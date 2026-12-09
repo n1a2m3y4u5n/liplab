@@ -122,23 +122,23 @@ export function Report() {
         </header>
 
         <p className={css.disclaimer}>
-          <b>청력검사 결과가 아니에요.</b> 립랩 앱에서 한 듣기 연습의 기록이에요. 수치는 앱 안 연습 문항에서 나온 것이라 상담할 때 이야기 거리로만 봐 주세요.
+          <b>청력검사 결과가 아니에요.</b> 앱 안 듣기 연습의 기록이라, 상담할 때 이야기 거리로만 봐 주세요.
         </p>
 
         <dl className={css.ledger}>
           <div><dt>연습한 날</dt><dd>{empty ? <span className={css.muted}>—</span> : <><span className="mono">{t.days}</span>일</>}</dd></div>
           <div><dt>연습 시간</dt><dd>{empty ? <span className={css.muted}>—</span> : <><span className="mono">{t.minutes}</span>분</>}</dd></div>
           <div><dt>들은 문항</dt><dd>{empty ? <span className={css.muted}>—</span> : <><span className="mono">{t.items}</span>개</>}</dd></div>
-          <div><dt>첫 시도 정답</dt><dd>{first === null ? <span className={css.muted}>—</span> : <><span className="mono">{first}</span>%</>}</dd></div>
+          <div><dt>처음에 바로 맞힘</dt><dd>{first === null ? <span className={css.muted}>—</span> : <><span className="mono">{first}</span>%</>}</dd></div>
           <div><dt>익숙해진 소리</dt><dd>{empty ? <span className={css.muted}>—</span> : <><span className="mono">{t.familiar}</span>/{PHONEMES.length}</>}</dd></div>
         </dl>
-        {lips > 0 && <p className={css.small}>입모양 연습 {lips}번이 연습한 날·시간·문항에 들어 있어요. 소리별 정답은 듣기 연습만 셌어요.</p>}
+        {lips > 0 && <p className={css.small}>입모양 연습 {lips}번이 날·시간·문항에 들어 있어요. 소리별은 듣기만 셌어요.</p>}
 
         {empty ? (
           <>
             <section className={css.emptySec}>
               <h2>아직 연습 기록이 없어요</h2>
-              <p>립랩에서 듣기 연습을 마치면 이 종이에 연습한 날과 시간, 소리 지도, 자주 바꿔 들은 소리 짝, 힘듦이 채워져요. 지금은 아래 기기·조절 날짜와 물어볼 것을 적어 갈 수 있어요.</p>
+              <p>듣기 연습을 마치면 이 종이가 채워져요. 지금은 기기·조절 날짜와 물어볼 것을 적어 가요.</p>
             </section>
             <div className={css.cols}>
               <div className={css.stack}>{dates}{lifeSec}</div>
@@ -154,7 +154,7 @@ export function Report() {
                 <div className={css.map}>
                   <SoundMap mastery={rec.mastery} audiogram={hearingLine(audiogram)} compact caption={false} interactive={false} />
                 </div>
-                <p className={css.small}>가로는 소리 높낮이, 세로는 크기예요.{hearingLine(audiogram) ? ' 빗금은 앱에 입력한 청력 곡선보다 작은 소리예요.' : ''} 채운 점은 익숙한 소리, 테두리 점은 연습 중, 빈 점은 아직 듣지 않은 소리예요.</p>
+                <p className={css.small}>가로 높낮이, 세로 크기.{hearingLine(audiogram) ? ' 빗금은 입력한 청력 곡선보다 작은 소리.' : ''} 채운 점 익숙, 테두리 점 연습 중, 빈 점 아직.</p>
               </section>
               {snr.points.length > 0 && (
                 <section className={css.sec}>
@@ -172,11 +172,13 @@ export function Report() {
               </section>
               {dates}
               {lifeSec}
+              {/* 물어볼 것은 짧은 왼쪽 칸 끝에: 두 칸 아래 끝이 맞는다(소리 표가 길어지는 오른쪽 대신) */}
+              {ask}
             </div>
 
             <div className={css.stack}>
               <section className={css.sec}>
-                <h2>소리별 첫 시도 정답 <small>들은 소리 {rows.length}개, 듣기 연습 전체</small></h2>
+                <h2>소리별 처음에 바로 맞힘 <small>들은 소리 {rows.length}개, 듣기 연습 전체</small></h2>
                 <RateTable label="소리" rows={rows.map((p) => {
                   const st = rec.stats[p.id]!;
                   const b = bandOf(p.hz);
@@ -193,30 +195,29 @@ export function Report() {
                 </p>
               </section>
               <section className={css.sec}>
-                <h2>자주 바꿔 들은 소리 <small>첫 시도</small></h2>
+                <h2>자주 바꿔 들은 소리 <small>처음 들었을 때</small></h2>
                 {rec.confusions.length ? (
                   <ol className={css.pairs}>
                     {rec.confusions.slice(0, 5).map((c) => (
                       <li key={c.key}><b>{c.a} ↔ {c.b} <small>{c.pos}</small></b><span className="mono">{c.n}번</span></li>
                     ))}
                   </ol>
-                ) : <p className={css.small}>첫 시도에서 바꿔 들은 소리 짝이 아직 없어요.</p>}
+                ) : <p className={css.small}>바꿔 들은 소리 짝이 아직 없어요.</p>}
               </section>
               <section className={css.sec}>
-                <h2>목소리별 첫 시도 정답 <small>기계 생성 음성</small></h2>
+                <h2>목소리별 처음에 바로 맞힘 <small>기계 생성 음성</small></h2>
                 {voices.length ? (
                   <RateTable label="목소리" rows={voices.map((v) => ({ id: v.voice, n: v.n, k: v.k, name: VOICE_LABEL[v.voice], sub: null }))} />
                 ) : <p className={css.small}>듣기 연습을 하면 목소리마다 나눠 보여요.</p>}
-                <p className={css.small}>막대는 95% 범위예요. 문항이 적으면 범위가 넓어서 차이를 단정하지 않아요.</p>
+                <p className={css.small}>막대는 95% 범위예요. 문항이 적으면 넓어요.</p>
               </section>
-              {ask}
             </div>
           </div>
         )}
 
         <footer className={css.foot}>
           <span>립랩, 이 기기의 연습 기록 요약</span>
-          <span>익숙함 기준: 최근 첫 시도 {Math.round(MASTERY_RULE.threshold * 100)}% 이상, {MASTERY_RULE.minItems}번 이상, 목소리 {MASTERY_RULE.minTalkers}명 이상</span>
+          <span>익숙함 기준: 최근 처음에 바로 맞힘 {Math.round(MASTERY_RULE.threshold * 100)}% 이상, {MASTERY_RULE.minItems}번 이상, 목소리 {MASTERY_RULE.minTalkers}명 이상</span>
         </footer>
       </article>
       </main>

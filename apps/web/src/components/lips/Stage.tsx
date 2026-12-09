@@ -3,7 +3,7 @@ import { emptyParams, evaluate, syllableAt, type Track } from '@liplab/avatar-mo
 import { posture, type MouthParams } from '../../lips/geometry';
 import { useCalm } from '../ui/useCalm';
 import { LipClock } from './clock';
-import { MouthFront, MouthSide, type FaceHandle } from './Face';
+import type { FaceHandle } from './Face';
 import { Face3D, hasWebGL, type Camera3D } from './Face3D';
 import { Head3DMover, want3d } from './head3d';
 import { segmentAt, segmentJamo, segmentNote, syllableMoment } from './tracks';
@@ -143,26 +143,17 @@ export function LipStage({ clock, track, label, view = 'both', size = 'lg', capt
           <Face3D clock={clock} track={track} camera={camera} calm={calm} onUnavailable={() => setCan3d(false)} />
         ) : mh !== 'off' && Head3DMover ? (
           <div className={css.front} data-mh>
-            {mh !== 'ready' && <MouthFront params={initial} handle={front} />}
             <Suspense fallback={null}>
               <Head3DMover clock={clock} track={track} onState={(s) => setMh(s === 'ready' ? 'ready' : 'off')} />
             </Suspense>
           </div>
         ) : (
-          <>
-            <div className={css.front}>
-              <MouthFront params={initial} handle={front} />
-            </div>
-            {view === 'both' && (
-              <div className={css.side}>
-                <MouthSide params={initial} handle={side} />
-                <span className={css.sideLabel} aria-hidden>옆모습</span>
-              </div>
-            )}
-          </>
+          // 3D를 그릴 수 없으면 그림 없이 한 줄(예전 2D 입술 선화는 사장님 금지 '만화 입 그림', Mover와 같은 규칙)
+          <div className={css.front} data-off>
+            <p className={css.none3d}>이 기기에서는 3D 얼굴을 볼 수 없어요</p>
+          </div>
         )}
       </div>
-      {face === '3d' && !show3d && <p className={css.note3d}>이 기기에서는 3D 얼굴을 그릴 수 없어서 그림으로 보여 줘요.</p>}
       {caption !== 'none' && (
         <figcaption className={css.caption}>
           {!hideWord && (

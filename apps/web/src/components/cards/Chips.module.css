@@ -1,4 +1,4 @@
-/* 고르기 알약(결정 0017): 줄바꿈, 44px, 모서리 --r-pill, 고른 것은 단색 보라(그림자 없음) */
+/* 고르기 알약(결정 0017): 줄바꿈, 44px, 모서리 --r-pill. 고른 것은 옅은 보라 + 2px 보라 선(디자인 언어 v4 §4: 꽉 찬 보라는 주 단추 하나) */
 .set { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: var(--s-2); }
 .legend { padding: 0; font-size: var(--t-row); font-weight: var(--fw-bold); letter-spacing: -0.02em; }
 .list { display: flex; flex-wrap: wrap; gap: var(--s-2); min-width: 0; }
@@ -11,11 +11,11 @@
   transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
 }
 .chip:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
-.chip[data-on] { background: var(--action); color: var(--on-action); box-shadow: none; }
+.chip[data-on] { background: var(--action-tint); color: var(--action-ink); box-shadow: inset 0 0 0 2px var(--action); }
 .chip[data-off] { opacity: 0.45; cursor: default; }
 @media (hover: hover) { .chip:not([data-on]):not([data-off]):hover { background: var(--paper-2); box-shadow: inset 0 0 0 1.5px var(--ink-2); } }
 .count { font-size: var(--t-small); font-weight: var(--fw-semibold); color: var(--ink-2); }
-.chip[data-on] .count { color: #ffffff; } /* 보라 바탕 위 4.5:1 이상(3.99:1이던 것) */
+.chip[data-on] .count { color: var(--action-ink); }
 
 :global(:root[data-contrast='high']) .chip { box-shadow: inset 0 0 0 2px var(--ink); }
-:global(:root[data-contrast='high']) .chip[data-on] { box-shadow: inset 0 0 0 3px var(--ink); }
+:global(:root[data-contrast='high']) .chip[data-on] { box-shadow: inset 0 0 0 3px var(--action); }

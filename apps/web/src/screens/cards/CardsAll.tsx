@@ -115,13 +115,15 @@ export function CardsAll() {
         </div>
 
         {!q && !simple && (
-          <Chips<Filter>
-            name="cards-filter"
-            legend="상황으로 거르기"
-            value={filter}
-            onChange={setFilter}
-            options={[{ value: 'all' as Filter, label: '전체', count: counts.all }, ...SITUATIONS.map((s) => ({ value: s.key as Filter, label: s.label, count: counts[s.key] ?? 0 }))]}
-          />
+          <div className={css.filters}>
+            <Chips<Filter>
+              name="cards-filter"
+              legend="상황으로 거르기"
+              value={filter}
+              onChange={setFilter}
+              options={[{ value: 'all' as Filter, label: '전체', count: counts.all }, ...SITUATIONS.map((s) => ({ value: s.key as Filter, label: s.label, count: counts[s.key] ?? 0 }))]}
+            />
+          </div>
         )}
       </motion.div>
 
@@ -170,7 +172,7 @@ export function CardsAll() {
                   ))}
                 </ul>
               ) : (
-                <p className={css.hint}>카드의 <PushPin size={18} weight="bold" aria-hidden /> 단추를 누르면 여기에 모여요. 대화 첫 화면의 자주 쓰는 말에도 먼저 나와요.</p>
+                <p className={css.hint}>카드의 <PushPin size={18} weight="bold" aria-hidden /> 단추를 누르면 여기와 대화 첫 화면에 먼저 나와요.</p>
               )}
             </motion.section>
           )}

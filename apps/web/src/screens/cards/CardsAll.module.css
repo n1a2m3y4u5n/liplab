@@ -44,8 +44,12 @@
 @media (hover: hover) and (pointer: fine) and (min-width: 600px) { .kbd { display: grid; } .search:focus-within .kbd { display: none; } }
 @media (hover: none) { .kbd { display: none; } }
 
+/* 거르기 칩: 고른 칩은 옅은 보라 면 + 1.5px 보라 선. 꽉 찬 보라는 '새 카드' 단추 하나(결정 0020) */
+.filters label[data-on] { background: var(--action-tint); color: var(--action-ink); box-shadow: inset 0 0 0 1.5px var(--action); }
+.filters.filters label[data-on] span { color: var(--action-ink); }
+
 .editNote {
-  margin: -12px 0 32px; padding: 16px 18px; border-radius: 20px; background: var(--paper-2);
+  margin: -12px 0 32px; padding: 16px 18px; border-radius: 20px; background: var(--action-tint);
   font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.55; color: var(--ink); word-break: keep-all;
 }
 .inlineBtn {
@@ -68,7 +72,7 @@
 .pinned .list > li { border-bottom-color: color-mix(in oklab, var(--ink) 9%, transparent); }
 .pinned .list > li:last-child { border-bottom: 0; }
 
-.hint { padding: 12px 0; font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
+.hint { padding: 12px 0; font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.55; color: var(--ink); word-break: keep-all; }
 .hint svg { display: inline; vertical-align: -3px; color: var(--ink); }
 .hint a { color: var(--action-ink); font-weight: var(--fw-bold); }
 .pinned .hint { padding: 8px 0 16px; color: var(--ink); }
@@ -77,14 +81,14 @@
   color: var(--action-ink); font-size: 1.0625rem; font-weight: var(--fw-bold); text-decoration: none;
 }
 @media (hover: hover) { .addLink:hover { text-decoration: underline; text-underline-offset: 0.22em; } }
-.empty { display: grid; gap: 16px; justify-items: start; padding: 22px; border-radius: 28px; background: var(--paper-2); }
-.empty p { font-size: 1.0625rem; line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
+.empty { display: grid; gap: 16px; justify-items: start; padding: 22px; border-radius: 28px; background: var(--tile-lilac); }
+.empty p { font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.55; color: var(--ink); word-break: keep-all; }
 .empty b { font-weight: var(--fw-heavy); color: var(--ink); }
 
-/* 크게 보여 줄 때 키: 키보드가 있는 넓은 화면에서만, 옅은 회색 면 한 줄 */
+/* 크게 보여 줄 때 키: 키보드가 있는 넓은 화면에서만, 흰 바탕에 1.5px 선 한 줄(회색 면 없음, 결정 0020) */
 .keys {
-  display: none; padding: 14px 18px; border-radius: 20px; background: var(--paper-2);
-  font-size: 1rem; font-weight: var(--fw-semibold); line-height: 2.1; color: var(--ink-2);
+  display: none; padding: 14px 18px; border-radius: 20px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--paper-3);
+  font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 2.1; color: var(--ink);
 }
 .page > .keys { margin-top: 36px; }
 .keys kbd {

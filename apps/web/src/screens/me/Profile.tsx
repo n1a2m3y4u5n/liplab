@@ -20,8 +20,8 @@ import css from './Profile.module.css';
 
 const LABELS = ['청각장애인', '농인', '난청인', '인공와우 사용자'];
 const josa = (w: string) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 ? '을' : '를'; };
-/** 시작점마다 학습 탭에서 그 수준이 시작하는 듣기 단계(0부터): 알아차리기 → 1단계, 소리 구별 → 2단계 모음, 낱말·문장 → 4단계, 실생활 → 6단계 */
-const BAND_LEVEL: Record<Exclude<Band, 0>, number> = { 1: 0, 2: 1, 3: 3, 4: 5 };
+/** 시작점마다 학습 탭 듣기 단계(0부터). 시작점 이름이 곧 단계 이름이다: 소리 알아차리기 1단계, 모음 2단계, 자음·잡음 속 자음 3단계 */
+const BAND_LEVEL: Record<Exclude<Band, 0>, number> = { 1: 0, 2: 1, 3: 2, 4: 2 };
 
 /**
  * 이 프로필이 연습에서 바꾸는 것, 한 줄씩. 연습 화면과 같은 계획에서 읽는다: 오늘 단계와 양, (쓸 수 있는 청력도가 있으면)
@@ -149,7 +149,7 @@ export function Profile() {
                 {/* 맵핑이 바뀌면 들리는 것도 바뀐다: 언제 다시 하면 좋은지 한 줄 */}
                 {ck.doneAt && (
                   <p className={css.effect}>
-                    {new Date(ck.doneAt).getMonth() + 1}월 {new Date(ck.doneAt).getDate()}일에 했어요. 맵핑을 받은 뒤에는 다시 해 보세요.
+                    {new Date(ck.doneAt).getMonth() + 1}월 {new Date(ck.doneAt).getDate()}일에 했어요. 맵핑 뒤에 다시 해요.
                   </p>
                 )}
                 <div className={m.actions}><Link to="/check" className={m.btn}>{ck.doneAt ? '소리 체크 다시 하기' : '소리 체크 하기'}</Link></div>
@@ -230,7 +230,7 @@ export function Profile() {
             ) : (
               <div className={`${m.tile} ${css.locked}`}>
                 <Lock size={24} aria-hidden />
-                <p className={m.para}>기기는 <b>건강정보 동의</b> 뒤에만 받아요. <Link to="/me/privacy" className={css.inlineLink}>동의 살펴보기</Link></p>
+                <p className={m.note}>기기는 건강정보 동의 뒤에 받아요. <Link to="/me/privacy" className={css.inlineLink}>동의 살펴보기</Link></p>
               </div>
             )}
           </section>

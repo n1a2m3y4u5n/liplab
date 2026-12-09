@@ -11,6 +11,7 @@ import { pctOf } from '../../lib/stats';
 import { RATING_LABEL, SITUATIONS, useRealLife } from '../../state/reallife';
 import { MASTERY_RULE, dayIndex, labelOf, practiceAndLife, type PhonemeStat } from '../../state/records';
 import css from './Records.module.css';
+import dx from './Detail.module.css';
 
 /*
  * 흐름 자세히의 두 흐름(익숙해진 소리, 연습과 실생활)을 이 화면 글자 규칙(15px 이상, ink-2까지)으로 다시 그린 것.
@@ -28,7 +29,7 @@ function Flow({ id, title, result, children, note, more }: { id: string; title: 
       <h2 id={id} className={css.flowH}>{title}</h2>
       <p className={css.result}>{result}</p>
       <div className={css.fig}>{children}</div>
-      {note && <p className={css.note}>{note}</p>}
+      {note && <p className={dx.note}>{note}</p>}
       {more && (
         <details className={css.moreNum}>
           <summary>숫자로 보기</summary>
@@ -43,7 +44,7 @@ function Flow({ id, title, result, children, note, more }: { id: string; title: 
 function needs(s: PhonemeStat): string {
   if (s.n < MASTERY_RULE.minItems) return `${MASTERY_RULE.minItems - s.n}번 더 들어 보면 돼요`;
   if (s.talkers.length < MASTERY_RULE.minTalkers) return `다른 목소리로 ${MASTERY_RULE.minTalkers - s.talkers.length}명 더 들어 보면 돼요`;
-  if (s.est < MASTERY_RULE.threshold) return `첫 시도 ${pct(MASTERY_RULE.threshold)}%를 넘기면 돼요`;
+  if (s.est < MASTERY_RULE.threshold) return `처음에 바로 맞힘 ${pct(MASTERY_RULE.threshold)}%를 넘기면 돼요`;
   return '힌트 없이 소리만으로 한 번 더 들어 보면 돼요';
 }
 
@@ -62,9 +63,9 @@ export function FamiliarFlow({ rec, limit = 8 }: { rec: Records; limit?: number 
       title="익숙해진 소리"
       result={fam.length
         ? <>지금까지 <span className="num">{fam.length}</span>개가 익숙해졌어요. 가장 최근은 {latest}{josa(latest!, '이에요', '예요')}.</>
-        : '아직 익숙해진 소리는 없어요. 여러 목소리로 충분히 들으면 날짜와 함께 올라와요.'}
+        : '아직 익숙해진 소리는 없어요.'}
       note={fam.length > limit ? <>그 밖에 {fam.length - limit}개 더 있어요. <Link to="/records/map">소리 지도에서 모두 보기</Link></> : undefined}
-      more={<>익숙해요 기준: 최근 첫 시도 정답 {pct(MASTERY_RULE.threshold)}% 이상, {MASTERY_RULE.minItems}번 이상, 목소리 {MASTERY_RULE.minTalkers}명 이상. 최근 기록에 더 무게를 둬요.</>}
+      more={<>익숙해요 기준: 최근 처음에 바로 맞힘 {pct(MASTERY_RULE.threshold)}% 이상, {MASTERY_RULE.minItems}번 이상, 목소리 {MASTERY_RULE.minTalkers}명 이상. 최근 기록에 더 무게를 둬요.</>}
     >
       {fam.length > 0 && (
         <ol className={css.mst} aria-label="익숙해진 소리, 최근 것부터">
@@ -95,12 +96,12 @@ export function FamiliarFlow({ rec, limit = 8 }: { rec: Records; limit?: number 
               <li key={s.id}>
                 <b style={{ ['--c' as string]: bandVar(s.id) }}>{labelOf(s.id)}</b>
                 <span>{needs(s)}</span>
-                {/* 지금 첫 시도 정답과 익숙해요 선(점선) */}
+                {/* 지금 처음에 바로 맞힌 비율과 익숙해요 선(점선) */}
                 <span className={css.nearMeter} aria-hidden>
                   <i style={{ width: `${pct(s.est)}%`, background: bandVar(s.id) }} />
                   <u style={{ left: `${pct(MASTERY_RULE.threshold)}%` }} />
                 </span>
-                <span className={`${css.nearPct} num`}><span className="visually-hidden">지금 첫 시도 정답 </span>{pct(s.est)}%</span>
+                <span className={`${css.nearPct} num`}><span className="visually-hidden">지금 처음에 바로 맞힘 </span>{pct(s.est)}%</span>
               </li>
             ))}
           </ul>
@@ -126,12 +127,12 @@ export function LifeFlow({ rec }: { rec: Records }) {
       title="연습과 실생활"
       result={latest
         ? <>최근에는 {SITUATIONS[latest.situation].where} {RATING_LABEL[latest.rating]}.</>
-        : '아직 실생활 체크가 없어요. 2주에 한 번, 1분이면 돼요.'}
-      note={inRange.length ? <><b>나란히 놓기만 해요.</b> 둘이 같이 움직여도 연습 때문이라고 단정하지 않아요.</> : outside ? `이 기간 밖의 체크 ${outside}번은 여기 없어요.` : undefined}
+        : '아직 실생활 체크가 없어요. 1분이면 돼요.'}
+      note={inRange.length ? '나란히 놓기만 해요. 연습 효과로 단정하지 않아요.' : outside ? `이 기간 밖의 체크 ${outside}번은 여기 없어요.` : undefined}
     >
       <div className={css.life} style={{ ['--n' as string]: weeks.length }}>
-        <span className={css.lifeCap} aria-hidden>듣기 연습, 첫 시도에 맞힌 만큼</span>
-        <ol className={css.lifeLane} aria-label="주별 듣기 연습 첫 시도 정답">
+        <span className={css.lifeCap} aria-hidden>듣기 연습, 처음에 바로 맞힌 만큼</span>
+        <ol className={css.lifeLane} aria-label="주별 듣기 연습, 처음에 바로 맞힘">
           {weeks.map((w) => {
             const p = pctOf(w.k, w.n);
             return (

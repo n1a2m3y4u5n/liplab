@@ -14,9 +14,10 @@
 a.title { color: var(--action-ink); }
 @media (hover: hover) { a.title:hover { text-decoration: underline; text-underline-offset: 0.22em; } }
 .item[data-state='ended'] .title, .item[data-state='declined'] .title { color: var(--ink-2); }
-.meta { font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.5; color: var(--ink-2); }
+/* 조건 한 줄: 잉크색(결정 0020: 이름 아래 회색 줄 없음) */
+.meta { font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink); }
 .meta b { color: var(--ink); font-weight: var(--fw-heavy); }
-.progress { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 1.0625rem; font-weight: var(--fw-medium); color: var(--ink-2); }
+.progress { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 1.0625rem; font-weight: var(--fw-semibold); color: var(--ink); }
 .progress b { color: var(--ink); font-weight: var(--fw-heavy); }
 .progress span svg { display: inline-block; margin-left: 4px; vertical-align: -2px; color: var(--correct-ink); }
 .note { display: flex; gap: 8px; align-items: flex-start; font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }

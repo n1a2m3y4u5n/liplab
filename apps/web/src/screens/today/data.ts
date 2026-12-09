@@ -85,7 +85,7 @@ function tracksNow(learn: Learn, met: boolean): Record<TrackId, TrackNow> {
     const rec = id === recommended;
     const nextName = t.next?.title ?? lv.title;
     const progress = t.total
-      ? `${t.name}는 수업 ${t.total}개 중 ${t.done}개를 ${id === 'listen' ? '익혔어요' : '해 봤어요'}. 다음은 ‘${nextName}’이에요.`
+      ? `${t.name}는 수업 ${t.total}개 중 ${t.done}개를 ${id === 'talk' ? '해 봤어요' : '익혔어요'}. 다음은 ‘${nextName}’이에요.`
       : `${t.name}는 처음이에요. ‘${nextName}’부터 가볍게 시작해요.`;
     const base = { id, name: t.name, where: `${lv.n}단계 ${lv.title}`, done: t.done, total: t.total, item: t.next };
     if (id === 'listen') {

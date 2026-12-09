@@ -37,7 +37,7 @@ test('a fresh learner sees designed empty states, never sample numbers', async (
   await page.goto('/records/map');
   await expect(page.getByText('아직 연습한 소리가 없어요.')).toBeVisible();
   await expect(page.getByRole('heading', { name: '자주 바꿔 들은 짝' })).toBeVisible();
-  await expect(page.getByText(/듣기 연습을 마치면 첫 시도에서 서로 바꿔 들은/)).toBeVisible();
+  await expect(page.getByText('듣기 연습을 하면 바꿔 들은 짝이 모여요.')).toBeVisible();
   // 들은 소리가 없으면 소리별 표 대신 한 줄
   await expect(page.locator('section[aria-labelledby="tbl-h"] table')).toHaveCount(0);
   await expect(page.getByText(/아직 듣지 않은 소리 20개/)).toBeVisible();
@@ -46,7 +46,7 @@ test('a fresh learner sees designed empty states, never sample numbers', async (
   await page.goto('/practice/review');
   await expect(page.getByRole('heading', { name: '아직 복습할 짝이 없어요' })).toBeVisible();
   await page.goto('/practice');
-  await expect(page.getByRole('link', { name: /다시 볼 짝\s?아직 없어요/ })).toHaveAttribute('href', '/practice/review');
+  await expect(page.getByRole('link', { name: /다시 들을 짝\s?아직 없어요/ })).toHaveAttribute('href', '/practice/review');
   // 예전 '듣기 단원' 목록 대신 듣기의 진도와 단계(결정 0018): 새 학습자는 0부터, 지어낸 숫자 없이
   await expect(page.getByRole('tab', { name: /^듣기/ })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByText(/^익숙해진 수업 0 \/ \d+$/)).toBeVisible();
@@ -100,7 +100,7 @@ test('a seeded three-week history shows the same numbers on Records as on Home',
   // the confused pairs come from the listening log, on the sound map
   await page.goto('/records/map');
   await expect(page.getByRole('heading', { name: '자주 바꿔 들은 짝' })).toBeVisible();
-  await expect(page.getByText(/첫 시도에서 서로 바꿔 들은 횟수/)).toBeVisible();
+  await expect(page.getByText(/처음 들었을 때 바꿔 들은 횟수/)).toBeVisible();
 
   // 흐름 자세히: 한 번에 그래프 하나, 결과 문장이 먼저
   await page.goto('/records/trends');
@@ -122,7 +122,7 @@ test('the printable report renders from the log, with the learner’s own 호칭
   const heardRows = page.locator('table').first().locator('tbody tr');
   const heard = await heardRows.count();
   expect(heard).toBeGreaterThan(0);
-  await expect(page.getByRole('heading', { name: /^소리별 첫 시도 정답/ })).toContainText(`들은 소리 ${heard}개`);
+  await expect(page.getByRole('heading', { name: /^소리별 처음에 바로 맞힘/ })).toContainText(`들은 소리 ${heard}개`);
   const unheard = ((await page.getByText(/아직 듣지 않은 소리:/).textContent()) ?? '').replace(/\(.*\)/, '').split('아직 듣지 않은 소리:')[1]?.trim().split(/\s+/).filter(Boolean) ?? [];
   expect(heard + unheard.length).toBe(20);
   // one row per synthetic voice

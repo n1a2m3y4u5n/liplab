@@ -50,7 +50,7 @@ function ProfileSheet({ current, list }: { current: StepId; list: StepId[] }) {
           </div>
         ))}
       </dl>
-      <p className={css.sheetFoot}>가입 전에는 이 기기에만 저장돼요. 빈칸은 소리 체크가 채워요.</p>
+      <p className={css.sheetFoot}>가입 전엔 이 기기에만 있어요. 빈칸은 소리 체크가 채워요.</p>
     </aside>
   );
 }

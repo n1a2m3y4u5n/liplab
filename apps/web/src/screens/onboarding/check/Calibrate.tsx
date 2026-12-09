@@ -129,7 +129,11 @@ function LevelStep({ onDone, onBackToRoute }: { onDone: StageProps['onDone']; on
           <b className="mono">{gain === 0 ? '0' : `−${Math.abs(gain)}`}<small> dB</small></b>
         </div>
         <LevelSlider value={gain} onChange={setGain} label="재생 크기" />
-        <p className={css.small}>이 크기가 앞으로 모든 소리의 기준이 돼요.</p>
+        <ol className={css.howto}>
+          <li><b>기준 소리 틀기</b>를 눌러요.</li>
+          <li>막대를 밀어 편한 크기로 맞춰요.</li>
+          <li>이 크기가 모든 소리의 기준이 돼요.</li>
+        </ol>
         <div className={css.actions}>
           <button type="button" className={`${css.primary} sq`} onClick={confirm} disabled={!played}>이 크기로 할게요</button>
           <button type="button" className={css.quiet} onClick={() => { setLooping(false); setNone(true); }}>소리가 전혀 안 들려요</button>

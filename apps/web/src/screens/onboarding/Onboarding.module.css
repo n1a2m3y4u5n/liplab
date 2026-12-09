@@ -96,7 +96,7 @@
 }
 
 /* ── 평소 듣기: 상황 그림이 앞에, 위아래 뜻 한 줄 ── */
-.scaleAxis { font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+.scaleAxis { font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink); word-break: keep-all; }
 
 /* ── 기기 / 인공와우 켠 때 ──────────────────────────── */
 .ciDate {
@@ -117,7 +117,7 @@
 /* ── 수어·글 먼저 ─────────────────────────────────── */
 .signFirst { display: grid; gap: 20px; }
 .lead { font-size: 1.125rem; font-weight: var(--fw-semibold); line-height: 1.55; word-break: keep-all; }
-.note { font-size: 1.0625rem; color: var(--ink-2); line-height: 1.5; word-break: keep-all; }
+.note { font-size: 1.0625rem; font-weight: var(--fw-semibold); color: var(--ink); line-height: 1.5; word-break: keep-all; }
 .ownActions { display: grid; gap: 8px; margin-top: 4px; }
 @media (min-width: 600px) { .ownActions { grid-auto-flow: column; justify-content: start; } }
 
@@ -132,7 +132,7 @@
   border-top: 1.5px solid color-mix(in oklab, var(--ink) 9%, transparent);
 }
 .consentDoc dt { font-size: 1.0625rem; color: var(--ink); font-weight: var(--fw-heavy); word-break: keep-all; }
-.consentDoc dd { margin: 0; font-size: 1.0625rem; color: var(--ink-2); line-height: 1.55; word-break: keep-all; }
+.consentDoc dd { margin: 0; font-size: 1.0625rem; font-weight: var(--fw-semibold); color: var(--ink); line-height: 1.55; word-break: keep-all; }
 @media (min-width: 600px) {
   .consentDoc dl > div { grid-template-columns: 136px minmax(0, 1fr); gap: 12px; }
 }
@@ -167,7 +167,7 @@
 .guardian li::marker { color: var(--tile-mint-ink); }
 
 /* ── 목표 ─────────────────────────────────────────── */
-.count { font-size: 1.0625rem; font-weight: var(--fw-bold); color: var(--ink-2); }
+.count { font-size: 1.0625rem; font-weight: var(--fw-bold); color: var(--ink); }
 
 /* ── 하루 연습: 큰 숫자 타일 셋 ───────────────────── */
 .minutes { margin: 0; padding: 0; border: 0; display: grid; gap: 14px; min-width: 0; }
@@ -180,12 +180,12 @@
 .minTile:active { transform: scale(0.985); }
 @media (hover: hover) { .minTile:hover:not([data-on]) { box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ink) 18%, transparent); } }
 .minTile:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
-.minTile[data-on] { background: var(--action-tint); box-shadow: inset 0 0 0 2px var(--action); }
+.minTile[data-on] { background: var(--action-tint); box-shadow: inset 0 0 0 1.5px var(--action); }
 .minTop { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .minNum { font-size: 2.5rem; font-weight: var(--fw-heavy); letter-spacing: -0.05em; line-height: 1; }
 .minNum small { margin-left: 2px; font-size: 1.125rem; font-weight: var(--fw-heavy); color: var(--ink-2); letter-spacing: -0.02em; }
 .minTile[data-on] .minNum { color: var(--action-ink); }
-.minText { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.4; color: var(--ink-2); word-break: keep-all; }
+.minText { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.4; color: var(--ink); word-break: keep-all; }
 .mark { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--on-action); }
 .minTile[data-on] .mark { background: var(--action); }
 .rec { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 14px; background: var(--action); color: var(--on-action); font-size: 0.9375rem; font-weight: var(--fw-heavy); }
@@ -219,7 +219,7 @@
 .empty { display: block; width: 18px; height: 2px; border-radius: 1px; background: color-mix(in oklab, var(--ink) 18%, transparent); }
 .sheetLevel { display: inline-flex; align-items: center; gap: 8px; }
 .sheetBars { width: 24px; height: 12px; flex: none; }
-.sheetFoot { font-size: 1rem; font-weight: var(--fw-medium); color: var(--ink-2); line-height: 1.5; word-break: keep-all; }
+.sheetFoot { font-size: 1.0625rem; font-weight: var(--fw-semibold); color: var(--ink); line-height: 1.5; word-break: keep-all; }
 
 :global(:root[data-contrast='high']) .sheet,
 :global(:root[data-contrast='high']) .consentDoc,

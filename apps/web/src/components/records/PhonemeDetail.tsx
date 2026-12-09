@@ -11,6 +11,7 @@ import { BAND_VAR, EASE, pct } from '../charts/useWidth';
 import { ButtonLink } from '../ui/Button';
 import type { Records } from './useRecords';
 import css from './records.module.css';
+import pd from './PhonemeDetail.module.css';
 
 export const TALKERS = VOICES.map((v) => ({ id: v, short: VOICE_SHORT[v], label: VOICE_LABEL[v] }));
 const STATE_LABEL = { familiar: '익숙해요', practicing: '연습 중', new: '아직 안 들었어요' } as const;
@@ -51,7 +52,7 @@ function Selected({ id, rec, onClose, onPick, reduce }: { id: string; rec: Recor
   const xLabels = weeks > 1 ? [{ x: 0, text: fmtDot(rec.cal.start) }, { x: weeks - 1, text: '이번 주' }] : undefined;
   const checks = st
     ? [
-        { ok: st.est >= MASTERY_RULE.threshold, text: `최근 정답 ${pct(MASTERY_RULE.threshold)}% 이상`, now: `${pct(st.est)}%` },
+        { ok: st.est >= MASTERY_RULE.threshold, text: `처음에 바로 맞힘 ${pct(MASTERY_RULE.threshold)}% 이상`, now: `${pct(st.est)}%` },
         { ok: st.n >= MASTERY_RULE.minItems, text: `${MASTERY_RULE.minItems}번 이상`, now: `${st.n}번` },
         { ok: st.talkers.length >= MASTERY_RULE.minTalkers, text: `목소리 ${MASTERY_RULE.minTalkers}명 이상`, now: `${st.talkers.length}명` },
       ]
@@ -68,22 +69,22 @@ function Selected({ id, rec, onClose, onPick, reduce }: { id: string; rec: Recor
       </header>
 
       <dl className={css.selStats}>
-        <div><dt>최근 첫 시도 정답</dt><dd className="num">{st ? `${pct(st.est)}%` : '—'}</dd></div>
+        <div><dt>처음에 바로 맞힘</dt><dd className="num">{st ? `${pct(st.est)}%` : '—'}</dd></div>
         <div><dt>들은 횟수</dt><dd className="num">{st?.n ?? 0}<small>번</small></dd></div>
         <div><dt>목소리</dt><dd><TalkerDots heard={st?.talkers.map((t) => t.voice) ?? []} all={TALKERS} /></dd></div>
       </dl>
 
       {!st ? (
-        <p className={css.few}>
-          아직 듣지 않은 소리예요. {step ? <>연습 길 <b>{si + 1}단계 {step.title}</b>에서 들어요.</> : '지금 연습 길에는 아직 없는 소리예요. 소리 자료가 생기면 열려요.'}
+        <p className={`${css.few} ${pd.ink}`}>
+          {step ? <>아직 듣지 않았어요. <b>{si + 1}단계 {step.title}</b>에서 들어요.</> : '아직 연습 길에 없는 소리예요.'}
         </p>
       ) : (
         <>
           <div className={css.selBlock}>
-            <h3>주별 첫 시도 정답</h3>
+            <h3>주별 처음에 바로 맞힘</h3>
             {series.length >= 2
-              ? <Sparkline points={series.map((s) => ({ x: s.w, y: s.acc, n: s.n }))} domain={[0, Math.max(1, weeks - 1)]} band={band} threshold={MASTERY_RULE.threshold} height={92} xLabels={xLabels} label={`${p.label} 주별 첫 시도 정답: ${series.map((s) => `${pct(s.acc)}%(${s.n}번)`).join(', ')}`} />
-              : <p className={css.few}>{series.length ? `이번 기간에 ${series[0]!.n}번 들었어요(${pct(series[0]!.acc)}%).` : '최근 몇 주에는 듣지 않았어요.'} 두 주 이상 쌓이면 흐름이 선으로 보여요.</p>}
+              ? <Sparkline points={series.map((s) => ({ x: s.w, y: s.acc, n: s.n }))} domain={[0, Math.max(1, weeks - 1)]} band={band} threshold={MASTERY_RULE.threshold} height={92} xLabels={xLabels} label={`${p.label} 주별 처음에 바로 맞힘: ${series.map((s) => `${pct(s.acc)}%(${s.n}번)`).join(', ')}`} />
+              : <p className={`${css.few} ${pd.ink}`}>{series.length ? `이번 기간 ${series[0]!.n}번, ${pct(series[0]!.acc)}%예요.` : '최근 몇 주에는 듣지 않았어요.'} 두 주가 쌓이면 선으로 보여요.</p>}
           </div>
 
           {state === 'practicing' && (
@@ -153,7 +154,7 @@ function Overview({ rec, onPick, reduce }: { rec: Records; onPick?: (id: string)
       <h2 id="pd-over">자주 바꿔 들은 짝</h2>
       {top.length ? (
         <>
-          <p className={css.overSub}>첫 시도에서 서로 바꿔 들은 횟수예요. 소리를 누르면 자세히 보여요.</p>
+          <p className={`${css.overSub} ${pd.ink} ${pd.sub}`}>처음 들었을 때 바꿔 들은 횟수예요.</p>
           <ol className={css.pairs}>
             {top.map((c) => (
               <li key={c.key}>
@@ -173,13 +174,11 @@ function Overview({ rec, onPick, reduce }: { rec: Records; onPick?: (id: string)
         </>
       ) : (
         <div className={css.overEmpty}>
-          <p>{listened
-            ? '첫 시도에서 서로 바꿔 들은 짝이 아직 없어요. 헷갈린 짝이 생기면 많이 헷갈린 순서로 여기에 모여요.'
-            : '듣기 연습을 마치면 첫 시도에서 서로 바꿔 들은 소리 짝(예: 첫소리 두 개)이 여기에 모여요.'}</p>
-          <p>지도의 소리를 누르면 그 소리의 기록을 볼 수 있어요.</p>
+          <p className={pd.ink}>{listened ? '서로 바꿔 들은 짝이 아직 없어요.' : '듣기 연습을 하면 바꿔 들은 짝이 모여요.'}</p>
+          <p className={pd.ink}>지도의 소리를 누르면 기록이 보여요.</p>
         </div>
       )}
-      {top.length > 0 && <p className={css.overNote}>모두 <span className="num">{rec.confusions.length}</span>쌍이에요. 앞 소리를 뒤 소리로 들은 쪽이 더 많아요.</p>}
+      {top.length > 0 && <p className={`${css.overNote} ${pd.ink}`}>모두 <span className="num">{rec.confusions.length}</span>쌍이에요. 앞 소리를 뒤 소리로 더 많이 들었어요.</p>}
     </motion.section>
   );
 }

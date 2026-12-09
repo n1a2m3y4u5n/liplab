@@ -27,7 +27,7 @@ type Props<T extends string> = {
 };
 
 /**
- * 첫 시작 화면들의 고르기 칸(결정 0020). 1.5px 선 칸 하나에 이름(굵게)과 한마디(같은 크기, ink-2)를 한 문단으로 쓴다.
+ * 첫 시작 화면들의 고르기 칸(결정 0020). 1.5px 선 칸 하나에 이름(굵게)과 한마디(같은 크기, 같은 잉크색, 보통 굵기)를 한 문단으로 쓴다.
  * 고르면 옅은 보라 면, 보라 테두리, 보라 원 체크(색·선·모양 셋으로 보인다). 아래에는 실제 radio/checkbox가 있다.
  */
 export function Choices<T extends string>({ name, legend, choices, value, onChange, multiple, columns = 1, art = 'icon', shape = 'row' }: Props<T>) {
