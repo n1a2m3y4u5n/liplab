@@ -140,7 +140,8 @@ test('lips: watch a lesson, practise lips-only to the end, the log is saved and 
   }
 
   // back to the list: lesson 1 is now being practised, from the real log.
-  // 결정 0018: 1단계(보기)에는 '봤어요', 2단계 '입만 보고 고르기'(눌러서 펼침)에는 '연습 중'
+  // 결정 0018: 1단계(보기)에는 '봤어요', 2단계 '입만 보고 고르기'(눌러서 펼침)에는 하던 수업.
+  // 하던 수업은 새 수업보다 먼저 권하므로(2026-12-09) 추천 칸에 선다
   await page.goto('/practice?track=lips');
   const seen = page.locator(`#${await look.getAttribute('aria-controls')}`);
   await expect(seen.getByRole('link', { name: /입술이 닫히는 소리/ })).toContainText('봤어요');
@@ -150,7 +151,8 @@ test('lips: watch a lesson, practise lips-only to the end, the log is saved and 
   await expect(read).toHaveAttribute('aria-expanded', 'true');
   const practised = page.locator(`#${await read.getAttribute('aria-controls')}`).getByRole('link', { name: /입술이 닫히는 소리 고르기/ });
   await expect(practised).toHaveAttribute('href', '/practice/lips/closed/practice');
-  await expect(practised).toContainText('연습 중');
+  await expect(practised).toHaveAttribute('data-next', 'true');
+  await expect(practised).toContainText('추천');
 });
 
 test('lips: the practice keeps the mouth moving in reduced motion, slowed by default', async ({ page }) => {

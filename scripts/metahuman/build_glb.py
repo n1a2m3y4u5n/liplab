@@ -175,6 +175,40 @@ def teeth_image(path: Path, size: int, whiten: float) -> bytes:
     return _save(Image.fromarray((b * 255 + 0.5).astype(np.uint8), 'RGB'), 'png')
 
 
+def skin_image(path: Path, size: int, spots: float) -> bytes:
+    """얼굴 색에서 작은 점(갈색·붉은 반점)만 둘레 피부색으로 메운다. 사진 보정의 잡티 지우기와 같은 일.
+
+    - 그림의 점은 렌더에서 볼·턱·입가의 붉은 점으로 보였다(디자인 검토 2026-12-09, 학습 앱에서 여드름처럼 읽힌다).
+    - 둘레 중앙값(1024²에서 13px 창)보다 밝기가 6/spots % 넘게 어두운 작은 덩어리(1024²에서 가로세로 13px·넓이 90px 이하)만 고른다.
+    - 입술·입꼬리와 콧구멍 둘레(6px)는 건드리지 않는다: 독화에서 입꼬리 그늘과 입술 선이 모양을 말한다.
+    - 피부 결(땀구멍)은 노멀맵이 맡아서 그대로다. spots 0이면 그림 그대로.
+    """
+    from PIL import Image
+    im = _fit(Image.open(path).convert('RGB'), size)
+    if spots <= 0:
+        return _save(im, 'png')
+    from scipy import ndimage
+    a = np.asarray(im).astype(np.float32) / 255
+    s = im.size[0] / 1024
+    lw = np.array([0.2126, 0.7152, 0.0722], np.float32)
+    med = np.stack([ndimage.median_filter(a[..., c], size=max(5, round(13 * s)) | 1) for c in range(3)], -1)
+    lum, mlum = a @ lw, med @ lw
+    cand = ((mlum - lum) / np.maximum(mlum, 1e-3) > 0.06 / spots) & (mlum > 0.3)
+    lip = (med[..., 0] - med[..., 1]) / np.maximum(med[..., 0], 1e-3) > 0.33
+    guard = ndimage.binary_dilation(lip | (mlum <= 0.3), iterations=max(1, round(6 * s)))
+    lab, n = ndimage.label(cand)
+    keep = np.zeros(n + 1, bool)
+    for i, sl in enumerate(ndimage.find_objects(lab), 1):
+        part = lab[sl] == i
+        small = max(part.shape) <= 13 * s and part.sum() <= 90 * s * s
+        keep[i] = small and not guard[sl][part].any()
+    mask = ndimage.binary_dilation(keep[lab], iterations=1)
+    soft = np.clip(ndimage.gaussian_filter(mask.astype(np.float32), 0.8) * 1.6, 0, 1)[..., None]
+    out = a * (1 - soft) + med * soft
+    print(f'  얼굴 점 지우기: {int(keep.sum())}개, {int(mask.sum())}px')
+    return _save(Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)), 'png')
+
+
 def lash_image(coverage: Path, size: int) -> bytes:
     """속눈썹 카드: RGB는 흰색(색은 재질 baseColorFactor), 알파 = 커버리지.
     UE M_Eyelashes_Cards도 불투명도 = 커버리지^Exp(1.0) × Opacity(1.0)이고 색은 HairMelanin·HairRedness로 계산한다."""
@@ -319,6 +353,8 @@ def main(argv=None):
                          'none이면 속눈썹 메시를 빼고, 그림을 못 찾으면 속눈썹 메시를 뺀다(검은 판 덩어리보다 없는 게 낫다)')
     ap.add_argument('--eye-shadow', type=float, default=1.0,
                     help='눈가 그늘(UE eye occlusion의 그늘 부분) 세기. 1이면 UE 값 그대로(가장 어두운 곳 0.68배), 0이면 넣지 않음')
+    ap.add_argument('--skin-spots', type=float, default=1.0,
+                    help='얼굴 색의 작은 점(갈색·붉은 반점) 지우기 세기. 1이면 둘레보다 6%% 넘게 어두운 작은 점, 0이면 그림 그대로')
     a = ap.parse_args(argv)
     bake = Path(a.bake)
     man = json.loads((bake / 'manifest.json').read_text(encoding='utf-8'))
@@ -392,6 +428,9 @@ def main(argv=None):
             elif key == 'teeth':
                 data = teeth_image(t['color'], size, a.teeth_whiten)
                 used.append((f'색(법랑질 {a.teeth_whiten})', t['color']))
+            elif key.startswith('head'):
+                data = skin_image(t['color'], size, a.skin_spots)
+                used.append((f'색(점 지우기 {a.skin_spots})', t['color']))
             else:
                 data = encode_image(t['color'], size, 'png')
                 used.append(('색', t['color']))

@@ -126,7 +126,7 @@ export function ConceptStage() {
           </div>
           <p className="visually-hidden" aria-live="polite">{status}</p>
 
-          <p className={css.line}>{t.line}</p>
+          {cur === rec && <p className={css.line}>{t.line}</p>}
           <Link to={t.to} className={css.go} viewTransition>
             <span>{t.go}</span>
             <ArrowRight size={20} weight="bold" aria-hidden />

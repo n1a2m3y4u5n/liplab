@@ -21,6 +21,15 @@ describe('독화 트랙', () => {
     expect(t.next?.to).toBe(`/practice/lips/${LIP_LESSONS[0]!.id}/practice`);
     expect(t.levels[0]!.done).toBe(LIP_LESSONS.length);
   });
+  it('하던 고르기(연습 중)가 있으면 새 수업보다 그것을 먼저 이어 간다', () => {
+    const at = Date.UTC(2026, 11, 1, 9);
+    const trials = Array.from({ length: 3 }, (_, i) => ({
+      at: at + i * 1000, contrast: 'x', options: ['오', '우'], answer: '오', picked: '오', correct: true, retest: false, hinted: false, ms: 900, voice: 'f1' as const,
+    }));
+    const t = lipsTrack([{ id: 's1', unit: 'lips:round', title: 't', focus: 'f', startedAt: at, endedAt: at + 60_000, trials, effort: null }], {});
+    expect(t.at).toBe(0); // 아직 안 본 입모양 수업이 남아 있어도
+    expect(t.next?.to).toBe('/practice/lips/round/practice');
+  });
 });
 
 describe('말하기 트랙', () => {

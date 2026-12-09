@@ -118,7 +118,9 @@ export function lipsTrack(sessions: SessionLog[], played: Record<string, number>
     level(3, '문장 읽기', '짧은 문장을 입모양과 앞뒤 말로 알아들어요', [soon('lips:sentence', '짧은 문장 읽기', '병원·가게에서 자주 듣는 문장')]),
   ];
   const at = look.some((i) => i.state === 'new') ? 0 : 1;
-  const next = at === 0 ? look.find((i) => i.state === 'new')! : (read.find((i) => i.state !== 'done') ?? read[0]!);
+  // 하던 수업(연습 중)이 있으면 그것을 먼저 이어 간다: 새 수업보다 끝맺기가 먼저(학습과학 검토 2026-12-09)
+  const doing = read.find((i) => i.state === 'doing');
+  const next = doing ?? (at === 0 ? look.find((i) => i.state === 'new')! : (read.find((i) => i.state !== 'done') ?? read[0]!));
   return finish('lips', levels, at, next);
 }
 
