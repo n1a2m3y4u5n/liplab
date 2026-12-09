@@ -54,7 +54,7 @@ test('account: sign-up waits for the disclosure; an unreachable server is said p
   await page.getByLabel('이메일').fill('a@example.com');
   await page.getByLabel('비밀번호', { exact: true }).fill('long-enough-pass');
   await expect(submit).toBeDisabled();
-  await page.getByText(/위 내용과 베타 이용 안내를 확인했어요/).click();
+  await page.getByText(/위 내용과 이용 안내를 확인했어요/).click();
   await expect(submit).toBeEnabled();
   await submit.click();
   await expect(page.getByRole('alert')).toHaveText(/서버에 연결하지 못했어요/);

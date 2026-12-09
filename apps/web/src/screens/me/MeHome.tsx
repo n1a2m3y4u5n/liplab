@@ -12,6 +12,7 @@ import { useAuth } from '../../state/auth';
 import { byDateDesc, useEarNotes, type NoteKind } from '../../state/notes';
 import type { PhonemeMastery } from '../../state/practice';
 import { useProfile } from '../../state/profile';
+import { isCI } from '../../components/onboarding/labels';
 import { linkCountsFor, sharingStore } from '../../state/sharing';
 import { useSyncStatus } from '../../state/sync';
 import { MiniMap, Tile } from '../records/Tile';
@@ -172,7 +173,8 @@ export function MeHome() {
               <Tile to="/records/notes" name="내 귀 노트" tone="mint" label={notes.length ? `내 귀 노트, 노트 ${notes.length}개, 마지막 노트 ${lastNote!.title}` : '내 귀 노트, 첫 노트 쓰기'}>
                 {lastNote ? (
                   <span className={css.note}>
-                    <span className={css.noteTop}><span className="num">{fmtDot(fromIso(lastNote.date))}</span> {NOTE_KIND[lastNote.kind]}</span>
+                    {/* 인공와우 사용자에게는 '조절' 대신 늘 쓰는 말 '맵핑'(귀 노트와 같은 이름) */}
+                    <span className={css.noteTop}><span className="num">{fmtDot(fromIso(lastNote.date))}</span> {lastNote.kind === 'mapping' && isCI(p.device) ? '맵핑' : NOTE_KIND[lastNote.kind]}</span>
                     <b className={css.noteTitle}>{lastNote.title}</b>
                   </span>
                 ) : (
@@ -198,7 +200,7 @@ export function MeHome() {
           <motion.ul className={`${css.list} ${css.o5}`} aria-label="계정과 앱" {...enter(4, calm)}>
             <Item to="/me/links" title="선생님·보호자 연결" meta={linkValue} />
             <Item to="/me/account" title="계정과 백업" meta={syncValue} />
-            <Item to="/me/plan" title="플랜" meta="베타 동안 무료" />
+            <Item to="/me/plan" title="요금" meta="지금은 무료" />
             <Item to="/me/privacy" title="내 데이터" />
             <Item to="/me/licenses" title="오픈소스 고지" />
           </motion.ul>

@@ -165,7 +165,7 @@ export function sharingErrorText(e: unknown): string {
     case 'LINK_EXISTS': return '이미 연결을 요청했거나 연결된 학습자예요. 아래 목록을 확인해 주세요.';
     case 'LINK_SELF': return '내 계정의 학습자와는 연결할 수 없어요. 이 코드는 연결할 사람에게 알려 주세요.';
     case 'RATE_LIMITED': return '코드를 여러 번 넣었어요. 잠시 뒤에 다시 해 주세요.';
-    case 'QUOTA_EXCEEDED': return '지금 플랜에서 연결할 수 있는 학습자 수를 다 채웠어요. 연결을 정리하거나 플랜을 확인해 주세요.';
+    case 'QUOTA_EXCEEDED': return '지금 요금제에서 연결할 수 있는 학습자 수를 다 채웠어요. 연결을 정리하거나 요금을 확인해 주세요.';
     case 'CONSENT_REQUIRED': return '아이의 기록을 보여 주려면 보호자 동의가 필요해요.';
     case 'NOT_FOUND': return '이미 끊겼거나 찾을 수 없는 연결이에요. 화면을 새로 고쳐 주세요.';
     case 'CONFLICT': return '다른 곳에서 먼저 바뀌었어요. 화면을 새로 고쳐 주세요.';

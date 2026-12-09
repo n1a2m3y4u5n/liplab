@@ -32,7 +32,7 @@
   transition: box-shadow var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
 }
 .input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--action); background: var(--surface); }
-.input::placeholder { color: var(--ink-4); font-weight: var(--fw-medium); }
+.input::placeholder { color: var(--ink-2); font-weight: var(--fw-medium); opacity: 1; } /* 안내 글 4.5:1 이상 */
 
 /* ── 부탁하는 말: 한 줄씩. 문장(굵게) · 프로필 표 · 지우기 · 켜고 끄기 ─── */
 .linesHead { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; }

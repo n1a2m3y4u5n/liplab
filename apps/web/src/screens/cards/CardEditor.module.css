@@ -28,7 +28,7 @@
   word-break: keep-all; overflow-wrap: anywhere;
 }
 .textarea:focus, .textarea:focus-visible { outline: none; }
-.textarea::placeholder { color: var(--ink-4); opacity: 1; }
+.textarea::placeholder { color: var(--ink-2); opacity: 1; } /* 안내 글 4.5:1 이상(접근성 채점 2026-12-09) */
 .error { font-size: 1.0625rem; font-weight: var(--fw-bold); color: var(--ink); }
 .starters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .starter {
@@ -51,7 +51,7 @@
   background: var(--paper-2); color: var(--ink); font: inherit; font-size: 1.0625rem; font-weight: var(--fw-semibold);
   transition: box-shadow var(--dur-quick) var(--ease-out);
 }
-.input::placeholder { color: var(--ink-4); font-weight: var(--fw-medium); }
+.input::placeholder { color: var(--ink-2); font-weight: var(--fw-medium); opacity: 1; }
 .input:focus, .input:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--action); }
 /* 상황 고르기의 제목(ChoiceList showLegend)은 다른 이름과 같게 */
 .form fieldset > legend { font-size: 1.0625rem; font-weight: var(--fw-heavy); letter-spacing: -0.02em; }

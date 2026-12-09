@@ -85,7 +85,17 @@ a.step:active { background: var(--paper-2); }
 .chev { color: var(--ink-4); transition: color var(--dur-quick) var(--ease-out); }
 
 /* 아직 열리지 않은 것: 줄마다가 아니라 한 문단 */
-.soonLine { padding-top: 14px; font-size: 1rem; font-weight: var(--fw-medium); color: var(--ink-2); line-height: 1.6; word-break: keep-all; }
-.soonLine b { margin-right: 6px; color: var(--ink); font-weight: var(--fw-heavy); }
+/* '익숙해요' 기준: 접는 한 줄(자음 단원 UnitDetail과 같은 꼴) */
+.rule { margin-top: 8px; border-top: 1.5px solid var(--paper-3); border-bottom: 1.5px solid var(--paper-3); interpolate-size: allow-keywords; }
+.rule summary { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 2px; cursor: pointer; list-style: none; font-size: 1.0625rem; }
+.rule summary::-webkit-details-marker { display: none; }
+.rule summary b { flex: 1; min-width: 0; font-weight: var(--fw-heavy); color: var(--ink); letter-spacing: -0.02em; word-break: keep-all; }
+.ruleVal { flex: none; font-weight: var(--fw-medium); color: var(--ink-2); }
+.rule p { padding: 2px 2px 16px; font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.6; color: var(--ink); word-break: keep-all; }
+.caret { flex: none; color: var(--ink-2); transition: transform var(--dur-move) var(--ease-out); }
+.rule[open] .caret { transform: rotate(180deg); }
+.rule::details-content { block-size: 0; overflow: hidden; opacity: 0; transition: block-size var(--dur-move) var(--ease-out), opacity var(--dur-move) var(--ease-out), content-visibility var(--dur-move) allow-discrete; }
+.rule[open]::details-content { block-size: auto; opacity: 1; }
+@media (hover: hover) { .rule summary:hover b { color: var(--action-ink); } }
 
 :global(:root[data-simple='on']) .step { padding-block: 22px; }

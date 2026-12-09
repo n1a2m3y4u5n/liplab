@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { m as motion } from 'motion/react';
-import { ArrowRight, CaretLeft, CaretRight, Check, Play, SpeakerSlash } from '@phosphor-icons/react';
+import { ArrowRight, CaretDown, CaretLeft, CaretRight, Check, Play, SpeakerSlash } from '@phosphor-icons/react';
 import { SubHead } from '../../../components/practice/SubHead';
 import { enter, useCalm } from '../../../components/ui/useCalm';
 import { BAND_VAR, pct } from '../../../components/charts/useWidth';
@@ -154,14 +154,21 @@ export function UnitLead({ stage, kicker, title, lead, cta, note, id = 'cta-h' }
 }
 
 /** what is not open yet, in one line instead of a row each */
-export function SoonLine({ names, why = '녹음 대기 중이에요.' }: { names: string[]; why?: string }) {
-  if (!names.length) return null;
-  return <p className={css.soonLine}><b>곧 열려요</b> {names.join(', ')}. {why}</p>;
-}
-
-/** the rule behind ‘익숙해요’, as one quiet paragraph (결정 0017: not big numbers) */
-export function RuleLine({ children }: { children: ReactNode }) {
-  return <p className={sub.rule}>{children}</p>;
+/**
+ * '익숙해요'가 붙는 기준: 접는 한 줄(이름 + 오른쪽 값). 펼치면 기준 문단. 굵은 이름 뒤에 회색 문단을 늘 펼쳐 두던 것을
+ * 자음 단원(UnitDetail)과 같은 꼴로 바꿨다(결정 0020 덧붙임, 2026-12-09).
+ */
+export function RuleLine({ value, children }: { value: ReactNode; children: ReactNode }) {
+  return (
+    <details className={css.rule}>
+      <summary>
+        <b>‘익숙해요’가 붙는 기준</b>
+        <span className={css.ruleVal}>{value}</span>
+        <CaretDown size={18} weight="bold" aria-hidden className={css.caret} />
+      </summary>
+      <p>{children}</p>
+    </details>
+  );
 }
 
 export function UnitHome({ unit }: { unit: UnitId }) {
@@ -284,7 +291,7 @@ export function UnitHome({ unit }: { unit: UnitId }) {
               </ol>
             </section>
 
-            <RuleLine>
+            <RuleLine value={<>첫 시도 <span className="num">{pct(UNIT_FAMILIAR.recentAcc)}</span>% 이상</>}>
               ‘익숙해요’는 한 단계에서 서로 다른 문제 {UNIT_FAMILIAR.minItems}개 이상을 {UNIT_FAMILIAR.minSessions}번 이상 따로 연습하고,
               최근 첫 시도 {UNIT_FAMILIAR.recent}문제에서 {pct(UNIT_FAMILIAR.recentAcc)}% 이상 맞히면 붙어요. 다시 나온 문제는 세지 않아요.
             </RuleLine>

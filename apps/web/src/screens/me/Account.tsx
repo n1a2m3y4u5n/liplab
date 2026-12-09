@@ -339,7 +339,7 @@ function SignedOut() {
               <label className={`${css.check} sq`} data-on={agree || undefined}>
                 <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="visually-hidden" />
                 <span className={css.box} aria-hidden>{agree && <Check size={18} weight="bold" />}</span>
-                <span>위 내용과 베타 이용 안내를 확인했어요. 계정과 기록은 ‘내 데이터’에서 언제든 지울 수 있어요.</span>
+                <span>위 내용과 이용 안내를 확인했어요. 계정과 기록은 ‘내 데이터’에서 언제든 지울 수 있어요.</span>
               </label>
             </div>
           )}
