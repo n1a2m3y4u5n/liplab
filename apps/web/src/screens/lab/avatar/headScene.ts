@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { applyLook, CC_LOOK, setupStudio, skinUniforms } from '../../../avatar-real/look';
 import { emptyParams, emptyPose, toArkit, type Params, type RigPose, type RigProfile } from '@liplab/avatar-motion';
 
 export type CameraName = 'front' | 'side' | 'mouth' | 'tongue';
@@ -68,24 +68,14 @@ export class HeadScene {
   private readonly e = new THREE.Euler(0, 0, 0, 'YXZ');
 
   private readonly rig: RigProfile;
+  private readonly studio: ReturnType<typeof setupStudio>;
 
   constructor(canvas: HTMLCanvasElement, rig: RigProfile) {
     this.rig = rig;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     this.renderer.setClearColor(0x000000, 0);
-    this.renderer.toneMapping = THREE.NeutralToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.55;
-    pmrem.dispose();
-    const key = new THREE.DirectionalLight(0xfff4e8, 2.1);
-    key.position.set(0.6, 2.4, 1.6);
-    const fill = new THREE.DirectionalLight(0xe8eeff, 0.7);
-    fill.position.set(-1.2, 1.7, 1.2);
-    const rim = new THREE.DirectionalLight(0xffffff, 0.8);
-    rim.position.set(0, 2.2, -1.5);
-    this.scene.add(key, fill, rim, new THREE.HemisphereLight(0xfffaf2, 0x40382f, 0.5));
+    // 실사 조명·그림자·피부(avatar-real/look.ts, 결정 0014)
+    this.studio = setupStudio(this.renderer, this.scene);
   }
 
   async load(buf: ArrayBuffer): Promise<LoadInfo> {
@@ -138,7 +128,10 @@ export class HeadScene {
       const b = chestBone.parent.worldToLocal(p.clone().add(new THREE.Vector3(0, 0.0018, 0)));
       this.chest = { bone: chestBone, rest: chestBone.position.clone(), up: b.sub(a) };
     }
+    applyLook(root, CC_LOOK);
     this.shots = this.frame(root);
+    // 그림자 범위를 얼굴 크기에 맞춘다: 눈 높이 중심, 반지름 약 14cm
+    this.studio.fitShadow(this.shots.front.target.clone(), 0.14);
     // dev QA hook (flow scripts measure morph ranges / poses); never shipped: the dev model only exists in dev
     if (import.meta.env.DEV) (window as unknown as { __avatarRoot?: THREE.Object3D }).__avatarRoot = root;
     return { triangles: Math.round(triangles), morphs, parseMs: performance.now() - t0 };
@@ -244,6 +237,8 @@ export class HeadScene {
       const v = pose.tongue[k] ?? 0;
       for (const b of list) b.infl[b.idx] = v;
     }
+    // 입안 그늘: 입을 벌린 만큼 입안이 밝아진다
+    skinUniforms.mouthOpen.value = Math.min(1, Math.max(pose.morphs.jawOpen ?? 0, pose.jawRad / 0.3));
     if (this.jaw) this.jaw.bone.quaternion.copy(this.jaw.rest).multiply(this.q.setFromAxisAngle(this.jaw.axis, pose.jawRad));
     if (this.head) {
       this.e.set(pose.head.pitch, pose.head.yaw, -pose.head.roll, 'YXZ');
