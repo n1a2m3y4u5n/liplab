@@ -64,7 +64,7 @@ export const skinUniforms = {
   skinScatter: { value: new THREE.Vector3(0.48, 0.2, 0.12) }, // 채널별 감싸기 폭: 빨강이 그림자 너머로 가장 멀리 번진다
   skinScatterTint: { value: new THREE.Color(1.0, 0.5, 0.4) }, // 번진 빛의 색(피 섞인 살빛). 0.42·0.32는 콧방울·입가 그늘 경계가 붉은 얼룩처럼 보였다(2026-12-09)
   mouthOpen: { value: 0 }, // 0 닫힘 … 1 크게 벌림: 입안 그늘
-  skinRedCut: { value: 0.7 }, // 바탕보다 붉은 몫을 덜어 내는 비율(LookProfile.skinEvenRed)
+  skinRedCut: { value: 0.85 }, // 바탕보다 붉은 몫을 덜어 내는 비율(LookProfile.skinEvenRed). 0.7은 콧방울 옆·볼에 붉은 얼룩이 남았다(디자이너 채점 2026-12-09)
 };
 
 /**
