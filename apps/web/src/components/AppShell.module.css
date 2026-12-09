@@ -38,8 +38,8 @@
 .tab {
   position: relative;
   display: grid; justify-items: center; align-content: center; gap: 3px;
-  color: var(--ink-4); text-decoration: none;
-  font-size: 11px; font-weight: var(--fw-bold); letter-spacing: 0;
+  color: var(--ink-2); text-decoration: none;
+  font-size: 12px; font-weight: var(--fw-bold); letter-spacing: 0; /* 결정 0020: 옅은 11px 탭 이름이 눈에 안 들어와 진하게 */
   -webkit-tap-highlight-color: transparent;
   transition: color var(--dur-quick) var(--ease-out);
 }

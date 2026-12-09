@@ -118,4 +118,18 @@ test('상황 연습: one name, the open pack previewed with a real line, the res
   // the job starts on the first screen: what you will hear, then how to ask again
   const first = await page.getByRole('heading', { level: 2 }).first().textContent();
   expect(first).toBe('자주 듣는 말');
+  // 결정 0020: 맨 위 얼굴이 첫 말을 말하고, 접수·진료·수납 세 칸으로 넘겨 본다. 문장을 누르면 얼굴이 그 문장을 말한다
+  const face = page.getByRole('region', { name: '말하는 얼굴' });
+  await expect(face.getByRole('img', { name: '‘성함이 어떻게 되세요?’를 말하는 얼굴' })).toBeVisible();
+  const parts = page.getByRole('tablist', { name: '병원에서 말이 오가는 순서' });
+  await expect(parts.getByRole('tab')).toHaveCount(3);
+  await parts.getByRole('tab', { name: /^진료/ }).click();
+  const fever = page.getByRole('tabpanel').getByRole('button', { name: /열이 나세요/ });
+  await fever.click();
+  await expect(fever).toHaveAttribute('aria-pressed', 'true');
+  await expect(face.getByRole('img', { name: '‘열이 나세요?’를 말하는 얼굴' })).toBeVisible();
+  // 되묻기는 한 번에 한 장면
+  await expect(page.getByRole('group', { name: '빈칸을 어떻게 되물을까요?' })).toHaveCount(1);
+  // 카드는 칸 전체를 누른다: 내 카드면 크게 보여 주기, 아니면 카드로 남기기
+  await expect(page.getByRole('link', { name: /카드로 남기기|크게 보여 주기/ })).toHaveCount(6);
 });

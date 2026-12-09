@@ -12,7 +12,7 @@
   --seg-thumb: #ffffff;      /* segmented control's sliding pill */
   --ink: #1b1833;            /* text 16.9:1 on white */
   --ink-2: #5d5a73;          /* secondary 6.6:1 */
-  --ink-3: #6f6c85;          /* tertiary 5.0:1 (4.7 on --grouped) */
+  --ink-3: #5d5a73;          /* 결정 0020: 옅은 회색 글자를 없앰. ink-2와 같은 값(6.6:1). 예전 #6f6c85 */
   --ink-4: #b3b0c4;          /* chevrons, disabled glyphs, idle tab icons (not text) */
   --hairline: #ecebf3;       /* separators, choice-card rims */
   --hairline-strong: #dcdae6;
@@ -142,7 +142,7 @@
 /* 보여 주기 카드의 흰 종이 면. 밝은 화면과 같은 값이라 지금은 차이가 없지만 data-sheet='paper'를 쓰는 곳이 있어 남긴다. */
 [data-sheet='paper'] {
   --paper: #ffffff; --grouped: #f6f5fb; --paper-2: #f1f0f6; --paper-3: #e7e5f0; --surface: #ffffff; --surface-2: #faf9fd; --seg-thumb: #ffffff;
-  --ink: #1b1833; --ink-2: #5d5a73; --ink-3: #6f6c85; --ink-4: #b3b0c4;
+  --ink: #1b1833; --ink-2: #5d5a73; --ink-3: #5d5a73; --ink-4: #b3b0c4;
   --hairline: #ecebf3; --hairline-strong: #dcdae6; --tick: #c3c9d0;
   color-scheme: light;
 }

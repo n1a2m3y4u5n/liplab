@@ -23,7 +23,7 @@ button.syl:active { transform: scale(0.96); }
 }
 .onset::after {
   content: '첫소리'; position: absolute; top: 100%; left: 50%; transform: translate(-50%, 2px); white-space: nowrap;
-  font-size: 0.75rem; font-weight: var(--fw-heavy); color: var(--action-ink);
+  font-size: 0.875rem; font-weight: var(--fw-heavy); color: var(--action-ink);
 }
 .sylWave:has(.onset) { padding-bottom: 34px; }
 .listenFoot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 4px; font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); }

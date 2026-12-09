@@ -31,10 +31,11 @@ test('lips: learners get the 2D mouth only, even from an old 3D link or a rememb
   await expect(page.getByText(/3D/)).toHaveCount(0);
   await expect(viewer.locator('canvas')).toHaveCount(0);
 
-  // the 2D mouth (lips only, no line-drawn face) is there and speaks
-  await expect(viewer.getByRole('img', { name: /말하는 입/ })).toBeVisible();
+  // the 2D mouth (lips only, no line-drawn face) is there and speaks. 결정 0020: 얼굴은 하나로, 처음에는 첫 글자의 순간에 서 있다
+  await expect(viewer.getByRole('img', { name: /^‘ㅗ’ 입모양/ })).toBeVisible();
   await expect(viewer.getByText('옆모습')).toHaveCount(0);
-  await viewer.getByRole('button', { name: '보기', exact: true }).click();
+  await page.getByRole('radiogroup', { name: '볼 낱말' }).getByRole('radio', { name: '우유', exact: true }).click();
+  await expect(viewer.getByRole('img', { name: /말하는 입/ })).toBeVisible();
   await expect(viewer.getByRole('button', { name: '다시 보기', exact: true })).toBeVisible({ timeout: 15_000 });
   await expect(viewer.locator('canvas')).toHaveCount(0);
 });

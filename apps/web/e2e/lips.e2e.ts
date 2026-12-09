@@ -37,7 +37,7 @@ test('lips: watch a lesson, practise lips-only to the end, the log is saved and 
   await expect(first).toContainText('추천'); // the first lesson not seen yet is the recommendation; the other five say 처음
   await expect(list.getByRole('link').filter({ hasText: '처음' })).toHaveCount(5);
 
-  // a lesson (decision 0017): title + one line, a row of letter chips, one primary button.
+  // a lesson (decision 0020): title, one face, the note for the chosen letter, letter and word chips, one primary button.
   // The review status is a footnote, never a pill under the title; no dev toggle on a learner screen.
   await first.click();
   await expect(page.getByRole('heading', { level: 1, name: '입술이 닫히는 소리' })).toBeVisible();
@@ -54,11 +54,21 @@ test('lips: watch a lesson, practise lips-only to the end, the log is saved and 
   await expect(letters.getByRole('radio', { name: 'ㅍ' })).toHaveAttribute('aria-checked', 'true');
   await expect(shapes.getByRole('img', { name: /^‘ㅍ’ 입모양, 눌러서 ‘.+’ 말하기$/ })).toBeVisible();
 
-  // the talking mouth plays (the word's syllables get marked as it speaks); slow speed is one click away
+  // 결정 0020: 얼굴은 하나. 글자를 고른 채 '보기'를 누르면 그 글자의 예를 한 번 말한다
   const viewer = page.locator('#viewer');
   await viewer.getByRole('button', { name: '보기', exact: true }).click();
-  await expect(viewer.getByRole('button', { name: '멈추기', exact: true })).toBeVisible();
   await expect(viewer.locator('[data-s="now"]').first()).toBeAttached({ timeout: 5_000 });
+  // 낱말을 고르면 같은 얼굴이 그 낱말을 말하고(음절이 말하는 대로 표시), 글자 고르기는 풀린다. 천천히는 한 번 누르면 된다
+  const words = page.getByRole('radiogroup', { name: '볼 낱말' });
+  await expect(words.getByRole('radio', { name: '마', exact: true })).toHaveCount(0); // 글자 칩과 겹치는 한 글자 예는 낱말 줄에 없다
+  await words.getByRole('radio', { name: '바다', exact: true }).click();
+  await expect(words.getByRole('radio', { name: '바다', exact: true })).toHaveAttribute('aria-checked', 'true');
+  await expect(letters.getByRole('radio', { checked: true })).toHaveCount(0);
+  await expect(viewer.getByRole('img', { name: '‘바다’를 말하는 입' })).toBeVisible();
+  await expect(viewer.locator('[data-s="now"]').first()).toBeAttached({ timeout: 5_000 });
+  await expect(viewer.getByRole('button', { name: '다시 보기', exact: true })).toBeVisible({ timeout: 15_000 });
+  await viewer.getByRole('button', { name: '다시 보기', exact: true }).click();
+  await expect(viewer.getByRole('button', { name: '멈추기', exact: true })).toBeVisible();
   await viewer.getByRole('radio', { name: '천천히' }).click();
   await expect(viewer.getByRole('radio', { name: '천천히' })).toHaveAttribute('aria-checked', 'true');
 

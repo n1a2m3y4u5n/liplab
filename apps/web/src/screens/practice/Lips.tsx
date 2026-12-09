@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { m as motion } from 'motion/react';
 import { ArrowClockwise, CaretLeft, CaretRight, Check, Pause, Play } from '@phosphor-icons/react';
 import { syllableAt, type Track } from '@liplab/avatar-motion';
@@ -15,26 +15,39 @@ import { Mover } from '../../components/lips/Mover';
 import { useClockTracks, type Speed } from '../../components/lips/Transport';
 import type { LipClock } from '../../components/lips/clock';
 import { momentOf, stillParams, syllableMoment } from '../../components/lips/tracks';
-import { Button } from '../../components/ui/Button';
 import { Segmented } from '../../components/ui/Segmented';
 import { enter, useCalm } from '../../components/ui/useCalm';
-import { MouthPhoto } from '../../components/practice/MouthPhoto';
 import { SubHead } from '../../components/practice/SubHead';
 import sub from '../../components/practice/sub.module.css';
 import css from './Lips.module.css';
 
 export { LipsPractice } from './LipsPractice';
 
-/** 검수 전 표시는 맨 아래 각주 한 줄로만(결정 0017 §6) */
-const FOOTNOTE = '입모양 수업은 미리보기예요. 언어재활사 검수 전이에요.';
-
-/** the lesson's face in the list: its most telling sound (a mouth photo when there is one, else the letter, big) */
-const FACE: Record<LessonId, string> = { closed: 'ㅁ', round: 'ㅜ', spread: 'ㅣ', open: 'ㅏ', teeth: 'ㅅ', hidden: 'ㄱ' };
+/** 검수 전 표시: 맨 아래 한 줄(결정 0017 §6). 결정 0020에 따라 15px, ink-2 */
+const FOOTNOTE = '언어재활사 검수 전 미리보기예요.';
 
 const SPEED_OPTIONS = [
   { value: 1 as Speed, label: '보통' },
   { value: 0.5 as Speed, label: '천천히' },
 ];
+
+/* ── 한글 나누기: 낱말 속에서 이 수업의 글자 찾기 ─────────────── */
+const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+const JONG = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+
+/** 낱말에 처음 나오는 이 수업의 글자(낱말을 볼 때 설명 줄이 그 글자를 말한다) */
+function firstJamo(word: string, jamo: string[]): string | null {
+  for (const ch of word) {
+    const c = ch.charCodeAt(0) - 0xac00;
+    if (c < 0 || c > 11171) continue;
+    const parts = [CHO[Math.floor(c / 588)], JUNG[Math.floor((c % 588) / 28)], JONG[c % 28]];
+    const hit = parts.find((p) => p && jamo.includes(p));
+    if (hit) return hit;
+  }
+  return null;
+}
+const isVowel = (j: string) => j >= 'ㅏ' && j <= 'ㅣ';
 
 function useLessonProgress() {
   const sessions = usePractice((s) => s.sessions);
@@ -45,7 +58,7 @@ function useLessonProgress() {
 function StateText({ state }: { state: LessonState }) {
   return (
     <span className={css.state} data-state={state}>
-      {state === 'familiar' && <Check size={14} weight="bold" aria-hidden />}
+      {state === 'familiar' && <Check size={16} weight="bold" aria-hidden />}
       {STATE_LABEL[state]}
     </span>
   );
@@ -53,24 +66,27 @@ function StateText({ state }: { state: LessonState }) {
 
 /**
  * 하나 고르기 칩(글자·낱말·짝). 고른 칩 뒤의 보라 면이 미끄러져 옮겨 가고(줄인 모션이면 바로), 화살표 키로 옮긴다.
- * 휴대폰에서 넘치면 한 줄 가로 스크롤.
+ * `pill`을 같이 주면 두 줄(글자·낱말)이 보라 면 하나를 나눠 쓴다: 고른 것이 줄을 건너가면 면도 따라 건너간다.
+ * 고른 것이 이 줄에 없으면 아무 칩도 켜지지 않고, 첫 칩이 탭 차례를 받는다.
  */
-function Chips<T extends string>({ label, options, value, onChange, big = false }: { label: string; options: { value: T; label: string; aria?: string }[]; value: T; onChange: (v: T) => void; big?: boolean }) {
+function Chips<T extends string>({ label, options, value, onChange, big = false, pill }: { label: string; options: { value: T; label: string; aria?: string }[]; value: T | null; onChange: (v: T) => void; big?: boolean; pill?: string }) {
   const calm = useCalm();
   const group = useRef<HTMLDivElement>(null);
-  const id = `chip${useId()}`;
+  const own = `chip${useId()}`;
+  const id = pill ?? own;
   const idx = options.findIndex((o) => o.value === value);
   const onKey = (e: KeyboardEvent) => {
     const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
     if (!d) return;
     e.preventDefault();
-    const next = options[(idx + d + options.length) % options.length]!;
+    const n = options.length;
+    const next = options[idx < 0 ? (d > 0 ? 0 : n - 1) : (idx + d + n) % n]!;
     onChange(next.value);
     group.current?.querySelector<HTMLButtonElement>(`[data-v="${next.value}"]`)?.focus();
   };
   return (
     <div ref={group} className={css.chips} data-big={big || undefined} role="radiogroup" aria-label={label} onKeyDown={onKey}>
-      {options.map((o) => {
+      {options.map((o, i) => {
         const on = o.value === value;
         return (
           <button
@@ -79,7 +95,7 @@ function Chips<T extends string>({ label, options, value, onChange, big = false 
             role="radio"
             aria-checked={on}
             aria-label={o.aria}
-            tabIndex={on ? 0 : -1}
+            tabIndex={on || (idx < 0 && i === 0) ? 0 : -1}
             data-v={o.value}
             className={css.chip}
             onClick={() => onChange(o.value)}
@@ -93,7 +109,7 @@ function Chips<T extends string>({ label, options, value, onChange, big = false 
   );
 }
 
-/** 말하는 낱말: 지금 소리 나는 음절에 밑줄(매 프레임 React 렌더 없이) */
+/** 말하는 낱말: 지금 소리 나는 음절이 보라로(매 프레임 React 렌더 없이) */
 function Spoken({ clock, track }: { clock: LipClock; track: Track }) {
   const syl = useRef<(HTMLSpanElement | null)[]>([]);
   useEffect(() => {
@@ -117,176 +133,19 @@ function Spoken({ clock, track }: { clock: LipClock; track: Track }) {
   );
 }
 
-function PlayButton({ clock, playing, onPlay, label = '보기' }: { clock: LipClock; playing: boolean; onPlay?: () => void; label?: string }) {
-  const atEnd = !playing && clock.t >= clock.duration - 1e-3;
+/** 테두리 보기 단추(LipsSay와 같은 모양). 화면의 꽉 찬 보라 단추는 '입만 보고 골라 보기' 하나뿐 */
+function PlayButton({ playing, atEnd, onClick, label = '보기' }: { playing: boolean; atEnd: boolean; onClick: () => void; label?: string }) {
   return (
-    <Button
-      variant="secondary"
-      size="md"
-      className={css.play}
-      icon={playing ? <Pause size={20} weight="fill" aria-hidden /> : atEnd ? <ArrowClockwise size={20} weight="bold" aria-hidden /> : <Play size={20} weight="fill" aria-hidden />}
-      onClick={() => {
-        if (!playing) onPlay?.();
-        clock.toggle();
-      }}
-    >
+    <button type="button" className={css.play} onClick={onClick}>
+      {playing ? <Pause size={20} weight="fill" aria-hidden /> : atEnd ? <ArrowClockwise size={20} weight="bold" aria-hidden /> : <Play size={20} weight="fill" aria-hidden />}
       {playing ? '멈추기' : atEnd ? '다시 보기' : label}
-    </Button>
-  );
-}
-
-/* ── 수업 목록 ─────────────────────────────────────────── */
-
-/** The six lessons: the mouth photo (or the letter), the name, its letters, where it stands. Rows on a phone, tiles when wide. */
-function LessonList({ progress }: { progress: Record<LessonId, LessonProgress> }) {
-  return (
-    <ol className={css.lessons} aria-label="입모양 수업 6개">
-      {LIP_LESSONS.map((l) => {
-        const state = progress[l.id as LessonId]?.state ?? 'new';
-        return (
-          <li key={l.id}>
-            <Link to={`/practice/lips/${l.id}`} className={css.lesson} viewTransition>
-              <MouthPhoto jamo={FACE[l.id as LessonId]} size="md" chip={false} className={css.lessonPic} />
-              <span className={css.lessonText}>
-                <b>{l.title}</b>
-                <small><span className="visually-hidden">글자 </span>{l.jamo.join(' ')}</small>
-                <span className={css.lessonSummary}>{l.summary}</span>
-              </span>
-              <StateText state={state} />
-              <CaretRight size={16} weight="bold" aria-hidden className={css.chev} />
-            </Link>
-          </li>
-        );
-      })}
-    </ol>
+    </button>
   );
 }
 
 /* ── 수업 하나 ─────────────────────────────────────────── */
 
-/**
- * 글자 하나의 입모양: 실시간 3D 얼굴(배포 빌드는 입술 선화)이 그 글자가 가장 잘 보이는 순간에 멈춰 있다.
- * 누르면 그 음절을 한 번 말하고 다시 그 순간으로 돌아온다. 캡처 사진은 쓰지 않는다(사장님 2026-12-09).
- */
-function JamoFace({ l, jamo }: { l: LipLesson; jamo: string }) {
-  const still = LIP_CONTENT[l.id]?.still[jamo];
-  const word = still?.word ?? jamo;
-  const { clock, playing } = useLipClock('look');
-  const [track] = useClockTracks(clock, [word], 1);
-  const moment = useMemo(() => {
-    const segs = track!.segments;
-    const sym = still?.jamo ?? jamo;
-    const seg = segs.find((x) => x.sym === sym && x.syl >= 0) ?? segs.find((x) => x.role === 'nucleus');
-    return seg ? momentOf(seg) : track!.duration / 2;
-  }, [track, still, jamo]);
-  // 멈춰 있을 때는 늘 그 글자의 순간(처음에도, 한 번 말하고 난 뒤에도)
-  useLayoutEffect(() => {
-    if (!playing) clock.seek(moment);
-  }, [clock, moment, playing]);
-  return (
-    <div className={css.heroPic}>
-      <Mover
-        clock={clock}
-        track={track!}
-        size="fill"
-        label={`‘${jamo}’ 입모양, 눌러서 ‘${word}’ 말하기`}
-        onTap={() => {
-          if (playing) return;
-          clock.seek(0);
-          clock.play();
-        }}
-      />
-      <span className={css.heroHint} aria-hidden>눌러서 ‘{word}’ 보기</span>
-    </div>
-  );
-}
-
-/** 글자 칩 한 줄과 그 글자의 입모양: 칩을 고르면 3D 얼굴이 그 글자의 순간으로 바뀌고, 볼 것을 한 줄로 */
-function Look({ l }: { l: LipLesson }) {
-  const [j, setJ] = useState(l.jamo[0]!);
-  const glide = l.glide?.[j];
-  return (
-    <section className={css.look} aria-labelledby="look-h">
-      <h2 id="look-h" className="visually-hidden">글자마다 입모양</h2>
-      <figure className={css.hero}>
-        <JamoFace l={l} jamo={j} />
-        <figcaption className={css.heroCap} aria-live="polite">
-          <b className={css.heroJamo}>{j}</b>
-          <span>
-            {glide && <span className={css.glide}>{glide[0]}에서 {glide[1]}로. </span>}
-            {l.notes[j]}
-          </span>
-        </figcaption>
-      </figure>
-      <Chips label="볼 글자" big options={l.jamo.map((x) => ({ value: x, label: x }))} value={j} onChange={setJ} />
-    </section>
-  );
-}
-
-/** 움직이는 입: 낱말 칩 한 줄, 입 칸, 낱말, 보기·빠르기. 앞모습 입술만(선화 얼굴 없음). */
-function Speaker({ l, word, setWord, cue }: { l: LipLesson; word: string; setWord: (w: string) => void; cue: number }) {
-  const calm = useCalm();
-  const content = LIP_CONTENT[l.id]!;
-  const { clock, playing } = useLipClock('viewer');
-  const [speed, setSpeed] = useState<Speed>(calm ? 0.5 : 1);
-  const [track] = useClockTracks(clock, [word], speed);
-  const words = useMemo(() => [...new Set([...content.words, word])], [content, word]);
-  const played = () => lipsActions.played(l.id);
-  const [ask, setAsk] = useState(0);
-  // a word picked here, or a "움직임 보기" from the shapes screen, plays from the start (after the clock has the track)
-  useEffect(() => {
-    if (ask + cue > 0) clock.restart();
-  }, [ask, cue, clock]);
-  return (
-    <section className={sub.section} aria-labelledby="viewer-h" id="viewer">
-      <div className={sub.secHead}>
-        <h2 id="viewer-h">말하는 입</h2>
-        <span>소리 없이 입만 움직여요</span>
-      </div>
-      <Chips
-        label="볼 낱말"
-        options={words.map((w) => ({ value: w, label: w }))}
-        value={word}
-        onChange={(w) => {
-          setWord(w);
-          played();
-          setAsk((n) => n + 1);
-        }}
-      />
-      <figure className={css.stage}>
-        <Mover
-          clock={clock}
-          track={track!}
-          label={`‘${word}’를 말하는 입`}
-          onTap={() => {
-            if (!clock.playing) played();
-            clock.toggle();
-          }}
-        />
-        <figcaption className={css.stageCap}>
-          <Spoken clock={clock} track={track!} />
-        </figcaption>
-      </figure>
-      <div className={css.controls}>
-        <PlayButton clock={clock} playing={playing} onPlay={played} />
-        <Segmented label="빠르기" value={speed} options={SPEED_OPTIONS} onChange={setSpeed} />
-      </div>
-    </section>
-  );
-}
-
-/** 화면의 주 버튼 하나: 입만 보고 고르는 연습. 휴대폰은 탭 바 위에 붙는다. */
-function PracticeCta({ l }: { l: LipLesson }) {
-  const n = useMemo(() => buildLipDeck(l.id as LessonId, 1).length, [l.id]);
-  return (
-    <div className={`${sub.ctaBar} ${css.ctaSlot}`}>
-      <Link to={`/practice/lips/${l.id}/practice`} className={sub.cta} viewTransition>
-        <span>입만 보고 골라 보기 <span className="num">{n}</span>문제</span>
-        <CaretRight size={20} weight="bold" aria-hidden />
-      </Link>
-    </div>
-  );
-}
+type Pick = { kind: 'jamo' | 'word'; v: string };
 
 /** 지금까지의 연습을 결과 문장 한 줄로(연습한 적이 있을 때만) */
 function Progress({ p }: { p: LessonProgress | undefined }) {
@@ -308,47 +167,66 @@ function LessonPager({ l }: { l: LipLesson }) {
   const prev = LIP_LESSONS[i - 1];
   const next = LIP_LESSONS[i + 1];
   return (
-    <nav className={sub.pager} aria-label="다른 입모양 수업">
-      {prev && <Link to={`/practice/lips/${prev.id}`} viewTransition><CaretLeft size={16} weight="bold" aria-hidden />{prev.title}</Link>}
-      {next && <Link to={`/practice/lips/${next.id}`} viewTransition>{next.title}<CaretRight size={16} weight="bold" aria-hidden /></Link>}
+    <nav className={css.pager} aria-label="다른 입모양 수업">
+      {prev && <Link to={`/practice/lips/${prev.id}`} viewTransition><CaretLeft size={18} weight="bold" aria-hidden />{prev.title}</Link>}
+      {next && <Link to={`/practice/lips/${next.id}`} data-next viewTransition>{next.title}<CaretRight size={18} weight="bold" aria-hidden /></Link>}
     </nav>
   );
 }
 
 export function Lips() {
   const { lesson: id } = useParams();
-  const calm = useCalm();
   const progress = useLessonProgress();
   const l = LIP_LESSONS.find((x) => x.id === id);
-
-  if (!l) {
-    return (
-      <div className={sub.page}>
-        <div className={sub.inner}>
-          <SubHead back={{ to: '/practice?track=lips', label: '학습' }} title="독화 수업" lead="듣기의 힌트로 쓰는 ‘보는 법’ 6가지예요. 입모양에는 늘 글자를 함께 보여 줘요." />
-          <motion.div className={css.index} {...enter(1, calm)}>
-            <LessonList progress={progress} />
-            <p className={sub.note}>입모양만으로 구별되지 않는 소리도 있어요. 마지막 수업 ‘안 보이는 소리’에서 그 한계를 솔직하게 다뤄요.</p>
-          </motion.div>
-          <p className={sub.footnote}>{FOOTNOTE}</p>
-        </div>
-      </div>
-    );
-  }
+  // 수업 목록은 학습 탭의 독화에 있다(결정 0018): 모르는 수업 주소도 그리로
+  if (!l) return <Navigate to="/practice?track=lips" replace />;
   return <Lesson key={l.id} l={l} progress={progress} />;
 }
 
+/**
+ * 수업 하나(결정 0020): 실시간 3D 얼굴 하나가 주인공이다. 글자 칩을 고르면 얼굴이 그 글자가 가장 잘 보이는 순간에 서고,
+ * 누르면 그 글자의 예를 한 번 말한 뒤 그 순간으로 돌아온다. 낱말 칩을 고르면 같은 얼굴이 그 낱말을 소리 없이 말한다.
+ * PC는 얼굴이 왼쪽에 붙어 다니고, 오른쪽에 설명 한 줄·칩 두 줄·시작 단추(아무 말 입모양과 같은 배치).
+ * 두상 캡처 사진·만화 입 그림은 쓰지 않는다(사장님 2026-12-09).
+ */
 function Lesson({ l, progress }: { l: LipLesson; progress: Record<LessonId, LessonProgress> }) {
   const calm = useCalm();
   const content = LIP_CONTENT[l.id]!;
-  // ?w=낱말 opens the viewer on any short Hangul word and plays it (from the shapes screen, cards and records)
+  // ?w=낱말: 다른 화면(모양 하나씩, 카드, 기록)에서 부른 짧은 한글 낱말을 바로 말한다
   const [params] = useSearchParams();
   const asked = params.get('w');
   const wanted = asked && /^[가-힣]{1,8}$/.test(asked) ? asked : null;
-  const [word, setWord] = useState(wanted ?? content.words[0]!);
+  const [pick, setPick] = useState<Pick>(() => (wanted ? { kind: 'word', v: wanted } : { kind: 'jamo', v: l.jamo[0]! }));
+  // 낱말 줄: 글자 칩과 겹치는 한 글자 예(오·우·유)는 빼고 두 글자 이상 낱말만. 다른 화면에서 부른 낱말은 뒤에 붙인다
+  const words = useMemo(() => {
+    const own = new Set(l.jamo.map((j) => content.still[j]?.word));
+    const base = content.words.filter((w) => !own.has(w));
+    const list = base.length ? base : content.words;
+    return wanted && !list.includes(wanted) ? [...list, wanted] : list;
+  }, [l, content, wanted]);
+
+  const { clock, playing } = useLipClock('viewer');
+  const [speed, setSpeed] = useState<Speed>(calm ? 0.5 : 1);
+  const still = pick.kind === 'jamo' ? content.still[pick.v] : undefined;
+  const said = pick.kind === 'jamo' ? (still?.word ?? pick.v) : pick.v;
+  const [track] = useClockTracks(clock, [said], speed);
+  // 글자를 볼 때: 멈춰 있으면 늘 그 글자의 순간(처음에도, 한 번 말하고 난 뒤에도)
+  const moment = useMemo(() => {
+    if (pick.kind !== 'jamo') return null;
+    const segs = track!.segments;
+    const sym = still?.jamo ?? pick.v;
+    const seg = segs.find((x) => x.sym === sym && x.syl >= 0) ?? segs.find((x) => x.role === 'nucleus');
+    return seg ? momentOf(seg) : track!.duration / 2;
+  }, [track, still, pick]);
+  useLayoutEffect(() => {
+    if (!playing && moment !== null) clock.seek(moment);
+  }, [clock, moment, playing]);
+  // 낱말을 고르면(또는 다른 화면에서 부르면) 처음부터 한 번 말한다(시계가 새 트랙을 받은 뒤)
   const [cue, setCue] = useState(0);
-  const viewer = useRef<HTMLDivElement>(null);
-  // only on arrival: a word asked for from another screen is shown moving right away
+  useEffect(() => {
+    if (cue > 0) clock.restart();
+  }, [cue, clock]);
+  const viewer = useRef<HTMLElement>(null);
   const arrived = useRef(wanted);
   useEffect(() => {
     if (!arrived.current) return;
@@ -357,38 +235,103 @@ function Lesson({ l, progress }: { l: LipLesson; progress: Record<LessonId, Less
     setCue((n) => n + 1);
     lipsActions.played(l.id);
   }, [calm, l.id]);
+
+  const atEnd = pick.kind === 'word' && !playing && clock.t >= clock.duration - 1e-3;
+  const play = () => {
+    if (playing) {
+      clock.pause();
+      return;
+    }
+    lipsActions.played(l.id);
+    if (pick.kind === 'jamo') clock.restart();
+    else clock.play();
+  };
+  const pickJamo = (j: string) => {
+    clock.pause();
+    setPick({ kind: 'jamo', v: j });
+  };
+  const pickWord = (w: string) => {
+    setPick({ kind: 'word', v: w });
+    lipsActions.played(l.id);
+    setCue((n) => n + 1);
+  };
+
+  const focus = pick.kind === 'jamo' ? pick.v : firstJamo(pick.v, l.jamo);
+  const glide = focus ? l.glide?.[focus] : undefined;
+  const kind = l.jamo.every(isVowel) ? '모음' : l.jamo.some(isVowel) ? '글자' : '자음';
+  const deck = useMemo(() => buildLipDeck(l.id as LessonId, 1).length, [l.id]);
+  const pill = `lesson-pick-${l.id}`;
+
   return (
     <div className={sub.page}>
-      <div className={`${sub.inner} ${css.one}`}>
-        <SubHead back={{ to: '/practice?track=lips', label: '독화' }} title={l.title} lead={l.summary} />
-        <div className={`${sub.stack} ${css.col}`}>
-          <motion.div className={css.lookWrap} {...enter(1, calm)}>
-            <Look l={l} />
+      <div className={css.inner}>
+        <SubHead back={{ to: '/practice?track=lips', label: '독화' }} title={l.title} />
+        <div className={css.grid}>
+          <motion.section ref={viewer} id="viewer" className={css.stageCol} aria-labelledby="look-h" {...enter(1, calm)}>
+            <h2 id="look-h" className="visually-hidden">글자마다 입모양</h2>
+            <figure className={css.stage}>
+              <div className={css.mover}>
+                <Mover
+                  clock={clock}
+                  track={track!}
+                  size="fill"
+                  label={pick.kind === 'jamo' ? `‘${pick.v}’ 입모양, 눌러서 ‘${said}’ 말하기` : `‘${said}’를 말하는 입`}
+                  onTap={play}
+                />
+              </div>
+              <figcaption className={css.cap}>
+                {pick.kind === 'jamo' && <b className={css.capJamo}>{pick.v}</b>}
+                <Spoken clock={clock} track={track!} />
+              </figcaption>
+            </figure>
+            <div className={css.controls}>
+              <PlayButton playing={playing} atEnd={atEnd} onClick={play} />
+              <Segmented label="빠르기" value={speed} options={SPEED_OPTIONS} onChange={setSpeed} />
+            </div>
+          </motion.section>
+
+          <motion.div className={css.side} {...enter(2, calm)}>
+            <p className={css.line} aria-live="polite">
+              {focus ? (
+                <>
+                  <b className={css.lineJamo}>{focus}</b>
+                  <span>{glide && <b className={css.glide}>{glide[0]}에서 {glide[1]}로. </b>}{l.notes[focus]}</span>
+                </>
+              ) : (
+                <span>{l.summary}</span>
+              )}
+            </p>
+            <div className={css.picks}>
+              <div className={css.pickRow}>
+                <span className={css.pickTitle} aria-hidden>{kind}</span>
+                <Chips label="볼 글자" big pill={pill} options={l.jamo.map((x) => ({ value: x, label: x }))} value={pick.kind === 'jamo' ? pick.v : null} onChange={pickJamo} />
+              </div>
+              <div className={css.pickRow}>
+                <span className={css.pickTitle} aria-hidden>낱말</span>
+                <Chips label="볼 낱말" pill={pill} options={words.map((w) => ({ value: w, label: w }))} value={pick.kind === 'word' ? pick.v : null} onChange={pickWord} />
+              </div>
+            </div>
             {l.limit && <p className={css.limit}>{l.limit}</p>}
+            <Link to={`/practice/lips/${l.id}/practice`} className={css.go} viewTransition>
+              <span>입만 보고 골라 보기 <span className="num">{deck}</span>문제</span>
+              <CaretRight size={20} weight="bold" aria-hidden />
+            </Link>
             <Progress p={progress[l.id as LessonId]} />
-          </motion.div>
-          <PracticeCta l={l} />
-          <motion.div ref={viewer} className={css.anchor} {...enter(2, calm)}>
-            <Speaker l={l} word={word} setWord={setWord} cue={cue} />
-          </motion.div>
-          <motion.ul className={sub.list} {...enter(3, calm)} aria-label="더 보기">
-            <li>
-              <Link to={`/practice/lips/${l.id}/shapes`} className={sub.row} viewTransition>
-                <span className={css.rowPics} aria-hidden>
-                  {l.jamo.slice(0, 3).map((x) => <MouthPhoto key={x} jamo={x} size="sm" chip={false} className={css.rowPic} />)}
-                </span>
-                <span className={sub.rowText}>
-                  <b>모양 하나씩 보기</b>
-                  <small>가장 잘 보이는 순간의 입과, 비슷한 소리 나란히 비교</small>
-                </span>
-                <CaretRight className={sub.chev} weight="bold" aria-hidden />
-              </Link>
-            </li>
-          </motion.ul>
-          <div className={css.tail}>
+            {/* 더 보기 타일: 이름 한 줄 + 실제 재료(나란히 견줄 짝, 입으로 같으면 =, 다르면 ≠) */}
+            <Link to={`/practice/lips/${l.id}/shapes`} className={css.tile} viewTransition>
+              <span className={css.tilePairs} aria-hidden>
+                {content.pairs.map((p) => (
+                  <span key={`${p.a}${p.b}`}>{p.a}<i>{looksSame(p.a, p.b) ? '=' : '≠'}</i>{p.b}</span>
+                ))}
+              </span>
+              <span className={css.tileName}>
+                모양 하나씩 보기<span className="visually-hidden">, 나란히 비교 {content.pairs.length}쌍</span>
+                <CaretRight size={20} weight="bold" aria-hidden />
+              </span>
+            </Link>
             <LessonPager l={l} />
-            <p className={sub.footnote}>{FOOTNOTE}</p>
-          </div>
+            <p className={css.foot}>{FOOTNOTE}</p>
+          </motion.div>
         </div>
       </div>
     </div>
@@ -417,8 +360,43 @@ export function postureLine(p: MouthParams): string {
 }
 
 /**
- * 한 모양씩: 실시간 3D 얼굴 하나가 고른 글자의 가장 잘 보이는 순간에 서 있고, 아래(넓으면 옆) 글자 줄을 누르면 그 글자로
- * 바뀐다. 줄마다 볼 것 한 줄과 엔진이 잰 자세 한 문장. 작은 입 그림·캡처 사진은 두지 않는다(사장님 2026-12-09).
+ * 글자 하나의 입모양: 실시간 3D 얼굴이 그 글자가 가장 잘 보이는 순간에 멈춰 있다.
+ * 누르면 그 음절을 한 번 말하고 다시 그 순간으로 돌아온다. 캡처 사진은 쓰지 않는다(사장님 2026-12-09).
+ */
+function JamoFace({ l, jamo }: { l: LipLesson; jamo: string }) {
+  const still = LIP_CONTENT[l.id]?.still[jamo];
+  const word = still?.word ?? jamo;
+  const { clock, playing } = useLipClock('look');
+  const [track] = useClockTracks(clock, [word], 1);
+  const moment = useMemo(() => {
+    const segs = track!.segments;
+    const sym = still?.jamo ?? jamo;
+    const seg = segs.find((x) => x.sym === sym && x.syl >= 0) ?? segs.find((x) => x.role === 'nucleus');
+    return seg ? momentOf(seg) : track!.duration / 2;
+  }, [track, still, jamo]);
+  useLayoutEffect(() => {
+    if (!playing) clock.seek(moment);
+  }, [clock, moment, playing]);
+  return (
+    <div className={css.mover}>
+      <Mover
+        clock={clock}
+        track={track!}
+        size="fill"
+        label={`‘${jamo}’ 입모양, 눌러서 ‘${word}’ 말하기`}
+        onTap={() => {
+          if (playing) return;
+          clock.seek(0);
+          clock.play();
+        }}
+      />
+    </div>
+  );
+}
+
+/**
+ * 한 모양씩: 실시간 3D 얼굴 하나가 고른 글자의 가장 잘 보이는 순간에 서 있고(PC는 왼쪽에 붙어 다님), 글자 줄 전체를
+ * 누르면 그 글자로 바뀐다. 줄에는 볼 것 한 줄만, 엔진이 잰 자세 한 문장과 '움직임 보기'는 얼굴 아래 하나만 둔다.
  */
 function Stills({ l }: { l: LipLesson }) {
   const content = LIP_CONTENT[l.id]!;
@@ -430,46 +408,48 @@ function Stills({ l }: { l: LipLesson }) {
     }),
     [l, content],
   );
+  const cur = shapes.find((x) => x.j === sel) ?? shapes[0]!;
   return (
-    <section className={sub.section} aria-labelledby="stills-h">
-      <div className={sub.secHead}>
-        <h2 id="stills-h">한 모양씩</h2>
-        <span>글자를 고르면 얼굴이 그 순간에 서요</span>
-      </div>
-      <div className={css.stillsWrap}>
-      <div className={css.stillsFace}>
-        <JamoFace l={l} jamo={sel} />
-      </div>
-      <ul className={css.stills}>
-        {shapes.map(({ j, word, line }) => {
-          const glide = l.glide?.[j];
-          const on = sel === j;
-          return (
-            <li key={j} className={css.still} data-on={on || undefined} aria-labelledby={`still-${j}`}>
-              <button type="button" className={css.stillPick} aria-pressed={on} aria-label={`‘${j}’ 입모양을 얼굴에 보이기`} onClick={() => setSel(j)}>
-                {j}
-              </button>
-              <div className={css.stillBody}>
-                <h3 id={`still-${j}`} className={css.stillHead}>
-                  <span className={css.ex}>{word}</span>
-                  {glide && <span className={css.glide}>{glide[0]}에서 {glide[1]}로</span>}
-                </h3>
-                <p className={css.stillNote}>{l.notes[j]}</p>
-                <p className={css.stillLine}>{line}</p>
-                <Link to={`/practice/lips/${l.id}?w=${encodeURIComponent(word)}`} className={`${sub.quietBtn} ${css.stillPlay}`} viewTransition>
-                  <Play size={16} weight="fill" aria-hidden />‘{word}’ 움직임 보기
-                </Link>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+    <section className={css.block} aria-labelledby="stills-h">
+      <h2 id="stills-h" className={css.blockTitle}>한 모양씩</h2>
+      <div className={css.grid}>
+        <div className={css.stageCol}>
+          <figure className={css.stage}>
+            <JamoFace l={l} jamo={sel} />
+            <figcaption className={css.capLine} aria-live="polite">
+              <b className={css.capJamo}>{cur.j}</b>
+              <span>{cur.line}</span>
+            </figcaption>
+          </figure>
+        </div>
+        <div className={css.side}>
+          <ul className={css.stills} data-n={shapes.length}>
+            {shapes.map(({ j, word }) => {
+              const glide = l.glide?.[j];
+              const on = sel === j;
+              return (
+                <li key={j}>
+                  <button type="button" className={css.still} aria-pressed={on} aria-label={`‘${j}’ 입모양을 얼굴에 보이기`} onClick={() => setSel(j)}>
+                    <b className={css.stillJamo} aria-hidden>{j}</b>
+                    <span className={css.stillBody} aria-hidden>
+                      <b className={css.stillWord}>{word}{glide && <> · {glide[0]}에서 {glide[1]}로</>}</b>
+                      <span className={css.stillNote}>{l.notes[j]}</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <Link to={`/practice/lips/${l.id}?w=${encodeURIComponent(cur.word)}`} className={css.play} viewTransition>
+            <Play size={20} weight="fill" aria-hidden />‘{cur.word}’ 움직임 보기
+          </Link>
+        </div>
       </div>
     </section>
   );
 }
 
-/** Two mouths on one clock, slowed: what differs, and what does not. */
+/** 두 입이 한 시계로 천천히: 무엇이 다르고 무엇이 같은지 */
 function Compare({ l }: { l: LipLesson }) {
   const pairs = LIP_CONTENT[l.id]!.pairs;
   const same = LIP_CONTENT[l.id]!.same;
@@ -491,48 +471,66 @@ function Compare({ l }: { l: LipLesson }) {
     poster.current = true;
   }, [clock, still, playing]);
   const alike = looksSame(pair.a, pair.b);
-  // 옆모습 그림은 걷었으니(선화 얼굴 없음) 옆모습을 가리키는 문장은 보여 주지 않는다
+  // 옆모습 그림은 걷었으니 옆모습을 가리키는 문장은 보여 주지 않는다
   const note = pair.note.split(/(?<=\.)\s+/).filter((x) => !x.includes('옆모습')).join(' ');
+  const atEnd = !playing && clock.t >= clock.duration - 1e-3;
+  const play = () => {
+    if (playing) {
+      clock.pause();
+      return;
+    }
+    if (poster.current) clock.seek(0);
+    poster.current = false;
+    lipsActions.played(l.id);
+    clock.play();
+  };
   return (
-    <section className={sub.section} aria-labelledby="compare-h">
-      <div className={sub.secHead}>
-        <h2 id="compare-h">나란히 비교</h2>
-        <span>두 입이 같은 때에 말해요</span>
-      </div>
-      <Chips
-        label="비교할 짝"
-        options={pairs.map((p, i) => ({ value: String(i), label: `${p.a}, ${p.b}`, aria: `${p.a}와 ${p.b}` }))}
-        value={String(k)}
-        onChange={(v) => {
-          setK(Number(v));
-          lipsActions.played(l.id);
-          setAsk((n) => n + 1);
-        }}
-      />
-      <div className={css.pair}>
-        {([[ta!, pair.a], [tb!, pair.b]] as const).map(([t, w]) => (
-          <figure key={w} className={css.stage} data-size="md">
-            <Mover clock={clock} track={t} label={`‘${w}’를 말하는 입`} size="md" />
-            <figcaption className={css.stageCap}><Spoken clock={clock} track={t} /></figcaption>
-          </figure>
-        ))}
-      </div>
-      <p className={css.verdict} data-same={alike || undefined}>
-        <b>{alike ? '입으로는 거의 같아요.' : '입으로 달라요.'}</b> {note}
-        {alike && same && <> {same}</>}
-      </p>
-      <div className={css.controls}>
-        <PlayButton
-          clock={clock}
-          playing={playing}
-          onPlay={() => {
-            if (poster.current) clock.seek(0);
-            poster.current = false;
-            lipsActions.played(l.id);
-          }}
-          label="같이 보기"
-        />
-        <Segmented label="빠르기" value={speed} options={SPEED_OPTIONS} onChange={setSpeed} />
+    <section className={css.block} aria-labelledby="compare-h">
+      <h2 id="compare-h" className={css.blockTitle}>나란히 비교</h2>
+      <div className={css.grid}>
+        <div className={css.stageCol}>
+          <div className={css.stage} data-two>
+            {([[ta!, pair.a], [tb!, pair.b]] as const).map(([t, w]) => (
+              <figure key={w} className={css.face}>
+                <div className={css.mover}>
+                  <Mover clock={clock} track={t} label={`‘${w}’를 말하는 입`} size="fill" onTap={play} />
+                </div>
+                <figcaption className={css.cap}><Spoken clock={clock} track={t} /></figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className={css.controls}>
+            <PlayButton playing={playing} atEnd={atEnd} onClick={play} label="같이 보기" />
+            <Segmented label="빠르기" value={speed} options={SPEED_OPTIONS} onChange={setSpeed} />
+          </div>
+        </div>
+        <div className={css.side}>
+          <div className={css.pickRow}>
+            <span className={css.pickTitle} aria-hidden>짝</span>
+            <Chips
+              label="비교할 짝"
+              options={pairs.map((p, i) => ({ value: String(i), label: `${p.a} · ${p.b}`, aria: `${p.a}와 ${p.b}` }))}
+              value={String(k)}
+              onChange={(v) => {
+                setK(Number(v));
+                lipsActions.played(l.id);
+                setAsk((n) => n + 1);
+              }}
+            />
+          </div>
+          <div className={css.verdict} data-same={alike || undefined} aria-live="polite">
+            <span className={css.vs} aria-hidden>{pair.a}<i>{alike ? '=' : '≠'}</i>{pair.b}</span>
+            <span className={css.verdictText}>
+              <b>{alike ? '입으로는 거의 같아요' : '입으로 달라 보여요'}</b>
+              <span>{note}{alike && same && <> {same}</>}</span>
+            </span>
+          </div>
+          <Link to={`/practice/lips/${l.id}/practice`} className={css.go} viewTransition>
+            입만 보고 골라 보기
+            <CaretRight size={20} weight="bold" aria-hidden />
+          </Link>
+          <p className={css.foot}>{FOOTNOTE}</p>
+        </div>
       </div>
     </section>
   );
@@ -545,18 +543,11 @@ export function LipShapes() {
   if (!l) return <Lips />;
   return (
     <div className={sub.page}>
-      <div className={`${sub.inner} ${css.one}`}>
-        <SubHead back={{ to: `/practice/lips/${l.id}`, label: l.title }} title="모양 하나씩 보기" lead="글자마다 가장 잘 보이는 순간의 입과, 비슷한 소리를 나란히 봐요." />
-        <div className={sub.stack}>
+      <div className={css.inner}>
+        <SubHead back={{ to: `/practice/lips/${l.id}`, label: l.title }} title="모양 하나씩 보기" />
+        <div className={css.blocks}>
           <motion.div {...enter(1, calm)}><Stills l={l} /></motion.div>
           <motion.div {...enter(2, calm)}><Compare l={l} /></motion.div>
-          <div className={css.shapesCta}>
-            <Link to={`/practice/lips/${l.id}/practice`} className={sub.cta} viewTransition>
-              입만 보고 골라 보기
-              <CaretRight size={20} weight="bold" aria-hidden />
-            </Link>
-          </div>
-          <p className={sub.footnote}>{FOOTNOTE}</p>
         </div>
       </div>
     </div>
