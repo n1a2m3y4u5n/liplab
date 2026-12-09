@@ -37,6 +37,10 @@ export type Item = {
   stateText: string;
   /** 진도 막대에 넣는지(소리 목록만 보여 주는 단원은 빼고) */
   counts: boolean;
+  /** 학습 탭 '다음 수업' 큰 제목(없으면 title). 장소 이름만으로는 무엇을 하는지 안 보일 때 */
+  lead?: string;
+  /** 시작 단추 말(없으면 '<title> 시작') */
+  go?: string;
 };
 export type Level = { n: number; title: string; what: string; items: Item[]; done: number; doing: number; total: number; soon: boolean };
 export type TrackView = {
@@ -165,14 +169,18 @@ export function speakTrack(opened: Record<string, number>): TrackView {
 /* ── 상황 대화: 장소별 ─────────────────────────────────────────── */
 
 /** 열린 상황 대화 수업 하나(screens/practice/scenes.ts). '해 봤어요'는 들을 말이나 되묻기를 끝까지 했을 때 */
-const talkItem = (opened: Record<string, number>, id: string, title: string, detail: string): Item => {
+const talkItem = (opened: Record<string, number>, id: string, title: string, detail: string, lead: string): Item => {
   const done = !!opened[`talk:${id}`];
-  return { key: `talk:${id}`, title, detail, to: `/practice/situations/${id}`, state: done ? 'done' : 'new', stateText: done ? '해 봤어요' : '처음', counts: true };
+  return {
+    key: `talk:${id}`, title, detail, lead, go: `${title} 대화 시작`, to: `/practice/situations/${id}`,
+    state: done ? 'done' : 'new', stateText: done ? '해 봤어요' : '처음', counts: true,
+  };
 };
 
 export function talkTrack(opened: Record<string, number>): TrackView {
-  const hospital = talkItem(opened, 'hospital', '병원', '접수부터 수납까지 듣게 될 말, 못 들었을 때 되묻기');
-  const bank = talkItem(opened, 'bank', '은행', '번호표부터 금액 확인까지 듣게 될 말, 되묻기');
+  // 학습 탭 큰 제목은 장소만이 아니라 무엇을 하는지까지('병원' 한 낱말 + '병원 시작'은 할 일이 안 보였다, 전문가 3차 채점)
+  const hospital = talkItem(opened, 'hospital', '병원', '접수부터 수납까지 듣게 될 말, 못 들었을 때 되묻기', '병원 접수부터 수납까지');
+  const bank = talkItem(opened, 'bank', '은행', '번호표부터 금액 확인까지 듣게 될 말, 되묻기', '은행 번호표부터 금액 확인까지');
   // 단계 이름은 장소가 아니라 내용으로(인공와우 사용자 검토: '병원'이 한 화면에 네다섯 번 되풀이됐다)
   const levels = [
     level(1, '접수·진료·수납', '가장 자주, 가장 중요하게 듣는 곳부터', [hospital]),

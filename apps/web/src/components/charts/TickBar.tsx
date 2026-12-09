@@ -53,7 +53,7 @@ export function TickScale({ threshold = 0.85 }: { threshold?: number }) {
       <span style={{ left: 0 }}>0</span>
       <span style={{ left: '50%' }} data-mid>50</span>
       <span style={{ left: `${gate}%` }} data-gate>기준 {Math.round(gate)}</span>
-      <span style={{ right: 0 }}>100</span>
+      <span style={{ right: 0 }} data-end>100</span>
     </div>
   );
 }

@@ -84,11 +84,12 @@ function tracksNow(learn: Learn, met: boolean): Record<TrackId, TrackNow> {
     } else {
       out[id] = {
         ...base,
-        title: t.next?.title ?? lv.title,
+        // 학습 탭과 같은 제목·단추 말(상황 대화는 '병원 접수부터 수납까지', '병원 대화 시작')
+        title: t.next?.lead ?? t.next?.title ?? lv.title,
         line: t.next?.detail ?? t.what,
         why: progress,
         to: t.next?.to ?? `/practice?track=${id}`,
-        go: `${t.next?.title ?? t.name} 시작`,
+        go: t.next?.go ?? `${t.next?.title ?? t.name} 시작`,
       };
     }
   }

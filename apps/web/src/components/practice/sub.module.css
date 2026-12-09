@@ -147,7 +147,7 @@ a.row:active { opacity: 0.7; }
 }
 @media (hover: hover) { .go:hover { background: var(--action-hover); } }
 .go:active { transform: scale(0.98); background: var(--action-press); }
-.quiet { margin-top: 12px; font-size: 0.9375rem; font-weight: var(--fw-semibold); line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
+.quiet { margin-top: 12px; font-size: 0.9375rem; font-weight: var(--fw-semibold); line-height: 1.55; color: var(--ink); word-break: keep-all; } /* 고지·합성 음성 표기 한 줄: 연습 화면 고지와 같은 진한 15px(D 3차) */
 .quiet a { color: var(--action-ink); font-weight: var(--fw-bold); }
 /* 테두리 단추(보조) */
 .lineBtn {

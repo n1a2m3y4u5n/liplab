@@ -238,9 +238,11 @@ export function UnitHome({ unit }: { unit: UnitId }) {
                   const ex = examplesOf(unit, s.id);
                   const para = (
                     <>
+                      {/* 줄은 단계 이름 한 줄 + 실제로 듣는 말 칩(결정 0020: 굵은 이름 뒤에 회색 설명을 잇지 않는다).
+                          설명은 위 '다음으로 들을 단계' 판과 읽기 프로그램에만 */}
                       <span className={css.stepPara}>
-                        <h3 className={css.stepName}>{stepName(s)}</h3>{' '}
-                        <span>{s.lead}{ts.length > 0 && <> 주제는 {ts.join(', ')}.</>}</span>
+                        <h3 className={css.stepName}>{stepName(s)}</h3>
+                        <span className="visually-hidden">: {s.lead}{ts.length > 0 && <> 주제는 {ts.join(', ')}.</>}</span>
                       </span>
                       {ex.length > 0 && (
                         <span className={css.examples}>

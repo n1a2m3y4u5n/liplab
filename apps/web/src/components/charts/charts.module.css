@@ -35,6 +35,11 @@
 .tickScaleHead { border-bottom: 1px solid var(--hairline-strong); height: 20px; }
 .tickScaleHead span[data-gate] { transform: translateX(-70%); white-space: nowrap; font-family: var(--font-sans); }
 .tickScaleHead::after { content: ''; position: absolute; left: 85%; bottom: -4px; width: 2px; height: 7px; margin-left: -2px; background: var(--ink); border-radius: 1px; }
+/* 좁은 칸(휴대폰 단원 표): '기준 85'가 '100'·'50'과 겹친다. 칸이 좁으면 0과 기준만 남긴다(전문가 3차 채점) */
+.tickScaleHead { container-type: inline-size; }
+@container (max-width: 240px) {
+  .tickScaleHead span[data-mid], .tickScaleHead span[data-end] { display: none; }
+}
 
 /* trial outcomes */
 .trials { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }

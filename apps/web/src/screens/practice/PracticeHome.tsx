@@ -376,7 +376,7 @@ export function PracticeHome() {
   const pick = (v: TrackId) => setParams({ track: v }, { replace: true, preventScrollReset: true });
   // 시작 단추: 듣기는 오늘 연습(추천 단계의 추천 수업), 나머지는 그 종류의 다음 수업
   const to = id === 'listen' ? n.to : next?.to ?? n.to;
-  const go = id === 'listen' ? n.go : next ? `${next.title} 시작` : n.go;
+  const go = id === 'listen' ? n.go : next ? next.go ?? `${next.title} 시작` : n.go;
   const lead = useRef<HTMLElement>(null);
   const path = useRef<HTMLElement>(null);
   const long = useToolsPlace(id, lead, path);
@@ -397,7 +397,7 @@ export function PracticeHome() {
           </div>
           <h2 id="track-next" className={css.next}>
             <span className="visually-hidden">다음 수업: </span>
-            {id === 'listen' ? n.title : next?.title ?? n.title}
+            {id === 'listen' ? n.title : next?.lead ?? next?.title ?? n.title}
           </h2>
           <Link to={to} className={css.go} viewTransition>
             <span>{go}</span>

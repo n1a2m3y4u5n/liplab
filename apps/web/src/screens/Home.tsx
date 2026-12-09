@@ -14,7 +14,7 @@ const Today = lazy(async () => ({ default: (await import('./today/Today')).Today
 function Waiting() {
   const rec = useRecommend();
   const name = useProfile((p) => p.label);
-  const title = rec.recommended === 'listen' ? rec.plan.step.title : rec.next?.title ?? rec.level.title;
+  const title = rec.recommended === 'listen' ? rec.plan.step.title : rec.next?.lead ?? rec.next?.title ?? rec.level.title;
   return (
     <div className={`${css.page} hub`} aria-busy>
       <div className={css.bar}><Logo height={24} /></div>
