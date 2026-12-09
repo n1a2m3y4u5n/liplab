@@ -47,8 +47,8 @@
 .h1 { margin: 0; font-size: 1.875rem; line-height: 1.28; font-weight: var(--fw-heavy); letter-spacing: -0.045em; word-break: keep-all; }
 @media (min-width: 600px) { .main { padding-top: 40px; } }
 @media (min-width: 1024px) { .h1 { font-size: 2.5rem; letter-spacing: -0.05em; } }
-.lead { margin: 0; font-size: 1.0625rem; color: var(--ink-2); font-weight: var(--fw-semibold); line-height: 1.55; word-break: keep-all; }
-.small { margin: -8px 0 0; font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
+.lead { margin: 0; font-size: 1.0625rem; color: var(--ink); font-weight: var(--fw-semibold); line-height: 1.55; word-break: keep-all; }
+.small { margin: -8px 0 0; font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.55; color: var(--ink); word-break: keep-all; }
 .count { margin: -8px 0 0; font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); text-align: right; }
 
 /* 느낌 고르기: 다섯 줄, 위가 가장 잘 알아들음. 다섯 칸 막대가 앱의 눈금과 같은 모양 */
@@ -107,7 +107,7 @@
 .notes li:last-child { border-bottom: 0; padding-bottom: 0; }
 .notes b { color: var(--ink); font-weight: var(--fw-heavy); margin-right: 4px; }
 
-.notice { margin: 0; color: var(--ink-2); font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.55; word-break: keep-all; }
+.notice { margin: 0; color: var(--ink); font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.55; word-break: keep-all; }
 
 /* 끝: PC는 글 | 그림 두 칸 */
 .doneText { display: grid; gap: 20px; align-content: start; }

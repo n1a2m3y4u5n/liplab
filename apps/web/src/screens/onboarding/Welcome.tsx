@@ -67,7 +67,6 @@ function Specimen() {
           <span className="visually-hidden" role="status" aria-live="polite">{playing ? '재생 중' : ''}</span>
         </div>
       </div>
-      <figcaption className={css.caption}>‘세’의 ㅅ처럼 쉬익 하는 높은 소리는 보라로, 모음처럼 울리는 낮은 소리는 주황으로 보여요.</figcaption>
     </figure>
   );
 }
@@ -141,7 +140,7 @@ function CardPic() {
 const FEATURES = [
   { pic: <ListenPic />, name: '듣기', line: '비슷한 소리를 듣고 골라요', tone: 'sky' },
   { pic: <LipsPic />, name: '독화', line: '소리 없이 말하는 입을 보고 알아들어요', tone: 'lilac' },
-  { pic: <SpeakPic />, name: '말하기', line: '내 목소리 높낮이를 겹쳐 보고 참고 점수를 받아요', tone: 'mint' },
+  { pic: <SpeakPic />, name: '말하기', line: '내 목소리 높낮이를 눈으로 봐요', tone: 'mint' },
   { pic: <CardPic />, name: '대화 카드', line: '상대에게 큰 글자로 바로 보여 줘요', tone: 'peach' },
 ];
 

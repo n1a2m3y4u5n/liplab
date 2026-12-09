@@ -72,7 +72,7 @@ export function RealLife() {
               <motion.section key="s0" className={css.step} {...slide}>
                 <h1 className={css.h1}>어떤 상황을<br />적어 둘까요?</h1>
                 <p className={css.lead}>
-                  <span className="num">{INTERVAL_DAYS}</span>일에 한 번, 앱 밖에서 어땠는지 1분만 적어요. 적을 때마다 기록 그림에 점이 이어져요.
+                  <span className="num">{INTERVAL_DAYS}</span>일에 한 번, 앱 밖에서 어땠는지 1분만 적어요.
                 </p>
                 <PickRows<Situation>
                   name="situation"
@@ -111,7 +111,7 @@ export function RealLife() {
                     </label>
                   ))}
                 </fieldset>
-                <p className={css.small}>정답은 없어요. 그날그날 다를 수 있으니 떠오르는 대로 골라 주세요.</p>
+                <p className={css.small}>정답은 없어요. 떠오르는 대로 골라요.</p>
                 <Button block disabled={!rating} onClick={() => setStep(2)}>{rating ? '이 느낌으로 적기' : '알아들은 정도를 골라 주세요'}</Button>
               </motion.section>
             )}
@@ -140,11 +140,9 @@ export function RealLife() {
                 <div className={css.doneText}>
                   <h1 className={css.h1}>적어 두었어요</h1>
                   <p className={css.lead}>
-                    <span className="num">{INTERVAL_DAYS}</span>일 뒤 홈에서 다시 물어볼게요. 같은 상황으로 적으면 이 그림에 이어서 쌓여요.
+                    <span className="num">{INTERVAL_DAYS}</span>일 뒤 오늘 화면에서 다시 물어볼게요.
                   </p>
-                  <p className={css.notice}>
-                    이 기록으로 앱이 효과를 판단하지 않아요. 연습 점수와 따로, 앱 밖에서 느낀 것을 적어 두는 곳이에요.
-                  </p>
+                  <p className={css.notice}>앱은 이 기록으로 효과를 판단하지 않아요.</p>
                   <ButtonLink to="/" block>홈으로</ButtonLink>
                 </div>
                 <div className={css.doneChart}><Timeline entries={mine} title={label} /></div>

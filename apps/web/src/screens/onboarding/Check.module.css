@@ -88,7 +88,8 @@
 .why b { color: var(--action-ink); font-weight: var(--fw-heavy); }
 @media (min-width: 1024px) { .title { font-size: 2.5rem; letter-spacing: -0.045em; line-height: 1.2; } .why { font-size: 1.125rem; } }
 
-.small { font-size: 1.0625rem; color: var(--ink-2); line-height: 1.55; word-break: keep-all; }
+/* 덧붙이는 한 줄도 잉크색(결정 0020: 회색 설명 금지) */
+.small { font-size: 1.0625rem; font-weight: var(--fw-semibold); color: var(--ink); line-height: 1.55; word-break: keep-all; }
 .callout { font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.55; color: var(--ink); padding: 14px 18px; border-radius: 20px; background: var(--action-tint); word-break: keep-all; }
 .callout b {
   display: inline-block; margin-right: 8px; padding: 0 10px; border-radius: var(--r-full);
