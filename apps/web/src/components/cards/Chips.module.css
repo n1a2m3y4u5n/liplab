@@ -1,0 +1,21 @@
+/* 고르기 알약(결정 0017): 줄바꿈, 44px, 모서리 --r-pill, 고른 것은 단색 보라(그림자 없음) */
+.set { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: var(--s-2); }
+.legend { padding: 0; font-size: var(--t-row); font-weight: var(--fw-bold); letter-spacing: -0.02em; }
+.list { display: flex; flex-wrap: wrap; gap: var(--s-2); min-width: 0; }
+.chip {
+  position: relative; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 var(--s-4); border-radius: var(--r-pill);
+  background: var(--paper-2); color: var(--ink-2); cursor: pointer;
+  font-size: var(--t-sub); font-weight: var(--fw-semibold); letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+}
+.chip:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.chip[data-on] { background: var(--action); color: var(--on-action); }
+.chip[data-off] { opacity: 0.45; cursor: default; }
+@media (hover: hover) { .chip:not([data-on]):not([data-off]):hover { background: var(--paper-3); color: var(--ink); } }
+.count { font-size: var(--t-small); font-weight: var(--fw-medium); color: var(--ink-3); }
+.chip[data-on] .count { color: rgb(255 255 255 / 0.82); }
+
+:global(:root[data-contrast='high']) .chip { box-shadow: inset 0 0 0 2px var(--ink); }
+:global(:root[data-contrast='high']) .chip[data-on] { box-shadow: inset 0 0 0 3px var(--ink); }

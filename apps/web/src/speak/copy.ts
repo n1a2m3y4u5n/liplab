@@ -37,7 +37,7 @@ export const ABSTAIN_HINT: Record<AbstainReason, string> = {
   unsupported_text: '이 문장은 아직 점수를 낼 수 없어요. 다른 문장을 골라 주세요.',
   bad_audio: '녹음 파일을 읽지 못했어요. 다시 녹음해 주세요.',
   busy: '지금 요청이 많아요. 잠시 뒤에 다시 해 보세요.',
-  unavailable: '지금은 참고 점수를 낼 수 없어요. 높낮이·크기 그래프는 그대로 볼 수 있어요.',
+  unavailable: '지금은 참고 점수를 낼 수 없어요. 높낮이와 크기 그래프는 그대로 볼 수 있어요.',
 };
 
 /** Server-side reasons are about the service, not this recording: they don't get ABSTAIN_COPY. */
@@ -45,10 +45,10 @@ export const SERVICE_REASONS: AbstainReason[] = ['busy', 'unavailable'];
 
 export const NOISY_NOTE = '주변 소리가 함께 녹음됐어요. 조용한 곳에서 다시 읽으면 결과가 달라질 수 있어요.';
 export const SIGNED_OUT = '참고 점수는 로그인하면 볼 수 있어요.';
-export const SIGNED_OUT_SUB = '높낮이·크기 그래프는 로그인 없이도 그대로 볼 수 있어요.';
+export const SIGNED_OUT_SUB = '높낮이와 크기 그래프는 로그인 없이도 그대로 볼 수 있어요.';
 export const QUOTA = '오늘 받을 수 있는 참고 점수는 여기까지예요.';
-export const QUOTA_SUB = '높낮이·크기 그래프는 계속 볼 수 있어요. 참고 점수는 내일 다시 받을 수 있어요.';
+export const QUOTA_SUB = '높낮이와 크기 그래프는 계속 볼 수 있어요. 참고 점수는 내일 다시 받을 수 있어요.';
 export const LIMITED = '짧은 시간에 많이 보냈어요. 조금 쉬었다가 다시 읽어 주세요.';
-export const NATIVE_PENDING = '앱에서는 참고 점수를 준비하고 있어요. 높낮이·크기 그래프는 그대로 볼 수 있어요.';
+export const NATIVE_PENDING = '앱에서는 참고 점수를 준비하고 있어요. 높낮이와 크기 그래프는 그대로 볼 수 있어요.';
 export const SCORING = '앱이 문장을 듣고 있어요';
 export const PRIVACY = '녹음은 점수를 낸 뒤 바로 지워요. 서버에도 기기에도 남기지 않아요.';

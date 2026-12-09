@@ -9,14 +9,15 @@
   padding: calc(env(safe-area-inset-top) + var(--s-3)) var(--gutter) var(--s-3);
 }
 .close.close { padding: 0 var(--s-5) 0 var(--s-4); color: var(--ink); }
-.where { display: flex; align-items: center; justify-content: center; gap: var(--s-3); min-width: 0; color: var(--ink-2); font-size: var(--fs-sm); }
+.where { display: flex; align-items: center; justify-content: center; gap: var(--s-3); min-width: 0; color: var(--ink-2); font-size: var(--t-sub); }
+.count { font-size: var(--t-sub); font-weight: var(--fw-bold); color: var(--ink-2); white-space: nowrap; }
 .deck { display: none; font-weight: var(--fw-semibold); white-space: nowrap; }
 /* phones: the counter only; the ruler joins from 600px (and only while it fits) */
 .where :global([role='progressbar']) { display: none; }
 @media (min-width: 600px) { .where:not([data-many]) :global([role='progressbar']) { display: flex; } }
 .wake {
   display: inline-flex; align-items: center; gap: 6px; justify-self: end;
-  font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-3); white-space: nowrap;
+  font-size: var(--t-small); font-weight: var(--fw-semibold); color: var(--ink-3); white-space: nowrap;
 }
 .wake[data-state='on'] { color: var(--ink-2); }
 .wake[data-state='on'] svg { color: var(--ink); }
@@ -25,9 +26,8 @@
 /* stage (v4): one big tinted face, no shadow. The slide is draggable, the rot layer turns 180° for the person across. */
 .stage {
   position: relative; margin: 0 var(--gutter); overflow: hidden;
-  border-radius: 28px; background: var(--paper-2); color: var(--ink);
+  border-radius: var(--r-tile); background: var(--paper-2); color: var(--ink);
 }
-@media (min-width: 1024px) { .stage { border-radius: 36px; } }
 .slide { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; }
 .slide:active { cursor: grabbing; }
 .rot { position: absolute; inset: 0; }
@@ -44,7 +44,7 @@
   text-wrap: balance; word-break: keep-all; overflow-wrap: normal;
 }
 .note {
-  font-size: max(var(--fs-lg), calc(var(--fit, 2rem) * 0.34)); font-weight: var(--fw-medium); line-height: 1.35;
+  font-size: max(var(--t-section), calc(var(--fit, 2rem) * 0.34)); font-weight: var(--fw-medium); line-height: 1.35;
   color: var(--ink-2); letter-spacing: -0.015em; text-wrap: balance;
 }
 
@@ -56,7 +56,7 @@
 }
 .nav {
   width: var(--touch-primary); height: var(--touch-primary); display: grid; place-items: center;
-  border: 0; border-radius: 50%; background: var(--paper-2); color: var(--ink);
+  border: 0; border-radius: var(--r-pill); background: var(--paper-2); color: var(--ink);
   transition: transform var(--dur-press) var(--ease-out), background var(--dur-quick) var(--ease-out);
 }
 .nav:active:not(:disabled) { transform: scale(0.95); }
@@ -64,17 +64,20 @@
 @media (hover: hover) { .nav:hover:not(:disabled) { background: var(--paper-3); } }
 .flip {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
-  min-height: var(--touch-primary); padding: 0 var(--s-4); border: 0; border-radius: var(--r-full);
-  background: var(--action); color: var(--on-action); font-size: var(--fs-lg); font-weight: var(--fw-heavy); letter-spacing: -0.02em;
+  min-height: var(--touch-primary); padding: 0 var(--s-4); border: 0; border-radius: var(--r-pill);
+  background: var(--action); color: var(--on-action); font-size: var(--t-row); font-weight: var(--fw-heavy); letter-spacing: -0.02em;
   transition: background var(--dur-quick) var(--ease-out);
 }
 @media (hover: hover) { .flip:hover { background: var(--action-hover); } }
 .flipIcon { display: inline-grid; }
-.keys, .swipe { grid-column: 1 / -1; margin: 0; text-align: center; font-size: var(--fs-xs); color: var(--ink-3); }
+.keys, .swipe { grid-column: 1 / -1; margin: 0; text-align: center; font-size: var(--t-small); color: var(--ink-3); }
+/* 키보드 안내는 키보드가 있는 넓은 화면에서만. 터치 기기(hover:none)에서는 숨기고 '옆으로 밀어서'만 */
 .keys { display: none; }
-@media (hover: hover) and (pointer: fine) { .keys { display: block; } .swipe { display: none; } }
+@media (hover: hover) and (pointer: fine) and (min-width: 600px) { .keys { display: block; } .swipe { display: none; } }
+@media (hover: hover) and (pointer: fine) and (max-width: 599px) { .swipe { display: none; } }
+@media (hover: none) { .keys { display: none; } }
 .keys kbd {
-  font-family: var(--font-mono); font-size: var(--fs-xs); padding: 1px 6px; margin-right: 3px; border-radius: 5px;
+  font-family: var(--font-sans); font-size: var(--t-small); padding: 1px 7px; margin-right: 3px; border-radius: var(--r-pill);
   color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--hairline-strong);
 }
 
@@ -86,7 +89,7 @@
   min-height: 100dvh; display: grid; align-content: center; justify-items: start; gap: var(--s-3);
   padding: var(--s-8) var(--gutter); max-width: 34rem; margin: 0 auto;
 }
-.missing h1 { font-size: 1.75rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; }
+.missing h1 { font-size: var(--t-page); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
 .missing p { color: var(--ink-2); }
 
 /* 필요한 것만 보기: no keyboard hints, bigger arrows */

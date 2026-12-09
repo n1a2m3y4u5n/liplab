@@ -1,4 +1,4 @@
-.tag { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-2); line-height: 1.2; }
+.tag { display: inline-flex; align-items: center; gap: 5px; font-size: var(--t-small); font-weight: var(--fw-semibold); color: var(--ink-2); line-height: 1.2; }
 .tag svg { flex: none; }
-.hit { background: var(--iris-tint); color: inherit; border-radius: 4px; box-shadow: 0 0 0 2px var(--iris-tint); }
+.hit { background: var(--iris-tint); color: inherit; border-radius: var(--r-pill); box-shadow: 0 0 0 2px var(--iris-tint); }
 :global(:root[data-contrast='high']) .hit { background: transparent; box-shadow: none; text-decoration: underline 3px var(--ink); text-underline-offset: 0.18em; }

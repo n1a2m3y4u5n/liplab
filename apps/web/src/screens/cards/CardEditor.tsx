@@ -51,17 +51,16 @@ function Preview({ text, note, flipped }: { text: string; note: string; flipped:
           </div>
         </div>
       </div>
+      {/* 판단은 문장 한 줄, 그림은 바늘 하나. 글자 크기 숫자(px)는 보이지 않는다(결정 0017-5) */}
       <figcaption className={css.gauge}>
         <span className={css.gaugeHead}>
-          휴대폰에서 글자 크기 <b className="mono">{empty || size === null ? '–' : `${size}px`}</b>
+          {size === null || empty ? '말을 적으면 휴대폰에서 보일 크기를 알려 줘요.' : size >= 56 ? '팔 길이 밖에서도 읽기 쉬운 크기예요.' : size >= 36 ? '가까이에서 읽기 좋은 크기예요.' : '말을 조금 줄이면 더 크게 보여요.'}
         </span>
         <span className={css.ruler} aria-hidden>
           {Array.from({ length: 13 }, (_, i) => 24 + i * 8).map((v) => <i key={v} data-major={v % 32 === 0 || undefined} />)}
           {size !== null && !empty && <b className={css.needle} style={{ left: `${Math.min(100, Math.max(0, ((size - 24) / 96) * 100))}%` }} />}
         </span>
-        <span className={css.gaugeNote}>
-          {size === null || empty ? '말을 적으면 크기를 재 드려요.' : size >= 56 ? '팔 길이 밖에서도 읽기 쉬운 크기예요.' : size >= 36 ? '가까이에서 읽기 좋은 크기예요.' : '말을 조금 줄이면 더 크게 보여요.'}
-        </span>
+        <span className={css.gaugeNote} aria-hidden><span>작게</span><span>크게</span></span>
       </figcaption>
     </figure>
   );

@@ -61,15 +61,15 @@ function Selected({ id, rec, onClose, onPick, reduce }: { id: string; rec: Recor
       <header className={css.selHead}>
         <span className={css.selGlyph} style={{ ['--c' as string]: BAND_VAR[band] }} data-state={state}>{p.label}</span>
         <div className={css.selTitle}>
-          <h2 id={`pd-${id}`}>{p.label} <span>{BAND_LABEL[band]}</span></h2>
-          <p><span className="mono">{p.hz.toLocaleString()} Hz</span> 부근, {STATE_LABEL[state]}{st?.familiarAt ? <>, <span className="mono">{fmtDot(new Date(st.familiarAt))}</span>부터</> : null}</p>
+          <h2 id={`pd-${id}`}>{p.label}</h2>
+          <p>{BAND_LABEL[band]}, {STATE_LABEL[state]}{st?.familiarAt ? <>, <span className="num">{fmtDot(new Date(st.familiarAt))}</span>부터</> : null}</p>
         </div>
         {onClose && <button type="button" className={css.close} onClick={onClose} aria-label="선택 해제"><X size={18} weight="bold" /></button>}
       </header>
 
       <dl className={css.selStats}>
-        <div><dt>최근 정답</dt><dd className="mono">{st ? `${pct(st.est)}%` : '—'}</dd></div>
-        <div><dt>첫 시도</dt><dd className="mono">{st?.n ?? 0}<small>번</small></dd></div>
+        <div><dt>최근 첫 시도 정답</dt><dd className="num">{st ? `${pct(st.est)}%` : '—'}</dd></div>
+        <div><dt>들은 횟수</dt><dd className="num">{st?.n ?? 0}<small>번</small></dd></div>
         <div><dt>목소리</dt><dd><TalkerDots heard={st?.talkers.map((t) => t.voice) ?? []} all={TALKERS} /></dd></div>
       </dl>
 
@@ -93,7 +93,7 @@ function Selected({ id, rec, onClose, onPick, reduce }: { id: string; rec: Recor
                 {checks.map((c) => (
                   <li key={c.text} data-ok={c.ok || undefined}>
                     <span className={css.checkMark} aria-hidden>{c.ok && <Check size={12} weight="bold" />}</span>
-                    {c.text}<span className="mono">{c.now}</span>
+                    {c.text}<span className="num">{c.now}</span>
                     <span className="visually-hidden">{c.ok ? ', 됐어요' : ', 아직'}</span>
                   </li>
                 ))}
@@ -109,7 +109,7 @@ function Selected({ id, rec, onClose, onPick, reduce }: { id: string; rec: Recor
                   <li key={t.voice} className={css.confRow}>
                     <b>{VOICE_LABEL[t.voice]}</b>
                     <span className={css.confBar} aria-hidden><i style={{ width: `${(t.k / t.n) * 100}%` }} /></span>
-                    <span className="mono">{t.k}/{t.n}</span>
+                    <span className="num">{t.k}/{t.n}</span>
                   </li>
                 ))}
               </ul>
@@ -125,7 +125,7 @@ function Selected({ id, rec, onClose, onPick, reduce }: { id: string; rec: Recor
                     <button type="button" onClick={() => c.id && onPick?.(c.id)} className={css.confBtn} disabled={!onPick || !c.id || c.id === id}>
                       <b>{c.jamo}<small>{c.pos}</small></b>
                       <span className={css.confBar} aria-hidden><i style={{ width: `${(c.n / confMax) * 100}%`, background: c.id ? BAND_VAR[bandOf(byId(c.id)!.hz)] : undefined }} /></span>
-                      <span className="mono">{c.n}번</span>
+                      <span className="num">{c.n}번</span>
                     </button>
                   </li>
                 ))}
@@ -165,7 +165,7 @@ function Overview({ rec, onPick, reduce }: { rec: Records; onPick?: (id: string)
                     <small>{c.pos}</small>
                   </span>
                   <span className={css.confBar} aria-hidden><i style={{ width: `${(c.n / max) * 100}%` }} /></span>
-                  <span className="mono">{c.n}</span>
+                  <span className="num">{c.n}번</span>
                 </button>
               </li>
             ))}
@@ -173,14 +173,13 @@ function Overview({ rec, onPick, reduce }: { rec: Records; onPick?: (id: string)
         </>
       ) : (
         <div className={css.overEmpty}>
-          <span className={css.emptyRule} aria-hidden>{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</span>
           <p>{listened
             ? '첫 시도에서 서로 바꿔 들은 짝이 아직 없어요. 헷갈린 짝이 생기면 많이 헷갈린 순서로 여기에 모여요.'
             : '듣기 연습을 마치면 첫 시도에서 서로 바꿔 들은 소리 짝(예: 첫소리 두 개)이 여기에 모여요.'}</p>
           <p>지도의 소리를 누르면 그 소리의 기록을 볼 수 있어요.</p>
         </div>
       )}
-      {top.length > 0 && <p className={css.overNote}>모두 <span className="mono">{rec.confusions.length}</span>쌍. 앞 소리를 뒤 소리로 들은 쪽이 더 많아요.</p>}
+      {top.length > 0 && <p className={css.overNote}>모두 <span className="num">{rec.confusions.length}</span>쌍이에요. 앞 소리를 뒤 소리로 들은 쪽이 더 많아요.</p>}
     </motion.section>
   );
 }

@@ -28,7 +28,7 @@ async function runToEnd(page: Page, answer: (wrong: boolean) => Promise<void>) {
   let n = 0;
   for (; n < 30; n++) {
     // answers open once the clip has started playing (it autoplays; a tap on 소리 듣기 if the browser held it)
-    const play = page.getByRole('button', { name: /소리 듣기|다시 듣기/ });
+    const play = page.getByRole('button', { name: /^(소리 듣기|다시 듣기)$/ });
     await expect(play).toBeEnabled({ timeout: 15_000 });
     if ((await play.textContent())?.includes('소리 듣기')) await play.click();
     await answer(n === 0);
@@ -79,8 +79,9 @@ test('L4 낱말: the unit page, a full practice with a miss and its retest, the 
   await expect(page.getByText('여기서 시작해요')).toBeVisible();
   await page.getByRole('link', { name: '1음절 연습 시작' }).click();
   await expect(page).toHaveURL(/\/practice\/listen\/L4\/practice\?step=w1$/);
-  await expect(page.getByRole('heading', { level: 1, name: /낱말/ })).toBeVisible();
-  await page.getByRole('button', { name: '시작하기' }).click();
+  // no intro: the first item is there at once, the step named in the header's settings
+  await expect(page.getByRole('heading', { level: 1, name: '들린 낱말을 골라 주세요' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '시작하기' })).toHaveCount(0);
 
   const answers = await runToEnd(page, async (wrong) => {
     const pick = wrong ? page.locator('button[data-state="idle"]:not([data-testanswer])').first() : page.locator('button[data-testanswer="1"]');
@@ -101,7 +102,7 @@ test('L4 낱말: the unit page, a full practice with a miss and its retest, the 
   const sessions = await savedSessions(page);
   expect(sessions).toHaveLength(1);
   expect(sessions[0]!.unit).toBe('l4:w1');
-  expect(sessions[0]!.title).toBe('낱말 · 1음절');
+  expect(sessions[0]!.title).toBe('낱말, 1음절');
   expect(sessions[0]!.trials).toHaveLength(13);
   checkTrials(sessions[0]!.trials);
   expect(asked.length).toBeGreaterThan(0);
@@ -116,7 +117,6 @@ test('L5 구·문장: sentences scored by keyword, the said sentence shown with 
   await seed(page);
   await stubClips(page);
   await page.goto('/practice/listen/L5/practice?step=sentence');
-  await page.getByRole('button', { name: '시작하기' }).click();
 
   const answers = await runToEnd(page, async (wrong) => {
     const pick = wrong ? page.locator('ol button[data-state="idle"]:not([data-testanswer])').first() : page.locator('button[data-testanswer="1"]');
@@ -145,8 +145,11 @@ test('L5 질문에 답하기: questions take a reply', async ({ page }) => {
   await seed(page);
   await stubClips(page);
   await page.goto('/practice/listen/L5/practice?step=question');
-  await expect(page.getByText('질문을 듣고 알맞은 대답을 골라요.')).toBeVisible();
-  await page.getByRole('button', { name: '시작하기' }).click();
+  // what the step asks is in the settings sheet (the practice itself starts at once)
+  await page.getByRole('button', { name: '연습 설정' }).click();
+  await expect(page.getByRole('dialog', { name: '연습 설정' }).getByText('질문을 듣고 알맞은 대답을 골라요.')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: '연습 설정' })).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 1, name: '질문을 듣고 알맞은 대답을 골라 주세요' })).toBeVisible();
   await expect(page.locator('button[data-testanswer="1"]')).toBeEnabled({ timeout: 15_000 });
   await page.locator('button[data-testanswer="1"]').click();
@@ -158,7 +161,6 @@ test('L7 숫자: choose among close numbers, then type one on the keypad, scored
   await seed(page);
   await stubClips(page);
   await page.goto('/practice/listen/L7/practice?step=time');
-  await page.getByRole('button', { name: '시작하기' }).click();
 
   const answers = await runToEnd(page, async (wrong) => {
     if (!wrong) return page.locator('button[data-testanswer="1"]').click();
@@ -179,8 +181,11 @@ test('L7 숫자: choose among close numbers, then type one on the keypad, scored
 
   // the keypad: price step, type a number, see it scored, leave (what was answered is kept)
   await page.goto('/practice/listen/L7/practice?step=price&mode=type');
-  await expect(page.getByRole('radio', { name: /숫자판으로 누르기/ })).toBeChecked();
-  await page.getByRole('button', { name: '시작하기' }).click();
+  await expect(page.getByText('숫자판으로 답해요')).toBeVisible();
+  await page.getByRole('button', { name: '연습 설정' }).click();
+  await expect(page.getByRole('dialog', { name: '연습 설정' }).getByRole('radio', { name: /숫자판으로 누르기/ })).toBeChecked();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: '연습 설정' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: '1', exact: true })).toBeEnabled({ timeout: 15_000 });
   await page.getByRole('button', { name: '1', exact: true }).click();
   await page.getByRole('button', { name: '7', exact: true }).click();
@@ -209,7 +214,6 @@ test('L0 생활 소리: 있음·없음 end to end, made on the device, the shape
   await page.goto('/practice/listen/L0');
   await expect(page.getByText('여기서 시작해요')).toBeVisible();
   await page.getByRole('link', { name: '있음·없음 연습 시작' }).click();
-  await page.getByRole('button', { name: '시작하기' }).click();
   await expect(page.getByText('기계로 만든 소리', { exact: true })).toBeVisible();
   await expect(page.getByRole('img', { name: '소리 모양은 답한 뒤에 보여 줘요' })).toBeVisible();
 
@@ -231,7 +235,6 @@ test('L0 생활 소리: 있음·없음 end to end, made on the device, the shape
 
   // 무슨 소리: a miss puts the two sounds side by side
   await page.goto('/practice/listen/L0/practice?step=identify');
-  await page.getByRole('button', { name: '시작하기' }).click();
   await expect(rightPick(page)).toBeEnabled({ timeout: 15_000 });
   await wrongPick(page).click();
   await expect(page.getByText('들려준 소리')).toBeVisible();
@@ -246,7 +249,6 @@ test('L1 말소리의 모양: 음절 수 end to end, then 높낮이 and Ling-6 f
   await seed(page);
   await stubClips(page);
   await page.goto('/practice/listen/L1/practice?step=syllables');
-  await page.getByRole('button', { name: '시작하기' }).click();
   await expect(page.getByRole('heading', { level: 1, name: '몇 음절이었나요?' })).toBeVisible();
   const answers = await runToEnd(page, async (wrong) => {
     await (wrong ? wrongPick(page) : rightPick(page)).click();
@@ -262,7 +264,6 @@ test('L1 말소리의 모양: 음절 수 end to end, then 높낮이 and Ling-6 f
 
   // 높낮이: the same words as a question and as an answer, both pitch lines, heard in turn
   await page.goto('/practice/listen/L1/practice?step=pitch');
-  await page.getByRole('button', { name: '시작하기' }).click();
   await expect(rightPick(page)).toBeEnabled({ timeout: 15_000 });
   await wrongPick(page).click();
   await expect(page.getByText(/같은 말, (질문|대답)/)).toBeVisible();
@@ -272,7 +273,6 @@ test('L1 말소리의 모양: 음절 수 end to end, then 높낮이 and Ling-6 f
 
   // Ling-6: where the sound sits from low to high
   await page.goto('/practice/listen/L1/practice?step=ling');
-  await page.getByRole('button', { name: '시작하기' }).click();
   await expect(rightPick(page)).toBeEnabled({ timeout: 15_000 });
   await rightPick(page).click();
   await expect(page.locator('[aria-live="polite"][data-tone="correct"]')).toBeVisible();
@@ -287,8 +287,11 @@ test('L6 실생활: 소음 end to end with the level moving, then 전화 and 안
   await page.goto('/practice/listen/L6');
   await expect(page.getByText('여기서 시작해요')).toBeVisible();
   await page.getByRole('link', { name: '소음 연습 시작' }).click();
-  await expect(page.getByText(/말소리가 소음보다 10 dB 큰 데서 시작해요/)).toBeVisible();
-  await page.getByRole('button', { name: '시작하기' }).click();
+  // where the noise starts is said in the settings sheet; the practice is already running
+  await page.getByRole('button', { name: '연습 설정' }).click();
+  await expect(page.getByRole('dialog', { name: '연습 설정' }).getByText(/말소리가 소음보다 10 dB 큰 데서 시작해요/)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: '연습 설정' })).toHaveCount(0);
   await expect(page.getByText(/기계 생성 음성, .+, 소음 \+10 dB/)).toBeVisible({ timeout: 15_000 });
 
   const answers = await runToEnd(page, async (wrong) => {
@@ -312,7 +315,6 @@ test('L6 실생활: 소음 end to end with the level moving, then 전화 and 안
 
   for (const [step, tag, clean] of [['phone', '전화 음질', '전화 없이 듣기'], ['pa', '안내 방송', '울림 없이 듣기']] as const) {
     await page.goto(`/practice/listen/L6/practice?step=${step}`);
-    await page.getByRole('button', { name: '시작하기' }).click();
     await expect(page.getByText(new RegExp(`기계 생성 음성, .+, ${tag}`))).toBeVisible({ timeout: 15_000 });
     await expect(rightPick(page)).toBeEnabled({ timeout: 15_000 });
     await page.locator('ol button[data-state="idle"]:not([data-testanswer])').first().click();

@@ -1,11 +1,11 @@
 /* 듣기 단원의 소리 무대(v4, Session.module.css와 같은 결): 큰 둥근 재생 버튼 하나가 주인공, 그 아래 소리 모양,
-   빠르기, 음성 표시. 휴대폰은 흰 바탕 그대로, PC는 옅은 바닥 위에. 마스코트 없음. */
+   빠르기, 음성 표시. 휴대폰은 흰 바탕 그대로, PC는 옅은 바닥 위에. 글자 --t-*, 모서리 --r-*, 그림자 없음(결정 0017). */
 .pad {
   position: relative; display: grid; gap: var(--s-4); justify-items: center; min-width: 0;
   padding: var(--s-4) 0 var(--s-2);
 }
 @media (min-width: 900px) {
-  .pad { gap: var(--s-5); padding: 44px 32px 36px; border-radius: 40px; background: var(--paper-2); }
+  .pad { gap: var(--s-5); padding: 44px 32px 36px; border-radius: var(--r-tile); background: var(--paper-2); }
 }
 
 /* a whole sentence has no single frequency: its shape is drawn in ink, the marked stretch in a darker ink */
@@ -15,45 +15,44 @@
 .play {
   width: 132px; height: 132px; border: 0; border-radius: 50%; display: grid; place-items: center;
   background: var(--action); color: var(--on-action);
-  box-shadow: 0 0 0 12px var(--action-tint), 0 18px 34px -12px color-mix(in oklab, var(--action) 80%, transparent);
+  box-shadow: 0 0 0 12px var(--action-tint);
   transition: box-shadow var(--dur-move) var(--ease-out), background var(--dur-quick) var(--ease-out);
 }
 .play svg { margin-left: 4px; }
-.pad[data-playing] .play { box-shadow: 0 0 0 20px var(--action-tint), 0 18px 34px -12px color-mix(in oklab, var(--action) 80%, transparent); }
+.pad[data-playing] .play { box-shadow: 0 0 0 20px var(--action-tint); }
 .play:disabled { background: var(--paper-2); color: var(--ink-3); cursor: progress; box-shadow: 0 0 0 12px var(--paper-2); }
 @media (hover: hover) { .play:not(:disabled):hover { background: var(--action-hover); } }
 @media (min-width: 900px) {
-  .play { width: 168px; height: 168px; box-shadow: 0 0 0 16px var(--action-tint), 0 24px 40px -14px color-mix(in oklab, var(--action) 85%, transparent); }
-  .pad[data-playing] .play { box-shadow: 0 0 0 24px var(--action-tint), 0 24px 40px -14px color-mix(in oklab, var(--action) 85%, transparent); }
+  .play { width: 168px; height: 168px; box-shadow: 0 0 0 16px var(--action-tint); }
+  .pad[data-playing] .play { box-shadow: 0 0 0 24px var(--action-tint); }
   .play svg { width: 60px; height: 60px; }
 }
-.playCap { margin-top: 10px; font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--ink-2); }
+.playCap { margin-top: 10px; font-size: var(--t-sub); font-weight: var(--fw-bold); color: var(--ink-2); }
 
 .waveWrap { width: 100%; max-width: 440px; }
 
-.rate { display: inline-flex; padding: 4px; border-radius: var(--r-full); background: var(--paper-2); }
+.rate { display: inline-flex; padding: 4px; border-radius: var(--r-pill); background: var(--paper-2); }
 @media (min-width: 900px) { .rate { background: var(--paper-3); } }
 .rate button {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 0 var(--s-4); white-space: nowrap;
-  border: 0; border-radius: var(--r-full); background: transparent; font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--ink-3);
+  border: 0; border-radius: var(--r-pill); background: transparent; font-size: var(--t-sub); font-weight: var(--fw-bold); color: var(--ink-3);
   transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
 }
-.rate button small { font-size: var(--fs-xs); color: inherit; opacity: 0.75; }
-@media (max-width: 479px) { .rate button { padding: 0 12px; } .rate button small { display: none; } }
+@media (max-width: 479px) { .rate button { padding: 0 12px; } }
 .rate button[aria-checked='true'] { background: var(--surface); color: var(--action-ink); }
 
 /* L6 소음: five steps, the filled ones are how loud the noise is now */
-.noise { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--ink-2); }
+.noise { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; font-size: var(--t-sub); font-weight: var(--fw-bold); color: var(--ink-2); }
 .noiseDots { display: inline-flex; gap: 4px; }
 .noiseDots i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink-3); }
 .noiseDots i[data-on] { background: var(--action); box-shadow: none; }
 
-.voice { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-3); text-align: center; }
+.voice { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; font-size: var(--t-small); font-weight: var(--fw-semibold); color: var(--ink-3); text-align: center; }
 
 .honest {
   display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--s-3); align-items: start; justify-self: stretch;
-  padding: 16px 18px; border-radius: 20px; background: var(--paper-2);
-  font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.55;
+  padding: 16px 18px; border-radius: var(--r-control); background: var(--paper-2);
+  font-size: var(--t-sub); color: var(--ink-2); line-height: 1.55;
 }
 @media (min-width: 900px) { .honest { background: var(--paper); } }
 .honest b { color: var(--ink); font-weight: var(--fw-bold); }

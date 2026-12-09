@@ -115,7 +115,9 @@ export function ShowMode() {
         <Button variant="quiet" onClick={close} icon={<X size={24} weight="bold" aria-hidden />} className={css.close}>닫기</Button>
         <div className={css.where} data-many={list.length > 24 || undefined}>
           <span className={css.deck}>{DECK_LABEL(inDeck >= 0 ? deckKey : 'all')}</span>
-          {!free && <ProgressTicks total={list.length} index={index} unit="장" label={`${DECK_LABEL(inDeck >= 0 ? deckKey : 'all')}에서 보는 카드`} fit="compact" isDone={() => false} keys={list.map((c) => c.id)} />}
+          {!free && <ProgressTicks total={list.length} index={index} unit="장" label={`${DECK_LABEL(inDeck >= 0 ? deckKey : 'all')}에서 보는 카드`} fit="compact" isDone={() => false} keys={list.map((c) => c.id)} counter={false} />}
+          {/* '1/4': 0을 채우지 않는다(점검 '01/04') */}
+          {!free && <span className={`${css.count} num`} aria-hidden>{index + 1}/{list.length}</span>}
         </div>
         <span className={css.wake} data-state={wake} title={wake === 'unsupported' ? '이 브라우저는 화면 꺼짐 방지를 지원하지 않아요' : undefined}>
           <Sun size={18} weight={wake === 'on' ? 'fill' : 'regular'} aria-hidden />

@@ -3,8 +3,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 
+// 대화 탭의 장소 준비와 자리 고르기(결정 0017-7: 한 기능은 이름 하나, 길 하나).
 // 자리 고르기 with a fake microphone playing steady band noise: two seats measure the same, so the screen must say
-// so (and never show an absolute dB); then a ten-second note lands in 내 귀 노트.
+// so first in one sentence, keep the numbers behind '숫자로 보기', and never show an absolute dB.
+// 장소 준비: every place tile opens its own preparation without leaving the 대화 tab; 병원 leads on to 상황 연습;
+// a ten-second note after the visit lands in 내 귀 노트.
 function noiseWav(): string {
   const sr = 16_000, n = sr * 8;
   let seed = 7;
@@ -32,25 +35,80 @@ test.use({
   launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${wav}`] },
 });
 
-test('자리 고르기: tips per place, two seats compared relatively, a note saved', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('liplab.profile.v1', JSON.stringify({ onboarded: true, minutes: 10, band: 3, goals: [], audiogram: null })));
+const onboarded = () => localStorage.setItem('liplab.profile.v1', JSON.stringify({ onboarded: true, minutes: 10, band: 3, goals: [], audiogram: null }));
+
+test('자리 고르기: its own screen from the 대화 tool tile, the answer first, numbers only on request', async ({ page }) => {
+  await page.addInitScript(onboarded);
   await page.goto('/cards');
   await page.getByRole('link', { name: /자리 고르기/ }).first().click();
+  await expect(page).toHaveURL(/\/cards\/seat$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('자리 고르기');
-  await page.getByRole('radio', { name: '회의·수업' }).click();
-  await expect(page.getByText('안건이나 자료를 미리 받아요')).toBeVisible();
-  await expect(page).toHaveURL(/at=meeting/);
 
-  await page.getByRole('button', { name: '자리 1 재기' }).click();
-  await expect(page.getByRole('button', { name: '자리 2 재기' })).toBeVisible({ timeout: 10_000 });
+  // a seat can carry its name, so the answer says where
+  await page.getByText('안쪽', { exact: true }).click();
+  await page.getByRole('button', { name: '안쪽 자리 재기' }).click();
+  await expect(page.getByText('안쪽 자리를 쟀어요')).toBeVisible({ timeout: 10_000 });
   await page.getByRole('button', { name: '자리 2 재기' }).click();
   await expect(page.getByRole('button', { name: '자리 3 재기' })).toBeVisible({ timeout: 10_000 });
   await expect(page.getByText('자리끼리 소음이 거의 같아요.')).toBeVisible();
-  await expect(page.getByText(/-?\d+(\.\d+)? ?dB(?!.*낮아요)/).filter({ hasNotText: '+' })).toHaveCount(0); // no absolute level anywhere
 
+  // relative numbers wait behind '숫자로 보기'; an absolute level never appears
+  const relative = page.getByText(/\+\d+ dB/).first();
+  await expect(relative).toBeHidden();
+  await page.getByText('숫자로 보기').click();
+  await expect(relative).toBeVisible();
+  await expect(page.getByText(/-?\d+(\.\d+)? ?dB(?!.*낮아요)/).filter({ hasNotText: '+' })).toHaveCount(0);
+});
+
+test('장소 준비: each place tile opens its own preparation in the 대화 tab; 병원 leads to 상황 연습; a note is saved', async ({ page }) => {
+  await page.addInitScript(onboarded);
+  const activeTab = page.locator('a[aria-current="page"]:visible').first();
+  const prep = page.getByRole('region', { name: '가기 전에 준비' });
+
+  await page.goto('/cards');
+  await prep.getByRole('link', { name: /은행/ }).click();
+  await expect(page).toHaveURL(/\/cards\/place\?at=bank/);
+  await expect(page.locator('h1')).toHaveText('은행');
+  await expect(activeTab).toHaveText(/대화/);
+  await expect(page.getByText('금액과 날짜는 화면이나 종이로 확인해요')).toBeVisible();
+
+  await page.goto('/cards');
+  await prep.getByRole('link', { name: /관공서/ }).click();
+  await expect(page.locator('h1')).toHaveText('관공서');
+  await expect(page.getByText('적어야 할 곳은 손가락으로 짚어 달라고 해요')).toBeVisible();
+  await expect(page.getByText('금액과 날짜는 화면이나 종이로 확인해요')).toHaveCount(0); // 은행과 다른 준비
+
+  await page.goto('/cards');
+  await prep.getByRole('link', { name: /병원/ }).click();
+  await expect(page).toHaveURL(/\/cards\/place\?at=hospital/);
+  await expect(page.locator('h1')).toHaveText('병원');
+  await expect(activeTab).toHaveText(/대화/); // the tab no longer jumps to 연습
+  await page.getByRole('link', { name: /병원에서 듣게 될 말 연습/ }).click();
+  await expect(page).toHaveURL(/\/practice\/situations\/hospital$/);
+  await expect(page.getByRole('link', { name: '상황 연습' })).toBeVisible();
+
+  // the places without a tile stay one tap away; a note after the visit lands in 내 귀 노트
+  await page.goto('/cards/place?at=hospital');
+  await page.getByRole('link', { name: '회의·수업' }).click();
+  await expect(page).toHaveURL(/at=meeting/);
+  await expect(page.getByText('안건이나 자료를 미리 받아요')).toBeVisible();
   await page.getByRole('radio', { name: /^2/ }).click();
   await page.getByRole('button', { name: '노트에 남기기' }).click();
   await expect(page.getByText('내 귀 노트에 남겼어요.')).toBeVisible();
   await page.getByRole('link', { name: '노트 보기' }).click();
   await expect(page.getByText('회의·수업').first()).toBeVisible();
+});
+
+test('상황 연습: one name, the open pack previewed with a real line, the rest in one line', async ({ page }) => {
+  await page.addInitScript(onboarded);
+  await page.goto('/practice/situations');
+  await expect(page.locator('h1')).toHaveText('상황 연습');
+  await expect(page.getByText('성함', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(/곧 열려요/)).toBeVisible();
+  await expect(page.getByText('준비 중', { exact: true })).toHaveCount(0);
+  await page.getByRole('link', { name: /병원/ }).click();
+  await expect(page.locator('h1')).toHaveText('병원');
+  // the job starts on the first screen: what you will hear, then how to ask again
+  const first = await page.getByRole('heading', { level: 2 }).first().textContent();
+  expect(first).toBe('자주 듣는 말');
 });

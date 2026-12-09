@@ -31,8 +31,9 @@ test('lips: learners get the 2D mouth only, even from an old 3D link or a rememb
   await expect(page.getByText(/3D/)).toHaveCount(0);
   await expect(viewer.locator('canvas')).toHaveCount(0);
 
-  // the 2D mouth is there and speaks
-  await expect(viewer.getByText('옆모습')).toBeVisible();
+  // the 2D mouth (lips only, no line-drawn face) is there and speaks
+  await expect(viewer.getByRole('img', { name: /말하는 입/ })).toBeVisible();
+  await expect(viewer.getByText('옆모습')).toHaveCount(0);
   await viewer.getByRole('button', { name: '보기', exact: true }).click();
   await expect(viewer.getByRole('button', { name: '다시 보기', exact: true })).toBeVisible({ timeout: 15_000 });
   await expect(viewer.locator('canvas')).toHaveCount(0);

@@ -16,10 +16,10 @@ import { loadClip, soundReady, VOICE_NAME, type Clip } from '../../components/li
 import { trackFor } from '../../components/lips/tracks';
 import { Button, ButtonLink } from '../../components/ui/Button';
 import { ChoiceList } from '../../components/ui/ChoiceList';
+import { GearButton, SettingsSheet, SheetField, SheetRules } from '../../components/session/SettingsSheet';
 import { ProgressTicks } from '../../components/ui/ProgressTicks';
 import { Segmented } from '../../components/ui/Segmented';
 import { EASE_OUT, enter, useCalm } from '../../components/ui/useCalm';
-import { MouthPhoto } from '../../components/practice/MouthPhoto';
 import css from './LipsPractice.module.css';
 
 type Mode = 'visual' | 'av';
@@ -70,7 +70,9 @@ function Practice({ l }: { l: LipLesson }) {
   const calm = useCalm();
   const id = l.id as LessonId;
   const [params] = useSearchParams();
-  const [phase, setPhase] = useState<'intro' | 'item' | 'done'>('intro');
+  // 들어오자마자 기본값(입모양만, 보통 빠르기)으로 시작한다. 바꿀 것은 머리의 톱니(연습 설정)에서 (critique 2026-12-09)
+  const [phase, setPhase] = useState<'item' | 'done'>('item');
+  const [sheet, setSheet] = useState(false);
   const [mode, setMode] = useState<Mode>('visual');
   const [speed, setSpeed] = useState<Speed>(params.get('speed') === '0.5' || calm ? 0.5 : 1);
   const [sound, setSound] = useState<boolean | null>(null);
@@ -96,7 +98,7 @@ function Practice({ l }: { l: LipLesson }) {
       const out: SessionLog = {
         id: `l${startedAt.toString(36)}`,
         unit: `lips:${id}`,
-        title: `입모양 · ${l.title}`,
+        title: `입모양 연습, ${l.title}`,
         focus: l.jamo.join('·'),
         startedAt,
         endedAt: end,
@@ -145,79 +147,50 @@ function Practice({ l }: { l: LipLesson }) {
     </Link>
   );
 
-  if (phase === 'intro') {
-    return (
-      <div className={css.page}>
-        <header className={css.top}>{close}</header>
-        <motion.main className={css.intro} {...enter(0, calm)}>
-          <span className={css.code}>입모양 연습</span>
-          <h1 className={css.h1}>{l.title} <span className={css.h1Jamo}><span className="visually-hidden">, 글자 </span>{l.jamo.join(' ')}</span></h1>
-          <p className={css.lead}>입모양을 보고 맞는 글자를 골라요. {deck.length}문제예요.</p>
-          {/* what this practice is about, shown: the mouths of this lesson's sounds */}
-          <div className={css.preview} aria-hidden>
-            {l.jamo.slice(0, 4).map((j) => <MouthPhoto key={j} jamo={j} size="sm" />)}
-          </div>
-          <ul className={css.rules} aria-label="연습이 이렇게 돌아가요">
-            <li><Check size={18} weight="bold" aria-hidden />쉬운 짝부터, 뒤로 갈수록 이 수업의 짝이 나와요.</li>
-            <li><Check size={18} weight="bold" aria-hidden />입으로 같은 짝은 점수에 넣지 않고, 왜 같은지 보여 줘요.</li>
-            <li><Check size={18} weight="bold" aria-hidden />틀리면 두 입을 천천히 나란히 보고, 조금 뒤 다시 나와요.</li>
-          </ul>
-          <div className={css.settings}>
-            <div className={css.field}>
-              <span className={css.fieldLabel} id="speed-l">빠르기</span>
-              <Segmented label="빠르기" value={speed} options={SPEEDS} onChange={setSpeed} size="lg" />
-            </div>
-            {sound ? (
-              <ChoiceList<Mode>
-                name="lips-mode"
-                legend="보는 방법"
-                showLegend
-                look="lines"
-                value={mode}
-                onChange={setMode}
-                choices={[
-                  { value: 'visual', label: '입모양만', hint: '소리 없이 입만 보고 골라요. ‘익숙해요’는 이 방법으로만 세요.' },
-                  { value: 'av', label: '소리와 입모양', hint: '기계 생성 음성과 함께 봐요. 보통 빠르기에서만 소리가 나요.' },
-                ]}
-              />
-            ) : (
-              <p className={css.honest}>
-                <Eye size={20} aria-hidden />
-                <span><b>입모양만으로 연습해요.</b> 소리와 함께 보기는 녹음이 준비되면 열려요.</span>
-              </p>
-            )}
-          </div>
-          <Button
-            variant="primary"
-            size="lg"
-            className={css.start}
-            icon={<ArrowRight size={20} weight="bold" aria-hidden />}
-            onClick={() => {
-              if (mode === 'av') void unlock();
-              setPhase('item');
-            }}
-          >
-            시작하기
-          </Button>
-        </motion.main>
-      </div>
-    );
-  }
-
   if (phase === 'done') return <Done l={l} log={log} mode={mode} close={close} />;
 
   const item = deck[index]!;
   return (
     <div className={css.page}>
-      <header className={css.top}>
+      <header className={css.top} data-run>
         {close}
-        <ProgressTicks total={deck.length} index={index} label="입모양 연습 진행" keys={deck.map((d) => d.key)} marked={(i) => !!deck[i]?.retest} />
+        <ProgressTicks total={deck.length} index={index} label="입모양 연습 진행" keys={deck.map((d) => d.key)} marked={(i) => !!deck[i]?.retest} addedText={(n) => `틀린 문제 ${n}개가 조금 뒤에 다시 나와요`} addedPill={false} />
+        <GearButton open={sheet} onOpen={() => setSheet(true)} />
       </header>
+      <SettingsSheet open={sheet} onClose={() => setSheet(false)}>
+        {sound ? (
+          <ChoiceList<Mode>
+            name="lips-mode"
+            legend="보는 방법"
+            showLegend
+            look="lines"
+            value={mode}
+            onChange={(m) => {
+              if (m === 'av') void unlock(); // a tap: the browser lets the voice play from here on
+              setMode(m);
+            }}
+            choices={[
+              { value: 'visual', label: '입모양만', hint: '소리 없이 입만 보고 골라요. ‘익숙해요’는 이 방법으로만 세요.' },
+              { value: 'av', label: '소리와 입모양', hint: '기계 생성 음성과 함께 봐요. 보통 빠르기에서만 소리가 나요.' },
+            ]}
+          />
+        ) : (
+          <SheetField label="보는 방법" note="소리와 함께 보기는 녹음이 준비되면 열려요.">
+            <p className={css.sheetValue}><Eye size={20} aria-hidden /> 입모양만</p>
+          </SheetField>
+        )}
+        <SheetRules rules={[
+          `${deck.length}문제예요. 쉬운 짝부터, 뒤로 갈수록 이 수업의 짝이 나와요.`,
+          '입으로 같은 짝은 점수에 넣지 않고, 왜 같은지 보여 줘요.',
+          '틀리면 두 입을 천천히 나란히 보고, 조금 뒤 다시 나와요.',
+        ]} />
+      </SettingsSheet>
       <Item
-        key={item.key}
+        key={`${item.key}-${mode}`}
         l={l}
         item={item}
         mode={mode}
+        sound={sound}
         speed={speed}
         setSpeed={setSpeed}
         answered={answered}
@@ -231,9 +204,9 @@ function Practice({ l }: { l: LipLesson }) {
 
 /** One item: watch (autoplay), pick, then feedback that replays target and pick side by side, slowed. */
 function Item({
-  l, item, mode, speed, setSpeed, answered, onChoose, onNext, last,
+  l, item, mode, sound, speed, setSpeed, answered, onChoose, onNext, last,
 }: {
-  l: LipLesson; item: LipItem; mode: Mode; speed: Speed; setSpeed: (s: Speed) => void; answered: Answered | null;
+  l: LipLesson; item: LipItem; mode: Mode; sound: boolean | null; speed: Speed; setSpeed: (s: Speed) => void; answered: Answered | null;
   onChoose: (item: LipItem, picked: string, ms: number, heard: boolean) => void; onNext: () => void; last: boolean;
 }) {
   const calm = useCalm();
@@ -319,6 +292,7 @@ function Item({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (document.querySelector('dialog[open]')) return; // the settings sheet is open: its keys are its own
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
       const n = Number(e.key);
@@ -363,7 +337,7 @@ function Item({
             {playing ? '멈추기' : compare ? '같이 다시 보기' : '다시 보기'}
           </Button>
           {!compare && <Segmented label="빠르기" value={speed} options={SPEEDS} onChange={setSpeed} />}
-          {compare && <span className={css.slow}>천천히 <span className="mono">0.5×</span>로 나란히</span>}
+          {compare && <span className={css.slow}>천천히 0.5×로 나란히</span>}
         </div>
         <p className={css.modeLine}>
           {mode === 'av' && clip ? (
@@ -381,6 +355,7 @@ function Item({
 
       <section className={css.answerCol} aria-label="보기">
         <div className={css.prompt}>
+          {sound === false && <p className={css.honest}><b>입모양만으로 연습해요.</b> 소리와 함께 보기는 녹음이 준비되면 열려요.</p>}
           {item.retest && <span className={css.badge}><ArrowClockwise size={16} weight="bold" aria-hidden />다시 나온 문제</span>}
           <h1 className={css.h1}>입모양을 보고 골라 주세요</h1>
           {item.cue && <p className={css.cue}><b>힌트</b> {item.cue}</p>}

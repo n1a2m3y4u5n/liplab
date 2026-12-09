@@ -13,16 +13,16 @@ export type CardState = { kind: 'idle' } | { kind: 'scoring' } | ScoreOutcome;
 /**
  * The 참고 점수 card. Learners see three steps of "how much the app understood" and words — never a number,
  * a percentage, a per-sound mark or red. The §2 fixed explanation is always on the card.
+ * 결정 0017: 옅은 면 하나(그림자·테두리 없음), 알약 꼬리표 없이 제목과 세 칸, 말, 고정 설명.
  */
 export function ReferenceCard({ state, latencyMs }: { state: CardState; latencyMs?: number | null }) {
   const calm = useCalm();
   const level = state.kind === 'scored' ? BANDS.indexOf(state.band) : -1;
   const meterMode = state.kind === 'scored' ? 'scored' : state.kind === 'scoring' ? 'scoring' : state.kind === 'abstain' ? 'none' : 'idle';
   return (
-    <section className={`${css.card} sq`} aria-labelledby="ref-h" data-state={state.kind} data-latency-ms={latencyMs ?? undefined}>
+    <section className={css.card} aria-labelledby="ref-h" data-state={state.kind} data-latency-ms={latencyMs ?? undefined}>
       <div className={css.head}>
         <h2 id="ref-h">{SCORE_NAME}</h2>
-        <span className={css.tag}>판정이 아닌 참고</span>
       </div>
 
       <div className={css.meter} data-mode={meterMode} aria-hidden>

@@ -10,6 +10,7 @@ export const shell: RouteObject[] = [
   { path: 'cards/new', lazy: async () => ({ Component: (await import('./CardEditor')).CardEditor }) },
   { path: 'cards/together', lazy: async () => ({ Component: (await import('./Together')).Together }) },
   { path: 'cards/place', lazy: async () => ({ Component: (await import('./Place')).Place }) },
+  { path: 'cards/seat', lazy: async () => ({ Component: (await import('./Seat')).Seat }) },
   { path: 'cards/:id/edit', lazy: async () => ({ Component: (await import('./CardEditor')).CardEditor }) },
 ];
 export const full: RouteObject[] = [

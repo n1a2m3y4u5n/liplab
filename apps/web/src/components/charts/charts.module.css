@@ -59,10 +59,9 @@
 .sparkEnd { font-family: var(--font-mono); font-size: var(--fs-xs); fill: var(--ink); font-weight: 600; }
 
 /* ── this week: minute ticks ───────────────────────────── */
-.weekTicks { display: grid; grid-template-columns: 22px 1fr; gap: var(--s-2); }
+.weekTicks { display: grid; grid-template-columns: 26px 1fr; gap: var(--s-2); }
 .weekScale { position: relative; height: 96px; margin-top: 16px; }
 .weekScale span { position: absolute; right: 0; transform: translateY(50%); font-size: calc(var(--fs-xs) * 0.85); color: var(--ink-2); line-height: 1; }
-.weekScale span[data-unit] { transform: translateY(-9px); color: var(--ink-3); }
 .weekScale span[data-goal] { color: var(--ink); font-weight: 600; }
 .weekCols { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .weekCols li { display: grid; justify-items: center; gap: 4px; min-width: 0; }

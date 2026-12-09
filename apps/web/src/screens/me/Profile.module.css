@@ -1,13 +1,19 @@
+/* 듣기 프로필(결정 0017): 글자 --t-*, 모서리 --r-* */
 .saved {
   position: sticky; top: var(--s-2); z-index: 5; justify-self: start; min-height: 0; margin: calc(var(--s-4) * -1) 0 var(--s-4);
-  display: inline-flex; align-items: center; gap: 6px; padding: 4px var(--s-3); border-radius: var(--r-full);
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px var(--s-3); border-radius: var(--r-pill);
   background: var(--action-tint); color: var(--action-ink);
-  font-size: var(--fs-sm); font-weight: var(--fw-bold);
+  font-size: var(--t-sub); font-weight: var(--fw-bold);
 }
 .saved:empty { visibility: hidden; }
 .bandBtns { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+/* 끝 칸에서 못 누르는 버튼: 흐린 보라 대신 꺼진 회색(가족 목소리의 초대 버튼과 같은 처리) */
+.bandBtns > button:disabled { background: var(--paper-3); color: var(--ink-3); opacity: 1; filter: none; }
 /* what the start point does to today's practice: the one sentence under the ruler */
-.effect { font-size: var(--fs-lg); font-weight: var(--fw-bold); letter-spacing: -0.025em; line-height: 1.45; word-break: keep-all; text-wrap: pretty; }
+.effect { font-size: var(--t-row); font-weight: var(--fw-bold); letter-spacing: -0.02em; line-height: 1.45; word-break: keep-all; text-wrap: pretty; }
+/* 내 청력도: 결과 한 줄 → 작은 곡선 → 설명 → 고치기 */
+.ag.ag { display: grid; gap: var(--s-3); justify-items: start; }
+.ag svg { justify-self: stretch; }
 .locked.locked { display: flex; align-items: flex-start; gap: var(--s-3); }
 .locked svg { flex: none; margin-top: 3px; color: var(--ink-2); }
 .locked b { font-weight: var(--fw-semibold); }

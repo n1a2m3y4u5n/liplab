@@ -1,33 +1,35 @@
-/* Page scaffolding shared by the practice and records areas. The header is ui/PageHead; widths are the shell's. */
+/* Page scaffolding shared by the practice and records areas. The header is ui/PageHead; widths are the shell's.
+   글자·모서리는 결정 0017 토큰(--t-*, --r-tile/control/pill)만 쓴다. */
 .page { padding: var(--s-2) var(--gutter) var(--s-12); max-width: var(--w-shell); margin: 0 auto; }
 
 /* sections */
 .block { display: grid; gap: var(--s-3); min-width: 0; align-content: start; }
 .blockHead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }
-.blockHead h2 { font-size: var(--fs-lg); font-weight: var(--fw-heavy); letter-spacing: -0.035em; }
-.meta { font-size: var(--fs-sm); color: var(--ink-2); }
+.blockHead h2 { font-size: var(--t-section); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
+.meta { font-size: var(--t-sub); color: var(--ink-2); }
 .meta b { color: var(--ink); font-weight: var(--fw-semibold); }
 .more {
   display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 var(--s-1);
-  font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink-2); text-decoration: none;
+  font-size: var(--t-sub); font-weight: var(--fw-semibold); color: var(--ink-2); text-decoration: none;
 }
 @media (hover: hover) { .more:hover { color: var(--ink); } }
 
+/* v4(결정 0015): 판은 그림자 없이 옅은 회색 면 하나 */
 .card {
-  background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-card);
+  background: var(--paper-2); border-radius: var(--r-tile); box-shadow: none;
   padding: var(--s-5);
   min-width: 0;
 }
 @media (max-width: 599px) { .card { padding: var(--s-4); } }
 
-.note { font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.55; }
+.note { font-size: var(--t-sub); color: var(--ink-2); line-height: 1.55; }
 .note b { color: var(--ink); font-weight: var(--fw-semibold); }
 
 /* honest status badges */
 .badge {
   display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
-  height: 28px; padding: 0 12px; border-radius: var(--r-full);
-  font-size: var(--fs-xs); font-weight: var(--fw-semibold); line-height: 1.4;
+  height: 28px; padding: 0 12px; border-radius: var(--r-pill);
+  font-size: var(--t-small); font-weight: var(--fw-semibold); line-height: 1.4;
   background: var(--action-tint); color: var(--action-ink); box-shadow: none;
 }
 .badge[data-tone='quiet'] { background: var(--paper-2); color: var(--ink-2); }
@@ -38,9 +40,9 @@
 .primary {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
   min-height: var(--touch-primary); padding: 0 var(--s-6);
-  border-radius: var(--r-md); border: 0;
+  border-radius: var(--r-control); border: 0;
   background: var(--brand-grad); color: var(--on-action); box-shadow: var(--shadow-brand);
-  font-size: var(--fs-md); font-weight: var(--fw-heavy); text-decoration: none;
+  font-size: var(--t-body); font-weight: var(--fw-heavy); text-decoration: none;
   transition: transform var(--dur-press) var(--ease-out), filter var(--dur-quick) var(--ease-out);
 }
 @media (hover: hover) { .primary:hover:not(:disabled) { filter: brightness(1.05); } }
@@ -49,23 +51,23 @@
 .secondary {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
   min-height: var(--touch); padding: 0 var(--s-4);
-  border-radius: var(--r-md); border: 0; background: var(--action-tint); color: var(--action-ink);
+  border-radius: var(--r-control); border: 0; background: var(--action-tint); color: var(--action-ink);
   box-shadow: none;
-  font-size: var(--fs-sm); font-weight: var(--fw-semibold); text-decoration: none;
+  font-size: var(--t-sub); font-weight: var(--fw-semibold); text-decoration: none;
   transition: filter var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
 /* same recipe as ui/Button: high contrast rings, simple view enlarges */
 :global(:root[data-contrast='high']) .secondary { box-shadow: inset 0 0 0 2px var(--ink); }
-:global(:root[data-simple='on']) .secondary { min-height: var(--touch-primary); font-size: var(--fs-md); }
+:global(:root[data-simple='on']) .secondary { min-height: var(--touch-primary); font-size: var(--t-body); }
 @media (hover: hover) { .secondary:hover:not(:disabled) { filter: brightness(1.05); } }
 .secondary:active:not(:disabled) { transform: scale(0.98); }
 .secondary:disabled { opacity: 0.55; box-shadow: none; cursor: not-allowed; }
 
 /* segmented control */
-.seg { display: inline-flex; padding: 3px; border-radius: var(--r-md); background: var(--paper-2); gap: 2px; flex-wrap: wrap; }
+.seg { display: inline-flex; padding: 3px; border-radius: var(--r-control); background: var(--paper-2); gap: 2px; flex-wrap: wrap; }
 .seg button {
-  min-height: 42px; padding: 0 var(--s-3); border: 0; border-radius: 10px; background: transparent;
-  font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink-2); white-space: nowrap;
+  min-height: 42px; padding: 0 var(--s-3); border: 0; border-radius: calc(var(--r-control) - 3px); background: transparent;
+  font-size: var(--t-sub); font-weight: var(--fw-semibold); color: var(--ink-2); white-space: nowrap;
   transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
 }
 .seg button[aria-pressed='true'], .seg button[aria-checked='true'] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--hairline-strong); }

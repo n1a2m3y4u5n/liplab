@@ -42,7 +42,7 @@ export const UNITS: ListenUnit[] = [
   { id: 'L2', title: '모음', stage: '구별·확인', bands: '2~3', glyph: 'ㅏㅣ', summary: '크게 다른 모음부터 ㅓ/ㅗ, ㅐ/ㅔ 같은 작은 차이까지 가요.', steps: ['큰 대조', '작은 대조', '이중모음'] },
   { id: 'L3', title: '자음', stage: '구별·확인', bands: '2~3', glyph: 'ㅅㅈ', summary: '소리 내는 방식, 위치, 높은 소리, 가/까/카, 받침 순서로 가요.', steps: ['방식', '위치', '높은 소리', '평음·경음·격음', '받침'] },
   { id: 'L4', title: '낱말', stage: '확인', bands: '2~3', glyph: '낱말', summary: '1음절부터 3음절까지, 가족·음식·병원 같은 주제별로 들어요.', steps: ['1음절', '2음절 주제별', '3음절'] },
-  { id: 'L5', title: '구·문장', stage: '확인·이해', bands: '3~4', glyph: '문장', summary: '짧은 구에서 문장, 질문에 답하기까지. 핵심어로 채점해요.', steps: ['구', '짧은 문장', '질문에 답하기'] },
+  { id: 'L5', title: '구와 문장', stage: '확인·이해', bands: '3~4', glyph: '문장', summary: '짧은 구에서 문장, 질문에 답하기까지. 핵심어로 채점해요.', steps: ['구', '짧은 문장', '질문에 답하기'] },
   { id: 'L6', title: '실생활', stage: '이해', bands: '4', glyph: '소음', summary: '소음 속 문장, 전화 음질, 안내 방송을 들어요.', steps: ['소음', '전화 음질', '안내 방송'] },
   { id: 'L7', title: '숫자 듣기', stage: '확인', bands: '2~4', glyph: '123', summary: '가격, 시간, 날짜, 전화번호, 호실을 들어요.', steps: ['가격', '시간·날짜', '번호'] },
 ];
@@ -222,7 +222,7 @@ export const SPEAK_UNITS: SpeakUnit[] = [
   { id: 'S5', n: 5, title: '낱말·문장', what: '듣기에서 배운 낱말을 말해요.', feedback: '음소별 참고 점수', ready: false },
 ];
 
-/* ── 대화 준비 (§6.4) ─────────────────────────────────────────── */
+/* ── 상황 연습 (§6.4) ─────────────────────────────────────────── */
 
 export type Phrase = { text: string; key: string; part: string };
 export type RepairScenario = {
@@ -244,15 +244,15 @@ export type SituationPack = {
 };
 
 export const PACKS: SituationPack[] = [
-  { id: 'hospital', title: '병원', where: '접수 · 진료 · 수납', phrases: 30, ready: true },
-  { id: 'pharmacy', title: '약국', where: '처방전 · 복약 안내', phrases: 30, ready: false },
-  { id: 'bank', title: '은행', where: '번호표 · 창구', phrases: 30, ready: false },
+  { id: 'hospital', title: '병원', where: '접수, 진료, 수납', phrases: 30, ready: true },
+  { id: 'pharmacy', title: '약국', where: '처방전, 복약 안내', phrases: 30, ready: false },
+  { id: 'bank', title: '은행', where: '번호표, 창구', phrases: 30, ready: false },
   { id: 'office', title: '주민센터', where: '민원 창구', phrases: 30, ready: false },
-  { id: 'meeting', title: '회의', where: '여러 사람 · 화면', phrases: 30, ready: false },
-  { id: 'phone', title: '전화', where: '예약 · 확인 전화', phrases: 30, ready: false },
-  { id: 'restaurant', title: '식당 주문', where: '주문 · 계산', phrases: 30, ready: false },
-  { id: 'taxi', title: '택시', where: '목적지 · 요금', phrases: 30, ready: false },
-  { id: 'interview', title: '면접', where: '질문 · 되묻기', phrases: 30, ready: false },
+  { id: 'meeting', title: '회의', where: '여러 사람, 화면', phrases: 30, ready: false },
+  { id: 'phone', title: '전화', where: '예약, 확인 전화', phrases: 30, ready: false },
+  { id: 'restaurant', title: '식당 주문', where: '주문, 계산', phrases: 30, ready: false },
+  { id: 'taxi', title: '택시', where: '목적지, 요금', phrases: 30, ready: false },
+  { id: 'interview', title: '면접', where: '질문, 되묻기', phrases: 30, ready: false },
   { id: 'school', title: '학교 상담', where: '선생님과 상담', phrases: 30, ready: false },
 ];
 
@@ -305,7 +305,7 @@ export const HOSPITAL = {
       why: '무엇을 못 들었는지 알 때는 그 부분만 물어요. 상대가 전체를 다시 말하지 않아도 돼요.',
     },
     {
-      id: 'mask', place: '수납 창구 · 마스크', said: '오늘 진료비는 사천이백 원입니다.',
+      id: 'mask', place: '수납 창구, 마스크를 쓴 직원', said: '오늘 진료비는 사천이백 원입니다.',
       heard: ['오늘', null, null, '입니다.'],
       options: [
         { text: '네?', kind: 'vague' },

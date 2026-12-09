@@ -97,7 +97,6 @@ export function Pad({ clip, state, playing, band, plays, onPlay, rate, setRate, 
           {([1, 0.8] as const).map((r) => (
             <button key={r} type="button" role="radio" aria-checked={rate === r} onClick={() => setRate(r)}>
               {r === 1 ? '보통' : '천천히'}
-              <small className="mono">{r === 1 ? '1×' : '0.8×'}</small>
             </button>
           ))}
         </div>

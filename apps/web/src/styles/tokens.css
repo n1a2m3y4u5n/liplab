@@ -79,6 +79,14 @@
   --fw-semibold: 600;
   --fw-bold: 700;
   --fw-heavy: 800;            /* v3 titles */
+
+  /* ── 글자 역할 여섯 단계(결정 0017). 세부 화면은 이 여섯만 쓴다. 숫자 장식(--fs-3xl·4xl)은 따로 ── */
+  --t-page: 1.75rem;          /* 28 화면 제목, PC 30 (아래 미디어 쿼리) / 800 */
+  --t-section: 1.25rem;       /* 20 구역 제목 / 800 */
+  --t-row: 1.0625rem;         /* 17 줄 제목 / 700 */
+  --t-body: 1.0625rem;        /* 17 본문 / 400~500 */
+  --t-sub: 0.9375rem;         /* 15 보조 / 500 */
+  --t-small: 0.8125rem;       /* 13 작은 글, 각주 / 500 */
   --track-title: -0.035em;
   --track-body: -0.005em;
 
@@ -89,6 +97,11 @@
 
   /* ── Shape ───────────────────────────────────────────── */
   --r-sm: 12px; --r-md: 18px; --r-lg: 24px; --r-xl: 30px; --r-full: 999px;
+  /* 모서리 세 가지(결정 0017): 칸·판 24, 버튼·입력 16, 알약 999 */
+  --r-tile: 24px; --r-control: 16px; --r-pill: 999px;
+  /* 세부 화면 틀(결정 0017): 뒤로 → 제목 → 설명 한 줄 → 내용. PC에서 본문 폭과 왼쪽 시작점을 하나로 */
+  --detail-w: 880px;
+  --detail-top: 12px;         /* 휴대폰: 뒤로가기 줄 위 */
   --touch: 48px;
   --touch-primary: 56px;
   --w-shell: 1080px;
@@ -98,7 +111,7 @@
   --shadow-card: 0 1px 2px rgb(27 24 51 / 0.04), 0 8px 24px rgb(27 24 51 / 0.06);
   --shadow-float: 0 2px 8px rgb(27 24 51 / 0.05), 0 16px 40px rgb(27 24 51 / 0.12);
   --shadow-press: 0 1px 2px rgb(27 24 51 / 0.06);
-  --shadow-brand: 0 12px 24px -10px rgb(90 59 232 / 0.7);
+  --shadow-brand: none;      /* 결정 0017: 주 버튼의 보라 번짐 그림자를 걷음. 오늘 화면 .go만 자체 그림자(승인 시안) */
 
   /* ── 브랜드 면 (v4: 그라데이션 없이 단색 보라, 결정 0015) ─────── */
   --brand-grad: var(--action);
@@ -142,6 +155,7 @@
 
 @media (min-width: 600px) { :root { --gutter: 1.5rem; } }
 @media (min-width: 1024px) { :root { --gutter: 2rem; } }
+@media (min-width: 900px) { :root { --t-page: 1.875rem; --detail-top: 40px; } }
 
 /* Big-button comfort mode (settings) */
 :root[data-big="on"] { --touch: 56px; --touch-primary: 64px; }

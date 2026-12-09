@@ -15,7 +15,7 @@ import { listeningOnly, phonemeMastery, targetPhoneme, type SessionLog, type Voi
  */
 export type Step = {
   id: string;
-  title: string; // '첫소리 ㅅ · ㅈ · ㅊ 구별'
+  title: string; // '첫소리 구별' — no letter group in the title (decision 0015: no middle dots); the letters are in focus
   focus: string; // 'ㅅ·ㅈ·ㅊ' — short label used in headings and logs
   where: string; // plain-words explanation of where the difference is
   freq: 'low' | 'mid' | 'high'; // where on the frequency axis the difference mostly lives
@@ -29,32 +29,32 @@ export const LADDER: Step[] = [
     sets: [['아', '우'], ['배', '배추'], ['나', '나비'], ['우', '우산'], ['모', '모자']],
   },
   {
-    id: 'vowels', title: '큰 모음 ㅏ · ㅣ · ㅜ 구별', focus: 'ㅏ·ㅣ·ㅜ', freq: 'low',
+    id: 'vowels', title: '큰 모음 구별', focus: 'ㅏ·ㅣ·ㅜ', freq: 'low',
     where: '입을 크게 벌리는 ㅏ, 옆으로 당기는 ㅣ, 앞으로 모으는 ㅜ는 소리 모양이 크게 달라요.',
     sets: [['아', '이'], ['이', '우'], ['아', '이', '우'], ['사', '시', '수'], ['가', '구']],
   },
   {
-    id: 'o-u', title: '모음 ㅗ · ㅜ 구별', focus: 'ㅗ·ㅜ', freq: 'low',
+    id: 'o-u', title: '둥근 모음 구별', focus: 'ㅗ·ㅜ', freq: 'low',
     where: 'ㅗ와 ㅜ는 둘 다 입을 모아서 낮은 소리 쪽에서 비슷하게 들려요.',
     sets: [['오', '우'], ['고', '구'], ['소', '수']],
   },
   {
-    id: 's-j-ch', title: '첫소리 ㅅ · ㅈ · ㅊ 구별', focus: 'ㅅ·ㅈ·ㅊ', freq: 'high',
+    id: 's-j-ch', title: '첫소리 구별', focus: 'ㅅ·ㅈ·ㅊ', freq: 'high',
     where: '높은 소리라 작고 짧게 들려요. 첫소리의 바람 소리 길이가 달라요.',
     sets: [['사', '자'], ['사', '자', '차'], ['소', '조', '초'], ['시', '지', '치']],
   },
   {
-    id: 'aspirated', title: '센소리 ㅂ·ㅍ, ㄷ·ㅌ 구별', focus: 'ㅂ·ㅍ·ㄷ·ㅌ', freq: 'mid',
+    id: 'aspirated', title: '거센소리 구별', focus: 'ㅂ·ㅍ·ㄷ·ㅌ', freq: 'mid',
     where: 'ㅍ·ㅌ은 터질 때 바람이 더 세게 나와요. 소리가 시작되는 부분이 길어요.',
     sets: [['바', '파'], ['다', '타'], ['공', '콩'], ['자', '차']],
   },
   {
-    id: 'tense', title: '된소리 ㅆ · ㅉ · ㄲ 구별', focus: 'ㅆ·ㅉ·ㄲ', freq: 'high',
+    id: 'tense', title: '된소리 구별', focus: 'ㅆ·ㅉ·ㄲ', freq: 'high',
     where: '된소리는 목을 조여 짧고 단단하게 시작해요. 예사소리와 길이로 구별해요.',
     sets: [['사', '싸'], ['자', '짜'], ['가', '까'], ['사', '싸', '짜']],
   },
   {
-    id: 'finals', title: '받침 ㄴ · ㄹ · ㅁ · ㅇ 구별', focus: 'ㄴ·ㄹ·ㅁ·ㅇ', freq: 'low',
+    id: 'finals', title: '받침 구별', focus: 'ㄴ·ㄹ·ㅁ·ㅇ', freq: 'low',
     where: '소리가 끝나는 부분이 달라요. 코로 울리는 ㄴ·ㅁ·ㅇ과 혀를 대는 ㄹ이에요.',
     sets: [['산', '상'], ['살', '삼'], ['산', '살', '삼', '상']],
   },

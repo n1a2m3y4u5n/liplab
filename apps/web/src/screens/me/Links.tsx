@@ -148,7 +148,7 @@ function Unreachable({ reach, onRetry }: { reach: Reach; onRetry: () => void }) 
       <section className={`${m.panel} ${m.panelPad} ${css.guardian}`} aria-labelledby="out-title">
         <ChalkboardTeacher size={28} aria-hidden />
         <p id="out-title"><b>연결은 로그인한 뒤에 쓸 수 있어요.</b> 연습은 로그인 없이도 돼요.</p>
-        <div><ButtonLink to="/me/account?mode=login" variant="quiet" size="md">로그인</ButtonLink></div>
+        <div><ButtonLink to="/me/account?mode=login" variant="primary" size="md">로그인</ButtonLink></div>
       </section>
     );
   }
@@ -158,7 +158,7 @@ function Unreachable({ reach, onRetry }: { reach: Reach; onRetry: () => void }) 
       <p id="off-title" role="status">
         <b>{reach === 'offline' ? '서버에 연결하지 못했어요.' : '연결 상태를 불러오지 못했어요.'}</b> 인터넷이 연결되면 다시 불러올게요.
       </p>
-      <div><Button variant="quiet" size="md" onClick={onRetry} icon={<ArrowClockwise size={18} weight="bold" aria-hidden />}>다시 불러오기</Button></div>
+      <div><Button variant="secondary" size="md" onClick={onRetry} icon={<ArrowClockwise size={18} weight="bold" aria-hidden />}>다시 불러오기</Button></div>
     </section>
   );
 }

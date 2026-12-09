@@ -1,283 +1,130 @@
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { AnimatePresence, m as motion } from 'motion/react';
-import { Armchair, ArrowClockwise, Bus, Chalkboard, Check, ForkKnife, Hospital, HouseLine, MicrophoneStage, Plus, Stop, Trash, type Icon } from '@phosphor-icons/react';
-import { useMic } from '../../components/practice/useMic';
+import { m as motion } from 'motion/react';
+import { Armchair, CaretRight, Check, CornersOut, Plus, Waveform } from '@phosphor-icons/react';
+import { Chips } from '../../components/cards/Chips';
 import { ButtonLink, Button } from '../../components/ui/Button';
-import { ChoiceList } from '../../components/ui/ChoiceList';
 import { PageHead } from '../../components/ui/PageHead';
-import { EASE_OUT, enter, useCalm } from '../../components/ui/useCalm';
+import { enter, useCalm } from '../../components/ui/useCalm';
 import { fmtIso } from '../../lib/dates';
-import { PLACES, placeById, type PlaceId } from '../../place/places';
-import { bandDb, isJumpy, louder, rank, summarize, TAKE_MS, verdict, type Spot } from '../../place/levels';
+import { PLACES, placeById, type Place as PlaceT, type PlaceId } from '../../place/places';
 import { addNote } from '../../state/notes';
+import { useCards } from '../../state/cards';
+import { packFor } from './prep';
 import css from './Place.module.css';
 
-const ICON: Record<PlaceId, Icon> = { restaurant: ForkKnife, meeting: Chalkboard, counter: Hospital, transit: Bus, home: HouseLine, hall: MicrophoneStage };
-const MAX_SPOTS = 3;
-const SCALE_DB = 15; // bar axis: 0..15 dB louder than the quietest seat
-const WARM_MS = 300; // the analyser's first frames are near silence; they would fake a 'jumpy' noise
-const LEVEL_WORD = ['', '쉬웠어요', '조금', '보통', '힘들었어요', '아주 힘들었어요'];
+const LEVEL_WORD = ['', '쉬움', '조금', '보통', '어려움', '아주 어려움'];
+/** places where the seat decides how much you hear: the seat tool is one tap away from these */
+const SEATED: PlaceId[] = ['restaurant', 'meeting', 'home', 'hall'];
+
+const same = (a: string, b: string) => a.replace(/[.\s]+$/, '').trim() === b.replace(/[.\s]+$/, '').trim();
 
 /**
- * 자리 고르기 (cards tab, free). Before: four things to do for the kind of place, one request ready as a card. There:
- * measure two or three seats and see which is quieter in the speech band, relative to each other (never as an
- * absolute dB, which a phone cannot give). After: a ten-second note into 내 귀 노트. Nothing is recorded or sent.
+ * 장소 준비 (대화 tab, free): one place, what to do before going, the one request to show there, and a ten-second note
+ * after. The title is the place itself, the same word as the tile that opened it. Seat noise is its own screen
+ * (/cards/seat, 자리 고르기); a place where seats matter links to it, and 병원 links to its 상황 연습 pack.
  */
 export function Place() {
   const calm = useCalm();
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   const place = placeById(params.get('at'));
-  const pick = (id: PlaceId) => setParams((p) => { p.set('at', id); return p; }, { replace: true });
+  const pack = packFor(place.id);
 
   return (
     <div className={css.page}>
-      <PageHead
-        back={{ to: '/cards', label: '대화' }}
-        title="자리 고르기"
-        lead="가는 곳에 맞춰 준비하고, 더 조용한 자리를 찾아요."
-      />
-      <div className={css.layout}>
-        <div className={css.main}>
-          <motion.section aria-labelledby="pl-where" className={css.section} {...enter(0, calm)}>
-            <h2 id="pl-where" className={css.h2}>어디 가세요?</h2>
-            <div className={css.places} role="radiogroup" aria-label="장소">
-              {PLACES.map((p) => {
-                const I = ICON[p.id];
-                return (
-                  <button key={p.id} type="button" role="radio" aria-checked={p.id === place.id} className={css.place} onClick={() => pick(p.id)}>
-                    <I size={22} aria-hidden weight={p.id === place.id ? 'fill' : 'regular'} />
-                    <span>{p.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={place.id} initial={calm ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.22, ease: EASE_OUT }}>
-                <ol className={css.tips}>
-                  {place.tips.map((t) => (
-                    <li key={t.head}>
-                      <span className={css.tick} aria-hidden><Check size={16} weight="bold" /></span>
-                      <div><b>{t.head}</b><p>{t.why}</p></div>
-                    </li>
-                  ))}
-                </ol>
-                <div className={css.ask}>
-                  <span className={css.askText}>“{place.ask.text}”</span>
-                  <ButtonLink to={`/cards/new?situation=${place.ask.situation}&text=${encodeURIComponent(place.ask.text)}`} variant="secondary" size="md" icon={<Plus size={18} weight="bold" aria-hidden />}>
-                    카드로 만들기
-                  </ButtonLink>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-          </motion.section>
+      <PageHead back={{ to: '/cards', label: '대화' }} title={place.label} lead="가기 전에 할 일과 그곳에서 보여 줄 말이에요." />
 
-          <motion.section aria-labelledby="pl-seat" className={css.section} {...enter(1, calm)}>
-            <h2 id="pl-seat" className={css.h2}>자리 소음 비교</h2>
-            <Seats />
-          </motion.section>
+      <div className={css.body} key={place.id}>
+        <motion.section aria-labelledby="pl-todo" className={css.section} {...enter(0, calm)}>
+          <h2 id="pl-todo" className={css.h2}>가기 전에 할 일</h2>
+          <ol className={css.tips}>
+            {place.tips.map((t) => (
+              <li key={t.head}>
+                <span className={css.tick} aria-hidden><Check size={18} weight="bold" /></span>
+                <div><b>{t.head}</b><p>{t.why}</p></div>
+              </li>
+            ))}
+          </ol>
+          {pack && (
+            <Link to="/practice/situations/hospital" className={css.go} viewTransition>
+              <span className={css.goIcon} aria-hidden><Waveform size={22} /></span>
+              <span className={css.goText}>
+                <b>{place.label}에서 듣게 될 말 연습</b>
+                <small>“{pack.phrases[0]!.text}” 같은 말 {pack.phrases.length}문장과 되묻기 {pack.scenarios.length}장면</small>
+              </span>
+              <CaretRight size={18} weight="bold" aria-hidden className={css.chev} />
+            </Link>
+          )}
+          {SEATED.includes(place.id) && (
+            <Link to="/cards/seat" className={css.go} viewTransition>
+              <span className={css.goIcon} aria-hidden><Armchair size={22} /></span>
+              <span className={css.goText}>
+                <b>자리 고르기</b>
+                <small>앉을 자리마다 소음을 재서 더 조용한 곳을 찾아요</small>
+              </span>
+              <CaretRight size={18} weight="bold" aria-hidden className={css.chev} />
+            </Link>
+          )}
+        </motion.section>
 
-          <motion.section aria-labelledby="pl-after" className={css.section} {...enter(2, calm)}>
-            <h2 id="pl-after" className={css.h2}>다녀와서</h2>
-            <After placeLabel={place.label} helps={place.helps} />
-          </motion.section>
-        </div>
+        <motion.section aria-labelledby="pl-ask" className={css.section} {...enter(1, calm)}>
+          <h2 id="pl-ask" className={css.h2}>보여 줄 말</h2>
+          <Ask place={place} />
+        </motion.section>
 
-        <aside className={css.aside} aria-label="자리 고르기 도움말">
-          <section className={css.note}>
-            <h2>왜 자리일까요</h2>
-            <p>같은 식당에서도 자리마다 소음이 몇 dB씩 달라요. 앉는 곳만 바꿔도 대화가 쉬워질 수 있어요.</p>
-          </section>
-          <section className={css.note}>
-            <h2>이렇게 재요</h2>
-            <p>휴대폰을 탁자에 같은 자세로 놓고, 자리마다 5초 동안 말하지 않고 재요.</p>
-          </section>
-          <p className={css.fine}>
-            말소리 높이(250~4000Hz)의 소음을 같은 휴대폰으로 잰 자리끼리만 비교해요. 녹음하지도 보내지도 않아요. 청력검사가 아니에요.
-          </p>
-        </aside>
+        <motion.section aria-labelledby="pl-after" className={css.section} {...enter(2, calm)}>
+          <h2 id="pl-after" className={css.h2}>다녀와서</h2>
+          <After place={place} />
+        </motion.section>
+
+        <nav aria-labelledby="pl-other" className={css.section}>
+          <h2 id="pl-other" className={css.h2}>다른 곳</h2>
+          <ul className={css.others}>
+            {PLACES.filter((p) => p.id !== place.id).map((p) => (
+              <li key={p.id}><Link to={`/cards/place?at=${p.id}`} className={css.other} replace>{p.label}</Link></li>
+            ))}
+          </ul>
+        </nav>
       </div>
     </div>
   );
 }
 
-type Phase = { kind: 'idle' } | { kind: 'measuring'; id: number; t0: number } | { kind: 'silent' };
-
-function Seats() {
-  const mic = useMic();
-  const calm = useCalm();
-  const [spots, setSpots] = useState<Spot[]>([]);
-  const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
-  const [trace, setTrace] = useState<number[]>([]);
-  const [agc, setAgc] = useState(false);
-  const raf = useRef(0);
-  const nextId = useRef(1);
-  const busy = phase.kind === 'measuring';
-  const blocked = mic.state === 'denied' || mic.state === 'unsupported' || mic.state === 'error';
-
-  useEffect(() => () => cancelAnimationFrame(raf.current), []);
-
-  const measure = useCallback(async (replace?: number) => {
-    if (!(await mic.start())) return;
-    const g = mic.graph();
-    if (!g) return;
-    const track = (g.source as MediaStreamAudioSourceNode).mediaStream?.getAudioTracks?.()[0];
-    setAgc(track?.getSettings?.().autoGainControl === true);
-    const an = g.ctx.createAnalyser();
-    an.fftSize = 2048;
-    an.smoothingTimeConstant = 0;
-    g.source.connect(an);
-    const spec = new Float32Array(an.frequencyBinCount);
-    const sr = g.ctx.sampleRate;
-    const dbs: number[] = [];
-    const id = replace ?? nextId.current++;
-    const t0 = performance.now();
-    let last = 0;
-    setPhase({ kind: 'measuring', id, t0 });
-    setTrace([]);
-    const tick = (now: number) => {
-      if (now - t0 >= WARM_MS && now - last >= 50) { // 20 frames a second, after the warm-up
-        last = now;
-        an.getFloatFrequencyData(spec);
-        dbs.push(bandDb(spec, sr));
-        if (!calm || dbs.length % 4 === 0) setTrace(dbs.slice(-100));
-      }
-      if (now - t0 < TAKE_MS + WARM_MS) { raf.current = requestAnimationFrame(tick); return; }
-      an.disconnect();
-      const take = summarize(dbs);
-      if (!take || take.leq < -110) { setPhase({ kind: 'silent' }); return; }
-      setSpots((xs) => {
-        const name = xs.find((s) => s.id === id)?.name ?? `자리 ${id}`;
-        return [...xs.filter((s) => s.id !== id), { id, name, take }].sort((a, b) => a.id - b.id);
-      });
-      setPhase({ kind: 'idle' });
-    };
-    raf.current = requestAnimationFrame(tick);
-  }, [calm, mic]);
-
-  const stop = () => { cancelAnimationFrame(raf.current); setPhase({ kind: 'idle' }); };
-  const clear = () => { setSpots([]); nextId.current = 1; mic.stop(); };
-  const ranked = rank(spots);
-  const v = verdict(spots);
-  const nextName = `자리 ${nextId.current}`;
-
+/** The one request worth carrying there: shown big right away, or kept as a card. A card that already exists opens. */
+function Ask({ place }: { place: PlaceT }) {
+  const mine = useCards((s) => s.cards.find((c) => same(c.text, place.ask.text)));
   return (
-    <div className={css.seats}>
-      {spots.length === 0 && !busy && (
-        <p className={css.lead}>자리마다 5초씩 재면 어디가 더 조용한지 알려 줘요.</p>
-      )}
-      {spots.length === 0 && !busy && (
-        // the empty instrument: where the seats will line up, so the result has a place before the first take
-        <ol className={css.bars} aria-hidden>
-          {Array.from({ length: MAX_SPOTS }, (_, i) => (
-            <li key={i} className={css.bar} data-empty>
-              <span className={css.barName}>{`자리 ${i + 1}`}</span>
-              <span className={css.track} />
-              <span className={`${css.barVal} mono`}>—</span>
-            </li>
-          ))}
-        </ol>
-      )}
-      {ranked.length > 0 && (
-        <ol className={css.bars} aria-label="자리별 소음, 가장 조용한 자리 기준">
-          {ranked.map((s, i) => {
-            const l = louder(s.diff);
-            return (
-              <motion.li key={s.id} layout={!calm} className={css.bar} data-best={(i === 0 && ranked.length > 1) || undefined}>
-                <span className={css.barName}>{s.name}{i === 0 && ranked.length > 1 && <small>가장 조용</small>}</span>
-                <span className={css.track} aria-hidden>
-                  <motion.i initial={false} animate={{ width: `${Math.max(2, Math.min(100, (s.diff / SCALE_DB) * 100))}%` }} transition={{ duration: calm ? 0 : 0.4, ease: EASE_OUT }} />
-                  {[3, 6, 10].map((d) => <em key={d} style={{ left: `${(d / SCALE_DB) * 100}%` }} />)}
-                </span>
-                <span className={`${css.barVal} mono`}>{ranked.length > 1 ? (i === 0 ? '기준' : `+${l.db} dB`) : '—'}</span>
-                <span className={css.barWords}>
-                  {ranked.length > 1 && i > 0 ? l.words : ranked.length > 1 ? '여기를 기준으로 비교해요' : '한 곳을 더 재 보세요'}
-                  {', '}{isJumpy(s.take) ? '들쭉날쭉한 소음(말소리·그릇)' : '고른 소음(환풍기·도로)'}
-                </span>
-                <button type="button" className={css.redo} onClick={() => measure(s.id)} disabled={busy} aria-label={`${s.name} 다시 재기`}>
-                  <ArrowClockwise size={18} aria-hidden />
-                </button>
-              </motion.li>
-            );
-          })}
-        </ol>
-      )}
-      {(ranked.length > 1 || (spots.length === 0 && !busy)) && (
-        <div className={css.axis} aria-hidden>
-          <span className={css.axisTrack}>
-            {[0, 3, 6, 10].map((d) => <i key={d} style={{ left: `${(d / SCALE_DB) * 100}%` }}>{d === 0 ? '0' : `+${d}`}</i>)}
-          </span>
-          <span className={css.axisUnit}>dB</span>
-        </div>
-      )}
-
-      <div className={css.live} aria-live="polite">
-        {busy ? (
-          <div className={css.measuring}>
-            <Trace values={trace} />
-            <span className={css.count}>
-              <b>{phase.kind === 'measuring' ? (spots.find((s) => s.id === phase.id)?.name ?? `자리 ${phase.id}`) : ''}</b> 재는 중이에요. 잠깐 말하지 않아요.
-            </span>
-          </div>
-        ) : v ? (
-          <motion.div key={v.head + spots.length} initial={calm ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}>
-            <p className={css.verdict}>{v.head}</p>
-            <p className={css.sub}>{v.sub}</p>
-          </motion.div>
-        ) : phase.kind === 'silent' ? (
-          <p className={css.sub} role="alert">소리가 들어오지 않았어요. 마이크를 가리고 있지 않은지 보고 다시 재 주세요.</p>
-        ) : null}
-      </div>
-
-      <div className={css.controls}>
-        {busy ? (
-          <Button variant="secondary" size="md" onClick={stop} icon={<Stop size={18} weight="fill" aria-hidden />}>멈추기</Button>
-        ) : spots.length < MAX_SPOTS ? (
-          <Button variant="primary" size="md" onClick={() => measure()} disabled={blocked} icon={<Armchair size={20} aria-hidden />}>
-            {`${nextName} 재기`}
-          </Button>
-        ) : null}
-        {spots.length > 0 && !busy && (
-          <Button variant="quiet" size="md" onClick={clear} icon={<Trash size={18} aria-hidden />}>모두 지우기</Button>
+    <div className={css.ask}>
+      <p className={css.askText}>“{place.ask.text}”</p>
+      <div className={css.askActions}>
+        <ButtonLink
+          to={mine ? `/cards/show/${mine.id}?deck=${mine.situation}` : `/cards/show?text=${encodeURIComponent(place.ask.text)}`}
+          variant="primary" size="md" icon={<CornersOut size={18} weight="bold" aria-hidden />}
+        >
+          크게 보여 주기
+        </ButtonLink>
+        {mine ? (
+          <span className={css.askMine}>내 카드에 있어요</span>
+        ) : (
+          <Link to={`/cards/new?situation=${place.ask.situation}&text=${encodeURIComponent(place.ask.text)}`} className={css.askSave}>
+            <Plus size={16} weight="bold" aria-hidden />카드로 남기기
+          </Link>
         )}
       </div>
-      {blocked && (
-        <p className={css.sub} role="alert">
-          {mic.state === 'denied' ? '마이크 권한이 꺼져 있어요. 브라우저 주소창 옆 설정에서 마이크를 허용해 주세요.' : '이 기기에서는 마이크를 쓸 수 없어요. 위의 요령만으로도 자리를 고를 수 있어요.'}
-        </p>
-      )}
-      {agc && <p className={css.fine}>이 기기는 마이크 크기를 자동으로 맞춰서 자리끼리 차이가 실제보다 작게 나올 수 있어요.</p>}
     </div>
   );
 }
 
-/** The last five seconds of speech-band level as a line, scaled to its own range (absolute values mean nothing here). */
-function Trace({ values }: { values: number[] }) {
-  const w = 240, h = 48;
-  if (values.length < 2) return <svg className={css.trace} viewBox={`0 0 ${w} ${h}`} aria-hidden />;
-  const sorted = [...values].sort((a, b) => a - b);
-  const lo = sorted[Math.floor(sorted.length * 0.05)]! - 6, hi = sorted[Math.ceil(sorted.length * 0.95) - 1]! + 6;
-  const y = (d: number) => Math.max(1, Math.min(h - 1, h - ((d - lo) / (hi - lo)) * h));
-  const pts = values.map((d, i) => `${((i / 99) * w).toFixed(1)},${y(d).toFixed(1)}`).join(' ');
-  return (
-    <svg className={css.trace} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden>
-      <polyline points={pts} />
-      <line x1={(values.length / 99) * w} x2={(values.length / 99) * w} y1={0} y2={h} />
-    </svg>
-  );
-}
-
-function After({ placeLabel, helps }: { placeLabel: string; helps: string[] }) {
+function After({ place }: { place: PlaceT }) {
   const uid = useId();
   const [level, setLevel] = useState<number | null>(null);
   const [helped, setHelped] = useState<string[]>([]);
   const [body, setBody] = useState('');
   const [saved, setSaved] = useState(false);
-  useEffect(() => { setHelped([]); }, [placeLabel]);
 
   const save = (e: FormEvent) => {
     e.preventDefault();
-    addNote({ kind: 'situation', date: fmtIso(new Date()), title: placeLabel, level: level ?? undefined, helped: helped.length ? helped : undefined, body: body.trim() || undefined });
+    addNote({ kind: 'situation', date: fmtIso(new Date()), title: place.label, level: level ?? undefined, helped: helped.length ? helped : undefined, body: body.trim() || undefined });
     setSaved(true);
     setLevel(null); setHelped([]); setBody('');
   };
@@ -295,20 +142,23 @@ function After({ placeLabel, helps }: { placeLabel: string; helps: string[] }) {
   }
   return (
     <form className={css.after} onSubmit={save}>
-      <p className={css.lead}>{placeLabel}에서 어땠는지 적어 두면 다음에 같은 곳에 갈 때 도움이 돼요.</p>
+      <p className={css.lead}>{place.label}에서 어땠는지 적어 두면 다음에 같은 곳에 갈 때 도움이 돼요.</p>
       <div className={css.field}>
-        <span className={css.label} id={`${uid}-l`}>얼마나 어려웠나요 <small>(골라도 되고 안 골라도 돼요)</small></span>
+        <span className={css.label} id={`${uid}-l`}>얼마나 어려웠나요 <small>(선택)</small></span>
         <div className={css.levels} role="radiogroup" aria-labelledby={`${uid}-l`}>
           {[1, 2, 3, 4, 5].map((k) => (
             <button key={k} type="button" role="radio" aria-checked={level === k} onClick={() => setLevel(level === k ? null : k)}>
-              <b className="mono">{k}</b><small>{LEVEL_WORD[k]}</small>
+              <b className="num">{k}</b><small>{LEVEL_WORD[k]}</small>
             </button>
           ))}
         </div>
       </div>
-      <ChoiceList name={`${uid}-help`} legend="도움이 된 것" showLegend multiple layout="chips" value={helped}
-        choices={helps.map((h) => ({ value: h, label: h }))}
-        onChange={(h) => setHelped(helped.includes(h) ? helped.filter((x) => x !== h) : [...helped, h])} />
+      <Chips
+        name={`${uid}-help`} legend="도움이 된 것" showLegend multiple
+        options={place.helps.map((h) => ({ value: h, label: h }))}
+        value={helped}
+        onChange={(h) => setHelped(helped.includes(h) ? helped.filter((x) => x !== h) : [...helped, h])}
+      />
       <label className={css.field}>
         <span className={css.label}>메모 <small>(선택)</small></span>
         <textarea value={body} onChange={(e) => setBody(e.target.value)} className={css.textarea} rows={2} maxLength={300} placeholder="예: 창가 자리는 시끄러웠고 안쪽 칸막이가 나았음" />

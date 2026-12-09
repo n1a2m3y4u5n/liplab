@@ -34,7 +34,7 @@ const STORE_NAMES: Record<string, string> = {
 const KEY_WORDS: Record<string, string> = { health: '건강정보', 'family-voice': '가족 목소리 녹음', 'launch-news': '출시 소식', 'founder-intent': '창립 회원가 의향' };
 
 function readLocal() {
-  const out: { key: string; bytes: number; value: unknown }[] = [];
+  const out: { key: string; value: unknown }[] = [];
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i)!;
@@ -42,11 +42,13 @@ function readLocal() {
       const raw = localStorage.getItem(k) ?? '';
       let value: unknown = raw;
       try { value = JSON.parse(raw); } catch { /* keep raw */ }
-      out.push({ key: k, bytes: new Blob([raw]).size, value });
+      out.push({ key: k, value });
     }
   } catch { /* storage blocked */ }
   return out.sort((a, b) => a.key.localeCompare(b.key));
 }
+/** 사람이 읽는 이름만, 겹치지 않게(저장 이름과 용량은 화면에 두지 않는다, 결정 0017 §6) */
+const namesOf = (local: { key: string }[]) => [...new Set(local.map((x) => STORE_NAMES[x.key] ?? '그 밖의 기록'))];
 
 export function Privacy() {
   const calm = useCalm();
@@ -56,7 +58,7 @@ export function Privacy() {
   const [del, setDel] = useState<0 | 1 | 2>(0);
   const [downloaded, setDownloaded] = useState(false);
   const local = readLocal();
-  const total = local.reduce((a, x) => a + x.bytes, 0);
+  const names = namesOf(local);
 
   const setHealth = (on: boolean) => {
     if (!on) { setAskHealth(true); return; }
@@ -65,7 +67,7 @@ export function Privacy() {
   };
   const withdraw = () => {
     profileStore.set({ healthConsent: false, device: null, ciActivated: null, audiogram: null });
-    meActions.log({ key: 'health', on: false, version: CONSENT_VERSION.health, note: '기기·청력검사 결과 지움' });
+    meActions.log({ key: 'health', on: false, version: CONSENT_VERSION.health, note: '기기와 청력검사 결과 지움' });
     setAskHealth(false);
   };
   const download = () => {
@@ -104,7 +106,7 @@ export function Privacy() {
             <div className={m.panel}>
               <Toggle checked={p.healthConsent} onChange={setHealth} label="건강정보 동의" hint="기기와 청력검사 결과로 연습을 맞춰요">
                 <dl className={css.explain}>
-                  <div><dt>받는 것</dt><dd>보청기·인공와우, 인공와우 켠 날, 청력검사 결과</dd></div>
+                  <div><dt>받는 것</dt><dd>보청기나 인공와우, 인공와우 켠 날, 청력검사 결과</dd></div>
                   <div><dt>쓰는 곳</dt><dd>소리 지도와 연습 시작점 계산에만 써요</dd></div>
                   <div><dt>보관</dt><dd>가입 전엔 이 기기에만, 가입 뒤엔 암호화해서 둬요</dd></div>
                   <div><dt>끄면</dt><dd>바로 지우고, 연습 기록만으로 맞춰요</dd></div>
@@ -126,7 +128,7 @@ export function Privacy() {
                     <li key={i}>
                       <span className="num">{dateKo(e.at)} {new Date(e.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</span>
                       <span>{KEY_WORDS[e.key]} {e.on ? '동의' : '철회'}{e.note ? `, ${e.note}` : ''}</span>
-                      <span className="mono">{e.version.replace(/\s*·\s*/g, ', ')}</span>
+                      <span className={css.ver}>{e.version.replace(/\s*·\s*/g, ', ')}</span>
                     </li>
                   ))}
                 </ol>
@@ -139,20 +141,11 @@ export function Privacy() {
 
         <div className={m.stack}>
           <motion.section className={m.section} aria-labelledby="data-title" {...enter(1, calm)}>
-            <div className={m.sectionHead}><h2 id="data-title">이 기기에 저장된 것</h2><span className={`${m.meta} mono`}>{(total / 1024).toFixed(1)}KB</span></div>
+            <div className={m.sectionHead}><h2 id="data-title">이 기기에 저장된 것</h2></div>
             <div className={m.panel}>
-              <table className={css.table}>
-                <thead><tr><th scope="col">무엇</th><th scope="col" className="num">크기</th></tr></thead>
-                <tbody>
-                  {local.length ? local.map((x) => (
-                    <tr key={x.key}><td>{STORE_NAMES[x.key] ?? '그 밖의 기록'}</td><td className="mono">{x.bytes < 1024 ? `${x.bytes}B` : `${(x.bytes / 1024).toFixed(1)}KB`}</td></tr>
-                  )) : <tr><td colSpan={2}>저장된 기록이 없어요.</td></tr>}
-                </tbody>
-              </table>
-              <details className={css.keys}>
-                <summary>자세히: 저장 이름</summary>
-                <ul>{local.map((x) => <li key={x.key}><span>{STORE_NAMES[x.key] ?? '그 밖의 기록'}</span><code className="mono">{x.key}</code></li>)}</ul>
-              </details>
+              {names.length
+                ? <ul className={css.stored}>{names.map((n) => <li key={n}>{n}</li>)}</ul>
+                : <p className={m.note}>저장된 기록이 없어요.</p>}
               <div className={css.dl}>
                 <Button variant="secondary" onClick={download} icon={<DownloadSimple size={20} aria-hidden />}>내 데이터 파일로 내려받기</Button>
                 <p className={m.note} aria-live="polite">{downloaded ? '내려받았어요. 다른 앱에서도 여는 형식(JSON)이에요.' : '녹음은 들어 있지 않아요.'}</p>
@@ -179,7 +172,7 @@ export function Privacy() {
                   extra={!downloaded ? <Button variant="secondary" size="md" onClick={download}>먼저 내려받기</Button> : undefined}
                 >
                   <p><b>정말 모두 지울까요?</b> 지우면 되돌릴 수 없어요.{!downloaded && ' 먼저 내려받아 두면 나중에 다시 볼 수 있어요.'}</p>
-                  <ul className={css.wipeList}>{local.map((x) => <li key={x.key}>{STORE_NAMES[x.key] ?? '그 밖의 기록'}</li>)}</ul>
+                  <ul className={css.wipeList}>{names.map((n) => <li key={n}>{n}</li>)}</ul>
                 </Confirm>
               )}
               {del === 2 && (

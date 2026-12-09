@@ -1,26 +1,26 @@
-/* S4 모음 지도. The target region is the only coloured thing (action tint); my marks are ink. */
-.vowels { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s-2); }
+/* S4 모음 지도(결정 0017). 목표 범위만 보라(옅은 면), 내 표시는 먹색. 숫자 눈금 없이 축은 말로 읽는다. */
+.vowels { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .vowel {
-  min-height: 56px; border: 0; border-radius: var(--r-md); background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline-strong);
-  font-size: 26px; font-weight: 700; color: var(--ink-2); cursor: pointer;
-  transition: box-shadow var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+  min-height: 56px; border: 0; border-radius: var(--r-control); background: var(--paper-2); color: var(--ink-2); cursor: pointer;
+  font: inherit; font-size: var(--t-section); font-weight: var(--fw-heavy);
+  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
 }
-.vowel[aria-checked='true'] { box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); background: var(--surface); }
+.vowel[aria-checked='true'] { background: var(--action); color: var(--on-action); }
 .vowel:disabled { cursor: default; opacity: 0.6; }
-@media (hover: hover) { .vowel:not(:disabled):not([aria-checked='true']):hover { background: var(--surface-2); color: var(--ink); } }
-.mouth { font-size: var(--fs-md); color: var(--ink-2); word-break: keep-all; text-wrap: pretty; }
-.mouth b { color: var(--ink); margin-right: 6px; }
+@media (hover: hover) { .vowel:not(:disabled):not([aria-checked='true']):hover { background: var(--action-tint); color: var(--action-ink); } }
+.mouth { font-size: var(--t-body); color: var(--ink-2); word-break: keep-all; text-wrap: pretty; }
+.mouth b { color: var(--ink); margin-right: 6px; font-weight: var(--fw-heavy); }
+.setLine { margin-top: 8px; font-size: var(--t-small); font-weight: var(--fw-medium); color: var(--ink-3); }
 
 .chart { min-width: 0; }
 .chart svg { display: block; overflow: visible; }
 .grid { stroke: var(--hairline); stroke-width: 1; }
-.tick { font-family: var(--font-mono); font-size: 11px; fill: var(--ink-3); }
-.axis { font-size: 11px; fill: var(--ink-2); }
+.axis { font-size: var(--t-small); font-weight: var(--fw-semibold); fill: var(--ink-2); }
 .region ellipse { fill: none; stroke: var(--hairline-strong); stroke-width: 1; stroke-dasharray: 3 3; }
-.region text { font-size: 18px; font-weight: 700; fill: var(--ink-3); }
+.region text { font-size: var(--t-row); font-weight: var(--fw-heavy); fill: var(--ink-3); }
 .region[data-on] ellipse { fill: color-mix(in oklab, var(--action) 14%, transparent); stroke: var(--action); stroke-dasharray: none; stroke-width: 1.5; }
 .region[data-on] text { fill: var(--action); }
 .frame { fill: var(--ink); opacity: 0.28; }
 .me { fill: var(--ink); stroke: var(--surface); stroke-width: 2.5; }
-.meLabel { font-size: 13px; font-weight: 700; fill: var(--ink); }
+.meLabel { font-size: var(--t-small); font-weight: var(--fw-bold); fill: var(--ink); }
 .toward { stroke: var(--ink-2); stroke-width: 1.25; stroke-dasharray: 4 4; }

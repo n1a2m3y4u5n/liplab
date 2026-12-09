@@ -40,5 +40,8 @@ test('S3: count-in, lit beats, and the syllables found in the take', async ({ pa
   await expect(page.getByRole('button', { name: '한 번 더' })).toBeVisible({ timeout: 10_000 });
   await expect(page.getByText('박자가 고르게 맞았어요.')).toBeVisible();
   await expect(page.locator('dd').filter({ hasText: '/5' })).toHaveText('5/5');
+  // the pace is said in words, never as a rate (결정 0017)
+  await expect(page.locator('dd').filter({ hasText: /^(알맞은 빠르기예요|조금 느려요|조금 빨라요)$/ })).toBeVisible();
+  await expect(page.getByText(/음절\/초/)).toHaveCount(0);
   await expect(page.getByRole('img', { name: /본보기 5음절, 내 소리에서 5음절/ })).toBeVisible();
 });

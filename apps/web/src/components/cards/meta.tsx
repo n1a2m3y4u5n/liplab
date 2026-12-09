@@ -2,11 +2,6 @@ import { Bank, ChatsCircle, ForkKnife, Hospital, Phone, UsersThree, type Icon } 
 import { SITUATION_LABEL, type Situation } from '../../state/cards';
 import css from './meta.module.css';
 
-/** v3: the 3D art (public/f3d) beside a situation's heading */
-export const SITUATION_ART: Record<Situation, string> = {
-  hospital: 'hospital', office: 'office', meeting: 'meeting', restaurant: 'restaurant', phone: 'phone', general: 'balloon',
-};
-
 export const SITUATION_ICON: Record<Situation, Icon> = {
   hospital: Hospital,
   office: Bank,

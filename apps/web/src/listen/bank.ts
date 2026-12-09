@@ -100,12 +100,12 @@ export const STEPS: Record<UnitId, StepDef[]> = {
     { id: 'syllables', label: '음절 수', short: '음절 수', lead: '무슨 말인지 몰라도 괜찮아요. 소리가 몇 번 솟았는지 세어요.' },
     { id: 'length', label: '길이', short: '길이', lead: '낱말 하나처럼 짧은 말인지, 문장처럼 긴 말인지 들어요.' },
     { id: 'pitch', label: '높낮이', short: '높낮이', lead: '같은 말이라도 끝이 올라가면 질문, 내려가면 대답이에요.' },
-    { id: 'ling', label: 'Ling-6', short: 'Ling-6', lead: '아·이·우·음·쉬·스 여섯 소리가 들리는지, 서로 구별되는지 살펴봐요.' },
+    { id: 'ling', label: 'Ling-6', short: 'Ling-6', lead: '아, 이, 우, 음, 쉬, 스 여섯 소리가 들리는지, 서로 구별되는지 살펴봐요.' },
   ],
   L4: [
-    { id: 'w1', label: '1음절', short: '한 글자', lead: '밥·방·밤처럼 소리 하나만 다른 한 글자 낱말이에요.' },
-    { id: 'w2', label: '2음절', short: '두 글자', lead: '포도·파도처럼 한 글자만 다른 두 글자 낱말이에요.' },
-    { id: 'w3', label: '3음절', short: '세 글자', lead: '숟가락·젓가락처럼 길어지면 앞뒤 소리가 도와줘요.' },
+    { id: 'w1', label: '1음절', short: '한 글자', lead: '밥, 방, 밤처럼 소리 하나만 다른 한 글자 낱말이에요.' },
+    { id: 'w2', label: '2음절', short: '두 글자', lead: '포도, 파도처럼 한 글자만 다른 두 글자 낱말이에요.' },
+    { id: 'w3', label: '3음절', short: '세 글자', lead: '숟가락, 젓가락처럼 길어지면 앞뒤 소리가 도와줘요.' },
   ],
   L5: [
     { id: 'phrase', label: '구', short: '짧은 말', lead: '"물 좀 주세요"처럼 짧은 말에서 핵심어 하나를 찾아요.' },
@@ -126,7 +126,7 @@ export const STEPS: Record<UnitId, StepDef[]> = {
 
 export const UNIT_IDS = Object.keys(STEPS) as UnitId[];
 export const UNIT_TAG: Record<UnitId, string> = { L0: 'l0', L1: 'l1', L4: 'l4', L5: 'l5', L6: 'l6', L7: 'l7' };
-export const UNIT_NAME: Record<UnitId, string> = { L0: '생활 소리', L1: '말소리의 모양', L4: '낱말', L5: '구·문장', L6: '실생활', L7: '숫자 듣기' };
+export const UNIT_NAME: Record<UnitId, string> = { L0: '생활 소리', L1: '말소리의 모양', L4: '낱말', L5: '구와 문장', L6: '실생활', L7: '숫자 듣기' };
 
 const BANK: Record<UnitId, Item[]> = { L0: SOUNDS, L1: SHAPES, L4: WORDS, L5: SENTENCES, L6: REAL, L7: NUMBERS };
 

@@ -1,0 +1,9 @@
+/* 작은 청력도: 옅은 판 위에 선 하나, 글 축. 글자 --t-small */
+.svg { display: block; width: 100%; max-width: 30rem; height: auto; overflow: visible; }
+.frame { fill: var(--surface); stroke: var(--hairline); stroke-width: 1; }
+.hatchLine { stroke: var(--data-soft, var(--hairline-strong)); stroke-width: 2; }
+.line { fill: none; stroke: var(--data); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.dot { fill: var(--surface); stroke: var(--data); stroke-width: 2; }
+.word { font-size: 12px; font-weight: 700; fill: var(--ink-3); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.axis { font-size: 12px; font-weight: 600; fill: var(--ink-2); }
+:global(:root[data-contrast='high']) .frame { stroke: var(--ink); }

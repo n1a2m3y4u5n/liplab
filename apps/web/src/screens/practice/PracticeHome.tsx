@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
-import { m as motion } from 'motion/react';
+import { AnimatePresence, m as motion } from 'motion/react';
 import { CaretRight, Info } from '../../components/icons/lite';
-import { enter, useCalm } from '../../components/ui/useCalm';
+import { EASE_OUT, enter, useCalm } from '../../components/ui/useCalm';
 import { HOSPITAL, LIP_LESSONS, SPEAK_UNITS, UNITS, contrastsOf } from '../../data/curriculum';
 import { PHONEMES } from '../../data/phonemes';
 import { ListenPath } from '../../components/practice/ListenPath';
@@ -30,7 +30,6 @@ const SOUND_WORD: Record<SoundState, string> = { familiar: '익숙해짐', pract
 /** the three mouths shown in the 입모양 room, each linking to its own lesson */
 const MOUTHS = ['ㅁ', 'ㅗ', 'ㅜ'] as const;
 const lessonOfJamo = (j: string) => LIP_LESSONS.find((l) => l.jamo.includes(j)) ?? LIP_LESSONS[0]!;
-const LIP_JAMO = LIP_LESSONS.reduce((n, l) => n + l.jamo.length, 0);
 
 /** curriculum contrasts today's ladder already plays (some step's option set holds all of its examples) */
 const coveredIn = (unit: (typeof UNITS)[number]['id']) => contrastsOf(unit).filter((x) => coveringSteps(x.examples).length > 0).length;
@@ -145,29 +144,50 @@ function Tools({ d }: { d: Data }) {
   );
 }
 
-/** The room's header: name, then (phone) the status as a link with a chevron, or (wide) the status and a tint button. */
-function RoomSide({ id, name, status, wide, link, cta }: {
+/**
+ * 방 하나의 틀: 머리(이름 + 오른쪽 링크 44px), 그림, 바로 시작하는 버튼. 휴대폰은 위에서 아래로, 넓은 화면(820px+)은
+ * 왼쪽 열에 이름·상태·버튼, 오른쪽에 큰 그림. 버튼은 두 너비 모두 있다(휴대폰에서도 방마다 바로 시작).
+ */
+function Room({ id, name, head, stat, cta, extra, children, i, anchor }: {
   id: string;
   name: string;
-  status: ReactNode;
-  wide: ReactNode;
-  link: { to: string; onClick?: () => void; hash?: boolean };
+  /** right of the name: a link (or the listening-path toggle), 44px tall */
+  head: ReactNode;
+  /** wide screens: one line of where it stands */
+  stat: ReactNode;
   cta: { to: string; label: string };
+  /** below the room, full width (the listening path) */
+  extra?: ReactNode;
+  children: ReactNode;
+  i: number;
+  anchor?: string;
 }) {
-  const inner = <><span className="visually-hidden">{name}: </span><span>{status}</span><Chev /></>;
+  const reduce = useCalm();
   return (
-    <div className={css.side}>
-      <h2 id={id} className={css.name}>{name}</h2>
-      {link.hash
-        ? <a href={link.to} className={css.status} onClick={link.onClick}>{inner}</a>
-        : <Link to={link.to} className={css.status} viewTransition>{inner}</Link>}
-      <p className={css.stat}>{wide}</p>
-      <Link to={cta.to} className={css.cta} viewTransition>{cta.label}<CaretRight size={18} weight="bold" aria-hidden /></Link>
-    </div>
+    <motion.section id={anchor} className={css.room} aria-labelledby={id} {...enter(i, reduce)}>
+      <div className={css.side}>
+        <h2 id={id} className={css.name}>{name}</h2>
+        {head}
+        <p className={css.stat}>{stat}</p>
+      </div>
+      <div className={css.visual}>{children}</div>
+      <div className={css.act}>
+        <Link to={cta.to} className={css.cta} viewTransition>{cta.label}<CaretRight size={18} weight="bold" aria-hidden /></Link>
+      </div>
+      {extra}
+    </motion.section>
   );
 }
 
-function ListenRoom({ d, onboarded, openPath }: { d: Data; onboarded: boolean; openPath: () => void }) {
+function HeadLink({ to, label, children }: { to: string; label: string; children: ReactNode }) {
+  return (
+    <Link to={to} className={css.status} viewTransition>
+      <span className="visually-hidden">{label}: </span><span>{children}</span><Chev />
+    </Link>
+  );
+}
+
+function ListenRoom({ d, onboarded, pathOpen, setPathOpen }: { d: Data; onboarded: boolean; pathOpen: boolean; setPathOpen: (v: boolean) => void }) {
   const reduce = useCalm();
   const n = d.sounds.length;
   const by = (s: SoundState) => d.sounds.filter((x) => x.state === s).map((x) => x.label).join(', ');
@@ -177,25 +197,56 @@ function ListenRoom({ d, onboarded, openPath }: { d: Data; onboarded: boolean; o
   const cta = !onboarded
     ? { to: '/welcome', label: '시작점 만들기' }
     : { to: '/session/today', label: d.plan.first || !d.plan.listening ? '듣기 시작' : '이어서 듣기' };
+  const stat = <><em className="num">{d.familiar}</em><span className="num">/{n}</span> 익숙해짐{d.practicing > 0 && <>, <span className="num">{d.practicing}</span>개 연습 중</>}</>;
+  const emphasis = d.plan.hearing?.emphasis ?? [];
   return (
-    <motion.section className={css.room} aria-labelledby="room-listen" {...enter(1, reduce)}>
-      <RoomSide
-        id="room-listen"
-        name="듣기"
-        status={<><em className="num">{d.familiar}</em><span className="num">/{n}</span> 익숙해짐</>}
-        wide={<><em className="num">{d.familiar}</em><span className="num">/{n}</span> 익숙해짐{d.practicing > 0 && <>, <span className="num">{d.practicing}</span>개 연습 중</>}</>}
-        link={{ to: '#listen-path', hash: true, onClick: openPath }}
-        cta={cta}
-      />
-      <div className={css.visual}>
-        <div className={css.grid20} role="img" aria-label={`소리 ${n}개. ${label}`}>
-          {d.sounds.map((s) => <i key={s.id} data-s={s.state}>{s.label}</i>)}
-        </div>
-        {d.plan.hearing && (
-          <p className={css.note}><Info size={18} aria-hidden className={css.noteIcon} /><span>{d.plan.hearing.note}</span></p>
-        )}
+    <Room
+      id="room-listen"
+      anchor="listen-path"
+      name="듣기"
+      i={1}
+      head={
+        // 듣기 길(앱이 고르는 7단계): 이 방 머리에서 바로 펼친다. /practice#listen-path, #step-…도 여기를 연다.
+        <button type="button" className={css.status} aria-expanded={pathOpen} aria-controls="listen-path-steps" onClick={() => setPathOpen(!pathOpen)}>
+          <span>듣기 길 <span className="num">{d.plan.stepIndex + 1}/{d.steps.length}</span>단계</span>
+          <Chev className={css.chevDown} />
+        </button>
+      }
+      stat={stat}
+      cta={cta}
+      extra={
+        <AnimatePresence initial={false}>
+          {pathOpen && (
+            <motion.div
+              id="listen-path-steps"
+              className={css.path}
+              initial={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+              animate={reduce ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+              transition={{ duration: reduce ? 0.15 : 0.36, ease: EASE_OUT }}
+            >
+              <div className={css.pathInner}>
+                <ListenPath steps={d.steps} mastery={d.mastery} plan={d.plan} onboarded={onboarded} />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      }
+    >
+      <div className={css.grid20} role="img" aria-label={`소리 ${n}개. ${label}`}>
+        {d.sounds.map((s) => <i key={s.id} data-s={s.state}>{s.label}</i>)}
       </div>
-    </motion.section>
+      <p className={css.caption}>{stat}</p>
+      {d.plan.hearing && (
+        <p className={css.note}>
+          <Info size={18} aria-hidden className={css.noteIcon} />
+          <span>
+            {emphasis.length > 0 ? <>내 청력도에 맞춰 ‘{emphasis.join(', ')}’를 먼저 넣었어요. </> : <>내 청력도에 맞춰 순서를 바꿨어요. </>}
+            앱의 예상이고, 청력검사가 아니에요.
+          </span>
+        </p>
+      )}
+    </Room>
   );
 }
 
@@ -217,29 +268,27 @@ function Mouth({ jamo }: { jamo: string }) {
 }
 
 function LipsRoom({ d }: { d: Data }) {
-  const reduce = useCalm();
   const total = LIP_LESSONS.length;
   const status = d.lipsFamiliar > 0
     ? <><em className="num">{d.lipsFamiliar}</em><span className="num">/{total}</span> 익숙해짐</>
-    : <><em className="num">{d.lipsSeen}</em><span className="num">/{total}</span> 단원 봤어요</>;
-  const more = LIP_JAMO - MOUTHS.length;
+    : <><em className="num">{d.lipsSeen}</em><span className="num">/{total}</span> 수업 봤어요</>;
   return (
-    <motion.section className={css.room} aria-labelledby="room-lips" {...enter(2, reduce)}>
-      <RoomSide
-        id="room-lips"
-        name="입모양"
-        status={status}
-        wide={<>{status}, 다음은 {d.lipsNext.title}</>}
-        link={{ to: `/practice/lips/${d.lipsNext.id}` }}
-        cta={{ to: `/practice/lips/${d.lipsNext.id}`, label: d.lipsSeen > 0 ? '이어서 보기' : '보기 시작' }}
-      />
-      <div className={`${css.visual} ${css.mouths}`}>
+    <Room
+      id="room-lips"
+      name="입모양"
+      i={2}
+      head={<HeadLink to="/practice/lips" label="입모양 수업 전체">{status}</HeadLink>}
+      stat={<>{status}, 다음은 {d.lipsNext.title}</>}
+      cta={{ to: `/practice/lips/${d.lipsNext.id}`, label: d.lipsSeen > 0 ? '이어서 보기' : '보기 시작' }}
+    >
+      <div className={css.mouths}>
         {MOUTHS.map((j) => <Mouth key={j} jamo={j} />)}
         <Link to="/practice/lips" className={css.moreMouths} viewTransition>
-          <b className="num">+{more}</b>입모양 더 보기
+          <span>수업 <b className="num">{total}</b>개</span>
+          <span>모두 보기</span>
         </Link>
       </div>
-    </motion.section>
+    </Room>
   );
 }
 
@@ -264,20 +313,18 @@ function VoiceSketch() {
 }
 
 function SpeakRoom() {
-  const reduce = useCalm();
   const first = SPEAK_UNITS[0]!;
   return (
-    <motion.section className={css.room} aria-labelledby="room-speak" {...enter(3, reduce)}>
-      <RoomSide
-        id="room-speak"
-        name="말하기"
-        status={<>{first.title}부터</>}
-        wide={<>단원 <span className="num">{SPEAK_UNITS.length}</span>개, {first.title}부터</>}
-        link={{ to: '/practice/speak' }}
-        cta={{ to: '/practice/speak', label: '말하기 시작' }}
-      />
-      <div className={css.visual}><VoiceSketch /></div>
-    </motion.section>
+    <Room
+      id="room-speak"
+      name="말하기"
+      i={3}
+      head={<HeadLink to="/practice/speak" label="말하기 단원 전체">단원 <span className="num">{SPEAK_UNITS.length}</span>개</HeadLink>}
+      stat={<>단원 <span className="num">{SPEAK_UNITS.length}</span>개, {first.title}부터</>}
+      cta={{ to: `/practice/speak/${first.id}`, label: '말하기 시작' }}
+    >
+      <VoiceSketch />
+    </Room>
   );
 }
 
@@ -318,34 +365,6 @@ function UnitsList() {
   );
 }
 
-/** Everything else this tab reaches: the listening path (opens in place; /practice#listen-path and #step-… open it), lessons, the mirror. */
-function MoreList({ d, onboarded, open, setOpen }: { d: Data; onboarded: boolean; open: boolean; setOpen: (v: boolean) => void }) {
-  return (
-    <section className={css.group} aria-labelledby="more-h">
-      <h2 id="more-h" className={css.groupTitle}>더 보기</h2>
-      <ul className={css.list}>
-        <li id="listen-path" className={css.pathItem}>
-          <button type="button" className={css.li} aria-expanded={open} aria-controls={open ? 'listen-path-steps' : undefined} onClick={() => setOpen(!open)}>
-            <span className={css.liTitle}>듣기 길</span>{' '}
-            <span className={css.liValue}><span>오늘은 <span className="num">{d.plan.stepIndex + 1}</span>단계</span><Chev className={css.chevDown} /></span>
-          </button>
-          {open && (
-            <div id="listen-path-steps" className={css.path}>
-              <ListenPath steps={d.steps} mastery={d.mastery} plan={d.plan} onboarded={onboarded} />
-            </div>
-          )}
-        </li>
-        <li>
-          <Link to="/practice/lips" className={css.li} viewTransition>
-            <span className={css.liTitle}>입모양 수업</span>{' '}
-            <span className={css.liValue}><span><span className="num">{LIP_LESSONS.length}</span>개</span><Chev /></span>
-          </Link>
-        </li>
-      </ul>
-    </section>
-  );
-}
-
 export function PracticeHome() {
   const reduce = useCalm();
   const d = usePracticeData();
@@ -370,14 +389,13 @@ export function PracticeHome() {
           <p className={css.sub}>내 귀와 눈에 맞춰 단계가 바뀌어요</p>
         </motion.header>
         <div className={css.rooms}>
-          <ListenRoom d={d} onboarded={onboarded} openPath={() => setToggled(true)} />
+          <ListenRoom d={d} onboarded={onboarded} pathOpen={pathOpen} setPathOpen={setToggled} />
           <LipsRoom d={d} />
           <SpeakRoom />
         </div>
         <Tools d={d} />
         <div className={css.more}>
           <UnitsList />
-          <MoreList d={d} onboarded={onboarded} open={pathOpen} setOpen={setToggled} />
         </div>
       </div>
     </div>

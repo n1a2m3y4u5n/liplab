@@ -18,6 +18,7 @@ import { alignPair } from '../audio/align';
 import { ssnBuffer } from '../audio/ssn';
 import { weightedSnr } from '@liplab/engine';
 import { clipUrl, useSession, type Item } from '../session/useSession';
+import { AddedNote } from '../components/session/SettingsSheet';
 import css from './Session.module.css';
 
 /** What the learner can SEE on the speaker's face (they watch, not speak), and plainly when it is not visible. */
@@ -154,7 +155,8 @@ function Ticks({ deck, index }: { deck: { key: string; seg: string; retest?: boo
       groups={deck.map((d) => SEG_GROUP[d.seg] ?? 1)}
       marked={(i) => !!deck[i]?.retest}
       keys={deck.map((d) => d.key)}
-      addedText={(n) => `다시 들을 문제 ${n}개가 뒤에 붙었어요`}
+      addedText={(n) => `틀린 문제 ${n}개가 조금 뒤에 소리만으로 다시 나와요`}
+      addedPill={false}
     />
   );
 }
@@ -179,6 +181,7 @@ function SessionRun() {
   const [panel, setPanel] = useState<'none' | 'compare' | 'lips'>('none');
   const [cmp, setCmp] = useState<{ a: Playback | null; b: Playback | null; on: 'a' | 'b' | null }>({ a: null, b: null, on: null });
   const stopRef = useRef<() => void>(() => {});
+  const cmpRef = useRef<HTMLDivElement>(null);
 
   const item = s.item;
   const quiet = useClip(item?.answer, item?.voice);
@@ -282,158 +285,173 @@ function SessionRun() {
   // the sounds that tell this item's options apart, for the ruler by the answers
   const optionJamo = [...new Set(item.options.map((o) => contrastPoint(o, item.options)).filter((p) => p && p.pos !== '음절 수').map((p) => p!.jamo).filter((j) => HZ_BY_LABEL.has(j)))];
 
+  // the two sounds of a miss on the low-to-high strip: on a phone the strip lives only here (critique 2026-12-09)
+  const missJamo = [target, pickedJamo].filter((j, i, a) => j && HZ_BY_LABEL.has(j) && a.indexOf(j) === i);
+  const answered = s.phase !== 'ready';
+  const lay = reduce ? false : true;
+  const layT = { duration: 0.34, ease: [0.22, 1, 0.36, 1] as const };
+
   return (
-    <div className={css.page} data-sheet={s.phase !== 'ready' || undefined}>
+    <div className={css.page} data-sheet={answered || undefined}>
       <header className={css.top}>
         <Link to="/" className={css.close} aria-label="연습 그만하기 (지금까지 한 건 저장돼요)"><X size={24} weight="bold" /></Link>
         <Ticks deck={s.deck} index={s.index} />
         <span className={css.seg}>{SEGMENT_LABEL[item.seg]}</span>
+        <AddedNote total={s.deck.length} text="틀린 문제가 조금 뒤에 소리만으로 다시 나와요" />
       </header>
 
-      <main className={css.main}>
-        <section className={css.stage}>
-          <div className={css.prompt}>
-            {item.retest && <span className={css.badge}><ArrowClockwise size={16} weight="bold" aria-hidden />다시 들어 봐요, 소리만</span>}
-            <p className={css.ask}>잘 듣고 고르세요</p>
-            <h1>어느 소리였어요?</h1>
-          </div>
-
-          <div className={css.pad} data-playing={playing || undefined}>
+      <main className={css.main} data-answered={answered || undefined}>
+        <div className={css.colPad}>
+          <motion.div layout={lay} transition={layT} className={css.pad} data-playing={playing || undefined}>
             <div className={css.playSpot}>
               <motion.button
                 type="button"
+                layout={lay}
                 className={css.play}
                 onClick={playTarget}
                 disabled={!clip}
                 whileTap={reduce ? undefined : { scale: 0.94 }}
-                transition={{ type: 'spring', stiffness: 520, damping: 38 }}
+                transition={{ type: 'spring', stiffness: 520, damping: 38, layout: layT }}
                 aria-label={plays === 0 ? '소리 듣기' : '다시 듣기'}
               >
                 {plays === 0 ? <Play size={54} weight="fill" /> : <ArrowClockwise size={50} weight="bold" />}
               </motion.button>
-              <p className={css.playCap} aria-hidden>{!clip ? '소리 준비 중' : plays === 0 ? '눌러서 들어요' : '한 번 더 듣기'}</p>
+              <motion.div layout={lay ? 'position' : false} transition={layT} className={css.playText}>
+                <p className={css.playCap} aria-hidden>{!clip ? '소리 준비 중' : plays === 0 ? '눌러서 들어요' : '한 번 더 듣기'}</p>
+                <p className={css.voice}>
+                  <SpeakerHigh size={16} aria-hidden /> 기계 생성 음성, {item.voice.startsWith('f') ? '여성' : '남성'} {item.voice.slice(1)}
+                  {noisyNow && mixed && <SnrLabel snr={mixed.snr} />}
+                  {plan.noise && !item.noisy && <span className={css.snr}>조용한 곳</span>}
+                </p>
+              </motion.div>
             </div>
             <div className={css.waveWrap}>
-              <Waveform env={s.phase === 'ready' && plays === 0 ? null : clip?.env ?? null} noise={noisyNow && clip === mixed ? mixed?.floor : null} playback={pb} band={band} height={84} label={noisyNow ? '지금 들은 소리의 모양. 빗금은 함께 깔린 잡음이에요' : '지금 들은 소리의 모양'} />
+              <Waveform env={!answered && plays === 0 ? null : clip?.env ?? null} noise={noisyNow && clip === mixed ? mixed?.floor : null} playback={pb} band={band} height={84} label={noisyNow ? '지금 들은 소리의 모양. 빗금은 함께 깔린 잡음이에요' : '지금 들은 소리의 모양'} />
             </div>
-            <div className={css.padControls}>
-              <div className={css.rate} role="radiogroup" aria-label="빠르기">
-                {([1, 0.8] as const).map((r) => (
-                  <button key={r} type="button" role="radio" aria-checked={rate === r} onClick={() => setRate(r)}>
-                    {r === 1 ? '보통' : '천천히'}<small className="mono">{r === 1 ? '1×' : '0.8×'}</small>
-                  </button>
-                ))}
-              </div>
+            <div className={css.rate} role="radiogroup" aria-label="빠르기">
+              {([1, 0.8] as const).map((r) => (
+                <button key={r} type="button" role="radio" aria-checked={rate === r} onClick={() => setRate(r)}>
+                  {r === 1 ? '보통' : '천천히'}
+                </button>
+              ))}
             </div>
-            <p className={css.voice}>
-              <SpeakerHigh size={16} aria-hidden /> 기계 생성 음성, {item.voice.startsWith('f') ? '여성' : '남성'} {item.voice.slice(1)}
-              {noisyNow && mixed && <SnrLabel snr={mixed.snr} />}
-              {plan.noise && !item.noisy && <span className={css.snr}>조용한 곳</span>}
-            </p>
-          </div>
-        </section>
+          </motion.div>
+        </div>
 
-        <section className={css.answers} aria-label="보기">
-          <div className={css.options} data-n={item.options.length}>
-            {item.options.map((opt, i) => {
-              const isPicked = s.picked === opt;
-              const isAnswer = opt === item.answer;
-              const state = s.phase === 'ready' ? 'idle'
-                : isPicked && isAnswer ? 'correct'
-                : isPicked ? 'retry'
-                : isAnswer && s.phase === 'answered-retry' ? 'reveal' : 'dim';
-              return (
-                <motion.button
-                  key={opt}
-                  type="button"
-                  className={`${css.opt} sq`}
-                  data-state={state}
-                  data-testanswer={import.meta.env.DEV && isAnswer ? '1' : undefined}
-                  disabled={s.phase !== 'ready' || plays === 0}
-                  onClick={() => choose(opt)}
-                  whileTap={reduce || s.phase !== 'ready' ? undefined : { scale: 0.96 }}
-                  data-key={i + 1}
-                  aria-keyshortcuts={String(i + 1)}
-                >
-                  <span className={css.syl}>{opt}</span>
-                  {state !== 'idle' && state !== 'dim' && <span className="visually-hidden">{state === 'correct' ? ', 맞았어요' : state === 'retry' ? ', 고른 답' : ', 정답'}</span>}
-                  {state === 'correct' && <CheckMark />}
-                  {state === 'retry' && <ArrowClockwise className={css.retryIcon} size={22} weight="bold" aria-hidden />}
-                  {state === 'reveal' && <span className={css.revealTag}>정답</span>}
-                </motion.button>
-              );
-            })}
-          </div>
-          {plays === 0 && <p className={css.hint}><Ear size={18} aria-hidden /> 먼저 소리를 들어 보세요</p>}
-          {optionJamo.length > 1 && <div className={css.freq}><FrequencyStrip focus={optionJamo} label={`이 문제의 소리 ${optionJamo.join(', ')}의 높낮이 위치`} /></div>}
-        </section>
+        <div className={css.colAsk}>
+          <motion.div layout={lay ? 'position' : false} transition={layT} className={css.prompt}>
+            {item.retest && <span className={css.badge}><ArrowClockwise size={16} weight="bold" aria-hidden />다시 들어 봐요, 소리만</span>}
+            <p className={css.ask}>잘 듣고 고르세요</p>
+            <h1>어느 소리였어요?</h1>
+          </motion.div>
 
-        <AnimatePresence>
-          {s.phase !== 'ready' && (
-            <motion.aside
-              key={item.key}
-              className={css.sheet}
-              data-tone={s.phase === 'answered-correct' ? 'correct' : 'retry'}
-              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 28 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduce ? { opacity: 0 } : { opacity: 0, y: 16, transition: { duration: 0.16 } }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              aria-live="polite"
-            >
-              {s.phase === 'answered-correct' ? (
-                <div className={css.sheetBody}>
-                  <p className={css.sheetTitle}>맞았어요. <b>‘{item.answer}’</b>{josa(item.answer, '이에요', '예요')}.</p>
-                  <p className={css.sheetSub}>{item.retest ? '소리만으로 다시 알아들었어요.' : point?.pos === '음절 수' ? `${point.jamo}을 들었어요.` : point ? `${point.pos} ${point.jamo}${josa(point.jamo, '을', '를')} 들었어요.` : '잘 들었어요.'}</p>
-                </div>
-              ) : (
-                <div className={css.sheetBody}>
-                  <p className={css.sheetTitle}><b>‘{item.answer}’</b>{josa(item.answer, '과', '와')} <b>‘{s.picked}’</b>{josa(s.picked ?? '', '이', '가')} 헷갈렸어요.</p>
-                  <p className={css.sheetSub}>두 소리를 비교해 볼게요. 이 문제는 조금 뒤에 소리만으로 다시 나와요.</p>
+          <motion.section layout={lay ? 'position' : false} transition={layT} className={css.answers} aria-label="보기">
+            <div className={css.options} data-n={item.options.length}>
+              {item.options.map((opt, i) => {
+                const isPicked = s.picked === opt;
+                const isAnswer = opt === item.answer;
+                const state = s.phase === 'ready' ? 'idle'
+                  : isPicked && isAnswer ? 'correct'
+                  : isPicked ? 'retry'
+                  : isAnswer && s.phase === 'answered-retry' ? 'reveal' : 'dim';
+                return (
+                  <motion.button
+                    key={opt}
+                    type="button"
+                    className={`${css.opt} sq`}
+                    data-state={state}
+                    data-testanswer={import.meta.env.DEV && isAnswer ? '1' : undefined}
+                    disabled={s.phase !== 'ready' || plays === 0}
+                    onClick={() => choose(opt)}
+                    whileTap={reduce || s.phase !== 'ready' ? undefined : { scale: 0.96 }}
+                    data-key={i + 1}
+                    aria-keyshortcuts={String(i + 1)}
+                  >
+                    <span className={css.syl}>{opt}</span>
+                    {state !== 'idle' && state !== 'dim' && <span className="visually-hidden">{state === 'correct' ? ', 맞았어요' : state === 'retry' ? ', 고른 답' : ', 정답'}</span>}
+                    {state === 'correct' && <CheckMark />}
+                    {state === 'retry' && <ArrowClockwise className={css.retryIcon} size={22} weight="bold" aria-hidden />}
+                    {state === 'reveal' && <span className={css.revealTag}>정답</span>}
+                  </motion.button>
+                );
+              })}
+            </div>
+            {plays === 0 && <p className={css.hint}><Ear size={18} aria-hidden /> 먼저 소리를 들어 보세요</p>}
+            {optionJamo.length > 1 && <div className={css.freq}><FrequencyStrip focus={optionJamo} label={`이 문제의 소리 ${optionJamo.join(', ')}의 높낮이 위치`} /></div>}
+          </motion.section>
 
-                  <AnimatePresence initial={false}>
-                    {panel === 'compare' && (
-                      <motion.div className={css.compare} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}>
-                        {(['a', 'b'] as const).map((k) => (
-                          <div key={k} className={`${css.cmpCard} sq`} data-on={cmp.on === k || undefined} data-k={k}>
-                            <span className={css.cmpSyl}>{k === 'a' ? item.answer : s.picked}</span>
-                            <span className={css.cmpTag}>{k === 'a' ? '정답' : '고른 답'}</span>
-                            <Waveform env={aligned ? aligned[k].env : (k === 'a' ? quiet : pickedClip)?.env ?? null} span={aligned?.[k].span} mark={aligned?.mark} markOn={cmp.on === k} playback={cmp[k]} band={k === 'a' ? band : pickedBand} height={44} />
-                          </div>
-                        ))}
-                        {aligned?.mark && point && (
-                          <p className={css.diffCue}><i aria-hidden />여기가 달라요: {diffCue(point.pos, target, pickedJamo)}</p>
-                        )}
-                      </motion.div>
-                    )}
-                    {panel === 'lips' && (
-                      <motion.div className={css.lips} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
-                        {target ? (
-                          <p><b className={css.jamo} data-band={jamoBand(target, band)}>{target}</b>{LIP_HINT[target] ?? '입 모양으로는 구별이 어려운 소리예요. 앞뒤 말과 소리로 알아요.'}</p>
-                        ) : (
-                          <p>소리가 몇 번 나는지 입이 열리고 닫히는 횟수로 세어 보세요. ‘{item.answer}’{josa(item.answer, '은', '는')} {item.answer.length}번이에요.</p>
-                        )}
-                        {pickedJamo && pickedJamo !== target && LIP_HINT[pickedJamo] && <p><b className={css.jamo} data-band={jamoBand(pickedJamo, band)}>{pickedJamo}</b>{LIP_HINT[pickedJamo]}</p>}
-                        <small>3D 입모양은 언어재활사 검수 뒤에 열려요.</small>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-
-                  <div className={css.sheetActions}>
-                    <button type="button" className={css.secondary} onClick={compare} disabled={!pickedClip || cmp.on !== null}>
-                      <Ear size={20} aria-hidden /> 두 소리 비교하기
-                    </button>
-                    <button type="button" className={css.secondary} onClick={() => { s.setHinted(true); setPanel('lips'); }}>
-                      입모양 힌트
-                    </button>
+          <AnimatePresence>
+            {answered && (
+              <motion.aside
+                key={item.key}
+                className={css.sheet}
+                data-tone={s.phase === 'answered-correct' ? 'correct' : 'retry'}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 28 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: 16, transition: { duration: 0.16 } }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                aria-live="polite"
+              >
+                {s.phase === 'answered-correct' ? (
+                  <div className={css.sheetBody}>
+                    <p className={css.sheetTitle}>맞았어요. <b>‘{item.answer}’</b>{josa(item.answer, '이에요', '예요')}.</p>
+                    <p className={css.sheetSub}>{item.retest ? '소리만으로 다시 알아들었어요.' : point?.pos === '음절 수' ? `${point.jamo}을 들었어요.` : point ? `${point.pos} ${point.jamo}${josa(point.jamo, '을', '를')} 들었어요.` : '잘 들었어요.'}</p>
                   </div>
-                </div>
-              )}
-              <button type="button" className={`${css.next} sq`} onClick={s.next} autoFocus>
-                다음 <ArrowRight size={20} weight="bold" aria-hidden />
-              </button>
-            </motion.aside>
-          )}
-        </AnimatePresence>
+                ) : (
+                  <div className={css.sheetBody}>
+                    <p className={`${css.sheetTitle} ${css.pickRow}`}>
+                      <span className={css.pick} data-k="picked"><small>고른 답</small><b>{s.picked}</b></span>
+                      <span className={css.pick} data-k="answer"><small>정답</small><b>{item.answer}</b></span>
+                    </p>
+                    <p className={css.sheetSub}>이 문제는 조금 뒤에 소리만으로 한 번 더 나와요.</p>
+
+                    <AnimatePresence initial={false}>
+                      {panel === 'compare' && (
+                        <motion.div className={css.compare} onAnimationComplete={(d) => { if ((d as { height?: unknown }).height === 'auto') cmpRef.current?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); }} ref={cmpRef} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}>
+                          {(['a', 'b'] as const).map((k) => (
+                            <div key={k} className={`${css.cmpCard} sq`} data-on={cmp.on === k || undefined} data-k={k}>
+                              <span className={css.cmpSyl}>{k === 'a' ? item.answer : s.picked}</span>
+                              <span className={css.cmpTag}>{k === 'a' ? '정답' : '고른 답'}</span>
+                              <Waveform env={aligned ? aligned[k].env : (k === 'a' ? quiet : pickedClip)?.env ?? null} span={aligned?.[k].span} mark={aligned?.mark} markOn={cmp.on === k} playback={cmp[k]} band={k === 'a' ? band : pickedBand} height={44} />
+                            </div>
+                          ))}
+                          {aligned?.mark && point && (
+                            <p className={css.diffCue}><i aria-hidden />여기가 달라요: {diffCue(point.pos, target, pickedJamo)}</p>
+                          )}
+                          {missJamo.length > 1 && (
+                            <div className={css.cmpFreq}><FrequencyStrip focus={missJamo} label={`${missJamo.join(', ')}의 높낮이 위치`} /></div>
+                          )}
+                        </motion.div>
+                      )}
+                      {panel === 'lips' && (
+                        <motion.div className={css.lips} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
+                          {target ? (
+                            <p><b className={css.jamo} data-band={jamoBand(target, band)}>{target}</b>{LIP_HINT[target] ?? '입 모양으로는 구별이 어려운 소리예요. 앞뒤 말과 소리로 알아요.'}</p>
+                          ) : (
+                            <p>소리가 몇 번 나는지 입이 열리고 닫히는 횟수로 세어 보세요. ‘{item.answer}’{josa(item.answer, '은', '는')} {item.answer.length}번이에요.</p>
+                          )}
+                          {pickedJamo && pickedJamo !== target && LIP_HINT[pickedJamo] && <p><b className={css.jamo} data-band={jamoBand(pickedJamo, band)}>{pickedJamo}</b>{LIP_HINT[pickedJamo]}</p>}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    <div className={css.sheetActions}>
+                      <button type="button" className={css.secondary} onClick={compare} disabled={!pickedClip || cmp.on !== null}>
+                        <Ear size={20} aria-hidden /> 두 소리 비교하기
+                      </button>
+                      <button type="button" className={css.secondary} onClick={() => { s.setHinted(true); setPanel('lips'); }}>
+                        입모양 힌트
+                      </button>
+                    </div>
+                  </div>
+                )}
+                <button type="button" className={`${css.next} sq`} onClick={s.next} autoFocus>
+                  다음 <ArrowRight size={20} weight="bold" aria-hidden />
+                </button>
+              </motion.aside>
+            )}
+          </AnimatePresence>
+        </div>
       </main>
     </div>
   );

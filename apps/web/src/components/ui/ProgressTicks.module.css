@@ -14,7 +14,7 @@
   background: var(--paper-2);
   transition: transform var(--dur-move) var(--ease-out), background var(--dur-move) var(--ease-out);
 }
-.ticks i[data-s='done'] b { background: linear-gradient(90deg, #8a73ff, #6244f0); }
+.ticks i[data-s='done'] b { background: var(--action); }
 .ticks i[data-s='now'] b { background: #b6a8ff; transform: scaleY(1.25); }
 .ticks i[data-mark] b { background-image: radial-gradient(circle at 50% 50%, var(--paper) 0 1.5px, transparent 2px); }
 /* '+1' when a tick is appended: rises in, stays, then React removes it at 1.2 s (calm: no rise) */

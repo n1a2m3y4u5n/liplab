@@ -14,7 +14,7 @@
 .scopes li:nth-child(n+3) { border-top: 1px solid var(--hairline); }
 @media (min-width: 834px) { .scopes li:nth-child(n+3) { border-top: 0; } .scopes li + li { padding-left: var(--s-4); border-left: 1px solid var(--hairline); } }
 .scopes li span { font-weight: var(--fw-bold); letter-spacing: -0.02em; overflow-wrap: anywhere; }
-.scopes li small { grid-column: 2; font-size: var(--fs-xs); color: var(--ink-3); }
+.scopes li small { grid-column: 2; font-size: var(--t-small); color: var(--ink-3); }
 .scopes li[data-state='on'] svg { color: var(--action); }
 .scopes li[data-state='off'] span, .scopes li[data-state='locked'] span { color: var(--ink-3); font-weight: var(--fw-medium); }
 .scopes li[data-state='off'] svg, .scopes li[data-state='locked'] svg { color: var(--ink-4); }
@@ -31,7 +31,7 @@
 .notice > div { flex-basis: 100%; }
 .notice svg { flex: none; color: var(--ink-2); }
 
-.h3 { font-size: var(--fs-md); font-weight: var(--fw-heavy); letter-spacing: -0.025em; }
+.h3 { font-size: var(--t-body); font-weight: var(--fw-heavy); letter-spacing: -0.025em; }
 .pair { display: inline-flex; align-items: center; gap: var(--s-2); font-weight: var(--fw-semibold); }
 .pair i { font-style: normal; color: var(--ink-3); font-weight: var(--fw-regular); }
 

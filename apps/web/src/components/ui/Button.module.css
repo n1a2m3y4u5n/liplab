@@ -10,7 +10,9 @@
 .btn[data-size='md'] { min-height: var(--touch); padding: 0 var(--s-4); font-size: var(--fs-sm); }
 .btn[data-block] { display: flex; width: 100%; }
 .btn:active:not(:disabled) { transform: scale(0.97); }
-.btn:disabled { cursor: not-allowed; opacity: 0.4; }
+.btn:disabled { cursor: not-allowed; }
+/* 0017: 흐린 보라(투명도) 대신 회색 판과 읽히는 글자. 아직 못 누른다는 것만 알린다. */
+.btn[data-variant]:disabled { background: var(--paper-2); color: var(--ink-3); box-shadow: none; filter: none; }
 
 .btn[data-variant='primary'] { background: var(--brand-grad); color: var(--on-action); box-shadow: var(--shadow-brand); }
 .btn[data-variant='primary']:active:not(:disabled) { filter: brightness(0.94); }

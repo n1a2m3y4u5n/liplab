@@ -1,9 +1,14 @@
-/* 나와 대화하는 법 (v4): the lines are hairline rows on the white page; the card the other person sees is one tinted face */
-.page { padding: calc(env(safe-area-inset-top, 0px) + var(--s-2)) var(--gutter) var(--s-16); max-width: calc(1120px + 2 * var(--gutter)); margin: 0 auto; }
-.layout { display: grid; gap: var(--s-12); grid-template-columns: minmax(0, 1fr); }
-@media (max-width: 1023px) { .layout > * { max-width: 44rem; } }
+/* 나와 대화하는 법 (결정 0017 세부 화면 틀): 본문 폭 --detail-w, 왼쪽 정렬. 부탁하는 말은 흰 바탕 위 가는 선 줄,
+   받는 사람이 보는 카드만 옅은 면 하나. PC는 그 안에서 두 열(고치기 / 보내기). */
+.page {
+  box-sizing: content-box; max-width: var(--detail-w); margin-inline: 0;
+  padding: 0 var(--gutter) var(--s-16); /* 위 여백은 PageHead가 (안전 영역 + --detail-top) */
+}
+.layout { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 600px) { .layout { gap: 40px; } }
+@media (max-width: 1023px) { .layout > * { max-width: 40rem; } }
 @media (min-width: 1024px) {
-  .layout { grid-template-columns: minmax(0, 1fr) 380px; gap: 56px; align-items: start; }
+  .layout { grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; align-items: start; }
   .share { position: sticky; top: var(--s-10); }
 }
 
@@ -11,11 +16,11 @@
 .basics { display: grid; gap: var(--s-4); }
 @media (min-width: 600px) { .basics { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: start; } }
 .field { display: grid; gap: var(--s-2); }
-.label { font-weight: var(--fw-bold); }
-.label small { font-weight: var(--fw-regular); color: var(--ink-2); font-size: var(--fs-sm); }
+.label { font-size: var(--t-row); font-weight: var(--fw-bold); }
+.label small { font-weight: var(--fw-medium); color: var(--ink-2); font-size: var(--t-sub); }
 .input {
-  width: 100%; min-height: var(--touch-primary); padding: 0 var(--s-4); border: 0; border-radius: var(--r-md);
-  background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--ink); font-size: var(--fs-md);
+  width: 100%; min-height: var(--touch-primary); padding: 0 var(--s-4); border: 0; border-radius: var(--r-control);
+  background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--ink); font-size: var(--t-body);
 }
 .input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--action); background: var(--surface); }
 .input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -25,12 +30,12 @@
   display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap;
   margin-top: var(--s-5); padding-bottom: var(--s-2); border-bottom: 1px solid var(--hairline);
 }
-.linesHead h2 { font-size: 1.25rem; font-weight: var(--fw-heavy); letter-spacing: -0.035em; display: inline-flex; align-items: baseline; gap: var(--s-2); }
-.linesHead h2 .mono { font-size: var(--fs-sm); color: var(--ink-3); font-weight: var(--fw-regular); }
-.auto { font-size: var(--fs-sm); color: var(--ink-3); font-weight: var(--fw-bold); }
+.linesHead h2 { font-size: var(--t-section); font-weight: var(--fw-heavy); letter-spacing: -0.03em; display: inline-flex; align-items: baseline; gap: var(--s-2); }
+.linesHead h2 .mono { font-size: var(--t-sub); color: var(--ink-3); font-weight: var(--fw-regular); }
+.auto { font-size: var(--t-sub); color: var(--ink-3); font-weight: var(--fw-bold); }
 .reset {
   display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch); padding: 0 var(--s-1);
-  border: 0; background: transparent; color: var(--action-ink); font-size: var(--fs-sm); font-weight: var(--fw-bold);
+  border: 0; background: transparent; color: var(--action-ink); font-size: var(--t-sub); font-weight: var(--fw-bold);
 }
 @media (hover: hover) { .reset:hover { text-decoration: underline; text-underline-offset: 0.22em; } }
 
@@ -41,18 +46,18 @@
 }
 .lineBody { display: grid; gap: 2px; min-width: 0; }
 .lineText {
-  width: 100%; padding: var(--s-1) var(--s-2); margin-left: calc(var(--s-2) * -1); border: 0; border-radius: var(--r-sm);
+  width: 100%; padding: var(--s-1) var(--s-2); margin-left: calc(var(--s-2) * -1); border: 0; border-radius: var(--r-control);
   background: transparent; resize: none; field-sizing: content; min-height: 0;
-  font-size: var(--fs-lg); font-weight: var(--fw-bold); letter-spacing: -0.02em; line-height: 1.45; color: var(--ink);
+  font-size: var(--t-row); font-weight: var(--fw-bold); letter-spacing: -0.02em; line-height: 1.45; color: var(--ink);
   transition: background var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
 }
 @media (hover: hover) { .lineText:hover { background: var(--paper-2); } }
 .lineText:focus { outline: none; background: var(--surface); box-shadow: inset 0 0 0 2px var(--action); }
-.source { font-size: var(--fs-xs); color: var(--ink-3); }
+.source { font-size: var(--t-small); color: var(--ink-3); }
 .line[data-off] .lineText { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--hairline-strong); }
 .lineCtl { display: flex; align-items: center; gap: var(--s-1); padding-top: 2px; }
 .iconBtn {
-  width: var(--touch); height: var(--touch); display: grid; place-items: center; border: 0; border-radius: var(--r-sm);
+  width: var(--touch); height: var(--touch); display: grid; place-items: center; border: 0; border-radius: var(--r-pill);
   background: transparent; color: var(--ink-3);
 }
 @media (hover: hover) { .iconBtn:hover { color: var(--ink); background: var(--paper-2); } }
@@ -62,26 +67,26 @@
 
 /* share column */
 .share { display: grid; gap: var(--s-4); align-content: start; min-width: 0; }
-.shareTitle { font-size: 1.25rem; font-weight: var(--fw-heavy); letter-spacing: -0.035em; }
-.mini2 { display: grid; gap: var(--s-2); padding: var(--s-5); border-radius: var(--r-lg); background: var(--paper-2); }
-@media (min-width: 1024px) { .mini2 { padding: var(--s-6); border-radius: 28px; } }
-.miniFrom { font-size: var(--fs-xs); color: var(--ink-3); font-weight: var(--fw-bold); }
-.miniTitle { font-size: var(--fs-xl); font-weight: var(--fw-heavy); letter-spacing: -0.035em; line-height: 1.25; }
+.shareTitle { font-size: var(--t-section); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
+.mini2 { display: grid; gap: var(--s-2); padding: var(--s-5); border-radius: var(--r-tile); background: var(--paper-2); }
+@media (min-width: 1024px) { .mini2 { padding: var(--s-6); } }
+.miniFrom { font-size: var(--t-small); color: var(--ink-3); font-weight: var(--fw-bold); }
+.miniTitle { font-size: var(--t-section); font-weight: var(--fw-heavy); letter-spacing: -0.03em; line-height: 1.25; }
 .mini2 ol { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: grid; }
-.mini2 li { padding: var(--s-2) 0; border-top: 1px solid var(--hairline-strong); font-size: var(--fs-sm); line-height: 1.45; font-weight: var(--fw-semibold); }
+.mini2 li { padding: var(--s-2) 0; border-top: 1px solid var(--hairline-strong); font-size: var(--t-sub); line-height: 1.45; font-weight: var(--fw-semibold); }
 .more { color: var(--ink-2); }
 
 .qrRow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-4); align-items: center; }
-.qrRow p { display: grid; gap: 2px; font-size: var(--fs-sm); color: var(--ink-2); }
+.qrRow p { display: grid; gap: 2px; font-size: var(--t-sub); color: var(--ink-2); }
 .qrRow b { color: var(--ink); font-weight: var(--fw-bold); }
 .shareActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
 .open {
   display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch);
-  color: var(--action-ink); font-weight: var(--fw-bold); font-size: var(--fs-sm); text-decoration: none;
+  color: var(--action-ink); font-weight: var(--fw-bold); font-size: var(--t-sub); text-decoration: none;
 }
 @media (hover: hover) { .open:hover { text-decoration: underline; text-underline-offset: 0.22em; } }
 .renew { display: grid; gap: var(--s-1); padding-top: var(--s-3); border-top: 1px solid var(--hairline); justify-items: start; }
-.meta { font-size: var(--fs-sm); color: var(--ink-2); }
+.meta { font-size: var(--t-sub); color: var(--ink-2); }
 .meta .mono { color: var(--ink); }
 
 :global(:root[data-contrast='high']) .mini2 { box-shadow: inset 0 0 0 2px var(--ink); }

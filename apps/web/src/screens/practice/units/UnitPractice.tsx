@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useParams, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { m as motion } from 'motion/react';
-import { ArrowClockwise, ArrowRight, Check, Ear, SpeakerSlash, X } from '@phosphor-icons/react';
+import { ArrowClockwise, ArrowRight, Ear, SpeakerSlash, X } from '@phosphor-icons/react';
 import { Button, ButtonLink } from '../../../components/ui/Button';
 import { ChoiceList } from '../../../components/ui/ChoiceList';
 import { ProgressTicks } from '../../../components/ui/ProgressTicks';
 import { Segmented } from '../../../components/ui/Segmented';
+import { GearButton, SettingsSheet, SheetField, SheetRules } from '../../../components/session/SettingsSheet';
 import { enter, useCalm } from '../../../components/ui/useCalm';
 import { audioContext, unlock } from '../../../audio/engine';
 import { haptic } from '../../../lib/platform';
 import { isSynth, isUnit, itemsFor, STEPS, UNIT_NAME, type StepId, type UnitId } from '../../../listen/bank';
-import { buildDeck, DECK_SIZE, deckSeed, playable, requeue, type Card } from '../../../listen/deck';
+import { buildDeck, deckSeed, playable, requeue, type Card } from '../../../listen/deck';
 import { bandOfJamo, diffs } from '../../../listen/hangul';
 import { score, trialsFor, type Answer, type Scored } from '../../../listen/log';
 import { sylRange } from '../../../listen/numbers';
@@ -22,7 +23,7 @@ import { condOf, stepCounts, stretch, unitOpen, useItemSound, useUnitClip, usePl
 import { Done, type Result } from './Done';
 import { NumberFeedback, PickFeedback, SentenceFeedback, WordFeedback } from './Feedback';
 import { Pad, type Rate } from './Pad';
-import { Sample, stepName } from './UnitHome';
+import { stepName } from './UnitHome';
 import css from './UnitPractice.module.css';
 
 type Mode = 'choose' | 'type';
@@ -39,9 +40,9 @@ const RULES: Record<UnitId, string[]> = {
     '답하기 전에는 소리 모양을 가려 둬요. 답한 뒤에 보여 줘요.',
   ],
   L4: [
-    '보기는 소리 하나만 다른 낱말이에요. 밥·방·밤처럼요.',
+    '보기는 소리 하나만 다른 낱말이에요. 밥, 방, 밤처럼요.',
     '틀린 문제는 두 낱말을 번갈아 들려주고, 조금 뒤에 다른 목소리로 한 번 더 나와요.',
-    '같은 소리로 들리는 낱말(입·잎, 배·베)은 보기에 함께 넣지 않아요.',
+    '같은 소리로 들리는 낱말(입과 잎, 배와 베)은 보기에 함께 넣지 않아요.',
   ],
   L5: [
     '말 전체보다 핵심어를 들으면 돼요. 채점도 핵심어마다 따로 해요.',
@@ -49,13 +50,13 @@ const RULES: Record<UnitId, string[]> = {
     '답한 뒤에는 들려준 말을 글로 보여 주고, 핵심어만 다시 들을 수 있어요.',
   ],
   L6: [
-    '구·문장 단원의 말을 소음 속, 전화, 안내 방송으로 바꿔서 들려줘요. 말은 같고 소리만 달라져요.',
+    '구와 문장 단원의 말을 소음 속, 전화, 안내 방송으로 바꿔서 들려줘요. 말은 같고 소리만 달라져요.',
     '소음은 말소리가 10 dB 큰 데서 시작해요. 두 번 연달아 맞히면 소음이 커지고, 틀리면 작아져요.',
     '전화와 방송 효과는 기기에서 입혀요. 답한 뒤에 효과 없이도 들어 볼 수 있어요.',
   ],
   L7: [
     '숫자는 묶음마다 채점해요. 6시 50분이면 시와 분을 따로 봐요.',
-    '오십·십오, 세·네처럼 비슷하게 들리는 수는 ‘비슷한 소리’로 알려 줘요.',
+    '오십과 십오, 세와 네처럼 비슷하게 들리는 수는 ‘비슷한 소리’로 알려 줘요.',
     '답하기 전에 숫자 부분만 다시 들을 수 있어요. 쓰면 ‘도움 받음’으로 기록해요.',
   ],
 };
@@ -67,14 +68,6 @@ const VOICE_NOTE: Record<UnitId, string> = {
   L5: '소리는 모두 기계 생성 음성이에요. 목소리 네 가지가 번갈아 나와요.',
   L6: '소리는 모두 기계 생성 음성이에요. 소음, 전화, 방송 효과는 기기에서 입혀요.',
   L7: '소리는 모두 기계 생성 음성이에요. 목소리 네 가지가 번갈아 나와요.',
-};
-const LEAD: Record<UnitId, string> = {
-  L0: '생활 소리를 듣고, 있었는지, 무슨 소리인지, 몇 번 났는지 골라요.',
-  L1: '말소리의 모양을 들어요. 음절 수, 길이, 높낮이, 높고 낮은 소리.',
-  L6: '소음, 전화, 안내 방송 속에서 말을 듣고 핵심어가 맞는 것을 골라요.',
-  L4: '소리 하나만 다른 낱말 가운데 들린 것을 골라요.',
-  L5: '짧은 말과 문장을 듣고, 핵심어가 맞는 것을 골라요.',
-  L7: '가격, 시간, 번호를 듣고 숫자를 골라요.',
 };
 
 export function UnitPractice() {
@@ -96,41 +89,63 @@ export function UnitPractice() {
 
 function Practice({ unit }: { unit: UnitId }) {
   const calm = useCalm();
+  const nav = useNavigate();
   const [params] = useSearchParams();
   const open = unitOpen(unit);
   const counts = useMemo(() => stepCounts(unit), [unit]);
   const steps = STEPS[unit];
   const [sessions] = useState(() => practiceStore.get().sessions);
   const progress = useMemo(() => unitProgress(sessions, unit, Object.fromEntries(steps.map((s) => [s.id, counts[s.id].ready]))), [sessions, unit, steps, counts]);
-  const asked = params.get('step') as StepId | null;
-  const [step, setStep] = useState<StepId>(asked && steps.some((s) => s.id === asked) ? asked : suggestedStep(unit, progress));
-  const [topic, setTopic] = useState<string>(params.get('topic') ?? '');
-  const [mode, setMode] = useState<Mode>(params.get('mode') === 'type' ? 'type' : 'choose');
+  // 들어오자마자 기본값으로 시작한다(critique 2026-12-09). 단계: 주소가 고른 것, 아니면 추천 단계, 그게 아직 닫혀 있으면 열린 첫 단계
+  const [step] = useState<StepId>(() => {
+    const asked = params.get('step') as StepId | null;
+    if (asked && steps.some((s) => s.id === asked)) return asked;
+    const want = suggestedStep(unit, progress);
+    return counts[want].ready > 0 ? want : steps.find((s) => counts[s.id].ready > 0)?.id ?? want;
+  });
+  const [mode] = useState<Mode>(params.get('mode') === 'type' ? 'type' : 'choose');
   const [rate, setRate] = useState<Rate>(params.get('rate') === '0.8' ? 0.8 : 1);
-  const [phase, setPhase] = useState<'intro' | 'item' | 'done'>('intro');
-  const [startedAt, setStartedAt] = useState(0);
-  const [deck, setDeck] = useState<Card[]>([]);
+  const stepDef = steps.find((s) => s.id === step)!;
+  // L6 소음: the speech-to-babble level, 2-down-1-up on first tries; a session starts 3 dB easier than the last ended
+  const noisy = unit === 'L6' && step === 'noise';
+  const [track0] = useState<SnrTrack>(() => startTrack(snrStart(sessions)));
+  const [track, setTrack] = useState<SnrTrack>(track0);
+
+  // topics with enough recorded items to make a deck (L4)
+  const topicsOf = useCallback((st: StepId) => {
+    if (unit !== 'L4') return [];
+    const all = playable(unit, st, voicesOf);
+    const names = [...new Set(all.map((x) => x.topic))];
+    return names.map((t) => ({ t, n: all.filter((x) => x.topic === t).length })).filter((x) => x.n >= 3);
+  }, [unit]);
+  const topics = useMemo(() => topicsOf(step), [topicsOf, step]);
+  const askedTopic = params.get('topic') ?? '';
+  const topicOk = askedTopic && topics.some((x) => x.t === askedTopic) ? askedTopic : '';
+  const ready = open ? playable(unit, step, voicesOf, topicOk || null).length : 0;
+  // a step whose sounds are all made on the device: no voices, no speed (slowing a made sound only lowers its pitch)
+  const made = itemsFor(unit, step).every(isSynth);
+
+  const [phase, setPhase] = useState<'item' | 'done'>('item');
+  const [startedAt] = useState(() => Date.now());
+  const [deck, setDeck] = useState<Card[]>(() =>
+    ready > 0 ? buildDeck({ unit, step, topic: topicOk || null, seed: deckSeed(unit, step, startedAt), voicesOf, history: itemHistory(sessions, unit), log: sessions }) : [],
+  );
   const [index, setIndex] = useState(0);
   const [answered, setAnswered] = useState<Scored | null>(null);
   const trials = useRef<TrialLog[]>([]);
   const results = useRef<Result[]>([]);
   const [log, setLog] = useState<SessionLog | null>(null);
-  const stepDef = steps.find((s) => s.id === step)!;
-  // L6 소음: the speech-to-babble level, 2-down-1-up on first tries; a session starts 3 dB easier than the last ended
-  const noisy = unit === 'L6' && step === 'noise';
-  const [track, setTrack] = useState<SnrTrack>(() => startTrack(snrStart(sessions)));
+  const [sheet, setSheet] = useState(false);
+  // the sheet's choices that need a new deck wait for '이 설정으로 새로 시작'
+  const [pStep, setPStep] = useState<StepId>(step);
+  const [pTopic, setPTopic] = useState(topicOk);
+  const [pMode, setPMode] = useState<Mode>(mode);
 
-  // topics with enough recorded items to make a deck (L4)
-  const topics = useMemo(() => {
-    if (unit !== 'L4') return [];
-    const all = playable(unit, step, voicesOf);
-    const names = [...new Set(all.map((x) => x.topic))];
-    return names.map((t) => ({ t, n: all.filter((x) => x.topic === t).length })).filter((x) => x.n >= 3);
-  }, [unit, step]);
-  const topicOk = topic && topics.some((x) => x.t === topic) ? topic : '';
-  const ready = playable(unit, step, voicesOf, topicOk || null).length;
-  // a step whose sounds are all made on the device: no voices, no speed (slowing a made sound only lowers its pitch)
-  const made = itemsFor(unit, step).every(isSynth);
+  // coming from a tap (the unit page's 연습 시작), the browser lets the first sound play by itself
+  const hasDeck = deck.length > 0;
+  useEffect(() => {
+    if (hasDeck) void unlock();
+  }, [hasDeck]);
 
   const save = useCallback(
     (end = Date.now()) => {
@@ -138,7 +153,7 @@ function Practice({ unit }: { unit: UnitId }) {
       const out: SessionLog = {
         id: `u${startedAt.toString(36)}`,
         unit: unitTag(unit, step),
-        title: `${UNIT_NAME[unit]} · ${stepDef.label}`,
+        title: `${UNIT_NAME[unit]}, ${stepDef.label}`,
         focus: topicOk || (unit === 'L7' && mode === 'type' ? `${stepDef.label} · 입력` : stepDef.label),
         startedAt,
         endedAt: Math.max(end, startedAt),
@@ -150,15 +165,6 @@ function Practice({ unit }: { unit: UnitId }) {
     },
     [unit, step, stepDef, topicOk, mode, startedAt],
   );
-
-  const start = () => {
-    const now = Date.now();
-    void unlock();
-    setStartedAt(now);
-    setDeck(buildDeck({ unit, step, topic: topicOk || null, seed: deckSeed(unit, step, now), voicesOf, history: itemHistory(sessions, unit), log: sessions }));
-    setIndex(0);
-    setPhase('item');
-  };
 
   const onAnswer = (card: Card, a: Answer, ms: number, hinted: boolean, snr: number | null) => {
     const s = score(card, a);
@@ -191,101 +197,61 @@ function Practice({ unit }: { unit: UnitId }) {
   };
 
   const back = `/practice/listen/${unit}`;
+  const running = phase === 'item' && hasDeck;
   const close = (
-    <Link to={back} className={css.close} aria-label={phase === 'item' ? '연습 그만하기 (지금까지 한 건 저장돼요)' : '단원으로 돌아가기'} onClick={() => phase === 'item' && save()}>
+    <Link to={back} className={css.close} aria-label={running ? '연습 그만하기 (지금까지 한 건 저장돼요)' : '단원으로 돌아가기'} onClick={() => running && save()}>
       <X size={24} weight="bold" />
     </Link>
   );
+  const query = (st: StepId, extra: Record<string, string> = {}) => {
+    const q = new URLSearchParams({ step: st, ...extra });
+    if (rate === 0.8) q.set('rate', '0.8');
+    return `?${q.toString()}`;
+  };
 
-  if (phase === 'intro') {
+  // nothing to play yet: say so, and offer a step that is open
+  if (!hasDeck) {
+    const openStep = open ? steps.find((s) => s.id !== step && counts[s.id].ready > 0) : undefined;
     return (
       <div className={css.page}>
         <header className={css.top}>{close}</header>
         <motion.main className={css.intro} {...enter(0, calm)}>
-          <span className={css.code} aria-hidden>{UNIT_NAME[unit]} 연습</span>
-          <h1 className={css.h1}><span className="visually-hidden">{UNIT_NAME[unit]} 연습, </span>{stepName(stepDef)}</h1>
-          <p className={css.lead}>{LEAD[unit]} {open && ready > 0 ? <><span className="mono">{Math.min(ready, DECK_SIZE[unit])}</span>문제예요.</> : null}</p>
-          {/* what this practice does, shown with the marks it uses */}
-          <figure className={css.preview}>
-            <figcaption>이렇게 들어요</figcaption>
-            <Sample unit={unit} />
-          </figure>
-          <ul className={css.rules} aria-label="연습이 이렇게 돌아가요">
-            {RULES[unit].map((r) => <li key={r}><Check size={18} weight="bold" aria-hidden />{r}</li>)}
-          </ul>
-
-          {open ? (
-            <div className={css.settings}>
-              <div className={css.field}>
-                <span className={css.fieldLabel}>단계</span>
-                <Segmented
-                  label="단계"
-                  value={step}
-                  onChange={(v) => setStep(v)}
-                  size="lg"
-                  options={steps.map((s) => ({ value: s.id, label: s.id === 'ling' ? '여섯 소리' : s.short, aria: `${stepName(s)}, 문제 ${counts[s.id].ready}개` }))}
-                />
-                <p className={css.fieldNote}>{stepDef.lead}</p>
-                {ready === 0 && (
-                  <p className={css.honest} data-small>
-                    <SpeakerSlash size={20} aria-hidden />
-                    <span><b>이 단계는 녹음이 준비되면 열려요.</b> 문제 {counts[step].all}개는 준비해 두었어요.</span>
-                  </p>
-                )}
-                {noisy && ready > 0 && (
-                  <p className={css.fieldNote}>이번엔 말소리가 소음보다 <span className="mono">{track.level}</span> dB 큰 데서 시작해요. 가장 어려운 곳은 <span className="mono">{SNR.floor}</span> dB, 같은 크기예요.</p>
-                )}
-              </div>
-              {topics.length > 1 && (
-                <ChoiceList
-                  name="unit-topic"
-                  legend="주제"
-                  showLegend
-                  layout="chips"
-                  value={topicOk || 'all'}
-                  onChange={(v) => setTopic(v === 'all' ? '' : v)}
-                  choices={[{ value: 'all', label: '모두' }, ...topics.map((x) => ({ value: x.t, label: x.t, count: x.n }))]}
-                />
-              )}
-              {unit === 'L7' && (
-                <ChoiceList<Mode>
-                  name="unit-mode"
-                  legend="답하는 방법"
-                  showLegend
-                  value={mode}
-                  onChange={setMode}
-                  choices={[
-                    { value: 'choose', label: '보기에서 고르기', hint: '비슷하게 들리는 수 네 개 가운데서 골라요.' },
-                    { value: 'type', label: '숫자판으로 누르기', hint: '들은 수를 직접 눌러요. 고르기보다 어려워요.' },
-                  ]}
-                />
-              )}
-              {!made && (
-                <div className={css.field}>
-                  <span className={css.fieldLabel}>빠르기</span>
-                  <Segmented label="빠르기" value={rate} onChange={setRate} size="lg" options={[{ value: 1, label: '보통 1×' }, { value: 0.8, label: '천천히 0.8×' }]} />
-                </div>
-              )}
-              <p className={css.voiceNote}><Ear size={18} aria-hidden /> {VOICE_NOTE[unit]}</p>
-              <Button variant="primary" size="lg" className={css.start} disabled={!ready} icon={<ArrowRight size={20} weight="bold" aria-hidden />} onClick={start}>
-                시작하기
-              </Button>
-            </div>
-          ) : (
-            <>
-              <p className={css.honest}>
-                <SpeakerSlash size={20} aria-hidden />
-                <span><b>녹음이 준비되면 열려요.</b> 문제 {itemsFor(unit).length}개는 준비해 두었어요. 목소리 녹음과 검수가 끝나면 여기서 바로 연습할 수 있어요.</span>
-              </p>
-              <ButtonLink to={back} variant="secondary" size="lg">단원으로 돌아가기</ButtonLink>
-            </>
-          )}
+          <h1 className={css.h1}>{UNIT_NAME[unit]} <span className={css.h1Step}>{stepName(stepDef)}</span></h1>
+          <p className={css.honest}>
+            <SpeakerSlash size={20} aria-hidden />
+            {open ? (
+              <span><b>이 단계는 녹음이 준비되면 열려요.</b> 문제 {counts[step].all}개는 준비해 두었어요.</span>
+            ) : (
+              <span><b>녹음이 준비되면 열려요.</b> 문제 {itemsFor(unit).length}개는 준비해 두었어요. 목소리 녹음과 검수가 끝나면 여기서 바로 연습할 수 있어요.</span>
+            )}
+          </p>
+          <div className={css.closedActions}>
+            {openStep && (
+              <ButtonLink to={query(openStep.id)} replace variant="primary" size="lg" icon={<ArrowRight size={20} weight="bold" aria-hidden />}>
+                {stepName(openStep)} 연습 시작
+              </ButtonLink>
+            )}
+            <ButtonLink to={back} variant="secondary" size="lg">단원으로 돌아가기</ButtonLink>
+          </div>
         </motion.main>
       </div>
     );
   }
 
   if (phase === 'done') return <Done unit={unit} step={step} log={log} results={results.current} close={close} topic={topicOk} mode={mode} snr={noisy ? { start: snrStart(sessions), end: track.level } : null} />;
+
+  const pDef = steps.find((s) => s.id === pStep)!;
+  const pTopics = topicsOf(pStep);
+  const pTopicOk = pTopic && pTopics.some((x) => x.t === pTopic) ? pTopic : '';
+  const pReady = playable(unit, pStep, voicesOf, pTopicOk || null).length;
+  const changed = pStep !== step || pTopicOk !== topicOk || pMode !== mode;
+  const restart = () => {
+    save();
+    const extra: Record<string, string> = {};
+    if (pTopicOk) extra.topic = pTopicOk;
+    if (unit === 'L7' && pMode === 'type') extra.mode = 'type';
+    void nav(query(pStep, extra), { replace: true });
+  };
 
   const card = deck[index]!;
   return (
@@ -298,10 +264,72 @@ function Practice({ unit }: { unit: UnitId }) {
           label={`${UNIT_NAME[unit]} 연습 진행`}
           keys={deck.map((d) => d.key)}
           marked={(i) => !!deck[i]?.retest}
-          addedText={(n) => `다시 들을 문제 ${n}개가 뒤에 붙었어요`}
+          addedText={(n) => (made ? `틀린 문제 ${n}개가 조금 뒤에 다시 나와요` : `틀린 문제 ${n}개가 조금 뒤에 다른 목소리로 다시 나와요`)}
+          addedPill={false}
         />
         <span className={css.stepTag}>{stepName(stepDef)}{topicOk ? `, ${topicOk}` : ''}</span>
+        <GearButton open={sheet} onOpen={() => setSheet(true)} />
       </header>
+      <SettingsSheet open={sheet} onClose={() => setSheet(false)}>
+        <SheetField
+          label="단계"
+          note={
+            <>
+              {pDef.lead}
+              {pReady === 0 && <> <b>이 단계는 녹음이 준비되면 열려요.</b></>}
+              {unit === 'L6' && pStep === 'noise' && pReady > 0 && (
+                <> 이번엔 말소리가 소음보다 <span className="num">{track0.level}</span> dB 큰 데서 시작해요. 가장 어려운 곳은 <span className="num">{SNR.floor}</span> dB, 같은 크기예요.</>
+              )}
+            </>
+          }
+        >
+          {steps.length > 1 ? (
+            <Segmented
+              label="단계"
+              value={pStep}
+              onChange={(v) => setPStep(v)}
+              size="lg"
+              options={steps.map((s) => ({ value: s.id, label: s.id === 'ling' ? '여섯 소리' : s.short, aria: `${stepName(s)}, 문제 ${counts[s.id].ready}개` }))}
+            />
+          ) : (
+            <p className={css.sheetValue}>{stepName(pDef)}</p>
+          )}
+        </SheetField>
+        {pTopics.length > 1 && (
+          <ChoiceList
+            name="unit-topic"
+            legend="주제"
+            showLegend
+            layout="chips"
+            value={pTopicOk || 'all'}
+            onChange={(v) => setPTopic(v === 'all' ? '' : v)}
+            choices={[{ value: 'all', label: '모두' }, ...pTopics.map((x) => ({ value: x.t, label: x.t, count: x.n }))]}
+          />
+        )}
+        {unit === 'L7' && (
+          <ChoiceList<Mode>
+            name="unit-mode"
+            legend="답하는 방법"
+            showLegend
+            value={pMode}
+            onChange={setPMode}
+            choices={[
+              { value: 'choose', label: '보기에서 고르기', hint: '비슷하게 들리는 수 네 개 가운데서 골라요.' },
+              { value: 'type', label: '숫자판으로 누르기', hint: '들은 수를 직접 눌러요. 고르기보다 어려워요.' },
+            ]}
+          />
+        )}
+        {changed && (
+          <div className={css.restart}>
+            <Button variant="primary" size="lg" disabled={!pReady} onClick={restart} icon={<ArrowRight size={20} weight="bold" aria-hidden />}>
+              이 설정으로 새로 시작
+            </Button>
+            <p className={css.fieldNote}>지금까지 푼 문제는 저장돼요.</p>
+          </div>
+        )}
+        <p className={css.voiceNote}><Ear size={18} aria-hidden /> {VOICE_NOTE[unit]}</p>
+        <SheetRules rules={RULES[unit]} />
+      </SettingsSheet>
       <Item
         key={card.key}
         card={card}
@@ -368,7 +396,7 @@ function Item({ card, mode, rate, setRate, answered, onAnswer, onNext, onSkip, l
     void run(clip.buf, { rate });
   }, [clip, rate, run]);
 
-  // autoplay once when the clip is ready (the tap on 시작하기 / 다음 already unlocked audio)
+  // autoplay once when the clip is ready (the tap that opened the practice, or 다음, already unlocked audio)
   useEffect(() => {
     if (state !== 'ready' || plays > 0 || answered) return;
     if (audioContext().state !== 'running') return;
@@ -404,6 +432,7 @@ function Item({ card, mode, rate, setRate, answered, onAnswer, onNext, onSkip, l
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (document.querySelector('dialog[open]')) return; // the settings sheet is open: its keys are its own
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
       if (e.key === ' ' && !answered && t?.tagName !== 'BUTTON') {

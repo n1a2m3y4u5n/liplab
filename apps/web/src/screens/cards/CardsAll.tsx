@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { m as motion } from 'motion/react';
 import { CaretDown, Check, MagnifyingGlass, PencilSimple, Plus, PushPin, X } from '@phosphor-icons/react';
+import { Chips } from '../../components/cards/Chips';
 import { Button, ButtonLink } from '../../components/ui/Button';
-import { ChoiceList } from '../../components/ui/ChoiceList';
 import { PageHead } from '../../components/ui/PageHead';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { cardActions, SITUATIONS, STARTER_CARDS, useCards, type Situation } from '../../state/cards';
@@ -47,7 +47,6 @@ export function CardsAll() {
 
   const pinned = cards.filter((c) => c.pinned);
   const shown = cards.reduce((a, c) => a + c.uses, 0);
-  const mostUsed = [...cards].filter((c) => c.uses > 0).sort((a, b) => b.uses - a.uses).slice(0, 3);
   const missingStarter = STARTER_CARDS.filter((sc) => !cards.some((c) => c.id === sc.id)).length;
   const counts = useMemo(() => {
     const m: Record<string, number> = { all: cards.length };
@@ -70,8 +69,7 @@ export function CardsAll() {
       <PageHead
         back={{ to: '/cards', label: '대화' }}
         title="모든 카드"
-        lead="보여 주면 바로 전해지는 말이에요. 카드는 언제나 무료예요."
-        ledger={<>카드 <b>{cards.length}</b>장, 고정 <b>{pinned.length}</b>장. {shown ? <>지금까지 <b>{shown}</b>번 보여 줬어요</> : '아직 보여 준 적 없어요'}</>}
+        lead={<>카드 {cards.length}장, {shown ? `지금까지 ${shown}번 보여 줬어요` : '아직 보여 준 적 없어요'}. 카드는 언제나 무료예요.</>}
         actions={
           <>
             {!simple && (
@@ -79,7 +77,7 @@ export function CardsAll() {
                 {editing ? '고치기 끝' : '고치기'}
               </Button>
             )}
-            <ButtonLink to="/cards/new" variant="secondary" size="md" icon={<Plus size={18} weight="bold" aria-hidden />}>새 카드</ButtonLink>
+            <ButtonLink to="/cards/new" variant="primary" size="md" icon={<Plus size={18} weight="bold" aria-hidden />}>새 카드</ButtonLink>
           </>
         }
       />
@@ -107,13 +105,12 @@ export function CardsAll() {
             </div>
 
             {!q && !simple && (
-              <ChoiceList<Filter>
+              <Chips<Filter>
                 name="cards-filter"
                 legend="상황으로 거르기"
-                layout="chips"
                 value={filter}
                 onChange={setFilter}
-                choices={[{ value: 'all' as Filter, label: '전체', count: counts.all }, ...SITUATIONS.map((s) => ({ value: s.key as Filter, label: s.label, count: counts[s.key] ?? 0 }))]}
+                options={[{ value: 'all' as Filter, label: '전체', count: counts.all }, ...SITUATIONS.map((s) => ({ value: s.key as Filter, label: s.label, count: counts[s.key] ?? 0 }))]}
               />
             )}
           </motion.div>
@@ -202,30 +199,10 @@ export function CardsAll() {
           )}
         </div>
 
-        <aside className={css.aside} aria-label="많이 꺼낸 카드와 도움말">
-          {mostUsed.length > 0 && (
-            <section className={css.most} aria-labelledby="most-title">
-              <h2 id="most-title">많이 꺼낸 카드</h2>
-              <ul>
-                {mostUsed.map((c) => (
-                  <li key={c.id}>
-                    <Link to={`/cards/show/${c.id}?deck=all`} viewTransition>{c.text}</Link>
-                    <span className={`${css.mostCount} mono`}>{c.uses}번 보여 줬어요</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          <div className={css.keys}>
-            <h2>보여 주기 모드에서</h2>
-            <dl>
-              <div><dt><kbd className="mono">←</kbd><kbd className="mono">→</kbd></dt><dd>앞뒤 카드</dd></div>
-              <div><dt><kbd className="mono">Space</kbd></dt><dd>상대 쪽으로 돌리기</dd></div>
-              <div><dt><kbd className="mono">Esc</kbd></dt><dd>닫기</dd></div>
-            </dl>
-            <p>휴대폰에서는 옆으로 밀어 넘겨요. 보여 주는 동안 화면이 꺼지지 않아요.</p>
-          </div>
-        </aside>
+        {/* 키보드가 있는 화면에서만(휴대폰·태블릿 터치에서는 숨김, 결정 0017-5) */}
+        <p className={css.keys}>
+          크게 보여 줄 때 <kbd>←</kbd><kbd>→</kbd> 앞뒤 카드, <kbd>Space</kbd> 상대 쪽으로 돌리기, <kbd>Esc</kbd> 닫기
+        </p>
       </div>
     </div>
   );

@@ -32,13 +32,6 @@ type Enter = ReturnType<typeof useEnter>;
 /** 오늘 배울 글자: 'ㅅ·ㅈ·ㅊ' → ['ㅅ','ㅈ','ㅊ'] (음절 수 같은 글자 아닌 초점은 비운다) */
 const jamoOf = (focus: string) => focus.split('·').map((s) => s.trim()).filter((s) => s.length === 1);
 
-const CalendarCheck = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <rect x="3.5" y="5" width="17" height="15" rx="3" />
-    <path d="M8 3v4M16 3v4M8.5 13l2.5 2.5 4.5-5" />
-  </svg>
-);
-
 /**
  * 오늘 볼 입모양: 실사 얼굴 렌더. 지금은 개발용 렌더만 있어서(lips/photos.ts) 배포 빌드에서는 사진 대신
  * 오늘의 글자를 크게 보여 준다. 사진을 못 불러와도 같은 자리로 돌아간다.
@@ -65,18 +58,15 @@ function TodayVisual({ jamo }: { jamo: string[] }) {
 const startOfDay = (t: number) => new Date(t).setHours(0, 0, 0, 0);
 
 /**
- * 첫 연습 뒤의 인사: 지금 어디쯤인지 사실만, 재촉 없이(critique r2 P2). 제목과 글자 칸이 오늘 소리를 이미 말한다.
+ * 첫 연습 뒤의 인사: 지금 어디쯤인지 사실만, 재촉 없이(critique r2 P2). 오늘 소리는 글자 칸이, 이번 주 날 수는
+ * 아래 '이번 주'가 말하니 여기서는 되풀이하지 않는다(critique 2026-12-09: 같은 숫자 두 번).
  */
-function hello(f: string, sessions: SessionLog[]): string {
-  const now = Date.now();
+function hello(sessions: SessionLog[]): string {
   const last = Math.max(...listeningOnly(sessions).map((s) => s.startedAt));
-  const gap = Math.round((startOfDay(now) - startOfDay(last)) / 86_400_000);
-  if (gap <= 0) return `${f}, 오늘 한 번 더 해요`;
-  if (gap === 1) {
-    const nth = thisWeek(sessions, now).filter((d) => !d.today && (d.minutes ?? 0) > 0).length + 1;
-    return nth === 1 ? `어제에 이어 ${f}, 이번 주 첫날이에요` : `어제에 이어 ${f}, 이번 주 ${nth}일째예요`;
-  }
-  return `${gap}일 만에 ${f} 이어서 해요`;
+  const gap = Math.round((startOfDay(Date.now()) - startOfDay(last)) / 86_400_000);
+  if (gap <= 0) return '오늘 한 번 더 해요';
+  if (gap === 1) return '어제에 이어서 해요';
+  return `${gap}일 만에 다시 이어서 해요`;
 }
 
 /** 이번 주 일곱 날: 한 날은 보라 동그라미, 오늘은 고리 */
@@ -126,16 +116,12 @@ function Familiar() {
 /** 오늘의 연습: 할 일 하나, 버튼 하나. 왼쪽 글, 오른쪽(휴대폰은 아래) 입모양 */
 function Today({ plan, label, sessions, enter }: { plan: Plan; label?: string; sessions: SessionLog[]; enter: Enter }) {
   const jamo = jamoOf(plan.step.focus);
-  const f = keepGroups(plan.step.focus.replaceAll('·', ' · '));
   const start = `${plan.first ? '첫 연습' : '오늘 연습'} ${plan.minutes}분 시작`;
   return (
     <section className={css.today} aria-labelledby="today-title">
       <motion.div className={css.copy} {...enter(1)}>
-        <p className={css.sub}>{plan.first ? `${label ? `${label}님, ` : ''}첫 연습이에요` : hello(f, sessions)}</p>
-        <h1 id="today-title" className={css.title}>
-          {plan.first ? <>첫 연습은 {f}부터</> : keepGroups(plan.step.title)}
-        </h1>
-        {plan.first && <h2 className={css.stepName}>{keepGroups(plan.step.title)}</h2>}
+        <p className={css.sub}>{plan.first ? `${label ? `${label}님, ` : ''}첫 연습이에요` : hello(sessions)}</p>
+        <h1 id="today-title" className={css.title}>{keepGroups(plan.step.title)}</h1>
         {plan.step.where && <p className={css.where}>{plan.step.where}</p>}
         {jamo.length > 0 && (
           <ul className={css.jamo} aria-label={`오늘 연습할 소리 ${jamo.join(', ')}`}>
@@ -314,18 +300,11 @@ export function Home() {
   // the week starts at onboarding (or, for older profiles, the first session)
   const since = profile.onboardedAt ?? (sessions.length ? Math.min(...sessions.map((s) => s.startedAt)) : Date.now());
   const days = thisWeek(sessions, Date.now(), since);
-  const doneDays = days.filter((d) => (d.minutes ?? 0) > 0).length;
 
   return (
     <div className={`${css.page} hub`}>
       <motion.header className={css.bar} {...enter(0)}>
         <Logo height={24} />
-        {plan.listening && doneDays > 0 && (
-          <p className={css.streak}>
-            <CalendarCheck />
-            <span>이번 주 <b className="num">{doneDays}</b>일</span>
-          </p>
-        )}
       </motion.header>
 
       {plan.listening ? <Today plan={plan} label={profile.label ?? undefined} sessions={sessions} enter={enter} /> : <EyesFirst label={profile.label ?? undefined} enter={enter} />}

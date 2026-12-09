@@ -1,17 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, m as motion } from 'motion/react';
-import { ArrowClockwise, ArrowRight, CaretLeft, CaretRight, Microphone, Stop } from '@phosphor-icons/react';
-import { Button } from '../components/ui/Button';
+import { ArrowClockwise, ArrowRight, CaretLeft, CaretRight, LockSimple, Microphone, Stop } from '@phosphor-icons/react';
 import { ProgressTicks } from '../components/ui/ProgressTicks';
 import { Segmented } from '../components/ui/Segmented';
 import { TickMeter } from '../components/ui/TickMeter';
 import { EASE_OUT, useCalm } from '../components/ui/useCalm';
 import { useMic } from '../components/practice/useMic';
-import { useMedia } from '../components/onboarding/useMedia';
 import { TakePlot, zoneOf, type TakePoint } from '../components/practice/Voice';
 import { SENTENCE_SETS } from '../data/speakSentences';
 import { authStore } from '../state/auth';
-import page from '../components/practice/page.module.css';
+import sub from '../components/practice/sub.module.css';
 import { BAND_COPY, BANDS, PRIVACY } from './copy';
 import { ReferenceCard, type CardState } from './ReferenceCard';
 import { requestScore, type ScoreOutcome } from './score';
@@ -29,6 +27,7 @@ const EMPTY: Graph = { points: [], seconds: 0, span: null, live: false };
  * S5 문장 읽기: read one sentence aloud → the take is measured on the device (pitch + loudness graph, drawn at once)
  * → sent once to the 참고 점수 scorer → the card shows a band or an abstention. Audio lives only in this function's
  * variables while it is measured and sent; nothing is kept.
+ * 결정 0017: 한 줄로 쌓는다(문장 → 참고 점수 → 그래프 → 이번 시도). 그래프는 반음·초 숫자 없이 말로 읽는다.
  */
 export function SentenceInstrument() {
   const calm = useCalm();
@@ -162,13 +161,13 @@ export function SentenceInstrument() {
     setLatency(null);
   };
 
-  const wide = useMedia('(min-width: 1100px)');
   const zone = zoneOf(meter.db);
   const levelPct = meter.db === null ? 0 : Math.max(0, Math.min(1, (meter.db + 60) / 60));
 
   return (
-    <div className={css.grid}>
-      <div className={`${css.instrument} sq`}>
+    <div className={sub.stack}>
+      <section className={sub.section} aria-labelledby="sn-h">
+        <h2 id="sn-h" className="visually-hidden">읽을 문장</h2>
         <div className={css.top}>
           <Segmented
             label="문장 묶음" value={setId} onChange={pickSet}
@@ -181,7 +180,7 @@ export function SentenceInstrument() {
         </div>
 
         <div className={css.stage}>
-          <p className={css.where}>{set.where}</p>
+          <p className={css.where}>{set.where.replace(/\s*·\s*/g, ', ')}</p>
           <div className={css.nav}>
             <button type="button" className={css.navBtn} onClick={() => go(-1)} disabled={busy} aria-label="이전 문장"><CaretLeft size={18} weight="bold" aria-hidden /></button>
             <button type="button" className={css.navBtn} onClick={() => go(1)} disabled={busy} aria-label="다음 문장"><CaretRight size={18} weight="bold" aria-hidden /></button>
@@ -199,22 +198,23 @@ export function SentenceInstrument() {
 
         <div className={css.actions} data-phase={phase}>
           {phase === 'recording' ? (
-            <Button icon={<Stop size={20} weight="fill" aria-hidden />} onClick={() => void finish()}>다 읽었어요</Button>
+            <button type="button" className={`${sub.cta} ${css.go}`} onClick={() => void finish()}><Stop size={20} weight="fill" aria-hidden />다 읽었어요</button>
           ) : phase === 'done' ? (
             <>
-              <Button icon={<ArrowRight size={20} weight="bold" aria-hidden />} onClick={() => go(1)}>다음 문장</Button>
-              <Button variant="secondary" icon={<ArrowClockwise size={20} weight="bold" aria-hidden />} onClick={() => void start()}>다시 읽기</Button>
+              <button type="button" className={`${sub.cta} ${css.go}`} onClick={() => go(1)}><ArrowRight size={20} weight="bold" aria-hidden />다음 문장</button>
+              <button type="button" className={sub.quietBtn} onClick={() => void start()}><ArrowClockwise size={18} weight="bold" aria-hidden />다시 읽기</button>
             </>
           ) : (
-            <Button icon={<Microphone size={20} weight="fill" aria-hidden />} onClick={() => void start()} disabled={busy}>
+            <button type="button" className={`${sub.cta} ${css.go}`} onClick={() => void start()} disabled={busy}>
+              <Microphone size={20} weight="fill" aria-hidden />
               {phase === 'scoring' ? '듣는 중' : phase === 'starting' ? '마이크 여는 중' : '읽기 시작'}
-            </Button>
+            </button>
           )}
           <div className={css.status} role="status">
             {phase === 'recording' ? (
               <>
                 <span className={css.recDot} data-calm={calm || undefined} aria-hidden />
-                <span className={css.recText}>녹음 중 <span className="mono">{meter.t.toFixed(1)}초</span><small> / {MAX_S}초</small></span>
+                <span className={css.recText}>녹음 중 <span className="num">{meter.t.toFixed(1)}초</span><small> / {MAX_S}초</small></span>
                 <span className={css.level} data-zone={zone} aria-hidden><i style={{ transform: `scaleX(${levelPct})` }} /></span>
               </>
             ) : (
@@ -229,47 +229,46 @@ export function SentenceInstrument() {
             )}
           </div>
         </div>
+      </section>
 
-        {/* phone and tablet: the score right after reading, before the graph (on desks it sits in the side column) */}
-        {!wide && <div className={css.inlineScore}><ReferenceCard state={card} latencyMs={latency} /></div>}
-        <section className={css.panel} aria-labelledby="take-h">
-          <div className={css.panelHead}>
-            <h2 id="take-h">높낮이와 크기</h2>
-            <span className={css.legend} aria-hidden>
-              <span><i data-k="line" />높낮이</span>
-              <span><i data-k="bar" />크기</span>
-              <span><i data-k="band" />목표 크기</span>
-            </span>
-          </div>
-          <TakePlot points={graph.points} seconds={graph.seconds} live={graph.live} span={graph.span}
-            empty={phase === 'starting' ? '마이크를 여는 중이에요' : '읽기 시작을 누르면 여기에 그려져요'} />
-          <p className={css.plotNote}>높낮이는 이 문장 안에서 내 목소리의 가운데를 0으로 놓은 반음 단위예요. 크기는 이 기기 마이크 기준이에요.</p>
-        </section>
-      </div>
+      {/* the result right after reading: the 참고 점수 card (the only place the word appears), then the graph */}
+      <ReferenceCard state={card} latencyMs={latency} />
 
-      <aside className={css.side}>
-        {wide && <ReferenceCard state={card} latencyMs={latency} />}
-        <section className={page.block} aria-labelledby="tries-h">
-          <div className={page.blockHead}>
-            <h2 id="tries-h" className={css.sideH}>이번 시도</h2>
-            <span className={page.meta}>화면을 나가면 지워져요</span>
+      <section className={sub.section} aria-labelledby="take-h">
+        <div className={sub.secHead}>
+          <h2 id="take-h">높낮이와 크기</h2>
+          <span className={css.legend} aria-hidden>
+            <span><i data-k="line" />높낮이</span>
+            <span><i data-k="bar" />크기</span>
+            <span><i data-k="band" />알맞은 크기</span>
+          </span>
+        </div>
+        <TakePlot points={graph.points} seconds={graph.seconds} live={graph.live} span={graph.span}
+          empty={phase === 'starting' ? '마이크를 여는 중이에요' : '읽기 시작을 누르면 여기에 그려져요'} />
+        <p className={css.plotNote}>선이 오르내리면 목소리가 높아지고 낮아진 거예요. 이 문장 안에서 내 목소리의 가운데를 기준으로 그리고, 크기는 이 기기 마이크를 기준으로 재요.</p>
+      </section>
+
+      {tries.length > 0 && (
+        <section className={sub.section} aria-labelledby="tries-h">
+          <div className={sub.secHead}>
+            <h2 id="tries-h">이번 시도</h2>
+            <span>화면을 나가면 지워져요</span>
           </div>
-          {tries.length === 0 ? <p className={page.note}>아직 없어요.</p> : (
-            <ol className={css.tries}>
-              {tries.map((t) => (
-                <li key={t.id}>
-                  <span className={css.tryText}>{t.text}</span>
-                  {t.result.kind === 'scored' ? (
-                    <TickMeter value={BANDS.indexOf(t.result.band) + 1} total={3} size="sm"
-                      label={`${BAND_COPY[t.result.band].step} (세 칸 중 ${BANDS.indexOf(t.result.band) + 1}칸)`} />
-                  ) : <span className={css.tryNone}>점수 없음</span>}
-                </li>
-              ))}
-            </ol>
-          )}
+          <ol className={css.tries}>
+            {tries.map((t) => (
+              <li key={t.id}>
+                <span className={css.tryText}>{t.text}</span>
+                {t.result.kind === 'scored' ? (
+                  <TickMeter value={BANDS.indexOf(t.result.band) + 1} total={3} size="sm"
+                    label={`${BAND_COPY[t.result.band].step} (세 칸 중 ${BANDS.indexOf(t.result.band) + 1}칸)`} />
+                ) : <span className={css.tryNone}>결과 없음</span>}
+              </li>
+            ))}
+          </ol>
         </section>
-        <p className={`${page.note} ${css.privacy}`}>{PRIVACY}</p>
-      </aside>
+      )}
+
+      <p className={css.privacy}><LockSimple size={14} weight="bold" aria-hidden />{PRIVACY}</p>
     </div>
   );
 }

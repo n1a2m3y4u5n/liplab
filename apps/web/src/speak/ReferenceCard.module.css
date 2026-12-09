@@ -1,21 +1,15 @@
-/* 참고 점수 card: three steps in ink, words under them. No numbers, no red, no per-sound marks. */
-.card {
-  display: grid; gap: var(--s-4); padding: var(--s-5); min-width: 0;
-  background: var(--surface); border-radius: var(--r-lg); box-shadow: 0 0 0 1px var(--hairline);
-}
-@media (max-width: 599px) { .card { padding: var(--s-4); } }
-.head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }
-.head h2 { font-size: var(--fs-lg); font-weight: var(--fw-bold); }
-.tag {
-  font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-2);
-  padding: 3px 8px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--hairline-strong);
-}
+/* 참고 점수 card (결정 0017): one quiet surface (paper-2, --r-tile, no shadow), three steps in ink, words under them.
+   No numbers, no red, no per-sound marks. Text sizes are --t-* only. */
+.card { display: grid; gap: 16px; padding: 20px; min-width: 0; background: var(--paper-2); border-radius: var(--r-tile); }
+@media (min-width: 1024px) { .card { padding: 24px 28px; } }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.head h2 { font-size: var(--t-section); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
 
 .meter { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.step { display: grid; gap: var(--s-2); min-width: 0; }
+.step { display: grid; gap: 8px; min-width: 0; }
 .track {
-  position: relative; display: block; height: 12px; border-radius: 4px; overflow: hidden;
-  background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  position: relative; display: block; height: 12px; border-radius: var(--r-pill); overflow: hidden;
+  background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline-strong);
 }
 .fill { position: absolute; inset: 0; display: block; background: var(--ink); transform-origin: left; transform: scaleX(0); }
 /* steps below the reached one are filled but quiet, so the eye lands on where this take reached */
@@ -25,27 +19,22 @@
   background: repeating-linear-gradient(135deg, transparent 0 4px, var(--hairline-strong) 4px 5px);
   box-shadow: inset 0 0 0 1px var(--hairline-strong);
 }
-.stepLabel { font-size: var(--fs-xs); color: var(--ink-3); line-height: 1.35; }
+.stepLabel { font-size: var(--t-small); font-weight: var(--fw-medium); color: var(--ink-3); line-height: 1.35; }
 .step[data-now] .stepLabel { color: var(--ink); font-weight: var(--fw-bold); }
 .meter[data-mode='scored'] .step:not([data-on]) .stepLabel { color: var(--ink-3); }
 .meter[data-mode='idle'] .stepLabel, .meter[data-mode='scoring'] .stepLabel { color: var(--ink-2); }
 .meter[data-mode='none'] .stepLabel { color: var(--ink-3); }
 
 .body { min-height: 3.4em; }
-.message { display: grid; gap: var(--s-2); justify-items: start; }
-.lead { font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.55; }
-.headline { font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--ink); line-height: 1.5; }
-.sub { font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.55; }
-.note {
-  font-size: var(--fs-sm); color: var(--ink); line-height: 1.55;
-  padding: var(--s-2) var(--s-3); border-radius: var(--r-sm, 8px); background: var(--paper-2);
-}
+.message { display: grid; gap: 8px; justify-items: start; }
+.lead { font-size: var(--t-sub); color: var(--ink-2); line-height: 1.55; word-break: keep-all; }
+.headline { font-size: var(--t-body); font-weight: var(--fw-bold); color: var(--ink); line-height: 1.5; word-break: keep-all; }
+.sub { font-size: var(--t-sub); color: var(--ink-2); line-height: 1.55; word-break: keep-all; }
+.note { font-size: var(--t-sub); color: var(--ink); line-height: 1.55; padding: 8px 12px; border-radius: var(--r-control); background: var(--surface); word-break: keep-all; }
 .dots { display: inline-block; margin-left: 2px; }
-.login { margin-top: var(--s-1); }
+.login { margin-top: 4px; }
 
-.fixed {
-  padding-top: var(--s-3); border-top: 1px solid var(--hairline);
-  font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.6;
-}
+.fixed { padding-top: 12px; border-top: 1px solid var(--hairline-strong); font-size: var(--t-small); font-weight: var(--fw-medium); color: var(--ink-2); line-height: 1.6; word-break: keep-all; }
 :global(:root[data-contrast='high']) .fill { background: var(--ink); }
 :global(:root[data-contrast='high']) .track { box-shadow: inset 0 0 0 1.5px var(--ink); }
+:global(:root[data-contrast='high']) .card { box-shadow: inset 0 0 0 2px var(--ink); }

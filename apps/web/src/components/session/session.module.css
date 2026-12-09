@@ -1,0 +1,63 @@
+/* 연습 중 화면의 공용 조각: 머리의 톱니, 연습 설정 시트, '+1' 한 줄. 글자 --t-*, 모서리 --r-*(결정 0017).
+   그림자는 떠 있는 시트에만. */
+
+.gear {
+  width: var(--touch); height: var(--touch); display: grid; place-items: center; margin-right: calc(var(--s-2) * -1);
+  border: 0; border-radius: var(--r-control); background: transparent; color: var(--ink-2);
+  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+}
+@media (hover: hover) { .gear:hover { background: var(--paper-2); color: var(--ink); } }
+.gear[aria-expanded='true'] { background: var(--paper-2); color: var(--ink); }
+
+/* the dialog fills the viewport, transparent: the veil and the panel inside animate on their own */
+.dialog {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden;
+}
+.dialog::backdrop { background: transparent; }
+.veil { position: absolute; inset: 0; background: rgb(27 24 51 / 0.28); }
+
+.panel {
+  position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-rows: auto minmax(0, 1fr);
+  max-height: 86dvh; border-radius: var(--r-tile) var(--r-tile) 0 0; background: var(--surface); color: var(--ink);
+  box-shadow: var(--shadow-float);
+}
+@media (min-width: 600px) {
+  .panel {
+    left: auto; bottom: auto; top: var(--sheet-top, calc(env(safe-area-inset-top) + 64px)); right: var(--sheet-right, var(--gutter));
+    width: min(420px, calc(100vw - 2 * var(--gutter))); max-height: calc(100dvh - var(--sheet-top, 64px) - 24px); border-radius: var(--r-tile);
+  }
+}
+.panelHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 4px 24px; }
+.panelHead h2 { font-size: var(--t-section); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
+.closeBtn {
+  width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: var(--r-control);
+  background: transparent; color: var(--ink-2);
+}
+@media (hover: hover) { .closeBtn:hover { background: var(--paper-2); color: var(--ink); } }
+.panelBody {
+  display: grid; gap: 24px; align-content: start; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: 12px 24px calc(env(safe-area-inset-bottom) + 28px);
+}
+
+.field { display: grid; gap: 10px; min-width: 0; }
+.fieldLabel { font-size: var(--t-row); font-weight: var(--fw-bold); letter-spacing: -0.02em; }
+.fieldNote { font-size: var(--t-sub); font-weight: var(--fw-medium); line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
+
+.rulesWrap { display: grid; gap: 6px; padding-top: 16px; border-top: 1px solid var(--hairline); }
+.rulesTitle { font-size: var(--t-sub); font-weight: var(--fw-bold); color: var(--ink-2); }
+.rules { list-style: none; margin: 0; padding: 0; display: grid; }
+.rules li {
+  position: relative; padding: 8px 0 8px 16px; font-size: var(--t-sub); font-weight: var(--fw-medium); line-height: 1.55;
+  color: var(--ink-2); word-break: keep-all;
+}
+.rules li::before { content: ''; position: absolute; left: 2px; top: 17px; width: 5px; height: 5px; border-radius: 50%; background: var(--ink-3); }
+
+/* '+1': one line under the header, right-aligned, over the page (the header is position: relative) */
+.added {
+  position: absolute; z-index: 6; right: var(--gutter); top: calc(100% - 2px);
+  display: inline-flex; align-items: center; gap: 6px; max-width: calc(100% - 2 * var(--gutter)); padding: 4px 12px;
+  border-radius: var(--r-pill); background: var(--retry); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  font-size: var(--t-small); font-weight: var(--fw-semibold); line-height: 1.4; pointer-events: none;
+}
+.added b { font-weight: var(--fw-heavy); }

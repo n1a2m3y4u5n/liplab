@@ -32,6 +32,11 @@ type Props = {
   size?: 'normal' | 'large';
   /** false: a picture, not buttons. 'wide': buttons only when not compact (a phone home sends people to 자세히 instead) */
   interactive?: boolean | 'wide';
+  /**
+   * 'words' (결정 0017 §5): no Hz/dB numbers; the axes say what they mean in words (작은 소리 / 큰 소리, 낮은 소리 ← → 높은 소리).
+   * Default 'numbers' keeps the instrument look where it is used today.
+   */
+  axis?: 'numbers' | 'words';
 };
 
 const HZ_MIN = 180;
@@ -72,7 +77,7 @@ function smooth(points: [number, number][]): string {
 
 export function SoundMap({
   mastery, audiogram, focus = [], reveal = false, changes, compact: compactProp = false, caption = true,
-  selected: selectedId, onSelect, dimmed, size = 'normal', interactive = true,
+  selected: selectedId, onSelect, dimmed, size = 'normal', interactive = true, axis = 'numbers',
 }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(600);
@@ -100,7 +105,10 @@ export function SoundMap({
   const h = compact
     ? Math.round(Math.min(260, w * 0.62))
     : size === 'large' ? Math.round(Math.min(600, Math.max(320, w * 0.56))) : Math.round(Math.min(440, Math.max(300, w * 0.6)));
-  const m = { l: compact ? 30 : 40, r: 14, t: compact ? 22 : 28, b: compact ? 30 : 38 };
+  const words = axis === 'words';
+  const m = words
+    ? { l: 10, r: 14, t: 12, b: compact ? 36 : 38 }
+    : { l: compact ? 30 : 40, r: 14, t: compact ? 22 : 28, b: compact ? 30 : 38 };
   const r = Math.max(10, Math.min(17, w / 38));
   const x = (hz: number) => m.l + ((Math.log10(hz) - Math.log10(HZ_MIN)) / (Math.log10(HZ_MAX) - Math.log10(HZ_MIN))) * (w - m.l - m.r);
   const y = (db: number) => m.t + ((db - DB_MIN) / (DB_MAX - DB_MIN)) * (h - m.t - m.b);
@@ -248,6 +256,13 @@ export function SoundMap({
             ))}
           </g>
           {/* top axis: Hz with minor ticks */}
+          {words ? (
+            // 축 이름 대신 뜻: 위는 작은 소리, 아래는 큰 소리 (점과 겹치지 않는 왼쪽 위·아래 구석)
+            <g className={css.bandText} aria-hidden>
+              <text x={m.l + 4} y={m.t + 14} fontWeight={700} stroke="var(--surface)" strokeWidth={4} paintOrder="stroke" strokeLinejoin="round">작은 소리</text>
+              <text x={m.l + 4} y={h - m.b - 6} fontWeight={700} stroke="var(--surface)" strokeWidth={4} paintOrder="stroke" strokeLinejoin="round">큰 소리</text>
+            </g>
+          ) : (
           <g className={css.axis}>
             {MINOR.map((hz) => <line key={hz} x1={x(hz)} x2={x(hz)} y1={m.t - 5} y2={m.t} />)}
             {MAJOR.map((hz) => (
@@ -262,6 +277,7 @@ export function SoundMap({
             ))}
             <text x={m.l - 8} y={y(0) + 4} textAnchor="end" className={css.unit}>dB</text>
           </g>
+          )}
 
           {/* audibility: area softer than my threshold */}
           {hiddenArea && <path d={hiddenArea} fill={`url(#${ids.hatch})`} opacity="0.55" />}
@@ -291,6 +307,12 @@ export function SoundMap({
                 <text x={(m.l + x(900)) / 2} y={h - m.b + 28} textAnchor="middle">낮은 소리</text>
                 <text x={(x(900) + x(3500)) / 2} y={h - m.b + 28} textAnchor="middle">중간 소리</text>
                 <text x={(x(3500) + w - m.r) / 2} y={h - m.b + 28} textAnchor="middle">높은 소리</text>
+              </g>
+            )}
+            {compact && words && (
+              <g className={css.bandText}>
+                <text x={m.l} y={h - m.b + 28} textAnchor="start">← 낮은 소리</text>
+                <text x={w - m.r} y={h - m.b + 28} textAnchor="end">높은 소리 →</text>
               </g>
             )}
           </g>

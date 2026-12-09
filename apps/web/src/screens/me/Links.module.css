@@ -1,6 +1,6 @@
 /* 선생님·보호자 연결 (v4): a person is a block on the white page (name, then hairline switch rows), the code and the
    empty states sit on one tinted face each. No shadow cards. */
-.h2 { font-size: 1.25rem; font-weight: var(--fw-heavy); letter-spacing: -0.035em; }
+.h2 { font-size: var(--t-section); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
 .line { display: block; }
 
 /* one linked (or asking) person */
@@ -8,14 +8,14 @@
 .card + .card { margin-top: var(--s-6); }
 .person { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) 0 var(--s-4); }
 .person div { display: grid; gap: 1px; line-height: 1.35; min-width: 0; }
-.person b { font-weight: var(--fw-heavy); font-size: var(--fs-lg); letter-spacing: -0.03em; }
-.person small { font-size: var(--fs-sm); color: var(--ink-2); }
+.person b { font-weight: var(--fw-heavy); font-size: var(--t-row); letter-spacing: -0.03em; }
+.person small { font-size: var(--t-sub); color: var(--ink-2); }
 .avatar {
   flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--action-tint); color: var(--action-ink); font-weight: var(--fw-heavy); font-size: var(--fs-lg);
+  background: var(--action-tint); color: var(--action-ink); font-weight: var(--fw-heavy); font-size: var(--t-row);
 }
 .homework, .sees { display: grid; gap: 0; padding: var(--s-3) 0 0; }
-.homework h3, .sees h3 { margin-bottom: var(--s-1); font-size: var(--fs-sm); color: var(--ink-3); font-weight: var(--fw-bold); }
+.homework h3, .sees h3 { margin-bottom: var(--s-1); font-size: var(--t-sub); color: var(--ink-3); font-weight: var(--fw-bold); }
 .sees > div + div { border-top: 1px solid var(--hairline); }
 .ask { padding: 0 0 var(--s-3); }
 .ask b { font-weight: var(--fw-semibold); }
@@ -32,9 +32,9 @@
 .howSec { padding-top: var(--s-2); }
 
 /* the connection code: eight big letters on white cells inside the tinted face */
-.code { display: flex; gap: 4px; font-size: var(--fs-2xl); font-weight: var(--fw-heavy); margin: var(--s-1) 0; min-width: 0; }
+.code { display: flex; gap: 4px; font-size: var(--t-page); font-weight: var(--fw-heavy); margin: var(--s-1) 0; min-width: 0; }
 .code span {
-  flex: 1 1 0; min-width: 0; max-width: 3rem; aspect-ratio: 4 / 5; display: grid; place-items: center; border-radius: var(--r-sm);
+  flex: 1 1 0; min-width: 0; max-width: 3rem; aspect-ratio: 4 / 5; display: grid; place-items: center; border-radius: var(--r-control);
   background: var(--surface); color: var(--ink);
 }
 .code span:nth-child(4) { margin-right: var(--s-2); }
@@ -44,14 +44,14 @@
 .codeInput { letter-spacing: 0.12em; text-transform: uppercase; }
 .codeInput::placeholder { font-family: var(--font-sans); letter-spacing: 0; text-transform: none; }
 .field { display: grid; gap: var(--s-2); }
-.label { font-weight: var(--fw-bold); font-size: var(--fs-sm); }
+.label { font-weight: var(--fw-bold); font-size: var(--t-sub); }
 .error {
-  padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline-strong);
-  color: var(--ink); font-weight: var(--fw-medium); font-size: var(--fs-sm);
+  padding: var(--s-3) var(--s-4); border-radius: var(--r-control); background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  color: var(--ink); font-weight: var(--fw-medium); font-size: var(--t-sub);
 }
 .how { list-style: none; margin: 0; padding: 0; display: grid; color: var(--ink-2); }
-.how li { padding: var(--s-3) 0; font-size: var(--fs-sm); }
+.how li { padding: var(--s-3) 0; font-size: var(--t-sub); }
 .how li + li { border-top: 1px solid var(--hairline-strong); }
-.how b { display: block; color: var(--ink); font-size: var(--fs-md); font-weight: var(--fw-bold); letter-spacing: -0.02em; }
+.how b { display: block; color: var(--ink); font-size: var(--t-body); font-weight: var(--fw-bold); letter-spacing: -0.02em; }
 :global(:root[data-contrast='high']) .card { border-bottom-width: 2px; }
 :global(:root[data-contrast='high']) .code span { box-shadow: inset 0 0 0 2px var(--ink); }

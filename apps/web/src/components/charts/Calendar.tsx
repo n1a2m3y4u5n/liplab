@@ -18,8 +18,8 @@ export function WeekTicks({ days, todayIdx, weeklyGoal, dailyGoal }: { days: Day
   return (
     <div className={css.weekTicks}>
       <div className={css.weekScale} aria-hidden>
-        {[15, 10, 5].map((m) => <span key={m} className="mono" data-goal={m === goal || undefined} style={{ bottom: `${(m / MAX_MIN) * 100}%` }}>{m}</span>)}
-        <span className="mono" data-unit style={{ bottom: '100%' }}>분</span>
+        {/* 0017: 분 눈금(15·10·5)과 단위 대신 목표 줄만 말로. 하루 시간은 막대 아래 숫자가 보여 준다. */}
+        <span data-goal style={{ bottom: `${(goal / MAX_MIN) * 100}%` }}>목표</span>
       </div>
       <ol className={css.weekCols} aria-label={`이번 주 연습 시간, 하루 목표 ${dailyGoal}분, 주 ${weeklyGoal}일`}>
         {days.map((d, i) => {

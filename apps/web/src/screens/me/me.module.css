@@ -1,49 +1,49 @@
-/* Shared layout + patterns for the 나 area (v4, decision 0015). White page, hairlines between rows, one tinted face
-   (--paper-2, no shadow) where a block needs a frame. Page-specific details live in each screen's own module. */
+/* 나 영역 세부 화면 틀(결정 0015, 0017). 흰 바탕, 줄 사이 가는 선, 테두리가 필요한 묶음만 그림자 없는 옅은 면(--paper-2) 하나.
+   본문은 메인 영역 왼쪽에서 --detail-w까지(가운데 정렬 안 함). 왼쪽 여백은 껍데기 여백(--gutter)만. 화면마다 다른 것은 각 화면 모듈에. */
 .page {
-  max-width: calc(1120px + 2 * var(--gutter)); margin: 0 auto;
-  padding: calc(env(safe-area-inset-top, 0px) + var(--s-2)) var(--gutter) var(--s-16);
+  max-width: calc(var(--detail-w) + 2 * var(--gutter)); margin-inline: 0;
+  padding: 0 var(--gutter) var(--s-16);
 }
-.narrow { max-width: calc(44rem + 2 * var(--gutter)); }
-.cols { display: grid; gap: var(--s-10); grid-template-columns: minmax(0, 1fr); align-items: start; }
-/* one column (phones, tablets): keep rows a readable length instead of stretching to 800px */
-@media (max-width: 1023px) { .cols > * { max-width: 44rem; } }
+.narrow { max-width: calc(40rem + 2 * var(--gutter)); }
+.cols { display: grid; gap: 40px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (max-width: 599px) { .cols { gap: 32px; } }
 @media (min-width: 1024px) {
-  .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; }
-  .colsWide { grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.85fr); }
+  .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
+  .colsWide { grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.85fr); }
   .sticky { position: sticky; top: var(--s-10); }
 }
-.stack { display: grid; gap: var(--s-10); align-content: start; min-width: 0; }
+/* 구역 사이 40px, 휴대폰 32px (결정 0017) */
+.stack { display: grid; gap: 40px; align-content: start; min-width: 0; }
+@media (max-width: 599px) { .stack { gap: 32px; } }
 
-.section { display: grid; gap: var(--s-2); min-width: 0; align-content: start; }
+.section { display: grid; gap: var(--s-3); min-width: 0; align-content: start; }
 .sectionHead { display: flex; align-items: baseline; justify-content: space-between; gap: 4px var(--s-3); flex-wrap: wrap; }
-.sectionHead h2 { font-size: 1.25rem; font-weight: var(--fw-heavy); letter-spacing: -0.035em; }
-.sectionHead .meta { font-size: 0.875rem; font-weight: var(--fw-bold); color: var(--ink-3); word-break: keep-all; }
-@media (min-width: 1024px) { .sectionHead h2 { font-size: 1.375rem; } .sectionHead .meta { font-size: var(--fs-sm); } }
+.sectionHead h2 { font-size: var(--t-section); font-weight: var(--fw-heavy); letter-spacing: -0.03em; line-height: 1.3; }
+.sectionHead .meta { font-size: var(--t-small); font-weight: var(--fw-bold); color: var(--ink-3); word-break: keep-all; }
 
 /* a group of rows: no frame, hairlines between the rows only */
 .panel { min-width: 0; }
 .panel > * + * { border-top: 1px solid var(--hairline); }
 /* a block that needs a frame (a sample, a confirm, a code): one tinted face, no shadow */
 .panelPad {
-  display: grid; gap: var(--s-4); padding: var(--s-5); border-radius: var(--r-lg); background: var(--paper-2);
+  display: grid; gap: var(--s-4); padding: var(--s-5); border-radius: var(--r-tile); background: var(--paper-2);
 }
 .panel.panelPad > * + * { border-top: 0; }
-@media (min-width: 1024px) { .panelPad { padding: var(--s-6); border-radius: 28px; } }
+@media (min-width: 1024px) { .panelPad { padding: var(--s-6); } }
 
-.note { font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.55; }
+.note { font-size: var(--t-sub); color: var(--ink-2); line-height: 1.55; }
 .note b { color: var(--ink); font-weight: var(--fw-semibold); }
 .linkBtn {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 var(--s-1);
-  border: 0; background: transparent; color: var(--action-ink); font-size: var(--fs-sm); font-weight: var(--fw-bold);
+  border: 0; background: transparent; color: var(--action-ink); font-size: var(--t-sub); font-weight: var(--fw-bold);
   text-decoration: none; justify-self: start;
 }
 @media (hover: hover) { .linkBtn:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 0.22em; } }
 .linkBtn:disabled { color: var(--ink-3); cursor: not-allowed; }
 
 .input {
-  width: 100%; min-height: var(--touch-primary); padding: 0 var(--s-4); border: 0; border-radius: var(--r-md);
-  background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--ink); font-size: var(--fs-md);
+  width: 100%; min-height: var(--touch-primary); padding: 0 var(--s-4); border: 0; border-radius: var(--r-control);
+  background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--ink); font-size: var(--t-body);
   transition: box-shadow var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
 }
 .panelPad .input { background: var(--surface); }

@@ -1,30 +1,9 @@
+/* 보기 설정(결정 0017): 글자 크기 고르기 하나. 칸마다 그 크기의 '가'. 글자 --t-* */
 .previewWide { display: none; }
 @media (min-width: 1024px) { .previewWide { display: block; } .previewPhone { display: none; } }
 /* 필요한 것만 보기: on phones the preview steps out of the way (the whole app is the preview) */
 :global(:root[data-simple='on']) .previewPhone { display: none; }
 
-/* preset schematic: a heading bar (i) and two button bars (b), sized per preset (the ChoiceList art tile frames it) */
-.presetArt { display: grid; gap: 4px; align-content: center; width: 44px; height: 44px; padding: 8px; }
-.presetArt i { height: 5px; width: 70%; border-radius: 2px; background: var(--ink-2); }
-.presetArt b { height: 7px; border-radius: 3px; background: var(--hairline-strong); }
-.presetArt b:last-child { background: var(--ink-3); }
-.presetArt[data-k='large'] i { height: 8px; width: 85%; }
-.presetArt[data-k='large'] b { height: 10px; }
-.presetArt[data-k='simple'] i { height: 8px; width: 60%; }
-.presetArt[data-k='simple'] b:first-of-type { display: none; }
-.presetArt[data-k='simple'] b:last-child { height: 16px; }
-
-/* text scale: a ruler above the four stops; each stop shows the real 가 at that size */
-.scale { display: grid; gap: var(--s-2); }
-.scaleRule { display: flex; justify-content: space-between; align-items: flex-end; height: 14px; margin: 0 12.5%; border-bottom: 1px solid var(--hairline-strong); }
-.scaleRule i { width: 1px; height: 5px; background: var(--tick); }
-.scaleRule i[data-major] { height: 11px; background: var(--ink-3); }
 .stop { display: grid; justify-items: center; align-content: end; gap: 2px; min-height: 84px; padding: var(--s-2) 0; }
-.ga { font-size: calc(var(--fs-lg) * var(--k)); font-weight: var(--fw-bold); line-height: 1.1; }
-.pct { font-size: var(--fs-xs); }
-.sample { font-size: var(--fs-xl); font-weight: var(--fw-heavy); letter-spacing: -0.03em; line-height: 1.35; padding-top: var(--s-4); border-top: 1px solid var(--hairline-strong); }
-
-
-.scale > [role='radiogroup'] { background: var(--paper-3); }
-
-.sizePanel { margin-top: var(--s-4); }
+.ga { font-size: calc(var(--t-row) * var(--k)); font-weight: var(--fw-bold); line-height: 1.1; }
+.pct { font-size: var(--t-small); }

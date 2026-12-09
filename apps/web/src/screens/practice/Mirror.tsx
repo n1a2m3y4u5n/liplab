@@ -7,13 +7,12 @@ import { ITEMS, KIND_LABEL, CLASS_NOTE, planFor, type ItemKind, type SyllableTar
 import { bandOf } from '../../mirror/compare';
 import { useMirror, type CamState, type Live } from '../../mirror/useMirror';
 import type { Shape } from '../../mirror/features';
-import page from '../../components/practice/page.module.css';
 import css from './Mirror.module.css';
 
 /**
  * 입모양 거울 (/practice/speak/mirror): the learner's own mouth, mirrored, beside the engine's target shape, and one
  * cue per syllable after each try. On-device only (src/mirror). Practice feedback, not a judgement: no score.
- * Styling is deliberately minimal (tokens and shared page classes); the redesign restyles it.
+ * 세부 화면 틀(결정 0017): 카메라 판과 켜기 버튼이 맨 위, 고르기 칩은 한 줄 가로 스크롤, 검수·안내는 맨 아래 각주.
  */
 
 const BLOCKED: Partial<Record<CamState, string>> = {
@@ -96,103 +95,97 @@ export function Mirror() {
   return (
     <div className={sub.page}>
       <div className={sub.inner}>
-      <SubHead
-        back={{ to: '/practice/speak', label: '말하기' }}
-        title="입모양 거울"
-        lead="카메라로 내 입을 보며 입 벌림, 둥글기, 옆으로 당김을 재요. 소리는 듣지 않아요."
-        tag={<><LockSimple size={14} weight="bold" aria-hidden />영상은 이 기기 안에서만 쓰고 저장하지 않아요</>}
-      />
+        <SubHead back={{ to: '/practice/speak', label: '말하기' }} title="입모양 거울" lead="카메라로 내 입을 보며 본보기 입모양을 따라 해요." />
 
-      <nav className={css.items} aria-label="연습할 입모양">
-        {groups.map(({ k, items }) => (
-          <div key={k} className={css.group} role="group" aria-label={KIND_LABEL[k]}>
-            <span className={css.groupLabel}>{KIND_LABEL[k]}</span>
-            {items.map((it) => (
-              <button key={it.text} type="button" className={css.item} aria-pressed={it.text === itemText} onClick={() => pick(it.text)}>
-                {it.text}
-              </button>
-            ))}
-          </div>
-        ))}
-      </nav>
-
-      <div className={css.grid}>
-        <section className={css.mirror} aria-label="내 입모양 (거울)">
-          <div className={css.stage} data-on={on || undefined}>
-            <video ref={video} className={css.video} playsInline muted aria-hidden />
-            <canvas ref={overlay} className={css.overlay} aria-hidden />
-            {!on && <p className={css.stageHint}>카메라를 켜면 여기에 내 입과 입술 선이 보여요</p>}
-            {m.state === 'running' && m.live.phase === 'calibrating' && (
-              <span className={css.progress} style={{ width: `${Math.round(m.live.progress * 100)}%` }} aria-hidden />
-            )}
-          </div>
-          <div className={css.controls}>
-            <p className={css.status} role="status">{statusLine(m.state, m.live, m.leftPage)}</p>
-            {on ? (
-              <>
-                {m.state === 'running' && m.live.phase === 'live' && (
-                  <button type="button" className={page.secondary} onClick={m.recalibrate}>
-                    <ArrowCounterClockwise size={18} weight="bold" aria-hidden />
-                    다시 맞추기
-                  </button>
-                )}
-                <button type="button" className={page.secondary} onClick={m.stop}>
-                  <CameraSlash size={18} weight="bold" aria-hidden />
-                  카메라 끄기
-                </button>
-              </>
-            ) : (
-              <button type="button" className={page.primary} onClick={m.start}>
-                <Camera size={20} weight="fill" aria-hidden />
-                {blocked ? '다시 시도' : '카메라 켜기'}
-              </button>
-            )}
-          </div>
-          {blocked && <p className={css.blocked}>{blocked}</p>}
-          {m.state === 'running' && m.live.slow && (
-            <p className={css.blocked}>
-              이 기기에서는 느리게 움직여요 (초당 <span className="mono">{m.live.fps}</span>장). 다른 탭이나 앱을 닫으면 나아져요.
-            </p>
-          )}
-        </section>
-
-        <section className={css.target} aria-label="본보기">
-          <div className={css.targetHead}>
-            <h2 className={css.targetWord}>{plan.text}</h2>
-            <span className={css.targetNote}>{CLASS_NOTE[syl.closeBefore ? 'ㅁ' : syl.cls]}</span>
-          </div>
-          {plan.syllables.length > 1 && (
-            <div className={css.syls} role="group" aria-label="음절">
-              {plan.syllables.map((s, i) => (
-                <button key={i} type="button" className={css.item} aria-pressed={i === sylPick} onClick={() => setSylPick(i)}>
-                  {s.text}
-                </button>
-              ))}
+        <div className={css.grid}>
+          {/* 맨 위: 카메라 판과 켜기 버튼(결정 0017, 할 일 하나가 첫 화면에) */}
+          <section className={css.mirror} aria-label="내 입모양 (거울)">
+            <div className={css.stage} data-on={on || undefined}>
+              <video ref={video} className={css.video} playsInline muted aria-hidden />
+              <canvas ref={overlay} className={css.overlay} aria-hidden />
+              {!on && <p className={css.stageHint}>카메라를 켜면 여기에 내 입과 입술 선이 보여요</p>}
+              {m.state === 'running' && m.live.phase === 'calibrating' && (
+                <span className={css.progress} style={{ width: `${Math.round(m.live.progress * 100)}%` }} aria-hidden />
+              )}
             </div>
-          )}
-          <div className={css.drawing} role="img" aria-label={`본보기 입모양: ${syl.text}`}>
-            <MouthPhoto jamo={syl.closeBefore ? 'ㅁ' : syl.vowel} size="lg" />
-          </div>
-          <Bars mine={m.state === 'running' && m.live.phase === 'live' && !m.live.turned ? m.live.shape : null} target={syl} />
-          <div className={css.result} aria-live="polite">
-            {m.result && !results && <p className={sub.note}>입모양이 거의 움직이지 않았어요. 조금 더 크게 해 보세요.</p>}
-            {results && (
-              <ol className={css.cues}>
-                {results.map((r, i) => (
-                  <li key={`${m.result!.id}-${i}`} data-similar={r.cue.key === 'similar' || undefined}>
-                    <b>{r.target.text}</b>
-                    <span>{r.cue.text}</span>
-                  </li>
-                ))}
-              </ol>
+            <div className={css.controls}>
+              {on ? (
+                <>
+                  {m.state === 'running' && m.live.phase === 'live' && (
+                    <button type="button" className={sub.quietBtn} onClick={m.recalibrate}>
+                      <ArrowCounterClockwise size={18} weight="bold" aria-hidden />
+                      다시 맞추기
+                    </button>
+                  )}
+                  <button type="button" className={sub.quietBtn} onClick={m.stop}>
+                    <CameraSlash size={18} weight="bold" aria-hidden />
+                    카메라 끄기
+                  </button>
+                </>
+              ) : (
+                <button type="button" className={`${sub.cta} ${css.camBtn}`} onClick={m.start}>
+                  <Camera size={20} weight="fill" aria-hidden />
+                  {blocked ? '다시 시도' : '카메라 켜기'}
+                </button>
+              )}
+              <p className={css.status} role="status">{statusLine(m.state, m.live, m.leftPage)}</p>
+            </div>
+            <p className={css.privacy}><LockSimple size={14} weight="bold" aria-hidden />영상은 이 기기 안에서만 쓰고 저장하지 않아요</p>
+            {blocked && <p className={css.blocked}>{blocked}</p>}
+            {m.state === 'running' && m.live.slow && (
+              <p className={css.blocked}>이 기기에서는 화면이 느리게 움직여요. 다른 탭이나 앱을 닫으면 나아져요.</p>
             )}
-          </div>
-        </section>
-      </div>
+          </section>
 
-      <p className={sub.note}>
-        <b>참고용이에요.</b> 입모양만 비교해서 소리나 발음을 판정하지 않아요. ㅁ, ㅂ, ㅍ은 입으로 같게 보여서 입술이 닫히는지는 낱말 가운데에서만 봐요.
-      </p>
+          <section className={css.target} aria-labelledby="target-h">
+            <h2 id="target-h" className="visually-hidden">본보기</h2>
+            {/* 고를 입모양: 한 줄 가로 스크롤. 묶음 이름은 칩 사이의 작은 글자 */}
+            <nav className={css.items} aria-label="연습할 입모양">
+              {groups.map(({ k, items }) => (
+                <div key={k} className={css.group} role="group" aria-label={KIND_LABEL[k]}>
+                  <span className={css.groupLabel} aria-hidden>{KIND_LABEL[k]}</span>
+                  {items.map((it) => (
+                    <button key={it.text} type="button" className={css.item} aria-pressed={it.text === itemText} onClick={() => pick(it.text)}>
+                      {it.text}
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </nav>
+            <div className={css.targetHead}>
+              <p className={css.targetWord} lang="ko">{plan.text}</p>
+              <span className={css.targetNote}>{CLASS_NOTE[syl.closeBefore ? 'ㅁ' : syl.cls]}</span>
+            </div>
+            {plan.syllables.length > 1 && (
+              <div className={css.syls} role="group" aria-label="음절">
+                {plan.syllables.map((s, i) => (
+                  <button key={i} type="button" className={css.syl} aria-pressed={i === sylPick} onClick={() => setSylPick(i)}>
+                    {s.text}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className={css.drawing} role="img" aria-label={`본보기 입모양: ${syl.text}`}>
+              <MouthPhoto jamo={syl.closeBefore ? 'ㅁ' : syl.vowel} size="lg" />
+            </div>
+            <Bars mine={m.state === 'running' && m.live.phase === 'live' && !m.live.turned ? m.live.shape : null} target={syl} />
+            <div className={css.result} aria-live="polite">
+              {m.result && !results && <p className={sub.note}>입모양이 거의 움직이지 않았어요. 조금 더 크게 해 보세요.</p>}
+              {results && (
+                <ol className={css.cues}>
+                  {results.map((r, i) => (
+                    <li key={`${m.result!.id}-${i}`} data-similar={r.cue.key === 'similar' || undefined}>
+                      <b>{r.target.text}</b>
+                      <span>{r.cue.text}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          </section>
+        </div>
+
+        <p className={sub.footnote}>입모양만 비교하고, 소리나 발음을 판정하지 않아요. ㅁ, ㅂ, ㅍ은 입으로 같게 보여서 입술이 닫히는지는 낱말 가운데에서만 봐요.</p>
       </div>
     </div>
   );

@@ -2,12 +2,11 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { m as motion, AnimatePresence } from 'motion/react';
 import { enter, useCalm } from '../../components/ui/useCalm';
-import { ArrowClockwise, ArrowRight, Check, CaretRight } from '@phosphor-icons/react';
+import { ArrowClockwise, Check, CaretRight, CornersOut, Plus } from '@phosphor-icons/react';
 import { HOSPITAL, PACKS, type Phrase, type RepairScenario } from '../../data/curriculum';
 import { useCards } from '../../state/cards';
 import { useProfile } from '../../state/profile';
 import { SubHead } from '../../components/practice/SubHead';
-import page from '../../components/practice/page.module.css';
 import sub from '../../components/practice/sub.module.css';
 import css from './Situations.module.css';
 
@@ -17,46 +16,48 @@ const KIND: Record<RepairScenario['options'][number]['kind'], string> = {
   specific: '들은 걸로 확인하기',
 };
 const EASE = [0.22, 1, 0.36, 1] as const;
+const SOON_NAMED = 3;
 
 /* ── index ─────────────────────────────────────────────── */
 
-/** data keeps '접수 · 진료 · 수납'; on screen it is a plain list */
-const plain = (t: string) => t.replaceAll(' · ', ', ').replaceAll('·', ', ');
-
+/**
+ * 상황 연습 (one name everywhere, 결정 0017-7): the open packs, each previewed with one real line you will hear there.
+ * Packs not open yet are not listed one by one; they are one line, "곧 열려요".
+ */
 function PackIndex() {
   const reduce = useCalm();
+  const open = PACKS.filter((p) => p.ready);
+  const soon = PACKS.filter((p) => !p.ready);
   // the real preview of an open pack: one line you will hear there, the word to catch underlined
   const sample = HOSPITAL.phrases[0];
   return (
     <div className={sub.page}>
       <div className={sub.inner}>
-        <SubHead back={{ to: '/practice', label: '연습' }} title="대화 준비" lead="자주 가는 곳에서 듣게 될 말을 미리 읽고, 못 들었을 때 되묻는 법을 골라 봐요." />
-        <motion.ul className={css.packs} aria-label="장면 묶음 10개" {...enter(1, reduce)}>
-          {PACKS.map((p) => {
-            const n = p.ready ? HOSPITAL.phrases.length : p.phrases;
-            const body = (
-              <>
-                <span className={css.packText}>
-                  <b className={css.packTitle}>{p.title}</b>
-                  <small className={css.packWhere}>{plain(p.where)}</small>
-                  {p.ready && sample && <span className={css.packSample}>“<Highlight p={sample} />”</span>}
-                </span>
-                <span className={css.packMeta}>
-                  {p.ready ? <>문장 <b className="num">{n}</b>, 되묻기 {HOSPITAL.scenarios.length}장면</> : '준비 중'}
-                </span>
-                {p.ready && <CaretRight size={16} weight="bold" className={sub.chev} aria-hidden />}
-              </>
-            );
-            return (
-              <li key={p.id} data-ready={p.ready || undefined}>
-                {p.ready
-                  ? <Link to={`/practice/situations/${p.id}`} className={css.pack} viewTransition>{body}</Link>
-                  : <div className={css.pack} data-off>{body}</div>}
+        <SubHead back={{ to: '/practice', label: '연습' }} title="상황 연습" lead="자주 가는 곳에서 듣게 될 말을 미리 읽고, 못 들었을 때 되묻는 법을 골라 봐요." />
+        <div className={sub.stack}>
+          <motion.ul className={css.packs} aria-label={`열린 상황 ${open.length}개`} {...enter(1, reduce)}>
+            {open.map((p) => (
+              <li key={p.id}>
+                <Link to={`/practice/situations/${p.id}`} className={css.pack} viewTransition>
+                  <span className={css.packText}>
+                    <b className={css.packTitle}>{p.title}</b>
+                    <small className={css.packWhere}>{p.where}</small>
+                    {sample && <span className={css.packSample}>“<Highlight p={sample} />”</span>}
+                    <span className={css.packMeta}>문장 <b className="num">{HOSPITAL.phrases.length}</b>, 되묻기 {HOSPITAL.scenarios.length}장면</span>
+                  </span>
+                  <CaretRight size={18} weight="bold" className={css.packChev} aria-hidden />
+                </Link>
               </li>
-            );
-          })}
-        </motion.ul>
-        <p className={`${sub.note} ${css.indexNote}`}>장면 문장은 실제 창구에서 쓰는 말투를 모아 만들고 있어요. 열린 묶음부터 늘어나요.</p>
+            ))}
+          </motion.ul>
+          {soon.length > 0 && (
+            <p className={css.soon}>
+              <b>곧 열려요</b>
+              {soon.slice(0, SOON_NAMED).map((p) => p.title).join(', ')}
+              {soon.length > SOON_NAMED && ` 외 ${soon.length - SOON_NAMED}곳`}
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -82,26 +83,24 @@ function Phrases() {
         <h2 id="phr-h">자주 듣는 말</h2>
         <span>{HOSPITAL.phrases.length}문장, 오가는 순서대로</span>
       </div>
-      <ol className={css.journey} aria-label="병원에서 말이 오가는 순서">
-        {parts.map(([part, ps]) => {
-          return (
-            <li key={part} className={css.stage}>
-              <div className={css.stageHead}>
-                <h3>{part}</h3>
-                <span className={css.stageMeta}>{ps.length}문장</span>
-              </div>
-              <ul className={css.phrases}>
-                {ps.map((p) => (
-                  <li key={p.text}>
-                    <span className={css.phraseText}><Highlight p={p} /></span>
-                  </li>
-                ))}
-              </ul>
-            </li>
-          );
-        })}
-      </ol>
       <p className={sub.note}>밑줄 친 낱말이 꼭 잡아야 하는 말이에요.</p>
+      <ol className={css.journey} aria-label="병원에서 말이 오가는 순서">
+        {parts.map(([part, ps]) => (
+          <li key={part} className={css.stage}>
+            <div className={css.stageHead}>
+              <h3>{part}</h3>
+              <span className={css.stageMeta}>{ps.length}문장</span>
+            </div>
+            <ul className={css.phrases}>
+              {ps.map((p) => (
+                <li key={p.text}>
+                  <span className={css.phraseText}><Highlight p={p} /></span>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
@@ -127,9 +126,7 @@ function Scenario({ s, pick, onPick }: { s: RepairScenario; pick: number | null;
   const ok = pick === s.best;
   return (
     <li className={css.scn}>
-      <div className={css.scnHead}>
-        <span className={css.place}>{s.place}</span>
-      </div>
+      <span className={css.place}>{s.place}</span>
       <div className={css.ear}>
         <span className={css.earLabel}>내게 들린 말</span>
         <HeardLine s={s} />
@@ -188,7 +185,7 @@ function RepairQuiz() {
     <section className={sub.section} aria-labelledby="quiz-h">
       <div className={sub.secHead}>
         <h2 id="quiz-h">못 들었을 때 되묻기</h2>
-        <span>
+        <span className={css.quizMeta}>
           {done < picks.length ? <>{done}/{picks.length} 답함</> : <>가장 짧은 되묻기 <em className="num">{best}</em>/{picks.length}</>}
           {done > 0 && <button type="button" className={css.reset} onClick={() => setPicks(picks.map(() => null))}><ArrowClockwise size={14} weight="bold" aria-hidden />처음부터</button>}
         </span>
@@ -203,44 +200,52 @@ function RepairQuiz() {
   );
 }
 
+/** The cards that help at this place: one that is already mine opens big, one that isn't becomes a card. */
+function HelpCards() {
+  const mine = useCards((s) => s.cards);
+  const find = (text: string) => mine.find((c) => c.text.trim() === text.trim());
+  return (
+    <section className={sub.section} aria-labelledby="cards-h">
+      <div className={sub.secHead}>
+        <h2 id="cards-h">같이 쓰면 좋은 카드</h2>
+      </div>
+      <ul className={css.cards}>
+        {HOSPITAL.cards.map((text) => {
+          const card = find(text);
+          return (
+            <li key={text}>
+              <Link
+                to={card ? `/cards/show/${card.id}?deck=${card.situation}` : `/cards/new?situation=hospital&text=${encodeURIComponent(text)}`}
+                className={css.cardRow} viewTransition
+              >
+                <span className={css.cardText}>{text}</span>
+                <span className={css.cardState} data-mine={card ? true : undefined}>
+                  {card ? <><CornersOut size={16} weight="bold" aria-hidden />보여 주기</> : <><Plus size={16} weight="bold" aria-hidden />카드로 남기기</>}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 /* ── hospital pack ─────────────────────────────────────── */
 
+/** The job first (read what you will hear, pick how to ask again), then the cards; what is not open yet is a footnote. */
 function Hospital() {
   const reduce = useCalm();
-  const mine = useCards((s) => s.cards);
-  const has = (text: string) => mine.some((c) => c.text.trim() === text.trim());
   return (
     <div className={sub.page}>
       <div className={sub.inner}>
-      <SubHead back={{ to: '/practice/situations', label: '대화 준비' }} title="병원" lead="접수에서 수납까지, 순서대로 듣게 되는 말이에요." />
-      <div className={css.grid}>
-        <div className={css.main}>
+        <SubHead back={{ to: '/practice/situations', label: '상황 연습' }} title="병원" lead="접수에서 수납까지 듣게 될 말을 읽고, 못 들었을 때 되묻기를 골라 봐요." />
+        <div className={sub.stack}>
           <motion.div {...enter(1, reduce)}><Phrases /></motion.div>
           <motion.div {...enter(2, reduce)}><RepairQuiz /></motion.div>
+          <HelpCards />
         </div>
-        <motion.aside className={css.side} {...enter(1, reduce)}>
-          <section className={css.cta} aria-labelledby="cta-h">
-            <h2 id="cta-h" className={sub.panelTitle}>소리로 듣기는 준비 중이에요</h2>
-            <p className={sub.note}>녹음이 끝나면 이 문장들을 대기실 정도의 소음과 함께 들려줘요. 지금은 읽어 두고 되묻기를 골라 봐요.</p>
-          </section>
-          <section className={sub.section} aria-labelledby="cards-h">
-            <div className={sub.secHead}>
-              <h2 id="cards-h">같이 쓰면 좋은 카드</h2>
-              <Link to="/cards" className={page.more}>카드<ArrowRight size={14} aria-hidden /></Link>
-            </div>
-            <ul className={css.cards}>
-              {HOSPITAL.cards.map((c) => (
-                <li key={c}>
-                  <Link to="/cards" className={css.cardRow} viewTransition>
-                    <span>{c}</span>
-                    <span className={css.cardState} data-mine={has(c) || undefined}>{has(c) ? '내 카드' : '보기'}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </motion.aside>
-      </div>
+        <p className={sub.footnote}>소리로 듣기는 녹음이 끝나면 열려요. 그때는 이 문장들을 대기실 정도의 소음과 함께 들려줘요.</p>
       </div>
     </div>
   );

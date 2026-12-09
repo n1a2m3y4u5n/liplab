@@ -16,6 +16,8 @@ export const shell: RouteObject[] = [
   })),
   { path: 'practice/lips', lazy: async () => ({ Component: (await import('./Lips')).Lips }) },
   { path: 'practice/lips/:lesson', lazy: async () => ({ Component: (await import('./Lips')).Lips }) },
+  // 모양 하나씩 보기(한 모양씩 + 나란히 비교): 수업 화면을 사진 한 장·주 버튼 하나로 덜어 내고 옮겨 온 하위 화면
+  { path: 'practice/lips/:lesson/shapes', lazy: async () => ({ Component: (await import('./Lips')).LipShapes }) },
   { path: 'practice/speak', lazy: async () => ({ Component: (await import('./Speak')).Speak }) },
   { path: 'practice/speak/mirror', lazy: async () => ({ Component: (await import('./Mirror')).Mirror }) },
   { path: 'practice/speak/:unit', lazy: async () => ({ Component: (await import('./Speak')).Speak }) },

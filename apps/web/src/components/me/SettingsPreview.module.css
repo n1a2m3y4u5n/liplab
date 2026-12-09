@@ -1,36 +1,43 @@
-/* v4: one tinted face (no shadow), the practice question in miniature: round play button, one question, three answers */
+/* 연습 문항(screens/Session)과 같은 모양을 작게. 글자 --t-*, 모서리 --r-tile/--r-control(결정 0017). 크기는 rem: 글자 크기 설정을 따라 커진다. */
 .preview {
-  margin: 0; display: grid; gap: var(--s-3); justify-items: stretch; padding: var(--s-5);
-  border-radius: var(--r-lg); background: var(--paper-2);
+  margin: 0; display: grid; gap: var(--s-4); padding: var(--s-5);
+  border-radius: var(--r-tile); background: var(--paper-2);
 }
-@media (min-width: 1024px) { .preview { padding: var(--s-6); border-radius: 28px; } }
-.cap { font-size: var(--fs-xs); color: var(--ink-2); font-weight: var(--fw-bold); }
-.head { display: grid; gap: 2px; text-align: center; }
-.ask { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink-2); }
-.prompt { font-size: var(--fs-xl); font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.25; }
+@media (min-width: 1024px) { .preview { padding: var(--s-6); } }
+.cap { font-size: var(--t-small); color: var(--ink-3); font-weight: var(--fw-bold); }
+/* 질문: 연습 화면처럼 왼쪽 정렬 */
+.head { display: grid; gap: 4px; }
+.ask { font-size: var(--t-sub); font-weight: var(--fw-semibold); color: var(--ink-2); }
+.prompt { font-size: var(--t-page); font-weight: var(--fw-heavy); letter-spacing: -0.03em; line-height: 1.28; }
+.stage { display: grid; justify-items: center; gap: var(--s-2); padding: var(--s-2) 0 0; }
 .play {
-  justify-self: center; width: 84px; height: 84px; margin: 10px 0; border-radius: 50%; display: grid; place-items: center;
-  background: var(--action); color: var(--on-action); box-shadow: 0 0 0 9px var(--action-tint);
+  width: 6rem; height: 6rem; margin: 10px 0 4px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--action); color: var(--on-action); box-shadow: 0 0 0 10px var(--action-tint);
 }
 .play svg { margin-left: 3px; }
-.wave { justify-self: center; width: 100%; max-width: 260px; }
+.playCap { margin-top: 6px; font-size: var(--t-sub); font-weight: var(--fw-bold); color: var(--ink-2); }
+.voice { display: inline-flex; align-items: center; gap: 4px; font-size: var(--t-small); font-weight: var(--fw-medium); color: var(--ink-3); }
+.wave { width: 100%; max-width: 280px; }
+/* 보기 칸: 연습 화면의 칸과 같은 테, 같은 맞음/다시 색 */
 .opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
 .opt {
-  position: relative; display: grid; place-items: center; min-height: calc(var(--touch-primary) + var(--s-5));
-  border-radius: 20px; background: var(--surface); box-shadow: inset 0 0 0 2px var(--hairline);
-  font-size: var(--fs-3xl); font-weight: var(--fw-heavy); line-height: 1; letter-spacing: -0.03em;
+  position: relative; display: grid; place-items: center; min-height: 5.5rem;
+  border-radius: var(--r-tile); background: var(--surface); box-shadow: inset 0 0 0 2px var(--hairline); color: var(--ink);
 }
+.opt::before { content: attr(data-key); position: absolute; left: 10px; top: 8px; font-family: var(--font-mono); font-size: var(--t-small); color: var(--ink-3); }
 .opt svg { position: absolute; top: 8px; right: 8px; }
+.syl { font-size: 2.25rem; font-weight: var(--fw-heavy); line-height: 1; letter-spacing: -0.03em; }
 .opt[data-state='correct'] { background: var(--correct-tint); color: var(--correct-ink); box-shadow: inset 0 0 0 2.5px var(--correct); }
 .opt[data-state='retry'] { background: var(--retry); box-shadow: inset 0 0 0 2px var(--hairline-strong); }
 .opt[data-state='retry'] svg { color: var(--ink-2); }
-.body { font-size: var(--fs-md); color: var(--ink-2); text-align: center; }
 :global(:root[data-contrast='high']) .preview { box-shadow: inset 0 0 0 2px var(--ink); }
 :global(:root[data-contrast='high']) .opt { box-shadow: inset 0 0 0 2px var(--ink); }
 :global(:root[data-contrast='high']) .opt[data-state='correct'] { box-shadow: inset 0 0 0 3px var(--correct-ink); }
-/* 간단하게 보기: fewer data visuals, bigger answers */
-:global(:root[data-simple='on']) .wave { display: none; }
+/* 큰 버튼: 보기 칸을 한 단계 크게 */
+:global(:root[data-big='on']) .opt { min-height: 6.5rem; }
+/* 필요한 것만 보기: 소리 모양과 셋째 칸을 걷고 남은 칸을 크게 */
+:global(:root[data-simple='on']) .wave, :global(:root[data-simple='on']) .voice { display: none; }
 :global(:root[data-simple='on']) .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 :global(:root[data-simple='on']) .opt:last-child { display: none; }
-:global(:root[data-simple='on']) .opt { min-height: calc(var(--touch-primary) * 1.6); font-size: var(--fs-4xl); }
-:global(:root[data-simple='on']) .cap { display: none; }
+:global(:root[data-simple='on']) .opt { min-height: 7rem; }
+:global(:root[data-simple='on']) .syl { font-size: 2.75rem; }

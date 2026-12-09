@@ -8,7 +8,7 @@ const TICKS = [250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150,
 const LABELED = new Set([250, 500, 1000, 2000, 4000, 8000]);
 
 /**
- * Many sounds on one frequency ruler. Labels are packed into lanes so they never overlap;
+ * Many sounds on one frequency ruler (low to high, no Hz numbers on screen). Labels are packed into lanes so they never overlap;
  * each keeps a leader line down to its true position. Chip colour = frequency band.
  */
 export function PhonemeRuler({ items, label }: { items: Phoneme[]; label: string }) {
@@ -39,10 +39,11 @@ export function PhonemeRuler({ items, label }: { items: Phoneme[]; label: string
         {TICKS.map((hz) => (
           <g key={hz}>
             <line className={LABELED.has(hz) ? css.major : css.minor} x1={x(hz)} x2={x(hz)} y1={rulerY} y2={rulerY + (LABELED.has(hz) ? 7 : 4)} />
-            {LABELED.has(hz) && <text className={css.axis} x={x(hz)} y={rulerY + 19} textAnchor="middle">{hz >= 1000 ? `${hz / 1000}k` : hz}</text>}
           </g>
         ))}
-        <text className={css.axis} x={w} y={rulerY - 4} textAnchor="end">Hz</text>
+        {/* 0017: Hz 숫자와 단위 대신 양 끝을 말로. 띠 색 설명(낮은·중간·높은 소리)이 아래에 따로 있다. */}
+        <text className={css.axis} x={0} y={rulerY + 19} textAnchor="start">낮은 소리</text>
+        <text className={css.axis} x={w} y={rulerY + 19} textAnchor="end">높은 소리</text>
         {placed.map(({ p, cx, lane }) => {
           const top = (lanes - 1 - lane) * (chip + 6);
           return (

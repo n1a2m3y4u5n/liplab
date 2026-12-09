@@ -15,7 +15,6 @@ import { LING, useCheck } from '../../components/onboarding/checkStore';
 import { BAND_NAME, estimateBand, isStreamRoute, profileStore, useProfile, type Band } from '../../state/profile';
 import { SEGMENT_LABEL, todayPlan, type Plan, type Segment } from '../../session/plan';
 import { hearingNote, soundDifficulty } from '../../hearing/audibility';
-import { srtSentence } from './check/Din';
 import css from './Start.module.css';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -77,8 +76,8 @@ function FirstSession({ band, plan }: { band: Band; plan: Plan }) {
         <div className={css.tools}>
           <Rows framed={false}>
             <Row to="/cards" title="요청 카드" description="상대에게 바로 보여 주는 큰 글자" />
-            <Row to="/cards/together" title="함께" description="‘나와 대화하는 법’ 카드 보내기" />
-            <Row to="/practice" title="대화 준비" description="병원, 은행에서 오갈 말 미리 보기" />
+            <Row to="/cards/together" title="나와 대화하는 법" description="가족과 동료에게 부탁을 링크로 보내기" />
+            <Row to="/cards/place" title="가기 전에 준비" description="병원, 은행에서 할 일과 보여 줄 말" />
           </Rows>
         </div>
       </section>
@@ -126,25 +125,44 @@ function FirstSession({ band, plan }: { band: Band; plan: Plan }) {
   );
 }
 
+/** 소음 속 숫자 결과를 단위 없이 한 줄로(결정 0017 §5). 정확한 값은 소리 체크 결과 화면에 있다. */
+const dinWords = (srt: number) =>
+  srt <= -3 ? '잡음이 말소리보다 클 때도 숫자를 알아들었어요.'
+    : srt < 3 ? '잡음과 말소리가 비슷한 크기일 때 숫자를 알아들었어요.'
+      : '말소리가 잡음보다 뚜렷하게 클 때 숫자를 알아들었어요.';
+
+/**
+ * 시작점을 정한 근거: 실제로 한 것만 줄로 보인다. 하나도 하지 않았으면(새 사용자) 표 대신 소리 체크 안내 한 줄과 길 하나.
+ */
 function Basis() {
   const p = useProfile((s) => s);
   const d = useCheck((s) => s);
   const c = p.check;
   const stream = isStreamRoute(c.route ?? null);
   const noticed = d.ling ? LING.filter((s) => (d.ling![s] ?? 0) > 0) : [];
-  const skipped = (why: string) => <span className={css.skipped}>{why}</span>;
-  const rows: { k: string; v: ReactNode }[] = [
-    { k: '평소 듣기', v: p.selfRating ? <>{HEARING[p.selfRating].where} <small>{HEARING[p.selfRating].how}</small></> : skipped('답하지 않음') },
-    { k: '알아차리기', v: c.detected === null ? skipped('하지 않음') : <><span className="num">{c.detected}/6</span> <small>{noticed.join(', ') || '알아차린 소리 없음'}</small></> },
-    { k: '두 소리 구별', v: c.discrimination === null ? skipped(d.stopped === 'detect' ? '건너뜀, 알아차리기부터' : '하지 않음') : <><span className="num">{Math.round(c.discrimination * 12)}/12</span>쌍</> },
-    { k: '낱말 고르기', v: c.words === null ? skipped('하지 않음') : <span className="num">{Math.round(c.words * 10)}/10</span> },
-    {
-      k: '소음 속 숫자',
-      v: c.dinSrt === null
-        ? skipped(d.stopped === 'words' ? '건너뜀, 조용한 곳부터' : '하지 않음')
-        : <><span className="num">{c.dinSrt > 0 ? '+' : c.dinSrt < 0 ? '−' : ''}{Math.abs(c.dinSrt)} dB</span>{stream && <em className={css.ref}>참고용</em>}<small>{srtSentence(c.dinSrt)}</small></>,
-    },
-  ];
+  type R = { k: string; v: ReactNode };
+  const rows = ([
+    p.selfRating ? { k: '평소 듣기', v: <>{HEARING[p.selfRating].where} <small>{HEARING[p.selfRating].how}</small></> } : null,
+    c.detected !== null ? { k: '알아차리기', v: <><span className="num">{c.detected}/6</span>{d.ling && <> <small>{noticed.join(', ') || '알아차린 소리 없음'}</small></>}</> } : null,
+    c.discrimination !== null ? { k: '두 소리 구별', v: <><span className="num">{Math.round(c.discrimination * 12)}/12</span>쌍</> } : null,
+    c.words !== null ? { k: '낱말 고르기', v: <span className="num">{Math.round(c.words * 10)}/10</span> } : null,
+    c.dinSrt !== null ? { k: '소음 속 숫자', v: <>{dinWords(c.dinSrt)}{stream && <em className={css.ref}>참고용</em>}</> } : null,
+  ] as (R | null)[]).filter((r): r is R => r !== null);
+  const recheck = (
+    <Link to="/check/0" className={css.recheck}>
+      <ArrowCounterClockwise size={18} weight="bold" aria-hidden />
+      {c.doneAt ? '소리 체크 다시 하기' : <>소리 체크 하기 <small>6~8분</small></>}
+    </Link>
+  );
+  if (!rows.length) {
+    return (
+      <section className={css.basis} aria-labelledby="basis-title">
+        <h2 id="basis-title" className={css.secTitle}>시작점을 더 맞추려면</h2>
+        <p className={css.foot}>소리 체크를 하면 들은 결과로 시작점을 다시 정해요.</p>
+        {recheck}
+      </section>
+    );
+  }
   return (
     <section className={css.basis} aria-labelledby="basis-title">
       <h2 id="basis-title" className={css.secTitle}>시작점을 정한 근거</h2>
@@ -156,10 +174,7 @@ function Basis() {
         자기 평가와 체크가 다르면 낮은 쪽에서 시작해요.
         {stream && ' 기기로 바로 들은 소음 속 숫자는 시작점에 쓰지 않았어요.'}
       </p>
-      <Link to="/check/0" className={css.recheck}>
-        <ArrowCounterClockwise size={18} weight="bold" aria-hidden />
-        {c.doneAt ? '소리 체크 다시 하기' : <>소리 체크 하기 <small>6~8분</small></>}
-      </Link>
+      {recheck}
     </section>
   );
 }

@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { Check, Lock } from '@phosphor-icons/react';
 import { BandLadder } from '../../components/me/BandLadder';
-import { Button } from '../../components/ui/Button';
+import { MiniAudiogram, audiogramSentence } from '../../components/me/MiniAudiogram';
+import { Button, ButtonLink } from '../../components/ui/Button';
 import { ChoiceList } from '../../components/ui/ChoiceList';
 import { PageHead } from '../../components/ui/PageHead';
-import { lostBand, soundDifficulty, standOut } from '../../hearing/audibility';
+import { soundDifficulty, standOut } from '../../hearing/audibility';
 import { todayPlan } from '../../session/plan';
 import { usePractice } from '../../state/practice';
-import { BAND_NAME, estimateBand, profileStore, useProfile, type Band, type Comm, type Device, type Goal, type Profile as P } from '../../state/profile';
+import { BAND_NAME, estimateBand, hearingLine, profileStore, useProfile, type Band, type Comm, type Device, type Goal, type Profile as P } from '../../state/profile';
 import { COMM_WORDS, DEVICE_WORDS, GOAL_WORDS } from './data';
 import { NoProfile } from './NoProfile';
 import m from './me.module.css';
@@ -33,12 +34,10 @@ function useEffectLines(p: P, band: Band) {
     if (model) {
       const keys = standOut(model).slice(0, 3);
       if (keys.length) {
-        const labels = [...new Set(keys.map((k) => k.slice(2)))].join('·');
-        const bands = new Set(keys.map((k) => lostBand(model, k)));
-        const word = bands.has('high') && !bands.has('low') ? '높은 소리가' : bands.has('low') && !bands.has('high') ? '낮은 소리가' : '몇몇 소리가';
+        const labels = [...new Set(keys.map((k) => k.slice(2)))].join(', ');
         ear = plan.hearing
-          ? `입력한 청력도로 보면 ${word} 약해서 ${labels} 짝을 조금 더 자주 넣었어요. 앱의 예상이에요.`
-          : `입력한 청력도로 보면 ${word} 약해서 ${labels}가 든 단계에서 더 자주 넣어요. 앱의 예상이에요.`;
+          ? `청력도를 보고 ${labels} 짝을 조금 더 자주 넣었어요. 앱의 예상이에요.`
+          : `청력도를 보고 ${labels}가 든 단계를 더 자주 넣어요. 앱의 예상이에요.`;
       }
     }
     return { today, ear };
@@ -50,13 +49,26 @@ export function Profile() {
   const p = useProfile((s) => s);
   const [saved, setSaved] = useState('');
   const t = useRef(0);
-  useEffect(() => () => window.clearTimeout(t.current), []);
-  const save = (patch: Partial<P>, what: string) => {
-    profileStore.set(patch);
-    setSaved(`${what} 저장했어요`);
+  const nav = useNavigate();
+  const where = useLocation();
+  const flash = (msg: string) => {
+    setSaved(msg);
     window.clearTimeout(t.current);
     t.current = window.setTimeout(() => setSaved(''), 2400);
   };
+  useEffect(() => () => window.clearTimeout(t.current), []);
+  // back from 내 청력도 with a save: say so once, then drop the note from history so a reload does not repeat it
+  useEffect(() => {
+    const what = (where.state as { saved?: string } | null)?.saved;
+    if (what) { flash(`${what} 저장했어요`); nav('.', { replace: true, state: null }); }
+  }, [where.state]); // eslint-disable-line react-hooks/exhaustive-deps
+  const save = (patch: Partial<P>, what: string) => {
+    profileStore.set(patch);
+    flash(`${what} 저장했어요`);
+  };
+  const band = p.band ?? estimateBand(p);
+  const effect = useEffectLines(p, band);
+  const line = p.healthConsent ? hearingLine(p.audiogram) : undefined;
 
   if (!p.onboarded) {
     return (
@@ -67,8 +79,6 @@ export function Profile() {
     );
   }
 
-  const band = p.band ?? estimateBand(p);
-  const effect = useEffectLines(p, band);
   const moveBand = (d: -1 | 1) => {
     const next = Math.min(4, Math.max(0, band + d)) as Band;
     save({ band: next }, `시작점을 ‘${BAND_NAME[next]}’(으)로`);
@@ -86,7 +96,6 @@ export function Profile() {
           <div className={`${m.panel} ${m.panelPad}`}>
             <BandLadder band={band} />
             <p className={css.effect}>{effect.today}</p>
-            {effect.ear && <p className={m.note}>{effect.ear}</p>}
             <div className={css.bandBtns}>
               <Button variant="secondary" size="md" onClick={() => moveBand(-1)} disabled={band === 0}>한 칸 쉽게</Button>
               <Button variant="secondary" size="md" onClick={() => moveBand(1)} disabled={band === 4}>한 칸 어렵게</Button>
@@ -123,6 +132,27 @@ export function Profile() {
       </div>
 
       <div className={m.stack}>
+        <section className={m.section} aria-labelledby="ag-title">
+          <div className={m.sectionHead}><h2 id="ag-title">내 청력도</h2></div>
+          {line ? (
+            <div className={`${m.panel} ${m.panelPad} ${css.ag}`}>
+              <p className={css.effect}>{audiogramSentence(line)}</p>
+              <MiniAudiogram line={line} label={`내 청력도, 두 귀 중 더 잘 들리는 쪽. ${audiogramSentence(line)}`} />
+              <p className={m.note}>두 귀 중 더 잘 들리는 쪽으로 그렸어요. 빗금은 들리기 어려울 수 있는 곳이에요.{effect.ear ? ` ${effect.ear}` : ''}</p>
+              <ButtonLink to="/me/audiogram" variant="secondary" size="md">고치기</ButtonLink>
+            </div>
+          ) : (
+            <div className={`${m.panel} ${m.panelPad} ${css.ag}`}>
+              <p className={m.note}>
+                {p.healthConsent
+                  ? '청력검사 결과지가 있으면 넣어요. 소리 지도에 들리기 어려울 수 있는 곳이 그려지고, 연습 순서에도 써요.'
+                  : '청력검사 결과는 건강정보라서 동의한 뒤에 넣어요. 넣으면 소리 지도와 연습 순서에 써요.'}
+              </p>
+              <ButtonLink to="/me/audiogram" variant="secondary" size="md">{p.healthConsent ? '청력도 넣기' : '동의하고 넣기'}</ButtonLink>
+            </div>
+          )}
+        </section>
+
         <section className={m.section} aria-labelledby="device-title">
           <div className={m.sectionHead}><h2 id="device-title">쓰는 기기</h2></div>
           {p.healthConsent ? (

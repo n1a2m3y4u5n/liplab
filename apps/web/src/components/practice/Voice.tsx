@@ -11,40 +11,48 @@ export type LevelZone = 'quiet' | 'soft' | 'good' | 'loud';
 export const zoneOf = (db: number | null): LevelZone =>
   db === null || db < -50 ? 'quiet' : db < TARGET[0] ? 'soft' : db > TARGET[1] ? 'loud' : 'good';
 
+/** The three cells of the loudness display, in order. */
+export const LEVEL_CELLS: { zone: Exclude<LevelZone, 'quiet'>; label: string }[] = [
+  { zone: 'soft', label: '작게' },
+  { zone: 'good', label: '알맞게' },
+  { zone: 'loud', label: '크게' },
+];
+
 /**
- * Loudness as a ruler (dB relative to full scale — device-relative, not SPL).
- * The target band is hatched; the level fills in ink, and turns "correct" only inside the band.
- * A recent-history strip under it shows the last few seconds.
+ * Loudness as three cells, 작게 / 알맞게 / 크게 (결정 0017: no dB, no numbered ruler). The cell my voice is in lights;
+ * a thin marker moves inside it so the voice is seen moving, and a strip under it keeps the last few seconds, each bar
+ * in the cell's colour. The device-relative level (dBFS) stays inside: it is not a sound level anyone can read.
  */
-export function LevelMeter({ db, peak, history }: { db: number | null; peak: number | null; history: number[] }) {
+export function LevelMeter({ db, history }: { db: number | null; history: number[] }) {
   const zone = zoneOf(db);
-  const ticks = Array.from({ length: (DB_MAX - DB_MIN) / 3 + 1 }, (_, i) => DB_MIN + i * 3);
+  // where the voice sits along the three cells (0..1), so the marker moves smoothly from cell to cell
+  const at = db === null || zone === 'quiet' ? null : cellPos(db);
   return (
     <div className={css.meter} data-zone={zone}>
-      <div className={css.targetLabel} aria-hidden>
-        <span style={{ left: `${xOf(TARGET[0]) * 100}%`, width: `${(xOf(TARGET[1]) - xOf(TARGET[0])) * 100}%` }}>목표 크기</span>
-      </div>
-      <div className={css.meterTrack} role="meter" aria-valuemin={DB_MIN} aria-valuemax={DB_MAX} aria-valuenow={db === null ? DB_MIN : Math.round(db)} aria-label={`목소리 크기 ${db === null ? '들리지 않음' : `${Math.round(db)} dB`}, 목표 ${TARGET[0]}~${TARGET[1]} dB`}>
-        <span className={css.target} style={{ left: `${xOf(TARGET[0]) * 100}%`, width: `${(xOf(TARGET[1]) - xOf(TARGET[0])) * 100}%` }} />
-        <span className={css.fill} style={{ transform: `scaleX(${db === null ? 0 : xOf(db)})` }} />
-        {peak !== null && <span className={css.peak} style={{ left: `${xOf(peak) * 100}%` }} />}
-      </div>
-      <div className={css.ruler} aria-hidden>
-        {ticks.map((t) => (
-          <i key={t} style={{ left: `${xOf(t) * 100}%` }} data-major={t % 12 === 0 || undefined}>
-            {t % 12 === 0 && <span className="mono">{t}</span>}
-          </i>
+      <div className={css.cells} role="meter" aria-valuemin={0} aria-valuemax={2} aria-valuenow={zone === 'soft' ? 0 : zone === 'good' ? 1 : zone === 'loud' ? 2 : 0}
+        aria-valuetext={zone === 'quiet' ? '말소리가 들리지 않아요' : `지금 ${LEVEL_CELLS.find((c) => c.zone === zone)!.label}`} aria-label="목소리 크기">
+        {LEVEL_CELLS.map((c) => (
+          <span key={c.zone} className={css.cell} data-zone={c.zone} data-on={zone === c.zone || undefined}>{c.label}</span>
         ))}
-        <span className={`${css.unit} mono`}>dBFS</span>
+        {at !== null && <i className={css.marker} style={{ left: `${at * 100}%` }} aria-hidden />}
       </div>
-      <div className={css.hist} aria-hidden>
-        <span className={css.histBand} style={{ bottom: `${xOf(TARGET[0]) * 100}%`, height: `${(xOf(TARGET[1]) - xOf(TARGET[0])) * 100}%` }} />
-        {history.map((v, i) => (
-          <i key={i} style={{ height: `${xOf(v) * 100}%` }} data-zone={zoneOf(v)} />
-        ))}
-      </div>
+      {history.length > 0 && (
+        <div className={css.hist} aria-hidden>
+          {history.map((v, i) => (
+            <i key={i} style={{ height: `${Math.max(0.06, xOf(v)) * 100}%` }} data-zone={zoneOf(v)} />
+          ))}
+        </div>
+      )}
     </div>
   );
+}
+
+/** −50 dB .. TARGET[0] → first third, the target band → middle third, TARGET[1] .. 0 → last third */
+function cellPos(db: number): number {
+  const lo = -50;
+  if (db < TARGET[0]) return Math.max(0.02, ((db - lo) / (TARGET[0] - lo)) / 3);
+  if (db <= TARGET[1]) return 1 / 3 + ((db - TARGET[0]) / (TARGET[1] - TARGET[0])) / 3;
+  return Math.min(0.98, 2 / 3 + ((db - TARGET[1]) / (DB_MAX - TARGET[1])) / 3);
 }
 
 export type Contour = { t: number; st: number }[];
@@ -74,12 +82,13 @@ function smoothPath(pts: [number, number][]) {
 
 /**
  * Pitch contour over a model contour. The model is a band (±1.5 semitones) with its centre line;
- * my voice is drawn as it happens. Time is aligned at the first voiced moment.
+ * my voice is drawn as it happens. Time is aligned at the first voiced moment. The axes are words (높게/낮게,
+ * 말 시작/끝): semitones and seconds stay inside (결정 0017).
  */
 export function PitchPlot({ model, mine, ghost, live }: { model: 'q' | 's'; mine: Contour; ghost?: 'q' | 's'; live: boolean }) {
   const [ref, w] = useWidth<HTMLDivElement>(480, 260);
   const h = w < 420 ? 210 : 250;
-  const m = { l: 34, r: 14, t: 14, b: 30 };
+  const m = { l: 40, r: 14, t: 14, b: 30 };
   const x = (t: number) => m.l + (t / T_MAX) * (w - m.l - m.r);
   const y = (st: number) => m.t + (1 - (st - ST_MIN) / (ST_MAX - ST_MIN)) * (h - m.t - m.b);
   const mp = MODELS[model].pts;
@@ -100,18 +109,14 @@ export function PitchPlot({ model, mine, ghost, live }: { model: 'q' | 's'; mine
       <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img"
         aria-label={`높낮이 그림. 본보기: ${MODELS[model].word} ${model === 'q' ? '끝이 올라감' : '끝이 내려감'}. ${mine.length ? `내 목소리 ${mine.length}개 지점` : '아직 말하지 않음'}`}>
         {Array.from({ length: (ST_MAX - ST_MIN) / 2 + 1 }, (_, i) => ST_MIN + i * 2).map((st) => (
-          <g key={st}>
-            <line x1={m.l} x2={w - m.r} y1={y(st)} y2={y(st)} className={st === 0 ? css.zero : css.grid} />
-            {st % 4 === 0 && <text x={m.l - 6} y={y(st) + 3.5} textAnchor="end" className={css.axis}>{st > 0 ? `+${st}` : st}</text>}
-          </g>
+          <line key={st} x1={m.l} x2={w - m.r} y1={y(st)} y2={y(st)} className={st === 0 ? css.zero : css.grid} />
         ))}
-        <text x={m.l - 6} y={m.t - 2} textAnchor="end" className={css.axisUnit}>반음</text>
-        {Array.from({ length: 7 }, (_, i) => i * 0.2).map((t, i) => (
-          <g key={t}>
-            <line x1={x(t)} x2={x(t)} y1={h - m.b} y2={h - m.b + 5} className={css.tick} />
-            <text x={x(t)} y={h - m.b + 18} textAnchor={i === 6 ? 'end' : 'middle'} dx={i === 6 ? 4 : 0} className={css.axis}>{t.toFixed(1)}{i === 6 ? '초' : ''}</text>
-          </g>
-        ))}
+        {/* words, not semitones or seconds (결정 0017) */}
+        <text x={m.l - 8} y={y(ST_MAX) + 4} textAnchor="end" className={css.axisUnit}>높게</text>
+        <text x={m.l - 8} y={y(ST_MIN) + 4} textAnchor="end" className={css.axisUnit}>낮게</text>
+        <line x1={m.l} x2={w - m.r} y1={h - m.b} y2={h - m.b} className={css.tick} />
+        <text x={m.l} y={h - m.b + 18} className={css.axisUnit}>말 시작</text>
+        <text x={w - m.r} y={h - m.b + 18} textAnchor="end" className={css.axisUnit}>끝</text>
         {ghostD && <path d={ghostD} className={css.ghost} />}
         <path d={band} className={css.band} />
         <path d={center} className={css.model} />
@@ -150,7 +155,7 @@ export function TakePlot({ points, seconds, live, span, empty }: {
 }) {
   const [ref, w] = useWidth<HTMLDivElement>(560, 260);
   const narrow = w < 460;
-  const m = { l: 34, r: 12, t: 12, b: 26 };
+  const m = { l: 52, r: 12, t: 12, b: 14 };
   const levelH = narrow ? 38 : 46;
   const gap = 12;
   const h = (narrow ? 196 : 228);
@@ -174,22 +179,17 @@ export function TakePlot({ points, seconds, live, span, empty }: {
   const step = dur > 8 ? 2 : dur > 3.5 ? 1 : 0.5;
   const ticks = Array.from({ length: Math.floor(dur / step) + 1 }, (_, i) => i * step);
   const barW = Math.max(1, ((w - m.l - m.r) / dur) * 0.02 - 1);
-  const voicedSt = shown.flatMap((p) => (p.st === null ? [] : [p.st]));
-  const range = voicedSt.length ? Math.max(...voicedSt) - Math.min(...voicedSt) : 0;
   const label = points.length
-    ? `내 문장 그래프. 길이 ${dur.toFixed(1)}초, 높낮이 폭 ${range.toFixed(1)}반음.`
+    ? `내 문장 그래프. 선은 높낮이, 막대는 크기예요. ${dur.toFixed(1)}초 동안 읽었어요.`
     : '내 문장 그래프. 아직 녹음하지 않음.';
   const last = segs.length ? segs[segs.length - 1][segs[segs.length - 1].length - 1] : null;
   return (
     <div ref={ref} className={css.plot} data-live={live || undefined}>
       <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label}>
         {[-8, -4, 0, 4, 8].map((st) => (
-          <g key={st}>
-            <line x1={m.l} x2={w - m.r} y1={y(st)} y2={y(st)} className={st === 0 ? css.zero : css.grid} />
-            {Math.abs(st) < TAKE_ST && <text x={m.l - 6} y={y(st) + 3.5} textAnchor="end" className={css.axis}>{st > 0 ? `+${st}` : st}</text>}
-          </g>
+          <line key={st} x1={m.l} x2={w - m.r} y1={y(st)} y2={y(st)} className={st === 0 ? css.zero : css.grid} />
         ))}
-        <text x={m.l - 6} y={m.t + 3.5} textAnchor="end" className={css.axisUnit}>반음</text>
+        <text x={m.l - 8} y={(m.t + pitchB) / 2 + 4} textAnchor="end" className={css.axisUnit}>높낮이</text>
         <rect x={m.l} y={levelTop + levelH * (1 - lv(TARGET[1]))} width={w - m.l - m.r} height={levelH * (lv(TARGET[1]) - lv(TARGET[0]))} className={css.takeTarget} />
         <line x1={m.l} x2={w - m.r} y1={levelTop + levelH} y2={levelTop + levelH} className={css.tick} />
         <text x={m.l - 6} y={levelTop + levelH / 2 + 3.5} textAnchor="end" className={css.axisUnit}>크기</text>
@@ -200,11 +200,8 @@ export function TakePlot({ points, seconds, live, span, empty }: {
               className={css.takeBar} data-zone={zoneOf(p.db)} />
           ) : null;
         })}
-        {ticks.map((t, i) => (
-          <g key={t}>
-            <line x1={x(t0 + t)} x2={x(t0 + t)} y1={h - m.b} y2={h - m.b + 4} className={css.tick} />
-            <text x={x(t0 + t)} y={h - m.b + 16} textAnchor={i === 0 ? 'start' : 'middle'} className={css.axis}>{t.toFixed(step < 1 ? 1 : 0)}{i === ticks.length - 1 ? '초' : ''}</text>
-          </g>
+        {ticks.map((t) => (
+          <line key={t} x1={x(t0 + t)} x2={x(t0 + t)} y1={h - m.b} y2={h - m.b + 4} className={css.tick} />
         ))}
         {segs.map((sg, i) => <path key={i} d={smoothPath(sg)} className={css.mine} />)}
         {live && last && <circle cx={last[0]} cy={last[1]} r={5} className={css.mineHead} />}

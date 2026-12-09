@@ -52,7 +52,7 @@
   flex: none; min-height: 40px; padding: 0 var(--s-4); gap: 6px;
   border-radius: var(--r-full); font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink-2); white-space: nowrap;
 }
-.list[data-layout='chips'] .item[data-on] { background: var(--action); color: #ffffff; box-shadow: 0 6px 14px -6px rgb(90 59 232 / 0.6); }
+.list[data-layout='chips'] .item[data-on] { background: var(--action); color: #ffffff; box-shadow: none; }
 .chipArt { display: inline-grid; color: inherit; opacity: 0.8; }
 .chipCheck { color: inherit; }
 .chipLabel { line-height: 1; }

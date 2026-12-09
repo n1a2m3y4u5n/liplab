@@ -17,7 +17,7 @@ type ProgressProps = {
   groups?: number[];
   /** a small hole in the tick (e.g. a question that comes back) */
   marked?: (i: number) => boolean;
-  /** mono "03/12" after the ruler (default on) */
+  /** mono "3/12" after the ruler (default on) */
   counter?: boolean;
   /** fill: ticks share the width (a session bar). compact: narrow ticks at their own size (a header). */
   fit?: 'fill' | 'compact';
@@ -25,13 +25,15 @@ type ProgressProps = {
   keys?: string[];
   /** read out (and shown as '+n' for 1.2 s) when ticks are added, e.g. a retest put at the end */
   addedText?: (n: number) => string;
+  /** false: no bare '+n' pill (the screen shows what the added tick means in its own words). Default true */
+  addedPill?: boolean;
 };
 
 /**
  * The tick motif as progress (critique 2026-12-09 §4): one tick = one unit (question, step, card).
  * done = ink, now = iris and tall, next = hairline. The counter digits roll; calm mode just fades.
  */
-export function ProgressTicks({ total, index, label, unit = '문항', isDone, groups, marked, counter = true, fit = 'fill', keys, addedText }: ProgressProps) {
+export function ProgressTicks({ total, index, label, unit = '문항', isDone, groups, marked, counter = true, fit = 'fill', keys, addedText, addedPill = true }: ProgressProps) {
   const calm = useCalm();
   // a growing total is announced, never silent (critique r2 P2: 24 → 25 with no word)
   const prevTotal = useRef(total);
@@ -46,7 +48,8 @@ export function ProgressTicks({ total, index, label, unit = '문항', isDone, gr
   }, [total]);
   const say = addedText ?? ((k: number) => `${unit} ${k}개가 뒤에 붙었어요`);
   const now = Math.min(index + 1, total);
-  const n = String(now).padStart(2, '0');
+  // '1/24', never '01/24' (critique 2026-12-09: zero padding reads as a code)
+  const n = String(now);
   const done = isDone ?? ((i: number) => i < index);
   return (
     <div className={css.wrap} data-fit={fit}>
@@ -88,10 +91,10 @@ export function ProgressTicks({ total, index, label, unit = '문항', isDone, gr
             </AnimatePresence>
           </span>
           <i>/</i>
-          {String(total).padStart(2, '0')}
+          {total}
         </span>
       )}
-      {added > 0 && <span className={css.added} aria-hidden>+{added}</span>}
+      {added > 0 && addedPill && <span className={css.added} aria-hidden>+{added}</span>}
       <span className="visually-hidden" aria-live="polite">{added > 0 ? say(added) : ''}</span>
     </div>
   );

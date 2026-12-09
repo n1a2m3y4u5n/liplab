@@ -26,8 +26,8 @@ const writeDraft = (v: string) => {
 
 /**
  * 대화 (v4): one job, said to the person in front of you. Write a line and show it big, or tap a line you use often.
- * Below: 가기 전에 준비 (the places, each with its words and practice). Everything else (all cards, filters, editing,
- * together card, seat noise) is one step away, never on this screen.
+ * Below: 가기 전에 준비 (the places, each opening its own preparation). Everything else (all cards, filters, editing,
+ * together card, 자리 고르기) is one step away, never on this screen.
  */
 export function CardsHome() {
   const cards = useCards((s) => s.cards);
@@ -73,7 +73,7 @@ export function CardsHome() {
           <motion.section className={css.section} data-first aria-labelledby="prep-title" {...enter(2, calm)}>
             <div className={css.secHead}>
               <h2 id="prep-title">가기 전에 준비</h2>
-              <span>말과 연습이 같이 있어요</span>
+              <span>할 일과 보여 줄 말</span>
             </div>
             <ul className={css.places}>
               {PREP.map((p) => {
@@ -221,7 +221,7 @@ function MoreTools() {
           </Link>
         </li>
         <li>
-          <Link to="/cards/place" className={css.tool} viewTransition>
+          <Link to="/cards/seat" className={css.tool} viewTransition>
             <span className={css.toolFig} aria-hidden>
               <span className={css.seats}>
                 <span><i style={{ '--h': 0.78 } as CSSProperties} /><small>문 옆</small></span>

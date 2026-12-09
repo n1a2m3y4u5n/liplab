@@ -118,7 +118,7 @@ export function Family() {
             <form className={css.inviteForm} onSubmit={(e) => { e.preventDefault(); if (who.trim()) { meActions.invite(who.trim()); setWho(''); } }}>
               <label htmlFor={`${uid}-who`} className={css.label}>누구에게 보낼까요?</label>
               <input id={`${uid}-who`} className={m.input} value={who} maxLength={12} onChange={(e) => setWho(e.target.value)} placeholder="예: 엄마, 딸 서연" />
-              <Button type="submit" variant={latest ? 'secondary' : 'primary'} block disabled={!who.trim()} icon={<Plus size={18} weight="bold" aria-hidden />}>
+              <Button type="submit" className={css.make} variant={latest ? 'secondary' : 'primary'} block disabled={!who.trim()} icon={<Plus size={18} weight="bold" aria-hidden />}>
                 {who.trim() ? `${who.trim()}에게 보낼 링크 만들기` : '링크 만들기'}
               </Button>
             </form>

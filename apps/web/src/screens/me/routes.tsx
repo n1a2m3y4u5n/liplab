@@ -7,6 +7,8 @@ import type { RouteObject } from 'react-router';
 export const shell: RouteObject[] = [
   { path: 'me', lazy: async () => ({ Component: (await import('./MeHome')).MeHome }) },
   { path: 'me/profile', lazy: async () => ({ Component: (await import('./Profile')).Profile }) },
+  /** 듣기 프로필의 '내 청력도' 넣기와 고치기(동의가 없으면 동의부터) */
+  { path: 'me/audiogram', lazy: async () => ({ Component: (await import('./Audiogram')).Audiogram }) },
   { path: 'me/settings', lazy: async () => ({ Component: (await import('./Settings')).Settings }) },
   { path: 'me/family', lazy: async () => ({ Component: (await import('./Family')).Family }) },
   { path: 'me/links', lazy: async () => ({ Component: (await import('./Links')).Links }) },

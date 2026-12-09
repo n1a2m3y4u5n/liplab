@@ -8,13 +8,14 @@
 }
 
 .head { display: grid; gap: var(--s-3); }
-.from { font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--action-ink); }
+.from { font-size: var(--t-sub); font-weight: var(--fw-bold); color: var(--action-ink); }
 .title { font-size: 1.875rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.15; }
 @media (min-width: 600px) { .title { font-size: 2.5rem; } }
 @media (min-width: 1024px) { .title { font-size: 2.75rem; } }
-.lead { font-size: var(--fs-md); color: var(--ink-2); max-width: 26rem; }
+.lead { font-size: var(--t-body); color: var(--ink-2); max-width: 26rem; }
 
-/* each request: a violet check, then the words big; hairlines between */
+/* each request: a violet check, then the words big; hairlines between.
+   받는 사람이 읽는 꽉 찬 화면이라(크게 보여 주기와 같은 예외) 제목과 부탁 문장은 일부러 크다. */
 .lines { list-style: none; margin: 0; padding: 0; display: grid; }
 .lines li {
   display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--s-3); align-items: start;
@@ -22,19 +23,19 @@
 }
 .lines li + li { border-top: 1px solid var(--hairline); }
 .tick {
-  width: 30px; height: 30px; margin-top: 2px; border-radius: 50%; display: grid; place-items: center;
+  width: 30px; height: 30px; margin-top: 2px; border-radius: var(--r-pill); display: grid; place-items: center;
   background: var(--action-tint); color: var(--action-ink);
 }
 .lines p { font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: 1.4; letter-spacing: -0.025em; text-wrap: pretty; word-break: keep-all; }
 @media (min-width: 1024px) { .lines p { font-size: var(--fs-2xl); line-height: 1.35; letter-spacing: -0.02em; } .lines li { padding: var(--s-6) 0; } }
 
 .foot { display: grid; gap: var(--s-2); padding-top: var(--s-4); }
-.foot p { font-size: var(--fs-sm); color: var(--ink-2); max-width: 34rem; }
+.foot p { font-size: var(--t-sub); color: var(--ink-2); max-width: 34rem; }
 
 .missing {
   min-height: 100dvh; display: grid; align-content: center; justify-items: start; gap: var(--s-3);
   padding: var(--s-8) var(--gutter); max-width: 34rem; margin: 0 auto;
 }
-.missing h1 { font-size: 1.75rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; }
+.missing h1 { font-size: var(--t-page); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
 .missing p { color: var(--ink-2); }
 :global(:root[data-contrast='high']) .lines li + li { border-top: 2px solid var(--ink); }

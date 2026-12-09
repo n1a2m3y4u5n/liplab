@@ -31,24 +31,51 @@ test('lips: watch a lesson, practise lips-only to the end, the log is saved and 
   const first = list.getByRole('link', { name: /입술이 닫히는 소리/ });
   await expect(first).toContainText('처음');
 
-  // a lesson: the engine-driven mouth plays (the word's syllables get marked as it speaks)
+  // a lesson (decision 0017): title + one line, one mouth picture with a row of letter chips, one primary button.
+  // The review status is a footnote, never a pill under the title; no dev toggle on a learner screen.
   await first.click();
-  await expect(page.getByRole('heading', { level: 1, name: /입술이 닫히는 소리/ })).toBeVisible();
-  await expect(page.getByText('미리보기, 언어재활사 검수 전').first()).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: '입술이 닫히는 소리' })).toBeVisible();
+  await expect(page.getByText(/언어재활사 검수 전/)).toHaveCount(1);
+  await expect(page.getByText(/개발용|개발 서버/)).toHaveCount(0);
+  const letters = page.getByRole('radiogroup', { name: '볼 글자' });
+  await expect(letters.getByRole('radio')).toHaveCount(3);
+  await letters.getByRole('radio', { name: 'ㅍ' }).click();
+  await expect(letters.getByRole('radio', { name: 'ㅍ' })).toHaveAttribute('aria-checked', 'true');
+
+  // the talking mouth plays (the word's syllables get marked as it speaks); slow speed is one click away
   const viewer = page.locator('#viewer');
   await viewer.getByRole('button', { name: '보기', exact: true }).click();
   await expect(viewer.getByRole('button', { name: '멈추기', exact: true })).toBeVisible();
   await expect(viewer.locator('[data-s="now"]').first()).toBeAttached({ timeout: 5_000 });
-  // syllable step stops on a syllable; slow speed is one click away
-  await viewer.getByRole('button', { name: '다음 음절' }).click();
-  await viewer.getByRole('radio', { name: '천천히 0.5배' }).click();
-  await expect(viewer.getByRole('radio', { name: '천천히 0.5배' })).toHaveAttribute('aria-checked', 'true');
+  await viewer.getByRole('radio', { name: '천천히' }).click();
+  await expect(viewer.getByRole('radio', { name: '천천히' })).toHaveAttribute('aria-checked', 'true');
 
-  // practice: production has no clips, so lips-only, said honestly
-  await page.getByRole('link', { name: '연습 시작' }).click();
+  // the still shapes and the side-by-side comparison moved to their own screen, one link away
+  await page.getByRole('link', { name: /모양 하나씩 보기/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: '모양 하나씩 보기' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: '한 모양씩' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: '나란히 비교' })).toBeVisible();
+  // a shape's '움직임 보기' goes back to the lesson with that word moving
+  await page.getByRole('link', { name: /‘바’ 움직임 보기/ }).click();
+  await expect(page).toHaveURL(/\/practice\/lips\/closed\?w=/);
+  await expect(page.getByRole('radiogroup', { name: '볼 낱말' }).getByRole('radio', { name: '바', exact: true })).toHaveAttribute('aria-checked', 'true');
+
+  // practice: the one primary button says what it is and how long
+  await page.getByRole('link', { name: /입만 보고 골라 보기 \d+문제/ }).click();
   await expect(page).toHaveURL(/\/practice\/lips\/closed\/practice$/);
+  // the practice starts at once with the defaults (no intro, no 시작하기); the honest line sits above the question
+  await expect(page.getByRole('button', { name: '시작하기' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1, name: '입모양을 보고 골라 주세요' })).toBeVisible();
   await expect(page.getByText('입모양만으로 연습해요.')).toBeVisible();
-  await page.getByRole('button', { name: '시작하기' }).click();
+  // the settings live behind the gear: a modal sheet that Esc closes, focus back on the gear
+  const gear = page.getByRole('button', { name: '연습 설정' });
+  await gear.click();
+  const sheet = page.getByRole('dialog', { name: '연습 설정' });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByText('입으로 같은 짝은 점수에 넣지 않고, 왜 같은지 보여 줘요.')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  await expect(gear).toBeFocused();
 
   let items = 0;
   for (; items < 20; items++) {
@@ -98,8 +125,8 @@ test('lips: the practice keeps the mouth moving in reduced motion, slowed by def
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await seed(page);
   await page.goto('/practice/lips/round/practice');
+  // no intro: the first item is already there, slowed
   await expect(page.getByRole('radio', { name: '천천히 0.5배' })).toHaveAttribute('aria-checked', 'true');
-  await page.getByRole('button', { name: '시작하기' }).click();
   // the mouth still plays (the answers open only after it has moved through the word)
   await expect(page.locator('button[data-key="1"]')).toBeEnabled({ timeout: 15_000 });
 });

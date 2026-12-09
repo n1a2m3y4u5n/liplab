@@ -6,9 +6,9 @@ import css from './sub.module.css';
 type Props = {
   back: { to: string; label: string };
   title: ReactNode;
-  /** one or two short sentences under the title */
+  /** one short sentence under the title */
   lead?: ReactNode;
-  /** a quiet pill under the lead ('참고용이에요', '미리보기, 언어재활사 검수 전') */
+  /** a quiet small line under the lead (privacy note). Not for 개발·검수 문구: those go to a footnote (결정 0017) */
   tag?: ReactNode;
   /** something that acts on the whole screen, right of the title */
   aside?: ReactNode;
@@ -16,8 +16,8 @@ type Props = {
 };
 
 /**
- * 연습 하위 화면(v4)의 머리: 뒤로 가기, 큰 제목(휴대폰 30px, PC 36px), 한 줄 설명. 개발 코드(L1, S2)나 가운뎃점 메타는
- * 넣지 않는다. 연습 탭 첫 화면(PracticeHome)과 같은 글자 크기라 탭을 오가도 제목이 튀지 않는다.
+ * 세부 화면 틀(결정 0017)의 머리: 뒤로가기 줄(44px) → 8px → 화면 제목(--t-page/800) → 8px → 설명 한 줄(--t-sub) → 28px → 내용.
+ * 개발 코드(L1, S2)나 가운뎃점 메타는 넣지 않는다. 본문 폭·왼쪽 시작점은 sub.module.css의 .page/.inner가 정한다.
  */
 export function SubHead({ back, title, lead, tag, aside, id }: Props) {
   return (

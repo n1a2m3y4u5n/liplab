@@ -36,16 +36,17 @@ const NOTE = /입력한 청력도로 보면 ㅅ·ㅈ처럼 높은 소리가 잘 
 test('home and the practice path say why the audiogram moved a set to the front', async ({ page }) => {
   await seed(page, { audiogram: STEEP, device: 'ha-both', sessions: [session()] });
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: '첫소리 ㅅ · ㅈ · ㅊ 구별' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '첫소리 구별' })).toBeVisible();
   await expect(page.getByText(NOTE)).toBeVisible();
+  // the practice tab says the same thing in one line, still a guess and not a hearing test
   await page.goto('/practice');
-  await expect(page.getByText(NOTE)).toBeVisible();
+  await expect(page.getByText(/내 청력도에 맞춰 ‘.+’를 먼저 넣었어요\. 앱의 예상이고, 청력검사가 아니에요\./)).toBeVisible();
 });
 
 test('no audiogram or a cochlear implant: no note, same plan', async ({ page }) => {
   await seed(page, { audiogram: STEEP, device: 'ci-one', sessions: [session()] });
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: '첫소리 ㅅ · ㅈ · ㅊ 구별' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '첫소리 구별' })).toBeVisible();
   await expect(page.getByText(/청력도로 보면/)).toHaveCount(0);
 });
 

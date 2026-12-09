@@ -5,17 +5,12 @@ import { PHONEMES, bandOf } from '../../data/phonemes';
 import type { Plan } from '../../session/plan';
 import type { PhonemeMastery } from '../../state/practice';
 import { labelOf, type StepStat } from '../../state/records';
-import { FrequencyStrip } from '../FrequencyStrip';
-import { BAND_VAR, pct } from '../charts/useWidth';
+import { BAND_VAR } from '../charts/useWidth';
 import { ButtonLink } from '../ui/Button';
 import css from './ListenPath.module.css';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const BY_ID = new Map(PHONEMES.map((p) => [p.id, p]));
-const ON_MAP = new Set(PHONEMES.map((p) => p.label));
-const TENSE: Record<string, string> = { ㄲ: 'ㄱ', ㄸ: 'ㄷ', ㅃ: 'ㅂ', ㅆ: 'ㅅ', ㅉ: 'ㅈ' };
-/** focus labels that sit on the sound map (tense consonants at their plain partner) — same rule as Home */
-const mapFocus = (focus: string) => [...new Set(focus.split('·').map((l) => TENSE[l] ?? l))].filter((l) => ON_MAP.has(l));
 const STATE_WORD = { familiar: '익숙해요', current: '지금 단계', skipped: '시작점보다 앞이라 건너뜀', ahead: '다음에' } as const;
 
 type Props = {
@@ -31,6 +26,7 @@ type Props = {
  * has one tick per sound the step tests: filled in its band colour once familiar, outlined while practising.
  * The app picks the step; nothing is locked — the start point skips what the sound check already showed.
  * The audiogram note (plan.hearing) is not repeated here: the 연습 screen shows it once, in the 듣기 room.
+ * 결정 0017: 엔진 수치(첫 시도 n/m, 소리별 %, Hz 띠)는 길에서 보이지 않는다. 소리 칸의 채움이 상태를 말하고, 자세한 건 기록 화면에.
  */
 export function ListenPath({ steps, mastery, plan, onboarded }: Props) {
   const reduce = useCalm();
@@ -79,7 +75,7 @@ export function ListenPath({ steps, mastery, plan, onboarded }: Props) {
                   <b>{step.title}</b>
                   <small>
                     {STATE_WORD[s.state]}
-                    {s.sessions > 0 && <>, 연습 <span className="mono">{s.sessions}</span>번, 첫 시도 <span className="mono">{s.firstCorrect}/{s.items}</span></>}
+                    {s.sessions > 0 && <>, 연습 <span className="num">{s.sessions}</span>번</>}
                   </small>
                 </h3>
                 <span className={`${css.count} mono`} aria-label={`소리 ${s.phonemes.length}개 중 ${s.familiar}개 익숙해요`}>
@@ -93,7 +89,6 @@ export function ListenPath({ steps, mastery, plan, onboarded }: Props) {
                   return (
                     <li key={id} data-s={m?.state ?? 'new'} style={{ ['--c' as string]: BAND_VAR[bandOf(BY_ID.get(id)!.hz)] }}>
                       {labelOf(id)}
-                      <span className="mono">{m ? `${pct(m.acc)}%` : '—'}</span>
                       <span className="visually-hidden">{m ? (m.state === 'familiar' ? ' 익숙해요' : ' 연습 중') : ' 아직'}</span>
                     </li>
                   );
@@ -104,7 +99,6 @@ export function ListenPath({ steps, mastery, plan, onboarded }: Props) {
                 <section className={`${css.reco} sq`} aria-labelledby="reco-title">
                   <h4 id="reco-title" className={css.recoTitle}>{plan.first ? '첫 연습' : '오늘 연습'}은 여기서 해요</h4>
                   <p className={css.recoWhy}>{step.where} {plan.why}</p>
-                  {mapFocus(s.step.focus).length > 0 && <FrequencyStrip focus={mapFocus(s.step.focus)} />}
                   {onboarded
                     ? <ButtonLink to="/session/today" variant="primary" icon={<Play size={20} weight="fill" aria-hidden />} viewTransition>
                         {plan.listening ? `${plan.first ? '첫 연습' : '오늘 연습'} ${plan.minutes}분 시작` : `듣기 연습 ${plan.minutes}분 해 보기`}
