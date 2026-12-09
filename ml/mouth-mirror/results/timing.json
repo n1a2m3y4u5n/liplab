@@ -1,0 +1,27 @@
+{
+  "when": "2026-12-09T00:02:28.027Z",
+  "machine": "main-desk (Windows desktop, Intel Core Ultra 7 270K Plus), headless Chromium, software WebGL (SwiftShader)",
+  "frame": "640x480",
+  "CPU": {
+    "medianMs": 9.199999988079071,
+    "p90Ms": 10.799999982118607,
+    "delegate": "CPU"
+  },
+  "GPU": {
+    "medianMs": 29.599999994039536,
+    "p90Ms": 30.900000005960464,
+    "delegate": "GPU"
+  },
+  "cpuThrottled4x": {
+    "CPU": {
+      "medianMs": 48.599999994039536,
+      "p90Ms": 52.5,
+      "delegate": "CPU"
+    },
+    "GPU": {
+      "medianMs": 43.900000005960464,
+      "p90Ms": 47.80000001192093,
+      "delegate": "GPU"
+    }
+  }
+}

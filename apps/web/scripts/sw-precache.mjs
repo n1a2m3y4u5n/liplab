@@ -16,7 +16,8 @@ const files = [];
 })(dist);
 // fonts are many small unicode-range subsets: precache only the ones the browser asks for (cache-first at runtime)
 // the 3D vendor chunk (three.js, ~150 KB gzip) only serves the dev-model avatar lab: fetched on demand, never precached
-const ON_DEMAND = /^\/assets\/three-[\w-]+\.js$/;
+// the 입모양 거울 face tracker (MediaPipe WASM ~11 MB, its loader, the 3.6 MB model) likewise only when that screen starts
+const ON_DEMAND = /^\/assets\/(three-[\w-]+\.js|vision_wasm_internal-[\w-]+\.(js|wasm))$|^\/models\//;
 const list = files.filter((f) => !SKIP.test(f) && !ON_DEMAND.test(f) && !/\.woff2?$/.test(f) && f !== '/index.html').sort();
 const version = createHash('sha256').update(list.join('\n')).digest('hex').slice(0, 12);
 const fonts = files.filter((f) => /\.woff2?$/.test(f)).sort();

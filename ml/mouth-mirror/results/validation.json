@@ -1,0 +1,3389 @@
+{
+ "when": "2026-12-09T00:06:17.965Z",
+ "stills": {
+  "file": "avatar-features.json",
+  "base": {
+   "diag": 107,
+   "all": 132
+  },
+  "all": {
+   "diag": 1601,
+   "all": 2112
+  },
+  "perCond": {
+   "base": {
+    "detected": 132,
+    "n": 132,
+    "agreeSame": 107,
+    "agreeFrontal": 107,
+    "flagged": 0,
+    "agreeKept": 107,
+    "calRefused": false
+   },
+   "yaw-15": {
+    "detected": 132,
+    "n": 132,
+    "agreeSame": 118,
+    "agreeFrontal": 117,
+    "flagged": 0,
+    "agreeKept": 117,
+    "calRefused": false
+   },
+   "yaw+15": {
+    "detected": 132,
+    "n": 132,
+    "agreeSame": 98,
+    "agreeFrontal": 95,
+    "flagged": 0,
+    "agreeKept": 95,
+    "calRefused": false
+   },
+   "yaw-30": {
+    "detected": 132,
+    "n": 132,
+    "agreeSame": 69,
+    "agreeFrontal": 62,
+    "flagged": 132,
+    "agreeKept": 0,
+    "calRefused": true
+   },
+   "yaw+30": {
+    "detected": 132,
+    "n": 132,
+    "agreeSame": 83,
+    "agreeFrontal": 59,
+    "flagged": 132,
+    "agreeKept": 0,
+    "calRefused": true
+   },
+   "pitch-12": {
+    "detected": 132,
+    "n": 132,
+    "agreeSame": 100,
+    "agreeFrontal": 87,
+    "flagged": 132,
+    "agreeKept": 0,
+    "calRefused": false
+   },
+   "pitch+12": {
+    "detected": 132,
+    "n": 132,
+    "agreeSame": 72,
+    "agreeFrontal": 68,
+    "flagged": 132,
+    "agreeKept": 0,
+    "calRefused": false
+   },
+   "roll+12": {
+    "detected": 132,
+    "n": 132,
+    "agreeSame": 114,
+    "agreeFrontal": 107,
+    "flagged": 0,
+    "agreeKept": 107,
+    "calRefused": false
+   },
+   "scale0.7": {
+    "detected": 132,
+    "n": 132,
+    "agreeSame": 106,
+    "agreeFrontal": 107,
+    "flagged": 0,
+    "agreeKept": 107,
+    "calRefused": false
+   },
+   "scale0.5": {
+    "detected": 132,
+    "n": 132,
+    "agreeSame": 108,
+    "agreeFrontal": 113,
+    "flagged": 0,
+    "agreeKept": 113,
+    "calRefused": false
+   },
+   "scale0.35": {
+    "detected": 132,
+    "n": 132,
+    "agreeSame": 99,
+    "agreeFrontal": 98,
+    "flagged": 0,
+    "agreeKept": 98,
+    "calRefused": false
+   },
+   "light-dim": {
+    "detected": 132,
+    "n": 132,
+    "agreeSame": 104,
+    "agreeFrontal": 99,
+    "flagged": 0,
+    "agreeKept": 99,
+    "calRefused": false
+   },
+   "light-bright": {
+    "detected": 132,
+    "n": 132,
+    "agreeSame": 99,
+    "agreeFrontal": 117,
+    "flagged": 0,
+    "agreeKept": 117,
+    "calRefused": false
+   },
+   "light-flat": {
+    "detected": 132,
+    "n": 132,
+    "agreeSame": 112,
+    "agreeFrontal": 108,
+    "flagged": 0,
+    "agreeKept": 108,
+    "calRefused": false
+   },
+   "light-side": {
+    "detected": 132,
+    "n": 132,
+    "agreeSame": 104,
+    "agreeFrontal": 111,
+    "flagged": 0,
+    "agreeKept": 111,
+    "calRefused": false
+   },
+   "light-warm": {
+    "detected": 132,
+    "n": 132,
+    "agreeSame": 108,
+    "agreeFrontal": 115,
+    "flagged": 0,
+    "agreeKept": 115,
+    "calRefused": false
+   }
+  },
+  "matrixBase": {
+   "ㅏ": {
+    "ㅏ": 14,
+    "ㅓ": 1,
+    "ㅗ": 0,
+    "ㅜ": 0,
+    "ㅡ": 6,
+    "ㅣ": 0,
+    "ㅁ": 0
+   },
+   "ㅓ": {
+    "ㅏ": 0,
+    "ㅓ": 11,
+    "ㅗ": 0,
+    "ㅜ": 0,
+    "ㅡ": 4,
+    "ㅣ": 0,
+    "ㅁ": 3
+   },
+   "ㅗ": {
+    "ㅏ": 0,
+    "ㅓ": 1,
+    "ㅗ": 17,
+    "ㅜ": 0,
+    "ㅡ": 0,
+    "ㅣ": 0,
+    "ㅁ": 0
+   },
+   "ㅜ": {
+    "ㅏ": 0,
+    "ㅓ": 0,
+    "ㅗ": 5,
+    "ㅜ": 13,
+    "ㅡ": 0,
+    "ㅣ": 0,
+    "ㅁ": 0
+   },
+   "ㅡ": {
+    "ㅏ": 0,
+    "ㅓ": 0,
+    "ㅗ": 0,
+    "ㅜ": 0,
+    "ㅡ": 18,
+    "ㅣ": 0,
+    "ㅁ": 0
+   },
+   "ㅣ": {
+    "ㅏ": 0,
+    "ㅓ": 0,
+    "ㅗ": 0,
+    "ㅜ": 0,
+    "ㅡ": 5,
+    "ㅣ": 13,
+    "ㅁ": 0
+   },
+   "ㅁ": {
+    "ㅏ": 0,
+    "ㅓ": 0,
+    "ㅗ": 0,
+    "ㅜ": 0,
+    "ㅡ": 0,
+    "ㅣ": 0,
+    "ㅁ": 21
+   }
+  },
+  "matrixAll": {
+   "ㅏ": {
+    "ㅏ": 218,
+    "ㅓ": 49,
+    "ㅗ": 0,
+    "ㅜ": 0,
+    "ㅡ": 62,
+    "ㅣ": 0,
+    "ㅁ": 7
+   },
+   "ㅓ": {
+    "ㅏ": 36,
+    "ㅓ": 154,
+    "ㅗ": 0,
+    "ㅜ": 0,
+    "ㅡ": 38,
+    "ㅣ": 0,
+    "ㅁ": 60
+   },
+   "ㅗ": {
+    "ㅏ": 0,
+    "ㅓ": 14,
+    "ㅗ": 268,
+    "ㅜ": 2,
+    "ㅡ": 0,
+    "ㅣ": 0,
+    "ㅁ": 4
+   },
+   "ㅜ": {
+    "ㅏ": 0,
+    "ㅓ": 0,
+    "ㅗ": 97,
+    "ㅜ": 191,
+    "ㅡ": 0,
+    "ㅣ": 0,
+    "ㅁ": 0
+   },
+   "ㅡ": {
+    "ㅏ": 0,
+    "ㅓ": 0,
+    "ㅗ": 0,
+    "ㅜ": 0,
+    "ㅡ": 212,
+    "ㅣ": 38,
+    "ㅁ": 38
+   },
+   "ㅣ": {
+    "ㅏ": 0,
+    "ㅓ": 0,
+    "ㅗ": 0,
+    "ㅜ": 0,
+    "ㅡ": 60,
+    "ㅣ": 223,
+    "ㅁ": 5
+   },
+   "ㅁ": {
+    "ㅏ": 0,
+    "ㅓ": 0,
+    "ㅗ": 0,
+    "ㅜ": 0,
+    "ㅡ": 1,
+    "ㅣ": 0,
+    "ㅁ": 335
+   }
+  },
+  "read": {
+   "diag": 1277,
+   "all": 1584
+  },
+  "matrixRead": {
+   "ㅏ": {
+    "ㅏ": 178,
+    "ㅓ": 28,
+    "ㅗ": 0,
+    "ㅜ": 0,
+    "ㅡ": 43,
+    "ㅣ": 0,
+    "ㅁ": 3
+   },
+   "ㅓ": {
+    "ㅏ": 20,
+    "ㅓ": 123,
+    "ㅗ": 0,
+    "ㅜ": 0,
+    "ㅡ": 38,
+    "ㅣ": 0,
+    "ㅁ": 35
+   },
+   "ㅗ": {
+    "ㅏ": 0,
+    "ㅓ": 8,
+    "ㅗ": 205,
+    "ㅜ": 2,
+    "ㅡ": 0,
+    "ㅣ": 0,
+    "ㅁ": 1
+   },
+   "ㅜ": {
+    "ㅏ": 0,
+    "ㅓ": 0,
+    "ㅗ": 58,
+    "ㅜ": 158,
+    "ㅡ": 0,
+    "ㅣ": 0,
+    "ㅁ": 0
+   },
+   "ㅡ": {
+    "ㅏ": 0,
+    "ㅓ": 0,
+    "ㅗ": 0,
+    "ㅜ": 0,
+    "ㅡ": 175,
+    "ㅣ": 30,
+    "ㅁ": 11
+   },
+   "ㅣ": {
+    "ㅏ": 0,
+    "ㅓ": 0,
+    "ㅗ": 0,
+    "ㅜ": 0,
+    "ㅡ": 30,
+    "ㅣ": 186,
+    "ㅁ": 0
+   },
+   "ㅁ": {
+    "ㅏ": 0,
+    "ㅓ": 0,
+    "ㅗ": 0,
+    "ㅜ": 0,
+    "ㅡ": 0,
+    "ㅣ": 0,
+    "ㅁ": 252
+   }
+  },
+  "matrixByPreset": {
+   "clear": {
+    "ㅏ": {
+     "ㅏ": 7,
+     "ㅓ": 0,
+     "ㅗ": 0,
+     "ㅜ": 0,
+     "ㅡ": 0,
+     "ㅣ": 0,
+     "ㅁ": 0
+    },
+    "ㅓ": {
+     "ㅏ": 0,
+     "ㅓ": 5,
+     "ㅗ": 0,
+     "ㅜ": 0,
+     "ㅡ": 0,
+     "ㅣ": 0,
+     "ㅁ": 1
+    },
+    "ㅗ": {
+     "ㅏ": 0,
+     "ㅓ": 0,
+     "ㅗ": 6,
+     "ㅜ": 0,
+     "ㅡ": 0,
+     "ㅣ": 0,
+     "ㅁ": 0
+    },
+    "ㅜ": {
+     "ㅏ": 0,
+     "ㅓ": 0,
+     "ㅗ": 0,
+     "ㅜ": 6,
+     "ㅡ": 0,
+     "ㅣ": 0,
+     "ㅁ": 0
+    },
+    "ㅡ": {
+     "ㅏ": 0,
+     "ㅓ": 0,
+     "ㅗ": 0,
+     "ㅜ": 0,
+     "ㅡ": 6,
+     "ㅣ": 0,
+     "ㅁ": 0
+    },
+    "ㅣ": {
+     "ㅏ": 0,
+     "ㅓ": 0,
+     "ㅗ": 0,
+     "ㅜ": 0,
+     "ㅡ": 0,
+     "ㅣ": 6,
+     "ㅁ": 0
+    },
+    "ㅁ": {
+     "ㅏ": 0,
+     "ㅓ": 0,
+     "ㅗ": 0,
+     "ㅜ": 0,
+     "ㅡ": 0,
+     "ㅣ": 0,
+     "ㅁ": 7
+    }
+   },
+   "normal": {
+    "ㅏ": {
+     "ㅏ": 6,
+     "ㅓ": 1,
+     "ㅗ": 0,
+     "ㅜ": 0,
+     "ㅡ": 0,
+     "ㅣ": 0,
+     "ㅁ": 0
+    },
+    "ㅓ": {
+     "ㅏ": 0,
+     "ㅓ": 5,
+     "ㅗ": 0,
+     "ㅜ": 0,
+     "ㅡ": 0,
+     "ㅣ": 0,
+     "ㅁ": 1
+    },
+    "ㅗ": {
+     "ㅏ": 0,
+     "ㅓ": 0,
+     "ㅗ": 6,
+     "ㅜ": 0,
+     "ㅡ": 0,
+     "ㅣ": 0,
+     "ㅁ": 0
+    },
+    "ㅜ": {
+     "ㅏ": 0,
+     "ㅓ": 0,
+     "ㅗ": 0,
+     "ㅜ": 6,
+     "ㅡ": 0,
+     "ㅣ": 0,
+     "ㅁ": 0
+    },
+    "ㅡ": {
+     "ㅏ": 0,
+     "ㅓ": 0,
+     "ㅗ": 0,
+     "ㅜ": 0,
+     "ㅡ": 6,
+     "ㅣ": 0,
+     "ㅁ": 0
+    },
+    "ㅣ": {
+     "ㅏ": 0,
+     "ㅓ": 0,
+     "ㅗ": 0,
+     "ㅜ": 0,
+     "ㅡ": 0,
+     "ㅣ": 6,
+     "ㅁ": 0
+    },
+    "ㅁ": {
+     "ㅏ": 0,
+     "ㅓ": 0,
+     "ㅗ": 0,
+     "ㅜ": 0,
+     "ㅡ": 0,
+     "ㅣ": 0,
+     "ㅁ": 7
+    }
+   },
+   "fast": {
+    "ㅏ": {
+     "ㅏ": 1,
+     "ㅓ": 0,
+     "ㅗ": 0,
+     "ㅜ": 0,
+     "ㅡ": 6,
+     "ㅣ": 0,
+     "ㅁ": 0
+    },
+    "ㅓ": {
+     "ㅏ": 0,
+     "ㅓ": 1,
+     "ㅗ": 0,
+     "ㅜ": 0,
+     "ㅡ": 4,
+     "ㅣ": 0,
+     "ㅁ": 1
+    },
+    "ㅗ": {
+     "ㅏ": 0,
+     "ㅓ": 1,
+     "ㅗ": 5,
+     "ㅜ": 0,
+     "ㅡ": 0,
+     "ㅣ": 0,
+     "ㅁ": 0
+    },
+    "ㅜ": {
+     "ㅏ": 0,
+     "ㅓ": 0,
+     "ㅗ": 5,
+     "ㅜ": 1,
+     "ㅡ": 0,
+     "ㅣ": 0,
+     "ㅁ": 0
+    },
+    "ㅡ": {
+     "ㅏ": 0,
+     "ㅓ": 0,
+     "ㅗ": 0,
+     "ㅜ": 0,
+     "ㅡ": 6,
+     "ㅣ": 0,
+     "ㅁ": 0
+    },
+    "ㅣ": {
+     "ㅏ": 0,
+     "ㅓ": 0,
+     "ㅗ": 0,
+     "ㅜ": 0,
+     "ㅡ": 5,
+     "ㅣ": 1,
+     "ㅁ": 0
+    },
+    "ㅁ": {
+     "ㅏ": 0,
+     "ㅓ": 0,
+     "ㅗ": 0,
+     "ㅜ": 0,
+     "ㅡ": 0,
+     "ㅣ": 0,
+     "ㅁ": 7
+    }
+   }
+  },
+  "cueOwn": {
+   "similar": 1411,
+   "n": 1776
+  },
+  "cueOther": {
+   "notSimilar": 8362,
+   "n": 8880
+  },
+  "cueOwnBy": {
+   "base:clear": {
+    "similar": 37,
+    "n": 37
+   },
+   "base:normal": {
+    "similar": 36,
+    "n": 37
+   },
+   "base:fast": {
+    "similar": 22,
+    "n": 37
+   },
+   "aug:clear": {
+    "similar": 482,
+    "n": 555
+   },
+   "aug:normal": {
+    "similar": 497,
+    "n": 555
+   },
+   "aug:fast": {
+    "similar": 337,
+    "n": 555
+   }
+  }
+ },
+ "sequences": {
+  "ok": 78,
+  "n": 86,
+  "pairs": [
+   {
+    "target": "아",
+    "say": "아",
+    "speed": 1,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "아",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.1680384619973725,
+       "spread": 0.017454918600833924,
+       "round": -0.12549880845472217
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "아",
+    "say": "아",
+    "speed": 0.6,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "아",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.19220555404048437,
+       "spread": 0.021780992662430165,
+       "round": -0.13621009490452707
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "아",
+    "say": "아",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "아",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.17210751043129227,
+       "spread": 0.05246591578052273,
+       "round": -0.09688976826146245
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "아",
+    "say": "아",
+    "speed": 1,
+    "cond": "light-dim",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "아",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.15581998317211318,
+       "spread": 0.03878811149472017,
+       "round": -0.10989652201533318
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "어",
+    "say": "어",
+    "speed": 1,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "어",
+      "looks": "ㅓ",
+      "closed": null,
+      "seen": {
+       "open": 0.11255948377471467,
+       "spread": -0.015546042398138171,
+       "round": 0.023524035699665546
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "어",
+    "say": "어",
+    "speed": 0.6,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "어",
+      "looks": "ㅓ",
+      "closed": null,
+      "seen": {
+       "open": 0.11809930906997262,
+       "spread": -0.017850067820773252,
+       "round": 0.01019456167705357
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "어",
+    "say": "어",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "어",
+      "looks": "ㅓ",
+      "closed": null,
+      "seen": {
+       "open": 0.13043650624672917,
+       "spread": -0.006379111000009985,
+       "round": -0.025629790034145117
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "어",
+    "say": "어",
+    "speed": 1,
+    "cond": "light-dim",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "어",
+      "looks": "ㅓ",
+      "closed": null,
+      "seen": {
+       "open": 0.1164015041510173,
+       "spread": -0.007919770709161167,
+       "round": -0.022376130800694227
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "오",
+    "say": "오",
+    "speed": 1,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "오",
+      "looks": "ㅗ",
+      "closed": null,
+      "seen": {
+       "open": 0.05975959540414798,
+       "spread": -0.22128789174222008,
+       "round": 0.9262659996747971
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "오",
+    "say": "오",
+    "speed": 0.6,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "오",
+      "looks": "ㅗ",
+      "closed": null,
+      "seen": {
+       "open": 0.07201655384383747,
+       "spread": -0.22359143255454816,
+       "round": 0.9408774082548916
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "오",
+    "say": "오",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "오",
+      "looks": "ㅗ",
+      "closed": null,
+      "seen": {
+       "open": 0.09370722686810024,
+       "spread": -0.17494966856493244,
+       "round": 0.8768685914110392
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "오",
+    "say": "오",
+    "speed": 1,
+    "cond": "light-dim",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "오",
+      "looks": "ㅗ",
+      "closed": null,
+      "seen": {
+       "open": 0.07287725985254541,
+       "spread": -0.20078247373624758,
+       "round": 0.9586490376386791
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "우",
+    "say": "우",
+    "speed": 1,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "우",
+      "looks": "ㅜ",
+      "closed": null,
+      "seen": {
+       "open": 0.03312811218646322,
+       "spread": -0.31985667953985064,
+       "round": 0.9390664955135435
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "우",
+    "say": "우",
+    "speed": 0.6,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "우",
+      "looks": "ㅜ",
+      "closed": null,
+      "seen": {
+       "open": 0.031595294988697155,
+       "spread": -0.3393732409949106,
+       "round": 0.9419970081653446
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "우",
+    "say": "우",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "우",
+      "looks": "ㅜ",
+      "closed": null,
+      "seen": {
+       "open": 0.044274311569271016,
+       "spread": -0.2617362740253011,
+       "round": 0.8965517159085721
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "우",
+    "say": "우",
+    "speed": 1,
+    "cond": "light-dim",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "우",
+      "looks": "ㅜ",
+      "closed": null,
+      "seen": {
+       "open": 0.040503672893575565,
+       "spread": -0.3100939216933828,
+       "round": 0.9895160011947155
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "으",
+    "say": "으",
+    "speed": 1,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "으",
+      "looks": "ㅡ",
+      "closed": null,
+      "seen": {
+       "open": 0.07603256951368306,
+       "spread": 0.053548846976127606,
+       "round": -0.13395538926124573
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "으",
+    "say": "으",
+    "speed": 0.6,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "으",
+      "looks": "ㅡ",
+      "closed": null,
+      "seen": {
+       "open": 0.08371542857362661,
+       "spread": 0.05363394198753357,
+       "round": -0.1382220929954201
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "으",
+    "say": "으",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "으",
+      "looks": "ㅣ",
+      "closed": null,
+      "seen": {
+       "open": 0.07907373680622211,
+       "spread": 0.07529331176860632,
+       "round": -0.13321024784818292
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "으",
+    "say": "으",
+    "speed": 1,
+    "cond": "light-dim",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "으",
+      "looks": "ㅡ",
+      "closed": null,
+      "seen": {
+       "open": 0.0472207371230238,
+       "spread": 0.04281802713999583,
+       "round": -0.10344668640755117
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "이",
+    "say": "이",
+    "speed": 1,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "이",
+      "looks": "ㅣ",
+      "closed": null,
+      "seen": {
+       "open": 0.09696367161746189,
+       "spread": 0.12296335713394568,
+       "round": -0.13440928747877479
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "이",
+    "say": "이",
+    "speed": 0.6,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "이",
+      "looks": "ㅣ",
+      "closed": null,
+      "seen": {
+       "open": 0.10866885857730765,
+       "spread": 0.1261406149261486,
+       "round": -0.14609094290062785
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "이",
+    "say": "이",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "이",
+      "looks": "ㅣ",
+      "closed": null,
+      "seen": {
+       "open": 0.09796466698897771,
+       "spread": 0.13858658969135207,
+       "round": -0.13453171332366765
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "이",
+    "say": "이",
+    "speed": 1,
+    "cond": "light-dim",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "이",
+      "looks": "ㅣ",
+      "closed": null,
+      "seen": {
+       "open": 0.07229315209259647,
+       "spread": 0.11357190112814575,
+       "round": -0.137994890101254
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "아마",
+    "say": "아마",
+    "speed": 1,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "아",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.15134374860278632,
+       "spread": 0.016444310846993604,
+       "round": -0.07595257344655693
+      }
+     },
+     {
+      "syl": "마",
+      "looks": "ㅏ",
+      "closed": true,
+      "seen": {
+       "open": 0.19058190370037703,
+       "spread": 0.038265764634251465,
+       "round": -0.13264102186076343
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "아마",
+    "say": "아마",
+    "speed": 0.6,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "아",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.16185988851670605,
+       "spread": 0.018019357674885272,
+       "round": -0.09181228862144053
+      }
+     },
+     {
+      "syl": "마",
+      "looks": "ㅏ",
+      "closed": true,
+      "seen": {
+       "open": 0.19915250062962808,
+       "spread": 0.033777963175569914,
+       "round": -0.13701416668482125
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "아마",
+    "say": "아마",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "아",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.14487687713078137,
+       "spread": 0.050788547845675325,
+       "round": -0.06154256104491651
+      }
+     },
+     {
+      "syl": "마",
+      "looks": "ㅏ",
+      "closed": true,
+      "seen": {
+       "open": 0.19319381037843406,
+       "spread": 0.0625181308095204,
+       "round": -0.11259302939288318
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "아마",
+    "say": "아마",
+    "speed": 1,
+    "cond": "light-dim",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "아",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.1432092851327749,
+       "spread": 0.034703858674569155,
+       "round": -0.07536887563765049
+      }
+     },
+     {
+      "syl": "마",
+      "looks": "ㅏ",
+      "closed": true,
+      "seen": {
+       "open": 0.17379202193753485,
+       "spread": 0.06035385432257323,
+       "round": -0.11923124082386494
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "아바",
+    "say": "아바",
+    "speed": 1,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "아",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.1532928206647557,
+       "spread": 0.01695329580496474,
+       "round": -0.08183082495816052
+      }
+     },
+     {
+      "syl": "바",
+      "looks": "ㅏ",
+      "closed": true,
+      "seen": {
+       "open": 0.1899159339123344,
+       "spread": 0.03625743663465908,
+       "round": -0.13198962272144854
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "아바",
+    "say": "아바",
+    "speed": 0.6,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "아",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.16149881497927498,
+       "spread": 0.018150123109212934,
+       "round": -0.09671998373232782
+      }
+     },
+     {
+      "syl": "바",
+      "looks": "ㅏ",
+      "closed": true,
+      "seen": {
+       "open": 0.19969127285486793,
+       "spread": 0.03395220353847184,
+       "round": -0.14039421523921192
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "아바",
+    "say": "아바",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "아",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.14589597450158112,
+       "spread": 0.05181987289190326,
+       "round": -0.06695846491493285
+      }
+     },
+     {
+      "syl": "바",
+      "looks": "ㅏ",
+      "closed": true,
+      "seen": {
+       "open": 0.18955735287692294,
+       "spread": 0.06230668174276199,
+       "round": -0.11298909154720604
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "아바",
+    "say": "아바",
+    "speed": 1,
+    "cond": "light-dim",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "아",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.1442628636752837,
+       "spread": 0.03325367590885242,
+       "round": -0.07022120570763946
+      }
+     },
+     {
+      "syl": "바",
+      "looks": "ㅏ",
+      "closed": true,
+      "seen": {
+       "open": 0.17334665625247184,
+       "spread": 0.05582213720536133,
+       "round": -0.1197440312243998
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "아파",
+    "say": "아파",
+    "speed": 1,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "아",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.15192097095102278,
+       "spread": 0.01598380320746884,
+       "round": -0.08066027099266648
+      }
+     },
+     {
+      "syl": "파",
+      "looks": "ㅏ",
+      "closed": true,
+      "seen": {
+       "open": 0.22056367006306346,
+       "spread": 0.034800520424006276,
+       "round": -0.1477368171326816
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "아파",
+    "say": "아파",
+    "speed": 0.6,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "아",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.15960156940692236,
+       "spread": 0.018123127087507518,
+       "round": -0.09166127280332148
+      }
+     },
+     {
+      "syl": "파",
+      "looks": "ㅏ",
+      "closed": true,
+      "seen": {
+       "open": 0.23443680974186085,
+       "spread": 0.032945601031484806,
+       "round": -0.15303844050504267
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "아파",
+    "say": "아파",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "아",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.14433622631335558,
+       "spread": 0.05092454219071052,
+       "round": -0.06394006800837815
+      }
+     },
+     {
+      "syl": "파",
+      "looks": "ㅏ",
+      "closed": true,
+      "seen": {
+       "open": 0.22210899172165574,
+       "spread": 0.05593350144291853,
+       "round": -0.13563587865792215
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "아파",
+    "say": "아파",
+    "speed": 1,
+    "cond": "light-dim",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "아",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.14325867330693925,
+       "spread": 0.03601553668959112,
+       "round": -0.07946125860325992
+      }
+     },
+     {
+      "syl": "파",
+      "looks": "ㅏ",
+      "closed": true,
+      "seen": {
+       "open": 0.21198703610322045,
+       "spread": 0.05128075893331552,
+       "round": -0.13216271274723113
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "엄마",
+    "say": "엄마",
+    "speed": 1,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "엄",
+      "looks": "ㅡ",
+      "closed": true,
+      "seen": {
+       "open": 0.05921820681747868,
+       "spread": -0.01005122196663566,
+       "round": 0.15496473805978894
+      }
+     },
+     {
+      "syl": "마",
+      "looks": "ㅏ",
+      "closed": true,
+      "seen": {
+       "open": 0.18869369246894205,
+       "spread": 0.03569301771373823,
+       "round": -0.13497533788904548
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "엄마",
+    "say": "엄마",
+    "speed": 0.6,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "엄",
+      "looks": "ㅓ",
+      "closed": true,
+      "seen": {
+       "open": 0.06718353253324705,
+       "spread": -0.015428400803071396,
+       "round": 0.16289751161821187
+      }
+     },
+     {
+      "syl": "마",
+      "looks": "ㅏ",
+      "closed": true,
+      "seen": {
+       "open": 0.19977227342439596,
+       "spread": 0.03356956426809976,
+       "round": -0.13400611723773181
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "엄마",
+    "say": "엄마",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "엄",
+      "looks": "ㅓ",
+      "closed": true,
+      "seen": {
+       "open": 0.08688459911158601,
+       "spread": -0.00009512703700931269,
+       "round": 0.04465474374592304
+      }
+     },
+     {
+      "syl": "마",
+      "looks": "ㅏ",
+      "closed": true,
+      "seen": {
+       "open": 0.1927284638277128,
+       "spread": 0.06069274939156122,
+       "round": -0.11478194128721952
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "엄마",
+    "say": "엄마",
+    "speed": 1,
+    "cond": "light-dim",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "엄",
+      "looks": "ㅡ",
+      "closed": true,
+      "seen": {
+       "open": 0.07795386894464026,
+       "spread": -0.006236006770625968,
+       "round": 0.05145419295877218
+      }
+     },
+     {
+      "syl": "마",
+      "looks": "ㅏ",
+      "closed": true,
+      "seen": {
+       "open": 0.1752760921454193,
+       "spread": 0.04904112917272796,
+       "round": -0.11612509377300739
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "바다",
+    "say": "바다",
+    "speed": 1,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "바",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.2008315306039767,
+       "spread": 0.031013102165015072,
+       "round": -0.12751878472045064
+      }
+     },
+     {
+      "syl": "다",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.2144047679819339,
+       "spread": 0.03726004011849371,
+       "round": -0.1305130491964519
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "바다",
+    "say": "바다",
+    "speed": 0.6,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "바",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.21814145568643728,
+       "spread": 0.02735544306182547,
+       "round": -0.14545244467444718
+      }
+     },
+     {
+      "syl": "다",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.22198674599313117,
+       "spread": 0.030078776449858458,
+       "round": -0.1420592872891575
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "바다",
+    "say": "바다",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "바",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.22170303253446974,
+       "spread": 0.060547907160062975,
+       "round": -0.12547157844528556
+      }
+     },
+     {
+      "syl": "다",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.23712128794314707,
+       "spread": 0.06393270393487205,
+       "round": -0.12241952354088426
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "바다",
+    "say": "바다",
+    "speed": 1,
+    "cond": "light-dim",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "바",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.1926626765499633,
+       "spread": 0.04779113596067286,
+       "round": -0.11509364540688694
+      }
+     },
+     {
+      "syl": "다",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.20248100355509996,
+       "spread": 0.05878926412454044,
+       "round": -0.12247830512933433
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "오이",
+    "say": "오이",
+    "speed": 1,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "오",
+      "looks": "ㅗ",
+      "closed": null,
+      "seen": {
+       "open": 0.06533596346456266,
+       "spread": -0.17335680553096433,
+       "round": 0.8715480766259134
+      }
+     },
+     {
+      "syl": "이",
+      "looks": "ㅣ",
+      "closed": null,
+      "seen": {
+       "open": 0.12045862908189778,
+       "spread": 0.12747947576430452,
+       "round": -0.13810306461527944
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "오이",
+    "say": "오이",
+    "speed": 0.6,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "open-more",
+     "open-less"
+    ],
+    "seen": [
+     {
+      "syl": "오",
+      "looks": "ㅗ",
+      "closed": null,
+      "seen": {
+       "open": 0.037581450653297294,
+       "spread": -0.18822845244799724,
+       "round": 0.8840921230148524
+      }
+     },
+     {
+      "syl": "이",
+      "looks": "ㅣ",
+      "closed": null,
+      "seen": {
+       "open": 0.12561434331786062,
+       "spread": 0.12455344944576341,
+       "round": -0.12378020794130862
+      }
+     }
+    ],
+    "good": false
+   },
+   {
+    "target": "오이",
+    "say": "오이",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "open-less"
+    ],
+    "seen": [
+     {
+      "syl": "오",
+      "looks": "ㅗ",
+      "closed": null,
+      "seen": {
+       "open": 0.09300116802942134,
+       "spread": -0.14494531212050932,
+       "round": 0.8359727419447154
+      }
+     },
+     {
+      "syl": "이",
+      "looks": "ㅣ",
+      "closed": null,
+      "seen": {
+       "open": 0.14191112726173125,
+       "spread": 0.1396238037582933,
+       "round": -0.13605492957867682
+      }
+     }
+    ],
+    "good": false
+   },
+   {
+    "target": "오이",
+    "say": "오이",
+    "speed": 1,
+    "cond": "light-dim",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "오",
+      "looks": "ㅗ",
+      "closed": null,
+      "seen": {
+       "open": 0.08087617005382292,
+       "spread": -0.15770196376193646,
+       "round": 0.8501584662590176
+      }
+     },
+     {
+      "syl": "이",
+      "looks": "ㅣ",
+      "closed": null,
+      "seen": {
+       "open": 0.11589551385622857,
+       "spread": 0.11644807247679556,
+       "round": -0.13446447090245783
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "우유",
+    "say": "우유",
+    "speed": 1,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "우",
+      "looks": "ㅜ",
+      "closed": null,
+      "seen": {
+       "open": 0.036684399117010796,
+       "spread": -0.36492399004255394,
+       "round": 0.9890093454159796
+      }
+     },
+     {
+      "syl": "유",
+      "looks": "ㅜ",
+      "closed": null,
+      "seen": {
+       "open": 0.0879604079214862,
+       "spread": -0.3306676416776332,
+       "round": 0.9591831513680518
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "우유",
+    "say": "우유",
+    "speed": 0.6,
+    "cond": "base",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "우",
+      "looks": "ㅜ",
+      "closed": null,
+      "seen": {
+       "open": 0.05193144997195202,
+       "spread": -0.3758965167054753,
+       "round": 1.0390593654010445
+      }
+     },
+     {
+      "syl": "유",
+      "looks": "ㅜ",
+      "closed": null,
+      "seen": {
+       "open": 0.08537965152622266,
+       "spread": -0.35459687142063034,
+       "round": 1.0016740208957344
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "우유",
+    "say": "우유",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "우",
+      "looks": "ㅜ",
+      "closed": null,
+      "seen": {
+       "open": 0.04633883439637895,
+       "spread": -0.2899014264903512,
+       "round": 0.9280478050932288
+      }
+     },
+     {
+      "syl": "유",
+      "looks": "ㅜ",
+      "closed": null,
+      "seen": {
+       "open": 0.0886265818201537,
+       "spread": -0.27937573310486996,
+       "round": 0.9376277690753341
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "우유",
+    "say": "우유",
+    "speed": 1,
+    "cond": "light-dim",
+    "expect": null,
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "우",
+      "looks": "ㅜ",
+      "closed": null,
+      "seen": {
+       "open": 0.04267340158619561,
+       "spread": -0.3534821727016262,
+       "round": 1.0390442246571183
+      }
+     },
+     {
+      "syl": "유",
+      "looks": "ㅜ",
+      "closed": null,
+      "seen": {
+       "open": 0.08134364122984006,
+       "spread": -0.32426209052992516,
+       "round": 1.0109514826908708
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "아",
+    "say": "어",
+    "speed": 1,
+    "cond": "base",
+    "expect": [
+     [
+      "open-more"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "open-more"
+    ],
+    "seen": [
+     {
+      "syl": "아",
+      "looks": "ㅓ",
+      "closed": null,
+      "seen": {
+       "open": 0.11255948377471467,
+       "spread": -0.015546042398138171,
+       "round": 0.023524035699665546
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "아",
+    "say": "어",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": [
+     [
+      "open-more"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "아",
+      "looks": "ㅓ",
+      "closed": null,
+      "seen": {
+       "open": 0.13043650624672917,
+       "spread": -0.006379111000009985,
+       "round": -0.025629790034145117
+      }
+     }
+    ],
+    "good": false
+   },
+   {
+    "target": "어",
+    "say": "아",
+    "speed": 1,
+    "cond": "base",
+    "expect": [
+     [
+      "open-less"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "open-less"
+    ],
+    "seen": [
+     {
+      "syl": "어",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.1680384619973725,
+       "spread": 0.017454918600833924,
+       "round": -0.12549880845472217
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "어",
+    "say": "아",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": [
+     [
+      "open-less"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "open-less"
+    ],
+    "seen": [
+     {
+      "syl": "어",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.17210751043129227,
+       "spread": 0.05246591578052273,
+       "round": -0.09688976826146245
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "어",
+    "say": "오",
+    "speed": 1,
+    "cond": "base",
+    "expect": [
+     [
+      "round-less"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "round-less"
+    ],
+    "seen": [
+     {
+      "syl": "어",
+      "looks": "ㅗ",
+      "closed": null,
+      "seen": {
+       "open": 0.05975959540414798,
+       "spread": -0.22128789174222008,
+       "round": 0.9262659996747971
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "어",
+    "say": "오",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": [
+     [
+      "round-less"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "round-less"
+    ],
+    "seen": [
+     {
+      "syl": "어",
+      "looks": "ㅗ",
+      "closed": null,
+      "seen": {
+       "open": 0.09370722686810024,
+       "spread": -0.17494966856493244,
+       "round": 0.8768685914110392
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "오",
+    "say": "어",
+    "speed": 1,
+    "cond": "base",
+    "expect": [
+     [
+      "round-more"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "round-more"
+    ],
+    "seen": [
+     {
+      "syl": "오",
+      "looks": "ㅓ",
+      "closed": null,
+      "seen": {
+       "open": 0.11255948377471467,
+       "spread": -0.015546042398138171,
+       "round": 0.023524035699665546
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "오",
+    "say": "어",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": [
+     [
+      "round-more"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "round-more"
+    ],
+    "seen": [
+     {
+      "syl": "오",
+      "looks": "ㅓ",
+      "closed": null,
+      "seen": {
+       "open": 0.13043650624672917,
+       "spread": -0.006379111000009985,
+       "round": -0.025629790034145117
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "오",
+    "say": "아",
+    "speed": 1,
+    "cond": "base",
+    "expect": [
+     [
+      "round-more"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "round-more"
+    ],
+    "seen": [
+     {
+      "syl": "오",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.1680384619973725,
+       "spread": 0.017454918600833924,
+       "round": -0.12549880845472217
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "오",
+    "say": "아",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": [
+     [
+      "round-more"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "round-more"
+    ],
+    "seen": [
+     {
+      "syl": "오",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.17210751043129227,
+       "spread": 0.05246591578052273,
+       "round": -0.09688976826146245
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "우",
+    "say": "오",
+    "speed": 1,
+    "cond": "base",
+    "expect": [
+     [
+      "open-less",
+      "round-more"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "우",
+      "looks": "ㅗ",
+      "closed": null,
+      "seen": {
+       "open": 0.05975959540414798,
+       "spread": -0.22128789174222008,
+       "round": 0.9262659996747971
+      }
+     }
+    ],
+    "good": false
+   },
+   {
+    "target": "우",
+    "say": "오",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": [
+     [
+      "open-less",
+      "round-more"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "round-more"
+    ],
+    "seen": [
+     {
+      "syl": "우",
+      "looks": "ㅗ",
+      "closed": null,
+      "seen": {
+       "open": 0.09370722686810024,
+       "spread": -0.17494966856493244,
+       "round": 0.8768685914110392
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "우",
+    "say": "이",
+    "speed": 1,
+    "cond": "base",
+    "expect": [
+     [
+      "round-more"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "round-more"
+    ],
+    "seen": [
+     {
+      "syl": "우",
+      "looks": "ㅣ",
+      "closed": null,
+      "seen": {
+       "open": 0.09696367161746189,
+       "spread": 0.12296335713394568,
+       "round": -0.13440928747877479
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "우",
+    "say": "이",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": [
+     [
+      "round-more"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "round-more"
+    ],
+    "seen": [
+     {
+      "syl": "우",
+      "looks": "ㅣ",
+      "closed": null,
+      "seen": {
+       "open": 0.09796466698897771,
+       "spread": 0.13858658969135207,
+       "round": -0.13453171332366765
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "이",
+    "say": "우",
+    "speed": 1,
+    "cond": "base",
+    "expect": [
+     [
+      "round-less",
+      "spread-more"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "round-less"
+    ],
+    "seen": [
+     {
+      "syl": "이",
+      "looks": "ㅜ",
+      "closed": null,
+      "seen": {
+       "open": 0.03312811218646322,
+       "spread": -0.31985667953985064,
+       "round": 0.9390664955135435
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "이",
+    "say": "우",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": [
+     [
+      "round-less",
+      "spread-more"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "round-less"
+    ],
+    "seen": [
+     {
+      "syl": "이",
+      "looks": "ㅜ",
+      "closed": null,
+      "seen": {
+       "open": 0.044274311569271016,
+       "spread": -0.2617362740253011,
+       "round": 0.8965517159085721
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "이",
+    "say": "으",
+    "speed": 1,
+    "cond": "base",
+    "expect": [
+     [
+      "spread-more"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "spread-more"
+    ],
+    "seen": [
+     {
+      "syl": "이",
+      "looks": "ㅡ",
+      "closed": null,
+      "seen": {
+       "open": 0.07603256951368306,
+       "spread": 0.053548846976127606,
+       "round": -0.13395538926124573
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "이",
+    "say": "으",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": [
+     [
+      "spread-more"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "이",
+      "looks": "ㅣ",
+      "closed": null,
+      "seen": {
+       "open": 0.07907373680622211,
+       "spread": 0.07529331176860632,
+       "round": -0.13321024784818292
+      }
+     }
+    ],
+    "good": false
+   },
+   {
+    "target": "으",
+    "say": "이",
+    "speed": 1,
+    "cond": "base",
+    "expect": [
+     [
+      "spread-less"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "spread-less"
+    ],
+    "seen": [
+     {
+      "syl": "으",
+      "looks": "ㅣ",
+      "closed": null,
+      "seen": {
+       "open": 0.09696367161746189,
+       "spread": 0.12296335713394568,
+       "round": -0.13440928747877479
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "으",
+    "say": "이",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": [
+     [
+      "spread-less"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "spread-less"
+    ],
+    "seen": [
+     {
+      "syl": "으",
+      "looks": "ㅣ",
+      "closed": null,
+      "seen": {
+       "open": 0.09796466698897771,
+       "spread": 0.13858658969135207,
+       "round": -0.13453171332366765
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "으",
+    "say": "오",
+    "speed": 1,
+    "cond": "base",
+    "expect": [
+     [
+      "round-less"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "round-less"
+    ],
+    "seen": [
+     {
+      "syl": "으",
+      "looks": "ㅗ",
+      "closed": null,
+      "seen": {
+       "open": 0.05975959540414798,
+       "spread": -0.22128789174222008,
+       "round": 0.9262659996747971
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "으",
+    "say": "오",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": [
+     [
+      "round-less"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "round-less"
+    ],
+    "seen": [
+     {
+      "syl": "으",
+      "looks": "ㅗ",
+      "closed": null,
+      "seen": {
+       "open": 0.09370722686810024,
+       "spread": -0.17494966856493244,
+       "round": 0.8768685914110392
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "아마",
+    "say": "아아",
+    "speed": 1,
+    "cond": "base",
+    "expect": [
+     [
+      "similar"
+     ],
+     [
+      "close-lips"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "close-lips"
+    ],
+    "seen": [
+     {
+      "syl": "아",
+      "looks": "ㅓ",
+      "closed": null,
+      "seen": {
+       "open": 0.10606676329561596,
+       "spread": 0.012555206079572612,
+       "round": -0.009416467044502497
+      }
+     },
+     {
+      "syl": "마",
+      "looks": "ㅏ",
+      "closed": false,
+      "seen": {
+       "open": 0.23111317623649102,
+       "spread": 0.024523104163674203,
+       "round": -0.14193163206800818
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "아마",
+    "say": "아아",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": [
+     [
+      "similar"
+     ],
+     [
+      "close-lips"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "close-lips"
+    ],
+    "seen": [
+     {
+      "syl": "아",
+      "looks": "ㅡ",
+      "closed": null,
+      "seen": {
+       "open": 0.10617351547551182,
+       "spread": 0.04371294616981514,
+       "round": -0.0395705527625978
+      }
+     },
+     {
+      "syl": "마",
+      "looks": "ㅏ",
+      "closed": false,
+      "seen": {
+       "open": 0.2377824543177133,
+       "spread": 0.05816928842072078,
+       "round": -0.1270425789989531
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "아바",
+    "say": "아다",
+    "speed": 1,
+    "cond": "base",
+    "expect": [
+     [
+      "similar"
+     ],
+     [
+      "close-lips"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "close-lips"
+    ],
+    "seen": [
+     {
+      "syl": "아",
+      "looks": "ㅓ",
+      "closed": null,
+      "seen": {
+       "open": 0.10253632786574793,
+       "spread": 0.008047417325498518,
+       "round": -0.00668171257711947
+      }
+     },
+     {
+      "syl": "바",
+      "looks": "ㅏ",
+      "closed": false,
+      "seen": {
+       "open": 0.21302516611741645,
+       "spread": 0.03150553878281914,
+       "round": -0.14074662537313998
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "아바",
+    "say": "아다",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": [
+     [
+      "similar"
+     ],
+     [
+      "close-lips"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "close-lips"
+    ],
+    "seen": [
+     {
+      "syl": "아",
+      "looks": "ㅡ",
+      "closed": null,
+      "seen": {
+       "open": 0.10524694296355695,
+       "spread": 0.043063755047369146,
+       "round": -0.039319467497989535
+      }
+     },
+     {
+      "syl": "바",
+      "looks": "ㅏ",
+      "closed": false,
+      "seen": {
+       "open": 0.21345906248643656,
+       "spread": 0.04888603685030257,
+       "round": -0.12266532029025257
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "아파",
+    "say": "아하",
+    "speed": 1,
+    "cond": "base",
+    "expect": [
+     [
+      "similar"
+     ],
+     [
+      "close-lips"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "close-lips"
+    ],
+    "seen": [
+     {
+      "syl": "아",
+      "looks": "ㅓ",
+      "closed": null,
+      "seen": {
+       "open": 0.10547978377784398,
+       "spread": 0.008978961621357362,
+       "round": -0.01156435627490282
+      }
+     },
+     {
+      "syl": "파",
+      "looks": "ㅏ",
+      "closed": false,
+      "seen": {
+       "open": 0.23583806845123428,
+       "spread": 0.020679952067403917,
+       "round": -0.14783740788698196
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "아파",
+    "say": "아하",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": [
+     [
+      "similar"
+     ],
+     [
+      "close-lips"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "close-lips"
+    ],
+    "seen": [
+     {
+      "syl": "아",
+      "looks": "ㅡ",
+      "closed": null,
+      "seen": {
+       "open": 0.10692063672575816,
+       "spread": 0.04517823595564607,
+       "round": -0.041576985735446215
+      }
+     },
+     {
+      "syl": "파",
+      "looks": "ㅏ",
+      "closed": false,
+      "seen": {
+       "open": 0.24324953432363317,
+       "spread": 0.057563806673235574,
+       "round": -0.13245007349178195
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "엄마",
+    "say": "어아",
+    "speed": 1,
+    "cond": "base",
+    "expect": [
+     [
+      "close-lips"
+     ],
+     [
+      "close-lips"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "close-lips",
+     "close-lips"
+    ],
+    "seen": [
+     {
+      "syl": "엄",
+      "looks": "ㅁ",
+      "closed": false,
+      "seen": {
+       "open": 0.025735187333842953,
+       "spread": -0.0068159281260107285,
+       "round": 0.10599767998792231
+      }
+     },
+     {
+      "syl": "마",
+      "looks": "ㅏ",
+      "closed": false,
+      "seen": {
+       "open": 0.22071639578196398,
+       "spread": -0.00041044907401499575,
+       "round": -0.1387807836290449
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "엄마",
+    "say": "어아",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": [
+     [
+      "close-lips"
+     ],
+     [
+      "close-lips"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "close-lips",
+     "close-lips"
+    ],
+    "seen": [
+     {
+      "syl": "엄",
+      "looks": "ㅁ",
+      "closed": false,
+      "seen": {
+       "open": 0.028817221529750414,
+       "spread": 0.0018471419557499758,
+       "round": 0.07133191730827093
+      }
+     },
+     {
+      "syl": "마",
+      "looks": "ㅏ",
+      "closed": false,
+      "seen": {
+       "open": 0.22131762683954379,
+       "spread": 0.04267923589652578,
+       "round": -0.12029715720564127
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "오이",
+    "say": "어이",
+    "speed": 1,
+    "cond": "base",
+    "expect": [
+     [
+      "round-more"
+     ],
+     [
+      "similar"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "round-more",
+     "open-less"
+    ],
+    "seen": [
+     {
+      "syl": "오",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.1398127838791692,
+       "spread": 0.01214108489038801,
+       "round": -0.11669256025925279
+      }
+     },
+     {
+      "syl": "이",
+      "looks": "ㅣ",
+      "closed": null,
+      "seen": {
+       "open": 0.13143695247775863,
+       "spread": 0.13428477167875497,
+       "round": -0.14168763952329755
+      }
+     }
+    ],
+    "good": false
+   },
+   {
+    "target": "오이",
+    "say": "어이",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": [
+     [
+      "round-more"
+     ],
+     [
+      "similar"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "round-more",
+     "open-less"
+    ],
+    "seen": [
+     {
+      "syl": "오",
+      "looks": "ㅏ",
+      "closed": null,
+      "seen": {
+       "open": 0.16404839546575734,
+       "spread": 0.030136136895103194,
+       "round": -0.11161127011291683
+      }
+     },
+     {
+      "syl": "이",
+      "looks": "ㅣ",
+      "closed": null,
+      "seen": {
+       "open": 0.16253104611992542,
+       "spread": 0.15473285325623887,
+       "round": -0.13812575372867286
+      }
+     }
+    ],
+    "good": false
+   },
+   {
+    "target": "우유",
+    "say": "이유",
+    "speed": 1,
+    "cond": "base",
+    "expect": [
+     [
+      "round-more"
+     ],
+     [
+      "similar"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "round-more",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "우",
+      "looks": "ㅗ",
+      "closed": null,
+      "seen": {
+       "open": 0.10509048985501811,
+       "spread": -0.24140389802093676,
+       "round": 0.8507799229118973
+      }
+     },
+     {
+      "syl": "유",
+      "looks": "ㅜ",
+      "closed": null,
+      "seen": {
+       "open": 0.07657309808751177,
+       "spread": -0.3342623125822439,
+       "round": 0.9745089805219322
+      }
+     }
+    ],
+    "good": true
+   },
+   {
+    "target": "우유",
+    "say": "이유",
+    "speed": 1,
+    "cond": "yaw+15",
+    "expect": [
+     [
+      "round-more"
+     ],
+     [
+      "similar"
+     ]
+    ],
+    "calibratedAtMs": 2000,
+    "attempts": 1,
+    "cues": [
+     "similar",
+     "similar"
+    ],
+    "seen": [
+     {
+      "syl": "우",
+      "looks": "ㅜ",
+      "closed": null,
+      "seen": {
+       "open": 0.08233663710856841,
+       "spread": -0.27991961585160485,
+       "round": 0.9276952270884067
+      }
+     },
+     {
+      "syl": "유",
+      "looks": "ㅜ",
+      "closed": null,
+      "seen": {
+       "open": 0.07547140785366524,
+       "spread": -0.2454536163294364,
+       "round": 0.8891409013886005
+      }
+     }
+    ],
+    "good": false
+   }
+  ]
+ },
+ "timing": {
+  "when": "2026-12-09T00:02:28.027Z",
+  "machine": "main-desk (Windows desktop, Intel Core Ultra 7 270K Plus), headless Chromium, software WebGL (SwiftShader)",
+  "frame": "640x480",
+  "CPU": {
+   "medianMs": 9.199999988079071,
+   "p90Ms": 10.799999982118607,
+   "delegate": "CPU"
+  },
+  "GPU": {
+   "medianMs": 29.599999994039536,
+   "p90Ms": 30.900000005960464,
+   "delegate": "GPU"
+  },
+  "cpuThrottled4x": {
+   "CPU": {
+    "medianMs": 48.599999994039536,
+    "p90Ms": 52.5,
+    "delegate": "CPU"
+   },
+   "GPU": {
+    "medianMs": 43.900000005960464,
+    "p90Ms": 47.80000001192093,
+    "delegate": "GPU"
+   }
+  }
+ }
+}

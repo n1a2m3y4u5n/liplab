@@ -1,0 +1,43 @@
+{
+  "when": "2026-12-09T00:06:51.058Z",
+  "csp": "default-src &#39;self&#39;; script-src &#39;self&#39; &#39;wasm-unsafe-eval&#39;; style-src &#39;self&#39; &#39;unsafe-inline&#39;; connect-src &#39;self&#39;; img-src &#39;self&#39; data: blob:; media-src &#39;self&#39; data: blob:; font-src &#39;self&#39; data:; worker-src &#39;self&#39;; manifest-src &#39;self&#39;; object-src &#39;none&#39;; base-uri &#39;self&#39;; form-action &#39;self&#39;",
+  "ok": true,
+  "report": {
+    "phone": {
+      "secondsToCue": 4.4,
+      "cues": [
+        "아본보기와 비슷해요"
+      ],
+      "statuses": [
+        "카메라를 써도 되는지 묻고 있어요.",
+        "입을 편하게 다물고 2초만 카메라를 봐 주세요.",
+        "본보기처럼 입모양을 만들어 보세요. 끝나면 입을 다물어요.",
+        "보고 있어요…"
+      ],
+      "csp": [],
+      "foreign": [],
+      "posts": [],
+      "tracksAfterLeaving": [
+        "ended"
+      ]
+    },
+    "desktop": {
+      "secondsToCue": 4.5,
+      "cues": [
+        "아본보기와 비슷해요"
+      ],
+      "statuses": [
+        "카메라를 써도 되는지 묻고 있어요.",
+        "입을 편하게 다물고 2초만 카메라를 봐 주세요.",
+        "본보기처럼 입모양을 만들어 보세요. 끝나면 입을 다물어요.",
+        "보고 있어요…"
+      ],
+      "csp": [],
+      "foreign": [],
+      "posts": [],
+      "tracksAfterLeaving": [
+        "ended"
+      ]
+    }
+  }
+}

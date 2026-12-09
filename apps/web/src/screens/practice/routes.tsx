@@ -17,6 +17,7 @@ export const shell: RouteObject[] = [
   { path: 'practice/lips', lazy: async () => ({ Component: (await import('./Lips')).Lips }) },
   { path: 'practice/lips/:lesson', lazy: async () => ({ Component: (await import('./Lips')).Lips }) },
   { path: 'practice/speak', lazy: async () => ({ Component: (await import('./Speak')).Speak }) },
+  { path: 'practice/speak/mirror', lazy: async () => ({ Component: (await import('./Mirror')).Mirror }) },
   { path: 'practice/speak/:unit', lazy: async () => ({ Component: (await import('./Speak')).Speak }) },
   { path: 'practice/situations', lazy: async () => ({ Component: (await import('./Situations')).Situations }) },
   { path: 'practice/situations/:pack', lazy: async () => ({ Component: (await import('./Situations')).Situations }) },
