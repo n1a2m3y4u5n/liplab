@@ -195,11 +195,13 @@ export function SpeakLive({ size = 'md' }: { size?: LiveSize }) {
       </svg>
       <span className={css.speakTag}>알맞은 크기 띠</span>
       {size !== 'sm' && <span className={css.speakNote}>본보기 · 눌러서 다시 그리기</span>}
+      {size !== 'sm' && <span className="visually-hidden">, 목소리 선이 띠 안을 지나요</span>}
     </>
   );
   if (size === 'sm') return <div className={css.speak} data-size={size}>{pic}</div>;
   return (
-    <button type="button" className={css.speak} data-size={size} onClick={() => setRun((r) => r + 1)} aria-label="본보기, 눌러서 다시 그리기: 알맞은 크기 띠 안을 지나는 목소리 선">
+    <button type="button" className={css.speak} data-size={size} onClick={() => setRun((r) => r + 1)}>
+      {/* 접근 이름은 보이는 글 그대로(음성 조작으로 부를 수 있게, WCAG 2.5.3) */}
       {pic}
     </button>
   );

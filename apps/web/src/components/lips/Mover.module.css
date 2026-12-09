@@ -4,7 +4,8 @@
   border-radius: var(--r-tile); background: var(--paper-2); overflow: hidden;
 }
 /* 3D가 뜨면 턱 아래 빈 곳이 목 그늘처럼 보이게(흰 칸이면 얼굴이 오려 낸 것처럼 보였다) */
-.mover[data-three], .mover[data-loading] { background: linear-gradient(180deg, #a5806f 0%, #6e5046 55%, #3e2b26 100%); }
+/* 아래가 거의 검은 갈색(#3e2b26)이면 무대 안에 갈색 상자가 박힌 것처럼 보였다(전문가 채점 2026-12-09): 실제 목 그늘 정도의 중간 톤까지만 */
+.mover[data-three], .mover[data-loading] { background: linear-gradient(180deg, #b8917f 0%, #9d7867 60%, #87655a 100%); }
 .mover[data-loading]::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.16) 50%, transparent 70%); background-size: 220% 100%; animation: wait 1.4s linear infinite; }
 @keyframes wait { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 @media (prefers-reduced-motion: reduce) { .mover[data-loading]::after { animation: none; } }

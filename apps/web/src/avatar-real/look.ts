@@ -510,8 +510,9 @@ export function setupStudio(renderer: THREE.WebGLRenderer, scene: THREE.Scene) {
   // 테두리: 뒤 위. 머리카락·귀 윤곽
   const rim = new THREE.DirectionalLight(0xffffff, 1.1);
   rim.position.set(-0.4, 2.2, -1.6);
-  // 바닥 반사: 아래에서 오는 아주 약한 빛(턱 밑이 새까맣지 않게)
-  const bounce = new THREE.HemisphereLight(0xfff8f2, 0x6b5a50, 0.2);
+  // 바닥 반사: 아래에서 오는 약한 빛(턱 밑이 새까맣지 않게). 인물 사진의 흰 반사판처럼 밝은 웜그레이.
+  // 예전 짙은 갈색(0x6b5a50)은 턱 아래·목을 갈색 상자처럼 물들였다(전문가 채점 2026-12-09)
+  const bounce = new THREE.HemisphereLight(0xfff8f2, 0xc9bcb2, 0.3);
   scene.add(key, key.target, fill, rim, bounce);
 
   return {

@@ -9,6 +9,9 @@
 }
 .wave span[data-band='low'] { background: var(--coral); }
 .wave span[data-band='high'] { background: var(--iris); }
+/* 색만으로 가르지 않게 굵기도 다르게: 높은 소리는 가늘게, 낮은 소리는 굵게(접근성 채점 2026-12-09, WCAG 1.4.1). 범례도 같은 굵기 */
+.wave span[data-band='high'] { max-width: 3px; }
+.wave span[data-band='mid'] { max-width: 4.5px; }
 /* while playing: what's still ahead is quiet, the playhead is ink */
 .wave[data-live] span { opacity: 0.28; }
 .wave[data-live] span[data-on='1'] { opacity: 1; }

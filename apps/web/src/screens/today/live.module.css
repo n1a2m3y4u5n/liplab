@@ -28,10 +28,10 @@ button.syl:active { transform: scale(0.96); }
 .sylWave:has(.onset) { padding-bottom: 38px; }
 .listenFoot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 4px; font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); }
 .legend { display: inline-flex; align-items: center; gap: 6px; }
-.legend i { width: 10px; height: 10px; border-radius: 3px; }
+.legend i { width: 6px; height: 14px; border-radius: 3px; } /* 파형 막대와 같은 굵기: 높은 소리 가늘게, 낮은 소리 굵게 */
 .legend i + * { margin-right: 6px; }
-.legend i[data-b='high'] { background: var(--iris); }
-.legend i[data-b='mid'] { background: var(--saffron); margin-left: 6px; }
+.legend i[data-b='high'] { background: var(--iris); width: 3px; }
+.legend i[data-b='mid'] { background: var(--saffron); width: 4.5px; margin-left: 6px; }
 .legend i[data-b='low'] { background: var(--coral); margin-left: 6px; }
 .listen[data-size='lg'] { padding: 20px 24px; }
 .listen[data-size='lg'] .syl { max-width: 320px; border-radius: 28px; padding: 22px 16px 20px; }

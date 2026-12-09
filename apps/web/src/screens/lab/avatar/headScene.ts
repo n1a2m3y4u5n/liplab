@@ -11,7 +11,8 @@ import { emptyParams, emptyPose, toArkit, type Params, type RigPose, type RigPro
 
 export type CameraName = 'front' | 'side' | 'mouth' | 'tongue';
 /** maxWidth: 칸이 넓어도 이 너비보다 옆을 보이지 않는다(입 구도에서 턱 바깥 빈 곳이 보이면 얼굴이 가면처럼 떠 보인다) */
-type Shot = { pos: THREE.Vector3; target: THREE.Vector3; height: number; width: number; maxWidth?: number };
+/** minHeight: 아주 넓은 칸(오늘 PC 작은 칸, 가로 2.8배)에서도 위아래로 이만큼은 보인다(입술만 잘려 입술 사진처럼 읽혔다, 전문가 채점 2026-12-09) */
+type Shot = { pos: THREE.Vector3; target: THREE.Vector3; height: number; width: number; maxWidth?: number; minHeight?: number };
 
 /** x-ray opacity per material family for the tongue view; the tongue itself stays solid */
 const XRAY: [RegExp, number][] = [
@@ -177,7 +178,7 @@ export class HeadScene {
     return {
       front: { pos: at(face, fwd, 9 * iod, 0.15 * iod), target: face, height: 3.5 * iod, width: 3.0 * iod },
       side: { pos: at(mouth.clone().addScaledVector(fwd, -0.4 * iod), sideDir, 8 * iod, 0.1 * iod), target: mouth.clone().addScaledVector(fwd, -0.4 * iod), height: 2.6 * iod, width: 2.6 * iod },
-      mouth: { pos: at(mouth, fwd, 6 * iod, 0.05 * iod), target: mouth, height: 1.45 * iod, width: 1.6 * iod, maxWidth: 1.85 * iod },
+      mouth: { pos: at(mouth, fwd, 6 * iod, 0.05 * iod), target: mouth, height: 1.45 * iod, width: 1.6 * iod, maxWidth: 1.85 * iod, minHeight: 1.0 * iod },
       // three-quarter view from slightly below: tip-to-ridge contact reads through the clear upper teeth
       tongue: {
         pos: at(oral, fwd.clone().multiplyScalar(Math.cos(0.96)).addScaledVector(side, Math.sin(0.96)).add(new THREE.Vector3(0, -0.12, 0)).normalize(), 6 * iod),
@@ -198,7 +199,8 @@ export class HeadScene {
     const vW = 2 * Math.atan(s.width / 2 / d / this.aspect);
     // 넓은 칸: 위아래(코·턱)를 덜 보이더라도 옆은 maxWidth까지만
     const vMax = s.maxWidth ? 2 * Math.atan(s.maxWidth / 2 / d / this.aspect) : Infinity;
-    this.camera.fov = THREE.MathUtils.radToDeg(Math.min(Math.max(vH, vW), Math.max(vW, vMax)));
+    const vMin = s.minHeight ? 2 * Math.atan(s.minHeight / 2 / d) : 0;
+    this.camera.fov = THREE.MathUtils.radToDeg(Math.max(vMin, Math.min(Math.max(vH, vW), Math.max(vW, vMax))));
     this.camera.updateProjectionMatrix();
   }
 
@@ -225,6 +227,7 @@ export class HeadScene {
       height: from.height + (to.height - from.height) * k,
       width: from.width + (to.width - from.width) * k,
       ...(to.maxWidth ? { maxWidth: (from.maxWidth ?? to.maxWidth * 2) + (to.maxWidth - (from.maxWidth ?? to.maxWidth * 2)) * k } : {}),
+      ...(to.minHeight || from.minHeight ? { minHeight: (from.minHeight ?? 0) + ((to.minHeight ?? 0) - (from.minHeight ?? 0)) * k } : {}),
     });
     if (x >= 1) this.tween = null;
     return x < 1;
