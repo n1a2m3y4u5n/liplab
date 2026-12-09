@@ -1,7 +1,7 @@
 /* 상황 대화 수업(결정 0020, 고치기 3차): 흰 바탕. 머리에 단계 줄 '① 들을 말 → ② 되묻기 → ③ 카드 담기', 지금 단계 하나만
    펼친다. PC는 왼쪽 실시간 3D 얼굴(따라 다님), 오른쪽 지금 단계 판(두 칸의 끝선을 맞춤). 꽉 찬 보라 단추는 판 아래 하나.
    작은 회색 설명 없음, 글자 15px 이상, 회색은 ink-2까지. */
-.inner { max-width: 1120px; min-width: 0; }
+.inner { max-width: var(--page-max); min-width: 0; }
 .grid { display: grid; gap: 24px; align-items: start; min-width: 0; }
 .left { min-width: 0; }
 .panel { display: grid; min-width: 0; }

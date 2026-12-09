@@ -1,7 +1,7 @@
 /* 자리 고르기 (결정 0020): 흰 바탕, 민트 무대 하나에 결과 문장과 위에서 본 방(자리 다섯). 고른 자리만 보라.
    휴대폰 한 줄, PC 두 칸(1.2fr / 1fr): 왼쪽 무대, 오른쪽 재기·재는 법·숫자로 보기·안내. 작은 회색 설명 없음. */
 .page {
-  max-width: 1120px; margin-inline: 0;
+  max-width: var(--page-max); margin-inline: 0;
   padding: 0 20px calc(env(safe-area-inset-bottom) + 120px); /* 위 여백은 PageHead가 */
 }
 @media (min-width: 600px) { .page { padding: 0 32px 64px; } }

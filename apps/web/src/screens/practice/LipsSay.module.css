@@ -1,5 +1,5 @@
 /* 아무 말 입모양(결정 0020): 흰 바탕. 큰 얼굴 무대가 주인공, 옆(PC)·아래(휴대폰)에 입력과 고를 말. 작은 회색 글 없음 */
-.inner { max-width: 1120px; min-width: 0; }
+.inner { max-width: var(--page-max); min-width: 0; }
 .grid { display: grid; gap: 24px; align-items: start; }
 
 .stageCol { display: grid; gap: 14px; min-width: 0; }

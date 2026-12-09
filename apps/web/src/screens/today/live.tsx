@@ -8,7 +8,8 @@ import { loadText } from '../../components/onboarding/checkAudio';
 import { spectralBars, SpectralWave, type SpecBar } from '../../components/onboarding/SpectralWave';
 import { usePlayer } from '../../components/onboarding/usePlayer';
 import { useCalm } from '../../components/ui/useCalm';
-import { HOSPITAL, LIP_LESSONS } from '../../data/curriculum';
+import { LIP_LESSONS } from '../../data/curriculum';
+import { SCENES, sceneById } from '../practice/scenes';
 import type { TrackId } from '../../learn/core';
 import type { Plan } from '../../session/plan';
 import type { Learn } from '../../learn/tracks';
@@ -51,7 +52,11 @@ export function lipsNow(learn: Pick<Learn, 'tracks'>) {
   return { lesson, word: words[0]!, words };
 }
 
-export const TALK_LINE = HOSPITAL.phrases[0]!;
+/** 상황 대화에서 다음 수업의 장면(병원 → 은행 → 회의 → 전화). 다 했으면 병원 */
+export function talkNow(learn: Pick<Learn, 'tracks'>) {
+  const id = (learn.tracks.talk.next?.key ?? '').replace(/^talk:/, '');
+  return sceneById(id) ?? SCENES.hospital;
+}
 
 /** 소리 모양에서 첫소리(자음) 구간: 처음부터 낮은 소리(모음)가 또렷해지기 전까지, 전체에서의 비율 */
 function onsetShare(bars: SpecBar[]): number {
@@ -223,15 +228,19 @@ function TalkFace({ text, id }: { text: string; id: string }) {
   );
 }
 
-/** 상황 대화: 병원 접수에서 처음 듣는 말, 열쇠 낱말에 밑줄. 큰 무대에서는 3D 얼굴이 그 말을 한다(빈 무대를 재료로) */
-export function TalkLive({ size = 'md', clockId }: { size?: LiveSize; clockId?: string }) {
-  const { text, key, part } = TALK_LINE;
+/**
+ * 상황 대화: 다음 수업 장면에서 처음 듣는 말, 열쇠 낱말에 밑줄. 큰 무대에서는 3D 얼굴이 그 말을 한다(빈 무대를 재료로).
+ * 전화 장면은 입이 안 보이므로 얼굴 없이 말만 크게 둔다. 예전에는 늘 병원 첫 문장이라 다음 수업이 회의일 때 아래 제목과 어긋났다.
+ */
+export function TalkLive({ learn, size = 'md', clockId }: { learn: Pick<Learn, 'tracks'>; size?: LiveSize; clockId?: string }) {
+  const scene = talkNow(learn);
+  const { text, key, part } = scene.phrases[0]!;
   const i = text.indexOf(key);
-  const face = size !== 'sm';
+  const face = size !== 'sm' && !scene.call;
   return (
     <figure className={css.talk} data-size={size} data-face={face || undefined}>
       {face && <div className={css.talkFace}><TalkFace text={text} id={`${clockId ?? `talk-${size}`}-talk`} /></div>}
-      <figcaption>병원 {part}에서 듣게 될 말</figcaption>
+      <figcaption>{scene.title} {part}에서 듣게 될 말</figcaption>
       <p>
         “{text.slice(0, i)}<u>{key}</u>{text.slice(i + key.length)}”
       </p>
@@ -244,5 +253,5 @@ export function TrackLive({ id, learn, size = 'md', clockId, chips }: { id: Trac
   if (id === 'listen') return <ListenLive sylls={listenSylls(learn)} size={size} marks={chips || size === 'lg'} />;
   if (id === 'lips') return <LipsLive words={lipsNow(learn).words} id={clockId ?? `concept-${size}`} chips={chips} still={size === 'sm'} />;
   if (id === 'speak') return <SpeakLive size={size} />;
-  return <TalkLive size={size} clockId={clockId} />;
+  return <TalkLive learn={learn} size={size} clockId={clockId} />;
 }

@@ -1,7 +1,7 @@
 /* 카드 만들기·고치기 (결정 0020): 흰 바탕. 왼쪽 적기(보여 줄 말은 옅은 보라 큰 면), 오른쪽 하늘 면에 보여 줄 때 모습.
    휴대폰은 한 줄(작은 미리 보기가 보여 줄 말 바로 아래). 작은 회색 설명 없음. */
 .page {
-  max-width: 1120px; margin-inline: 0;
+  max-width: var(--page-max); margin-inline: 0;
   padding: 0 20px calc(env(safe-area-inset-bottom) + 120px); /* 위 여백은 PageHead가 */
 }
 @media (min-width: 600px) { .page { padding: 0 32px 64px; } }

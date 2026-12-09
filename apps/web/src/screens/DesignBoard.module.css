@@ -1,6 +1,6 @@
 /* 개발용 디자인 보드: 디자인 언어 v4를 그 문법 그대로 보인다(흰 바탕, 잉크 글자, 색 면 판, 한 줄 이름) */
 .page {
-  display: grid; gap: 48px; max-width: 1120px; margin: 0 auto; padding: 32px var(--gutter) 64px;
+  display: grid; gap: 48px; max-width: var(--page-max); margin: 0 auto; padding: 32px var(--gutter) 64px;
   background: var(--paper); color: var(--ink);
 }
 .head { display: grid; gap: 10px; }

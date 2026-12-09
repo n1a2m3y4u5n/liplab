@@ -120,7 +120,7 @@ a.row:active { opacity: 0.7; }
 
 /* ── 결정 0020 넓은 세부 화면(복습, 듣기 단원): 1120 폭, PC 두 칸(왼쪽 재료 무대 + 시작, 오른쪽 목록), 빈자리 없이 ──
    무대는 색 면 하나에 실제 재료(막대, 소리 자, 예시 낱말)를 담고, 그 아래 굵은 제목, 17px 한 줄, 꽉 찬 보라 단추 하나. */
-.wide { max-width: 1120px; min-width: 0; container: subwide / inline-size; }
+.wide { max-width: var(--page-max); min-width: 0; container: subwide / inline-size; }
 .split { display: grid; gap: 36px; align-items: start; min-width: 0; }
 .leadCol, .sideCol { display: grid; gap: 0; align-content: start; min-width: 0; }
 .sideCol { gap: 36px; }

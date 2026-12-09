@@ -1,7 +1,7 @@
 /* 나와 대화하는 법 (결정 0020): 흰 바탕. 왼쪽 고치기(이름·쪽, 부탁하는 말 1.5px 선 줄, 더하기, 링크 바꾸기),
    오른쪽 받는 사람이 보는 화면(옅은 보라 면 안에 흰 화면)과 보내기(하늘 면: QR·링크). 작은 회색 설명 없음. */
 .page {
-  max-width: 1120px; margin-inline: 0;
+  max-width: var(--page-max); margin-inline: 0;
   padding: 0 20px calc(env(safe-area-inset-bottom) + 120px); /* 위 여백은 PageHead가 */
 }
 @media (min-width: 600px) { .page { padding: 0 32px 64px; } }

@@ -157,6 +157,11 @@
 
 @media (min-width: 600px) { :root { --gutter: 1.5rem; } }
 @media (min-width: 1024px) { :root { --gutter: 2rem; } }
+/* 쪽 내용 폭: 넓은 모니터에서는 내용이 커지고 앱 틀이 가운데에 둔다(사장님 2026-12-09 "화면 비율이 이따구인데?": 1120px 왼쪽 붙임이라 오른쪽 절반이 비었다) */
+:root { --page-max: 1120px; }
+@media (min-width: 1600px) { :root { --page-max: 1240px; } }
+@media (min-width: 1840px) { :root { --page-max: 1400px; } }
+@media (min-width: 2200px) { :root { --page-max: 1560px; } }
 @media (min-width: 900px) { :root { --t-page: 2.5rem; --detail-top: 40px; } }
 
 /* Big-button comfort mode (settings) */

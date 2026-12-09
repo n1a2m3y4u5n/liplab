@@ -1,7 +1,7 @@
 /* 모든 카드 (결정 0020): 흰 바탕. 위에 크게 찾기와 상황 거르기, 아래 카드 한 줄씩(1.5px 선).
    PC는 고정한 카드(옅은 보라 면)와 상황 묶음을 두 단으로 흘려 빈자리 없이 채운다. 작은 회색 설명 없음. */
 .page {
-  max-width: 1120px; margin-inline: 0;
+  max-width: var(--page-max); margin-inline: 0;
   padding: 0 20px calc(env(safe-area-inset-bottom) + 120px); /* 위 여백은 PageHead가 */
 }
 @media (min-width: 600px) { .page { padding: 0 32px 64px; } }

@@ -1,7 +1,7 @@
 /* 기록 화면 틀(결정 0020): 흰 바탕, 휴대폰 좌우 20, 태블릿 위 24·좌우 32, PC 36 40 64, 내용 최대 1120 왼쪽 정렬.
    제목 2rem(PC 2.5rem) heavy, 그 아래는 17px 진한 글 한 줄만. 글자 15px 이상, 회색은 ink-2까지. 판은 1.5px 테두리나 색 면. */
 .page { padding: env(safe-area-inset-top, 0px) 20px calc(48px + env(safe-area-inset-bottom, 0px)); }
-.page > * { max-width: 1120px; }
+.page > * { max-width: var(--page-max); }
 @media (min-width: 600px) { .page { padding: 24px 32px calc(56px + env(safe-area-inset-bottom, 0px)); } }
 @media (min-width: 1024px) { .page { padding: 36px 40px 64px; } }
 

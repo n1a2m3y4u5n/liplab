@@ -6,7 +6,7 @@
   padding: calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 120px);
   container: learn / inline-size;
 }
-.page > * { max-width: 1120px; }
+.page > * { max-width: var(--page-max); }
 
 .top { padding-top: 4px; }
 .title { font-size: 2rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.2; }
