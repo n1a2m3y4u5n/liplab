@@ -19,7 +19,13 @@
   position: relative; overflow: hidden; display: grid; justify-items: center; text-align: center;
   padding: var(--s-6) var(--s-5) var(--s-6); border-radius: var(--r-xl); background: var(--stage);
 }
-.dokaSpot { display: grid; place-items: center; filter: drop-shadow(0 14px 16px rgb(60 30 170 / 0.25)); margin-bottom: var(--s-3); }
+/* v4: 마스코트 대신 오늘 새로 익숙해진 소리 하나를 크게(없으면 체크) */
+.heroLabel { height: 30px; padding: 0 12px; border-radius: var(--r-full); background: var(--action-tint); color: var(--action-ink); font-size: var(--fs-sm); font-weight: var(--fw-heavy); display: inline-flex; align-items: center; margin-bottom: var(--s-3); }
+.heroTile {
+  width: 128px; height: 128px; border-radius: 38px; display: grid; place-items: center; margin: var(--s-2) 0 var(--s-6);
+  background: var(--action); color: var(--on-action); font-size: 4.5rem; font-weight: var(--fw-heavy); line-height: 1;
+  box-shadow: 0 0 0 12px var(--action-tint), 0 22px 36px -14px rgb(91 61 245 / 0.8);
+}
 .party { position: absolute; top: 18px; left: 18px; width: 56px; height: 56px; transform: rotate(-12deg); }
 .title {
   font-size: var(--fs-2xl); font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.3;

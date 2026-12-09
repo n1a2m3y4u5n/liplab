@@ -2,7 +2,6 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Link, Navigate } from 'react-router';
 import { m as motion } from 'motion/react';
 import { ArrowRight, CaretRight, ChatCircleText, Handshake, Info, NotePencil } from '../components/icons/lite';
-import { Doka } from '../components/Doka';
 import { SoundMap } from '../components/SoundMap';
 import { useCalm } from '../components/ui/useCalm';
 import { Row, Rows } from '../components/ui/Row';
@@ -76,7 +75,6 @@ function TodayCard({ plan, enter }: { plan: Plan; enter: ReturnType<typeof useEn
   return (
     <motion.section className={css.today} aria-labelledby="today-title" {...enter(1)}>
       <div className={css.hero}>
-        <div className={css.heroDoka} aria-hidden><Doka state="idle" size={150} band={plan.step.freq} /></div>
         <p className={css.tag}>{plan.first ? '첫 연습' : '오늘의 연습'}</p>
         <h2 id="today-title" className={css.heroTitle}>{keepGroups(plan.step.title)}</h2>
         <ul className={css.pills}>
@@ -273,7 +271,6 @@ function Recent({ sessions, enter }: { sessions: SessionLog[]; enter: ReturnType
       </div>
       {rows.length === 0 ? (
         <div className={css.empty}>
-          <Doka state="idle" size={44} />
           <p>첫 연습을 마치면 여기에 쌓여요.</p>
         </div>
       ) : (

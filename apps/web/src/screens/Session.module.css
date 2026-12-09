@@ -53,8 +53,6 @@
   transition: box-shadow var(--dur-quick) var(--ease-out);
 }
 .pad[data-playing] { box-shadow: 0 0 0 3px color-mix(in oklab, var(--action) 35%, transparent); }
-.dokaSpot { display: grid; place-items: center; filter: drop-shadow(0 12px 14px rgb(60 30 170 / 0.22)); }
-.dokaSpot > * { width: 120px !important; height: 120px !important; }
 .waveWrap {
   width: 100%;
   padding: var(--s-2) var(--s-2);

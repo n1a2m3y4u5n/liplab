@@ -1,7 +1,6 @@
 import { Navigate, useLocation } from 'react-router';
-import { CaretDown } from '@phosphor-icons/react';
+import { CaretDown, Check } from '@phosphor-icons/react';
 import { m as motion } from 'motion/react';
-import { Doka } from '../components/Doka';
 import { SoundMap, type MapChange } from '../components/SoundMap';
 import { ButtonLink } from '../components/ui/Button';
 import { useState } from 'react';
@@ -101,7 +100,8 @@ export function Done() {
         <div className={css.colA}>
           <motion.header className={css.stage} data-cheer={cheer || undefined} {...rise(0)}>
             {cheer && <img className={css.party} src="/f3d/party.webp" alt="" width={64} height={64} />}
-            <span className={css.dokaSpot}><Doka state={cheer ? 'cheer' : 'resting'} size={132} /></span>
+            {nowFamiliar.length > 0 && <span className={css.heroLabel}>새로 익숙해진 소리</span>}
+            <span className={css.heroTile} aria-hidden>{nowFamiliar.length > 0 ? LABEL.get(nowFamiliar[0]!) : <Check size={64} weight="bold" />}</span>
             <h1 className={css.title}>
               {cheer ? (
                 <>

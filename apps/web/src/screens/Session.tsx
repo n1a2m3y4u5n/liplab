@@ -10,7 +10,6 @@ import { SEGMENT_LABEL, todayPlan } from '../session/plan';
 import { buildDeck, deckSeed } from '../session/deck';
 import { josa } from '../lib/josa';
 import { ArrowClockwise, ArrowRight, Ear, Play, SpeakerHigh, X } from '@phosphor-icons/react';
-import { Doka, type DokaState } from '../components/Doka';
 import { Waveform } from '../components/Waveform';
 import { FrequencyStrip } from '../components/FrequencyStrip';
 import { audioContext, envelope, haptic, load, play, unlock, type Playback } from '../audio/engine';
@@ -276,7 +275,6 @@ function SessionRun() {
 
   const band = itemBand(item.answer, item.options, plan.step.freq);
   const pickedBand = s.picked ? itemBand(s.picked, item.options, band) : band;
-  const doka: DokaState = playing || cmp.on ? 'listening' : s.phase === 'answered-correct' ? 'correct' : s.phase === 'answered-retry' ? 'retry' : plays > 0 ? 'watching' : 'idle';
   const point = contrastPoint(item.answer, item.options);
   const target = point?.pos === '음절 수' ? '' : point?.jamo ?? '';
   const pickedPoint = s.picked ? contrastPoint(s.picked, item.options) : null;
@@ -300,7 +298,6 @@ function SessionRun() {
           </div>
 
           <div className={`${css.pad} sq`} data-playing={playing || undefined}>
-            <div className={css.dokaSpot}><Doka state={doka} size={120} band={band} /></div>
             <div className={css.waveWrap}>
               <Waveform env={s.phase === 'ready' && plays === 0 ? null : clip?.env ?? null} noise={noisyNow && clip === mixed ? mixed?.floor : null} playback={pb} band={band} height={84} label={noisyNow ? '지금 들은 소리의 모양. 빗금은 함께 깔린 잡음이에요' : '지금 들은 소리의 모양'} />
             </div>
