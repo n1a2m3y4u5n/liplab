@@ -1,0 +1,46 @@
+{
+ "writtenAt": "2026-12-09 18:47 KST, before any fleurs-train score was computed",
+ "codeBundleSha256": "7f1dca9f0bf34b87fcdc290171b6982113199f108fac5991dd365496d455bf72",
+ "codeFiles": [
+  "839ef389f5168d5bd270bd79cd6308779cd73fc50fc421e39f6786cd8b8af5f0  apps/scorer/src/liplab_scorer/__init__.py",
+  "3eeb09aabc9cc91b24f216371d2581280d002c59abf82021a0f239bd5f131905  apps/scorer/src/liplab_scorer/__main__.py",
+  "9c87876404771591ec839305304d711fc7d069a30f25f9a904678dcff2d60c7e  apps/scorer/src/liplab_scorer/calibration.py",
+  "3ba5bcc7eed2595e0c9ceaa405d8a76f9812f4f1b3e10810db6e3676aac22b46  apps/scorer/src/liplab_scorer/ctc_align.py",
+  "8d5c13460db251c8ef226cdb20c7efd6e4434e57f0921d248e645d834cd88e86  apps/scorer/src/liplab_scorer/jamo.py",
+  "40a7e6c878445887d27d6d7b10d16a9a81d2a811209b773b3ea909a3e5516814  apps/scorer/src/liplab_scorer/model.py",
+  "f90945c0e6f1d99cb92ad59be42c9f6b197698441eb346e9937bf06d926056fd  apps/scorer/src/liplab_scorer/scoring.py",
+  "4821aeea7a0e21a53d86028f04b17087bb55691e3891d20979342da5edc5eb1e  apps/scorer/src/liplab_scorer/server.py",
+  "92eeaffb40dd8d3517548a9b51dda6a8709cb963432aff8880943a64083e8058  apps/scorer/src/liplab_scorer/service.py",
+  "193812879987cb4d20d80fe0ed4b097e14992a0300779659ae269f379faebbd1  apps/scorer/src/liplab_scorer/signal.py",
+  "813c6104acfc2c240d631dc046a8ea00559ced41b8311d22320033866608fdb7  ml/dgop-robust/robust/__init__.py",
+  "bce0b179169a3ec6b52fb77c614cf0d71578bb75274662f437df0486bb8bf371  ml/dgop-robust/robust/augment.py",
+  "af05915fe173617b3c545d0a86732c90163ffbdf44896ed0e3115efd0f088da3  ml/dgop-robust/robust/cli.py",
+  "1948ab2a1255a19fbadc049fec12c6bbcb7583b974407d7081f41be63b610b0a  ml/dgop-robust/robust/data.py",
+  "62a20f434c1b68482f660a166ad05d8869f3c76d0b8bfdcff56c8a97389b621f  ml/dgop-robust/robust/engine.py",
+  "3b8eed4c589a13aab880b94fefead52e59b6762dfef4a922718457c89805429d  ml/dgop-robust/robust/evaluate.py",
+  "cd1a7902a141f64959fec219c86bbd5b01010696d3b8c6bb7bccdbd2eee62e51  ml/dgop-robust/robust/paths.py",
+  "7477ae5f699445662649f22a2512363a84e0b56956cd57e61d702b906aa5b6b5  ml/dgop-robust/robust/perturb.py",
+  "4cd342196bd80bda74510ebf66438fe7602ca4aa2f17896f93de3741c2eaffe8  ml/dgop-robust/robust/power.py",
+  "575cad05d9ae3d1d842802e754ab9e62cf5e1f46e00bb9a055b4af1a4747ac67  ml/dgop-robust/robust/segments.py",
+  "b51da10475d8f33d0de4924b64afe48b0bdb69d692b9f2a79633956f8af0fdff  ml/dgop-robust/robust/speakers.py",
+  "81decdc49ab004618a946c2622807b00abef7faac0010c5d6a067c6b4098407c  ml/dgop-robust/robust/stats.py",
+  "81d96e2e8f23d00d80bd1a8dd496a91549ce08ffb4c684a4a31243a2b3884730  ml/dgop-robust/robust/train.py",
+  "38c16b4d6a239d1dced9d5ae0394d5941a566f08a9f41cbc06f7c19513535d7a  ml/dgop-robust/run.py"
+ ],
+ "data": {
+  "fleurs_ko_kr_train.parquet": "19900c0407536a37500082bdcf18c4e3a24757fd7eaf1c0954dd374ba24a1c0c",
+  "fleurs_ko_kr_train.tsv": "5a943f1fdbb8534c09ac8a81d94418c0f04b030d56a1485ec72f57a9a34d7a58"
+ },
+ "items": {
+  "fleurs-train.pkl": "81c767006408b514242f68365756f461f10ead3ea363c83ff4f2c962ebbf02ec",
+  "babble-pool.pkl": "5c2fc64c0371c2ec708a04f393fadfd24b78a9992db6b0621cd0fa3cc33456f8"
+ },
+ "models": {
+  "base.aligner": "18681947f740b7486f8fa4f93c7c0f68fe1595ac4fa9822800dfd38d713f5e66",
+  "base.scorer": "e8340d58dd911e380eca508815526eb77ec658560456ce1fe4c16b9b6e3654c4",
+  "cand2.aligner": "1bdb23da3fb9992a6447934d086dc9f0cf30ca002662894c3484420278cddece",
+  "cand2.scorer": "e8340d58dd911e380eca508815526eb77ec658560456ce1fe4c16b9b6e3654c4"
+ },
+ "preregBlockSha256": "df8f606b4cdb039f2dfa6f03df14cddf2c189f3e9d6206f98f56f538be60d389",
+ "preregBlockChars": 5319
+}

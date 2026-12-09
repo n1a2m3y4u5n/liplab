@@ -18,6 +18,7 @@ def main(argv: list[str]) -> None:
     p.add_argument("--conds", default="all")
     p.add_argument("--limit", type=int, default=None)
     p.add_argument("--diagnose", action="store_true")
+    p.add_argument("--shard", default=None, help="k/n: only clusters whose sorted index ≡ k (mod n), to split one set over PCs")
     p = sub.add_parser("parity", help="score_take vs the service's score_wav on real takes")
     p.add_argument("--n", type=int, default=20)
     p = sub.add_parser("report", help="aggregate rows → out/*.json")
@@ -26,6 +27,17 @@ def main(argv: list[str]) -> None:
     p = sub.add_parser("compare", help="paired candidate − base with the pre-registered gates")
     p.add_argument("base")
     p.add_argument("cand")
+    p.add_argument("--out", required=True)
+    p = sub.add_parser("power", help="sample size for the clean-condition gates from an earlier paired comparison")
+    p.add_argument("base")
+    p.add_argument("cand")
+    p.add_argument("--out", required=True)
+    p.add_argument("--power", type=float, default=0.9)
+    p.add_argument("--grid", default="", help="cluster counts to check by resampling, e.g. 200,320,790")
+    p.add_argument("--sims", type=int, default=400)
+    p.add_argument("--reps", type=int, default=400)
+    p = sub.add_parser("speakers", help="voice overlap of FLEURS train with FLEURS validation/test and Zeroth (no scores)")
+    p.add_argument("train_parquet")
     p.add_argument("--out", required=True)
     p = sub.add_parser("train", help="fine-tune with channel augmentation")
     p.add_argument("--which", choices=["scorer", "aligner"], required=True)
@@ -60,6 +72,12 @@ def main(argv: list[str]) -> None:
         e = GpuEngine() if a.model == "base" else GpuEngine(name=Path(a.model).name, aligner_dir=Path(a.model) / "aligner", scorer_dir=Path(a.model) / "scorer")
         print("model sha256:", {k: v[:12] for k, v in e.sha.items()})
         items = _items(a.set)
+        if a.shard:
+            k, n = (int(x) for x in a.shard.split("/"))
+            cl = sorted({it["spk"] for it in items})
+            mine = {c for i, c in enumerate(cl) if i % n == k}
+            items = [it for it in items if it["spk"] in mine]
+            print(f"shard {k}/{n}: {len(mine)} clusters, {len(items)} items")
         conds = perturb.BATTERY if a.conds == "all" else a.conds.split(",")
         name = a.name or f"{a.set}--{e.name}"
         evaluate.run(e, a.set, items, conds, name, diagnose=a.diagnose, limit=a.limit)
@@ -77,6 +95,13 @@ def main(argv: list[str]) -> None:
     elif a.cmd == "compare":
         from . import stats
         stats.compare(a.base, a.cand, a.out)
+    elif a.cmd == "power":
+        from . import power
+        power.run(a.base, a.cand, a.out, power=a.power, sims=a.sims, reps=a.reps, grid=a.grid)
+    elif a.cmd == "speakers":
+        from . import speakers
+        from .engine import GpuEngine
+        speakers.run(GpuEngine(), a.train_parquet, a.out)
     elif a.cmd == "train":
         from . import train
         train.main(a)

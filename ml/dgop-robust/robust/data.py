@@ -50,7 +50,7 @@ def zeroth(split: str):
 
 
 def fleurs(split: str):
-    """split 'test' or 'validation' → list of {id, spk, text, wav}. FLEURS has no speaker id: ``spk`` is the
+    """split 'test', 'validation' or 'train' → list of {id, spk, text, wav}. FLEURS has no speaker id: ``spk`` is the
     sentence id (each sentence is read by one to three people), so clusters are sentences, not people."""
     rows = []
     for f in sorted(paths.data("fleurs").glob(f"{split}-*.parquet")):

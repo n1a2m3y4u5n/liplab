@@ -136,7 +136,9 @@ def add_probes(items: list[dict], tag: str) -> list[dict]:
 
 
 def build(engine, name: str) -> list[dict]:
-    """name: 'zeroth-test' | 'zeroth-dev' | 'fleurs-test' | 'fleurs-dev' | 'tts'. Cached as a pickle outside the repo."""
+    """name: 'zeroth-test' | 'zeroth-dev' | 'fleurs-test' | 'fleurs-dev' | 'fleurs-train' | 'tts'. Cached as a pickle
+    outside the repo. 'fleurs-train' is the third confirmation set (docs §11): FLEURS ko_kr train, never used to train
+    or measure any D-GOP model before it."""
     f = paths.cache("items", f"{name}.pkl")
     if f.exists():
         return pickle.loads(f.read_bytes())
@@ -151,6 +153,8 @@ def build(engine, name: str) -> list[dict]:
             rows = data.fleurs("test")
         elif name == "fleurs-dev":
             rows = data.fleurs("validation")
+        elif name == "fleurs-train":
+            rows = data.fleurs("train")
         else:
             raise ValueError(name)
         items = []

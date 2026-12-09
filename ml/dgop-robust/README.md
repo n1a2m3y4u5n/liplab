@@ -21,9 +21,16 @@ $P -I run.py eval zeroth-dev --model <후보>                    # 개발 점검
 $P -I run.py compare zeroth-dev--base zeroth-dev--<후보 이름> --out dev-compare.json
 ```
 
-확인 비교는 한 번만 돈다. 둘 다 이미 돌렸다.
+확인 비교는 한 번만 돈다. 셋 다 이미 돌렸다.
 - 첫 후보: `eval zeroth-test --model <후보>` → `compare … --out confirm-zeroth-test.json`(문서 8절, 통과)
 - 후보 2: `eval fleurs-dev` → `confirm2-fleurs-dev.json`(문서 9절, 미달)
+- 후보 2 재판정: `eval fleurs-train --shard 0/2`(lab-main)·`--shard 1/2`(lab-sub), 두 모델 모두 → 몫을 합쳐 `compare … --out confirm3-fleurs-train.json`(문서 11·12절)
+
+세 번째 확인 앞에 한 일(문서 11절):
+- `power <지난 기준 행> <지난 후보 행> --grid 85,275,… --out power-….json`: 지난 판정 자료의 점추정·묶음 부트스트랩 표준오차로 깨끗함 관문의 필요 묶음 수(정규 근사)와 재표집 검정력.
+- `speakers <FLEURS train parquet> --out speaker-overlap-fleurs-train.json`: 목소리 벡터(지금 정렬기 3층)로 FLEURS train이 validation·test·Zeroth 화자와 겹치는지. 점수는 보지 않는다.
+- `items fleurs-train`: `LIPLAB_ROBUST_DATA`를 FLEURS train만 둔 새 폴더로 바꿔 자른다(웅성거림 화자 묶음은 캐시를 쓴다).
+- `eval --shard k/n`: 문장 묶음을 정렬한 순서로 n개 몫으로 나눠 그중 k번째만 잰다. 한 몫은 한 PC가 두 모델 모두 잰다.
 
 - `train --qat`: 선형층이 학습 중에도 int8로 반올림된 가중치로 계산한다(가짜 양자화). 기울기는 반올림을 건너뛴다. 일반 학습은 lr 1e-5의 변화가 int8 반올림에서 대부분 사라진다(문서 8.3절).
 - `train`은 500걸음마다 `resume.pt`를 저장한다. 같은 `--out`으로 다시 부르면 이어서 돈다. 자료 작업자(`robust/augment.py`)는 torch를 읽지 않는다. 메모리 때문이다.
@@ -49,6 +56,10 @@ $P -I run.py compare zeroth-dev--base zeroth-dev--<후보 이름> --out dev-comp
 | `dev-check-cand2.json`, **`confirm2-fleurs-dev.json`** | 후보 2 개발 점검, **확인 판정(미달)** |
 | `cand2-fleurs-test.json`, `cand2-zeroth-test.json`, `cand2-tts.json` | 후보 2 대 지금 모델, 보고만(문서 9.1절) |
 | `cand2-vs-cand1-zeroth-test.json` | 후보 2 대 첫 후보, 보고만 |
+| `power-fleurs-dev.json`, `power-fleurs-dev-fine.json` | 세 번째 확인의 표본 크기 계산(문서 11.3절) |
+| `speaker-overlap-fleurs-train.json` | FLEURS train 화자 겹침 점검(문서 11.2절) |
+| `prereg3-manifest.json` | 세 번째 사전등록 블록·코드·자료·모델 sha256 |
+| **`confirm3-fleurs-train.json`** | **후보 2 재판정(FLEURS train, 문서 12절)** |
 
 - 모델은 `LIPLAB_DGOP_DIR`(기본 `D:\work\models\dgop_ours`)에서 읽는다. 지금 모델은 sha256을 고정해 읽는다.
 - `paths.cache()`·`paths.data()`는 저장소 안 경로를 거부한다. 소리, 문항, 문항별 결과는 저장소에 들어오지 않는다. `out/`에는 숫자 집계만 쓴다(소리·문장·문항 ID 없음).
@@ -68,11 +79,13 @@ $P -I run.py compare zeroth-dev--base zeroth-dev--<후보 이름> --out dev-comp
 | `robust/stats.py` | 집계, 화자 군집 부트스트랩, 사전등록 관문(G1~G6) |
 | `robust/train.py` | 이어 학습(일반·`--qat`), 이어 하기, int8 내보내기(`liplab_scorer.model.export_int8`) |
 | `robust/augment.py` | 학습 증강(방·기기·소음·속도), torch 없이 작업자에서 돈다 |
+| `robust/power.py` | 지난 짝 비교에서 비열등 관문의 표본 크기(정규 근사, 재표집 검정력) |
+| `robust/speakers.py` | 화자 ID 없는 FLEURS의 화자 겹침을 목소리 벡터로 점검 |
 | `tests/test_robust.py` | 변형 길이·SNR·결정성, AUC·지표 정의, 가짜 양자화 = int8 내보내기 |
 | `out/` | 집계 결과(JSON) |
 
 ## 자료와 권리
 
-- Zeroth-Korean(CC BY 4.0), FLEURS ko_kr(CC BY 4.0), 앱 문장 TTS(`apps/scorer/var/recordings`). 
+- Zeroth-Korean(CC BY 4.0), FLEURS ko_kr test·validation·train(CC BY 4.0, train은 세 번째 확인에만), 앱 문장 TTS(`apps/scorer/var/recordings`). 
 - AI Hub 자료(538·608), E2 360클립, KMSAV, OLKAVS는 쓰지 않는다.
 - 후보 모델 파일은 저장소에 넣지 않는다(지금 모델과 같이 `D:\work\models` 아래에 둔다).

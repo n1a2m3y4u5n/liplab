@@ -1,0 +1,137 @@
+{
+ "base": "fleurs-dev--base@lab-sub",
+ "cand": "fleurs-dev--dgop_robust_q@lab-sub",
+ "earlierClusters": 85,
+ "earlierItems": 432,
+ "itemsPerCluster": 5.082,
+ "power": 0.9,
+ "z": [
+  1.959964,
+  1.28155
+ ],
+ "normal": {
+  "G2a": {
+   "metric": "fail:clean",
+   "est": 0.0,
+   "se": 0.005539,
+   "margin": 0.01,
+   "bound": "hi",
+   "clustersNeeded": 275,
+   "itemsNeeded": 1398,
+   "clustersNeededIfWorse": {
+    "0.25": 488,
+    "0.5": 1097
+   }
+  },
+  "G2b": {
+   "metric": "nothigh:clean",
+   "est": -0.002315,
+   "se": 0.003934,
+   "margin": 0.02,
+   "bound": "hi",
+   "clustersNeeded": 28,
+   "itemsNeeded": 143,
+   "clustersNeededIfWorse": {
+    "0.25": 50,
+    "0.5": 112
+   }
+  },
+  "G3": {
+   "metric": "subAUC:clean",
+   "est": -0.000473,
+   "se": 0.00217,
+   "margin": -0.01,
+   "bound": "lo",
+   "clustersNeeded": 47,
+   "itemsNeeded": 239,
+   "clustersNeededIfWorse": {
+    "0.25": 83,
+    "0.5": 186
+   }
+  },
+  "G4": {
+   "metric": "subValue:clean",
+   "est": -0.002747,
+   "se": 0.001557,
+   "margin": 0.005,
+   "bound": "hi",
+   "clustersNeeded": 37,
+   "itemsNeeded": 189,
+   "clustersNeededIfWorse": {
+    "0.25": 65,
+    "0.5": 145
+   }
+  },
+  "G5a": {
+   "metric": "mmHigh:clean",
+   "est": 0.0,
+   "se": 0.0,
+   "margin": 0.005,
+   "bound": "hi",
+   "clustersNeeded": 0,
+   "itemsNeeded": 0,
+   "clustersNeededIfWorse": {
+    "0.25": 0,
+    "0.5": 0
+   }
+  },
+  "G5c": {
+   "metric": "mmAUC:clean",
+   "est": -6.3e-05,
+   "se": 0.002836,
+   "margin": -0.005,
+   "bound": "lo",
+   "clustersNeeded": 295,
+   "itemsNeeded": 1500,
+   "clustersNeededIfWorse": {
+    "0.25": 524,
+    "0.5": 1179
+   }
+  },
+  "G6": {
+   "metric": "subDrop:clean",
+   "est": -0.015503,
+   "se": 0.022599,
+   "margin": -0.5,
+   "bound": "lo",
+   "clustersNeeded": 2,
+   "itemsNeeded": 11,
+   "clustersNeededIfWorse": {
+    "0.25": 4,
+    "0.5": 8
+   }
+  }
+ },
+ "resampling": {
+  "320": {
+   "sims": 300,
+   "reps": 400,
+   "itemsExpected": 1626,
+   "power": {
+    "G2a": 0.91,
+    "G2b": 1.0,
+    "G3": 1.0,
+    "G4": 1.0,
+    "G5a": 1.0,
+    "G5c": 0.877,
+    "G6": 1.0
+   },
+   "allCleanGates": 0.877
+  },
+  "350": {
+   "sims": 300,
+   "reps": 400,
+   "itemsExpected": 1779,
+   "power": {
+    "G2a": 0.923,
+    "G2b": 1.0,
+    "G3": 1.0,
+    "G4": 1.0,
+    "G5a": 1.0,
+    "G5c": 0.91,
+    "G6": 1.0
+   },
+   "allCleanGates": 0.91
+  }
+ }
+}
