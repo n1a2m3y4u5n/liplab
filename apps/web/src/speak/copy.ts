@@ -52,3 +52,13 @@ export const LIMITED = '짧은 시간에 많이 보냈어요. 조금 쉬었다�
 export const NATIVE_PENDING = '앱에서는 참고 점수를 준비하고 있어요. 높낮이와 크기 그래프는 그대로 볼 수 있어요.';
 export const SCORING = '앱이 문장을 듣고 있어요';
 export const PRIVACY = '녹음은 점수를 낸 뒤 바로 지워요. 서버에도 기기에도 남기지 않아요.';
+
+/**
+ * 말하기 다섯 화면의 고지 한 줄(결과 바로 아래, 늘 보인다). 언어재활사 3차 채점: '발음을 평가하지 않아요'가 S1·S3·S4에서는
+ * 물음표 안에 숨어 있었다. 디자이너 3차 채점: 자물쇠 줄과 판정 고지가 두 층이었다 → 한 화면에 한 줄.
+ */
+export const NOT_A_VERDICT = '참고 점수예요. 발음을 평가하지 않아요.';
+/** S1~S4: 녹음이 기기 밖으로 나가지 않는다 */
+export const FOOT_LOCAL = `${NOT_A_VERDICT} 녹음은 남기지 않아요.`;
+/** S5: 참고 점수를 내려고 한 번 보낸다(자세한 말은 PRIVACY, '처음이라면 이렇게 해요' 안) */
+export const FOOT_SCORED = `${NOT_A_VERDICT} 녹음은 점수를 낸 뒤 바로 지워요.`;

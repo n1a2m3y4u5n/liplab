@@ -1,30 +1,35 @@
-import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
 import { m as motion, AnimatePresence } from 'motion/react';
 import { enter, useCalm } from '../../components/ui/useCalm';
-import { ArrowClockwise, Check, LockSimple, Microphone, MicrophoneSlash, CaretRight } from '@phosphor-icons/react';
-import { radioKeys, rovingTab } from '../../components/ui/radioKeys';
+import { ArrowClockwise, ArrowsHorizontal, Check, DeviceMobile, CaretRight, Microphone, User } from '@phosphor-icons/react';
 import { CaretLeft } from '../../components/icons/lite';
 import { SPEAK_UNITS, type SpeakUnit } from '../../data/curriculum';
 import { SENTENCE_UNIT } from '../../data/speakSentences';
 import { useMic, type MicState } from '../../components/practice/useMic';
 import { markOpened } from '../../state/opened';
+import { markSpeakPass } from '../../state/speakDone';
 import { MODELS, TARGET, endMovement, zoneOf, type Contour, type LevelZone } from '../../components/practice/Voice';
 import { SPEAK } from '../../learn/core';
+import { FOOT_LOCAL, PRIVACY } from '../../speak/copy';
+import { Blocked, Foot, Go, How, Listening, Pick, TryMark, goDisabled, goLabel, wrap } from '../../speak/parts';
+import ic from '../../speak/instrument.module.css';
 import css from './Speak.module.css';
 
 /**
- * 말하기 (결정 0020 단순하고 꽉 찬 화면). 단원 화면은 큰 민트 무대 하나가 주인공이다: 마이크를 켜기 전에도 오늘 화면과
+ * 말하기 (결정 0020 단순하고 꽉 찬 화면). 수업 화면은 큰 색 무대 하나가 주인공이다: 마이크를 켜기 전에도 오늘 화면과
  * 같은 '목표 띠 + 본보기 목소리 선'이 보이고, 켜면 그 자리에 내 목소리 선이 그려진다. 작게·알맞게·크게는 띠 옆 눈금.
  * S1은 크기만, S2는 높낮이만. dB·반음·음절/초 같은 단위는 화면에 내지 않고 결과 문장으로 말한다.
- * 녹음 안내는 맨 아래 한 줄, 자세한 기준은 '?' 안에. 꽉 찬 보라 단추는 마이크 켜기 하나.
+ * 다섯 수업의 무대 아래는 같은 구조다(speak/parts.tsx): 주 단추 | 결과 한 줄 → 고지 한 줄 → 이번 시도 →
+ * 처음이라면 이렇게 해요 → 다음 수업. 꽉 찬 보라 단추는 '〈무엇〉 말하기 시작' 하나.
  */
 
-// 목록의 단원 설명(단원 화면의 제목 아래 한 줄). data/curriculum.ts는 다른 곳 소유라 여기서 덮어쓴다(결정 0008 후속).
+// 목록의 수업 설명(수업 화면의 제목 아래 한 줄). data/curriculum.ts는 다른 곳 소유라 여기서 덮어쓴다(결정 0008 후속).
 const LEAD: Record<string, string> = {
   S1: '내 목소리가 작게, 알맞게, 크게 중 어디에 있는지 보며 말해요.',
   S2: '질문 ‘네?’는 끝을 올리고, 대답 ‘네.’는 끝을 내려요.',
-  S3: '박자에 맞춰 음절을 하나씩 또박또박 말해요.',
+  // '또박또박 하나씩'은 음절마다 끊는 버릇을 부추긴다(언어재활사 3차 채점) → 칸에 맞춰 이어 말하기
+  S3: '켜지는 칸에 맞춰 음절을 이어 말해요.',
   S4: 'ㅏ, ㅣ, ㅜ, ㅗ, ㅓ, ㅡ를 입 벌림과 혀 위치로 만들어요.',
   S5: '짧은 문장을 소리 내어 읽고, 높낮이와 크기 그래프를 봐요.',
 };
@@ -58,8 +63,12 @@ function judge(model: 'q' | 's', move: number | null) {
 /** the end of the word, in words (the semitone value stays inside) */
 const dirOf = (move: number | null) => (move === null ? null : move >= 1 ? '올라갔어요' : move <= -1 ? '내려갔어요' : '거의 평평했어요');
 
+/** 말소리로 셀 문턱: 기본은 Voice의 -50, S1은 잰 주변 소리보다 6 위(주변 소리가 '작게'로 세어지지 않게) */
+const QUIET_DB = -50;
+const zoneAt = (db: number | null, gate: number): LevelZone => (db === null || db < gate ? 'quiet' : zoneOf(db));
+
 /** Live voice instrument: loudness + pitch contour. Frames are read and dropped; nothing is recorded. */
-function useVoice(state: MicState, read: () => { db: number; hz: number | null; clarity: number } | null) {
+function useVoice(state: MicState, read: () => { db: number; hz: number | null; clarity: number } | null, gate = QUIET_DB) {
   const [db, setDb] = useState<number | null>(null);
   const [hist, setHist] = useState<number[]>([]);
   const [contour, setContour] = useState<Contour>([]);
@@ -110,57 +119,16 @@ function useVoice(state: MicState, read: () => { db: number; hz: number | null; 
       if (now - st.sample > 66) {
         st.sample = now;
         setHist((h) => [...h.slice(-(HIST - 1)), st.smooth]);
-        const z = zoneOf(st.smooth);
+        const z = zoneAt(st.smooth, gate);
         if (z !== 'quiet') setTally((v) => ({ ...v, voiced: v.voiced + 1, [z]: v[z] + 1 }));
       }
     };
     raf.current = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf.current);
-  }, [state, read]);
+  }, [state, read, gate]);
 
   const reset = useCallback(() => { setHist([]); setTally(NO_TALLY); setContour([]); setDone(null); }, []);
   return { db, hist, contour, inUtt, done, tally, reset };
-}
-
-/** 화면의 꽉 찬 단추 하나(마이크 켜기)와 마이크가 지금 하는 일 한 줄 */
-function MicBar({ state, start, stop }: { state: MicState; start: () => void; stop: () => void }) {
-  const live = state === 'live';
-  return (
-    <div className={css.micBar} data-state={state}>
-      {state !== 'unsupported' && (live ? (
-        <button type="button" className={css.lineBtn} onClick={stop}>
-          <MicrophoneSlash size={20} weight="bold" aria-hidden />마이크 끄기
-        </button>
-      ) : (
-        <button type="button" className={css.micBtn} onClick={start} disabled={state === 'asking'}>
-          <Microphone size={22} weight="fill" aria-hidden />
-          {state === 'denied' || state === 'error' ? '다시 시도' : '마이크 켜기'}
-        </button>
-      ))}
-      <span className={css.micText} role="status">
-        <span className={css.micDot} aria-hidden />
-        {state === 'idle' && '마이크가 꺼져 있어요'}
-        {state === 'asking' && '마이크를 써도 되는지 묻고 있어요'}
-        {live && '듣고 있어요'}
-        {state === 'denied' && '마이크를 쓸 수 없어요'}
-        {state === 'unsupported' && '이 브라우저는 마이크를 지원하지 않아요'}
-        {state === 'error' && '마이크를 찾지 못했어요'}
-      </span>
-    </div>
-  );
-}
-
-function Blocked({ state }: { state: MicState }) {
-  if (state === 'denied') {
-    return <p className={css.blocked}>주소창 왼쪽 자물쇠 모양을 눌러 <b>마이크 허용</b>으로 바꾼 뒤 다시 시도해 주세요. 말하기 연습을 건너뛰어도 듣기 연습은 그대로 할 수 있어요.</p>;
-  }
-  if (state === 'unsupported') {
-    return <p className={css.blocked}>지금 브라우저에서는 마이크를 쓸 수 없어요. 최신 크롬, 사파리, 엣지에서 열어 주세요.</p>;
-  }
-  if (state === 'error') {
-    return <p className={css.blocked}>연결된 마이크가 없거나 다른 앱이 쓰고 있어요. 이어폰 마이크를 꽂거나 다른 앱을 닫고 다시 시도해 주세요.</p>;
-  }
-  return null;
 }
 
 /** 결과 한 줄: 표시, 무엇이었는지, 다음에 할 것(같은 크기, 같은 줄) */
@@ -168,11 +136,11 @@ function ResultLine({ id, ok, head, next }: { id: string | number; ok: boolean; 
   const reduce = useCalm();
   return (
     <motion.p
-      key={id} className={css.result} data-ok={ok || undefined} /* 알림은 바깥 resultSlot(aria-live)이 맡는다: role="status"를 겹치면 두 번 읽혔다(접근성 채점 2026-12-09) */
+      key={id} className={ic.result} data-ok={ok || undefined} /* 알림은 바깥 say(aria-live)가 맡는다: role="status"를 겹치면 두 번 읽혔다(접근성 채점 2026-12-09) */
       initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
     >
-      <span className={css.resultIcon} aria-hidden>{ok ? <Check size={18} weight="bold" /> : <ArrowClockwise size={18} weight="bold" />}</span>
-      <span className={css.resultText}><b>{head}.</b> {next}</span>
+      <span className={ic.resultIcon} aria-hidden>{ok ? <Check size={18} weight="bold" /> : <ArrowClockwise size={18} weight="bold" />}</span>
+      <span className={ic.resultText}><b>{head}.</b><span>{next}</span></span>
     </motion.p>
   );
 }
@@ -189,12 +157,13 @@ function levelVerdict(t: Tally): { ok: boolean; head: string; next: string } | n
 
 /* ── S1 무대: 알맞은 크기 띠, 그 옆 눈금(크게·알맞게·작게), 본보기 선 또는 지난 6초의 내 목소리 선 ── */
 
-// 무대 안 세로 자리(위 0, 아래 1). 알맞은 띠는 0.3~0.66, 눈금 글자는 각 구역의 가운데
-const BAND: [number, number] = [0.3, 0.66];
+// 무대 안 세로 자리(위 0, 아래 1). 알맞은 띠는 판 높이의 45%(디자이너 3차 채점: 26%라 위아래가 빈 초록 면이었다),
+// 눈금 글자는 각 구역의 가운데
+const BAND: [number, number] = [0.27, 0.72];
 const LEVEL_TICKS: { zone: Exclude<LevelZone, 'quiet'>; label: string; at: number }[] = [
-  { zone: 'loud', label: '크게', at: 0.17 },
+  { zone: 'loud', label: '크게', at: 0.15 },
   { zone: 'good', label: '알맞게', at: (BAND[0] + BAND[1]) / 2 },
-  { zone: 'soft', label: '작게', at: 0.79 },
+  { zone: 'soft', label: '작게', at: 0.84 },
 ];
 function lerp(v: number, a: number, b: number, ya: number, yb: number) {
   const c = Math.max(Math.min(a, b), Math.min(Math.max(a, b), v));
@@ -204,18 +173,18 @@ function lerp(v: number, a: number, b: number, ya: number, yb: number) {
 function levelY(db: number): number {
   if (db >= TARGET[1]) return lerp(db, TARGET[1], 0, BAND[0], 0.05);
   if (db >= TARGET[0]) return lerp(db, TARGET[0], TARGET[1], BAND[1], BAND[0]);
-  if (db >= -50) return lerp(db, -50, TARGET[0], 0.92, BAND[1]);
-  return lerp(db, -60, -50, 0.98, 0.92);
+  if (db >= -50) return lerp(db, -50, TARGET[0], 0.94, BAND[1]);
+  return lerp(db, -60, -50, 0.98, 0.94);
 }
-// 오늘 화면 본보기(SpeakLive)와 같은 모양을 이 무대의 띠(0.3~0.66) 안에만 둔다(전문가 채점: 띠 밖 '작게'에서 시작해 목표와 어긋나 보였다)
-const MODEL_LINE = 'M1 58 C12 55 18 45 29 43 S47 54 57 43 S77 35 97 40';
+// 오늘 화면 본보기(SpeakLive)와 같은 모양을 이 무대의 띠(0.27~0.72) 안에만 둔다(전문가 채점: 띠 밖 '작게'에서 시작해 목표와 어긋나 보였다)
+const MODEL_LINE = 'M1 62 C12 58 18 45 29 42 S47 56 57 42 S77 33 97 39';
 /** 읽을 말: 무엇을 말할지 화면에 둔다(전문가 채점 2026-12-09: '보며 말해요'인데 말할 문장이 없었다). 평소 대화에서 쓰는 짧은 말 */
 const SAY_LINES = ['오늘 날씨가 참 좋네요', '안녕하세요, 처음 뵙겠습니다', '여기서 내리면 되나요?', '물 한 잔 주시겠어요?'];
 
-function LevelStage({ live, db, hist }: { live: boolean; db: number | null; hist: number[] }) {
+function LevelStage({ live, db, hist, gate, measuring }: { live: boolean; db: number | null; hist: number[]; gate: number; measuring: number }) {
   const calm = useCalm();
   const [k, setK] = useState(0);
-  const zone = zoneOf(db);
+  const zone = zoneAt(db, gate);
   const n = hist.length;
   const step = 97 / (HIST - 1);
   const mine = n > 1 ? hist.map((v, i) => `${i ? 'L' : 'M'}${(97 - (n - 1 - i) * step).toFixed(2)} ${(levelY(v) * 100).toFixed(2)}`).join('') : '';
@@ -229,12 +198,13 @@ function LevelStage({ live, db, hist }: { live: boolean; db: number | null; hist
           <p className={css.sayLine}><span className="visually-hidden">읽을 말: </span>“{SAY_LINES[k]}”</p>
           <button type="button" className={css.sayNext} onClick={() => setK((x) => (x + 1) % SAY_LINES.length)}>다른 말</button>
         </div>
-        {live ? <span className={css.now} data-zone={zone}>{ZONE_TEXT[zone]}</span> : <span className={css.stageNote}>이 띠 안을 지나게 읽어요</span>}
+        {live ? <span className={css.now} data-zone={zone}>{ZONE_TEXT[zone]}</span>
+          : <span className={css.stageNote}>{measuring ? '3초만 조용히 기다려요' : '이 띠 안을 지나게 읽어요'}</span>}
       </div>
       <div
         className={css.scale} role="meter" aria-label="목소리 크기" aria-valuemin={0} aria-valuemax={2}
         aria-valuenow={zone === 'soft' ? 0 : zone === 'good' ? 1 : zone === 'loud' ? 2 : 0}
-        aria-valuetext={!live ? '마이크가 꺼져 있어요' : zone === 'quiet' ? '말소리가 들리지 않아요' : `지금 ${LEVEL_TICKS.find((c) => c.zone === zone)!.label}`}
+        aria-valuetext={measuring ? '주변 소리를 재고 있어요' : !live ? '마이크가 꺼져 있어요' : zone === 'quiet' ? '말소리가 들리지 않아요' : `지금 ${LEVEL_TICKS.find((c) => c.zone === zone)!.label}`}
       >
         {LEVEL_TICKS.map((c) => (
           <span key={c.zone} className={css.tick} data-zone={c.zone} data-on={(live && zone === c.zone) || undefined} style={{ top: `${c.at * 100}%` }}>{c.label}</span>
@@ -251,38 +221,109 @@ function LevelStage({ live, db, hist }: { live: boolean; db: number | null; hist
         {live && (
           <span className={css.axis}><span>6초 전</span><span>지금</span></span>
         )}
+        {/* 바닥 재기: 마이크를 켜면 3초 동안 주변 소리를 잰다(언어재활사 3차 채점) */}
+        {measuring > 0 && (
+          <div className={css.cal}><b>{measuring}</b><span>주변 소리를 재고 있어요</span></div>
+        )}
       </div>
     </div>
   );
 }
 
-/** S1 목소리 크기: 무대 하나, 그 아래 마이크와 결과 한 줄 */
+/** 마이크 거리 그림: 사람 ⟷ 기기, '한 뼘(약 30cm)'(언어재활사 3차 채점: 켜기 전에 거리를 보인다) */
+function Reach() {
+  const phone = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+  return (
+    <p className={css.reach}>
+      <span className={css.reachArt} aria-hidden>
+        <User size={26} weight="bold" />
+        <ArrowsHorizontal size={26} weight="bold" />
+        {phone ? <DeviceMobile size={26} weight="bold" /> : <Microphone size={26} weight="bold" />}
+      </span>
+      <span><span className="visually-hidden">{phone ? '휴대폰을 ' : '마이크를 '}</span>입에서 <b>한 뼘(약 30cm)</b> 떼요</span>
+    </p>
+  );
+}
+
+const CAL_MS = 3000;
+/** 잰 주변 소리가 이보다 크면 말소리와 잘 갈리지 않는다(알맞은 크기의 아래 끝보다 10 낮은 곳) */
+const NOISY_DB = TARGET[0] - 10;
+
+/** S1 목소리 크기: 무대 하나, 그 아래 주 단추와 결과 한 줄. 처음 켤 때 3초 동안 주변 소리를 재서 바닥을 맞춘다 */
 function LevelInstrument() {
   const mic = useMic();
-  const v = useVoice(mic.state, mic.read);
-  const live = mic.state === 'live';
+  const [cal, setCal] = useState<{ phase: 'none' | 'measuring' | 'done'; floor: number | null; left: number }>({ phase: 'none', floor: null, left: 0 });
+  const raf = useRef(0);
+  const measuring = cal.phase === 'measuring';
+  const gate = cal.floor === null ? QUIET_DB : Math.max(QUIET_DB, cal.floor + 6);
+  const v = useVoice(measuring ? 'idle' : mic.state, mic.read, gate);
+  const live = mic.state === 'live' && !measuring;
   const verdict = levelVerdict(v.tally);
+  const noisy = cal.floor !== null && cal.floor > NOISY_DB;
+  const { reset } = v;
+
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
+  // 학습 탭 진도(state/speakDone): 대부분 알맞은 크기로 말한 날만 센다
+  useEffect(() => { if (verdict?.ok) markSpeakPass('S1'); }, [verdict?.ok]);
+
+  const begin = useCallback(async () => {
+    reset();
+    if (!(await mic.start())) return;
+    if (cal.phase === 'done') return; // 이 화면에서는 한 번만 잰다
+    const t0 = performance.now();
+    const xs: number[] = [];
+    let shown = 0;
+    setCal({ phase: 'measuring', floor: null, left: 3 });
+    const tick = (now: number) => {
+      const f = mic.read();
+      if (f) xs.push(f.db);
+      const el = now - t0;
+      if (el < CAL_MS) {
+        const left = Math.ceil((CAL_MS - el) / 1000);
+        if (left !== shown) { shown = left; setCal((c) => ({ ...c, left })); }
+        raf.current = requestAnimationFrame(tick);
+        return;
+      }
+      const sorted = xs.sort((a, b) => a - b);
+      setCal({ phase: 'done', floor: sorted.length ? sorted[Math.floor(sorted.length / 2)]! : null, left: 0 });
+    };
+    raf.current = requestAnimationFrame(tick);
+  }, [cal.phase, mic, reset]);
+
+  const end = useCallback(() => {
+    cancelAnimationFrame(raf.current);
+    setCal((c) => (c.phase === 'measuring' ? { phase: 'none', floor: null, left: 0 } : c));
+    mic.stop();
+  }, [mic]);
+
+  const on = mic.state === 'live';
   return (
-    <div className={css.body}>
-      <LevelStage live={live} db={live ? v.db : null} hist={live ? v.hist : []} />
-      <div className={css.act}>
-        <MicBar state={mic.state} start={mic.start} stop={mic.stop} />
-        <div className={css.resultSlot} aria-live="polite">
-          <AnimatePresence mode="wait">
-            {verdict ? <ResultLine id={verdict.head} {...verdict} /> : (
-              <motion.p key="hint" className={css.hint} initial={false}>
-                {live ? '위의 말을 평소처럼 두세 번 읽어 보세요. 말한 크기를 여기에 정리해 드려요.' : '마이크를 켜고 위의 말을 읽으면 무대에 내 목소리 선이 그려져요.'}
-              </motion.p>
-            )}
+    <div className={ic.body}>
+      <LevelStage live={live} db={live ? v.db : null} hist={live ? v.hist : []} gate={gate} measuring={measuring ? cal.left : 0} />
+      <div className={ic.act}>
+        <div className={ic.btns}>
+          {on ? <Listening onClick={end} /> : (
+            <Go again={!!verdict} onClick={() => void begin()} disabled={goDisabled(mic.state)}
+              label={goLabel(mic.state, verdict ? '한 번 더' : '문장 말하기 시작')} />
+          )}
+        </div>
+        <div className={ic.say} aria-live="polite">
+          <AnimatePresence mode="wait" initial={false}>
+            {verdict ? <ResultLine key={verdict.head} id={verdict.head} {...verdict} />
+              : measuring ? <motion.p key="cal" className={ic.hint} initial={false}>3초 동안 조용히 기다려요. 주변 소리에 맞춰요.</motion.p>
+              : live && noisy ? <ResultLine key="noisy" id="noisy" ok={false} head="주변 소리가 커요" next="조용한 곳에서 해 주세요." />
+              : live ? <motion.p key="go" className={ic.hint} initial={false}>위의 말을 평소처럼 두세 번 읽어요.</motion.p>
+              : <motion.div key="reach" initial={false}><Reach /></motion.div>}
           </AnimatePresence>
-          {verdict && (
-            <button type="button" className={css.textBtn} onClick={v.reset}>
-              <ArrowClockwise size={18} weight="bold" aria-hidden />처음부터 다시 보기
+          {verdict && on && (
+            <button type="button" className={ic.textBtn} onClick={reset}>
+              <ArrowClockwise size={18} weight="bold" aria-hidden />한 번 더
             </button>
           )}
         </div>
       </div>
       <Blocked state={mic.state} />
+      <Foot line={FOOT_LOCAL} />
     </div>
   );
 }
@@ -330,13 +371,8 @@ function PitchStage({ model, setModel, mine, live }: { model: 'q' | 's'; setMode
     <div className={css.stage} data-kind="pitch">
       <div className={css.stageTop}>
         <h2 id="pitch-h" className={css.stageName}>본보기와 내 높낮이</h2>
-        <div className={css.seg} role="radiogroup" aria-label="본보기" onKeyDown={radioKeys}>
-          {(['q', 's'] as const).map((k, i) => (
-            <button key={k} type="button" role="radio" aria-checked={model === k} tabIndex={rovingTab(model === k, i, true)} onClick={() => setModel(k)}>
-              {MODELS[k].word} <span className={css.segSub}>{MODELS[k].label}</span>
-            </button>
-          ))}
-        </div>
+        <Pick label="본보기" value={model} onChange={setModel}
+          options={(['q', 's'] as const).map((k) => ({ value: k, label: wrap(`${MODELS[k].word} ${MODELS[k].label}`) }))} />
       </div>
       <div className={css.scale} aria-hidden>
         <span className={css.tick} style={{ top: '4%' }}>높게</span>
@@ -393,8 +429,11 @@ function PitchInstrument() {
       : { ok: false, head: `끝이 ${dir}`, next: `한 번 더, 끝을 조금 더 ${want} 보세요.` };
   };
 
+  // 학습 탭 진도(state/speakDone): 본보기와 같은 방향으로 끝을 낸 날만 센다
+  useEffect(() => { if (attempts[0]?.ok) markSpeakPass('S2'); }, [attempts]);
+
   return (
-    <div className={css.body}>
+    <div className={ic.body}>
       <section aria-labelledby="pitch-h">
         <PitchStage model={model} setModel={setModel} mine={shown} live={v.inUtt} />
         <p className={css.legend} aria-hidden>
@@ -403,29 +442,34 @@ function PitchInstrument() {
           <span><i data-k="ghost" />{MODELS[model === 'q' ? 's' : 'q'].word}</span>
         </p>
       </section>
-      <div className={css.act}>
-        <MicBar state={mic.state} start={mic.start} stop={mic.stop} />
-        <div className={css.resultSlot} aria-live="polite">
-          <AnimatePresence mode="wait">
+      <div className={ic.act}>
+        <div className={ic.btns}>
+          {live ? <Listening onClick={mic.stop} /> : (
+            <Go again={attempts.length > 0} onClick={() => void mic.start()} disabled={goDisabled(mic.state)}
+              label={goLabel(mic.state, attempts.length ? '한 번 더' : `‘${MODELS[model].word}’ 말하기 시작`)} />
+          )}
+        </div>
+        <div className={ic.say} aria-live="polite">
+          <AnimatePresence mode="wait" initial={false}>
             {last && !v.inUtt ? <ResultLine id={last.id} {...verdict(last)} /> : (
-              <motion.p key="hint" className={css.hint} initial={false}>
-                {v.inUtt ? '선을 그리고 있어요…' : live ? `“${MODELS[model].word}” 하고 한 번 말해 보세요. 말이 끝나면 바로 그려져요.` : '마이크를 켜면 내 높낮이가 본보기 위에 그려져요.'}
+              <motion.p key="hint" className={ic.hint} initial={false}>
+                {v.inUtt ? '선을 그리고 있어요…' : live ? `“${MODELS[model].word}” 하고 한 번 말해요. 끝나면 바로 그려져요.` : '고른 말을 한 번 말하면 내 선이 그려져요.'}
               </motion.p>
             )}
           </AnimatePresence>
         </div>
       </div>
       <Blocked state={mic.state} />
+      <Foot line={FOOT_LOCAL} />
       {attempts.length > 0 && (
-        <section className={css.tries} aria-labelledby="tries-h">
-          <div className={css.triesHead}>
+        <section className={ic.tries} aria-labelledby="tries-h">
+          <div className={ic.triesHead}>
             <h2 id="tries-h">이번 시도</h2>
-            <span>화면을 나가면 지워져요</span>
           </div>
           <ol>
             {attempts.map((a) => (
               <li key={a.id} data-ok={a.ok || undefined}>
-                <span className={css.tryMark} aria-label={a.ok ? '본보기와 같은 방향' : '다시 해 보기'}>{a.ok ? <Check size={14} weight="bold" /> : <ArrowClockwise size={14} weight="bold" />}</span>
+                <TryMark ok={a.ok} okText="본보기와 같은 방향" />
                 <b>{MODELS[a.model].word}</b>
                 <span>{dirOf(a.move) ?? '알아보지 못했어요'}</span>
               </li>
@@ -465,7 +509,7 @@ function FeedbackGlyph({ id }: { id: string }) {
 
 const MIRROR = { id: 'mirror', title: '입모양 거울', what: '카메라로 내 입을 보며 따라 해요', ready: true };
 
-/** 한 묶음의 단원 타일: 그 단원이 보여 주는 그림을 민트 면에 크게, 이름은 한 줄 */
+/** 한 묶음의 수업 타일: 그 수업이 보여 주는 그림을 민트 면에 크게, 이름은 한 줄 */
 function UnitTiles({ ids, label }: { ids: string[]; label: string }) {
   const units = ids.map((id) => (id === 'mirror' ? MIRROR : UNITS.find((s) => s.id === id))).filter((s): s is NonNullable<typeof s> => !!s);
   return (
@@ -506,34 +550,48 @@ function Head({ back, title, lead }: { back: { to: string; label: string }; titl
   );
 }
 
-/** 맨 아래 한 줄: 녹음 안내(반드시 남김), 자세한 기준은 '?'를 눌러야 보인다 */
-function Foot({ line, more }: { line: string; more?: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const id = useId();
-  return (
-    <div className={css.foot}>
-      <p className={css.footLine}>
-        <LockSimple size={18} weight="bold" aria-hidden />
-        <span>{line}</span>
-        {more && (
-          <button type="button" className={css.ask} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
-            <span aria-hidden>?</span>
-            <span className="visually-hidden">자세히 보기</span>
-          </button>
-        )}
-      </p>
-      {more && <p id={id} className={css.footMore} hidden={!open}>{more}</p>}
-    </div>
-  );
-}
-
-const SAFE = '녹음은 저장하지 않고 이 기기 밖으로 보내지 않아요.';
-const MORE: Record<string, string> = {
-  S1: '크기는 이 기기 마이크를 기준으로 재서 기기마다 조금 달라요. 발음을 평가하지 않아요.',
-  S2: '말의 첫 부분을 기준으로 끝이 오르는지 내리는지만 봐요. 발음을 평가하지 않아요.',
-  S3: '소리 크기가 높아지는 곳을 음절로 세요. 빠르게 이어진 두 음절은 하나로 잡힐 수 있어요.',
-  S4: '모음의 자리는 사람마다 달라요. 범위는 표준어 성인 화자 연구의 평균을 반올림한 대략값이라, 범위 밖이어도 잘 알아듣는 발음일 수 있어요. 어린이 목소리는 범위보다 높게 나와요.',
+/**
+ * 처음이라면 이렇게 해요(다섯 수업 모두, 같은 자리). 예전에 '?' 안에 숨어 있던 기준 설명도 마지막 줄로 옮겼다.
+ * 판정이 아니라는 고지와 녹음 안내는 결과 바로 아래 고지 한 줄(Foot)이 늘 말한다.
+ */
+const HOW: Record<string, ReactNode[]> = {
+  S1: [
+    <>휴대폰이나 마이크를 입에서 <b>한 뼘(약 30cm)</b> 떼요.</>,
+    <>단추를 누르면 <b>3초 동안</b> 주변 소리를 재요. 그동안 조용히 기다려요.</>,
+    '위의 말을 평소처럼 두세 번 읽어요. 내 목소리 선이 띠 안을 지나면 알맞은 크기예요.',
+    '크기는 이 기기 마이크로 재서 기기마다 조금 달라요. 주변이 시끄러우면 조용한 곳에서 해 주세요.',
+  ],
+  S2: [
+    <>본보기에서 <b>네? 질문</b>이나 <b>네. 대답</b>을 골라요.</>,
+    '단추를 누르고 고른 말을 한 번 말해요. 말이 끝나면 내 선이 본보기 위에 그려져요.',
+    '질문은 끝을 올리고, 대답은 끝을 내려요. 내 선의 끝이 띠를 따라가면 돼요.',
+    '말의 첫 부분을 기준으로 끝이 오르는지 내리는지만 봐요.',
+  ],
+  S3: [
+    <>문장을 고르고, 처음에는 <b>천천히 고르게</b>로 해요.</>,
+    '숫자 3, 2, 1 뒤에 칸이 하나씩 켜질 때 그 음절을 말해요.',
+    '옅은 보라 막대가 본보기 박자, 진한 보라 막대가 내 음절이에요.',
+    <>익숙해지면 <b>자연 리듬</b>으로 바꿔요. 낱말 끝 음절을 조금 길게, 끊지 않고 이어 말해요.</>,
+    '소리 크기가 높아지는 곳을 음절로 세요. 빠르게 이어진 두 음절은 하나로 잡힐 수 있어요.',
+  ],
+  S4: [
+    '위에서 모음을 골라요. 단추 옆 한 줄이 입 모양 요령이에요.',
+    <>단추를 누르고 그 모음을 <b>2초 동안</b> 길게 이어서 내요.</>,
+    '작은 점들이 소리 나는 동안의 자리, 큰 보라 점 ‘나’가 이번 소리예요. 점선 범위 쪽으로 가 보세요.',
+    '지도에서 아래로 갈수록 입을 더 벌린 소리, 오른쪽으로 갈수록 혀가 뒤로 간 소리예요.',
+    '모음의 자리는 사람마다 달라요. 범위는 표준어 성인 화자 연구의 평균을 반올림한 대략값이라, 범위 밖이어도 잘 알아듣는 발음일 수 있어요. 어린이 목소리는 범위보다 높게 나와요.',
+  ],
+  S5: [
+    '위에서 묶음을 고르고, 문장을 넘겨 가며 읽어요.',
+    '단추를 누르고 문장을 끝까지 읽어요. 말이 끝나면 저절로 멈춰요.',
+    '선은 내 높낮이, 막대는 내 크기예요. 막대가 띠 안에 들면 알맞은 크기예요.',
+    '참고 점수는 앱이 문장을 알아들은 만큼 칸이 차요. 사람은 앱보다 더 잘 알아들을 수 있어요.',
+    PRIVACY,
+  ],
 };
+
+/** 학습 탭 말하기 단계와 같은 순서(S1, S2, S3, S4, 입모양 거울, S5). '다음 수업'은 이 순서의 다음 줄이다 */
+const ORDER = SPEAK.flatMap((g) => g.units.map(([id, title, , to]) => ({ id, title, to })));
 
 export function Speak() {
   const { unit } = useParams();
@@ -552,22 +610,19 @@ export function Speak() {
             {/* 학습 탭 말하기의 단계와 같은 묶음(결정 0018) */}
             {SPEAK.map((g, i) => (
               <section key={g.title} className={css.group} aria-labelledby={`speak-g${i}`}>
-                <div className={css.groupHead}>
-                  <h2 id={`speak-g${i}`}>{i + 1}단계 {g.title}</h2>
-                  <span>{g.what}</span>
-                </div>
-                <UnitTiles ids={g.units.map((x) => x[0])} label={`${g.title} 단원`} />
+                <h2 id={`speak-g${i}`} className={css.groupHead}>{i + 1}단계 {g.title}</h2>
+                <UnitTiles ids={g.units.map((x) => x[0])} label={`${g.title} 수업`} />
               </section>
             ))}
           </motion.div>
-          <Foot line="녹음과 영상은 이 기기 안에서만 쓰고 저장하지 않아요." more="목소리와 입모양을 눈으로 보며 연습하는 화면이에요. 발음이나 청력을 판정하지 않아요." />
+          <div className={css.listFoot}><Foot line="발음을 평가하지 않아요. 녹음과 영상은 저장하지 않아요." /></div>
         </div>
       </div>
     );
   }
 
-  const ready = UNITS.filter((s) => s.ready);
-  const next = ready.length > 1 ? ready[(ready.indexOf(u) + 1) % ready.length] : null;
+  // 다음 수업: 학습 탭과 같은 순서의 다음 줄(예전에는 S5 다음이 첫 수업으로 돌아갔다, UX 연구자 3차 채점)
+  const next = ORDER[ORDER.findIndex((o) => o.id === u.id) + 1] ?? null;
   const built = u.id === SENTENCE_UNIT.id || u.id === 'S3' || u.id === 'S4';
   return (
     <div className={css.page}>
@@ -582,14 +637,19 @@ export function Speak() {
             </div>
           ) : u.id === 'S2' ? <PitchInstrument key={u.id} /> : <LevelInstrument key={u.id} />}
         </motion.div>
-        {MORE[u.id] && <Foot line={SAFE} more={MORE[u.id]} />}
-        {next && (
-          <nav className={css.pager} aria-label="다른 단원">
-            <Link to={`/practice/speak/${next.id}`} viewTransition>
-              다음 단원 <b>{next.title}</b><CaretRight size={18} weight="bold" aria-hidden />
+        {HOW[u.id] && <div className={css.how}><How steps={HOW[u.id]!} /></div>}
+        <nav className={css.pager} aria-label="다음 수업">
+          {next ? (
+            <Link to={next.to} viewTransition>
+              다음 수업 <b>{next.title}</b><CaretRight size={18} weight="bold" aria-hidden />
             </Link>
-          </nav>
-        )}
+          ) : (
+            // 마지막 수업: 처음으로 돌아가지 않고 단계 목록으로
+            <Link to="/practice?track=speak" viewTransition>
+              <b>말하기 단계 보기</b><CaretRight size={18} weight="bold" aria-hidden />
+            </Link>
+          )}
+        </nav>
       </div>
     </div>
   );

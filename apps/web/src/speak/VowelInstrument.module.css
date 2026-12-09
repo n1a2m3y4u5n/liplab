@@ -1,17 +1,21 @@
 /* S4 모음 지도(결정 0020): 살구색 무대를 지도가 채운다. 고른 모음의 범위는 흰 면에 보라 점선(S1 목표 띠와 같은 모양),
-   다른 모음은 옅은 흰 면. 내 소리는 보라 점. 숫자 눈금 없이 축은 말(15px 이상, ink-2 이상)로 읽는다. */
+   다른 모음은 옅은 흰 면 + 회보라 테두리(무대와 3:1 가까이). 내 소리는 보라 점. 숫자 눈금 없이 축은 말로 읽는다. */
 
-/* 모음 여섯 칸: 무대 위쪽 줄, 휴대폰은 한 줄을 같은 폭으로 */
-.vowels { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
-@media (max-width: 599px) { .vowels { width: 100%; } }
-@media (min-width: 600px) { .vowels { grid-template-columns: repeat(6, 64px); } }
-/* 공통 .seg 단추보다 한 단계 구체적으로: 글자 하나를 크게 */
-.vowels .vowel { min-height: 52px; padding: 0; font-size: 1.5rem; line-height: 1; }
-@media (min-width: 1024px) { .vowels .vowel { min-height: 56px; font-size: 1.625rem; } }
+/* 모음 여섯 칸(공용 Segmented 큰 칸): 휴대폰은 한 줄 가득, PC는 칸 64px 안팎 */
+.vowels { flex: 1 1 100%; }
+.vowels > fieldset { width: 100%; }
+@media (min-width: 600px) { .vowels { flex: 0 1 400px; } }
+/* 칸 안 글자 하나를 크게 */
+.vowel { font-size: 1.5rem; font-weight: var(--fw-heavy); line-height: 1; }
+@media (min-width: 1024px) { .vowel { font-size: 1.625rem; } }
+/* 기준 목소리: 이름 한 줄 + 고르기. 휴대폰은 한 줄 가득 */
+.setPick { flex: 1 1 100%; }
+.setPick > fieldset { flex: 1 1 auto; }
+@media (min-width: 600px) { .setPick { flex: 0 1 auto; } }
 
 .map { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; min-width: 0; }
-.grid { stroke: rgb(255 255 255 / 0.85); stroke-width: 1.5; }
-.region ellipse { fill: rgb(255 255 255 / 0.5); }
+.grid { stroke: color-mix(in srgb, var(--line-field) 45%, transparent); stroke-width: 1.5; }
+.region ellipse { fill: rgb(255 255 255 / 0.6); stroke: var(--line-field); stroke-width: 1.5; }
 .region text { font-weight: var(--fw-heavy); fill: var(--ink-2); font-family: var(--font-sans, inherit); }
 .region[data-on] ellipse { fill: var(--surface); stroke: var(--action); stroke-width: 2.5; stroke-dasharray: 7 6; }
 .region[data-on] text { fill: var(--action-ink); }
@@ -31,4 +35,3 @@
 }
 @media (min-width: 1024px) { .axis, .axisRow { font-size: 1rem; } }
 
-.setLine { color: var(--ink-2); }

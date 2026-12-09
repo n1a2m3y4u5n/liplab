@@ -35,10 +35,10 @@ test('S3: count-in, lit beats, and the syllables found in the take', async ({ pa
   await page.goto('/practice/speak/S3');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/길이와 박자/);
   await expect(page.getByRole('radio', { name: /안녕하세요/ })).toHaveAttribute('aria-checked', 'true');
-  await page.getByRole('button', { name: '시작하기' }).click();
+  await page.getByRole('button', { name: '박자 맞춰 말하기 시작' }).click();
   await expect(page.getByText(/준비/)).toBeVisible();
   await expect(page.getByRole('button', { name: '한 번 더' })).toBeVisible({ timeout: 10_000 });
-  await expect(page.getByText('박자가 고르게 맞았어요.')).toBeVisible();
+  await expect(page.getByText('본보기 박자와 비슷해요.')).toBeVisible();
   await expect(page.locator('dd').filter({ hasText: '/5' })).toHaveText('5/5');
   // the pace is said in words, never as a rate (결정 0017)
   await expect(page.locator('dd').filter({ hasText: /^(알맞은 빠르기예요|조금 느려요|조금 빨라요)$/ })).toBeVisible();

@@ -1,17 +1,27 @@
 /**
  * S3 길이와 박자: the target rhythm of a phrase, the syllable beats found in a take, and how the two compare.
  *
- * Korean is close to syllable-timed, so the practice target is one beat per syllable at a steady tempo, with a half
- * beat of pause between words (띄어 읽기). A take is the microphone's level (dB) over time; each syllable's vowel is
+ * 두 계단(언어재활사 3차 채점): 첫 계단 '천천히 고르게'는 음절마다 한 박, 낱말 사이 반 박 쉼. 이것만 목표로 두면
+ * 청각장애 화자에게 흔한 '음절마다 끊고 모든 음절을 같은 길이로' 버릇을 굳힐 수 있어서, 둘째 계단 '자연 리듬'은
+ * 낱말 끝 음절을 조금 길게(1.3박), 문장 끝 음절을 더 길게(1.6박) 두고 낱말 사이를 따로 쉬지 않는다(끝 늘이기).
+ * 기계 생성 본보기의 실제 음절 길이는 이 문장들에 아직 없어서(배포 음원 목록이 비어 있다) 이 규칙으로 그린다.
+ * A take is the microphone's level (dB) over time; each syllable's vowel is
  * a local energy peak ("nucleus"). Peaks closer than a short syllable, or without a real dip between them, are one
  * syllable. This is a reference display, not a judgement of speech: two quick syllables can merge, and the screen
  * says so instead of guessing.
  */
 
-export const TEMPI = { slow: { sps: 2.5, label: '천천히' }, normal: { sps: 3.5, label: '보통' } } as const;
+export const TEMPI = {
+  slow: { sps: 2.5, label: '천천히 고르게' },
+  normal: { sps: 3.5, label: '보통' },
+  natural: { sps: 3.5, label: '자연 리듬' },
+} as const;
 export type Tempo = keyof typeof TEMPI;
+/** 화면에서 고르는 두 계단(보통 빠르기 고른 박자는 시험과 예전 기록에만 남는다) */
+export const STEPS: Tempo[] = ['slow', 'natural'];
 
-export type Beat = { syl: string; word: number; t: number }; // t: ms from the first syllable
+/** t: 첫 음절부터 이 음절이 시작하는 때(ms), d: 이 음절의 길이(ms, 칸의 너비) */
+export type Beat = { syl: string; word: number; t: number; d: number };
 export type Frame = { t: number; db: number };
 
 const HANGUL = /[가-힣]/;
@@ -27,13 +37,27 @@ export function syllables(text: string): { syl: string; word: number }[] {
 
 export const beatMs = (tempo: Tempo) => 1000 / TEMPI[tempo].sps;
 
-/** One beat per syllable, plus `pause` beats before each new word. */
+/** 자연 리듬의 끝 늘이기: 낱말 끝 음절, 문장 끝 음절 */
+export const WORD_END = 1.3;
+export const PHRASE_END = 1.6;
+
+/** One beat per syllable, plus `pause` beats before each new word. 'natural': word-final lengthening, no extra pause. */
 export function targetBeats(text: string, tempo: Tempo, pause = 0.5): Beat[] {
   const b = beatMs(tempo);
+  const all = syllables(text);
   let at = 0;
-  return syllables(text).map((s, i, all) => {
+  if (tempo === 'natural') {
+    return all.map((s, i) => {
+      const last = i === all.length - 1;
+      const d = b * (last ? PHRASE_END : all[i + 1]!.word !== s.word ? WORD_END : 1);
+      const beat = { ...s, t: Math.round(at), d: Math.round(d) };
+      at += d;
+      return beat;
+    });
+  }
+  return all.map((s, i) => {
     if (i > 0) at += b + (s.word !== all[i - 1]!.word ? pause * b : 0);
-    return { ...s, t: Math.round(at) };
+    return { ...s, t: Math.round(at), d: Math.round(b) };
   });
 }
 
@@ -131,15 +155,16 @@ export function verdictText(v: Verdict, target: Beat[]): { head: string; sub: st
       return { head: '말소리를 찾지 못했어요.', sub: '입에서 한 뼘쯤 떨어져 평소 크기로 말해 주세요.' };
     case 'count':
       return v.found < v.expected
-        ? { head: `${v.expected}음절 중 ${v.found}개를 찾았어요.`, sub: '빠르게 이어진 소리는 하나로 잡힐 수 있어요. 눈금이 켜질 때마다 한 음절씩 말해 보세요.' }
+        ? { head: `${v.expected}음절 중 ${v.found}개를 찾았어요.`, sub: '빠르게 이어진 소리는 하나로 잡힐 수 있어요. 칸이 켜질 때 맞춰 말해 보세요.' }
         : { head: `${v.expected}음절보다 많이 잡혔어요.`, sub: '주변 소리나 숨소리가 섞였을 수 있어요. 조용한 곳에서 한 번 더 해 볼까요?' };
     case 'slow':
-      return { head: '박자는 고르지만 조금 느렸어요.', sub: '눈금이 켜지는 빠르기에 맞춰 말해 보세요.' };
+      return { head: '박자 모양은 비슷하지만 조금 느렸어요.', sub: '칸이 켜지는 빠르기에 맞춰 말해 보세요.' };
     case 'fast':
-      return { head: '조금 빨랐어요.', sub: '눈금이 하나씩 켜질 때를 기다렸다가 말해 보세요.' };
+      return { head: '조금 빨랐어요.', sub: '칸이 켜질 때를 기다렸다가 말해 보세요.' };
     case 'uneven':
-      return { head: `‘${target[v.at]?.syl ?? ''}’에서 박자가 ${v.late ? '늦어졌어요' : '빨라졌어요'}.`, sub: '그 음절 앞에서 눈금을 한 번 더 보고 말해 보세요.' };
+      return { head: `‘${target[v.at]?.syl ?? ''}’에서 박자가 ${v.late ? '늦어졌어요' : '빨라졌어요'}.`, sub: '그 음절 앞에서 칸을 한 번 더 보고 말해 보세요.' };
     case 'even':
-      return { head: '박자가 고르게 맞았어요.', sub: '빠르기를 바꾸거나 다른 문장으로 해 봐요.' };
+      // 성공 문구는 '고르게'가 아니라 본보기와 견준 말로(언어재활사 3차 채점). 다음 할 일은 단추 이름이 말한다
+      return { head: '본보기 박자와 비슷해요.', sub: '' };
   }
 }

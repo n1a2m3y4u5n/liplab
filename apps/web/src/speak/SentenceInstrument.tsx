@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, m as motion } from 'motion/react';
-import { ArrowClockwise, ArrowRight, CaretLeft, CaretRight, LockSimple, Microphone, Stop } from '@phosphor-icons/react';
+import { ArrowClockwise, ArrowRight, CaretLeft, CaretRight, Stop } from '@phosphor-icons/react';
 import { TickMeter } from '../components/ui/TickMeter';
-import { radioKeys, rovingTab } from '../components/ui/radioKeys';
 import { EASE_OUT, useCalm } from '../components/ui/useCalm';
 import { useMic } from '../components/practice/useMic';
 import { DB_MAX, DB_MIN, TARGET, zoneOf, type TakePoint } from '../components/practice/Voice';
 import { SENTENCE_SETS } from '../data/speakSentences';
 import { authStore } from '../state/auth';
-import { BAND_COPY, BANDS, PRIVACY } from './copy';
+import { markSpeakPass } from '../state/speakDone';
+import { BAND_COPY, BANDS, FOOT_SCORED, SERVICE_REASONS } from './copy';
+import { Blocked, Foot, Go, Pick, TryMark, goDisabled, goLabel, wrap } from './parts';
 import { ReferenceCard, type CardState } from './ReferenceCard';
 import { requestScore, type ScoreOutcome } from './score';
 import { EndDetector, TakeRecorder, analyseTake } from './take';
@@ -17,10 +18,22 @@ import ic from './instrument.module.css';
 import css from './SentenceInstrument.module.css';
 
 type Phase = 'idle' | 'starting' | 'recording' | 'scoring' | 'done';
-type Try = { id: number; text: string; result: ScoreOutcome };
+type Try = { id: number; text: string; result: ScoreOutcome; ok: boolean };
 type Graph = { points: TakePoint[]; seconds: number; span: [number, number] | null; live: boolean };
 const MAX_S = 12;
 const EMPTY: Graph = { points: [], seconds: 0, span: null, live: false };
+
+/**
+ * 학습 탭 진도(state/speakDone)에 '알맞게'로 셀 읽기: 참고 점수가 '잘 알아들음'이거나, 점수를 받을 수 없을 때(로그인 전,
+ * 앱, 한도, 서버 사정)는 읽은 동안 소리 난 때의 60% 이상이 알맞은 크기였을 때. 녹음 자체가 안 된 경우는 세지 않는다.
+ */
+function passed(result: ScoreOutcome, points: TakePoint[], span: [number, number] | null): boolean {
+  if (result.kind === 'scored') return result.band === 'high';
+  const noScore = result.kind !== 'abstain' || SERVICE_REASONS.includes(result.reason);
+  if (!noScore || !span) return false;
+  const voiced = points.filter((p) => p.t >= span[0] && p.t <= span[1] && zoneOf(p.db) !== 'quiet');
+  return voiced.length >= 15 && voiced.filter((p) => zoneOf(p.db) === 'good').length / voiced.length >= 0.6;
+}
 
 /** 칸의 실제 폭과 높이: 그래프를 무대 크기 그대로 그린다 */
 function useBox<T extends HTMLElement>(initial = { w: 600, h: 260 }) {
@@ -95,9 +108,11 @@ export function SentenceInstrument() {
     setLatency(Math.round(performance.now() - stoppedAt));
     setCard(result);
     setPhase('done');
+    const ok = passed(result, g.points, g.span);
+    if (ok) markSpeakPass('S5');
     seq.current += 1;
     const id = seq.current;
-    setTries((xs) => [{ id, text: target.current, result }, ...xs].slice(0, 8));
+    setTries((xs) => [{ id, text: target.current, result, ok }, ...xs].slice(0, 8));
   }, [mic, signedIn, learnerId]);
   finishRef.current = () => void finish();
 
@@ -184,13 +199,8 @@ export function SentenceInstrument() {
       <section className={ic.stage} data-kind="sentence" aria-labelledby="sn-h">
         <h2 id="sn-h" className="visually-hidden">읽을 문장과 그래프</h2>
         <div className={ic.stageTop}>
-          <div className={`${ic.seg} ${ic.segFill}`} role="radiogroup" aria-label="문장 묶음" onKeyDown={radioKeys}>
-            {SENTENCE_SETS.map((s, i) => (
-              <button key={s.id} type="button" role="radio" aria-checked={s.id === setId} tabIndex={rovingTab(s.id === setId, i, true)} onClick={() => pickSet(s.id)} disabled={busy}>
-                {s.title}
-              </button>
-            ))}
-          </div>
+          <Pick label="문장 묶음" className={css.setPick} value={setId} busy={busy} onChange={pickSet}
+            options={SENTENCE_SETS.map((x) => ({ value: x.id, label: wrap(x.title) }))} />
           <div className={css.nav}>
             <span className={css.dots} role="progressbar" aria-label={`${set.title} 문장`} aria-valuemin={1} aria-valuemax={set.sentences.length} aria-valuenow={at + 1}
               aria-valuetext={`${set.sentences.length}문장 중 ${at + 1}번째, ${readCount}문장 읽음`}>
@@ -227,13 +237,11 @@ export function SentenceInstrument() {
           ) : phase === 'done' ? (
             <>
               <button type="button" className={ic.go} onClick={() => go(1)}><ArrowRight size={22} weight="bold" aria-hidden />다음 문장</button>
-              <button type="button" className={ic.line} onClick={() => void start()}><ArrowClockwise size={20} weight="bold" aria-hidden />다시 읽기</button>
+              <button type="button" className={ic.line} onClick={() => void start()}><ArrowClockwise size={20} weight="bold" aria-hidden />한 번 더</button>
             </>
           ) : (
-            <button type="button" className={ic.go} onClick={() => void start()} disabled={busy}>
-              <Microphone size={22} weight="fill" aria-hidden />
-              {phase === 'scoring' ? '듣는 중' : phase === 'starting' ? '마이크 여는 중' : '읽기 시작'}
-            </button>
+            <Go onClick={() => void start()} disabled={busy || goDisabled(mic.state)}
+              label={phase === 'scoring' ? '듣는 중' : phase === 'starting' ? '마이크 여는 중' : goLabel(mic.state, '문장 읽기 시작')} />
           )}
         </div>
         <div className={ic.say} role="status">
@@ -245,46 +253,45 @@ export function SentenceInstrument() {
             </span>
           ) : (
             <p className={ic.hint}>
-              {mic.state === 'denied' ? '주소창 왼쪽 자물쇠에서 마이크를 허용한 뒤 다시 눌러 주세요.'
-                : mic.state === 'unsupported' ? '이 브라우저에서는 마이크를 쓸 수 없어요.'
-                : mic.state === 'error' ? '마이크를 찾지 못했어요. 연결을 확인해 주세요.'
-                : phase === 'scoring' ? '그래프를 먼저 그렸어요. 참고 점수를 기다리고 있어요.'
+              {phase === 'scoring' ? '그래프를 먼저 그렸어요. 참고 점수를 기다려요.'
                 : phase === 'done' ? '같은 문장을 다시 읽거나 다음 문장으로 가요.'
-                : '누르고 위의 문장을 읽어요. 말이 끝나면 저절로 멈춰요.'}
+                : '끝까지 읽으면 저절로 멈춰요.'}
             </p>
           )}
         </div>
       </div>
+      <Blocked state={mic.state} />
 
       {/* 읽은 뒤의 결과: 참고 점수(이 말이 나오는 유일한 곳) */}
       <ReferenceCard state={card} latencyMs={latency} />
+      <Foot line={FOOT_SCORED} />
 
       {tries.length > 0 && (
         <section className={ic.tries} aria-labelledby="sn-tries">
           <div className={ic.triesHead}>
             <h2 id="sn-tries">이번 시도</h2>
-            <span>화면을 나가면 지워져요</span>
           </div>
           <ol>
             {tries.map((t) => (
-              <li key={t.id} className={css.try}>
+              <li key={t.id} className={css.try} data-ok={t.ok || undefined}>
+                {/* 점수가 없을 때(로그인 전·한도·서버 사정)도 진도와 같은 기준(알맞은 크기)으로 표시를 단다 */}
+                {t.result.kind !== 'scored' && <TryMark ok={t.ok} okText="크기 알맞음" retryText="크기 다시 해 보기" />}
                 <b className={css.tryText}>{t.text}</b>
                 {t.result.kind === 'scored' ? (
                   <TickMeter value={BANDS.indexOf(t.result.band) + 1} total={3} size="sm"
                     label={`${BAND_COPY[t.result.band].step} (세 칸 중 ${BANDS.indexOf(t.result.band) + 1}칸)`} />
-                ) : <span>결과 없음</span>}
+                ) : <span aria-hidden>{t.ok ? '크기 알맞음' : '크기 다시'}</span>}
               </li>
             ))}
           </ol>
         </section>
       )}
-
-      <p className={css.privacy}><LockSimple size={18} weight="bold" aria-hidden /><span>{PRIVACY}</span></p>
     </div>
   );
 }
 
-/* ── 문장 그래프: 위는 높낮이 선, 아래는 크기 막대와 알맞은 크기 띠. 읽기 전에는 흰 '예시' 그림이 자리를 채운다 ── */
+/* ── 문장 그래프: 위는 높낮이 선, 아래는 크기 막대와 알맞은 크기 띠. 읽기 전에는 보라 점선 '예시' 그림이 자리를 채운다
+   (접근성 3차 채점: 흰 예시는 민트 무대와 1.12:1이라 거의 안 보였다 → 무대와 3:1 넘는 옅은 보라) ── */
 
 const TAKE_ST = 8;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -357,7 +364,7 @@ function SentencePlot({ points, seconds, live, span, syllables }: {
   const ux = (u: number) => m.l + (0.03 + u * 0.88) * pw;
   const label = points.length
     ? `내 문장 그래프. 선은 높낮이, 막대는 크기예요. ${dur.toFixed(1)}초 동안 읽었어요.`
-    : '내 문장 그래프. 아직 읽지 않았어요. 읽으면 높낮이 선과 크기 막대가 그려져요.';
+    : '예시 그래프: 높낮이 선은 조금씩 오르내리다 끝으로 갈수록 낮아지고, 크기 막대는 음절마다 솟아요. 읽으면 내 그래프로 바뀌어요.';
 
   return (
     <div ref={ref} className={`${ic.field} ${css.plot}`} data-live={live || undefined}>
@@ -375,6 +382,7 @@ function SentencePlot({ points, seconds, live, span, syllables }: {
             {ex.bars.map((b) => (
               <rect key={b.u} x={ux(b.u) - 2} y={levelTop + levelH * (1 - b.v)} width={4} height={levelH * b.v} rx={2} className={css.exBar} />
             ))}
+            <path d={smoothPath(ex.bars.map((b) => [ux(b.u), levelTop + levelH * (1 - b.v)]))} className={css.exEdge} />
             <path d={smoothPath(ex.line.map((p) => [ux(p.u), y(p.st)]))} className={css.exLine} />
           </g>
         ) : (

@@ -19,6 +19,14 @@ describe('targetBeats', () => {
     expect(b.map((x) => x.syl)).toEqual(['물', '주', '세', '요']);
     expect(b[1]!.t).toBe(Math.round(step * 1.5));
     expect(b[3]!.t - b[2]!.t).toBe(Math.round(step * 3.5) - Math.round(step * 2.5));
+    expect(b.every((x) => x.d === Math.round(step))).toBe(true);
+  });
+  it('자연 리듬: 낱말 끝·문장 끝 음절이 길고, 낱말 사이를 따로 쉬지 않는다', () => {
+    const b = targetBeats('물 주세요', 'natural');
+    const step = beatMs('natural');
+    expect(b.map((x) => x.d)).toEqual([Math.round(step * 1.3), Math.round(step), Math.round(step), Math.round(step * 1.6)]);
+    expect(b[1]!.t).toBe(Math.round(step * 1.3));
+    expect(b[3]!.t).toBe(Math.round(step * 3.3));
   });
 });
 
@@ -66,5 +74,7 @@ describe('compare', () => {
       const { head, sub } = verdictText(v, target);
       expect(`${head} ${sub}`).not.toMatch(/정확도|정상|합격|틀렸|진단|치료/);
     }
+    // 성공은 '고르게'가 아니라 본보기와 견준 말(언어재활사 3차 채점)
+    expect(verdictText({ kind: 'even', pace: 1 }, target).head).toBe('본보기 박자와 비슷해요.');
   });
 });

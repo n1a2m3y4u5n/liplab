@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, m as motion } from 'motion/react';
-import { ArrowClockwise, CaretDown, Check, Microphone, Stop } from '@phosphor-icons/react';
+import { ArrowClockwise, ArrowRight, Check } from '@phosphor-icons/react';
 import { useMic } from '../components/practice/useMic';
 import { radioKeys, rovingTab } from '../components/ui/radioKeys';
 import { EASE_OUT, useCalm } from '../components/ui/useCalm';
-import { TEMPI, beatMs, compare, findNuclei, smooth, targetBeats, verdictText, type Frame, type RhythmResult, type Tempo } from './rhythm';
+import { markSpeakPass } from '../state/speakDone';
+import { FOOT_LOCAL } from './copy';
+import { Blocked, Foot, Go, Listening, Pick, TryMark, goDisabled, goLabel, wrap } from './parts';
+import { STEPS, TEMPI, beatMs, compare, findNuclei, smooth, targetBeats, verdictText, type Frame, type RhythmResult, type Tempo } from './rhythm';
 import css from './instrument.module.css';
 
 /** Everyday phrases, 4–8 syllables, one or more word breaks (띄어 읽기). */
@@ -36,9 +39,10 @@ function useBox<T extends HTMLElement>(initial = { w: 600, h: 300 }) {
 
 /**
  * S3 길이와 박자 (결정 0020 단순하고 꽉 찬 화면). 하늘색 무대 하나가 주인공이다: 위쪽 줄에서 문장을 고르고, 가운데에
- * 음절 칸이 박자 자리에 크게 놓인다. 칸 아래 '내 소리' 줄에는 내 음절이 놓일 빈 칸(점선)이 미리 보이고, 말하고 나면
- * 그 자리에 내 음절 막대가 찍힌다. 시작하면 숫자 3, 2, 1 뒤에 칸이 하나씩 켜진다(되는 기기에서는 진동도).
- * 빠르기는 '음절/초'가 아니라 이름(천천히, 보통)과 결과 문장으로만 말한다. 녹음은 저장하지도 보내지도 않는다.
+ * 음절 칸이 박자 자리에 크게 놓인다. 칸 아래 줄은 말하기 전부터 본보기 박자 막대(옅은 보라)로 차 있고, 말하고 나면
+ * 그 위에 내 음절이 진한 보라로 겹친다. 시작하면 숫자 3, 2, 1 뒤에 칸이 하나씩 켜진다(되는 기기에서는 진동도).
+ * 계단 둘: '천천히 고르게'(첫 계단) → '자연 리듬'(낱말 끝을 조금 길게, rhythm.ts). 빠르기는 '음절/초'가 아니라 이름과
+ * 결과 문장으로만 말한다. 녹음은 저장하지도 보내지도 않는다.
  */
 export function RhythmInstrument() {
   const mic = useMic();
@@ -103,9 +107,10 @@ export function RhythmInstrument() {
 
   const words = verdictText(last?.result.verdict ?? { kind: 'none' }, beats);
   const even = last?.result.verdict.kind === 'even';
-  const blocked = mic.state === 'denied' || mic.state === 'unsupported' || mic.state === 'error';
   const spaced = /\s/.test(phrase.trim());
   const shownResult = phase === 'done' || phase === 'idle' ? last : null;
+  // 학습 탭 진도(state/speakDone): 본보기 박자와 비슷했던 날만 센다
+  useEffect(() => { if (tries[0]?.result.verdict.kind === 'even') markSpeakPass('S3'); }, [tries]);
 
   return (
     <div className={css.body}>
@@ -122,15 +127,12 @@ export function RhythmInstrument() {
           </div>
         </div>
         <div className={css.laneHead}>
-          <div className={css.seg} role="radiogroup" aria-label="빠르기" onKeyDown={radioKeys}>
-            {(Object.keys(TEMPI) as Tempo[]).map((k, i) => (
-              <button key={k} type="button" role="radio" aria-checked={tempo === k} tabIndex={rovingTab(tempo === k, i, true)} onClick={() => setTempo(k)} disabled={busy}>
-                {TEMPI[k].label}
-              </button>
-            ))}
-          </div>
-          {/* 칸 사이가 왜 벌어졌는지 한 마디(띄어 쓴 곳은 반 박자 쉰다) */}
-          <span className={css.stageNote}>{spaced ? '띄어 쓴 곳은 반 박자 쉬어요' : '칸 하나에 한 음절씩 말해요'}</span>
+          <Pick label="리듬" value={tempo} busy={busy} onChange={setTempo}
+            options={STEPS.map((k) => ({ value: k, label: wrap(TEMPI[k].label) }))} />
+          {/* 칸 모양이 왜 그런지 한 마디(까닭이 있을 때만): 첫 계단은 띄어 쓴 곳 반 박자 쉼, 둘째 계단은 낱말 끝 늘이기 */}
+          {(tempo === 'natural' || spaced) && (
+            <span className={css.stageNote}>{tempo === 'natural' ? '낱말 끝 음절은 조금 길게 이어요' : '띄어 쓴 곳은 반 박자 쉬어요'}</span>
+          )}
           {canBuzz && (
             <label className={css.toggle}>
               <input type="checkbox" checked={buzz} onChange={(e) => setBuzz(e.target.checked)} />
@@ -145,12 +147,14 @@ export function RhythmInstrument() {
 
       <div className={css.act}>
         <div className={css.btns}>
-          {busy ? (
-            <button type="button" className={css.line} onClick={stop}><Stop size={20} weight="fill" aria-hidden />멈추기</button>
-          ) : (
-            <button type="button" className={css.go} onClick={run} disabled={blocked || mic.state === 'asking'}>
-              {last ? <ArrowClockwise size={22} weight="bold" aria-hidden /> : <Microphone size={22} weight="fill" aria-hidden />}
-              {last ? '한 번 더' : '시작하기'}
+          {busy ? <Listening onClick={stop} verb="멈추기" /> : (
+            <Go again={!!last} onClick={run} disabled={goDisabled(mic.state)}
+              label={last && mic.state !== 'denied' && mic.state !== 'error' ? '한 번 더' : goLabel(mic.state, '박자 맞춰 말하기 시작')} />
+          )}
+          {/* 첫 계단에서 본보기와 비슷했으면 다음 할 일은 단추 이름이 말한다(디자이너 3차 채점: 결과 칩의 꼬리 문장 대신) */}
+          {!busy && even && tempo === 'slow' && (
+            <button type="button" className={css.line} onClick={() => setTempo('natural')}>
+              자연 리듬 해 보기<ArrowRight size={20} weight="bold" aria-hidden />
             </button>
           )}
         </div>
@@ -172,33 +176,26 @@ export function RhythmInstrument() {
               <motion.p key="hint" className={css.hint} initial={false}>
                 {phase === 'count' ? <>준비 <b className={css.big}>{count}</b> 숫자가 끝나면 첫 칸부터 말해요.</>
                   : phase === 'take' ? '칸이 켜질 때 그 음절을 말해요.'
-                  : mic.state === 'live' ? '숫자 3, 2, 1 뒤에 칸이 하나씩 켜져요. 켜질 때 그 음절을 말해요.'
-                  : '마이크를 켜면 숫자 3, 2, 1 뒤에 칸이 하나씩 켜져요.'}
+                  : '숫자 3, 2, 1 뒤에 첫 칸이 켜져요.'}
               </motion.p>
             )}
           </AnimatePresence>
         </div>
       </div>
-      {blocked && (
-        <p className={css.blocked} role="alert">
-          {mic.state === 'denied' ? '주소창 왼쪽 자물쇠 모양을 눌러 마이크를 허용한 뒤 다시 시도해 주세요.' : '이 기기에서는 마이크를 쓸 수 없어요. 최신 크롬, 사파리, 엣지에서 열어 주세요.'}
-        </p>
-      )}
+      <Blocked state={mic.state} />
+      <Foot line={FOOT_LOCAL} />
 
       {tries.length > 0 && (
         <section className={css.tries} aria-labelledby="rh-tries">
           <div className={css.triesHead}>
             <h2 id="rh-tries">이번 시도</h2>
-            <span>화면을 나가면 지워져요</span>
           </div>
           <ol>
             {tries.map((t) => {
               const ok = t.result.verdict.kind === 'even';
               return (
                 <li key={t.id} data-ok={ok || undefined}>
-                  <span className={css.tryMark} aria-label={ok ? '박자가 고름' : '다시 해 보기'}>
-                    {ok ? <Check size={14} weight="bold" /> : <ArrowClockwise size={14} weight="bold" />}
-                  </span>
+                  <TryMark ok={ok} okText="본보기 박자와 비슷함" />
                   <b>{t.phrase}</b>
                   <span>{TEMPI[t.tempo].label} · {t.result.aligned.length}/{targetBeats(t.phrase, t.tempo).length}</span>
                 </li>
@@ -207,16 +204,6 @@ export function RhythmInstrument() {
           </ol>
         </section>
       )}
-
-      <details className={css.how}>
-        <summary>처음이라면 이렇게 해요<CaretDown size={18} weight="bold" aria-hidden /></summary>
-        <ol className={css.steps}>
-          <li>문장과 빠르기를 골라요. 처음에는 <b>천천히</b>로 해요.</li>
-          <li>시작하면 숫자가 3, 2, 1로 바뀌어요. 그다음 칸이 하나씩 켜질 때 그 음절을 말해요.</li>
-          <li>띄어 쓴 곳에서는 반 박자 쉬어요.</li>
-          <li>아래 줄의 보라 막대가 내 음절이에요. 위 칸과 줄이 맞을수록 박자가 고른 거예요.</li>
-        </ol>
-      </details>
     </div>
   );
 }
@@ -230,8 +217,9 @@ function paceWords(pace: number | null): string {
 }
 
 /**
- * 박자 그림: 위 줄은 본보기 음절 칸(박자 자리에), 아래 '내 소리' 줄은 내 음절. 말하기 전에는 아래 줄에 빈 칸(점선)이
- * 본보기와 같은 자리에 서 있고, 말한 뒤에는 그 자리에 보라 막대와 소리 크기 선이 놓인다.
+ * 박자 그림: 위 줄은 본보기 음절 칸(박자 자리에, 폭은 음절 길이), 아래 줄은 말하기 전부터 같은 자리·같은 폭의 본보기
+ * 박자 막대(옅은 보라)로 차 있다. 말한 뒤에는 그 위에 내 음절(진한 보라 막대)과 소리 크기 선이 겹친다.
+ * 칸은 음절의 박(t)보다 조금 앞에서 시작한다: 모음 봉우리(내 음절이 잡히는 때)가 칸 앞쪽에 놓이게.
  */
 function Timeline({ beats, tempo, lit, count, result, frames, headRef, live }: {
   beats: ReturnType<typeof targetBeats>; tempo: Tempo; lit: number; count: number; result: RhythmResult | null; frames: Frame[] | null;
@@ -239,11 +227,15 @@ function Timeline({ beats, tempo, lit, count, result, frames, headRef, live }: {
 }) {
   const [ref, { w, h }] = useBox<HTMLDivElement>();
   const b = beatMs(tempo);
-  const lastT = beats[beats.length - 1]!.t;
-  // 칸이 무대 가운데에 오게 앞뒤 여백을 같게(늦게 낸 음절이 놓일 자리만 뒤를 조금 더)
-  const from = -b * 0.55, to = lastT + b * 0.7;
+  const lead = b * 0.35;
+  const lastB = beats[beats.length - 1]!;
+  const lastT = lastB.t;
+  // 칸이 무대 가운데에 오게 앞뒤 여백을 비슷하게(늦게 낸 음절이 놓일 자리만 뒤를 조금 더)
+  const from = -lead - b * 0.25;
+  const to = Math.max(lastT - lead + lastB.d, lastT + b * 0.6) + b * 0.25;
   const x = (t: number) => 4 + ((t - from) / (to - from)) * (w - 8);
-  const boxW = Math.max(18, x(b * 0.78) - x(0));
+  const span = (d: number) => Math.max(14, x(d * 0.88) - x(0));
+  const boxW = span(b);
   // 칸은 폭에 맞춘 높이: 좁은 화면에서 길쭉한 막대가 되지 않게
   const boxH = Math.round(Math.min(150, h * 0.46, Math.max(64, boxW * 1.3 + 16)));
   const gap = Math.round(Math.max(26, h * 0.1));
@@ -274,27 +266,32 @@ function Timeline({ beats, tempo, lit, count, result, frames, headRef, live }: {
     <div ref={ref} className={css.timeline} data-count={count || undefined} style={{ ['--beat' as string]: `${b}ms` }}>
       <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label}>
         <rect x={0} y={laneTop} width={w} height={laneH} rx={20} className={css.lane} />
+        {/* 본보기 박자 막대: 말하기 전부터 아래 줄을 채운다(칸과 같은 자리, 같은 폭) */}
         {beats.map((s, i) => {
-          const cx = x(s.t);
+          const bw = span(s.d);
+          return <rect key={i} x={x(s.t - lead)} y={barTop} width={bw} height={barH} rx={Math.min(12, bw / 2)} className={css.model} />;
+        })}
+        {beats.map((s, i) => {
+          const x0 = x(s.t - lead);
+          const bw = span(s.d);
           return (
             <g key={i} className={css.beat} data-on={lit > i || undefined} data-now={lit === i + 1 || undefined} data-worst={worst === i || undefined}>
-              <rect x={cx - boxW / 2} y={0} width={boxW} height={boxH} rx={Math.min(18, boxW * 0.28)} />
-              <text x={cx} y={boxH / 2} dominantBaseline="central" textAnchor="middle" style={{ fontSize: fs }}>{s.syl}</text>
-              {!result && <rect x={cx - 7} y={barTop} width={14} height={barH} rx={7} className={css.slot} />}
+              <rect x={x0} y={0} width={bw} height={boxH} rx={Math.min(18, boxW * 0.28)} />
+              <text x={x0 + bw / 2} y={boxH / 2} dominantBaseline="central" textAnchor="middle" style={{ fontSize: fs }}>{s.syl}</text>
               {offsets.length > 0 && result && (
-                <line x1={cx} x2={x(result.aligned[i]!)} y1={boxH + 4} y2={barTop - 4} className={css.link} />
+                <line x1={x(s.t)} x2={x(result.aligned[i]!)} y1={boxH + 4} y2={barTop - 4} className={css.link} />
               )}
             </g>
           );
         })}
         {trace && <path d={trace} className={css.trace} />}
         {result?.aligned.map((t, i) => (
-          <rect key={i} x={x(t) - 5} y={barTop} width={10} height={barH} rx={5} className={css.mine} data-worst={worst === i || undefined} />
+          <rect key={i} x={x(t) - 7} y={barTop + barH * 0.12} width={14} height={barH * 0.76} rx={7} className={css.mine} data-worst={worst === i || undefined} />
         ))}
         {live && <line ref={headRef} x1={x(0)} x2={x(0)} y1={-4} y2={h + 4} className={css.head}
           style={{ ['--span' as string]: `${x(lastT + b) - x(0)}px`, ['--max' as string]: `${x(to) - x(0)}px` }} />}
       </svg>
-      <span className={css.laneName} style={{ top: laneTop + 8 }} aria-hidden>내 소리</span>
+      <span className={css.laneName} style={{ top: laneTop + 8 }} aria-hidden>{result ? '본보기와 내 소리' : '본보기 박자'}</span>
       {count > 0 && <div className={css.count} aria-hidden><b>{count}</b></div>}
     </div>
   );

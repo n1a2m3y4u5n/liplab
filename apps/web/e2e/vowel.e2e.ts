@@ -38,14 +38,14 @@ test('S4: a held ㅓ lands near ㅓ, and aiming for ㅏ says to open the mouth m
   await page.goto('/practice/speak/S4');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/모음 만들기/);
   await expect(page.getByRole('radio', { name: 'ㅏ' })).toHaveAttribute('aria-checked', 'true');
-  await page.getByRole('button', { name: /소리 내기/ }).click();
+  await page.getByRole('button', { name: '‘ㅏ’ 말하기 시작' }).click();
   await expect(page.getByRole('button', { name: '한 번 더' })).toBeVisible({ timeout: 8_000 });
   await expect(page.getByText('‘ㅓ’에 더 가까웠어요.')).toBeVisible();
   await expect(page.getByText('입을 조금 더 벌려 보세요.')).toBeVisible();
   // the mouth is described in words: no Hz, no F1/F2 on screen (결정 0017)
   await expect(page.getByText(/Hz|F1|F2/)).toHaveCount(0);
   await page.getByRole('radio', { name: 'ㅓ' }).click();
-  await page.getByRole('button', { name: /소리 내기/ }).click();
+  await page.getByRole('button', { name: '‘ㅓ’ 말하기 시작' }).click();
   await expect(page.getByText('‘ㅓ’ 범위 안이에요.')).toBeVisible({ timeout: 8_000 });
 });
 

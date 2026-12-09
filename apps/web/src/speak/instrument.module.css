@@ -1,8 +1,9 @@
 /* 말하기 도구 S3·S4·S5의 공통 모양(결정 0020). S1·S2(Speak.module.css)와 같은 집안이다.
    - 색 면 무대 하나가 주인공: 위쪽 줄에 고르기, 가운데를 실제 재료(박자 칸, 모음 지도, 문장 그래프)가 채운다.
    - 무대 아래에는 꽉 찬 보라 단추 하나와 결과 한 줄(PC는 나란히).
-   - 내 것은 보라 실선·보라 면, 본보기와 목표는 흰 면에 보라 점선.
-   - 글자는 15px 이상, 회색은 ink-2까지. 굵은 이름 아래 작은 회색 설명 줄은 두지 않는다. */
+   - 내 것은 보라 실선·보라 면, 본보기와 목표는 옅은 보라 면(S3) 또는 흰 면에 보라 점선(띠).
+   - 무대 아래 구조는 다섯 화면이 같다(speak/parts.tsx): 주 단추 | 결과 한 줄 → 고지 한 줄 → 이번 시도 → 처음이라면.
+   - 글자는 15px 이상. 무대 밖 안내는 잉크색 한 줄(회색 글 층 없음). 굵은 이름 아래 작은 회색 설명 줄은 두지 않는다. */
 
 .body { display: grid; gap: 18px; min-width: 0; }
 
@@ -26,29 +27,22 @@
   min-width: 0; padding-bottom: 14px;
 }
 @media (min-width: 1024px) { .stageTop { padding-bottom: 18px; } }
-/* 무대 안 작은 안내 한 마디(S1의 '이 띠 안을 지나게 읽어요'와 같은 자리, 같은 크기) */
-.stageNote { font-size: 1rem; font-weight: var(--fw-semibold); color: var(--ink-2); word-break: keep-all; }
-@media (max-width: 599px) { .stageNote { display: none; } }
+/* 무대 안 안내 한 마디(S1의 '이 띠 안을 지나게 읽어요'와 같은 자리, 같은 크기). 휴대폰에서도 보인다(UX 연구자 3차 채점) */
+.stageNote { font-size: 1rem; font-weight: var(--fw-bold); color: var(--ink); word-break: keep-all; }
 /* 재료가 그려지는 칸: 남는 높이를 모두 쓴다. 그림은 칸의 실제 픽셀 크기로 그린다 */
 .field { position: relative; flex: 1 1 auto; min-height: 0; min-width: 0; }
 .field > svg { position: absolute; inset: 0; display: block; overflow: visible; }
 
-/* ── 무대 위 고르기: 흰 반투명 판 안의 칸들. 고른 칸은 흰 면 + 보라 테두리(S2와 같은 모양) ── */
-.seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 18px; background: rgb(255 255 255 / 0.6); min-width: 0; }
-.seg button {
-  min-height: 44px; padding: 0 16px; border: 0; border-radius: 14px; background: none; color: var(--ink-2); cursor: pointer;
-  font: inherit; font-size: 1rem; font-weight: var(--fw-heavy); white-space: nowrap;
-  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
-}
-.seg button[aria-checked='true'] { background: var(--surface); color: var(--action-ink); box-shadow: inset 0 0 0 1.5px var(--action); }
-.seg button:disabled { cursor: default; }
-.seg button:disabled:not([aria-checked='true']) { opacity: 0.55; }
-@media (hover: hover) { .seg button:not(:disabled):not([aria-checked='true']):hover { color: var(--ink); background: rgb(255 255 255 / 0.7); } }
-/* 휴대폰: 한 줄을 같은 폭 칸으로 나눈다 */
-@media (max-width: 599px) {
-  .segFill { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; }
-  .segFill button { padding: 0 6px; }
-}
+/* ── 무대 위 고르기: 공용 Segmented(parts.tsx Pick). 녹음하는 동안은 fieldset으로 잠근다 ── */
+.pickRow { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; min-width: 0; }
+.pick { margin: 0; padding: 0; border: 0; min-width: 0; flex: 1 1 auto; }
+.pick:disabled { opacity: 0.6; }
+.pick:disabled button { cursor: default; }
+@media (min-width: 600px) { .pick { flex: 0 1 auto; } }
+/* 고르기 앞 이름 한 줄(예: S4 '기준 목소리'): 무엇을 고르는지(UX 연구자 3차 채점) */
+.pickName { font-size: 1rem; font-weight: var(--fw-bold); color: var(--ink); white-space: nowrap; }
+/* 고르기 칸 안 글: 글자 200%에서 칸 안에서 줄을 바꾼다(공용 칸은 한 줄 고정) */
+.wrapLabel { white-space: normal; word-break: keep-all; text-align: center; line-height: 1.25; padding-block: 4px; }
 
 /* 문장 칩(S3): PC는 줄바꿈, 휴대폰은 무대 끝까지 흐르는 가로 줄 */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
@@ -65,14 +59,15 @@
   font: inherit; font-size: 1rem; font-weight: var(--fw-bold); white-space: nowrap;
   transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
 }
-.chip[aria-checked='true'] { background: var(--surface); color: var(--action-ink); font-weight: var(--fw-heavy); box-shadow: inset 0 0 0 2px var(--action); }
+/* 고른 칩: 앱 전체와 같은 모양(옅은 보라 면 + 보라 안쪽 선 + 보라 글자, 디자이너 3차 채점). 꽉 찬 보라는 주 단추에만 */
+.chip[aria-checked='true'] { background: var(--action-tint); color: var(--action-ink); font-weight: var(--fw-heavy); box-shadow: inset 0 0 0 2px var(--action); }
 .chip:disabled { cursor: default; }
 .chip:disabled:not([aria-checked='true']) { opacity: 0.55; }
 @media (hover: hover) { .chip:not(:disabled):not([aria-checked='true']):hover { background: var(--surface); } }
 
 /* ── S3 박자 무대 ── */
-.laneHead { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; min-width: 0; padding-bottom: 12px; }
-@media (max-width: 599px) { .laneHead { justify-content: flex-start; } }
+.laneHead { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; min-width: 0; padding-bottom: 12px; }
+@media (max-width: 599px) { .laneHead { justify-content: flex-start; } .laneHead > .pickRow { flex: 1 1 100%; } }
 .toggle {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: auto; padding: 0 14px; border-radius: 14px;
   background: rgb(255 255 255 / 0.6); font-size: 1rem; font-weight: var(--fw-bold); color: var(--ink); cursor: pointer;
@@ -81,7 +76,7 @@
 .timeline { position: relative; flex: 1 1 auto; min-height: 0; min-width: 0; }
 .timeline > svg { position: absolute; inset: 0; display: block; overflow: visible; }
 .lane { fill: rgb(255 255 255 / 0.5); }
-.laneName { position: absolute; left: 16px; font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--ink-2); pointer-events: none; }
+.laneName { position: absolute; left: 16px; font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--ink); pointer-events: none; }
 @media (min-width: 1024px) { .laneName { font-size: 1rem; } }
 .beat rect { fill: rgb(255 255 255 / 0.85); transition: fill 90ms linear; }
 .beat text { font-weight: var(--fw-heavy); fill: var(--ink); font-family: var(--font-sans, inherit); transition: fill 90ms linear; }
@@ -89,11 +84,13 @@
 .beat[data-now] rect { fill: var(--action); }
 .beat[data-now] text { fill: var(--on-action); }
 .beat[data-worst] rect { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 6 4; }
-/* 빈 칸: 내 음절이 놓일 자리(본보기 박자와 같은 때) */
-.slot { fill: rgb(255 255 255 / 0.7); stroke: var(--action); stroke-width: 2; stroke-dasharray: 5 5; }
+/* 본보기 박자 막대: 말하기 전부터 아래 줄을 옅은 보라로 채운다(디자이너 3차 채점: 점선 빈 기둥이 빈자리로 읽혔다).
+   폭은 음절 길이(자연 리듬에서는 낱말 끝이 길다). 테두리는 하늘 무대와 3:1 넘는 보라 */
+.model { fill: #d9d4ff; stroke: color-mix(in srgb, var(--action) 78%, var(--tile-sky)); stroke-width: 1.5; }
 .link { stroke: color-mix(in oklab, var(--action) 55%, transparent); stroke-width: 2; stroke-dasharray: 3 5; stroke-linecap: round; }
 .trace { fill: none; stroke: color-mix(in oklab, var(--action) 40%, transparent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.mine { fill: var(--action); }
+/* 내 음절: 본보기 막대 위에 진한 보라로 겹친다 */
+.mine { fill: var(--action); stroke: var(--surface); stroke-width: 2; }
 .mine[data-worst] { fill: var(--surface); stroke: var(--action); stroke-width: 2.5; }
 /* 지나가는 줄: 박자와 같은 빠르기로 가고, 무대 끝에서 멈춘다 */
 .head { stroke: var(--action); stroke-width: 3; stroke-linecap: round; transform: translateX(min(calc(var(--x, 0) * var(--span, 0px)), var(--max, 100vw))); }
@@ -108,19 +105,21 @@
 }
 @keyframes pulse { from { transform: scale(1.18); opacity: 0.4; } to { transform: scale(1); opacity: 1; } }
 
-/* ── 무대 아래: 단추와 결과 한 줄(S1·S2와 같은 크기) ── */
+/* ── 무대 아래: 주 단추와 결과 한 줄(다섯 수업 같은 모양, PC는 나란히) ── */
 .act { display: grid; gap: 14px; min-width: 0; }
 @media (min-width: 1024px) { .act { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 32px; } }
 .btns { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+/* 높이는 최소 60px: 글자를 200%로 키우면 단추 안에서 줄을 바꾼다(접근성 1.4.4) */
 .go, .line {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 60px; padding: 0 30px; border-radius: 20px;
-  font: inherit; font-size: 1.125rem; font-weight: var(--fw-heavy); white-space: nowrap; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 60px; padding: 8px 30px; border-radius: 20px;
+  font: inherit; font-size: 1.125rem; font-weight: var(--fw-heavy); line-height: 1.25; text-align: center; word-break: keep-all; cursor: pointer;
   transition: transform var(--dur-press) var(--ease-out), background var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out);
 }
+.go > svg, .line > svg { flex: none; }
 .go { border: 0; background: var(--action); color: var(--on-action); }
 @media (hover: hover) { .go:hover:not(:disabled) { background: var(--action-hover); } }
 .go:active:not(:disabled) { transform: scale(0.98); background: var(--action-press); }
-.go:disabled { opacity: 0.6; cursor: progress; }
+.go:disabled { opacity: 0.6; cursor: not-allowed; }
 .line { border: 1.5px solid var(--paper-3); background: var(--surface); color: var(--ink); font-weight: var(--fw-bold); }
 @media (hover: hover) { .line:hover:not(:disabled) { border-color: var(--ink-4); } }
 .line:active:not(:disabled) { transform: scale(0.98); }
@@ -129,7 +128,8 @@
 
 .say { display: grid; gap: 10px; justify-items: start; align-content: center; min-height: 52px; min-width: 0; }
 @media (min-width: 1024px) { .say { min-height: 60px; } }
-.hint { font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.5; color: var(--ink-2); word-break: keep-all; text-wrap: pretty; }
+/* 결과 자리의 안내 한 줄: 잉크색(회색 글 층 없음) */
+.hint { font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink); word-break: keep-all; text-wrap: pretty; }
 .hint b { margin-right: 4px; color: var(--ink); font-weight: var(--fw-heavy); }
 .hint .big { font-size: 1.375rem; color: var(--action-ink); font-variant-numeric: tabular-nums; }
 .out { display: grid; gap: 10px; justify-items: start; min-width: 0; }
@@ -139,7 +139,17 @@
 .result[data-ok] .resultIcon { background: var(--correct-ink); }
 .resultText { min-width: 0; font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.45; word-break: keep-all; }
 .resultText b { font-weight: var(--fw-heavy); }
-.resultText > span::before { content: ' '; }
+.resultText > span:not(:empty)::before { content: ' '; }
+/* 듣는 동안 단추 안의 초록 점 */
+.liveDot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--correct); }
+@media (prefers-reduced-motion: no-preference) { .liveDot { animation: live 1.4s var(--ease-out) infinite; } }
+@keyframes live { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+/* 결과 옆 둘째 할 일(글자 단추) */
+.textBtn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: -4px; padding: 0 4px; border: 0; background: none; cursor: pointer;
+  color: var(--action-ink); font: inherit; font-size: 1rem; font-weight: var(--fw-bold);
+}
+@media (hover: hover) { .textBtn:hover { text-decoration: underline; } }
 .blocked { margin: 0; padding: 14px 18px; border-radius: 20px; background: var(--paper-2); font-size: 1rem; line-height: 1.6; color: var(--ink); word-break: keep-all; }
 
 /* 결과 숫자(찾은 음절, 빠르기): 테두리 조각 둘 */
@@ -149,11 +159,14 @@
 .stats dd { margin: 0; font-size: 1.125rem; font-weight: var(--fw-heavy); color: var(--ink); font-variant-numeric: tabular-nums; }
 .stats dd small { font-size: inherit; font-weight: var(--fw-bold); color: var(--ink-2); }
 
-/* ── 이번 시도: 테두리 조각을 한 줄로(S2와 같은 모양) ── */
+/* ── 고지 한 줄: 자물쇠 + 잉크 15px. 결과 바로 아래, 다섯 화면 같은 자리 ── */
+.foot { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 0.9375rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink); word-break: keep-all; }
+.foot > svg { flex: none; margin-top: 2px; }
+
+/* ── 이번 시도: 테두리 조각을 한 줄로(다섯 화면 같은 모양) ── */
 .tries { display: grid; gap: 12px; min-width: 0; }
 .triesHead { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; }
 .triesHead h2 { font-size: 1.125rem; font-weight: var(--fw-heavy); letter-spacing: -0.02em; }
-.triesHead span { font-size: 1rem; font-weight: var(--fw-medium); color: var(--ink-2); }
 .tries ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .tries li {
   display: inline-flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 16px 0 9px; border: 1.5px solid var(--paper-3); border-radius: 16px;

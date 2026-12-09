@@ -1,6 +1,11 @@
 /* S5 문장 읽기(결정 0020): 민트 무대 하나에 위쪽 줄(묶음 고르기, 몇 번째 문장), 읽을 문장(크게), 높낮이·크기 그래프.
    공통 무대·단추 모양은 instrument.module.css. 내 것은 보라, 알맞은 크기 띠는 흰 면에 보라 점선(S1과 같은 모양). */
 
+/* 문장 묶음 고르기(공용 Segmented): 휴대폰은 한 줄 가득 */
+.setPick { flex: 1 1 100%; }
+.setPick > fieldset { width: 100%; }
+@media (min-width: 600px) { .setPick { flex: 0 1 auto; } }
+
 /* 몇 번째 문장: 점(읽은 것은 보라, 지금은 길게) + '1/6' + 앞뒤 단추 */
 .nav { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 @media (max-width: 599px) { .nav { width: 100%; } }
@@ -40,12 +45,15 @@
 .mine { fill: none; stroke: var(--action); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
 .plot[data-live] .mine { stroke-width: 4; }
 .head { fill: var(--action); stroke: var(--surface); stroke-width: 4; }
-/* 예시: 흰 그림(본보기가 아니라 빈 무대를 채우는 보기) */
-.exBar { fill: rgb(255 255 255 / 0.9); }
-.exLine { fill: none; stroke: rgb(255 255 255 / 0.95); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+/* 예시(본보기가 아니라 빈 무대를 채우는 보기): 옅은 보라. 민트 무대와 3.2:1(흰 예시는 1.12:1이었다).
+   내 선(보라 실선 5px)과 갈리게 선은 점선 */
+.example { --ex: color-mix(in srgb, var(--action) 78%, var(--tile-mint)); }
+.exBar { fill: rgb(108 79 246 / 0.22); }
+.exEdge { fill: none; stroke: var(--ex); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.exLine { fill: none; stroke: var(--ex); stroke-width: 4; stroke-dasharray: 10 8; stroke-linecap: round; stroke-linejoin: round; }
 .exTag {
   position: absolute; display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px;
-  background: var(--surface); font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--ink-2); pointer-events: none;
+  background: var(--surface); font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--ink); pointer-events: none;
 }
 
 /* 무대 아래 범례(S2와 같은 자리, 같은 크기) */
@@ -71,6 +79,3 @@
 .try { max-width: 100%; }
 .tryText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* 녹음 안내 한 줄(맨 아래, 말하기 다른 단원의 안내와 같은 모양) */
-.privacy { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.9375rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
-.privacy svg { flex: none; }

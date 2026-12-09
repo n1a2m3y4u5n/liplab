@@ -14,8 +14,8 @@ export type CardState = { kind: 'idle' } | { kind: 'scoring' } | ScoreOutcome;
 
 /**
  * 참고 점수 판 (결정 0020): 이름 한 줄, 세 칸 띠, 결과 한 줄. 학습자에게는 '앱이 얼마나 알아들었는지' 세 칸과 말만
- * 보인다(숫자, 백분율, 소리별 표시, 빨강 없음). '발음·청력을 판정하지 않아요'는 늘 보이고, §2 고정 설명 전문은
- * '자세히'를 눌러 펼친다.
+ * 보인다(숫자, 백분율, 소리별 표시, 빨강 없음). 판정이 아니라는 고지는 판 바로 아래 고지 한 줄(parts.tsx Foot)이
+ * 늘 말하고(디자이너 3차 채점: 고지가 판 안과 맨 아래 두 층이었다), §2 고정 설명 전문은 '자세히'를 눌러 펼친다.
  */
 export function ReferenceCard({ state, latencyMs }: { state: CardState; latencyMs?: number | null }) {
   const calm = useCalm();
@@ -26,7 +26,6 @@ export function ReferenceCard({ state, latencyMs }: { state: CardState; latencyM
   return (
     <section className={css.card} aria-labelledby="ref-h" data-state={state.kind} data-latency-ms={latencyMs ?? undefined}>
       <h2 id="ref-h" className={css.title}>{SCORE_NAME}</h2>
-      <p className={css.not}>발음·청력을 판정하지 않아요</p>
       <button type="button" className={css.more} aria-expanded={open} aria-controls={moreId} onClick={() => setOpen((o) => !o)}>
         자세히<CaretDown size={16} weight="bold" aria-hidden />
       </button>

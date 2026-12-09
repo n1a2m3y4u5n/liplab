@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, m as motion } from 'motion/react';
-import { ArrowClockwise, CaretDown, Check, Microphone, Stop } from '@phosphor-icons/react';
+import { ArrowClockwise, Check } from '@phosphor-icons/react';
 import { detectPitch, useMic } from '../components/practice/useMic';
-import { radioKeys, rovingTab } from '../components/ui/radioKeys';
 import { EASE_OUT, useCalm } from '../components/ui/useCalm';
+import { markSpeakPass } from '../state/speakDone';
+import { FOOT_LOCAL } from './copy';
 import { REF, VOWELS, bark, feedback, formants, setForPitch, summarize, type F12, type Feedback, type VoiceSet, type Vowel } from './formants';
+import { Blocked, Foot, Go, Listening, Pick, TryMark, goDisabled, goLabel, wrap } from './parts';
 import css from './instrument.module.css';
 import v from './VowelInstrument.module.css';
 
@@ -39,7 +41,8 @@ function useBox<T extends HTMLElement>(initial = { w: 600, h: 320 }) {
 
 /**
  * S4 모음 만들기 (결정 0020 단순하고 꽉 찬 화면). 살구색 무대 하나가 주인공이다: 위쪽 줄에서 모음과 기준 목소리를
- * 고르고, 무대를 모음 지도가 채운다. 고른 모음의 범위는 흰 면에 보라 점선(S1의 목표 띠와 같은 모양), 다른 모음은 옅은 흰 면.
+ * 고르고, 무대를 모음 지도가 채운다. 고른 모음의 범위는 흰 면에 보라 점선(S1의 목표 띠와 같은 모양), 다른 모음은
+ * 옅은 흰 면에 회보라 테두리(접근성 3차 채점: 흰 50% 면만으로는 살구 무대와 1.07:1이라 지도가 안 보였다).
  * 2초 동안 모음을 이어서 내면 소리 나는 동안의 자리가 작은 점으로, 이번 소리가 큰 보라 점 '나'로 찍힌다.
  * 범위는 넓은 참고 영역이고, 결과는 맞다·틀리다가 아니라 입(벌림, 둥글게, 혀 앞뒤)에 대한 말로 한다.
  * Hz·F1·F2 숫자는 화면에 내지 않는다. 지도의 축은 말(입을 크게 벌림, 혀가 뒤로)로만 읽는다.
@@ -106,42 +109,29 @@ export function VowelInstrument() {
   }, [calm, mic, setPick, target]);
 
   const busy = phase === 'hold';
-  const blocked = mic.state === 'denied' || mic.state === 'unsupported' || mic.state === 'error';
   const words = last ? resultWords(last) : null;
+  // 학습 탭 진도(state/speakDone): 고른 모음의 범위 안에 든 날만 센다
+  useEffect(() => { if (takes[0]?.fb.inside) markSpeakPass('S4'); }, [takes]);
 
   return (
     <div className={css.body}>
       <section className={css.stage} data-kind="vowel" aria-labelledby="vw-h">
         <h2 id="vw-h" className="visually-hidden">모음 지도</h2>
         <div className={css.stageTop}>
-          <div className={`${css.seg} ${v.vowels}`} role="radiogroup" aria-label="연습할 모음" onKeyDown={radioKeys}>
-            {VOWELS.map((k, i) => (
-              <button key={k} type="button" role="radio" aria-checked={k === target} tabIndex={rovingTab(k === target, i, true)}
-                className={v.vowel} onClick={() => { setTarget(k); setPhase('idle'); }} disabled={busy}>
-                {k}
-              </button>
-            ))}
-          </div>
-          <div className={`${css.seg} ${css.segFill}`} role="radiogroup" aria-label="기준 목소리" onKeyDown={radioKeys}>
-            {(['auto', 'm', 'f'] as const).map((k, i) => (
-              <button key={k} type="button" role="radio" aria-checked={setPick === k} tabIndex={rovingTab(setPick === k, i, true)} onClick={() => setSetPick(k)} disabled={busy}>
-                {k === 'auto' ? '자동' : SET_LABEL[k]}
-              </button>
-            ))}
-          </div>
+          <Pick label="연습할 모음" className={v.vowels} size="lg" value={target} busy={busy}
+            onChange={(k) => { setTarget(k); setPhase('idle'); }}
+            options={VOWELS.map((k) => ({ value: k, label: <span className={v.vowel}>{k}</span> }))} />
+          <Pick label="기준 목소리" name="기준 목소리" className={v.setPick} value={setPick} busy={busy} onChange={setSetPick}
+            options={(['auto', 'm', 'f'] as const).map((k) => ({ value: k, label: wrap(k === 'auto' ? '자동' : SET_LABEL[k]) }))} />
         </div>
         <Chart set={voiceSet} target={target} live={live} take={phase === 'hold' ? null : last} />
       </section>
 
       <div className={css.act}>
         <div className={css.btns}>
-          {busy ? (
-            <button type="button" className={css.line} onClick={stop}><Stop size={20} weight="fill" aria-hidden />멈추기</button>
-          ) : (
-            <button type="button" className={css.go} onClick={run} disabled={blocked || mic.state === 'asking'}>
-              {last ? <ArrowClockwise size={22} weight="bold" aria-hidden /> : <Microphone size={22} weight="fill" aria-hidden />}
-              {last ? '한 번 더' : `‘${target}’ 소리 내기`}
-            </button>
+          {busy ? <Listening onClick={stop} verb="멈추기" /> : (
+            <Go again={!!last} onClick={run} disabled={goDisabled(mic.state)}
+              label={last && mic.state !== 'denied' && mic.state !== 'error' ? '한 번 더' : goLabel(mic.state, `‘${target}’ 말하기 시작`)} />
           )}
         </div>
         <div className={css.say} aria-live="polite">
@@ -158,7 +148,7 @@ export function VowelInstrument() {
                 <span className={css.resultText}>
                   <b>{words.head}</b>
                   {words.tips.map((t) => <span key={t}>{t}</span>)}
-                  {last.auto && <span className={v.setLine}>({SET_LABEL[last.set]} 기준)</span>}
+                  {last.auto && <span>({SET_LABEL[last.set]} 기준)</span>}
                 </span>
               </motion.p>
             ) : (
@@ -169,24 +159,18 @@ export function VowelInstrument() {
           </AnimatePresence>
         </div>
       </div>
-      {blocked && (
-        <p className={css.blocked} role="alert">
-          {mic.state === 'denied' ? '주소창 왼쪽 자물쇠 모양을 눌러 마이크를 허용한 뒤 다시 시도해 주세요.' : '이 기기에서는 마이크를 쓸 수 없어요. 최신 크롬, 사파리, 엣지에서 열어 주세요.'}
-        </p>
-      )}
+      <Blocked state={mic.state} />
+      <Foot line={FOOT_LOCAL} />
 
       {takes.length > 0 && (
         <section className={css.tries} aria-labelledby="vw-tries">
           <div className={css.triesHead}>
             <h2 id="vw-tries">이번 시도</h2>
-            <span>화면을 나가면 지워져요</span>
           </div>
           <ol>
             {takes.map((t) => (
               <li key={t.id} data-ok={t.fb.inside || undefined}>
-                <span className={css.tryMark} aria-label={t.fb.inside ? '범위 안' : '다시 해 보기'}>
-                  {t.fb.inside ? <Check size={14} weight="bold" /> : <ArrowClockwise size={14} weight="bold" />}
-                </span>
+                <TryMark ok={t.fb.inside} okText="범위 안" />
                 <b>{t.target}</b>
                 <span>{t.fb.inside ? '범위 안' : `‘${t.fb.near}’ 쪽`}</span>
               </li>
@@ -194,16 +178,6 @@ export function VowelInstrument() {
           </ol>
         </section>
       )}
-
-      <details className={css.how}>
-        <summary>처음이라면 이렇게 해요<CaretDown size={18} weight="bold" aria-hidden /></summary>
-        <ol className={css.steps}>
-          <li>위에서 모음을 골라요. 단추 옆 한 줄이 입 모양 요령이에요.</li>
-          <li>단추를 누르고 그 모음을 <b>2초 동안</b> 길게 이어서 내요.</li>
-          <li>작은 점들이 소리 나는 동안의 자리, 큰 보라 점 ‘나’가 이번 소리예요. 점선 범위 쪽으로 가 보세요.</li>
-          <li>지도에서 아래로 갈수록 입을 더 벌린 소리, 오른쪽으로 갈수록 혀가 뒤로 간 소리예요.</li>
-        </ol>
-      </details>
     </div>
   );
 }
