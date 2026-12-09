@@ -1,7 +1,7 @@
 /* 살아 있는 미리보기: 칸을 가득 채우고, 안의 재료만 크게. 글은 최소, 남는 글은 15px 이상 진한 회색 */
 
 /* 듣기: 음절 칸마다 그 소리의 모양(높은 소리 보라, 낮은 소리 주황), 첫소리 구간 표시 */
-.listen { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; height: 100%; padding: 16px; min-height: 0; }
+.listen { container: listen / size; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; height: 100%; padding: 16px; min-height: 0; }
 .sylls { display: flex; justify-content: center; align-items: stretch; gap: 10px; min-height: 0; }
 .syl {
   position: relative; flex: 1 1 0; max-width: 168px; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: center; gap: 6px;
@@ -36,6 +36,15 @@ button.syl:active { transform: scale(0.96); }
 .listen[data-size='lg'] { padding: 20px 24px; }
 .listen[data-size='lg'] .syl { max-width: 240px; border-radius: 28px; padding: 22px 16px 20px; }
 .listen[data-size='lg'] .sylText { font-size: 3.5rem; }
+/* 낮은 칸: 글자 | 소리 모양을 한 줄로(겹치지 않게), 색 범례는 접고 '기계 생성 음성'은 남긴다 */
+@container listen (max-height: 200px) {
+  .listen[data-size='md'] .syl { grid-template-rows: none; grid-template-columns: auto minmax(0, 1fr); padding: 8px 12px; gap: 10px; border-radius: 18px; }
+  .listen[data-size='md'] .sylText { order: -1; font-size: 2rem; }
+  .listen[data-size='md'] .sylWave { padding-bottom: 0; }
+  .listen[data-size='md'] .sylWave > div { gap: 2px; }
+  .listen[data-size='md'] .sylWave > div > span { min-width: 2px; }
+  .listen[data-size='md'] .legend { display: none; }
+}
 /* 작은 미리보기: 모양 띠 아래 글자, 누를 것 없음 */
 .listen[data-size='sm'] { grid-template-rows: minmax(0, 1fr); padding: 12px; }
 .listen[data-size='sm'] .syl { cursor: default; padding: 8px 6px 10px; border-radius: 16px; gap: 2px; }

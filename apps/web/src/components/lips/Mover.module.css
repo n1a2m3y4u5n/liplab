@@ -3,6 +3,8 @@
   position: relative; display: grid; place-items: center; width: 100%; max-width: 560px; aspect-ratio: 4 / 3;
   border-radius: var(--r-tile); background: var(--paper-2); overflow: hidden;
 }
+/* 3D가 뜨면 턱 아래 빈 곳이 목 그늘처럼 보이게(흰 칸이면 얼굴이 오려 낸 것처럼 보였다) */
+.mover[data-three] { background: linear-gradient(180deg, #a5806f 0%, #6e5046 55%, #3e2b26 100%); }
 .mover[data-tap] { cursor: pointer; }
 .mover[data-tap]:focus-visible { outline: 3px solid var(--action); outline-offset: -3px; }
 .mover :global(svg[data-crop]) { --lw: 2px; width: 74%; }
