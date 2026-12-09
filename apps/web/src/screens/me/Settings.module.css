@@ -1,20 +1,39 @@
-/* 보기 설정(결정 0020): 글자 크기 고르기 하나(칸마다 그 크기의 '가'), 미리 보기, 켜고 끄는 줄.
-   휴대폰 한 줄: 글자 크기 → 미리 보기 → 켜고 끄는 줄(켜면 바로 위 그림이 바뀐다).
-   PC 두 칸(1.2 : 1): 왼쪽 글자 크기·켜고 끄는 줄, 오른쪽 미리 보기가 두 줄 높이를 채운다.
+/* 보기 설정(결정 0020): 글자 크기 고르기 하나(칸마다 그 크기의 '가'), 미리 보기, 켜고 끄는 줄, 소리.
+   휴대폰 한 줄: 글자 크기 → 미리 보기 → 켜고 끄는 줄(켜면 바로 위 그림이 바뀐다) → 소리.
+   PC 두 칸(1.2 : 1): 왼쪽 글자 크기·켜고 끄는 줄, 오른쪽 미리 보기가 두 줄 높이를 채운다. 그 아래 '소리'가 두 칸을
+   가로지르고, 안에서 같은 1.2 : 1로 나뉜다(왼쪽 목소리·빠르기, 오른쪽 잡음·바로 연결: 두 칸 끝선이 맞게).
    '꼭 필요한 것만 남기기'를 켜도 미리 보기는 남는다: 걷히는 것(목소리 표, 소리 모양, 셋째 칸)이 그 안에서 보인다. */
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
 .preview { display: flex; flex-direction: column; min-width: 0; }
 .preview > figure { flex: 1 1 auto; }
 @media (min-width: 1024px) {
   .layout {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 32px; row-gap: 32px;
-    grid-template-areas: 'size preview' 'comfort preview';
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: 32px; row-gap: 32px;
+    grid-template-areas: 'size preview' 'comfort preview' 'sound sound';
   }
   .size { grid-area: size; }
   .preview { grid-area: preview; }
   .comfort { grid-area: comfort; }
+  .sound { grid-area: sound; }
 }
 
 .stop { display: grid; justify-items: center; align-content: end; gap: 2px; min-height: 88px; padding: 8px 0; }
 .ga { font-size: calc(1.1875rem * var(--k)); font-weight: var(--fw-heavy); line-height: 1.1; }
 .pct { font-size: 0.9375rem; font-weight: var(--fw-bold); }
+
+/* 소리: 이름 한 줄(17px 굵게) 위에 고르기. 휴대폰은 한 줄로, PC는 1.2 : 1 두 칸(왼쪽 목소리·빠르기, 오른쪽 잡음·바로 연결) */
+.soundGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; min-width: 0; }
+.field { display: grid; gap: 8px; align-content: start; min-width: 0; }
+/* 고른 잡음이 무엇인지 한 줄(잉크, 작은 회색 설명 아님) */
+.line { font-size: 0.9375rem; font-weight: var(--fw-semibold); line-height: 1.45; color: var(--ink); word-break: keep-all; }
+.stream { align-self: end; }
+@media (min-width: 1024px) {
+  .soundGrid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 32px; row-gap: 24px;
+    grid-template-areas: 'voice noise' 'rate stream'; align-items: start;
+  }
+  .soundGrid > :nth-child(1) { grid-area: voice; }
+  .soundGrid > :nth-child(2) { grid-area: noise; }
+  .soundGrid > :nth-child(3) { grid-area: rate; }
+  .soundGrid > :nth-child(4) { grid-area: stream; align-self: end; }
+}

@@ -20,11 +20,36 @@ function rng(seed: number) {
 }
 
 /**
+ * 학습자가 고른 목소리(인공와우 사용자 3차 채점 4번): 번갈아(기본, 녹음된 목소리를 고르게 돌림)·여성만·남성만.
+ * 덱을 만들 때 정한다. 재생할 때 바꾸면 결과 기록(outcome.voice)이 실제로 들은 목소리와 어긋난다.
+ */
+export type VoicePref = 'mix' | 'f' | 'm';
+export const VOICE_PREFS: readonly VoicePref[] = ['mix', 'f', 'm'];
+export const voiceFits = (v: Voice, pref: VoicePref) => pref === 'mix' || v.startsWith(pref);
+/** `vs` 가운데 선호에 맞는 목소리. 하나도 없으면(그 음절에 그 성별 녹음이 없으면) 있는 목소리 전부로 되돌린다 */
+export function preferred(vs: readonly Voice[], pref: VoicePref): Voice[] {
+  const fit = vs.filter((v) => voiceFits(v, pref));
+  return fit.length ? fit : [...vs];
+}
+
+/**
+ * 놓친 문항을 소리만으로 다시 들을 때의 목소리(02-learning-design §4.4 '다른 목소리로'). 고른 성별 안에서 처음 들은
+ * 목소리(`heard`)와 다른 것을 먼저 찾고, 그 성별 녹음이 하나뿐이면 같은 목소리로, 그 성별 녹음이 없을 때만 다른 성별로 간다.
+ * `proposed`는 연습 진행(useSession)이 고른 다른 목소리: 선호에 맞고 처음 들은 목소리와 다르면 그대로 쓴다.
+ */
+export function retestVoice(answer: string, pref: VoicePref, proposed: Voice, heard: Voice | undefined): Voice {
+  const vs = voicesFor(answer);
+  if (proposed !== heard && voiceFits(proposed, pref) && vs.includes(proposed)) return proposed;
+  return vs.find((v) => v !== heard && voiceFits(v, pref)) ?? vs.find((v) => voiceFits(v, pref)) ?? vs.find((v) => v !== heard) ?? proposed;
+}
+
+/**
  * `model`: choose the core items with the learner model (listen/learner) instead of at random (default
  * `LEARNER_DEFAULT.core`); `prior`: the model's per-item hook (default: the plan's audiogram, `ladderHearingPrior`);
- * `tune`: the simulator's ablations only.
+ * `tune`: the simulator's ablations only. `voice`: 학습자가 고른 목소리(기본 번갈아). 목소리 고르기는 난수를 쓰지 않아서,
+ * 같은 시드면 선호만 바꿔도 문항·보기·순서는 그대로이고 목소리만 바뀐다(연습 중에 바꿀 때 남은 문항을 이렇게 다시 만든다).
  */
-export type DeckOpts = { model?: boolean; prior?: ItemPrior; tune?: Partial<CoreTune> };
+export type DeckOpts = { model?: boolean; prior?: ItemPrior; tune?: Partial<CoreTune>; voice?: VoicePref };
 
 /**
  * The audiogram as the learner model's starting prior: which ladder items are harder or easier to tell apart by ear
@@ -93,7 +118,8 @@ export function buildDeck(plan: Plan, history: SessionLog[], seed: number, o: De
     last = answer;
     // rotate talkers so mastery sees at least two voices; only voices that recorded this syllable. An upkeep card
     // (the model checking a familiar sound) takes the talker that sound was heard in least, when it recorded it.
-    const vs = voicesFor(answer);
+    // 여성만·남성만을 고르면 그 성별 안에서 돌리고, 그 음절에 그 성별 녹음이 없을 때만 있는 목소리로 되돌린다.
+    const vs = preferred(voicesFor(answer), o.voice ?? 'mix');
     const held = chosen?.check && answer === chosen.answer ? chosen.voices?.find((v) => vs.includes(v as Voice)) : undefined;
     const voice = (held as Voice | undefined) ?? [...vs].sort((a, b) => (voiceUse.get(a) ?? 0) - (voiceUse.get(b) ?? 0))[0] ?? 'f1';
     voiceUse.set(voice, (voiceUse.get(voice) ?? 0) + 1);

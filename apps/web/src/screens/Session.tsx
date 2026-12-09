@@ -1,27 +1,28 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { AnimatePresence, m as motion } from 'motion/react';
 import { useCalm } from '../components/ui/useCalm';
 import { ProgressTicks } from '../components/ui/ProgressTicks';
-import { contrastPoint, practiceActions, practiceStore, targetPhoneme } from '../state/practice';
+import { contrastPoint, practiceActions, practiceStore, targetPhoneme, type Voice } from '../state/practice';
 import { PHONEMES, bandOf } from '../data/phonemes';
 import { profileStore } from '../state/profile';
-import { SEGMENT_LABEL, todayPlan } from '../session/plan';
-import { buildDeck, deckSeed } from '../session/deck';
+import { SEGMENT_LABEL, todayPlan, type Plan } from '../session/plan';
+import { buildDeck, deckSeed, retestVoice, voiceFits, type VoicePref } from '../session/deck';
 import { josa } from '../lib/josa';
-import { ArrowClockwise, ArrowRight, Ear, Play, Question, SpeakerHigh, X } from '@phosphor-icons/react';
+import { ArrowClockwise, ArrowRight, CaretDown, Ear, Phone, Play, Question, SpeakerHigh, X } from '@phosphor-icons/react';
 import { Segmented } from '../components/ui/Segmented';
 import { NOT_CARE } from '../listen/notice';
-import { sessionPrefs } from '../session/prefs';
+import { NOISE_LINE, NOISE_PICKS, RATE_PICKS, VOICE_PICKS, sessionPrefs, soundPrefs, type RatePref } from '../session/prefs';
 import { pauseSignal } from '../session/pause';
-import type { WithUnsure } from '../session/unsure';
+import { BABBLE_SHORT, crowdFor, inCrowd, phoneLine, roomFor, roomNote, type HeardTag, type NoisePref, type Room, type WithHeard } from '../session/heard';
+import { hash } from '../listen/rand';
 import { Waveform } from '../components/Waveform';
 import { audioContext, envelope, haptic, load, play, unlock, type Playback } from '../audio/engine';
 import { mixInNoise } from '../audio/mix';
 import { alignPair } from '../audio/align';
 import { ssnBuffer } from '../audio/ssn';
 import { weightedSnr } from '@liplab/engine';
-import { clipUrl, useSession, type Item } from '../session/useSession';
+import { clipUrl, useSession, type Item, type Outcome } from '../session/useSession';
 import { AddedNote } from '../components/session/SettingsSheet';
 import { LowHighStrip } from '../components/session/LowHighStrip';
 import css from './Session.module.css';
@@ -108,35 +109,47 @@ function CheckMark() {
   );
 }
 
-/** 잡음 단계 이름: 말소리가 잡음보다 얼마나 큰지(데시벨)를 세 칸으로. 적응형 추적이 움직이는 값을 그대로 따라간다 */
+/** 잡음 크기 이름: 말소리가 잡음보다 얼마나 큰지(데시벨)를 세 칸으로. 적응형 추적이 움직이는 값을 그대로 따라간다 */
 const noiseStep = (snr: number) => (snr >= 10 ? '작게' : snr >= 4 ? '중간' : '크게');
 
 /**
- * 잡음 칩: 말소리·잡음 두 막대를 실제 크기 비율로 그리고(+15면 잡음 막대가 가늘다, 0이면 같다), 단계 이름과 숫자를 한 줄로.
- * 단위는 한국어로 쓴다('데시벨', 결정 0020 영어 금지).
+ * 잡음 칩 안: 말소리·잡음 두 막대를 실제 크기 비율로 그리고(+15면 잡음 막대가 가늘다, 0이면 같다), 잡음 이름·크기와 숫자를
+ * 한 줄로. 단위는 한국어로 쓴다('데시벨', 결정 0020 영어 금지).
  */
-function SnrLabel({ snr }: { snr: number }) {
+function SnrText({ snr, kind }: { snr: number; kind: string }) {
   const n = Math.abs(Math.round(snr));
   const ratio = Math.pow(10, -Math.abs(snr) / 20); // 작은 쪽의 높이(큰 쪽 대비)
   const speechH = snr >= 0 ? 1 : ratio;
   const noiseH = snr >= 0 ? ratio : 1;
   return (
-    <span className={css.chip} data-k="noise">
+    <>
       <span className={css.snrBars} aria-hidden>
         <i style={{ ['--h' as string]: Math.max(0.12, speechH).toFixed(2) }} />
         <i data-noise style={{ ['--h' as string]: Math.max(0.12, noiseH).toFixed(2) }} />
       </span>
-      <span>‘쉬’ 잡음 {noiseStep(snr)}, {n === 0 ? '말소리와 같은 크기' : <>말소리가 <span className="num">{n}</span>데시벨 {snr > 0 ? '더 커요' : '더 작아요'}</>}</span>
-    </span>
+      <span>{kind} {noiseStep(snr)}, {n === 0 ? '말소리와 같은 크기' : <>말소리가 <span className="num">{n}</span>데시벨 {snr > 0 ? '더 커요' : '더 작아요'}</>}</span>
+    </>
   );
 }
 
 const VOICE_NAME = (v: string) => `${v.startsWith('f') ? '여성' : '남성'} ${v.slice(1)}`;
-/** 빠르기: 독화 화면과 같은 고르기, 앱 어디서나 '천천히 | 보통' 순서 */
-const RATES = [
-  { value: 0.8 as const, label: '천천히' },
-  { value: 1 as const, label: '보통' },
-];
+const GENDER = (v: string) => (v.startsWith('f') ? '여성' : '남성');
+/** 빠르기: 독화 화면과 같은 고르기(회색 홈), 앱 어디서나 '천천히 | 보통 | 빠르게' 순서. 배수를 이름 옆에 같은 크기로 */
+const RATES = RATE_PICKS.map((r) => ({
+  value: r.value,
+  label: r.value === 1 ? r.label : <span>{r.label} <span className="num">{r.times}</span>배</span>,
+  aria: `${r.label} ${r.times}배`,
+}));
+
+/** 잡음·전화를 입힌 소리. `want`: 고른 대로라면 무엇이었어야 하는지(웅성거림을 못 만들면 room은 'ssn') */
+type Made = Clip & { key: string; want: Room; room: Exclude<Room, 'quiet'>; from: Clip; snr?: number; floor?: number[] };
+type SnrState = NonNullable<Plan['noise']>['state'];
+
+function toBuffer(ctx: BaseAudioContext, x: Float32Array, sr: number): AudioBuffer {
+  const b = ctx.createBuffer(1, Math.max(1, x.length), sr);
+  b.getChannelData(0).set(x);
+  return b;
+}
 
 /** A few words under the compare view for what to look and listen for in the marked stretch. */
 function diffCue(pos: '첫소리' | '모음' | '받침' | '음절 수', a: string, b: string): string {
@@ -163,7 +176,12 @@ function useTodayDeck() {
     const sessions = practiceStore.get().sessions;
     const profile = profileStore.get();
     const plan = todayPlan(extra ? { ...profile, minutes: 5 } : profile, sessions, Date.now(), pick);
-    return { plan, deck: buildDeck(plan, sessions, deckSeed(Date.now(), sessions)) };
+    const seed = deckSeed(Date.now(), sessions);
+    // 목소리 선호(보기 설정 '소리')는 덱을 만들 때 넣는다. 연습 중에 바꾸면 같은 시드로 다시 만든 덱의 목소리를 남은 문항에
+    // 쓴다: 목소리 고르기는 난수를 쓰지 않아 문항·보기·순서는 그대로다(session/deck, 시드는 바꾸지 않는다)
+    const voicedAs = (v: VoicePref) => buildDeck(plan, sessions, seed, { voice: v });
+    const voice = soundPrefs().voice;
+    return { plan, deck: voicedAs(voice), voice, voicedAs };
   })[0];
 }
 
@@ -193,13 +211,20 @@ export function Session() {
 }
 
 function SessionRun() {
-  const { plan, deck } = useTodayDeck();
+  const { plan, deck, voice: deckVoice, voicedAs } = useTodayDeck();
   const s = useSession(deck);
   const nav = useNavigate();
   const reduce = useCalm();
-  const [rate, setRate] = useState<1 | 0.8>(1);
-  // 잡음 끄기(이번 연습만): 적응형 잡음 추적과 부딪히지 않게, 끈 동안은 조용히 들려주고 잡음 단계를 움직이지 않는다
-  const [quietOnly, setQuietOnly] = useState(false);
+  // 목소리·잡음·빠르기(인공와우 사용자 3차 채점 4번): 보기 설정의 기본값으로 시작하고, 재생판 칩에서 이번 연습만 바꾼다
+  const [start] = useState(soundPrefs);
+  const [rate, setRate] = useState<RatePref>(start.rate);
+  const [voicePref, setVoicePref] = useState<VoicePref>(deckVoice);
+  // 잡음 '조용'은 예전 '잡음 끄기': 적응형 잡음 추적과 부딪히지 않게, 조용한 동안은 잡음 크기를 움직이지 않는다
+  const [noisePref, setNoisePref] = useState<NoisePref>(start.noise);
+  const [open, setOpen] = useState<'none' | 'voice' | 'noise'>('none');
+  // 문항마다 실제로 들려준 목소리(기록은 이것으로 남긴다)와 웅성거림·전화로 들은 문항(세션 곁 기록 `heard`)
+  const [heardVoice, setHeardVoice] = useState<Record<string, Voice>>({});
+  const tags = useRef(new Map<string, Omit<HeardTag, 'at'>>());
   // 쉬어 가기 신호(session/pause, 학습과학 3차 채점 8번): 'ask' 묻는 중, 'on' 보고도 이어 함. 한 연습에 한 번만 묻는다.
   // 이어 한 때(pausedAt) 뒤의 오답은 학습자 모델이 절반만 믿는다(session/unsure, listen/learner TIRED_WEIGHT)
   const [pause, setPause] = useState<'none' | 'ask' | 'on'>('none');
@@ -221,22 +246,59 @@ function SessionRun() {
   const restingNow = !!item && item.seg === 'review' && !item.retest && (plan.resting ?? []).some((r) => item.options.every((o) => r.set.includes(o)));
   const setHinted = s.setHinted;
   useEffect(() => { if (restingNow) setHinted(true); }, [item?.key, restingNow, setHinted]);
-  const quiet = useClip(item?.answer, item?.voice);
-  const noiseBuf = useNoise(!!plan.noise);
+  // 목소리: 덱을 만든 선호와 지금 선호가 다르면 같은 시드로 다시 만든 덱의 목소리(남은 문항). 소리만 다시 듣기는 고른 성별
+  // 안에서 처음 들은 목소리와 다른 것(session/deck retestVoice)
+  const over = useMemo(() => (voicePref === deckVoice ? null : new Map(voicedAs(voicePref).map((d) => [d.key, d.voice] as const))), [voicePref, deckVoice, voicedAs]);
+  const voiceNow: Voice | undefined = !item ? undefined
+    : item.retest ? retestVoice(item.answer, voicePref, item.voice, heardVoice[item.key.slice(0, -1)])
+    : over?.get(item.key) ?? item.voice;
+  const quiet = useClip(item?.answer, voiceNow);
+  const planNoise = !!plan.noise;
+  const noiseBuf = useNoise(planNoise);
+  const room: Room = item ? roomFor(noisePref, planNoise, item.noisy) : 'quiet';
   // noise level: the engine's weighted up-down, carried through the session from the plan's start point
   const snrRef = useRef(plan.noise?.state ?? null);
-  const [mixed, setMixed] = useState<(Clip & { key: string; snr: number; floor: number[] }) | null>(null);
+  // 웅성거림은 이 연습 안에서만 따로 추적한다(처음엔 ‘쉬’의 지금 크기). 연습 기록의 snr과 ‘쉬’ 추적에는 섞지 않는다(session/heard)
+  const babbleRef = useRef<SnrState | null>(null);
+  const [made, setMade] = useState<Made | null>(null);
+  const itemKey = item?.key;
+  const itemOptions = item?.options;
   useEffect(() => {
-    if (!item?.noisy || !quiet || !noiseBuf || !snrRef.current) return;
-    const snr = snrRef.current.level;
-    const m = mixInNoise(audioContext(), quiet.buf, noiseBuf, snr);
-    setMixed({ buf: m.buf, env: m.env, floor: m.floor, key: item.key, snr });
-  }, [item?.key, item?.noisy, quiet, noiseBuf]);
-  const noisyNow = !!item?.noisy && !!plan.noise && !quietOnly;
-  const clip = noisyNow ? (mixed?.key === item?.key ? mixed : null) : quiet;
+    if (!itemKey || !itemOptions || !quiet || !voiceNow || room === 'quiet') return;
+    let live = true;
+    const ctx = audioContext();
+    const sr = quiet.buf.sampleRate;
+    const x = quiet.buf.getChannelData(0);
+    const done = (m: Omit<Made, 'key' | 'want' | 'from'>) => { if (live) setMade({ ...m, key: itemKey, want: room, from: quiet }); };
+    (async () => {
+      if (room === 'phone') {
+        const buf = toBuffer(ctx, phoneLine(x, sr), sr);
+        return done({ room: 'phone', buf, env: envelope(buf, 36) });
+      }
+      if (room === 'babble') {
+        const bed = await crowdFor(deck, { options: itemOptions, voice: voiceNow }, sr).catch(() => null);
+        if (!live) return;
+        if (bed && snrRef.current) {
+          babbleRef.current ??= { ...snrRef.current };
+          const snr = babbleRef.current.level;
+          const m = inCrowd(x, bed, sr, snr, hash(itemKey));
+          return done({ room: 'babble', buf: toBuffer(ctx, m.out, sr), env: m.env, floor: m.floor, snr });
+        }
+        // 웅성거림을 만들 녹음이 모자라면 ‘쉬’로(화면에 한 줄로 알린다)
+      }
+      if (!noiseBuf || !snrRef.current) return;
+      const snr = snrRef.current.level;
+      const m = mixInNoise(ctx, quiet.buf, noiseBuf, snr);
+      done({ room: 'ssn', buf: m.buf, env: m.env, floor: m.floor, snr });
+    })().catch(() => {});
+    return () => { live = false; };
+  }, [itemKey, itemOptions, room, quiet, noiseBuf, voiceNow, deck]);
+  const ready = made && made.key === itemKey && made.want === room && made.from === quiet ? made : null;
+  const clip: Clip | null = room === 'quiet' ? quiet : ready;
+  const fell = room === 'babble' && ready?.room === 'ssn';
   // 견줄 소리: 틀렸으면 고른 답, '모르겠어요'면 정답 곁의 다른 보기(보기가 둘이면 바로 그 짝)
   const other = s.phase === 'answered-retry' ? s.picked : s.phase === 'answered-unsure' && item ? item.options.find((o) => o !== item.answer) ?? null : null;
-  const pickedClip = useClip(other ?? undefined, item?.voice);
+  const pickedClip = useClip(other ?? undefined, voiceNow);
   // compare view: both clean clips on one time axis, aligned where the vowel starts, with the stretch that differs
   const diffPos = item && other ? contrastPoint(item.answer, item.options)?.pos ?? null : null;
   const aligned = useMemo(
@@ -244,7 +306,7 @@ function SessionRun() {
     [quiet, pickedClip, diffPos],
   );
 
-  useEffect(() => { setPlays(0); setPanel('none'); setPb(null); setCmp({ a: null, b: null, on: null }); }, [item?.key]);
+  useEffect(() => { setPlays(0); setPanel('none'); setPb(null); setCmp({ a: null, b: null, on: null }); setOpen('none'); }, [item?.key]);
   // 새 문항이 뜨면 포커스를 재생 단추로(접근성 2차 채점: '다음' 뒤 포커스가 BODY로 떨어졌다, WCAG 2.4.3).
   // 단추는 소리를 받는 동안에도 disabled가 아니라 aria-disabled라서 포커스를 잃지 않는다
   useEffect(() => { playRef.current?.focus({ preventScroll: true }); }, [item?.key]);
@@ -269,7 +331,14 @@ function SessionRun() {
     if (partial && !s.outcomes.some((o) => !o.unsure)) return null;
     // the session goes into the local practice log first; Done reads it back by id (survives reload)
     const id = `s${s.startedAt.toString(36)}`;
-    const entry: WithUnsure = {
+    // 목소리는 실제로 들려준 것(연습 중에 목소리를 바꿨거나 다시 듣기 목소리를 고른 성별로 맞췄을 때 덱의 목소리와 다르다)
+    const voiceOf = (o: Outcome) => heardVoice[o.key] ?? o.voice;
+    // 웅성거림·전화로 들은 답: 이 기기에만 남기는 곁 기록(trial.snr은 ‘쉬’ 추적 전용, session/heard)
+    const heard = s.outcomes.flatMap((o) => {
+      const t = tags.current.get(o.key);
+      return t ? [{ at: o.at, ...t }] : [];
+    });
+    const entry: WithHeard = {
       id,
       unit: plan.step.id,
       title: plan.step.title,
@@ -277,14 +346,15 @@ function SessionRun() {
       startedAt: s.startedAt,
       endedAt: Date.now(),
       effort: null,
-      trials: s.outcomes.filter((o) => !o.unsure).map((o) => ({ at: o.at, contrast: o.contrast, options: o.options, answer: o.answer, picked: o.picked, correct: o.picked === o.answer, retest: o.retest, hinted: o.hinted, ms: Math.round(o.ms), voice: o.voice, ...(o.snr !== undefined ? { snr: o.snr } : {}) })),
+      trials: s.outcomes.filter((o) => !o.unsure).map((o) => ({ at: o.at, contrast: o.contrast, options: o.options, answer: o.answer, picked: o.picked, correct: o.picked === o.answer, retest: o.retest, hinted: o.hinted, ms: Math.round(o.ms), voice: voiceOf(o), ...(o.snr !== undefined ? { snr: o.snr } : {}) })),
       // '모르겠어요'는 오답과 따로, 이 기기에만 남긴다(session/unsure)
-      unsure: s.outcomes.filter((o) => o.unsure).map((o) => ({ at: o.at, answer: o.answer, options: o.options, voice: o.voice, contrast: o.contrast, ...(o.snr !== undefined ? { snr: o.snr } : {}) })),
+      unsure: s.outcomes.filter((o) => o.unsure).map((o) => ({ at: o.at, answer: o.answer, options: o.options, voice: voiceOf(o), contrast: o.contrast, ...(o.snr !== undefined ? { snr: o.snr } : {}) })),
       ...(pausedAt.current !== null ? { pausedAt: pausedAt.current } : {}),
+      ...(heard.length ? { heard } : {}),
     };
     practiceActions.record(entry);
     return id;
-  }, [s.outcomes, s.startedAt, plan]);
+  }, [s.outcomes, s.startedAt, plan, heardVoice]);
   useEffect(() => {
     if (!s.done) return;
     const id = save(false)!;
@@ -338,18 +408,59 @@ function SessionRun() {
    * 그대로였다(언어재활사 3차 채점 1번). 쉬어 가기를 묻는 중에 답하면 이어 하는 것으로 읽는다.
    */
   const choose = useCallback((opt: string | null) => {
-    if (s.phase !== 'ready') return;
+    if (s.phase !== 'ready' || !item) return;
     if (plays === 0) return;
     stopRef.current();
-    const snr = noisyNow && mixed ? mixed.snr : undefined;
+    // 연습 기록의 snr과 ‘쉬’ 추적은 ‘쉬’ 잡음으로 들은 답만(웅성거림을 못 만들어 ‘쉬’로 되돌린 문항 포함)
+    const snr = ready?.room === 'ssn' ? ready.snr : undefined;
     s.answer(opt, snr);
-    if (snr !== undefined && !item?.retest && snrRef.current) snrRef.current = weightedSnr(snrRef.current, opt !== null && opt === item?.answer ? 1 : 0);
+    const ok = opt !== null && opt === item.answer ? 1 : 0;
+    if (snr !== undefined && !item.retest && snrRef.current) snrRef.current = weightedSnr(snrRef.current, ok);
+    // 웅성거림은 따로 추적하고, 전화와 함께 세션 곁 기록에만 남긴다
+    if (ready?.room === 'babble' && !item.retest && babbleRef.current) babbleRef.current = weightedSnr(babbleRef.current, ok);
+    if (ready?.room === 'babble' || ready?.room === 'phone') tags.current.set(item.key, { room: ready.room, ...(ready.snr !== undefined ? { snr: ready.snr } : {}) });
+    else tags.current.delete(item.key);
+    if (voiceNow) setHeardVoice((h) => ({ ...h, [item.key]: voiceNow }));
     if (pause === 'ask') {
       pausedAt.current ??= Date.now();
       setPause('on');
     }
-    haptic(opt === item?.answer ? 'success' : 'retry');
-  }, [s, plays, item, noisyNow, mixed, pause]);
+    haptic(opt === item.answer ? 'success' : 'retry');
+  }, [s, plays, item, ready, voiceNow, pause]);
+
+  // 목소리·잡음을 바꾸면 그 문항의 소리가 바뀐다: 답하기 전이면 새 소리를 먼저 듣게 한다(기록이 실제로 들은 소리와 맞게)
+  const resetHearing = useCallback(() => {
+    stopRef.current();
+    if (s.phase === 'ready') { setPlays(0); setPb(null); }
+  }, [s.phase]);
+  const pickVoice = (v: VoicePref) => { if (v !== voicePref) { setVoicePref(v); resetHearing(); } };
+  const pickNoise = (v: NoisePref) => { if (v !== noisePref) { setNoisePref(v); resetHearing(); } };
+
+  // 칩을 누르면 바로 아래에 고르기가 열린다(펼침 단추: aria-expanded). Esc는 닫고 칩으로 포커스를 돌린다.
+  // 고르기 밖을 누르거나 포커스가 밖으로 나가면 닫힌다(고른 뒤에도 열려 있어 아래 한 줄을 읽을 수 있다)
+  const uid = useId();
+  const soundRef = useRef<HTMLDivElement>(null);
+  const voiceBtn = useRef<HTMLButtonElement>(null);
+  const noiseBtn = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (open === 'none') return;
+    const onDown = (e: PointerEvent) => { if (!soundRef.current?.contains(e.target as Node)) setOpen('none'); };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, [open]);
+  const onSoundKey = (e: ReactKeyboardEvent) => {
+    if (e.key !== 'Escape' || open === 'none') return;
+    e.preventDefault();
+    e.stopPropagation();
+    const btn = open === 'voice' ? voiceBtn.current : noiseBtn.current;
+    setOpen('none');
+    btn?.focus({ preventScroll: true });
+  };
+  const onSoundBlur = (e: FocusEvent) => {
+    const next = e.relatedTarget as Node | null;
+    if (next && !soundRef.current?.contains(next)) setOpen('none');
+  };
+  const toggle = (which: 'voice' | 'noise') => () => setOpen((o) => (o === which ? 'none' : which));
 
   // keyboard: space = play, 1..n = choose, enter = next
   useEffect(() => {
@@ -388,8 +499,23 @@ function SessionRun() {
   const missJamo = [target, pickedJamo].filter((j, i, a) => j && HZ_BY_LABEL.has(j) && a.indexOf(j) === i);
   const answered = answeredNow;
   const unsureNow = s.phase === 'answered-unsure';
-  // 오늘 이 연습에서 번갈아 쓰는 목소리 수(덱 전체)
-  const voices = new Set(s.deck.map((d) => d.voice)).size;
+  // 오늘 이 연습에서 번갈아 쓰는 목소리 수(덱 전체, 고른 성별 안에서)
+  const voices = new Set(s.deck.filter((d) => !d.retest).map((d) => over?.get(d.key) ?? d.voice).filter((v) => voiceFits(v, voicePref))).size;
+  const voiceTail = voicePref === 'f' ? '여성만' : voicePref === 'm' ? '남성만' : voices > 1 ? `${voices}명 번갈아` : null;
+  const voiceLine = voicePref === 'mix' ? `목소리 ${voices}명이 돌아가며 말해요` : `${voicePref === 'f' ? '여성' : '남성'} 목소리로만 들어요`;
+  // 재생판 아래 한 줄: 고른 것이 지금 문항에서 그대로 되지 않을 때 무엇을 하는지
+  const voiceFell = !!voiceNow && !voiceFits(voiceNow, voicePref);
+  const padNote = fell ? BABBLE_SHORT
+    : voiceFell ? `‘${item.answer}’${josa(item.answer, '은', '는')} ${voicePref === 'f' ? '여성' : '남성'} 녹음이 없어 ${GENDER(voiceNow!)} 목소리로 들어요`
+    : roomNote(noisePref, planNoise, item.noisy);
+  const noiseChip = ready && ready.room !== 'phone' && ready.snr !== undefined ? <SnrText snr={ready.snr} kind={ready.room === 'babble' ? '웅성거림' : '‘쉬’ 잡음'} />
+    : room === 'phone' ? <><Phone size={18} aria-hidden /><span>전화 음질</span></>
+    : room === 'babble' ? <span>웅성거림</span>
+    : room === 'ssn' ? <span>‘쉬’ 잡음</span>
+    : <span>{planNoise && item.noisy && noisePref === 'quiet' ? '조용한 곳, 잡음 끔' : '조용한 곳'}</span>;
+  const pickMotion = reduce
+    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0 } }
+    : { initial: { opacity: 0, y: -6 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -4, transition: { duration: 0.12 } }, transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] as const } };
   const lay = reduce ? false : true;
   const layT = { duration: 0.34, ease: [0.22, 1, 0.36, 1] as const };
 
@@ -405,12 +531,14 @@ function SessionRun() {
 
       <main className={css.main} data-answered={answered || undefined}>
         <div className={css.colPad}>
-          <motion.div layout={lay} transition={layT} className={css.pad} data-playing={playing || undefined}>
+          {/* 크기 움직임은 답한 때만(고르기를 펼칠 때 판 전체가 늘었다 줄었다 하지 않게, 펼침은 투명도+조금 내려오기) */}
+          <motion.div layout={lay} layoutDependency={answered} transition={layT} className={css.pad} data-playing={playing || undefined}>
             <div className={css.playSpot}>
               <motion.button
                 ref={playRef}
                 type="button"
                 layout={lay}
+                layoutDependency={answered}
                 className={css.play}
                 onClick={playTarget}
                 aria-disabled={!clip || undefined}
@@ -420,30 +548,50 @@ function SessionRun() {
               >
                 {plays === 0 ? <Play size={54} weight="fill" /> : <ArrowClockwise size={50} weight="bold" />}
               </motion.button>
-              <motion.div layout={lay ? 'position' : false} transition={layT} className={css.playText}>
+              <motion.div layout={lay ? 'position' : false} layoutDependency={answered} transition={layT} className={css.playText}>
                 <p className={css.playCap} aria-hidden>{!clip ? '소리 준비 중' : plays === 0 ? '눌러서 들어요' : '한 번 더 듣기'}</p>
-                {/* 지금 목소리와 잡음을 한 줄로: '여성 1'만 보여서 목소리 하나, 잡음 없음으로 읽혔다(인공와우 사용자 2차 채점) */}
-                <p className={css.voice}>
-                  <span className={css.chip}><SpeakerHigh size={18} aria-hidden /><span>기계 생성 음성, {VOICE_NAME(item.voice)}</span></span>
-                  {voices > 1 && <span className={css.chip}><span>목소리 <span className="num">{voices}</span>명 번갈아</span></span>}
-                  {noisyNow && mixed ? <SnrLabel snr={mixed.snr} /> : <span className={css.chip}>{plan.noise && item.noisy && quietOnly ? '조용한 곳, 잡음 끔' : '조용한 곳'}</span>}
-                </p>
+                {/* 지금 목소리와 잡음: 칩을 누르면 바로 아래에서 고른다(인공와우 사용자 3차 채점 4번: 보이기만 하고 누를 수 없었다).
+                    도구 단추 모양(흰 바탕 + 선, 열리면 옅은 보라 + 보라 선). 이번 연습에만 쓰고 기본값은 보기 설정 '소리' */}
+                <div ref={soundRef} className={css.sound} onKeyDown={onSoundKey} onBlur={onSoundBlur}>
+                  <div className={css.voice}>
+                    <button ref={voiceBtn} type="button" className={css.chipBtn} aria-expanded={open === 'voice'} aria-controls={`${uid}-voice`} onClick={toggle('voice')}>
+                      <SpeakerHigh size={18} aria-hidden />
+                      <span><span className="visually-hidden">목소리 고르기, 지금 </span>기계 생성 음성, {VOICE_NAME(voiceNow ?? item.voice)}{voiceTail && <span className={css.tail}> · {voiceTail}</span>}</span>
+                      <CaretDown size={16} weight="bold" className={css.caret} aria-hidden />
+                    </button>
+                    <button ref={noiseBtn} type="button" className={css.chipBtn} data-k="noise" aria-expanded={open === 'noise'} aria-controls={`${uid}-noise`} onClick={toggle('noise')}>
+                      <span className="visually-hidden">잡음 고르기, 지금 </span>
+                      {noiseChip}
+                      <CaretDown size={16} weight="bold" className={css.caret} aria-hidden />
+                    </button>
+                  </div>
+                  <AnimatePresence initial={false} mode="wait">
+                    {open === 'voice' && (
+                      <motion.div key="voice" id={`${uid}-voice`} className={css.picker} {...pickMotion}>
+                        <Segmented<VoicePref> label="목소리 고르기" value={voicePref} options={VOICE_PICKS} onChange={pickVoice} />
+                        <p className={css.pickLine}>{voiceLine}</p>
+                      </motion.div>
+                    )}
+                    {open === 'noise' && (
+                      <motion.div key="noise" id={`${uid}-noise`} className={css.picker} {...pickMotion}>
+                        <Segmented<NoisePref> label="잡음 고르기" value={noisePref} options={NOISE_PICKS} onChange={pickNoise} />
+                        <p className={css.pickLine}>{NOISE_LINE[noisePref]}</p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                  {padNote && <p className={css.padNote} aria-live="polite">{padNote}</p>}
+                </div>
               </motion.div>
             </div>
             {/* 소리 모양은 한 번 들은 뒤에만: 듣기 전의 빈 점줄은 고장처럼 보였다(결정 0020) */}
             {(plays > 0 || answered) && (
               <div className={css.waveWrap}>
-                <Waveform env={clip?.env ?? null} noise={noisyNow && clip === mixed ? mixed?.floor : null} playback={pb} band={band} height={84} label={noisyNow ? '지금 들은 소리의 모양. 빗금은 함께 깔린 잡음이에요' : '지금 들은 소리의 모양'} />
+                <Waveform env={clip?.env ?? null} noise={ready?.floor ?? null} playback={pb} band={band} height={84} label={ready?.floor ? '지금 들은 소리의 모양. 빗금은 함께 깔린 잡음이에요' : '지금 들은 소리의 모양'} />
               </div>
             )}
-            {/* 빠르기는 독화 화면과 같은 고르기(회색 홈, 흰 칩). 잡음 단계(시작점 4)는 '잡음 끄기'로 이번 연습만 끌 수 있다 */}
+            {/* 빠르기는 독화 화면과 같은 고르기(회색 홈, 고른 칸은 옅은 보라 + 보라 선). 천천히 0.8 · 보통 · 빠르게 1.2 */}
             <div className={css.controls}>
-              <Segmented label="빠르기" value={rate} options={RATES} onChange={setRate} />
-              {plan.noise && (
-                <button type="button" className={css.quietBtn} aria-pressed={quietOnly} onClick={() => setQuietOnly((q) => !q)}>
-                  잡음 끄기
-                </button>
-              )}
+              <Segmented<RatePref> label="빠르기" value={rate} options={RATES} onChange={setRate} />
             </div>
           </motion.div>
         </div>
