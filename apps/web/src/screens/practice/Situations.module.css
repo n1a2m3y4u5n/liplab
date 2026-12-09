@@ -267,6 +267,18 @@
 @media (hover: hover) { .said:hover { box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ink) 12%, transparent); } }
 .said:active { transform: scale(0.99); }
 .saidGo { flex: none; display: inline-flex; align-items: center; gap: 6px; font-weight: var(--fw-heavy); color: var(--tile-peach-ink); }
+/* 전화: 얼굴이 없어 누르는 칸이 아니라 글 한 줄 */
+.said[data-still] { cursor: default; box-shadow: none; transform: none; }
+
+/* ── 전화: 얼굴 자리에 통화에서 들을 말(칸마다 색 면, 문장 전부, 꼭 잡을 말 밑줄) ── */
+.script { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.scriptTiles { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.scriptLines { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.scriptLines li { font-size: 1.125rem; font-weight: var(--fw-bold); line-height: 1.45; letter-spacing: -0.02em; color: var(--ink); word-break: keep-all; }
+/* 휴대폰·태블릿: 지금 단계(되묻기·카드)가 먼저, 대본은 그 아래 */
+@media (max-width: 1023px) {
+  .grid[data-call] .left { order: 2; }
+}
 
 /* ── ③ 카드 담기: 카드 한 장 = 누르는 칸 하나. 아래 글자 단추 '담기'·'크게 보기' ── */
 .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -330,6 +342,14 @@
   .tallyN b { font-size: 4.5rem; }
   .tallyN span { font-size: 1.5rem; }
   .tallyName { font-size: 1.25rem; }
+  /* 전화: 대본 칸은 붙어 다니지 않고 판과 같은 높이까지 늘어난다(두 칸의 끝선이 같다) */
+  .grid[data-call] .left { position: static; align-self: stretch; }
+  .script { height: 100%; }
+  .scriptTiles { flex: 1 1 auto; grid-auto-rows: 1fr; }
+  .scriptTiles .partTile { align-content: start; grid-template-rows: auto; align-items: start; padding: 18px 20px 20px; }
+  .scriptLines li { font-size: 1.1875rem; }
+  /* 전화의 카드 담기: 대본 칸이 더 길어서 카드 칸이 판의 남는 높이를 나눠 채운다(단추 위 빈자리 없음) */
+  .grid[data-call] .cards { flex: 1 1 auto; grid-auto-rows: 1fr; }
 }
 
 :global(:root[data-contrast='high']) .phrase,

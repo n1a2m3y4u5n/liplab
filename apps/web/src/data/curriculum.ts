@@ -231,7 +231,8 @@ export type RepairScenario = {
   said: string;
   /** what reached the ear: null = a part that was missed */
   heard: (string | null)[];
-  options: { text: string; kind: 'vague' | 'open' | 'specific' }[];
+  /** either: 들린 두 후보로 묻기('금요일이요, 목요일이요?'), 회의 장면(인공와우 사용자 3차 채점 5번) */
+  options: { text: string; kind: 'vague' | 'open' | 'specific' | 'either' }[];
   best: number;
   why: string;
 };
@@ -248,8 +249,8 @@ export const PACKS: SituationPack[] = [
   { id: 'pharmacy', title: '약국', where: '처방전, 복약 안내', phrases: 30, ready: false },
   { id: 'bank', title: '은행', where: '번호표, 창구', phrases: 30, ready: true },
   { id: 'office', title: '주민센터', where: '민원 창구', phrases: 30, ready: false },
-  { id: 'meeting', title: '회의', where: '여러 사람, 화면', phrases: 30, ready: false },
-  { id: 'phone', title: '전화', where: '예약, 확인 전화', phrases: 30, ready: false },
+  { id: 'meeting', title: '회의', where: '여러 사람, 화면', phrases: 30, ready: true },
+  { id: 'phone', title: '전화', where: '예약, 확인 전화', phrases: 30, ready: true },
   { id: 'restaurant', title: '식당 주문', where: '주문, 계산', phrases: 30, ready: false },
   { id: 'taxi', title: '택시', where: '목적지, 요금', phrases: 30, ready: false },
   { id: 'interview', title: '면접', where: '질문, 되묻기', phrases: 30, ready: false },

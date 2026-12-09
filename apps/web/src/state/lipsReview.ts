@@ -15,8 +15,8 @@ import { createStore } from './store';
 /** 놓친 뒤 다음에 다시 나오는 날까지의 간격(일): 놓침 → 1일, 한 번 맞힘 → 3일, 두 번 → 7일, 세 번 → 졸업 */
 export const LIP_REVIEW_GAPS = [1, 3, 7] as const;
 
-/** 어디에서 놓쳤는지: 독화 수업 연습, 병원·은행 들을 말, 아무 말 입모양 맞혀 보기 */
-export type LipReviewFrom = 'lips' | 'hospital' | 'bank' | 'say';
+/** 어디에서 놓쳤는지: 독화 수업 연습, 상황 대화 들을 말(병원·은행·회의, 전화는 입 보고 고르기가 없다), 아무 말 입모양 맞혀 보기 */
+export type LipReviewFrom = 'lips' | 'hospital' | 'bank' | 'meeting' | 'phone' | 'say';
 
 export type LipReviewItem = {
   id: string;

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { m as motion, AnimatePresence } from 'motion/react';
-import { ArrowClockwise, ArrowRight, CaretRight, Check, Pause, Play } from '@phosphor-icons/react';
+import { ArrowClockwise, ArrowRight, CaretRight, Check, Pause, Phone, Play } from '@phosphor-icons/react';
 import { syllableAt, type Track } from '@liplab/avatar-motion';
 import { PACKS, type Phrase, type RepairScenario } from '../../data/curriculum';
 import { cardActions, useCards } from '../../state/cards';
@@ -28,6 +28,7 @@ const KIND: Record<RepairScenario['options'][number]['kind'], string> = {
   vague: '막연한 되묻기',
   open: '못 들은 부분만 묻기',
   specific: '들은 걸로 확인하기',
+  either: '둘 중 하나로 묻기',
 };
 const EASE = [0.22, 1, 0.36, 1] as const;
 const SOON_NAMED = 3;
@@ -217,14 +218,17 @@ const STEPS = [
   { id: 'cards', name: '카드 담기' },
 ] as const;
 type StepId = (typeof STEPS)[number]['id'];
-const stepOf = (v: string | null): StepId => (STEPS.some((s) => s.id === v) ? (v as StepId) : 'listen');
+type StepDef = (typeof STEPS)[number];
+/** 전화는 입이 안 보여서 ① 입 보고 고르기를 뺀다: '① 되묻기 → ② 카드 담기' */
+const stepsOf = (scene: Scene): readonly StepDef[] => (scene.call ? STEPS.filter((s) => s.id !== 'listen') : STEPS);
+const stepOf = (v: string | null, steps: readonly StepDef[]): StepId => (steps.some((s) => s.id === v) ? (v as StepId) : steps[0]!.id);
 
-function StepBar({ step, done, onGo }: { step: StepId; done: Record<StepId, boolean>; onGo: (s: StepId) => void }) {
+function StepBar({ steps, step, done, onGo }: { steps: readonly StepDef[]; step: StepId; done: Record<StepId, boolean>; onGo: (s: StepId) => void }) {
   const calm = useCalm();
   return (
     <nav className={css.steps} aria-label="수업 단계">
       <ol>
-        {STEPS.map((s, i) => (
+        {steps.map((s, i) => (
           <li key={s.id}>
             {i > 0 && <ArrowRight className={css.stepArrow} size={16} weight="bold" aria-hidden />}
             <button
@@ -267,7 +271,9 @@ function ListenIntro({ scene, see, hearable, onStart }: { scene: Scene; see: See
         <p className={css.lead}>
           {see === 'av'
             ? <>소리는 <span className="num">{n}</span>문장 중 <b className="num">{hearable}</b>문장에 있어요. 나머지는 입만 봐요.</>
-            : '입을 보고 고른 뒤 글자로 확인해요.'}
+            : hearable === 0
+              ? '소리는 아직 없어요. 입만 보고 골라요.'
+              : '입을 보고 고른 뒤 글자로 확인해요.'}
         </p>
       </div>
       <ul className={css.partTiles} aria-label="꼭 잡을 말">
@@ -479,7 +485,7 @@ function HeardLine({ s }: { s: RepairScenario }) {
   );
 }
 
-function Scenario({ s, pick, onPick, onSay }: { s: RepairScenario; pick: number | null; onPick: (i: number) => void; onSay: () => void }) {
+function Scenario({ s, pick, onPick, onSay }: { s: RepairScenario; pick: number | null; onPick: (i: number) => void; onSay?: () => void }) {
   const reduce = useCalm();
   const answered = pick !== null;
   const ok = pick === s.best;
@@ -519,10 +525,14 @@ function Scenario({ s, pick, onPick, onSay }: { s: RepairScenario; pick: number 
           >
             <div className={css.whyInner} role="status" ref={why} tabIndex={-1}>
               <p className={css.whyText} data-ok={ok || undefined}>{ok ? '가장 짧게 풀리는 되묻기예요. ' : '더 짧게 풀리는 방법이 있어요. '}{s.why}</p>
-              <button type="button" className={css.said} onClick={onSay}>
-                <span>실제로 한 말 <b>“{s.said}”</b></span>
-                <span className={css.saidGo}><Play size={16} weight="fill" aria-hidden />입모양 보기</span>
-              </button>
+              {onSay ? (
+                <button type="button" className={css.said} onClick={onSay}>
+                  <span>실제로 한 말 <b>“{s.said}”</b></span>
+                  <span className={css.saidGo}><Play size={16} weight="fill" aria-hidden />입모양 보기</span>
+                </button>
+              ) : (
+                <p className={css.said} data-still><span>실제로 한 말 <b>“{s.said}”</b></span></p>
+              )}
             </div>
           </motion.div>
         )}
@@ -540,7 +550,7 @@ function personal(s: RepairScenario, name: string): RepairScenario {
 
 function RepairStep({ scenarios, picks, at, setAt, onPick, onReset, onSay, onGo }: {
   scenarios: RepairScenario[]; picks: (number | null)[]; at: number; setAt: (i: number) => void;
-  onPick: (k: number) => void; onReset: () => void; onSay: () => void; onGo: () => void;
+  onPick: (k: number) => void; onReset: () => void; onSay?: () => void; onGo: () => void;
 }) {
   const calm = useCalm();
   const done = picks.filter((p) => p !== null).length;
@@ -676,6 +686,43 @@ function Tally({ scene, right, best, have, heard }: { scene: Scene; right: numbe
   );
 }
 
+/* ── 전화: 얼굴 대신 통화에서 들을 말 ─────────────────────────── */
+
+/** 전화 음질 듣기는 듣기 6단계 '전화 음질'(listen/rooms.ts의 telephone으로 바꾼 기계 생성 음성)로 잇는다 */
+const PHONE_LISTEN = '/practice/listen/L6/practice?step=phone';
+
+/**
+ * 전화(입이 안 보이는 곳)의 왼쪽 칸: 얼굴 대신 통화에서 들을 말을 칸마다 색 면 하나로 미리 읽는다. 꼭 잡을 말은 밑줄.
+ * 입 보고 고르기를 뺀 까닭과 이 문장들에 소리가 없다는 것을 잉크색 한 줄로 알리고, 전화 음질 듣기는 다른 문장으로 잇는다.
+ */
+function CallScript({ scene }: { scene: Scene }) {
+  const parts = useMemo(() => partsOf(scene), [scene]);
+  return (
+    <section className={css.script} aria-labelledby="script-h">
+      <div className={css.panelHead}>
+        <h2 id="script-h">{scene.span} <span className="num">{scene.phrases.length}</span>문장</h2>
+        <p className={css.lead}>입이 안 보이고 소리도 아직 없어서, 글로 미리 읽어요.</p>
+      </div>
+      <ul className={css.scriptTiles} aria-label="통화에서 들을 말">
+        {parts.map((p, i) => (
+          <li key={p.name} className={css.partTile} data-tone={TILE[i % TILE.length]}>
+            <div className={css.partHead}>
+              <b>{p.name}</b>
+              <span><b className="num">{p.list.length}</b>문장</span>
+            </div>
+            <ul className={css.scriptLines}>
+              {p.list.map((x) => <li key={x.text} lang="ko"><Highlight p={x} /></li>)}
+            </ul>
+          </li>
+        ))}
+      </ul>
+      <ButtonLink variant="secondary" block to={PHONE_LISTEN} viewTransition icon={<Phone size={20} weight="bold" aria-hidden />}>
+        다른 문장으로 전화 음질 듣기
+      </ButtonLink>
+    </section>
+  );
+}
+
 /* ── 수업 ─────────────────────────────────────────────────── */
 
 type Kept = { listen: Listen; picks: (number | null)[]; repairAt: number };
@@ -685,11 +732,13 @@ const kept = new Map<string, Kept>();
 /**
  * 상황 대화 수업(결정 0020, 고치기 3차). 머리의 단계 줄 '① 들을 말 → ② 되묻기 → ③ 카드 담기'에서 지금 단계 하나만
  * 펼치고, 꽉 찬 주 단추는 그 단계의 다음 일 하나다. PC는 왼쪽 실시간 3D 얼굴(따라 다님), 오른쪽 지금 단계.
+ * 전화(scene.call)는 입이 안 보여서 '① 되묻기 → ② 카드 담기'이고, 얼굴 자리에 통화에서 들을 말(CallScript)을 둔다.
  */
 function Lesson({ scene }: { scene: Scene }) {
   const calm = useCalm();
   const [params, setParams] = useSearchParams();
-  const step = stepOf(params.get('step'));
+  const steps = stepsOf(scene);
+  const step = stepOf(params.get('step'), steps);
   const label = useProfile((p) => p.label);
   const name = label?.trim() || '○○○';
   const scenarios = useMemo(() => scene.scenarios.map((s) => personal(s, name)), [scene, name]);
@@ -752,12 +801,12 @@ function Lesson({ scene }: { scene: Scene }) {
   };
 
   const setListen = (f: (l: Listen) => Listen) => setSt((x) => ({ ...x, listen: f(x.listen) }));
-  const order = STEPS.map((x) => x.id);
+  const order = steps.map((x) => x.id);
   const [dir, setDir] = useState(1);
   const go = (to: StepId) => {
     if (to === step) return;
     setDir(order.indexOf(to) > order.indexOf(step) ? 1 : -1);
-    setParams(to === 'listen' ? {} : { step: to }, { replace: true, preventScrollReset: true });
+    setParams(to === order[0] ? {} : { step: to }, { replace: true, preventScrollReset: true });
     // 새 단계는 맨 위(단계 줄)부터 보인다
     window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
   };
@@ -824,7 +873,7 @@ function Lesson({ scene }: { scene: Scene }) {
         setAt={(i) => setSt((x) => ({ ...x, repairAt: i }))}
         onPick={(k) => setSt((x) => ({ ...x, picks: x.picks.map((p, j) => (j === x.repairAt ? k : p)) }))}
         onReset={() => setSt((x) => ({ ...x, picks: x.picks.map(() => null), repairAt: 0 }))}
-        onSay={() => { replay(); showFace(); }}
+        onSay={scene.call ? undefined : () => { replay(); showFace(); }}
         onGo={() => go('cards')}
       />
     );
@@ -842,21 +891,26 @@ function Lesson({ scene }: { scene: Scene }) {
         <SubHead
           back={BACK}
           title={scene.title}
-          aside={<StepBar step={step} done={{ listen: listenDone, repair: repairDone, cards: have === scene.cards.length }} onGo={go} />}
+          aside={<StepBar steps={steps} step={step} done={{ listen: listenDone, repair: repairDone, cards: have === scene.cards.length }} onGo={go} />}
         />
-        <div className={css.grid} data-step={step}>
+        <div className={css.grid} data-step={step} data-call={scene.call || undefined}>
           <motion.div className={css.left} {...enter(1, calm)}>
-            <AnimatePresence mode="wait" initial={false}>
-              {step === 'cards' ? (
-                <motion.div key="tally" {...slide}>
-                  <Tally scene={scene} right={right} best={best} have={have} heard={anyHeard} />
-                </motion.div>
-              ) : (
-                <motion.div key="face" {...slide}>
-                  <FaceStage line={line} cue={cue} hide={hide} hint={hint} intro={step === 'listen' && view === 'intro'} view={viewState} salt={step === 'listen' ? Math.min(L.at, n - 1) : 0} stageRef={stage} />
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {scene.call ? (
+              // 전화는 두 단계 모두 같은 대본이 왼쪽에 남는다(얼굴이 남듯이). 휴대폰에서는 지금 단계 아래로 간다
+              <CallScript scene={scene} />
+            ) : (
+              <AnimatePresence mode="wait" initial={false}>
+                {step === 'cards' ? (
+                  <motion.div key="tally" {...slide}>
+                    <Tally scene={scene} right={right} best={best} have={have} heard={anyHeard} />
+                  </motion.div>
+                ) : (
+                  <motion.div key="face" {...slide}>
+                    <FaceStage line={line} cue={cue} hide={hide} hint={hint} intro={step === 'listen' && view === 'intro'} view={viewState} salt={step === 'listen' ? Math.min(L.at, n - 1) : 0} stageRef={stage} />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            )}
           </motion.div>
           <motion.section className={css.panel} aria-labelledby="step-h" {...enter(2, calm)}>
             <AnimatePresence mode="wait" initial={false}>

@@ -83,17 +83,26 @@ describe('말하기 트랙: 판정 기록(다른 날 두 번 알맞게)으로 �
 });
 
 describe('상황 대화 트랙', () => {
-  it('병원과 은행이 열려 있고, 병원을 하면 은행으로 넘어감', () => {
+  it('병원·은행·회의·전화가 열려 있고, 병원을 하면 은행으로 넘어감', () => {
     const t = talkTrack({});
     expect(t.next?.to).toBe('/practice/situations/hospital');
     expect(t.at).toBe(0);
-    expect(t.total).toBe(2);
+    expect(t.total).toBe(4);
     expect(t.levels[1]!.soon).toBe(false);
-    expect(t.levels[2]!.soon).toBe(true);
     const after = talkTrack({ 'talk:hospital': 1 });
     expect(after.done).toBe(1);
     expect(after.next?.to).toBe('/practice/situations/bank');
     expect(after.at).toBe(1);
+  });
+  it('3단계 여러 사람과 전화가 열려 있다: 회의를 먼저, 그다음 전화(인공와우 사용자 3차 채점 5번)', () => {
+    const l3 = talkTrack({}).levels[2]!;
+    expect(l3.soon).toBe(false);
+    expect(l3.items.map((i) => i.to)).toEqual(['/practice/situations/meeting', '/practice/situations/phone']);
+    expect(l3.items.every((i) => i.state !== 'soon' && i.counts)).toBe(true);
+    const t = talkTrack({ 'talk:hospital': 1, 'talk:bank': 1 });
+    expect(t.at).toBe(2);
+    expect(t.next?.to).toBe('/practice/situations/meeting');
+    expect(talkTrack({ 'talk:hospital': 1, 'talk:bank': 1, 'talk:meeting': 1 }).next?.to).toBe('/practice/situations/phone');
   });
 });
 

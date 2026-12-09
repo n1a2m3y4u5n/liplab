@@ -116,8 +116,8 @@ test('상황 연습: one name, the open pack previewed with a real line, the res
   await expect(page.getByRole('tab', { name: /^상황 대화/ })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByText('성함이 어떻게 되세요?')).toBeVisible();
   const path = page.getByRole('region', { name: '단계', exact: true });
-  // 고치기 3차: 둘째 단계 '생활 속 창구'에 은행이 열렸다. 곧 열려요는 셋째 단계 하나
-  await expect(path.getByRole('button').filter({ hasText: '곧 열려요' })).toHaveCount(1);
+  // 셋째 단계 '여러 사람과 전화'에 회의·전화가 열려, 곧 열려요 단계가 없다
+  await expect(path.getByRole('button').filter({ hasText: '곧 열려요' })).toHaveCount(0);
   await expect(page.getByText('준비 중', { exact: true })).toHaveCount(0);
   await path.getByRole('link', { name: /^병원/ }).click();
   await expect(page).toHaveURL(/\/practice\/situations\/hospital$/);
@@ -165,4 +165,16 @@ test('상황 연습: 은행 수업도 들을 말 → 되묻기 → 카드 담기
   await expect(page.getByRole('list', { name: '꼭 잡을 말' })).toContainText('번호표');
   await page.goto('/practice/situations/bank?step=repair');
   await expect(page.getByText(/들린 말: 237번 고객님, \(못 들음\) 창구로 오세요/)).toHaveCount(1);
+});
+
+// 셋째 단계: 회의(되묻기에 '둘 중 하나로 묻기')와 전화(입이 안 보여 단계 둘: 되묻기 → 카드 담기)
+test('상황 연습: 회의 되묻기와 전화 두 단계', async ({ page }) => {
+  await page.addInitScript(onboarded);
+  await page.goto('/practice/situations/phone');
+  await expect(page.locator('h1')).toHaveText('전화');
+  await expect(page.getByRole('navigation', { name: '수업 단계' }).getByRole('button')).toHaveCount(2);
+  await page.goto('/practice/situations/meeting?step=repair');
+  await expect(page.locator('h1')).toHaveText('회의');
+  await page.getByRole('button', { name: /^금요일이요, 목요일이요\?/ }).click();
+  await expect(page.getByText('둘 중 하나로 묻기', { exact: true })).toBeVisible();
 });

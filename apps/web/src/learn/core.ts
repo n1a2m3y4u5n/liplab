@@ -228,6 +228,9 @@ export function talkTrack(opened: Record<string, number>): TrackView {
   // 학습 탭 큰 제목은 장소만이 아니라 무엇을 하는지까지('병원' 한 낱말 + '병원 시작'은 할 일이 안 보였다, 전문가 3차 채점)
   const hospital = talkItem(opened, 'hospital', '병원', '접수부터 수납까지 듣게 될 말, 못 들었을 때 되묻기', '병원 접수부터 수납까지');
   const bank = talkItem(opened, 'bank', '은행', '번호표부터 금액 확인까지 듣게 될 말, 되묻기', '은행 번호표부터 금액 확인까지');
+  // 3단계(인공와우 사용자 3차 채점 5번): 회의를 먼저, 전화는 입이 안 보여서 되묻기와 되말해 확인 중심
+  const meeting = talkItem(opened, 'meeting', '회의', '날짜·숫자·이름이 오가는 말, 둘 중 하나로 되묻기', '회의 안건부터 일정 바꾸기까지');
+  const phone = talkItem(opened, 'phone', '전화', '본인 확인·택배·예약 변경 전화에서 되묻기와 되말해 확인', '전화 본인 확인부터 예약 변경까지');
   // 단계 이름은 장소가 아니라 내용으로(인공와우 사용자 검토: '병원'이 한 화면에 네다섯 번 되풀이됐다)
   const word = '해 본 수업';
   const levels = [
@@ -237,10 +240,10 @@ export function talkTrack(opened: Record<string, number>): TrackView {
       soon('talk:pharmacy', '약국', '처방전, 복약 안내'),
       soon('talk:office', '주민센터', '민원 창구'),
     ], { word }),
-    level(3, '여러 사람과 전화', '회의, 전화 예약, 면접', [soon('talk:phone', '전화', '예약, 확인 전화'), soon('talk:meeting', '회의', '여러 사람, 화면')], { word }),
+    level(3, '여러 사람과 전화', '날짜·숫자·이름을 놓치지 않게, 회의 먼저', [meeting, phone], { word }),
   ];
   // 지금 단계: 아직 해 보지 않은 수업이 있는 첫 단계. 다음 수업: 아직 해 보지 않은 첫 수업(다 했으면 병원)
-  const open = [hospital, bank];
+  const open = [hospital, bank, meeting, phone];
   const next = open.find((i) => i.state === 'new') ?? hospital;
   const at = Math.max(0, levels.findIndex((l) => l.items.includes(next)));
   return finish('talk', levels, at, next);

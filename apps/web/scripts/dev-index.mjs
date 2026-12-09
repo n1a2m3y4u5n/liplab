@@ -20,7 +20,13 @@
  *      f1·m1·f2·m2 (m3 is the sound check's test voice, kept out of practice). L4 also indexes the answer options so a
  *      learner can hear the word they picked next to the one that was said. L1 높낮이 (pitch.json) indexes both halves
  *      of each question/answer pair. (L0 and L1 Ling-6 are made on the device and need no clips; L6 reuses L5's.)
+ *   3. SITUATIONS: the 상황 대화 scenes' lines to hear (병원·은행 phrases, screens/practice/scenes.ts), in the practice
+ *      voices, keyed by the text exactly as the scene shows it (with punctuation: '소리와 입' looks the clip up by
+ *      `phrase.text`). src/listen/devIndex.test.ts pins the list to the scene data. The clips were made on this PC
+ *      with the old app's engine and settings (Supertonic 3, supertonic 1.3.1) and passed `python -m clipqa check`.
  * Texts with no clip in the manifest are reported and left out; the units mark those items '녹음 필요'.
+ * The manifest keys its clips by the old app's lookup key (sound_clips.normalize_text: punctuation dropped, a final
+ * '?' kept); a text not found as written is looked up under that key.
  *
  * QA overlay: src/data/devClipsQa.json (written by ml/clip-qa: `python -m clipqa report`) gives, per clip id, the
  * aligner's syllable timing (`syl`, preferred over the manifest's older timing) and the reasons a clip was flagged
@@ -57,6 +63,33 @@ export const LEGACY = [
   [['공', '이', '삼', '사', '오', '팔', '구'], F1M1],
 ];
 
+/**
+ * The 상황 대화 scenes' lines to hear, per scene id (screens/practice/scenes.ts: hospital = data/curriculum HOSPITAL,
+ * bank = scenes.ts BANK), in the scene's order and spelling. A new scene goes here once its lines have clips.
+ */
+export const SITUATIONS = {
+  hospital: [
+    '성함이 어떻게 되세요?', '생년월일 말씀해 주세요.', '처음 오셨어요?', '신분증 보여 주세요.', '어디가 불편해서 오셨어요?',
+    '앉아서 기다리시면 불러 드릴게요.', '언제부터 아프셨어요?', '열이 나세요?', '숨을 크게 들이쉬세요.', '드시는 약 있으세요?',
+    '사흘 치 처방해 드릴게요.', '수납은 1층에서 하세요.', '다음 주 수요일에 다시 오세요.', '식후 30분에 드세요.',
+  ],
+  bank: [
+    '번호표 뽑으셨어요?', '어떤 업무 보러 오셨어요?', '앉아서 기다려 주세요.', '237번 고객님, 3번 창구로 오세요.',
+    '신분증 주시겠어요?', '통장 가져오셨어요?', '비밀번호 눌러 주세요.', '여기 서명해 주세요.', '얼마 찾으시겠어요?',
+    '30만 원 맞으세요?', '영수증 드릴까요?', '더 필요하신 거 있으세요?',
+  ],
+};
+
+/**
+ * The old app's manifest key for a text (backend/sound_clips.normalize_text): NFC, only Hangul/Latin/digits/spaces
+ * kept, spaces collapsed, and a final '?' kept (the rising tone is in the audio). '여기 서명해 주세요.' → '여기 서명해 주세요'.
+ */
+export function manifestKey(text) {
+  const t = (text ?? '').normalize('NFC').trim();
+  const body = t.replace(/[^가-힣A-Za-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  return body ? body + (t.endsWith('?') ? '?' : '') : '';
+}
+
 /** Hangul syllables in a text (spaces and punctuation dropped): what the manifest's `syl` counts. */
 export const syllableCount = (text) => (text.match(/[가-힣]/g) ?? []).length;
 
@@ -80,6 +113,15 @@ export function unitWants(banks) {
   for (const it of banks.pitch?.items ?? []) {
     add(it.q, PRACTICE_VOICES);
     add(it.s, PRACTICE_VOICES);
+  }
+  return want;
+}
+
+/** The scenes' lines (SITUATIONS) in the practice voices, as the same Map shape. */
+export function situationWants(situations = SITUATIONS) {
+  const want = new Map();
+  for (const texts of Object.values(situations)) {
+    for (const t of texts) want.set(t, { voices: new Set(PRACTICE_VOICES) });
   }
   return want;
 }
@@ -110,7 +152,7 @@ export function buildIndex(clips, wants, exists = () => true, qa = {}) {
     const slot = {};
     for (const v of VOICE_ORDER) {
       if (!w.voices.has(v)) continue;
-      const e = clips[v]?.[text];
+      const e = clips[v]?.[text] ?? clips[v]?.[manifestKey(text)];
       if (!e || !exists(e.id)) continue;
       const ref = { id: e.id, ms: e.ms };
       const o = qa[e.id];
@@ -170,7 +212,7 @@ export function generate({ sound = PATHS.sound, banks = readBanks(), qa = readQa
   if (!fs.existsSync(file)) return null;
   const clips = JSON.parse(fs.readFileSync(file, 'utf8')).clips;
   const exists = (id) => fs.existsSync(path.join(sound, 'clips', `${id}.ogg`));
-  const { index, missing } = buildIndex(clips, mergeWants(legacyWants(), unitWants(banks)), exists, qa);
+  const { index, missing } = buildIndex(clips, mergeWants(legacyWants(), unitWants(banks), situationWants()), exists, qa);
   return { text: serialize(index), index, missing };
 }
 

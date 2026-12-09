@@ -16,7 +16,7 @@
 .title { margin-top: 6px; font-size: 2rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.15; word-break: keep-all; }
 .lead { margin-top: 8px; max-width: 46rem; font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.45; color: var(--ink); word-break: keep-all; }
 @media (min-width: 1024px) { .head { margin-bottom: 28px; } .title { font-size: 2.5rem; } .lead { font-size: 1.125rem; } }
-.foot { margin-top: 32px; max-width: 46rem; font-size: 0.9375rem; font-weight: var(--fw-semibold); line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
+.foot { margin-top: 32px; max-width: 46rem; font-size: 0.9375rem; font-weight: var(--fw-semibold); line-height: 1.55; color: var(--ink); word-break: keep-all; }
 .grid { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: start; } }
 
@@ -58,14 +58,16 @@
 }
 @media (hover: hover) { .item:hover:not([aria-pressed='true']), .syl:hover:not([aria-pressed='true']) { background: var(--action-tint); color: var(--action-ink); } }
 .item:active, .syl:active { transform: scale(0.96); }
-.item[aria-pressed='true'], .syl[aria-pressed='true'] { background: var(--action); color: var(--on-action); }
+/* 고른 칩: 옅은 보라 + 2px 보라 선(디자인 언어 v4 §4). 꽉 찬 보라는 '카메라 켜기' 하나 */
+.item[aria-pressed='true'], .syl[aria-pressed='true'] { background: var(--action-tint); color: var(--action-ink); box-shadow: inset 0 0 0 2px var(--action); }
 
 /* ── 본보기 ── */
 .targetHead { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin-top: 6px; }
 .targetWord { margin: 0; font-size: var(--t-page); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
 .targetNote { font-size: var(--t-sub); font-weight: var(--fw-semibold); color: var(--ink-2); word-break: keep-all; }
 .syls { display: flex; gap: 8px; flex-wrap: wrap; }
-.drawing { max-width: 360px; width: 100%; }
+/* 본보기 3D 입: 카메라 판과 같은 비율·모서리로 나란히(PC에서 두 칸 끝선이 맞게) */
+.drawing { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 22px; overflow: hidden; background: var(--tile-lilac); }
 
 /* 실시간 재기: 본보기 범위(산호색 띠)와 지금 내 입(보라 막대) */
 .bars { display: grid; gap: 10px; margin: 0; }
@@ -88,5 +90,9 @@
   .items .group { flex-wrap: wrap; }
   .items .group + .group { margin-left: 0; padding-left: 0; border-left: 0; }
   .items .groupLabel { width: 3.2em; white-space: normal; line-height: 1.3; }
+  /* 두 칸 끝선(디자인 언어 v4 §5): 카메라 판이 오른쪽 칸(고르기·3D 본보기·막대) 높이만큼 늘어난다. 영상과 선은 cover라 비율이 깨지지 않는다 */
+  .grid { align-items: stretch; }
+  .mirror { grid-template-rows: minmax(0, 1fr); grid-auto-rows: auto; align-content: stretch; }
+  .stage { aspect-ratio: auto; min-height: 340px; }
   .items .item { padding: 0 12px; }
 }

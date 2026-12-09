@@ -226,7 +226,7 @@ function Later({ groups, titled, lead }: { groups: LaterGroup[]; titled: string;
 
 /* ── 입으로 볼 것(독화 짝, 병원·은행에서 놓친 말, 맞혀 보기에서 놓친 말): 1·3·7일 ─────── */
 
-const FROM: Record<LipReviewFrom, string> = { lips: '독화', hospital: '병원', bank: '은행', say: '맞혀 보기' };
+const FROM: Record<LipReviewFrom, string> = { lips: '독화', hospital: '병원', bank: '은행', meeting: '회의', phone: '전화', say: '맞혀 보기' };
 
 /** 맞혀 보기로 여는 주소: 짝이면 그 둘 중에서 고른다 */
 const guessHref = (x: LipReviewItem) => `/practice/lips/say?${new URLSearchParams(x.vs ? { guess: x.say, or: x.vs } : { guess: x.say })}`;

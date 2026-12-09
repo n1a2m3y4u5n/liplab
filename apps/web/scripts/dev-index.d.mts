@@ -9,9 +9,12 @@ export type Banks = { words?: { items: { word: string; alts?: string[] }[] }; se
 export const VOICE_ORDER: string[];
 export const PRACTICE_VOICES: string[];
 export const LEGACY: [string[], string[]][];
+export const SITUATIONS: Record<string, string[]>;
+export function manifestKey(text: string): string;
 export function syllableCount(text: string): number;
 export function unitWants(banks: Banks): Map<string, Want>;
 export function legacyWants(legacy?: [string[], string[]][]): Map<string, Want>;
+export function situationWants(situations?: Record<string, string[]>): Map<string, Want>;
 export function mergeWants(...maps: Map<string, Want>[]): Map<string, Want>;
 export function buildIndex(clips: ManifestClips, wants: Map<string, Want>, exists?: (id: string) => boolean, qa?: QaOverlay): { index: Index; missing: string[] };
 export function serialize(index: Index): string;

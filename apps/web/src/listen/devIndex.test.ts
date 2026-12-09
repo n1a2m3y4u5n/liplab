@@ -2,8 +2,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  buildIndex, generate, LEGACY, legacyWants, mergeWants, PATHS, PRACTICE_VOICES, serialize, syllableCount, unitWants,
+  buildIndex, generate, LEGACY, legacyWants, manifestKey, mergeWants, PATHS, PRACTICE_VOICES, serialize, SITUATIONS,
+  situationWants, syllableCount, unitWants,
 } from '../../scripts/dev-index.mjs';
+import { SCENES } from '../screens/practice/scenes';
 
 /** A tiny manifest: two voices per text, m3 everywhere, one text with timing that doesn't match its syllables. */
 const clip = (id: string, ms: number, syl?: [number, number][]) => ({ id, ms, ...(syl ? { syl } : {}) });
@@ -68,6 +70,25 @@ describe('dev clip index generator', () => {
     const text = serialize({ 밥: { f1: { id: 'a1', ms: 600 } }, 방: { f1: { id: 'a2', ms: 610 } } });
     expect(text.split('\n')).toEqual(['{', '"밥":{"f1":{"id":"a1","ms":600}},', '"방":{"f1":{"id":"a2","ms":610}}', '}', '']);
     expect(JSON.parse(text)).toEqual({ 밥: { f1: { id: 'a1', ms: 600 } }, 방: { f1: { id: 'a2', ms: 610 } } });
+  });
+
+  it('looks a text up under the old manifest key (punctuation dropped, final ? kept) and indexes it as written', () => {
+    expect(manifestKey('여기 서명해 주세요.')).toBe('여기 서명해 주세요');
+    expect(manifestKey('237번 고객님, 3번 창구로 오세요.')).toBe('237번 고객님 3번 창구로 오세요');
+    expect(manifestKey('30만 원 맞으세요?')).toBe('30만 원 맞으세요?');
+    expect(manifestKey('물 좀 주세요')).toBe('물 좀 주세요'); // already a key: unchanged
+    const manifest = { ...MANIFEST, f1: { ...MANIFEST.f1, '물 좀 주세요?': clip('a7', 1250) } };
+    const { index, missing } = buildIndex(manifest, situationWants({ s: ['물 좀 주세요.', '물 좀 주세요?', '없는 말.'] }));
+    expect(index['물 좀 주세요.']).toEqual({ f1: MANIFEST.f1['물 좀 주세요'], m1: MANIFEST.m1['물 좀 주세요'] });
+    expect(index['물 좀 주세요?']).toEqual({ f1: { id: 'a7', ms: 1250 } }); // a question is its own key
+    expect(missing).toEqual(['없는 말.']);
+  });
+
+  it('indexes every line to hear of the scenes it lists, as the scene writes it, in the practice voices', () => {
+    for (const [id, texts] of Object.entries(SITUATIONS)) {
+      expect(SCENES[id as keyof typeof SCENES]?.phrases.map((p) => p.text)).toEqual(texts);
+    }
+    for (const w of situationWants().values()) expect([...w.voices]).toEqual(PRACTICE_VOICES);
   });
 
   it('declares the 78 legacy texts', () => {

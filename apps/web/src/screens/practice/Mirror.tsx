@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { markOpened } from '../../state/opened';
 import { Camera, CameraSlash, ArrowCounterClockwise, LockSimple } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import { CaretLeft } from '../../components/icons/lite';
-import { MouthPhoto } from '../../components/practice/MouthPhoto';
+import { useLipClock } from '../../components/lips/Stage';
+import { Mover } from '../../components/lips/Mover';
+import { useClockTracks } from '../../components/lips/Transport';
+import { momentOf } from '../../components/lips/tracks';
 import sub from '../../components/practice/sub.module.css';
 import { ITEMS, KIND_LABEL, CLASS_NOTE, planFor, type ItemKind, type SyllableTarget } from '../../mirror/targets';
 import { bandOf } from '../../mirror/compare';
@@ -41,6 +44,37 @@ const BAR = {
   round: { label: '둥글게', lo: -0.2, hi: 1.2 },
 } as const;
 const pos = (k: keyof Shape, v: number) => Math.max(0, Math.min(100, ((v - BAR[k].lo) / (BAR[k].hi - BAR[k].lo)) * 100));
+
+/**
+ * 본보기 입: 실사 3D 얼굴(기계로 만든 입)이 고른 음절의 모음 순간에 멈춰 있다. 입술을 닫는 음절(ㅁ·ㅂ·ㅍ 앞)은 닫힌 순간.
+ * 누르면 말 전체를 소리 없이 한 번 말하고, 끝나면 다시 그 순간으로 돌아온다. 예전에는 글자 'ㅏ'만 쓴 큰 칸이라
+ * 따라 할 모양이 보이지 않았다(4차 채점 전 점검). 3D를 못 그리는 기기는 Mover가 한 줄로 알린다.
+ */
+function TargetFace({ text, k }: { text: string; k: number }) {
+  const { clock, playing } = useLipClock('mirror');
+  const [track] = useClockTracks(clock, [text], 1);
+  const moment = useMemo(() => {
+    const segs = track!.segments.filter((s) => s.syl === k);
+    const nuc = segs.find((s) => s.role === 'nucleus');
+    return nuc ? momentOf(nuc) : track!.duration / 2;
+  }, [track, k]);
+  useLayoutEffect(() => {
+    if (!playing) clock.seek(moment);
+  }, [clock, moment, playing]);
+  return (
+    <Mover
+      clock={clock}
+      track={track!}
+      size="fill"
+      label={`본보기 입모양 ‘${track!.syllables[k]?.text ?? text}’, 눌러서 ‘${text}’ 말하기`}
+      onTap={() => {
+        if (playing) return;
+        clock.seek(0);
+        clock.play();
+      }}
+    />
+  );
+}
 
 function Bars({ mine, target }: { mine: Shape | null; target: SyllableTarget }) {
   return (
@@ -176,8 +210,8 @@ export function Mirror() {
                 ))}
               </div>
             )}
-            <div className={css.drawing} role="img" aria-label={`본보기 입모양: ${syl.text}`}>
-              <MouthPhoto jamo={syl.closeBefore ? 'ㅁ' : syl.vowel} size="lg" />
+            <div className={css.drawing}>
+              <TargetFace text={plan.text} k={Math.min(sylPick, plan.syllables.length - 1)} />
             </div>
             <Bars mine={m.state === 'running' && m.live.phase === 'live' && !m.live.turned ? m.live.shape : null} target={syl} />
             <div className={css.result} aria-live="polite">

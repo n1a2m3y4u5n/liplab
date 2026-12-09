@@ -68,7 +68,11 @@ describe('the committed dev index (devClips.json + the QA overlay)', () => {
   });
 
   it('has syllable timing that fits the text and the clip for every playable clip of 2+ syllables', () => {
-    const multi = refs.filter((r) => hangul(r.text) > 1 && !r.ref.qa?.length);
+    // A text with digits ('30만 원 맞으세요?', 상황 대화) is spoken with more syllables than it writes ('삼십만'), so a
+    // timing per written syllable would cut the number out of a replay: those clips carry no `syl` at all.
+    const digits = refs.filter((r) => /\d/.test(r.text));
+    for (const { text, voice, ref } of digits) expect(ref.syl, `${text} ${voice}`).toBeUndefined();
+    const multi = refs.filter((r) => hangul(r.text) > 1 && !r.ref.qa?.length && !/\d/.test(r.text));
     expect(multi.length).toBeGreaterThan(700);
     for (const { text, voice, ref } of multi) {
       const s = ref.syl;

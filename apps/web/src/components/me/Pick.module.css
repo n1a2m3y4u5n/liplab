@@ -6,11 +6,18 @@
 .row {
   position: relative; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 60px; padding: 12px 2px;
   border-bottom: 1.5px solid var(--paper-3); cursor: pointer; -webkit-tap-highlight-color: transparent;
-  font-size: 1.0625rem; line-height: 1.45;
+  font-size: 1.0625rem; line-height: 1.45; isolation: isolate;
 }
+/* 고른 줄: 옅은 보라 면 + 1.5px 보라 선(디자인 언어 v4 §4). 줄 자리는 그대로 두고 뒤판만 깐다(고를 때 글자가 움직이지 않게) */
+.row::before {
+  content: ''; position: absolute; inset: 5px -8px; z-index: -1; border-radius: 12px;
+  background: var(--action-tint); box-shadow: inset 0 0 0 1.5px var(--action); opacity: 0;
+  transition: opacity var(--dur-quick) var(--ease-out);
+}
+.row[data-on]::before { opacity: 1; }
 .row:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: -2px; border-radius: 10px; }
 .name { flex: 1; min-width: 0; font-weight: var(--fw-bold); letter-spacing: -0.02em; color: var(--ink); word-break: keep-all; transition: color var(--dur-quick) var(--ease-out); }
-.meta { flex: none; max-width: 55%; text-align: right; font-weight: var(--fw-medium); color: var(--ink-2); word-break: keep-all; }
+.meta { flex: none; max-width: 55%; text-align: right; font-weight: var(--fw-semibold); color: var(--ink); word-break: keep-all; }
 .mark {
   flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
   box-shadow: inset 0 0 0 2px var(--line-field); color: var(--on-action); /* 안 고른 칸 경계 3:1 이상(1.4.11, 접근성 채점 2026-12-09: 1.25:1이었다) */
@@ -32,12 +39,14 @@
 @media (hover: hover) { .tile:not([data-on]):hover { background: var(--paper-3); } }
 .big { font-size: 2.5rem; font-weight: var(--fw-heavy); line-height: 1; letter-spacing: -0.05em; }
 .big small { margin-left: 2px; font-size: 1.0625rem; font-weight: var(--fw-bold); letter-spacing: 0; }
-.tileName { font-size: 1rem; font-weight: var(--fw-bold); letter-spacing: -0.02em; color: var(--ink-2); word-break: keep-all; }
-.tile[data-on] { background: var(--action); color: var(--on-action); }
-.tile[data-on] .tileName { color: var(--on-action); }
+.tileName { font-size: 1rem; font-weight: var(--fw-bold); letter-spacing: -0.02em; color: var(--ink); word-break: keep-all; }
+/* 고른 타일: 옅은 보라 + 2px 보라 선(꽉 찬 보라는 화면의 주 단추 하나, 디자인 언어 v4 §4) */
+.tile[data-on] { background: var(--action-tint); color: var(--action-ink); box-shadow: inset 0 0 0 2px var(--action); }
+.tile[data-on] .tileName { color: var(--action-ink); }
 .tileCheck { position: absolute; top: 14px; right: 14px; }
 
 :global(:root[data-contrast='high']) .rows, :global(:root[data-contrast='high']) .row { border-color: var(--ink); }
 :global(:root[data-contrast='high']) .tile { box-shadow: inset 0 0 0 2px var(--ink); }
+:global(:root[data-contrast='high']) .tile[data-on] { box-shadow: inset 0 0 0 3px var(--action); }
 :global(:root[data-simple='on']) .row { min-height: 72px; }
 :global(:root[data-simple='on']) .name { font-size: 1.1875rem; }
