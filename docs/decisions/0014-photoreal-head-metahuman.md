@@ -54,3 +54,12 @@
 
 - 두상 일정은 UE 설치에 달려 있다. 그동안 엔진·화면 작업은 대역 두상(옛 CC, 개발 서버 전용)으로 계속한다.
 - 0011의 절차형 머리는 MetaHuman 두상이 들어오면 앱에서 뺀다.
+
+## 보강(2026-12-09, 자동화 조사)
+
+- 자세를 UE 안에서 하나씩 굽는 대신, **DNA를 내보내 UE 밖에서 계산**하는 쪽을 1순위로 둔다.
+  - UE 5.7 Python: `MetaHumanCharacterEditorSubsystem`(얼굴 편집, `request_auto_rigging`, `request_texture_sources`, `build_meta_human`), `MetaHumanCharacterExportBlueprintLibrary.export_dcc`(DNA와 텍스처 zip)
+  - 클라우드 오토리그·텍스처는 Epic 로그인이 필요하다. 사람이 한 번 로그인해 둔다.
+  - OpenRigLogic(MIT, github.com/EpicGames/openriglogic): DNA 읽기와 RigLogic 평가, Python 바인딩(SWIG). raw control(`CTRL_expressions_*`)을 넣으면 관절과 블렌드셰이프 값이 나온다. 정점은 스키닝과 블렌드셰이프를 직접 적용해 얻는다.
+- 가장 불확실한 단계: 5.7 DNA를 OpenRigLogic으로 평가하는 것. 대안: UE 안에서 자세를 적용한 스켈레탈 메시 정점을 Geometry Script로 뽑는다.
+- 라이선스 메모: metahuman.com/license 요약은 "다른 엔진·창작 소프트웨어에서 사용 가능, 연 매출 100만 달러 초과 시 UE 시트 필요"다. 원문(EULA)은 사람이 확인한다.

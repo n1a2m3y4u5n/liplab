@@ -33,7 +33,7 @@
 .word > span { color: var(--ink); box-shadow: inset 0 -3px 0 transparent; transition: color var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out); }
 .word > span[data-s='next'] { color: var(--ink-3); }
 .word > span[data-s='done'] { color: var(--ink-2); }
-.word > span[data-s='now'] { box-shadow: inset 0 -3px 0 var(--ink); }
+.word > span[data-s='now'] { box-shadow: inset 0 -3px 0 var(--data); }
 .now { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 28px; font-size: var(--fs-sm); color: var(--ink-2); }
 .jamo {
   display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 8px;
@@ -47,12 +47,12 @@
 .meter { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-2); }
 .meter > span:first-child { min-width: 3.4em; }
 .meterTicks { display: inline-flex; gap: 3px; }
-.meterTicks i { width: 9px; height: 14px; border-radius: 2px; box-shadow: inset 0 0 0 1.2px var(--hairline-strong); }
+.meterTicks i { width: 9px; height: 14px; border-radius: 3px; background: var(--action-tint); }
 .meter[data-n='1'] i:nth-child(-n + 1),
 .meter[data-n='2'] i:nth-child(-n + 2),
 .meter[data-n='3'] i:nth-child(-n + 3),
 .meter[data-n='4'] i:nth-child(-n + 4),
-.meter[data-n='5'] i:nth-child(-n + 5) { background: var(--ink-2); box-shadow: none; }
+.meter[data-n='5'] i:nth-child(-n + 5) { background: var(--data); box-shadow: none; }
 
 /* syllable ruler */
 .ruler { position: relative; height: 44px; margin: 0 var(--s-4); }
