@@ -1,76 +1,44 @@
-/* 플랜 (v4): 약속 세 줄, 출시까지의 눈금, 언제나 무료인 것(옅은 면 하나), 요금표(가는 선). 보라 판·그림자 없음. */
-.now { display: grid; gap: var(--s-4); margin-bottom: var(--s-8); }
-.promises { list-style: none; margin: 0; padding: 0; display: grid; }
-.promises li {
-  display: flex; align-items: flex-start; gap: var(--s-3); padding: 12px 0;
-  font-size: var(--t-row); font-weight: var(--fw-bold); letter-spacing: -0.025em; line-height: 1.4;
-}
-.promises li + li { border-top: 1px solid var(--hairline); }
-.promises svg { flex: none; margin-top: 2px; color: var(--action); }
+/* 플랜(결정 0020): 하늘 면(지금), 한 문단 줄(출시까지), 같은 무게의 요금 네 칸, 민트 면(언제나 무료). 작은 회색 설명 없음. */
+.now .rows { margin-top: 4px; }
+.tick { flex: none; color: var(--tile-sky-ink); }
+.tickMint { flex: none; color: var(--tile-mint-ink); }
 
-/* beta → launch, on a ruler */
-.timeline {
-  list-style: none; margin: 0; padding: 0; display: grid; gap: 0;
-  border-left: 2px solid var(--hairline-strong); margin-left: 5px;
-}
-.timeline li { position: relative; display: grid; gap: 2px; align-content: start; padding: 0 0 var(--s-5) var(--s-5); }
-.timeline li::before {
-  content: ''; position: absolute; left: -7px; top: 0.3em; width: 12px; height: 12px; border-radius: 50%;
-  background: var(--paper); box-shadow: inset 0 0 0 2.5px var(--hairline-strong);
-}
-.timeline li[data-now]::before { background: var(--action); box-shadow: 0 0 0 4px var(--action-tint); }
-.when { font-size: var(--t-small); color: var(--ink-3); font-weight: var(--fw-bold); }
-.timeline li[data-now] .when { color: var(--action-ink); }
-.timeline b { font-size: var(--t-body); font-weight: var(--fw-heavy); letter-spacing: -0.025em; }
-.what { font-size: var(--t-sub); color: var(--ink-2); }
-.dateNote { margin: var(--s-2) 0 var(--s-10); }
-@media (min-width: 834px) {
-  .timeline { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-6); border-left: 0; border-top: 2px solid var(--hairline-strong); margin-left: 0; }
-  .timeline li { padding: var(--s-5) 0 0; }
-  .timeline li::before { left: 0; top: -7px; }
+/* 출시까지: 왼쪽에 때, 오른쪽에 한 문단(굵은 단계 + 같은 크기 설명) */
+.steps > li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 12px; align-items: baseline; }
+.steps .para { padding: 14px 2px 14px 0; }
+.when { padding-top: 14px; font-size: 1.0625rem; font-weight: var(--fw-bold); letter-spacing: -0.02em; color: var(--ink-2); word-break: keep-all; }
+.steps li[data-now] .when { color: var(--action-ink); }
+.steps li[data-now] .when::before {
+  content: ''; display: inline-block; width: 10px; height: 10px; margin: 0 8px 1px 0; border-radius: 50%;
+  background: var(--action); box-shadow: 0 0 0 3px var(--action-tint);
 }
 
-.cols { margin-bottom: var(--s-10); }
-@media (min-width: 1024px) { .cols { grid-template-columns: minmax(300px, 0.85fr) minmax(0, 1.15fr); } }
-
-/* always free: one tinted face, hairline rows inside (no purple slab, no glow) */
-.free {
-  display: grid; gap: var(--s-2); padding: var(--s-5); border-radius: var(--r-tile); align-content: start;
-  background: var(--paper-2);
+/* 출시 뒤 요금제: 같은 회색 면 네 칸, 큰 값. 휴대폰 둘씩, PC 넷 */
+.tiersSec { margin-top: 28px; }
+.tiers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tier { display: grid; grid-template-rows: auto auto auto 1fr; gap: 8px; min-width: 0; padding: 18px 16px 18px; border-radius: 24px; background: var(--paper-2); }
+.price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 4px; font-size: 1.75rem; font-weight: var(--fw-heavy); letter-spacing: -0.045em; line-height: 1.15; }
+.price small { font-size: 1rem; font-weight: var(--fw-bold); letter-spacing: 0; color: var(--ink-2); }
+.year { font-size: 1rem; font-weight: var(--fw-medium); line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+.year b { color: var(--ink); font-weight: var(--fw-heavy); }
+.gives { padding-top: 10px; border-top: 1.5px solid var(--paper-3); }
+/* 휴대폰: 한 칸씩, 이름과 값을 한 줄에 */
+@media (max-width: 599px) {
+  .tiers { grid-template-columns: minmax(0, 1fr); }
+  .tier { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: none; align-items: baseline; column-gap: 12px; padding: 16px 18px; }
+  .price { justify-self: end; font-size: 1.625rem; }
+  .year, .gives { grid-column: 1 / -1; }
 }
-@media (min-width: 1024px) { .free { padding: var(--s-6); } }
-.free h2 { font-size: var(--t-section); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
-.free > p { font-size: var(--t-sub); color: var(--ink-2); }
-.free ul { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: grid; }
-.free li { display: flex; gap: var(--s-3); align-items: flex-start; padding: var(--s-3) 0; border-top: 1px solid var(--hairline-strong); }
-.free li svg { flex: none; margin-top: 3px; color: var(--action); }
-.free li span { display: grid; gap: 1px; line-height: 1.4; }
-.free li b { font-weight: var(--fw-bold); letter-spacing: -0.02em; }
-.free li small { font-size: var(--t-sub); color: var(--ink-2); }
-
-/* tiers: equal weight, no "recommended" */
-.tiers { display: grid; border-top: 1px solid var(--hairline-strong); }
-.tHead { display: none; }
-.tier { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--s-1) var(--s-4); padding: var(--s-4) 0; align-items: baseline; }
-.tName { display: grid; gap: 1px; line-height: 1.35; }
-.tName b { font-weight: var(--fw-heavy); font-size: var(--t-row); letter-spacing: -0.03em; }
-.tName small { font-size: var(--t-sub); color: var(--ink-2); }
-.price { font-weight: var(--fw-bold); text-align: right; display: grid; overflow-wrap: anywhere; }
-.price small { font-size: var(--t-small); color: var(--ink-3); font-weight: var(--fw-medium); }
-.gives { grid-column: 1 / -1; font-size: var(--t-sub); color: var(--ink-2); }
-@media (min-width: 600px) {
-  .tHead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 7rem) minmax(0, 8rem); gap: var(--s-4); padding: var(--s-3) 0; font-size: var(--t-small); color: var(--ink-3); font-weight: var(--fw-bold); }
-  .tHead span:not(:first-child) { text-align: right; }
-  .tier { grid-template-columns: minmax(0, 1fr) minmax(0, 7rem) minmax(0, 8rem); } /* minmax(0,…): rem columns double with the text */
+@media (min-width: 900px) {
+  .tiers { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .tier { padding: 22px 20px; border-radius: 28px; }
+  .price { font-size: 2rem; }
 }
-.extra { margin: var(--s-4) 0 0; display: grid; }
-.extra div { display: grid; gap: var(--s-1); padding: var(--s-3) 0; border-top: 1px solid var(--hairline); }
-@media (min-width: 600px) { .extra div { grid-template-columns: 9rem minmax(0, 1fr); gap: var(--s-4); } }
-.extra dt { font-weight: var(--fw-bold); font-size: var(--t-sub); }
-.extra dd { margin: 0; font-size: var(--t-sub); color: var(--ink-2); }
-.extra b { color: var(--ink); font-weight: var(--fw-semibold); }
+@media (min-width: 1024px) { .tiersSec { margin-top: 32px; } }
 
-.ask { display: grid; }
-:global(:root[data-contrast='high']) .free li, :global(:root[data-contrast='high']) .tiers { border-top: 2px solid var(--ink); }
-/* 필요한 것만 보기: the promise and what stays free; the price table and fine print step back */
-:global(:root[data-simple='on']) .timeline, :global(:root[data-simple='on']) .extra, :global(:root[data-simple='on']) .dateNote { display: none; }
+.free { font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink); word-break: keep-all; }
+
+@media (max-width: 420px) { .steps > li { grid-template-columns: 6rem minmax(0, 1fr); } }
+:global(:root[data-contrast='high']) .tier { box-shadow: inset 0 0 0 2px var(--ink); }
+/* 필요한 것만 보기: 약속, 요금, 언제나 무료만 남기고 출시 단계와 잔글은 뒤로 */
+:global(:root[data-simple='on']) .fine { display: none; }

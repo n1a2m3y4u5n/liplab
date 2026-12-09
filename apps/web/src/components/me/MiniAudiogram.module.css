@@ -1,9 +1,20 @@
-/* 작은 청력도: 옅은 판 위에 선 하나, 글 축. 글자 --t-small */
-.svg { display: block; width: 100%; max-width: 30rem; height: auto; overflow: visible; }
-.frame { fill: var(--surface); stroke: var(--hairline); stroke-width: 1; }
+/* 작은 청력도(결정 0020): 흰 판 위 선 하나. 축 글자는 그림 밖 HTML 15px라 어느 폭에서도 같은 크기. ink-2까지만 */
+.wrap { margin: 0; display: grid; gap: 8px; min-width: 0; }
+.plot { position: relative; height: 180px; }
+@media (min-width: 1024px) { .plot { height: 220px; } }
+.svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.frame { fill: var(--surface); stroke: var(--paper-3); stroke-width: 1.5; }
 .hatchLine { stroke: var(--data-soft, var(--hairline-strong)); stroke-width: 2; }
 .line { fill: none; stroke: var(--data); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.dot { fill: var(--surface); stroke: var(--data); stroke-width: 2; }
-.word { font-size: 12px; font-weight: 700; fill: var(--ink-3); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
-.axis { font-size: 12px; font-weight: 600; fill: var(--ink-2); }
+.dot {
+  position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
+  background: var(--surface); box-shadow: inset 0 0 0 2px var(--data);
+}
+.wordTop, .wordBottom {
+  position: absolute; left: 12px; padding: 0 4px; border-radius: 6px; background: var(--surface);
+  font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--ink-2); line-height: 1.4;
+}
+.wordTop { top: 8px; }
+.wordBottom { bottom: 8px; }
+.axis { display: flex; justify-content: space-between; gap: 12px; font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); }
 :global(:root[data-contrast='high']) .frame { stroke: var(--ink); }

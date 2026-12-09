@@ -207,11 +207,14 @@ function levelY(db: number): number {
   if (db >= -50) return lerp(db, -50, TARGET[0], 0.92, BAND[1]);
   return lerp(db, -60, -50, 0.98, 0.92);
 }
-// 오늘 화면 본보기(SpeakLive)와 같은 선을 이 무대의 띠에 맞춰 옮긴 것: 아래에서 올라와 띠 안을 지나간다
-const MODEL_LINE = 'M1 72 C12 66 18 48 29 45 S47 58 57 44 S77 27 97 40';
+// 오늘 화면 본보기(SpeakLive)와 같은 모양을 이 무대의 띠(0.3~0.66) 안에만 둔다(전문가 채점: 띠 밖 '작게'에서 시작해 목표와 어긋나 보였다)
+const MODEL_LINE = 'M1 58 C12 55 18 45 29 43 S47 54 57 43 S77 35 97 40';
+/** 읽을 말: 무엇을 말할지 화면에 둔다(전문가 채점 2026-12-09: '보며 말해요'인데 말할 문장이 없었다). 평소 대화에서 쓰는 짧은 말 */
+const SAY_LINES = ['오늘 날씨가 참 좋네요', '안녕하세요, 처음 뵙겠습니다', '여기서 내리면 되나요?', '물 한 잔 주시겠어요?'];
 
 function LevelStage({ live, db, hist }: { live: boolean; db: number | null; hist: number[] }) {
   const calm = useCalm();
+  const [k, setK] = useState(0);
   const zone = zoneOf(db);
   const n = hist.length;
   const step = 97 / (HIST - 1);
@@ -220,8 +223,13 @@ function LevelStage({ live, db, hist }: { live: boolean; db: number | null; hist
   return (
     <div className={css.stage} data-live={live || undefined} data-zone={live ? zone : undefined}>
       <div className={css.stageTop}>
-        <h2 className={css.stageName}>{live ? '지금 내 목소리' : '본보기'}</h2>
-        {live ? <span className={css.now} data-zone={zone}>{ZONE_TEXT[zone]}</span> : <span className={css.stageNote}>이 띠 안을 지나게 말해요</span>}
+        <h2 className="visually-hidden">{live ? '지금 내 목소리' : '본보기'}</h2>
+        {/* 읽을 말: 말하는 동안에도 보인다. '다른 말'로 바꾼다 */}
+        <div className={css.sayRow}>
+          <p className={css.sayLine}><span className="visually-hidden">읽을 말: </span>“{SAY_LINES[k]}”</p>
+          <button type="button" className={css.sayNext} onClick={() => setK((x) => (x + 1) % SAY_LINES.length)}>다른 말</button>
+        </div>
+        {live ? <span className={css.now} data-zone={zone}>{ZONE_TEXT[zone]}</span> : <span className={css.stageNote}>이 띠 안을 지나게 읽어요</span>}
       </div>
       <div
         className={css.scale} role="meter" aria-label="목소리 크기" aria-valuemin={0} aria-valuemax={2}
@@ -263,7 +271,7 @@ function LevelInstrument() {
           <AnimatePresence mode="wait">
             {verdict ? <ResultLine id={verdict.head} {...verdict} /> : (
               <motion.p key="hint" className={css.hint} initial={false}>
-                {live ? '평소처럼 몇 초 말해 보세요. 말한 크기를 여기에 정리해 드려요.' : '마이크를 켜면 이 자리에 내 목소리 선이 그려져요.'}
+                {live ? '위의 말을 평소처럼 두세 번 읽어 보세요. 말한 크기를 여기에 정리해 드려요.' : '마이크를 켜고 위의 말을 읽으면 무대에 내 목소리 선이 그려져요.'}
               </motion.p>
             )}
           </AnimatePresence>

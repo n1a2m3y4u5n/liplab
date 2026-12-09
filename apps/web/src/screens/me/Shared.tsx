@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { m as motion } from 'motion/react';
 import { Check, LockSimple, Minus } from '@phosphor-icons/react';
 import { WifiSlash } from '../../components/icons/lite';
 import { SoundMap } from '../../components/SoundMap';
 import { WeekTicks, WeeksStrip } from '../../components/charts/Calendar';
 import { EffortTrend } from '../../components/charts/EffortTrend';
-import { Button, ButtonLink } from '../../components/ui/Button';
+import { ButtonLink } from '../../components/ui/Button';
 import { PageHead } from '../../components/ui/PageHead';
 import { Row, Rows } from '../../components/ui/Row';
 import { TickMeter } from '../../components/ui/TickMeter';
@@ -63,6 +63,10 @@ function plainWeeks(firstAt: number | null, now: number): Week[] {
   }));
 }
 
+/**
+ * /shared/:learnerId(결정 0020): 보는 사람 쪽. 위 = 보여 주는 것(보라 회색 면: 넷 중 몇, 칸마다 한 문단),
+ * 아래 = 숙제와 허락한 기록 판들(1.5px 테두리 판, PC 두 칸, 홀수면 마지막 판이 가로를 채운다).
+ */
 export function Shared() {
   const calm = useCalm();
   const { learnerId = '' } = useParams();
@@ -80,9 +84,17 @@ export function Shared() {
 
   if (load.kind !== 'ready') {
     return (
-      <div className={`${m.page} ${m.narrow}`}>
+      <div className={m.page}>
         <PageHead back={{ to: '/me/links', label: '연결' }} title="함께 보는 기록" />
-        <Status load={load} onRetry={refresh} />
+        <div className={m.grid}>
+          <motion.div className={m.col} {...enter(0, calm)}><Status load={load} onRetry={refresh} /></motion.div>
+          <motion.section className={m.section} aria-labelledby="sh-sees" {...enter(1, calm)}>
+            <h2 id="sh-sees" className={m.h2}>허락하면 볼 수 있는 것</h2>
+            <ul className={m.rows}>
+              {SEES.map((s) => <li key={s.key}><p className={m.para}><b>{s.label}</b> {s.hint}</p></li>)}
+            </ul>
+          </motion.section>
+        </div>
       </div>
     );
   }
@@ -90,62 +102,65 @@ export function Shared() {
   const name = v.learner.displayName;
   return (
     <div className={m.page}>
-      <PageHead
-        back={{ to: '/me/links', label: '연결' }}
-        title={`${name}님의 연습 기록`}
-        lead="학습자가 허락한 것만 보여요. 언제든 바뀌거나 끊길 수 있어요."
-        ledger={<>{ROLE_WORD[v.role]}{ro(ROLE_WORD[v.role])} 연결, <span className="num">{dateKo(v.since)}</span>부터, 보여 주는 것 <b>{v.scopes.length}</b>/{SEES.length}</>}
-      />
-      <motion.ul className={css.scopes} aria-label="학습자가 허락한 것" {...enter(0, calm)}>
-        {SEES.map((s) => {
-          const state = v.scopes.includes(s.key) ? 'on' : v.locked.includes(s.key) ? 'locked' : 'off';
-          return (
-            <li key={s.key} data-state={state}>
-              {state === 'on' ? <Check size={16} weight="bold" aria-hidden /> : state === 'locked' ? <LockSimple size={16} aria-hidden /> : <Minus size={16} aria-hidden />}
-              <span>{s.label}</span>
-              <small>{state === 'on' ? '보여요' : state === 'locked' ? '보호자 상세 보기에서 열려요' : '허락하지 않았어요'}</small>
-            </li>
-          );
-        })}
-      </motion.ul>
+      <PageHead back={{ to: '/me/links', label: '연결' }} title={`${name}님의 연습 기록`} />
+      <p className={m.lead}>학습자가 허락한 것만 보여요. 언제든 바뀌거나 끊길 수 있어요.</p>
 
-      <div className={css.grid}>
+      <motion.section className={`${m.tile} ${css.scopeTile}`} data-tone="lilac" aria-labelledby="sh-scope" {...enter(0, calm)}>
+        <div className={m.head}>
+          <h2 id="sh-scope" className={m.tileName}>보여 주는 것 <b className="num">{v.scopes.length}</b>/{SEES.length}</h2>
+          <span className={m.headVal}>{ROLE_WORD[v.role]}{ro(ROLE_WORD[v.role])} 연결, <span className="num">{dateKo(v.since)}</span>부터</span>
+        </div>
+        <ul className={css.scopes} aria-label="학습자가 허락한 것">
+          {SEES.map((s) => {
+            const state = v.scopes.includes(s.key) ? 'on' : v.locked.includes(s.key) ? 'locked' : 'off';
+            return (
+              <li key={s.key} data-state={state}>
+                {state === 'on' ? <Check size={20} weight="bold" aria-hidden /> : state === 'locked' ? <LockSimple size={20} aria-hidden /> : <Minus size={20} aria-hidden />}
+                <p><b>{s.label}</b> {state === 'on' ? '보여요' : state === 'locked' ? '보호자 상세 보기에서 열려요' : '허락하지 않았어요'}</p>
+              </li>
+            );
+          })}
+        </ul>
+      </motion.section>
+
+      <div className={css.panels}>
         <motion.div {...enter(1, calm)}><SharedHomework learnerId={learnerId} name={name} /></motion.div>
         {v.summary && <motion.div {...enter(1, calm)}><SummaryPanel sum={v.summary} /></motion.div>}
         {v.sounds && <motion.div {...enter(2, calm)}><SoundsPanel sounds={v.sounds} /></motion.div>}
         {v.sessions && <motion.div {...enter(3, calm)}><SessionsList rows={v.sessions} now={new Date(v.generatedAt).getTime()} /></motion.div>}
         {v.effort && <motion.div {...enter(4, calm)}><EffortPanel points={v.effort} sum={v.summary} now={new Date(v.generatedAt).getTime()} /></motion.div>}
       </div>
-      <p className={`${page.note} ${css.foot}`}>
+      <p className={`${m.note} ${css.foot}`}>
         학습자가 백업한 연습 기록에서 서버가 계산한 숫자예요. 청력검사 결과가 아니에요. 녹음, 청력 프로필, 내 귀 노트는 보이지 않아요.
       </p>
     </div>
   );
 }
 
+/** 불러오기 전·로그인 전·끊김·서버 닿지 않음: 색 면 하나에 큰 한 줄 + 단추 하나 */
 function Status({ load, onRetry }: { load: Load; onRetry: () => void }) {
-  if (load.kind === 'loading') return <section className={`${m.panel} ${m.panelPad}`} aria-busy="true"><p className={m.note} role="status">기록을 불러오는 중이에요…</p></section>;
+  if (load.kind === 'loading') return <section className={`${m.tile} ${m.grow}`} aria-busy="true"><p className={m.line} role="status">기록을 불러오는 중이에요…</p></section>;
   if (load.kind === 'signed-out') {
     return (
-      <section className={`${m.panel} ${m.panelPad}`}>
-        <p><b>로그인하면 볼 수 있어요.</b> 연결한 계정으로 로그인해 주세요.</p>
-        <div><ButtonLink to="/me/account?mode=login" variant="quiet" size="md">로그인</ButtonLink></div>
+      <section className={`${m.tile} ${m.grow} ${css.status}`} data-tone="lilac">
+        <p className={css.statusLine}><b>로그인하면 볼 수 있어요.</b> 연결한 계정으로 로그인해 주세요.</p>
+        <div className={m.actions}><ButtonLink to="/me/account?mode=login" variant="primary" size="md">로그인</ButtonLink></div>
       </section>
     );
   }
   if (load.kind === 'gone') {
     return (
-      <section className={`${m.panel} ${m.panelPad}`}>
-        <p><b>지금 볼 수 있는 기록이 없어요.</b> 아직 허락 전이거나 연결이 끊겼을 수 있어요.</p>
-        <div><ButtonLink to="/me/links" variant="quiet" size="md">연결 화면으로</ButtonLink></div>
+      <section className={`${m.tile} ${m.grow} ${css.status}`}>
+        <p className={css.statusLine}><b>지금 볼 수 있는 기록이 없어요.</b> 아직 허락 전이거나 연결이 끊겼을 수 있어요.</p>
+        <div className={m.actions}><Link to="/me/links" className={m.btn}>연결 화면으로</Link></div>
       </section>
     );
   }
   return (
-    <section className={`${m.panel} ${m.panelPad} ${css.notice}`}>
-      <WifiSlash size={28} aria-hidden />
-      <p role="status"><b>서버에 연결하지 못했어요.</b> 인터넷 연결을 확인해 주세요.</p>
-      <div><Button variant="quiet" size="md" onClick={onRetry}>다시 불러오기</Button></div>
+    <section className={`${m.tile} ${m.grow} ${css.status}`}>
+      <WifiSlash size={40} aria-hidden className={css.statusArt} />
+      <p role="status" className={css.statusLine}><b>서버에 연결하지 못했어요.</b> 인터넷 연결을 확인해 주세요.</p>
+      <div className={m.actions}><button type="button" className={m.btn} onClick={onRetry}>다시 불러오기</button></div>
     </section>
   );
 }
@@ -154,19 +169,19 @@ function SummaryPanel({ sum }: { sum: SharedSummary }) {
   const { weeks, todayIdx } = useMemo(() => calendarOf(sum), [sum]);
   const wk = weeks[weeks.length - 1]!;
   return (
-    <section className={`${page.card} ${rec.panel} sq`} aria-labelledby="sh-cal">
-      <div className={page.blockHead}>
-        <h2 id="sh-cal" className={rec.panelH}>연습한 날과 시간</h2>
-        <span className={page.meta}>{sum.lastAt ? <>마지막 연습 <span className="num">{fmtDay(new Date(sum.lastAt))}</span></> : '아직 연습 전이에요'}</span>
+    <section className={`${m.frame} ${css.panel}`} aria-labelledby="sh-cal">
+      <div className={m.head}>
+        <h2 id="sh-cal" className={m.h2}>연습한 날과 시간</h2>
+        <span className={m.headVal}>{sum.lastAt ? <>마지막 연습 <b className="num">{fmtDay(new Date(sum.lastAt))}</b></> : '아직 연습 전이에요'}</span>
       </div>
-      <p className={rec.panelLead}>
-        {wk.practiced ? <>이번 주 <b className="mono">{wk.minutes}</b>분, <b className="mono">{wk.practiced}</b>일</> : <>이번 주는 아직 연습하지 않았어요</>}
-        <span>목표 주 {WEEKLY_GOAL}일</span>
+      <p className={m.line}>
+        {wk.practiced ? <>이번 주 <span className="num">{wk.minutes}</span>분, <span className="num">{wk.practiced}</span>일</> : <>이번 주는 아직 연습하지 않았어요</>}
+        {' '}<span className={m.hint}>목표 주 {WEEKLY_GOAL}일</span>
       </p>
       <WeekTicks days={wk.days} todayIdx={todayIdx} weeklyGoal={WEEKLY_GOAL} dailyGoal={DAILY_GOAL} />
       {weeks.length > 1 && <WeeksStrip weeks={weeks} todayIdx={todayIdx} goal={WEEKLY_GOAL} />}
-      <p className={page.note}>
-        모두 <span className="mono">{sum.sessions}</span>회, <span className="mono">{sum.days}</span>일, <span className="mono">{sum.minutes}</span>분.
+      <p className={m.note}>
+        모두 <b className="num">{sum.sessions}</b>회, <b className="num">{sum.days}</b>일, <b className="num">{sum.minutes}</b>분.
         쉰 날은 비워 둬요. 연속 기록은 세지 않아요.
       </p>
     </section>
@@ -177,10 +192,10 @@ function SoundsPanel({ sounds }: { sounds: NonNullable<SharedView['sounds']> }) 
   const heard = Object.keys(sounds.phonemes).length;
   const familiar = Object.values(sounds.phonemes).filter((p) => p.state === 'familiar').length;
   return (
-    <section className={`${page.card} ${rec.panel} sq`} aria-labelledby="sh-map">
-      <div className={page.blockHead}>
-        <h2 id="sh-map" className={rec.panelH}>소리 지도</h2>
-        <span className={page.meta}>들은 소리 <b className="mono">{heard}</b>, 익숙해요 <b className="mono">{familiar}</b></span>
+    <section className={`${m.frame} ${css.panel}`} aria-labelledby="sh-map">
+      <div className={m.head}>
+        <h2 id="sh-map" className={m.h2}>소리 지도</h2>
+        <span className={m.headVal}>들은 소리 <b className="num">{heard}</b>, 익숙해요 <b className="num">{familiar}</b></span>
       </div>
       <SoundMap mastery={sounds.phonemes} compact interactive="wide" />
       {sounds.confusions.length > 0 ? (
@@ -189,14 +204,14 @@ function SoundsPanel({ sounds }: { sounds: NonNullable<SharedView['sounds']> }) 
           <Rows framed={false} label="첫 시도에서 서로 바꿔 들은 소리 짝">
             {sounds.confusions.slice(0, 6).map((c) => (
               <Row key={`${c.pos}${c.a}${c.b}`} title={<span className={css.pair}>{c.a}<i aria-label="와">↔</i>{c.b}</span>} description={c.pos}
-                value={<span className="mono">{c.n}번</span>} />
+                value={<span className="num">{c.n}번</span>} inline />
             ))}
           </Rows>
         </>
       ) : (
-        <p className={page.note}>{heard ? '첫 시도에서 서로 바꿔 들은 짝이 아직 없어요.' : '듣기 연습을 하면 들은 소리의 점이 채워져요.'}</p>
+        <p className={m.note}>{heard ? '첫 시도에서 서로 바꿔 들은 짝이 아직 없어요.' : '듣기 연습을 하면 들은 소리의 점이 채워져요.'}</p>
       )}
-      <p className={page.note}>입모양 연습은 소리 지도에 넣지 않아요.</p>
+      <p className={m.note}>입모양 연습은 소리 지도에 넣지 않아요.</p>
     </section>
   );
 }
@@ -205,10 +220,10 @@ function SessionsList({ rows, now }: { rows: NonNullable<SharedView['sessions']>
   const [all, setAll] = useState(false);
   const shown = all ? rows : rows.slice(0, 6);
   return (
-    <section className={`${page.card} ${rec.panel} sq`} aria-labelledby="sh-ses">
-      <div className={page.blockHead}>
-        <h2 id="sh-ses" className={rec.panelH}>연습 기록 <span className="mono">{rows.length}</span></h2>
-        <span className={page.meta}>첫 시도에 맞힌 문항</span>
+    <section className={`${m.frame} ${css.panel}`} aria-labelledby="sh-ses">
+      <div className={m.head}>
+        <h2 id="sh-ses" className={m.h2}>연습 기록 <span className="num">{rows.length}</span></h2>
+        <span className={m.headVal}>첫 시도에 맞힌 문항</span>
       </div>
       {rows.length ? (
         <Rows framed={false} label="연습 기록, 최근 것부터">
@@ -227,10 +242,10 @@ function SessionsList({ rows, now }: { rows: NonNullable<SharedView['sessions']>
           ))}
         </Rows>
       ) : (
-        <p className={page.note}>아직 백업된 연습 기록이 없어요.</p>
+        <p className={m.note}>아직 백업된 연습 기록이 없어요.</p>
       )}
       {rows.length > 6 && (
-        <button type="button" className={rec.moreBtn} onClick={() => setAll(!all)} aria-expanded={all}>
+        <button type="button" className={`${m.btn} ${css.more}`} onClick={() => setAll(!all)} aria-expanded={all}>
           {all ? '최근 것만 보기' : `${rows.length - 6}개 더 보기`}
         </button>
       )}
@@ -250,13 +265,13 @@ function EffortPanel({ points, sum, now }: { points: NonNullable<SharedView['eff
   const last = points.slice(-5);
   const mean = last.length ? last.reduce((a, p) => a + p.effort, 0) / last.length : null;
   return (
-    <section className={`${page.card} ${rec.panel} sq`} aria-labelledby="sh-ef">
-      <div className={page.blockHead}>
-        <h2 id="sh-ef" className={rec.panelH}>힘듦</h2>
-        <span className={page.meta}>{mean !== null ? <>최근 {last.length}번 평균 <b className="mono">{mean.toFixed(1)}</b> / 5</> : '아직 고른 적 없어요'}</span>
+    <section className={`${m.frame} ${css.panel}`} aria-labelledby="sh-ef">
+      <div className={m.head}>
+        <h2 id="sh-ef" className={m.h2}>힘듦</h2>
+        <span className={m.headVal}>{mean !== null ? <>최근 {last.length}번 평균 <b className="num">{mean.toFixed(1)}</b> / 5</> : '아직 고른 적 없어요'}</span>
       </div>
       <EffortTrend sessions={dots} weeks={weeks} />
-      <p className={page.note}>연습 뒤 학습자가 고른 힘듦 1–5예요.</p>
+      <p className={m.note}>연습 뒤 학습자가 고른 힘듦 1–5예요.</p>
     </section>
   );
 }

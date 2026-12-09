@@ -1,30 +1,30 @@
-.ladder { display: grid; gap: var(--s-2); padding: 0 var(--s-2); container-type: inline-size; }
+/* 연습 시작점 눈금자(결정 0020): 다섯 칸 점, 지금 칸은 보라 큰 점. 이름은 15px 이상, ink-2(지금 칸은 ink 굵게) */
+.ladder { display: grid; gap: 8px; padding: 0 8px; container-type: inline-size; }
 .rule {
   position: relative; display: flex; justify-content: space-between; align-items: flex-end;
-  height: 26px; border-bottom: 1px solid var(--hairline-strong);
+  height: 26px; border-bottom: 1.5px solid var(--paper-3);
 }
 .rule i { display: none; }
 /* only the five band stops show, as round dots centred on their position */
 .rule i[data-major] { display: block; position: relative; width: 0; height: 0; }
 .rule i[data-major]::before {
   content: ''; position: absolute; left: -5px; bottom: -5px; width: 10px; height: 10px; border-radius: 50%;
-  background: var(--paper-3, var(--hairline-strong));
+  background: var(--paper-3);
 }
 .rule i[data-major][data-past]::before { background: var(--surface); box-shadow: inset 0 0 0 2px var(--action); }
 .rule i[data-major][data-on]::before { background: transparent; }
 .marker {
-  position: absolute; bottom: -9px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%;
-  background: var(--action); box-shadow: 0 0 0 6px var(--action-tint);
+  position: absolute; bottom: -10px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%;
+  background: var(--action); box-shadow: 0 0 0 6px color-mix(in oklab, var(--action) 18%, transparent);
 }
 .labels {
-  list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-  font-size: var(--t-small); color: var(--ink-3); line-height: 1.3; margin-inline: calc(var(--s-2) * -1);
+  list-style: none; margin: 0 -8px; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); line-height: 1.3;
 }
-.labels li { text-align: center; padding: var(--s-2) 2px 0; word-break: keep-all; overflow-wrap: normal; }
+.labels li { text-align: center; padding: 8px 2px 0; word-break: keep-all; overflow-wrap: normal; }
 .short { display: none; }
 @container (max-width: 420px) { .full { display: none; } .short { display: inline; } }
 .labels li:first-child { text-align: left; }
 .labels li:last-child { text-align: right; }
-.labels li[data-on] { color: var(--ink); font-weight: var(--fw-bold); }
+.labels li[data-on] { color: var(--ink); font-weight: var(--fw-heavy); }
 :global(:root[data-contrast='high']) .rule { border-bottom: 2px solid var(--ink); }
-.ladder[data-empty] .labels { color: var(--ink-3); }

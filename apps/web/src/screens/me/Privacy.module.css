@@ -1,32 +1,10 @@
-/* 내 데이터(결정 0017): 글자 --t-*, 모서리 --r-*. 저장 이름과 용량은 두지 않는다(§6) */
-.explain { margin: 0 0 var(--s-4); padding: var(--s-2) var(--s-4); display: grid; border-radius: var(--r-control); background: var(--paper-2); }
-.explain div { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: var(--s-3); padding: var(--s-2) 0; }
-.explain div + div { border-top: 1px solid var(--hairline-strong); }
-.explain dt { font-size: var(--t-sub); font-weight: var(--fw-bold); }
-.explain dd { margin: 0; font-size: var(--t-sub); color: var(--ink-2); }
-.inset { margin: 0 0 var(--s-4); }
+/* 내 데이터(결정 0020): 저장 이름과 용량은 두지 않는다(결정 0017 §6). 설명은 한 문단 줄, 17px. */
+.explain { margin: 0 0 16px; border-top: 0; }
+.explain > li:last-child { border-bottom: 0; }
+.inset { margin: 0 0 16px; }
+.empty { padding: 14px 0; border-top: 1.5px solid var(--paper-3); }
 
-.log { font-size: var(--t-sub); }
-.log summary {
-  display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch); cursor: pointer;
-  font-weight: var(--fw-bold); color: var(--ink); list-style: none;
-}
-.log summary::-webkit-details-marker { display: none; }
-.log summary::before {
-  content: ''; width: 7px; height: 7px; margin: 0 4px 0 2px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
-  transform: rotate(-45deg); transition: transform var(--dur-quick) var(--ease-out);
-}
-.log[open] summary::before { transform: rotate(45deg); }
-.log ol { list-style: none; margin: 0; padding: 0; display: grid; }
-.log li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 2px var(--s-3); padding: var(--s-2) 0; border-top: 1px solid var(--hairline); }
-.ver { grid-column: 2; font-size: var(--t-small); color: var(--ink-3); }
-
-/* 저장된 것: 이름만 한 줄씩 */
-.stored { list-style: none; margin: 0; padding: 0; display: grid; }
-.stored li { display: flex; align-items: center; min-height: 48px; border-bottom: 1px solid var(--hairline); font-size: var(--t-body); font-weight: var(--fw-semibold); }
-.dl { display: grid; gap: var(--s-2); padding: var(--s-4) 0 0; justify-items: start; }
-.wipeList { margin: 0; padding-left: var(--s-5); font-size: var(--t-sub); color: var(--ink-2); }
-
-/* 모두 지우기: the words and the quiet button on the page; the confirm steps bring their own face */
-.wipe.wipe { display: grid; gap: var(--s-3); }
-.wipe.wipe > * + * { border-top: 0; }
+.stored { gap: 16px; }
+.dl { display: grid; gap: 8px; padding-top: 16px; border-top: 1.5px solid var(--line); justify-items: start; }
+.wipeList { margin: 0; padding-left: 22px; font-size: 1.0625rem; line-height: 1.6; color: var(--ink-2); }
+.wipe { gap: 14px; }

@@ -1,10 +1,12 @@
-/* 프로필이 없을 때: 그림자 카드 없이, 연한 판 하나에 빈 눈금자 미리보기 */
-.empty { display: grid; gap: var(--s-4); justify-items: start; }
-.title { font-size: var(--t-section); letter-spacing: -0.035em; word-break: keep-all; }
-.lead { color: var(--ink-2); max-width: 34rem; word-break: keep-all; }
-.preview {
-  justify-self: stretch; display: grid; gap: var(--s-3); padding: var(--s-4) var(--s-4) var(--s-3);
-  border-radius: var(--r-tile); background: var(--paper-2);
+/* 프로필이 없을 때(결정 0020): 보라 회색 면 하나. 휴대폰 한 줄, PC 두 칸(말과 단추 | 빈 눈금자) */
+.empty { display: grid; gap: 20px; padding: 24px 20px; border-radius: 28px; background: #efeef4; }
+.text { display: grid; gap: 16px; justify-items: start; align-content: start; }
+.title { font-size: 2rem; font-weight: var(--fw-heavy); line-height: 1.2; letter-spacing: -0.045em; word-break: keep-all; text-wrap: balance; }
+.lead { max-width: 34rem; font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.55; color: var(--ink); word-break: keep-all; }
+.preview { display: grid; gap: 14px; align-content: center; padding: 24px 20px 20px; border-radius: 20px; background: var(--surface); }
+.previewLabel { font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+@media (max-width: 599px) { .text > a { justify-self: stretch; } }
+@media (min-width: 1024px) {
+  .empty { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; padding: 32px; border-radius: 32px; }
 }
-.previewLabel { font-size: var(--t-sub); color: var(--ink-2); }
-@media (max-width: 599px) { .empty > a { justify-self: stretch; } }
+:global(:root[data-contrast='high']) .empty { box-shadow: inset 0 0 0 2px var(--ink); }

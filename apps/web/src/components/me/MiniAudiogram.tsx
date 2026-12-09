@@ -9,33 +9,38 @@ const DB_MAX = 80;
 /**
  * 작은 청력도: 두 귀 중 더 잘 들리는 쪽의 선 하나. 숫자 축(Hz, dB) 없이 말로만 읽는다(결정 0017 §5).
  * 위가 작은 소리, 아래가 큰 소리. 선 위의 빗금은 '들리기 어려울 수 있는 곳'으로 소리 지도와 같은 무늬다.
+ * 결정 0020: 축 글자는 그림 밖 HTML(15px 고정)이라 그림이 커지거나 작아져도 글자 크기가 그대로다.
  */
 export function MiniAudiogram({ line, label }: { line: Pt[]; label: string }) {
   const uid = useId().replace(/:/g, '');
   const w = 320;
   const h = 150;
-  const m = { l: 6, r: 6, t: 8, b: 26 };
+  const m = { l: 2, r: 2, t: 2, b: 2 };
   const x = (hz: number) => m.l + ((Math.log(hz) - Math.log(X_MIN)) / (Math.log(X_MAX) - Math.log(X_MIN))) * (w - m.l - m.r);
   const y = (db: number) => m.t + (Math.max(0, Math.min(DB_MAX, db)) / DB_MAX) * (h - m.t - m.b);
   const pts = [...line].sort((a, b) => a.hz - b.hz);
   const d = pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.hz).toFixed(1)},${y(p.db).toFixed(1)}`).join(' ');
   const area = `${d} L${x(pts[pts.length - 1]!.hz).toFixed(1)},${m.t} L${x(pts[0]!.hz).toFixed(1)},${m.t} Z`;
   return (
-    <svg className={css.svg} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label}>
-      <defs>
-        <pattern id={`h${uid}`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <line x1="0" y1="0" x2="0" y2="6" className={css.hatchLine} />
-        </pattern>
-      </defs>
-      <rect x={m.l} y={m.t} width={w - m.l - m.r} height={h - m.t - m.b} className={css.frame} rx="10" />
-      <path d={area} fill={`url(#h${uid})`} />
-      <path d={d} className={css.line} />
-      {pts.map((p) => <circle key={p.hz} cx={x(p.hz)} cy={y(p.db)} r="3.5" className={css.dot} />)}
-      <text x={m.l + 10} y={m.t + 18} className={css.word}>작은 소리</text>
-      <text x={m.l + 10} y={h - m.b - 10} className={css.word}>큰 소리</text>
-      <text x={m.l} y={h - 6} className={css.axis}>← 낮은 소리</text>
-      <text x={w - m.r} y={h - 6} textAnchor="end" className={css.axis}>높은 소리 →</text>
-    </svg>
+    <figure className={css.wrap}>
+      <div className={css.plot}>
+        <svg className={css.svg} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" role="img" aria-label={label}>
+          <defs>
+            <pattern id={`h${uid}`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="6" className={css.hatchLine} />
+            </pattern>
+          </defs>
+          <rect x={m.l} y={m.t} width={w - m.l - m.r} height={h - m.t - m.b} className={css.frame} rx="10" vectorEffect="non-scaling-stroke" />
+          <path d={area} fill={`url(#h${uid})`} />
+          <path d={d} className={css.line} vectorEffect="non-scaling-stroke" />
+        </svg>
+        {/* 점은 늘어나지 않게 HTML로 */}
+        {pts.map((p) => <i key={p.hz} className={css.dot} style={{ left: `${(x(p.hz) / w) * 100}%`, top: `${(y(p.db) / h) * 100}%` }} aria-hidden />)}
+        <span className={css.wordTop} aria-hidden>작은 소리</span>
+        <span className={css.wordBottom} aria-hidden>큰 소리</span>
+      </div>
+      <figcaption className={css.axis} aria-hidden><span>← 낮은 소리</span><span>높은 소리 →</span></figcaption>
+    </figure>
   );
 }
 

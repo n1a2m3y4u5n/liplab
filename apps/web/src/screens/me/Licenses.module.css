@@ -1,20 +1,16 @@
-/* 오픈소스 고지 (v4): 가는 선으로 나눈 줄. PC는 두 칸. */
-.list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 56px; }
-.list li { border-top: 1px solid var(--hairline); min-width: 0; }
-.list li:first-child { border-top: 0; }
-@media (min-width: 1024px) {
-  .list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .list li:nth-child(2) { border-top: 0; }
-}
+/* 오픈소스 고지(결정 0020): 1.5px 선 줄. 이름과 쓰임은 한 문단(17px), 라이선스는 오른쪽. PC 두 칸. */
+.list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 40px; border-top: 1.5px solid var(--paper-3); }
+.list li { border-bottom: 1.5px solid var(--paper-3); min-width: 0; }
+@media (min-width: 1024px) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .item {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
-  min-height: 68px; margin: 0 -8px; padding: var(--s-3) 8px; border-radius: var(--r-control); color: inherit; text-decoration: none;
+  display: flex; align-items: center; gap: 12px;
+  min-height: 72px; margin: 0 -8px; padding: 12px 10px; border-radius: 12px; color: inherit; text-decoration: none;
   transition: background var(--dur-quick) var(--ease-out);
 }
-@media (hover: hover) { .item:hover { background: var(--paper-2); } }
+@media (hover: hover) { .item:hover { background: var(--paper-2); } .item:hover b { color: var(--action-ink); } }
 .item:focus-visible { outline-offset: -2px; }
-.name { display: grid; gap: 2px; min-width: 0; }
-.name b { font-size: var(--t-body); font-weight: var(--fw-bold); letter-spacing: -0.02em; }
-.name small { font-size: var(--t-sub); color: var(--ink-3); word-break: keep-all; }
-.lic { flex: none; font-size: var(--t-sub); font-weight: var(--fw-bold); color: var(--ink-2); font-variant-numeric: tabular-nums; }
-:global(:root[data-contrast='high']) .list li { border-top-width: 2px; }
+.name { flex: 1; min-width: 0; font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+.name b { font-weight: var(--fw-heavy); color: var(--ink); letter-spacing: -0.02em; }
+.lic { flex: none; font-size: 1.0625rem; font-weight: var(--fw-bold); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.out { flex: none; color: var(--ink-2); }
+:global(:root[data-contrast='high']) .list, :global(:root[data-contrast='high']) .list li { border-color: var(--ink); }

@@ -1,7 +1,9 @@
+import { m as motion } from 'motion/react';
 import { SettingsPreview } from '../../components/me/SettingsPreview';
 import { PageHead } from '../../components/ui/PageHead';
 import { Segmented } from '../../components/ui/Segmented';
 import { Toggle } from '../../components/ui/Toggle';
+import { enter, useCalm } from '../../components/ui/useCalm';
 import { settingsStore, useSettings, type Settings as S } from '../../state/settings';
 import m from './me.module.css';
 import css from './Settings.module.css';
@@ -13,25 +15,30 @@ const DEFAULTS: Omit<S, 'theme'> = { textScale: 1, motion: 'system', contrast: '
 
 const set = (patch: Partial<S>) => settingsStore.set(patch);
 
+/** 켜고 끄는 줄의 이름 + 같은 크기 설명(결정 0020: 아래 작은 회색 줄 대신 한 문단) */
+const L = ({ name, hint }: { name: string; hint: string }) => <>{name} <span className={m.hint}>{hint}</span></>;
+
 /**
- * 보기 설정(결정 0017): 글자 크기는 고르는 길 하나(네 칸, 칸마다 실제 크기의 '가'). 한 번에 맞추기 묶음과 장식 눈금자는 걷었다.
- * 켜고 끄는 것은 '편하게 보기' 한 목록. 바꾼 결과는 연습 문항과 같은 모양의 미리 보기에서 바로 본다.
+ * 보기 설정(결정 0020): 왼쪽 = 글자 크기(네 칸, 칸마다 실제 크기의 '가') + 편하게 보기(켜고 끄는 줄 다섯),
+ * 오른쪽 = 연습 문항과 같은 모양의 미리 보기(보라 회색 면). 바꾸면 바로 앱 전체에 적용된다.
  */
 export function Settings() {
+  const calm = useCalm();
   const s = useSettings((x) => x);
   const canVibrate = typeof navigator !== 'undefined' && 'vibrate' in navigator;
   const changed = (Object.keys(DEFAULTS) as (keyof typeof DEFAULTS)[]).some((k) => s[k] !== DEFAULTS[k]);
 
   return (
     <div className={m.page}>
-      <PageHead back={{ to: '/me', label: '나' }} title="보기 설정" lead="바꾸면 바로 앱 전체에 적용돼요. 언제나 무료예요." />
+      <PageHead back={{ to: '/me', label: '나' }} title="보기 설정" />
+      <p className={m.lead}>바꾸면 바로 앱 전체에 적용돼요. 언제나 무료예요.</p>
 
-      <div className={`${m.cols} ${m.colsWide}`}>
-        <div className={m.stack}>
-          <section className={m.section} aria-labelledby="size-title">
-            <div className={m.sectionHead}>
-              <h2 id="size-title">글자 크기</h2>
-              <span className={m.meta}>지금 <span className="num">{pct(s.textScale)}%</span></span>
+      <div className={m.grid}>
+        <div className={m.col}>
+          <motion.section className={m.section} aria-labelledby="size-title" {...enter(0, calm)}>
+            <div className={m.head}>
+              <h2 id="size-title" className={m.h2}>글자 크기</h2>
+              <span className={m.headVal}>지금 <b className="num">{pct(s.textScale)}%</b></span>
             </div>
             <Segmented<S['textScale']>
               label="글자 크기"
@@ -49,31 +56,29 @@ export function Settings() {
                 ),
               }))}
             />
-          </section>
+          </motion.section>
 
-          <section className={m.section} aria-labelledby="comfort-title">
-            <div className={m.sectionHead}><h2 id="comfort-title">편하게 보기</h2></div>
-            <div className={m.panel}>
-              <Toggle checked={s.simple} onChange={(v) => set({ simple: v })} label="필요한 것만 보기" hint="화면마다 꼭 필요한 것만 남기고 크게 보여 줘요" />
-              <Toggle checked={s.bigButtons} onChange={(v) => set({ bigButtons: v })} label="큰 버튼" hint="누르는 곳을 한 단계 크게 해요" />
-              <Toggle checked={s.motion === 'reduced'} onChange={(v) => set({ motion: v ? 'reduced' : 'system' })} label="움직임 적게" hint="미끄러지는 움직임을 잔잔한 바뀜으로 바꿔요" />
-              <Toggle checked={s.haptics} onChange={(v) => set({ haptics: v })} label="진동" hint={canVibrate ? '맞았을 때와 다시 할 때 진동으로도 알려 줘요' : '휴대폰 앱에서 맞았을 때와 다시 할 때 진동으로도 알려 줘요'} />
-              <Toggle checked={s.contrast === 'high'} onChange={(v) => set({ contrast: v ? 'high' : 'normal' })} label="고대비" hint="선을 굵게, 흐린 글자를 진하게 해요" />
+          <motion.section className={m.section} aria-labelledby="comfort-title" {...enter(1, calm)}>
+            <h2 id="comfort-title" className={m.h2}>편하게 보기</h2>
+            <div className={m.switches}>
+              <Toggle checked={s.simple} onChange={(v) => set({ simple: v })} label={<L name="필요한 것만 보기" hint="화면마다 꼭 필요한 것만 남기고 크게 보여 줘요" />} />
+              <Toggle checked={s.bigButtons} onChange={(v) => set({ bigButtons: v })} label={<L name="큰 버튼" hint="누르는 곳을 한 단계 크게 해요" />} />
+              <Toggle checked={s.motion === 'reduced'} onChange={(v) => set({ motion: v ? 'reduced' : 'system' })} label={<L name="움직임 적게" hint="미끄러지는 움직임을 잔잔한 바뀜으로 바꿔요" />} />
+              <Toggle checked={s.haptics} onChange={(v) => set({ haptics: v })} label={<L name="진동" hint={canVibrate ? '맞았을 때와 다시 할 때 진동으로도 알려 줘요' : '휴대폰 앱에서 맞았을 때와 다시 할 때 진동으로도 알려 줘요'} />} />
+              <Toggle checked={s.contrast === 'high'} onChange={(v) => set({ contrast: v ? 'high' : 'normal' })} label={<L name="고대비" hint="선을 굵게, 흐린 글자를 진하게 해요" />} />
             </div>
             {changed && (
-              <button type="button" className={m.linkBtn} onClick={() => set(DEFAULTS)}>처음 설정으로 되돌리기</button>
+              <div className={m.actions}>
+                <button type="button" className={m.btn} onClick={() => set(DEFAULTS)}>처음 설정으로 되돌리기</button>
+              </div>
             )}
-          </section>
-
-          <section className={`${m.section} ${css.previewPhone}`} aria-labelledby="preview-title">
-            <div className={m.sectionHead}><h2 id="preview-title">미리 보기</h2></div>
-            <SettingsPreview />
-          </section>
+          </motion.section>
         </div>
 
-        <aside className={`${m.sticky} ${css.previewWide}`} aria-label="미리 보기">
+        <motion.section className={`${m.col} ${css.preview}`} aria-labelledby="preview-title" {...enter(2, calm)}>
+          <h2 id="preview-title" className="visually-hidden">미리 보기</h2>
           <SettingsPreview />
-        </aside>
+        </motion.section>
       </div>
     </div>
   );

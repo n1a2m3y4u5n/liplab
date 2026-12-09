@@ -1,20 +1,20 @@
-/* 계정과 백업. The device ─ backup route is the state: dashed and faded until linked, solid when linked. */
-.status { gap: var(--s-4); }
-.line { font-size: var(--t-row); font-weight: var(--fw-heavy); letter-spacing: -0.03em; line-height: 1.4; text-wrap: balance; }
-.h2 { font-size: var(--t-section); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
+/* 계정과 백업(결정 0020). 기기 ─ 백업 길이 상태다: 잇기 전엔 점선과 빈 원, 이으면 보라 선과 보라 원. 작은 회색 설명 없음. */
+.status { display: flex; flex-direction: column; gap: 16px; }
+.status > div:last-child:not(:first-child) { margin-top: auto; } /* 칸이 늘어나면 단추는 맨 아래 */
+.state { display: grid; gap: 4px; }
 
-.route { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--s-3); padding: var(--s-2) 0; }
-.node { display: grid; justify-items: center; gap: 4px; color: var(--ink); }
-.node small { font-size: var(--t-small); color: var(--ink-2); font-weight: var(--fw-bold); }
-/* line icons on white discs (v4: no 3D pictures); the backup end is violet once linked */
-.node > i { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink); }
+.route { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 4px 0; }
+.node { display: grid; justify-items: center; gap: 6px; color: var(--ink); }
+.node small { font-size: 0.9375rem; color: var(--ink-2); font-weight: var(--fw-bold); }
+/* 흰 원 위의 선 그림(아이콘 네모 아님). 이은 뒤엔 백업 끝이 보라 */
+.node > i { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink); }
 .route[data-linked] .node[data-far] > i { background: var(--action); color: var(--on-action); }
-.route:not([data-linked]) .node[data-far] > i { color: var(--ink-3); box-shadow: inset 0 0 0 1.5px var(--hairline-strong); background: transparent; }
+.route:not([data-linked]) .node[data-far] > i { color: var(--ink-2); box-shadow: inset 0 0 0 2px var(--paper-3); background: transparent; }
 
-.wire { position: relative; height: 2px; margin-bottom: 20px; /* sit on the icons' centre line, not the labels' */ }
+.wire { position: relative; height: 2px; margin-bottom: 24px; /* 아이콘 가운데 높이에 */ }
 .wire::before {
   content: ''; position: absolute; inset: 0;
-  background: repeating-linear-gradient(90deg, var(--hairline-strong) 0 6px, transparent 6px 12px);
+  background: repeating-linear-gradient(90deg, color-mix(in oklab, var(--ink) 22%, transparent) 0 6px, transparent 6px 12px);
 }
 .route[data-linked] .wire::before { background: var(--action); }
 .packet {
@@ -23,80 +23,82 @@
 }
 .count {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  min-width: 26px; height: 26px; padding: 0 7px; border-radius: var(--r-pill); display: grid; place-items: center;
-  background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--action); color: var(--ink);
-  font-size: var(--t-small); font-weight: var(--fw-semibold);
+  min-width: 30px; height: 30px; padding: 0 8px; border-radius: var(--r-pill); display: grid; place-items: center;
+  background: var(--surface); box-shadow: inset 0 0 0 2px var(--action); color: var(--ink);
+  font-size: 0.9375rem; font-weight: var(--fw-heavy);
 }
 
-.facts { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6); margin: 0; }
-.facts div { display: grid; gap: 2px; }
-.facts dt { font-size: var(--t-small); color: var(--ink-3); font-weight: var(--fw-bold); }
-.facts dd { margin: 0; font-size: var(--t-section); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
-.actions { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+/* 큰 숫자 셋: 숫자 위, 이름 아래(나 탭 '지금까지'와 같은 모양) */
+.facts { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 16px 0 4px; border-top: 1.5px solid var(--line, var(--paper-3)); }
+.facts > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; min-width: 0; }
+.facts dt { font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); word-break: keep-all; }
+.facts dd { margin: 0; display: flex; align-items: baseline; font-size: 1.75rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.15; white-space: nowrap; }
+.facts dd small { margin-left: 2px; font-size: 1.0625rem; font-weight: var(--fw-bold); letter-spacing: 0; color: var(--ink-2); }
+.none { font-size: 1.0625rem; font-weight: var(--fw-bold); letter-spacing: -0.01em; color: var(--ink-2); }
+@media (min-width: 1024px) {
+  .facts dd { font-size: 2.5rem; }
+  .facts { padding-top: 20px; }
+  .route { padding: 28px 8px 20px; }
+  .node > i { width: 96px; height: 96px; }
+  .node > i svg { width: 40px; height: 40px; }
+  .node small { font-size: 1.0625rem; }
+  .wire { margin-bottom: 34px; }
+  .count { min-width: 36px; height: 36px; font-size: 1.0625rem; }
+}
 
-/* records made before signing in: one calm question, the answer is the two buttons */
-.ask { gap: var(--s-4); }
-.askText { display: grid; gap: var(--s-2); }
+/* 로그인 전에 이 기기에서 한 연습: 차분한 질문 하나, 답은 단추 둘 */
+.ask { gap: 12px; }
 
-/* the logout choice (v4): white rows; the chosen one gets the violet rim and a violet check */
-.choices { margin: var(--s-1) 0 0; padding: 0; border: 0; min-width: 0; display: grid; gap: var(--s-2); }
+/* 로그아웃 선택: 흰 줄, 고른 줄은 보라 테와 보라 체크. 이름과 설명은 한 문단 */
+.choices { margin: 4px 0 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 8px; }
 .choice {
-  display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-radius: var(--r-control);
+  display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: 16px;
   background: var(--surface); cursor: pointer;
   transition: box-shadow var(--dur-quick) var(--ease-out);
 }
-@media (hover: hover) { .choice:not([data-on]):hover { box-shadow: inset 0 0 0 1.5px var(--hairline-strong); } }
+@media (hover: hover) { .choice:not([data-on]):hover { box-shadow: inset 0 0 0 1.5px var(--paper-3); } }
 .choice:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 .choice[data-on] { box-shadow: inset 0 0 0 2px var(--action); }
 .dot {
   flex: none; width: 26px; height: 26px; margin-top: 1px; margin-left: auto; border-radius: 50%; display: grid; place-items: center;
-  color: var(--on-action);
+  color: var(--on-action); box-shadow: inset 0 0 0 2px var(--paper-3);
 }
-.choice[data-on] .dot { background: var(--action); }
+.choice[data-on] .dot { background: var(--action); box-shadow: none; }
+.choiceText { min-width: 0; font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
+.choiceText b { font-weight: var(--fw-heavy); color: var(--ink); }
 .choice[data-on] .choiceText b { color: var(--action-ink); }
-.choiceText { display: grid; gap: 2px; line-height: 1.45; min-width: 0; }
-.choiceText b { font-size: var(--t-body); font-weight: var(--fw-bold); }
-.choiceText small { font-size: var(--t-sub); color: var(--ink-2); }
 @media (prefers-reduced-motion: reduce) { .choice { transition: none; } }
 
-.form { display: grid; gap: var(--s-5); margin-top: var(--s-2); }
-.field { display: grid; gap: var(--s-2); }
-.label { font-weight: var(--fw-bold); }
+/* 가입·로그인 칸 */
+.formCol { gap: 20px; }
+.form { display: grid; gap: 20px; }
 .pw { position: relative; }
-.pw input { padding-right: calc(var(--touch) + var(--s-2)); }
+.pw input { padding-right: calc(var(--touch) + 8px); }
 .eye {
   position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
-  width: var(--touch); height: var(--touch); border: 0; border-radius: var(--r-control); display: grid; place-items: center;
+  width: var(--touch); height: var(--touch); border: 0; border-radius: 14px; display: grid; place-items: center;
   background: transparent; color: var(--ink-2);
 }
 @media (hover: hover) { .eye:hover { color: var(--ink); background: var(--paper-2); } }
-.hint { font-size: var(--t-sub); color: var(--ink-2); }
-.hint[data-warn] { color: var(--ink); font-weight: var(--fw-medium); }
+.hint { font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+.hint[data-warn] { color: var(--ink); font-weight: var(--fw-bold); }
 
-.disclose { display: grid; gap: var(--s-3); padding: var(--s-4); border-radius: var(--r-tile); background: var(--paper-2); }
-.discloseHead { font-weight: var(--fw-bold); }
-.disclose ul { margin: 0; padding-left: 1.1em; display: grid; gap: var(--s-1); font-size: var(--t-sub); color: var(--ink); }
+.disclose { gap: 12px; }
 .check {
-  display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-radius: var(--r-control);
+  display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: 16px;
   background: var(--surface);
-  font-size: var(--t-sub); font-weight: var(--fw-medium); line-height: 1.5; cursor: pointer;
+  font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.55; cursor: pointer; word-break: keep-all;
   transition: box-shadow var(--dur-quick) var(--ease-out);
 }
 .check:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 .check[data-on] { box-shadow: inset 0 0 0 2px var(--action); }
 .box {
-  flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
+  flex: none; width: 26px; height: 26px; margin-top: 1px; border-radius: 8px; display: grid; place-items: center;
   box-shadow: inset 0 0 0 2px var(--ink-2); color: var(--on-action);
 }
 .check[data-on] .box { background: var(--action); box-shadow: none; }
 
-/* errors are not red (02 design principles): a calm tinted block with the words carrying the meaning */
-.error {
-  padding: var(--s-3) var(--s-4); border-radius: var(--r-control); background: var(--retry); color: var(--ink);
-  font-weight: var(--fw-medium); outline: none;
-}
-.error:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-
+@media (max-width: 420px) { .facts dd { font-size: 1.5rem; } }
 :global(:root[data-contrast='high']) .check { box-shadow: inset 0 0 0 2px var(--ink); }
 :global(:root[data-contrast='high']) .choice { box-shadow: inset 0 0 0 2px var(--ink); }
 :global(:root[data-contrast='high']) .choice[data-on] { box-shadow: inset 0 0 0 3px var(--action); }

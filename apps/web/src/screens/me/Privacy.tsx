@@ -50,6 +50,10 @@ function readLocal() {
 /** 사람이 읽는 이름만, 겹치지 않게(저장 이름과 용량은 화면에 두지 않는다, 결정 0017 §6) */
 const namesOf = (local: { key: string }[]) => [...new Set(local.map((x) => STORE_NAMES[x.key] ?? '그 밖의 기록'))];
 
+/**
+ * 내 데이터(결정 0020): 왼쪽 = 동의(켜고 끄는 줄, 아래에 받는 것·쓰는 곳·보관·끄면 한 문단 줄) + 동의 기록,
+ * 오른쪽 = 이 기기에 저장된 것(민트 면: 이름 알약, 내려받기) + 모두 지우기(테두리 판, 두 단계 확인).
+ */
 export function Privacy() {
   const calm = useCalm();
   const p = useProfile((s) => s);
@@ -97,20 +101,21 @@ export function Privacy() {
 
   return (
     <div className={m.page}>
-      <PageHead back={{ to: '/me', label: '나' }} title="내 데이터" lead="내 기록은 내 것이에요. 지금은 이 기기에만 있어요." />
+      <PageHead back={{ to: '/me', label: '나' }} title="내 데이터" />
+      <p className={m.lead}>내 기록은 내 것이에요. 지금은 이 기기에만 있어요.</p>
 
-      <div className={m.cols}>
-        <div className={m.stack}>
+      <div className={m.grid}>
+        <div className={m.col}>
           <motion.section className={m.section} aria-labelledby="consent-title" {...enter(0, calm)}>
-            <div className={m.sectionHead}><h2 id="consent-title">동의</h2></div>
-            <div className={m.panel}>
-              <Toggle checked={p.healthConsent} onChange={setHealth} label="건강정보 동의" hint="기기와 청력검사 결과로 연습을 맞춰요">
-                <dl className={css.explain}>
-                  <div><dt>받는 것</dt><dd>보청기나 인공와우, 인공와우 켠 날, 청력검사 결과</dd></div>
-                  <div><dt>쓰는 곳</dt><dd>소리 지도와 연습 시작점 계산에만 써요</dd></div>
-                  <div><dt>보관</dt><dd>가입 전엔 이 기기에만, 가입 뒤엔 암호화해서 둬요</dd></div>
-                  <div><dt>끄면</dt><dd>바로 지우고, 연습 기록만으로 맞춰요</dd></div>
-                </dl>
+            <h2 id="consent-title" className={m.h2}>동의</h2>
+            <div className={m.switches}>
+              <Toggle checked={p.healthConsent} onChange={setHealth} label={<>건강정보 동의 <span className={m.hint}>기기와 청력검사 결과로 연습을 맞춰요</span></>}>
+                <ul className={`${m.rows} ${css.explain}`}>
+                  <li><p className={m.para}><b>받는 것</b> 보청기나 인공와우, 인공와우 켠 날, 청력검사 결과</p></li>
+                  <li><p className={m.para}><b>쓰는 곳</b> 소리 지도와 연습 시작점 계산에만 써요</p></li>
+                  <li><p className={m.para}><b>보관</b> 가입 전엔 이 기기에만, 가입 뒤엔 암호화해서 둬요</p></li>
+                  <li><p className={m.para}><b>끄면</b> 바로 지우고, 연습 기록만으로 맞춰요</p></li>
+                </ul>
                 {askHealth && (
                   <div className={css.inset}>
                     <Confirm label="건강정보 동의 끄기 확인" confirmLabel="끄고 지우기" onConfirm={withdraw} onCancel={() => setAskHealth(false)}>
@@ -120,67 +125,71 @@ export function Privacy() {
                 )}
               </Toggle>
             </div>
-            <details className={css.log}>
-              <summary>동의 기록 <span className="num">{log.length}</span>건</summary>
-              {log.length ? (
-                <ol>
-                  {log.map((e, i) => (
-                    <li key={i}>
-                      <span className="num">{dateKo(e.at)} {new Date(e.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</span>
-                      <span>{KEY_WORDS[e.key]} {e.on ? '동의' : '철회'}{e.note ? `, ${e.note}` : ''}</span>
-                      <span className={css.ver}>{e.version.replace(/\s*·\s*/g, ', ')}</span>
-                    </li>
-                  ))}
-                </ol>
-              ) : (
-                <p className={m.note}>이 기기에서 바꾼 기록이 아직 없어요. 처음 동의는 프로필을 만들 때 받았어요.</p>
-              )}
-            </details>
+          </motion.section>
+
+          <motion.section className={`${m.section} ${m.grow}`} aria-labelledby="log-title" {...enter(1, calm)}>
+            <div className={m.head}>
+              <h2 id="log-title" className={m.h2}>동의 기록</h2>
+              <span className={m.headVal}><b className="num">{log.length}</b>건</span>
+            </div>
+            {log.length ? (
+              <ol className={m.rows}>
+                {log.map((e, i) => (
+                  <li key={i}>
+                    <p className={m.para}>
+                      <b>{KEY_WORDS[e.key]} {e.on ? '동의' : '철회'}</b>{e.note ? `, ${e.note}` : ''}.{' '}
+                      <span className="num">{dateKo(e.at)} {new Date(e.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</span>, {e.version.replace(/\s*·\s*/g, ', ')}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className={`${m.note} ${css.empty}`}>이 기기에서 바꾼 기록이 아직 없어요. 처음 동의는 프로필을 만들 때 받았어요.</p>
+            )}
           </motion.section>
         </div>
 
-        <div className={m.stack}>
-          <motion.section className={m.section} aria-labelledby="data-title" {...enter(1, calm)}>
-            <div className={m.sectionHead}><h2 id="data-title">이 기기에 저장된 것</h2></div>
-            <div className={m.panel}>
-              {names.length
-                ? <ul className={css.stored}>{names.map((n) => <li key={n}>{n}</li>)}</ul>
-                : <p className={m.note}>저장된 기록이 없어요.</p>}
-              <div className={css.dl}>
-                <Button variant="secondary" onClick={download} icon={<DownloadSimple size={20} aria-hidden />}>내 데이터 파일로 내려받기</Button>
-                <p className={m.note} aria-live="polite">{downloaded ? '내려받았어요. 다른 앱에서도 여는 형식(JSON)이에요.' : '녹음은 들어 있지 않아요.'}</p>
-              </div>
+        <div className={m.col}>
+          <motion.section className={`${m.tile} ${css.stored}`} data-tone="mint" aria-labelledby="data-title" {...enter(1, calm)}>
+            <div className={m.head}>
+              <h2 id="data-title" className={m.tileName}>이 기기에 저장된 것</h2>
+              <span className={m.headVal}><b className="num">{names.length}</b>가지</span>
+            </div>
+            {names.length
+              ? <ul className={m.chips}>{names.map((n) => <li key={n}>{n}</li>)}</ul>
+              : <p className={m.note}>저장된 기록이 없어요.</p>}
+            <div className={css.dl}>
+              <button type="button" className={m.btn} onClick={download}><DownloadSimple size={20} aria-hidden />내 데이터 파일로 내려받기</button>
+              <p className={m.note} aria-live="polite">{downloaded ? '내려받았어요. 다른 앱에서도 여는 형식(JSON)이에요.' : '녹음은 들어 있지 않아요.'}</p>
             </div>
           </motion.section>
 
-          <motion.section className={m.section} aria-labelledby="del-title" {...enter(2, calm)}>
-            <div className={m.sectionHead}><h2 id="del-title">모두 지우기</h2></div>
-            <div className={`${m.panel} ${css.wipe}`}>
-              {del === 0 && (
-                <>
-                  <p className={m.note}>이 기기의 기록을 모두 지우고 처음 화면으로 돌아가요.</p>
-                  <div><Button variant="quiet" onClick={() => setDel(1)} icon={<Trash size={20} aria-hidden />}>모든 기록 지우기</Button></div>
-                </>
-              )}
-              {del === 1 && (
-                <Confirm
-                  label="지우기 1단계"
-                  confirmLabel="계속"
-                  cancelLabel="그만두기"
-                  onConfirm={() => setDel(2)}
-                  onCancel={() => setDel(0)}
-                  extra={!downloaded ? <Button variant="secondary" size="md" onClick={download}>먼저 내려받기</Button> : undefined}
-                >
-                  <p><b>정말 모두 지울까요?</b> 지우면 되돌릴 수 없어요.{!downloaded && ' 먼저 내려받아 두면 나중에 다시 볼 수 있어요.'}</p>
-                  <ul className={css.wipeList}>{names.map((n) => <li key={n}>{n}</li>)}</ul>
-                </Confirm>
-              )}
-              {del === 2 && (
-                <Confirm label="지우기 2단계" confirmLabel="네, 모두 지울게요" cancelLabel="지우지 않을래요" onConfirm={() => void wipe()} onCancel={() => setDel(0)}>
-                  <p><b>마지막 확인이에요.</b> 아래 버튼을 누르면 바로 지워져요.</p>
-                </Confirm>
-              )}
-            </div>
+          <motion.section className={`${m.frame} ${m.grow} ${css.wipe}`} aria-labelledby="del-title" {...enter(2, calm)}>
+            <h2 id="del-title" className={m.tileName}>모두 지우기</h2>
+            {del === 0 && (
+              <>
+                <p className={m.note}>이 기기의 기록을 모두 지우고 처음 화면으로 돌아가요.</p>
+                <div className={m.actions}><button type="button" className={m.btn} onClick={() => setDel(1)}><Trash size={20} aria-hidden />모든 기록 지우기</button></div>
+              </>
+            )}
+            {del === 1 && (
+              <Confirm
+                label="지우기 1단계"
+                confirmLabel="계속"
+                cancelLabel="그만두기"
+                onConfirm={() => setDel(2)}
+                onCancel={() => setDel(0)}
+                extra={!downloaded ? <Button variant="secondary" size="md" onClick={download}>먼저 내려받기</Button> : undefined}
+              >
+                <p><b>정말 모두 지울까요?</b> 지우면 되돌릴 수 없어요.{!downloaded && ' 먼저 내려받아 두면 나중에 다시 볼 수 있어요.'}</p>
+                <ul className={css.wipeList}>{names.map((n) => <li key={n}>{n}</li>)}</ul>
+              </Confirm>
+            )}
+            {del === 2 && (
+              <Confirm label="지우기 2단계" confirmLabel="네, 모두 지울게요" cancelLabel="지우지 않을래요" onConfirm={() => void wipe()} onCancel={() => setDel(0)}>
+                <p><b>마지막 확인이에요.</b> 아래 버튼을 누르면 바로 지워져요.</p>
+              </Confirm>
+            )}
           </motion.section>
         </div>
       </div>

@@ -22,6 +22,10 @@ const STEPS = [
   { t: '내 연습에 나와요', d: '그 목소리로 듣기 문항이 생겨요. 나에게만 들려요.' },
 ];
 
+/**
+ * 가족 목소리(결정 0020): 왼쪽 = 초대 링크 만들기(살구 면, 이 화면의 주 단추) + 가족 목소리 목록,
+ * 오른쪽 = 이렇게 돼요(한 문단 줄 넷) + 목소리를 다루는 약속 + 가족이 읽을 문장 20개(말풍선, 실제 재료).
+ */
 export function Family() {
   const calm = useCalm();
   const uid = useId();
@@ -44,26 +48,36 @@ export function Family() {
 
   return (
     <div className={m.page}>
-      <PageHead back={{ to: '/me', label: '나' }} title="가족 목소리" lead={`가족이 읽어 준 문장 ${TOTAL}개로, 매일 듣는 목소리를 연습해요.`} />
+      <PageHead back={{ to: '/me', label: '나' }} title="가족 목소리" />
+      <p className={m.lead}>가족이 읽어 준 문장 {TOTAL}개로, 매일 듣는 목소리를 연습해요.</p>
 
-      <motion.ol className={css.steps} {...enter(0, calm)}>
-        {STEPS.map((s) => (
-          <li key={s.t}>
-            <b>{s.t}</b>
-            <span>{s.d}</span>
-          </li>
-        ))}
-      </motion.ol>
+      <div className={m.grid}>
+        <div className={m.col}>
+          <motion.section className={`${m.tile} ${css.invite}`} data-tone="peach" aria-labelledby="invite-title" {...enter(0, calm)}>
+            <h2 id="invite-title" className={m.tileName}>초대 링크 만들기</h2>
+            <form className={css.inviteForm} onSubmit={(e) => { e.preventDefault(); if (who.trim()) { meActions.invite(who.trim()); setWho(''); } }}>
+              <label htmlFor={`${uid}-who`} className={css.ask}>누구에게 보낼까요?</label>
+              <input id={`${uid}-who`} className={`${m.input} ${css.whoInput}`} value={who} maxLength={12} onChange={(e) => setWho(e.target.value)} placeholder="예: 엄마, 딸 서연" />
+              <Button type="submit" className={css.make} variant={latest ? 'secondary' : 'primary'} block disabled={!who.trim()} icon={<Plus size={18} weight="bold" aria-hidden />}>
+                {who.trim() ? `${who.trim()}에게 보낼 링크 만들기` : '링크 만들기'}
+              </Button>
+            </form>
+            {latest && (
+              <div className={css.latest}>
+                <p className={m.note}><b>{latest.who}</b>에게 보낼 링크예요</p>
+                <CopyField value={`${window.location.origin}/v/${latest.token}?who=${encodeURIComponent(latest.who)}`} label={`${latest.who}에게 보낼 링크`} display={{ dim: `${window.location.host}/v/`, strong: latest.token }} />
+                <Link to={`/v/${latest.token}?who=${encodeURIComponent(latest.who)}`} className={m.linkBtn}>가족이 보는 화면 미리 보기 <ArrowSquareOut size={18} aria-hidden /></Link>
+              </div>
+            )}
+          </motion.section>
 
-      <div className={`${m.cols} ${m.colsWide}`}>
-        <div className={m.stack}>
           <motion.section className={m.section} aria-labelledby="rec-title" {...enter(1, calm)}>
-            <div className={m.sectionHead}>
-              <h2 id="rec-title">가족 목소리</h2>
-              <span className={m.meta}><span className="mono">{rows.length}</span>명</span>
+            <div className={m.head}>
+              <h2 id="rec-title" className={m.h2}>가족 목소리</h2>
+              <span className={m.headVal}><b className="num">{rows.length}</b>명</span>
             </div>
             {rows.length === 0 ? (
-              <div className={`${m.panel} ${css.empty}`}>
+              <div className={css.empty}>
                 <TickMeter value={0} total={TOTAL} label={`문장 ${TOTAL}칸, 아직 비어 있어요`} />
                 <p className={m.note}>가족이 읽은 문장만큼 {TOTAL}칸이 채워져요.</p>
               </div>
@@ -76,15 +90,15 @@ export function Family() {
                     <Row
                       key={r.key}
                       title={r.who}
-                      description={<><span className={css.line}>{state}</span><span className={`${css.line} num`}>{dateKo(r.at)}</span></>}
+                      description={<>{state} <span className="num">{dateKo(r.at)}</span></>}
                       value={
                         <>
                           <TickMeter value={n} total={TOTAL} size="sm" label={`문장 ${TOTAL}개 중 ${n}개 녹음`} />
-                          <span className="mono" aria-hidden>{n}/{TOTAL}</span>
+                          <span className="num" aria-hidden>{n}/{TOTAL}</span>
                         </>
                       }
                       trailing={ask === r.key ? undefined : (
-                        <button type="button" className={css.iconBtn} onClick={() => setAsk(r.key)} aria-label={`${r.who} ${r.session ? '녹음 지우기' : '링크 거두기'}`}><Trash size={18} aria-hidden /></button>
+                        <button type="button" className={css.iconBtn} onClick={() => setAsk(r.key)} aria-label={`${r.who} ${r.session ? '녹음 지우기' : '링크 거두기'}`}><Trash size={20} aria-hidden /></button>
                       )}
                     />
                   );
@@ -103,34 +117,34 @@ export function Family() {
           </motion.section>
 
           <motion.section className={m.section} aria-labelledby="promise-title" {...enter(2, calm)}>
-            <h2 id="promise-title" className={css.h2}>목소리를 이렇게 다뤄요</h2>
-            <dl className={css.promise}>
-              <div><dt>쓰는 곳</dt><dd>내 듣기 연습에만 써요.</dd></div>
-              <div><dt>지우기</dt><dd>녹음한 사람도 나도 언제든 바로 지워요.</dd></div>
-              <div><dt>표시</dt><dd>‘가족 목소리’로 표시해서 기계 생성 음성과 구별해요.</dd></div>
-            </dl>
+            <h2 id="promise-title" className={m.h2}>목소리를 이렇게 다뤄요</h2>
+            <ul className={m.rows}>
+              <li><p className={m.para}><b>쓰는 곳</b> 내 듣기 연습에만 써요.</p></li>
+              <li><p className={m.para}><b>지우기</b> 녹음한 사람도 나도 언제든 바로 지워요.</p></li>
+              <li><p className={m.para}><b>표시</b> ‘가족 목소리’로 표시해서 기계 생성 음성과 구별해요.</p></li>
+            </ul>
           </motion.section>
+
         </div>
 
-        <motion.aside className={`${m.sticky} ${m.section} ${css.invite}`} aria-labelledby="invite-title" {...enter(1, calm)}>
-          <div className={`${m.panel} ${m.panelPad}`}>
-            <h2 id="invite-title" className={css.h2}>초대 링크 만들기</h2>
-            <form className={css.inviteForm} onSubmit={(e) => { e.preventDefault(); if (who.trim()) { meActions.invite(who.trim()); setWho(''); } }}>
-              <label htmlFor={`${uid}-who`} className={css.label}>누구에게 보낼까요?</label>
-              <input id={`${uid}-who`} className={m.input} value={who} maxLength={12} onChange={(e) => setWho(e.target.value)} placeholder="예: 엄마, 딸 서연" />
-              <Button type="submit" className={css.make} variant={latest ? 'secondary' : 'primary'} block disabled={!who.trim()} icon={<Plus size={18} weight="bold" aria-hidden />}>
-                {who.trim() ? `${who.trim()}에게 보낼 링크 만들기` : '링크 만들기'}
-              </Button>
-            </form>
-            {latest && (
-              <div className={css.latest}>
-                <p className={m.note}><b>{latest.who}</b>에게 보낼 링크예요</p>
-                <CopyField value={`${window.location.origin}/v/${latest.token}?who=${encodeURIComponent(latest.who)}`} label={`${latest.who}에게 보낼 링크`} display={{ dim: `${window.location.host}/v/`, strong: latest.token }} />
-                <Link to={`/v/${latest.token}?who=${encodeURIComponent(latest.who)}`} className={css.preview}>가족이 보는 화면 미리 보기 <ArrowSquareOut size={16} aria-hidden /></Link>
-              </div>
-            )}
-          </div>
-        </motion.aside>
+        <div className={m.col}>
+          <motion.section className={m.section} aria-labelledby="steps-title" {...enter(1, calm)}>
+            <h2 id="steps-title" className={m.h2}>이렇게 돼요</h2>
+            <ol className={m.rows}>
+              {STEPS.map((s) => <li key={s.t}><p className={m.para}><b>{s.t}</b> {s.d}</p></li>)}
+            </ol>
+          </motion.section>
+
+          <motion.section className={`${m.tile} ${m.grow}`} data-tone="lilac" aria-labelledby="lines-title" {...enter(3, calm)}>
+            <div className={m.head}>
+              <h2 id="lines-title" className={m.tileName}>가족이 읽을 문장</h2>
+              <span className={m.headVal}><b className="num">{TOTAL}</b>개</span>
+            </div>
+            <ul className={css.lines}>
+              {VOICE_SENTENCES.map((t) => <li key={t}>{t}</li>)}
+            </ul>
+          </motion.section>
+        </div>
       </div>
     </div>
   );

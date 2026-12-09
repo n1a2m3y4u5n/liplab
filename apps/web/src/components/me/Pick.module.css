@@ -1,0 +1,43 @@
+/* 고르기(결정 0020): 줄은 1.5px --paper-3 선과 17px 한 줄, 타일은 색 면에 큰 재료와 이름 한 줄. 작은 회색 설명 없음. */
+.set { margin: 0; padding: 0; border: 0; min-width: 0; }
+
+.rows { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 28px; border-top: 1.5px solid var(--paper-3); }
+@media (min-width: 600px) { .rows[data-cols='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.row {
+  position: relative; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 60px; padding: 12px 2px;
+  border-bottom: 1.5px solid var(--paper-3); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  font-size: 1.0625rem; line-height: 1.45;
+}
+.row:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: -2px; border-radius: 10px; }
+.name { flex: 1; min-width: 0; font-weight: var(--fw-bold); letter-spacing: -0.02em; color: var(--ink); word-break: keep-all; transition: color var(--dur-quick) var(--ease-out); }
+.meta { flex: none; max-width: 55%; text-align: right; font-weight: var(--fw-medium); color: var(--ink-2); word-break: keep-all; }
+.mark {
+  flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  box-shadow: inset 0 0 0 2px var(--paper-3); color: var(--on-action);
+  transition: background var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
+}
+.mark[data-multi] { border-radius: 9px; }
+@media (hover: hover) { .row:hover .name { color: var(--action-ink); } .row:hover .mark { box-shadow: inset 0 0 0 2px var(--iris-soft); } }
+.row[data-on] .name { color: var(--action-ink); font-weight: var(--fw-heavy); }
+.row[data-on] .mark { background: var(--action); box-shadow: none; }
+
+.tiles { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 8px; }
+.tile {
+  position: relative; display: grid; align-content: end; gap: 6px; min-width: 0; min-height: 120px; padding: 16px 16px 14px;
+  border-radius: 20px; background: var(--paper-2); color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
+}
+.tile:active { transform: scale(0.97); }
+.tile:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (hover: hover) { .tile:not([data-on]):hover { background: var(--paper-3); } }
+.big { font-size: 2.5rem; font-weight: var(--fw-heavy); line-height: 1; letter-spacing: -0.05em; }
+.big small { margin-left: 2px; font-size: 1.0625rem; font-weight: var(--fw-bold); letter-spacing: 0; }
+.tileName { font-size: 1rem; font-weight: var(--fw-bold); letter-spacing: -0.02em; color: var(--ink-2); word-break: keep-all; }
+.tile[data-on] { background: var(--action); color: var(--on-action); }
+.tile[data-on] .tileName { color: var(--on-action); }
+.tileCheck { position: absolute; top: 14px; right: 14px; }
+
+:global(:root[data-contrast='high']) .rows, :global(:root[data-contrast='high']) .row { border-color: var(--ink); }
+:global(:root[data-contrast='high']) .tile { box-shadow: inset 0 0 0 2px var(--ink); }
+:global(:root[data-simple='on']) .row { min-height: 72px; }
+:global(:root[data-simple='on']) .name { font-size: 1.1875rem; }

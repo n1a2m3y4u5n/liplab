@@ -2,8 +2,8 @@ import { useId, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { AnimatePresence, m as motion } from 'motion/react';
 import { ArrowLeft, Check, X } from '@phosphor-icons/react';
+import { PickRows } from '../../components/me/Pick';
 import { Button, ButtonLink } from '../../components/ui/Button';
-import { ChoiceList } from '../../components/ui/ChoiceList';
 import { ProgressTicks } from '../../components/ui/ProgressTicks';
 import { EASE_OUT, PRESS, useCalm } from '../../components/ui/useCalm';
 import { useProfile } from '../../state/profile';
@@ -21,6 +21,10 @@ const ro = (word: string) => {
 };
 const STEPS = ['상황', '느낌', '장면'];
 
+/**
+ * 실생활 체크(결정 0020): 한 화면에 할 일 하나(상황 → 느낌 → 장면 → 끝). 고르기는 17px 한 줄,
+ * PC 오른쪽에는 이 기록이 이어질 그림(하늘 면). 그림 글자는 SVG 밖 HTML이라 어느 폭에서도 15px 이상.
+ */
 export function RealLife() {
   const calm = useCalm();
   const goals = useProfile((p) => p.goals);
@@ -61,27 +65,26 @@ export function RealLife() {
         <ProgressTicks total={3} index={step} unit="단계" label="실생활 체크 단계" />
       </header>
 
-      <div className={css.layout}>
+      <div className={css.layout} data-done={step === 3 || undefined}>
         <main className={css.main}>
           <AnimatePresence mode="wait" initial={false}>
             {step === 0 && (
               <motion.section key="s0" className={css.step} {...slide}>
                 <h1 className={css.h1}>어떤 상황을<br />적어 둘까요?</h1>
                 <p className={css.lead}>
-                  <span className="mono">{INTERVAL_DAYS}</span>일에 한 번, 앱 밖에서 어땠는지 1분만 적어요. 적을 때마다 기록 그림에 점이 이어져요.
+                  <span className="num">{INTERVAL_DAYS}</span>일에 한 번, 앱 밖에서 어땠는지 1분만 적어요. 적을 때마다 기록 그림에 점이 이어져요.
                 </p>
-                <ChoiceList<Situation>
+                <PickRows<Situation>
                   name="situation"
                   legend="상황 고르기"
                   value={situation}
                   onChange={setSituation}
-                  look="lines"
-                  choices={(Object.keys(SITUATIONS) as Situation[]).map((s) => {
+                  options={(Object.keys(SITUATIONS) as Situation[]).map((s) => {
                     const last = lastFor(entries, s);
                     return {
                       value: s,
                       label: SITUATIONS[s].label,
-                      hint: last ? `지난번 ${fmt(last.at)}, ${RATING_LABEL[last.rating]}` : undefined,
+                      meta: last ? <>지난번 {fmt(last.at)}, {RATING_LABEL[last.rating]}</> : undefined,
                     };
                   })}
                 />
@@ -127,22 +130,24 @@ export function RealLife() {
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="예: 점심 회의에서 옆자리 말은 들렸는데, 멀리 앉은 분 말은 놓쳤어요."
                 />
-                <p className={`${css.small} mono`} aria-live="polite">{note.length}/200</p>
+                <p className={css.count} aria-live="polite"><span className="num">{note.length}</span>/200</p>
                 <Button block onClick={save}>기록하기</Button>
               </motion.section>
             )}
 
             {step === 3 && (
-              <motion.section key="s3" className={css.step} {...slide}>
-                <h1 className={css.h1}>적어 두었어요</h1>
+              <motion.section key="s3" className={`${css.step} ${css.done}`} {...slide}>
+                <div className={css.doneText}>
+                  <h1 className={css.h1}>적어 두었어요</h1>
+                  <p className={css.lead}>
+                    <span className="num">{INTERVAL_DAYS}</span>일 뒤 홈에서 다시 물어볼게요. 같은 상황으로 적으면 이 그림에 이어서 쌓여요.
+                  </p>
+                  <p className={css.notice}>
+                    이 기록으로 앱이 효과를 판단하지 않아요. 연습 점수와 따로, 앱 밖에서 느낀 것을 적어 두는 곳이에요.
+                  </p>
+                  <ButtonLink to="/" block>홈으로</ButtonLink>
+                </div>
                 <div className={css.doneChart}><Timeline entries={mine} title={label} /></div>
-                <p className={css.lead}>
-                  <span className="mono">{INTERVAL_DAYS}</span>일 뒤 홈에서 다시 물어볼게요. 같은 상황으로 적으면 이 그림에 이어서 쌓여요.
-                </p>
-                <p className={css.notice}>
-                  이 기록으로 앱이 효과를 판단하지 않아요. 연습 점수와 따로, 앱 밖에서 느낀 것을 적어 두는 곳이에요.
-                </p>
-                <ButtonLink to="/" block>홈으로</ButtonLink>
               </motion.section>
             )}
           </AnimatePresence>
@@ -151,13 +156,20 @@ export function RealLife() {
         {/* wide screens: what this entry will sit next to, from the first step */}
         {step < 3 && (
           <aside className={css.aside} data-step={step} aria-label={`${label} 지난 기록`}>
-            <h2 className={css.asideTitle}>‘{label}’ 지난 기록 <span className="mono">{mine.length}</span>회</h2>
+            <h2 className={css.asideTitle}>‘{label}’ 지난 기록 <span className="num">{mine.length}</span>회</h2>
             {mine.length ? (
-              <Timeline entries={mine} title={label} />
+              <>
+                <Timeline entries={mine} title={label} />
+                <ul className={css.history} aria-label={`${label} 최근 기록`}>
+                  {mine.slice(-4).reverse().map((e) => (
+                    <li key={e.at}><span className={`${css.hDate} num`}>{fmt(e.at)}</span><span className={css.hVal}>{RATING_LABEL[e.rating]}</span></li>
+                  ))}
+                </ul>
+              </>
             ) : (
               <div className={css.chartEmpty}>
                 <EmptyAxis />
-                <p>처음 적으면 여기에 점이 하나 생겨요. <span className="mono">{INTERVAL_DAYS}</span>일마다 같은 상황을 적으면 점이 이어져 선이 돼요.</p>
+                <p>처음 적으면 여기에 점이 하나 생겨요. <span className="num">{INTERVAL_DAYS}</span>일마다 같은 상황을 적으면 점이 이어져 선이 돼요.</p>
               </div>
             )}
           </aside>
@@ -169,22 +181,35 @@ export function RealLife() {
 
 const W = 400, H = 200, PL = 30, PR = 14, PT = 14, PB = 40;
 const yOf = (r: number) => PT + ((5 - r) / 4) * (H - PT - PB);
+const pctX = (x: number) => `${(x / W) * 100}%`;
+
+/** 1–5 눈금 글자: SVG 밖 HTML(그림이 작아져도 15px 그대로). 그림 상자 높이 h에 맞춘 위치 */
+function YLabels({ h }: { h: number }) {
+  return (
+    <>
+      {[1, 2, 3, 4, 5].map((r) => (
+        <span key={r} className={css.yLabel} style={{ top: `${(yOf(r) / h) * 100}%`, left: pctX(PL) }} aria-hidden>{r}</span>
+      ))}
+    </>
+  );
+}
 
 /** The empty frame: the same 1–5 scale and day ticks the chart will use, with nothing plotted. */
 function EmptyAxis() {
+  const h = H - 24;
   return (
-    <svg viewBox={`0 0 ${W} ${H - 24}`} aria-hidden className={css.emptySvg}>
-      {[1, 2, 3, 4, 5].map((r) => (
-        <g key={r}>
-          <line x1={PL} x2={W - PR} y1={yOf(r)} y2={yOf(r)} stroke="var(--hairline)" strokeDasharray="2 4" />
-          <text x={PL - 10} y={yOf(r) + 5} textAnchor="end" className={css.axis}>{r}</text>
-        </g>
-      ))}
-      {Array.from({ length: 57 }, (_, i) => {
-        const x = PL + (i / 56) * (W - PL - PR);
-        return <line key={i} x1={x} x2={x} y1={H - PB + 6} y2={H - PB + (i % 14 === 0 ? 14 : 10)} stroke="var(--tick)" strokeWidth={i % 14 === 0 ? 1.5 : 1} />;
-      })}
-    </svg>
+    <div className={css.plot}>
+      <svg viewBox={`0 0 ${W} ${h}`} aria-hidden className={css.emptySvg}>
+        {[1, 2, 3, 4, 5].map((r) => (
+          <line key={r} x1={PL} x2={W - PR} y1={yOf(r)} y2={yOf(r)} stroke="var(--paper-3)" strokeWidth={1.5} strokeDasharray="2 4" />
+        ))}
+        {Array.from({ length: 57 }, (_, i) => {
+          const x = PL + (i / 56) * (W - PL - PR);
+          return <line key={i} x1={x} x2={x} y1={H - PB + 6} y2={H - PB + (i % 14 === 0 ? 14 : 10)} stroke="var(--tick)" strokeWidth={i % 14 === 0 ? 1.5 : 1} />;
+        })}
+      </svg>
+      <YLabels h={h} />
+    </div>
   );
 }
 
@@ -202,47 +227,43 @@ function Timeline({ entries, title }: { entries: CheckIn[]; title: string }) {
     }));
   }, [entries]);
   const path = pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('');
+  const first = pts[0];
+  const last = pts.length > 1 ? pts[pts.length - 1] : undefined;
   return (
     <figure className={css.chart}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}: ${entries.map((e) => `${fmt(e.at)} ${RATING_LABEL[e.rating]}`).join(', ')}`}>
-        {[1, 2, 3, 4, 5].map((r) => (
-          <g key={r}>
-            <line x1={PL} x2={W - PR} y1={yOf(r)} y2={yOf(r)} stroke="var(--hairline)" />
-            <text x={PL - 10} y={yOf(r) + 5} textAnchor="end" className={css.axis}>{r}</text>
-          </g>
-        ))}
-        {Array.from({ length: 57 }, (_, i) => {
-          const x = PL + (i / 56) * (W - PL - PR);
-          return <line key={i} x1={x} x2={x} y1={H - PB + 6} y2={H - PB + (i % 14 === 0 ? 14 : 10)} stroke="var(--tick)" strokeWidth={i % 14 === 0 ? 1.5 : 1} />;
-        })}
-        {pts.length > 1 && (
-          <motion.path d={path} fill="none" stroke="var(--ink-3)" strokeWidth={2} strokeLinejoin="round"
-            initial={calm ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.9, ease: EASE_OUT }} />
-        )}
-        {pts.map((p, i) => {
-          const last = i === pts.length - 1;
-          return (
-            <g key={p.e.at}>
-              <motion.circle cx={p.x} cy={p.y} r={last ? 9 : 6} fill={last ? 'var(--action)' : 'var(--surface)'} stroke={last ? 'none' : 'var(--ink-2)'} strokeWidth={2}
-                initial={calm ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ ...PRESS, delay: last ? 0.7 : 0.1 * i }}
+      <div className={css.plot}>
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}: ${entries.map((e) => `${fmt(e.at)} ${RATING_LABEL[e.rating]}`).join(', ')}`}>
+          {[1, 2, 3, 4, 5].map((r) => (
+            <line key={r} x1={PL} x2={W - PR} y1={yOf(r)} y2={yOf(r)} stroke="var(--paper-3)" strokeWidth={1.5} />
+          ))}
+          {Array.from({ length: 57 }, (_, i) => {
+            const x = PL + (i / 56) * (W - PL - PR);
+            return <line key={i} x1={x} x2={x} y1={H - PB + 6} y2={H - PB + (i % 14 === 0 ? 14 : 10)} stroke="var(--tick)" strokeWidth={i % 14 === 0 ? 1.5 : 1} />;
+          })}
+          {pts.length > 1 && (
+            <motion.path d={path} fill="none" stroke="var(--ink-2)" strokeWidth={2} strokeLinejoin="round"
+              initial={calm ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.9, ease: EASE_OUT }} />
+          )}
+          {pts.map((p, i) => {
+            const newest = i === pts.length - 1;
+            return (
+              <motion.circle key={p.e.at} cx={p.x} cy={p.y} r={newest ? 9 : 6} fill={newest ? 'var(--action)' : 'var(--surface)'} stroke={newest ? 'none' : 'var(--ink-2)'} strokeWidth={2}
+                initial={calm ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ ...PRESS, delay: newest ? 0.7 : 0.1 * i }}
                 style={{ transformOrigin: `${p.x}px ${p.y}px` }} />
-              {(i === 0 || (last && p.x - pts[0]!.x > 150)) && (
-                <text x={p.x} y={H - 8} textAnchor={i === 0 ? 'start' : 'end'} className={css.axis}>
-                  {i === 0 ? `처음 ${fmt(p.e.at)}` : pts.length > 1 ? `지금 ${fmt(p.e.at)}` : ''}
-                </text>
-              )}
-            </g>
-          );
-        })}
-      </svg>
+            );
+          })}
+        </svg>
+        <YLabels h={H} />
+        {first && <span className={css.xLabel} style={{ left: pctX(first.x) }} aria-hidden>처음 {fmt(first.e.at)}</span>}
+        {last && last.x - first!.x > 150 && <span className={css.xLabel} data-end style={{ left: pctX(last.x) }} aria-hidden>지금 {fmt(last.e.at)}</span>}
+      </div>
       <figcaption className={css.caption}>
-        <span>{title}</span>
-        <span className={css.scaleNote}><span className="mono">1</span> 거의 못 알아들음, <span className="mono">5</span> 거의 다 알아들음</span>
+        <b>{title}</b> <span className="num">1</span> 거의 못 알아들음, <span className="num">5</span> 거의 다 알아들음
       </figcaption>
       {entries.some((e) => e.note) && (
         <ul className={css.notes}>
           {entries.filter((e) => e.note).slice(-3).reverse().map((e) => (
-            <li key={e.at}><span className={`${css.noteDate} num`}>{fmt(e.at)}</span>{e.note}</li>
+            <li key={e.at}><b className="num">{fmt(e.at)}</b> {e.note}</li>
           ))}
         </ul>
       )}

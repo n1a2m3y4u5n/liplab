@@ -1,31 +1,21 @@
-/* 내 청력도(결정 0017): 동의 → 넣기. 글자 --t-*, 모서리 --r-tile/--r-control */
-.edit { display: grid; gap: var(--s-5); max-width: 40rem; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
-@media (max-width: 599px) { .actions > button:first-child { flex: 1 1 100%; } }
+/* 내 청력도(결정 0020): 왼쪽 편집기, 오른쪽 하늘 면에 결과지 읽는 법. 동의 전엔 한 문단 줄 다섯 + 체크 + 예시 선. */
+.docTitle { display: inline-flex; align-items: center; gap: 8px; }
+.mark { flex: none; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+.sample { gap: 16px; }
+.chart { padding: 14px 12px 10px; border-radius: 20px; background: var(--surface); }
 
-.consent { display: grid; gap: var(--s-4); max-width: 40rem; }
-.doc { border-radius: var(--r-tile); background: var(--paper-2); padding: var(--s-5) var(--s-5) var(--s-2); }
-.doc h2 { display: flex; align-items: center; gap: var(--s-2); font-size: var(--t-row); font-weight: var(--fw-heavy); letter-spacing: -0.02em; padding-bottom: var(--s-3); }
-.doc h2 span { color: var(--ink-3); font-weight: var(--fw-semibold); }
-.doc dl { margin: 0; }
-.doc dl > div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: var(--s-3); padding: var(--s-3) 0; border-top: 1px solid var(--hairline-strong); }
-.doc dt { font-size: var(--t-sub); color: var(--ink-2); font-weight: var(--fw-bold); word-break: keep-all; }
-.doc dd { margin: 0; font-size: var(--t-sub); line-height: 1.55; word-break: keep-all; }
-@media (max-width: 420px) { .doc dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
 .agree {
-  display: flex; align-items: center; gap: var(--s-3); min-height: 64px; padding: var(--s-3) var(--s-4);
-  border-radius: var(--r-control); box-shadow: inset 0 0 0 1.5px var(--hairline-strong); background: var(--surface); cursor: pointer;
-  font-size: var(--t-body); font-weight: var(--fw-bold); letter-spacing: -0.02em; word-break: keep-all;
+  display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 16px;
+  border-radius: 18px; box-shadow: inset 0 0 0 1.5px var(--paper-3); background: var(--surface); cursor: pointer;
+  font-size: 1.0625rem; font-weight: var(--fw-bold); letter-spacing: -0.02em; line-height: 1.5; word-break: keep-all;
   transition: background var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
 }
-.agree:has(input:checked) { box-shadow: inset 0 0 0 2px var(--action); background: var(--action-tint); }
-.agree input {
-  appearance: none; width: 26px; height: 26px; flex: none; margin: 0; border-radius: 8px; cursor: pointer;
-  display: grid; place-content: center; background: transparent; box-shadow: inset 0 0 0 2px var(--ink-3);
+.agree[data-on] { box-shadow: inset 0 0 0 2px var(--action); background: var(--action-tint); }
+.agree:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.box {
+  flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
+  box-shadow: inset 0 0 0 2px var(--ink-2); color: var(--on-action);
 }
-.agree input:checked { background: var(--action); box-shadow: none; }
-.agree input:checked::after { content: ''; width: 12px; height: 6px; border: solid var(--on-action); border-width: 0 0 2.5px 2.5px; transform: translateY(-1px) rotate(-45deg); }
-.agree input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-:global(:root[data-contrast='high']) .doc { box-shadow: inset 0 0 0 2px var(--ink); }
-/* 체크 전 '동의하고 결과 넣기': 흐린 보라 대신 꺼진 회색 */
-.actions > button:disabled { background: var(--paper-3); color: var(--ink-3); opacity: 1; box-shadow: none; filter: none; }
+.agree[data-on] .box { background: var(--action); box-shadow: none; }
+@media (max-width: 599px) { .sample { display: none; } }
+:global(:root[data-contrast='high']) .agree { box-shadow: inset 0 0 0 2px var(--ink); }

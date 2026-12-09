@@ -1,55 +1,41 @@
-/* Homework on the viewer's /shared/:learnerId page: a ruled list of what I gave, then the short form. */
-
-.list { list-style: none; margin: 0; padding: 0; display: grid; }
-.item {
-  display: grid; gap: var(--s-2); padding: var(--s-4) 0; min-width: 0;
-  border-top: 1px solid var(--hairline);
-}
-.item:first-child { border-top: 0; padding-top: 0; }
-.item:last-child { padding-bottom: var(--s-1); }
+/* 보는 사람의 숙제 판(결정 0020): 낸 숙제는 1.5px 선 줄, 이름 한 줄 + 같은 크기 조건 한 문단, 아래에 짧은 양식. */
+.panel { gap: 16px; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1.5px solid var(--paper-3); }
+.item { display: grid; gap: 8px; padding: 16px 0; min-width: 0; border-bottom: 1.5px solid var(--paper-3); }
 .item[data-state='ended'] .title, .item[data-state='declined'] .title { color: var(--ink-2); }
 
-.head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }
-.title { font-weight: var(--fw-bold); letter-spacing: -0.02em; overflow-wrap: anywhere; }
-.meta { font-size: var(--t-sub); color: var(--ink-2); }
-.focus { color: var(--ink); font-weight: var(--fw-semibold); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+.title { font-size: 1.1875rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.meta { font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.5; color: var(--ink-2); }
+.meta b { color: var(--ink); font-weight: var(--fw-heavy); }
+.focus { color: var(--ink); font-weight: var(--fw-heavy); }
 
-.progress { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; font-size: var(--t-sub); color: var(--ink-2); }
-.progress b { color: var(--ink); font-weight: var(--fw-semibold); }
+.progress { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 1.0625rem; font-weight: var(--fw-medium); color: var(--ink-2); }
+.progress b { color: var(--ink); font-weight: var(--fw-heavy); }
 .progress span svg { display: inline-block; margin-left: 4px; vertical-align: -2px; color: var(--correct-ink); }
 
 .note {
-  display: flex; gap: var(--s-2); align-items: flex-start; padding: var(--s-3) var(--s-4); border-radius: var(--r-control);
-  background: var(--paper-2); font-size: var(--t-sub); color: var(--ink); overflow-wrap: anywhere;
+  display: flex; gap: 8px; align-items: flex-start; padding: 12px 16px; border-radius: 16px;
+  background: var(--paper-2); font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink); overflow-wrap: anywhere;
 }
 .note svg { flex: none; margin-top: 3px; color: var(--ink-2); }
 
-.actions { display: flex; gap: var(--s-2); flex-wrap: wrap; align-items: center; }
+.actions { display: flex; gap: 4px 16px; flex-wrap: wrap; align-items: center; }
 
-/* the form: one column on phones, two short fields side by side when there is room */
-.form {
-  display: grid; gap: var(--s-4); padding: var(--s-4); border-radius: var(--r-control);
-  background: var(--paper-2);
-}
-.item .form { margin-top: var(--s-1); }
-.field { display: grid; gap: var(--s-2); min-width: 0; }
-.label { font-weight: var(--fw-bold); font-size: var(--t-sub); }
-.label small { font-weight: var(--fw-regular); color: var(--ink-2); font-size: var(--t-sub); }
-.hint { font-size: var(--t-sub); color: var(--ink-2); }
-.row2 { display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); }
+/* 양식: 휴대폰 한 줄, 넓으면 짧은 칸 둘을 나란히 */
+.form { display: grid; gap: 16px; padding: 20px; border-radius: 24px; background: var(--paper-2); }
+.form :global(input), .form select, .form textarea { box-shadow: none; }
+.item .form { margin-top: 4px; }
+.row2 { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 600px) { .row2 { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: end; } }
-.select { appearance: auto; padding-right: var(--s-3); }
+.select { appearance: auto; padding-right: 12px; }
 .textarea {
-  width: 100%; padding: var(--s-3) var(--s-4); border: 0; border-radius: var(--r-control); resize: vertical; font: inherit;
-  background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--ink); font-size: var(--t-body);
+  width: 100%; padding: 12px 16px; border: 0; border-radius: 16px; resize: vertical; font: inherit;
+  background: var(--surface); color: var(--ink); font-size: 1.0625rem;
 }
 .textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--action); }
 .textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.textarea::placeholder { color: var(--ink-3); }
-
-.error {
-  padding: var(--s-3) var(--s-4); border-radius: var(--r-control); background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline-strong);
-  color: var(--ink); font-weight: var(--fw-medium); font-size: var(--t-sub);
-}
+.textarea::placeholder { color: var(--ink-4); }
 
 :global(:root[data-contrast='high']) .form { box-shadow: inset 0 0 0 2px var(--ink); }
+:global(:root[data-contrast='high']) .list, :global(:root[data-contrast='high']) .item { border-color: var(--ink); }

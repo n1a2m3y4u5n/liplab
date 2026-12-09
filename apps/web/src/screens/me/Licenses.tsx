@@ -1,4 +1,5 @@
 import { m as motion } from 'motion/react';
+import { ArrowUpRight } from '@phosphor-icons/react';
 import { PageHead } from '../../components/ui/PageHead';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import m from './me.module.css';
@@ -18,17 +19,20 @@ const ITEMS = [
   { name: 'uqr', by: 'unjs', lic: 'MIT', use: 'QR 코드', href: 'https://github.com/unjs/uqr/blob/main/LICENSE' },
 ] as const;
 
+/** 오픈소스 고지(결정 0020): 한 줄에 굵은 이름 + 같은 크기의 쓰임·만든 곳, 오른쪽에 라이선스. PC 두 칸. */
 export function Licenses() {
   const calm = useCalm();
   return (
     <div className={m.page}>
-      <PageHead back={{ to: '/me', label: '나' }} title="오픈소스 고지" lead="이 앱에 들어 있는 다른 사람의 작업과 그 라이선스예요." />
+      <PageHead back={{ to: '/me', label: '나' }} title="오픈소스 고지" />
+      <p className={m.lead}>이 앱에 들어 있는 다른 사람의 작업과 그 라이선스예요.</p>
       <motion.ul className={css.list} {...enter(1, calm)}>
         {ITEMS.map((x) => (
           <li key={x.name}>
             <a href={x.href} target="_blank" rel="noreferrer" className={css.item}>
-              <span className={css.name}><b>{x.name}</b><small>{x.use}, {x.by}</small></span>
+              <span className={css.name}><b>{x.name}</b> {x.use}, {x.by}</span>
               <span className={css.lic}>{x.lic}</span>
+              <ArrowUpRight size={18} weight="bold" aria-hidden className={css.out} />
             </a>
           </li>
         ))}

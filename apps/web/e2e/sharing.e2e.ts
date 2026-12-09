@@ -136,7 +136,8 @@ test('sharing: code → request → approve two scopes → the viewer sees only 
   await expect(learner.getByText('함께 보는 선생님·보호자가 없어요.')).toBeVisible();
   await learner.getByRole('button', { name: '연결 코드 만들기' }).click();
   await expect(learner.locator('[data-code]')).toHaveAttribute('data-code', CODE);
-  await expect(learner.getByText(/24시간 동안, 한 번만 쓸 수 있어요|시간 동안, 한 번만 쓸 수 있어요/)).toBeVisible();
+  // 연결 방법 안내에도 같은 문장이 있어서, 코드 칸 안의 안내만 본다
+  await expect(learner.getByRole('region', { name: '내 연결 코드' }).getByText(/시간 동안, 한 번만 쓸 수 있어요/)).toBeVisible();
 
   // 2. The therapist enters it (typed loosely) and sends a request. Nothing is visible yet.
   await therapist.goto('/me/links');

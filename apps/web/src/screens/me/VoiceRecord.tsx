@@ -24,7 +24,10 @@ function fmt(sec: number) {
   return `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
 }
 
-/** /v/:token — a relative records 20 sentences. No login. Recordings stay in this tab's memory only (for now). */
+/**
+ * /v/:token — 가족이 문장 20개를 녹음한다. 로그인 없음, 녹음은 이 탭의 메모리에만(지금은).
+ * 결정 0020: 안내·동의·끝 화면은 PC에서 두 칸(왼쪽 글과 단추, 오른쪽 하늘 면에 하는 일 네 줄 또는 녹음한 수), 녹음 화면은 가운데 한 칸.
+ */
 export function VoiceRecord() {
   const { token = '' } = useParams();
   const [params] = useSearchParams();
@@ -140,6 +143,15 @@ export function VoiceRecord() {
       <ProgressTicks total={4} index={STEP_INDEX[step]} unit="단계" label={`진행 단계: ${STEP_NAME[STEP_INDEX[step]]}`} fit="compact" />
     </div>
   );
+  /** 무엇을 하는지 네 줄(이름 + 같은 크기 값). 안내와 동의 화면 오른쪽에 같은 면으로 */
+  const facts = (
+    <dl className={css.facts}>
+      <div><dt>하는 일</dt><dd>짧은 문장 <b className="num">20</b>개를 소리 내어 읽어요</dd></div>
+      <div><dt>걸리는 시간</dt><dd>약 <b className="num">6</b>분. 중간에 쉬어도 돼요</dd></div>
+      <div><dt>쓰이는 곳</dt><dd>{name}의 듣기 연습에만 써요</dd></div>
+      <div><dt>지우기</dt><dd>이 링크에서 언제든 바로 지워요</dd></div>
+    </dl>
+  );
   const fade = calm ? { initial: { opacity: 0 }, animate: { opacity: 1 } } : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 } };
 
   return (
@@ -152,22 +164,26 @@ export function VoiceRecord() {
       <main className={css.main}>
         <AnimatePresence mode="wait" initial={false}>
           {step === 'intro' && (
-            <motion.section key="intro" className={css.card} {...fade} exit={{ opacity: 0 }} transition={{ duration: 0.36, ease: EASE_OUT }}>
+            <motion.section key="intro" className={css.split} {...fade} exit={{ opacity: 0 }} transition={{ duration: 0.36, ease: EASE_OUT }}>
+              <div className={css.card}>
               <p className={css.from}>{name}이 부탁했어요</p>
               <h1 className={css.title}>{who ? `${who}의 목소리로` : '당신의 목소리로'}<br />듣기 연습을 하고 싶어요</h1>
               <p className={css.lead}>매일 듣는 목소리로 연습하면 실제 대화에 더 가까워져요.</p>
-              <dl className={css.facts}>
-                <div><dt>하는 일</dt><dd>짧은 문장 <b className="mono">20</b>개를 소리 내어 읽어요</dd></div>
-                <div><dt>걸리는 시간</dt><dd>약 <b className="mono">6</b>분. 중간에 쉬어도 돼요</dd></div>
-                <div><dt>쓰이는 곳</dt><dd>{name}의 듣기 연습에만 써요</dd></div>
-                <div><dt>지우기</dt><dd>이 링크에서 언제든 바로 지워요</dd></div>
-              </dl>
               <Button variant="primary" onClick={() => setStep('consent')} icon={<ArrowRight size={20} weight="bold" aria-hidden />}>다음: 동의 확인</Button>
+              </div>
+              <div className={css.side}>
+                {facts}
+                <div className={css.sample}>
+                  <p className={css.sampleName}>이런 문장을 읽어요</p>
+                  <ul className={css.lines}>{VOICE_SENTENCES.slice(0, 6).map((t) => <li key={t}>{t}</li>)}</ul>
+                </div>
+              </div>
             </motion.section>
           )}
 
           {step === 'consent' && (
-            <motion.section key="consent" className={css.card} {...fade} exit={{ opacity: 0 }} transition={{ duration: 0.36, ease: EASE_OUT }}>
+            <motion.section key="consent" className={css.split} {...fade} exit={{ opacity: 0 }} transition={{ duration: 0.36, ease: EASE_OUT }}>
+              <div className={css.card}>
               <h1 className={css.title}>녹음하기 전에<br />확인해 주세요</h1>
               <label className={`${css.check} sq`} data-on={agree || undefined}>
                 <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="visually-hidden" />
@@ -175,12 +191,14 @@ export function VoiceRecord() {
                 <span>제 목소리를 {name}의 듣기 연습에만 쓰는 데 동의해요. 언제든 삭제를 요청할 수 있어요.</span>
               </label>
               <p className={css.keep}>녹음은 연습용으로만 보관하고, 삭제하면 바로 지워져요.</p>
-              <p className={css.meta}>동의서 <span className="mono">{CONSENT_VERSION.voice.replace(/\s*·\s*/g, ', ')}</span>, 동의한 시각도 함께 남겨요</p>
+              <p className={css.lead}>동의서 <span className="num">{CONSENT_VERSION.voice.replace(/\s*·\s*/g, ', ')}</span>, 동의한 시각도 함께 남겨요</p>
               <p className={css.lead}>다음을 누르면 브라우저가 마이크를 써도 되는지 물어봐요. ‘허용’을 눌러 주세요.</p>
               <div className={css.row}>
                 <Button variant="primary" disabled={!agree} onClick={openMic} icon={<Microphone size={20} weight="fill" aria-hidden />}>마이크 켜고 시작하기</Button>
-                <Button variant="quiet" onClick={() => setStep('intro')}>안내 다시 보기</Button>
+                <button type="button" className={css.ghost} onClick={() => setStep('intro')}>안내 다시 보기</button>
               </div>
+              </div>
+              {facts}
             </motion.section>
           )}
 
@@ -248,7 +266,7 @@ export function VoiceRecord() {
                 ) : take ? (
                   <>
                     <Button variant="secondary" onClick={listen} icon={<Play size={20} weight="fill" aria-hidden />}>{playing ? '듣는 중' : '들어 보기'}</Button>
-                    <Button variant="quiet" onClick={start} icon={<ArrowClockwise size={20} weight="bold" aria-hidden />}>다시 녹음</Button>
+                    <button type="button" className={css.ghost} onClick={start}><ArrowClockwise size={20} weight="bold" aria-hidden />다시 녹음</button>
                     <Button variant="primary" onClick={next} icon={<ArrowRight size={20} weight="bold" aria-hidden />}>{i + 1 >= VOICE_SENTENCES.length ? '녹음 마치기' : '다음 문장'}</Button>
                   </>
                 ) : (
@@ -262,7 +280,8 @@ export function VoiceRecord() {
           )}
 
           {step === 'done' && (
-            <motion.section key="done" className={css.card} {...fade} exit={{ opacity: 0 }} transition={{ duration: 0.5, ease: EASE_OUT }}>
+            <motion.section key="done" className={css.split} {...fade} exit={{ opacity: 0 }} transition={{ duration: 0.5, ease: EASE_OUT }}>
+              <div className={css.card}>
               <h1 className={css.title}>고마워요</h1>
               <p className={css.lead}>
                 문장 <b className="mono">{session?.takes.length ?? 0}</b>개를 녹음했어요
@@ -279,6 +298,12 @@ export function VoiceRecord() {
               ) : (
                 <p className={css.keep}>녹음을 모두 지웠어요.</p>
               )}
+              </div>
+              <div className={css.tally} aria-hidden>
+                <p className={css.tallyName}>녹음한 문장</p>
+                <p className={css.tallyBig}><span className="num">{session?.takes.length ?? 0}</span><small>/{VOICE_SENTENCES.length}개</small></p>
+                <ProgressTicks total={VOICE_SENTENCES.length} index={VOICE_SENTENCES.length} unit="문장" label="녹음한 문장" counter={false} isDone={(k) => !!session?.takes.some((t) => t.index === k)} />
+              </div>
             </motion.section>
           )}
         </AnimatePresence>

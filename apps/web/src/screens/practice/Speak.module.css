@@ -42,6 +42,15 @@
   min-height: 44px; padding: 0 0 14px 20px; min-width: 0;
 }
 @media (min-width: 1024px) { .stageTop { padding: 0 0 22px 28px; } }
+/* 읽을 말: 무대 위쪽에 크게, 옆에 '다른 말' */
+.sayRow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.sayLine { font-size: 1.5rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.25; color: var(--ink); word-break: keep-all; }
+@media (min-width: 1024px) { .sayLine { font-size: 2rem; } }
+.sayNext {
+  min-height: 44px; padding: 0 14px; border: 0; border-radius: 14px; cursor: pointer; background: color-mix(in oklab, var(--surface) 80%, transparent);
+  font: inherit; font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--ink);
+}
+@media (hover: hover) { .sayNext:hover { background: var(--surface); } }
 .stageName { font-size: 1.125rem; font-weight: var(--fw-heavy); letter-spacing: -0.02em; color: var(--ink); }
 .stageNote { font-size: 1rem; font-weight: var(--fw-semibold); color: var(--ink-2); }
 @media (max-width: 599px) { .stageNote { display: none; } }

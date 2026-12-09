@@ -52,8 +52,9 @@
 
 @media (min-width: 900px) {
   .main {
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; align-content: start;
-    grid-template-rows: minmax(min(860px, calc(100dvh - 128px)), auto);
+    /* 판은 600px까지만(860px 판에 재생 단추 하나라 비어 보였다, 전문가 채점 2026-12-09), 두 칸을 화면 세로 가운데에 */
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; align-content: center;
+    grid-template-rows: minmax(min(600px, calc(100dvh - 160px)), auto);
     column-gap: 48px; min-height: calc(100dvh - 72px); padding-top: var(--s-4); padding-bottom: var(--s-10);
   }
   .colPad { display: flex; min-width: 0; }

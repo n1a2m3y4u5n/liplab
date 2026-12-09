@@ -1,31 +1,24 @@
-/* Homework inside a linked person's card on /me/links (learner side). */
-.block { display: grid; gap: var(--s-3); padding: var(--s-4) 0; }
-.h3 { font-size: var(--t-sub); font-weight: var(--fw-bold); color: var(--ink-3); }
-.h3 :global(.mono) { color: var(--ink); margin-left: 2px; }
+/* 받은 숙제(연결 화면의 사람 판 안, 결정 0020): 숙제 하나는 회색 면 하나. 이름 한 줄, 조건은 같은 크기 한 문단. */
+.block { display: grid; gap: 10px; }
+.h3 { font-size: 1.0625rem; font-weight: var(--fw-heavy); letter-spacing: -0.02em; color: var(--ink); }
+.h3 :global(.mono) { margin-left: 2px; color: var(--action-ink); }
 
-.list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
-.item {
-  display: grid; gap: var(--s-1); padding: var(--s-3) var(--s-4); border-radius: var(--r-control); min-width: 0;
-  background: var(--paper-2);
-}
-.item[data-state='ended'], .item[data-state='declined'], .item[data-hidden] { background: transparent; box-shadow: inset 0 0 0 1px var(--hairline); }
-.head { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.item { display: grid; gap: 6px; padding: 14px 16px; border-radius: 20px; min-width: 0; background: var(--paper-2); }
+.item[data-state='ended'], .item[data-state='declined'], .item[data-hidden] { background: transparent; box-shadow: inset 0 0 0 1.5px var(--paper-3); }
+.head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .title {
   display: inline-flex; align-items: center; gap: 4px; min-height: 32px;
-  font-weight: var(--fw-bold); letter-spacing: -0.02em; color: var(--ink); text-decoration: none; overflow-wrap: anywhere;
+  font-size: 1.125rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; color: var(--ink); text-decoration: none; overflow-wrap: anywhere;
 }
 a.title { color: var(--action-ink); }
 @media (hover: hover) { a.title:hover { text-decoration: underline; text-underline-offset: 0.22em; } }
 .item[data-state='ended'] .title, .item[data-state='declined'] .title { color: var(--ink-2); }
-.meta { font-size: var(--t-sub); color: var(--ink-2); }
-.meta b { color: var(--ink); font-weight: var(--fw-semibold); }
-.progress { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; font-size: var(--t-sub); color: var(--ink-2); }
-.progress b { color: var(--ink); font-weight: var(--fw-semibold); }
+.meta { font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.5; color: var(--ink-2); }
+.meta b { color: var(--ink); font-weight: var(--fw-heavy); }
+.progress { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 1.0625rem; font-weight: var(--fw-medium); color: var(--ink-2); }
+.progress b { color: var(--ink); font-weight: var(--fw-heavy); }
 .progress span svg { display: inline-block; margin-left: 4px; vertical-align: -2px; color: var(--correct-ink); }
-.note { display: flex; gap: var(--s-2); align-items: flex-start; font-size: var(--t-sub); color: var(--ink); overflow-wrap: anywhere; }
-.note svg { flex: none; margin-top: 3px; color: var(--ink-2); }
-.actions { display: flex; gap: var(--s-3); flex-wrap: wrap; margin-top: calc(var(--s-1) * -1); }
-.error {
-  padding: var(--s-3) var(--s-4); border-radius: var(--r-control); background: var(--retry); color: var(--ink);
-  font-weight: var(--fw-medium); font-size: var(--t-sub);
-}
+.note { display: flex; gap: 8px; align-items: flex-start; font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }
+.note svg { flex: none; margin-top: 4px; color: var(--ink-2); }
+.actions { display: flex; gap: 4px 16px; flex-wrap: wrap; }

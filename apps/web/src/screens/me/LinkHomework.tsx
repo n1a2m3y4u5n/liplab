@@ -50,7 +50,7 @@ export function LinkHomework({ items, learnerId, viewerName, onChange }: {
             <li key={hw.id} className={css.item} data-state={hw.state} data-hidden={hw.hidden || undefined}>
               <div className={css.head}>
                 {hw.state === 'open' && !hw.hidden ? (
-                  <Link to={info.to} className={css.title}>{targetLabel(hw.target)}<CaretRight size={14} weight="bold" aria-hidden /></Link>
+                  <Link to={info.to} className={css.title}>{targetLabel(hw.target)}<CaretRight size={16} weight="bold" aria-hidden /></Link>
                 ) : (
                   <b className={css.title}>{targetLabel(hw.target)}</b>
                 )}
@@ -58,15 +58,15 @@ export function LinkHomework({ items, learnerId, viewerName, onChange }: {
                 {hw.hidden && <span className={page.badge} data-tone="quiet">내 화면에서 숨김</span>}
               </div>
               <p className={css.meta}>
-                {hw.focus && <><b>{hw.focus}</b>, </>}주 <span className="mono">{hw.perWeek}</span>번, <span className="num">{dayKo(hw.dueOn)}</span>까지
+                {hw.focus && <><b>{hw.focus}</b>, </>}주 <b className="num">{hw.perWeek}</b>번, <span className="num">{dayKo(hw.dueOn)}</span>까지
               </p>
               {hw.countable && hw.state === 'open' && (
                 <p className={css.progress}>
                   <TickMeter value={Math.min(done, hw.perWeek)} total={hw.perWeek} size="sm" label={`이번 주 ${hw.perWeek}번 중 ${done}번 했어요`} />
-                  <span>이번 주 <b className="mono">{done}</b>/{hw.perWeek}번{done >= hw.perWeek && <Check size={14} weight="bold" aria-hidden />}</span>
+                  <span>이번 주 <b className="num">{done}</b>/{hw.perWeek}번{done >= hw.perWeek && <Check size={16} weight="bold" aria-hidden />}</span>
                 </p>
               )}
-              {hw.note && <p className={css.note}><NotePencil size={16} aria-hidden /><span>{hw.note}</span></p>}
+              {hw.note && <p className={css.note}><NotePencil size={18} aria-hidden /><span>{hw.note}</span></p>}
               <div className={css.actions}>
                 {hw.state === 'declined' ? (
                   <button type="button" className={m.linkBtn} disabled={busy === hw.id} onClick={() => void decide(hw, { declined: false })}>다시 할게요</button>
@@ -81,7 +81,7 @@ export function LinkHomework({ items, learnerId, viewerName, onChange }: {
           );
         })}
       </ul>
-      {error && <p className={css.error} role="alert">{error}</p>}
+      {error && <p className={m.error} role="alert">{error}</p>}
       <p className={m.note}>하지 않기로 하면 {viewerName}님에게 그렇게 보여요. 숨기기는 내 화면에서만 빠지고, 알리지 않아요.</p>
     </div>
   );

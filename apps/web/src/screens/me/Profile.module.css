@@ -1,19 +1,21 @@
-/* 듣기 프로필(결정 0017): 글자 --t-*, 모서리 --r-* */
+/* 듣기 프로필(결정 0020): 늘 보이는 저장 알약, 연습 시작점(보라 회색 면), 내 청력도(하늘 면), 고르기는 17px 한 줄. */
 .saved {
-  position: sticky; top: var(--s-2); z-index: 5; justify-self: start; min-height: 0; margin: calc(var(--s-4) * -1) 0 var(--s-4);
-  display: inline-flex; align-items: center; gap: 6px; padding: 4px var(--s-3); border-radius: var(--r-pill);
-  background: var(--action-tint); color: var(--action-ink);
-  font-size: var(--t-sub); font-weight: var(--fw-bold);
+  position: sticky; top: 8px; z-index: 5; justify-self: start; width: fit-content; max-width: 100%; margin: -12px 0 24px;
+  display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 14px;
+  background: var(--paper-2); color: var(--ink);
+  font-size: 1.0625rem; font-weight: var(--fw-semibold); letter-spacing: -0.02em; word-break: keep-all;
+  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
 }
-.saved:empty { visibility: hidden; }
-.bandBtns { display: flex; gap: var(--s-2); flex-wrap: wrap; }
-/* 끝 칸에서 못 누르는 버튼: 흐린 보라 대신 꺼진 회색(가족 목소리의 초대 버튼과 같은 처리) */
-.bandBtns > button:disabled { background: var(--paper-3); color: var(--ink-3); opacity: 1; filter: none; }
-/* what the start point does to today's practice: the one sentence under the ruler */
-.effect { font-size: var(--t-row); font-weight: var(--fw-bold); letter-spacing: -0.02em; line-height: 1.45; word-break: keep-all; text-wrap: pretty; }
-/* 내 청력도: 결과 한 줄 → 작은 곡선 → 설명 → 고치기 */
-.ag.ag { display: grid; gap: var(--s-3); justify-items: start; }
-.ag svg { justify-self: stretch; }
-.locked.locked { display: flex; align-items: flex-start; gap: var(--s-3); }
-.locked svg { flex: none; margin-top: 3px; color: var(--ink-2); }
-.locked b { font-weight: var(--fw-semibold); }
+.saved[data-on] { background: var(--action-tint); color: var(--action-ink); font-weight: var(--fw-bold); }
+
+/* 연습 시작점: 큰 이름 → 눈금자 → 오늘 연습 한 줄 → 테두리 단추 둘 */
+.band { gap: 16px; }
+.effect { font-size: 1.0625rem; font-weight: var(--fw-bold); letter-spacing: -0.02em; line-height: 1.55; color: var(--ink); word-break: keep-all; text-wrap: pretty; }
+
+/* 내 청력도: 결과 한 줄 → 흰 판 위 곡선 → 설명 → 고치기 */
+.ag { gap: 14px; }
+.chart { padding: 14px 12px 10px; border-radius: 20px; background: var(--surface); }
+
+.locked { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+.locked svg { margin-top: 2px; color: var(--ink-2); }
+.inlineLink { color: var(--action-ink); font-weight: var(--fw-bold); text-underline-offset: 0.22em; }

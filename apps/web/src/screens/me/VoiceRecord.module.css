@@ -1,34 +1,60 @@
+/* 가족 목소리 녹음(/v/:token, 결정 0020): 흰 바탕, 큰 제목, 하는 일은 하늘 면에 한 줄씩. 글자 15px 이상, ink-2까지만. */
 .page { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; background: var(--paper); }
 .top {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap;
-  padding: calc(env(safe-area-inset-top) + var(--s-4)) var(--gutter) var(--s-2); max-width: var(--w-flow); width: 100%; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: calc(env(safe-area-inset-top) + 16px) var(--gutter) 8px; max-width: var(--w-flow); width: 100%; margin: 0 auto;
 }
-.stepper { display: flex; align-items: center; gap: var(--s-3); }
-.stepName { font-size: var(--t-sub); font-weight: var(--fw-bold); color: var(--ink-2); }
+.stepper { display: flex; align-items: center; gap: 12px; }
+.stepName { font-size: 1.0625rem; font-weight: var(--fw-bold); color: var(--ink-2); }
 
-.main { width: 100%; max-width: var(--w-flow); margin: 0 auto; padding: var(--s-6) var(--gutter) calc(env(safe-area-inset-bottom) + var(--s-10)); }
-@media (min-width: 1024px) { .main { padding-top: var(--s-12); } }
-.card { display: grid; gap: var(--s-4); justify-items: start; }
-.from { font-size: var(--t-sub); font-weight: var(--fw-bold); color: var(--action-ink); }
-.title { font-size: var(--t-page); font-weight: var(--fw-heavy); letter-spacing: -0.03em; line-height: 1.25; }
-.titleSm { font-size: var(--t-section); font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
-.lead { color: var(--ink-2); font-size: var(--t-body); max-width: 36rem; }
-.lead b { color: var(--ink); }
+.main { width: 100%; max-width: var(--w-flow); margin: 0 auto; padding: 24px var(--gutter) calc(env(safe-area-inset-bottom) + 40px); }
+@media (min-width: 1024px) {
+  .top, .main { max-width: calc(1120px + 80px); padding-inline: 40px; }
+  .main { padding-top: 48px; }
+}
+
+/* 안내·동의·끝: PC 두 칸(글 | 면) */
+.split { display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+@media (min-width: 1024px) { .split { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; } }
+.card { display: grid; gap: 16px; justify-items: start; align-content: start; }
+.from { font-size: 1.0625rem; font-weight: var(--fw-heavy); color: var(--action-ink); }
+.title { font-size: 2rem; font-weight: var(--fw-heavy); letter-spacing: -0.045em; line-height: 1.22; word-break: keep-all; }
+@media (min-width: 1024px) { .title { font-size: 2.75rem; } }
+.titleSm { font-size: 1.625rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.3; }
+.lead { color: var(--ink-2); font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.6; max-width: 36rem; word-break: keep-all; }
+.lead b { color: var(--ink); font-weight: var(--fw-heavy); }
 .bigIcon { color: var(--ink-2); }
-/* what the recording is for: hairline rows, the words in ink */
-.facts { margin: var(--s-2) 0 0; display: grid; width: 100%; }
-.facts div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--s-3); padding: var(--s-4) 0; }
-.facts div + div { border-top: 1px solid var(--hairline); }
-.facts dt { font-size: var(--t-sub); font-weight: var(--fw-bold); color: var(--ink-3); padding-top: 2px; }
-.facts dd { margin: 0; font-size: var(--t-body); font-weight: var(--fw-semibold); }
-.facts b { font-weight: var(--fw-bold); }
-.row { display: flex; gap: var(--s-2); flex-wrap: wrap; }
 
-/* consent checkbox: big, never pre-checked */
+/* 하는 일: 하늘 면, 줄마다 이름 + 같은 크기 값 */
+.facts {
+  margin: 0; display: grid; align-content: start; width: 100%; padding: 8px 20px; border-radius: 28px;
+  background: var(--tile-sky);
+}
+@media (min-width: 1024px) { .facts { padding: 12px 28px; border-radius: 32px; } }
+.facts div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 12px; padding: 16px 0; }
+.facts div + div { border-top: 1.5px solid color-mix(in oklab, var(--tile-sky-ink) 16%, transparent); }
+.facts dt { font-size: 1.0625rem; font-weight: var(--fw-heavy); color: var(--ink); letter-spacing: -0.02em; }
+.facts dd { margin: 0; font-size: 1.0625rem; font-weight: var(--fw-medium); line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+.facts b { color: var(--ink); font-weight: var(--fw-heavy); }
+@media (max-width: 420px) { .facts div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+.row { display: flex; gap: 8px 12px; flex-wrap: wrap; }
+
+/* 안내 오른쪽: 하는 일 + 읽을 문장 예시(보라 회색 면에 흰 말풍선) */
+.side { display: grid; gap: 16px; align-content: start; }
+.sample { display: grid; gap: 12px; padding: 20px; border-radius: 28px; background: #efeef4; }
+@media (min-width: 1024px) { .sample { padding: 24px 28px; border-radius: 32px; } }
+.sampleName { font-size: 1.125rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
+.lines { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.lines li {
+  padding: 8px 14px; border-radius: 18px 18px 18px 6px; background: var(--surface);
+  font-size: 1.0625rem; font-weight: var(--fw-bold); letter-spacing: -0.02em; line-height: 1.4; word-break: keep-all;
+}
+
+/* 동의 체크: 크게, 미리 체크하지 않는다 */
 .check {
-  display: flex; align-items: flex-start; gap: var(--s-3); width: 100%; padding: var(--s-4);
-  border-radius: var(--r-tile); background: var(--paper-2);
-  font-size: var(--t-body); font-weight: var(--fw-semibold); line-height: 1.5; cursor: pointer;
+  display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 16px 18px;
+  border-radius: 20px; background: var(--paper-2);
+  font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; cursor: pointer; word-break: keep-all;
   transition: box-shadow var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
 }
 .check:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -38,29 +64,45 @@
   box-shadow: inset 0 0 0 2px var(--ink-2); color: var(--on-action);
 }
 .check[data-on] .box { background: var(--action); box-shadow: none; }
-.keep { font-size: var(--t-sub); color: var(--ink); font-weight: var(--fw-bold); }
-.meta { font-size: var(--t-small); color: var(--ink-2); }
+.keep { font-size: 1.0625rem; color: var(--ink); font-weight: var(--fw-bold); line-height: 1.5; }
 
-/* recording */
-.rec { display: grid; gap: var(--s-4); }
+/* 테두리 단추(주 행동이 아닌 것) */
+.ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 0 20px;
+  border: 0; border-radius: 18px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--paper-3);
+  color: var(--ink); font-size: 1.0625rem; font-weight: var(--fw-heavy); letter-spacing: -0.02em; cursor: pointer;
+}
+@media (hover: hover) { .ghost:hover { color: var(--action-ink); box-shadow: inset 0 0 0 1.5px var(--iris-soft); } }
+
+/* 끝: 녹음한 수(민트 면, 큰 숫자 + 눈금) */
+.tally { display: grid; gap: 12px; align-content: start; padding: 20px; border-radius: 28px; background: var(--tile-mint); }
+@media (min-width: 1024px) { .tally { padding: 28px; border-radius: 32px; } }
+.tallyName { font-size: 1.125rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
+.tallyBig { font-size: 3rem; font-weight: var(--fw-heavy); letter-spacing: -0.05em; line-height: 1.1; }
+.tallyBig small { margin-left: 4px; font-size: 1.25rem; font-weight: var(--fw-bold); letter-spacing: -0.01em; color: var(--ink-2); }
+
+/* 녹음: 가운데 한 칸 */
+.rec { display: grid; gap: 16px; max-width: 760px; margin: 0 auto; }
 .sentence { font-size: var(--fs-3xl); font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.18; min-height: 2.4em; display: flex; align-items: flex-end; word-break: keep-all; }
 @media (min-width: 600px) { .sentence { font-size: var(--fs-4xl); } }
 .well {
-  position: relative; height: 120px; padding: var(--s-4) var(--s-4); border-radius: var(--r-tile); background: var(--paper-2);
+  position: relative; height: 120px; padding: 16px; border-radius: 24px; background: var(--paper-2);
   transition: box-shadow var(--dur-quick) var(--ease-out);
 }
-.well::before { content: ''; position: absolute; left: var(--s-4); right: var(--s-4); top: 50%; height: 1px; background: var(--hairline-strong); }
+@media (min-width: 1024px) { .well { height: 160px; } }
+.well::before { content: ''; position: absolute; left: 16px; right: 16px; top: 50%; height: 1.5px; background: var(--paper-3); }
 .well[data-rec] { box-shadow: inset 0 0 0 2px var(--action); }
-.status { display: flex; align-items: center; gap: var(--s-2); font-weight: var(--fw-semibold); min-height: 1.6em; }
+.status { display: flex; align-items: center; gap: 8px; font-size: 1.0625rem; font-weight: var(--fw-bold); min-height: 1.6em; }
 .status .mono { font-weight: var(--fw-regular); }
-.max { color: var(--ink-3); font-weight: var(--fw-regular); font-size: var(--t-sub); }
+.max { color: var(--ink-2); font-weight: var(--fw-medium); }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--data); }
 .ok { color: var(--ink); }
-.quiet { font-size: var(--t-sub); color: var(--ink); background: var(--retry); padding: var(--s-2) var(--s-3); border-radius: var(--r-control); }
-.controls { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+.quiet { font-size: 1.0625rem; font-weight: var(--fw-semibold); color: var(--ink); background: var(--retry); padding: 12px 16px; border-radius: 16px; }
+.controls { display: flex; gap: 8px; flex-wrap: wrap; }
 .controls > :last-child { flex: 1 1 12rem; }
 .skip {
-  justify-self: start; min-height: var(--touch); padding: 0 var(--s-1); border: 0; background: transparent;
-  color: var(--ink-2); font-size: var(--t-sub); font-weight: var(--fw-bold); text-decoration: underline; text-underline-offset: 0.2em;
+  justify-self: start; min-height: var(--touch); padding: 0 4px; border: 0; background: transparent;
+  color: var(--ink-2); font-size: 1.0625rem; font-weight: var(--fw-bold); text-decoration: underline; text-underline-offset: 0.2em;
 }
-:global(:root[data-contrast='high']) .check, :global(:root[data-contrast='high']) .well { box-shadow: inset 0 0 0 2px var(--ink); }
+:global(:root[data-contrast='high']) .check, :global(:root[data-contrast='high']) .well, :global(:root[data-contrast='high']) .facts,
+:global(:root[data-contrast='high']) .tally { box-shadow: inset 0 0 0 2px var(--ink); }

@@ -8,7 +8,6 @@ import { homework, type HomeworkInput, type ViewerHomework } from '../../state/h
 import { GROUP_WORD, PICKABLE, dayKo, focusIdeas, inDays, targetInfo, targetLabel } from '../../state/homeworkTargets';
 import { sharingErrorText } from '../../state/sharing';
 import page from '../../components/practice/page.module.css';
-import rec from '../../components/records/records.module.css';
 import m from './me.module.css';
 import css from './SharedHomework.module.css';
 
@@ -53,16 +52,16 @@ export function SharedHomework({ learnerId, name }: { learnerId: string; name: s
   const items = load.kind === 'ready' ? load.items : [];
   const editing = form && form !== 'new' ? items.find((x) => x.id === form) ?? null : null;
   return (
-    <section className={`${page.card} ${rec.panel} sq`} aria-labelledby="sh-hw" data-homework>
-      <div className={page.blockHead}>
-        <h2 id="sh-hw" className={rec.panelH}>숙제 {items.length > 0 && <span className="mono">{items.length}</span>}</h2>
-        <span className={page.meta}>{name}님 홈 화면에 보여요</span>
+    <section className={`${m.frame} ${css.panel}`} aria-labelledby="sh-hw" data-homework>
+      <div className={m.head}>
+        <h2 id="sh-hw" className={m.h2}>숙제 {items.length > 0 && <span className="num">{items.length}</span>}</h2>
+        <span className={m.headVal}>{name}님 홈 화면에 보여요</span>
       </div>
 
-      {load.kind === 'loading' && <p className={page.note} role="status">숙제를 불러오는 중이에요…</p>}
-      {load.kind === 'error' && <p className={css.error} role="alert">{load.text}</p>}
+      {load.kind === 'loading' && <p className={m.note} role="status">숙제를 불러오는 중이에요…</p>}
+      {load.kind === 'error' && <p className={m.error} role="alert">{load.text}</p>}
       {load.kind === 'ready' && items.length === 0 && form === null && (
-        <p className={page.note}>
+        <p className={m.note}>
           아직 낸 숙제가 없어요. 단원과 일주일에 몇 번 할지 정해 보내면, 학습자 홈에 ‘선생님 숙제’로 보여요. 학습자는 하지 않기로 하거나 숨길 수 있어요.
         </p>
       )}
@@ -92,14 +91,14 @@ export function SharedHomework({ learnerId, name }: { learnerId: string; name: s
           )}
         </ul>
       )}
-      {error && <p className={css.error} role="alert">{error}</p>}
+      {error && <p className={m.error} role="alert">{error}</p>}
 
       {form === 'new' ? (
         <HomeworkForm learnerId={learnerId} onDone={async () => { setForm(null); await refresh(); }} onCancel={() => setForm(null)} />
       ) : (
         load.kind === 'ready' && form === null && (
-          <div>
-            <Button variant="secondary" size="md" onClick={() => setForm('new')} icon={<Plus size={18} weight="bold" aria-hidden />}>숙제 내기</Button>
+          <div className={m.actions}>
+            <button type="button" className={m.btn} onClick={() => setForm('new')}><Plus size={18} weight="bold" aria-hidden />숙제 내기</button>
           </div>
         )
       )}
@@ -118,24 +117,24 @@ function Item({ hw, name }: { hw: ViewerHomework; name: string }) {
       </div>
       <p className={css.meta}>
         {hw.focus && <><span className={css.focus}>{hw.focus}</span>, </>}
-        주 <span className="mono">{hw.perWeek}</span>번, <span className="num">{dayKo(hw.startOn)}</span> ~ <span className="num">{dayKo(hw.dueOn)}</span>
+        주 <b className="num">{hw.perWeek}</b>번, <span className="num">{dayKo(hw.startOn)}</span> ~ <span className="num">{dayKo(hw.dueOn)}</span>
       </p>
       {hw.state === 'declined' ? (
-        <p className={page.note}>{name}님이 이번에는 하지 않기로 했어요. 고쳐서 다시 제안하거나 지울 수 있어요.</p>
+        <p className={m.note}>{name}님이 이번에는 하지 않기로 했어요. 고쳐서 다시 제안하거나 지울 수 있어요.</p>
       ) : !hw.countable ? (
-        <p className={page.note}>{GROUP_WORD[targetInfo(hw.target).group]} 연습은 기록에 남지 않아서 횟수를 세지 않아요.</p>
+        <p className={m.note}>{GROUP_WORD[targetInfo(hw.target).group]} 연습은 기록에 남지 않아서 횟수를 세지 않아요.</p>
       ) : p ? (
         <div className={css.progress}>
           <TickMeter value={done} total={hw.perWeek} size="sm" label={`이번 주 ${hw.perWeek}번 중 ${p.thisWeek}번 했어요`} />
           <span>
-            이번 주 <b className="mono">{p.thisWeek}</b>/{hw.perWeek}번{p.thisWeek >= hw.perWeek && <Check size={14} weight="bold" aria-hidden />}
-            <small>, 모두 <span className="mono">{p.total}</span>번</small>
+            이번 주 <b className="num">{p.thisWeek}</b>/{hw.perWeek}번{p.thisWeek >= hw.perWeek && <Check size={16} weight="bold" aria-hidden />}
+            , 모두 <span className="num">{p.total}</span>번
           </span>
         </div>
       ) : (
-        <p className={page.note}>횟수는 {name}님이 ‘연습 기록과 정답률’을 보여 줄 때 보여요.</p>
+        <p className={m.note}>횟수는 {name}님이 ‘연습 기록과 정답률’을 보여 줄 때 보여요.</p>
       )}
-      {hw.note && <p className={css.note}><NotePencil size={16} aria-hidden /><span>{hw.note}</span></p>}
+      {hw.note && <p className={css.note}><NotePencil size={18} aria-hidden /><span>{hw.note}</span></p>}
     </>
   );
 }
@@ -174,8 +173,8 @@ function HomeworkForm({ learnerId, initial, onDone, onCancel }: {
 
   return (
     <form className={css.form} onSubmit={submit} aria-label={initial ? '숙제 고치기' : '숙제 내기'}>
-      <div className={css.field}>
-        <label htmlFor={`${uid}-t`} className={css.label}>무엇을 연습할까요</label>
+      <div className={m.field}>
+        <label htmlFor={`${uid}-t`} className={m.label}>무엇을 연습할까요</label>
         <select id={`${uid}-t`} className={`${m.input} ${css.select}`} value={target} onChange={(e) => { setTarget(e.target.value); setFocus(''); }}>
           {PICKABLE.map((g) => (
             <optgroup key={g.group} label={GROUP_WORD[g.group]}>
@@ -183,34 +182,34 @@ function HomeworkForm({ learnerId, initial, onDone, onCancel }: {
             </optgroup>
           ))}
         </select>
-        {!info.countable && <small className={css.hint}>이 연습은 기록에 남지 않아서 횟수를 세지 않아요. 학습자 홈에는 그대로 보여요.</small>}
+        {!info.countable && <p className={m.note}>이 연습은 기록에 남지 않아서 횟수를 세지 않아요. 학습자 홈에는 그대로 보여요.</p>}
       </div>
-      <div className={css.field}>
-        <label htmlFor={`${uid}-f`} className={css.label}>집중할 소리 <small>(선택)</small></label>
+      <div className={m.field}>
+        <label htmlFor={`${uid}-f`} className={m.label}>집중할 소리 <span className={m.hint}>(선택)</span></label>
         <input id={`${uid}-f`} className={m.input} value={focus} maxLength={20} autoComplete="off" list={ideas.length ? `${uid}-fl` : undefined}
           onChange={(e) => setFocus(e.target.value)} placeholder={ideas[0] ? `예: ${ideas[0]}` : '예: ㅅ / ㅈ'} />
         {ideas.length > 0 && <datalist id={`${uid}-fl`}>{ideas.map((x) => <option key={x} value={x} />)}</datalist>}
       </div>
       <div className={css.row2}>
-        <div className={css.field}>
-          <span className={css.label} id={`${uid}-w`}>일주일에 몇 번</span>
+        <div className={m.field}>
+          <span className={m.label} id={`${uid}-w`}>일주일에 몇 번</span>
           <Segmented<number> label="일주일에 몇 번" value={perWeek} options={WEEK} onChange={setPerWeek} />
         </div>
-        <div className={css.field}>
-          <label htmlFor={`${uid}-d`} className={css.label}>언제까지</label>
+        <div className={m.field}>
+          <label htmlFor={`${uid}-d`} className={m.label}>언제까지</label>
           <input id={`${uid}-d`} type="date" className={`${m.input} num`} value={due} min={initial ? initial.startOn : today}
             onChange={(e) => setDue(e.target.value)} />
         </div>
       </div>
-      <div className={css.field}>
-        <label htmlFor={`${uid}-n`} className={css.label}>한마디 <small>(선택)</small></label>
+      <div className={m.field}>
+        <label htmlFor={`${uid}-n`} className={m.label}>한마디 <span className={m.hint}>(선택)</span></label>
         <textarea id={`${uid}-n`} className={css.textarea} rows={2} maxLength={200} value={note} onChange={(e) => setNote(e.target.value)}
           placeholder="예: 저녁에 조용한 방에서 5분씩 해 보세요." />
       </div>
-      {error && <p className={css.error} role="alert">{error}</p>}
-      <div className={css.actions}>
+      {error && <p className={m.error} role="alert">{error}</p>}
+      <div className={m.actions}>
         <Button type="submit" variant="primary" size="md" disabled={!ok}>{busy ? '보내는 중…' : initial ? '고친 내용 저장' : '숙제 보내기'}</Button>
-        <Button variant="quiet" size="md" onClick={onCancel} disabled={busy}>취소</Button>
+        <button type="button" className={m.btn} onClick={onCancel} disabled={busy}>취소</button>
       </div>
     </form>
   );
