@@ -48,11 +48,12 @@
 .tileBig { align-self: start; justify-self: start; display: block; position: relative; padding-bottom: 6px; font-size: 2.25rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.05; white-space: nowrap; }
 .tileBig::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-radius: 2px; background: var(--c); }
 .tileBig i { font-style: normal; font-size: 1.25rem; margin: 0 8px; color: var(--action-ink); vertical-align: 0.2em; }
-.tileFoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+/* 휴대폰 두 칸(안쪽 138px)에서 '9일 전 헷갈림' 칩 + 44px 단추가 넘쳐 ▶가 카드 밖으로 잘렸다: 칩이 줄고, 글이 길면 두 줄로 */
+.tileFoot { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
 /* 날짜 칩: 언제 바꿔 들었는지(값 하나) */
 .tileDate {
-  display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 12px; white-space: nowrap;
-  background: var(--surface); font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--ink-2);
+  display: inline-flex; align-items: center; min-width: 0; min-height: 32px; padding: 4px 10px; border-radius: 12px; word-break: keep-all; line-height: 1.25;
+  background: var(--surface); font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--ink);
 }
 @container subwide (min-width: 860px) { .tile { min-height: 156px; padding: 20px 16px 16px 20px; } .tileBig { font-size: 2.5rem; } }
 

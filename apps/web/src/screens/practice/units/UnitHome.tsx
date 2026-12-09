@@ -279,7 +279,7 @@ export function UnitHome({ unit }: { unit: UnitId }) {
                     <motion.li key={s.id} data-s={p.state} {...enter(i + 3, calm)}>
                       <Link
                         to={to(s.id)} className={css.step} data-s={p.state} viewTransition aria-describedby={descId}
-                        aria-label={`${stepName(s)}, 들은 문제 ${p.seen}개${p.recentAcc !== null ? `, 최근 첫 시도 ${pct(p.recentAcc)}%` : ''}, ${UNIT_STATE_LABEL[p.state]}`}
+                        aria-label={`${stepName(s)}, 들은 문제 ${p.seen}개${p.recentAcc !== null ? `, 최근 처음에 바로 맞힘 ${pct(p.recentAcc)}%` : ''}, ${UNIT_STATE_LABEL[p.state]}`}
                       >
                         <span className={css.stepText}>
                           {para}
@@ -290,7 +290,7 @@ export function UnitHome({ unit }: { unit: UnitId }) {
                             </span>
                             <span className={css.measureText}>
                               들은 문제 <span className="num">{p.seen}</span>개
-                              {p.recentAcc !== null && <>, 최근 첫 시도 <span className="num">{pct(p.recentAcc)}%</span></>}
+                              {p.recentAcc !== null && <>, 최근 처음에 바로 맞힘 <span className="num">{pct(p.recentAcc)}%</span></>}
                             </span>
                           </span>
                         </span>

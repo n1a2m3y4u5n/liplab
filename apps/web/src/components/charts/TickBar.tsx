@@ -62,7 +62,7 @@ export function TickScale({ threshold = 0.85 }: { threshold?: number }) {
 export function TrialStrip({ outcomes, label }: { outcomes: boolean[]; label: string }) {
   const ok = outcomes.filter(Boolean).length;
   return (
-    <span className={css.trials} role="img" aria-label={`${label}: 최근 ${outcomes.length}번 중 ${ok}번 첫 시도에 맞음`}>
+    <span className={css.trials} role="img" aria-label={`${label}: 최근 ${outcomes.length}번 중 ${ok}번 처음에 바로 맞힘`}>
       {outcomes.map((o, i) => <i key={i} data-ok={o || undefined} />)}
     </span>
   );

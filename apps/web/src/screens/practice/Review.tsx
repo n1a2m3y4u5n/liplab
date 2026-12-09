@@ -151,7 +151,7 @@ function missedAgo(at: number, now: number, word = '헷갈림'): string {
 /** what was heard as what, with the right particles: "12월 2일에 ‘콩’을 ‘공’으로 들었어요" (읽기 프로그램용. 눈에는 큰 짝과 날짜 칩) */
 const missLine = (c: PairCard) => {
   const { answer, picked, at } = c.lastMiss;
-  return `${fmtDay(new Date(at))}에 ‘${answer}’${josa(answer, '을', '를')} ‘${picked}’${ro(picked)} 들었어요, 첫 시도에서 ${c.lapses}번 바꿔 들었어요`;
+  return `${fmtDay(new Date(at))}에 ‘${answer}’${josa(answer, '을', '를')} ‘${picked}’${ro(picked)} 들었어요, 처음 들었을 때 ${c.lapses}번 바꿔 들었어요`;
 };
 
 /**

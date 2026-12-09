@@ -81,7 +81,7 @@ function Row({ it, highlight, i, tagged }: { it: Item; highlight: boolean; i: nu
       </span>
       <span className={css.bar}>
         <TickBar value={acc} band={x.band} mastered={state === 'familiar'} empty={!rec?.n} threshold={MASTERY_RULE.threshold}
-          label={rec?.n ? `${label} 첫 시도 정답 ${pct(acc)}퍼센트, ${rec.n}번 중 ${rec.k}번` : `${label} 아직 듣지 않았어요`} />
+          label={rec?.n ? `${label} 처음에 바로 맞힘 ${pct(acc)}퍼센트, ${rec.n}번 중 ${rec.k}번` : `${label} 아직 듣지 않았어요`} />
       </span>
       <span className={`${css.val} num`} data-empty={!rec?.n || undefined}>{rec?.n ? <>{pct(acc)}<small>%</small></> : '—'}</span>
       <span className={css.play}><PairPlay sounds={x.examples} /></span>
@@ -100,7 +100,7 @@ function Row({ it, highlight, i, tagged }: { it: Item; highlight: boolean; i: nu
             <p className={css.meta}>
               <b>{STATE_LABEL[state]}</b>{rec?.lastAt && <> · 마지막 <span className="num">{fmtDay(new Date(rec.lastAt))}</span></>}.{' '}
               {rec?.n
-                ? <>첫 시도 <span className="num">{rec.k}/{rec.n}</span>번, 목소리 {VOICES.length}명 중 <span className="num">{voices}</span>명, <span className="num">{rec.days}</span>일 들었어요.</>
+                ? <>처음에 바로 맞힘 <span className="num">{rec.k}/{rec.n}</span>번, 목소리 {VOICES.length}명 중 <span className="num">{voices}</span>명, <span className="num">{rec.days}</span>일 들었어요.</>
                 : '아직 듣지 않았어요.'}
             </p>
           </motion.div>
@@ -130,11 +130,11 @@ function LeadMore({ soon }: { soon: string[] }) {
       <details className={css.rule}>
         <summary>
           <b>‘익숙해요’가 붙는 기준</b>
-          <span className={css.ruleVal}>짝마다 첫 시도 <span className="num">{t}</span>%</span>
+          <span className={css.ruleVal}>짝마다 처음에 바로 <span className="num">{t}</span>%</span>
           <CaretDown size={18} weight="bold" aria-hidden className={css.caret} />
         </summary>
         <p>
-          짝마다 최근 첫 시도에서 <b className="num">{t}%</b> 이상 맞히고, 첫 시도 <b className="num">{MASTERY_RULE.minItems}</b>번 이상을
+          짝마다 최근에 처음 들었을 때 <b className="num">{t}%</b> 이상 바로 맞히고, 처음 듣는 문제를 <b className="num">{MASTERY_RULE.minItems}</b>번 이상
           기계 목소리 <b className="num">{MASTERY_RULE.minTalkers}</b>명 이상으로 들으면 붙어요. 다시 들은 문제는 최근 5번 중 4번을
           맞혀야 해요. 학습 탭과 오늘 화면의 '익숙한 짝'과 같은 기준이에요.
         </p>
@@ -270,7 +270,7 @@ export function UnitDetail() {
               <p className={sub.say}>
                 {next
                   ? next.rec?.n
-                    ? <>가장 헷갈리는 짝은 <b>{next.x.set.join('/')}</b>, 첫 시도 <span className="num">{pct(acc(next))}%</span></>
+                    ? <>가장 헷갈리는 짝은 <b>{next.x.set.join('/')}</b>, 처음에 바로 맞힘 <span className="num">{pct(acc(next))}%</span></>
                     : <>아직 듣지 않은 짝은 <b>{next.x.set.join('/')}</b></>
                   : '이 수업의 짝은 모두 익숙해요. 들으며 이어 가요'}
               </p>
@@ -305,7 +305,7 @@ export function UnitDetail() {
               {live > 0 && (
                 <div className={css.scaleHead} aria-hidden>
                   <TickScale />
-                  <span>첫 시도</span>
+                  <span>처음에 바로</span>
                 </div>
               )}
               {groups.map((g) => {
