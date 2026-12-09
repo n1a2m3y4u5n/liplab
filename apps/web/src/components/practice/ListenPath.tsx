@@ -86,7 +86,7 @@ export function ListenPath({ steps, mastery, plan, onboarded }: Props) {
                 </span>
               </div>
 
-              <ul className={css.sets} aria-label={`${s.step.title}에서 듣는 소리`}>
+              {isCurrent && <ul className={css.sets} aria-label={`${s.step.title}에서 듣는 소리`}>
                 {s.phonemes.map((id) => {
                   const m = mastery[id];
                   return (
@@ -97,8 +97,7 @@ export function ListenPath({ steps, mastery, plan, onboarded }: Props) {
                     </li>
                   );
                 })}
-              </ul>
-              <p className={css.syll}><span className="visually-hidden">보기: </span>{s.step.sets.map((set) => set.join('/')).join(' · ')}</p>
+              </ul>}
 
               {isCurrent && (
                 <section className={`${css.reco} sq`} aria-labelledby="reco-title">

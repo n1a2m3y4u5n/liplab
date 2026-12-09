@@ -4,7 +4,7 @@
 /* sections */
 .block { display: grid; gap: var(--s-3); min-width: 0; align-content: start; }
 .blockHead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }
-.blockHead h2 { font-size: var(--fs-lg); font-weight: var(--fw-bold); }
+.blockHead h2 { font-size: var(--fs-lg); font-weight: var(--fw-heavy); letter-spacing: -0.035em; }
 .meta { font-size: var(--fs-sm); color: var(--ink-2); }
 .meta b { color: var(--ink); font-weight: var(--fw-semibold); }
 .more {
@@ -14,7 +14,7 @@
 @media (hover: hover) { .more:hover { color: var(--ink); } }
 
 .card {
-  background: var(--surface); border-radius: var(--r-lg); box-shadow: 0 0 0 1px var(--hairline);
+  background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-card);
   padding: var(--s-5);
   min-width: 0;
 }

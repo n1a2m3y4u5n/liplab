@@ -100,7 +100,7 @@
 
   /* ── v3 brand surfaces ───────────────────────────────── */
   --brand-grad: linear-gradient(160deg, #7a5cff 0%, #5a3be8 100%);
-  --brand-hero: radial-gradient(120% 90% at 100% 0%, #9d8aff 0%, rgb(157 138 255 / 0) 60%), linear-gradient(160deg, #7a5cff 0%, #5a3be8 100%);
+  --brand-hero: radial-gradient(110% 80% at 0% 0%, #9883ff 0%, rgb(152 131 255 / 0) 55%), linear-gradient(200deg, #5b3cea 0%, #6c4ff6 55%, #7457fb 100%);
   --brand-deep: #4b2fd9;
   --stage: radial-gradient(90% 80% at 50% 20%, #f3f0ff 0%, #ebe6ff 100%);
   /* practice-kind tiles: pastel field + its ink */

@@ -11,7 +11,7 @@
 .row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-3) var(--s-4); flex-wrap: wrap; }
 .title {
   display: flex; align-items: baseline; gap: var(--s-2); flex-wrap: wrap;
-  font-size: var(--fs-2xl); letter-spacing: var(--track-title); line-height: 1.25;
+  font-size: var(--fs-2xl); font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.25;
 }
 .head[data-level='sub'] .title { font-size: var(--fs-xl); }
 .code {

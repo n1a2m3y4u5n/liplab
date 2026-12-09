@@ -1,6 +1,6 @@
 /* Apple inset-grouped list (09-design-language §3–4): a white card, inset separators, 64px rows. */
 .rows { list-style: none; margin: 0; padding: 0; container-type: inline-size; min-width: 0; }
-.rows[data-framed] { border-radius: var(--r-lg); background: var(--surface); overflow: hidden; }
+.rows[data-framed] { border-radius: var(--r-lg); background: var(--surface); overflow: hidden; box-shadow: var(--shadow-card); }
 .li { position: relative; display: flex; align-items: center; min-width: 0; }
 .li + .li::before {
   content: ''; position: absolute; top: 0; right: 0; left: var(--s-5); height: 1px; background: var(--hairline);
