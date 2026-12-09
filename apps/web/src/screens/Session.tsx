@@ -300,14 +300,14 @@ function SessionRun() {
           </div>
 
           <div className={`${css.pad} sq`} data-playing={playing || undefined}>
-            <div className={css.dokaSpot}><Doka state={doka} size={64} band={band} /></div>
+            <div className={css.dokaSpot}><Doka state={doka} size={120} band={band} /></div>
             <div className={css.waveWrap}>
               <Waveform env={s.phase === 'ready' && plays === 0 ? null : clip?.env ?? null} noise={noisyNow && clip === mixed ? mixed?.floor : null} playback={pb} band={band} height={84} label={noisyNow ? '지금 들은 소리의 모양. 빗금은 함께 깔린 잡음이에요' : '지금 들은 소리의 모양'} />
             </div>
             <div className={css.padControls}>
               <motion.button
                 type="button"
-                className={`${css.play} sq`}
+                className={css.play}
                 onClick={playTarget}
                 disabled={!clip}
                 whileTap={reduce ? undefined : { scale: 0.94 }}
