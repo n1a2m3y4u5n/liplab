@@ -14,6 +14,33 @@
 .board p[data-size='md'] { font-size: clamp(1.375rem, 5vw, 2rem); line-height: 1.35; }
 .board .empty { font-size: 1.375rem; font-weight: var(--fw-bold); color: var(--ink-2); letter-spacing: -0.03em; line-height: 1.4; word-break: keep-all; }
 
+/* 받아 적은 상대 말: 확정 낱말은 누를 수 있게 점선 밑줄, 아직 바뀌는 부분은 옅게 */
+.word {
+  all: unset; cursor: pointer; border-radius: 6px;
+  text-decoration: underline dotted 2px; text-decoration-color: var(--line-field); text-underline-offset: 0.18em;
+}
+.word:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+@media (hover: hover) { .word:hover { background: var(--action-tint); } }
+.interim { color: var(--ink-2); }
+
+/* 받아 적기 단추 줄: 테두리 단추 + 잉크 한 줄 */
+.hear { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.hearBtn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 16px; cursor: pointer;
+  border: 1.5px solid var(--line-field); background: var(--surface); color: var(--ink);
+  font: inherit; font-size: 1.0625rem; font-weight: var(--fw-heavy); letter-spacing: -0.02em;
+  transition: background var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
+}
+.hearBtn:active { transform: scale(0.97); }
+.hearBtn[data-on] { background: var(--action-tint); border-color: var(--action); color: var(--action-ink); }
+.hearBtn:disabled { cursor: default; color: var(--ink-2); }
+@media (hover: hover) { .hearBtn:not(:disabled):hover { border-color: var(--action); } }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--action); animation: pulse 1.4s var(--ease-out) infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
+@media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+.hearNote { font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink); word-break: keep-all; }
+.hearErr { flex-basis: 100%; font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--ink); }
+
 .composer { display: grid; gap: 8px; }
 .quick { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; } /* 숨은 옆줄 대신 줄바꿈: 뒤의 단추가 보이게 */
 .quick::-webkit-scrollbar { display: none; }
