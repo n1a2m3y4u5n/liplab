@@ -1,21 +1,21 @@
 .now { display: grid; gap: var(--s-4); margin-bottom: var(--s-8); }
 .promises { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
-.promises li { display: flex; align-items: flex-start; gap: var(--s-2); font-weight: var(--fw-medium); }
-.promises svg { flex: none; margin-top: 4px; color: var(--ink-2); }
+.promises li { display: flex; align-items: flex-start; gap: var(--s-2); font-weight: var(--fw-semibold); }
+.promises svg { flex: none; margin-top: 1px; width: 22px; height: 22px; padding: 4px; border-radius: 50%; background: var(--action-tint); color: var(--action); }
 
 /* beta → launch, on a ruler */
 .timeline {
   list-style: none; margin: 0; padding: 0; display: grid; gap: 0;
-  border-left: 1px solid var(--hairline-strong); margin-left: var(--s-2);
+  border-left: 2px solid var(--action-tint); margin-left: var(--s-2);
 }
 .timeline li { position: relative; display: grid; gap: 2px; align-content: start; padding: 0 0 var(--s-5) var(--s-5); }
 .timeline li::before {
-  content: ''; position: absolute; left: -5px; top: 0.4em; width: 9px; height: 9px; border-radius: 3px;
-  background: var(--paper); box-shadow: inset 0 0 0 2px var(--ink-3);
+  content: ''; position: absolute; left: -7px; top: 0.35em; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--surface); box-shadow: inset 0 0 0 2.5px var(--data-soft);
 }
-.timeline li[data-now]::before { background: var(--action); box-shadow: none; }
+.timeline li[data-now]::before { background: var(--action); box-shadow: 0 0 0 4px var(--action-tint); }
 .when { font-size: var(--fs-xs); color: var(--ink-2); font-weight: var(--fw-semibold); margin-bottom: var(--s-1); }
-.timeline b { font-weight: var(--fw-semibold); }
+.timeline b { font-weight: var(--fw-heavy); letter-spacing: -0.02em; }
 .what { font-size: var(--fs-sm); color: var(--ink-2); }
 .dateNote { margin: var(--s-2) 0 var(--s-10); }
 @media (min-width: 834px) {
@@ -27,22 +27,22 @@
 .cols { margin-bottom: var(--s-10); }
 @media (min-width: 1024px) { .cols { grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.2fr); } }
 
-/* always free: the highlighted list (ink panel) */
+/* always free: the highlighted list (v3: the purple hero card) */
 .free {
   display: grid; gap: var(--s-3); padding: var(--s-6) var(--s-5); border-radius: var(--r-lg); align-content: start;
-  background: var(--inverse); color: var(--on-inverse); box-shadow: 0 0 0 1px var(--inverse-ring);
+  background: var(--brand-hero); color: #ffffff; box-shadow: 0 18px 36px -14px rgb(90 59 232 / 0.55);
 }
-.free h2 { font-size: var(--fs-xl); letter-spacing: -0.02em; }
-.free > p { font-size: var(--fs-sm); color: var(--on-inverse-2); }
+.free h2 { font-size: var(--fs-xl); font-weight: var(--fw-heavy); letter-spacing: -0.04em; }
+.free > p { font-size: var(--fs-sm); color: rgb(255 255 255 / 0.8); }
 .free ul { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: grid; }
 .free li {
   display: flex; gap: var(--s-3); align-items: flex-start; padding: var(--s-3) 0;
-  border-top: 1px solid var(--inverse-line);
+  border-top: 1px solid rgb(255 255 255 / 0.18);
 }
 .free li svg { flex: none; margin-top: 3px; }
 .free li span { display: grid; gap: 1px; line-height: 1.4; }
 .free li b { font-weight: var(--fw-semibold); }
-.free li small { font-size: var(--fs-sm); color: var(--on-inverse-2); }
+.free li small { font-size: var(--fs-sm); color: rgb(255 255 255 / 0.75); }
 
 /* tiers: equal weight, no "recommended" */
 .tiers { display: grid; }
@@ -67,6 +67,6 @@
 .extra b { color: var(--ink); font-weight: var(--fw-semibold); }
 
 .ask { display: grid; }
-:global(:root[data-contrast='high']) .free li { border-top-color: var(--on-inverse); }
+:global(:root[data-contrast='high']) .free li { border-top-color: #ffffff; }
 /* 필요한 것만 보기: the promise and what stays free; the price table and fine print step back */
 :global(:root[data-simple='on']) .timeline, :global(:root[data-simple='on']) .extra, :global(:root[data-simple='on']) .dateNote { display: none; }
