@@ -10,6 +10,10 @@
 @keyframes wait { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 @media (prefers-reduced-motion: reduce) { .mover[data-loading]::after { animation: none; } }
 .mover[data-tap] { cursor: pointer; }
+.made {
+  position: absolute; top: 12px; right: 12px; z-index: 1; padding: 5px 10px; border-radius: 10px; pointer-events: none;
+  background: rgb(255 255 255 / 0.86); color: var(--ink); font-size: 0.875rem; font-weight: var(--fw-bold); letter-spacing: -0.01em; white-space: nowrap;
+}
 .mover[data-tap]:focus-visible { outline: 3px solid var(--action); outline-offset: -3px; }
 .mover :global(svg[data-crop]) { --lw: 2px; width: 74%; }
 .mover[data-size='md'] :global(svg[data-crop]) { --lw: 1.6px; width: 82%; }

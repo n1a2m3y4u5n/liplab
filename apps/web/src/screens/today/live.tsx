@@ -164,7 +164,7 @@ export function LipsLive({ words, id, chips = false, still: stillOnly = false }:
   return (
     <div className={css.lips} data-chips={chips || undefined}>
       <div className={css.lipsFace}>
-        <Mover clock={clock} track={track!} size="fill" label={`‘${word}’를 소리 없이 말하는 입, 눌러서 보기`} onTap={stillOnly ? undefined : () => say(word)} />
+        <Mover clock={clock} track={track!} size="fill" made={chips} label={`‘${word}’를 소리 없이 말하는 입, 눌러서 보기`} onTap={stillOnly ? undefined : () => say(word)} />
         {!chips && <span className={css.lipsWord} aria-hidden>{word}</span>}
         {chips && !playing && <span className={css.lipsHint} aria-hidden>눌러서 입 보기 · 소리 없음</span>}
       </div>
