@@ -17,6 +17,9 @@ export interface LookProfile {
   hair: RegExp;
   /** 피부 색(텍스처)에 곱할 보정. 없으면 두상 파일의 색을 그대로 쓴다 */
   skinTint?: readonly [number, number, number];
+  /** 이 메시 색에 곱할 보정과 거칠기. 없으면 파일 색, 거칠기 0.32 */
+  teethTint?: readonly [number, number, number];
+  teethRoughness?: number;
 }
 
 export const CC_LOOK: LookProfile = {
@@ -39,6 +42,10 @@ export const MH_LOOK: LookProfile = {
   mouthInside: /^MH_Saliva$/,
   eyeWet: /^MH_EyeEdge$/,
   hair: /^MH_Eyelash$/,
+  // 이가 차가운 회색 플라스틱처럼 보였다(페르소나 검토 2026-12-09): 상아색 쪽으로 따뜻하게, 반사는 덜 매끈하게.
+  // 이·잇몸·혀가 한 메시라 잇몸·혀도 조금 따뜻해진다(붉은 쪽이라 티가 거의 안 난다)
+  teethTint: [1.08, 1.03, 0.92],
+  teethRoughness: 0.46,
 };
 
 /** 스킨 셰이더가 받는 값. 화면 쪽에서 실시간으로 바꿀 수 있게 공유한다. */
@@ -165,7 +172,8 @@ export function applyLook(root: THREE.Object3D, p: LookProfile) {
       }
       if (p.teeth.test(src.name)) {
         const m = src as THREE.MeshStandardMaterial;
-        m.roughness = 0.32;
+        m.roughness = p.teethRoughness ?? 0.32;
+        if (p.teethTint) m.color.multiply(new THREE.Color(...p.teethTint));
         mesh.userData.mouthInside = true;
         mesh.userData.teeth = true;
         patchMouthInside(m);

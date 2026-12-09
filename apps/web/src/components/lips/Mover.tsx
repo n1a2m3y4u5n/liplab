@@ -35,8 +35,20 @@ export function Mover({ clock, track, label, onTap, size = 'lg' }: { clock: LipC
       data-tap={onTap ? '' : undefined}
       data-three={three === 'ready' || undefined}
       onClick={onTap}
-      role={three === 'ready' ? 'img' : undefined}
-      aria-label={three === 'ready' ? label : undefined}
+      // 누르면 말하는 얼굴은 단추: 키보드(Enter·Space)로도 재생한다(접근성 검토 2026-12-09)
+      role={onTap ? 'button' : three === 'ready' ? 'img' : undefined}
+      tabIndex={onTap ? 0 : undefined}
+      onKeyDown={
+        onTap
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onTap();
+              }
+            }
+          : undefined
+      }
+      aria-label={onTap || three === 'ready' ? label : undefined}
     >
       {three !== 'ready' && <MouthFront params={initial} handle={handle} crop="icon" label={label} />}
       {Head3DMover && three !== 'off' && (

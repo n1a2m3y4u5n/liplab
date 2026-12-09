@@ -16,11 +16,8 @@ import css from './Welcome.module.css';
 
 const GREETING = '안녕하세요 반가워요';
 const EASE = [0.22, 1, 0.36, 1] as const;
-const MIN = 180;
-const MAX = 9000;
-const pos = (hz: number) => ((Math.log10(hz) - Math.log10(MIN)) / (Math.log10(MAX) - Math.log10(MIN))) * 100;
-const RULER = [250, 500, 1000, 2000, 4000, 8000];
-const BANDS = [['low', 180, 900, '낮은 소리'], ['mid', 900, 3500, '중간 소리'], ['high', 3500, 9000, '높은 소리']] as const;
+/** 막대 색의 뜻(막대 자체는 시간 순서의 소리 모양이라 Hz 눈금은 두지 않는다, 결정 0017) */
+const BANDS = [['low', '낮은 소리'], ['mid', '중간 소리'], ['high', '높은 소리']] as const;
 
 /**
  * What the app actually does, on the first screen: a real greeting, drawn as bars coloured by pitch (v4: no card
@@ -49,19 +46,11 @@ function Specimen() {
         <div className={css.wave}>
           <SpectralWave bars={bars} playback={pb} height={wide ? 240 : tablet ? 190 : 128} label={`‘${GREETING}’의 소리 모양`} />
         </div>
-        <div className={css.ruler} aria-hidden>
-          <div className={css.ticks}>
-            {RULER.map((hz) => (
-              <span key={hz} style={{ left: `${pos(hz)}%` }}><em className="num">{hz >= 1000 ? `${hz / 1000}k` : hz}</em></span>
-            ))}
-            <b>Hz</b>
-          </div>
-          <div className={css.bands}>
-            {BANDS.map(([b, lo, hi, name]) => (
-              <div key={b} data-b={b} style={{ width: `${pos(hi) - pos(lo)}%` }}><i /><span>{name}</span></div>
-            ))}
-          </div>
-        </div>
+        <ul className={css.bands} aria-label="막대 색의 뜻">
+          {BANDS.map(([b, name]) => (
+            <li key={b} data-b={b}><i aria-hidden />{name}</li>
+          ))}
+        </ul>
         <div className={css.stageFoot}>
           <motion.button
             type="button"
@@ -149,9 +138,9 @@ function CardPic() {
 }
 
 const FEATURES = [
-  { pic: <ListenPic />, name: '듣고 고르기', line: '비슷한 소리를 듣고 골라요' },
+  { pic: <ListenPic />, name: '듣기', line: '비슷한 소리를 듣고 골라요' },
   { pic: <LipsPic />, name: '독화', line: '소리 없이 말하는 입을 보고 알아들어요' },
-  { pic: <SpeakPic />, name: '말하고 견줘 보기', line: '내 목소리 높낮이를 겹쳐 보고 참고 점수를 받아요' },
+  { pic: <SpeakPic />, name: '말하기', line: '내 목소리 높낮이를 겹쳐 보고 참고 점수를 받아요' },
   { pic: <CardPic />, name: '대화 카드', line: '상대에게 큰 글자로 바로 보여 줘요' },
 ];
 

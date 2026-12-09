@@ -52,7 +52,7 @@
 
 /* 독화: 실시간 3D 얼굴 */
 .live { margin: 18px 0 0; display: grid; gap: 10px; }
-.liveStage { position: relative; aspect-ratio: 16 / 10; border-radius: 20px; overflow: hidden; background: var(--paper-2); }
+.liveStage { position: relative; aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden; background: var(--paper-2); }
 .liveCap { display: flex; align-items: center; gap: 12px; }
 .liveCap > span { display: grid; font-size: 15px; font-weight: var(--fw-semibold); color: var(--ink-2); line-height: 1.35; }
 .liveCap b { color: var(--ink); font-weight: var(--fw-heavy); }

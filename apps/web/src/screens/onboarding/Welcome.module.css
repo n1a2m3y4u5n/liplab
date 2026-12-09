@@ -38,18 +38,12 @@
 .specimen[data-playing] .stage { box-shadow: inset 0 0 0 2px var(--action); }
 .phrase { font-size: var(--fs-md); font-weight: var(--fw-heavy); letter-spacing: -0.03em; color: var(--ink); }
 .wave { padding: var(--s-2) 0; min-width: 0; }
-.ruler { display: grid; gap: var(--s-2); }
-.ticks { position: relative; height: 22px; border-top: 1px solid var(--hairline-strong); }
-.ticks span { position: absolute; top: 0; width: 1px; height: 5px; background: var(--ink-3); }
-.ticks em { position: absolute; top: 7px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 11px; font-weight: var(--fw-semibold); color: var(--ink-3); white-space: nowrap; }
-.ticks b { position: absolute; right: 0; top: -17px; font-size: 11px; font-weight: var(--fw-semibold); color: var(--ink-3); }
-.bands { display: flex; gap: 3px; }
-.bands > div { display: grid; gap: 6px; min-width: 0; }
-.bands i { display: block; height: 4px; border-radius: 2px; }
+.bands { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.bands li { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--ink-2); white-space: nowrap; }
+.bands i { display: block; width: 10px; height: 10px; border-radius: 3px; }
 .bands [data-b='low'] i { background: var(--coral); }
 .bands [data-b='mid'] i { background: var(--saffron); }
 .bands [data-b='high'] i { background: var(--iris); }
-.bands span { font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--ink-2); white-space: nowrap; }
 .stageFoot { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-3); flex-wrap: wrap; margin-top: var(--s-1); }
 .play {
   display: inline-flex; align-items: center; gap: var(--s-2);
@@ -175,8 +169,7 @@
   .meta { font-size: var(--fs-md); }
   .stage { padding: 26px 30px 26px; border-radius: 36px; gap: var(--s-4); }
   .wave { padding: var(--s-4) 0 var(--s-3); }
-  .ticks em, .ticks b { font-size: 12px; }
-  .bands span { font-size: var(--fs-sm); }
+  .bands li { font-size: var(--fs-sm); }
   .play { min-height: 52px; padding: 0 22px 0 18px; border-radius: 26px; font-size: var(--fs-md); }
   .play:focus-visible { border-radius: 26px; }
   .voice { font-size: var(--fs-sm); }

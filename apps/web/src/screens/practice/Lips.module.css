@@ -56,7 +56,7 @@
 .lookWrap { display: grid; gap: 12px; min-width: 0; }
 .look { display: grid; gap: 16px; min-width: 0; }
 .hero { margin: 0; display: grid; gap: 12px; min-width: 0; }
-.heroPic { position: relative; width: 100%; max-width: 560px; aspect-ratio: 16 / 10; border-radius: var(--r-tile); overflow: hidden; background: var(--paper-2); }
+.heroPic { position: relative; width: 100%; max-width: 560px; aspect-ratio: 4 / 3; border-radius: var(--r-tile); overflow: hidden; background: var(--paper-2); }
 .heroHint {
   position: absolute; left: 12px; bottom: 12px; height: 28px; padding: 0 10px; border-radius: var(--r-pill);
   display: inline-flex; align-items: center; pointer-events: none;
