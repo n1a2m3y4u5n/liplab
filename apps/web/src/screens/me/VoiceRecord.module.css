@@ -42,7 +42,7 @@
 
 /* 안내 오른쪽: 하는 일 + 읽을 문장 예시(보라 회색 면에 흰 말풍선) */
 .side { display: grid; gap: 16px; align-content: start; }
-.sample { display: grid; gap: 12px; padding: 20px; border-radius: 28px; background: #efeef4; }
+.sample { display: grid; gap: 12px; padding: 20px; border-radius: 28px; background: var(--tile-lilac); }
 @media (min-width: 1024px) { .sample { padding: 24px 28px; border-radius: 32px; } }
 .sampleName { font-size: 1.125rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; }
 .sampleName :global(.num) { margin-left: 4px; color: var(--action-ink); }

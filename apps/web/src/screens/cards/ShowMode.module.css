@@ -27,7 +27,7 @@
 /* 무대: 옅은 보라 큰 면 하나, 그림자 없음. 장은 옆으로 끌고, 안쪽 층은 마주 앉은 사람 쪽으로 180° 돈다. */
 .stage {
   position: relative; margin: 0 var(--gutter); overflow: hidden;
-  border-radius: 32px; background: #efeef4; color: var(--ink);
+  border-radius: 32px; background: var(--tile-lilac); color: var(--ink);
 }
 .slide { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; }
 .slide:active { cursor: grabbing; }
@@ -57,7 +57,7 @@
 }
 .nav {
   width: var(--touch-primary); height: var(--touch-primary); display: grid; place-items: center;
-  border: 0; border-radius: 18px; background: #efeef4; color: var(--ink);
+  border: 0; border-radius: 18px; background: var(--tile-lilac); color: var(--ink);
   transition: transform var(--dur-press) var(--ease-out), background var(--dur-quick) var(--ease-out);
 }
 .nav:active:not(:disabled) { transform: scale(0.95); }

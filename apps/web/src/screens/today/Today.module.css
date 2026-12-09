@@ -38,7 +38,7 @@
   background: var(--paper-2);
 }
 .stage[data-track='listen'] { background: var(--tile-sky); }
-.stage[data-track='lips'] { background: #efeef4; }
+.stage[data-track='lips'] { background: var(--tile-lilac); }
 .stage[data-track='speak'] { background: var(--tile-mint); }
 .stage[data-track='talk'] { background: var(--tile-peach); }
 .stageHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 18px 0; min-width: 0; }
@@ -135,7 +135,7 @@
   .mini[data-track='listen'] .miniLive { background: var(--tile-sky); }
   .mini[data-track='speak'] .miniLive { background: var(--tile-mint); }
   .mini[data-track='talk'] .miniLive { background: var(--tile-peach); }
-  .mini[data-track='lips'] .miniLive { background: #efeef4; }
+  .mini[data-track='lips'] .miniLive { background: var(--tile-lilac); }
   .miniLive { min-height: 0; overflow: hidden; margin: 2.5px 2.5px 0; border-radius: 20px 20px 0 0; }
   .miniText { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 8px 16px; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
   .miniCount { font-size: 1rem; font-weight: var(--fw-semibold); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }

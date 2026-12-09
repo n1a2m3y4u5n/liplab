@@ -32,7 +32,7 @@
   transition: color var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
 }
 .word { font-size: 0.9375rem; font-weight: var(--fw-bold); line-height: 1.15; letter-spacing: -0.01em; white-space: nowrap; }
-/* 켠 '고정'은 보라 글자. 회색 판(#efeef4) 위에서도 4.5:1 넘게 --action-ink(5.6:1, 접근성 3차 채점: --action은 4.45:1) */
+/* 켠 '고정'은 보라 글자. 라일락 판(--tile-lilac) 위에서도 4.5:1 넘게 --action-ink(5.6:1, 접근성 3차 채점: --action은 4.45:1) */
 .icon[aria-pressed='true'] { color: var(--action-ink); }
 .icon:disabled { opacity: 0.3; cursor: default; }
 @media (hover: hover) { .icon:hover:not(:disabled) { color: var(--ink); background: color-mix(in oklab, var(--ink) 6%, transparent); } }

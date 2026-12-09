@@ -60,7 +60,7 @@
 /* ── 묶음 ──────────────────────────────────────────────── */
 .board { display: grid; gap: 36px; min-width: 0; }
 .section, .pinned { display: grid; gap: 6px; align-content: start; min-width: 0; scroll-margin-top: 64px; }
-.pinned { margin-bottom: 36px; padding: 20px 20px 6px; border-radius: 28px; background: #efeef4; }
+.pinned { margin-bottom: 36px; padding: 20px 20px 6px; border-radius: 28px; background: var(--tile-lilac); }
 .sectionHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 6px; }
 .sectionHead h2 { font-size: 1.375rem; font-weight: var(--fw-heavy); line-height: 1.3; letter-spacing: -0.035em; }
 .pinned .sectionHead h2 { font-size: 1.25rem; }

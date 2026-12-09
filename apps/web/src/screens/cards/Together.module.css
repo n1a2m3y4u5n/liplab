@@ -92,7 +92,7 @@
 .renewRow p { font-size: 1.0625rem; font-weight: var(--fw-bold); letter-spacing: -0.02em; }
 
 /* ── 받는 사람이 보는 화면: 옅은 보라 면 안에 흰 화면 ─────────── */
-.preview { display: grid; gap: 14px; padding: 20px; border-radius: 32px; background: #efeef4; }
+.preview { display: grid; gap: 14px; padding: 20px; border-radius: 32px; background: var(--tile-lilac); }
 .screen { display: grid; gap: 6px; align-content: start; padding: 22px 20px 12px; border-radius: 24px; background: var(--surface); }
 .from { font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--action-ink); }
 .screenTitle { font-size: 1.625rem; font-weight: var(--fw-heavy); line-height: 1.2; letter-spacing: -0.04em; word-break: keep-all; }

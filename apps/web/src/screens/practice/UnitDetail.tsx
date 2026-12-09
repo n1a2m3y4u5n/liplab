@@ -285,7 +285,7 @@ export function UnitDetail() {
             <UnitLead
               stage={stage}
               kicker="준비 중"
-              title="이 단원은 소리 자료를 만드는 중이에요"
+              title="이 수업은 소리 자료를 만드는 중이에요"
               lead={`짝 ${xs.length}개의 녹음을 준비하고 있어요. 그동안 연습 길이 비슷한 소리를 먼저 들려줘요.`}
               note={<Link to="/practice?track=listen">듣기 단계 보기</Link>}
             />

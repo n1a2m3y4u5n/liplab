@@ -2,7 +2,7 @@
    크기는 rem: 글자 크기 설정을 따라 커진다. */
 .preview {
   margin: 0; display: grid; gap: 16px; align-content: start; padding: 20px;
-  border-radius: 28px; background: #efeef4;
+  border-radius: 28px; background: var(--tile-lilac);
 }
 @media (min-width: 1024px) {
   /* PC: 판이 왼쪽 칸 높이만큼 늘어나므로 남는 높이는 재생 무대가 가운데에서 받고, 보기 칸은 바닥에 둔다(빈 띠 없음) */

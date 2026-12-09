@@ -3,7 +3,7 @@
 .grid { display: grid; gap: 24px; align-items: start; }
 
 .stageCol { display: grid; gap: 14px; min-width: 0; }
-.stage { display: grid; gap: 10px; padding: 12px; border-radius: 32px; background: #efeef4; }
+.stage { display: grid; gap: 10px; padding: 12px; border-radius: 32px; background: var(--tile-lilac); }
 .stage[data-two] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .face { margin: 0; display: grid; gap: 10px; min-width: 0; }
 .mover { position: relative; aspect-ratio: 4 / 3; border-radius: 22px; overflow: hidden; background: var(--paper-2); }
@@ -84,7 +84,7 @@
 .chips { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
   display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 16px; border-radius: 16px; cursor: pointer;
-  border: 0; background: #efeef4; color: var(--ink); font: inherit; font-size: 1.0625rem; font-weight: var(--fw-bold); word-break: keep-all; text-align: left;
+  border: 0; background: var(--tile-lilac); color: var(--ink); font: inherit; font-size: 1.0625rem; font-weight: var(--fw-bold); word-break: keep-all; text-align: left;
   transition: background var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
 .chip i { font-style: normal; color: var(--action-ink); font-weight: var(--fw-heavy); }

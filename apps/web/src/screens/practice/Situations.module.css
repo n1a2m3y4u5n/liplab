@@ -219,7 +219,7 @@
 @media (hover: hover) { .dot:not([aria-current='step']):hover { border-color: var(--ink-4); } }
 
 .scn { display: grid; gap: 16px; }
-.ear { display: grid; gap: 10px; padding: 20px 22px; border-radius: 24px; background: #efeef4; }
+.ear { display: grid; gap: 10px; padding: 20px 22px; border-radius: 24px; background: var(--tile-lilac); }
 .place { font-size: 1.0625rem; font-weight: var(--fw-heavy); color: var(--ink); }
 .heardLine { font-size: 1.625rem; font-weight: var(--fw-heavy); line-height: 1.5; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3em; letter-spacing: -0.03em; word-break: keep-all; }
 /* 못 들은 곳: 밑줄 + 물음표(켜고 끄는 스위치처럼 보이던 알약 대신) */

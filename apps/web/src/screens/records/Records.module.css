@@ -65,7 +65,7 @@
 @media (max-width: 599px) { .jamo { flex-basis: 100%; } }
 .tag {
   align-self: center; display: inline-flex; align-items: center; height: 26px; padding: 0 9px; border-radius: var(--r-pill);
-  background: #efeef4; color: var(--ink); font-size: 0.9375rem; font-weight: var(--fw-bold); white-space: nowrap;
+  background: var(--tile-lilac); color: var(--ink); font-size: 0.9375rem; font-weight: var(--fw-bold); white-space: nowrap;
 }
 .sesMin { font-weight: var(--fw-medium); color: var(--ink-2); white-space: nowrap; text-align: right; }
 .sesPct { font-size: 1.0625rem; font-weight: var(--fw-heavy); text-align: right; white-space: nowrap; }

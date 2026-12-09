@@ -15,7 +15,7 @@
 
 /* ── 보여 줄 말: 옅은 보라 면, 큰 글 ─────────────────────── */
 .say {
-  display: grid; gap: 8px; padding: 18px 20px 20px; border-radius: 32px; background: #efeef4;
+  display: grid; gap: 8px; padding: 18px 20px 20px; border-radius: 32px; background: var(--tile-lilac);
   transition: box-shadow var(--dur-quick) var(--ease-out);
 }
 .say:focus-within { box-shadow: 0 0 0 3px var(--action); }

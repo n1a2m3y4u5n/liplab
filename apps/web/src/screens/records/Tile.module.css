@@ -8,7 +8,7 @@
 .tile[data-tone='sky'] { background: var(--tile-sky); }
 .tile[data-tone='peach'] { background: var(--tile-peach); }
 .tile[data-tone='mint'] { background: var(--tile-mint); }
-.tile[data-tone='lilac'] { background: #efeef4; }
+.tile[data-tone='lilac'] { background: var(--tile-lilac); }
 .tile[data-tone='lemon'] { background: var(--tile-lemon); }
 @media (hover: hover) { .tile:hover { box-shadow: inset 0 0 0 2px rgb(27 24 51 / 0.1); } }
 .tile:active { transform: scale(0.985); }

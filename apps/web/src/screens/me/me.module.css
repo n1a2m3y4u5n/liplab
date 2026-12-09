@@ -44,7 +44,7 @@
 .tile[data-tone='sky'] { background: var(--tile-sky); --line: color-mix(in oklab, var(--tile-sky-ink) 16%, transparent); }
 .tile[data-tone='mint'] { background: var(--tile-mint); --line: color-mix(in oklab, var(--tile-mint-ink) 16%, transparent); }
 .tile[data-tone='peach'] { background: var(--tile-peach); --line: color-mix(in oklab, var(--tile-peach-ink) 14%, transparent); }
-.tile[data-tone='lilac'] { background: #efeef4; }
+.tile[data-tone='lilac'] { background: var(--tile-lilac); }
 @media (min-width: 1024px) { .tile { padding: 24px; border-radius: 32px; } }
 .tileName { font-size: 1.125rem; font-weight: var(--fw-heavy); line-height: 1.35; letter-spacing: -0.03em; color: var(--ink); word-break: keep-all; }
 .big {

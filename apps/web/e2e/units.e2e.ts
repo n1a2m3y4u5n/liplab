@@ -100,7 +100,7 @@ for (const [id, title] of WAITING) {
     await expect(page.getByText('녹음이 준비되면 열려요.')).toBeVisible();
     await expect(page.getByRole('button', { name: '시작하기' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: '연습 설정' })).toHaveCount(0);
-    await page.getByRole('link', { name: '단원으로 돌아가기' }).last().click();
+    await page.getByRole('link', { name: '수업으로 돌아가기' }).last().click();
     await expect(page).toHaveURL(new RegExp(`/practice/listen/${id}$`));
   });
 }

@@ -44,7 +44,7 @@
 /* 지도 무대는 칸 수만큼(휴대폰에서 칸이 눌리지 않게) */
 .stage[data-map] { height: auto; }
 .stage[data-track='listen'] { background: var(--tile-sky); }
-.stage[data-track='lips'] { background: #efeef4; }
+.stage[data-track='lips'] { background: var(--tile-lilac); }
 .stage[data-track='speak'] { background: var(--tile-mint); }
 .stage[data-track='talk'] { background: var(--tile-peach); }
 /* 글자 200%: 진도가 다음 줄로 내려간다(접근성 2번) */
@@ -199,7 +199,7 @@ a.item:active { background: var(--paper-3); }
   transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
 }
 .tile[data-wide] { grid-column: 1 / -1; min-height: 0; }
-.tile[data-tone='lilac'] { background: #efeef4; }
+.tile[data-tone='lilac'] { background: var(--tile-lilac); }
 .tile[data-tone='peach'] { background: var(--tile-peach); }
 .tile[data-tone='sky'] { background: var(--tile-sky); }
 a.tile:active { transform: scale(0.98); }
@@ -246,7 +246,7 @@ a.tile:active { transform: scale(0.98); }
 /* 마주 보고 글로 타일: 위 반은 상대 쪽(뒤집힘) */
 .across { display: grid; grid-template-rows: 1fr 1fr; gap: 4px; min-height: 92px; padding: 6px; border-radius: 18px; background: var(--surface); }
 .across span { display: grid; align-items: center; padding: 6px 12px; border-radius: 13px; font-size: 1rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; line-height: 1.25; }
-.across [data-them] { transform: rotate(180deg); background: #efeef4; }
+.across [data-them] { transform: rotate(180deg); background: var(--tile-lilac); }
 .across [data-me] { background: var(--paper-2); }
 .quote { font-size: 1.5rem; font-weight: var(--fw-heavy); line-height: 1.3; letter-spacing: -0.04em; word-break: keep-all; }
 .sayPicks { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }

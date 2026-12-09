@@ -349,7 +349,7 @@ function Lesson({ l, progress }: { l: LipLesson; progress: Record<LessonId, Less
                 ))}
               </span>
               <span className={css.tileName}>
-                모양 하나씩 보기<span className="visually-hidden">, 나란히 비교 {content.pairs.length}쌍</span>
+                멈춰서 입모양 견주기<span className="visually-hidden">, 나란히 비교 {content.pairs.length}쌍</span>
                 <CaretRight size={20} weight="bold" aria-hidden />
               </span>
             </Link>
@@ -547,7 +547,7 @@ export function LipShapes() {
   return (
     <div className={sub.page}>
       <div className={css.inner}>
-        <SubHead back={{ to: `/practice/lips/${l.id}`, label: l.title }} title="모양 하나씩 보기" />
+        <SubHead back={{ to: `/practice/lips/${l.id}`, label: l.title }} title="멈춰서 입모양 견주기" />
         <div className={css.blocks}>
           <motion.div {...enter(1, calm)}><Stills l={l} /></motion.div>
           <motion.div {...enter(2, calm)}><Compare l={l} /></motion.div>

@@ -100,7 +100,7 @@
 
 /* ── 기기 / 인공와우 켠 때 ──────────────────────────── */
 .ciDate {
-  margin: 0; padding: 18px 20px 20px; border: 0; border-radius: 24px; background: #efeef4;
+  margin: 0; padding: 18px 20px 20px; border: 0; border-radius: 24px; background: var(--tile-lilac);
   display: grid; gap: 12px;
 }
 .ciDate legend { float: left; width: 100%; padding: 0; font-size: 1.125rem; font-weight: var(--fw-heavy); letter-spacing: -0.02em; }
@@ -123,7 +123,7 @@
 
 /* ── 건강정보 동의: 문서는 옅은 보라 면, 줄마다 이름과 내용을 같은 크기로 ── */
 .consent { display: grid; gap: 16px; }
-.consentDoc { border-radius: 28px; background: #efeef4; padding: 20px 22px 8px; }
+.consentDoc { border-radius: 28px; background: var(--tile-lilac); padding: 20px 22px 8px; }
 .consentDoc h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 1.1875rem; font-weight: var(--fw-heavy); letter-spacing: -0.025em; padding-bottom: 12px; }
 .consentDoc h2 span { color: var(--ink-2); font-weight: var(--fw-semibold); }
 .consentDoc dl { margin: 0; }
@@ -158,7 +158,7 @@
 .preview { display: grid; gap: 10px; }
 .preview h2 { font-size: 1.25rem; font-weight: var(--fw-heavy); letter-spacing: -0.035em; }
 .preview p { font-size: 1.0625rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink); margin-bottom: 4px; word-break: keep-all; }
-.agPreview .preview, .aside .preview { padding: 22px; border-radius: 28px; background: #efeef4; }
+.agPreview .preview, .aside .preview { padding: 22px; border-radius: 28px; background: var(--tile-lilac); }
 
 /* ── 누가 / 보호자와 함께 ──────────────────────────── */
 .guardian { display: grid; gap: 10px; padding: 20px 22px; border-radius: 24px; background: var(--tile-mint); }
@@ -196,7 +196,7 @@
 }
 
 /* ── PC 오른쪽: 지금까지 고른 답(옅은 보라 면 하나, 그림자 없음) ── */
-.sheet { border-radius: 28px; background: #efeef4; padding: 22px 24px 20px; display: grid; gap: 12px; }
+.sheet { border-radius: 28px; background: var(--tile-lilac); padding: 22px 24px 20px; display: grid; gap: 12px; }
 .sheetHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .sheetHead h2 { font-size: 1.25rem; font-weight: var(--fw-heavy); letter-spacing: -0.035em; }
 .sheetHead > span { font-size: 1.0625rem; font-weight: var(--fw-heavy); color: var(--ink-2); white-space: nowrap; }

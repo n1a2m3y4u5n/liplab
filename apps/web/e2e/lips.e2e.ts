@@ -74,8 +74,8 @@ test('lips: watch a lesson, practise lips-only to the end, the log is saved and 
   await expect(viewer.getByRole('radio', { name: '천천히' })).toHaveAttribute('aria-checked', 'true');
 
   // the still shapes and the side-by-side comparison moved to their own screen, one link away
-  await page.getByRole('link', { name: /모양 하나씩 보기/ }).click();
-  await expect(page.getByRole('heading', { level: 1, name: '모양 하나씩 보기' })).toBeVisible();
+  await page.getByRole('link', { name: /멈춰서 입모양 견주기/ }).first().click();
+  await expect(page.getByRole('heading', { level: 1, name: '멈춰서 입모양 견주기' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: '한 모양씩' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: '나란히 비교' })).toBeVisible();
   await expect(page.locator('img[src*="lips/"]')).toHaveCount(0);

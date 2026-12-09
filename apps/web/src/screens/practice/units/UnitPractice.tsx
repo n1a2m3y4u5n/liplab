@@ -50,7 +50,7 @@ const RULES: Record<UnitId, string[]> = {
     '답한 뒤에는 들려준 말을 글로 보여 주고, 핵심어만 다시 들을 수 있어요.',
   ],
   L6: [
-    '구와 문장 단원의 말을 소음 속, 전화, 안내 방송으로 바꿔서 들려줘요. 말은 같고 소리만 달라져요.',
+    '구와 문장 수업의 말을 소음 속, 전화, 안내 방송으로 바꿔서 들려줘요. 말은 같고 소리만 달라져요.',
     '소음은 말소리가 10 dB 큰 데서 시작해요. 두 번 연달아 맞히면 소음이 커지고, 틀리면 작아져요.',
     '전화와 방송 효과는 기기에서 입혀요. 답한 뒤에 효과 없이도 들어 볼 수 있어요.',
   ],
@@ -77,7 +77,7 @@ export function UnitPractice() {
     return (
       <div className={css.page}>
         <main className={css.intro}>
-          <h1 className={css.h1}>없는 단원이에요</h1>
+          <h1 className={css.h1}>없는 수업이에요</h1>
           <ButtonLink to="/practice?track=listen" variant="secondary">학습으로</ButtonLink>
         </main>
       </div>
@@ -199,7 +199,7 @@ function Practice({ unit }: { unit: UnitId }) {
   const back = `/practice/listen/${unit}`;
   const running = phase === 'item' && hasDeck;
   const close = (
-    <Link to={back} className={css.close} aria-label={running ? '연습 그만하기 (지금까지 한 건 저장돼요)' : '단원으로 돌아가기'} onClick={() => running && save()}>
+    <Link to={back} className={css.close} aria-label={running ? '연습 그만하기 (지금까지 한 건 저장돼요)' : '수업으로 돌아가기'} onClick={() => running && save()}>
       <X size={24} weight="bold" />
     </Link>
   );
@@ -231,7 +231,7 @@ function Practice({ unit }: { unit: UnitId }) {
                 {stepName(openStep)} 연습 시작
               </ButtonLink>
             )}
-            <ButtonLink to={back} variant="secondary" size="lg">단원으로 돌아가기</ButtonLink>
+            <ButtonLink to={back} variant="secondary" size="lg">수업으로 돌아가기</ButtonLink>
           </div>
         </motion.main>
       </div>

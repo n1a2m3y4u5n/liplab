@@ -11,7 +11,7 @@
 .reason[data-tone='peach'] { background: var(--tile-peach); --tone-ink: var(--tile-peach-ink); }
 .reason[data-tone='sky'] { background: var(--tile-sky); --tone-ink: var(--tile-sky-ink); }
 .reason[data-tone='mint'] { background: var(--tile-mint); --tone-ink: var(--tile-mint-ink); }
-.reason[data-tone='lilac'] { background: #efeef4; --tone-ink: var(--action-ink); }
+.reason[data-tone='lilac'] { background: var(--tile-lilac); --tone-ink: var(--action-ink); }
 /* 이름표: 타일 위 한 줄(1rem heavy, 면 색의 진한 글자) */
 .reasonName { font-size: 1rem; font-weight: var(--fw-heavy); line-height: 1.3; letter-spacing: -0.02em; color: var(--tone-ink, var(--ink)); }
 /* 결정 한 줄: 17px heavy ink */
@@ -57,7 +57,7 @@
 .reviewFig { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 0 14px; min-width: 0; }
 .reviewFig .figBig { place-self: auto; }
 .pairChips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
-.pairChips span { padding: 4px 10px; border-radius: 10px; background: #efeef4; font-size: 1rem; font-weight: var(--fw-heavy); color: var(--ink); white-space: nowrap; }
+.pairChips span { padding: 4px 10px; border-radius: 10px; background: var(--tile-lilac); font-size: 1rem; font-weight: var(--fw-heavy); color: var(--ink); white-space: nowrap; }
 
 /* 고지 한 줄: 청력검사가 아니에요 */
 .whyNote { display: flex; align-items: flex-start; gap: 8px; font-size: 1rem; font-weight: var(--fw-semibold); line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
@@ -98,7 +98,7 @@
   transition: box-shadow var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
 .tool > :not(.toolName) { order: -1; }
-.tool[data-tone='lilac'] { background: #efeef4; }
+.tool[data-tone='lilac'] { background: var(--tile-lilac); }
 .tool[data-tone='sky'] { background: var(--tile-sky); }
 .tool[data-tone='peach'] { background: var(--tile-peach); }
 @media (hover: hover) { .tool:hover { box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ink) 12%, transparent); } }

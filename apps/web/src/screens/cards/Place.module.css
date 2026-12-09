@@ -21,7 +21,7 @@
 .tileHead { font-size: 1.125rem; font-weight: var(--fw-heavy); line-height: 1.35; letter-spacing: -0.03em; color: var(--ink); }
 
 /* ── 보여 줄 말: 옅은 보라 큰 면, 그 말을 아주 크게 ───────── */
-.ask { display: grid; gap: 16px; padding: 22px 20px 20px; border-radius: 32px; background: #efeef4; }
+.ask { display: grid; gap: 16px; padding: 22px 20px 20px; border-radius: 32px; background: var(--tile-lilac); }
 .askText {
   font-size: 1.75rem; font-weight: var(--fw-heavy); line-height: 1.3; letter-spacing: -0.04em; color: var(--ink);
   word-break: keep-all; text-wrap: pretty;

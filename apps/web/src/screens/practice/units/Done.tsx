@@ -115,7 +115,7 @@ const STEP_TEXT = (unit: UnitId, s: NextUnitStep, here: StepId): { title: string
     case 'next':
       return { title: `다음 단계: ${stepName(def(s.step))}`, desc: `${stepName(def(here))}${josa(stepName(def(here)), '은', '는')} 익숙해졌어요. ${def(s.step).lead}`, to: to(s.step), cta: '다음 단계 연습' };
     case 'review':
-      return { title: '가끔 섞어서 다시', desc: '이 단원의 단계가 모두 익숙해졌어요. 며칠 뒤에 다시 들으면 더 오래 남아요.', to: to(s.step), cta: '한 번 더 연습' };
+      return { title: '가끔 섞어서 다시', desc: '이 수업의 연습이 모두 익숙해졌어요. 며칠 뒤에 다시 들으면 더 오래 남아요.', to: to(s.step), cta: '한 번 더 연습' };
     default:
       return { title: '다른 날 한 번 더', desc: '‘익숙해요’는 다른 날에도 처음 듣고 맞힐 때 붙어요. 하루 쉬고 다시 들으면 더 오래 남아요.', to: to(here), cta: '지금 한 번 더' };
   }
@@ -138,7 +138,7 @@ export function Done({ unit, step, log, results, close, topic, mode, snr }: {
         <header className={css.top}>{close}</header>
         <main className={css.done}>
           <h1 className={css.h1}>기록할 답이 없어요</h1>
-          <ButtonLink to={`/practice/listen/${unit}`} variant="secondary">단원으로 돌아가기</ButtonLink>
+          <ButtonLink to={`/practice/listen/${unit}`} variant="secondary">수업으로 돌아가기</ButtonLink>
         </main>
       </div>
     );
@@ -252,7 +252,7 @@ export function Done({ unit, step, log, results, close, topic, mode, snr }: {
               <p>{next.desc}</p>
               <div className={css.nextActions}>
                 <Link to={next.to} className={css.nextGo} viewTransition>{next.cta}<ArrowRight size={20} weight="bold" aria-hidden /></Link>
-                <Link to={`/practice/listen/${unit}`} className={css.lineBtn} viewTransition>단원으로 돌아가기</Link>
+                <Link to={`/practice/listen/${unit}`} className={css.lineBtn} viewTransition>수업으로 돌아가기</Link>
               </div>
             </section>
           </motion.div>

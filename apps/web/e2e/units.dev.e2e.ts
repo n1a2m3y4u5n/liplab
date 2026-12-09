@@ -112,7 +112,7 @@ test('L4 낱말: the unit page, a full practice with a miss and its retest, the 
   expect(asked.length).toBeGreaterThan(0);
 
   // the unit page reads the log: step 1 is now being practised; the listening path is untouched
-  await page.getByRole('main').getByRole('link', { name: '단원으로 돌아가기' }).click();
+  await page.getByRole('main').getByRole('link', { name: '수업으로 돌아가기' }).click();
   await expect(page.locator('li[data-s="practising"]').getByRole('heading', { name: '1음절' })).toBeVisible();
 });
 
