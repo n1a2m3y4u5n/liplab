@@ -177,7 +177,7 @@ export class HeadScene {
     return {
       front: { pos: at(face, fwd, 9 * iod, 0.15 * iod), target: face, height: 3.5 * iod, width: 3.0 * iod },
       side: { pos: at(mouth.clone().addScaledVector(fwd, -0.4 * iod), sideDir, 8 * iod, 0.1 * iod), target: mouth.clone().addScaledVector(fwd, -0.4 * iod), height: 2.6 * iod, width: 2.6 * iod },
-      mouth: { pos: at(mouth, fwd, 6 * iod, 0.05 * iod), target: mouth, height: 1.45 * iod, width: 1.6 * iod, maxWidth: 2.05 * iod },
+      mouth: { pos: at(mouth, fwd, 6 * iod, 0.05 * iod), target: mouth, height: 1.45 * iod, width: 1.6 * iod, maxWidth: 1.85 * iod },
       // three-quarter view from slightly below: tip-to-ridge contact reads through the clear upper teeth
       tongue: {
         pos: at(oral, fwd.clone().multiplyScalar(Math.cos(0.96)).addScaledVector(side, Math.sin(0.96)).add(new THREE.Vector3(0, -0.12, 0)).normalize(), 6 * iod),

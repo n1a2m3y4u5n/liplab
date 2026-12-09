@@ -1,0 +1,93 @@
+/* 살아 있는 미리보기: 칸을 가득 채우고, 안의 재료만 크게. 글은 최소, 남는 글은 15px 이상 진한 회색 */
+
+/* 듣기: 음절 칸마다 그 소리의 모양(높은 소리 보라, 낮은 소리 주황), 첫소리 구간 표시 */
+.listen { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; height: 100%; padding: 16px; min-height: 0; }
+.sylls { display: flex; justify-content: center; align-items: stretch; gap: 10px; min-height: 0; }
+.syl {
+  position: relative; flex: 1 1 0; max-width: 168px; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: center; gap: 6px;
+  padding: 14px 10px 14px; border: 0; border-radius: 22px; cursor: pointer;
+  background: var(--surface); color: var(--ink); box-shadow: var(--shadow-card); font: inherit;
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.sylText { font-size: 2.5rem; font-weight: var(--fw-heavy); letter-spacing: -0.02em; line-height: 1; }
+.sylIcon { position: absolute; top: 10px; right: 10px; color: var(--action); }
+button.syl:active { transform: scale(0.96); }
+.syl[data-on] { box-shadow: 0 0 0 3px var(--action), var(--shadow-card); }
+.syl:disabled { opacity: 0.4; cursor: default; }
+.sylWave { position: relative; display: grid; align-items: center; min-height: 0; padding-bottom: 20px; overflow: hidden; }
+.sylWait { display: block; height: 4px; margin: 0 12px; border-radius: 2px; background: var(--paper-3); }
+/* 첫소리 구간: 모양 아래 꺾쇠와 이름 */
+.onset {
+  position: absolute; left: 0; bottom: 18px; height: 14px; border: 2px solid var(--action); border-top: 0; border-radius: 0 0 6px 6px;
+}
+.onset::after {
+  content: '첫소리'; position: absolute; top: 100%; left: 50%; transform: translate(-50%, 2px); white-space: nowrap;
+  font-size: 0.75rem; font-weight: var(--fw-heavy); color: var(--action-ink);
+}
+.sylWave:has(.onset) { padding-bottom: 34px; }
+.listenFoot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 4px; font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); }
+.legend { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; }
+.legend i + * { margin-right: 6px; }
+.legend i[data-b='high'] { background: var(--iris); }
+.legend i[data-b='mid'] { background: var(--saffron); margin-left: 6px; }
+.legend i[data-b='low'] { background: var(--coral); margin-left: 6px; }
+.listen[data-size='lg'] { padding: 20px 24px; }
+.listen[data-size='lg'] .syl { max-width: 240px; border-radius: 28px; padding: 22px 16px 20px; }
+.listen[data-size='lg'] .sylText { font-size: 3.5rem; }
+/* 작은 미리보기: 모양 띠 아래 글자, 누를 것 없음 */
+.listen[data-size='sm'] { grid-template-rows: minmax(0, 1fr); padding: 12px; }
+.listen[data-size='sm'] .syl { cursor: default; padding: 8px 6px 10px; border-radius: 16px; gap: 2px; }
+.listen[data-size='sm'] .sylText { font-size: 1.5rem; }
+.listen[data-size='sm'] .sylWave { padding-bottom: 0; }
+
+/* 독화: 얼굴 칸은 입 중심 비율(너무 세로로 길면 눈이 잘리고, 너무 넓으면 턱 바깥이 보인다), 칩이 있으면 아래에 */
+.lips { position: relative; height: 100%; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); }
+.lips[data-chips] { grid-template-rows: minmax(0, 1fr) auto; gap: 12px; padding: 0 0 16px; container-type: size; }
+.lipsFace { position: relative; min-height: 0; display: grid; }
+.lips[data-chips] .lipsFace { align-self: center; justify-self: center; width: min(calc(100cqw - 24px), calc((100cqh - 76px) * 4 / 3)); aspect-ratio: 4 / 3; border-radius: 22px; overflow: hidden; }
+.lipsFace > :first-child { min-height: 0; }
+.lipsWord, .lipsHint {
+  position: absolute; left: 12px; bottom: 12px; height: 34px; padding: 0 14px; border-radius: var(--r-pill);
+  display: inline-flex; align-items: center; pointer-events: none;
+  background: rgb(255 255 255 / 0.92); color: var(--ink); font-size: 1.0625rem; font-weight: var(--fw-heavy);
+}
+.lipsHint { font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--ink-2); }
+.lipsChips { display: flex; justify-content: center; gap: 6px; padding: 0 12px; }
+.lipsChip {
+  flex: 0 1 auto; height: 48px; min-width: 52px; padding: 0 14px; border: 0; border-radius: 16px; cursor: pointer; white-space: nowrap;
+  background: var(--surface); color: var(--ink); box-shadow: var(--shadow-card); font: inherit; font-size: 1.25rem; font-weight: var(--fw-heavy);
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
+}
+.lipsChip:active { transform: scale(0.96); }
+.lipsChip[aria-pressed='true'] { box-shadow: 0 0 0 2.5px var(--action), var(--shadow-card); color: var(--action-ink); }
+
+/* 말하기: 본보기 그림. 누르면 선이 다시 그려진다 */
+.speak {
+  position: relative; width: 100%; height: 100%; display: grid; align-items: center; padding: 44px 16px 40px; border: 0; background: none;
+  font: inherit; color: inherit; text-align: left; cursor: pointer;
+}
+.speak[data-size='sm'] { padding: 34px 12px 12px; cursor: default; }
+.speak:focus-visible { outline: 3px solid var(--action); outline-offset: -4px; border-radius: inherit; }
+.speak svg { width: 100%; height: 100%; max-height: 180px; }
+.band { fill: rgb(255 255 255 / 0.75); stroke: color-mix(in oklab, var(--action) 35%, transparent); stroke-width: 1.5; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; }
+.voice { fill: none; stroke: var(--action); stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.voice[data-draw] { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.6s var(--ease-out) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.dot { fill: var(--action); }
+.speakTag {
+  position: absolute; right: 14px; top: 12px; height: 28px; padding: 0 12px; border-radius: var(--r-pill);
+  display: inline-flex; align-items: center; background: var(--surface); color: var(--action-ink);
+  font-size: 0.875rem; font-weight: var(--fw-bold);
+}
+.speakNote { position: absolute; left: 16px; bottom: 12px; font-size: 0.9375rem; font-weight: var(--fw-semibold); color: var(--ink-2); }
+
+/* 상황 대화 */
+.talk { margin: 0; height: 100%; display: grid; align-content: center; gap: 10px; padding: 22px; }
+.talk figcaption { font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--ink-2); }
+.talk p { font-size: 1.625rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; line-height: 1.3; color: var(--ink); word-break: keep-all; }
+.talk u { text-decoration: none; box-shadow: inset 0 -0.22em 0 color-mix(in oklab, var(--action) 30%, transparent); }
+.talk[data-size='lg'] p { font-size: 2.125rem; }
+.talk[data-size='sm'] { padding: 14px 16px; gap: 4px; }
+.talk[data-size='sm'] p { font-size: 1.25rem; }
