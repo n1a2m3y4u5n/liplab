@@ -195,7 +195,7 @@ export function Together() {
                     <li>검색에 안 나와요</li>
                   </ul>
                 </div>
-                <CopyField value={url} label="함께 카드 링크" display={{ dim: `${window.location.host}/t/`, strong: t.token }} />
+                <CopyField value={url} label="함께 카드 링크" display={{ dim: '함께 카드 /t/', strong: t.token }} />{/* 주소 앞부분(호스트)은 보이지 않는다: 개발·데모 주소가 화면마다 찍혔다(디자이너 3차 채점 8번). 복사는 전체 주소 */}
               </div>
             </div>
             <div className={css.shareActions}>

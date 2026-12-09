@@ -73,7 +73,7 @@ export function Family() {
             {latest && (
               <div className={css.latest}>
                 <p className={m.note}><b>{latest.who}</b>에게 보낼 링크예요</p>
-                <CopyField value={`${window.location.origin}/v/${latest.token}?who=${encodeURIComponent(latest.who)}`} label={`${latest.who}에게 보낼 링크`} display={{ dim: `${window.location.host}/v/`, strong: latest.token }} />
+                <CopyField value={`${window.location.origin}/v/${latest.token}?who=${encodeURIComponent(latest.who)}`} label={`${latest.who}에게 보낼 링크`} display={{ dim: '가족 목소리 /v/', strong: latest.token }} />
                 <Link to={`/v/${latest.token}?who=${encodeURIComponent(latest.who)}`} className={m.linkBtn}>가족이 보는 화면 미리 보기 <ArrowRight size={18} weight="bold" aria-hidden /></Link>
               </div>
             )}
