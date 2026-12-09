@@ -1,21 +1,21 @@
-/* LIPLAB design tokens v2 — 토스·Apple 계보 (decision 0012, docs/01-strategy/09-design-language.md)
+/* LIPLAB design tokens v3 — the approved comp (decision 0013, _tools/design-v3/pretty.html)
    Variable names are the v1 names (101 modules read them); the values are the new language. No raw values in components. */
 
 :root {
   /* ── Neutrals ─────────────────────────────────────────── */
   --paper: #ffffff;          /* page background (flow screens) */
-  --grouped: #f2f4f6;        /* hub background: white cards sit on it */
-  --paper-2: #f2f4f6;        /* fills: chips, inputs, info boxes, wells */
-  --paper-3: #e8ebee;        /* pressed fill */
+  --grouped: #f6f5fb;        /* hub background: white cards sit on it (lavender-grey, v3) */
+  --paper-2: #f1f0f6;        /* fills: chips, inputs, info boxes, wells */
+  --paper-3: #e7e5f0;        /* pressed fill */
   --surface: #ffffff;        /* cards, sheets */
-  --surface-2: #f9fafb;      /* quiet raised rows */
+  --surface-2: #faf9fd;      /* quiet raised rows */
   --seg-thumb: #ffffff;      /* segmented control's sliding pill */
-  --ink: #191c21;            /* text 17.1:1 on white */
-  --ink-2: #4b525c;          /* secondary 7.9:1 */
-  --ink-3: #656d78;          /* tertiary 5.2:1 (4.75 on --grouped) */
-  --ink-4: #aab1ba;          /* chevrons, disabled glyphs (not text) */
-  --hairline: #e8ebee;       /* separators */
-  --hairline-strong: #d5dadf;
+  --ink: #1b1833;            /* text 16.9:1 on white */
+  --ink-2: #5d5a73;          /* secondary 6.6:1 */
+  --ink-3: #6f6c85;          /* tertiary 5.0:1 (4.7 on --grouped) */
+  --ink-4: #b3b0c4;          /* chevrons, disabled glyphs, idle tab icons (not text) */
+  --hairline: #ecebf3;       /* separators, choice-card rims */
+  --hairline-strong: #dcdae6;
   --tick: #c3c9d0;           /* chart grid only */
 
   /* ── Sound bands (data colour, charts only) ─────────── */
@@ -32,11 +32,11 @@
 
   /* ── Semantic ────────────────────────────────────────── */
   --brand: var(--doka-body);
-  --action: #2b6fea;          /* white on it 4.6:1 */
-  --action-hover: #2363d9;
-  --action-press: #1f5ac6;
-  --action-ink: #1f5fd6;      /* links, selected text 5.7:1 */
-  --action-tint: #eaf2ff;
+  --action: #6c4ff6;          /* brand purple is the action colour in v3; white on it 5.1:1 */
+  --action-hover: #6142f0;
+  --action-press: #5535e3;
+  --action-ink: #5a3be8;      /* links, selected text 6.3:1 */
+  --action-tint: #f1eeff;
   --on-action: #ffffff;
   --correct: #0fa968;
   --correct-ink: #087a4c;
@@ -45,10 +45,10 @@
   --danger: #e5313e;
   --danger-ink: #d02634;
   --danger-tint: #ffedee;
-  --retry: #f2f4f6;           /* "다시" is calm, not alarm */
+  --retry: #f1f0f6;           /* "다시" is calm, not alarm */
   --retry-ink: var(--ink);
-  --focus: #2b6fea;
-  --inverse: #191c21;
+  --focus: #6c4ff6;
+  --inverse: #1b1833;
   --on-inverse: #ffffff;
   --on-inverse-2: #b4bac3;
   --inverse-line: rgb(255 255 255 / 0.14);
@@ -66,8 +66,8 @@
   --fs-sm: 0.9375rem;   /* 15 sub */
   --fs-md: 1.0625rem;   /* 17 body */
   --fs-lg: 1.1875rem;   /* 19 title 3 */
-  --fs-xl: 1.375rem;    /* 22 title 2 */
-  --fs-2xl: 1.75rem;    /* 28 large title */
+  --fs-xl: 1.5rem;      /* 24 title 2 (v3) */
+  --fs-2xl: 1.625rem;   /* 26 large title (v3) */
   --fs-3xl: 2.125rem;   /* 34 figure */
   --fs-4xl: 2.75rem;    /* 44 hero figure */
   --lh-body: 1.55;
@@ -76,7 +76,8 @@
   --fw-medium: 500;
   --fw-semibold: 600;
   --fw-bold: 700;
-  --track-title: -0.02em;
+  --fw-heavy: 800;            /* v3 titles */
+  --track-title: -0.035em;
   --track-body: -0.005em;
 
   /* ── Space (4px grid) ────────────────────────────────── */
@@ -85,15 +86,28 @@
   --gutter: 1.25rem;
 
   /* ── Shape ───────────────────────────────────────────── */
-  --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 28px; --r-full: 999px;
+  --r-sm: 12px; --r-md: 18px; --r-lg: 24px; --r-xl: 30px; --r-full: 999px;
   --touch: 48px;
   --touch-primary: 56px;
   --w-shell: 1080px;
   --w-flow: 640px;
 
   /* ── Elevation (floating things only) ───────────────── */
-  --shadow-float: 0 2px 8px rgb(0 20 50 / 0.05), 0 16px 40px rgb(0 20 50 / 0.12);
-  --shadow-press: 0 1px 2px rgb(0 20 50 / 0.06);
+  --shadow-card: 0 1px 2px rgb(27 24 51 / 0.04), 0 8px 24px rgb(27 24 51 / 0.06);
+  --shadow-float: 0 2px 8px rgb(27 24 51 / 0.05), 0 16px 40px rgb(27 24 51 / 0.12);
+  --shadow-press: 0 1px 2px rgb(27 24 51 / 0.06);
+  --shadow-brand: 0 12px 24px -10px rgb(90 59 232 / 0.7);
+
+  /* ── v3 brand surfaces ───────────────────────────────── */
+  --brand-grad: linear-gradient(160deg, #7a5cff 0%, #5a3be8 100%);
+  --brand-hero: radial-gradient(120% 90% at 100% 0%, #9d8aff 0%, rgb(157 138 255 / 0) 60%), linear-gradient(160deg, #7a5cff 0%, #5a3be8 100%);
+  --brand-deep: #4b2fd9;
+  --stage: radial-gradient(90% 80% at 50% 20%, #f3f0ff 0%, #ebe6ff 100%);
+  /* practice-kind tiles: pastel field + its ink */
+  --tile-sky: #e6f3ff; --tile-sky-ink: #174a86;
+  --tile-peach: #ffece6; --tile-peach-ink: #8c321b;
+  --tile-mint: #e3f7ee; --tile-mint-ink: #0f5c3d;
+  --tile-lemon: #fff5d6; --tile-lemon-ink: #7a5600;
 
   /* ── Motion ──────────────────────────────────────────── */
   --dur-press: 120ms;
@@ -111,45 +125,53 @@
 /* Dark (Apple layering: page → card → fill, each one step lighter) */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: #0f1013; --grouped: #0f1013; --paper-2: #26292e; --paper-3: #30343a; --surface: #1c1e22; --surface-2: #222429; --seg-thumb: #3a3e45;
-    --ink: #f3f4f6; --ink-2: #b4bac3; --ink-3: #8e959f; --ink-4: #5b616a;
-    --hairline: #2a2d33; --hairline-strong: #3a3e45; --tick: #3f434a;
+    --paper: #100e1c; --grouped: #100e1c; --paper-2: #262338; --paper-3: #302c45; --surface: #1b1829; --surface-2: #211e31; --seg-thumb: #3a3652;
+    --ink: #f4f3fa; --ink-2: #bcb8cf; --ink-3: #9692ad; --ink-4: #5e5a75;
+    --hairline: #2a2740; --hairline-strong: #3a3652; --tick: #403c58;
     --coral: #ff8a3d; --coral-ink: #ffa067; --coral-tint: #3a2216;
     --saffron: #ffb627; --saffron-ink: #ffc75a; --saffron-tint: #362a10;
     --iris: #9c83ff; --iris-ink: #b19dff; --iris-tint: #251f45; --iris-soft: #4b3fa0;
-    --action: #2b6fea; --action-hover: #3a7bf0; --action-press: #2363d9; --action-ink: #6ea2ff; --action-tint: #18264a; --on-action: #ffffff;
+    --action: #7558ff; --action-hover: #8269ff; --action-press: #6a4cf5; --action-ink: #b4a5ff; --action-tint: #2a2350; --on-action: #ffffff;
     --correct: #2cc08c; --correct-ink: #3fd08f; --correct-tint: #11301f; --on-correct: #06140d;
     --danger: #ff5a64; --danger-ink: #ff6b74; --danger-tint: #3a1519;
-    --retry: #26292e; --focus: #6ea2ff;
-    --inverse: #26292e; --on-inverse: var(--ink); --on-inverse-2: var(--ink-2); --inverse-line: var(--hairline); --inverse-ring: var(--hairline-strong);
+    --retry: #262338; --focus: #9c86ff;
+    --inverse: #262338; --on-inverse: var(--ink); --on-inverse-2: var(--ink-2); --inverse-line: var(--hairline); --inverse-ring: var(--hairline-strong);
     --doka-body: #7d63ff; --doka-shade: #5a40e6; --doka-ink: #120f24;
     --shadow-float: 0 2px 8px rgb(0 0 0 / 0.4), 0 16px 40px rgb(0 0 0 / 0.5);
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+    --stage: radial-gradient(90% 80% at 50% 20%, #2c2650 0%, #221d40 100%);
+    --tile-sky: #16263a; --tile-sky-ink: #a9d1ff; --tile-peach: #33201b; --tile-peach-ink: #ffc2ad;
+    --tile-mint: #13291f; --tile-mint-ink: #9fe5c4; --tile-lemon: #2e2712; --tile-lemon-ink: #ffdf8a;
     color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
-  --paper: #0f1013; --grouped: #0f1013; --paper-2: #26292e; --paper-3: #30343a; --surface: #1c1e22; --surface-2: #222429; --seg-thumb: #3a3e45;
-  --ink: #f3f4f6; --ink-2: #b4bac3; --ink-3: #8e959f; --ink-4: #5b616a;
-  --hairline: #2a2d33; --hairline-strong: #3a3e45; --tick: #3f434a;
+  --paper: #100e1c; --grouped: #100e1c; --paper-2: #262338; --paper-3: #302c45; --surface: #1b1829; --surface-2: #211e31; --seg-thumb: #3a3652;
+  --ink: #f4f3fa; --ink-2: #bcb8cf; --ink-3: #9692ad; --ink-4: #5e5a75;
+  --hairline: #2a2740; --hairline-strong: #3a3652; --tick: #403c58;
   --coral: #ff8a3d; --coral-ink: #ffa067; --coral-tint: #3a2216;
   --saffron: #ffb627; --saffron-ink: #ffc75a; --saffron-tint: #362a10;
   --iris: #9c83ff; --iris-ink: #b19dff; --iris-tint: #251f45; --iris-soft: #4b3fa0;
-  --action: #2b6fea; --action-hover: #3a7bf0; --action-press: #2363d9; --action-ink: #6ea2ff; --action-tint: #18264a; --on-action: #ffffff;
+  --action: #7558ff; --action-hover: #8269ff; --action-press: #6a4cf5; --action-ink: #b4a5ff; --action-tint: #2a2350; --on-action: #ffffff;
   --correct: #2cc08c; --correct-ink: #3fd08f; --correct-tint: #11301f; --on-correct: #06140d;
   --danger: #ff5a64; --danger-ink: #ff6b74; --danger-tint: #3a1519;
-  --retry: #26292e; --focus: #6ea2ff;
-  --inverse: #26292e; --on-inverse: var(--ink); --on-inverse-2: var(--ink-2); --inverse-line: var(--hairline); --inverse-ring: var(--hairline-strong);
+  --retry: #262338; --focus: #9c86ff;
+  --inverse: #262338; --on-inverse: var(--ink); --on-inverse-2: var(--ink-2); --inverse-line: var(--hairline); --inverse-ring: var(--hairline-strong);
   --doka-body: #7d63ff; --doka-shade: #5a40e6; --doka-ink: #120f24;
   --shadow-float: 0 2px 8px rgb(0 0 0 / 0.4), 0 16px 40px rgb(0 0 0 / 0.5);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --stage: radial-gradient(90% 80% at 50% 20%, #2c2650 0%, #221d40 100%);
+  --tile-sky: #16263a; --tile-sky-ink: #a9d1ff; --tile-peach: #33201b; --tile-peach-ink: #ffc2ad;
+  --tile-mint: #13291f; --tile-mint-ink: #9fe5c4; --tile-lemon: #2e2712; --tile-lemon-ink: #ffdf8a;
   color-scheme: dark;
 }
 
 /* A light sheet inside dark mode: the show-mode card (shown to a clerk at a bright desk) stays white + ink when the
    user keeps "보여 줄 때는 늘 밝게" on. Same values as the light theme. */
 [data-sheet='paper'] {
-  --paper: #ffffff; --grouped: #f2f4f6; --paper-2: #f2f4f6; --paper-3: #e8ebee; --surface: #ffffff; --surface-2: #f9fafb; --seg-thumb: #ffffff;
-  --ink: #191c21; --ink-2: #4b525c; --ink-3: #656d78; --ink-4: #aab1ba;
-  --hairline: #e8ebee; --hairline-strong: #d5dadf; --tick: #c3c9d0;
+  --paper: #ffffff; --grouped: #f6f5fb; --paper-2: #f1f0f6; --paper-3: #e7e5f0; --surface: #ffffff; --surface-2: #faf9fd; --seg-thumb: #ffffff;
+  --ink: #1b1833; --ink-2: #5d5a73; --ink-3: #6f6c85; --ink-4: #b3b0c4;
+  --hairline: #ecebf3; --hairline-strong: #dcdae6; --tick: #c3c9d0;
   color-scheme: light;
 }
 

@@ -6,7 +6,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* WCAG 2.2 SC 2.4.11: on phones the sticky top bar (~64px) and bottom tabs (~65px) must never cover the focused element.
    Keyboard focus and scrollIntoView keep this much room. Screens without the bars just scroll a little earlier. */
 @media (max-width: 599px) {
-  html { scroll-padding-top: calc(env(safe-area-inset-top) + 76px); scroll-padding-bottom: calc(env(safe-area-inset-bottom) + 80px); }
+  html { scroll-padding-top: calc(env(safe-area-inset-top) + 76px); scroll-padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
 }
 body {
   margin: 0;
@@ -25,7 +25,7 @@ body {
   overflow-wrap: anywhere;
 }
 h1, h2, h3, h4, p, figure { margin: 0; }
-h1, h2, h3 { line-height: var(--lh-tight); font-weight: var(--fw-bold); letter-spacing: var(--track-title); }
+h1, h2, h3 { line-height: var(--lh-tight); font-weight: var(--fw-heavy); letter-spacing: var(--track-title); }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 a { color: var(--action-ink); text-underline-offset: 0.2em; }
@@ -45,7 +45,7 @@ img, svg { display: block; }
 
 /* Hub screens (오늘·연습·기록·나): grey grouped background, white cards (09-design-language §3) */
 .hub { background: var(--grouped); min-height: 100%; }
-.card { background: var(--surface); border-radius: var(--r-lg); padding: var(--s-5); }
+.card { background: var(--surface); border-radius: var(--r-lg); padding: var(--s-5); box-shadow: var(--shadow-card); }
 @media (min-width: 600px) { .card { padding: var(--s-6); } }
 .visually-hidden {
   position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;

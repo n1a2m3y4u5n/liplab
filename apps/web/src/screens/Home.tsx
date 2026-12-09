@@ -1,14 +1,13 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Link, Navigate } from 'react-router';
 import { m as motion } from 'motion/react';
-import { ArrowRight, CaretRight, ChatCircleText, Handshake, Info, NotePencil, Play } from '../components/icons/lite';
+import { ArrowRight, CaretRight, ChatCircleText, Handshake, Info, NotePencil } from '../components/icons/lite';
 import { Doka } from '../components/Doka';
 import { SoundMap } from '../components/SoundMap';
 import { useCalm } from '../components/ui/useCalm';
-import { ButtonLink } from '../components/ui/Button';
 import { Row, Rows } from '../components/ui/Row';
 import { TickMeter } from '../components/ui/TickMeter';
-import { BAND_LABEL, PHONEMES } from '../data/phonemes';
+import { PHONEMES } from '../data/phonemes';
 import { keepGroups } from '../lib/text';
 import { SEGMENT_LABEL, todayPlan, type Plan, type Segment } from '../session/plan';
 import { useAuth } from '../state/auth';
@@ -37,15 +36,11 @@ function useEnter() {
 
 const SEGMENTS: Segment[] = ['warm', 'core', 'review', 'close'];
 
-/** Today's make-up as one rounded bar (토스 진행 막대) with the parts named underneath. */
+/** Today's make-up as one rounded bar with the parts named underneath (minutes and items sit on the hero). */
 function PlanBar({ plan }: { plan: Plan }) {
   const segs = SEGMENTS.filter((k) => plan.counts[k] > 0);
   return (
     <div className={css.plan}>
-      <div className={css.planHead}>
-        <span className={css.stat}><b className="num">{plan.minutes}</b>분</span>
-        <span className={css.stat}><b className="num">{plan.items}</b>문항</span>
-      </div>
       <div className={css.planBar} aria-hidden>
         {segs.map((k) => <i key={k} data-k={k} style={{ flexGrow: plan.counts[k] }} />)}
       </div>
@@ -74,27 +69,33 @@ function Hello({ f, sessions }: { f: string; sessions: SessionLog[] }) {
   return <><span className="num">{gap}</span>일 만에 <em>{f}</em> 이어서 해요</>;
 }
 
+/** v3 hero (decision 0013): purple card with DOKA, today's title, two pills and one white start button; the why and the
+ *  make-up sit on a white card tucked under it. One section, so the whole of today reads as one thing. */
 function TodayCard({ plan, enter }: { plan: Plan; enter: ReturnType<typeof useEnter> }) {
-  const letters = plan.step.focus.split('·');
+  const label = plan.first ? '첫 연습' : '오늘 연습';
   return (
-    <motion.section className={`${css.today} card`} aria-labelledby="today-title" {...enter(1)}>
-      <p className={css.kicker}>{plan.first ? '첫 연습' : '오늘 연습'}</p>
-      <h2 id="today-title" className={css.todayTitle}>{keepGroups(plan.step.title)}</h2>
-      <div className={css.letters} data-band={plan.step.freq}>
-        <ul aria-label={`오늘 들을 소리: ${letters.join(', ')}`}>
-          {letters.map((l) => <li key={l} aria-hidden>{l}</li>)}
+    <motion.section className={css.today} aria-labelledby="today-title" {...enter(1)}>
+      <div className={css.hero}>
+        <div className={css.heroDoka} aria-hidden><Doka state="idle" size={150} band={plan.step.freq} /></div>
+        <p className={css.tag}>{plan.first ? '첫 연습' : '오늘의 연습'}</p>
+        <h2 id="today-title" className={css.heroTitle}>{keepGroups(plan.step.title)}</h2>
+        <ul className={css.pills}>
+          <li><span><span className="num">{plan.minutes}</span>분</span></li>
+          <li><span><span className="num">{plan.items}</span>문항</span></li>
         </ul>
-        <span>{BAND_LABEL[plan.step.freq]}</span>
+        <Link to="/session/today" className={css.go} viewTransition>
+          <span>{label} <span className="num">{plan.minutes}</span>분 시작</span>
+          <ArrowRight size={18} weight="bold" aria-hidden />
+        </Link>
       </div>
-      <p className={css.todayWhy}>{plan.step.where}</p>
-      {plan.why && <p className={css.todayWhy2}>{plan.why}</p>}
-      <PlanBar plan={plan} />
-      {plan.hearing && (
-        <p className={css.hearingNote}><Info size={18} weight="fill" aria-hidden /><span>{plan.hearing.note}</span></p>
-      )}
-      <ButtonLink to="/session/today" block className={css.primary} icon={<Play size={20} weight="fill" aria-hidden />} viewTransition>
-        {plan.first ? '첫 연습' : '오늘 연습'} {plan.minutes}분 시작
-      </ButtonLink>
+      <div className={css.detail}>
+        <p className={css.where}>{plan.step.where}</p>
+        {plan.why && <p className={css.why}>{plan.why}</p>}
+        <PlanBar plan={plan} />
+        {plan.hearing && (
+          <p className={css.hearingNote}><Info size={18} weight="fill" aria-hidden /><span>{plan.hearing.note}</span></p>
+        )}
+      </div>
     </motion.section>
   );
 }
@@ -106,8 +107,8 @@ function EyesFirstCard({ enter }: { enter: ReturnType<typeof useEnter> }) {
     { icon: <ChatCircleText size={22} weight="fill" aria-hidden />, tone: 'blue' as const, t: '대화 준비', d: '병원·은행에서 오갈 말 미리 보기', to: '/practice' },
   ];
   return (
-    <motion.section className={`${css.today} card`} aria-labelledby="today-title" {...enter(1)}>
-      <h2 id="today-title" className={css.todayTitle}>오늘 쓸 도구</h2>
+    <motion.section className={`${css.eyes} card`} aria-labelledby="today-title" {...enter(1)}>
+      <h2 id="today-title" className={css.eyesTitle}>오늘 쓸 도구</h2>
       <Rows framed={false}>
         {tools.map((x) => <Row key={x.t} to={x.to} icon={x.icon} tone={x.tone} title={x.t} description={x.d} />)}
       </Rows>
@@ -116,8 +117,14 @@ function EyesFirstCard({ enter }: { enter: ReturnType<typeof useEnter> }) {
   );
 }
 
-function Week({ sessions, goalMin, since, enter }: { sessions: SessionLog[]; goalMin: number; since: number; enter: ReturnType<typeof useEnter> }) {
-  const days = thisWeek(sessions, Date.now(), since);
+const Check = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </svg>
+);
+
+/** This week as seven circles: a done day is a filled purple check, today is a ring (approved comp). */
+function Week({ days, enter }: { days: ReturnType<typeof thisWeek>; enter: ReturnType<typeof useEnter> }) {
   const done = days.filter((d) => (d.minutes ?? 0) > 0).length;
   return (
     <motion.section className={`${css.block} card`} aria-labelledby="week-title" {...enter(2)}>
@@ -128,16 +135,41 @@ function Week({ sessions, goalMin, since, enter }: { sessions: SessionLog[]; goa
       <ol className={css.week}>
         {days.map((d) => {
           const state = d.minutes === null ? 'future' : d.minutes > 0 ? 'done' : 'rest';
-          const full = !!d.minutes && d.minutes >= goalMin;
           return (
-            <li key={d.label} data-state={state} data-today={d.today || undefined} data-full={full || undefined}>
-              <span className={css.dot} aria-hidden>{d.minutes ? <span className="num">{d.minutes}</span> : null}</span>
+            <li key={d.label} data-state={state} data-today={d.today || undefined}>
+              <span className={css.dot} aria-hidden>{d.minutes ? <Check /> : null}</span>
               <span className={css.dayLabel}>{d.label}<span className="visually-hidden">{d.minutes ? ` ${d.minutes}분 연습` : d.minutes === 0 && !d.today ? ' 쉼' : d.before ? ' 시작 전' : ' 아직'}{d.today ? ', 오늘' : ''}</span></span>
             </li>
           );
         })}
       </ol>
-      <p className={css.weekNote}>동그라미 안 숫자는 연습한 분이에요. 하루 목표는 <b className="num">{goalMin}분</b>, 쉬는 날도 괜찮아요.</p>
+    </motion.section>
+  );
+}
+
+/** 골라서 연습하기: the four kinds of practice as pastel tiles with a 3D icon (Fluent Emoji 3D, MIT: public/f3d). */
+const KINDS = [
+  { to: '/practice', t: '듣기', d: '소리 구별', tone: 'sky', icon: 'ear-aid' },
+  { to: '/practice/lips', t: '입모양', d: '보고 맞히기', tone: 'peach', icon: 'mouth' },
+  { to: '/practice/speak', t: '말하기', d: '따라 말하기', tone: 'mint', icon: 'mic' },
+  { to: '/practice/situations', t: '대화 준비', d: '상황별 표현', tone: 'lemon', icon: 'balloon' },
+] as const;
+
+function Kinds({ enter }: { enter: ReturnType<typeof useEnter> }) {
+  return (
+    <motion.section className={css.kinds} aria-labelledby="kinds-title" {...enter(3)}>
+      <h3 id="kinds-title" className={css.secTitle}>골라서 연습하기</h3>
+      <ul className={css.tiles}>
+        {KINDS.map((k) => (
+          <li key={k.to}>
+            <Link to={k.to} className={css.tile} data-tone={k.tone} viewTransition>
+              <b>{k.t}</b>
+              <small>{k.d}</small>
+              <img src={`/f3d/${k.icon}.webp`} alt="" width={76} height={76} loading="lazy" decoding="async" />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </motion.section>
   );
 }
@@ -283,38 +315,42 @@ export function Home() {
   const plan = todayPlan(profile, sessions);
   const focus = mapFocus(plan.step.focus);
   const heard = listeningOnly(sessions).length > 0;
-  const date = new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
   const f = keepGroups(plan.step.focus.replaceAll('·', ' · '));
   // the week starts at onboarding (or, for older profiles, the first session)
   const since = profile.onboardedAt ?? (sessions.length ? Math.min(...sessions.map((s) => s.startedAt)) : Date.now());
+  const days = thisWeek(sessions, Date.now(), since);
+  const doneDays = days.filter((d) => (d.minutes ?? 0) > 0).length;
 
   return (
     <div className={`${css.page} hub`}>
       <motion.header className={css.greet} {...enter(0)}>
-        <Doka state="idle" size={56} band={plan.step.freq} />
         <div>
-          <p className={css.date}>{date}</p>
+          <p className={css.hi}>{profile.label ? `${profile.label}님, 안녕하세요` : '안녕하세요'}</p>
           <h1 className={css.hello}>
             {!plan.listening ? '오늘은 보이는 도구부터 써요' : plan.first ? <>첫 연습은 <em>{f}</em>부터 해요</> : <Hello f={f} sessions={sessions} />}
           </h1>
         </div>
+        {plan.listening && doneDays > 0 && (
+          <p className={css.streak}>
+            <img src="/f3d/fire.webp" alt="" width={26} height={26} />
+            <b className="num">{doneDays}</b>
+            <span className="visually-hidden">일, 이번 주에 연습한 날</span>
+          </p>
+        )}
       </motion.header>
 
       <div className={css.grid}>
         <div className={css.colMain}>
           {plan.listening ? <TodayCard plan={plan} enter={enter} /> : <EyesFirstCard enter={enter} />}
           {!plan.listening && <CardShortcut enter={enter} lead />}
+          {plan.listening && <Week days={days} enter={enter} />}
           <HomeworkSlot enter={enter} />
           <RealLifeRow />
-        </div>
-        <div className={css.colMap}>
-          {plan.listening || heard ? <MapBlock sessions={sessions} focus={focus} enter={enter} /> : <MapLater enter={enter} />}
-          {/* 1280+: recent practice sits under the map, so the middle column has no hole (critique r2 P1-9) */}
-          <div className={css.wideOnly}><Recent sessions={sessions} enter={enter} /></div>
+          <Kinds enter={enter} />
         </div>
         <div className={css.colSide}>
-          {/* the week gauge counts listening minutes against the goal: not an eyes-first learner's yardstick */}
-          {plan.listening && <Week since={since} sessions={sessions} goalMin={profile.minutes} enter={enter} />}
+          {plan.listening || heard ? <MapBlock sessions={sessions} focus={focus} enter={enter} /> : <MapLater enter={enter} />}
+          <Recent sessions={sessions} enter={enter} />
           {plan.listening && <CardShortcut enter={enter} />}
         </div>
       </div>
