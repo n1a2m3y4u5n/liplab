@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { m as motion } from 'motion/react';
 import { useSearchParams } from 'react-router';
-import { Check, CloudCheck, DeviceMobile, Eye, EyeSlash } from '@phosphor-icons/react';
+import { Check, Eye, EyeSlash } from '@phosphor-icons/react';
 import { Button } from '../../components/ui/Button';
 import { Confirm } from '../../components/ui/Confirm';
 import { PageHead } from '../../components/ui/PageHead';
@@ -56,7 +56,7 @@ function Route({ linked, moving, pending }: { linked: boolean; moving: boolean; 
   const calm = useCalm();
   return (
     <div className={css.route} data-linked={linked || undefined} aria-hidden>
-      <span className={css.node}><DeviceMobile size={26} /><small>이 기기</small></span>
+      <span className={css.node}><img src="/f3d/mobile.webp" alt="" width={34} height={34} /><small>이 기기</small></span>
       <span className={css.wire}>
         {moving && !calm && (
           <motion.i
@@ -68,7 +68,7 @@ function Route({ linked, moving, pending }: { linked: boolean; moving: boolean; 
         )}
         {linked && pending > 0 && <b className={`${css.count} mono`}>{pending}</b>}
       </span>
-      <span className={css.node} data-far><CloudCheck size={26} /><small>{linked ? '백업' : '백업 없음'}</small></span>
+      <span className={css.node} data-far><img src="/f3d/cloud.webp" alt="" width={34} height={34} /><small>{linked ? '백업' : '백업 없음'}</small></span>
     </div>
   );
 }
