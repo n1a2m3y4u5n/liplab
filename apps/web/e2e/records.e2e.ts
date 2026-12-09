@@ -88,7 +88,7 @@ test('the printable report renders from the log, with the learner’s own 호칭
   await seed(page, makeHistory({ weeks: 3, band: 4, label: '민지' }));
   await page.goto('/records/report');
   await expect(page.locator('h1')).toContainText('민지');
-  await expect(page.getByRole('button', { name: '인쇄 · PDF 저장' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '인쇄하거나 PDF로 저장' })).toBeVisible();
   await expect(page.getByText('청력검사 결과가 아니에요.')).toBeVisible();
   // one row per sound the learner has heard; the rest are named in one line under the table
   const heardRows = page.locator('table').first().locator('tbody tr');
@@ -101,7 +101,7 @@ test('the printable report renders from the log, with the learner’s own 호칭
   await expect(page.locator('table').nth(1).locator('tbody tr')).toHaveCount(3);
   await expect(page.getByRole('heading', { name: /잡음 속 듣기/ })).toBeVisible();
   await page.emulateMedia({ media: 'print' });
-  await expect(page.getByRole('button', { name: '인쇄 · PDF 저장' })).toBeHidden();
+  await expect(page.getByRole('button', { name: '인쇄하거나 PDF로 저장' })).toBeHidden();
   await expect(page.getByRole('article')).toBeVisible();
 });
 

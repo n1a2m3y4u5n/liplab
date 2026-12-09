@@ -2,8 +2,6 @@ import { useMemo, type ReactNode } from 'react';
 import { m as motion } from 'motion/react';
 import { ArrowRight } from '@phosphor-icons/react';
 import { ButtonLink } from '../../../components/ui/Button';
-import { Row, Rows } from '../../../components/ui/Row';
-import { TickMeter } from '../../../components/ui/TickMeter';
 import { enter, useCalm } from '../../../components/ui/useCalm';
 import { josa, ro } from '../../../lib/josa';
 import { isSynth, itemsFor, STEPS, UNIT_NAME, type StepId, type UnitId } from '../../../listen/bank';
@@ -15,6 +13,7 @@ import { fmtSnr, SNR } from '../../../listen/snr';
 import { usePractice, type SessionLog } from '../../../state/practice';
 import { nextUnitStep, unitProgress, unitReport, UNIT_FAMILIAR, UNIT_STATE_LABEL, type NextUnitStep } from '../../../state/units';
 import { stepCounts } from './audio';
+import { stepName } from './UnitHome';
 import css from './UnitPractice.module.css';
 
 export type Result = { card: Card; scored: Scored; hinted: boolean; snr?: number };
@@ -113,7 +112,7 @@ const STEP_TEXT = (unit: UnitId, s: NextUnitStep, here: StepId): { title: string
       if (itemsFor(unit, here).every(isSynth)) return { title: '한 번 더', desc: '이번엔 헷갈린 문제가 많았어요. 답한 뒤에 보여 준 소리 모양을 떠올리며 같은 단계를 한 번 더 들어 봐요.', to: to(here), cta: '다시 연습' };
       return { title: '천천히 한 번 더', desc: '이번엔 헷갈린 문제가 많았어요. 0.8× 빠르기로 같은 단계를 한 번 더 들어 봐요.', to: to(here, '&rate=0.8'), cta: '0.8×로 다시 연습' };
     case 'next':
-      return { title: `다음 단계: ${def(s.step).label}`, desc: `${def(here).label}${josa(def(here).label, '은', '는')} 익숙해졌어요. ${def(s.step).lead}`, to: to(s.step), cta: '다음 단계 연습' };
+      return { title: `다음 단계: ${stepName(def(s.step))}`, desc: `${stepName(def(here))}${josa(stepName(def(here)), '은', '는')} 익숙해졌어요. ${def(s.step).lead}`, to: to(s.step), cta: '다음 단계 연습' };
     case 'review':
       return { title: '가끔 섞어서 다시', desc: '이 단원의 단계가 모두 익숙해졌어요. 며칠 뒤에 다시 들으면 더 오래 남아요.', to: to(s.step), cta: '한 번 더 연습' };
     default:
@@ -160,16 +159,18 @@ export function Done({ unit, step, log, results, close, topic, mode, snr }: {
       <header className={css.top}>{close}</header>
       <main className={css.done}>
         <motion.div className={css.doneHead} {...enter(0, calm)}>
-          <span className={css.code}><span className="mono">{unit}</span> · {UNIT_NAME[unit]} · {def.label}{topic ? ` · ${topic}` : ''}{mode === 'type' && unit === 'L7' ? ' · 숫자판' : ''}</span>
+          <span className={css.code}>{[UNIT_NAME[unit], stepName(def), topic, mode === 'type' && unit === 'L7' ? '숫자판' : ''].filter(Boolean).join(', ')}</span>
           <h1 className={css.h1}>연습을 마쳤어요</h1>
         </motion.div>
 
-        <motion.section className={`${css.score} sq`} aria-label="이번 결과" {...enter(1, calm)}>
+        <motion.section className={css.score} aria-label="이번 결과" {...enter(1, calm)}>
           <p className={css.scoreBig}>
             <span className="mono">{report.firstOk}</span><i>/</i><span className="mono">{report.firsts}</span>
           </p>
           <div className={css.scoreText}>
-            <TickMeter value={report.firstOk} total={Math.max(1, report.firsts)} label={`처음 들은 ${report.firsts}문제 중 ${report.firstOk}개 맞혔어요`} />
+            <span className={css.scoreBar} role="img" aria-label={`처음 들은 ${report.firsts}문제 중 ${report.firstOk}개 맞혔어요`}>
+              <i style={{ width: `${(report.firstOk / Math.max(1, report.firsts)) * 100}%` }} />
+            </span>
             <p>처음 들은 {report.firsts}문제 중 {report.firstOk}개를 맞혔어요.</p>
             {parts && report.parts.total > report.firsts && (
               <p className={css.small}>
@@ -186,66 +187,72 @@ export function Done({ unit, step, log, results, close, topic, mode, snr }: {
           </div>
         </motion.section>
 
-        <motion.div {...enter(2, calm)}>
-          <Rows label="이번 연습 자세히">
+        <motion.section className={css.details} aria-label="이번 연습 자세히" {...enter(2, calm)}>
+          <ul className={css.detailList}>
             {pairs.length > 0 && (
-              <Row
-                title="헷갈린 것"
-                description={
-                  <>
-                    <span className={css.sets}>
-                      {pairs.map((c) => (
-                        <span key={c.said + c.heard} className={css.pairChip} data-near={c.near || undefined}>
-                          <span aria-hidden className={css.pairInner}>{c.said}<ArrowRight size={12} weight="bold" />{c.heard}{c.n > 1 && <b className="mono"> ×{c.n}</b>}</span>
-                          <span className="visually-hidden">‘{c.said}’{josa(c.said, '을', '를')} ‘{c.heard}’{ro(c.heard)} {c.n}번 들었어요{c.near ? ', 비슷한 소리' : ''}</span>
-                        </span>
-                      ))}
+              <li>
+                <b className={css.dTitle}>헷갈린 것</b>
+                <span className={css.sets}>
+                  {pairs.map((c) => (
+                    <span key={c.said + c.heard} className={css.pairChip} data-near={c.near || undefined}>
+                      <span aria-hidden className={css.pairInner}>{c.said}<ArrowRight size={12} weight="bold" />{c.heard}{c.n > 1 && <b className="mono"> ×{c.n}</b>}</span>
+                      <span className="visually-hidden">‘{c.said}’{josa(c.said, '을', '를')} ‘{c.heard}’{ro(c.heard)} {c.n}번 들었어요{c.near ? ', 비슷한 소리' : ''}</span>
                     </span>
-                    {CAPTION[unit]}
-                  </>
-                }
-              />
+                  ))}
+                </span>
+                <span className={css.dNote}>{CAPTION[unit]}</span>
+              </li>
             )}
             {snr && path.length > 0 && (
-              <Row
-                title="무엇이 어렵게 했나요"
-                description={
-                  <>
-                    <SnrPath steps={path} />
-                    여러 사람이 떠드는 소리 속에서 들었어요. 숫자는 말소리가 소음보다 몇 dB 큰지예요. 작을수록 어려워요.
-                    {hardest !== null && hardest < SNR.ceil && <> 맞힌 것 가운데 가장 어려웠던 곳은 <Db v={hardest} />예요.</>}
-                  </>
-                }
-              />
+              <li>
+                <b className={css.dTitle}>무엇이 어렵게 했나요</b>
+                <SnrPath steps={path} />
+                <span className={css.dNote}>
+                  여러 사람이 떠드는 소리 속에서 들었어요. 숫자는 말소리가 소음보다 몇 dB 큰지예요. 작을수록 어려워요.
+                  {hardest !== null && hardest < SNR.ceil && <> 맞힌 것 가운데 가장 어려웠던 곳은 <Db v={hardest} />예요.</>}
+                </span>
+              </li>
             )}
-            {HARDER[step] && unit === 'L6' && <Row title="무엇이 어렵게 했나요" description={HARDER[step]} />}
+            {HARDER[step] && unit === 'L6' && (
+              <li>
+                <b className={css.dTitle}>무엇이 어렵게 했나요</b>
+                <span className={css.dNote}>{HARDER[step]}</span>
+              </li>
+            )}
             {quiet.length > 0 && (
-              <Row
-                title="작게 들려준 소리"
-                description={
-                  <>
-                    <span className={css.quiet}>
-                      {quiet.map((q) => (
-                        <span key={q.label}><b>{q.label}</b> <span className="mono">{q.ok}/{q.n}</span></span>
-                      ))}
-                    </span>
-                    처음 들은 문제 가운데 맞게 고른 수예요. 크기는 기기 볼륨에 따라 달라서, 청력검사가 아니에요.
-                  </>
-                }
-              />
+              <li>
+                <b className={css.dTitle}>작게 들려준 소리</b>
+                <span className={css.quiet}>
+                  {quiet.map((q) => (
+                    <span key={q.label}><b>{q.label}</b> <span className="mono">{q.ok}/{q.n}</span></span>
+                  ))}
+                </span>
+                <span className={css.dNote}>처음 들은 문제 가운데 맞게 고른 수예요. 크기는 기기 볼륨에 따라 달라서, 청력검사가 아니에요.</span>
+              </li>
             )}
             {report.retests > 0 && (
-              <Row title="다시 나온 문제" description={made ? '틀린 문제를 한 번 더 들었어요.' : '틀린 문제를 다른 목소리로 한 번 더 들었어요.'} value={<span className="mono">{report.retestOk}/{report.retests}</span>} />
+              <li className={css.dRow}>
+                <span>
+                  <b className={css.dTitle}>다시 나온 문제</b>
+                  <span className={css.dNote}>{made ? '틀린 문제를 한 번 더 들었어요.' : '틀린 문제를 다른 목소리로 한 번 더 들었어요.'}</span>
+                </span>
+                <span className={`${css.dValue} mono`}>{report.retestOk}/{report.retests}</span>
+              </li>
             )}
-            <Row
-              title={`이 단계 · ${def.label}`}
-              description={`들은 문제 ${p.seen}/${p.total} · 연습 ${p.sessions}번`}
-              value={<span className={css.state}><TickMeter value={level} total={3} size="sm" label={`진행: ${UNIT_STATE_LABEL[p.state]}`} />{UNIT_STATE_LABEL[p.state]}</span>}
-            />
-          </Rows>
-        </motion.div>
+            <li className={css.dRow}>
+              <span>
+                <b className={css.dTitle}>이 단계: {stepName(def)}</b>
+                <span className={css.dNote}>들은 문제 {p.seen}/{p.total}, 연습 {p.sessions}번</span>
+              </span>
+              <span className={css.state} data-s={p.state} aria-label={`진행: ${UNIT_STATE_LABEL[p.state]}, 3칸 중 ${level}칸`}>
+                <span className={css.stateDots} aria-hidden>{[1, 2, 3].map((i) => <i key={i} data-on={i <= level || undefined} />)}</span>
+                {UNIT_STATE_LABEL[p.state]}
+              </span>
+            </li>
+          </ul>
+        </motion.section>
 
-        <motion.section className={`${css.nextStep} sq`} aria-labelledby="next-h" {...enter(3, calm)}>
+        <motion.section className={css.nextStep} aria-labelledby="next-h" {...enter(3, calm)}>
           <div>
             <h2 id="next-h">{next.title}</h2>
             <p>{next.desc}</p>

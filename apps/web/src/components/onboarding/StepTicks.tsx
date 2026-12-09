@@ -13,7 +13,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
  */
 export function StepTicks({ ticks, index, label }: { ticks: Tick[]; index: number; label: string }) {
   const reduce = useCalm();
-  const n = String(Math.min(index + 1, ticks.length)).padStart(2, '0');
+  const n = String(Math.min(index + 1, ticks.length));
   return (
     <div className={css.wrap}>
       <div
@@ -53,7 +53,7 @@ export function StepTicks({ ticks, index, label }: { ticks: Tick[]; index: numbe
           </AnimatePresence>
         </span>
         <i>/</i>
-        {String(ticks.length).padStart(2, '0')}
+        {ticks.length}
       </span>
     </div>
   );

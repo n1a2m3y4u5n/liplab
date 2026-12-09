@@ -58,7 +58,7 @@ export function LinkHomework({ items, learnerId, viewerName, onChange }: {
                 {hw.hidden && <span className={page.badge} data-tone="quiet">내 화면에서 숨김</span>}
               </div>
               <p className={css.meta}>
-                {hw.focus && <><b>{hw.focus}</b> · </>}주 <span className="mono">{hw.perWeek}</span>번 · <span className="num">{dayKo(hw.dueOn)}</span>까지
+                {hw.focus && <><b>{hw.focus}</b>, </>}주 <span className="mono">{hw.perWeek}</span>번, <span className="num">{dayKo(hw.dueOn)}</span>까지
               </p>
               {hw.countable && hw.state === 'open' && (
                 <p className={css.progress}>

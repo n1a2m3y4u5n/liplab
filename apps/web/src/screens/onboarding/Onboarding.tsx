@@ -24,15 +24,15 @@ function ProfileSheet({ current, list }: { current: StepId; list: StepId[] }) {
   const rows: { id: StepId; k: string; v: ReactNode | null }[] = [
     { id: 'name', k: '부르는 말', v: p.label === null ? null : p.label || '호칭 없이' },
     { id: 'comm', k: '의사소통', v: p.comm ? COMM_SHORT[p.comm] : null },
-    { id: 'device', k: '기기', v: p.device ? <>{DEVICE[p.device]}{months !== null && <small className="mono"> · {months}개월</small>}</> : null },
+    { id: 'device', k: '기기', v: p.device ? <>{DEVICE[p.device]}{months !== null && <small>, 켠 지 <span className="num">{months}</span>개월</small>}</> : null },
     { id: 'onset', k: '시기', v: p.onset ? ONSET[p.onset] : null },
     { id: 'memory', k: '소리 기억', v: p.memory ? MEMORY[p.memory] : null },
     { id: 'hearing', k: '평소 듣기', v: p.selfRating ? <span className={css.sheetLevel}><LevelBars level={p.selfRating} className={css.sheetBars} />{HEARING[p.selfRating].where}</span> : null },
-    { id: 'consent', k: '검사 결과', v: p.healthConsent ? (p.audiogram ? <>넣음 <small className="mono">· {p.audiogram.length}개 주파수</small></> : '동의함') : list.indexOf(current) > list.indexOf('consent') ? '넣지 않음' : null },
-    { id: 'who', k: '연습하는 사람', v: who ? (who === 'child' ? '아이 · 보호자 함께' : '본인') : null },
+    { id: 'consent', k: '검사 결과', v: p.healthConsent ? (p.audiogram ? <>넣음<small>, 주파수 <span className="num">{p.audiogram.length}</span>개</small></> : '동의함') : list.indexOf(current) > list.indexOf('consent') ? '넣지 않음' : null },
+    { id: 'who', k: '연습하는 사람', v: who ? (who === 'child' ? '아이, 보호자와 함께' : '본인') : null },
     { id: 'reading', k: '한글 읽기', v: p.reading ? READING[p.reading] : null },
     { id: 'goals', k: '목표', v: p.goals.length ? p.goals.map((g) => GOAL[g]).join(', ') : null },
-    { id: 'minutes', k: '하루', v: <span className="mono">{p.minutes}분</span> },
+    { id: 'minutes', k: '하루', v: <><span className="num">{p.minutes}</span>분</> },
   ];
   const cur = current === 'audiogram' ? 'consent' : current === 'sign-first' ? 'comm' : current;
   const answered = rows.filter((r) => r.v !== null).length;
@@ -40,12 +40,12 @@ function ProfileSheet({ current, list }: { current: StepId; list: StepId[] }) {
     <aside className={`${css.sheet} sq`} aria-label="지금까지 고른 답">
       <header className={css.sheetHead}>
         <h2>내 연습 프로필</h2>
-        <span className="mono">{answered}/{rows.length}</span>
+        <span><span className="num">{answered}</span> / {rows.length}</span>
       </header>
       <dl className={css.sheetRows}>
         {rows.map((r) => (
           <div key={r.id} data-now={r.id === cur || undefined} data-group={GROUP[r.id]}>
-            <dt>{r.k}</dt>
+            <dt>{r.k}{r.id === cur && <span className="visually-hidden"> (지금 질문)</span>}</dt>
             <dd>{r.v ?? <span className={css.empty}>—</span>}</dd>
           </div>
         ))}

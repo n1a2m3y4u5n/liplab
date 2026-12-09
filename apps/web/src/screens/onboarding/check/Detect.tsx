@@ -7,6 +7,7 @@ import { LingStrip } from '../../../components/onboarding/LingStrip';
 import { SilenceHelper } from '../../../components/onboarding/SilenceHelper';
 import { LING, checkStore, comfortGainDb, useCheck, type LingSound } from '../../../components/onboarding/checkStore';
 import { LING_VOICES, activeRms, audioRunning, loadText, synthLing } from '../../../components/onboarding/checkAudio';
+import { josa } from '../../../lib/josa';
 import { profileStore } from '../../../state/profile';
 import { Pad, StageHead, TrialTicks, finishCheck, sleep, useSilenceGuard, type StageProps } from './common';
 import css from '../Check.module.css';
@@ -159,12 +160,12 @@ export function Detect({ onDone, onProgress }: StageProps) {
         <div className={css.left}>
           <StageHead
             title="소리가 나면 바로 눌러 주세요"
-            why="여섯 소리가 두 번씩 나와요. 아무 소리도 없는 때가 두 번 섞여 있어요. 잘 모르겠으면 누르지 않아도 돼요."
+            why="여섯 소리가 두 번씩 나오고, 소리 없는 때도 두 번 섞여 있어요."
           />
           <div className={css.figure}>
             <p className={css.figTitle}>나올 소리와 대략의 높낮이</p>
             <LingStrip />
-            <p className={css.small}>아·우·이는 기계 생성 음성(여성 1), 쉬·스·음은 합성 소리예요.</p>
+            <p className={css.small}>아, 우, 이는 기계 생성 음성(여성 1)이고, 쉬, 스, 음은 합성 소리예요.</p>
           </div>
         </div>
         <div className={css.right}>
@@ -175,7 +176,7 @@ export function Detect({ onDone, onProgress }: StageProps) {
           </ol>
           <div className={css.actions}>
             <button type="button" className={`${css.primary} sq`} onClick={start} disabled={!ready}>
-              {ready ? <>알아차리기 시작 <span className="mono">· 약 1분</span></> : '소리 준비 중'}
+              {ready ? <>알아차리기 시작 <span className={css.btnMeta}>약 1분</span></> : '소리 준비 중'}
             </button>
           </div>
         </div>
@@ -193,8 +194,8 @@ export function Detect({ onDone, onProgress }: StageProps) {
           <StageHead
             title={low ? '지금은 소리 알아차리기부터 시작할게요' : '들린 소리를 지도에 옮겼어요'}
             why={low
-              ? '오늘은 여기까지 해요. 남은 체크는 하지 않아도 괜찮아요. 연습하면서 앱이 시작점을 계속 맞춰 가요.'
-              : `알아차린 소리: ${noticed.join(' · ') || '없음'}. 소리가 없을 때 누른 건 2번 중 ${fa ?? 0}번이에요.`}
+              ? '오늘은 여기까지 해요. 연습하면서 앱이 시작점을 계속 맞춰 가요.'
+              : `${noticed.length ? `알아차린 소리는 ${noticed.join(', ')}${josa(noticed[noticed.length - 1], '이에요', '예요')}` : '알아차린 소리가 없어요'}. 소리가 없을 때 누른 건 2번 중 ${fa ?? 0}번이에요.`}
           />
           <div className={css.figure}>
             <LingStrip hits={ling} reveal />
@@ -231,8 +232,6 @@ export function Detect({ onDone, onProgress }: StageProps) {
       <div className={css.left}>
         <StageHead title="소리가 나면 바로 눌러 주세요" why="소리가 날 수도, 안 날 수도 있어요." />
         <Pad
-          doka={win !== null ? 'listening' : paused ? 'resting' : 'idle'}
-          band="high"
           active={win !== null}
           status={<span className={css.listenStatus} data-on={win !== null || undefined} role="status" aria-live="polite">
             {win !== null ? '듣는 시간' : paused ? '멈춤' : '다음을 기다려요'}
@@ -245,7 +244,7 @@ export function Detect({ onDone, onProgress }: StageProps) {
               <span className={`${css.windowLabel} mono`}>{(WINDOW_MS / 1000).toFixed(1)}초</span>
             </div>
           }
-          foot={<>아·우·이 기계 생성 음성 · 쉬·스·음 합성 소리</>}
+          foot={<>아, 우, 이는 기계 생성 음성, 쉬, 스, 음은 합성 소리</>}
         />
       </div>
       <div className={css.right}>

@@ -1,31 +1,41 @@
-.h2 { font-size: var(--fs-lg); }
-.person { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-4) var(--s-5); }
-.person div { display: grid; gap: 2px; line-height: 1.35; }
-.person b { font-weight: var(--fw-semibold); font-size: var(--fs-md); }
+/* 선생님·보호자 연결 (v4): a person is a block on the white page (name, then hairline switch rows), the code and the
+   empty states sit on one tinted face each. No shadow cards. */
+.h2 { font-size: 1.25rem; font-weight: var(--fw-heavy); letter-spacing: -0.035em; }
+.line { display: block; }
+
+/* one linked (or asking) person */
+.card { border-bottom: 1px solid var(--hairline); padding-bottom: var(--s-2); }
+.card + .card { margin-top: var(--s-6); }
+.person { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) 0 var(--s-4); }
+.person div { display: grid; gap: 1px; line-height: 1.35; min-width: 0; }
+.person b { font-weight: var(--fw-heavy); font-size: var(--fs-lg); letter-spacing: -0.03em; }
 .person small { font-size: var(--fs-sm); color: var(--ink-2); }
 .avatar {
-  flex: none; width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center;
-  background: var(--paper-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hairline-strong); font-weight: var(--fw-bold); font-size: var(--fs-lg);
+  flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--action-tint); color: var(--action-ink); font-weight: var(--fw-heavy); font-size: var(--fs-lg);
 }
-.homework, .sees { display: grid; gap: var(--s-2); padding: var(--s-4) var(--s-5); }
-.sees { padding-left: 0; padding-right: 0; padding-bottom: 0; }
-.sees h3 { padding: 0 var(--s-5); }
-.homework h3, .sees h3 { font-size: var(--fs-sm); color: var(--ink-2); font-weight: var(--fw-semibold); }
-.homework ul { list-style: none; margin: 0; padding: 0; display: grid; }
-.homework li { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) 0; flex-wrap: wrap; }
-.homework li + li { border-top: 1px dashed var(--hairline); }
-.hwText { flex: 1; display: grid; gap: 2px; min-width: 12rem; line-height: 1.35; }
-.hwText b { font-weight: var(--fw-semibold); }
-.hwText small { font-size: var(--fs-sm); color: var(--ink-2); }
-.hwCount { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); }
-.cut { padding: var(--s-3) var(--s-5) var(--s-4); }
-.guardian.guardian { display: flex; align-items: flex-start; gap: var(--s-3); }
+.homework, .sees { display: grid; gap: 0; padding: var(--s-3) 0 0; }
+.homework h3, .sees h3 { margin-bottom: var(--s-1); font-size: var(--fs-sm); color: var(--ink-3); font-weight: var(--fw-bold); }
+.sees > div + div { border-top: 1px solid var(--hairline); }
+.ask { padding: 0 0 var(--s-3); }
+.ask b { font-weight: var(--fw-semibold); }
+.decide { display: grid; gap: var(--s-3); padding: var(--s-4) 0; }
+
+/* empty states: the icon beside the words on one tinted face */
+.guardian.guardian { display: flex; align-items: flex-start; flex-wrap: wrap; gap: var(--s-3); }
+.guardian > p { flex: 1 1 16rem; }
+.guardian > div { flex-basis: 100%; padding-left: calc(28px + var(--s-3)); }
 .guardian svg { flex: none; color: var(--ink-2); }
 .guardian b { font-weight: var(--fw-semibold); }
-.code { display: flex; gap: 4px; font-size: var(--fs-2xl); margin: var(--s-1) 0; min-width: 0; }
+.plain.plain { padding: var(--s-2) 0 0; }
+.plain.plain > * + * { border-top: 0; }
+.howSec { padding-top: var(--s-2); }
+
+/* the connection code: eight big letters on white cells inside the tinted face */
+.code { display: flex; gap: 4px; font-size: var(--fs-2xl); font-weight: var(--fw-heavy); margin: var(--s-1) 0; min-width: 0; }
 .code span {
   flex: 1 1 0; min-width: 0; max-width: 3rem; aspect-ratio: 4 / 5; display: grid; place-items: center; border-radius: var(--r-sm);
-  background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--hairline-strong); color: var(--ink);
+  background: var(--surface); color: var(--ink);
 }
 .code span:nth-child(4) { margin-right: var(--s-2); }
 .codeBtns { display: flex; gap: var(--s-2); flex-wrap: wrap; }
@@ -34,17 +44,14 @@
 .codeInput { letter-spacing: 0.12em; text-transform: uppercase; }
 .codeInput::placeholder { font-family: var(--font-sans); letter-spacing: 0; text-transform: none; }
 .field { display: grid; gap: var(--s-2); }
-.label { font-weight: var(--fw-semibold); font-size: var(--fs-sm); }
-.ask { padding: 0 var(--s-5) var(--s-2); }
-.ask b { font-weight: var(--fw-semibold); }
-.decide { display: grid; gap: var(--s-3); padding: var(--s-4) var(--s-5); }
+.label { font-weight: var(--fw-bold); font-size: var(--fs-sm); }
 .error {
-  padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--retry); color: var(--ink);
-  font-weight: var(--fw-medium); font-size: var(--fs-sm);
+  padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  color: var(--ink); font-weight: var(--fw-medium); font-size: var(--fs-sm);
 }
-.how { margin: 0; padding-left: 1.25em; display: grid; gap: var(--s-2); color: var(--ink-2); }
-.how b { color: var(--ink); font-weight: var(--fw-semibold); }
-.example {
-  display: inline-flex; align-items: center; vertical-align: 0.15em; margin-left: var(--s-1); padding: 1px 8px; border-radius: var(--r-full);
-  font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--hairline-strong);
-}
+.how { list-style: none; margin: 0; padding: 0; display: grid; color: var(--ink-2); }
+.how li { padding: var(--s-3) 0; font-size: var(--fs-sm); }
+.how li + li { border-top: 1px solid var(--hairline-strong); }
+.how b { display: block; color: var(--ink); font-size: var(--fs-md); font-weight: var(--fw-bold); letter-spacing: -0.02em; }
+:global(:root[data-contrast='high']) .card { border-bottom-width: 2px; }
+:global(:root[data-contrast='high']) .code span { box-shadow: inset 0 0 0 2px var(--ink); }

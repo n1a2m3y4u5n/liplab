@@ -128,7 +128,7 @@ export function Din({ onDone, onProgress }: StageProps) {
     return (
       <div className={css.split}>
         <div className={css.left}>
-          <StageHead title="잡음 속에서 숫자 세 개를 들어요" why="‘쏴’ 하는 잡음 속에서 숫자 세 개가 나와요. 들린 대로 눌러 주세요. 맞히면 잡음이 조금 커지고, 어려우면 작아져요." />
+          <StageHead title="잡음 속에서 숫자 세 개를 들어요" why="맞히면 잡음이 조금 커지고, 어려우면 작아져요." />
           {stream && (
             <p className={css.callout}><b>참고용</b> 보청기·인공와우로 바로 들으면 기기의 잡음 줄이기가 말소리를 바꿔서, 이 결과는 시작점을 올리는 데 쓰지 않아요.</p>
           )}
@@ -182,12 +182,10 @@ export function Din({ onDone, onProgress }: StageProps) {
       <div className={css.left}>
         <StageHead title="들린 숫자 세 개를 눌러 주세요" why={stream ? '참고용으로 진행해요. 잘 안 들려도 괜찮아요.' : '잘 안 들려도 짐작해서 눌러도 돼요.'} />
         <Pad
-          doka={player.playing ? 'listening' : 'watching'}
-          band="mid"
           active={player.playing}
           status={<PlayStatus playing={player.playing} what="숫자 + 잡음" idle={heard ? '입력해 주세요' : '준비 중'} />}
           wave={<SpectralWave bars={cur?.bars ?? null} playback={player.pb} height={72} label="잡음과 숫자의 소리 모양" />}
-          foot={<>기계 생성 음성 · 남성 1 · 말소리 모양 잡음</>}
+          foot={<>기계 생성 음성(남성 1)과 말소리 모양 잡음</>}
         >
           <div className={css.entry} data-testdigits={import.meta.env.DEV ? cur?.digits ?? '' : undefined} data-testsnr={import.meta.env.DEV ? snr : undefined} aria-live="polite" aria-label={`입력한 숫자 ${typed.split('').join(' ') || '없음'}`}>
             {[0, 1, 2].map((i) => (

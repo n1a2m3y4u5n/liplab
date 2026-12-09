@@ -1,4 +1,5 @@
 import { useId, useMemo, useState, type FormEvent } from 'react';
+import { Link } from 'react-router';
 import { m as motion, AnimatePresence } from 'motion/react';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { NotePencil, Trash } from '@phosphor-icons/react';
@@ -109,13 +110,13 @@ function Item({ n }: { n: EarNote }) {
       <span className={`${css.date} mono`}>{fmtK(n.date)}</span>
       <span className={css.dot} aria-hidden />
       <div className={css.body}>
+        <span className={css.kind}>{KIND_LABEL[n.kind]}</span>
         <div className={css.itemHead}>
-          <span className={css.kind}>{KIND_LABEL[n.kind]}</span>
           <b>{n.title}</b>
           {n.level && <Level v={n.level} />}
         </div>
         {n.body && <p>{n.body}</p>}
-        {n.helped && <p className={css.helped}>도움: {n.helped.join(' · ')}</p>}
+        {n.helped && <p className={css.helped}>도움: {n.helped.join(', ')}</p>}
       </div>
       <button type="button" className={css.del} onClick={() => removeNote(n.id)} aria-label={`${n.title} 노트 지우기`}><Trash size={16} /></button>
     </motion.li>
@@ -143,11 +144,11 @@ export function Notes() {
   const hardest = notes.filter((n) => n.kind === 'situation' && n.level).sort((a, b) => (b.level ?? 0) - (a.level ?? 0)).slice(0, 3);
 
   return (
-    <div className={page.page}>
+    <div className={`${page.page} ${css.page}`}>
       <PageHead
         back={{ to: '/me', label: '나' }}
         title="내 귀 노트"
-        lead="기기, 조절, 힘들었던 상황을 적어 두면 연습 기록과 나란히 볼 수 있어요."
+        lead="기기, 조절, 힘들었던 상황을 적어 연습과 나란히 봐요."
         actions={!open && <Button variant="primary" icon={<NotePencil size={20} aria-hidden />} onClick={() => setOpen(true)}>노트 쓰기</Button>}
       />
       <div className={css.grid}>
@@ -171,9 +172,9 @@ export function Notes() {
             {notes.length === 0 ? (
               <div className={css.empty}>
                 <span className={css.emptyRule} aria-hidden>{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</span>
-                <p><b>아직 노트가 없어요.</b> 보청기나 인공와우를 바꾼 날, 조절 받은 날, 유난히 힘들었던 상황을 한 줄씩 적어 두면 여기에 날짜순으로 쌓여요.</p>
+                <p><b>아직 노트가 없어요.</b> 기기를 바꾼 날, 조절 받은 날, 힘들었던 상황을 한 줄씩 적어요.</p>
                 <ul className={css.kinds}>
-                  <li><i data-kind="device" aria-hidden />기기 · 맵핑·조절 <span>연습 그래프에 세로 점선으로 표시돼요</span></li>
+                  <li><i data-kind="device" aria-hidden />기기, 맵핑·조절 <span>연습 그래프에 세로 점선으로 표시돼요</span></li>
                   <li><i data-kind="situation" aria-hidden />상황 <span>얼마나 어려웠는지, 무엇이 도움이 됐는지</span></li>
                   <li><i data-kind="fatigue" aria-hidden />피로 <span>귀가 얼마나 피곤했는지</span></li>
                 </ul>
@@ -195,11 +196,11 @@ export function Notes() {
             <h2 id="ctx-h" className={css.sideH}>연습과 나란히</h2>
             {rec.sessions.length > 0 ? (
               <>
-                <p className={page.note}>세로 점선이 기기·조절 날짜예요. 원인이라고 단정하지 않고 맥락으로만 보여 줘요.</p>
+                <p className={page.note}>세로 점선이 기기·조절한 날이에요. 맥락으로만 봐 주세요.</p>
                 <WeeksStrip weeks={rec.cal.weeks} todayIdx={rec.cal.todayIdx} goal={WEEKLY_GOAL} markers={markers} />
               </>
             ) : (
-              <p className={page.note}>연습을 시작하면 연습한 날 막대 옆에 기기·조절 날짜가 세로 점선으로 놓여요.</p>
+              <p className={page.note}>연습을 하면 연습한 날 옆에 기기·조절 날짜가 점선으로 놓여요.</p>
             )}
           </section>
           <section className={`${page.card} ${css.sideCard} sq`} aria-labelledby="key-h">
@@ -210,7 +211,7 @@ export function Notes() {
                   <li key={n.id}><span className="mono">{n.date.replace(/-/g, '.')}</span><span>{n.title}</span></li>
                 ))}
               </ol>
-            ) : <p className={page.note}>적어 둔 날짜가 없어요. ‘기기’나 ‘맵핑·조절’ 노트를 쓰면 여기와 병원용 기록에 들어가요.</p>}
+            ) : <p className={page.note}>‘기기’나 ‘맵핑·조절’ 노트를 쓰면 여기에 모여요.</p>}
             {lastMap && <p className={page.note}>마지막 조절 뒤 <b className="mono">{daysBetween(fromIso(lastMap.date), new Date())}</b>일 지났어요.</p>}
           </section>
           {(hardest.length > 0 || helpCount.length > 0) && (
@@ -228,7 +229,7 @@ export function Notes() {
               )}
             </section>
           )}
-          <p className={page.note}>노트는 이 기기에만 저장되고, ‘병원 갈 때 보여 주기’에 기기·조절 날짜만 들어가요.</p>
+          <p className={page.note}>노트는 이 기기에만 있어요. 기기·조절 날짜는 <Link to="/records/report" className={css.reportLink}>병원 갈 때 보여 주기</Link> 종이에 들어가요.</p>
         </motion.aside>
       </div>
     </div>

@@ -4,7 +4,6 @@ import { m as motion } from 'motion/react';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { SoundMap } from '../../components/SoundMap';
 import { PHONEMES, BAND_LABEL, bandOf } from '../../data/phonemes';
-import type { Band } from '../../components/Doka';
 import { PhonemeDetail } from '../../components/records/PhonemeDetail';
 import { useRecords } from '../../components/records/useRecords';
 import { Sparkline } from '../../components/charts/Sparkline';
@@ -21,6 +20,7 @@ import page from '../../components/practice/page.module.css';
 import css from './Records.module.css';
 
 type Mastery = PhonemeMastery['state'];
+type Band = ReturnType<typeof bandOf>;
 const STATE_LABEL: Record<Mastery, string> = { familiar: '익숙해요', practicing: '연습 중', new: '아직' };
 type BandF = Band | 'all';
 type StateF = Mastery | 'all';
@@ -57,17 +57,17 @@ export function RecordsMap() {
   const plan = todayPlan(profile, rec.sessions);
 
   return (
-    <div className={page.page}>
+    <div className={`${page.page} ${css.wide}`}>
       <PageHead
         back={{ to: '/me', label: '나' }}
         title="소리 지도 자세히"
-        lead="말소리를 높낮이(가로)와 크기(세로)에 놓았어요. 점의 모양이 내 연습 상태예요."
-        ledger={heard ? <>들은 소리 <b>{heard}</b>/{PHONEMES.length} · 익숙해요 <b>{rec.totals.familiar}</b> · 최근 <b>{weeks}</b>주</> : undefined}
+        lead="말소리를 높낮이(가로)와 크기(세로)에 놓고, 점 모양으로 연습 상태를 보여요."
+        ledger={heard ? <>들은 소리 <b>{heard}</b>/{PHONEMES.length}, 익숙해요 <b>{rec.totals.familiar}</b>, 최근 <b>{weeks}</b>주</> : undefined}
       />
       <motion.div className={css.mapPage} {...enter(1, reduce)}>
         {heard === 0 && (
           <div className={`${css.mapEmpty} sq`}>
-            <p><b>아직 연습한 소리가 없어요.</b> 듣기 연습을 마치면 들은 소리의 점이 채워지고, 아래 표에 소리마다 주별 정답이 쌓여요.</p>
+            <p><b>아직 연습한 소리가 없어요.</b> 듣기 연습을 마치면 들은 소리의 점이 채워져요.</p>
             {profile.onboarded && plan.listening && <ButtonLink to="/session/today" variant="primary" size="md">첫 연습 {plan.minutes}분 시작</ButtonLink>}
           </div>
         )}
@@ -100,7 +100,7 @@ export function RecordsMap() {
         <div className={css.mapGrid}>
           <div className={css.bigMap}>
             <SoundMap mastery={rec.mastery} audiogram={audio ? line : undefined} selected={sel} onSelect={setSel} dimmed={dimmed} size="large" />
-            {line && audio && <p className={page.note}>빗금은 입력한 청력 곡선보다 작은 소리, 즉 <b>들리기 어려울 수 있는 영역</b>이에요. 청력검사 결과를 대신하지 않아요.</p>}
+            {line && audio && <p className={page.note}>빗금은 입력한 청력 곡선보다 작아 <b>들리기 어려울 수 있는 소리</b>예요. 청력검사가 아니에요.</p>}
           </div>
           <aside className={css.mapAside}>
             <div className={`${css.detailCard} sq`} ref={detailRef}>
@@ -112,7 +112,7 @@ export function RecordsMap() {
         <section aria-labelledby="tbl-h" className={page.block}>
           <div className={page.blockHead}>
             <h2 id="tbl-h">소리별 기록</h2>
-            <span className={page.meta}>낮은 소리부터 · 점선 = 기준 {pct(MASTERY_RULE.threshold)}%</span>
+            <span className={page.meta}>낮은 소리부터, 점선은 기준 {pct(MASTERY_RULE.threshold)}%</span>
           </div>
           <div className={`${css.tableWrap} sq`}>
             <table className={css.table}>
@@ -155,7 +155,7 @@ export function RecordsMap() {
               </tbody>
             </table>
           </div>
-          <p className={page.note}>최근 정답은 최근 기록에 더 무게를 둔 첫 시도 정답률이에요. 이 값이 {pct(MASTERY_RULE.threshold)}% 이상이고, {MASTERY_RULE.minItems}번 이상, 목소리 {MASTERY_RULE.minTalkers}명 이상으로 들으면 ‘익숙해요’가 돼요.</p>
+          <p className={page.note}>최근 첫 시도 정답이 {pct(MASTERY_RULE.threshold)}% 이상, {MASTERY_RULE.minItems}번 이상, 목소리 {MASTERY_RULE.minTalkers}명 이상이면 ‘익숙해요’가 돼요.</p>
         </section>
       </motion.div>
     </div>

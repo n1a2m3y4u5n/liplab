@@ -22,11 +22,12 @@
 .wake[data-state='on'] svg { color: var(--ink); }
 @media (min-width: 600px) { .deck { display: inline-flex; } }
 
-/* stage: one big sheet. The slide is draggable, the rot layer turns 180° for the person across. */
+/* stage (v4): one big tinted face, no shadow. The slide is draggable, the rot layer turns 180° for the person across. */
 .stage {
   position: relative; margin: 0 var(--gutter); overflow: hidden;
-  border-radius: var(--r-xl); background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--hairline);
+  border-radius: 28px; background: var(--paper-2); color: var(--ink);
 }
+@media (min-width: 1024px) { .stage { border-radius: 36px; } }
 .slide { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; }
 .slide:active { cursor: grabbing; }
 .rot { position: absolute; inset: 0; }
@@ -39,7 +40,7 @@
 .fit { flex: none; width: 100%; display: grid; gap: calc(var(--fit, 2rem) * 0.16); font-size: var(--fit, var(--fs-3xl)); }
 .fit:not([data-ready]) { visibility: hidden; }
 .text {
-  font-size: var(--fit, var(--fs-3xl)); font-weight: var(--fw-bold); line-height: 1.16; letter-spacing: -0.035em;
+  font-size: var(--fit, var(--fs-3xl)); font-weight: var(--fw-heavy); line-height: 1.16; letter-spacing: -0.04em;
   text-wrap: balance; word-break: keep-all; overflow-wrap: normal;
 }
 .note {
@@ -55,17 +56,16 @@
 }
 .nav {
   width: var(--touch-primary); height: var(--touch-primary); display: grid; place-items: center;
-  border: 0; border-radius: var(--r-md); background: var(--surface); color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  border: 0; border-radius: 50%; background: var(--paper-2); color: var(--ink);
   transition: transform var(--dur-press) var(--ease-out), background var(--dur-quick) var(--ease-out);
 }
 .nav:active:not(:disabled) { transform: scale(0.95); }
 .nav:disabled { opacity: 0.4; cursor: default; }
-@media (hover: hover) { .nav:hover:not(:disabled) { background: var(--paper-2); } }
+@media (hover: hover) { .nav:hover:not(:disabled) { background: var(--paper-3); } }
 .flip {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
-  min-height: var(--touch-primary); padding: 0 var(--s-4); border: 0; border-radius: var(--r-md);
-  background: var(--action); color: var(--on-action); font-size: var(--fs-md); font-weight: var(--fw-bold);
+  min-height: var(--touch-primary); padding: 0 var(--s-4); border: 0; border-radius: var(--r-full);
+  background: var(--action); color: var(--on-action); font-size: var(--fs-lg); font-weight: var(--fw-heavy); letter-spacing: -0.02em;
   transition: background var(--dur-quick) var(--ease-out);
 }
 @media (hover: hover) { .flip:hover { background: var(--action-hover); } }
@@ -78,7 +78,7 @@
   color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--hairline-strong);
 }
 
-:global(:root[data-contrast='high']) .stage { box-shadow: 0 0 0 2px var(--ink); }
+:global(:root[data-contrast='high']) .stage { background: var(--surface); box-shadow: inset 0 0 0 2px var(--ink); }
 :global(:root[data-contrast='high']) .nav { box-shadow: inset 0 0 0 2px var(--ink); }
 
 /* not found */
@@ -86,7 +86,7 @@
   min-height: 100dvh; display: grid; align-content: center; justify-items: start; gap: var(--s-3);
   padding: var(--s-8) var(--gutter); max-width: 34rem; margin: 0 auto;
 }
-.missing h1 { font-size: var(--fs-xl); }
+.missing h1 { font-size: 1.75rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; }
 .missing p { color: var(--ink-2); }
 
 /* 필요한 것만 보기: no keyboard hints, bigger arrows */

@@ -1,6 +1,5 @@
 import type { RouteObject } from 'react-router';
 import { Navigate } from 'react-router';
-import { Placeholder } from '../Placeholder';
 
 /**
  * Owned by the onboarding area: /welcome, /onboarding/:step, /check/:stage, /start — all full-screen.
@@ -15,5 +14,5 @@ export const full: RouteObject[] = [
   { path: '/check/:stage', lazy: async () => ({ Component: (await import('./Check')).Check }) },
   { path: '/start', lazy: async () => ({ Component: (await import('./Start')).Start }) },
   // account link placeholder from /welcome ("이미 계정이 있어요"); sign-up comes after the first session (IA §2.1)
-  { path: '/auth/*', element: <Placeholder title="로그인" /> },
+  { path: '/auth/*', element: <Navigate to="/me/account?mode=login" replace /> },
 ];

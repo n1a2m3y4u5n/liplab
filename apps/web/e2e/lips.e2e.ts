@@ -34,7 +34,7 @@ test('lips: watch a lesson, practise lips-only to the end, the log is saved and 
   // a lesson: the engine-driven mouth plays (the word's syllables get marked as it speaks)
   await first.click();
   await expect(page.getByRole('heading', { level: 1, name: /입술이 닫히는 소리/ })).toBeVisible();
-  await expect(page.getByText('미리보기 · 언어재활사 검수 전').first()).toBeVisible();
+  await expect(page.getByText('미리보기, 언어재활사 검수 전').first()).toBeVisible();
   const viewer = page.locator('#viewer');
   await viewer.getByRole('button', { name: '보기', exact: true }).click();
   await expect(viewer.getByRole('button', { name: '멈추기', exact: true })).toBeVisible();

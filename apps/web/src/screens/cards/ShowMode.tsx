@@ -44,7 +44,6 @@ export function ShowMode() {
   const nav = useNavigate();
   const calm = useCalm();
   const cards = useCards((s) => s.cards);
-  const light = useCards((s) => s.showLight);
   const [flipped, setFlipped] = useState(false);
   const [dir, setDir] = useState<1 | -1>(1);
 
@@ -124,7 +123,7 @@ export function ShowMode() {
         </span>
       </header>
 
-      <main className={css.stage} aria-live="polite" data-sheet={light ? 'paper' : undefined}>
+      <main className={css.stage} aria-live="polite">
         <h1 className="visually-hidden">상대에게 보여 주는 카드</h1>
         <AnimatePresence initial={false} custom={dir} mode="popLayout">
           <motion.div

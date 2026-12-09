@@ -15,19 +15,6 @@ import { RATING_LABEL, SITUATIONS, useRealLife } from '../../state/reallife';
 import { byDateDesc, useEarNotes } from '../../state/notes';
 import css from './Report.module.css';
 
-/** Print in the light palette whatever the screen theme is; restore afterwards. */
-function usePrintLight() {
-  useEffect(() => {
-    const el = document.documentElement;
-    let prev: string | undefined;
-    const before = () => { prev = el.dataset.theme; el.dataset.theme = 'light'; };
-    const after = () => { if (prev === undefined) delete el.dataset.theme; else el.dataset.theme = prev; };
-    window.addEventListener('beforeprint', before);
-    window.addEventListener('afterprint', after);
-    return () => { window.removeEventListener('beforeprint', before); window.removeEventListener('afterprint', after); };
-  }, []);
-}
-
 const signed = (db: number) => `${db > 0 ? '+' : db < 0 ? '−' : ''}${Math.abs(Math.round(db))}`;
 
 type RateRow = { id: string; name: ReactNode; sub: ReactNode; n: number; k: number };
@@ -69,7 +56,6 @@ function RateTable({ label, rows }: { label: string; rows: RateRow[] }) {
  * With no practice yet it still prints the device dates and the question lines, and says plainly what will fill it.
  */
 export function Report() {
-  usePrintLight();
   const rec = useRecords();
   const label = useLearnerLabel();
   const audiogram = useProfile((p) => p.audiogram);
@@ -104,7 +90,7 @@ export function Report() {
   const lifeSec = life.length > 0 && (
     <section className={css.sec}>
       <h2>실생활 체크 <small>스스로 적은 느낌</small></h2>
-      <ul className={css.keys}>{life.map((e) => <li key={e.at}><span className="mono">{fmtDot(new Date(e.at))}</span>{SITUATIONS[e.situation].label} · {RATING_LABEL[e.rating]}</li>)}</ul>
+      <ul className={css.keys}>{life.map((e) => <li key={e.at}><span className="mono">{fmtDot(new Date(e.at))}</span>{SITUATIONS[e.situation].label}, {RATING_LABEL[e.rating]}</li>)}</ul>
     </section>
   );
   const ask = (
@@ -117,9 +103,9 @@ export function Report() {
   return (
     <div className={css.screen}>
       <header className={css.toolbar}>
-        <Link to="/me" className={css.tool}><CaretLeft size={18} weight="bold" aria-hidden />나</Link>
+        <Link to="/me" className={css.tool} viewTransition><CaretLeft size={20} weight="bold" aria-hidden />나</Link>
         <p className={css.toolNote}>A4 한 장으로 인쇄하거나 PDF로 저장해서 보여 주세요.</p>
-        <Button variant="primary" size="md" icon={<Printer size={20} aria-hidden />} onClick={() => window.print()}>인쇄 · PDF 저장</Button>
+        <Button variant="primary" size="md" icon={<Printer size={20} aria-hidden />} onClick={() => window.print()}>인쇄하거나 PDF로 저장</Button>
       </header>
 
       <main className={css.sheetWrap}>
@@ -174,8 +160,8 @@ export function Report() {
                 <section className={css.sec}>
                   <h2>잡음 속 듣기 <small>말소리 모양 잡음</small></h2>
                   <p className={css.small}>
-                    잡음 속 문항 <span className="mono">{snr.points.reduce((a, p) => a + p.n, 0)}</span>개 · 가장 시끄러웠던 때 말소리가 잡음보다 <span className="mono">{signed(Math.min(...snr.points.map((p) => p.low)))} dB</span>
-                    {snr.threshold !== null ? <> · 추정 문턱 <span className="mono">{signed(snr.threshold)} dB</span>(참고)</> : ' · 문턱은 아직 추정 중'}
+                    잡음 속 문항 <span className="mono">{snr.points.reduce((a, p) => a + p.n, 0)}</span>개, 가장 시끄러웠던 때 말소리가 잡음보다 <span className="mono">{signed(Math.min(...snr.points.map((p) => p.low)))} dB</span>
+                    {snr.threshold !== null ? <>, 추정 문턱 <span className="mono">{signed(snr.threshold)} dB</span>(참고)</> : ', 문턱은 아직 추정 중'}
                   </p>
                 </section>
               )}
@@ -190,7 +176,7 @@ export function Report() {
 
             <div className={css.stack}>
               <section className={css.sec}>
-                <h2>소리별 첫 시도 정답 <small>들은 소리 {rows.length}개 · 듣기 연습 전체</small></h2>
+                <h2>소리별 첫 시도 정답 <small>들은 소리 {rows.length}개, 듣기 연습 전체</small></h2>
                 <RateTable label="소리" rows={rows.map((p) => {
                   const st = rec.stats[p.id]!;
                   const b = bandOf(p.hz);
@@ -229,8 +215,8 @@ export function Report() {
         )}
 
         <footer className={css.foot}>
-          <span>립랩 · 이 기기의 연습 기록 요약</span>
-          <span>익숙함 기준: 최근 첫 시도 {Math.round(MASTERY_RULE.threshold * 100)}% 이상 · {MASTERY_RULE.minItems}번 이상 · 목소리 {MASTERY_RULE.minTalkers}명 이상</span>
+          <span>립랩, 이 기기의 연습 기록 요약</span>
+          <span>익숙함 기준: 최근 첫 시도 {Math.round(MASTERY_RULE.threshold * 100)}% 이상, {MASTERY_RULE.minItems}번 이상, 목소리 {MASTERY_RULE.minTalkers}명 이상</span>
         </footer>
       </article>
       </main>

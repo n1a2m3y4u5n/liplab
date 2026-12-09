@@ -62,3 +62,38 @@
 /* 필요한 것만 보기: bigger rows, the label at body size or larger */
 :global(:root[data-simple='on']) .item { min-height: 72px; }
 :global(:root[data-simple='on']) .text b { font-size: var(--fs-lg); }
+
+/* ── v4 lines (look="lines"): hairline rows, big words, a violet check on the chosen row only ── */
+.list[data-look='lines'] { gap: 0; column-gap: var(--s-8); }
+.list[data-look='lines'] .item {
+  min-height: 60px; margin: 0 -8px; padding: 10px 8px; gap: var(--s-3);
+  border-radius: var(--r-sm); background: transparent; box-shadow: none;
+}
+.list[data-look='lines'] .item::before {
+  content: ''; position: absolute; top: 0; left: 8px; right: 8px; height: 1px; background: var(--hairline);
+}
+.list[data-look='lines'] .item:first-child::before { display: none; }
+@media (min-width: 600px) { .list[data-look='lines'][data-cols='2'] .item:nth-child(2)::before { display: none; } }
+@media (min-width: 600px) { .list[data-look='lines'][data-cols='3'] .item:nth-child(-n+3)::before { display: none; } }
+.list[data-look='lines'] .item:active { transform: none; background: var(--paper-2); }
+@media (hover: hover) { .list[data-look='lines'] .item:hover:not([data-on]) { background: var(--paper-2); } }
+.list[data-look='lines'] .item:has(input:focus-visible) { outline-offset: -2px; }
+.list[data-look='lines'] .item[data-on] { background: transparent; box-shadow: none; }
+.list[data-look='lines'] .text b { font-size: var(--fs-lg); font-weight: var(--fw-bold); letter-spacing: -0.025em; }
+.list[data-look='lines'] .item[data-on] .text b { color: var(--action-ink); font-weight: var(--fw-heavy); }
+.list[data-look='lines'] .text small { font-size: var(--fs-sm); color: var(--ink-3); }
+.list[data-look='lines'] .art { width: 44px; height: 44px; border-radius: 12px; background: var(--paper-2); }
+/* the mark: nothing until chosen, then a violet disc with a white check (shape + colour + the bolder word) */
+.list[data-look='lines'] .mark { width: 28px; height: 28px; background: transparent; box-shadow: none; }
+.list[data-look='lines'] .item[data-on] .mark { background: var(--action); color: var(--on-action); }
+.list[data-look='lines'] .mark[data-multi] { border-radius: 9px; }
+/* grid + lines: two short words per line on phones, hairline under each; the icon stands bare */
+.list[data-look='lines'][data-layout='grid'] .item { min-height: var(--touch-primary); padding: 8px; }
+.list[data-look='lines'][data-layout='grid'] .art { width: 28px; height: 28px; background: none; }
+.list[data-look='lines'][data-layout='grid'] .item[data-on] .art { color: var(--action-ink); }
+.list[data-look='lines'][data-layout='grid'] .item:nth-child(2)::before { display: none; }
+@media (min-width: 600px) { .list[data-look='lines'][data-layout='grid'][data-cols='3'] .item:nth-child(3)::before { display: none; } }
+:global(:root[data-contrast='high']) .list[data-look='lines'] .item { box-shadow: none; }
+:global(:root[data-contrast='high']) .list[data-look='lines'] .item::before { height: 2px; background: var(--ink); }
+:global(:root[data-contrast='high']) .list[data-look='lines'] .item[data-on] { box-shadow: inset 0 0 0 3px var(--action); }
+:global(:root[data-simple='on']) .list[data-look='lines'] .item { min-height: 72px; }

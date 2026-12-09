@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { m as motion } from 'motion/react';
-import { DownloadSimple, FirstAid, Trash } from '@phosphor-icons/react';
+import { DownloadSimple, Trash } from '@phosphor-icons/react';
 import { Button } from '../../components/ui/Button';
 import { Confirm } from '../../components/ui/Confirm';
 import { PageHead } from '../../components/ui/PageHead';
@@ -14,9 +14,22 @@ import css from './Privacy.module.css';
 
 const STORE_NAMES: Record<string, string> = {
   'liplab.profile.v1': '듣기 프로필',
+  'liplab.check.v1': '소리 체크 결과',
+  'liplab.practice.v1': '듣기 연습 기록',
+  'liplab.lips.v1': '입모양 연습 기록',
+  'liplab.lips.view.v1': '입모양 보기 방식',
+  'liplab.lab.listen.v1': '듣기 실험 기록',
+  'liplab.earNotes.v1': '내 귀 노트',
+  'liplab.reallife.v1': '실생활 체크',
   'liplab.settings.v1': '보기 설정',
-  'liplab.cards.v1': '카드와 함께 카드',
-  'liplab.me.v1': '동의 기록·연결',
+  'liplab.cards.v1': '대화 카드',
+  'liplab.cards.say': '쓰다 만 말',
+  'liplab.me.v1': '동의 기록',
+  'liplab.sharing.v1': '선생님·보호자 연결',
+  'liplab.homework.v1': '받은 숙제',
+  'liplab.auth.v1': '로그인 상태',
+  'liplab.sync.v1': '백업 상태',
+  'liplab.onboarding.v1': '처음 설정 답',
 };
 const KEY_WORDS: Record<string, string> = { health: '건강정보', 'family-voice': '가족 목소리 녹음', 'launch-news': '출시 소식', 'founder-intent': '창립 회원가 의향' };
 
@@ -82,19 +95,19 @@ export function Privacy() {
 
   return (
     <div className={m.page}>
-      <PageHead back={{ to: '/me', label: '나' }} title="내 데이터" lead="내 기록은 내 것이에요. 가입 전인 지금은 모두 이 기기에만 저장돼요." />
+      <PageHead back={{ to: '/me', label: '나' }} title="내 데이터" lead="내 기록은 내 것이에요. 지금은 이 기기에만 있어요." />
 
       <div className={m.cols}>
         <div className={m.stack}>
           <motion.section className={m.section} aria-labelledby="consent-title" {...enter(0, calm)}>
-            <div className={m.sectionHead}><h2 id="consent-title">동의</h2><span className={m.meta}>언제든 바꿀 수 있어요</span></div>
+            <div className={m.sectionHead}><h2 id="consent-title">동의</h2></div>
             <div className={m.panel}>
-              <Toggle checked={p.healthConsent} onChange={setHealth} icon={<FirstAid size={22} />} label="건강정보 동의" hint="기기와 청력검사 결과를 받아 연습을 맞추는 데 써요">
+              <Toggle checked={p.healthConsent} onChange={setHealth} label="건강정보 동의" hint="기기와 청력검사 결과로 연습을 맞춰요">
                 <dl className={css.explain}>
-                  <div><dt>받는 것</dt><dd>쓰는 기기(보청기·인공와우), 인공와우 켠 날, 청력검사 결과</dd></div>
-                  <div><dt>쓰는 곳</dt><dd>내 소리 지도와 연습 시작점 계산. 다른 곳에는 쓰지 않아요</dd></div>
-                  <div><dt>보관</dt><dd>가입 전에는 이 기기에만, 가입 뒤에는 암호화해서 보관해요</dd></div>
-                  <div><dt>끄면</dt><dd>위 정보를 바로 지우고, 자기 평가와 연습 기록만으로 맞춰요. 앱은 그대로 쓸 수 있어요</dd></div>
+                  <div><dt>받는 것</dt><dd>보청기·인공와우, 인공와우 켠 날, 청력검사 결과</dd></div>
+                  <div><dt>쓰는 곳</dt><dd>소리 지도와 연습 시작점 계산에만 써요</dd></div>
+                  <div><dt>보관</dt><dd>가입 전엔 이 기기에만, 가입 뒤엔 암호화해서 둬요</dd></div>
+                  <div><dt>끄면</dt><dd>바로 지우고, 연습 기록만으로 맞춰요</dd></div>
                 </dl>
                 {askHealth && (
                   <div className={css.inset}>
@@ -112,8 +125,8 @@ export function Privacy() {
                   {log.map((e, i) => (
                     <li key={i}>
                       <span className="num">{dateKo(e.at)} {new Date(e.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</span>
-                      <span>{KEY_WORDS[e.key]} {e.on ? '동의' : '철회'}{e.note ? ` · ${e.note}` : ''}</span>
-                      <span className="mono">{e.version}</span>
+                      <span>{KEY_WORDS[e.key]} {e.on ? '동의' : '철회'}{e.note ? `, ${e.note}` : ''}</span>
+                      <span className="mono">{e.version.replace(/\s*·\s*/g, ', ')}</span>
                     </li>
                   ))}
                 </ol>
@@ -142,17 +155,17 @@ export function Privacy() {
               </details>
               <div className={css.dl}>
                 <Button variant="secondary" onClick={download} icon={<DownloadSimple size={20} aria-hidden />}>내 데이터 파일로 내려받기</Button>
-                <p className={m.note} aria-live="polite">{downloaded ? '내려받았어요. 다른 앱에서도 열 수 있는 형식(JSON)이에요.' : '녹음은 들어 있지 않아요. 가족 목소리 녹음은 이 탭의 메모리에만 있어요.'}</p>
+                <p className={m.note} aria-live="polite">{downloaded ? '내려받았어요. 다른 앱에서도 여는 형식(JSON)이에요.' : '녹음은 들어 있지 않아요.'}</p>
               </div>
             </div>
           </motion.section>
 
           <motion.section className={m.section} aria-labelledby="del-title" {...enter(2, calm)}>
             <div className={m.sectionHead}><h2 id="del-title">모두 지우기</h2></div>
-            <div className={`${m.panel} ${m.panelPad}`}>
+            <div className={`${m.panel} ${css.wipe}`}>
               {del === 0 && (
                 <>
-                  <p className={m.note}>프로필, 설정, 카드, 동의 기록을 이 기기에서 모두 지워요. 처음 화면으로 돌아가요.</p>
+                  <p className={m.note}>이 기기의 기록을 모두 지우고 처음 화면으로 돌아가요.</p>
                   <div><Button variant="quiet" onClick={() => setDel(1)} icon={<Trash size={20} aria-hidden />}>모든 기록 지우기</Button></div>
                 </>
               )}

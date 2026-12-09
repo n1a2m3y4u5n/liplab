@@ -1,56 +1,60 @@
-/* The sound pad of the listening units: the same object as the session's (Doka on the card, the clip's real shape
-   in a well, one play button, the rate), so every listening screen plays sound the same way. */
+/* 듣기 단원의 소리 무대(v4, Session.module.css와 같은 결): 큰 둥근 재생 버튼 하나가 주인공, 그 아래 소리 모양,
+   빠르기, 음성 표시. 휴대폰은 흰 바탕 그대로, PC는 옅은 바닥 위에. 마스코트 없음. */
 .pad {
-  position: relative; border-radius: var(--r-xl);
-  background: var(--surface); box-shadow: 0 0 0 1px var(--hairline);
-  padding: var(--s-5) var(--s-5) var(--s-4);
-  display: grid; gap: var(--s-4);
-  transition: box-shadow var(--dur-quick) var(--ease-out);
+  position: relative; display: grid; gap: var(--s-4); justify-items: center; min-width: 0;
+  padding: var(--s-4) 0 var(--s-2);
 }
-.pad[data-playing] { box-shadow: 0 0 0 2px var(--iris); }
-.pad[data-tone='ink'][data-playing] { box-shadow: 0 0 0 2px var(--ink); }
-@media (max-width: 599px) { .pad { padding: var(--s-4) var(--s-4) var(--s-3); gap: var(--s-3); } }
+@media (min-width: 900px) {
+  .pad { gap: var(--s-5); padding: 44px 32px 36px; border-radius: 40px; background: var(--paper-2); }
+}
 
 /* a whole sentence has no single frequency: its shape is drawn in ink, the marked stretch in a darker ink */
 .pad[data-tone='ink'] [role='img'][data-band] { --c: var(--ink-2); }
 
-.dokaSpot { position: absolute; left: var(--s-4); top: calc(var(--s-6) * -1 - 6px); }
-.waveWrap {
-  margin-top: var(--s-6);
-  padding: var(--s-3) var(--s-2);
-  border-radius: var(--r-md);
-  background:
-    linear-gradient(var(--hairline), var(--hairline)) center / 100% 1px no-repeat,
-    var(--surface-2);
-}
-@media (min-width: 900px) { .waveWrap { padding: var(--s-5) var(--s-3); } }
-
-.controls { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.playSpot { display: grid; justify-items: center; gap: 14px; }
 .play {
-  display: inline-flex; align-items: center; gap: var(--s-2); white-space: nowrap; flex: none;
-  min-height: var(--touch-primary); padding: 0 var(--s-6) 0 var(--s-5);
-  border: 0; border-radius: var(--r-md);
+  width: 132px; height: 132px; border: 0; border-radius: 50%; display: grid; place-items: center;
   background: var(--action); color: var(--on-action);
-  font-size: var(--fs-md); font-weight: var(--fw-bold);
+  box-shadow: 0 0 0 12px var(--action-tint), 0 18px 34px -12px color-mix(in oklab, var(--action) 80%, transparent);
+  transition: box-shadow var(--dur-move) var(--ease-out), background var(--dur-quick) var(--ease-out);
 }
-.play:disabled { background: var(--paper-2); color: var(--ink-3); cursor: progress; }
+.play svg { margin-left: 4px; }
+.pad[data-playing] .play { box-shadow: 0 0 0 20px var(--action-tint), 0 18px 34px -12px color-mix(in oklab, var(--action) 80%, transparent); }
+.play:disabled { background: var(--paper-2); color: var(--ink-3); cursor: progress; box-shadow: 0 0 0 12px var(--paper-2); }
 @media (hover: hover) { .play:not(:disabled):hover { background: var(--action-hover); } }
-.rate { display: inline-flex; padding: 3px; border-radius: var(--r-md); background: var(--paper-2); }
+@media (min-width: 900px) {
+  .play { width: 168px; height: 168px; box-shadow: 0 0 0 16px var(--action-tint), 0 24px 40px -14px color-mix(in oklab, var(--action) 85%, transparent); }
+  .pad[data-playing] .play { box-shadow: 0 0 0 24px var(--action-tint), 0 24px 40px -14px color-mix(in oklab, var(--action) 85%, transparent); }
+  .play svg { width: 60px; height: 60px; }
+}
+.playCap { margin-top: 10px; font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--ink-2); }
+
+.waveWrap { width: 100%; max-width: 440px; }
+
+.rate { display: inline-flex; padding: 4px; border-radius: var(--r-full); background: var(--paper-2); }
+@media (min-width: 900px) { .rate { background: var(--paper-3); } }
 .rate button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: var(--touch-primary); padding: 0 var(--s-3); white-space: nowrap;
-  border: 0; border-radius: 10px; background: transparent; font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--ink-2);
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 0 var(--s-4); white-space: nowrap;
+  border: 0; border-radius: var(--r-full); background: transparent; font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--ink-3);
   transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
 }
-.rate button small { font-size: var(--fs-xs); color: var(--ink-3); }
-@media (max-width: 479px) { .rate button { padding: 0 10px; } .rate button small { display: none; } }
-.rate button[aria-checked='true'] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--hairline-strong); }
+.rate button small { font-size: var(--fs-xs); color: inherit; opacity: 0.75; }
+@media (max-width: 479px) { .rate button { padding: 0 12px; } .rate button small { display: none; } }
+.rate button[aria-checked='true'] { background: var(--surface); color: var(--action-ink); }
 
-.voice { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: var(--fs-sm); color: var(--ink-2); }
+/* L6 소음: five steps, the filled ones are how loud the noise is now */
+.noise { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--ink-2); }
+.noiseDots { display: inline-flex; gap: 4px; }
+.noiseDots i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.noiseDots i[data-on] { background: var(--action); box-shadow: none; }
+
+.voice { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-3); text-align: center; }
 
 .honest {
-  display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--s-3); align-items: start;
-  padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--paper-2);
+  display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--s-3); align-items: start; justify-self: stretch;
+  padding: 16px 18px; border-radius: 20px; background: var(--paper-2);
   font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.55;
 }
-.honest b { color: var(--ink); font-weight: var(--fw-semibold); }
+@media (min-width: 900px) { .honest { background: var(--paper); } }
+.honest b { color: var(--ink); font-weight: var(--fw-bold); }
 .honest svg { margin-top: 1px; }

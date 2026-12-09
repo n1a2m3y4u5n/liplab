@@ -2,20 +2,20 @@
 .track { position: relative; height: 48px; touch-action: none; cursor: pointer; border-radius: var(--r-sm); }
 .track:focus-visible { outline-offset: 6px; }
 .rail, .fill { position: absolute; left: 0; right: 0; top: 50%; height: 10px; margin-top: -5px; border-radius: 5px; }
-.rail { background: var(--action-tint); }
-.fill { background: linear-gradient(90deg, var(--data-soft), var(--data)); transform-origin: left center; transform: scaleX(var(--p)); }
+.rail { background: var(--paper-3); }
+.fill { background: var(--action); transform-origin: left center; transform: scaleX(var(--p)); } /* v4: one solid colour */
 .thumbRail {
   position: absolute; left: 0; right: 0; top: 0; bottom: 0; pointer-events: none;
   transform: translateX(calc((var(--p) - 1) * 100%));
 }
 .thumb {
   position: absolute; right: -16px; top: 50%; width: 32px; height: 32px; margin-top: -16px;
-  border-radius: 50%; background: #ffffff;
-  box-shadow: 0 0 0 3px var(--data), 0 6px 14px -4px rgb(90 59 232 / 0.5);
+  border-radius: 50%; background: var(--surface);
+  box-shadow: 0 0 0 3px var(--action), 0 2px 6px rgb(27 24 51 / 0.12);
 }
 .thumb::after {
   content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px;
-  border-radius: 50%; background: var(--data);
+  border-radius: 50%; background: var(--action);
 }
 .scale { position: relative; height: 30px; }
 .scale i { position: absolute; top: 0; width: 0; height: 0; background: none; } /* tick marks hidden; the numbers (em) stay */
@@ -23,4 +23,4 @@
   position: absolute; top: 13px; left: 50%; transform: translateX(-50%);
   font-style: normal; font-size: 11px; color: var(--ink-3); white-space: nowrap;
 }
-.ends { display: flex; justify-content: space-between; font-size: var(--fs-xs); color: var(--ink-2); font-weight: var(--fw-semibold); margin: 0 -14px; }
+.ends { display: flex; justify-content: space-between; font-size: var(--fs-sm); color: var(--ink-2); font-weight: var(--fw-bold); margin: 0 -14px; }

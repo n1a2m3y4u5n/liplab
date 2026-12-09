@@ -1,21 +1,19 @@
-/* A settings row with an Apple switch: 52×32 track, white knob, on = action blue. */
-.wrap { display: grid; }
+/* A settings row with an Apple switch: 52×32 track, white knob, on = action violet.
+   v4 (decision 0015): the row sits flush on the page between hairlines; no tinted icon tile. */
+.wrap { display: grid; min-width: 0; }
 .row {
-  display: flex; align-items: center; gap: var(--s-4); width: 100%;
-  min-height: 64px; padding: var(--s-3) var(--s-5); border: 0; border-radius: 0;
+  display: flex; align-items: center; gap: var(--s-4); width: calc(100% + 16px);
+  min-height: 68px; margin: 0 -8px; padding: var(--s-3) 8px; border: 0; border-radius: var(--r-sm);
   background: transparent; text-align: left; color: inherit;
   transition: background var(--dur-quick) var(--ease-out);
 }
-@media (hover: hover) { .row:hover:not(:disabled) { background: var(--surface-2); } }
+@media (hover: hover) { .row:hover:not(:disabled) { background: var(--paper-2); } }
 .row:active:not(:disabled) { background: var(--paper-2); }
 .row:disabled { cursor: not-allowed; opacity: 0.5; }
 .row:focus-visible { outline-offset: -3px; }
-.icon {
-  flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
-  background: var(--action-tint); color: var(--action-ink);
-}
+.icon { flex: none; display: grid; place-items: center; width: 28px; color: var(--ink-2); }
 .text { flex: 1; display: grid; gap: 2px; min-width: 0; line-height: 1.35; }
-.text b { font-weight: var(--fw-semibold); font-size: var(--fs-md); }
+.text b { font-weight: var(--fw-bold); font-size: var(--fs-md); letter-spacing: -0.02em; }
 .text small { font-size: var(--fs-sm); color: var(--ink-3); }
 .state {
   flex: none; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-3);

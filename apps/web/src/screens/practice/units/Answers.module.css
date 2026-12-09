@@ -1,5 +1,5 @@
-/* Answer surfaces of the listening units. Same tile language as the session: surface + hairline ring and a 2px
-   ledge, iris never; right = correct tint + ✓, the pick that wasn't = calm sand + ↺, the answer = ring + 정답. */
+/* Answer surfaces of the listening units (v4, as the session): white, one inset hairline, radius 24, heavy text,
+   purple on hover; right = correct tint + ✓, the pick that wasn't = calm sand + ↺, the answer = ring + 정답. */
 
 /* ── tiles (words, numbers) ── */
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
@@ -8,19 +8,20 @@
 @media (min-width: 900px) { .grid[data-n='3']:not([data-long]) { grid-template-columns: repeat(3, minmax(0, 1fr)); } .grid[data-n='3']:not([data-long]) > :last-child:nth-child(odd) { grid-column: auto; } }
 .tile {
   position: relative; display: grid; place-items: center; min-height: 112px; padding: var(--s-4) var(--s-3);
-  border: 0; border-radius: var(--r-lg); color: var(--ink);
-  background: var(--surface); box-shadow: 0 0 0 1.5px var(--hairline-strong), 0 2px 0 var(--hairline-strong);
-  transition: background var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out), opacity var(--dur-move) var(--ease-out);
+  border: 0; border-radius: 24px; color: var(--ink);
+  background: var(--surface); box-shadow: inset 0 0 0 2px var(--hairline);
+  transition: background var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out), opacity var(--dur-move) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
-@media (min-width: 900px) { .tile { min-height: 148px; } }
-@media (hover: hover) { .tile[data-state='idle']:not(:disabled):hover { box-shadow: 0 0 0 2px var(--ink), 0 2px 0 var(--ink); } }
+@media (min-width: 900px) { .tile { min-height: 160px; } }
+@media (hover: hover) { .tile[data-state='idle']:not(:disabled):hover { box-shadow: inset 0 0 0 2.5px var(--action); background: var(--action-tint); color: var(--brand-deep); } }
+.tile[data-state='idle']:not(:disabled):active { transform: scale(0.98); }
 .tile:disabled { cursor: default; }
 .tile[data-state='idle']:disabled { opacity: 0.55; }
 /* key hint as generated content with empty alt text (the shortcut is in aria-keyshortcuts) */
 .tile::before { content: attr(data-key); content: attr(data-key) / ''; position: absolute; left: 12px; top: 10px; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-3); }
-.tile[data-state='correct'] { background: var(--correct-tint); box-shadow: 0 0 0 2.5px var(--correct), 0 2px 0 var(--correct); color: var(--correct-ink); }
-.tile[data-state='retry'] { background: var(--retry); box-shadow: 0 0 0 1.5px var(--hairline-strong); }
-.tile[data-state='reveal'] { box-shadow: 0 0 0 2.5px var(--correct), 0 2px 0 var(--correct); }
+.tile[data-state='correct'] { background: var(--correct-tint); box-shadow: inset 0 0 0 2.5px var(--correct); color: var(--correct-ink); }
+.tile[data-state='retry'] { background: var(--retry); box-shadow: inset 0 0 0 2px var(--hairline-strong); }
+.tile[data-state='reveal'] { box-shadow: inset 0 0 0 2.5px var(--correct); }
 .tile[data-state='dim'] { opacity: 0.45; }
 .mark { position: absolute; right: 12px; top: 12px; }
 .tile[data-state='retry'] .mark, .line[data-state='retry'] .mark { color: var(--ink-2); }
@@ -63,16 +64,16 @@
 .lines { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
 .line {
   position: relative; width: 100%; min-height: 64px; display: grid; grid-template-columns: 28px minmax(0, 1fr) 28px; align-items: center; gap: var(--s-3);
-  padding: var(--s-3) var(--s-4) var(--s-3) var(--s-3); border: 0; border-radius: var(--r-lg); text-align: left; color: var(--ink);
-  background: var(--surface); box-shadow: 0 0 0 1.5px var(--hairline-strong), 0 2px 0 var(--hairline-strong);
+  padding: var(--s-3) var(--s-4) var(--s-3) var(--s-3); border: 0; border-radius: 20px; text-align: left; color: var(--ink);
+  background: var(--surface); box-shadow: inset 0 0 0 2px var(--hairline);
   transition: background var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out), opacity var(--dur-move) var(--ease-out);
 }
-@media (hover: hover) { .line[data-state='idle']:not(:disabled):hover { box-shadow: 0 0 0 2px var(--ink), 0 2px 0 var(--ink); } }
+@media (hover: hover) { .line[data-state='idle']:not(:disabled):hover { box-shadow: inset 0 0 0 2.5px var(--action); background: var(--action-tint); } }
 .line:disabled { cursor: default; }
 .line[data-state='idle']:disabled { opacity: 0.55; }
-.line[data-state='correct'] { background: var(--correct-tint); box-shadow: 0 0 0 2.5px var(--correct), 0 2px 0 var(--correct); color: var(--correct-ink); }
-.line[data-state='retry'] { background: var(--retry); box-shadow: 0 0 0 1.5px var(--hairline-strong); }
-.line[data-state='reveal'] { box-shadow: 0 0 0 2.5px var(--correct), 0 2px 0 var(--correct); }
+.line[data-state='correct'] { background: var(--correct-tint); box-shadow: inset 0 0 0 2.5px var(--correct); color: var(--correct-ink); }
+.line[data-state='retry'] { background: var(--retry); box-shadow: inset 0 0 0 2px var(--hairline-strong); }
+.line[data-state='reveal'] { box-shadow: inset 0 0 0 2.5px var(--correct); }
 .line[data-state='dim'] { opacity: 0.45; }
 .line .mark, .line .tag { position: static; justify-self: end; }
 .line .tag { white-space: nowrap; }
@@ -81,7 +82,7 @@
   font-size: var(--fs-xs); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--hairline-strong);
 }
 .line[data-state='correct'] .lineKey { color: var(--correct-ink); box-shadow: inset 0 0 0 1px var(--correct); }
-.lineText { font-size: var(--fs-lg); font-weight: var(--fw-semibold); line-height: 1.4; word-break: keep-all; }
+.lineText { font-size: var(--fs-lg); font-weight: var(--fw-bold); letter-spacing: -0.02em; line-height: 1.4; word-break: keep-all; }
 .lines[data-kind='reply'] .lineText { font-weight: var(--fw-medium); }
 @media (min-width: 900px) { .line { min-height: 72px; } .lineText { font-size: var(--fs-xl); } }
 /* keywords after an answer: ink underline when it matches what was said, sand with a dotted line when it doesn't */
@@ -93,7 +94,7 @@
 .keypad[data-disabled] { opacity: 0.6; }
 .slots {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-2);
-  padding: var(--s-3); border-radius: var(--r-lg); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--hairline);
+  padding: var(--s-3); border-radius: 24px; background: var(--paper-2);
 }
 .slot {
   position: relative; display: inline-flex; align-items: baseline; justify-content: center; gap: 4px;
@@ -117,11 +118,11 @@
 .keyBtn {
   min-height: 56px; display: grid; place-items: center; border: 0; border-radius: var(--r-md);
   background: var(--surface); color: var(--ink); font-size: var(--fs-xl); font-weight: 600;
-  box-shadow: 0 0 0 1px var(--hairline-strong), 0 1.5px 0 var(--hairline-strong);
+  box-shadow: inset 0 0 0 2px var(--hairline);
 }
 .keyBtn:not(.mono) { font-family: var(--font-sans); font-size: var(--fs-md); }
 .keyBtn[data-on] { background: var(--ink); color: var(--paper); box-shadow: none; }
-@media (hover: hover) { .keyBtn:not(:disabled):hover { box-shadow: 0 0 0 1.5px var(--ink-2), 0 1.5px 0 var(--ink-2); } }
+@media (hover: hover) { .keyBtn:not(:disabled):hover { box-shadow: inset 0 0 0 2.5px var(--action); background: var(--action-tint); } }
 .keyBtn:disabled { opacity: 0.5; }
 
 .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: center; }

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { m as motion } from 'motion/react';
 import { enter, useCalm } from '../../components/ui/useCalm';
-import { Check, Play, SpeakerHigh } from '@phosphor-icons/react';
+import { CaretLeft, CaretRight, Check, Play, SpeakerHigh } from '@phosphor-icons/react';
 import { contrastsOf, unitById, UNITS, type ContrastUnit } from '../../data/curriculum';
 import { PHONEMES } from '../../data/phonemes';
 import { fmtDot } from '../../lib/dates';
@@ -13,11 +13,11 @@ import { PhonemeRuler } from '../../components/charts/PhonemeRuler';
 import { TalkerDots, TickBar, TickScale, TrialStrip } from '../../components/charts/TickBar';
 import { BAND_VAR, pct } from '../../components/charts/useWidth';
 import { ButtonLink } from '../../components/ui/Button';
-import { PageHead } from '../../components/ui/PageHead';
+import { SubHead } from '../../components/practice/SubHead';
 import { phonemeMastery, usePractice, type PhonemeMastery } from '../../state/practice';
 import { useProfile } from '../../state/profile';
 import { MASTERY_RULE, VOICES, VOICE_LABEL, VOICE_SHORT, contrastRecord, coveringSteps, type ContrastRecord } from '../../state/records';
-import page from '../../components/practice/page.module.css';
+import sub from '../../components/practice/sub.module.css';
 import css from './UnitDetail.module.css';
 
 const TALKERS = VOICES.map((v) => ({ id: v, short: VOICE_SHORT[v], label: VOICE_LABEL[v] }));
@@ -137,24 +137,19 @@ export function UnitDetail() {
   const next = items.filter((it) => it.steps.includes(plan.stepIndex) && it.state !== 'familiar').sort((a, b) => acc(a) - acc(b))[0];
 
   return (
-    <div className={page.page}>
-      <PageHead
-        back={{ to: '/practice', label: '연습' }}
-        code={u.id}
-        title={u.title}
-        lead={u.summary}
-        actions={<><span className={page.badge} data-tone="quiet">{u.stage}</span><span className={page.badge} data-tone="quiet">밴드 {u.bands}</span></>}
-      />
+    <div className={sub.page}>
+      <div className={sub.inner}>
+      <SubHead back={{ to: '/practice', label: '연습' }} title={u.title} lead={u.summary} />
 
       <div className={css.grid}>
         <motion.div className={css.ctaWrap} {...enter(1, reduce)}>
-          <section className={`${page.card} ${css.cta} sq`} aria-labelledby="cta-h">
+          <section className={css.cta} aria-labelledby="cta-h">
             {live > 0 ? (
               <>
                 <h2 id="cta-h" className={css.ctaTitle}>
                   대조 <b className="num">{xs.length}</b>개 중 <b className="num">{live}</b>개는 지금 연습 길에서 들어요
                 </h2>
-                <p className={page.note}>
+                <p className={sub.note}>
                   오늘 연습은 <b>{plan.step.title}</b> 단계예요.
                   {next
                     ? next.rec?.n
@@ -164,7 +159,7 @@ export function UnitDetail() {
                   {' '}단계는 기록을 보고 앱이 골라요.
                 </p>
                 {profile.onboarded
-                  ? <ButtonLink to="/session/today" variant="primary" icon={<Play size={20} weight="fill" aria-hidden />} viewTransition>
+                  ? <ButtonLink to="/session/today" variant="primary" size="lg" icon={<Play size={20} weight="fill" aria-hidden />} viewTransition>
                       {plan.first ? '첫 연습' : '오늘 연습'} {plan.minutes}분 시작
                     </ButtonLink>
                   : <ButtonLink to="/welcome" variant="primary">내 시작점 3분 만들기</ButtonLink>}
@@ -172,7 +167,7 @@ export function UnitDetail() {
             ) : (
               <>
                 <h2 id="cta-h" className={css.ctaTitle}>이 단원은 소리 자료를 만드는 중이에요</h2>
-                <p className={page.note}>대조 {xs.length}개의 목소리 녹음을 준비하고 있어요. 열리기 전까지는 연습 길의 단계가 비슷한 소리를 먼저 들려줘요.</p>
+                <p className={sub.note}>대조 {xs.length}개의 녹음을 준비하고 있어요. 그동안 연습 길이 비슷한 소리를 먼저 들려줘요.</p>
                 <ButtonLink to="/practice#listen-path" variant="secondary" size="md">연습 길 보기</ButtonLink>
               </>
             )}
@@ -196,28 +191,27 @@ export function UnitDetail() {
           )}
 
           <section className={css.rule} aria-labelledby="rule-h">
-            <h2 id="rule-h" className={css.sideH}>익숙함 기준 <small>소리마다</small></h2>
+            <h2 id="rule-h" className={css.sideH}>‘익숙해요’가 붙는 때</h2>
             <dl className={css.ruleList}>
-              <div><dt className="mono">{pct(MASTERY_RULE.threshold)}%+</dt><dd>최근 첫 시도 정답</dd></div>
-              <div><dt className="mono">{MASTERY_RULE.minItems}번+</dt><dd>첫 시도</dd></div>
-              <div><dt className="mono">{MASTERY_RULE.minTalkers}명+</dt><dd>서로 다른 목소리</dd></div>
-              <div><dt className="mono">4/5</dt><dd>다시 들은 문항은 최근 5번 중 4번</dd></div>
+              <div><dt className="num">{pct(MASTERY_RULE.threshold)}%</dt><dd>최근 첫 시도 정답</dd></div>
+              <div><dt className="num">{MASTERY_RULE.minItems}번</dt><dd>첫 시도</dd></div>
+              <div><dt className="num">{MASTERY_RULE.minTalkers}명</dt><dd>서로 다른 목소리</dd></div>
             </dl>
-            <p className={page.note}>최근 기록에 더 무게를 둔 정답률이에요. 대조에 든 소리가 모두 익숙해지면 그 대조도 ‘익숙해요’로 표시해요. 아래 막대는 그 대조의 첫 시도 정답을 그대로 센 값이에요.</p>
+            <p className={sub.note}>다시 들은 문항은 최근 5번 중 4번을 맞혀야 해요. 대조에 든 소리가 모두 익숙해지면 그 대조에도 붙어요.</p>
           </section>
         </motion.aside>
 
         <section className={css.list} aria-labelledby="list-h">
-          <div className={page.blockHead}>
-            <h2 id="list-h">대조 단위 <span className="mono">{xs.length}</span></h2>
-            <span className={page.meta}>
-              {count('familiar') > 0 && <>익숙해요 <b className="num">{count('familiar')}</b> · </>}
-              {count('practicing') > 0 && <>연습 중 <b className="num">{count('practicing')}</b> · </>}
-              {count('new') > 0 && <>아직 <b className="num">{count('new')}</b> · </>}
-              준비 중 <b className="num">{count('soon')}</b>
+          <div className={sub.secHead}>
+            <h2 id="list-h">대조 {xs.length}개</h2>
+            <span>
+              {([['familiar', '익숙해요'], ['practicing', '연습 중'], ['new', '아직'], ['soon', '준비 중']] as const)
+                .filter(([k]) => count(k) > 0)
+                .map(([k, t]) => `${t} ${count(k)}`)
+                .join(', ')}
             </span>
           </div>
-          {count('soon') > 0 && <p className={page.note}>‘준비 중’인 대조는 녹음을 만들고 있어요. 지금 연습 길에서는 나오지 않아요.</p>}
+          {count('soon') > 0 && <p className={sub.note}>‘준비 중’인 대조는 녹음을 만들고 있어서 아직 나오지 않아요.</p>}
           {live > 0 && (
             <div className={css.scaleHead} aria-hidden>
               <TickScale />
@@ -236,11 +230,12 @@ export function UnitDetail() {
               </div>
             );
           })}
-          <nav className={css.pager} aria-label="다른 단원">
-            {idx > 0 && <ButtonLink to={`/practice/listen/${UNITS[idx - 1]!.id}`} variant="secondary" size="md"><span className="mono">{UNITS[idx - 1]!.id}</span> {UNITS[idx - 1]!.title}</ButtonLink>}
-            {idx < UNITS.length - 1 && <ButtonLink to={`/practice/listen/${UNITS[idx + 1]!.id}`} variant="secondary" size="md"><span className="mono">{UNITS[idx + 1]!.id}</span> {UNITS[idx + 1]!.title}</ButtonLink>}
-          </nav>
         </section>
+      </div>
+      <nav className={sub.pager} aria-label="다른 단원">
+        {idx > 0 && <Link to={`/practice/listen/${UNITS[idx - 1]!.id}`} viewTransition><CaretLeft size={16} weight="bold" aria-hidden />{UNITS[idx - 1]!.title}</Link>}
+        {idx < UNITS.length - 1 && <Link to={`/practice/listen/${UNITS[idx + 1]!.id}`} viewTransition>{UNITS[idx + 1]!.title}<CaretRight size={16} weight="bold" aria-hidden /></Link>}
+      </nav>
       </div>
     </div>
   );

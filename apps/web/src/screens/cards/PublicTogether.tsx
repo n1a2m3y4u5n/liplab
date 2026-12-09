@@ -1,5 +1,6 @@
 import { useParams } from 'react-router';
 import { m as motion } from 'motion/react';
+import { Check } from '@phosphor-icons/react';
 import { Logo } from '../../components/Logo';
 import { EASE_OUT, useCalm } from '../../components/ui/useCalm';
 import { togetherTitle, useTogether } from '../../components/cards/useTogether';
@@ -41,7 +42,7 @@ export function PublicTogether() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: calm ? 0 : 0.1 + i * 0.06, duration: calm ? 0.2 : 0.5, ease: EASE_OUT }}
             >
-              <span className={`${css.num} mono`} aria-hidden>{String(i + 1).padStart(2, '0')}</span>
+              <span className={css.tick} aria-hidden><Check size={18} weight="bold" /></span>
               <p>{l.text}</p>
             </motion.li>
           ))}
@@ -49,7 +50,7 @@ export function PublicTogether() {
 
         <footer className={css.foot}>
           <Logo height={18} />
-          <p>소리를 눈으로 보며 연습하는 립랩에서 만든 카드예요. 로그인 없이 볼 수 있고, 검색에는 나오지 않아요.</p>
+          <p>립랩에서 만든 카드예요. 로그인 없이 보고, 검색에는 나오지 않아요.</p>
         </footer>
       </div>
     </main>

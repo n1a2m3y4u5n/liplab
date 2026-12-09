@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { m as motion } from 'motion/react';
 import { useSearchParams } from 'react-router';
-import { Check, Eye, EyeSlash } from '@phosphor-icons/react';
+import { Check, Cloud, DeviceMobile, Eye, EyeSlash } from '@phosphor-icons/react';
 import { Button } from '../../components/ui/Button';
 import { Confirm } from '../../components/ui/Confirm';
 import { PageHead } from '../../components/ui/PageHead';
@@ -56,7 +56,7 @@ function Route({ linked, moving, pending }: { linked: boolean; moving: boolean; 
   const calm = useCalm();
   return (
     <div className={css.route} data-linked={linked || undefined} aria-hidden>
-      <span className={css.node}><img src="/f3d/mobile.webp" alt="" width={34} height={34} /><small>이 기기</small></span>
+      <span className={css.node}><i><DeviceMobile size={28} /></i><small>이 기기</small></span>
       <span className={css.wire}>
         {moving && !calm && (
           <motion.i
@@ -68,7 +68,7 @@ function Route({ linked, moving, pending }: { linked: boolean; moving: boolean; 
         )}
         {linked && pending > 0 && <b className={`${css.count} mono`}>{pending}</b>}
       </span>
-      <span className={css.node} data-far><img src="/f3d/cloud.webp" alt="" width={34} height={34} /><small>{linked ? '백업' : '백업 없음'}</small></span>
+      <span className={css.node} data-far><i><Cloud size={28} weight={linked ? 'fill' : 'regular'} /></i><small>{linked ? '백업' : '백업 없음'}</small></span>
     </div>
   );
 }
@@ -104,8 +104,8 @@ function Choice({ name, value, on, onPick, title, hint }: { name: string; value:
   return (
     <label className={css.choice} data-on={on || undefined}>
       <input type="radio" name={name} value={value} checked={on} onChange={() => onPick(value)} className="visually-hidden" />
-      <span className={css.dot} aria-hidden />
       <span className={css.choiceText}><b>{title}</b><small>{hint}</small></span>
+      <span className={css.dot} aria-hidden>{on && <Check size={16} weight="bold" />}</span>
     </label>
   );
 }
@@ -138,7 +138,8 @@ function SignedIn() {
   };
 
   return (
-    <>
+    <div className={m.cols}>
+      <div className={m.stack}>
       {learnerId && <DeviceRecords learnerId={learnerId} />}
       <motion.section className={`${m.panel} ${m.panelPad} ${css.status}`} aria-labelledby="acc-status" {...enter(1, calm)}>
         <h2 id="acc-status" className="visually-hidden">백업 상태</h2>
@@ -162,6 +163,9 @@ function SignedIn() {
           <Button variant="secondary" size="md" onClick={now} disabled={busy || status.state === 'syncing'}>지금 백업하기</Button>
         </div>
       </motion.section>
+      </div>
+
+      <div className={m.stack}>
 
       <motion.section className={m.section} aria-labelledby="acc-out" {...enter(2, calm)}>
         <h2 id="acc-out" className={css.h2}>이 기기에서 로그아웃</h2>
@@ -191,7 +195,8 @@ function SignedIn() {
           <div><Button variant="quiet" size="md" onClick={() => setAsking(true)}>로그아웃</Button></div>
         )}
       </motion.section>
-    </>
+      </div>
+    </div>
   );
 }
 
@@ -232,12 +237,12 @@ function SignedOut() {
   };
 
   return (
-    <>
+    <div className={m.cols}>
       <motion.section className={`${m.panel} ${m.panelPad} ${css.status}`} aria-labelledby="acc-where" {...enter(1, calm)}>
         <h2 id="acc-where" className="visually-hidden">기록이 있는 곳</h2>
         <Route linked={false} moving={false} pending={0} />
         <p className={css.line}>지금 연습 기록은 이 기기에만 있어요.</p>
-        <p className={m.note}>계정 없이도 모든 연습을 할 수 있어요. 계정을 만들면 기록을 백업하고, 기기를 바꿔도 이어서 할 수 있어요.</p>
+        <p className={m.note}>계정을 만들면 백업되고, 기기를 바꿔도 이어서 해요.</p>
       </motion.section>
 
       <motion.section className={m.section} aria-labelledby="acc-form" {...enter(2, calm)}>
@@ -296,20 +301,20 @@ function SignedOut() {
           </Button>
         </form>
       </motion.section>
-    </>
+    </div>
   );
 }
 
 export function Account() {
   const { signedIn } = useAuth();
   return (
-    <div className={`${m.page} ${m.narrow}`}>
+    <div className={m.page}>
       <PageHead
         back={{ to: '/me', label: '나' }}
         title="계정과 백업"
-        lead={signedIn ? '이 기기의 연습 기록을 계정에 백업하고 있어요.' : '기록은 내 것이에요. 계정은 백업과 기기 옮기기에만 써요.'}
+        lead={signedIn ? '이 기기의 연습 기록을 계정에 백업하고 있어요.' : '계정은 백업과 기기 옮기기에만 써요.'}
       />
-      <div className={m.stack}>{signedIn ? <SignedIn /> : <SignedOut />}</div>
+      {signedIn ? <SignedIn /> : <SignedOut />}
     </div>
   );
 }

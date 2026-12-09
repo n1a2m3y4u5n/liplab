@@ -1,15 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { m as motion } from 'motion/react';
 import { useCalm } from '../../components/ui/useCalm';
-import { ArrowRight, Check, Minus, Play, SpeakerHigh } from '@phosphor-icons/react';
-import { Doka } from '../../components/Doka';
+import { ArrowRight, Pause, Play } from '@phosphor-icons/react';
 import { Logo } from '../../components/Logo';
 import { loadText } from '../../components/onboarding/checkAudio';
-import { SpectralWave, spectralBars, type SpecBar } from '../../components/onboarding/SpectralWave';
-import { PlayStatus } from '../../components/onboarding/PlayStatus';
+import { SpectralWave, spectralBars } from '../../components/onboarding/SpectralWave';
+import { useMedia } from '../../components/onboarding/useMedia';
 import { usePlayer } from '../../components/onboarding/usePlayer';
-import { usePlayheadBand } from '../../components/onboarding/usePlayheadBand';
+import { lipsPhoto } from '../../lips/photos';
 import css from './Welcome.module.css';
 
 const GREETING = '안녕하세요 반가워요';
@@ -18,68 +17,122 @@ const MIN = 180;
 const MAX = 9000;
 const pos = (hz: number) => ((Math.log10(hz) - Math.log10(MIN)) / (Math.log10(MAX) - Math.log10(MIN))) * 100;
 const RULER = [250, 500, 1000, 2000, 4000, 8000];
+const BANDS = [['low', 180, 900, '낮은 소리'], ['mid', 900, 3500, '중간 소리'], ['high', 3500, 9000, '높은 소리']] as const;
 
+/**
+ * What the app actually does, on the first screen: a real greeting, drawn as bars coloured by pitch (v4: no card
+ * around it, one tinted stage, as big as the column allows).
+ */
 function Specimen() {
-  const [clip, setClip] = useState<{ buf: AudioBuffer; bars: SpecBar[] } | null>(null);
+  const [buf, setBuf] = useState<AudioBuffer | null>(null);
   const [failed, setFailed] = useState(false);
-  const { pb, playing, play } = usePlayer();
-  const band = usePlayheadBand(pb, clip?.bars ?? null);
-  const [w, setW] = useState(0);
+  const { pb, playing, play, stop } = usePlayer();
+  const tablet = useMedia('(min-width: 600px)');
+  const wide = useMedia('(min-width: 1024px)');
+  const bars = useMemo(() => (buf ? spectralBars(buf, wide ? 60 : tablet ? 72 : 48) : null), [buf, wide, tablet]);
 
   useEffect(() => {
     let live = true;
     loadText(GREETING, ['f1', 'm1'])
-      .then((buf) => live && setClip({ buf, bars: spectralBars(buf, 52) }))
+      .then((b) => live && setBuf(b))
       .catch(() => live && setFailed(true));
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const on = () => setW(mq.matches ? 1 : 0);
-    on();
-    mq.addEventListener('change', on);
-    return () => { live = false; mq.removeEventListener('change', on); };
+    return () => { live = false; };
   }, []);
 
   return (
-    <figure className={`${css.specimen} sq`} data-playing={playing || undefined}>
-      <div className={css.specHead}>
-        <Doka state={playing ? 'listening' : 'idle'} band={band} size={w ? 92 : 64} title="DOKA" />
-        <PlayStatus playing={playing} what="인사말" idle={failed ? '소리를 불러오지 못했어요' : '들어 보기 전'} />
-      </div>
-      <div className={css.waveWell}>
-        <SpectralWave bars={clip?.bars ?? null} playback={pb} height={w ? 148 : 92} label={`‘${GREETING}’의 소리 모양`} />
-      </div>
-      <div className={css.ruler} aria-hidden>
-        <div className={css.rulerTicks}>
-          {RULER.map((hz) => (
-            <span key={hz} style={{ left: `${pos(hz)}%` }}><em className="mono">{hz >= 1000 ? `${hz / 1000}k` : hz}</em></span>
-          ))}
-          <b className="mono">Hz</b>
+    <figure className={css.specimen} data-playing={playing || undefined}>
+      <div className={`${css.stage} sq`}>
+        <p className={css.phrase}>‘{GREETING}’</p>
+        <div className={css.wave}>
+          <SpectralWave bars={bars} playback={pb} height={wide ? 240 : tablet ? 190 : 128} label={`‘${GREETING}’의 소리 모양`} />
         </div>
-        <div className={css.bands}>
-          {([['low', 180, 900, '낮은 소리'], ['mid', 900, 3500, '중간 소리'], ['high', 3500, 9000, '높은 소리']] as const).map(([b, lo, hi, name]) => (
-            <div key={b} data-b={b} style={{ width: `${pos(hi) - pos(lo)}%` }}><i /><span>{name}</span></div>
-          ))}
+        <div className={css.ruler} aria-hidden>
+          <div className={css.ticks}>
+            {RULER.map((hz) => (
+              <span key={hz} style={{ left: `${pos(hz)}%` }}><em className="num">{hz >= 1000 ? `${hz / 1000}k` : hz}</em></span>
+            ))}
+            <b>Hz</b>
+          </div>
+          <div className={css.bands}>
+            {BANDS.map(([b, lo, hi, name]) => (
+              <div key={b} data-b={b} style={{ width: `${pos(hi) - pos(lo)}%` }}><i /><span>{name}</span></div>
+            ))}
+          </div>
         </div>
-      </div>
-      <figcaption className={css.caption}>
-        <p>막대 색은 그 순간 소리가 <b>쇳소리처럼 높은 쪽</b>인지 <b>울림처럼 낮은 쪽</b>인지 보여 줘요. 모음은 대부분 낮은 쪽이라 주황으로, ‘세’의 쉬익 하는 ㅅ은 높은 쪽이라 보라로 보여요.</p>
-        <div className={css.specActions}>
+        <div className={css.stageFoot}>
           <motion.button
             type="button"
             className={`${css.play} sq`}
-            onClick={() => clip && play(clip.buf, -8)}
-            disabled={!clip}
-            whileTap={{ scale: 0.95 }}
+            onClick={() => (playing ? stop() : buf && play(buf, -8))}
+            disabled={!buf}
+            whileTap={{ scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 520, damping: 38 }}
           >
-            <Play size={20} weight="fill" aria-hidden />
-            {playing ? '듣는 중' : '인사 들어 보기'}
+            {playing ? <Pause size={20} weight="fill" aria-hidden /> : <Play size={20} weight="fill" aria-hidden />}
+            {playing ? '멈추기' : failed ? '소리를 불러오지 못했어요' : '인사 들어 보기'}
           </motion.button>
-          <span className={css.voice}><SpeakerHigh size={14} aria-hidden /> 기계 생성 음성 · 여성 1</span>
+          <span className={css.voice}>기계 생성 음성, 여성 1</span>
+          <span className="visually-hidden" role="status" aria-live="polite">{playing ? '재생 중' : ''}</span>
         </div>
-      </figcaption>
+      </div>
+      <figcaption className={css.caption}>‘세’의 ㅅ처럼 쉬익 하는 높은 소리는 보라로, 모음처럼 울리는 낮은 소리는 주황으로 보여요.</figcaption>
     </figure>
   );
 }
+
+/* ── what else the app does: four small previews drawn like the real screens (pictures, not a list of words) ── */
+
+const LISTEN_BARS = [0.35, 0.62, 0.9, 0.78, 0.55, 0.3, 0.2, 0.42, 0.7, 0.95, 0.8, 0.5, 0.28];
+const LISTEN_BAND = ['high', 'high', 'high', 'mid', 'low', 'low', 'low', 'low', 'low', 'low', 'low', 'low', 'low'];
+
+function ListenPic() {
+  return (
+    <div className={css.listenPic}>
+      <div className={css.miniWave}>
+        {LISTEN_BARS.map((h, i) => <i key={i} data-b={LISTEN_BAND[i]} style={{ height: `${h * 100}%` }} />)}
+      </div>
+      <div className={css.miniOpts}><span>사</span><span data-on>자</span><span>차</span></div>
+    </div>
+  );
+}
+
+function LipsPic() {
+  const src = lipsPhoto('a');
+  const [failed, setFailed] = useState(false);
+  return (
+    <div className={css.lipsPic}>
+      {src && !failed ? <img src={src} alt="" decoding="async" loading="lazy" onError={() => setFailed(true)} /> : <b className={css.lipsJamo}>ㅏ</b>}
+      <span className={css.lipsChip}>ㅏ</span>
+    </div>
+  );
+}
+
+function SpeakPic() {
+  return (
+    <div className={css.speakPic}>
+      <svg viewBox="0 0 200 90" preserveAspectRatio="none">
+        <path className={css.speakBand} d="M0 50 C30 38 55 28 85 32 S140 56 200 42 L200 68 C140 82 110 58 85 56 S30 66 0 74 Z" />
+        <path className={css.speakLine} d="M6 64 C30 52 55 42 85 44 S138 64 176 56" />
+      </svg>
+      <span className={css.score}>참고 점수 <b className="num">82</b></span>
+    </div>
+  );
+}
+
+function CardPic() {
+  return (
+    <div className={css.cardPic}>
+      <p>천천히<br />말해 주세요</p>
+    </div>
+  );
+}
+
+const FEATURES = [
+  { pic: <ListenPic />, name: '듣고 고르기', line: '비슷한 소리를 듣고 골라요' },
+  { pic: <LipsPic />, name: '입모양 보기', line: '소리와 입모양을 같이 봐요' },
+  { pic: <SpeakPic />, name: '말하고 견줘 보기', line: '내 목소리 높낮이를 겹쳐 보고 참고 점수를 받아요' },
+  { pic: <CardPic />, name: '대화 카드', line: '상대에게 큰 글자로 바로 보여 줘요' },
+];
 
 export function Welcome() {
   const reduce = useCalm();
@@ -91,7 +144,7 @@ export function Welcome() {
   });
 
   // phone dock: shown until the in-page call to action is on screen (then one button, not two)
-  const ctaRef = useRef<HTMLElement>(null);
+  const ctaRef = useRef<HTMLDivElement>(null);
   const [ctaSeen, setCtaSeen] = useState(false);
   useEffect(() => {
     const el = ctaRef.current;
@@ -109,52 +162,44 @@ export function Welcome() {
       </header>
 
       <main className={css.main}>
-        <motion.section className={css.intro} {...enter(0)}>
-          <h1 className={css.title}>소리가 보이는<br />연습실</h1>
-          <p className={css.lede}>
-            립랩은 말소리를 모양과 색으로 보여 주면서, 귀가 소리에 천천히 익숙해지도록 함께 연습하는 곳이에요.
-          </p>
-        </motion.section>
+        {/* phone: title, the sound, then the button (display: contents); desk: words and button left, the sound right */}
+        <div className={css.lead}>
+          <motion.section className={css.intro} aria-labelledby="welcome-title" {...enter(0)}>
+            <h1 id="welcome-title" className={css.title}>소리가 보이는<br />연습실</h1>
+            <p className={css.lede}>말소리를 모양과 색으로 보여 주며, 귀가 소리에 익숙해지도록 함께 연습해요.</p>
+          </motion.section>
+
+          <motion.div ref={ctaRef} className={css.cta} {...enter(2)}>
+            {fromPractice && <p className={css.ask}>연습은 답에 맞춰 골라요. 먼저 2분만 물어볼게요</p>}
+            <Link to="/onboarding/name" className={`${css.go} sq`} viewTransition>
+              내 연습 시작점 찾기 <ArrowRight size={20} weight="bold" aria-hidden />
+            </Link>
+            <p className={css.meta}>질문 <span className="num">11</span>개, <span className="num">2</span>분쯤 걸려요. 답은 이 기기에만 저장돼요.</p>
+          </motion.div>
+        </div>
 
         <motion.div className={css.specWrap} {...enter(1)}>
           <Specimen />
         </motion.div>
 
-        <motion.section className={css.promise} aria-label="립랩이 하는 일과 하지 않는 일" {...enter(2)}>
-          <div>
-            <h2>이런 곳이에요</h2>
-            <ul>
-              <li><Check size={18} weight="bold" aria-hidden />소리를 파형과 색으로 보여 줘요</li>
-              <li><Check size={18} weight="bold" aria-hidden />내 속도에 맞춰 연습 순서를 정해요</li>
-              <li><Check size={18} weight="bold" aria-hidden />대화할 때 꺼내 보일 카드를 준비해요</li>
-            </ul>
-          </div>
-          <div>
-            <h2>이런 곳은 아니에요</h2>
-            <ul>
-              <li><Minus size={18} weight="bold" aria-hidden />청력검사가 아니에요</li>
-              <li><Minus size={18} weight="bold" aria-hidden />의료 기기나 병원 진료를 대신하지 않아요</li>
-              <li><Minus size={18} weight="bold" aria-hidden />수어를 낮추거나 대신하지 않아요</li>
-            </ul>
-          </div>
-        </motion.section>
-
-        <motion.section ref={ctaRef} className={css.cta} {...enter(3)}>
-          <p className={css.ask}>{fromPractice ? '연습은 답에 맞춰 골라요. 먼저 2분만 물어볼게요' : '시작하기 전에 몇 가지 물어볼게요'}</p>
-          <p className={css.meta}>
-            질문 <span className="mono">11</span>개 · 약 <span className="mono">2</span>분 · 언제든 건너뛸 수 있어요
-          </p>
-          <Link to="/onboarding/name" className={`${css.go} sq`} viewTransition>
-            내 연습 시작점 찾기 <ArrowRight size={20} weight="bold" aria-hidden />
-          </Link>
-          <p className={css.local}>답은 이 기기에만 저장돼요. 계정은 첫 연습을 마친 뒤에 만들어도 돼요.</p>
+        <motion.section className={css.features} aria-labelledby="features-title" {...enter(3)}>
+          <h2 id="features-title" className={css.featTitle}>립랩에서 하는 일</h2>
+          <ul className={css.featList}>
+            {FEATURES.map((f) => (
+              <li key={f.name}>
+                <div className={`${css.pic} sq`} aria-hidden>{f.pic}</div>
+                <b>{f.name}</b>
+                <span>{f.line}</span>
+              </li>
+            ))}
+          </ul>
+          <p className={css.not}>청력검사가 아니에요. 병원 진료나 수어를 대신하지 않아요.</p>
         </motion.section>
       </main>
       <footer className={css.dock} data-hide={ctaSeen || undefined} aria-hidden={ctaSeen || undefined}>
         <Link to="/onboarding/name" className={`${css.go} sq`} viewTransition tabIndex={ctaSeen ? -1 : undefined}>
           내 연습 시작점 찾기 <ArrowRight size={20} weight="bold" aria-hidden />
         </Link>
-        <p className={css.dockMeta}>질문 <span className="mono">11</span>개 · 약 <span className="mono">2</span>분</p>
       </footer>
     </div>
   );

@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures.ts';
 import type { Page } from '@playwright/test';
 
-/** An onboarded learner (same seed as lips.e2e.ts), with the drawing as the remembered view. */
+/** An onboarded learner (same seed as lips.e2e.ts), with an old remembered 3D choice left on the device. */
 async function seed(page: Page) {
   await page.addInitScript(() => {
     if (sessionStorage.getItem('seeded')) return;
@@ -13,63 +13,27 @@ async function seed(page: Page) {
     };
     localStorage.setItem('liplab.profile.v1', JSON.stringify(profile));
     localStorage.setItem('liplab.practice.v1', JSON.stringify({ sessions: [] }));
-    localStorage.removeItem('liplab.lips.view.v1');
+    localStorage.setItem('liplab.lips.view.v1', JSON.stringify({ face: '3d', camera: 'side' }));
   });
 }
 
-test('lips: the 3D head is an opt-in preview — switch to it, change the camera, play, come back to the drawing', async ({ page }) => {
-  test.setTimeout(90_000);
-  await seed(page);
-  await page.goto('/practice/lips/round');
-  const viewer = page.locator('#viewer');
-
-  // the drawing stays the default teaching view; nothing of three.js is loaded yet
-  const faces = viewer.getByRole('radiogroup', { name: '입을 보는 방식' });
-  await expect(faces.getByRole('radio', { name: '그림' })).toHaveAttribute('aria-checked', 'true');
-  await expect(viewer.locator('canvas')).toHaveCount(0);
-
-  // 3D: a canvas, the honest preview label (on the picture and in the note), camera choices
-  await faces.getByRole('radio', { name: '3D 얼굴 미리보기' }).click();
-  await expect(viewer.locator('canvas')).toHaveCount(1);
-  await expect(viewer.locator('[data-ready]')).toBeVisible({ timeout: 30_000 });
-  await expect(viewer.getByText('3D 미리보기')).toBeVisible();
-  await expect(viewer.getByText(/3D 얼굴은 미리보기예요/)).toBeVisible();
-  await expect(viewer.getByText('엔진이 움직이는 3D 얼굴 · 소리 없음')).toBeVisible();
-
-  const cams = viewer.getByRole('radiogroup', { name: '3D 얼굴을 보는 방향' });
-  for (const name of ['옆에서 보기', '입 가까이 보기', '앞에서 보기']) {
-    await cams.getByRole('radio', { name }).click();
-    await expect(cams.getByRole('radio', { name })).toHaveAttribute('aria-checked', 'true');
-  }
-
-  // it speaks: play runs the same clock as the drawing, to the end of the word
-  await viewer.getByRole('button', { name: '보기', exact: true }).click();
-  await expect(viewer.getByRole('button', { name: '멈추기', exact: true })).toBeVisible();
-  await expect(viewer.getByRole('button', { name: '다시 보기', exact: true })).toBeVisible({ timeout: 15_000 });
-
-  // the canvas actually drew something: the stage looks different with the canvas hidden
-  const stage = viewer.locator('[data-ready]');
-  const withHead = await stage.screenshot();
-  await stage.locator('canvas').evaluate((c: HTMLCanvasElement) => (c.style.visibility = 'hidden'));
-  const without = await stage.screenshot();
-  await stage.locator('canvas').evaluate((c: HTMLCanvasElement) => (c.style.visibility = ''));
-  expect(withHead.equals(without)).toBe(false);
-
-  // the choice is remembered on this device, and a link can ask for it
-  await page.reload();
-  await expect(viewer.getByRole('radiogroup', { name: '입을 보는 방식' }).getByRole('radio', { name: '3D 얼굴 미리보기' })).toHaveAttribute('aria-checked', 'true');
-  await expect(viewer.locator('canvas')).toHaveCount(1);
-
-  // back to the drawing: the canvas goes away, the 2D mouth is back
-  await viewer.getByRole('radiogroup', { name: '입을 보는 방식' }).getByRole('radio', { name: '그림' }).click();
-  await expect(viewer.locator('canvas')).toHaveCount(0);
-  await expect(viewer.getByText('옆모습')).toBeVisible();
-});
-
-test('lips: a link can open the 3D head from the side', async ({ page }) => {
+// 2026-12-09: the learner-facing 3D head was taken out (the quality was not there). The 2D mouth is the only
+// moving view; still pictures are mouth photos or the letter, big. The 3D code stays in src/avatar3d for later.
+test('lips: learners get the 2D mouth only, even from an old 3D link or a remembered 3D choice', async ({ page }) => {
   await seed(page);
   await page.goto('/practice/lips/round?face=3d&cam=side');
   const viewer = page.locator('#viewer');
-  await expect(viewer.locator('[data-camera="side"][data-ready]')).toBeVisible({ timeout: 30_000 });
-  await expect(viewer.getByRole('radiogroup', { name: '3D 얼굴을 보는 방향' }).getByRole('radio', { name: '옆에서 보기' })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('heading', { level: 1, name: /둥근 입술/ })).toBeVisible();
+
+  // no picker, no 3D choice, no canvas
+  await expect(page.getByRole('radiogroup', { name: '입을 보는 방식' })).toHaveCount(0);
+  await expect(page.getByRole('radio', { name: /3D/ })).toHaveCount(0);
+  await expect(page.getByText(/3D/)).toHaveCount(0);
+  await expect(viewer.locator('canvas')).toHaveCount(0);
+
+  // the 2D mouth is there and speaks
+  await expect(viewer.getByText('옆모습')).toBeVisible();
+  await viewer.getByRole('button', { name: '보기', exact: true }).click();
+  await expect(viewer.getByRole('button', { name: '다시 보기', exact: true })).toBeVisible({ timeout: 15_000 });
+  await expect(viewer.locator('canvas')).toHaveCount(0);
 });

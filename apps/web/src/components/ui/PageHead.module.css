@@ -11,9 +11,10 @@
 .row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-3) var(--s-4); flex-wrap: wrap; }
 .title {
   display: flex; align-items: baseline; gap: var(--s-2); flex-wrap: wrap;
-  font-size: var(--fs-2xl); font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.25;
+  font-size: 1.875rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.25;
 }
-.head[data-level='sub'] .title { font-size: var(--fs-xl); }
+/* v4: 휴대폰 26~30px, PC 36~44px (결정 0015) */
+.head[data-level='sub'] .title { font-size: 1.75rem; }
 .code {
   align-self: center; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-2); letter-spacing: 0;
   padding: 3px 8px; border-radius: var(--r-full); background: var(--paper-2); font-variant-numeric: tabular-nums;
@@ -25,6 +26,5 @@
 .ledger b { color: var(--ink); font-weight: var(--fw-semibold); }
 @media (min-width: 1024px) {
   .head { margin-top: var(--s-10); margin-bottom: var(--s-8); }
-  .title { font-size: var(--fs-3xl); }
-  .head[data-level='sub'] .title { font-size: var(--fs-2xl); }
+  .title, .head[data-level='sub'] .title { font-size: 2.25rem; letter-spacing: -0.045em; }
 }

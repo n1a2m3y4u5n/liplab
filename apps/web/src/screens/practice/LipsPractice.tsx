@@ -17,10 +17,9 @@ import { trackFor } from '../../components/lips/tracks';
 import { Button, ButtonLink } from '../../components/ui/Button';
 import { ChoiceList } from '../../components/ui/ChoiceList';
 import { ProgressTicks } from '../../components/ui/ProgressTicks';
-import { Row, Rows } from '../../components/ui/Row';
 import { Segmented } from '../../components/ui/Segmented';
-import { TickMeter } from '../../components/ui/TickMeter';
 import { EASE_OUT, enter, useCalm } from '../../components/ui/useCalm';
+import { MouthPhoto } from '../../components/practice/MouthPhoto';
 import css from './LipsPractice.module.css';
 
 type Mode = 'visual' | 'av';
@@ -151,13 +150,17 @@ function Practice({ l }: { l: LipLesson }) {
       <div className={css.page}>
         <header className={css.top}>{close}</header>
         <motion.main className={css.intro} {...enter(0, calm)}>
-          <span className={css.code}><span className="mono">{l.n}/6</span> · 연습</span>
-          <h1 className={css.h1}>{l.title} <span className={css.h1Jamo}>{l.jamo.join('·')}</span></h1>
+          <span className={css.code}>입모양 연습</span>
+          <h1 className={css.h1}>{l.title} <span className={css.h1Jamo}><span className="visually-hidden">, 글자 </span>{l.jamo.join(' ')}</span></h1>
           <p className={css.lead}>입모양을 보고 맞는 글자를 골라요. {deck.length}문제예요.</p>
-          <ul className={css.rules}>
-            <li><Check size={18} weight="bold" aria-hidden />처음엔 모양이 아주 다른 것끼리, 뒤로 갈수록 이 수업의 짝끼리 나와요.</li>
-            <li><Check size={18} weight="bold" aria-hidden />입으로 구별되지 않는 짝은 점수에 넣지 않아요. 왜 같은지 보여 줘요.</li>
-            <li><Check size={18} weight="bold" aria-hidden />틀린 문제는 두 입을 천천히 나란히 보여 주고, 조금 뒤에 다시 나와요.</li>
+          {/* what this practice is about, shown: the mouths of this lesson's sounds */}
+          <div className={css.preview} aria-hidden>
+            {l.jamo.slice(0, 4).map((j) => <MouthPhoto key={j} jamo={j} size="sm" />)}
+          </div>
+          <ul className={css.rules} aria-label="연습이 이렇게 돌아가요">
+            <li><Check size={18} weight="bold" aria-hidden />쉬운 짝부터, 뒤로 갈수록 이 수업의 짝이 나와요.</li>
+            <li><Check size={18} weight="bold" aria-hidden />입으로 같은 짝은 점수에 넣지 않고, 왜 같은지 보여 줘요.</li>
+            <li><Check size={18} weight="bold" aria-hidden />틀리면 두 입을 천천히 나란히 보고, 조금 뒤 다시 나와요.</li>
           </ul>
           <div className={css.settings}>
             <div className={css.field}>
@@ -169,6 +172,7 @@ function Practice({ l }: { l: LipLesson }) {
                 name="lips-mode"
                 legend="보는 방법"
                 showLegend
+                look="lines"
                 value={mode}
                 onChange={setMode}
                 choices={[
@@ -332,7 +336,7 @@ function Item({
 
   return (
     <main className={css.main} data-answered={answered ? answered.kind : undefined}>
-      <section className={`${css.watch} sq`} aria-label="말하는 입">
+      <section className={css.watch} aria-label="말하는 입">
         <div className={css.stages} data-n={tracks.length}>
           {tracks.map((tr, i) => (
             <LipStage
@@ -364,13 +368,13 @@ function Item({
         <p className={css.modeLine}>
           {mode === 'av' && clip ? (
             <>
-              <SpeakerHigh size={16} aria-hidden /> 기계 생성 음성 · {VOICE_NAME[clip.voice]}
-              {speed !== 1 && !answered && <span> · 천천히에서는 소리 없이 입만 봐요</span>}
+              <SpeakerHigh size={16} aria-hidden /> 기계 생성 음성, {VOICE_NAME[clip.voice]}
+              {speed !== 1 && !answered && <span>천천히에서는 소리 없이 입만 봐요</span>}
             </>
           ) : mode === 'av' && clip === null ? (
             <><Eye size={16} aria-hidden /> 이 낱말은 녹음이 없어 입모양만 봐요</>
           ) : (
-            <><Eye size={16} aria-hidden /> 입모양만 · 소리 없음</>
+            <><Eye size={16} aria-hidden /> 소리 없이 입모양만 봐요</>
           )}
         </p>
       </section>
@@ -398,7 +402,7 @@ function Item({
               <motion.button
                 key={opt}
                 type="button"
-                className={`${css.opt} sq`}
+                className={css.opt}
                 data-state={state}
                 data-testanswer={import.meta.env.DEV && isAnswer ? '1' : undefined}
                 disabled={!!answered || !seen}
@@ -447,7 +451,7 @@ function Item({
               )}
               {answered.kind === 'alike' && (
                 <>
-                  <p className={css.fbTitle}><b>{alikeSet.map((o) => `‘${o}’`).join('·')}</b>{josa(alikeSet[alikeSet.length - 1]!, '은', '는')} 입모양이 같아요.</p>
+                  <p className={css.fbTitle}><b>{alikeSet.map((o) => `‘${o}’`).join(', ')}</b>{josa(alikeSet[alikeSet.length - 1]!, '은', '는')} 입모양이 같아요.</p>
                   <p className={css.fbSub}>
                     {answered.picked === item.answer ? '맞혔지만 입만으로는 알 수 없는 차이예요.' : `‘${item.answer}’였어요. 입만 보고는 구별할 수 없어요.`} 그래서 이 문제는 점수에 넣지 않아요.
                   </p>
@@ -504,68 +508,67 @@ function Done({ l, log, mode, close }: { l: LipLesson; log: SessionLog | null; m
       <header className={css.top}>{close}</header>
       <main className={css.done}>
         <motion.div className={css.doneHead} {...enter(0, calm)}>
-          <span className={css.code}><span className="mono">{l.n}/6</span> · {l.title}</span>
+          <span className={css.code}>{l.title}</span>
           <h1 className={css.h1}>연습을 마쳤어요</h1>
         </motion.div>
 
-        <motion.section className={`${css.score} sq`} aria-label="이번 결과" {...enter(1, calm)}>
+        <motion.section className={css.score} aria-label="이번 결과" {...enter(1, calm)}>
           <p className={css.scoreBig}>
             <span className="mono">{report.correct}</span><i>/</i><span className="mono">{report.scored}</span>
           </p>
           <div className={css.scoreText}>
-            <TickMeter value={report.correct} total={Math.max(1, report.scored)} label={`점수에 넣은 ${report.scored}문제 중 ${report.correct}개 맞았어요`} />
+            <span className={css.scoreBar} role="img" aria-label={`점수에 넣은 ${report.scored}문제 중 ${report.correct}개 맞았어요`}>
+              <i style={{ width: `${(report.correct / Math.max(1, report.scored)) * 100}%` }} />
+            </span>
             <p>점수에 넣은 {report.scored}문제 중 {report.correct}개를 입모양으로 맞혔어요.</p>
             {av && <p className={css.small}>소리와 함께 본 연습이라 ‘익숙해요’에는 세지 않아요.</p>}
           </div>
         </motion.section>
 
-        <motion.div {...enter(2, calm)}>
-          <Rows label="이번 연습 자세히">
+        <motion.section className={css.details} aria-label="이번 연습 자세히" {...enter(2, calm)}>
+          <ul className={css.detailList}>
             {report.alike.length > 0 && (
-              <Row
-                title="입모양이 같은 짝"
-                description={
-                  <>
-                    <span className={css.sets}>
-                      {report.alike.map((a) => <span key={a.options.join('')} className={css.same}>{[...a.options].sort().join(' · ')}</span>)}
-                    </span>
-                    점수에 넣지 않았어요. 대화에서는 앞뒤 말로 알아요.
-                  </>
-                }
-              />
+              <li>
+                <b className={css.dTitle}>입모양이 같은 짝</b>
+                <span className={css.sets}>
+                  {report.alike.map((a) => <span key={a.options.join('')} className={css.same}>{[...a.options].sort().join(', ')}</span>)}
+                </span>
+                <span className={css.dNote}>점수에 넣지 않았어요. 대화에서는 앞뒤 말로 알아요.</span>
+              </li>
             )}
             {report.confused.length > 0 && (
-              <Row
-                title="헷갈린 것"
-                description={
-                  <>
-                    <span className={css.sets}>
-                      {report.confused.map((c) => (
-                        <span key={c.answer + c.picked} className={css.pairChip}>
-                          <span aria-hidden className={css.pairInner}>{c.answer}<ArrowRight size={12} weight="bold" />{c.picked}{c.n > 1 && <b className="mono"> ×{c.n}</b>}</span>
-                          <span className="visually-hidden">‘{c.answer}’{josa(c.answer, '을', '를')} ‘{c.picked}’{josa(c.picked, '으로', '로')} {c.n}번 봤어요</span>
-                        </span>
-                      ))}
+              <li>
+                <b className={css.dTitle}>헷갈린 것</b>
+                <span className={css.sets}>
+                  {report.confused.map((c) => (
+                    <span key={c.answer + c.picked} className={css.pairChip}>
+                      <span aria-hidden className={css.pairInner}>{c.answer}<ArrowRight size={12} weight="bold" />{c.picked}{c.n > 1 && <b className="mono"> ×{c.n}</b>}</span>
+                      <span className="visually-hidden">‘{c.answer}’{josa(c.answer, '을', '를')} ‘{c.picked}’{josa(c.picked, '으로', '로')} {c.n}번 봤어요</span>
                     </span>
-                    정답 → 고른 것. 수업의 나란히 비교에서 다시 볼 수 있어요.
-                  </>
-                }
-              />
+                  ))}
+                </span>
+                <span className={css.dNote}>정답 → 고른 것. 수업의 나란히 비교에서 다시 볼 수 있어요.</span>
+              </li>
             )}
             {report.retests > 0 && (
-              <Row title="다시 나온 문제" description="틀린 문제를 한 번 더 봤어요." value={<span className="mono">{report.retestOk}/{report.retests}</span>} />
+              <li className={css.dRow}>
+                <span><b className={css.dTitle}>다시 나온 문제</b><span className={css.dNote}>틀린 문제를 한 번 더 봤어요.</span></span>
+                <span className={`${css.dValue} mono`}>{report.retestOk}/{report.retests}</span>
+              </li>
             )}
             {p && (
-              <Row
-                title="이 수업"
-                description={p.visual.n ? `입모양만 맞힌 수 ${p.visual.k}/${p.visual.n} · 연습 ${p.sessions}번` : `연습 ${p.sessions}번`}
-                value={<span className={css.state}><TickMeter value={{ new: 0, seen: 1, practising: 2, familiar: 3 }[p.state]} total={3} size="sm" label={`진행: ${STATE_LABEL[p.state]}`} />{STATE_LABEL[p.state]}</span>}
-              />
+              <li className={css.dRow}>
+                <span>
+                  <b className={css.dTitle}>이 수업</b>
+                  <span className={css.dNote}>{p.visual.n ? `입모양만 맞힌 수 ${p.visual.k}/${p.visual.n}, 연습 ${p.sessions}번` : `연습 ${p.sessions}번`}</span>
+                </span>
+                <span className={css.state} data-state={p.state}>{p.state === 'familiar' && <Check size={14} weight="bold" aria-hidden />}{STATE_LABEL[p.state]}</span>
+              </li>
             )}
-          </Rows>
-        </motion.div>
+          </ul>
+        </motion.section>
 
-        <motion.section className={`${css.nextStep} sq`} aria-labelledby="next-h" {...enter(3, calm)}>
+        <motion.section className={css.nextStep} aria-labelledby="next-h" {...enter(3, calm)}>
           <div>
             <h2 id="next-h">{step.title}</h2>
             <p>{step.desc}</p>

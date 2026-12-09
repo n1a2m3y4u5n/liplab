@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { AnimatePresence, m as motion } from 'motion/react';
-import { Armchair, ArrowClockwise, Bus, Chalkboard, ForkKnife, Hospital, HouseLine, MicrophoneStage, Plus, Stop, Trash, type Icon } from '@phosphor-icons/react';
+import { Armchair, ArrowClockwise, Bus, Chalkboard, Check, ForkKnife, Hospital, HouseLine, MicrophoneStage, Plus, Stop, Trash, type Icon } from '@phosphor-icons/react';
 import { useMic } from '../../components/practice/useMic';
 import { ButtonLink, Button } from '../../components/ui/Button';
 import { ChoiceList } from '../../components/ui/ChoiceList';
@@ -35,7 +35,7 @@ export function Place() {
       <PageHead
         back={{ to: '/cards', label: '대화' }}
         title="자리 고르기"
-        lead="가는 곳에 맞춰 준비하고, 앉을 자리 두세 곳의 소음을 휴대폰으로 비교해요."
+        lead="가는 곳에 맞춰 준비하고, 더 조용한 자리를 찾아요."
       />
       <div className={css.layout}>
         <div className={css.main}>
@@ -55,9 +55,9 @@ export function Place() {
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={place.id} initial={calm ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.22, ease: EASE_OUT }}>
                 <ol className={css.tips}>
-                  {place.tips.map((t, i) => (
+                  {place.tips.map((t) => (
                     <li key={t.head}>
-                      <span className={`${css.num} mono`} aria-hidden>{String(i + 1).padStart(2, '0')}</span>
+                      <span className={css.tick} aria-hidden><Check size={16} weight="bold" /></span>
                       <div><b>{t.head}</b><p>{t.why}</p></div>
                     </li>
                   ))}
@@ -73,7 +73,7 @@ export function Place() {
           </motion.section>
 
           <motion.section aria-labelledby="pl-seat" className={css.section} {...enter(1, calm)}>
-            <h2 id="pl-seat" className={css.h2}><Armchair size={22} aria-hidden /> 자리 소음 비교</h2>
+            <h2 id="pl-seat" className={css.h2}>자리 소음 비교</h2>
             <Seats />
           </motion.section>
 
@@ -86,18 +86,14 @@ export function Place() {
         <aside className={css.aside} aria-label="자리 고르기 도움말">
           <section className={css.note}>
             <h2>왜 자리일까요</h2>
-            <p>보청기나 인공와우를 쓰면 말소리가 주변 소음보다 꽤 커야 알아듣기 쉬워요. 같은 식당 안에서도 자리에 따라 소음이 몇 dB씩 달라서, 앉는 곳만 바꿔도 대화가 수월해질 수 있어요.</p>
+            <p>같은 식당에서도 자리마다 소음이 몇 dB씩 달라요. 앉는 곳만 바꿔도 대화가 쉬워질 수 있어요.</p>
           </section>
           <section className={css.note}>
             <h2>이렇게 재요</h2>
-            <ol>
-              <li>휴대폰을 탁자에 화면이 위로 오게 놓아요. 자리마다 같은 자세로 재요.</li>
-              <li>재는 5초 동안은 말하지 않아요.</li>
-              <li>두세 자리를 재면 가장 조용한 곳을 알려 줘요.</li>
-            </ol>
+            <p>휴대폰을 탁자에 같은 자세로 놓고, 자리마다 5초 동안 말하지 않고 재요.</p>
           </section>
           <p className={css.fine}>
-            휴대폰 마이크는 기기마다 달라서 소음의 크기(데시벨) 자체는 보여 주지 않아요. 같은 휴대폰으로 잰 자리끼리 차이만 비교해요. 말소리 높이(250~4000Hz)의 소음만 셉니다. 소리는 녹음하지도 보내지도 않아요. 청력검사가 아니에요.
+            말소리 높이(250~4000Hz)의 소음을 같은 휴대폰으로 잰 자리끼리만 비교해요. 녹음하지도 보내지도 않아요. 청력검사가 아니에요.
           </p>
         </aside>
       </div>
@@ -168,7 +164,7 @@ function Seats() {
   return (
     <div className={css.seats}>
       {spots.length === 0 && !busy && (
-        <p className={css.lead}>앉을 만한 자리에서 한 곳씩 5초 동안 재요. 두 곳 이상 재면 어디가 더 조용한지 알려 줘요.</p>
+        <p className={css.lead}>자리마다 5초씩 재면 어디가 더 조용한지 알려 줘요.</p>
       )}
       {spots.length === 0 && !busy && (
         // the empty instrument: where the seats will line up, so the result has a place before the first take
@@ -196,7 +192,7 @@ function Seats() {
                 <span className={`${css.barVal} mono`}>{ranked.length > 1 ? (i === 0 ? '기준' : `+${l.db} dB`) : '—'}</span>
                 <span className={css.barWords}>
                   {ranked.length > 1 && i > 0 ? l.words : ranked.length > 1 ? '여기를 기준으로 비교해요' : '한 곳을 더 재 보세요'}
-                  {' · '}{isJumpy(s.take) ? '들쭉날쭉한 소음(말소리·그릇)' : '고른 소음(환풍기·도로)'}
+                  {', '}{isJumpy(s.take) ? '들쭉날쭉한 소음(말소리·그릇)' : '고른 소음(환풍기·도로)'}
                 </span>
                 <button type="button" className={css.redo} onClick={() => measure(s.id)} disabled={busy} aria-label={`${s.name} 다시 재기`}>
                   <ArrowClockwise size={18} aria-hidden />
@@ -220,7 +216,7 @@ function Seats() {
           <div className={css.measuring}>
             <Trace values={trace} />
             <span className={css.count}>
-              <b>{phase.kind === 'measuring' ? (spots.find((s) => s.id === phase.id)?.name ?? `자리 ${phase.id}`) : ''}</b> 재는 중 · 말하지 않아요
+              <b>{phase.kind === 'measuring' ? (spots.find((s) => s.id === phase.id)?.name ?? `자리 ${phase.id}`) : ''}</b> 재는 중이에요. 잠깐 말하지 않아요.
             </span>
           </div>
         ) : v ? (
@@ -299,7 +295,7 @@ function After({ placeLabel, helps }: { placeLabel: string; helps: string[] }) {
   }
   return (
     <form className={css.after} onSubmit={save}>
-      <p className={css.lead}>{placeLabel}에서 어땠는지 10초만 적어 두면, 다음에 같은 곳에 갈 때 도움이 돼요.</p>
+      <p className={css.lead}>{placeLabel}에서 어땠는지 적어 두면 다음에 같은 곳에 갈 때 도움이 돼요.</p>
       <div className={css.field}>
         <span className={css.label} id={`${uid}-l`}>얼마나 어려웠나요 <small>(골라도 되고 안 골라도 돼요)</small></span>
         <div className={css.levels} role="radiogroup" aria-labelledby={`${uid}-l`}>
@@ -318,8 +314,8 @@ function After({ placeLabel, helps }: { placeLabel: string; helps: string[] }) {
         <textarea value={body} onChange={(e) => setBody(e.target.value)} className={css.textarea} rows={2} maxLength={300} placeholder="예: 창가 자리는 시끄러웠고 안쪽 칸막이가 나았음" />
       </label>
       <div className={css.controls}>
-        <Button type="submit" variant="primary" size="md">노트에 남기기</Button>
-        <span className={css.fine}>이 기기에만 저장돼요 · <Link to="/records/notes">내 귀 노트</Link></span>
+        <Button type="submit" variant="secondary" size="md">노트에 남기기</Button>
+        <span className={css.fine}>이 기기에만 저장돼요. <Link to="/records/notes">내 귀 노트</Link></span>
       </div>
     </form>
   );

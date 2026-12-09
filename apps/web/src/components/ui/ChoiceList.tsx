@@ -24,6 +24,11 @@ type Props<T extends string> = {
   columns?: 1 | 2 | 3;
   /** show the legend as a visible label instead of hiding it */
   showLegend?: boolean;
+  /**
+   * v4 (decision 0015): `lines` = big-text rows split by hairlines, a violet check on the chosen one (no grey pills,
+   * no empty circles). list/grid only; chips ignore it. Default `cells` keeps the older filled cells.
+   */
+  look?: 'cells' | 'lines';
 };
 
 /**
@@ -31,12 +36,12 @@ type Props<T extends string> = {
  * ring + a check: colour, line and shape together. Real radio/checkbox inputs underneath for a11y.
  * For 2–4 short values use `Segmented`; for on/off use `Toggle`.
  */
-export function ChoiceList<T extends string>({ name, legend, choices, value, onChange, multiple, layout = 'list', columns = 1, showLegend }: Props<T>) {
+export function ChoiceList<T extends string>({ name, legend, choices, value, onChange, multiple, layout = 'list', columns = 1, showLegend, look = 'cells' }: Props<T>) {
   const selected = (v: T) => (Array.isArray(value) ? value.includes(v) : value === v);
   return (
     <fieldset className={css.set}>
       <legend className={showLegend ? css.legend : 'visually-hidden'}>{legend}</legend>
-      <div className={css.list} data-layout={layout} data-cols={columns}>
+      <div className={css.list} data-layout={layout} data-cols={columns} data-look={look}>
         {choices.map((c) => {
           const on = selected(c.value);
           return (

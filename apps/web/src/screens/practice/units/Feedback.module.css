@@ -1,13 +1,13 @@
 /* Feedback after an answer: right = the correct tint, anything else = calm sand (--retry) with ↺. Never red. */
 .feedback {
-  display: grid; gap: var(--s-3); padding: var(--s-4) var(--s-5) var(--s-5); border-radius: var(--r-lg);
-  background: var(--surface); box-shadow: 0 0 0 1px var(--hairline); scroll-margin: var(--s-6);
+  display: grid; gap: var(--s-3); padding: 20px 22px 22px; border-radius: 24px;
+  background: var(--paper-2); scroll-margin: var(--s-6);
 }
 @media (max-width: 599px) { .feedback { padding: var(--s-4); } }
-.feedback[data-tone='correct'] { background: color-mix(in oklab, var(--correct-tint) 70%, var(--surface)); }
-.feedback[data-tone='retry'] { background: var(--retry); box-shadow: none; }
-.title { font-size: var(--fs-lg); font-weight: var(--fw-semibold); line-height: 1.4; word-break: keep-all; }
-.title b { font-weight: var(--fw-bold); }
+.feedback[data-tone='correct'] { background: var(--correct-tint); }
+.feedback[data-tone='retry'] { background: var(--retry); }
+.title { font-size: var(--fs-lg); font-weight: var(--fw-bold); letter-spacing: -0.03em; line-height: 1.4; word-break: keep-all; }
+.title b { font-weight: var(--fw-heavy); }
 .feedback[data-tone='correct'] .title { color: var(--correct-ink); }
 .sub { font-size: var(--fs-md); color: var(--ink-2); line-height: 1.55; word-break: keep-all; }
 .small { font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.5; }
@@ -28,18 +28,18 @@
 .compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); padding: 2px; }
 .cmp {
   display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 2px var(--s-3); min-width: 0;
-  padding: var(--s-3); border-radius: var(--r-md); background: var(--surface); box-shadow: 0 0 0 1px var(--hairline);
+  padding: var(--s-3); border-radius: 16px; background: var(--surface);
   transition: box-shadow var(--dur-quick) var(--ease-out);
 }
 .cmp > :last-child { grid-column: 1 / -1; min-width: 0; overflow: hidden; } /* an aligned pair can start before 0 or run past the end */
 .cmp[data-on] { box-shadow: 0 0 0 2px var(--ink); }
-.cmpWord { font-size: var(--fs-2xl); font-weight: var(--fw-bold); line-height: 1; }
+.cmpWord { font-size: var(--fs-2xl); font-weight: var(--fw-heavy); line-height: 1; letter-spacing: -0.02em; }
 .cmpTag { font-size: var(--fs-xs); color: var(--ink-2); font-weight: var(--fw-semibold); justify-self: end; }
 
 /* L5/L7: what was said, quoted, with the keywords or the number marked */
 .said {
-  margin: 0; display: grid; gap: 4px; padding: var(--s-3) var(--s-4); border-radius: var(--r-md);
-  background: var(--surface); box-shadow: 0 0 0 1px var(--hairline); overflow: hidden;
+  margin: 0; display: grid; gap: 4px; padding: var(--s-3) var(--s-4); border-radius: 16px;
+  background: var(--surface); overflow: hidden;
 }
 .said figcaption { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-2); }
 .said blockquote { margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-medium); line-height: 1.5; word-break: keep-all; color: var(--ink); }
@@ -63,8 +63,8 @@
   background: var(--paper-2); color: var(--ink-2); font-size: var(--fs-sm); font-weight: var(--fw-semibold); white-space: nowrap;
 }
 
-/* L7: one row per group (시 · 분), mono values, the near miss named */
-.groups { list-style: none; margin: 0; padding: 0; display: grid; border-radius: var(--r-md); background: var(--surface); box-shadow: 0 0 0 1px var(--hairline); }
+/* L7: one row per group (시, 분), mono values, the near miss named */
+.groups { list-style: none; margin: 0; padding: 0; display: grid; border-radius: 16px; background: var(--surface); }
 .group { display: grid; grid-template-columns: minmax(64px, auto) auto 1fr; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-4); min-height: 52px; }
 .group + .group { border-top: 1px solid var(--hairline); }
 .group > svg { justify-self: end; color: var(--correct-ink); }
@@ -96,8 +96,8 @@
 .pitchLine { fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .pitchEnd { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 
-/* Ling-6: where the sound sits, low to high, on a log axis (125 Hz – 8 kHz) */
-.ruler { margin: 0; display: grid; gap: 6px; padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--surface); box-shadow: 0 0 0 1px var(--hairline); }
+/* 여섯 소리(Ling-6): where the sound sits, low to high, on a log axis (125 Hz – 8 kHz) */
+.ruler { margin: 0; display: grid; gap: 6px; padding: var(--s-3) var(--s-4); border-radius: 16px; background: var(--surface); }
 .ruler figcaption { display: flex; justify-content: space-between; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--ink-2); }
 .rulerTrack { position: relative; height: 64px; border-bottom: 1px solid var(--hairline-strong); }
 .rulerBand {

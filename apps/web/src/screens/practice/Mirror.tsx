@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
 import { Camera, CameraSlash, ArrowCounterClockwise, LockSimple } from '@phosphor-icons/react';
-import { PageHead } from '../../components/ui/PageHead';
-import { MouthFront } from '../../components/lips/Face';
+import { SubHead } from '../../components/practice/SubHead';
+import { MouthPhoto } from '../../components/practice/MouthPhoto';
+import sub from '../../components/practice/sub.module.css';
 import { ITEMS, KIND_LABEL, CLASS_NOTE, planFor, type ItemKind, type SyllableTarget } from '../../mirror/targets';
 import { bandOf } from '../../mirror/compare';
 import { useMirror, type CamState, type Live } from '../../mirror/useMirror';
@@ -19,7 +20,7 @@ const BLOCKED: Partial<Record<CamState, string>> = {
   denied: '카메라를 쓸 수 없어요. 주소창 왼쪽 자물쇠 모양을 눌러 카메라를 허용한 뒤 다시 시도해 주세요.',
   nocamera: '연결된 카메라를 찾지 못했어요. 카메라가 있는 기기에서 열어 주세요.',
   busy: '다른 앱이 카메라를 쓰고 있어요. 그 앱을 닫고 다시 시도해 주세요.',
-  unsupported: '이 브라우저는 카메라를 지원하지 않아요. 최신 크롬·사파리·엣지에서 열어 주세요.',
+  unsupported: '이 브라우저는 카메라를 지원하지 않아요. 최신 크롬, 사파리, 엣지에서 열어 주세요.',
   insecure: '보안 연결(https)에서만 카메라를 쓸 수 있어요.',
   failed: '입모양 도구를 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.',
 };
@@ -93,17 +94,14 @@ export function Mirror() {
   };
 
   return (
-    <div className={page.page}>
-      <PageHead
+    <div className={sub.page}>
+      <div className={sub.inner}>
+      <SubHead
         back={{ to: '/practice/speak', label: '말하기' }}
         title="입모양 거울"
-        lead="카메라로 내 입모양을 보며 본보기와 비교해요. 소리는 듣지 않고 입모양만 봐요."
-        actions={<span className={page.badge}><i />참고용이에요</span>}
+        lead="카메라로 내 입을 보며 입 벌림, 둥글기, 옆으로 당김을 재요. 소리는 듣지 않아요."
+        tag={<><LockSimple size={14} weight="bold" aria-hidden />영상은 이 기기 안에서만 쓰고 저장하지 않아요</>}
       />
-      <p className={css.privacy}>
-        <LockSimple size={18} weight="bold" aria-hidden />
-        영상은 이 기기 안에서만 쓰고, 저장하거나 보내지 않아요.
-      </p>
 
       <nav className={css.items} aria-label="연습할 입모양">
         {groups.map(({ k, items }) => (
@@ -119,10 +117,11 @@ export function Mirror() {
       </nav>
 
       <div className={css.grid}>
-        <section className={`${css.mirror} sq`} aria-label="내 입모양 (거울)">
+        <section className={css.mirror} aria-label="내 입모양 (거울)">
           <div className={css.stage} data-on={on || undefined}>
             <video ref={video} className={css.video} playsInline muted aria-hidden />
             <canvas ref={overlay} className={css.overlay} aria-hidden />
+            {!on && <p className={css.stageHint}>카메라를 켜면 여기에 내 입과 입술 선이 보여요</p>}
             {m.state === 'running' && m.live.phase === 'calibrating' && (
               <span className={css.progress} style={{ width: `${Math.round(m.live.progress * 100)}%` }} aria-hidden />
             )}
@@ -157,10 +156,10 @@ export function Mirror() {
           )}
         </section>
 
-        <section className={`${css.target} sq`} aria-label="본보기">
+        <section className={css.target} aria-label="본보기">
           <div className={css.targetHead}>
             <h2 className={css.targetWord}>{plan.text}</h2>
-            <span className={page.meta}>{CLASS_NOTE[syl.closeBefore ? 'ㅁ' : syl.cls]}</span>
+            <span className={css.targetNote}>{CLASS_NOTE[syl.closeBefore ? 'ㅁ' : syl.cls]}</span>
           </div>
           {plan.syllables.length > 1 && (
             <div className={css.syls} role="group" aria-label="음절">
@@ -171,12 +170,12 @@ export function Mirror() {
               ))}
             </div>
           )}
-          <div className={css.drawing}>
-            <MouthFront params={syl.params} label={`본보기 입모양: ${syl.text}`} />
+          <div className={css.drawing} role="img" aria-label={`본보기 입모양: ${syl.text}`}>
+            <MouthPhoto jamo={syl.closeBefore ? 'ㅁ' : syl.vowel} size="lg" />
           </div>
           <Bars mine={m.state === 'running' && m.live.phase === 'live' && !m.live.turned ? m.live.shape : null} target={syl} />
           <div className={css.result} aria-live="polite">
-            {m.result && !results && <p className={page.note}>입모양이 거의 움직이지 않았어요. 조금 더 크게 해 보세요.</p>}
+            {m.result && !results && <p className={sub.note}>입모양이 거의 움직이지 않았어요. 조금 더 크게 해 보세요.</p>}
             {results && (
               <ol className={css.cues}>
                 {results.map((r, i) => (
@@ -191,9 +190,10 @@ export function Mirror() {
         </section>
       </div>
 
-      <p className={page.note}>
-        <b>참고용이에요.</b> 입모양만 보고 비교하기 때문에 소리나 발음을 판정하지 않아요. 사람마다 입모양이 조금씩 달라서 본보기와 꼭 같지 않아도 괜찮아요. ㅁ·ㅂ·ㅍ은 입으로는 서로 같게 보이고, 입술이 닫히는지는 낱말 가운데에서만 봐요(말 첫머리는 쉬는 입과 같아 보여요).
+      <p className={sub.note}>
+        <b>참고용이에요.</b> 입모양만 비교해서 소리나 발음을 판정하지 않아요. ㅁ, ㅂ, ㅍ은 입으로 같게 보여서 입술이 닫히는지는 낱말 가운데에서만 봐요.
       </p>
+      </div>
     </div>
   );
 }

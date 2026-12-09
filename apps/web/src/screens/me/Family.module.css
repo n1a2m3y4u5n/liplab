@@ -1,28 +1,32 @@
-.h2 { font-size: var(--fs-lg); }
+.h2 { font-size: 1.25rem; font-weight: var(--fw-heavy); letter-spacing: -0.035em; }
 .label { font-weight: var(--fw-semibold); }
 
-/* how it works: four steps on a ruler (vertical on phones, horizontal on wide screens) */
+/* how it works: four steps on a ruler (vertical on phones, horizontal on wide screens); dots, no numbers */
 .steps {
   list-style: none; margin: 0 0 var(--s-10); padding: 0; display: grid; gap: 0;
-  border-left: 2px solid var(--action-tint); margin-left: var(--s-2);
+  border-left: 2px solid var(--hairline-strong); margin-left: 5px;
 }
-.steps li { position: relative; display: grid; gap: 2px; padding: 0 0 var(--s-4) var(--s-5); }
+.steps li { position: relative; display: grid; gap: 2px; padding: 0 0 var(--s-5) var(--s-5); }
 .steps li::before {
-  content: ''; position: absolute; left: -7px; top: 0.4em; width: 12px; height: 12px; border-radius: 50%;
-  background: var(--surface); box-shadow: inset 0 0 0 2.5px var(--data);
+  content: ''; position: absolute; left: -7px; top: 0.35em; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--paper); box-shadow: inset 0 0 0 2.5px var(--action);
 }
 .steps li:last-child::before { background: var(--action); box-shadow: 0 0 0 4px var(--action-tint); }
-.stepNum { font-size: var(--fs-xs); color: var(--action-ink); font-weight: var(--fw-bold); }
-.steps b { font-weight: var(--fw-heavy); letter-spacing: -0.02em; font-size: var(--fs-md); }
+.steps b { font-weight: var(--fw-heavy); letter-spacing: -0.025em; font-size: var(--fs-md); }
 .steps li > span:last-child { font-size: var(--fs-sm); color: var(--ink-2); }
 @media (min-width: 834px) {
-  .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); border-left: 0; border-top: 1px solid var(--hairline-strong); margin-left: 0; gap: var(--s-6); }
-  .steps li { padding: var(--s-4) 0 0; }
-  .steps li::before { left: 0; top: -5px; }
-  .stepNum { position: absolute; left: var(--s-5); top: -0.8em; background: var(--grouped); padding: 0 var(--s-1); }
+  .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); border-left: 0; border-top: 2px solid var(--hairline-strong); margin-left: 0; gap: var(--s-6); }
+  .steps li { padding: var(--s-5) 0 0; }
+  .steps li::before { left: 0; top: -7px; }
 }
+.steps li:last-child { padding-bottom: 0; }
+@media (min-width: 834px) { .steps li:last-child { padding-top: var(--s-5); } }
+.line { display: block; }
+/* phones and tablets: the one thing to do (make a link) comes right after the steps */
+@media (max-width: 1023px) { .invite { order: -1; } }
 
-.empty.empty { display: grid; gap: var(--s-3); }
+.empty.empty { display: grid; gap: var(--s-3); padding: var(--s-2) 0 0; }
+.empty.empty > * + * { border-top: 0; }
 .empty b { font-weight: var(--fw-semibold); }
 .iconBtn {
   width: var(--touch); height: var(--touch); display: grid; place-items: center; border: 0; border-radius: var(--r-sm);
@@ -32,9 +36,10 @@
 
 .promise { margin: 0; display: grid; }
 .promise div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: var(--s-3); padding: var(--s-3) 0; border-top: 1px solid var(--hairline); }
-.promise dt { font-weight: var(--fw-semibold); font-size: var(--fs-sm); }
+.promise dt { font-weight: var(--fw-bold); font-size: var(--fs-sm); }
 .promise dd { margin: 0; color: var(--ink-2); font-size: var(--fs-sm); }
 
 .inviteForm { display: grid; gap: var(--s-2); }
 .latest { display: grid; gap: var(--s-2); padding-top: var(--s-4); border-top: 1px solid var(--hairline); }
-.preview { display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch); font-weight: var(--fw-semibold); font-size: var(--fs-sm); color: var(--ink); }
+.preview { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch); font-weight: var(--fw-bold); font-size: var(--fs-sm); color: var(--action-ink); text-decoration: none; }
+@media (hover: hover) { .preview:hover { text-decoration: underline; } }

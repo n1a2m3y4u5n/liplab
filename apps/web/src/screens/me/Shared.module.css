@@ -1,30 +1,40 @@
 /* /shared/:learnerId — a read-only view of what one learner allowed. Panels reuse the records styles. */
 
-/* what is shown, what isn't: a ruled strip, one cell per scope */
+/* what is shown, what isn't (v4): one row of cells between hairlines; shown = violet check, not shown = quiet */
 .scopes {
-  list-style: none; margin: 0 0 var(--s-6); padding: 0;
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px;
-  border-radius: var(--r-md); overflow: hidden; background: var(--hairline); box-shadow: inset 0 0 0 1px var(--hairline);
+  list-style: none; margin: 0 0 var(--s-8); padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);
 }
 @media (min-width: 834px) { .scopes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .scopes li {
   display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-2); row-gap: 2px; align-items: center;
-  padding: var(--s-3) var(--s-4); background: var(--surface); min-width: 0;
+  padding: var(--s-3) var(--s-3) var(--s-3) 0; min-width: 0;
 }
-.scopes li span { font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
-.scopes li small { grid-column: 2; font-size: var(--fs-xs); color: var(--ink-2); }
-.scopes li[data-state='on'] svg { color: var(--correct-ink); }
-.scopes li[data-state='off'], .scopes li[data-state='locked'] { background: var(--paper-2); }
-.scopes li[data-state='off'] span, .scopes li[data-state='locked'] span { color: var(--ink-2); font-weight: var(--fw-medium); }
-.scopes li[data-state='off'] svg, .scopes li[data-state='locked'] svg { color: var(--ink-3); }
+.scopes li:nth-child(n+3) { border-top: 1px solid var(--hairline); }
+@media (min-width: 834px) { .scopes li:nth-child(n+3) { border-top: 0; } .scopes li + li { padding-left: var(--s-4); border-left: 1px solid var(--hairline); } }
+.scopes li span { font-weight: var(--fw-bold); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.scopes li small { grid-column: 2; font-size: var(--fs-xs); color: var(--ink-3); }
+.scopes li[data-state='on'] svg { color: var(--action); }
+.scopes li[data-state='off'] span, .scopes li[data-state='locked'] span { color: var(--ink-3); font-weight: var(--fw-medium); }
+.scopes li[data-state='off'] svg, .scopes li[data-state='locked'] svg { color: var(--ink-4); }
 
-.grid { display: grid; gap: var(--s-6); grid-template-columns: minmax(0, 1fr); align-items: start; }
-@media (min-width: 1024px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* panels (v4): sections on the white page, a hairline above each instead of a white shadow card (same as 연습 기록) */
+.grid { display: grid; gap: var(--s-8); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1024px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-10); } }
+.grid section[aria-labelledby] {
+  background: none; box-shadow: none; border-radius: 0; padding: var(--s-6) 0 0;
+  border-top: 1px solid var(--hairline);
+}
+.notice.notice { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s-3); }
+.notice > p { flex: 1 1 16rem; }
+.notice > div { flex-basis: 100%; }
+.notice svg { flex: none; color: var(--ink-2); }
 
-.h3 { font-size: var(--fs-md); font-weight: var(--fw-semibold); }
+.h3 { font-size: var(--fs-md); font-weight: var(--fw-heavy); letter-spacing: -0.025em; }
 .pair { display: inline-flex; align-items: center; gap: var(--s-2); font-weight: var(--fw-semibold); }
 .pair i { font-style: normal; color: var(--ink-3); font-weight: var(--fw-regular); }
 
 .foot { margin-top: var(--s-8); max-width: 46rem; }
 
-:global(:root[data-contrast='high']) .scopes { background: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+:global(:root[data-contrast='high']) .scopes, :global(:root[data-contrast='high']) .grid section[aria-labelledby] { border-width: 2px; }

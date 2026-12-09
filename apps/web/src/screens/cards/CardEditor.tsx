@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
-import { ArrowsClockwise, PushPin, Trash } from '@phosphor-icons/react';
+import { ArrowsClockwise, Trash } from '@phosphor-icons/react';
 import { Button } from '../../components/ui/Button';
 import { ChoiceList } from '../../components/ui/ChoiceList';
 import { Confirm } from '../../components/ui/Confirm';
@@ -169,6 +169,7 @@ export function CardEditor() {
             showLegend
             layout="grid"
             columns={3}
+            look="lines"
             value={situation}
             onChange={setSituation}
             choices={SITUATIONS.map((s) => {
@@ -177,8 +178,8 @@ export function CardEditor() {
             })}
           />
 
-          <div className={`${css.pinRow} sq`}>
-            <Toggle checked={pinned} onChange={setPinned} icon={<PushPin size={20} weight={pinned ? 'fill' : 'regular'} />} label="맨 위에 고정" hint="카드 탭을 열면 가장 먼저 보여요" />
+          <div className={css.pinRow}>
+            <Toggle checked={pinned} onChange={setPinned} label="맨 위에 고정" hint="대화 탭을 열면 가장 먼저 보여요" />
           </div>
 
           <div className={css.actions}>

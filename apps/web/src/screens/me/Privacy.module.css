@@ -1,9 +1,9 @@
-.explain { margin: 0; padding: 0 var(--s-4) var(--s-4) calc(var(--s-4) + 40px + var(--s-3)); display: grid; }
-.explain div { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: var(--s-3); padding: var(--s-2) 0; border-top: 1px dashed var(--hairline); }
-.explain dt { font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.explain { margin: 0 0 var(--s-4); padding: var(--s-2) var(--s-4); display: grid; border-radius: var(--r-md); background: var(--paper-2); }
+.explain div { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: var(--s-3); padding: var(--s-2) 0; }
+.explain div + div { border-top: 1px solid var(--hairline-strong); }
+.explain dt { font-size: var(--fs-sm); font-weight: var(--fw-bold); }
 .explain dd { margin: 0; font-size: var(--fs-sm); color: var(--ink-2); }
-@media (max-width: 599px) { .explain { padding-left: var(--s-4); } }
-.inset { margin: 0 var(--s-4) var(--s-4); }
+.inset { margin: 0 0 var(--s-4); }
 
 .log { font-size: var(--fs-sm); }
 .log summary {
@@ -21,13 +21,18 @@
 .log li .mono { font-size: var(--fs-xs); color: var(--ink-2); padding-top: 2px; }
 
 .table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
-.table th { text-align: left; font-weight: var(--fw-medium); color: var(--ink-2); font-size: var(--fs-xs); padding: var(--s-3) var(--s-5) var(--s-2); border-bottom: 1px solid var(--hairline-strong); }
+.table th { text-align: left; font-weight: var(--fw-bold); color: var(--ink-3); font-size: var(--fs-xs); padding: var(--s-2) 0; border-bottom: 1px solid var(--hairline-strong); }
 .table th:last-child, .table td:last-child { text-align: right; }
-.table td { padding: var(--s-3) var(--s-5); border-bottom: 1px solid var(--hairline); vertical-align: top; }
-.keys { padding: var(--s-2) var(--s-5) 0; font-size: var(--fs-sm); }
+.table td { padding: var(--s-3) 0; border-bottom: 1px solid var(--hairline); vertical-align: top; font-size: var(--fs-md); font-weight: var(--fw-semibold); }
+.table td:last-child { font-weight: var(--fw-medium); color: var(--ink-2); }
+.keys { padding: var(--s-1) 0 0; font-size: var(--fs-sm); }
 .keys summary { display: inline-flex; align-items: center; min-height: var(--touch); cursor: pointer; font-weight: var(--fw-semibold); color: var(--ink-2); }
 .keys ul { list-style: none; margin: 0; padding: 0 0 var(--s-2); display: grid; gap: var(--s-1); }
 .keys li { display: flex; justify-content: space-between; gap: var(--s-3); color: var(--ink-2); }
 .keys code { font-size: var(--fs-xs); color: var(--ink-2); }
-.dl { display: grid; gap: var(--s-2); padding: var(--s-4) var(--s-5); justify-items: start; }
+.dl { display: grid; gap: var(--s-2); padding: var(--s-4) 0 0; justify-items: start; }
 .wipeList { margin: 0; padding-left: var(--s-5); font-size: var(--fs-sm); color: var(--ink-2); }
+
+/* 모두 지우기: the words and the quiet button on the page; the confirm steps bring their own face */
+.wipe.wipe { display: grid; gap: var(--s-3); }
+.wipe.wipe > * + * { border-top: 0; }

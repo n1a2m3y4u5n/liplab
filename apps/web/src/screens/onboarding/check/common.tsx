@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { unlock } from '../../../audio/engine';
-import { Doka, type DokaState } from '../../../components/Doka';
 import type { SilenceReason } from '../../../components/onboarding/SilenceHelper';
 import { checkStore } from '../../../components/onboarding/checkStore';
 import { loadText, type Voice } from '../../../components/onboarding/checkAudio';
@@ -65,16 +64,13 @@ export function TrialTicks({ total, index, label }: { total: number; index: numb
   );
 }
 
-/** The listening pad: DOKA on the rim, the sound's shape, its state words, then controls. */
-export function Pad({ doka, band = 'high', active, status, wave, children, foot }: {
-  doka: DokaState; band?: 'low' | 'mid' | 'high'; active?: boolean; status: ReactNode; wave: ReactNode; children?: ReactNode; foot?: ReactNode;
+/** The listening pad (v4): one tinted stage, its state words, the sound's shape, then controls. No card, no mascot. */
+export function Pad({ active, status, wave, children, foot }: {
+  active?: boolean; status: ReactNode; wave: ReactNode; children?: ReactNode; foot?: ReactNode;
 }) {
   return (
     <div className={`${css.pad} sq`} data-active={active || undefined}>
-      <div className={css.padHead}>
-        <span className={css.dokaSpot}><Doka state={doka} band={band} size={64} /></span>
-        {status}
-      </div>
+      <div className={css.padHead}>{status}</div>
       <div className={css.waveWell}>{wave}</div>
       {children && <div className={css.padControls}>{children}</div>}
       {foot && <p className={css.voice}>{foot}</p>}

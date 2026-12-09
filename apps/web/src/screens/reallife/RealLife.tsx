@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { AnimatePresence, m as motion } from 'motion/react';
-import { ArrowLeft, ChatsCircle, Phone, Presentation, SpeakerHigh, Storefront, X } from '@phosphor-icons/react';
+import { ArrowLeft, Check, X } from '@phosphor-icons/react';
 import { Button, ButtonLink } from '../../components/ui/Button';
 import { ChoiceList } from '../../components/ui/ChoiceList';
 import { ProgressTicks } from '../../components/ui/ProgressTicks';
@@ -12,14 +12,6 @@ import {
   type CheckIn, type Rating, type Situation,
 } from '../../state/reallife';
 import css from './RealLife.module.css';
-
-const ICON: Record<Situation, React.ReactNode> = {
-  family: <ChatsCircle size={26} />,
-  phone: <Phone size={26} />,
-  meeting: <Presentation size={26} />,
-  noise: <SpeakerHigh size={26} />,
-  public: <Storefront size={26} />,
-};
 
 const fmt = (iso: string) => new Date(iso).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
 /** (으)로: no final consonant or a ㄹ final takes 로 */
@@ -65,7 +57,7 @@ export function RealLife() {
         ) : (
           <Link to="/" className={css.iconBtn} aria-label="닫기"><X size={24} weight="bold" /></Link>
         )}
-        <p className={css.topTitle}>실생활 체크{step < 3 && <span className={css.stepName}> · {STEPS[step]}</span>}</p>
+        <p className={css.topTitle}>실생활 체크{step < 3 && <span className={css.stepName}><span className="visually-hidden">, </span>{STEPS[step]}</span>}</p>
         <ProgressTicks total={3} index={step} unit="단계" label="실생활 체크 단계" />
       </header>
 
@@ -76,21 +68,20 @@ export function RealLife() {
               <motion.section key="s0" className={css.step} {...slide}>
                 <h1 className={css.h1}>어떤 상황을<br />적어 둘까요?</h1>
                 <p className={css.lead}>
-                  <span className="mono">{INTERVAL_DAYS}</span>일에 한 번, 앱 밖에서 어땠는지 1분만 적어 두는 기록이에요. 나중에 내 느낌이 어떻게 달라졌는지 나란히 볼 수 있어요.
+                  <span className="mono">{INTERVAL_DAYS}</span>일에 한 번, 앱 밖에서 어땠는지 1분만 적어요. 적을 때마다 기록 그림에 점이 이어져요.
                 </p>
                 <ChoiceList<Situation>
                   name="situation"
                   legend="상황 고르기"
                   value={situation}
                   onChange={setSituation}
-                  columns={2}
+                  look="lines"
                   choices={(Object.keys(SITUATIONS) as Situation[]).map((s) => {
                     const last = lastFor(entries, s);
                     return {
                       value: s,
                       label: SITUATIONS[s].label,
-                      hint: last ? `지난번 ${fmt(last.at)} · ${RATING_LABEL[last.rating]}` : undefined,
-                      art: ICON[s],
+                      hint: last ? `지난번 ${fmt(last.at)}, ${RATING_LABEL[last.rating]}` : undefined,
                     };
                   })}
                 />
@@ -106,13 +97,14 @@ export function RealLife() {
                 <fieldset className={css.scale}>
                   <legend className="visually-hidden">알아들은 정도</legend>
                   {([5, 4, 3, 2, 1] as Rating[]).map((r) => (
-                    <label key={r} className={`${css.level} sq`} data-on={rating === r || undefined}>
+                    <label key={r} className={css.level} data-on={rating === r || undefined}>
                       <input type="radio" name="rating" className="visually-hidden" checked={rating === r} onChange={() => setRating(r)} />
                       <span className={css.meter} aria-hidden>
                         {[1, 2, 3, 4, 5].map((k) => <i key={k} data-on={k <= r || undefined} />)}
                       </span>
                       <span className={css.levelText}>{RATING_LABEL[r]}</span>
                       {prev?.rating === r && <span className={css.prevTag}>지난번</span>}
+                      <span className={css.levelCheck} aria-hidden>{rating === r && <Check size={16} weight="bold" />}</span>
                     </label>
                   ))}
                 </fieldset>
@@ -128,7 +120,7 @@ export function RealLife() {
                 <label htmlFor={noteId} className="visually-hidden">기억나는 장면</label>
                 <textarea
                   id={noteId}
-                  className={`${css.note} sq`}
+                  className={css.note}
                   rows={3}
                   maxLength={200}
                   value={note}
@@ -158,12 +150,12 @@ export function RealLife() {
 
         {/* wide screens: what this entry will sit next to, from the first step */}
         {step < 3 && (
-          <aside className={css.aside} aria-label={`${label} 지난 기록`}>
+          <aside className={css.aside} data-step={step} aria-label={`${label} 지난 기록`}>
             <h2 className={css.asideTitle}>‘{label}’ 지난 기록 <span className="mono">{mine.length}</span>회</h2>
             {mine.length ? (
               <Timeline entries={mine} title={label} />
             ) : (
-              <div className={`${css.chartEmpty} sq`}>
+              <div className={css.chartEmpty}>
                 <EmptyAxis />
                 <p>처음 적으면 여기에 점이 하나 생겨요. <span className="mono">{INTERVAL_DAYS}</span>일마다 같은 상황을 적으면 점이 이어져 선이 돼요.</p>
               </div>
@@ -211,7 +203,7 @@ function Timeline({ entries, title }: { entries: CheckIn[]; title: string }) {
   }, [entries]);
   const path = pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('');
   return (
-    <figure className={`${css.chart} sq`}>
+    <figure className={css.chart}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}: ${entries.map((e) => `${fmt(e.at)} ${RATING_LABEL[e.rating]}`).join(', ')}`}>
         {[1, 2, 3, 4, 5].map((r) => (
           <g key={r}>
@@ -234,7 +226,7 @@ function Timeline({ entries, title }: { entries: CheckIn[]; title: string }) {
               <motion.circle cx={p.x} cy={p.y} r={last ? 9 : 6} fill={last ? 'var(--action)' : 'var(--surface)'} stroke={last ? 'none' : 'var(--ink-2)'} strokeWidth={2}
                 initial={calm ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ ...PRESS, delay: last ? 0.7 : 0.1 * i }}
                 style={{ transformOrigin: `${p.x}px ${p.y}px` }} />
-              {(i === 0 || last) && (
+              {(i === 0 || (last && p.x - pts[0]!.x > 150)) && (
                 <text x={p.x} y={H - 8} textAnchor={i === 0 ? 'start' : 'end'} className={css.axis}>
                   {i === 0 ? `처음 ${fmt(p.e.at)}` : pts.length > 1 ? `지금 ${fmt(p.e.at)}` : ''}
                 </text>
@@ -245,7 +237,7 @@ function Timeline({ entries, title }: { entries: CheckIn[]; title: string }) {
       </svg>
       <figcaption className={css.caption}>
         <span>{title}</span>
-        <span className={css.scaleNote}><span className="mono">1</span> 거의 못 알아들음 · <span className="mono">5</span> 거의 다 알아들음</span>
+        <span className={css.scaleNote}><span className="mono">1</span> 거의 못 알아들음, <span className="mono">5</span> 거의 다 알아들음</span>
       </figcaption>
       {entries.some((e) => e.note) && (
         <ul className={css.notes}>

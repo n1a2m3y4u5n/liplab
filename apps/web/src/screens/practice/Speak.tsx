@@ -7,7 +7,9 @@ import { SPEAK_UNITS, type SpeakUnit } from '../../data/curriculum';
 import { SENTENCE_UNIT } from '../../data/speakSentences';
 import { useMic, type MicState } from '../../components/practice/useMic';
 import { LevelMeter, PitchPlot, MODELS, TARGET, endMovement, zoneOf, type Contour, type LevelZone } from '../../components/practice/Voice';
-import { PageHead } from '../../components/ui/PageHead';
+import { SubHead } from '../../components/practice/SubHead';
+import { MouthPhoto } from '../../components/practice/MouthPhoto';
+import sub from '../../components/practice/sub.module.css';
 import page from '../../components/practice/page.module.css';
 import css from './Speak.module.css';
 
@@ -116,7 +118,7 @@ function MicBar({ state, start, stop }: { state: MicState; start: () => void; st
       <span className={css.micText} role="status">
         {state === 'idle' && '마이크가 꺼져 있어요'}
         {state === 'asking' && '마이크를 써도 되는지 묻고 있어요'}
-        {live && '듣고 있어요 · 녹음은 저장하지 않아요'}
+        {live && '듣고 있어요. 녹음은 저장하지 않아요'}
         {state === 'denied' && '마이크를 쓸 수 없어요'}
         {state === 'unsupported' && '이 브라우저는 마이크를 지원하지 않아요'}
         {state === 'error' && '마이크를 찾지 못했어요'}
@@ -139,7 +141,7 @@ function Blocked({ state }: { state: MicState }) {
     return <p className={`${css.blocked} sq`}>주소창 왼쪽 자물쇠 모양을 눌러 <b>마이크 허용</b>으로 바꾼 뒤 다시 시도해 주세요. 말하기 연습을 건너뛰어도 듣기 연습은 그대로 할 수 있어요.</p>;
   }
   if (state === 'unsupported') {
-    return <p className={`${css.blocked} sq`}>지금 브라우저에서는 마이크를 쓸 수 없어요. 최신 크롬·사파리·엣지에서 열어 주세요.</p>;
+    return <p className={`${css.blocked} sq`}>지금 브라우저에서는 마이크를 쓸 수 없어요. 최신 크롬, 사파리, 엣지에서 열어 주세요.</p>;
   }
   if (state === 'error') {
     return <p className={`${css.blocked} sq`}>연결된 마이크가 없거나 다른 앱이 쓰고 있어요. 이어폰 마이크를 꽂거나 다른 앱을 닫고 다시 시도해 주세요.</p>;
@@ -161,7 +163,7 @@ function Result({ a }: { a: Attempt }) {
       <span className={css.resultIcon} aria-hidden>{a.ok ? <Check size={18} weight="bold" /> : <ArrowClockwise size={18} weight="bold" />}</span>
       <span className={css.resultText}>
         <b>{a.ok ? `${m.word} 끝이 ${dir}` : `끝이 ${dir}. 한 번 더 ${want}`}</b>
-        <small>끝부분 높낮이 <span className="mono">{a.move === null ? '—' : `${fmtSt(a.move)} 반음`}</span> · 본보기 {a.model === 'q' ? '+2 반음 이상' : '−1.5 반음 이하'}</small>
+        <small>끝부분 높낮이 <span className="mono">{a.move === null ? '—' : `${fmtSt(a.move)} 반음`}</span>, 본보기 {a.model === 'q' ? '+2 반음 이상' : '−1.5 반음 이하'}</small>
       </span>
     </motion.div>
   );
@@ -238,7 +240,7 @@ function Instrument({ u }: { u: SpeakUnit }) {
 
   return (
     <div className={css.grid}>
-      <div className={`${css.instrument} sq`}>
+      <div className={css.instrument}>
         <MicBar state={mic.state} start={mic.start} stop={mic.stop} />
         <Blocked state={mic.state} />
         {pitchFirst ? <>{pitch}{level}</> : <>{level}{pitch}</>}
@@ -287,7 +289,7 @@ function Instrument({ u }: { u: SpeakUnit }) {
   );
 }
 
-/** Tiny preview of each unit's feedback instrument (drawn, not decoration: it is the actual display type). */
+/** Preview of each unit's feedback instrument (drawn, not decoration: it is the actual display type the unit shows). */
 function FeedbackGlyph({ id }: { id: string }) {
   return (
     <svg viewBox="0 0 56 28" width="56" height="28" className={css.glyph} aria-hidden>
@@ -313,24 +315,20 @@ function FeedbackGlyph({ id }: { id: string }) {
   );
 }
 
-/** v3: each unit's 3D art and pastel tile */
-const UNIT_ART: Record<string, [string, string]> = {
-  S1: ['loudspeaker', 'sky'], S2: ['chart-up', 'mint'], S3: ['drum', 'peach'], S4: ['mouth', 'lemon'], S5: ['open-book', 'lavender'],
-};
-
 function UnitList({ current }: { current?: string }) {
   return (
     <ol className={css.units} aria-label="말하기 단원">
       {UNITS.map((s) => {
         const body = (
           <>
-            <span className={css.unitArt} data-tone={UNIT_ART[s.id]?.[1]}><img src={`/f3d/${UNIT_ART[s.id]?.[0] ?? 'mic'}.webp`} alt="" width={32} height={32} /></span>
+            {/* the instrument this unit shows, drawn small: what you will see while you speak */}
+            <span className={css.unitArt}><FeedbackGlyph id={s.id} /></span>
             <span className={css.unitText}>
-              <b><span className={`${css.unitCode} mono`}>{s.id}</span>{s.title}</b>
+              <b>{s.title}</b>
               <small>{s.what}</small>
+              <small className={css.unitFb}>{s.feedback}</small>
             </span>
-            <span className={css.unitFb}><FeedbackGlyph id={s.id} />{s.feedback}</span>
-            <span className={css.unitEnd}>{s.ready ? <CaretRight size={18} aria-hidden className={css.chev} /> : <span className={page.badge} data-tone="quiet">준비 중</span>}</span>
+            <span className={css.unitEnd}>{s.ready ? <CaretRight size={16} weight="bold" aria-hidden className={sub.chev} /> : <span className={css.soon}>준비 중</span>}</span>
           </>
         );
         return (
@@ -349,17 +347,24 @@ export function Speak() {
   const { unit } = useParams();
   const reduce = useCalm();
   const u = UNITS.find((s) => s.id === unit && s.ready);
-  const badge = <span className={page.badge}><i />참고용이에요</span>;
-
   if (!u) {
     return (
-      <div className={`${page.page} ${css.indexPage}`}>
-        <PageHead back={{ to: '/practice', label: '연습' }} title="말하기" lead="내 목소리의 크기와 높낮이를 눈으로 보며 연습해요. 녹음은 저장하지 않아요." actions={badge} />
-        <motion.div className={css.indexWrap} {...enter(1, reduce)}>
-          <UnitList />
-          <Link to="/practice/speak/mirror" className={`${page.secondary} ${css.mirrorLink}`} viewTransition><img src="/f3d/mirror.webp" alt="" width={28} height={28} />입모양 거울 · 카메라로 내 입모양 보기</Link>
-          <p className={page.note}>모든 단원이 참고용이에요. 5단원의 <b>참고 점수</b>는 앱이 문장을 얼마나 알아들었는지 보여 주는 참고값이고, 발음이나 청력을 판정하지 않아요.</p>
-        </motion.div>
+      <div className={sub.page}>
+        <div className={`${sub.inner} ${css.indexInner}`}>
+          <SubHead back={{ to: '/practice', label: '연습' }} title="말하기" lead="내 목소리의 크기와 높낮이를 눈으로 보며 연습해요. 녹음은 저장하지 않아요." tag="참고용이에요" />
+          <motion.div className={css.indexWrap} {...enter(1, reduce)}>
+            <UnitList />
+            <Link to="/practice/speak/mirror" className={css.mirrorRow} viewTransition>
+              <MouthPhoto jamo="ㅏ" size="sm" chip={false} className={css.mirrorPic} />
+              <span className={css.unitText}>
+                <b>입모양 거울</b>
+                <small>카메라로 내 입을 보며 입 벌림을 재요.</small>
+              </span>
+              <CaretRight size={16} weight="bold" aria-hidden className={sub.chev} />
+            </Link>
+            <p className={sub.note}>모든 단원이 참고용이에요. 문장 읽기의 <b>참고 점수</b>는 앱이 문장을 얼마나 알아들었는지 보여 주는 참고값이고, 발음이나 청력을 판정하지 않아요.</p>
+          </motion.div>
+        </div>
       </div>
     );
   }
@@ -367,8 +372,9 @@ export function Speak() {
   const ready = UNITS.filter((s) => s.ready);
   const next = ready.length > 1 ? ready[(ready.indexOf(u) + 1) % ready.length] : null;
   return (
-    <div className={page.page}>
-      <PageHead back={{ to: '/practice/speak', label: '말하기' }} code={u.id} title={u.title} lead={u.what} actions={badge} />
+    <div className={sub.page}>
+      <div className={sub.inner}>
+      <SubHead back={{ to: '/practice/speak', label: '말하기' }} title={u.title} lead={u.what} tag="참고용이에요" />
       <motion.div {...enter(1, reduce)}>
         {u.id === SENTENCE_UNIT.id || u.id === 'S3' || u.id === 'S4' ? (
           <Suspense fallback={<div className={css.loading} aria-busy="true" />}>
@@ -377,12 +383,13 @@ export function Speak() {
         ) : <Instrument key={u.id} u={u} />}
       </motion.div>
       {next && (
-        <nav className={css.pager} aria-label="다른 단원">
-          <Link to={`/practice/speak/${next.id}`} className={page.secondary} viewTransition>
-            다음 · {next.id} {next.title}
+        <nav className={sub.pager} aria-label="다른 단원">
+          <Link to={`/practice/speak/${next.id}`} viewTransition>
+            다음 단원: {next.title}<CaretRight size={16} weight="bold" aria-hidden />
           </Link>
         </nav>
       )}
+      </div>
     </div>
   );
 }

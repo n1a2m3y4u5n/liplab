@@ -273,7 +273,8 @@ export function SoundMap({
                 <circle key={i} cx={cx} cy={cy} r="3.5" fill="var(--surface)" stroke="var(--ink-3)" strokeWidth="1.5" />
               ))}
               {!compact && (
-                <text x={thr![thr!.length - 1][0] - 6} y={thr![thr!.length - 1][1] + 18} textAnchor="end" className={css.note}>
+                // under the line's last point, or above it when that would run into the band names below the chart
+                <text x={thr![thr!.length - 1][0] - 6} y={thr![thr!.length - 1][1] + 18 > h - m.b - 2 ? thr![thr!.length - 1][1] - 12 : thr![thr!.length - 1][1] + 18} textAnchor="end" className={css.note}>
                   내가 듣는 가장 작은 소리
                 </text>
               )}

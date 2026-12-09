@@ -224,8 +224,8 @@ export const NumberFeedback = forwardRef<HTMLButtonElement, Common>(function Num
   const nearOne = score.groups.findIndex((g) => g.near);
   const title = score.all ? <>맞았어요. <b>{yeyo(label(item, said))}</b>.</>
     : one ? <><b>‘{label(item, said)}’</b>{josa(label(item, said), '이었어요', '였어요')}. {heard[0] === null ? '칸을 비워 두었어요.' : <>‘{label(item, heard as number[])}’{ro(label(item, heard as number[]))} 들었어요.</>}</>
-    : okNames.length ? <>{okNames.join('·')}{josa(okNames[okNames.length - 1]!, '은', '는')} 맞았고, {badNames.join('·')}{josa(badNames[badNames.length - 1]!, '을', '를')} 다르게 들었어요.</>
-    : <>{badNames.join('·')}{josa(badNames[badNames.length - 1]!, '을', '를')} 다르게 들었어요.</>;
+    : okNames.length ? <>{okNames.join(', ')}{josa(okNames[okNames.length - 1]!, '은', '는')} 맞았고, {badNames.join(', ')}{josa(badNames[badNames.length - 1]!, '을', '를')} 다르게 들었어요.</>
+    : <>{badNames.join(', ')}{josa(badNames[badNames.length - 1]!, '을', '를')} 다르게 들었어요.</>;
   const g = nearOne >= 0 ? item.groups[nearOne]! : null;
   const nearLine = g && heard[nearOne] != null ? <>‘{reading(g, g.value)}’{josa(reading(g, g.value), '과', '와')} ‘{reading(g, heard[nearOne]!)}’{josa(reading(g, heard[nearOne]!), '은', '는')} 소리가 비슷해서 자주 헷갈려요.</> : null;
   return (
@@ -479,7 +479,7 @@ function LengthFeedback({ fref, item, answer, picked, scored, clip, onNext, last
       sub={<>{answer === '짧은말' ? '낱말 하나는 1초가 채 안 돼요.' : '문장은 덩어리가 여러 개 이어지고, 중간에 짧게 쉬기도 해요.'}{tailOf(scored.ok, again)}</>}
     >
       <figure className={css.said}>
-        <figcaption>들려준 말{clip && <> · <span className="mono">{clip.dur.toFixed(1)}</span>초</>}</figcaption>
+        <figcaption>들려준 말{clip && <>, <span className="mono">{clip.dur.toFixed(1)}</span>초</>}</figcaption>
         <blockquote>{text}</blockquote>
       </figure>
     </Frame>
@@ -557,7 +557,7 @@ function PitchFeedback({ fref, item, answer, picked, scored, clip, run, onNext, 
         {rows.map((r) => (
           <div key={r.k} className={`${css.cmp} sq`} data-stack="" data-on={on === r.k || undefined}>
             <span className={css.cmpWord}>{r.text}</span>
-            <span className={css.cmpTag}>{r.k === 'a' ? `들려준 ${r.tag}` : `같은 말 · ${r.tag}`}</span>
+            <span className={css.cmpTag}>{r.k === 'a' ? `들려준 ${r.tag}` : `같은 말, ${r.tag}`}</span>
             <PitchLine contour={r.c} dur={r.dur} label={`‘${r.text}’의 높낮이: 끝이 ${r.tag === '질문' ? '올라가요' : '내려가요'}`} />
           </div>
         ))}

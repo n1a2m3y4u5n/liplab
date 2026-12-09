@@ -15,7 +15,7 @@
 }
 .fill {
   position: absolute; left: 0; top: 7px; bottom: 7px; width: 100%; border-radius: 0 4px 4px 0;
-  background: var(--brand-grad); transform-origin: left; transition: transform 70ms linear, background var(--dur-quick) var(--ease-out);
+  background: var(--action); transform-origin: left; transition: transform 70ms linear, background var(--dur-quick) var(--ease-out);
   opacity: 0.92;
 }
 .peak { position: absolute; top: 3px; bottom: 3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--brand-deep); transition: left 120ms linear; }

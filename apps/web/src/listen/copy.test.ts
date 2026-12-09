@@ -57,12 +57,12 @@ describe('listening unit wording', () => {
     const practice = read(join(SRC, 'screens/practice/units/UnitPractice.tsx'));
     expect(practice).toContain("isSynth(it)) return '기계로 만든 소리'");
     expect(practice).toMatch(/L0: '소리는 모두 기계로 만든 소리예요/);
-    expect(practice).toMatch(/L1: '[^']*Ling-6 소리는 기계로 만든 소리예요/);
+    expect(practice).toMatch(/L1: '[^']*여섯 소리는 기계로 만든 소리예요/); // Ling-6, said in plain words on screen
     const home = read(join(SRC, 'screens/practice/units/UnitHome.tsx'));
     expect(home).toMatch(/L0: '소리는 모두 기계로 만든 소리예요/);
     expect(home).toMatch(/L1: '[^']*기계로 만든 소리예요/);
     // L6 changes recorded machine voices: still said to be machine voices, with what was done to them
-    expect(practice).toContain('기계 생성 음성 · ${VOICE_NAME');
+    expect(practice).toContain('기계 생성 음성, ${VOICE_NAME');
   });
 
   it('no red: wrong answers use the calm retry tone', () => {

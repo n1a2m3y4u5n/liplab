@@ -93,8 +93,8 @@ export function Shared() {
       <PageHead
         back={{ to: '/me/links', label: '연결' }}
         title={`${name}님의 연습 기록`}
-        lead="학습자가 허락한 것만 보여요. 학습자는 언제든 보여 줄 것을 바꾸거나 연결을 끊을 수 있어요."
-        ledger={<>{ROLE_WORD[v.role]}{ro(ROLE_WORD[v.role])} 연결 · <span className="num">{dateKo(v.since)}</span>부터 · 보여 주는 것 <b>{v.scopes.length}</b>/{SEES.length}</>}
+        lead="학습자가 허락한 것만 보여요. 언제든 바뀌거나 끊길 수 있어요."
+        ledger={<>{ROLE_WORD[v.role]}{ro(ROLE_WORD[v.role])} 연결, <span className="num">{dateKo(v.since)}</span>부터, 보여 주는 것 <b>{v.scopes.length}</b>/{SEES.length}</>}
       />
       <motion.ul className={css.scopes} aria-label="학습자가 허락한 것" {...enter(0, calm)}>
         {SEES.map((s) => {
@@ -128,7 +128,7 @@ function Status({ load, onRetry }: { load: Load; onRetry: () => void }) {
   if (load.kind === 'signed-out') {
     return (
       <section className={`${m.panel} ${m.panelPad}`}>
-        <p><b>로그인하면 볼 수 있어요.</b> 학습자가 허락한 기록은 연결한 계정으로 로그인해야 보여요.</p>
+        <p><b>로그인하면 볼 수 있어요.</b> 연결한 계정으로 로그인해 주세요.</p>
         <div><ButtonLink to="/me/account?mode=login" variant="quiet" size="md">로그인</ButtonLink></div>
       </section>
     );
@@ -136,15 +136,15 @@ function Status({ load, onRetry }: { load: Load; onRetry: () => void }) {
   if (load.kind === 'gone') {
     return (
       <section className={`${m.panel} ${m.panelPad}`}>
-        <p><b>지금 볼 수 있는 기록이 없어요.</b> 학습자가 아직 허락하지 않았거나, 연결을 끊었을 수 있어요. 연결 상태는 ‘연결’ 화면에서 볼 수 있어요.</p>
+        <p><b>지금 볼 수 있는 기록이 없어요.</b> 아직 허락 전이거나 연결이 끊겼을 수 있어요.</p>
         <div><ButtonLink to="/me/links" variant="quiet" size="md">연결 화면으로</ButtonLink></div>
       </section>
     );
   }
   return (
-    <section className={`${m.panel} ${m.panelPad}`}>
+    <section className={`${m.panel} ${m.panelPad} ${css.notice}`}>
       <WifiSlash size={28} aria-hidden />
-      <p role="status"><b>서버에 연결하지 못했어요.</b> 함께 보는 기록은 서버에서 가져와서 인터넷 연결이 필요해요.</p>
+      <p role="status"><b>서버에 연결하지 못했어요.</b> 인터넷 연결을 확인해 주세요.</p>
       <div><Button variant="quiet" size="md" onClick={onRetry}>다시 불러오기</Button></div>
     </section>
   );
@@ -160,13 +160,13 @@ function SummaryPanel({ sum }: { sum: SharedSummary }) {
         <span className={page.meta}>{sum.lastAt ? <>마지막 연습 <span className="num">{fmtDay(new Date(sum.lastAt))}</span></> : '아직 연습 전이에요'}</span>
       </div>
       <p className={rec.panelLead}>
-        {wk.practiced ? <>이번 주 <b className="mono">{wk.minutes}</b>분 · <b className="mono">{wk.practiced}</b>일</> : <>이번 주는 아직 연습하지 않았어요</>}
+        {wk.practiced ? <>이번 주 <b className="mono">{wk.minutes}</b>분, <b className="mono">{wk.practiced}</b>일</> : <>이번 주는 아직 연습하지 않았어요</>}
         <span>목표 주 {WEEKLY_GOAL}일</span>
       </p>
       <WeekTicks days={wk.days} todayIdx={todayIdx} weeklyGoal={WEEKLY_GOAL} dailyGoal={DAILY_GOAL} />
       {weeks.length > 1 && <WeeksStrip weeks={weeks} todayIdx={todayIdx} goal={WEEKLY_GOAL} />}
       <p className={page.note}>
-        모두 <span className="mono">{sum.sessions}</span>회 · <span className="mono">{sum.days}</span>일 · <span className="mono">{sum.minutes}</span>분.
+        모두 <span className="mono">{sum.sessions}</span>회, <span className="mono">{sum.days}</span>일, <span className="mono">{sum.minutes}</span>분.
         쉰 날은 비워 둬요. 연속 기록은 세지 않아요.
       </p>
     </section>
@@ -180,7 +180,7 @@ function SoundsPanel({ sounds }: { sounds: NonNullable<SharedView['sounds']> }) 
     <section className={`${page.card} ${rec.panel} sq`} aria-labelledby="sh-map">
       <div className={page.blockHead}>
         <h2 id="sh-map" className={rec.panelH}>소리 지도</h2>
-        <span className={page.meta}>들은 소리 <b className="mono">{heard}</b> · 익숙해요 <b className="mono">{familiar}</b></span>
+        <span className={page.meta}>들은 소리 <b className="mono">{heard}</b>, 익숙해요 <b className="mono">{familiar}</b></span>
       </div>
       <SoundMap mastery={sounds.phonemes} compact interactive="wide" />
       {sounds.confusions.length > 0 ? (
@@ -196,7 +196,7 @@ function SoundsPanel({ sounds }: { sounds: NonNullable<SharedView['sounds']> }) 
       ) : (
         <p className={page.note}>{heard ? '첫 시도에서 서로 바꿔 들은 짝이 아직 없어요.' : '듣기 연습을 하면 들은 소리의 점이 채워져요.'}</p>
       )}
-      <p className={page.note}>입모양 연습은 소리 지도에 넣지 않아요. 보고 맞힌 것은 들은 것과 달라서예요.</p>
+      <p className={page.note}>입모양 연습은 소리 지도에 넣지 않아요.</p>
     </section>
   );
 }
@@ -216,7 +216,7 @@ function SessionsList({ rows, now }: { rows: NonNullable<SharedView['sessions']>
             <Row
               key={r.id}
               title={<>{r.track === 'lips' && <span className={page.badge} data-tone="quiet">입모양</span>} {r.focus || r.title}</>}
-              description={<><span className="num">{daysBetween(r.endedAt, now) === 0 ? '오늘' : fmtDay(new Date(r.endedAt))}</span> · <span className="mono">{r.minutes}분</span>{r.retests ? <> · 다시 듣기 <span className="mono">{r.retestOk}/{r.retests}</span></> : null}</>}
+              description={<><span className="num">{daysBetween(r.endedAt, now) === 0 ? '오늘' : fmtDay(new Date(r.endedAt))}</span>, <span className="mono">{r.minutes}분</span>{r.retests ? <>, 다시 듣기 <span className="mono">{r.retestOk}/{r.retests}</span></> : null}</>}
               value={
                 <span className={rec.sesVal}>
                   <TickMeter value={r.firstCorrect} total={r.items} size="sm" label={`${r.items}문항 중 ${r.firstCorrect}문항 첫 시도에 맞힘`} />
@@ -256,7 +256,7 @@ function EffortPanel({ points, sum, now }: { points: NonNullable<SharedView['eff
         <span className={page.meta}>{mean !== null ? <>최근 {last.length}번 평균 <b className="mono">{mean.toFixed(1)}</b> / 5</> : '아직 고른 적 없어요'}</span>
       </div>
       <EffortTrend sessions={dots} weeks={weeks} />
-      <p className={page.note}>연습을 마치고 학습자가 고른 힘듦 1–5예요. 고르지 않은 날은 비워 둬요.</p>
+      <p className={page.note}>연습 뒤 학습자가 고른 힘듦 1–5예요.</p>
     </section>
   );
 }

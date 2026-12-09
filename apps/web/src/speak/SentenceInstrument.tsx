@@ -234,7 +234,7 @@ export function SentenceInstrument() {
         {!wide && <div className={css.inlineScore}><ReferenceCard state={card} latencyMs={latency} /></div>}
         <section className={css.panel} aria-labelledby="take-h">
           <div className={css.panelHead}>
-            <h2 id="take-h">높낮이 · 크기</h2>
+            <h2 id="take-h">높낮이와 크기</h2>
             <span className={css.legend} aria-hidden>
               <span><i data-k="line" />높낮이</span>
               <span><i data-k="bar" />크기</span>

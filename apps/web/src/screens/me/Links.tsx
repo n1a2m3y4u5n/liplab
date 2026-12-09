@@ -68,7 +68,7 @@ export function Links() {
       <PageHead
         back={{ to: '/me', label: '나' }}
         title="선생님·보호자 연결"
-        lead="선생님이나 보호자와 연결하면, 내가 허락한 기록만 함께 봐요. 무엇을 보여 줄지는 내가 정하고 언제든 바꾸거나 끊을 수 있어요."
+        lead="내가 허락한 기록만 함께 봐요. 언제든 바꾸거나 끊을 수 있어요."
       />
 
       <div className={`${m.cols} ${m.colsWide}`}>
@@ -105,18 +105,17 @@ export function Links() {
               </motion.section>
             ) : (
               <>
-                <motion.section className={`${m.panel} ${m.panelPad}`} {...enter(1, calm)}>
+                <motion.section className={`${m.panel} ${m.panelPad} ${css.guardian}`} {...enter(1, calm)}>
                   <ChalkboardTeacher size={28} aria-hidden />
                   <p>
-                    <b>함께 보는 선생님·보호자가 없어요.</b> 언어재활사나 청능사, 보호자에게 {child ? '아이의' : '내'} 연결 코드를 알려 주세요.
-                    요청이 오면 여기에서 무엇을 보여 줄지 골라 허락해요.
+                    <b>함께 보는 선생님·보호자가 없어요.</b> {child ? '아이의' : '내'} 연결 코드를 알려 주면, 요청이 올 때 보여 줄 것을 골라 허락해요.
                   </p>
                 </motion.section>
                 <motion.section className={m.section} aria-labelledby="g-title" {...enter(2, calm)}>
-                  <div className={m.sectionHead}><h2 id="g-title">보호자</h2><span className={m.meta}>연결 없음</span></div>
-                  <div className={`${m.panel} ${m.panelPad} ${css.guardian}`}>
+                  <div className={m.sectionHead}><h2 id="g-title">보호자</h2></div>
+                  <div className={`${m.panel} ${css.guardian} ${css.plain}`}>
                     <UserCircle size={28} aria-hidden />
-                    <p>보호자도 같은 연결 코드로 연결해요. 처음에는 <b>연습한 날과 시간, 힘듦</b>만 골라 둬요. 더 보여 줄지는 허락할 때 내가 정해요.</p>
+                    <p>보호자도 같은 코드로 연결해요. 처음엔 <b>연습한 날과 시간, 힘듦</b>만 골라 둬요.</p>
                   </div>
                 </motion.section>
               </>
@@ -125,9 +124,9 @@ export function Links() {
 
           {ready && ready.mine.length > 0 && <ViewerSection mine={ready.mine} onChange={refresh} />}
           {ready && !overview && ready.mine.length === 0 && (
-            <motion.section className={`${m.panel} ${m.panelPad}`} {...enter(0, calm)}>
+            <motion.section className={`${m.panel} ${m.panelPad} ${css.guardian}`} {...enter(0, calm)}>
               <ChalkboardTeacher size={28} aria-hidden />
-              <p><b>아직 함께 보는 학습자가 없어요.</b> 학습자에게 연결 코드를 받아 오른쪽에 넣으면 연결을 요청해요. 학습자가 허락한 것만 보여요.</p>
+              <p><b>아직 함께 보는 학습자가 없어요.</b> 학습자에게 받은 연결 코드를 넣으면, 허락한 것만 보여요.</p>
             </motion.section>
           )}
         </div>
@@ -146,19 +145,18 @@ export function Links() {
 function Unreachable({ reach, onRetry }: { reach: Reach; onRetry: () => void }) {
   if (reach === 'signed-out') {
     return (
-      <section className={`${m.panel} ${m.panelPad}`} aria-labelledby="out-title">
+      <section className={`${m.panel} ${m.panelPad} ${css.guardian}`} aria-labelledby="out-title">
         <ChalkboardTeacher size={28} aria-hidden />
-        <p id="out-title"><b>연결은 로그인한 뒤에 쓸 수 있어요.</b> 기록을 함께 보려면 계정과 인터넷 연결이 필요해요. 연습은 로그인 없이도 그대로 할 수 있어요.</p>
+        <p id="out-title"><b>연결은 로그인한 뒤에 쓸 수 있어요.</b> 연습은 로그인 없이도 돼요.</p>
         <div><ButtonLink to="/me/account?mode=login" variant="quiet" size="md">로그인</ButtonLink></div>
       </section>
     );
   }
   return (
-    <section className={`${m.panel} ${m.panelPad}`} aria-labelledby="off-title">
+    <section className={`${m.panel} ${m.panelPad} ${css.guardian}`} aria-labelledby="off-title">
       <WifiSlash size={28} aria-hidden />
       <p id="off-title" role="status">
-        <b>{reach === 'offline' ? '서버에 연결하지 못했어요.' : '연결 상태를 불러오지 못했어요.'}</b> 연결은 서버를 거쳐야 해서 인터넷 연결이 필요해요.
-        연결되면 다시 불러올게요.
+        <b>{reach === 'offline' ? '서버에 연결하지 못했어요.' : '연결 상태를 불러오지 못했어요.'}</b> 인터넷이 연결되면 다시 불러올게요.
       </p>
       <div><Button variant="quiet" size="md" onClick={onRetry} icon={<ArrowClockwise size={18} weight="bold" aria-hidden />}>다시 불러오기</Button></div>
     </section>
@@ -167,7 +165,7 @@ function Unreachable({ reach, onRetry }: { reach: Reach; onRetry: () => void }) 
 
 function HowPanel() {
   return (
-    <section className={`${m.panel} ${m.panelPad}`} aria-labelledby="how-title">
+    <section className={`${m.section} ${css.howSec}`} aria-labelledby="how-title">
       <h2 id="how-title" className={css.h2}>연결은 이렇게 돼요</h2>
       <ol className={css.how}>
         <li><b>내가 연결 코드를 만들어 알려 줘요.</b> 24시간 동안, 한 번만 쓸 수 있어요.</li>
@@ -186,10 +184,8 @@ function Person({ link }: { link: LearnerLink }) {
       <span className={`${css.avatar} sq`} aria-hidden>{link.viewerName.slice(0, 1)}</span>
       <div>
         <b>{link.viewerName}</b>
-        <small>
-          {ROLE_WORD[link.role]} · <span className="mono">{link.viewerEmailHint}</span> ·{' '}
-          {link.approvedAt ? <><span className="num">{dateKo(link.approvedAt)}</span>부터</> : <><span className="num">{dateKo(link.createdAt)}</span> 요청</>}
-        </small>
+        <small>{ROLE_WORD[link.role]}, <span className="mono">{link.viewerEmailHint}</span></small>
+        <small>{link.approvedAt ? <><span className="num">{dateKo(link.approvedAt)}</span>부터 함께 봐요</> : <><span className="num">{dateKo(link.createdAt)}</span>에 요청했어요</>}</small>
       </div>
     </div>
   );
@@ -248,7 +244,7 @@ function PendingCard({ link, learnerId, child, onDone }: { link: LearnerLink; le
   const decline = () => run(() => sharing.cut(learnerId, link.id));
 
   return (
-    <div className={m.panel} data-link-status="pending">
+    <div className={`${m.panel} ${css.card}`} data-link-status="pending">
       <Person link={link} />
       <ScopeToggles
         title="허락하면 볼 수 있는 것"
@@ -326,7 +322,7 @@ function ActiveCard({ link, learnerId, child, onChange, homework: given }: {
   const added = ask?.kind === 'widen' ? scopeWords(ask.next.filter((s) => !scopes.includes(s))) : '';
 
   return (
-    <div className={m.panel} data-link-status="active">
+    <div className={`${m.panel} ${css.card}`} data-link-status="active">
       <Person link={link} />
       <ScopeToggles title={`${link.viewerName}님이 볼 수 있는 것`} value={scopes} onChange={change} disabled={saving} />
       <LinkHomework items={given} learnerId={learnerId} viewerName={link.viewerName} onChange={onChange} />
@@ -433,20 +429,18 @@ function ViewerSection({ mine, onChange }: { mine: ViewerLink[]; onChange: () =>
         <h2 id="v-title">내가 함께 보는 학습자</h2>
         <span className={m.meta}><span className="mono">{mine.length}</span>명</span>
       </div>
-      <Rows label="내가 함께 보는 학습자">
+      <Rows label="내가 함께 보는 학습자" framed={false}>
         {mine.map((l) =>
           l.status === 'active' && l.learnerId ? (
             <Row
               key={l.id}
               to={`/shared/${l.learnerId}`}
-              icon={<UserCircle size={22} />}
               title={l.learnerName ?? '학습자'}
-              description={<>{l.approvedAt && <><span className="num">{dateKo(l.approvedAt)}</span>부터 · </>}{scopeWords(l.scopes)}</>}
+              description={<>{l.approvedAt && <span className={css.line}><span className="num">{dateKo(l.approvedAt)}</span>부터 함께 봐요</span>}<span className={css.line}>{scopeWords(l.scopes)}</span></>}
             />
           ) : (
             <Row
               key={l.id}
-              icon={<UserCircle size={22} />}
               title="허락을 기다리는 요청"
               description={<><span className="num">{dateKo(l.createdAt)}</span>에 요청했어요. 학습자가 허락하면 열려요.</>}
               trailing={ask === l.id ? undefined : <button type="button" className={m.linkBtn} onClick={() => setAsk(l.id)}>요청 거두기</button>}

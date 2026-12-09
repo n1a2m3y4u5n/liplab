@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router';
 import { m as motion } from 'motion/react';
 import { ArrowClockwise, ArrowRight, Check, Ear, SpeakerSlash, X } from '@phosphor-icons/react';
-import type { DokaState } from '../../../components/Doka';
 import { Button, ButtonLink } from '../../../components/ui/Button';
 import { ChoiceList } from '../../../components/ui/ChoiceList';
 import { ProgressTicks } from '../../../components/ui/ProgressTicks';
@@ -23,6 +22,7 @@ import { condOf, stepCounts, stretch, unitOpen, useItemSound, useUnitClip, usePl
 import { Done, type Result } from './Done';
 import { NumberFeedback, PickFeedback, SentenceFeedback, WordFeedback } from './Feedback';
 import { Pad, type Rate } from './Pad';
+import { Sample, stepName } from './UnitHome';
 import css from './UnitPractice.module.css';
 
 type Mode = 'choose' | 'type';
@@ -35,7 +35,7 @@ const RULES: Record<UnitId, string[]> = {
   ],
   L1: [
     '말의 뜻보다 모양을 들어요. 몇 음절인지, 짧은지 긴지, 끝이 올라가는지.',
-    'Ling-6는 높낮이가 다른 소리 여섯 개(아·이·우·음·쉬·스)를 기계로 만들어 들려줘요.',
+    '‘여섯 소리’는 높낮이가 다른 소리 여섯 개(아, 이, 우, 음, 쉬, 스)를 기계로 만들어 들려줘요.',
     '답하기 전에는 소리 모양을 가려 둬요. 답한 뒤에 보여 줘요.',
   ],
   L4: [
@@ -62,10 +62,10 @@ const RULES: Record<UnitId, string[]> = {
 /** What the learner is told about where the sounds come from (every made sound and voice is labelled). */
 const VOICE_NOTE: Record<UnitId, string> = {
   L0: '소리는 모두 기계로 만든 소리예요. 녹음한 실제 소리가 아니에요.',
-  L1: '말소리는 기계 생성 음성이고, Ling-6 소리는 기계로 만든 소리예요.',
+  L1: '말소리는 기계 생성 음성이고, 여섯 소리는 기계로 만든 소리예요.',
   L4: '소리는 모두 기계 생성 음성이에요. 목소리 네 가지가 번갈아 나와요.',
   L5: '소리는 모두 기계 생성 음성이에요. 목소리 네 가지가 번갈아 나와요.',
-  L6: '소리는 모두 기계 생성 음성이에요. 소음·전화·방송 효과는 기기에서 입혀요.',
+  L6: '소리는 모두 기계 생성 음성이에요. 소음, 전화, 방송 효과는 기기에서 입혀요.',
   L7: '소리는 모두 기계 생성 음성이에요. 목소리 네 가지가 번갈아 나와요.',
 };
 const LEAD: Record<UnitId, string> = {
@@ -202,10 +202,15 @@ function Practice({ unit }: { unit: UnitId }) {
       <div className={css.page}>
         <header className={css.top}>{close}</header>
         <motion.main className={css.intro} {...enter(0, calm)}>
-          <span className={css.code}><span className="mono">{unit}</span> · {UNIT_NAME[unit]} 연습</span>
-          <h1 className={css.h1}>{UNIT_NAME[unit]} <span className={css.h1Step}>{stepDef.label}</span></h1>
+          <span className={css.code} aria-hidden>{UNIT_NAME[unit]} 연습</span>
+          <h1 className={css.h1}><span className="visually-hidden">{UNIT_NAME[unit]} 연습, </span>{stepName(stepDef)}</h1>
           <p className={css.lead}>{LEAD[unit]} {open && ready > 0 ? <><span className="mono">{Math.min(ready, DECK_SIZE[unit])}</span>문제예요.</> : null}</p>
-          <ul className={css.rules}>
+          {/* what this practice does, shown with the marks it uses */}
+          <figure className={css.preview}>
+            <figcaption>이렇게 들어요</figcaption>
+            <Sample unit={unit} />
+          </figure>
+          <ul className={css.rules} aria-label="연습이 이렇게 돌아가요">
             {RULES[unit].map((r) => <li key={r}><Check size={18} weight="bold" aria-hidden />{r}</li>)}
           </ul>
 
@@ -218,7 +223,7 @@ function Practice({ unit }: { unit: UnitId }) {
                   value={step}
                   onChange={(v) => setStep(v)}
                   size="lg"
-                  options={steps.map((s) => ({ value: s.id, label: s.short, aria: `${s.label}, 문제 ${counts[s.id].ready}개` }))}
+                  options={steps.map((s) => ({ value: s.id, label: s.id === 'ling' ? '여섯 소리' : s.short, aria: `${stepName(s)}, 문제 ${counts[s.id].ready}개` }))}
                 />
                 <p className={css.fieldNote}>{stepDef.lead}</p>
                 {ready === 0 && (
@@ -295,7 +300,7 @@ function Practice({ unit }: { unit: UnitId }) {
           marked={(i) => !!deck[i]?.retest}
           addedText={(n) => `다시 들을 문제 ${n}개가 뒤에 붙었어요`}
         />
-        <span className={css.stepTag}>{stepDef.label}{topicOk ? ` · ${topicOk}` : ''}</span>
+        <span className={css.stepTag}>{stepName(stepDef)}{topicOk ? `, ${topicOk}` : ''}</span>
       </header>
       <Item
         key={card.key}
@@ -327,9 +332,9 @@ const sourceOf = (card: Card, clip: UnitClip | null, snr: number | null): string
   if (isSynth(it)) return '기계로 만든 소리';
   const c = condOf(it);
   if (!c) return undefined;
-  const who = `기계 생성 음성 · ${VOICE_NAME[clip?.voice ?? card.voice]}`;
-  if (c === 'noise') return `${who} · ${clip?.noise === 'ssn' ? '고른 잡음' : '소음'} ${fmtSnr(snr ?? SNR.start)}`;
-  return `${who} · ${c === 'phone' ? '전화 음질' : '안내 방송'}`;
+  const who = `기계 생성 음성, ${VOICE_NAME[clip?.voice ?? card.voice]}`;
+  if (c === 'noise') return `${who}, ${clip?.noise === 'ssn' ? '고른 잡음' : '소음'} ${fmtSnr(snr ?? SNR.start)}`;
+  return `${who}, ${c === 'phone' ? '전화 음질' : '안내 방송'}`;
 };
 
 /** One item: the pad (autoplays once), the answers, and the feedback that teaches from the miss. */
@@ -432,7 +437,6 @@ function Item({ card, mode, rate, setRate, answered, onAnswer, onNext, onSkip, l
     const d = other ? diffs(card.choice.answer, other) : null;
     return d?.[0] ? bandOfJamo(d[0].a || d[0].b) : null;
   }, [card.choice]);
-  const doka: DokaState = now ? 'listening' : answered ? (answered.ok ? 'correct' : 'retry') : plays > 0 ? 'watching' : 'idle';
   const mark = clip && now?.part ? { from: now.part.from / clip.dur, to: now.part.to / clip.dur } : null;
   const disabled = plays === 0 || state !== 'ready';
 
@@ -452,7 +456,7 @@ function Item({ card, mode, rate, setRate, answered, onAnswer, onNext, onSkip, l
       <section className={css.stage} aria-label="소리">
         <div className={css.prompt}>
           <div className={css.promptTags}>
-            {card.retest && <span className={css.badge}><ArrowClockwise size={16} weight="bold" aria-hidden />{isSynth(it) ? '다시 나온 문제' : '다시 나온 문제 · 다른 목소리'}</span>}
+            {card.retest && <span className={css.badge}><ArrowClockwise size={16} weight="bold" aria-hidden />{isSynth(it) ? '다시 나온 문제' : '다시 나온 문제, 다른 목소리'}</span>}
             {it.topic && <span className={css.topic}>{it.topic}</span>}
             {it.kind === 'number' && mode === 'type' && <span className={css.topic}>숫자판으로 답해요</span>}
           </div>
@@ -468,12 +472,12 @@ function Item({ card, mode, rate, setRate, answered, onAnswer, onNext, onSkip, l
           rate={rate}
           setRate={setRate}
           voice={card.voice}
-          doka={doka}
           mark={mark}
           label={it.kind === 'word' ? '지금 들은 낱말의 소리 모양' : it.kind === 'pick' ? '지금 들은 소리의 모양' : '지금 들은 말의 소리 모양'}
           conceal={it.kind === 'pick' && !answered}
           source={sourceOf(card, clip, snr)}
           rated={!clip?.made}
+          snr={condOf(it) === 'noise' ? snr ?? SNR.start : null}
         >
           {sayPart && plays > 0 && !answered && (
             <div className={css.padExtra}>

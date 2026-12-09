@@ -71,6 +71,7 @@
 :global(:root[data-contrast='high']) .ledger, :global(:root[data-contrast='high']) .panels section[aria-labelledby] { border-width: 2px; }
 
 /* ── map page ─────────────────────────────────────────── */
+.wide.wide { max-width: calc(1120px + 2 * var(--gutter)); padding-top: calc(env(safe-area-inset-top, 0px) + var(--s-2)); }
 .mapPage { display: grid; gap: var(--s-4); }
 .filters { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-4); align-items: center; }
 .filterGroup { display: flex; align-items: center; gap: var(--s-2); }

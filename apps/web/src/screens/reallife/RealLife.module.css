@@ -10,61 +10,67 @@
   color: var(--ink); border-radius: var(--r-sm); text-decoration: none;
 }
 @media (hover: hover) { .iconBtn:hover { background: var(--paper-2); } }
-.topTitle { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink); }
-.stepName { color: var(--ink-2); font-weight: var(--fw-medium); }
+.topTitle { margin: 0; display: flex; gap: 10px; font-size: var(--fs-sm); font-weight: var(--fw-heavy); color: var(--ink); }
+.stepName { color: var(--ink-3); font-weight: var(--fw-bold); }
 @media (min-width: 1024px) { .top { max-width: var(--w-shell); width: 100%; margin: 0 auto; } }
 
 /* focused flow: one column at the flow width; wide screens add the chart this entry will join */
 .layout { flex: 1; width: 100%; max-width: var(--w-flow); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .main { width: 100%; padding: var(--s-4) var(--gutter) var(--s-12); }
 .aside { display: none; }
+/* phone: the record this check builds, shown once under the first step (what the check is for) */
+@media (max-width: 1023px) { .aside[data-step='0'] { display: grid; gap: var(--s-3); padding: 0 var(--gutter) var(--s-12); margin-top: calc(var(--s-6) * -1); } }
 @media (min-width: 1024px) {
   .layout { max-width: var(--w-shell); grid-template-columns: minmax(0, var(--w-flow)) minmax(18rem, 1fr); gap: var(--s-8); padding: 0 var(--gutter); }
   .main { padding-left: 0; padding-right: 0; }
   .aside { display: grid; gap: var(--s-3); position: sticky; top: calc(var(--touch) + var(--s-6)); padding-top: var(--s-10); }
 }
-.asideTitle { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink-2); }
-.chartEmpty { display: grid; gap: var(--s-3); padding: var(--s-4); border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px var(--hairline); background: var(--surface-2); }
-.chartEmpty p { font-size: var(--fs-sm); color: var(--ink-2); }
+.asideTitle { font-size: 1.125rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; color: var(--ink); }
+.chartEmpty { display: grid; gap: var(--s-3); padding: 20px; border-radius: 24px; background: var(--paper-2); }
+.chartEmpty p { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--ink-2); line-height: 1.55; word-break: keep-all; }
 .emptySvg { width: 100%; height: auto; overflow: visible; }
 .step { display: grid; gap: var(--s-5); }
-.h1 { margin: 0; font-size: var(--fs-xl); line-height: var(--lh-tight); font-weight: var(--fw-bold); letter-spacing: -0.01em; }
-@media (min-width: 600px) { .h1 { font-size: var(--fs-2xl); } .main { padding-top: var(--s-10); } }
-.lead { margin: 0; color: var(--ink-2); }
+.h1 { margin: 0; font-size: 1.875rem; line-height: 1.28; font-weight: var(--fw-heavy); letter-spacing: -0.045em; word-break: keep-all; }
+@media (min-width: 600px) { .main { padding-top: var(--s-10); } }
+@media (min-width: 1024px) { .h1 { font-size: 2.25rem; letter-spacing: -0.05em; } }
+.lead { margin: 0; color: var(--ink-2); font-weight: var(--fw-semibold); line-height: 1.55; word-break: keep-all; }
 .small { margin: calc(var(--s-2) * -1) 0 0; font-size: var(--fs-sm); color: var(--ink-3); }
 
 /* rating scale: five rows, top = best; a 5-tick meter echoes the app's tick motif */
-.scale { margin: 0; padding: 0; border: 0; display: grid; gap: var(--s-2); }
+/* v4: hairline rows, the chosen one in purple text with a purple check (never colour alone: the check says it) */
+.scale { margin: 0; padding: 0; border: 0; display: grid; }
 .level {
   position: relative; display: flex; align-items: center; gap: var(--s-4);
-  min-height: 64px; padding: var(--s-3) var(--s-4);
-  background: var(--surface); border-radius: var(--r-md); box-shadow: inset 0 0 0 1.5px var(--hairline-strong);
-  cursor: pointer; transition: box-shadow var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
+  min-height: 64px; padding: 10px 2px; border-bottom: 1px solid var(--hairline);
+  cursor: pointer; transition: color var(--dur-quick) var(--ease-out);
 }
-@media (hover: hover) { .level:hover { box-shadow: inset 0 0 0 1.5px var(--ink-3); } }
-.level:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
-.level[data-on] { background: var(--iris-tint); box-shadow: inset 0 0 0 2px var(--action); }
+.level:last-of-type { border-bottom: 0; }
+@media (hover: hover) { .level:hover .levelText { color: var(--action-ink); } }
+.level:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+.level[data-on] .levelText { color: var(--action-ink); font-weight: var(--fw-heavy); }
+.levelCheck {
+  flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  box-shadow: inset 0 0 0 2px var(--hairline-strong); color: var(--on-action);
+}
+.level[data-on] .levelCheck { background: var(--action); box-shadow: none; }
 .meter { display: flex; align-items: end; gap: 3px; height: 24px; flex: none; }
 .meter i { width: 6px; border-radius: 2px; background: var(--hairline-strong); }
 .meter i:nth-child(1) { height: 8px; } .meter i:nth-child(2) { height: 12px; } .meter i:nth-child(3) { height: 16px; }
 .meter i:nth-child(4) { height: 20px; } .meter i:nth-child(5) { height: 24px; }
 .meter i[data-on] { background: var(--ink-2); }
 .level[data-on] .meter i[data-on] { background: var(--action); }
-.levelText { flex: 1; font-weight: var(--fw-medium); }
-.prevTag {
-  font-size: var(--fs-xs); color: var(--ink-2); padding: 2px var(--s-2); border-radius: var(--r-full);
-  box-shadow: inset 0 0 0 1px var(--hairline-strong); background: var(--surface-2);
-}
+.levelText { flex: 1; font-size: var(--fs-lg); font-weight: var(--fw-bold); letter-spacing: -0.02em; }
+.prevTag { font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--ink-3); }
 
 .note {
   width: 100%; min-height: 120px; resize: vertical; padding: var(--s-3) var(--s-4);
-  font: inherit; color: var(--ink); background: var(--surface); border: 0; border-radius: var(--r-md);
-  box-shadow: inset 0 0 0 1.5px var(--hairline-strong);
+  font: inherit; color: var(--ink); background: var(--surface); border: 0; border-radius: 20px;
+  box-shadow: inset 0 0 0 2px var(--hairline);
 }
 .note:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .note::placeholder { color: var(--ink-3); }
 
-.chart { margin: 0; padding: var(--s-4); background: var(--surface); border-radius: var(--r-lg); box-shadow: 0 0 0 1px var(--hairline); display: grid; gap: var(--s-3); }
+.chart { margin: 0; padding: 20px; background: var(--paper-2); border-radius: 24px; display: grid; gap: var(--s-3); }
 .chart svg { width: 100%; height: auto; overflow: visible; }
 .axis { font-family: var(--font-sans); font-size: var(--fs-xs); fill: var(--ink-2); font-variant-numeric: tabular-nums; }
 .caption { display: flex; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; font-size: var(--fs-sm); color: var(--ink-2); }
@@ -74,12 +80,12 @@
 .notes li { display: grid; grid-template-columns: auto 1fr; gap: var(--s-3); }
 .noteDate { color: var(--ink-3); font-size: var(--fs-xs); padding-top: 3px; white-space: nowrap; }
 
-.notice { margin: 0; padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--paper-2); color: var(--ink-2); font-size: var(--fs-sm); }
+.notice { margin: 0; color: var(--ink-3); font-size: var(--fs-sm); font-weight: var(--fw-medium); line-height: 1.55; }
 
 /* 필요한 것만 보기: bigger rating rows, the fine print steps back */
 :global(:root[data-simple='on']) .level { min-height: 80px; }
 :global(:root[data-simple='on']) .levelText { font-size: var(--fs-lg); }
 :global(:root[data-simple='on']) .small { display: none; }
 /* the side chart draws at ~0.8× its 400-unit viewBox: keep its labels at the readable size */
-.aside .axis { font-size: calc(var(--fs-xs) * 1.5); }
+@media (min-width: 1024px) { .aside .axis { font-size: calc(var(--fs-xs) * 1.5); } }
 .emptySvg line[stroke-dasharray] { stroke: var(--hairline-strong); }

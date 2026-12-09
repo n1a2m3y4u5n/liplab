@@ -1,5 +1,5 @@
 import type { RouteObject } from 'react-router';
-import { Placeholder } from '../Placeholder';
+import { Navigate } from 'react-router';
 
 /** Owned by the practice area. shell = inside AppShell; full = full-screen. Screens load lazily per route. */
 export const shell: RouteObject[] = [
@@ -22,7 +22,7 @@ export const shell: RouteObject[] = [
   { path: 'practice/situations', lazy: async () => ({ Component: (await import('./Situations')).Situations }) },
   { path: 'practice/situations/:pack', lazy: async () => ({ Component: (await import('./Situations')).Situations }) },
   { path: 'practice/review', lazy: async () => ({ Component: (await import('./Review')).Review }) },
-  { path: 'practice/*', element: <Placeholder title="연습" /> },
+  { path: 'practice/*', element: <Navigate to="/practice" replace /> },
 ];
 export const full: RouteObject[] = [
   // same module as the lesson pages, so the entry gains no new chunk reference

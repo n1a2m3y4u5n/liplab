@@ -43,7 +43,7 @@ export function Together() {
       <PageHead
         back={{ to: '/cards', label: '대화' }}
         title="나와 대화하는 법"
-        lead="가족이나 동료에게 보내는 카드예요. 프로필을 보고 만들었고, 내 말로 고칠 수 있어요."
+        lead="가족·동료에게 보내는 부탁 카드예요. 내 말로 고칠 수 있어요."
       />
 
       <div className={css.layout}>
@@ -100,7 +100,6 @@ export function Together() {
                   exit={{ opacity: 0, transition: { duration: 0.14 } }}
                   transition={{ duration: 0.24, ease: EASE_OUT }}
                 >
-                  <span className={`${css.num} mono`} aria-hidden>{String(i + 1).padStart(2, '0')}</span>
                   <div className={css.lineBody}>
                     <textarea
                       className={css.lineText}
@@ -109,7 +108,7 @@ export function Together() {
                       aria-label={`${i + 1}번 부탁하는 말`}
                       onChange={(e) => update(l.id, { text: e.target.value })}
                     />
-                    <small className={css.source}>{l.auto ? `프로필 · ${l.source}` : l.source}</small>
+                    {(!l.auto || l.source !== '기본') && <small className={css.source}>{l.auto ? `프로필의 ‘${l.source}’에서 만들었어요` : l.source}</small>}
                   </div>
                   <div className={css.lineCtl}>
                     {!l.auto && (
@@ -144,8 +143,8 @@ export function Together() {
             <p className={css.miniFrom}>{t.name ? `${t.name} 님이 보낸 카드` : '보낸 사람의 카드'}</p>
             <p className={css.miniTitle}>{togetherTitle(t.name)}</p>
             <ol>
-              {on.slice(0, 4).map((l, i) => <li key={l.id}><span className="mono">{String(i + 1).padStart(2, '0')}</span>{l.text}</li>)}
-              {on.length > 4 && <li className={css.more}><span className="mono" aria-hidden>+</span>{on.length - 4}개 더 있어요</li>}
+              {on.slice(0, 4).map((l) => <li key={l.id}>{l.text}</li>)}
+              {on.length > 4 && <li className={css.more}>{on.length - 4}개 더 있어요</li>}
             </ol>
           </div>
 
@@ -154,8 +153,8 @@ export function Together() {
           <div className={css.qrRow}>
             <QrCode value={url} size={148} label={`함께 카드 링크 QR 코드: ${url}`} />
             <p>
-              <b>가까이 있으면</b>
-              휴대폰 카메라로 찍으면 열려요. 로그인은 필요 없고, 검색에는 나오지 않아요.
+              <b>가까이 있으면 카메라로 찍어요</b>
+              로그인 없이 열리고, 검색에는 나오지 않아요.
             </p>
           </div>
 

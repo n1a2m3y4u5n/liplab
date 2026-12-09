@@ -6,9 +6,9 @@ import { PlayStatus } from '../../../components/onboarding/PlayStatus';
 import { SilenceHelper } from '../../../components/onboarding/SilenceHelper';
 import { SpectralWave } from '../../../components/onboarding/SpectralWave';
 import { usePlayer } from '../../../components/onboarding/usePlayer';
-import { usePlayheadBand } from '../../../components/onboarding/usePlayheadBand';
 import { CHECK_VOICES } from '../../../components/onboarding/checkAudio';
 import { checkStore } from '../../../components/onboarding/checkStore';
+import { josa } from '../../../lib/josa';
 import { profileStore } from '../../../state/profile';
 import { Pad, StageHead, TrialTicks, finishCheck, useClips, useSilenceGuard, type StageProps } from './common';
 import css from '../Check.module.css';
@@ -40,7 +40,6 @@ export function Words({ onDone, onProgress }: StageProps) {
   const guard = useSilenceGuard();
   const cur = ITEMS[queue[0]];
   const clip = cur ? clips[cur.target] : null;
-  const band = usePlayheadBand(player.pb, clip?.bars ?? null);
 
   const listen = useCallback(async () => {
     if (!clip || player.playing || plays >= MAX_PLAYS) return;
@@ -87,7 +86,7 @@ export function Words({ onDone, onProgress }: StageProps) {
     return (
       <div className={css.split}>
         <div className={css.left}>
-          <StageHead title="들린 낱말을 골라 주세요" why="조용한 곳에서 낱말 하나가 나와요. 보기 넷 중에서 골라 주세요. 한 번 더 들을 수 있어요." />
+          <StageHead title="들린 낱말을 골라 주세요" why="낱말 하나를 듣고 보기 넷 중에서 골라요. 한 번 더 들을 수 있어요." />
           <div className={css.figure}>
             <p className={css.figTitle}>이런 보기가 나와요</p>
             <div className={css.sample} aria-hidden>
@@ -98,7 +97,7 @@ export function Words({ onDone, onProgress }: StageProps) {
         <div className={css.right}>
           <div className={css.actions}>
             <button type="button" className={`${css.primary} sq`} disabled={!ready} onClick={() => setPhase('run')}>
-              {ready ? <>낱말 고르기 시작 <span className="mono">· 10개</span></> : '소리 준비 중'}
+              {ready ? <>낱말 고르기 시작 <span className={css.btnMeta}>10개</span></> : '소리 준비 중'}
             </button>
           </div>
         </div>
@@ -114,7 +113,7 @@ export function Words({ onDone, onProgress }: StageProps) {
         <div className={css.left}>
           <StageHead
             title={stop ? '오늘 체크는 여기까지 할게요' : '낱말 고르기를 마쳤어요'}
-            why={stop ? '소음 속 숫자는 건너뛸게요. 조용한 곳 낱말부터 차근차근 연습해요.' : '마지막은 잡음 속에서 숫자 세 개를 알아듣는 단계예요. 2분쯤 걸려요.'}
+            why={stop ? '소음 속 숫자는 건너뛸게요. 조용한 곳 낱말부터 차근차근 연습해요.' : '마지막은 잡음 속 숫자 세 개예요. 2분쯤 걸려요.'}
           />
           <div className={css.figure}>
             <p className={css.figTitle}>들려 드린 낱말</p>
@@ -144,14 +143,12 @@ export function Words({ onDone, onProgress }: StageProps) {
   return (
     <div className={css.split}>
       <div className={css.left}>
-        <StageHead title="들린 낱말을 골라 주세요" why={last ? <>방금 들은 낱말: <b>{last}</b></> : '먼저 낱말을 들어 보세요.'} />
+        <StageHead title="들린 낱말을 골라 주세요" why={last ? <>방금 들은 낱말은 <b>{last}</b>{josa(last, '이에요', '예요')}.</> : '먼저 낱말을 들어 보세요.'} />
         <Pad
-          doka={player.playing ? 'listening' : plays ? 'watching' : 'idle'}
-          band={band}
           active={player.playing}
           status={<PlayStatus playing={player.playing} what="낱말" idle={plays ? `${plays}번 들었어요` : '듣기 전'} />}
           wave={<SpectralWave bars={plays || player.playing ? clip?.bars ?? null : null} playback={player.pb} height={80} label="지금 들은 낱말의 모양" />}
-          foot={<>기계 생성 음성 · 남성 3</>}
+          foot={<>기계 생성 음성, 남성 3</>}
         >
           <button type="button" className={`${css.play} sq`} onClick={listen} disabled={!clip || player.playing || plays >= MAX_PLAYS}>
             {plays === 0 ? <Play size={24} weight="fill" aria-hidden /> : <ArrowCounterClockwise size={24} weight="bold" aria-hidden />}

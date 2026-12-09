@@ -3,11 +3,10 @@ import { m as motion } from 'motion/react';
 import { Play } from '@phosphor-icons/react';
 import { State, retrievability, type Card } from '@liplab/engine';
 import { enter, useCalm } from '../../components/ui/useCalm';
-import { Doka } from '../../components/Doka';
 import { DueForecast, IntervalTrack, TRACK_FROM, TRACK_TO } from '../../components/charts/Review';
 import { BAND_VAR, EASE, useWidth } from '../../components/charts/useWidth';
 import { ButtonLink } from '../../components/ui/Button';
-import { PageHead } from '../../components/ui/PageHead';
+import { SubHead } from '../../components/practice/SubHead';
 import { PHONEMES, bandOf } from '../../data/phonemes';
 import { addDays, aheadLabel, daysBetween, fmtDot, startOfDay } from '../../lib/dates';
 import { todayPlan } from '../../session/plan';
@@ -15,7 +14,7 @@ import { reviewCards, type PairCard } from '../../session/review';
 import { contrastPoint, usePractice } from '../../state/practice';
 import { useProfile } from '../../state/profile';
 import { jamoId } from '../../state/records';
-import page from '../../components/practice/page.module.css';
+import sub from '../../components/practice/sub.module.css';
 import css from './Review.module.css';
 
 const DAY = 86_400_000;
@@ -79,8 +78,8 @@ function Row({ c, now }: { c: PairCard; now: number }) {
     <li className={css.row}>
       <span className={css.label}>
         <i style={{ background: pairColor(c.pair) }} aria-hidden />
-        <b>{c.pair[0]} · {c.pair[1]}</b>
-        <small>‘{answer}’를 ‘{picked}’로 · {fmtDot(new Date(c.lastMiss.at))}</small>
+        <b>{c.pair[0]} / {c.pair[1]}</b>
+        <small>‘{answer}’를 ‘{picked}’로, {fmtDot(new Date(c.lastMiss.at))}</small>
       </span>
       <IntervalTrack lastReview={c.card.lastReview} lastMiss={c.lastMiss.at} due={c.card.due} now={now} color={pairColor(c.pair)} />
       <span className={css.nums}>
@@ -97,14 +96,13 @@ function Empty({ reduce }: { reduce: boolean }) {
   const profile = useProfile((p) => p);
   const plan = todayPlan(profile, []);
   return (
-    <motion.section className={`${page.card} ${css.empty} sq`} aria-labelledby="rv-empty-h" {...enter(1, reduce)}>
-      <Doka state="watching" size={64} band={plan.step.freq} />
+    <motion.section className={css.empty} aria-labelledby="rv-empty-h" {...enter(1, reduce)}>
       <div className={css.emptyText}>
         <h2 id="rv-empty-h">아직 복습할 짝이 없어요</h2>
-        <p>듣기 연습에서 첫 시도에 두 소리를 바꿔 들으면(예: ‘사’를 ‘자’로) 그 짝이 복습 카드가 돼요. 카드는 따로 풀지 않고, 잊어 갈 때쯤 오늘 연습 안에 섞여 나와요.</p>
+        <p>‘사’를 ‘자’로 바꿔 들으면 그 짝이 복습 카드가 되고, 잊어 갈 때쯤 오늘 연습에 섞여 나와요.</p>
       </div>
       <div className={css.emptyPreview} aria-hidden>
-        <span>앞으로 2주 동안 다시 들을 짝이 여기에 날짜별로 쌓여요</span>
+        <span>앞으로 2주 동안 다시 들을 짝이 날짜별로 쌓여요</span>
         <DueForecast counts={Array.from({ length: FORECAST }, () => 0)} today={startOfDay(Date.now())} />
       </div>
       {profile.onboarded
@@ -142,48 +140,49 @@ export function Review() {
   const span = TRACK_TO - TRACK_FROM;
 
   return (
-    <div className={page.page}>
-      <PageHead back={{ to: '/practice', label: '연습' }} title="복습" lead="헷갈린 소리 짝을 잊어 갈 때쯤 다시 들려줘요. 잘 기억할수록 간격이 길어져요." />
+    <div className={sub.page}>
+      <div className={sub.inner}>
+      <SubHead back={{ to: '/practice', label: '연습' }} title="복습" lead="헷갈린 소리 짝을 잊어 갈 때쯤 다시 들려줘요. 잘 기억할수록 간격이 길어져요." />
       {empty ? (
         <div className={css.top} data-empty>
           <Empty reduce={reduce} />
-          <motion.section className={`${page.card} ${css.curveCard} sq`} aria-labelledby="cv-h" {...enter(2, reduce)}>
-            <div className={page.blockHead}><h2 id="cv-h">언제 다시 나올까요</h2></div>
+          <motion.section className={css.curveCard} aria-labelledby="cv-h" {...enter(2, reduce)}>
+            <div className={sub.secHead}><h2 id="cv-h">언제 다시 나올까요</h2></div>
             <RecallCurves />
-            <p className={page.note}>짝마다 기억이 <b>90%</b>까지 내려오는 날을 계산해 그날 다시 들려줘요. 맞힐수록 곡선이 완만해져서(안정도 ↑) 간격이 길어져요.</p>
+            <p className={sub.note}>기억이 <b>90%</b>까지 내려오는 날 다시 들려줘요. 맞힐수록 간격이 길어져요.</p>
           </motion.section>
         </div>
       ) : (
         <>
           <div className={css.top}>
-            <motion.section className={`${page.card} ${css.today} sq`} aria-labelledby="today-h" {...enter(1, reduce)}>
+            <motion.section className={css.today} aria-labelledby="today-h" {...enter(1, reduce)}>
               <h2 id="today-h" className="visually-hidden">오늘 복습</h2>
               <div className={css.big}><span className="mono">{d.due.length}</span><small>개</small></div>
               <p className={css.bigSub}>
                 {d.due.length
-                  ? <>오늘 복습할 짝 · 오늘 연습 <b className="mono">{d.plan.items}</b>문항 중 <b className="mono">{d.plan.counts.review}</b>문항이 복습이에요</>
-                  : <>오늘 복습할 짝은 없어요{d.next ? ` · 다음 복습은 ${aheadLabel(d.next, d.now)}` : ''}</>}
+                  ? <>오늘 복습할 짝이에요. 오늘 연습 <b className="mono">{d.plan.items}</b>문항 중 <b className="mono">{d.plan.counts.review}</b>문항으로 섞여 나와요.</>
+                  : <>오늘 복습할 짝은 없어요.{d.next ? ` 다음 복습은 ${aheadLabel(d.next, d.now)}예요.` : ''}</>}
               </p>
               {profile.onboarded
-                ? <ButtonLink to="/session/today" variant="primary" icon={<Play size={18} weight="fill" aria-hidden />} viewTransition>오늘 연습 {d.plan.minutes}분 시작</ButtonLink>
+                ? <ButtonLink to="/session/today" variant="primary" size="lg" icon={<Play size={18} weight="fill" aria-hidden />} viewTransition>오늘 연습 {d.plan.minutes}분 시작</ButtonLink>
                 : <ButtonLink to="/welcome" variant="primary">내 시작점 3분 만들기</ButtonLink>}
               <dl className={css.facts}>
                 <div><dt>모든 짝</dt><dd className="mono">{d.cards.length}개</dd></div>
                 <div><dt>평균 지금 기억</dt><dd className="mono">{d.meanR === null ? '—' : `${d.meanR}%`}</dd></div>
               </dl>
             </motion.section>
-            <motion.section className={`${page.card} ${css.forecastCard} sq`} aria-labelledby="fc-h" {...enter(2, reduce)}>
-              <div className={page.blockHead}>
+            <motion.section className={css.forecastCard} aria-labelledby="fc-h" {...enter(2, reduce)}>
+              <div className={sub.secHead}>
                 <h2 id="fc-h">앞으로 2주</h2>
-                <span className={page.meta}>날마다 다시 들을 짝</span>
+                <span>날마다 다시 들을 짝</span>
               </div>
               <DueForecast counts={d.counts} today={d.today} />
-              <p className={page.note}>한 번 연습에 복습은 문항의 5분의 1쯤만 섞여요. 남은 짝은 다음 연습으로 조용히 넘어가요. 빨간 숫자나 연속 기록 압박은 없어요.</p>
+              <p className={sub.note}>한 번 연습에 복습은 5분의 1쯤만 섞이고, 남은 짝은 다음으로 넘어가요.</p>
             </motion.section>
-            <motion.section className={`${page.card} ${css.curveCard} sq`} aria-labelledby="cv-h" {...enter(3, reduce)}>
-              <div className={page.blockHead}><h2 id="cv-h">왜 이 날짜일까요</h2></div>
+            <motion.section className={css.curveCard} aria-labelledby="cv-h" {...enter(3, reduce)}>
+              <div className={sub.secHead}><h2 id="cv-h">왜 이 날짜일까요</h2></div>
               <RecallCurves />
-              <p className={page.note}>짝마다 기억이 <b>90%</b>까지 내려오는 날을 계산해 그날 다시 들려줘요. 맞힐수록 곡선이 완만해져서(안정도 ↑) 간격이 길어져요.</p>
+              <p className={sub.note}>기억이 <b>90%</b>까지 내려오는 날 다시 들려줘요. 맞힐수록 간격이 길어져요.</p>
             </motion.section>
           </div>
 
@@ -201,13 +200,14 @@ export function Review() {
             </div>
             {d.groups.map((g) => (
               <div key={g.id} className={css.group}>
-                <h3 className={css.groupH}>{g.title} <span className="mono">{g.cards.length}</span></h3>
+                <h3 className={css.groupH}>{g.title} <span className="num">{g.cards.length}개</span></h3>
                 <ol className={css.rows}>{g.cards.map((c) => <Row key={c.key} c={c} now={d.now} />)}</ol>
               </div>
             ))}
           </section>
         </>
       )}
+      </div>
     </div>
   );
 }

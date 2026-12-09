@@ -149,8 +149,8 @@ export function VowelInstrument() {
                   <p className={css.headline}>{words.head}</p>
                   {words.tips.map((t) => <p key={t} className={css.subline}>{t}</p>)}
                   <dl className={css.stats}>
-                    <div><dt>F1 · 입 벌림</dt><dd className="mono">{last.at.f1}<small> Hz</small></dd></div>
-                    <div><dt>F2 · 혀 앞뒤</dt><dd className="mono">{last.at.f2}<small> Hz</small></dd></div>
+                    <div><dt>입 벌림(F1)</dt><dd className="mono">{last.at.f1}<small> Hz</small></dd></div>
+                    <div><dt>혀 앞뒤(F2)</dt><dd className="mono">{last.at.f2}<small> Hz</small></dd></div>
                   </dl>
                 </motion.div>
               ) : null}
@@ -179,7 +179,7 @@ export function VowelInstrument() {
               {takes.map((t) => (
                 <li key={t.id} data-even={t.fb.inside || undefined}>
                   <span className={css.tryText}>{t.target}<small>{t.fb.inside ? '범위 안' : `${t.fb.near} 쪽`}</small></span>
-                  <span className="mono">{t.at.f1}·{t.at.f2}</span>
+                  <span className="mono">{t.at.f1}, {t.at.f2}</span>
                   <span className={css.tryMark}>{t.fb.inside ? '안' : '↺'}</span>
                 </li>
               ))}
@@ -228,8 +228,8 @@ function Chart({ set, target, live, take }: { set: VoiceSet; target: Vowel; live
         {ticks1.map((f) => (
           <g key={f}><line x1={PAD.l} x2={w - PAD.r} y1={Y(f)} y2={Y(f)} className={v.grid} /><text x={PAD.l - 6} y={Y(f) + 4} textAnchor="end" className={v.tick}>{f}</text></g>
         ))}
-        <text x={w - PAD.r} y={h - 4} textAnchor="end" className={v.axis}>F2 · 혀가 뒤로 →</text>
-        <text x={PAD.l - 30} y={PAD.t - 10} className={v.axis}>F1 · 입을 더 벌림 ↓</text>
+        <text x={w - PAD.r} y={h - 4} textAnchor="end" className={v.axis}>혀가 뒤로(F2) →</text>
+        <text x={PAD.l - 30} y={PAD.t - 10} className={v.axis}>입을 더 벌림(F1) ↓</text>
         {VOWELS.map((k) => {
           const c = REF[set][k];
           return (

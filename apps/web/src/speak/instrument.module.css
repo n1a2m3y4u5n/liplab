@@ -7,7 +7,7 @@
   .grid { grid-template-columns: minmax(0, 1.7fr) minmax(300px, 0.8fr); gap: var(--s-10); align-items: start; }
   .side { position: sticky; top: var(--s-8); }
 }
-.instrument { display: grid; min-width: 0; background: var(--surface); border-radius: var(--r-xl); box-shadow: 0 0 0 1px var(--hairline); }
+.instrument { display: grid; min-width: 0; background: var(--surface); border-radius: 28px; box-shadow: inset 0 0 0 2px var(--hairline); }
 .panel { display: grid; gap: var(--s-4); padding: var(--s-5); min-width: 0; }
 .panel + .panel { border-top: 1px solid var(--hairline); }
 .panelHead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); }

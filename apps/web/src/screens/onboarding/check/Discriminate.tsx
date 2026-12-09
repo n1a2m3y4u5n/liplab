@@ -8,6 +8,7 @@ import { SilenceHelper } from '../../../components/onboarding/SilenceHelper';
 import { SpectralWave } from '../../../components/onboarding/SpectralWave';
 import { CHECK_VOICES, audioRunning } from '../../../components/onboarding/checkAudio';
 import { checkStore, comfortGainDb } from '../../../components/onboarding/checkStore';
+import { josa } from '../../../lib/josa';
 import { profileStore } from '../../../state/profile';
 import { Pad, StageHead, TrialTicks, finishCheck, sleep, useClips, useSilenceGuard, type StageProps } from './common';
 import css from '../Check.module.css';
@@ -116,7 +117,7 @@ export function Discriminate({ onDone, onProgress }: StageProps) {
     return (
       <div className={css.split}>
         <div className={css.left}>
-          <StageHead title="두 소리가 같은지 달라요?" why="소리 두 개가 이어서 나와요. 같은 소리인지, 다른 소리인지 골라 주세요. 한 쌍은 두 번까지 들을 수 있어요. 모양은 소리가 나는 동안에만 그려져요. 눈으로 견주지 않도록요." />
+          <StageHead title="두 소리가 같은지 달라요?" why="두 소리를 이어 듣고 같은지 다른지 골라요. 한 쌍은 두 번까지 들을 수 있어요." />
           <div className={css.figure}>
             <p className={css.figTitle}>열두 쌍에 섞여 있는 것</p>
             <ul className={css.catList}>
@@ -129,7 +130,7 @@ export function Discriminate({ onDone, onProgress }: StageProps) {
         <div className={css.right}>
           <div className={css.actions}>
             <button type="button" className={`${css.primary} sq`} disabled={!ready} onClick={() => { setPhase('run'); unlock().catch(() => {}); }}>
-              {ready ? <>구별 시작 <span className="mono">· 12쌍</span></> : '소리 준비 중'}
+              {ready ? <>구별 시작 <span className={css.btnMeta}>12쌍</span></> : '소리 준비 중'}
             </button>
           </div>
         </div>
@@ -146,7 +147,7 @@ export function Discriminate({ onDone, onProgress }: StageProps) {
             <p className={css.figTitle}>들려 드린 쌍</p>
             <ul className={css.pairList}>
               {PAIRS.map((p, i) => (
-                <li key={i}><b>{p.a}</b><span aria-hidden>·</span><b>{p.b}</b><small>{p.cat}</small></li>
+                <li key={i}><b>{p.a}</b><span aria-hidden>/</span><b>{p.b}</b><small>{p.cat}</small></li>
               ))}
             </ul>
           </div>
@@ -166,9 +167,8 @@ export function Discriminate({ onDone, onProgress }: StageProps) {
   return (
     <div className={css.split}>
       <div className={css.left}>
-        <StageHead title="두 소리가 같은지 달라요?" why={last ? <>방금 들은 두 소리: <b>{last.a}</b> · <b>{last.b}</b></> : '먼저 두 소리를 들어 보세요.'} />
+        <StageHead title="두 소리가 같은지 달라요?" why={last ? <>방금 들은 두 소리는 <b>{last.a}</b>, <b>{last.b}</b>{josa(last.b, '이에요', '예요')}.</> : '먼저 두 소리를 들어 보세요.'} />
         <Pad
-          doka={on ? 'listening' : plays ? 'watching' : 'idle'}
           active={!!on}
           status={<PlayStatus playing={!!on} what={on === 'a' ? '첫째 소리' : on === 'b' ? '둘째 소리' : undefined} idle={plays ? `${plays}번 들었어요` : '듣기 전'} />}
           wave={
@@ -181,7 +181,7 @@ export function Discriminate({ onDone, onProgress }: StageProps) {
               ))}
             </div>
           }
-          foot={<>기계 생성 음성 · 남성 3</>}
+          foot={<>기계 생성 음성, 남성 3</>}
         >
           <button type="button" className={`${css.play} sq`} onClick={playPair} disabled={!!on || plays >= MAX_PLAYS}>
             {plays === 0 ? <Play size={24} weight="fill" aria-hidden /> : <ArrowCounterClockwise size={24} weight="bold" aria-hidden />}

@@ -1,6 +1,6 @@
 /* Homework inside a linked person's card on /me/links (learner side). */
-.block { display: grid; gap: var(--s-3); padding: var(--s-4) var(--s-5); }
-.h3 { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink-2); }
+.block { display: grid; gap: var(--s-3); padding: var(--s-4) 0; }
+.h3 { font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--ink-3); }
 .h3 :global(.mono) { color: var(--ink); margin-left: 2px; }
 
 .list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
@@ -12,10 +12,10 @@
 .head { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
 .title {
   display: inline-flex; align-items: center; gap: 4px; min-height: 32px;
-  font-weight: var(--fw-semibold); color: var(--ink); text-decoration: none; overflow-wrap: anywhere;
+  font-weight: var(--fw-bold); letter-spacing: -0.02em; color: var(--ink); text-decoration: none; overflow-wrap: anywhere;
 }
-a.title { text-decoration: underline; text-underline-offset: 0.22em; text-decoration-color: var(--hairline-strong); }
-@media (hover: hover) { a.title:hover { text-decoration-color: var(--ink); } }
+a.title { color: var(--action-ink); }
+@media (hover: hover) { a.title:hover { text-decoration: underline; text-underline-offset: 0.22em; } }
 .item[data-state='ended'] .title, .item[data-state='declined'] .title { color: var(--ink-2); }
 .meta { font-size: var(--fs-sm); color: var(--ink-2); }
 .meta b { color: var(--ink); font-weight: var(--fw-semibold); }

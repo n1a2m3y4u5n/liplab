@@ -117,8 +117,8 @@ function Item({ hw, name }: { hw: ViewerHomework; name: string }) {
         <span className={page.badge} data-tone={hw.state === 'open' ? undefined : 'quiet'}>{STATE_WORD[hw.state]}</span>
       </div>
       <p className={css.meta}>
-        {hw.focus && <><span className={css.focus}>{hw.focus}</span> · </>}
-        주 <span className="mono">{hw.perWeek}</span>번 · <span className="num">{dayKo(hw.startOn)}</span> ~ <span className="num">{dayKo(hw.dueOn)}</span>
+        {hw.focus && <><span className={css.focus}>{hw.focus}</span>, </>}
+        주 <span className="mono">{hw.perWeek}</span>번, <span className="num">{dayKo(hw.startOn)}</span> ~ <span className="num">{dayKo(hw.dueOn)}</span>
       </p>
       {hw.state === 'declined' ? (
         <p className={page.note}>{name}님이 이번에는 하지 않기로 했어요. 고쳐서 다시 제안하거나 지울 수 있어요.</p>
@@ -129,7 +129,7 @@ function Item({ hw, name }: { hw: ViewerHomework; name: string }) {
           <TickMeter value={done} total={hw.perWeek} size="sm" label={`이번 주 ${hw.perWeek}번 중 ${p.thisWeek}번 했어요`} />
           <span>
             이번 주 <b className="mono">{p.thisWeek}</b>/{hw.perWeek}번{p.thisWeek >= hw.perWeek && <Check size={14} weight="bold" aria-hidden />}
-            <small> · 모두 <span className="mono">{p.total}</span>번</small>
+            <small>, 모두 <span className="mono">{p.total}</span>번</small>
           </span>
         </div>
       ) : (

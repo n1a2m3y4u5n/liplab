@@ -10,9 +10,9 @@ const ITEMS = [
   { name: 'Pretendard', by: '길형진', lic: 'SIL OFL 1.1', use: '글꼴', href: 'https://github.com/orioncactus/pretendard/blob/main/LICENSE' },
   { name: 'Geist Mono', by: 'Vercel', lic: 'SIL OFL 1.1', use: '숫자 글꼴', href: 'https://github.com/vercel/geist-font/blob/main/LICENSE.TXT' },
   { name: 'Phosphor Icons', by: 'Phosphor', lic: 'MIT', use: '선 아이콘', href: 'https://github.com/phosphor-icons/react/blob/master/LICENSE' },
-  { name: 'React · React Router', by: 'Meta · Remix', lic: 'MIT', use: '화면', href: 'https://github.com/facebook/react/blob/main/LICENSE' },
+  { name: 'React, React Router', by: 'Meta, Remix', lic: 'MIT', use: '화면', href: 'https://github.com/facebook/react/blob/main/LICENSE' },
   { name: 'Motion', by: 'Motion Division', lic: 'MIT', use: '움직임', href: 'https://github.com/motiondivision/motion/blob/main/LICENSE.md' },
-  { name: 'three.js', by: 'three.js authors', lic: 'MIT', use: '3D 얼굴과 도카', href: 'https://github.com/mrdoob/three.js/blob/dev/LICENSE' },
+  { name: 'three.js', by: 'three.js authors', lic: 'MIT', use: '3D 얼굴', href: 'https://github.com/mrdoob/three.js/blob/dev/LICENSE' },
   { name: 'MediaPipe Tasks Vision', by: 'Google', lic: 'Apache-2.0', use: '입모양 거울의 얼굴 찾기(기기 안에서만)', href: 'https://github.com/google-ai-edge/mediapipe/blob/master/LICENSE' },
   { name: 'Capacitor', by: 'Ionic', lic: 'MIT', use: '앱 포장', href: 'https://github.com/ionic-team/capacitor/blob/main/LICENSE' },
   { name: 'uqr', by: 'unjs', lic: 'MIT', use: 'QR 코드', href: 'https://github.com/unjs/uqr/blob/main/LICENSE' },
@@ -27,7 +27,7 @@ export function Licenses() {
         {ITEMS.map((x) => (
           <li key={x.name}>
             <a href={x.href} target="_blank" rel="noreferrer" className={css.item}>
-              <span className={css.name}><b>{x.name}</b><small>{x.by} · {x.use}</small></span>
+              <span className={css.name}><b>{x.name}</b><small>{x.use}, {x.by}</small></span>
               <span className={css.lic}>{x.lic}</span>
             </a>
           </li>

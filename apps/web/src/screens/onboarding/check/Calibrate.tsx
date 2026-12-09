@@ -7,7 +7,6 @@ import { LevelSlider } from '../../../components/onboarding/LevelSlider';
 import { PlayStatus } from '../../../components/onboarding/PlayStatus';
 import { SilenceHelper } from '../../../components/onboarding/SilenceHelper';
 import { SpectralWave, spectralBars, type SpecBar } from '../../../components/onboarding/SpectralWave';
-import { usePlayheadBand } from '../../../components/onboarding/usePlayheadBand';
 import { CHECK_VOICES, audioRunning, loadText, playLive, type LivePlayback } from '../../../components/onboarding/checkAudio';
 import { DEFAULT_GAIN_DB, checkStore } from '../../../components/onboarding/checkStore';
 import { isStreamRoute, profileStore, useProfile, type ListenRoute } from '../../../state/profile';
@@ -33,7 +32,7 @@ function RouteStep({ onNext }: { onNext: () => void }) {
     <div className={css.single}>
       <StageHead title="지금 어떻게 듣고 계세요?" why="듣는 길에 따라 알맞은 크기가 달라요. 길마다 따로 기억해 둘게요." />
       <ChoiceList<ListenRoute>
-        name="route" legend="듣는 방법" columns={2}
+        name="route" legend="듣는 방법" columns={2} look="lines"
         choices={ROUTES.map((r) => ({ value: r, label: ROUTE[r].label, hint: ROUTE[r].hint, art: ROUTE[r].icon }))}
         value={route} onChange={pick}
       />
@@ -62,7 +61,6 @@ function LevelStep({ onDone, onBackToRoute }: { onDone: StageProps['onDone']; on
   const gainRef = useRef(gain);
   const guard = useSilenceGuard();
   const { blocked } = guard;
-  const band = usePlayheadBand(pb, ref?.bars ?? null);
 
   useEffect(() => {
     let alive = true;
@@ -104,7 +102,7 @@ function LevelStep({ onDone, onBackToRoute }: { onDone: StageProps['onDone']; on
       <div className={css.left}>
         <StageHead
           title="편하게 들리는 크기로 맞춰요"
-          why="기기 볼륨은 절반쯤에 두고 여기서 조절해 주세요. 크게 해도 편하면 그게 맞는 크기예요."
+          why="기기 볼륨은 절반쯤에 두고, 여기서 편한 크기로 맞춰 주세요."
           extra={
             <p className={css.routeLine}>
               듣는 방법 <b>{ROUTE[route].label}</b>
@@ -113,12 +111,10 @@ function LevelStep({ onDone, onBackToRoute }: { onDone: StageProps['onDone']; on
           }
         />
         <Pad
-          doka={looping ? 'listening' : 'idle'}
-          band={band}
           active={looping}
           status={<PlayStatus playing={looping} what="기준 문장" idle={played ? '멈춤' : '틀기 전'} />}
           wave={<SpectralWave bars={ref?.bars ?? null} playback={looping ? pb : null} height={88} label={`기준 문장 ‘${REF_TEXT}’의 소리 모양`} />}
-          foot={<>기계 생성 음성 · 남성 3 · “{REF_TEXT}”</>}
+          foot={<>기계 생성 음성, 남성 3. “{REF_TEXT}”</>}
         >
           <button type="button" className={`${css.play} sq`} onClick={() => setLooping((v) => !v)} disabled={!ref} aria-pressed={looping}>
             {looping ? <Pause size={24} weight="fill" aria-hidden /> : <Play size={24} weight="fill" aria-hidden />}

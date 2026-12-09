@@ -10,7 +10,7 @@
 .item[data-state='ended'] .title, .item[data-state='declined'] .title { color: var(--ink-2); }
 
 .head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }
-.title { font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.title { font-weight: var(--fw-bold); letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .meta { font-size: var(--fs-sm); color: var(--ink-2); }
 .focus { color: var(--ink); font-weight: var(--fw-semibold); }
 
@@ -29,11 +29,11 @@
 /* the form: one column on phones, two short fields side by side when there is room */
 .form {
   display: grid; gap: var(--s-4); padding: var(--s-4); border-radius: var(--r-md);
-  background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--hairline);
+  background: var(--paper-2);
 }
 .item .form { margin-top: var(--s-1); }
 .field { display: grid; gap: var(--s-2); min-width: 0; }
-.label { font-weight: var(--fw-semibold); font-size: var(--fs-sm); }
+.label { font-weight: var(--fw-bold); font-size: var(--fs-sm); }
 .label small { font-weight: var(--fw-regular); color: var(--ink-2); font-size: var(--fs-sm); }
 .hint { font-size: var(--fs-sm); color: var(--ink-2); }
 .row2 { display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); }
@@ -41,15 +41,15 @@
 .select { appearance: auto; padding-right: var(--s-3); }
 .textarea {
   width: 100%; padding: var(--s-3) var(--s-4); border: 0; border-radius: var(--r-md); resize: vertical; font: inherit;
-  background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--hairline-strong); color: var(--ink); font-size: var(--fs-md);
+  background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--ink); font-size: var(--fs-md);
 }
-.textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--ink); }
+.textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--action); }
 .textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .textarea::placeholder { color: var(--ink-3); }
 
 .error {
-  padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--retry); color: var(--ink);
-  font-weight: var(--fw-medium); font-size: var(--fs-sm);
+  padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  color: var(--ink); font-weight: var(--fw-medium); font-size: var(--fs-sm);
 }
 
 :global(:root[data-contrast='high']) .form { box-shadow: inset 0 0 0 2px var(--ink); }

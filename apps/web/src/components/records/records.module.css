@@ -62,7 +62,7 @@
 .lifeLane li { display: grid; justify-items: center; align-content: end; gap: 4px; min-width: 0; font-size: var(--fs-xs); }
 .lifeLane li[data-empty] :global(.mono) { color: var(--ink-3); }
 .lifeBar { position: relative; width: 100%; max-width: 28px; height: 52px; border-bottom: 1px solid var(--hairline-strong); }
-.lifeBar i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, #8a73ff, #6244f0); }
+.lifeBar i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 6px 6px 0 0; background: var(--data); }
 .lifeRate { display: grid; gap: 2px; width: 18px; }
 .lifeRate i { height: 4px; border-radius: 1.5px; background: var(--hairline-strong); }
 .lifeRate i[data-on] { background: var(--data); }
@@ -71,7 +71,7 @@
 .lifeWeeks { border-top: 1px solid var(--hairline-strong); padding-top: 4px; }
 .lifeWeeks li { text-align: center; font-size: calc(var(--fs-xs) * 0.85); color: var(--ink-2); white-space: nowrap; font-family: var(--font-mono); }
 .lifeWeeks li:last-child { font-family: var(--font-sans); color: var(--ink); font-weight: var(--fw-semibold); }
-.lifeEmpty { display: grid; gap: var(--s-3); justify-items: start; padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--hairline); }
+.lifeEmpty { display: grid; gap: var(--s-3); justify-items: start; padding: var(--s-4); border-radius: var(--r-md); background: var(--paper-2); }
 .lifeEmpty p { font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.55; }
 @media (max-width: 420px) { .lifeLane, .lifeWeeks { gap: 3px; } .lifeLane small { display: none; } }
 
@@ -122,7 +122,7 @@
 @media (hover: hover) { .confBtn:hover:not(:disabled), .pairBtn:hover:not(:disabled) { background: var(--surface-2); } }
 .confBtn:disabled, .pairBtn:disabled { cursor: default; }
 .confBar { height: 10px; border-radius: 5px; background: var(--paper-2); overflow: hidden; }
-.confBar i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #b6a8ff, #6c4ff6); }
+.confBar i { display: block; height: 100%; border-radius: 5px; background: var(--action); }
 .pairBtn { grid-template-columns: minmax(0, 8.5em) minmax(2rem, 1fr) auto; }
 .pair { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; white-space: nowrap; }
 .pair b { font-weight: var(--fw-bold); text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 2px; text-underline-offset: 4px; }

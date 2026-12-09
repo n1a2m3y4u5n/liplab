@@ -1,16 +1,18 @@
+/* v4: thin bars, answered ones in the action colour, the current one a step taller; a wider gap between topic groups */
 .wrap { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
-.ticks { flex: 1; display: flex; align-items: center; gap: 3px; height: 20px; min-width: 0; }
-.ticks i { flex: 1 1 0; min-width: 3px; height: 16px; display: block; }
-.ticks i[data-gap] { margin-left: 9px; }
+.ticks { flex: 1; display: flex; align-items: center; gap: 3px; height: 16px; min-width: 0; }
+.ticks i { flex: 1 1 0; min-width: 3px; height: 8px; display: block; }
+.ticks i[data-gap] { margin-left: 8px; }
 .ticks b {
-  display: block; height: 100%; border-radius: 2px;
-  background: var(--hairline-strong);
-  transform: scaleY(0.5);
+  display: block; height: 100%; border-radius: 4px;
+  background: var(--paper-3);
+  transform: scaleY(0.6);
   transition: transform var(--dur-move) var(--ease-out), background var(--dur-move) var(--ease-out);
 }
-.ticks i[data-s='done'] b { background: var(--data); }
-.ticks i[data-s='now'] b { background: var(--iris); transform: scaleY(1); }
-.count { font-size: var(--fs-sm); color: var(--ink); display: inline-flex; align-items: baseline; white-space: nowrap; }
-.count i { font-style: normal; color: var(--ink-3); margin: 0 2px; }
+.ticks i[data-s='done'] b { background: var(--action); }
+.ticks i[data-s='now'] b { background: var(--action); transform: scaleY(1); }
+.count { font-size: var(--fs-sm); font-weight: var(--fw-heavy); color: var(--ink); display: inline-flex; align-items: baseline; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.count i { font-style: normal; font-weight: var(--fw-semibold); color: var(--ink-3); margin: 0 3px; }
 .roll { display: inline-block; overflow: hidden; height: 1.4em; line-height: 1.4em; }
 .roll > span { display: inline-block; }
+:global(:root[data-contrast='high']) .ticks b { box-shadow: inset 0 0 0 1px var(--ink); }

@@ -155,14 +155,13 @@ export function VoiceRecord() {
             <motion.section key="intro" className={css.card} {...fade} exit={{ opacity: 0 }} transition={{ duration: 0.36, ease: EASE_OUT }}>
               <p className={css.from}>{name}이 부탁했어요</p>
               <h1 className={css.title}>{who ? `${who}의 목소리로` : '당신의 목소리로'}<br />듣기 연습을 하고 싶어요</h1>
-              <p className={css.lead}>{name}은 소리를 눈으로 보며 듣기 연습을 하고 있어요. 매일 듣는 목소리로 연습하면 실제 대화에 더 가까워져요.</p>
+              <p className={css.lead}>매일 듣는 목소리로 연습하면 실제 대화에 더 가까워져요.</p>
               <dl className={css.facts}>
                 <div><dt>하는 일</dt><dd>짧은 문장 <b className="mono">20</b>개를 소리 내어 읽어요</dd></div>
                 <div><dt>걸리는 시간</dt><dd>약 <b className="mono">6</b>분. 중간에 쉬어도 돼요</dd></div>
-                <div><dt>쓰이는 곳</dt><dd>{name}의 듣기 연습에만 써요. 다른 사람에게 들려주지 않아요</dd></div>
-                <div><dt>지우기</dt><dd>이 링크에서 언제든 지울 수 있어요. 지우면 바로 사라져요</dd></div>
+                <div><dt>쓰이는 곳</dt><dd>{name}의 듣기 연습에만 써요</dd></div>
+                <div><dt>지우기</dt><dd>이 링크에서 언제든 바로 지워요</dd></div>
               </dl>
-              <p className={css.read}>읽는 데 약 <span className="num">1</span>분</p>
               <Button variant="primary" onClick={() => setStep('consent')} icon={<ArrowRight size={20} weight="bold" aria-hidden />}>다음: 동의 확인</Button>
             </motion.section>
           )}
@@ -176,7 +175,7 @@ export function VoiceRecord() {
                 <span>제 목소리를 {name}의 듣기 연습에만 쓰는 데 동의해요. 언제든 삭제를 요청할 수 있어요.</span>
               </label>
               <p className={css.keep}>녹음은 연습용으로만 보관하고, 삭제하면 바로 지워져요.</p>
-              <p className={css.meta}>동의서 <span className="mono">{CONSENT_VERSION.voice}</span> · 동의한 시각을 함께 기록해요</p>
+              <p className={css.meta}>동의서 <span className="mono">{CONSENT_VERSION.voice.replace(/\s*·\s*/g, ', ')}</span>, 동의한 시각도 함께 남겨요</p>
               <p className={css.lead}>다음을 누르면 브라우저가 마이크를 써도 되는지 물어봐요. ‘허용’을 눌러 주세요.</p>
               <div className={css.row}>
                 <Button variant="primary" disabled={!agree} onClick={openMic} icon={<Microphone size={20} weight="fill" aria-hidden />}>마이크 켜고 시작하기</Button>
@@ -267,7 +266,7 @@ export function VoiceRecord() {
               <h1 className={css.title}>고마워요</h1>
               <p className={css.lead}>
                 문장 <b className="mono">{session?.takes.length ?? 0}</b>개를 녹음했어요
-                {session && session.takes.length > 0 && <> · 모두 <span className="num">{session.takes.reduce((a, t) => a + t.seconds, 0).toFixed(0)}초</span></>}.
+                {session && session.takes.length > 0 && <>, 모두 <span className="num">{session.takes.reduce((a, t) => a + t.seconds, 0).toFixed(0)}초</span></>}.
                 {' '}{name}이 이 목소리로 듣기 연습을 할 수 있어요.
               </p>
               <p className={css.keep}>녹음은 연습용으로만 보관하고, 삭제하면 바로 지워져요. 지금 이 창을 닫아도 돼요.</p>

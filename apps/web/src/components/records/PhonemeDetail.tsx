@@ -62,7 +62,7 @@ function Selected({ id, rec, onClose, onPick, reduce }: { id: string; rec: Recor
         <span className={css.selGlyph} style={{ ['--c' as string]: BAND_VAR[band] }} data-state={state}>{p.label}</span>
         <div className={css.selTitle}>
           <h2 id={`pd-${id}`}>{p.label} <span>{BAND_LABEL[band]}</span></h2>
-          <p><span className="mono">{p.hz.toLocaleString()} Hz</span> 부근 · {STATE_LABEL[state]}{st?.familiarAt ? <> · <span className="mono">{fmtDot(new Date(st.familiarAt))}</span>부터</> : null}</p>
+          <p><span className="mono">{p.hz.toLocaleString()} Hz</span> 부근, {STATE_LABEL[state]}{st?.familiarAt ? <>, <span className="mono">{fmtDot(new Date(st.familiarAt))}</span>부터</> : null}</p>
         </div>
         {onClose && <button type="button" className={css.close} onClick={onClose} aria-label="선택 해제"><X size={18} weight="bold" /></button>}
       </header>
@@ -137,7 +137,7 @@ function Selected({ id, rec, onClose, onPick, reduce }: { id: string; rec: Recor
 
       {step && (
         <ButtonLink to={`/practice#step-${step.id}`} variant="secondary" size="md" block icon={null}>
-          연습 길 {si + 1}단계 · {step.title} <ArrowRight size={16} weight="bold" aria-hidden />
+          연습 길 {si + 1}단계, {step.title} <ArrowRight size={16} weight="bold" aria-hidden />
         </ButtonLink>
       )}
     </motion.section>

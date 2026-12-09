@@ -16,10 +16,10 @@ import css from './Family.module.css';
 
 const TOTAL = VOICE_SENTENCES.length;
 const STEPS = [
-  { t: '링크 보내기', d: '가족에게 메시지로 링크를 보내요. 로그인은 필요 없어요.' },
-  { t: '1분 안내와 동의', d: '무엇에 쓰이는지, 어떻게 지우는지 먼저 읽어요.' },
-  { t: `문장 ${TOTAL}개 녹음`, d: '한 문장씩 읽어요. 약 6분, 몇 번이든 다시 녹음해요.' },
-  { t: '내 연습에 나와요', d: '그 목소리로 듣기 문항이 만들어져요. 나에게만 들려요.' },
+  { t: '링크 보내기', d: '로그인 없이 메시지로 보내요.' },
+  { t: '1분 안내와 동의', d: '어디에 쓰고 어떻게 지우는지 먼저 읽어요.' },
+  { t: `문장 ${TOTAL}개 녹음`, d: '약 6분, 몇 번이든 다시 녹음해요.' },
+  { t: '내 연습에 나와요', d: '그 목소리로 듣기 문항이 생겨요. 나에게만 들려요.' },
 ];
 
 export function Family() {
@@ -44,12 +44,11 @@ export function Family() {
 
   return (
     <div className={m.page}>
-      <PageHead back={{ to: '/me', label: '나' }} title="가족 목소리" lead={`가족이 문장 ${TOTAL}개를 읽어 주면, 그 목소리로 듣기 연습을 할 수 있어요. 매일 듣는 목소리라 실제 대화와 가까워요.`} />
+      <PageHead back={{ to: '/me', label: '나' }} title="가족 목소리" lead={`가족이 읽어 준 문장 ${TOTAL}개로, 매일 듣는 목소리를 연습해요.`} />
 
       <motion.ol className={css.steps} {...enter(0, calm)}>
-        {STEPS.map((s, i) => (
+        {STEPS.map((s) => (
           <li key={s.t}>
-            <span className={`${css.stepNum} mono`} aria-hidden>{String(i + 1).padStart(2, '0')}</span>
             <b>{s.t}</b>
             <span>{s.d}</span>
           </li>
@@ -64,20 +63,20 @@ export function Family() {
               <span className={m.meta}><span className="mono">{rows.length}</span>명</span>
             </div>
             {rows.length === 0 ? (
-              <div className={`${m.panel} ${m.panelPad} ${css.empty}`}>
+              <div className={`${m.panel} ${css.empty}`}>
                 <TickMeter value={0} total={TOTAL} label={`문장 ${TOTAL}칸, 아직 비어 있어요`} />
-                <p><b>아직 녹음한 목소리가 없어요.</b> 링크를 보내면 가족이 읽은 문장만큼 여기 {TOTAL}칸이 채워져요.</p>
+                <p className={m.note}>가족이 읽은 문장만큼 {TOTAL}칸이 채워져요.</p>
               </div>
             ) : (
-              <Rows label="가족 목소리 목록">
+              <Rows label="가족 목소리 목록" framed={false}>
                 {rows.map((r) => {
                   const n = r.session?.takes.length ?? 0;
-                  const state = !r.session ? '링크를 보냈어요 · 아직 녹음 전이에요' : r.session.finishedAt ? '녹음을 마쳤어요 · 이 탭을 닫으면 사라져요' : '녹음하는 중이에요 · 이어서 할 수 있어요';
+                  const state = !r.session ? '링크를 보냈어요. 아직 녹음 전이에요.' : r.session.finishedAt ? '녹음을 마쳤어요. 이 탭을 닫으면 사라져요.' : '녹음하는 중이에요. 이어서 할 수 있어요.';
                   return (
                     <Row
                       key={r.key}
                       title={r.who}
-                      description={<><span className="num">{dateKo(r.at)}</span> · {state}</>}
+                      description={<><span className={css.line}>{state}</span><span className={`${css.line} num`}>{dateKo(r.at)}</span></>}
                       value={
                         <>
                           <TickMeter value={n} total={TOTAL} size="sm" label={`문장 ${TOTAL}개 중 ${n}개 녹음`} />
@@ -106,14 +105,14 @@ export function Family() {
           <motion.section className={m.section} aria-labelledby="promise-title" {...enter(2, calm)}>
             <h2 id="promise-title" className={css.h2}>목소리를 이렇게 다뤄요</h2>
             <dl className={css.promise}>
-              <div><dt>쓰는 곳</dt><dd>내 듣기 연습에만 써요. 다른 사람에게 들려주거나 다른 목적으로 쓰지 않아요.</dd></div>
-              <div><dt>지우기</dt><dd>녹음한 사람도, 나도 언제든 지울 수 있어요. 지우면 바로 사라져요.</dd></div>
-              <div><dt>표시</dt><dd>연습에서 ‘가족 목소리’로 표시해서, 기계 생성 음성과 헷갈리지 않아요.</dd></div>
+              <div><dt>쓰는 곳</dt><dd>내 듣기 연습에만 써요.</dd></div>
+              <div><dt>지우기</dt><dd>녹음한 사람도 나도 언제든 바로 지워요.</dd></div>
+              <div><dt>표시</dt><dd>‘가족 목소리’로 표시해서 기계 생성 음성과 구별해요.</dd></div>
             </dl>
           </motion.section>
         </div>
 
-        <motion.aside className={`${m.sticky} ${m.section}`} aria-labelledby="invite-title" {...enter(2, calm)}>
+        <motion.aside className={`${m.sticky} ${m.section} ${css.invite}`} aria-labelledby="invite-title" {...enter(1, calm)}>
           <div className={`${m.panel} ${m.panelPad}`}>
             <h2 id="invite-title" className={css.h2}>초대 링크 만들기</h2>
             <form className={css.inviteForm} onSubmit={(e) => { e.preventDefault(); if (who.trim()) { meActions.invite(who.trim()); setWho(''); } }}>

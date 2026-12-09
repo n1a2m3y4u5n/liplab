@@ -10,18 +10,6 @@
   --lip-shade: color-mix(in oklab, var(--coral-ink) 14%, var(--lip));
   display: block; width: 100%; height: auto; overflow: hidden;
 }
-:global(:root[data-theme='dark']) .svg {
-  --lip: color-mix(in oklab, var(--coral) 34%, var(--surface-2));
-  --lip-line: color-mix(in oklab, var(--coral-ink) 60%, var(--ink));
-  --tooth: color-mix(in oklab, var(--ink) 82%, var(--surface));
-}
-@media (prefers-color-scheme: dark) {
-  :global(:root:not([data-theme='light'])) .svg {
-    --lip: color-mix(in oklab, var(--coral) 34%, var(--surface-2));
-    --lip-line: color-mix(in oklab, var(--coral-ink) 60%, var(--ink));
-    --tooth: color-mix(in oklab, var(--ink) 82%, var(--surface));
-  }
-}
 :global(:root[data-contrast='high']) .svg { --lip-line: var(--ink); }
 
 .svg path, .svg line { vector-effect: non-scaling-stroke; }

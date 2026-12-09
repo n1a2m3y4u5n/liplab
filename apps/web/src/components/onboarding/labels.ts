@@ -55,12 +55,11 @@ export const GOAL: Record<Goal, string> = {
 
 /** 평소 듣기 (selfRating 1..5): the hardest situation that still works. */
 export const HEARING: Record<1 | 2 | 3 | 4 | 5, { where: string; how: string }> = {
-  // no-break spaces inside each half, so a narrow tile breaks only at the dot
-  1: { where: '조용한 곳 · 한 사람', how: '이때도 알아듣기 어려워요' },
-  2: { where: '조용한 곳 · 한 사람', how: '이 정도는 알아들어요' },
-  3: { where: '조용한 곳 · 여러 사람', how: '여럿이 말해도 따라가요' },
-  4: { where: '시끄러운 곳 · 한 사람', how: '잡음이 있어도 한 사람은 알아들어요' },
-  5: { where: '시끄러운 곳 · 여러 사람', how: '잡음 속 여럿과도 괜찮아요' },
+  1: { where: '조용한 곳, 한 사람', how: '이때도 알아듣기 어려워요' },
+  2: { where: '조용한 곳, 한 사람', how: '이 정도는 알아들어요' },
+  3: { where: '조용한 곳, 여러 사람', how: '여럿이 말해도 따라가요' },
+  4: { where: '시끄러운 곳, 한 사람', how: '잡음이 있어도 한 사람은 알아들어요' },
+  5: { where: '시끄러운 곳, 여러 사람', how: '잡음 속 여럿과도 괜찮아요' },
 };
 
 /** Months since CI activation, or null. */

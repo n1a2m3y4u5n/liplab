@@ -45,7 +45,7 @@ export function CalendarPanel({ rec, dailyGoal, markers }: { rec: Records; daily
         <>
           <p className={css.panelLead}>
             {wk.practiced
-              ? <><b className="mono">{wk.minutes}</b>분 · <b className="mono">{wk.practiced}</b>일 연습했어요</>
+              ? <><b className="mono">{wk.minutes}</b>분, <b className="mono">{wk.practiced}</b>일 연습했어요</>
               : <>이번 주는 아직 연습하지 않았어요</>}
             <span>목표 주 {WEEKLY_GOAL}일</span>
           </p>
@@ -54,7 +54,7 @@ export function CalendarPanel({ rec, dailyGoal, markers }: { rec: Records; daily
       ) : (
         <>
           <p className={css.panelLead}>
-            <b className="mono">{cal.weeks.reduce((a, w) => a + w.minutes, 0)}</b>분 · <b className="mono">{cal.weeks.reduce((a, w) => a + w.practiced, 0)}</b>일
+            <b className="mono">{cal.weeks.reduce((a, w) => a + w.minutes, 0)}</b>분, <b className="mono">{cal.weeks.reduce((a, w) => a + w.practiced, 0)}</b>일
             <span>{fmtDot(cal.start)}부터</span>
           </p>
           <WeeksStrip weeks={cal.weeks} todayIdx={cal.todayIdx} goal={WEEKLY_GOAL} markers={markers} />
@@ -75,7 +75,7 @@ function needs(s: PhonemeStat): string {
   if (s.est < MASTERY_RULE.threshold) out.push(`최근 정답 ${pct(s.est)}% → ${pct(MASTERY_RULE.threshold)}%`);
   if (s.n < MASTERY_RULE.minItems) out.push(`${MASTERY_RULE.minItems - s.n}번 더`);
   if (s.talkers.length < MASTERY_RULE.minTalkers) out.push(`목소리 ${MASTERY_RULE.minTalkers - s.talkers.length}명 더`);
-  return out.length ? out.join(' · ') : '힌트 없이 소리만으로 한 번 더';
+  return out.length ? out.join(', ') : '힌트 없이 소리만으로 한 번 더';
 }
 
 /** Sounds that became familiar, on a line from the first week to today; then the ones closest to it. */
@@ -108,7 +108,7 @@ export function FamiliarPanel({ rec, limit = 6 }: { rec: Records; limit?: number
               <span className={`${css.mstDate} mono`}>{fmtDot(new Date(s.familiarAt ?? s.lastAt))}</span>
               <span className={css.mstSet}>
                 <b style={{ ['--c' as string]: bandVar(s.id) }}>{labelOf(s.id)}</b>
-                <small><span className="mono">{pct(s.est)}%</span> · {s.n}번 · 목소리 {s.talkers.length}명</small>
+                <small><span className="mono">{pct(s.est)}%</span>, {s.n}번, 목소리 {s.talkers.length}명</small>
               </span>
               <span className={css.mstLine} aria-hidden>
                 <i style={{ left: `${at(s.familiarAt ?? s.lastAt) * 100}%`, background: bandVar(s.id) }} />
@@ -121,7 +121,7 @@ export function FamiliarPanel({ rec, limit = 6 }: { rec: Records; limit?: number
       ) : (
         <p className={css.panelSub}>아직 익숙해진 소리는 없어요. 아래 기준을 모두 넘으면 날짜와 함께 여기에 올라와요.</p>
       )}
-      {fam.length > limit && <p className={page.note}>그 밖에 {fam.length - limit}개 더 · <Link to="/records/map">소리 지도에서 모두 보기</Link></p>}
+      {fam.length > limit && <p className={page.note}>그 밖에 {fam.length - limit}개 더 있어요. <Link to="/records/map">소리 지도에서 모두 보기</Link></p>}
       {near.length > 0 && (
         <div className={css.near}>
           <h3>가까워지는 소리</h3>
@@ -136,7 +136,7 @@ export function FamiliarPanel({ rec, limit = 6 }: { rec: Records; limit?: number
           </ul>
         </div>
       )}
-      <p className={page.note}>기준: 최근 첫 시도 정답 {pct(MASTERY_RULE.threshold)}% 이상 · {MASTERY_RULE.minItems}번 이상 · 목소리 {MASTERY_RULE.minTalkers}명 이상. 최근 기록에 더 무게를 둬요.</p>
+      <p className={page.note}>기준: 최근 첫 시도 정답 {pct(MASTERY_RULE.threshold)}% 이상, {MASTERY_RULE.minItems}번 이상, 목소리 {MASTERY_RULE.minTalkers}명 이상. 최근 기록에 더 무게를 둬요.</p>
     </section>
   );
 }
@@ -157,7 +157,7 @@ export function SessionsPanel({ rec, initial = 5 }: { rec: Records; initial?: nu
           <Row
             key={r.id}
             title={<>{r.track === 'lips' && <span className={page.badge} data-tone="quiet">입모양</span>} {r.focus}</>}
-            description={<>{dayLabel(r.endedAt, rec.now)} · <span className="mono">{r.minutes}분</span>{r.noisy ? <> · 잡음 속 <span className="mono">{r.noisy}</span>문항</> : null}{r.effort ? <> · 힘듦 <span className="mono">{r.effort}</span></> : null}</>}
+            description={<>{dayLabel(r.endedAt, rec.now)}, <span className="mono">{r.minutes}분</span>{r.noisy ? <>, 잡음 속 <span className="mono">{r.noisy}</span>문항</> : null}{r.effort ? <>, 힘듦 <span className="mono">{r.effort}</span></> : null}</>}
             value={
               <span className={css.sesVal}>
                 <TickMeter value={r.firstCorrect} total={r.items} size="sm" label={`${r.items}문항 중 ${r.firstCorrect}문항 첫 시도에 맞힘`} />

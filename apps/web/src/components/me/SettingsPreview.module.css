@@ -1,35 +1,36 @@
+/* v4: one tinted face (no shadow), the practice question in miniature: round play button, one question, three answers */
 .preview {
-  margin: 0; display: grid; gap: var(--s-3); padding: var(--s-5);
-  border-radius: var(--r-xl); background: var(--surface); box-shadow: 0 0 0 1px var(--hairline);
+  margin: 0; display: grid; gap: var(--s-3); justify-items: stretch; padding: var(--s-5);
+  border-radius: var(--r-lg); background: var(--paper-2);
 }
-.cap { font-size: var(--fs-xs); color: var(--ink-2); font-weight: var(--fw-semibold); }
-.prompt { font-size: var(--fs-lg); font-weight: var(--fw-bold); letter-spacing: -0.015em; }
-.wave {
-  padding: var(--s-2); border-radius: var(--r-md);
-  background: linear-gradient(var(--hairline), var(--hairline)) center / 100% 1px no-repeat, var(--surface-2);
-}
+@media (min-width: 1024px) { .preview { padding: var(--s-6); border-radius: 28px; } }
+.cap { font-size: var(--fs-xs); color: var(--ink-2); font-weight: var(--fw-bold); }
+.head { display: grid; gap: 2px; text-align: center; }
+.ask { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--ink-2); }
+.prompt { font-size: var(--fs-xl); font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.25; }
 .play {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); justify-self: start;
-  min-height: var(--touch-primary); padding: 0 var(--s-5); border-radius: var(--r-md);
-  background: var(--brand-grad); color: var(--on-action); box-shadow: var(--shadow-brand); font-weight: var(--fw-heavy);
+  justify-self: center; width: 84px; height: 84px; margin: 10px 0; border-radius: 50%; display: grid; place-items: center;
+  background: var(--action); color: var(--on-action); box-shadow: 0 0 0 9px var(--action-tint);
 }
+.play svg { margin-left: 3px; }
+.wave { justify-self: center; width: 100%; max-width: 260px; }
 .opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
 .opt {
-  position: relative; display: grid; place-items: center; min-height: calc(var(--touch-primary) + var(--s-4));
-  border-radius: var(--r-md); background: var(--surface); box-shadow: 0 0 0 1.5px var(--hairline-strong);
-  font-size: var(--fs-2xl); font-weight: var(--fw-bold); line-height: 1;
+  position: relative; display: grid; place-items: center; min-height: calc(var(--touch-primary) + var(--s-5));
+  border-radius: 20px; background: var(--surface); box-shadow: inset 0 0 0 2px var(--hairline);
+  font-size: var(--fs-3xl); font-weight: var(--fw-heavy); line-height: 1; letter-spacing: -0.03em;
 }
-.opt svg { position: absolute; top: 6px; right: 6px; }
-.opt[data-state='correct'] { background: var(--correct-tint); color: var(--correct-ink); box-shadow: 0 0 0 2.5px var(--correct); }
-.opt[data-state='retry'] { background: var(--retry); }
+.opt svg { position: absolute; top: 8px; right: 8px; }
+.opt[data-state='correct'] { background: var(--correct-tint); color: var(--correct-ink); box-shadow: inset 0 0 0 2.5px var(--correct); }
+.opt[data-state='retry'] { background: var(--retry); box-shadow: inset 0 0 0 2px var(--hairline-strong); }
 .opt[data-state='retry'] svg { color: var(--ink-2); }
-.body { font-size: var(--fs-md); color: var(--ink-2); }
-:global(:root[data-contrast='high']) .preview { box-shadow: 0 0 0 2px var(--ink); }
-:global(:root[data-contrast='high']) .opt { box-shadow: 0 0 0 2px var(--ink); }
-:global(:root[data-contrast='high']) .opt[data-state='correct'] { box-shadow: 0 0 0 3px var(--correct-ink); }
+.body { font-size: var(--fs-md); color: var(--ink-2); text-align: center; }
+:global(:root[data-contrast='high']) .preview { box-shadow: inset 0 0 0 2px var(--ink); }
+:global(:root[data-contrast='high']) .opt { box-shadow: inset 0 0 0 2px var(--ink); }
+:global(:root[data-contrast='high']) .opt[data-state='correct'] { box-shadow: inset 0 0 0 3px var(--correct-ink); }
 /* 간단하게 보기: fewer data visuals, bigger answers */
 :global(:root[data-simple='on']) .wave { display: none; }
 :global(:root[data-simple='on']) .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 :global(:root[data-simple='on']) .opt:last-child { display: none; }
-:global(:root[data-simple='on']) .opt { min-height: calc(var(--touch-primary) * 1.6); font-size: var(--fs-3xl); }
+:global(:root[data-simple='on']) .opt { min-height: calc(var(--touch-primary) * 1.6); font-size: var(--fs-4xl); }
 :global(:root[data-simple='on']) .cap { display: none; }
