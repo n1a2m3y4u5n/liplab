@@ -313,15 +313,20 @@ function FeedbackGlyph({ id }: { id: string }) {
   );
 }
 
+/** v3: each unit's 3D art and pastel tile */
+const UNIT_ART: Record<string, [string, string]> = {
+  S1: ['loudspeaker', 'sky'], S2: ['chart-up', 'mint'], S3: ['drum', 'peach'], S4: ['mouth', 'lemon'], S5: ['open-book', 'lavender'],
+};
+
 function UnitList({ current }: { current?: string }) {
   return (
     <ol className={css.units} aria-label="말하기 단원">
       {UNITS.map((s) => {
         const body = (
           <>
-            <span className={`${css.unitCode} mono`}>{s.id}</span>
+            <span className={css.unitArt} data-tone={UNIT_ART[s.id]?.[1]}><img src={`/f3d/${UNIT_ART[s.id]?.[0] ?? 'mic'}.webp`} alt="" width={32} height={32} /></span>
             <span className={css.unitText}>
-              <b>{s.title}</b>
+              <b><span className={`${css.unitCode} mono`}>{s.id}</span>{s.title}</b>
               <small>{s.what}</small>
             </span>
             <span className={css.unitFb}><FeedbackGlyph id={s.id} />{s.feedback}</span>
@@ -352,7 +357,7 @@ export function Speak() {
         <PageHead back={{ to: '/practice', label: '연습' }} title="말하기" lead="내 목소리의 크기와 높낮이를 눈으로 보며 연습해요. 녹음은 저장하지 않아요." actions={badge} />
         <motion.div className={css.indexWrap} {...enter(1, reduce)}>
           <UnitList />
-          <Link to="/practice/speak/mirror" className={page.secondary} viewTransition>입모양 거울 · 카메라로 내 입모양 보기</Link>
+          <Link to="/practice/speak/mirror" className={`${page.secondary} ${css.mirrorLink}`} viewTransition><img src="/f3d/mirror.webp" alt="" width={28} height={28} />입모양 거울 · 카메라로 내 입모양 보기</Link>
           <p className={page.note}>모든 단원이 참고용이에요. 5단원의 <b>참고 점수</b>는 앱이 문장을 얼마나 알아들었는지 보여 주는 참고값이고, 발음이나 청력을 판정하지 않아요.</p>
         </motion.div>
       </div>

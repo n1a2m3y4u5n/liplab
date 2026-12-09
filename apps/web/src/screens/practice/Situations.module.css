@@ -4,19 +4,21 @@
 @media (min-width: 1200px) { .packs { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .pack {
   position: relative; display: grid; gap: var(--s-1); align-content: start; min-height: 148px; height: 100%;
-  padding: var(--s-4); border-radius: var(--r-lg); background: var(--surface); box-shadow: 0 0 0 1px var(--hairline);
+  padding: var(--s-4); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-card);
   color: inherit; text-decoration: none;
   transition: box-shadow var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
-@media (hover: hover) { a.pack:hover { box-shadow: 0 0 0 1px var(--hairline-strong), var(--shadow-float); } }
+@media (hover: hover) { a.pack:hover { box-shadow: var(--shadow-card), inset 0 0 0 2px var(--action-tint); } }
 a.pack:active { transform: scale(0.99); }
-.pack[data-off] { background: transparent; box-shadow: inset 0 0 0 1px var(--hairline); }
-.packTitle { font-size: var(--fs-lg); font-weight: var(--fw-bold); }
+.pack[data-off] { background: var(--paper-2); box-shadow: none; }
+.packArt { width: 44px; height: 44px; margin-bottom: var(--s-2); filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.08)); }
+.pack[data-off] .packArt { filter: grayscale(0.85); opacity: 0.55; }
+.packTitle { font-size: var(--fs-lg); font-weight: var(--fw-heavy); letter-spacing: -0.035em; }
 .pack[data-off] .packTitle { color: var(--ink-2); }
 .packWhere { font-size: var(--fs-sm); color: var(--ink-2); }
 .packTicks { display: flex; gap: 2px; margin-top: auto; padding-top: var(--s-3); max-width: 100%; }
 .packTicks i { flex: 0 1 4px; min-width: 2px; height: 12px; border-radius: 1.5px; background: var(--hairline-strong); }
-.packTicks i[data-on] { background: var(--ink); }
+.packTicks i[data-on] { background: var(--data); }
 .pack[data-off] .packTicks i { background: var(--hairline); }
 .packMeta { font-size: var(--fs-xs); color: var(--ink-2); }
 .packMeta b { color: var(--ink); font-weight: 600; }

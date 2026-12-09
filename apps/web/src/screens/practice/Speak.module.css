@@ -89,18 +89,28 @@
 /* unit index */
 .indexWrap { display: grid; gap: var(--s-4); max-width: 820px; }
 .indexPage > header { max-width: 820px; } /* the badge sits on the list's right edge, not the window's */
-.units { list-style: none; margin: 0; padding: 0; display: grid; background: var(--surface); border-radius: var(--r-lg); box-shadow: 0 0 0 1px var(--hairline); overflow: hidden; }
+.units { list-style: none; margin: 0; padding: 0; display: grid; background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-card); overflow: hidden; }
 .units li + li { border-top: 1px solid var(--hairline); }
 .unit {
-  display: grid; grid-template-columns: 2.6em minmax(0, 1fr) auto; align-items: center; gap: var(--s-2) var(--s-3);
+  display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: var(--s-2) var(--s-4);
   min-height: 76px; padding: var(--s-3) var(--s-4); color: inherit; text-decoration: none;
   transition: background var(--dur-quick) var(--ease-out);
 }
 @media (hover: hover) { a.unit:hover { background: var(--surface-2); } }
 .unit[data-off] { color: var(--ink-2); }
-.unitCode { font-size: var(--fs-sm); font-weight: 600; }
+.unitCode { font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--action-ink); margin-right: 6px; }
+.unitArt { width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; background: var(--paper-2); }
+.unitArt img { width: 32px; height: 32px; }
+.unitArt[data-tone='sky'] { background: var(--tile-sky); }
+.unitArt[data-tone='mint'] { background: var(--tile-mint); }
+.unitArt[data-tone='peach'] { background: var(--tile-peach); }
+.unitArt[data-tone='lemon'] { background: var(--tile-lemon); }
+.unitArt[data-tone='lavender'] { background: var(--action-tint); }
+.unit[data-off] .unitArt { filter: grayscale(1); opacity: 0.6; }
+.mirrorLink { gap: var(--s-2); }
+.mirrorLink img { width: 28px; height: 28px; }
 .unitText { display: grid; gap: 2px; min-width: 0; }
-.unitText b { font-weight: var(--fw-semibold); color: var(--ink); }
+.unitText b { font-weight: var(--fw-heavy); letter-spacing: -0.025em; color: var(--ink); }
 .unit[data-off] .unitText b { color: var(--ink-2); }
 .unitText small { font-size: var(--fs-sm); color: var(--ink-2); }
 .unitFb { display: none; align-items: center; gap: var(--s-3); font-size: var(--fs-xs); color: var(--ink-2); }

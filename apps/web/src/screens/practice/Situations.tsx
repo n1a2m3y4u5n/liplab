@@ -29,6 +29,7 @@ function PackIndex() {
           const n = p.ready ? HOSPITAL.phrases.length : p.phrases;
           const body = (
             <>
+              <img className={css.packArt} src={`/f3d/${PACK_ART[p.id] ?? 'balloon'}.webp`} alt="" width={44} height={44} />
               <span className={css.packTitle}>{p.title}</span>
               <span className={css.packWhere}>{p.where}</span>
               <span className={css.packTicks} aria-hidden>
@@ -245,6 +246,12 @@ function Hospital() {
     </div>
   );
 }
+
+/** v3: the 3D art on each scene pack */
+const PACK_ART: Record<string, string> = {
+  hospital: 'hospital', pharmacy: 'pill', bank: 'bank', office: 'office-building', meeting: 'meeting',
+  phone: 'phone', restaurant: 'restaurant', taxi: 'taxi', interview: 'necktie', school: 'school',
+};
 
 export function Situations() {
   const { pack } = useParams();
