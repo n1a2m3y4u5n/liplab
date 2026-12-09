@@ -1,8 +1,6 @@
 import { Link } from 'react-router';
 import { m as motion } from 'motion/react';
-import {
-  ChalkboardTeacher, CloudCheck, CreditCard, Database, Ear, Microphone, PencilSimple, SlidersHorizontal,
-} from '@phosphor-icons/react';
+import { PencilSimple } from '@phosphor-icons/react';
 import { BandLadder } from '../../components/me/BandLadder';
 import { ProfileEmpty } from '../../components/me/ProfileEmpty';
 import { PageHead } from '../../components/ui/PageHead';
@@ -133,22 +131,23 @@ export function MeHome() {
           <motion.section className={m.section} aria-labelledby="grp-0" {...enter(2, calm)}>
             <h2 id="grp-0" className={css.groupTitle}>연습과 사람</h2>
             <Rows>
-              <Row to="/check/0" icon={<Ear size={22} />} title="소리 체크 다시 하기" description="청력검사가 아니에요. 연습 시작점을 다시 찾아요." value={checkValue} />
-              <Row to="/me/family" icon={<Microphone size={22} />} title="가족 목소리" description="가족이 읽어 준 문장으로 연습해요" value={voiceValue} />
-              <Row to="/me/links" icon={<ChalkboardTeacher size={22} />} title="선생님·보호자 연결" description="숙제를 받고, 내가 허락한 기록만 함께 봐요" value={linkValue} />
+              <Row to="/check/0" tone="peach" icon={<img src="/f3d/ear.webp" alt="" width={30} height={30} />} title="소리 체크 다시 하기" description="청력검사가 아니에요. 연습 시작점을 다시 찾아요." value={checkValue} />
+              <Row to="/me/family" tone="mint" icon={<img src="/f3d/mic.webp" alt="" width={30} height={30} />} title="가족 목소리" description="가족이 읽어 준 문장으로 연습해요" value={voiceValue} />
+              <Row to="/me/links" tone="sky" icon={<img src="/f3d/teacher.webp" alt="" width={30} height={30} />} title="선생님·보호자 연결" description="숙제를 받고, 내가 허락한 기록만 함께 봐요" value={linkValue} />
             </Rows>
           </motion.section>
           <motion.section className={m.section} aria-labelledby="grp-1" {...enter(3, calm)}>
             <h2 id="grp-1" className={css.groupTitle}>앱</h2>
             <Rows>
-              <Row to="/me/settings" icon={<SlidersHorizontal size={22} />} title="보기 설정" description="글자 크기, 테마, 고대비, 움직임, 진동" value={settingWords} />
-              <Row to="/me/plan" icon={<CreditCard size={22} />} title="플랜" description="베타 동안 모든 기능이 무료예요" value="베타 · 무료" />
+              <Row to="/me/settings" tone="lavender" icon={<img src="/f3d/gear.webp" alt="" width={30} height={30} />} title="보기 설정" description="글자 크기, 테마, 고대비, 움직임, 진동" value={settingWords} />
+              <Row to="/me/plan" tone="lemon" icon={<img src="/f3d/credit-card.webp" alt="" width={30} height={30} />} title="플랜" description="베타 동안 모든 기능이 무료예요" value="베타 · 무료" />
               <Row
-                to="/me/account" icon={<CloudCheck size={22} />} title="계정과 백업"
+                to="/me/account" tone="sky" icon={<img src="/f3d/cloud.webp" alt="" width={30} height={30} />} title="계정과 백업"
                 description={signedIn ? '기기를 바꿔도 이어서 해요' : '계정 없이도 모든 연습을 할 수 있어요'}
                 value={!signedIn ? '이 기기에만' : sync.pending ? <><span className="mono">{sync.pending}</span>개 대기</> : '백업됨'}
               />
-              <Row to="/me/privacy" icon={<Database size={22} />} title="내 데이터" description="동의, 내려받기, 모두 지우기" value={<>이 기기 <span className="mono">{kb}KB</span></>} />
+              <Row to="/me/privacy" tone="peach" icon={<img src="/f3d/card-box.webp" alt="" width={30} height={30} />} title="내 데이터" description="동의, 내려받기, 모두 지우기" value={<>이 기기 <span className="mono">{kb}KB</span></>} />
+              <Row to="/me/licenses" tone="mint" icon={<img src="/f3d/scroll.webp" alt="" width={30} height={30} />} title="오픈소스 고지" description="글꼴·아이콘·라이브러리의 라이선스" />
             </Rows>
           </motion.section>
         </div>

@@ -1,22 +1,20 @@
 .profile { display: grid; }
 .profileHead { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-4) var(--s-3) var(--s-2) var(--s-5); }
-.profileHead h2 { font-size: var(--fs-lg); }
+.profileHead h2 { font-size: var(--fs-lg); font-weight: var(--fw-heavy); letter-spacing: -0.035em; }
 .edit {
   display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch); padding: 0 var(--s-3); border-radius: var(--r-sm);
-  color: var(--ink); text-decoration: none; font-size: var(--fs-sm); font-weight: var(--fw-semibold);
+  color: var(--action-ink); text-decoration: none; font-size: var(--fs-sm); font-weight: var(--fw-bold);
 }
-@media (hover: hover) { .edit:hover { background: var(--paper-2); } }
+@media (hover: hover) { .edit:hover { background: var(--action-tint); } }
 .profile > .profileHead + .sentences { border-top: 0; }
-.sentences { list-style: none; margin: 0; padding: 0 var(--s-5) var(--s-4); display: grid; gap: var(--s-2); }
+.sentences { list-style: none; margin: 0; padding: 0 var(--s-5) var(--s-4); display: flex; flex-wrap: wrap; gap: 8px; }
 .sentences li {
-  position: relative; padding-left: var(--s-5); font-size: var(--fs-md); font-weight: var(--fw-medium); line-height: 1.45;
+  padding: 8px 14px; border-radius: 18px; background: var(--action-tint); color: var(--action-ink);
+  font-size: var(--fs-sm); font-weight: var(--fw-bold); line-height: 1.4; word-break: keep-all;
 }
-.sentences li::before {
-  content: ''; position: absolute; left: 2px; top: 0.62em; width: 10px; height: 2px; border-radius: 1px; background: var(--ink-3);
-}
-.bandBlock { display: grid; gap: var(--s-3); padding: var(--s-5); }
+.bandBlock { display: grid; gap: var(--s-3); margin: 0 var(--s-4) var(--s-2); padding: var(--s-5); border-radius: var(--r-lg); background: var(--stage); border-top: 0 !important; }
 .bandTitle { font-size: var(--fs-sm); color: var(--ink-2); }
-.bandTitle b { display: block; color: var(--ink); font-size: var(--fs-xl); letter-spacing: -0.02em; margin-top: 2px; }
+.bandTitle b { display: block; color: var(--ink); font-size: var(--fs-xl); font-weight: var(--fw-heavy); letter-spacing: -0.035em; margin-top: 2px; }
 .facts { margin: 0; padding: var(--s-2) var(--s-5) var(--s-3); display: grid; }
 .facts div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: var(--s-3); padding: var(--s-2) 0; }
 .facts div + div { border-top: 1px dashed var(--hairline); }
@@ -24,7 +22,7 @@
 .facts dd { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-medium); }
 
 
-.groupTitle { font-size: var(--fs-sm); color: var(--ink-2); font-weight: var(--fw-semibold); padding-left: var(--s-1); }
+.groupTitle { font-size: var(--fs-md); color: var(--ink); font-weight: var(--fw-heavy); letter-spacing: -0.03em; padding-left: var(--s-1); }
 /* 필요한 것만 보기: the profile keeps its sentences and starting point; the fact table steps back */
 :global(:root[data-simple='on']) .facts { display: none; }
 .nowStep { font-size: var(--fs-sm); color: var(--ink-2); word-break: keep-all; }

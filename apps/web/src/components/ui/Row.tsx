@@ -24,10 +24,10 @@ export function Rows({ children, label, framed = true, className }: RowsProps) {
 type RowProps = {
   title: ReactNode;
   description?: ReactNode;
-  /** a Phosphor icon in a 40px tile */
+  /** a Phosphor icon, or a 3D image (v3), in a 40px tile */
   icon?: ReactNode;
   /** the tile's meaning colour (Apple Settings); neutral grey when absent */
-  tone?: 'blue' | 'green' | 'orange' | 'purple' | 'red';
+  tone?: 'blue' | 'green' | 'orange' | 'purple' | 'red' | 'sky' | 'peach' | 'mint' | 'lemon' | 'lavender';
   /**
    * The row's real value: a short measured text ("글자 100%", "3.2KB") or a small data graphic
    * (`TickMeter`). Moves under the description when the row is narrow.

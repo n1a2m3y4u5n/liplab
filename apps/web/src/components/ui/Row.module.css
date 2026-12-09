@@ -24,7 +24,7 @@
 
 /* icon tile: neutral by default; `tone` gives it a meaning colour (Apple Settings) */
 .icon {
-  grid-area: icon; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+  grid-area: icon; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
   background: var(--paper-2); color: var(--ink-2);
 }
 .icon[data-tone='blue'] { background: var(--action-tint); color: var(--action); }
@@ -32,8 +32,15 @@
 .icon[data-tone='orange'] { background: var(--coral-tint); color: var(--coral-ink); }
 .icon[data-tone='purple'] { background: var(--iris-tint); color: var(--iris-ink); }
 .icon[data-tone='red'] { background: var(--danger-tint); color: var(--danger-ink); }
+/* v3: pastel tiles around a 3D image */
+.icon img { width: 30px; height: 30px; }
+.icon[data-tone='sky'] { background: var(--tile-sky); }
+.icon[data-tone='peach'] { background: var(--tile-peach); }
+.icon[data-tone='mint'] { background: var(--tile-mint); }
+.icon[data-tone='lemon'] { background: var(--tile-lemon); }
+.icon[data-tone='lavender'] { background: var(--action-tint); }
 .text { grid-area: text; display: grid; gap: 2px; min-width: 0; line-height: 1.35; }
-.title { font-weight: var(--fw-semibold); font-size: var(--fs-md); }
+.title { font-weight: var(--fw-bold); font-size: var(--fs-md); letter-spacing: -0.02em; }
 .desc { font-size: var(--fs-sm); color: var(--ink-3); }
 .value {
   grid-area: value; justify-self: end; display: inline-flex; align-items: center; gap: var(--s-2);

@@ -13,6 +13,7 @@ export const shell: RouteObject[] = [
   { path: 'me/plan', lazy: async () => ({ Component: (await import('./Plan')).Plan }) },
   { path: 'me/privacy', lazy: async () => ({ Component: (await import('./Privacy')).Privacy }) },
   { path: 'me/account', lazy: async () => ({ Component: (await import('./Account')).Account }) },
+  { path: 'me/licenses', lazy: async () => ({ Component: (await import('./Licenses')).Licenses }) },
   /** a viewer's read-only look at what one learner allowed (therapist / guardian sharing, decision 0010) */
   { path: 'shared/:learnerId', lazy: async () => ({ Component: (await import('./Shared')).Shared }) },
 ];
