@@ -6,7 +6,8 @@ import type { Voice } from '../../state/practice';
  * server serves at /dev-sound (session/deck.ts uses the same index). They are never bundled: in a production build the
  * index is not even loaded, `soundReady()` says no, and the practice runs lips-only with an honest label.
  */
-type ClipIndex = Record<string, Partial<Record<Voice, { id: string; ms: number }>>>;
+/** `qa`: reasons the clip QA (ml/clip-qa) flagged it; a flagged clip is never played (audio/clips.ts does the same). */
+type ClipIndex = Record<string, Partial<Record<Voice, { id: string; ms: number; qa?: string[] }>>>;
 let index: Promise<ClipIndex | null> | null = null;
 
 function clipIndex(): Promise<ClipIndex | null> {
@@ -35,7 +36,7 @@ export function soundReady(): Promise<boolean> {
 
 export async function hasClip(text: string): Promise<boolean> {
   const ix = await clipIndex();
-  return !!ix && !!ix[text] && Object.keys(ix[text]!).length > 0;
+  return !!ix && !!ix[text] && Object.values(ix[text]!).some((c) => c && !c.qa?.length);
 }
 
 export type Clip = { buf: AudioBuffer; voice: Voice; onset: number; offset: number };
@@ -45,7 +46,8 @@ export async function loadClip(text: string, voice: Voice): Promise<Clip | null>
   const ix = await clipIndex();
   const row = ix?.[text];
   if (!row) return null;
-  const v = (row[voice] ? voice : (Object.keys(row)[0] as Voice | undefined)) ?? null;
+  const ok = (k: Voice) => !!row[k] && !row[k]!.qa?.length;
+  const v = (ok(voice) ? voice : ((Object.keys(row) as Voice[]).find(ok) ?? null));
   const c = v ? row[v] : null;
   if (!v || !c) return null;
   try {

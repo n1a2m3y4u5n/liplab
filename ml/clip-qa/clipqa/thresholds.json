@@ -1,0 +1,31 @@
+{
+ "fitted": "2026-12-09",
+ "by": "python -m clipqa fit (chosen on half 0)",
+ "thresholds": {
+  "text": {
+   "1": {
+    "cer": 9,
+    "llr": -3.0,
+    "lowRun": 2
+   },
+   "short": {
+    "cer": 1.5,
+    "llr": -2.5,
+    "lowRun": 2
+   },
+   "long": {
+    "cer": 0.4,
+    "llr": -1.25,
+    "lowRun": 3
+   }
+  },
+  "end": {
+   "trailMinMs": 40,
+   "endDb": 0,
+   "lastConf": 0.2,
+   "lastSylMs": 80
+  },
+  "noiseSnrDb": 35,
+  "sylLeadMs": 20
+ }
+}

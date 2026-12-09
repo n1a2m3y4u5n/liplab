@@ -1,8 +1,9 @@
 /**
  * Rebuilds apps/web/src/data/devClips.json from the old app's sound manifest. DEV ONLY.
  *
- * The index is text → voice → { id, ms } (+ `syl` for multi-word texts: one [startMs, endMs] per Hangul syllable,
- * used to replay just the keyword or the number). It names clips; it never copies them. The clips themselves stay in
+ * The index is text → voice → { id, ms } (+ `syl` for every text of 2+ syllables: one [startMs, endMs] per Hangul
+ * syllable, used to replay just the keyword, the number or one syllable; + `qa` when the read-back QA flagged the clip,
+ * which audio/clips.ts then never plays). It names clips; it never copies them. The clips themselves stay in
  * D:/work/liplab-old and only the Vite dev server serves them at /dev-sound (07-ml-avatar §3.3). Production builds read
  * data/contentClips.json instead, which stays empty until reviewed recordings exist.
  *
@@ -20,6 +21,10 @@
  *      learner can hear the word they picked next to the one that was said. L1 높낮이 (pitch.json) indexes both halves
  *      of each question/answer pair. (L0 and L1 Ling-6 are made on the device and need no clips; L6 reuses L5's.)
  * Texts with no clip in the manifest are reported and left out; the units mark those items '녹음 필요'.
+ *
+ * QA overlay: src/data/devClipsQa.json (written by ml/clip-qa: `python -m clipqa report`) gives, per clip id, the
+ * aligner's syllable timing (`syl`, preferred over the manifest's older timing) and the reasons a clip was flagged
+ * (`qa`). Clips the overlay doesn't name keep the manifest timing and no flag.
  *
  * Env: LIPLAB_OLD_SOUND overrides the manifest folder (default D:/work/liplab-old/backend/data/sound).
  */
@@ -56,36 +61,35 @@ export const LEGACY = [
 export const syllableCount = (text) => (text.match(/[가-힣]/g) ?? []).length;
 
 /**
- * What the unit banks want indexed: Map text → { voices: Set, syl: boolean }.
+ * What the unit banks want indexed: Map text → { voices: Set }.
  * `banks` = { words, sentences, numbers } as parsed from data/listen/*.json.
  */
 export function unitWants(banks) {
   const want = new Map();
-  const add = (text, voices, syl) => {
-    const w = want.get(text) ?? { voices: new Set(), syl: false };
+  const add = (text, voices) => {
+    const w = want.get(text) ?? { voices: new Set() };
     for (const v of voices) w.voices.add(v);
-    w.syl ||= syl;
     want.set(text, w);
   };
   for (const it of banks.words?.items ?? []) {
-    add(it.word, PRACTICE_VOICES, false);
-    for (const a of it.alts ?? []) add(a, PRACTICE_VOICES, false);
+    add(it.word, PRACTICE_VOICES);
+    for (const a of it.alts ?? []) add(a, PRACTICE_VOICES);
   }
-  for (const it of banks.sentences?.items ?? []) add(it.text, PRACTICE_VOICES, /\s/.test(it.text));
-  for (const it of banks.numbers?.items ?? []) add(it.text, PRACTICE_VOICES, true);
+  for (const it of banks.sentences?.items ?? []) add(it.text, PRACTICE_VOICES);
+  for (const it of banks.numbers?.items ?? []) add(it.text, PRACTICE_VOICES);
   for (const it of banks.pitch?.items ?? []) {
-    add(it.q, PRACTICE_VOICES, false);
-    add(it.s, PRACTICE_VOICES, false);
+    add(it.q, PRACTICE_VOICES);
+    add(it.s, PRACTICE_VOICES);
   }
   return want;
 }
 
-/** LEGACY as the same Map shape (voices only, never syl). */
+/** LEGACY as the same Map shape, marked legacy (never reported missing). */
 export function legacyWants(legacy = LEGACY) {
   const want = new Map();
   for (const [texts, voices] of legacy) {
     for (const t of texts) {
-      const w = want.get(t) ?? { voices: new Set(), syl: false, legacy: true };
+      const w = want.get(t) ?? { voices: new Set(), legacy: true };
       for (const v of voices) w.voices.add(v);
       want.set(t, w);
     }
@@ -94,11 +98,12 @@ export function legacyWants(legacy = LEGACY) {
 }
 
 /**
- * Pure core. `clips` = manifest.clips (voice → text → { id, ms, syl }); `exists(id)` says whether the .ogg is on disk.
- * Returns { index, missing, added } where `missing` lists texts the units asked for that have no clip in any practice
+ * Pure core. `clips` = manifest.clips (voice → text → { id, ms, syl }); `exists(id)` says whether the .ogg is on disk;
+ * `qa` = the overlay's clips (id → { syl?, qa? }).
+ * Returns { index, missing } where `missing` lists texts the units asked for that have no clip in any practice
  * voice (the generator reports them; nothing is invented).
  */
-export function buildIndex(clips, wants, exists = () => true) {
+export function buildIndex(clips, wants, exists = () => true, qa = {}) {
   const index = {};
   const missing = [];
   for (const [text, w] of wants) {
@@ -108,8 +113,12 @@ export function buildIndex(clips, wants, exists = () => true) {
       const e = clips[v]?.[text];
       if (!e || !exists(e.id)) continue;
       const ref = { id: e.id, ms: e.ms };
-      // syllable timing only when it lines up with the text (it always has so far; a mismatch would mis-cut replays)
-      if (w.syl && Array.isArray(e.syl) && e.syl.length === syllableCount(text)) ref.syl = e.syl;
+      const o = qa[e.id];
+      // syllable timing for 2+ syllables, only when it lines up with the text (a mismatch would mis-cut replays)
+      const n = syllableCount(text);
+      const syl = [o?.syl, e.syl].find((s) => Array.isArray(s) && s.length === n);
+      if (n > 1 && syl) ref.syl = syl;
+      if (Array.isArray(o?.qa) && o.qa.length) ref.qa = o.qa;
       slot[v] = ref;
     }
     if (Object.keys(slot).length) index[text] = slot;
@@ -124,11 +133,8 @@ export function mergeWants(...maps) {
   for (const m of maps) {
     for (const [t, w] of m) {
       const o = out.get(t);
-      if (!o) out.set(t, { voices: new Set(w.voices), syl: w.syl, legacy: !!w.legacy });
-      else {
-        for (const v of w.voices) o.voices.add(v);
-        o.syl ||= w.syl;
-      }
+      if (!o) out.set(t, { voices: new Set(w.voices), legacy: !!w.legacy });
+      else for (const v of w.voices) o.voices.add(v);
     }
   }
   return out;
@@ -144,6 +150,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const PATHS = {
   sound: process.env.LIPLAB_OLD_SOUND || 'D:/work/liplab-old/backend/data/sound',
   out: path.join(HERE, '..', 'src', 'data', 'devClips.json'),
+  qa: path.join(HERE, '..', 'src', 'data', 'devClipsQa.json'),
   banks: path.join(HERE, '..', 'src', 'data', 'listen'),
 };
 
@@ -152,13 +159,18 @@ export function readBanks(dir = PATHS.banks) {
   return { words: read('words.json'), sentences: read('sentences.json'), numbers: read('numbers.json'), pitch: read('pitch.json') };
 }
 
+/** The QA overlay's clips (id → { syl?, qa? }); empty when the file isn't there. */
+export function readQa(file = PATHS.qa) {
+  return fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, 'utf8')).clips ?? {}) : {};
+}
+
 /** Builds the file text from disk. Returns null when the manifest isn't on this machine. */
-export function generate({ sound = PATHS.sound, banks = readBanks() } = {}) {
+export function generate({ sound = PATHS.sound, banks = readBanks(), qa = readQa() } = {}) {
   const file = path.join(sound, 'manifest.json');
   if (!fs.existsSync(file)) return null;
   const clips = JSON.parse(fs.readFileSync(file, 'utf8')).clips;
   const exists = (id) => fs.existsSync(path.join(sound, 'clips', `${id}.ogg`));
-  const { index, missing } = buildIndex(clips, mergeWants(legacyWants(), unitWants(banks)), exists);
+  const { index, missing } = buildIndex(clips, mergeWants(legacyWants(), unitWants(banks)), exists, qa);
   return { text: serialize(index), index, missing };
 }
 
@@ -178,7 +190,8 @@ export function main() {
     return same ? 0 : 1;
   }
   fs.writeFileSync(PATHS.out, out.text);
-  console.log(`wrote ${texts} texts, ${clipCount} clips`);
+  const refs = Object.values(out.index).flatMap((v) => Object.values(v));
+  console.log(`wrote ${texts} texts, ${clipCount} clips (${refs.filter((r) => r.syl).length} with syllable timing, ${refs.filter((r) => r.qa).length} flagged by QA)`);
   if (out.missing.length) console.log(`no clip yet (${out.missing.length}): ${out.missing.join(' / ')}`);
   return 0;
 }

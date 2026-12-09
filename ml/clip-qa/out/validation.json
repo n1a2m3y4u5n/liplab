@@ -1,0 +1,564 @@
+{
+ "generated": "2026-12-09",
+ "protocol": "Protocol: texts are split in two halves by a hash of the text (library.half). Each check's thresholds are chosen on\nhalf 0 only: the grid value that detects the most of that check's faults while flagging at most its budget of the\nuntouched half-0 clips. Every number reported as the result is from half 1, which the choice never saw. Detection\ncounts only clips whose untouched version passed (a fault on an already-flagged clip proves nothing). As a stability\ncheck the choice is repeated the other way round (chosen on 1, reported on 0).",
+ "budgets": {
+  "text": {
+   "1": 0.03,
+   "short": 0.02,
+   "long": 0.015
+  },
+  "end": 0.01,
+  "noise": 0.002
+ },
+ "thresholds": {
+  "version": "clip-qa rules 2026-12-09",
+  "clipSamples": 3,
+  "levelDb": [
+   -32.0,
+   -16.0
+  ],
+  "leadMs": [
+   30,
+   700
+  ],
+  "trailMaxMs": 900,
+  "text": {
+   "1": {
+    "cer": 9,
+    "llr": -3.0,
+    "lowRun": 2
+   },
+   "short": {
+    "cer": 1.5,
+    "llr": -2.5,
+    "lowRun": 2
+   },
+   "long": {
+    "cer": 0.4,
+    "llr": -1.25,
+    "lowRun": 3
+   }
+  },
+  "end": {
+   "trailMinMs": 40,
+   "endDb": 0,
+   "lastConf": 0.2,
+   "lastSylMs": 80
+  },
+  "noiseSnrDb": 35,
+  "sylLeadMs": 20
+ },
+ "tune": {
+  "text/1": {
+   "detectedPct": 71.7,
+   "falseFlagPct": 2.86
+  },
+  "text/short": {
+   "detectedPct": 71.1,
+   "falseFlagPct": 1.78
+  },
+  "text/long": {
+   "detectedPct": 54.5,
+   "falseFlagPct": 1.07
+  },
+  "end": {
+   "detectedPct": 77.1,
+   "falseFlagPct": 0.94
+  },
+  "noise": {
+   "detectedPct": 97.3,
+   "falseFlagPct": 0.0
+  },
+  "sylLead": {
+   "0": 33.7,
+   "10": 27.6,
+   "20": 25.2,
+   "30": 26.1,
+   "40": 29.6
+  }
+ },
+ "test": {
+  "untouchedClips": 2500,
+  "falseFlagPct": {
+   "all": 3.36,
+   "1": 5.51,
+   "short": 4.4,
+   "long": 2.08
+  },
+  "falseFlagReasons": {
+   "end": 36,
+   "text": 48
+  },
+  "faultBaseClips": 222,
+  "familyMeanDetectedPct": {
+   "text": 66.5,
+   "end": 75.9,
+   "noise": 100.0
+  },
+  "detection": {
+   "babble10": {
+    "n": 222,
+    "detectedPct": 100.0,
+    "byBucketPct": {
+     "1": 100.0,
+     "short": 100.0,
+     "long": 100.0
+    },
+    "reasons": {
+     "noise": 219,
+     "text": 129,
+     "end": 103,
+     "silence": 87
+    }
+   },
+   "babble20": {
+    "n": 222,
+    "detectedPct": 100.0,
+    "byBucketPct": {
+     "1": 100.0,
+     "short": 100.0,
+     "long": 100.0
+    },
+    "reasons": {
+     "noise": 212,
+     "silence": 72,
+     "end": 68,
+     "text": 48
+    }
+   },
+   "clip12": {
+    "n": 222,
+    "detectedPct": 100.0,
+    "byBucketPct": {
+     "1": 100.0,
+     "short": 100.0,
+     "long": 100.0
+    },
+    "reasons": {
+     "level": 222,
+     "clip": 171,
+     "text": 2
+    }
+   },
+   "clip6": {
+    "n": 222,
+    "detectedPct": 11.7,
+    "byBucketPct": {
+     "1": 15.9,
+     "short": 14.8,
+     "long": 4.2
+    },
+    "reasons": {
+     "level": 17,
+     "clip": 10
+    }
+   },
+   "jamo": {
+    "n": 222,
+    "detectedPct": 21.6,
+    "byBucketPct": {
+     "1": 37.7,
+     "short": 21.0,
+     "long": 6.9
+    },
+    "reasons": {
+     "text": 48
+    }
+   },
+   "quiet": {
+    "n": 222,
+    "detectedPct": 100.0,
+    "byBucketPct": {
+     "1": 100.0,
+     "short": 100.0,
+     "long": 100.0
+    },
+    "reasons": {
+     "level": 222
+    }
+   },
+   "syllable": {
+    "n": 222,
+    "detectedPct": 86.0,
+    "byBucketPct": {
+     "1": 95.7,
+     "short": 93.8,
+     "long": 68.1
+    },
+    "reasons": {
+     "text": 191,
+     "end": 3
+    }
+   },
+   "trunc100": {
+    "n": 222,
+    "detectedPct": 100.0,
+    "byBucketPct": {
+     "1": 100.0,
+     "short": 100.0,
+     "long": 100.0
+    },
+    "reasons": {
+     "end": 222,
+     "text": 12
+    }
+   },
+   "trunc150": {
+    "n": 222,
+    "detectedPct": 100.0,
+    "byBucketPct": {
+     "1": 100.0,
+     "short": 100.0,
+     "long": 100.0
+    },
+    "reasons": {
+     "end": 222,
+     "text": 25,
+     "level": 4
+    }
+   },
+   "trunc200": {
+    "n": 222,
+    "detectedPct": 99.1,
+    "byBucketPct": {
+     "1": 100.0,
+     "short": 97.5,
+     "long": 100.0
+    },
+    "reasons": {
+     "end": 220,
+     "text": 55,
+     "level": 9,
+     "noise": 4,
+     "silence": 1
+    }
+   },
+   "truncpad100": {
+    "n": 222,
+    "detectedPct": 34.7,
+    "byBucketPct": {
+     "1": 58.0,
+     "short": 29.6,
+     "long": 18.1
+    },
+    "reasons": {
+     "end": 75,
+     "text": 2
+    }
+   },
+   "truncpad150": {
+    "n": 222,
+    "detectedPct": 51.4,
+    "byBucketPct": {
+     "1": 75.4,
+     "short": 34.6,
+     "long": 47.2
+    },
+    "reasons": {
+     "end": 112,
+     "text": 8,
+     "level": 5,
+     "noise": 1
+    }
+   },
+   "truncpad200": {
+    "n": 222,
+    "detectedPct": 70.3,
+    "byBucketPct": {
+     "1": 88.4,
+     "short": 53.1,
+     "long": 72.2
+    },
+    "reasons": {
+     "end": 147,
+     "text": 23,
+     "level": 13,
+     "silence": 4
+    }
+   },
+   "white10": {
+    "n": 222,
+    "detectedPct": 100.0,
+    "byBucketPct": {
+     "1": 100.0,
+     "short": 100.0,
+     "long": 100.0
+    },
+    "reasons": {
+     "noise": 222,
+     "text": 85,
+     "end": 15
+    }
+   },
+   "white20": {
+    "n": 222,
+    "detectedPct": 100.0,
+    "byBucketPct": {
+     "1": 100.0,
+     "short": 100.0,
+     "long": 100.0
+    },
+    "reasons": {
+     "noise": 222,
+     "text": 44,
+     "end": 3
+    }
+   },
+   "word": {
+    "n": 222,
+    "detectedPct": 91.9,
+    "byBucketPct": {
+     "1": 82.6,
+     "short": 100.0,
+     "long": 91.7
+    },
+    "reasons": {
+     "text": 204,
+     "end": 11
+    }
+   }
+  }
+ },
+ "reverse": {
+  "thresholds": {
+   "text": {
+    "1": {
+     "cer": 9,
+     "llr": -3.5,
+     "lowRun": 2
+    },
+    "short": {
+     "cer": 9,
+     "llr": -3.0,
+     "lowRun": 2
+    },
+    "long": {
+     "cer": 0.3,
+     "llr": -1.25,
+     "lowRun": 2
+    }
+   },
+   "end": {
+    "trailMinMs": 60,
+    "endDb": 1,
+    "lastConf": 0.1,
+    "lastSylMs": 80
+   },
+   "noiseSnrDb": 35,
+   "sylLeadMs": 20
+  },
+  "falseFlagPct": {
+   "all": 2.05,
+   "1": 2.34,
+   "short": 1.78,
+   "long": 2.15
+  },
+  "familyMeanDetectedPct": {
+   "text": 61.6,
+   "end": 73.8,
+   "noise": 99.9
+  },
+  "detectedPct": {
+   "babble10": 100.0,
+   "babble20": 99.5,
+   "clip12": 99.5,
+   "clip6": 11.6,
+   "jamo": 12.5,
+   "quiet": 100.0,
+   "syllable": 80.6,
+   "trunc100": 100.0,
+   "trunc150": 99.5,
+   "trunc200": 99.5,
+   "truncpad100": 30.1,
+   "truncpad150": 50.5,
+   "truncpad200": 63.0,
+   "white10": 100.0,
+   "white20": 100.0,
+   "word": 91.7
+  }
+ },
+ "boundary": {
+  "tune": {
+   "tight": {
+    "boundaries": 75,
+    "signedMedianMs": 0.0,
+    "absMedianMs": 20.0,
+    "absP90Ms": 40.0,
+    "within50MsPct": 96.0,
+    "within100MsPct": 100.0,
+    "noLead": {
+     "signedMedianMs": 20.0,
+     "absMedianMs": 20.0,
+     "absP90Ms": 60.0
+    },
+    "oldMapping": {
+     "absMedianMs": 27.0,
+     "absP90Ms": 69.8
+    }
+   },
+   "pause": {
+    "boundaries": 69,
+    "signedMedianMs": -10.0,
+    "absMedianMs": 10.0,
+    "absP90Ms": 42.0,
+    "within50MsPct": 97.1,
+    "within100MsPct": 98.6,
+    "noLead": {
+     "signedMedianMs": 10.0,
+     "absMedianMs": 10.0,
+     "absP90Ms": 54.0
+    },
+    "oldMapping": {
+     "absMedianMs": 24.0,
+     "absP90Ms": 67.8
+    }
+   },
+   "chain": {
+    "boundaries": 158,
+    "signedMedianMs": 10.0,
+    "absMedianMs": 20.0,
+    "absP90Ms": 90.0,
+    "within50MsPct": 81.0,
+    "within100MsPct": 94.3,
+    "noLead": {
+     "signedMedianMs": 30.0,
+     "absMedianMs": 30.0,
+     "absP90Ms": 110.0
+    },
+    "oldMapping": {
+     "absMedianMs": 36.0,
+     "absP90Ms": 116.5
+    }
+   },
+   "all": {
+    "boundaries": 302,
+    "signedMedianMs": 0.0,
+    "absMedianMs": 20.0,
+    "absP90Ms": 60.0,
+    "within50MsPct": 88.4,
+    "within100MsPct": 96.7,
+    "noLead": {
+     "signedMedianMs": 20.0,
+     "absMedianMs": 20.0,
+     "absP90Ms": 80.0
+    },
+    "oldMapping": {
+     "absMedianMs": 30.5,
+     "absP90Ms": 87.9
+    }
+   },
+   "failedJoins": 0
+  },
+  "test": {
+   "tight": {
+    "boundaries": 75,
+    "signedMedianMs": 0.0,
+    "absMedianMs": 20.0,
+    "absP90Ms": 40.0,
+    "within50MsPct": 92.0,
+    "within100MsPct": 100.0,
+    "noLead": {
+     "signedMedianMs": 20.0,
+     "absMedianMs": 20.0,
+     "absP90Ms": 56.0
+    },
+    "oldMapping": {
+     "absMedianMs": 26.0,
+     "absP90Ms": 64.4
+    }
+   },
+   "pause": {
+    "boundaries": 81,
+    "signedMedianMs": 0.0,
+    "absMedianMs": 20.0,
+    "absP90Ms": 40.0,
+    "within50MsPct": 95.1,
+    "within100MsPct": 100.0,
+    "noLead": {
+     "signedMedianMs": 20.0,
+     "absMedianMs": 20.0,
+     "absP90Ms": 60.0
+    },
+    "oldMapping": {
+     "absMedianMs": 28.0,
+     "absP90Ms": 74.0
+    }
+   },
+   "chain": {
+    "boundaries": 142,
+    "signedMedianMs": 10.0,
+    "absMedianMs": 20.0,
+    "absP90Ms": 50.0,
+    "within50MsPct": 90.8,
+    "within100MsPct": 97.9,
+    "noLead": {
+     "signedMedianMs": 30.0,
+     "absMedianMs": 30.0,
+     "absP90Ms": 70.0
+    },
+    "oldMapping": {
+     "absMedianMs": 36.0,
+     "absP90Ms": 84.6
+    }
+   },
+   "all": {
+    "boundaries": 298,
+    "signedMedianMs": 0.0,
+    "absMedianMs": 20.0,
+    "absP90Ms": 50.0,
+    "within50MsPct": 92.3,
+    "within100MsPct": 99.0,
+    "noLead": {
+     "signedMedianMs": 20.0,
+     "absMedianMs": 20.0,
+     "absP90Ms": 70.0
+    },
+    "oldMapping": {
+     "absMedianMs": 33.0,
+     "absP90Ms": 77.0
+    }
+   },
+   "failedJoins": 0
+  }
+ },
+ "agreementWithExistingSyl": {
+  "first": {
+   "n": 4192,
+   "signedMedianMs": -2.0,
+   "absMedianMs": 2.0,
+   "absP90Ms": 6.0,
+   "within40MsPct": 100.0
+  },
+  "inner": {
+   "n": 26280,
+   "signedMedianMs": -6.0,
+   "absMedianMs": 6.0,
+   "absP90Ms": 14.0,
+   "within40MsPct": 100.0
+  },
+  "last": {
+   "n": 4192,
+   "signedMedianMs": -10.0,
+   "absMedianMs": 12.0,
+   "absP90Ms": 48.0,
+   "within40MsPct": 86.4
+  },
+  "lastEnd": {
+   "n": 4192,
+   "signedMedianMs": -6.0,
+   "absMedianMs": 17.0,
+   "absP90Ms": 50.0,
+   "within40MsPct": 76.4
+  },
+  "firstStartMinusEnergyOnset": {
+   "medianMs": 20.0,
+   "absP90Ms": 60.0
+  },
+  "lastEndMinusEnergyEnd": {
+   "medianMs": 0.0,
+   "absP90Ms": 140.0
+  },
+  "clipsWithSyl": 4940,
+  "multiSyllableClips": 4192
+ }
+}

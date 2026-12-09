@@ -1,0 +1,3445 @@
+{
+ "generated": "2026-12-09",
+ "tool": "ml/clip-qa 1.0.0",
+ "rules": "clip-qa rules 2026-12-09",
+ "thresholds": {
+  "version": "clip-qa rules 2026-12-09",
+  "clipSamples": 3,
+  "levelDb": [
+   -32.0,
+   -16.0
+  ],
+  "leadMs": [
+   30,
+   700
+  ],
+  "trailMaxMs": 900,
+  "text": {
+   "1": {
+    "cer": 9,
+    "llr": -3.0,
+    "lowRun": 2
+   },
+   "short": {
+    "cer": 1.5,
+    "llr": -2.5,
+    "lowRun": 2
+   },
+   "long": {
+    "cer": 0.4,
+    "llr": -1.25,
+    "lowRun": 3
+   }
+  },
+  "end": {
+   "trailMinMs": 40,
+   "endDb": 0,
+   "lastConf": 0.2,
+   "lastSylMs": 80
+  },
+  "noiseSnrDb": 35,
+  "sylLeadMs": 20
+ },
+ "library": {
+  "clips": 4940,
+  "byVoice": {
+   "f1": 1399,
+   "m1": 1399,
+   "f2": 714,
+   "m2": 714,
+   "m3": 714
+  },
+  "byBucket": {
+   "1": 748,
+   "long": 2507,
+   "short": 1685
+  },
+  "note": "old app Supertonic clips (dev only); every clip already passed the old app's Whisper large-v3 + D-GOP gate (2026-10)"
+ },
+ "flagged": {
+  "clips": 145,
+  "pct": 2.9,
+  "byReason": {
+   "text": 87,
+   "end": 59
+  },
+  "byVoicePct": {
+   "f1": 2.9,
+   "f2": 3.9,
+   "m1": 2.2,
+   "m2": 3.4,
+   "m3": 2.9
+  },
+  "byBucketPct": {
+   "1": 4.7,
+   "long": 2.0,
+   "short": 3.6
+  }
+ },
+ "devIndex": {
+  "clips": 1266,
+  "flagged": 38,
+  "pct": 3.0,
+  "textsWithoutPracticeVoice": [
+   "오늘 몇 월 며칠이에요?",
+   "가요"
+  ]
+ },
+ "systematicTexts": {
+  "note": "≥ 80 % of a text's voices flagged: listen first (recogniser / pronunciation-rule doubt)",
+  "texts": {
+   "가요": "4/5",
+   "담요": "5/5",
+   "오늘 몇 월 며칠이에요?": "5/5"
+  }
+ },
+ "validation": {
+  "test": {
+   "untouchedClips": 2500,
+   "falseFlagPct": {
+    "all": 3.36,
+    "1": 5.51,
+    "short": 4.4,
+    "long": 2.08
+   },
+   "falseFlagReasons": {
+    "end": 36,
+    "text": 48
+   },
+   "faultBaseClips": 222,
+   "familyMeanDetectedPct": {
+    "text": 66.5,
+    "end": 75.9,
+    "noise": 100.0
+   },
+   "detection": {
+    "babble10": {
+     "n": 222,
+     "detectedPct": 100.0,
+     "byBucketPct": {
+      "1": 100.0,
+      "short": 100.0,
+      "long": 100.0
+     },
+     "reasons": {
+      "noise": 219,
+      "text": 129,
+      "end": 103,
+      "silence": 87
+     }
+    },
+    "babble20": {
+     "n": 222,
+     "detectedPct": 100.0,
+     "byBucketPct": {
+      "1": 100.0,
+      "short": 100.0,
+      "long": 100.0
+     },
+     "reasons": {
+      "noise": 212,
+      "silence": 72,
+      "end": 68,
+      "text": 48
+     }
+    },
+    "clip12": {
+     "n": 222,
+     "detectedPct": 100.0,
+     "byBucketPct": {
+      "1": 100.0,
+      "short": 100.0,
+      "long": 100.0
+     },
+     "reasons": {
+      "level": 222,
+      "clip": 171,
+      "text": 2
+     }
+    },
+    "clip6": {
+     "n": 222,
+     "detectedPct": 11.7,
+     "byBucketPct": {
+      "1": 15.9,
+      "short": 14.8,
+      "long": 4.2
+     },
+     "reasons": {
+      "level": 17,
+      "clip": 10
+     }
+    },
+    "jamo": {
+     "n": 222,
+     "detectedPct": 21.6,
+     "byBucketPct": {
+      "1": 37.7,
+      "short": 21.0,
+      "long": 6.9
+     },
+     "reasons": {
+      "text": 48
+     }
+    },
+    "quiet": {
+     "n": 222,
+     "detectedPct": 100.0,
+     "byBucketPct": {
+      "1": 100.0,
+      "short": 100.0,
+      "long": 100.0
+     },
+     "reasons": {
+      "level": 222
+     }
+    },
+    "syllable": {
+     "n": 222,
+     "detectedPct": 86.0,
+     "byBucketPct": {
+      "1": 95.7,
+      "short": 93.8,
+      "long": 68.1
+     },
+     "reasons": {
+      "text": 191,
+      "end": 3
+     }
+    },
+    "trunc100": {
+     "n": 222,
+     "detectedPct": 100.0,
+     "byBucketPct": {
+      "1": 100.0,
+      "short": 100.0,
+      "long": 100.0
+     },
+     "reasons": {
+      "end": 222,
+      "text": 12
+     }
+    },
+    "trunc150": {
+     "n": 222,
+     "detectedPct": 100.0,
+     "byBucketPct": {
+      "1": 100.0,
+      "short": 100.0,
+      "long": 100.0
+     },
+     "reasons": {
+      "end": 222,
+      "text": 25,
+      "level": 4
+     }
+    },
+    "trunc200": {
+     "n": 222,
+     "detectedPct": 99.1,
+     "byBucketPct": {
+      "1": 100.0,
+      "short": 97.5,
+      "long": 100.0
+     },
+     "reasons": {
+      "end": 220,
+      "text": 55,
+      "level": 9,
+      "noise": 4,
+      "silence": 1
+     }
+    },
+    "truncpad100": {
+     "n": 222,
+     "detectedPct": 34.7,
+     "byBucketPct": {
+      "1": 58.0,
+      "short": 29.6,
+      "long": 18.1
+     },
+     "reasons": {
+      "end": 75,
+      "text": 2
+     }
+    },
+    "truncpad150": {
+     "n": 222,
+     "detectedPct": 51.4,
+     "byBucketPct": {
+      "1": 75.4,
+      "short": 34.6,
+      "long": 47.2
+     },
+     "reasons": {
+      "end": 112,
+      "text": 8,
+      "level": 5,
+      "noise": 1
+     }
+    },
+    "truncpad200": {
+     "n": 222,
+     "detectedPct": 70.3,
+     "byBucketPct": {
+      "1": 88.4,
+      "short": 53.1,
+      "long": 72.2
+     },
+     "reasons": {
+      "end": 147,
+      "text": 23,
+      "level": 13,
+      "silence": 4
+     }
+    },
+    "white10": {
+     "n": 222,
+     "detectedPct": 100.0,
+     "byBucketPct": {
+      "1": 100.0,
+      "short": 100.0,
+      "long": 100.0
+     },
+     "reasons": {
+      "noise": 222,
+      "text": 85,
+      "end": 15
+     }
+    },
+    "white20": {
+     "n": 222,
+     "detectedPct": 100.0,
+     "byBucketPct": {
+      "1": 100.0,
+      "short": 100.0,
+      "long": 100.0
+     },
+     "reasons": {
+      "noise": 222,
+      "text": 44,
+      "end": 3
+     }
+    },
+    "word": {
+     "n": 222,
+     "detectedPct": 91.9,
+     "byBucketPct": {
+      "1": 82.6,
+      "short": 100.0,
+      "long": 91.7
+     },
+     "reasons": {
+      "text": 204,
+      "end": 11
+     }
+    }
+   }
+  },
+  "reverse": {
+   "thresholds": {
+    "text": {
+     "1": {
+      "cer": 9,
+      "llr": -3.5,
+      "lowRun": 2
+     },
+     "short": {
+      "cer": 9,
+      "llr": -3.0,
+      "lowRun": 2
+     },
+     "long": {
+      "cer": 0.3,
+      "llr": -1.25,
+      "lowRun": 2
+     }
+    },
+    "end": {
+     "trailMinMs": 60,
+     "endDb": 1,
+     "lastConf": 0.1,
+     "lastSylMs": 80
+    },
+    "noiseSnrDb": 35,
+    "sylLeadMs": 20
+   },
+   "falseFlagPct": {
+    "all": 2.05,
+    "1": 2.34,
+    "short": 1.78,
+    "long": 2.15
+   },
+   "familyMeanDetectedPct": {
+    "text": 61.6,
+    "end": 73.8,
+    "noise": 99.9
+   },
+   "detectedPct": {
+    "babble10": 100.0,
+    "babble20": 99.5,
+    "clip12": 99.5,
+    "clip6": 11.6,
+    "jamo": 12.5,
+    "quiet": 100.0,
+    "syllable": 80.6,
+    "trunc100": 100.0,
+    "trunc150": 99.5,
+    "trunc200": 99.5,
+    "truncpad100": 30.1,
+    "truncpad150": 50.5,
+    "truncpad200": 63.0,
+    "white10": 100.0,
+    "white20": 100.0,
+    "word": 91.7
+   }
+  },
+  "boundary": {
+   "tune": {
+    "tight": {
+     "boundaries": 75,
+     "signedMedianMs": 0.0,
+     "absMedianMs": 20.0,
+     "absP90Ms": 40.0,
+     "within50MsPct": 96.0,
+     "within100MsPct": 100.0,
+     "noLead": {
+      "signedMedianMs": 20.0,
+      "absMedianMs": 20.0,
+      "absP90Ms": 60.0
+     },
+     "oldMapping": {
+      "absMedianMs": 27.0,
+      "absP90Ms": 69.8
+     }
+    },
+    "pause": {
+     "boundaries": 69,
+     "signedMedianMs": -10.0,
+     "absMedianMs": 10.0,
+     "absP90Ms": 42.0,
+     "within50MsPct": 97.1,
+     "within100MsPct": 98.6,
+     "noLead": {
+      "signedMedianMs": 10.0,
+      "absMedianMs": 10.0,
+      "absP90Ms": 54.0
+     },
+     "oldMapping": {
+      "absMedianMs": 24.0,
+      "absP90Ms": 67.8
+     }
+    },
+    "chain": {
+     "boundaries": 158,
+     "signedMedianMs": 10.0,
+     "absMedianMs": 20.0,
+     "absP90Ms": 90.0,
+     "within50MsPct": 81.0,
+     "within100MsPct": 94.3,
+     "noLead": {
+      "signedMedianMs": 30.0,
+      "absMedianMs": 30.0,
+      "absP90Ms": 110.0
+     },
+     "oldMapping": {
+      "absMedianMs": 36.0,
+      "absP90Ms": 116.5
+     }
+    },
+    "all": {
+     "boundaries": 302,
+     "signedMedianMs": 0.0,
+     "absMedianMs": 20.0,
+     "absP90Ms": 60.0,
+     "within50MsPct": 88.4,
+     "within100MsPct": 96.7,
+     "noLead": {
+      "signedMedianMs": 20.0,
+      "absMedianMs": 20.0,
+      "absP90Ms": 80.0
+     },
+     "oldMapping": {
+      "absMedianMs": 30.5,
+      "absP90Ms": 87.9
+     }
+    },
+    "failedJoins": 0
+   },
+   "test": {
+    "tight": {
+     "boundaries": 75,
+     "signedMedianMs": 0.0,
+     "absMedianMs": 20.0,
+     "absP90Ms": 40.0,
+     "within50MsPct": 92.0,
+     "within100MsPct": 100.0,
+     "noLead": {
+      "signedMedianMs": 20.0,
+      "absMedianMs": 20.0,
+      "absP90Ms": 56.0
+     },
+     "oldMapping": {
+      "absMedianMs": 26.0,
+      "absP90Ms": 64.4
+     }
+    },
+    "pause": {
+     "boundaries": 81,
+     "signedMedianMs": 0.0,
+     "absMedianMs": 20.0,
+     "absP90Ms": 40.0,
+     "within50MsPct": 95.1,
+     "within100MsPct": 100.0,
+     "noLead": {
+      "signedMedianMs": 20.0,
+      "absMedianMs": 20.0,
+      "absP90Ms": 60.0
+     },
+     "oldMapping": {
+      "absMedianMs": 28.0,
+      "absP90Ms": 74.0
+     }
+    },
+    "chain": {
+     "boundaries": 142,
+     "signedMedianMs": 10.0,
+     "absMedianMs": 20.0,
+     "absP90Ms": 50.0,
+     "within50MsPct": 90.8,
+     "within100MsPct": 97.9,
+     "noLead": {
+      "signedMedianMs": 30.0,
+      "absMedianMs": 30.0,
+      "absP90Ms": 70.0
+     },
+     "oldMapping": {
+      "absMedianMs": 36.0,
+      "absP90Ms": 84.6
+     }
+    },
+    "all": {
+     "boundaries": 298,
+     "signedMedianMs": 0.0,
+     "absMedianMs": 20.0,
+     "absP90Ms": 50.0,
+     "within50MsPct": 92.3,
+     "within100MsPct": 99.0,
+     "noLead": {
+      "signedMedianMs": 20.0,
+      "absMedianMs": 20.0,
+      "absP90Ms": 70.0
+     },
+     "oldMapping": {
+      "absMedianMs": 33.0,
+      "absP90Ms": 77.0
+     }
+    },
+    "failedJoins": 0
+   }
+  }
+ },
+ "flaggedClips": [
+  {
+   "id": "75221c33a12b9cb0",
+   "voice": "f1",
+   "text": "가요",
+   "qa": [
+    "end"
+   ],
+   "inIndex": true,
+   "cer": 0.333,
+   "llr": -2.497,
+   "gop": 65.1,
+   "minConf": 0.004,
+   "lastConf": 0.004,
+   "endDb": -10.3,
+   "trailMs": 160,
+   "leadMs": 190,
+   "snrDb": 48.0,
+   "nClip": 0,
+   "activeDb": -23.5
+  },
+  {
+   "id": "1fc2c1592dc7bf52",
+   "voice": "f2",
+   "text": "가요",
+   "qa": [
+    "end"
+   ],
+   "inIndex": true,
+   "cer": 0.333,
+   "llr": -1.181,
+   "gop": 64.2,
+   "minConf": 0.0,
+   "lastConf": 0.0,
+   "endDb": -7.9,
+   "trailMs": 150,
+   "leadMs": 280,
+   "snrDb": 41.4,
+   "nClip": 0,
+   "activeDb": -23.7
+  },
+  {
+   "id": "b1bb90687e7d4f83",
+   "voice": "m1",
+   "text": "가요",
+   "qa": [
+    "text"
+   ],
+   "inIndex": true,
+   "cer": 0.333,
+   "llr": -2.586,
+   "gop": 66.4,
+   "minConf": 0.0,
+   "lastConf": 0.0,
+   "endDb": -23.6,
+   "trailMs": 170,
+   "leadMs": 180,
+   "snrDb": 45.1,
+   "nClip": 0,
+   "activeDb": -23.2
+  },
+  {
+   "id": "fda5fc627a1b24c0",
+   "voice": "m2",
+   "text": "가요",
+   "qa": [
+    "text"
+   ],
+   "inIndex": true,
+   "cer": 0.333,
+   "llr": -2.9,
+   "gop": 66.3,
+   "minConf": 0.0,
+   "lastConf": 0.0,
+   "endDb": -14.9,
+   "trailMs": 160,
+   "leadMs": 150,
+   "snrDb": 47.4,
+   "nClip": 0,
+   "activeDb": -23.1
+  },
+  {
+   "id": "e8522f8504ce69f8",
+   "voice": "f1",
+   "text": "가요?",
+   "qa": [
+    "end"
+   ],
+   "inIndex": true,
+   "cer": 0.333,
+   "llr": -1.377,
+   "gop": 59.6,
+   "minConf": 0.0,
+   "lastConf": 0.0,
+   "endDb": -22.5,
+   "trailMs": 150,
+   "leadMs": 150,
+   "snrDb": 48.9,
+   "nClip": 0,
+   "activeDb": -23.5
+  },
+  {
+   "id": "94732c6a1581af35",
+   "voice": "m2",
+   "text": "가요?",
+   "qa": [
+    "end"
+   ],
+   "inIndex": true,
+   "cer": 0.333,
+   "llr": -2.16,
+   "gop": 65.9,
+   "minConf": 0.001,
+   "lastConf": 0.001,
+   "endDb": -3.8,
+   "trailMs": 150,
+   "leadMs": 160,
+   "snrDb": 49.8,
+   "nClip": 0,
+   "activeDb": -23.0
+  },
+  {
+   "id": "c1eb778ff43c9d28",
+   "voice": "f2",
+   "text": "강",
+   "qa": [
+    "text"
+   ],
+   "inIndex": true,
+   "cer": 0.667,
+   "llr": -3.743,
+   "gop": 39.3,
+   "minConf": 0.393,
+   "lastConf": 0.393,
+   "endDb": -10.3,
+   "trailMs": 150,
+   "leadMs": 280,
+   "snrDb": 41.7,
+   "nClip": 0,
+   "activeDb": -23.4
+  },
+  {
+   "id": "cf379b5222516de3",
+   "voice": "f2",
+   "text": "괜찮아요",
+   "qa": [
+    "end"
+   ],
+   "inIndex": true,
+   "cer": 0.111,
+   "llr": -0.069,
+   "gop": 65.8,
+   "minConf": 0.126,
+   "lastConf": 0.126,
+   "endDb": -10.6,
+   "trailMs": 150,
+   "leadMs": 250,
+   "snrDb": 43.7,
+   "nClip": 0,
+   "activeDb": -23.9
+  },
+  {
+   "id": "eaea9899fb036e3f",
+   "voice": "m2",
+   "text": "눈",
+   "qa": [
+    "text"
+   ],
+   "inIndex": true,
+   "cer": 1.0,
+   "llr": -6.511,
+   "gop": 31.8,
+   "minConf": 0.318,
+   "lastConf": 0.318,
+   "endDb": -15.4,
+   "trailMs": 160,
+   "leadMs": 160,
+   "snrDb": 49.0,
+   "nClip": 0,
+   "activeDb": -22.2
+  },
+  {
+   "id": "53c23d1260871192",
+   "voice": "f2",
+   "text": "두",
+   "qa": [
+    "text"
+   ],
+   "inIndex": true,
+   "cer": 1.0,
+   "llr": -7.799,
+   "gop": 45.7,
+   "minConf": 0.457,
+   "lastConf": 0.457,
+   "endDb": -11.7,
+   "trailMs": 150,
+   "leadMs": 310,
+   "snrDb": 40.7,
+   "nClip": 0,
+   "activeDb": -22.9
+  },
+  {
+   "id": "5a84cb51a6c96464",
+   "voice": "m1",
+   "text": "따뜻한 걸로 줘",
+   "qa": [
+    "text"
+   ],
+   "inIndex": true,
+   "cer": 0.286,
+   "llr": -1.309,
+   "gop": 74.1,
+   "minConf": 0.244,
+   "lastConf": 0.515,
+   "endDb": -24.6,
+   "trailMs": 200,
+   "leadMs": 150,
+   "snrDb": 44.6,
+   "nClip": 0,
+   "activeDb": -22.8
+  },
+  {
+   "id": "e5806778093ef21a",
+   "voice": "f1",
+   "text": "물 좀 주세요",
+   "qa": [
+    "end"
+   ],
+   "inIndex": true,
+   "cer": 0.273,
+   "llr": -1.109,
+   "gop": 71.4,
+   "minConf": 0.003,
+   "lastConf": 0.003,
+   "endDb": 6.6,
+   "trailMs": 150,
+   "leadMs": 160,
+   "snrDb": 53.3,
+   "nClip": 0,
+   "activeDb": -23.4
+  },
+  {
+   "id": "7ce4ab4138a879ed",
+   "voice": "f2",
+   "text": "밤",
+   "qa": [
+    "text"
+   ],
+   "inIndex": true,
+   "cer": 1.333,
+   "llr": -3.414,
+   "gop": 11.9,
+   "minConf": 0.119,
+   "lastConf": 0.119,
+   "endDb": -3.9,
+   "trailMs": 150,
+   "leadMs": 280,
+   "snrDb": 44.1,
+   "nClip": 0,
+   "activeDb": -23.6
+  },
+  {
+   "id": "20c06fff67b99fe2",
+   "voice": "f1",
+   "text": "밭",
+   "qa": [
+    "end"
+   ],
+   "inIndex": true,
+   "cer": 0.333,
+   "llr": 0.045,
+   "gop": 23.1,
+   "minConf": 0.231,
+   "lastConf": 0.231,
+   "endDb": 1.0,
+   "trailMs": 230,
+   "leadMs": 190,
+   "snrDb": 47.8,
+   "nClip": 0,
+   "activeDb": -21.0
+  },
+  {
+   "id": "49a37e6b6b5663e9",
+   "voice": "f1",
+   "text": "배고파요",
+   "qa": [
+    "end"
+   ],
+   "inIndex": true,
+   "cer": 0.286,
+   "llr": -0.288,
+   "gop": 69.3,
+   "minConf": 0.0,
+   "lastConf": 0.0,
+   "endDb": -9.5,
+   "trailMs": 160,
+   "leadMs": 150,
+   "snrDb": 48.2,
+   "nClip": 0,
+   "activeDb": -22.9
+  },
+  {
+   "id": "b1764e19956f7459",
+   "voice": "m2",
+   "text": "배고파요?",
+   "qa": [
+    "end"
+   ],
+   "inIndex": true,
+   "cer": 0.286,
+   "llr": -0.31,
+   "gop": 79.7,
+   "minConf": 0.002,
+   "lastConf": 0.002,
+   "endDb": -4.8,
+   "trailMs": 160,
+   "leadMs": 160,
+   "snrDb": 47.7,
+   "nClip": 0,
+   "activeDb": -22.8
+  },
+  {
+   "id": "0d44b15052875090",
+   "voice": "f2",
+   "text": "배추",
+   "qa": [
+    "text"
+   ],
+   "inIndex": true,
+   "cer": 0.75,
+   "llr": -3.298,
+   "gop": 35.9,
+   "minConf": 0.0,
+   "lastConf": 0.0,
+   "endDb": -7.3,
+   "trailMs": 150,
+   "leadMs": 320,
+   "snrDb": 39.2,
+   "nClip": 0,
+   "activeDb": -23.3
+  },
+  {
+   "id": "25db762a59895956",
+   "voice": "f2",
+   "text": "부",
+   "qa": [
+    "text"
+   ],
+   "inIndex": true,
+   "cer": 2.0,
+   "llr": -3.411,
+   "gop": 49.5,
+   "minConf": 0.495,
+   "lastConf": 0.495,
+   "endDb": -7.6,
+   "trailMs": 350,
+   "leadMs": 320,
+   "snrDb": 41.9,
+   "nClip": 0,
+   "activeDb": -21.8
+  },
+  {
+   "id": "fc8070b4cb846105",
+   "voice": "f2",
+   "text": "부추",
+   "qa": [
+    "text"
+   ],
+   "inIndex": true,
+   "cer": 0.75,
+   "llr": -3.428,
+   "gop": 0.0,
+   "minConf": 0.0,
+   "lastConf": 0.0,
+   "endDb": -6.9,
+   "trailMs": 150,
+   "leadMs": 320,
+   "snrDb": 38.8,
+   "nClip": 0,
+   "activeDb": -23.3
+  },
+  {
+   "id": "6ed8c660d18ca60e",
+   "voice": "m2",
+   "text": "비 와요",
+   "qa": [
+    "text"
+   ],
+   "inIndex": true,
+   "cer": 0.75,
+   "llr": -4.245,
+   "gop": 49.2,
+   "minConf": 0.005,
+   "lastConf": 0.013,
+   "endDb": -15.5,
+   "trailMs": 170,
+   "leadMs": 150,
+   "snrDb": 46.1,
+   "nClip": 0,
+   "activeDb": -23.0
+  },
+  {
+   "id": "a7fd8c93ba56a855",
+   "voice": "m2",
+   "text": "비 와요?",
+   "qa": [
+    "text",
+    "end"
+   ],
+   "inIndex": true,
+   "cer": 0.75,
+   "llr": -2.829,
+   "gop": 27.4,
+   "minConf": 0.0,
+   "lastConf": 0.011,
+   "endDb": -5.0,
+   "trailMs": 120,
+   "leadMs": 110,
+   "snrDb": 49.3,
+   "nClip": 0,
+   "activeDb": -23.0
+  },
+  {
+   "id": "a1f95e75e09332b6",
+   "voice": "m2",
+   "text": "사물",
+   "qa": [
+    "text"
+   ],
+   "inIndex": true,
+   "cer": 0.4,
+   "llr": -2.698,
+   "gop": 45.1,
+   "minConf": 0.227,
+   "lastConf": 0.227,
+   "endDb": -19.5,
+   "trailMs": 160,
+   "leadMs": 160,
+   "snrDb": 47.8,
+   "nClip": 0,
+   "activeDb": -23.8
+  },
+  {
+   "id": "ead38de87f7f9599",
+   "voice": "f1",
+   "text": "시장",
+   "qa": [
+    "end"
+   ],
+   "inIndex": true,
+   "cer": 0.0,
+   "llr": 0.16,
+   "gop": 92.6,
+   "minConf": 0.819,
+   "lastConf": 0.998,
+   "endDb": 1.1,
+   "trailMs": 150,
+   "leadMs": 200,
+   "snrDb": 45.0,
+   "nClip": 0,
+   "activeDb": -23.5
+  },
+  {
+   "id": "6e03534b480fdd11",
+   "voice": "f2",
+   "text": "약",
+   "qa": [
+    "text"
+   ],
+   "inIndex": true,
+   "cer": 2.5,
+   "llr": -9.529,
+   "gop": 23.0,
+   "minConf": 0.23,
+   "lastConf": 0.23,
+   "endDb": -32.1,
+   "trailMs": 260,
+   "leadMs": 280,
+   "snrDb": 46.0,
+   "nClip": 0,
+   "activeDb": -20.8
+  },
+  {
+   "id": "de7bddda233923a1",
+   "voice": "m2",
+   "text": "약",
+   "qa": [
+    "text"
+   ],
+   "inIndex": true,
+   "cer": 1.0,
+   "llr": -4.033,
+   "gop": 3.3,
+   "minConf": 0.033,
+   "lastConf": 0.033,
+   "endDb": -13.0,
+   "trailMs": 150,
+   "leadMs": 160,
+   "snrDb": 49.8,
+   "nClip": 0,
+   "activeDb": -22.1
+  },
+  {
+   "id": "7fbcf9041875cc75",
+   "voice": "f1",
+   "text": "오늘 몇 월 며칠이에요?",
+   "qa": [
+    "text"
+   ],
+   "inIndex": true,
+   "cer": 0.235,
+   "llr": -1.746,
+   "gop": 74.7,
+   "minConf": 0.475,
+   "lastConf": 0.695,
+   "endDb": -3.4,
+   "trailMs": 140,
+   "leadMs": 150,
+   "snrDb": 48.9,
+   "nClip": 0,
+   "activeDb": -23.6
+  },
+  {
+   "id": "7afe2deccad651d3",
+   "voice": "f2",
+   "text": "오늘 몇 월 며칠이에요?",
+   "qa": [
+    "text"
+   ],
+   "inIndex": true,
+   "cer": 0.235,
+   "llr": -1.924,
+   "gop": 82.3,
+   "minConf": 0.497,
+   "lastConf": 0.995,
+   "endDb": -4.1,
+   "trailMs": 150,
+   "leadMs": 320,
+   "snrDb": 42.7,
+   "nClip": 0,
+   "activeDb": -23.7
+  },
+  {
+   "id": "0cf8f51f6e574813",
+   "voice": "m1",
+   "text": "오늘 몇 월 며칠이에요?",
+   "qa": [
+    "text"
+   ],
+   "inIndex": true,
+   "cer": 0.235,
+   "llr": -2.039,
+   "gop": 82.7,
+   "minConf": 0.484,
+   "lastConf": 0.998,
+   "endDb": -8.0,
+   "trailMs": 360,
+   "leadMs": 160,
+   "snrDb": 43.8,
+   "nClip": 0,
+   "activeDb": -23.4
+  },
+  {
+   "id": "59c8603f188b5d2d",
+   "voice": "m2",
+   "text": "오늘 몇 월 며칠이에요?",
+   "qa": [
+    "text"
+   ],
+   "inIndex": true,
+   "cer": 0.176,
+   "llr": -1.835,
+   "gop": 82.0,
+   "minConf": 0.5,
+   "lastConf": 0.969,
+   "endDb": -3.8,
+   "trailMs": 290,
+   "leadMs": 160,
+   "snrDb": 44.7,
+   "nClip": 0,
+   "activeDb": -23.2
+  },
+  {
+   "id": "b4ff96a32966367d",
+   "voice": "f1",
+   "text": "오빠",
+   "qa": [
+    "text"
+   ],
+   "inIndex": true,
+   "cer": 0.667,
+   "llr": -2.811,
+   "gop": 63.3,
+   "minConf": 0.49,
+   "lastConf": 0.49,
+   "endDb": -15.6,
+   "trailMs": 160,
+   "leadMs": 150,
+   "snrDb": 51.6,
+   "nClip": 0,
+   "activeDb": -21.1
+  },
+  {
+   "id": "4106630bd6dd9c79",
+   "voice": "m1",
+   "text": "우",
+   "qa": [
+    "text"
+   ],
+   "inIndex": true,
+   "cer": 2.0,
+   "llr": -5.456,
+   "gop": 0.2,
+   "minConf": 0.002,
+   "lastConf": 0.002,
+   "endDb": -27.7,
+   "trailMs": 150,
+   "leadMs": 210,
+   "snrDb": 46.9,
+   "nClip": 0,
+   "activeDb": -22.5
+  },
+  {
+   "id": "b2c997715f247c6f",
+   "voice": "m1",
+   "text": "우유",
+   "qa": [
+    "text"
+   ],
+   "inIndex": true,
+   "cer": 1.0,
+   "llr": -12.001,
+   "gop": 44.5,
+   "minConf": 0.0,
+   "lastConf": 0.89,
+   "endDb": -25.1,
+   "trailMs": 160,
+   "leadMs": 210,
+   "snrDb": 45.7,
+   "nClip": 0,
+   "activeDb": -22.7
+  },
+  {
+   "id": "1db7115a88a312a4",
+   "voice": "f2",
+   "text": "이 근처에 약국 있어요?",
+   "qa": [
+    "end"
+   ],
+   "inIndex": true,
+   "cer": 0.062,
+   "llr": -0.101,
+   "gop": 91.8,
+   "minConf": 0.66,
+   "lastConf": 0.995,
+   "endDb": 0.2,
+   "trailMs": 150,
+   "leadMs": 150,
+   "snrDb": 49.5,
+   "nClip": 0,
+   "activeDb": -23.9
+  },
+  {
+   "id": "482522c31d5267f2",
+   "voice": "f1",
+   "text": "죽",
+   "qa": [
+    "end"
+   ],
+   "inIndex": true,
+   "cer": 0.0,
+   "llr": 0.19,
+   "gop": 92.5,
+   "minConf": 0.925,
+   "lastConf": 0.925,
+   "endDb": 2.6,
+   "trailMs": 270,
+   "leadMs": 170,
+   "snrDb": 50.7,
+   "nClip": 0,
+   "activeDb": -21.4
+  },
+  {
+   "id": "30e540b08327256e",
+   "voice": "f2",
+   "text": "죽",
+   "qa": [
+    "end"
+   ],
+   "inIndex": true,
+   "cer": 0.667,
+   "llr": -1.383,
+   "gop": 34.7,
+   "minConf": 0.347,
+   "lastConf": 0.347,
+   "endDb": 1.5,
+   "trailMs": 400,
+   "leadMs": 210,
+   "snrDb": 44.2,
+   "nClip": 0,
+   "activeDb": -20.7
+  },
+  {
+   "id": "456a0bd039b28743",
+   "voice": "f2",
+   "text": "집에 가요",
+   "qa": [
+    "end"
+   ],
+   "inIndex": true,
+   "cer": 0.143,
+   "llr": -0.03,
+   "gop": 71.7,
+   "minConf": 0.004,
+   "lastConf": 0.004,
+   "endDb": -6.3,
+   "trailMs": 150,
+   "leadMs": 200,
+   "snrDb": 43.6,
+   "nClip": 0,
+   "activeDb": -23.9
+  },
+  {
+   "id": "c9800b7c9e220099",
+   "voice": "m2",
+   "text": "집에 가요?",
+   "qa": [
+    "end"
+   ],
+   "inIndex": true,
+   "cer": 0.143,
+   "llr": -0.254,
+   "gop": 76.5,
+   "minConf": 0.014,
+   "lastConf": 0.014,
+   "endDb": -6.1,
+   "trailMs": 170,
+   "leadMs": 150,
+   "snrDb": 47.3,
+   "nClip": 0,
+   "activeDb": -23.1
+  },
+  {
+   "id": "bf34e81543e122a8",
+   "voice": "f1",
+   "text": "축",
+   "qa": [
+    "end"
+   ],
+   "inIndex": true,
+   "cer": 0.667,
+   "llr": -1.614,
+   "gop": 34.1,
+   "minConf": 0.341,
+   "lastConf": 0.341,
+   "endDb": 0.1,
+   "trailMs": 250,
+   "leadMs": 150,
+   "snrDb": 47.5,
+   "nClip": 0,
+   "activeDb": -21.5
+  },
+  {
+   "id": "525710d47b2758f5",
+   "voice": "m2",
+   "text": "고양이가 소파 위에서 자요",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.056,
+   "llr": 0.071,
+   "gop": 92.0,
+   "minConf": 0.061,
+   "lastConf": 0.061,
+   "endDb": -14.2,
+   "trailMs": 170,
+   "leadMs": 160,
+   "snrDb": 45.4,
+   "nClip": 0,
+   "activeDb": -23.7
+  },
+  {
+   "id": "05e5265646d4289e",
+   "voice": "m3",
+   "text": "괜찮아요?",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.222,
+   "llr": -0.644,
+   "gop": 76.4,
+   "minConf": 0.033,
+   "lastConf": 0.033,
+   "endDb": -21.4,
+   "trailMs": 160,
+   "leadMs": 150,
+   "snrDb": 50.5,
+   "nClip": 0,
+   "activeDb": -23.3
+  },
+  {
+   "id": "27fe2733ac9dbf90",
+   "voice": "f1",
+   "text": "괜찮으세요?",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.273,
+   "llr": -1.701,
+   "gop": 71.3,
+   "minConf": 0.332,
+   "lastConf": 0.986,
+   "endDb": -2.7,
+   "trailMs": 150,
+   "leadMs": 150,
+   "snrDb": 54.1,
+   "nClip": 0,
+   "activeDb": -23.5
+  },
+  {
+   "id": "cc772ca7509dacea",
+   "voice": "m1",
+   "text": "괜찮으세요?",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.455,
+   "llr": -1.409,
+   "gop": 62.7,
+   "minConf": 0.09,
+   "lastConf": 0.753,
+   "endDb": -7.1,
+   "trailMs": 180,
+   "leadMs": 150,
+   "snrDb": 45.9,
+   "nClip": 0,
+   "activeDb": -23.3
+  },
+  {
+   "id": "286ad7b0dd12404b",
+   "voice": "f2",
+   "text": "귤",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.667,
+   "llr": -3.068,
+   "gop": 55.5,
+   "minConf": 0.555,
+   "lastConf": 0.555,
+   "endDb": -12.5,
+   "trailMs": 160,
+   "leadMs": 210,
+   "snrDb": 46.4,
+   "nClip": 0,
+   "activeDb": -23.6
+  },
+  {
+   "id": "5ff313b595f7518b",
+   "voice": "m1",
+   "text": "그래 도와줘",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.333,
+   "llr": -1.288,
+   "gop": 79.9,
+   "minConf": 0.277,
+   "lastConf": 0.503,
+   "endDb": -24.6,
+   "trailMs": 190,
+   "leadMs": 150,
+   "snrDb": 45.9,
+   "nClip": 0,
+   "activeDb": -23.2
+  },
+  {
+   "id": "f78192403acbb998",
+   "voice": "m3",
+   "text": "금붕어",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.286,
+   "llr": -2.638,
+   "gop": 61.5,
+   "minConf": 0.0,
+   "lastConf": 0.0,
+   "endDb": -18.4,
+   "trailMs": 170,
+   "leadMs": 140,
+   "snrDb": 53.7,
+   "nClip": 0,
+   "activeDb": -23.1
+  },
+  {
+   "id": "dae4f760ee9b3e5d",
+   "voice": "f1",
+   "text": "급식",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.167,
+   "llr": 0.003,
+   "gop": 63.0,
+   "minConf": 0.33,
+   "lastConf": 0.33,
+   "endDb": 2.3,
+   "trailMs": 150,
+   "leadMs": 190,
+   "snrDb": 49.4,
+   "nClip": 0,
+   "activeDb": -22.8
+  },
+  {
+   "id": "c1af1019fba9aa5a",
+   "voice": "m1",
+   "text": "깁스",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.4,
+   "llr": -0.391,
+   "gop": 49.7,
+   "minConf": 0.295,
+   "lastConf": 0.295,
+   "endDb": 0.9,
+   "trailMs": 150,
+   "leadMs": 180,
+   "snrDb": 51.6,
+   "nClip": 0,
+   "activeDb": -23.5
+  },
+  {
+   "id": "091143137a37f04a",
+   "voice": "f1",
+   "text": "꽃잎",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.4,
+   "llr": -2.851,
+   "gop": 54.6,
+   "minConf": 0.33,
+   "lastConf": 0.33,
+   "endDb": -3.2,
+   "trailMs": 150,
+   "leadMs": 160,
+   "snrDb": 50.0,
+   "nClip": 0,
+   "activeDb": -22.7
+  },
+  {
+   "id": "694d78c2eb441492",
+   "voice": "f2",
+   "text": "꽃잎",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.4,
+   "llr": -3.883,
+   "gop": 49.0,
+   "minConf": 0.331,
+   "lastConf": 0.331,
+   "endDb": -4.4,
+   "trailMs": 350,
+   "leadMs": 280,
+   "snrDb": 42.5,
+   "nClip": 0,
+   "activeDb": -22.3
+  },
+  {
+   "id": "dd4b8ba8f043612b",
+   "voice": "m1",
+   "text": "나뭇잎",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.286,
+   "llr": -2.989,
+   "gop": 66.2,
+   "minConf": 0.333,
+   "lastConf": 0.333,
+   "endDb": -2.5,
+   "trailMs": 260,
+   "leadMs": 190,
+   "snrDb": 44.4,
+   "nClip": 0,
+   "activeDb": -22.3
+  },
+  {
+   "id": "29c1579a335f64e5",
+   "voice": "f2",
+   "text": "낙엽",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.4,
+   "llr": -2.913,
+   "gop": 56.3,
+   "minConf": 0.362,
+   "lastConf": 0.362,
+   "endDb": -12.4,
+   "trailMs": 160,
+   "leadMs": 300,
+   "snrDb": 39.4,
+   "nClip": 0,
+   "activeDb": -22.9
+  },
+  {
+   "id": "e9dfd5505abbea8f",
+   "voice": "m1",
+   "text": "낙엽",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.8,
+   "llr": -3.655,
+   "gop": 65.7,
+   "minConf": 0.522,
+   "lastConf": 0.522,
+   "endDb": -6.6,
+   "trailMs": 170,
+   "leadMs": 210,
+   "snrDb": 45.6,
+   "nClip": 0,
+   "activeDb": -22.9
+  },
+  {
+   "id": "1de437ac01d14241",
+   "voice": "m2",
+   "text": "낙엽",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.4,
+   "llr": -3.402,
+   "gop": 60.7,
+   "minConf": 0.441,
+   "lastConf": 0.441,
+   "endDb": -24.1,
+   "trailMs": 170,
+   "leadMs": 160,
+   "snrDb": 48.5,
+   "nClip": 0,
+   "activeDb": -22.3
+  },
+  {
+   "id": "81bbb73077e4369b",
+   "voice": "f1",
+   "text": "네 여기요",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.167,
+   "llr": -0.567,
+   "gop": 70.0,
+   "minConf": 0.023,
+   "lastConf": 0.023,
+   "endDb": -4.3,
+   "trailMs": 150,
+   "leadMs": 150,
+   "snrDb": 54.0,
+   "nClip": 0,
+   "activeDb": -23.4
+  },
+  {
+   "id": "a27395d38ca36f1b",
+   "voice": "m1",
+   "text": "네 탓 이 지경이 됐잖아",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.15,
+   "llr": -1.384,
+   "gop": 77.5,
+   "minConf": 0.334,
+   "lastConf": 0.499,
+   "endDb": -12.6,
+   "trailMs": 150,
+   "leadMs": 190,
+   "snrDb": 46.5,
+   "nClip": 0,
+   "activeDb": -23.5
+  },
+  {
+   "id": "48f672cdf42a210f",
+   "voice": "m3",
+   "text": "눈",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.667,
+   "llr": -3.104,
+   "gop": 18.9,
+   "minConf": 0.189,
+   "lastConf": 0.189,
+   "endDb": -10.8,
+   "trailMs": 170,
+   "leadMs": 160,
+   "snrDb": 50.9,
+   "nClip": 0,
+   "activeDb": -22.2
+  },
+  {
+   "id": "13b77aa5d97f0d15",
+   "voice": "m2",
+   "text": "눈썹",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.833,
+   "llr": -0.658,
+   "gop": 24.5,
+   "minConf": 0.008,
+   "lastConf": 0.008,
+   "endDb": 2.0,
+   "trailMs": 150,
+   "leadMs": 150,
+   "snrDb": 57.8,
+   "nClip": 0,
+   "activeDb": -23.0
+  },
+  {
+   "id": "af8cfc3a703f841c",
+   "voice": "m1",
+   "text": "다람쥐",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.143,
+   "llr": -3.084,
+   "gop": 64.2,
+   "minConf": 0.247,
+   "lastConf": 0.247,
+   "endDb": -21.7,
+   "trailMs": 180,
+   "leadMs": 170,
+   "snrDb": 51.4,
+   "nClip": 0,
+   "activeDb": -23.4
+  },
+  {
+   "id": "42a59cd8166848b5",
+   "voice": "f1",
+   "text": "담요",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.75,
+   "llr": -2.587,
+   "gop": 57.6,
+   "minConf": 0.297,
+   "lastConf": 0.297,
+   "endDb": -10.5,
+   "trailMs": 150,
+   "leadMs": 150,
+   "snrDb": 51.4,
+   "nClip": 0,
+   "activeDb": -23.2
+  },
+  {
+   "id": "377b6819da322fc7",
+   "voice": "f2",
+   "text": "담요",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.75,
+   "llr": -3.316,
+   "gop": 61.4,
+   "minConf": 0.229,
+   "lastConf": 0.229,
+   "endDb": -13.3,
+   "trailMs": 150,
+   "leadMs": 310,
+   "snrDb": 44.2,
+   "nClip": 0,
+   "activeDb": -23.4
+  },
+  {
+   "id": "7eb3b30a4aac924e",
+   "voice": "m1",
+   "text": "담요",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.75,
+   "llr": -2.726,
+   "gop": 52.0,
+   "minConf": 0.04,
+   "lastConf": 0.04,
+   "endDb": -18.9,
+   "trailMs": 160,
+   "leadMs": 200,
+   "snrDb": 42.4,
+   "nClip": 0,
+   "activeDb": -23.2
+  },
+  {
+   "id": "e14b59a31d2be399",
+   "voice": "m2",
+   "text": "담요",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.5,
+   "llr": -3.47,
+   "gop": 66.0,
+   "minConf": 0.366,
+   "lastConf": 0.366,
+   "endDb": -16.3,
+   "trailMs": 160,
+   "leadMs": 150,
+   "snrDb": 47.8,
+   "nClip": 0,
+   "activeDb": -23.2
+  },
+  {
+   "id": "d25e73193b4fdb26",
+   "voice": "m3",
+   "text": "담요",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.5,
+   "llr": -3.49,
+   "gop": 54.8,
+   "minConf": 0.348,
+   "lastConf": 0.348,
+   "endDb": -13.7,
+   "trailMs": 170,
+   "leadMs": 160,
+   "snrDb": 47.3,
+   "nClip": 0,
+   "activeDb": -22.9
+  },
+  {
+   "id": "e8b6a19a1396820f",
+   "voice": "f1",
+   "text": "답",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.667,
+   "llr": -0.189,
+   "gop": 24.2,
+   "minConf": 0.242,
+   "lastConf": 0.242,
+   "endDb": 1.8,
+   "trailMs": 260,
+   "leadMs": 180,
+   "snrDb": 49.1,
+   "nClip": 0,
+   "activeDb": -20.5
+  },
+  {
+   "id": "54c467ef0e2f6cbb",
+   "voice": "f1",
+   "text": "또 오세요",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.333,
+   "llr": -1.354,
+   "gop": 66.2,
+   "minConf": 0.001,
+   "lastConf": 0.006,
+   "endDb": -8.7,
+   "trailMs": 150,
+   "leadMs": 160,
+   "snrDb": 50.3,
+   "nClip": 0,
+   "activeDb": -23.3
+  },
+  {
+   "id": "942884b108a79728",
+   "voice": "f2",
+   "text": "라",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 1.0,
+   "llr": -4.555,
+   "gop": 96.5,
+   "minConf": 0.965,
+   "lastConf": 0.965,
+   "endDb": -13.3,
+   "trailMs": 150,
+   "leadMs": 190,
+   "snrDb": 48.2,
+   "nClip": 0,
+   "activeDb": -22.5
+  },
+  {
+   "id": "e2c016f60f34bee3",
+   "voice": "f1",
+   "text": "마음이 편해야 잠이 잘 와",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.158,
+   "llr": -1.522,
+   "gop": 80.4,
+   "minConf": 0.168,
+   "lastConf": 0.955,
+   "endDb": -13.9,
+   "trailMs": 160,
+   "leadMs": 170,
+   "snrDb": 47.0,
+   "nClip": 0,
+   "activeDb": -23.7
+  },
+  {
+   "id": "5452b10ef805f43b",
+   "voice": "m1",
+   "text": "마음이 편해야 잠이 잘 와",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.211,
+   "llr": -1.518,
+   "gop": 82.6,
+   "minConf": 0.545,
+   "lastConf": 0.901,
+   "endDb": -23.4,
+   "trailMs": 150,
+   "leadMs": 150,
+   "snrDb": 47.2,
+   "nClip": 0,
+   "activeDb": -23.8
+  },
+  {
+   "id": "845df3737ee0adad",
+   "voice": "m3",
+   "text": "무",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 1.0,
+   "llr": -3.22,
+   "gop": 1.3,
+   "minConf": 0.013,
+   "lastConf": 0.013,
+   "endDb": -23.8,
+   "trailMs": 160,
+   "leadMs": 150,
+   "snrDb": 53.8,
+   "nClip": 0,
+   "activeDb": -22.1
+  },
+  {
+   "id": "0b1b5468a14dcecf",
+   "voice": "m3",
+   "text": "문이 잠겨 있어요",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.0,
+   "llr": 0.091,
+   "gop": 97.7,
+   "minConf": 0.953,
+   "lastConf": 0.979,
+   "endDb": 0.3,
+   "trailMs": 150,
+   "leadMs": 160,
+   "snrDb": 55.6,
+   "nClip": 0,
+   "activeDb": -23.6
+  },
+  {
+   "id": "f940c9ad7d88d612",
+   "voice": "m3",
+   "text": "반찬은 식탁 위에 있으니까 데워 먹어",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.1,
+   "llr": -1.445,
+   "gop": 80.3,
+   "minConf": 0.0,
+   "lastConf": 0.541,
+   "endDb": -18.5,
+   "trailMs": 160,
+   "leadMs": 150,
+   "snrDb": 48.0,
+   "nClip": 0,
+   "activeDb": -23.7
+  },
+  {
+   "id": "fc8cdc98c1c72557",
+   "voice": "m2",
+   "text": "반찬이 조금 짜요",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.133,
+   "llr": 0.021,
+   "gop": 79.2,
+   "minConf": 0.039,
+   "lastConf": 0.039,
+   "endDb": -14.9,
+   "trailMs": 170,
+   "leadMs": 160,
+   "snrDb": 46.9,
+   "nClip": 0,
+   "activeDb": -23.5
+  },
+  {
+   "id": "84f914e9ffb30366",
+   "voice": "f1",
+   "text": "밥 먹게 수저 좀 놓아 줘",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.2,
+   "llr": -1.345,
+   "gop": 74.7,
+   "minConf": 0.5,
+   "lastConf": 0.5,
+   "endDb": -11.9,
+   "trailMs": 150,
+   "leadMs": 200,
+   "snrDb": 47.2,
+   "nClip": 0,
+   "activeDb": -23.5
+  },
+  {
+   "id": "9b2ca3c259feb90a",
+   "voice": "f1",
+   "text": "밥솥",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.167,
+   "llr": -0.202,
+   "gop": 53.2,
+   "minConf": 0.192,
+   "lastConf": 0.192,
+   "endDb": 1.5,
+   "trailMs": 160,
+   "leadMs": 150,
+   "snrDb": 50.4,
+   "nClip": 0,
+   "activeDb": -23.0
+  },
+  {
+   "id": "d25e6fbd93e4707f",
+   "voice": "f2",
+   "text": "배꼽",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.8,
+   "llr": -2.864,
+   "gop": 48.8,
+   "minConf": 0.48,
+   "lastConf": 0.48,
+   "endDb": -13.8,
+   "trailMs": 230,
+   "leadMs": 160,
+   "snrDb": 41.4,
+   "nClip": 0,
+   "activeDb": -21.7
+  },
+  {
+   "id": "287f1a2dc2d19589",
+   "voice": "f2",
+   "text": "버",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 1.0,
+   "llr": -3.108,
+   "gop": 10.5,
+   "minConf": 0.105,
+   "lastConf": 0.105,
+   "endDb": -9.7,
+   "trailMs": 150,
+   "leadMs": 160,
+   "snrDb": 49.1,
+   "nClip": 0,
+   "activeDb": -23.0
+  },
+  {
+   "id": "111dfa50eab4190d",
+   "voice": "f1",
+   "text": "번호표 뽑으셨어요?",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.188,
+   "llr": -0.078,
+   "gop": 73.9,
+   "minConf": 0.065,
+   "lastConf": 0.947,
+   "endDb": 0.4,
+   "trailMs": 150,
+   "leadMs": 150,
+   "snrDb": 50.1,
+   "nClip": 0,
+   "activeDb": -23.4
+  },
+  {
+   "id": "093d5335759eff29",
+   "voice": "m1",
+   "text": "베개",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.25,
+   "llr": -2.534,
+   "gop": 39.4,
+   "minConf": 0.359,
+   "lastConf": 0.429,
+   "endDb": -23.1,
+   "trailMs": 170,
+   "leadMs": 210,
+   "snrDb": 47.2,
+   "nClip": 0,
+   "activeDb": -23.1
+  },
+  {
+   "id": "a36ba2cc1492dc6b",
+   "voice": "m2",
+   "text": "베개",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.75,
+   "llr": -2.803,
+   "gop": 35.4,
+   "minConf": 0.225,
+   "lastConf": 0.482,
+   "endDb": -15.7,
+   "trailMs": 170,
+   "leadMs": 150,
+   "snrDb": 51.4,
+   "nClip": 0,
+   "activeDb": -22.9
+  },
+  {
+   "id": "63af66c1c6ef21b2",
+   "voice": "m2",
+   "text": "보",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 2.5,
+   "llr": -3.483,
+   "gop": 41.1,
+   "minConf": 0.411,
+   "lastConf": 0.411,
+   "endDb": -26.5,
+   "trailMs": 180,
+   "leadMs": 150,
+   "snrDb": 49.9,
+   "nClip": 0,
+   "activeDb": -22.2
+  },
+  {
+   "id": "1e6a2f72e5a082a0",
+   "voice": "m3",
+   "text": "부",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 1.5,
+   "llr": -3.16,
+   "gop": 84.2,
+   "minConf": 0.842,
+   "lastConf": 0.842,
+   "endDb": -11.0,
+   "trailMs": 160,
+   "leadMs": 160,
+   "snrDb": 48.1,
+   "nClip": 0,
+   "activeDb": -22.6
+  },
+  {
+   "id": "3cde8b970f897a70",
+   "voice": "m1",
+   "text": "부수",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.5,
+   "llr": -4.065,
+   "gop": 37.1,
+   "minConf": 0.352,
+   "lastConf": 0.352,
+   "endDb": -17.7,
+   "trailMs": 170,
+   "leadMs": 230,
+   "snrDb": 43.0,
+   "nClip": 0,
+   "activeDb": -23.3
+  },
+  {
+   "id": "7b7d4e2ac2fa1864",
+   "voice": "m2",
+   "text": "부엌",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.75,
+   "llr": -2.749,
+   "gop": 34.2,
+   "minConf": 0.147,
+   "lastConf": 0.147,
+   "endDb": -29.4,
+   "trailMs": 170,
+   "leadMs": 160,
+   "snrDb": 50.6,
+   "nClip": 0,
+   "activeDb": -22.6
+  },
+  {
+   "id": "0ce3457033541cf7",
+   "voice": "m3",
+   "text": "부엌",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.5,
+   "llr": -4.575,
+   "gop": 6.3,
+   "minConf": 0.05,
+   "lastConf": 0.075,
+   "endDb": -14.4,
+   "trailMs": 240,
+   "leadMs": 150,
+   "snrDb": 45.9,
+   "nClip": 0,
+   "activeDb": -21.8
+  },
+  {
+   "id": "7dc1a75382853afa",
+   "voice": "m1",
+   "text": "불이 꺼져서 앞이 안 보여",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.056,
+   "llr": -0.704,
+   "gop": 88.9,
+   "minConf": 0.0,
+   "lastConf": 0.0,
+   "endDb": -23.3,
+   "trailMs": 150,
+   "leadMs": 160,
+   "snrDb": 53.1,
+   "nClip": 0,
+   "activeDb": -23.5
+  },
+  {
+   "id": "fc7a0785c6d12688",
+   "voice": "m3",
+   "text": "붓",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 1.0,
+   "llr": -4.026,
+   "gop": 36.5,
+   "minConf": 0.365,
+   "lastConf": 0.365,
+   "endDb": -19.7,
+   "trailMs": 160,
+   "leadMs": 150,
+   "snrDb": 50.4,
+   "nClip": 0,
+   "activeDb": -22.3
+  },
+  {
+   "id": "03d84d87b984c0ac",
+   "voice": "m3",
+   "text": "브",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 3.0,
+   "llr": -5.15,
+   "gop": 46.9,
+   "minConf": 0.469,
+   "lastConf": 0.469,
+   "endDb": -21.2,
+   "trailMs": 190,
+   "leadMs": 150,
+   "snrDb": 48.9,
+   "nClip": 0,
+   "activeDb": -22.2
+  },
+  {
+   "id": "b86873bdc7189994",
+   "voice": "f1",
+   "text": "빗",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.667,
+   "llr": -1.216,
+   "gop": 34.3,
+   "minConf": 0.343,
+   "lastConf": 0.343,
+   "endDb": 1.2,
+   "trailMs": 180,
+   "leadMs": 150,
+   "snrDb": 47.2,
+   "nClip": 0,
+   "activeDb": -21.9
+  },
+  {
+   "id": "c7a7b917ba9de124",
+   "voice": "m3",
+   "text": "뺨",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 1.667,
+   "llr": -3.973,
+   "gop": 29.4,
+   "minConf": 0.294,
+   "lastConf": 0.294,
+   "endDb": -20.1,
+   "trailMs": 200,
+   "leadMs": 160,
+   "snrDb": 47.3,
+   "nClip": 0,
+   "activeDb": -21.6
+  },
+  {
+   "id": "7a146f8906600f29",
+   "voice": "m1",
+   "text": "삼촌",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.167,
+   "llr": -2.683,
+   "gop": 64.3,
+   "minConf": 0.461,
+   "lastConf": 0.461,
+   "endDb": -16.7,
+   "trailMs": 190,
+   "leadMs": 230,
+   "snrDb": 41.8,
+   "nClip": 0,
+   "activeDb": -23.6
+  },
+  {
+   "id": "3c06143acd7e9a21",
+   "voice": "f1",
+   "text": "삼촌 댁에서 하룻밤 잤어요",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.04,
+   "llr": 0.048,
+   "gop": 84.4,
+   "minConf": 0.467,
+   "lastConf": 0.997,
+   "endDb": 0.3,
+   "trailMs": 150,
+   "leadMs": 160,
+   "snrDb": 51.8,
+   "nClip": 0,
+   "activeDb": -23.7
+  },
+  {
+   "id": "b9c90715f09a05a9",
+   "voice": "f1",
+   "text": "삽",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.333,
+   "llr": -0.717,
+   "gop": 23.1,
+   "minConf": 0.231,
+   "lastConf": 0.231,
+   "endDb": 1.3,
+   "trailMs": 160,
+   "leadMs": 160,
+   "snrDb": 48.3,
+   "nClip": 0,
+   "activeDb": -23.5
+  },
+  {
+   "id": "9ca8f9d5179f212f",
+   "voice": "f2",
+   "text": "서점",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.4,
+   "llr": -3.342,
+   "gop": 53.3,
+   "minConf": 0.5,
+   "lastConf": 0.555,
+   "endDb": -6.7,
+   "trailMs": 150,
+   "leadMs": 290,
+   "snrDb": 41.3,
+   "nClip": 0,
+   "activeDb": -24.6
+  },
+  {
+   "id": "c8cb256ddf4a2555",
+   "voice": "m1",
+   "text": "셔츠",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.75,
+   "llr": -2.608,
+   "gop": 42.9,
+   "minConf": 0.299,
+   "lastConf": 0.299,
+   "endDb": -19.9,
+   "trailMs": 170,
+   "leadMs": 270,
+   "snrDb": 42.1,
+   "nClip": 0,
+   "activeDb": -23.6
+  },
+  {
+   "id": "2671ea2bff593ece",
+   "voice": "f1",
+   "text": "손 씻고 와서 밥 먹자",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.263,
+   "llr": -1.469,
+   "gop": 73.9,
+   "minConf": 0.007,
+   "lastConf": 0.899,
+   "endDb": -11.9,
+   "trailMs": 150,
+   "leadMs": 160,
+   "snrDb": 51.9,
+   "nClip": 0,
+   "activeDb": -23.2
+  },
+  {
+   "id": "5d3b2f3334ebe825",
+   "voice": "f2",
+   "text": "손 씻고 와서 밥 먹자",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.316,
+   "llr": -1.668,
+   "gop": 61.7,
+   "minConf": 0.002,
+   "lastConf": 0.499,
+   "endDb": -6.1,
+   "trailMs": 150,
+   "leadMs": 180,
+   "snrDb": 48.5,
+   "nClip": 0,
+   "activeDb": -23.6
+  },
+  {
+   "id": "04faf5314c45c67f",
+   "voice": "m1",
+   "text": "손 씻고 와서 밥 먹자",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.316,
+   "llr": -1.432,
+   "gop": 69.2,
+   "minConf": 0.0,
+   "lastConf": 0.996,
+   "endDb": -21.8,
+   "trailMs": 190,
+   "leadMs": 170,
+   "snrDb": 43.5,
+   "nClip": 0,
+   "activeDb": -23.3
+  },
+  {
+   "id": "3227a50368f4168d",
+   "voice": "f1",
+   "text": "수업",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.5,
+   "llr": -0.05,
+   "gop": 32.9,
+   "minConf": 0.204,
+   "lastConf": 0.204,
+   "endDb": 3.1,
+   "trailMs": 150,
+   "leadMs": 220,
+   "snrDb": 43.9,
+   "nClip": 0,
+   "activeDb": -23.6
+  },
+  {
+   "id": "a6c2231defdee673",
+   "voice": "m1",
+   "text": "수저",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.25,
+   "llr": -3.424,
+   "gop": 74.3,
+   "minConf": 0.5,
+   "lastConf": 0.5,
+   "endDb": -17.3,
+   "trailMs": 290,
+   "leadMs": 190,
+   "snrDb": 43.3,
+   "nClip": 0,
+   "activeDb": -22.8
+  },
+  {
+   "id": "ac06d888924b1c5f",
+   "voice": "m2",
+   "text": "수저",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.25,
+   "llr": -2.508,
+   "gop": 70.4,
+   "minConf": 0.457,
+   "lastConf": 0.457,
+   "endDb": -13.4,
+   "trailMs": 170,
+   "leadMs": 160,
+   "snrDb": 46.3,
+   "nClip": 0,
+   "activeDb": -23.3
+  },
+  {
+   "id": "8b0c3f8dee84fb83",
+   "voice": "f1",
+   "text": "숲",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.333,
+   "llr": -0.348,
+   "gop": 20.5,
+   "minConf": 0.205,
+   "lastConf": 0.205,
+   "endDb": 2.3,
+   "trailMs": 270,
+   "leadMs": 150,
+   "snrDb": 52.1,
+   "nClip": 0,
+   "activeDb": -22.1
+  },
+  {
+   "id": "7588e067ed7f5a9d",
+   "voice": "f1",
+   "text": "식상",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.0,
+   "llr": 0.109,
+   "gop": 86.8,
+   "minConf": 0.742,
+   "lastConf": 0.742,
+   "endDb": 0.6,
+   "trailMs": 150,
+   "leadMs": 180,
+   "snrDb": 48.8,
+   "nClip": 0,
+   "activeDb": -23.7
+  },
+  {
+   "id": "7113b4c39caa0396",
+   "voice": "f1",
+   "text": "쌀을 씻어서 밥솥에 넣었어",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.217,
+   "llr": -0.235,
+   "gop": 65.0,
+   "minConf": 0.049,
+   "lastConf": 0.25,
+   "endDb": 0.5,
+   "trailMs": 150,
+   "leadMs": 160,
+   "snrDb": 50.1,
+   "nClip": 0,
+   "activeDb": -24.0
+  },
+  {
+   "id": "111ff2b5486f8673",
+   "voice": "f1",
+   "text": "아직 못 했어",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.182,
+   "llr": 0.157,
+   "gop": 90.2,
+   "minConf": 0.744,
+   "lastConf": 0.932,
+   "endDb": 1.8,
+   "trailMs": 150,
+   "leadMs": 200,
+   "snrDb": 46.9,
+   "nClip": 0,
+   "activeDb": -23.1
+  },
+  {
+   "id": "372c935f793f23b6",
+   "voice": "f1",
+   "text": "애",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.0,
+   "llr": -4.537,
+   "gop": 0.5,
+   "minConf": 0.005,
+   "lastConf": 0.005,
+   "endDb": -7.9,
+   "trailMs": 150,
+   "leadMs": 190,
+   "snrDb": 51.2,
+   "nClip": 0,
+   "activeDb": -22.6
+  },
+  {
+   "id": "08ce24967fdf9564",
+   "voice": "m1",
+   "text": "애",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.0,
+   "llr": -3.151,
+   "gop": 1.9,
+   "minConf": 0.019,
+   "lastConf": 0.019,
+   "endDb": -23.0,
+   "trailMs": 370,
+   "leadMs": 230,
+   "snrDb": 44.6,
+   "nClip": 0,
+   "activeDb": -21.7
+  },
+  {
+   "id": "084803669dbbd856",
+   "voice": "m2",
+   "text": "양파",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.75,
+   "llr": -0.128,
+   "gop": 59.5,
+   "minConf": 0.27,
+   "lastConf": 0.27,
+   "endDb": 2.2,
+   "trailMs": 150,
+   "leadMs": 160,
+   "snrDb": 53.3,
+   "nClip": 0,
+   "activeDb": -22.5
+  },
+  {
+   "id": "9dc4da3649a898fd",
+   "voice": "m2",
+   "text": "어부",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.333,
+   "llr": -3.256,
+   "gop": 59.5,
+   "minConf": 0.0,
+   "lastConf": 0.893,
+   "endDb": -13.1,
+   "trailMs": 160,
+   "leadMs": 150,
+   "snrDb": 50.5,
+   "nClip": 0,
+   "activeDb": -22.4
+  },
+  {
+   "id": "94b4e79bff248431",
+   "voice": "m2",
+   "text": "여우",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.5,
+   "llr": -2.695,
+   "gop": 48.2,
+   "minConf": 0.019,
+   "lastConf": 0.019,
+   "endDb": -18.7,
+   "trailMs": 150,
+   "leadMs": 160,
+   "snrDb": 52.9,
+   "nClip": 0,
+   "activeDb": -22.9
+  },
+  {
+   "id": "07944dfc988c9353",
+   "voice": "m3",
+   "text": "오늘 몇 월 며칠이에요?",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.235,
+   "llr": -1.535,
+   "gop": 74.6,
+   "minConf": 0.49,
+   "lastConf": 0.9,
+   "endDb": -4.4,
+   "trailMs": 170,
+   "leadMs": 150,
+   "snrDb": 48.0,
+   "nClip": 0,
+   "activeDb": -23.5
+  },
+  {
+   "id": "008f15cb19da3197",
+   "voice": "f2",
+   "text": "외투",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 2.0,
+   "llr": -2.083,
+   "gop": 95.5,
+   "minConf": 0.952,
+   "lastConf": 0.952,
+   "endDb": -10.7,
+   "trailMs": 150,
+   "leadMs": 310,
+   "snrDb": 40.8,
+   "nClip": 0,
+   "activeDb": -22.4
+  },
+  {
+   "id": "463a413f8c68f3cd",
+   "voice": "m1",
+   "text": "응 여기 있어",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.75,
+   "llr": -2.018,
+   "gop": 60.1,
+   "minConf": 0.373,
+   "lastConf": 0.373,
+   "endDb": -13.4,
+   "trailMs": 150,
+   "leadMs": 200,
+   "snrDb": 46.6,
+   "nClip": 0,
+   "activeDb": -23.1
+  },
+  {
+   "id": "6b536c374326b818",
+   "voice": "m3",
+   "text": "이 근처에 약국 있어요?",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.062,
+   "llr": -0.308,
+   "gop": 84.8,
+   "minConf": 0.549,
+   "lastConf": 0.986,
+   "endDb": 2.5,
+   "trailMs": 140,
+   "leadMs": 150,
+   "snrDb": 54.1,
+   "nClip": 0,
+   "activeDb": -23.5
+  },
+  {
+   "id": "f4298709f18e2a0a",
+   "voice": "m1",
+   "text": "이 옷 입어 봐도 돼요?",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.231,
+   "llr": -1.342,
+   "gop": 70.8,
+   "minConf": 0.483,
+   "lastConf": 0.998,
+   "endDb": -9.4,
+   "trailMs": 290,
+   "leadMs": 180,
+   "snrDb": 43.6,
+   "nClip": 0,
+   "activeDb": -23.1
+  },
+  {
+   "id": "341938a2b8c81e31",
+   "voice": "m3",
+   "text": "이 옷 입어 봐도 돼요?",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.231,
+   "llr": -1.565,
+   "gop": 76.4,
+   "minConf": 0.313,
+   "lastConf": 0.94,
+   "endDb": -11.4,
+   "trailMs": 170,
+   "leadMs": 150,
+   "snrDb": 49.4,
+   "nClip": 0,
+   "activeDb": -23.4
+  },
+  {
+   "id": "b75ef2a2b288e54d",
+   "voice": "f2",
+   "text": "이 자리 비어 있어요?",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.0,
+   "llr": 0.173,
+   "gop": 90.7,
+   "minConf": 0.542,
+   "lastConf": 1.0,
+   "endDb": 0.6,
+   "trailMs": 150,
+   "leadMs": 180,
+   "snrDb": 47.2,
+   "nClip": 0,
+   "activeDb": -24.5
+  },
+  {
+   "id": "676fcbac11e2ad5b",
+   "voice": "f1",
+   "text": "이거 새로 샀어요?",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.083,
+   "llr": -0.008,
+   "gop": 95.1,
+   "minConf": 0.759,
+   "lastConf": 0.995,
+   "endDb": 0.8,
+   "trailMs": 150,
+   "leadMs": 150,
+   "snrDb": 52.7,
+   "nClip": 0,
+   "activeDb": -23.6
+  },
+  {
+   "id": "510ecc9aa4b16c83",
+   "voice": "f1",
+   "text": "정말 재미있어요",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.0,
+   "llr": 0.122,
+   "gop": 96.6,
+   "minConf": 0.897,
+   "lastConf": 0.995,
+   "endDb": 3.1,
+   "trailMs": 140,
+   "leadMs": 160,
+   "snrDb": 52.0,
+   "nClip": 0,
+   "activeDb": -24.0
+  },
+  {
+   "id": "3f0d36d934828a18",
+   "voice": "m1",
+   "text": "정말 재미있어요",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.0,
+   "llr": 0.123,
+   "gop": 97.0,
+   "minConf": 0.903,
+   "lastConf": 1.0,
+   "endDb": 2.5,
+   "trailMs": 150,
+   "leadMs": 280,
+   "snrDb": 41.3,
+   "nClip": 0,
+   "activeDb": -23.7
+  },
+  {
+   "id": "72ab13941452d1da",
+   "voice": "f1",
+   "text": "좋아요 그래요",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.222,
+   "llr": -0.322,
+   "gop": 76.4,
+   "minConf": 0.195,
+   "lastConf": 0.296,
+   "endDb": 3.2,
+   "trailMs": 150,
+   "leadMs": 150,
+   "snrDb": 50.5,
+   "nClip": 0,
+   "activeDb": -23.6
+  },
+  {
+   "id": "c9d450c8d2bff6b2",
+   "voice": "m1",
+   "text": "좋아요 그래요",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.222,
+   "llr": -0.138,
+   "gop": 87.5,
+   "minConf": 0.2,
+   "lastConf": 0.2,
+   "endDb": 2.4,
+   "trailMs": 150,
+   "leadMs": 150,
+   "snrDb": 50.7,
+   "nClip": 0,
+   "activeDb": -23.6
+  },
+  {
+   "id": "bb85d3cf685b1b73",
+   "voice": "f1",
+   "text": "천천히 먹어",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.333,
+   "llr": -1.271,
+   "gop": 66.7,
+   "minConf": 0.5,
+   "lastConf": 0.5,
+   "endDb": -8.3,
+   "trailMs": 150,
+   "leadMs": 150,
+   "snrDb": 53.9,
+   "nClip": 0,
+   "activeDb": -23.4
+  },
+  {
+   "id": "7ef755beb581701e",
+   "voice": "f1",
+   "text": "초록색",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.125,
+   "llr": -0.409,
+   "gop": 62.0,
+   "minConf": 0.258,
+   "lastConf": 0.258,
+   "endDb": 0.7,
+   "trailMs": 180,
+   "leadMs": 150,
+   "snrDb": 43.7,
+   "nClip": 0,
+   "activeDb": -23.1
+  },
+  {
+   "id": "b8505221d327e074",
+   "voice": "m3",
+   "text": "친구가 선물을 줬어요",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.05,
+   "llr": -0.103,
+   "gop": 88.5,
+   "minConf": 0.01,
+   "lastConf": 0.01,
+   "endDb": -4.9,
+   "trailMs": 150,
+   "leadMs": 150,
+   "snrDb": 51.6,
+   "nClip": 0,
+   "activeDb": -23.8
+  },
+  {
+   "id": "a0e819080e3e622c",
+   "voice": "f2",
+   "text": "칫솔",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.5,
+   "llr": -2.555,
+   "gop": 62.4,
+   "minConf": 0.486,
+   "lastConf": 0.486,
+   "endDb": -6.5,
+   "trailMs": 150,
+   "leadMs": 320,
+   "snrDb": 39.0,
+   "nClip": 0,
+   "activeDb": -27.9
+  },
+  {
+   "id": "37803c8be428204d",
+   "voice": "m1",
+   "text": "컵에 커피 리필해 줄게",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.15,
+   "llr": -1.366,
+   "gop": 78.8,
+   "minConf": 0.0,
+   "lastConf": 0.513,
+   "endDb": -19.1,
+   "trailMs": 150,
+   "leadMs": 180,
+   "snrDb": 47.6,
+   "nClip": 0,
+   "activeDb": -23.2
+  },
+  {
+   "id": "9701ea521b5ed85b",
+   "voice": "f1",
+   "text": "탓",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.333,
+   "llr": 0.219,
+   "gop": 31.0,
+   "minConf": 0.31,
+   "lastConf": 0.31,
+   "endDb": 0.8,
+   "trailMs": 150,
+   "leadMs": 150,
+   "snrDb": 53.4,
+   "nClip": 0,
+   "activeDb": -22.6
+  },
+  {
+   "id": "1c0af787f38b7a03",
+   "voice": "f1",
+   "text": "톳",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.667,
+   "llr": -1.043,
+   "gop": 21.4,
+   "minConf": 0.214,
+   "lastConf": 0.214,
+   "endDb": 0.5,
+   "trailMs": 160,
+   "leadMs": 150,
+   "snrDb": 53.3,
+   "nClip": 0,
+   "activeDb": -21.8
+  },
+  {
+   "id": "a0e195ef98441bf5",
+   "voice": "m2",
+   "text": "퇴근 시간이라 차가 꽉 막혀요",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.12,
+   "llr": -0.083,
+   "gop": 77.8,
+   "minConf": 0.104,
+   "lastConf": 0.104,
+   "endDb": -14.6,
+   "trailMs": 160,
+   "leadMs": 150,
+   "snrDb": 45.7,
+   "nClip": 0,
+   "activeDb": -23.6
+  },
+  {
+   "id": "76434e3a4273a234",
+   "voice": "f1",
+   "text": "파란색",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.125,
+   "llr": -0.288,
+   "gop": 68.3,
+   "minConf": 0.224,
+   "lastConf": 0.224,
+   "endDb": 0.4,
+   "trailMs": 180,
+   "leadMs": 160,
+   "snrDb": 44.1,
+   "nClip": 0,
+   "activeDb": -23.2
+  },
+  {
+   "id": "2dd3c3ccb2588cb3",
+   "voice": "m3",
+   "text": "편지를 우체국에서 보냈어요",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.0,
+   "llr": 0.12,
+   "gop": 97.1,
+   "minConf": 0.75,
+   "lastConf": 0.994,
+   "endDb": 0.7,
+   "trailMs": 150,
+   "leadMs": 150,
+   "snrDb": 49.8,
+   "nClip": 0,
+   "activeDb": -23.9
+  },
+  {
+   "id": "739be0124d97388f",
+   "voice": "m1",
+   "text": "푹 쉬세요",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.5,
+   "llr": -3.387,
+   "gop": 52.0,
+   "minConf": 0.001,
+   "lastConf": 0.001,
+   "endDb": -18.4,
+   "trailMs": 150,
+   "leadMs": 190,
+   "snrDb": 46.1,
+   "nClip": 0,
+   "activeDb": -23.7
+  },
+  {
+   "id": "c1bdc57348eb9cad",
+   "voice": "m1",
+   "text": "학교 가요?",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.125,
+   "llr": -0.26,
+   "gop": 83.5,
+   "minConf": 0.039,
+   "lastConf": 0.039,
+   "endDb": -14.5,
+   "trailMs": 160,
+   "leadMs": 160,
+   "snrDb": 48.4,
+   "nClip": 0,
+   "activeDb": -22.8
+  },
+  {
+   "id": "c15e63f73cf27d0d",
+   "voice": "f2",
+   "text": "혀",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 1.0,
+   "llr": -3.64,
+   "gop": 2.4,
+   "minConf": 0.024,
+   "lastConf": 0.024,
+   "endDb": -4.2,
+   "trailMs": 160,
+   "leadMs": 260,
+   "snrDb": 41.0,
+   "nClip": 0,
+   "activeDb": -23.4
+  },
+  {
+   "id": "825712a6e6f912e0",
+   "voice": "m3",
+   "text": "혀",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.5,
+   "llr": -3.284,
+   "gop": 32.9,
+   "minConf": 0.329,
+   "lastConf": 0.329,
+   "endDb": -19.7,
+   "trailMs": 160,
+   "leadMs": 150,
+   "snrDb": 49.3,
+   "nClip": 0,
+   "activeDb": -22.9
+  },
+  {
+   "id": "4c2aa8f769ce80b2",
+   "voice": "m3",
+   "text": "형",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.333,
+   "llr": -3.531,
+   "gop": 15.0,
+   "minConf": 0.15,
+   "lastConf": 0.15,
+   "endDb": -14.3,
+   "trailMs": 170,
+   "leadMs": 170,
+   "snrDb": 48.2,
+   "nClip": 0,
+   "activeDb": -23.1
+  },
+  {
+   "id": "68f84be17da44b3e",
+   "voice": "f1",
+   "text": "형이 새 차를 샀어요",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.062,
+   "llr": -1.115,
+   "gop": 86.6,
+   "minConf": 0.5,
+   "lastConf": 0.998,
+   "endDb": 0.6,
+   "trailMs": 150,
+   "leadMs": 160,
+   "snrDb": 50.4,
+   "nClip": 0,
+   "activeDb": -23.8
+  },
+  {
+   "id": "a0b1c787f4df8a9b",
+   "voice": "m1",
+   "text": "형이 새 차를 샀어요",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.062,
+   "llr": -1.425,
+   "gop": 74.5,
+   "minConf": 0.346,
+   "lastConf": 0.949,
+   "endDb": -21.1,
+   "trailMs": 270,
+   "leadMs": 170,
+   "snrDb": 43.0,
+   "nClip": 0,
+   "activeDb": -23.6
+  },
+  {
+   "id": "12f78158a4e115ee",
+   "voice": "m3",
+   "text": "회의는 오후 다섯 시에 해요 조금 늦어졌어요",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.294,
+   "llr": -1.293,
+   "gop": 73.0,
+   "minConf": 0.0,
+   "lastConf": 0.995,
+   "endDb": -16.4,
+   "trailMs": 160,
+   "leadMs": 150,
+   "snrDb": 45.3,
+   "nClip": 0,
+   "activeDb": -23.7
+  },
+  {
+   "id": "a343ac249f2ca2e1",
+   "voice": "f2",
+   "text": "횡단보도에서는 뛰지 마세요",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.08,
+   "llr": -0.058,
+   "gop": 88.9,
+   "minConf": 0.12,
+   "lastConf": 0.12,
+   "endDb": -0.8,
+   "trailMs": 140,
+   "leadMs": 300,
+   "snrDb": 43.7,
+   "nClip": 0,
+   "activeDb": -24.6
+  },
+  {
+   "id": "62d3956f059eda67",
+   "voice": "f2",
+   "text": "휴대폰 충전기 있어요?",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.105,
+   "llr": -0.22,
+   "gop": 89.2,
+   "minConf": 0.42,
+   "lastConf": 0.889,
+   "endDb": 0.1,
+   "trailMs": 150,
+   "leadMs": 210,
+   "snrDb": 47.6,
+   "nClip": 0,
+   "activeDb": -23.9
+  },
+  {
+   "id": "9aaa0d51ceb39e92",
+   "voice": "m1",
+   "text": "휴대폰 충전기 있어요?",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.0,
+   "llr": 0.065,
+   "gop": 97.2,
+   "minConf": 0.897,
+   "lastConf": 0.949,
+   "endDb": 2.7,
+   "trailMs": 140,
+   "leadMs": 170,
+   "snrDb": 51.2,
+   "nClip": 0,
+   "activeDb": -23.8
+  },
+  {
+   "id": "8dd86cc34db34c96",
+   "voice": "m3",
+   "text": "휴대폰 충전기 있어요?",
+   "qa": [
+    "end"
+   ],
+   "inIndex": false,
+   "cer": 0.053,
+   "llr": -0.002,
+   "gop": 94.9,
+   "minConf": 0.766,
+   "lastConf": 0.91,
+   "endDb": 3.3,
+   "trailMs": 150,
+   "leadMs": 160,
+   "snrDb": 57.5,
+   "nClip": 0,
+   "activeDb": -23.7
+  },
+  {
+   "id": "7b80758d6a02dc70",
+   "voice": "f1",
+   "text": "히",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.5,
+   "llr": -3.677,
+   "gop": 48.9,
+   "minConf": 0.489,
+   "lastConf": 0.489,
+   "endDb": -6.1,
+   "trailMs": 150,
+   "leadMs": 180,
+   "snrDb": 49.6,
+   "nClip": 0,
+   "activeDb": -23.1
+  },
+  {
+   "id": "6f8229fe78f55281",
+   "voice": "m2",
+   "text": "히",
+   "qa": [
+    "text"
+   ],
+   "inIndex": false,
+   "cer": 0.5,
+   "llr": -3.352,
+   "gop": 49.3,
+   "minConf": 0.493,
+   "lastConf": 0.493,
+   "endDb": -12.2,
+   "trailMs": 160,
+   "leadMs": 180,
+   "snrDb": 48.6,
+   "nClip": 0,
+   "activeDb": -23.1
+  }
+ ]
+}

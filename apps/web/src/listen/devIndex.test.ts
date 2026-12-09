@@ -33,6 +33,22 @@ describe('dev clip index generator', () => {
     expect(index.잘못).toEqual({ f1: { id: 'a5', ms: 900 } }); // 1 timing for 2 syllables: dropped
   });
 
+  it('adds syllable timing for words too, preferring the QA overlay, and carries the QA flags', () => {
+    const manifest = { ...MANIFEST, f1: { ...MANIFEST.f1, 가방: clip('a6', 800, [[150, 300], [300, 600]]) } };
+    const wants = unitWants({ words: { items: [{ word: '가방', alts: ['밥'] }] }, sentences: { items: [{ text: '물 좀 주세요' }] } });
+    const qa = {
+      a6: { syl: [[140, 290], [290, 590]] as [number, number][] },
+      a1: { qa: ['text'] },
+      b3: { syl: [[1, 2]] as [number, number][], qa: ['end', 'noise'] }, // wrong length: the manifest timing stays
+    };
+    const { index } = buildIndex(manifest, wants, () => true, qa);
+    expect(index.가방!.f1).toEqual({ id: 'a6', ms: 800, syl: [[140, 290], [290, 590]] });
+    expect(index.밥!.f1).toEqual({ id: 'a1', ms: 600, qa: ['text'] }); // one syllable: no timing
+    expect(index['물 좀 주세요']!.m1!.syl).toHaveLength(5);
+    expect(index['물 좀 주세요']!.m1!.qa).toEqual(['end', 'noise']);
+    expect(index['물 좀 주세요']!.f1!.qa).toBeUndefined();
+  });
+
   it('keeps legacy entries exactly, adding unit voices next to them', () => {
     const legacy = legacyWants([[['사'], ['f1', 'm3']]]);
     const units = unitWants({ words: { items: [{ word: '사', alts: [] }] } });
