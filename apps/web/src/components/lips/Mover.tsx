@@ -7,11 +7,11 @@ import css from './Mover.module.css';
 
 /**
  * 말하는 입 하나: 실사 3D 얼굴(개발·데모 빌드) 또는 입술 선화. 독화 수업의 '말하는 입'·'나란히 비교', 학습 탭의
- * 독화 머리가 같이 쓴다. 3D가 준비될 때까지 선화를 보이고, 준비되면 그 위로 얼굴이 나타난다. 실패하면 선화가 남는다.
+ * 독화 머리가 같이 쓴다. 3D를 불러오는 동안은 얼굴 바탕만 조용히 숨 쉬고(선화가 잠깐 비치면 만화 입처럼 보였다),
+ * 준비되면 얼굴이 나타난다. 3D가 없는 빌드이거나 실패하면 선화를 보인다.
  */
 export function Mover({ clock, track, label, onTap, size = 'lg' }: { clock: LipClock; track: Track; label: string; onTap?: () => void; size?: 'lg' | 'md' | 'fill' }) {
   const handle = useRef<FaceHandle>(null);
-  // 3D 얼굴이 준비될 때까지는 선화를 보이고, 준비되면 그 위로 얼굴이 나타난다. 실패하면 선화가 남는다.
   const [three, setThree] = useState<'off' | 'loading' | 'ready'>(() => (want3d() ? 'loading' : 'off'));
   const root = useRef<HTMLDivElement>(null);
   const initial = useMemo(() => evaluate(track, Math.min(clock.t, track.duration)), [track, clock]);
@@ -34,6 +34,8 @@ export function Mover({ clock, track, label, onTap, size = 'lg' }: { clock: LipC
       data-size={size}
       data-tap={onTap ? '' : undefined}
       data-three={three === 'ready' || undefined}
+      data-loading={three === 'loading' || undefined}
+      aria-busy={three === 'loading' || undefined}
       onClick={onTap}
       // 누르면 말하는 얼굴은 단추: 키보드(Enter·Space)로도 재생한다(접근성 검토 2026-12-09)
       role={onTap ? 'button' : three === 'ready' ? 'img' : undefined}
@@ -50,7 +52,7 @@ export function Mover({ clock, track, label, onTap, size = 'lg' }: { clock: LipC
       }
       aria-label={onTap || three === 'ready' ? label : undefined}
     >
-      {three !== 'ready' && <MouthFront params={initial} handle={handle} crop="icon" label={label} />}
+      {three === 'off' && <MouthFront params={initial} handle={handle} crop="icon" label={label} />}
       {Head3DMover && three !== 'off' && (
         <Suspense fallback={null}>
           <Head3DMover clock={clock} track={track} onState={(s) => setThree(s === 'ready' ? 'ready' : 'off')} />

@@ -9,7 +9,7 @@
 }
 .back b { font-weight: var(--fw-heavy); }
 .backGo { height: 30px; padding: 0 12px; border-radius: var(--r-pill); display: inline-flex; align-items: center; background: var(--action); color: var(--on-action); font-weight: var(--fw-heavy); }
-.title { font-size: 2rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.15; word-break: keep-all; }
+.title { font-size: 2rem; font-weight: var(--fw-heavy); letter-spacing: -0.04em; line-height: 1.15; word-break: keep-all; outline: none; }
 .why { margin-top: 6px; font-size: 1.0625rem; font-weight: var(--fw-semibold); color: var(--ink); line-height: 1.45; word-break: keep-all; }
 .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .meta span {

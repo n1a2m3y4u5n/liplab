@@ -22,6 +22,7 @@ export function ConceptStage() {
   const [cur, setCur] = useState<TrackId>(order[0]!);
   const [status, setStatus] = useState('');
   const rail = useRef<HTMLDivElement>(null);
+  const head = useRef<HTMLHeadingElement>(null);
   const t = now[cur];
   const r = now[rec];
 
@@ -68,17 +69,26 @@ export function ConceptStage() {
         {cur === rec ? (
           <p className={css.hello}>{name ? `${name}님, ` : ''}오늘은</p>
         ) : (
-          <button type="button" className={css.back} onClick={() => pick(rec)}>
+          <button
+            type="button"
+            className={css.back}
+            onClick={() => {
+              pick(rec);
+              requestAnimationFrame(() => head.current?.focus());
+            }}
+          >
             오늘 추천: <b>{r.name} {r.title}</b>
             <span className={css.backGo}>돌아가기</span>
           </button>
         )}
-        <h1 className={css.title}>{cur === rec ? r.title : `${t.name} · ${t.title}`}</h1>
-        <p className={css.why}>{t.why}</p>
-        <p className={css.meta}>
-          <span>이번 주 <b>{days}</b>일</span>
-          <span>{todayMin >= goalMin ? <>오늘 <b>{todayMin}</b>분, 목표 채움</> : <>오늘 <b>{todayMin}</b>/{goalMin}분</>}</span>
-        </p>
+        <h1 ref={head} tabIndex={-1} className={css.title}>{cur === rec ? r.title : `${t.name} · ${t.title}`}</h1>
+        <p className={css.why}>{cur === rec ? t.why : t.line}</p>
+        {cur === rec && (
+          <p className={css.meta}>
+            <span>이번 주 <b>{days}</b>일</span>
+            <span>{todayMin >= goalMin ? <>오늘 <b>{todayMin}</b>분, 목표 채움</> : <>오늘 <b>{todayMin}</b>/{goalMin}분</>}</span>
+          </p>
+        )}
       </header>
 
       <div className={css.body}>

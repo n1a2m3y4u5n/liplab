@@ -37,7 +37,7 @@ button.syl:active { transform: scale(0.96); }
 .listen[data-size='lg'] .syl { max-width: 240px; border-radius: 28px; padding: 22px 16px 20px; }
 .listen[data-size='lg'] .sylText { font-size: 3.5rem; }
 /* 낮은 칸: 글자 | 소리 모양을 한 줄로(겹치지 않게), 색 범례는 접고 '기계 생성 음성'은 남긴다 */
-@container listen (max-height: 200px) {
+@container listen (max-height: 160px) {
   .listen[data-size='md'] .syl { grid-template-rows: none; grid-template-columns: auto minmax(0, 1fr); padding: 8px 12px; gap: 10px; border-radius: 18px; }
   .listen[data-size='md'] .sylText { order: -1; font-size: 2rem; }
   .listen[data-size='md'] .sylWave { padding-bottom: 0; }
@@ -53,7 +53,7 @@ button.syl:active { transform: scale(0.96); }
 
 /* 독화: 얼굴 칸은 입 중심 비율(너무 세로로 길면 눈이 잘리고, 너무 넓으면 턱 바깥이 보인다), 칩이 있으면 아래에 */
 .lips { position: relative; height: 100%; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); }
-.lips[data-chips] { grid-template-rows: minmax(0, 1fr) auto; gap: 12px; padding: 0 0 16px; container-type: size; }
+.lips[data-chips] { grid-template-rows: minmax(0, 1fr) auto; gap: 12px; padding: 0 0 16px; container: lips / size; }
 .lipsFace { position: relative; min-height: 0; display: grid; }
 .lips[data-chips] .lipsFace { align-self: center; justify-self: center; width: min(calc(100cqw - 24px), calc((100cqh - 76px) * 4 / 3)); aspect-ratio: 4 / 3; border-radius: 22px; overflow: hidden; }
 .lipsFace > :first-child { min-height: 0; }
@@ -62,7 +62,10 @@ button.syl:active { transform: scale(0.96); }
   display: inline-flex; align-items: center; pointer-events: none;
   background: rgb(255 255 255 / 0.92); color: var(--ink); font-size: 1.0625rem; font-weight: var(--fw-heavy);
 }
-.lipsHint { font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--ink-2); }
+.lipsHint { font-size: 0.9375rem; font-weight: var(--fw-bold); color: var(--ink-2); white-space: nowrap; }
+@container lips (max-width: 340px) {
+  .lipsHint { left: 8px; bottom: 8px; height: 28px; padding: 0 10px; font-size: 0.8125rem; }
+}
 .lipsChips { display: flex; justify-content: center; gap: 6px; padding: 0 12px; }
 .lipsChip {
   flex: 0 1 auto; height: 48px; min-width: 52px; padding: 0 14px; border: 0; border-radius: 16px; cursor: pointer; white-space: nowrap;

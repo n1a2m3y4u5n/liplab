@@ -33,6 +33,11 @@
   justify-self: start; width: min(100%, 460px); display: grid; grid-template-rows: 224px auto; border-radius: 6px 26px 26px 26px; overflow: hidden;
   background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--paper-3);
 }
+/* 독화는 얼굴이 주인공이라 휴대폰에서도 크게, 얼굴 위 안내와 같은 말인 아래 안내는 접는다 */
+.card[data-track='lips'] { grid-template-rows: 290px auto; }
+@media (max-width: 1023px) {
+  .card[data-track='lips'] .cardCap { display: none; }
+}
 .card[data-track='listen'] .cardLive { background: var(--tile-sky); }
 .card[data-track='lips'] .cardLive { background: #efeef4; }
 .card[data-track='speak'] .cardLive { background: var(--tile-mint); }
@@ -63,7 +68,7 @@
   .places { display: none; }
   .say { font-size: 1.875rem; }
   .why { font-size: 1.125rem; }
-  .card { width: 100%; grid-template-rows: 320px auto; }
+  .card, .card[data-track='lips'] { width: 100%; grid-template-rows: 320px auto; }
   .replies { max-width: 620px; }
   .side { display: grid; gap: 12px; position: sticky; top: 24px; }
   .sideTitle { font-size: 1.125rem; font-weight: var(--fw-heavy); }
