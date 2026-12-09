@@ -10,6 +10,8 @@ export const HEADS: Record<HeadName, { url: string; rig: RigProfile; label: stri
   cc: { url: '/dev-model/realistic_face.glb', rig: CC_DEV_RIG, label: '대역 두상' },
   mh: { url: '/dev-model/mh_head.glb', rig: METAHUMAN_RIG, label: '메타휴먼(텍스처 전)' },
 };
+/** 웹에 내어 줄 메타휴먼 두상: mh_head.glb를 meshopt로 압축한 것(54MB -> 7MB, 그림 차이 없음, scripts/metahuman/README.md) */
+export const MH_WEB_URL = '/dev-model/mh_head_web.glb';
 export const asHead = (v: string | null): HeadName => (v === 'mh' ? 'mh' : 'cc');
 /** 예전 이름: 대역 두상 주소 */
 export const DEV_MODEL_URL = HEADS.cc.url;

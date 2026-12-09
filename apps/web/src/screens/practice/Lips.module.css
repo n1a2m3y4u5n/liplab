@@ -106,7 +106,7 @@
 /* ── 움직이는 입 칸: 입 사진과 같은 비율의 옅은 면, 입술만 ── */
 .stage { margin: 0; display: grid; gap: 10px; min-width: 0; }
 .mover {
-  display: grid; place-items: center; width: 100%; max-width: 560px; aspect-ratio: 16 / 10;
+  position: relative; display: grid; place-items: center; width: 100%; max-width: 560px; aspect-ratio: 16 / 10;
   border-radius: var(--r-tile); background: var(--paper-2); overflow: hidden;
 }
 .mover[data-tap] { cursor: pointer; }

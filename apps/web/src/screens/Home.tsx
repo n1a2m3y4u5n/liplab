@@ -270,6 +270,24 @@ function Tuned({ plan, enter }: { plan: Plan; enter: Enter }) {
   );
 }
 
+/** 입술 그림(가벼운 아이콘 묶음에 입 모양이 없어 직접 그린다) */
+function LipsIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden>
+      <path d="M2 12c2.5-3.2 5-4.6 7-4.6 1.2 0 2.2.6 3 1.2.8-.6 1.8-1.2 3-1.2 2 0 4.5 1.4 7 4.6-2.8 3.4-6 5.2-10 5.2S4.8 15.4 2 12zm4 .2c1.8.9 3.8 1.3 6 1.3s4.2-.4 6-1.3c-1.8-.5-3.8-.7-6-.7s-4.2.2-6 .7z" />
+    </svg>
+  );
+}
+
+/** 독화로 바로: 오늘 연습은 듣기 위주라 첫 화면에 독화 길이 없었다(사장님 2026-12-09 "독화 기능이 사라진거임"). */
+function LipsRow() {
+  return (
+    <Rows framed={false}>
+      <Row to="/practice/lips" icon={<LipsIcon />} tone="purple" title="독화" description="소리 없이 입모양만 보고 알아듣기. 수업 6개" />
+    </Rows>
+  );
+}
+
 function RealLifeRow() {
   const entries = useRealLife((s) => s.entries);
   const goals = useProfile((p) => p.goals);
@@ -318,6 +336,7 @@ export function Home() {
 
       <div className={css.more}>
         <HomeworkSlot enter={enter} />
+        <LipsRow />
         <RealLifeRow />
       </div>
     </div>

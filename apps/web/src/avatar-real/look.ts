@@ -79,15 +79,59 @@ function toPhysical(src: THREE.Material): THREE.MeshPhysicalMaterial {
 function patchMouthInside(m: THREE.MeshStandardMaterial) {
   m.onBeforeCompile = (shader) => {
     shader.uniforms.mouthOpen = skinUniforms.mouthOpen;
+    // mouthDepth: 정점이 앞니 앞면에서 얼굴 안쪽으로 몇 m 들어가 있는지(0 앞니 … -0.08 목 쪽). bakeMouthDepth가 불러올 때 한 번 잰다
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float mouthDepth;\nvarying float vMouthDepth;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMouthDepth = mouthDepth;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float mouthOpen;')
+      .replace('#include <common>', '#include <common>\nuniform float mouthOpen;\nvarying float vMouthDepth;')
       .replace(
         '#include <opaque_fragment>',
-        // 입이 닫힐수록 입안으로 들어가는 빛이 줄어든다: 닫힘 0.25배 … 크게 벌림 0.85배
-        'outgoingLight *= mix( 0.25, 0.85, smoothstep( 0.0, 0.7, mouthOpen ) );\n#include <opaque_fragment>',
+        // 입안 그늘(2026-12-09 다시): 앞니 앞면은 입술 사이로 빛을 그대로 받고, 안쪽으로 3cm 들어갈수록 어두워진다.
+        // 안쪽 밝기는 입이 닫힐수록 줄어든다(닫힘 0.15배 … 크게 벌림 0.6배). 예전에는 이 전체를 한 값으로 눌러 앞니가 회색으로 보였다.
+        `{
+          float front = smoothstep( -0.03, -0.004, vMouthDepth );
+          float inner = mix( 0.15, 0.6, smoothstep( 0.0, 0.7, mouthOpen ) );
+          outgoingLight *= mix( inner, 0.97, front );
+        }
+        #include <opaque_fragment>`,
       );
   };
-  m.customProgramCacheKey = () => 'liplab-mouth-v1';
+  m.customProgramCacheKey = () => 'liplab-mouth-v3';
+}
+
+/**
+ * 입안 메시(이·잇몸·혀·침)의 정점마다 앞니 앞면에서의 깊이를 재서 mouthDepth 속성으로 넣는다. 쉬는 자세에서 한 번만.
+ * 셰이더에서 월드 좌표로 바로 재면 압축 GLB(정수 좌표 + 노드 변환)와 스킨 변환이 섞여 기준이 어긋났다(2026-12-09).
+ */
+export function bakeMouthDepth(root: THREE.Object3D, fwd: THREE.Vector3) {
+  const meshes: THREE.Mesh[] = [];
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (m.isMesh && m.userData.mouthInside) meshes.push(m);
+  });
+  if (!meshes.length) return;
+  const v = new THREE.Vector3();
+  let front = -Infinity;
+  let any = -Infinity;
+  const per = meshes.map((m) => {
+    const n = m.geometry.attributes.position!.count;
+    const d = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld);
+      const x = v.dot(fwd);
+      d[i] = x;
+      if (x > any) any = x;
+      if (m.userData.teeth && x > front) front = x;
+    }
+    return d;
+  });
+  if (!Number.isFinite(front)) front = any;
+  meshes.forEach((m, k) => {
+    const d = per[k]!;
+    for (let i = 0; i < d.length; i++) d[i] = d[i]! - front;
+    m.geometry.setAttribute('mouthDepth', new THREE.BufferAttribute(d, 1));
+  });
 }
 
 /** 두상의 재질을 실사용으로 바꾸고, 그림자를 켠다. */
@@ -115,6 +159,8 @@ export function applyLook(root: THREE.Object3D, p: LookProfile) {
       if (p.teeth.test(src.name)) {
         const m = src as THREE.MeshStandardMaterial;
         m.roughness = 0.32;
+        mesh.userData.mouthInside = true;
+        mesh.userData.teeth = true;
         patchMouthInside(m);
         mesh.receiveShadow = true;
         return m;
@@ -122,6 +168,7 @@ export function applyLook(root: THREE.Object3D, p: LookProfile) {
       if (p.mouthInside.test(src.name)) {
         const m = src as THREE.MeshStandardMaterial;
         m.roughness = 0.42;
+        mesh.userData.mouthInside = true;
         patchMouthInside(m);
         mesh.receiveShadow = true;
         return m;

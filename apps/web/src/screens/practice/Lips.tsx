@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { AnimatePresence, m as motion } from 'motion/react';
 import { ArrowClockwise, CaretLeft, CaretRight, Check, Pause, Play } from '@phosphor-icons/react';
@@ -11,6 +11,7 @@ import { looksSame } from '../../lips/visemes';
 import { lipsActions, lipsProgress, STATE_LABEL, useLipsPlayed, type LessonProgress, type LessonState } from '../../state/lips';
 import { usePractice } from '../../state/practice';
 import { MouthFront, type FaceHandle } from '../../components/lips/Face';
+import { hasWebGL } from '../../components/lips/Face3D';
 import { useLipClock } from '../../components/lips/Stage';
 import { useClockTracks, type Speed } from '../../components/lips/Transport';
 import type { LipClock } from '../../components/lips/clock';
@@ -97,8 +98,24 @@ function Chips<T extends string>({ label, options, value, onChange, big = false 
  * 움직이는 입 한 자리: 입술만(얼굴 선 없이) 엔진 트랙대로 매 프레임 다시 그린다. 실사 3D 얼굴이 오면 이 칸에 그대로 들어간다.
  * 칸은 입 사진과 같은 비율(16:10)의 옅은 면이다.
  */
+/**
+ * 실사 3D 얼굴(메타휴먼, 결정 0014). 두상 파일이 개발 서버에만 있어서 개발·데모 빌드에서만 불린다.
+ * 정식 빌드에서는 import.meta.env.DEV가 false라 three.js와 함께 번들에서 빠지고 선화가 그대로 나온다.
+ */
+const Head3DMover = import.meta.env.DEV ? lazy(() => import('../../components/lips/Head3DMover')) : null;
+/** 자동 시험(e2e)은 배포와 같은 선화를 본다. 화면 확인용으로 켤 때만 localStorage 'liplab.dev3d'='1'. */
+const want3d = () => {
+  try {
+    return !navigator.webdriver || localStorage.getItem('liplab.dev3d') === '1';
+  } catch {
+    return false;
+  }
+};
+
 function Mover({ clock, track, label, onTap, size = 'lg' }: { clock: LipClock; track: Track; label: string; onTap?: () => void; size?: 'lg' | 'md' }) {
   const handle = useRef<FaceHandle>(null);
+  // 3D 얼굴이 준비될 때까지는 선화를 보이고, 준비되면 그 위로 얼굴이 나타난다. 실패하면 선화가 남는다.
+  const [three, setThree] = useState<'off' | 'loading' | 'ready'>(() => (Head3DMover && want3d() && hasWebGL() ? 'loading' : 'off'));
   const root = useRef<HTMLDivElement>(null);
   const initial = useMemo(() => evaluate(track, Math.min(clock.t, track.duration)), [track, clock]);
   useEffect(() => {
@@ -114,8 +131,22 @@ function Mover({ clock, track, label, onTap, size = 'lg' }: { clock: LipClock; t
     };
   }, [clock, track]);
   return (
-    <div ref={root} className={css.mover} data-size={size} data-tap={onTap ? '' : undefined} onClick={onTap}>
-      <MouthFront params={initial} handle={handle} crop="icon" label={label} />
+    <div
+      ref={root}
+      className={css.mover}
+      data-size={size}
+      data-tap={onTap ? '' : undefined}
+      data-three={three === 'ready' || undefined}
+      onClick={onTap}
+      role={three === 'ready' ? 'img' : undefined}
+      aria-label={three === 'ready' ? label : undefined}
+    >
+      {three !== 'ready' && <MouthFront params={initial} handle={handle} crop="icon" label={label} />}
+      {Head3DMover && three !== 'off' && (
+        <Suspense fallback={null}>
+          <Head3DMover clock={clock} track={track} onState={(s) => setThree(s === 'ready' ? 'ready' : 'off')} />
+        </Suspense>
+      )}
     </div>
   );
 }

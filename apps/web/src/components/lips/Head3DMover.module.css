@@ -1,0 +1,7 @@
+/* 실사 3D 입: 입 칸(16:10)을 꽉 채우고, 두상이 준비되면 선화 위로 부드럽게 나타난다 */
+.canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  opacity: 0; transition: opacity var(--dur-slow, 320ms) var(--ease-out);
+}
+.canvas[data-ready] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .canvas { transition: none; } }

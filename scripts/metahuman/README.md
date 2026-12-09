@@ -63,6 +63,16 @@ python build_glb.py D:/임시/bake D:/work/liplab-dev-assets/mh-glb/head.glb --t
 - 거칠기와 그늘은 glTF 규칙대로 한 장(R=그늘, G=거칠기)으로 묶는다.
 - 앱의 피부 재질(avatar-real/look.ts)은 거칠기 텍스처가 있으면 그 값을 그대로 쓴다.
 
+웹에 내어 줄 때는 meshopt로 압축한다(결정 0014). 앱의 GLTFLoader는 이미 MeshoptDecoder를 쓴다.
+
+```bash
+npx -y @gltf-transform/cli@4.1.1 meshopt mh_head.glb mh_head_web.glb --level high
+```
+
+- 2026-12-09 LIPLAB 얼굴(모프 216개, 9개 메시): 54.0MB에서 7.0MB로 줄었다.
+- 같은 카메라로 찍은 입모양 그림 9장을 비교했다. 평균 밝기 차는 0.7/255, 99% 지점은 4~6/255(가장자리 계단)였다. 눈으로는 구별되지 않는다.
+- 굽기·측정·렌더 원본은 압축 전 파일을 쓴다. 압축본은 좌표를 정수로 줄이고 노드 변환으로 되돌리므로 원시 값끼리 비교하면 안 된다.
+
 `bake_poses.py` 옵션: `--lod 0`, `--meshes head_lod0_mesh,teeth_lod0_mesh`(기본은 LOD0 메시 전부), `--obj all|none|이름,이름`, `--eps 1e-4`(이보다 작게 움직인 정점은 뺀다, DNA 단위), `--no-normals`.
 
 Python에서 직접 쓸 때:

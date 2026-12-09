@@ -275,10 +275,11 @@ function LipsRoom({ d }: { d: Data }) {
   return (
     <Room
       id="room-lips"
-      name="입모양"
+      // 사장님(2026-12-09): "독화 기능이 사라진거임" — 기능 이름을 당사자가 아는 말 그대로 쓴다
+      name="독화"
       i={2}
-      head={<HeadLink to="/practice/lips" label="입모양 수업 전체">{status}</HeadLink>}
-      stat={<>{status}, 다음은 {d.lipsNext.title}</>}
+      head={<HeadLink to="/practice/lips" label="독화 수업 전체">{status}</HeadLink>}
+      stat={<>입모양 읽기 {status}, 다음은 {d.lipsNext.title}</>}
       cta={{ to: `/practice/lips/${d.lipsNext.id}`, label: d.lipsSeen > 0 ? '이어서 보기' : '보기 시작' }}
     >
       <div className={css.mouths}>

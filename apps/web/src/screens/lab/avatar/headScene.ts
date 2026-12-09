@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { applyLook, CC_LOOK, MH_LOOK, setupStudio, skinUniforms } from '../../../avatar-real/look';
+import { applyLook, bakeMouthDepth, CC_LOOK, MH_LOOK, setupStudio, skinUniforms } from '../../../avatar-real/look';
 import { emptyParams, emptyPose, toArkit, type Params, type RigPose, type RigProfile } from '@liplab/avatar-motion';
 
 export type CameraName = 'front' | 'side' | 'mouth' | 'tongue';
@@ -165,6 +165,8 @@ export class HeadScene {
     if (fwd.lengthSq() < 0.5) fwd.set(0, 0, 1);
     const side = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), fwd).normalize(); // avatar's left
     const mouth = upper.clone().add(lower).multiplyScalar(0.5).addScaledVector(fwd, 0.45 * iod);
+    // 입안 그늘의 기준: 정점마다 앞니 앞면에서 얼마나 안쪽인지(look.ts bakeMouthDepth)
+    bakeMouthDepth(root, fwd);
     // lip line: ~2.8 cm under the CC upper-teeth bone; on a baked head, just above the teeth box centre (the bite)
     mouth.y = teeth ? teeth.y + 0.002 : upper.y - 0.42 * iod;
     const oral = mouth.clone().addScaledVector(fwd, -0.55 * iod).add(new THREE.Vector3(0, 0.08 * iod, 0));
