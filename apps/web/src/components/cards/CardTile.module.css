@@ -1,15 +1,15 @@
 .tile {
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2);
   padding: var(--s-3) var(--s-2) var(--s-3) var(--s-4);
-  border-radius: var(--r-md); background: var(--surface);
-  box-shadow: 0 0 0 1px var(--hairline);
+  border-radius: var(--r-lg); background: var(--surface);
+  box-shadow: var(--shadow-card);
   transition: box-shadow var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
 .tile:has(.hit:active) { transform: scale(0.985); }
-@media (hover: hover) { .tile:hover { box-shadow: 0 0 0 1.5px var(--ink-3); } }
+@media (hover: hover) { .tile:hover { box-shadow: var(--shadow-card), inset 0 0 0 2px var(--action-tint); } }
 .tile:has(.hit:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 .tile[data-flash] { animation: flash var(--dur-moment) var(--ease-out) 1; }
-@keyframes flash { 0% { box-shadow: 0 0 0 3px var(--action); } 100% { box-shadow: 0 0 0 1px var(--hairline); } }
+@keyframes flash { 0% { box-shadow: 0 0 0 3px var(--action); } 100% { box-shadow: var(--shadow-card); } }
 .tile[data-editing] { background: var(--surface-2); box-shadow: 0 0 0 1px var(--hairline-strong); }
 .tile[data-editing] .text { text-decoration: underline; text-decoration-color: var(--hairline-strong); text-underline-offset: 0.22em; text-decoration-thickness: 1.5px; }
 
@@ -22,7 +22,7 @@
 .hit { display: block; min-height: 24px; color: inherit; text-decoration: none; outline: none; } /* the link's own box is the target axe measures; ::after only widens the hit area */
 .hit::after { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: 1; }
 .text {
-  display: block; font-size: var(--fs-lg); font-weight: var(--fw-bold); line-height: 1.32; letter-spacing: -0.015em;
+  display: block; font-size: var(--fs-lg); font-weight: var(--fw-heavy); line-height: 1.32; letter-spacing: -0.03em;
   text-wrap: pretty;
 }
 .note { font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.45; }
@@ -33,7 +33,7 @@
   border: 0; border-radius: var(--r-sm); background: transparent; color: var(--ink-3);
   transition: color var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
 }
-.icon[aria-pressed='true'] { color: var(--ink); }
+.icon[aria-pressed='true'] { color: var(--action); }
 .icon:disabled { opacity: 0.3; cursor: default; }
 @media (hover: hover) { button.icon:hover:not(:disabled) { color: var(--ink); background: var(--paper-2); } }
 

@@ -67,7 +67,7 @@ self.addEventListener('message', (event) => {
   event.waitUntil(caches.open(FONTS).then((c) => Promise.all(urls.map((u) => c.match(u).then((hit) => hit || c.add(u).catch(() => undefined))))));
 });
 
-const isStatic = (url) => url.pathname.startsWith('/assets/') || /\.(woff2?|png|svg|webmanifest|json)$/.test(url.pathname);
+const isStatic = (url) => url.pathname.startsWith('/assets/') || /\.(woff2?|png|webp|jpe?g|avif|svg|webmanifest|json)$/.test(url.pathname);
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;

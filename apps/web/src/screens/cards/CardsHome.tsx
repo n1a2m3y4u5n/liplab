@@ -8,7 +8,7 @@ import { PageHead } from '../../components/ui/PageHead';
 import { TickMeter } from '../../components/ui/ProgressTicks';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { CardTile } from '../../components/cards/CardTile';
-import { SITUATION_ICON } from '../../components/cards/meta';
+import { SITUATION_ART, SITUATION_ICON } from '../../components/cards/meta';
 import { TogetherTeaser } from '../../components/cards/TogetherTeaser';
 import { PlaceTeaser } from '../../components/cards/PlaceTeaser';
 import { cardActions, SITUATIONS, STARTER_CARDS, useCards, type Situation } from '../../state/cards';
@@ -154,7 +154,7 @@ export function CardsHome() {
               {filter === 'all' && !editing && (
                 <motion.section aria-labelledby="pinned-title" className={css.section} {...enter(1, calm)}>
                   <div className={css.sectionHead}>
-                    <h2 id="pinned-title"><PushPin size={20} weight="fill" aria-hidden /> 고정한 카드</h2>
+                    <h2 id="pinned-title"><img src="/f3d/pin.webp" alt="" width={28} height={28} /> 고정한 카드</h2>
                     <span className={`${css.count} mono`}>{pinned.length}장</span>
                   </div>
                   {pinned.length ? (
@@ -176,12 +176,11 @@ export function CardsHome() {
               )}
 
               {showGroups && groups.map((g, gi) => {
-                const Icon = SITUATION_ICON[g.key];
                 const pinnedHere = g.all.length - g.items.length;
                 return (
                   <motion.section key={g.key} aria-labelledby={`g-${g.key}`} className={css.section} {...enter(2 + gi, calm)}>
                     <div className={css.sectionHead}>
-                      <h2 id={`g-${g.key}`}><Icon size={22} aria-hidden /> {g.label}</h2>
+                      <h2 id={`g-${g.key}`}><img src={`/f3d/${SITUATION_ART[g.key]}.webp`} alt="" width={28} height={28} /> {g.label}</h2>
                       <span className={`${css.count} mono`}>{g.all.length}장{pinnedHere > 0 && ` · 고정 ${pinnedHere}`}</span>
                     </div>
                     {g.items.length ? (

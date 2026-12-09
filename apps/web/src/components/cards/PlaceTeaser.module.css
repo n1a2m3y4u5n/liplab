@@ -1,7 +1,7 @@
 .teaser {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s-3);
   padding: var(--s-4); border-radius: var(--r-lg); background: var(--surface); color: var(--ink); text-decoration: none;
-  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  box-shadow: var(--shadow-card);
   transition: transform var(--dur-press) var(--ease-out), background var(--dur-quick) var(--ease-out);
 }
 .teaser:active { transform: scale(0.99); }
