@@ -170,3 +170,6 @@
 :global(:root[data-simple='on']) .options { grid-template-columns: minmax(0, 1fr); }
 :global(:root[data-simple='on']) .opt { min-height: 88px; }
 :global(:root[data-simple='on']) .opt::before { display: none; }
+
+/* 보는 방법(입만 | 소리와 입): 다시 보기·빠르기 아래 한 줄 전체 */
+.modeBar { grid-column: 1 / -1; display: flex; }

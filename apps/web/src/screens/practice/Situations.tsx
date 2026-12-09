@@ -10,16 +10,18 @@ import { useProfile } from '../../state/profile';
 import { Mover } from '../../components/lips/Mover';
 import { useLipClock } from '../../components/lips/Stage';
 import { useClockTracks, type Speed } from '../../components/lips/Transport';
+import { sayable } from '../../lips/say';
+import { lipReviewActions } from '../../state/lipsReview';
 import { syllableMoment } from '../../components/lips/tracks';
 import type { LipClock } from '../../components/lips/clock';
 import { Button, ButtonLink } from '../../components/ui/Button';
 import { ProgressTicks } from '../../components/ui/ProgressTicks';
 import { Segmented } from '../../components/ui/Segmented';
 import { enter, useCalm } from '../../components/ui/useCalm';
-import { native, sino } from '../../listen/numbers';
 import { SubHead } from '../../components/practice/SubHead';
 import sub from '../../components/practice/sub.module.css';
 import { SCENES, choicesFor, partsOf, sceneById, type Scene } from './scenes';
+import { SEE_OPTIONS, SoundTag, canHear, unlockSound, useClipAudio, useLipClip, type See } from './lipSound';
 import css from './Situations.module.css';
 
 const KIND: Record<RepairScenario['options'][number]['kind'], string> = {
@@ -75,18 +77,7 @@ function PackIndex() {
 
 /* ── 얼굴이 말할 말 ───────────────────────────────────────── */
 
-/**
- * 입모양 엔진은 한글 음절만 말한다: 숫자는 읽는 대로 한글로 바꾸고(시·개·명·살 앞은 고유어, 나머지는 한자어:
- * 3시 → 세시, 1층 → 일층, 30분 → 삼십분), 물음표·쉼표 같은 기호는 뺀다(결정 0020, say.ts의 cleanSay와 같은 규칙).
- */
-function sayable(text: string): string {
-  return text
-    .replace(/\d+(?=\s*(시|개|명|살)(?!간))/g, (d) => native(Number(d)))
-    .replace(/\d+/g, (d) => sino(Number(d)))
-    .replace(/[^가-힣\s]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+/* 입모양 엔진은 한글 음절만 말한다: 숫자는 읽는 대로, 기호는 빼고(lips/say.ts의 sayable, 복습과 같은 규칙) */
 
 /** 얼굴이 말하는 한 줄: 보여 줄 글(원문)과, 꼭 잡을 말 */
 type Line = { text: string; key?: string };
@@ -126,20 +117,29 @@ function Spoken({ clock, track, keyAt, hide }: { clock: LipClock; track: Track; 
   );
 }
 
+/** 보는 방법과 빠르기: 수업(Lesson)이 쥐고 얼굴 무대에 내려 준다(답할 때 소리가 났는지를 수업이 알아야 한다) */
+type View = { see: See; speed: Speed; setSee: (v: See) => void; setSpeed: (v: Speed) => void; canSee: boolean };
+
 /**
- * 얼굴 무대: 실시간 3D 얼굴이 문장을 소리 없이 말한다. 들을 말과 되묻기에서는 고르기 전까지 글자를 가린다
- * (언어재활사 검토: 글자를 먼저 보이면 입을 보지 않는다). 멈춰 있을 때는 꼭 잡을 말의 첫 음절 순간에 서 있다.
- * `cue`가 바뀌면 처음부터 한 번 말한다. 말만 바뀌고 cue가 그대로면 말하는 순간의 정지 모습으로 선다.
+ * 얼굴 무대: 실시간 3D 얼굴이 문장을 말한다(입만, 또는 기계 생성 음성 클립이 있는 말은 소리와 함께). 들을 말과 되묻기에서는
+ * 고르기 전까지 글자를 가린다(언어재활사 검토: 글자를 먼저 보이면 입을 보지 않는다). 멈춰 있을 때는 꼭 잡을 말의 첫 음절
+ * 순간에 서 있다. `cue`가 바뀌면 처음부터 한 번 말한다. 말만 바뀌고 cue가 그대로면 말하는 순간의 정지 모습으로 선다.
+ * 글자 줄은 얼굴 아래 테두리에 걸친 흰 알약 하나(얼굴 아래 빈 띠를 없앰, 디자이너 채점 2026-12-09).
  */
-function FaceStage({ line, cue, hide, stageRef }: { line: Line; cue: number; hide: boolean; stageRef: RefObject<HTMLElement | null> }) {
+function FaceStage({ line, cue, hide, hint, intro, view, salt, stageRef }: {
+  line: Line; cue: number; hide: boolean; hint: boolean; intro: boolean; view: View; salt: number; stageRef: RefObject<HTMLElement | null>;
+}) {
   const say = useMemo(() => sayable(line.text), [line.text]);
   const flat = say.replace(/\s/g, '');
   const keyFlat = line.key ? sayable(line.key).replace(/\s/g, '') : '';
   const at = keyFlat ? flat.indexOf(keyFlat) : -1;
   const keyAt: [number, number] | null = at >= 0 ? [at, at + keyFlat.length] : null;
   const { clock, playing } = useLipClock('situation');
-  const [speed, setSpeed] = useState<Speed>(0.5);
-  const [track] = useClockTracks(clock, [say], speed);
+  const { clip, want, withSound, trackSpeed } = useLipClip(line.text, say, view.see, view.speed, salt);
+  const [track] = useClockTracks(clock, [say], trackSpeed);
+  useClipAudio(clock, clip, track, withSound);
+  // 소리와 입: 클립을 다 불러온 뒤에 말을 시작한다(먼저 시작하면 입만 움직였다)
+  const ready = !want || clip !== undefined;
   const poster = useRef(true);
   const seenCue = useRef(cue);
   // 새 말이 cue 없이 오면(단계를 옮길 때) 다시 정지 모습으로
@@ -152,11 +152,11 @@ function FaceStage({ line, cue, hide, stageRef }: { line: Line; cue: number; hid
     if (!playing && poster.current) clock.seek(still);
   }, [clock, still, playing]);
   useEffect(() => {
-    if (cue === seenCue.current) return;
+    if (cue === seenCue.current || !ready) return;
     seenCue.current = cue;
     poster.current = false;
     clock.restart();
-  }, [cue, clock]);
+  }, [cue, clock, ready]);
   const atEnd = !playing && !poster.current && clock.t >= clock.duration - 1e-3;
   const play = () => {
     if (playing) {
@@ -167,24 +167,33 @@ function FaceStage({ line, cue, hide, stageRef }: { line: Line; cue: number; hid
     poster.current = false;
     clock.play();
   };
+  const label = hide ? (withSound ? '소리와 함께 말하는 얼굴' : '소리 없이 말하는 얼굴') : `‘${line.text}’를 말하는 얼굴`;
+  // 첫 판에서는 '보기'를 숨긴다: 주 행동은 아래 '들을 말 시작' 하나(UX 리서처 채점 2026-12-09)
+  const controls = !intro || view.canSee;
   return (
     <section ref={stageRef} className={css.stageCol} aria-label="말하는 얼굴">
       <figure className={css.stage}>
         <div className={css.mover}>
-          <Mover clock={clock} track={track!} label={hide ? '소리 없이 말하는 얼굴' : `‘${line.text}’를 말하는 얼굴`} size="fill" onTap={play} />
+          <Mover clock={clock} track={track!} label={label} size="fill" onTap={play} />
+          <SoundTag see={view.see} clip={clip} speed={view.speed} />
         </div>
         <figcaption className={css.cap} data-still={(!playing && poster.current) || undefined} aria-live="polite">
-          <Spoken clock={clock} track={track!} keyAt={keyAt} hide={hide} />
-          {hide && <span className="visually-hidden">글자는 고른 뒤에 보여요</span>}
+          {hint ? <b className={css.capHint}>고르면 글자가 보여요</b> : <Spoken clock={clock} track={track!} keyAt={keyAt} hide={hide} />}
+          {hide && !hint && <span className="visually-hidden">글자는 고른 뒤에 보여요</span>}
         </figcaption>
       </figure>
-      <div className={css.controls}>
-        <button type="button" className={css.play} onClick={play}>
-          {playing ? <Pause size={20} weight="fill" aria-hidden /> : atEnd ? <ArrowClockwise size={20} weight="bold" aria-hidden /> : <Play size={20} weight="fill" aria-hidden />}
-          {playing ? '멈추기' : atEnd ? '다시 보기' : '보기'}
-        </button>
-        <Segmented label="빠르기" value={speed} options={SPEEDS} onChange={setSpeed} />
-      </div>
+      {controls && (
+        <div className={css.controls}>
+          {!intro && (
+            <button type="button" className={css.play} onClick={play}>
+              {playing ? <Pause size={20} weight="fill" aria-hidden /> : atEnd ? <ArrowClockwise size={20} weight="bold" aria-hidden /> : <Play size={20} weight="fill" aria-hidden />}
+              {playing ? '멈추기' : atEnd ? '다시 보기' : '보기'}
+            </button>
+          )}
+          {!intro && <Segmented label="빠르기" value={view.speed} options={SPEEDS} onChange={view.setSpeed} />}
+          {view.canSee && <Segmented label="보는 방법" value={view.see} options={SEE_OPTIONS} onChange={view.setSee} />}
+        </div>
+      )}
     </section>
   );
 }
@@ -243,17 +252,23 @@ function StepBar({ step, done, onGo }: { step: StepId; done: Record<StepId, bool
 
 /** 고른 꼭 잡을 말. '?'는 '모르겠어요' */
 type Answer = string | null;
-type Listen = { started: boolean; at: number; answers: Answer[] };
+/** heard: 답할 때 기계 생성 음성이 함께 났는지(소리와 입). 소리와 함께 맞힌 것은 복습을 앞으로 보내지 않는다 */
+type Listen = { started: boolean; at: number; answers: Answer[]; heard?: boolean[] };
 
 const TILE = ['sky', 'mint', 'peach'] as const;
 
-function ListenIntro({ scene, onStart }: { scene: Scene; onStart: () => void }) {
+function ListenIntro({ scene, see, hearable, onStart }: { scene: Scene; see: See; hearable: number; onStart: () => void }) {
   const parts = partsOf(scene);
+  const n = scene.phrases.length;
   return (
     <>
       <div className={css.panelHead}>
-        <h2 id="step-h">{scene.span} <span className="num">{scene.phrases.length}</span>문장</h2>
-        <p className={css.lead}>입을 보고 고른 뒤 글자로 확인해요.</p>
+        <h2 id="step-h">{scene.span} <span className="num">{n}</span>문장</h2>
+        <p className={css.lead}>
+          {see === 'av'
+            ? <>소리는 <span className="num">{n}</span>문장 중 <b className="num">{hearable}</b>문장에 있어요. 나머지는 입만 봐요.</>
+            : '입을 보고 고른 뒤 글자로 확인해요.'}
+        </p>
       </div>
       <ul className={css.partTiles} aria-label="꼭 잡을 말">
         {parts.map((p, i) => (
@@ -262,8 +277,9 @@ function ListenIntro({ scene, onStart }: { scene: Scene; onStart: () => void }) 
               <b>{p.name}</b>
               <span><b className="num">{p.list.length}</b>문장</span>
             </div>
-            {/* PC: 그 묶음의 첫 문장을 미리 한 줄(실제로 듣게 될 말). 휴대폰은 칩만 */}
+            {/* PC: 그 묶음의 첫 문장을 미리 한 줄(실제로 듣게 될 말). 휴대폰은 꼭 잡을 말만 */}
             <p className={css.partSay}>“{p.list[0]!.text}”</p>
+            {/* 누르는 것이 아니므로 단추 모양(흰 알약) 없이 글자만 점으로 잇는다(UX 리서처 채점 2026-12-09) */}
             <ul className={css.keyChips}>
               {p.list.map((x) => <li key={x.key}>{x.key}</li>)}
             </ul>
@@ -284,6 +300,7 @@ function ListenQuiz({ scene, st, onPick, onNext, onReplay }: { scene: Scene; st:
   const picked = st.answers[st.at] ?? null;
   const answered = picked !== null;
   const ok = picked === p.key;
+  const heard = !!st.heard?.[st.at];
   const groups = useMemo(() => {
     const names = partsOf(scene).map((x) => x.name);
     return scene.phrases.map((x) => names.indexOf(x.part));
@@ -343,7 +360,7 @@ function ListenQuiz({ scene, st, onPick, onNext, onReplay }: { scene: Scene; st:
                 transition={{ duration: 0.3, ease: EASE }}
               >
                 <div className={css.revealInner} data-ok={ok || undefined} role="status">
-                  <b>{ok ? '맞아요. 입으로 잡았어요.' : '이번에는 이 말이었어요.'}</b>
+                  <b>{ok ? (heard ? '맞아요. 소리와 입으로 잡았어요.' : '맞아요. 입으로 잡았어요.') : '이번에는 이 말이었어요.'}</b>
                   <p lang="ko"><Highlight p={p} /></p>
                 </div>
               </motion.div>
@@ -367,9 +384,13 @@ function ListenQuiz({ scene, st, onPick, onNext, onReplay }: { scene: Scene; st:
   );
 }
 
-function ListenDone({ scene, st, current, onSay, onRetry, onGo }: { scene: Scene; st: Listen; current: string; onSay: (i: number) => void; onRetry: () => void; onGo: () => void }) {
+function ListenDone({ scene, st, current, onSay, onRetry, onLipsOnly, onGo }: {
+  scene: Scene; st: Listen; current: string; onSay: (i: number) => void; onRetry: () => void; onLipsOnly: () => void; onGo: () => void;
+}) {
   const right = st.answers.filter((a, i) => a === scene.phrases[i]!.key).length;
   const missed = scene.phrases.length - right;
+  // 소리와 함께 본 말이 있으면 다 끝낸 뒤 '입만'으로 한 번 더 권한다(인공와우 사용자 검토 2026-12-09)
+  const anyHeard = !!st.heard?.some(Boolean);
   const parts = useMemo(() => partsOf(scene), [scene]);
   const okAt = (p: Phrase) => st.answers[scene.phrases.indexOf(p)] === p.key;
   // 처음 펼칠 칸: 놓친 말이 있는 첫 칸
@@ -387,7 +408,7 @@ function ListenDone({ scene, st, current, onSay, onRetry, onGo }: { scene: Scene
   return (
     <>
       <div className={css.panelHead}>
-        <h2 id="step-h"><span className="num">{scene.phrases.length}</span>개 중 <span className="num">{right}</span>개를 입으로 골랐어요</h2>
+        <h2 id="step-h"><span className="num">{scene.phrases.length}</span>개 중 <span className="num">{right}</span>개를 {anyHeard ? '소리와 입으로' : '입으로'} 골랐어요</h2>
         <p className={css.lead}>문장을 누르면 얼굴이 다시 말해요.</p>
       </div>
       <div ref={tabs} className={css.tabs} role="tablist" aria-label={`${scene.title}에서 말이 오가는 순서`} onKeyDown={onKey}>
@@ -427,9 +448,13 @@ function ListenDone({ scene, st, current, onSay, onRetry, onGo }: { scene: Scene
         </ul>
       </div>
       <div className={css.panelFoot} data-two>
-        <Button variant="secondary" onClick={onRetry} icon={<ArrowClockwise size={18} weight="bold" aria-hidden />}>
-          {missed > 0 ? <>놓친 말 <span className="num">{missed}</span>개 다시</> : '처음부터 다시'}
-        </Button>
+        {anyHeard ? (
+          <Button variant="secondary" onClick={onLipsOnly} icon={<ArrowClockwise size={18} weight="bold" aria-hidden />}>입만으로 한 번 더</Button>
+        ) : (
+          <Button variant="secondary" onClick={onRetry} icon={<ArrowClockwise size={18} weight="bold" aria-hidden />}>
+            {missed > 0 ? <>놓친 말 <span className="num">{missed}</span>개 다시</> : '처음부터 다시'}
+          </Button>
+        )}
         <Button onClick={onGo}><Go>되묻기로</Go></Button>
       </div>
     </>
@@ -633,9 +658,9 @@ function CardsStep({ scene }: { scene: Scene }) {
 }
 
 /** ③에서 얼굴 대신: 이 수업에서 한 것(실제 숫자) */
-function Tally({ scene, right, best, have }: { scene: Scene; right: number; best: number; have: number }) {
+function Tally({ scene, right, best, have, heard }: { scene: Scene; right: number; best: number; have: number; heard: boolean }) {
   const rows = [
-    { tone: 'sky', n: right, of: scene.phrases.length, name: '입으로 맞힌 말' },
+    { tone: 'sky', n: right, of: scene.phrases.length, name: heard ? '소리와 입으로 맞힌 말' : '입으로 맞힌 말' },
     { tone: 'mint', n: best, of: scene.scenarios.length, name: '가장 짧은 되묻기' },
     { tone: 'peach', n: have, of: scene.cards.length, name: '내 카드' },
   ];
@@ -679,6 +704,19 @@ function Lesson({ scene }: { scene: Scene }) {
 
   const L = st.listen;
   const n = scene.phrases.length;
+  // 보는 방법(입만 | 소리와 입)과 빠르기. 소리는 기계 생성 음성 클립이 있는 말에만 난다
+  const hearable = useMemo(() => scene.phrases.filter((p) => canHear(p.text)).length, [scene]);
+  const [see, setSeeRaw] = useState<See>('lips');
+  const [speed, setSpeed] = useState<Speed>(0.5);
+  const setSee = (v: See) => {
+    if (v === 'av') {
+      unlockSound(); // 누른 순간: 이 뒤로 브라우저가 소리를 낸다
+      setSpeed(1); // 소리는 보통 빠르기에서만 난다
+    }
+    setSeeRaw(v);
+  };
+  const viewState: View = { see, speed, setSee, setSpeed, canSee: hearable > 0 };
+  const anyHeard = !!L.heard?.some(Boolean);
   const listenDone = L.answers.every((a) => a !== null);
   const repairDone = st.picks.every((p) => p !== null);
   const right = L.answers.filter((a, i) => a === scene.phrases[i]!.key).length;
@@ -699,6 +737,10 @@ function Lesson({ scene }: { scene: Scene }) {
       : view === 'done' ? scene.phrases[review]!
         : scene.phrases[Math.min(L.at, n - 1)]!;
   const hide = step === 'repair' ? st.picks[st.repairAt] === null : view !== 'done' && L.answers[Math.min(L.at, n - 1)] === null;
+  // 처음 한 번(첫 판과 첫 문장): 가린 칸 대신 '고르면 글자가 보여요'(줄표만으로는 고장처럼 보였다, UX 리서처 채점 2026-12-09)
+  const hint = step === 'listen' && hide && L.answers.every((a) => a === null);
+  // 답할 때 소리가 함께 났는지: 소리와 입 + 이 말의 클립 + 보통 빠르기
+  const heardNow = step === 'listen' && see === 'av' && speed === 1 && canHear(line.text);
 
   const stage = useRef<HTMLElement>(null);
   const showFace = () => {
@@ -729,12 +771,23 @@ function Lesson({ scene }: { scene: Scene }) {
   if (step === 'listen') {
     panel =
       view === 'intro' ? (
-        <ListenIntro scene={scene} onStart={() => { setListen((l) => ({ ...l, started: true, at: Math.max(0, firstOpen(l.answers)) })); replay(); }} />
+        <ListenIntro scene={scene} see={see} hearable={hearable} onStart={() => { setListen((l) => ({ ...l, started: true, at: Math.max(0, firstOpen(l.answers)) })); replay(); }} />
       ) : view === 'quiz' ? (
         <ListenQuiz
           scene={scene}
           st={L}
-          onPick={(a) => { setListen((l) => ({ ...l, answers: l.answers.map((x, i) => (i === l.at ? a : x)) })); replay(); }}
+          onPick={(a) => {
+            const p = scene.phrases[L.at]!;
+            // 간격 복습(1·3·7일): 놓친 말(모르겠어요 포함)은 '입으로 볼 것'에 넣고, 입만 보고 맞히면 앞으로 보낸다
+            if (a !== p.key) lipReviewActions.miss({ say: sayable(p.text), show: p.text, from: scene.id });
+            else if (!heardNow) lipReviewActions.hit(sayable(p.text));
+            setListen((l) => ({
+              ...l,
+              answers: l.answers.map((x, i) => (i === l.at ? a : x)),
+              heard: scene.phrases.map((_, i) => (i === l.at ? heardNow : !!l.heard?.[i])),
+            }));
+            replay();
+          }}
           onReplay={replay}
           onNext={() => {
             const next = firstOpen(L.answers, L.at + 1);
@@ -751,7 +804,12 @@ function Lesson({ scene }: { scene: Scene }) {
           onSay={(i) => { setReview(i); replay(); showFace(); }}
           onRetry={() => {
             const answers = L.answers.map((a, i) => (right === n || a !== scene.phrases[i]!.key ? null : a));
-            setListen(() => ({ started: true, at: Math.max(0, answers.findIndex((a) => a === null)), answers }));
+            setListen((l) => ({ started: true, at: Math.max(0, answers.findIndex((a) => a === null)), answers, heard: l.heard?.map((h, i) => (answers[i] === null ? false : h)) }));
+            replay();
+          }}
+          onLipsOnly={() => {
+            setSee('lips');
+            setListen(() => ({ started: true, at: 0, answers: scene.phrases.map(() => null), heard: [] }));
             replay();
           }}
           onGo={() => go('repair')}
@@ -791,11 +849,11 @@ function Lesson({ scene }: { scene: Scene }) {
             <AnimatePresence mode="wait" initial={false}>
               {step === 'cards' ? (
                 <motion.div key="tally" {...slide}>
-                  <Tally scene={scene} right={right} best={best} have={have} />
+                  <Tally scene={scene} right={right} best={best} have={have} heard={anyHeard} />
                 </motion.div>
               ) : (
                 <motion.div key="face" {...slide}>
-                  <FaceStage line={line} cue={cue} hide={hide} stageRef={stage} />
+                  <FaceStage line={line} cue={cue} hide={hide} hint={hint} intro={step === 'listen' && view === 'intro'} view={viewState} salt={step === 'listen' ? Math.min(L.at, n - 1) : 0} stageRef={stage} />
                 </motion.div>
               )}
             </AnimatePresence>

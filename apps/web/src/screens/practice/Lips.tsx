@@ -18,6 +18,7 @@ import { Segmented } from '../../components/ui/Segmented';
 import { enter, useCalm } from '../../components/ui/useCalm';
 import { SubHead } from '../../components/practice/SubHead';
 import sub from '../../components/practice/sub.module.css';
+import { SEE_OPTIONS, SoundTag, canHear, unlockSound, useClipAudio, useLipClip, type See } from './lipSound';
 import css from './Lips.module.css';
 
 export { LipsPractice } from './LipsPractice';
@@ -209,7 +210,20 @@ function Lesson({ l, progress }: { l: LipLesson; progress: Record<LessonId, Less
   const [speed, setSpeed] = useState<Speed>(calm ? 0.5 : 1);
   const still = pick.kind === 'jamo' ? content.still[pick.v] : undefined;
   const said = pick.kind === 'jamo' ? (still?.word ?? pick.v) : pick.v;
-  const [track] = useClockTracks(clock, [said], speed);
+  // 입만 | 소리와 입: 기계 생성 음성 클립이 있는 낱말만 소리가 난다(인공와우 사용자 검토 2026-12-09)
+  const [see, setSeeRaw] = useState<See>('lips');
+  const canSee = useMemo(() => [...words, ...l.jamo.map((j) => content.still[j]?.word ?? j)].some(canHear), [words, l, content]);
+  const setSee = (v: See) => {
+    if (v === 'av') {
+      unlockSound();
+      setSpeed(1);
+    }
+    setSeeRaw(v);
+  };
+  const { clip, want, withSound, trackSpeed } = useLipClip(said, said, see, speed);
+  const [track] = useClockTracks(clock, [said], trackSpeed);
+  useClipAudio(clock, clip, track, withSound);
+  const ready = !want || clip !== undefined;
   // 글자를 볼 때: 멈춰 있으면 늘 그 글자의 순간(처음에도, 한 번 말하고 난 뒤에도)
   const moment = useMemo(() => {
     if (pick.kind !== 'jamo') return null;
@@ -218,14 +232,19 @@ function Lesson({ l, progress }: { l: LipLesson; progress: Record<LessonId, Less
     const seg = segs.find((x) => x.sym === sym && x.syl >= 0) ?? segs.find((x) => x.role === 'nucleus');
     return seg ? momentOf(seg) : track!.duration / 2;
   }, [track, still, pick]);
+  // 길이가 같은 글자끼리 바꾸면 멈춤 순간 값이 같아도 시계는 새 트랙을 0에서 받는다. 그래서 트랙이 바뀔 때도 다시 건다
   useLayoutEffect(() => {
     if (!playing && moment !== null) clock.seek(moment);
-  }, [clock, moment, playing]);
+  }, [clock, moment, playing, track]);
   // 낱말을 고르면(또는 다른 화면에서 부르면) 처음부터 한 번 말한다(시계가 새 트랙을 받은 뒤)
   const [cue, setCue] = useState(0);
+  const said0 = useRef(0);
   useEffect(() => {
-    if (cue > 0) clock.restart();
-  }, [cue, clock]);
+    if (cue > said0.current && ready) {
+      said0.current = cue;
+      clock.restart();
+    }
+  }, [cue, clock, ready]);
   const viewer = useRef<HTMLElement>(null);
   const arrived = useRef(wanted);
   useEffect(() => {
@@ -278,6 +297,7 @@ function Lesson({ l, progress }: { l: LipLesson; progress: Record<LessonId, Less
                   label={pick.kind === 'jamo' ? `‘${pick.v}’ 입모양, 눌러서 ‘${said}’ 말하기` : `‘${said}’를 말하는 입`}
                   onTap={play}
                 />
+                <SoundTag see={see} clip={clip} speed={speed} />
               </div>
               <figcaption className={css.cap}>
                 {pick.kind === 'jamo' && <b className={css.capJamo}>{pick.v}</b>}
@@ -287,6 +307,7 @@ function Lesson({ l, progress }: { l: LipLesson; progress: Record<LessonId, Less
             <div className={css.controls}>
               <PlayButton playing={playing} atEnd={atEnd} onClick={play} />
               <Segmented label="빠르기" value={speed} options={SPEED_OPTIONS} onChange={setSpeed} />
+              {canSee && <Segmented label="보는 방법" value={see} options={SEE_OPTIONS} onChange={setSee} />}
             </div>
           </motion.section>
 
@@ -312,10 +333,13 @@ function Lesson({ l, progress }: { l: LipLesson; progress: Record<LessonId, Less
               </div>
             </div>
             {l.limit && <p className={css.limit}>{l.limit}</p>}
-            <Link to={`/practice/lips/${l.id}/practice`} className={css.go} viewTransition>
-              <span>입만 보고 골라 보기 <span className="num">{deck}</span>문제</span>
-              <CaretRight size={20} weight="bold" aria-hidden />
-            </Link>
+            {/* 휴대폰: 주 단추가 첫 화면 아래에 붙는다(UX 리서처 채점 2026-12-09) */}
+            <div className={css.goBar}>
+              <Link to={`/practice/lips/${l.id}/practice`} className={css.go} viewTransition>
+                <span>입만 보고 골라 보기 <span className="num">{deck}</span>문제</span>
+                <CaretRight size={20} weight="bold" aria-hidden />
+              </Link>
+            </div>
             <Progress p={progress[l.id as LessonId]} />
             {/* 더 보기 타일: 이름 한 줄 + 실제 재료(나란히 견줄 짝, 입으로 같으면 =, 다르면 ≠) */}
             <Link to={`/practice/lips/${l.id}/shapes`} className={css.tile} viewTransition>

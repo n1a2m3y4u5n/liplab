@@ -14,6 +14,7 @@ import { addDays, aheadLabel, daysBetween, fmtDay, fmtWd, startOfDay } from '../
 import { josa, ro } from '../../lib/josa';
 import { todayPlan } from '../../session/plan';
 import { reviewCards, type PairCard } from '../../session/review';
+import { dueLips, lipForecast, lipShown, useLipReview, type LipReviewFrom, type LipReviewItem } from '../../state/lipsReview';
 import { contrastPoint, usePractice } from '../../state/practice';
 import { useProfile } from '../../state/profile';
 import { jamoId } from '../../state/records';
@@ -21,7 +22,8 @@ import sub from '../../components/practice/sub.module.css';
 import css from './Review.module.css';
 
 const DAY = 86_400_000;
-const FORECAST = 14;
+/** 예보 막대는 7일(14칸 중 11칸이 바닥 점이었다, 디자이너 채점 2026-12-09): 칸이 넓어지고 듣기·입을 함께 센다 */
+const FORECAST = 7;
 const HZ = new Map(PHONEMES.map((p) => [p.id, p.hz]));
 const STABILITIES = [2, 7, 21];
 
@@ -73,26 +75,28 @@ function RecallCurves() {
 }
 
 /**
- * 앞으로 14일, 날마다 다시 나올 짝의 수를 막대 하나씩(0 = 바닥 점). 무대가 키를 채우고, 막대 위에 그날의 수를 적는다.
- * 읽기 도구에는 목록 이름으로 날짜별 수를 한 번에 읽어 준다.
+ * 앞으로 7일, 날마다 다시 나올 것의 수를 막대 하나씩(0 = 바닥 점). 막대는 들을 짝(보라) 위에 입으로 볼 것(복숭아)을
+ * 쌓는다. 무대가 키를 채우고, 막대 위에 그날의 수를 적는다. 읽기 도구에는 목록 이름으로 날짜별 수를 한 번에 읽어 준다.
  */
-function Days({ counts, today }: { counts: number[]; today: Date }) {
+function Days({ counts, lips, today }: { counts: number[]; lips: number[]; today: Date }) {
   const reduce = useCalm();
-  const scale = Math.max(4, ...counts);
-  const said = counts.map((n, i) => (n ? `${i === 0 ? '오늘' : i === 1 ? '내일' : `${i}일 뒤`} ${n}개` : null)).filter(Boolean);
+  const total = counts.map((n, i) => n + (lips[i] ?? 0));
+  const scale = Math.max(4, ...total);
+  const said = total.map((n, i) => (n ? `${i === 0 ? '오늘' : i === 1 ? '내일' : `${i}일 뒤`} ${n}개${lips[i] ? `(입으로 볼 것 ${lips[i]}개)` : ''}` : null)).filter(Boolean);
   return (
-    <ol className={css.days} aria-label={`앞으로 ${counts.length}일 다시 나올 짝: ${said.length ? said.join(', ') : '없음'}`}>
-      {counts.map((n, i) => {
+    <ol className={css.days} aria-label={`앞으로 ${counts.length}일 다시 나올 것: ${said.length ? said.join(', ') : '없음'}`}>
+      {total.map((n, i) => {
         const day = addDays(today, i);
-        // 맨 위 22%는 수 자리로 비워 둔다
+        // 맨 위 22%는 수 자리로 비워 둔다. 입으로 볼 것은 막대 위쪽 몫
         const h = n ? Math.max(8, (n / scale) * 78) : 0;
+        const lip = n ? Math.round(((lips[i] ?? 0) / n) * 100) : 0;
         return (
-          <li key={i} data-today={i === 0 || undefined} data-empty={n === 0 || undefined} data-week={i === 7 || undefined} aria-hidden>
-            <span className={css.dayCol} style={{ ['--h' as string]: `${h}%` }}>
+          <li key={i} data-today={i === 0 || undefined} data-empty={n === 0 || undefined} aria-hidden>
+            <span className={css.dayCol} style={{ ['--h' as string]: `${h}%`, ['--lip' as string]: `${lip}%` }}>
               {n > 0 && <em className="num">{n}</em>}
               <motion.i
                 initial={reduce ? false : { scaleY: 0 }} animate={{ scaleY: 1 }}
-                transition={{ delay: 0.06 + i * 0.025, duration: 0.42, ease: EASE }}
+                transition={{ delay: 0.06 + i * 0.03, duration: 0.42, ease: EASE }}
               />
             </span>
             <span className={css.dayName}>{i === 0 ? '오늘' : fmtWd(day)}</span>
@@ -105,21 +109,28 @@ function Days({ counts, today }: { counts: number[]; today: Date }) {
 
 /** "오늘 8개, 내일 4개, 일주일 안에 3개 다시 나와요": the forecast as one sentence (결정 0017 §5) */
 function dueSentence(counts: number[], next: number | null, now: number): string {
-  const week = counts.slice(2, 8).reduce((a, n) => a + n, 0);
+  const week = counts.slice(2, 7).reduce((a, n) => a + n, 0);
   const parts = [counts[0] ? `오늘 ${counts[0]}개` : '', counts[1] ? `내일 ${counts[1]}개` : '', week ? `일주일 안에 ${week}개` : ''].filter(Boolean);
   if (parts.length) return `${parts.join(', ')} 다시 나와요`;
-  return next ? `다음 복습은 ${aheadLabel(next, now)}예요` : '2주 안에 다시 나올 짝은 없어요';
+  return next ? `다음 복습은 ${aheadLabel(next, now)}예요` : '일주일 안에 다시 나올 것은 없어요';
 }
 
-/** 무대: 앞으로 2주 막대. 머리에 '앞으로 2주'와 모두 몇 개 */
-function Stage({ counts, today, total }: { counts: number[]; today: Date; total: number }) {
+/** 무대: 앞으로 7일 막대. 머리에 '앞으로 7일'과 모두 몇 개, 입으로 볼 것이 있으면 두 색의 이름 */
+function Stage({ counts, lips, today, total }: { counts: number[]; lips: number[]; today: Date; total: number }) {
+  const anyLips = lips.some(Boolean);
   return (
-    <div className={`${sub.stage} ${css.stage}`}>
+    <div className={`${sub.stage} ${css.stage}`} data-key={anyLips || undefined}>
       <p className={sub.stageHead}>
-        <b>앞으로 2주</b>
+        <b>앞으로 7일</b>
         <span>{total ? <>모두 <b className="num">{total}</b>개</> : '아직 없어요'}</span>
       </p>
-      <Days counts={counts} today={today} />
+      <Days counts={counts} lips={lips} today={today} />
+      {anyLips && (
+        <p className={css.stageKey} aria-hidden>
+          <span><i data-k="listen" />들을 짝</span>
+          <span><i data-k="lips" />입으로 볼 것</span>
+        </p>
+      )}
     </div>
   );
 }
@@ -129,6 +140,12 @@ function Start({ onboarded, label }: { onboarded: boolean; label: string }) {
   return onboarded
     ? <Link to="/session/today" className={sub.go} viewTransition>{label}<ArrowRight size={20} weight="bold" aria-hidden /></Link>
     : <Link to="/welcome" className={sub.go}>내 시작점 3분 만들기<ArrowRight size={20} weight="bold" aria-hidden /></Link>;
+}
+
+/** 언제 헷갈렸는지 한 마디: '오늘 헷갈림', '어제 헷갈림', '3일 전 헷갈림'(날짜만 남아 뜻을 몰랐다, UX 리서처 채점 2026-12-09) */
+function missedAgo(at: number, now: number, word = '헷갈림'): string {
+  const n = daysBetween(startOfDay(at), startOfDay(now));
+  return n <= 0 ? `오늘 ${word}` : n === 1 ? `어제 ${word}` : n < 14 ? `${n}일 전 ${word}` : `${fmtDay(new Date(at))}에 ${word}`;
 }
 
 /** what was heard as what, with the right particles: "12월 2일에 ‘콩’을 ‘공’으로 들었어요" (읽기 프로그램용. 눈에는 큰 짝과 날짜 칩) */
@@ -141,7 +158,7 @@ const missLine = (c: PairCard) => {
  * 오늘 다시 볼 짝 하나: 색 면에 짝을 크게(밑줄 = 짝을 가르는 소리의 높낮이 색), 아래에 날짜 칩과 짝 듣기.
  * 무엇을 무엇으로 들었는지는 큰 짝이 말하므로 회색 설명 줄은 두지 않는다(전문가 2차 채점 2026-12-09).
  */
-function PairTile({ c }: { c: PairCard }) {
+function PairTile({ c, now }: { c: PairCard; now: number }) {
   const [a, b] = c.pair;
   return (
     <li className={css.tile} style={{ ['--c' as string]: pairColor(c.pair) }}>
@@ -150,7 +167,7 @@ function PairTile({ c }: { c: PairCard }) {
         <span className="visually-hidden">{a} / {b}, {missLine(c)}</span>
       </span>
       <span className={css.tileFoot}>
-        <span className={css.tileDate} aria-hidden>{fmtDay(new Date(c.lastMiss.at))}</span>
+        <span className={css.tileDate} aria-hidden>{missedAgo(c.lastMiss.at, now)}</span>
         <PairPlay sounds={[a, b]} round />
       </span>
     </li>
@@ -168,22 +185,81 @@ function PairRow({ c }: { c: PairCard }) {
   );
 }
 
-/** 다시 들을 짝(일주일 안, 그 뒤): 왼쪽 시작 단추 아래에서 두 칸의 끝선을 맞춘다 */
-function Later({ groups, titled, lead }: { groups: { id: string; title: string; cards: PairCard[] }[]; titled: string; lead: boolean }) {
+/** 입으로 볼 것의 나중 줄: '입' 꼬리표 + 말(또는 짝) + 다시 나오는 날 */
+function LipRow({ x }: { x: LipReviewItem }) {
+  return (
+    <Row
+      title={<><span className={css.lipTag}>입</span><span className={css.rowLip}>{x.vs ? `${x.say} / ${x.vs}` : lipShown(x)}</span><span className="visually-hidden">, 입으로 볼 것, {FROM[x.from]}</span></>}
+      value={`${fmtDay(new Date(x.due))}에 다시`}
+      inline
+    />
+  );
+}
+
+type LaterGroup = { id: string; title: string; cards: PairCard[]; lips: LipReviewItem[] };
+
+/** 다시 나올 것(일주일 안, 그 뒤): 왼쪽 시작 단추 아래에서 두 칸의 끝선을 맞춘다 */
+function Later({ groups, titled, lead }: { groups: LaterGroup[]; titled: string; lead: boolean }) {
   if (!groups.length) return null;
   // 넓이에 따라 칸을 옮겨 다시 붙으므로 따로 등장 움직임을 두지 않는다(옮길 때 깜박이지 않게)
   return (
     <section className={css.later} data-lead={lead || undefined} aria-labelledby="list-h">
       <div className={sub.sideHead}>
         <h2 id="list-h">{titled}</h2>
-        <span><span className="num">{groups.reduce((n, g) => n + g.cards.length, 0)}</span>개</span>
+        <span><span className="num">{groups.reduce((n, g) => n + g.cards.length + g.lips.length, 0)}</span>개</span>
       </div>
       {groups.map((g) => (
         <div key={g.id} className={css.group}>
-          <h3 className={css.groupH}>{g.title} <span className="num">{g.cards.length}개</span></h3>
-          <Rows framed={false} label={`${g.title} 다시 나올 짝`}>{g.cards.map((c) => <PairRow key={c.key} c={c} />)}</Rows>
+          <h3 className={css.groupH}>{g.title} <span className="num">{g.cards.length + g.lips.length}개</span></h3>
+          <Rows framed={false} label={`${g.title} 다시 나올 것`}>
+            {/* 들을 짝과 입으로 볼 것을 다시 나오는 날 차례로 섞는다 */}
+            {[
+              ...g.cards.map((c) => ({ at: c.card.due, el: <PairRow key={c.key} c={c} /> })),
+              ...g.lips.map((x) => ({ at: x.due, el: <LipRow key={x.id} x={x} /> })),
+            ].sort((p, q) => p.at - q.at).map((r) => r.el)}
+          </Rows>
         </div>
       ))}
+    </section>
+  );
+}
+
+/* ── 입으로 볼 것(독화 짝, 병원·은행에서 놓친 말, 맞혀 보기에서 놓친 말): 1·3·7일 ─────── */
+
+const FROM: Record<LipReviewFrom, string> = { lips: '독화', hospital: '병원', bank: '은행', say: '맞혀 보기' };
+
+/** 맞혀 보기로 여는 주소: 짝이면 그 둘 중에서 고른다 */
+const guessHref = (x: LipReviewItem) => `/practice/lips/say?${new URLSearchParams(x.vs ? { guess: x.say, or: x.vs } : { guess: x.say })}`;
+
+/**
+ * 오늘 입으로 볼 것(학습과학 검토 2026-12-09, learning 2): 색 면 줄에 말(짝은 ⇄)을 크게, 아래에 어디서 언제 놓쳤는지 칩.
+ * 줄을 누르면 글자를 가린 채 얼굴이 말하고 보기 중에서 고른다(아무 말 입모양의 맞혀 보기). 입만 보고 맞히면 3일, 7일 뒤로 간다.
+ */
+function LipsDue({ items, now }: { items: LipReviewItem[]; now: number }) {
+  return (
+    <section aria-labelledby="lips-h">
+      <div className={sub.sideHead}>
+        <h2 id="lips-h">입으로 볼 것</h2>
+        <span><span className="num">{items.length}</span>개</span>
+      </div>
+      <ul className={css.lips}>
+        {items.map((x) => {
+          const text = x.vs ? `${x.say}${x.vs}` : lipShown(x);
+          return (
+            <li key={x.id}>
+              <Link to={guessHref(x)} className={css.lip} viewTransition>
+                <span className={css.lipBig} data-long={text.length > 6 || undefined}>
+                  {x.vs ? <>{x.say}<i aria-hidden>⇄</i><span className="visually-hidden"> / </span>{x.vs}</> : lipShown(x)}
+                </span>
+                <span className={css.lipFoot}>
+                  <span className={css.tileDate}>{FROM[x.from]} · {missedAgo(x.lastMiss, now, '놓침')}</span>
+                  <span className={css.lipGo}>맞혀 보기<ArrowRight size={18} weight="bold" aria-hidden /></span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }
@@ -213,7 +289,7 @@ function Why({ meanR }: { meanR: number | null }) {
 }
 
 /** 자세히 보기: why these dates. The curve, stability and recall now stay folded (결정 0017 §5). */
-function Details({ cards, now, meanR }: { cards: PairCard[]; now: number; meanR: number | null }) {
+function Details({ cards, now, meanR, lips }: { cards: PairCard[]; now: number; meanR: number | null; lips: boolean }) {
   const span = TRACK_TO - TRACK_FROM;
   return (
     <details className={css.details}>
@@ -223,6 +299,7 @@ function Details({ cards, now, meanR }: { cards: PairCard[]; now: number; meanR:
       </summary>
       <div className={css.detailBody}>
         <Why meanR={meanR} />
+        {lips && <p className={css.whyLine}>입으로 볼 것은 <b>1일, 3일, 7일</b> 뒤에 다시 나와요. 소리 없이 입만 보고 맞혀야 다음 날짜로 가고, 놓치면 1일부터 다시 시작해요.</p>}
         {cards.length > 0 && (
           <div className={css.tracks}>
             <div className={css.trackHead} aria-hidden>
@@ -247,6 +324,7 @@ export function Review() {
   const reduce = useCalm();
   const sessions = usePractice((s) => s.sessions);
   const profile = useProfile((p) => p);
+  const lipItems = useLipReview();
   const d = useMemo(() => {
     const now = Date.now();
     const cards = reviewCards(sessions).sort((a, b) => a.card.due - b.card.due);
@@ -254,49 +332,57 @@ export function Review() {
     const tomorrow = addDays(today, 1).getTime();
     const counts = Array.from({ length: FORECAST }, (_, i) =>
       cards.filter((c) => (i === 0 ? c.card.due < tomorrow : daysBetween(today, new Date(c.card.due)) === i)).length);
+    const lips = lipForecast(lipItems, now, FORECAST);
+    const lipsDue = dueLips(lipItems, now);
+    const lipsLater = lipItems.filter((x) => x.due > now).sort((a, b) => a.due - b.due);
     const due = cards.filter((c) => c.card.due <= now);
     const plan = todayPlan(profile, sessions, now);
     const first = todayPlan(profile, [], now);
     const recalled = cards.filter((c) => c.card.stability !== null);
     const meanR = recalled.length ? Math.round((recalled.reduce((a, c) => a + retrievability(c.card, now), 0) / recalled.length) * 100) : null;
     const later = cards.filter((c) => c.card.due > now);
-    const groups = [
-      { id: 'today', title: '오늘', cards: cards.filter((c) => c.card.due < tomorrow) },
-      { id: 'week', title: '일주일 안', cards: cards.filter((c) => { const n = daysBetween(today, new Date(c.card.due)); return n > 0 && n <= 7; }) },
-      { id: 'later', title: '그 뒤', cards: cards.filter((c) => daysBetween(today, new Date(c.card.due)) > 7) },
-    ].filter((g) => g.cards.length);
-    return { now, today, cards, counts, due, plan, first, meanR, next: later.length ? later[0]!.card.due : null, groups };
-  }, [sessions, profile]);
+    const inWeek = (t: number) => { const n = daysBetween(today, new Date(t)); return n > 0 && n <= 7; };
+    const groups: LaterGroup[] = [
+      { id: 'today', title: '오늘', cards: cards.filter((c) => c.card.due < tomorrow), lips: [] as LipReviewItem[] },
+      { id: 'week', title: '일주일 안', cards: cards.filter((c) => inWeek(c.card.due)), lips: lipsLater.filter((x) => inWeek(x.due)) },
+      { id: 'later', title: '그 뒤', cards: cards.filter((c) => daysBetween(today, new Date(c.card.due)) > 7), lips: lipsLater.filter((x) => daysBetween(today, new Date(x.due)) > 7) },
+    ].filter((g) => g.cards.length + g.lips.length);
+    const nextAll = [later[0]?.card.due, lipsLater[0]?.due].filter((x): x is number => x !== undefined);
+    const sum = counts.map((n, i) => n + lips[i]!);
+    return { now, today, cards, counts, lips, sum, lipsDue, lipsTotal: lipItems.length, due, plan, first, meanR, next: nextAll.length ? Math.min(...nextAll) : null, groups };
+  }, [sessions, profile, lipItems]);
 
-  const empty = d.cards.length === 0;
+  const empty = d.cards.length === 0 && d.lipsTotal === 0;
   const todayCards = d.groups.find((g) => g.id === 'today')?.cards ?? [];
   const laterGroups = d.groups.filter((g) => g.id !== 'today');
   // 두 칸(넓은 틀 860 이상)일 때만 다시 들을 짝을 왼쪽 시작 단추 아래로. 한 칸이면 오늘 짝 다음(읽는 차례 그대로)
   const [wideRef, wideW] = useWidth<HTMLDivElement>(0, 0);
   const two = wideW >= 860;
-  const later = <Later groups={laterGroups} lead={two} titled={todayCards.length ? '다음에 다시 들을 짝' : '다시 들을 짝'} />;
+  const anyLipsLater = laterGroups.some((g) => g.lips.length);
+  const nowAny = todayCards.length + d.lipsDue.length > 0;
+  const later = <Later groups={laterGroups} lead={two} titled={anyLipsLater ? (nowAny ? '다음에 다시 나올 것' : '다시 나올 것') : todayCards.length ? '다음에 다시 들을 짝' : '다시 들을 짝'} />;
 
   return (
     <div className={sub.page}>
       <div ref={wideRef} className={sub.wide}>
-        <SubHead back={{ to: '/practice', label: '학습' }} title="복습" lead="헷갈린 짝을 잊어 갈 때쯤 다시 들려줘요." />
+        <SubHead back={{ to: '/practice', label: '학습' }} title="복습" lead="헷갈린 짝과 놓친 입모양을 잊어 갈 때쯤 다시 꺼내요." />
         <div className={sub.split}>
-          {/* 왼쪽: 앞으로 2주 무대 → 결과 한 문장 → 오늘 연습에 섞이는 만큼 → 시작 단추 하나 */}
+          {/* 왼쪽: 앞으로 7일 무대 → 결과 한 문장 → 오늘 연습에 섞이는 만큼 → 시작 단추 하나 */}
           <motion.section className={sub.leadCol} aria-labelledby="due-h" {...enter(1, reduce)}>
-            <Stage counts={d.counts} today={d.today} total={d.cards.length} />
+            <Stage counts={d.counts} lips={d.lips} today={d.today} total={d.cards.length + d.lipsTotal} />
             {empty ? (
               <>
                 <h2 id="due-h" className={sub.big}>아직 복습할 짝이 없어요</h2>
-                <p className={sub.say}>바꿔 들은 짝이 여기에 모여요</p>
+                <p className={sub.say}>바꿔 들은 짝과 놓친 입모양이 여기에 모여요</p>
                 <Start onboarded={profile.onboarded} label={`${d.first.step.title} 시작`} />
               </>
             ) : (
               <>
-                <h2 id="due-h" className={sub.big}>{dueSentence(d.counts, d.next, d.now)}</h2>
+                <h2 id="due-h" className={sub.big}>{dueSentence(d.sum, d.next, d.now)}</h2>
                 <p className={sub.say}>
                   {d.due.length
                     ? <>오늘 연습 <b className="num">{d.plan.items}</b>문제 중 <b className="num">{d.plan.counts.review}</b>문제로 섞여요</>
-                    : <>오늘은 새 소리로 연습해요</>}
+                    : d.lipsDue.length ? <>입으로 볼 것은 눌러서 바로 맞혀 봐요</> : <>오늘은 새 소리로 연습해요</>}
                 </p>
                 <Start onboarded={profile.onboarded} label={`${d.plan.step.title} 시작`} />
               </>
@@ -317,14 +403,19 @@ export function Review() {
                 {todayCards.length > 0 && (
                   <motion.section aria-labelledby="today-h" {...enter(2, reduce)}>
                     <div className={sub.sideHead}>
-                      <h2 id="today-h">오늘 다시 볼 짝</h2>
+                      <h2 id="today-h">오늘 다시 들을 짝</h2>
                       <span><span className="num">{todayCards.length}</span>개</span>
                     </div>
-                    <ul className={css.tiles}>{todayCards.map((c) => <PairTile key={c.key} c={c} />)}</ul>
+                    <ul className={css.tiles}>{todayCards.map((c) => <PairTile key={c.key} c={c} now={d.now} />)}</ul>
                   </motion.section>
                 )}
+                {d.lipsDue.length > 0 && (
+                  <motion.div {...enter(3, reduce)}>
+                    <LipsDue items={d.lipsDue} now={d.now} />
+                  </motion.div>
+                )}
                 {!two && later}
-                <Details cards={d.cards} now={d.now} meanR={d.meanR} />
+                <Details cards={d.cards} now={d.now} meanR={d.meanR} lips={d.lipsTotal > 0} />
               </>
             )}
           </div>

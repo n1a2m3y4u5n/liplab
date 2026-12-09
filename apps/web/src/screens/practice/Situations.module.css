@@ -25,13 +25,15 @@
 
 /* ── 단계 줄: 번호 원 + 이름. 지금 단계는 옅은 보라 면이 미끄러져 옮겨 간다 ── */
 .steps { flex: 1 1 100%; min-width: 0; }
-.steps ol { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 6px; }
+.steps ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .steps li { display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0; }
 .stepArrow { flex: none; color: var(--ink-4); display: none; }
 .step {
   position: relative; isolation: isolate; flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  height: 52px; padding: 0 8px; border: 0; border-radius: 16px; background: none; cursor: pointer;
-  box-shadow: inset 0 0 0 1.5px var(--paper-3); color: var(--ink); font: inherit; font-size: 1rem; font-weight: var(--fw-bold); letter-spacing: -0.02em; white-space: nowrap;
+  /* 글자 200%: 높이를 고정하지 않고 두 줄로 쌓는다(접근성 채점 2026-12-09, WCAG 1.4.4·1.4.10) */
+  min-height: 52px; padding: 6px 8px; border: 0; border-radius: 16px; background: none; cursor: pointer;
+  box-shadow: inset 0 0 0 1.5px var(--paper-3); color: var(--ink); font: inherit; font-size: 1rem; font-weight: var(--fw-bold); letter-spacing: -0.02em;
+  line-height: 1.25; text-align: center; word-break: keep-all;
   transition: box-shadow var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
@@ -40,7 +42,7 @@
 .stepOn { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--action-tint); box-shadow: inset 0 0 0 2px var(--action); }
 .step[aria-current='step'] { box-shadow: none; color: var(--action-ink); font-weight: var(--fw-heavy); }
 .stepN {
-  flex: none; width: 24px; height: 24px; border-radius: var(--r-pill); display: grid; place-items: center;
+  flex: none; min-width: 1.5em; height: 1.5em; padding: 0 0.2em; border-radius: var(--r-pill); display: grid; place-items: center;
   background: var(--paper-2); color: var(--ink); font-size: 0.9375rem; font-weight: var(--fw-heavy); font-variant-numeric: tabular-nums;
 }
 .step[aria-current='step'] .stepN { background: var(--surface); color: var(--action-ink); }
@@ -48,8 +50,7 @@
 .stepName { min-width: 0; }
 @media (min-width: 600px) {
   .stepArrow { display: block; }
-  .step { font-size: 1.0625rem; padding: 0 14px; gap: 8px; }
-  .stepN { width: 26px; height: 26px; }
+  .step { font-size: 1.0625rem; padding: 6px 14px; gap: 8px; }
 }
 @media (min-width: 900px) {
   .steps { flex: 0 1 600px; }
@@ -57,9 +58,15 @@
 
 /* ── 얼굴 무대 ── */
 .stageCol { display: grid; gap: 12px; min-width: 0; scroll-margin-top: 16px; }
-.stage { margin: 0; display: grid; gap: 10px; padding: 10px; border-radius: 30px; background: var(--tile-peach); min-width: 0; }
+/* 글자 줄은 얼굴 아래 테두리에 걸친 흰 알약 하나: 얼굴 아래 40px 빈 띠가 없다(디자이너 채점 2026-12-09) */
+.stage { margin: 0; display: grid; padding: 10px; border-radius: 30px; background: var(--tile-peach); min-width: 0; }
 .mover { position: relative; aspect-ratio: 4 / 3; border-radius: 22px; overflow: hidden; background: var(--paper-2); }
-.cap { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 52px; padding: 2px 8px 8px; min-width: 0; }
+.cap {
+  position: relative; z-index: 2; justify-self: center; display: grid; justify-items: center; align-content: center; gap: 8px;
+  min-width: min(200px, 100%); max-width: calc(100% - 24px); min-height: 52px; margin-top: -30px; padding: 8px 18px;
+  border-radius: 18px; background: var(--surface); box-shadow: 0 6px 20px rgb(27 24 51 / 0.12);
+}
+.capHint { font-size: 1.0625rem; font-weight: var(--fw-heavy); letter-spacing: -0.02em; color: var(--ink); text-align: center; word-break: keep-all; }
 .spoken { display: inline-flex; flex-wrap: wrap; justify-content: center; row-gap: 4px; font-size: 1.5rem; font-weight: var(--fw-heavy); line-height: 1.3; letter-spacing: -0.03em; color: var(--ink); word-break: keep-all; }
 .spoken span { padding: 0 1px 2px; transition: color var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out); }
 .spoken span[data-gap] { margin-left: 0.3em; }
@@ -92,6 +99,15 @@
 .count { font-size: 1.0625rem; font-weight: var(--fw-semibold); color: var(--ink-2); }
 .count b { color: var(--ink); font-weight: var(--fw-heavy); }
 .panelFoot { margin-top: auto; display: grid; gap: 8px; }
+/* 휴대폰·태블릿: 주 단추가 첫 화면에 보이게 아래에 붙는다(이 화면엔 탭 막대가 없다, UX 리서처 채점 2026-12-09) */
+@media (max-width: 1023px) {
+  .panelFoot {
+    position: sticky; z-index: 5; bottom: calc(env(safe-area-inset-bottom) + 12px);
+    margin-inline: -8px; padding: 8px; border-radius: 26px;
+    background: color-mix(in oklab, var(--paper) 90%, transparent);
+    backdrop-filter: saturate(1.6) blur(16px); -webkit-backdrop-filter: saturate(1.6) blur(16px);
+  }
+}
 .panelFoot:empty { display: none; }
 .panelFoot[data-two] { grid-template-columns: auto minmax(0, 1fr); }
 .goArrow { display: inline-block; margin-left: 8px; vertical-align: -4px; }
@@ -106,11 +122,13 @@
 .partHead > span { font-size: 1.0625rem; font-weight: var(--fw-semibold); color: var(--ink-2); }
 .partHead > span b { color: var(--ink); font-weight: var(--fw-heavy); }
 .partSay { display: none; }
-.keyChips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+/* 꼭 잡을 말: 누르는 것이 아니므로 흰 알약 없이 글자만 '성함 · 생년월일 · 처음'처럼 잇는다(UX 리서처 채점 2026-12-09) */
+.keyChips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; }
 .keyChips li {
-  display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 12px; background: var(--surface);
-  font-size: 1.0625rem; font-weight: var(--fw-heavy); letter-spacing: -0.02em; color: var(--ink);
+  display: inline-flex; align-items: baseline; white-space: nowrap;
+  font-size: 1.125rem; font-weight: var(--fw-heavy); letter-spacing: -0.02em; line-height: 1.5; color: var(--ink);
 }
+.keyChips li:not(:last-child)::after { content: '·' / ''; margin: 0 10px; color: var(--ink-2); font-weight: var(--fw-bold); } /* 점은 앞 낱말에 붙어 함께 줄을 바꾼다 */
 
 /* ① 입 보고 고르기 */
 .quizTop { display: flex; align-items: center; gap: 14px; min-width: 0; }
@@ -300,7 +318,7 @@
     word-break: keep-all; text-wrap: balance;
   }
   .partHead > b { font-size: 1.25rem; }
-  .keyChips li { height: 44px; padding: 0 16px; font-size: 1.125rem; }
+  .keyChips li { font-size: 1.25rem; }
   .spoken { font-size: 1.875rem; }
   .choice { min-height: 148px; font-size: 1.625rem; }
   /* 고르기 전에는 보기 칸이 판의 남는 높이를 채우고, 답하면 풀이가 들어오며 함께 줄어든다 */

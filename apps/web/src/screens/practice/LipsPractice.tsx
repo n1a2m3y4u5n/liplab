@@ -9,13 +9,13 @@ import { LIP_CONTENT, type LessonId } from '../../lips/content';
 import { buildLipDeck, deckSeed, requeue, type LipItem } from '../../lips/deck';
 import { contrastPoint, looksSame, targetClass, type LipClass } from '../../lips/visemes';
 import { lipReport, lipsProgress, nextLipStep, STATE_LABEL, useLipsPlayed, type NextStep } from '../../state/lips';
+import { lipReviewActions } from '../../state/lipsReview';
 import { practiceActions, usePractice, type SessionLog, type TrialLog } from '../../state/practice';
 import { LipStage, useLipClock } from '../../components/lips/Stage';
 import { SPEEDS, useClockTracks, type Speed } from '../../components/lips/Transport';
 import { loadClip, soundReady, VOICE_NAME, type Clip } from '../../components/lips/sound';
 import { trackFor } from '../../components/lips/tracks';
 import { Button, ButtonLink } from '../../components/ui/Button';
-import { ChoiceList } from '../../components/ui/ChoiceList';
 import { GearButton, SettingsSheet, SheetField, SheetRules } from '../../components/session/SettingsSheet';
 import { ProgressTicks } from '../../components/ui/ProgressTicks';
 import { Segmented } from '../../components/ui/Segmented';
@@ -23,6 +23,11 @@ import { EASE_OUT, enter, useCalm } from '../../components/ui/useCalm';
 import css from './LipsPractice.module.css';
 
 type Mode = 'visual' | 'av';
+/** '입만 | 소리와 입': 설정 시트 안에 숨어 있던 것을 빠르기 옆으로 꺼냈다(인공와우 사용자 검토 2026-12-09) */
+const MODES: { value: Mode; label: string }[] = [
+  { value: 'visual', label: '입만' },
+  { value: 'av', label: '소리와 입' },
+];
 type Kind = 'correct' | 'miss' | 'alike';
 type Answered = { picked: string; kind: Kind };
 
@@ -127,6 +132,9 @@ function Practice({ l }: { l: LipLesson }) {
       voice: item.voice,
     });
     if (kind === 'miss') setDeck((d) => requeue(d, index, seed));
+    // 간격 복습(1·3·7일, 입으로 볼 것): 첫 시도에서 틀린 짝을 넣고, 입만 보고 맞히면 앞으로 보낸다(입으로 같은 짝은 빼고)
+    if (!item.retest && kind === 'miss') lipReviewActions.miss({ say: item.answer, vs: picked, from: 'lips' });
+    if (!item.retest && kind === 'correct' && !heard) lipReviewActions.hit(item.answer, item.options);
     setAnswered({ picked, kind });
     haptic(kind === 'correct' ? 'success' : 'retry');
   };
@@ -158,23 +166,7 @@ function Practice({ l }: { l: LipLesson }) {
         <GearButton open={sheet} onOpen={() => setSheet(true)} />
       </header>
       <SettingsSheet open={sheet} onClose={() => setSheet(false)}>
-        {sound ? (
-          <ChoiceList<Mode>
-            name="lips-mode"
-            legend="보는 방법"
-            showLegend
-            look="lines"
-            value={mode}
-            onChange={(m) => {
-              if (m === 'av') void unlock(); // a tap: the browser lets the voice play from here on
-              setMode(m);
-            }}
-            choices={[
-              { value: 'visual', label: '입모양만', hint: '소리 없이 입만 보고 골라요. ‘익숙해요’는 이 방법으로만 세요.' },
-              { value: 'av', label: '소리와 입모양', hint: '기계 생성 음성과 함께 봐요. 보통 빠르기에서만 소리가 나요.' },
-            ]}
-          />
-        ) : (
+        {!sound && (
           <SheetField label="보는 방법" note="소리와 함께 보기는 녹음이 준비되면 열려요.">
             <p className={css.sheetValue}><Eye size={20} aria-hidden /> 입모양만</p>
           </SheetField>
@@ -183,6 +175,8 @@ function Practice({ l }: { l: LipLesson }) {
           `${deck.length}문제예요. 쉬운 짝부터, 뒤로 갈수록 이 수업의 짝이 나와요.`,
           '입으로 같은 짝은 점수에 넣지 않고, 왜 같은지 보여 줘요.',
           '틀리면 두 입을 천천히 나란히 보고, 조금 뒤 다시 나와요.',
+          ...(sound ? ['‘익숙해요’는 입만 보고 고른 문제로만 세요. 소리와 입은 기계 생성 음성과 함께 보고, 보통 빠르기에서만 소리가 나요.'] : []),
+          '틀린 짝은 다음 날 복습의 ‘입으로 볼 것’에 다시 나와요.',
         ]} />
       </SettingsSheet>
       <Item
@@ -191,6 +185,13 @@ function Practice({ l }: { l: LipLesson }) {
         item={item}
         mode={mode}
         sound={sound}
+        setMode={(m) => {
+          if (m === 'av') {
+            void unlock(); // a tap: the browser lets the voice play from here on
+            setSpeed(1); // the voice plays at 보통 only
+          }
+          setMode(m);
+        }}
         speed={speed}
         setSpeed={setSpeed}
         answered={answered}
@@ -204,9 +205,9 @@ function Practice({ l }: { l: LipLesson }) {
 
 /** One item: watch (autoplay), pick, then feedback that replays target and pick side by side, slowed. */
 function Item({
-  l, item, mode, sound, speed, setSpeed, answered, onChoose, onNext, last,
+  l, item, mode, sound, setMode, speed, setSpeed, answered, onChoose, onNext, last,
 }: {
-  l: LipLesson; item: LipItem; mode: Mode; sound: boolean | null; speed: Speed; setSpeed: (s: Speed) => void; answered: Answered | null;
+  l: LipLesson; item: LipItem; mode: Mode; sound: boolean | null; setMode: (m: Mode) => void; speed: Speed; setSpeed: (s: Speed) => void; answered: Answered | null;
   onChoose: (item: LipItem, picked: string, ms: number, heard: boolean) => void; onNext: () => void; last: boolean;
 }) {
   const calm = useCalm();
@@ -338,6 +339,7 @@ function Item({
           </Button>
           {!compare && <Segmented label="빠르기" value={speed} options={SPEEDS} onChange={setSpeed} />}
           {compare && <span className={css.slow}>천천히 0.5×로 나란히</span>}
+          {sound && !answered && <div className={css.modeBar}><Segmented label="보는 방법" value={mode} options={MODES} onChange={setMode} /></div>}
         </div>
         <p className={css.modeLine}>
           {mode === 'av' && clip ? (
@@ -462,7 +464,7 @@ const STEP_TEXT = (s: NextStep, l: LipLesson): { title: string; desc: string; to
     case 'listen':
       return { title: '소리와 함께 익히기', desc: '입으로 구별되지 않는 짝이 많았어요. 이 소리들은 듣기 연습과 함께 익혀요.', to: '/practice?track=listen', cta: '듣기 연습으로' };
     default:
-      return { title: '다른 날 한 번 더', desc: '‘익숙해요’는 다른 날에도 입모양만으로 맞힐 때 붙어요. 하루 쉬고 다시 보면 더 오래 남아요.', to: `/practice/lips/${l.id}/practice`, cta: '한 번 더 연습' };
+      return { title: '다른 날 한 번 더', desc: '‘익숙해요’는 다른 날에도 입만 보고 맞힐 때 붙어요. 헷갈린 짝은 1일·3일·7일 뒤 복습에 다시 나와요.', to: `/practice/lips/${l.id}/practice`, cta: '한 번 더 연습' };
   }
 };
 
@@ -522,7 +524,7 @@ function Done({ l, log, mode, close }: { l: LipLesson; log: SessionLog | null; m
                     </span>
                   ))}
                 </span>
-                <span className={css.dNote}>정답 → 고른 것. 수업의 나란히 비교에서 다시 볼 수 있어요.</span>
+                <span className={css.dNote}>정답 → 고른 것. 내일 복습의 ‘입으로 볼 것’에 다시 나와요.</span>
               </li>
             )}
             {report.retests > 0 && (

@@ -65,10 +65,11 @@
   transition: color var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out), transform var(--dur-press) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
-.chip[aria-checked='true'] { color: var(--on-action); }
+.chip[aria-checked='true'] { color: var(--action-ink); }
 .chip:active { transform: scale(0.96); }
 @media (hover: hover) { .chip[aria-checked='false']:hover { background: var(--action-tint); } }
-.chipOn { position: absolute; inset: 0; border-radius: inherit; background: var(--action); }
+/* 고른 칩: 옅은 보라 면 + 보라 안쪽 선(꽉 찬 보라는 주 단추 하나에만, 결정 0020) */
+.chipOn { position: absolute; inset: 0; border-radius: inherit; background: var(--action-tint); box-shadow: inset 0 0 0 1.5px var(--action); }
 .chipText { position: relative; }
 /* 글자 칩: 큰 글자 칸 */
 .chips[data-big] .chip { width: 60px; height: 60px; padding: 0; border-radius: 18px; font-size: 1.75rem; font-weight: var(--fw-heavy); }
@@ -78,7 +79,16 @@
   font-size: 1.0625rem; font-weight: var(--fw-bold); line-height: 1.5; color: var(--ink); word-break: keep-all;
 }
 
-/* 화면의 꽉 찬 보라 단추 하나 */
+/* 화면의 꽉 찬 보라 단추 하나. 휴대폰·태블릿은 화면 아래에 붙는다(이 화면엔 탭 막대가 없다) */
+.goBar { display: grid; min-width: 0; }
+@media (max-width: 1023px) {
+  .goBar {
+    position: sticky; z-index: 5; bottom: calc(env(safe-area-inset-bottom) + 12px);
+    margin-inline: -8px; padding: 8px; border-radius: 26px;
+    background: color-mix(in oklab, var(--paper) 90%, transparent);
+    backdrop-filter: saturate(1.6) blur(16px); -webkit-backdrop-filter: saturate(1.6) blur(16px);
+  }
+}
 .go {
   display: flex; align-items: center; justify-content: center; gap: 8px; height: 60px; padding: 0 24px; border-radius: 20px;
   background: var(--action); color: var(--on-action); text-decoration: none; font-size: 1.125rem; font-weight: var(--fw-heavy); letter-spacing: -0.02em;
@@ -131,7 +141,7 @@
   font-size: 2rem; font-weight: var(--fw-heavy); line-height: 1; color: var(--ink);
   transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
 }
-.still[aria-pressed='true'] .stillJamo { background: var(--action); color: var(--on-action); }
+.still[aria-pressed='true'] .stillJamo { background: var(--surface); color: var(--action-ink); box-shadow: inset 0 0 0 1.5px var(--action); }
 /* 줄에는 글자와 낱말만: 볼 것 문장은 얼굴 아래 한 줄 */
 .stillWord { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; min-width: 0; font-size: 1.5rem; font-weight: var(--fw-heavy); letter-spacing: -0.03em; color: var(--ink); }
 .still[aria-pressed='true'] .stillWord { color: var(--action-ink); }
@@ -166,7 +176,7 @@
   .stills .still { height: 100%; grid-template-columns: 96px minmax(0, 1fr); gap: 24px; padding: 16px 24px 16px 16px; background: #f6f5f9; border-color: transparent; }
   .stills .still[aria-pressed='true'] { background: var(--action-tint); border-color: var(--action); }
   .stills .stillJamo { width: 96px; height: 96px; border-radius: 26px; font-size: 3rem; background: var(--surface); }
-  .stills .still[aria-pressed='true'] .stillJamo { background: var(--action); }
+  .stills .still[aria-pressed='true'] .stillJamo { background: var(--surface); }
   .stills .stillWord { font-size: 2.25rem; }
   .stills .stillGlide { font-size: 1.25rem; }
   .side > a.play { align-self: flex-start; }
