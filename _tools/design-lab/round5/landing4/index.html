@@ -652,7 +652,6 @@ html[data-hero="b"] .hero-a { display: none; }
   position: relative;
   display: inline-block;
   color: rgba(16, 24, 40, 0.82);
-  transition: color 120ms var(--ease-out);
 }
 .hero-t__syl.is-spoken {
   color: #1243D6;
@@ -809,7 +808,6 @@ html[data-hero="b"] .hero-a { display: none; }
   display: inline-block;
   padding-bottom: 3px;
   color: rgba(16, 24, 40, 0.68);
-  transition: color 100ms var(--ease-out);
 }
 .hero-b__syl.is-spoken {
   color: #1243D6;
@@ -3088,9 +3086,13 @@ function updateHeroTitleFill(tSec, doneAll = false) {
       pct = Math.round(((tSec - item.t0) / Math.max(0.01, item.t1 - item.t0)) * 100);
       activeIdx = item.idx;
     }
+    const spoken = tSec >= item.t0;
+    if (spoken !== item.lastSpoken) {
+      item.lastSpoken = spoken;
+      item.el.classList.toggle('is-spoken', spoken);
+    }
     if (pct !== item.lastPct) {
       item.lastPct = pct;
-      item.el.classList.toggle('is-spoken', tSec >= item.t0);
       item.el.style.setProperty('--tbar', (pct / 100).toFixed(3));
       item.el.style.setProperty('--tbar-op', pct > 0 ? '1' : '0');
     }
@@ -3365,9 +3367,13 @@ function updateHeroSubtitleFill(tSec, isResting = false) {
     } else {
       pct = Math.round(((tSec - item.t0) / Math.max(0.01, item.t1 - item.t0)) * 100);
     }
+    const spoken = isResting || tSec >= item.t0;
+    if (spoken !== item.lastSpoken) {
+      item.lastSpoken = spoken;
+      item.el.classList.toggle('is-spoken', spoken);
+    }
     if (pct !== item.lastPct) {
       item.lastPct = pct;
-      item.el.classList.toggle('is-spoken', isResting || tSec >= item.t0);
       item.el.style.setProperty('--bar', (pct / 100).toFixed(3));
     }
   }
