@@ -3277,3 +3277,18 @@ a.v4-stepper-row.is-endless:hover {
     gap: 8px !important;
   }
 }
+
+/* 12-10 설정 계정 칸: 계정 화면을 오른쪽 칸에 바로(사장님 "관리 누르면 뜨는 걸 앞 탭에서") */
+.h1-detail-pane.is-account { background: transparent; box-shadow: none; padding: 0; }
+.h1-detail-pane.is-account, .h1-detail-pane.is-account #h1-acct-embed, .h1-detail-pane.is-account .s6-embedded { width: 100%; min-width: 0; }
+.h1-detail-pane.is-account .s6-embedded > .dc1-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; width: 100%; }
+.h1-detail-pane.is-account .s6-embedded .dc1-col { display: flex; flex-direction: column; gap: 16px; }
+.h1-nav-item .h1-row__title { white-space: nowrap; }
+.h1-nav-item .h1-row__val { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 8.5em; }
+.s6-pick-row { flex-wrap: wrap; gap: 12px; }
+.s6-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.s6-pick .btn { min-height: 44px; }
+.s6-embedded .row__left { flex-shrink: 0; }
+.s6-embedded .row__right { min-width: 0; }
+.s6-embedded .row__value, .s6-embedded .au-item-row__val { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s6-embedded .au-item-row__main { min-width: 0; }

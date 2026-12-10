@@ -244,6 +244,12 @@ async def start_oauth(
         raise AppError(503, "OAUTH_PROVIDER_UNAVAILABLE")
 
     user_id = ctx.user.id if mode == "link" else None
+    if mode == "link":
+        linked = (
+            (await ctx.db.execute(select(AuthIdentity).where(AuthIdentity.user_id == ctx.user.id))).scalars().first()
+        )
+        if linked is not None:
+            raise AppError(409, "PROVIDER_ALREADY_LINKED" if linked.provider == provider else "SOCIAL_ALREADY_LINKED")
     now = utcnow()
     ttl = ctx.settings.oauth_state_ttl_s
     expires_at = now + timedelta(seconds=ttl)
@@ -666,13 +672,14 @@ async def complete_oauth_link(ctx: Ctx, user: User, info: OAuthUserInfo) -> Auth
             return existing_sub
         raise AppError(409, "IDENTITY_IN_USE")
 
-    existing_prov = (
-        await ctx.db.execute(
-            select(AuthIdentity).where(AuthIdentity.user_id == user.id, AuthIdentity.provider == info.provider)
-        )
-    ).scalar_one_or_none()
-    if existing_prov is not None:
-        raise AppError(409, "PROVIDER_ALREADY_LINKED")
+    # 한 계정에는 외부 로그인 하나만 연결한다(2026-12-10 결정).
+    existing_any = (
+        (await ctx.db.execute(select(AuthIdentity).where(AuthIdentity.user_id == user.id))).scalars().first()
+    )
+    if existing_any is not None:
+        if existing_any.provider == info.provider:
+            raise AppError(409, "PROVIDER_ALREADY_LINKED")
+        raise AppError(409, "SOCIAL_ALREADY_LINKED")
 
     identity_id = uuid7()
     raw_email = (info.email or "").strip()

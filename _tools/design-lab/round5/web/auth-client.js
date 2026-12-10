@@ -18,6 +18,7 @@ const ERROR_TEXT = {
   OAUTH_EMAIL_EXISTS: '이 이메일로 이미 가입된 계정이 있어요. 로그인한 뒤 연결해 주세요.',
   IDENTITY_IN_USE: '이미 다른 계정에 연결된 소셜 계정이에요.',
   PROVIDER_ALREADY_LINKED: '이미 연결된 로그인 수단이에요.',
+  SOCIAL_ALREADY_LINKED: '외부 로그인은 한 계정에 하나만 연결할 수 있어요.',
   LAST_LOGIN_METHOD: '마지막 로그인 수단은 해제할 수 없어요. 다른 방법을 먼저 연결해 주세요.',
   VALIDATION_FAILED: '입력한 값을 다시 확인해 주세요.',
   CONFLICT: '처리할 수 없는 상태예요. 새로고침 뒤 다시 확인해 주세요.',

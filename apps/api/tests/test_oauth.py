@@ -250,12 +250,12 @@ def test_unlink_identity_and_last_login_method_forbidden(harness_factory: Harnes
     r_block = u.delete("/auth/identities/kakao")
     assert r_block.status_code == 409 and r_block.json()["code"] == "LAST_LOGIN_METHOD"
 
-    # Link Google -> now has 2 methods -> unlinking Kakao succeeds, then Google becomes last and is blocked!
-    s2 = u.post("/auth/oauth/google/start", {"mode": "link"}).json()
-    c2, st2 = _dev_approve(u, "google", s2["state"], s2["codeChallenge"], email="only-g@example.test", name="단독", subject="sub-only-g")
-    assert u.get(f"/auth/oauth/google/callback?code={c2}&state={st2}").status_code == 200
-    assert u.delete("/auth/identities/kakao").status_code == 200
-    assert u.delete("/auth/identities/google").status_code == 409
+    # 한 계정에 외부 로그인은 하나만: 이미 카카오가 있으면 구글 연결 시작부터 막힌다.
+    r_second = u.post("/auth/oauth/google/start", {"mode": "link"})
+    assert r_second.status_code == 409 and r_second.json()["code"] == "SOCIAL_ALREADY_LINKED"
+    r_same = u.post("/auth/oauth/kakao/start", {"mode": "link"})
+    assert r_same.status_code == 409 and r_same.json()["code"] == "PROVIDER_ALREADY_LINKED"
+    assert len(u.get("/auth/identities").json()["identities"]) == 1
 
     # 2. Password user links Naver -> can unlink Naver because password remains
     pw_user = User(dh)
@@ -263,6 +263,9 @@ def test_unlink_identity_and_last_login_method_forbidden(harness_factory: Harnes
     s3 = pw_user.post("/auth/oauth/naver/start", {"mode": "link"}).json()
     c3, st3 = _dev_approve(pw_user, "naver", s3["state"], s3["codeChallenge"], email="nav@example.test", name="네이버", subject="sub-nav-1")
     assert pw_user.get(f"/auth/oauth/naver/callback?code={c3}&state={st3}").status_code == 200
+    # 네이버가 연결된 동안 카카오는 연결할 수 없다
+    r_k = pw_user.post("/auth/oauth/kakao/start", {"mode": "link"})
+    assert r_k.status_code == 409 and r_k.json()["code"] == "SOCIAL_ALREADY_LINKED"
     assert pw_user.delete("/auth/identities/naver").status_code == 200
     assert pw_user.get("/auth/identities").json()["identities"] == []
 

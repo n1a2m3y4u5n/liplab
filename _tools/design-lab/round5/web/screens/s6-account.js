@@ -85,39 +85,29 @@ function renderLoggedIn({ user, identities, hasPassword, sessions, providers, fl
       </div>
       <span class="au-item-row__val">${esc(user.email)}</span>
     </div>`,
-    ...PROVIDERS.map((p) => {
-      const linked = linkedMap.get(p.id);
-      const pInfo = provMap.get(p.id);
-      const canLink = !pInfo || pInfo.enabled;
-      if (linked) {
-        const isLast = totalMethods <= 1;
-        return `<div class="au-item-row">
+    // 한 계정에 외부 로그인은 하나만(2026-12-10): 연결된 것이 있으면 그것만, 없으면 넷 중 하나를 고르게
+    ...(() => {
+      const linkedP = PROVIDERS.find((p) => linkedMap.has(p.id));
+      if (linkedP) {
+        const linked = linkedMap.get(linkedP.id);
+        return [`<div class="au-item-row">
           <div class="au-item-row__main">
-            <span class="au-item-row__title">${esc(p.label)}</span>
+            <span class="au-item-row__title">${esc(linkedP.label)}</span>
             <span class="au-pill au-pill--ok">연결됨</span>
             ${linked.email ? `<span class="au-item-row__val">${esc(linked.email)}</span>` : ''}
           </div>
-          <button
-            type="button"
-            class="btn btn-chip is-line"
-            data-unlink="${p.id}"
-            ${isLast ? 'aria-disabled="true" title="마지막 로그인 수단은 해제할 수 없어요"' : ''}
-          ><span>해제</span></button>
-        </div>`;
+          ${hasPassword ? `<button type="button" class="btn btn-chip is-line" data-unlink="${linkedP.id}"><span>해제</span></button>` : ''}
+        </div>`];
       }
-      return `<div class="au-item-row">
-        <div class="au-item-row__main">
-          <span class="au-item-row__title">${esc(p.label)}</span>
-          <span class="au-item-row__val">연결 안 됨</span>
-        </div>
-        <button
-          type="button"
-          class="btn btn-chip is-line"
-          data-link="${p.id}"
-          ${canLink ? '' : 'disabled'}
-        ><span>연결하기</span></button>
-      </div>`;
-    }),
+      return [`<div class="au-item-row s6-pick-row">
+        <div class="au-item-row__main"><span class="au-item-row__title">외부 로그인 하나 연결</span></div>
+        <div class="s6-pick">${PROVIDERS.map((p) => {
+          const pInfo = provMap.get(p.id);
+          const canLink = !pInfo || pInfo.enabled;
+          return `<button type="button" class="btn btn-chip is-line" data-link="${p.id}" ${canLink ? '' : 'disabled'}><span>${esc(p.label)}</span></button>`;
+        }).join('')}</div>
+      </div>`];
+    })(),
   ].join('');
 
   const sessionRows = (sessions || []).length
@@ -155,8 +145,7 @@ function renderLoggedIn({ user, identities, hasPassword, sessions, providers, fl
 
     <section class="dc1-panel" aria-label="연결된 로그인 수단">
       <div class="dc1-panel__head">
-        <h2>연결된 로그인 수단</h2>
-        <span class="dc1-panel__meta num">${totalMethods}개 연결</span>
+        <h2>로그인 수단</h2>
       </div>
       <div class="au-item-list">${identityRows}</div>
     </section>
@@ -171,11 +160,12 @@ function renderLoggedIn({ user, identities, hasPassword, sessions, providers, fl
   `;
 }
 
-export function render() {
+export function render(ctx) {
   useCss();
   ensureAuthCss();
-  return `<div class="page dc1-page au-page">
-    ${appHeader({ title: '계정·내 데이터', back: '#/settings', settings: false })}
+  const embedded = !!ctx?.embedded;
+  return `<div class="${embedded ? 's6-embedded au-page' : 'page dc1-page au-page'}">
+    ${embedded ? '' : appHeader({ title: '계정·내 데이터', back: '#/settings', settings: false })}
     <div class="dc1-split dc1-split--66">
       <div class="dc1-col" id="s6-left">
         <section class="dc1-panel" aria-label="계정 불러오는 중">

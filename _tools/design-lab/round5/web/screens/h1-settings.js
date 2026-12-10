@@ -21,6 +21,7 @@ function getGroups() {
 
   const snap = authClient.getCachedSession();
   const acctVal = snap.authenticated ? authClient.formatAccountLabel(snap.user) : '로그인 안 함';
+  const acctNav = snap.authenticated ? '로그인됨' : '로그인 안 함';
   const acctHeroTitle = snap.authenticated ? `${acctVal} · 백업 켜짐` : '기기 안 저장';
   const acctHeroMeta = snap.authenticated ? '연결 수단 · 기기 관리' : '내보내기 · 삭제 가능';
 
@@ -30,7 +31,7 @@ function getGroups() {
     { id: 'sound', title: '소리와 속도', icon: 'speaker', value: SPEED_LABELS[speedVal] || '보통', illust: 'intro-feat-listen', heroTitle: `기본 속도 ${SPEED_LABELS[speedVal] || '보통'}`, heroMeta: p.autoplay !== false ? '자동 재생 켜짐' : '자동 재생 꺼짐' },
     { id: 'notify', title: '알림', icon: 'bell', value: notifyTime ? `매일 ${notifyTime}` : '꺼짐', illust: 'app-welcome', heroTitle: notifyTime ? `매일 ${notifyTime}` : '알림 꺼짐', heroMeta: '매일 연습 알림' },
     { id: 'plans', title: '요금제', icon: 'heart', value: '지금은 무료', illust: 'app-plan', heroTitle: '지금은 모두 무료', heroMeta: '자동 결제 없음' },
-    { id: 'account', title: '계정과 데이터', icon: 'lock', value: acctVal, illust: 'app-empty-history', heroTitle: acctHeroTitle, heroMeta: acctHeroMeta },
+    { id: 'account', title: '계정과 데이터', icon: 'lock', value: acctNav, illust: 'app-empty-history', heroTitle: acctHeroTitle, heroMeta: acctHeroMeta },
     { id: 'help', title: '도움말', icon: 'question', value: '약관·문의', illust: 'intro-hero', heroTitle: '도움말과 약관', heroMeta: 'FAQ · 의견 · 약관' },
   ];
 }
@@ -168,7 +169,7 @@ function renderShell(activeId) {
   return `
     <div class="h1-desktop only-pc">
       <nav class="h1-nav-card" aria-label="설정 묶음 목록" data-stagger>${navItems}</nav>
-      <section class="h1-detail-pane" aria-label="${esc(active.title)} 상세" data-stagger>${renderDesktopDetail(active)}</section>
+      <section class="h1-detail-pane${active.id === 'account' ? ' is-account' : ''}" aria-label="${esc(active.title)} 상세" data-stagger>${active.id === 'account' ? '<div id="h1-acct-embed"></div>' : renderDesktopDetail(active)}</section>
     </div>
     <div class="h1-mobile only-mobile">${renderMobileSections(groups)}</div>
   `;
@@ -190,11 +191,25 @@ export function mount(root, ctx) {
   let cleanSlot = null;
   const slot = root.querySelector('#h1-root');
 
+  let acctClean = null;
+  async function mountAccount() {
+    const host = slot.querySelector('#h1-acct-embed');
+    if (!host || !host.offsetParent) return; // 휴대폰에서는 따로 화면으로 감
+    const mod = await import('./s6-account.js');
+    if (!host.isConnected) return;
+    host.innerHTML = mod.render({ embedded: true, query: new URLSearchParams() });
+    const c1 = enhance(host);
+    const c2 = mod.mount(host, { embedded: true, query: new URLSearchParams() });
+    acctClean = () => { try { c2?.(); } catch { /* */ } try { c1?.(); } catch { /* */ } };
+  }
+
   function rerender() {
+    if (acctClean) { acctClean(); acctClean = null; }
     if (cleanSlot) { cleanSlot(); cleanSlot = null; }
     slot.innerHTML = renderShell(activeId);
     cleanSlot = enhance(slot);
     bind();
+    if (activeId === 'account') mountAccount();
   }
 
   function bind() {
@@ -256,8 +271,10 @@ export function mount(root, ctx) {
 
   bind();
   staggerIn(root);
+  if (activeId === 'account') mountAccount();
   let alive = true;
-  const unsub = authClient.subscribe(() => { if (alive) rerender(); });
-  authClient.getSession().then(() => { if (alive) rerender(); });
-  return () => { alive = false; unsub(); if (cleanSlot) cleanSlot(); };
+  // 계정 칸이 열려 있으면 그 안에서 스스로 새로 그리므로 설정 전체를 다시 그리지 않는다(무한 갱신 방지)
+  const unsub = authClient.subscribe(() => { if (alive && activeId !== 'account') rerender(); });
+  authClient.getSession().then(() => { if (alive && activeId !== 'account') rerender(); });
+  return () => { alive = false; unsub(); if (acctClean) acctClean(); if (cleanSlot) cleanSlot(); };
 }
