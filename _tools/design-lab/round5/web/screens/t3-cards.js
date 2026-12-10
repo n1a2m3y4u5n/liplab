@@ -4,29 +4,33 @@ import { QUICK_CARDS, CARD_PLACEHOLDER } from '../data.js';
 import { staggerIn } from '../motion.js';
 import { showHref } from './dc3-extra.js';
 
-const START_TEXT = '목이 아파서 내과 접수하러 왔어요';
+const QUICK_ICONS = ['speaker', 'lips', 'pencil', 'hospital', 'hospital', 'user'];
 
 export function render() {
-  const tiles = QUICK_CARDS.map((t) => `<a class="dc3-tile" href="${esc(showHref(t))}" data-ripple>
-    <span>${esc(t)}</span>
+  const tiles = QUICK_CARDS.map((t, i) => `<a class="dc3-tile" href="${esc(showHref(t))}" data-ripple>
+    <span class="dc3-tile__head">
+      <span class="dc3-tile__ico" aria-hidden="true">${icon(QUICK_ICONS[i] || 'cards', { size: 'sm' })}</span>
+      <span class="dc3-tile__txt">${esc(t)}</span>
+    </span>
     <span class="dc3-tile__foot"><span>크게 보여 주기</span>${icon('arrow-right', { size: 'xs' })}</span>
   </a>`).join('');
 
   const input = `<section class="v4-surface dc3-say" aria-label="직접 쓴 말을 큰 글씨로 보여 주기">
     <div class="v4-wash v4-t1-hero__top" data-type="listen">
       <div>
-        <span class="v4-kicker">현장 대화 카드</span>
+        <span class="v4-kicker">대화 카드</span>
         <h2 class="v4-h1" style="margin-top:8px">화면 가득 크게 띄워요</h2>
       </div>
       <div class="v4-t1-hero__art">${visIllust('intro-feat-cards', { decorative: true })}</div>
     </div>
     <div class="dc3-say__inner">
-      <div class="field">
+      <div class="field dc3-say__field">
         <label class="sr-only" for="t3-text">지금 보여 줄 말</label>
-        <textarea class="field__input dc3-say__input" id="t3-text" rows="2" maxlength="120" placeholder="${esc(CARD_PLACEHOLDER)}">${esc(START_TEXT)}</textarea>
+        <textarea class="field__input dc3-say__input" id="t3-text" rows="2" maxlength="120" placeholder="${esc(CARD_PLACEHOLDER)}"></textarea>
+        <button type="button" class="dc3-say__clear" id="t3-clear" aria-label="입력 지우기" hidden>${icon('x', { size: 'xs' })}</button>
       </div>
-      <p class="dc3-say__empty" id="t3-empty" hidden>${icon('info', { size: 'sm' })}<span>글을 쓰거나 자주 쓰는 말을 눌러 주세요.</span></p>
-      ${button({ label: '화면 가득 크게 보여 주기', variant: 'primary', icon: 'text-aa', href: showHref(START_TEXT), block: true, id: 't3-show' })}
+      <p class="dc3-say__empty" id="t3-empty" hidden>${icon('info', { size: 'sm' })}<span>글을 쓰거나 오른쪽 자주 쓰는 말을 눌러 주세요.</span></p>
+      ${button({ label: '화면 가득 크게 보여 주기', variant: 'primary', icon: 'text-aa', href: showHref(QUICK_CARDS[0]), block: true, id: 't3-show' })}
     </div>
   </section>`;
 
@@ -54,22 +58,43 @@ export function render() {
   </div>`;
 }
 
-export function mount(root) {
+export function mount(root, ctx) {
   staggerIn(root);
   const ta = root.querySelector('#t3-text');
   const go = root.querySelector('#t3-show');
+  const clearBtn = root.querySelector('#t3-clear');
   const empty = root.querySelector('#t3-empty');
   const sync = () => {
     const v = ta.value.trim();
+    if (clearBtn) clearBtn.hidden = !v;
     if (v) {
       go.setAttribute('href', showHref(v));
       go.removeAttribute('aria-disabled');
+      empty.hidden = true;
     } else {
-      go.removeAttribute('href');
-      go.setAttribute('aria-disabled', 'true');
+      go.setAttribute('href', showHref(QUICK_CARDS[0]));
+      go.removeAttribute('aria-disabled');
     }
-    empty.hidden = !!v;
   };
   ta.addEventListener('input', sync);
+  ta.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      const v = ta.value.trim();
+      if (v) { e.preventDefault(); ctx.go(showHref(v)); }
+    }
+  });
+  clearBtn?.addEventListener('click', () => {
+    ta.value = '';
+    sync();
+    ta.focus();
+  });
+  go?.addEventListener('click', (e) => {
+    const v = ta.value.trim();
+    if (!v) {
+      e.preventDefault();
+      empty.hidden = false;
+      ta.focus();
+    }
+  });
   sync();
 }

@@ -116,7 +116,10 @@ function renderBody(emptyOverride = false) {
 
   const inputCard = `<section class="v4-surface" aria-label="상황 입력">
     <div class="v4-wash v4-t1-hero__top" data-type="talk">
-      <h2 class="v4-h1">어떤 상황을 미리 연습할까요?</h2>
+      <div>
+        <span class="v4-kicker" data-type="talk">베타 동안 무료</span>
+        <h2 class="v4-h1" style="margin-top:8px">어떤 상황을 미리 연습할까요?</h2>
+      </div>
     </div>
     <div class="dc3-say__inner">
       <div class="p9-input-box">
@@ -183,7 +186,6 @@ export function render(ctx) {
       title: '내 상황 만들기',
       back: '#/practice/situation',
       settings: false,
-      actions: '<span class="p9-beta-badge">베타 동안 무료</span>',
     })}
     <div id="p9-setup-slot">${renderBody(emptyOverride)}</div>
   </div>`;

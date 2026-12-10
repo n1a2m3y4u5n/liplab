@@ -197,7 +197,7 @@ async function rawFetch(path, { method = 'GET', body, csrf = true, rawResponse =
 }
 
 export async function getSession({ force = false } = {}) {
-  const fresh = state.loaded && !state.serverDown && (Date.now() - state.checkedAt < 15000);
+  const fresh = state.loaded && (Date.now() - state.checkedAt < 15000);
   if (!force && fresh) return getCachedSession();
   if (inflightSession) return inflightSession;
 
@@ -221,6 +221,9 @@ export async function getSession({ force = false } = {}) {
 
 export async function getProviders({ force = false } = {}) {
   if (!force && providersCache) return providersCache;
+  if (!force && state.serverDown && (Date.now() - state.checkedAt < 15000)) {
+    return { devProviderEnabled: false, providers: [], serverDown: true };
+  }
   try {
     const data = await rawFetch('/auth/providers', { method: 'GET', csrf: false });
     providersCache = data;

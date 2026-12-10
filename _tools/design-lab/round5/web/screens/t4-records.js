@@ -88,6 +88,7 @@ function renderMapInner(mode) {
       <a class="btn btn-head-link" href="${m.href}"><span>20자모 전체</span>${icon('caret-right', { size: 'xs' })}</a>
     </div>
     ${mapLegend(mode)}
+    <p class="v4-map-bar__caption num">익숙 ${fam} · 연습 ${prac} · 남음 ${todo}</p>
     <div class="v4-map-bar" role="img" aria-label="익숙함 ${fam}개, 연습 중 ${prac}개, 아직 안 함 ${todo}개">
       <span class="v4-map-bar__seg is-familiar" style="width:${famPct}%"></span>
       ${pracPct > 0 ? `<span class="v4-map-bar__seg is-practicing" style="width:${pracPct}%"></span>` : ''}
@@ -220,7 +221,8 @@ export function render(ctx) {
   const tools = list([
     ...RECORD_TOOLS.map((t) => listRow({ title: t.title, icon: t.icon, value: t.value, href: t.to })),
     listRow({ title: '주간·전이 추이', icon: 'chart', value: '조건별·목소리', href: '#/records/trends' }),
-    listRow({ title: '내 정도 자세히 (정밀 체크·검사표)', icon: 'ear', value: '열기', href: '#/settings/profile' }),
+    listRow({ title: '스토리·놀이 최근 활동', icon: 'play-hub', value: '시즌 1 · 놀이 5종', href: '#/play' }),
+    listRow({ title: '내 듣기 프로필 (체크 다시)', icon: 'ear', value: '열기', href: '#/settings/profile' }),
   ], { label: '기록 도구' });
 
   return `<div class="page">

@@ -103,9 +103,9 @@ function renderSayView({ sayText, speed, cam, fallback }) {
       <div class="lip-fallback" role="region" aria-label="3D 얼굴 미지원 안내">
         ${illust('app-empty-3d')}
         <h2 class="lip-fallback__title">3D 얼굴을 열 수 없어요</h2>
-        <p class="lip-fallback__text">큰 글씨 카드로 바로 보여 줄 수 있어요.</p>
+        <p class="lip-fallback__text">대화 카드로 바로 보여 줄 수 있어요.</p>
         <div class="lip-fallback__actions">
-          ${button({ label: '큰 글씨 카드', variant: 'primary', href: `#/cards/show?text=${encodeURIComponent(sayText)}` })}
+          ${button({ label: '대화 카드', variant: 'primary', href: `#/cards/show?text=${encodeURIComponent(sayText)}` })}
         </div>
       </div>
     `

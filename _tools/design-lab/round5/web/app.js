@@ -3,7 +3,7 @@
 // - 틀: 휴대폰 아래 4탭(+ 위 설정), PC 왼쪽 사이드바, 집중 화면 위 진행 막대.
 // - 처음 열면 round4/loading2 기반 로딩 화면이 나온 뒤 오늘 화면으로 간다.
 
-import { ROUTES, ROUTE_MAP } from './routes.js';
+import { ROUTES, ROUTE_MAP, matchRoute } from './routes.js';
 import { icon, iconButton, progress, setProgress, enhance, installPressFeedback, closeAllOverlays, toast } from './components.js';
 import { initTheme, mountThemeSwitcher } from './theme.js';
 import { showLoading } from './loading.js';
@@ -92,6 +92,10 @@ function parseHash() {
     path = '/play';
     try { history.replaceState(null, '', '#/play'); } catch { /* ignore */ }
   }
+  if (path === '/play/cafe') {
+    path = '/play/situation';
+    try { history.replaceState(null, '', `#/play/situation${q ? `?${q}` : ''}`); } catch { /* ignore */ }
+  }
   return { path, query: new URLSearchParams(q), isRoot: false };
 }
 
@@ -160,15 +164,9 @@ async function renderRoute() {
   stopTts();
   closeAllOverlays();
   const { path, query, isRoot } = parseHash();
-  let found = ROUTE_MAP.get(path);
-  let params = {};
-  if (!found && path.startsWith('/help/inquiries/')) {
-    const id = path.slice('/help/inquiries/'.length);
-    if (id && !id.includes('/')) {
-      found = ROUTE_MAP.get('/help/inquiries/:id');
-      params = { id: decodeURIComponent(id) };
-    }
-  }
+  const matched = matchRoute(path);
+  const found = matched.route;
+  const params = matched.params;
 
   if (cleanupScreen) { try { cleanupScreen(); } catch { /* ignore */ } cleanupScreen = null; }
   if (cleanupEnhance) { try { cleanupEnhance(); } catch { /* ignore */ } cleanupEnhance = null; }
@@ -251,7 +249,6 @@ async function boot() {
   applyPrefs();
   buildShell();
   installPressFeedback();
-  authClient.getSession().catch(() => {});
   mountThemeSwitcher({
     routes: ROUTES,
     onReplayLoading: () => showLoading(),

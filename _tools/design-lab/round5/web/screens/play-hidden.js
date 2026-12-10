@@ -308,7 +308,7 @@ function drawNaturalObject(label, x, y, accent, found, hinted) {
   }
 
   return `<g>
-    <circle class="gm2-hs-halo" cx="${x}" cy="${y}" r="40" fill="${found ? 'rgba(22,163,74,0.16)' : hinted ? 'rgba(21,93,252,0.16)' : 'rgba(21,93,252,0.08)'}" stroke="${found ? '#16A34A' : hinted ? '#155DFC' : 'transparent'}" stroke-width="3" stroke-dasharray="${hinted && !found ? '6 5' : '0'}" opacity="${found || hinted ? 1 : 0}" />
+    <circle class="gm2-hs-halo" cx="${x}" cy="${y}" r="46" fill="${found ? 'rgba(22,163,74,0.16)' : hinted ? 'rgba(21,93,252,0.16)' : 'rgba(21,93,252,0.08)'}" stroke="${found ? '#16A34A' : hinted ? '#155DFC' : 'transparent'}" stroke-width="3" opacity="${found || hinted ? 1 : 0}" />
     ${art}
     ${found ? `
       <rect x="${x - 40}" y="${y + 24}" width="80" height="24" rx="12" fill="#16A34A" />
@@ -440,6 +440,10 @@ export function mount(root, ctx) {
             ${icon('play', { size: 'sm', fill: true })}
             <span>${esc(sc.title)} 시작</span>
           </button>
+          <div class="gm1-sub-links">
+            <a class="btn btn-tertiary" href="#/practice/listen">듣기 연습으로</a>
+            <a class="btn btn-tertiary" href="#/play">다른 놀이 고르기</a>
+          </div>
         </section>
       </div>
     `;

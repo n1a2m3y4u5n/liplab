@@ -1,5 +1,6 @@
 // 인증 화면 공용 왼쪽 장면 · 파도 타는 도카 (AU1 · AU2 · AU3 공유)
-// - 인라인 SVG + 단일 rAF로 3겹 파도, 도카 높이·기울기, 눈 깜빡임, 물보라, 기포 상승·터짐을 60fps 동기화.
+// - 인라인 SVG + 단일 rAF로 3겹 파도, 도카 높이·기울기·꼭대기 몸 젖힘, 눈 깜빡임,
+//   경사 반응 물보라, 기포 상승 및 수면 타원 팝을 60fps 동기화.
 // - 모듈 공용 시계(clock)를 써서 #/auth ↔ #/auth/email ↔ #/auth/reset 이동 시에도 파도가 끊기지 않는다.
 // - visibilitychange로 백그라운드 탭에서 즉시 정지, prefers-reduced-motion / data-reduce-motion이면 정지 명장면.
 // - 장식 그래픽은 aria-hidden="true", 문구만 보조기기에 읽힌다.
@@ -9,7 +10,7 @@ import { reducedMotion } from '../motion.js';
 const TAU = Math.PI * 2;
 const PERIOD = 600;
 const DOKA_X = 300;
-const STATIC_T = 2.15; // 움직임 줄이기 시 가장 예쁜 정지 순간
+const STATIC_T = 3.65; // 움직임 줄이기 시 가장 예쁜 정지 순간 (파도 마루 가까이 신나게 올라탄 순간)
 
 // 도카 2D 원본 몸통·미소 (mascot.js와 100% 동일)
 const DOKA_BODY = 'M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z';
@@ -26,26 +27,26 @@ const clock = {
 // 실제 바다 파도 형태 (비대칭 스톡스/트로코이드 파형: 넓은 골 + 둥글고 살짝 앞으로 쏠린 마루)
 function waveBackY(u) {
   const th = (u / PERIOD) * TAU;
-  return 416
-    - 15 * Math.cos(th + 0.9)
-    - 5.5 * Math.cos(2 * th + 1.3)
-    - 2.0 * Math.cos(3 * th + 2.1);
+  return 356
+    - 14 * Math.cos(th + 0.9)
+    - 5.0 * Math.cos(2 * th + 1.3)
+    - 1.8 * Math.cos(3 * th + 2.1);
 }
 
 function waveMidY(u) {
   const th = (u / PERIOD) * TAU;
-  return 470
-    - 25 * Math.cos(th)
-    - 9.5 * Math.cos(2 * th - 0.55)
-    - 3.2 * Math.cos(3 * th - 1.15);
+  return 410
+    - 24 * Math.cos(th)
+    - 8.8 * Math.cos(2 * th - 0.55)
+    - 2.9 * Math.cos(3 * th - 1.15);
 }
 
 function waveFrontY(u) {
   const th = (u / PERIOD) * TAU;
-  return 534
-    - 19 * Math.cos(th + 2.3)
-    - 6.5 * Math.cos(2 * th + 4.1)
-    - 2.2 * Math.cos(3 * th + 5.7);
+  return 476
+    - 17 * Math.cos(th + 2.3)
+    - 5.8 * Math.cos(2 * th + 4.1)
+    - 2.0 * Math.cos(3 * th + 5.7);
 }
 
 // Catmull-Rom → 부드러운 SVG 3차 베지어 경로 변환
@@ -79,8 +80,7 @@ function buildFoamRibbonPath(fn, baseY, minThick, maxThick, step = 20) {
   const botPts = [];
   for (let x = 0; x <= PERIOD * 2; x += step) {
     const y = fn(x);
-    // y가 작을수록(높을수록) 마루
-    const crest = Math.max(0, Math.min(1, (baseY + 26 - y) / 56));
+    const crest = Math.max(0, Math.min(1, (baseY + 24 - y) / 54));
     const slope = (fn(x + 6) - fn(x - 6)) / 12;
     const shoulder = slope > 0 ? Math.min(1, slope * 1.4) * 0.25 : 0;
     const thick = minThick + (maxThick - minThick) * Math.pow(Math.min(1, crest + shoulder), 1.35);
@@ -96,12 +96,12 @@ function buildFoamRibbonPath(fn, baseY, minThick, maxThick, step = 20) {
 // 파도 등줄기 위 잔거품 타원들 (2주기 반복)
 function buildFoamFlecks(fn) {
   const spots = [
-    { u: 44, dy: 18, rx: 14, ry: 3.2, op: 0.45 },
-    { u: 96, dy: 28, rx: 8, ry: 2.2, op: 0.32 },
-    { u: 162, dy: 14, rx: 11, ry: 2.6, op: 0.38 },
-    { u: 332, dy: 20, rx: 12, ry: 2.8, op: 0.36 },
-    { u: 518, dy: 16, rx: 15, ry: 3.2, op: 0.44 },
-    { u: 562, dy: 27, rx: 7, ry: 2.1, op: 0.30 },
+    { u: 44, dy: 18, rx: 14, ry: 3.0, op: 0.44 },
+    { u: 96, dy: 28, rx: 8, ry: 2.1, op: 0.30 },
+    { u: 162, dy: 14, rx: 11, ry: 2.5, op: 0.36 },
+    { u: 332, dy: 20, rx: 12, ry: 2.6, op: 0.34 },
+    { u: 518, dy: 16, rx: 15, ry: 3.0, op: 0.42 },
+    { u: 562, dy: 26, rx: 7, ry: 2.0, op: 0.28 },
   ];
   const out = [];
   for (const rep of [0, PERIOD]) {
@@ -116,33 +116,35 @@ function buildFoamFlecks(fn) {
 
 // 사전 계산된 정적 경로 문자열 (모듈 로드 시 1회만 생성)
 const PATH_BACK_FILL = buildWaveFillPath(waveBackY, 880, 20);
-const PATH_BACK_FOAM = buildFoamRibbonPath(waveBackY, 416, 1.8, 6.5, 20);
+const PATH_BACK_FOAM = buildFoamRibbonPath(waveBackY, 356, 1.6, 6.0, 20);
 const PATH_MID_FILL = buildWaveFillPath(waveMidY, 880, 20);
-const PATH_MID_FOAM = buildFoamRibbonPath(waveMidY, 470, 3.2, 13.5, 20);
+const PATH_MID_FOAM = buildFoamRibbonPath(waveMidY, 410, 3.0, 13.5, 20);
 const FLECKS_MID = buildFoamFlecks(waveMidY);
 const PATH_FRONT_FILL = buildWaveFillPath(waveFrontY, 880, 20);
-const PATH_FRONT_FOAM = buildFoamRibbonPath(waveFrontY, 534, 2.2, 9.2, 20);
+const PATH_FRONT_FOAM = buildFoamRibbonPath(waveFrontY, 476, 2.0, 8.5, 20);
 const FLECKS_FRONT = buildFoamFlecks(waveFrontY);
 
-// 물속 기포 7개 (크기·속도·위치·위상 제각각)
+// 물속 기포 7개 (PC: 깊은 바다 상단 y=650→476 / 모바일: 슬로건 위 수면 구간 및 좌우 여백에만 노출)
 const BUBBLES = [
-  { x: 78,  r: 6.2,  dur: 3.5, phase: 0.12, amp: 8,  freq: 2.4, startY: 790 },
-  { x: 156, r: 10.0, dur: 4.3, phase: 0.48, amp: 11, freq: 1.9, startY: 820 },
-  { x: 238, r: 4.8,  dur: 2.9, phase: 0.78, amp: 7,  freq: 2.8, startY: 760 },
-  { x: 344, r: 11.4, dur: 4.7, phase: 0.25, amp: 12, freq: 1.7, startY: 810 },
-  { x: 422, r: 6.8,  dur: 3.3, phase: 0.64, amp: 9,  freq: 2.3, startY: 775 },
-  { x: 492, r: 8.8,  dur: 4.0, phase: 0.90, amp: 10, freq: 2.0, startY: 805 },
-  { x: 548, r: 5.2,  dur: 3.1, phase: 0.36, amp: 7,  freq: 2.6, startY: 765 },
+  { x: 64,  r: 6.4,  dur: 3.4, phase: 0.14, amp: 8,  freq: 2.4, startY: 646, mobSafe: true },
+  { x: 146, r: 9.8,  dur: 4.2, phase: 0.48, amp: 10, freq: 1.9, startY: 666, mobSafe: false },
+  { x: 232, r: 5.0,  dur: 2.8, phase: 0.78, amp: 7,  freq: 2.8, startY: 632, mobSafe: false },
+  { x: 344, r: 10.8, dur: 4.6, phase: 0.26, amp: 11, freq: 1.7, startY: 660, mobSafe: false },
+  { x: 432, r: 6.8,  dur: 3.2, phase: 0.62, amp: 9,  freq: 2.3, startY: 640, mobSafe: false },
+  { x: 504, r: 8.4,  dur: 3.9, phase: 0.88, amp: 9,  freq: 2.0, startY: 654, mobSafe: true },
+  { x: 556, r: 5.4,  dur: 3.0, phase: 0.36, amp: 7,  freq: 2.6, startY: 638, mobSafe: true },
 ];
 
-// 서핑보드 뒤 물보라 점 6개
+// 서핑보드 뒤 물보라 점 8개 (파도 경사·마루 에너지에 반응)
 const SPRAYS = [
-  { phase: 0.00, vx: -58, vy: -42, r: 4.2, dur: 0.92 },
-  { phase: 0.18, vx: -76, vy: -28, r: 3.0, dur: 0.86 },
-  { phase: 0.34, vx: -46, vy: -52, r: 3.5, dur: 0.98 },
-  { phase: 0.52, vx: -68, vy: -36, r: 2.6, dur: 0.84 },
-  { phase: 0.70, vx: -52, vy: -46, r: 3.8, dur: 0.94 },
-  { phase: 0.86, vx: -84, vy: -22, r: 2.4, dur: 0.82 },
+  { phase: 0.00, vx: -62, vy: -48, r: 4.8, dur: 0.88 },
+  { phase: 0.13, vx: -86, vy: -34, r: 3.4, dur: 0.82 },
+  { phase: 0.26, vx: -50, vy: -60, r: 3.8, dur: 0.94 },
+  { phase: 0.39, vx: -76, vy: -40, r: 3.0, dur: 0.80 },
+  { phase: 0.52, vx: -56, vy: -54, r: 4.3, dur: 0.90 },
+  { phase: 0.65, vx: -92, vy: -26, r: 2.7, dur: 0.78 },
+  { phase: 0.78, vx: -42, vy: -50, r: 3.3, dur: 0.86 },
+  { phase: 0.90, vx: -72, vy: -44, r: 2.9, dur: 0.84 },
 ];
 
 // 3겹 파도 속도 (px/sec)
@@ -159,17 +161,22 @@ export function authBrandHtml() {
 /**
  * 왼쪽(모바일은 위쪽) 파도 타는 도카 장면 HTML.
  * @param {object} [o]
- * @param {string} [o.tagline] 기본: "입모양이 보이기<br class=\"au-surf__br\">시작하는 순간까지"
+ * @param {string} [o.tagline] 기본: "입모양이 보이기 <br class=\"au-surf__br\">시작하는 순간까지"
  */
 export function renderSurfPane({ tagline = '입모양이 보이기 <br class="au-surf__br">시작하는 순간까지' } = {}) {
   const id = `as${++uidSeq}`;
 
+  // 측면 시점에 맞춘 납작한 수평 타원 파문 + 톡 튀는 미세 물방울 2개
   const bubblesMarkup = BUBBLES.map((b, i) => `
     <g data-surf-bubble="${i}">
-      <circle cx="0" cy="0" r="${b.r}" fill="#FFFFFF" fill-opacity="0.22" stroke="#FFFFFF" stroke-opacity="0.86" stroke-width="1.8"/>
-      <circle cx="${(-b.r * 0.32).toFixed(1)}" cy="${(-b.r * 0.32).toFixed(1)}" r="${Math.max(1.4, b.r * 0.24).toFixed(1)}" fill="#FFFFFF" fill-opacity="0.88"/>
+      <circle cx="0" cy="0" r="${b.r}" fill="#FFFFFF" fill-opacity="0.22" stroke="#FFFFFF" stroke-opacity="0.88" stroke-width="1.8"/>
+      <circle cx="${(-b.r * 0.32).toFixed(1)}" cy="${(-b.r * 0.32).toFixed(1)}" r="${Math.max(1.5, b.r * 0.25).toFixed(1)}" fill="#FFFFFF" fill-opacity="0.90"/>
     </g>
-    <circle data-surf-pop="${i}" cx="0" cy="0" r="${b.r}" fill="none" stroke="#FFFFFF" stroke-opacity="0" stroke-width="2"/>
+    <g data-surf-pop="${i}" opacity="0">
+      <ellipse cx="0" cy="0" rx="${(b.r * 1.05).toFixed(1)}" ry="${(b.r * 0.34).toFixed(1)}" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>
+      <circle data-pop-drop-l="${i}" cx="-5" cy="-4" r="1.7" fill="#FFFFFF"/>
+      <circle data-pop-drop-r="${i}" cx="5" cy="-5" r="1.4" fill="#FFFFFF"/>
+    </g>
   `).join('');
 
   const spraysMarkup = SPRAYS.map((s, i) => `
@@ -182,9 +189,9 @@ export function renderSurfPane({ tagline = '입모양이 보이기 <br class="au
         <defs>
           <!-- 위는 맑은 하늘색 → 아래는 깊은 바다색 브랜드 파랑 그라데이션 -->
           <linearGradient id="${id}-sky" x1="0" y1="0" x2="0" y2="840" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#DCEEFF"/>
-            <stop offset="32%" stop-color="#B5DBFF"/>
-            <stop offset="56%" stop-color="#6EB2FF"/>
+            <stop offset="0%" stop-color="#D9ECFF"/>
+            <stop offset="26%" stop-color="#AED7FF"/>
+            <stop offset="48%" stop-color="#68ADFF"/>
             <stop offset="100%" stop-color="#1449D6"/>
           </linearGradient>
 
@@ -196,24 +203,24 @@ export function renderSurfPane({ tagline = '입모양이 보이기 <br class="au
           </radialGradient>
 
           <!-- 뒤 파도 -->
-          <linearGradient id="${id}-wb" x1="0" y1="395" x2="0" y2="840" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#69AEFF"/>
-            <stop offset="45%" stop-color="#3680FA"/>
+          <linearGradient id="${id}-wb" x1="0" y1="335" x2="0" y2="840" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#68ADFF"/>
+            <stop offset="45%" stop-color="#357FFA"/>
             <stop offset="100%" stop-color="#1854D8"/>
           </linearGradient>
 
           <!-- 중간 파도 (도카가 타는 주인공 파도) -->
-          <linearGradient id="${id}-wm" x1="0" y1="440" x2="0" y2="840" gradientUnits="userSpaceOnUse">
+          <linearGradient id="${id}-wm" x1="0" y1="382" x2="0" y2="840" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#2E7BFF"/>
             <stop offset="42%" stop-color="#155DFC"/>
             <stop offset="100%" stop-color="#0E3BB8"/>
           </linearGradient>
 
           <!-- 앞 파도 (깊은 바다 + 문구 바탕) -->
-          <linearGradient id="${id}-wf" x1="0" y1="510" x2="0" y2="840" gradientUnits="userSpaceOnUse">
+          <linearGradient id="${id}-wf" x1="0" y1="454" x2="0" y2="840" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#1652E4"/>
-            <stop offset="45%" stop-color="#0E3AB5"/>
-            <stop offset="100%" stop-color="#09247A"/>
+            <stop offset="48%" stop-color="#0D37AD"/>
+            <stop offset="100%" stop-color="#08206E"/>
           </linearGradient>
 
           <!-- 도카 몸통 (앱 토큰 자동 연동) -->
@@ -233,55 +240,51 @@ export function renderSurfPane({ tagline = '입모양이 보이기 <br class="au
           <linearGradient id="${id}-board" x1="0" y1="-12" x2="0" y2="14" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#FFFFFF"/>
             <stop offset="72%" stop-color="#F1F6FF"/>
-            <stop offset="100%" stop-color="#CBE0FF"/>
+            <stop offset="100%" stop-color="#C8DDFF"/>
           </linearGradient>
         </defs>
 
         <!-- 하늘 바탕 + 반투명 큰 원 2개 (예전 dev 로그인의 감성 계승) -->
         <rect x="0" y="0" width="600" height="840" fill="url(#${id}-sky)"/>
-        <circle cx="96" cy="112" r="196" fill="#FFFFFF" fill-opacity="0.22"/>
-        <circle cx="518" cy="236" r="134" fill="#FFFFFF" fill-opacity="0.16"/>
-        <circle cx="300" cy="368" r="168" fill="url(#${id}-sun)"/>
+        <circle cx="92" cy="84" r="184" fill="#FFFFFF" fill-opacity="0.22"/>
+        <circle cx="516" cy="186" r="128" fill="#FFFFFF" fill-opacity="0.16"/>
+        <circle cx="300" cy="304" r="176" fill="url(#${id}-sun)"/>
 
         <!-- 1겹: 원경 파도 -->
         <g data-surf-wave="back" opacity="0.82">
           <path d="${PATH_BACK_FILL}" fill="url(#${id}-wb)"/>
-          <path d="${PATH_BACK_FOAM}" fill="#FFFFFF" fill-opacity="0.42"/>
+          <path d="${PATH_BACK_FOAM}" fill="#FFFFFF" fill-opacity="0.44"/>
         </g>
 
         <!-- 2겹: 중경 파도 (도카가 타는 파도) -->
         <g data-surf-wave="mid">
           <path d="${PATH_MID_FILL}" fill="url(#${id}-wm)"/>
           ${FLECKS_MID}
-          <path d="${PATH_MID_FOAM}" fill="#FFFFFF" fill-opacity="0.92"/>
+          <path d="${PATH_MID_FOAM}" fill="#FFFFFF" fill-opacity="0.94"/>
         </g>
 
         <!-- 보드 뒤 물보라 점 -->
         <g data-surf-sprays>${spraysMarkup}</g>
 
         <!-- 서핑하는 도카 (파도 위상과 실시간 동기화) -->
-        <g data-surf-rider transform="translate(${DOKA_X} 465)">
-          <!-- 보드 아래 수면 거품 접지 그림자 -->
-          <ellipse cx="-2" cy="8" rx="88" ry="10" fill="#0B33A6" fill-opacity="0.20"/>
-          <ellipse cx="-44" cy="7" rx="34" ry="5.5" fill="#FFFFFF" fill-opacity="0.72"/>
+        <g data-surf-rider transform="translate(${DOKA_X} 410)">
+          <!-- 보드 아래 수면 거품 접지 그림자 & 앞코 물결 거품 -->
+          <ellipse cx="-2" cy="9" rx="92" ry="10" fill="#0B33A6" fill-opacity="0.20"/>
+          <ellipse cx="-48" cy="8" rx="38" ry="5.5" fill="#FFFFFF" fill-opacity="0.78"/>
+          <ellipse cx="74" cy="3" rx="22" ry="4" fill="#FFFFFF" fill-opacity="0.60"/>
 
           <!-- 서핑보드 (오른쪽 코 살짝 들림 + 산호 주황 포인트 띠) -->
           <g transform="translate(0, 0)">
-            <!-- 보드 뒤 꼬리 지느러미 -->
-            <path d="M -78 7 Q -88 22 -64 18 L -54 8 Z" fill="#FF6B3D"/>
-            <!-- 보드 몸체 -->
-            <path d="M -98 -1 C -94 -12 -52 -15 8 -14 C 58 -13 94 -16 112 -24 C 118 -27 122 -22 117 -15 C 102 3 62 11 4 11 C -52 11 -94 9 -98 -1 Z" fill="url(#${id}-board)" stroke="#FFFFFF" stroke-width="1.5"/>
-            <!-- 립랩 산호 포인트 띠 -->
-            <path d="M -88 -2 C -46 -6 14 -6 68 -8 C 86 -9 100 -13 108 -18 C 98 -9 82 -4 64 -2 C 12 1 -46 2 -88 -2 Z" fill="#FF6B3D"/>
-            <!-- 도카가 밟는 자리 은은한 그림자 -->
-            <ellipse cx="0" cy="-8" rx="46" ry="5.5" fill="#10369E" fill-opacity="0.16"/>
+            <path d="M -80 7 Q -90 22 -66 18 L -55 8 Z" fill="#FF6B3D"/>
+            <path d="M -100 -1 C -96 -12 -52 -15 8 -14 C 60 -13 96 -16 114 -24 C 120 -27 124 -22 119 -15 C 104 3 64 11 4 11 C -52 11 -96 9 -100 -1 Z" fill="url(#${id}-board)" stroke="#FFFFFF" stroke-width="1.5"/>
+            <path d="M -90 -2 C -46 -6 14 -6 70 -8 C 88 -9 102 -13 110 -18 C 100 -9 84 -4 66 -2 C 12 1 -46 2 -90 -2 Z" fill="#FF6B3D"/>
+            <ellipse cx="0" cy="-8" rx="48" ry="5.5" fill="#10369E" fill-opacity="0.16"/>
           </g>
 
-          <!-- 2D 도카 (파도 꼭대기에서 아주 살짝 몸을 젖힘 + 6.8초마다 눈 깜빡임) -->
+          <!-- 2D 도카 (파도 꼭대기에서 신나게 몸을 젖힘 + 6.8초마다 눈 깜빡임) -->
           <g data-surf-doka transform="translate(0, -10)">
-            <g transform="scale(0.68) translate(-120, -204)">
-              <!-- 하늘 위 선명한 분리용 얇은 백광 테두리 -->
-              <path d="${DOKA_BODY}" fill="#FFFFFF" fill-opacity="0.32" transform="translate(0, -2) scale(1.035)" style="transform-origin:120px 112px"/>
+            <g transform="scale(0.73) translate(-120, -204)">
+              <path d="${DOKA_BODY}" fill="#FFFFFF" fill-opacity="0.36" transform="translate(0, -2) scale(1.035)" style="transform-origin:120px 112px"/>
               <path d="${DOKA_BODY}" fill="url(#${id}-db)"/>
               <ellipse cx="78" cy="56" rx="40" ry="22" transform="rotate(-32 78 56)" fill="url(#${id}-dh)"/>
               <circle cx="57" cy="118" r="12" style="fill:var(--doka-cheek, #FFFFFF);fill-opacity:var(--doka-cheek-op, 0.34)"/>
@@ -302,10 +305,10 @@ export function renderSurfPane({ tagline = '입모양이 보이기 <br class="au
         <g data-surf-wave="front">
           <path d="${PATH_FRONT_FILL}" fill="url(#${id}-wf)"/>
           ${FLECKS_FRONT}
-          <path d="${PATH_FRONT_FOAM}" fill="#FFFFFF" fill-opacity="0.62"/>
+          <path d="${PATH_FRONT_FOAM}" fill="#FFFFFF" fill-opacity="0.60"/>
         </g>
 
-        <!-- 물속 기포 + 수면 팝 링 -->
+        <!-- 물속 기포 + 수면 원근 타원 팝 -->
         <g data-surf-bubbles>${bubblesMarkup}</g>
       </svg>
     </div>
@@ -333,12 +336,15 @@ export function mountSurfPane(root) {
   const eyesEl = svg.querySelector('[data-surf-eyes]');
   const bubbleEls = BUBBLES.map((_, i) => svg.querySelector(`[data-surf-bubble="${i}"]`));
   const popEls = BUBBLES.map((_, i) => svg.querySelector(`[data-surf-pop="${i}"]`));
+  const popDropL = BUBBLES.map((_, i) => svg.querySelector(`[data-pop-drop-l="${i}"]`));
+  const popDropR = BUBBLES.map((_, i) => svg.querySelector(`[data-pop-drop-r="${i}"]`));
   const sprayEls = SPRAYS.map((_, i) => svg.querySelector(`[data-surf-spray="${i}"]`));
 
-  // 화면 폭에 맞춰 SVG viewBox 최적화 (PC 세로 600×840 / 휴대폰 가로 띠 0 246 600 342)
+  // 화면 폭에 맞춰 SVG viewBox 최적화
+  // PC(1024+): 0 0 600 840 / 휴대폰(1023 이하, 390×222): 0 218 600 342 (하단 깊은 바다에 문구가 거품·기포 없이 깔끔히 앉음)
   const mqMobile = window.matchMedia('(max-width: 1023.98px)');
   const syncViewBox = () => {
-    svg.setAttribute('viewBox', mqMobile.matches ? '0 246 600 342' : '0 0 600 840');
+    svg.setAttribute('viewBox', mqMobile.matches ? '0 218 600 342' : '0 0 600 840');
   };
   syncViewBox();
 
@@ -354,25 +360,29 @@ export function mountSurfPane(root) {
     // 중경 파도 위상과 도카 높이·기울기 정확히 동기화
     const uMid = (DOKA_X + sxMid) % PERIOD;
     const yMid = waveMidY(uMid);
-    const slope = (waveMidY(uMid + 14) - waveMidY(uMid - 14)) / 28;
-    const boardDeg = Math.atan(slope) * (180 / Math.PI) * 0.88;
-    // 파도 꼭대기일수록 1에 가까움
-    const crestNorm = Math.max(0, Math.min(1, (486 - yMid) / 48));
-    const bob = Math.sin(t * 2.4) * 2.2;
-    const riderY = yMid - 4 + bob;
+    const slope = (waveMidY(uMid + 16) - waveMidY(uMid - 16)) / 32;
+    const rawDeg = Math.atan(slope) * (180 / Math.PI) * 0.78;
+    const boardDeg = Math.max(-13.5, Math.min(13.5, rawDeg));
+
+    // 파도 꼭대기(crestNorm) 및 오르막 경사 에너지(climbNorm) 계산
+    const crestNorm = Math.max(0, Math.min(1, (430 - yMid) / 48));
+    const climbNorm = Math.max(0, Math.min(1, -slope * 2.2));
+    const bob = Math.sin(t * 2.4) * 2.0;
+    const riderY = yMid - 1.5 + bob;
 
     rider.setAttribute('transform', `translate(${DOKA_X} ${riderY.toFixed(2)}) rotate(${boardDeg.toFixed(2)})`);
 
-    // 파도 꼭대기에서 아주 살짝 뒤로 젖히며 신나는 탄성
-    const leanDeg = -5.5 * crestNorm - 1.2 * Math.sin(t * 1.9);
-    const stretchY = 1 + 0.028 * crestNorm;
-    const squashX = 1 - 0.016 * crestNorm;
+    // 파도 꼭대기에서 분명하게 느껴지는 신나는 몸 젖힘 + 탄성 스쿼시/스트레치
+    const leanDeg = -9.5 * crestNorm - 1.6 * Math.sin(t * 2.1);
+    const shiftX = -4.5 * crestNorm;
+    const stretchY = 1 + 0.052 * crestNorm;
+    const squashX = 1 - 0.030 * crestNorm;
     dokaEl.setAttribute(
       'transform',
-      `translate(0 -10) rotate(${leanDeg.toFixed(2)}) scale(${squashX.toFixed(3)} ${stretchY.toFixed(3)})`,
+      `translate(${shiftX.toFixed(2)} -10) rotate(${leanDeg.toFixed(2)}) scale(${squashX.toFixed(3)} ${stretchY.toFixed(3)})`,
     );
 
-    // 6.8초마다 자연스러운 눈 깜빡임 (160ms)
+    // 6.8초마다 자연스러운 눈 깜빡임 (170ms)
     const blinkCycle = t % 6.8;
     let eyeOpen = 1;
     if (blinkCycle >= 2.8 && blinkCycle < 2.97) {
@@ -381,47 +391,62 @@ export function mountSurfPane(root) {
     }
     eyesEl.setAttribute('transform', `translate(0 ${(106 * (1 - eyeOpen)).toFixed(2)}) scale(1 ${eyeOpen.toFixed(3)})`);
 
-    // 서핑보드 꼬리 뒤 물보라 점 6개
+    // 서핑보드 꼬리 뒤 물보라 점 8개 (오르막·마루 구간에서 분사 거리·높이·밝기 상승)
+    const energy = 0.72 + 0.78 * Math.max(crestNorm, climbNorm);
     const rad = (boardDeg * Math.PI) / 180;
-    const tailX = DOKA_X - 88 * Math.cos(rad);
-    const tailY = riderY - 88 * Math.sin(rad) + 2;
+    const tailX = DOKA_X - 90 * Math.cos(rad);
+    const tailY = riderY - 90 * Math.sin(rad) + 2;
     for (let i = 0; i < SPRAYS.length; i++) {
       const sp = SPRAYS[i];
       const p = ((t / sp.dur) + sp.phase) % 1;
-      const sx = tailX + sp.vx * p;
-      const sy = tailY + sp.vy * p + 68 * p * p;
-      const sc = 0.5 + 0.75 * Math.sin(p * Math.PI);
-      const op = Math.sin(p * Math.PI) * 0.85;
+      const sx = tailX + sp.vx * energy * p;
+      const sy = tailY + sp.vy * energy * p + 74 * p * p;
+      const sc = (0.45 + 0.78 * Math.sin(p * Math.PI)) * (0.85 + 0.25 * energy);
+      const op = Math.sin(p * Math.PI) * Math.min(0.96, 0.56 + 0.36 * energy);
       const el = sprayEls[i];
       el.setAttribute('transform', `translate(${sx.toFixed(1)} ${sy.toFixed(1)}) scale(${sc.toFixed(2)})`);
       el.setAttribute('fill-opacity', op.toFixed(2));
     }
 
-    // 물속 기포 7개 상승 → 앞 파도 수면에서 톡 터짐
+    // 물속 기포 7개 상승 → 앞 파도 수면에서 원근 수평 타원 파문 + 미세 물방울로 톡 터짐
+    const isMob = mqMobile.matches;
     for (let i = 0; i < BUBBLES.length; i++) {
       const b = BUBBLES[i];
-      const p = ((t / b.dur) + b.phase) % 1;
-      const bx = b.x + Math.sin(t * b.freq + i * 1.3) * b.amp;
-      const surfY = waveFrontY((bx + sxFront) % PERIOD) + 4;
       const bEl = bubbleEls[i];
       const pEl = popEls[i];
 
-      if (p < 0.86) {
-        const riseP = p / 0.86;
-        const originY = mqMobile.matches ? 596 + (i % 3) * 14 : b.startY;
+      // 모바일에서는 중앙 슬로건(x: 110~490)을 관통하지 않도록 좌우 안전 구간 기포만 표시
+      if (isMob && !b.mobSafe) {
+        bEl.setAttribute('opacity', '0');
+        pEl.setAttribute('opacity', '0');
+        continue;
+      }
+
+      const p = ((t / b.dur) + b.phase) % 1;
+      const bx = b.x + Math.sin(t * b.freq + i * 1.3) * b.amp;
+      const surfY = waveFrontY((bx + sxFront) % PERIOD) + 5;
+
+      if (p < 0.85) {
+        const riseP = p / 0.85;
+        const originY = isMob ? 548 + (i % 2) * 8 : b.startY;
         const by = originY + (surfY - originY) * riseP;
-        const grow = 0.82 + 0.24 * riseP;
+        const grow = 0.82 + 0.22 * riseP;
         const fadeIn = Math.min(1, riseP * 5);
         bEl.setAttribute('transform', `translate(${bx.toFixed(1)} ${by.toFixed(1)}) scale(${grow.toFixed(2)})`);
         bEl.setAttribute('opacity', (fadeIn * 0.92).toFixed(2));
-        pEl.setAttribute('stroke-opacity', '0');
+        pEl.setAttribute('opacity', '0');
       } else {
-        const popP = (p - 0.86) / 0.14;
+        const popP = (p - 0.85) / 0.15;
         const ease = 1 - (1 - popP) * (1 - popP);
-        const popScale = 1.0 + 0.95 * ease;
+        const sxPop = 0.95 + 1.15 * ease;
+        const syPop = 0.72 + 0.42 * ease;
         bEl.setAttribute('opacity', '0');
-        pEl.setAttribute('transform', `translate(${bx.toFixed(1)} ${surfY.toFixed(1)}) scale(${popScale.toFixed(2)})`);
-        pEl.setAttribute('stroke-opacity', ((1 - popP) * 0.85).toFixed(2));
+        pEl.setAttribute('transform', `translate(${bx.toFixed(1)} ${surfY.toFixed(1)}) scale(${sxPop.toFixed(2)} ${syPop.toFixed(2)})`);
+        pEl.setAttribute('opacity', ((1 - popP) * 0.88).toFixed(2));
+        // 미세 물방울 2개 살짝 위로 튀어오름
+        const hopY = -6 * Math.sin(popP * Math.PI);
+        popDropL[i].setAttribute('transform', `translate(${(-4 * ease).toFixed(1)} ${hopY.toFixed(1)})`);
+        popDropR[i].setAttribute('transform', `translate(${(4 * ease).toFixed(1)} ${(hopY * 1.15).toFixed(1)})`);
       }
     }
   };

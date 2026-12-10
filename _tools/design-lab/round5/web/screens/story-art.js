@@ -24,89 +24,89 @@ export const SEASON_PALETTES = {
 export function seasonCoverArt(seasonNum, { cls = '' } = {}) {
   const n = Number(seasonNum) || 1;
   switch (n) {
-    case 1: // 셜록 홈즈: 런던 안개 · 가스 가로등 · 황동 돋보기 · 베이커가
+    case 1: // 셜록 홈즈: 밝은 런던 아침 안개 · 가로등 · 황동 돋보기 · 베이커가
       return `<svg class="st-cover-svg ${cls}" viewBox="0 0 320 200" fill="none" aria-hidden="true">
         <defs>
           <linearGradient id="st1-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#1E293B"/>
-            <stop offset="68%" stop-color="#334155"/>
-            <stop offset="100%" stop-color="#64748B"/>
+            <stop offset="0%" stop-color="#DBEAFE"/>
+            <stop offset="62%" stop-color="#EFF6FF"/>
+            <stop offset="100%" stop-color="#FEF3C7"/>
           </linearGradient>
           <radialGradient id="st1-lamp" cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.85"/>
+            <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.9"/>
             <stop offset="55%" stop-color="#F59E0B" stop-opacity="0.22"/>
             <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
           </radialGradient>
         </defs>
         <rect width="320" height="200" rx="18" fill="url(#st1-sky)"/>
-        <!-- 런던 건물 실루엣 -->
-        <path d="M0 156 L0 106 L28 106 L28 84 L58 84 L58 118 L86 118 L86 68 L98 44 L110 68 L110 118 L148 118 L148 92 L192 92 L192 124 L236 124 L236 96 L282 96 L282 114 L320 114 L320 156 Z" fill="#1E293B" opacity="0.72"/>
+        <!-- 런던 건물 실루엣 (밝은 수채 톤) -->
+        <path d="M0 156 L0 106 L28 106 L28 84 L58 84 L58 118 L86 118 L86 68 L98 44 L110 68 L110 118 L148 118 L148 92 L192 92 L192 124 L236 124 L236 96 L282 96 L282 114 L320 114 L320 156 Z" fill="#94A3B8" opacity="0.45"/>
         <!-- 시계탑 불빛 -->
-        <circle cx="98" cy="74" r="6" fill="#FDE68A" opacity="0.9"/>
+        <circle cx="98" cy="74" r="6" fill="#F59E0B" opacity="0.88"/>
         <!-- 안개 띠 -->
-        <path d="M-10 150 Q 60 132 130 146 T 270 142 T 340 148 L340 200 L-10 200 Z" fill="#CBD5E1" opacity="0.22"/>
-        <path d="M-10 168 Q 85 154 170 166 T 340 162 L340 200 L-10 200 Z" fill="#E2E8F0" opacity="0.3"/>
+        <path d="M-10 150 Q 60 132 130 146 T 270 142 T 340 148 L340 200 L-10 200 Z" fill="#CBD5E1" opacity="0.45"/>
+        <path d="M-10 168 Q 85 154 170 166 T 340 162 L340 200 L-10 200 Z" fill="#FFFFFF" opacity="0.62"/>
         <!-- 가스 가로등 -->
-        <circle cx="62" cy="76" r="46" fill="url(#st1-lamp)"/>
-        <rect x="60" y="84" width="4" height="92" fill="#0F172A"/>
-        <path d="M52 84 L72 84 L68 68 L56 68 Z" fill="#FDE68A" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
-        <path d="M54 68 L62 60 L70 68 Z" fill="#0F172A"/>
+        <circle cx="62" cy="76" r="44" fill="url(#st1-lamp)"/>
+        <rect x="60" y="84" width="4" height="92" fill="#334155"/>
+        <path d="M52 84 L72 84 L68 68 L56 68 Z" fill="#FDE68A" stroke="#334155" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M54 68 L62 60 L70 68 Z" fill="#334155"/>
         <!-- 황동 돋보기 (주인공 오브젝트) -->
         <g transform="translate(154,32)">
-          <rect x="76" y="76" width="14" height="54" rx="7" transform="rotate(-42 83 103)" fill="#92400E" stroke="#FDE68A" stroke-width="2"/>
-          <circle cx="48" cy="48" r="40" fill="#0F172A" fill-opacity="0.25"/>
-          <circle cx="46" cy="46" r="38" fill="#E0F2FE" fill-opacity="0.26" stroke="#F59E0B" stroke-width="7"/>
-          <circle cx="46" cy="46" r="32" stroke="#FDE68A" stroke-width="1.8" opacity="0.8"/>
-          <path d="M26 32 Q 36 20 52 22" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.72"/>
+          <rect x="76" y="76" width="14" height="54" rx="7" transform="rotate(-42 83 103)" fill="#B45309" stroke="#FEF3C7" stroke-width="2"/>
+          <circle cx="48" cy="48" r="40" fill="#1D4ED8" fill-opacity="0.1"/>
+          <circle cx="46" cy="46" r="38" fill="#FFFFFF" fill-opacity="0.58" stroke="#D97706" stroke-width="7"/>
+          <circle cx="46" cy="46" r="32" stroke="#F59E0B" stroke-width="1.8" opacity="0.7"/>
+          <path d="M26 32 Q 36 20 52 22" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.9"/>
           <!-- 돋보기 속 발자국 단서 -->
-          <ellipse cx="42" cy="46" rx="5.5" ry="9" transform="rotate(-18 42 46)" fill="#FDE68A" opacity="0.85"/>
-          <circle cx="46" cy="59" r="3.6" fill="#FDE68A" opacity="0.85"/>
+          <ellipse cx="42" cy="46" rx="5.5" ry="9" transform="rotate(-18 42 46)" fill="#1D4ED8" opacity="0.72"/>
+          <circle cx="46" cy="59" r="3.6" fill="#1D4ED8" opacity="0.72"/>
         </g>
         <!-- 221B 작은 명판 -->
-        <rect x="18" y="160" width="54" height="22" rx="6" fill="#0F172A" fill-opacity="0.62" stroke="#FDE68A" stroke-opacity="0.45"/>
-        <text x="45" y="175" text-anchor="middle" fill="#FDE68A" font-size="11" font-weight="800" font-family="Pretendard Variable, sans-serif">221B</text>
+        <rect x="18" y="160" width="54" height="22" rx="6" fill="#FFFFFF" fill-opacity="0.9" stroke="#CBD5E1"/>
+        <text x="45" y="175" text-anchor="middle" fill="#1E3A5F" font-size="11" font-weight="800" font-family="Pretendard Variable, sans-serif">221B</text>
       </svg>`;
 
-    case 2: // 춘향전: 남원 광한루 · 보름달 · 그네
+    case 2: // 춘향전: 밝은 남원 광한루 봄날 · 햇살 · 그네
       return `<svg class="st-cover-svg ${cls}" viewBox="0 0 320 200" fill="none" aria-hidden="true">
         <defs>
           <linearGradient id="st2-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#3B1D4A"/>
-            <stop offset="60%" stop-color="#7E2B5E"/>
-            <stop offset="100%" stop-color="#F59E9E"/>
+            <stop offset="0%" stop-color="#FFE4EC"/>
+            <stop offset="58%" stop-color="#FFF1F5"/>
+            <stop offset="100%" stop-color="#FEF3C7"/>
           </linearGradient>
         </defs>
         <rect width="320" height="200" rx="18" fill="url(#st2-sky)"/>
-        <!-- 큰 보름달 -->
-        <circle cx="236" cy="64" r="38" fill="#FEF3C7"/>
-        <circle cx="236" cy="64" r="48" fill="#FDE68A" opacity="0.18"/>
-        <!-- 멀리 산과 연못 -->
-        <path d="M0 154 Q 80 126 168 148 T 320 144 L320 200 L0 200 Z" fill="#4C1D4E" opacity="0.58"/>
-        <path d="M0 168 Q 120 158 220 170 T 320 164 L320 200 L0 200 Z" fill="#2D1236" opacity="0.72"/>
+        <!-- 따뜻한 봄 햇살/달 -->
+        <circle cx="236" cy="64" r="36" fill="#FFFFFF" opacity="0.92"/>
+        <circle cx="236" cy="64" r="46" fill="#FDE68A" opacity="0.32"/>
+        <!-- 멀리 산과 연못 (밝은 톤) -->
+        <path d="M0 154 Q 80 126 168 148 T 320 144 L320 200 L0 200 Z" fill="#F9A8D4" opacity="0.45"/>
+        <path d="M0 168 Q 120 158 220 170 T 320 164 L320 200 L0 200 Z" fill="#F472B6" opacity="0.32"/>
         <!-- 버드나무 가지 -->
-        <path d="M0 16 Q 74 20 132 0" stroke="#1E1028" stroke-width="5" stroke-linecap="round"/>
-        <path d="M32 14 Q 26 56 38 92" stroke="#FBCFE8" stroke-width="2" opacity="0.55" stroke-linecap="round"/>
-        <path d="M56 12 Q 50 48 60 80" stroke="#FBCFE8" stroke-width="2" opacity="0.45" stroke-linecap="round"/>
+        <path d="M0 16 Q 74 20 132 0" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
+        <path d="M32 14 Q 26 56 38 92" stroke="#16A34A" stroke-width="2.2" opacity="0.48" stroke-linecap="round"/>
+        <path d="M56 12 Q 50 48 60 80" stroke="#16A34A" stroke-width="2.2" opacity="0.38" stroke-linecap="round"/>
         <!-- 그네 줄과 발판 -->
-        <line x1="126" y1="0" x2="148" y2="136" stroke="#FDE68A" stroke-width="2.4" opacity="0.88"/>
-        <line x1="162" y1="0" x2="180" y2="136" stroke="#FDE68A" stroke-width="2.4" opacity="0.88"/>
-        <rect x="138" y="134" width="52" height="8" rx="4" fill="#92400E" stroke="#FDE68A" stroke-width="1.5"/>
+        <line x1="126" y1="0" x2="148" y2="136" stroke="#B45309" stroke-width="2.4" opacity="0.72"/>
+        <line x1="162" y1="0" x2="180" y2="136" stroke="#B45309" stroke-width="2.4" opacity="0.72"/>
+        <rect x="138" y="134" width="52" height="8" rx="4" fill="#B45309"/>
         <!-- 그네 위의 춘향 한복 실루엣 (머리-어깨 밀착) -->
         <g transform="translate(148,74)">
-          <circle cx="16" cy="14" r="9" fill="#1E1028"/>
-          <circle cx="8" cy="18" r="4" fill="#1E1028"/>
+          <circle cx="16" cy="14" r="9" fill="#334155"/>
+          <circle cx="8" cy="18" r="4" fill="#334155"/>
           <path d="M8 23 Q 16 20 24 23 L27 38 L6 38 Z" fill="#FDE68A"/>
           <path d="M6 37 L28 37 L38 64 Q 16 68 -4 62 Z" fill="#E11D48"/>
           <path d="M12 29 Q 16 32 22 29" stroke="#E11D48" stroke-width="2.2" stroke-linecap="round"/>
         </g>
         <!-- 광한루 처마 실루엣 -->
-        <path d="M232 152 L252 132 L320 132 L320 152 Z" fill="#1E1028"/>
-        <rect x="256" y="152" width="6" height="32" fill="#1E1028"/>
-        <rect x="296" y="152" width="6" height="32" fill="#1E1028"/>
+        <path d="M232 152 L252 132 L320 132 L320 152 Z" fill="#9D174D" opacity="0.7"/>
+        <rect x="256" y="152" width="6" height="32" fill="#9D174D" opacity="0.7"/>
+        <rect x="296" y="152" width="6" height="32" fill="#9D174D" opacity="0.7"/>
         <!-- 꽃잎 -->
-        <circle cx="94" cy="64" r="3" fill="#FBCFE8" opacity="0.85"/>
-        <circle cx="198" cy="108" r="2.5" fill="#FBCFE8" opacity="0.85"/>
-        <circle cx="76" cy="122" r="2.8" fill="#FDE68A" opacity="0.7"/>
+        <circle cx="94" cy="64" r="3.5" fill="#F43F5E" opacity="0.55"/>
+        <circle cx="198" cy="108" r="3" fill="#F43F5E" opacity="0.5"/>
+        <circle cx="76" cy="122" r="3" fill="#FB7185" opacity="0.5"/>
       </svg>`;
 
     case 3: // 흥부전: 갈라지는 황금 박 · 제비 두 마리 · 기와/초가
@@ -368,12 +368,12 @@ export function sceneThumbArt(artId, seasonNum, { unlocked = true } = {}) {
   const n = Number(seasonNum) || 1;
   const idx = Number(String(artId || '').replace(/\D+/g, '').slice(-2)) || 1;
   const palettes = [
-    ['#1E293B', '#334155', '#FDE68A'],
-    ['#4C1D4E', '#831843', '#FBCFE8'],
-    ['#92400E', '#D97706', '#FEF3C7'],
-    ['#0C4A6E', '#0284C7', '#E0F2FE'],
-    ['#065F46', '#10B981', '#D1FAE5'],
-    ['#854D0E', '#EAB308', '#FEF9C3'],
+    ['#DBEAFE', '#93C5FD', '#F59E0B'],
+    ['#FCE7F3', '#F9A8D4', '#E11D48'],
+    ['#FEF3C7', '#FCD34D', '#D97706'],
+    ['#E0F2FE', '#7DD3FC', '#0284C7'],
+    ['#D1FAE5', '#6EE7B7', '#059669'],
+    ['#FEF9C3', '#FDE047', '#CA8A04'],
   ];
   const [c1, c2, c3] = palettes[(n - 1) % palettes.length];
   const shift = (idx * 17) % 40;

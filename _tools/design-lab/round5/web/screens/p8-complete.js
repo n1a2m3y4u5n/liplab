@@ -27,7 +27,7 @@ const FROM_COPY = {
   },
   speak: {
     praise: '인사와 부탁 6문장을 끝까지 또박또박 따라 말했어요.',
-    score: '84점',
+    score: '6/6',
     familiar: '높낮이 · 크기',
     minutes: 6,
   },
@@ -53,7 +53,7 @@ export function render(ctx) {
   const heroBody = `
     <div class="p8-hero">
       <div class="p8-hero-stage">
-        <span class="vis-hero__kicker">${icon('check-circle', { size: 'xs', fill: true })}<span>이번 주 ${USER.goalDays}일 목표 달성</span></span>
+        <p class="p8-goal-line">이번 주 ${USER.goalDays}일 목표 달성</p>
         ${illust('app-complete')}
       </div>
       <h1 class="p8-title">오늘 연습을 마쳤어요</h1>
@@ -127,7 +127,7 @@ export function render(ctx) {
         <div data-stagger>${goalCard}</div>
         <div data-stagger>${summaryList}</div>
         <div class="p8-actions" data-stagger>
-          ${button({ label: '오늘 화면으로 돌아가기', variant: 'primary', id: 'btn-p8-home' })}
+          ${button({ label: '오늘 화면으로 돌아가기', variant: 'primary', id: 'btn-p8-home', attrs: { 'data-nav-back': '1' } })}
           ${button({ label: '헷갈린 짝 바로 복습', variant: 'secondary', block: true, href: '#/practice/review' })}
         </div>
       </div>

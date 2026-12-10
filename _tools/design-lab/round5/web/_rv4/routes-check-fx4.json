@@ -1,0 +1,7336 @@
+{
+  "summary": {
+    "totalScreens": 63,
+    "totalViewports": 126,
+    "consoleErrorsTotal": 2,
+    "pageErrorsTotal": 248,
+    "httpErrorsTotal": 2,
+    "overflowViewports": [
+      "S6(mob):+46px"
+    ],
+    "deadLinks": [],
+    "orphans": [],
+    "headerTruncatedMob": [],
+    "headerDeltaYPc": [
+      null,
+      0
+    ],
+    "smallTouchViewports": [
+      {
+        "id": "P9-1",
+        "vp": "pc",
+        "count": 4,
+        "sample": [
+          {
+            "tag": "BUTTON",
+            "cls": "p9-pick-tile",
+            "w": 160,
+            "h": 37,
+            "txt": "내 수준대로"
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "p9-pick-tile",
+            "w": 160,
+            "h": 37,
+            "txt": "쉽게"
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "p9-pick-tile",
+            "w": 160,
+            "h": 37,
+            "txt": "보통"
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "p9-pick-tile",
+            "w": 160,
+            "h": 37,
+            "txt": "어렵게"
+          }
+        ]
+      },
+      {
+        "id": "R1",
+        "vp": "pc",
+        "count": 50,
+        "sample": [
+          {
+            "tag": "A",
+            "cls": "dc3-mx__cell is-h3 num",
+            "w": 99,
+            "h": 33,
+            "txt": "14"
+          },
+          {
+            "tag": "A",
+            "cls": "dc3-mx__cell is-h2 num",
+            "w": 99,
+            "h": 33,
+            "txt": "8"
+          },
+          {
+            "tag": "A",
+            "cls": "dc3-mx__cell is-h0 num",
+            "w": 99,
+            "h": 33,
+            "txt": "·"
+          },
+          {
+            "tag": "A",
+            "cls": "dc3-mx__cell is-h0 num",
+            "w": 99,
+            "h": 33,
+            "txt": "·"
+          },
+          {
+            "tag": "A",
+            "cls": "dc3-mx__cell is-h1 num",
+            "w": 99,
+            "h": 33,
+            "txt": "4"
+          },
+          {
+            "tag": "A",
+            "cls": "dc3-mx__cell is-h3 num",
+            "w": 99,
+            "h": 33,
+            "txt": "14"
+          }
+        ]
+      },
+      {
+        "id": "ST1",
+        "vp": "mob",
+        "count": 1,
+        "sample": [
+          {
+            "tag": "A",
+            "cls": "btn btn-primary",
+            "w": 208,
+            "h": 42,
+            "txt": "1화 이어 보기"
+          }
+        ]
+      }
+    ],
+    "smallFontViewports": [
+      {
+        "id": "landing4",
+        "vp": "pc",
+        "count": 20,
+        "sample": [
+          {
+            "cls": "empathy-source",
+            "fs": 13,
+            "txt": "2023 장애인 실태조사, 전체 장애인 기준"
+          },
+          {
+            "cls": "empathy-source",
+            "fs": 13,
+            "txt": "국가인권위 청각장애인 고용차별 실태조사"
+          },
+          {
+            "cls": "empathy-source",
+            "fs": 13,
+            "txt": "입모양이 보이지 않는 음성 통화 환경"
+          },
+          {
+            "cls": "",
+            "fs": 13,
+            "txt": "첫소리 ㅅ 긴 바람"
+          },
+          {
+            "cls": "",
+            "fs": 13,
+            "txt": "모음 ㅗ"
+          },
+          {
+            "cls": "",
+            "fs": 13,
+            "txt": "첫소리 ㅈ 짧은 터짐"
+          },
+          {
+            "cls": "",
+            "fs": 13,
+            "txt": "모음 ㅗ"
+          },
+          {
+            "cls": "lips-caption",
+            "fs": 14,
+            "txt": "입술에서 센 바람이 크게 터짐"
+          }
+        ]
+      },
+      {
+        "id": "O1",
+        "vp": "pc",
+        "count": 1,
+        "sample": [
+          {
+            "cls": "v4-ob-step num",
+            "fs": 13,
+            "txt": "1 / 3 · 1분 안에 첫 연습"
+          }
+        ]
+      },
+      {
+        "id": "O2",
+        "vp": "pc",
+        "count": 1,
+        "sample": [
+          {
+            "cls": "v4-ob-step num",
+            "fs": 13,
+            "txt": "2 / 3 · 곧바로 시작해요"
+          }
+        ]
+      },
+      {
+        "id": "O4",
+        "vp": "pc",
+        "count": 1,
+        "sample": [
+          {
+            "cls": "v4-ob-step num",
+            "fs": 13,
+            "txt": "3 / 3 · 짧은 확인 (1/3)"
+          }
+        ]
+      },
+      {
+        "id": "S6",
+        "vp": "pc",
+        "count": 3,
+        "sample": [
+          {
+            "cls": "au-pill au-pill--ok",
+            "fs": 13,
+            "txt": "로그인됨"
+          },
+          {
+            "cls": "au-pill au-pill--ok",
+            "fs": 13,
+            "txt": "사용 중"
+          },
+          {
+            "cls": "au-pill",
+            "fs": 13,
+            "txt": "이 기기"
+          }
+        ]
+      },
+      {
+        "id": "CS1",
+        "vp": "pc",
+        "count": 2,
+        "sample": [
+          {
+            "cls": "cs-counter num",
+            "fs": 14,
+            "txt": "0 / 2000"
+          },
+          {
+            "cls": "cs-counter num",
+            "fs": 14,
+            "txt": "0 / 3"
+          }
+        ]
+      },
+      {
+        "id": "ST1",
+        "vp": "pc",
+        "count": 24,
+        "sample": [
+          {
+            "cls": "num",
+            "fs": 13,
+            "txt": "1"
+          },
+          {
+            "cls": "",
+            "fs": 13,
+            "txt": "이어 보기"
+          },
+          {
+            "cls": "num",
+            "fs": 13,
+            "txt": "2"
+          },
+          {
+            "cls": "",
+            "fs": 13,
+            "txt": "보기"
+          },
+          {
+            "cls": "num",
+            "fs": 13,
+            "txt": "3"
+          },
+          {
+            "cls": "",
+            "fs": 13,
+            "txt": "보기"
+          }
+        ]
+      },
+      {
+        "id": "ST2",
+        "vp": "pc",
+        "count": 4,
+        "sample": [
+          {
+            "cls": "st-tag",
+            "fs": 13,
+            "txt": "소음 속 듣기"
+          },
+          {
+            "cls": "st-tag",
+            "fs": 13,
+            "txt": "입모양 맞히기"
+          },
+          {
+            "cls": "st-tag",
+            "fs": 13,
+            "txt": "갈림길 선택"
+          },
+          {
+            "cls": "st-tag",
+            "fs": 13,
+            "txt": "따라 말하기"
+          }
+        ]
+      },
+      {
+        "id": "ST3",
+        "vp": "pc",
+        "count": 5,
+        "sample": [
+          {
+            "cls": "st-scene-meta num",
+            "fs": 13,
+            "txt": "장면 1/4"
+          },
+          {
+            "cls": "st-speaker-name",
+            "fs": 14,
+            "txt": "윌슨 씨"
+          },
+          {
+            "cls": "st-speed-btn",
+            "fs": 14,
+            "txt": "0.75배 느리게"
+          },
+          {
+            "cls": "st-mode-label",
+            "fs": 13,
+            "txt": "장면 1 · 대화"
+          },
+          {
+            "cls": "st-stage-sub",
+            "fs": 14,
+            "txt": "가을비 내리는 오후, 전당포 주인 윌"
+          }
+        ]
+      },
+      {
+        "id": "ST4",
+        "vp": "pc",
+        "count": 15,
+        "sample": [
+          {
+            "cls": "st-badge-tag",
+            "fs": 12,
+            "txt": "시즌 1 완주 배지"
+          },
+          {
+            "cls": "st-next-teaser__chip",
+            "fs": 12,
+            "txt": "다음 화 예고"
+          },
+          {
+            "cls": "st-next-teaser__title",
+            "fs": 14,
+            "txt": "2화 · 지팡이 두드림과 자정의 잠복"
+          },
+          {
+            "cls": "st-art-chip is-open",
+            "fs": 11,
+            "txt": "열림"
+          },
+          {
+            "cls": "st-art-title",
+            "fs": 13,
+            "txt": "안개 낀 런던 베이커가 하숙집"
+          },
+          {
+            "cls": "st-art-chip is-open",
+            "fs": 11,
+            "txt": "열림"
+          }
+        ]
+      },
+      {
+        "id": "G0",
+        "vp": "pc",
+        "count": 3,
+        "sample": [
+          {
+            "cls": "v4-game-best num",
+            "fs": 13,
+            "txt": "연습 최고 14문제"
+          },
+          {
+            "cls": "v4-game-best num",
+            "fs": 13,
+            "txt": "연습 최고 120m"
+          },
+          {
+            "cls": "v4-game-best num",
+            "fs": 13,
+            "txt": "8개 장소 · 최고 12손님"
+          }
+        ]
+      },
+      {
+        "id": "RK1",
+        "vp": "pc",
+        "count": 9,
+        "sample": [
+          {
+            "cls": "",
+            "fs": 14,
+            "txt": "소리 꺼짐 공정 경기"
+          },
+          {
+            "cls": "v4-league-step__name",
+            "fs": 14,
+            "txt": "새싹"
+          },
+          {
+            "cls": "v4-league-step__name",
+            "fs": 14,
+            "txt": "구리"
+          },
+          {
+            "cls": "num",
+            "fs": 13,
+            "txt": "3"
+          },
+          {
+            "cls": "v4-league-step__name",
+            "fs": 14,
+            "txt": "은"
+          },
+          {
+            "cls": "num",
+            "fs": 13,
+            "txt": "4"
+          }
+        ]
+      },
+      {
+        "id": "RK4",
+        "vp": "pc",
+        "count": 1,
+        "sample": [
+          {
+            "cls": "",
+            "fs": 14,
+            "txt": "참여 중"
+          }
+        ]
+      },
+      {
+        "id": "landing4",
+        "vp": "mob",
+        "count": 18,
+        "sample": [
+          {
+            "cls": "empathy-source",
+            "fs": 13,
+            "txt": "2023 장애인 실태조사, 전체 장애인 기준"
+          },
+          {
+            "cls": "empathy-source",
+            "fs": 13,
+            "txt": "국가인권위 청각장애인 고용차별 실태조사"
+          },
+          {
+            "cls": "empathy-source",
+            "fs": 13,
+            "txt": "입모양이 보이지 않는 음성 통화 환경"
+          },
+          {
+            "cls": "",
+            "fs": 13,
+            "txt": "첫소리 ㅅ 긴 바람"
+          },
+          {
+            "cls": "",
+            "fs": 13,
+            "txt": "모음 ㅗ"
+          },
+          {
+            "cls": "",
+            "fs": 13,
+            "txt": "첫소리 ㅈ 짧은 터짐"
+          },
+          {
+            "cls": "",
+            "fs": 13,
+            "txt": "모음 ㅗ"
+          },
+          {
+            "cls": "",
+            "fs": 14,
+            "txt": "목표 선"
+          }
+        ]
+      },
+      {
+        "id": "O1",
+        "vp": "mob",
+        "count": 1,
+        "sample": [
+          {
+            "cls": "v4-ob-step num",
+            "fs": 13,
+            "txt": "1 / 3 · 1분 안에 첫 연습"
+          }
+        ]
+      },
+      {
+        "id": "O2",
+        "vp": "mob",
+        "count": 1,
+        "sample": [
+          {
+            "cls": "v4-ob-step num",
+            "fs": 13,
+            "txt": "2 / 3 · 곧바로 시작해요"
+          }
+        ]
+      },
+      {
+        "id": "O4",
+        "vp": "mob",
+        "count": 1,
+        "sample": [
+          {
+            "cls": "v4-ob-step num",
+            "fs": 13,
+            "txt": "3 / 3 · 짧은 확인 (1/3)"
+          }
+        ]
+      },
+      {
+        "id": "P3",
+        "vp": "mob",
+        "count": 3,
+        "sample": [
+          {
+            "cls": "",
+            "fs": 14,
+            "txt": "다시 보기"
+          },
+          {
+            "cls": "",
+            "fs": 14,
+            "txt": "천천히"
+          },
+          {
+            "cls": "",
+            "fs": 14,
+            "txt": "입 크게"
+          }
+        ]
+      },
+      {
+        "id": "P4",
+        "vp": "mob",
+        "count": 3,
+        "sample": [
+          {
+            "cls": "",
+            "fs": 14,
+            "txt": "다시 보기"
+          },
+          {
+            "cls": "",
+            "fs": 14,
+            "txt": "천천히"
+          },
+          {
+            "cls": "",
+            "fs": 14,
+            "txt": "입 크게"
+          }
+        ]
+      },
+      {
+        "id": "P9-4",
+        "vp": "mob",
+        "count": 3,
+        "sample": [
+          {
+            "cls": "",
+            "fs": 14,
+            "txt": "다시 보기"
+          },
+          {
+            "cls": "",
+            "fs": 14,
+            "txt": "천천히"
+          },
+          {
+            "cls": "",
+            "fs": 14,
+            "txt": "입 크게"
+          }
+        ]
+      },
+      {
+        "id": "S6",
+        "vp": "mob",
+        "count": 3,
+        "sample": [
+          {
+            "cls": "au-pill au-pill--ok",
+            "fs": 13,
+            "txt": "로그인됨"
+          },
+          {
+            "cls": "au-pill au-pill--ok",
+            "fs": 13,
+            "txt": "사용 중"
+          },
+          {
+            "cls": "au-pill",
+            "fs": 13,
+            "txt": "이 기기"
+          }
+        ]
+      },
+      {
+        "id": "CS1",
+        "vp": "mob",
+        "count": 2,
+        "sample": [
+          {
+            "cls": "cs-counter num",
+            "fs": 14,
+            "txt": "0 / 2000"
+          },
+          {
+            "cls": "cs-counter num",
+            "fs": 14,
+            "txt": "0 / 3"
+          }
+        ]
+      },
+      {
+        "id": "ST1",
+        "vp": "mob",
+        "count": 31,
+        "sample": [
+          {
+            "cls": "",
+            "fs": 14,
+            "txt": "1화 이어 보기"
+          },
+          {
+            "cls": "st-season-tile__name",
+            "fs": 13,
+            "txt": "베이커가의 비밀 의뢰"
+          },
+          {
+            "cls": "st-season-tile__name",
+            "fs": 13,
+            "txt": "남원 달빛과 어사 출두"
+          },
+          {
+            "cls": "st-season-tile__name",
+            "fs": 13,
+            "txt": "흥부네 상속과 대박 소동"
+          },
+          {
+            "cls": "st-season-tile__name",
+            "fs": 13,
+            "txt": "시계보다 빠른 세계일주"
+          },
+          {
+            "cls": "st-season-tile__name",
+            "fs": 13,
+            "txt": "미시시피강의 비밀 지도"
+          }
+        ]
+      },
+      {
+        "id": "ST2",
+        "vp": "mob",
+        "count": 6,
+        "sample": [
+          {
+            "cls": "st-tag",
+            "fs": 12,
+            "txt": "소음 속 듣기"
+          },
+          {
+            "cls": "st-tag",
+            "fs": 12,
+            "txt": "입모양 맞히기"
+          },
+          {
+            "cls": "st-tag",
+            "fs": 12,
+            "txt": "갈림길 선택"
+          },
+          {
+            "cls": "st-tag",
+            "fs": 12,
+            "txt": "따라 말하기"
+          },
+          {
+            "cls": "",
+            "fs": 14,
+            "txt": "이야기 시작"
+          },
+          {
+            "cls": "",
+            "fs": 14,
+            "txt": "시즌 목록으로"
+          }
+        ]
+      },
+      {
+        "id": "ST3",
+        "vp": "mob",
+        "count": 5,
+        "sample": [
+          {
+            "cls": "st-scene-meta num",
+            "fs": 13,
+            "txt": "장면 1/4"
+          },
+          {
+            "cls": "st-speaker-name",
+            "fs": 14,
+            "txt": "윌슨 씨"
+          },
+          {
+            "cls": "st-speed-btn",
+            "fs": 14,
+            "txt": "0.75배 느리게"
+          },
+          {
+            "cls": "st-mode-label",
+            "fs": 13,
+            "txt": "장면 1 · 대화"
+          },
+          {
+            "cls": "st-stage-sub",
+            "fs": 14,
+            "txt": "가을비 내리는 오후, 전당포 주인 윌"
+          }
+        ]
+      },
+      {
+        "id": "ST4",
+        "vp": "mob",
+        "count": 17,
+        "sample": [
+          {
+            "cls": "st-badge-tag",
+            "fs": 12,
+            "txt": "시즌 1 완주 배지"
+          },
+          {
+            "cls": "st-next-teaser__chip",
+            "fs": 12,
+            "txt": "다음 화 예고"
+          },
+          {
+            "cls": "st-next-teaser__title",
+            "fs": 14,
+            "txt": "2화 · 지팡이 두드림과 자정의 잠복"
+          },
+          {
+            "cls": "",
+            "fs": 14,
+            "txt": "다음 화(2화) 보기"
+          },
+          {
+            "cls": "",
+            "fs": 14,
+            "txt": "시즌 목록"
+          },
+          {
+            "cls": "st-art-chip is-open",
+            "fs": 11,
+            "txt": "열림"
+          }
+        ]
+      },
+      {
+        "id": "G0",
+        "vp": "mob",
+        "count": 3,
+        "sample": [
+          {
+            "cls": "v4-game-best num",
+            "fs": 13,
+            "txt": "연습 최고 14문제"
+          },
+          {
+            "cls": "v4-game-best num",
+            "fs": 13,
+            "txt": "연습 최고 120m"
+          },
+          {
+            "cls": "v4-game-best num",
+            "fs": 13,
+            "txt": "8개 장소 · 최고 12손님"
+          }
+        ]
+      },
+      {
+        "id": "RK1",
+        "vp": "mob",
+        "count": 9,
+        "sample": [
+          {
+            "cls": "",
+            "fs": 14,
+            "txt": "소리 꺼짐 공정 경기"
+          },
+          {
+            "cls": "v4-league-step__name",
+            "fs": 14,
+            "txt": "새싹"
+          },
+          {
+            "cls": "v4-league-step__name",
+            "fs": 14,
+            "txt": "구리"
+          },
+          {
+            "cls": "num",
+            "fs": 13,
+            "txt": "3"
+          },
+          {
+            "cls": "v4-league-step__name",
+            "fs": 14,
+            "txt": "은"
+          },
+          {
+            "cls": "num",
+            "fs": 13,
+            "txt": "4"
+          }
+        ]
+      },
+      {
+        "id": "RK3",
+        "vp": "mob",
+        "count": 3,
+        "sample": [
+          {
+            "cls": "gm1-lb-row__score num",
+            "fs": 14,
+            "txt": "17문제"
+          },
+          {
+            "cls": "gm1-lb-row__score num",
+            "fs": 14,
+            "txt": "16문제"
+          },
+          {
+            "cls": "gm1-lb-row__score num",
+            "fs": 14,
+            "txt": "16문제"
+          }
+        ]
+      },
+      {
+        "id": "RK4",
+        "vp": "mob",
+        "count": 32,
+        "sample": [
+          {
+            "cls": "gm1-lb-row__score num",
+            "fs": 14,
+            "txt": "29문제"
+          },
+          {
+            "cls": "gm1-lb-row__score num",
+            "fs": 14,
+            "txt": "27문제"
+          },
+          {
+            "cls": "gm1-lb-row__score num",
+            "fs": 14,
+            "txt": "26문제"
+          },
+          {
+            "cls": "gm1-lb-row__score num",
+            "fs": 14,
+            "txt": "25문제"
+          },
+          {
+            "cls": "gm1-lb-row__score num",
+            "fs": 14,
+            "txt": "24문제"
+          },
+          {
+            "cls": "gm1-lb-row__score num",
+            "fs": 14,
+            "txt": "22문제"
+          }
+        ]
+      }
+    ],
+    "awkwardScrollPc": [
+      "P4:+6px",
+      "P9-1:+37px",
+      "P9-3:+104px",
+      "S6:+304px",
+      "CS1:+227px",
+      "CS2:+14px",
+      "G0:+70px"
+    ],
+    "focusOverflowMob": [],
+    "p5SpeakScore": false
+  },
+  "results": [
+    {
+      "id": "landing4",
+      "path": "/landing4",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": [],
+      "overflowX": 0,
+      "scrollH": 8701,
+      "innerH": 900,
+      "links": [
+        "../web/index.html#/onboarding/welcome",
+        "../web/index.html#/onboarding/welcome",
+        "../web/index.html#/onboarding/welcome",
+        "../web/index.html#/onboarding/welcome",
+        "../web/index.html#/practice/my-situation",
+        "../web/index.html#/onboarding/welcome",
+        "../web/index.html#/onboarding/welcome"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 20,
+      "smallFontSample": [
+        {
+          "cls": "empathy-source",
+          "fs": 13,
+          "txt": "2023 장애인 실태조사, 전체 장애인 기준"
+        },
+        {
+          "cls": "empathy-source",
+          "fs": 13,
+          "txt": "국가인권위 청각장애인 고용차별 실태조사"
+        },
+        {
+          "cls": "empathy-source",
+          "fs": 13,
+          "txt": "입모양이 보이지 않는 음성 통화 환경"
+        },
+        {
+          "cls": "",
+          "fs": 13,
+          "txt": "첫소리 ㅅ 긴 바람"
+        },
+        {
+          "cls": "",
+          "fs": 13,
+          "txt": "모음 ㅗ"
+        },
+        {
+          "cls": "",
+          "fs": 13,
+          "txt": "첫소리 ㅈ 짧은 터짐"
+        },
+        {
+          "cls": "",
+          "fs": 13,
+          "txt": "모음 ㅗ"
+        },
+        {
+          "cls": "lips-caption",
+          "fs": 14,
+          "txt": "입술에서 센 바람이 크게 터짐"
+        }
+      ],
+      "waveVisible": false,
+      "hasEvalText": false
+    },
+    {
+      "id": "O1",
+      "path": "/onboarding/welcome",
+      "layout": "onboard",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "O1",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/onboarding/level",
+        "#/cards",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 1,
+      "smallFontSample": [
+        {
+          "cls": "v4-ob-step num",
+          "fs": 13,
+          "txt": "1 / 3 · 1분 안에 첫 연습"
+        }
+      ],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "O2",
+      "path": "/onboarding/level",
+      "layout": "onboard",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "O2",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/onboarding/sound-check",
+        "#/practice/listen",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 1,
+      "smallFontSample": [
+        {
+          "cls": "v4-ob-step num",
+          "fs": 13,
+          "txt": "2 / 3 · 곧바로 시작해요"
+        }
+      ],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "O3",
+      "path": "/onboarding/audiogram",
+      "layout": "onboard",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "O3",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/onboarding/result",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "O4",
+      "path": "/onboarding/sound-check",
+      "layout": "onboard",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "O4",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/practice/listen",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 1,
+      "smallFontSample": [
+        {
+          "cls": "v4-ob-step num",
+          "fs": 13,
+          "txt": "3 / 3 · 짧은 확인 (1/3)"
+        }
+      ],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "O5",
+      "path": "/onboarding/result",
+      "layout": "onboard",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "O5",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/practice/listen",
+        "#/cards",
+        "#/onboarding/level",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "T1",
+      "path": "/today",
+      "layout": "tab",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "T1",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/settings",
+        "#/practice/listen",
+        "#/records",
+        "#/practice/situation?place=hospital",
+        "#/story/intro?s=1&ep=1",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "T2",
+      "path": "/practice",
+      "layout": "tab",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "T2",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/settings",
+        "#/story?s=1",
+        "#/practice/situation",
+        "#/practice/lipread/compare",
+        "#/practice/listen/units?unit=L0",
+        "#/practice/listen/units?unit=L2",
+        "#/practice/listen/units?unit=L3",
+        "#/practice/listen/units?unit=L4",
+        "#/practice/listen/units?unit=L5",
+        "#/practice/listen/units?unit=L6",
+        "#/practice/listen/units",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "T3",
+      "path": "/cards",
+      "layout": "tab",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "T3",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/settings",
+        "#/cards/show?text=%EC%B2%9C%EC%B2%9C%ED%9E%88%20%EB%A7%90%EC%94%80%ED%95%B4%20%EC%A3%BC%EC%84%B8%EC%9A%94",
+        "#/cards/edit",
+        "#/cards/show?text=%EC%B2%9C%EC%B2%9C%ED%9E%88%20%EB%A7%90%EC%94%80%ED%95%B4%20%EC%A3%BC%EC%84%B8%EC%9A%94",
+        "#/cards/show?text=%EC%A0%9C%20%EC%96%BC%EA%B5%B4%EC%9D%84%20%EB%B3%B4%EA%B3%A0%20%EB%A7%90%EC%94%80%ED%95%B4%20%EC%A3%BC%EC%84%B8%EC%9A%94",
+        "#/cards/show?text=%EA%B8%80%EB%A1%9C%20%EC%A0%81%EC%96%B4%20%EC%A3%BC%EC%8B%9C%EA%B2%A0%EC%96%B4%EC%9A%94%3F",
+        "#/cards/show?text=%EB%A7%88%EC%8A%A4%ED%81%AC%EB%A5%BC%20%EC%9E%A0%EA%B9%90%20%EB%82%B4%EB%A0%A4%20%EC%A3%BC%EC%8B%A4%20%EC%88%98%20%EC%9E%88%EB%82%98%EC%9A%94%3F",
+        "#/cards/show?text=%EC%B2%98%EB%B0%A9%EC%A0%84%EC%9D%80%20%EC%96%B4%EB%94%94%EC%84%9C%20%EB%B0%9B%EB%82%98%EC%9A%94%3F",
+        "#/cards/show?text=%EC%98%88%EC%95%BD%EC%9E%90%20%EC%9D%B4%EB%A6%84%EC%9D%80%20%EA%B9%80%EC%98%81%EC%88%99%EC%9E%85%EB%8B%88%EB%8B%A4",
+        "#/cards/across",
+        "#/cards/together",
+        "#/cards/edit",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "T4",
+      "path": "/records",
+      "layout": "tab",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "T4",
+      "overflowX": 0,
+      "scrollH": 1564,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/settings",
+        "#/records/trends",
+        "#/records/sound-map?type=listen",
+        "#/records/sound-map?type=listen&j=%E3%85%8D",
+        "#/records/sound-map?type=listen&j=%E3%85%88",
+        "#/records/sound-map?type=listen&j=%E3%85%8A",
+        "#/records/sound-map?type=listen&j=%E3%85%85",
+        "#/records/sound-map?type=listen&j=%E3%85%9C",
+        "#/records/sound-map?type=listen&j=%E3%85%81",
+        "#/records/sound-map?type=listen&j=%E3%84%B4",
+        "#/records/sound-map?type=listen&j=%E3%85%87",
+        "#/records/trends",
+        "#/practice/review?from=listen",
+        "#/practice/review?from=lipread",
+        "#/practice/speak",
+        "#/practice/review?from=situation",
+        "#/records/sound-map",
+        "#/practice/review?pair=sj",
+        "#/practice/review?pair=pb",
+        "#/practice/review?pair=ou",
+        "#/practice/review",
+        "#/records/hard-words",
+        "#/records/report",
+        "#/records/trends",
+        "#/play",
+        "#/settings/profile",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "H1",
+      "path": "/settings",
+      "layout": "tab",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "H1",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/settings/profile",
+        "#/onboarding/sound-check?full=1",
+        "#/onboarding/audiogram",
+        "#/settings/homework",
+        "#/settings/accessibility",
+        "#/settings/plans",
+        "#/settings/account",
+        "#/settings/help",
+        "#/onboarding/welcome",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P1",
+      "path": "/practice/listen",
+      "layout": "focus",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P1",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P2",
+      "path": "/practice/listen/units",
+      "layout": "sub",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P2",
+      "overflowX": 0,
+      "scrollH": 1470,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/practice/listen",
+        "#/today",
+        "#/today",
+        "#/practice/listen",
+        "#/practice/listen?unit=L3&speed=1&noise=quiet",
+        "#/practice/listen?unit=L3&speed=1&noise=quiet",
+        "#/practice/listen?unit=L3&speed=1&noise=quiet",
+        "#/practice/listen?unit=L3&speed=1&noise=quiet",
+        "#/practice/listen?unit=L3&speed=1&noise=quiet",
+        "#/practice/listen?unit=L3&speed=1&noise=quiet",
+        "#/practice/listen?unit=L3&speed=1&noise=quiet",
+        "#/practice/listen?unit=L3&speed=1&noise=quiet",
+        "#/practice/listen?unit=L3&speed=1&noise=quiet",
+        "#/practice/listen?unit=L3&speed=1&noise=quiet",
+        "#/practice/listen?unit=L3&speed=1&noise=quiet",
+        "#/practice/listen?unit=L3&speed=1&noise=quiet",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P3",
+      "path": "/practice/lipread",
+      "layout": "focus",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P3",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/practice/listen/units",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P4",
+      "path": "/practice/lipread/compare",
+      "layout": "sub",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P4",
+      "overflowX": 0,
+      "scrollH": 906,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/practice/lipread",
+        "#/today",
+        "#/today",
+        "#/practice/lipread",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P5",
+      "path": "/practice/speak",
+      "layout": "focus",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P5",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/practice",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P6",
+      "path": "/practice/situation",
+      "layout": "sub",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P6",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/practice/speak",
+        "#/today",
+        "#/today",
+        "#/practice/speak",
+        "#/practice/my-situation",
+        "#/practice/situation?place=hospital",
+        "#/practice/situation?place=bank",
+        "#/practice/situation?place=meeting",
+        "#/practice/situation?place=restaurant",
+        "#/practice/situation?place=pharmacy",
+        "#/practice/situation?place=phone",
+        "#/practice/situation?place=office",
+        "#/practice/situation?place=transit",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P7",
+      "path": "/practice/review",
+      "layout": "focus",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P7",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/practice/situation",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P8",
+      "path": "/practice/complete",
+      "layout": "full",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P8",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/practice/review",
+        "#/practice/review",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P9-1",
+      "path": "/practice/my-situation",
+      "layout": "sub",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P9-1",
+      "overflowX": 0,
+      "scrollH": 937,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/practice/situation",
+        "#/today",
+        "#/today",
+        "#/practice/situation",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 4,
+      "smallTouchSample": [
+        {
+          "tag": "BUTTON",
+          "cls": "p9-pick-tile",
+          "w": 160,
+          "h": 37,
+          "txt": "내 수준대로"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "p9-pick-tile",
+          "w": 160,
+          "h": 37,
+          "txt": "쉽게"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "p9-pick-tile",
+          "w": 160,
+          "h": 37,
+          "txt": "보통"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "p9-pick-tile",
+          "w": 160,
+          "h": 37,
+          "txt": "어렵게"
+        }
+      ],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P9-2",
+      "path": "/practice/my-situation/loading",
+      "layout": "full",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P9-2",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/practice/my-situation",
+        "#/today",
+        "#/today",
+        "#/practice/my-situation/preview",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P9-3",
+      "path": "/practice/my-situation/preview",
+      "layout": "sub",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P9-3",
+      "overflowX": 0,
+      "scrollH": 1004,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/practice/my-situation",
+        "#/today",
+        "#/today",
+        "#/practice/my-situation",
+        "#/practice/my-situation/play",
+        "#/practice/my-situation",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P9-4",
+      "path": "/practice/my-situation/play",
+      "layout": "focus",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P9-4",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/practice/my-situation/preview",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P9-5",
+      "path": "/practice/my-situation/done",
+      "layout": "full",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P9-5",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/practice/my-situation",
+        "#/today",
+        "#/today",
+        "#/practice/my-situation/play",
+        "#/records/hard-words",
+        "#/practice/my-situation",
+        "#/records/hard-words",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "C1",
+      "path": "/cards/show",
+      "layout": "full",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "C1",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/cards",
+        "#/today",
+        "#/today",
+        "#/cards",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "C2",
+      "path": "/cards/edit",
+      "layout": "sub",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "C2",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/cards",
+        "#/today",
+        "#/today",
+        "#/cards",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "C3",
+      "path": "/cards/across",
+      "layout": "full",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "C3",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/cards",
+        "#/today",
+        "#/today",
+        "#/cards",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "C4",
+      "path": "/cards/together",
+      "layout": "sub",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "C4",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/cards",
+        "#/today",
+        "#/today",
+        "#/cards",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "R1",
+      "path": "/records/sound-map",
+      "layout": "sub",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "R1",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/cards/together",
+        "#/today",
+        "#/today",
+        "#/cards/together",
+        "#/practice/review?pair=%E3%85%85%E3%85%81",
+        "#/practice/review?pair=%E3%85%85%E3%84%B7",
+        "#/practice/review?pair=%E3%85%85%E3%85%88",
+        "#/practice/review?pair=%E3%85%85%E3%85%8A",
+        "#/practice/review?pair=%E3%85%85%E3%85%86",
+        "#/practice/listen",
+        "#/practice/review?pair=%E3%85%85%E3%85%88",
+        "#/practice/review?pair=%E3%85%85%E3%85%8A",
+        "#/practice/review?pair=%E3%85%85%E3%85%82",
+        "#/practice/review?pair=%E3%85%85%E3%85%8D",
+        "#/practice/review?pair=%E3%85%85%E3%84%B7",
+        "#/practice/review?pair=%E3%85%88%E3%85%85",
+        "#/practice/review?pair=%E3%85%88%E3%85%8A",
+        "#/practice/review?pair=%E3%85%88%E3%85%82",
+        "#/practice/review?pair=%E3%85%88%E3%85%8D",
+        "#/practice/review?pair=%E3%85%88%E3%84%B7",
+        "#/practice/review?pair=%E3%85%8A%E3%85%85",
+        "#/practice/review?pair=%E3%85%8A%E3%85%88",
+        "#/practice/review?pair=%E3%85%8A%E3%85%82",
+        "#/practice/review?pair=%E3%85%8A%E3%85%8D",
+        "#/practice/review?pair=%E3%85%8A%E3%84%B7",
+        "#/practice/review?pair=%E3%85%82%E3%85%85",
+        "#/practice/review?pair=%E3%85%82%E3%85%88",
+        "#/practice/review?pair=%E3%85%82%E3%85%8A",
+        "#/practice/review?pair=%E3%85%82%E3%85%8D",
+        "#/practice/review?pair=%E3%85%82%E3%84%B7",
+        "#/practice/review?pair=%E3%85%8D%E3%85%85",
+        "#/practice/review?pair=%E3%85%8D%E3%85%88",
+        "#/practice/review?pair=%E3%85%8D%E3%85%8A",
+        "#/practice/review?pair=%E3%85%8D%E3%85%82",
+        "#/practice/review?pair=%E3%85%8D%E3%84%B7",
+        "#/practice/review?pair=%E3%84%B7%E3%85%85",
+        "#/practice/review?pair=%E3%84%B7%E3%85%88",
+        "#/practice/review?pair=%E3%84%B7%E3%85%8A",
+        "#/practice/review?pair=%E3%84%B7%E3%85%82",
+        "#/practice/review?pair=%E3%84%B7%E3%85%8D",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 50,
+      "smallTouchSample": [
+        {
+          "tag": "A",
+          "cls": "dc3-mx__cell is-h3 num",
+          "w": 99,
+          "h": 33,
+          "txt": "14"
+        },
+        {
+          "tag": "A",
+          "cls": "dc3-mx__cell is-h2 num",
+          "w": 99,
+          "h": 33,
+          "txt": "8"
+        },
+        {
+          "tag": "A",
+          "cls": "dc3-mx__cell is-h0 num",
+          "w": 99,
+          "h": 33,
+          "txt": "·"
+        },
+        {
+          "tag": "A",
+          "cls": "dc3-mx__cell is-h0 num",
+          "w": 99,
+          "h": 33,
+          "txt": "·"
+        },
+        {
+          "tag": "A",
+          "cls": "dc3-mx__cell is-h1 num",
+          "w": 99,
+          "h": 33,
+          "txt": "4"
+        },
+        {
+          "tag": "A",
+          "cls": "dc3-mx__cell is-h3 num",
+          "w": 99,
+          "h": 33,
+          "txt": "14"
+        }
+      ],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "R2",
+      "path": "/records/trends",
+      "layout": "sub",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "R2",
+      "overflowX": 0,
+      "scrollH": 1327,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/records/sound-map",
+        "#/today",
+        "#/today",
+        "#/records/sound-map",
+        "#/settings/profile",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "R3",
+      "path": "/records/hard-words",
+      "layout": "sub",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "R3",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/records/trends",
+        "#/today",
+        "#/today",
+        "#/records/trends",
+        "#/practice/review",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "R4",
+      "path": "/records/report",
+      "layout": "sub",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "R4",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/records/hard-words",
+        "#/today",
+        "#/today",
+        "#/records/hard-words",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "S1",
+      "path": "/settings/profile",
+      "layout": "sub",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "S1",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/records/report",
+        "#/today",
+        "#/today",
+        "#/records/report",
+        "#/onboarding/sound-check",
+        "#/onboarding/audiogram",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "S2",
+      "path": "/settings/accessibility",
+      "layout": "sub",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "S2",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/settings/profile",
+        "#/today",
+        "#/today",
+        "#/settings/profile",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "S4",
+      "path": "/settings/homework",
+      "layout": "sub",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "S4",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/settings/accessibility",
+        "#/today",
+        "#/today",
+        "#/settings/accessibility",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "S5",
+      "path": "/settings/plans",
+      "layout": "sub",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "S5",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/settings/homework",
+        "#/today",
+        "#/today",
+        "#/settings/homework",
+        "#/practice/my-situation",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "S6",
+      "path": "/settings/account",
+      "layout": "sub",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "S6",
+      "overflowX": 0,
+      "scrollH": 1204,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/settings/plans",
+        "#/today",
+        "#/today",
+        "#/settings/plans",
+        "#/settings/help",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 3,
+      "smallFontSample": [
+        {
+          "cls": "au-pill au-pill--ok",
+          "fs": 13,
+          "txt": "로그인됨"
+        },
+        {
+          "cls": "au-pill au-pill--ok",
+          "fs": 13,
+          "txt": "사용 중"
+        },
+        {
+          "cls": "au-pill",
+          "fs": 13,
+          "txt": "이 기기"
+        }
+      ],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "S7",
+      "path": "/settings/help",
+      "layout": "sub",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "S7",
+      "overflowX": 0,
+      "scrollH": 1398,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/settings/account",
+        "#/today",
+        "#/today",
+        "#/settings/account",
+        "#/help/contact?from=/settings/help",
+        "#/help/inquiries",
+        "#/settings/account",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "AU1",
+      "path": "/auth",
+      "layout": "onboard",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "AU1",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/settings/help",
+        "#/today",
+        "#/today",
+        "#/auth/email?next=%2Ftoday",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "AU2",
+      "path": "/auth/email",
+      "layout": "onboard",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "AU2",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/auth",
+        "#/today",
+        "#/today",
+        "#/auth",
+        "#/settings/help",
+        "#/auth/reset?next=%2Ftoday",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "AU3",
+      "path": "/auth/reset",
+      "layout": "onboard",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "AU3",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/auth/email",
+        "#/today",
+        "#/today",
+        "#/auth/email",
+        "#/auth/email?mode=login&next=%2Ftoday",
+        "#/auth?next=%2Ftoday",
+        "#/help/contact?category=account&from=/auth/reset",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "AU4",
+      "path": "/auth/done",
+      "layout": "full",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "AU4",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/settings/account",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "CS1",
+      "path": "/help/contact",
+      "layout": "sub",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "CS1",
+      "overflowX": 0,
+      "scrollH": 1127,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/settings/help",
+        "#/today",
+        "#/today",
+        "#/settings/help",
+        "#/help/inquiries",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 2,
+      "smallFontSample": [
+        {
+          "cls": "cs-counter num",
+          "fs": 14,
+          "txt": "0 / 2000"
+        },
+        {
+          "cls": "cs-counter num",
+          "fs": 14,
+          "txt": "0 / 3"
+        }
+      ],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "CS2",
+      "path": "/help/contact/done",
+      "layout": "full",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "CS2",
+      "overflowX": 0,
+      "scrollH": 914,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/settings/help",
+        "#/today",
+        "#/today",
+        "#/help/inquiries",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "CS3",
+      "path": "/help/inquiries",
+      "layout": "sub",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "CS3",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/settings/help",
+        "#/today",
+        "#/today",
+        "#/settings/help",
+        "#/help/contact?from=/help/inquiries",
+        "#/help/contact?from=/help/inquiries",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "CS4",
+      "path": "/help/inquiries/:id",
+      "layout": "sub",
+      "vp": "pc",
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 422 ()"
+      ],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [
+        "422 https://main-desk.tailab68ec.ts.net/api/v1/support/lookup"
+      ],
+      "actualScreen": "CS4",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/help/inquiries",
+        "#/today",
+        "#/today",
+        "#/help/inquiries",
+        "#/help/inquiries",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "E1",
+      "path": "/error",
+      "layout": "full",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "E1",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/cards",
+        "#/help/contact?category=bug&from=%2Ferror",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "ST1",
+      "path": "/story",
+      "layout": "sub",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "ST1",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/practice",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/story/intro?s=1&ep=1",
+        "#/story/intro?s=1&ep=1",
+        "#/story/intro?s=1&ep=2",
+        "#/story/intro?s=1&ep=3",
+        "#/story/intro?s=1&ep=4",
+        "#/story/intro?s=1&ep=5",
+        "#/story/intro?s=1&ep=6",
+        "#/story/intro?s=1&ep=7",
+        "#/story/intro?s=1&ep=8",
+        "#/story/intro?s=1&ep=9",
+        "#/story/intro?s=1&ep=10",
+        "#/story/intro?s=1&ep=11",
+        "#/story/intro?s=1&ep=12",
+        "#/settings/help",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 24,
+      "smallFontSample": [
+        {
+          "cls": "num",
+          "fs": 13,
+          "txt": "1"
+        },
+        {
+          "cls": "",
+          "fs": 13,
+          "txt": "이어 보기"
+        },
+        {
+          "cls": "num",
+          "fs": 13,
+          "txt": "2"
+        },
+        {
+          "cls": "",
+          "fs": 13,
+          "txt": "보기"
+        },
+        {
+          "cls": "num",
+          "fs": 13,
+          "txt": "3"
+        },
+        {
+          "cls": "",
+          "fs": 13,
+          "txt": "보기"
+        }
+      ],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "ST2",
+      "path": "/story/intro",
+      "layout": "full",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "ST2",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/story",
+        "#/today",
+        "#/today",
+        "#/story",
+        "#/story/play?s=1&ep=1",
+        "#/story?s=1",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 4,
+      "smallFontSample": [
+        {
+          "cls": "st-tag",
+          "fs": 13,
+          "txt": "소음 속 듣기"
+        },
+        {
+          "cls": "st-tag",
+          "fs": 13,
+          "txt": "입모양 맞히기"
+        },
+        {
+          "cls": "st-tag",
+          "fs": 13,
+          "txt": "갈림길 선택"
+        },
+        {
+          "cls": "st-tag",
+          "fs": 13,
+          "txt": "따라 말하기"
+        }
+      ],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "ST3",
+      "path": "/story/play",
+      "layout": "focus",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "ST3",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/story",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 5,
+      "smallFontSample": [
+        {
+          "cls": "st-scene-meta num",
+          "fs": 13,
+          "txt": "장면 1/4"
+        },
+        {
+          "cls": "st-speaker-name",
+          "fs": 14,
+          "txt": "윌슨 씨"
+        },
+        {
+          "cls": "st-speed-btn",
+          "fs": 14,
+          "txt": "0.75배 느리게"
+        },
+        {
+          "cls": "st-mode-label",
+          "fs": 13,
+          "txt": "장면 1 · 대화"
+        },
+        {
+          "cls": "st-stage-sub",
+          "fs": 14,
+          "txt": "가을비 내리는 오후, 전당포 주인 윌"
+        }
+      ],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "ST4",
+      "path": "/story/done",
+      "layout": "full",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "ST4",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/story",
+        "#/today",
+        "#/today",
+        "#/story",
+        "#/story/intro?s=1&ep=2",
+        "#/story?s=1",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 15,
+      "smallFontSample": [
+        {
+          "cls": "st-badge-tag",
+          "fs": 12,
+          "txt": "시즌 1 완주 배지"
+        },
+        {
+          "cls": "st-next-teaser__chip",
+          "fs": 12,
+          "txt": "다음 화 예고"
+        },
+        {
+          "cls": "st-next-teaser__title",
+          "fs": 14,
+          "txt": "2화 · 지팡이 두드림과 자정의 잠복"
+        },
+        {
+          "cls": "st-art-chip is-open",
+          "fs": 11,
+          "txt": "열림"
+        },
+        {
+          "cls": "st-art-title",
+          "fs": 13,
+          "txt": "안개 낀 런던 베이커가 하숙집"
+        },
+        {
+          "cls": "st-art-chip is-open",
+          "fs": 11,
+          "txt": "열림"
+        }
+      ],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "G0",
+      "path": "/play",
+      "layout": "tab",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "G0",
+      "overflowX": 0,
+      "scrollH": 970,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/settings",
+        "#/play/quiz",
+        "#/play/ball",
+        "#/play/situation",
+        "#/play/route",
+        "#/play/twenty",
+        "#/play/hidden",
+        "#/play/riddle",
+        "#/rank/board?game=lipread",
+        "#/rank/board?game=lipread",
+        "#/rank/board?game=quiz",
+        "#/rank/board?game=twenty",
+        "#/rank/board?game=riddle",
+        "#/rank/board?game=route",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 3,
+      "smallFontSample": [
+        {
+          "cls": "v4-game-best num",
+          "fs": 13,
+          "txt": "연습 최고 14문제"
+        },
+        {
+          "cls": "v4-game-best num",
+          "fs": 13,
+          "txt": "연습 최고 120m"
+        },
+        {
+          "cls": "v4-game-best num",
+          "fs": 13,
+          "txt": "8개 장소 · 최고 12손님"
+        }
+      ],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "G1",
+      "path": "/play/quiz",
+      "layout": "focus",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "G1",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/play",
+        "#/today",
+        "#/today",
+        "#/play",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "G2",
+      "path": "/play/ball",
+      "layout": "focus",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "G2",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/play/quiz",
+        "#/today",
+        "#/today",
+        "#/practice/speak",
+        "#/play",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "G3S",
+      "path": "/play/situation",
+      "layout": "focus",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "G3S",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/play/ball",
+        "#/today",
+        "#/today",
+        "#/play",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "G5",
+      "path": "/play/route",
+      "layout": "focus",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "G5",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/play/situation",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "G6",
+      "path": "/play/twenty",
+      "layout": "focus",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "G6",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/play/route",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "G7",
+      "path": "/play/hidden",
+      "layout": "focus",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "G7",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/play/twenty",
+        "#/today",
+        "#/today",
+        "#/practice/listen",
+        "#/play",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "G8",
+      "path": "/play/riddle",
+      "layout": "focus",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "G8",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/play/hidden",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "RK1",
+      "path": "/rank",
+      "layout": "sub",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "RK1",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/play/riddle",
+        "#/today",
+        "#/today",
+        "#/play/riddle",
+        "#/rank/play",
+        "#/rank/board?game=lipread",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 9,
+      "smallFontSample": [
+        {
+          "cls": "",
+          "fs": 14,
+          "txt": "소리 꺼짐 공정 경기"
+        },
+        {
+          "cls": "v4-league-step__name",
+          "fs": 14,
+          "txt": "새싹"
+        },
+        {
+          "cls": "v4-league-step__name",
+          "fs": 14,
+          "txt": "구리"
+        },
+        {
+          "cls": "num",
+          "fs": 13,
+          "txt": "3"
+        },
+        {
+          "cls": "v4-league-step__name",
+          "fs": 14,
+          "txt": "은"
+        },
+        {
+          "cls": "num",
+          "fs": 13,
+          "txt": "4"
+        }
+      ],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "RK2",
+      "path": "/rank/play",
+      "layout": "focus",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "RK2",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/rank",
+        "#/today",
+        "#/today",
+        "#/rank/board?game=lipread",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "RK3",
+      "path": "/rank/result",
+      "layout": "full",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "RK3",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/rank",
+        "#/today",
+        "#/today",
+        "#/rank/board?game=lipread",
+        "#/rank/play",
+        "#/rank/board?game=lipread",
+        "#/play",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "RK4",
+      "path": "/rank/board",
+      "layout": "sub",
+      "vp": "pc",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "RK4",
+      "overflowX": 0,
+      "scrollH": 900,
+      "innerH": 900,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/play",
+        "#/today",
+        "#/today",
+        "#/play",
+        "#/rank/play",
+        "#/rank/play",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 1,
+      "smallFontSample": [
+        {
+          "cls": "",
+          "fs": 14,
+          "txt": "참여 중"
+        }
+      ],
+      "headerDeltaY": 0,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "landing4",
+      "path": "/landing4",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": [],
+      "overflowX": 0,
+      "scrollH": 10308,
+      "innerH": 844,
+      "links": [
+        "../web/index.html#/onboarding/welcome",
+        "../web/index.html#/onboarding/welcome",
+        "../web/index.html#/onboarding/welcome",
+        "../web/index.html#/onboarding/welcome",
+        "../web/index.html#/practice/my-situation",
+        "../web/index.html#/onboarding/welcome",
+        "../web/index.html#/onboarding/welcome"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 18,
+      "smallFontSample": [
+        {
+          "cls": "empathy-source",
+          "fs": 13,
+          "txt": "2023 장애인 실태조사, 전체 장애인 기준"
+        },
+        {
+          "cls": "empathy-source",
+          "fs": 13,
+          "txt": "국가인권위 청각장애인 고용차별 실태조사"
+        },
+        {
+          "cls": "empathy-source",
+          "fs": 13,
+          "txt": "입모양이 보이지 않는 음성 통화 환경"
+        },
+        {
+          "cls": "",
+          "fs": 13,
+          "txt": "첫소리 ㅅ 긴 바람"
+        },
+        {
+          "cls": "",
+          "fs": 13,
+          "txt": "모음 ㅗ"
+        },
+        {
+          "cls": "",
+          "fs": 13,
+          "txt": "첫소리 ㅈ 짧은 터짐"
+        },
+        {
+          "cls": "",
+          "fs": 13,
+          "txt": "모음 ㅗ"
+        },
+        {
+          "cls": "",
+          "fs": 14,
+          "txt": "목표 선"
+        }
+      ],
+      "waveVisible": false,
+      "hasEvalText": false
+    },
+    {
+      "id": "O1",
+      "path": "/onboarding/welcome",
+      "layout": "onboard",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "O1",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/onboarding/level",
+        "#/cards",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 1,
+      "smallFontSample": [
+        {
+          "cls": "v4-ob-step num",
+          "fs": 13,
+          "txt": "1 / 3 · 1분 안에 첫 연습"
+        }
+      ],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "O2",
+      "path": "/onboarding/level",
+      "layout": "onboard",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "O2",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/onboarding/sound-check",
+        "#/practice/listen",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 1,
+      "smallFontSample": [
+        {
+          "cls": "v4-ob-step num",
+          "fs": 13,
+          "txt": "2 / 3 · 곧바로 시작해요"
+        }
+      ],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "O3",
+      "path": "/onboarding/audiogram",
+      "layout": "onboard",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "O3",
+      "overflowX": 0,
+      "scrollH": 1399,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/onboarding/result",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "O4",
+      "path": "/onboarding/sound-check",
+      "layout": "onboard",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "O4",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/practice/listen",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 1,
+      "smallFontSample": [
+        {
+          "cls": "v4-ob-step num",
+          "fs": 13,
+          "txt": "3 / 3 · 짧은 확인 (1/3)"
+        }
+      ],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "O5",
+      "path": "/onboarding/result",
+      "layout": "onboard",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "O5",
+      "overflowX": 0,
+      "scrollH": 1310,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/practice/listen",
+        "#/cards",
+        "#/onboarding/level",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "T1",
+      "path": "/today",
+      "layout": "tab",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "T1",
+      "overflowX": 0,
+      "scrollH": 1199,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/settings",
+        "#/practice/listen",
+        "#/records",
+        "#/practice/situation?place=hospital",
+        "#/story/intro?s=1&ep=1",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "T2",
+      "path": "/practice",
+      "layout": "tab",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "T2",
+      "overflowX": 0,
+      "scrollH": 1235,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/settings",
+        "#/story?s=1",
+        "#/practice/situation",
+        "#/practice/lipread/compare",
+        "#/practice/listen/units?unit=L0",
+        "#/practice/listen/units?unit=L2",
+        "#/practice/listen/units?unit=L3",
+        "#/practice/listen/units?unit=L4",
+        "#/practice/listen/units?unit=L5",
+        "#/practice/listen/units?unit=L6",
+        "#/practice/listen/units",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "T3",
+      "path": "/cards",
+      "layout": "tab",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "T3",
+      "overflowX": 0,
+      "scrollH": 1623,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/settings",
+        "#/cards/show?text=%EC%B2%9C%EC%B2%9C%ED%9E%88%20%EB%A7%90%EC%94%80%ED%95%B4%20%EC%A3%BC%EC%84%B8%EC%9A%94",
+        "#/cards/edit",
+        "#/cards/show?text=%EC%B2%9C%EC%B2%9C%ED%9E%88%20%EB%A7%90%EC%94%80%ED%95%B4%20%EC%A3%BC%EC%84%B8%EC%9A%94",
+        "#/cards/show?text=%EC%A0%9C%20%EC%96%BC%EA%B5%B4%EC%9D%84%20%EB%B3%B4%EA%B3%A0%20%EB%A7%90%EC%94%80%ED%95%B4%20%EC%A3%BC%EC%84%B8%EC%9A%94",
+        "#/cards/show?text=%EA%B8%80%EB%A1%9C%20%EC%A0%81%EC%96%B4%20%EC%A3%BC%EC%8B%9C%EA%B2%A0%EC%96%B4%EC%9A%94%3F",
+        "#/cards/show?text=%EB%A7%88%EC%8A%A4%ED%81%AC%EB%A5%BC%20%EC%9E%A0%EA%B9%90%20%EB%82%B4%EB%A0%A4%20%EC%A3%BC%EC%8B%A4%20%EC%88%98%20%EC%9E%88%EB%82%98%EC%9A%94%3F",
+        "#/cards/show?text=%EC%B2%98%EB%B0%A9%EC%A0%84%EC%9D%80%20%EC%96%B4%EB%94%94%EC%84%9C%20%EB%B0%9B%EB%82%98%EC%9A%94%3F",
+        "#/cards/show?text=%EC%98%88%EC%95%BD%EC%9E%90%20%EC%9D%B4%EB%A6%84%EC%9D%80%20%EA%B9%80%EC%98%81%EC%88%99%EC%9E%85%EB%8B%88%EB%8B%A4",
+        "#/cards/across",
+        "#/cards/together",
+        "#/cards/edit",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "T4",
+      "path": "/records",
+      "layout": "tab",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "T4",
+      "overflowX": 0,
+      "scrollH": 2349,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/settings",
+        "#/records/trends",
+        "#/records/sound-map?type=listen",
+        "#/records/sound-map?type=listen&j=%E3%85%8D",
+        "#/records/sound-map?type=listen&j=%E3%85%88",
+        "#/records/sound-map?type=listen&j=%E3%85%8A",
+        "#/records/sound-map?type=listen&j=%E3%85%85",
+        "#/records/sound-map?type=listen&j=%E3%85%9C",
+        "#/records/sound-map?type=listen&j=%E3%85%81",
+        "#/records/sound-map?type=listen&j=%E3%84%B4",
+        "#/records/sound-map?type=listen&j=%E3%85%87",
+        "#/records/trends",
+        "#/practice/review?from=listen",
+        "#/practice/review?from=lipread",
+        "#/practice/speak",
+        "#/practice/review?from=situation",
+        "#/records/sound-map",
+        "#/practice/review?pair=sj",
+        "#/practice/review?pair=pb",
+        "#/practice/review?pair=ou",
+        "#/practice/review",
+        "#/records/hard-words",
+        "#/records/report",
+        "#/records/trends",
+        "#/play",
+        "#/settings/profile",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "H1",
+      "path": "/settings",
+      "layout": "tab",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "H1",
+      "overflowX": 0,
+      "scrollH": 1792,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/settings/profile",
+        "#/onboarding/sound-check?full=1",
+        "#/onboarding/audiogram",
+        "#/settings/homework",
+        "#/settings/accessibility",
+        "#/settings/plans",
+        "#/settings/account",
+        "#/settings/help",
+        "#/onboarding/welcome",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P1",
+      "path": "/practice/listen",
+      "layout": "focus",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P1",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P2",
+      "path": "/practice/listen/units",
+      "layout": "sub",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P2",
+      "overflowX": 0,
+      "scrollH": 1792,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/practice/listen",
+        "#/today",
+        "#/today",
+        "#/practice/listen",
+        "#/practice/listen?unit=L3&speed=1&noise=quiet",
+        "#/practice/listen?unit=L3&speed=1&noise=quiet",
+        "#/practice/listen?unit=L3&speed=1&noise=quiet",
+        "#/practice/listen?unit=L3&speed=1&noise=quiet",
+        "#/practice/listen?unit=L3&speed=1&noise=quiet",
+        "#/practice/listen?unit=L3&speed=1&noise=quiet",
+        "#/practice/listen?unit=L3&speed=1&noise=quiet",
+        "#/practice/listen?unit=L3&speed=1&noise=quiet",
+        "#/practice/listen?unit=L3&speed=1&noise=quiet",
+        "#/practice/listen?unit=L3&speed=1&noise=quiet",
+        "#/practice/listen?unit=L3&speed=1&noise=quiet",
+        "#/practice/listen?unit=L3&speed=1&noise=quiet",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P3",
+      "path": "/practice/lipread",
+      "layout": "focus",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P3",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/practice/listen/units",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 3,
+      "smallFontSample": [
+        {
+          "cls": "",
+          "fs": 14,
+          "txt": "다시 보기"
+        },
+        {
+          "cls": "",
+          "fs": 14,
+          "txt": "천천히"
+        },
+        {
+          "cls": "",
+          "fs": 14,
+          "txt": "입 크게"
+        }
+      ],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P4",
+      "path": "/practice/lipread/compare",
+      "layout": "sub",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P4",
+      "overflowX": 0,
+      "scrollH": 989,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/practice/lipread",
+        "#/today",
+        "#/today",
+        "#/practice/lipread",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 3,
+      "smallFontSample": [
+        {
+          "cls": "",
+          "fs": 14,
+          "txt": "다시 보기"
+        },
+        {
+          "cls": "",
+          "fs": 14,
+          "txt": "천천히"
+        },
+        {
+          "cls": "",
+          "fs": 14,
+          "txt": "입 크게"
+        }
+      ],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P5",
+      "path": "/practice/speak",
+      "layout": "focus",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P5",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/practice/lipread/compare",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P6",
+      "path": "/practice/situation",
+      "layout": "sub",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P6",
+      "overflowX": 0,
+      "scrollH": 1264,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/practice/speak",
+        "#/today",
+        "#/today",
+        "#/practice/speak",
+        "#/practice/my-situation",
+        "#/practice/situation?place=hospital",
+        "#/practice/situation?place=bank",
+        "#/practice/situation?place=meeting",
+        "#/practice/situation?place=restaurant",
+        "#/practice/situation?place=pharmacy",
+        "#/practice/situation?place=phone",
+        "#/practice/situation?place=office",
+        "#/practice/situation?place=transit",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P7",
+      "path": "/practice/review",
+      "layout": "focus",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P7",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/practice/situation",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P8",
+      "path": "/practice/complete",
+      "layout": "full",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P8",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/practice/review",
+        "#/practice/review",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P9-1",
+      "path": "/practice/my-situation",
+      "layout": "sub",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P9-1",
+      "overflowX": 0,
+      "scrollH": 2056,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/practice/situation",
+        "#/today",
+        "#/today",
+        "#/practice/situation",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P9-2",
+      "path": "/practice/my-situation/loading",
+      "layout": "full",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P9-2",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/practice/my-situation",
+        "#/today",
+        "#/today",
+        "#/practice/my-situation/preview",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P9-3",
+      "path": "/practice/my-situation/preview",
+      "layout": "sub",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P9-3",
+      "overflowX": 0,
+      "scrollH": 1802,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/practice/my-situation",
+        "#/today",
+        "#/today",
+        "#/practice/my-situation",
+        "#/practice/my-situation/play",
+        "#/practice/my-situation",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P9-4",
+      "path": "/practice/my-situation/play",
+      "layout": "focus",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P9-4",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/practice/my-situation/preview",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 3,
+      "smallFontSample": [
+        {
+          "cls": "",
+          "fs": 14,
+          "txt": "다시 보기"
+        },
+        {
+          "cls": "",
+          "fs": 14,
+          "txt": "천천히"
+        },
+        {
+          "cls": "",
+          "fs": 14,
+          "txt": "입 크게"
+        }
+      ],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "P9-5",
+      "path": "/practice/my-situation/done",
+      "layout": "full",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "P9-5",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/practice/my-situation",
+        "#/today",
+        "#/today",
+        "#/practice/my-situation/play",
+        "#/records/hard-words",
+        "#/practice/my-situation",
+        "#/records/hard-words",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "C1",
+      "path": "/cards/show",
+      "layout": "full",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "C1",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/cards",
+        "#/today",
+        "#/today",
+        "#/cards",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "C2",
+      "path": "/cards/edit",
+      "layout": "sub",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "C2",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/cards",
+        "#/today",
+        "#/today",
+        "#/cards",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "C3",
+      "path": "/cards/across",
+      "layout": "full",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "C3",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/cards",
+        "#/today",
+        "#/today",
+        "#/cards",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "C4",
+      "path": "/cards/together",
+      "layout": "sub",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "C4",
+      "overflowX": 0,
+      "scrollH": 1374,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/cards",
+        "#/today",
+        "#/today",
+        "#/cards",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "R1",
+      "path": "/records/sound-map",
+      "layout": "sub",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "R1",
+      "overflowX": 0,
+      "scrollH": 1775,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/cards/together",
+        "#/today",
+        "#/today",
+        "#/cards/together",
+        "#/practice/review?pair=%E3%85%85%E3%85%81",
+        "#/practice/review?pair=%E3%85%85%E3%84%B7",
+        "#/practice/review?pair=%E3%85%85%E3%85%88",
+        "#/practice/review?pair=%E3%85%85%E3%85%8A",
+        "#/practice/review?pair=%E3%85%85%E3%85%86",
+        "#/practice/listen",
+        "#/practice/review?pair=%E3%85%85%E3%85%88",
+        "#/practice/review?pair=%E3%85%85%E3%85%8A",
+        "#/practice/review?pair=%E3%85%85%E3%85%82",
+        "#/practice/review?pair=%E3%85%85%E3%85%8D",
+        "#/practice/review?pair=%E3%85%85%E3%84%B7",
+        "#/practice/review?pair=%E3%85%88%E3%85%85",
+        "#/practice/review?pair=%E3%85%88%E3%85%8A",
+        "#/practice/review?pair=%E3%85%88%E3%85%82",
+        "#/practice/review?pair=%E3%85%88%E3%85%8D",
+        "#/practice/review?pair=%E3%85%88%E3%84%B7",
+        "#/practice/review?pair=%E3%85%8A%E3%85%85",
+        "#/practice/review?pair=%E3%85%8A%E3%85%88",
+        "#/practice/review?pair=%E3%85%8A%E3%85%82",
+        "#/practice/review?pair=%E3%85%8A%E3%85%8D",
+        "#/practice/review?pair=%E3%85%8A%E3%84%B7",
+        "#/practice/review?pair=%E3%85%82%E3%85%85",
+        "#/practice/review?pair=%E3%85%82%E3%85%88",
+        "#/practice/review?pair=%E3%85%82%E3%85%8A",
+        "#/practice/review?pair=%E3%85%82%E3%85%8D",
+        "#/practice/review?pair=%E3%85%82%E3%84%B7",
+        "#/practice/review?pair=%E3%85%8D%E3%85%85",
+        "#/practice/review?pair=%E3%85%8D%E3%85%88",
+        "#/practice/review?pair=%E3%85%8D%E3%85%8A",
+        "#/practice/review?pair=%E3%85%8D%E3%85%82",
+        "#/practice/review?pair=%E3%85%8D%E3%84%B7",
+        "#/practice/review?pair=%E3%84%B7%E3%85%85",
+        "#/practice/review?pair=%E3%84%B7%E3%85%88",
+        "#/practice/review?pair=%E3%84%B7%E3%85%8A",
+        "#/practice/review?pair=%E3%84%B7%E3%85%82",
+        "#/practice/review?pair=%E3%84%B7%E3%85%8D",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "R2",
+      "path": "/records/trends",
+      "layout": "sub",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "R2",
+      "overflowX": 0,
+      "scrollH": 2265,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/records/sound-map",
+        "#/today",
+        "#/today",
+        "#/records/sound-map",
+        "#/settings/profile",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "R3",
+      "path": "/records/hard-words",
+      "layout": "sub",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "R3",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/records/trends",
+        "#/today",
+        "#/today",
+        "#/records/trends",
+        "#/practice/review",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "R4",
+      "path": "/records/report",
+      "layout": "sub",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "R4",
+      "overflowX": 0,
+      "scrollH": 1278,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/records/hard-words",
+        "#/today",
+        "#/today",
+        "#/records/hard-words",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "S1",
+      "path": "/settings/profile",
+      "layout": "sub",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "S1",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/records/report",
+        "#/today",
+        "#/today",
+        "#/records/report",
+        "#/onboarding/sound-check",
+        "#/onboarding/audiogram",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "S2",
+      "path": "/settings/accessibility",
+      "layout": "sub",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "S2",
+      "overflowX": 0,
+      "scrollH": 1135,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/settings/profile",
+        "#/today",
+        "#/today",
+        "#/settings/profile",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "S4",
+      "path": "/settings/homework",
+      "layout": "sub",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "S4",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/settings/accessibility",
+        "#/today",
+        "#/today",
+        "#/settings/accessibility",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "S5",
+      "path": "/settings/plans",
+      "layout": "sub",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "S5",
+      "overflowX": 0,
+      "scrollH": 2030,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/settings/homework",
+        "#/today",
+        "#/today",
+        "#/settings/homework",
+        "#/practice/my-situation",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "S6",
+      "path": "/settings/account",
+      "layout": "sub",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "S6",
+      "overflowX": 46,
+      "scrollH": 1662,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/settings/plans",
+        "#/today",
+        "#/today",
+        "#/settings/plans",
+        "#/settings/help",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 3,
+      "smallFontSample": [
+        {
+          "cls": "au-pill au-pill--ok",
+          "fs": 13,
+          "txt": "로그인됨"
+        },
+        {
+          "cls": "au-pill au-pill--ok",
+          "fs": 13,
+          "txt": "사용 중"
+        },
+        {
+          "cls": "au-pill",
+          "fs": 13,
+          "txt": "이 기기"
+        }
+      ],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "S7",
+      "path": "/settings/help",
+      "layout": "sub",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "S7",
+      "overflowX": 0,
+      "scrollH": 2090,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/settings/account",
+        "#/today",
+        "#/today",
+        "#/settings/account",
+        "#/help/contact?from=/settings/help",
+        "#/help/inquiries",
+        "#/settings/account",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "AU1",
+      "path": "/auth",
+      "layout": "onboard",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "AU1",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/settings/help",
+        "#/today",
+        "#/today",
+        "#/auth/email?next=%2Ftoday",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "AU2",
+      "path": "/auth/email",
+      "layout": "onboard",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "AU2",
+      "overflowX": 0,
+      "scrollH": 952,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/auth",
+        "#/today",
+        "#/today",
+        "#/auth",
+        "#/settings/help",
+        "#/auth/reset?next=%2Ftoday",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "AU3",
+      "path": "/auth/reset",
+      "layout": "onboard",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "AU3",
+      "overflowX": 0,
+      "scrollH": 848,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/auth/email",
+        "#/today",
+        "#/today",
+        "#/auth/email",
+        "#/auth/email?mode=login&next=%2Ftoday",
+        "#/auth?next=%2Ftoday",
+        "#/help/contact?category=account&from=/auth/reset",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "AU4",
+      "path": "/auth/done",
+      "layout": "full",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "AU4",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/settings/account",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "CS1",
+      "path": "/help/contact",
+      "layout": "sub",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "CS1",
+      "overflowX": 0,
+      "scrollH": 1489,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/settings/help",
+        "#/today",
+        "#/today",
+        "#/settings/help",
+        "#/help/inquiries",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 2,
+      "smallFontSample": [
+        {
+          "cls": "cs-counter num",
+          "fs": 14,
+          "txt": "0 / 2000"
+        },
+        {
+          "cls": "cs-counter num",
+          "fs": 14,
+          "txt": "0 / 3"
+        }
+      ],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "CS2",
+      "path": "/help/contact/done",
+      "layout": "full",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "CS2",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/settings/help",
+        "#/today",
+        "#/today",
+        "#/help/inquiries",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "CS3",
+      "path": "/help/inquiries",
+      "layout": "sub",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "CS3",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/settings/help",
+        "#/today",
+        "#/today",
+        "#/settings/help",
+        "#/help/contact?from=/help/inquiries",
+        "#/help/contact?from=/help/inquiries",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "CS4",
+      "path": "/help/inquiries/:id",
+      "layout": "sub",
+      "vp": "mob",
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 422 ()"
+      ],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [
+        "422 https://main-desk.tailab68ec.ts.net/api/v1/support/lookup"
+      ],
+      "actualScreen": "CS4",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/help/inquiries",
+        "#/today",
+        "#/today",
+        "#/help/inquiries",
+        "#/help/inquiries",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "E1",
+      "path": "/error",
+      "layout": "full",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "E1",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/cards",
+        "#/help/contact?category=bug&from=%2Ferror",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "ST1",
+      "path": "/story",
+      "layout": "sub",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "ST1",
+      "overflowX": 0,
+      "scrollH": 858,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/practice",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/story/intro?s=1&ep=1",
+        "#/story/intro?s=1&ep=1",
+        "#/story/intro?s=1&ep=2",
+        "#/story/intro?s=1&ep=3",
+        "#/story/intro?s=1&ep=4",
+        "#/story/intro?s=1&ep=5",
+        "#/story/intro?s=1&ep=6",
+        "#/story/intro?s=1&ep=7",
+        "#/story/intro?s=1&ep=8",
+        "#/story/intro?s=1&ep=9",
+        "#/story/intro?s=1&ep=10",
+        "#/story/intro?s=1&ep=11",
+        "#/story/intro?s=1&ep=12",
+        "#/settings/help",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 1,
+      "smallTouchSample": [
+        {
+          "tag": "A",
+          "cls": "btn btn-primary",
+          "w": 208,
+          "h": 42,
+          "txt": "1화 이어 보기"
+        }
+      ],
+      "smallFontCount": 31,
+      "smallFontSample": [
+        {
+          "cls": "",
+          "fs": 14,
+          "txt": "1화 이어 보기"
+        },
+        {
+          "cls": "st-season-tile__name",
+          "fs": 13,
+          "txt": "베이커가의 비밀 의뢰"
+        },
+        {
+          "cls": "st-season-tile__name",
+          "fs": 13,
+          "txt": "남원 달빛과 어사 출두"
+        },
+        {
+          "cls": "st-season-tile__name",
+          "fs": 13,
+          "txt": "흥부네 상속과 대박 소동"
+        },
+        {
+          "cls": "st-season-tile__name",
+          "fs": 13,
+          "txt": "시계보다 빠른 세계일주"
+        },
+        {
+          "cls": "st-season-tile__name",
+          "fs": 13,
+          "txt": "미시시피강의 비밀 지도"
+        }
+      ],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "ST2",
+      "path": "/story/intro",
+      "layout": "full",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "ST2",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/story",
+        "#/today",
+        "#/today",
+        "#/story",
+        "#/story/play?s=1&ep=1",
+        "#/story?s=1",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 6,
+      "smallFontSample": [
+        {
+          "cls": "st-tag",
+          "fs": 12,
+          "txt": "소음 속 듣기"
+        },
+        {
+          "cls": "st-tag",
+          "fs": 12,
+          "txt": "입모양 맞히기"
+        },
+        {
+          "cls": "st-tag",
+          "fs": 12,
+          "txt": "갈림길 선택"
+        },
+        {
+          "cls": "st-tag",
+          "fs": 12,
+          "txt": "따라 말하기"
+        },
+        {
+          "cls": "",
+          "fs": 14,
+          "txt": "이야기 시작"
+        },
+        {
+          "cls": "",
+          "fs": 14,
+          "txt": "시즌 목록으로"
+        }
+      ],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "ST3",
+      "path": "/story/play",
+      "layout": "focus",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "ST3",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/story",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 5,
+      "smallFontSample": [
+        {
+          "cls": "st-scene-meta num",
+          "fs": 13,
+          "txt": "장면 1/4"
+        },
+        {
+          "cls": "st-speaker-name",
+          "fs": 14,
+          "txt": "윌슨 씨"
+        },
+        {
+          "cls": "st-speed-btn",
+          "fs": 14,
+          "txt": "0.75배 느리게"
+        },
+        {
+          "cls": "st-mode-label",
+          "fs": 13,
+          "txt": "장면 1 · 대화"
+        },
+        {
+          "cls": "st-stage-sub",
+          "fs": 14,
+          "txt": "가을비 내리는 오후, 전당포 주인 윌"
+        }
+      ],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "ST4",
+      "path": "/story/done",
+      "layout": "full",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "ST4",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/story",
+        "#/today",
+        "#/today",
+        "#/story",
+        "#/story/intro?s=1&ep=2",
+        "#/story?s=1",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 17,
+      "smallFontSample": [
+        {
+          "cls": "st-badge-tag",
+          "fs": 12,
+          "txt": "시즌 1 완주 배지"
+        },
+        {
+          "cls": "st-next-teaser__chip",
+          "fs": 12,
+          "txt": "다음 화 예고"
+        },
+        {
+          "cls": "st-next-teaser__title",
+          "fs": 14,
+          "txt": "2화 · 지팡이 두드림과 자정의 잠복"
+        },
+        {
+          "cls": "",
+          "fs": 14,
+          "txt": "다음 화(2화) 보기"
+        },
+        {
+          "cls": "",
+          "fs": 14,
+          "txt": "시즌 목록"
+        },
+        {
+          "cls": "st-art-chip is-open",
+          "fs": 11,
+          "txt": "열림"
+        }
+      ],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "G0",
+      "path": "/play",
+      "layout": "tab",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "G0",
+      "overflowX": 0,
+      "scrollH": 1744,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/settings",
+        "#/play/quiz",
+        "#/play/ball",
+        "#/play/situation",
+        "#/play/route",
+        "#/play/twenty",
+        "#/play/hidden",
+        "#/play/riddle",
+        "#/rank/board?game=lipread",
+        "#/rank/board?game=lipread",
+        "#/rank/board?game=quiz",
+        "#/rank/board?game=twenty",
+        "#/rank/board?game=riddle",
+        "#/rank/board?game=route",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 3,
+      "smallFontSample": [
+        {
+          "cls": "v4-game-best num",
+          "fs": 13,
+          "txt": "연습 최고 14문제"
+        },
+        {
+          "cls": "v4-game-best num",
+          "fs": 13,
+          "txt": "연습 최고 120m"
+        },
+        {
+          "cls": "v4-game-best num",
+          "fs": 13,
+          "txt": "8개 장소 · 최고 12손님"
+        }
+      ],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "G1",
+      "path": "/play/quiz",
+      "layout": "focus",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "G1",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/play",
+        "#/today",
+        "#/today",
+        "#/play",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "G2",
+      "path": "/play/ball",
+      "layout": "focus",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "G2",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/play/quiz",
+        "#/today",
+        "#/today",
+        "#/practice/speak",
+        "#/play",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "G3S",
+      "path": "/play/situation",
+      "layout": "focus",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "G3S",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/play/ball",
+        "#/today",
+        "#/today",
+        "#/play",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "G5",
+      "path": "/play/route",
+      "layout": "focus",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "G5",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/play/situation",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "G6",
+      "path": "/play/twenty",
+      "layout": "focus",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "G6",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/play/route",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "G7",
+      "path": "/play/hidden",
+      "layout": "focus",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "G7",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/play/twenty",
+        "#/today",
+        "#/today",
+        "#/practice/listen",
+        "#/play",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "G8",
+      "path": "/play/riddle",
+      "layout": "focus",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "G8",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/play/hidden",
+        "#/today",
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "RK1",
+      "path": "/rank",
+      "layout": "sub",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "RK1",
+      "overflowX": 0,
+      "scrollH": 1319,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/play/riddle",
+        "#/today",
+        "#/today",
+        "#/play/riddle",
+        "#/rank/play",
+        "#/rank/board?game=lipread",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 9,
+      "smallFontSample": [
+        {
+          "cls": "",
+          "fs": 14,
+          "txt": "소리 꺼짐 공정 경기"
+        },
+        {
+          "cls": "v4-league-step__name",
+          "fs": 14,
+          "txt": "새싹"
+        },
+        {
+          "cls": "v4-league-step__name",
+          "fs": 14,
+          "txt": "구리"
+        },
+        {
+          "cls": "num",
+          "fs": 13,
+          "txt": "3"
+        },
+        {
+          "cls": "v4-league-step__name",
+          "fs": 14,
+          "txt": "은"
+        },
+        {
+          "cls": "num",
+          "fs": 13,
+          "txt": "4"
+        }
+      ],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "RK2",
+      "path": "/rank/play",
+      "layout": "focus",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "RK2",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/rank",
+        "#/today",
+        "#/today",
+        "#/rank/board?game=lipread",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 0,
+      "smallFontSample": [],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "RK3",
+      "path": "/rank/result",
+      "layout": "full",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "RK3",
+      "overflowX": 0,
+      "scrollH": 957,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/rank",
+        "#/today",
+        "#/today",
+        "#/rank/board?game=lipread",
+        "#/rank/play",
+        "#/rank/board?game=lipread",
+        "#/play",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 3,
+      "smallFontSample": [
+        {
+          "cls": "gm1-lb-row__score num",
+          "fs": 14,
+          "txt": "17문제"
+        },
+        {
+          "cls": "gm1-lb-row__score num",
+          "fs": 14,
+          "txt": "16문제"
+        },
+        {
+          "cls": "gm1-lb-row__score num",
+          "fs": 14,
+          "txt": "16문제"
+        }
+      ],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    },
+    {
+      "id": "RK4",
+      "path": "/rank/board",
+      "layout": "sub",
+      "vp": "mob",
+      "consoleErrors": [],
+      "pageErrors": [
+        "ReferenceError: ROUTE_MAP is not defined",
+        "ReferenceError: ROUTE_MAP is not defined"
+      ],
+      "httpErrors": [],
+      "actualScreen": "RK4",
+      "overflowX": 0,
+      "scrollH": 844,
+      "innerH": 844,
+      "links": [
+        "#/today",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records",
+        "#/settings",
+        "#/today",
+        "#/play",
+        "#/today",
+        "#/today",
+        "#/play",
+        "#/rank/play",
+        "#/rank/play",
+        "#/today",
+        "#/practice",
+        "#/play",
+        "#/cards",
+        "#/records"
+      ],
+      "smallTouchCount": 0,
+      "smallTouchSample": [],
+      "smallFontCount": 32,
+      "smallFontSample": [
+        {
+          "cls": "gm1-lb-row__score num",
+          "fs": 14,
+          "txt": "29문제"
+        },
+        {
+          "cls": "gm1-lb-row__score num",
+          "fs": 14,
+          "txt": "27문제"
+        },
+        {
+          "cls": "gm1-lb-row__score num",
+          "fs": 14,
+          "txt": "26문제"
+        },
+        {
+          "cls": "gm1-lb-row__score num",
+          "fs": 14,
+          "txt": "25문제"
+        },
+        {
+          "cls": "gm1-lb-row__score num",
+          "fs": 14,
+          "txt": "24문제"
+        },
+        {
+          "cls": "gm1-lb-row__score num",
+          "fs": 14,
+          "txt": "22문제"
+        }
+      ],
+      "headerDeltaY": null,
+      "headerTruncated": false,
+      "hasSpeakScore": false,
+      "hasHowtoBtn": false
+    }
+  ]
+}

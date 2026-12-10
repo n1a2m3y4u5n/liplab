@@ -17,8 +17,8 @@ const COND_GROUPS = [
   {
     group: '말하는 속도',
     rows: [
-      { name: '느린 속도 (0.75배)', ok: 11, of: 12 },
-      { name: '보통 속도 (1배)', ok: 9, of: 12 },
+      { name: '0.75배', ok: 11, of: 12 },
+      { name: '보통', ok: 9, of: 12 },
     ],
   },
   {
@@ -81,7 +81,7 @@ function effortChart() {
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
     <p class="dc3-trend__sum">힘듦이 4에서 3으로 내려왔어요.</p>
-    <span class="vis-eff-callout">${icon('check-circle', { size: 'xs', fill: true })}<span>1단계 편해졌어요</span></span>
+    <strong class="vis-eff-delta">1단계 편해졌어요</strong>
   </div>`;
 }
 
@@ -174,7 +174,7 @@ export function render() {
       <div class="v4-t4-hero__substats">
         <div class="v4-t4-stat"><span class="v4-t4-stat__k">4주 전</span><span class="v4-t4-stat__v num">4 · 힘듦</span></div>
         <div class="v4-t4-stat" style="background:var(--c-brand-tint)"><span class="v4-t4-stat__k">지난주</span><span class="v4-t4-stat__v num" style="color:var(--c-brand-ink)">3 · 보통</span></div>
-        <div class="v4-t4-stat"><span class="v4-t4-stat__k">다시 체크</span><span class="v4-t4-stat__v num" style="color:var(--c-ok-ink)">3항목 +2</span></div>
+        <div class="v4-t4-stat"><span class="v4-t4-stat__k">다시 체크</span><span class="v4-t4-stat__v num" style="color:var(--c-ok-ink);white-space:nowrap">3개 +2</span></div>
       </div>
     </section>
     <div class="dc3-r2">

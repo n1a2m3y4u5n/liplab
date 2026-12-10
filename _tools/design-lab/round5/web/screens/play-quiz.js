@@ -64,14 +64,12 @@ function renderStart(best, mode) {
               <span class="gm3-mode-tile__title">연습</span>
               ${icon('lips', { size: 'xs' })}
             </div>
-            <span class="gm3-mode-tile__rule">300낱말 · 0.75배 · 힌트 · 콤보 +3초</span>
           </button>
           <button type="button" class="gm3-mode-tile" data-gq-mode="rank" aria-pressed="${isRank}" data-ripple>
             <div class="gm3-mode-tile__top">
               <span class="gm3-mode-tile__title">랭킹전</span>
               ${icon('chart', { size: 'xs' })}
             </div>
-            <span class="gm3-mode-tile__rule">${esc(rankCfg.ruleLine)}</span>
           </button>
         </div>
 

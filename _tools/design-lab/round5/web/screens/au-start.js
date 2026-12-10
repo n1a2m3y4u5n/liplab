@@ -9,8 +9,8 @@ import { renderSurfPane, mountSurfPane, authBrandHtml } from './au-surf.js';
 const SOCIAL_BUTTONS = [
   { id: 'kakao', label: '카카오로 시작하기' },
   { id: 'naver', label: '네이버로 시작하기' },
-  { id: 'google', label: 'Google로 시작하기' },
-  { id: 'apple', label: 'Apple로 계속하기' },
+  { id: 'google', label: '구글(Google)로 시작하기' },
+  { id: 'apple', label: '애플(Apple)로 시작하기' },
 ];
 
 function ensureAuthCss() {
@@ -42,7 +42,6 @@ export function render(ctx) {
         <h1 class="au-login-title">립랩 시작하기</h1>
 
         <div id="au-status-slot" class="au-slot">${errBanner}</div>
-        <div id="au-dev-slot" class="au-slot"></div>
 
         <div class="au-social-stack" role="group" aria-label="소셜 로그인">
           ${SOCIAL_BUTTONS.map((b) => `
@@ -63,6 +62,8 @@ export function render(ctx) {
           <span class="au-foot-sep" aria-hidden="true">·</span>
           <a class="au-foot-link" href="#/help/contact?category=account&from=/auth">문의하기</a>
         </nav>
+
+        <div id="au-dev-slot" class="au-slot au-dev-slot"></div>
       </div>
     </section>
   </div>`;

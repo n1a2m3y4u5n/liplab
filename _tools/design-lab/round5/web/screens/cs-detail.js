@@ -56,6 +56,13 @@ export function mount(root, ctx) {
   let busy = false;
 
   async function loadDetail() {
+    if (isLookup && (!lookupNo || !lookupTok)) {
+      slot.innerHTML = `<section class="au-card">
+        <div class="au-alert au-alert--info" role="status">${icon('info', { size: 'sm' })}<span>접수 번호와 확인 코드를 입력하면 문의 내용을 볼 수 있어요.</span></div>
+        <div style="max-width:280px">${button({ label: '내 문의에서 찾기', variant: 'primary', block: true, href: '#/help/inquiries' })}</div>
+      </section>`;
+      return;
+    }
     try {
       const data = isLookup
         ? await lookupTicket(lookupNo, lookupTok)

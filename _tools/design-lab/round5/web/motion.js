@@ -110,14 +110,14 @@ export function countUp(el, to, { from = 0, duration = 560, decimals = 0, suffix
   requestAnimationFrame(step);
 }
 
-/** 순차 등장: root 안 [data-stagger] 덩어리가 위에서 아래로 50ms 간격 등장 */
+/** 순차 등장: root 안 [data-stagger] 덩어리가 가볍게 올라옴 (메인 스레드 지연 시 빈 화면 방지) */
 export function staggerIn(root) {
   if (reducedMotion()) return;
   const items = root.querySelectorAll('[data-stagger]');
   items.forEach((el, i) => {
     el.animate?.(
-      [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
-      { duration: 300, delay: i * 50, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' },
+      [{ opacity: 0.92, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 220, delay: Math.min(i * 35, 140), easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' },
     );
   });
 }

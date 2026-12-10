@@ -27,7 +27,7 @@ export const ROUTES = [
   { id: 'T2', path: '/practice', title: '연습', group: '1층 · 하단 4탭과 설정', layout: 'tab', tab: 'practice',
     summary: '수준 맞춤 추천 + 4대 유형(듣기·독화·말하기·상황 대화) 직접 선택', load: () => import('./screens/t2-practice.js') },
   { id: 'T3', path: '/cards', title: '카드', group: '1층 · 하단 4탭과 설정', layout: 'tab', tab: 'cards',
-    summary: '직접 입력 큰 글씨 + 자주 쓰는 현장 카드 6장 + 마주 보고 글로·함께 카드', load: () => import('./screens/t3-cards.js') },
+    summary: '직접 입력 큰 글씨 + 자주 쓰는 대화 카드 6장 + 마주 보고 글로·함께 카드', load: () => import('./screens/t3-cards.js') },
   { id: 'T4', path: '/records', title: '기록', group: '1층 · 하단 4탭과 설정', layout: 'tab', tab: 'records',
     summary: '네 유형 진척, 연습 달력, 헷갈린 짝, 어려웠던 말 모음, 병원 보고서', load: () => import('./screens/t4-records.js') },
   { id: 'H1', path: '/settings', title: '설정', group: '1층 · 하단 4탭과 설정', layout: 'tab', tab: 'settings',
@@ -36,14 +36,14 @@ export const ROUTES = [
   // 2층 · 연습 실행 (8)
   { id: 'P1', path: '/practice/listen', title: '듣기 문제', group: '2층 · 연습 실행', layout: 'focus', back: '#/today',
     summary: '소리 재생·연속 파형·2~4지 보기 → 비교 듣기 → 3D 힌트 → 소리만 재시험', load: () => import('./screens/p1-listen.js') },
-  { id: 'P2', path: '/practice/listen/units', title: '듣기 단원 상세', group: '2층 · 연습 실행', layout: 'sub', tab: 'practice', back: '#/practice',
-    summary: 'L0~L7 대조 목록·조건(속도·소음) 직접 선택', load: () => import('./screens/p2-listen-units.js') },
+  { id: 'P2', path: '/practice/listen/units', title: '듣기 단계 상세', group: '2층 · 연습 실행', layout: 'sub', tab: 'practice', back: '#/practice',
+    summary: '1~8단계 대조 목록·조건(속도·소음) 직접 선택', load: () => import('./screens/p2-listen-units.js') },
   { id: 'P3', path: '/practice/lipread', title: '독화 문제', group: '2층 · 연습 실행', layout: 'focus', back: '#/practice',
     summary: '실시간 3D 얼굴 무대·시작/끝 재생·0.75배속·글자 병기·보기 선택', load: () => import('./screens/p3-lipread.js') },
   { id: 'P4', path: '/practice/lipread/compare', title: '독화 비교·아무 말 입모양', group: '2층 · 연습 실행', layout: 'sub', tab: 'practice', back: '#/practice',
     summary: 'ㅍ·ㅗ/ㅜ/ㅠ 나란히 비교 및 입력 문장 3D 입모양 보기', load: () => import('./screens/p4-lipread-compare.js') },
   { id: 'P5', path: '/practice/speak', title: '말하기 연습', group: '2층 · 연습 실행', layout: 'focus', back: '#/practice',
-    summary: '목표 대비 실시간 높낮이 선·크기 막대·기기 내 참고 점수·재녹음', load: () => import('./screens/p5-speak.js') },
+    summary: '목표 대비 실시간 높낮이 선·크기 막대·형태 피드백·재녹음', load: () => import('./screens/p5-speak.js') },
   { id: 'P6', path: '/practice/situation', title: '상황 대화 연습', group: '2층 · 연습 실행', layout: 'sub', tab: 'practice', back: '#/practice',
     summary: '병원·은행·회의·식당 표현 듣기, 구체적 되묻기 연습, 준비 체크', load: () => import('./screens/p6-situation.js') },
   { id: 'P7', path: '/practice/review', title: '복습 세션', group: '2층 · 연습 실행', layout: 'focus', back: '#/today',
@@ -82,8 +82,8 @@ export const ROUTES = [
     summary: '최근 4주 연습·헷갈린 짝·조건별 기록 1장 인쇄·공유', load: () => import('./screens/r4-report.js') },
 
   // 2층 · 설정 세부 (6)
-  { id: 'S1', path: '/settings/profile', title: '정도 프로필·체크 다시', group: '2층 · 설정 세부', layout: 'sub', tab: 'settings', back: '#/settings',
-    summary: '청력 프로필 수정, 4주 주기 비진단 소리 체크 재실시', load: () => import('./screens/s1-profile.js') },
+  { id: 'S1', path: '/settings/profile', title: '내 듣기 프로필·체크 다시', group: '2층 · 설정 세부', layout: 'sub', tab: 'settings', back: '#/settings',
+    summary: '내 듣기 프로필 수정, 4주 주기 비진단 소리 체크 재실시', load: () => import('./screens/s1-profile.js') },
   { id: 'S2', path: '/settings/accessibility', title: '보기·접근성 설정', group: '2층 · 설정 세부', layout: 'sub', tab: 'settings', back: '#/settings',
     summary: '글자 크기, 큰 버튼, 무음 시각 전용, 기본 속도, 자동 재생, 좌우 밸런스, 움직임 줄이기', load: () => import('./screens/s2-accessibility.js') },
   { id: 'S4', path: '/settings/homework', title: '선생님·보호자 숙제', group: '2층 · 설정 세부', layout: 'sub', tab: 'settings', back: '#/settings',
@@ -134,8 +134,6 @@ export const ROUTES = [
     summary: '3D 얼굴과 큰 보기 4개, 60초 고리, 콤보', load: () => import('./screens/play-quiz.js') },
   { id: 'G2', path: '/play/ball', title: '목소리 공 띄우기', group: '놀이 · 즐길 콘텐츠', layout: 'focus', tab: 'play', back: '#/play',
     summary: '목소리 높낮이에 따라 공이 오르내리며 거리 기록', load: () => import('./screens/play-ball.js') },
-  { id: 'G3', path: '/play/cafe', title: '상황 챌린지', group: '놀이 · 즐길 콘텐츠', layout: 'focus', tab: 'play', back: '#/play',
-    summary: '카페·편의점·약국·은행 등 8개 상황 챌린지', load: () => import('./screens/play-situation.js') },
   { id: 'G3S', path: '/play/situation', title: '상황 챌린지', group: '놀이 · 즐길 콘텐츠', layout: 'focus', tab: 'play', back: '#/play',
     summary: '8개 상황 소음·속도 단계별 챌린지', load: () => import('./screens/play-situation.js') },
   { id: 'G5', path: '/play/route', title: '길 찾기 미션', group: '놀이 · 즐길 콘텐츠', layout: 'focus', tab: 'play', back: '#/play',
@@ -157,6 +155,24 @@ export const ROUTES = [
 ];
 
 export const ROUTE_MAP = new Map(ROUTES.map((r) => [r.path, r]));
+
+/** 동적 경로(/help/inquiries/:id)와 리다이렉트를 포함한 공용 라우트 매칭 */
+export function matchRoute(rawPath) {
+  let path = rawPath || '/today';
+  if (path === '/explore') path = '/practice/situation';
+  if (path === '/play/doka') path = '/play';
+  if (path === '/play/cafe') path = '/play/situation';
+  const direct = ROUTE_MAP.get(path);
+  if (direct) return { route: direct, params: {}, canonicalPath: path };
+  if (path.startsWith('/help/inquiries/')) {
+    const id = path.slice('/help/inquiries/'.length);
+    if (id && !id.includes('/')) {
+      const route = ROUTE_MAP.get('/help/inquiries/:id');
+      if (route) return { route, params: { id: decodeURIComponent(id) }, canonicalPath: path };
+    }
+  }
+  return { route: undefined, params: {}, canonicalPath: path };
+}
 
 /** 2단계 작업자가 채울 화면 자리 공용 틀 */
 export function placeholder({ id, title, summary, back, layout }) {

@@ -41,8 +41,8 @@ export function render(ctx) {
       <section class="au-card">
         <div class="au-done-head">
           <div class="au-hero__art">${visIllust('app-complete', { decorative: true })}</div>
-          <span class="v4-kicker">${icon('check-circle', { size: 'xs', fill: true })}<span>${esc(PROVIDER_KO[provider] || '계정')} 연결 완료</span></span>
-          <h1 class="au-hero__title">${isNew ? '계정을 만들었어요' : '로그인했어요'}</h1>
+          <p class="au-done-provider" id="au-done-status">${esc(PROVIDER_KO[provider] || '계정')} 연결 완료</p>
+          <h1 class="au-hero__title" id="au-done-title">${isNew ? '계정을 만들었어요' : '로그인했어요'}</h1>
         </div>
 
         <div class="au-hero__list" id="au-done-summary">
@@ -67,6 +67,9 @@ export function mount(root) {
   haptic('ok');
   let alive = true;
   const slot = root.querySelector('#au-done-summary');
+  const titleEl = root.querySelector('#au-done-title');
+  const statusEl = root.querySelector('#au-done-status');
+  const nextBtn = root.querySelector('#au-done-next');
 
   authClient.getSession({ force: true }).then((snap) => {
     if (!alive || !slot) return;
@@ -77,8 +80,14 @@ export function mount(root) {
         ${listRow({ title: '이메일', icon: 'lock', value: snap.user.email })}
         ${listRow({ title: '기록 백업', icon: 'download', value: '켜짐' })}
       `;
-    } else if (snap.serverDown) {
-      slot.innerHTML = `<div class="au-alert au-alert--warn" role="status">${icon('warning', { size: 'sm' })}<span>${esc(authClient.SERVER_DOWN_MSG)}</span></div>`;
+    } else {
+      if (statusEl) statusEl.textContent = snap.serverDown ? '연결 대기 중' : '확인 필요';
+      if (titleEl) titleEl.textContent = '로그인을 확인하지 못했어요';
+      slot.innerHTML = `<div class="au-alert au-alert--warn" role="status">${icon('warning', { size: 'sm' })}<span>${esc(snap.serverDown ? authClient.SERVER_DOWN_MSG : '로그인 상태가 확인되지 않았어요. 다시 로그인해 주세요.')}</span></div>`;
+      if (nextBtn) {
+        nextBtn.setAttribute('href', '#/auth');
+        nextBtn.textContent = '로그인으로 돌아가기';
+      }
     }
   });
 

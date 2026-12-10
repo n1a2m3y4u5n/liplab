@@ -3,7 +3,8 @@
 import {
   appHeader, card, button, wavePair, visIllust, icon, enhance, esc,
 } from '../components.js';
-import { LISTEN_STEPS, LIP_LESSONS, SPEAK_UNITS, SERIES_LIST } from '../data.js';
+import { LISTEN_STEPS, LIP_LESSONS, SPEAK_UNITS } from '../data.js';
+import { getSeason, loadProgress, isEpisodeDone } from './story-data.js';
 import { staggerIn, haptic } from '../motion.js';
 import { ensurePracticeCSS, startWithWaterLoading, SITUATION_SCENES } from './practice-extra.js';
 import { say, stop as stopTts, preload } from '../tts-play.js';
@@ -125,10 +126,12 @@ const TYPE_OPTIONS = [
 
 function renderContent(typeKey, isGrad) {
   const m = TYPE_META[typeKey] ?? TYPE_META.listen;
-  const curSeason = SERIES_LIST[0];
+  const stProg = loadProgress();
+  const curSeason = getSeason(stProg.lastSeason || 1);
+  const curEp = curSeason.episodes.find((e) => !isEpisodeDone(stProg, curSeason.n, e.n)) || curSeason.episodes[0];
 
   const heroTitle = isGrad ? '실전 단계 · 소음 × 빠르기' : m.recTitle;
-  const heroGoal = isGrad ? '기초 단원 완료 · 매주 새 조합과 시리즈가 열려요' : m.openGoal;
+  const heroGoal = isGrad ? '기초 단계 완료 · 매주 새 조합과 이야기가 열려요' : m.openGoal;
   const heroCta = isGrad ? '실전 조합 시작' : m.ctaLabel;
   const heroHref = isGrad ? '#/practice/listen/units' : m.ctaHref;
 
@@ -220,11 +223,13 @@ function renderContent(typeKey, isGrad) {
       </div>`;
 
   const lanes = `<div class="v4-hub-lanes is-two" data-stagger>
-    <a class="v4-lane-card v4-wash" data-type="story" href="#/story" data-ripple>
-      <span class="v4-lane-card__title">스토리 모드 · ${curSeason.epNow}화</span>
+    <a class="v4-lane-card v4-wash" data-type="story" href="#/story?s=${curSeason.n}" data-ripple>
+      <span class="v4-lane-card__ico" aria-hidden="true">${icon('chat', { size: 'sm', fill: true })}</span>
+      <span class="v4-lane-card__title">${esc(curSeason.title)} · ${curEp.n}화</span>
       ${icon('caret-right', { size: 'sm' })}
     </a>
     <a class="v4-lane-card v4-wash" data-type="talk" href="#/practice/situation" data-ripple>
+      <span class="v4-lane-card__ico" aria-hidden="true">${icon('hospital', { size: 'sm', fill: true })}</span>
       <span class="v4-lane-card__title">상황별 대화 전체 보기</span>
       ${icon('caret-right', { size: 'sm' })}
     </a>

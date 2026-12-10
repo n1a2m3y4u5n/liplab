@@ -8,17 +8,25 @@ import {
   ensureP9CSS, P9_MODES, p9State, getActiveTurns, getPlaceMeta, toggleHardWord,
 } from './p9-data.js';
 
-function renderTextWithHardWords(text, hardWords = []) {
+function renderTextHighlight(text, hardWords = []) {
   if (!hardWords.length) return esc(text);
   let html = esc(text);
   hardWords.forEach((word) => {
     const escapedWord = esc(word);
     if (!html.includes(escapedWord)) return;
-    const saved = p9State.bookmarked.has(word);
-    const btn = `<button type="button" class="p9-hard-word${saved ? ' is-saved' : ''}" data-hard-word="${escapedWord}" aria-pressed="${saved}" title="누르면 어려웠던 말 모음에 담아요">${escapedWord}</button>`;
-    html = html.replace(escapedWord, btn);
+    html = html.replace(escapedWord, `<mark class="p9-hard-mark">${escapedWord}</mark>`);
   });
   return html;
+}
+
+function renderHardWordChips(hardWords = []) {
+  if (!hardWords.length) return '';
+  return `<div class="p9-hard-chips" aria-label="어려운 낱말 담기">${hardWords.map((word) => {
+    const saved = p9State.bookmarked.has(word);
+    return `<button type="button" class="p9-hard-word${saved ? ' is-saved' : ''}" data-hard-word="${esc(word)}" aria-pressed="${saved}" data-ripple>
+      ${icon(saved ? 'check' : 'plus', { size: 'xs' })}<span>${esc(word)}</span>
+    </button>`;
+  }).join('')}</div>`;
 }
 
 function renderPreviewBody() {
@@ -37,7 +45,8 @@ function renderPreviewBody() {
             <span>바꾸기</span>
           </button>
         </div>
-        <p class="p9-bubble__text">${renderTextWithHardWords(t.text, t.hardWords)}</p>
+        <p class="p9-bubble__text">${renderTextHighlight(t.text, t.hardWords)}</p>
+        ${renderHardWordChips(t.hardWords)}
       </div>
     `;
   }).join('');
@@ -99,7 +108,6 @@ export function render() {
       title: '대화 미리 보기',
       back: '#/practice/my-situation',
       settings: false,
-      actions: '<span class="p9-beta-badge">베타 동안 무료</span>',
     })}
     <div id="p9-preview-slot">${renderPreviewBody()}</div>
   </div>`;

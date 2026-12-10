@@ -3,7 +3,7 @@
 // 기억이 없으면(주소로 바로 들어온 경우) route.back으로 간다.
 // - 결과·로딩·오류 같은 '지나가는 화면'(full, onboard 배치)은 돌아갈 곳으로 기억하지 않는다.
 // - 서로 오가며 생기는 고리(A→B→A→뒤로→B…)를 막는다.
-import { ROUTE_MAP } from './routes.js';
+import { matchRoute } from './routes.js';
 
 const KEY = 'liplab.navParent';
 const TAB_ROOTS = new Set(['/today', '/practice', '/play', '/cards', '/records', '/settings']);
@@ -17,12 +17,7 @@ let prevHash = location.hash || '#/today';
 let goingBack = false;
 
 function findRoute(path) {
-  const direct = ROUTE_MAP.get(path);
-  if (direct) return direct;
-  if (path.startsWith('/help/inquiries/') && !path.slice('/help/inquiries/'.length).includes('/')) {
-    return ROUTE_MAP.get('/help/inquiries/:id');
-  }
-  return undefined;
+  return matchRoute(path).route;
 }
 
 function isTransient(path) {
@@ -35,9 +30,11 @@ function remember(fromHash, toHash) {
   const from = pathOf(fromHash);
   const to = pathOf(toHash);
   if (from === to || TAB_ROOTS.has(to) || isTransient(from)) return;
-  const r = findRoute(to);
-  if (!r || r.layout === 'full') return;           // 결과 화면은 정해진 곳으로
-  if (from.startsWith(`${to}/`)) return;            // 자식에서 부모로 온 것은 기억하지 않음
+  const toRoute = findRoute(to);
+  if (!toRoute || toRoute.layout === 'full') return;           // 결과 화면은 정해진 곳으로
+  const fromRoute = findRoute(from);
+  // 실제 자식 화면이 자신의 정해진 부모(back)로 돌아갈 때만 덮어쓰지 않음 (P2→P1, RK4→RK1 같은 목록→진입은 기록)
+  if (fromRoute && fromRoute.back && pathOf(fromRoute.back) === to) return;
   if (pathOf(parents[from]) === to) return;         // 고리 막기
   parents[to] = fromHash;
   save(parents);

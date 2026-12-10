@@ -64,7 +64,8 @@ export function doka({ pose = 'base', size = 120, alive = false, blink = true, l
   const id = `dk${++uid}`;
   const eye = 'var(--doka-eye)';
   const cls = `doka${alive ? ' is-alive' : ''}${blink ? ' is-blink' : ''}`;
-  return `<svg class="${cls}" style="width:${size}px;height:${size}px" viewBox="0 0 240 240" fill="none" role="img" aria-label="${label}">
+  const a11y = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"';
+  return `<svg class="${cls}" style="width:${size}px;height:${size}px" viewBox="0 0 240 240" fill="none" ${a11y}>
   <defs>
     <linearGradient id="${id}b" x1="44" y1="24" x2="194" y2="196" gradientUnits="userSpaceOnUse">
       <stop offset="0%" style="stop-color:var(--doka-top)"/><stop offset="100%" style="stop-color:var(--doka-bottom)"/>

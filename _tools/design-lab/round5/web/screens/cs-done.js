@@ -18,14 +18,18 @@ export function render() {
   const snap = authClient.getCachedSession();
 
   if (!ticket) {
-    return `<div class="page au-page">
+    return `<div class="page au-page cs-done-page">
       <div class="au-done-shell" data-stagger>
         <section class="au-card">
           <div class="au-done-head">
+            <div class="au-hero__art">${visIllust('app-complete', { decorative: true })}</div>
             <h1 class="au-hero__title">문의가 접수됐어요</h1>
+            <p class="t-body" style="color:var(--c-ink-2);text-align:center">보내신 문의와 립랩 답변은 내 문의 목록에서 언제든 확인할 수 있어요.</p>
           </div>
-          ${button({ label: '내 문의 목록 보기', variant: 'primary', block: true, href: '#/help/inquiries' })}
-          ${button({ label: '오늘 화면으로 가기', variant: 'secondary', block: true, href: '#/today' })}
+          <div style="display:flex;flex-direction:column;gap:10px">
+            ${button({ label: '내 문의 목록 보기', variant: 'primary', block: true, href: '#/help/inquiries' })}
+            ${button({ label: '오늘 화면으로 가기', variant: 'secondary', block: true, href: '#/today' })}
+          </div>
         </section>
       </div>
     </div>`;
@@ -34,12 +38,12 @@ export function render() {
   const lookupHash = `#/help/inquiries/lookup?no=${encodeURIComponent(ticket.ticketNo)}&t=${encodeURIComponent(ticket.lookupToken || '')}`;
   const detailHref = snap.authenticated ? `#/help/inquiries/${encodeURIComponent(ticket.id)}` : lookupHash;
 
-  return `<div class="page au-page">
+  return `<div class="page au-page cs-done-page">
     <div class="au-done-shell" data-stagger>
       <section class="au-card">
         <div class="au-done-head">
           <div class="au-hero__art">${visIllust('app-complete', { decorative: true })}</div>
-          <span class="v4-kicker">${icon('check-circle', { size: 'xs', fill: true })}<span>접수 완료</span></span>
+          <p class="au-done-provider">접수 완료</p>
           <h1 class="au-hero__title">문의를 잘 받았어요</h1>
         </div>
 

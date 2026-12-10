@@ -238,14 +238,12 @@ export function mount(root, ctx) {
                 <span class="gm3-mode-tile__title">연습</span>
                 ${icon('car', { size: 'xs' })}
               </div>
-              <span class="gm3-mode-tile__rule">40미션 중 5곳 · 소리+자막 / 3D 입모양</span>
             </button>
             <button type="button" class="gm3-mode-tile" data-rt-mode="rank" aria-pressed="${isRank}" data-ripple>
               <div class="gm3-mode-tile__top">
                 <span class="gm3-mode-tile__title">랭킹전</span>
                 ${icon('chart', { size: 'xs' })}
               </div>
-              <span class="gm3-mode-tile__rule">${esc(rankCfg.ruleLine)}</span>
             </button>
           </div>
 

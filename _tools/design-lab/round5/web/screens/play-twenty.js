@@ -195,14 +195,12 @@ export function mount(root, ctx) {
                 <span class="gm3-mode-tile__title">연습</span>
                 ${icon('question', { size: 'xs' })}
               </div>
-              <span class="gm3-mode-tile__rule">150정답 중 4문제 · 자유롭게 질문</span>
             </button>
             <button type="button" class="gm3-mode-tile" data-tq-mode="rank" aria-pressed="${isRank}" data-ripple>
               <div class="gm3-mode-tile__top">
                 <span class="gm3-mode-tile__title">랭킹전</span>
                 ${icon('chart', { size: 'xs' })}
               </div>
-              <span class="gm3-mode-tile__rule">${esc(rankCfg.ruleLine)}</span>
             </button>
           </div>
 

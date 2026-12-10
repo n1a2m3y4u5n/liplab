@@ -4,7 +4,7 @@
 // - 닫기·바깥 누르기·Esc·시작하기로 닫으면 다음에 들어올 때 다시 뜬다.
 // - 머리줄 오른쪽에 '?' 단추를 자동으로 끼워 언제든 다시 열 수 있게 한다.
 
-import { ROUTE_MAP } from './routes.js';
+import { matchRoute } from './routes.js';
 import { icon, visIllust, waveform, doka, toast, esc } from './components.js';
 import { reducedMotion } from './motion.js';
 
@@ -14,7 +14,7 @@ const APP_INTRO_ID = 'app-intro';
 // 결과·로딩·오류·온보딩·폐지된 놀이·설정은 자동으로 팝업을 띄우지 않는다.
 const AUTO_EXCLUDED_PATHS = new Set([
   '/auth', '/auth/email', '/auth/reset', '/auth/done',
-  '/help/contact', '/help/contact/done', '/help/inquiries',
+  '/help/contact', '/help/contact/done', '/help/inquiries', '/help/inquiries/:id',
   '/onboarding/welcome',
   '/onboarding/level',
   '/onboarding/audiogram',
@@ -672,9 +672,9 @@ const SCREEN_GUIDES = {
       {
         title: '이어 보기나 원하는 화를 눌러 언제든 다시 시작해요',
         visual: vStepper([
-          { num: '1화', label: '동네 카페 첫 주문', val: '완료' },
-          { num: '2화', label: '병원 진료실 대화', val: '이어 보기', me: true },
-          { num: '3화', label: '은행 창구 안내', val: '열림' },
+          { num: '1화', label: '붉은 머리 사나이의 의뢰', val: '완료' },
+          { num: '2화', label: '전당포 뒷골목의 발소리', val: '이어 보기', me: true },
+          { num: '3화', label: '금고 앞의 승부', val: '열림' },
         ]),
       },
     ],
@@ -1122,6 +1122,19 @@ const SCREEN_GUIDES = {
       },
     ],
   },
+  '/help/inquiries/:id': {
+    id: 'help-inquiry-detail',
+    label: '문의 내용 사용법',
+    tone: 'brand',
+    slides: [
+      {
+        title: '보낸 문의와 립랩 답변을 대화처럼 차례로 확인해요',
+        visual: vControls([
+          { ic: 'chat', label: '추가 질문 보내기', on: true },
+        ]),
+      },
+    ],
+  },
 };
 
 /* ───────────────────────── 경로 & 화면 상태 유틸 ───────────────────────── */
@@ -1131,12 +1144,13 @@ function currentPath() {
   if (!raw || raw === '/') return '/today';
   const [p] = raw.split('?');
   const path = p.startsWith('/') ? p : `/${p}`;
-  return path === '/explore' ? '/practice/situation' : path;
+  return matchRoute(path).canonicalPath;
 }
 
 function guideForPath(path) {
-  if (!ROUTE_MAP.has(path)) return null;
-  return SCREEN_GUIDES[path] || null;
+  const { route } = matchRoute(path);
+  if (!route) return null;
+  return SCREEN_GUIDES[route.path] || SCREEN_GUIDES[path] || null;
 }
 
 function isLoadingVisible() {
@@ -1144,10 +1158,11 @@ function isLoadingVisible() {
 }
 
 function isSafeToAutoOpen(path) {
-  if (AUTO_EXCLUDED_PATHS.has(path)) return false;
+  const { route } = matchRoute(path);
+  if (!route) return false;
+  if (AUTO_EXCLUDED_PATHS.has(path) || AUTO_EXCLUDED_PATHS.has(route.path)) return false;
   if (isLoadingVisible()) return false;
-  const route = ROUTE_MAP.get(path);
-  if (!route || route.layout === 'onboard') return false;
+  if (route.layout === 'onboard') return false;
   const view = document.getElementById('view');
   if (!view || !view.children.length) return false;
   const app = document.getElementById('app');
@@ -1408,7 +1423,7 @@ function createTriggerButton(targetGuide, isFocusBar = false) {
 
 function injectHelpTrigger() {
   const path = currentPath();
-  const route = ROUTE_MAP.get(path);
+  const route = matchRoute(path).route;
   const focusTop = document.getElementById('focus-top');
   const existingFocusBtn = focusTop?.querySelector('[data-howto-focus-btn]');
 

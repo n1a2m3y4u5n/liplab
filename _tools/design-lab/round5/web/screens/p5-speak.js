@@ -1,6 +1,6 @@
 // P5 · 말하기 연습 (단순화: 보기 설정 1개 + 말하기 시작 + 본보기 듣기 → 완료 후 1.5초 자동 진행)
 import {
-  button, metric, getSavedSpeed,
+  button, getSavedSpeed,
   viewSettingsButton, openViewSettings, icon, doka, visIllust, enhance, esc,
 } from '../components.js';
 import { haptic, setRecording, staggerIn, reducedMotion } from '../motion.js';
@@ -24,7 +24,7 @@ function renderNoMic() {
   `;
 }
 
-function renderItem(item, { recording, hasAttempt, attemptScore, coachText, vol }) {
+function renderItem(item, { recording, hasAttempt, coachText, vol }) {
   const phraseHtml = item.parts.map((part, i) => (
     i === item.focusIdx ? `<span class="is-focus">${esc(part)}</span>` : esc(part)
   )).join(' ');
@@ -91,7 +91,11 @@ function renderItem(item, { recording, hasAttempt, attemptScore, coachText, vol 
         <div class="speak-score-big only-pc">
           <div class="speak-score-hero">
             ${visIllust('intro-feat-speak', { decorative: true })}
-            ${hasAttempt ? metric({ num: attemptScore, unit: '점', count: true, lg: true }) : ''}
+            <p class="speak-shape-note">${hasAttempt ? '목표 높낮이 띠를 잘 따라갔어요' : '목표 띠를 보며 편하게 말해 보세요'}</p>
+          </div>
+          <div class="speak-guide-tips">
+            <div class="speak-guide-row"><span>강조 말</span><strong>${esc(item.parts[item.focusIdx] || '')}</strong></div>
+            <div class="speak-guide-row"><span>진동</span><strong>${recording ? '녹음 중 꺼짐' : '대기 중'}</strong></div>
           </div>
         </div>
 
@@ -126,7 +130,7 @@ export function render(ctx) {
   const first = SPEAK_SESSION_ITEMS[0];
   return `<div class="page speak-page">
     <div id="speak-slot">
-      ${nomic ? renderNoMic() : renderItem(first, { recording: false, hasAttempt: false, attemptScore: first.score, coachText: READY_COACH, vol: 0 })}
+      ${nomic ? renderNoMic() : renderItem(first, { recording: false, hasAttempt: false, coachText: READY_COACH, vol: 0 })}
     </div>
   </div>`;
 }
@@ -137,7 +141,6 @@ export function mount(root, ctx) {
   let hasAttempt = false;
   let nomic = ctx.query.get('nomic') === '1';
   let speed = getSavedSpeed(prefs().slow ? '0.75' : '1');
-  let attemptScore = SPEAK_SESSION_ITEMS[0].score;
   let coachText = READY_COACH;
   let vol = 0;
   let cleanSlot = null;
@@ -183,8 +186,7 @@ export function mount(root, ctx) {
     if (finish) {
       const item = SPEAK_SESSION_ITEMS[idx];
       hasAttempt = true;
-      attemptScore = item.score;
-      coachText = `참고 ${item.score}점 · ${item.coach}`;
+      coachText = item.coach;
       vol = 0.64;
       autoTimer = window.setTimeout(goNext, 1500);
     }
@@ -245,7 +247,6 @@ export function mount(root, ctx) {
     if (idx < SPEAK_SESSION_ITEMS.length - 1) {
       idx += 1;
       hasAttempt = false;
-      attemptScore = SPEAK_SESSION_ITEMS[idx].score;
       coachText = READY_COACH;
       vol = 0;
       haptic('select');
@@ -262,7 +263,7 @@ export function mount(root, ctx) {
     const item = SPEAK_SESSION_ITEMS[idx];
     slot.innerHTML = nomic
       ? renderNoMic()
-      : renderItem(item, { recording, hasAttempt, attemptScore, coachText, vol });
+      : renderItem(item, { recording, hasAttempt, coachText, vol });
     cleanSlot = enhance(slot);
     bindCurrent();
   }

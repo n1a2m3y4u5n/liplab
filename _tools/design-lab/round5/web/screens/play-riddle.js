@@ -214,14 +214,12 @@ export function mount(root, ctx) {
                 <span class="gm3-mode-tile__title">연습</span>
                 ${icon('chat', { size: 'xs' })}
               </div>
-              <span class="gm3-mode-tile__rule">120문항 · 주제 선택 · 소리/입모양</span>
             </button>
             <button type="button" class="gm3-mode-tile" data-rd-mode="rank" aria-pressed="${isRank}" data-ripple>
               <div class="gm3-mode-tile__top">
                 <span class="gm3-mode-tile__title">랭킹전</span>
                 ${icon('chart', { size: 'xs' })}
               </div>
-              <span class="gm3-mode-tile__rule">${esc(rankCfg.ruleLine)}</span>
             </button>
           </div>
 

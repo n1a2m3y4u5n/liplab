@@ -199,9 +199,9 @@
   background: #FEE500;
   color: #191919;
 }
-/* 네이버 공식 색: #03C75A / #FFFFFF */
+/* 네이버: 공식 녹색 계열 중 WCAG AA(4.75:1) 충족 짙은 녹색 */
 .au-social-btn[data-provider="naver"] {
-  background: #03C75A;
+  background: #02853C;
   color: #FFFFFF;
 }
 /* 구글 공식 가이드: #FFFFFF / #1F1F1F / #747775 테두리 */
@@ -794,7 +794,7 @@ body:has(.au-page) .toast-stack {
 .app[data-screen="AU3"] .view {
   min-height: 100vh;
   min-height: 100dvh;
-  padding: 0;
+  padding: 0 !important;
 }
 
 /* AU1↔AU2↔AU3 이동 시 왼쪽 파도 장면은 흔들리지 않고 오른쪽 폼만 부드럽게 전환 */
@@ -829,7 +829,7 @@ body:has(.au-page) .toast-stack {
 .au-surf-pane {
   position: relative;
   width: 100%;
-  height: 214px;
+  height: 222px;
   flex-shrink: 0;
   overflow: hidden;
   border-radius: 0 0 28px 28px;
@@ -856,20 +856,20 @@ body:has(.au-page) .toast-stack {
   right: 0;
   bottom: 0;
   z-index: 2;
-  padding: 18px 20px 15px;
+  padding: 20px 20px 14px;
   text-align: center;
-  background: linear-gradient(180deg, rgba(9, 36, 122, 0) 0%, rgba(9, 36, 122, 0.34) 100%);
+  background: linear-gradient(180deg, rgba(8, 32, 110, 0) 0%, rgba(8, 32, 110, 0.50) 56%, rgba(7, 26, 94, 0.72) 100%);
   pointer-events: none;
 }
 
 .au-surf__tagline {
   margin: 0;
-  font-size: 17px;
+  font-size: 16.5px;
   font-weight: 800;
-  line-height: 1.32;
+  line-height: 1.3;
   letter-spacing: -0.025em;
   color: #FFFFFF;
-  text-shadow: 0 1px 10px rgba(7, 28, 98, 0.36);
+  text-shadow: 0 1px 8px rgba(6, 22, 82, 0.45);
 }
 
 .au-surf__br {
@@ -948,33 +948,50 @@ body:has(.au-page) .toast-stack {
   display: none;
 }
 
+.au-dev-slot {
+  display: flex;
+  justify-content: center;
+  margin-top: 2px;
+}
+
 .au-split .au-dev-tag {
-  padding: 5px 10px;
-  border-radius: 10px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #F4F6FA;
+  color: var(--c-ink-2);
   font-size: 13px;
+  font-weight: 600;
+  align-self: center;
 }
 
 .au-split .au-social-stack {
-  gap: 9px;
+  gap: 10px;
 }
 
 .au-split .au-social-btn {
-  min-height: 52px;
+  min-height: 54px;
   padding: 12px 18px;
   border-radius: 14px;
-  font-size: 16px;
+  font-size: 17px;
 }
 
 .au-split .au-divider {
   margin: 2px 0;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .au-email-cta .btn-secondary {
-  min-height: 50px;
+  min-height: 52px;
   border-radius: 14px;
-  font-size: 16px;
+  background: #F4F6FA;
+  border: 1.5px solid #BFC8D6 !important;
+  color: var(--c-ink);
+  font-size: 16.5px;
   font-weight: 700;
+}
+.au-email-cta .btn-secondary:hover {
+  background: #EAF0F8;
+  border-color: #98A2B3 !important;
 }
 
 .au-foot-links {
@@ -982,23 +999,24 @@ body:has(.au-page) .toast-stack {
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 2px;
+  gap: 8px;
+  margin-top: 4px;
 }
 
 .au-foot-link {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding: 0 6px;
-  font-size: 15px;
-  font-weight: 600;
+  min-height: 48px;
+  padding: 0 10px;
+  font-size: 15.5px;
+  font-weight: 700;
   color: var(--c-ink-2);
-  border-radius: 8px;
-  transition: color var(--m-fast) var(--ease-out);
+  border-radius: 10px;
+  transition: color var(--m-fast) var(--ease-out), background-color var(--m-fast) var(--ease-out);
 }
 .au-foot-link:hover {
   color: var(--c-ink);
+  background: #F4F6FA;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -1032,14 +1050,15 @@ body:has(.au-page) .toast-stack {
   }
 
   .au-surf-copy {
-    padding: 40px 44px 54px;
-    background: linear-gradient(180deg, rgba(9, 36, 122, 0) 0%, rgba(9, 36, 122, 0.28) 100%);
+    padding: 40px 44px 52px;
+    background: linear-gradient(180deg, rgba(8, 32, 110, 0) 0%, rgba(8, 32, 110, 0.24) 100%);
   }
 
   .au-surf__tagline {
     font-size: clamp(28px, 2.25vw, 34px);
     line-height: 1.38;
     letter-spacing: -0.032em;
+    text-shadow: 0 2px 14px rgba(6, 22, 82, 0.32);
   }
 
   .au-surf__br {

@@ -1,7 +1,7 @@
-// P7 · 복습 세션 (간격 반복 FSRS 헷갈린 소리 쌍 집중 재시험 + 복습 없음 빈 상태)
+// P7 · 복습 세션 (간격 반복 FSRS 헷갈린 소리 쌍 집중 재시험 · P1과 동일한 보기 설정·즉시 판정·1.5초 자동 진행)
 import {
   button, playButton, waveform, waveControl, wavePair, progress,
-  optionGrid, speedButtons, getSavedSpeed, notice, banner, icon, openSheet, enhance, esc,
+  optionGrid, viewSettingsButton, openViewSettings, getSavedSpeed, banner, icon, openSheet, enhance, esc,
 } from '../components.js';
 import { NOTICE } from '../data.js';
 import { bubbles, haptic, shake, staggerIn } from '../motion.js';
@@ -63,7 +63,6 @@ function renderQuestion(item, selected) {
       <section class="listen-answer${item.options.length === 2 ? ' is-pair' : ''}" data-stagger aria-label="복습 보기 선택">
         ${optionGrid(item.options, { numbered: true, selected, label: '복습 보기 선택' })}
         <div id="rev-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
-        ${button({ label: '정답 확인', variant: 'primary', id: 'btn-rev-submit', disabled: !selected })}
       </section>
     </div>
   `;
@@ -85,9 +84,6 @@ export function render(ctx) {
   return `<div class="page listen-page">
     ${silentBanner}
     <div id="rev-slot">${isEmpty ? renderEmptyReview() : renderQuestion(first, '')}</div>
-    <footer class="listen-foot">
-      <p class="listen-keyhint">띄어쓰기 키로 다시 듣기 · 숫자 1~${first.options.length} 키로 보기 선택</p>
-    </footer>
   </div>`;
 }
 
@@ -106,19 +102,20 @@ export function mount(root, ctx) {
   let selected = '';
   let judged = false;
   let cleanSlot = null;
+  let autoTimer = 0;
 
-  const extra = ctx.setFocusExtra(speedButtons({
-    label: '재생 속도',
-    value: speed,
-    id: 'rev-speed',
-    compact: true,
-  }));
-
-  const onSpeed = (e) => {
-    speed = e.detail.value;
-    haptic('select');
+  const extra = ctx.setFocusExtra(viewSettingsButton({ id: 'btn-rev-vset' }));
+  const openVset = () => {
+    openViewSettings({
+      title: '보기 설정',
+      speed,
+      onSpeed(v) {
+        speed = v;
+        haptic('select');
+      },
+    });
   };
-  extra?.addEventListener('speed:change', onSpeed);
+  extra?.querySelector('#btn-rev-vset')?.addEventListener('click', openVset);
 
   const fmtTime = (t) => `0:0${Math.min(2, Math.round(t * 2))}`;
 
@@ -133,7 +130,6 @@ export function mount(root, ctx) {
     const playBtn = root.querySelector('#btn-rev-play');
     const replayBtn = root.querySelector('#btn-rev-replay');
     const cmpBtn = root.querySelector('#btn-rev-compare');
-    const submitBtn = root.querySelector('#btn-rev-submit');
     const fb = root.querySelector('#rev-feedback');
     const tiles = [...root.querySelectorAll('.opt')];
 
@@ -190,78 +186,60 @@ export function mount(root, ctx) {
       });
     });
 
+    const goNext = () => {
+      clearTimeout(autoTimer);
+      if (idx < REVIEW_ITEMS.length - 1) {
+        idx += 1;
+        judged = false;
+        selected = '';
+        const slot = root.querySelector('#rev-slot');
+        if (cleanSlot) { cleanSlot(); cleanSlot = null; }
+        slot.innerHTML = renderQuestion(REVIEW_ITEMS[idx], selected);
+        cleanSlot = enhance(slot);
+        bindCurrent();
+        staggerIn(slot);
+      } else {
+        ctx.go('#/practice/complete?from=review');
+      }
+    };
+
     const selectTile = (tile) => {
       if (judged || !tile) return;
       selected = tile.dataset.opt;
+      judged = true;
+      const ok = selected === item.answer;
       tiles.forEach((t) => {
-        const on = t === tile;
-        t.classList.toggle('is-selected', on);
-        t.setAttribute('aria-pressed', String(on));
+        t.disabled = true;
+        t.classList.remove('is-selected');
+        const v = t.dataset.opt;
+        if (ok && v === item.answer) {
+          t.classList.add('is-correct');
+          bubbles(t, { count: 7 });
+        } else if (!ok && v === selected) {
+          t.classList.add('is-wrong');
+          const m = t.querySelector('.opt__mark');
+          if (m) m.innerHTML = icon('x', { size: 'xs' });
+          shake(t);
+        } else if (!ok && v === item.answer) {
+          t.classList.add('is-reveal');
+        }
       });
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.removeAttribute('aria-disabled');
+      haptic(ok ? 'ok' : 'err');
+      if (fb) {
+        fb.hidden = false;
+        fb.className = `feedback ${ok ? 'is-ok' : 'is-err'}`;
+        fb.innerHTML = `${icon(ok ? 'check-circle' : 'x-circle', { size: 'sm', fill: true })}<span>${esc(ok ? `잘 구별했어요! ${item.tip}` : `들린 소리는 '${item.answer}'예요. ${item.tip}`)}</span>`;
       }
-      haptic('select');
+      autoTimer = window.setTimeout(goNext, 1500);
     };
 
     tiles.forEach((t) => t.addEventListener('click', () => selectTile(t)));
-
-    const judgeOrNext = () => {
-      if (!judged) {
-        if (!selected) return;
-        judged = true;
-        const ok = selected === item.answer;
-        tiles.forEach((t) => {
-          t.disabled = true;
-          t.classList.remove('is-selected');
-          const v = t.dataset.opt;
-          if (ok && v === item.answer) {
-            t.classList.add('is-correct');
-            bubbles(t, { count: 7 });
-          } else if (!ok && v === selected) {
-            t.classList.add('is-wrong');
-            const m = t.querySelector('.opt__mark');
-            if (m) m.innerHTML = icon('x', { size: 'xs' });
-            shake(t);
-          } else if (!ok && v === item.answer) {
-            t.classList.add('is-reveal');
-          }
-        });
-        haptic(ok ? 'ok' : 'err');
-        if (fb) {
-          fb.hidden = false;
-          fb.className = `feedback ${ok ? 'is-ok' : 'is-err'}`;
-          fb.innerHTML = `${icon(ok ? 'check-circle' : 'x-circle', { size: 'sm', fill: true })}<span>${esc(ok ? `잘 구별했어요! ${item.tip}` : `들린 소리는 '${item.answer}'예요. ${item.tip}`)}</span>`;
-        }
-        if (submitBtn) {
-          const span = submitBtn.querySelector('span');
-          if (span) span.textContent = idx < REVIEW_ITEMS.length - 1 ? '다음 복습' : '복습 마치기';
-        }
-      } else {
-        if (idx < REVIEW_ITEMS.length - 1) {
-          idx += 1;
-          judged = false;
-          selected = '';
-          const slot = root.querySelector('#rev-slot');
-          if (cleanSlot) { cleanSlot(); cleanSlot = null; }
-          slot.innerHTML = renderQuestion(REVIEW_ITEMS[idx], selected);
-          cleanSlot = enhance(slot);
-          bindCurrent();
-          staggerIn(slot);
-        } else {
-          ctx.go('#/practice/complete?from=review');
-        }
-      }
-    };
-
-    submitBtn?.addEventListener('click', judgeOrNext);
 
     root._revKey = (e) => {
       if (document.querySelector('#overlay-root .scrim')) return;
       if (e.code === 'Space') { e.preventDefault(); playNow(); }
       else if (e.key >= '1' && e.key <= String(tiles.length)) { selectTile(tiles[Number(e.key) - 1]); }
-      else if (e.key === 'Enter' && !submitBtn?.disabled) { e.preventDefault(); judgeOrNext(); }
+      else if (e.key === 'Enter' && judged) { e.preventDefault(); goNext(); }
     };
   }
 
@@ -272,9 +250,9 @@ export function mount(root, ctx) {
   document.addEventListener('keydown', onKey);
 
   return () => {
+    clearTimeout(autoTimer);
     stopTts();
     document.removeEventListener('keydown', onKey);
-    extra?.removeEventListener('speed:change', onSpeed);
     if (cleanSlot) cleanSlot();
   };
 }

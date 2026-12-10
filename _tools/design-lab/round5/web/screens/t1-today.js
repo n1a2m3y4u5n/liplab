@@ -3,7 +3,8 @@
 import {
   appHeader, button, wavePair, weekStrip, visIllust, doka, esc, icon,
 } from '../components.js';
-import { USER, TODAY, OPEN_METRICS, WEEKLY_THEME, SERIES_LIST } from '../data.js';
+import { USER, TODAY, OPEN_METRICS, WEEKLY_THEME } from '../data.js';
+import { getSeason, loadProgress, isEpisodeDone } from './story-data.js';
 import { staggerIn, haptic } from '../motion.js';
 import { say, stop as stopTts, preload } from '../tts-play.js';
 
@@ -22,15 +23,16 @@ function ringSvg(pct) {
 
 export function render(ctx) {
   const isGrad = ctx?.query?.get('grad') === '1';
-  const curSeason = SERIES_LIST[0];
-  const curEp = curSeason.episodes.find((e) => e.state === 'now') || curSeason.episodes[0];
+  const stProg = loadProgress();
+  const curSeason = getSeason(stProg.lastSeason || 1);
+  const curEp = curSeason.episodes.find((e) => !isEpisodeDone(stProg, curSeason.n, e.n)) || curSeason.episodes[0];
 
   const heroCard = isGrad
     ? `<section class="v4-surface v4-t1-hero" aria-label="실전 단계 열림" data-stagger>
         <div class="v4-wash v4-t1-hero__top" data-type="talk">
           <div>
             <div class="v4-t1-hero__meta">
-              <span class="v4-kicker" data-type="talk">기초 단원 완료 · 실전 열림</span>
+              <span class="v4-kicker" data-type="talk">기초 단계 완료 · 실전 열림</span>
               <span class="t-meta">무한 조합</span>
             </div>
             <h2 class="v4-h1">실전 단계가 열렸어요</h2>
@@ -68,8 +70,11 @@ export function render(ctx) {
             ${wavePair({ syll: TODAY.pair[1], kind: 'jo', onset: 0.30, tone: 'b', delay: 80 })}
           </div>
           <div class="v4-t1-hero__foot">
-            <span class="v4-review-mix">${icon('check-circle', { size: 'xs', fill: true })}<span>복습(공·콩 외 2짝)이 자연스럽게 섞여 나와요</span></span>
-            ${button({ label: TODAY.go, variant: 'primary', icon: 'play-fill', href: '#/practice/listen' })}
+            <p class="v4-t1-note">${esc(OPEN_METRICS.adaptiveNote)} · 복습 2짝 포함</p>
+            <div class="v4-t1-hero__btns">
+              ${button({ label: TODAY.go, variant: 'primary', icon: 'play-fill', href: '#/practice/listen' })}
+              ${button({ label: '비교 듣기', variant: 'secondary', icon: 'speaker', id: 'btn-t1-compare' })}
+            </div>
           </div>
         </div>
       </section>`;
@@ -105,10 +110,10 @@ export function render(ctx) {
         ${icon('caret-right', { size: 'xs' })}
       </span>
     </a>
-    <a class="v4-t1-hub-tile" data-kind="story" href="#/story/play?ep=${curEp.n}" data-ripple>
+    <a class="v4-t1-hub-tile" data-kind="story" href="#/story/intro?s=${curSeason.n}&ep=${curEp.n}" data-ripple>
       <span class="v4-t1-hub-tile__left">
         <span class="v4-t1-hub-tile__ico" aria-hidden="true">${icon('chat', { size: 'sm', fill: true })}</span>
-        <span class="v4-t1-hub-tile__title">스토리 ${curEp.n}화 · 카페 주문</span>
+        <span class="v4-t1-hub-tile__title">${esc(curSeason.title)} · ${curEp.n}화</span>
       </span>
       <span class="v4-t1-hub-tile__right">
         <span class="v4-t1-hub-tile__chip">이어 보기</span>
@@ -119,15 +124,10 @@ export function render(ctx) {
 
   return `<div class="page">
     ${appHeader({
-      title: isGrad ? `${USER.name}님, 실전 연습` : USER.greeting,
+      title: isGrad ? '실전 연습' : `${USER.name}님, 오늘`,
       mascot: doka({ pose: isGrad ? 'cheer' : 'happy', size: 36 }),
       settings: true,
     })}
-
-    <div class="v4-adaptive-pill" role="status" data-stagger>
-      ${icon('check-circle', { size: 'xs', fill: true })}
-      <span>${isGrad ? '기초 단원을 끝내 실전 단계와 새 화가 계속 열려요' : esc(OPEN_METRICS.adaptiveNote)}</span>
-    </div>
 
     <div class="v4-t1-layout">
       <div class="v4-t1-main">
@@ -156,5 +156,12 @@ export function mount(root) {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPair(wp); }
     });
   });
-  return () => stopTts();
+  let pairTimer = 0;
+  root.querySelector('#btn-t1-compare')?.addEventListener('click', () => {
+    clearTimeout(pairTimer);
+    haptic('select');
+    say(TODAY.pair[0]);
+    pairTimer = window.setTimeout(() => say(TODAY.pair[1]), 850);
+  });
+  return () => { clearTimeout(pairTimer); stopTts(); };
 }

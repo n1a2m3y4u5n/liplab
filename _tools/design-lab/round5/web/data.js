@@ -166,7 +166,7 @@ export const SPEAK_UNITS = [
   { id: 'S2', n: 2, title: '높낮이', what: '질문은 끝을 올리고, 대답은 내려요.' },
   { id: 'S3', n: 3, title: '길이와 박자', what: '음절 박자, 길고 짧은 소리.' },
   { id: 'S4', n: 4, title: '모음 만들기', what: 'ㅏ·ㅣ·ㅜ·ㅗ·ㅓ·ㅡ를 만들어요.' },
-  { id: 'S5', n: 5, title: '문장 읽기', what: '짧은 문장을 소리 내어 읽고, 그래프와 참고 점수를 봐요.' },
+  { id: 'S5', n: 5, title: '문장 읽기', what: '짧은 문장을 소리 내어 읽고, 높낮이 선과 소리 크기를 봐요.' },
 ];
 export const SPEAK_SENTENCES = [
   { id: 'daily', title: '인사와 부탁', where: '처음 만날 때 · 다시 들을 때', sentences: ['안녕하세요.', '천천히 말해 주세요.', '다시 한번 말해 주시겠어요?', '글로 써 주실 수 있나요?', '오늘 날씨가 좋네요.', '도와주셔서 고맙습니다.'] },
@@ -248,7 +248,7 @@ export const CARDS = [
   { situation: 'bank', text: '금액은 숫자로 적어 보여 주세요', note: '숫자는 비슷하게 들려서 헷갈려요' },
   { situation: 'office', text: '제 차례가 되면 손짓으로 알려 주세요' },
   { situation: 'office', text: '적어야 할 곳을 손가락으로 짚어 주세요' },
-  { situation: 'office', text: '수어 통역이나 문자 통역을 신청할 수 있나요?' },
+  { situation: 'office', text: '문자 통역이나 글 안내를 신청할 수 있나요?' },
   { situation: 'meeting', text: '한 사람씩 차례로 말씀해 주세요' },
   { situation: 'meeting', text: '말하기 전에 손을 살짝 들어 주세요', note: '누가 말하는지 알면 따라가기 쉬워요' },
   { situation: 'meeting', text: '결정된 내용은 채팅이나 메모로 남겨 주세요' },
@@ -274,7 +274,7 @@ export const TOGETHER_LINES = [
 export const LEVEL_QUESTIONS = [
   { q: '어떤 기기를 쓰고 있나요?', options: ['보청기', '인공와우', '둘 다', '쓰지 않아요', '잘 모르겠어요'] },
   { q: '평소 말소리가 어느 정도 들리나요?', options: ['조용한 곳에서 1:1 대화 가능', '입모양을 같이 봐야 이해됨', '소리는 들리나 말소리 구별 어려움', '소리가 거의 들리지 않음'] },
-  { q: '주로 어떻게 이야기하나요?', options: ['말로', '수어로', '말과 수어 둘 다', '글로'] },
+  { q: '주로 어떻게 이야기하나요?', options: ['말로', '입모양·말 함께', '글·자막 중심', '상황에 따라 다름'] },
   { q: '어떤 순간이 가장 힘든가요?', options: ['병원·약국', '회의·수업', '시끄러운 곳', '전화'] },
   { q: '하루에 얼마나 연습할까요?', options: ['5분', '10분', '15분'] },
 ];
@@ -295,6 +295,14 @@ export const PLANS = [
   { title: '치료사', line: '숙제 배정과 진행 확인' },
   { title: '나눔', line: '형편에 맞춰 무료로 써요' },
 ];
+
+export const TERMS = {
+  card: '대화 카드',
+  step: '단계',
+  speeds: ['0.5배', '0.75배', '보통', '1.25배'],
+  profile: '내 듣기 프로필',
+  ranking: '놀이 랭킹',
+};
 
 /* ── VIS4 · 끝이 없는 열린 지표 · 장기 콘텐츠 · 스토리 · 놀이 · 독화 랭킹전 ── */
 export const OPEN_METRICS = {

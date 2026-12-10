@@ -107,6 +107,10 @@ function renderStart(level, best) {
       <div class="gm1-actions">
         ${button({ label: '마이크로 비행 시작', variant: 'primary', icon: 'mic', id: 'gb-start-mic', block: true })}
         ${button({ label: '길게 누르기로 시작', variant: 'secondary', icon: 'hand', id: 'gb-start-hold', block: true })}
+        <div class="gm1-sub-links">
+          <a class="btn btn-tertiary" href="#/practice/speak">말하기 연습으로</a>
+          <a class="btn btn-tertiary" href="#/play">다른 놀이 고르기</a>
+        </div>
       </div>
     </section>
   </div>`;
