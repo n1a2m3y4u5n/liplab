@@ -164,7 +164,7 @@ export function mount(root, ctx) {
     } else foot.textContent = '대화는 이 화면에만 있어요. 닫으면 지워져요.';
   });
 
-  const onKey = (e) => { if (e.key === 'Escape') ctx.back(); };
+  const onKey = (e) => { if (e.key === 'Escape') (window.liplabBack ? window.liplabBack() : ctx.back()); };
   document.addEventListener('keydown', onKey);
   draw();
   return () => { clearTimeout(timer); document.removeEventListener('keydown', onKey); };

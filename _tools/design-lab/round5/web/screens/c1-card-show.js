@@ -93,7 +93,7 @@ export function mount(root, ctx) {
     if (e.key === 'ArrowRight') step(1);
     else if (e.key === 'ArrowLeft') step(-1);
     else if (e.key === 'f' || e.key === 'F') onFlip();
-    else if (e.key === 'Escape') ctx.back();
+    else if (e.key === 'Escape') (window.liplabBack ? window.liplabBack() : ctx.back());
   };
   document.addEventListener('keydown', onKey);
   window.addEventListener('resize', fit);
