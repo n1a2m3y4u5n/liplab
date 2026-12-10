@@ -630,10 +630,10 @@ const SCREEN_GUIDES = {
         body: '‘다음 주 치과 스케일링’처럼 짧게 적고 ‘내 상황 만들기’를 누르면 대화가 만들어져요.',
       },
       {
-        selector: '.v4-p6-hero',
-        targetLabel: '내 상황 맞춤 대화 만들기 카드',
-        title: '내가 겪을 상황을 직접 만들어요',
-        body: '곧 갈 병원이나 모임 상황을 적으면 딱 맞는 대화를 바로 만들어 드려요.',
+        selector: '.p6-make__more',
+        targetLabel: '역할·난이도까지 정하기 링크',
+        title: '더 자세히 정하고 싶을 땐 여기예요',
+        body: '역할과 난이도까지 고르는 화면으로 가요. 바로 만들어도 괜찮아요.',
       },
       {
         selector: '#p6-picker-grid',
@@ -916,7 +916,7 @@ const SCREEN_GUIDES = {
     greeting: '소리 없이 눈으로만 맞혀요',
     title: '60초 동안 입모양만 보고 맞히는 연습이에요',
     desc: '소리를 끄고 입술 모양만으로 낱말을 고르는 퀴즈예요. 한 판은 딱 60초예요. 3번 연속 맞히면 시간이 3초씩 늘어나 더 신나요.',
-    flow: ['규칙 보기', '연습 모드 고르기', '60초 시작'],
+    flow: ['규칙 보기', '내 기록 보기', '60초 시작'],
     steps: [
       {
         selector: '.gm1-hero-box',
@@ -926,11 +926,10 @@ const SCREEN_GUIDES = {
         prefer: 'right',
       },
       {
-        selector: 'button.gm3-mode-tile[data-gq-mode="practice"]',
-        targetLabel: '연습 모드 단추',
-        title: '처음이시면 지금 ‘연습’을 눌러 보세요',
-        body: '부담 없이 혼자 풀어 볼 땐 ‘연습’이 좋아요. 기록도 내 기기에 남아요.',
-        tryIt: true,
+        selector: '.gm1-stat-pair',
+        targetLabel: '내 연습 최고 기록',
+        title: '내 연습 기록이 여기에 남아요',
+        body: '맞힌 문제 수와 연속 보너스를 보여 줘요. 기록은 내 기기에만 남아요.',
       },
       {
         selector: 'a[href="#/rank"]',
