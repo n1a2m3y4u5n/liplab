@@ -124,9 +124,18 @@ export function staggerIn(root) {
 
 /** 흔들기 (오답 칸 등) */
 export function shake(el) {
-  if (reducedMotion() || !el.animate) return;
+  // 모션 규칙: 거친 흔들기 금지. 살짝 가라앉는 한 번(2px)만, 그리고 '다시 듣기' 단추를 숨 쉬듯 강조.
+  if (reducedMotion() || !el || !el.animate) return;
   el.animate(
-    [{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(0)' }],
-    { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+    [{ transform: 'translateY(0)' }, { transform: 'translateY(2px)' }, { transform: 'translateY(0)' }],
+    { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
   );
+  const root = el.closest('#view') || document;
+  const btn = root.querySelector('[data-play], #btn-t1-compare, #btn-rev-replay, #btn-speak-sample-m, .mo-replay-target');
+  if (btn) {
+    btn.classList.remove('mo-replay-nudge');
+    void btn.offsetWidth;
+    btn.classList.add('mo-replay-nudge');
+    window.setTimeout(() => btn.classList.remove('mo-replay-nudge'), 720);
+  }
 }

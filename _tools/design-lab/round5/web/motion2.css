@@ -1,0 +1,877 @@
+/* =====================================================================
+   립랩 5바퀴 · 공용 모션 & 시각 디테일 규칙 (motion2.css)
+   - 원칙: 깔끔하고 명확한 구조가 최우선. 한 화면에 동시에 움직이는 주인공은 1개만.
+   - 화면 진입 등장은 1회, 400ms 이내 종료 후 정지. 장식용 무한 반복·화면 흔들기 금지.
+   - transform·opacity만 애니메이션하여 레이아웃 이동(CLS) 0 유지.
+   - 모든 화면은 아래 5가지 움직임 토큰만 사용한다(화면별 임의 시간·감속 금지).
+   ===================================================================== */
+
+:root {
+  /* 1. 전환 (Transition): 화면·탭·카드 이동 (들어올 때 > 나갈 때) */
+  --mo-t-route-in: 280ms;
+  --mo-t-route-out: 180ms;
+  --mo-t-swap: 210ms;
+  --mo-ease-route: cubic-bezier(0.22, 1, 0.36, 1);
+  --mo-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* 2. 누름·선택 (Press & Select): 타일·단추·토글·슬라이더 */
+  --mo-t-press: 100ms;
+  --mo-t-select: 220ms;
+  --mo-ease-press: cubic-bezier(0.22, 1, 0.36, 1);
+  --mo-ease-spring: cubic-bezier(0.32, 1.24, 0.64, 1);
+
+  /* 3. 피드백 (Feedback): 맞힘 물결·기포 · 아쉬움 다시듣기 강조 · 콤보 굴림 · 카운트업 */
+  --mo-t-feedback: 300ms;
+  --mo-t-nudge: 320ms;
+  --mo-t-roll: 240ms;
+  --mo-t-count: 380ms;
+  --mo-ease-feedback: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* 4. 소리 표시 (Sound Visual): 재생 파형 막대 · 마이크 크기 링 · 3D 음절 채움 */
+  --mo-t-eq: 220ms;
+  --mo-t-mic: 160ms;
+  --mo-t-syl: 180ms;
+  --mo-ease-sound: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* 5. 로딩·빈 상태 (Loading & Empty): 스켈레톤 빛 지나감 · 빈 상태 2D 도카 1회 */
+  --mo-t-skel: 1200ms;
+  --mo-t-empty: 360ms;
+  --mo-ease-load: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* =====================================================================
+   0. 숫자 흔들림 방지 (tabular-nums 전역 보장)
+   ===================================================================== */
+.num,
+.metric__num,
+.v4-big-num,
+.v4-ring-val,
+.v4-t4-ring__pct,
+.gm1-result-num,
+.v4-timer-ring__txt,
+.p8-effort-num,
+.gm1-lb-row__rank,
+.gm1-lb-row__score,
+.gm1-podium-rank,
+.gm1-podium-pts,
+.gm1-hub-rank-pos,
+.gm1-hub-rank-score,
+.dc3-cal__cell,
+.dc3-confused-row__acc,
+.dc3-past-row__date,
+.dc3-past-row__cnt,
+.focus-top__count,
+.st-sec-count,
+.st-num-tag,
+.p9-load-pct,
+.opt__num,
+.mo-roll {
+  font-variant-numeric: tabular-nums;
+}
+
+/* =====================================================================
+   1. 공통 전환 (View Transitions API + CSS 폴백 · 방향성 · 공유 요소)
+   ===================================================================== */
+@keyframes mo-vt-out-left {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(-14px); }
+}
+@keyframes mo-vt-in-right {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes mo-vt-out-right {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(14px); }
+}
+@keyframes mo-vt-in-left {
+  from { opacity: 0; transform: translateX(-16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes mo-vt-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes mo-vt-tab-fwd {
+  from { opacity: 0; transform: translateX(10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes mo-vt-tab-back {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* View Transitions API 활성 시 방향별 전환 */
+::view-transition-old(root) {
+  animation: mo-vt-fade-out var(--mo-t-route-out) var(--mo-ease-exit) both;
+}
+::view-transition-new(root) {
+  animation: mo-vt-in-right var(--mo-t-route-in) var(--mo-ease-route) both;
+}
+html[data-mo-dir="push"]::view-transition-old(root) {
+  animation: mo-vt-out-left var(--mo-t-route-out) var(--mo-ease-exit) both;
+}
+html[data-mo-dir="push"]::view-transition-new(root) {
+  animation: mo-vt-in-right var(--mo-t-route-in) var(--mo-ease-route) both;
+}
+html[data-mo-dir="pop"]::view-transition-old(root) {
+  animation: mo-vt-out-right var(--mo-t-route-out) var(--mo-ease-exit) both;
+}
+html[data-mo-dir="pop"]::view-transition-new(root) {
+  animation: mo-vt-in-left var(--mo-t-route-in) var(--mo-ease-route) both;
+}
+html[data-mo-dir="tab-fwd"]::view-transition-old(root) {
+  animation: mo-vt-fade-out var(--mo-t-route-out) var(--mo-ease-exit) both;
+}
+html[data-mo-dir="tab-fwd"]::view-transition-new(root) {
+  animation: mo-vt-tab-fwd var(--mo-t-swap) var(--mo-ease-route) both;
+}
+html[data-mo-dir="tab-back"]::view-transition-old(root) {
+  animation: mo-vt-fade-out var(--mo-t-route-out) var(--mo-ease-exit) both;
+}
+html[data-mo-dir="tab-back"]::view-transition-new(root) {
+  animation: mo-vt-tab-back var(--mo-t-swap) var(--mo-ease-route) both;
+}
+
+/* 공유 요소 느낌(카드 → 세부 히어로) */
+::view-transition-group(mo-hero-card) {
+  animation-duration: var(--mo-t-route-in);
+  animation-timing-function: var(--mo-ease-route);
+}
+::view-transition-old(mo-hero-card),
+::view-transition-new(mo-hero-card) {
+  height: 100%;
+  object-fit: cover;
+}
+
+/* View Transition 사용 시 중복 키프레임 방지 */
+html.mo-vt-active .view.is-entering > * {
+  animation: none !important;
+}
+
+/* CSS 폴백 전환 (View Transitions API 미지원 브라우저용) */
+.view.is-entering.mo-dir-push > * {
+  animation: mo-vt-in-right var(--mo-t-route-in) var(--mo-ease-route) both;
+}
+.view.is-entering.mo-dir-pop > * {
+  animation: mo-vt-in-left var(--mo-t-route-in) var(--mo-ease-route) both;
+}
+.view.is-entering.mo-dir-tab-fwd > * {
+  animation: mo-vt-tab-fwd var(--mo-t-swap) var(--mo-ease-route) both;
+}
+.view.is-entering.mo-dir-tab-back > * {
+  animation: mo-vt-tab-back var(--mo-t-swap) var(--mo-ease-route) both;
+}
+.view.is-entering .mo-hero-expand {
+  animation: mo-hero-grow var(--mo-t-route-in) var(--mo-ease-route) both;
+}
+@keyframes mo-hero-grow {
+  from { opacity: 0.85; transform: scale(0.975); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* 움직이는 동안만 GPU 레이어 힌트 */
+.mo-will-transform {
+  will-change: transform, opacity;
+}
+
+/* =====================================================================
+   2. 누름·선택 반응 (타일·단추·테두리 그려짐·토글·슬라이더)
+   ===================================================================== */
+.btn,
+.opt,
+.gm1-opt,
+.p9-quiz-opt,
+.st-opt-btn,
+.hub-type-tile,
+.type-tile,
+.gm3-mode-tile,
+.gm1-level-tile,
+.v4-game-card,
+.v4-extra-game-tile,
+.v4-t1-hub-tile,
+.v4-lane-card,
+.v4-stepper-row,
+.v4-talk-tile,
+.dc3-tile,
+.p8-effort-btn,
+.dc1-choice,
+.st-season-tile,
+.st-step-row,
+.gm1-hub-rank-row,
+.gm1-lb-game-chip,
+.dc3-map-tab,
+.face-player-btn,
+.gm1-ctrl-btn {
+  transition-property: transform, background-color, border-color, color, box-shadow, opacity;
+  transition-duration: var(--mo-t-press);
+  transition-timing-function: var(--mo-ease-press);
+}
+
+.gm1-opt:active,
+.p9-quiz-opt:active,
+.st-opt-btn:active,
+.hub-type-tile:active,
+.gm3-mode-tile:active,
+.gm1-level-tile:active,
+.v4-game-card:active,
+.v4-extra-game-tile:active,
+.v4-t1-hub-tile:active,
+.v4-lane-card:active,
+.v4-stepper-row:active,
+.v4-talk-tile:active,
+.dc3-tile:active,
+.p8-effort-btn:active,
+.dc1-choice:active,
+.st-season-tile:active,
+.st-step-row:active,
+.gm1-hub-rank-row:active,
+.gm1-lb-game-chip:active,
+.dc3-map-tab:active,
+.face-player-btn:active,
+.gm1-ctrl-btn:active {
+  transform: scale(0.97);
+}
+
+/* 선택된 타일: 테두리가 부드럽게 그려지며 채워짐 (transform/opacity만 사용, 레이아웃 흔들림 0) */
+@keyframes mo-select-sweep {
+  0% { opacity: 0.7; transform: scale(0.96); }
+  65% { opacity: 1; transform: scale(1.012); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes mo-border-draw {
+  0% { opacity: 0.9; clip-path: inset(0 100% 0 0 round inherit); }
+  100% { opacity: 0; clip-path: inset(0 0 0 0 round inherit); }
+}
+
+.mo-just-selected {
+  animation: mo-select-sweep var(--mo-t-select) var(--mo-ease-spring) both;
+}
+.mo-just-selected::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 2.5px solid var(--c-brand);
+  pointer-events: none;
+  z-index: 2;
+  animation: mo-border-draw var(--mo-t-select) var(--mo-ease-press) forwards;
+}
+
+/* 토글 손잡이: 누를 때 살짝 길어졌다 부드럽게 미끄러짐 */
+.switch__track {
+  transition: background-color var(--mo-t-select) var(--mo-ease-press), border-color var(--mo-t-select) var(--mo-ease-press);
+}
+.switch__thumb {
+  transition: transform var(--mo-t-select) var(--mo-ease-spring), border-color var(--mo-t-select) var(--mo-ease-press);
+}
+.switch input:active ~ .switch__thumb {
+  transform: scaleX(1.12);
+}
+.switch input:checked:active ~ .switch__thumb {
+  transform: translateX(20px) scaleX(1.12);
+}
+
+/* 슬라이더·파형 드래그 커서 손잡이 부드러운 반응 */
+input[type="range"] {
+  accent-color: var(--c-brand);
+}
+input[type="range"]::-webkit-slider-thumb {
+  transition: transform var(--mo-t-press) var(--mo-ease-spring);
+}
+input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.14);
+}
+.wave[data-drag="true"] [data-cursor] circle {
+  transition: transform var(--mo-t-press) var(--mo-ease-spring);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.wave[data-drag="true"]:hover [data-cursor] circle,
+.wave[data-drag="true"]:focus-visible [data-cursor] circle {
+  transform: scale(1.18);
+}
+
+/* =====================================================================
+   3. 학습 피드백 (맞힘 물결·기포 통일 · 아쉬움 부드러운 다시듣기 강조 · 콤보 굴림 · 배지)
+   ===================================================================== */
+/* 맞힘: 모든 화면 통일 물결 링 + 체크 등장 */
+.opt__bubbles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.water-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border-radius: 999px;
+  border: 2.5px solid currentColor;
+  opacity: 0;
+  pointer-events: none;
+  animation: mo-water-ring var(--mo-t-feedback) var(--mo-ease-feedback) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes mo-water-ring {
+  0% { opacity: 0.72; transform: scale(0.45); }
+  100% { opacity: 0; transform: scale(4.2); }
+}
+
+/* 오답/아쉬움: 거친 좌우 흔들기 제거 → 부드러운 정착 + 잔물결 1회 (청각장애 사용자 배려: 색+X아이콘+물결) */
+.opt.is-wrong {
+  animation: mo-soft-miss var(--mo-t-feedback) var(--mo-ease-feedback) both;
+}
+@keyframes mo-soft-miss {
+  0% { transform: scale(0.985); opacity: 0.88; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.water-wave-err {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 999px;
+  border: 2px solid var(--c-err);
+  opacity: 0;
+  pointer-events: none;
+  animation: mo-err-wave var(--mo-t-feedback) var(--mo-ease-feedback) forwards;
+}
+@keyframes mo-err-wave {
+  0% { opacity: 0.55; transform: scale(0.6); }
+  100% { opacity: 0; transform: scale(3.2); }
+}
+
+/* 아쉬움 시 '다시 듣기 / 다시 보기' 단추 부드럽게 숨 쉬듯 강조 (2회 후 완전 정지) */
+.mo-replay-nudge {
+  position: relative;
+  animation: mo-nudge-breath var(--mo-t-nudge) var(--mo-ease-feedback) 2 alternate;
+}
+.mo-replay-nudge::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  border: 2.5px solid var(--c-brand);
+  pointer-events: none;
+  opacity: 0;
+  animation: mo-nudge-ring calc(var(--mo-t-nudge) * 2) var(--mo-ease-feedback) 2;
+}
+@keyframes mo-nudge-breath {
+  from { transform: scale(1); }
+  to { transform: scale(1.045); }
+}
+@keyframes mo-nudge-ring {
+  0% { opacity: 0.65; transform: scale(0.98); }
+  100% { opacity: 0; transform: scale(1.16); }
+}
+
+/* 체크/X 마크 톡 등장 */
+.opt.is-correct .opt__mark,
+.opt.is-wrong .opt__mark,
+.opt.is-selected .opt__mark {
+  animation: mo-mark-pop var(--mo-t-select) var(--mo-ease-spring) both;
+}
+@keyframes mo-mark-pop {
+  from { opacity: 0; transform: scale(0.65); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* 콤보·점수 숫자 굴림 (Odometer Roll) */
+.mo-roll {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  line-height: 1.1;
+}
+.mo-roll__in {
+  display: inline-block;
+  animation: mo-roll-up var(--mo-t-roll) var(--mo-ease-feedback) both;
+}
+@keyframes mo-roll-up {
+  from { opacity: 0.2; transform: translateY(55%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 결과 화면 배지 단정한 등장 (1회, 300ms) */
+.mo-badge-pop {
+  animation: mo-badge-in var(--mo-t-feedback) var(--mo-ease-spring) both;
+}
+@keyframes mo-badge-in {
+  from { opacity: 0; transform: scale(0.92) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* 원형 링 부드러운 채움 (진입 1회, 380ms 이내) */
+.mo-ring-anim {
+  transition: stroke-dashoffset var(--mo-t-count) var(--mo-ease-feedback);
+}
+
+/* =====================================================================
+   4. 소리를 보여 주는 장치 (재생 파형 막대 · 마이크 입력 링 · 3D 자막 음절 채움)
+   ===================================================================== */
+/* 4-1. 소리 재생 중인 단추 내부 미니 실제 파형 막대 (멈추면 부드럽게 접힘) */
+.mo-eq {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5px;
+  height: 16px;
+  width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition:
+    width var(--mo-t-eq) var(--mo-ease-sound),
+    opacity var(--mo-t-eq) var(--mo-ease-sound),
+    transform var(--mo-t-eq) var(--mo-ease-sound);
+  pointer-events: none;
+  flex-shrink: 0;
+}
+.mo-eq > i {
+  display: block;
+  width: 2.5px;
+  height: 14px;
+  border-radius: 999px;
+  background: currentColor;
+  transform-origin: center bottom;
+  transform: scaleY(0.28);
+}
+.is-playing > .mo-eq,
+.mo-playing > .mo-eq,
+.mo-eq.is-active {
+  width: 20px;
+  opacity: 1;
+  transform: scaleX(1);
+}
+.is-playing > .mo-eq > i:nth-child(1),
+.mo-playing > .mo-eq > i:nth-child(1),
+.mo-eq.is-active > i:nth-child(1) {
+  animation: mo-eq-bar 480ms var(--mo-ease-sound) infinite alternate;
+}
+.is-playing > .mo-eq > i:nth-child(2),
+.mo-playing > .mo-eq > i:nth-child(2),
+.mo-eq.is-active > i:nth-child(2) {
+  animation: mo-eq-bar 360ms var(--mo-ease-sound) 90ms infinite alternate;
+}
+.is-playing > .mo-eq > i:nth-child(3),
+.mo-playing > .mo-eq > i:nth-child(3),
+.mo-eq.is-active > i:nth-child(3) {
+  animation: mo-eq-bar 440ms var(--mo-ease-sound) 160ms infinite alternate;
+}
+.is-playing > .mo-eq > i:nth-child(4),
+.mo-playing > .mo-eq > i:nth-child(4),
+.mo-eq.is-active > i:nth-child(4) {
+  animation: mo-eq-bar 390ms var(--mo-ease-sound) 60ms infinite alternate;
+}
+@keyframes mo-eq-bar {
+  0% { transform: scaleY(0.25); }
+  50% { transform: scaleY(0.95); }
+  100% { transform: scaleY(0.45); }
+}
+
+/* 원형 재생 단추(.btn-play)에서 재생 중일 때: 아이콘 옆/중앙을 깔끔히 교체 */
+.btn-play.is-playing > .ico,
+.btn-play.mo-playing > .ico {
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity var(--mo-t-eq) var(--mo-ease-sound), transform var(--mo-t-eq) var(--mo-ease-sound);
+}
+.btn-play > .mo-eq {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 22px;
+  transform: translate(-50%, -50%) scaleX(0);
+  transform-origin: center;
+}
+.btn-play > .mo-eq > i {
+  width: 3.5px;
+  height: 22px;
+}
+.btn-play.is-playing > .mo-eq,
+.btn-play.mo-playing > .mo-eq {
+  width: 26px;
+  transform: translate(-50%, -50%) scaleX(1);
+}
+
+/* 4-2. 녹음 중 마이크 둘레 실제 입력 크기 링 (색+모양+움직임 동시 전달) */
+.mo-mic-host {
+  position: relative;
+  overflow: visible !important;
+}
+.mo-mic-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: inherit;
+  border: 2.5px solid var(--c-type-speak, var(--c-brand));
+  opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+  transition:
+    transform var(--mo-t-mic) var(--mo-ease-sound),
+    opacity var(--mo-t-mic) var(--mo-ease-sound);
+}
+.mo-mic-ring--outer {
+  inset: -12px;
+  border-width: 1.5px;
+}
+.is-recording > .mo-mic-ring,
+.mo-mic-active > .mo-mic-ring {
+  opacity: calc(0.32 + var(--mo-mic-lv, 0.35) * 0.58);
+  transform: scale(calc(1 + var(--mo-mic-lv, 0.35) * 0.14));
+}
+.is-recording > .mo-mic-ring--outer,
+.mo-mic-active > .mo-mic-ring--outer {
+  opacity: calc(0.16 + var(--mo-mic-lv, 0.35) * 0.36);
+  transform: scale(calc(1.02 + var(--mo-mic-lv, 0.35) * 0.24));
+}
+
+/* 4-3. 3D 얼굴 말하기 자막 음절 채움 (landing4와 동일 언어 · 전 화면 통일) */
+.mo-syl-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px 1px;
+  line-height: 1.55;
+}
+.mo-syl {
+  position: relative;
+  display: inline-block;
+  padding: 0 2px 4px;
+  color: var(--c-ink-3);
+  font-weight: 700;
+  transition: color var(--mo-t-syl) var(--mo-ease-sound), transform var(--mo-t-syl) var(--mo-ease-sound);
+}
+.mo-syl::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--c-brand);
+  transform-origin: left center;
+  transform: scaleX(var(--bar, 0));
+  opacity: 0.85;
+  transition: transform 80ms linear;
+}
+.mo-syl.is-spoken {
+  color: var(--c-ink);
+}
+.mo-syl.is-now {
+  color: var(--c-brand-ink);
+  transform: translateY(-1px);
+}
+.mo-syl-sp {
+  display: inline-block;
+  width: 0.35em;
+}
+
+/* P4 기존 음절 칩도 같은 채움 언어로 정렬 */
+.p4-syll-char {
+  position: relative;
+  transition: color var(--mo-t-syl) var(--mo-ease-sound), background-color var(--mo-t-syl) var(--mo-ease-sound), transform var(--mo-t-syl) var(--mo-ease-sound);
+}
+.p4-syll-char::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 4px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--c-brand);
+  transform-origin: left center;
+  transform: scaleX(var(--bar, 0));
+  opacity: 0.85;
+}
+.p4-syll-char.is-done::after {
+  transform: scaleX(1);
+  opacity: 0.45;
+}
+.p4-syll-char.is-now {
+  transform: translateY(-2px);
+}
+
+/* =====================================================================
+   5. 로딩 스켈레톤 & 빈 상태 2D 도카 1회 움직임
+   ===================================================================== */
+.mo-skel {
+  position: relative;
+  overflow: hidden;
+  background: var(--c-subtle);
+  border-radius: var(--r-control);
+}
+.mo-skel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.58) 50%, transparent 100%);
+  transform: translateX(-100%);
+  animation: mo-shimmer var(--mo-t-skel) var(--mo-ease-load) infinite;
+}
+@keyframes mo-shimmer {
+  to { transform: translateX(100%); }
+}
+.mo-skel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  background: var(--c-surface);
+  border-radius: var(--r-card);
+}
+.mo-skel-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 0;
+}
+.mo-skel-row + .mo-skel-row {
+  border-top: 1px solid var(--c-line-soft);
+}
+.mo-skel-line {
+  height: 16px;
+  border-radius: 8px;
+}
+.mo-skel-pill {
+  height: 28px;
+  width: 68px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.mo-skel-3d {
+  width: 112px;
+  height: 112px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+/* 빈 상태 2D 도카/일러스트: 진입 시 눈 한 번 깜빡 + 물결 1회 후 완전 정지 */
+.empty .doka .doka__eye,
+.e1-art .doka .doka__eye {
+  animation: mo-empty-blink var(--mo-t-empty) var(--mo-ease-load) 260ms 1 both;
+}
+@keyframes mo-empty-blink {
+  0%, 100% { transform: scaleY(1); }
+  45% { transform: scaleY(0.1); }
+}
+.empty .empty__stage,
+.empty .dc3-illust,
+.e1-art {
+  position: relative;
+}
+.empty .empty__stage::after,
+.e1-art::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 68px;
+  height: 68px;
+  margin: -34px 0 0 -34px;
+  border-radius: 999px;
+  border: 2px solid var(--c-brand);
+  opacity: 0;
+  pointer-events: none;
+  animation: mo-empty-ripple var(--mo-t-empty) var(--mo-ease-route) 120ms 1 forwards;
+}
+@keyframes mo-empty-ripple {
+  0% { opacity: 0.24; transform: scale(0.8); }
+  100% { opacity: 0; transform: scale(1.65); }
+}
+
+/* =====================================================================
+   6. 예쁜 요소 (구조 우선 · 낮은 대비 · 내용 뒤에만 · 위계 침범 금지)
+   ===================================================================== */
+/* 6-1. 탭 첫 화면 머리 영역의 아주 옅은 유형 색 그라데이션 면 & 부드러운 호 겹침 */
+.v4-wash,
+.v4-t4-hero,
+.h1-detail-head,
+.gm1-hero-box {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.v4-wash > *,
+.v4-t4-hero > *,
+.h1-detail-head > *,
+.gm1-hero-box > * {
+  position: relative;
+  z-index: 1;
+}
+.v4-wash::before,
+.v4-t4-hero::before,
+.h1-detail-head::before,
+.gm1-hero-box::before {
+  content: "";
+  position: absolute;
+  right: -44px;
+  top: -54px;
+  width: 210px;
+  height: 210px;
+  border-radius: 999px;
+  background: radial-gradient(circle, var(--mo-wash-accent, rgba(21, 93, 252, 0.09)) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+.v4-wash::after,
+.v4-t4-hero::after,
+.gm1-hero-box::after {
+  content: "";
+  position: absolute;
+  right: 42px;
+  bottom: -68px;
+  width: 148px;
+  height: 148px;
+  border-radius: 999px;
+  border: 1px solid var(--mo-wash-ring, rgba(21, 93, 252, 0.08));
+  pointer-events: none;
+  z-index: 0;
+}
+[data-type="listen"] {
+  --mo-wash-accent: rgba(21, 93, 252, 0.09);
+  --mo-wash-ring: rgba(21, 93, 252, 0.09);
+}
+[data-type="lips"] {
+  --mo-wash-accent: rgba(201, 59, 11, 0.09);
+  --mo-wash-ring: rgba(201, 59, 11, 0.09);
+}
+[data-type="speak"] {
+  --mo-wash-accent: rgba(59, 122, 11, 0.09);
+  --mo-wash-ring: rgba(59, 122, 11, 0.09);
+}
+[data-type="talk"] {
+  --mo-wash-accent: rgba(15, 118, 110, 0.09);
+  --mo-wash-ring: rgba(15, 118, 110, 0.09);
+}
+[data-type="story"] {
+  --mo-wash-accent: rgba(180, 83, 9, 0.08);
+  --mo-wash-ring: rgba(180, 83, 9, 0.08);
+}
+
+/* 탭 화면 상단 아일랜드 머리글 뒤 은은한 빛결 (대비 영향 0) */
+.app[data-layout="tab"] .app-header {
+  background-image: linear-gradient(180deg, rgba(21, 93, 252, 0.03) 0%, transparent 100%);
+}
+.app[data-screen="G0"] .app-header {
+  background-image: linear-gradient(180deg, rgba(201, 59, 11, 0.035) 0%, transparent 100%);
+}
+.app[data-screen="T3"] .app-header {
+  background-image: linear-gradient(180deg, rgba(15, 118, 110, 0.035) 0%, transparent 100%);
+}
+.app[data-screen="T4"] .app-header {
+  background-image: linear-gradient(180deg, rgba(59, 122, 11, 0.03) 0%, transparent 100%);
+}
+
+/* 6-2. 리더보드(RK4) 시상대 & 내 순위 올라감 애니메이션 (0.38초 이내 완료) */
+.gm1-podium-step {
+  transform-origin: center bottom;
+  animation: mo-podium-rise var(--mo-t-feedback) var(--mo-ease-route) both;
+}
+.gm1-podium-step.is-3 { animation-delay: 0ms; }
+.gm1-podium-step.is-2 { animation-delay: 45ms; }
+.gm1-podium-step.is-1 { animation-delay: 85ms; }
+@keyframes mo-podium-rise {
+  from { opacity: 0.4; transform: scaleY(0.45); }
+  to { opacity: 1; transform: scaleY(1); }
+}
+
+.gm1-lb-row.is-me {
+  animation: mo-rank-lift var(--mo-t-feedback) var(--mo-ease-route) 60ms both;
+}
+@keyframes mo-rank-lift {
+  from { opacity: 0.65; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 6-3. 스토리 시즌 표지 2D 장면 그림 살짝 시차 (데스크톱 전용 · 최대 ±4px) */
+@media (hover: hover) and (min-width: 1024px) {
+  .st-hero__art svg,
+  .st-season-tile__art svg {
+    transform: translate3d(var(--mo-px, 0px), var(--mo-py, 0px), 0);
+    transition: transform var(--mo-t-swap) var(--mo-ease-route);
+  }
+}
+
+/* =====================================================================
+   7. 움직임 줄이기 (prefers-reduced-motion + 앱 설정 data-reduce-motion="true")
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-group(mo-hero-card) {
+    animation-duration: 0.01ms !important;
+  }
+  .mo-skel::after,
+  .mo-eq > i,
+  .mo-replay-nudge,
+  .mo-replay-nudge::after,
+  .gm1-podium-step,
+  .gm1-lb-row.is-me,
+  .empty .doka .doka__eye,
+  .empty .empty__stage::after,
+  .e1-art .doka .doka__eye,
+  .e1-art::after,
+  .mo-just-selected,
+  .mo-just-selected::before,
+  .mo-badge-pop,
+  .mo-roll__in {
+    animation: none !important;
+    transition: none !important;
+  }
+  .is-playing > .mo-eq > i,
+  .mo-playing > .mo-eq > i,
+  .mo-eq.is-active > i {
+    transform: scaleY(0.75);
+  }
+  .st-hero__art svg,
+  .st-season-tile__art svg {
+    transform: none !important;
+  }
+}
+
+html[data-reduce-motion="true"]::view-transition-old(root),
+html[data-reduce-motion="true"]::view-transition-new(root),
+html[data-reduce-motion="true"]::view-transition-group(mo-hero-card) {
+  animation-duration: 0.01ms !important;
+}
+html[data-reduce-motion="true"] .mo-skel::after,
+html[data-reduce-motion="true"] .mo-eq > i,
+html[data-reduce-motion="true"] .mo-replay-nudge,
+html[data-reduce-motion="true"] .mo-replay-nudge::after,
+html[data-reduce-motion="true"] .gm1-podium-step,
+html[data-reduce-motion="true"] .gm1-lb-row.is-me,
+html[data-reduce-motion="true"] .empty .doka .doka__eye,
+html[data-reduce-motion="true"] .empty .empty__stage::after,
+html[data-reduce-motion="true"] .e1-art .doka .doka__eye,
+html[data-reduce-motion="true"] .e1-art::after,
+html[data-reduce-motion="true"] .mo-just-selected,
+html[data-reduce-motion="true"] .mo-just-selected::before,
+html[data-reduce-motion="true"] .mo-badge-pop,
+html[data-reduce-motion="true"] .mo-roll__in {
+  animation: none !important;
+  transition: none !important;
+}
+html[data-reduce-motion="true"] .is-playing > .mo-eq > i,
+html[data-reduce-motion="true"] .mo-playing > .mo-eq > i,
+html[data-reduce-motion="true"] .mo-eq.is-active > i {
+  transform: scaleY(0.75);
+}
+html[data-reduce-motion="true"] .st-hero__art svg,
+html[data-reduce-motion="true"] .st-season-tile__art svg {
+  transform: none !important;
+}

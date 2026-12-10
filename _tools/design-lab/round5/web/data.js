@@ -383,9 +383,9 @@ export const STORY_TURNS = [
 ];
 
 export const PLAY_GAMES = [
-  { id: 'quiz', title: '60초 입모양 퀴즈', tag: '입모양 · 60초', best: '최고 14문제', illust: 'intro-feat-lipread', type: 'lips', href: '#/play/quiz' },
+  { id: 'quiz', title: '60초 입모양 퀴즈', tag: '입모양 연습 · 60초', best: '최고 14문제', illust: 'intro-feat-lipread', type: 'lips', href: '#/play/quiz' },
   { id: 'ball', title: '목소리 공 띄우기', tag: '높낮이 조절', best: '최고 180m', illust: 'intro-feat-speak', type: 'speak', href: '#/play/ball' },
-  { id: 'situation', title: '상황 챌린지', tag: '8개 상황 · 소음', best: '8개 장소 · 최고 12손님', illust: 'place-restaurant', type: 'talk', href: '#/play/cafe' },
+  { id: 'situation', title: '소음 속 손님 응대', tag: '가게 8곳 · 소음', best: '가게 8곳 · 최고 12손님', illust: 'place-restaurant', type: 'talk', href: '#/play/cafe' },
 ];
 
 export const PLAY_EXTRA_GAMES = [

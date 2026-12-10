@@ -363,3 +363,18 @@ export function loadSituationIntoState(item) {
   p9State.customTurns = null;
   p9State.captionStart = '';
 }
+
+/** 적은 글에서 장소·상대 역할을 알아서 고름 (P6 입력창·P9-1 공용) */
+const PLACE_WORDS = [
+  ['hospital', '의사', /병원|치과|진료|약|의원|검진|수술|스케일링|간호/],
+  ['bank', '직원', /은행|대출|통장|계좌|카드|적금|송금/],
+  ['school', '선생님', /학교|학부모|선생님|담임|수업|학원/],
+  ['work', '면접관', /면접|입사/],
+  ['work', '직원', /회사|직장|회의|상사|팀장|출근|보고/],
+  ['phone', '상담원', /전화|콜센터|상담원|고객센터|예약/],
+  ['store', '직원', /가게|카페|식당|주문|편의점|마트|미용실|택배/],
+];
+export function guessPlaceRole(text) {
+  for (const [place, role, re] of PLACE_WORDS) if (re.test(text)) return { place, role };
+  return { place: 'store', role: '직원' };
+}

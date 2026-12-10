@@ -1,4 +1,4 @@
-// RK4 · 놀이별 랭킹 리더보드 — 5종 놀이 칩(독화·입모양 퀴즈·스무고개·수수께끼·속담·길 찾기) + 30명 리그 · 내 리그/지난주/명예의 전당
+// RK4 · 놀이별 랭킹 리더보드 — 4종 놀이 칩(독화 랭킹전·스무고개·수수께끼·속담·길 찾기) + 30명 리그 · 내 리그/지난주/명예의 전당
 import { appHeader, button, icon, openModal, toast, esc } from '../components.js';
 import { RANK_SEASON } from '../data.js';
 import { haptic, staggerIn } from '../motion.js';
@@ -51,10 +51,10 @@ function renderLeagueList(cfg, players) {
   const rows = [];
   players.forEach((p, idx) => {
     if (idx === 0) {
-      rows.push(`<div class="gm1-lb-zone-label is-up"><span>승급 구역</span><span>위 5명</span></div>`);
+      rows.push(`<div class="gm1-lb-zone-label is-up"><span>올라가는 자리</span><span>위 5명</span></div>`);
     }
     if (idx === players.length - 5) {
-      rows.push(`<div class="gm1-lb-zone-label is-keep"><span>유지 구역</span><span>강등 없이 그대로 도전</span></div>`);
+      rows.push(`<div class="gm1-lb-zone-label is-keep"><span>그대로 자리</span><span>내려가지 않고 다시 도전</span></div>`);
     }
     const zoneCls = p.isMe ? ' is-me' : (p.zone === 'up' ? ' is-up' : p.zone === 'keep' ? ' is-keep' : '');
     rows.push(`<div class="gm1-lb-row${zoneCls}" data-rank="${p.rank}">
@@ -214,7 +214,7 @@ export function render(ctx) {
   return `<div class="page gm1-lb-page">
     ${appHeader({ title: '놀이 랭킹 리더보드', back: '#/play', settings: false })}
 
-    <div class="gm1-lb-games" role="group" aria-label="랭킹 놀이 5종 선택" data-stagger>
+    <div class="gm1-lb-games" role="group" aria-label="랭킹 놀이 4종 선택" data-stagger>
       ${gameChips}
     </div>
 

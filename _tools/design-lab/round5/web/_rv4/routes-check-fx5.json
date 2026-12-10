@@ -1,0 +1,19 @@
+{
+  "flow": {},
+  "sweep": {
+    "screens": 61,
+    "viewports": 122,
+    "consoleErrors": [
+      "390 /help/inquiries/x: Failed to load resource: the server responded with a status of 422 ()",
+      "1512 /help/inquiries/x: Failed to load resource: the server responded with a status of 422 ()"
+    ],
+    "pageErrors": [],
+    "http": [
+      "390 /help/inquiries/x: 422 https://main-desk.tailab68ec.ts.net/api/v1/support/tickets/x",
+      "1512 /help/inquiries/x: 422 https://main-desk.tailab68ec.ts.net/api/v1/support/tickets/x"
+    ],
+    "overflow": [],
+    "dead": [],
+    "orphans": []
+  }
+}

@@ -1,4 +1,4 @@
-// G3 · 상황 챌린지 — 8개 상황 · 정화된 자연 문항 · 답 전 자막 스포일러 차단(자막/입모양 1탭 선택) · 단계별 소음·속도 상승
+// G3 · 소음 속 손님 응대(옛 '상황 챌린지', 12-10 FX5 이름·목적 분리: 연습이 아닌 게임) — 가게 8곳 · 정화된 자연 문항 · 답 전 자막 스포일러 차단(자막/입모양 1탭 선택) · 단계별 소음·속도 상승
 import { button, progress, icon, enhance, esc } from '../components.js';
 import { bubbles, waterWave, haptic, staggerIn, reducedMotion } from '../motion.js';
 import { mountHead3D } from './practice-3d.js';
@@ -59,16 +59,16 @@ function renderStart(selectedSit) {
   }).join('');
 
   return `<div class="gm1-page" data-phase="start">
-    <section class="gm1-card" data-stagger aria-label="8개 상황 고르기">
+    <section class="gm1-card" data-stagger aria-label="가게 고르기">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
         <div>
-          <h1 class="gm1-title">상황 챌린지 · 8개 장소</h1>
+          <h1 class="gm1-title">소음 속 손님 응대 · 가게 8곳</h1>
           <p class="gm1-lead" style="margin-top:4px">소음 속 손님 말을 듣고 알맞은 행동을 골라 보세요.</p>
         </div>
         <span class="gm1-meta-line num" data-tone="talk"><strong>전체 최고 ${overallBest}손님</strong></span>
       </div>
 
-      <div class="gm1-sit-grid" role="group" aria-label="8개 상황 선택">${tiles}</div>
+      <div class="gm1-sit-grid" role="group" aria-label="가게 선택">${tiles}</div>
 
       <div class="gm1-actions is-row">
         ${button({ label: `${selectedSit.shortName} 손님 맞이 시작`, variant: 'primary', icon: 'play-fill', id: 'gs-start', block: true })}
@@ -247,7 +247,7 @@ export function mount(root, ctx) {
 
     paintSlot(renderGameResult({
       type: sit.type,
-      tag: `${sit.shortName} 상황 챌린지`,
+      tag: `${sit.shortName} 소음 속 손님 응대`,
       title: served >= 5 ? `${served}손님까지 차분히 맞이했어요!` : served > 0 ? '손님 응대를 마쳤어요!' : '손님 맞이를 체험했어요',
       scoreNum: served,
       scoreUnit: '손님',

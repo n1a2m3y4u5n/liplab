@@ -432,7 +432,7 @@ export function renderRankNeighborsBlock(gameId) {
   }
   if (summary.inKeepZone) {
     return {
-      zoneText: '유지 구역',
+      zoneText: '그대로 자리',
       html: `<div class="gm1-optin-banner" style="flex-direction:column;align-items:flex-start;gap:6px">
         <strong style="font-size:16px;color:var(--c-ink)">강등 없이 이번 주 계속 도전할 수 있어요</strong>
         <span style="font-size:15px;color:var(--c-ink-2)">한 판 더 풀면 이번 주 최고 기록이 바로 올라가요.</span>
@@ -440,7 +440,7 @@ export function renderRankNeighborsBlock(gameId) {
     };
   }
 
-  const zoneText = summary.rank <= 5 ? `승급 구역 · ${summary.rank}위` : `${summary.rank}위 / 30명`;
+  const zoneText = summary.rank <= 5 ? `올라가는 자리 · ${summary.rank}위` : `${summary.rank}위 / 30명`;
   const rows = summary.neighbors.map((p) => `
     <div class="gm1-lb-row${p.isMe ? ' is-me' : p.zone === 'up' ? ' is-up' : ''}">
       <span class="gm1-lb-row__rank num">${p.rank}</span>

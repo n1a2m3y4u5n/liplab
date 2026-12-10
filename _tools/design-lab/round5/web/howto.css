@@ -819,8 +819,8 @@ button.h1-row.is-link:focus-visible {
   transform: scale(0.97);
 }
 .hwc-btn:focus-visible {
-  outline: 3px solid var(--c-focus, #155DFC);
-  outline-offset: 2px;
+  outline: 3px solid var(--hwc-accent, #155DFC);
+  outline-offset: 3px;
 }
 .hwc-btn--prev {
   background: var(--c-surface, #FFFFFF);

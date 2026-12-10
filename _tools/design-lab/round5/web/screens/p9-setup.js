@@ -1,4 +1,5 @@
-// P9-1 · 내 상황 입력 (빈 큰 입력칸 + '저장 안 함' 표지 + 대화 길이 + 내 상황 목록)
+// P9-1 · 내 상황 만들기 = 설정 + 대화 미리보기 한 화면(12-10 FX5: PC 2단 왼쪽 설정·오른쪽 미리보기 / 휴대폰은 미리보기 접기)
+// (옛 P9-3 미리보기 합침) 입력 (빈 큰 입력칸 + '저장 안 함' 표지 + 대화 길이 + 내 상황 목록)
 // 사장님 12-10: '내 상황 만들기로 들어왔으면 기본 선택지들은 없어야' — 예시 칩·장소·상대 고르기를 없애고, 장소·상대는 적은 글에서 알아서 정한다.
 import {
   appHeader, card, button, iconButton, heroStage, icon, toast, enhance, esc,
@@ -7,23 +8,10 @@ import { haptic, staggerIn } from '../motion.js';
 import { illust } from './dc2-illust.js';
 import { ensurePracticeCSS } from './practice-extra.js';
 import {
-  ensureP9CSS, P9_EXAMPLES, P9_PLACES, P9_ROLES, P9_LENGTHS,
+  ensureP9CSS, P9_EXAMPLES, P9_PLACES, P9_ROLES, P9_LENGTHS, P9_MODES,
   p9State, getPlaceMeta, getSavedSituations, removeSavedSituation, loadSituationIntoState,
+  getActiveTurns, toggleHardWord, guessPlaceRole,
 } from './p9-data.js';
-
-const PLACE_WORDS = [
-  ['hospital', '의사', /병원|치과|진료|약|의원|검진|수술|스케일링|간호/],
-  ['bank', '직원', /은행|대출|통장|계좌|카드|적금|송금/],
-  ['school', '선생님', /학교|학부모|선생님|담임|수업|학원/],
-  ['work', '면접관', /면접|입사/],
-  ['work', '직원', /회사|직장|회의|상사|팀장|출근|보고/],
-  ['phone', '상담원', /전화|콜센터|상담원|고객센터|예약/],
-  ['store', '직원', /가게|카페|식당|주문|편의점|마트|미용실|택배/],
-];
-function guessPlaceRole(text) {
-  for (const [place, role, re] of PLACE_WORDS) if (re.test(text)) return { place, role };
-  return { place: 'store', role: '직원' };
-}
 
 function renderSavedCard(saved) {
   if (!saved.length) {
@@ -108,7 +96,66 @@ function summaryHtml() {
   `;
 }
 
-function renderBody(emptyOverride = false) {
+function renderTextHighlight(text, hardWords = []) {
+  if (!hardWords.length) return esc(text);
+  let html = esc(text);
+  hardWords.forEach((word) => {
+    const escapedWord = esc(word);
+    if (!html.includes(escapedWord)) return;
+    html = html.replace(escapedWord, `<mark class="p9-hard-mark">${escapedWord}</mark>`);
+  });
+  return html;
+}
+
+function renderHardWordChips(hardWords = []) {
+  if (!hardWords.length) return '';
+  return `<div class="p9-hard-chips" aria-label="어려운 낱말 담기">${hardWords.map((word) => {
+    const saved = p9State.bookmarked.has(word);
+    return `<button type="button" class="p9-hard-word${saved ? ' is-saved' : ''}" data-hard-word="${esc(word)}" aria-pressed="${saved}" data-ripple>
+      ${icon(saved ? 'check' : 'plus', { size: 'xs' })}<span>${esc(word)}</span>
+    </button>`;
+  }).join('')}</div>`;
+}
+
+function renderMadeCard() {
+  const turns = getActiveTurns();
+  const bubblesHtml = turns.map((t, idx) => {
+    const isOther = t.speaker === 'other';
+    const who = isOther ? `${p9State.role || t.speakerName} · ${t.stage}` : `나 · ${idx + 1}/${turns.length}`;
+    return `
+      <div class="p9-bubble ${isOther ? 'is-other' : 'is-me'}">
+        <div class="p9-bubble__top">
+          <span class="p9-bubble__who">${esc(who)}</span>
+          <button type="button" class="p9-swap-btn" data-swap-turn="${esc(t.id)}" aria-label="${idx + 1}번째 말 바꾸기" data-ripple>
+            ${icon('replay', { size: 'xs' })}
+            <span>바꾸기</span>
+          </button>
+        </div>
+        <p class="p9-bubble__text">${renderTextHighlight(t.text, t.hardWords)}</p>
+        ${renderHardWordChips(t.hardWords)}
+      </div>`;
+  }).join('');
+  const modeTiles = P9_MODES.map((m) => `
+    <button type="button" class="p9-mode-tile" data-type="${esc(m.type)}" data-mode="${esc(m.id)}" aria-pressed="${p9State.mode === m.id}" data-ripple>
+      <span class="p9-mode-tile__ico" aria-hidden="true">${icon(m.icon, { size: 'md', fill: p9State.mode === m.id })}</span>
+      <span class="p9-mode-tile__label">${esc(m.label)}</span>
+    </button>`).join('');
+  const savedCount = p9State.bookmarked.size;
+  return `<details class="card p9m" id="p9-made" open>
+    <summary class="p9m__sum">
+      <span class="p9m__title">대화 미리 보기</span>
+      <span class="p9m__meta"><span class="num">${turns.length}턴</span>${icon('caret-down', { size: 'sm' })}</span>
+    </summary>
+    <div class="p9-bubbles" aria-label="미리 보기 대화">${bubblesHtml}</div>
+    ${savedCount > 0 ? `<a class="btn btn-head-link" href="#/records/hard-words"><span>담은 말 <strong class="num">${savedCount}</strong>개</span>${icon('caret-right', { size: 'xs' })}</a>` : ''}
+    <div class="p9m__modes">
+      <span class="p9d-label">연습 방식</span>
+      <div class="p9-mode-grid" role="group" aria-label="연습 방식 선택">${modeTiles}</div>
+    </div>
+  </details>`;
+}
+
+function renderBody(emptyOverride = false, made = false) {
   const saved = emptyOverride ? [] : getSavedSituations();
   const levelTiles = LEVELS.map((l) => `
     <button type="button" class="p9-pick-tile" data-level="${esc(l.id)}" aria-pressed="${p9State.level === l.id}" data-ripple><span>${esc(l.label)}</span></button>
@@ -166,11 +213,18 @@ function renderBody(emptyOverride = false) {
       <div class="p9-setup-col">
         <div data-stagger>${inputCard}</div>
         <div data-stagger>${detailCard}</div>
-        <div data-stagger>${button({ label: '대화 만들기', variant: 'primary', icon: 'chat', id: 'btn-p9-create' })}</div>
+        <div class="p9-setup-actions" data-stagger>
+          ${made
+            ? `${button({ label: '대화 연습 시작', variant: 'primary', icon: 'play', href: '#/practice/my-situation/play', id: 'btn-p9-start-play', block: true })}
+               ${button({ label: '대화 다시 만들기', variant: 'secondary', icon: 'replay', id: 'btn-p9-create', block: true })}`
+            : button({ label: '대화 만들기', variant: 'primary', icon: 'chat', id: 'btn-p9-create', block: true })}
+        </div>
       </div>
       <div class="p9-setup-col">
-        <div data-stagger>${summaryCard}</div>
-        <div data-stagger>${renderSavedCard(saved)}</div>
+        ${made
+          ? `<div data-stagger>${renderMadeCard()}</div>`
+          : `<div data-stagger>${summaryCard}</div>
+        <div data-stagger>${renderSavedCard(saved)}</div>`}
       </div>
     </div>
   `;
@@ -180,31 +234,71 @@ export function render(ctx) {
   ensurePracticeCSS();
   ensureP9CSS();
   const emptyOverride = ctx?.query?.get('empty') === '1';
-  if (P9_EXAMPLES.some((ex) => ex.text === p9State.prompt.trim())) p9State.prompt = '';
+  const made = ctx?.query?.get('made') === '1';
+  if (!made && P9_EXAMPLES.some((ex) => ex.text === p9State.prompt.trim())) p9State.prompt = '';
   return `<div class="page">
     ${appHeader({
       title: '내 상황 만들기',
       back: '#/practice/situation',
       settings: false,
     })}
-    <div id="p9-setup-slot">${renderBody(emptyOverride)}</div>
+    <div id="p9-setup-slot">${renderBody(emptyOverride, made)}</div>
   </div>`;
 }
 
 export function mount(root, ctx) {
   const emptyOverride = ctx?.query?.get('empty') === '1';
-  if (P9_EXAMPLES.some((ex) => ex.text === p9State.prompt.trim())) p9State.prompt = '';
+  const made = ctx?.query?.get('made') === '1';
+  if (!made && P9_EXAMPLES.some((ex) => ex.text === p9State.prompt.trim())) p9State.prompt = '';
+  const wide = window.matchMedia('(min-width: 1024px)');
+  let madeOpen = wide.matches;
   let cleanSlot = null;
   const slot = root.querySelector('#p9-setup-slot');
 
   function rerender() {
     if (cleanSlot) { cleanSlot(); cleanSlot = null; }
-    slot.innerHTML = renderBody(emptyOverride);
+    slot.innerHTML = renderBody(emptyOverride, made);
     cleanSlot = enhance(slot);
     bind();
   }
 
   function bind() {
+    const det = root.querySelector('#p9-made');
+    if (det) {
+      det.open = wide.matches || madeOpen;
+      det.querySelector('.p9m__sum')?.addEventListener('click', (e) => {
+        if (wide.matches) { e.preventDefault(); return; }   // PC는 늘 펼침
+        madeOpen = !det.open;
+      });
+    }
+    root.querySelectorAll('[data-swap-turn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.swapTurn;
+        p9State.swapped[id] = !p9State.swapped[id];
+        haptic('select');
+        toast('비슷한 표현으로 바꿨어요', { icon: 'replay', duration: 1800 });
+        rerender();
+      });
+    });
+    root.querySelectorAll('[data-hard-word]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const word = btn.dataset.hardWord;
+        const added = toggleHardWord(word, p9State.prompt || '내 상황 대화');
+        haptic('select');
+        toast(
+          added ? `‘${word}’을 어려웠던 말 모음에 담았어요` : `‘${word}’을 모음에서 뺐어요`,
+          { icon: added ? 'check-circle' : 'info', duration: 1900 },
+        );
+        rerender();
+      });
+    });
+    root.querySelectorAll('[data-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        p9State.mode = btn.dataset.mode;
+        haptic('select');
+        rerender();
+      });
+    });
     const textarea = root.querySelector('#p9-prompt-input');
     const refreshSummary = () => { const el = root.querySelector('#p9-summary'); if (el) el.innerHTML = summaryHtml(); };
     textarea?.addEventListener('input', () => {
@@ -254,7 +348,7 @@ export function mount(root, ctx) {
         if (!found) return;
         loadSituationIntoState(found);
         haptic('select');
-        ctx.go('#/practice/my-situation/preview');
+        ctx.go('#/practice/my-situation?made=1');
       });
     });
 

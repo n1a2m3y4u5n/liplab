@@ -116,7 +116,7 @@ export function render() {
       </div>
     </div>
     <div class="p9-load-foot">
-      ${button({ label: '대화 미리 보기', variant: 'secondary', href: '#/practice/my-situation/preview', id: 'btn-p9-load-skip' })}
+      ${button({ label: '바로 보기', variant: 'secondary', href: '#/practice/my-situation?made=1', id: 'btn-p9-load-skip' })}
     </div>
   </div>`;
 }
@@ -226,7 +226,7 @@ export function mount(root, ctx) {
   if (reduced) {
     draw(0);
     let timer = 0;
-    if (auto) timer = window.setTimeout(() => { if (!disposed) ctx.go('#/practice/my-situation/preview'); }, 750);
+    if (auto) timer = window.setTimeout(() => { if (!disposed) ctx.go('#/practice/my-situation?made=1'); }, 750);
     return () => {
       disposed = true;
       clearTimeout(timer);
@@ -242,7 +242,7 @@ export function mount(root, ctx) {
     T += dt;
     draw(T);
     if (auto && T >= fillSec + 0.25) {
-      ctx.go('#/practice/my-situation/preview');
+      ctx.go('#/practice/my-situation?made=1');
       return;
     }
     raf = requestAnimationFrame(frame);

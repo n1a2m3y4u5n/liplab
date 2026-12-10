@@ -221,7 +221,7 @@ export function render(ctx) {
   if (exitEl) {
     exitEl.setAttribute('href', fromSrc === 'p6'
       ? (fromPlace ? `#/practice/situation?place=${encodeURIComponent(fromPlace)}` : '#/practice/situation')
-      : '#/practice/my-situation');
+      : '#/practice/my-situation?made=1');
   }
   const reqTurn = Number(ctx?.query?.get('turn'));
   const startIdx = Number.isInteger(reqTurn) && reqTurn >= 1 && reqTurn <= turns.length ? reqTurn - 1 : 0;
@@ -252,7 +252,7 @@ export function mount(root, ctx) {
   if (exitEl) {
     exitEl.setAttribute('href', fromSrc === 'p6'
       ? (fromPlace ? `#/practice/situation?place=${encodeURIComponent(fromPlace)}` : '#/practice/situation')
-      : '#/practice/my-situation');
+      : '#/practice/my-situation?made=1');
   }
   const reqTurn = Number(ctx?.query?.get('turn'));
   let idx = Number.isInteger(reqTurn) && reqTurn >= 1 && reqTurn <= turns.length ? reqTurn - 1 : 0;

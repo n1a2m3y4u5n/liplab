@@ -1,9 +1,9 @@
-// GM3 공용 5종 놀이 랭킹 엔진 & 리더보드 데이터
+// GM3 공용 4종 놀이 랭킹 엔진 & 리더보드 데이터
 // - 공정성 원칙: 소리 끔 + 같은 주간 세트 + 같은 제한 조건에서만 순위 겨룸
-// - 5종: 독화 랭킹전(lipread), 입모양 퀴즈(quiz), 스무고개(twenty), 수수께끼·속담(riddle), 길 찾기(route)
+// - 4종: 독화 랭킹전(lipread, 입모양 퀴즈는 여기로 합침 12-10), 스무고개(twenty), 수수께끼·속담(riddle), 길 찾기(route)
 // - 안전장치: 선택 참여, 자동/변경 닉네임, 실명·사진·청력·기기·나이 비표시, 강등 없음(승급·유지 구역), 하위 강조 금지, 전역 순위 숨기기
 
-export const RANK_GAME_ORDER = ['lipread', 'quiz', 'twenty', 'riddle', 'route'];
+export const RANK_GAME_ORDER = ['lipread', 'twenty', 'riddle', 'route'];
 
 export const RANK_GAMES = {
   lipread: {
@@ -22,28 +22,6 @@ export const RANK_GAMES = {
     defaultTime: 60,
     formatScore(score) {
       return `${score}문제`;
-    },
-    formatShort(score) {
-      return `${score}문제`;
-    },
-  },
-  quiz: {
-    id: 'quiz',
-    chip: '입모양 퀴즈',
-    title: '입모양 스피드 퀴즈',
-    league: '은 리그',
-    ruleLine: '소리 끔 · 이번 주 같은 30낱말 · 60초',
-    metricLabel: '맞힌 수 · 빠른 시간',
-    higherIsBetter: true,
-    playHref: '#/play/quiz?mode=rank',
-    boardHref: '#/rank/board?game=quiz',
-    type: 'lips',
-    defaultJoined: true,
-    defaultScore: 18,
-    defaultTime: 55.4,
-    formatScore(score, timeSec) {
-      const t = Number(timeSec);
-      return Number.isFinite(t) && t > 0 ? `${score}문제 · ${t.toFixed(1)}초` : `${score}문제`;
     },
     formatShort(score) {
       return `${score}문제`;
@@ -291,19 +269,6 @@ const SEED_BY_GAME = {
     Array(30).fill(60),
     0,
   ),
-  quiz: makeSeedPlayers(
-    [
-      '새벽 이슬 14', '노을 언덕 82', '푸른 나뭇잎 33', '고요한 바다 61', '산들 구름 29',
-      '햇빛 정원 75', '맑은 종소리 18', '포근한 담요 47', '은빛 계곡 90', '잔잔한 연못 06',
-      '단단한 바위 53', '시원한 샘물 24', '따뜻한 모래 68', '봄빛 들꽃 11', '가을 산길 85',
-      '푸른 갈대 39', '맑은 창문 72', '고요한 오후 15', '산뜻한 아침 58', '포근한 별밤 43',
-      '은빛 물방울 91', '잔잔한 나루 27', '따뜻한 찻잔 64', '시원한 숲바람 09', '단단한 디딤돌 50',
-      '맑은 눈송이 36', '푸른 초원 79', '고요한 지붕 22', '산뜻한 골목 65', '포근한 마당 48',
-    ],
-    [29, 28, 27, 26, 25, 24, 23, 22, 22, 21, 20, 20, 19, 19, 18, 17, 17, 16, 16, 15, 15, 14, 13, 13, 12, 12, 11, 10, 10, 9],
-    [47.2, 51.4, 53.8, 55.1, 56.4, 54.0, 57.2, 52.8, 58.6, 56.1, 54.3, 59.0, 53.5, 58.2, 56.9, 54.8, 59.4, 55.7, 58.9, 56.2, 59.8, 57.5, 55.0, 59.2, 56.8, 59.5, 58.1, 57.3, 59.6, 58.9],
-    1,
-  ),
   twenty: makeSeedPlayers(
     [
       '슬기로운 달빛 21', '차분한 여우 56', '맑은 책갈피 13', '고요한 서재 88', '산뜻한 열쇠 34',
@@ -354,13 +319,6 @@ const HOF_BY_GAME = {
     { season: '11월 둘째 주', league: '금 리그 1위', nick: '봄날 산책 44', score: 30, timeSec: 60, acc: 'cap', pal: 1 },
     { season: '11월 첫째 주', league: '금 리그 1위', nick: '푸른 기포 08', score: 29, timeSec: 60, acc: 'leaf', pal: 2 },
     { season: '10월 넷째 주', league: '은 리그 1위', nick: '시원한 바람 63', score: 28, timeSec: 60, acc: 'scarf', pal: 5 },
-  ],
-  quiz: [
-    { season: '12월 첫째 주', league: '별빛 리그 1위', nick: '새벽 이슬 14', score: 30, timeSec: 44.8, acc: 'crown', pal: 1 },
-    { season: '11월 넷째 주', league: '별빛 리그 1위', nick: '노을 언덕 82', score: 30, timeSec: 48.2, acc: 'cap', pal: 2 },
-    { season: '11월 셋째 주', league: '금 리그 1위', nick: '푸른 나뭇잎 33', score: 29, timeSec: 49.5, acc: 'leaf', pal: 3 },
-    { season: '11월 둘째 주', league: '금 리그 1위', nick: '고요한 바다 61', score: 28, timeSec: 51.0, acc: 'glasses', pal: 4 },
-    { season: '11월 첫째 주', league: '은 리그 1위', nick: '산들 구름 29', score: 27, timeSec: 52.3, acc: 'beret', pal: 5 },
   ],
   twenty: [
     { season: '12월 첫째 주', league: '별빛 리그 1위', nick: '슬기로운 달빛 21', score: 6, timeSec: 39.2, acc: 'crown', pal: 2 },

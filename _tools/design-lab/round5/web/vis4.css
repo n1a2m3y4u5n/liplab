@@ -3292,3 +3292,48 @@ a.v4-stepper-row.is-endless:hover {
 .s6-embedded .row__right { min-width: 0; }
 .s6-embedded .row__value, .s6-embedded .au-item-row__val { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .s6-embedded .au-item-row__main { min-width: 0; }
+
+/* ===== 12-10 FX5: 상황 대화 맨 위 입력창 · 내 상황 만들기 설정+미리보기 한 화면 · 놀이 랭킹 4종 ===== */
+.p6-make { display: flex; flex-direction: column; gap: 10px; background: var(--c-surface); border-radius: var(--r-card); padding: 18px 20px; }
+.p6-make__label { font-size: var(--t-md); font-weight: 800; color: var(--c-ink); }
+.p6-make__row { display: flex; gap: 12px; align-items: stretch; }
+.p6-make__input {
+  flex: 1 1 0; width: auto; min-width: 0; min-height: 56px; padding: 0 16px; font: inherit; font-size: 18px; font-weight: 600;
+  color: var(--c-ink); background: var(--c-bg); border: 2px solid var(--c-line); border-radius: 16px;
+}
+.p6-make__input::placeholder { color: var(--c-ink-2); font-weight: 500; }
+.p6-make__input:focus { outline: none; border-color: var(--c-type-talk); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-type-talk) 18%, transparent); }
+.p6-make__go { flex: 0 0 auto; width: auto; min-height: 56px; padding: 0 22px; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; }
+.p6-make__more { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px; font-size: 16px; font-weight: 700; color: var(--c-ink); text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 599px) {
+  .p6-make { padding: 14px 16px; }
+  .p6-make__row { flex-direction: column; }
+  .p6-make__go { justify-content: center; width: 100%; }
+}
+
+.app[data-screen="P9-1"] .p9-setup-grid { align-items: start !important; }
+.p9-setup-actions { display: flex; flex-direction: column; gap: 10px; }
+.p9m { gap: 12px; }
+.p9m__sum { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; cursor: pointer; list-style: none; }
+.p9m__sum::-webkit-details-marker { display: none; }
+.p9m__title { font-size: 20px; font-weight: 800; color: var(--c-ink); }
+.p9m__meta { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; color: var(--c-ink-2); }
+.p9m[open] .p9m__meta svg { transform: rotate(180deg); }
+.p9m > .p9-bubbles, .p9m > .p9m__modes, .p9m > a { margin-top: 12px; }
+.p9m__modes { display: flex; flex-direction: column; gap: 4px; }
+@media (min-width: 1024px) {
+  .p9m__sum { cursor: default; }
+  .p9m__meta svg { display: none; }
+}
+.app[data-screen="P9-1"] .p9-bubble { padding: 12px 14px !important; gap: 6px !important; }
+.app[data-screen="P9-1"] .p9-bubble__text { line-height: 1.5 !important; }
+.app[data-screen="P9-1"] .p9-setup-grid { gap: 20px !important; }
+.app[data-screen="P9-1"] .p9-setup-col { gap: 16px !important; }
+.app[data-screen="P9-1"] .p9-setup-col .card,
+.app[data-screen="P9-1"] .p9-setup-col .v4-surface { padding: 18px 20px !important; gap: 12px !important; }
+.app[data-screen="P9-1"] .p9-setup-col .v4-surface { padding: 0 !important; }
+.p9-setup-col > div, .p9m { width: 100%; min-width: 0; }
+@media (max-width: 599px) { .p9m { padding: 14px 16px; } }
+.app[data-screen="G0"] .gm1-hub-rank-name, .app[data-screen="G0"] .gm1-hub-rank-pos, .app[data-screen="G0"] .gm1-hub-rank-score, .app[data-screen="G0"] .gm1-hub-rank-cta { font-size: 17px; }
+.app[data-screen="RK4"] .gm1-lb-zone-label, .app[data-screen="RK4"] .gm1-lb-game-chip { font-size: 16px; }
+.app[data-screen="G0"] .v4-game-best, .app[data-screen="G0"] .v4-extra-game-tile .v4-kicker { font-size: 16px; }

@@ -10,6 +10,7 @@ import { showLoading } from './loading.js';
 import { applyPrefs } from './screens/dc1-extra.js';
 import { stop as stopTts } from './tts-play.js';
 import authClient from './auth-client.js';
+import { installMotion2, runRouteTransition, enhanceMotion2 } from './motion2.js';
 
 const TABS = [
   { id: 'today', label: '오늘', icon: 'home', href: '#/today' },
@@ -96,7 +97,21 @@ function parseHash() {
     path = '/play/situation';
     try { history.replaceState(null, '', `#/play/situation${q ? `?${q}` : ''}`); } catch { /* ignore */ }
   }
-  return { path, query: new URLSearchParams(q), isRoot: false };
+  // 12-10 FX5: 합친 화면으로 옛 주소 돌리기 (죽은 링크 0)
+  const qs = new URLSearchParams(q);
+  if (path === '/play/quiz' && qs.get('mode') === 'rank') {
+    path = '/rank';
+    qs.delete('mode');
+    try { history.replaceState(null, '', '#/rank'); } catch { /* ignore */ }
+  } else if (path === '/rank/board' && qs.get('game') === 'quiz') {
+    qs.set('game', 'lipread');
+    try { history.replaceState(null, '', '#/rank/board?game=lipread'); } catch { /* ignore */ }
+  } else if (path === '/practice/my-situation/preview') {
+    path = '/practice/my-situation';
+    qs.set('made', '1');
+    try { history.replaceState(null, '', '#/practice/my-situation?made=1'); } catch { /* ignore */ }
+  }
+  return { path, query: qs, isRoot: false };
 }
 
 let cleanupScreen = null;
@@ -158,6 +173,8 @@ async function mountErrorScreen(seq, kind, { from = '', retry = lastValidHash } 
   }
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
+
+let prevMotionRoute = null;
 
 async function renderRoute() {
   const seq = ++renderSeq;
@@ -226,17 +243,22 @@ async function renderRoute() {
 
   try {
     const view = document.getElementById('view');
-    view.classList.remove('is-entering');
-    view.innerHTML = mod.render(ctx);
-    void view.offsetWidth;
-    view.classList.add('is-entering');
+    const prev = prevMotionRoute;
+    prevMotionRoute = route;
+    runRouteTransition(view, prev, route, () => {
+      view.classList.remove('is-entering');
+      view.innerHTML = mod.render(ctx);
+      void view.offsetWidth;
+      view.classList.add('is-entering');
 
-    cleanupEnhance = enhance(view);
-    if (typeof mod.mount === 'function') {
-      const ret = mod.mount(view, ctx);
-      if (typeof ret === 'function') cleanupScreen = ret;
-    }
-    window.scrollTo({ top: 0, behavior: 'instant' });
+      cleanupEnhance = enhance(view);
+      if (typeof mod.mount === 'function') {
+        const ret = mod.mount(view, ctx);
+        if (typeof ret === 'function') cleanupScreen = ret;
+      }
+      try { enhanceMotion2(view); } catch { /* ignore */ }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
   } catch {
     if (route.path !== '/error') {
       await mountErrorScreen(seq, 'load', { retry: location.hash || '#/today' });
@@ -249,6 +271,7 @@ async function boot() {
   applyPrefs();
   buildShell();
   installPressFeedback();
+  installMotion2();
   mountThemeSwitcher({
     routes: ROUTES,
     onReplayLoading: () => showLoading(),

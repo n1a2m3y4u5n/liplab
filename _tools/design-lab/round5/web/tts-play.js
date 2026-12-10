@@ -282,7 +282,17 @@ export function preload(list = []) {
 
 export function say(text, opts = {}) {
   const clean = cleanText(text);
-  const { rate = 1, force = false, onDuration, onStart, onEnd } = opts || {};
+  const { rate = 1, force = false, onDuration } = opts || {};
+  const _onStart = opts?.onStart;
+  const _onEnd = opts?.onEnd;
+  const onStart = (dur, a) => {
+    try { window.dispatchEvent(new CustomEvent('liplab:tts-start', { detail: { duration: dur || 0, rate } })); } catch { /* ignore */ }
+    return _onStart?.(dur, a);
+  };
+  const onEnd = (r) => {
+    try { window.dispatchEvent(new CustomEvent('liplab:tts-end')); } catch { /* ignore */ }
+    return _onEnd?.(r);
+  };
   stop();
   if (!clean) {
     return Promise.resolve({ duration: 0, played: false, source: 'silent', key: '' });

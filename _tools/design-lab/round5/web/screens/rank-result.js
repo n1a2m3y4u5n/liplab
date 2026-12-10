@@ -24,9 +24,9 @@ export function render() {
   const rankSummary = !joined || hideOthers || meIdx < 0
     ? '비공개'
     : inKeepZone
-      ? '유지 구역'
+      ? '그대로 자리'
       : meIdx < 5
-        ? `승급 구역 · ${meIdx + 1}위`
+        ? `올라가는 자리 · ${meIdx + 1}위`
         : `${meIdx + 1}위 / 30명`;
 
   const neighborHtml = hideOthers

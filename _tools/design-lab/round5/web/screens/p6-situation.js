@@ -1,5 +1,5 @@
 // P6 · 상황 대화 연습 (한 화면 한 할 일)
-// ① 첫 화면: 장소 고르기 타일 격자만 (맨 앞 타일이 '내 상황 만들기' — 같은 크기 타일)
+// ① 첫 화면: 맨 위 한 줄 입력창('내 상황 만들기' 바로 시작, 12-10 FX5) + 장소 고르기 타일 격자
 // ② 장소 화면: 큰 그림 + 큰 단추 하나 '대화 시작' + 접힌 '나올 말 미리 보기'
 // ③ 모드 탭과 속도 줄 없음
 import {
@@ -8,7 +8,8 @@ import {
 } from '../components.js';
 import { haptic, staggerIn } from '../motion.js';
 import { ensurePracticeCSS, SITUATION_SCENES } from './practice-extra.js';
-import { ensureP9CSS, loadPlaceDialogue } from './p9-data.js';
+import { ensureP9CSS, loadPlaceDialogue, p9State, guessPlaceRole } from './p9-data.js';
+import { toast } from '../components.js';
 import { say, stop as stopTts, preload } from '../tts-play.js';
 
 const EXTRA_SCENES = [
@@ -96,13 +97,14 @@ function highlightPhrase(text, key) {
 
 function renderPicker() {
   const customHero = `
-    <a class="v4-p6-hero" href="#/practice/my-situation" data-stagger data-ripple>
-      <div>
-        <span class="v4-kicker">내 상황 맞춤 대화 · 베타 무료</span>
-        <h2 class="v4-h1" style="margin-top:10px">겪을 상황을 적으면 대화를 바로 만들어요</h2>
+    <form class="p6-make" id="p6-make" data-stagger autocomplete="off">
+      <label class="p6-make__label" for="p6-make-input">겪을 상황을 적어 보세요</label>
+      <div class="p6-make__row">
+        <input id="p6-make-input" class="p6-make__input" type="text" maxlength="60" inputmode="text" enterkeyhint="go" placeholder="예: 다음 주 치과 스케일링" value="${esc(p9State.prompt === '다음 주 치과 스케일링' ? '' : p9State.prompt)}" />
+        <button type="submit" class="btn btn-primary p6-make__go" id="btn-p6-make" data-ripple>${icon('chat', { size: 'sm' })}<span>내 상황 만들기</span></button>
       </div>
-      <div class="v4-p6-hero__art">${visIllust('intro-personal', { decorative: true })}</div>
-    </a>
+      <a class="p6-make__more" href="#/practice/my-situation" data-ripple><span>역할·난이도까지 정하기</span>${icon('caret-right', { size: 'xs' })}</a>
+    </form>
   `;
 
   const placeTiles = ALL_SCENES.map((sc) => `
@@ -178,6 +180,25 @@ export function render(ctx) {
 export function mount(root, ctx) {
   const req = ctx.query.get('place');
   const scene = req ? findScene(req) : null;
+
+  const makeForm = root.querySelector('#p6-make');
+  makeForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = root.querySelector('#p6-make-input');
+    const val = (input?.value || '').trim();
+    if (!val) {
+      toast('겪을 상황을 한 줄로 먼저 적어 주세요', { icon: 'info' });
+      input?.focus();
+      return;
+    }
+    p9State.prompt = val;
+    Object.assign(p9State, guessPlaceRole(val));
+    if (p9State.otherRole.trim()) p9State.role = p9State.otherRole.trim();
+    p9State.customTurns = null;
+    p9State.captionStart = '';
+    haptic('select');
+    ctx.go('#/practice/my-situation/loading?auto=1');
+  });
 
   if (scene) {
     preload((scene.phrases || []).map((p) => p.text));

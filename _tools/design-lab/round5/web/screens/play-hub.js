@@ -1,4 +1,4 @@
-// G0 · 놀이 허브 — 대표 놀이 3종 + 가볍게 즐기는 놀이 4종 + 이번 주 랭킹(공정 5종)
+// G0 · 놀이 허브 — 대표 놀이 3종 + 가볍게 즐기는 놀이 4종 + 이번 주 랭킹(공정 4종)
 import { appHeader, visIllust, icon, esc } from '../components.js';
 import { PLAY_GAMES, PLAY_EXTRA_GAMES, RANK_SEASON } from '../data.js';
 import { staggerIn } from '../motion.js';
@@ -11,7 +11,7 @@ export function render() {
   const liveBest = (g) => {
     if (g.id === 'quiz') return `연습 최고 ${localStorage.getItem('liplab.best.quiz') || '14'}문제`;
     if (g.id === 'ball') return `연습 최고 ${localStorage.getItem('liplab.best.ball') || '120'}m`;
-    if (g.id === 'situation') return `8개 장소 · 최고 ${localStorage.getItem('liplab.best.situation') || '12'}손님`;
+    if (g.id === 'situation') return `가게 8곳 · 최고 ${localStorage.getItem('liplab.best.situation') || '12'}손님`;
     return g.best;
   };
 
@@ -55,7 +55,7 @@ export function render() {
       ? `<span class="gm1-hub-rank-cta">참여하기</span>`
       : s.hideOthers
         ? `<span class="gm1-hub-rank-score num">${esc(s.scoreText)}</span>`
-        : `<span class="gm1-hub-rank-pos num">${s.rank <= 5 ? `승급 · ${s.rank}위` : `${s.rank}위`}</span>
+        : `<span class="gm1-hub-rank-pos num">${s.rank <= 5 ? `올라가는 자리 · ${s.rank}위` : `${s.rank}위`}</span>
            <span class="gm1-hub-rank-score num">${esc(s.scoreText)}</span>`;
 
     return `<a class="gm1-hub-rank-row" href="${esc(s.game.boardHref)}" data-hub-rank="${id}" data-ripple>
@@ -80,7 +80,7 @@ export function render() {
       <div class="v4-extra-game-grid">${extraTiles}</div>
     </section>
 
-    <section class="gm1-hub-rank-card" aria-label="이번 주 놀이 랭킹 5종" data-stagger>
+    <section class="gm1-hub-rank-card" aria-label="이번 주 놀이 랭킹 4종" data-stagger>
       <div class="gm1-hub-rank-head">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <h2 class="t-section">랭킹</h2>
