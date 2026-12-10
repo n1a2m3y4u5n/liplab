@@ -34,21 +34,20 @@ export function render(ctx) {
       : '';
 
   return `<div class="page au-page">
-    ${appHeader({ title: '로그인', back: nextHref, settings: false })}
 
     <div class="au-grid">
       <section class="au-hero" data-stagger aria-label="로그인하면 좋은 점">
         <div class="au-hero__top">
           <div>
-            <span class="v4-kicker">로그인 없이도 연습 가능</span>
-            <h2 class="au-hero__title" style="margin-top:10px">기록을 안전하게 이어가요</h2>
+            <h1 class="au-hero__title">립랩 시작하기</h1>
           </div>
           <div class="au-hero__art">${visIllust('app-welcome', { decorative: true })}</div>
         </div>
         <div class="au-hero__list">
-          ${listRow({ title: '연습 기록 백업', icon: 'download', value: '암호화 보관' })}
-          ${listRow({ title: '기기 옮기기', icon: 'phone', value: '바로 이어서' })}
-          ${listRow({ title: '독화 랭킹전 참여', icon: 'chart', value: '닉네임 기록' })}
+          ${listRow({ title: '내 수준에 맞춘 연습', icon: 'ear', value: '듣기·독화·말하기' })}
+          ${listRow({ title: '기록 자동 보관', icon: 'download', value: '암호화 보관' })}
+          ${listRow({ title: '어느 기기에서나', icon: 'phone', value: '바로 이어서' })}
+          ${listRow({ title: '놀이 랭킹 참여', icon: 'chart', value: '닉네임 기록' })}
         </div>
       </section>
 
@@ -68,7 +67,7 @@ export function render(ctx) {
 
         <div style="display:flex;flex-direction:column;gap:10px">
           ${button({ label: '이메일로 계속', variant: 'secondary', block: true, href: emailHref, id: 'au-go-email' })}
-          ${button({ label: '로그인 없이 계속', variant: 'tertiary', block: true, href: nextHref, id: 'au-skip' })}
+
         </div>
       </section>
     </div>

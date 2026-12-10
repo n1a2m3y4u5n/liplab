@@ -51,7 +51,9 @@ export function render(ctx) {
         </div>
 
         <div style="display:flex;flex-direction:column;gap:10px">
-          ${button({ label: nextLabel, variant: 'primary', block: true, href: `#${next}`, id: 'au-done-next' })}
+          ${isNew
+            ? button({ label: '내 듣기 상태 알려 주기', variant: 'primary', block: true, href: '#/onboarding/welcome', id: 'au-done-next' })
+            : button({ label: nextLabel, variant: 'primary', block: true, href: `#${next}`, id: 'au-done-next' })}
           ${button({ label: secondaryLabel, variant: 'secondary', block: true, href: secondaryHref, id: 'au-done-acct' })}
         </div>
       </section>

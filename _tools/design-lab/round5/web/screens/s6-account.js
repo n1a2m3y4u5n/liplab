@@ -291,7 +291,7 @@ export function mount(root, ctx) {
             flash = '로그아웃했어요.';
             flashTone = 'ok';
             toast('로그아웃했어요', { icon: 'info' });
-            await refreshAll();
+            location.hash = '#/auth';
           },
         },
       ],
@@ -310,7 +310,7 @@ export function mount(root, ctx) {
             flash = '모든 기기에서 로그아웃했어요.';
             flashTone = 'ok';
             toast('모든 기기에서 로그아웃했어요', { icon: 'info' });
-            await refreshAll();
+            location.hash = '#/auth';
           },
         },
       ],

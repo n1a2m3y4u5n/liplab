@@ -18,6 +18,18 @@ const TABS = [
   { id: 'cards', label: '카드', icon: 'cards', href: '#/cards' },
   { id: 'records', label: '기록', icon: 'chart', href: '#/records' },
 ];
+// 로그인 필수(사장님 12-10 "메뉴로 들어가려면 로그인 필수로"): 아래 경로만 로그인 없이 열린다.
+// 서버가 꺼진 시연 환경에서는 막지 않고 그대로 연다(앱을 아예 못 쓰는 일을 막음).
+const PUBLIC_PATHS = new Set(['/auth', '/auth/email', '/auth/reset', '/auth/done', '/help/contact', '/help/contact/done', '/error']);
+async function loginGate(path) {
+  if (PUBLIC_PATHS.has(path)) return true;
+  let snap;
+  try { snap = await authClient.getSession(); } catch { return true; }
+  if (!snap || snap.authenticated || snap.serverDown) return true;
+  const next = location.hash && location.hash !== '#' && location.hash !== '#/' ? location.hash.replace(/^#/, '') : '/today';
+  location.replace(`#/auth?next=${encodeURIComponent(next)}`);
+  return false;
+}
 const OFFLINE_SAFE_PATHS = new Set(['/cards', '/cards/show', '/cards/across', '/cards/edit', '/cards/together', '/error']);
 
 function dualIcon(name) {
@@ -160,6 +172,9 @@ async function renderRoute() {
 
   if (cleanupScreen) { try { cleanupScreen(); } catch { /* ignore */ } cleanupScreen = null; }
   if (cleanupEnhance) { try { cleanupEnhance(); } catch { /* ignore */ } cleanupEnhance = null; }
+
+  if (!(await loginGate(found ? path : '/today'))) return;
+  if (seq !== renderSeq) return;
 
   if (!found && !isRoot) {
     await mountErrorScreen(seq, 'notfound', { from: path });

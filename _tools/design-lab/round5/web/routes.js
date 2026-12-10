@@ -96,11 +96,11 @@ export const ROUTES = [
     summary: '자주 묻는 질문, 의견 보내기, 이용 약관과 개인정보 처리 안내', load: () => import('./screens/s7-help.js') },
 
   // 인증 · 로그인·가입·복구 (4)
-  { id: 'AU1', path: '/auth', title: '로그인', group: '인증 · 로그인과 계정', layout: 'sub', tab: 'settings', back: '#/today',
-    summary: '카카오·네이버·구글·애플 로그인, 이메일로 계속, 로그인 없이 계속', load: () => import('./screens/au-start.js') },
-  { id: 'AU2', path: '/auth/email', title: '이메일 로그인', group: '인증 · 로그인과 계정', layout: 'sub', tab: 'settings', back: '#/auth',
+  { id: 'AU1', path: '/auth', title: '로그인', group: '인증 · 로그인과 계정', layout: 'onboard', back: '#/today',
+    summary: '앱 첫 관문: 카카오·네이버·구글·애플 로그인, 이메일로 계속', load: () => import('./screens/au-start.js') },
+  { id: 'AU2', path: '/auth/email', title: '이메일 로그인', group: '인증 · 로그인과 계정', layout: 'onboard', back: '#/auth',
     summary: '이메일·비밀번호 가입과 로그인, 비밀번호 보기, 칸별 오류 안내', load: () => import('./screens/au-email.js') },
-  { id: 'AU3', path: '/auth/reset', title: '계정 복구', group: '인증 · 로그인과 계정', layout: 'sub', tab: 'settings', back: '#/auth/email',
+  { id: 'AU3', path: '/auth/reset', title: '계정 복구', group: '인증 · 로그인과 계정', layout: 'onboard', back: '#/auth/email',
     summary: '비밀번호 찾기 안내와 삭제 예정 계정 되살리기', load: () => import('./screens/au-reset.js') },
   { id: 'AU4', path: '/auth/done', title: '로그인 완료', group: '인증 · 로그인과 계정', layout: 'full', back: '#/today',
     summary: '로그인·가입 완료 후 원래 자리로 돌아가기(지나가는 화면)', load: () => import('./screens/au-done.js') },
