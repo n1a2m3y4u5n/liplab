@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 280" width="780" height="280" fill="none" role="img" aria-label="도카 M4 대화 타일 표정 3종: 기쁨, 응원, 생각 중">
+  <!-- 1. 기쁨 (연습 끝 축하) -->
+  <g transform="translate(10, 10)">
+    <path d="M190 30 L196 18" stroke="#D4552B" stroke-width="8.5" stroke-linecap="round"/>
+    <path d="M206 44 L218 38" stroke="#D4552B" stroke-width="8.5" stroke-linecap="round"/>
+    <path d="M211 64 L224 65" stroke="#D4552B" stroke-width="8.5" stroke-linecap="round"/>
+    <g transform="rotate(-3 118 126) translate(0, -4)">
+      <path d="M90 58 L146 58 C170.3 58 190 77.7 190 102 L190 150 C190 174.3 170.3 194 146 194 L58 194 C51.4 194 46 188.6 46 182 L46 102 C46 77.7 65.7 58 90 58 Z" fill="#FAF8F3" stroke="#1A1F28" stroke-width="14" stroke-linejoin="round"/>
+      <path d="M84 128 A12 12 0 0 1 108 128" stroke="#1A1F28" stroke-width="9" stroke-linecap="round"/>
+      <path d="M128 128 A12 12 0 0 1 152 128" stroke="#1A1F28" stroke-width="9" stroke-linecap="round"/>
+    </g>
+    <text x="120" y="256" text-anchor="middle" fill="#1A1F28" font-family="Pretendard Variable, Malgun Gothic, sans-serif" font-size="16" font-weight="700">기쁨 · 연습 끝 축하</text>
+  </g>
+
+  <!-- 2. 응원 (시작 전) -->
+  <g transform="translate(270, 10)">
+    <g transform="rotate(4 118 126)">
+      <path d="M90 58 L146 58 C170.3 58 190 77.7 190 102 L190 150 C190 174.3 170.3 194 146 194 L58 194 C51.4 194 46 188.6 46 182 L46 102 C46 77.7 65.7 58 90 58 Z" fill="#FAF8F3" stroke="#1A1F28" stroke-width="14" stroke-linejoin="round"/>
+      <circle cx="96" cy="119" r="9.5" fill="#1A1F28"/>
+      <circle cx="140" cy="119" r="9.5" fill="#1A1F28"/>
+    </g>
+    <circle cx="198" cy="52" r="10" fill="#D4552B"/>
+    <path d="M199 28 A26 26 0 0 1 222 54" stroke="#D4552B" stroke-width="7.5" stroke-linecap="round"/>
+    <text x="120" y="256" text-anchor="middle" fill="#1A1F28" font-family="Pretendard Variable, Malgun Gothic, sans-serif" font-size="16" font-weight="700">응원 · 시작 전</text>
+  </g>
+
+  <!-- 3. 생각 중 (로딩): 졸려 보이지 않는 또렷한 우상단 집중 시선 -->
+  <g transform="translate(530, 10)">
+    <circle cx="195" cy="54" r="9" fill="#D4552B"/>
+    <circle cx="214" cy="36" r="6" fill="#D4552B" fill-opacity="0.5"/>
+    <path d="M90 58 L146 58 C170.3 58 190 77.7 190 102 L190 150 C190 174.3 170.3 194 146 194 L58 194 C51.4 194 46 188.6 46 182 L46 102 C46 77.7 65.7 58 90 58 Z" fill="#FAF8F3" stroke="#1A1F28" stroke-width="14" stroke-linejoin="round"/>
+    <rect x="97" y="110" width="16" height="13" rx="6.5" fill="#1A1F28"/>
+    <rect x="141" y="110" width="16" height="13" rx="6.5" fill="#1A1F28"/>
+    <text x="120" y="256" text-anchor="middle" fill="#1A1F28" font-family="Pretendard Variable, Malgun Gothic, sans-serif" font-size="16" font-weight="700">생각 중 · 로딩</text>
+  </g>
+</svg>

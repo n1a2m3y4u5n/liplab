@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>립랩 로딩 — D1 도카 충실 계승</title>
+<style>
+  @font-face {
+    font-family: "Pretendard Variable";
+    src: url("../fonts/PretendardVariable.woff2") format("woff2-variations");
+    font-weight: 400 800;
+    font-display: swap;
+  }
+
+  :root {
+    --bg-canvas: #FAF9FD;
+    --ink-primary: #1A1A2E;
+    --ink-secondary: #52525C;
+    --brand: #7446CE;
+    --track-bg: #E8E3F4;
+    --font-sans: "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .screen {
+    width: 100%;
+    max-width: 390px;
+    min-height: 100vh;
+    min-height: 844px;
+    margin: 0 auto;
+    padding: 48px 24px 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-canvas);
+  }
+
+  .spacer-top { height: 24px; }
+
+  .center-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+  }
+
+  .mascot-btn {
+    background: none;
+    border: none;
+    padding: 8px;
+    border-radius: 32px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .mascot-btn:focus-visible {
+    outline: 3px solid var(--brand);
+    outline-offset: 4px;
+  }
+
+  .mascot-svg {
+    width: 140px;
+    height: 140px;
+    display: block;
+    overflow: visible;
+  }
+
+  .brand-name {
+    font-size: 30px;
+    line-height: 36px;
+    font-weight: 760;
+    letter-spacing: -0.04em;
+    color: var(--ink-primary);
+  }
+
+  .progress-wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .progress-track {
+    width: 136px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--track-bg);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 44%;
+    border-radius: 999px;
+    background: var(--brand);
+    transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .status-text {
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    letter-spacing: -0.01em;
+    word-break: keep-all;
+  }
+
+  /* 움직임: 로딩 중에만 반복 (예전 도카 4.6초 깜빡임 + 폴짝 + 잔잔한 숨쉬기) */
+  .doka-character {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+  }
+
+  .doka-shadow {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .doka-eye {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .screen[data-loading="true"] .doka-character {
+    animation: doka-breathe-hop 2.8s cubic-bezier(0.36, 0, 0.24, 1) infinite;
+  }
+
+  .screen[data-loading="true"] .doka-shadow {
+    animation: doka-shadow-hop 2.8s cubic-bezier(0.36, 0, 0.24, 1) infinite;
+  }
+
+  .screen[data-loading="true"] .doka-eye {
+    animation: doka-blink 4.6s ease-in-out infinite;
+  }
+
+  .screen[data-loading="false"] .doka-character,
+  .screen[data-loading="false"] .doka-shadow,
+  .screen[data-loading="false"] .doka-eye {
+    animation: none;
+    transform: none;
+  }
+
+  /* 폴짝 + 숨쉬기 (2.8초 주기: 잔잔한 숨쉬기 뒤 가벼운 폴짝 1회) */
+  @keyframes doka-breathe-hop {
+    0%, 100% { transform: translateY(0) scale(1, 1); }
+    24%      { transform: translateY(-2px) scale(1.012, 0.99); }
+    52%      { transform: translateY(0) scale(1, 1); }
+    62%      { transform: translateY(2px) scale(1.035, 0.96); }
+    74%      { transform: translateY(-13px) scale(0.975, 1.03); }
+    86%      { transform: translateY(1.5px) scale(1.025, 0.975); }
+    94%      { transform: translateY(0) scale(1, 1); }
+  }
+
+  @keyframes doka-shadow-hop {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    62%      { transform: scale(1.06); opacity: 1; }
+    74%      { transform: scale(0.76); opacity: 0.55; }
+    86%      { transform: scale(1.04); opacity: 0.95; }
+  }
+
+  /* 4.6초 주기 자연스러운 깜빡임 (예전 도카 주기 계승) */
+  @keyframes doka-blink {
+    0%, 88%, 100% { transform: scaleY(1); }
+    92%           { transform: scaleY(0.08); }
+    96%           { transform: scaleY(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .screen[data-loading="true"] .doka-character,
+    .screen[data-loading="true"] .doka-shadow,
+    .screen[data-loading="true"] .doka-eye {
+      animation: none !important;
+      transform: none !important;
+    }
+    .progress-fill {
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="screen" id="stage" data-loading="true" aria-busy="true">
+    <div class="spacer-top" aria-hidden="true"></div>
+
+    <section class="center-stage" aria-label="립랩 불러오는 중">
+      <button type="button" class="mascot-btn" id="replayBtn" aria-label="도카 로딩 움직임 다시 보기">
+        <svg class="mascot-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+          <defs>
+            <linearGradient id="d1-ld-body" x1="44" y1="24" x2="194" y2="196" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#BEA2FA"/>
+              <stop offset="100%" stop-color="#7446CE"/>
+            </linearGradient>
+            <radialGradient id="d1-ld-hl" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.42"/>
+              <stop offset="65%" stop-color="#FFFFFF" stop-opacity="0.14"/>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="d1-ld-shadow" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0%" stop-color="#4C1D95" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#4C1D95" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <ellipse class="doka-shadow" cx="120" cy="221" rx="64" ry="9" fill="url(#d1-ld-shadow)"/>
+          <g class="doka-character">
+            <path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z" fill="url(#d1-ld-body)"/>
+            <ellipse cx="78" cy="56" rx="40" ry="22" transform="rotate(-32 78 56)" fill="url(#d1-ld-hl)"/>
+            <circle cx="57" cy="118" r="12" fill="#FFFFFF" fill-opacity="0.36"/>
+            <circle cx="183" cy="118" r="12" fill="#FFFFFF" fill-opacity="0.36"/>
+            <g class="doka-eye">
+              <circle cx="96" cy="106" r="15" fill="#0F172A"/>
+              <circle cx="91.2" cy="101.2" r="4.2" fill="#FFFFFF" fill-opacity="0.95"/>
+            </g>
+            <g class="doka-eye">
+              <circle cx="144" cy="106" r="15" fill="#0F172A"/>
+              <circle cx="139.2" cy="101.2" r="4.2" fill="#FFFFFF" fill-opacity="0.95"/>
+            </g>
+            <path d="M94 145C102 171 138 171 146 145" stroke="#FFFFFF" stroke-opacity="0.95" stroke-width="11.5" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </button>
+
+      <h1 class="brand-name">립랩</h1>
+    </section>
+
+    <footer class="progress-wrap">
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="44" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <p class="status-text" id="statusText" aria-live="polite">오늘 연습을 준비하고 있어요</p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const stage = document.getElementById('stage');
+      const fill = document.getElementById('progressFill');
+      const bar = document.getElementById('progressBar');
+      const statusText = document.getElementById('statusText');
+      const replayBtn = document.getElementById('replayBtn');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let timers = [];
+
+      function clearTimers() {
+        timers.forEach(function (id) { clearTimeout(id); });
+        timers = [];
+      }
+
+      function setLoading(isLoading) {
+        clearTimers();
+        stage.dataset.loading = isLoading ? 'true' : 'false';
+        stage.setAttribute('aria-busy', isLoading ? 'true' : 'false');
+        if (isLoading) {
+          fill.style.width = '44%';
+          bar.setAttribute('aria-valuenow', '44');
+          statusText.textContent = '오늘 연습을 준비하고 있어요';
+          timers.push(setTimeout(function () {
+            fill.style.width = '78%';
+            bar.setAttribute('aria-valuenow', '78');
+          }, 2600));
+          timers.push(setTimeout(function () {
+            setLoading(false);
+          }, 6000));
+        } else {
+          fill.style.width = '100%';
+          bar.setAttribute('aria-valuenow', '100');
+          statusText.textContent = '준비가 끝났어요';
+        }
+      }
+
+      if (reduceMotion.matches) {
+        stage.dataset.loading = 'true';
+        fill.style.width = '50%';
+        bar.setAttribute('aria-valuenow', '50');
+      } else {
+        setLoading(true);
+      }
+
+      replayBtn.addEventListener('click', function () {
+        if (!reduceMotion.matches) setLoading(true);
+      });
+
+      window.setLoading = setLoading;
+    })();
+  </script>
+</body>
+</html>

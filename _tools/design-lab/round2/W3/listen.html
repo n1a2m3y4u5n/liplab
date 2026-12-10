@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3안 듣기 — 전 기능 목록형</title>
+<link rel="stylesheet" href="../../../../node_modules/pretendard/dist/web/variable/pretendardvariable.css">
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f4f5f7;
+    --track: #e1e5eb;
+    --line: #e2e5eb;
+    --line-strong: #c2c8d4;
+    --ink: #16191f;
+    --ink-body: #242933;
+    --ink-sub: #4f5766;
+    --ink-muted: #5c6473;
+    --wave-high: #16191f;
+    --wave-mid: #5c6473;
+    --wave-low: #8b93a1;
+    --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.5;
+    letter-spacing: -0.015em;
+    word-break: keep-all;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    width: 390px;
+    min-height: 844px;
+    margin: 0 auto;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    padding: 0 16px 24px;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* 상단: 나가기 + 3/10 + 기계 생성 음성 + 10칸 문항 세그먼트 */
+  .top-head {
+    padding-top: 10px;
+  }
+  .top-row {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .exit-btn {
+    min-height: 44px;
+    margin-left: -8px;
+    padding: 0 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .exit-btn svg { width: 20px; height: 20px; }
+  .step-counter {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .voice-meta {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink-sub);
+  }
+  .seg-progress {
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 4px;
+  }
+  .seg {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--track);
+  }
+  .seg.done {
+    background: var(--ink);
+  }
+
+  /* 중단: 질문 + 가로형 파형 플레이어 바 */
+  .listen-top {
+    padding-top: 28px;
+  }
+  .q-title {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.028em;
+    color: var(--ink);
+  }
+
+  .player-strip {
+    margin-top: 20px;
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 20px 16px 16px;
+  }
+  .player-main {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .play-btn-wrap {
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    min-width: 64px;
+  }
+  .play-btn-circle {
+    width: 56px;
+    height: 56px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .play-btn-circle svg { width: 26px; height: 26px; }
+  .play-btn-txt {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .wave-svg {
+    flex: 1;
+    height: 76px;
+    display: block;
+  }
+  .player-foot {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .legend-items {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink-body);
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .swatch {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+  }
+  .swatch-high { background: var(--wave-high); }
+  .swatch-mid { background: var(--wave-mid); }
+  .swatch-low { background: var(--wave-low); }
+
+  .slow-link-btn {
+    min-height: 44px;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .slow-link-btn svg { width: 18px; height: 18px; }
+
+  /* 하단 절반: 1탭 즉시 선택 대형 분할 무대 (확인 단추 생략) */
+  .split-stage {
+    margin-top: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .split-hint {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-sub);
+  }
+  .split-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .split-choice {
+    height: 260px;
+    border-radius: 18px;
+    border: 2px solid var(--ink);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+  .split-char {
+    font-size: 56px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .split-action {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-sub);
+  }
+
+  .notice {
+    margin-top: auto;
+    padding-top: 28px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top-head">
+    <div class="top-row">
+      <a class="exit-btn" href="today.html">
+        <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg>
+        <span>나가기</span>
+      </a>
+      <span class="step-counter num">3 / 10</span>
+      <span class="voice-meta">기계 생성 음성</span>
+    </div>
+    <div class="seg-progress" aria-label="10문제 중 3번째 진행 중">
+      <span class="seg done"></span>
+      <span class="seg done"></span>
+      <span class="seg done"></span>
+      <span class="seg"></span>
+      <span class="seg"></span>
+      <span class="seg"></span>
+      <span class="seg"></span>
+      <span class="seg"></span>
+      <span class="seg"></span>
+      <span class="seg"></span>
+    </div>
+  </header>
+
+  <section class="listen-top" aria-label="문제와 파형 재생">
+    <h1 class="q-title">들린 소리를 고르세요</h1>
+
+    <div class="player-strip">
+      <div class="player-main">
+        <button class="play-btn-wrap" type="button">
+          <span class="play-btn-circle" aria-hidden="true">
+            <svg viewBox="0 0 256 256" fill="currentColor"><path d="M160,32.25V223.69a8.29,8.29,0,0,1-3.91,7.18,8,8,0,0,1-9-.56l-65.57-51A4,4,0,0,1,80,176.16V79.84a4,4,0,0,1,1.55-3.15l65.57-51a8,8,0,0,1,10,.16A8.27,8.27,0,0,1,160,32.25ZM60,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H60a4,4,0,0,0,4-4V84A4,4,0,0,0,60,80Zm126.77,20.84a8,8,0,0,0-.72,11.3,24,24,0,0,1,0,31.72,8,8,0,1,0,12,10.58,40,40,0,0,0,0-52.88A8,8,0,0,0,186.74,100.84Zm40.89-26.17a8,8,0,1,0-11.92,10.66,64,64,0,0,1,0,85.34,8,8,0,1,0,11.92,10.66,80,80,0,0,0,0-106.66Z"/></svg>
+          </span>
+          <span class="play-btn-txt">다시 듣기</span>
+        </button>
+
+        <svg class="wave-svg" viewBox="0 0 248 64" aria-label="재생된 소리 파형">
+          <line x1="0" y1="32" x2="248" y2="32" stroke="#d5dae2" stroke-width="1"/>
+          <rect x="4"   y="26" width="3.5" height="12" rx="1.75" fill="#16191f"/>
+          <rect x="12"  y="21" width="3.5" height="22" rx="1.75" fill="#16191f"/>
+          <rect x="20"  y="16" width="3.5" height="32" rx="1.75" fill="#16191f"/>
+          <rect x="28"  y="13" width="3.5" height="38" rx="1.75" fill="#16191f"/>
+          <rect x="36"  y="12" width="3.5" height="40" rx="1.75" fill="#16191f"/>
+          <rect x="44"  y="15" width="3.5" height="34" rx="1.75" fill="#16191f"/>
+          <rect x="52"  y="13" width="3.5" height="38" rx="1.75" fill="#16191f"/>
+          <rect x="60"  y="17" width="3.5" height="30" rx="1.75" fill="#16191f"/>
+          <rect x="68"  y="20" width="3.5" height="24" rx="1.75" fill="#16191f"/>
+          <rect x="76"  y="22" width="3.5" height="20" rx="1.75" fill="#16191f"/>
+          <rect x="84"  y="24" width="3.5" height="16" rx="1.75" fill="#16191f"/>
+          <rect x="92"  y="20" width="3.5" height="24" rx="1.75" fill="#5c6473"/>
+          <rect x="100" y="14" width="3.5" height="36" rx="1.75" fill="#5c6473"/>
+          <rect x="108" y="9"  width="3.5" height="46" rx="1.75" fill="#5c6473"/>
+          <rect x="116" y="7"  width="3.5" height="50" rx="1.75" fill="#5c6473"/>
+          <rect x="124" y="4"  width="3.5" height="56" rx="1.75" fill="#8b93a1"/>
+          <rect x="132" y="4"  width="3.5" height="56" rx="1.75" fill="#8b93a1"/>
+          <rect x="140" y="5"  width="3.5" height="54" rx="1.75" fill="#8b93a1"/>
+          <rect x="148" y="8"  width="3.5" height="48" rx="1.75" fill="#8b93a1"/>
+          <rect x="156" y="11" width="3.5" height="42" rx="1.75" fill="#8b93a1"/>
+          <rect x="164" y="15" width="3.5" height="34" rx="1.75" fill="#8b93a1"/>
+          <rect x="172" y="18" width="3.5" height="28" rx="1.75" fill="#8b93a1"/>
+          <rect x="180" y="21" width="3.5" height="22" rx="1.75" fill="#8b93a1"/>
+          <rect x="188" y="23" width="3.5" height="18" rx="1.75" fill="#8b93a1"/>
+          <rect x="196" y="25" width="3.5" height="14" rx="1.75" fill="#8b93a1"/>
+          <rect x="204" y="26" width="3.5" height="12" rx="1.75" fill="#8b93a1"/>
+          <rect x="212" y="27" width="3.5" height="10" rx="1.75" fill="#8b93a1"/>
+          <rect x="220" y="28" width="3.5" height="8"  rx="1.75" fill="#8b93a1"/>
+          <rect x="228" y="29" width="3.5" height="6"  rx="1.75" fill="#8b93a1"/>
+        </svg>
+      </div>
+
+      <div class="player-foot">
+        <div class="legend-items">
+          <span class="legend-item"><i class="swatch swatch-high"></i>높은</span>
+          <span class="legend-item"><i class="swatch swatch-mid"></i>중간</span>
+          <span class="legend-item"><i class="swatch swatch-low"></i>낮은 소리</span>
+        </div>
+        <button class="slow-link-btn" type="button">
+          <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"/></svg>
+          <span>천천히</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="split-stage" aria-label="즉시 선택 보기">
+    <p class="split-hint">보기를 누르면 바로 답을 확인해요</p>
+    <div class="split-grid">
+      <button class="split-choice" type="button">
+        <span class="split-char">소</span>
+        <span class="split-action">소 고르기</span>
+      </button>
+      <button class="split-choice" type="button">
+        <span class="split-char">조</span>
+        <span class="split-action">조 고르기</span>
+      </button>
+    </div>
+  </section>
+
+  <p class="notice">듣기 연습이에요. 진단·치료하지 않아요.</p>
+</div>
+</body>
+</html>

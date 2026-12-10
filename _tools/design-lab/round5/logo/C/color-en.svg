@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 568 128" width="568" height="128" fill="none" role="img" aria-label="LIPLAB 알록달록 판 영어 로고 — C안 도카의 목소리">
+  <title>립랩</title>
+  <!-- Colorful flat 2D Doka + water-bubble landing edition matching C/color.svg -->
+  <g transform="translate(8, 12) scale(0.47)">
+    <path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z" fill="#1C7BFF"/>
+    <circle cx="94" cy="100" r="16" fill="#FFFFFF"/>
+    <circle cx="94" cy="100" r="8.5" fill="#101828"/>
+    <circle cx="90" cy="96" r="3.5" fill="#FFFFFF"/>
+    <circle cx="146" cy="100" r="16" fill="#FFFFFF"/>
+    <circle cx="146" cy="100" r="8.5" fill="#101828"/>
+    <circle cx="142" cy="96" r="3.5" fill="#FFFFFF"/>
+    <path d="M 88 140 C 98 170 142 170 152 140" stroke="#FFD12E" stroke-width="11.5" stroke-linecap="round"/>
+    <circle cx="218" cy="24" r="14" fill="#46DDB8"/>
+    <circle cx="238" cy="54" r="8" fill="#FFD12E"/>
+  </g>
+  <g transform="translate(120, 4)">
+    <path d="M 22 18 H 30 Q 36 18 36 24 V 84 H 68 Q 74 84 74 90 V 96 Q 74 102 68 102 H 30 C 20 102 16 96 16 86 V 24 Q 16 18 22 18 Z" fill="#101828"/>
+    <rect x="90" y="18" width="20" height="84" rx="6" fill="#101828"/>
+    <path d="M 132 18 H 164 C 179 18 186 27 186 43 C 186 59 179 68 164 68 H 146 V 96 Q 146 102 140 102 H 132 Q 126 102 126 96 V 24 Q 126 18 132 18 Z M 146 34 V 52 H 161 C 165 52 167 49 167 43 C 167 37 165 34 161 34 Z" fill="#101828" fill-rule="evenodd"/>
+    <path d="M 206 18 H 214 Q 220 18 220 24 V 84 H 252 Q 258 84 258 90 V 96 Q 258 102 252 102 H 214 C 204 102 200 96 200 86 V 24 Q 200 18 206 18 Z" fill="#101828"/>
+    <path d="M 297 22 C 299 17 303 16 308 16 C 313 16 317 17 319 22 L 344 94 C 346 99 343 102 338 102 H 329 C 325 102 323 100 322 96 L 308 48 L 294 96 C 293 100 291 102 287 102 H 278 C 273 102 270 99 272 94 Z" fill="#101828"/>
+    <path d="M 289 72 Q 308 85 327 72" stroke="#1C7BFF" stroke-width="11" stroke-linecap="round"/>
+    <path d="M 366 18 H 398 C 411 18 418 25 418 39 C 418 48 414 54 407 57 C 416 60 421 67 421 78 C 421 94 413 102 398 102 H 366 Q 360 102 360 96 V 24 Q 360 18 366 18 Z M 380 33 V 50 H 394 C 398 50 400 47 400 41.5 C 400 36 398 33 394 33 Z M 380 66 V 86 H 396 C 400 86 402 83 402 76 C 402 69 400 66 396 66 Z" fill="#101828" fill-rule="evenodd"/>
+  </g>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" fill="none" role="img" aria-label="도카 M4 대화 타일 작도 격자">
+  <rect width="240" height="240" fill="#FAF9F6"/>
+  <g stroke="#E3E6EC" stroke-width="0.75">
+    <path d="M20 0V240M40 0V240M60 0V240M80 0V240M100 0V240M120 0V240M140 0V240M160 0V240M180 0V240M200 0V240M220 0V240"/>
+    <path d="M0 20H240M0 40H240M0 60H240M0 80H240M0 100H240M0 120H240M0 140H240M0 160H240M0 180H240M0 200H240M0 220H240"/>
+  </g>
+  <g stroke="#CBD2DF" stroke-width="1" stroke-dasharray="3 3">
+    <line x1="118" y1="14" x2="118" y2="226"/>
+    <line x1="16" y1="126" x2="224" y2="126"/>
+  </g>
+  <rect x="46" y="58" width="144" height="136" stroke="#2563EB" stroke-width="1.1" stroke-dasharray="4 3"/>
+  <circle cx="90" cy="102" r="44" stroke="#2563EB" stroke-width="0.85" stroke-dasharray="3 3"/>
+  <circle cx="146" cy="102" r="44" stroke="#2563EB" stroke-width="0.85" stroke-dasharray="3 3"/>
+  <circle cx="146" cy="150" r="44" stroke="#2563EB" stroke-width="0.85" stroke-dasharray="3 3"/>
+  <circle cx="58" cy="182" r="12" stroke="#D4552B" stroke-width="1.1" stroke-dasharray="2 2"/>
+  <path d="M90 58 L146 58 C170.3 58 190 77.7 190 102 L190 150 C190 174.3 170.3 194 146 194 L58 194 C51.4 194 46 188.6 46 182 L46 102 C46 77.7 65.7 58 90 58 Z" fill="#FAF8F3" stroke="#1A1F28" stroke-width="14" stroke-opacity="0.22" stroke-linejoin="round"/>
+  <path d="M90 58 L146 58 C170.3 58 190 77.7 190 102 L190 150 C190 174.3 170.3 194 146 194 L58 194 C51.4 194 46 188.6 46 182 L46 102 C46 77.7 65.7 58 90 58 Z" stroke="#1A1F28" stroke-width="1.6" stroke-linejoin="round"/>
+  <circle cx="96" cy="122" r="9.5" fill="#1A1F28" fill-opacity="0.22" stroke="#1A1F28" stroke-width="1.3"/>
+  <circle cx="140" cy="122" r="9.5" fill="#1A1F28" fill-opacity="0.22" stroke="#1A1F28" stroke-width="1.3"/>
+  <circle cx="202" cy="50" r="12" fill="#D4552B" fill-opacity="0.25" stroke="#D4552B" stroke-width="1.4"/>
+  <g fill="#334155" font-family="Pretendard Variable, Malgun Gothic, sans-serif" font-size="11" font-weight="700">
+    <text x="38" y="216">14.4u × 13.6u · R4.4u / R1.2u</text>
+    <text x="38" y="231">선 1.4u · 눈 Ø1.9u · 점 Ø2.4u</text>
+  </g>
+</svg>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>립랩 로딩 — M2 어쿠스틱 돔</title>
+<style>
+  @font-face {
+    font-family: "Pretendard Variable";
+    src: url("../fonts/PretendardVariable.woff2") format("woff2-variations");
+    font-weight: 400 700;
+    font-display: swap;
+  }
+
+  :root {
+    --bg-canvas: #F9F8F4;
+    --ink-primary: #252B36;
+    --ink-secondary: #4C5361;
+    --accent: #D4552B;
+    --track-bg: #E5E2D9;
+    --font-sans: "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .screen {
+    width: 100%;
+    max-width: 390px;
+    min-height: 100vh;
+    min-height: 844px;
+    margin: 0 auto;
+    padding: 40px 24px 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-canvas);
+  }
+
+  .spacer-top { height: 24px; }
+
+  .center-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 18px;
+  }
+
+  .mascot-btn {
+    background: none;
+    border: none;
+    padding: 8px;
+    border-radius: 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mascot-btn:focus-visible {
+    outline: 3px solid #1B64DA;
+    outline-offset: 4px;
+  }
+
+  .mascot-svg {
+    width: 136px;
+    height: 136px;
+    display: block;
+    overflow: visible;
+  }
+
+  .brand-name {
+    font-size: 30px;
+    line-height: 36px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--ink-primary);
+  }
+
+  .progress-wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .progress-track {
+    width: 128px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--track-bg);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 46%;
+    border-radius: 999px;
+    background: var(--ink-primary);
+    transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .status-text {
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    letter-spacing: -0.01em;
+  }
+
+  /* 깜빡임: data-loading="true"일 때만 자연스러운 3.2초 주기 눈 깜빡임 */
+  .eye-group {
+    transform-box: fill-box;
+    transform-origin: center center;
+  }
+
+  .screen[data-loading="true"] .eye-group {
+    animation: m2-blink 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  .screen[data-loading="false"] .eye-group {
+    animation: none;
+    transform: none;
+  }
+
+  @keyframes m2-blink {
+    0%, 78%, 100% { transform: scaleY(1); }
+    84%           { transform: scaleY(0.12); }
+    90%           { transform: scaleY(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .screen[data-loading="true"] .eye-group {
+      animation: none !important;
+      transform: none !important;
+    }
+    .progress-fill {
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="screen" id="stage" data-loading="true" aria-busy="true">
+    <div class="spacer-top" aria-hidden="true"></div>
+
+    <section class="center-stage" aria-label="립랩 불러오는 중">
+      <button type="button" class="mascot-btn" id="replayBtn" aria-label="도카 로딩 움직임 다시 보기">
+        <svg class="mascot-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+          <path d="M120 44 C166 44 194 74 194 124 L194 172 C194 189.7 179.7 204 162 204 L78 204 C60.3 204 46 189.7 46 172 L46 124 C46 74 74 44 120 44 Z" fill="#FFFFFF"/>
+          <path d="M46 154 H194 V172 C194 189.7 179.7 204 162 204 H78 C60.3 204 46 189.7 46 172 V154 Z" fill="#252B36"/>
+          <path d="M120 44 C166 44 194 74 194 124 L194 172 C194 189.7 179.7 204 162 204 L78 204 C60.3 204 46 189.7 46 172 L46 124 C46 74 74 44 120 44 Z" stroke="#252B36" stroke-width="12" stroke-linejoin="round"/>
+          <g class="eye-group">
+            <rect x="91" y="96" width="14" height="26" rx="7" fill="#252B36"/>
+            <rect x="135" y="96" width="14" height="26" rx="7" fill="#252B36"/>
+          </g>
+          <circle cx="120" cy="179" r="9" fill="#D4552B"/>
+        </svg>
+      </button>
+
+      <h1 class="brand-name">립랩</h1>
+    </section>
+
+    <footer class="progress-wrap">
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="46" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <p class="status-text" id="statusText" aria-live="polite">오늘 연습을 준비하고 있어요</p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const stage = document.getElementById('stage');
+      const fill = document.getElementById('progressFill');
+      const bar = document.getElementById('progressBar');
+      const statusText = document.getElementById('statusText');
+      const replayBtn = document.getElementById('replayBtn');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let t1 = null;
+      let t2 = null;
+
+      function setLoading(isLoading) {
+        clearTimeout(t1);
+        clearTimeout(t2);
+        stage.dataset.loading = isLoading ? 'true' : 'false';
+        stage.setAttribute('aria-busy', isLoading ? 'true' : 'false');
+        if (isLoading) {
+          fill.style.width = '46%';
+          bar.setAttribute('aria-valuenow', '46');
+          statusText.textContent = '오늘 연습을 준비하고 있어요';
+          t1 = setTimeout(function () {
+            fill.style.width = '80%';
+            bar.setAttribute('aria-valuenow', '80');
+          }, 2400);
+          t2 = setTimeout(function () {
+            setLoading(false);
+          }, 6400);
+        } else {
+          fill.style.width = '100%';
+          bar.setAttribute('aria-valuenow', '100');
+          statusText.textContent = '준비가 끝났어요';
+        }
+      }
+
+      if (reduceMotion.matches) {
+        fill.style.width = '50%';
+        bar.setAttribute('aria-valuenow', '50');
+      } else {
+        setLoading(true);
+      }
+
+      replayBtn.addEventListener('click', function () {
+        if (!reduceMotion.matches) setLoading(true);
+      });
+
+      window.setLoading = setLoading;
+    })();
+  </script>
+</body>
+</html>

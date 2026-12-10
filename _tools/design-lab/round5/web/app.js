@@ -1,0 +1,265 @@
+// 립랩 5바퀴 · 한 페이지 앱 틀과 해시 라우터
+// - index.html 하나에서 32화면(#/today, #/practice/listen 등)을 갈아 끼운다.
+// - 틀: 휴대폰 아래 4탭(+ 위 설정), PC 왼쪽 사이드바, 집중 화면 위 진행 막대.
+// - 처음 열면 round4/loading2 기반 로딩 화면이 나온 뒤 오늘 화면으로 간다.
+
+import { ROUTES, ROUTE_MAP } from './routes.js';
+import { icon, iconButton, progress, setProgress, enhance, installPressFeedback, closeAllOverlays, toast } from './components.js';
+import { initTheme, mountThemeSwitcher } from './theme.js';
+import { showLoading } from './loading.js';
+import { applyPrefs } from './screens/dc1-extra.js';
+
+const TABS = [
+  { id: 'today', label: '오늘', icon: 'home', href: '#/today' },
+  { id: 'practice', label: '연습', icon: 'ear', href: '#/practice' },
+  { id: 'cards', label: '카드', icon: 'cards', href: '#/cards' },
+  { id: 'records', label: '기록', icon: 'chart', href: '#/records' },
+];
+const OFFLINE_SAFE_PATHS = new Set(['/cards', '/cards/show', '/cards/across', '/cards/edit', '/cards/together', '/error']);
+
+function dualIcon(name) {
+  return `<span class="ico-line">${icon(name)}</span><span class="ico-fill">${icon(name, { fill: true })}</span>`;
+}
+
+function buildShell() {
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <aside class="sidebar" aria-label="주요 메뉴">
+      <a class="sidebar__brand" href="#/today" aria-label="립랩 오늘 화면">
+        <img class="sidebar__logo" src="../brand/lockup-ko.svg" alt="립랩" />
+      </a>
+      <nav class="nav-group" aria-label="주요 화면">
+        ${TABS.map((t) => `<a class="nav-item" data-tab="${t.id}" href="${t.href}">${dualIcon(t.icon)}<span>${t.label}</span></a>`).join('')}
+      </nav>
+      <div class="nav-divider" aria-hidden="true"></div>
+      <nav class="nav-group" aria-label="설정">
+        <a class="nav-item" data-tab="settings" href="#/settings">${dualIcon('gear')}<span>설정</span></a>
+      </nav>
+    </aside>
+
+    <div class="app-col">
+      <header class="mobile-brand" aria-label="립랩 브랜드">
+        <a class="mobile-brand__link" href="#/today" aria-label="립랩 오늘 화면">
+          <img class="mobile-brand__logo" src="../brand/lockup-ko.svg" alt="립랩" />
+        </a>
+      </header>
+
+      <header class="focus-top" id="focus-top" aria-label="연습 진행">
+        ${iconButton({ icon: 'x', label: '연습 나가기', href: '#/today', id: 'focus-exit' })}
+        ${progress({ value: 1, max: 12, label: '연습 진행률', id: 'focus-progress' })}
+        <span class="focus-top__count num" id="focus-count"></span>
+        <div class="focus-top__extra" id="focus-extra"></div>
+      </header>
+
+      <header class="onboard-top" aria-label="시작 안내">
+        <a class="onboard-top__brand" href="#/today" aria-label="립랩">
+          <img class="onboard-top__logo" src="../brand/lockup-ko.svg" alt="립랩" />
+        </a>
+        <a class="btn btn-tertiary" href="#/today">처음 화면 건너뛰기</a>
+      </header>
+
+      <main class="view" id="view" tabindex="-1"></main>
+    </div>
+
+    <nav class="tabbar" aria-label="주요 메뉴">
+      ${TABS.map((t) => `<a class="tab-item" data-tab="${t.id}" href="${t.href}"><span class="tab-ico">${dualIcon(t.icon)}</span><span>${t.label}</span></a>`).join('')}
+    </nav>
+  `;
+}
+
+function parseHash() {
+  const raw = location.hash.replace(/^#/, '');
+  if (!raw || raw === '/') return { path: '/today', query: new URLSearchParams(), isRoot: true };
+  const [p, q = ''] = raw.split('?');
+  const path = p.startsWith('/') ? p : `/${p}`;
+  return { path, query: new URLSearchParams(q), isRoot: false };
+}
+
+let cleanupScreen = null;
+let cleanupEnhance = null;
+let renderSeq = 0;
+let lastValidHash = '#/today';
+
+function updateNav(route) {
+  const app = document.getElementById('app');
+  app.dataset.layout = route.layout;
+  app.dataset.screen = route.id;
+  document.querySelectorAll('[data-tab]').forEach((el) => {
+    const on = el.dataset.tab === route.tab;
+    el.classList.toggle('is-active', on);
+    if (on) el.setAttribute('aria-current', 'page');
+    else el.removeAttribute('aria-current');
+  });
+  const top = document.getElementById('focus-top');
+  if (top) top.classList.remove('is-fallback');
+  const exit = document.getElementById('focus-exit');
+  if (exit) exit.setAttribute('href', route.back || '#/today');
+  const extra = document.getElementById('focus-extra');
+  if (extra) extra.innerHTML = '';
+  const count = document.getElementById('focus-count');
+  if (count) count.textContent = '';
+  setProgress(document.getElementById('focus-progress'), 0, 1);
+}
+
+async function mountErrorScreen(seq, kind, { from = '', retry = lastValidHash } = {}) {
+  const errRoute = ROUTE_MAP.get('/error');
+  if (!errRoute || seq !== renderSeq) return;
+  const q = new URLSearchParams();
+  q.set('kind', kind);
+  if (from) q.set('from', from);
+  if (retry) q.set('retry', retry);
+  updateNav(errRoute);
+  document.title = `립랩 — ${errRoute.title}`;
+  const mod = await errRoute.load();
+  if (seq !== renderSeq) return;
+  const ctx = {
+    route: errRoute,
+    query: q,
+    lastValidHash,
+    go(to) { location.hash = to.startsWith('#') ? to : `#${to}`; },
+    back() { location.hash = '#/today'; },
+    setFocusProgress() {},
+    setFocusExtra() { return null; },
+    setFocusFallback() {},
+  };
+  const view = document.getElementById('view');
+  view.classList.remove('is-entering');
+  view.innerHTML = mod.render(ctx);
+  void view.offsetWidth;
+  view.classList.add('is-entering');
+  cleanupEnhance = enhance(view);
+  if (typeof mod.mount === 'function') {
+    const ret = mod.mount(view, ctx);
+    if (typeof ret === 'function') cleanupScreen = ret;
+  }
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+async function renderRoute() {
+  const seq = ++renderSeq;
+  closeAllOverlays();
+  const { path, query, isRoot } = parseHash();
+  const found = ROUTE_MAP.get(path);
+
+  if (cleanupScreen) { try { cleanupScreen(); } catch { /* ignore */ } cleanupScreen = null; }
+  if (cleanupEnhance) { try { cleanupEnhance(); } catch { /* ignore */ } cleanupEnhance = null; }
+
+  if (!found && !isRoot) {
+    await mountErrorScreen(seq, 'notfound', { from: path });
+    return;
+  }
+
+  if (typeof navigator !== 'undefined' && navigator.onLine === false && !OFFLINE_SAFE_PATHS.has(path)) {
+    await mountErrorScreen(seq, 'offline', { retry: location.hash || '#/today' });
+    return;
+  }
+
+  const route = found || ROUTE_MAP.get('/today');
+  if (route.path !== '/error') {
+    lastValidHash = location.hash || `#${route.path}`;
+  }
+
+  updateNav(route);
+  document.title = `립랩 — ${route.title}`;
+
+  let mod;
+  try {
+    mod = await route.load();
+  } catch {
+    await mountErrorScreen(seq, 'load', { retry: location.hash || '#/today' });
+    return;
+  }
+  if (seq !== renderSeq) return; // 그사이 다른 화면으로 이동함
+
+  const ctx = {
+    route,
+    query,
+    lastValidHash,
+    go(to) { location.hash = to.startsWith('#') ? to : `#${to}`; },
+    back() { location.hash = route.back || '#/today'; },
+    setFocusProgress(value, max) {
+      setProgress(document.getElementById('focus-progress'), value, max);
+      const c = document.getElementById('focus-count');
+      if (c) c.textContent = max ? `${value}/${max}` : '';
+    },
+    setFocusExtra(html) {
+      const ex = document.getElementById('focus-extra');
+      if (ex) { ex.innerHTML = html; enhance(ex); }
+      return ex;
+    },
+    setFocusFallback(on) {
+      const top = document.getElementById('focus-top');
+      if (top) top.classList.toggle('is-fallback', !!on);
+    },
+  };
+
+  try {
+    const view = document.getElementById('view');
+    view.classList.remove('is-entering');
+    view.innerHTML = mod.render(ctx);
+    void view.offsetWidth;
+    view.classList.add('is-entering');
+
+    cleanupEnhance = enhance(view);
+    if (typeof mod.mount === 'function') {
+      const ret = mod.mount(view, ctx);
+      if (typeof ret === 'function') cleanupScreen = ret;
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  } catch {
+    if (route.path !== '/error') {
+      await mountErrorScreen(seq, 'load', { retry: location.hash || '#/today' });
+    }
+  }
+}
+
+async function boot() {
+  initTheme();
+  applyPrefs();
+  buildShell();
+  installPressFeedback();
+  mountThemeSwitcher({
+    routes: ROUTES,
+    onReplayLoading: () => showLoading(),
+  });
+
+  window.addEventListener('hashchange', renderRoute);
+  window.addEventListener('offline', () => {
+    const { path } = parseHash();
+    if (OFFLINE_SAFE_PATHS.has(path)) {
+      toast('오프라인 상태예요. 대화 카드는 그대로 쓸 수 있어요.', { icon: 'info' });
+    } else {
+      const seq = ++renderSeq;
+      if (cleanupScreen) { try { cleanupScreen(); } catch { /* ignore */ } cleanupScreen = null; }
+      if (cleanupEnhance) { try { cleanupEnhance(); } catch { /* ignore */ } cleanupEnhance = null; }
+      mountErrorScreen(seq, 'offline', { retry: location.hash || '#/today' });
+    }
+  });
+  window.addEventListener('online', () => {
+    const app = document.getElementById('app');
+    if (app?.dataset.screen === 'E1') {
+      toast('인터넷이 다시 연결됐어요', { icon: 'check-circle' });
+      const target = lastValidHash && !lastValidHash.startsWith('#/error') ? lastValidHash : '#/today';
+      if (location.hash === target) renderRoute();
+      else location.hash = target;
+    }
+  });
+
+  const qs = new URLSearchParams(location.search);
+  const { isRoot } = parseHash();
+  const forceLoading = qs.get('loading') === '1';
+  const skipLoading = qs.get('nol') === '1' || qs.get('clean') === '1';
+  const seen = sessionStorage.getItem('liplab.loaded') === '1';
+
+  await renderRoute();
+
+  if (forceLoading || (isRoot && !skipLoading && !seen)) {
+    sessionStorage.setItem('liplab.loaded', '1');
+    await showLoading();
+    if (isRoot && localStorage.getItem('liplab.start') === 'onboarding') {
+      location.hash = '#/onboarding/welcome';
+    }
+  }
+}
+
+boot();

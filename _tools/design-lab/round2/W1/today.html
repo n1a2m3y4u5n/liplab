@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1안 오늘 — 집중 무대형</title>
+<link rel="stylesheet" href="../../../../node_modules/pretendard/dist/web/variable/pretendardvariable.css">
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f4f5f7;
+    --surface-strong: #e8ebef;
+    --line: #e2e5eb;
+    --line-strong: #c5cbd6;
+    --ink: #16191f;
+    --ink-body: #242933;
+    --ink-sub: #4f5766;
+    --ink-muted: #5c6473;
+    --wave-high: #16191f;
+    --wave-mid: #5c6473;
+    --wave-low: #8b93a1;
+    --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.5;
+    letter-spacing: -0.015em;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    width: 390px;
+    min-height: 844px;
+    margin: 0 auto;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+  .icon { width: 22px; height: 22px; display: block; flex: none; }
+
+  /* 상단 헤더 */
+  .topbar {
+    height: 60px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  .card-jump {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+  .card-jump .icon { width: 18px; height: 18px; }
+
+  /* 1뷰포트 집중 무대 */
+  .hero-stage {
+    padding: 16px 20px 32px;
+    display: flex;
+    flex-direction: column;
+  }
+  .greeting {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--ink-sub);
+  }
+  .hero-head {
+    margin-top: 20px;
+  }
+  .kicker-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .step-kicker {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-sub);
+  }
+  .hero-title {
+    margin-top: 6px;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+
+  /* 소리 파형 무대 (단일 표면, 중첩 상자 없음) */
+  .wave-stage {
+    margin-top: 22px;
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 32px 20px 22px;
+  }
+  .pair-row {
+    display: grid;
+    grid-template-columns: 1fr 24px 1fr;
+    align-items: center;
+    gap: 8px;
+  }
+  .syllable-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  .syllable-char {
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  .pair-arrow {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink-sub);
+    text-align: center;
+    padding-bottom: 74px;
+  }
+  .wave-svg {
+    width: 100%;
+    height: 82px;
+    display: block;
+  }
+  .wave-meta {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .legend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .legend-items {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink-body);
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .swatch-high { background: var(--wave-high); }
+  .swatch-mid { background: var(--wave-mid); }
+  .swatch-low { background: var(--wave-low); }
+  .voice-note {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink-sub);
+  }
+
+  /* 주 동작 단추 */
+  .cta-primary {
+    margin-top: 24px;
+    width: 100%;
+    height: 56px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--ink);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+
+  /* 2뷰포트: 이번 주 & 다른 연습 */
+  .section {
+    padding: 32px 20px 0;
+    border-top: 1px solid var(--line);
+  }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .section-title {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .section-meta {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-sub);
+  }
+
+  /* 이번 주 수치 */
+  .week-metrics {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .metric-block {
+    min-height: 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .metric-label {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink-sub);
+  }
+  .metric-val {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .metric-link {
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  /* 소리 지도 20자모 */
+  .map-block {
+    margin-top: 28px;
+    padding-bottom: 32px;
+  }
+  .map-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .map-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .map-count {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-body);
+  }
+  .jamo-grid {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 6px;
+  }
+  .jamo-cell {
+    height: 32px;
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink-sub);
+    font-size: 15px;
+    font-weight: 600;
+    display: grid;
+    place-items: center;
+  }
+  .jamo-cell.done {
+    background: var(--ink);
+    color: #ffffff;
+  }
+
+  /* 다른 연습 목록 (한 줄 양끝 정렬, 화살표 > 반복 금지) */
+  .practice-list {
+    margin-top: 12px;
+    list-style: none;
+  }
+  .practice-item {
+    border-bottom: 1px solid var(--line);
+  }
+  .practice-item:last-child {
+    border-bottom: 0;
+  }
+  .practice-row {
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 0;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .practice-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+  }
+  .practice-name {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .practice-step {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink-body);
+    text-align: right;
+  }
+
+  /* 비의료 고지 */
+  .notice {
+    padding: 24px 20px 28px;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+
+  /* 하단 고정 4탭 바 (100% 너비) */
+  .tabbar {
+    margin-top: auto;
+    width: 100%;
+    height: 72px;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 4px 8px 8px;
+  }
+  .tab {
+    min-height: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-decoration: none;
+    color: var(--ink-sub);
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .tab.active {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .tab .icon { width: 24px; height: 24px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <span class="brand">립랩</span>
+    <a class="card-jump" href="#card">
+      <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,160H40V56H216V200ZM184,96a8,8,0,0,1-8,8H80a8,8,0,0,1,0-16h96A8,8,0,0,1,184,96Zm0,32a8,8,0,0,1-8,8H80a8,8,0,0,1,0-16h96A8,8,0,0,1,184,128Zm0,32a8,8,0,0,1-8,8H80a8,8,0,0,1,0-16h96A8,8,0,0,1,184,160Z"/></svg>
+      <span>대화 카드</span>
+    </a>
+  </header>
+
+  <main>
+    <section class="hero-stage" aria-label="오늘 추천 연습">
+      <div>
+        <p class="greeting">민지님, 오늘 <span class="num">11</span>분 연습했어요</p>
+        <div class="hero-head">
+          <div class="kicker-row">
+            <p class="step-kicker">듣기 3단계 · 오늘 추천</p>
+            <span class="voice-note">기계 생성 음성</span>
+          </div>
+          <h1 class="hero-title">높은 소리 구별</h1>
+        </div>
+
+        <div class="wave-stage">
+          <div class="pair-row">
+            <div class="syllable-col">
+              <span class="syllable-char">소</span>
+              <svg class="wave-svg" viewBox="0 0 132 68" aria-label="소 소리 파형">
+                <line x1="0" y1="34" x2="132" y2="34" stroke="#d5dae2" stroke-width="1"/>
+                <!-- 긴 높은 소리 마찰음(ㅅ) -->
+                <rect x="4"  y="26" width="3" height="16" rx="1.5" fill="#16191f"/>
+                <rect x="10" y="21" width="3" height="26" rx="1.5" fill="#16191f"/>
+                <rect x="16" y="18" width="3" height="32" rx="1.5" fill="#16191f"/>
+                <rect x="22" y="15" width="3" height="38" rx="1.5" fill="#16191f"/>
+                <rect x="28" y="17" width="3" height="34" rx="1.5" fill="#16191f"/>
+                <rect x="34" y="16" width="3" height="36" rx="1.5" fill="#16191f"/>
+                <rect x="40" y="19" width="3" height="30" rx="1.5" fill="#16191f"/>
+                <rect x="46" y="22" width="3" height="24" rx="1.5" fill="#16191f"/>
+                <rect x="52" y="24" width="3" height="20" rx="1.5" fill="#16191f"/>
+                <!-- 중간 전이 -->
+                <rect x="58" y="20" width="3" height="28" rx="1.5" fill="#5c6473"/>
+                <rect x="64" y="14" width="3" height="40" rx="1.5" fill="#5c6473"/>
+                <rect x="70" y="10" width="3" height="48" rx="1.5" fill="#5c6473"/>
+                <!-- 낮은 모음(ㅗ) -->
+                <rect x="76"  y="6"  width="3" height="56" rx="1.5" fill="#8b93a1"/>
+                <rect x="82"  y="4"  width="3" height="60" rx="1.5" fill="#8b93a1"/>
+                <rect x="88"  y="6"  width="3" height="56" rx="1.5" fill="#8b93a1"/>
+                <rect x="94"  y="10" width="3" height="48" rx="1.5" fill="#8b93a1"/>
+                <rect x="100" y="15" width="3" height="38" rx="1.5" fill="#8b93a1"/>
+                <rect x="106" y="20" width="3" height="28" rx="1.5" fill="#8b93a1"/>
+                <rect x="112" y="24" width="3" height="20" rx="1.5" fill="#8b93a1"/>
+                <rect x="118" y="27" width="3" height="14" rx="1.5" fill="#8b93a1"/>
+                <rect x="124" y="30" width="3" height="8"  rx="1.5" fill="#8b93a1"/>
+              </svg>
+            </div>
+
+            <div class="pair-arrow" aria-hidden="true">↔</div>
+
+            <div class="syllable-col">
+              <span class="syllable-char">조</span>
+              <svg class="wave-svg" viewBox="0 0 132 68" aria-label="조 소리 파형">
+                <line x1="0" y1="34" x2="132" y2="34" stroke="#d5dae2" stroke-width="1"/>
+                <!-- 짧은 높은 소리 파찰음(ㅈ) -->
+                <rect x="4"  y="27" width="3" height="14" rx="1.5" fill="#16191f"/>
+                <rect x="10" y="16" width="3" height="36" rx="1.5" fill="#16191f"/>
+                <rect x="16" y="19" width="3" height="30" rx="1.5" fill="#16191f"/>
+                <rect x="22" y="24" width="3" height="20" rx="1.5" fill="#16191f"/>
+                <!-- 중간 전이 -->
+                <rect x="28" y="17" width="3" height="34" rx="1.5" fill="#5c6473"/>
+                <rect x="34" y="11" width="3" height="46" rx="1.5" fill="#5c6473"/>
+                <rect x="40" y="8"  width="3" height="52" rx="1.5" fill="#5c6473"/>
+                <!-- 긴 낮은 모음(ㅗ) -->
+                <rect x="46"  y="5"  width="3" height="58" rx="1.5" fill="#8b93a1"/>
+                <rect x="52"  y="4"  width="3" height="60" rx="1.5" fill="#8b93a1"/>
+                <rect x="58"  y="5"  width="3" height="58" rx="1.5" fill="#8b93a1"/>
+                <rect x="64"  y="7"  width="3" height="54" rx="1.5" fill="#8b93a1"/>
+                <rect x="70"  y="9"  width="3" height="50" rx="1.5" fill="#8b93a1"/>
+                <rect x="76"  y="12" width="3" height="44" rx="1.5" fill="#8b93a1"/>
+                <rect x="82"  y="15" width="3" height="38" rx="1.5" fill="#8b93a1"/>
+                <rect x="88"  y="18" width="3" height="32" rx="1.5" fill="#8b93a1"/>
+                <rect x="94"  y="21" width="3" height="26" rx="1.5" fill="#8b93a1"/>
+                <rect x="100" y="24" width="3" height="20" rx="1.5" fill="#8b93a1"/>
+                <rect x="106" y="26" width="3" height="16" rx="1.5" fill="#8b93a1"/>
+                <rect x="112" y="28" width="3" height="12" rx="1.5" fill="#8b93a1"/>
+                <rect x="118" y="30" width="3" height="8"  rx="1.5" fill="#8b93a1"/>
+                <rect x="124" y="31" width="3" height="6"  rx="1.5" fill="#8b93a1"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="wave-meta">
+            <div class="legend-items">
+              <span class="legend-item"><i class="swatch swatch-high"></i>높은</span>
+              <span class="legend-item"><i class="swatch swatch-mid"></i>중간</span>
+              <span class="legend-item"><i class="swatch swatch-low"></i>낮은 소리</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <a class="cta-primary" href="listen.html">높은 소리 구별 5분 하기</a>
+    </section>
+
+    <section class="section" aria-label="이번 주 기록">
+      <div class="section-head">
+        <h2 class="section-title">이번 주</h2>
+      </div>
+      <div class="week-metrics">
+        <div class="metric-block">
+          <span class="metric-label">연습한 날·시간</span>
+          <span class="metric-val num">2일·21분</span>
+        </div>
+        <a class="metric-link" href="#review">
+          <span class="metric-label">다시 들을 짝</span>
+          <span class="metric-val num">3개</span>
+        </a>
+      </div>
+
+      <div class="map-block">
+        <div class="map-head">
+          <span class="map-title">소리 지도</span>
+          <span class="map-count num">20개 중 2개</span>
+        </div>
+        <div class="jamo-grid" aria-label="한글 소리 20개 진행 상태">
+          <span class="jamo-cell done">ㄱ</span>
+          <span class="jamo-cell done">ㄴ</span>
+          <span class="jamo-cell">ㄷ</span>
+          <span class="jamo-cell">ㄹ</span>
+          <span class="jamo-cell">ㅁ</span>
+          <span class="jamo-cell">ㅂ</span>
+          <span class="jamo-cell">ㅅ</span>
+          <span class="jamo-cell">ㅇ</span>
+          <span class="jamo-cell">ㅈ</span>
+          <span class="jamo-cell">ㅊ</span>
+          <span class="jamo-cell">ㅋ</span>
+          <span class="jamo-cell">ㅌ</span>
+          <span class="jamo-cell">ㅍ</span>
+          <span class="jamo-cell">ㅎ</span>
+          <span class="jamo-cell">ㅏ</span>
+          <span class="jamo-cell">ㅓ</span>
+          <span class="jamo-cell">ㅗ</span>
+          <span class="jamo-cell">ㅜ</span>
+          <span class="jamo-cell">ㅡ</span>
+          <span class="jamo-cell">ㅣ</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-label="다른 연습">
+      <div class="section-head">
+        <h2 class="section-title">다른 연습</h2>
+      </div>
+      <ul class="practice-list">
+        <li class="practice-item">
+          <a class="practice-row" href="#lip">
+            <span class="practice-left">
+              <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"/></svg>
+              <span class="practice-name">독화</span>
+            </span>
+            <span class="practice-step">1단계 입모양 익히기</span>
+          </a>
+        </li>
+        <li class="practice-item">
+          <a class="practice-row" href="#speak">
+            <span class="practice-left">
+              <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,176a48.05,48.05,0,0,0,48-48V64a48,48,0,0,0-96,0v64A48.05,48.05,0,0,0,128,176ZM96,64a32,32,0,0,1,64,0v64a32,32,0,0,1-64,0Zm40,143.6V240a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64,64,0,0,0,128,0,8,8,0,0,1,16,0A80.11,80.11,0,0,1,136,207.6Z"/></svg>
+              <span class="practice-name">말하기</span>
+            </span>
+            <span class="practice-step">1단계 목소리 크기</span>
+          </a>
+        </li>
+        <li class="practice-item">
+          <a class="practice-row" href="#dialog">
+            <span class="practice-left">
+              <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168,112a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,112Zm-8,24H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm72-8A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Zm-16,0A88,88,0,1,0,51.81,172.06a8,8,0,0,1,.66,6.54L40,216,77.4,203.53a7.85,7.85,0,0,1,2.53-.42,8,8,0,0,1,4,1.08A88,88,0,0,0,216,128Z"/></svg>
+              <span class="practice-name">상황 대화</span>
+            </span>
+            <span class="practice-step">병원 접수부터 수납까지</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <p class="notice">듣기 연습이에요. 진단·치료하지 않아요.</p>
+  </main>
+
+  <nav class="tabbar" aria-label="주요 메뉴">
+    <a class="tab active" href="today.html" aria-current="page">
+      <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"/></svg>
+      <span>오늘</span>
+    </a>
+    <a class="tab" href="#practice">
+      <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,104a8,8,0,0,1-16,0,72,72,0,0,0-144,0c0,26.7,8.53,34.92,17.57,43.64C82.21,156,92,165.41,92,188a36,36,0,0,0,36,36c10.24,0,18.45-4.16,25.83-13.09a8,8,0,1,1,12.34,10.18C155.81,233.64,143,240,128,240a52.06,52.06,0,0,1-52-52c0-15.79-5.68-21.27-13.54-28.84C52.46,149.5,40,137.5,40,104a88,88,0,0,1,176,0Zm-38.13,57.08A8,8,0,0,0,166.93,164,8,8,0,0,1,152,160c0-9.33,4.82-15.76,10.4-23.2,6.37-8.5,13.6-18.13,13.6-32.8a48,48,0,0,0-96,0,8,8,0,0,0,16,0,32,32,0,0,1,64,0c0,9.33-4.82,15.76-10.4,23.2-6.37,8.5-13.6,18.13-13.6,32.8a24,24,0,0,0,44.78,12A8,8,0,0,0,177.87,161.08Z"/></svg>
+      <span>연습</span>
+    </a>
+    <a class="tab" href="#talk">
+      <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168,112a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,112Zm-8,24H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm72-8A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Zm-16,0A88,88,0,1,0,51.81,172.06a8,8,0,0,1,.66,6.54L40,216,77.4,203.53a7.85,7.85,0,0,1,2.53-.42,8,8,0,0,1,4,1.08A88,88,0,0,0,216,128Z"/></svg>
+      <span>대화</span>
+    </a>
+    <a class="tab" href="#me">
+      <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></svg>
+      <span>나</span>
+    </a>
+  </nav>
+</div>
+</body>
+</html>

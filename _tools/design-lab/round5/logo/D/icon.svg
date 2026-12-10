@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" fill="none" role="img" aria-label="립랩 심볼 아이콘 — D안 ㄹㅂ 모노그램">
+  <title>립랩</title>
+  <!-- Full-bleed Vivid Emerald canvas; architectural ㄹㅂ monogram on strict 136/108/136/108/136 grid -->
+  <rect width="1024" height="1024" fill="#008A5E"/>
+  <!-- Left monolith: ㄹ (x: 136..480, y: 200..824) -->
+  <path d="M 136 200 H 480 V 580 H 256 V 688 H 480 V 824 H 136 V 444 H 360 V 336 H 136 Z" fill="#FFFFFF"/>
+  <!-- Right monolith: ㅂ (x: 544..888, y: 200..824, aligned on identical horizontal bands) -->
+  <path d="M 544 200 H 656 V 444 H 776 V 200 H 888 V 824 H 544 Z M 656 580 V 688 H 776 V 580 Z" fill="#FFFFFF" fill-rule="evenodd"/>
+</svg>

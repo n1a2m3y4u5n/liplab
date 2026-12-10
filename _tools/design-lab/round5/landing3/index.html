@@ -1,0 +1,2294 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="bc1">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>립랩 — 3D 입모양과 소리 파형으로 익히는 한국어 연습실</title>
+<meta name="description" content="실시간 3D 입모양과 소리 파형, 목소리 높낮이 선, 맞춤 대화까지. 브라우저에서 바로 여는 하루 5분 한국어 연습실." />
+<meta property="og:title" content="립랩 — 소리가 보이는 연습실" />
+<meta property="og:description" content="실시간 3D 입모양과 소리 파형이 한 화면에서 같이 움직여요." />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="../brand/og-image.png" />
+<link rel="icon" type="image/svg+xml" href="../brand/favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="../brand/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="../brand/favicon-16.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="../brand/app-icon-180.png" />
+<link rel="stylesheet" href="../web/tokens.css" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "청력검사나 의료기기인가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "아니에요. 말소리 연습과 소통을 돕는 학습 도구예요. 정확한 청력은 병원에서 확인해 주세요."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "3D 입모양과 들리는 소리는 어떻게 만드나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "한글 음절에 맞춰 실시간으로 움직이는 3D 모델과 기계 생성 음성으로 만들어요. 3D가 안 열리는 기기에서는 입모양 그림과 파형으로 이어져요."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "녹음한 목소리나 적은 상황은 저장되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "녹음과 높낮이 계산은 기기 안에서만 처리해요. 맞춤 대화에 적은 문장은 저장하지 않고 바로 비워요."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "소리가 거의 들리지 않아도 쓸 수 있나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "쓸 수 있어요. 독화와 큰 글씨 대화 카드를 맨 앞에 두고 말하기는 건너뛸 수 있어요."
+      }
+    }
+  ]
+}
+</script>
+<style>
+/* =====================================================================
+   립랩 소개 페이지 3판 (LP3b)
+   - 단일 12단 격자 정렬 · 모든 글은 소속 면/카드 안에 배치
+   - 구역마다 다른 바탕 면(흰색 · 연회색 · 유형 연한 면)
+   - 누르지 않아도 스크롤만으로 자동 시연 + 구역별 SVG 모션 그래픽
+   ===================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--t-base);
+  line-height: var(--lh-base);
+  color: var(--c-ink-body);
+  background: var(--c-surface);
+  letter-spacing: var(--track-body);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, a { font: inherit; color: inherit; letter-spacing: inherit; }
+button { background: none; border: none; cursor: pointer; }
+a { text-decoration: none; color: inherit; }
+img, svg { display: block; }
+ul, ol { list-style: none; }
+
+:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+
+.skip-link {
+  position: absolute; top: -100px; left: 16px; z-index: 100;
+  padding: 12px 18px; border-radius: var(--r-control);
+  background: var(--c-ink); color: var(--c-on-brand);
+  font-weight: var(--w-bold); font-size: var(--t-sm);
+}
+.skip-link:focus { top: 16px; }
+
+/* ---------- 단일 12단 격자 컨테이너 (전 구역 왼쪽 시작선·열 폭 통일) ---------- */
+.wrap {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.grid-12 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+@media (min-width: 1024px) {
+  .wrap { padding: 0 40px; }
+  .grid-12 {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .col-1-5  { grid-column: 1 / 5; }
+  .col-1-6  { grid-column: 1 / 6; }
+  .col-1-7  { grid-column: 1 / 7; }
+  .col-1-8  { grid-column: 1 / 8; }
+  .col-1-13 { grid-column: 1 / 13; }
+  .col-5-13 { grid-column: 5 / 13; }
+  .col-6-13 { grid-column: 6 / 13; }
+  .col-7-13 { grid-column: 7 / 13; }
+  .col-8-13 { grid-column: 8 / 13; }
+}
+
+/* ---------- 공용 아이콘 + 도카 ---------- */
+.ico { width: 24px; height: 24px; flex-shrink: 0; }
+.ico-sm { width: 20px; height: 20px; flex-shrink: 0; }
+.ico-xs { width: 16px; height: 16px; flex-shrink: 0; }
+
+.doka-2d {
+  display: block;
+  overflow: visible;
+  --dk-base: var(--c-brand);
+  --dk-shade: var(--c-brand-press);
+}
+
+/* ---------- 공용 단추 ---------- */
+.btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  text-align: center;
+  user-select: none;
+  transition:
+    transform var(--m-fast) var(--ease-out),
+    background-color var(--m-fast) var(--ease-out),
+    border-color var(--m-fast) var(--ease-out);
+}
+.btn-primary {
+  min-height: var(--btn-h);
+  padding: 0 26px;
+  border-radius: var(--r-btn);
+  background: var(--c-brand);
+  color: var(--c-on-brand);
+  font-size: var(--btn-font);
+  font-weight: var(--btn-weight);
+  line-height: 1;
+  box-shadow: var(--shadow-btn-primary);
+}
+.btn-primary:hover { background: var(--c-brand-hover); box-shadow: var(--shadow-btn-primary-hover); }
+.btn-primary:active { background: var(--c-brand-press); transform: scale(var(--press-scale)); }
+
+.btn-secondary {
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: var(--r-control);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  border: 1.5px solid var(--c-line);
+  font-size: var(--t-sm);
+  font-weight: var(--w-bold);
+  line-height: 1;
+}
+.btn-secondary:hover { background: var(--c-surface-hover); border-color: var(--c-ink); }
+.btn-sm {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--r-control);
+  font-size: var(--t-sm);
+}
+@media (min-width: 1024px) {
+  .btn-primary { min-height: var(--btn-h-pc); }
+}
+
+/* ---------- 공용 구역 바탕 띠 + 머리글 (일관된 여백 · 선명한 경계) ---------- */
+.band {
+  padding: 76px 0;
+  border-bottom: 1px solid var(--c-line-soft);
+}
+.band--white { background: var(--c-surface); }
+.band--gray  { background: var(--c-bg); }
+.band--talk  { background: var(--c-type-talk-tint); }
+@media (min-width: 1024px) {
+  .band { padding: 132px 0; }
+}
+
+.sec-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+.sec-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 5px 12px;
+  border-radius: var(--r-full);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line-soft);
+  font-size: 14px;
+  font-weight: var(--w-bold);
+  color: var(--c-ink);
+}
+.band--white .sec-tag { background: var(--c-bg); }
+.sec-tag__num {
+  font-variant-numeric: tabular-nums;
+  color: var(--c-ink-2);
+}
+.sec-title {
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: var(--w-bold);
+  letter-spacing: -0.03em;
+  color: var(--c-ink);
+}
+.sec-sub {
+  font-size: 16px;
+  line-height: 1.6;
+  font-weight: var(--w-regular);
+  color: var(--c-ink-body);
+  max-width: 580px;
+}
+@media (min-width: 1024px) {
+  .sec-head { margin-bottom: 44px; gap: 14px; }
+  .sec-title { font-size: clamp(36px, 3.1vw, 44px); }
+  .sec-sub { font-size: 17px; }
+}
+
+/* ---------- 공용 카드 면 ---------- */
+.card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-line-soft);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* =====================================================================
+   헤더
+   ===================================================================== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--c-line-soft);
+}
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 20px;
+  font-weight: var(--w-bold);
+  letter-spacing: var(--track-head);
+  color: var(--c-ink);
+}
+.brand__mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--c-brand);
+  color: var(--c-on-brand);
+  display: grid;
+  place-items: center;
+}
+.brand__logo {
+  height: 30px;
+  width: auto;
+  display: block;
+}
+.brand__logo--foot {
+  height: 28px;
+}
+.site-nav {
+  display: none;
+  align-items: center;
+  gap: 4px;
+}
+.site-nav a {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--r-control);
+  display: inline-flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: var(--w-semibold);
+  color: var(--c-ink-body);
+  transition: background-color var(--m-fast) var(--ease-out), color var(--m-fast) var(--ease-out);
+}
+.site-nav a:hover { background: var(--c-bg); color: var(--c-ink); }
+@media (min-width: 1024px) {
+  .site-nav { display: flex; }
+}
+
+/* =====================================================================
+   1. 첫 화면 — 12단 격자 좌측 카피 패널 + 우측 자동 시연 3D 얼굴 무대
+   ===================================================================== */
+.hero {
+  background: var(--c-surface);
+  padding: 28px 0 64px;
+  border-bottom: 1px solid var(--c-line-soft);
+}
+.hero-copy-card {
+  background: var(--c-bg);
+  border: 1px solid var(--c-line-soft);
+  border-radius: var(--r-card);
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+.hero-copy-top {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 5px 12px;
+  border-radius: var(--r-full);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line-soft);
+  font-size: 14px;
+  font-weight: var(--w-bold);
+  color: var(--c-ink);
+}
+.hero-title {
+  font-size: 34px;
+  line-height: 1.14;
+  font-weight: var(--w-bold);
+  letter-spacing: -0.035em;
+  color: var(--c-ink);
+}
+.hero-desc {
+  font-size: 16px;
+  line-height: 1.62;
+  color: var(--c-ink-body);
+}
+.hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* 3D 얼굴 무대 (조작 단추 없이 자동 순환 · 현재 글자와 파형만 또렷하게 표시) */
+.hero-stage {
+  position: relative;
+  border-radius: var(--r-card);
+  background: var(--grad-hero-brand);
+  border: 1px solid rgba(21, 93, 252, 0.18);
+  box-shadow: var(--shadow-hero);
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 430px;
+}
+.hero-stage__top {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom: 1px solid var(--c-line-soft);
+}
+.hero-live-word {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.hero-live-word__char {
+  font-size: 34px;
+  line-height: 1;
+  font-weight: var(--w-bold);
+  color: var(--c-brand);
+  letter-spacing: var(--track-head);
+}
+.hero-live-word__cue {
+  font-size: 15px;
+  font-weight: var(--w-bold);
+  color: var(--c-ink);
+}
+.hero-live-cam {
+  padding: 5px 12px;
+  border-radius: var(--r-full);
+  background: var(--c-bg);
+  border: 1px solid var(--c-line-soft);
+  font-size: 14px;
+  font-weight: var(--w-bold);
+  color: var(--c-ink-2);
+  white-space: nowrap;
+}
+
+.hero-stage__canvas-area {
+  position: relative;
+  width: 100%;
+  min-height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.hero-3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.hero-3d-fallback {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+.hero-3d-fallback svg { width: 100%; max-width: 280px; height: auto; }
+.hero-3d-fallback__text {
+  font-size: 15px;
+  font-weight: var(--w-bold);
+  color: var(--c-ink);
+}
+
+.hero-stage__dock {
+  position: relative;
+  z-index: 4;
+  background: var(--c-surface);
+  border-top: 1px solid var(--c-line-soft);
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hero-wave-svg {
+  width: 100%;
+  height: 64px;
+}
+.hero-wave-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: var(--w-semibold);
+  color: var(--c-ink-2);
+}
+.hero-wave-meta strong { color: var(--c-ink); font-weight: var(--w-bold); }
+.hero-syl-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.hero-syl-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: var(--w-bold);
+  color: var(--c-ink-2);
+  background: var(--c-bg);
+  transition: background-color var(--m-base) var(--ease-out), color var(--m-base) var(--ease-out);
+}
+.hero-syl-dot.is-now {
+  background: var(--c-brand);
+  color: var(--c-on-brand);
+}
+.hero-syl-dot.is-now.is-b {
+  background: var(--c-accent-2);
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    padding: 36px 0 88px;
+  }
+  .hero-copy-card {
+    padding: 44px 40px;
+  }
+  .hero-title {
+    font-size: clamp(42px, 3.6vw, 52px);
+    line-height: 1.12;
+  }
+  .hero-desc { font-size: 18px; }
+  .hero-stage {
+    grid-template-rows: 1fr auto;
+    min-height: 590px;
+  }
+  .hero-stage__top {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    right: 18px;
+    padding: 0;
+    background: transparent;
+    border-bottom: none;
+    pointer-events: none;
+  }
+  .hero-live-word {
+    padding: 10px 18px;
+    border-radius: var(--r-tile);
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--c-line-soft);
+    box-shadow: var(--shadow-tile);
+  }
+  .hero-live-word__char { font-size: 42px; }
+  .hero-live-cam {
+    padding: 8px 14px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: var(--shadow-tile);
+  }
+  .hero-stage__canvas-area { min-height: 460px; }
+  .hero-stage__dock { padding: 18px 24px; }
+}
+
+/* =====================================================================
+   2. 01 누구를 위한 연습실 — 비대칭 12단 격자 카드 + 스크롤 선 드로잉 SVG
+   ===================================================================== */
+.scene-card {
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+.scene-card--wide {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: center;
+}
+.scene-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.scene-num {
+  font-size: clamp(44px, 5vw, 68px);
+  line-height: 1;
+  font-weight: var(--w-bold);
+  letter-spacing: -0.04em;
+  color: var(--c-brand);
+}
+.scene-place {
+  font-size: 22px;
+  font-weight: var(--w-bold);
+  color: var(--c-ink);
+  letter-spacing: var(--track-head);
+}
+.scene-quote {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--c-ink-body);
+}
+.scene-svg-box {
+  background: var(--c-bg);
+  border: 1px solid var(--c-line-soft);
+  border-radius: var(--r-tile);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.scene-svg-box svg {
+  width: 100%;
+  height: auto;
+}
+
+/* 기본 상태는 100% 완성 그림 · 스크롤 진입(.is-replay) 시에만 선 드로잉 재생 */
+.draw-svg .draw-path {
+  stroke-dasharray: 460;
+  stroke-dashoffset: 0;
+}
+.draw-svg .draw-fill {
+  opacity: 1;
+}
+.draw-svg.is-replay .draw-path {
+  animation: drawStroke 1050ms var(--ease-out) both;
+}
+.draw-svg.is-replay .draw-fill {
+  animation: fadeFill 520ms var(--ease-out) 380ms both;
+}
+@keyframes drawStroke {
+  from { stroke-dashoffset: 460; }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes fadeFill {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@media (min-width: 1024px) {
+  .scene-card { padding: 34px 36px; }
+  .scene-card--wide {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 36px;
+  }
+  .scene-card--full {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 48px;
+  }
+}
+
+/* =====================================================================
+   3. 02 네 가지 연습 — 12단 비대칭 벤토 + 자동 시연 SVG 모션 그래픽
+   ===================================================================== */
+.feat-card {
+  --tc: var(--c-type-listen);
+  --tt: var(--grad-hero-listen);
+  border-radius: var(--r-card);
+  background: var(--tt);
+  border: 1px solid var(--c-line-soft);
+  box-shadow: var(--shadow-card);
+  padding: 26px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+}
+.feat-card[data-ft="listen"] { --tc: var(--c-type-listen); --tt: var(--grad-hero-listen); }
+.feat-card[data-ft="lips"]   { --tc: var(--c-type-lips);   --tt: var(--grad-hero-lips); }
+.feat-card[data-ft="speak"]  { --tc: var(--c-type-speak);  --tt: var(--grad-hero-speak); }
+.feat-card[data-ft="talk"]   { --tc: var(--c-type-talk);   --tt: var(--grad-hero-talk); }
+
+.feat-card__head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.feat-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 5px 12px;
+  border-radius: var(--r-full);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line-soft);
+  font-size: 15px;
+  font-weight: var(--w-bold);
+  color: var(--tc);
+}
+.feat-card__title {
+  font-size: 24px;
+  line-height: 1.24;
+  font-weight: var(--w-bold);
+  letter-spacing: -0.025em;
+  color: var(--c-ink);
+}
+
+/* 안쪽 앱 화면 카드 틀 (4면 닫힘 · 흰 바탕 · 부드러운 그림자) */
+.feat-demo {
+  background: var(--c-surface);
+  border: 1px solid rgba(16, 24, 40, 0.09);
+  border-radius: var(--r-tile);
+  box-shadow: var(--shadow-stage);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* 듣기: 두 파형 갈라짐 SVG */
+.wave-split-row {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: var(--r-control);
+  background: var(--c-bg);
+}
+.wave-split-char {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: var(--w-bold);
+  color: var(--c-on-brand);
+  background: var(--c-type-listen);
+}
+.wave-split-char.is-jo { background: var(--c-accent-2); }
+.wave-split-svg { width: 100%; height: 52px; }
+.wave-split-svg .wave-grow {
+  stroke-dasharray: 640;
+  stroke-dashoffset: 0;
+}
+.feat-card.is-replay .wave-grow {
+  animation: waveDraw 1100ms var(--ease-out) both;
+}
+@keyframes waveDraw {
+  from { stroke-dashoffset: 640; }
+  to   { stroke-dashoffset: 0; }
+}
+.wave-split-cap {
+  font-size: 14px;
+  font-weight: var(--w-bold);
+  color: var(--c-ink-2);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* 독화: 입술 윤곽 모핑 SVG (바 · 파 · 마) */
+.lips-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0 4px;
+}
+.lips-svg {
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+}
+.lips-syl-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+.lips-syl-chip {
+  height: 44px;
+  border-radius: var(--r-control);
+  background: var(--c-bg);
+  border: 1px solid var(--c-line-soft);
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: var(--w-bold);
+  color: var(--c-ink-2);
+  transition: background-color var(--m-base) var(--ease-out), color var(--m-base) var(--ease-out), border-color var(--m-base) var(--ease-out);
+}
+.lips-syl-chip.is-now {
+  background: var(--c-type-lips);
+  border-color: var(--c-type-lips);
+  color: var(--c-on-brand);
+}
+
+/* 말하기: 높낮이 선 드로잉 + 점 따라가기 SVG (점수 금지 · 목표 선과 내 선만) */
+.speak-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.speak-phrase {
+  font-size: 19px;
+  font-weight: var(--w-bold);
+  color: var(--c-ink);
+}
+.speak-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: var(--w-bold);
+  color: var(--c-ink-2);
+}
+.speak-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.speak-legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
+.speak-legend .lg-target { border-top: 2.5px dashed var(--c-line); height: 0; }
+.speak-legend .lg-mine { background: var(--c-type-speak); }
+.speak-svg-wrap {
+  background: var(--c-bg);
+  border-radius: var(--r-control);
+  padding: 14px 12px 10px;
+}
+.speak-svg-wrap svg { width: 100%; height: auto; }
+.speak-line {
+  stroke-dasharray: 760;
+  stroke-dashoffset: 0;
+}
+.feat-card.is-replay .speak-line {
+  animation: speakDraw 1200ms var(--ease-out) both;
+}
+@keyframes speakDraw {
+  from { stroke-dashoffset: 760; }
+  to   { stroke-dashoffset: 0; }
+}
+.speak-dot { opacity: 1; }
+.feat-card.is-replay .speak-dot {
+  animation: fadeFill 300ms var(--ease-out) 1000ms both;
+}
+
+/* 대화 카드: 큰 글씨 자동 전환 + 말풍선 */
+.talk-card-box {
+  border: 2px solid var(--c-type-talk);
+  border-radius: var(--r-tile);
+  padding: 24px 20px;
+  background: var(--c-type-talk-tint);
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+.talk-card-msg {
+  font-size: clamp(22px, 2.2vw, 28px);
+  line-height: 1.3;
+  font-weight: var(--w-bold);
+  color: var(--c-ink);
+  letter-spacing: var(--track-head);
+  transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out);
+}
+.talk-card-msg.is-swap {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.talk-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.talk-pill {
+  padding: 8px 14px;
+  border-radius: var(--r-full);
+  background: var(--c-bg);
+  border: 1px solid var(--c-line-soft);
+  font-size: 14px;
+  font-weight: var(--w-bold);
+  color: var(--c-ink-2);
+  transition: background-color var(--m-base) var(--ease-out), color var(--m-base) var(--ease-out), border-color var(--m-base) var(--ease-out);
+}
+.talk-pill.is-now {
+  background: var(--c-type-talk);
+  border-color: var(--c-type-talk);
+  color: var(--c-on-brand);
+}
+
+@media (min-width: 1024px) {
+  .feat-card { padding: 32px 30px; }
+  .feat-card__title { font-size: 26px; }
+  .feat-demo { padding: 24px; }
+}
+
+/* =====================================================================
+   4. 03 내 상황 맞춤 대화 — 자동 말풍선 팝인 + 우측 정렬 카드
+   ===================================================================== */
+.p9-device {
+  background: var(--c-surface);
+  border: 1px solid rgba(15, 118, 110, 0.18);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-stage);
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.p9-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--c-line-soft);
+}
+.p9-scenario {
+  font-size: 20px;
+  font-weight: var(--w-bold);
+  color: var(--c-ink);
+}
+.p9-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--r-full);
+  background: var(--c-bg);
+  font-size: 14px;
+  font-weight: var(--w-bold);
+  color: var(--c-ink-2);
+}
+.p9-bubbles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.p9-bubble {
+  max-width: 88%;
+  padding: 14px 16px;
+  border-radius: 16px;
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: var(--w-semibold);
+  opacity: 1;
+  transform: none;
+}
+.p9-device.is-replay .p9-bubble {
+  animation: bubblePop 420ms var(--ease-out) both;
+}
+.p9-device.is-replay .p9-bubble:nth-child(2) { animation-delay: 180ms; }
+.p9-device.is-replay .p9-bubble:nth-child(3) { animation-delay: 360ms; }
+.p9-device.is-replay .p9-bubble:nth-child(4) { animation-delay: 540ms; }
+@keyframes bubblePop {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.p9-bubble--other {
+  align-self: flex-start;
+  background: var(--c-bg);
+  border: 1px solid var(--c-line-soft);
+  color: var(--c-ink);
+  border-bottom-left-radius: 6px;
+}
+.p9-bubble--hint {
+  align-self: flex-start;
+  background: var(--c-type-talk-tint);
+  border: 1px solid rgba(15, 118, 110, 0.24);
+  color: var(--c-type-talk);
+  font-weight: var(--w-bold);
+  border-bottom-left-radius: 6px;
+}
+.p9-bubble--me {
+  align-self: flex-end;
+  background: var(--c-type-talk);
+  color: var(--c-on-brand);
+  border-bottom-right-radius: 6px;
+}
+.p9-bubble__who {
+  display: block;
+  font-size: 13px;
+  font-weight: var(--w-bold);
+  opacity: 0.78;
+  margin-bottom: 4px;
+}
+
+.p9-copy-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-line-soft);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+.p9-copy-top {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@media (min-width: 1024px) {
+  .p9-device { padding: 32px; }
+  .p9-copy-card { padding: 36px 34px; }
+}
+
+/* =====================================================================
+   5. 04 내 수준 맞춤 + 20개 소리 지도 — L1 물 차오르기 SVG + 소리 지도
+   ===================================================================== */
+.water-card {
+  background: var(--c-bg);
+  border: 1px solid var(--c-line-soft);
+  border-radius: var(--r-card);
+  padding: 26px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+.water-card__title {
+  font-size: 20px;
+  font-weight: var(--w-bold);
+  color: var(--c-ink);
+}
+.water-svg-box {
+  background: var(--c-surface);
+  border: 1px solid var(--c-line-soft);
+  border-radius: var(--r-tile);
+  padding: 20px 16px 14px;
+}
+.water-svg {
+  width: 100%;
+  height: auto;
+}
+.water-bar-fill {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transform: scaleY(1);
+}
+.water-card.is-replay .water-bar-fill {
+  animation: waterFill 1050ms var(--ease-out) both;
+}
+@keyframes waterFill {
+  from { transform: scaleY(0.12); }
+  to   { transform: scaleY(1); }
+}
+.water-bubble {
+  animation: bubbleRise 2.8s var(--ease-out) infinite;
+}
+.water-bubble.b2 { animation-delay: 0.9s; }
+.water-bubble.b3 { animation-delay: 1.7s; }
+@keyframes bubbleRise {
+  0%   { transform: translateY(14px); opacity: 0; }
+  30%  { opacity: 0.7; }
+  100% { transform: translateY(-28px); opacity: 0; }
+}
+.water-foot {
+  font-size: 15px;
+  font-weight: var(--w-semibold);
+  color: var(--c-ink-2);
+}
+
+.map-shell {
+  background: var(--c-bg);
+  border: 1px solid var(--c-line-soft);
+  border-radius: var(--r-card);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+}
+.map-card {
+  background: var(--c-surface);
+  border: 1px solid rgba(16, 24, 40, 0.08);
+  border-radius: var(--r-tile);
+  box-shadow: var(--shadow-stage);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  height: 100%;
+}
+.map-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.map-title {
+  font-size: 20px;
+  font-weight: var(--w-bold);
+  color: var(--c-ink);
+}
+.map-legend {
+  display: flex;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: var(--w-semibold);
+  color: var(--c-ink-2);
+}
+.map-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.map-dot { width: 10px; height: 10px; border-radius: var(--r-full); display: inline-block; }
+.map-dot.is-done  { background: var(--c-brand); }
+.map-dot.is-doing { background: var(--c-brand-tint-2); border: 2px solid var(--c-brand); }
+.map-dot.is-todo  { background: var(--c-subtle); }
+
+.map-group-label {
+  font-size: 14px;
+  font-weight: var(--w-bold);
+  color: var(--c-ink-2);
+  margin-bottom: 8px;
+}
+.map-cells {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.map-cell {
+  min-height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  font-weight: var(--w-bold);
+  background: var(--c-bg);
+  color: var(--c-ink);
+  transition: transform 420ms var(--ease-out), background-color 420ms var(--ease-out);
+}
+.map-cell.is-done { background: var(--c-brand); color: var(--c-on-brand); }
+.map-cell.is-doing { background: var(--c-brand-tint); border: 2px solid var(--c-brand); color: var(--c-brand-ink); }
+
+.map-pairs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--c-line-soft);
+}
+.map-pair {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: var(--r-control);
+  background: var(--c-bg);
+  font-size: 15px;
+  font-weight: var(--w-bold);
+  color: var(--c-ink);
+}
+.map-pair span:last-child { color: var(--c-brand-ink); }
+
+@media (min-width: 1024px) {
+  .water-card { padding: 32px 28px; }
+  .map-shell { padding: 22px; }
+  .map-card { padding: 28px; }
+  .map-pairs { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* =====================================================================
+   6. 05 요금 — 연회색 바탕 + 무료 카드(SVG 체크 드로잉) + 구독 원장 카드
+   ===================================================================== */
+.price-free-card {
+  background: var(--c-brand-tint);
+  border: 1px solid rgba(21, 93, 252, 0.22);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+  padding: 30px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+}
+.price-free-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.price-free-top h3 {
+  font-size: 24px;
+  font-weight: var(--w-bold);
+  color: var(--c-ink);
+}
+.price-free-zero {
+  font-size: clamp(52px, 5vw, 72px);
+  line-height: 1;
+  font-weight: var(--w-bold);
+  letter-spacing: -0.04em;
+  color: var(--c-brand);
+}
+.price-free-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: var(--w-bold);
+  color: var(--c-ink);
+}
+.chk-svg { width: 22px; height: 22px; flex-shrink: 0; }
+.chk-svg path {
+  stroke-dasharray: 44;
+  stroke-dashoffset: 0;
+}
+.price-free-card.is-replay .chk-svg path {
+  animation: chkDraw 560ms var(--ease-out) both;
+}
+@keyframes chkDraw {
+  from { stroke-dashoffset: 44; }
+  to   { stroke-dashoffset: 0; }
+}
+
+.price-ledger {
+  padding: 30px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+.price-ledger__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--c-line-soft);
+}
+.price-ledger__head h3 { font-size: 22px; font-weight: var(--w-bold); color: var(--c-ink); }
+.price-ledger__head span { font-size: 14px; font-weight: var(--w-semibold); color: var(--c-ink-2); }
+
+.tier-list { display: flex; flex-direction: column; }
+.tier-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--c-line-soft);
+}
+.tier-item:last-child { border-bottom: none; }
+.tier-name { font-size: 19px; font-weight: var(--w-bold); color: var(--c-ink); }
+.tier-price { font-size: 20px; font-weight: var(--w-bold); color: var(--c-ink); text-align: right; white-space: nowrap; }
+.tier-price small { font-size: 15px; font-weight: var(--w-medium); color: var(--c-ink-2); margin-right: 4px; }
+@media (min-width: 1024px) {
+  .price-free-card, .price-ledger { padding: 34px 32px; }
+}
+
+/* =====================================================================
+   7. 06 만든 사람들 — 흰 바탕 + 정렬 카드 로스터
+   ===================================================================== */
+.team-intro-card {
+  background: var(--c-bg);
+  border: 1px solid var(--c-line-soft);
+  border-radius: var(--r-card);
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+.team-intro-top { display: flex; flex-direction: column; gap: 14px; }
+.team-roster {
+  overflow: hidden;
+}
+.team-roster li {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--c-line-soft);
+}
+.team-roster li:last-child { border-bottom: none; }
+.member-initial {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-full);
+  background: var(--c-bg);
+  border: 1px solid var(--c-line-soft);
+  color: var(--c-ink);
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  font-weight: var(--w-bold);
+}
+.member-name { font-size: 18px; font-weight: var(--w-bold); color: var(--c-ink); }
+.member-role { font-size: 15px; font-weight: var(--w-medium); color: var(--c-ink-2); text-align: right; }
+
+@media (min-width: 1024px) {
+  .team-intro-card { padding: 34px 32px; }
+  .team-roster li { padding: 20px 28px; }
+}
+
+/* =====================================================================
+   8. 07 자주 묻는 질문 (연회색 바탕) + 마무리 CTA (흰 바탕) + 바닥글
+   ===================================================================== */
+.faq-intro-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-line-soft);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.faq-list { overflow: hidden; }
+.faq-item {
+  border-bottom: 1px solid var(--c-line-soft);
+  padding: 0 24px;
+}
+.faq-item:last-child { border-bottom: none; }
+.faq-item summary {
+  list-style: none;
+  min-height: 68px;
+  padding: 18px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+  font-size: 17px;
+  font-weight: var(--w-bold);
+  color: var(--c-ink);
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary svg {
+  color: var(--c-ink);
+  flex-shrink: 0;
+  transition: transform var(--m-base) var(--ease-out);
+}
+.faq-item[open] summary svg { transform: rotate(45deg); }
+.faq-ans {
+  padding: 0 0 20px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--c-ink-body);
+}
+
+.final-cta-wrap {
+  padding: 72px 0;
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-line-soft);
+}
+.final-cta {
+  background: var(--grad-hero-brand);
+  border: 1px solid rgba(21, 93, 252, 0.20);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-hero);
+  padding: 32px 24px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: center;
+}
+.final-cta__who {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.final-cta__doka { width: 68px; height: 68px; flex-shrink: 0; }
+.final-cta__title {
+  font-size: 26px;
+  line-height: 1.24;
+  font-weight: var(--w-bold);
+  letter-spacing: -0.025em;
+  color: var(--c-ink);
+}
+
+.site-footer {
+  background: var(--c-bg);
+  padding: 48px 0 60px;
+}
+.foot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--c-line-soft);
+  margin-bottom: 24px;
+}
+.foot-copy { font-size: 15px; font-weight: var(--w-semibold); color: var(--c-ink-2); }
+.foot-col h3 { font-size: 16px; font-weight: var(--w-bold); color: var(--c-ink); margin-bottom: 12px; }
+.foot-col ul { display: flex; flex-direction: column; gap: 8px; }
+.foot-col li { font-size: 15px; line-height: 1.6; color: var(--c-ink-body); }
+.foot-col a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--c-brand-ink);
+  font-weight: var(--w-bold);
+  margin-left: 6px;
+}
+.foot-col a:hover { text-decoration: underline; }
+
+@media (min-width: 1024px) {
+  .faq-intro-card { padding: 34px 32px; }
+  .faq-item { padding: 0 28px; }
+  .final-cta-wrap { padding: 96px 0; }
+  .final-cta {
+    grid-template-columns: 1fr auto;
+    padding: 44px 48px;
+    gap: 36px;
+  }
+  .final-cta__doka { width: 80px; height: 80px; }
+  .final-cta__title { font-size: 32px; }
+}
+
+/* =====================================================================
+   움직임 줄이기 설정 완전 준수 (완성 그림으로 정지)
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .draw-svg .draw-path,
+  .wave-split-svg .wave-grow,
+  .speak-line,
+  .chk-svg path { stroke-dashoffset: 0 !important; }
+  .draw-svg .draw-fill,
+  .speak-dot,
+  .p9-bubble { opacity: 1 !important; transform: none !important; }
+  .water-bar-fill { transform: scaleY(1) !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- 공용 아이콘 + 2D 도카 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-wave" viewBox="0 0 256 256"><path fill="currentColor" d="M56,96v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0ZM88,24a8,8,0,0,0-8,8V224a8,8,0,0,0,16,0V32A8,8,0,0,0,88,24Zm40,32a8,8,0,0,0-8,8V192a8,8,0,0,0,16,0V64A8,8,0,0,0,128,56Zm40,32a8,8,0,0,0-8,8v64a8,8,0,0,0,16,0V96A8,8,0,0,0,168,88Zm40-16a8,8,0,0,0-8,8v96a8,8,0,0,0,16,0V80A8,8,0,0,0,208,72Z"/></symbol>
+    <symbol id="i-ear" viewBox="0 0 256 256"><path fill="currentColor" d="M216,104a8,8,0,0,1-16,0,72,72,0,0,0-144,0c0,26.7,8.53,34.92,17.57,43.64C82.21,156,92,165.41,92,188a36,36,0,0,0,36,36c10.24,0,18.45-4.16,25.83-13.09a8,8,0,1,1,12.34,10.18C155.81,233.64,143,240,128,240a52.06,52.06,0,0,1-52-52c0-15.79-5.68-21.27-13.54-28.84C52.46,149.5,40,137.5,40,104a88,88,0,0,1,176,0Z"/></symbol>
+    <symbol id="i-lips" viewBox="0 0 256 256"><path d="M24,128 C56,74 96,72 128,98 C160,72 200,74 232,128" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><path d="M24,128 C64,190 192,190 232,128" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 256 256"><path fill="currentColor" d="M128,176a48.05,48.05,0,0,0,48-48V64a48,48,0,0,0-96,0v64A48.05,48.05,0,0,0,128,176ZM96,64a32,32,0,0,1,64,0v64a32,32,0,0,1-64,0Zm40,143.6V240a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64,64,0,0,0,128,0,8,8,0,0,1,16,0A80.11,80.11,0,0,1,136,207.6Z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 256 256"><path fill="currentColor" d="M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 256 256"><path fill="currentColor" d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 256 256"><path fill="currentColor" d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 256 256"><path fill="currentColor" d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></symbol>
+
+    <clipPath id="dk-clip">
+      <path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z"/>
+    </clipPath>
+    <symbol id="doka-cheer" viewBox="0 0 240 240">
+      <g transform="rotate(-4 120 112)">
+        <g clip-path="url(#dk-clip)">
+          <rect x="0" y="0" width="240" height="240" style="fill:var(--dk-shade)"/>
+          <circle cx="104" cy="96" r="109" style="fill:var(--dk-base)"/>
+        </g>
+        <circle cx="57" cy="116" r="12" fill="#FFFFFF" fill-opacity="0.36"/>
+        <circle cx="183" cy="116" r="12" fill="#FFFFFF" fill-opacity="0.36"/>
+        <circle cx="96" cy="102" r="15.5" style="fill:var(--c-ink)"/>
+        <circle cx="144" cy="102" r="15.5" style="fill:var(--c-ink)"/>
+        <path d="M90 142C100 170 140 170 150 142" fill="none" stroke="#FFFFFF" stroke-width="11.5" stroke-linecap="round"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<a class="skip-link" href="#main">본문으로 바로가기</a>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="#top" aria-label="립랩 맨 위로">
+      <img class="brand__logo" src="../brand/lockup-ko.svg" alt="립랩" />
+    </a>
+    <nav class="site-nav" aria-label="소개 페이지 이동">
+      <a href="#scenes">이럴 때</a>
+      <a href="#features">네 가지 연습</a>
+      <a href="#custom">맞춤 대화</a>
+      <a href="#fit">소리 지도</a>
+      <a href="#price">요금</a>
+    </nav>
+    <a class="btn btn-primary btn-sm" href="../web/index.html#/onboarding/welcome">5분 시작</a>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     1. 첫 화면 — 12단 격자 · 조작 단추 없이 3D 얼굴과 파형 자동 순환
+     ═══════════════════════════════════════════════════════════════════ -->
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="wrap">
+    <div class="grid-12">
+      <div class="hero-copy-card col-1-6">
+        <div class="hero-copy-top">
+          <span class="hero-badge">한국어 듣기 독화 연습실</span>
+          <h1 class="hero-title" id="hero-title">헷갈리는 말소리,<br />눈으로 먼저 읽어요</h1>
+          <p class="hero-desc">실시간 3D 입모양과 소리 파형이 한 화면에서 같이 움직여요.</p>
+        </div>
+        <div class="hero-cta-row">
+          <a class="btn btn-primary" href="../web/index.html#/onboarding/welcome">
+            <span>오늘 5분 시작하기</span>
+            <svg class="ico-xs" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- 실시간 3D 두상 무대 (자동 순환 · 단추 없음) -->
+      <div class="hero-stage col-6-13" id="hero-3d-stage" aria-label="실시간 3D 입모양과 파형 자동 시연">
+        <div class="hero-stage__top">
+          <div class="hero-live-word" aria-live="polite">
+            <span class="hero-live-word__char" id="hero-syl-char">소</span>
+            <span class="hero-live-word__cue" id="hero-syl-cue">이 사이로 긴 바람</span>
+          </div>
+          <span class="hero-live-cam" id="hero-cam-label">정면</span>
+        </div>
+
+        <div class="hero-stage__canvas-area">
+          <canvas class="hero-3d-canvas" id="hero-3d-canvas" aria-label="실시간 3D 얼굴이 소, 조, 바, 파를 차례로 말하는 화면"></canvas>
+          <div class="hero-3d-fallback" id="hero-3d-fallback" hidden>
+            <svg viewBox="0 0 260 150" aria-hidden="true">
+              <path d="M26,75 C64,24 102,24 130,50 C158,24 196,24 234,75 C192,130 68,130 26,75 Z" fill="var(--c-brand-tint-2)"/>
+              <path d="M26,75 C64,24 102,24 130,50 C158,24 196,24 234,75" fill="none" stroke="var(--c-brand)" stroke-width="6" stroke-linecap="round"/>
+              <path d="M26,75 C68,130 192,130 234,75" fill="none" stroke="var(--c-brand)" stroke-width="6" stroke-linecap="round"/>
+            </svg>
+            <p class="hero-3d-fallback__text">입모양 그림과 파형으로 바로 이어서 연습해요.</p>
+          </div>
+        </div>
+
+        <div class="hero-stage__dock">
+          <svg class="hero-wave-svg" id="hero-wave-svg" viewBox="0 0 560 64" role="img" aria-label="현재 글자의 소리 파형"></svg>
+          <div class="hero-wave-meta">
+            <strong id="hero-wave-onset">첫소리 ㅅ 긴 마찰음</strong>
+            <div class="hero-syl-dots" aria-hidden="true">
+              <span class="hero-syl-dot is-now" data-dot="0">소</span>
+              <span class="hero-syl-dot" data-dot="1">조</span>
+              <span class="hero-syl-dot" data-dot="2">바</span>
+              <span class="hero-syl-dot" data-dot="3">파</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     2. 01 누구를 위한 연습실 — 12단 비대칭 카드 + 스크롤 선 드로잉 SVG
+     ═══════════════════════════════════════════════════════════════════ -->
+<section class="band band--gray" id="scenes" aria-labelledby="h-scenes">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-tag"><span class="sec-tag__num">01</span><span>이럴 때 써요</span></span>
+      <h2 class="sec-title" id="h-scenes">병원, 회의, 전화에서 말소리는 자주 끊겨요</h2>
+      <p class="sec-sub">난청이 있거나 소리가 낯설어진 날, 눈으로 먼저 읽는 연습이 필요해요.</p>
+    </div>
+
+    <div class="grid-12">
+      <!-- 병원 접수 (7열) -->
+      <article class="card scene-card scene-card--wide col-1-8 draw-svg">
+        <div class="scene-info">
+          <p class="scene-num num">17.3%</p>
+          <h3 class="scene-place">병원 접수 창구</h3>
+          <p class="scene-quote">마스크 뒤에서 작게 들리는 접수와 처방 안내를 다시 묻기 어려워요.</p>
+        </div>
+        <div class="scene-svg-box">
+          <svg viewBox="0 0 320 200" fill="none" aria-hidden="true">
+            <rect class="draw-fill" x="228" y="18" width="60" height="60" rx="16" fill="var(--c-brand-tint-2)"/>
+            <path class="draw-path" d="M258 32 V64 M242 48 H274" stroke="var(--c-brand)" stroke-width="5.5" stroke-linecap="round"/>
+            <rect class="draw-fill" x="26" y="130" width="268" height="44" rx="10" fill="var(--c-surface)"/>
+            <rect class="draw-path" x="26" y="130" width="268" height="44" rx="10" stroke="var(--c-ink)" stroke-width="3.5"/>
+            <path class="draw-path" d="M16 174 H304" stroke="var(--c-ink)" stroke-width="4" stroke-linecap="round"/>
+            <circle class="draw-fill" cx="160" cy="70" r="24" fill="var(--c-surface)"/>
+            <circle class="draw-path" cx="160" cy="70" r="24" stroke="var(--c-ink)" stroke-width="3.5"/>
+            <path class="draw-path" d="M118 130 C118 102 202 102 202 130" stroke="var(--c-ink)" stroke-width="3.5" stroke-linecap="round"/>
+            <rect class="draw-fill" x="28" y="34" width="96" height="52" rx="16" fill="var(--c-brand-tint)"/>
+            <rect class="draw-path" x="28" y="34" width="96" height="52" rx="16" stroke="var(--c-brand)" stroke-width="3.5"/>
+            <path class="draw-path" d="M46 54 H104 M46 68 H86" stroke="var(--c-brand)" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </article>
+
+      <!-- 전화 한 통 (5열) -->
+      <article class="card scene-card col-8-13 draw-svg">
+        <div class="scene-svg-box">
+          <svg viewBox="0 0 260 156" fill="none" aria-hidden="true">
+            <rect class="draw-fill" x="88" y="16" width="84" height="124" rx="18" fill="var(--c-surface)"/>
+            <rect class="draw-path" x="88" y="16" width="84" height="124" rx="18" stroke="var(--c-ink)" stroke-width="3.5"/>
+            <path class="draw-path" d="M116 32 H144" stroke="var(--c-ink-2)" stroke-width="3.5" stroke-linecap="round"/>
+            <path class="draw-path" d="M106 86 V74 M118 94 V66 M130 100 V60 M142 94 V66 M154 86 V74" stroke="var(--c-brand)" stroke-width="4" stroke-linecap="round"/>
+            <path class="draw-path" d="M64 62 A24 24 0 0 0 64 94 M48 50 A40 40 0 0 0 48 106" stroke="var(--c-brand)" stroke-width="3.5" stroke-linecap="round"/>
+            <path class="draw-path" d="M196 62 A24 24 0 0 1 196 94 M212 50 A40 40 0 0 1 212 106" stroke="var(--c-brand)" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="scene-info">
+          <h3 class="scene-place">입모양 없는 전화</h3>
+          <p class="scene-quote">화요일인지 목요일인지 헷갈릴 때 되묻는 말을 미리 익혀 둬요.</p>
+        </div>
+      </article>
+
+      <!-- 회의실 (12열 풀폭 카드) -->
+      <article class="card scene-card scene-card--wide scene-card--full col-1-13 draw-svg">
+        <div class="scene-svg-box">
+          <svg viewBox="0 0 360 180" fill="none" aria-hidden="true">
+            <rect class="draw-fill" x="104" y="18" width="152" height="72" rx="14" fill="var(--c-surface)"/>
+            <rect class="draw-path" x="104" y="18" width="152" height="72" rx="14" stroke="var(--c-ink)" stroke-width="3.5"/>
+            <path class="draw-path" d="M126 68 V54 M146 68 V42 M166 68 V34 M186 68 V46 M206 68 V56 M226 68 V40" stroke="var(--c-brand)" stroke-width="5" stroke-linecap="round"/>
+            <circle class="draw-path" cx="76" cy="112" r="16" stroke="var(--c-ink-2)" stroke-width="3.5"/>
+            <circle class="draw-path" cx="180" cy="108" r="18" stroke="var(--c-brand)" stroke-width="3.5"/>
+            <circle class="draw-path" cx="284" cy="112" r="16" stroke="var(--c-ink-2)" stroke-width="3.5"/>
+            <path class="draw-path" d="M36 146 H324" stroke="var(--c-ink)" stroke-width="4" stroke-linecap="round"/>
+            <path class="draw-path" d="M68 146 V168 M292 146 V168" stroke="var(--c-ink)" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="scene-info">
+          <p class="scene-num num">68.1%</p>
+          <h3 class="scene-place">고개를 돌려 말하는 회의실</h3>
+          <p class="scene-quote">놓친 말을 되묻기도 전에 다음 안건으로 넘어가 하루 끝에 힘이 먼저 바닥나요.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     3. 02 네 가지 연습 — 12단 비대칭 벤토 · 스크롤만으로 자동 시연
+     ═══════════════════════════════════════════════════════════════════ -->
+<section class="band band--white" id="features" aria-labelledby="h-features">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-tag"><span class="sec-tag__num">02</span><span>네 가지 연습</span></span>
+      <h2 class="sec-title" id="h-features">듣기, 독화, 말하기, 대화 카드가 한곳에 있어요</h2>
+      <p class="sec-sub">모든 단계는 잠금 없이 열려 있고, 원하는 연습부터 바로 시작해요.</p>
+    </div>
+
+    <div class="grid-12">
+      <!-- 1) 듣기 (7열): 파형이 자라며 소/조 갈라짐 -->
+      <article class="feat-card col-1-8" data-ft="listen">
+        <div class="feat-card__head">
+          <span class="feat-card__badge"><svg class="ico-sm" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-ear"/></svg>듣기</span>
+          <h3 class="feat-card__title">비슷한 첫소리를 색 파형으로 구별해요</h3>
+        </div>
+        <div class="feat-demo">
+          <div class="wave-split-row">
+            <span class="wave-split-char">소</span>
+            <div>
+              <svg class="wave-split-svg" viewBox="0 0 360 52" fill="none" aria-label="소 파형">
+                <line x1="0" y1="26" x2="360" y2="26" stroke="var(--c-wave-base)" stroke-width="1"/>
+                <path class="wave-grow" d="M6 26 Q18 14 30 26 T54 26 T78 26 T102 26 T126 26 T150 26" stroke="var(--c-type-listen)" stroke-width="3" stroke-linecap="round"/>
+                <path class="wave-grow" d="M150 26 Q170 4 190 26 T230 26 T270 26 T310 26 T350 26" stroke="var(--c-ink)" stroke-width="2.4" stroke-linecap="round"/>
+                <line x1="150" y1="6" x2="150" y2="46" stroke="var(--c-type-listen)" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+              <div class="wave-split-cap"><span>첫소리 ㅅ 긴 바람</span><span>모음 ㅗ</span></div>
+            </div>
+          </div>
+          <div class="wave-split-row">
+            <span class="wave-split-char is-jo">조</span>
+            <div>
+              <svg class="wave-split-svg" viewBox="0 0 360 52" fill="none" aria-label="조 파형">
+                <line x1="0" y1="26" x2="360" y2="26" stroke="var(--c-wave-base)" stroke-width="1"/>
+                <path class="wave-grow" d="M6 26 H54 L66 6 L78 44 L90 14 L102 36 L112 26" stroke="var(--c-accent-2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <path class="wave-grow" d="M112 26 Q134 4 156 26 T200 26 T244 26 T288 26 T332 26" stroke="var(--c-ink)" stroke-width="2.4" stroke-linecap="round"/>
+                <line x1="112" y1="6" x2="112" y2="46" stroke="var(--c-accent-2)" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+              <div class="wave-split-cap"><span>첫소리 ㅈ 짧은 터짐</span><span>모음 ㅗ</span></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2) 독화 (5열): 입술 윤곽 두 곡선 바/파/마 모핑 -->
+      <article class="feat-card col-8-13" data-ft="lips">
+        <div class="feat-card__head">
+          <span class="feat-card__badge"><svg class="ico-sm" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-lips"/></svg>독화</span>
+          <h3 class="feat-card__title">입술 움직임만 보고 낱말을 읽어요</h3>
+        </div>
+        <div class="feat-demo">
+          <div class="lips-stage">
+            <svg class="lips-svg" viewBox="0 0 260 156" fill="none" role="img" aria-label="바, 파, 마 입술 윤곽 변화">
+              <path id="lips-fill" d="M26,78 C64,34 102,34 130,54 C158,34 196,34 234,78 C192,126 68,126 26,78 Z" fill="var(--c-type-lips)" fill-opacity="0.14"/>
+              <path id="lips-top" d="M26,78 C64,34 102,34 130,54 C158,34 196,34 234,78" stroke="var(--c-type-lips)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path id="lips-bot" d="M26,78 C68,126 192,126 234,78" stroke="var(--c-type-lips)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path id="lips-mid" d="M52,78 Q130,90 208,78" stroke="var(--c-ink)" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <div class="lips-syl-row" aria-live="polite">
+              <span class="lips-syl-chip is-now" data-lip="0">바</span>
+              <span class="lips-syl-chip" data-lip="1">파</span>
+              <span class="lips-syl-chip" data-lip="2">마</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3) 말하기 (5열): 높낮이 선 드로잉 + 점 따라가기 -->
+      <article class="feat-card col-1-6" data-ft="speak">
+        <div class="feat-card__head">
+          <span class="feat-card__badge"><svg class="ico-sm" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-mic"/></svg>말하기</span>
+          <h3 class="feat-card__title">목소리 높낮이를 목표 선에 겹쳐 봐요</h3>
+        </div>
+        <div class="feat-demo">
+          <div class="speak-head">
+            <span class="speak-phrase">천천히 말씀해 주세요</span>
+            <span class="speak-legend" aria-hidden="true">
+              <span><i class="lg-target"></i>목표 선</span>
+              <span><i class="lg-mine"></i>내 목소리</span>
+            </span>
+          </div>
+          <div class="speak-svg-wrap">
+            <svg viewBox="0 0 360 150" fill="none" role="img" aria-label="목표 높낮이 띠와 내 목소리 곡선">
+              <line x1="8" y1="24" x2="352" y2="24" stroke="var(--c-line-soft)" stroke-width="1.5"/>
+              <line x1="8" y1="76" x2="352" y2="76" stroke="var(--c-subtle)" stroke-width="1.5"/>
+              <line x1="8" y1="128" x2="352" y2="128" stroke="var(--c-line-soft)" stroke-width="1.5"/>
+              <path d="M16 102 C74 56, 128 40, 180 50 C232 60, 272 28, 326 42 L326 76 C272 62, 232 94, 180 84 C128 74, 74 90, 16 134 Z" fill="var(--c-type-speak-tint)"/>
+              <path d="M16 118 C74 72, 128 56, 180 66 C232 76, 272 44, 326 58" stroke="var(--c-line)" stroke-width="3" stroke-dasharray="8 8" stroke-linecap="round"/>
+              <path class="speak-line" d="M16 122 C74 78, 128 62, 180 70 C232 78, 272 38, 326 56" stroke="var(--c-type-speak)" stroke-width="6" stroke-linecap="round"/>
+              <circle class="speak-dot" cx="326" cy="56" r="8" fill="var(--c-type-speak)"/>
+            </svg>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4) 대화 카드 (7열): 큰 글씨 카드 자동 전환 -->
+      <article class="feat-card col-6-13" data-ft="talk">
+        <div class="feat-card__head">
+          <span class="feat-card__badge"><svg class="ico-sm" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-chat"/></svg>대화 카드</span>
+          <h3 class="feat-card__title">현장에서는 큰 글씨로 바로 보여 줘요</h3>
+        </div>
+        <div class="feat-demo">
+          <div class="talk-card-box">
+            <p class="talk-card-msg" id="talk-auto-msg">목이 아파서 내과 접수하러 왔어요</p>
+          </div>
+          <div class="talk-pills" aria-hidden="true">
+            <span class="talk-pill is-now" data-tp="0">내과 접수</span>
+            <span class="talk-pill" data-tp="1">천천히 말씀해 주세요</span>
+            <span class="talk-pill" data-tp="2">글로 적어 주시겠어요?</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     4. 03 내 상황 맞춤 대화 — 유형 연한 면 + 자동 말풍선 팝인
+     ═══════════════════════════════════════════════════════════════════ -->
+<section class="band band--talk" id="custom" aria-labelledby="h-p9">
+  <div class="wrap">
+    <div class="grid-12">
+      <div class="p9-device col-1-8" id="p9-stage" aria-label="내 상황 맞춤 대화 자동 시연">
+        <div class="p9-bar">
+          <span class="p9-scenario" id="p9-title">다음 주 치과 스케일링</span>
+          <span class="p9-lock"><svg class="ico-xs" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-lock"/></svg>저장 안 함</span>
+        </div>
+        <div class="p9-bubbles" id="p9-bubbles">
+          <div class="p9-bubble p9-bubble--hint">
+            <span class="p9-bubble__who">초성 힌트</span>
+            ㅇㄴㅎㅅㅇ, ㅇㄴ ㅅㅋㅇㄹ ㅇㅇㅇㄹ ㅇㅅㅈ?
+          </div>
+          <div class="p9-bubble p9-bubble--other">
+            <span class="p9-bubble__who">치과 직원</span>
+            안녕하세요, 오늘 스케일링 예약으로 오셨죠?
+          </div>
+          <div class="p9-bubble p9-bubble--me">
+            <span class="p9-bubble__who">내 답장</span>
+            네, 두 시 예약으로 왔어요.
+          </div>
+          <div class="p9-bubble p9-bubble--other">
+            <span class="p9-bubble__who">치과 직원</span>
+            성함 말씀해 주시면 바로 접수해 드릴게요.
+          </div>
+        </div>
+      </div>
+
+      <div class="p9-copy-card col-8-13">
+        <div class="p9-copy-top">
+          <span class="sec-tag"><span class="sec-tag__num">03</span><span>맞춤 대화</span></span>
+          <h2 class="sec-title" id="h-p9">다가올 일정을 적으면<br />그 자리 대화가 열려요</h2>
+          <p class="sec-sub">치과, 은행, 면접처럼 곧 갈 자리를 미리 연습하고 적은 글은 바로 비워요.</p>
+        </div>
+        <div>
+          <a class="btn btn-primary" href="../web/index.html#/practice/custom">
+            <span>내 상황 만들어 보기</span>
+            <svg class="ico-xs" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     5. 04 내 수준 맞춤 & 20개 소리 지도 — L1 물 차오르기 SVG + 소리 지도
+     ═══════════════════════════════════════════════════════════════════ -->
+<section class="band band--white" id="fit" aria-labelledby="h-fit">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-tag"><span class="sec-tag__num">04</span><span>수준 맞춤과 소리 지도</span></span>
+      <h2 class="sec-title" id="h-fit">내 귀에 맞춰 시작하고 20개 지도로 쌓여요</h2>
+      <p class="sec-sub">어려운 소리만 골라 하루 5분씩 천천히 채워 가요.</p>
+    </div>
+
+    <div class="grid-12">
+      <!-- L1 물 차오르기 단계 막대 SVG (5열) -->
+      <div class="water-card col-1-6" id="water-card">
+        <h3 class="water-card__title">소리 대역별 채움</h3>
+        <div class="water-svg-box">
+          <svg class="water-svg" viewBox="0 0 300 220" fill="none" role="img" aria-label="낮은 소리, 중간 소리, 높은 소리 단계가 물처럼 차오르는 그래프">
+            <defs>
+              <clipPath id="wc1"><rect x="26" y="20" width="60" height="164" rx="16"/></clipPath>
+              <clipPath id="wc2"><rect x="120" y="20" width="60" height="164" rx="16"/></clipPath>
+              <clipPath id="wc3"><rect x="214" y="20" width="60" height="164" rx="16"/></clipPath>
+            </defs>
+            <!-- 트랙 -->
+            <rect x="26" y="20" width="60" height="164" rx="16" fill="var(--c-bg)" stroke="var(--c-line-soft)" stroke-width="1.5"/>
+            <rect x="120" y="20" width="60" height="164" rx="16" fill="var(--c-bg)" stroke="var(--c-line-soft)" stroke-width="1.5"/>
+            <rect x="214" y="20" width="60" height="164" rx="16" fill="var(--c-bg)" stroke="var(--c-line-soft)" stroke-width="1.5"/>
+            <!-- 물 채움 (L1) -->
+            <g clip-path="url(#wc1)">
+              <rect class="water-bar-fill" x="26" y="54" width="60" height="130" fill="var(--c-brand)"/>
+              <circle class="water-bubble" cx="46" cy="148" r="4" fill="#FFFFFF" fill-opacity="0.55"/>
+              <circle class="water-bubble b2" cx="66" cy="126" r="3" fill="#FFFFFF" fill-opacity="0.5"/>
+            </g>
+            <g clip-path="url(#wc2)">
+              <rect class="water-bar-fill" x="120" y="96" width="60" height="88" fill="var(--c-brand)" fill-opacity="0.78"/>
+              <circle class="water-bubble b2" cx="144" cy="154" r="3.5" fill="#FFFFFF" fill-opacity="0.55"/>
+              <circle class="water-bubble b3" cx="160" cy="140" r="2.8" fill="#FFFFFF" fill-opacity="0.5"/>
+            </g>
+            <g clip-path="url(#wc3)">
+              <rect class="water-bar-fill" x="214" y="128" width="60" height="56" fill="var(--c-brand)" fill-opacity="0.52"/>
+              <circle class="water-bubble b3" cx="242" cy="166" r="3" fill="#FFFFFF" fill-opacity="0.6"/>
+            </g>
+            <text x="56" y="208" text-anchor="middle" fill="var(--c-ink)" font-size="14" font-weight="700">낮은 소리</text>
+            <text x="150" y="208" text-anchor="middle" fill="var(--c-ink)" font-size="14" font-weight="700">중간 소리</text>
+            <text x="244" y="208" text-anchor="middle" fill="var(--c-ink)" font-size="14" font-weight="700">높은 소리</text>
+          </svg>
+        </div>
+        <p class="water-foot">하루 5분씩 6단계 가운데 내 자리부터 열어요.</p>
+      </div>
+
+      <!-- 20개 소리 지도 (7열) -->
+      <div class="map-shell col-6-13">
+        <div class="map-card">
+          <div class="map-head">
+            <h3 class="map-title">듣기 소리 지도 20개</h3>
+            <div class="map-legend">
+              <span><i class="map-dot is-done"></i>익숙함 7</span>
+              <span><i class="map-dot is-doing"></i>연습 중 4</span>
+              <span><i class="map-dot is-todo"></i>남음 9</span>
+            </div>
+          </div>
+
+          <div>
+            <p class="map-group-label">낮은 소리</p>
+            <div class="map-cells">
+              <span class="map-cell is-done">ㅜ</span><span class="map-cell">ㅡ</span><span class="map-cell is-done">ㅁ</span><span class="map-cell is-done">ㄴ</span><span class="map-cell is-done">ㅇ</span>
+              <span class="map-cell">ㅗ</span><span class="map-cell">ㅓ</span><span class="map-cell is-done">ㅏ</span><span class="map-cell is-done">ㄹ</span>
+            </div>
+          </div>
+          <div>
+            <p class="map-group-label">중간 소리</p>
+            <div class="map-cells">
+              <span class="map-cell">ㅂ</span><span class="map-cell is-doing">ㅍ</span><span class="map-cell">ㄱ</span><span class="map-cell">ㅎ</span><span class="map-cell">ㅋ</span>
+              <span class="map-cell is-done">ㅣ</span><span class="map-cell">ㄷ</span><span class="map-cell">ㅌ</span>
+            </div>
+          </div>
+          <div>
+            <p class="map-group-label">높은 소리</p>
+            <div class="map-cells">
+              <span class="map-cell is-doing">ㅈ</span><span class="map-cell is-doing">ㅊ</span><span class="map-cell is-doing">ㅅ</span>
+            </div>
+          </div>
+
+          <div class="map-pairs" aria-label="헷갈린 짝">
+            <div class="map-pair"><span>ㅅ ↔ ㅈ</span><span class="num">58%</span></div>
+            <div class="map-pair"><span>ㅍ ↔ ㅂ</span><span class="num">64%</span></div>
+            <div class="map-pair"><span>ㅗ ↔ ㅜ</span><span class="num">68%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     6. 05 요금 — 연회색 바탕 + SVG 체크 드로잉 무료 카드 + 구독 원장
+     ═══════════════════════════════════════════════════════════════════ -->
+<section class="band band--gray" id="price" aria-labelledby="h-price">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-tag"><span class="sec-tag__num">05</span><span>요금 안내</span></span>
+      <h2 class="sec-title" id="h-price">지금은 모든 기능이 무료예요</h2>
+      <p class="sec-sub">정식 출시 뒤에도 소통과 안전에 필요한 기능은 계속 무료로 남아요.</p>
+    </div>
+
+    <div class="grid-12">
+      <article class="price-free-card col-1-6" id="price-free-card">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <span class="price-free-badge">
+            <svg class="chk-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19.5 7" stroke="var(--c-brand)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            지금은 모두 무료
+          </span>
+          <span class="price-free-zero num">0원</span>
+        </div>
+        <a class="btn btn-primary" href="../web/index.html#/onboarding/welcome">무료로 시작하기</a>
+      </article>
+
+      <div class="card price-ledger col-6-13">
+        <div class="price-ledger__head">
+          <h3>정식 출시 뒤</h3>
+        </div>
+        <ul class="tier-list">
+          <li class="tier-item">
+            <span class="tier-name">혼자 쓰기</span>
+            <span class="tier-price num"><small>월</small>7,900원</span>
+          </li>
+          <li class="tier-item">
+            <span class="tier-name">가족</span>
+            <span class="tier-price num"><small>월</small>12,900원</span>
+          </li>
+          <li class="tier-item">
+            <span class="tier-name">선생님</span>
+            <span class="tier-price num"><small>월</small>19,900원</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     7. 06 만든 사람들 — 흰 바탕 + 정렬 카드 로스터
+     ═══════════════════════════════════════════════════════════════════ -->
+<section class="band band--white" id="team" aria-labelledby="h-team">
+  <div class="wrap">
+    <div class="grid-12">
+      <div class="team-intro-card col-1-6">
+        <div class="team-intro-top">
+          <span class="sec-tag"><span class="sec-tag__num">06</span><span>만든 사람들</span></span>
+          <h2 class="sec-title" id="h-team">충남삼성고 학생들이 함께 만들었어요</h2>
+          <p class="sec-sub">기획부터 3D 입모양과 발음 평가까지 다섯 명이 직접 설계했어요.</p>
+        </div>
+        <div>
+          <a class="btn btn-secondary" href="https://github.com/n1a2m3y4u5n/liplab" target="_blank" rel="noopener">
+            <svg class="ico-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg>
+            <span>GitHub 저장소</span>
+          </a>
+        </div>
+      </div>
+
+      <ul class="card team-roster col-6-13" aria-label="립랩 제작진">
+        <li><span class="member-initial" aria-hidden="true">남</span><span class="member-name">남윤수</span><span class="member-role">팀장, 개발</span></li>
+        <li><span class="member-initial" aria-hidden="true">황</span><span class="member-name">황성주</span><span class="member-role">UI 디자인, 개발</span></li>
+        <li><span class="member-initial" aria-hidden="true">염</span><span class="member-name">염우진</span><span class="member-role">개발</span></li>
+        <li><span class="member-initial" aria-hidden="true">나</span><span class="member-name">나현빈</span><span class="member-role">개발</span></li>
+        <li><span class="member-initial" aria-hidden="true">최</span><span class="member-name">최윤건</span><span class="member-role">타도마 기능 개발</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     8. 07 자주 묻는 질문 — 연회색 바탕 + 흰 카드
+     ═══════════════════════════════════════════════════════════════════ -->
+<section class="band band--gray" id="faq" aria-labelledby="h-faq">
+  <div class="wrap">
+    <div class="grid-12">
+      <div class="faq-intro-card col-1-6">
+        <span class="sec-tag"><span class="sec-tag__num">07</span><span>자주 묻는 질문</span></span>
+        <h2 class="sec-title" id="h-faq">시작 전에 궁금한 점</h2>
+        <p class="sec-sub">하지 않는 일과 데이터 처리 기준을 먼저 밝혀요.</p>
+      </div>
+
+      <div class="card faq-list col-6-13">
+        <details class="faq-item">
+          <summary><span>청력검사나 의료기기인가요?</span><svg class="ico-sm" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+          <p class="faq-ans">아니에요. 말소리 연습과 소통을 돕는 학습 도구예요. 정확한 청력은 병원에서 확인해 주세요.</p>
+        </details>
+        <details class="faq-item">
+          <summary><span>3D 입모양과 소리는 어떻게 만드나요?</span><svg class="ico-sm" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+          <p class="faq-ans">한글 음절에 맞춰 실시간으로 움직이는 3D 모델과 기계 생성 음성으로 만들어요. 3D가 안 열리는 기기에서는 입모양 그림과 파형으로 이어져요.</p>
+        </details>
+        <details class="faq-item">
+          <summary><span>녹음한 목소리나 적은 상황은 저장되나요?</span><svg class="ico-sm" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+          <p class="faq-ans">녹음과 높낮이 계산은 기기 안에서만 처리해요. 맞춤 대화에 적은 문장은 저장하지 않고 바로 비워요.</p>
+        </details>
+        <details class="faq-item">
+          <summary><span>소리가 거의 들리지 않아도 쓸 수 있나요?</span><svg class="ico-sm" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+          <p class="faq-ans">쓸 수 있어요. 독화와 큰 글씨 대화 카드를 맨 앞에 두고 말하기는 건너뛸 수 있어요.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 마무리 CTA -->
+<div class="final-cta-wrap">
+  <div class="wrap">
+    <div class="final-cta">
+      <div class="final-cta__who">
+        <svg class="doka-2d final-cta__doka" viewBox="0 0 240 240" aria-hidden="true"><use href="#doka-cheer"/></svg>
+        <h2 class="final-cta__title">오늘 5분, 첫 소리를 열어 보세요</h2>
+      </div>
+      <div>
+        <a class="btn btn-primary" href="../web/index.html#/onboarding/welcome">
+          <span>오늘 5분 시작하기</span>
+          <svg class="ico-xs" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-arrow"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<footer class="site-footer" aria-labelledby="h-foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <a class="brand" href="#top" aria-label="립랩 맨 위로">
+        <img class="brand__logo brand__logo--foot" src="../brand/lockup-ko.svg" alt="립랩" />
+      </a>
+      <p class="foot-copy">© 2026 liplab</p>
+    </div>
+
+    <div class="grid-12">
+      <div class="foot-col col-1-7">
+        <h3 id="h-foot">알려 드려요</h3>
+        <ul>
+          <li>립랩은 학습 도구이며 의료기기가 아니므로 진단이나 처방을 대신하지 않아요.</li>
+          <li>듣기 음성은 기계 생성 음성이고 독화의 3D 얼굴은 기계로 만든 입모양이에요.</li>
+        </ul>
+      </div>
+      <div class="foot-col col-7-13">
+        <h3>출처</h3>
+        <ul>
+          <li>2023 장애인 실태조사 보도<a href="https://biz.newdaily.co.kr/site/data/html/2024/04/30/2024043000086.html" target="_blank" rel="noopener">뉴데일리</a></li>
+          <li>국가인권위 고용차별 실태조사<a href="https://newstomato.com/ReadNews.aspx?no=1119050" target="_blank" rel="noopener">뉴스토마토</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module">
+import { mountHead3D } from '../web/screens/practice-3d.js';
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ── 1. 첫 화면 파형 렌더 + 3D 얼굴 자동 순환 (소 → 조 → 바 → 파) ── */
+function vowelEnv(u) {
+  const rise = Math.min(1, u / 0.26);
+  const fall = u < 0.45 ? 1 : Math.max(0, 1 - (u - 0.45) / 0.55);
+  return 0.18 + 0.78 * Math.sin((rise * Math.PI) / 2) * Math.pow(fall, 1.35);
+}
+
+const WAVE_PROFILES = {
+  so: (t, o) => (t < o ? { a: 0.28 + 0.07 * Math.sin(t * 42), f: 0.118 } : { a: vowelEnv((t - o) / (1 - o)), f: 0.046 }),
+  jo: (t, o) => {
+    const gap = o * 0.44;
+    if (t < gap) return { a: 0.015, f: 0.05 };
+    if (t < o) { const u = (t - gap) / (o - gap); return { a: 0.86 * Math.exp(-3.2 * u) + 0.12, f: 0.072 }; }
+    return { a: vowelEnv((t - o) / (1 - o)), f: 0.046 };
+  },
+  ba: (t, o) => {
+    const gap = o * 0.62;
+    if (t < gap) return { a: 0.012, f: 0.04 };
+    if (t < o) { const u = (t - gap) / (o - gap); return { a: 0.55 * Math.exp(-4.0 * u) + 0.1, f: 0.052 }; }
+    return { a: vowelEnv((t - o) / (1 - o)) * 1.04, f: 0.042 };
+  },
+  pa: (t, o) => {
+    const gap = o * 0.30;
+    if (t < gap) return { a: 0.012, f: 0.04 };
+    if (t < o) { const u = (t - gap) / (o - gap); return { a: 0.92 * Math.exp(-2.1 * u) + 0.22, f: 0.098 }; }
+    return { a: vowelEnv((t - o) / (1 - o)) * 1.04, f: 0.042 };
+  },
+};
+
+let waveUid = 0;
+function renderHeroWave(svgEl, kind, onset, tone, cursorU) {
+  if (!svgEl) return;
+  const W = 560, H = 64, uid = 'hw' + (++waveUid);
+  const acc = tone === 'b' ? 'var(--c-accent-2)' : 'var(--c-type-listen)';
+  const accFill = tone === 'b' ? 'var(--c-accent-2-fill)' : 'var(--c-accent-fill)';
+  const prof = WAVE_PROFILES[kind] || WAVE_PROFILES.so;
+  const mid = H / 2, amp = (H / 2) * 0.84;
+  let phase = 0;
+  const pts = [], env = [];
+  for (let x = 6; x <= W - 6; x += 2) {
+    const t = (x - 6) / (W - 12);
+    const r = prof(t, onset);
+    const taper = Math.min(1, t / 0.03, (1 - t) / 0.04);
+    const A = r.a * amp * taper;
+    phase += 2 * Math.PI * r.f * 2;
+    pts.push([x, mid - A * Math.sin(phase)]);
+    env.push([x, A]);
+  }
+  const stroke = 'M' + pts.map((p) => `${p[0]} ${p[1].toFixed(1)}`).join(' L');
+  const top = env.map((p) => `${p[0]} ${(mid - p[1]).toFixed(1)}`);
+  const bot = env.slice().reverse().map((p) => `${p[0]} ${(mid + p[1]).toFixed(1)}`);
+  const fill = `M${top.join(' L')} L${bot.join(' L')} Z`;
+  const sx = 6 + onset * (W - 12);
+  const cx = cursorU >= 0 ? (6 + Math.min(1, Math.max(0, cursorU)) * (W - 12)) : -10;
+
+  svgEl.innerHTML =
+    `<defs>` +
+      `<clipPath id="${uid}h"><rect x="0" y="0" width="${sx.toFixed(1)}" height="${H}"/></clipPath>` +
+      `<clipPath id="${uid}r"><rect x="${sx.toFixed(1)}" y="0" width="${(W - sx).toFixed(1)}" height="${H}"/></clipPath>` +
+    `</defs>` +
+    `<line x1="0" y1="${mid}" x2="${W}" y2="${mid}" stroke="var(--c-wave-base)" stroke-width="1"/>` +
+    `<g clip-path="url(#${uid}r)"><path d="${fill}" fill="var(--c-wave-fill)"/><path d="${stroke}" fill="none" stroke="var(--c-wave-ink)" stroke-width="2" stroke-linecap="round"/></g>` +
+    `<g clip-path="url(#${uid}h)"><path d="${fill}" fill="${accFill}"/><path d="${stroke}" fill="none" stroke="${acc}" stroke-width="2.6" stroke-linecap="round"/></g>` +
+    `<line x1="${sx.toFixed(1)}" y1="6" x2="${sx.toFixed(1)}" y2="${H - 6}" stroke="${acc}" stroke-width="2.2" stroke-linecap="round"/>` +
+    `<line data-wave-cursor x1="${cx.toFixed(1)}" y1="4" x2="${cx.toFixed(1)}" y2="${H - 4}" stroke="var(--c-ink)" stroke-width="2.2" stroke-linecap="round" opacity="${cursorU >= 0 ? '0.85' : '0'}"/>`;
+}
+
+const HERO_SYLS = [
+  { text: '소', wave: 'so', onset: 0.44, tone: 'a', cue: '이 사이로 긴 바람', onsetLabel: '첫소리 ㅅ 긴 마찰음', cam: 'front', camLabel: '정면' },
+  { text: '조', wave: 'jo', onset: 0.30, tone: 'b', cue: '짧게 막혔다 터짐', onsetLabel: '첫소리 ㅈ 짧은 터짐', cam: 'mouth', camLabel: '입 크게' },
+  { text: '바', wave: 'ba', onset: 0.24, tone: 'a', cue: '두 입술이 붙었다 열림', onsetLabel: '첫소리 ㅂ 부드러운 파열', cam: 'front', camLabel: '정면' },
+  { text: '파', wave: 'pa', onset: 0.40, tone: 'b', cue: '입술에서 센 바람 터짐', onsetLabel: '첫소리 ㅍ 센 거센소리', cam: 'side', camLabel: '옆모습' },
+];
+
+const heroStageEl = document.getElementById('hero-3d-stage');
+const heroCanvas = document.getElementById('hero-3d-canvas');
+const heroFallback = document.getElementById('hero-3d-fallback');
+const heroSylChar = document.getElementById('hero-syl-char');
+const heroSylCue = document.getElementById('hero-syl-cue');
+const heroCamLabel = document.getElementById('hero-cam-label');
+const heroWaveSvg = document.getElementById('hero-wave-svg');
+const heroWaveOnset = document.getElementById('hero-wave-onset');
+const heroDots = Array.from(document.querySelectorAll('[data-dot]'));
+
+let heroIdx = 0, heroInView = true, hero3dReady = false, hero3dFailed = false, cycleTimer = 0, head3d = null;
+
+function updateHeroUI(idx, cursorU = -1) {
+  const item = HERO_SYLS[idx];
+  heroSylChar.textContent = item.text;
+  heroSylChar.style.color = item.tone === 'b' ? 'var(--c-accent-2)' : 'var(--c-brand)';
+  heroSylCue.textContent = item.cue;
+  heroCamLabel.textContent = item.camLabel;
+  heroWaveOnset.textContent = item.onsetLabel;
+  heroDots.forEach((d, i) => {
+    d.classList.toggle('is-now', i === idx);
+    d.classList.toggle('is-b', i === idx && item.tone === 'b');
+  });
+  renderHeroWave(heroWaveSvg, item.wave, item.onset, item.tone, cursorU);
+}
+
+function moveHeroCursor(u) {
+  const line = heroWaveSvg?.querySelector('[data-wave-cursor]');
+  if (!line) return;
+  const x = 6 + Math.min(1, Math.max(0, u)) * (560 - 12);
+  line.setAttribute('x1', x.toFixed(1));
+  line.setAttribute('x2', x.toFixed(1));
+  line.setAttribute('opacity', '0.85');
+}
+
+function scheduleNextSyl() {
+  window.clearTimeout(cycleTimer);
+  if (reduceMotion || !heroInView) return;
+  cycleTimer = window.setTimeout(() => {
+    if (!heroInView || reduceMotion) return;
+    heroIdx = (heroIdx + 1) % HERO_SYLS.length;
+    playHeroSyllable(heroIdx);
+  }, 1300);
+}
+
+function playHeroSyllable(idx) {
+  window.clearTimeout(cycleTimer);
+  heroIdx = idx % HERO_SYLS.length;
+  const item = HERO_SYLS[heroIdx];
+  updateHeroUI(heroIdx, 0);
+  if (head3d && hero3dReady) {
+    head3d.setCamera(item.cam);
+    head3d.setText(item.text);
+    if (!reduceMotion && heroInView) head3d.play(0.75);
+  } else if (hero3dFailed && !reduceMotion && heroInView) {
+    cycleTimer = window.setTimeout(() => playHeroSyllable((heroIdx + 1) % HERO_SYLS.length), 2400);
+  }
+}
+
+updateHeroUI(0, -1);
+
+head3d = mountHead3D(heroCanvas, {
+  text: HERO_SYLS[0].text,
+  camera: 'front',
+  onState(state) {
+    if (state === 'ready') {
+      hero3dReady = true;
+      hero3dFailed = false;
+      heroFallback.hidden = true;
+      heroCanvas.hidden = false;
+      if (!reduceMotion && heroInView) head3d.play(0.75);
+    } else if (state === 'fail') {
+      hero3dFailed = true;
+      hero3dReady = false;
+      heroCanvas.hidden = true;
+      heroFallback.hidden = false;
+      if (!reduceMotion && heroInView) scheduleNextSyl();
+    }
+  },
+  onProgress({ u, ended }) {
+    moveHeroCursor(u);
+    if (ended) scheduleNextSyl();
+  },
+});
+
+if ('IntersectionObserver' in window && heroStageEl) {
+  new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      heroInView = e.isIntersecting;
+      if (!heroInView) {
+        window.clearTimeout(cycleTimer);
+        if (head3d && hero3dReady) head3d.stop();
+      } else if (!reduceMotion) {
+        if (head3d && hero3dReady) head3d.play(0.75);
+        else if (hero3dFailed) scheduleNextSyl();
+      }
+    });
+  }, { threshold: 0.15 }).observe(heroStageEl);
+}
+
+/* ── 2. 스크롤 진입 시에만 SVG 모션 재생 (기본 상태는 항상 100% 완성 그림) ── */
+if (!reduceMotion && 'IntersectionObserver' in window) {
+  const replayEls = document.querySelectorAll('.draw-svg, .feat-card, #p9-stage, #water-card, #price-free-card');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting && entry.boundingClientRect.top > 40) {
+        entry.target.classList.add('is-replay');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.18 });
+  replayEls.forEach((el) => io.observe(el));
+}
+
+/* ── 3. 독화: 입술 윤곽 두 곡선 바·파·마 자동 모핑 ── */
+const LIP_SHAPES = [
+  {
+    // 바 (부드럽게 열림)
+    top: 'M26,78 C64,36 102,36 130,54 C158,36 196,36 234,78',
+    bot: 'M26,78 C68,122 192,122 234,78',
+    mid: 'M54,78 Q130,90 206,78',
+    fill: 'M26,78 C64,36 102,36 130,54 C158,36 196,36 234,78 C192,122 68,122 26,78 Z',
+  },
+  {
+    // 파 (크게 터지며 벌어짐)
+    top: 'M22,78 C60,20 100,20 130,44 C160,20 200,20 238,78',
+    bot: 'M22,78 C64,142 196,142 238,78',
+    mid: 'M46,78 Q130,104 214,78',
+    fill: 'M22,78 C60,20 100,20 130,44 C160,20 200,20 238,78 C196,142 64,142 22,78 Z',
+  },
+  {
+    // 마 (두 입술이 납작하게 맞닿음)
+    top: 'M32,78 C70,62 106,62 130,70 C154,62 190,62 228,78',
+    bot: 'M32,78 C76,94 184,94 228,78',
+    mid: 'M40,78 Q130,78 220,78',
+    fill: 'M32,78 C70,62 106,62 130,70 C154,62 190,62 228,78 C184,94 76,94 32,78 Z',
+  },
+];
+const lipsTop = document.getElementById('lips-top');
+const lipsBot = document.getElementById('lips-bot');
+const lipsMid = document.getElementById('lips-mid');
+const lipsFill = document.getElementById('lips-fill');
+const lipChips = Array.from(document.querySelectorAll('[data-lip]'));
+
+if (!reduceMotion && lipsTop) {
+  let lipIdx = 0;
+  [lipsTop, lipsBot, lipsMid, lipsFill].forEach((p) => { p.style.transition = 'd 420ms cubic-bezier(0.22,1,0.36,1)'; });
+  window.setInterval(() => {
+    lipIdx = (lipIdx + 1) % LIP_SHAPES.length;
+    const s = LIP_SHAPES[lipIdx];
+    lipsTop.setAttribute('d', s.top);
+    lipsBot.setAttribute('d', s.bot);
+    lipsMid.setAttribute('d', s.mid);
+    lipsFill.setAttribute('d', s.fill);
+    lipChips.forEach((c, i) => c.classList.toggle('is-now', i === lipIdx));
+  }, 1900);
+}
+
+/* ── 4. 대화 카드: 큰 글씨 자동 전환 ── */
+const TALK_MSGS = [
+  '목이 아파서 내과 접수하러 왔어요',
+  '천천히 말씀해 주세요',
+  '글로 적어 주시겠어요?',
+];
+const talkMsgEl = document.getElementById('talk-auto-msg');
+const talkPills = Array.from(document.querySelectorAll('[data-tp]'));
+if (!reduceMotion && talkMsgEl) {
+  let tIdx = 0;
+  window.setInterval(() => {
+    tIdx = (tIdx + 1) % TALK_MSGS.length;
+    talkMsgEl.classList.add('is-swap');
+    window.setTimeout(() => {
+      talkMsgEl.textContent = TALK_MSGS[tIdx];
+      talkMsgEl.classList.remove('is-swap');
+      talkPills.forEach((p, i) => p.classList.toggle('is-now', i === tIdx));
+    }, 240);
+  }, 2600);
+}
+
+/* ── 5. 내 상황 맞춤 대화 말풍선: 기본 4개 완성 표시, 스크롤 진입 시 .is-replay로 순차 등장 ── */
+</script>
+</body>
+</html>

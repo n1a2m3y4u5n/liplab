@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 166" width="360" height="166" fill="none" role="img" aria-label="립랩 글자 로고 — D안 ㄹㅂ 모노그램">
+  <title>립랩</title>
+  <!-- Direction D: ㄹㅂ 모노그램 (Heavy monolithic block-carved Hangul, uniform razor-crisp stencil channels) -->
+  <g id="syl-rip">
+    <!-- ㄹ (립) ultra-bold architectural block, 11px channels -->
+    <path d="M 22 16 H 124 V 61 H 46 V 72 H 124 V 90 H 22 V 45 H 100 V 34 H 22 Z" fill="#12171D"/>
+    <!-- ㅣ (립) bold vertical monolith in Vivid Emerald -->
+    <rect x="135" y="16" width="29" height="74" fill="#008A5E"/>
+    <!-- ㅂ (립) heavy block 받침 -->
+    <path d="M 22 101 H 48 V 117 H 138 V 101 H 164 V 150 H 22 Z M 48 128 V 137 H 138 V 128 Z" fill="#12171D" fill-rule="evenodd"/>
+  </g>
+  <g id="syl-raep">
+    <!-- ㄹ (랩) -->
+    <path d="M 184 16 H 268 V 61 H 206 V 72 H 268 V 90 H 184 V 45 H 246 V 34 H 184 Z" fill="#12171D"/>
+    <!-- ㅐ (랩) bold architectural twin monolith in Vivid Emerald -->
+    <path d="M 279 16 H 302 V 45 H 315 V 16 H 338 V 90 H 315 V 61 H 302 V 90 H 279 Z" fill="#008A5E"/>
+    <!-- ㅂ (랩) heavy block 받침 -->
+    <path d="M 184 101 H 210 V 117 H 312 V 101 H 338 V 150 H 184 Z M 210 128 V 137 H 312 V 128 Z" fill="#12171D" fill-rule="evenodd"/>
+  </g>
+</svg>

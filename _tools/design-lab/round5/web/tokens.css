@@ -1,0 +1,519 @@
+/* =====================================================================
+   립랩 5바퀴 웹 시안 · 테마 토큰
+   - 4바퀴 색 시안 BC1·BC2·BC3의 색·모서리·단추·그림자를 같은 이름의 CSS 변수로 옮겼다.
+   - 화면과 부품은 아래 '역할 이름'만 쓴다. 색 값(#...)을 화면 파일에 직접 쓰지 않는다.
+   - 테마는 <html data-theme="bc1|bc2|bc3">, 마스코트는 <html data-mascot="theme|d1">로 바뀐다.
+   ===================================================================== */
+
+@font-face {
+  font-family: "Pretendard Variable";
+  src: url("./assets/fonts/PretendardVariable.woff2") format("woff2-variations");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Wanted Sans Variable";
+  src: url("./assets/fonts/WantedSansVariable.woff2") format("woff2-variations");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* ---------------------------------------------------------------------
+   공통 (세 테마가 같이 쓰는 값)
+   --------------------------------------------------------------------- */
+:root {
+  /* 글자 단계 (15px 하한, 수동 단계) */
+  --t-sm: 15px;   --lh-sm: 22px;
+  --t-base: 16px; --lh-base: 26px;
+  --t-md: 18px;   --lh-md: 26px;
+  --t-lg: 20px;   --lh-lg: 28px;
+  --t-xl: 24px;   --lh-xl: 31px;
+  --t-2xl: 28px;  --lh-2xl: 34px;
+  --t-3xl: 32px;  --lh-3xl: 38px;
+  --t-syll: 34px;            /* 오늘 화면 음절 */
+  --t-opt: 38px;             /* 보기 칸 음절 (모바일) */
+  --t-opt-pc: 56px;          /* 보기 칸 음절 (PC) */
+  --t-hero: 44px;            /* 로딩 글자·큰 숫자 */
+  --t-stat: 38px;            /* 대시보드 큰 숫자 (모바일) */
+  --t-stat-lg: 48px;         /* 히어로 큰 숫자 (모바일) */
+  --w-regular: 400; --w-medium: 500; --w-semibold: 600; --w-bold: 700;
+  --track-body: -0.01em;
+  --track-head: -0.028em;
+
+  /* 간격 (4/8 격자) */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px;
+  --s-7: 28px; --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px;
+
+  /* 터치·틀 크기 */
+  --touch: 48px;
+  --tabbar-h: 74px;
+  --sidebar-w: 232px;
+  --page-pad-m: 20px;
+  --page-pad-pc: clamp(28px, 3vw, 48px);
+  --page-top-pc: clamp(20px, 2.2vh, 32px);
+  --page-max: 1600px;
+  --focus-max: 1600px;
+  --read-max: 640px;
+  --bp-pc: 1024px;         /* 참고용. 미디어 질의는 (min-width: 1024px)로 쓴다 */
+
+  /* 움직임 (1000ms 넘기지 않음, linear 금지) */
+  --m-fast: 150ms;
+  --m-base: 240ms;
+  --m-panel: 320ms;
+  --m-wave: 700ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-spring: cubic-bezier(0.34, 1.38, 0.64, 1);
+  --ease-wave: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+
+  /* 떠 있는 층과 깊이 그림자 (여러 겹의 부드러운 그림자, 순수 검정 금지) */
+  --shadow-pop: 0 18px 44px rgba(16, 24, 40, 0.14), 0 4px 12px rgba(16, 24, 40, 0.08);
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px -6px rgba(16, 24, 40, 0.07), 0 20px 40px -18px rgba(16, 24, 40, 0.05);
+  --shadow-card-hover: 0 4px 10px rgba(16, 24, 40, 0.06), 0 16px 34px -8px rgba(16, 24, 40, 0.11);
+  --shadow-hero: 0 2px 6px rgba(16, 24, 40, 0.04), 0 14px 36px -8px rgba(21, 93, 252, 0.12), 0 28px 56px -22px rgba(16, 24, 40, 0.08);
+  --shadow-tile: 0 1px 2px rgba(16, 24, 40, 0.05), 0 4px 12px -2px rgba(16, 24, 40, 0.06);
+  --shadow-tile-hover: 0 6px 18px -4px rgba(16, 24, 40, 0.12), 0 2px 6px rgba(16, 24, 40, 0.05);
+  --shadow-btn-primary: 0 4px 12px -2px rgba(21, 93, 252, 0.34), 0 10px 24px -6px rgba(21, 93, 252, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --shadow-btn-primary-hover: 0 6px 18px -2px rgba(21, 93, 252, 0.40), 0 14px 30px -6px rgba(21, 93, 252, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --shadow-stage: 0 1px 3px rgba(16, 24, 40, 0.05), 0 12px 30px -8px rgba(16, 24, 40, 0.08);
+}
+
+/* ---------------------------------------------------------------------
+   BC1 「선명한 한 색」 · Tailwind v4 blue + gray · Pretendard
+   --------------------------------------------------------------------- */
+:root,
+[data-theme="bc1"] {
+  --font-sans: "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+
+  --c-bg: #F3F4F6;             /* 바탕 gray-100 */
+  --c-surface: #FFFFFF;        /* 카드·탭 바·사이드바 */
+  --c-surface-hover: #F9FAFB;
+  --c-stage: #FFFFFF;          /* 파형·3D 무대 바탕 */
+  --c-subtle: #E5E7EB;         /* 진행 트랙·미완료 원 gray-200 */
+  --c-line: #78808C;           /* 누르는 칸 경계 3.99:1 */
+  --c-line-soft: #E5E7EB;      /* 정적 구분선 */
+
+  --c-ink: #101828;            /* 제목·음절 17.75:1 */
+  --c-ink-body: #1E2939;       /* 본문 */
+  --c-ink-2: #4A5565;          /* 보조·고지 7.56:1 */
+  --c-ink-3: #6A7282;          /* 비활성 탭 (흰 바탕 전용) 4.84:1 */
+
+  --c-brand: #155DFC;          /* 주 단추 채움 blue-600 */
+  --c-brand-hover: #1447E6;
+  --c-brand-press: #193CB8;
+  --c-on-brand: #FFFFFF;
+  --c-brand-ink: #1447E6;      /* 흰 바탕 위 주색 글자 6.83:1 */
+  --c-brand-tint: #EFF6FF;     /* 사이드바 활성 바탕 */
+  --c-brand-tint-2: #DBEAFE;   /* 오늘 원·재생 중 */
+
+  --c-accent: #155DFC;         /* 데이터 강조: 파형 핵심·커서·진행 */
+  --c-accent-fill: rgba(21, 93, 252, 0.22);
+  --c-accent-2: #C93B0B;       /* 두 번째 음절 파형 (산호) */
+  --c-accent-2-fill: rgba(201, 59, 11, 0.16);
+  --c-progress: #155DFC;       /* 진행 막대 물 */
+  --c-done: #155DFC;           /* 이번 주 완료 원 */
+
+  --c-wave-ink: #101828;       /* 강조 밖 파형 선 */
+  --c-wave-rest: #99A1AF;      /* 아직 재생 안 된 파형 */
+  --c-wave-fill: #F3F4F6;      /* 파형 바깥 면 */
+  --c-wave-base: #E5E7EB;      /* 가운데 기준선 */
+  --c-wave-divider: #D1D5DC;   /* 구간 나눔 선 */
+
+  --c-pitch-high: #155DFC;     /* 높은·중간·낮은 소리 (데이터·범례 전용) */
+  --c-pitch-mid: #4A5565;
+  --c-pitch-low: #101828;
+
+  /* 연습 유형 4색 (듣기 파랑 · 독화 산호 주황 · 말하기 연두 · 상황 대화 청남 — AA 대비 5.1:1 이상) */
+  --c-type-listen: #155DFC;
+  --c-type-listen-tint: #EFF6FF;
+  --c-type-listen-tint-2: #DBEAFE;
+  --c-type-listen-glow: rgba(21, 93, 252, 0.18);
+  --c-type-lips: #C93B0B;
+  --c-type-lips-tint: #FFF3ED;
+  --c-type-lips-tint-2: #FFE2D4;
+  --c-type-lips-glow: rgba(201, 59, 11, 0.16);
+  --c-type-speak: #3B7A0B;
+  --c-type-speak-tint: #F2FBE9;
+  --c-type-speak-tint-2: #DDF5C7;
+  --c-type-speak-glow: rgba(59, 122, 11, 0.16);
+  --c-type-talk: #0F766E;
+  --c-type-talk-tint: #EFFBF9;
+  --c-type-talk-tint-2: #CCFBF1;
+  --c-type-talk-glow: rgba(15, 118, 110, 0.16);
+
+  /* 같은 색 계열 안의 아주 은은한 그라데이션 & 배경 결 */
+  --grad-brand: linear-gradient(180deg, #256AFD 0%, #155DFC 100%);
+  --grad-brand-hover: linear-gradient(180deg, #1E5CF0 0%, #1447E6 100%);
+  --grad-hero-brand: linear-gradient(145deg, #F5F9FF 0%, #EAF2FF 55%, #F8FBFF 100%);
+  --grad-hero-listen: linear-gradient(145deg, #F5F9FF 0%, #E7F0FF 58%, #F8FBFF 100%);
+  --grad-hero-lips: linear-gradient(145deg, #FFF9F5 0%, #FFEDE3 58%, #FFFAF7 100%);
+  --grad-hero-speak: linear-gradient(145deg, #F7FDF2 0%, #E6F8D6 58%, #FAFDF7 100%);
+  --grad-hero-talk: linear-gradient(145deg, #F2FCFA 0%, #DCF7F1 58%, #F7FDFB 100%);
+  --grad-bar: linear-gradient(180deg, #3B82F6 0%, #155DFC 100%);
+  --c-card-border: rgba(16, 24, 40, 0.07);
+  --c-water-stroke: rgba(21, 93, 252, 0.10);
+  --c-water-bubble: rgba(21, 93, 252, 0.08);
+  --c-stack-plate: #F8FAFC;
+  --c-ico-tint: var(--c-brand);
+
+  --c-ok: #016630;  --c-ok-bg: #F0FDF4;  --c-ok-ink: #016630;
+  --c-err: #C10007; --c-err-bg: #FEF2F2; --c-err-ink: #C10007;
+  --c-warn: #A65F00;
+  --c-focus: #155DFC;
+
+  /* 모양 */
+  --r-sm: 10px;        /* 작은 실행 단추 */
+  --r-control: 14px;   /* 보조 단추·세그먼트·설정 */
+  --r-btn: 16px;       /* 주 단추 */
+  --r-tile: 18px;      /* 보기·유형 칸 */
+  --r-card: 22px;      /* 카드 */
+  --r-full: 999px;
+
+  /* 단추 */
+  --btn-h: 54px;               /* 주 단추 높이 */
+  --btn-h-pc: 52px;
+  --btn-font: 16px;
+  --btn-weight: 700;
+  --btn2-h: 48px;              /* 보조 단추 높이 */
+  --btn2-border: 1.5px;
+  --btn2-bg: #FFFFFF;
+  --tile-border: 2px;
+  --tile-sel-border: 2.5px;
+  --tile-sel-bg: #FFFFFF;
+  --tile-sel-line: #155DFC;
+  --chip-bg: #FFFFFF;          /* 줄 오른쪽 실행 단추 바탕 */
+  --chip-ink: #101828;
+  --chip-border: 1.5px solid #78808C;
+
+  /* 그림자·밑턱 (BC1은 0) */
+  --lip-primary: none;
+  --lip-primary-press: none;
+  --lip-secondary: none;
+  --lip-secondary-press: none;
+  --press-y: 0px;
+  --press-scale: 0.96;
+
+  /* 재생 원 단추 */
+  --play-bg: #FFFFFF;
+  --play-fg: #1447E6;
+  --play-border: 2px solid #78808C;
+  --play-lip: none;
+
+  /* 탭 */
+  --tab-active-ink: #155DFC;
+  --tab-indicator: transparent;
+
+  /* 마스코트 도카 (BC1 깊은 파랑) */
+  --doka-top: #66A4FF;
+  --doka-bottom: #155DFC;
+  --doka-eye: #101828;
+  --doka-catch: 0.95;
+  --doka-hl: 0.42;
+  --doka-smile: #FFFFFF;
+  --doka-cheek: #FFFFFF;
+  --doka-cheek-op: 0.34;
+  --doka-shadow: #1447E6;
+}
+
+/* ---------------------------------------------------------------------
+   BC2 「소리가 색이 된다」 · zinc 먹색 UI + 소리 색 데이터 · Wanted Sans
+   --------------------------------------------------------------------- */
+[data-theme="bc2"] {
+  --font-sans: "Wanted Sans Variable", "Pretendard Variable", "Malgun Gothic", sans-serif;
+
+  --c-bg: #F4F4F5;
+  --c-surface: #FFFFFF;
+  --c-surface-hover: #FAFAFA;
+  --c-stage: #FAFAFA;
+  --c-subtle: #E4E4E7;
+  --c-line: #71717B;
+  --c-line-soft: #E4E4E7;
+
+  --c-ink: #18181B;
+  --c-ink-body: #27272A;
+  --c-ink-2: #52525C;
+  --c-ink-3: #71717B;
+
+  --c-brand: #18181B;          /* BC2는 주 단추가 먹색 */
+  --c-brand-hover: #27272A;
+  --c-brand-press: #000000;
+  --c-on-brand: #FFFFFF;
+  --c-brand-ink: #18181B;
+  --c-brand-tint: #E4E4E7;
+  --c-brand-tint-2: #E4E4E7;
+
+  --c-accent: #0084D1;         /* 높은 소리 sky-600 */
+  --c-accent-fill: rgba(0, 132, 209, 0.15);
+  --c-accent-2: #BB4D00;       /* 중간 소리 amber-700 */
+  --c-accent-2-fill: rgba(187, 77, 0, 0.14);
+  --c-progress: #18181B;
+  --c-done: #0069A8;
+
+  --c-wave-ink: #18181B;
+  --c-wave-rest: #A1A1AA;
+  --c-wave-fill: #F4F4F5;
+  --c-wave-base: #E4E4E7;
+  --c-wave-divider: #D4D4D8;
+
+  --c-pitch-high: #0069A8;
+  --c-pitch-mid: #BB4D00;
+  --c-pitch-low: #A50036;
+
+  --c-ok: #047857;  --c-ok-bg: #ECFDF5; --c-ok-ink: #065F46;
+  --c-err: #BE123C; --c-err-bg: #FFF1F2; --c-err-ink: #BE123C;
+  --c-warn: #A65F00;
+  --c-focus: #18181B;
+
+  --r-sm: 8px;
+  --r-control: 10px;
+  --r-btn: 10px;
+  --r-tile: 12px;
+  --r-card: 16px;
+
+  --btn-h: 52px;
+  --btn-h-pc: 48px;
+  --btn-font: 16px;
+  --btn-weight: 700;
+  --btn2-h: 48px;
+  --btn2-border: 1.5px;
+  --btn2-bg: #FFFFFF;
+  --tile-border: 1.5px;
+  --tile-sel-border: 2px;
+  --tile-sel-bg: #E4E4E7;
+  --tile-sel-line: #18181B;
+  --chip-bg: #F4F4F5;
+  --chip-ink: #18181B;
+  --chip-border: 0 solid transparent;
+
+  --lip-primary: none;
+  --lip-primary-press: none;
+  --lip-secondary: none;
+  --lip-secondary-press: none;
+  --press-y: 0px;
+  --press-scale: 0.96;
+
+  --play-bg: #18181B;
+  --play-fg: #FFFFFF;
+  --play-border: 0 solid transparent;
+  --play-lip: none;
+
+  --tab-active-ink: #18181B;
+  --tab-indicator: transparent;
+
+  /* 마스코트 도카 (먹색 몸 + 소리색 미소) */
+  --doka-top: #52525C;
+  --doka-bottom: #18181B;
+  --doka-eye: #FFFFFF;
+  --doka-catch: 0;
+  --doka-hl: 0.28;
+  --doka-smile: #E17100;
+  --doka-cheek: #FFA73B;
+  --doka-cheek-op: 0.65;
+  --doka-shadow: #18181B;
+
+  /* BC2 깊이·그라데이션·물결 토큰 */
+  --shadow-card: 0 1px 2px rgba(24, 24, 27, 0.04), 0 8px 24px -6px rgba(24, 24, 27, 0.07), 0 20px 40px -18px rgba(24, 24, 27, 0.05);
+  --shadow-card-hover: 0 4px 10px rgba(24, 24, 27, 0.07), 0 16px 32px -8px rgba(24, 24, 27, 0.12);
+  --shadow-hero: 0 2px 6px rgba(24, 24, 27, 0.05), 0 14px 36px -8px rgba(0, 132, 209, 0.14);
+  --shadow-btn-primary: 0 4px 12px -2px rgba(24, 24, 27, 0.28), 0 10px 22px -6px rgba(24, 24, 27, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --shadow-btn-primary-hover: 0 6px 16px -2px rgba(24, 24, 27, 0.34), 0 14px 28px -6px rgba(24, 24, 27, 0.22);
+  --grad-brand: linear-gradient(180deg, #27272A 0%, #18181B 100%);
+  --grad-brand-hover: linear-gradient(180deg, #323238 0%, #27272A 100%);
+  --grad-hero-brand: linear-gradient(145deg, #F8FAFC 0%, #EEF6FC 55%, #FAFAFA 100%);
+  --grad-bar: linear-gradient(180deg, #0EA5E9 0%, #0084D1 100%);
+  --c-card-border: rgba(24, 24, 27, 0.08);
+  --c-water-stroke: rgba(0, 132, 209, 0.12);
+  --c-water-bubble: rgba(0, 132, 209, 0.08);
+  --c-stack-plate: #FAFAFA;
+  --c-ico-tint: var(--c-accent);
+}
+
+/* ---------------------------------------------------------------------
+   BC3 「표현적 대비」 · orange + stone · Wanted Sans · 밑턱 촉감
+   --------------------------------------------------------------------- */
+[data-theme="bc3"] {
+  --font-sans: "Wanted Sans Variable", "Pretendard Variable", "Malgun Gothic", sans-serif;
+
+  --c-bg: #F5F5F4;
+  --c-surface: #FFFFFF;
+  --c-surface-hover: #FAFAF9;
+  --c-stage: #F5F5F4;
+  --c-subtle: #E7E5E4;
+  --c-line: #79716B;
+  --c-line-soft: #E7E5E4;
+
+  --c-ink: #1C1917;
+  --c-ink-body: #292524;
+  --c-ink-2: #57534D;
+  --c-ink-3: #57534D;
+
+  --c-brand: #CA3500;
+  --c-brand-hover: #B83000;
+  --c-brand-press: #9F2D00;
+  --c-on-brand: #FFFFFF;
+  --c-brand-ink: #9F2D00;
+  --c-brand-tint: #FFF7ED;
+  --c-brand-tint-2: #FFEDD5;
+
+  --c-accent: #CA3500;
+  --c-accent-fill: rgba(202, 53, 0, 0.12);
+  --c-accent-2: #A65F00;       /* 두 번째 음절 파형 (사프란) */
+  --c-accent-2-fill: rgba(166, 95, 0, 0.14);
+  --c-progress: #CA3500;
+  --c-done: #CA3500;
+
+  --c-wave-ink: #292524;
+  --c-wave-rest: #A8A29E;
+  --c-wave-fill: #ECEAE7;
+  --c-wave-base: #E7E5E4;
+  --c-wave-divider: #D6D3D1;
+
+  --c-pitch-high: #CA3500;
+  --c-pitch-mid: #57534D;
+  --c-pitch-low: #1C1917;
+
+  --c-ok: #008236;  --c-ok-bg: #F0FDF4; --c-ok-ink: #016630;
+  --c-err: #C6005C; --c-err-bg: #FDF2F8; --c-err-ink: #A3004C;
+  --c-warn: #A65F00;
+  --c-focus: #CA3500;
+
+  --r-sm: 12px;
+  --r-control: 18px;
+  --r-btn: 18px;
+  --r-tile: 20px;
+  --r-card: 24px;
+
+  --btn-h: 56px;
+  --btn-h-pc: 52px;
+  --btn-font: 18px;
+  --btn-weight: 700;
+  --btn2-h: 48px;
+  --btn2-border: 2px;
+  --btn2-bg: #FFFFFF;
+  --tile-border: 2px;
+  --tile-sel-border: 2px;
+  --tile-sel-bg: #FFF7ED;
+  --tile-sel-line: #CA3500;
+  --chip-bg: #F5F5F4;
+  --chip-ink: #1C1917;
+  --chip-border: 0 solid transparent;
+
+  /* 듀오링고식 단단한 밑턱 (누르는 대상에만) */
+  --lip-primary: 0 4px 0 #9F2D00;
+  --lip-primary-press: 0 1px 0 #9F2D00;
+  --lip-secondary: 0 3px 0 #D6D3D1;
+  --lip-secondary-press: 0 1px 0 #D6D3D1;
+  --press-y: 3px;
+  --press-scale: 0.97;
+
+  --play-bg: #CA3500;
+  --play-fg: #FFFFFF;
+  --play-border: 0 solid transparent;
+  --play-lip: 0 4px 0 #9F2D00;
+
+  --tab-active-ink: #9F2D00;
+  --tab-indicator: #FFF7ED;
+  --tabbar-h: 78px;
+
+  /* 마스코트 도카 (따뜻한 주색) */
+  --doka-top: #F78752;
+  --doka-bottom: #CA3500;
+  --doka-eye: #1C1917;
+  --doka-catch: 0.95;
+  --doka-hl: 0.42;
+  --doka-smile: #FFFFFF;
+  --doka-cheek: #FFFFFF;
+  --doka-cheek-op: 0.34;
+  --doka-shadow: #9F2D00;
+
+  /* BC3 깊이·그라데이션·물결 토큰 */
+  --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.05), 0 8px 24px -6px rgba(28, 25, 23, 0.08), 0 20px 40px -18px rgba(28, 25, 23, 0.05);
+  --shadow-card-hover: 0 4px 10px rgba(28, 25, 23, 0.07), 0 16px 34px -8px rgba(202, 53, 0, 0.12);
+  --shadow-hero: 0 2px 6px rgba(28, 25, 23, 0.05), 0 14px 36px -8px rgba(202, 53, 0, 0.14);
+  --shadow-btn-primary: 0 4px 0 #9F2D00, 0 10px 22px -6px rgba(202, 53, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --shadow-btn-primary-hover: 0 4px 0 #9F2D00, 0 14px 28px -6px rgba(202, 53, 0, 0.36);
+  --grad-brand: linear-gradient(180deg, #DC430D 0%, #CA3500 100%);
+  --grad-brand-hover: linear-gradient(180deg, #CA3500 0%, #B83000 100%);
+  --grad-hero-brand: linear-gradient(145deg, #FFFBF7 0%, #FFF1E4 55%, #FFFDFB 100%);
+  --grad-bar: linear-gradient(180deg, #EA580C 0%, #CA3500 100%);
+  --c-card-border: rgba(28, 25, 23, 0.08);
+  --c-water-stroke: rgba(202, 53, 0, 0.11);
+  --c-water-bubble: rgba(202, 53, 0, 0.08);
+  --c-stack-plate: #FAFAF9;
+  --c-ico-tint: var(--c-brand);
+}
+
+/* ---------------------------------------------------------------------
+   마스코트 보라 원본(D1): 어느 테마에서나 고를 수 있다
+   --------------------------------------------------------------------- */
+[data-mascot="d1"] {
+  --doka-top: #BEA2FA;
+  --doka-bottom: #7446CE;
+  --doka-eye: #0F172A;
+  --doka-catch: 0.95;
+  --doka-hl: 0.42;
+  --doka-smile: #FFFFFF;
+  --doka-cheek: #FFFFFF;
+  --doka-cheek-op: 0.36;
+  --doka-shadow: #4C1D95;
+}
+
+/* ---------------------------------------------------------------------
+   보기·접근성 설정: 글자 크기 전역 확대 (125% · 150% · 200%)
+   --------------------------------------------------------------------- */
+html[data-text-scale="125"] {
+  --t-sm: 18px;   --lh-sm: 26px;
+  --t-base: 20px; --lh-base: 30px;
+  --t-md: 22px;   --lh-md: 32px;
+  --t-lg: 25px;   --lh-lg: 34px;
+  --t-xl: 30px;   --lh-xl: 38px;
+  --t-2xl: 34px;  --lh-2xl: 42px;
+  --t-3xl: 38px;  --lh-3xl: 46px;
+  --btn-font: 19px;
+}
+html[data-text-scale="150"] {
+  --t-sm: 21px;   --lh-sm: 30px;
+  --t-base: 24px; --lh-base: 36px;
+  --t-md: 27px;   --lh-md: 38px;
+  --t-lg: 30px;   --lh-lg: 40px;
+  --t-xl: 34px;   --lh-xl: 44px;
+  --t-2xl: 38px;  --lh-2xl: 48px;
+  --t-3xl: 42px;  --lh-3xl: 52px;
+  --btn-font: 22px;
+}
+html[data-text-scale="200"] {
+  --t-sm: 26px;   --lh-sm: 36px;
+  --t-base: 32px; --lh-base: 46px;
+  --t-md: 34px;   --lh-md: 46px;
+  --t-lg: 38px;   --lh-lg: 48px;
+  --t-xl: 42px;   --lh-xl: 52px;
+  --t-2xl: 46px;  --lh-2xl: 56px;
+  --t-3xl: 50px;  --lh-3xl: 60px;
+  --btn-font: 26px;
+}
+
+/* PC 유동 글자 크기 (1024px 이상, 기본 100% 배율일 때만 clamp 적용) */
+@media (min-width: 1024px) {
+  :root:not([data-text-scale]) {
+    --t-sm: clamp(15px, 0.25vw + 12px, 17px);
+    --lh-sm: clamp(22px, 0.35vw + 18px, 25px);
+    --t-base: clamp(16px, 0.25vw + 13px, 18px);
+    --lh-base: clamp(26px, 0.4vw + 21px, 29px);
+    --t-md: clamp(18px, 0.3vw + 14.5px, 21px);
+    --lh-md: clamp(26px, 0.4vw + 21.5px, 30px);
+    --t-lg: clamp(20px, 0.35vw + 16px, 24px);
+    --lh-lg: clamp(28px, 0.45vw + 22.5px, 33px);
+    --t-xl: clamp(24px, 0.45vw + 18.5px, 29px);
+    --lh-xl: clamp(31px, 0.55vw + 24px, 37px);
+    --t-2xl: clamp(28px, 0.5vw + 22px, 34px);
+    --lh-2xl: clamp(34px, 0.6vw + 27px, 41px);
+    --t-3xl: clamp(32px, 0.6vw + 25px, 40px);
+    --lh-3xl: clamp(38px, 0.7vw + 30px, 47px);
+    --t-syll: clamp(36px, 1vw + 24px, 48px);
+    --t-opt-pc: clamp(52px, 1.8vw + 30px, 72px);
+    --t-hero: clamp(44px, 1.2vw + 30px, 60px);
+    --t-stat: clamp(44px, 1.4vw + 28px, 56px);
+    --t-stat-lg: clamp(52px, 1.8vw + 32px, 68px);
+  }
+}

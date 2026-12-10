@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 280" width="780" height="280" fill="none" role="img" aria-label="도카 M2 어쿠스틱 돔 표정 3종: 기쁨, 응원, 생각 중">
+  <!-- 1. 기쁨 (연습 끝 축하) -->
+  <g transform="translate(10, 10)">
+    <g transform="translate(0, -6)">
+      <path d="M120 48 C166 48 194 78 194 128 L194 176 C194 193.7 179.7 208 162 208 L78 208 C60.3 208 46 193.7 46 176 L46 128 C46 78 74 48 120 48 Z" fill="#FAF8F3"/>
+      <path d="M46 158 H194 V176 C194 193.7 179.7 208 162 208 H78 C60.3 208 46 193.7 46 176 V158 Z" fill="#252B36"/>
+      <path d="M120 48 C166 48 194 78 194 128 L194 176 C194 193.7 179.7 208 162 208 L78 208 C60.3 208 46 193.7 46 176 L46 128 C46 78 74 48 120 48 Z" stroke="#252B36" stroke-width="12" stroke-linejoin="round"/>
+      <path d="M87 118 A12 12 0 0 1 111 118" stroke="#252B36" stroke-width="9" stroke-linecap="round"/>
+      <path d="M129 118 A12 12 0 0 1 153 118" stroke="#252B36" stroke-width="9" stroke-linecap="round"/>
+      <!-- 하단 받침 3점 울림 표시 -->
+      <circle cx="94" cy="183" r="6.5" fill="#D4552B"/>
+      <circle cx="120" cy="183" r="9.5" fill="#D4552B"/>
+      <circle cx="146" cy="183" r="6.5" fill="#D4552B"/>
+    </g>
+    <!-- 머리 위 맑은 공명 눈금 3개 -->
+    <path d="M120 18 V27" stroke="#D4552B" stroke-width="8" stroke-linecap="round"/>
+    <path d="M90 25 L95 33" stroke="#D4552B" stroke-width="8" stroke-linecap="round"/>
+    <path d="M150 25 L145 33" stroke="#D4552B" stroke-width="8" stroke-linecap="round"/>
+    <text x="120" y="256" text-anchor="middle" fill="#252B36" font-family="Pretendard Variable, Malgun Gothic, sans-serif" font-size="16" font-weight="700">기쁨 · 연습 끝 축하</text>
+  </g>
+
+  <!-- 2. 응원 (시작 전) -->
+  <g transform="translate(270, 10)">
+    <g transform="rotate(5 120 154)">
+      <path d="M120 48 C166 48 194 78 194 128 L194 176 C194 193.7 179.7 208 162 208 L78 208 C60.3 208 46 193.7 46 176 L46 128 C46 78 74 48 120 48 Z" fill="#FAF8F3"/>
+      <path d="M46 158 H194 V176 C194 193.7 179.7 208 162 208 H78 C60.3 208 46 193.7 46 176 V158 Z" fill="#252B36"/>
+      <path d="M120 48 C166 48 194 78 194 128 L194 176 C194 193.7 179.7 208 162 208 L78 208 C60.3 208 46 193.7 46 176 L46 128 C46 78 74 48 120 48 Z" stroke="#252B36" stroke-width="12" stroke-linejoin="round"/>
+      <rect x="91" y="96" width="14" height="28" rx="7" fill="#252B36"/>
+      <rect x="135" y="96" width="14" height="28" rx="7" fill="#252B36"/>
+      <!-- 준비 완료 가로 막대 불빛 -->
+      <rect x="102" y="177" width="36" height="12" rx="6" fill="#D4552B"/>
+    </g>
+    <text x="120" y="256" text-anchor="middle" fill="#252B36" font-family="Pretendard Variable, Malgun Gothic, sans-serif" font-size="16" font-weight="700">응원 · 시작 전</text>
+  </g>
+
+  <!-- 3. 생각 중 (로딩) -->
+  <g transform="translate(530, 10)">
+    <path d="M120 48 C166 48 194 78 194 128 L194 176 C194 193.7 179.7 208 162 208 L78 208 C60.3 208 46 193.7 46 176 L46 128 C46 78 74 48 120 48 Z" fill="#FAF8F3"/>
+    <path d="M46 158 H194 V176 C194 193.7 179.7 208 162 208 H78 C60.3 208 46 193.7 46 176 V158 Z" fill="#252B36"/>
+    <path d="M120 48 C166 48 194 78 194 128 L194 176 C194 193.7 179.7 208 162 208 L78 208 C60.3 208 46 193.7 46 176 L46 128 C46 78 74 48 120 48 Z" stroke="#252B36" stroke-width="12" stroke-linejoin="round"/>
+    <!-- 우측으로 부드럽게 모인 시선 -->
+    <rect x="99" y="102" width="14" height="20" rx="7" fill="#252B36"/>
+    <rect x="143" y="102" width="14" height="20" rx="7" fill="#252B36"/>
+    <!-- 하단 받침 3점 대기 리듬 -->
+    <circle cx="96" cy="183" r="6.5" fill="#D4552B" fill-opacity="0.4"/>
+    <circle cx="120" cy="183" r="7.5" fill="#D4552B"/>
+    <circle cx="144" cy="183" r="6.5" fill="#D4552B" fill-opacity="0.65"/>
+    <text x="120" y="256" text-anchor="middle" fill="#252B36" font-family="Pretendard Variable, Malgun Gothic, sans-serif" font-size="16" font-weight="700">생각 중 · 로딩</text>
+  </g>
+</svg>

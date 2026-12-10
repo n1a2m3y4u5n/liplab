@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" fill="none" role="img" aria-label="도카 M1 공명 스쿼클 작도 격자">
+  <rect width="240" height="240" fill="#FAF9F6"/>
+  <g stroke="#E3E6EC" stroke-width="0.75">
+    <path d="M20 0V240M40 0V240M60 0V240M80 0V240M100 0V240M120 0V240M140 0V240M160 0V240M180 0V240M200 0V240M220 0V240"/>
+    <path d="M0 20H240M0 40H240M0 60H240M0 80H240M0 100H240M0 120H240M0 140H240M0 160H240M0 180H240M0 200H240M0 220H240"/>
+  </g>
+  <g stroke="#CBD2DF" stroke-width="1" stroke-dasharray="3 3">
+    <line x1="112" y1="14" x2="112" y2="226"/>
+    <line x1="16" y1="138" x2="224" y2="138"/>
+    <line x1="20" y1="130" x2="194" y2="130"/>
+  </g>
+  <rect x="42" y="68" width="140" height="140" stroke="#2563EB" stroke-width="1.1" stroke-dasharray="4 3"/>
+  <circle cx="162" cy="88" r="28" stroke="#D47E0B" stroke-width="1" stroke-dasharray="3 3"/>
+  <circle cx="162" cy="88" r="48" stroke="#D47E0B" stroke-width="1" stroke-dasharray="3 3"/>
+  <circle cx="162" cy="88" r="2.8" fill="#D47E0B"/>
+  <path d="M112 68 C172.2 68 182 77.8 182 138 C182 198.2 172.2 208 112 208 C51.8 208 42 198.2 42 138 C42 77.8 51.8 68 112 68 Z" fill="#1C2331" fill-opacity="0.14" stroke="#1C2331" stroke-width="1.6"/>
+  <circle cx="94" cy="130" r="9" fill="#1C2331" fill-opacity="0.22" stroke="#1C2331" stroke-width="1.3"/>
+  <circle cx="134" cy="130" r="9" fill="#1C2331" fill-opacity="0.22" stroke="#1C2331" stroke-width="1.3"/>
+  <path d="M170.7 61.4 A28 28 0 0 1 189.2 94.8" stroke="#D47E0B" stroke-width="11" stroke-linecap="round" stroke-opacity="0.35"/>
+  <path d="M176.9 42.4 A48 48 0 0 1 208.6 99.6" stroke="#D47E0B" stroke-width="11" stroke-linecap="round" stroke-opacity="0.35"/>
+  <path d="M170.7 61.4 A28 28 0 0 1 189.2 94.8" stroke="#D47E0B" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M176.9 42.4 A48 48 0 0 1 208.6 99.6" stroke="#D47E0B" stroke-width="1.6" stroke-linecap="round"/>
+  <g fill="#334155" font-family="Pretendard Variable, Malgun Gothic, sans-serif" font-size="11" font-weight="700">
+    <text x="42" y="226">14u × 14u (k=0.86)</text>
+    <text x="116" y="28" fill="#B46706">R 2.8u / 4.8u · 1.1u</text>
+  </g>
+</svg>

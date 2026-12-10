@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 166" width="384" height="166" fill="none" role="img" aria-label="립랩 글자 로고 — F안 소리 연구실 격자">
+  <title>립랩</title>
+  <!-- Direction F: 소리 연구실 · 격자 (Precision 45°-chamfered modular Hangul + Signal Vermilion acoustic calibration markers) -->
+  <g id="syl-rip">
+    <!-- ㄹ (립) machined 45° chamfered corners, 13px uniform strokes -->
+    <path d="M 26 20 H 122 L 130 28 V 52 L 122 60 H 39 V 75 H 130 V 88 H 34 L 26 80 V 55 L 34 47 H 117 V 33 H 26 Z" fill="#161B24"/>
+    <!-- ㅣ (립) chamfered top-right -->
+    <path d="M 150 20 H 158 L 164 26 V 88 H 150 Z" fill="#161B24"/>
+    <!-- ㅂ (립) chamfered acoustic chamber -->
+    <path d="M 26 100 H 39 V 135 H 151 V 100 H 164 V 140 L 156 148 H 34 L 26 140 Z" fill="#161B24"/>
+    <rect x="39" y="114" width="112" height="11" fill="#161B24"/>
+  </g>
+  <g id="syl-raep">
+    <!-- ㄹ (랩) -->
+    <path d="M 198 20 H 276 L 284 28 V 52 L 276 60 H 211 V 75 H 284 V 88 H 206 L 198 80 V 55 L 206 47 H 271 V 33 H 198 Z" fill="#161B24"/>
+    <!-- ㅐ (랩) with Signal Vermilion acoustic bridge -->
+    <rect x="302" y="20" width="13" height="68" fill="#161B24"/>
+    <path d="M 339 20 H 346 L 352 26 V 88 H 339 Z" fill="#161B24"/>
+    <rect x="315" y="47" width="24" height="13" fill="#F04419"/>
+    <!-- ㅂ (랩) chamfered acoustic chamber -->
+    <path d="M 198 100 H 211 V 135 H 339 V 100 H 352 V 140 L 344 148 H 206 L 198 140 Z" fill="#161B24"/>
+    <rect x="211" y="114" width="128" height="11" fill="#161B24"/>
+  </g>
+</svg>

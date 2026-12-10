@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" fill="none" role="img" aria-label="립랩 16px 심볼 아이콘 — E안 말랑 스티커">
+  <title>립랩</title>
+  <!-- 16px simplified icon: thicker ㅂ strokes, single bold bubble, no tilt -->
+  <rect width="1024" height="1024" fill="#FF7A00"/>
+  <circle cx="512" cy="240" r="112" fill="#FFD12E"/>
+  <path d="M 224 440 V 800 H 800 V 440" stroke="#FFFFFF" stroke-width="156" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 224 620 H 800" stroke="#FFFFFF" stroke-width="144" stroke-linecap="round"/>
+</svg>

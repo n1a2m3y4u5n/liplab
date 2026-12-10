@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=390, initial-scale=1.0" />
+<title>예외 1. 3D 얼굴 미지원 (독화)</title>
+<link rel="stylesheet" href="common.css" />
+<style>
+  .session-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+  .q-count {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+  .ex-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 20px;
+    padding-top: 28px;
+  }
+  .ex-stage {
+    padding: 36px 20px;
+    border-radius: var(--r-card);
+    background: var(--bg-canvas);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+  }
+  .ex-icon-wrap {
+    width: 68px;
+    height: 68px;
+    border-radius: var(--r-full);
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-control);
+    color: var(--ink-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ex-title {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.025em;
+    color: var(--ink-primary);
+  }
+  .ex-body {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+  }
+  .alt-list {
+    padding: 6px 18px;
+    border-radius: var(--r-card);
+    background: var(--bg-canvas);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .alt-row {
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink-primary);
+  }
+  .session-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+</style>
+</head>
+<body class="mobile white-bg">
+  <main class="screen full">
+    <header class="session-top">
+      <button class="icon-btn" type="button" aria-label="독화 나가기">
+        <svg class="ico" viewBox="0 0 256 256" fill="currentColor"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>
+      </button>
+      <div class="progress-track">
+        <div class="progress-fill" style="width: 38%;"></div>
+      </div>
+      <span class="q-count num">3/8</span>
+    </header>
+
+    <section class="ex-center">
+      <div class="ex-stage">
+        <span class="ex-icon-wrap" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 256 256" fill="currentColor"><path d="M223.68,66.15,135.68,18h0a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32h0l80.34,44L128,120,47.66,76ZM40,90l80,43.78v85.79L40,175.82Zm96,129.57V133.82L216,90v85.78Z"/></svg>
+        </span>
+        <h1 class="ex-title">이 기기에서는 실시간 3D<br />얼굴을 열 수 없어요</h1>
+        <p class="ex-body">같은 낱말을 소리 듣기나 입모양 글 안내로 바로 이어서 연습할 수 있어요.</p>
+      </div>
+
+      <div class="alt-list" aria-label="다른 연습 방법">
+        <a class="alt-row" href="#">
+          <span class="line-name">입모양 글 안내로 풀기</span>
+          <span class="row-chip-btn">열기 <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></span>
+        </a>
+        <a class="alt-row" href="#">
+          <span class="line-name">기기 화면 설정 도움말</span>
+          <span class="line-action">보기 <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="session-foot">
+      <button class="btn-primary" type="button">소리 듣기로 바꾸기</button>
+      <button class="btn-secondary" type="button">오늘 화면으로 돌아가기</button>
+      <p class="notice">진단·치료하지 않아요.</p>
+    </footer>
+  </main>
+</body>
+</html>

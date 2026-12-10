@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=390, initial-scale=1.0" />
+<title>BC2 오늘 — 소리가 색이 된다</title>
+<link rel="stylesheet" href="bc2.css" />
+<style>
+  .hero-card {
+    padding: 16px 20px 18px;
+  }
+  .hero-wave {
+    margin: 12px 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .wave-pair {
+    display: grid;
+    grid-template-columns: 38px 1fr;
+    align-items: center;
+    gap: 10px;
+  }
+  .syllable-big {
+    font-size: var(--text-syl);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--ink-primary);
+    text-align: center;
+    letter-spacing: -0.02em;
+    transition: color var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
+  }
+  .wave-svg {
+    width: 100%;
+    height: 46px;
+    display: block;
+  }
+
+  .type-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .type-tile {
+    min-height: 54px;
+    padding: 0 14px;
+    border-radius: var(--r-tile);
+    background: var(--bg-surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    color: var(--ink-primary);
+    text-decoration: none;
+    transition: transform var(--motion-fast) var(--ease-out), background var(--motion-fast) var(--ease-out);
+  }
+  .type-tile:active {
+    transform: scale(0.97);
+  }
+  .type-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--text-base);
+    font-weight: 700;
+  }
+  .type-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: var(--text-sub);
+    font-weight: 600;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+
+  .week-card {
+    padding: 14px 18px;
+  }
+  .week-row {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    text-align: center;
+  }
+  .day-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  .day-name {
+    font-size: var(--text-sub);
+    font-weight: 600;
+    color: var(--ink-secondary);
+    line-height: 1;
+  }
+  .day-name.today {
+    color: var(--pitch-high-text);
+    font-weight: 700;
+  }
+  /* 기록 그래프(데이터 영역): 소리 색 언어로 주간 기록 표현 */
+  .day-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--r-full);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-control);
+    color: var(--ink-secondary);
+  }
+  .day-mark.done {
+    background: var(--pitch-high-text);
+    border-color: var(--pitch-high-text);
+    color: var(--ink-on-dark);
+  }
+  .day-mark.today {
+    background: rgba(0, 132, 209, 0.08);
+    border: 2px solid var(--pitch-high-text);
+  }
+
+  .review-card {
+    background: var(--bg-surface);
+    border-radius: var(--r-card);
+    padding: 8px 10px 8px 18px;
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink-primary);
+    transition: transform var(--motion-fast) var(--ease-out);
+  }
+  .review-card:active {
+    transform: scale(0.98);
+  }
+  .review-title {
+    font-size: var(--text-base);
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+</style>
+<script src="bc2-motion.js" defer></script>
+</head>
+<body class="mobile">
+  <main class="screen">
+    <header class="topbar" data-stagger>
+      <h1 class="page-title">영숙님, 오늘의 연습</h1>
+      <a class="icon-label-btn" href="#" aria-label="설정 열기">
+        <svg class="ico-sm" viewBox="0 0 256 256" fill="currentColor"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z"/></svg>
+        설정
+      </a>
+    </header>
+
+    <!-- 덩어리 1: 오늘의 맞춤 추천 (파형당 1색 강조 + 중립 1색, 범례 제거로 깔끔함 유지) -->
+    <section class="card hero-card" aria-label="오늘의 맞춤 추천" data-stagger>
+      <div class="card-head">
+        <h2 class="card-title">듣기 3단계 · ㅅ과 ㅈ</h2>
+        <span class="card-meta num">5분 · <span data-count-to="12" data-count-suffix="문항">12문항</span></span>
+      </div>
+
+      <div class="hero-wave" aria-label="소와 조의 연속 소리 파형 비교">
+        <!-- 소: 높은 소리(#0084D1) 첫소리 강조 + 중립 꼬리 -->
+        <div class="wave-pair" data-playable-wave data-rest-x="118" data-max-x="256" data-accent-text="#0069A8">
+          <span class="syllable-big">소</span>
+          <svg class="wave-svg" data-wave-draw viewBox="0 0 256 46" fill="none">
+            <defs>
+              <clipPath id="so-active"><rect data-clip-active x="0" y="0" width="118" height="46" /></clipPath>
+              <clipPath id="so-rest"><rect data-clip-rest x="118" y="0" width="138" height="46" /></clipPath>
+              <path id="so-env" d="M 4 23 C 16 16, 36 13, 60 13 C 84 13, 102 14, 114 13 C 128 10, 144 5, 166 6 C 190 7, 214 12, 252 23 C 214 34, 190 39, 166 40 C 144 41, 128 36, 114 33 C 102 32, 84 33, 60 33 C 36 33, 16 30, 4 23 Z" />
+              <path id="so-line" d="M 4 23 Q 8 16, 12 23 T 20 23 T 28 23 Q 32 14, 36 23 T 44 23 T 52 23 Q 56 13, 60 23 T 68 23 T 76 23 Q 80 14, 84 23 T 92 23 T 100 23 Q 105 15, 110 23 Q 118 8, 126 23 T 142 23 Q 150 5, 158 23 T 174 23 Q 182 7, 190 23 T 206 23 Q 214 13, 222 23 T 236 23 Q 242 19, 252 23" />
+            </defs>
+            <line x1="0" y1="23" x2="256" y2="23" stroke="#E4E4E7" stroke-width="1" />
+
+            <g clip-path="url(#so-active)">
+              <use href="#so-env" fill="rgba(0, 132, 209, 0.16)" />
+              <use href="#so-line" stroke="#0084D1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+
+            <g clip-path="url(#so-rest)">
+              <use href="#so-env" fill="#F4F4F5" />
+              <use href="#so-line" stroke="#71717B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+
+            <line data-cursor-line x1="118" y1="6" x2="118" y2="40" stroke="#18181B" stroke-width="2" stroke-linecap="round" />
+            <circle data-cursor-dot cx="118" cy="6" r="4" fill="#0084D1" stroke="#FFFFFF" stroke-width="1.6" />
+          </svg>
+        </div>
+
+        <!-- 조: 중간 소리(#BB4D00, 5.03:1 AA) 파열 강조 + 중립 꼬리 -->
+        <div class="wave-pair" data-playable-wave data-rest-x="98" data-max-x="256" data-accent-text="#BB4D00">
+          <span class="syllable-big">조</span>
+          <svg class="wave-svg" data-wave-draw viewBox="0 0 256 46" fill="none">
+            <defs>
+              <clipPath id="jo-active"><rect data-clip-active x="0" y="0" width="98" height="46" /></clipPath>
+              <clipPath id="jo-rest"><rect data-clip-rest x="98" y="0" width="158" height="46" /></clipPath>
+              <path id="jo-env" d="M 34 23 C 42 21, 48 7, 56 7 C 64 7, 70 16, 82 15 C 98 13, 118 5, 146 6 C 178 7, 212 12, 252 23 C 212 34, 178 39, 146 40 C 118 41, 98 33, 82 31 C 70 30, 64 39, 56 39 C 48 39, 42 25, 34 23 Z" />
+              <path id="jo-line" d="M 4 23 L 34 23 Q 40 21, 44 23 Q 50 6, 56 23 Q 61 37, 66 23 Q 72 16, 78 23 Q 88 9, 98 23 T 118 23 Q 128 5, 138 23 T 158 23 Q 168 7, 178 23 T 198 23 Q 208 12, 218 23 T 236 23 Q 244 19, 252 23" />
+            </defs>
+            <line x1="0" y1="23" x2="256" y2="23" stroke="#E4E4E7" stroke-width="1" />
+
+            <g clip-path="url(#jo-active)">
+              <use href="#jo-env" fill="rgba(187, 77, 0, 0.14)" />
+              <use href="#jo-line" stroke="#BB4D00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+
+            <g clip-path="url(#jo-rest)">
+              <use href="#jo-env" fill="#F4F4F5" />
+              <use href="#jo-line" stroke="#71717B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+
+            <line data-cursor-line x1="98" y1="6" x2="98" y2="40" stroke="#18181B" stroke-width="2" stroke-linecap="round" />
+            <circle data-cursor-dot cx="98" cy="6" r="4" fill="#BB4D00" stroke="#FFFFFF" stroke-width="1.6" />
+          </svg>
+        </div>
+      </div>
+
+      <button class="btn-primary" type="button">ㅅ·ㅈ 듣기 5분 시작</button>
+    </section>
+
+    <!-- 덩어리 2: 다른 연습 고르기 -->
+    <h2 class="section-label" data-stagger>다른 연습 고르기</h2>
+    <section class="type-grid" aria-label="다른 연습 유형" data-stagger>
+      <a class="type-tile" href="#">
+        <span class="type-left">
+          <svg class="ico-sm" viewBox="0 0 256 256" fill="currentColor"><path d="M216,104a8,8,0,0,1-16,0,72,72,0,0,0-144,0c0,26.7,8.53,34.92,17.57,43.64C82.21,156,92,165.41,92,188a36,36,0,0,0,36,36c10.24,0,18.45-4.16,25.83-13.09a8,8,0,1,1,12.34,10.18C155.81,233.64,143,240,128,240a52.06,52.06,0,0,1-52-52c0-15.79-5.68-21.27-13.54-28.84C52.46,149.5,40,137.5,40,104a88,88,0,0,1,176,0Zm-38.13,57.08A8,8,0,0,0,166.93,164,8,8,0,0,1,152,160c0-9.33,4.82-15.76,10.4-23.2,6.37-8.5,13.6-18.13,13.6-32.8a48,48,0,0,0-96,0,8,8,0,0,0,16,0,32,32,0,0,1,64,0c0,9.33-4.82,15.76-10.4,23.2-6.37,8.5-13.6,18.13-13.6,32.8a24,24,0,0,0,44.78,12A8,8,0,0,0,177.87,161.08Z"/></svg>
+          듣기
+        </span>
+        <span class="type-right">3단계 <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></span>
+      </a>
+      <a class="type-tile" href="#">
+        <span class="type-left">
+          <svg class="ico-sm" viewBox="0 0 256 256" fill="currentColor"><path d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"/></svg>
+          독화
+        </span>
+        <span class="type-right">1단계 <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></span>
+      </a>
+      <a class="type-tile" href="#">
+        <span class="type-left">
+          <svg class="ico-sm" viewBox="0 0 256 256" fill="currentColor"><path d="M128,176a48.05,48.05,0,0,0,48-48V64a48,48,0,0,0-96,0v64A48.05,48.05,0,0,0,128,176ZM96,64a32,32,0,0,1,64,0v64a32,32,0,0,1-64,0Zm40,143.6V240a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64,64,0,0,0,128,0,8,8,0,0,1,16,0A80.11,80.11,0,0,1,136,207.6Z"/></svg>
+          말하기
+        </span>
+        <span class="type-right">선택 <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></span>
+      </a>
+      <a class="type-tile" href="#">
+        <span class="type-left">
+          <svg class="ico-sm" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z"/></svg>
+          상황 대화
+        </span>
+        <span class="type-right">병원 <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></span>
+      </a>
+    </section>
+
+    <!-- 덩어리 3: 이번 주 연습 (기록 그래프 데이터 영역: 소리 색 적용) -->
+    <section class="card week-card" aria-label="이번 주 연습 현황" data-stagger>
+      <div class="card-head">
+        <h2 class="card-title">이번 주 연습</h2>
+        <span class="card-meta num"><span data-count-to="2">2</span> / 3일 목표</span>
+      </div>
+      <div class="week-row">
+        <div class="day-col"><span class="day-name">월</span><span class="day-mark"></span></div>
+        <div class="day-col"><span class="day-name">화</span><span class="day-mark done" aria-label="화요일 완료"><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg></span></div>
+        <div class="day-col"><span class="day-name">수</span><span class="day-mark"></span></div>
+        <div class="day-col"><span class="day-name">목</span><span class="day-mark done" aria-label="목요일 완료"><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg></span></div>
+        <div class="day-col"><span class="day-name">금</span><span class="day-mark"></span></div>
+        <div class="day-col"><span class="day-name today">토</span><span class="day-mark today" aria-label="오늘"></span></div>
+        <div class="day-col"><span class="day-name">일</span><span class="day-mark"></span></div>
+      </div>
+    </section>
+
+    <!-- 덩어리 4: 복습 예약 (보조 단추 48px) -->
+    <a class="review-card" href="#" data-stagger>
+      <span class="review-title">복습 예약 · 공·콩 외 2짝</span>
+      <span class="row-chip-btn">복습 <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></span>
+    </a>
+
+    <!-- 하단 고지 + 시안 확인용 인라인 '다시 보기' (겹침 0건) -->
+    <div class="foot-notice-row" data-stagger>
+      <p class="notice">기계 생성 음성 · 진단·치료하지 않아요.</p>
+      <button id="btnReplayMotion" class="inline-replay-btn" type="button" aria-label="시안 움직임 다시 보기">
+        <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"/></svg>
+        다시 보기
+      </button>
+    </div>
+  </main>
+
+  <nav class="tabbar" aria-label="주요 메뉴">
+    <a class="tab-item active" href="#" aria-current="page">
+      <svg class="ico" viewBox="0 0 256 256" fill="currentColor"><path d="M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"/></svg>
+      오늘
+    </a>
+    <a class="tab-item" href="#">
+      <svg class="ico" viewBox="0 0 256 256" fill="currentColor"><path d="M216,104a8,8,0,0,1-16,0,72,72,0,0,0-144,0c0,26.7,8.53,34.92,17.57,43.64C82.21,156,92,165.41,92,188a36,36,0,0,0,36,36c10.24,0,18.45-4.16,25.83-13.09a8,8,0,1,1,12.34,10.18C155.81,233.64,143,240,128,240a52.06,52.06,0,0,1-52-52c0-15.79-5.68-21.27-13.54-28.84C52.46,149.5,40,137.5,40,104a88,88,0,0,1,176,0Zm-38.13,57.08A8,8,0,0,0,166.93,164,8,8,0,0,1,152,160c0-9.33,4.82-15.76,10.4-23.2,6.37-8.5,13.6-18.13,13.6-32.8a48,48,0,0,0-96,0,8,8,0,0,0,16,0,32,32,0,0,1,64,0c0,9.33-4.82,15.76-10.4,23.2-6.37,8.5-13.6,18.13-13.6,32.8a24,24,0,0,0,44.78,12A8,8,0,0,0,177.87,161.08Z"/></svg>
+      연습
+    </a>
+    <a class="tab-item" href="#">
+      <svg class="ico" viewBox="0 0 256 256" fill="currentColor"><path d="M184,72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V88A16,16,0,0,0,184,72Zm0,128H40V88H184V200ZM232,56V176a8,8,0,0,1-16,0V56H64a8,8,0,0,1,0-16H216A16,16,0,0,1,232,56Z"/></svg>
+      카드
+    </a>
+    <a class="tab-item" href="#">
+      <svg class="ico" viewBox="0 0 256 256" fill="currentColor"><path d="M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z"/></svg>
+      기록
+    </a>
+  </nav>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360" role="img" aria-labelledby="ll-ti-place-restaurant"><title id="ll-ti-place-restaurant">식당 탁자에 김이 나는 그릇과 도카가 앉아 있어요.</title><style>.ll-b{fill:var(--brand,var(--c-brand,#155DFC))}.ll-d{fill:var(--brand-deep,var(--brand-press,var(--c-brand-press,#193CB8)))}.ll-db{fill:var(--doka-lit,var(--brand,var(--c-brand,#155DFC)))}.ll-ds{fill:var(--doka-shade,var(--brand-deep,var(--brand-press,var(--c-brand-press,#193CB8))))}.ll-t{fill:var(--brand-tint,var(--c-brand-tint-2,var(--tint,#DBEAFE)))}.ll-i{fill:var(--ink,var(--c-ink,#101828))}.ll-n{fill:var(--ink-soft,var(--secondary,var(--c-ink-2,#4A5565)))}.ll-m{fill:var(--muted,var(--subtle,var(--c-subtle,#E5E7EB)))}.ll-s{fill:var(--surface,var(--c-surface,#FFFFFF))}.ll-a{fill:var(--accent,var(--wave-a,var(--c-accent,var(--brand,var(--c-brand,#155DFC)))))}.ll-p1{fill:var(--person-1,#6B7280)}.ll-p2{fill:var(--person-2,#9CA3AF)}.ll-dk-bg{fill:var(--doka-backing,none)}.ll-ey{fill:var(--doka-eye,var(--ink,var(--c-ink,#101828)))}.ll-ck{fill:var(--doka-cheek,#FFFFFF);fill-opacity:.4}.ll-k{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.ll-kb{stroke:var(--brand,var(--c-brand,#155DFC))}.ll-kt{stroke:var(--brand-tint,var(--c-brand-tint-2,var(--tint,#DBEAFE)))}.ll-ki{stroke:var(--ink,var(--c-ink,#101828))}.ll-kn{stroke:var(--ink-soft,var(--secondary,var(--c-ink-2,#4A5565)))}.ll-ks{stroke:var(--surface,var(--c-surface,#FFFFFF))}.ll-ka{stroke:var(--accent,var(--wave-a,var(--c-accent,var(--brand,var(--c-brand,#155DFC)))))}.ll-km{stroke:var(--muted,var(--subtle,var(--c-subtle,#E5E7EB)))}.ll-ke{stroke:var(--doka-eye,var(--ink,var(--c-ink,#101828)))}.ll-ko{stroke:var(--doka-smile,#FFFFFF)}</style><defs><clipPath id="ll-dk-place-restaurant"><path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z"/></clipPath></defs>
+<rect x="198" y="86" width="6" height="24" rx="3" class="ll-i"/>
+<path d="M152 154C152 120 176 106 201 106S250 120 250 154Z" class="ll-b"/>
+<g transform="translate(368 316) rotate(0) scale(0.75) translate(-120 -208)"><circle cx="120" cy="112" r="125" class="ll-dk-bg"/><g clip-path="url(#ll-dk-place-restaurant)"><rect x="0" y="0" width="240" height="240" class="ll-ds"/><circle cx="104" cy="96" r="109" class="ll-db"/></g><circle cx="57" cy="116" r="12" class="ll-ck"/><circle cx="183" cy="116" r="12" class="ll-ck"/><circle cx="88" cy="102" r="15.5" class="ll-ey"/><circle cx="136" cy="102" r="15.5" class="ll-ey"/><path d="M90 142C100 170 140 170 150 142" class="ll-k ll-ko" style="stroke-width:6.7"/></g>
+<rect x="74" y="162" width="52" height="96" rx="10" class="ll-n"/>
+<rect x="82" y="172" width="36" height="62" rx="6" class="ll-s"/>
+<rect x="89" y="184" width="22" height="6" rx="3" class="ll-n"/>
+<rect x="89" y="197" width="16" height="6" rx="3" class="ll-n"/>
+<rect x="89" y="210" width="22" height="6" rx="3" class="ll-a"/>
+<path d="M140 206C140 242 170 258 204 258S268 242 268 206Z" class="ll-d"/>
+<rect x="132" y="198" width="144" height="14" rx="7" class="ll-m"/>
+<path d="M186 184C178 170 194 162 186 148" class="ll-k ll-ka"/>
+<path d="M220 184C212 170 228 162 220 148" class="ll-k ll-ka"/>
+<rect x="44" y="258" width="248" height="18" rx="9" class="ll-i"/>
+<rect x="74" y="276" width="14" height="40" rx="5" class="ll-n"/>
+<rect x="248" y="276" width="14" height="40" rx="5" class="ll-n"/>
+<ellipse cx="240" cy="319" rx="200" ry="18" class="ll-i" fill-opacity="0.08"/>
+</svg>

@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" width="1280" height="760" font-family="'Pretendard Variable','Malgun Gothic',sans-serif">
+  <rect width="1280" height="760" rx="24" fill="#F8FAFC"/>
+  <!-- Title -->
+  <text x="44" y="54" font-size="26" font-weight="800" fill="#101828">현재 구조 사이트맵 (Before · 38경로)</text>
+  <text x="44" y="80" font-size="14" font-weight="500" fill="#4A5565">문제: 첫 진입 최대 25단계(4~6분) · 최대 깊이 6단 · 복습/내상황/카드 중복 분산 · 끝나는 진도 구조</text>
+
+  <!-- 0층 Onboarding (Red highlight problem) -->
+  <rect x="44" y="106" width="1192" height="118" rx="18" fill="#FFF5F5" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="68" y="136" font-size="15" font-weight="700" fill="#B91C1C">0층 · 첫 진입 진단 (과밀 · 7~25단계 · 1.5~6분)</text>
+  <g font-size="13" font-weight="600" fill="#101828">
+    <rect x="68" y="152" width="144" height="52" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+    <text x="140" y="174" text-anchor="middle">O1 환영</text>
+    <text x="140" y="192" text-anchor="middle" font-size="11" fill="#64748B">로고 중복 · 고지</text>
+
+    <path d="M216 178 L244 178" stroke="#DC2626" stroke-width="2" marker-end="url(#arrR)"/>
+    <rect x="248" y="152" width="204" height="52" rx="12" fill="#FEE2E2" stroke="#EF4444"/>
+    <text x="350" y="174" text-anchor="middle" fill="#991B1B">O2 정도 분류 (5화면)</text>
+    <text x="350" y="192" text-anchor="middle" font-size="11" fill="#B91C1C">5문항 · 10탭 · 회색 목록</text>
+
+    <path d="M456 178 L484 178" stroke="#DC2626" stroke-width="2"/>
+    <rect x="488" y="152" width="166" height="52" rx="12" fill="#FFFFFF" stroke="#FCA5A5"/>
+    <text x="571" y="174" text-anchor="middle">O3 오디오그램</text>
+    <text x="571" y="192" text-anchor="middle" font-size="11" fill="#64748B">주파수 수치 입력</text>
+
+    <path d="M658 178 L686 178" stroke="#DC2626" stroke-width="2"/>
+    <rect x="690" y="152" width="234" height="52" rx="12" fill="#FEE2E2" stroke="#EF4444"/>
+    <text x="807" y="174" text-anchor="middle" fill="#991B1B">O4 소리 체크 (17스텝)</text>
+    <text x="807" y="192" text-anchor="middle" font-size="11" fill="#B91C1C">Ling-6 · 구별 · 낱말 · 소음숫자</text>
+
+    <path d="M928 178 L956 178" stroke="#DC2626" stroke-width="2"/>
+    <rect x="960" y="152" width="132" height="52" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+    <text x="1026" y="174" text-anchor="middle">O5 결과</text>
+    <text x="1026" y="192" text-anchor="middle" font-size="11" fill="#64748B">시작점 안내</text>
+
+    <path d="M1096 178 L1124 178" stroke="#155DFC" stroke-width="2"/>
+    <rect x="1128" y="152" width="88" height="52" rx="12" fill="#155DFC"/>
+    <text x="1172" y="183" text-anchor="middle" fill="#FFFFFF">P1 첫연습</text>
+  </g>
+
+  <!-- 1층 Tabs -->
+  <text x="44" y="262" font-size="15" font-weight="700" fill="#101828">1층 · 하단 4탭 + 설정 (5경로)</text>
+  <g font-size="14" font-weight="700">
+    <rect x="44" y="276" width="218" height="56" rx="14" fill="#155DFC"/>
+    <text x="153" y="302" text-anchor="middle" fill="#FFFFFF">T1 오늘 (/today)</text>
+    <text x="153" y="320" text-anchor="middle" font-size="11" fill="#DBEAFE">PC/모바일 카드 다름 · 중복 다수</text>
+
+    <rect x="284" y="276" width="268" height="56" rx="14" fill="#1E293B"/>
+    <text x="418" y="302" text-anchor="middle" fill="#FFFFFF">T2 연습 (/practice)</text>
+    <text x="418" y="320" text-anchor="middle" font-size="11" fill="#CBD5E1">유한 6단계 종료 · 장기/스토리/놀이 없음</text>
+
+    <rect x="574" y="276" width="196" height="56" rx="14" fill="#1E293B"/>
+    <text x="672" y="302" text-anchor="middle" fill="#FFFFFF">T3 카드 (/cards)</text>
+    <text x="672" y="320" text-anchor="middle" font-size="11" fill="#CBD5E1">T1 PC와 일부 중복</text>
+
+    <rect x="792" y="276" width="216" height="56" rx="14" fill="#1E293B"/>
+    <text x="900" y="302" text-anchor="middle" fill="#FFFFFF">T4 기록 (/records)</text>
+    <text x="900" y="320" text-anchor="middle" font-size="11" fill="#CBD5E1">4중 KPI 상자 · 유한 막대</text>
+
+    <rect x="1030" y="276" width="206" height="56" rx="14" fill="#475569"/>
+    <text x="1133" y="302" text-anchor="middle" fill="#FFFFFF">H1 설정 (/settings)</text>
+    <text x="1133" y="320" text-anchor="middle" font-size="11" fill="#E2E8F0">상단/사이드바 · 7묶음</text>
+  </g>
+
+  <!-- Connectors 1층 -> 2층 -->
+  <g stroke="#94A3B8" stroke-width="1.5" fill="none">
+    <path d="M153 332 L153 368"/>
+    <path d="M418 332 L418 368"/>
+    <path d="M672 332 L672 368"/>
+    <path d="M900 332 L900 368"/>
+    <path d="M1133 332 L1133 368"/>
+  </g>
+
+  <!-- 2층 Columns -->
+  <!-- T1 children -->
+  <rect x="44" y="368" width="218" height="270" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="62" y="394" font-size="13" font-weight="700" fill="#475569">T1에서 흩어진 링크</text>
+  <g font-size="12" fill="#1E293B">
+    <rect x="60" y="408" width="186" height="32" rx="8" fill="#EFF6FF"/><text x="72" y="429">P1 듣기 추천 (1탭)</text>
+    <rect x="60" y="448" width="186" height="32" rx="8" fill="#FEF3C7"/><text x="72" y="469">P7 복습 (중복 1/4)</text>
+    <rect x="60" y="488" width="186" height="32" rx="8" fill="#FEF3C7"/><text x="72" y="509">P9-1 내 상황 (중복 1/3)</text>
+    <rect x="60" y="528" width="186" height="32" rx="8" fill="#FEF3C7"/><text x="72" y="549">C1 카드 3줄 (PC만 중복)</text>
+    <rect x="60" y="568" width="186" height="32" rx="8" fill="#F1F5F9"/><text x="72" y="589">P2·P3·P5·P6 바로가기</text>
+  </g>
+
+  <!-- T2 children (Depth 6 problem!) -->
+  <rect x="284" y="368" width="268" height="352" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="302" y="394" font-size="13" font-weight="700" fill="#475569">2층~6층 · 연습 (최대 6단 초과!)</text>
+  <g font-size="12" fill="#1E293B">
+    <rect x="300" y="408" width="112" height="34" rx="8" fill="#EFF6FF"/><text x="312" y="429">P1 듣기 · P2 단원</text>
+    <rect x="422" y="408" width="114" height="34" rx="8" fill="#FFF3ED"/><text x="434" y="429">P3 독화 · P4 비교</text>
+    <rect x="300" y="450" width="112" height="34" rx="8" fill="#F2FBE9"/><text x="312" y="471">P5 말하기</text>
+    <rect x="422" y="450" width="114" height="34" rx="8" fill="#FEF3C7"/><text x="434" y="471">P7 복습 · P8 완료</text>
+    <rect x="300" y="494" width="236" height="210" rx="12" fill="#FFF5F5" stroke="#FCA5A5"/>
+    <text x="314" y="516" font-weight="700" fill="#B91C1C">깊이 6단 + 뒤로가기 혼선</text>
+    <text x="314" y="540" fill="#7F1D1D">2단: P6 상황 대화 목록</text>
+    <text x="314" y="564" fill="#7F1D1D">3단: P6 장소 상세 / P9-1 입력</text>
+    <text x="314" y="588" fill="#7F1D1D">4단: P9-2 로딩 → P9-3 미리보기</text>
+    <text x="314" y="612" fill="#7F1D1D">5단: P9-4 3D 대화 연습</text>
+    <text x="314" y="636" fill="#7F1D1D">6단: P9-5 완료</text>
+    <text x="314" y="666" font-size="11" fill="#B91C1C">※ P6에서 P9-4 진입 후 뒤로가면</text>
+    <text x="314" y="684" font-size="11" fill="#B91C1C">   P9-3으로 엉뚱하게 빠짐</text>
+  </g>
+
+  <!-- T3 children -->
+  <rect x="574" y="368" width="196" height="214" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="592" y="394" font-size="13" font-weight="700" fill="#475569">2층 · 카드 세부 (4)</text>
+  <g font-size="12" fill="#1E293B">
+    <rect x="590" y="408" width="164" height="32" rx="8" fill="#F1F5F9"/><text x="602" y="429">C1 큰 글씨 보여 주기</text>
+    <rect x="590" y="448" width="164" height="32" rx="8" fill="#F1F5F9"/><text x="602" y="469">C2 카드 만들기·편집</text>
+    <rect x="590" y="488" width="164" height="32" rx="8" fill="#F1F5F9"/><text x="602" y="509">C3 마주 보고 글로</text>
+    <rect x="590" y="528" width="164" height="32" rx="8" fill="#F1F5F9"/><text x="602" y="549">C4 함께 카드</text>
+  </g>
+
+  <!-- T4 children -->
+  <rect x="792" y="368" width="216" height="214" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="810" y="394" font-size="13" font-weight="700" fill="#475569">2층 · 기록 세부 (4)</text>
+  <g font-size="12" fill="#1E293B">
+    <rect x="808" y="408" width="184" height="32" rx="8" fill="#F1F5F9"/><text x="820" y="429">R1 20자모 소리 지도</text>
+    <rect x="808" y="448" width="184" height="32" rx="8" fill="#F1F5F9"/><text x="820" y="469">R2 주간·전이 추이</text>
+    <rect x="808" y="488" width="184" height="32" rx="8" fill="#F1F5F9"/><text x="820" y="509">R3 어려웠던 말 모음</text>
+    <rect x="808" y="528" width="184" height="32" rx="8" fill="#FEF3C7"/><text x="820" y="549">R4 병원 보고서 (H1 중복)</text>
+  </g>
+
+  <!-- H1 children -->
+  <rect x="1030" y="368" width="206" height="296" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="1048" y="394" font-size="13" font-weight="700" fill="#475569">2층 · 설정 세부 (6+예외)</text>
+  <g font-size="12" fill="#1E293B">
+    <rect x="1046" y="408" width="174" height="32" rx="8" fill="#F1F5F9"/><text x="1058" y="429">S1 정도 프로필</text>
+    <rect x="1046" y="448" width="174" height="32" rx="8" fill="#F1F5F9"/><text x="1058" y="469">S2 보기·접근성</text>
+    <rect x="1046" y="488" width="174" height="32" rx="8" fill="#F1F5F9"/><text x="1058" y="509">S4 선생님 숙제</text>
+    <rect x="1046" y="528" width="174" height="32" rx="8" fill="#F1F5F9"/><text x="1058" y="549">S5 요금제 · S6 계정</text>
+    <rect x="1046" y="568" width="174" height="32" rx="8" fill="#F1F5F9"/><text x="1058" y="589">S7 도움말 · 약관</text>
+    <rect x="1046" y="616" width="174" height="32" rx="8" fill="#E2E8F0"/><text x="1058" y="637">E1 오류·오프라인</text>
+  </g>
+
+  <!-- Legend -->
+  <g transform="translate(574, 616)" font-size="12" fill="#475569">
+    <rect x="0" y="0" width="434" height="104" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <text x="18" y="26" font-weight="700" fill="#101828">Before 핵심 수치 요약</text>
+    <text x="18" y="50">• 첫 실행 → 첫 연습: 7~25단계 (5~20문항, 1.5~6분)</text>
+    <text x="18" y="72">• 최대 탐색 깊이: 6단 (T2 → P6 → P9-1~P9-5)</text>
+    <text x="18" y="94">• 누락 영역: 장기 테마·시리즈 · 실전 무한 단계 · 스토리 · 놀이 · 독화 랭킹전</text>
+  </g>
+</svg>

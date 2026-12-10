@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>립랩 마스코트 도카(DOKA) 4안 비교판</title>
+<style>
+  @font-face {
+    font-family: "Pretendard Variable";
+    src: url("./fonts/PretendardVariable.woff2") format("woff2-variations");
+    font-weight: 400 700;
+    font-display: swap;
+  }
+
+  :root {
+    --bg-board: #F3F4F7;
+    --bg-card: #FFFFFF;
+    --bg-well: #F8F9FB;
+    --border: #E2E6EE;
+    --ink: #181C23;
+    --ink-2: #4A5260;
+    --ink-3: #636C7B;
+    --font-sans: "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    width: 1760px;
+    background: var(--bg-board);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    padding: 40px 44px 48px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .board-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .board-title {
+    font-size: 32px;
+    line-height: 38px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+
+  .board-meta {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 500;
+    color: var(--ink-2);
+    margin-top: 6px;
+  }
+
+  .theme-legend {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    display: inline-block;
+  }
+
+  .col-headers {
+    display: grid;
+    grid-template-columns: 368px 552px 330px 1fr;
+    gap: 20px;
+    padding: 0 24px 12px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink-2);
+    letter-spacing: -0.01em;
+  }
+
+  .rows {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .row-card {
+    background: var(--bg-card);
+    border-radius: 20px;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 368px 552px 330px 1fr;
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  .cell {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .row-title-bar {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .row-code {
+    font-size: 16px;
+    font-weight: 700;
+    color: #FFFFFF;
+    background: var(--ink);
+    padding: 3px 10px;
+    border-radius: 8px;
+    letter-spacing: -0.01em;
+  }
+
+  .row-name {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .row-desc {
+    font-size: 15px;
+    line-height: 22px;
+    color: var(--ink-2);
+    font-weight: 500;
+    margin-top: 4px;
+  }
+
+  .master-pair {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--bg-well);
+    border-radius: 14px;
+    padding: 16px;
+  }
+
+  .master-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .master-box img {
+    display: block;
+    width: 136px;
+    height: 136px;
+  }
+
+  .master-box.grid-box img {
+    width: 136px;
+    height: 136px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .cap {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  .palette-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 2px;
+  }
+
+  .swatches {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sw {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 1px solid rgba(24, 28, 35, 0.14);
+  }
+
+  .theme-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .poses-well {
+    flex: 1;
+    background: var(--bg-well);
+    border-radius: 14px;
+    padding: 16px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .poses-well img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .scale-well {
+    flex: 1;
+    background: var(--bg-well);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .scale-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .scale-group-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+
+  .scale-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+  }
+
+  .scale-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .scale-frame {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .scale-frame.s48 { width: 62px; height: 62px; }
+  .scale-frame.s24 { width: 42px; height: 42px; }
+
+  .scale-num {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scale-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .harmony-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .harmony-chip {
+    border-radius: 10px;
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+  }
+
+  .harmony-bar {
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+  }
+
+  .loading-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .phone-frame {
+    width: 164px;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 2px solid #D5DAE3;
+    background: #FFFFFF;
+  }
+
+  .phone-frame img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .motion-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+</style>
+</head>
+<body>
+  <header class="board-head">
+    <div>
+      <h1 class="board-title">립랩 마스코트 도카(DOKA) 2D 재설계 — 방향 4안 비교판</h1>
+      <p class="board-meta">2D 평면 벡터(SVG) · 24×24 작도 격자 · 만화 입·3D·보라·파스텔 배제 · 10~70대 통합 기준</p>
+    </div>
+    <div class="theme-legend">
+      <span>4바퀴 색 3방향:</span>
+      <span class="legend-item"><span class="dot" style="background:#1B5FD9"></span>깊은 파랑</span>
+      <span class="legend-item"><span class="dot" style="background:#1B5FD9"></span><span class="dot" style="background:#D47E0B"></span><span class="dot" style="background:#D4552B"></span>소리 3색</span>
+      <span class="legend-item"><span class="dot" style="background:#D4552B"></span>따뜻한 주색</span>
+    </div>
+  </header>
+
+  <div class="col-headers">
+    <div>1. 기본 자세 + 작도 격자</div>
+    <div>2. 표정·자세 3종 (기쁨 · 응원 · 생각 중)</div>
+    <div>3. 작은 크기(48·24px) · 흑백 실루엣 · 3색 호환</div>
+    <div style="text-align:center;">4. 로딩 화면 (390px)</div>
+  </div>
+
+  <main class="rows">
+    <!-- M1 -->
+    <section class="row-card">
+      <div class="cell">
+        <div>
+          <div class="row-title-bar">
+            <span class="row-code">M1</span>
+            <h2 class="row-name">공명 스쿼클</h2>
+          </div>
+          <p class="row-desc">기존 도카 정통 계승 · 연속 곡률 스쿼클과 우상단 동심 소리 호</p>
+        </div>
+        <div class="master-pair">
+          <div class="master-box">
+            <img src="./M1/doka.svg" alt="M1 기본" />
+            <span class="cap">기본 자세</span>
+          </div>
+          <div class="master-box grid-box">
+            <img src="./M1/grid.svg" alt="M1 격자" />
+            <span class="cap">24×24 격자</span>
+          </div>
+        </div>
+        <div class="palette-strip">
+          <div class="swatches">
+            <span class="sw" style="background:#1C2331" title="#1C2331"></span>
+            <span class="sw" style="background:#FFFFFF" title="#FFFFFF"></span>
+            <span class="sw" style="background:#D47E0B" title="#D47E0B"></span>
+          </div>
+          <span class="theme-dots">3색 평면 · 호 선 굵기 1.1u</span>
+        </div>
+      </div>
+
+      <div class="cell">
+        <div class="poses-well">
+          <img src="./M1/poses.svg" alt="M1 표정 3종" />
+        </div>
+      </div>
+
+      <div class="cell">
+        <div class="scale-well">
+          <div class="scale-split">
+            <div class="scale-block">
+              <div class="scale-group-label">컬러 축소</div>
+              <div class="scale-row">
+                <div class="scale-item">
+                  <div class="scale-frame s48"><img src="./M1/doka.svg" width="48" height="48" alt="M1 48px" /></div>
+                  <span class="scale-num">48px</span>
+                </div>
+                <div class="scale-item">
+                  <div class="scale-frame s24"><img src="./M1/doka.svg" width="24" height="24" alt="M1 24px" /></div>
+                  <span class="scale-num">24px</span>
+                </div>
+              </div>
+            </div>
+            <div class="scale-block">
+              <div class="scale-group-label">흑백 실루엣</div>
+              <div class="scale-row">
+                <div class="scale-item">
+                  <div class="scale-frame s48">
+                    <svg width="48" height="48" viewBox="0 0 240 240" fill="none">
+                      <path d="M112 68 C172.2 68 182 77.8 182 138 C182 198.2 172.2 208 112 208 C51.8 208 42 198.2 42 138 C42 77.8 51.8 68 112 68 Z" fill="#181C23"/>
+                      <path d="M170.7 61.4 A28 28 0 0 1 189.2 94.8" stroke="#181C23" stroke-width="11" stroke-linecap="round"/>
+                      <path d="M176.9 42.4 A48 48 0 0 1 208.6 99.6" stroke="#181C23" stroke-width="11" stroke-linecap="round"/>
+                    </svg>
+                  </div>
+                  <span class="scale-num">48px</span>
+                </div>
+                <div class="scale-item">
+                  <div class="scale-frame s24">
+                    <svg width="24" height="24" viewBox="0 0 240 240" fill="none">
+                      <path d="M112 68 C172.2 68 182 77.8 182 138 C182 198.2 172.2 208 112 208 C51.8 208 42 198.2 42 138 C42 77.8 51.8 68 112 68 Z" fill="#181C23"/>
+                      <path d="M170.7 61.4 A28 28 0 0 1 189.2 94.8" stroke="#181C23" stroke-width="11" stroke-linecap="round"/>
+                      <path d="M176.9 42.4 A48 48 0 0 1 208.6 99.6" stroke="#181C23" stroke-width="11" stroke-linecap="round"/>
+                    </svg>
+                  </div>
+                  <span class="scale-num">24px</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="harmony-row">
+            <div class="harmony-chip" style="background:#F4F7FC;">
+              <img src="./M1/doka.svg" width="36" height="36" alt="" />
+              <div class="harmony-bar" style="background:#1B5FD9;"></div>
+              <span>깊은 파랑</span>
+            </div>
+            <div class="harmony-chip" style="background:#F8F8F6;">
+              <img src="./M1/doka.svg" width="36" height="36" alt="" />
+              <div class="harmony-bar" style="background:linear-gradient(90deg,#1B5FD9 0 33%,#D47E0B 33% 66%,#D4552B 66% 100%);"></div>
+              <span>소리 3색</span>
+            </div>
+            <div class="harmony-chip" style="background:#FAF7F3;">
+              <img src="./M1/doka.svg" width="36" height="36" alt="" />
+              <div class="harmony-bar" style="background:#D4552B;"></div>
+              <span>따뜻한 주색</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="loading-cell">
+        <div class="phone-frame">
+          <img src="./M1/loading.png" alt="M1 로딩 화면" />
+        </div>
+        <span class="motion-label">움직임: 소리 파동 맥동</span>
+      </div>
+    </section>
+
+    <!-- M2 -->
+    <section class="row-card">
+      <div class="cell">
+        <div>
+          <div class="row-title-bar">
+            <span class="row-code">M2</span>
+            <h2 class="row-name">어쿠스틱 돔</h2>
+          </div>
+          <p class="row-desc">탁상 음향 기기 2분할 돔 · 열린 종이 얼굴과 하단 받침 신호 점</p>
+        </div>
+        <div class="master-pair">
+          <div class="master-box">
+            <img src="./M2/doka.svg" alt="M2 기본" />
+            <span class="cap">기본 자세</span>
+          </div>
+          <div class="master-box grid-box">
+            <img src="./M2/grid.svg" alt="M2 격자" />
+            <span class="cap">24×24 격자</span>
+          </div>
+        </div>
+        <div class="palette-strip">
+          <div class="swatches">
+            <span class="sw" style="background:#252B36" title="#252B36"></span>
+            <span class="sw" style="background:#FAF8F3" title="#FAF8F3"></span>
+            <span class="sw" style="background:#D4552B" title="#D4552B"></span>
+          </div>
+          <span class="theme-dots">3색 평면 · 2분할 받침</span>
+        </div>
+      </div>
+
+      <div class="cell">
+        <div class="poses-well">
+          <img src="./M2/poses.svg" alt="M2 표정 3종" />
+        </div>
+      </div>
+
+      <div class="cell">
+        <div class="scale-well">
+          <div class="scale-split">
+            <div class="scale-block">
+              <div class="scale-group-label">컬러 축소</div>
+              <div class="scale-row">
+                <div class="scale-item">
+                  <div class="scale-frame s48"><img src="./M2/doka.svg" width="48" height="48" alt="M2 48px" /></div>
+                  <span class="scale-num">48px</span>
+                </div>
+                <div class="scale-item">
+                  <div class="scale-frame s24"><img src="./M2/doka.svg" width="24" height="24" alt="M2 24px" /></div>
+                  <span class="scale-num">24px</span>
+                </div>
+              </div>
+            </div>
+            <div class="scale-block">
+              <div class="scale-group-label">흑백 실루엣</div>
+              <div class="scale-row">
+                <div class="scale-item">
+                  <div class="scale-frame s48">
+                    <svg width="48" height="48" viewBox="0 0 240 240" fill="none">
+                      <path d="M120 44 C166 44 194 74 194 124 L194 172 C194 189.7 179.7 204 162 204 L78 204 C60.3 204 46 189.7 46 172 L46 124 C46 74 74 44 120 44 Z" fill="#181C23"/>
+                    </svg>
+                  </div>
+                  <span class="scale-num">48px</span>
+                </div>
+                <div class="scale-item">
+                  <div class="scale-frame s24">
+                    <svg width="24" height="24" viewBox="0 0 240 240" fill="none">
+                      <path d="M120 44 C166 44 194 74 194 124 L194 172 C194 189.7 179.7 204 162 204 L78 204 C60.3 204 46 189.7 46 172 L46 124 C46 74 74 44 120 44 Z" fill="#181C23"/>
+                    </svg>
+                  </div>
+                  <span class="scale-num">24px</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="harmony-row">
+            <div class="harmony-chip" style="background:#F4F7FC;">
+              <img src="./M2/doka.svg" width="36" height="36" alt="" />
+              <div class="harmony-bar" style="background:#1B5FD9;"></div>
+              <span>깊은 파랑</span>
+            </div>
+            <div class="harmony-chip" style="background:#F8F8F6;">
+              <img src="./M2/doka.svg" width="36" height="36" alt="" />
+              <div class="harmony-bar" style="background:linear-gradient(90deg,#1B5FD9 0 33%,#D47E0B 33% 66%,#D4552B 66% 100%);"></div>
+              <span>소리 3색</span>
+            </div>
+            <div class="harmony-chip" style="background:#FAF7F3;">
+              <img src="./M2/doka.svg" width="36" height="36" alt="" />
+              <div class="harmony-bar" style="background:#D4552B;"></div>
+              <span>따뜻한 주색</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="loading-cell">
+        <div class="phone-frame">
+          <img src="./M2/loading.png" alt="M2 로딩 화면" />
+        </div>
+        <span class="motion-label">움직임: 자연스러운 깜빡임</span>
+      </div>
+    </section>
+
+    <!-- M3 -->
+    <section class="row-card">
+      <div class="cell">
+        <div>
+          <div class="row-title-bar">
+            <span class="row-code">M3</span>
+            <h2 class="row-name">파형 블록 (대안 제안)</h2>
+          </div>
+          <p class="row-desc">보이는 소리 자체를 몸으로 · 3단 파형 막대가 표정과 팔 역할</p>
+        </div>
+        <div class="master-pair">
+          <div class="master-box">
+            <img src="./M3/doka.svg" alt="M3 기본" />
+            <span class="cap">기본 자세</span>
+          </div>
+          <div class="master-box grid-box">
+            <img src="./M3/grid.svg" alt="M3 격자" />
+            <span class="cap">24×24 격자</span>
+          </div>
+        </div>
+        <div class="palette-strip">
+          <div class="swatches">
+            <span class="sw" style="background:#1B2434" title="#1B2434"></span>
+            <span class="sw" style="background:#FFFFFF" title="#FFFFFF"></span>
+            <span class="sw" style="background:#D47E0B" title="#D47E0B"></span>
+          </div>
+          <span class="theme-dots">3색 평면 · 3막대 모듈</span>
+        </div>
+      </div>
+
+      <div class="cell">
+        <div class="poses-well">
+          <img src="./M3/poses.svg" alt="M3 표정 3종" />
+        </div>
+      </div>
+
+      <div class="cell">
+        <div class="scale-well">
+          <div class="scale-split">
+            <div class="scale-block">
+              <div class="scale-group-label">컬러 축소</div>
+              <div class="scale-row">
+                <div class="scale-item">
+                  <div class="scale-frame s48"><img src="./M3/doka.svg" width="48" height="48" alt="M3 48px" /></div>
+                  <span class="scale-num">48px</span>
+                </div>
+                <div class="scale-item">
+                  <div class="scale-frame s24"><img src="./M3/doka.svg" width="24" height="24" alt="M3 24px" /></div>
+                  <span class="scale-num">24px</span>
+                </div>
+              </div>
+            </div>
+            <div class="scale-block">
+              <div class="scale-group-label">흑백 실루엣</div>
+              <div class="scale-row">
+                <div class="scale-item">
+                  <div class="scale-frame s48">
+                    <svg width="48" height="48" viewBox="0 0 240 240" fill="none">
+                      <rect x="30" y="84" width="28" height="72" rx="14" fill="#181C23"/>
+                      <rect x="72" y="54" width="96" height="132" rx="48" fill="#181C23"/>
+                      <rect x="182" y="84" width="28" height="72" rx="14" fill="#181C23"/>
+                    </svg>
+                  </div>
+                  <span class="scale-num">48px</span>
+                </div>
+                <div class="scale-item">
+                  <div class="scale-frame s24">
+                    <svg width="24" height="24" viewBox="0 0 240 240" fill="none">
+                      <rect x="30" y="84" width="28" height="72" rx="14" fill="#181C23"/>
+                      <rect x="72" y="54" width="96" height="132" rx="48" fill="#181C23"/>
+                      <rect x="182" y="84" width="28" height="72" rx="14" fill="#181C23"/>
+                    </svg>
+                  </div>
+                  <span class="scale-num">24px</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="harmony-row">
+            <div class="harmony-chip" style="background:#F4F7FC;">
+              <img src="./M3/doka.svg" width="36" height="36" alt="" />
+              <div class="harmony-bar" style="background:#1B5FD9;"></div>
+              <span>깊은 파랑</span>
+            </div>
+            <div class="harmony-chip" style="background:#F8F8F6;">
+              <img src="./M3/doka.svg" width="36" height="36" alt="" />
+              <div class="harmony-bar" style="background:linear-gradient(90deg,#1B5FD9 0 33%,#D47E0B 33% 66%,#D4552B 66% 100%);"></div>
+              <span>소리 3색</span>
+            </div>
+            <div class="harmony-chip" style="background:#FAF7F3;">
+              <img src="./M3/doka.svg" width="36" height="36" alt="" />
+              <div class="harmony-bar" style="background:#D4552B;"></div>
+              <span>따뜻한 주색</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="loading-cell">
+        <div class="phone-frame">
+          <img src="./M3/loading.png" alt="M3 로딩 화면" />
+        </div>
+        <span class="motion-label">움직임: 소리 파동 맥동</span>
+      </div>
+    </section>
+
+    <!-- M4 -->
+    <section class="row-card">
+      <div class="cell">
+        <div>
+          <div class="row-title-bar">
+            <span class="row-code">M4</span>
+            <h2 class="row-name">대화 타일</h2>
+          </div>
+          <p class="row-desc">균일 선화 에디토리얼 · 좌하단 절제 모서리와 우상단 존재 점</p>
+        </div>
+        <div class="master-pair">
+          <div class="master-box">
+            <img src="./M4/doka.svg" alt="M4 기본" />
+            <span class="cap">기본 자세</span>
+          </div>
+          <div class="master-box grid-box">
+            <img src="./M4/grid.svg" alt="M4 격자" />
+            <span class="cap">24×24 격자</span>
+          </div>
+        </div>
+        <div class="palette-strip">
+          <div class="swatches">
+            <span class="sw" style="background:#1A1F28" title="#1A1F28"></span>
+            <span class="sw" style="background:#FAF8F3" title="#FAF8F3"></span>
+            <span class="sw" style="background:#D4552B" title="#D4552B"></span>
+          </div>
+          <span class="theme-dots">3색 평면 · 선 굵기 1.4u</span>
+        </div>
+      </div>
+
+      <div class="cell">
+        <div class="poses-well">
+          <img src="./M4/poses.svg" alt="M4 표정 3종" />
+        </div>
+      </div>
+
+      <div class="cell">
+        <div class="scale-well">
+          <div class="scale-split">
+            <div class="scale-block">
+              <div class="scale-group-label">컬러 축소</div>
+              <div class="scale-row">
+                <div class="scale-item">
+                  <div class="scale-frame s48"><img src="./M4/doka.svg" width="48" height="48" alt="M4 48px" /></div>
+                  <span class="scale-num">48px</span>
+                </div>
+                <div class="scale-item">
+                  <div class="scale-frame s24"><img src="./M4/doka.svg" width="24" height="24" alt="M4 24px" /></div>
+                  <span class="scale-num">24px</span>
+                </div>
+              </div>
+            </div>
+            <div class="scale-block">
+              <div class="scale-group-label">흑백 실루엣</div>
+              <div class="scale-row">
+                <div class="scale-item">
+                  <div class="scale-frame s48">
+                    <svg width="48" height="48" viewBox="0 0 240 240" fill="none">
+                      <circle cx="202" cy="50" r="12" fill="#181C23"/>
+                      <path d="M90 58 L146 58 C170.3 58 190 77.7 190 102 L190 150 C190 174.3 170.3 194 146 194 L58 194 C51.4 194 46 188.6 46 182 L46 102 C46 77.7 65.7 58 90 58 Z" fill="#181C23"/>
+                    </svg>
+                  </div>
+                  <span class="scale-num">48px</span>
+                </div>
+                <div class="scale-item">
+                  <div class="scale-frame s24">
+                    <svg width="24" height="24" viewBox="0 0 240 240" fill="none">
+                      <circle cx="202" cy="50" r="12" fill="#181C23"/>
+                      <path d="M90 58 L146 58 C170.3 58 190 77.7 190 102 L190 150 C190 174.3 170.3 194 146 194 L58 194 C51.4 194 46 188.6 46 182 L46 102 C46 77.7 65.7 58 90 58 Z" fill="#181C23"/>
+                    </svg>
+                  </div>
+                  <span class="scale-num">24px</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="harmony-row">
+            <div class="harmony-chip" style="background:#F4F7FC;">
+              <img src="./M4/doka.svg" width="36" height="36" alt="" />
+              <div class="harmony-bar" style="background:#1B5FD9;"></div>
+              <span>깊은 파랑</span>
+            </div>
+            <div class="harmony-chip" style="background:#F8F8F6;">
+              <img src="./M4/doka.svg" width="36" height="36" alt="" />
+              <div class="harmony-bar" style="background:linear-gradient(90deg,#1B5FD9 0 33%,#D47E0B 33% 66%,#D4552B 66% 100%);"></div>
+              <span>소리 3색</span>
+            </div>
+            <div class="harmony-chip" style="background:#FAF7F3;">
+              <img src="./M4/doka.svg" width="36" height="36" alt="" />
+              <div class="harmony-bar" style="background:#D4552B;"></div>
+              <span>따뜻한 주색</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="loading-cell">
+        <div class="phone-frame">
+          <img src="./M4/loading.png" alt="M4 로딩 화면" />
+        </div>
+        <span class="motion-label">움직임: 차분한 숨쉬기</span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

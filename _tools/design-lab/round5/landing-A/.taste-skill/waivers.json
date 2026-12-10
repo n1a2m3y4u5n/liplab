@@ -1,0 +1,6 @@
+[
+  { "check": "section-height", "target": "section#features", "reason": "LP-brief 3번: 휴대폰 화면이 고정된 채 기능 넷이 차례로 바뀌는 장면을 요구한다. 네 기능이 한 화면씩, 고정 무대가 4화면 동안 머문다(움직임 줄이기에서는 한 화면씩 네 섹션처럼 쌓인다)." },
+  { "check": "pinned", "target": "section#features > div.feat-stage", "reason": "LP-brief 3번이 요구한 고정 휴대폰 장면 그 자체다. 고정은 position: sticky 하나이고 스크롤을 붙잡지 않는다." },
+  { "check": "section-air", "target": "section#features / section#fit", "reason": "고정 무대(4화면) 높이를 빈 공기로 센다. 실제 화면에서는 무대가 화면을 꽉 채운 채 머문다." },
+  { "check": "empty-area", "target": "section#features", "reason": "4화면 높이의 고정 무대를 정지 상태로 재서 빈 땅으로 본다. 실제로는 매 화면이 색 면, 큰 글자, 휴대폰, 효과로 꽉 찬다." }
+]

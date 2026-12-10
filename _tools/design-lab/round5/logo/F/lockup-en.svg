@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 584 128" width="584" height="128" fill="none" role="img" aria-label="LIPLAB 영어 가로 조합 로고 — F안 소리 연구실 격자">
+  <title>립랩</title>
+  <!-- Precision lab icon tile (96x96) -->
+  <g transform="translate(16, 16)">
+    <rect width="96" height="96" rx="14" fill="#F2F4F7" stroke="#D0D5DD" stroke-width="2"/>
+    <g transform="scale(0.09375)">
+      <path d="M 104 224 V 104 H 224 M 800 104 H 920 V 224 M 920 800 V 920 H 800 M 224 920 H 104 V 800" stroke="#98A2B3" stroke-width="28" stroke-linecap="square"/>
+      <path d="M 204 232 H 644 L 692 280 V 368 H 204 Z" fill="#161B24"/>
+      <path d="M 332 444 H 820 V 580 H 380 L 332 532 Z" fill="#F04419"/>
+      <path d="M 204 656 H 692 V 792 H 252 L 204 744 Z" fill="#161B24"/>
+    </g>
+  </g>
+  <!-- Machined modular English wordmark 'LIPLAB' -->
+  <g transform="translate(118, 4)">
+    <path d="M 18 18 H 32 V 88 H 74 V 102 H 26 L 18 94 Z" fill="#161B24"/>
+    <path d="M 90 18 H 98 L 104 24 V 102 H 90 Z" fill="#161B24"/>
+    <path d="M 122 18 H 172 L 180 26 V 58 L 172 66 H 136 V 102 H 122 Z M 136 32 V 52 H 166 V 32 Z" fill="#161B24" fill-rule="evenodd"/>
+    <path d="M 202 18 H 216 V 88 H 258 V 102 H 210 L 202 94 Z" fill="#161B24"/>
+    <path d="M 296 18 H 316 L 342 102 H 327 L 306 32 L 285 102 H 270 Z" fill="#161B24"/>
+    <rect x="286" y="64" width="40" height="14" fill="#F04419"/>
+    <path d="M 356 18 H 408 L 416 26 V 50 L 408 57 L 418 65 V 94 L 410 102 H 356 Z M 370 31 V 50 H 402 V 31 Z M 370 64 V 89 H 404 V 64 Z" fill="#161B24" fill-rule="evenodd"/>
+</g>
+</svg>

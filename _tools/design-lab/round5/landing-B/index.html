@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ko" data-type="software">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<title>립랩 · 소리가 보이는 연습실, 색의 교실</title>
+<meta name="description" content="비슷한 말소리를 모양으로 눈에 보여 주고, 내 귀에 맞춰 하루 5~10분씩 연습하는 한국어 앱 립랩. 베타 동안은 모두 무료예요.">
+<link rel="stylesheet" href="style.css">
+<script>
+if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.documentElement.classList.add('m-enter');
+  setTimeout(function () { document.documentElement.classList.add('m-enter-done'); }, 80);
+}
+</script>
+</head>
+<body>
+
+<!-- 2D 평면 도카 5종 심볼 & 아이콘 (round4/mascot2 비례 계승 · 2D 평면 전용) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="dk-clip"><path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z"/></clipPath>
+
+    <symbol id="i-arrow" viewBox="0 0 256 256"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></symbol>
+
+    <!-- 2D 평면 도카: 응원 (시작 전) -->
+    <symbol id="d-cheer" viewBox="0 0 240 240">
+      <ellipse cx="120" cy="222" rx="64" ry="8" fill="#101828" fill-opacity="0.12"/>
+      <g transform="rotate(-5 120 112)">
+        <g clip-path="url(#dk-clip)">
+          <rect x="0" y="0" width="240" height="240" style="fill:var(--doka-shade,#155DFC)"/>
+          <circle cx="96" cy="88" r="112" style="fill:var(--doka-lit,#4E8BFF)"/>
+        </g>
+        <path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z" fill="none" stroke="#101828" stroke-width="7"/>
+        <circle cx="57" cy="116" r="12" fill="#FFFFFF" fill-opacity="0.45"/>
+        <circle cx="183" cy="116" r="12" fill="#FFFFFF" fill-opacity="0.45"/>
+        <circle cx="96" cy="102" r="15" fill="#101828"/>
+        <circle cx="91" cy="97" r="4.5" fill="#FFFFFF"/>
+        <circle cx="144" cy="102" r="15" fill="#101828"/>
+        <circle cx="139" cy="97" r="4.5" fill="#FFFFFF"/>
+        <path d="M90 142C100 170 140 170 150 142" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+      </g>
+    </symbol>
+
+    <!-- 2D 평면 도카: 기쁨 (연습 끝) -->
+    <symbol id="d-happy" viewBox="0 0 240 240">
+      <ellipse cx="120" cy="222" rx="60" ry="8" fill="#101828" fill-opacity="0.12"/>
+      <g transform="translate(0 -3) rotate(-3 120 112)">
+        <g clip-path="url(#dk-clip)">
+          <rect x="0" y="0" width="240" height="240" style="fill:var(--doka-shade,#116D31)"/>
+          <circle cx="96" cy="88" r="112" style="fill:var(--doka-lit,#22C55E)"/>
+        </g>
+        <path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z" fill="none" stroke="#101828" stroke-width="7"/>
+        <circle cx="57" cy="119" r="12" fill="#FFFFFF" fill-opacity="0.45"/>
+        <circle cx="183" cy="119" r="12" fill="#FFFFFF" fill-opacity="0.45"/>
+        <path d="M82 110C87 95 105 95 110 110" fill="none" stroke="#101828" stroke-width="10.5" stroke-linecap="round"/>
+        <path d="M130 110C135 95 153 95 158 110" fill="none" stroke="#101828" stroke-width="10.5" stroke-linecap="round"/>
+        <path d="M88 142C98 174 142 174 152 142" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+      </g>
+    </symbol>
+
+    <!-- 2D 평면 도카: 생각 중 (불러오는 중) -->
+    <symbol id="d-think" viewBox="0 0 240 240">
+      <ellipse cx="120" cy="222" rx="64" ry="8" fill="#101828" fill-opacity="0.12"/>
+      <g transform="rotate(4 120 112)">
+        <g clip-path="url(#dk-clip)">
+          <rect x="0" y="0" width="240" height="240" style="fill:var(--doka-shade,#6D28D9)"/>
+          <circle cx="96" cy="88" r="112" style="fill:var(--doka-lit,#9B6BFF)"/>
+        </g>
+        <path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z" fill="none" stroke="#101828" stroke-width="7"/>
+        <circle cx="57" cy="118" r="12" fill="#FFFFFF" fill-opacity="0.45"/>
+        <circle cx="183" cy="118" r="12" fill="#FFFFFF" fill-opacity="0.45"/>
+        <circle cx="103" cy="100" r="14" fill="#101828"/>
+        <circle cx="98" cy="95" r="4" fill="#FFFFFF"/>
+        <circle cx="151" cy="100" r="14" fill="#101828"/>
+        <circle cx="146" cy="95" r="4" fill="#FFFFFF"/>
+        <path d="M110 152C119 156 131 155 138 149" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+      </g>
+    </symbol>
+
+    <!-- 2D 평면 도카: 쉼 (쉬어 갈 때) -->
+    <symbol id="d-rest" viewBox="0 0 240 240">
+      <ellipse cx="120" cy="222" rx="64" ry="8" fill="#101828" fill-opacity="0.12"/>
+      <g transform="translate(0 3)">
+        <g clip-path="url(#dk-clip)">
+          <rect x="0" y="0" width="240" height="240" style="fill:var(--doka-shade,#F59E0B)"/>
+          <circle cx="96" cy="88" r="112" style="fill:var(--doka-lit,#FFD633)"/>
+        </g>
+        <path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z" fill="none" stroke="#101828" stroke-width="7"/>
+        <circle cx="57" cy="120" r="12" fill="#FFFFFF" fill-opacity="0.45"/>
+        <circle cx="183" cy="120" r="12" fill="#FFFFFF" fill-opacity="0.45"/>
+        <path d="M82 106C88 117 104 117 110 106" fill="none" stroke="#101828" stroke-width="9.5" stroke-linecap="round"/>
+        <path d="M130 106C136 117 152 117 158 106" fill="none" stroke="#101828" stroke-width="9.5" stroke-linecap="round"/>
+        <path d="M103 148C110 160 130 160 137 148" fill="none" stroke="#101828" stroke-width="10" stroke-linecap="round"/>
+      </g>
+    </symbol>
+
+    <!-- 2D 평면 도카: 앗 (오류 안내) -->
+    <symbol id="d-oops" viewBox="0 0 240 240">
+      <ellipse cx="122" cy="222" rx="64" ry="8" fill="#101828" fill-opacity="0.12"/>
+      <g transform="rotate(6 120 112)">
+        <g clip-path="url(#dk-clip)">
+          <rect x="0" y="0" width="240" height="240" style="fill:var(--doka-shade,#C43214)"/>
+          <circle cx="96" cy="88" r="112" style="fill:var(--doka-lit,#FF7852)"/>
+        </g>
+        <path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z" fill="none" stroke="#101828" stroke-width="7"/>
+        <circle cx="57" cy="118" r="12" fill="#FFFFFF" fill-opacity="0.45"/>
+        <circle cx="183" cy="118" r="12" fill="#FFFFFF" fill-opacity="0.45"/>
+        <path d="M84 93L108 117M108 93L84 117" fill="none" stroke="#101828" stroke-width="9.5" stroke-linecap="round"/>
+        <path d="M132 93L156 117M156 93L132 117" fill="none" stroke="#101828" stroke-width="9.5" stroke-linecap="round"/>
+        <path d="M96 164C106 144 134 144 144 164" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#main">본문으로 바로가기</a>
+
+<!-- 포인터 따라 기포가 생기고 누르면 음절이 튀어나오는 전역 캔버스 -->
+<canvas id="pointer-fx-canvas" aria-hidden="true"></canvas>
+
+<!-- 상단 교실 바 -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top" aria-label="립랩 맨 위로">
+      <svg class="brand-doka" viewBox="0 0 240 240" aria-hidden="true"><use href="#d-cheer"/></svg>
+      <span>립랩</span>
+    </a>
+    <nav class="topnav" aria-label="교실 바로가기">
+      <a href="#scenes"><i style="--dot:var(--c-lip)"></i>장면</a>
+      <a href="#features"><i style="--dot:var(--c-listen)"></i>네 기능</a>
+      <a href="#fit"><i style="--dot:var(--c-fit)"></i>맞춤</a>
+      <a href="#doka"><i style="--dot:var(--c-speak)"></i>도카</a>
+      <a href="#price"><i style="--dot:var(--c-card)"></i>요금</a>
+      <a href="#faq"><i style="--dot:var(--c-pink)"></i>질문</a>
+    </nav>
+    <div class="topbar-actions">
+      <button type="button" class="btn shuffle-btn" id="shuffle-btn" aria-label="교실 스티커와 배치 무작위로 다시 섞기">교실 섞기</button>
+      <a class="btn btn--primary nav-cta" href="../web/index.html#/onboarding/welcome">시작하기</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     1. 첫 화면 — 색의 교실 벤토 월 (100svh 꽉 참 · data-enter)
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="hero-sec" id="top" data-enter aria-labelledby="h-hero">
+  <div class="hero-bento">
+
+    <!-- 블록 A: 거대 코발트 메인 타이틀 -->
+    <div class="bento-block hero-main" style="--enter-d:0ms">
+      <div class="sticker-layer" data-stickers="hero-main" aria-hidden="true"></div>
+      <span class="block-tag" style="--tag-bg:var(--c-card);--tag-fg:var(--ink)">한국어 청각·독화 연습실 · 색의 교실</span>
+      <h1 id="h-hero" class="mega-h1">소리가 보이는<br>연습실, 립랩</h1>
+      <p class="big-lead">비슷한 말소리를 모양으로 눈에 보여 주고, 내 귀에 맞춰 하루 5~10분씩 연습해요.</p>
+      <div class="hero-class-strip" aria-label="다섯 가지 색 교실 한눈에 보기">
+        <a class="hc-pill" href="#features" style="--hc-bg:var(--c-listen-cyan);--hc-fg:var(--ink)">01 듣기 · 파랑</a>
+        <a class="hc-pill" href="#features" style="--hc-bg:var(--c-lip);--hc-fg:var(--ink)">02 독화 · 산호</a>
+        <a class="hc-pill" href="#features" style="--hc-bg:var(--c-speak);--hc-fg:var(--ink)">03 말하기 · 연두</a>
+        <a class="hc-pill" href="#features" style="--hc-bg:var(--c-card);--hc-fg:var(--ink)">04 카드 · 노랑</a>
+        <a class="hc-pill" href="#fit" style="--hc-bg:var(--c-fit-mid);--hc-fg:var(--ink)">05 맞춤 · 보라</a>
+      </div>
+      <div class="hero-cta-row">
+        <a class="btn btn--primary btn--xl" href="../web/index.html#/onboarding/welcome">
+          <span>지금 연습 시작하기</span>
+          <svg viewBox="0 0 256 256" aria-hidden="true"><use href="#i-arrow"/></svg>
+        </a>
+        <p class="hero-notice">베타 무료 · 진단·치료하지 않아요</p>
+      </div>
+    </div>
+
+    <!-- 블록 B: 노란 교실 — 살아 있는 요소: 소와 조 파형 비교 -->
+    <div class="bento-block hero-wave-block" style="--enter-d:90ms" id="live">
+      <div class="live-head">
+        <span class="block-tag" style="--tag-bg:var(--c-listen);--tag-fg:var(--white)">살아 있는 파형 체험</span>
+        <span class="wsub">‘소’와 ‘조’를 눌러 보세요</span>
+      </div>
+      <div class="wrow">
+        <button class="syl-btn" type="button" data-wave-btn="so" aria-pressed="true" aria-label="소 소리 모양 그리기">소</button>
+        <div class="wbox">
+          <svg class="wsvg" viewBox="0 0 520 140" data-wave="so" aria-hidden="true"></svg>
+          <span class="wcap" aria-hidden="true">첫소리 ㅅ · 모음 ㅗ</span>
+        </div>
+      </div>
+      <div class="wrow">
+        <button class="syl-btn" type="button" data-wave-btn="jo" aria-pressed="false" aria-label="조 소리 모양 그리기">조</button>
+        <div class="wbox">
+          <svg class="wsvg" viewBox="0 0 520 140" data-wave="jo" aria-hidden="true"></svg>
+          <span class="wcap" aria-hidden="true">첫소리 ㅈ · 모음 ㅗ</span>
+        </div>
+      </div>
+      <p class="wread" id="wread" aria-live="polite">‘소’는 이 사이 바람이 길게, ‘조’는 짧게 터지며 시작해요.</p>
+      <p class="wsub">소리는 나지 않아요 · 차이를 눈으로 보려고 단순하게 그린 파형이에요.</p>
+    </div>
+
+    <!-- 블록 C: 연두 교실 — 대형 히어로 일러스트 (round5/illust/intro-hero.svg) -->
+    <div class="bento-block hero-art-block" style="--enter-d:160ms">
+      <div class="sticker-layer" data-stickers="hero-art" aria-hidden="true"></div>
+      <svg class="illust" viewBox="0 0 640 400" role="img" aria-labelledby="ll-ti-intro-hero">
+        <title id="ll-ti-intro-hero">소리가 눈에 보이는 연습실에서 도카가 파형 화면을 바라보는 그림</title>
+        <defs><clipPath id="ll-dk-intro-hero"><path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z"/></clipPath></defs>
+        <rect x="206" y="272" width="32" height="64" rx="0" class="ll-n"/>
+        <rect x="158" y="332" width="128" height="16" rx="8" class="ll-n"/>
+        <rect x="56" y="48" width="332" height="232" rx="28" class="ll-i"/>
+        <rect x="68" y="60" width="308" height="208" rx="18" class="ll-s"/>
+        <rect x="95" y="145" width="12" height="26" rx="6" class="ll-t"/>
+        <rect x="117" y="134" width="12" height="48" rx="6" class="ll-t"/>
+        <rect x="139" y="120" width="12" height="76" rx="6" class="ll-t"/>
+        <rect x="161" y="103" width="12" height="110" rx="6" class="ll-a"/>
+        <rect x="183" y="117" width="12" height="82" rx="6" class="ll-a"/>
+        <rect x="205" y="91" width="12" height="134" rx="6" class="ll-a"/>
+        <rect x="227" y="109" width="12" height="98" rx="6" class="ll-a"/>
+        <rect x="249" y="128" width="12" height="60" rx="6" class="ll-a"/>
+        <rect x="271" y="110" width="12" height="96" rx="6" class="ll-t"/>
+        <rect x="293" y="97" width="12" height="122" rx="6" class="ll-t"/>
+        <rect x="315" y="127" width="12" height="62" rx="6" class="ll-t"/>
+        <rect x="337" y="142" width="12" height="32" rx="6" class="ll-t"/>
+        <rect x="95" y="236" width="254" height="8" rx="4" class="ll-m"/>
+        <rect x="95" y="236" width="120" height="8" rx="4" class="ll-a"/>
+        <ellipse cx="500" cy="350" rx="84" ry="7.6" class="ll-i" fill-opacity="0.08"/>
+        <g transform="translate(500 348) rotate(0) scale(0.9792) translate(-120 -208)">
+          <g clip-path="url(#ll-dk-intro-hero)"><rect x="0" y="0" width="240" height="240" class="ll-ds"/><circle cx="104" cy="96" r="109" class="ll-db"/></g>
+          <circle cx="57" cy="116" r="12" class="ll-ck"/><circle cx="183" cy="116" r="12" class="ll-ck"/>
+          <circle cx="89" cy="102" r="15.5" class="ll-ey"/><circle cx="137" cy="102" r="15.5" class="ll-ey"/>
+          <path d="M90 142C100 170 140 170 150 142" class="ll-k ll-ko" style="stroke-width:5.1"/>
+        </g>
+        <circle cx="452" cy="122" r="14" class="ll-k ll-kb"/>
+        <circle cx="486" cy="86" r="9" class="ll-t"/>
+        <circle cx="466" cy="54" r="6" class="ll-k ll-kb"/>
+        <ellipse cx="222" cy="350" rx="90" ry="8.1" class="ll-i" fill-opacity="0.08"/>
+      </svg>
+    </div>
+
+    <!-- 블록 D: 산호 주황 교실 — 핵심 사실 3칸 -->
+    <div class="bento-block hero-facts-block" style="--enter-d:220ms">
+      <span class="block-tag" style="--tag-bg:var(--paper);--tag-fg:var(--ink)">오늘 바로</span>
+      <ul class="hero-fact-list">
+        <li><strong>20개</strong><span>한국어 소리 지도</span></li>
+        <li><strong>4가지</strong><span>잠금 없는 연습</span></li>
+        <li><strong>5~10분</strong><span>하루 가벼운 분량</span></li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── 흐르는 띠 1: 한글 음절과 기능 이름이 흐른다 ── -->
+<div class="ribbon-band" id="ribbon-1" aria-label="한글 음절과 기능 이름 흐름">
+  <div class="ribbon-viewport">
+    <div class="ribbon-track" data-ribbon-track="1">
+      <div class="ribbon-group" data-ribbon-src="1">
+        <span class="ribbon-pill" style="--rp-bg:var(--c-listen);--rp-fg:var(--white)">맑은 파랑 · 듣기</span>
+        <span class="ribbon-pill" style="--rp-bg:var(--white)">소 ↔ 조</span>
+        <span class="ribbon-pill" style="--rp-bg:var(--c-lip)">산호 주황 · 독화</span>
+        <span class="ribbon-pill" style="--rp-bg:var(--white)">우유 ↔ 오이</span>
+        <span class="ribbon-pill" style="--rp-bg:var(--c-speak)">연두 · 말하기</span>
+        <span class="ribbon-pill" style="--rp-bg:var(--white)">바 ↔ 파</span>
+        <span class="ribbon-pill" style="--rp-bg:var(--c-card-warm)">노랑 · 대화 카드</span>
+        <span class="ribbon-pill" style="--rp-bg:var(--white)">사 ↔ 자</span>
+        <span class="ribbon-pill" style="--rp-bg:var(--c-fit);--rp-fg:var(--white)">보라 · 나에게 맞춤</span>
+      </div>
+      <div class="ribbon-group" aria-hidden="true" data-ribbon-clone="1"></div>
+    </div>
+  </div>
+  <button type="button" class="ribbon-pause" data-ribbon-pause="ribbon-1" aria-pressed="false" aria-label="흐르는 띠 멈추기">❚❚</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     2. 당사자 장면 — 스크롤 접힘/펼침 벤토 교실 (#scenes)
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="bento-sec scenes-sec" id="scenes" data-scroll-scene="scenes" aria-labelledby="h-scenes">
+  <div class="scenes-sticky">
+    <div class="bento-block scenes-header-block">
+      <div class="sticker-layer" data-stickers="scenes-head" aria-hidden="true"></div>
+      <span class="block-tag" style="--tag-bg:var(--c-card);--tag-fg:var(--ink)">누구를 위한 연습실인가요</span>
+      <h2 id="h-scenes" class="mega-h2 kinetic-title">
+        <span class="kinetic-word" style="--kw-x:-18px;--kw-r:-2deg">병원,</span>
+        <span class="kinetic-word" style="--kw-x:0px;--kw-r:1.5deg">회의,</span>
+        <span class="kinetic-word" style="--kw-x:18px;--kw-r:-1.5deg">전화에서</span>
+        <span class="kinetic-word" style="--kw-x:8px;--kw-r:1deg">말소리는</span>
+        <span class="kinetic-word" style="--kw-x:-10px;--kw-r:-1deg">자주 끊겨요</span>
+      </h2>
+      <!-- 스크롤 따라 파형이 도형·막대로 자라는 모션그래픽 -->
+      <svg class="morph-wave-wrap" id="morph-wave-svg" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
+        <path id="morph-wave-path" d="M0 30 Q150 10 300 30 T600 30 T900 30 T1200 30" fill="none" stroke="#101828" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+      <p class="big-lead">난청이 있는 분, 보청기·인공와우를 쓰는 분, 소리가 줄어 말소리가 낯설어진 분을 위해 만들어요. 수어를 주로 쓰는 분께 말하기를 권하지 않아요.</p>
+    </div>
+
+    <div class="scenes-bento">
+      <!-- 장면 1: 병원 접수 (산호 주황) -->
+      <article class="bento-block scene-card scene-card--hospital bento-scroll-card anim-item" data-scene-idx="0" style="--dir:-1">
+        <div class="scene-stat-row">
+          <span class="block-tag">병원 접수 창구</span>
+          <strong class="scene-num" data-count="17.3" data-dec="1">17.3%</strong>
+        </div>
+        <p class="block-copy">병원에 가고 싶어도 못 간 경험이 있는 전체 장애인 비율이에요.</p>
+        <div class="scene-illust">
+          <svg viewBox="0 0 480 360" role="img" aria-labelledby="ll-ti-intro-life-hospital">
+            <title id="ll-ti-intro-life-hospital">병원 접수 창구에서 직원의 말이 글자 줄로 보이는 장면</title>
+            <defs><clipPath id="ll-dk-intro-life-hospital"><path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z"/></clipPath></defs>
+            <rect x="40" y="48" width="72" height="72" rx="18" class="ll-b"/><rect x="68" y="60" width="16" height="48" rx="4" class="ll-s"/><rect x="54" y="76" width="44" height="16" rx="4" class="ll-s"/>
+            <path d="M143 206V173C143 149.9 161 140 188 140S233 149.9 233 173V206Z" class="ll-i"/><circle cx="188" cy="109.2" r="25.5" class="ll-n"/>
+            <path d="M162.5 109.2A25.5 25.5 0 0 1 213.5 109.2C202 96.5 177.8 95.2 162.5 109.2Z" class="ll-i"/>
+            <rect x="236" y="74" width="116" height="60" rx="18" class="ll-t"/><path d="M242 104L216 114L242 122Z" class="ll-t"/>
+            <rect x="254" y="90" width="76" height="8" rx="4" class="ll-a"/><rect x="254" y="106" width="52" height="8" rx="4" class="ll-n"/>
+            <rect x="36" y="220" width="288" height="96" rx="8" class="ll-m"/><rect x="24" y="202" width="312" height="20" rx="10" class="ll-i"/>
+            <ellipse cx="180" cy="319" rx="180" ry="16.2" class="ll-i" fill-opacity="0.08"/><ellipse cx="392" cy="319" rx="60" ry="5.4" class="ll-i" fill-opacity="0.08"/>
+            <g transform="translate(392 316) scale(0.7083) translate(-120 -208)"><g clip-path="url(#ll-dk-intro-life-hospital)"><rect x="0" y="0" width="240" height="240" class="ll-ds"/><circle cx="104" cy="96" r="109" class="ll-db"/></g><circle cx="57" cy="116" r="12" class="ll-ck"/><circle cx="183" cy="116" r="12" class="ll-ck"/><circle cx="89" cy="102" r="15.5" class="ll-ey"/><circle cx="137" cy="102" r="15.5" class="ll-ey"/><path d="M90 142C100 170 140 170 150 142" class="ll-k ll-ko" style="stroke-width:7.1"/></g>
+            <circle cx="440" cy="164" r="8" class="ll-k ll-kb"/><circle cx="424" cy="136" r="5" class="ll-t"/>
+          </svg>
+        </div>
+        <div class="scene-lines">
+          <p><strong>직원</strong>“성함이 어떻게 되세요?” 마스크 뒤에서 작게 들려요.</p>
+          <p class="me"><strong>나</strong>다시 말해 달라고 해도 같은 크기로 돌아와요.</p>
+        </div>
+        <p class="scene-take">접수, 진료, 수납, 처방까지 모두 말로 이어져요.</p>
+      </article>
+
+      <!-- 장면 2: 회의실 (노랑) -->
+      <article class="bento-block scene-card scene-card--meeting bento-scroll-card anim-item" data-scene-idx="1" style="--dir:1">
+        <div class="scene-stat-row">
+          <span class="block-tag">회의실</span>
+          <strong class="scene-num" data-count="68.1" data-dec="1">68.1%</strong>
+        </div>
+        <p class="block-copy">구직 과정에서 차별을 겪었다고 답한 청각장애인 비율이에요.</p>
+        <div class="scene-illust">
+          <svg viewBox="0 0 480 360" role="img" aria-labelledby="ll-ti-intro-life-meeting">
+            <title id="ll-ti-intro-life-meeting">회의실에서 말하는 사람의 소리가 화면 자막으로 보이는 장면</title>
+            <defs><clipPath id="ll-dk-intro-life-meeting"><path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z"/></clipPath></defs>
+            <rect x="144" y="34" width="192" height="102" rx="18" class="ll-i"/><rect x="154" y="44" width="172" height="82" rx="10" class="ll-s"/>
+            <rect x="170" y="60" width="100" height="8" rx="4" class="ll-n"/><rect x="170" y="74" width="68" height="8" rx="4" class="ll-n"/>
+            <rect x="170" y="102" width="8" height="14" rx="4" class="ll-t"/><rect x="186" y="90" width="8" height="26" rx="4" class="ll-t"/>
+            <rect x="202" y="80" width="8" height="36" rx="4" class="ll-a"/><rect x="218" y="90" width="8" height="26" rx="4" class="ll-a"/>
+            <rect x="234" y="100" width="8" height="16" rx="4" class="ll-a"/><rect x="250" y="86" width="8" height="30" rx="4" class="ll-t"/>
+            <rect x="266" y="96" width="8" height="20" rx="4" class="ll-t"/>
+            <path d="M36.2 248V220.3C36.2 200.9 51.3 192.6 74 192.6S111.8 200.9 111.8 220.3V248Z" class="ll-i"/><circle cx="74" cy="166.7" r="21.4" class="ll-n"/>
+            <path d="M136.2 248V220.3C136.2 200.9 151.3 192.6 174 192.6S211.8 200.9 211.8 220.3V248Z" class="ll-d"/><circle cx="174" cy="166.7" r="21.4" class="ll-n"/>
+            <path d="M236.2 248V220.3C236.2 200.9 251.3 192.6 274 192.6S311.8 200.9 311.8 220.3V248Z" class="ll-i"/><circle cx="274" cy="166.7" r="21.4" class="ll-n"/>
+            <path d="M202.9 148.8A16 16 0 0 1 213.8 166.2" class="ll-k ll-ka"/><path d="M207.3 135.5A30 30 0 0 1 227.7 168.2" class="ll-k ll-ka"/>
+            <g transform="translate(392 250) scale(0.6042) translate(-120 -208)"><g clip-path="url(#ll-dk-intro-life-meeting)"><rect x="0" y="0" width="240" height="240" class="ll-ds"/><circle cx="104" cy="96" r="109" class="ll-db"/></g><circle cx="57" cy="116" r="12" class="ll-ck"/><circle cx="183" cy="116" r="12" class="ll-ck"/><circle cx="89" cy="102" r="15.5" class="ll-ey"/><circle cx="137" cy="102" r="15.5" class="ll-ey"/><path d="M90 142C100 170 140 170 150 142" class="ll-k ll-ko" style="stroke-width:8.3"/></g>
+            <rect x="24" y="238" width="432" height="16" rx="8" class="ll-n"/><rect x="60" y="254" width="14" height="62" rx="5" class="ll-n"/><rect x="406" y="254" width="14" height="62" rx="5" class="ll-n"/>
+          </svg>
+        </div>
+        <div class="scene-lines">
+          <p><strong>팀장</strong>“다음 안건은 오후에 다시 볼게요.” 고개를 돌려 말해요.</p>
+          <p class="me"><strong>나</strong>놓친 곳이 어디인지 몰라 되묻기 전에 넘어가요.</p>
+        </div>
+        <p class="scene-take">반복을 부탁하다 보면 말이 아니라 힘이 먼저 바닥나요.</p>
+      </article>
+
+      <!-- 장면 3: 전화 한 통 (맑은 시안) -->
+      <article class="bento-block scene-card scene-card--phone bento-scroll-card anim-item" data-scene-idx="2" style="--dir:-1">
+        <div class="scene-stat-row">
+          <span class="block-tag">전화 한 통</span>
+          <strong class="scene-num" style="font-size:clamp(1.6rem,2.6vw,2.3rem)">입모양 없이</strong>
+        </div>
+        <p class="block-copy">전화는 눈으로 보는 단서가 사라져 이해가 더 어려워요.</p>
+        <div class="scene-illust">
+          <svg viewBox="0 0 480 360" role="img" aria-labelledby="ll-ti-intro-life-phone">
+            <title id="ll-ti-intro-life-phone">전화 화면에 상대의 말이 대화 글자로 뜨고 도카가 지켜보는 그림</title>
+            <defs><clipPath id="ll-dk-intro-life-phone"><path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z"/></clipPath></defs>
+            <g transform="rotate(-6 190 176)">
+              <rect x="112" y="36" width="156" height="268" rx="30" class="ll-i"/><rect x="122" y="48" width="136" height="244" rx="22" class="ll-s"/>
+              <rect x="168" y="56" width="44" height="8" rx="4" class="ll-i"/>
+              <rect x="134" y="82" width="86" height="46" rx="16" class="ll-t"/><rect x="146" y="96" width="54" height="7" rx="3.5" class="ll-n"/>
+              <rect x="158" y="140" width="86" height="46" rx="16" class="ll-b"/><rect x="170" y="154" width="54" height="7" rx="3.5" class="ll-s"/>
+              <rect x="134" y="198" width="66" height="34" rx="14" class="ll-t"/><rect x="146" y="211" width="40" height="7" rx="3.5" class="ll-n"/>
+              <rect x="160" y="265" width="8" height="10" rx="4" class="ll-a"/><rect x="175" y="260" width="8" height="20" rx="4" class="ll-a"/>
+              <rect x="190" y="255" width="8" height="30" rx="4" class="ll-a"/><rect x="205" y="260" width="8" height="20" rx="4" class="ll-a"/>
+              <rect x="220" y="264" width="8" height="12" rx="4" class="ll-a"/><rect x="235" y="258" width="8" height="24" rx="4" class="ll-a"/>
+            </g>
+            <path d="M76.9 163A22 22 0 0 1 76.9 141" class="ll-k ll-ka"/><path d="M61.4 172A40 40 0 0 1 61.4 132" class="ll-k ll-ka"/>
+            <g transform="translate(372 316) scale(0.7292) translate(-120 -208)"><g clip-path="url(#ll-dk-intro-life-phone)"><rect x="0" y="0" width="240" height="240" class="ll-ds"/><circle cx="104" cy="96" r="109" class="ll-db"/></g><circle cx="57" cy="116" r="12" class="ll-ck"/><circle cx="183" cy="116" r="12" class="ll-ck"/><circle cx="88" cy="102" r="15.5" class="ll-ey"/><circle cx="136" cy="102" r="15.5" class="ll-ey"/><path d="M90 142C100 170 140 170 150 142" class="ll-k ll-ko" style="stroke-width:6.9"/></g>
+            <circle cx="426" cy="150" r="9" class="ll-k ll-kb"/><circle cx="404" cy="122" r="6" class="ll-t"/>
+          </svg>
+        </div>
+        <div class="scene-lines">
+          <p><strong>상대</strong>“예약 확인 전화예요. 화요일 세 시에 뵐게요.”</p>
+          <p class="me"><strong>나</strong>“화요일이라고 하셨나요?” 하고 들은 부분을 확인해요.</p>
+        </div>
+        <p class="scene-take">들은 부분을 되짚어 묻는 말도 연습하면 덜 지쳐요.</p>
+      </article>
+    </div>
+
+    <div class="bento-block scenes-bridge">
+      <p class="big-lead">그래서 립랩은 눈으로 구별하는 연습, 되묻는 말 연습, 현장에서 보여 주는 큰 글씨 카드를 한 교실에 모았어요.</p>
+      <a class="btn btn--blue" href="#features">네 가지 색 교실 보기</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     3. 기능 넷 — 고정 휴대폰 + 물결 색 전환 네 개의 색 교실 (#features)
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="features-sec" id="features" data-active-feat="0" data-scroll-scene="features" aria-labelledby="h-feat">
+  <!-- 물결이 화면을 쓸며 다음 색으로 넘어가는 배경 레이어 -->
+  <div class="wave-wipe-curtain" aria-hidden="true">
+    <svg class="wave-wipe-svg" viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <path d="M0 160 C 320 40, 560 320, 920 180 C 1180 80, 1340 220, 1440 150 L 1440 900 L 0 900 Z" fill="#FFFFFF"/>
+      <path d="M0 440 C 380 580, 740 310, 1120 460 C 1280 520, 1380 430, 1440 460 L 1440 900 L 0 900 Z" fill="#FFFFFF" fill-opacity="0.5"/>
+    </svg>
+  </div>
+
+  <div class="features-stage">
+    <!-- 상단 교실 선택 띠 -->
+    <div class="bento-block feat-top-bar">
+      <div>
+        <span class="block-tag" style="--tag-bg:var(--c-card);--tag-fg:var(--ink)">스크롤하거나 눌러서 색 교실 바꾸기</span>
+        <h2 id="h-feat" class="mega-h2" style="margin-top:6px">눈으로 하는 연습 네 가지</h2>
+      </div>
+      <div class="feat-tabs" role="tablist" aria-label="네 가지 기능 교실 선택">
+        <button type="button" role="tab" class="feat-tab" data-f="0" aria-selected="true">01 듣기</button>
+        <button type="button" role="tab" class="feat-tab" data-f="1" aria-selected="false">02 독화</button>
+        <button type="button" role="tab" class="feat-tab" data-f="2" aria-selected="false">03 말하기</button>
+        <button type="button" role="tab" class="feat-tab" data-f="3" aria-selected="false">04 대화 카드</button>
+      </div>
+    </div>
+
+    <div class="feat-classroom-grid">
+      <!-- 왼쪽: 접히고 펼쳐지는 4개 기능 색 블록 -->
+      <div class="feat-story-deck">
+        <!-- 01 듣기 (맑은 파랑) -->
+        <article class="bento-block feat-story-panel is-active" data-f="0">
+          <div class="sticker-layer" data-stickers="feat-0" aria-hidden="true"></div>
+          <span class="block-tag" style="--tag-bg:var(--c-listen);--tag-fg:var(--white)">01 · 맑은 파랑 교실 · 듣기</span>
+          <h3 class="block-h3 feat-h3">비슷한 두 소리를<br>눈으로 구별해요</h3>
+          <p class="big-lead">‘소’와 ‘조’, ‘초’와 ‘고’처럼 귀로는 헷갈리는 소리를 파형과 소리 높이로 보여 줘요. 막히면 입모양 힌트를 보고 다시 확인해요.</p>
+          <div class="feat-illust-box">
+            <svg viewBox="0 0 480 360" role="img" aria-labelledby="ll-ti-intro-feat-listen">
+              <title id="ll-ti-intro-feat-listen">소리가 나오는 스피커와 보기 네 칸 중 맞는 칸을 고르는 듣기 그림</title>
+              <defs><clipPath id="ll-dk-intro-feat-listen"><path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z"/></clipPath></defs>
+              <rect x="42" y="118" width="112" height="186" rx="24" class="ll-i"/><circle cx="98" cy="158" r="13" class="ll-n"/><circle cx="98" cy="234" r="36" class="ll-n"/><circle cx="98" cy="234" r="17" class="ll-a"/>
+              <path d="M185.8 190.7A22 22 0 0 1 185.8 221.3" class="ll-k ll-ka"/><path d="M201.7 175.4A44 44 0 0 1 201.7 236.6" class="ll-k ll-ka"/><path d="M217.5 160.2A66 66 0 0 1 217.5 251.8" class="ll-k ll-kt"/>
+              <rect x="256" y="44" width="76" height="76" rx="20" class="ll-m"/><rect x="344" y="44" width="76" height="76" rx="20" class="ll-m"/>
+              <rect x="256" y="132" width="76" height="76" rx="20" class="ll-m"/><rect x="344" y="132" width="76" height="76" rx="20" class="ll-b"/>
+              <path d="M365 172L377.9 184.9L400.7 158.4" class="ll-k ll-ks"/>
+              <g transform="translate(382 316) scale(0.5417) translate(-120 -208)"><g clip-path="url(#ll-dk-intro-feat-listen)"><rect x="0" y="0" width="240" height="240" class="ll-ds"/><circle cx="104" cy="96" r="109" class="ll-db"/></g><circle cx="57" cy="116" r="12" class="ll-ck"/><circle cx="183" cy="116" r="12" class="ll-ck"/><circle cx="90" cy="98" r="15.5" class="ll-ey"/><circle cx="138" cy="98" r="15.5" class="ll-ey"/><path d="M90 142C100 170 140 170 150 142" class="ll-k ll-ko" style="stroke-width:9.2"/></g>
+            </svg>
+          </div>
+        </article>
+
+        <!-- 02 독화 (산호 주황) -->
+        <article class="bento-block feat-story-panel" data-f="1">
+          <div class="sticker-layer" data-stickers="feat-1" aria-hidden="true"></div>
+          <span class="block-tag" style="--tag-bg:var(--c-lip);--tag-fg:var(--ink)">02 · 산호 주황 교실 · 독화</span>
+          <h3 class="block-h3 feat-h3">입모양을 보고<br>낱말을 골라요</h3>
+          <p class="big-lead">기계로 만든 입(실시간 3D 얼굴)이 낱말을 말하면 보고 골라요. 불러오는 동안 물과 기포가 차오르고, 미지원 기기에서는 글 안내로 바로 바꿔 줘요.</p>
+          <div class="feat-illust-box">
+            <svg viewBox="0 0 480 360" role="img" aria-labelledby="ll-ti-intro-feat-lipread">
+              <title id="ll-ti-intro-feat-lipread">말하는 사람을 보면서 소리가 글자 줄로 함께 보이는 독화 연습 그림</title>
+              <defs><clipPath id="ll-dk-intro-feat-lipread"><path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z"/></clipPath></defs>
+              <rect x="40" y="36" width="232" height="196" rx="28" class="ll-i"/><rect x="52" y="48" width="208" height="172" rx="18" class="ll-m"/>
+              <path d="M99 220V178.2C99 148.9 121.8 136.4 156 136.4S213 148.9 213 178.2V220Z" class="ll-i"/><circle cx="156" cy="97.5" r="32.3" class="ll-n"/>
+              <rect x="40" y="248" width="232" height="48" rx="24" class="ll-t"/><rect x="64" y="262" width="116" height="8" rx="4" class="ll-a"/><rect x="64" y="276" width="80" height="8" rx="4" class="ll-n"/>
+              <path d="M299.8 121.7A20 20 0 0 1 299.8 146.3" class="ll-k ll-ka"/><path d="M313.9 110.6A38 38 0 0 1 313.9 157.4" class="ll-k ll-ka"/>
+              <g transform="translate(376 316) scale(0.75) translate(-120 -208)"><g clip-path="url(#ll-dk-intro-feat-lipread)"><rect x="0" y="0" width="240" height="240" class="ll-ds"/><circle cx="104" cy="96" r="109" class="ll-db"/></g><circle cx="57" cy="116" r="12" class="ll-ck"/><circle cx="183" cy="116" r="12" class="ll-ck"/><circle cx="87" cy="102" r="15.5" class="ll-ey"/><circle cx="135" cy="102" r="15.5" class="ll-ey"/><path d="M90 142C100 170 140 170 150 142" class="ll-k ll-ko" style="stroke-width:6.7"/></g>
+            </svg>
+          </div>
+        </article>
+
+        <!-- 03 말하기 (연두) -->
+        <article class="bento-block feat-story-panel" data-f="2">
+          <div class="sticker-layer" data-stickers="feat-2" aria-hidden="true"></div>
+          <span class="block-tag" style="--tag-bg:var(--c-speak);--tag-fg:var(--ink)">03 · 연두 교실 · 말하기</span>
+          <h3 class="block-h3 feat-h3">목소리 높낮이를<br>선으로 봐요</h3>
+          <p class="big-lead">따라 말하면 내 목소리 선이 목표 선에 겹쳐 그려져요. 기기 안에서 참고 점수를 계산하고, 말하기는 언제든 선택이에요.</p>
+          <div class="feat-illust-box">
+            <svg viewBox="0 0 480 360" role="img" aria-labelledby="ll-ti-intro-feat-speak">
+              <title id="ll-ti-intro-feat-speak">마이크에 말하면 내 소리 선이 목표 소리 선에 겹쳐 가는 말하기 그림</title>
+              <defs><clipPath id="ll-dk-intro-feat-speak"><path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z"/></clipPath></defs>
+              <rect x="75" y="212" width="14" height="94" rx="7" class="ll-n"/><rect x="44" y="304" width="76" height="12" rx="6" class="ll-n"/>
+              <path d="M42 152V172C42 216 122 216 122 172V152" class="ll-k ll-kn"/><rect x="52" y="88" width="60" height="112" rx="30" class="ll-i"/>
+              <path d="M66 118 H98" class="ll-k ll-ks"/><path d="M66 138 H98" class="ll-k ll-ks"/><path d="M66 158 H98" class="ll-k ll-ks"/>
+              <rect x="176" y="40" width="268" height="134" rx="26" class="ll-m"/>
+              <path d="M200 136C238 136 250 82 292 82S338 128 372 114S408 76 424 70" class="ll-k ll-ks" style="stroke-width:16"/>
+              <path d="M200 144C238 142 254 92 294 92S336 132 370 108" class="ll-k ll-ka"/><circle cx="370" cy="108" r="8" class="ll-a"/>
+              <g transform="translate(300 316) scale(0.6458) translate(-120 -208)"><g clip-path="url(#ll-dk-intro-feat-speak)"><rect x="0" y="0" width="240" height="240" class="ll-ds"/><circle cx="104" cy="96" r="109" class="ll-db"/></g><circle cx="57" cy="116" r="12" class="ll-ck"/><circle cx="183" cy="116" r="12" class="ll-ck"/><circle cx="89" cy="102" r="15.5" class="ll-ey"/><circle cx="137" cy="102" r="15.5" class="ll-ey"/><path d="M90 142C100 170 140 170 150 142" class="ll-k ll-ko" style="stroke-width:7.7"/></g>
+            </svg>
+          </div>
+        </article>
+
+        <!-- 04 대화 카드 (노랑) -->
+        <article class="bento-block feat-story-panel" data-f="3">
+          <div class="sticker-layer" data-stickers="feat-3" aria-hidden="true"></div>
+          <span class="block-tag" style="--tag-bg:var(--c-card);--tag-fg:var(--ink)">04 · 노랑 교실 · 대화 카드</span>
+          <h3 class="block-h3 feat-h3">연습하고 현장에서<br>크게 보여 줘요</h3>
+          <p class="big-lead">병원, 은행, 관공서, 식당에서 쓰는 말과 되묻는 말을 미리 연습해요. 현장에서는 큰 글씨로 뒤집어 상대에게 바로 보여 줘요.</p>
+          <div class="feat-illust-box">
+            <svg viewBox="0 0 480 360" role="img" aria-labelledby="ll-ti-intro-feat-cards">
+              <title id="ll-ti-intro-feat-cards">상황별 말 카드가 꽂혀 있는 대화 카드 꽂이 그림</title>
+              <defs><clipPath id="ll-dk-intro-feat-cards"><path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z"/></clipPath></defs>
+              <g transform="rotate(-15 180 296)"><rect x="120" y="124" width="120" height="172" rx="20" class="ll-t"/><rect x="138" y="150" width="64" height="7" rx="3.5" class="ll-n"/></g>
+              <g transform="rotate(15 180 296)"><rect x="120" y="124" width="120" height="172" rx="20" class="ll-m"/></g>
+              <rect x="120" y="118" width="120" height="178" rx="20" class="ll-b"/>
+              <rect x="138" y="140" width="84" height="50" rx="18" class="ll-s"/><rect x="152" y="156" width="56" height="8" rx="4" class="ll-a"/>
+              <rect x="80" y="274" width="200" height="32" rx="14" class="ll-n"/>
+              <g transform="translate(376 316) rotate(-4) scale(0.6875) translate(-120 -208)"><g clip-path="url(#ll-dk-intro-feat-cards)"><rect x="0" y="0" width="240" height="240" class="ll-ds"/><circle cx="104" cy="96" r="109" class="ll-db"/></g><circle cx="57" cy="116" r="12" class="ll-ck"/><circle cx="183" cy="116" r="12" class="ll-ck"/><circle cx="88" cy="102" r="15.5" class="ll-ey"/><circle cx="136" cy="102" r="15.5" class="ll-ey"/><path d="M90 142C100 170 140 170 150 142" class="ll-k ll-ko" style="stroke-width:7.3"/></g>
+            </svg>
+          </div>
+        </article>
+      </div>
+
+      <!-- 오른쪽: 고정된 휴대폰 화면 (스크롤에 맞춰 실제 동작 화면 교체) -->
+      <div class="bento-block phone-shell-block">
+        <div class="phone-device" data-ui>
+          <div class="phone-notch">
+            <span id="phone-title">01 듣기 미리보기</span>
+            <span class="phone-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+
+          <div class="phone-screens">
+            <!-- 화면 0: 듣기 -->
+            <div class="app-screen is-active" data-phone="0">
+              <div class="ui-top">
+                <span class="ui-badge">소리 모양 비교</span>
+                <div class="seg-group" role="group" aria-label="재생 속도">
+                  <button type="button" data-speed="normal" aria-pressed="true">보통</button>
+                  <button type="button" data-speed="slow" aria-pressed="false">0.75배</button>
+                </div>
+              </div>
+              <p class="ui-q">글자를 눌러 소리 모양을 비교해요</p>
+              <svg class="lwave" viewBox="0 0 520 140" data-wave="so" data-listen="1" aria-hidden="true"></svg>
+              <div class="lwave-labels"><span id="listen-cons">첫소리 ㅅ (긴 마찰)</span><b id="listen-dur">보통 속도 · 모음 ㅗ</b></div>
+              <p class="hint-line" id="listen-hint" hidden>입모양 힌트: ㅅ은 이 사이로 바람을 가늘게 내보내며 시작해요.</p>
+              <div class="ctl-row">
+                <button type="button" class="sbtn" id="listen-replay">파형 다시 그리기</button>
+                <button type="button" class="sbtn" id="listen-hint-btn" aria-pressed="false">입모양 힌트</button>
+              </div>
+              <div class="opts-4" role="group" aria-label="듣기 글자 선택">
+                <button type="button" class="opt-btn" data-opt="so" aria-pressed="true">소</button>
+                <button type="button" class="opt-btn" data-opt="jo" aria-pressed="false">조</button>
+                <button type="button" class="opt-btn" data-opt="cho" aria-pressed="false">초</button>
+                <button type="button" class="opt-btn" data-opt="go" aria-pressed="false">고</button>
+              </div>
+              <p class="ui-foot">기계 생성 음성 · 청력검사가 아니에요 · 진단·치료하지 않아요.</p>
+            </div>
+
+            <!-- 화면 1: 독화 (글 안내 + L1 물 차오름 기포) -->
+            <div class="app-screen" data-phone="1">
+              <div class="ui-top">
+                <span class="ui-badge">독화 연습</span>
+                <div class="seg-group" role="group" aria-label="독화 보기 전환">
+                  <button type="button" data-lip-tab="guide" aria-pressed="true">입모양 안내</button>
+                  <button type="button" data-lip-tab="load" aria-pressed="false">3D 불러오기</button>
+                </div>
+              </div>
+              <p class="ui-q" id="lip-qt">낱말별 입모양 변화를 글로 봐요</p>
+              <div class="lip-guide" id="lip-guide-view">
+                <p class="lip-word-big" id="lip-word-title">우유</p>
+                <ol class="lip-steps" id="lip-word-desc">
+                  <li><strong>1음절 ‘우’</strong> 입술을 앞으로 둥글게 모아요.</li>
+                  <li><strong>2음절 ‘유’</strong> 둥근 입모양을 유지하며 부드럽게 이어가요.</li>
+                </ol>
+              </div>
+              <div class="l1-stage" id="lip-load-view" hidden>
+                <canvas class="l1-canvas" id="l1-preview-canvas" aria-hidden="true"></canvas>
+                <div class="l1-overlay">
+                  <p class="l1-pct"><span id="l1-pct-num">68</span>%</p>
+                  <p class="l1-phrase">실시간 3D 얼굴을 불러오고 있어요</p>
+                </div>
+              </div>
+              <div class="opts-4" role="group" aria-label="독화 낱말 고르기">
+                <button type="button" class="opt-btn" data-lip-word="우유" aria-pressed="true" style="font-size:1.1rem">우유</button>
+                <button type="button" class="opt-btn" data-lip-word="오이" aria-pressed="false" style="font-size:1.1rem">오이</button>
+                <button type="button" class="opt-btn" data-lip-word="여우" aria-pressed="false" style="font-size:1.1rem">여우</button>
+                <button type="button" class="opt-btn" data-lip-word="아기" aria-pressed="false" style="font-size:1.1rem">아기</button>
+              </div>
+              <p class="ui-foot">기계로 만든 입 · 언어재활사 검수 전 미리보기 · 진단·치료하지 않아요.</p>
+            </div>
+
+            <!-- 화면 2: 말하기 -->
+            <div class="app-screen" data-phone="2">
+              <div class="ui-top">
+                <span class="ui-badge" id="speak-cnt">2/6 문장</span>
+                <button type="button" class="sbtn" id="mirror-btn" aria-pressed="false">입 거울</button>
+              </div>
+              <p class="ui-q" id="speak-phrase">천천히 말씀해 <strong>주세요</strong></p>
+              <p class="hint-line" id="mirror-note" hidden>입 거울을 켜면 기기 카메라로 내 입모양을 같이 보며 말해요.</p>
+              <div class="score-bar">
+                <span>참고 점수 <b id="speak-score">82</b>점</span>
+                <span>기기 안 계산</span>
+              </div>
+              <div class="pitch-box">
+                <svg class="pitch-svg" viewBox="0 0 320 110" aria-hidden="true">
+                  <line x1="0" y1="20" x2="320" y2="20" class="p-grid"/>
+                  <line x1="0" y1="55" x2="320" y2="55" class="p-grid"/>
+                  <line x1="0" y1="90" x2="320" y2="90" class="p-grid"/>
+                  <path class="p-band" id="pitch-band" d="M10 85C60 85 78 36 130 38S192 72 232 44S284 32 310 60"/>
+                  <path class="p-target" id="pitch-target" d="M10 85C60 85 78 36 130 38S192 72 232 44S284 32 310 60"/>
+                  <path class="p-mine" id="pitch-mine" d="M10 89C60 87 80 42 132 44S194 74 234 45S284 34 310 62"/>
+                </svg>
+                <div class="pitch-syls" id="speak-syls" aria-hidden="true"><span>천천히</span><span>말씀해</span><b>주세요</b></div>
+              </div>
+              <div class="ctl-row">
+                <button type="button" class="sbtn" id="speak-redraw">선 다시 그리기</button>
+                <button type="button" class="sbtn" id="speak-next">다음 문장</button>
+              </div>
+              <p class="ui-foot">참고 점수 · 녹음은 기기 안에서 처리 · 진단·치료하지 않아요.</p>
+            </div>
+
+            <!-- 화면 3: 대화 카드 -->
+            <div class="app-screen" data-phone="3">
+              <div class="ui-top">
+                <span class="ui-badge">현장 소통</span>
+                <div class="seg-group" role="group" aria-label="대화 기능 전환">
+                  <button type="button" data-talk-tab="card" aria-pressed="true">대화 카드</button>
+                  <button type="button" data-talk-tab="sit" aria-pressed="false">상황 대화</button>
+                </div>
+              </div>
+              <div class="sit-tabs" role="group" aria-label="장소 고르기">
+                <button type="button" class="sbtn" data-sit-idx="0" aria-pressed="true">병원 접수</button>
+                <button type="button" class="sbtn" data-sit-idx="1" aria-pressed="false">은행 창구</button>
+                <button type="button" class="sbtn" data-sit-idx="2" aria-pressed="false">관공서</button>
+                <button type="button" class="sbtn" data-sit-idx="3" aria-pressed="false">식당 주문</button>
+              </div>
+              <div id="talk-card-view">
+                <p class="bigcard" id="demo-card">접수할 때 글로<br>적어 주세요</p>
+                <div class="ctl-row" style="margin-top:10px">
+                  <button type="button" class="sbtn" id="demo-flip" aria-pressed="false">상대 쪽 돌리기</button>
+                  <button type="button" class="sbtn" id="demo-next">다른 문장 보기</button>
+                </div>
+              </div>
+              <div id="talk-sit-view" hidden>
+                <p class="hint-line" id="sit-heard"><strong>상대</strong> “성함과 생년월일 말씀해 주세요.”</p>
+                <div class="ctl-row" style="margin-top:8px" id="sit-replies">
+                  <button type="button" class="sbtn" data-reply="0" aria-pressed="true">“생년월일이라고 하셨나요?”</button>
+                  <button type="button" class="sbtn" data-reply="1" aria-pressed="false">“천천히 글로 적어 주세요.”</button>
+                </div>
+                <p class="ui-foot" style="margin-top:8px" id="sit-fb">들은 부분을 짚어 되물으면 상대가 핵심만 또렷하게 답해 줘요.</p>
+              </div>
+              <p class="ui-foot">대화 카드는 정식 출시 뒤에도 계속 무료예요.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     4. 음절 조립 + 도카 굴러가기 교실 (#assemble)
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="bento-sec assemble-sec" id="assemble" data-scroll-scene="assemble" aria-labelledby="h-assemble">
+  <div class="assemble-stage">
+    <div class="bento-block assemble-head">
+      <div class="sticker-layer" data-stickers="assemble-head" aria-hidden="true"></div>
+      <span class="block-tag" style="--tag-bg:var(--c-listen);--tag-fg:var(--white)">스크롤로 모이는 음절 블록</span>
+      <h2 id="h-assemble" class="mega-h2">흩어진 소리가<br>낱말 짝이 돼요</h2>
+      <p class="big-lead">스크롤을 내리면 흩어져 있던 한글 음절 조각이 맞물리며 헷갈리기 쉬운 소리 짝을 보여 줘요.</p>
+    </div>
+
+    <div class="pair-grid" id="pair-grid">
+      <div class="bento-block pair-block" style="--bg-block:var(--c-listen-soft)">
+        <div class="pair-tiles">
+          <span class="syl-tile" style="--tile-bg:var(--c-listen);--tile-fg:var(--white);--sx:-64px;--sy:-38px;--sr:-22deg">소</span>
+          <span class="pair-vs">↔</span>
+          <span class="syl-tile" style="--tile-bg:var(--c-lip);--tile-fg:var(--ink);--sx:64px;--sy:34px;--sr:20deg">조</span>
+        </div>
+        <h3 class="block-h3">긴 바람 vs 짧은 터짐</h3>
+        <p class="block-copy">ㅅ은 바람이 길게, ㅈ은 입안이 닿았다 짧게 터져요.</p>
+      </div>
+
+      <div class="bento-block pair-block" style="--bg-block:var(--c-lip-soft)">
+        <div class="pair-tiles">
+          <span class="syl-tile" style="--tile-bg:var(--c-card);--tile-fg:var(--ink);--sx:-58px;--sy:36px;--sr:18deg">바</span>
+          <span class="pair-vs">↔</span>
+          <span class="syl-tile" style="--tile-bg:var(--c-fit);--tile-fg:var(--white);--sx:58px;--sy:-36px;--sr:-24deg">파</span>
+        </div>
+        <h3 class="block-h3">부드러운 입술 vs 거센 바람</h3>
+        <p class="block-copy">입술 모양은 같아도 파형 앞쪽 바람 세기가 크게 달라요.</p>
+      </div>
+
+      <div class="bento-block pair-block" style="--bg-block:var(--c-speak-soft)">
+        <div class="pair-tiles">
+          <span class="syl-tile" style="--tile-bg:var(--c-speak);--tile-fg:var(--ink);--sx:-70px;--sy:-28px;--sr:-19deg">사</span>
+          <span class="pair-vs">↔</span>
+          <span class="syl-tile" style="--tile-bg:var(--c-pink);--tile-fg:var(--ink);--sx:70px;--sy:32px;--sr:21deg">자</span>
+        </div>
+        <h3 class="block-h3">가벼운 스침 vs 막았다 풀기</h3>
+        <p class="block-copy">모음 ㅏ는 같지만 첫소리 모양을 눈으로 먼저 구별해요.</p>
+      </div>
+
+      <div class="bento-block pair-block" style="--bg-block:var(--c-fit-soft)">
+        <div class="pair-tiles">
+          <span class="syl-tile" style="--tile-bg:var(--c-listen-cyan);--tile-fg:var(--ink);--sx:-54px;--sy:32px;--sr:22deg">우</span>
+          <span class="pair-vs">↔</span>
+          <span class="syl-tile" style="--tile-bg:var(--c-card-warm);--tile-fg:var(--ink);--sx:54px;--sy:-34px;--sr:-18deg">유</span>
+        </div>
+        <h3 class="block-h3">둥근 입모양의 미세한 흐름</h3>
+        <p class="block-copy">입술을 앞으로 모은 채 이어지는 움직임을 단계로 봐요.</p>
+      </div>
+    </div>
+
+    <!-- 장면 사이를 굴러다니는 2D 도카 트랙 -->
+    <div class="bento-block doka-track-block">
+      <div class="doka-track-line" id="doka-track">
+        <div class="doka-roller" id="doka-roller" aria-hidden="true">
+          <svg viewBox="0 0 240 240"><use href="#d-cheer"/></svg>
+        </div>
+        <div class="doka-track-marks" aria-hidden="true">
+          <span>출발 · 소</span>
+          <span class="tm-mid">파형 확인</span>
+          <span class="tm-mid">입모양 비교</span>
+          <span>도착 · 조</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 흐르는 띠 2 ── -->
+<div class="ribbon-band ribbon-band--blue ribbon-band--reverse" id="ribbon-2" aria-label="내 귀에 맞춘 연습 키워드 흐름">
+  <div class="ribbon-viewport">
+    <div class="ribbon-track" data-ribbon-track="2">
+      <div class="ribbon-group" data-ribbon-src="2">
+        <span class="ribbon-pill" style="--rp-bg:var(--c-card)">단계 잠금 없음</span>
+        <span class="ribbon-pill" style="--rp-bg:var(--white)">초 ↔ 고</span>
+        <span class="ribbon-pill" style="--rp-bg:var(--c-speak)">하루 5~10분</span>
+        <span class="ribbon-pill" style="--rp-bg:var(--white)">입력한 문장은 저장하지 않아요</span>
+        <span class="ribbon-pill" style="--rp-bg:var(--c-pink)">수어를 낮추지 않아요</span>
+        <span class="ribbon-pill" style="--rp-bg:var(--white)">진단·치료하지 않아요</span>
+      </div>
+      <div class="ribbon-group" aria-hidden="true" data-ribbon-clone="2"></div>
+    </div>
+  </div>
+  <button type="button" class="ribbon-pause" data-ribbon-pause="ribbon-2" aria-pressed="false" aria-label="흐르는 띠 멈추기">❚❚</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     5. 나에게 맞춤 — 보라빛 맞춤 교실 (#fit)
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="bento-sec fit-sec" id="fit" aria-labelledby="h-fit">
+  <div class="fit-bento">
+
+    <div class="bento-block fit-head-block anim-item" style="--dir:-1">
+      <div class="sticker-layer" data-stickers="fit-head" aria-hidden="true"></div>
+      <span class="block-tag" style="--tag-bg:var(--c-fit);--tag-fg:var(--white)">보라빛 맞춤 교실</span>
+      <h2 id="h-fit" class="mega-h2">내 귀에 맞춘<br>시작점을 찾아요</h2>
+      <p class="big-lead">청력, 쓰는 기기, 소리를 들어 본 기억이 사람마다 달라요. 모두에게 같은 순서를 주지 않고 내 출발점을 찾아 드려요.</p>
+    </div>
+
+    <!-- 결정 0025 강조 블록 -->
+    <div class="bento-block fit-0025-block anim-item" style="--dir:1">
+      <span class="block-tag" style="--tag-bg:var(--c-card);--tag-fg:var(--ink)">내 상황 맞춤 연습 · 약속</span>
+      <h3 class="block-h3">내가 겪는 상황을 적으면<br>맞춤 연습 문장을 만들어요</h3>
+      <p class="block-copy">‘내 상황 맞춤 연습’은 정식 출시 뒤 유료 기능이에요. 이때 입력한 문장은 저장하지 않아요. 처리만 하고 바로 비워요.</p>
+    </div>
+
+    <!-- 1단계: 정도 고르기 -->
+    <div class="bento-block fit-picker-block anim-item" style="--dir:-1">
+      <span class="block-tag" style="--tag-bg:var(--c-fit-soft)">1 · 정도 고르기</span>
+      <h3 class="block-h3">평소 말소리가 어느 정도 들리나요?</h3>
+      <div class="fit-opts" role="group" aria-label="평소 듣기 정도 고르기">
+        <button type="button" class="fit-opt" data-fit-idx="0" aria-pressed="false"><span class="fit-dot" aria-hidden="true"></span><span>조용한 곳에서 1:1 대화가 가능해요</span></button>
+        <button type="button" class="fit-opt" data-fit-idx="1" aria-pressed="true"><span class="fit-dot" aria-hidden="true"></span><span>입모양을 같이 봐야 이해돼요</span></button>
+        <button type="button" class="fit-opt" data-fit-idx="2" aria-pressed="false"><span class="fit-dot" aria-hidden="true"></span><span>소리는 들리나 말소리 구별이 어려워요</span></button>
+        <button type="button" class="fit-opt" data-fit-idx="3" aria-pressed="false"><span class="fit-dot" aria-hidden="true"></span><span>소리가 거의 들리지 않아요</span></button>
+        <button type="button" class="fit-opt" data-fit-idx="4" aria-pressed="false"><span class="fit-dot" aria-hidden="true"></span><span>잘 모르겠어요</span></button>
+      </div>
+      <p class="ui-foot">청력검사가 아니에요 · 시작점을 찾는 참고 분류예요.</p>
+    </div>
+
+    <!-- 2단계: 오늘 추천 (실시간 갱신) -->
+    <div class="bento-block fit-rec-block anim-item" style="--dir:1" aria-live="polite">
+      <span class="block-tag" style="--tag-bg:var(--c-listen);--tag-fg:var(--white)">2 · 오늘의 추천</span>
+      <h3 class="block-h3" id="fit-rec-title">듣기 3단계 · ㅅ과 ㅈ</h3>
+      <div class="fit-rec-card">
+        <strong id="fit-rec-meta">5분 · 12문항</strong>
+        <p class="block-copy" id="fit-rec-desc">입모양이 비슷한 ㅅ·ㅈ 소리를 눈으로 먼저 구별해요.</p>
+        <div id="fit-rec-badge" class="hint-line">소 ↔ 조 파형 비교부터 바로 시작해요</div>
+      </div>
+      <p class="ui-foot">자주 헷갈린 소리는 다음에 천천히 다시 들려 드려요.</p>
+    </div>
+
+    <!-- 3단계: 직접 고르기 + 일러스트 -->
+    <div class="bento-block fit-types-block anim-item" style="--dir:-1">
+      <span class="block-tag">3 · 잠금 없이 직접 고르기</span>
+      <ul class="type-list">
+        <li><span>듣기</span><span class="stg-pill" data-fit-stg="listen">3단계</span></li>
+        <li><span>독화</span><span class="stg-pill" data-fit-stg="lip">1단계</span></li>
+        <li><span>말하기</span><span class="stg-pill" data-fit-stg="speak">선택</span></li>
+        <li><span>상황 대화</span><span class="stg-pill" data-fit-stg="talk">병원</span></li>
+      </ul>
+      <div class="feat-illust-box">
+        <svg viewBox="0 0 480 360" role="img" aria-labelledby="ll-ti-intro-personal">
+          <title id="ll-ti-intro-personal">말 속도와 소리 높낮이를 나에게 맞추는 조절 막대와 도카</title>
+          <defs><clipPath id="ll-dk-intro-personal"><path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z"/></clipPath></defs>
+          <rect x="44" y="56" width="232" height="214" rx="28" class="ll-m"/>
+          <circle cx="82" cy="112" r="15" class="ll-s"/><rect x="112" y="106" width="140" height="12" rx="6" class="ll-s"/><rect x="112" y="106" width="86.8" height="12" rx="6" class="ll-b"/><circle cx="198.8" cy="112" r="13" class="ll-i"/><circle cx="198.8" cy="112" r="5" class="ll-s"/>
+          <circle cx="82" cy="168" r="15" class="ll-s"/><rect x="112" y="162" width="140" height="12" rx="6" class="ll-s"/><rect x="112" y="162" width="47.6" height="12" rx="6" class="ll-b"/><circle cx="159.6" cy="168" r="13" class="ll-i"/><circle cx="159.6" cy="168" r="5" class="ll-s"/>
+          <circle cx="82" cy="224" r="15" class="ll-s"/><rect x="112" y="218" width="140" height="12" rx="6" class="ll-s"/><rect x="112" y="218" width="112" height="12" rx="6" class="ll-b"/><circle cx="224" cy="224" r="13" class="ll-i"/><circle cx="224" cy="224" r="5" class="ll-s"/>
+          <g transform="translate(372 316) scale(0.75) translate(-120 -208)"><g clip-path="url(#ll-dk-intro-personal)"><rect x="0" y="0" width="240" height="240" class="ll-ds"/><circle cx="104" cy="96" r="109" class="ll-db"/></g><circle cx="57" cy="116" r="12" class="ll-ck"/><circle cx="183" cy="116" r="12" class="ll-ck"/><circle cx="87" cy="102" r="15.5" class="ll-ey"/><circle cx="135" cy="102" r="15.5" class="ll-ey"/><path d="M90 142C100 170 140 170 150 142" class="ll-k ll-ko" style="stroke-width:6.7"/></g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 3대 숫자 타일 -->
+    <div class="fit-stats-row">
+      <div class="bento-block fit-stat-tile"><strong>20개</strong><span class="block-copy">한국어 소리 지도</span></div>
+      <div class="bento-block fit-stat-tile"><strong>4가지</strong><span class="block-copy">잠금 없는 연습</span></div>
+      <div class="bento-block fit-stat-tile"><strong>10분 안쪽</strong><span class="block-copy">지치면 쉬어 가기</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     6. 도카의 5가지 표정 + 물리 장난감 캔버스 교실 (#doka)
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="bento-sec doka-sec" id="doka" aria-labelledby="h-doka">
+  <div class="doka-bento">
+    <div class="bento-block doka-intro-block anim-item" style="--dir:-1">
+      <span class="block-tag" style="--tag-bg:var(--c-card);--tag-fg:var(--ink)">길잡이 마스코트 · 도카</span>
+      <h2 id="h-doka" class="mega-h2">옆에서 같이<br>보는 도카</h2>
+      <p class="big-lead">연습 중에는 방해하지 않고, 시작 전·연습 끝·불러오는 중·쉬어 갈 때·오류 안내에서만 얼굴을 내밀어요.</p>
+    </div>
+
+    <div class="bento-block doka-quote-block anim-item" style="--dir:1">
+      <span class="block-tag">도카의 말투</span>
+      <p class="doka-quote">“틀렸어요”가 아니라<br>“‘사’와 ‘자’가 헷갈렸어요.<br>같이 비교해 볼게요.”</p>
+    </div>
+
+    <!-- 2D 평면 도카 5가지 표정 -->
+    <div class="poses-grid" aria-label="도카의 표정 다섯 가지">
+      <figure class="pose-tile" style="--pose-bg:var(--c-listen-soft)"><svg viewBox="0 0 240 240" aria-hidden="true"><use href="#d-cheer"/></svg><figcaption>시작하기 전</figcaption></figure>
+      <figure class="pose-tile" style="--pose-bg:var(--c-speak)"><svg viewBox="0 0 240 240" aria-hidden="true"><use href="#d-happy"/></svg><figcaption>연습 끝</figcaption></figure>
+      <figure class="pose-tile" style="--pose-bg:var(--c-fit-mid)"><svg viewBox="0 0 240 240" aria-hidden="true"><use href="#d-think"/></svg><figcaption>불러오는 중</figcaption></figure>
+      <figure class="pose-tile" style="--pose-bg:var(--c-card)"><svg viewBox="0 0 240 240" aria-hidden="true"><use href="#d-rest"/></svg><figcaption>쉬어 갈 때</figcaption></figure>
+      <figure class="pose-tile" style="--pose-bg:var(--c-pink)"><svg viewBox="0 0 240 240" aria-hidden="true"><use href="#d-oops"/></svg><figcaption>오류 안내</figcaption></figure>
+    </div>
+
+    <!-- 손에 반응하는 2D 물리 충돌 캔버스 교실 -->
+    <div class="bento-block physics-block">
+      <div class="physics-top">
+        <div>
+          <span class="block-tag" style="--tag-bg:var(--c-speak)">만져 보는 소리 도형 교실</span>
+          <h3 class="block-h3" style="margin-top:6px">누르면 음절이 튀어나오고 도형이 부딪혀요</h3>
+        </div>
+        <div class="ctl-row">
+          <button type="button" class="sbtn" id="physics-shake">모두 튕기기</button>
+          <button type="button" class="sbtn" id="physics-pause" aria-pressed="false">움직임 멈추기</button>
+        </div>
+      </div>
+      <div class="physics-stage">
+        <canvas id="physics-canvas" role="img" aria-label="색색의 한글 음절과 도형이 물리처럼 부딪히며 노는 교실 캔버스"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     7-1. 요금 교실 (#price)
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="bento-sec price-sec" id="price" aria-labelledby="h-price">
+  <div class="price-bento">
+    <div class="bento-block price-hero-block anim-item" style="--dir:-1">
+      <div style="flex:1.2;display:flex;flex-direction:column;gap:12px">
+        <span class="block-tag" style="--tag-bg:var(--c-card);--tag-fg:var(--ink)">요금 안내</span>
+        <h2 id="h-price" class="mega-h2">베타 동안은<br>모두 무료예요</h2>
+        <p class="big-lead">정식 출시 때 구독이 생겨요. 소통과 안전에 필요한 기능은 그때도 계속 무료예요.</p>
+      </div>
+      <div style="flex:0.8;max-width:340px;width:100%;background:var(--paper);border:2.5px solid var(--ink);border-radius:20px;padding:10px">
+        <svg viewBox="0 0 480 360" role="img" aria-labelledby="ll-ti-app-plan">
+          <title id="ll-ti-app-plan">도카가 연습권 카드를 꽂아 둔 요금제 그림</title>
+          <defs><clipPath id="ll-dk-app-plan"><path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z"/></clipPath></defs>
+          <g transform="rotate(-7 180 290)">
+            <path d="M84 112H276A24 24 0 0 1 300 136V182A14 14 0 0 0 300 210V256A24 24 0 0 1 276 280H84A24 24 0 0 1 60 256V210A14 14 0 0 0 60 182V136A24 24 0 0 1 84 112Z" class="ll-b"/>
+            <rect x="234" y="134" width="6" height="124" rx="3" class="ll-s" fill-opacity=".5"/>
+            <circle cx="100" cy="160" r="12" class="ll-s"/><rect x="124" y="156" width="92" height="8" rx="4" class="ll-s"/>
+            <circle cx="100" cy="196" r="12" class="ll-s"/><rect x="124" y="192" width="70" height="8" rx="4" class="ll-s"/>
+            <circle cx="100" cy="232" r="12" class="ll-s"/><rect x="124" y="228" width="100" height="8" rx="4" class="ll-s"/>
+          </g>
+          <rect x="60" y="270" width="240" height="34" rx="15" class="ll-n"/>
+          <g transform="translate(396 316) rotate(-3) scale(0.6667) translate(-120 -208)"><g clip-path="url(#ll-dk-app-plan)"><rect x="0" y="0" width="240" height="240" class="ll-ds"/><circle cx="104" cy="96" r="109" class="ll-db"/></g><circle cx="57" cy="119" r="12" class="ll-ck"/><circle cx="183" cy="119" r="12" class="ll-ck"/><path d="M82 110C87 95 105 95 110 110" class="ll-k ll-ke" style="stroke-width:7.5"/><path d="M130 110C135 95 153 95 158 110" class="ll-k ll-ke" style="stroke-width:7.5"/><path d="M88 142C98 174 142 174 152 142" class="ll-k ll-ko" style="stroke-width:7.5"/></g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="bento-block price-free-block anim-item" style="--dir:-1">
+      <h3 class="block-h3">정식 출시 뒤에도 계속 무료인 것</h3>
+      <ul class="check-list">
+        <li><span class="check-dot" aria-hidden="true">✓</span>청력 프로필과 소리 체크</li>
+        <li><span class="check-dot" aria-hidden="true">✓</span>대화 카드와 상황 카드 읽기</li>
+        <li><span class="check-dot" aria-hidden="true">✓</span>어려웠던 말 모음과 병원용 기록 내보내기</li>
+        <li><span class="check-dot" aria-hidden="true">✓</span>큰 글씨, 글자 보기 같은 접근성 설정</li>
+        <li><span class="check-dot" aria-hidden="true">✓</span>내 데이터 내보내기와 계정 삭제</li>
+      </ul>
+    </div>
+
+    <div class="bento-block price-promise-block anim-item" style="--dir:-1">
+      <h3 class="block-h3">요금과 기록에 대한 약속</h3>
+      <ul class="check-list">
+        <li><span class="check-dot" aria-hidden="true">✓</span>연습 도중이나 틀린 직후에는 결제 화면을 띄우지 않아요.</li>
+        <li><span class="check-dot" aria-hidden="true">✓</span>구독을 해지해도 지난 연습 기록은 그대로 남아요.</li>
+        <li><span class="check-dot" aria-hidden="true">✓</span>정해지지 않은 값과 이름은 정식 출시 때 알려 드려요.</li>
+      </ul>
+    </div>
+
+    <div class="bento-block price-table-block anim-item" style="--dir:1">
+      <h3 class="block-h3" id="h-tbl">무료 맛보기는 여기까지예요</h3>
+      <div class="table-scroll">
+        <table class="ptable" aria-labelledby="h-tbl">
+          <thead>
+            <tr><th scope="col">기능</th><th scope="col">무료로 쓰는 만큼</th><th scope="col">구독하면 더 열려요</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">듣기 연습</th><td>오늘의 연습 하루 1회(약 10분), 목소리 4명, 소음 2종</td><td>횟수 제한 없는 자유 연습, 모든 목소리와 소음</td></tr>
+            <tr><th scope="row">입모양 힌트</th><td>연습 안의 입모양 힌트 전부 제공</td><td>무료와 동일하게 전부 제공</td></tr>
+            <tr><th scope="row">말하기</th><td>높낮이 선 무제한, 정밀 채점 하루 5회</td><td>정밀 채점 확대, 소리별 기록</td></tr>
+            <tr><th scope="row">복습</th><td>하루 1회 복습</td><td>횟수 제한 없는 복습과 내 묶음</td></tr>
+            <tr><th scope="row">내 상황 맞춤 연습</th><td>병원·은행·관공서·식당 기본 카드</td><td>내 상황을 적으면 맞춤 문장 생성 (정식 출시 뒤 유료 · 입력한 문장은 저장하지 않아요)</td></tr>
+            <tr><th scope="row">기록</th><td>연습 시간, 익숙해진 소리, 월별 소리 지도</td><td>소리 짝·조건별 변화, 기록 인쇄본</td></tr>
+            <tr class="final-row"><th scope="row">값</th><td>베타 동안 0원</td><td>정식 출시 때 알려 드려요</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="ui-foot">표의 횟수와 구성은 지금 계획이며 정식 출시 전에 바뀔 수 있어요.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     7-2. 자주 묻는 질문 교실 (#faq)
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="bento-sec faq-sec" id="faq" aria-labelledby="h-faq">
+  <div class="faq-bento">
+    <div class="bento-block faq-head-block">
+      <div>
+        <span class="block-tag" style="--tag-bg:var(--c-card);--tag-fg:var(--ink)">먼저 알려 드리는 기준</span>
+        <h2 id="h-faq" class="mega-h2" style="margin-top:8px">자주 묻는 질문</h2>
+      </div>
+      <p class="big-lead">하지 않는 일과 개인정보·음성 처리 기준을 먼저 적어 둬요.</p>
+    </div>
+
+    <div class="faq-cards">
+      <article class="faq-card" style="--faq-bg:var(--c-listen-soft)">
+        <h3>청력검사나 의료기기인가요?</h3>
+        <p>아니에요. 립랩은 학습·연습 도구이며 진단·치료하지 않아요. 소리 체크는 시작점을 찾는 참고 분류일 뿐 청력검사가 아니에요. 정확한 청력은 병원에서 확인하세요.</p>
+      </article>
+      <article class="faq-card" style="--faq-bg:var(--c-card-soft)">
+        <h3>들리는 소리는 사람 목소리인가요?</h3>
+        <p>우리 서버에서 만든 기계 생성 음성이에요. 화면에 ‘기계 생성 음성’이라고 표시하고, 소리는 자동으로 재생되지 않아요.</p>
+      </article>
+      <article class="faq-card" style="--faq-bg:var(--c-speak-soft)">
+        <h3>내 목소리 녹음은 어디로 가나요?</h3>
+        <p>말하기 연습의 녹음과 참고 점수 계산은 내 기기 안에서 처리해요. 녹음하는 동안 진동은 울리지 않고, 순위표로 줄 세우지 않아요.</p>
+      </article>
+      <article class="faq-card" style="--faq-bg:var(--c-lip-soft)">
+        <h3>입력한 문장은 저장되나요?</h3>
+        <p>입력한 문장은 저장하지 않아요. 대화 카드에 직접 쓴 말이나 정식 출시 뒤 유료인 ‘내 상황 맞춤 연습’에 적은 문장은 처리만 하고 바로 비워요.</p>
+      </article>
+      <article class="faq-card" style="--faq-bg:var(--c-fit-mid)">
+        <h3>독화의 3D 얼굴은 실제 사람인가요?</h3>
+        <p>기계로 만든 입이에요. 3D를 열 수 없는 기기에서는 음절별 입모양 글 안내로 바로 바꿔 드려요.</p>
+      </article>
+      <article class="faq-card" style="--faq-bg:var(--paper)">
+        <h3>휴대폰·PC, 수어 사용도 괜찮나요?</h3>
+        <p>네. 웹 브라우저에서 모두 열려요. 소리가 거의 들리지 않거나 수어를 주로 쓰시면 듣기·말하기를 접어 두고 독화와 대화 카드를 앞에 둬요.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     8. 마지막 시작하기 — L1 물결·기포 차오르는 끝인사 (#start)
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="final-sec" id="start" aria-labelledby="h-final">
+  <div class="final-card">
+    <canvas id="l1-final-canvas" aria-hidden="true"></canvas>
+    <div class="final-content">
+      <span class="block-tag" style="--tag-bg:var(--c-speak);--tag-fg:var(--ink)">베타 무료 · 지금 바로</span>
+      <h2 id="h-final" class="mega-h2">오늘 5분,<br>소리를 눈으로 만나요</h2>
+      <p class="big-lead">시작하면 먼저 내 귀 이야기를 물어봐요. 모르는 것은 ‘잘 모르겠어요’로 넘겨도 돼요.</p>
+      <a class="btn btn--primary btn--xl" href="../web/index.html#/onboarding/welcome">
+        <span>립랩 시작하기</span>
+        <svg viewBox="0 0 256 256" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </a>
+    </div>
+    <div class="final-doka" aria-hidden="true">
+      <svg viewBox="0 0 240 240"><use href="#d-happy"/></svg>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- 밝은 알록달록 벤토 바닥글 (다크 모드 금지) -->
+<footer class="foot" aria-labelledby="h-foot">
+  <div class="foot-bento">
+    <div class="bento-block foot-brand-block">
+      <p class="foot-wordmark" aria-hidden="true">립랩</p>
+      <p class="big-lead">소리가 보이는 연습실 · 색의 교실</p>
+    </div>
+
+    <div class="bento-block foot-notice-block">
+      <h3 class="block-h3" id="h-foot">알려 드려요</h3>
+      <ul class="foot-list">
+        <li>립랩은 학습·연습 도구예요. 의료기기가 아니며 진단·치료하지 않아요.</li>
+        <li>소리 체크는 시작점을 찾는 참고 분류이며 청력검사가 아니에요.</li>
+        <li>듣기 음성은 기계 생성 음성, 말하기 점수는 기기 안 참고 점수예요.</li>
+        <li>독화의 3D 얼굴은 기계로 만든 입이고 언어재활사 검수 전 미리보기예요.</li>
+        <li>‘내 상황 맞춤 연습’은 정식 출시 뒤 유료이며, 입력한 문장은 저장하지 않아요.</li>
+      </ul>
+    </div>
+
+    <div class="bento-block foot-src-block">
+      <h3 class="block-h3">출처</h3>
+      <ul class="foot-list">
+        <li>병원에 가고 싶어도 못 간 경험 17.3%(전체 장애인 기준)<a href="https://biz.newdaily.co.kr/site/data/html/2024/04/30/2024043000086.html" rel="noopener">2023 장애인 실태조사 보도(뉴데일리)</a></li>
+        <li>구직 과정 차별 경험 68.1%(국가인권위 고용차별 실태조사)<a href="https://newstomato.com/ReadNews.aspx?no=1119050" rel="noopener">보도 인용(뉴스토마토)</a></li>
+        <li>회의에서 반복을 부탁하는 피로<a href="https://connect.mayoclinic.org/comment/637202" rel="noopener">메이요 클리닉 환자 포럼 글</a></li>
+        <li>접수, 진료, 수납, 처방 모두 소통이 필요한 병원<a href="https://www.fnnews.com/news/202309201402426190" rel="noopener">파이낸셜뉴스 보도</a></li>
+        <li>전화와 화상 회의의 어려움, 들은 부분 되묻기<a href="https://ears.ucsf.edu/en/living-well/virtual-meetings-hearing-loss" rel="noopener">캘리포니아대 샌프란시스코 캠퍼스 청각 지원 안내</a></li>
+      </ul>
+      <p class="ui-foot">장면 속 대사는 어려움을 보여 주려고 쓴 예시이며 실제 사용자 이야기가 아니에요.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- 숨은 재미: 화면 가장자리에서 가끔 빼꼼 나오는 2D 도카 -->
+<button type="button" class="peek-doka" id="peek-doka" data-side="right" aria-label="숨어 있는 도카 눌러 보기">
+  <svg viewBox="0 0 240 240" aria-hidden="true"><use href="#d-cheer"/></svg>
+  <span id="peek-msg">빼꼼! 소와 조 눌러 봤어요?</span>
+</button>
+
+<script src="app.js"></script>
+</body>
+</html>

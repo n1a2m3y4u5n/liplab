@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>립랩 3바퀴 핵심 흐름 5개</title>
+<style>
+  @font-face {
+    font-family: "Pretendard Variable";
+    src: url("file:///D:/work/design-library/assets/fonts/pretendard/PretendardVariable.woff2") format("woff2-variations");
+    font-weight: 400 700;
+    font-display: swap;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Pretendard Variable", "Malgun Gothic", sans-serif;
+    background: #F4F5F6;
+    color: #1C1F24;
+    padding: 40px;
+    width: 1440px;
+    word-break: keep-all;
+    -webkit-font-smoothing: antialiased;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #1C1F24;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+  .header .meta {
+    font-size: 16px;
+    font-weight: 500;
+    color: #4B525C;
+  }
+  .flows {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .flow-card {
+    background: #FFFFFF;
+    border: 1.5px solid #D1D6DC;
+    border-radius: 14px;
+    padding: 20px 24px;
+  }
+  .flow-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 16px;
+  }
+  .flow-title-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .flow-num {
+    display: inline-block;
+    background: #1C1F24;
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .flow-title {
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .flow-taps {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1C1F24;
+    background: #ECEDEF;
+    padding: 5px 14px;
+    border-radius: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .steps {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .step {
+    flex: 1;
+    background: #F7F8F9;
+    border: 1.5px solid #C8CDD4;
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .step.key {
+    background: #FFFFFF;
+    border: 2px solid #1C1F24;
+  }
+  .step.end {
+    background: #1C1F24;
+    color: #FFFFFF;
+    border: 2px solid #1C1F24;
+  }
+  .step-code {
+    font-size: 15px;
+    font-weight: 700;
+    color: #525965;
+  }
+  .step.end .step-code {
+    color: #D2D6DC;
+  }
+  .step-name {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .step-action {
+    font-size: 15px;
+    color: #444B55;
+    line-height: 1.35;
+  }
+  .step.end .step-action {
+    color: #E5E7EB;
+  }
+  .arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    flex-shrink: 0;
+  }
+  .flow-note {
+    margin-top: 12px;
+    font-size: 15px;
+    color: #4B525C;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>립랩(LipLab) 핵심 사용자 흐름 5개 (추천 A안 기준)</h1>
+    </div>
+    <div class="meta">화면 이동 경로 · 누르는 횟수 · 예외 분기</div>
+  </div>
+
+  <div class="flows">
+    <!-- 흐름 1 -->
+    <div class="flow-card">
+      <div class="flow-top">
+        <div class="flow-title-wrap">
+          <span class="flow-num">흐름 1</span>
+          <span class="flow-title">처음 켜서 정도 분류 → 첫 연습</span>
+        </div>
+        <span class="flow-taps">빠른 자기 입력 6탭 (가입은 첫 연습 뒤)</span>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-code">O1 환영</div>
+          <div class="step-name">비의료 고지 확인</div>
+          <div class="step-action">시작하기 (1탭)</div>
+        </div>
+        <div class="arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="#1C1F24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="step key">
+          <div class="step-code">O2 정도 분류</div>
+          <div class="step-name">기기·평소 듣기·목표·시간</div>
+          <div class="step-action">한 화면 한 질문 (4탭)</div>
+        </div>
+        <div class="arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="#1C1F24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="step">
+          <div class="step-code">O4 소리 체크 (선택)</div>
+          <div class="step-name">비진단 시작점 확인</div>
+          <div class="step-action">건너뛰기 상시 가능</div>
+        </div>
+        <div class="arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="#1C1F24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="step key">
+          <div class="step-code">O5 내 시작점</div>
+          <div class="step-name">접근 밴드 0~4 확정</div>
+          <div class="step-action">첫 5분 연습 시작 (1탭)</div>
+        </div>
+        <div class="arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="#1C1F24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="step end">
+          <div class="step-code">P1 → P8 완료</div>
+          <div class="step-name">첫 연습 완료</div>
+          <div class="step-action">기록 저장 계정 선택</div>
+        </div>
+      </div>
+      <div class="flow-note">
+        <span>예외 분기: 수어·글 중심(밴드 0)은 소리 체크 생략 후 카드·독화로 바로 안내</span>
+        <span>오디오그램 입력(O3)은 건강정보 별도 동의 시 선택</span>
+      </div>
+    </div>
+
+    <!-- 흐름 2 -->
+    <div class="flow-card">
+      <div class="flow-top">
+        <div class="flow-title-wrap">
+          <span class="flow-num">흐름 2</span>
+          <span class="flow-title">매일 연습 고리 (열기 → 추천 → 연습 → 끝 → 복습 예약)</span>
+        </div>
+        <span class="flow-taps">진입 1탭 · 문항당 2탭 · 완료 2탭</span>
+      </div>
+      <div class="steps">
+        <div class="step key">
+          <div class="step-code">T1 오늘</div>
+          <div class="step-name">오늘의 맞춤 추천 1개</div>
+          <div class="step-action">ㅅ·ㅈ 5분 시작 (1탭)</div>
+        </div>
+        <div class="arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="#1C1F24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="step">
+          <div class="step-code">P1 듣기 문제</div>
+          <div class="step-name">소리 재생 → 보기 선택</div>
+          <div class="step-action">문항당 2탭 (무음 경고)</div>
+        </div>
+        <div class="arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="#1C1F24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="step">
+          <div class="step-code">오답 시 힌트 사다리</div>
+          <div class="step-name">비교 듣기 → 3D 힌트</div>
+          <div class="step-action">2~4문항 뒤 소리만 재시험</div>
+        </div>
+        <div class="arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="#1C1F24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="step end">
+          <div class="step-code">P8 완료</div>
+          <div class="step-name">힘듦 평정 · 내일 복습 예약</div>
+          <div class="step-action">힘듦 1탭 + 오늘로 1탭</div>
+        </div>
+      </div>
+      <div class="flow-note">
+        <span>피로 신호 감지 시 즉시 휴식 제안(지금까지 기록 저장) · 연속 일수 처벌 없음</span>
+        <span>틀린 소리 쌍은 다음 날 FSRS 간격 반복 자동 예약</span>
+      </div>
+    </div>
+
+    <!-- 흐름 3 -->
+    <div class="flow-card">
+      <div class="flow-top">
+        <div class="flow-title-wrap">
+          <span class="flow-num">흐름 3</span>
+          <span class="flow-title">현장에서 대화 카드 꺼내기 (3초 안)</span>
+        </div>
+        <span class="flow-taps">어느 화면에서든 2탭 (2~3초) · 영구 무료</span>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-code">어느 화면</div>
+          <div class="step-name">하단 고정 탭 바</div>
+          <div class="step-action">카드 탭 누르기 (1탭)</div>
+        </div>
+        <div class="arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="#1C1F24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="step key">
+          <div class="step-code">T3 카드</div>
+          <div class="step-name">자주 쓰는 6장 큰 타일</div>
+          <div class="step-action">문장 타일 누르기 (1탭)</div>
+        </div>
+        <div class="arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="#1C1F24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="step end">
+          <div class="step-code">C1 큰 글씨 보여 주기</div>
+          <div class="step-name">화면 가득 최대 글씨</div>
+          <div class="step-action">선택: 180° 상대 쪽 뒤집기</div>
+        </div>
+      </div>
+      <div class="flow-note">
+        <span>직접 입력 문장도 입력 → 크게 보여 주기 2탭 · 오프라인 및 결제 장애 시에도 100% 동작</span>
+        <span>추가 현장 도구: 마주 보고 글로(C3) · 함께 카드 공유(C4)</span>
+      </div>
+    </div>
+
+    <!-- 흐름 4 -->
+    <div class="flow-card">
+      <div class="flow-top">
+        <div class="flow-title-wrap">
+          <span class="flow-num">흐름 4</span>
+          <span class="flow-title">다른 유형 골라 연습</span>
+        </div>
+        <span class="flow-taps">연습 탭 경유 3탭 (오늘 바로가기 2탭)</span>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-code">T1 오늘</div>
+          <div class="step-name">하단 탭 이동</div>
+          <div class="step-action">연습 탭 누르기 (1탭)</div>
+        </div>
+        <div class="arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="#1C1F24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="step key">
+          <div class="step-code">T2 연습 허브</div>
+          <div class="step-name">4유형 중 직접 선택</div>
+          <div class="step-action">독화 / 말하기 / 상황 대화 (1탭)</div>
+        </div>
+        <div class="arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="#1C1F24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="step">
+          <div class="step-code">단계 목록</div>
+          <div class="step-name">잠금 없이 수업 고르기</div>
+          <div class="step-action">원하는 단계 시작 (1탭)</div>
+        </div>
+        <div class="arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="#1C1F24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="step end">
+          <div class="step-code">P3 / P5 / P6</div>
+          <div class="step-name">선택한 유형 바로 실행</div>
+          <div class="step-action">실시간 3D 독화 · 말하기 · 상황</div>
+        </div>
+      </div>
+      <div class="flow-note">
+        <span>추천은 출발점일 뿐 강제 잠금 없음 · 모든 단계 자유 탐색 가능</span>
+        <span>베타 기간 전 기능 무료 · 출시 후 무료 한도 초과 시에만 차분한 안내</span>
+      </div>
+    </div>
+
+    <!-- 흐름 5 -->
+    <div class="flow-card">
+      <div class="flow-top">
+        <div class="flow-title-wrap">
+          <span class="flow-num">흐름 5</span>
+          <span class="flow-title">기록 보고 복습</span>
+        </div>
+        <span class="flow-taps">2탭 (소리 지도 상세 경유 3탭)</span>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-code">T1 오늘</div>
+          <div class="step-name">하단 탭 이동</div>
+          <div class="step-action">기록 탭 누르기 (1탭)</div>
+        </div>
+        <div class="arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="#1C1F24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="step key">
+          <div class="step-code">T4 기록</div>
+          <div class="step-name">20자모 소리 지도 · 헷갈린 짝 확인</div>
+          <div class="step-action">헷갈린 ㅅ·ㅈ 복습 (1탭)</div>
+        </div>
+        <div class="arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="#1C1F24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="step end">
+          <div class="step-code">P7 복습 세션</div>
+          <div class="step-name">취약 소리 쌍 집중 재시험</div>
+          <div class="step-action">익숙해지면 소리 지도 즉시 갱신</div>
+        </div>
+      </div>
+      <div class="flow-note">
+        <span>같은 화면에서 내 귀 노트(R3)와 병원 제출 보고서 인쇄/PDF(R4)도 1탭 진입</span>
+        <span>기록 0건 시 빈 지도 안내 + 첫 연습 시작하기 버튼 제공</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

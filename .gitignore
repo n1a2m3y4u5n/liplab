@@ -1,6 +1,18 @@
 # 원자료·비공개 자료(자문 녹음·전사, 로컬 도구)
 _inputs/
-_tools/
+_tools/*
+# 디자인 시안 원본은 기록한다(2026-12-10 사장님 "깃허브에 커밋 기록이 없는데"). 스크린샷·글꼴·내려받은 사진은 뺀다.
+!_tools/design-lab/
+_tools/design-lab/**/*.png
+_tools/design-lab/**/*.jpg
+_tools/design-lab/**/*.jpeg
+_tools/design-lab/**/*.webp
+_tools/design-lab/**/*.woff2
+_tools/design-lab/**/*.woff
+_tools/design-lab/**/*.ttf
+_tools/design-lab/**/*.otf
+!_tools/design-lab/round5/brand/**
+_tools/design-lab/round5/landing4/img/
 
 # 하네스 실행 상태
 .harness/state.json
@@ -43,3 +55,4 @@ test-results/
 Thumbs.db
 
 .harness/activity.log
+_tools/design-lab/round5/brand/_tool/

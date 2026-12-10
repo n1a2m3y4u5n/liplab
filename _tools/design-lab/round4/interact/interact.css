@@ -1,0 +1,328 @@
+/* ==========================================================================
+   립랩 공용 상호작용 층 — interact.css  (작업 CD · 브랜드 모티프 「물과 기포」)
+   - 색·모양은 각 시안(BC1/BC2/BC3)의 CSS 변수를 받아 쓴다. 아래 --ix-* 는 그 변수를 잇는 다리다.
+   - 움직임은 transform / opacity (+ 개별 속성 scale·translate) 만 쓴다. 레이아웃은 흔들지 않는다.
+   - prefers-reduced-motion: 파문·기포·흔들림·출렁임은 모두 끄고 색 변화만 남긴다.
+   ========================================================================== */
+
+/* ---------- 1. 시안별 색 다리 (원본 변수 → --ix-*) ---------- */
+html {
+  --ix-accent: #2563eb;
+  --ix-accent-text: #1d4ed8;
+  --ix-tab-ind: var(--ix-accent);
+  --ix-ripple: rgba(37, 99, 235, 0.16);
+  --ix-ripple-ring: rgba(37, 99, 235, 0.38);
+  --ix-canvas: #f4f4f5;
+  --ix-hairline: #e4e4e7;
+}
+html[data-ix="bc1"] {
+  --ix-accent: var(--brand-primary);
+  --ix-accent-text: var(--fg-brand-deep);
+  --ix-ripple: rgba(21, 93, 252, 0.16);
+  --ix-ripple-ring: rgba(21, 93, 252, 0.40);
+  --ix-canvas: var(--bg-canvas);
+  --ix-hairline: var(--wave-divider);
+}
+html[data-ix="bc2"] {
+  --ix-accent: var(--pitch-high);
+  --ix-accent-text: var(--pitch-high-text);
+  --ix-tab-ind: var(--ink-primary);
+  --ix-ripple: rgba(24, 24, 27, 0.10);
+  --ix-ripple-ring: rgba(24, 24, 27, 0.30);
+  --ix-canvas: var(--bg-canvas);
+  --ix-hairline: var(--border-subtle);
+}
+html[data-ix="bc3"] {
+  --ix-accent: var(--brand);
+  --ix-accent-text: var(--brand-deep);
+  --ix-ripple: rgba(202, 53, 0, 0.14);
+  --ix-ripple-ring: rgba(202, 53, 0, 0.36);
+  --ix-canvas: var(--bg-canvas);
+  --ix-hairline: var(--border-lip);
+}
+
+/* ---------- 2. 원본 움직임 정리 (겹쳐서 이중으로 움직이지 않도록) ----------
+   등장·칸 채움·진행 막대·정답 팝/흔들림은 interact.js 가 맡는다. */
+html[data-ix] .stagger-item,
+html[data-ix] [data-stagger],
+html[data-ix] .day-mark.done,
+html[data-ix] .day-mark.today,
+html[data-ix] .pop-mark,
+html[data-ix] .progress-fill.anim-enter,
+html[data-ix] .anim-correct-pop,
+html[data-ix] .anim-wrong-shake,
+html[data-ix] .opt-tile,
+html[data-ix] .opt-tile.is-correct,
+html[data-ix] .opt-tile.is-wrong {
+  animation: none !important;
+}
+/* 원본의 :active 눌림(scale .96)은 interact.js 의 스프링 눌림으로 대체 (도카 제외) */
+html[data-ix] :is(button, a, .pressable, .opt-tile, .type-tile, .review-card, .tab-item, .icon-btn,
+    .icon-label-btn, .btn-primary, .btn-secondary, .play-circle, .speed-opt, .inline-replay-btn,
+    .replay-motion-btn):not(.ix-doka):is(:active, .is-pressing) {
+  transform: none !important;
+}
+.ix-probe { transition: none !important; }
+html[data-ix] :is(button, a[href], [role="button"], .wave-pair, .opt-tile, .type-tile, .review-card, .tab-item) {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+/* 첫 화면 깜빡임 방지: 스크립트가 준비될 때까지 등장 요소를 숨긴다 */
+html.ix-boot .stagger-item,
+html.ix-boot [data-stagger] { opacity: 0; }
+.ix-pre { opacity: 0; }
+
+.ix-rel { position: relative; }
+
+/* ---------- 3. 누르기: 물결 파문 · 길게 누름 ---------- */
+.ix-fx {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+.ix-fx::before {                      /* 길게 누르면 떠오르며 옅은 물빛이 번진다 */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ix-ripple);
+  opacity: 0;
+  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ix-lifted > .ix-fx::before { opacity: 0.6; }
+.ix-ripple,
+.ix-ring {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.ix-ripple { background: var(--ix-ripple); }
+.ix-ring { border: 2px solid var(--ix-ripple-ring); }
+.ix-fx.ix-dark .ix-ripple { background: rgba(255, 255, 255, 0.24); }
+.ix-fx.ix-dark .ix-ring { border-color: rgba(255, 255, 255, 0.50); }
+
+/* ---------- 4. 등장 (스크롤로 들어올 때 차례로 떠오름) ---------- */
+/* 숨김/등장은 .ix-pre + WAAPI(opacity, translate). 위 2번 규칙 참고 */
+
+/* ---------- 5. 진행 막대: 물이 차오르고 표면이 출렁인다 ---------- */
+.session-top .progress-track { overflow: hidden; }
+.ix-water {
+  position: relative;
+  transition: none !important;
+  will-change: translate;
+}
+.ix-water::before {                   /* 미끄러져 들어올 때 왼쪽에 틈이 보이지 않도록 꼬리를 붙인다 */
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 0;
+  bottom: 0;
+  width: 64px;
+  background: inherit;
+}
+.ix-water::after {                    /* 앞쪽 수면: 기울었다가 돌아오는 출렁임 */
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  background: inherit;
+  border-radius: inherit;
+  transform-origin: 100% 50%;
+}
+
+/* ---------- 6. 이번 주 칸: 물이 차오르고 체크가 그려진다 ---------- */
+.ix-mark { position: relative; overflow: hidden; }
+.ix-mark > svg:not(.ix-check) { display: none; }
+.ix-mwater {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform: translateY(100%);
+}
+.ix-check { position: relative; width: 14px; height: 14px; display: block; flex-shrink: 0; }
+.ix-check path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+
+/* ---------- 7. 정답/오답: 칸이 차오르고 기포가 오른다 ---------- */
+.ix-filling { isolation: isolate; }
+.ix-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+.ix-twater { position: absolute; inset: 0; transform: translateY(100%); will-change: transform; }
+.ix-crest {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  width: 200%;
+  height: 9px;
+  overflow: visible;
+  will-change: transform;
+}
+.ix-bubbles {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+.ix-bubble {
+  position: absolute;
+  bottom: 6px;
+  border-radius: 50%;
+  border: 1.5px solid #fff;
+  background: rgba(255, 255, 255, 0.22);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* ---------- 8. 파형 끌기 · 글자 소리 파문 ---------- */
+.wave-svg,
+.listen-wave { touch-action: pan-y; cursor: grab; }
+.ix-live .wave-svg,
+.ix-live .listen-wave { cursor: grabbing; }
+.ix-cur { opacity: 0; transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1); }
+.ix-live .ix-cur { opacity: 1; }
+html[data-ix] .ix-hot { color: var(--ix-hot, var(--ix-accent-text)) !important; }
+.ix-sound {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+.ix-sring {
+  position: absolute;
+  left: -17px;
+  top: -17px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--ix-accent);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* ---------- 9. 스크롤: 큰 제목 → 작은 머리글 (오늘 화면) ---------- */
+html.ix-collapse .topbar { position: sticky; top: 0; z-index: 30; }
+html.ix-collapse .topbar::before {
+  content: "";
+  position: absolute;
+  inset: -16px -20px 0 -20px;
+  background: var(--ix-canvas);
+  opacity: var(--ix-p, 0);
+  z-index: -1;
+  pointer-events: none;
+}
+html.ix-collapse .topbar::after {
+  content: "";
+  position: absolute;
+  left: -20px;
+  right: -20px;
+  bottom: 0;
+  height: 1px;
+  background: var(--ix-hairline);
+  opacity: var(--ix-p, 0);
+  pointer-events: none;
+}
+html.ix-collapse .page-title {
+  transform-origin: left center;
+  transform: scale(calc(1 - 0.22 * var(--ix-p, 0)));
+}
+.ix-scroll-room { flex: none; height: 132px; }
+
+/* ---------- 10. 아래 탭: 선택 표시가 미끄러진다 ---------- */
+html[data-ix] .tabbar { z-index: 45; }
+.ix-tab-ind {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 32px;
+  height: 4px;
+  border-radius: 0 0 4px 4px;
+  background: var(--ix-tab-ind);
+  pointer-events: none;
+  will-change: transform;
+}
+.tabbar .tab-item .ico { transform-origin: 50% 70%; }
+
+/* ---------- 11. 주 단추 → 원 + 물 차오르는 진행 표시 ---------- */
+.ix-morph {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ix-m-l, .ix-m-r, .ix-m-mid { position: absolute; top: 0; height: 100%; background: var(--ix-m-bg); }
+.ix-m-mid { transform-origin: center; }
+.ix-m-l { left: 0; border-radius: 50%; }
+.ix-m-r { right: 0; border-radius: 50%; }
+.ix-m-label { position: relative; white-space: nowrap; }
+.ix-m-disc { position: absolute; top: 0; border-radius: 50%; overflow: hidden; background: var(--ix-m-bg); opacity: 0; }
+.ix-m-water { position: absolute; inset: 0; transform: translateY(100%); background: rgba(255, 255, 255, 0.36); color: rgba(255, 255, 255, 0.36); }
+.ix-m-water .ix-crest { height: 7px; }
+.ix-m-bub {
+  position: absolute;
+  bottom: 6px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.2);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.ix-m-ring { position: absolute; inset: 0; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, 0.55); }
+
+/* ---------- 12. 도카 (오늘 화면 인사 옆 32px) ---------- */
+.ix-greet { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ix-doka {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-origin: 50% 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+.ix-doka::before { content: ""; position: absolute; inset: -8px; }   /* 터치 영역 48px */
+.ix-doka img { display: block; width: 32px; height: 32px; pointer-events: none; }
+.ix-doka-ring {
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  width: 30px;
+  height: 8px;
+  margin-left: -15px;
+  border: 2px solid var(--ix-ripple-ring);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.ix-doka:focus-visible { outline: 3px solid var(--ix-accent); outline-offset: 3px; border-radius: 50%; }
+
+/* ---------- 13. 움직임 줄이기: 파문·기포·흔들림·출렁임 끄고 색 변화만 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ix-fx, .ix-clip, .ix-bubbles, .ix-sound, .ix-morph, .ix-doka-ring { display: none !important; }
+  .ix-water::after { display: none; }
+  html.ix-collapse .page-title { transform: none !important; }
+  .ix-pre { opacity: 1 !important; }
+  html.ix-boot .stagger-item,
+  html.ix-boot [data-stagger] { opacity: 1 !important; }
+}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" fill="none" role="img" aria-label="도카 M3 파형 블록 작도 격자">
+  <rect width="240" height="240" fill="#FAF9F6"/>
+  <g stroke="#E3E6EC" stroke-width="0.75">
+    <path d="M20 0V240M40 0V240M60 0V240M80 0V240M100 0V240M120 0V240M140 0V240M160 0V240M180 0V240M200 0V240M220 0V240"/>
+    <path d="M0 20H240M0 40H240M0 60H240M0 80H240M0 100H240M0 120H240M0 140H240M0 160H240M0 180H240M0 200H240M0 220H240"/>
+  </g>
+  <g stroke="#CBD2DF" stroke-width="1" stroke-dasharray="3 3">
+    <line x1="120" y1="14" x2="120" y2="226"/>
+    <line x1="16" y1="120" x2="224" y2="120"/>
+    <line x1="58" y1="108" x2="182" y2="108"/>
+  </g>
+  <rect x="30" y="54" width="180" height="132" stroke="#2563EB" stroke-width="1.1" stroke-dasharray="4 3"/>
+  <circle cx="120" cy="102" r="48" stroke="#2563EB" stroke-width="0.9" stroke-dasharray="3 3"/>
+  <circle cx="120" cy="138" r="48" stroke="#2563EB" stroke-width="0.9" stroke-dasharray="3 3"/>
+  <rect x="30" y="84" width="28" height="72" rx="14" fill="#D47E0B" fill-opacity="0.22" stroke="#D47E0B" stroke-width="1.5"/>
+  <rect x="72" y="54" width="96" height="132" rx="48" fill="#1B2434" fill-opacity="0.14" stroke="#1B2434" stroke-width="1.6"/>
+  <rect x="182" y="84" width="28" height="72" rx="14" fill="#D47E0B" fill-opacity="0.22" stroke="#D47E0B" stroke-width="1.5"/>
+  <circle cx="100" cy="108" r="9.5" fill="#1B2434" fill-opacity="0.22" stroke="#1B2434" stroke-width="1.3"/>
+  <circle cx="140" cy="108" r="9.5" fill="#1B2434" fill-opacity="0.22" stroke="#1B2434" stroke-width="1.3"/>
+  <g fill="#334155" font-family="Pretendard Variable, Malgun Gothic, sans-serif" font-size="11" font-weight="700">
+    <text x="30" y="212">2.8u · 1.4u · 9.6u · 1.4u · 2.8u</text>
+    <text x="30" y="228">눈 Ø1.9u · 간격 4u</text>
+  </g>
+</svg>

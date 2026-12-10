@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 364 176" width="364" height="176" fill="none" role="img" aria-label="립랩 글자 로고 — E안 말랑 스티커">
+  <title>립랩</title>
+  <!-- Direction E: 말랑 스티커 (Chunky plump pill-ended bouncy Hangul with subtle playful sticker tilt) -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- 립 (subtle -2.2° bouncy tilt) -->
+    <g transform="rotate(-2.2 92 90)">
+      <path d="M 38 26 H 106 V 54 H 38 V 82 H 108" stroke="#1A1530" stroke-width="18"/>
+      <path d="M 142 24 V 84" stroke="#FF7A00" stroke-width="20"/>
+      <path d="M 40 107 V 154 H 142 V 107" stroke="#1A1530" stroke-width="17"/>
+      <path d="M 40 127 H 142" stroke="#1A1530" stroke-width="16"/>
+      <!-- Tiny rising voice bubble accent -->
+      <circle cx="163" cy="14" r="6.5" fill="#FF7A00"/>
+    </g>
+    <!-- 랩 (subtle +2.2° counter tilt) -->
+    <g transform="rotate(2.2 266 90)">
+      <path d="M 200 26 H 254 V 54 H 200 V 82 H 256" stroke="#1A1530" stroke-width="18"/>
+      <path d="M 290 24 V 84 M 326 24 V 84 M 290 54 H 326" stroke="#FF7A00" stroke-width="18"/>
+      <path d="M 200 107 V 154 H 324 V 107" stroke="#1A1530" stroke-width="17"/>
+      <path d="M 200 127 H 324" stroke="#1A1530" stroke-width="16"/>
+    </g>
+  </g>
+</svg>

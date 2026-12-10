@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=390, initial-scale=1.0" />
+<title>3. 연습 허브</title>
+<link rel="stylesheet" href="common.css" />
+<style>
+  .seg-bar {
+    background: var(--bg-surface);
+    border-radius: var(--r-control);
+    padding: 4px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  .seg-btn {
+    min-height: 44px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .seg-btn.active {
+    background: var(--ink-primary);
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+  .rec-prog {
+    margin: 10px 0 14px;
+    display: flex;
+    align-items: center;
+  }
+  /* 카드 내부 가로 구분선 최소화: 패딩·간격 위계로 행 분리 */
+  .stage-card {
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .stage-link {
+    min-height: 46px;
+    padding: 0 6px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink-primary);
+  }
+  .stage-link.current {
+    background: var(--bg-subtle);
+  }
+  .tool-card {
+    padding: 8px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .tool-link {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--ink-primary);
+  }
+</style>
+</head>
+<body class="mobile">
+  <main class="screen">
+    <header class="topbar">
+      <h1 class="page-title lg">연습</h1>
+      <a class="icon-label-btn" href="#" aria-label="설정 열기">
+        <svg class="ico-sm" viewBox="0 0 256 256" fill="currentColor"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z"/></svg>
+        설정
+      </a>
+    </header>
+
+    <!-- 덩어리 1: 4유형 직접 고르기 -->
+    <div class="seg-bar" role="tablist" aria-label="연습 유형 선택">
+      <button class="seg-btn active" role="tab" aria-selected="true" type="button">듣기</button>
+      <button class="seg-btn" role="tab" aria-selected="false" type="button">독화</button>
+      <button class="seg-btn" role="tab" aria-selected="false" type="button">말하기</button>
+      <button class="seg-btn" role="tab" aria-selected="false" type="button">상황 대화</button>
+    </div>
+
+    <!-- 덩어리 2: 수준 맞춤 추천 -->
+    <section class="card" aria-label="수준 맞춤 추천" style="padding: 16px 20px;">
+      <div class="card-head">
+        <h2 class="card-title">내 수준 추천 · 3단계 자음</h2>
+        <span class="card-meta num">4 / 6 완료</span>
+      </div>
+      <div class="rec-prog">
+        <div class="progress-track">
+          <div class="progress-fill" style="width: 67%;"></div>
+        </div>
+      </div>
+      <button class="btn-primary" type="button">ㅅ·ㅈ 첫소리 이어하기</button>
+    </section>
+
+    <!-- 덩어리 3: 전체 단계 (가로 구분선 없이 여백으로 정돈 + 이동 화살표) -->
+    <section class="card stage-card" aria-label="듣기 전체 단계">
+      <a class="stage-link" href="#">
+        <span class="line-name">1단계 소리 알아차리기</span>
+        <span class="line-val"><svg class="ico-sm" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg> 완료</span>
+      </a>
+      <a class="stage-link" href="#">
+        <span class="line-name">2단계 모음 구별</span>
+        <span class="line-val"><svg class="ico-sm" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg> 완료</span>
+      </a>
+      <a class="stage-link current" href="#">
+        <span class="line-name">3단계 자음 구별</span>
+        <span class="line-action">추천 · 진행 중 <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></span>
+      </a>
+      <a class="stage-link" href="#">
+        <span class="line-name">4단계 낱말과 숫자</span>
+        <span class="line-action">열기 <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></span>
+      </a>
+      <a class="stage-link" href="#">
+        <span class="line-name">5단계 구와 문장</span>
+        <span class="line-action">열기 <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></span>
+      </a>
+      <a class="stage-link" href="#">
+        <span class="line-name">6단계 실생활 소음</span>
+        <span class="line-action">열기 <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></span>
+      </a>
+    </section>
+
+    <!-- 덩어리 4: 빠른 도구 (명확한 버튼 어포던스) -->
+    <section class="card tool-card" aria-label="보조 도구">
+      <a class="tool-link" href="#">
+        <span class="line-name">헷갈린 짝 다시 보기</span>
+        <span class="row-chip-btn num">3짝 <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></span>
+      </a>
+      <a class="tool-link" href="#">
+        <span class="line-name">아무 말 입모양 보기</span>
+        <span class="row-chip-btn">열기 <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></span>
+      </a>
+    </section>
+  </main>
+
+  <nav class="tabbar cols-4" aria-label="주요 메뉴">
+    <a class="tab-item" href="#">
+      <svg class="ico" viewBox="0 0 256 256" fill="currentColor"><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/></svg>
+      오늘
+    </a>
+    <a class="tab-item active" href="#" aria-current="page">
+      <svg class="ico" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm20,128a4.21,4.21,0,0,0,1.33-.22,8,8,0,0,1,5.34,15.08A20,20,0,0,1,128,148c0-8.85,4.77-15.23,9-20.87,3.77-5,7-9.38,7-15.13a16,16,0,0,0-32,0,8,8,0,0,1-16,0,32,32,0,0,1,64,0c0,11.07-5.66,18.63-10.2,24.71-3.6,4.81-5.8,7.93-5.8,11.29A4,4,0,0,0,148,152Zm36-32a8,8,0,0,1-8-8,48,48,0,0,0-96,0c0,11.9,6.71,20.5,13.82,29.6,7,8.92,14.18,18.15,14.18,30.4a20,20,0,0,0,34,14.29,8,8,0,1,1,11.19,11.42A36,36,0,0,1,92,172c0-6.74-5-13.14-10.79-20.55C73.54,141.63,64,129.41,64,112a64,64,0,0,1,128,0A8,8,0,0,1,184,120Z"/></svg>
+      연습
+    </a>
+    <a class="tab-item" href="#">
+      <svg class="ico" viewBox="0 0 256 256" fill="currentColor"><path d="M184,72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V88A16,16,0,0,0,184,72Zm0,128H40V88H184V200ZM232,56V176a8,8,0,0,1-16,0V56H64a8,8,0,0,1,0-16H216A16,16,0,0,1,232,56Z"/></svg>
+      카드
+    </a>
+    <a class="tab-item" href="#">
+      <svg class="ico" viewBox="0 0 256 256" fill="currentColor"><path d="M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z"/></svg>
+      기록
+    </a>
+  </nav>
+</body>
+</html>

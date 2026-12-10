@@ -1,0 +1,339 @@
+/* =====================================================================
+   립랩 5바퀴 웹 시안 · 개별 화면 배치 (로딩 · 오늘 T1 · 듣기 문제 P1)
+   2단계에서 화면을 채울 때 화면 전용 배치가 필요하면 여기에 덧붙이거나
+   화면 파일 안에 <style> 없이 공용 부품(components.css)만으로 조합한다.
+   ===================================================================== */
+
+/* ---------- 0. 앱 내부 열 ---------- */
+.app-col {
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.app-col .view { flex: 1; display: flex; flex-direction: column; }
+.app-col .view > .page { flex: 1; }
+
+/* ---------- 1. 첫 로딩 화면 (round4/loading2 L1 물이 차오른다) ---------- */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: var(--c-bg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 56px 24px calc(36px + env(safe-area-inset-bottom, 0px));
+}
+.loading-overlay.is-leaving { animation: fade-out 280ms var(--ease-in) both; }
+.loading-overlay__cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.loading-overlay__head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  margin-top: 24px;
+}
+.loading-overlay__brand { display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+.loading-overlay__logo { height: 42px; width: auto; display: block; }
+.o1-brand { margin-bottom: 10px; }
+.o1-brand img { height: 32px; width: auto; display: block; }
+.loading-overlay__phrase { font-size: var(--t-base); line-height: 24px; font-weight: var(--w-semibold); color: var(--c-ink); }
+.loading-overlay__pct { font-size: 40px; line-height: 46px; font-weight: var(--w-bold); letter-spacing: -0.03em; color: var(--c-ink); }
+.loading-overlay__unit { font-size: 20px; font-weight: var(--w-semibold); margin-left: 2px; }
+.loading-overlay__skip {
+  position: relative;
+  z-index: 2;
+  min-height: var(--touch);
+  padding: 0 18px;
+  border-radius: var(--r-full);
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--c-ink);
+  font-size: var(--t-sm);
+  font-weight: var(--w-bold);
+}
+
+/* ---------- 2. 오늘 화면 (T1 — 4바퀴 today / today-pc 그대로) ---------- */
+.app-header__lead .doka { width: 34px; height: 34px; flex-shrink: 0; }
+@media (min-width: 1024px) {
+  .app-header__lead .doka { width: 40px; height: 40px; }
+}
+.today-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.today-col-main,
+.today-col-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.today-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.today-waves {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 2px 0 4px;
+}
+.today-types-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.today-week-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.today-pc-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 10px;
+}
+.today-pc-row {
+  min-height: 60px;
+  padding: 8px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--c-ink);
+}
+.today-pc-row + .today-pc-row { border-top: 1px solid var(--c-line-soft); }
+.today-pc-row__text { font-size: var(--t-base); font-weight: var(--w-semibold); line-height: 1.35; color: var(--c-ink); min-width: 0; }
+.today-pc-row .btn-chip { min-width: 112px; justify-content: center; flex-shrink: 0; }
+
+@media (min-width: 1024px) {
+  .today-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(360px, 5fr);
+    gap: var(--s-6);
+    align-items: stretch;
+  }
+  .today-col-main,
+  .today-col-side { gap: var(--s-5); min-width: 0; }
+  .today-col-main > div:first-child { flex: 1; display: flex; flex-direction: column; }
+  .today-hero { flex: 1; justify-content: space-between; gap: var(--s-5); }
+  .today-waves { flex: 1; justify-content: space-evenly; gap: var(--s-4); margin: 4px 0; }
+  .today-hero .wave-pair { grid-template-columns: clamp(56px, 4.2vw, 76px) 1fr; gap: clamp(16px, 1.5vw, 24px); }
+  .today-hero .wave-pair__syll { font-size: clamp(44px, 2.2vw + 16px, 60px); }
+  .today-types-wrap { display: flex; flex-direction: column; gap: 12px; }
+  .today-types-wrap .type-grid { gap: 14px; }
+  .today-types-wrap .type-tile { min-height: clamp(76px, 8vh, 92px); padding: 0 22px; border-radius: var(--r-card); }
+  .today-types-wrap .type-tile__name { font-size: var(--t-md); gap: 10px; }
+  .today-col-side > .only-pc { flex: 1; display: flex; flex-direction: column; }
+  .today-col-side > .only-pc > .card { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; }
+  .today-pc-list { flex: 1; margin-top: 10px; }
+  .today-pc-row { flex: 1; min-height: 60px; }
+  .today-week-card { gap: 14px; }
+}
+
+/* ---------- 3. 듣기 문제 (P1 — 4바퀴 listen + 3바퀴 04-listen-pc) ---------- */
+.listen-page {
+  justify-content: space-between;
+  gap: 16px;
+}
+.listen-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.listen-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.listen-q {
+  font-size: var(--t-xl);
+  line-height: var(--lh-xl);
+  font-weight: var(--w-bold);
+  letter-spacing: var(--track-head);
+  color: var(--c-ink);
+  text-align: center;
+}
+.listen-wave-card {
+  background: var(--c-stage);
+  border-radius: var(--r-card);
+  padding: 18px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+[data-theme="bc2"] .listen-wave-card { border: 1px solid var(--c-line-soft); }
+.listen-controls {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 68px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.listen-speed-row .speed-group {
+  background: var(--c-bg);
+  padding: 4px;
+  border-radius: var(--r-control);
+}
+.listen-speed-row .speed-btn {
+  min-height: 44px;
+  height: 44px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--t-sm);
+}
+.listen-speed-row .speed-btn[aria-pressed="true"] {
+  background: var(--c-surface);
+  color: var(--c-ink);
+  border-color: var(--c-line);
+}
+.listen-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.listen-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.listen-keyhint { display: none; }
+.listen-keyhint[hidden] { display: none !important; }
+.listen-answer .opt__num { display: none; }
+
+@media (min-width: 1024px) {
+  #listen-slot {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .listen-answer .opt__num { display: block; }
+  .listen-page { gap: var(--s-5); }
+  .listen-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--s-6);
+    align-items: stretch;
+  }
+  .listen-stage {
+    background: var(--c-surface);
+    border-radius: var(--r-card);
+    padding: clamp(28px, 3vw, 44px);
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+  }
+  .listen-q { font-size: clamp(28px, 1.1vw + 14px, 36px); line-height: 1.25; }
+  .listen-wave-card {
+    flex: 1;
+    justify-content: center;
+    width: 100%;
+    padding: 0;
+    background: transparent;
+    border: none !important;
+    gap: clamp(18px, 2.2vh, 28px);
+  }
+  .listen-controls {
+    max-width: 540px;
+    margin: 0 auto;
+    grid-template-columns: 1fr 84px 1fr;
+    gap: 16px;
+  }
+  .listen-answer { justify-content: space-between; gap: 20px; }
+  .listen-answer .options { flex: 1; grid-auto-rows: minmax(140px, 1fr); align-content: stretch; }
+  .listen-answer .opt { aspect-ratio: auto; max-height: none; height: 100%; min-height: 150px; }
+  .listen-foot {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--c-line-soft);
+  }
+  .listen-foot .notice { text-align: left; }
+  .listen-keyhint {
+    display: block;
+    font-size: var(--t-sm);
+    font-weight: var(--w-medium);
+    color: var(--c-ink-2);
+  }
+}
+
+/* ---------- 4. 오늘 화면 이번 주 목표 달성 인라인 안내 ---------- */
+.today-goal-note {
+  margin-top: var(--s-2);
+  font-size: var(--t-base);
+  font-weight: var(--w-bold);
+  color: var(--c-brand-ink);
+  line-height: 1.4;
+}
+
+/* ---------- 5. E1 오류 · 오프라인 안내 화면 ---------- */
+.e1-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s-5);
+}
+.e1-card {
+  width: 100%;
+  max-width: 520px;
+  background: var(--c-surface);
+  border-radius: var(--r-card);
+  padding: var(--s-8) var(--s-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--s-4);
+}
+.e1-art .doka { width: 104px; height: 104px; }
+.e1-title {
+  font-size: var(--t-xl);
+  line-height: var(--lh-xl);
+  font-weight: var(--w-bold);
+  letter-spacing: var(--track-head);
+  color: var(--c-ink);
+}
+.e1-text {
+  font-size: var(--t-base);
+  line-height: var(--lh-base);
+  color: var(--c-ink-body);
+  max-width: 34ch;
+}
+.e1-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+.e1-home { margin-top: var(--s-1); }
+@media (min-width: 1024px) {
+  .e1-page { padding-top: var(--s-8); padding-bottom: var(--s-8); }
+  .e1-card {
+    flex: 1;
+    justify-content: center;
+    max-width: clamp(600px, 52vw, 860px);
+    padding: var(--s-12) var(--s-10);
+    gap: var(--s-5);
+  }
+  .e1-art .doka { width: 128px; height: 128px; }
+  .e1-title { font-size: var(--t-2xl); line-height: var(--lh-2xl); }
+  .e1-actions { flex-direction: row; gap: var(--s-3); max-width: 560px; }
+  .e1-actions > * { flex: 1; }
+}

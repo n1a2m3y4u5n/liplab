@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>립랩 로딩 L2 · 파도가 지나간다</title>
+<link rel="stylesheet" href="../common/common.css" />
+<style>
+  .stage .wordmark {
+    font-size: 34px;
+    line-height: 40px;
+    font-weight: 760;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+    z-index: 1;               /* 캔버스(z-index 2) 아래: 파도가 지나간 자리에서만 드러난다 */
+  }
+  .stage canvas { z-index: 2; }
+</style>
+</head>
+<body>
+  <nav class="tools" aria-label="시안 확인 도구">
+    <a href="../index.html">← 목록</a>
+    <div class="seg" role="group" aria-label="마스코트 색">
+      <button type="button" data-theme-btn="purple" aria-pressed="true">보라</button>
+      <button type="button" data-theme-btn="blue" aria-pressed="false">파랑</button>
+    </div>
+    <button type="button" class="replay" id="replayBtn">다시 보기</button>
+  </nav>
+
+  <main class="stage" id="stage" data-state="loading" aria-busy="true" aria-label="립랩 불러오는 중">
+    <h1 class="layer-text wordmark" id="wordmark" style="top: 412px">립랩</h1>
+    <canvas id="cv" aria-hidden="true"></canvas>
+    <p class="layer-text phrase" style="top: 480px">오늘 연습을 준비하고 있어요</p>
+    <div class="layer-text pct" style="top: 520px" id="bar" role="progressbar" aria-label="준비 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="num">0</span><span class="unit">%</span></div>
+  </main>
+
+  <script src="../common/common.js"></script>
+  <script>
+  (function () {
+    var TAU = LL.TAU, clamp = LL.clamp, lerp = LL.lerp, ease = LL.easeIO;
+    var TS0 = 0.2;   // 파도 출발
+    var TS = 2.4;    // 화면을 쓸고 지나가는 시간
+    var DUR = 3.0;
+    var BW = 180;    // 파도 앞머리 ~ 드러나는 경계 사이 폭
+    var BLINK = [2.72];
+    var BG = '#FAF9FD';
+
+    function scene(view) {
+      var rng = LL.rng(311);
+      var curT = 0, acc = 0;
+
+      var bubbles = LL.Bubbles(rng, {
+        wob: 1, drops: false, popTime: 0.22,
+        limit: function (b) { return b.endY; }
+      });
+
+      function sweep(T) { return ease((T - TS0) / TS); }
+      function cEdge(T) { return lerp(-150, view.W + BW + 150, sweep(T)); }
+      // 파도의 기본 굴곡: 큰 S자 하나 + 잔물결 하나. 안쪽 결은 같은 모양을 시간차(lag)로 따라가서
+      // 평행한 물결 줄무늬로 읽힌다.
+      function shape(y, T) {
+        return 24 * Math.sin(y * TAU / 430 - T * 3.2) + 6 * Math.sin(y * TAU / 170 + T * 4.4);
+      }
+      function tilt(y) { return 0.16 * (y - view.H * 0.5); }   // 살짝 기울어 아래쪽이 먼저 지나간다
+      function leadX(y, T, inset, lag) { return cEdge(T) - (inset || 0) + tilt(y) + shape(y, T - (lag || 0)); }
+      function revealX(y, T, inset, lag) {
+        return cEdge(T) - BW + (inset || 0) + tilt(y) + 0.8 * shape(y + 130, T - 0.35 - (lag || 0));
+      }
+      function bandPath(c, a, b, H) {   // a(y)~b(y) 사이를 칠하는 경로
+        c.beginPath();
+        var y;
+        c.moveTo(a(0), 0);
+        for (y = 0; y <= H + 8; y += 8) c.lineTo(a(y), y);
+        for (y = H + 8; y >= 0; y -= 8) c.lineTo(b(y), y);
+        c.closePath();
+      }
+
+      var BAR_W = 208;
+
+      return {
+        progress: function (T) { return sweep(T); },
+        reset: function () { bubbles.clear(); acc = 0; curT = 0; },
+        step: function (dt, T) {
+          curT = T;
+          var W = view.W, H = view.H;
+          if (T < 2.45) {
+            acc += 13 * dt;
+            while (acc >= 1) {
+              acc -= 1;
+              if (bubbles.list.length >= 40) continue;
+              var r = 3 + 11 * Math.pow(rng(), 2.0);
+              bubbles.add(10 + rng() * (W - 20), H + r + rng() * 24, r, 70 + r * 5 + rng() * 26,
+                { endY: H * (0.5 + 0.38 * rng()) });
+            }
+          }
+          bubbles.step(dt);
+        },
+        draw: function (c, v) {
+          var W = v.W, H = v.H, T = v.T, pal = v.pal, still = v.reduced;
+          var p = still ? 0.5 : sweep(T);
+
+          // 도카 (드러난 자리에서만 보인다: 아래에서 캔버스가 배경색으로 덮는다)
+          var cx = W / 2, s = 0.8, by = 400;
+          var hopT = T - 2.62, dy = 0, sx = 1, sy = 1;
+          if (!still) {
+            if (hopT >= 0 && hopT < 0.34) {
+              var u = hopT / 0.34;
+              dy = -16 * Math.sin(u * Math.PI);
+              sy = 1 + 0.04 * Math.sin(u * Math.PI); sx = 1 - 0.03 * Math.sin(u * Math.PI);
+            } else {
+              sy = 1 + 0.012 * Math.sin(T * 2.4); sx = 1 - 0.008 * Math.sin(T * 2.4);
+            }
+          }
+          c.save();
+          LL.Doka.place(c, cx, by + dy, s, { sx: sx, sy: sy });
+          c.fillStyle = LL.Doka.grad(c, pal);
+          c.fill(LL.Doka.BODY);
+          LL.Doka.highlight(c); LL.Doka.cheeks(c);
+          LL.Doka.eyes(c, still ? 1 : LL.Doka.blink(T, BLINK));
+          LL.Doka.mouth(c, 'rgba(255,255,255,0.95)');
+          c.restore();
+
+          var inBand = null;
+          if (!still) {
+            var rv = function (y) { return revealX(y, T, 0, 0); };
+            var ld = function (y) { return leadX(y, T, 0, 0); };
+            // 덮개: 드러난 경계 오른쪽을 배경색으로 가린다
+            c.beginPath();
+            c.moveTo(rv(0), 0);
+            for (var y = 0; y <= H + 8; y += 8) c.lineTo(rv(y), y);
+            c.lineTo(W + 4, H + 8); c.lineTo(W + 4, 0); c.closePath();
+            c.fillStyle = BG; c.fill();
+
+            // 파도 세 겹: 가장자리는 밝고 속은 마스코트 색에 가깝게
+            bandPath(c, rv, ld, H);
+            c.fillStyle = LL.rgba(pal.tone(0.56)); c.fill();
+            bandPath(c, function (y) { return revealX(y, T, 34, 0.10); }, function (y) { return leadX(y, T, 26, 0.12); }, H);
+            c.fillStyle = LL.rgba(pal.tone(0.42)); c.fill();
+            bandPath(c, function (y) { return revealX(y, T, 76, 0.22); }, function (y) { return leadX(y, T, 62, 0.24); }, H);
+            c.fillStyle = LL.rgba(pal.tone(0.30)); c.fill();
+            inBand = [rv, ld];
+
+            // 기포: 흰 바탕에선 마스코트 색 링, 파도 위에선 흰 링
+            bubbles.draw(c, { ring: LL.rgba(pal.M, 0.5), fill: LL.rgba(pal.M, 0.1), lw: 1.6 });
+            c.save();
+            bandPath(c, inBand[0], inBand[1], H);
+            c.clip();
+            bubbles.draw(c, { ring: 'rgba(255,255,255,0.92)', fill: 'rgba(255,255,255,0.22)', lw: 1.6 });
+            c.restore();
+          }
+
+          // 물결 모양 진행 막대
+          var bx = (W - BAR_W) / 2, byy = 640;
+          function wy(x) { return byy + 3.4 * Math.sin((x - (still ? 0 : T * 70)) * TAU / 52); }
+          c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = 8;
+          c.beginPath();
+          for (var x = bx; x <= bx + BAR_W; x += 3) { if (x === bx) c.moveTo(x, wy(x)); else c.lineTo(x, wy(x)); }
+          c.strokeStyle = LL.rgba(pal.M, 0.16); c.stroke();
+          if (p > 0.004) {
+            var xe = bx + BAR_W * p;
+            c.beginPath();
+            for (x = bx; x < xe; x += 3) { if (x === bx) c.moveTo(x, wy(x)); else c.lineTo(x, wy(x)); }
+            c.lineTo(xe, wy(xe));
+            c.strokeStyle = LL.rgba(pal.M); c.stroke();
+          }
+        }
+      };
+    }
+
+    LL.run({
+      stage: document.getElementById('stage'),
+      canvas: document.getElementById('cv'),
+      numEl: document.getElementById('num'),
+      barEl: document.getElementById('bar'),
+      duration: DUR,
+      prewarm: 1.4,
+      staticProgress: 0.5,
+      scene: scene
+    });
+  })();
+  </script>
+</body>
+</html>

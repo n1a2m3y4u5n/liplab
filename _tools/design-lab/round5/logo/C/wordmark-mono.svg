@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 166" width="360" height="166" fill="none" role="img" aria-label="립랩 단색 흑백 글자 로고 — C안 도카의 목소리">
+  <title>립랩</title>
+  <!-- Direction C: 도카의 목소리 (Pebble-softened sturdy custom Hangul + Doka smile bar inside 랩's ㅂ) -->
+  <g id="syl-rip">
+    <!-- ㄹ (립) with softened outer corners -->
+    <path d="M 30 18 H 116 Q 122 18 122 24 V 54 Q 122 60 116 60 H 43 V 72 H 116 Q 122 72 122 78 V 81 Q 122 87 116 87 H 30 Q 24 87 24 81 V 51 Q 24 45 30 45 H 103 V 33 H 30 Q 24 33 24 27 V 24 Q 24 18 30 18 Z" fill="#101828"/>
+    <!-- ㅣ (립) -->
+    <rect x="138" y="16" width="24" height="73" rx="6" fill="#101828"/>
+    <!-- ㅂ (립) sturdy pebble-bottom U + clean bar -->
+    <path d="M 32 96 H 44 Q 48 96 48 100 V 136 H 140 V 100 Q 140 96 144 96 H 156 Q 162 96 162 102 V 134 C 162 144 154 150 142 150 H 46 C 34 150 26 144 26 134 V 102 Q 26 96 32 96 Z" fill="#101828"/>
+    <rect x="46" y="113" width="96" height="13" fill="#101828"/>
+  </g>
+  <g id="syl-raep">
+    <!-- ㄹ (랩) -->
+    <path d="M 190 18 H 260 Q 266 18 266 24 V 54 Q 266 60 260 60 H 202 V 72 H 260 Q 266 72 266 78 V 81 Q 266 87 260 87 H 190 Q 184 87 184 81 V 51 Q 184 45 190 45 H 248 V 33 H 190 Q 184 33 184 27 V 24 Q 184 18 190 18 Z" fill="#101828"/>
+    <!-- ㅐ (랩) -->
+    <rect x="278" y="16" width="20" height="73" rx="5" fill="#101828"/>
+    <rect x="316" y="16" width="20" height="73" rx="5" fill="#101828"/>
+    <rect x="294" y="45" width="26" height="15" fill="#101828"/>
+    <!-- ㅂ (랩) with Doka's signature flat blue smile curve -->
+    <path d="M 192 96 H 204 Q 208 96 208 100 V 136 H 314 V 100 Q 314 96 318 96 H 330 Q 336 96 336 102 V 134 C 336 144 328 150 316 150 H 206 C 194 150 186 144 186 134 V 102 Q 186 96 192 96 Z" fill="#101828"/>
+    <path d="M 212 111 Q 261 131 310 111" stroke="#101828" stroke-width="13" stroke-linecap="round"/>
+  </g>
+</svg>

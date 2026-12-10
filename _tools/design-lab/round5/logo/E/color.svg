@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 518 176" width="518" height="176" fill="none" role="img" aria-label="립랩 알록달록 판 로고 — E안 말랑 스티커">
+  <title>립랩</title>
+  <!-- Full pop sticker-pack landing edition: hard flat ink outline + offset pop shadow + vivid flat colors -->
+  <g transform="translate(14, 20)">
+    <!-- Hard flat sticker drop shadow -->
+    <rect x="5" y="5" width="132" height="132" rx="38" fill="#1A1530"/>
+    <rect width="132" height="132" rx="38" fill="#FF7A00" stroke="#1A1530" stroke-width="4"/>
+    <g transform="scale(0.12890625) rotate(-4 512 540)" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="432" cy="244" r="96" fill="#FFD12E" stroke="#1A1530" stroke-width="26"/>
+      <circle cx="628" cy="300" r="56" fill="#46DDB8" stroke="#1A1530" stroke-width="24"/>
+      <path d="M 232 456 V 792 H 792 V 456 M 232 612 H 792" stroke="#1A1530" stroke-width="166"/>
+      <path d="M 232 456 V 792 H 792 V 456" stroke="#FFFFFF" stroke-width="114"/>
+      <path d="M 232 612 H 792" stroke="#FFFFFF" stroke-width="104"/>
+    </g>
+  </g>
+  <!-- Multi-color chunky sticker lettering -->
+  <g transform="translate(152, 0)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 립 -->
+    <g transform="rotate(-2.2 92 90)">
+      <!-- Thick flat ink backing outline + 3px offset -->
+      <g transform="translate(3, 4)" stroke="#1A1530">
+        <path d="M 38 26 H 106 V 54 H 38 V 82 H 108" stroke-width="25"/>
+        <path d="M 142 24 V 84" stroke-width="27"/>
+        <path d="M 40 107 V 154 H 142 V 107 M 40 127 H 142" stroke-width="24"/>
+      </g>
+      <g stroke="#1A1530">
+        <path d="M 38 26 H 106 V 54 H 38 V 82 H 108" stroke-width="25"/>
+        <path d="M 142 24 V 84" stroke-width="27"/>
+        <path d="M 40 107 V 154 H 142 V 107 M 40 127 H 142" stroke-width="24"/>
+      </g>
+      <!-- Vivid candy-pop flat fills -->
+      <path d="M 38 26 H 106 V 54 H 38 V 82 H 108" stroke="#FFD12E" stroke-width="17"/>
+      <path d="M 142 24 V 84" stroke="#46DDB8" stroke-width="19"/>
+      <path d="M 40 107 V 154 H 142 V 107" stroke="#FF6B4A" stroke-width="16"/>
+      <path d="M 40 127 H 142" stroke="#FF6B4A" stroke-width="15"/>
+      <circle cx="163" cy="14" r="7.5" fill="#FF7DB8" stroke="#1A1530" stroke-width="3"/>
+    </g>
+    <!-- 랩 -->
+    <g transform="rotate(2.2 266 90)">
+      <g transform="translate(3, 4)" stroke="#1A1530">
+        <path d="M 200 26 H 254 V 54 H 200 V 82 H 256" stroke-width="25"/>
+        <path d="M 290 24 V 84 M 326 24 V 84 M 290 54 H 326" stroke-width="25"/>
+        <path d="M 200 107 V 154 H 324 V 107 M 200 127 H 324" stroke-width="24"/>
+      </g>
+      <g stroke="#1A1530">
+        <path d="M 200 26 H 254 V 54 H 200 V 82 H 256" stroke-width="25"/>
+        <path d="M 290 24 V 84 M 326 24 V 84 M 290 54 H 326" stroke-width="25"/>
+        <path d="M 200 107 V 154 H 324 V 107 M 200 127 H 324" stroke-width="24"/>
+      </g>
+      <path d="M 200 26 H 254 V 54 H 200 V 82 H 256" stroke="#4A8DFF" stroke-width="17"/>
+      <path d="M 290 24 V 84 M 326 24 V 84 M 290 54 H 326" stroke="#FF7DB8" stroke-width="17"/>
+      <path d="M 200 107 V 154 H 324 V 107" stroke="#A3E04B" stroke-width="16"/>
+      <path d="M 200 127 H 324" stroke="#A3E04B" stroke-width="15"/>
+    </g>
+  </g>
+</svg>

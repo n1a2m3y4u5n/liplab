@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 240" width="1200" height="240" fill="none" role="img" aria-label="립랩 도카 작은 크기용 표정 5종 — 기쁨, 응원, 생각 중, 쉼, 앗">
+  <defs>
+    <path id="small-body" d="M20 108C20 55 63 12 116 12H132C180.6 12 220 51.4 220 100V116C220 171.2 175.2 216 120 216H112C61.2 216 20 174.8 20 124V108Z" fill="#7446CE"/>
+  </defs>
+
+  <!-- 1. 기쁨 (-6도, 굵은 웃는 호 눈) -->
+  <g transform="translate(0, 0)">
+    <g transform="translate(0, -6) rotate(-6 120 114)">
+      <use href="#small-body"/>
+      <path d="M74 114C82 86 106 86 114 114" stroke="#0F172A" stroke-width="16" stroke-linecap="round"/>
+      <path d="M126 114C134 86 158 86 166 114" stroke="#0F172A" stroke-width="16" stroke-linecap="round"/>
+      <path d="M80 144C94 184 146 184 160 144" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- 2. 응원 (-3도, 큰 점 눈) -->
+  <g transform="translate(240, 0)">
+    <g transform="rotate(-3 120 114)">
+      <use href="#small-body"/>
+      <circle cx="92" cy="100" r="19" fill="#0F172A"/>
+      <circle cx="148" cy="100" r="19" fill="#0F172A"/>
+      <path d="M86 146C98 178 142 178 154 146" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- 3. 생각 중 (+6도, 큰 눈+작은 눈 비대칭) -->
+  <g transform="translate(480, 0)">
+    <g transform="rotate(6 120 114)">
+      <use href="#small-body"/>
+      <circle cx="100" cy="96" r="20" fill="#0F172A"/>
+      <circle cx="156" cy="92" r="11" fill="#0F172A"/>
+      <path d="M104 156C118 160 134 156 146 146" stroke="#FFFFFF" stroke-width="15" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- 4. 쉼 (0도, 아래로 감은 눈) -->
+  <g transform="translate(720, 0)">
+    <g transform="translate(0, 4)">
+      <use href="#small-body"/>
+      <path d="M74 102C84 126 106 126 114 102" stroke="#0F172A" stroke-width="15" stroke-linecap="round"/>
+      <path d="M126 102C136 126 158 126 166 102" stroke="#0F172A" stroke-width="15" stroke-linecap="round"/>
+      <path d="M100 154C110 166 130 166 140 154" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- 5. 앗 (+9도, 굵은 X 눈) -->
+  <g transform="translate(960, 0)">
+    <g transform="rotate(9 120 114)">
+      <use href="#small-body"/>
+      <path d="M76 86L110 120M110 86L76 120" stroke="#0F172A" stroke-width="15" stroke-linecap="round"/>
+      <path d="M130 86L164 120M164 86L130 120" stroke="#0F172A" stroke-width="15" stroke-linecap="round"/>
+      <path d="M88 172C102 142 138 142 152 172" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

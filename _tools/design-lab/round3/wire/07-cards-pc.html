@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1440, initial-scale=1.0" />
+<title>7. 대화 카드 (PC 1440px)</title>
+<link rel="stylesheet" href="common.css" />
+<link rel="stylesheet" href="pc-common.css" />
+<style>
+  .cards-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: 24px;
+    min-height: 0;
+  }
+  .cards-left {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .textarea-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+  }
+  .say-textarea {
+    width: 100%;
+    flex: 1;
+    min-height: 180px;
+    padding: 20px 60px 20px 20px;
+    border-radius: var(--r-tile);
+    border: 1.5px solid var(--border-control);
+    background: var(--bg-surface);
+    font-family: inherit;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--ink-primary);
+    resize: none;
+  }
+  .clear-btn-pc {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-full);
+    background: var(--bg-subtle);
+    color: var(--ink-primary);
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .say-actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+  }
+  .say-actions .btn-secondary {
+    width: auto;
+    padding: 0 20px;
+    min-height: 52px;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  .phrase-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .phrase-grid-pc {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 14px;
+  }
+  .phrase-tile-pc {
+    padding: 20px 24px;
+    border-radius: var(--r-card);
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-control);
+    display: flex;
+    align-items: center;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--ink-primary);
+    text-align: left;
+  }
+</style>
+</head>
+<body class="pc-shell">
+  <aside class="sidebar" aria-label="주요 메뉴">
+    <div class="brand">립랩</div>
+    <nav class="nav-group">
+      <a class="nav-item" href="#">
+        <svg class="ico" viewBox="0 0 256 256" fill="currentColor"><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/></svg>
+        오늘
+      </a>
+      <a class="nav-item" href="#">
+        <svg class="ico" viewBox="0 0 256 256" fill="currentColor"><path d="M216,104a8,8,0,0,1-16,0,72,72,0,0,0-144,0c0,26.7,8.53,34.92,17.57,43.64C82.21,156,92,165.41,92,188a36,36,0,0,0,36,36c10.24,0,18.45-4.16,25.83-13.09a8,8,0,1,1,12.34,10.18C155.81,233.64,143,240,128,240a52.06,52.06,0,0,1-52-52c0-15.79-5.68-21.27-13.54-28.84C52.46,149.5,40,137.5,40,104a88,88,0,0,1,176,0Zm-38.13,57.08A8,8,0,0,0,166.93,164,8,8,0,0,1,152,160c0-9.33,4.82-15.76,10.4-23.2,6.37-8.5,13.6-18.13,13.6-32.8a48,48,0,0,0-96,0,8,8,0,0,0,16,0,32,32,0,0,1,64,0c0,9.33-4.82,15.76-10.4,23.2-6.37,8.5-13.6,18.13-13.6,32.8a24,24,0,0,0,44.78,12A8,8,0,0,0,177.87,161.08Z"/></svg>
+        연습
+      </a>
+      <a class="nav-item active" href="#" aria-current="page">
+        <svg class="ico" viewBox="0 0 256 256" fill="currentColor"><path d="M200,88V200a16,16,0,0,1-16,16H40a16,16,0,0,1-16-16V88A16,16,0,0,1,40,72H184A16,16,0,0,1,200,88Zm16-48H64a8,8,0,0,0,0,16H216V176a8,8,0,0,0,16,0V56A16,16,0,0,0,216,40Z"/></svg>
+        카드
+      </a>
+      <a class="nav-item" href="#">
+        <svg class="ico" viewBox="0 0 256 256" fill="currentColor"><path d="M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z"/></svg>
+        기록
+      </a>
+    </nav>
+    <div class="sidebar-foot">
+      <a class="nav-item" href="#">
+        <svg class="ico" viewBox="0 0 256 256" fill="currentColor"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z"/></svg>
+        설정
+      </a>
+    </div>
+  </aside>
+
+  <main class="pc-main">
+    <header class="pc-head">
+      <h1>대화 카드</h1>
+      <span class="card-meta">오프라인에서도 무료로 바로 열려요</span>
+    </header>
+
+    <section class="cards-grid">
+      <!-- 좌측 5칸: 즉시 입력 + 현장 도구 -->
+      <div class="cards-left">
+        <article class="pc-card" style="flex: 1.35;">
+          <label class="pc-card-title" for="pc-card-input">보여 줄 말 입력</label>
+          <div class="textarea-wrap">
+            <textarea id="pc-card-input" class="say-textarea">목이 아파서 내과 접수하러 왔어요</textarea>
+            <button class="clear-btn-pc" type="button" aria-label="입력 지우기">
+              <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>
+            </button>
+          </div>
+          <div class="say-actions">
+            <button class="btn-pc-primary" type="button">화면 가득 크게 보여 주기</button>
+            <button class="btn-secondary" type="button">뒤집기</button>
+          </div>
+        </article>
+
+        <article class="pc-card top-align" style="flex: 0.72;">
+          <h2 class="pc-card-title">현장 대화 도구</h2>
+          <div class="line-list">
+            <a class="line-row" href="#" style="min-height: 52px; text-decoration: none;">
+              <span class="line-name">마주 보고 글로 대화</span>
+              <span class="row-chip-btn">열기 <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></span>
+            </a>
+            <a class="line-row" href="#" style="min-height: 52px; text-decoration: none;">
+              <span class="line-name">나와 대화하는 법 카드</span>
+              <span class="row-chip-btn">공유 <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></span>
+            </a>
+            <a class="line-row" href="#" style="min-height: 52px; text-decoration: none;">
+              <span class="line-name">새 카드 만들기</span>
+              <span class="row-chip-btn">추가 <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></span>
+            </a>
+          </div>
+        </article>
+      </div>
+
+      <!-- 우측 7칸: 눌러서 바로 보여 주는 8장 큰 타일 -->
+      <div class="phrase-panel">
+        <div class="card-head" style="align-items: center;">
+          <h2 class="pc-card-title">눌러서 바로 보여 주기</h2>
+          <a class="action-link" href="#">카드 추가</a>
+        </div>
+        <div class="phrase-grid-pc" aria-label="자주 쓰는 현장 카드 8장">
+          <button class="phrase-tile-pc" type="button">천천히 말씀해 주세요</button>
+          <button class="phrase-tile-pc" type="button">얼굴을 보고 말씀해 주세요</button>
+          <button class="phrase-tile-pc" type="button">글로 적어 주시겠어요?</button>
+          <button class="phrase-tile-pc" type="button">마스크를 잠깐 내려 주세요</button>
+          <button class="phrase-tile-pc" type="button">처방전은 어디서 받나요?</button>
+          <button class="phrase-tile-pc" type="button">예약자 이름은 김영숙입니다</button>
+          <button class="phrase-tile-pc" type="button">중요한 숫자만 적어 주세요</button>
+          <button class="phrase-tile-pc" type="button">잠시 조용한 곳에서 말해요</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

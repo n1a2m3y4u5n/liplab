@@ -1,0 +1,69 @@
+{
+  "url": "http://127.0.0.1:62180/landing-A/index.html",
+  "sizes": {
+    "390": {
+      "scrollHeight": 10409,
+      "overflow": [],
+      "offenders": [
+        "DIV.scr-in -45→113",
+        "P.s-top -33→101",
+        "B. -33→37",
+        "P.s-q -33→101",
+        "DIV.s-opts -33→101",
+        "SPAN.on -33→29",
+        "SPAN. -33→29",
+        "P.s-note -33→101",
+        "DIV.scr-in -45→113",
+        "P.s-top -33→101",
+        "B. -33→-5",
+        "P.s-big -33→101"
+      ],
+      "errors": []
+    },
+    "1440": {
+      "scrollHeight": 10800,
+      "overflow": [],
+      "offenders": [
+        "H2.mega 63→1766"
+      ],
+      "errors": []
+    }
+  },
+  "perf": {
+    "cpu": "4x",
+    "ms": 3678,
+    "longtasks": [],
+    "errors": []
+  },
+  "reduced": {
+    "390": {
+      "pin": false,
+      "hidden": [
+        "P 접수할 때글로 적어 주세요"
+      ],
+      "hiddenCount": 1,
+      "errors": []
+    },
+    "1440": {
+      "pin": false,
+      "hidden": [],
+      "hiddenCount": 0,
+      "errors": []
+    }
+  },
+  "random": {
+    "a": {
+      "stickers": "3.2%,70.2% 97.8%,37.3% 23.4%,93.0% 91.6%,85.8% 93.3%,77.3% 3.3%,47.7%",
+      "ins": "-,zoom,tilt,tilt,tilt,tilt,zoom,zoom",
+      "band": "대화 카드",
+      "riders": "doka,price,start"
+    },
+    "b": {
+      "stickers": "94.6%,76.1% 0.4%,58.5% -0.3%,88.6% 98.8%,51.6% 50.4%,95.5% 95.6%,72.8%",
+      "ins": "-,rise,rise,split,tilt,split,tilt,tilt",
+      "band": "독화",
+      "riders": "fit,price,faq"
+    },
+    "differs": true
+  }
+}

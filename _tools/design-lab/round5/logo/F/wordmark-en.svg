@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 458 120" width="458" height="120" fill="none" role="img" aria-label="LIPLAB 영어 글자 로고 — F안 소리 연구실 격자">
+  <title>립랩</title>
+  <!-- Direction F: 소리 연구실 · 격자 (Precision 45°-chamfered modular Latin + Signal Vermilion A-bridge & baseline marker) -->
+  <g id="en-lip">
+    <!-- L -->
+    <path d="M 18 18 H 32 V 88 H 74 V 102 H 26 L 18 94 Z" fill="#161B24"/>
+    <!-- I (chamfered top-right echoing Korean ㅣ) -->
+    <path d="M 90 18 H 98 L 104 24 V 102 H 90 Z" fill="#161B24"/>
+    <!-- P (machined 45° chamfered chamber) -->
+    <path d="M 122 18 H 172 L 180 26 V 58 L 172 66 H 136 V 102 H 122 Z M 136 32 V 52 H 166 V 32 Z" fill="#161B24" fill-rule="evenodd"/>
+  </g>
+  <g id="en-lab">
+    <!-- L -->
+    <path d="M 202 18 H 216 V 88 H 258 V 102 H 210 L 202 94 Z" fill="#161B24"/>
+    <!-- A (chamfered acoustic portal with Signal Vermilion bridge echoing Korean ㅐ) -->
+    <path d="M 296 18 H 316 L 342 102 H 327 L 306 32 L 285 102 H 270 Z" fill="#161B24"/>
+    <rect x="286" y="64" width="40" height="14" fill="#F04419"/>
+    <!-- B (machined 45° chamfered double acoustic chamber) -->
+    <path d="M 356 18 H 408 L 416 26 V 50 L 408 57 L 418 65 V 94 L 410 102 H 356 Z M 370 31 V 50 H 402 V 31 Z M 370 64 V 89 H 404 V 64 Z" fill="#161B24" fill-rule="evenodd"/>
+  </g>
+</svg>

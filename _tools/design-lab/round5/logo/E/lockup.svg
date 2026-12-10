@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 518 176" width="518" height="176" fill="none" role="img" aria-label="립랩 가로 조합 로고 — E안 말랑 스티커">
+  <title>립랩</title>
+  <!-- Plump Tangerine sticker icon (132x132 generously rounded) -->
+  <g transform="translate(14, 22)">
+    <rect width="132" height="132" rx="38" fill="#FF7A00"/>
+    <g transform="scale(0.12890625) rotate(-4 512 540)" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="432" cy="244" r="96" fill="#FFD12E"/>
+      <circle cx="628" cy="300" r="56" fill="#FFFFFF"/>
+      <path d="M 232 456 V 792 H 792 V 456" stroke="#FFFFFF" stroke-width="124"/>
+      <path d="M 232 612 H 792" stroke="#FFFFFF" stroke-width="112"/>
+    </g>
+  </g>
+  <!-- Chunky tilted wordmark '립랩' -->
+  <g transform="translate(152, 0)" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(-2.2 92 90)">
+      <path d="M 38 26 H 106 V 54 H 38 V 82 H 108" stroke="#1A1530" stroke-width="18"/>
+      <path d="M 142 24 V 84" stroke="#FF7A00" stroke-width="20"/>
+      <path d="M 40 107 V 154 H 142 V 107" stroke="#1A1530" stroke-width="17"/>
+      <path d="M 40 127 H 142" stroke="#1A1530" stroke-width="16"/>
+      <circle cx="163" cy="14" r="6.5" fill="#FF7A00"/>
+    </g>
+    <g transform="rotate(2.2 266 90)">
+      <path d="M 200 26 H 254 V 54 H 200 V 82 H 256" stroke="#1A1530" stroke-width="18"/>
+      <path d="M 290 24 V 84 M 326 24 V 84 M 290 54 H 326" stroke="#FF7A00" stroke-width="18"/>
+      <path d="M 200 107 V 154 H 324 V 107" stroke="#1A1530" stroke-width="17"/>
+      <path d="M 200 127 H 324" stroke="#1A1530" stroke-width="16"/>
+    </g>
+  </g>
+</svg>

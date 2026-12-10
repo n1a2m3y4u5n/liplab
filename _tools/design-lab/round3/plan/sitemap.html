@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>립랩 3바퀴 사이트맵 (추천 A안)</title>
+<style>
+  @font-face {
+    font-family: "Pretendard Variable";
+    src: url("file:///D:/work/design-library/assets/fonts/pretendard/PretendardVariable.woff2") format("woff2-variations");
+    font-weight: 400 700;
+    font-display: swap;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Pretendard Variable", "Malgun Gothic", sans-serif;
+    background: #F4F5F6;
+    color: #1C1F24;
+    padding: 40px;
+    width: 1440px;
+    word-break: keep-all;
+    -webkit-font-smoothing: antialiased;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #1C1F24;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+  }
+  .header .meta {
+    font-size: 16px;
+    font-weight: 500;
+    color: #4B525C;
+  }
+  .layer {
+    margin-bottom: 24px;
+  }
+  .layer-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .layer-tag {
+    display: inline-block;
+    background: #1C1F24;
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 6px;
+  }
+  .layer-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1C1F24;
+  }
+  .layer-note {
+    font-size: 15px;
+    color: #525965;
+  }
+
+  /* 0층 온보딩 가로 사슬 */
+  .onb-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    position: relative;
+  }
+  .node {
+    background: #FFFFFF;
+    border: 1.5px solid #C8CDD4;
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .node.primary {
+    border: 2px solid #1C1F24;
+    background: #FFFFFF;
+  }
+  .node.filled {
+    background: #1C1F24;
+    color: #FFFFFF;
+    border: 2px solid #1C1F24;
+  }
+  .node-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .node-code {
+    font-size: 15px;
+    font-weight: 700;
+    color: #525965;
+    font-variant-numeric: tabular-nums;
+  }
+  .node.filled .node-code {
+    color: #D2D6DC;
+  }
+  .node-name {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .node-val {
+    margin-top: 6px;
+    font-size: 15px;
+    line-height: 1.45;
+    color: #444B55;
+  }
+  .node.filled .node-val {
+    color: #E5E7EB;
+  }
+
+  /* 연결선 */
+  .connector-bar {
+    height: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: -10px 0 10px;
+  }
+
+  /* 1층 + 2층 5열 트리 */
+  .tree-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr 1.1fr 1.1fr 1.15fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .col-stem {
+    width: 2px;
+    height: 14px;
+    background: #8D949E;
+    margin: 0 auto;
+  }
+  .sub-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-left: 12px;
+    border-left: 2px solid #B8BFC8;
+  }
+  .sub-node {
+    background: #FFFFFF;
+    border: 1.5px solid #D1D6DC;
+    border-radius: 10px;
+    padding: 11px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .sub-node.full {
+    background: #D8DDE4;
+    border: 2px solid #1C1F24;
+  }
+  .sub-left {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1C1F24;
+  }
+  .sub-right {
+    font-size: 15px;
+    font-weight: 500;
+    color: #4B525C;
+    white-space: nowrap;
+  }
+
+  .legend {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1.5px solid #D1D6DC;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 15px;
+    color: #4B525C;
+  }
+  .legend-items {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+  }
+  .leg {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+  .swatch.s-dark { background: #1C1F24; }
+  .swatch.s-white { background: #FFFFFF; border: 1.5px solid #C8CDD4; }
+  .swatch.s-full { background: #D8DDE4; border: 2px solid #1C1F24; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>립랩(LipLab) 전체 사이트맵 — 추천 A안 (4탭 + 헤더 설정)</h1>
+    </div>
+    <div class="meta">총 32화면 (0층 5 · 1층 5 · 2층 22) · 모든 기능 2탭 이내 도달 · 10~70대 밝은 화면 전용</div>
+  </div>
+
+  <!-- 0층 -->
+  <div class="layer">
+    <div class="layer-head">
+      <span class="layer-tag">0층</span>
+      <span class="layer-title">첫 실행 · 정도 분류 (풀스크린, 탭 바 없음)</span>
+      <span class="layer-note">5화면 · 가입은 첫 연습 뒤 요청</span>
+    </div>
+    <div class="onb-row">
+      <div class="node primary">
+        <div class="node-top"><span class="node-code">O1</span></div>
+        <div class="node-name">환영</div>
+        <div class="node-val">비의료 고지 · 시작하기</div>
+      </div>
+      <div class="node primary">
+        <div class="node-top"><span class="node-code">O2</span></div>
+        <div class="node-name">정도 분류 질문</div>
+        <div class="node-val">기기·시기·평소 듣기·목표</div>
+      </div>
+      <div class="node">
+        <div class="node-top"><span class="node-code">O3 (선택)</span></div>
+        <div class="node-name">오디오그램 입력</div>
+        <div class="node-val">건강정보 별도 동의 후</div>
+      </div>
+      <div class="node">
+        <div class="node-top"><span class="node-code">O4 (선택)</span></div>
+        <div class="node-name">비진단 소리 체크</div>
+        <div class="node-val">준비→알아차림→구별→낱말→소음</div>
+      </div>
+      <div class="node primary">
+        <div class="node-top"><span class="node-code">O5</span></div>
+        <div class="node-name">내 시작점 결과</div>
+        <div class="node-val">밴드 0~4 · 첫 5분 연습</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector-bar">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2V20M12 20L6 14M12 20L18 14" stroke="#1C1F24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <!-- 1층 + 2층 -->
+  <div class="layer">
+    <div class="layer-head">
+      <span class="layer-tag">1층 · 2층</span>
+      <span class="layer-title">하단 고정 4탭 + 상단 우측 설정(5화면) 및 세부·실행 화면(22화면)</span>
+      <span class="layer-note">비교 B안: 하단 5탭(홈·훈련·대화·기록·나)</span>
+    </div>
+
+    <div class="tree-grid">
+      <!-- 열 1: 오늘 -->
+      <div class="col">
+        <div class="node filled">
+          <div class="node-top"><span class="node-code">T1 · 탭 1</span></div>
+          <div class="node-name">오늘</div>
+          <div class="node-val">맞춤 추천 1개 바로 시작 · 4유형 진입 · 주간·숙제</div>
+        </div>
+        <div class="col-stem"></div>
+        <div class="sub-list">
+          <div class="sub-node full">
+            <span class="sub-left">P1 듣기 문제</span>
+            <span class="sub-right">풀스크린</span>
+          </div>
+          <div class="sub-node full">
+            <span class="sub-left">P8 연습 완료</span>
+            <span class="sub-right">복습 예약</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 열 2: 연습 -->
+      <div class="col">
+        <div class="node filled">
+          <div class="node-top"><span class="node-code">T2 · 탭 2</span></div>
+          <div class="node-name">연습</div>
+          <div class="node-val">수준 맞춤 추천 · 듣기/독화/말하기/상황 대화 선택</div>
+        </div>
+        <div class="col-stem"></div>
+        <div class="sub-list">
+          <div class="sub-node">
+            <span class="sub-left">P2 듣기 단원 상세</span>
+            <span class="sub-right">L0~L7</span>
+          </div>
+          <div class="sub-node full">
+            <span class="sub-left">P3 독화 문제</span>
+            <span class="sub-right">3D 얼굴</span>
+          </div>
+          <div class="sub-node">
+            <span class="sub-left">P4 독화 비교·아무 말</span>
+            <span class="sub-right">3D 얼굴</span>
+          </div>
+          <div class="sub-node full">
+            <span class="sub-left">P5 말하기 연습</span>
+            <span class="sub-right">참고 점수</span>
+          </div>
+          <div class="sub-node full">
+            <span class="sub-left">P6 상황 대화 연습</span>
+            <span class="sub-right">장소 10종</span>
+          </div>
+          <div class="sub-node full">
+            <span class="sub-left">P7 복습 세션</span>
+            <span class="sub-right">간격 반복</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 열 3: 카드 -->
+      <div class="col">
+        <div class="node filled">
+          <div class="node-top"><span class="node-code">T3 · 탭 3</span></div>
+          <div class="node-name">카드</div>
+          <div class="node-val">직접 입력 · 자주 쓰는 6장 (현장 3초 · 영구 무료)</div>
+        </div>
+        <div class="col-stem"></div>
+        <div class="sub-list">
+          <div class="sub-node full">
+            <span class="sub-left">C1 큰 글씨 보여 주기</span>
+            <span class="sub-right">180° 뒤집기</span>
+          </div>
+          <div class="sub-node">
+            <span class="sub-left">C2 카드 만들기·편집</span>
+            <span class="sub-right">직접 추가</span>
+          </div>
+          <div class="sub-node full">
+            <span class="sub-left">C3 마주 보고 글로</span>
+            <span class="sub-right">기기 안 인식</span>
+          </div>
+          <div class="sub-node">
+            <span class="sub-left">C4 함께 카드</span>
+            <span class="sub-right">링크 공유</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 열 4: 기록 -->
+      <div class="col">
+        <div class="node filled">
+          <div class="node-top"><span class="node-code">T4 · 탭 4</span></div>
+          <div class="node-name">기록</div>
+          <div class="node-val">20자모 소리 지도 · 주간 요약 · 헷갈린 소리 복습</div>
+        </div>
+        <div class="col-stem"></div>
+        <div class="sub-list">
+          <div class="sub-node">
+            <span class="sub-left">R1 소리 지도 상세</span>
+            <span class="sub-right">20자모</span>
+          </div>
+          <div class="sub-node">
+            <span class="sub-left">R2 주간·전이 추이</span>
+            <span class="sub-right">새 화자</span>
+          </div>
+          <div class="sub-node">
+            <span class="sub-left">R3 내 귀 노트</span>
+            <span class="sub-right">소리 맞춤</span>
+          </div>
+          <div class="sub-node full">
+            <span class="sub-left">R4 병원 제출 보고서</span>
+            <span class="sub-right">인쇄·PDF</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 열 5: 설정(헤더) -->
+      <div class="col">
+        <div class="node primary">
+          <div class="node-top"><span class="node-code">H1 · 헤더 우측</span></div>
+          <div class="node-name">설정(나)</div>
+          <div class="node-val">접근성 즉시 조절 · 프로필 · 숙제 · 요금제</div>
+        </div>
+        <div class="col-stem"></div>
+        <div class="sub-list">
+          <div class="sub-node">
+            <span class="sub-left">S1 정도 프로필·체크</span>
+            <span class="sub-right">4주 재점검</span>
+          </div>
+          <div class="sub-node">
+            <span class="sub-left">S2 보기·접근성</span>
+            <span class="sub-right">200%·무음</span>
+          </div>
+          <div class="sub-node">
+            <span class="sub-left">S3 가족 목소리</span>
+            <span class="sub-right">초대 링크</span>
+          </div>
+          <div class="sub-node">
+            <span class="sub-left">S4 선생님 숙제 연결</span>
+            <span class="sub-right">코드 동의</span>
+          </div>
+          <div class="sub-node">
+            <span class="sub-left">S5 요금제</span>
+            <span class="sub-right">베타 무료</span>
+          </div>
+          <div class="sub-node">
+            <span class="sub-left">S6 계정·내 데이터</span>
+            <span class="sub-right">삭제·백업</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-items">
+      <span class="leg"><span class="swatch s-dark"></span>1층 하단 고정 4탭 (97.5px 균등 폭)</span>
+      <span class="leg"><span class="swatch s-white"></span>일반 화면 · 세부 화면</span>
+      <span class="leg"><span class="swatch s-full"></span>집중 풀스크린 (하단 탭 바 숨김)</span>
+    </div>
+    <div>비의료 고지: 진단·치료하지 않아요 · 기계 생성 음성 · 참고 점수</div>
+  </div>
+</body>
+</html>

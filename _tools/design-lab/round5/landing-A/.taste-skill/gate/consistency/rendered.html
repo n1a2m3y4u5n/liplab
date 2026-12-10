@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="ko" data-type="software" data-radius="round" data-buttons="pill" data-motion="" class="js m-enter mo-js sda pin m-enter-done mo-safe" data-moments-ready="2"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>립랩: 소리가 보이는 한국어 말소리 연습실</title>
+<meta name="description" content="비슷한 말소리를 모양으로 보여 주고, 내 귀에 맞춰 하루 5~10분 연습하는 한국어 앱 립랩. 베타 동안은 모두 무료예요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="립랩: 소리가 보이는 한국어 말소리 연습실">
+<meta property="og:description" content="듣기, 독화, 말하기, 대화 카드를 눈으로 연습해요. 베타 동안 무료예요.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FFF3D1">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
+<link rel="preload" href="fonts/WantedSansVariable.woff2" as="font" type="font/woff2" crossorigin="">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="css/a.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="stylesheet" href="http://127.0.0.1:5200/landing-A/assets/moments/word-highlight/moment.css"><link rel="stylesheet" href="http://127.0.0.1:5200/landing-A/assets/moments/iris-opens/moment.css"></head>
+<body>
+<!-- deal: kind software · 색 체계 「소리가 터진다」(기능마다 제 색 면, 보라 대신 분홍) · hero 첫 화면 물리 공 + 소·조 파형 ·
+     moments: word-highlight(#doka), iris-opens(#price) · nav 알약 · footer 고지·출처 · 단추 pill -->
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="dk-clip"><path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z"></path></clipPath>
+    <symbol id="dk-body" viewBox="0 0 240 240">
+      <g clip-path="url(#dk-clip)"><rect width="240" height="240" style="fill:var(--ds,#2463EB)"></rect><circle cx="104" cy="96" r="109" style="fill:var(--dl,#4A8DFF)"></circle></g>
+      <path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z" style="fill:none;stroke:var(--ink,#1A1530);stroke-width:7"></path>
+      <circle cx="57" cy="118" r="12" style="fill:#fff;fill-opacity:.4"></circle><circle cx="183" cy="118" r="12" style="fill:#fff;fill-opacity:.4"></circle>
+    </symbol>
+    <symbol id="dk-cheer" viewBox="0 0 240 240"><use href="#dk-body"></use>
+      <circle cx="94" cy="100" r="15.5" style="fill:var(--ink,#1A1530)"></circle><circle cx="89" cy="95" r="4.6" fill="#fff"></circle>
+      <circle cx="146" cy="100" r="15.5" style="fill:var(--ink,#1A1530)"></circle><circle cx="141" cy="95" r="4.6" fill="#fff"></circle>
+      <path d="M90 142C100 170 140 170 150 142" style="fill:none;stroke:#fff;stroke-width:11.5;stroke-linecap:round"></path>
+    </symbol>
+    <symbol id="dk-happy" viewBox="0 0 240 240"><use href="#dk-body"></use>
+      <path d="M80 108C85 93 103 93 108 108M132 108C137 93 155 93 160 108" style="fill:none;stroke:var(--ink,#1A1530);stroke-width:10.5;stroke-linecap:round"></path>
+      <path d="M86 140C96 174 144 174 154 140" style="fill:none;stroke:#fff;stroke-width:11.5;stroke-linecap:round"></path>
+    </symbol>
+    <symbol id="dk-think" viewBox="0 0 240 240"><use href="#dk-body"></use>
+      <circle cx="102" cy="98" r="14.5" style="fill:var(--ink,#1A1530)"></circle><circle cx="97.4" cy="93.4" r="4" fill="#fff"></circle>
+      <circle cx="152" cy="98" r="14.5" style="fill:var(--ink,#1A1530)"></circle><circle cx="147.4" cy="93.4" r="4" fill="#fff"></circle>
+      <path d="M110 152C119 156 131 155 138 149" style="fill:none;stroke:#fff;stroke-width:11;stroke-linecap:round"></path>
+    </symbol>
+    <symbol id="dk-rest" viewBox="0 0 240 240"><use href="#dk-body"></use>
+      <path d="M80 104C86 115 102 115 108 104M132 104C138 115 154 115 160 104" style="fill:none;stroke:var(--ink,#1A1530);stroke-width:9.5;stroke-linecap:round"></path>
+      <path d="M103 146C110 158 130 158 137 146" style="fill:none;stroke:#fff;stroke-width:10;stroke-linecap:round"></path>
+    </symbol>
+    <symbol id="i-wave" viewBox="0 0 256 256"><path d="M56,96v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0ZM88,24a8,8,0,0,0-8,8V224a8,8,0,0,0,16,0V32A8,8,0,0,0,88,24Zm40,32a8,8,0,0,0-8,8V192a8,8,0,0,0,16,0V64A8,8,0,0,0,128,56Zm40,32a8,8,0,0,0-8,8v64a8,8,0,0,0,16,0V96A8,8,0,0,0,168,88Zm40-16a8,8,0,0,0-8,8v96a8,8,0,0,0,16,0V80A8,8,0,0,0,208,72Z"></path></symbol>
+    <symbol id="i-arrow" viewBox="0 0 256 256"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"></path></symbol>
+    <symbol id="i-check" viewBox="0 0 256 256"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"></path></symbol>
+    <symbol id="i-plus" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#main">본문으로 바로가기</a>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="#top" aria-label="립랩 맨 위로"><svg viewBox="0 0 256 256" aria-hidden="true"><use href="#i-wave"></use></svg>립랩</a>
+    <nav class="nav" aria-label="바로가기">
+      <a href="#features">기능</a><a href="#fit">맞춤</a><a href="#price">요금</a><a href="#faq">질문</a>
+    </nav>
+    <button class="calm" type="button" id="calm" aria-pressed="false">움직임 멈추기</button>
+    <a class="btn btn--primary btn--sm" href="../web/index.html#/onboarding/welcome">시작하기</a>
+  </div>
+</header>
+
+<canvas class="fx-layer" id="fx" aria-hidden="true" width="1440" height="900"></canvas>
+<div class="peek" id="peek" aria-hidden="true"><svg viewBox="0 0 240 240"><use href="#dk-cheer"></use></svg></div>
+
+<main id="main">
+
+<!-- ═════ 0. 첫 화면 · 크림 바탕 위 다섯 색 공이 떨어져 쌓이고, 소·조를 누르면 파형이 터진다 ═════ -->
+<section class="hero sec is-still is-entered" id="top" data-enter="" data-p="" style="--g: var(--cream); --tilt: -10; --dir: 1;" aria-labelledby="h-hero">
+  <canvas class="hero-balls" id="balls" aria-hidden="true" width="1440" height="812"></canvas>
+  <div class="deco" aria-hidden="true"><div class="stk" style="--x: 92.5%; --y: 46.9%; --s: 72px; --r: 17; --fl: 10; --spin: 21; --c: #FFA53A;"><svg viewBox="0 0 100 100"><rect x="7" y="35" width="14" height="30" rx="7" fill="#FFA53A" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect><rect x="25" y="15" width="14" height="70" rx="7" fill="#FFA53A" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect><rect x="43" y="5" width="14" height="90" rx="7" fill="#FFA53A" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect><rect x="61" y="22" width="14" height="56" rx="7" fill="#FFA53A" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect><rect x="79" y="32" width="14" height="36" rx="7" fill="#FFA53A" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect></svg></div><div class="stk" style="--x: 1.0%; --y: 81.0%; --s: 126px; --r: -5; --fl: 11; --spin: -32; --c: #FFA53A;"><svg viewBox="0 0 100 100"><path d="M6 50 C18 20 30 20 38 50 S58 80 66 50 S86 20 94 50" fill="none" stroke="#1A1530" stroke-width="20" stroke-linecap="round"></path><path d="M6 50 C18 20 30 20 38 50 S58 80 66 50 S86 20 94 50" fill="none" stroke="#FFA53A" stroke-width="11" stroke-linecap="round"></path></svg></div><div class="stk" style="--x: 43.4%; --y: 92.0%; --s: 103px; --r: 0; --fl: -1; --spin: 88; --c: #FFFFFF;"><svg viewBox="0 0 100 100"><rect x="7" y="35" width="14" height="30" rx="7" fill="#FFFFFF" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect><rect x="25" y="15" width="14" height="70" rx="7" fill="#FFFFFF" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect><rect x="43" y="5" width="14" height="90" rx="7" fill="#FFFFFF" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect><rect x="61" y="22" width="14" height="56" rx="7" fill="#FFFFFF" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect><rect x="79" y="32" width="14" height="36" rx="7" fill="#FFFFFF" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect></svg></div><div class="stk" style="--x: 64.7%; --y: 89.6%; --s: 60px; --r: -10; --fl: 18; --spin: 72; --c: #A3E04B;"><svg viewBox="0 0 100 100"><rect x="6" y="30" width="88" height="40" rx="20" fill="#A3E04B" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect></svg></div><div class="stk" style="--x: 25.4%; --y: 95.8%; --s: 127px; --r: -5; --fl: 19; --spin: -10; --c: #FF7657;"><svg viewBox="0 0 100 100"><path d="M6 50 C18 20 30 20 38 50 S58 80 66 50 S86 20 94 50" fill="none" stroke="#1A1530" stroke-width="20" stroke-linecap="round"></path><path d="M6 50 C18 20 30 20 38 50 S58 80 66 50 S86 20 94 50" fill="none" stroke="#FF7657" stroke-width="11" stroke-linecap="round"></path></svg></div><div class="stk stk-chip" style="--x: 3.0%; --y: 58.5%; --s: 92px; --r: -26; --fl: 10; --spin: -30; --c: #A3E04B;">바</div><div class="stk" style="--x: 1.6%; --y: 75.8%; --s: 51px; --r: 30; --fl: 18; --spin: 56; --c: #A3E04B;"><svg viewBox="0 0 100 100"><rect x="7" y="35" width="14" height="30" rx="7" fill="#A3E04B" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect><rect x="25" y="15" width="14" height="70" rx="7" fill="#A3E04B" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect><rect x="43" y="5" width="14" height="90" rx="7" fill="#A3E04B" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect><rect x="61" y="22" width="14" height="56" rx="7" fill="#A3E04B" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect><rect x="79" y="32" width="14" height="36" rx="7" fill="#A3E04B" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect></svg></div><div class="stk" style="--x: -1.0%; --y: 83.2%; --s: 77px; --r: 16; --fl: 30; --spin: 80; --c: #46DDB8;"><svg viewBox="0 0 100 100"><path d="M6 50 C18 20 30 20 38 50 S58 80 66 50 S86 20 94 50" fill="none" stroke="#1A1530" stroke-width="20" stroke-linecap="round"></path><path d="M6 50 C18 20 30 20 38 50 S58 80 66 50 S86 20 94 50" fill="none" stroke="#46DDB8" stroke-width="11" stroke-linecap="round"></path></svg></div></div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1 id="h-hero" class="h1" data-enter-whole=""><span class="h1-l">소리가 보이는</span> <span class="h1-l">연습실, 립랩</span></h1>
+      <p class="say">비슷한 말소리를 모양으로 보여 주고, 내 귀에 맞춰 하루 5~10분 연습해요.</p>
+      <div class="btn-row">
+        <a class="btn btn--primary btn--xl" href="../web/index.html#/onboarding/welcome">시작하기<svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+        <p class="fact">베타 동안 모두 무료</p>
+      </div>
+    </div>
+    <div class="live" data-enter-media="">
+      <p class="live-t">‘소’와 ‘조’를 눌러 보세요</p>
+      <div class="wrow">
+        <button class="syl" type="button" data-wave-btn="so" aria-pressed="true" aria-label="소 소리 모양 그리기">소</button>
+        <div class="bars" data-bars="so" aria-hidden="true"><i class="f" style="--i: 0; --a: 0.251;"></i><i class="f" style="--i: 1; --a: 0.407;"></i><i class="f" style="--i: 2; --a: 0.358;"></i><i class="f" style="--i: 3; --a: 0.327;"></i><i class="f" style="--i: 4; --a: 0.276;"></i><i class="f" style="--i: 5; --a: 0.431;"></i><i class="f" style="--i: 6; --a: 0.411;"></i><i class="f" style="--i: 7; --a: 0.341;"></i><i class="f" style="--i: 8; --a: 0.347;"></i><i class="f" style="--i: 9; --a: 0.346;"></i><i class="f" style="--i: 10; --a: 0.206;"></i><i class="f" style="--i: 11; --a: 0.366;"></i><i class="f" style="--i: 12; --a: 0.371;"></i><i class="f" style="--i: 13; --a: 0.312;"></i><i class="" style="--i: 14; --a: 0.123;"></i><i class="" style="--i: 15; --a: 0.305;"></i><i class="" style="--i: 16; --a: 0.459;"></i><i class="" style="--i: 17; --a: 0.428;"></i><i class="" style="--i: 18; --a: 0.481;"></i><i class="" style="--i: 19; --a: 0.724;"></i><i class="" style="--i: 20; --a: 0.757;"></i><i class="" style="--i: 21; --a: 0.603;"></i><i class="" style="--i: 22; --a: 0.725;"></i><i class="" style="--i: 23; --a: 0.950;"></i><i class="" style="--i: 24; --a: 0.820;"></i><i class="" style="--i: 25; --a: 0.661;"></i><i class="" style="--i: 26; --a: 0.851;"></i><i class="" style="--i: 27; --a: 0.950;"></i><i class="" style="--i: 28; --a: 0.710;"></i><i class="" style="--i: 29; --a: 0.626;"></i><i class="" style="--i: 30; --a: 0.794;"></i><i class="" style="--i: 31; --a: 0.730;"></i><i class="" style="--i: 32; --a: 0.489;"></i><i class="" style="--i: 33; --a: 0.466;"></i><i class="" style="--i: 34; --a: 0.501;"></i><i class="" style="--i: 35; --a: 0.333;"></i><i class="" style="--i: 36; --a: 0.160;"></i><i class="" style="--i: 37; --a: 0.050;"></i></div>
+      </div>
+      <div class="wrow">
+        <button class="syl" type="button" data-wave-btn="jo" aria-pressed="false" aria-label="조 소리 모양 그리기">조</button>
+        <div class="bars" data-bars="jo" aria-hidden="true"><i class="" style="--i: 0; --a: 0.050;"></i><i class="" style="--i: 1; --a: 0.050;"></i><i class="" style="--i: 2; --a: 0.050;"></i><i class="" style="--i: 3; --a: 0.050;"></i><i class="f" style="--i: 4; --a: 0.950;"></i><i class="f" style="--i: 5; --a: 0.660;"></i><i class="f" style="--i: 6; --a: 0.320;"></i><i class="f" style="--i: 7; --a: 0.157;"></i><i class="f" style="--i: 8; --a: 0.157;"></i><i class="f" style="--i: 9; --a: 0.157;"></i><i class="" style="--i: 10; --a: 0.050;"></i><i class="" style="--i: 11; --a: 0.215;"></i><i class="" style="--i: 12; --a: 0.265;"></i><i class="" style="--i: 13; --a: 0.369;"></i><i class="" style="--i: 14; --a: 0.560;"></i><i class="" style="--i: 15; --a: 0.532;"></i><i class="" style="--i: 16; --a: 0.530;"></i><i class="" style="--i: 17; --a: 0.759;"></i><i class="" style="--i: 18; --a: 0.762;"></i><i class="" style="--i: 19; --a: 0.633;"></i><i class="" style="--i: 20; --a: 0.831;"></i><i class="" style="--i: 21; --a: 0.925;"></i><i class="" style="--i: 22; --a: 0.718;"></i><i class="" style="--i: 23; --a: 0.800;"></i><i class="" style="--i: 24; --a: 0.979;"></i><i class="" style="--i: 25; --a: 0.780;"></i><i class="" style="--i: 26; --a: 0.712;"></i><i class="" style="--i: 27; --a: 0.905;"></i><i class="" style="--i: 28; --a: 0.785;"></i><i class="" style="--i: 29; --a: 0.601;"></i><i class="" style="--i: 30; --a: 0.721;"></i><i class="" style="--i: 31; --a: 0.689;"></i><i class="" style="--i: 32; --a: 0.470;"></i><i class="" style="--i: 33; --a: 0.469;"></i><i class="" style="--i: 34; --a: 0.461;"></i><i class="" style="--i: 35; --a: 0.276;"></i><i class="" style="--i: 36; --a: 0.166;"></i><i class="" style="--i: 37; --a: 0.050;"></i></div>
+      </div>
+      <p class="live-r" id="wread" aria-live="polite">‘소’는 ㅅ이 길게 바람처럼 번진 뒤 모음이 와요.</p>
+      <p class="live-n">소리는 나지 않아요. 차이를 보여 주려고 단순하게 그린 파형이에요.</p>
+    </div>
+  </div>
+  <div class="band" aria-hidden="true" style="--skew: -0.14;"><div class="band-row" data-band="" style="--band-dir: reverse; --band-t: 43s;"><span><i style="--c:#A3E04B"></i>내 귀에 맞춤</span><span><i style="--c:#A3E04B"></i>대화 카드</span><span><i style="--c:#A3E04B"></i>베타 무료</span><span><i style="--c:#A3E04B"></i>바 · 파</span><span><i style="--c:#FFD12E"></i>소 · 조</span><span><i style="--c:#FF7657"></i>초 · 고</span><span><i style="--c:#9AD8FF"></i>하루 5~10분</span><span><i style="--c:#FFD12E"></i>독화</span><span><i style="--c:#FFA53A"></i>사 · 자</span><span><i style="--c:#FF7DB8"></i>듣기</span><span><i style="--c:#9AD8FF"></i>우유</span><span><i style="--c:#FFD12E"></i>말하기</span><span><i style="--c:#4A8DFF"></i>내 귀에 맞춤</span><span><i style="--c:#4A8DFF"></i>대화 카드</span><span><i style="--c:#9AD8FF"></i>베타 무료</span><span><i style="--c:#46DDB8"></i>바 · 파</span><span><i style="--c:#4A8DFF"></i>소 · 조</span><span><i style="--c:#FF7DB8"></i>초 · 고</span><span><i style="--c:#46DDB8"></i>하루 5~10분</span><span><i style="--c:#A3E04B"></i>독화</span><span><i style="--c:#FF7DB8"></i>사 · 자</span><span><i style="--c:#A3E04B"></i>듣기</span><span><i style="--c:#FF7657"></i>우유</span><span><i style="--c:#A3E04B"></i>말하기</span></div></div>
+</section>
+
+<!-- ═════ 1. 장면 · 민트 · 끊긴 파형이 자라난다 ═════ -->
+<section class="sec scenes" id="scenes" data-p="" data-tone="mint" style="--g: var(--mint); --tilt: -10; --dir: -1;" aria-labelledby="h-scenes" data-in="split">
+  <div class="edge" aria-hidden="true"><svg viewBox="0 0 2400 120" preserveAspectRatio="none"><path d="M0 60 C100.0 14.0 100.0 14.0 200.0 60 S300.0 106.0 400.0 60 C500.0 14.0 500.0 14.0 600.0 60 S700.0 106.0 800.0 60 C900.0 14.0 900.0 14.0 1000.0 60 S1100.0 106.0 1200.0 60 C1300.0 14.0 1300.0 14.0 1400.0 60 S1500.0 106.0 1600.0 60 C1700.0 14.0 1700.0 14.0 1800.0 60 S1900.0 106.0 2000.0 60 C2100.0 14.0 2100.0 14.0 2200.0 60 S2300.0 106.0 2400.0 60 V120 H0Z"></path></svg></div>
+  <div class="deco" aria-hidden="true"><div class="stk" style="--x: 98.4%; --y: 71.0%; --s: 102px; --r: -19; --fl: -20; --spin: -5; --c: #FF7657;"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#1A1530" stroke-width="22"></circle><circle cx="50" cy="50" r="38" fill="none" stroke="#FF7657" stroke-width="13"></circle></svg></div><div class="stk" style="--x: -1.6%; --y: 76.2%; --s: 115px; --r: -18; --fl: 14; --spin: 87; --c: #FF7657;"><svg viewBox="0 0 100 100"><rect x="6" y="30" width="88" height="40" rx="20" fill="#FF7657" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect></svg></div><div class="stk" style="--x: -2.0%; --y: 33.7%; --s: 132px; --r: -36; --fl: 0; --spin: -71; --c: #FF7DB8;"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#1A1530" stroke-width="22"></circle><circle cx="50" cy="50" r="38" fill="none" stroke="#FF7DB8" stroke-width="13"></circle></svg></div><div class="stk" style="--x: 62.9%; --y: 92.1%; --s: 128px; --r: 8; --fl: 18; --spin: -37; --c: #FFFFFF;"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#1A1530" stroke-width="22"></circle><circle cx="50" cy="50" r="38" fill="none" stroke="#FFFFFF" stroke-width="13"></circle></svg></div><div class="stk" style="--x: 3.3%; --y: 64.2%; --s: 79px; --r: -34; --fl: -5; --spin: -59; --c: #4A8DFF;"><svg viewBox="0 0 100 100"><path d="M50 8 L92 84 Q94 90 86 90 L14 90 Q6 90 8 84 Z" fill="#4A8DFF" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></path></svg></div></div>
+  <div class="wrap">
+    <h2 id="h-scenes" class="mega" data-split="" aria-label="말소리는 자주 끊겨요"><span class="wd" aria-hidden="true"><span class="ch" style="--i: 0; --dx: -0.13; --dy: -0.11; --r: -48;">말</span><span class="ch" style="--i: 1; --dx: -0.12; --dy: -0.94; --r: 45;">소</span><span class="ch" style="--i: 2; --dx: -1.33; --dy: 0.13; --r: 75;">리</span><span class="ch" style="--i: 3; --dx: -1.19; --dy: -0.47; --r: 26;">는</span></span> <span class="wd" aria-hidden="true"><span class="ch" style="--i: 4; --dx: -0.05; --dy: -0.65; --r: -15;">자</span><span class="ch" style="--i: 5; --dx: -1.34; --dy: 0.41; --r: -45;">주</span></span> <span class="wd" aria-hidden="true"><span class="ch" style="--i: 6; --dx: 0.79; --dy: -0.17; --r: -57;">끊</span><span class="ch" style="--i: 7; --dx: 0.20; --dy: -0.87; --r: -55;">겨</span><span class="ch" style="--i: 8; --dx: -1.06; --dy: 0.31; --r: 25;">요</span></span></h2>
+    <p class="say">병원 접수, 회의실, 전화 한 통. 난청이 있는 분, 보청기·인공와우를 쓰는 분을 위해 만들어요.</p>
+    <div class="cutwave" aria-hidden="true" data-cutwave=""><i class="" style="--i:0;--a:0.362"></i><i class="" style="--i:1;--a:0.387"></i><i class="" style="--i:2;--a:0.474"></i><i class="cut" style="--i:3;--a:0.429"></i><i class="cut" style="--i:4;--a:0.403"></i><i class="cut" style="--i:5;--a:0.329"></i><i class="cut" style="--i:6;--a:0.309"></i><i class="cut" style="--i:7;--a:0.333"></i><i class="cut" style="--i:8;--a:0.363"></i><i class="cut" style="--i:9;--a:0.360"></i><i class="cut" style="--i:10;--a:0.525"></i><i class="cut" style="--i:11;--a:0.532"></i><i class="cut" style="--i:12;--a:0.762"></i><i class="cut" style="--i:13;--a:0.701"></i><i class="" style="--i:14;--a:0.615"></i><i class="" style="--i:15;--a:0.661"></i><i class="" style="--i:16;--a:0.437"></i><i class="" style="--i:17;--a:0.274"></i><i class="" style="--i:18;--a:0.514"></i><i class="" style="--i:19;--a:0.583"></i><i class="" style="--i:20;--a:0.859"></i><i class="cut" style="--i:21;--a:0.782"></i><i class="cut" style="--i:22;--a:0.907"></i><i class="cut" style="--i:23;--a:0.806"></i><i class="cut" style="--i:24;--a:0.532"></i><i class="" style="--i:25;--a:0.407"></i><i class="" style="--i:26;--a:0.369"></i><i class="" style="--i:27;--a:0.426"></i><i class="" style="--i:28;--a:0.650"></i><i class="" style="--i:29;--a:0.529"></i><i class="" style="--i:30;--a:0.534"></i><i class="" style="--i:31;--a:0.415"></i><i class="" style="--i:32;--a:0.359"></i><i class="" style="--i:33;--a:0.371"></i><i class="" style="--i:34;--a:0.305"></i><i class="" style="--i:35;--a:0.363"></i><i class="" style="--i:36;--a:0.408"></i><i class="" style="--i:37;--a:0.544"></i><i class="" style="--i:38;--a:0.492"></i><i class="" style="--i:39;--a:0.603"></i><i class="" style="--i:40;--a:0.583"></i><i class="" style="--i:41;--a:0.445"></i><i class="" style="--i:42;--a:0.356"></i><i class="" style="--i:43;--a:0.478"></i><i class="" style="--i:44;--a:0.596"></i><i class="" style="--i:45;--a:0.827"></i><i class="" style="--i:46;--a:1.000"></i><i class="" style="--i:47;--a:0.948"></i><i class="" style="--i:48;--a:0.742"></i><i class="" style="--i:49;--a:0.602"></i><i class="" style="--i:50;--a:0.490"></i><i class="" style="--i:51;--a:0.364"></i><i class="" style="--i:52;--a:0.578"></i><i class="" style="--i:53;--a:0.763"></i><i class="" style="--i:54;--a:0.847"></i><i class="" style="--i:55;--a:0.718"></i><i class="" style="--i:56;--a:0.670"></i><i class="" style="--i:57;--a:0.514"></i><i class="" style="--i:58;--a:0.472"></i><i class="" style="--i:59;--a:0.401"></i><i class="" style="--i:60;--a:0.293"></i><i class="" style="--i:61;--a:0.372"></i><i class="" style="--i:62;--a:0.286"></i><i class="" style="--i:63;--a:0.371"></i><i class="" style="--i:64;--a:0.381"></i><i class="" style="--i:65;--a:0.419"></i><i class="" style="--i:66;--a:0.365"></i><i class="" style="--i:67;--a:0.456"></i><i class="" style="--i:68;--a:0.349"></i><i class="" style="--i:69;--a:0.366"></i><i class="" style="--i:70;--a:0.651"></i><i class="" style="--i:71;--a:0.612"></i></div>
+    <ul class="scene-row">
+      <li class="scene">
+        <svg class="scene-art" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360"><style>.ll-b{fill:var(--brand,var(--c-brand,#155DFC))}.ll-d{fill:var(--brand-deep,var(--brand-press,var(--c-brand-press,#193CB8)))}.ll-db{fill:var(--doka-lit,var(--brand,var(--c-brand,#155DFC)))}.ll-ds{fill:var(--doka-shade,var(--brand-deep,var(--brand-press,var(--c-brand-press,#193CB8))))}.ll-t{fill:var(--brand-tint,var(--c-brand-tint-2,var(--tint,#DBEAFE)))}.ll-i{fill:var(--ink,var(--c-ink,#101828))}.ll-n{fill:var(--ink-soft,var(--secondary,var(--c-ink-2,#4A5565)))}.ll-m{fill:var(--muted,var(--subtle,var(--c-subtle,#E5E7EB)))}.ll-s{fill:var(--surface,var(--c-surface,#FFFFFF))}.ll-a{fill:var(--accent,var(--wave-a,var(--c-accent,var(--brand,var(--c-brand,#155DFC)))))}.ll-p1{fill:var(--person-1,#6B7280)}.ll-p2{fill:var(--person-2,#9CA3AF)}.ll-dk-bg{fill:var(--doka-backing,none)}.ll-ey{fill:var(--doka-eye,var(--ink,var(--c-ink,#101828)))}.ll-ck{fill:var(--doka-cheek,#FFFFFF);fill-opacity:.4}.ll-k{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.ll-kb{stroke:var(--brand,var(--c-brand,#155DFC))}.ll-kt{stroke:var(--brand-tint,var(--c-brand-tint-2,var(--tint,#DBEAFE)))}.ll-ki{stroke:var(--ink,var(--c-ink,#101828))}.ll-kn{stroke:var(--ink-soft,var(--secondary,var(--c-ink-2,#4A5565)))}.ll-ks{stroke:var(--surface,var(--c-surface,#FFFFFF))}.ll-ka{stroke:var(--accent,var(--wave-a,var(--c-accent,var(--brand,var(--c-brand,#155DFC)))))}.ll-km{stroke:var(--muted,var(--subtle,var(--c-subtle,#E5E7EB)))}.ll-ke{stroke:var(--doka-eye,var(--ink,var(--c-ink,#101828)))}.ll-ko{stroke:var(--doka-smile,#FFFFFF)}</style><defs><clipPath id="ll-dk-intro-life-hospital"><path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z"></path></clipPath></defs>
+<rect x="368" y="48" width="72" height="72" rx="18" class="ll-b"></rect>
+<rect x="396" y="60" width="16" height="48" rx="4" class="ll-s"></rect>
+<rect x="382" y="76" width="44" height="16" rx="4" class="ll-s"></rect>
+<path d="M258 206V175.2C258 153.6 274.8 144.4 300 144.4S342 153.6 342 175.2V206Z" class="ll-p1"></path>
+<circle cx="300" cy="115.7" r="23.8" class="ll-p2"></circle>
+<path d="M276.2 118.1A23.8 23.8 0 0 1 323.8 118.1C309.5 107.4 288.1 107.4 276.2 118.1Z" class="ll-p1"></path>
+<circle cx="313.1" cy="90.7" r="9" class="ll-p1"></circle>
+<rect x="148" y="74" width="116" height="60" rx="18" class="ll-t"></rect>
+<path d="M258 104L284 114L258 122Z" class="ll-t"></path>
+<rect x="166" y="90" width="76" height="8" rx="4" class="ll-a"></rect>
+<rect x="166" y="106" width="52" height="8" rx="4" class="ll-n"></rect>
+<rect x="176" y="220" width="272" height="96" rx="8" class="ll-m"></rect>
+<rect x="164" y="202" width="296" height="20" rx="10" class="ll-i"></rect>
+<ellipse cx="312" cy="319" rx="160" ry="14.4" class="ll-i" fill-opacity="0.08"></ellipse>
+<ellipse cx="96" cy="319" rx="60" ry="5.4" class="ll-i" fill-opacity="0.08"></ellipse>
+<g transform="translate(96 316) rotate(0) scale(0.7083) translate(-120 -208)"><circle cx="120" cy="112" r="125" class="ll-dk-bg"></circle><g clip-path="url(#ll-dk-intro-life-hospital)"><rect x="0" y="0" width="240" height="240" class="ll-ds"></rect><circle cx="104" cy="96" r="109" class="ll-db"></circle></g><circle cx="57" cy="116" r="12" class="ll-ck"></circle><circle cx="183" cy="116" r="12" class="ll-ck"></circle><circle cx="103" cy="102" r="15.5" class="ll-ey"></circle><circle cx="151" cy="102" r="15.5" class="ll-ey"></circle><path d="M90 142C100 170 140 170 150 142" class="ll-k ll-ko" style="stroke-width:7.1"></path></g>
+<circle cx="56" cy="164" r="8" class="ll-k ll-kb"></circle>
+<circle cx="72" cy="136" r="5" class="ll-t"></circle>
+</svg>
+        <p class="stat"><span class="num">17.3</span><span class="u">%</span></p>
+        <p class="stat-l">병원에 가고 싶어도 못 간 적 있는 장애인 비율이에요.</p>
+      </li>
+      <li class="scene">
+        <svg class="scene-art" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360"><style>.ll-b{fill:var(--brand,var(--c-brand,#155DFC))}.ll-d{fill:var(--brand-deep,var(--brand-press,var(--c-brand-press,#193CB8)))}.ll-db{fill:var(--doka-lit,var(--brand,var(--c-brand,#155DFC)))}.ll-ds{fill:var(--doka-shade,var(--brand-deep,var(--brand-press,var(--c-brand-press,#193CB8))))}.ll-t{fill:var(--brand-tint,var(--c-brand-tint-2,var(--tint,#DBEAFE)))}.ll-i{fill:var(--ink,var(--c-ink,#101828))}.ll-n{fill:var(--ink-soft,var(--secondary,var(--c-ink-2,#4A5565)))}.ll-m{fill:var(--muted,var(--subtle,var(--c-subtle,#E5E7EB)))}.ll-s{fill:var(--surface,var(--c-surface,#FFFFFF))}.ll-a{fill:var(--accent,var(--wave-a,var(--c-accent,var(--brand,var(--c-brand,#155DFC)))))}.ll-p1{fill:var(--person-1,#6B7280)}.ll-p2{fill:var(--person-2,#9CA3AF)}.ll-dk-bg{fill:var(--doka-backing,none)}.ll-ey{fill:var(--doka-eye,var(--ink,var(--c-ink,#101828)))}.ll-ck{fill:var(--doka-cheek,#FFFFFF);fill-opacity:.4}.ll-k{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.ll-kb{stroke:var(--brand,var(--c-brand,#155DFC))}.ll-kt{stroke:var(--brand-tint,var(--c-brand-tint-2,var(--tint,#DBEAFE)))}.ll-ki{stroke:var(--ink,var(--c-ink,#101828))}.ll-kn{stroke:var(--ink-soft,var(--secondary,var(--c-ink-2,#4A5565)))}.ll-ks{stroke:var(--surface,var(--c-surface,#FFFFFF))}.ll-ka{stroke:var(--accent,var(--wave-a,var(--c-accent,var(--brand,var(--c-brand,#155DFC)))))}.ll-km{stroke:var(--muted,var(--subtle,var(--c-subtle,#E5E7EB)))}.ll-ke{stroke:var(--doka-eye,var(--ink,var(--c-ink,#101828)))}.ll-ko{stroke:var(--doka-smile,#FFFFFF)}</style><defs><clipPath id="ll-dk-intro-life-meeting"><path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z"></path></clipPath></defs>
+<rect x="144" y="34" width="192" height="102" rx="18" class="ll-i"></rect>
+<rect x="154" y="44" width="172" height="82" rx="10" class="ll-s"></rect>
+<rect x="170" y="60" width="100" height="8" rx="4" class="ll-n"></rect>
+<rect x="170" y="74" width="68" height="8" rx="4" class="ll-n"></rect>
+<rect x="170" y="102" width="8" height="14" rx="4" class="ll-t"></rect>
+<rect x="186" y="90" width="8" height="26" rx="4" class="ll-t"></rect>
+<rect x="202" y="80" width="8" height="36" rx="4" class="ll-a"></rect>
+<rect x="218" y="90" width="8" height="26" rx="4" class="ll-a"></rect>
+<rect x="234" y="100" width="8" height="16" rx="4" class="ll-a"></rect>
+<rect x="250" y="86" width="8" height="30" rx="4" class="ll-t"></rect>
+<rect x="266" y="96" width="8" height="20" rx="4" class="ll-t"></rect>
+<path d="M50.6 248V222C50.6 203.9 64.8 196.1 86 196.1S121.4 203.9 121.4 222V248Z" class="ll-p1"></path>
+<circle cx="86" cy="171.9" r="20.1" class="ll-p2"></circle>
+<path d="M65.9 173.9A20.1 20.1 0 0 1 106.1 173.9C94 164.9 76 164.9 65.9 173.9Z" class="ll-p1"></path>
+<circle cx="97" cy="150.8" r="7.6" class="ll-p1"></circle>
+<path d="M122.4 248V219C122.4 198.6 138.2 189.9 162 189.9S201.6 198.6 201.6 219V248Z" class="ll-p2"></path>
+<circle cx="162" cy="162.9" r="22.4" class="ll-p1"></circle>
+<path d="M139.6 162.9A22.4 22.4 0 0 1 184.4 162.9C174.3 151.6 153 150.5 139.6 162.9Z" class="ll-p1"></path>
+<rect x="371.5" y="171" width="44.9" height="40.9" rx="13.7" class="ll-p1"></rect>
+<path d="M360.4 248V223.4C360.4 206.1 373.8 198.7 394 198.7S427.6 206.1 427.6 223.4V248Z" class="ll-p1"></path>
+<circle cx="394" cy="175.8" r="19" class="ll-p2"></circle>
+<path d="M375 174.8A19 19 0 0 1 413 174.8C402.6 166.6 385.4 166.6 375 174.8Z" class="ll-p1"></path>
+<path d="M202.9 148.8A16 16 0 0 1 213.8 166.2" class="ll-k ll-ka"></path>
+<path d="M207.3 135.5A30 30 0 0 1 227.7 168.2" class="ll-k ll-ka"></path>
+<g transform="translate(240 250) rotate(0) scale(0.625) translate(-120 -208)"><circle cx="120" cy="112" r="125" class="ll-dk-bg"></circle><g clip-path="url(#ll-dk-intro-life-meeting)"><rect x="0" y="0" width="240" height="240" class="ll-ds"></rect><circle cx="104" cy="96" r="109" class="ll-db"></circle></g><circle cx="57" cy="116" r="12" class="ll-ck"></circle><circle cx="183" cy="116" r="12" class="ll-ck"></circle><circle cx="96" cy="96" r="15.5" class="ll-ey"></circle><circle cx="144" cy="96" r="15.5" class="ll-ey"></circle><path d="M90 142C100 170 140 170 150 142" class="ll-k ll-ko" style="stroke-width:8"></path></g>
+<rect x="24" y="238" width="432" height="16" rx="8" class="ll-n"></rect>
+<rect x="60" y="254" width="14" height="62" rx="5" class="ll-n"></rect>
+<rect x="406" y="254" width="14" height="62" rx="5" class="ll-n"></rect>
+<ellipse cx="240" cy="319" rx="210" ry="18.9" class="ll-i" fill-opacity="0.08"></ellipse>
+</svg>
+        <p class="stat"><span class="num">68.1</span><span class="u">%</span></p>
+        <p class="stat-l">구직 과정에서 차별을 겪었다는 청각장애인 비율이에요.</p>
+      </li>
+      <li class="scene">
+        <svg class="scene-art" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360"><style>.ll-b{fill:var(--brand,var(--c-brand,#155DFC))}.ll-d{fill:var(--brand-deep,var(--brand-press,var(--c-brand-press,#193CB8)))}.ll-db{fill:var(--doka-lit,var(--brand,var(--c-brand,#155DFC)))}.ll-ds{fill:var(--doka-shade,var(--brand-deep,var(--brand-press,var(--c-brand-press,#193CB8))))}.ll-t{fill:var(--brand-tint,var(--c-brand-tint-2,var(--tint,#DBEAFE)))}.ll-i{fill:var(--ink,var(--c-ink,#101828))}.ll-n{fill:var(--ink-soft,var(--secondary,var(--c-ink-2,#4A5565)))}.ll-m{fill:var(--muted,var(--subtle,var(--c-subtle,#E5E7EB)))}.ll-s{fill:var(--surface,var(--c-surface,#FFFFFF))}.ll-a{fill:var(--accent,var(--wave-a,var(--c-accent,var(--brand,var(--c-brand,#155DFC)))))}.ll-p1{fill:var(--person-1,#6B7280)}.ll-p2{fill:var(--person-2,#9CA3AF)}.ll-dk-bg{fill:var(--doka-backing,none)}.ll-ey{fill:var(--doka-eye,var(--ink,var(--c-ink,#101828)))}.ll-ck{fill:var(--doka-cheek,#FFFFFF);fill-opacity:.4}.ll-k{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.ll-kb{stroke:var(--brand,var(--c-brand,#155DFC))}.ll-kt{stroke:var(--brand-tint,var(--c-brand-tint-2,var(--tint,#DBEAFE)))}.ll-ki{stroke:var(--ink,var(--c-ink,#101828))}.ll-kn{stroke:var(--ink-soft,var(--secondary,var(--c-ink-2,#4A5565)))}.ll-ks{stroke:var(--surface,var(--c-surface,#FFFFFF))}.ll-ka{stroke:var(--accent,var(--wave-a,var(--c-accent,var(--brand,var(--c-brand,#155DFC)))))}.ll-km{stroke:var(--muted,var(--subtle,var(--c-subtle,#E5E7EB)))}.ll-ke{stroke:var(--doka-eye,var(--ink,var(--c-ink,#101828)))}.ll-ko{stroke:var(--doka-smile,#FFFFFF)}</style><defs><clipPath id="ll-dk-intro-life-phone"><path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z"></path></clipPath></defs>
+<g transform="rotate(-4 240 206)">
+<rect x="162" y="106" width="156" height="204" rx="28" class="ll-i"></rect>
+<rect x="172" y="118" width="136" height="180" rx="20" class="ll-s"></rect>
+<rect x="184" y="134" width="86" height="42" rx="14" class="ll-t"></rect>
+<rect x="196" y="147" width="54" height="7" rx="3.5" class="ll-n"></rect>
+<rect x="196" y="160" width="36" height="7" rx="3.5" class="ll-n"></rect>
+<rect x="208" y="188" width="86" height="42" rx="14" class="ll-b"></rect>
+<rect x="220" y="201" width="54" height="7" rx="3.5" class="ll-s"></rect>
+<rect x="220" y="214" width="36" height="7" rx="3.5" class="ll-s"></rect>
+<rect x="210" y="261" width="8" height="10" rx="4" class="ll-a"></rect>
+<rect x="225" y="256" width="8" height="20" rx="4" class="ll-a"></rect>
+<rect x="240" y="251" width="8" height="30" rx="4" class="ll-a"></rect>
+<rect x="255" y="256" width="8" height="20" rx="4" class="ll-a"></rect>
+<rect x="270" y="260" width="8" height="12" rx="4" class="ll-a"></rect>
+<rect x="285" y="254" width="8" height="24" rx="4" class="ll-a"></rect>
+<rect x="300" y="259" width="8" height="14" rx="4" class="ll-a"></rect>
+</g>
+<path d="M126.9 217A22 22 0 0 1 126.9 195" class="ll-k ll-ka"></path>
+<path d="M111.4 226A40 40 0 0 1 111.4 186" class="ll-k ll-ka"></path>
+<ellipse cx="240" cy="319" rx="110" ry="9.9" class="ll-i" fill-opacity="0.08"></ellipse>
+<g transform="translate(240 124) rotate(-4) scale(0.5625) translate(-120 -208)"><circle cx="120" cy="112" r="125" class="ll-dk-bg"></circle><g clip-path="url(#ll-dk-intro-life-phone)"><rect x="0" y="0" width="240" height="240" class="ll-ds"></rect><circle cx="104" cy="96" r="109" class="ll-db"></circle></g><circle cx="57" cy="116" r="12" class="ll-ck"></circle><circle cx="183" cy="116" r="12" class="ll-ck"></circle><circle cx="96" cy="108" r="15.5" class="ll-ey"></circle><circle cx="144" cy="108" r="15.5" class="ll-ey"></circle><path d="M90 142C100 170 140 170 150 142" class="ll-k ll-ko" style="stroke-width:8.9"></path></g>
+<circle cx="320" cy="74" r="9" class="ll-k ll-kb"></circle>
+<circle cx="300" cy="48" r="6" class="ll-t"></circle>
+</svg>
+        <p class="stat stat-w">목소리만</p>
+        <p class="stat-l">전화는 입모양이 없어서 알아듣기가 더 어려워요.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═════ 2. 기능 넷 · 휴대폰은 그대로, 물결이 색을 바꾸며 기능이 차례로 바뀐다 ═════ -->
+<section class="sec feat" id="features" data-tone="blue" style="--g: var(--blue-g); --tilt: 7; --dir: -1;" aria-labelledby="h-feat" data-in="split">
+  <div class="edge" aria-hidden="true"><svg viewBox="0 0 2400 120" preserveAspectRatio="none"><path d="M0 60 C100.0 14.0 100.0 14.0 200.0 60 S300.0 106.0 400.0 60 C500.0 14.0 500.0 14.0 600.0 60 S700.0 106.0 800.0 60 C900.0 14.0 900.0 14.0 1000.0 60 S1100.0 106.0 1200.0 60 C1300.0 14.0 1300.0 14.0 1400.0 60 S1500.0 106.0 1600.0 60 C1700.0 14.0 1700.0 14.0 1800.0 60 S1900.0 106.0 2000.0 60 C2100.0 14.0 2100.0 14.0 2200.0 60 S2300.0 106.0 2400.0 60 V120 H0Z"></path></svg></div>
+  <div class="feat-stage" data-step="0">
+    <div class="feat-bg" aria-hidden="true">
+      <div class="fbg" style="--k: 0; --g: var(--blue-g); --in: 1.000;"></div>
+      <div class="fbg" style="--k: 1; --g: var(--coral-g); --in: 0.000;"><svg class="fedge" viewBox="0 0 2400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 C120.0 10.0 120.0 10.0 240.0 60 S360.0 110.0 480.0 60 C600.0 10.0 600.0 10.0 720.0 60 S840.0 110.0 960.0 60 C1080.0 10.0 1080.0 10.0 1200.0 60 S1320.0 110.0 1440.0 60 C1560.0 10.0 1560.0 10.0 1680.0 60 S1800.0 110.0 1920.0 60 C2040.0 10.0 2040.0 10.0 2160.0 60 S2280.0 110.0 2400.0 60 V120 H0Z"></path></svg></div>
+      <div class="fbg" style="--k: 2; --g: var(--lime); --in: 0.000;"><svg class="fedge" viewBox="0 0 2400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 C120.0 10.0 120.0 10.0 240.0 60 S360.0 110.0 480.0 60 C600.0 10.0 600.0 10.0 720.0 60 S840.0 110.0 960.0 60 C1080.0 10.0 1080.0 10.0 1200.0 60 S1320.0 110.0 1440.0 60 C1560.0 10.0 1560.0 10.0 1680.0 60 S1800.0 110.0 1920.0 60 C2040.0 10.0 2040.0 10.0 2160.0 60 S2280.0 110.0 2400.0 60 V120 H0Z"></path></svg></div>
+      <div class="fbg" style="--k: 3; --g: var(--yellow); --in: 0.000;"><svg class="fedge" viewBox="0 0 2400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 C120.0 10.0 120.0 10.0 240.0 60 S360.0 110.0 480.0 60 C600.0 10.0 600.0 10.0 720.0 60 S840.0 110.0 960.0 60 C1080.0 10.0 1080.0 10.0 1200.0 60 S1320.0 110.0 1440.0 60 C1560.0 10.0 1560.0 10.0 1680.0 60 S1800.0 110.0 1920.0 60 C2040.0 10.0 2040.0 10.0 2160.0 60 S2280.0 110.0 2400.0 60 V120 H0Z"></path></svg></div>
+    </div>
+    <div class="wrap feat-wrap">
+      <h2 id="h-feat" class="feat-h">눈으로 하는 연습 네 가지</h2>
+      <div class="feat-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+      <article class="art" data-k="0" style="--g: var(--blue-g); --in: 1.000; --out: 0.000; --lt: 0.000;">
+        <div class="art-fx fx-glyph" aria-hidden="true">
+          <svg viewBox="0 0 1000 520" class="glyph"><defs><clipPath id="gl-clip"><text x="500" y="440" text-anchor="middle" class="gl-t">소조</text></clipPath></defs>
+            <text x="500" y="440" text-anchor="middle" class="gl-t gl-o">소조</text>
+            <g clip-path="url(#gl-clip)" class="gl-bars" data-glyph-bars=""><rect class="gb" x="4" y="0" width="13" height="520" rx="6.5" style="--i:0;--a:0.61"></rect><rect class="gb" x="24" y="0" width="13" height="520" rx="6.5" style="--i:1;--a:0.88"></rect><rect class="gb" x="44" y="0" width="13" height="520" rx="6.5" style="--i:2;--a:0.53"></rect><rect class="gb" x="64" y="0" width="13" height="520" rx="6.5" style="--i:3;--a:0.80"></rect><rect class="gb" x="84" y="0" width="13" height="520" rx="6.5" style="--i:4;--a:0.74"></rect><rect class="gb" x="104" y="0" width="13" height="520" rx="6.5" style="--i:5;--a:0.94"></rect><rect class="gb" x="124" y="0" width="13" height="520" rx="6.5" style="--i:6;--a:0.66"></rect><rect class="gb" x="144" y="0" width="13" height="520" rx="6.5" style="--i:7;--a:0.63"></rect><rect class="gb" x="164" y="0" width="13" height="520" rx="6.5" style="--i:8;--a:0.97"></rect><rect class="gb" x="184" y="0" width="13" height="520" rx="6.5" style="--i:9;--a:0.87"></rect><rect class="gb" x="204" y="0" width="13" height="520" rx="6.5" style="--i:10;--a:0.92"></rect><rect class="gb" x="224" y="0" width="13" height="520" rx="6.5" style="--i:11;--a:0.99"></rect><rect class="gb" x="244" y="0" width="13" height="520" rx="6.5" style="--i:12;--a:0.74"></rect><rect class="gb" x="264" y="0" width="13" height="520" rx="6.5" style="--i:13;--a:0.75"></rect><rect class="gb" x="284" y="0" width="13" height="520" rx="6.5" style="--i:14;--a:0.58"></rect><rect class="gb" x="304" y="0" width="13" height="520" rx="6.5" style="--i:15;--a:0.98"></rect><rect class="gb" x="324" y="0" width="13" height="520" rx="6.5" style="--i:16;--a:0.47"></rect><rect class="gb" x="344" y="0" width="13" height="520" rx="6.5" style="--i:17;--a:0.52"></rect><rect class="gb" x="364" y="0" width="13" height="520" rx="6.5" style="--i:18;--a:0.85"></rect><rect class="gb" x="384" y="0" width="13" height="520" rx="6.5" style="--i:19;--a:0.68"></rect><rect class="gb" x="404" y="0" width="13" height="520" rx="6.5" style="--i:20;--a:0.82"></rect><rect class="gb" x="424" y="0" width="13" height="520" rx="6.5" style="--i:21;--a:1.00"></rect><rect class="gb" x="444" y="0" width="13" height="520" rx="6.5" style="--i:22;--a:0.76"></rect><rect class="gb" x="464" y="0" width="13" height="520" rx="6.5" style="--i:23;--a:0.46"></rect><rect class="gb" x="484" y="0" width="13" height="520" rx="6.5" style="--i:24;--a:0.88"></rect><rect class="gb" x="504" y="0" width="13" height="520" rx="6.5" style="--i:25;--a:0.54"></rect><rect class="gb" x="524" y="0" width="13" height="520" rx="6.5" style="--i:26;--a:0.94"></rect><rect class="gb" x="544" y="0" width="13" height="520" rx="6.5" style="--i:27;--a:0.66"></rect><rect class="gb" x="564" y="0" width="13" height="520" rx="6.5" style="--i:28;--a:0.61"></rect><rect class="gb" x="584" y="0" width="13" height="520" rx="6.5" style="--i:29;--a:0.57"></rect><rect class="gb" x="604" y="0" width="13" height="520" rx="6.5" style="--i:30;--a:0.53"></rect><rect class="gb" x="624" y="0" width="13" height="520" rx="6.5" style="--i:31;--a:0.83"></rect><rect class="gb" x="644" y="0" width="13" height="520" rx="6.5" style="--i:32;--a:0.82"></rect><rect class="gb" x="664" y="0" width="13" height="520" rx="6.5" style="--i:33;--a:0.67"></rect><rect class="gb" x="684" y="0" width="13" height="520" rx="6.5" style="--i:34;--a:0.95"></rect><rect class="gb" x="704" y="0" width="13" height="520" rx="6.5" style="--i:35;--a:0.66"></rect><rect class="gb" x="724" y="0" width="13" height="520" rx="6.5" style="--i:36;--a:0.45"></rect><rect class="gb" x="744" y="0" width="13" height="520" rx="6.5" style="--i:37;--a:0.65"></rect><rect class="gb" x="764" y="0" width="13" height="520" rx="6.5" style="--i:38;--a:0.87"></rect><rect class="gb" x="784" y="0" width="13" height="520" rx="6.5" style="--i:39;--a:0.80"></rect><rect class="gb" x="804" y="0" width="13" height="520" rx="6.5" style="--i:40;--a:0.53"></rect><rect class="gb" x="824" y="0" width="13" height="520" rx="6.5" style="--i:41;--a:0.49"></rect><rect class="gb" x="844" y="0" width="13" height="520" rx="6.5" style="--i:42;--a:0.46"></rect><rect class="gb" x="864" y="0" width="13" height="520" rx="6.5" style="--i:43;--a:0.74"></rect><rect class="gb" x="884" y="0" width="13" height="520" rx="6.5" style="--i:44;--a:0.46"></rect><rect class="gb" x="904" y="0" width="13" height="520" rx="6.5" style="--i:45;--a:0.94"></rect><rect class="gb" x="924" y="0" width="13" height="520" rx="6.5" style="--i:46;--a:0.49"></rect><rect class="gb" x="944" y="0" width="13" height="520" rx="6.5" style="--i:47;--a:0.66"></rect><rect class="gb" x="964" y="0" width="13" height="520" rx="6.5" style="--i:48;--a:0.75"></rect><rect class="gb" x="984" y="0" width="13" height="520" rx="6.5" style="--i:49;--a:0.86"></rect></g>
+          </svg>
+        </div>
+        <div class="art-copy">
+          <p class="mega" aria-hidden="true">듣기</p>
+          <h3 class="say"><span class="sr">듣기: </span>비슷한 두 소리, 눈으로 갈라 봐요.</h3>
+          <p class="body">‘소’와 ‘조’, ‘초’와 ‘고’를 파형과 높이로 보여 줘요. 막히면 입모양 힌트를 보고, 마지막엔 소리만으로 확인해요.</p>
+        </div>
+        <div class="scr"><div class="scr-in">
+          <p class="s-top"><b>듣기 3단계</b><span>ㅅ과 ㅈ</span></p>
+          <p class="s-q">방금 들은 소리는?</p>
+          <div class="s-wave" aria-hidden="true" data-mini-wave="so"><i class="f" style="--i:0;--a:0.251"></i><i class="f" style="--i:1;--a:0.407"></i><i class="f" style="--i:2;--a:0.358"></i><i class="f" style="--i:3;--a:0.327"></i><i class="f" style="--i:4;--a:0.276"></i><i class="f" style="--i:5;--a:0.431"></i><i class="f" style="--i:6;--a:0.411"></i><i class="f" style="--i:7;--a:0.341"></i><i class="" style="--i:8;--a:0.195"></i><i class="" style="--i:9;--a:0.407"></i><i class="" style="--i:10;--a:0.433"></i><i class="" style="--i:11;--a:0.633"></i><i class="" style="--i:12;--a:0.883"></i><i class="" style="--i:13;--a:0.777"></i><i class="" style="--i:14;--a:0.664"></i><i class="" style="--i:15;--a:0.869"></i><i class="" style="--i:16;--a:0.906"></i><i class="" style="--i:17;--a:0.624"></i><i class="" style="--i:18;--a:0.518"></i><i class="" style="--i:19;--a:0.540"></i><i class="" style="--i:20;--a:0.325"></i><i class="" style="--i:21;--a:0.050"></i></div>
+          <div class="s-opts"><span class="on">소</span><span>조</span><span>초</span><span>고</span></div>
+          <p class="s-note">기계 생성 음성 · 청력검사가 아니에요</p>
+        </div></div>
+      </article>
+
+      <article class="art" data-k="1" style="--g: var(--coral-g); --in: 0.000; --out: 0.000; --lt: 0.000;">
+        <div class="art-fx fx-gather" aria-hidden="true" data-gather="">
+          <span class="gch keep" data-x="-0.5" style="--sx: -5.6; --sy: -0.8; --r: 95; --ex2: -0.5; --ey2: -0.25;">우</span><span class="gch keep" data-x="0.5" style="--sx: 14.7; --sy: -32.0; --r: 23; --ex2: 0.5; --ey2: -0.25;">유</span>
+          <span class="gch" style="--sx: -32.0; --sy: -21.7; --r: -42;">오</span><span class="gch" style="--sx: -3.6; --sy: 19.9; --r: 30;">이</span><span class="gch" style="--sx: 33.6; --sy: 2.1; --r: 32;">여</span><span class="gch" style="--sx: 30.7; --sy: -14.5; --r: 74;">아</span><span class="gch" style="--sx: -21.0; --sy: -16.3; --r: -89;">기</span>
+        </div>
+        <div class="art-copy">
+          <p class="mega" aria-hidden="true">독화</p>
+          <h3 class="say"><span class="sr">독화: </span>입모양을 보고 낱말을 골라요.</h3>
+          <p class="body">실시간 3D 얼굴이 낱말을 말해요. 3D를 못 여는 기기에서는 입모양 글 안내로 바로 바꿔 줘요.</p>
+        </div>
+        <div class="scr"><div class="scr-in">
+          <p class="s-top"><b>독화</b><span>낱말 고르기</span></p>
+          <p class="s-big">우유</p>
+          <ol class="s-steps"><li><b>‘우’</b> 입술을 앞으로 둥글게 모아요.</li><li><b>‘유’</b> 둥근 입을 지키며 이어 가요.</li></ol>
+          <div class="s-opts s-words"><span class="on">우유</span><span>오이</span><span>여우</span><span>아기</span></div>
+          <p class="s-note">기계로 만든 입 · 진단·치료하지 않아요</p>
+        </div></div>
+      </article>
+
+      <article class="art" data-k="2" style="--g: var(--lime); --in: 0.000; --out: 0.000; --lt: 0.000;">
+        <div class="art-fx fx-pitch" aria-hidden="true">
+          <svg viewBox="0 0 1000 400" preserveAspectRatio="none"><path class="pt" d="M0 330C120 330 170 120 330 130S520 300 640 170S860 90 1000 210"></path><path class="pm" d="M0 345C120 342 178 140 336 148S524 318 646 186S864 104 1000 226"></path></svg>
+          <span class="pitch-cover"></span>
+        </div>
+        <div class="art-copy">
+          <p class="mega" aria-hidden="true">말하기</p>
+          <h3 class="say"><span class="sr">말하기: </span>내 목소리 높낮이가 선으로 그려져요.</h3>
+          <p class="body">목표 선 위에 내 선이 겹쳐요. 줄 세우지 않고 내 지난 기록과 견줘요. 말하기는 고를 수 있어요.</p>
+        </div>
+        <div class="scr"><div class="scr-in">
+          <p class="s-top"><b>말하기</b><span>2/6</span></p>
+          <p class="s-say">천천히 말씀해 <b>주세요</b></p>
+          <svg class="s-pitch" viewBox="0 0 320 120" preserveAspectRatio="none" aria-hidden="true"><path class="pt" d="M10 92C60 92 78 40 130 42S192 78 232 48S284 36 310 66"></path><path class="pm" d="M10 96C60 94 80 46 132 48S194 80 234 49S284 38 310 68"></path></svg>
+          <p class="s-score">참고 점수 <b>82</b>점 <span>예시</span></p>
+          <p class="s-note">기기 안에서 계산해요 · 진단·치료하지 않아요</p>
+        </div></div>
+      </article>
+
+      <article class="art" data-k="3" style="--g: var(--yellow); --in: 0.000; --out: 0.000; --lt: 0.000;">
+        <div class="art-fx fx-card" aria-hidden="true"><p class="bigcard">접수할 때<br>글로 적어 주세요</p></div>
+        <div class="art-copy">
+          <p class="mega" aria-hidden="true">대화 카드</p>
+          <h3 class="say"><span class="sr">대화 카드: </span>현장에서는 큰 글씨로 보여 줘요.</h3>
+          <p class="body">병원, 은행, 관공서, 식당에서 쓰는 말과 되묻는 말을 미리 연습해요. 대화 카드는 정식 출시 뒤에도 무료예요.</p>
+        </div>
+        <div class="scr"><div class="scr-in">
+          <p class="s-top"><b>현장 소통</b><span>병원 접수</span></p>
+          <p class="s-card">천천히<br>말씀해 주세요</p>
+          <div class="s-opts s-words"><span class="on">병원</span><span>은행</span><span>관공서</span><span>식당</span></div>
+          <p class="s-note">화면 가득 크게 띄워 상대에게 보여 줘요</p>
+        </div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═════ 3. 맞춤 · 분홍 · 큰 글자가 늘어나고 기울고 쪼개진다 ═════ -->
+<section class="sec fit" id="fit" data-p="" data-tone="pink" style="--g: var(--pink); --tilt: 10; --dir: -1;" aria-labelledby="h-fit" data-in="zoom">
+  <div class="edge" aria-hidden="true"><svg viewBox="0 0 2400 120" preserveAspectRatio="none"><path d="M0 60 C100.0 14.0 100.0 14.0 200.0 60 S300.0 106.0 400.0 60 C500.0 14.0 500.0 14.0 600.0 60 S700.0 106.0 800.0 60 C900.0 14.0 900.0 14.0 1000.0 60 S1100.0 106.0 1200.0 60 C1300.0 14.0 1300.0 14.0 1400.0 60 S1500.0 106.0 1600.0 60 C1700.0 14.0 1700.0 14.0 1800.0 60 S1900.0 106.0 2000.0 60 C2100.0 14.0 2100.0 14.0 2200.0 60 S2300.0 106.0 2400.0 60 V120 H0Z"></path></svg></div>
+  <div class="deco" aria-hidden="true"><div class="stk stk-chip" style="--x: 59.7%; --y: 92.3%; --s: 121px; --r: 24; --fl: -22; --spin: 42; --c: #FFD12E;">바</div><div class="stk stk-chip" style="--x: 0.1%; --y: 58.9%; --s: 84px; --r: 39; --fl: 34; --spin: 85; --c: #FF7657;">조</div><div class="stk" style="--x: 98.1%; --y: 50.4%; --s: 124px; --r: -27; --fl: 10; --spin: 83; --c: #FFFFFF;"><svg viewBox="0 0 100 100"><path d="M6 66 A44 44 0 0 1 94 66 Z" fill="#FFFFFF" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></path></svg></div><div class="stk" style="--x: 94.7%; --y: 19.0%; --s: 113px; --r: -9; --fl: 2; --spin: -41; --c: #9AD8FF;"><svg viewBox="0 0 100 100"><rect x="7" y="35" width="14" height="30" rx="7" fill="#9AD8FF" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect><rect x="25" y="15" width="14" height="70" rx="7" fill="#9AD8FF" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect><rect x="43" y="5" width="14" height="90" rx="7" fill="#9AD8FF" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect><rect x="61" y="22" width="14" height="56" rx="7" fill="#9AD8FF" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect><rect x="79" y="32" width="14" height="36" rx="7" fill="#9AD8FF" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect></svg></div><div class="stk" style="--x: -1.0%; --y: 80.7%; --s: 115px; --r: -18; --fl: 7; --spin: -62; --c: #46DDB8;"><svg viewBox="0 0 100 100"><polygon points="96.0,50.0 72.2,59.2 82.5,82.5 59.2,72.2 50.0,96.0 40.8,72.2 17.5,82.5 27.8,59.2 4.0,50.0 27.8,40.8 17.5,17.5 40.8,27.8 50.0,4.0 59.2,27.8 82.5,17.5 72.2,40.8" fill="#46DDB8" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></polygon></svg></div><div class="stk" style="--x: 100.5%; --y: 51.3%; --s: 63px; --r: -38; --fl: -22; --spin: -85; --c: #FF7657;"><svg viewBox="0 0 100 100"><path d="M6 66 A44 44 0 0 1 94 66 Z" fill="#FF7657" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></path></svg></div><div class="stk" style="--x: 92.0%; --y: 42.0%; --s: 96px; --r: -34; --fl: 30; --spin: -87; --c: #FFD12E;"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#1A1530" stroke-width="22"></circle><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD12E" stroke-width="13"></circle></svg></div><div class="stk" style="--x: 95.7%; --y: 25.8%; --s: 110px; --r: -8; --fl: 16; --spin: -99; --dl: #FF7657;"><svg viewBox="0 0 240 240"><use href="#dk-happy"></use></svg></div></div>
+  <div class="wrap">
+    <h2 id="h-fit" class="mega" data-split="" aria-label="내 귀에 맞춰요"><span class="wd" aria-hidden="true"><span class="ch" style="--i: 0; --dx: 0.48; --dy: 0.11; --r: -55;">내</span></span> <span class="wd" aria-hidden="true"><span class="ch" style="--i: 1; --dx: 1.01; --dy: -0.46; --r: -13;">귀</span><span class="ch" style="--i: 2; --dx: 0.45; --dy: 0.06; --r: -17;">에</span></span> <span class="wd" aria-hidden="true"><span class="ch" style="--i: 3; --dx: -0.28; --dy: -0.42; --r: 50;">맞</span><span class="ch" style="--i: 4; --dx: 0.68; --dy: -0.77; --r: -61;">춰</span><span class="ch" style="--i: 5; --dx: -0.16; --dy: 0.14; --r: 33;">요</span></span></h2>
+    <p class="say">청력도, 쓰는 기기도 사람마다 달라요. 그래서 모두에게 같은 순서를 주지 않아요.</p>
+    <div class="fit-grid">
+      <ol class="steps">
+        <li><span class="sn">1</span><div><p class="st">정도를 골라요<svg class="mini" viewBox="0 0 90 28" aria-hidden="true"><rect x="1.5" y="1.5" width="87" height="25" rx="12.5" fill="#FFF3D1" stroke="#1A1530" stroke-width="2"></rect><rect x="12" y="12" width="66" height="4" rx="2" fill="#E3DBC5"></rect><rect x="12" y="12" width="30" height="4" rx="2" fill="#4A8DFF"></rect><circle cx="44" cy="14" r="7" fill="#1A1530"></circle></svg></p><p>기기와 평소 듣기를 고르면 시작점이 정해져요. 청력검사가 아니에요.</p></div></li>
+        <li><span class="sn">2</span><div><p class="st">오늘 연습 하나<svg class="mini" viewBox="0 0 90 28" aria-hidden="true"><rect x="1.5" y="1.5" width="87" height="25" rx="12.5" fill="#FFF3D1" stroke="#1A1530" stroke-width="2"></rect><g fill="#FF7657"><rect x="16" y="11" width="5" height="6" rx="2.5"></rect><rect x="25" y="8" width="5" height="12" rx="2.5"></rect><rect x="34" y="5" width="5" height="18" rx="2.5"></rect><rect x="43" y="9" width="5" height="10" rx="2.5"></rect><rect x="52" y="6" width="5" height="16" rx="2.5"></rect><rect x="61" y="10" width="5" height="8" rx="2.5"></rect><rect x="70" y="12" width="5" height="4" rx="2"></rect></g></svg></p><p>5~10분짜리 연습 하나를 먼저 건네요. 헷갈린 소리는 다음에 다시 나와요.</p></div></li>
+        <li><span class="sn">3</span><div><p class="st">직접 골라도 돼요<svg class="mini" viewBox="0 0 90 28" aria-hidden="true"><rect x="1.5" y="1.5" width="87" height="25" rx="12.5" fill="#FFF3D1" stroke="#1A1530" stroke-width="2"></rect><g stroke="#1A1530" stroke-width="2"><circle cx="20" cy="14" r="6.5" fill="#4A8DFF"></circle><circle cx="37" cy="14" r="6.5" fill="#FF7657"></circle><circle cx="54" cy="14" r="6.5" fill="#A3E04B"></circle><circle cx="71" cy="14" r="6.5" fill="#FFD12E"></circle></g></svg></p><p>듣기, 독화, 말하기, 상황 대화를 언제든 열어요. 단계는 잠기지 않아요.</p></div></li>
+      </ol>
+      <div class="fit-art">
+        <svg class="fit-svg" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360"><style>.ll-b{fill:var(--brand,var(--c-brand,#155DFC))}.ll-d{fill:var(--brand-deep,var(--brand-press,var(--c-brand-press,#193CB8)))}.ll-db{fill:var(--doka-lit,var(--brand,var(--c-brand,#155DFC)))}.ll-ds{fill:var(--doka-shade,var(--brand-deep,var(--brand-press,var(--c-brand-press,#193CB8))))}.ll-t{fill:var(--brand-tint,var(--c-brand-tint-2,var(--tint,#DBEAFE)))}.ll-i{fill:var(--ink,var(--c-ink,#101828))}.ll-n{fill:var(--ink-soft,var(--secondary,var(--c-ink-2,#4A5565)))}.ll-m{fill:var(--muted,var(--subtle,var(--c-subtle,#E5E7EB)))}.ll-s{fill:var(--surface,var(--c-surface,#FFFFFF))}.ll-a{fill:var(--accent,var(--wave-a,var(--c-accent,var(--brand,var(--c-brand,#155DFC)))))}.ll-p1{fill:var(--person-1,#6B7280)}.ll-p2{fill:var(--person-2,#9CA3AF)}.ll-dk-bg{fill:var(--doka-backing,none)}.ll-ey{fill:var(--doka-eye,var(--ink,var(--c-ink,#101828)))}.ll-ck{fill:var(--doka-cheek,#FFFFFF);fill-opacity:.4}.ll-k{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.ll-kb{stroke:var(--brand,var(--c-brand,#155DFC))}.ll-kt{stroke:var(--brand-tint,var(--c-brand-tint-2,var(--tint,#DBEAFE)))}.ll-ki{stroke:var(--ink,var(--c-ink,#101828))}.ll-kn{stroke:var(--ink-soft,var(--secondary,var(--c-ink-2,#4A5565)))}.ll-ks{stroke:var(--surface,var(--c-surface,#FFFFFF))}.ll-ka{stroke:var(--accent,var(--wave-a,var(--c-accent,var(--brand,var(--c-brand,#155DFC)))))}.ll-km{stroke:var(--muted,var(--subtle,var(--c-subtle,#E5E7EB)))}.ll-ke{stroke:var(--doka-eye,var(--ink,var(--c-ink,#101828)))}.ll-ko{stroke:var(--doka-smile,#FFFFFF)}</style><defs><clipPath id="ll-dk-intro-personal"><path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z"></path></clipPath></defs>
+<rect x="204" y="56" width="232" height="214" rx="28" class="ll-m"></rect>
+<circle cx="242" cy="112" r="15" class="ll-s"></circle>
+<circle cx="242" cy="112" r="6" class="ll-n"></circle>
+<rect x="272" y="106" width="140" height="12" rx="6" class="ll-s"></rect>
+<rect x="272" y="106" width="86.8" height="12" rx="6" class="ll-b"></rect>
+<circle cx="358.8" cy="112" r="13" class="ll-i"></circle>
+<circle cx="358.8" cy="112" r="5" class="ll-s"></circle>
+<circle cx="242" cy="168" r="15" class="ll-s"></circle>
+<rect x="234" y="164" width="5" height="8" rx="2.5" class="ll-n"></rect>
+<rect x="243" y="161" width="5" height="14" rx="2.5" class="ll-n"></rect>
+<rect x="272" y="162" width="140" height="12" rx="6" class="ll-s"></rect>
+<rect x="272" y="162" width="47.6" height="12" rx="6" class="ll-b"></rect>
+<circle cx="319.6" cy="168" r="13" class="ll-i"></circle>
+<circle cx="319.6" cy="168" r="5" class="ll-s"></circle>
+<circle cx="242" cy="224" r="15" class="ll-s"></circle>
+<rect x="236" y="218" width="12" height="12" rx="4" class="ll-n"></rect>
+<rect x="272" y="218" width="140" height="12" rx="6" class="ll-s"></rect>
+<rect x="272" y="218" width="112" height="12" rx="6" class="ll-b"></rect>
+<circle cx="384" cy="224" r="13" class="ll-i"></circle>
+<circle cx="384" cy="224" r="5" class="ll-s"></circle>
+<ellipse cx="108" cy="319" rx="64" ry="5.8" class="ll-i" fill-opacity="0.08"></ellipse>
+<g transform="translate(108 316) rotate(0) scale(0.75) translate(-120 -208)"><circle cx="120" cy="112" r="125" class="ll-dk-bg"></circle><g clip-path="url(#ll-dk-intro-personal)"><rect x="0" y="0" width="240" height="240" class="ll-ds"></rect><circle cx="104" cy="96" r="109" class="ll-db"></circle></g><circle cx="57" cy="116" r="12" class="ll-ck"></circle><circle cx="183" cy="116" r="12" class="ll-ck"></circle><circle cx="105" cy="102" r="15.5" class="ll-ey"></circle><circle cx="153" cy="102" r="15.5" class="ll-ey"></circle><path d="M90 142C100 170 140 170 150 142" class="ll-k ll-ko" style="stroke-width:6.7"></path></g>
+<circle cx="56" cy="140" r="9" class="ll-k ll-kb"></circle>
+<circle cx="74" cy="112" r="6" class="ll-t"></circle>
+<circle cx="58" cy="84" r="12" class="ll-k ll-kb"></circle>
+</svg>
+        <p class="paid"><b>내 상황 맞춤 연습</b> 내 상황을 적으면 연습 문장을 만들어 줘요. 정식 출시 뒤 유료예요. 입력한 문장은 저장하지 않아요.</p>
+      </div>
+    </div>
+  </div>
+  <div class="band band--b" aria-hidden="true" style="--skew: -0.14;"><div class="band-row" data-band="" style="--band-dir: reverse; --band-t: 45s;"><span><i style="--c:#FFA53A"></i>듣기</span><span><i style="--c:#4A8DFF"></i>초 · 고</span><span><i style="--c:#A3E04B"></i>우유</span><span><i style="--c:#FFD12E"></i>바 · 파</span><span><i style="--c:#4A8DFF"></i>사 · 자</span><span><i style="--c:#FFA53A"></i>하루 5~10분</span><span><i style="--c:#46DDB8"></i>베타 무료</span><span><i style="--c:#FF7DB8"></i>독화</span><span><i style="--c:#FFD12E"></i>소 · 조</span><span><i style="--c:#FFD12E"></i>내 귀에 맞춤</span><span><i style="--c:#FFD12E"></i>대화 카드</span><span><i style="--c:#A3E04B"></i>말하기</span><span><i style="--c:#9AD8FF"></i>듣기</span><span><i style="--c:#46DDB8"></i>초 · 고</span><span><i style="--c:#FF7657"></i>우유</span><span><i style="--c:#A3E04B"></i>바 · 파</span><span><i style="--c:#A3E04B"></i>사 · 자</span><span><i style="--c:#FFD12E"></i>하루 5~10분</span><span><i style="--c:#FF7DB8"></i>베타 무료</span><span><i style="--c:#FFA53A"></i>독화</span><span><i style="--c:#4A8DFF"></i>소 · 조</span><span><i style="--c:#A3E04B"></i>내 귀에 맞춤</span><span><i style="--c:#A3E04B"></i>대화 카드</span><span><i style="--c:#46DDB8"></i>말하기</span></div></div>
+<div class="rider" aria-hidden="true" style="--dir: -1; --dl: #FFD12E;"><svg viewBox="0 0 240 240"><use href="#dk-cheer"></use></svg></div></section>
+
+<!-- ═════ 4. 도카 · 하늘 · 문장이 한 낱말씩 밝아지고, 바·파 조각이 모인다 ═════ -->
+<section class="sec doka mo-wh" id="doka" data-p="" data-tone="sky" style="--g: var(--sky); --tilt: -7; --dir: 1;" data-moment="word-highlight" aria-labelledby="h-doka" data-in="split" data-moment-mounted="1">
+  <div class="edge" aria-hidden="true"><svg viewBox="0 0 2400 120" preserveAspectRatio="none"><path d="M0 60 C100.0 14.0 100.0 14.0 200.0 60 S300.0 106.0 400.0 60 C500.0 14.0 500.0 14.0 600.0 60 S700.0 106.0 800.0 60 C900.0 14.0 900.0 14.0 1000.0 60 S1100.0 106.0 1200.0 60 C1300.0 14.0 1300.0 14.0 1400.0 60 S1500.0 106.0 1600.0 60 C1700.0 14.0 1700.0 14.0 1800.0 60 S1900.0 106.0 2000.0 60 C2100.0 14.0 2100.0 14.0 2200.0 60 S2300.0 106.0 2400.0 60 V120 H0Z"></path></svg></div>
+  <div class="deco" aria-hidden="true"><div class="stk" style="--x: 63.6%; --y: 91.4%; --s: 120px; --r: 29; --fl: 24; --spin: 34; --c: #46DDB8;"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#46DDB8" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></circle><circle cx="34" cy="32" r="9" fill="#fff" opacity=".7"></circle></svg></div><div class="stk" style="--x: 94.6%; --y: 79.5%; --s: 128px; --r: -29; --fl: -19; --spin: -85; --c: #46DDB8;"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#1A1530" stroke-width="22"></circle><circle cx="50" cy="50" r="38" fill="none" stroke="#46DDB8" stroke-width="13"></circle></svg></div><div class="stk" style="--x: -0.9%; --y: 32.9%; --s: 66px; --r: -32; --fl: -33; --spin: -37; --c: #FFD12E;"><svg viewBox="0 0 100 100"><rect x="7" y="35" width="14" height="30" rx="7" fill="#FFD12E" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect><rect x="25" y="15" width="14" height="70" rx="7" fill="#FFD12E" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect><rect x="43" y="5" width="14" height="90" rx="7" fill="#FFD12E" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect><rect x="61" y="22" width="14" height="56" rx="7" fill="#FFD12E" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect><rect x="79" y="32" width="14" height="36" rx="7" fill="#FFD12E" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect></svg></div><div class="stk stk-chip" style="--x: 0.3%; --y: 36.7%; --s: 80px; --r: -39; --fl: 11; --spin: -11; --c: #A3E04B;">조</div><div class="stk stk-chip" style="--x: 93.8%; --y: 40.4%; --s: 52px; --r: 30; --fl: 11; --spin: 33; --c: #46DDB8;">소</div><div class="stk" style="--x: 97.1%; --y: 40.7%; --s: 123px; --r: -20; --fl: -27; --spin: -84; --c: #46DDB8;"><svg viewBox="0 0 100 100"><path d="M6 66 A44 44 0 0 1 94 66 Z" fill="#46DDB8" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></path></svg></div></div>
+  <div class="wrap">
+    <h2 id="h-doka" class="mid">도카가 옆에서 함께 봐요</h2>
+    <p class="mo-wh__text" aria-label="도카는 “틀렸어요” 대신 “‘사’와 ‘자’가 헷갈렸어요. 비교해 볼게요.”라고 말해요. 연습하는 동안에는 옆에서 조용히 기다려요."><span class="mo-w is-on" aria-hidden="true"><span class="mo-i">도카는</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">“틀렸어요”</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">대신</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">“‘사’와</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">‘자’가</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">헷갈렸어요.</span></span> <strong><span class="mo-w is-on" aria-hidden="true"><span class="mo-i">비교해</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">볼게요.</span></span></strong><span class="mo-w is-on" aria-hidden="true"><span class="mo-i">”라고</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">말해요.</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">연습하는</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">동안에는</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">옆에서</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">조용히</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">기다려요.</span></span></p>
+    <div class="pairs" aria-hidden="true" data-pairs="">
+      <span class="pc" data-to="0" style="--sx: 14.3; --sy: -22.6; --r: -32;">바</span><span class="pc" data-to="1" style="--sx: 3.0; --sy: -26.7; --r: -87;">파</span><span class="pc" data-to="2" style="--sx: 26.7; --sy: -35.7; --r: 72;">사</span><span class="pc" data-to="3" style="--sx: -26.9; --sy: 10.1; --r: -117;">자</span><span class="pc" data-to="4" style="--sx: 3.7; --sy: -36.4; --r: -29;">소</span><span class="pc" data-to="5" style="--sx: 19.9; --sy: -22.3; --r: -92;">조</span>
+    </div>
+    <div class="poses" aria-hidden="true">
+      <svg viewBox="0 0 240 240"><use href="#dk-cheer"></use></svg>
+      <svg viewBox="0 0 240 240"><use href="#dk-happy"></use></svg>
+      <svg viewBox="0 0 240 240"><use href="#dk-think"></use></svg>
+      <svg viewBox="0 0 240 240"><use href="#dk-rest"></use></svg>
+    </div>
+  </div>
+<div class="rider" aria-hidden="true" style="--dir: -1; --dl: #4A8DFF;"><svg viewBox="0 0 240 240"><use href="#dk-happy"></use></svg></div></section>
+
+<!-- ═════ 5. 요금 · 귤색 · 동그라미가 열리며 새 색이 나온다(iris-opens) ═════ -->
+<section class="sec price mo-io is-live mo-io--base is-open" id="price" data-p="" data-tone="tang" style="--g: var(--tang); --mo-from: var(--sky); --tilt: -7; --dir: -1; --mo-cx: 0.0px; --mo-cy: 0.0px; --mo-r: 2.0px;" data-moment="iris-opens" data-moment-opts="{&quot;at&quot;:[0.5,0.45]}" aria-labelledby="h-price" data-in="split" data-moment-mounted="1">
+  <div class="edge" aria-hidden="true"><svg viewBox="0 0 2400 120" preserveAspectRatio="none" style=""><path d="M0 60 C100.0 14.0 100.0 14.0 200.0 60 S300.0 106.0 400.0 60 C500.0 14.0 500.0 14.0 600.0 60 S700.0 106.0 800.0 60 C900.0 14.0 900.0 14.0 1000.0 60 S1100.0 106.0 1200.0 60 C1300.0 14.0 1300.0 14.0 1400.0 60 S1500.0 106.0 1600.0 60 C1700.0 14.0 1700.0 14.0 1800.0 60 S1900.0 106.0 2000.0 60 C2100.0 14.0 2100.0 14.0 2200.0 60 S2300.0 106.0 2400.0 60 V120 H0Z"></path></svg></div>
+  <div class="wrap">
+    <h2 id="h-price" class="mega" style="">베타 동안은 모두 무료</h2>
+    <p class="say" style="">정식 출시 때 구독이 생겨요. 소통과 안전에 필요한 기능은 그때도 무료예요.</p>
+    <div class="price-grid">
+      <div class="pbox pbox--free">
+        <h3 class="pt-h" style="">계속 무료</h3>
+        <ul class="ticks">
+          <li style=""><svg viewBox="0 0 256 256" aria-hidden="true"><use href="#i-check"></use></svg>청력 프로필과 소리 체크</li>
+          <li style=""><svg viewBox="0 0 256 256" aria-hidden="true"><use href="#i-check"></use></svg>대화 카드와 상황 카드 읽기</li>
+          <li style=""><svg viewBox="0 0 256 256" aria-hidden="true"><use href="#i-check"></use></svg>내 귀 노트와 병원용 기록 내보내기</li>
+          <li style=""><svg viewBox="0 0 256 256" aria-hidden="true"><use href="#i-check"></use></svg>큰 글씨, 글자 보기 같은 접근성 설정</li>
+          <li style=""><svg viewBox="0 0 256 256" aria-hidden="true"><use href="#i-check"></use></svg>내 데이터 내보내기와 계정 삭제</li>
+        </ul>
+      </div>
+      <div class="pbox pbox--sub">
+        <h3 class="pt-h" style="">구독하면 더 열려요</h3>
+        <ul class="ticks">
+          <li style=""><svg viewBox="0 0 256 256" aria-hidden="true"><use href="#i-plus"></use></svg>횟수 제한 없는 자유 연습과 복습</li>
+          <li style=""><svg viewBox="0 0 256 256" aria-hidden="true"><use href="#i-plus"></use></svg>정밀 채점 확대와 소리별 기록</li>
+          <li style=""><svg viewBox="0 0 256 256" aria-hidden="true"><use href="#i-plus"></use></svg>내 상황 맞춤 연습(정식 출시 뒤 유료)</li>
+        </ul>
+        <p class="pnote" style="">값은 정식 출시 때 알려 드려요. 연습 도중이나 틀린 직후에는 결제 화면을 띄우지 않아요.</p>
+      </div>
+      <div class="price-art"><svg class="plan-svg" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" style=""><style>.ll-b{fill:var(--brand,var(--c-brand,#155DFC))}.ll-d{fill:var(--brand-deep,var(--brand-press,var(--c-brand-press,#193CB8)))}.ll-db{fill:var(--doka-lit,var(--brand,var(--c-brand,#155DFC)))}.ll-ds{fill:var(--doka-shade,var(--brand-deep,var(--brand-press,var(--c-brand-press,#193CB8))))}.ll-t{fill:var(--brand-tint,var(--c-brand-tint-2,var(--tint,#DBEAFE)))}.ll-i{fill:var(--ink,var(--c-ink,#101828))}.ll-n{fill:var(--ink-soft,var(--secondary,var(--c-ink-2,#4A5565)))}.ll-m{fill:var(--muted,var(--subtle,var(--c-subtle,#E5E7EB)))}.ll-s{fill:var(--surface,var(--c-surface,#FFFFFF))}.ll-a{fill:var(--accent,var(--wave-a,var(--c-accent,var(--brand,var(--c-brand,#155DFC)))))}.ll-p1{fill:var(--person-1,#6B7280)}.ll-p2{fill:var(--person-2,#9CA3AF)}.ll-dk-bg{fill:var(--doka-backing,none)}.ll-ey{fill:var(--doka-eye,var(--ink,var(--c-ink,#101828)))}.ll-ck{fill:var(--doka-cheek,#FFFFFF);fill-opacity:.4}.ll-k{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.ll-kb{stroke:var(--brand,var(--c-brand,#155DFC))}.ll-kt{stroke:var(--brand-tint,var(--c-brand-tint-2,var(--tint,#DBEAFE)))}.ll-ki{stroke:var(--ink,var(--c-ink,#101828))}.ll-kn{stroke:var(--ink-soft,var(--secondary,var(--c-ink-2,#4A5565)))}.ll-ks{stroke:var(--surface,var(--c-surface,#FFFFFF))}.ll-ka{stroke:var(--accent,var(--wave-a,var(--c-accent,var(--brand,var(--c-brand,#155DFC)))))}.ll-km{stroke:var(--muted,var(--subtle,var(--c-subtle,#E5E7EB)))}.ll-ke{stroke:var(--doka-eye,var(--ink,var(--c-ink,#101828)))}.ll-ko{stroke:var(--doka-smile,#FFFFFF)}</style><defs><clipPath id="ll-dk-app-plan"><path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z"></path></clipPath></defs>
+<g transform="rotate(-7 180 290)">
+<path d="M84 112H276A24 24 0 0 1 300 136V182.0A14 14 0 0 0 300 210.0V256A24 24 0 0 1 276 280H84A24 24 0 0 1 60 256V210.0A14 14 0 0 0 60 182.0V136A24 24 0 0 1 84 112Z" class="ll-b"></path>
+<rect x="234" y="134" width="6" height="124" rx="3" class="ll-s" fill-opacity=".5"></rect>
+<circle cx="100" cy="160" r="12" class="ll-s"></circle>
+<path d="M94 160L98.6 164.6L106.6 155.2" class="ll-k ll-kb"></path>
+<rect x="124" y="156" width="92" height="8" rx="4" class="ll-s"></rect>
+<circle cx="100" cy="196" r="12" class="ll-s"></circle>
+<path d="M94 196L98.6 200.6L106.6 191.2" class="ll-k ll-kb"></path>
+<rect x="124" y="192" width="70" height="8" rx="4" class="ll-s"></rect>
+<circle cx="100" cy="232" r="12" class="ll-s"></circle>
+<path d="M94 232L98.6 236.6L106.6 227.2" class="ll-k ll-kb"></path>
+<rect x="124" y="228" width="100" height="8" rx="4" class="ll-s"></rect>
+<rect x="252" y="184" width="9" height="24" rx="4.5" class="ll-s"></rect>
+<rect x="267" y="172" width="9" height="48" rx="4.5" class="ll-s"></rect>
+<rect x="282" y="180" width="9" height="32" rx="4.5" class="ll-s"></rect>
+</g>
+<rect x="60" y="270" width="240" height="34" rx="15" class="ll-n"></rect>
+<ellipse cx="180" cy="319" rx="130" ry="11.7" class="ll-i" fill-opacity="0.08"></ellipse>
+<ellipse cx="396" cy="319" rx="62" ry="5.6" class="ll-i" fill-opacity="0.08"></ellipse>
+<g transform="translate(396 316) rotate(-3) scale(0.6667) translate(-120 -208)"><circle cx="120" cy="112" r="125" class="ll-dk-bg"></circle><g clip-path="url(#ll-dk-app-plan)"><rect x="0" y="0" width="240" height="240" class="ll-ds"></rect><circle cx="104" cy="96" r="109" class="ll-db"></circle></g><circle cx="57" cy="119" r="12" class="ll-ck"></circle><circle cx="183" cy="119" r="12" class="ll-ck"></circle><path d="M82 110C87 95 105 95 110 110" class="ll-k ll-ke" style="stroke-width:7.5"></path><path d="M130 110C135 95 153 95 158 110" class="ll-k ll-ke" style="stroke-width:7.5"></path><path d="M88 142C98 174 142 174 152 142" class="ll-k ll-ko" style="stroke-width:7.5"></path></g>
+<circle cx="444" cy="160" r="9" class="ll-k ll-kb"></circle>
+<circle cx="424" cy="134" r="6" class="ll-t"></circle>
+</svg></div>
+    </div>
+  </div>
+<div class="mo-io__stage" aria-hidden="true"><div class="mo-io__cover"></div><div class="mo-io__ring"></div></div></section>
+
+<!-- ═════ 6. 자주 묻는 질문 · 종이색 ═════ -->
+<section class="sec faq" id="faq" data-p="" data-tone="paper" style="--g: var(--paper); --tilt: 10; --dir: -1;" aria-labelledby="h-faq" data-in="split">
+  <div class="edge" aria-hidden="true"><svg viewBox="0 0 2400 120" preserveAspectRatio="none"><path d="M0 60 C100.0 14.0 100.0 14.0 200.0 60 S300.0 106.0 400.0 60 C500.0 14.0 500.0 14.0 600.0 60 S700.0 106.0 800.0 60 C900.0 14.0 900.0 14.0 1000.0 60 S1100.0 106.0 1200.0 60 C1300.0 14.0 1300.0 14.0 1400.0 60 S1500.0 106.0 1600.0 60 C1700.0 14.0 1700.0 14.0 1800.0 60 S1900.0 106.0 2000.0 60 C2100.0 14.0 2100.0 14.0 2200.0 60 S2300.0 106.0 2400.0 60 V120 H0Z"></path></svg></div>
+  <div class="deco" aria-hidden="true"><div class="stk" style="--x: 84.2%; --y: 95.9%; --s: 106px; --r: -23; --fl: 0; --spin: 85; --c: #FF7DB8;"><svg viewBox="0 0 100 100"><polygon points="96.0,50.0 72.2,59.2 82.5,82.5 59.2,72.2 50.0,96.0 40.8,72.2 17.5,82.5 27.8,59.2 4.0,50.0 27.8,40.8 17.5,17.5 40.8,27.8 50.0,4.0 59.2,27.8 82.5,17.5 72.2,40.8" fill="#FF7DB8" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></polygon></svg></div><div class="stk" style="--x: -0.5%; --y: 87.7%; --s: 101px; --r: -32; --fl: -5; --spin: 60; --c: #FFA53A;"><svg viewBox="0 0 100 100"><path d="M50 8 L92 84 Q94 90 86 90 L14 90 Q6 90 8 84 Z" fill="#FFA53A" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></path></svg></div><div class="stk" style="--x: 96.4%; --y: 55.5%; --s: 65px; --r: -33; --fl: 24; --spin: 84; --c: #FFFFFF;"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#1A1530" stroke-width="22"></circle><circle cx="50" cy="50" r="38" fill="none" stroke="#FFFFFF" stroke-width="13"></circle></svg></div><div class="stk stk-chip" style="--x: 21.6%; --y: 96.1%; --s: 57px; --r: -6; --fl: -14; --spin: 86; --c: #46DDB8;">유</div><div class="stk stk-chip" style="--x: -2.6%; --y: 59.1%; --s: 113px; --r: 30; --fl: -7; --spin: -15; --c: #FFA53A;">고</div><div class="stk stk-chip" style="--x: 99.8%; --y: 23.3%; --s: 104px; --r: -14; --fl: -8; --spin: -53; --c: #9AD8FF;">사</div><div class="stk" style="--x: 2.2%; --y: 29.3%; --s: 130px; --r: -24; --fl: -1; --spin: 19; --c: #46DDB8;"><svg viewBox="0 0 100 100"><rect x="7" y="35" width="14" height="30" rx="7" fill="#46DDB8" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect><rect x="25" y="15" width="14" height="70" rx="7" fill="#46DDB8" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect><rect x="43" y="5" width="14" height="90" rx="7" fill="#46DDB8" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect><rect x="61" y="22" width="14" height="56" rx="7" fill="#46DDB8" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect><rect x="79" y="32" width="14" height="36" rx="7" fill="#46DDB8" stroke="#1A1530" stroke-width="5" stroke-linejoin="round"></rect></svg></div></div>
+  <div class="wrap faq-grid">
+    <div class="faq-head">
+      <h2 id="h-faq" class="mega" data-split="" aria-label="자주 묻는 질문"><span class="wd" aria-hidden="true"><span class="ch" style="--i: 0; --dx: -1.32; --dy: -1.03; --r: -66;">자</span><span class="ch" style="--i: 1; --dx: -0.54; --dy: -1.01; --r: -18;">주</span></span> <span class="wd" aria-hidden="true"><span class="ch" style="--i: 2; --dx: 0.26; --dy: -0.66; --r: -24;">묻</span><span class="ch" style="--i: 3; --dx: 0.30; --dy: -0.09; --r: -53;">는</span></span> <span class="wd" aria-hidden="true"><span class="ch" style="--i: 4; --dx: 1.14; --dy: 0.22; --r: -21;">질</span><span class="ch" style="--i: 5; --dx: -0.39; --dy: -0.21; --r: 8;">문</span></span></h2>
+      <p class="say">하지 않는 일과 음성·개인정보 기준을 먼저 적어 둬요.</p>
+    </div>
+    <div class="faq-list">
+      <details><summary>청력검사나 의료기기인가요?<svg viewBox="0 0 256 256" aria-hidden="true"><use href="#i-plus"></use></svg></summary>
+        <p>아니에요. 립랩은 학습·연습 도구이며 진단·치료하지 않아요. 소리 체크는 연습 시작점을 찾는 참고 분류일 뿐 청력검사가 아니에요.</p></details>
+      <details><summary>들리는 소리는 사람 목소리인가요?<svg viewBox="0 0 256 256" aria-hidden="true"><use href="#i-plus"></use></svg></summary>
+        <p>우리 서버에서 만든 기계 생성 음성이에요. 화면에 ‘기계 생성 음성’이라고 적고, 소리는 저절로 재생되지 않아요.</p></details>
+      <details><summary>말하기 연습 녹음은 어디로 가나요?<svg viewBox="0 0 256 256" aria-hidden="true"><use href="#i-plus"></use></svg></summary>
+        <p>말하기 연습에서 말한 소리와 참고 점수 계산은 내 기기 안에서만 처리해요. 순위표로 줄 세우지 않아요.</p></details>
+      <details><summary>입력한 문장은 저장되나요?<svg viewBox="0 0 256 256" aria-hidden="true"><use href="#i-plus"></use></svg></summary>
+        <p>입력한 문장은 저장하지 않아요. 대화 카드에 직접 쓴 말이나 내 상황 맞춤 연습에 적은 문장은 처리만 하고 바로 비워요.</p></details>
+      <details><summary>독화의 얼굴은 진짜 사람인가요?<svg viewBox="0 0 256 256" aria-hidden="true"><use href="#i-plus"></use></svg></summary>
+        <p>기계로 만든 입이에요. 언어재활사 검수 전 미리보기이고, 3D를 열 수 없는 기기에서는 입모양 글 안내로 바꿔 보여 드려요.</p></details>
+      <details><summary>소리가 거의 들리지 않거나 수어를 주로 써도 되나요?<svg viewBox="0 0 256 256" aria-hidden="true"><use href="#i-plus"></use></svg></summary>
+        <p>쓸 수 있어요. 듣기·말하기는 접어 두고 독화와 대화 카드를 앞에 둬요. 휴대폰과 컴퓨터 브라우저에서 모두 열리고, 모든 안내를 글자로 보여 드려요.</p></details>
+    </div>
+  </div>
+<div class="rider" aria-hidden="true" style="--dir: -1; --dl: #FF7657;"><svg viewBox="0 0 240 240"><use href="#dk-happy"></use></svg></div></section>
+
+<!-- ═════ 7. 마지막 시작하기 · 파란 물이 차오르고 기포가 터진다(L1) ═════ -->
+<section class="sec final" id="start" data-p="" data-tone="water" style="--g: var(--yellow); --tilt: -10; --dir: 1;" aria-labelledby="h-final" data-in="rise">
+  <div class="edge" aria-hidden="true"><svg viewBox="0 0 2400 120" preserveAspectRatio="none"><path d="M0 60 C100.0 14.0 100.0 14.0 200.0 60 S300.0 106.0 400.0 60 C500.0 14.0 500.0 14.0 600.0 60 S700.0 106.0 800.0 60 C900.0 14.0 900.0 14.0 1000.0 60 S1100.0 106.0 1200.0 60 C1300.0 14.0 1300.0 14.0 1400.0 60 S1500.0 106.0 1600.0 60 C1700.0 14.0 1700.0 14.0 1800.0 60 S1900.0 106.0 2000.0 60 C2100.0 14.0 2100.0 14.0 2200.0 60 S2300.0 106.0 2400.0 60 V120 H0Z"></path></svg></div>
+  <canvas class="water" id="water" aria-hidden="true" width="1440" height="900"></canvas>
+  <div class="wrap final-in">
+    <h2 id="h-final" class="mega">오늘 5분, 소리를 눈으로 만나요</h2>
+    <p class="say">시작하면 먼저 내 귀 이야기를 물어봐요. 모르는 건 ‘잘 모르겠어요’로 넘겨도 돼요.</p>
+    <a class="btn btn--primary btn--xl" href="../web/index.html#/onboarding/welcome">시작하기<svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+  </div>
+</section>
+</main>
+
+<footer class="foot footer">
+  <div class="wrap">
+    <p class="wordmark" aria-hidden="true"><span>립</span><span>랩</span></p>
+    <div class="foot-grid">
+      <div>
+        <p class="foot-h">알려 드려요</p>
+        <ul>
+          <li>립랩은 학습·연습 도구예요. 의료기기가 아니며 진단·치료하지 않아요.</li>
+          <li>소리 체크는 시작점을 찾는 참고 분류이며 청력검사가 아니에요.</li>
+          <li>듣기 음성은 기계 생성 음성, 말하기 점수는 기기 안 참고 점수예요.</li>
+          <li>독화의 3D 얼굴은 기계로 만든 입이에요.</li>
+          <li>내 상황 맞춤 연습은 정식 출시 뒤 유료예요. 입력한 문장은 저장하지 않아요.</li>
+          <li>이 페이지의 앱 화면은 웹 시안 예시예요.</li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-h">출처</p>
+        <ul class="src">
+          <li>병원에 못 간 경험 17.3%(전체 장애인): <a href="https://biz.newdaily.co.kr/site/data/html/2024/04/30/2024043000086.html" rel="noopener">2023 장애인 실태조사 보도(뉴데일리)</a></li>
+          <li>구직 과정 차별 경험 68.1%(국가인권위 고용차별 실태조사): <a href="https://newstomato.com/ReadNews.aspx?no=1119050" rel="noopener">보도 인용(뉴스토마토)</a></li>
+          <li>전화와 화상 회의의 어려움: <a href="https://ears.ucsf.edu/en/living-well/virtual-meetings-hearing-loss" rel="noopener">캘리포니아대 샌프란시스코 캠퍼스 청각 지원 안내</a></li>
+          <li>병원에서 이어지는 접수·진료·수납: <a href="https://www.fnnews.com/news/202309201402426190" rel="noopener">파이낸셜뉴스 보도</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="js/a.js" defer=""></script>
+<script src="js/fx.js" defer=""></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/moments/moments.js"></script>
+
+
+</body></html>

@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>립랩 — K2-b 따뜻한 이웃</title>
+<link rel="stylesheet" href="../../../../node_modules/pretendard/dist/web/variable/pretendardvariable.css">
+<style>
+:root {
+  --ground: #FFFFFF;
+  --stone: #F4F3EF;
+  --stone-line: #E5E3DC;
+  --warm-tint: #FFF0E6;
+  --ink: #1B1A18;
+  --ink-2: #4A4742;
+  --orange: #CE4500;       /* AA 4.69:1 on white, 4.69:1 with white text */
+  --orange-bright: #F25C05;/* 그래픽 포인트(바, 아이콘 강조) */
+
+  /* 소리 높이 3색 (파형 전용) */
+  --pitch-high: #0284C7;
+  --pitch-high-ink: #0369A1;
+  --pitch-mid: #E08E00;
+  --pitch-low: #DC3B28;
+
+  --pad-x: 20px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 1.48;
+  letter-spacing: -0.02em;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, a {
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.app {
+  width: 100%;
+  max-width: 390px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background: var(--ground);
+  display: flex;
+  flex-direction: column;
+}
+
+.main {
+  flex: 1;
+  padding: 16px var(--pad-x) 28px;
+}
+
+/* 1. 상단 바: 한국어 로고 + 대화 카드 바로가기 */
+.topbar {
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand-ko {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 21px;
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 18px;
+}
+
+.brand-mark i {
+  display: block;
+  width: 4.5px;
+  border-radius: 3px;
+  background: var(--orange-bright);
+}
+
+.brand-mark i:nth-child(1) { height: 10px; }
+.brand-mark i:nth-child(2) { height: 18px; }
+.brand-mark i:nth-child(3) { height: 13px; }
+
+.quick-card-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--stone);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 750;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.12s ease;
+}
+
+.quick-card-btn:active {
+  transform: scale(0.97);
+}
+
+/* 2. 따뜻한 이웃 인사 헤더 (인사가 주인공) */
+.welcome {
+  margin-top: 22px;
+}
+
+h1 {
+  font-size: 26px;
+  font-weight: 850;
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+
+.lead-line {
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.lead-line strong {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+/* 3. 소 ↔ 조 위아래 수평 대조 트랙 (같은 시간축에서 첫소리 길이 바로 비교) */
+.compare-stage {
+  margin-top: 18px;
+  background: var(--stone);
+  border-radius: 22px;
+  padding: 18px 16px 16px;
+}
+
+.track-row {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.track-row + .track-row {
+  margin-top: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--stone-line);
+}
+
+.track-char {
+  font-size: 36px;
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+.track-wave-col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.onset-caption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--pitch-high-ink);
+  line-height: 1.2;
+}
+
+.onset-bar-hint {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--pitch-high);
+  display: inline-block;
+}
+
+.hwave-svg {
+  width: 100%;
+  height: 62px;
+  display: block;
+}
+
+/* 시그니처 움직임: 같은 시간축에서 위·아래 파형이 동시에 펼쳐지며 첫소리 차이를 드러냄 */
+.hbar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: compareSweep 0.48s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+@keyframes compareSweep {
+  0% {
+    transform: scaleY(0.15);
+    opacity: 0.4;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.play-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+.play-circle:active {
+  transform: scale(0.93);
+  background: var(--warm-tint);
+  color: var(--orange);
+}
+
+.compare-foot {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--stone-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.legend-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 4px;
+  vertical-align: 0;
+}
+
+.legend-dot.h { background: var(--pitch-high); }
+.legend-dot.m { background: var(--pitch-mid); }
+.legend-dot.l { background: var(--pitch-low); }
+
+.tts-meta {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+/* 4. 주 동작: 당근·배민식 넉넉한 풀필 플랫 단추 */
+.cta-pill {
+  margin-top: 16px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--orange);
+  color: #FFFFFF;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.12s ease;
+}
+
+.cta-pill:active {
+  transform: scale(0.98);
+}
+
+/* 5. 다른 연습 셋: 배민식 큼직한 2 + 1 비대칭 타일 그리드 */
+.section {
+  margin-top: 34px;
+}
+
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.sec-head h2 {
+  font-size: 20px;
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.sec-more {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--orange);
+}
+
+.tile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.prac-tile {
+  background: var(--stone);
+  border-radius: 20px;
+  padding: 16px;
+  min-height: 118px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  transition: transform 0.12s ease;
+}
+
+.prac-tile:active {
+  transform: scale(0.98);
+}
+
+.tile-title {
+  font-size: 19px;
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.tile-sub {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-2);
+  line-height: 1.35;
+}
+
+.tile-icon-row {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+  color: var(--ink);
+}
+
+.prac-tile-wide {
+  grid-column: 1 / -1;
+  background: var(--warm-tint);
+  border-radius: 20px;
+  padding: 18px 18px;
+  min-height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  text-align: left;
+  transition: transform 0.12s ease;
+}
+
+.prac-tile-wide:active {
+  transform: scale(0.985);
+}
+
+.wide-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wide-sub {
+  font-size: 16px;
+  font-weight: 650;
+  color: #4A2815;
+}
+
+.wide-right {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--orange);
+}
+
+/* 6. 이번 주: 상자 없는 정갈한 수치 스트립 + 20칸 가로 소리 지도 바 */
+.week-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 16px 0;
+  border-top: 1.5px solid var(--stone-line);
+  border-bottom: 1.5px solid var(--stone-line);
+}
+
+.week-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.week-cell + .week-cell {
+  padding-left: 18px;
+  border-left: 1.5px solid var(--stone-line);
+}
+
+.week-lbl {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+
+.week-val {
+  font-size: 22px;
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.week-val.accent {
+  color: var(--orange);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sound-bar-block {
+  margin-top: 18px;
+}
+
+.sound-bar-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sound-bar-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.sound-bar-count {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.sound-bar-count strong {
+  color: var(--orange);
+  font-weight: 850;
+}
+
+.seg-track {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 3px;
+}
+
+.seg {
+  height: 14px;
+  border-radius: 4px;
+  background: var(--stone-line);
+}
+
+.seg.done {
+  background: var(--orange-bright);
+}
+
+.seg.learning {
+  background: #F7B692;
+}
+
+.sound-note {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+/* 7. 고지 */
+.notice {
+  margin-top: 26px;
+  font-size: 15px;
+  font-weight: 550;
+  color: var(--ink-2);
+}
+
+/* 8. 하단 탭 바 (당근·배민식 단정한 불투명 바, 콘텐츠 가림 없음) */
+.tabbar {
+  background: #FFFFFF;
+  border-top: 1.5px solid var(--stone-line);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 2px 6px 10px;
+}
+
+.tab {
+  min-height: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+
+.tab.is-active {
+  color: var(--orange);
+  font-weight: 850;
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.icon-sm {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hbar {
+    animation: none;
+  }
+  .cta-pill, .prac-tile, .prac-tile-wide, .play-circle, .quick-card-btn {
+    transition: none;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="main">
+    <!-- 상단 바 -->
+    <header class="topbar">
+      <a href="#today" class="brand-ko" aria-label="립랩 홈">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>립랩</span>
+      </a>
+      <a href="#cards" class="quick-card-btn">
+        <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+          <path d="M180,72H36A20,20,0,0,0,16,92V204a20,20,0,0,0,20,20H180a20,20,0,0,0,20-20V92A20,20,0,0,0,180,72Zm-4,128H40V96H176ZM240,52V176a12,12,0,0,1-24,0V56H64a12,12,0,0,1,0-24H220A20,20,0,0,1,240,52Z"/>
+        </svg>
+        <span>큰 글씨 카드</span>
+      </a>
+    </header>
+
+    <!-- 따뜻한 이웃 인사 -->
+    <section class="welcome" aria-labelledby="welcome-heading">
+      <h1 id="welcome-heading">민지님, 오늘 <span class="num">11분</span> 연습했어요</h1>
+      <p class="lead-line">오늘은 <strong>듣기 3단계 · 높은 소리 구별</strong> 차례예요</p>
+    </section>
+
+    <!-- 위·아래 수평 비교 파형 (소 위 / 조 아래 — 같은 시간축 비교) -->
+    <section class="compare-stage" aria-label="소와 조 위아래 소리 모양 비교">
+      <!-- 윗줄: 소 -->
+      <div class="track-row">
+        <span class="track-char">소</span>
+        <div class="track-wave-col">
+          <div class="onset-caption">
+            <span class="onset-bar-hint" style="width:80px;"></span>
+            <span>긴 첫소리</span>
+          </div>
+          <svg class="hwave-svg" viewBox="0 0 200 62" role="img" aria-label="소 파형: 첫소리 높은 구간이 길게 이어짐">
+            <!-- ㅅ 긴 높은 소리 (11막대: x 2..82) -->
+            <rect class="hbar" style="animation-delay:0ms"   x="2"  y="25" width="4.5" height="12" rx="2.25" fill="#0284C7"/>
+            <rect class="hbar" style="animation-delay:15ms"  x="10" y="21" width="4.5" height="20" rx="2.25" fill="#0284C7"/>
+            <rect class="hbar" style="animation-delay:30ms"  x="18" y="18" width="4.5" height="26" rx="2.25" fill="#0284C7"/>
+            <rect class="hbar" style="animation-delay:45ms"  x="26" y="15" width="4.5" height="32" rx="2.25" fill="#0284C7"/>
+            <rect class="hbar" style="animation-delay:60ms"  x="34" y="13" width="4.5" height="36" rx="2.25" fill="#0284C7"/>
+            <rect class="hbar" style="animation-delay:75ms"  x="42" y="14" width="4.5" height="34" rx="2.25" fill="#0284C7"/>
+            <rect class="hbar" style="animation-delay:90ms"  x="50" y="17" width="4.5" height="28" rx="2.25" fill="#0284C7"/>
+            <rect class="hbar" style="animation-delay:105ms" x="58" y="20" width="4.5" height="22" rx="2.25" fill="#0284C7"/>
+            <rect class="hbar" style="animation-delay:120ms" x="66" y="22" width="4.5" height="18" rx="2.25" fill="#0284C7"/>
+            <rect class="hbar" style="animation-delay:135ms" x="74" y="24" width="4.5" height="14" rx="2.25" fill="#0284C7"/>
+            <!-- 중간 소리 (2막대) -->
+            <rect class="hbar" style="animation-delay:150ms" x="82" y="19" width="4.5" height="24" rx="2.25" fill="#E08E00"/>
+            <rect class="hbar" style="animation-delay:165ms" x="90" y="13" width="4.5" height="36" rx="2.25" fill="#E08E00"/>
+            <!-- 낮은 소리 ㅗ (13막대) -->
+            <rect class="hbar" style="animation-delay:180ms" x="98"  y="5"  width="4.5" height="52" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:195ms" x="106" y="3"  width="4.5" height="56" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:210ms" x="114" y="3"  width="4.5" height="56" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:225ms" x="122" y="4"  width="4.5" height="54" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:240ms" x="130" y="5"  width="4.5" height="52" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:255ms" x="138" y="7"  width="4.5" height="48" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:270ms" x="146" y="10" width="4.5" height="42" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:285ms" x="154" y="13" width="4.5" height="36" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:300ms" x="162" y="17" width="4.5" height="28" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:315ms" x="170" y="21" width="4.5" height="20" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:330ms" x="178" y="24" width="4.5" height="14" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:345ms" x="186" y="26" width="4.5" height="10" rx="2.25" fill="#DC3B28"/>
+          </svg>
+        </div>
+        <button type="button" class="play-circle" aria-label="소 들어보기">
+          <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor">
+            <path d="M160,32.25V223.69a8.29,8.29,0,0,1-3.91,7.18,8,8,0,0,1-9-.56l-65.57-51A4,4,0,0,1,80,176.16V79.84a4,4,0,0,1,1.55-3.15l65.57-51a8,8,0,0,1,10,.16A8.27,8.27,0,0,1,160,32.25ZM60,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H60a4,4,0,0,0,4-4V84A4,4,0,0,0,60,80Zm126.77,20.84a8,8,0,0,0-.72,11.3,24,24,0,0,1,0,31.72,8,8,0,1,0,12,10.58,40,40,0,0,0,0-52.88A8,8,0,0,0,186.74,100.84Zm40.89-26.17a8,8,0,1,0-11.92,10.66,64,64,0,0,1,0,85.34,8,8,0,1,0,11.92,10.66,80,80,0,0,0,0-106.66Z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 아랫줄: 조 (같은 x=2 시작점이라 길이 차이가 한눈에 드러남) -->
+      <div class="track-row">
+        <span class="track-char">조</span>
+        <div class="track-wave-col">
+          <div class="onset-caption">
+            <span class="onset-bar-hint" style="width:30px;"></span>
+            <span>짧은 첫소리</span>
+          </div>
+          <svg class="hwave-svg" viewBox="0 0 200 62" role="img" aria-label="조 파형: 첫소리 높은 구간이 짧고 바로 낮은 모음이 시작됨">
+            <!-- ㅈ 짧은 높은 소리 (4막대: x 2..26) -->
+            <rect class="hbar" style="animation-delay:0ms"   x="2"  y="21" width="4.5" height="20" rx="2.25" fill="#0284C7"/>
+            <rect class="hbar" style="animation-delay:15ms"  x="10" y="14" width="4.5" height="34" rx="2.25" fill="#0284C7"/>
+            <rect class="hbar" style="animation-delay:30ms"  x="18" y="17" width="4.5" height="28" rx="2.25" fill="#0284C7"/>
+            <rect class="hbar" style="animation-delay:45ms"  x="26" y="22" width="4.5" height="18" rx="2.25" fill="#0284C7"/>
+            <!-- 중간 소리 (2막대) -->
+            <rect class="hbar" style="animation-delay:60ms"  x="34" y="17" width="4.5" height="28" rx="2.25" fill="#E08E00"/>
+            <rect class="hbar" style="animation-delay:75ms"  x="42" y="10" width="4.5" height="42" rx="2.25" fill="#E08E00"/>
+            <!-- 낮은 소리 ㅗ (18막대: 소와 끝 시점을 맞춰 첫소리 길이 차이만 선명히 대조) -->
+            <rect class="hbar" style="animation-delay:90ms"  x="50"  y="5"  width="4.5" height="52" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:105ms" x="58"  y="3"  width="4.5" height="56" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:120ms" x="66"  y="3"  width="4.5" height="56" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:135ms" x="74"  y="4"  width="4.5" height="54" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:150ms" x="82"  y="4"  width="4.5" height="54" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:165ms" x="90"  y="5"  width="4.5" height="52" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:180ms" x="98"  y="6"  width="4.5" height="50" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:195ms" x="106" y="7"  width="4.5" height="48" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:210ms" x="114" y="8"  width="4.5" height="46" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:225ms" x="122" y="9"  width="4.5" height="44" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:240ms" x="130" y="11" width="4.5" height="40" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:255ms" x="138" y="13" width="4.5" height="36" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:270ms" x="146" y="15" width="4.5" height="32" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:285ms" x="154" y="18" width="4.5" height="26" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:300ms" x="162" y="21" width="4.5" height="20" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:315ms" x="170" y="23" width="4.5" height="16" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:330ms" x="178" y="25" width="4.5" height="12" rx="2.25" fill="#DC3B28"/>
+            <rect class="hbar" style="animation-delay:345ms" x="186" y="27" width="4.5" height="8"  rx="2.25" fill="#DC3B28"/>
+          </svg>
+        </div>
+        <button type="button" class="play-circle" aria-label="조 들어보기">
+          <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor">
+            <path d="M160,32.25V223.69a8.29,8.29,0,0,1-3.91,7.18,8,8,0,0,1-9-.56l-65.57-51A4,4,0,0,1,80,176.16V79.84a4,4,0,0,1,1.55-3.15l65.57-51a8,8,0,0,1,10,.16A8.27,8.27,0,0,1,160,32.25ZM60,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H60a4,4,0,0,0,4-4V84A4,4,0,0,0,60,80Zm126.77,20.84a8,8,0,0,0-.72,11.3,24,24,0,0,1,0,31.72,8,8,0,1,0,12,10.58,40,40,0,0,0,0-52.88A8,8,0,0,0,186.74,100.84Zm40.89-26.17a8,8,0,1,0-11.92,10.66,64,64,0,0,1,0,85.34,8,8,0,1,0,11.92,10.66,80,80,0,0,0,0-106.66Z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="compare-foot">
+        <div class="legend-strip" aria-label="소리 높이 색 안내">
+          <span><i class="legend-dot h"></i>높은</span>
+          <span><i class="legend-dot m"></i>중간</span>
+          <span><i class="legend-dot l"></i>낮은 소리</span>
+        </div>
+        <span class="tts-meta">기계 생성 음성</span>
+      </div>
+    </section>
+
+    <!-- 주 동작: 당근·배민식 넉넉한 풀필 단추 -->
+    <button type="button" class="cta-pill">
+      <span>높은 소리 구별 <span class="num">5</span>분 하기</span>
+      <svg class="icon-sm" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+        <path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/>
+      </svg>
+    </button>
+
+    <!-- 다른 연습 셋: 배민·당근식 큼직한 2+1 타일 -->
+    <section class="section" aria-labelledby="other-title">
+      <div class="sec-head">
+        <h2 id="other-title">다른 연습도 해 볼까요</h2>
+        <a href="#practice" class="sec-more">모두 보기</a>
+      </div>
+
+      <div class="tile-grid">
+        <button type="button" class="prac-tile">
+          <div>
+            <div class="tile-title">독화</div>
+            <div class="tile-sub num">1단계 입모양 익히기</div>
+          </div>
+          <div class="tile-icon-row" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 256 256" fill="currentColor">
+              <path d="M251,123.13c-.37-.81-9.13-20.26-28.48-39.61C196.63,57.67,164,44,128,44S59.37,57.67,33.51,83.52C14.16,102.87,5.4,122.32,5,123.13a12.08,12.08,0,0,0,0,9.75c.37.82,9.13,20.26,28.49,39.61C59.37,198.34,92,212,128,212s68.63-13.66,94.48-39.51c19.36-19.35,28.12-38.79,28.49-39.61A12.08,12.08,0,0,0,251,123.13Zm-46.06,33C183.47,177.27,157.59,188,128,188s-55.47-10.73-76.91-31.88A130.36,130.36,0,0,1,29.52,128,130.45,130.45,0,0,1,51.09,99.89C72.54,78.73,98.41,68,128,68s55.46,10.73,76.91,31.89A130.36,130.36,0,0,1,226.48,128,130.45,130.45,0,0,1,204.91,156.12ZM128,84a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,84Zm0,64a20,20,0,1,1,20-20A20,20,0,0,1,128,148Z"/>
+            </svg>
+          </div>
+        </button>
+
+        <button type="button" class="prac-tile">
+          <div>
+            <div class="tile-title">말하기</div>
+            <div class="tile-sub num">1단계 목소리 크기</div>
+          </div>
+          <div class="tile-icon-row" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 256 256" fill="currentColor">
+              <path d="M128,180a52.06,52.06,0,0,0,52-52V64A52,52,0,0,0,76,64v64A52.06,52.06,0,0,0,128,180ZM100,64a28,28,0,0,1,56,0v64a28,28,0,0,1-56,0Zm40,155.22V240a12,12,0,0,1-24,0V219.22A92.14,92.14,0,0,1,36,128a12,12,0,0,1,24,0,68,68,0,0,0,136,0,12,12,0,0,1,24,0A92.14,92.14,0,0,1,140,219.22Z"/>
+            </svg>
+          </div>
+        </button>
+
+        <button type="button" class="prac-tile-wide">
+          <span class="wide-left">
+            <span class="tile-title">상황 대화</span>
+            <span class="wide-sub">병원 접수부터 수납까지</span>
+          </span>
+          <span class="wide-right" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 256 256" fill="currentColor">
+              <path d="M244,204h-4V128a20,20,0,0,0-20-20H172V48a20,20,0,0,0-20-20H56A20,20,0,0,0,36,48V204H32a12,12,0,0,0,0,24H244a12,12,0,0,0,0-24Zm-28-72v72H172V132ZM60,52h88V204H136V160a12,12,0,0,0-12-12H84a12,12,0,0,0-12,12v44H60Zm52,152H96V172h16ZM72,96A12,12,0,0,1,84,84h8V76a12,12,0,0,1,24,0v8h8a12,12,0,0,1,0,24h-8v8a12,12,0,0,1-24,0v-8H84A12,12,0,0,1,72,96Z"/>
+            </svg>
+            <svg class="icon-sm" viewBox="0 0 256 256" fill="currentColor">
+              <path d="M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 이번 주: 상자 없는 정갈한 수치 스트립 + 20칸 소리 지도 바 -->
+    <section class="section" aria-labelledby="week-heading">
+      <div class="sec-head">
+        <h2 id="week-heading">이번 주 발자국</h2>
+        <a href="#records" class="sec-more">기록 전체</a>
+      </div>
+
+      <div class="week-strip">
+        <div class="week-cell">
+          <span class="week-lbl">연습한 날</span>
+          <span class="week-val num">2일, 21분</span>
+        </div>
+        <button type="button" class="week-cell">
+          <span class="week-lbl">다시 들을 짝</span>
+          <span class="week-val accent num">
+            <span>3개</span>
+            <svg class="icon-sm" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+              <path d="M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      <div class="sound-bar-block">
+        <div class="sound-bar-head">
+          <span class="sound-bar-title">소리 지도</span>
+          <span class="sound-bar-count num">20개 중 <strong>2개</strong> 익숙해요</span>
+        </div>
+        <div class="seg-track" role="img" aria-label="20개 소리 중 2개 익숙함">
+          <span class="seg done"></span>
+          <span class="seg done"></span>
+          <span class="seg learning"></span>
+          <span class="seg learning"></span>
+          <span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
+          <span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
+          <span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
+          <span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
+        </div>
+        <p class="sound-note">ㅂ · ㅁ 익숙해졌고, 지금 ㅅ · ㅈ을 익히고 있어요</p>
+      </div>
+    </section>
+
+    <p class="notice">듣기 연습이에요. 진단·치료하지 않아요.</p>
+  </main>
+
+  <!-- 하단 탭 내비게이션 -->
+  <nav class="tabbar" aria-label="주요 메뉴">
+    <a href="#today" class="tab is-active" aria-current="page">
+      <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+        <path d="M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"/>
+      </svg>
+      <span>오늘</span>
+    </a>
+    <a href="#practice" class="tab">
+      <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+        <path d="M60,96v64a12,12,0,0,1-24,0V96a12,12,0,0,1,24,0ZM88,20A12,12,0,0,0,76,32V224a12,12,0,0,0,24,0V32A12,12,0,0,0,88,20Zm40,32a12,12,0,0,0-12,12V192a12,12,0,0,0,24,0V64A12,12,0,0,0,128,52Zm40,32a12,12,0,0,0-12,12v64a12,12,0,0,0,24,0V96A12,12,0,0,0,168,84Zm40-16a12,12,0,0,0-12,12v96a12,12,0,0,0,24,0V80A12,12,0,0,0,208,68Z"/>
+      </svg>
+      <span>연습</span>
+    </a>
+    <a href="#cards" class="tab">
+      <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+        <path d="M172,108a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,108Zm-12,28H96a12,12,0,0,0,0,24h64a12,12,0,0,0,0-24Zm76-8A108,108,0,0,1,78.77,224.15L46.34,235A20,20,0,0,1,21,209.66l10.81-32.43A108,108,0,1,1,236,128Zm-24,0A84,84,0,1,0,55.27,170.06a12,12,0,0,1,1,9.81l-9.93,29.79,29.79-9.93a12.1,12.1,0,0,1,3.8-.62,12,12,0,0,1,6,1.62A84,84,0,0,0,212,128Z"/>
+      </svg>
+      <span>대화카드</span>
+    </a>
+    <a href="#records" class="tab">
+      <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+        <path d="M224,196h-4V40a12,12,0,0,0-12-12H152a12,12,0,0,0-12,12V76H96A12,12,0,0,0,84,88v36H48a12,12,0,0,0-12,12v60H32a12,12,0,0,0,0,24H224a12,12,0,0,0,0-24ZM164,52h32V196H164Zm-56,48h32v96H108ZM60,148H84v48H60Z"/>
+      </svg>
+      <span>기록</span>
+    </a>
+  </nav>
+</div>
+</body>
+</html>

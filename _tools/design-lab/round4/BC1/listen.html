@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=390, initial-scale=1.0" />
+<title>BC1 선명한 한 색 — 듣기 문제 (390px)</title>
+<link rel="stylesheet" href="bc1.css" />
+<style>
+  .session-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--touch-min);
+  }
+
+  .q-count {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    color: var(--fg-secondary);
+    white-space: nowrap;
+  }
+
+  /* 2상태 속도 토글: 버튼 자체 48px 높이 + 3.62:1 경계 */
+  .speed-toggle {
+    min-height: var(--touch-min);
+    padding: 0;
+    border-radius: var(--radius-md);
+    background: var(--bg-control-strong);
+    border: 1.5px solid var(--border-control);
+    display: inline-flex;
+    align-items: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .speed-opt {
+    min-height: var(--touch-min);
+    padding: 0 11px;
+    border-radius: 12px;
+    border: none;
+    background: transparent;
+    color: var(--fg-secondary);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  .speed-opt.on {
+    background: var(--bg-surface);
+    color: var(--fg-primary);
+    font-weight: var(--weight-bold);
+  }
+
+  .session-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 16px;
+    padding-top: 10px;
+  }
+
+  .q-title {
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-xl);
+    letter-spacing: var(--tracking-heading);
+    color: var(--fg-primary);
+    text-align: center;
+  }
+
+  .wave-stage {
+    padding: 18px 16px 16px;
+    border-radius: var(--radius-card);
+    background: var(--bg-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .listen-wave {
+    width: 100%;
+    height: 114px;
+    display: block;
+  }
+
+  .play-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--fg-secondary);
+  }
+
+  .audio-controls {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 68px 1fr;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* 원형 재생 단추: 2px 3.99:1 경계선으로 누를 곳 즉시 인지 */
+  .play-circle {
+    width: 68px;
+    height: 68px;
+    border-radius: var(--radius-full);
+    background: var(--bg-surface);
+    color: var(--fg-brand-deep);
+    border: 2px solid var(--border-control);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: center;
+    position: relative;
+  }
+
+  .play-circle:hover {
+    background: var(--bg-brand-tint);
+    border-color: var(--brand-primary);
+  }
+
+  .play-circle.is-playing {
+    background: var(--bg-brand-tint-mid);
+    border-color: var(--brand-primary);
+  }
+
+  .play-circle.is-playing::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: var(--radius-full);
+    border: 2px solid var(--brand-primary);
+    animation: play-ring-pulse 700ms var(--ease-out) infinite;
+    pointer-events: none;
+  }
+
+  .option-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  /* 2x2 보기 타일: 미선택 2px 3.62:1 경계 / 선택 2.5px 주색 / 정오답 상태 명확 분리 */
+  .opt-tile {
+    height: 102px;
+    border-radius: var(--radius-tile);
+    background: var(--bg-surface);
+    border: 2px solid var(--border-control);
+    box-shadow: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    font-size: var(--text-opt);
+    font-weight: var(--weight-bold);
+    line-height: 1;
+    color: var(--fg-primary);
+  }
+
+  .opt-tile:hover {
+    background: var(--bg-surface-hover);
+    border-color: var(--fg-primary);
+  }
+
+  .opt-tile.selected {
+    background: var(--bg-surface);
+    border: 2.5px solid var(--brand-primary);
+    color: var(--fg-primary);
+  }
+
+  .opt-tile.is-correct {
+    background: var(--status-ok-fill);
+    border: 2.5px solid var(--status-ok-fill);
+    color: var(--fg-on-brand);
+  }
+
+  .opt-tile.is-wrong {
+    background: var(--bg-surface);
+    border: 2.5px solid var(--status-err-fill);
+    color: var(--fg-primary);
+  }
+
+  .opt-check {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 26px;
+    height: 26px;
+    border-radius: var(--radius-full);
+    background: var(--brand-primary);
+    color: var(--fg-on-brand);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .opt-check.ok {
+    background: var(--fg-on-brand);
+    color: var(--status-ok-fill);
+  }
+
+  .opt-check.err {
+    background: var(--status-err-fill);
+    color: var(--fg-on-brand);
+  }
+
+  .feedback-bar {
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    animation: stagger-in 220ms var(--ease-out) both;
+  }
+
+  .feedback-bar[hidden] {
+    display: none;
+  }
+
+  .feedback-bar.ok {
+    background: var(--bg-surface);
+    color: var(--status-ok-fill);
+  }
+
+  .feedback-bar.err {
+    background: var(--bg-surface);
+    color: var(--status-err-fill);
+  }
+
+  .session-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+</style>
+</head>
+<body class="mobile">
+  <main class="screen full">
+    <header class="session-top stagger-item" style="--stagger: 0;">
+      <button class="icon-btn pressable" type="button" aria-label="연습 나가기">
+        <svg class="ico" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>
+      </button>
+      <div class="progress-track" aria-label="진행률 4/12">
+        <div class="progress-fill anim-enter" style="width: 33%;"></div>
+      </div>
+      <span class="q-count num">4/12</span>
+      <div class="speed-toggle" role="group" aria-label="재생 속도">
+        <button class="speed-opt on pressable" data-speed="1" type="button" aria-pressed="true">보통</button>
+        <button class="speed-opt pressable" data-speed="0.75" type="button" aria-pressed="false">0.75배</button>
+      </div>
+    </header>
+
+    <section class="session-center">
+      <h1 class="q-title stagger-item" style="--stagger: 1;">방금 들린 소리는 어느 글자인가요?</h1>
+
+      <div class="wave-stage stagger-item" style="--stagger: 2;">
+        <svg id="listen-wave-svg" class="listen-wave" viewBox="0 0 318 114" fill="none" aria-label="재생 진행 위치와 음절 구간이 표시된 연속 파형">
+          <defs>
+            <clipPath id="listen-played"><rect x="0" y="0" width="208" height="90" /></clipPath>
+            <clipPath id="listen-remain"><rect x="208" y="0" width="110" height="90" /></clipPath>
+          </defs>
+
+          <line x1="0" y1="45" x2="318" y2="45" stroke="var(--wave-base-line)" stroke-width="1" />
+          <line x1="142" y1="12" x2="142" y2="80" stroke="var(--wave-divider)" stroke-width="1.4" stroke-linecap="round" />
+
+          <g clip-path="url(#listen-remain)">
+            <path class="wave-fill-anim" d="M 6 45 C 22 33, 48 27, 80 27 C 110 27, 128 29, 144 25 C 162 19, 182 5, 210 7 C 240 9, 270 21, 312 45 C 270 69, 240 81, 210 83 C 182 85, 162 71, 144 65 C 128 61, 110 63, 80 63 C 48 63, 22 57, 6 45 Z" fill="var(--wave-neutral-fill)" />
+            <path class="wave-stroke-anim" d="M 6 45 Q 12 35, 18 45 T 30 45 T 42 45 Q 48 30, 54 45 T 66 45 T 78 45 Q 84 28, 90 45 T 102 45 T 114 45 Q 120 31, 126 45 T 138 45 Q 145 33, 152 45 Q 161 15, 170 45 T 188 45 Q 198 7, 208 45 T 228 45 Q 238 11, 248 45 T 268 45 Q 278 23, 288 45 T 304 45 L 312 45" stroke="var(--wave-rest-ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+
+          <g clip-path="url(#listen-played)">
+            <path class="wave-fill-anim" d="M 6 45 C 22 33, 48 27, 80 27 C 110 27, 128 29, 144 25 C 162 19, 182 5, 210 7 C 240 9, 270 21, 312 45 C 270 69, 240 81, 210 83 C 182 85, 162 71, 144 65 C 128 61, 110 63, 80 63 C 48 63, 22 57, 6 45 Z" fill="var(--brand-wave-fill)" />
+            <path class="wave-stroke-anim" d="M 6 45 Q 12 35, 18 45 T 30 45 T 42 45 Q 48 30, 54 45 T 66 45 T 78 45 Q 84 28, 90 45 T 102 45 T 114 45 Q 120 31, 126 45 T 138 45 Q 145 33, 152 45 Q 161 15, 170 45 T 188 45 Q 198 7, 208 45 T 228 45 Q 238 11, 248 45 T 268 45 Q 278 23, 288 45 T 304 45 L 312 45" stroke="var(--brand-primary)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+
+          <line id="listen-cursor-line" x1="208" y1="7" x2="208" y2="82" stroke="var(--brand-primary)" stroke-width="2.6" stroke-linecap="round" />
+          <circle id="listen-cursor-dot" cx="208" cy="7" r="5" fill="var(--brand-primary)" />
+
+          <text id="lbl-onset" x="74" y="108" text-anchor="middle" fill="var(--fg-secondary)" font-size="15" font-weight="600" font-family="Pretendard Variable, Malgun Gothic, sans-serif">첫소리 구간</text>
+          <text id="lbl-vowel" x="230" y="108" text-anchor="middle" fill="var(--fg-primary)" font-size="15" font-weight="700" font-family="Pretendard Variable, Malgun Gothic, sans-serif">모음 구간</text>
+        </svg>
+
+        <div class="play-meta">
+          <span id="play-time-cur" class="num">0:01</span>
+          <div class="progress-track" style="height: 6px;">
+            <div id="play-bar-fill" class="progress-fill" style="width: 66%;"></div>
+          </div>
+          <span class="num">0:02</span>
+        </div>
+
+        <div class="audio-controls">
+          <button id="btn-play-replay" class="btn-secondary pressable" type="button">
+            <svg class="ico-sm" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"/></svg>
+            다시 듣기
+          </button>
+          <button id="btn-play-main" class="play-circle pressable" type="button" aria-label="소리 듣기">
+            <svg width="26" height="26" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/></svg>
+          </button>
+          <button class="btn-secondary pressable" type="button">
+            <svg class="ico-sm" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"/></svg>
+            입모양 힌트
+          </button>
+        </div>
+      </div>
+
+      <div class="option-grid stagger-item" style="--stagger: 3;" role="radiogroup" aria-label="보기 선택">
+        <button class="opt-tile selected pressable" data-val="소" type="button" aria-pressed="true">
+          소
+          <span class="opt-check" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg>
+          </span>
+        </button>
+        <button class="opt-tile pressable" data-val="조" type="button" aria-pressed="false">조</button>
+        <button class="opt-tile pressable" data-val="초" type="button" aria-pressed="false">초</button>
+        <button class="opt-tile pressable" data-val="고" type="button" aria-pressed="false">고</button>
+      </div>
+
+      <div id="feedback-bar" class="feedback-bar" role="status" aria-live="polite" hidden>
+        <span id="feedback-icon"></span>
+        <span id="feedback-text"></span>
+      </div>
+    </section>
+
+    <footer class="session-foot stagger-item" style="--stagger: 4;">
+      <button id="btn-submit-answer" class="btn-primary pressable" type="button">정답 확인</button>
+      <div class="foot-meta-row">
+        <p class="notice">기계 생성 음성 · 진단·치료하지 않아요.</p>
+        <button id="btn-replay-motion" class="inline-replay-btn pressable" type="button" aria-label="움직임 다시 보기">
+          <svg class="ico-xs" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"/></svg>
+          다시 보기
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <script src="bc1-motion.js"></script>
+</body>
+</html>

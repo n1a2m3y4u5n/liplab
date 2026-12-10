@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1안 듣기 — 집중 무대형</title>
+<link rel="stylesheet" href="../../../../node_modules/pretendard/dist/web/variable/pretendardvariable.css">
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f4f5f7;
+    --line: #e2e5eb;
+    --line-strong: #c2c8d4;
+    --ink: #16191f;
+    --ink-body: #242933;
+    --ink-sub: #4f5766;
+    --ink-muted: #5c6473;
+    --wave-high: #16191f;
+    --wave-mid: #5c6473;
+    --wave-low: #8b93a1;
+    --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.5;
+    letter-spacing: -0.015em;
+    word-break: keep-all;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    width: 390px;
+    min-height: 844px;
+    margin: 0 auto;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    padding: 0 20px 24px;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* 덩어리 1: 상단 진행 바 + 나가기 */
+  .session-bar {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .exit-btn {
+    min-width: 44px;
+    height: 44px;
+    margin-left: -8px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 0 8px;
+  }
+  .exit-btn svg { width: 20px; height: 20px; }
+  .progress-track {
+    flex: 1;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .progress-fill {
+    width: 30%;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--ink);
+  }
+  .progress-num {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink-body);
+    min-width: 36px;
+    text-align: right;
+  }
+
+  /* 덩어리 2: 중앙 단일 과제 (보는 영역) */
+  .prompt-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 12px 0 24px;
+  }
+  .question-title {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .question-sub {
+    margin-top: 6px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink-sub);
+  }
+
+  /* 중앙 원형 재생 + 파형 */
+  .audio-stage {
+    margin-top: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+  .replay-circle {
+    width: 84px;
+    height: 84px;
+    border-radius: 999px;
+    border: 2px solid var(--ink);
+    background: var(--surface);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .replay-circle svg { width: 34px; height: 34px; }
+  .replay-label {
+    margin-top: -12px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .wave-wrap {
+    width: 100%;
+    padding: 20px 16px 16px;
+    background: var(--surface);
+    border-radius: 18px;
+  }
+  .wave-svg {
+    width: 100%;
+    height: 76px;
+    display: block;
+  }
+  .wave-legend {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink-body);
+  }
+  .legend-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+  .swatch-high { background: var(--wave-high); }
+  .swatch-mid { background: var(--wave-mid); }
+  .swatch-low { background: var(--wave-low); }
+
+  /* 덩어리 3: 하단 2열 촉감 선택지 + 주 단추 (누르는 영역) */
+  .action-area {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .choices-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .choice-tile {
+    height: 112px;
+    border-radius: 14px;
+    border: 2px solid var(--line-strong);
+    border-bottom-width: 5px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 44px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .choice-tile.selected {
+    border-color: var(--ink);
+    border-bottom-width: 5px;
+    background: var(--surface);
+  }
+  .cta-submit {
+    width: 100%;
+    height: 54px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--ink);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .notice {
+    margin-top: 20px;
+    padding-top: 12px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="session-bar">
+    <a class="exit-btn" href="today.html" aria-label="나가기">
+      <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg>
+      <span>나가기</span>
+    </a>
+    <div class="progress-track" aria-label="진행률 10문제 중 3번째">
+      <div class="progress-fill"></div>
+    </div>
+    <span class="progress-num num">3/10</span>
+  </header>
+
+  <main class="prompt-area">
+    <h1 class="question-title">들린 소리를 고르세요</h1>
+    <p class="question-sub">기계 생성 음성 · 소리를 다시 들을 수 있어요</p>
+
+    <div class="audio-stage">
+      <button class="replay-circle" type="button" aria-label="다시 듣기">
+        <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm54-106.08a40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,0,1,12-10.58ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z"/></svg>
+      </button>
+      <span class="replay-label">다시 듣기</span>
+
+      <div class="wave-wrap">
+        <svg class="wave-svg" viewBox="0 0 318 76" aria-label="재생된 소리 파형">
+          <line x1="0" y1="38" x2="318" y2="38" stroke="#d5dae2" stroke-width="1"/>
+          <!-- 높은 소리 구간 -->
+          <rect x="10"  y="32" width="4" height="12" rx="2" fill="#16191f"/>
+          <rect x="20"  y="26" width="4" height="24" rx="2" fill="#16191f"/>
+          <rect x="30"  y="20" width="4" height="36" rx="2" fill="#16191f"/>
+          <rect x="40"  y="16" width="4" height="44" rx="2" fill="#16191f"/>
+          <rect x="50"  y="14" width="4" height="48" rx="2" fill="#16191f"/>
+          <rect x="60"  y="18" width="4" height="40" rx="2" fill="#16191f"/>
+          <rect x="70"  y="15" width="4" height="46" rx="2" fill="#16191f"/>
+          <rect x="80"  y="19" width="4" height="38" rx="2" fill="#16191f"/>
+          <rect x="90"  y="22" width="4" height="32" rx="2" fill="#16191f"/>
+          <rect x="100" y="25" width="4" height="26" rx="2" fill="#16191f"/>
+          <rect x="110" y="27" width="4" height="22" rx="2" fill="#16191f"/>
+          <!-- 중간 소리 구간 -->
+          <rect x="120" y="24" width="4" height="28" rx="2" fill="#5c6473"/>
+          <rect x="130" y="18" width="4" height="40" rx="2" fill="#5c6473"/>
+          <rect x="140" y="12" width="4" height="52" rx="2" fill="#5c6473"/>
+          <rect x="150" y="9"  width="4" height="58" rx="2" fill="#5c6473"/>
+          <!-- 낮은 소리 구간 -->
+          <rect x="160" y="6"  width="4" height="64" rx="2" fill="#8b93a1"/>
+          <rect x="170" y="5"  width="4" height="66" rx="2" fill="#8b93a1"/>
+          <rect x="180" y="6"  width="4" height="64" rx="2" fill="#8b93a1"/>
+          <rect x="190" y="9"  width="4" height="58" rx="2" fill="#8b93a1"/>
+          <rect x="200" y="12" width="4" height="52" rx="2" fill="#8b93a1"/>
+          <rect x="210" y="16" width="4" height="44" rx="2" fill="#8b93a1"/>
+          <rect x="220" y="20" width="4" height="36" rx="2" fill="#8b93a1"/>
+          <rect x="230" y="23" width="4" height="30" rx="2" fill="#8b93a1"/>
+          <rect x="240" y="26" width="4" height="24" rx="2" fill="#8b93a1"/>
+          <rect x="250" y="28" width="4" height="20" rx="2" fill="#8b93a1"/>
+          <rect x="260" y="30" width="4" height="16" rx="2" fill="#8b93a1"/>
+          <rect x="270" y="32" width="4" height="12" rx="2" fill="#8b93a1"/>
+          <rect x="280" y="33" width="4" height="10" rx="2" fill="#8b93a1"/>
+          <rect x="290" y="34" width="4" height="8"  rx="2" fill="#8b93a1"/>
+          <rect x="300" y="35" width="4" height="6"  rx="2" fill="#8b93a1"/>
+        </svg>
+        <div class="wave-legend">
+          <div class="legend-group">
+            <span class="legend-item"><i class="swatch swatch-high"></i>높은</span>
+            <span class="legend-item"><i class="swatch swatch-mid"></i>중간</span>
+            <span class="legend-item"><i class="swatch swatch-low"></i>낮은 소리</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="action-area" aria-label="보기 선택">
+    <div class="choices-2col">
+      <button class="choice-tile selected" type="button" aria-pressed="true">소</button>
+      <button class="choice-tile" type="button" aria-pressed="false">조</button>
+    </div>
+    <button class="cta-submit" type="button">선택 확인하기</button>
+    <p class="notice">듣기 연습이에요. 진단·치료하지 않아요.</p>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1440, initial-scale=1.0" />
+<title>6. 말하기 (PC 1440px)</title>
+<link rel="stylesheet" href="common.css" />
+<link rel="stylesheet" href="pc-common.css" />
+<style>
+  .q-count {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+  .pitch-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .target-phrase-pc {
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+    color: var(--ink-primary);
+  }
+  .target-phrase-pc .focus-part {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
+  }
+  .pitch-svg-pc {
+    width: 100%;
+    height: 340px;
+    display: block;
+  }
+  .pitch-legend {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .leg-solid {
+    width: 24px;
+    height: 3.5px;
+    background: var(--ink-primary);
+    border-radius: 2px;
+  }
+  .leg-dash {
+    width: 24px;
+    height: 0;
+    border-top: 3px dashed #78808C;
+  }
+  .coach-bar {
+    background: var(--bg-canvas);
+    border-radius: var(--r-tile);
+    padding: 18px 24px;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+  .score-panel {
+    background: var(--bg-canvas);
+    border-radius: var(--r-card);
+    padding: 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .score-big-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding-top: 8px;
+  }
+  .score-big-line {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+  .score-delta {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+  }
+  .score-big-num {
+    font-size: 64px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--ink-primary);
+  }
+  .score-big-unit {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+  .mic-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 0;
+  }
+  .mic-circle-pc {
+    width: 92px;
+    height: 92px;
+    border-radius: var(--r-full);
+    background: var(--ink-primary);
+    color: #FFFFFF;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mic-label-pc {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+  .pair-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .pair-btns .btn-secondary {
+    min-height: 52px;
+    font-size: 16px;
+  }
+</style>
+</head>
+<body class="pc-focus">
+  <main class="focus-sheet">
+    <header class="focus-top">
+      <button class="icon-btn" type="button" aria-label="말하기 나가기">
+        <svg class="ico" viewBox="0 0 256 256" fill="currentColor"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>
+      </button>
+      <div class="progress-track">
+        <div class="progress-fill" style="width: 33%;"></div>
+      </div>
+      <span class="q-count num">2 / 6</span>
+      <button class="ghost-btn" type="button">입 거울</button>
+    </header>
+
+    <section class="focus-body split-7-5">
+      <div class="pitch-col">
+        <h1 class="target-phrase-pc">천천히 말씀해 <span class="focus-part">주세요</span></h1>
+
+        <svg class="pitch-svg-pc" viewBox="0 0 720 340" fill="none" aria-label="음절 구간별 목표 높낮이와 내 목소리 높낮이 비교 선">
+          <line x1="60" y1="54" x2="708" y2="54" stroke="#E3E6EA" stroke-width="1" />
+          <line x1="60" y1="160" x2="708" y2="160" stroke="#D6DBE1" stroke-width="1" />
+          <line x1="60" y1="266" x2="708" y2="266" stroke="#E3E6EA" stroke-width="1" />
+
+          <!-- 어절 구분 눈금 -->
+          <line x1="276" y1="40" x2="276" y2="276" stroke="#D6DBE1" stroke-width="1.5" stroke-dasharray="4 4" />
+          <line x1="492" y1="40" x2="492" y2="276" stroke="#D6DBE1" stroke-width="1.5" stroke-dasharray="4 4" />
+
+          <text x="4" y="60" fill="#4A525E" font-size="16" font-weight="600" font-family="Pretendard Variable, Malgun Gothic, sans-serif">높음</text>
+          <text x="4" y="166" fill="#4A525E" font-size="16" font-weight="600" font-family="Pretendard Variable, Malgun Gothic, sans-serif">보통</text>
+          <text x="4" y="272" fill="#4A525E" font-size="16" font-weight="600" font-family="Pretendard Variable, Malgun Gothic, sans-serif">낮음</text>
+
+          <path d="M 76 196 C 154 128, 232 98, 320 112 C 406 126, 476 74, 560 84 C 622 92, 662 132, 696 172 L 696 220 C 662 180, 622 140, 560 132 C 476 122, 406 174, 320 160 C 232 146, 154 176, 76 244 Z" fill="#EDF0F3" />
+          <path d="M 76 220 C 154 152, 232 122, 320 136 C 406 150, 476 98, 560 108 C 622 116, 662 156, 696 196" stroke="#78808C" stroke-width="3" stroke-dasharray="8 8" stroke-linecap="round" />
+          <path d="M 76 230 C 154 164, 230 138, 320 148 C 406 158, 476 90, 560 104 C 622 114, 662 150, 696 184" stroke="#181C23" stroke-width="4.5" stroke-linecap="round" />
+          <circle cx="696" cy="184" r="7" fill="#181C23" />
+
+          <!-- X축 음절 구간 라벨 (16px) -->
+          <text x="168" y="314" text-anchor="middle" fill="#4A525E" font-size="16" font-weight="600" font-family="Pretendard Variable, Malgun Gothic, sans-serif">천 천 히</text>
+          <text x="384" y="314" text-anchor="middle" fill="#4A525E" font-size="16" font-weight="600" font-family="Pretendard Variable, Malgun Gothic, sans-serif">말 씀 해</text>
+          <text x="600" y="314" text-anchor="middle" fill="#181C23" font-size="16" font-weight="700" font-family="Pretendard Variable, Malgun Gothic, sans-serif">주 세 요</text>
+        </svg>
+
+        <div class="pitch-legend">
+          <span class="leg-item"><span class="leg-solid"></span>내 목소리</span>
+          <span class="leg-item"><span class="leg-dash"></span>목표 높낮이</span>
+        </div>
+
+        <div class="coach-bar">끝부분 '주세요' 높낮이가 목표와 잘 맞았어요</div>
+      </div>
+
+      <aside class="score-panel" aria-label="참고 점수와 녹음 조작">
+        <div class="card-head">
+          <h2 class="pc-card-title">참고 점수</h2>
+          <span class="card-meta">기기 안 계산</span>
+        </div>
+
+        <div class="score-big-wrap">
+          <div class="score-big-line">
+            <span class="score-big-num num">82</span>
+            <span class="score-big-unit">점</span>
+          </div>
+          <span class="score-delta num">직전 시도 76점 대비 +6점</span>
+        </div>
+
+        <div class="mic-center">
+          <button class="mic-circle-pc" type="button" aria-label="다시 말하기">
+            <svg width="38" height="38" viewBox="0 0 256 256" fill="currentColor"><path d="M80,128V64a48,48,0,0,1,96,0v64a48,48,0,0,1-96,0Zm128,0a8,8,0,0,0-16,0,64,64,0,0,1-128,0,8,8,0,0,0-16,0,80.11,80.11,0,0,0,72,79.6V240a8,8,0,0,0,16,0V207.6A80.11,80.11,0,0,0,208,128Z"/></svg>
+          </button>
+          <span class="mic-label-pc">다시 말하기</span>
+        </div>
+
+        <div class="pair-btns">
+          <button class="btn-secondary" type="button">본보기 듣기</button>
+          <button class="btn-secondary" type="button">다음 문장</button>
+        </div>
+      </aside>
+    </section>
+
+    <footer class="focus-foot">
+      <span>참고용 점수예요. 진단·치료하지 않아요.</span>
+      <span>띄어쓰기 키로 말하기 시작 · 녹음 중 진동 없음</span>
+    </footer>
+  </main>
+</body>
+</html>

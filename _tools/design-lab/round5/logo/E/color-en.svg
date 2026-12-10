@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 572 138" width="572" height="138" fill="none" role="img" aria-label="LIPLAB 알록달록 판 영어 로고 — E안 말랑 스티커">
+  <title>립랩</title>
+  <!-- Full pop sticker-pack landing edition matching E/color.svg -->
+  <g transform="translate(14, 18)">
+    <rect x="4" y="4" width="98" height="98" rx="28" fill="#1A1530"/>
+    <rect width="98" height="98" rx="28" fill="#FF7A00" stroke="#1A1530" stroke-width="3.5"/>
+    <g transform="scale(0.095703125) rotate(-4 512 540)" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="432" cy="244" r="96" fill="#FFD12E" stroke="#1A1530" stroke-width="26"/>
+      <circle cx="628" cy="300" r="56" fill="#46DDB8" stroke="#1A1530" stroke-width="24"/>
+      <path d="M 232 456 V 792 H 792 V 456 M 232 612 H 792" stroke="#1A1530" stroke-width="166"/>
+      <path d="M 232 456 V 792 H 792 V 456" stroke="#FFFFFF" stroke-width="114"/>
+      <path d="M 232 612 H 792" stroke="#FFFFFF" stroke-width="104"/>
+    </g>
+  </g>
+  <g transform="translate(120, 2)" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(-2.2 104 68)">
+      <path d="M 28 32 V 98 H 68" stroke="#1A1530" stroke-width="18"/>
+      <path d="M 98 32 V 98" stroke="#1A1530" stroke-width="18"/>
+      <path d="M 132 98 V 32 H 160 A 18 18 0 0 1 160 68 H 132" stroke="#1A1530" stroke-width="18"/>
+    </g>
+    <g transform="rotate(2.2 318 68)">
+      <path d="M 204 32 V 98 H 242" stroke="#1A1530" stroke-width="18"/>
+      <g transform="translate(2, 3)" stroke="#1A1530">
+        <path d="M 274 98 L 302 32 L 330 98 M 286 74 H 318" stroke-width="24"/>
+      </g>
+      <path d="M 274 98 L 302 32 L 330 98 M 286 74 H 318" stroke="#1A1530" stroke-width="24"/>
+      <path d="M 274 98 L 302 32 L 330 98 M 286 74 H 318" stroke="#FF7A00" stroke-width="17"/>
+      <path d="M 362 32 V 98 M 362 32 H 390 A 16 16 0 0 1 390 64 H 362 M 362 64 H 394 A 17 17 0 0 1 394 98 H 362" stroke="#1A1530" stroke-width="18"/>
+    </g>
+  </g>
+</svg>

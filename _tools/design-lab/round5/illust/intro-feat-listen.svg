@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360" role="img" aria-labelledby="ll-ti-intro-feat-listen"><title id="ll-ti-intro-feat-listen">소리가 나오는 스피커와 보기 네 칸 중 맞는 칸을 고르는 연습이에요.</title><style>.ll-b{fill:var(--brand,var(--c-brand,#155DFC))}.ll-d{fill:var(--brand-deep,var(--brand-press,var(--c-brand-press,#193CB8)))}.ll-db{fill:var(--doka-lit,var(--brand,var(--c-brand,#155DFC)))}.ll-ds{fill:var(--doka-shade,var(--brand-deep,var(--brand-press,var(--c-brand-press,#193CB8))))}.ll-t{fill:var(--brand-tint,var(--c-brand-tint-2,var(--tint,#DBEAFE)))}.ll-i{fill:var(--ink,var(--c-ink,#101828))}.ll-n{fill:var(--ink-soft,var(--secondary,var(--c-ink-2,#4A5565)))}.ll-m{fill:var(--muted,var(--subtle,var(--c-subtle,#E5E7EB)))}.ll-s{fill:var(--surface,var(--c-surface,#FFFFFF))}.ll-a{fill:var(--accent,var(--wave-a,var(--c-accent,var(--brand,var(--c-brand,#155DFC)))))}.ll-p1{fill:var(--person-1,#6B7280)}.ll-p2{fill:var(--person-2,#9CA3AF)}.ll-dk-bg{fill:var(--doka-backing,none)}.ll-ey{fill:var(--doka-eye,var(--ink,var(--c-ink,#101828)))}.ll-ck{fill:var(--doka-cheek,#FFFFFF);fill-opacity:.4}.ll-k{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.ll-kb{stroke:var(--brand,var(--c-brand,#155DFC))}.ll-kt{stroke:var(--brand-tint,var(--c-brand-tint-2,var(--tint,#DBEAFE)))}.ll-ki{stroke:var(--ink,var(--c-ink,#101828))}.ll-kn{stroke:var(--ink-soft,var(--secondary,var(--c-ink-2,#4A5565)))}.ll-ks{stroke:var(--surface,var(--c-surface,#FFFFFF))}.ll-ka{stroke:var(--accent,var(--wave-a,var(--c-accent,var(--brand,var(--c-brand,#155DFC)))))}.ll-km{stroke:var(--muted,var(--subtle,var(--c-subtle,#E5E7EB)))}.ll-ke{stroke:var(--doka-eye,var(--ink,var(--c-ink,#101828)))}.ll-ko{stroke:var(--doka-smile,#FFFFFF)}</style><defs><clipPath id="ll-dk-intro-feat-listen"><path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z"/></clipPath></defs>
+<rect x="64" y="152" width="112" height="164" rx="24" class="ll-i"/>
+<circle cx="120" cy="188" r="12" class="ll-n"/>
+<circle cx="120" cy="256" r="34" class="ll-n"/>
+<circle cx="120" cy="256" r="16" class="ll-a"/>
+<path d="M207.8 216.7A22 22 0 0 1 207.8 247.3" class="ll-k ll-ka"/>
+<path d="M223.7 201.4A44 44 0 0 1 223.7 262.6" class="ll-k ll-ka"/>
+<path d="M239.5 186.2A66 66 0 0 1 239.5 277.8" class="ll-k ll-kt"/>
+<rect x="264" y="68" width="76" height="76" rx="20" class="ll-m"/>
+<rect x="285" y="101" width="8" height="10" rx="4" class="ll-n"/>
+<rect x="298" y="95" width="8" height="22" rx="4" class="ll-n"/>
+<rect x="311" y="99" width="8" height="14" rx="4" class="ll-n"/>
+<rect x="324" y="103" width="8" height="6" rx="4" class="ll-n"/>
+<rect x="352" y="68" width="76" height="76" rx="20" class="ll-m"/>
+<rect x="373" y="101" width="8" height="10" rx="4" class="ll-n"/>
+<rect x="386" y="95" width="8" height="22" rx="4" class="ll-n"/>
+<rect x="399" y="99" width="8" height="14" rx="4" class="ll-n"/>
+<rect x="412" y="103" width="8" height="6" rx="4" class="ll-n"/>
+<rect x="264" y="156" width="76" height="76" rx="20" class="ll-m"/>
+<rect x="285" y="189" width="8" height="10" rx="4" class="ll-n"/>
+<rect x="298" y="183" width="8" height="22" rx="4" class="ll-n"/>
+<rect x="311" y="187" width="8" height="14" rx="4" class="ll-n"/>
+<rect x="324" y="191" width="8" height="6" rx="4" class="ll-n"/>
+<rect x="352" y="156" width="76" height="76" rx="20" class="ll-b"/>
+<path d="M373 196L385.9 208.9L408.7 182.4" class="ll-k ll-ks"/>
+<ellipse cx="120" cy="319" rx="68" ry="6.1" class="ll-i" fill-opacity="0.08"/>
+<g transform="translate(120 156) rotate(0) scale(0.5625) translate(-120 -208)"><circle cx="120" cy="112" r="125" class="ll-dk-bg"/><g clip-path="url(#ll-dk-intro-feat-listen)"><rect x="0" y="0" width="240" height="240" class="ll-ds"/><circle cx="104" cy="96" r="109" class="ll-db"/></g><circle cx="57" cy="116" r="12" class="ll-ck"/><circle cx="183" cy="116" r="12" class="ll-ck"/><circle cx="104" cy="102" r="15.5" class="ll-ey"/><circle cx="152" cy="102" r="15.5" class="ll-ey"/><path d="M90 142C100 170 140 170 150 142" class="ll-k ll-ko" style="stroke-width:8.9"/></g>
+</svg>

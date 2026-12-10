@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none" role="img" aria-label="립랩 앱 아이콘 — 틀 없는 단색 도카 얼굴">
+  <rect width="512" height="512" fill="#7446CE"/>
+  <ellipse cx="148" cy="116" rx="72" ry="34" transform="rotate(-32 148 116)" fill="#FFFFFF" fill-opacity="0.14"/>
+  <circle cx="112" cy="264" r="28" fill="#FFFFFF" fill-opacity="0.22"/>
+  <circle cx="400" cy="264" r="28" fill="#FFFFFF" fill-opacity="0.22"/>
+  <circle cx="196" cy="228" r="34" fill="#FFFFFF"/>
+  <circle cx="316" cy="228" r="34" fill="#FFFFFF"/>
+  <path d="M188 320C208 380 304 380 324 320" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round"/>
+</svg>

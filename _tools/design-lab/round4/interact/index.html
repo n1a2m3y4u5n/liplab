@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>립랩 화면 요소 상호작용 시안 (작업 CD)</title>
+<style>
+  @font-face {
+    font-family: "Pretendard Variable";
+    src: url("../_shared/fonts/PretendardVariable.woff2") format("woff2-variations");
+    font-weight: 400 800;
+    font-display: swap;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Pretendard Variable", "Malgun Gothic", -apple-system, sans-serif;
+    background: #F4F4F5;
+    color: #18181B;
+    font-size: 16px;
+    line-height: 1.55;
+    word-break: keep-all;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 36px 24px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .eyebrow {
+    font-size: 14px;
+    font-weight: 700;
+    color: #155DFC;
+    letter-spacing: -0.01em;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+  }
+  .sub {
+    color: #52525C;
+    font-size: 15px;
+  }
+  .sec-title {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .theme-card {
+    background: #FFFFFF;
+    border-radius: 18px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .theme-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .theme-name {
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .theme-desc {
+    font-size: 14px;
+    color: #52525C;
+    margin-top: 2px;
+  }
+  .link-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .page-link {
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1.5px solid #71717B;
+    background: #FFFFFF;
+    color: #18181B;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+                transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .page-link:hover {
+    background: #F4F4F5;
+    border-color: #18181B;
+  }
+  .page-link:active {
+    transform: scale(0.97);
+  }
+  .page-link.primary {
+    border-color: var(--c);
+    background: var(--c);
+    color: #FFFFFF;
+  }
+  .page-link.primary:hover {
+    opacity: 0.92;
+  }
+  .page-link:focus-visible {
+    outline: 3px solid #155DFC;
+    outline-offset: 2px;
+  }
+  .checklist {
+    background: #FFFFFF;
+    border-radius: 20px;
+    padding: 20px 22px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px 20px;
+    list-style: none;
+  }
+  .check-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 8px 0;
+    border-bottom: 1px solid #F4F4F5;
+  }
+  .num-badge {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: #EFF6FF;
+    color: #155DFC;
+    font-size: 14px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .item-body {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .item-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .item-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #18181B;
+  }
+  .tag {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #F4F4F5;
+    color: #52525C;
+  }
+  .item-desc {
+    font-size: 14px;
+    color: #52525C;
+    line-height: 1.48;
+  }
+  .strips {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .strip-card {
+    background: #FFFFFF;
+    border-radius: 18px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .strip-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .strip-head strong { font-size: 16px; }
+  .strip-head a {
+    font-size: 14px;
+    font-weight: 700;
+    color: #155DFC;
+    text-decoration: none;
+  }
+  .strip-card img {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    border: 1px solid #E4E4E7;
+    display: block;
+  }
+  .note {
+    font-size: 14px;
+    color: #52525C;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .page-link { transition: none; }
+    .page-link:active { transform: none; }
+  }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="head">
+      <span class="eyebrow">작업 CD · 공용 상호작용 층</span>
+      <h1>화면 요소 상호작용 시안 (물과 기포)</h1>
+      <p class="sub">세 시안(BC1·BC2·BC3)의 색·모양 변수를 그대로 받아 동작하는 공용 <code>interact.css</code> + <code>interact.js</code>입니다. 모바일 크기(390px)에서 손가락이나 마우스로 직접 눌러 볼 수 있습니다.</p>
+    </header>
+
+    <section aria-labelledby="sec-pages">
+      <h2 id="sec-pages" class="sec-title">여섯 장 화면 열어 보기</h2>
+      <div class="grid-3">
+        <article class="theme-card">
+          <div class="theme-head">
+            <span class="swatch" style="background:#155DFC"></span>
+            <div>
+              <div class="theme-name">BC1 · 선명한 한 색</div>
+              <div class="theme-desc">파랑 단일 강조 · Pretendard</div>
+            </div>
+          </div>
+          <div class="link-row">
+            <a class="page-link primary" style="--c:#155DFC" href="BC1-today.html">오늘 <span aria-hidden="true">→</span></a>
+            <a class="page-link" href="BC1-listen.html">듣기 문제 <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+
+        <article class="theme-card">
+          <div class="theme-head">
+            <span class="swatch" style="background:#18181B"></span>
+            <div>
+              <div class="theme-name">BC2 · 소리가 색이 된다</div>
+              <div class="theme-desc">먹색 바탕 · 높낮이 소리 색</div>
+            </div>
+          </div>
+          <div class="link-row">
+            <a class="page-link primary" style="--c:#18181B" href="BC2-today.html">오늘 <span aria-hidden="true">→</span></a>
+            <a class="page-link" href="BC2-listen.html">듣기 문제 <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+
+        <article class="theme-card">
+          <div class="theme-head">
+            <span class="swatch" style="background:#CA3500"></span>
+            <div>
+              <div class="theme-name">BC3 · 표현적 대비</div>
+              <div class="theme-desc">따뜻한 주홍 강조 · Wanted Sans</div>
+            </div>
+          </div>
+          <div class="link-row">
+            <a class="page-link primary" style="--c:#CA3500" href="BC3-today.html">오늘 <span aria-hidden="true">→</span></a>
+            <a class="page-link" href="BC3-listen.html">듣기 문제 <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="sec-try">
+      <h2 id="sec-try" class="sec-title">만져 볼 것 목록 (9가지)</h2>
+      <ol class="checklist">
+        <li class="check-item">
+          <span class="num-badge">1</span>
+          <div class="item-body">
+            <div class="item-head"><span class="item-title">누르는 모든 것</span><span class="tag">공통</span></div>
+            <p class="item-desc">카드·보기·단추를 누르면 살짝 눌리며 닿은 점에서 물결 파문이 퍼지고, 떼면 스프링으로 돌아옵니다. 0.42초 이상 길게 누르면 살짝 떠오릅니다.</p>
+          </div>
+        </li>
+        <li class="check-item">
+          <span class="num-badge">2</span>
+          <div class="item-body">
+            <div class="item-head"><span class="item-title">진행 막대와 이번 주 칸</span><span class="tag">듣기 · 오늘</span></div>
+            <p class="item-desc">상단 진행 막대는 물이 차오르며 표면이 출렁이고(정답 시 5/12 전진), 이번 주 칸은 차례로 퐁퐁 채워진 뒤 체크가 그려집니다.</p>
+          </div>
+        </li>
+        <li class="check-item">
+          <span class="num-badge">3</span>
+          <div class="item-body">
+            <div class="item-head"><span class="item-title">정답 피드백</span><span class="tag">듣기</span></div>
+            <p class="item-desc">'소'를 고르고 '정답 확인'을 누르면 칸이 물로 차오르며 기포 5개가 올라가 톡 터집니다. 진동 지원 기기에서는 짧게 1번 진동합니다.</p>
+          </div>
+        </li>
+        <li class="check-item">
+          <span class="num-badge">4</span>
+          <div class="item-body">
+            <div class="item-head"><span class="item-title">오답 피드백</span><span class="tag">듣기</span></div>
+            <p class="item-desc">'조'·'초'·'고'를 고르고 '정답 확인'을 누르면 고른 칸이 짧게 흔들리고, 정답('소') 칸에 물이 차오르며 드러납니다. 진동은 짧게 2번 울립니다.</p>
+          </div>
+        </li>
+        <li class="check-item">
+          <span class="num-badge">5</span>
+          <div class="item-body">
+            <div class="item-head"><span class="item-title">파형 끌기와 글자 소리 파문</span><span class="tag">오늘 · 듣기</span></div>
+            <p class="item-desc">파형 위를 좌우로 끌면 커서가 따라가며 음절·구간이 강조됩니다. 오늘 화면의 '소'/'조' 글자를 누르면 동심원 소리 파문이 퍼집니다.</p>
+          </div>
+        </li>
+        <li class="check-item">
+          <span class="num-badge">6</span>
+          <div class="item-body">
+            <div class="item-head"><span class="item-title">스크롤 머리글과 카드 등장</span><span class="tag">오늘</span></div>
+            <p class="item-desc">아래로 내리면 큰 제목이 작은 상단 머리글로 부드럽게 줄어들고, 아래 카드는 화면에 들어올 때 차례로 떠오릅니다.</p>
+          </div>
+        </li>
+        <li class="check-item">
+          <span class="num-badge">7</span>
+          <div class="item-body">
+            <div class="item-head"><span class="item-title">아래 탭 이동</span><span class="tag">오늘</span></div>
+            <p class="item-desc">오늘·연습·카드·기록 탭을 누르면 선택 표시가 스프링으로 미끄러져 이동하고 아이콘이 살짝 튑니다. 별도 안내 없이 표시만 옮겨집니다.</p>
+          </div>
+        </li>
+        <li class="check-item">
+          <span class="num-badge">8</span>
+          <div class="item-body">
+            <div class="item-head"><span class="item-title">주 단추 변신</span><span class="tag">오늘</span></div>
+            <p class="item-desc">'ㅅ·ㅈ 듣기 5분 시작'을 누르면 단추가 원으로 줄어들며 물이 차오르는 진행 표시로 바뀌고, 다 차면 다시 단추로 돌아옵니다.</p>
+          </div>
+        </li>
+        <li class="check-item">
+          <span class="num-badge">9</span>
+          <div class="item-body">
+            <div class="item-head"><span class="item-title">도카</span><span class="tag">오늘만</span></div>
+            <p class="item-desc">인사 왼쪽의 작은 도카(32px)를 누르면 웅크렸다 폴짝 뜁니다. 학습 화면(듣기)에는 넣지 않았습니다.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="sec-strips">
+      <h2 id="sec-strips" class="sec-title">시간대별 장면 스트립</h2>
+      <div class="strips">
+        <figure class="strip-card">
+          <div class="strip-head">
+            <strong>1. 정답 피드백 (물 차오름 · 기포 상승 · 진행 전진)</strong>
+            <a href="strip-correct.png">원본 PNG 열기</a>
+          </div>
+          <img src="strip-correct.png" alt="정답 피드백 시간대별 장면 스트립" />
+        </figure>
+        <figure class="strip-card">
+          <div class="strip-head">
+            <strong>2. 파형 끌기 (손가락 추적 · 커서 이동 · 구간/음절 강조)</strong>
+            <a href="strip-wave.png">원본 PNG 열기</a>
+          </div>
+          <img src="strip-wave.png" alt="파형 끌기 시간대별 장면 스트립" />
+        </figure>
+        <figure class="strip-card">
+          <div class="strip-head">
+            <strong>3. 주 단추 변신 (단추 → 원 축소 → 물 채움 → 복귀)</strong>
+            <a href="strip-button.png">원본 PNG 열기</a>
+          </div>
+          <img src="strip-button.png" alt="주 단추 변신 시간대별 장면 스트립" />
+        </figure>
+      </div>
+    </section>
+
+    <p class="note">OS 설정에서 <code>prefers-reduced-motion: reduce</code>(움직임 줄이기)를 켜면 파문·기포·흔들림·변신이 꺼지고 색 변화와 진동 신호만 남습니다.</p>
+  </main>
+</body>
+</html>

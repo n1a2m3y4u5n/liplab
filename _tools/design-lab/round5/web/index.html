@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="bc1" data-mascot="theme">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>립랩 — 소리가 보이는 연습실</title>
+  <link rel="icon" type="image/svg+xml" href="../brand/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../brand/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="../brand/favicon-16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../brand/app-icon-180.png" />
+  <meta property="og:image" content="../brand/og-image.png" />
+  <script>
+    // 화면이 그려지기 전에 저장된 시안·도카 색을 먼저 적용한다(깜빡임 방지).
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var t = q.get('theme') || localStorage.getItem('liplab.theme') || 'bc1';
+      var m = q.get('mascot') || localStorage.getItem('liplab.mascot') || 'theme';
+      if (t === 'bc1' || t === 'bc2' || t === 'bc3') document.documentElement.dataset.theme = t;
+      if (m === 'theme' || m === 'd1') document.documentElement.dataset.mascot = m;
+      if (q.get('clean') === '1') document.documentElement.dataset.clean = 'true';
+    })();
+  </script>
+  <link rel="stylesheet" href="./tokens.css" />
+  <link rel="stylesheet" href="./base.css" />
+  <link rel="stylesheet" href="./components.css" />
+  <link rel="stylesheet" href="./screens.css" />
+  <link rel="stylesheet" href="./screens/dc1-extra.css" />
+  <link rel="stylesheet" href="./screens/practice-extra.css" />
+  <link rel="stylesheet" href="./screens/p9-extra.css" />
+  <link rel="stylesheet" href="./screens/dc3-extra.css" />
+  <link rel="stylesheet" href="./vis.css" />
+</head>
+<body>
+  <div id="app" class="app" data-layout="tab"></div>
+  <div id="overlay-root"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+// DC1 도우미: 전용 CSS 붙이기 · 그림 · 답 저장 · 보기 설정 적용
+import { icon, esc } from '../components.js';
+import { DC1_ILLUST } from './dc1-illust.js';
+
+let cssOn = false;
+export function useCss() {
+  if (cssOn || document.querySelector('link[href*="dc1-extra.css"]')) { cssOn = true; return; }
+  cssOn = true;
+  const l = document.createElement('link');
+  l.rel = 'stylesheet';
+  l.href = new URL('./dc1-extra.css', import.meta.url).href;
+  document.head.appendChild(l);
+}
+
+/** 테마 따라 색이 바뀌는 일러스트 (인라인 SVG) */
+export function illust(name, cls = '') {
+  return `<div class="dc1-illust ${cls}">${DC1_ILLUST[name] ?? ''}</div>`;
+}
+
+/* ───────── 저장 (실패해도 화면은 돌아간다) ───────── */
+const KEY = 'liplab.dc1.v1';
+const mem = {};
+function read() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return { ...mem };
+  }
+}
+export function get(k, d) { const v = read()[k]; return v === undefined ? d : v; }
+export function set(k, v) {
+  mem[k] = v;
+  try { localStorage.setItem(KEY, JSON.stringify({ ...read(), [k]: v })); } catch { /* 저장 못 해도 계속 */ }
+}
+
+/* ───────── 매일 연습 알림 (P8·H1 공용, 기본 꺼짐) ───────── */
+export const NOTIFY_TIMES = ['오전 9시', '오후 2시', '저녁 8시'];
+export function getNotifyTime() {
+  try {
+    return localStorage.getItem('liplab.notify.time') || '';
+  } catch {
+    return '';
+  }
+}
+export function setNotifyTime(time) {
+  try {
+    if (time) localStorage.setItem('liplab.notify.time', time);
+    else localStorage.removeItem('liplab.notify.time');
+  } catch { /* 저장 못 해도 계속 */ }
+}
+
+/* ───────── 보기 설정 (H1·S2 공용) ───────── */
+export const PREF_DEFAULT = { big: false, bigbtn: false, silent: false, slow: false, autoplay: true, calm: false, vib: true, size: '100', balance: 0 };
+export const PREF_LABEL = {
+  big: '글자 크게', bigbtn: '큰 버튼', silent: '소리 없이 화면으로만', slow: '기본 속도', autoplay: '문제 시작 때 자동 재생', calm: '움직임 줄이기', vib: '진동',
+};
+export function prefs() { return { ...PREF_DEFAULT, ...get('prefs', {}) }; }
+export function setPref(k, v) {
+  const next = { ...prefs(), [k]: v };
+  if (k === 'big') {
+    next.size = v ? (next.size === '100' ? '125' : next.size) : '100';
+  } else if (k === 'size') {
+    next.big = String(v) !== '100';
+  } else if (k === 'slow') {
+    try { localStorage.setItem('liplab.speed', v ? '0.75' : '1'); } catch { /* ignore */ }
+  }
+  set('prefs', next);
+  applyPrefs();
+}
+export function applyPrefs() {
+  const p = prefs();
+  const el = document.documentElement;
+  const scale = String(p.size || (p.big ? '125' : '100'));
+  if (scale !== '100') el.dataset.textScale = scale;
+  else delete el.dataset.textScale;
+  el.dataset.dc1Bigbtn = String(!!p.bigbtn);
+  el.dataset.haptic = p.vib ? 'on' : 'off';
+  el.dataset.slow = String(!!p.slow);
+  el.dataset.silent = String(!!p.silent);
+  try { localStorage.setItem('liplab.haptic', p.vib ? 'on' : 'off'); } catch { /* 저장 못 해도 계속 */ }
+  if (p.calm) el.dataset.reduceMotion = 'true'; else delete el.dataset.reduceMotion;
+}
+
+/* ───────── 고르기 줄 ───────── */
+export function choiceList(options, { selected, small = false, label = '보기 고르기' } = {}) {
+  return `<div class="dc1-choices" role="radiogroup" aria-label="${esc(label)}">${options.map((o, i) => {
+    const on = o === selected;
+    return `<button type="button" class="dc1-choice${small ? ' dc1-choice--sm' : ''}${on ? ' is-selected' : ''}" role="radio" aria-checked="${on}" data-choice="${esc(o)}" data-ripple>
+      <span class="dc1-choice__key num" aria-hidden="true">${i + 1}</span>
+      <span class="dc1-choice__text">${esc(o)}</span>
+      <span class="dc1-choice__radio" aria-hidden="true">${icon('check', { size: 'xs' })}</span>
+    </button>`;
+  }).join('')}</div>`;
+}
+
+/** 고르기 줄 묶음에 누르기를 붙인다. onPick(value) */
+export function bindChoices(root, onPick) {
+  const items = [...root.querySelectorAll('[data-choice]')];
+  const pick = (el) => {
+    items.forEach((x) => { const on = x === el; x.classList.toggle('is-selected', on); x.setAttribute('aria-checked', String(on)); });
+    onPick(el.dataset.choice, el);
+  };
+  items.forEach((el) => el.addEventListener('click', () => pick(el)));
+  return { items, pick: (i) => items[i] && pick(items[i]) };
+}
+
+/** 단계 목록(PC 왼쪽) */
+export function guideList(steps, now) {
+  return `<ul class="dc1-guide" aria-label="단계">${steps.map((s, i) => `<li class="${i < now ? 'is-done' : i === now ? 'is-now' : ''}"><span>${esc(s)}</span>${i < now ? icon('check', { size: 'xs' }) : ''}</li>`).join('')}</ul>`;
+}

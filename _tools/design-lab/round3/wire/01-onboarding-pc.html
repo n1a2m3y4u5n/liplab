@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1440, initial-scale=1.0" />
+<title>1. 정도 분류 첫 화면 (PC 1440px)</title>
+<link rel="stylesheet" href="common.css" />
+<link rel="stylesheet" href="pc-common.css" />
+<style>
+  .brand-inline {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    margin-right: 8px;
+    white-space: nowrap;
+  }
+  .step-count {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+  .left-col {
+    background: var(--bg-canvas);
+    border-radius: var(--r-card);
+    padding: 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .q-heading {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+    color: var(--ink-primary);
+  }
+  .step-guide {
+    display: flex;
+    flex-direction: column;
+  }
+  .step-row {
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+  }
+  .step-row:first-child { border-top: none; }
+  .step-row.current {
+    color: var(--ink-primary);
+    font-weight: 700;
+  }
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .choice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1;
+    justify-content: center;
+  }
+  .choice-item {
+    min-height: 86px;
+    padding: 20px 24px;
+    border-radius: var(--r-tile);
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-control);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+  .choice-item.selected {
+    border: 2px solid var(--border-strong);
+    background: var(--bg-subtle);
+    font-weight: 700;
+  }
+  .choice-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .key-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink-secondary);
+    flex-shrink: 0;
+  }
+  .choice-item.selected .key-num {
+    background: var(--ink-primary);
+    border-color: var(--ink-primary);
+    color: #FFFFFF;
+  }
+  .radio-circle {
+    width: 26px;
+    height: 26px;
+    border-radius: var(--r-full);
+    border: 2px solid var(--border-control);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: var(--bg-surface);
+  }
+  .choice-item.selected .radio-circle {
+    border-color: var(--border-strong);
+    background: var(--border-strong);
+    color: #FFFFFF;
+  }
+  .cta-bar {
+    display: flex;
+    justify-content: flex-end;
+  }
+</style>
+</head>
+<body class="pc-focus">
+  <main class="focus-sheet">
+    <header class="focus-top">
+      <span class="brand-inline">립랩</span>
+      <span class="step-count num">1 / 4</span>
+      <div class="progress-track">
+        <div class="progress-fill" style="width: 25%;"></div>
+      </div>
+      <a class="ghost-btn" href="#" style="text-decoration: none;">건너뛰기</a>
+    </header>
+
+    <section class="focus-body split-5-7">
+      <div class="left-col">
+        <h1 class="q-heading">평소 말소리가<br />어느 정도 들리나요?</h1>
+
+        <div class="step-guide" aria-label="정도 분류 순서">
+          <div class="step-row current">
+            <span>1단계 평소 듣기 정도</span>
+            <span>진행 중</span>
+          </div>
+          <div class="step-row">
+            <span>2단계 착용 기기와 시기</span>
+            <span>다음</span>
+          </div>
+          <div class="step-row">
+            <span>3단계 연습 목표와 시간</span>
+            <span>예정</span>
+          </div>
+          <div class="step-row">
+            <span>4단계 내 시작점 확인</span>
+            <span>예정</span>
+          </div>
+        </div>
+
+        <button class="btn-secondary" type="button" style="min-height: 52px; font-size: 16px;">
+          <svg class="ico-sm" viewBox="0 0 256 256" fill="currentColor"><path d="M216,104a8,8,0,0,1-16,0,72,72,0,0,0-144,0c0,26.7,8.53,34.92,17.57,43.64C82.21,156,92,165.41,92,188a36,36,0,0,0,36,36c10.24,0,18.45-4.16,25.83-13.09a8,8,0,1,1,12.34,10.18C155.81,233.64,143,240,128,240a52.06,52.06,0,0,1-52-52c0-15.79-5.68-21.27-13.54-28.84C52.46,149.5,40,137.5,40,104a88,88,0,0,1,176,0Zm-38.13,57.08A8,8,0,0,0,166.93,164,8,8,0,0,1,152,160c0-9.33,4.82-15.76,10.4-23.2,6.37-8.5,13.6-18.13,13.6-32.8a48,48,0,0,0-96,0,8,8,0,0,0,16,0,32,32,0,0,1,64,0c0,9.33-4.82,15.76-10.4,23.2-6.37,8.5-13.6,18.13-13.6,32.8a24,24,0,0,0,44.78,12A8,8,0,0,0,177.87,161.08Z"/></svg>
+          잘 모르겠어요 · 소리 체크로 찾기
+        </button>
+      </div>
+
+      <div class="right-col">
+        <div class="choice-list" role="radiogroup" aria-label="평소 말소리 듣기 정도">
+          <div class="choice-item" role="radio" aria-checked="false">
+            <span class="choice-left"><span class="key-num num">1</span>조용한 곳에서 1대1 대화 가능</span>
+            <span class="radio-circle"></span>
+          </div>
+          <div class="choice-item selected" role="radio" aria-checked="true">
+            <span class="choice-left"><span class="key-num num">2</span>입모양을 같이 봐야 이해됨</span>
+            <span class="radio-circle">
+              <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg>
+            </span>
+          </div>
+          <div class="choice-item" role="radio" aria-checked="false">
+            <span class="choice-left"><span class="key-num num">3</span>소리는 들리나 말소리 구별 어려움</span>
+            <span class="radio-circle"></span>
+          </div>
+          <div class="choice-item" role="radio" aria-checked="false">
+            <span class="choice-left"><span class="key-num num">4</span>소리가 거의 들리지 않음</span>
+            <span class="radio-circle"></span>
+          </div>
+        </div>
+
+        <div class="cta-bar">
+          <button class="btn-pc-primary block" type="button" style="min-height: 56px;">다음 질문으로</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="focus-foot">
+      <span>청력검사가 아니에요. 진단·치료하지 않아요.</span>
+      <span>숫자 1~4 키로 바로 고를 수 있어요</span>
+    </footer>
+  </main>
+</body>
+</html>

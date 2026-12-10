@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" fill="none" role="img" aria-label="립랩 심볼 아이콘 — E안 말랑 스티커">
+  <title>립랩</title>
+  <!-- Full-bleed Pop Tangerine canvas; chunky tilted plump ㅂ cup with two popping voice bubbles -->
+  <rect width="1024" height="1024" fill="#FF7A00"/>
+  <g transform="rotate(-4 512 540)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Rising voice bubbles popping from the open ㅂ mouth -->
+    <circle cx="432" cy="244" r="96" fill="#FFD12E"/>
+    <circle cx="628" cy="300" r="56" fill="#FFFFFF"/>
+    <!-- Chunky plump ㅂ vessel -->
+    <path d="M 232 456 V 792 H 792 V 456" stroke="#FFFFFF" stroke-width="124"/>
+    <path d="M 232 612 H 792" stroke="#FFFFFF" stroke-width="112"/>
+  </g>
+</svg>

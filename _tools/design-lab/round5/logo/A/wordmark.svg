@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 166" width="360" height="166" fill="none" role="img" aria-label="립랩 글자 로고 — A안 입을 여는 활자">
+  <title>립랩</title>
+  <!-- Direction A: 입을 여는 활자 (Sculpted Editorial Hangul, 45° bevels, twin curved ㅂ lip-apertures) -->
+  <g id="syl-rip">
+    <!-- ㄹ (립) -->
+    <path d="M 32 18 H 122 V 59 H 42 V 72 H 122 V 80 L 116 86 H 24 V 45 H 104 V 32 H 24 V 26 Z" fill="#101828"/>
+    <!-- ㅣ (립) with 45° sculpted top-right bevel -->
+    <path d="M 138 16 H 154 L 162 24 V 88 H 138 Z" fill="#101828"/>
+    <!-- ㅂ (립) sculpted outer bowl with beveled open mouth -->
+    <path d="M 26 94 H 42 L 48 100 V 132 H 140 V 100 L 146 94 H 162 V 126 C 162 140 152 148 136 148 H 52 C 36 148 26 140 26 126 Z" fill="#101828"/>
+    <!-- ㅂ (립) inner cobalt sound-aperture bar -->
+    <path d="M 48 111 H 140 V 122 H 48 Z" fill="#155DFC"/>
+  </g>
+  <g id="syl-raep">
+    <!-- ㄹ (랩) optically narrower to balance ㅐ -->
+    <path d="M 192 18 H 266 V 59 H 202 V 72 H 266 V 80 L 260 86 H 184 V 45 H 248 V 32 H 184 V 26 Z" fill="#101828"/>
+    <!-- ㅐ (랩) twin vertical stems + middle bridge aligned to ㄹ -->
+    <path d="M 278 16 H 298 V 45 H 316 V 16 H 328 L 336 24 V 88 H 316 V 59 H 298 V 88 H 278 Z" fill="#101828"/>
+    <!-- ㅂ (랩) sculpted outer bowl matching 립 -->
+    <path d="M 186 94 H 202 L 208 100 V 132 H 314 V 100 L 320 94 H 336 V 126 C 336 140 326 148 310 148 H 212 C 196 148 186 140 186 126 Z" fill="#101828"/>
+    <!-- ㅂ (랩) inner cobalt sound-aperture bar -->
+    <path d="M 208 111 H 314 V 122 H 208 Z" fill="#155DFC"/>
+  </g>
+</svg>

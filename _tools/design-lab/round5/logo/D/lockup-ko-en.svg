@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 268" width="520" height="268" fill="none" role="img" aria-label="립랩 LIPLAB 한·영 조합 로고 — D안 ㄹㅂ 모노그램">
+  <title>립랩</title>
+  <!-- Architectural ㄹㅂ monogram stamp (156x156) -->
+  <g transform="translate(16, 56)">
+    <rect width="156" height="156" rx="14" fill="#008A5E"/>
+    <g transform="scale(0.15234375)">
+      <path d="M 136 200 H 480 V 580 H 256 V 688 H 480 V 824 H 136 V 444 H 360 V 336 H 136 Z" fill="#FFFFFF"/>
+      <path d="M 544 200 H 656 V 444 H 776 V 200 H 888 V 824 H 544 Z M 656 580 V 688 H 776 V 580 Z" fill="#FFFFFF" fill-rule="evenodd"/>
+    </g>
+  </g>
+  <!-- Top: Korean '립랩' (ink x: 190..506, width 316) -->
+  <g transform="translate(168, 4)">
+    <path d="M 22 16 H 124 V 61 H 46 V 72 H 124 V 90 H 22 V 45 H 100 V 34 H 22 Z" fill="#12171D"/>
+    <rect x="135" y="16" width="29" height="74" fill="#008A5E"/>
+    <path d="M 22 101 H 48 V 117 H 138 V 101 H 164 V 150 H 22 Z M 48 128 V 137 H 138 V 128 Z" fill="#12171D" fill-rule="evenodd"/>
+    <path d="M 184 16 H 268 V 61 H 206 V 72 H 268 V 90 H 184 V 45 H 246 V 34 H 184 Z" fill="#12171D"/>
+    <path d="M 279 16 H 302 V 45 H 315 V 16 H 338 V 90 H 315 V 61 H 302 V 90 H 279 Z" fill="#008A5E"/>
+    <path d="M 184 101 H 210 V 117 H 312 V 101 H 338 V 150 H 184 Z M 210 128 V 137 H 312 V 128 Z" fill="#12171D" fill-rule="evenodd"/>
+  </g>
+  <!-- Bottom: English 'LIPLAB' width-matched to Korean (316px wide) -->
+  <g transform="translate(177.4, 178) scale(0.786)">
+    <path d="M 16 18 H 40 V 80 H 74 V 102 H 16 Z" fill="#12171D"/>
+    <rect x="86" y="18" width="24" height="84" fill="#008A5E"/>
+    <path d="M 122 18 H 184 V 70 H 146 V 102 H 122 Z M 146 37 V 51 H 162 V 37 Z" fill="#12171D" fill-rule="evenodd"/>
+    <path d="M 204 18 H 228 V 80 H 262 V 102 H 204 Z" fill="#12171D"/>
+    <path d="M 288 18 H 326 L 340 50 V 102 H 316 V 72 H 298 V 102 H 274 V 50 Z M 298 37 V 54 H 316 V 37 Z" fill="#008A5E" fill-rule="evenodd"/>
+    <path d="M 352 18 H 412 V 54 H 404 V 64 H 418 V 102 H 352 Z M 376 34 V 48 H 392 V 34 Z M 376 70 V 86 H 396 V 70 Z" fill="#12171D" fill-rule="evenodd"/>
+  </g>
+</svg>

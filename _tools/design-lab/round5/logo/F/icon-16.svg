@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" fill="none" role="img" aria-label="립랩 16px 심볼 아이콘 — F안 소리 연구실 격자">
+  <title>립랩</title>
+  <!-- 16px simplified icon: 3 extra-bold stepped formant bands without thin corner ticks -->
+  <rect width="1024" height="1024" fill="#F2F4F7"/>
+  <rect x="144" y="160" width="560" height="180" fill="#161B24"/>
+  <rect x="320" y="422" width="560" height="180" fill="#F04419"/>
+  <rect x="144" y="684" width="560" height="180" fill="#161B24"/>
+</svg>

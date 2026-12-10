@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" fill="none" role="img" aria-label="도카 M3 파형 블록 기본 자세">
+  <!-- M3 파형 블록 (다듬기 완료): 중앙 본체 비례 9.6u×13.2u로 안정화 + 눈 간격 4u 확대 -->
+  <rect x="30" y="84" width="28" height="72" rx="14" fill="#D47E0B"/>
+  <rect x="72" y="54" width="96" height="132" rx="48" fill="#1B2434"/>
+  <rect x="182" y="84" width="28" height="72" rx="14" fill="#D47E0B"/>
+  <circle cx="100" cy="108" r="9.5" fill="#FFFFFF"/>
+  <circle cx="140" cy="108" r="9.5" fill="#FFFFFF"/>
+</svg>

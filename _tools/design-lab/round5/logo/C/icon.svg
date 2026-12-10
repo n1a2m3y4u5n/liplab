@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" fill="none" role="img" aria-label="립랩 심볼 아이콘 — C안 도카의 목소리">
+  <title>립랩</title>
+  <!-- Asymmetric Doka rounded-square body (48/44/50/46% radii) on clean light canvas -->
+  <rect width="1024" height="1024" fill="#F2F7FF"/>
+  <path d="M 96 488 C 96 266.2 275.8 86.4 497.6 86.4 H 568 C 770.4 86.4 934.4 250.4 934.4 452.8 V 505.6 C 934.4 736.8 746.8 924.4 515.6 924.4 H 480 C 268 924.4 96 752.4 96 540.4 V 488 Z" fill="#1C7BFF"/>
+  <!-- Eyes with dark pupil + bright highlight dot to distinguish from generic smiley -->
+  <circle cx="388" cy="444" r="76" fill="#FFFFFF"/>
+  <circle cx="388" cy="444" r="40" fill="#101828"/>
+  <circle cx="370" cy="426" r="16" fill="#FFFFFF"/>
+  <circle cx="636" cy="444" r="76" fill="#FFFFFF"/>
+  <circle cx="636" cy="444" r="40" fill="#101828"/>
+  <circle cx="618" cy="426" r="16" fill="#FFFFFF"/>
+  <!-- Smile arc: 6% of body width (838 * 0.06 ≈ 50px) -->
+  <path d="M 358 622 C 414 754 610 754 666 622" stroke="#FFFFFF" stroke-width="50" stroke-linecap="round"/>
+</svg>

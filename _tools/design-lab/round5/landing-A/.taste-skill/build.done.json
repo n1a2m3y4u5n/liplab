@@ -1,0 +1,11 @@
+{
+ "page": "index.html",
+ "url": null,
+ "root": null,
+ "kind": "software",
+ "category": "한국어 말소리 연습 앱",
+ "primary": "시작하기",
+ "rounds": 3,
+ "start": "2026-12-09T23:37:32.894Z",
+ "by": "gate.mjs --start"
+}

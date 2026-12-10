@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 434 120" width="434" height="120" fill="none" role="img" aria-label="LIPLAB 영어 글자 로고 — D안 ㄹㅂ 모노그램">
+  <title>립랩</title>
+  <!-- Direction D: ㄹㅂ 모노그램 (Heavy block-carved orthogonal Latin; consonants=Ink, vowels=Emerald, P/B echo carved ㅂ windows) -->
+  <g id="en-lip">
+    <!-- L -->
+    <path d="M 16 18 H 40 V 80 H 74 V 102 H 16 Z" fill="#12171D"/>
+    <!-- I (Emerald monolith echoing Korean ㅣ) -->
+    <rect x="86" y="18" width="24" height="84" fill="#008A5E"/>
+    <!-- P (carved stencil window echoing ㅂ) -->
+    <path d="M 122 18 H 184 V 70 H 146 V 102 H 122 Z M 146 37 V 51 H 162 V 37 Z" fill="#12171D" fill-rule="evenodd"/>
+  </g>
+  <g id="en-lab">
+    <!-- L -->
+    <path d="M 204 18 H 228 V 80 H 262 V 102 H 204 Z" fill="#12171D"/>
+    <!-- A (orthogonal carved monolith in Emerald echoing Korean ㅐ) -->
+    <path d="M 288 18 H 326 L 340 50 V 102 H 316 V 72 H 298 V 102 H 274 V 50 Z M 298 37 V 54 H 316 V 37 Z" fill="#008A5E" fill-rule="evenodd"/>
+    <!-- B (carved double-window block echoing ㄹㅂ monogram seal) -->
+    <path d="M 352 18 H 412 V 54 H 404 V 64 H 418 V 102 H 352 Z M 376 34 V 48 H 392 V 34 Z M 376 70 V 86 H 396 V 70 Z" fill="#12171D" fill-rule="evenodd"/>
+  </g>
+</svg>

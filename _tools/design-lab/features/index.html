@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>립랩 기능·요소 기획 (작업 CF)</title>
+<style>
+  @font-face {
+    font-family: "Pretendard Variable";
+    src: url("./fonts/PretendardVariable.woff2") format("woff2-variations");
+    font-weight: 400 700;
+    font-display: swap;
+  }
+
+  :root {
+    --bg: #FFFFFF;
+    --tile: #F5F7FA;
+    --tile-brand: #EEF4FF;
+    --ink: #101828;
+    --ink-body: #1E2939;
+    --brand: #155DFC;
+    --brand-ink: #1447E6;
+    --line: #E5E7EB;
+    --line-strong: #CBD5E1;
+    --radius-tile: 18px;
+    --radius-btn: 14px;
+    --font: "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 26px;
+    letter-spacing: -0.01em;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 32px 20px 64px;
+  }
+
+  /* 상단 머리말 */
+  .hero {
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--line);
+  }
+  .kicker {
+    display: inline-block;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--brand-ink);
+    margin: 0 0 8px;
+  }
+  h1 {
+    margin: 0 0 12px;
+    font-size: 32px;
+    line-height: 40px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .lead {
+    margin: 0 0 24px;
+    font-size: 18px;
+    line-height: 28px;
+    color: var(--ink-body);
+    max-width: 720px;
+  }
+
+  /* 핵심 수치 4칸 */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-tile {
+    background: var(--tile);
+    border-radius: var(--radius-tile);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .stat-label {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .stat-val {
+    font-size: 28px;
+    line-height: 34px;
+    font-weight: 700;
+    color: var(--brand);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 바로가기 단추 3개 */
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 20px;
+    border-radius: var(--radius-btn);
+    background: var(--tile-brand);
+    color: var(--brand-ink);
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .jump a.primary {
+    background: var(--brand);
+    color: #FFFFFF;
+  }
+
+  /* 섹션 공통 */
+  section {
+    padding-top: 40px;
+  }
+  .sec-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin-bottom: 20px;
+  }
+  h2 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .sec-count {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--brand-ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* 색 면 타일 격자 */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .tile {
+    background: var(--tile);
+    border-radius: var(--radius-tile);
+    padding: 20px;
+  }
+  .tile-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .tile-title {
+    margin: 0;
+    font-size: 18px;
+    line-height: 26px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .num {
+    color: var(--brand);
+    font-variant-numeric: tabular-nums;
+    margin-right: 6px;
+  }
+  .tag {
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 700;
+    color: var(--brand-ink);
+    white-space: nowrap;
+  }
+  .tile-line {
+    margin: 0;
+    font-size: 16px;
+    line-height: 26px;
+    color: var(--ink-body);
+  }
+
+  /* 사장님 결정 5개 */
+  .decisions {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .dec-block {
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+  }
+  .dec-block:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .dec-q {
+    margin: 0 0 12px;
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .opt-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .opt {
+    border-radius: var(--radius-tile);
+    padding: 18px 20px;
+    background: var(--tile);
+  }
+  .opt.rec {
+    background: var(--tile-brand);
+    border: 2px solid var(--brand);
+  }
+  .opt-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .opt-name {
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .opt.rec .opt-name {
+    color: var(--brand-ink);
+  }
+  .opt-badge {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--brand-ink);
+    white-space: nowrap;
+  }
+
+  /* 목록형 행 (v1.x, 나중, 버림) */
+  .list-rows {
+    border-top: 1px solid var(--line);
+  }
+  .row {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .row-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .row-name {
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .row-meta {
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 600;
+    color: var(--brand-ink);
+    white-space: nowrap;
+  }
+  .row-desc {
+    margin: 0;
+    font-size: 16px;
+    line-height: 25px;
+    color: var(--ink-body);
+  }
+
+  /* 사이트맵 · 자리 규칙 */
+  .rule-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .rule-tile {
+    background: var(--tile);
+    border-radius: var(--radius-tile);
+    padding: 20px;
+  }
+  .rule-tile h3 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    line-height: 26px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .rule-tile p {
+    margin: 0 0 8px;
+    font-size: 16px;
+    line-height: 26px;
+    color: var(--ink-body);
+  }
+  .rule-tile p:last-child { margin-bottom: 0; }
+
+  footer {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+    line-height: 24px;
+    color: var(--ink-body);
+  }
+
+  @media (min-width: 768px) {
+    .stats { grid-template-columns: repeat(4, 1fr); }
+    .stat-tile { flex-direction: row; align-items: baseline; justify-content: space-between; padding: 18px 20px; }
+    .sec-head { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 16px; }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .opt-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .rule-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  }
+
+  @media (min-width: 1024px) {
+    .wrap { padding: 48px 48px 80px; }
+    h1 { font-size: 36px; line-height: 44px; }
+    h2 { font-size: 26px; line-height: 34px; }
+  }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <p class="kicker">립랩 기능·요소 기획 · 작업 CF</p>
+      <h1>무엇을 먼저 넣고, 무엇을 비울까요</h1>
+      <p class="lead">승인된 4탭(오늘·연습·카드·기록)과 32화면을 유지하면서 예전 립랩과 새 아이디어를 합쳐 정리했어요. 진단·치료하지 않아요.</p>
+
+      <div class="stats" aria-label="기획 요약 수치">
+        <div class="stat-tile"><span class="stat-label">v1 필수</span><span class="stat-val">12개</span></div>
+        <div class="stat-tile"><span class="stat-label">v1.x · 나중</span><span class="stat-val">18개</span></div>
+        <div class="stat-tile"><span class="stat-label">빠진 요소</span><span class="stat-val">26개</span></div>
+        <div class="stat-tile"><span class="stat-label">v1 새 화면</span><span class="stat-val">+2개</span></div>
+      </div>
+
+      <nav class="jump" aria-label="핵심 바로가기">
+        <a class="primary" href="#v1-top10">v1 필수 상위 10</a>
+        <a href="#missing-top10">빠진 요소 상위 10</a>
+        <a href="#decisions">사장님 결정 5개</a>
+      </nav>
+    </header>
+
+    <section id="v1-top10">
+      <div class="sec-head">
+        <h2>v1 필수 상위 10</h2>
+        <span class="sec-count">전체 12개 중 상위 10</span>
+      </div>
+      <div class="grid-2">
+        <article class="tile">
+          <div class="tile-top">
+            <h3 class="tile-title"><span class="num">01</span>두 3D 입모양 나란히 비교</h3>
+            <span class="tag">P4 · 무료 맛보기</span>
+          </div>
+          <p class="tile-line">독화에서 틀린 직후 정답과 오답 입모양을 나란히 재생해 차이를 바로 구분해요.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-top">
+            <h3 class="tile-title"><span class="num">02</span>틀린 낱말 첫소리 2차 힌트</h3>
+            <span class="tag">P1/P3 · 영구 무료</span>
+          </div>
+          <p class="tile-line">한 번 틀렸을 때 바로 정답을 주지 않고 초성 단서로 다시 생각해 맞히게 해요.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-top">
+            <h3 class="tile-title"><span class="num">03</span>어려웠던 말 북마크 · 모아 풀기</h3>
+            <span class="tag">T4/P7 · 무료 맛보기</span>
+          </div>
+          <p class="tile-line">병원·직장에서 자주 놓치는 낱말을 저장해 두고 복습할 때 한꺼번에 다시 풀어요.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-top">
+            <h3 class="tile-title"><span class="num">04</span>대화 카드 기기 안 음성 대답</h3>
+            <span class="tag">C1/C3 · 영구 무료</span>
+          </div>
+          <p class="tile-line">글씨를 보여 주기 먼 거리일 때 입력한 말을 기기 안 기계 생성 음성으로 들려줘요.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-top">
+            <h3 class="tile-title"><span class="num">05</span>기기 안 실시간 자막 연동 안내</h3>
+            <span class="tag">C3/S2 · 영구 무료</span>
+          </div>
+          <p class="tile-line">대화나 통화 전에 아이폰·갤럭시 내장 실시간 자막을 한 번 눌러 바로 켜도록 안내해요.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-top">
+            <h3 class="tile-title"><span class="num">06</span>배경 소음 참고 체크 · 좌석 가이드</h3>
+            <span class="tag">T3/P6 · 영구 무료</span>
+          </div>
+          <p class="tile-line">수치(dB) 대신 조용함·보통·시끄러움 3단계로 자리 소음을 가늠하고 앉을 곳을 정해요.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-top">
+            <h3 class="tile-title"><span class="num">07</span>청취 피로 휴식 타이머 · 양해 카드</h3>
+            <span class="tag">T3/P8 · 영구 무료</span>
+          </div>
+          <p class="tile-line">모임이나 연습 중 귀가 지치면 쉬는 시간을 재거나 상대에게 잠깐 쉬겠다는 카드를 띄워요.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-top">
+            <h3 class="tile-title"><span class="num">08</span>보청기 초기 4주 적응 코스</h3>
+            <span class="tag">T1/T2 · 무료 맛보기</span>
+          </div>
+          <p class="tile-line">보청기를 처음 낀 분이 냉장고·물소리에 지치지 않도록 4주에 걸쳐 천천히 익숙해져요.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-top">
+            <h3 class="tile-title"><span class="num">09</span>블루투스 지연(ms) 보정</h3>
+            <span class="tag">S2 · 영구 무료</span>
+          </div>
+          <p class="tile-line">보청기·인공와우 직결 시 3D 입모양과 소리가 어긋나는 시차를 직접 맞춰요.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-top">
+            <h3 class="tile-title"><span class="num">10</span>인앱 피드백 · 문항 오류 신고</h3>
+            <span class="tag">P1~P6/S7 · 영구 무료</span>
+          </div>
+          <p class="tile-line">소리나 입모양이 이상한 문항을 그 자리에서 바로 신고하고 설정에서 불편을 보내요.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="missing-top10">
+      <div class="sec-head">
+        <h2>빠진 요소 상위 10</h2>
+        <span class="sec-count">32화면 전수 점검 26개 중 상위 10</span>
+      </div>
+      <div class="grid-2">
+        <article class="tile">
+          <div class="tile-top">
+            <h3 class="tile-title"><span class="num">01</span>공통 오류 · 오프라인 안내 화면</h3>
+            <span class="tag">E1 신규</span>
+          </div>
+          <p class="tile-line">인터넷이 끊기거나 오류가 났을 때 다시 시도 버튼과 오프라인 대화 카드 바로가기를 줘요.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-top">
+            <h3 class="tile-title"><span class="num">02</span>빈 상태 6화면 보강</h3>
+            <span class="tag">P7/R2~R4/S3/S4</span>
+          </div>
+          <p class="tile-line">복습할 짝이나 노트가 0건일 때 빈 칸 대신 쉬운 안내 한 줄과 첫 행동 버튼을 채워요.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-top">
+            <h3 class="tile-title"><span class="num">03</span>소리 꺼짐 · 3D 미지원 대안 확대</h3>
+            <span class="tag">O4/P1/P2/P4/P6</span>
+          </div>
+          <p class="tile-line">P1·P3에만 있던 무음 배너와 3D 미지원 안내를 소리와 입모양이 나오는 모든 화면에 넣어요.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-top">
+            <h3 class="tile-title"><span class="num">04</span>기계 생성 · 비의료 고지 일괄 배치</h3>
+            <span class="tag">O4/P2/P4/P6/P7</span>
+          </div>
+          <p class="tile-line">음성이나 기계로 만든 입이 나오는 모든 화면 하단에 비의료·합성 고지를 빠짐없이 둬요.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-top">
+            <h3 class="tile-title"><span class="num">05</span>전역 도움말 · 쉬운 용어 · 약관/출처</h3>
+            <span class="tag">S7 신규</span>
+          </div>
+          <p class="tile-line">링-6·전이 확인 같은 낯선 말 풀이와 쉬운 약관·음원 출처를 설정 안에서 바로 열어요.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-top">
+            <h3 class="tile-title"><span class="num">06</span>1일 1회 로컬 알림 설정과 휴식 규칙</h3>
+            <span class="tag">S2 설정</span>
+          </div>
+          <p class="tile-line">정해진 시간에만 하루 한 번 알리고 오늘 연습을 끝냈거나 지친 날엔 알림을 멈춰요.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-top">
+            <h3 class="tile-title"><span class="num">07</span>주간 목표 일수 직접 바꾸기</h3>
+            <span class="tag">T1/S1</span>
+          </div>
+          <p class="tile-line">연속 출석 압박 대신 사용자가 주 2~5일 목표를 직접 고르고 이번 주 한 날만 보여 줘요.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-top">
+            <h3 class="tile-title"><span class="num">08</span>연습 · 카드 · 북마크 찾기</h3>
+            <span class="tag">T2/T3/T4</span>
+          </div>
+          <p class="tile-line">단원과 상황, 저장한 카드와 북마크한 말을 긴 스크롤 없이 바로 검색해 찾아요.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-top">
+            <h3 class="tile-title"><span class="num">09</span>녹음 중 진동 차단 · 3중 시각 신호</h3>
+            <span class="tag">P1~P7/O4/C3</span>
+          </div>
+          <p class="tile-line">정답·오답은 색·모양·글자 세 겹으로 알리고 마이크 녹음 중에는 진동을 완전히 꺼요.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-top">
+            <h3 class="tile-title"><span class="num">10</span>도카 자리와 물·기포 움직임 경계</h3>
+            <span class="tag">전 화면 규칙</span>
+          </div>
+          <p class="tile-line">도카는 로딩·빈 상태·완료·오류 4곳에만 두고 물·기포는 문제 풀이 배경에서 빼요.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="decisions">
+      <div class="sec-head">
+        <h2>사장님이 고를 결정 5개</h2>
+        <span class="sec-count">각 2안 중 선택</span>
+      </div>
+      <div class="decisions">
+        <div class="dec-block">
+          <h3 class="dec-q">1. 클라우드 음성 합성(TTS)을 나중에라도 쓸까요?</h3>
+          <div class="opt-grid">
+            <div class="opt rec">
+              <div class="opt-head"><span class="opt-name">A안 · 현 규칙 유지 (기기 안만)</span><span class="opt-badge">추천</span></div>
+              <p class="tile-line">사전 생성 음원과 기기 안 로컬 음성만 써서 변동 원가 0원과 오프라인 동작을 지켜요.</p>
+            </div>
+            <div class="opt">
+              <div class="opt-head"><span class="opt-name">B안 · v1.x 유료 맞춤 문장만 허용</span><span class="opt-badge">대안</span></div>
+              <p class="tile-line">v1은 기기 안으로 가고 v1.x 유료 내 상황 만들기(월 20회)에만 클라우드 음성을 열어요.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="dec-block">
+          <h3 class="dec-q">2. 내 상황 맞춤 연습 생성기(P9)를 언제 낼까요?</h3>
+          <div class="opt-grid">
+            <div class="opt rec">
+              <div class="opt-head"><span class="opt-name">A안 · v1.x 유료 기능으로 출시</span><span class="opt-badge">추천</span></div>
+              <p class="tile-line">v1은 검수된 10개 상황 팩으로 내고 v1.x에서 월 20회 상한 유료 플랜에 넣어요.</p>
+            </div>
+            <div class="opt">
+              <div class="opt-head"><span class="opt-name">B안 · 실시간 생성 없이 고정 팩만 확장</span><span class="opt-badge">대안</span></div>
+              <p class="tile-line">실시간 생성은 빼고 언어재활사가 검수한 상황별 문장 묶음 수만 늘려요.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="dec-block">
+          <h3 class="dec-q">3. 마스코트 도카(DOKA)를 앱에 어디까지 둘까요?</h3>
+          <div class="opt-grid">
+            <div class="opt rec">
+              <div class="opt-head"><span class="opt-name">A안 · 4곳에만 절제 등장</span><span class="opt-badge">추천</span></div>
+              <p class="tile-line">로딩·빈 상태·완료·오류 4곳에만 2D 도카를 두고 문제·입모양·카드에서는 빼요.</p>
+            </div>
+            <div class="opt">
+              <div class="opt-head"><span class="opt-name">B안 · 도카 완전 배제 (0곳)</span><span class="opt-badge">대안</span></div>
+              <p class="tile-line">모든 화면에서 마스코트를 빼고 아이콘·파형·물결 그래픽으로만 화면을 채워요.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="dec-block">
+          <h3 class="dec-q">4. 하루 1회 연습 알림의 기본값은 어떻게 둘까요?</h3>
+          <div class="opt-grid">
+            <div class="opt rec">
+              <div class="opt-head"><span class="opt-name">A안 · 기본 꺼짐 (설정에서 켜기)</span><span class="opt-badge">추천</span></div>
+              <p class="tile-line">처음엔 조용히 두고 원하는 사용자만 보기·접근성 설정에서 편한 시간을 골라 켜요.</p>
+            </div>
+            <div class="opt">
+              <div class="opt-head"><span class="opt-name">B안 · 첫 연습 끝난 뒤 선택 권유</span><span class="opt-badge">대안</span></div>
+              <p class="tile-line">첫 연습 완료 직후 매일 같은 시간에 알려 드릴지 한 번 묻고 싫으면 바로 건너뛰어요.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="dec-block">
+          <h3 class="dec-q">5. 도움말·피드백·약관을 설정 안에 어떻게 묶을까요?</h3>
+          <div class="opt-grid">
+            <div class="opt rec">
+              <div class="opt-head"><span class="opt-name">A안 · S7 한 화면에 통합 (+2화면)</span><span class="opt-badge">추천</span></div>
+              <p class="tile-line">설정 맨 아래에 도움말·피드백·약관 한 줄을 둬서 새 화면 수를 최소로 유지해요.</p>
+            </div>
+            <div class="opt">
+              <div class="opt-head"><span class="opt-name">B안 · 피드백과 약관 화면 분리 (+3화면)</span><span class="opt-badge">대안</span></div>
+              <p class="tile-line">문의·피드백 화면과 약관·출처 화면을 따로 나눠 각 화면 길이를 더 짧게 줄여요.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <h2>v1.x 다음 · 나중 · 버림 요약</h2>
+        <span class="sec-count">v1.x 11개 · 나중 7개 · 버림 13개</span>
+      </div>
+      <div class="list-rows">
+        <div class="row">
+          <div class="row-top"><span class="row-name">v1.x 다음 (11개)</span><span class="row-meta">출시 뒤 곧</span></div>
+          <p class="row-desc">전화 통화 시뮬레이터·잔향 조건, 내 상황 맞춤 생성기(P9), 내 소리 녹음(기기 안 저장), 혼동 행렬·약점 감속, 문맥 추론 빈칸, 가족 1분 체험 링크, Auracast 연결 도우미, 기기 관리 체크리스트, 안전 소리 알림 연습, 4주 재체크 전이 비교, LLM 비용 예산 가드.</p>
+        </div>
+        <div class="row">
+          <div class="row-top"><span class="row-name">나중 (7개)</span><span class="row-meta">안정화 이후</span></div>
+          <p class="row-desc">웹캠 입모양 무채점 거울(MediaPipe), 청각 인지·작업기억 훈련, 음악·리듬 감상 연습, 내 목소리 변화 타임라인, 아동용 스토리북 모험, 비경쟁 동료 경험 나눔, 다자 화자 전환 연습.</p>
+        </div>
+        <div class="row">
+          <div class="row-top"><span class="row-name">버림 (13개)</span><span class="row-meta">원칙 충돌 · 효율 낮음</span></div>
+          <p class="row-desc">마케팅 랜딩, AI 자유 잡담, 무의미 낱말(연구용만 유지), 무한 반복 모드, 웹캠 ONNX 자동 채점, 성도 옆모습, 한국수어 구현, 일일 과제 자동 보상, XP·레벨·연속 스트릭·배지, 말하기 전용 복습, 순차 단계 잠금, 청인용 인공와우 보코더 모의, 공개 채점 API.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <h2>고친 사이트맵과 자리·움직임 규칙</h2>
+        <span class="sec-count">32화면 → 34화면 (핵심 흐름 +0탭)</span>
+      </div>
+      <div class="rule-grid">
+        <article class="rule-tile">
+          <h3>사이트맵 변화</h3>
+          <p>하단 4탭(오늘·연습·카드·기록)과 상단 설정은 그대로 두고, v1에서 E1(오류·오프라인)과 S7(도움말·피드백·약관) 2화면만 늘려 총 34화면이 돼요.</p>
+          <p>기존 핵심 흐름 5개(첫 실행 6탭·매일 연습 1탭·현장 카드 2탭)의 누르는 횟수는 늘어나지 않아요.</p>
+        </article>
+        <article class="rule-tile">
+          <h3>도카와 물·기포 움직임</h3>
+          <p>도카는 로딩·빈 상태·완료·오류 4곳에만 두고, 문제 풀이·3D 입모양·자막·대화 카드에는 넣지 않아요.</p>
+          <p>물과 기포는 로딩 진행률, 상단 진행 막대 채움, 연습 완료 3곳에만 쓰고 움직임 줄이기를 켜면 바로 멈춰요.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      진단·치료하지 않아요 · 참고 점수 · 기계 생성 음성 · 기계로 만든 입 · 개인 녹음은 기기 안에서만 처리해요.
+    </footer>
+  </main>
+</body>
+</html>

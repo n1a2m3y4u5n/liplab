@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=390, initial-scale=1.0" />
+<title>BC3 표현적 대비 — 독화 3D 얼굴 불러오는 중 (390px)</title>
+<link rel="stylesheet" href="tokens.css" />
+<style>
+  .session-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+  }
+  .q-count {
+    font-size: var(--text-sub);
+    font-weight: 700;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+  .session-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 14px;
+    padding-top: 8px;
+  }
+  .q-title {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+    color: var(--ink-primary);
+    text-align: center;
+  }
+
+  /* 실시간 3D 얼굴 불러오는 중 무대 (로딩 중에만 회전 호 모션 허용) */
+  .face-loading-stage {
+    width: 100%;
+    min-height: 214px;
+    padding: 24px 20px 22px;
+    border-radius: var(--r-card);
+    background: var(--bg-canvas);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .loader-ring-wrap {
+    width: 64px;
+    height: 64px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .loader-svg {
+    width: 64px;
+    height: 64px;
+    display: block;
+  }
+
+  @keyframes ring-spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  .loader-arc {
+    transform-origin: 32px 32px;
+    animation: ring-spin 920ms cubic-bezier(0.45, 0.15, 0.55, 0.85) infinite;
+  }
+
+  .loader-center-ico {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    color: var(--ink-primary);
+  }
+
+  .stage-heading {
+    font-size: var(--text-md);
+    font-weight: 700;
+    color: var(--ink-primary);
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .stage-progress-block {
+    width: 100%;
+    max-width: 268px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .stage-progress-block .progress-track {
+    width: 100%;
+    flex: none;
+    height: 10px;
+  }
+
+  @keyframes face-bar-fill {
+    from { width: 16%; }
+    to   { width: 68%; }
+  }
+
+  .face-bar-fill {
+    width: 68%;
+    animation: face-bar-fill 780ms var(--ease-effects) both;
+  }
+
+  .stage-eta {
+    font-size: var(--text-sub);
+    font-weight: 700;
+    color: var(--ink-secondary);
+    text-align: center;
+  }
+
+  .stage-eta strong {
+    color: var(--brand-deep);
+  }
+
+  /* 불러오는 동안 할 수 있는 것 한 줄 안내 (파스텔 판 금지 · 웜스톤 중립 면 통일) */
+  .wait-tip {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 14px;
+    border-radius: var(--r-control);
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-size: var(--text-sub);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    line-height: 1.35;
+  }
+
+  .wait-tip .ico-sm {
+    color: var(--brand);
+  }
+
+  /* 미리 눈으로 익히는 2x2 낱말 타일 (05-lipread 구조 유지) */
+  .option-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .opt-tile {
+    height: 76px;
+    border-radius: var(--r-tile);
+    background: var(--bg-surface);
+    border: 2px solid var(--border-control);
+    box-shadow: 0 3px 0 var(--border-lip);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--ink-primary);
+    transition: transform var(--dur-spatial) var(--spring-spatial),
+                box-shadow var(--dur-effects) var(--ease-effects),
+                border-color var(--dur-effects) var(--ease-effects),
+                background-color var(--dur-effects) var(--ease-effects);
+  }
+
+  .opt-tile:active {
+    transform: translateY(2px) scale(0.97);
+    box-shadow: 0 1px 0 var(--border-lip);
+  }
+
+  .opt-tile.previewed {
+    border-color: var(--brand);
+    background: var(--brand-tint);
+    box-shadow: 0 3px 0 var(--brand-deep);
+  }
+
+  .session-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 6px;
+  }
+
+  .lipread-foot-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .lipread-foot-row .notice {
+    text-align: left;
+  }
+
+  .lipread-foot-row .replay-motion-btn {
+    position: static;
+    flex-shrink: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .loader-arc {
+      animation: none !important;
+    }
+    .face-bar-fill {
+      animation: none !important;
+      width: 68%;
+    }
+  }
+</style>
+</head>
+<body class="mobile white-bg">
+  <main class="screen full">
+    <header class="session-top stagger-item" style="--i: 0;">
+      <button class="icon-btn" type="button" aria-label="독화 나가기">
+        <svg class="ico" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>
+      </button>
+      <div class="progress-track" aria-label="문제 진행률 8문제 중 3번째">
+        <div class="progress-fill" style="width: 38%;"></div>
+      </div>
+      <span class="q-count num">3/8</span>
+      <div class="speed-toggle" role="group" aria-label="재생 속도">
+        <button class="speed-opt" type="button" aria-pressed="false">보통</button>
+        <button class="speed-opt on" type="button" aria-pressed="true">0.75배</button>
+      </div>
+    </header>
+
+    <section class="session-center">
+      <h1 class="q-title stagger-item" style="--i: 1;">입모양을 보고 낱말을 골라 보세요</h1>
+
+      <!-- 실시간 3D 얼굴 불러오는 중 무대 -->
+      <div class="face-loading-stage stagger-item" style="--i: 2;" role="status" aria-live="polite" aria-label="실시간 3D 얼굴 불러오는 중 68퍼센트">
+        <div class="loader-ring-wrap">
+          <svg class="loader-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <circle cx="32" cy="32" r="26" stroke="#E7E5E4" stroke-width="5" />
+            <circle class="loader-arc" cx="32" cy="32" r="26" stroke="#CA3500" stroke-width="5" stroke-linecap="round" stroke-dasharray="110 54" />
+          </svg>
+          <svg class="loader-center-ico" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"/></svg>
+        </div>
+
+        <p class="stage-heading">실시간 3D 얼굴을 불러오는 중</p>
+
+        <div class="stage-progress-block">
+          <div class="progress-track">
+            <div class="progress-fill face-bar-fill"></div>
+          </div>
+          <p class="stage-eta num"><strong data-count-to="68" data-count-suffix="%">68%</strong> · 약 3초 남았어요</p>
+        </div>
+      </div>
+
+      <!-- 불러오는 동안 할 수 있는 것 한 줄 -->
+      <div class="wait-tip stagger-item" style="--i: 3;">
+        <svg class="ico-sm" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"/></svg>
+        <span>기다리는 동안 아래 낱말 4개를 먼저 익혀 보세요</span>
+      </div>
+
+      <!-- 미리 익히는 낱말 4개 -->
+      <div class="option-grid stagger-item" style="--i: 4;" aria-label="미리 보기 낱말 4개">
+        <button class="opt-tile" type="button">우유</button>
+        <button class="opt-tile" type="button">오이</button>
+        <button class="opt-tile" type="button">여우</button>
+        <button class="opt-tile" type="button">아기</button>
+      </div>
+    </section>
+
+    <footer class="session-foot stagger-item" style="--i: 5;">
+      <button class="btn-primary" type="button" disabled>3D 얼굴 준비 중</button>
+      <button class="btn-secondary" type="button">
+        <svg class="ico-sm" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,104a8,8,0,0,1-16,0,72,72,0,0,0-144,0c0,26.7,8.53,34.92,17.57,43.64C82.21,156,92,165.41,92,188a36,36,0,0,0,36,36c10.24,0,18.45-4.16,25.83-13.09a8,8,0,1,1,12.34,10.18C155.81,233.64,143,240,128,240a52.06,52.06,0,0,1-52-52c0-15.79-5.68-21.27-13.54-28.84C52.46,149.5,40,137.5,40,104a88,88,0,0,1,176,0Zm-38.13,57.08A8,8,0,0,0,166.93,164,8,8,0,0,1,152,160c0-9.33,4.82-15.76,10.4-23.2,6.37-8.5,13.6-18.13,13.6-32.8a48,48,0,0,0-96,0,8,8,0,0,0,16,0,32,32,0,0,1,64,0c0,9.33-4.82,15.76-10.4,23.2-6.37,8.5-13.6,18.13-13.6,32.8a24,24,0,0,0,44.78,12A8,8,0,0,0,177.87,161.08Z"/></svg>
+        기다리지 않고 소리 듣기로 풀기
+      </button>
+      <div class="lipread-foot-row">
+        <p class="notice">기계로 만든 입 · 진단·치료하지 않아요.</p>
+        <button id="replayMotionBtn" class="replay-motion-btn" type="button" data-preview-only="true" title="시안 확인용 단추">
+          <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"/></svg>
+          다시 보기
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <script src="motion.js"></script>
+  <script>
+    document.querySelectorAll('.opt-tile').forEach((tile) => {
+      tile.addEventListener('click', () => {
+        tile.classList.toggle('previewed');
+      });
+    });
+    document.querySelectorAll('.speed-opt').forEach((opt) => {
+      opt.addEventListener('click', () => {
+        document.querySelectorAll('.speed-opt').forEach((o) => {
+          const on = o === opt;
+          o.classList.toggle('on', on);
+          o.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      });
+    });
+    window.__bc3LoadingReplay = function () {
+      const bar = document.querySelector('.face-bar-fill');
+      if (bar) {
+        bar.style.animation = 'none';
+        void bar.offsetWidth;
+        bar.style.animation = '';
+      }
+    };
+  </script>
+</body>
+</html>

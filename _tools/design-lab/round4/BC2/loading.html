@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=390, initial-scale=1.0" />
+<title>BC2 앱 로딩 — 소리가 색이 된다</title>
+<link rel="stylesheet" href="bc2.css" />
+<style>
+  .splash-screen {
+    width: 390px;
+    min-height: 844px;
+    padding: 36px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-surface);
+  }
+  .splash-center {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+  }
+  .wordmark-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .wordmark {
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    color: var(--ink-primary);
+  }
+  .tagline {
+    font-size: var(--text-base);
+    font-weight: 500;
+    color: var(--ink-secondary);
+    letter-spacing: -0.015em;
+  }
+
+  /* 마스코트·범례 없이 '립랩' 글자와 파형 그려짐 모션에만 집중 */
+  .splash-wave-svg {
+    width: 100%;
+    max-width: 320px;
+    height: 92px;
+    display: block;
+  }
+
+  .load-progress-wrap {
+    width: 100%;
+    max-width: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .load-track {
+    width: 100%;
+    height: 6px;
+    border-radius: var(--r-full);
+    background: var(--bg-subtle);
+    overflow: hidden;
+  }
+  .load-bar {
+    height: 100%;
+    width: 72%;
+    background: var(--pitch-high);
+    border-radius: var(--r-full);
+  }
+  .load-status {
+    font-size: var(--text-base);
+    font-weight: 600;
+    color: var(--ink-primary);
+    text-align: center;
+  }
+
+  .splash-foot {
+    width: 100%;
+  }
+</style>
+<script src="bc2-motion.js" defer></script>
+</head>
+<body class="mobile white-bg">
+  <main class="splash-screen" aria-busy="true" aria-label="립랩 앱 불러오는 중">
+    <div style="height: 24px;" aria-hidden="true"></div>
+
+    <section class="splash-center">
+      <div class="wordmark-wrap" data-stagger>
+        <h1 class="wordmark">립랩</h1>
+        <p class="tagline">소리가 색이 되는 연습실</p>
+      </div>
+
+      <!-- 로딩 중 파형이 왼쪽에서 오른쪽으로 소리 색으로 그려짐 (950ms 주기, reduced-motion 정적) -->
+      <svg id="splashWaveSvg" class="splash-wave-svg" viewBox="0 0 320 92" fill="none" aria-label="소리가 색으로 그려지는 로딩 파형">
+        <defs>
+          <clipPath id="sp-active"><rect id="spClipActive" x="0" y="0" width="230" height="92" /></clipPath>
+          <path id="sp-env" d="M 8 46 C 30 28, 62 22, 96 22 C 122 22, 140 10, 168 10 C 198 10, 218 18, 248 20 C 276 22, 296 32, 312 46 C 296 60, 276 70, 248 72 C 218 74, 198 82, 168 82 C 140 82, 122 70, 96 70 C 62 70, 30 64, 8 46 Z" />
+          <path id="sp-line" d="M 8 46 Q 14 33, 20 46 T 32 46 T 44 46 Q 50 26, 56 46 T 68 46 T 80 46 Q 86 23, 92 46 T 104 46 Q 112 22, 120 46 Q 130 12, 140 46 T 160 46 Q 170 8, 180 46 T 200 46 Q 210 16, 220 46 T 244 46 Q 256 20, 268 46 T 292 46 Q 302 34, 312 46" />
+        </defs>
+
+        <line x1="8" y1="46" x2="312" y2="46" stroke="#E4E4E7" stroke-width="1" />
+
+        <!-- 미재생 중립 파형 -->
+        <use href="#sp-env" fill="#F4F4F5" />
+        <use href="#sp-line" stroke="#D4D4D8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+        <!-- 커서가 지나간 부분만 현재 음역 1색으로 채워짐 (최대 2톤) -->
+        <g clip-path="url(#sp-active)">
+          <use id="spEnvFill" href="#sp-env" fill="rgba(0, 132, 209, 0.15)" />
+          <use id="spLineStroke" href="#sp-line" stroke="#0084D1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+
+        <!-- 스캔 커서 -->
+        <line id="spCursorLine" x1="230" y1="8" x2="230" y2="84" stroke="#18181B" stroke-width="2.4" stroke-linecap="round" />
+        <circle id="spCursorDot" cx="230" cy="8" r="5" fill="#0084D1" stroke="#FFFFFF" stroke-width="2" />
+      </svg>
+
+      <div class="load-progress-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72" aria-label="앱 불러오기 진행률">
+        <div class="load-track">
+          <div id="spLoadBar" class="load-bar"></div>
+        </div>
+        <p class="load-status">소리를 준비하고 있어요</p>
+      </div>
+    </section>
+
+    <footer class="splash-foot">
+      <div class="foot-notice-row">
+        <p class="notice">기계 생성 음성 · 진단·치료하지 않아요.</p>
+        <button id="btnReplayMotion" class="inline-replay-btn" type="button" aria-label="로딩 움직임 다시 보기">
+          <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"/></svg>
+          다시 보기
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const clipA = document.getElementById('spClipActive');
+      const envFill = document.getElementById('spEnvFill');
+      const lineStroke = document.getElementById('spLineStroke');
+      const cLine = document.getElementById('spCursorLine');
+      const cDot = document.getElementById('spCursorDot');
+      const bar = document.getElementById('spLoadBar');
+
+      /* 3음역(높은->중간->낮은)이 스캔 주기마다 한 색씩 차례로 전환 (한 순간 1색+중립 = 2톤) */
+      const BANDS = [
+        { stroke: '#0084D1', fill: 'rgba(0, 132, 209, 0.15)' },
+        { stroke: '#BB4D00', fill: 'rgba(187, 77, 0, 0.14)' },
+        { stroke: '#A50036', fill: 'rgba(165, 0, 54, 0.12)' },
+      ];
+      let rafId = null;
+
+      function renderSplash(ratio, bandIdx) {
+        const r = Math.max(0.06, Math.min(1, ratio));
+        const x = 8 + 304 * r;
+        const b = BANDS[bandIdx % BANDS.length];
+        clipA.setAttribute('width', String(x));
+        envFill.setAttribute('fill', b.fill);
+        lineStroke.setAttribute('stroke', b.stroke);
+        cLine.setAttribute('x1', String(x));
+        cLine.setAttribute('x2', String(x));
+        cDot.setAttribute('cx', String(x));
+        cDot.setAttribute('fill', b.stroke);
+        bar.style.width = (r * 100).toFixed(1) + '%';
+        bar.style.background = b.stroke;
+      }
+
+      /* 로딩 중에만 950ms 주기로 부드럽게 순환 (1000ms 이하 준수) */
+      function startLoadingLoop() {
+        if (rafId) cancelAnimationFrame(rafId);
+        if (reduced) {
+          renderSplash(0.72, 0);
+          return;
+        }
+        const CYCLE = 950;
+        const t0 = performance.now();
+        function tick(now) {
+          const total = now - t0;
+          const bandIdx = Math.floor(total / CYCLE) % BANDS.length;
+          const u = (total % CYCLE) / CYCLE;
+          const eased = 1 - Math.pow(1 - u, 2.2);
+          renderSplash(0.1 + 0.9 * eased, bandIdx);
+          rafId = requestAnimationFrame(tick);
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      window.bc2LoadingReplay = startLoadingLoop;
+      startLoadingLoop();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 564 128" width="564" height="128" fill="none" role="img" aria-label="LIPLAB 영어 가로 조합 로고 — B안 소리가 글자가 된다">
+  <title>립랩</title>
+  <!-- Symbol mark (96x96 rounded square with fluid wave ㄹ) -->
+  <g transform="translate(16, 16)">
+    <rect width="96" height="96" rx="24" fill="#FF4D2D"/>
+    <g transform="scale(0.09375)">
+      <path d="M 244 264 H 644 A 124 124 0 0 1 644 512 H 380 A 124 124 0 0 0 380 760 H 780" stroke="#FFFFFF" stroke-width="124" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <!-- Continuous ribbon English wordmark -->
+  <g transform="translate(120, 4)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 26 26 V 78 Q 26 94 42 94 H 70" stroke="#18181B" stroke-width="15"/>
+    <path d="M 96 26 V 94" stroke="#18181B" stroke-width="15"/>
+    <path d="M 126 94 V 26 H 158 A 18 18 0 0 1 158 62 H 126" stroke="#18181B" stroke-width="15"/>
+    <path d="M 196 26 V 78 Q 196 94 212 94 H 240" stroke="#18181B" stroke-width="15"/>
+    <path d="M 268 94 L 293 30 Q 298 22 303 30 L 328 94" stroke="#FF4D2D" stroke-width="16"/>
+    <path d="M 281 71 H 315" stroke="#FF4D2D" stroke-width="14"/>
+    <path d="M 358 26 V 94" stroke="#18181B" stroke-width="15"/>
+    <path d="M 358 26 H 386 C 408 26 408 58 384 60 C 412 62 412 94 388 94 H 358" stroke="#18181B" stroke-width="15"/>
+    <path d="M 358 60 H 384" stroke="#18181B" stroke-width="13"/>
+  </g>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" fill="none" role="img" aria-label="립랩 심볼 아이콘 — A안 입을 여는 활자">
+  <title>립랩</title>
+  <!-- Full-bleed solid Cobalt canvas; simplified ㅂ letterform (2 vertical stems + 2 horizontal bars) -->
+  <rect width="1024" height="1024" fill="#155DFC"/>
+  <!-- Left & right vertical stems of ㅂ with subtle 45° bevel -->
+  <path d="M 224 224 H 324 L 364 264 V 800 H 224 Z" fill="#FFFFFF"/>
+  <path d="M 660 224 H 760 L 800 264 V 800 H 660 Z" fill="#FFFFFF"/>
+  <!-- Middle & bottom horizontal bars of ㅂ -->
+  <rect x="224" y="448" width="576" height="120" fill="#FFFFFF"/>
+  <rect x="224" y="680" width="576" height="120" fill="#FFFFFF"/>
+</svg>

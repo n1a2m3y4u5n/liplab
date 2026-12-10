@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>립랩 움직이는 로고 · C안 도카의 목소리</title>
+<style>
+  @font-face {
+    font-family: "Pretendard Variable";
+    src: url("../fonts/PretendardVariable.woff2") format("woff2-variations");
+    font-weight: 400 800;
+    font-display: swap;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #FFFFFF;
+    color: #101828;
+    font-family: "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  }
+  .stage {
+    position: relative;
+    overflow: hidden;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 14px 20px;
+  }
+
+  /* L1 motif: water rises from bottom and logo floats up in 0.5s */
+  .water-fill {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 100%;
+    background: linear-gradient(180deg, rgba(28, 123, 255, 0.08) 0%, #1C7BFF18 100%);
+    transform-origin: bottom center;
+    animation: waterRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    pointer-events: none;
+  }
+  .bubbles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .bubble {
+    position: absolute;
+    bottom: 18%;
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: #1C7BFF;
+    opacity: 0;
+    animation: bubbleFloat 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .bubble.b1 { left: 28%; animation-delay: 0.04s; }
+  .bubble.b2 { left: 52%; width: 14px; height: 14px; animation-delay: 0.1s; }
+  .bubble.b3 { left: 70%; width: 8px; height: 8px; animation-delay: 0.14s; }
+
+  .logo-img {
+    position: relative;
+    z-index: 1;
+    max-height: 104px;
+    width: auto;
+    max-width: 88vw;
+    animation: logoFloat 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes waterRise {
+    0% { transform: scaleY(0); opacity: 0.9; }
+    70% { transform: scaleY(1); opacity: 0.7; }
+    100% { transform: scaleY(1); opacity: 0; }
+  }
+  @keyframes bubbleFloat {
+    0% { transform: translateY(28px) scale(0.4); opacity: 0; }
+    45% { transform: translateY(-6px) scale(1); opacity: 0.45; }
+    100% { transform: translateY(-28px) scale(0.3); opacity: 0; }
+  }
+  @keyframes logoFloat {
+    0% { opacity: 0; transform: translateY(20px) scale(0.95); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .replay {
+    position: relative;
+    z-index: 1;
+    appearance: none;
+    border: 1.5px solid #D0D5DD;
+    background: #FFFFFF;
+    color: #101828;
+    font: 600 15px/1 "Pretendard Variable", sans-serif;
+    padding: 10px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    min-height: 44px;
+    transition: background-color 160ms ease-out, transform 140ms ease-out;
+  }
+  .replay:hover { background: #F3F4F6; }
+  .replay:active { transform: scale(0.96); }
+  .replay:focus-visible { outline: 2.5px solid #1C7BFF; outline-offset: 2px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .water-fill, .bubbles { display: none !important; }
+    .logo-img { animation: none !important; opacity: 1 !important; transform: none !important; }
+    .replay { display: none; }
+  }
+</style>
+</head>
+<body>
+  <main class="stage" id="stage">
+    <div class="water-fill" aria-hidden="true"></div>
+    <div class="bubbles" aria-hidden="true">
+      <span class="bubble b1"></span>
+      <span class="bubble b2"></span>
+      <span class="bubble b3"></span>
+    </div>
+    <img class="logo-img" src="./lockup.svg" alt="립랩 로고 C안" />
+    <button type="button" class="replay" id="replay">다시 보기</button>
+  </main>
+  <script>
+    document.getElementById("replay").addEventListener("click", function () {
+      var stage = document.getElementById("stage");
+      var clone = stage.cloneNode(true);
+      stage.parentNode.replaceChild(clone, stage);
+      clone.querySelector("#replay").addEventListener("click", arguments.callee);
+    });
+  </script>
+</body>
+</html>

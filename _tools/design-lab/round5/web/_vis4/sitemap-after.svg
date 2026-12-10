@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 820" width="1280" height="820" font-family="'Pretendard Variable','Malgun Gothic',sans-serif">
+  <rect width="1280" height="820" rx="24" fill="#F8FAFC"/>
+  <text x="44" y="52" font-size="26" font-weight="800" fill="#101828">새 구조 사이트맵 (After · 깊이 3단 이하 · 끝이 없는 구조)</text>
+  <text x="44" y="78" font-size="14" font-weight="500" fill="#155DFC">개선: 첫 진입 2~3화면·1분 이내 · 첫 연습 1~2탭 · PC/모바일 동일 구조 · 스토리·놀이·독화 랭킹전·장기 콘텐츠 통합</text>
+
+  <!-- 0층 First Entry (Simplified Green/Blue) -->
+  <rect x="44" y="102" width="1192" height="114" rx="18" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"/>
+  <text x="68" y="130" font-size="15" font-weight="700" fill="#1447E6">0층 · 첫 진입 흐름 (최대 3화면 · 1분 이내 · 로그인 없음 · 연습 중 자동 수준 맞춤)</text>
+  <g font-size="13" font-weight="600" fill="#101828">
+    <rect x="68" y="146" width="230" height="54" rx="12" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="183" y="169" text-anchor="middle">1. O1 환영 + 어떻게 들으세요?</text>
+    <text x="183" y="187" text-anchor="middle" font-size="11" fill="#4A5565">큰 그림 타일 4개 (1질문)</text>
+
+    <path d="M302 173 L334 173" stroke="#155DFC" stroke-width="2"/>
+    <rect x="338" y="146" width="230" height="54" rx="12" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="453" y="169" text-anchor="middle">2. O2 어떤 순간이 편해질까요?</text>
+    <text x="453" y="187" text-anchor="middle" font-size="11" fill="#4A5565">큰 그림 타일 4개 · 바로 연습 가능</text>
+
+    <path d="M572 173 L604 173" stroke="#155DFC" stroke-width="2"/>
+    <rect x="608" y="146" width="250" height="54" rx="12" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="733" y="169" text-anchor="middle">3. O4 짧은 듣기 확인 (선택·30초)</text>
+    <text x="733" y="187" text-anchor="middle" font-size="11" fill="#4A5565">3문제 · 언제든 건너뛰기 가능</text>
+
+    <path d="M862 173 L894 173" stroke="#155DFC" stroke-width="2"/>
+    <rect x="898" y="146" width="152" height="54" rx="12" fill="#155DFC"/>
+    <text x="974" y="170" text-anchor="middle" fill="#FFFFFF">P1 첫 연습 시작</text>
+    <text x="974" y="188" text-anchor="middle" font-size="11" fill="#DBEAFE">적응형 자동 조절</text>
+
+    <rect x="1068" y="146" width="148" height="54" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-dasharray="4 3"/>
+    <text x="1142" y="169" text-anchor="middle" font-size="12" fill="#475569">정밀 검사(보존)</text>
+    <text x="1142" y="187" text-anchor="middle" font-size="11" fill="#64748B">설정/기록 &gt; 내 정도</text>
+  </g>
+
+  <!-- 1층 Tabs (4 Tabs + Settings) -->
+  <text x="44" y="252" font-size="15" font-weight="700" fill="#101828">1층 · 하단 4탭 + 설정 (승인 4탭 유지 · PC는 사이드바 + 넓은 2단 본문 동일 구조)</text>
+  <g font-size="14" font-weight="700">
+    <rect x="44" y="266" width="234" height="58" rx="14" fill="#155DFC"/>
+    <text x="161" y="293" text-anchor="middle" fill="#FFFFFF">T1 오늘 (/today)</text>
+    <text x="161" y="311" text-anchor="middle" font-size="11" fill="#DBEAFE">주인공 1장(복습 자동 혼합) · 1탭 진입</text>
+
+    <rect x="298" y="266" width="334" height="58" rx="14" fill="#0F172A"/>
+    <text x="465" y="293" text-anchor="middle" fill="#FFFFFF">T2 연습 (/practice)</text>
+    <text x="465" y="311" text-anchor="middle" font-size="11" fill="#CBD5E1">4훈련 + 실전 무한 + 스토리 + 놀이 + 둘러보기</text>
+
+    <rect x="652" y="266" width="174" height="58" rx="14" fill="#0F172A"/>
+    <text x="739" y="293" text-anchor="middle" fill="#FFFFFF">T3 카드 (/cards)</text>
+    <text x="739" y="311" text-anchor="middle" font-size="11" fill="#CBD5E1">현장 큰 글씨 · 2탭 완결</text>
+
+    <rect x="846" y="266" width="194" height="58" rx="14" fill="#0F172A"/>
+    <text x="943" y="293" text-anchor="middle" fill="#FFFFFF">T4 기록 (/records)</text>
+    <text x="943" y="311" text-anchor="middle" font-size="11" fill="#CBD5E1">열린 지표 1주인공 + 소리 지도</text>
+
+    <rect x="1060" y="266" width="176" height="58" rx="14" fill="#334155"/>
+    <text x="1148" y="293" text-anchor="middle" fill="#FFFFFF">H1 설정 (/settings)</text>
+    <text x="1148" y="311" text-anchor="middle" font-size="11" fill="#E2E8F0">정밀 진단·보기·속도·계정</text>
+  </g>
+
+  <!-- Connectors -->
+  <g stroke="#94A3B8" stroke-width="1.5" fill="none">
+    <path d="M161 324 L161 356"/>
+    <path d="M465 324 L465 356"/>
+    <path d="M739 324 L739 356"/>
+    <path d="M943 324 L943 356"/>
+    <path d="M1148 324 L1148 356"/>
+  </g>
+
+  <!-- T1 Today 1-tap lanes -->
+  <rect x="44" y="356" width="234" height="422" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="62" y="382" font-size="13" font-weight="700" fill="#155DFC">오늘에서 1탭 바로 진입</text>
+  <g font-size="12" fill="#1E293B">
+    <rect x="60" y="396" width="202" height="44" rx="10" fill="#EFF6FF" stroke="#BFDBFE"/>
+    <text x="72" y="416" font-weight="700" fill="#1447E6">오늘의 연습 (1탭 → P1)</text>
+    <text x="72" y="432" font-size="11" fill="#475569">FSRS 복습 자동 혼합 · 다 깬 사람 분기</text>
+
+    <rect x="60" y="450" width="202" height="44" rx="10" fill="#F0FDF4" stroke="#BBF7D0"/>
+    <text x="72" y="470" font-weight="700" fill="#166534">이번 주 테마 1장 (1탭)</text>
+    <text x="72" y="486" font-size="11" fill="#475569">계절·생활 표현 자동 큐레이션</text>
+
+    <rect x="60" y="504" width="202" height="44" rx="10" fill="#FFF7ED" stroke="#FED7AA"/>
+    <text x="72" y="524" font-weight="700" fill="#9A3412">스토리 이어 보기 (1탭 → ST)</text>
+    <text x="72" y="540" font-size="11" fill="#475569">시즌 1 · 다음 화 바로 시작</text>
+
+    <rect x="60" y="558" width="202" height="44" rx="10" fill="#ECFEFF" stroke="#A5F3FC"/>
+    <text x="72" y="578" font-weight="700" fill="#0E7490">놀이 · 독화 랭킹전 (1탭 → G/RK)</text>
+    <text x="72" y="594" font-size="11" fill="#475569">부담 없는 4종 놀이 + 공정 리그</text>
+
+    <rect x="60" y="612" width="202" height="62" rx="10" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="72" y="632" font-weight="700">열린 지표 + 적응 알림 1줄</text>
+    <text x="72" y="650" font-size="11" fill="#475569">소리 지도 선명도 · 실전 등급 · 월 목표</text>
+    <text x="72" y="665" font-size="11" fill="#155DFC">판정 변경 시 오늘 화면 1줄 안내</text>
+
+    <rect x="60" y="684" width="202" height="78" rx="10" fill="#F1F5F9"/>
+    <text x="72" y="704" font-weight="700">다 끝낸 사람 화면 (?grad=1)</text>
+    <text x="72" y="722" font-size="11" fill="#475569">• 축하 + 실전 단계 열림(무한)</text>
+    <text x="72" y="738" font-size="11" fill="#475569">• 유지 복습 · 새 테마 · 시리즈 새 화</text>
+    <text x="72" y="754" font-size="11" fill="#475569">• 끝나는 100% 막대 제거</text>
+  </g>
+
+  <!-- T2 Practice Hub (Depth <= 3!) -->
+  <rect x="298" y="356" width="334" height="422" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="316" y="382" font-size="13" font-weight="700" fill="#101828">2~3층 · 연습 + 스토리 + 놀이 + 랭킹전 (깊이 ≤ 3)</text>
+  <g font-size="12" fill="#1E293B">
+    <rect x="314" y="396" width="148" height="68" rx="10" fill="#EFF6FF"/>
+    <text x="326" y="416" font-weight="700" fill="#1447E6">기본 훈련 (4유형)</text>
+    <text x="326" y="434" font-size="11">P1 듣기 · P2 단원+실전</text>
+    <text x="326" y="450" font-size="11">P3 독화 · P4 비교 · P5 말하기</text>
+
+    <rect x="470" y="396" width="146" height="68" rx="10" fill="#F0FDFA"/>
+    <text x="482" y="416" font-weight="700" fill="#0F766E">상황 · 맞춤 대화</text>
+    <text x="482" y="434" font-size="11">P6 상황 대화 (바로 시작)</text>
+    <text x="482" y="450" font-size="11">P9 내 상황 (출처 복귀)</text>
+
+    <rect x="314" y="474" width="302" height="58" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="326" y="494" font-weight="700">E2 콘텐츠 둘러보기 (#/explore)</text>
+    <text x="326" y="514" font-size="11" fill="#475569">22 생활 영역 · 이어지는 이야기 시리즈 · 이번 주 테마 · 실전 조합</text>
+
+    <rect x="314" y="542" width="302" height="72" rx="10" fill="#FFF7ED" stroke="#FDBA74"/>
+    <text x="326" y="562" font-weight="700" fill="#9A3412">스토리 모드 (#/story · 4화면)</text>
+    <text x="326" y="581" font-size="11">ST1 시즌 목록 → ST2 화 시작(2D) → ST3 진행(3D·분기·되묻기)</text>
+    <text x="326" y="599" font-size="11">→ ST4 화 끝(어려운 말 자동 복습 + 다음 화 열기)</text>
+
+    <rect x="314" y="624" width="302" height="68" rx="10" fill="#F2FBE9" stroke="#BBF7D0"/>
+    <text x="326" y="644" font-weight="700" fill="#166534">놀이 (#/play · 4종 · 내 최고 기록만)</text>
+    <text x="326" y="663" font-size="11">G1 60초 입모양 퀴즈 · G2 목소리 공 띄우기</text>
+    <text x="326" y="681" font-size="11">G3 카페 알바(가게 성장) · G4 도카 꾸미기(옷장)</text>
+
+    <rect x="314" y="702" width="302" height="62" rx="10" fill="#EFF6FF" stroke="#93C5FD"/>
+    <text x="326" y="722" font-weight="700" fill="#1447E6">독화 랭킹전 (#/rank · 3화면 · 소리 꺼짐 공정)</text>
+    <text x="326" y="741" font-size="11">RK1 입구(참여 켜기) → RK2 60초 경기 → RK3 결과(내 위아래만)</text>
+  </g>
+
+  <!-- T3 Cards -->
+  <rect x="652" y="356" width="174" height="214" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="668" y="382" font-size="13" font-weight="700" fill="#101828">2층 · 카드 (4)</text>
+  <g font-size="12" fill="#1E293B">
+    <rect x="666" y="396" width="146" height="32" rx="8" fill="#F1F5F9"/><text x="676" y="417">C1 큰 글씨 보여 주기</text>
+    <rect x="666" y="436" width="146" height="32" rx="8" fill="#F1F5F9"/><text x="676" y="457">C2 카드 편집</text>
+    <rect x="666" y="476" width="146" height="32" rx="8" fill="#F1F5F9"/><text x="676" y="497">C3 마주 보고 글로</text>
+    <rect x="666" y="516" width="146" height="32" rx="8" fill="#F1F5F9"/><text x="676" y="537">C4 함께 카드</text>
+  </g>
+
+  <!-- T4 Records -->
+  <rect x="846" y="356" width="194" height="258" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="862" y="382" font-size="13" font-weight="700" fill="#101828">2층 · 기록 (5)</text>
+  <g font-size="12" fill="#1E293B">
+    <rect x="860" y="396" width="166" height="32" rx="8" fill="#EFF6FF"/><text x="870" y="417">R1 20자모 소리 지도</text>
+    <rect x="860" y="436" width="166" height="32" rx="8" fill="#F1F5F9"/><text x="870" y="457">R2 주간·전이 추이</text>
+    <rect x="860" y="476" width="166" height="32" rx="8" fill="#F1F5F9"/><text x="870" y="497">R3 어려웠던 말 모음</text>
+    <rect x="860" y="516" width="166" height="32" rx="8" fill="#F1F5F9"/><text x="870" y="537">R4 병원 보고서 (단일화)</text>
+    <rect x="860" y="556" width="166" height="32" rx="8" fill="#F0FDF4"/><text x="870" y="577">내 정도 자세히 → S1/O3</text>
+  </g>
+
+  <!-- H1 Settings -->
+  <rect x="1060" y="356" width="176" height="296" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="1076" y="382" font-size="13" font-weight="700" fill="#101828">2층 · 설정 (6+예외)</text>
+  <g font-size="12" fill="#1E293B">
+    <rect x="1074" y="396" width="148" height="32" rx="8" fill="#F0FDF4"/><text x="1084" y="417">S1 내 정도(O3·O4)</text>
+    <rect x="1074" y="436" width="148" height="32" rx="8" fill="#F1F5F9"/><text x="1084" y="457">S2 보기·접근성</text>
+    <rect x="1074" y="476" width="148" height="32" rx="8" fill="#F1F5F9"/><text x="1084" y="497">S4 선생님 숙제</text>
+    <rect x="1074" y="516" width="148" height="32" rx="8" fill="#F1F5F9"/><text x="1084" y="537">S5 요금제 · S6 계정</text>
+    <rect x="1074" y="556" width="148" height="32" rx="8" fill="#F1F5F9"/><text x="1084" y="577">S7 도움말·약관</text>
+    <rect x="1074" y="604" width="148" height="32" rx="8" fill="#E2E8F0"/><text x="1084" y="625">E1 연결 안내</text>
+  </g>
+
+  <!-- Summary Card -->
+  <g transform="translate(652, 672)" font-size="12" fill="#1E293B">
+    <rect x="0" y="0" width="584" height="106" rx="14" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5"/>
+    <text x="18" y="26" font-weight="800" fill="#1447E6">After 구조 핵심 지표</text>
+    <text x="18" y="50">• 첫 실행 → 첫 연습: 2~3화면 · 2질문 (+ 선택 30초 확인) · 3~5탭 · 1분 이내</text>
+    <text x="18" y="72">• 메인 → 첫 연습: 1탭 (오늘의 연습 / 이번 주 테마 / 스토리 / 놀이 모두 1탭)</text>
+    <text x="18" y="94">• 최대 깊이: 3단 이하 · 기능 누락 0 · 금지 기능 0 · PC/모바일 정보 구조 100% 일치</text>
+  </g>
+</svg>

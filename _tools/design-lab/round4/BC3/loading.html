@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=390, initial-scale=1.0" />
+<title>BC3 표현적 대비 — 앱 로딩 (390px)</title>
+<link rel="stylesheet" href="tokens.css" />
+<style>
+  .splash-screen {
+    width: 390px;
+    min-height: 844px;
+    padding: 32px 24px 24px;
+    background: var(--bg-canvas);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .splash-top-spacer {
+    height: 24px;
+  }
+
+  /* 중앙 로고 + 연속 파형 모션 그래픽 잠금 (마스코트·빈 자리 없음) */
+  .splash-center {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .brand-stage {
+    width: 100%;
+    background: var(--bg-surface);
+    border-radius: var(--r-card);
+    padding: 40px 24px 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .splash-wordmark {
+    font-size: var(--text-hero);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    color: var(--ink-primary);
+  }
+
+  .splash-wave-wrap {
+    width: 100%;
+    padding: 4px 0;
+  }
+
+  .splash-wave {
+    width: 100%;
+    height: 76px;
+    display: block;
+  }
+
+  .splash-tagline {
+    font-size: var(--text-md);
+    font-weight: 600;
+    color: var(--ink-secondary);
+    letter-spacing: -0.015em;
+    text-align: center;
+  }
+
+  /* 하단 진행 표시 + 고지 */
+  .splash-foot {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .loading-status-box {
+    background: var(--bg-surface);
+    border-radius: var(--r-card);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .loading-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .loading-label {
+    font-size: var(--text-base);
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .loading-pct {
+    font-size: var(--text-sub);
+    font-weight: 700;
+    color: var(--brand-deep);
+  }
+
+  .loading-status-box .progress-track {
+    width: 100%;
+    flex: none;
+    height: 10px;
+  }
+
+  /* 로딩 중 진행 바 채움 */
+  @keyframes load-bar-fill {
+    0%   { width: 12%; }
+    60%  { width: 78%; }
+    100% { width: 78%; }
+  }
+
+  .splash-bar-fill {
+    width: 78%;
+    animation: load-bar-fill 860ms var(--ease-effects) both;
+  }
+
+  .splash-foot-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 2px;
+  }
+
+  .splash-foot-row .notice {
+    text-align: left;
+  }
+
+  .splash-foot-row .replay-motion-btn {
+    position: static;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scan-cursor {
+      animation: none !important;
+      transform: translateX(188px);
+    }
+    .splash-bar-fill {
+      animation: none !important;
+      width: 78%;
+    }
+  }
+</style>
+</head>
+<body class="mobile">
+  <main class="splash-screen">
+    <div class="splash-top-spacer" aria-hidden="true"></div>
+
+    <section class="splash-center" aria-label="립랩 불러오는 중">
+      <div class="brand-stage stagger-item" style="--i: 0;">
+        <h1 class="splash-wordmark">립랩</h1>
+
+        <div class="splash-wave-wrap" aria-label="소리가 그려지는 연속 파형">
+          <svg class="splash-wave" viewBox="0 0 294 76" fill="none">
+            <defs>
+              <clipPath id="splash-reveal">
+                <rect data-wave-reveal data-full-width="294" x="0" y="0" width="294" height="76" />
+              </clipPath>
+              <clipPath id="splash-active-half">
+                <rect id="splashActiveRect" x="0" y="0" width="204" height="76" />
+              </clipPath>
+              <clipPath id="splash-rest-half">
+                <rect id="splashRestRect" x="204" y="0" width="90" height="76" />
+              </clipPath>
+              <path id="splash-env" d="M 8 38 C 28 24, 52 16, 84 18 C 112 20, 130 6, 162 8 C 194 10, 218 18, 246 24 C 264 28, 276 33, 286 38 C 276 43, 264 48, 246 52 C 218 58, 194 66, 162 68 C 130 70, 112 56, 84 58 C 52 60, 28 52, 8 38 Z" />
+            </defs>
+
+            <line x1="0" y1="38" x2="294" y2="38" stroke="#E7E5E4" stroke-width="1" />
+
+            <g clip-path="url(#splash-reveal)">
+              <use href="#splash-env" clip-path="url(#splash-active-half)" fill="rgba(202, 53, 0, 0.13)" />
+              <use href="#splash-env" clip-path="url(#splash-rest-half)" fill="#ECEAE7" />
+            </g>
+
+            <!-- 연속 진동 파형: 단일 경로 stroke-dashoffset 드로잉 -->
+            <path data-wave-stroke clip-path="url(#splash-active-half)" d="M 8 38 Q 16 24, 24 38 T 40 38 Q 48 18, 56 38 T 72 38 Q 80 14, 88 38 T 104 38 Q 114 20, 124 38 Q 136 6, 148 38 T 172 38 Q 184 10, 196 38 T 220 38 Q 232 18, 244 38 T 266 38 Q 276 30, 286 38" stroke="#CA3500" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path data-wave-stroke clip-path="url(#splash-rest-half)" d="M 8 38 Q 16 24, 24 38 T 40 38 Q 48 18, 56 38 T 72 38 Q 80 14, 88 38 T 104 38 Q 114 20, 124 38 Q 136 6, 148 38 T 172 38 Q 184 10, 196 38 T 220 38 Q 232 18, 244 38 T 266 38 Q 276 30, 286 38" stroke="#292524" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+
+            <!-- 로딩 중에만 파형 채움 경계와 함께 이동하는 커서 -->
+            <line id="splashCursorLine" x1="204" y1="6" x2="204" y2="70" stroke="#CA3500" stroke-width="2.6" stroke-linecap="round" />
+            <circle id="splashCursorOuter" cx="204" cy="8" r="4.5" fill="#CA3500" />
+            <circle id="splashCursorInner" cx="204" cy="8" r="1.8" fill="#FFFFFF" />
+          </svg>
+        </div>
+
+        <p class="splash-tagline">소리가 보이는 연습실</p>
+      </div>
+    </section>
+
+    <footer class="splash-foot stagger-item" style="--i: 2;">
+      <div class="loading-status-box" role="status" aria-live="polite">
+        <div class="loading-head">
+          <span class="loading-label">오늘 연습을 준비하고 있어요</span>
+          <span class="loading-pct num"><span data-count-to="78" data-count-suffix="%">78%</span></span>
+        </div>
+        <div class="progress-track" aria-label="불러오기 진행률 78%">
+          <div class="progress-fill splash-bar-fill"></div>
+        </div>
+      </div>
+
+      <div class="splash-foot-row">
+        <p class="notice">진단·치료하지 않아요.</p>
+        <button id="replayMotionBtn" class="replay-motion-btn" type="button" data-preview-only="true" title="시안 확인용 단추">
+          <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"/></svg>
+          움직임 다시 보기
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <script src="motion.js"></script>
+  <script>
+    (function () {
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const activeRect = document.getElementById('splashActiveRect');
+      const restRect = document.getElementById('splashRestRect');
+      const cLine = document.getElementById('splashCursorLine');
+      const cOuter = document.getElementById('splashCursorOuter');
+      const cInner = document.getElementById('splashCursorInner');
+
+      function setScanX(x) {
+        activeRect.setAttribute('width', x.toFixed(1));
+        restRect.setAttribute('x', x.toFixed(1));
+        restRect.setAttribute('width', Math.max(0, 294 - x).toFixed(1));
+        cLine.setAttribute('x1', x.toFixed(1));
+        cLine.setAttribute('x2', x.toFixed(1));
+        cOuter.setAttribute('cx', x.toFixed(1));
+        cInner.setAttribute('cx', x.toFixed(1));
+      }
+
+      let rafId = null;
+      let startTime = performance.now();
+
+      function startLoop() {
+        if (rafId) cancelAnimationFrame(rafId);
+        if (reduced) {
+          setScanX(204);
+          return;
+        }
+        startTime = performance.now();
+        function loop(now) {
+          const elapsed = now - startTime;
+          if (elapsed < 720) {
+            const t = elapsed / 720;
+            const eased = 1 - Math.pow(1 - t, 3);
+            setScanX(12 + 192 * eased);
+          } else {
+            // 로딩 중에만 960ms 편도(960ms 단위 전환 기준 준수) 파형 주사 반복
+            const cycle = ((elapsed - 720) % 1920) / 1920;
+            const wave = 0.5 - 0.5 * Math.cos(cycle * Math.PI * 2);
+            setScanX(116 + 150 * wave);
+          }
+          rafId = requestAnimationFrame(loop);
+        }
+        rafId = requestAnimationFrame(loop);
+      }
+
+      startLoop();
+
+      window.__bc3LoadingReplay = function () {
+        const bar = document.querySelector('.splash-bar-fill');
+        const dot = document.querySelector('.splash-dot');
+        if (bar) {
+          bar.style.animation = 'none';
+          void bar.offsetWidth;
+          bar.style.animation = '';
+        }
+        if (dot) {
+          dot.style.animation = 'none';
+          void dot.offsetWidth;
+          dot.style.animation = '';
+        }
+        startLoop();
+      };
+    })();
+  </script>
+</body>
+</html>

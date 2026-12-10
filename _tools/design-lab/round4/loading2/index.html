@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>립랩 로딩 화면 2차 · 기포와 물결 (L1 · L2 · L3)</title>
+<style>
+  @font-face {
+    font-family: "Pretendard Variable";
+    src: url("./fonts/PretendardVariable.woff2") format("woff2-variations");
+    font-weight: 400 800;
+    font-display: swap;
+  }
+  :root { --page: #F3F4F6; --ink: #1A1A2E; --mascot: #7446CE; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    word-break: keep-all;
+    padding: 28px 16px 56px;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+  h1 { font-size: 24px; line-height: 32px; font-weight: 760; letter-spacing: -0.03em; }
+  .card { background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .card a.title {
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 14px;
+    background: var(--mascot);
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+  }
+  .card a.title:focus-visible, .strip:focus-visible { outline: 3px solid var(--mascot); outline-offset: 3px; }
+  .strip { overflow-x: auto; border-radius: 12px; }
+  .strip img { display: block; height: 360px; width: auto; max-width: none; }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>로딩 화면 2차 · 기포와 물결</h1>
+
+    <section class="card" aria-label="L1">
+      <a class="title" href="./L1/index.html">L1 「물이 차오른다」</a>
+      <div class="strip" tabindex="0"><img src="./L1/strip.png" alt="L1 장면 0초부터 2.5초까지 0.5초 간격" /></div>
+    </section>
+
+    <section class="card" aria-label="L2">
+      <a class="title" href="./L2/index.html">L2 「파도가 지나간다」</a>
+      <div class="strip" tabindex="0"><img src="./L2/strip.png" alt="L2 장면 0초부터 2.5초까지 0.5초 간격" /></div>
+    </section>
+
+    <section class="card" aria-label="L3">
+      <a class="title" href="./L3/index.html">L3 「뽀글뽀글 도카」</a>
+      <div class="strip" tabindex="0"><img src="./L3/strip.png" alt="L3 장면 0초부터 2.5초까지 0.5초 간격" /></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>립랩(liplab) 브랜드 사용 규칙 · 최종 3안</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./app-icon-180.png" />
+  <meta property="og:title" content="립랩(liplab) 브랜드 가이드" />
+  <meta property="og:image" content="./og-image.png" />
+  <style>
+    @font-face {
+      font-family: "Pretendard Variable";
+      src: url("./assets/PretendardVariable.woff2") format("woff2-variations");
+      font-weight: 400 800;
+      font-display: swap;
+    }
+    :root {
+      --bg: #F4F6F9;
+      --surface: #FFFFFF;
+      --surface-2: #F8FAFC;
+      --ink: #101828;
+      --ink-2: #4A5565;
+      --ink-3: #6A7282;
+      --brand: #155DFC;
+      --err: #C10007;
+      --err-bg: #FEF2F2;
+      --line: rgba(16, 24, 40, 0.09);
+      --line-strong: rgba(16, 24, 40, 0.15);
+      --font: "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      padding: clamp(20px, 3vw, 40px) clamp(16px, 3vw, 40px) 64px;
+    }
+    .wrap { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: clamp(24px, 3.5vw, 38px);
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .kicker {
+      display: inline-block;
+      font-size: 12px; font-weight: 700; color: var(--brand);
+      background: #EFF6FF; border: 1px solid #DBEAFE;
+      padding: 4px 10px; border-radius: 999px; margin-bottom: 12px;
+    }
+    .hero h1 { font-size: clamp(24px, 3vw, 32px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
+    .hero p { font-size: 14.5px; color: var(--ink-2); line-height: 1.6; margin-top: 10px; max-width: 52ch; }
+    .hero-logos {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .logo-tile {
+      border-radius: 16px;
+      padding: 26px 20px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      border: 1px solid var(--line);
+      background: #FFFFFF;
+    }
+    .logo-tile--blue { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
+    .logo-tile--ink { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+    .logo-tile svg { height: 42px; width: auto; display: block; }
+    .logo-tile span { font-size: 11px; font-weight: 600; opacity: 0.72; }
+
+    .sec {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: clamp(20px, 2.6vw, 28px);
+    }
+    .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+    .sec-head h2 { font-size: 18px; font-weight: 800; letter-spacing: -0.025em; }
+    .sec-head p { font-size: 13px; color: var(--ink-2); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+
+    /* Clearspace diagram */
+    .clearspace-box {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 36px 24px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .cs-frame {
+      position: relative;
+      border: 1.5px dashed rgba(21, 93, 252, 0.45);
+      padding: 26px 34px;
+      background: rgba(21, 93, 252, 0.04);
+      border-radius: 8px;
+    }
+    .cs-inner {
+      background: #FFFFFF;
+      border: 1px solid rgba(21, 93, 252, 0.28);
+      padding: 6px 8px;
+    }
+    .cs-inner svg { height: 44px; width: auto; display: block; }
+    .cs-tag {
+      position: absolute; font-size: 11px; font-weight: 700; color: var(--brand);
+      font-family: ui-monospace, Consolas, monospace;
+      background: #FFFFFF; padding: 1px 5px; border-radius: 4px;
+    }
+    .cs-tag--t { top: 4px; left: 50%; transform: translateX(-50%); }
+    .cs-tag--b { bottom: 4px; left: 50%; transform: translateX(-50%); }
+    .cs-tag--l { left: 6px; top: 50%; transform: translateY(-50%); }
+    .cs-tag--r { right: 6px; top: 50%; transform: translateY(-50%); }
+
+    /* Min size & 16px PNG check */
+    .minsize-box {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+    }
+    .min-row { display: flex; align-items: flex-end; gap: 22px; flex-wrap: wrap; }
+    .min-item { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .min-item span { font-size: 11px; color: var(--ink-2); font-weight: 600; }
+    .min-stage {
+      background: #FFFFFF; border: 1px solid var(--line); border-radius: 10px;
+      padding: 10px 14px; display: flex; align-items: center; justify-content: center; min-height: 52px;
+    }
+    .min-stage--gray { background: #E5E9F0; }
+    .min-notes { font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
+
+    /* Colors */
+    .swatch {
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+    .swatch-top { height: 84px; padding: 14px; display: flex; align-items: flex-end; font-weight: 700; font-size: 13px; }
+    .swatch-body { padding: 14px; font-size: 12.5px; color: var(--ink-2); display: flex; flex-direction: column; gap: 4px; }
+    .swatch-body strong { color: var(--ink); font-size: 14px; }
+    .mono { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--ink-3); }
+
+    /* Don'ts */
+    .dont-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .dont-stage {
+      height: 82px;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .dont-stage::after {
+      content: "";
+      position: absolute; inset: 0;
+      background: linear-gradient(to top right, transparent 48.5%, rgba(193, 0, 7, 0.55) 49.5%, rgba(193, 0, 7, 0.55) 50.5%, transparent 51.5%);
+      pointer-events: none;
+    }
+    .dont-stage svg { height: 34px; width: auto; display: block; }
+    .dont-badge {
+      display: inline-block; align-self: flex-start;
+      font-size: 11px; font-weight: 700; color: var(--err); background: var(--err-bg);
+      padding: 2px 8px; border-radius: 999px;
+    }
+    .dont-card p { font-size: 12.5px; color: var(--ink-2); line-height: 1.45; }
+
+    /* Asset catalog */
+    .asset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
+    .asset-item {
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px;
+      padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+      text-decoration: none; color: var(--ink);
+    }
+    .asset-prev {
+      width: 100%; height: 64px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; padding: 8px;
+    }
+    .asset-prev--dark { background: var(--brand); border-color: var(--brand); }
+    .asset-prev img { max-width: 100%; max-height: 44px; display: block; }
+    .asset-name { font-size: 12px; font-weight: 700; font-family: ui-monospace, Consolas, monospace; }
+    .asset-desc { font-size: 11px; color: var(--ink-3); }
+
+    .og-preview {
+      width: 100%; max-width: 680px; border-radius: 14px; border: 1px solid var(--line-strong); display: block;
+    }
+
+    @media (max-width: 860px) {
+      .hero, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .hero-logos { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <span class="kicker">로고 확정 · 3안 최종본</span>
+        <h1>립랩(liplab) 브랜드 사용 규칙</h1>
+        <p>먹색 입술 원호(102° 입꼬리 끝처리) 사이로 브랜드 파랑 파형 한 줄이 지나가는 기하 심볼과, 같은 32단위 격자·반지름 문법으로 작도한 한글 '립랩' · 소문자 'liplab' 최종 가이드입니다.</p>
+      </div>
+      <div class="hero-logos">
+        <div class="logo-tile"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 98.6 40" fill="none"> <g transform="translate(5, 4)"> <path d="M 6.99 8.7 A 11.6 11.6 0 0 1 25.01 8.7" stroke="#101828" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.01 23.3 A 11.6 11.6 0 0 1 6.99 23.3" stroke="#101828" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 2.5 16 A 11.46 11.46 0 0 1 16 16" stroke="#155DFC" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 16 16 A 11.46 11.46 0 0 0 29.5 16" stroke="#155DFC" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> </g> <g transform="translate(45.5, 4)"> <path d="M 0 2 L 11.5 2" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 11.5 2 A 1.5 1.5 0 0 1 13 3.5" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 13 3.5 L 13 6.5" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 13 6.5 A 1.5 1.5 0 0 1 11.5 8" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 1.5 8 L 11.5 8" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 1.5 8 A 1.5 1.5 0 0 0 0 9.5" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 0 9.5 L 0 12.5" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 0 12.5 A 1.5 1.5 0 0 0 1.5 14" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 1.5 14 L 13 14" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 19 2 L 19 15" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 3 18.5 L 3 26.49" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 19 18.5 L 19 26.49" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 3 23.5 L 19 23.5" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 3 26.49 A 4 4 0 0 0 7 30.49" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 7 30.49 L 15 30.49" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 19 26.49 A 4 4 0 0 1 15 30.49" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.6 2 L 35.6 2" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 35.6 2 A 1.5 1.5 0 0 1 37.1 3.5" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 37.1 3.5 L 37.1 6.5" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 37.1 6.5 A 1.5 1.5 0 0 1 35.6 8" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 27.1 8 L 35.6 8" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 27.1 8 A 1.5 1.5 0 0 0 25.6 9.5" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.6 9.5 L 25.6 12.5" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.6 12.5 A 1.5 1.5 0 0 0 27.1 14" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 27.1 14 L 37.1 14" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 42.1 2 L 42.1 15" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 48.1 2 L 48.1 15" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 42.1 8 L 48.1 8" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 28.6 18.5 L 28.6 26.49" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 48.1 18.5 L 48.1 26.49" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 28.6 23.5 L 48.1 23.5" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 28.6 26.49 A 4 4 0 0 0 32.6 30.49" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 32.6 30.49 L 44.1 30.49" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 48.1 26.49 A 4 4 0 0 1 44.1 30.49" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> </g> </svg><span>기본 한글 락업</span></div>
+        <div class="logo-tile"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 125.8 44" fill="none"> <g transform="translate(5, 5)"> <path d="M 6.99 8.7 A 11.6 11.6 0 0 1 25.01 8.7" stroke="#101828" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.01 23.3 A 11.6 11.6 0 0 1 6.99 23.3" stroke="#101828" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 2.5 16 A 11.46 11.46 0 0 1 16 16" stroke="#155DFC" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 16 16 A 11.46 11.46 0 0 0 29.5 16" stroke="#155DFC" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> </g> <g transform="translate(46, 3.5)"> <path d="M 0 4 L 0 26" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 6.4 12 L 6.4 26" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <circle cx="6.4" cy="4.6" r="1.9" fill="#155DFC"/> <path d="M 12.8 12 L 12.8 33" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <circle cx="20.2" cy="19" r="7.4" stroke="#101828" stroke-width="3.28" fill="none"/> <path d="M 33.2 4 L 33.2 26" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <circle cx="46.2" cy="19" r="7.4" stroke="#101828" stroke-width="3.28" fill="none"/> <path d="M 53.6 12 L 53.6 26" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 60 4 L 60 26" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <circle cx="67.4" cy="19" r="7.4" stroke="#101828" stroke-width="3.28" fill="none"/> </g> </svg><span>기본 영문 락업</span></div>
+        <div class="logo-tile logo-tile--blue"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 98.6 40" fill="none"> <g transform="translate(5, 4)"> <path d="M 6.99 8.7 A 11.6 11.6 0 0 1 25.01 8.7" stroke="#FFFFFF" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.01 23.3 A 11.6 11.6 0 0 1 6.99 23.3" stroke="#FFFFFF" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 2.5 16 A 11.46 11.46 0 0 1 16 16" stroke="#FFFFFF" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 16 16 A 11.46 11.46 0 0 0 29.5 16" stroke="#FFFFFF" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> </g> <g transform="translate(45.5, 4)"> <path d="M 0 2 L 11.5 2" stroke="#FFFFFF" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 11.5 2 A 1.5 1.5 0 0 1 13 3.5" stroke="#FFFFFF" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 13 3.5 L 13 6.5" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 13 6.5 A 1.5 1.5 0 0 1 11.5 8" stroke="#FFFFFF" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 1.5 8 L 11.5 8" stroke="#FFFFFF" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 1.5 8 A 1.5 1.5 0 0 0 0 9.5" stroke="#FFFFFF" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 0 9.5 L 0 12.5" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 0 12.5 A 1.5 1.5 0 0 0 1.5 14" stroke="#FFFFFF" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 1.5 14 L 13 14" stroke="#FFFFFF" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 19 2 L 19 15" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 3 18.5 L 3 26.49" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 19 18.5 L 19 26.49" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 3 23.5 L 19 23.5" stroke="#FFFFFF" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 3 26.49 A 4 4 0 0 0 7 30.49" stroke="#FFFFFF" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 7 30.49 L 15 30.49" stroke="#FFFFFF" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 19 26.49 A 4 4 0 0 1 15 30.49" stroke="#FFFFFF" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.6 2 L 35.6 2" stroke="#FFFFFF" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 35.6 2 A 1.5 1.5 0 0 1 37.1 3.5" stroke="#FFFFFF" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 37.1 3.5 L 37.1 6.5" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 37.1 6.5 A 1.5 1.5 0 0 1 35.6 8" stroke="#FFFFFF" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 27.1 8 L 35.6 8" stroke="#FFFFFF" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 27.1 8 A 1.5 1.5 0 0 0 25.6 9.5" stroke="#FFFFFF" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.6 9.5 L 25.6 12.5" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.6 12.5 A 1.5 1.5 0 0 0 27.1 14" stroke="#FFFFFF" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 27.1 14 L 37.1 14" stroke="#FFFFFF" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 42.1 2 L 42.1 15" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 48.1 2 L 48.1 15" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 42.1 8 L 48.1 8" stroke="#FFFFFF" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 28.6 18.5 L 28.6 26.49" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 48.1 18.5 L 48.1 26.49" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 28.6 23.5 L 48.1 23.5" stroke="#FFFFFF" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 28.6 26.49 A 4 4 0 0 0 32.6 30.49" stroke="#FFFFFF" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 32.6 30.49 L 44.1 30.49" stroke="#FFFFFF" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 48.1 26.49 A 4 4 0 0 1 44.1 30.49" stroke="#FFFFFF" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> </g> </svg><span>파랑 바탕 반전</span></div>
+        <div class="logo-tile"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 98.6 40" fill="none"> <g transform="translate(5, 4)"> <path d="M 6.99 8.7 A 11.6 11.6 0 0 1 25.01 8.7" stroke="#101828" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.01 23.3 A 11.6 11.6 0 0 1 6.99 23.3" stroke="#101828" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 2.5 16 A 11.46 11.46 0 0 1 16 16" stroke="#101828" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 16 16 A 11.46 11.46 0 0 0 29.5 16" stroke="#101828" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> </g> <g transform="translate(45.5, 4)"> <path d="M 0 2 L 11.5 2" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 11.5 2 A 1.5 1.5 0 0 1 13 3.5" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 13 3.5 L 13 6.5" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 13 6.5 A 1.5 1.5 0 0 1 11.5 8" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 1.5 8 L 11.5 8" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 1.5 8 A 1.5 1.5 0 0 0 0 9.5" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 0 9.5 L 0 12.5" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 0 12.5 A 1.5 1.5 0 0 0 1.5 14" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 1.5 14 L 13 14" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 19 2 L 19 15" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 3 18.5 L 3 26.49" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 19 18.5 L 19 26.49" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 3 23.5 L 19 23.5" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 3 26.49 A 4 4 0 0 0 7 30.49" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 7 30.49 L 15 30.49" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 19 26.49 A 4 4 0 0 1 15 30.49" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.6 2 L 35.6 2" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 35.6 2 A 1.5 1.5 0 0 1 37.1 3.5" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 37.1 3.5 L 37.1 6.5" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 37.1 6.5 A 1.5 1.5 0 0 1 35.6 8" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 27.1 8 L 35.6 8" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 27.1 8 A 1.5 1.5 0 0 0 25.6 9.5" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.6 9.5 L 25.6 12.5" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.6 12.5 A 1.5 1.5 0 0 0 27.1 14" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 27.1 14 L 37.1 14" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 42.1 2 L 42.1 15" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 48.1 2 L 48.1 15" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 42.1 8 L 48.1 8" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 28.6 18.5 L 28.6 26.49" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 48.1 18.5 L 48.1 26.49" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 28.6 23.5 L 48.1 23.5" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 28.6 26.49 A 4 4 0 0 0 32.6 30.49" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 32.6 30.49 L 44.1 30.49" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 48.1 26.49 A 4 4 0 0 1 44.1 30.49" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> </g> </svg><span>먹색 1도</span></div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head">
+        <h2>1. 보호 여백(Clearspace) · 최소 크기</h2>
+        <p>심볼 높이의 1/2(0.5x)을 사방 최소 여백으로 지키고, 작은 크기에서는 전용 파비콘을 씁니다.</p>
+      </div>
+      <div class="grid-2">
+        <div class="clearspace-box">
+          <div class="cs-frame">
+            <span class="cs-tag cs-tag--t">0.5x</span>
+            <span class="cs-tag cs-tag--b">0.5x</span>
+            <span class="cs-tag cs-tag--l">0.5x</span>
+            <span class="cs-tag cs-tag--r">0.5x</span>
+            <div class="cs-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 98.6 40" fill="none"> <g transform="translate(5, 4)"> <path d="M 6.99 8.7 A 11.6 11.6 0 0 1 25.01 8.7" stroke="#101828" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.01 23.3 A 11.6 11.6 0 0 1 6.99 23.3" stroke="#101828" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 2.5 16 A 11.46 11.46 0 0 1 16 16" stroke="#155DFC" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 16 16 A 11.46 11.46 0 0 0 29.5 16" stroke="#155DFC" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> </g> <g transform="translate(45.5, 4)"> <path d="M 0 2 L 11.5 2" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 11.5 2 A 1.5 1.5 0 0 1 13 3.5" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 13 3.5 L 13 6.5" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 13 6.5 A 1.5 1.5 0 0 1 11.5 8" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 1.5 8 L 11.5 8" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 1.5 8 A 1.5 1.5 0 0 0 0 9.5" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 0 9.5 L 0 12.5" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 0 12.5 A 1.5 1.5 0 0 0 1.5 14" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 1.5 14 L 13 14" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 19 2 L 19 15" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 3 18.5 L 3 26.49" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 19 18.5 L 19 26.49" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 3 23.5 L 19 23.5" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 3 26.49 A 4 4 0 0 0 7 30.49" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 7 30.49 L 15 30.49" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 19 26.49 A 4 4 0 0 1 15 30.49" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.6 2 L 35.6 2" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 35.6 2 A 1.5 1.5 0 0 1 37.1 3.5" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 37.1 3.5 L 37.1 6.5" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 37.1 6.5 A 1.5 1.5 0 0 1 35.6 8" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 27.1 8 L 35.6 8" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 27.1 8 A 1.5 1.5 0 0 0 25.6 9.5" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.6 9.5 L 25.6 12.5" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.6 12.5 A 1.5 1.5 0 0 0 27.1 14" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 27.1 14 L 37.1 14" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 42.1 2 L 42.1 15" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 48.1 2 L 48.1 15" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 42.1 8 L 48.1 8" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 28.6 18.5 L 28.6 26.49" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 48.1 18.5 L 48.1 26.49" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 28.6 23.5 L 48.1 23.5" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 28.6 26.49 A 4 4 0 0 0 32.6 30.49" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 32.6 30.49 L 44.1 30.49" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 48.1 26.49 A 4 4 0 0 1 44.1 30.49" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> </g> </svg></div>
+          </div>
+        </div>
+        <div class="minsize-box">
+          <div class="min-row">
+            <div class="min-item">
+              <div class="min-stage"><img src="./favicon-16.png" width="16" height="16" alt="16px 파비콘" /></div>
+              <span>16px PNG 실물</span>
+            </div>
+            <div class="min-item">
+              <div class="min-stage min-stage--gray"><img src="./favicon-16.png" width="16" height="16" alt="16px 탭" /></div>
+              <span>16px 탭 바탕</span>
+            </div>
+            <div class="min-item">
+              <div class="min-stage"><img src="./favicon-32.png" width="32" height="32" alt="32px 파비콘" /></div>
+              <span>32px PNG 실물</span>
+            </div>
+            <div class="min-item">
+              <div class="min-stage"><img src="./lockup-ko.svg" style="height:22px;width:auto" alt="최소 락업 22px" /></div>
+              <span>락업 최소 22px</span>
+            </div>
+          </div>
+          <p class="min-notes">
+            <strong>최소 크기 기준</strong> · 한글/영문 락업 높이 최소 <code>22px</code>(인쇄 <code>8mm</code>), 단독 심볼 최소 <code>16px</code>. <code>16px·32px</code> 브라우저 파비콘은 굵기를 보정한 전용 <code>favicon.svg</code> / <code>favicon-16.png</code> / <code>favicon-32.png</code>를 사용합니다.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head">
+        <h2>2. 브랜드 색</h2>
+        <p>먹색 바탕에 브랜드 파랑 한 가지 강조점 원칙을 유지합니다. 알록달록 다색·그라데이션은 쓰지 않습니다.</p>
+      </div>
+      <div class="grid-3">
+        <div class="swatch">
+          <div class="swatch-top" style="background:#101828;color:#FFFFFF;">LipLab Ink</div>
+          <div class="swatch-body">
+            <strong>먹색 (기본 획 · 글자)</strong>
+            <span class="mono">#101828 · RGB(16, 24, 40)</span>
+            <span>입술 호 · '립랩' · 'liplab' 본체 · 흰 바탕 대비 17.75:1</span>
+          </div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-top" style="background:#155DFC;color:#FFFFFF;">LipLab Blue</div>
+          <div class="swatch-body">
+            <strong>브랜드 파랑 (단일 강조점)</strong>
+            <span class="mono">#155DFC · RGB(21, 93, 252)</span>
+            <span>심볼 가운데 파형 한 줄 · 영문 'i' 점 · 주 단추</span>
+          </div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-top" style="background:#FFFFFF;color:#101828;border-bottom:1px solid rgba(16,24,40,.08);">Pure White</div>
+          <div class="swatch-body">
+            <strong>순백 (바탕 · 반전 로고)</strong>
+            <span class="mono">#FFFFFF · RGB(255, 255, 255)</span>
+            <span>파랑 바탕(#155DFC) 위 순백 1도 반전(mono-white.svg)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head">
+        <h2>3. 금지 예 (Don'ts)</h2>
+        <p>기하 비례·단색 원칙·가독성을 깨뜨리는 변형을 금지합니다.</p>
+      </div>
+      <div class="grid-4">
+        <div class="dont-card">
+          <div class="dont-stage"><div style="transform:scaleX(1.38)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 98.6 40" fill="none"> <g transform="translate(5, 4)"> <path d="M 6.99 8.7 A 11.6 11.6 0 0 1 25.01 8.7" stroke="#101828" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.01 23.3 A 11.6 11.6 0 0 1 6.99 23.3" stroke="#101828" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 2.5 16 A 11.46 11.46 0 0 1 16 16" stroke="#155DFC" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 16 16 A 11.46 11.46 0 0 0 29.5 16" stroke="#155DFC" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> </g> <g transform="translate(45.5, 4)"> <path d="M 0 2 L 11.5 2" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 11.5 2 A 1.5 1.5 0 0 1 13 3.5" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 13 3.5 L 13 6.5" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 13 6.5 A 1.5 1.5 0 0 1 11.5 8" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 1.5 8 L 11.5 8" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 1.5 8 A 1.5 1.5 0 0 0 0 9.5" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 0 9.5 L 0 12.5" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 0 12.5 A 1.5 1.5 0 0 0 1.5 14" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 1.5 14 L 13 14" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 19 2 L 19 15" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 3 18.5 L 3 26.49" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 19 18.5 L 19 26.49" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 3 23.5 L 19 23.5" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 3 26.49 A 4 4 0 0 0 7 30.49" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 7 30.49 L 15 30.49" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 19 26.49 A 4 4 0 0 1 15 30.49" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.6 2 L 35.6 2" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 35.6 2 A 1.5 1.5 0 0 1 37.1 3.5" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 37.1 3.5 L 37.1 6.5" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 37.1 6.5 A 1.5 1.5 0 0 1 35.6 8" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 27.1 8 L 35.6 8" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 27.1 8 A 1.5 1.5 0 0 0 25.6 9.5" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.6 9.5 L 25.6 12.5" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.6 12.5 A 1.5 1.5 0 0 0 27.1 14" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 27.1 14 L 37.1 14" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 42.1 2 L 42.1 15" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 48.1 2 L 48.1 15" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 42.1 8 L 48.1 8" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 28.6 18.5 L 28.6 26.49" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 48.1 18.5 L 48.1 26.49" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 28.6 23.5 L 48.1 23.5" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 28.6 26.49 A 4 4 0 0 0 32.6 30.49" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 32.6 30.49 L 44.1 30.49" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 48.1 26.49 A 4 4 0 0 1 44.1 30.49" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> </g> </svg></div></div>
+          <span class="dont-badge">금지</span>
+          <p>가로·세로 비율을 임의로 늘리거나 찌그러뜨리지 않습니다.</p>
+        </div>
+        <div class="dont-card">
+          <div class="dont-stage" style="background:linear-gradient(135deg,#7C3AED,#EC4899)"><div style="filter:brightness(1.2)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 98.6 40" fill="none"> <g transform="translate(5, 4)"> <path d="M 6.99 8.7 A 11.6 11.6 0 0 1 25.01 8.7" stroke="#FFFFFF" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.01 23.3 A 11.6 11.6 0 0 1 6.99 23.3" stroke="#FFFFFF" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 2.5 16 A 11.46 11.46 0 0 1 16 16" stroke="#FFFFFF" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 16 16 A 11.46 11.46 0 0 0 29.5 16" stroke="#FFFFFF" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> </g> <g transform="translate(45.5, 4)"> <path d="M 0 2 L 11.5 2" stroke="#FFFFFF" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 11.5 2 A 1.5 1.5 0 0 1 13 3.5" stroke="#FFFFFF" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 13 3.5 L 13 6.5" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 13 6.5 A 1.5 1.5 0 0 1 11.5 8" stroke="#FFFFFF" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 1.5 8 L 11.5 8" stroke="#FFFFFF" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 1.5 8 A 1.5 1.5 0 0 0 0 9.5" stroke="#FFFFFF" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 0 9.5 L 0 12.5" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 0 12.5 A 1.5 1.5 0 0 0 1.5 14" stroke="#FFFFFF" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 1.5 14 L 13 14" stroke="#FFFFFF" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 19 2 L 19 15" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 3 18.5 L 3 26.49" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 19 18.5 L 19 26.49" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 3 23.5 L 19 23.5" stroke="#FFFFFF" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 3 26.49 A 4 4 0 0 0 7 30.49" stroke="#FFFFFF" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 7 30.49 L 15 30.49" stroke="#FFFFFF" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 19 26.49 A 4 4 0 0 1 15 30.49" stroke="#FFFFFF" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.6 2 L 35.6 2" stroke="#FFFFFF" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 35.6 2 A 1.5 1.5 0 0 1 37.1 3.5" stroke="#FFFFFF" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 37.1 3.5 L 37.1 6.5" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 37.1 6.5 A 1.5 1.5 0 0 1 35.6 8" stroke="#FFFFFF" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 27.1 8 L 35.6 8" stroke="#FFFFFF" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 27.1 8 A 1.5 1.5 0 0 0 25.6 9.5" stroke="#FFFFFF" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.6 9.5 L 25.6 12.5" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.6 12.5 A 1.5 1.5 0 0 0 27.1 14" stroke="#FFFFFF" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 27.1 14 L 37.1 14" stroke="#FFFFFF" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 42.1 2 L 42.1 15" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 48.1 2 L 48.1 15" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 42.1 8 L 48.1 8" stroke="#FFFFFF" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 28.6 18.5 L 28.6 26.49" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 48.1 18.5 L 48.1 26.49" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 28.6 23.5 L 48.1 23.5" stroke="#FFFFFF" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 28.6 26.49 A 4 4 0 0 0 32.6 30.49" stroke="#FFFFFF" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 32.6 30.49 L 44.1 30.49" stroke="#FFFFFF" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 48.1 26.49 A 4 4 0 0 1 44.1 30.49" stroke="#FFFFFF" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> </g> </svg></div></div>
+          <span class="dont-badge">금지</span>
+          <p>보라·무지개 그라데이션이나 다색 알록달록 변형을 쓰지 않습니다.</p>
+        </div>
+        <div class="dont-card">
+          <div class="dont-stage"><div style="transform:rotate(-14deg)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none"> <g transform="translate(4, 4) scale(2.875)"> <path d="M 6.99 8.7 A 11.6 11.6 0 0 1 25.01 8.7" stroke="#101828" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.01 23.3 A 11.6 11.6 0 0 1 6.99 23.3" stroke="#101828" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 2.5 16 A 11.46 11.46 0 0 1 16 16" stroke="#155DFC" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 16 16 A 11.46 11.46 0 0 0 29.5 16" stroke="#155DFC" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> </g> </svg></div></div>
+          <span class="dont-badge">금지</span>
+          <p>심볼을 기울이거나 90° 회전해 물결 아이콘처럼 보이게 하지 않습니다.</p>
+        </div>
+        <div class="dont-card">
+          <div class="dont-stage" style="background:#101828"><div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 98.6 40" fill="none"> <g transform="translate(5, 4)"> <path d="M 6.99 8.7 A 11.6 11.6 0 0 1 25.01 8.7" stroke="#101828" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.01 23.3 A 11.6 11.6 0 0 1 6.99 23.3" stroke="#101828" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 2.5 16 A 11.46 11.46 0 0 1 16 16" stroke="#155DFC" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 16 16 A 11.46 11.46 0 0 0 29.5 16" stroke="#155DFC" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/> </g> <g transform="translate(45.5, 4)"> <path d="M 0 2 L 11.5 2" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 11.5 2 A 1.5 1.5 0 0 1 13 3.5" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 13 3.5 L 13 6.5" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 13 6.5 A 1.5 1.5 0 0 1 11.5 8" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 1.5 8 L 11.5 8" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 1.5 8 A 1.5 1.5 0 0 0 0 9.5" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 0 9.5 L 0 12.5" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 0 12.5 A 1.5 1.5 0 0 0 1.5 14" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 1.5 14 L 13 14" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 19 2 L 19 15" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 3 18.5 L 3 26.49" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 19 18.5 L 19 26.49" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 3 23.5 L 19 23.5" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 3 26.49 A 4 4 0 0 0 7 30.49" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 7 30.49 L 15 30.49" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 19 26.49 A 4 4 0 0 1 15 30.49" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.6 2 L 35.6 2" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 35.6 2 A 1.5 1.5 0 0 1 37.1 3.5" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 37.1 3.5 L 37.1 6.5" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 37.1 6.5 A 1.5 1.5 0 0 1 35.6 8" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 27.1 8 L 35.6 8" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 27.1 8 A 1.5 1.5 0 0 0 25.6 9.5" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.6 9.5 L 25.6 12.5" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 25.6 12.5 A 1.5 1.5 0 0 0 27.1 14" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 27.1 14 L 37.1 14" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 42.1 2 L 42.1 15" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 48.1 2 L 48.1 15" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 42.1 8 L 48.1 8" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 28.6 18.5 L 28.6 26.49" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 48.1 18.5 L 48.1 26.49" stroke="#101828" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 28.6 23.5 L 48.1 23.5" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 28.6 26.49 A 4 4 0 0 0 32.6 30.49" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 32.6 30.49 L 44.1 30.49" stroke="#101828" stroke-width="3.16" stroke-linecap="round" stroke-linejoin="round" fill="none"/> <path d="M 48.1 26.49 A 4 4 0 0 1 44.1 30.49" stroke="#101828" stroke-width="3.28" stroke-linecap="round" stroke-linejoin="round" fill="none"/> </g> </svg></div></div>
+          <span class="dont-badge">금지</span>
+          <p>어두운 바탕 위에 먹색 기본 로고를 그대로 올리지 않습니다(mono-white 사용).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head">
+        <h2>4. 최종 에셋 묶음 · 공유 이미지(OG 1200×630)</h2>
+        <p><code>round5/brand/</code> 폴더의 모든 확정 벡터·PNG 파일입니다.</p>
+      </div>
+      <div class="asset-grid" style="margin-bottom:20px;">
+        <a class="asset-item" href="./symbol.svg"><div class="asset-prev"><img src="./symbol.svg" alt="symbol" /></div><span class="asset-name">symbol.svg</span><span class="asset-desc">단독 심볼</span></a>
+        <a class="asset-item" href="./lockup-ko.svg"><div class="asset-prev"><img src="./lockup-ko.svg" alt="lockup-ko" /></div><span class="asset-name">lockup-ko.svg</span><span class="asset-desc">한글 락업</span></a>
+        <a class="asset-item" href="./lockup-en.svg"><div class="asset-prev"><img src="./lockup-en.svg" alt="lockup-en" /></div><span class="asset-name">lockup-en.svg</span><span class="asset-desc">영문 락업(liplab)</span></a>
+        <a class="asset-item" href="./wordmark-ko.svg"><div class="asset-prev"><img src="./wordmark-ko.svg" alt="wordmark-ko" /></div><span class="asset-name">wordmark-ko.svg</span><span class="asset-desc">한글 워드마크</span></a>
+        <a class="asset-item" href="./wordmark-en.svg"><div class="asset-prev"><img src="./wordmark-en.svg" alt="wordmark-en" /></div><span class="asset-name">wordmark-en.svg</span><span class="asset-desc">영문 워드마크</span></a>
+        <a class="asset-item" href="./mono-black.svg"><div class="asset-prev"><img src="./mono-black.svg" alt="mono-black" /></div><span class="asset-name">mono-black.svg</span><span class="asset-desc">먹색 1도</span></a>
+        <a class="asset-item" href="./mono-white.svg"><div class="asset-prev asset-prev--dark"><img src="./mono-white.svg" alt="mono-white" /></div><span class="asset-name">mono-white.svg</span><span class="asset-desc">순백 반전</span></a>
+        <a class="asset-item" href="./app-icon-1024.png"><div class="asset-prev"><img src="./app-icon-192.png" alt="app-icon" style="border-radius:10px;box-shadow:0 2px 6px rgba(16,24,40,.12)" /></div><span class="asset-name">app-icon-*.png</span><span class="asset-desc">1024·512·192·180</span></a>
+        <a class="asset-item" href="./favicon.svg"><div class="asset-prev"><img src="./favicon.svg" alt="favicon" /></div><span class="asset-name">favicon.svg/.png</span><span class="asset-desc">SVG · 32 · 16px</span></a>
+      </div>
+      <img class="og-preview" src="./og-image.png" alt="립랩 공유 이미지 1200x630" />
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 434 120" width="434" height="120" fill="none" role="img" aria-label="LIPLAB 영어 글자 로고 — B안 소리가 글자가 된다">
+  <title>립랩</title>
+  <!-- Direction B: 소리가 글자가 된다 (Continuous acoustic wave ribbon; consonants=Ink, vocal vowels=Coral, B forms lip-wave contour) -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- L -->
+    <path d="M 26 26 V 78 Q 26 94 42 94 H 70" stroke="#18181B" stroke-width="15"/>
+    <!-- I (vocal vowel in Coral) -->
+    <path d="M 96 26 V 94" stroke="#18181B" stroke-width="15"/>
+    <!-- P (continuous ribbon loop) -->
+    <path d="M 126 94 V 26 H 158 A 18 18 0 0 1 158 62 H 126" stroke="#18181B" stroke-width="15"/>
+    <!-- L -->
+    <path d="M 196 26 V 78 Q 196 94 212 94 H 240" stroke="#18181B" stroke-width="15"/>
+    <!-- A (vocal vowel in Coral, rounded wave peak) -->
+    <path d="M 268 94 L 293 30 Q 298 22 303 30 L 328 94" stroke="#FF4D2D" stroke-width="16"/>
+    <path d="M 281 71 H 315" stroke="#FF4D2D" stroke-width="14"/>
+    <!-- B (continuous lip-wave contour with Coral lip-parting voice line) -->
+    <path d="M 358 26 V 94" stroke="#18181B" stroke-width="15"/>
+    <path d="M 358 26 H 386 C 408 26 408 58 384 60 C 412 62 412 94 388 94 H 358" stroke="#18181B" stroke-width="15"/>
+    <path d="M 358 60 H 384" stroke="#18181B" stroke-width="13"/>
+  </g>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 166" width="360" height="166" fill="none" role="img" aria-label="립랩 글자 로고 — B안 소리가 글자가 된다">
+  <title>립랩</title>
+  <!-- Direction B: 소리가 글자가 된다 (Continuous Acoustic Wave Ribbon; consonants=Ink, vocal vowels=Vermilion) -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- 립 -->
+    <path d="M 34 25 H 104 A 14.5 14.5 0 0 1 104 54 H 48 A 14.5 14.5 0 0 0 48 83 H 116" stroke="#18181B" stroke-width="15"/>
+    <path d="M 150 23 V 85" stroke="#FF4D2D" stroke-width="16"/>
+    <path d="M 36 101 V 136 Q 36 151 51 151 H 137 Q 152 151 152 136 V 101" stroke="#18181B" stroke-width="15"/>
+    <path d="M 36 125 H 152" stroke="#18181B" stroke-width="14"/>
+    <!-- 랩 -->
+    <path d="M 196 25 H 248 A 14.5 14.5 0 0 1 248 54 H 208 A 14.5 14.5 0 0 0 208 83 H 258" stroke="#18181B" stroke-width="15"/>
+    <path d="M 290 23 V 85 M 326 23 V 85 M 290 54 H 326" stroke="#FF4D2D" stroke-width="16"/>
+    <path d="M 196 101 V 136 Q 196 151 211 151 H 313 Q 328 151 328 136 V 101" stroke="#18181B" stroke-width="15"/>
+    <path d="M 196 125 H 328" stroke="#18181B" stroke-width="14"/>
+  </g>
+</svg>

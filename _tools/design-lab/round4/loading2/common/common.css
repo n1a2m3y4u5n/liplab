@@ -1,0 +1,124 @@
+@font-face {
+  font-family: "Pretendard Variable";
+  src: url("../fonts/PretendardVariable.woff2") format("woff2-variations");
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+/* 마스코트 색은 이 변수 하나만 바꾸면 된다. (보라 #7446CE / 파랑 #155DFC)
+   밝은 톤·물색은 common.js가 이 값에서 흰색과 섞어 만든다. */
+:root {
+  --mascot: #7446CE;
+  --bg-canvas: #FAF9FD;
+  --ink: #1A1A2E;
+  --page: #F3F4F6;
+  --font-sans: "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+:root[data-theme="blue"] { --mascot: #155DFC; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { min-height: 100%; background: var(--page); }
+
+body {
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+  padding: 12px 0 16px;
+}
+
+/* 시안 확인용 도구줄: 목록 / 보라·파랑 / 다시 보기 */
+.tools {
+  width: min(100vw, 390px);
+  margin: 0 auto 12px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tools a, .tools button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: var(--ink);
+  font: 600 14px/1 var(--font-sans);
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tools a:focus-visible, .tools button:focus-visible { outline: 3px solid var(--mascot); outline-offset: 2px; }
+.tools .seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 16px; background: #E5E7EB; }
+.tools .seg button { min-height: 40px; background: transparent; }
+.tools .seg button[aria-pressed="true"] { background: #FFFFFF; box-shadow: 0 0 0 2px var(--mascot) inset; }
+.tools .replay { background: var(--mascot); color: #FFFFFF; }
+
+/* 390×844 시안 무대 */
+.stage {
+  position: relative;
+  width: min(100vw, 390px);
+  height: min(844px, calc(100vh - 80px));
+  height: min(844px, calc(100dvh - 80px));
+  min-height: 560px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--bg-canvas);
+  isolation: isolate;
+}
+@media (min-width: 430px) { .stage { border-radius: 28px; } }
+
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 글은 모두 먹색. 물/파도 색을 먹색 대비 AA(4.5:1) 이상 밝기로만 칠해서 글자색을 바꿀 필요가 없다. */
+.stage .layer-text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 3;
+  pointer-events: none;
+}
+.phrase {
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.pct {
+  font-size: 44px;
+  line-height: 48px;
+  font-weight: 760;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.pct .unit { font-size: 22px; font-weight: 700; margin-left: 2px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tools button, .tools a { transition: none; }
+}

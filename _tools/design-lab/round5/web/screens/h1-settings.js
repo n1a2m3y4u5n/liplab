@@ -1,0 +1,305 @@
+// H1 · 설정 — PC: 왼쪽 묶음 목록 + 오른쪽 상세 패널 2단 / 휴대폰: 묶음 목록 1열
+// - 모든 줄 높이 64px 고정, 줄 모양 통일, 설명 문단 금지, 4단 '기본 속도' + '문제 시작 때 자동 재생'
+import {
+  appHeader, speedButtons, getSavedSpeed, setSavedSpeed,
+  segmented, heroStage, icon, toast, enhance, esc,
+} from '../components.js';
+import { USER } from '../data.js';
+import { haptic, staggerIn } from '../motion.js';
+import {
+  useCss, prefs, setPref, applyPrefs, get, PREF_LABEL, NOTIFY_TIMES, getNotifyTime, setNotifyTime,
+} from './dc1-extra.js';
+
+const SPEED_LABELS = { '0.5': '0.5배', '0.75': '0.75배', '1': '보통', '1.25': '1.25배' };
+
+function getGroups() {
+  const p = prefs();
+  const deviceVal = get('lv0', USER.device);
+  const speedVal = getSavedSpeed(p.slow ? '0.75' : '1');
+  const notifyTime = getNotifyTime();
+  const viewVal = p.big ? `${p.size || '125'}%` : (p.bigbtn ? '큰 버튼' : '보통');
+
+  return [
+    {
+      id: 'profile',
+      title: '내 정도',
+      icon: 'ear',
+      value: deviceVal,
+      illust: 'intro-personal',
+      heroTitle: `${USER.name}님 · ${deviceVal}`,
+      heroMeta: '4주 주기 소리 체크',
+    },
+    {
+      id: 'display',
+      title: '보기',
+      icon: 'text-aa',
+      value: viewVal,
+      illust: 'intro-feat-cards',
+      heroTitle: '보기와 화면',
+      heroMeta: `글자 ${p.size || '100'}% · ${p.bigbtn ? '큰 버튼' : '기본 버튼'}`,
+    },
+    {
+      id: 'sound',
+      title: '소리와 속도',
+      icon: 'speaker',
+      value: SPEED_LABELS[speedVal] || '보통',
+      illust: 'intro-feat-listen',
+      heroTitle: `기본 속도 ${SPEED_LABELS[speedVal] || '보통'}`,
+      heroMeta: p.autoplay !== false ? '자동 재생 켜짐' : '자동 재생 꺼짐',
+    },
+    {
+      id: 'notify',
+      title: '알림',
+      icon: 'bell',
+      value: notifyTime ? `매일 ${notifyTime}` : '꺼짐',
+      illust: 'app-welcome',
+      heroTitle: notifyTime ? `매일 ${notifyTime}` : '알림 꺼짐',
+      heroMeta: '매일 연습 알림',
+    },
+    {
+      id: 'plans',
+      title: '요금제',
+      icon: 'heart',
+      value: '지금은 무료',
+      illust: 'app-plan',
+      heroTitle: '지금은 모두 무료',
+      heroMeta: '자동 결제 없음',
+    },
+    {
+      id: 'account',
+      title: '계정과 데이터',
+      icon: 'lock',
+      value: '로그인 안 함',
+      illust: 'app-empty-history',
+      heroTitle: '기기 안 저장',
+      heroMeta: '내보내기 · 삭제 가능',
+    },
+    {
+      id: 'help',
+      title: '도움말',
+      icon: 'question',
+      value: '약관·문의',
+      illust: 'intro-hero',
+      heroTitle: '도움말과 약관',
+      heroMeta: 'FAQ · 의견 · 약관',
+    },
+  ];
+}
+
+function toggleLine({ label, icon: ic, checked, name }) {
+  return `<label class="h1-row">
+    <span class="h1-row__left">${icon(ic, { size: 'sm' })}<span class="h1-row__title">${esc(label)}</span></span>
+    <span class="switch"><input type="checkbox" role="switch" name="${esc(name)}"${checked ? ' checked' : ''}><span class="switch__track"></span><span class="switch__thumb"></span></span>
+  </label>`;
+}
+
+function linkLine({ label, icon: ic, value = '', href }) {
+  return `<a class="h1-row is-link" href="${esc(href)}" data-ripple>
+    <span class="h1-row__left">${icon(ic, { size: 'sm' })}<span class="h1-row__title">${esc(label)}</span></span>
+    <span class="h1-row__right">${value ? `<span class="h1-row__val num">${esc(value)}</span>` : ''}${icon('caret-right', { size: 'sm' })}</span>
+  </a>`;
+}
+
+function renderGroupRows(id) {
+  const p = prefs();
+  const deviceVal = get('lv0', USER.device);
+  const speedVal = getSavedSpeed(p.slow ? '0.75' : '1');
+  const notifyTime = getNotifyTime();
+
+  if (id === 'profile') {
+    return `
+      ${linkLine({ label: '내 정도 프로필 · 체크 다시', icon: 'ear', value: deviceVal, href: '#/settings/profile' })}
+      ${linkLine({ label: '선생님·보호자 숙제', icon: 'school', value: '연결 관리', href: '#/settings/homework' })}
+    `;
+  }
+  if (id === 'display') {
+    return `
+      ${toggleLine({ label: PREF_LABEL.big, icon: 'text-aa', checked: !!p.big, name: 'big' })}
+      ${toggleLine({ label: PREF_LABEL.bigbtn, icon: 'hand', checked: !!p.bigbtn, name: 'bigbtn' })}
+      ${toggleLine({ label: PREF_LABEL.calm, icon: 'sliders', checked: !!p.calm, name: 'calm' })}
+      ${linkLine({ label: '글자 크기 · 보기 세부 설정', icon: 'gear', value: `${p.size || '100'}%`, href: '#/settings/accessibility' })}
+    `;
+  }
+  if (id === 'sound') {
+    return `
+      <div class="h1-row is-control">
+        <span class="h1-row__left">${icon('timer', { size: 'sm' })}<span class="h1-row__title">기본 속도</span></span>
+        <div class="h1-row__speed">${speedButtons({ value: speedVal, id: `h1-speed-${id}`, label: '기본 재생 속도', compact: true })}</div>
+      </div>
+      ${toggleLine({ label: PREF_LABEL.autoplay, icon: 'play', checked: p.autoplay !== false, name: 'autoplay' })}
+      ${toggleLine({ label: PREF_LABEL.silent, icon: 'speaker-off', checked: !!p.silent, name: 'silent' })}
+      ${toggleLine({ label: PREF_LABEL.vib, icon: 'waveform', checked: !!p.vib, name: 'vib' })}
+    `;
+  }
+  if (id === 'notify') {
+    return `
+      ${toggleLine({ label: '매일 연습 알림', icon: 'bell', checked: !!notifyTime, name: 'notify' })}
+      <div class="h1-row is-control" id="h1-notify-time-row"${notifyTime ? '' : ' hidden'}>
+        <span class="h1-row__left">${icon('clock', { size: 'sm' })}<span class="h1-row__title">알림 시간</span></span>
+        <div class="h1-row__seg">${segmented({
+          label: '알림 받을 시간',
+          value: notifyTime || '오후 2시',
+          id: 'h1-notify-time',
+          options: NOTIFY_TIMES.map((t) => ({ value: t, label: t })),
+        })}</div>
+      </div>
+    `;
+  }
+  if (id === 'plans') {
+    return `
+      ${linkLine({ label: '요금제 자세히 보기', icon: 'heart', value: '지금은 무료', href: '#/settings/plans' })}
+    `;
+  }
+  if (id === 'account') {
+    return `
+      ${linkLine({ label: '계정·내 데이터 관리', icon: 'lock', value: '로그인 안 함', href: '#/settings/account' })}
+      ${linkLine({ label: '병원 제출 보고서', icon: 'file', value: '최근 4주', href: '#/records/report' })}
+    `;
+  }
+  return `
+    ${linkLine({ label: '도움말 · 피드백 · 약관', icon: 'question', value: '열기', href: '#/settings/help' })}
+    <div class="h1-row">
+      <span class="h1-row__left">${icon('info', { size: 'sm' })}<span class="h1-row__title">버전 정보</span></span>
+      <span class="h1-row__right"><span class="h1-row__val num">립랩 시안</span></span>
+    </div>
+  `;
+}
+
+function renderDesktopDetail(group) {
+  return `
+    <div class="h1-detail-card vis-stacked">
+      ${heroStage({
+        type: 'brand',
+        illust: group.illust,
+        title: group.heroTitle,
+        meta: group.heroMeta,
+        compact: true,
+      })}
+      <div class="h1-rows">
+        ${renderGroupRows(group.id)}
+      </div>
+    </div>
+  `;
+}
+
+function renderMobileSections(groups) {
+  return groups.map((g) => `
+    <section class="h1-m-group" aria-label="${esc(g.title)}" data-stagger>
+      <h2 class="h1-m-head">${esc(g.title)}</h2>
+      <div class="h1-m-card">
+        ${renderGroupRows(g.id)}
+      </div>
+    </section>
+  `).join('');
+}
+
+function renderShell(activeId) {
+  const groups = getGroups();
+  const active = groups.find((g) => g.id === activeId) || groups[2];
+
+  const navItems = groups.map((g) => `
+    <button type="button" class="h1-nav-item${g.id === active.id ? ' is-active' : ''}" data-h1-tab="${g.id}" aria-current="${g.id === active.id ? 'true' : 'false'}" data-ripple>
+      <span class="h1-row__left">${icon(g.icon, { size: 'sm' })}<span class="h1-row__title">${esc(g.title)}</span></span>
+      <span class="h1-row__right"><span class="h1-row__val num">${esc(g.value)}</span>${icon('caret-right', { size: 'xs' })}</span>
+    </button>
+  `).join('');
+
+  return `
+    <div class="h1-desktop only-pc">
+      <nav class="h1-nav-card" aria-label="설정 묶음 목록" data-stagger>
+        ${navItems}
+      </nav>
+      <section class="h1-detail-pane" aria-label="${esc(active.title)} 상세" data-stagger>
+        ${renderDesktopDetail(active)}
+      </section>
+    </div>
+    <div class="h1-mobile only-mobile">
+      ${renderMobileSections(groups)}
+    </div>
+  `;
+}
+
+export function render(ctx) {
+  useCss();
+  const reqTab = ctx?.query?.get('tab') || 'sound';
+  return `<div class="page dc1-page">
+    ${appHeader({ title: '설정', settings: false })}
+    <div id="h1-root">${renderShell(reqTab)}</div>
+  </div>`;
+}
+
+export function mount(root, ctx) {
+  applyPrefs();
+  let activeId = ctx?.query?.get('tab') || 'sound';
+  let lastPicked = getNotifyTime() || '오후 2시';
+  let cleanSlot = null;
+
+  const slot = root.querySelector('#h1-root');
+
+  function rerender() {
+    if (cleanSlot) { cleanSlot(); cleanSlot = null; }
+    slot.innerHTML = renderShell(activeId);
+    cleanSlot = enhance(slot);
+    bind();
+  }
+
+  function bind() {
+    slot.querySelectorAll('[data-h1-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.h1Tab;
+        if (!next || next === activeId) return;
+        activeId = next;
+        haptic('select');
+        rerender();
+      });
+    });
+
+    slot.querySelectorAll('[data-speed-group]').forEach((grp) => {
+      grp.addEventListener('speed:change', (e) => {
+        const v = e.detail.value;
+        setSavedSpeed(v);
+        setPref('slow', v === '0.75');
+        haptic('select');
+        toast(`기본 속도 ${SPEED_LABELS[v] || v}`, { icon: 'check-circle' });
+        rerender();
+      });
+    });
+
+    slot.querySelectorAll('.switch input').forEach((inp) => {
+      inp.addEventListener('change', () => {
+        haptic('select');
+        if (inp.name === 'notify') {
+          if (inp.checked) {
+            setNotifyTime(lastPicked);
+            toast(`매일 ${lastPicked} 알림 켜짐`, { icon: 'bell' });
+          } else {
+            setNotifyTime('');
+            toast('알림 꺼짐', { icon: 'info' });
+          }
+          rerender();
+          return;
+        }
+        setPref(inp.name, inp.checked);
+        toast(`${PREF_LABEL[inp.name]} ${inp.checked ? '켜짐' : '꺼짐'}`, { icon: inp.checked ? 'check-circle' : 'info' });
+        rerender();
+      });
+    });
+
+    slot.querySelectorAll('#h1-notify-time').forEach((seg) => {
+      seg.addEventListener('seg:change', (e) => {
+        lastPicked = e.detail.value || '오후 2시';
+        setNotifyTime(lastPicked);
+        haptic('select');
+        toast(`알림 시간 ${lastPicked}`, { icon: 'bell' });
+        rerender();
+      });
+    });
+  }
+
+  bind();
+  staggerIn(root);
+
+  return () => {
+    if (cleanSlot) cleanSlot();
+  };
+}

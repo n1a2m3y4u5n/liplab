@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3안 오늘 — 전 기능 목록형</title>
+<link rel="stylesheet" href="../../../../node_modules/pretendard/dist/web/variable/pretendardvariable.css">
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f4f5f7;
+    --line: #e2e5eb;
+    --line-strong: #c2c8d4;
+    --ink: #16191f;
+    --ink-body: #242933;
+    --ink-sub: #4f5766;
+    --ink-muted: #5c6473;
+    --wave-high: #16191f;
+    --wave-mid: #5c6473;
+    --wave-low: #8b93a1;
+    --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.45;
+    letter-spacing: -0.015em;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    width: 390px;
+    min-height: 844px;
+    margin: 0 auto;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+  .icon { width: 20px; height: 20px; display: block; flex: none; }
+
+  /* 상단 즉시 도구 줄 (인사 + 대화 카드 직행) */
+  .top-utility {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .greeting-line {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+  .card-direct {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1.5px solid var(--ink);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+    flex: none;
+  }
+  .card-direct .icon { width: 18px; height: 18px; }
+
+  /* 덩어리 1: 압축 오늘 추천 + 상하 시간축 대조 파형 */
+  .today-block {
+    padding: 18px 16px 20px;
+    border-bottom: 8px solid var(--surface);
+  }
+  .today-meta-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .today-kicker {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-sub);
+  }
+  .voice-tag {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink-sub);
+  }
+  .today-title {
+    margin-top: 4px;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+
+  /* 상하 시간축 대조 파형 (소 위 / 조 아래) */
+  .compare-rows {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .compare-row {
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--surface);
+  }
+  .compare-char {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--ink);
+    text-align: center;
+  }
+  .compare-svg {
+    width: 100%;
+    height: 36px;
+    display: block;
+  }
+  .legend-row {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink-body);
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .swatch {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+  }
+  .swatch-high { background: var(--wave-high); }
+  .swatch-mid { background: var(--wave-mid); }
+  .swatch-low { background: var(--wave-low); }
+
+  .cta-primary {
+    margin-top: 16px;
+    width: 100%;
+    height: 52px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--ink);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+
+  /* 덩어리 2: 다른 연습 셋 (이번 주보다 먼저, 1px 당근형 선형 목록) */
+  .list-block {
+    padding: 18px 16px 6px;
+    border-bottom: 8px solid var(--surface);
+  }
+  .block-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+  .flat-list {
+    margin-top: 6px;
+    list-style: none;
+  }
+  .flat-item {
+    border-bottom: 1px solid var(--line);
+  }
+  .flat-item:last-child {
+    border-bottom: 0;
+  }
+  .flat-link {
+    min-height: 54px;
+    padding: 12px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .flat-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+  }
+  .flat-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .flat-step {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink-body);
+    text-align: right;
+  }
+
+  /* 덩어리 3: 이번 주 3열 수치 스트립 */
+  .week-block {
+    padding: 18px 16px 20px;
+  }
+  .week-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .week-sub {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-sub);
+  }
+  .stats-3col {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 1fr;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 0;
+  }
+  .stat-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-decoration: none;
+    color: inherit;
+    min-height: 44px;
+  }
+  .stat-cell + .stat-cell {
+    padding-left: 12px;
+    border-left: 1px solid var(--line);
+  }
+  .stat-lbl {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink-sub);
+  }
+  .stat-num {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+
+  .notice {
+    padding: 0 16px 20px;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+
+  /* 하단 고정 3탭 바 (최소 메뉴 단순화) */
+  .tabbar {
+    margin-top: auto;
+    width: 100%;
+    height: 70px;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 4px 12px 8px;
+  }
+  .tab {
+    min-height: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-decoration: none;
+    color: var(--ink-sub);
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .tab.active {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .tab .icon { width: 24px; height: 24px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top-utility">
+    <p class="greeting-line">민지님, 오늘 <span class="num">11</span>분 연습했어요</p>
+    <a class="card-direct" href="#card">
+      <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,160H40V56H216V200ZM184,96a8,8,0,0,1-8,8H80a8,8,0,0,1,0-16h96A8,8,0,0,1,184,96Zm0,32a8,8,0,0,1-8,8H80a8,8,0,0,1,0-16h96A8,8,0,0,1,184,128Zm0,32a8,8,0,0,1-8,8H80a8,8,0,0,1,0-16h96A8,8,0,0,1,184,160Z"/></svg>
+      <span>대화 카드</span>
+    </a>
+  </header>
+
+  <main>
+    <!-- 덩어리 1: 오늘 추천 (상하 시간축 대조 파형) -->
+    <section class="today-block" aria-label="오늘 추천 연습">
+      <div class="today-meta-row">
+        <span class="today-kicker">듣기 3단계 · 오늘 추천</span>
+        <span class="voice-tag">기계 생성 음성</span>
+      </div>
+      <h1 class="today-title">높은 소리 구별 · 소↔조</h1>
+
+      <div class="compare-rows">
+        <div class="compare-row">
+          <span class="compare-char">소</span>
+          <svg class="compare-svg" viewBox="0 0 264 36" aria-label="소 소리 파형">
+            <line x1="0" y1="18" x2="264" y2="18" stroke="#d5dae2" stroke-width="1"/>
+            <!-- 긴 높은 마찰음(ㅅ) -->
+            <rect x="4"  y="13" width="3.5" height="10" rx="1.75" fill="#16191f"/>
+            <rect x="12" y="10" width="3.5" height="16" rx="1.75" fill="#16191f"/>
+            <rect x="20" y="8"  width="3.5" height="20" rx="1.75" fill="#16191f"/>
+            <rect x="28" y="6"  width="3.5" height="24" rx="1.75" fill="#16191f"/>
+            <rect x="36" y="7"  width="3.5" height="22" rx="1.75" fill="#16191f"/>
+            <rect x="44" y="6"  width="3.5" height="24" rx="1.75" fill="#16191f"/>
+            <rect x="52" y="8"  width="3.5" height="20" rx="1.75" fill="#16191f"/>
+            <rect x="60" y="9"  width="3.5" height="18" rx="1.75" fill="#16191f"/>
+            <rect x="68" y="11" width="3.5" height="14" rx="1.75" fill="#16191f"/>
+            <rect x="76" y="12" width="3.5" height="12" rx="1.75" fill="#16191f"/>
+            <rect x="84" y="13" width="3.5" height="10" rx="1.75" fill="#16191f"/>
+            <!-- 중간 전이 -->
+            <rect x="92"  y="10" width="3.5" height="16" rx="1.75" fill="#5c6473"/>
+            <rect x="100" y="7"  width="3.5" height="22" rx="1.75" fill="#5c6473"/>
+            <rect x="108" y="5"  width="3.5" height="26" rx="1.75" fill="#5c6473"/>
+            <rect x="116" y="4"  width="3.5" height="28" rx="1.75" fill="#5c6473"/>
+            <!-- 낮은 모음(ㅗ) -->
+            <rect x="124" y="2"  width="3.5" height="32" rx="1.75" fill="#8b93a1"/>
+            <rect x="132" y="2"  width="3.5" height="32" rx="1.75" fill="#8b93a1"/>
+            <rect x="140" y="3"  width="3.5" height="30" rx="1.75" fill="#8b93a1"/>
+            <rect x="148" y="4"  width="3.5" height="28" rx="1.75" fill="#8b93a1"/>
+            <rect x="156" y="6"  width="3.5" height="24" rx="1.75" fill="#8b93a1"/>
+            <rect x="164" y="8"  width="3.5" height="20" rx="1.75" fill="#8b93a1"/>
+            <rect x="172" y="10" width="3.5" height="16" rx="1.75" fill="#8b93a1"/>
+            <rect x="180" y="11" width="3.5" height="14" rx="1.75" fill="#8b93a1"/>
+            <rect x="188" y="12" width="3.5" height="12" rx="1.75" fill="#8b93a1"/>
+            <rect x="196" y="13" width="3.5" height="10" rx="1.75" fill="#8b93a1"/>
+            <rect x="204" y="14" width="3.5" height="8"  rx="1.75" fill="#8b93a1"/>
+            <rect x="212" y="15" width="3.5" height="6"  rx="1.75" fill="#8b93a1"/>
+            <rect x="220" y="15" width="3.5" height="6"  rx="1.75" fill="#8b93a1"/>
+            <rect x="228" y="16" width="3.5" height="4"  rx="1.75" fill="#8b93a1"/>
+          </svg>
+        </div>
+
+        <div class="compare-row">
+          <span class="compare-char">조</span>
+          <svg class="compare-svg" viewBox="0 0 264 36" aria-label="조 소리 파형">
+            <line x1="0" y1="18" x2="264" y2="18" stroke="#d5dae2" stroke-width="1"/>
+            <!-- 짧은 높은 파찰음(ㅈ) -->
+            <rect x="4"  y="13" width="3.5" height="10" rx="1.75" fill="#16191f"/>
+            <rect x="12" y="7"  width="3.5" height="22" rx="1.75" fill="#16191f"/>
+            <rect x="20" y="9"  width="3.5" height="18" rx="1.75" fill="#16191f"/>
+            <rect x="28" y="12" width="3.5" height="12" rx="1.75" fill="#16191f"/>
+            <!-- 중간 전이 -->
+            <rect x="36" y="9"  width="3.5" height="18" rx="1.75" fill="#5c6473"/>
+            <rect x="44" y="6"  width="3.5" height="24" rx="1.75" fill="#5c6473"/>
+            <rect x="52" y="4"  width="3.5" height="28" rx="1.75" fill="#5c6473"/>
+            <rect x="60" y="3"  width="3.5" height="30" rx="1.75" fill="#5c6473"/>
+            <!-- 긴 낮은 모음(ㅗ) -->
+            <rect x="68"  y="2"  width="3.5" height="32" rx="1.75" fill="#8b93a1"/>
+            <rect x="76"  y="2"  width="3.5" height="32" rx="1.75" fill="#8b93a1"/>
+            <rect x="84"  y="2"  width="3.5" height="32" rx="1.75" fill="#8b93a1"/>
+            <rect x="92"  y="3"  width="3.5" height="30" rx="1.75" fill="#8b93a1"/>
+            <rect x="100" y="4"  width="3.5" height="28" rx="1.75" fill="#8b93a1"/>
+            <rect x="108" y="5"  width="3.5" height="26" rx="1.75" fill="#8b93a1"/>
+            <rect x="116" y="6"  width="3.5" height="24" rx="1.75" fill="#8b93a1"/>
+            <rect x="124" y="7"  width="3.5" height="22" rx="1.75" fill="#8b93a1"/>
+            <rect x="132" y="8"  width="3.5" height="20" rx="1.75" fill="#8b93a1"/>
+            <rect x="140" y="9"  width="3.5" height="18" rx="1.75" fill="#8b93a1"/>
+            <rect x="148" y="10" width="3.5" height="16" rx="1.75" fill="#8b93a1"/>
+            <rect x="156" y="11" width="3.5" height="14" rx="1.75" fill="#8b93a1"/>
+            <rect x="164" y="12" width="3.5" height="12" rx="1.75" fill="#8b93a1"/>
+            <rect x="172" y="13" width="3.5" height="10" rx="1.75" fill="#8b93a1"/>
+            <rect x="180" y="14" width="3.5" height="8"  rx="1.75" fill="#8b93a1"/>
+            <rect x="188" y="15" width="3.5" height="6"  rx="1.75" fill="#8b93a1"/>
+            <rect x="196" y="15" width="3.5" height="6"  rx="1.75" fill="#8b93a1"/>
+            <rect x="204" y="16" width="3.5" height="4"  rx="1.75" fill="#8b93a1"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="legend-row">
+        <span class="legend-item"><i class="swatch swatch-high"></i>높은</span>
+        <span class="legend-item"><i class="swatch swatch-mid"></i>중간</span>
+        <span class="legend-item"><i class="swatch swatch-low"></i>낮은 소리</span>
+      </div>
+
+      <a class="cta-primary" href="listen.html">높은 소리 구별 5분 하기</a>
+    </section>
+
+    <!-- 덩어리 2: 다른 연습 셋 (바로 노출) -->
+    <section class="list-block" aria-label="다른 연습">
+      <h2 class="block-title">다른 연습</h2>
+      <ul class="flat-list">
+        <li class="flat-item">
+          <a class="flat-link" href="#lip">
+            <span class="flat-left">
+              <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"/></svg>
+              <span class="flat-name">독화</span>
+            </span>
+            <span class="flat-step">1단계 입모양 익히기</span>
+          </a>
+        </li>
+        <li class="flat-item">
+          <a class="flat-link" href="#speak">
+            <span class="flat-left">
+              <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,176a48.05,48.05,0,0,0,48-48V64a48,48,0,0,0-96,0v64A48.05,48.05,0,0,0,128,176ZM96,64a32,32,0,0,1,64,0v64a32,32,0,0,1-64,0Zm40,143.6V240a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64,64,0,0,0,128,0,8,8,0,0,1,16,0A80.11,80.11,0,0,1,136,207.6Z"/></svg>
+              <span class="flat-name">말하기</span>
+            </span>
+            <span class="flat-step">1단계 목소리 크기</span>
+          </a>
+        </li>
+        <li class="flat-item">
+          <a class="flat-link" href="#dialog">
+            <span class="flat-left">
+              <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168,112a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,112Zm-8,24H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm72-8A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Zm-16,0A88,88,0,1,0,51.81,172.06a8,8,0,0,1,.66,6.54L40,216,77.4,203.53a7.85,7.85,0,0,1,2.53-.42,8,8,0,0,1,4,1.08A88,88,0,0,0,216,128Z"/></svg>
+              <span class="flat-name">상황 대화</span>
+            </span>
+            <span class="flat-step">병원 접수부터 수납까지</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 덩어리 3: 이번 주 3열 수치 스트립 -->
+    <section class="week-block" aria-label="이번 주 요약">
+      <div class="week-head">
+        <h2 class="block-title">이번 주</h2>
+        <span class="week-sub num">소리 지도 20개 중 2개</span>
+      </div>
+      <div class="stats-3col">
+        <div class="stat-cell">
+          <span class="stat-lbl">연습 기록</span>
+          <span class="stat-num num">2일·21분</span>
+        </div>
+        <a class="stat-cell" href="#review">
+          <span class="stat-lbl">다시 들을 짝</span>
+          <span class="stat-num num">3개</span>
+        </a>
+        <a class="stat-cell" href="#map">
+          <span class="stat-lbl">소리 지도</span>
+          <span class="stat-num num">2 / 20</span>
+        </a>
+      </div>
+    </section>
+
+    <p class="notice">듣기 연습이에요. 진단·치료하지 않아요.</p>
+  </main>
+
+  <nav class="tabbar" aria-label="주요 메뉴">
+    <a class="tab active" href="today.html" aria-current="page">
+      <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"/></svg>
+      <span>오늘</span>
+    </a>
+    <a class="tab" href="#talk">
+      <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168,112a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,112Zm-8,24H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm72-8A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Zm-16,0A88,88,0,1,0,51.81,172.06a8,8,0,0,1,.66,6.54L40,216,77.4,203.53a7.85,7.85,0,0,1,2.53-.42,8,8,0,0,1,4,1.08A88,88,0,0,0,216,128Z"/></svg>
+      <span>대화</span>
+    </a>
+    <a class="tab" href="#record">
+      <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z"/></svg>
+      <span>기록</span>
+    </a>
+  </nav>
+</div>
+</body>
+</html>

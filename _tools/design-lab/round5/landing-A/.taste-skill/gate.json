@@ -1,0 +1,2766 @@
+{
+ "start": "2026-12-09T23:37:32.894Z",
+ "round": 3,
+ "idle": 0,
+ "errors": 0,
+ "status": "open",
+ "history": [
+  {
+   "at": "2026-12-10T00:05:57.609Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 69,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-10T00:13:15.258Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 55,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-10T00:18:43.879Z",
+   "mode": "manual",
+   "status": "open",
+   "fails": 48,
+   "round": 3,
+   "reused": false,
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": "index.html",
+  "url": null,
+  "root": null,
+  "kind": "software",
+  "category": "한국어 말소리 연습 앱",
+  "primary": "시작하기",
+  "rounds": 3,
+  "start": "2026-12-09T23:37:32.894Z",
+  "by": "gate.mjs --start"
+ },
+ "manual": true,
+ "roundKey": "7754e55f228cb428:f85d9518",
+ "roundFree": false,
+ "idleFree": false,
+ "blockKey": null,
+ "fp": "7754e55f228cb428",
+ "page": "index.html",
+ "found": {
+  "fails": [
+   {
+    "check": "flush",
+    "where": "section#scenes > div.edge > svg",
+    "msg": "its first line sits -115px under the top edge of section#scenes, where the ground changes",
+    "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "flush"
+    ],
+    "wheres": [
+     "section#scenes > div.edge > svg"
+    ]
+   },
+   {
+    "check": "flush",
+    "where": "section#features > div.edge > svg",
+    "msg": "its first line sits -84px under the top edge of section#features, where the ground changes",
+    "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "flush"
+    ],
+    "wheres": [
+     "section#features > div.edge > svg"
+    ]
+   },
+   {
+    "check": "flush",
+    "where": "section#fit > div.edge > svg",
+    "msg": "its first line sits -115px under the top edge of section#fit, where the ground changes",
+    "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "flush"
+    ],
+    "wheres": [
+     "section#fit > div.edge > svg"
+    ]
+   },
+   {
+    "check": "flush",
+    "where": "section#doka > div.edge > svg",
+    "msg": "its first line sits -115px under the top edge of section#doka, where the ground changes",
+    "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "flush"
+    ],
+    "wheres": [
+     "section#doka > div.edge > svg"
+    ]
+   },
+   {
+    "check": "flush",
+    "where": "section#faq > div.edge > svg",
+    "msg": "its first line sits -115px under the top edge of section#faq, where the ground changes",
+    "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "flush"
+    ],
+    "wheres": [
+     "section#faq > div.edge > svg"
+    ]
+   },
+   {
+    "check": "flush",
+    "where": "section#start > div.edge > svg",
+    "msg": "its first line sits -115px under the top edge of section#start, where the ground changes",
+    "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "flush"
+    ],
+    "wheres": [
+     "section#start > div.edge > svg"
+    ]
+   },
+   {
+    "check": "marquee",
+    "where": "section#top > div.band > div.band-row \"내 귀에 맞춤 대화 카드 베타 무료 바 · 파 소 · 조 초 · 고 하루\"",
+    "msg": "a running line of text, cut mid-word at the edge of the screen in every still",
+    "fix": "drop the running line, or set it as full words that fit the screen",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "marquee"
+    ],
+    "wheres": [
+     "section#top > div.band > div.band-row \"내 귀에 맞춤 대화 카드 베타 무료 바 · 파 소 · 조 초 · 고 하루\""
+    ]
+   },
+   {
+    "check": "marquee",
+    "where": "section#fit > div.band.band--b > div.band-row \"듣기 초 · 고 우유 바 · 파 사 · 자 하루 5~10분 베타 무료 독\"",
+    "msg": "a running line of text, cut mid-word at the edge of the screen in every still",
+    "fix": "drop the running line, or set it as full words that fit the screen",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "marquee"
+    ],
+    "wheres": [
+     "section#fit > div.band.band--b > div.band-row \"듣기 초 · 고 우유 바 · 파 사 · 자 하루 5~10분 베타 무료 독\""
+    ]
+   },
+   {
+    "check": "scroll-linked",
+    "where": "section#top \"바 소리가 보이는 연습실, 립랩 비슷한 말소리를 모양으로 보여 주고, 내\"",
+    "msg": "moves with the scroll on a CSS scroll timeline (animation-timeline: view())",
+    "fix": "remove the scroll-driven motion; motion lives inside a visual as a small loop",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-linked"
+    ],
+    "wheres": [
+     "section#top \"바 소리가 보이는 연습실, 립랩 비슷한 말소리를 모양으로 보여 주고, 내\""
+    ]
+   },
+   {
+    "check": "scroll-linked",
+    "where": "section#scenes \"말소리는 자주 끊겨요 병원 접수, 회의실, 전화 한 통. 난청이 있는 분\"",
+    "msg": "moves with the scroll on a CSS scroll timeline (animation-timeline: view())",
+    "fix": "remove the scroll-driven motion; motion lives inside a visual as a small loop",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-linked"
+    ],
+    "wheres": [
+     "section#scenes \"말소리는 자주 끊겨요 병원 접수, 회의실, 전화 한 통. 난청이 있는 분\""
+    ]
+   },
+   {
+    "check": "scroll-linked",
+    "where": "section#fit \"바 조 내 귀에 맞춰요 청력도, 쓰는 기기도 사람마다 달라요. 그래서 모\"",
+    "msg": "moves with the scroll on a CSS scroll timeline (animation-timeline: view())",
+    "fix": "remove the scroll-driven motion; motion lives inside a visual as a small loop",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-linked"
+    ],
+    "wheres": [
+     "section#fit \"바 조 내 귀에 맞춰요 청력도, 쓰는 기기도 사람마다 달라요. 그래서 모\""
+    ]
+   },
+   {
+    "check": "scroll-linked",
+    "where": "section#faq \"유 고 사 자주 묻는 질문 하지 않는 일과 음성·개인정보 기준을 먼저 적\"",
+    "msg": "moves with the scroll on a CSS scroll timeline (animation-timeline: view())",
+    "fix": "remove the scroll-driven motion; motion lives inside a visual as a small loop",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-linked"
+    ],
+    "wheres": [
+     "section#faq \"유 고 사 자주 묻는 질문 하지 않는 일과 음성·개인정보 기준을 먼저 적\""
+    ]
+   },
+   {
+    "check": "scroll-linked",
+    "where": "section#start \"오늘 5분, 소리를 눈으로 만나요 시작하면 먼저 내 귀 이야기를 물어봐요\"",
+    "msg": "moves with the scroll on a CSS scroll timeline (animation-timeline: view())",
+    "fix": "remove the scroll-driven motion; motion lives inside a visual as a small loop",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-linked"
+    ],
+    "wheres": [
+     "section#start \"오늘 5분, 소리를 눈으로 만나요 시작하면 먼저 내 귀 이야기를 물어봐요\""
+    ]
+   },
+   {
+    "check": "pinned",
+    "where": "section#features > div.feat-stage \"눈으로 하는 연습 네 가지 소조 소조 듣기 듣기: 비슷한 두 소리, 눈으\"",
+    "msg": "held on screen for 3 screens of scroll (position: sticky) while the page moves on",
+    "fix": "let the section scroll with the page",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "pinned"
+    ],
+    "wheres": [
+     "section#features > div.feat-stage \"눈으로 하는 연습 네 가지 소조 소조 듣기 듣기: 비슷한 두 소리, 눈으\""
+    ]
+   },
+   {
+    "check": "no-visual",
+    "where": "section#scenes \"말소리는 자주 끊겨요\"",
+    "msg": "pictures, effects and mocks cover 14% of this section; a feature section needs a visual (about 25% or more)",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "no-visual"
+    ],
+    "wheres": [
+     "section#scenes \"말소리는 자주 끊겨요\""
+    ]
+   },
+   {
+    "check": "heading-scale",
+    "where": "h2#h-scenes \"말소리는 자주 끊겨요\"",
+    "msg": "h2 headings in 3 sizes, 40.3px (\"눈으로 하는 연습 네 가지\") to 121px (x3.00)",
+    "fix": "size headings by level: the h1 largest, one size per level, each level below the one above",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "heading-scale"
+    ],
+    "wheres": [
+     "h2#h-scenes \"말소리는 자주 끊겨요\""
+    ]
+   },
+   {
+    "check": "off-grid",
+    "where": "div.foot-grid > div:nth-of-type(1) > ul > li:nth-of-type(1) \"립랩은 학습·연습 도구예요. 의료기기가 아니며 진단·치료하지 않아요.\"",
+    "msg": "left edge at 81.5px, 17.5px off the page margin at 64px (10 elements, like p.foot-h); 6 more in this section off the grid too (li:nth-of-type(2) at 81.5px, li:nth-of-type(3) at 81.5px, li:nth-of-type(4) at 81.5px, li:nth-of-type(5) at 81.5px, ...)",
+    "fix": "move it onto the page margin, or the column edge its section uses",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "off-grid"
+    ],
+    "wheres": [
+     "div.foot-grid > div:nth-of-type(1) > ul > li:nth-of-type(1) \"립랩은 학습·연습 도구예요. 의료기기가 아니며 진단·치료하지 않아요.\""
+    ]
+   },
+   {
+    "check": "text-contrast",
+    "where": "div.wrap.feat-wrap > article.art:nth-of-type(2) > div.art-copy > h3.say \"독화: 입모양을 보고 낱말을 골라요.\"",
+    "msg": "a caption, label or muted line in #73a5f0 on #7ab0ff reads 1.14:1 (needs 3:1)",
+    "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-contrast"
+    ],
+    "wheres": [
+     "div.wrap.feat-wrap > article.art:nth-of-type(2) > div.art-copy > h3.say \"독화: 입모양을 보고 낱말을 골라요.\""
+    ]
+   },
+   {
+    "check": "text-contrast",
+    "where": "div.wrap.feat-wrap > article.art:nth-of-type(2) > div.art-copy > p.body \"실시간 3D 얼굴이 낱말을 말해요. 3D를 못 여는 기기에서는 입모양 글\"",
+    "msg": "body text in #73a5f0 on #7ab0ff reads 1.14:1 (needs 7:1)",
+    "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-contrast"
+    ],
+    "wheres": [
+     "div.wrap.feat-wrap > article.art:nth-of-type(2) > div.art-copy > p.body \"실시간 3D 얼굴이 낱말을 말해요. 3D를 못 여는 기기에서는 입모양 글\""
+    ]
+   },
+   {
+    "check": "text-contrast",
+    "where": "div.wrap.feat-wrap > article.art:nth-of-type(3) > div.art-copy > p.body \"목표 선 위에 내 선이 겹쳐요. 줄 세우지 않고 내 지난 기록과 견줘요.\"",
+    "msg": "body text in #4e613a on #a3e04b reads 4.29:1 (needs 7:1)",
+    "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-contrast"
+    ],
+    "wheres": [
+     "div.wrap.feat-wrap > article.art:nth-of-type(3) > div.art-copy > p.body \"목표 선 위에 내 선이 겹쳐요. 줄 세우지 않고 내 지난 기록과 견줘요.\""
+    ]
+   },
+   {
+    "check": "empty-area",
+    "where": "section#features \"눈으로 하는 연습 네 가지\"",
+    "msg": "73% of the section is empty: 2640px of empty rows between its content, in its 3600px of rows (WARN over 35%, FAIL over 50%)",
+    "fix": "fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "empty-area"
+    ],
+    "wheres": [
+     "section#features \"눈으로 하는 연습 네 가지\""
+    ]
+   },
+   {
+    "check": "section-height",
+    "where": "section#features \"눈으로 하는 연습 네 가지 소조 소조 듣기 듣기: 비슷한 두 소리, 눈으\"",
+    "msg": "the section is 3600px tall (4 screens), 1800px over two screens (1800px): every section after the hero is one screen or two, 2px either way (SR-2)",
+    "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-height",
+     "screen-height"
+    ],
+    "wheres": [
+     "section#features \"눈으로 하는 연습 네 가지 소조 소조 듣기 듣기: 비슷한 두 소리, 눈으\"",
+     "#features section.sec.feat \"눈으로 하는 연습 네 가지 소조 소조 듣기 듣기: 비슷한 \""
+    ]
+   },
+   {
+    "check": "section-height",
+    "where": "section#fit \"말 내 귀에 맞춰요 청력도, 쓰는 기기도 사람마다 달라요. 그래서 모두에\"",
+    "msg": "the section's content does not fit it: its lowest content ends 847px below its top, past 828px (the section less 72px of bottom padding); 3 parts lie outside the section's box (SR-2)",
+    "fix": "fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-height"
+    ],
+    "wheres": [
+     "section#fit \"말 내 귀에 맞춰요 청력도, 쓰는 기기도 사람마다 달라요. 그래서 모두에\""
+    ]
+   },
+   {
+    "check": "section-height",
+    "where": "section#scenes \"초이고 말소리는 자주 끊겨요 병원 접수, 회의실, 전화 한 통. 난청이 \"",
+    "msg": "the section's content does not fit it: 1 part lies outside the section's box (SR-2)",
+    "fix": "fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-height"
+    ],
+    "wheres": [
+     "section#scenes \"초이고 말소리는 자주 끊겨요 병원 접수, 회의실, 전화 한 통. 난청이 \"",
+     "section#scenes > div.edge"
+    ]
+   },
+   {
+    "check": "section-air",
+    "where": "section#features / section#fit",
+    "msg": "2920px of air between the content of these two sections: 128-480px (64-600px WARN) (SR-3)",
+    "fix": "keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-air"
+    ],
+    "wheres": [
+     "section#features / section#fit"
+    ]
+   },
+   {
+    "check": "section-air",
+    "where": "section#features \"눈으로 하는 연습 네 가지 소조 소조 듣기 듣기: 비슷한 두 소리, 눈으\"",
+    "msg": "the content fills 20.5% of the section's height (741 of 3600px): 55% or more (40% WARN) (SR-3)",
+    "fix": "fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-air"
+    ],
+    "wheres": [
+     "section#features \"눈으로 하는 연습 네 가지 소조 소조 듣기 듣기: 비슷한 두 소리, 눈으\""
+    ]
+   },
+   {
+    "check": "one-section",
+    "where": "section#top > div.band \"듣기소 · 조사 · 자바 · 파베타 무료초 · 고말하기하루 5~10분대화\"",
+    "msg": "a band: a box 108% of the section wide on a ground of its own that holds only text: the section's own ground is the band (SR-4)",
+    "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "one-section"
+    ],
+    "wheres": [
+     "section#top > div.band \"듣기소 · 조사 · 자바 · 파베타 무료초 · 고말하기하루 5~10분대화\""
+    ]
+   },
+   {
+    "check": "one-section",
+    "where": "section#fit > div.band.band--b \"독화사 · 자말하기베타 무료하루 5~10분내 귀에 맞춤우유대화 카드바 ·\"",
+    "msg": "a band: a box 108% of the section wide on a ground of its own that holds only text: the section's own ground is the band (SR-4)",
+    "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "one-section"
+    ],
+    "wheres": [
+     "section#fit > div.band.band--b \"독화사 · 자말하기베타 무료하루 5~10분내 귀에 맞춤우유대화 카드바 ·\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "section#top \"소리가 보이는 연습실, 립랩 비슷한 말소리를 모양으로 보여 주고, 내 귀\"",
+    "msg": "the content of section 1 runs 0px from the left and 0px from the right: the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
+    "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "section#top \"소리가 보이는 연습실, 립랩 비슷한 말소리를 모양으로 보여 주고, 내 귀\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "section#scenes \"초이고 말소리는 자주 끊겨요 병원 접수, 회의실, 전화 한 통. 난청이 \"",
+    "msg": "the content of section 2 runs 0px from the left and 0px from the right: the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (and 8 more like it: \"눈으로 하는 연습 네 가지 소조 소조 듣기 \", \"말 내 귀에 맞춰요 청력도, 쓰는 기기도 사\", \"눈유 도카가 옆에서 함께 봐요 도카는 “틀렸\") (SR-6)",
+    "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "section#scenes \"초이고 말소리는 자주 끊겨요 병원 접수, 회의실, 전화 한 통. 난청이 \""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "a.skip \"본문으로 바로가기\"",
+    "msg": "a <a> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+    "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "a.skip \"본문으로 바로가기\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "header.hdr \"립랩 기능맞춤요금질문 움직임 멈추기 시작하기\"",
+    "msg": "a <header> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (and 24 more like it: canvas#fx, \"립랩 알려 드려요 립랩은 학습·연습 도구예요\", canvas#balls) (SR-6)",
+    "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "header.hdr \"립랩 기능맞춤요금질문 움직임 멈추기 시작하기\""
+    ]
+   },
+   {
+    "check": "row-lines",
+    "where": "footer.foot.footer > div.wrap > p.wordmark \"립랩\"",
+    "msg": "a row of 2 items: its first item starts at 63px, the container's left line at 0px; its last item ends at 532px, the container's right line at 1440px (2px either way) (SR-7)",
+    "fix": "start the row's first item on the container's left line and end its last on the right line, every item one height",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "row-lines"
+    ],
+    "wheres": [
+     "footer.foot.footer > div.wrap > p.wordmark \"립랩\""
+    ]
+   },
+   {
+    "check": "row-lines",
+    "where": "footer.foot.footer > div.wrap > div.foot-grid \"알려 드려요 립랩은 학습·연습 도구예요. 의료기기가 아니며 진단·치료하지\"",
+    "msg": "a row of 2 items: its first item starts at 63px, the container's left line at 0px; its last item ends at 1377px, the container's right line at 1440px (2px either way) (SR-7)",
+    "fix": "start the row's first item on the container's left line and end its last on the right line, every item one height",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "row-lines"
+    ],
+    "wheres": [
+     "footer.foot.footer > div.wrap > div.foot-grid \"알려 드려요 립랩은 학습·연습 도구예요. 의료기기가 아니며 진단·치료하지\""
+    ]
+   },
+   {
+    "check": "row-lines",
+    "where": "section#top > div.band \"듣기소 · 조사 · 자바 · 파베타 무료초 · 고말하기하루 5~10분대화\"",
+    "msg": "a clipped carousel: its window runs -58-1497px, not on the container at 0-1440px; 2 items cut at rest (SR-7)",
+    "fix": "show every item inside the container, or stack them: no sideways scroller, no half-cut carousel",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "row-lines"
+    ],
+    "wheres": [
+     "section#top > div.band \"듣기소 · 조사 · 자바 · 파베타 무료초 · 고말하기하루 5~10분대화\""
+    ]
+   },
+   {
+    "check": "row-lines",
+    "where": "section#fit > div.band.band--b \"독화사 · 자말하기베타 무료하루 5~10분내 귀에 맞춤우유대화 카드바 ·\"",
+    "msg": "a clipped carousel: its window runs -58-1497px, not on the container at 0-1440px; 2 items cut at rest (SR-7)",
+    "fix": "show every item inside the container, or stack them: no sideways scroller, no half-cut carousel",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "row-lines"
+    ],
+    "wheres": [
+     "section#fit > div.band.band--b \"독화사 · 자말하기베타 무료하루 5~10분내 귀에 맞춤우유대화 카드바 ·\""
+    ]
+   },
+   {
+    "check": "flush",
+    "where": "section#faq > div.rider > svg",
+    "msg": "its first line sits -49px under the top edge of section#faq, where the ground changes",
+    "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "flush"
+    ],
+    "wheres": [
+     "section#faq > div.rider > svg"
+    ]
+   },
+   {
+    "check": "marquee",
+    "where": "section#top > div.band > div.band-row \"베타 무료 사 · 자 독화 하루 5~10분 바 · 파 소 · 조 우유 대\"",
+    "msg": "a running line of text, cut mid-word at both edges of the screen in every still",
+    "fix": "drop the running line, or set it as full words that fit the screen",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "marquee"
+    ],
+    "wheres": [
+     "section#top > div.band > div.band-row \"베타 무료 사 · 자 독화 하루 5~10분 바 · 파 소 · 조 우유 대\""
+    ]
+   },
+   {
+    "check": "scroll-linked",
+    "where": "section#top \"소리가 보이는 연습실, 립랩 비슷한 말소리를 모양으로 보여 주고, 내 귀\"",
+    "msg": "moves with the scroll on a CSS scroll timeline (animation-timeline: view())",
+    "fix": "remove the scroll-driven motion; motion lives inside a visual as a small loop",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-linked"
+    ],
+    "wheres": [
+     "section#top \"소리가 보이는 연습실, 립랩 비슷한 말소리를 모양으로 보여 주고, 내 귀\""
+    ]
+   },
+   {
+    "check": "scroll-linked",
+    "where": "section#scenes \"고 고 말소리는 자주 끊겨요 병원 접수, 회의실, 전화 한 통. 난청이 \"",
+    "msg": "moves with the scroll on a CSS scroll timeline (animation-timeline: view())",
+    "fix": "remove the scroll-driven motion; motion lives inside a visual as a small loop",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-linked"
+    ],
+    "wheres": [
+     "section#scenes \"고 고 말소리는 자주 끊겨요 병원 접수, 회의실, 전화 한 통. 난청이 \""
+    ]
+   },
+   {
+    "check": "scroll-linked",
+    "where": "section#fit \"내 귀에 맞춰요 청력도, 쓰는 기기도 사람마다 달라요. 그래서 모두에게 \"",
+    "msg": "moves with the scroll on a CSS scroll timeline (animation-timeline: view())",
+    "fix": "remove the scroll-driven motion; motion lives inside a visual as a small loop",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-linked"
+    ],
+    "wheres": [
+     "section#fit \"내 귀에 맞춰요 청력도, 쓰는 기기도 사람마다 달라요. 그래서 모두에게 \""
+    ]
+   },
+   {
+    "check": "scroll-linked",
+    "where": "section#faq \"자주 묻는 질문 하지 않는 일과 음성·개인정보 기준을 먼저 적어 둬요. \"",
+    "msg": "moves with the scroll on a CSS scroll timeline (animation-timeline: view())",
+    "fix": "remove the scroll-driven motion; motion lives inside a visual as a small loop",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-linked"
+    ],
+    "wheres": [
+     "section#faq \"자주 묻는 질문 하지 않는 일과 음성·개인정보 기준을 먼저 적어 둬요. \""
+    ]
+   },
+   {
+    "check": "no-visual",
+    "where": "section#features \"눈으로 하는 연습 네 가지\"",
+    "msg": "pictures, effects and mocks cover 10% of this section; a feature section needs a visual (about 25% or more)",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "no-visual"
+    ],
+    "wheres": [
+     "section#features \"눈으로 하는 연습 네 가지\""
+    ]
+   },
+   {
+    "check": "heading-scale",
+    "where": "h2#h-faq \"자주 묻는 질문\"",
+    "msg": "h2 headings in 4 sizes, 22px (\"눈으로 하는 연습 네 가지\") to 50.7px (x2.30)",
+    "fix": "size headings by level: the h1 largest, one size per level, each level below the one above",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "heading-scale"
+    ],
+    "wheres": [
+     "h2#h-faq \"자주 묻는 질문\""
+    ]
+   },
+   {
+    "check": "off-grid",
+    "where": "div.foot-grid > div:nth-of-type(1) > ul > li:nth-of-type(1) \"립랩은 학습·연습 도구���요. 의료기기가 아니며 진단·치료하지 않아요.\"",
+    "msg": "left edge at 38px, 18px off the page margin at 20px (23 elements, like p.foot-h); 12 more in this section off the grid too (li:nth-of-type(2) at 38px, li:nth-of-type(3) at 38px, li:nth-of-type(4) at 38px, li:nth-of-type(5) at 38px, ...)",
+    "fix": "move it onto the page margin, or the column edge its section uses",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "off-grid"
+    ],
+    "wheres": [
+     "div.foot-grid > div:nth-of-type(1) > ul > li:nth-of-type(1) \"립랩은 학습·연습 도구���요. 의료기기가 아니며 진단·치료하지 않아요.\""
+    ]
+   },
+   {
+    "check": "text-contrast",
+    "where": "div.wrap.feat-wrap > article.art:nth-of-type(3) > div.art-copy > h3.say \"말하기: 내 목소리 높낮이가 선으로 그려져요.\"",
+    "msg": "a caption, label or muted line in #d17363 on #ff8a70 reads 1.44:1 (needs 3:1)",
+    "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-contrast"
+    ],
+    "wheres": [
+     "div.wrap.feat-wrap > article.art:nth-of-type(3) > div.art-copy > h3.say \"말하기: 내 목소리 높낮이가 선으로 그려져요.\""
+    ]
+   },
+   {
+    "check": "edge-left",
+    "where": "#top div.live \"‘소’와 ‘조’를 눌러 보세요 소 조 ‘소’는 ㅅ이 길게 \"",
+    "msg": "starts at x 942.5; the lines are 63.4 and the column starts",
+    "fix": "start it on the .wrap left line",
+    "widths": [
+     1440
+    ],
+    "from": "layout",
+    "ids": [
+     "edge-left"
+    ],
+    "wheres": [
+     "#top div.live \"‘소’와 ‘조’를 눌러 보세요 소 조 ‘소’는 ㅅ이 길게 \""
+    ]
+   },
+   {
+    "check": "edge-left",
+    "where": "#fit p.paid \"내 상황 맞춤 연습 내 상황을 적으면 연습 문장을 만들어 \"",
+    "msg": "starts at x 773.3; the lines are 63.4 and the column starts",
+    "fix": "start it on the .wrap left line",
+    "widths": [
+     1440
+    ],
+    "from": "layout",
+    "ids": [
+     "edge-left"
+    ],
+    "wheres": [
+     "#fit p.paid \"내 상황 맞춤 연습 내 상황을 적으면 연습 문장을 만들어 \""
+    ]
+   },
+   {
+    "check": "edge-left",
+    "where": "#faq div.faq-list \"청력검사나 의료기기인가요? 아니에요. 립랩은 학습·연습 도\"",
+    "msg": "starts at x 686; the lines are 63.4 and the column starts",
+    "fix": "start it on the .wrap left line",
+    "widths": [
+     1440
+    ],
+    "from": "layout",
+    "ids": [
+     "edge-left"
+    ],
+    "wheres": [
+     "#faq div.faq-list \"청력검사나 의료기기인가요? 아니에요. 립랩은 학습·연습 도\""
+    ]
+   },
+   {
+    "check": "sparse",
+    "where": "#features section.sec.feat \"눈으로 하는 연습 네 가지 소조 소조 듣기 듣기: 비슷한 \"",
+    "msg": "its content fills 25% of its screen; merge it or give it its visual (0.55 is the aim)",
+    "fix": "fill the section or make it a screen shorter",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "sparse"
+    ],
+    "wheres": [
+     "#features section.sec.feat \"눈으로 하는 연습 네 가지 소조 소조 듣기 듣기: 비슷한 \""
+    ]
+   },
+   {
+    "check": "spill",
+    "where": "#top div.live \"‘소’와 ‘조’를 눌러 보세요 소 조 ‘소’는 ㅅ이 길게 \"",
+    "msg": "x 17 to 365, the page runs 20 to 370",
+    "fix": "keep it inside the .wrap; nothing past the right edge",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "spill"
+    ],
+    "wheres": [
+     "#top div.live \"‘소’와 ‘조’를 눌러 보세요 소 조 ‘소’는 ㅅ이 길게 \""
+    ]
+   },
+   {
+    "check": "bleed-one-side",
+    "where": "#faq h2.mega \"자주 묻는 질문\"",
+    "msg": "runs from x 20 out to the right viewport edge; the left side stays at 20",
+    "fix": "bleed the visual to both edges or keep it on the .wrap lines",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "bleed-one-side"
+    ],
+    "wheres": [
+     "#faq h2.mega \"자주 묻는 질문\""
+    ]
+   }
+  ],
+  "warns": [
+   {
+    "check": "flush",
+    "where": "section#fit > div.band.band--b > div.band-row > span:nth-of-type(15) \"우유\"",
+    "msg": "its last line sits 16px above the lower edge of section#fit, where the ground changes to section#doka",
+    "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "flush",
+    "where": "section#price > div.mo-io__stage > div.mo-io__cover",
+    "msg": "its first line sits 17px under the top edge of section#price, where the ground changes",
+    "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "flush",
+    "where": "footer.foot.footer > div.wrap > p.wordmark > span:nth-of-type(1) \"립\"",
+    "msg": "its first line sits 27px under the top edge of footer.foot.footer, where the ground changes",
+    "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav",
+    "where": "header.hdr > div.hdr-in > a.btn.btn--primary \"시작하기\"",
+    "msg": "the nav is lopsided: its last item ends 9px outside the content's edge (1376px), while its first starts on the other edge",
+    "fix": "start the nav's first item and end its last on the content's two edges",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "spill",
+    "where": "section#scenes > div.edge > svg",
+    "msg": "runs 15px past the bottom edge of the panel it sits on (section#top > div.band) (caught mid-way through a scroll-linked animation)",
+    "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "spill",
+    "where": "div.feat-stage > div.wrap.feat-wrap > article.art:nth-of-type(1) > div.scr \"듣기 3단계 ㅅ과 ㅈ 방금 들은 소리는? 소 조 초 고 기계 생성 음성 \"",
+    "msg": "runs 187px past the top edge of the panel it sits on (div.wrap.feat-wrap > article.art:nth-of-type(1) > div.art-fx.fx-glyph > svg.glyph) (inside a held section or scroll scene, whose motion --quick does not check)",
+    "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "spill",
+    "where": "div.wrap.feat-wrap > article.art:nth-of-type(2) > div.art-fx.fx-gather > span.gch:nth-of-type(3) \"오\"",
+    "msg": "runs 60px past the right edge of the panel it sits on (div.wrap.feat-wrap > article.art:nth-of-type(2) > div.art-fx.fx-gather > span.gch.keep:nth-of-type(1)) (inside a held section or scroll scene, whose motion --quick does not check)",
+    "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "spill",
+    "where": "div.wrap.feat-wrap > article.art:nth-of-type(2) > div.art-fx.fx-gather > span.gch:nth-of-type(4) \"이\"",
+    "msg": "runs 119px past the right edge of the panel it sits on (div.wrap.feat-wrap > article.art:nth-of-type(2) > div.art-fx.fx-gather > span.gch:nth-of-type(3)) (inside a held section or scroll scene, whose motion --quick does not check)",
+    "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "spill",
+    "where": "div.wrap.feat-wrap > article.art:nth-of-type(2) > div.art-fx.fx-gather > span.gch:nth-of-type(5) \"여\"",
+    "msg": "runs 59px past the top edge of the panel it sits on (div.wrap.feat-wrap > article.art:nth-of-type(1) > div.art-fx.fx-glyph > svg.glyph) (inside a held section or scroll scene, whose motion --quick does not check)",
+    "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "spill",
+    "where": "div.wrap.feat-wrap > article.art:nth-of-type(2) > div.art-fx.fx-gather > span.gch:nth-of-type(6) \"아\"",
+    "msg": "runs 93px past the top edge of the panel it sits on (div.wrap.feat-wrap > article.art:nth-of-type(1) > div.art-fx.fx-glyph > svg.glyph) (inside a held section or scroll scene, whose motion --quick does not check)",
+    "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "spill",
+    "where": "div.wrap.feat-wrap > article.art:nth-of-type(2) > div.art-fx.fx-gather > span.gch:nth-of-type(7) \"기\"",
+    "msg": "runs 80px past the top edge of the panel it sits on (div.wrap.feat-wrap > article.art:nth-of-type(1) > div.art-fx.fx-glyph > svg.glyph) (inside a held section or scroll scene, whose motion --quick does not check)",
+    "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "spill",
+    "where": "div.feat-stage > div.wrap.feat-wrap > article.art:nth-of-type(2) > div.scr \"독화 낱말 고르기 우유 ‘우’ 입술을 앞으로 둥글게 모아요. ‘유’ 둥근\"",
+    "msg": "runs 176px past the top edge of the panel it sits on (div.wrap.feat-wrap > article.art:nth-of-type(1) > div.art-fx.fx-glyph > svg.glyph) (inside a held section or scroll scene, whose motion --quick does not check)",
+    "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "spill",
+    "where": "div.feat-stage > div.wrap.feat-wrap > article.art:nth-of-type(3) > div.scr \"말하기 2/6 천천히 말씀해 주세요 참고 점수 82 점 예시 기기 안에서\"",
+    "msg": "runs 180px past the right edge of the panel it sits on (div.wrap.feat-wrap > article.art:nth-of-type(2) > div.scr > div.scr-in) (inside a held section or scroll scene, whose motion --quick does not check)",
+    "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "spill",
+    "where": "article.art:nth-of-type(3) > div.scr > div.scr-in > svg.s-pitch",
+    "msg": "runs 80px past the bottom edge of the panel it sits on (div.feat-stage > div.feat-bg > div.fbg:nth-of-type(3) > svg.fedge) (inside a held section or scroll scene, whose motion --quick does not check)",
+    "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "spill",
+    "where": "section#fit > div.deco > div.stk:nth-of-type(8) > svg",
+    "msg": "runs 58px past the bottom edge of the panel it sits on (section#fit > div.deco > div.stk:nth-of-type(4) > svg) (caught mid-way through a scroll-linked animation)",
+    "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "spill",
+    "where": "section#doka > div.rider > svg",
+    "msg": "runs 25px past the top edge of the panel it sits on (section#doka > div.edge > svg) (caught mid-way through a scroll-linked animation)",
+    "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "spill",
+    "where": "section#doka > div.wrap > div.poses > svg:nth-of-type(4)",
+    "msg": "runs 28px past the left edge of the panel it sits on (section#doka > div.deco > div.stk:nth-of-type(2) > svg) (caught mid-way through a scroll-linked animation)",
+    "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "overlap-text",
+    "where": "div.wrap.feat-wrap > article.art:nth-of-type(4) > div.art-copy > p.mega \"대화 카드\"",
+    "msg": "lies over the text \"듣기: 비슷한 두 소리, 눈으로 갈라 봐요.\" (div.art-copy > h3.say) (inside a held section or scroll scene, whose motion --quick does not check) (and 1 more like it: \"대화 카드: 현장에서는 큰 글씨로 보여 줘요\")",
+    "fix": "move the box off the text (or the text off the box)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "overlap-text",
+    "where": "div.wrap.feat-wrap > article.art:nth-of-type(4) > div.art-copy > p.body \"병원, 은행, 관공서, 식당에서 쓰는 말과 되묻는 말을 미리 연습해요. \"",
+    "msg": "lies over the text \"실시간 3D 얼굴이 낱말을 말해요. 3D를 못 여는 기기에서는 입모양 글\" (div.art-copy > p.body) (inside a held section or scroll scene, whose motion --quick does not check)",
+    "fix": "move the box off the text (or the text off the box)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "div.wrap.feat-wrap > article.art:nth-of-type(3) > div.art-copy > p.mega \"말하기\"",
+    "msg": "sits across the edge of a panel behind it (inside a held section or scroll scene, whose motion --quick does not check)",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "div.scr > div.scr-in > p.s-say > b \"주세요\"",
+    "msg": "cut 45px at the right by the overflow of div.feat-stage > div.wrap.feat-wrap > article.art:nth-of-type(3) > div.scr (inside a held section or scroll scene, whose motion --quick does not check) (and 1 more like it: \"기기 안에서 계산해요 · 진단·치료하지 않아\")",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "section#fit > div.deco > div.stk.stk-chip:nth-of-type(2) \"조\"",
+    "msg": "cut 28px by the left edge of the screen (caught mid-way through a scroll-linked animation) (and 2 more like it: \"조\", \"자\")",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "section#faq > div.deco > div.stk.stk-chip:nth-of-type(6) \"사\"",
+    "msg": "cut 20px by the right edge of the screen (caught mid-way through a scroll-linked animation)",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "scroll-linked",
+    "where": "section#doka \"조 소 도카가 옆에서 함께 봐요 도카는 “틀렸어요” 대신 “‘사’와 ‘자\"",
+    "msg": "moves with the scroll on a CSS scroll timeline (animation-timeline: view()) (inside a dealt moment's section, [data-moment]: expected on every kind, two moments at most, house rule; its still is judged under reduced motion)",
+    "fix": "remove the scroll-driven motion; motion lives inside a visual as a small loop",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "scroll-linked",
+    "where": "section#price \"베타 동안은 모두 무료 정식 출시 때 구독이 생겨요. 소통과 안전에 필요\"",
+    "msg": "moves with the scroll on a CSS scroll timeline (animation-timeline: view()) (inside a dealt moment's section, [data-moment]: expected on every kind, two moments at most, house rule; its still is judged under reduced motion)",
+    "fix": "remove the scroll-driven motion; motion lives inside a visual as a small loop",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "section#doka > div.wrap > p.mo-wh__text \"도카는 “틀렸어요” 대신 “‘사’와 ‘자’가 헷갈렸어요. 비교해 볼게요.\"",
+    "msg": "starts \"color\" (0.2 s) the moment it is scrolled into view (an IntersectionObserver) on span.mo-w:nth-of-type(1) (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "no-visual",
+    "where": "section#features \"눈으로 하는 연습 네 가지\"",
+    "msg": "pictures, effects and mocks cover 15% of this section; a feature section needs a visual (about 25% or more)",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "no-visual",
+    "where": "section#fit \"내 귀에 맞춰요\"",
+    "msg": "pictures, effects and mocks cover 20% of this section; a feature section needs a visual (about 25% or more)",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cta",
+    "where": "section#features \"눈으로 하는 연습 네 가지\"",
+    "msg": "a section over 1.5 screens long with no link or button in it",
+    "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-headline",
+    "where": "h1#h-hero \"소리가 보이는 연습실, 립랩\"",
+    "msg": "\"소리가 보이는 연습실, 립랩\": no category known to check it against (pass --category, or write the <title> as \"Name: what it is for whom\")",
+    "fix": "put the category noun in the h1 (and who it is for, or where), in 2 to 8 words",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "heading-scale",
+    "where": "ul.scene-row > li.scene:nth-of-type(1) > p.stat > span.num \"17.3\"",
+    "msg": "figures in 2 sizes, 37, 78px (\"1\" at 37.4px, \"17.3\" at 77.8px)",
+    "fix": "set the page's figures (stats, measures, prices) in one or two sizes",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "stagger",
+    "where": "section#fit > div.wrap > div.fit-grid > ol.steps \"1 정도를 골라요 기기와 평소 듣기를 고르면 시작점이 정해져요. 청력검사\"",
+    "msg": "3 rows start at 3 different left offsets (+0, +41, +84px) (caught mid-way through a scroll-linked animation)",
+    "fix": "start every row of the list on one left edge",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "stagger",
+    "where": "h2#h-faq \"자주 묻는 질문\"",
+    "msg": "the 2 lines of this heading start at 27, 80px: a headline broken across columns, read in a zigzag (caught mid-way through a scroll-linked animation)",
+    "fix": "start every row of the list on one left edge",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "top-stagger",
+    "where": "section#scenes > div.wrap > ul.scene-row \"17.3% 병원에 가고 싶어도 못 간 적 있는 장애인 비율이에요. 68.\"",
+    "msg": "3 boxes side by side start at different heights (+5, +0, +1px) (caught mid-way through a scroll-linked animation)",
+    "fix": "align the tops of the boxes in the row (one floor, one ceiling)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "off-grid",
+    "where": "section#price > div.wrap > div.price-grid > div.pbox.pbox--free \"계속 무료 청력 프로필과 소리 체크 대화 카드와 상황 카드 읽기 내 귀 \"",
+    "msg": "left edge at 60.5px, 3.5px off the page margin at 64px (10 elements) (caught mid-way through a scroll-linked animation)",
+    "fix": "move it onto the page margin, or the column edge its section uses",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "off-grid",
+    "where": "h2#h-scenes \"말소리는 자주 끊겨요\"",
+    "msg": "the section's heading starts at 11px, 53px off the page margin (64px), and no other section starts there (caught mid-way through a scroll-linked animation)",
+    "fix": "move it onto the page margin, or the column edge its section uses",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "off-grid",
+    "where": "h2#h-faq \"자주 묻는 질문\"",
+    "msg": "the section's heading starts at -124px, 188px off the page margin (64px), and no other section starts there (caught mid-way through a scroll-linked animation)",
+    "fix": "move it onto the page margin, or the column edge its section uses",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "col-edge",
+    "where": "section#faq > div.wrap.faq-grid > div.faq-list \"청력검사나 의료기기인가요? 들리는 소리는 사람 목소리인가요? 말하기 연습\"",
+    "msg": "the second column starts at 4 places: 686px (section#faq), 773px (section#fit), 943px (section#top), 973px (section#features)",
+    "fix": "start the second column of every split on the same one or two grid columns",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "right-edge",
+    "where": "section#scenes > div.wrap > ul.scene-row > li.scene:nth-of-type(3) \"목소리만 전화는 입모양이 없어서 알아듣기가 더 어려워요.\"",
+    "msg": "its right edge runs 2px past the content's right edge (1377px, where 8 boxes end) (caught mid-way through a scroll-linked animation)",
+    "fix": "end it on the content's right edge, like the other blocks of its section",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tilt",
+    "where": "section#top > div.deco > div.stk:nth-of-type(1)",
+    "msg": "rotated 17.5° (caught mid-way through a scroll-linked animation) (and 13 more like it: div.stk:nth-of-type(3), div.stk:nth-of-type(7), div.stk:nth-of-type(8), \"‘소’와 ‘조’를 눌러 보세요 소 조 ‘소’\", ...)",
+    "fix": "set it straight",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tilt",
+    "where": "section#top > div.deco > div.stk:nth-of-type(2)",
+    "msg": "rotated -5.8° (caught mid-way through a scroll-linked animation) (and 34 more like it: div.stk:nth-of-type(4), \"바\", \"내 귀에 맞춤 대화 카드 베타 무료 바 · \", div.stk:nth-of-type(5), ...)",
+    "fix": "set it straight",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tilt",
+    "where": "div.wrap.feat-wrap > article.art:nth-of-type(2) > div.art-fx.fx-gather > span.gch.keep:nth-of-type(1) \"우\"",
+    "msg": "rotated 95.0° (inside a held section or scroll scene, whose motion --quick does not check) (and 5 more like it: \"유\", \"이\", \"여\", \"아\", ...)",
+    "fix": "set it straight",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tilt",
+    "where": "div.wrap.feat-wrap > article.art:nth-of-type(2) > div.art-fx.fx-gather > span.gch:nth-of-type(3) \"오\"",
+    "msg": "rotated -42.0° (inside a held section or scroll scene, whose motion --quick does not check) (and 1 more like it: \"기\")",
+    "fix": "set it straight",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tilt",
+    "where": "div.wrap.feat-wrap > article.art:nth-of-type(2) > div.art-copy > p.mega \"독화\"",
+    "msg": "skewed -7.2° (inside a held section or scroll scene, whose motion --quick does not check) (and 1 more like it: \"말하기\")",
+    "fix": "set it straight",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "busy-ground",
+    "where": "h2#h-final \"오늘 5분, 소리를 눈으로 만나요\"",
+    "msg": "text over a busy part of a effect (its luminance varies by 0.27 under the words) (caught mid-way through a scroll-linked animation)",
+    "fix": "move the text to a calm part of the picture, or put it on a panel",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#top / section#scenes",
+    "msg": "the sections overlap by 84px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#scenes / section#features",
+    "msg": "the sections overlap by 84px (one is held on screen while the other slides over it)",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#features / section#fit",
+    "msg": "the sections overlap by 43px (one is held on screen while the other slides over it)",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#faq / section#start",
+    "msg": "the sections overlap by 129px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "proximity",
+    "where": "div.wrap > div.fit-grid > div.fit-art > p.paid \"내 상황 맞춤 연습 내 상황을 적으면 연습 문장을 만들어 줘요. 정식 출\"",
+    "msg": "touches the picture or panel above it (1px) (caught mid-way through a scroll-linked animation)",
+    "fix": "leave 8px or more between a picture and its caption, and more between rows than inside a row",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "heading-align",
+    "where": "h2#h-final \"오늘 5분, 소리를 눈으로 만나요\"",
+    "msg": "4 section headings sit on the left, 1 centred: \"오늘 5분, 소리를 눈으로 만나요\"",
+    "fix": "set every section heading in one place: all on the left grid, or all centred",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fake-button",
+    "where": "div.wrap.hero-grid > div.hero-copy > div.btn-row > p.fact \"베타 동안 모두 무료\"",
+    "msg": "\"베타 동안 모두 무료\" looks like a button (slanted (rotated -3°), fill #46ddb8, outline #1a1530) but is not a link or a button (caught mid-way through a scroll-linked animation)",
+    "fix": "make it a real link or button, or drop its button look",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "orphan",
+    "where": "div.wrap > div.fit-grid > ol.steps > li:nth-of-type(3) \"3 직접 골라도 돼요 듣기, 독화, 말하기, 상황 대화를 언제든 열어요.\"",
+    "msg": "its last line holds only \"않아요.\" (caught mid-way through a scroll-linked animation) (and 1 more like it: \"듣기, 독화, 말하기, 상황 대화를 언제든 \")",
+    "fix": "rebalance the text (text-wrap: pretty, or a shorter line) so the last line holds more than one short word",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-length",
+    "where": "section#faq \"자주 묻는 질문\"",
+    "msg": "1 section over 90 words a screen outside the UI mocks (\"자주 묻는 질문\" 143); 52 words a screen across the page (574 words in 11 screens): a tech page says it in about 80 or fewer",
+    "fix": "cut every section to its heading, one line and the product UI: the UI says the rest; no second paragraph, no list of feature sentences",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-current",
+    "where": "header.hdr",
+    "msg": "the nav stays on screen with 4 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)",
+    "fix": "mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "grounds",
+    "where": "section#scenes \"말소리는 자주 끊겨요 병원 접수, 회의실, 전화 한 통. 난청이 있는 분\"",
+    "msg": "8 flat grounds across the page (#fff3d1 section x2, #46ddb8 section, #7ab0ff section, #ff7db8 section, #9ad8ff section, #ffa53a section, #fff9ec section, #ffd12e section): three at most (the base, a surface, an inverse)",
+    "fix": "three flat grounds at most (the base, one surface, one inverse): lay the other bands on one of them",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "visual-caption",
+    "where": "article.art:nth-of-type(3) > div.scr > div.scr-in > p.s-score \"참고 점수 82 점 예시\"",
+    "msg": "a muted 15px line of 2 rows sits 14px under the drawing (svg): it reads as a caption: \"참고 점수 82 점 예시\"; no caption or description under any image, render or visual (house rule)",
+    "fix": "take the line away: no caption or description under, over or on any image, render or visual; a licence credit goes in one footer line",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "visual-empty",
+    "where": "article.art:nth-of-type(3) > div.scr > div.scr-in > svg.s-pitch \"drawing (svg)\"",
+    "msg": "the drawing (svg) shows nothing at 1440px: 1 colour in its 247x130px, 100% one colour, an empty ground or frame where the visual should be; it sits in a held sticky stage",
+    "fix": "make the visual draw at this width: a picture that loads, an effect that renders, or its still fallback; never an empty ground or frame",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "visual-empty",
+    "where": "section#fit > div.edge > svg \"drawing (svg)\"",
+    "msg": "the drawing (svg) is nearly empty at 1440px: 5 colours in its 2880x86px, 47.8% one colour (50% of it on screen) (a thin line drawing or a logo can be this plain: look at it)",
+    "fix": "make the visual draw at this width: a picture that loads, an effect that renders, or its still fallback; never an empty ground or frame",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "visual-empty",
+    "where": "section#doka > div.deco > div.stk:nth-of-type(6) > svg \"drawing (svg)\"",
+    "msg": "the drawing (svg) is nearly empty at 1440px: 5 colours in its 166x166px, 92.6% one colour (77% of it on screen) (a thin line drawing or a logo can be this plain: look at it); it sits in a scroll scene",
+    "fix": "make the visual draw at this width: a picture that loads, an effect that renders, or its still fallback; never an empty ground or frame",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "effect-kind",
+    "where": "canvas#fx",
+    "msg": "particle code or heavy canvas 2D drawing on a software page (780 shapes a second): check it is a deliberate scene",
+    "fix": "keep particles to the one big scene, or take them off",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "skip-link",
+    "where": "a.skip \"본문으로 바로가기\"",
+    "msg": "the first Tab stop is \"본문으로 바로가기\", not a skip link: a keyboard user tabs through the whole nav on every visit",
+    "fix": "add the starter's skip link as the header's first child: <a class=\"skip-link\" href=\"#top\">Skip to content</a>",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "action-repeat",
+    "where": "header.hdr > div.hdr-in > a.btn.btn--primary:nth-of-type(2) \"시작하기\"",
+    "msg": "\"시작하기\" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it",
+    "fix": "show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "hero-screen",
+    "where": "section#scenes \"초이고 말소리는 자주 끊겨요 병원 접수, 회의실, 전화 한 통. 난청이 \"",
+    "msg": "171px of the next section shows on the first screen (from 729px on a 900px screen): nothing below the hero shows at load (it was moving as it was read: told as a WARN, look at it at rest) (SR-1)",
+    "fix": "end the hero at the fold so nothing of the next section shows at load (hero height: 100svh)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "one-heading",
+    "where": "h2#h-feat \"눈으로 하는 연습 네 가지\"",
+    "msg": "headings of two sections show whole on one screen at 17 of 199 scroll positions (8.5%; at scroll 1100, 1150, 1200, 1250px), here with \"이\": at most 3% on a desktop (it sits in a part held on screen as the page scrolls: told as a WARN) (SR-5)",
+    "fix": "make the sections one screen tall so their headings sit a screen apart and two never share one",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "container-edges",
+    "where": "div.wrap > div.fit-grid > div.fit-art > p.paid \"내 상황 맞춤 연습 내 상황을 적으면 연습 문장을 만들어 줘요. 정식 출\"",
+    "msg": "1 text block starts on a left line at x 796, 796px from the container's left: text starts on the container's left, or on one split line (x 610, 732, 854) (it was moving as it was read: told as a WARN, look at it at rest) (SR-6)",
+    "fix": "start the text on the container's left, or on the one split line every split shares",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "container-edges",
+    "where": "section#start > div.wrap.final-in > p.say \"시작하면 먼저 내 귀 이야기를 물어봐요. 모르는 건 ‘잘 모르겠어요’로 \"",
+    "msg": "1 text block starts on a left line at x 435, 435px from the container's left: text starts on the container's left, or on one split line (x 610, 732, 854) (it was moving as it was read: told as a WARN, look at it at rest) (and 13 more like it: x 341, \"오늘 5분, 소리를 눈으로 만나요\", x 176) (SR-6)",
+    "fix": "start the text on the container's left, or on the one split line every split shares",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "container-edges",
+    "where": "h2#h-final \"오늘 5분, 소리를 눈으로 만나요\"",
+    "msg": "\"오늘 5분, 소리를 눈으로 만나요\" is set centred across 1001px, over half the 1440px container: text that wide is set left (it was moving as it was read: told as a WARN, look at it at rest) (SR-6)",
+    "fix": "set the text left (text-align: start)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "container-edges",
+    "where": "div.wrap.feat-wrap > article.art:nth-of-type(1) > div.art-fx.fx-glyph > svg.glyph \"소조 소조\"",
+    "msg": "a <svg> over half the container wide runs 469-1420px, not on the container's lines at 0-1440px (it sits in a part held on screen as the page scrolls: told as a WARN) (SR-6)",
+    "fix": "run the picture or box from the container's left line to its right line, or put it in a row or a split",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "row-lines",
+    "where": "section#scenes > div.wrap > ul.scene-row \".ll-b{fill:var(--brand,var(--c-brand,#15\"",
+    "msg": "a row of 2 items: its first item starts at 508px, the container's left line at 0px; its last item ends at 1379px, the container's right line at 1440px; its items are 253/251px tall, not one height (2px either way) (it was moving as it was read: told as a WARN, look at it at rest) (and 1 more like it: \"계속 무료 청력 프로필과 소리 체크 대화 카\") (SR-7)",
+    "fix": "start the row's first item on the container's left line and end its last on the right line, every item one height",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "split-pair",
+    "where": "section#fit > div.wrap > div.fit-grid \"1정도를 골라요기기와 평소 듣기를 고르면 시작점이 정해져요. 청력검사가 \"",
+    "msg": "the two columns of the split start 256px apart at the top: a split's columns are top-aligned, 8px either way (it was moving as it was read: told as a WARN, look at it at rest) (SR-8)",
+    "fix": "top-align both columns of the split (align-items: start)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "split-pair",
+    "where": "section#top > div.wrap.hero-grid \"소리가 보이는 연습실, 립랩 비슷한 말소리를 모양으로 보여 주고, 내 귀\"",
+    "msg": "the two columns of the split start 25px apart at the top (centred on each other): a split's columns are top-aligned, 8px either way (it was moving as it was read: told as a WARN, look at it at rest) (SR-8)",
+    "fix": "top-align both columns of the split (align-items: start)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "split-pair",
+    "where": "section#faq > div.wrap.faq-grid \"자주 묻는 질문 하지 않는 일과 음성·개인정보 기준을 먼저 적어 둬요. \"",
+    "msg": "the split's columns are off the page's one pair of lines: its right column starts at x 686, the first split's at 943; its right column starts at x 686, on none of the split lines 610 (k=5), 732 (k=6), 854 (k=7) (it was moving as it was read: told as a WARN, look at it at rest) (SR-8)",
+    "fix": "start every split's right column on one shared line (wrap.left + k x (width + 24) / 12, k 5, 6 or 7; 6 on a place page) and end the left one 24px before it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "spill",
+    "where": "section#fit > div.rider > svg",
+    "msg": "runs 28px past the bottom edge of the panel it sits on (section#features) (caught mid-way through a scroll-linked animation)",
+    "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "spill",
+    "where": "section#doka > div.edge > svg",
+    "msg": "runs 24px past the bottom edge of the panel it sits on (section#fit > div.band.band--b) (caught mid-way through a scroll-linked animation)",
+    "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "spill",
+    "where": "section#faq > div.rider > svg",
+    "msg": "runs 30px past the bottom edge of the panel it sits on (section#price) (caught mid-way through a scroll-linked animation)",
+    "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "overlap-text",
+    "where": "div.wrap.feat-wrap > article.art:nth-of-type(4) > div.art-copy > h3.say \"대화 카드: 현장에서는 큰 글씨로 보여 줘요.\"",
+    "msg": "lies over the text \"독화\" (p.s-top > b) (inside a held section or scroll scene, whose motion --quick does not check)",
+    "fix": "move the box off the text (or the text off the box)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tap-size",
+    "where": "div:nth-of-type(2) > ul.src > li:nth-of-type(1) > a \"2023 장애인 실태조사 보도(뉴데일리)\"",
+    "msg": "a 241x28px tap target: under the 44px a phone needs",
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box",
+    "widths": [
+     390,
+     320
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "h1#h-hero > span.h1-l:nth-of-type(1) \"소리가 보이는\"",
+    "msg": "sits across the edge of a panel behind it (caught mid-way through a scroll-linked animation)",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "section#scenes > div.deco > div.stk.stk-chip:nth-of-type(3) \"고\"",
+    "msg": "cut 20px by the right edge of the screen (caught mid-way through a scroll-linked animation)",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "div.wrap.feat-wrap > article.art:nth-of-type(2) > div.art-fx.fx-gather > span.gch:nth-of-type(3) \"오\"",
+    "msg": "cut 38px by the left edge of the screen (inside a held section or scroll scene, whose motion --quick does not check) (and 1 more like it: \"기\")",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "div.wrap.feat-wrap > article.art:nth-of-type(2) > div.art-fx.fx-gather > span.gch:nth-of-type(4) \"이\"",
+    "msg": "sits across the edge of a panel behind it (inside a held section or scroll scene, whose motion --quick does not check) (and 2 more like it: \"독화\", \"대화 카드\")",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "div.scr > div.scr-in > p.s-top > b \"독화\"",
+    "msg": "cut 20px at the left by the overflow of div.feat-stage > div.wrap.feat-wrap > article.art:nth-of-type(2) > div.scr (inside a held section or scroll scene, whose motion --quick does not check) (and 4 more like it: \"‘우’ 입술을 앞으로 둥글게 모아요.\", \"‘우’\", \"‘유’ 둥근 입을 지키며 이어 가요.\", \"‘유’\")",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "article.art:nth-of-type(2) > div.scr > div.scr-in > p.s-note \"기계로 만든 입 · 진단·치료하지 않아요\"",
+    "msg": "cut 12px at the bottom by the overflow of div.feat-stage > div.wrap.feat-wrap > article.art:nth-of-type(2) > div.scr (inside a held section or scroll scene, whose motion --quick does not check)",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "div.scr > div.scr-in > p.s-top > b \"말하기\"",
+    "msg": "cut 24px at the right by the overflow of div.feat-stage > div.wrap.feat-wrap > article.art:nth-of-type(3) > div.scr (inside a held section or scroll scene, whose motion --quick does not check) (and 5 more like it: \"천천히 말씀해 주세요\", \"주세요\", \"참고 점수 82 점 예시\", \"기기 안에서 계산해요 · 진단·치료하지 않아\", ...)",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "section#doka > div.deco > div.stk.stk-chip \"고\"",
+    "msg": "cut 12px by the left edge of the screen (caught mid-way through a scroll-linked animation)",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "scroll-linked",
+    "where": "section#doka \"고 도카가 옆에서 함께 봐요 도카는 “틀렸어요” 대신 “‘사’와 ‘자’가\"",
+    "msg": "moves with the scroll on a CSS scroll timeline (animation-timeline: view()) (inside a dealt moment's section, [data-moment]: expected on every kind, two moments at most, house rule; its still is judged under reduced motion)",
+    "fix": "remove the scroll-driven motion; motion lives inside a visual as a small loop",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "off-grid",
+    "where": "section#top > div.wrap.hero-grid > div.live \"‘소’와 ‘조’를 눌러 보세요 소 조 ‘소’는 ㅅ이 길게 바람처럼 번진 \"",
+    "msg": "left edge at 17px, 3px off the page margin at 20px (23 elements, like p.fact) (caught mid-way through a scroll-linked animation)",
+    "fix": "move it onto the page margin, or the column edge its section uses",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "off-grid",
+    "where": "div.wrap > div.fit-grid > div.fit-art > svg.fit-svg \".ll-b{fill:var(--brand,var(--c-brand,#15\"",
+    "msg": "left edge at 14.5px, 5.5px off the page margin at 20px (23 elements, like p.paid) (caught mid-way through a scroll-linked animation)",
+    "fix": "move it onto the page margin, or the column edge its section uses",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "right-edge",
+    "where": "div.wrap > div.fit-grid > div.fit-art > svg.fit-svg \".ll-b{fill:var(--brand,var(--c-brand,#15\"",
+    "msg": "its right edge runs 6px past the content's right edge (370px, where 13 boxes end) (caught mid-way through a scroll-linked animation)",
+    "fix": "end it on the content's right edge, like the other blocks of its section",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tilt",
+    "where": "section#top > div.band \"베타 무료 사 · 자 독화 하루 5~10분 바 · 파 소 · 조 우유 대\"",
+    "msg": "rotated -2.2° (caught mid-way through a scroll-linked animation) (and 8 more like it: div.stk:nth-of-type(1), div.stk:nth-of-type(2), div.stk:nth-of-type(1), div.stk:nth-of-type(5), ...)",
+    "fix": "set it straight",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tilt",
+    "where": "div.wrap.feat-wrap > article.art:nth-of-type(3) > div.art-copy > p.mega \"말하기\"",
+    "msg": "skewed -6.5° (inside a held section or scroll scene, whose motion --quick does not check) (and 1 more like it: \"대화 카드\")",
+    "fix": "set it straight",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tilt",
+    "where": "div.wrap.feat-wrap > article.art:nth-of-type(4) > div.art-fx.fx-card > p.bigcard \"접수할 때 글로 적어 주세요\"",
+    "msg": "rotated 5.0° (inside a held section or scroll scene, whose motion --quick does not check)",
+    "fix": "set it straight",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#price / section#faq",
+    "msg": "the sections overlap by 20px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "orphan",
+    "where": "p#wread \"‘소’는 ㅅ이 길게 바람처럼 번진 뒤 모음이 와요.\"",
+    "msg": "its last line holds only \"와요.\" (caught mid-way through a scroll-linked animation) (and 2 more like it: \"내 상황 맞춤 연습 내 상황을 적으면 연습 \", \"시작하면 먼저 내 귀 이야기를 물어봐요. 모\")",
+    "fix": "rebalance the text (text-wrap: pretty, or a shorter line) so the last line holds more than one short word",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "orphan",
+    "where": "article.art:nth-of-type(3) > div.scr > div.scr-in > p.s-say \"천천히 말씀해 주세요\"",
+    "msg": "its last line holds only \"주세요\" (inside a held section or scroll scene, whose motion --quick does not check) (and 1 more like it: \"천천히 말씀해 주세요\")",
+    "fix": "rebalance the text (text-wrap: pretty, or a shorter line) so the last line holds more than one short word",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "grounds",
+    "where": "section#scenes \"고 고 말소리는 자주 끊겨요 병원 접수, 회의실, 전화 한 통. 난청이 \"",
+    "msg": "9 flat grounds across the page (#fff3d1 section x3, #ffffff band x5, #46ddb8 section, #7ab0ff section, #ff7db8 section, #9ad8ff section, #ffa53a section, #fff9ec section, #ffd12e section): three at most (the base, a surface, an inverse)",
+    "fix": "three flat grounds at most (the base, one surface, one inverse): lay the other bands on one of them",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fold-cut",
+    "where": "p#wread \"‘소’는 ㅅ이 길게 바람처럼 번진 뒤 모음이 와요.\"",
+    "msg": "a line of the hero text is sliced by the bottom of the first screen",
+    "fix": "size the hero so the heading ends above the fold, or starts below it",
+    "widths": [
+     320
+    ],
+    "from": "consistency"
+   }
+  ],
+  "crashed": [],
+  "seconds": {
+   "consistency": 152,
+   "layout": 13
+  }
+ },
+ "open": [
+  {
+   "check": "flush",
+   "where": "section#scenes > div.edge > svg",
+   "msg": "its first line sits -115px under the top edge of section#scenes, where the ground changes",
+   "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "flush"
+   ],
+   "wheres": [
+    "section#scenes > div.edge > svg"
+   ]
+  },
+  {
+   "check": "flush",
+   "where": "section#features > div.edge > svg",
+   "msg": "its first line sits -84px under the top edge of section#features, where the ground changes",
+   "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "flush"
+   ],
+   "wheres": [
+    "section#features > div.edge > svg"
+   ]
+  },
+  {
+   "check": "flush",
+   "where": "section#fit > div.edge > svg",
+   "msg": "its first line sits -115px under the top edge of section#fit, where the ground changes",
+   "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "flush"
+   ],
+   "wheres": [
+    "section#fit > div.edge > svg"
+   ]
+  },
+  {
+   "check": "flush",
+   "where": "section#doka > div.edge > svg",
+   "msg": "its first line sits -115px under the top edge of section#doka, where the ground changes",
+   "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "flush"
+   ],
+   "wheres": [
+    "section#doka > div.edge > svg"
+   ]
+  },
+  {
+   "check": "flush",
+   "where": "section#faq > div.edge > svg",
+   "msg": "its first line sits -115px under the top edge of section#faq, where the ground changes",
+   "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "flush"
+   ],
+   "wheres": [
+    "section#faq > div.edge > svg"
+   ]
+  },
+  {
+   "check": "flush",
+   "where": "section#start > div.edge > svg",
+   "msg": "its first line sits -115px under the top edge of section#start, where the ground changes",
+   "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "flush"
+   ],
+   "wheres": [
+    "section#start > div.edge > svg"
+   ]
+  },
+  {
+   "check": "marquee",
+   "where": "section#top > div.band > div.band-row \"내 귀에 맞춤 대화 카드 베타 무료 바 · 파 소 · 조 초 · 고 하루\"",
+   "msg": "a running line of text, cut mid-word at the edge of the screen in every still",
+   "fix": "drop the running line, or set it as full words that fit the screen",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "marquee"
+   ],
+   "wheres": [
+    "section#top > div.band > div.band-row \"내 귀에 맞춤 대화 카드 베타 무료 바 · 파 소 · 조 초 · 고 하루\""
+   ]
+  },
+  {
+   "check": "marquee",
+   "where": "section#fit > div.band.band--b > div.band-row \"듣기 초 · 고 우유 바 · 파 사 · 자 하루 5~10분 베타 무료 독\"",
+   "msg": "a running line of text, cut mid-word at the edge of the screen in every still",
+   "fix": "drop the running line, or set it as full words that fit the screen",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "marquee"
+   ],
+   "wheres": [
+    "section#fit > div.band.band--b > div.band-row \"듣기 초 · 고 우유 바 · 파 사 · 자 하루 5~10분 베타 무료 독\""
+   ]
+  },
+  {
+   "check": "scroll-linked",
+   "where": "section#top \"바 소리가 보이는 연습실, 립랩 비슷한 말소리를 모양으로 보여 주고, 내\"",
+   "msg": "moves with the scroll on a CSS scroll timeline (animation-timeline: view())",
+   "fix": "remove the scroll-driven motion; motion lives inside a visual as a small loop",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-linked"
+   ],
+   "wheres": [
+    "section#top \"바 소리가 보이는 연습실, 립랩 비슷한 말소리를 모양으로 보여 주고, 내\""
+   ]
+  },
+  {
+   "check": "scroll-linked",
+   "where": "section#scenes \"말소리는 자주 끊겨요 병원 접수, 회의실, 전화 한 통. 난청이 있는 분\"",
+   "msg": "moves with the scroll on a CSS scroll timeline (animation-timeline: view())",
+   "fix": "remove the scroll-driven motion; motion lives inside a visual as a small loop",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-linked"
+   ],
+   "wheres": [
+    "section#scenes \"말소리는 자주 끊겨요 병원 접수, 회의실, 전화 한 통. 난청이 있는 분\""
+   ]
+  },
+  {
+   "check": "scroll-linked",
+   "where": "section#fit \"바 조 내 귀에 맞춰요 청력도, 쓰는 기기도 사람마다 달라요. 그래서 모\"",
+   "msg": "moves with the scroll on a CSS scroll timeline (animation-timeline: view())",
+   "fix": "remove the scroll-driven motion; motion lives inside a visual as a small loop",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-linked"
+   ],
+   "wheres": [
+    "section#fit \"바 조 내 귀에 맞춰요 청력도, 쓰는 기기도 사람마다 달라요. 그래서 모\""
+   ]
+  },
+  {
+   "check": "scroll-linked",
+   "where": "section#faq \"유 고 사 자주 묻는 질문 하지 않는 일과 음성·개인정보 기준을 먼저 적\"",
+   "msg": "moves with the scroll on a CSS scroll timeline (animation-timeline: view())",
+   "fix": "remove the scroll-driven motion; motion lives inside a visual as a small loop",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-linked"
+   ],
+   "wheres": [
+    "section#faq \"유 고 사 자주 묻는 질문 하지 않는 일과 음성·개인정보 기준을 먼저 적\""
+   ]
+  },
+  {
+   "check": "scroll-linked",
+   "where": "section#start \"오늘 5분, 소리를 눈으로 만나요 시작하면 먼저 내 귀 이야기를 물어봐요\"",
+   "msg": "moves with the scroll on a CSS scroll timeline (animation-timeline: view())",
+   "fix": "remove the scroll-driven motion; motion lives inside a visual as a small loop",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-linked"
+   ],
+   "wheres": [
+    "section#start \"오늘 5분, 소리를 눈으로 만나요 시작하면 먼저 내 귀 이야기를 물어봐요\""
+   ]
+  },
+  {
+   "check": "no-visual",
+   "where": "section#scenes \"말소리는 자주 끊겨요\"",
+   "msg": "pictures, effects and mocks cover 14% of this section; a feature section needs a visual (about 25% or more)",
+   "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "no-visual"
+   ],
+   "wheres": [
+    "section#scenes \"말소리는 자주 끊겨요\""
+   ]
+  },
+  {
+   "check": "heading-scale",
+   "where": "h2#h-scenes \"말소리는 자주 끊겨요\"",
+   "msg": "h2 headings in 3 sizes, 40.3px (\"눈으로 하는 연습 네 가지\") to 121px (x3.00)",
+   "fix": "size headings by level: the h1 largest, one size per level, each level below the one above",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "heading-scale"
+   ],
+   "wheres": [
+    "h2#h-scenes \"말소리는 자주 끊겨요\""
+   ]
+  },
+  {
+   "check": "off-grid",
+   "where": "div.foot-grid > div:nth-of-type(1) > ul > li:nth-of-type(1) \"립랩은 학습·연습 도구예요. 의료기기가 아니며 진단·치료하지 않아요.\"",
+   "msg": "left edge at 81.5px, 17.5px off the page margin at 64px (10 elements, like p.foot-h); 6 more in this section off the grid too (li:nth-of-type(2) at 81.5px, li:nth-of-type(3) at 81.5px, li:nth-of-type(4) at 81.5px, li:nth-of-type(5) at 81.5px, ...)",
+   "fix": "move it onto the page margin, or the column edge its section uses",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "off-grid"
+   ],
+   "wheres": [
+    "div.foot-grid > div:nth-of-type(1) > ul > li:nth-of-type(1) \"립랩은 학습·연습 도구예요. 의료기기가 아니며 진단·치료하지 않아요.\""
+   ]
+  },
+  {
+   "check": "text-contrast",
+   "where": "div.wrap.feat-wrap > article.art:nth-of-type(2) > div.art-copy > h3.say \"독화: 입모양을 보고 낱말을 골라요.\"",
+   "msg": "a caption, label or muted line in #73a5f0 on #7ab0ff reads 1.14:1 (needs 3:1)",
+   "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-contrast"
+   ],
+   "wheres": [
+    "div.wrap.feat-wrap > article.art:nth-of-type(2) > div.art-copy > h3.say \"독화: 입모양을 보고 낱말을 골라요.\""
+   ]
+  },
+  {
+   "check": "text-contrast",
+   "where": "div.wrap.feat-wrap > article.art:nth-of-type(2) > div.art-copy > p.body \"실시간 3D 얼굴이 낱말을 말해요. 3D를 못 여는 기기에서는 입모양 글\"",
+   "msg": "body text in #73a5f0 on #7ab0ff reads 1.14:1 (needs 7:1)",
+   "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-contrast"
+   ],
+   "wheres": [
+    "div.wrap.feat-wrap > article.art:nth-of-type(2) > div.art-copy > p.body \"실시간 3D 얼굴이 낱말을 말해요. 3D를 못 여는 기기에서는 입모양 글\""
+   ]
+  },
+  {
+   "check": "text-contrast",
+   "where": "div.wrap.feat-wrap > article.art:nth-of-type(3) > div.art-copy > p.body \"목표 선 위에 내 선이 겹쳐요. 줄 세우지 않고 내 지난 기록과 견줘요.\"",
+   "msg": "body text in #4e613a on #a3e04b reads 4.29:1 (needs 7:1)",
+   "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-contrast"
+   ],
+   "wheres": [
+    "div.wrap.feat-wrap > article.art:nth-of-type(3) > div.art-copy > p.body \"목표 선 위에 내 선이 겹쳐요. 줄 세우지 않고 내 지난 기록과 견줘요.\""
+   ]
+  },
+  {
+   "check": "section-height",
+   "where": "section#fit \"말 내 귀에 맞춰요 청력도, 쓰는 기기도 사람마다 달라요. 그래서 모두에\"",
+   "msg": "the section's content does not fit it: its lowest content ends 847px below its top, past 828px (the section less 72px of bottom padding); 3 parts lie outside the section's box (SR-2)",
+   "fix": "fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-height"
+   ],
+   "wheres": [
+    "section#fit \"말 내 귀에 맞춰요 청력도, 쓰는 기기도 사람마다 달라요. 그래서 모두에\""
+   ]
+  },
+  {
+   "check": "section-height",
+   "where": "section#scenes \"초이고 말소리는 자주 끊겨요 병원 접수, 회의실, 전화 한 통. 난청이 \"",
+   "msg": "the section's content does not fit it: 1 part lies outside the section's box (SR-2)",
+   "fix": "fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-height"
+   ],
+   "wheres": [
+    "section#scenes \"초이고 말소리는 자주 끊겨요 병원 접수, 회의실, 전화 한 통. 난청이 \"",
+    "section#scenes > div.edge"
+   ]
+  },
+  {
+   "check": "section-air",
+   "where": "section#features \"눈으로 하는 연습 네 가지 소조 소조 듣기 듣기: 비슷한 두 소리, 눈으\"",
+   "msg": "the content fills 20.5% of the section's height (741 of 3600px): 55% or more (40% WARN) (SR-3)",
+   "fix": "fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-air"
+   ],
+   "wheres": [
+    "section#features \"눈으로 하는 연습 네 가지 소조 소조 듣기 듣기: 비슷한 두 소리, 눈으\""
+   ]
+  },
+  {
+   "check": "one-section",
+   "where": "section#top > div.band \"듣기소 · 조사 · 자바 · 파베타 무료초 · 고말하기하루 5~10분대화\"",
+   "msg": "a band: a box 108% of the section wide on a ground of its own that holds only text: the section's own ground is the band (SR-4)",
+   "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "one-section"
+   ],
+   "wheres": [
+    "section#top > div.band \"듣기소 · 조사 · 자바 · 파베타 무료초 · 고말하기하루 5~10분대화\""
+   ]
+  },
+  {
+   "check": "one-section",
+   "where": "section#fit > div.band.band--b \"독화사 · 자말하기베타 무료하루 5~10분내 귀에 맞춤우유대화 카드바 ·\"",
+   "msg": "a band: a box 108% of the section wide on a ground of its own that holds only text: the section's own ground is the band (SR-4)",
+   "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "one-section"
+   ],
+   "wheres": [
+    "section#fit > div.band.band--b \"독화사 · 자말하기베타 무료하루 5~10분내 귀에 맞춤우유대화 카드바 ·\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "section#top \"소리가 보이는 연습실, 립랩 비슷한 말소리를 모양으로 보여 주고, 내 귀\"",
+   "msg": "the content of section 1 runs 0px from the left and 0px from the right: the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
+   "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "section#top \"소리가 보이는 연습실, 립랩 비슷한 말소리를 모양으로 보여 주고, 내 귀\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "section#scenes \"초이고 말소리는 자주 끊겨요 병원 접수, 회의실, 전화 한 통. 난청이 \"",
+   "msg": "the content of section 2 runs 0px from the left and 0px from the right: the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (and 8 more like it: \"눈으로 하는 연습 네 가지 소조 소조 듣기 \", \"말 내 귀에 맞춰요 청력도, 쓰는 기기도 사\", \"눈유 도카가 옆에서 함께 봐요 도카는 “틀렸\") (SR-6)",
+   "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "section#scenes \"초이고 말소리는 자주 끊겨요 병원 접수, 회의실, 전화 한 통. 난청이 \""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "a.skip \"본문으로 바로가기\"",
+   "msg": "a <a> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+   "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "a.skip \"본문으로 바로가기\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "header.hdr \"립랩 기능맞춤요금질문 움직임 멈추기 시작하기\"",
+   "msg": "a <header> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (and 24 more like it: canvas#fx, \"립랩 알려 드려요 립랩은 학습·연습 도구예요\", canvas#balls) (SR-6)",
+   "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "header.hdr \"립랩 기능맞춤요금질문 움직임 멈추기 시작하기\""
+   ]
+  },
+  {
+   "check": "row-lines",
+   "where": "footer.foot.footer > div.wrap > p.wordmark \"립랩\"",
+   "msg": "a row of 2 items: its first item starts at 63px, the container's left line at 0px; its last item ends at 532px, the container's right line at 1440px (2px either way) (SR-7)",
+   "fix": "start the row's first item on the container's left line and end its last on the right line, every item one height",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "row-lines"
+   ],
+   "wheres": [
+    "footer.foot.footer > div.wrap > p.wordmark \"립랩\""
+   ]
+  },
+  {
+   "check": "row-lines",
+   "where": "footer.foot.footer > div.wrap > div.foot-grid \"알려 드려요 립랩은 학습·연습 도구예요. 의료기기가 아니며 진단·치료하지\"",
+   "msg": "a row of 2 items: its first item starts at 63px, the container's left line at 0px; its last item ends at 1377px, the container's right line at 1440px (2px either way) (SR-7)",
+   "fix": "start the row's first item on the container's left line and end its last on the right line, every item one height",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "row-lines"
+   ],
+   "wheres": [
+    "footer.foot.footer > div.wrap > div.foot-grid \"알려 드려요 립랩은 학습·연습 도구예요. 의료기기가 아니며 진단·치료하지\""
+   ]
+  },
+  {
+   "check": "row-lines",
+   "where": "section#top > div.band \"듣기소 · 조사 · 자바 · 파베타 무료초 · 고말하기하루 5~10분대화\"",
+   "msg": "a clipped carousel: its window runs -58-1497px, not on the container at 0-1440px; 2 items cut at rest (SR-7)",
+   "fix": "show every item inside the container, or stack them: no sideways scroller, no half-cut carousel",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "row-lines"
+   ],
+   "wheres": [
+    "section#top > div.band \"듣기소 · 조사 · 자바 · 파베타 무료초 · 고말하기하루 5~10분대화\""
+   ]
+  },
+  {
+   "check": "row-lines",
+   "where": "section#fit > div.band.band--b \"독화사 · 자말하기베타 무료하루 5~10분내 귀에 맞춤우유대화 카드바 ·\"",
+   "msg": "a clipped carousel: its window runs -58-1497px, not on the container at 0-1440px; 2 items cut at rest (SR-7)",
+   "fix": "show every item inside the container, or stack them: no sideways scroller, no half-cut carousel",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "row-lines"
+   ],
+   "wheres": [
+    "section#fit > div.band.band--b \"독화사 · 자말하기베타 무료하루 5~10분내 귀에 맞춤우유대화 카드바 ·\""
+   ]
+  },
+  {
+   "check": "flush",
+   "where": "section#faq > div.rider > svg",
+   "msg": "its first line sits -49px under the top edge of section#faq, where the ground changes",
+   "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "flush"
+   ],
+   "wheres": [
+    "section#faq > div.rider > svg"
+   ]
+  },
+  {
+   "check": "marquee",
+   "where": "section#top > div.band > div.band-row \"베타 무료 사 · 자 독화 하루 5~10분 바 · 파 소 · 조 우유 대\"",
+   "msg": "a running line of text, cut mid-word at both edges of the screen in every still",
+   "fix": "drop the running line, or set it as full words that fit the screen",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "marquee"
+   ],
+   "wheres": [
+    "section#top > div.band > div.band-row \"베타 무료 사 · 자 독화 하루 5~10분 바 · 파 소 · 조 우유 대\""
+   ]
+  },
+  {
+   "check": "scroll-linked",
+   "where": "section#top \"소리가 보이는 연습실, 립랩 비슷한 말소리를 모양으로 보여 주고, 내 귀\"",
+   "msg": "moves with the scroll on a CSS scroll timeline (animation-timeline: view())",
+   "fix": "remove the scroll-driven motion; motion lives inside a visual as a small loop",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-linked"
+   ],
+   "wheres": [
+    "section#top \"소리가 보이는 연습실, 립랩 비슷한 말소리를 모양으로 보여 주고, 내 귀\""
+   ]
+  },
+  {
+   "check": "scroll-linked",
+   "where": "section#scenes \"고 고 말소리는 자주 끊겨요 병원 접수, 회의실, 전화 한 통. 난청이 \"",
+   "msg": "moves with the scroll on a CSS scroll timeline (animation-timeline: view())",
+   "fix": "remove the scroll-driven motion; motion lives inside a visual as a small loop",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-linked"
+   ],
+   "wheres": [
+    "section#scenes \"고 고 말소리는 자주 끊겨요 병원 접수, 회의실, 전화 한 통. 난청이 \""
+   ]
+  },
+  {
+   "check": "scroll-linked",
+   "where": "section#fit \"내 귀에 맞춰요 청력도, 쓰는 기기도 사람마다 달라요. 그래서 모두에게 \"",
+   "msg": "moves with the scroll on a CSS scroll timeline (animation-timeline: view())",
+   "fix": "remove the scroll-driven motion; motion lives inside a visual as a small loop",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-linked"
+   ],
+   "wheres": [
+    "section#fit \"내 귀에 맞춰요 청력도, 쓰는 기기도 사람마다 달라요. 그래서 모두에게 \""
+   ]
+  },
+  {
+   "check": "scroll-linked",
+   "where": "section#faq \"자주 묻는 질문 하지 않는 일과 음성·개인정보 기준을 먼저 적어 둬요. \"",
+   "msg": "moves with the scroll on a CSS scroll timeline (animation-timeline: view())",
+   "fix": "remove the scroll-driven motion; motion lives inside a visual as a small loop",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-linked"
+   ],
+   "wheres": [
+    "section#faq \"자주 묻는 질문 하지 않는 일과 음성·개인정보 기준을 먼저 적어 둬요. \""
+   ]
+  },
+  {
+   "check": "no-visual",
+   "where": "section#features \"눈으로 하는 연습 네 가지\"",
+   "msg": "pictures, effects and mocks cover 10% of this section; a feature section needs a visual (about 25% or more)",
+   "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "no-visual"
+   ],
+   "wheres": [
+    "section#features \"눈으로 하는 연습 네 가지\""
+   ]
+  },
+  {
+   "check": "heading-scale",
+   "where": "h2#h-faq \"자주 묻는 질문\"",
+   "msg": "h2 headings in 4 sizes, 22px (\"눈으로 하는 연습 네 가지\") to 50.7px (x2.30)",
+   "fix": "size headings by level: the h1 largest, one size per level, each level below the one above",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "heading-scale"
+   ],
+   "wheres": [
+    "h2#h-faq \"자주 묻는 질문\""
+   ]
+  },
+  {
+   "check": "off-grid",
+   "where": "div.foot-grid > div:nth-of-type(1) > ul > li:nth-of-type(1) \"립랩은 학습·연습 도구���요. 의료기기가 아니며 진단·치료하지 않아요.\"",
+   "msg": "left edge at 38px, 18px off the page margin at 20px (23 elements, like p.foot-h); 12 more in this section off the grid too (li:nth-of-type(2) at 38px, li:nth-of-type(3) at 38px, li:nth-of-type(4) at 38px, li:nth-of-type(5) at 38px, ...)",
+   "fix": "move it onto the page margin, or the column edge its section uses",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "off-grid"
+   ],
+   "wheres": [
+    "div.foot-grid > div:nth-of-type(1) > ul > li:nth-of-type(1) \"립랩은 학습·연습 도구���요. 의료기기가 아니며 진단·치료하지 않아요.\""
+   ]
+  },
+  {
+   "check": "text-contrast",
+   "where": "div.wrap.feat-wrap > article.art:nth-of-type(3) > div.art-copy > h3.say \"말하기: 내 목소리 높낮이가 선으로 그려져요.\"",
+   "msg": "a caption, label or muted line in #d17363 on #ff8a70 reads 1.44:1 (needs 3:1)",
+   "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-contrast"
+   ],
+   "wheres": [
+    "div.wrap.feat-wrap > article.art:nth-of-type(3) > div.art-copy > h3.say \"말하기: 내 목소리 높낮이가 선으로 그려져요.\""
+   ]
+  },
+  {
+   "check": "edge-left",
+   "where": "#top div.live \"‘소’와 ‘조’를 눌러 보세요 소 조 ‘소’는 ㅅ이 길게 \"",
+   "msg": "starts at x 942.5; the lines are 63.4 and the column starts",
+   "fix": "start it on the .wrap left line",
+   "widths": [
+    1440
+   ],
+   "from": "layout",
+   "ids": [
+    "edge-left"
+   ],
+   "wheres": [
+    "#top div.live \"‘소’와 ‘조’를 눌러 보세요 소 조 ‘소’는 ㅅ이 길게 \""
+   ]
+  },
+  {
+   "check": "edge-left",
+   "where": "#fit p.paid \"내 상황 맞춤 연습 내 상황을 적으면 연습 문장을 만들어 \"",
+   "msg": "starts at x 773.3; the lines are 63.4 and the column starts",
+   "fix": "start it on the .wrap left line",
+   "widths": [
+    1440
+   ],
+   "from": "layout",
+   "ids": [
+    "edge-left"
+   ],
+   "wheres": [
+    "#fit p.paid \"내 상황 맞춤 연습 내 상황을 적으면 연습 문장을 만들어 \""
+   ]
+  },
+  {
+   "check": "edge-left",
+   "where": "#faq div.faq-list \"청력검사나 의료기기인가요? 아니에요. 립랩은 학습·연습 도\"",
+   "msg": "starts at x 686; the lines are 63.4 and the column starts",
+   "fix": "start it on the .wrap left line",
+   "widths": [
+    1440
+   ],
+   "from": "layout",
+   "ids": [
+    "edge-left"
+   ],
+   "wheres": [
+    "#faq div.faq-list \"청력검사나 의료기기인가요? 아니에요. 립랩은 학습·연습 도\""
+   ]
+  },
+  {
+   "check": "sparse",
+   "where": "#features section.sec.feat \"눈으로 하는 연습 네 가지 소조 소조 듣기 듣기: 비슷한 \"",
+   "msg": "its content fills 25% of its screen; merge it or give it its visual (0.55 is the aim)",
+   "fix": "fill the section or make it a screen shorter",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "sparse"
+   ],
+   "wheres": [
+    "#features section.sec.feat \"눈으로 하는 연습 네 가지 소조 소조 듣기 듣기: 비슷한 \""
+   ]
+  },
+  {
+   "check": "spill",
+   "where": "#top div.live \"‘소’와 ‘조’를 눌러 보세요 소 조 ‘소’는 ㅅ이 길게 \"",
+   "msg": "x 17 to 365, the page runs 20 to 370",
+   "fix": "keep it inside the .wrap; nothing past the right edge",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "spill"
+   ],
+   "wheres": [
+    "#top div.live \"‘소’와 ‘조’를 눌러 보세요 소 조 ‘소’는 ㅅ이 길게 \""
+   ]
+  },
+  {
+   "check": "bleed-one-side",
+   "where": "#faq h2.mega \"자주 묻는 질문\"",
+   "msg": "runs from x 20 out to the right viewport edge; the left side stays at 20",
+   "fix": "bleed the visual to both edges or keep it on the .wrap lines",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "bleed-one-side"
+   ],
+   "wheres": [
+    "#faq h2.mega \"자주 묻는 질문\""
+   ]
+  }
+ ],
+ "waived": [
+  {
+   "check": "pinned",
+   "where": "section#features > div.feat-stage \"눈으로 하는 연습 네 가지 소조 소조 듣기 듣기: 비슷한 두 소리, 눈으\"",
+   "msg": "held on screen for 3 screens of scroll (position: sticky) while the page moves on",
+   "fix": "let the section scroll with the page",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "pinned"
+   ],
+   "wheres": [
+    "section#features > div.feat-stage \"눈으로 하는 연습 네 가지 소조 소조 듣기 듣기: 비슷한 두 소리, 눈으\""
+   ],
+   "reason": "LP-brief 3번이 요구한 고정 휴대폰 장면 그 자체다. 고정은 position: sticky 하나이고 스크롤을 붙잡지 않는다."
+  },
+  {
+   "check": "empty-area",
+   "where": "section#features \"눈으로 하는 연습 네 가지\"",
+   "msg": "73% of the section is empty: 2640px of empty rows between its content, in its 3600px of rows (WARN over 35%, FAIL over 50%)",
+   "fix": "fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "empty-area"
+   ],
+   "wheres": [
+    "section#features \"눈으로 하는 연습 네 가지\""
+   ],
+   "reason": "4화면 높이의 고정 무대를 정지 상태로 재서 빈 땅으로 본다. 실제로는 매 화면이 색 면, 큰 글자, 휴대폰, 효과로 꽉 찬다."
+  },
+  {
+   "check": "section-height",
+   "where": "section#features \"눈으로 하는 연습 네 가지 소조 소조 듣기 듣기: 비슷한 두 소리, 눈으\"",
+   "msg": "the section is 3600px tall (4 screens), 1800px over two screens (1800px): every section after the hero is one screen or two, 2px either way (SR-2)",
+   "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-height",
+    "screen-height"
+   ],
+   "wheres": [
+    "section#features \"눈으로 하는 연습 네 가지 소조 소조 듣기 듣기: 비슷한 두 소리, 눈으\"",
+    "#features section.sec.feat \"눈으로 하는 연습 네 가지 소조 소조 듣기 듣기: 비슷한 \""
+   ],
+   "reason": "LP-brief 3번: 휴대폰 화면이 고정된 채 기능 넷이 차례로 바뀌는 장면을 요구한다. 네 기능이 한 화면씩, 고정 무대가 4화면 동안 머문다(움직임 줄이기에서는 한 화면씩 네 섹션처럼 쌓인다)."
+  },
+  {
+   "check": "section-air",
+   "where": "section#features / section#fit",
+   "msg": "2920px of air between the content of these two sections: 128-480px (64-600px WARN) (SR-3)",
+   "fix": "keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-air"
+   ],
+   "wheres": [
+    "section#features / section#fit"
+   ],
+   "reason": "고정 무대(4화면) 높이를 빈 공기로 센다. 실제 화면에서는 무대가 화면을 꽉 채운 채 머문다."
+  }
+ ],
+ "warnCount": 98,
+ "at": "2026-12-10T00:18:43.880Z",
+ "openTold": true
+}

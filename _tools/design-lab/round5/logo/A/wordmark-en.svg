@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 438 120" width="438" height="120" fill="none" role="img" aria-label="LIPLAB 영어 글자 로고 — A안 입을 여는 활자">
+  <title>립랩</title>
+  <!-- Direction A: 입을 여는 활자 (45° beveled editorial Latin; A forms an open diagonal lip-aperture with cobalt bar) -->
+  <g id="en-lip">
+    <!-- L -->
+    <path d="M 24 18 H 36 V 84 H 68 L 76 92 V 102 H 16 V 26 Z" fill="#101828"/>
+    <!-- I (45° top-right bevel echoing Korean ㅣ) -->
+    <path d="M 90 18 H 102 L 110 26 V 102 H 90 Z" fill="#101828"/>
+    <!-- P (45° top-right bevel + sculpted bowl echoing ㅂ) -->
+    <path d="M 126 18 H 174 L 186 30 V 50 C 186 62 178 70 164 70 H 146 V 102 H 126 Z M 146 34 V 54 H 162 C 165 54 166 52 166 49 V 38 L 162 34 Z" fill="#101828" fill-rule="evenodd"/>
+  </g>
+  <g id="en-lab">
+    <!-- L -->
+    <path d="M 208 18 H 220 V 84 H 252 L 260 92 V 102 H 200 V 26 Z" fill="#101828"/>
+    <!-- A (diagonally split open-mouth apex + cobalt sound-aperture crossbar) -->
+    <path d="M 297 18 H 323 L 350 102 H 330 L 310 34 L 290 102 H 270 Z" fill="#101828"/>
+    <path d="M 290 67 H 330 V 81 H 290 Z" fill="#155DFC"/>
+    <!-- B (45° top-right bevel + sculpted lower bowl echoing ㅂ) -->
+    <path d="M 364 18 H 408 L 418 28 V 46 C 418 53 414 57 408 59 C 416 61 422 67 422 76 V 84 C 422 96 414 102 400 102 H 364 Z M 384 33 V 51 H 396 C 399 51 400 49 400 46 V 37 L 396 33 Z M 384 67 V 86 H 398 C 401 86 403 84 403 80 V 73 C 403 69 401 67 398 67 Z" fill="#101828" fill-rule="evenodd"/>
+  </g>
+</svg>

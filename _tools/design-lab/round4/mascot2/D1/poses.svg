@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 240" width="1200" height="240" fill="none" role="img" aria-label="립랩 도카 표정 5종 — 기쁨, 응원, 생각 중, 쉼, 앗">
+  <defs>
+    <g id="base-body">
+      <path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z" fill="#7446CE"/>
+      <ellipse cx="78" cy="54" rx="28" ry="13" transform="rotate(-32 78 54)" fill="#FFFFFF" fill-opacity="0.16"/>
+    </g>
+  </defs>
+
+  <!-- 1. 기쁨 (-6도, 위로 웃는 호 눈) -->
+  <g id="pose-happy" transform="translate(0, 0)">
+    <ellipse cx="118" cy="222" rx="60" ry="8.5" fill="#4C1D95" fill-opacity="0.08"/>
+    <g transform="translate(0, -6) rotate(-6 120 112)">
+      <use href="#base-body"/>
+      <circle cx="57" cy="119" r="12" fill="#FFFFFF" fill-opacity="0.38"/>
+      <circle cx="183" cy="119" r="12" fill="#FFFFFF" fill-opacity="0.38"/>
+      <path d="M80 112C86 92 106 92 112 112" stroke="#0F172A" stroke-width="11.5" stroke-linecap="round"/>
+      <path d="M128 112C134 92 154 92 160 112" stroke="#0F172A" stroke-width="11.5" stroke-linecap="round"/>
+      <path d="M86 141C98 176 142 176 154 141" stroke="#FFFFFF" stroke-opacity="0.96" stroke-width="12" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- 2. 응원 (-3도, 또렷한 큰 점 눈) -->
+  <g id="pose-cheer" transform="translate(240, 0)">
+    <ellipse cx="120" cy="222" rx="64" ry="9" fill="#4C1D95" fill-opacity="0.08"/>
+    <g transform="rotate(-3 120 112)">
+      <use href="#base-body"/>
+      <circle cx="57" cy="117" r="12" fill="#FFFFFF" fill-opacity="0.34"/>
+      <circle cx="183" cy="117" r="12" fill="#FFFFFF" fill-opacity="0.34"/>
+      <circle cx="96" cy="103" r="15.5" fill="#0F172A"/>
+      <circle cx="91" cy="98" r="4.6" fill="#FFFFFF" fill-opacity="0.96"/>
+      <circle cx="144" cy="103" r="15.5" fill="#0F172A"/>
+      <circle cx="139" cy="98" r="4.6" fill="#FFFFFF" fill-opacity="0.96"/>
+      <path d="M92 143C101 170 139 170 148 143" stroke="#FFFFFF" stroke-opacity="0.96" stroke-width="11.5" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- 3. 생각 중 (+6도, 우상향 시선 + 한쪽 눈만 작게) -->
+  <g id="pose-think" transform="translate(480, 0)">
+    <ellipse cx="122" cy="222" rx="64" ry="9" fill="#4C1D95" fill-opacity="0.08"/>
+    <g transform="rotate(6 120 112)">
+      <use href="#base-body"/>
+      <circle cx="57" cy="118" r="12" fill="#FFFFFF" fill-opacity="0.28"/>
+      <circle cx="183" cy="118" r="12" fill="#FFFFFF" fill-opacity="0.28"/>
+      <circle cx="104" cy="98" r="15.5" fill="#0F172A"/>
+      <circle cx="99.5" cy="93.5" r="4.2" fill="#FFFFFF" fill-opacity="0.95"/>
+      <circle cx="152" cy="96" r="10.5" fill="#0F172A"/>
+      <circle cx="149" cy="93" r="3.2" fill="#FFFFFF" fill-opacity="0.95"/>
+      <path d="M108 152C118 156 132 155 140 147" stroke="#FFFFFF" stroke-opacity="0.96" stroke-width="11.5" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- 4. 쉼 (0도, 아래로 감은 눈) -->
+  <g id="pose-rest" transform="translate(720, 0)">
+    <ellipse cx="120" cy="223" rx="66" ry="9" fill="#4C1D95" fill-opacity="0.08"/>
+    <g transform="translate(0, 4)">
+      <use href="#base-body"/>
+      <circle cx="57" cy="120" r="12" fill="#FFFFFF" fill-opacity="0.24"/>
+      <circle cx="183" cy="120" r="12" fill="#FFFFFF" fill-opacity="0.24"/>
+      <path d="M80 105C87 119 105 119 112 105" stroke="#0F172A" stroke-opacity="0.9" stroke-width="10.5" stroke-linecap="round"/>
+      <path d="M128 105C135 119 153 119 160 105" stroke="#0F172A" stroke-opacity="0.9" stroke-width="10.5" stroke-linecap="round"/>
+      <path d="M104 149C111 160 129 160 136 149" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="10.5" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- 5. 앗 (+9도, 연결 오류 전용) -->
+  <g id="pose-oops" transform="translate(960, 0)">
+    <ellipse cx="124" cy="222" rx="64" ry="9" fill="#4C1D95" fill-opacity="0.08"/>
+    <g transform="rotate(9 120 112)">
+      <use href="#base-body"/>
+      <circle cx="57" cy="118" r="12" fill="#FFFFFF" fill-opacity="0.30"/>
+      <circle cx="183" cy="118" r="12" fill="#FFFFFF" fill-opacity="0.30"/>
+      <path d="M83 92L109 118M109 92L83 118" stroke="#0F172A" stroke-width="10.5" stroke-linecap="round"/>
+      <path d="M131 92L157 118M157 92L131 118" stroke="#0F172A" stroke-width="10.5" stroke-linecap="round"/>
+      <path d="M94 166C105 144 135 144 146 166" stroke="#FFFFFF" stroke-opacity="0.96" stroke-width="11.5" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

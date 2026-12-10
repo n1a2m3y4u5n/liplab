@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>립랩 마스코트 도카 2차 정리</title>
+<style>
+  @font-face {
+    font-family: "Pretendard Variable";
+    src: url("./fonts/PretendardVariable.woff2") format("woff2-variations");
+    font-weight: 400 800;
+    font-display: swap;
+  }
+
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F7F8FA;
+    --ink: #101828;
+    --ink-soft: #344054;
+    --brand: #7446CE;
+    --blue: #155DFC;
+    --charcoal: #3A3A42;
+    --warm: #CA3500;
+    --border: #E5E7EB;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    word-break: keep-all;
+    overflow-x: hidden;
+  }
+
+  .wrap {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 32px 24px 72px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  /* Header */
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    padding-bottom: 24px;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .hero h1 {
+    font-size: 32px;
+    font-weight: 780;
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+  }
+
+  .hero-lead {
+    font-size: 16px;
+    color: var(--ink-soft);
+    margin-top: 8px;
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 46px;
+    padding: 0 20px;
+    border-radius: 12px;
+    border: 1.5px solid transparent;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 150ms ease, background 150ms ease, opacity 150ms ease;
+  }
+
+  .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .btn-primary { background: var(--brand); color: #FFFFFF; }
+  .btn-outline { background: #FFFFFF; color: var(--ink); border-color: #CBD5E1; }
+  .btn-outline:hover { background: var(--surface); }
+
+  /* Sections */
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-bottom: 36px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section:last-of-type {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px 20px;
+  }
+
+  .section h2 {
+    font-size: 24px;
+    font-weight: 760;
+    letter-spacing: -0.025em;
+  }
+
+  .section-note {
+    font-size: 16px;
+    color: var(--ink-soft);
+  }
+
+  /* Notice Callout */
+  .rule-bar {
+    background: var(--surface);
+    border-left: 4px solid var(--brand);
+    padding: 16px 20px;
+    border-radius: 0 12px 12px 0;
+    font-size: 16px;
+    color: var(--ink);
+  }
+
+  /* Section 0: Before/After comparison */
+  .compare-two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .panel {
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+  }
+
+  .panel-label {
+    font-size: 18px;
+    font-weight: 720;
+    color: var(--ink);
+  }
+
+  .panel-desc {
+    font-size: 15px;
+    color: var(--ink-soft);
+  }
+
+  /* Section 1: 4 Colors + Mockups */
+  .color-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .color-card {
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .color-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+  }
+
+  .color-name {
+    font-size: 18px;
+    font-weight: 740;
+    color: var(--ink);
+  }
+
+  .mock-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .mock-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .mock-key {
+    font-size: 15px;
+    font-weight: 620;
+    color: var(--ink-soft);
+    flex-shrink: 0;
+  }
+
+  .mock-header-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .mock-header-pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 8px;
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 650;
+  }
+
+  .mock-app-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .mock-load-bar {
+    flex: 1;
+    max-width: 150px;
+    height: 22px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .mock-load-fill {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 62%;
+    opacity: 0.78;
+  }
+
+  /* Section 2: 5 Poses + Usage Table */
+  .poses-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .pose-card {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 18px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    min-width: 0;
+  }
+
+  .pose-title {
+    font-size: 17px;
+    font-weight: 740;
+    color: var(--ink);
+  }
+
+  .pose-use {
+    font-size: 15px;
+    color: var(--ink-soft);
+  }
+
+  .small-poses-box {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 20px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px 36px;
+  }
+
+  .small-poses-item {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .small-poses-label {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .usage-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  table.usage-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 16px;
+  }
+
+  table.usage-table th,
+  table.usage-table td {
+    text-align: left;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  table.usage-table th {
+    background: var(--surface);
+    font-weight: 720;
+    color: var(--ink);
+  }
+
+  table.usage-table td:first-child {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* Section 3: Size & Dark Surface */
+  .size-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 20px;
+  }
+
+  .size-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-around;
+    gap: 20px;
+    width: 100%;
+  }
+
+  .size-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .size-item span {
+    font-size: 15px;
+    font-weight: 640;
+    color: var(--ink-soft);
+  }
+
+  .dark-stage {
+    background: #101828;
+    color: #FFFFFF;
+    border-radius: 18px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .dark-stage-title {
+    font-size: 18px;
+    font-weight: 720;
+    color: #FFFFFF;
+  }
+
+  .dark-stage-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 20px;
+    padding: 12px 0;
+  }
+
+  .dark-stage .dark-stage-cap,
+  .lockup-dark .dark-stage-cap {
+    font-size: 15px;
+    color: #E5E7EB;
+  }
+
+  /* Section 4: Motion Demo */
+  .motion-stage {
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 28px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .motion-preview {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .motion-doka-wrap {
+    width: 140px;
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #motion-doka {
+    width: 128px;
+    height: 128px;
+    display: block;
+    transform-origin: center bottom;
+  }
+
+  #motion-doka .m-eye {
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+
+  @keyframes doka-blink {
+    0%, 100% { transform: scaleY(1); }
+    45%, 55% { transform: scaleY(0.1); }
+  }
+
+  @keyframes doka-hop {
+    0%, 100% { transform: translateY(0); }
+    45% { transform: translateY(-8px); }
+  }
+
+  @keyframes doka-breathe {
+    0%, 100% { transform: scale(1, 1); }
+    50% { transform: scale(1.03, 0.97); }
+  }
+
+  @keyframes doka-reduced {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.48; }
+  }
+
+  #motion-doka.anim-blink .m-eye {
+    animation: doka-blink 240ms ease-in-out 1;
+  }
+
+  #motion-doka.anim-hop {
+    animation: doka-hop 360ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+  }
+
+  #motion-doka.anim-breathe {
+    animation: doka-breathe 1100ms ease-in-out 1;
+  }
+
+  .motion-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .motion-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .motion-status {
+    font-size: 15px;
+    color: var(--ink-soft);
+    min-height: 24px;
+  }
+
+  /* Section 5: L1 Loading */
+  .loading-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+  }
+
+  /* Section 6: App Icon & Logo */
+  .icon-compare {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .icon-samples {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 22px;
+  }
+
+  .app-icon-clip {
+    display: block;
+    border-radius: 22.5%;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(16, 24, 40, 0.10);
+  }
+
+  .lockup-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .lockup-light {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .lockup-dark {
+    background: #101828;
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    color: #FFFFFF;
+  }
+
+  /* Section 7: Individual Assets Grid (equal widths on 390px!) */
+  .links-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .link-tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 14px;
+    text-decoration: none;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: center;
+    min-width: 0;
+    transition: background 150ms ease, border-color 150ms ease;
+  }
+
+  .link-tile:hover {
+    background: #EEF2F6;
+    border-color: #CBD5E1;
+  }
+
+  .link-tile:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+  }
+
+  .tile-thumb {
+    width: 100%;
+    height: 84px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tile-thumb img {
+    max-width: 100%;
+    max-height: 84px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+  }
+
+  .tile-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Details for technical specs */
+  details.tech-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    font-size: 15px;
+  }
+
+  details.tech-box summary {
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 36px;
+  }
+
+  details.tech-box summary::after {
+    content: "펼치기";
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--brand);
+  }
+
+  details.tech-box[open] summary::after {
+    content: "접기";
+  }
+
+  .tech-list {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 24px;
+    list-style: none;
+  }
+
+  .tech-list li {
+    font-size: 15px;
+    color: var(--ink-soft);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Responsive */
+  @media (max-width: 1080px) {
+    .color-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .poses-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .size-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 24px 16px 56px; gap: 32px; }
+    .hero h1 { font-size: 26px; }
+    .section h2 { font-size: 21px; }
+    .compare-two,
+    .color-grid,
+    .poses-grid,
+    .icon-compare,
+    .lockup-grid,
+    .tech-list {
+      grid-template-columns: 1fr;
+    }
+    .links-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .link-tile {
+      padding: 16px 10px;
+    }
+    .motion-preview {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .link-tile { transition: none !important; transform: none !important; }
+    #motion-doka.anim-blink .m-eye,
+    #motion-doka.anim-hop,
+    #motion-doka.anim-breathe {
+      animation: none !important;
+      transform: none !important;
+    }
+    #motion-doka.anim-reduced {
+      animation: doka-reduced 350ms ease 1;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <div>
+        <h1>마스코트 도카(DOKA) 2차 정리</h1>
+        <p class="hero-lead">예전 2D 도카의 생김새를 잇되, 입체 광택을 빼고 한 색 평면과 또렷한 표정으로 다듬었습니다.</p>
+      </div>
+      <nav class="cta-row" aria-label="주요 바로가기">
+        <a class="btn btn-primary" href="../loading2/L1/index.html">로딩 화면(L1) 보기</a>
+        <a class="btn btn-outline" href="#motion-section">움직임 눌러 보기</a>
+      </nav>
+    </header>
+
+    <!-- 섹션 0: 예전 도카와 비교 -->
+    <section class="section" aria-labelledby="sec-origin">
+      <div class="section-head">
+        <h2 id="sec-origin">예전 도카와 나란히 보기</h2>
+        <p class="section-note">그라데이션과 강한 광택을 덜어내어 2D 그림 느낌을 살렸습니다.</p>
+      </div>
+      <div class="compare-two">
+        <div class="panel">
+          <svg width="136" height="136" viewBox="0 0 119.04 119.04" fill="none" role="img" aria-label="예전 도카 원본">
+            <defs>
+              <linearGradient id="orig-grad" x1="11.52" y1="6.72" x2="79.4125" y2="74.6125" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#C4B5FD"/>
+                <stop offset="0.5" stop-color="#A78BFA"/>
+                <stop offset="1" stop-color="#7D53DE"/>
+              </linearGradient>
+            </defs>
+            <path d="M11.52 52.8C11.52 27.3507 32.1507 6.72 57.6 6.72H65.28C88.6085 6.72 107.52 25.6315 107.52 48.96V54.72C107.52 81.2297 86.0297 102.72 59.52 102.72H55.68C31.2911 102.72 11.52 82.9489 11.52 58.56V52.8Z" fill="url(#orig-grad)"/>
+            <circle cx="47.52" cy="51.72" r="7.5" fill="#0F172A"/>
+            <circle cx="71.52" cy="51.72" r="7.5" fill="#0F172A"/>
+            <circle cx="28.02" cy="57.72" r="6" fill="#FFFFFF" fill-opacity="0.4"/>
+            <circle cx="91.02" cy="57.72" r="6" fill="#FFFFFF" fill-opacity="0.4"/>
+            <path d="M46.65 71.3929C50.511 84.2629 68.529 84.2629 72.39 71.3929" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="5.85" stroke-linecap="round"/>
+          </svg>
+          <p class="panel-label">예전 도카</p>
+          <p class="panel-desc">3단계 보라 그라데이션과 흐린 그림자</p>
+        </div>
+        <div class="panel">
+          <img src="./D1/doka.svg" width="136" height="136" alt="한 색 평면으로 다듬은 도카" />
+          <p class="panel-label">다듬은 도카 (한 색 평면)</p>
+          <p class="panel-desc">그라데이션 제거, 옅은 하이라이트와 단색 그림자</p>
+        </div>
+      </div>
+      <p class="rule-bar"><strong>배치 규칙:</strong> 입모양(독화) 연습 화면 옆에는 도카를 놓지 않아요. 학습용 입모양과 헷갈리지 않게 하기 위해서예요.</p>
+    </section>
+
+    <!-- 섹션 1: 색 후보 네 벌과 쓰이는 화면 모의 -->
+    <section class="section" aria-labelledby="sec-colors">
+      <div class="section-head">
+        <h2 id="sec-colors">색 후보 네 벌 비교</h2>
+        <p class="section-note">브랜드 색을 고르기 전에 홈 상단·앱 아이콘·로딩에서 어떻게 보이는지 비교합니다.</p>
+      </div>
+      <div class="color-grid">
+        <!-- 1. 보라 -->
+        <article class="color-card">
+          <div class="color-top">
+            <img src="./D1/doka.svg" width="112" height="112" alt="보라 도카" />
+            <p class="color-name">보라 (예전 도카 색)</p>
+          </div>
+          <div class="mock-group">
+            <div class="mock-row">
+              <span class="mock-key">홈 상단</span>
+              <span class="mock-header-bar">
+                <img src="./D1/doka.svg" width="24" height="24" alt="" />
+                립랩
+                <span class="mock-header-pill" style="background:#7446CE;">시작</span>
+              </span>
+            </div>
+            <div class="mock-row">
+              <span class="mock-key">아이콘</span>
+              <span class="mock-app-icon" style="background:#7446CE;" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 512 512" fill="none">
+                  <circle cx="196" cy="228" r="34" fill="#FFFFFF"/>
+                  <circle cx="316" cy="228" r="34" fill="#FFFFFF"/>
+                  <path d="M188 320C208 380 304 380 324 320" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round"/>
+                </svg>
+              </span>
+            </div>
+            <div class="mock-row">
+              <span class="mock-key">로딩</span>
+              <span class="mock-load-bar" aria-hidden="true"><span class="mock-load-fill" style="background:#7446CE;"></span></span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. 깊은 파랑 -->
+        <article class="color-card">
+          <div class="color-top">
+            <img src="./D2/doka-blue.svg" width="112" height="112" alt="깊은 파랑 도카" />
+            <p class="color-name">깊은 파랑</p>
+          </div>
+          <div class="mock-group">
+            <div class="mock-row">
+              <span class="mock-key">홈 상단</span>
+              <span class="mock-header-bar">
+                <img src="./D2/doka-blue.svg" width="24" height="24" alt="" />
+                립랩
+                <span class="mock-header-pill" style="background:#155DFC;">시작</span>
+              </span>
+            </div>
+            <div class="mock-row">
+              <span class="mock-key">아이콘</span>
+              <span class="mock-app-icon" style="background:#155DFC;" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 512 512" fill="none">
+                  <circle cx="196" cy="228" r="34" fill="#FFFFFF"/>
+                  <circle cx="316" cy="228" r="34" fill="#FFFFFF"/>
+                  <path d="M188 320C208 380 304 380 324 320" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round"/>
+                </svg>
+              </span>
+            </div>
+            <div class="mock-row">
+              <span class="mock-key">로딩</span>
+              <span class="mock-load-bar" aria-hidden="true"><span class="mock-load-fill" style="background:#155DFC;"></span></span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. 먹색 -->
+        <article class="color-card">
+          <div class="color-top">
+            <img src="./D2/doka-ink.svg" width="112" height="112" alt="먹색 도카" />
+            <p class="color-name">밝힌 먹색</p>
+          </div>
+          <div class="mock-group">
+            <div class="mock-row">
+              <span class="mock-key">홈 상단</span>
+              <span class="mock-header-bar">
+                <img src="./D2/doka-ink.svg" width="24" height="24" alt="" />
+                립랩
+                <span class="mock-header-pill" style="background:#3A3A42;">시작</span>
+              </span>
+            </div>
+            <div class="mock-row">
+              <span class="mock-key">아이콘</span>
+              <span class="mock-app-icon" style="background:#3A3A42;" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 512 512" fill="none">
+                  <circle cx="196" cy="228" r="34" fill="#FFFFFF"/>
+                  <circle cx="316" cy="228" r="34" fill="#FFFFFF"/>
+                  <path d="M188 320C208 380 304 380 324 320" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round"/>
+                </svg>
+              </span>
+            </div>
+            <div class="mock-row">
+              <span class="mock-key">로딩</span>
+              <span class="mock-load-bar" aria-hidden="true"><span class="mock-load-fill" style="background:#3A3A42;"></span></span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. 따뜻한 주홍 -->
+        <article class="color-card">
+          <div class="color-top">
+            <img src="./D2/doka-warm.svg" width="112" height="112" alt="따뜻한 주홍 도카" />
+            <p class="color-name">따뜻한 주홍</p>
+          </div>
+          <div class="mock-group">
+            <div class="mock-row">
+              <span class="mock-key">홈 상단</span>
+              <span class="mock-header-bar">
+                <img src="./D2/doka-warm.svg" width="24" height="24" alt="" />
+                립랩
+                <span class="mock-header-pill" style="background:#CA3500;">시작</span>
+              </span>
+            </div>
+            <div class="mock-row">
+              <span class="mock-key">아이콘</span>
+              <span class="mock-app-icon" style="background:#CA3500;" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 512 512" fill="none">
+                  <circle cx="196" cy="228" r="34" fill="#FFFFFF"/>
+                  <circle cx="316" cy="228" r="34" fill="#FFFFFF"/>
+                  <path d="M188 320C208 380 304 380 324 320" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round"/>
+                </svg>
+              </span>
+            </div>
+            <div class="mock-row">
+              <span class="mock-key">로딩</span>
+              <span class="mock-load-bar" aria-hidden="true"><span class="mock-load-fill" style="background:#CA3500;"></span></span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 섹션 2: 표정 5종과 쓰는 곳 규칙 -->
+    <section class="section" aria-labelledby="sec-poses">
+      <div class="section-head">
+        <h2 id="sec-poses">표정 다섯 가지와 쓰는 곳</h2>
+        <p class="section-note">몸 기울기와 눈 크기 비율을 달리해 이름 없이도 구분되게 했습니다.</p>
+      </div>
+
+      <div class="poses-grid">
+        <div class="pose-card">
+          <svg width="112" height="112" viewBox="0 0 240 240" fill="none" role="img" aria-label="기쁨 표정">
+            <ellipse cx="118" cy="222" rx="60" ry="8.5" fill="#4C1D95" fill-opacity="0.08"/>
+            <g transform="translate(0, -6) rotate(-6 120 112)">
+              <path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z" fill="#7446CE"/>
+              <ellipse cx="78" cy="54" rx="28" ry="13" transform="rotate(-32 78 54)" fill="#FFFFFF" fill-opacity="0.16"/>
+              <circle cx="57" cy="119" r="12" fill="#FFFFFF" fill-opacity="0.38"/>
+              <circle cx="183" cy="119" r="12" fill="#FFFFFF" fill-opacity="0.38"/>
+              <path d="M80 112C86 92 106 92 112 112" stroke="#0F172A" stroke-width="11.5" stroke-linecap="round"/>
+              <path d="M128 112C134 92 154 92 160 112" stroke="#0F172A" stroke-width="11.5" stroke-linecap="round"/>
+              <path d="M86 141C98 176 142 176 154 141" stroke="#FFFFFF" stroke-opacity="0.96" stroke-width="12" stroke-linecap="round"/>
+            </g>
+          </svg>
+          <p class="pose-title">기쁨</p>
+          <p class="pose-use">왼쪽 6도 기울임</p>
+        </div>
+
+        <div class="pose-card">
+          <svg width="112" height="112" viewBox="0 0 240 240" fill="none" role="img" aria-label="응원 표정">
+            <ellipse cx="120" cy="222" rx="64" ry="9" fill="#4C1D95" fill-opacity="0.08"/>
+            <g transform="rotate(-3 120 112)">
+              <path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z" fill="#7446CE"/>
+              <ellipse cx="78" cy="54" rx="28" ry="13" transform="rotate(-32 78 54)" fill="#FFFFFF" fill-opacity="0.16"/>
+              <circle cx="57" cy="117" r="12" fill="#FFFFFF" fill-opacity="0.34"/>
+              <circle cx="183" cy="117" r="12" fill="#FFFFFF" fill-opacity="0.34"/>
+              <circle cx="96" cy="103" r="15.5" fill="#0F172A"/>
+              <circle cx="91" cy="98" r="4.6" fill="#FFFFFF" fill-opacity="0.96"/>
+              <circle cx="144" cy="103" r="15.5" fill="#0F172A"/>
+              <circle cx="139" cy="98" r="4.6" fill="#FFFFFF" fill-opacity="0.96"/>
+              <path d="M92 143C101 170 139 170 148 143" stroke="#FFFFFF" stroke-opacity="0.96" stroke-width="11.5" stroke-linecap="round"/>
+            </g>
+          </svg>
+          <p class="pose-title">응원</p>
+          <p class="pose-use">왼쪽 3도 기울임</p>
+        </div>
+
+        <div class="pose-card">
+          <svg width="112" height="112" viewBox="0 0 240 240" fill="none" role="img" aria-label="생각 중 표정">
+            <ellipse cx="122" cy="222" rx="64" ry="9" fill="#4C1D95" fill-opacity="0.08"/>
+            <g transform="rotate(6 120 112)">
+              <path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z" fill="#7446CE"/>
+              <ellipse cx="78" cy="54" rx="28" ry="13" transform="rotate(-32 78 54)" fill="#FFFFFF" fill-opacity="0.16"/>
+              <circle cx="57" cy="118" r="12" fill="#FFFFFF" fill-opacity="0.28"/>
+              <circle cx="183" cy="118" r="12" fill="#FFFFFF" fill-opacity="0.28"/>
+              <circle cx="104" cy="98" r="15.5" fill="#0F172A"/>
+              <circle cx="99.5" cy="93.5" r="4.2" fill="#FFFFFF" fill-opacity="0.95"/>
+              <circle cx="152" cy="96" r="10.5" fill="#0F172A"/>
+              <circle cx="149" cy="93" r="3.2" fill="#FFFFFF" fill-opacity="0.95"/>
+              <path d="M108 152C118 156 132 155 140 147" stroke="#FFFFFF" stroke-opacity="0.96" stroke-width="11.5" stroke-linecap="round"/>
+            </g>
+          </svg>
+          <p class="pose-title">생각 중</p>
+          <p class="pose-use">오른쪽 6도 · 한쪽 눈 작게</p>
+        </div>
+
+        <div class="pose-card">
+          <svg width="112" height="112" viewBox="0 0 240 240" fill="none" role="img" aria-label="쉼 표정">
+            <ellipse cx="120" cy="223" rx="66" ry="9" fill="#4C1D95" fill-opacity="0.08"/>
+            <g transform="translate(0, 4)">
+              <path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z" fill="#7446CE"/>
+              <ellipse cx="78" cy="54" rx="28" ry="13" transform="rotate(-32 78 54)" fill="#FFFFFF" fill-opacity="0.16"/>
+              <circle cx="57" cy="120" r="12" fill="#FFFFFF" fill-opacity="0.24"/>
+              <circle cx="183" cy="120" r="12" fill="#FFFFFF" fill-opacity="0.24"/>
+              <path d="M80 105C87 119 105 119 112 105" stroke="#0F172A" stroke-opacity="0.9" stroke-width="10.5" stroke-linecap="round"/>
+              <path d="M128 105C135 119 153 119 160 105" stroke="#0F172A" stroke-opacity="0.9" stroke-width="10.5" stroke-linecap="round"/>
+              <path d="M104 149C111 160 129 160 136 149" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="10.5" stroke-linecap="round"/>
+            </g>
+          </svg>
+          <p class="pose-title">쉼</p>
+          <p class="pose-use">정면 · 감은 눈</p>
+        </div>
+
+        <div class="pose-card">
+          <svg width="112" height="112" viewBox="0 0 240 240" fill="none" role="img" aria-label="앗 표정">
+            <ellipse cx="124" cy="222" rx="64" ry="9" fill="#4C1D95" fill-opacity="0.08"/>
+            <g transform="rotate(9 120 112)">
+              <path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z" fill="#7446CE"/>
+              <ellipse cx="78" cy="54" rx="28" ry="13" transform="rotate(-32 78 54)" fill="#FFFFFF" fill-opacity="0.16"/>
+              <circle cx="57" cy="118" r="12" fill="#FFFFFF" fill-opacity="0.30"/>
+              <circle cx="183" cy="118" r="12" fill="#FFFFFF" fill-opacity="0.30"/>
+              <path d="M83 92L109 118M109 92L83 118" stroke="#0F172A" stroke-width="10.5" stroke-linecap="round"/>
+              <path d="M131 92L157 118M157 92L131 118" stroke="#0F172A" stroke-width="10.5" stroke-linecap="round"/>
+              <path d="M94 166C105 144 135 144 146 166" stroke="#FFFFFF" stroke-opacity="0.96" stroke-width="11.5" stroke-linecap="round"/>
+            </g>
+          </svg>
+          <p class="pose-title">앗</p>
+          <p class="pose-use">오른쪽 9도 · 연결 오류 전용</p>
+        </div>
+      </div>
+
+      <div class="small-poses-box">
+        <div class="small-poses-item">
+          <p class="small-poses-label">작은 크기 전용 그림 (높이 48px)</p>
+          <img src="./D1/poses-small.svg" width="240" height="48" alt="48픽셀 표정 다섯 가지" />
+        </div>
+        <div class="small-poses-item">
+          <p class="small-poses-label">아주 작은 크기 (높이 24px)</p>
+          <img src="./D1/poses-small.svg" width="120" height="24" alt="24픽셀 표정 다섯 가지" />
+        </div>
+      </div>
+
+      <div class="usage-table-wrap">
+        <table class="usage-table">
+          <thead>
+            <tr>
+              <th>표정</th>
+              <th>쓰는 곳</th>
+              <th>쓰지 않는 곳</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>기쁨</td>
+              <td>연습을 마쳤을 때, 목표를 채웠을 때</td>
+              <td>오류 안내, 기다리는 화면</td>
+            </tr>
+            <tr>
+              <td>응원</td>
+              <td>오늘 연습 시작 전, 홈 인사</td>
+              <td>연결 끊김 안내</td>
+            </tr>
+            <tr>
+              <td>생각 중</td>
+              <td>문제를 틀렸을 때(차분한 다시 시도 안내), 준비 중</td>
+              <td>연습 완료 축하 화면</td>
+            </tr>
+            <tr>
+              <td>쉼</td>
+              <td>아직 열리지 않은 단계, 쉬는 상태</td>
+              <td>긴급 오류 안내</td>
+            </tr>
+            <tr>
+              <td>앗</td>
+              <td>연결 문제가 있을 때만 써요(서버 오류·찾을 수 없는 페이지)</td>
+              <td>문제를 틀렸을 때는 쓰지 않아요</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 섹션 3: 작게 줄여도 보여요 -->
+    <section class="section" aria-labelledby="sec-sizes">
+      <div class="section-head">
+        <h2 id="sec-sizes">작게 줄여도 보여요</h2>
+        <p class="section-note">큰 화면부터 작은 아이콘 크기, 어두운 바탕까지 선명하게 보입니다.</p>
+      </div>
+      <div class="size-grid">
+        <div class="panel">
+          <p class="panel-label">크기별 보기</p>
+          <div class="size-row">
+            <div class="size-item">
+              <img src="./D1/doka.svg" width="144" height="144" alt="144픽셀 도카" />
+              <span>144px</span>
+            </div>
+            <div class="size-item">
+              <img src="./D1/doka.svg" width="96" height="96" alt="96픽셀 도카" />
+              <span>96px</span>
+            </div>
+            <div class="size-item">
+              <img src="./D1/doka.svg" width="48" height="48" alt="48픽셀 도카" />
+              <span>48px</span>
+            </div>
+            <div class="size-item">
+              <img src="./D1/doka.svg" width="24" height="24" alt="24픽셀 도카" />
+              <span>24px</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dark-stage">
+          <p class="dark-stage-title">어두운 바탕에서</p>
+          <div class="dark-stage-row">
+            <div class="size-item">
+              <img src="./D1/doka.svg" width="84" height="84" alt="어두운 바탕의 보라 도카" />
+              <span class="dark-stage-cap">기본 색</span>
+            </div>
+            <div class="size-item">
+              <svg width="84" height="84" viewBox="0 0 240 240" fill="none" role="img" aria-label="흰색 단색 도카">
+                <path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z" fill="#FFFFFF"/>
+                <circle cx="96" cy="106" r="15" fill="#101828"/>
+                <circle cx="144" cy="106" r="15" fill="#101828"/>
+                <path d="M94 145C102 171 138 171 146 145" stroke="#101828" stroke-width="11.5" stroke-linecap="round"/>
+              </svg>
+              <span class="dark-stage-cap">흰색 단색</span>
+            </div>
+          </div>
+          <p class="dark-stage-cap">어두운 면 위에서도 실루엣과 표정이 또렷합니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 섹션 4: 움직임 확인 -->
+    <section class="section" id="motion-section" aria-labelledby="sec-motion">
+      <div class="section-head">
+        <h2 id="sec-motion">움직임 눌러 보기</h2>
+        <p class="section-note">단추를 누르면 동작이 한 번만 재생됩니다. 움직임 줄이기 설정에서는 자리 이동 없이 흐려졌다 돌아옵니다.</p>
+      </div>
+      <div class="motion-stage">
+        <div class="motion-preview">
+          <div class="motion-doka-wrap">
+            <svg id="motion-doka" viewBox="0 0 240 240" fill="none" role="img" aria-label="움직임을 확인하는 도카">
+              <ellipse cx="120" cy="221" rx="64" ry="9" fill="#4C1D95" fill-opacity="0.08"/>
+              <path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z" fill="#7446CE"/>
+              <ellipse cx="78" cy="54" rx="28" ry="13" transform="rotate(-32 78 54)" fill="#FFFFFF" fill-opacity="0.16"/>
+              <circle cx="57" cy="118" r="12" fill="#FFFFFF" fill-opacity="0.32"/>
+              <circle cx="183" cy="118" r="12" fill="#FFFFFF" fill-opacity="0.32"/>
+              <g class="m-eye">
+                <circle cx="96" cy="106" r="15" fill="#0F172A"/>
+                <circle cx="91.2" cy="101.2" r="4.2" fill="#FFFFFF" fill-opacity="0.95"/>
+              </g>
+              <g class="m-eye">
+                <circle cx="144" cy="106" r="15" fill="#0F172A"/>
+                <circle cx="139.2" cy="101.2" r="4.2" fill="#FFFFFF" fill-opacity="0.95"/>
+              </g>
+              <path d="M94 145C102 171 138 171 146 145" stroke="#FFFFFF" stroke-opacity="0.96" stroke-width="11.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="motion-controls">
+            <div class="motion-buttons">
+              <button type="button" class="btn btn-outline" data-motion="blink">깜빡임</button>
+              <button type="button" class="btn btn-outline" data-motion="hop">폴짝</button>
+              <button type="button" class="btn btn-outline" data-motion="breathe">숨쉬기</button>
+            </div>
+            <p class="motion-status" id="motion-status" aria-live="polite">단추를 눌러 도카의 움직임을 한 번씩 확인해 보세요.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 섹션 5: 앱을 켤 때 로딩 -->
+    <section class="section" aria-labelledby="sec-loading">
+      <div class="section-head">
+        <h2 id="sec-loading">앱을 켤 때 로딩 화면</h2>
+        <p class="section-note">앱을 켤 때 로딩은 L1(물이 차오르는 화면)을 써요.</p>
+      </div>
+      <img class="loading-img" src="./l1-loading.png" alt="물이 차오르며 도카가 함께 떠오르는 L1 로딩 화면 순서" />
+    </section>
+
+    <!-- 섹션 6: 앱 아이콘과 로고 -->
+    <section class="section" aria-labelledby="sec-logo">
+      <div class="section-head">
+        <h2 id="sec-logo">앱 아이콘과 립랩 로고</h2>
+        <p class="section-note">상자 안에 상자가 겹치지 않도록 틀을 없앤 아이콘을 권장합니다.</p>
+      </div>
+      <div class="icon-compare">
+        <div class="panel">
+          <p class="panel-label">틀 없는 안 (권장)</p>
+          <div class="icon-samples">
+            <div class="size-item">
+              <span class="app-icon-clip" style="width:92px;height:92px;">
+                <img src="./logo/icon.svg" width="92" height="92" alt="틀 없는 앱 아이콘 92픽셀" />
+              </span>
+              <span>92px</span>
+            </div>
+            <div class="size-item">
+              <span class="app-icon-clip" style="width:48px;height:48px;">
+                <img src="./logo/icon.svg" width="48" height="48" alt="틀 없는 앱 아이콘 48픽셀" />
+              </span>
+              <span>48px</span>
+            </div>
+            <div class="size-item">
+              <span class="app-icon-clip" style="width:24px;height:24px;">
+                <img src="./logo/icon.svg" width="24" height="24" alt="틀 없는 앱 아이콘 24픽셀" />
+              </span>
+              <span>24px</span>
+            </div>
+          </div>
+          <p class="panel-desc">바탕 전체를 도카 색으로 채우고 흰 얼굴만 올려 작은 크기에서도 또렷합니다.</p>
+        </div>
+
+        <div class="panel">
+          <p class="panel-label">틀 있는 안 (비교용)</p>
+          <div class="icon-samples">
+            <div class="size-item">
+              <img src="./logo/icon-framed.svg" width="92" height="92" alt="틀 있는 앱 아이콘 92픽셀" />
+              <span>92px</span>
+            </div>
+            <div class="size-item">
+              <img src="./logo/icon-framed.svg" width="48" height="48" alt="틀 있는 앱 아이콘 48픽셀" />
+              <span>48px</span>
+            </div>
+            <div class="size-item">
+              <img src="./logo/icon-framed.svg" width="24" height="24" alt="틀 있는 앱 아이콘 24픽셀" />
+              <span>24px</span>
+            </div>
+          </div>
+          <p class="panel-desc">둥근 사각 틀 안에 도카가 한 번 더 들어가 겹쳐 보입니다.</p>
+        </div>
+      </div>
+
+      <div class="lockup-grid">
+        <div class="lockup-light">
+          <img src="./logo/lockup.svg" width="240" height="84" alt="밝은 바탕의 립랩 로고" />
+          <p class="panel-desc">밝은 바탕</p>
+        </div>
+        <div class="lockup-dark">
+          <svg width="240" height="84" viewBox="0 0 320 112" fill="none" role="img" aria-label="어두운 바탕의 립랩 로고">
+            <g transform="translate(10, 6) scale(0.425)">
+              <path d="M24 108C24 57.2 65.2 16 116 16H132C178.4 16 216 53.6 216 100V112C216 165 173 208 120 208H112C63.4 208 24 168.6 24 120V108Z" fill="#7446CE"/>
+              <ellipse cx="78" cy="54" rx="28" ry="13" transform="rotate(-32 78 54)" fill="#FFFFFF" fill-opacity="0.16"/>
+              <circle cx="57" cy="118" r="12" fill="#FFFFFF" fill-opacity="0.32"/>
+              <circle cx="183" cy="118" r="12" fill="#FFFFFF" fill-opacity="0.32"/>
+              <circle cx="96" cy="106" r="15.5" fill="#0F172A"/>
+              <circle cx="91" cy="101" r="4.4" fill="#FFFFFF" fill-opacity="0.96"/>
+              <circle cx="144" cy="106" r="15.5" fill="#0F172A"/>
+              <circle cx="139" cy="101" r="4.4" fill="#FFFFFF" fill-opacity="0.96"/>
+              <path d="M93 145C101 172 139 172 147 145" stroke="#FFFFFF" stroke-opacity="0.96" stroke-width="12.2" stroke-linecap="round"/>
+            </g>
+            <text x="120" y="75" fill="#FFFFFF" font-family="Pretendard Variable, Apple SD Gothic Neo, Malgun Gothic, sans-serif" font-size="58" font-weight="760" letter-spacing="-0.04em">립랩</text>
+          </svg>
+          <p class="dark-stage-cap">어두운 바탕</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 섹션 7: 개별 파일 바로가기 -->
+    <section class="section" aria-labelledby="sec-files">
+      <div class="section-head">
+        <h2 id="sec-files">개별 그림 열기</h2>
+        <p class="section-note">누르면 원본 벡터 그림을 크게 볼 수 있습니다.</p>
+      </div>
+      <div class="links-grid">
+        <a class="link-tile" href="./D1/doka.svg">
+          <span class="tile-thumb"><img src="./D1/doka.svg" alt="보라 도카" /></span>
+          <span class="tile-name">보라 도카</span>
+        </a>
+        <a class="link-tile" href="./D2/doka-blue.svg">
+          <span class="tile-thumb"><img src="./D2/doka-blue.svg" alt="깊은 파랑 도카" /></span>
+          <span class="tile-name">깊은 파랑 도카</span>
+        </a>
+        <a class="link-tile" href="./D2/doka-ink.svg">
+          <span class="tile-thumb"><img src="./D2/doka-ink.svg" alt="먹색 도카" /></span>
+          <span class="tile-name">밝힌 먹색 도카</span>
+        </a>
+        <a class="link-tile" href="./D2/doka-warm.svg">
+          <span class="tile-thumb"><img src="./D2/doka-warm.svg" alt="따뜻한 주홍 도카" /></span>
+          <span class="tile-name">따뜻한 주홍 도카</span>
+        </a>
+        <a class="link-tile" href="./D1/poses.svg">
+          <span class="tile-thumb"><img src="./D1/poses.svg" alt="표정 다섯 가지" /></span>
+          <span class="tile-name">표정 다섯 가지</span>
+        </a>
+        <a class="link-tile" href="./logo/icon.svg">
+          <span class="tile-thumb"><img src="./logo/icon.svg" style="border-radius:18px;" alt="립랩 앱 아이콘" /></span>
+          <span class="tile-name">앱 아이콘</span>
+        </a>
+      </div>
+
+      <details class="tech-box">
+        <summary>파일 이름과 색상 코드 보기</summary>
+        <ul class="tech-list">
+          <li>보라 도카: D1/doka.svg (#7446CE)</li>
+          <li>깊은 파랑 도카: D2/doka-blue.svg (#155DFC)</li>
+          <li>밝힌 먹색 도카: D2/doka-ink.svg (#3A3A42)</li>
+          <li>따뜻한 주홍 도카: D2/doka-warm.svg (#CA3500)</li>
+          <li>표정 5종 기본: D1/poses.svg</li>
+          <li>표정 5종 소형: D1/poses-small.svg</li>
+          <li>앱 아이콘 (틀 없음): logo/icon.svg</li>
+          <li>앱 아이콘 (틀 있음): logo/icon-framed.svg</li>
+          <li>립랩 로고 짝: logo/lockup.svg</li>
+          <li>로딩 L1 캡처: l1-loading.png</li>
+        </ul>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const doka = document.getElementById("motion-doka");
+      const status = document.getElementById("motion-status");
+      const buttons = document.querySelectorAll("[data-motion]");
+      const labels = {
+        blink: "눈을 한 번 깜빡였습니다.",
+        hop: "가볍게 한 번 폴짝 뛰었습니다(8px 이하, 0.36초).",
+        breathe: "부드럽게 한 번 숨을 쉬었습니다."
+      };
+
+      let timer = null;
+
+      function clearAnim() {
+        doka.classList.remove("anim-blink", "anim-hop", "anim-breathe", "anim-reduced");
+      }
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const type = btn.getAttribute("data-motion");
+          const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          clearAnim();
+          if (timer) clearTimeout(timer);
+          void doka.offsetWidth;
+
+          if (reduced) {
+            doka.classList.add("anim-reduced");
+            status.textContent = "움직임 줄이기 설정이 켜져 있어 자리 이동 없이 부드럽게 표시했습니다.";
+            timer = setTimeout(clearAnim, 400);
+          } else {
+            doka.classList.add("anim-" + type);
+            status.textContent = labels[type] || "";
+            const duration = type === "breathe" ? 1150 : type === "hop" ? 400 : 280;
+            timer = setTimeout(clearAnim, duration);
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
