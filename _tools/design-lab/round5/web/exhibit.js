@@ -45,7 +45,8 @@ export function installExhibitStyle() {
   if (document.getElementById('exh-style')) return;
   const st = document.createElement('style');
   st.id = 'exh-style';
-  st.textContent = '.theme-fab,#btn-theme-switcher,.au-dev-tag,.howto-hide,#s6-del-panel,#s6-json,#s6-csv{display:none !important}';
+  st.textContent = '.theme-fab,#btn-theme-switcher,.au-dev-tag,.howto-hide,#s6-del-panel,#s6-json,#s6-csv,.v4-t1-hub-tile[data-kind="story"],.v4-lane-card[data-type="story"]{display:none !important}'
+    + '.v4-hub-lanes.is-two{grid-template-columns:minmax(0,1fr) !important}';
   document.head.appendChild(st);
 }
 

@@ -208,6 +208,11 @@ async function renderRoute() {
   if (cleanupScreen) { try { cleanupScreen(); } catch { /* ignore */ } cleanupScreen = null; }
   if (cleanupEnhance) { try { cleanupEnhance(); } catch { /* ignore */ } cleanupEnhance = null; }
 
+  if (isExhibit() && (path === '/story' || path.startsWith('/story/'))) {
+    // 전시 모드: 스토리 모드는 다시 설계 전까지 숨김(사장님 12-10)
+    location.replace('#/today');
+    return;
+  }
   if (isExhibit() && (path === '/auth' || path.startsWith('/auth/') || path.startsWith('/onboarding'))) {
     // 전시 모드: 로그인·첫 시작·소리 체크 화면은 건너뛰고 홈으로
     if (!(await loginGate('/today'))) return;

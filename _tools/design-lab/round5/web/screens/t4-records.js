@@ -1,4 +1,5 @@
 // T4 · 기록 — 주인공 큰 숫자 1개(소리 지도 선명도 35% + 원형 링) + 열린 지표 + 20자모 지도 + 내 정도 자세히
+import { isExhibit } from '../exhibit.js';
 import { appHeader, button, card, list, listRow, progress, icon, esc } from '../components.js';
 import { PHONEMES, BAND_LABEL, MAP_STATE_LABEL, RECORD_TOOLS, OPEN_METRICS } from '../data.js';
 import { staggerIn, haptic } from '../motion.js';
@@ -223,7 +224,7 @@ export function render(ctx) {
   const tools = list([
     ...RECORD_TOOLS.map((t) => listRow({ title: t.title, icon: t.icon, value: t.value, href: t.to })),
     listRow({ title: '주간·전이 추이', icon: 'chart', value: '조건별·목소리', href: '#/records/trends' }),
-    listRow({ title: '스토리·놀이 최근 활동', icon: 'play-hub', value: '시즌 1 · 놀이 7종', href: '#/play' }),
+    listRow(isExhibit() ? { title: '놀이 최근 활동', icon: 'play-hub', value: '놀이 7종', href: '#/play' } : { title: '스토리·놀이 최근 활동', icon: 'play-hub', value: '시즌 1 · 놀이 7종', href: '#/play' }),
     listRow({ title: '내 듣기 프로필 (체크 다시)', icon: 'ear', value: '열기', href: '#/settings/profile' }),
   ], { label: '기록 도구' });
 
