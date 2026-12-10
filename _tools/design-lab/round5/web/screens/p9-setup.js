@@ -1,4 +1,5 @@
-// P9-1 · 내 상황 입력 (큰 입력칸 + '저장 안 함' 표지 + 예시 칩 + 장소·상대·길이 + 내 상황 목록)
+// P9-1 · 내 상황 입력 (빈 큰 입력칸 + '저장 안 함' 표지 + 대화 길이 + 내 상황 목록)
+// 사장님 12-10: '내 상황 만들기로 들어왔으면 기본 선택지들은 없어야' — 예시 칩·장소·상대 고르기를 없애고, 장소·상대는 적은 글에서 알아서 정한다.
 import {
   appHeader, card, button, iconButton, heroStage, icon, toast, enhance, esc,
 } from '../components.js';
@@ -9,6 +10,20 @@ import {
   ensureP9CSS, P9_EXAMPLES, P9_PLACES, P9_ROLES, P9_LENGTHS,
   p9State, getPlaceMeta, getSavedSituations, removeSavedSituation, loadSituationIntoState,
 } from './p9-data.js';
+
+const PLACE_WORDS = [
+  ['hospital', '의사', /병원|치과|진료|약|의원|검진|수술|스케일링|간호/],
+  ['bank', '직원', /은행|대출|통장|계좌|카드|적금|송금/],
+  ['school', '선생님', /학교|학부모|선생님|담임|수업|학원/],
+  ['work', '면접관', /면접|입사/],
+  ['work', '직원', /회사|직장|회의|상사|팀장|출근|보고/],
+  ['phone', '상담원', /전화|콜센터|상담원|고객센터|예약/],
+  ['store', '직원', /가게|카페|식당|주문|편의점|마트|미용실|택배/],
+];
+function guessPlaceRole(text) {
+  for (const [place, role, re] of PLACE_WORDS) if (re.test(text)) return { place, role };
+  return { place: 'store', role: '직원' };
+}
 
 function renderSavedCard(saved) {
   if (!saved.length) {
@@ -23,7 +38,7 @@ function renderSavedCard(saved) {
           <p class="empty__text">대화를 마치고 나면 여기에서 바로 다시 열 수 있어요.</p>
         </div>
         <div class="p9-guide-steps" aria-label="내 상황 연습 순서">
-          <div class="p9-guide-step"><span class="p9-guide-num num">1</span><span>겪을 상황을 적거나 예시를 골라요</span></div>
+          <div class="p9-guide-step"><span class="p9-guide-num num">1</span><span>겪을 상황을 한 줄로 적어요</span></div>
           <div class="p9-guide-step"><span class="p9-guide-num num">2</span><span>상대 말과 내 대답을 미리 다듬어요</span></div>
           <div class="p9-guide-step"><span class="p9-guide-num num">3</span><span>3D 얼굴과 3단계 자막으로 미리 연습해요</span></div>
         </div>
@@ -64,25 +79,6 @@ function renderSavedCard(saved) {
 function renderBody(emptyOverride = false) {
   const saved = emptyOverride ? [] : getSavedSituations();
 
-  const chipsHtml = P9_EXAMPLES.map((ex) => `
-    <button type="button" class="p9-chip" data-example="${esc(ex.text)}" data-ex-place="${esc(ex.place)}" data-ex-role="${esc(ex.role)}" aria-pressed="${p9State.prompt.trim() === ex.text}" data-ripple>
-      ${esc(ex.text)}
-    </button>
-  `).join('');
-
-  const placeTiles = P9_PLACES.map((p) => `
-    <button type="button" class="p9-pick-tile" data-place="${esc(p.id)}" aria-pressed="${p9State.place === p.id}" data-ripple>
-      ${icon(p.icon, { size: 'sm' })}
-      <span>${esc(p.label)}</span>
-    </button>
-  `).join('');
-
-  const roleTiles = P9_ROLES.map((r) => `
-    <button type="button" class="p9-pick-tile" data-role="${esc(r.id)}" aria-pressed="${p9State.role === r.id}" data-ripple>
-      <span>${esc(r.label)}</span>
-    </button>
-  `).join('');
-
   const lenTiles = P9_LENGTHS.map((l) => `
     <button type="button" class="p9-pick-tile" data-len="${esc(l.id)}" aria-pressed="${p9State.length === l.id}" data-ripple>
       <span>${esc(l.label)}</span>
@@ -100,43 +96,27 @@ function renderBody(emptyOverride = false) {
     <div class="dc3-say__inner">
       <div class="p9-input-box">
         <label class="sr-only" for="p9-prompt-input">연습할 상황 입력</label>
-        <textarea id="p9-prompt-input" class="p9-textarea" placeholder="예: 다음 주 치과 스케일링, 학부모 상담">${esc(p9State.prompt)}</textarea>
+        <textarea id="p9-prompt-input" class="p9-textarea" placeholder="겪을 상황을 한 줄로 적어 주세요. 예: 다음 주 치과 스케일링">${esc(p9State.prompt)}</textarea>
         <span class="p9-input-badge" aria-label="입력한 내용은 서버에 저장하지 않아요">
           ${icon('lock', { size: 'xs' })}
           <span>저장 안 함</span>
         </span>
       </div>
-      <div class="p9-chips" role="group" aria-label="예시 상황">${chipsHtml}</div>
     </div>
   </section>`;
 
-  const placeRoleCard = card({
-    title: '장소와 상대 고르기',
+  const lengthCard = card({
+    title: '대화 길이',
     titleSize: 'md',
-    body: `
-      <div class="prac-card-body">
-        <div>
-          <span class="p2-cond-label">장소</span>
-          <div class="p9-tile-grid" role="group" aria-label="장소 선택">${placeTiles}</div>
-        </div>
-        <div>
-          <span class="p2-cond-label">상대 역할</span>
-          <div class="p9-tile-grid" role="group" aria-label="상대 역할 선택">${roleTiles}</div>
-        </div>
-        <div>
-          <span class="p2-cond-label">대화 길이</span>
-          <div class="p9-tile-grid is-two" role="group" aria-label="대화 길이 선택">${lenTiles}</div>
-        </div>
-      </div>
-    `,
-    label: '장소와 상대 역할',
+    body: `<div class="p9-tile-grid is-two" role="group" aria-label="대화 길이 선택">${lenTiles}</div>`,
+    label: '대화 길이',
   });
 
   return `
     <div class="p9-setup-grid">
       <div class="p9-setup-col">
         <div data-stagger>${inputCard}</div>
-        <div data-stagger>${placeRoleCard}</div>
+        <div data-stagger>${lengthCard}</div>
         <div data-stagger>
           ${button({ label: '대화 만들기', variant: 'primary', icon: 'chat', id: 'btn-p9-create' })}
         </div>
@@ -152,6 +132,7 @@ export function render(ctx) {
   ensurePracticeCSS();
   ensureP9CSS();
   const emptyOverride = ctx?.query?.get('empty') === '1';
+  if (P9_EXAMPLES.some((ex) => ex.text === p9State.prompt.trim())) p9State.prompt = '';
   return `<div class="page">
     ${appHeader({
       title: '내 상황 만들기',
@@ -165,6 +146,7 @@ export function render(ctx) {
 
 export function mount(root, ctx) {
   const emptyOverride = ctx?.query?.get('empty') === '1';
+  if (P9_EXAMPLES.some((ex) => ex.text === p9State.prompt.trim())) p9State.prompt = '';
   let cleanSlot = null;
   const slot = root.querySelector('#p9-setup-slot');
 
@@ -179,36 +161,7 @@ export function mount(root, ctx) {
     const textarea = root.querySelector('#p9-prompt-input');
     textarea?.addEventListener('input', () => {
       p9State.prompt = textarea.value;
-      root.querySelectorAll('.p9-chip').forEach((c) => {
-        c.setAttribute('aria-pressed', String(c.dataset.example === p9State.prompt.trim()));
       });
-    });
-
-    root.querySelectorAll('.p9-chip').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        p9State.prompt = btn.dataset.example || '';
-        if (btn.dataset.exPlace) p9State.place = btn.dataset.exPlace;
-        if (btn.dataset.exRole) p9State.role = btn.dataset.exRole;
-        haptic('select');
-        rerender();
-      });
-    });
-
-    root.querySelectorAll('[data-place]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        p9State.place = btn.dataset.place;
-        haptic('select');
-        root.querySelectorAll('[data-place]').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
-      });
-    });
-
-    root.querySelectorAll('[data-role]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        p9State.role = btn.dataset.role;
-        haptic('select');
-        root.querySelectorAll('[data-role]').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
-      });
-    });
 
     root.querySelectorAll('[data-len]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -221,11 +174,12 @@ export function mount(root, ctx) {
     root.querySelector('#btn-p9-create')?.addEventListener('click', () => {
       const val = (textarea?.value ?? p9State.prompt).trim();
       if (!val) {
-        toast('연습할 상황을 먼저 적거나 예시를 골라 주세요', { icon: 'info' });
+        toast('연습할 상황을 먼저 한 줄로 적어 주세요', { icon: 'info' });
         textarea?.focus();
         return;
       }
       p9State.prompt = val;
+      Object.assign(p9State, guessPlaceRole(val));
       p9State.customTurns = null;
       p9State.captionStart = '';
       haptic('select');
