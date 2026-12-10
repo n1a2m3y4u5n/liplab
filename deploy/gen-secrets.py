@@ -42,8 +42,10 @@ def read_env_value(name: str) -> str | None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--app", default=APP, help="대상 fly 앱(기본 liplab-next)")
     ap.add_argument("--force", action="store_true", help="이미 있는 KEK·BIDX·IP_HMAC 를 새 값으로 덮어씀(계정이 깨짐)")
     args = ap.parse_args()
+    app = args.app
 
     flyctl = shutil.which("flyctl") or shutil.which("fly")
     if not args.dry_run and not flyctl:
@@ -51,7 +53,7 @@ def main() -> int:
         return 2
 
     if not args.dry_run and not args.force:
-        listed = subprocess.run([flyctl, "secrets", "list", "--app", APP], capture_output=True, text=True)
+        listed = subprocess.run([flyctl, "secrets", "list", "--app", app], capture_output=True, text=True)
         if listed.returncode == 0 and "LIPLAB_KEK_V1" in listed.stdout:
             print("이미 LIPLAB_KEK_V1 이 있어요. 키를 새로 만들면 기존 계정이 깨져요(--force 로만 덮어써요).", file=sys.stderr)
             return 3
@@ -74,7 +76,7 @@ def main() -> int:
         return 0
 
     payload = "".join(f"{k}={v}\n" for k, v in pairs.items())
-    done = subprocess.run([flyctl, "secrets", "import", "--app", APP, "--stage"], input=payload, text=True)
+    done = subprocess.run([flyctl, "secrets", "import", "--app", app, "--stage"], input=payload, text=True)
     del payload, pairs
     if done.returncode != 0:
         print("flyctl secrets import 가 실패했어요.", file=sys.stderr)

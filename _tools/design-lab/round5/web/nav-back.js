@@ -42,6 +42,7 @@ function remember(fromHash, toHash) {
 
 export function backTarget(hash = location.hash) {
   const path = pathOf(hash);
+  if (path === '/practice/speak') return '#/practice';
   const saved = parents[path];
   if (saved && !isTransient(pathOf(saved))) return saved;
   const r = findRoute(path);

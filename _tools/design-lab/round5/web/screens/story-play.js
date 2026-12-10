@@ -609,12 +609,6 @@ export function mount(root, ctx) {
               id: 'st-cliff-next',
             })
           : ''}
-        ${button({
-          label: '화 마침 · 배지 보기',
-          variant: nextEp ? 'secondary' : 'primary',
-          href: `#/story/done?s=${season.n}&ep=${ep.n}`,
-          id: 'st-cliff-done',
-        })}
       </div>
     `;
     setNextBtn({

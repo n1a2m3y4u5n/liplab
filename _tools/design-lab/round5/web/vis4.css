@@ -3516,3 +3516,17 @@ a.v4-stepper-row.is-endless:hover {
 .dc1-done-rows .row__left { flex-shrink: 0; }
 .dc1-done-rows .row__right { min-width: 0; flex: 1 1 auto; justify-content: flex-end; text-align: right; }
 .dc1-done-rows .row__value { min-width: 0; overflow-wrap: anywhere; }
+
+/* FIN 12-10: 누름 영역 44px 이상(모양 유지) */
+.dc3-jamo { min-height: 44px; }
+.dc3-r1 .dc3-jamo, .dc3-t4__map .dc3-jamo { min-height: max(44px, 56px); }
+.howto-close { width: 46px; height: 46px; min-width: 46px; min-height: 46px; }
+.howto-hide { min-height: 46px; }
+/* 안내 띠(토스트)가 아래 탭·단추를 가리지 않게: 폰·태블릿은 위쪽 */
+@media (max-width: 1023.98px) {
+  .toast-stack, .app[data-layout] ~ .toast-stack { bottom: auto !important; top: calc(env(safe-area-inset-top, 0px) + 64px); }
+}
+/* 계정 화면 칸 자리 예약(눌러 이동 때 밀림 방지) */
+.dc1-done-rows .row { min-height: 64px; }
+.dc1-done-rows { min-height: 320px; }
+html, body { overflow-x: clip; }

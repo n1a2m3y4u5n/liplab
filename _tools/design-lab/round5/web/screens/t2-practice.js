@@ -3,7 +3,7 @@
 import {
   appHeader, card, button, wavePair, visIllust, icon, enhance, esc,
 } from '../components.js';
-import { LISTEN_STEPS, LIP_LESSONS, SPEAK_UNITS } from '../data.js';
+import { LISTEN_STEPS, LIP_LESSONS, SPEAK_UNITS, OPEN_METRICS } from '../data.js';
 import { getSeason, loadProgress, isEpisodeDone } from './story-data.js';
 import { staggerIn, haptic } from '../motion.js';
 import { ensurePracticeCSS, startWithWaterLoading, SITUATION_SCENES } from './practice-extra.js';
@@ -132,7 +132,7 @@ function renderContent(typeKey, isGrad) {
   const curEp = curSeason.episodes.find((e) => !isEpisodeDone(stProg, curSeason.n, e.n)) || curSeason.episodes[0];
 
   const heroTitle = isGrad ? '실전 단계 · 소음 × 빠르기' : m.recTitle;
-  const heroGoal = isGrad ? '기초 단계 완료 · 매주 새 조합과 이야기가 열려요' : m.openGoal;
+  const heroGoal = isGrad ? '기초 단계 완료 · 매주 새 조합과 이야기가 열려요' : (typeKey === 'listen' ? `선명도 ${OPEN_METRICS.clarity}% → 다음 목표 ${OPEN_METRICS.clarityNext}%` : m.openGoal);
   const heroCta = isGrad ? '실전 조합 시작' : m.ctaLabel;
   const heroHref = isGrad ? '#/practice/listen/units' : m.ctaHref;
 
