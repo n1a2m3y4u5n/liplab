@@ -10,7 +10,7 @@ import { reducedMotion } from '../motion.js';
 const TAU = Math.PI * 2;
 const PERIOD = 600;
 const DOKA_X = 300;
-const RIDER_SCALE = 1.5; // 사장님 12-10 '애니메이션 비율이 좀 더 커도'
+const RIDER_SCALE = 1; // 사장님 12-10 '애니메이션 비율이 좀 더 커도'
 const STATIC_T = 3.65; // 움직임 줄이기 시 가장 예쁜 정지 순간 (파도 마루 가까이 신나게 올라탄 순간)
 
 // 도카 2D 원본 몸통·미소 (mascot.js와 100% 동일)
@@ -69,17 +69,17 @@ function pointsToSmoothOpenPath(pts) {
 
 function buildWaveFillPath(fn, bottomY = 880, step = 20) {
   const pts = [];
-  for (let x = 0; x <= PERIOD * 2; x += step) {
+  for (let x = -PERIOD; x <= PERIOD * 3; x += step) {
     pts.push([x, fn(x)]);
   }
-  return `${pointsToSmoothOpenPath(pts)} L ${PERIOD * 2} ${bottomY} L 0 ${bottomY} Z`;
+  return `${pointsToSmoothOpenPath(pts)} L ${PERIOD * 3} ${bottomY} L ${-PERIOD} ${bottomY} Z`;
 }
 
 // 마루에서 도톰하고 골에서 가늘어지는 실제 바다 흰 거품 띠
 function buildFoamRibbonPath(fn, baseY, minThick, maxThick, step = 20) {
   const topPts = [];
   const botPts = [];
-  for (let x = 0; x <= PERIOD * 2; x += step) {
+  for (let x = -PERIOD; x <= PERIOD * 3; x += step) {
     const y = fn(x);
     const crest = Math.max(0, Math.min(1, (baseY + 24 - y) / 54));
     const slope = (fn(x + 6) - fn(x - 6)) / 12;
@@ -105,7 +105,7 @@ function buildFoamFlecks(fn) {
     { u: 562, dy: 26, rx: 7, ry: 2.0, op: 0.28 },
   ];
   const out = [];
-  for (const rep of [0, PERIOD]) {
+  for (const rep of [-PERIOD, 0, PERIOD, PERIOD * 2]) {
     for (const s of spots) {
       const x = s.u + rep;
       const y = fn(s.u) + s.dy;
@@ -186,7 +186,7 @@ export function renderSurfPane({ tagline = '입모양이 보이기 <br class="au
 
   return `<aside class="au-surf-pane" aria-label="립랩 브랜드 소개">
     <div class="au-surf-stage" aria-hidden="true">
-      <svg class="au-surf-svg" data-surf-svg viewBox="90 60 420 588" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true" focusable="false">
+      <svg class="au-surf-svg" data-surf-svg viewBox="0 0 600 840" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true" focusable="false">
         <defs>
           <!-- 위는 맑은 하늘색 → 아래는 깊은 바다색 브랜드 파랑 그라데이션 -->
           <linearGradient id="${id}-sky" x1="0" y1="0" x2="0" y2="840" gradientUnits="userSpaceOnUse">
@@ -246,7 +246,7 @@ export function renderSurfPane({ tagline = '입모양이 보이기 <br class="au
         </defs>
 
         <!-- 하늘 바탕 + 반투명 큰 원 2개 (예전 dev 로그인의 감성 계승) -->
-        <rect x="0" y="0" width="600" height="840" fill="url(#${id}-sky)"/>
+        <rect x="-1200" y="0" width="3000" height="840" fill="url(#${id}-sky)"/>
         <circle cx="92" cy="84" r="184" fill="#FFFFFF" fill-opacity="0.22"/>
         <circle cx="516" cy="186" r="128" fill="#FFFFFF" fill-opacity="0.16"/>
         <circle cx="300" cy="304" r="176" fill="url(#${id}-sun)"/>
@@ -344,10 +344,18 @@ export function mountSurfPane(root) {
   // 화면 폭에 맞춰 SVG viewBox 최적화
   // PC(1024+): 0 0 600 840 / 휴대폰(1023 이하, 390×222): 0 218 600 342 (하단 깊은 바다에 문구가 거품·기포 없이 깔끔히 앉음)
   const mqMobile = window.matchMedia('(max-width: 1023.98px)');
+  // 그림 칸의 가로세로 비율에 맞춰 장면을 옆으로 넓혀 보여 준다(확대하지 않음, 파도는 양옆으로 이어짐)
   const syncViewBox = () => {
-    svg.setAttribute('viewBox', mqMobile.matches ? '40 130 520 380' : '90 60 420 588');
+    const r = svg.getBoundingClientRect();
+    const aspect = r.width > 0 && r.height > 0 ? r.width / r.height : 600 / 840;
+    const H = mqMobile.matches ? 360 : 840;
+    const y0 = mqMobile.matches ? 210 : 0;
+    const W = H * aspect;
+    svg.setAttribute('viewBox', `${(300 - W / 2).toFixed(1)} ${y0} ${W.toFixed(1)} ${H}`);
   };
   syncViewBox();
+  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncViewBox) : null;
+  ro?.observe(svg);
 
   const renderAt = (t) => {
     const sxBack = (t * SPEED_BACK) % PERIOD;
@@ -518,6 +526,7 @@ export function mountSurfPane(root) {
     mo.disconnect();
     document.removeEventListener('visibilitychange', onVis);
     mqMobile.removeEventListener('change', syncViewBox);
+    ro?.disconnect();
     mqReduce.removeEventListener('change', onMotionPref);
   };
 }
