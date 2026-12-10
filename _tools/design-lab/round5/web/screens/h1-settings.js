@@ -1,8 +1,7 @@
-// H1 · 설정 — PC: 왼쪽 묶음 목록 + 오른쪽 상세 패널 2단 / 휴대폰: 묶음 목록 1열
-// - 모든 줄 높이 64px 고정, 줄 모양 통일, 설명 문단 금지, 4단 '기본 속도' + '문제 시작 때 자동 재생'
+// H1 · 설정 — 카드 속 heroStage 중첩 제거(풀블리드 상단 면), '내 정도 자세히'(정밀 체크·오디오그램) 보존, 중복 링크 정리
 import {
   appHeader, speedButtons, getSavedSpeed, setSavedSpeed,
-  segmented, heroStage, icon, toast, enhance, esc,
+  segmented, visIllust, icon, toast, enhance, esc,
 } from '../components.js';
 import { USER } from '../data.js';
 import { haptic, staggerIn } from '../motion.js';
@@ -20,69 +19,13 @@ function getGroups() {
   const viewVal = p.big ? `${p.size || '125'}%` : (p.bigbtn ? '큰 버튼' : '보통');
 
   return [
-    {
-      id: 'profile',
-      title: '내 정도',
-      icon: 'ear',
-      value: deviceVal,
-      illust: 'intro-personal',
-      heroTitle: `${USER.name}님 · ${deviceVal}`,
-      heroMeta: '4주 주기 소리 체크',
-    },
-    {
-      id: 'display',
-      title: '보기',
-      icon: 'text-aa',
-      value: viewVal,
-      illust: 'intro-feat-cards',
-      heroTitle: '보기와 화면',
-      heroMeta: `글자 ${p.size || '100'}% · ${p.bigbtn ? '큰 버튼' : '기본 버튼'}`,
-    },
-    {
-      id: 'sound',
-      title: '소리와 속도',
-      icon: 'speaker',
-      value: SPEED_LABELS[speedVal] || '보통',
-      illust: 'intro-feat-listen',
-      heroTitle: `기본 속도 ${SPEED_LABELS[speedVal] || '보통'}`,
-      heroMeta: p.autoplay !== false ? '자동 재생 켜짐' : '자동 재생 꺼짐',
-    },
-    {
-      id: 'notify',
-      title: '알림',
-      icon: 'bell',
-      value: notifyTime ? `매일 ${notifyTime}` : '꺼짐',
-      illust: 'app-welcome',
-      heroTitle: notifyTime ? `매일 ${notifyTime}` : '알림 꺼짐',
-      heroMeta: '매일 연습 알림',
-    },
-    {
-      id: 'plans',
-      title: '요금제',
-      icon: 'heart',
-      value: '지금은 무료',
-      illust: 'app-plan',
-      heroTitle: '지금은 모두 무료',
-      heroMeta: '자동 결제 없음',
-    },
-    {
-      id: 'account',
-      title: '계정과 데이터',
-      icon: 'lock',
-      value: '로그인 안 함',
-      illust: 'app-empty-history',
-      heroTitle: '기기 안 저장',
-      heroMeta: '내보내기 · 삭제 가능',
-    },
-    {
-      id: 'help',
-      title: '도움말',
-      icon: 'question',
-      value: '약관·문의',
-      illust: 'intro-hero',
-      heroTitle: '도움말과 약관',
-      heroMeta: 'FAQ · 의견 · 약관',
-    },
+    { id: 'profile', title: '내 정도 자세히', icon: 'ear', value: deviceVal, illust: 'intro-personal', heroTitle: `${USER.name}님 · ${deviceVal}`, heroMeta: '정밀 소리 체크 · 청력 검사표' },
+    { id: 'display', title: '보기', icon: 'text-aa', value: viewVal, illust: 'intro-feat-cards', heroTitle: '보기와 화면', heroMeta: `글자 ${p.size || '100'}% · ${p.bigbtn ? '큰 버튼' : '기본 버튼'}` },
+    { id: 'sound', title: '소리와 속도', icon: 'speaker', value: SPEED_LABELS[speedVal] || '보통', illust: 'intro-feat-listen', heroTitle: `기본 속도 ${SPEED_LABELS[speedVal] || '보통'}`, heroMeta: p.autoplay !== false ? '자동 재생 켜짐' : '자동 재생 꺼짐' },
+    { id: 'notify', title: '알림', icon: 'bell', value: notifyTime ? `매일 ${notifyTime}` : '꺼짐', illust: 'app-welcome', heroTitle: notifyTime ? `매일 ${notifyTime}` : '알림 꺼짐', heroMeta: '매일 연습 알림' },
+    { id: 'plans', title: '요금제', icon: 'heart', value: '지금은 무료', illust: 'app-plan', heroTitle: '지금은 모두 무료', heroMeta: '자동 결제 없음' },
+    { id: 'account', title: '계정과 데이터', icon: 'lock', value: '로그인 안 함', illust: 'app-empty-history', heroTitle: '기기 안 저장', heroMeta: '내보내기 · 삭제 가능' },
+    { id: 'help', title: '도움말', icon: 'question', value: '약관·문의', illust: 'intro-hero', heroTitle: '도움말과 약관', heroMeta: 'FAQ · 의견 · 약관' },
   ];
 }
 
@@ -108,7 +51,9 @@ function renderGroupRows(id) {
 
   if (id === 'profile') {
     return `
-      ${linkLine({ label: '내 정도 프로필 · 체크 다시', icon: 'ear', value: deviceVal, href: '#/settings/profile' })}
+      ${linkLine({ label: '내 정도 프로필', icon: 'ear', value: deviceVal, href: '#/settings/profile' })}
+      ${linkLine({ label: '정밀 소리 체크 (4단계)', icon: 'waveform', value: '열기', href: '#/onboarding/sound-check?full=1' })}
+      ${linkLine({ label: '청력 검사표 숫자 입력', icon: 'notebook', value: '선택', href: '#/onboarding/audiogram' })}
       ${linkLine({ label: '선생님·보호자 숙제', icon: 'school', value: '연결 관리', href: '#/settings/homework' })}
     `;
   }
@@ -146,37 +91,43 @@ function renderGroupRows(id) {
     `;
   }
   if (id === 'plans') {
-    return `
-      ${linkLine({ label: '요금제 자세히 보기', icon: 'heart', value: '지금은 무료', href: '#/settings/plans' })}
-    `;
+    return linkLine({ label: '요금제 자세히 보기', icon: 'heart', value: '지금은 무료', href: '#/settings/plans' });
   }
   if (id === 'account') {
-    return `
-      ${linkLine({ label: '계정·내 데이터 관리', icon: 'lock', value: '로그인 안 함', href: '#/settings/account' })}
-      ${linkLine({ label: '병원 제출 보고서', icon: 'file', value: '최근 4주', href: '#/records/report' })}
-    `;
+    return linkLine({ label: '계정·내 데이터 관리', icon: 'lock', value: '로그인 안 함', href: '#/settings/account' });
   }
   return `
     ${linkLine({ label: '도움말 · 피드백 · 약관', icon: 'question', value: '열기', href: '#/settings/help' })}
-    <div class="h1-row">
-      <span class="h1-row__left">${icon('info', { size: 'sm' })}<span class="h1-row__title">버전 정보</span></span>
-      <span class="h1-row__right"><span class="h1-row__val num">립랩 시안</span></span>
-    </div>
+    ${linkLine({ label: '첫 시작 화면 다시 보기', icon: 'play', value: '3화면', href: '#/onboarding/welcome' })}
   `;
 }
 
 function renderDesktopDetail(group) {
+  const p = prefs();
+  const speedVal = getSavedSpeed(p.slow ? '0.75' : '1');
+  const previewText = group.id === 'display'
+    ? `지금 글자 크기(${p.size || '100'}%)로 “천천히 말씀해 주세요.”가 이렇게 보여요`
+    : group.id === 'sound'
+      ? `문제 시작 때 ${SPEED_LABELS[speedVal] || '보통'} 속도로 ${p.autoplay !== false ? '자동 재생돼요' : '누를 때 재생돼요'}`
+      : `설정은 바꿀 때마다 이 기기에 즉시 반영돼요`;
   return `
-    <div class="h1-detail-card vis-stacked">
-      ${heroStage({
-        type: 'brand',
-        illust: group.illust,
-        title: group.heroTitle,
-        meta: group.heroMeta,
-        compact: true,
-      })}
-      <div class="h1-rows">
-        ${renderGroupRows(group.id)}
+    <div class="h1-detail-card">
+      <div>
+        <div class="h1-detail-head">
+          <div>
+            <span class="v4-kicker">${esc(group.heroMeta)}</span>
+            <h2 class="v4-h1" style="margin-top:8px">${esc(group.heroTitle)}</h2>
+          </div>
+          <div class="v4-t1-hero__art">${visIllust(group.illust, { decorative: true })}</div>
+        </div>
+        <div class="h1-rows">${renderGroupRows(group.id)}</div>
+      </div>
+      <div class="h1-preview-box" role="status">
+        <div>
+          <span class="t-meta" style="display:block;margin-bottom:4px">지금 적용 중인 상태</span>
+          <strong style="font-size:16px;color:var(--c-ink)">${esc(previewText)}</strong>
+        </div>
+        ${icon('check-circle', { size: 'md', fill: true })}
       </div>
     </div>
   `;
@@ -186,9 +137,7 @@ function renderMobileSections(groups) {
   return groups.map((g) => `
     <section class="h1-m-group" aria-label="${esc(g.title)}" data-stagger>
       <h2 class="h1-m-head">${esc(g.title)}</h2>
-      <div class="h1-m-card">
-        ${renderGroupRows(g.id)}
-      </div>
+      <div class="h1-m-card">${renderGroupRows(g.id)}</div>
     </section>
   `).join('');
 }
@@ -196,7 +145,6 @@ function renderMobileSections(groups) {
 function renderShell(activeId) {
   const groups = getGroups();
   const active = groups.find((g) => g.id === activeId) || groups[2];
-
   const navItems = groups.map((g) => `
     <button type="button" class="h1-nav-item${g.id === active.id ? ' is-active' : ''}" data-h1-tab="${g.id}" aria-current="${g.id === active.id ? 'true' : 'false'}" data-ripple>
       <span class="h1-row__left">${icon(g.icon, { size: 'sm' })}<span class="h1-row__title">${esc(g.title)}</span></span>
@@ -206,16 +154,10 @@ function renderShell(activeId) {
 
   return `
     <div class="h1-desktop only-pc">
-      <nav class="h1-nav-card" aria-label="설정 묶음 목록" data-stagger>
-        ${navItems}
-      </nav>
-      <section class="h1-detail-pane" aria-label="${esc(active.title)} 상세" data-stagger>
-        ${renderDesktopDetail(active)}
-      </section>
+      <nav class="h1-nav-card" aria-label="설정 묶음 목록" data-stagger>${navItems}</nav>
+      <section class="h1-detail-pane" aria-label="${esc(active.title)} 상세" data-stagger>${renderDesktopDetail(active)}</section>
     </div>
-    <div class="h1-mobile only-mobile">
-      ${renderMobileSections(groups)}
-    </div>
+    <div class="h1-mobile only-mobile">${renderMobileSections(groups)}</div>
   `;
 }
 
@@ -233,7 +175,6 @@ export function mount(root, ctx) {
   let activeId = ctx?.query?.get('tab') || 'sound';
   let lastPicked = getNotifyTime() || '오후 2시';
   let cleanSlot = null;
-
   const slot = root.querySelector('#h1-root');
 
   function rerender() {
@@ -253,7 +194,6 @@ export function mount(root, ctx) {
         rerender();
       });
     });
-
     slot.querySelectorAll('[data-speed-group]').forEach((grp) => {
       grp.addEventListener('speed:change', (e) => {
         const v = e.detail.value;
@@ -264,18 +204,12 @@ export function mount(root, ctx) {
         rerender();
       });
     });
-
     slot.querySelectorAll('.switch input').forEach((inp) => {
       inp.addEventListener('change', () => {
         haptic('select');
         if (inp.name === 'notify') {
-          if (inp.checked) {
-            setNotifyTime(lastPicked);
-            toast(`매일 ${lastPicked} 알림 켜짐`, { icon: 'bell' });
-          } else {
-            setNotifyTime('');
-            toast('알림 꺼짐', { icon: 'info' });
-          }
+          if (inp.checked) { setNotifyTime(lastPicked); toast(`매일 ${lastPicked} 알림 켜짐`, { icon: 'bell' }); }
+          else { setNotifyTime(''); toast('알림 꺼짐', { icon: 'info' }); }
           rerender();
           return;
         }
@@ -284,7 +218,6 @@ export function mount(root, ctx) {
         rerender();
       });
     });
-
     slot.querySelectorAll('#h1-notify-time').forEach((seg) => {
       seg.addEventListener('seg:change', (e) => {
         lastPicked = e.detail.value || '오후 2시';
@@ -298,8 +231,5 @@ export function mount(root, ctx) {
 
   bind();
   staggerIn(root);
-
-  return () => {
-    if (cleanSlot) cleanSlot();
-  };
+  return () => { if (cleanSlot) cleanSlot(); };
 }

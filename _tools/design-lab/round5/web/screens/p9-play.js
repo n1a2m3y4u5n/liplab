@@ -136,7 +136,10 @@ function renderOtherTurn(turn, { captionStep, selectedOpt, judged }) {
                 <span>${esc(turn.quiz.note)}</span>
               </div>
             ` : ''}
-            ${button({ label: '다시 말해 주세요', variant: 'secondary', icon: 'replay', id: 'btn-p9-repair', block: true })}
+            <button type="button" class="v4-repair-btn" id="btn-p9-repair" data-ripple>
+              ${icon('replay', { size: 'sm' })}
+              <span>못 들었어요 · 다시 말해 주세요</span>
+            </button>
           </div>
         `,
         label: '상대 차례',
@@ -211,6 +214,14 @@ export function render(ctx) {
   ensurePracticeCSS();
   ensureP9CSS();
   const turns = getActiveTurns();
+  const fromSrc = ctx?.query?.get('from');
+  const fromPlace = ctx?.query?.get('place');
+  const exitEl = document.getElementById('focus-exit');
+  if (exitEl) {
+    exitEl.setAttribute('href', fromSrc === 'p6'
+      ? (fromPlace ? `#/practice/situation?place=${encodeURIComponent(fromPlace)}` : '#/practice/situation')
+      : '#/practice/my-situation');
+  }
   const reqTurn = Number(ctx?.query?.get('turn'));
   const startIdx = Number.isInteger(reqTurn) && reqTurn >= 1 && reqTurn <= turns.length ? reqTurn - 1 : 0;
   const turn = turns[startIdx] ?? turns[0];
@@ -233,6 +244,14 @@ export function render(ctx) {
 
 export function mount(root, ctx) {
   const turns = getActiveTurns();
+  const fromSrc = ctx?.query?.get('from');
+  const fromPlace = ctx?.query?.get('place');
+  const exitEl = document.getElementById('focus-exit');
+  if (exitEl) {
+    exitEl.setAttribute('href', fromSrc === 'p6'
+      ? (fromPlace ? `#/practice/situation?place=${encodeURIComponent(fromPlace)}` : '#/practice/situation')
+      : '#/practice/my-situation');
+  }
   const reqTurn = Number(ctx?.query?.get('turn'));
   let idx = Number.isInteger(reqTurn) && reqTurn >= 1 && reqTurn <= turns.length ? reqTurn - 1 : 0;
   let speed = getSavedSpeed(prefs().slow ? '0.75' : '1');

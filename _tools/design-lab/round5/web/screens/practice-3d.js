@@ -3,24 +3,43 @@
 // - 같은 출처의 /dev-model/mh_head_web.glb와 보조 의상·헤어(/dev-model/mh_outfit_web.glb)를 받아 three.js(MIT)로 그린다.
 // - 파일이 없거나 WebGL이 지원되지 않으면 즉시 fallback으로 넘겨 ia.md '3D 미지원' 상태를 띄운다.
 
+const HEAD_LITE_URL = '/dev-model/mh_head_lite.glb';
+const HEAD_HQ_URL = '/dev-model/mh_head_hq.glb';
 const MODEL_URL = '/dev-model/mh_head_web.glb';
 const OUTFIT_HQ_URL = '/dev-model/mh_outfit_hq.glb';
 const OUTFIT_MOBILE_URL = '/dev-model/mh_outfit_web.glb';
 
-function pickOutfitUrl() {
+function getOutfitOverride() {
   try {
     const qs = new URLSearchParams(location.search);
     const hashQ = new URLSearchParams((location.hash.split('?')[1]) || '');
     const ov = qs.get('outfit') || hashQ.get('outfit');
-    if (ov && /^[a-z0-9_-]+$/.test(ov)) return `/dev-model/${ov}.glb`;
+    return (ov && /^[a-z0-9_-]+$/.test(ov)) ? `/dev-model/${ov}.glb` : null;
+  } catch {
+    return null;
+  }
+}
+
+function isDesktopHQ() {
+  try {
     const ua = navigator.userAgent || '';
     const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua)
       || (window.matchMedia?.('(pointer: coarse)')?.matches && Math.min(window.innerWidth, window.innerHeight) < 768);
     const cores = navigator.hardwareConcurrency || 4;
-    return (!isMobile && cores >= 4) ? OUTFIT_HQ_URL : OUTFIT_MOBILE_URL;
+    return !isMobile && cores >= 4;
   } catch {
-    return OUTFIT_MOBILE_URL;
+    return false;
   }
+}
+
+function pickInitialOutfitUrl() {
+  return getOutfitOverride() || OUTFIT_MOBILE_URL;
+}
+
+function pickUpgradeOutfitUrl() {
+  const ov = getOutfitOverride();
+  if (ov) return null;
+  return isDesktopHQ() ? OUTFIT_HQ_URL : null;
 }
 
 const ONSETS = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
@@ -266,46 +285,180 @@ function canFetchDevModel() {
   return location.protocol !== 'file:';
 }
 
-function fetchGlbCached(url) {
+const glbCacheMap = new Map();
+const glbProgressMap = new Map(); // url -> { loaded, total, listeners: Set }
+
+function trackUrlProgress(url, fn) {
+  let entry = glbProgressMap.get(url);
+  if (!entry) {
+    entry = { loaded: 0, total: 0, done: false, listeners: new Set() };
+    glbProgressMap.set(url, entry);
+  }
+  entry.listeners.add(fn);
+  fn(entry.loaded, entry.total, entry.done);
+  return () => entry.listeners.delete(fn);
+}
+
+function fetchGlbCached(url, { priority = 'high' } = {}) {
   if (!canFetchDevModel()) return Promise.resolve({ ok: false, reason: 'missing' });
-  return (async () => {
+  if (glbCacheMap.has(url)) return glbCacheMap.get(url);
+
+  let prog = glbProgressMap.get(url);
+  if (!prog) {
+    prog = { loaded: 0, total: 0, done: false, listeners: new Set() };
+    glbProgressMap.set(url, prog);
+  }
+  const emit = () => {
+    for (const fn of prog.listeners) fn(prog.loaded, prog.total, prog.done);
+  };
+
+  const p = (async () => {
     try {
-      const res = await fetch(url);
+      const opts = { credentials: 'same-origin' };
+      try { opts.priority = priority; } catch {}
+      const res = await fetch(url, opts);
       if (!res.ok) return { ok: false, reason: 'missing' };
-      const buf = await res.arrayBuffer();
+      const total = Number(res.headers.get('content-length') || 0);
+      prog.total = total;
+      emit();
+
+      let buf;
+      if (res.body && typeof res.body.getReader === 'function') {
+        const reader = res.body.getReader();
+        const chunks = [];
+        let loaded = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          loaded += value.byteLength;
+          prog.loaded = loaded;
+          emit();
+        }
+        const merged = new Uint8Array(loaded);
+        let offset = 0;
+        for (const c of chunks) {
+          merged.set(c, offset);
+          offset += c.byteLength;
+        }
+        buf = merged.buffer;
+      } else {
+        buf = await res.arrayBuffer();
+        prog.loaded = buf.byteLength;
+        if (!prog.total) prog.total = buf.byteLength;
+      }
+      prog.done = true;
+      emit();
+
       const magic = buf.byteLength >= 4 ? new DataView(buf).getUint32(0, true) : 0;
       if (magic !== 0x46546c67) return { ok: false, reason: 'missing' };
       return { ok: true, buf };
     } catch {
+      glbCacheMap.delete(url);
       return { ok: false, reason: 'offline' };
     }
   })();
-}
 
-let modelCachePromise = null;
-export function loadHeadBuffer() {
-  if (modelCachePromise) return modelCachePromise;
-  modelCachePromise = fetchGlbCached(MODEL_URL).then((r) => {
-    if (!r.ok && r.reason === 'offline') modelCachePromise = null;
-    return r;
-  });
-  return modelCachePromise;
-}
-
-const outfitCacheMap = new Map();
-function loadOutfitBuffer() {
-  const url = pickOutfitUrl();
-  if (outfitCacheMap.has(url)) return outfitCacheMap.get(url);
-  const p = fetchGlbCached(url).then(async (r) => {
-    // HQ 파일이 없으면 모바일 경량 파일로 자동 대체
-    if (!r.ok && url === OUTFIT_HQ_URL) {
-      return fetchGlbCached(OUTFIT_MOBILE_URL);
-    }
-    if (!r.ok && r.reason === 'offline') outfitCacheMap.delete(url);
-    return r;
-  });
-  outfitCacheMap.set(url, p);
+  glbCacheMap.set(url, p);
   return p;
+}
+
+export function loadHeadBuffer({ hq = false } = {}) {
+  const url = hq ? HEAD_HQ_URL : HEAD_LITE_URL;
+  return fetchGlbCached(url, { priority: hq ? 'low' : 'high' }).then((r) => {
+    if (!r.ok && url !== MODEL_URL) return fetchGlbCached(MODEL_URL, { priority: hq ? 'low' : 'high' });
+    return r;
+  });
+}
+
+function loadOutfitBuffer({ hq = false } = {}) {
+  const url = hq ? (pickUpgradeOutfitUrl() || OUTFIT_HQ_URL) : pickInitialOutfitUrl();
+  return fetchGlbCached(url, { priority: hq ? 'low' : 'high' }).then((r) => {
+    if (!r.ok && url !== OUTFIT_MOBILE_URL) return fetchGlbCached(OUTFIT_MOBILE_URL, { priority: 'high' });
+    return r;
+  });
+}
+
+// 페이지 모듈 로드 즉시 첫 표시용 경량 두상·의상 미리 받기 시작
+if (typeof window !== 'undefined' && canFetchDevModel() && hasWebGL()) {
+  loadHeadBuffer({ hq: false });
+  loadOutfitBuffer({ hq: false });
+}
+
+let lipLoaderStyleInjected = false;
+function mountLipLoaderOverlay(canvas) {
+  const parent = canvas?.parentElement;
+  if (!parent || typeof document === 'undefined') return { setProgress() {}, done() {}, destroy() {} };
+
+  if (!lipLoaderStyleInjected) {
+    lipLoaderStyleInjected = true;
+    const st = document.createElement('style');
+    st.textContent = `
+      .liplab-3d-loader{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.88),var(--c-brand-tint,#EFF6FF) 58%,var(--c-bg,#F3F4F6) 100%);pointer-events:none;transition:opacity .26s ease;}
+      .liplab-3d-loader.is-done{opacity:0;}
+      .liplab-3d-loader svg{width:132px;height:86px;overflow:visible;}
+      .liplab-lip-breath{transform-origin:80px 44px;animation:liplabLipBreath 2.1s ease-in-out infinite;}
+      .liplab-lip-ring{stroke-dasharray:264;stroke-dashoffset:264;transition:stroke-dashoffset .18s ease-out;}
+      .liplab-3d-loader-bar{width:128px;height:4px;border-radius:999px;background:rgba(15,23,42,.10);overflow:hidden;}
+      .liplab-3d-loader-fill{height:100%;width:6%;border-radius:999px;background:var(--c-brand,#155DFC);transition:width .16s ease-out;}
+      .liplab-3d-loader-txt{font:600 13px/1.3 -apple-system,BlinkMacSystemFont,"Pretendard","Malgun Gothic",sans-serif;color:var(--c-muted,#475569);letter-spacing:-0.01em;}
+      @keyframes liplabLipBreath{0%,100%{transform:scaleY(1);}50%{transform:scaleY(1.13);}}
+      @media (prefers-reduced-motion:reduce){.liplab-lip-breath{animation:none;}}
+    `;
+    document.head.appendChild(st);
+  }
+
+  if (getComputedStyle(parent).position === 'static') {
+    parent.style.position = 'relative';
+  }
+  const el = document.createElement('div');
+  el.className = 'liplab-3d-loader';
+  el.setAttribute('aria-live', 'polite');
+  el.innerHTML = `
+    <svg viewBox="0 0 160 88" fill="none" aria-hidden="true">
+      <ellipse cx="80" cy="44" rx="64" ry="34" stroke="rgba(21,93,252,0.14)" stroke-width="2" />
+      <ellipse class="liplab-lip-ring" cx="80" cy="44" rx="64" ry="34" stroke="var(--c-brand,#155DFC)" stroke-width="2.4" stroke-linecap="round" />
+      <g class="liplab-lip-breath">
+        <path d="M34 44 C46 31, 64 29, 73 35 C77 37.5, 83 37.5, 87 35 C96 29, 114 31, 126 44" stroke="var(--c-brand,#155DFC)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M34 44 C48 59, 66 63, 80 63 C94 63, 112 59, 126 44" stroke="var(--c-brand,#155DFC)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M40 44 C56 47.5, 104 47.5, 120 44" stroke="var(--c-ink,#0F172A)" stroke-opacity="0.45" stroke-width="1.8" stroke-linecap="round" />
+      </g>
+    </svg>
+    <div class="liplab-3d-loader-bar"><div class="liplab-3d-loader-fill"></div></div>
+    <div class="liplab-3d-loader-txt">3D 입모양 준비 중 · 0%</div>
+  `;
+  parent.appendChild(el);
+  const ring = el.querySelector('.liplab-lip-ring');
+  const fill = el.querySelector('.liplab-3d-loader-fill');
+  const txt = el.querySelector('.liplab-3d-loader-txt');
+  let removed = false;
+
+  return {
+    setProgress(pct) {
+      if (removed) return;
+      const p = Math.max(0, Math.min(100, Math.round(pct)));
+      if (ring) ring.style.strokeDashoffset = String(264 - (264 * p) / 100);
+      if (fill) fill.style.width = `${Math.max(6, p)}%`;
+      if (txt) txt.textContent = p >= 99 ? '3D 얼굴 그리는 중…' : `3D 입모양 준비 중 · ${p}%`;
+    },
+    done() {
+      if (removed) return;
+      this.setProgress(100);
+      el.classList.add('is-done');
+      setTimeout(() => {
+        if (!removed) {
+          removed = true;
+          el.remove();
+        }
+      }, 280);
+    },
+    destroy() {
+      if (!removed) {
+        removed = true;
+        el.remove();
+      }
+    },
+  };
 }
 
 let threeModPromise = null;
@@ -362,16 +515,16 @@ function makeHairPhysicalMaterial(THREE, srcMat, tanMap, { softPass = false } = 
   const mat = new THREE.MeshPhysicalMaterial({
     map: srcMat.map || null,
     normalMap: srcMat.normalMap || null,
-    normalScale: new THREE.Vector2(0.85, 0.85),
+    normalScale: new THREE.Vector2(0.55, 0.55),
     vertexColors: true,
-    roughness: softPass ? 0.44 : 0.38,
+    roughness: softPass ? 0.62 : 0.56,
     metalness: 0.0,
-    anisotropy: 0.68,
+    specularIntensity: 0.16,
+    specularColor: new THREE.Color(0x52392b),
+    anisotropy: 0.32,
     anisotropyRotation: Math.PI * 0.5,
-    sheen: 0.24,
-    sheenRoughness: 0.62,
-    sheenColor: new THREE.Color(0x3f2b20),
-    envMapIntensity: 0.18,
+    sheen: 0.0,
+    envMapIntensity: 0.07,
     side: THREE.DoubleSide,
     transparent: softPass,
     depthWrite: !softPass,
@@ -402,24 +555,24 @@ function makeHairPhysicalMaterial(THREE, srcMat, tanMap, { softPass = false } = 
         vec3 V = normalize(geometryViewDir);
         vec3 L0 = normalize(directionalLights[0].direction);
         vec3 H0 = normalize(L0 + V);
-        // 1차 큐티클 하이라이트 (가닥 끝 쪽으로 약간 시프트된 맑은 실크 광택)
+        // 1차 큐티클 하이라이트 (은은하고 맑은 자연 흑갈색 광택)
         vec3 T1 = normalize(T + geometryNormal * (-0.08 + tanTex.g * 0.16));
         float d1 = clamp(dot(T1, H0), -1.0, 1.0);
-        float s1 = pow(sqrt(max(0.0, 1.0 - d1 * d1)), 88.0);
-        // 2차 투과 하이라이트 (뿌리 쪽으로 시프트된 따뜻한 갈색 광택)
+        float s1 = pow(sqrt(max(0.0, 1.0 - d1 * d1)), 96.0);
+        // 2차 투과 하이라이트 (뿌리 쪽으로 시프트된 은은한 따뜻한 갈색 광택)
         vec3 T2 = normalize(T + geometryNormal * (0.14 + tanTex.g * 0.14));
         float d2 = clamp(dot(T2, H0), -1.0, 1.0);
-        float s2 = pow(sqrt(max(0.0, 1.0 - d2 * d2)), 24.0);
+        float s2 = pow(sqrt(max(0.0, 1.0 - d2 * d2)), 28.0);
         float ndotl = smoothstep(-0.18, 0.55, dot(geometryNormal, L0));
         #ifdef USE_COLOR
           float hairAO = clamp(vColor.r, 0.25, 1.05);
         #else
           float hairAO = 0.85;
         #endif
-        reflectedLight.directSpecular += (vec3(0.115, 0.092, 0.078) * s1 + vec3(0.165, 0.102, 0.065) * s2) * ndotl * hairAO;
-        // 테두리 림 산란 광택 (어두운 머리카락 윤곽이 부드럽게 살아남)
-        float fres = pow(1.0 - max(0.0, dot(geometryNormal, V)), 3.4);
-        reflectedLight.indirectSpecular += vec3(0.075, 0.056, 0.044) * fres * hairAO;
+        reflectedLight.directSpecular += (vec3(0.042, 0.032, 0.024) * s1 + vec3(0.056, 0.032, 0.018) * s2) * ndotl * hairAO;
+        // 테두리 림 산란 광택 (과도한 은발빛 없이 윤곽만 부드럽게 유지)
+        float fres = pow(1.0 - max(0.0, dot(geometryNormal, V)), 3.8);
+        reflectedLight.indirectSpecular += vec3(0.018, 0.012, 0.008) * fres * hairAO;
       }
       #endif`,
     );
@@ -454,18 +607,18 @@ function tuneOutfitMaterials(outfitRoot, THREE) {
       const makeScalpMat = (soft) => new THREE.MeshPhysicalMaterial({
         map: src.map || null,
         normalMap: src.normalMap || null,
-        normalScale: new THREE.Vector2(0.65, 0.65),
+        normalScale: new THREE.Vector2(0.45, 0.45),
         vertexColors: !!o.geometry?.attributes?.color,
-        roughness: 0.72,
+        roughness: 0.86,
         metalness: 0.0,
-        sheen: 0.22,
-        sheenRoughness: 0.68,
-        sheenColor: new THREE.Color(0x3f2b20),
-        envMapIntensity: 0.16,
+        specularIntensity: 0.10,
+        specularColor: new THREE.Color(0x3a261b),
+        sheen: 0.0,
+        envMapIntensity: 0.05,
         side: THREE.FrontSide,
         transparent: soft,
         depthWrite: !soft,
-        alphaTest: soft ? 0.01 : 0.62,
+        alphaTest: soft ? 0.01 : 0.84,
       });
       o.material = makeScalpMat(false);
       o.renderOrder = 1;
@@ -719,20 +872,57 @@ export function mountHead3D(canvas, {
   };
   canvas.addEventListener('webglcontextlost', onContextLost);
 
+  const lipLoader = mountLipLoaderOverlay(canvas);
+
   const readyPromise = (async () => {
     if (forceNo3d || !hasWebGL()) {
+      lipLoader.destroy();
       onState?.('fail', 'no-webgl');
       return false;
     }
-    const [modelRes, outfitRes] = await Promise.all([loadHeadBuffer(), loadOutfitBuffer()]);
-    if (disposed) return false;
+
+    // 1단계(경량판) 실시간 다운로드 진행률을 입술 윤곽 SVG 애니메이션에 반영
+    const initHeadUrl = HEAD_LITE_URL;
+    const initOutfitUrl = pickInitialOutfitUrl();
+    const progState = { hL: 0, hT: 2050000, oL: 0, oT: 1600000 };
+    const updateLoaderPct = () => {
+      const tot = Math.max(1, progState.hT + progState.oT);
+      const cur = Math.min(tot, progState.hL + progState.oL);
+      lipLoader.setProgress((cur / tot) * 96);
+    };
+    const unsubH = trackUrlProgress(initHeadUrl, (l, t) => {
+      progState.hL = l;
+      if (t > 0) progState.hT = t;
+      updateLoaderPct();
+    });
+    const unsubO = trackUrlProgress(initOutfitUrl, (l, t) => {
+      progState.oL = l;
+      if (t > 0) progState.oT = t;
+      updateLoaderPct();
+    });
+
+    const [modelRes, outfitRes, threeMods] = await Promise.all([
+      loadHeadBuffer({ hq: false }),
+      loadOutfitBuffer({ hq: false }),
+      loadThreeModules(),
+    ]);
+    unsubH();
+    unsubO();
+    if (disposed) {
+      lipLoader.destroy();
+      return false;
+    }
     if (!modelRes.ok) {
+      lipLoader.destroy();
       onState?.('fail', modelRes.reason);
       return false;
     }
     try {
-      const { THREE, GLTFLoader, RoomEnvironment, MeshoptDecoder } = await loadThreeModules();
-      if (disposed) return false;
+      const { THREE, GLTFLoader, RoomEnvironment, MeshoptDecoder } = threeMods;
+      if (disposed) {
+        lipLoader.destroy();
+        return false;
+      }
 
       renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
       renderer.setClearColor(0x000000, 0);
@@ -764,67 +954,99 @@ export function mountHead3D(canvas, {
 
       const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
       const gltf = await loader.parseAsync(modelRes.buf.slice(0), '');
-      if (disposed) return false;
+      if (disposed) {
+        lipLoader.destroy();
+        return false;
+      }
 
-      const root = gltf.scene;
-      // 목 아래 중심(1.45m)을 축으로 고개가 자연스럽게 숨 쉬듯 흔들리도록 피벗 구성
       const pivotY = 1.45;
       headRig = new THREE.Group();
       headRig.position.set(0, pivotY, 0);
-      root.position.set(0, -pivotY, 0);
-      headRig.add(root);
       scene.add(headRig);
 
       torsoRig = new THREE.Group();
       scene.add(torsoRig);
 
+      const disposeSubtree = (obj) => {
+        if (!obj) return;
+        obj.parent?.remove(obj);
+        obj.traverse((o) => {
+          if (!o.isMesh) return;
+          o.geometry?.dispose?.();
+          const mats = Array.isArray(o.material) ? o.material : [o.material];
+          mats.forEach((m) => {
+            if (!m) return;
+            for (const v of Object.values(m)) {
+              if (v && typeof v.dispose === 'function') v.dispose();
+            }
+            m.dispose?.();
+          });
+        });
+      };
+
+      const morphKeys = Object.keys(toMetaHumanMorphs(REST));
+      const bindHeadMorphs = (headRoot) => {
+        bindings = new Map();
+        combos = [];
+        headRoot.traverse((o) => {
+          if (!o.isMesh) return;
+          o.frustumCulled = false;
+          const dict = o.morphTargetDictionary;
+          const infl = o.morphTargetInfluences;
+          if (dict && infl) {
+            for (const k of morphKeys) {
+              const idx = dict[k];
+              if (idx === undefined) continue;
+              const list = bindings.get(k) ?? [];
+              list.push({ infl, idx });
+              bindings.set(k, list);
+            }
+            for (const [k, idx] of Object.entries(dict)) {
+              const parts = k.split('__');
+              if (parts.length > 1) combos.push({ infl, idx, parts });
+            }
+          }
+        });
+      };
+
+      let curHeadRoot = gltf.scene;
+      curHeadRoot.position.set(0, -pivotY, 0);
+      headRig.add(curHeadRoot);
+      bindHeadMorphs(curHeadRoot);
+
+      let curOutfitHead = null;
+      let curOutfitTorso = null;
+      const attachOutfitScene = (oScene) => {
+        tuneOutfitMaterials(oScene, THREE);
+        const headAttach = oScene.getObjectByName('HeadAttach');
+        const torsoAttach = oScene.getObjectByName('TorsoAttach');
+        if (headAttach) {
+          headAttach.position.y -= pivotY;
+          headRig.add(headAttach);
+          curOutfitHead = headAttach;
+        }
+        if (torsoAttach) {
+          torsoRig.add(torsoAttach);
+          curOutfitTorso = torsoAttach;
+        }
+        if (!headAttach && !torsoAttach) {
+          oScene.position.y -= pivotY;
+          headRig.add(oScene);
+          curOutfitHead = oScene;
+        }
+      };
+
       if (outfitRes.ok) {
         try {
           const outfitGltf = await loader.parseAsync(outfitRes.buf.slice(0), '');
-          if (!disposed) {
-            const oScene = outfitGltf.scene;
-            tuneOutfitMaterials(oScene, THREE);
-            const headAttach = oScene.getObjectByName('HeadAttach');
-            const torsoAttach = oScene.getObjectByName('TorsoAttach');
-            if (headAttach) {
-              headAttach.position.y -= pivotY;
-              headRig.add(headAttach);
-            }
-            if (torsoAttach) {
-              torsoRig.add(torsoAttach);
-            }
-            if (!headAttach && !torsoAttach) {
-              oScene.position.y -= pivotY;
-              headRig.add(oScene);
-            }
-          }
+          if (!disposed) attachOutfitScene(outfitGltf.scene);
         } catch {
           // 의상·헤어 보조 파일 로드 실패 시 두상만으로 정상 계속
         }
       }
 
+      const root = curHeadRoot;
       scene.updateMatrixWorld(true);
-
-      const morphKeys = Object.keys(toMetaHumanMorphs(REST));
-      root.traverse((o) => {
-        if (!o.isMesh) return;
-        o.frustumCulled = false;
-        const dict = o.morphTargetDictionary;
-        const infl = o.morphTargetInfluences;
-        if (dict && infl) {
-          for (const k of morphKeys) {
-            const idx = dict[k];
-            if (idx === undefined) continue;
-            const list = bindings.get(k) ?? [];
-            list.push({ infl, idx });
-            bindings.set(k, list);
-          }
-          for (const [k, idx] of Object.entries(dict)) {
-            const parts = k.split('__');
-            if (parts.length > 1) combos.push({ infl, idx, parts });
-          }
-        }
-      });
 
       const centerOf = (name, fb) => {
         const obj = root.getObjectByName(name);
@@ -863,10 +1085,49 @@ export function mountHead3D(canvas, {
       resize();
       applyPoseAt(track.stillT);
       renderOnce();
+      lipLoader.done();
       startLoop();
       onState?.('ready');
+
+      // 2단계(PC 고품질판): 첫 얼굴 표시 직후 뒤에서 받아 자연스럽게 교체 (깜빡임 없음)
+      const upOutfitUrl = pickUpgradeOutfitUrl();
+      if (upOutfitUrl && !disposed) {
+        (async () => {
+          try {
+            const [hqHeadRes, hqOutfitRes] = await Promise.all([
+              loadHeadBuffer({ hq: true }),
+              loadOutfitBuffer({ hq: true }),
+            ]);
+            if (disposed) return;
+            if (hqHeadRes.ok) {
+              const hqHeadGltf = await loader.parseAsync(hqHeadRes.buf.slice(0), '');
+              if (disposed) return;
+              const nextHead = hqHeadGltf.scene;
+              nextHead.position.set(0, -pivotY, 0);
+              disposeSubtree(curHeadRoot);
+              curHeadRoot = nextHead;
+              headRig.add(curHeadRoot);
+              bindHeadMorphs(curHeadRoot);
+            }
+            if (hqOutfitRes.ok) {
+              const hqOutfitGltf = await loader.parseAsync(hqOutfitRes.buf.slice(0), '');
+              if (disposed) return;
+              disposeSubtree(curOutfitHead);
+              disposeSubtree(curOutfitTorso);
+              curOutfitHead = null;
+              curOutfitTorso = null;
+              attachOutfitScene(hqOutfitGltf.scene);
+            }
+            applyPoseAt(playT, { gx: gazeX, gy: gazeY });
+            renderOnce();
+          } catch {
+            // 백그라운드 고품질 교체 실패 시 경량판으로 정상 유지
+          }
+        })();
+      }
       return true;
     } catch {
+      lipLoader.destroy();
       if (!disposed) onState?.('fail', 'load-error');
       return false;
     }
@@ -908,6 +1169,7 @@ export function mountHead3D(canvas, {
     dispose() {
       disposed = true;
       playing = false;
+      lipLoader.destroy();
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
       ro?.disconnect();
       canvas.removeEventListener('webglcontextlost', onContextLost);

@@ -295,3 +295,112 @@ export const PLANS = [
   { title: '치료사', line: '숙제 배정과 진행 확인' },
   { title: '나눔', line: '형편에 맞춰 무료로 써요' },
 ];
+
+/* ── VIS4 · 끝이 없는 열린 지표 · 장기 콘텐츠 · 스토리 · 놀이 · 독화 랭킹전 ── */
+export const OPEN_METRICS = {
+  clarity: 35,
+  clarityNext: 45,
+  realTier: '실전 입문',
+  realNext: '카페 소음 + 보통 빠르기',
+  monthDays: 6,
+  monthGoal: 10,
+  adaptiveNote: '최근 연습에 맞춰 ‘ㅅ·ㅈ 첫소리’로 자연스럽게 조절했어요',
+};
+
+export const WEEKLY_THEME = {
+  week: 49,
+  kicker: '이번 주 테마',
+  title: '겨울 병원·약국 표현',
+  meta: '10문항 · 감기 접수부터 복약 안내까지',
+  illust: 'intro-life-hospital',
+  href: '#/practice/situation?place=hospital',
+};
+
+export const SERIES_LIST = [
+  {
+    id: 'season1',
+    season: '시즌 1',
+    title: '새 직장 첫 달',
+    epNow: 3,
+    epTotal: 8,
+    illust: 'intro-life-meeting',
+    summary: '첫 출근 인사부터 점심 주문, 주간 회의까지',
+    episodes: [
+      { n: 1, title: '첫 출근 안내 데스크', state: 'done', place: '로비', chars: ['민수(안내)', '나'], cond: '조용한 곳', hardWords: ['방문증', '엘리베이터', '오른쪽'] },
+      { n: 2, title: '팀장님과 첫 인사', state: 'done', place: '회의실', chars: ['지연(팀장)', '나'], cond: '보통 빠르기', hardWords: ['일정표', '좌석', '담당'] },
+      { n: 3, title: '점심시간 카페 주문', state: 'now', place: '동네 카페', chars: ['서연(직원)', '동료', '나'], cond: '카페 소음 입문', hardWords: ['디카페인', '영수증', '진동벨'] },
+      { n: 4, title: '주간 회의 일정 맞추기', state: 'upcoming', unlock: '다음 주 월요일 공개', place: '소회의실', chars: ['지연(팀장)', '준호(동료)', '나'], cond: '여러 목소리', hardWords: ['수요일', '공유', '마감'] },
+      { n: 5, title: '은행에서 급여 통장 만들기', state: 'upcoming', unlock: '2주 뒤 공개', place: '은행', chars: ['직원', '나'], cond: '창구 소음', hardWords: ['신분증', '이체', '한도'] },
+    ],
+  },
+  {
+    id: 'season2',
+    season: '시즌 2',
+    title: '우리 동네 단골집',
+    epNow: 1,
+    epTotal: 6,
+    illust: 'place-restaurant',
+    summary: '식당, 약국, 미용실 단골이 되어 가는 이야기',
+    episodes: [
+      { n: 1, title: '단골 약국 첫 방문', state: 'now', place: '약국', chars: ['약사님', '나'], cond: '조용한 곳', hardWords: ['처방전', '식후', '복용'] },
+      { n: 2, title: '칼국수집 자리 잡기', state: 'upcoming', unlock: '다음 화 예정', place: '식당', chars: ['사장님', '나'], cond: '식당 소음', hardWords: ['포장', '곱빼기', '계산'] },
+    ],
+  },
+];
+
+export const STORY_TURNS = [
+  {
+    speaker: '서연(카페 직원)',
+    speech: '어서 오세요! 따뜻하게 드릴까요, 차갑게 드릴까요?',
+    mouthText: '따뜻하게 드릴까요 차갑게 드릴까요',
+    retrySpeech: '천천히 다시 말씀드릴게요. 따뜻한 음료로 드릴까요, 차가운 음료로 드릴까요?',
+    options: [
+      { label: '따뜻한 디카페인 라떼로 주세요', kind: 'answer', ok: true, reply: '네, 따뜻한 디카페인 라떼 한 잔이요!' },
+      { label: '차갑게 한 잔 부탁드려요', kind: 'answer', ok: true, reply: '시원한 아이스로 준비해 드릴게요!' },
+      { label: '죄송한데 온도 부분만 다시 말씀해 주실래요?', kind: 'repair', ok: true, reply: '물론이죠! 따뜻하게 드릴지, 차갑게 드릴지 여쭤봤어요.' },
+      { label: '영수증은 괜찮아요', kind: 'wrong', ok: false, reply: '아, 계산 전이에요! 먼저 따뜻하게 드릴지 차갑게 드릴지 천천히 다시 여쭤볼게요.' },
+    ],
+  },
+  {
+    speaker: '서연(카페 직원)',
+    speech: '진동벨 울리면 왼쪽 픽업대에서 받아 가세요.',
+    mouthText: '진동벨 울리면 왼쪽에서 받아 가세요',
+    retrySpeech: '여기 진동벨 드릴게요. 진동이 울리면 왼쪽 창구에서 받아 가시면 돼요.',
+    options: [
+      { label: '네, 왼쪽 창구에서 기다릴게요', kind: 'answer', ok: true, reply: '고맙습니다! 금방 준비해 드릴게요.' },
+      { label: '어느 쪽에서 받는지 손으로 가리켜 주시겠어요?', kind: 'repair', ok: true, reply: '네! 바로 여기 왼쪽 창구예요. 진동벨 울리면 오세요.' },
+      { label: '포장해서 갈게요', kind: 'wrong', ok: false, reply: '아, 드실 곳은 확인했어요! 받아 가실 자리만 천천히 다시 알려 드릴게요.' },
+    ],
+  },
+];
+
+export const PLAY_GAMES = [
+  { id: 'quiz', title: '60초 입모양 퀴즈', tag: '입모양 · 60초', best: '최고 14문제', illust: 'intro-feat-lipread', type: 'lips', href: '#/play/quiz' },
+  { id: 'ball', title: '목소리 공 띄우기', tag: '높낮이 조절', best: '최고 180m', illust: 'intro-feat-speak', type: 'speak', href: '#/play/ball' },
+  { id: 'cafe', title: '카페 알바', tag: '소음 속 주문', best: '가게 3단계 · 최고 12손님', illust: 'place-restaurant', type: 'talk', href: '#/play/cafe' },
+  { id: 'doka', title: '도카 꾸미기', tag: '옷장 · 아이템 6개', best: '모은 아이템 4개', illust: 'app-welcome', type: 'listen', href: '#/play/doka' },
+];
+
+export const RANK_SEASON = {
+  name: '12월 둘째 주 시즌',
+  daysLeft: 4,
+  league: '은빛 물결 리그',
+  myBest: 16,
+  myScore: 15,
+  neighbors: [
+    { nick: '맑은파도', score: 18, zone: 'up' },
+    { nick: '봄날산책', score: 16, zone: 'up' },
+    { nick: '영숙(나)', score: 15, zone: 'me', isMe: true },
+    { nick: '조용한아침', score: 14, zone: 'keep' },
+    { nick: '따뜻한차', score: 13, zone: 'keep' },
+  ],
+};
+
+export const EXPLORE_AREAS = [
+  { id: 'hospital', name: '병원·약국', count: '48문항', icon: 'hospital', href: '#/practice/situation?place=hospital', type: 'talk' },
+  { id: 'cafe', name: '식당·카페', count: '42문항', icon: 'fork', href: '#/practice/situation?place=restaurant', type: 'talk' },
+  { id: 'bank', name: '은행·관공서', count: '36문항', icon: 'bank', href: '#/practice/situation?place=bank', type: 'listen' },
+  { id: 'work', name: '직장·회의', count: '44문항', icon: 'users', href: '#/practice/situation?place=meeting', type: 'listen' },
+  { id: 'phone', name: '전화·안내 방송', count: '32문항', icon: 'phone', href: '#/practice/situation?place=phone', type: 'lips' },
+  { id: 'daily', name: '교통·쇼핑·여행', count: '54문항', icon: 'car', href: '#/practice/listen/units', type: 'speak' },
+];

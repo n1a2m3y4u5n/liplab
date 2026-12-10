@@ -1,0 +1,1460 @@
+/* =====================================================================
+   립랩 VIS4 · 우수사례 수준 구조 + 시각 마감 계층
+   - 카드 속 카드(.vis-stacked 턱, 카드 안 테두리 상자) 제거
+   - Toss/Apple식 깔끔한 흰 면 + Speak/Headspace식 큰 주인공 색 면
+   - 큰 숫자·제목 강약 대비, 4유형 부드러운 틴트, 한 화면 맞춤 유지
+   - 다크 모드·고지 줄·작은 회색 설명 줄 금지
+   ===================================================================== */
+
+/* ---------- 0. 전역 바탕과 카드 정돈 (잡음·중첩 제거) ---------- */
+body {
+  background-color: #F4F6FA;
+  background-image:
+    radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--c-brand) 5%, transparent) 0%, transparent 42%),
+    radial-gradient(circle at 88% 8%, color-mix(in srgb, var(--c-type-talk) 4%, transparent) 0%, transparent 36%);
+  background-attachment: fixed;
+}
+
+/* 가짜 이중 스택 턱 제거 */
+.vis-stacked::after { display: none !important; }
+
+/* 카드 테두리 최소화 → 바탕과 순백 면의 부드러운 명도 차 + 은은한 부유감 */
+.card,
+.list.is-card,
+.row.is-solo,
+.dc1-panel,
+.empty {
+  background: var(--c-surface);
+  border: 0 !important;
+  border-radius: 24px;
+  box-shadow: 0 2px 10px rgba(16, 24, 40, 0.035), 0 12px 32px -12px rgba(16, 24, 40, 0.06);
+}
+.demo-note { display: none !important; }
+
+/* 상단 헤더 더 가볍고 투명하게 */
+.app-header {
+  background: transparent;
+  padding-top: 2px;
+  padding-bottom: 4px;
+}
+.app-header__title {
+  font-size: clamp(24px, 2.2vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: var(--c-ink);
+}
+
+/* 사이드바 깔끔한 정돈 */
+.sidebar {
+  background: var(--c-surface);
+  border-right: 1px solid rgba(16, 24, 40, 0.06);
+}
+.nav-item {
+  border-radius: 14px;
+  font-weight: 600;
+}
+.nav-item.is-active {
+  background: var(--c-brand-tint);
+  box-shadow: none;
+  font-weight: 700;
+}
+
+/* heroStage가 카드 안에 있을 때 '카드 속 카드' 느낌 제거 → 카드 상단 풀블리드 색 면 */
+.card > .vis-hero,
+.card .prac-card-body > .t2-hero-wrap > .vis-hero,
+.h1-detail-card > .vis-hero {
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 20px;
+}
+
+/* 공통 큰 버튼·보조 버튼 정교화 */
+.btn-primary {
+  min-height: 54px;
+  border-radius: 16px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.btn-secondary {
+  min-height: 50px;
+  border-radius: 16px;
+  border: 0 !important;
+  background: #F1F4F9;
+  color: var(--c-ink);
+  font-weight: 700;
+  box-shadow: none !important;
+}
+.btn-secondary:hover {
+  background: #E6ECF5;
+  transform: translateY(-1px);
+}
+.btn-head-link {
+  border: 0 !important;
+  background: #F1F4F9;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-ink);
+  box-shadow: none !important;
+}
+.btn-head-link:hover { background: #E5ECF6; }
+
+/* ---------- 1. VIS4 공용 풀블리드 히어로 · 톤 면 · 타일 ---------- */
+.v4-surface {
+  background: var(--c-surface);
+  border-radius: 26px;
+  box-shadow: 0 2px 10px rgba(16, 24, 40, 0.035), 0 14px 36px -14px rgba(16, 24, 40, 0.07);
+  overflow: hidden;
+}
+.v4-wash {
+  padding: 24px 26px;
+  background: var(--grad-hero-brand);
+}
+.v4-wash[data-type="listen"] { background: var(--grad-hero-listen); }
+.v4-wash[data-type="lips"]   { background: var(--grad-hero-lips); }
+.v4-wash[data-type="speak"]  { background: var(--grad-hero-speak); }
+.v4-wash[data-type="talk"]   { background: var(--grad-hero-talk); }
+.v4-wash[data-type="story"]  { background: linear-gradient(145deg, #FFF8F1 0%, #FFECD8 60%, #FFFBF7 100%); }
+.v4-wash[data-type="play"]   { background: linear-gradient(145deg, #F3FDF4 0%, #E0F8E6 60%, #F8FEF9 100%); }
+
+.v4-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--c-brand-ink);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.v4-kicker[data-type="lips"]  { color: var(--c-type-lips); }
+.v4-kicker[data-type="speak"] { color: var(--c-type-speak); }
+.v4-kicker[data-type="talk"]  { color: var(--c-type-talk); }
+.v4-kicker[data-type="story"] { color: #B45309; }
+.v4-kicker[data-type="play"]  { color: #15803D; }
+
+.v4-h1 {
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.032em;
+  color: var(--c-ink);
+}
+.v4-big-num {
+  font-size: clamp(44px, 4.4vw, 64px);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--c-ink);
+  font-variant-numeric: tabular-nums;
+}
+.v4-big-unit {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--c-ink-2);
+  margin-left: 4px;
+}
+
+/* 부드러운 적응 알림 1줄 (오늘 화면) */
+.v4-adaptive-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.05);
+  align-self: flex-start;
+}
+.v4-adaptive-pill .ico { color: var(--c-brand); }
+
+/* ---------- 2. T1 오늘 · 주인공 1장 + 열린 지표 + 장기·스토리·놀이 1탭 ---------- */
+.v4-t1-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+@media (min-width: 1024px) {
+  .v4-t1-layout {
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.96fr);
+    gap: 24px;
+    align-items: stretch;
+  }
+}
+.v4-t1-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.v4-t1-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* T1 주인공 1장: 풀블리드 상단 색 면 + 테두리 없는 파형 + 굵은 주 단추 */
+.v4-t1-hero {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.v4-t1-hero__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 26px 20px;
+}
+.v4-t1-hero__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.v4-t1-hero__sub {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--c-ink-2);
+  margin-top: 6px;
+}
+.v4-t1-hero__art {
+  width: clamp(92px, 11vw, 132px);
+  height: clamp(72px, 8.5vw, 102px);
+  display: grid;
+  place-items: center;
+}
+.v4-t1-hero__art svg { width: 100%; height: 100%; }
+.v4-t1-hero__body {
+  padding: 18px 26px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  justify-content: space-between;
+}
+/* 파형: 테두리 상자 없이 부드러운 색 기둥 + 여백으로만 */
+.v4-t1-waves {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.v4-t1-waves .wave-pair {
+  border: 0 !important;
+  background: #F7F9FC !important;
+  border-radius: 18px;
+  padding: 10px 14px;
+  box-shadow: none !important;
+}
+.v4-t1-waves .wave-pair__syll {
+  background: var(--c-surface) !important;
+  border-radius: 14px;
+  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.05);
+}
+.v4-t1-hero__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.v4-review-mix {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--c-brand-ink);
+}
+
+/* T1 우측/하단: 열린 지표 요약 카드 */
+.v4-open-card {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.v4-open-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.v4-open-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.v4-ring-wrap {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+}
+.v4-ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.v4-ring-val {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--c-ink);
+}
+.v4-open-pills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.v4-open-pill {
+  background: #F4F6FA;
+  border-radius: 14px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.v4-open-pill__k { font-size: 13px; font-weight: 600; color: var(--c-ink-2); }
+.v4-open-pill__v { font-size: 16px; font-weight: 800; color: var(--c-ink); }
+
+/* T1 이번 주 테마 카드 (1탭) */
+.v4-theme-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 22px;
+  background: var(--grad-hero-talk);
+  transition: transform var(--m-fast) var(--ease-out), box-shadow var(--m-fast) var(--ease-out);
+}
+.v4-theme-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -10px rgba(15, 118, 110, 0.22);
+}
+.v4-theme-card__title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--c-ink);
+  margin-top: 6px;
+  letter-spacing: -0.02em;
+}
+.v4-theme-card__art { width: 72px; height: 58px; }
+.v4-theme-card__art svg { width: 100%; height: 100%; }
+
+/* T1 1탭 바로가기 2열 (스토리 이어 보기 + 놀이) */
+.v4-quick-duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.v4-quick-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: 22px;
+  min-height: 112px;
+  transition: transform var(--m-fast) var(--ease-out), box-shadow var(--m-fast) var(--ease-out);
+}
+.v4-quick-tile:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -10px rgba(16, 24, 40, 0.14); }
+.v4-quick-tile[data-kind="story"] { background: linear-gradient(145deg, #FFF7EE 0%, #FFE8CE 100%); }
+.v4-quick-tile[data-kind="play"]  { background: linear-gradient(145deg, #F1FDF5 0%, #DCFCE7 100%); }
+.v4-quick-tile__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.v4-quick-tile__badge {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--c-ink);
+}
+.v4-quick-tile__title {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--c-ink);
+  letter-spacing: -0.02em;
+}
+.v4-quick-tile__sub {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--c-ink-2);
+}
+
+/* T1 우측/하단: 통합 1탭 바로가기 목록 (Toss식 순백 카드 1장 · 5색 백화점화 방지) */
+.v4-t1-hub-list {
+  background: var(--c-surface);
+  border-radius: 24px;
+  padding: 6px 20px;
+  box-shadow: 0 2px 10px rgba(16, 24, 40, 0.035), 0 12px 32px -12px rgba(16, 24, 40, 0.06);
+  display: flex;
+  flex-direction: column;
+}
+.v4-t1-hub-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 2px;
+  border-bottom: 1px solid rgba(16, 24, 40, 0.06);
+  transition: transform var(--m-fast) var(--ease-out);
+}
+.v4-t1-hub-row:last-child { border-bottom: 0; }
+.v4-t1-hub-row:hover { transform: translateX(3px); }
+.v4-t1-hub-row__left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.v4-t1-hub-row__ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.v4-t1-hub-row__ico[data-kind="theme"] { background: var(--c-type-talk-tint); color: var(--c-type-talk); }
+.v4-t1-hub-row__ico[data-kind="story"] { background: #FFF4EB; color: #C2410C; }
+.v4-t1-hub-row__ico[data-kind="play"]  { background: var(--c-type-speak-tint); color: var(--c-type-speak); }
+.v4-t1-hub-row__title { font-size: 16px; font-weight: 800; color: var(--c-ink); display: block; }
+.v4-t1-hub-row__sub { font-size: 13px; font-weight: 600; color: var(--c-ink-2); display: block; margin-top: 2px; }
+.v4-t1-hub-row__tag {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-brand-ink);
+  background: var(--c-brand-tint);
+  padding: 5px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* T1 하단 4유형 슬림 스트립 (모바일·PC 공통, 굵은 3D 턱 제거) */
+.v4-type-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 600px) {
+  .v4-type-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.v4-type-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 13px 14px;
+  border-radius: 18px;
+  background: var(--c-surface);
+  font-weight: 700;
+  color: var(--c-ink);
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.04);
+  transition: transform var(--m-fast) var(--ease-out), background var(--m-fast) var(--ease-out);
+}
+.v4-type-pill:hover { transform: translateY(-2px); }
+.v4-type-pill__left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.v4-type-pill__ico {
+  width: 34px; height: 34px; border-radius: 12px;
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.v4-type-pill[data-type="listen"] .v4-type-pill__ico { background: var(--c-type-listen-tint); color: var(--c-type-listen); }
+.v4-type-pill[data-type="lips"]   .v4-type-pill__ico { background: var(--c-type-lips-tint); color: var(--c-type-lips); }
+.v4-type-pill[data-type="speak"]  .v4-type-pill__ico { background: var(--c-type-speak-tint); color: var(--c-type-speak); }
+.v4-type-pill[data-type="talk"]   .v4-type-pill__ico { background: var(--c-type-talk-tint); color: var(--c-type-talk); }
+
+/* ---------- 3. T2 연습 · 끝이 없는 커리큘럼 + 스토리/놀이/둘러보기 ---------- */
+.hub-types {
+  gap: 10px !important;
+}
+.hub-type-tile {
+  border: 0 !important;
+  border-radius: 18px !important;
+  background: var(--c-surface) !important;
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.04) !important;
+  min-height: 54px !important;
+  color: var(--c-ink) !important;
+}
+.hub-type-tile[data-type="listen"][aria-pressed="true"] { background: var(--c-type-listen) !important; color: #FFFFFF !important; box-shadow: 0 8px 20px -6px rgba(21,93,252,0.45) !important; }
+.hub-type-tile[data-type="lips"][aria-pressed="true"]   { background: var(--c-type-lips) !important; color: #FFFFFF !important; box-shadow: 0 8px 20px -6px rgba(201,59,11,0.4) !important; }
+.hub-type-tile[data-type="speak"][aria-pressed="true"]  { background: var(--c-type-speak) !important; color: #FFFFFF !important; box-shadow: 0 8px 20px -6px rgba(59,122,11,0.4) !important; }
+.hub-type-tile[data-type="talk"][aria-pressed="true"]   { background: var(--c-type-talk) !important; color: #FFFFFF !important; box-shadow: 0 8px 20px -6px rgba(15,118,110,0.4) !important; }
+
+/* T2 목록: 카드 안 테두리 상자 6개 반복 제거 → 깔끔한 헤어라인 목록 */
+.prac-row-list { gap: 0 !important; }
+.prac-step-row {
+  border: 0 !important;
+  border-bottom: 1px solid rgba(16, 24, 40, 0.06) !important;
+  border-radius: 0 !important;
+  padding: 15px 6px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.prac-step-row:last-child { border-bottom: 0 !important; }
+.prac-step-row.is-current {
+  background: var(--c-brand-tint) !important;
+  border-radius: 16px !important;
+  padding: 15px 14px !important;
+  margin: 4px -8px;
+  border-bottom-color: transparent !important;
+}
+.prac-step-row.is-endless {
+  background: linear-gradient(90deg, #EFF6FF 0%, #ECFEFF 100%) !important;
+  border-radius: 16px !important;
+  padding: 15px 14px !important;
+  margin: 8px -8px 0;
+  border-bottom: 0 !important;
+}
+
+/* T2 확장 스트립 (스토리 · 놀이 · 둘러보기) & 모바일 순서(커리큘럼 우선) + PC 밀도 */
+.t2-grid {
+  align-items: stretch !important;
+}
+@media (min-width: 1024px) {
+  .t2-grid { min-height: calc(100dvh - 200px); }
+  .t2-col-left { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+  .t2-col-right > div, .t2-col-right .card { height: 100%; display: flex; flex-direction: column; }
+  .t2-col-right .prac-row-list { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .prac-step-row { padding: 18px 8px !important; }
+}
+@media (max-width: 1023.98px) {
+  .t2-grid { display: flex !important; flex-direction: column !important; gap: 14px !important; }
+  .t2-col-left { display: contents !important; }
+  .t2-rec-wrap { order: 1; }
+  .t2-col-right { order: 2; }
+  .t2-lanes-wrap { order: 3; }
+}
+.v4-hub-lanes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 600px) {
+  .v4-hub-lanes { grid-template-columns: 1fr; }
+}
+.v4-lane-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--c-surface);
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.04);
+  transition: transform var(--m-fast) var(--ease-out);
+}
+.v4-lane-card:hover { transform: translateY(-2px); }
+.v4-lane-card__title { font-size: 15px; font-weight: 800; color: var(--c-ink); }
+.v4-lane-card__meta { font-size: 13px; font-weight: 600; color: var(--c-ink-2); }
+
+/* ---------- 4. T3 카드 · 텅 빈 대형 상자 제거 & 깔끔한 리듬 ---------- */
+.dc3-t3 { gap: 20px !important; align-items: start !important; }
+.dc3-t3__right { align-self: start !important; }
+.dc3-say { padding: 0 !important; overflow: hidden; height: auto !important; }
+.dc3-say__inner { padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 14px; }
+.dc3-say__input {
+  border: 0 !important;
+  background: #F4F6FA !important;
+  border-radius: 18px !important;
+  padding: 16px 18px !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  min-height: 156px !important;
+}
+.dc3-tiles {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-auto-rows: auto !important;
+  flex: 0 0 auto !important;
+  gap: 12px !important;
+  align-content: start !important;
+}
+@media (max-width: 600px) {
+  .dc3-tiles { grid-template-columns: 1fr !important; }
+}
+.dc3-tile {
+  border: 0 !important;
+  border-radius: 20px !important;
+  min-height: 118px !important;
+  height: auto !important;
+  padding: 20px !important;
+  background: var(--c-surface) !important;
+  box-shadow: 0 2px 10px rgba(16, 24, 40, 0.04) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+}
+.dc3-tile:hover {
+  background: #F8FBFF !important;
+  transform: translateY(-2px);
+}
+.dc3-tile > span:first-child {
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  color: var(--c-ink) !important;
+}
+.dc3-tile__foot {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: var(--c-brand-ink) !important;
+}
+
+/* ---------- 5. T4 기록 · 큰 숫자 1주인공 + 그림 (4중 상자·유한 막대 제거) ---------- */
+.v4-t4-hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  padding: 24px 26px;
+  border-radius: 26px;
+  background: var(--c-surface);
+  box-shadow: 0 2px 12px rgba(16, 24, 40, 0.04), 0 16px 36px -14px rgba(21, 93, 252, 0.09);
+}
+@media (min-width: 1024px) {
+  .v4-t4-hero {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: center;
+    padding: 28px 32px;
+  }
+}
+.v4-t4-hero__left {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.v4-t4-ring {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+}
+.v4-t4-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.v4-t4-ring__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.v4-t4-ring__pct { font-size: 28px; font-weight: 800; color: var(--c-brand); line-height: 1; }
+.v4-t4-hero__substats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 600px) {
+  .v4-t4-hero__substats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .v4-t4-stat { padding: 12px 10px; }
+  .v4-t4-stat__v { font-size: 16px; }
+}
+/* T4 소리 지도 요약 스트립 (R1 중복 제거) */
+.v4-map-bar {
+  display: flex;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #E9EEF5;
+  gap: 3px;
+}
+.v4-map-bar__seg { height: 100%; border-radius: 999px; }
+.v4-map-bar__seg.is-familiar { background: var(--c-brand); }
+.v4-map-bar__seg.is-practicing { background: #60A5FA; }
+.v4-map-preview-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.v4-map-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--c-brand-tint);
+  color: var(--c-brand-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+.v4-map-chip.is-familiar { background: var(--c-brand); color: #FFFFFF; }
+.v4-t4-stat {
+  background: #F4F6FA;
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.v4-t4-stat__k { font-size: 13px; font-weight: 600; color: var(--c-ink-2); }
+.v4-t4-stat__v { font-size: 20px; font-weight: 800; color: var(--c-ink); letter-spacing: -0.02em; }
+
+/* 지도 탭: 거친 색 테두리 제거 → 부드러운 토스/애플 세그먼트 */
+.dc3-map-tabs {
+  background: #F1F4F9;
+  padding: 4px;
+  border-radius: 16px;
+  gap: 4px !important;
+}
+.dc3-map-tab {
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: transparent !important;
+  color: var(--c-ink-2) !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+.dc3-map-tab[aria-pressed="true"] {
+  background: var(--c-surface) !important;
+  color: var(--c-ink) !important;
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.08) !important;
+}
+
+/* ---------- 6. 연습 집중 화면 (P1 · P3 · P4 · P5 · P9-4) · 한 화면 맞춤 & 중첩 제거 ---------- */
+.listen-stage {
+  border: 0 !important;
+  background: var(--grad-hero-listen) !important;
+  border-radius: 28px !important;
+  padding: 28px !important;
+  box-shadow: 0 12px 32px -14px rgba(21, 93, 252, 0.14) !important;
+}
+.listen-wave-card {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 8px 0 !important;
+}
+.listen-q {
+  font-size: clamp(22px, 2.3vw, 30px) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em !important;
+}
+
+/* 보기 2×2: 과도한 빈 직사각형 대신 균형 잡힌 촉각 타일 */
+.listen-answer .options,
+.lip-answer-col .options {
+  gap: 14px !important;
+}
+.listen-answer .opt,
+.lip-answer-col .opt {
+  border: 0 !important;
+  border-radius: 24px !important;
+  background: var(--c-surface) !important;
+  box-shadow: 0 2px 10px rgba(16, 24, 40, 0.04), 0 8px 20px -8px rgba(16, 24, 40, 0.07) !important;
+  min-height: 112px;
+  max-height: 220px;
+}
+@media (min-width: 1024px) {
+  .listen-answer,
+  .lip-answer-col {
+    justify-content: center !important;
+    gap: 18px !important;
+  }
+  .listen-answer .options,
+  .lip-answer-col .options {
+    flex: 0 1 auto !important;
+    grid-auto-rows: minmax(170px, 210px) !important;
+  }
+  .listen-answer .opt,
+  .lip-answer-col .opt {
+    font-size: 52px !important;
+    font-weight: 800 !important;
+  }
+  .lip-answer-col .opt { font-size: 36px !important; }
+}
+.opt.is-selected {
+  background: var(--c-brand-tint) !important;
+  box-shadow: inset 0 0 0 2.5px var(--c-brand) !important;
+}
+
+/* P3: 검정 다크 힌트 띠 제거 → 밝고 부드러운 산호 틴트 알약 */
+.lip-ext-caption {
+  background: var(--c-type-lips-tint) !important;
+  color: var(--c-ink) !important;
+  border-radius: 16px !important;
+  font-weight: 700 !important;
+  padding: 12px 18px !important;
+  border: 0 !important;
+}
+.lip-stage-col {
+  background: var(--c-surface) !important;
+  border-radius: 28px !important;
+  border: 0 !important;
+  box-shadow: 0 2px 12px rgba(16, 24, 40, 0.04), 0 14px 36px -14px rgba(16, 24, 40, 0.08) !important;
+}
+
+/* P4 독화 비교: 깔끔한 고정 높이 우측 선택 목록 + 하단 여백 확보 */
+.p4-layout { align-items: start !important; }
+.p4-pair-grid {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 10px !important;
+  flex: 0 0 auto !important;
+}
+.p4-pair-btn {
+  border: 0 !important;
+  border-radius: 16px !important;
+  background: #F4F6FA !important;
+  font-weight: 800 !important;
+  font-size: 18px !important;
+  color: var(--c-ink) !important;
+  box-shadow: none !important;
+  height: 62px !important;
+  min-height: 62px !important;
+  max-height: 62px !important;
+  flex: 0 0 auto !important;
+}
+.p4-pair-btn[aria-pressed="true"] {
+  background: var(--c-brand-tint) !important;
+  color: var(--c-brand-ink) !important;
+  box-shadow: inset 0 0 0 2px var(--c-brand) !important;
+}
+.p4-stage-card {
+  border: 0 !important;
+  border-radius: 24px !important;
+  box-shadow: 0 2px 10px rgba(16, 24, 40, 0.04) !important;
+}
+.p4-note-pill {
+  padding: 14px 20px;
+  border-radius: 16px;
+  background: var(--c-surface);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--c-ink);
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.04);
+}
+
+/* P5 말하기: 좌측 풀블리드 연두 무대 + 우측 텅 빈 여백 해결 */
+@media (min-width: 1024px) {
+  .speak-body {
+    min-height: calc(100dvh - 104px) !important;
+    align-items: stretch !important;
+  }
+}
+.speak-pitch-col {
+  border: 0 !important;
+  background: var(--grad-hero-speak) !important;
+  border-radius: 28px !important;
+  padding: 26px !important;
+  box-shadow: 0 12px 32px -14px rgba(59, 122, 11, 0.14) !important;
+}
+.speak-pitch-card {
+  border: 0 !important;
+  background: rgba(255, 255, 255, 0.72) !important;
+  border-radius: 22px !important;
+  box-shadow: none !important;
+}
+.speak-coach {
+  border: 0 !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+  border-radius: 16px !important;
+  font-weight: 700 !important;
+}
+.speak-panel {
+  border: 0 !important;
+  border-radius: 28px !important;
+  justify-content: center !important;
+  gap: 20px !important;
+  padding: 28px !important;
+}
+.speak-score-hero {
+  border: 0 !important;
+  background: var(--grad-hero-speak) !important;
+  border-radius: 22px !important;
+  padding: 24px !important;
+  min-height: 220px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+}
+
+/* ---------- 7. P6 상황 대화 · 통일된 블루 2D 일러스트 + 4×2 대칭 격자 ---------- */
+.v4-p6-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 26px 30px;
+  border-radius: 26px;
+  background: var(--grad-hero-brand);
+  box-shadow: 0 8px 26px -12px rgba(21, 93, 252, 0.16);
+  margin-bottom: 18px;
+  transition: transform var(--m-fast) var(--ease-out);
+}
+.v4-p6-hero:hover { transform: translateY(-2px); }
+.v4-p6-hero__art { width: clamp(110px, 14vw, 176px); height: clamp(82px, 10vw, 132px); }
+.v4-p6-hero__art svg { width: 100%; height: 100%; }
+.p6-picker-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+}
+@media (max-width: 1023.98px) {
+  .p6-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+}
+.p6-place-tile {
+  border: 0 !important;
+  border-radius: 22px !important;
+  background: var(--c-surface) !important;
+  box-shadow: 0 2px 10px rgba(16, 24, 40, 0.04) !important;
+  overflow: hidden;
+  --brand: var(--c-brand);
+  --brand-deep: var(--c-brand-press);
+  --doka-lit: var(--c-brand);
+  --doka-shade: var(--c-brand-press);
+  --brand-tint: var(--c-brand-tint-2);
+}
+.p6-place-tile__art {
+  background: #F4F8FF !important;
+  padding: 18px !important;
+  height: clamp(120px, 18vh, 176px) !important;
+}
+.p6-place-tile__foot {
+  padding: 16px 18px !important;
+  background: var(--c-surface) !important;
+}
+
+/* ---------- 8. P9-1 내 상황 만들기 · 선택 칩은 연파랑 틴트, 주 단추만 진파랑 독점 ---------- */
+.p9-setup-grid { gap: 20px !important; }
+.p9-textarea {
+  border: 0 !important;
+  background: #F4F6FA !important;
+  border-radius: 18px !important;
+  padding: 18px !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+}
+.p9-chip {
+  border: 0 !important;
+  background: #F1F4F9 !important;
+  border-radius: 999px !important;
+  padding: 9px 15px !important;
+  font-weight: 700 !important;
+  color: var(--c-ink) !important;
+}
+.p9-chip[aria-pressed="true"] {
+  background: var(--c-brand-tint) !important;
+  color: var(--c-brand-ink) !important;
+  box-shadow: inset 0 0 0 1.5px var(--c-brand) !important;
+}
+.p9-pick-tile {
+  border: 0 !important;
+  background: #F4F6FA !important;
+  border-radius: 14px !important;
+  font-weight: 700 !important;
+  color: var(--c-ink) !important;
+  box-shadow: none !important;
+}
+.p9-pick-tile[aria-pressed="true"] {
+  background: var(--c-brand-tint) !important;
+  color: var(--c-brand-ink) !important;
+  box-shadow: inset 0 0 0 1.5px var(--c-brand) !important;
+}
+.p9-empty-saved {
+  border: 0 !important;
+  background: var(--grad-hero-brand) !important;
+  border-radius: 20px !important;
+}
+.p9-guide-step {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 8px 4px !important;
+}
+
+/* ---------- 9. P9-4 내 상황 대화 · PC 수직 중앙 균형 & 영상 프레임 마감 ---------- */
+@media (min-width: 1024px) {
+  .p9-play-layout {
+    min-height: calc(100dvh - 104px) !important;
+    align-content: center !important;
+    align-items: stretch !important;
+    gap: 24px !important;
+  }
+  .p9-face-col .lip-canvas-wrap {
+    height: clamp(340px, 50vh, 480px) !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  .p9-play-col > .card {
+    height: 100% !important;
+    justify-content: center !important;
+  }
+}
+.p9-face-col {
+  background: var(--c-surface);
+  border-radius: 28px;
+  padding: 20px;
+  box-shadow: 0 2px 12px rgba(16, 24, 40, 0.04);
+}
+.p9-face-col .lip-canvas-wrap {
+  border: 0 !important;
+  border-radius: 22px !important;
+  overflow: hidden;
+  background: #ECEFF4 !important;
+}
+.p9-caption-box {
+  border: 0 !important;
+  background: var(--grad-hero-talk) !important;
+  border-radius: 18px !important;
+  padding: 18px 20px !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+}
+.p9-quiz-opt {
+  border: 0 !important;
+  background: #F4F6FA !important;
+  border-radius: 16px !important;
+  padding: 16px 18px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+.p9-quiz-opt:hover { background: #E9EFF8 !important; }
+.p9-quiz-opt.is-selected { background: var(--c-brand-tint) !important; box-shadow: inset 0 0 0 2px var(--c-brand) !important; }
+.v4-repair-btn {
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: transparent !important;
+  color: var(--c-brand-ink) !important;
+  font-size: 15px;
+  font-weight: 700;
+  border: 0 !important;
+}
+.v4-repair-btn:hover { background: var(--c-brand-tint) !important; }
+
+/* ---------- 10. R1 소리 지도 · R2 추이 · H1 설정 (중첩 제거 + 390/1512 균형) ---------- */
+@media (max-width: 1023.98px) {
+  .dc3-r1 { display: flex !important; flex-direction: column !important; gap: 14px !important; }
+  .dc3-r1__map { order: -1 !important; }
+}
+@media (min-width: 1024px) {
+  .dc3-band__g { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+  .dc3-r1__right-col { display: flex; flex-direction: column; gap: 16px; }
+}
+.dc3-det { padding: 0 !important; overflow: hidden; }
+.dc3-det__spotlight {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--grad-hero-listen) !important;
+  padding: 24px !important;
+  margin: 0 !important;
+}
+.dc3-det__c {
+  border: 0 !important;
+  background: var(--c-surface) !important;
+  box-shadow: 0 4px 14px rgba(21, 93, 252, 0.12) !important;
+  font-size: 46px !important;
+  width: 76px !important;
+  height: 76px !important;
+  border-radius: 22px !important;
+}
+.dc3-det__body {
+  padding: 20px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.dc3-det__pair {
+  border: 0 !important;
+  background: #F4F6FA !important;
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+.vis-eff-chart {
+  border: 0 !important;
+  background: #F6F9FF !important;
+  border-radius: 20px !important;
+}
+.vis-eff-stat {
+  border: 0 !important;
+  background: #F4F6FA !important;
+  border-radius: 16px !important;
+}
+.vis-eff-stat.is-now { background: var(--c-brand-tint) !important; }
+
+/* H1 설정: 우측 카드 속 heroStage 중첩 제거 → 상단 풀블리드 + PC 비례 확장 & 미리보기 */
+@media (min-width: 1024px) {
+  .h1-desktop {
+    grid-template-columns: 320px minmax(0, 1fr) !important;
+    gap: 24px !important;
+    align-items: stretch !important;
+    min-height: calc(100dvh - 150px);
+  }
+  .h1-nav-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 14px !important;
+    gap: 4px;
+  }
+  .h1-detail-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+}
+.h1-preview-box {
+  margin: 8px 22px 22px;
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: #F4F6FA;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.h1-nav-card,
+.h1-detail-card,
+.h1-m-card {
+  border: 0 !important;
+  border-radius: 24px !important;
+  background: var(--c-surface) !important;
+  box-shadow: 0 2px 10px rgba(16, 24, 40, 0.04) !important;
+  overflow: hidden;
+}
+.h1-detail-card { padding: 0 !important; }
+.h1-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 26px;
+  background: var(--grad-hero-brand);
+}
+.h1-detail-card .h1-rows { padding: 8px 22px 16px; }
+.h1-nav-item { border-radius: 14px !important; }
+
+/* ---------- 11. 첫 진입 O1·O2·O4 (최대 3화면 · 큰 그림 타일) ---------- */
+.v4-ob-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: center;
+}
+@media (min-width: 1024px) {
+  .v4-ob-shell {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: 36px;
+    min-height: calc(100dvh - 110px);
+  }
+}
+.v4-ob-visual {
+  border-radius: 30px;
+  background: var(--grad-hero-brand);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+}
+.v4-ob-visual__art { width: clamp(160px, 22vw, 250px); height: clamp(128px, 18vw, 200px); }
+.v4-ob-visual__art svg { width: 100%; height: 100%; }
+.v4-ob-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--c-brand-ink);
+  background: rgba(255, 255, 255, 0.9);
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+.v4-ob-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.v4-ob-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.v4-ob-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 22px;
+  background: var(--c-surface);
+  text-align: left;
+  min-height: 118px;
+  box-shadow: 0 2px 10px rgba(16, 24, 40, 0.045);
+  transition: transform var(--m-fast) var(--ease-out), box-shadow var(--m-fast) var(--ease-out), background var(--m-fast) var(--ease-out);
+}
+.v4-ob-tile:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -8px rgba(21, 93, 252, 0.14); }
+.v4-ob-tile[aria-pressed="true"] {
+  background: var(--c-brand-tint);
+  box-shadow: inset 0 0 0 2.5px var(--c-brand), 0 10px 24px -10px rgba(21, 93, 252, 0.22);
+}
+.v4-ob-tile__ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: #F4F6FA;
+  color: var(--c-brand);
+}
+.v4-ob-tile[aria-pressed="true"] .v4-ob-tile__ico {
+  background: var(--c-brand);
+  color: #FFFFFF;
+}
+.v4-ob-tile__title { font-size: 17px; font-weight: 800; color: var(--c-ink); letter-spacing: -0.02em; }
+.v4-ob-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.v4-ob-actions .btn { flex: 1 1 180px; }
+.v4-ob-notice {
+  font-size: 13px;
+  color: var(--c-ink-2);
+  font-weight: 500;
+}
+
+/* ---------- 12. 스토리 모드 · 놀이 4종 · 독화 랭킹전 · 둘러보기 ---------- */
+.v4-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+@media (min-width: 1024px) {
+  .v4-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+}
+.v4-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+/* 스토리 시즌 표지 카드 */
+.v4-season-hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  padding: 26px;
+  border-radius: 28px;
+  background: linear-gradient(145deg, #FFF7EE 0%, #FFE7CC 100%);
+}
+@media (min-width: 1024px) {
+  .v4-season-hero { grid-template-columns: minmax(0, 1.2fr) auto; align-items: center; padding: 32px 36px; }
+}
+.v4-ep-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--c-surface);
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.04);
+}
+.v4-ep-row.is-now {
+  background: #FFF8F1;
+  box-shadow: inset 0 0 0 2px #EA580C;
+}
+.v4-ep-row.is-upcoming { opacity: 0.72; }
+.v4-ep-num {
+  width: 38px; height: 38px; border-radius: 12px;
+  display: grid; place-items: center; font-weight: 800; font-size: 15px;
+  background: #F4F6FA; color: var(--c-ink); flex-shrink: 0;
+}
+.v4-ep-row.is-done .v4-ep-num { background: var(--c-brand-tint); color: var(--c-brand); }
+.v4-ep-row.is-now .v4-ep-num { background: #EA580C; color: #FFFFFF; }
+
+/* 스토리 진행 선택지 */
+.v4-story-opt {
+  width: 100%;
+  text-align: left;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: #F4F6FA;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--c-ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transition: transform var(--m-fast) var(--ease-out), background var(--m-fast) var(--ease-out);
+}
+.v4-story-opt:hover { background: #E9EFF8; transform: translateY(-1px); }
+.v4-story-opt.is-repair { background: #FFF7ED; color: #9A3412; }
+.v4-story-opt.is-ok { background: var(--c-ok-bg); color: var(--c-ok-ink); }
+.v4-story-opt.is-retry { background: #FEF3C7; color: #92400E; }
+
+/* 놀이 허브 & 60초 고리 타이머 */
+.v4-game-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 26px;
+  background: var(--c-surface);
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(16, 24, 40, 0.045);
+  transition: transform var(--m-fast) var(--ease-out);
+}
+.v4-game-card:hover { transform: translateY(-3px); }
+.v4-game-card__art {
+  height: 150px;
+  padding: 18px;
+  display: grid;
+  place-items: center;
+}
+.v4-game-card__art svg { width: 100%; height: 100%; max-width: 180px; }
+.v4-game-card__body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.v4-timer-ring {
+  position: relative;
+  width: 74px;
+  height: 74px;
+  flex-shrink: 0;
+}
+.v4-timer-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.v4-timer-ring__txt {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--c-ink);
+}
+.v4-mute-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--c-type-lips-tint);
+  color: var(--c-type-lips);
+  font-size: 14px;
+  font-weight: 800;
+}
+.v4-combo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--c-brand-tint);
+  color: var(--c-brand-ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* 목소리 공 띄우기 무대 */
+.v4-ball-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(240px, 38vh, 360px);
+  border-radius: 26px;
+  background: linear-gradient(180deg, #EFF6FF 0%, #DCFCE7 100%);
+  overflow: hidden;
+}
+
+/* 도카 꾸미기 무대 */
+.v4-doka-stage {
+  border-radius: 28px;
+  background: var(--grad-hero-brand);
+  padding: 28px;
+  display: grid;
+  place-items: center;
+  min-height: 280px;
+}
+.v4-wardrobe-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.v4-item-tile {
+  padding: 14px 10px;
+  border-radius: 18px;
+  background: #F4F6FA;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c-ink);
+}
+.v4-item-tile[aria-pressed="true"] {
+  background: var(--c-brand-tint);
+  box-shadow: inset 0 0 0 2px var(--c-brand);
+  color: var(--c-brand-ink);
+}
+
+/* 독화 랭킹전 리그 주변 목록 (내 위아래만) */
+.v4-rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v4-rank-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #F4F6FA;
+  font-weight: 700;
+}
+.v4-rank-row.is-me {
+  background: var(--c-brand-tint);
+  box-shadow: inset 0 0 0 2px var(--c-brand);
+}
+.v4-zone-tag {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.v4-zone-tag.is-up { background: #DCFCE7; color: #166534; }
+.v4-zone-tag.is-keep { background: #E2E8F0; color: #334155; }
+
+/* 모바일 여백 정리 */
+@media (max-width: 1023.98px) {
+  .v4-t1-hero__top { padding: 18px 18px 14px; }
+  .v4-t1-hero__body { padding: 14px 18px 18px; }
+  .v4-t4-hero { padding: 18px; }
+  .v4-t4-hero__left { gap: 14px; }
+  .v4-t4-ring { width: 84px; height: 84px; }
+  .v4-t4-ring__pct { font-size: 22px; }
+  .v4-ob-tile { min-height: 98px; padding: 14px; }
+  .v4-ob-visual { padding: 18px; }
+  .v4-ob-visual__art { width: 132px; height: 104px; }
+  .listen-stage { padding: 18px !important; }
+  .speak-pitch-col { padding: 16px !important; }
+  .speak-panel { padding: 16px !important; }
+  .p9-face-col { padding: 14px; }
+}

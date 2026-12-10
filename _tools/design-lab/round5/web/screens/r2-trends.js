@@ -82,11 +82,6 @@ function effortChart() {
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
     <p class="dc3-trend__sum">힘듦이 4에서 3으로 내려왔어요.</p>
     <span class="vis-eff-callout">${icon('check-circle', { size: 'xs', fill: true })}<span>1단계 편해졌어요</span></span>
-  </div>
-  <div class="vis-eff-stats" aria-label="4주 힘듦 요약">
-    <div class="vis-eff-stat"><span>4주 전</span><strong class="num">4 · 힘듦</strong></div>
-    <div class="vis-eff-stat is-now"><span>지난주</span><strong class="num">3 · 보통</strong></div>
-    <div class="vis-eff-stat"><span>흐름</span><strong class="num">2주 연속 안정</strong></div>
   </div>`;
 }
 
@@ -114,7 +109,6 @@ function recheckCompare() {
         <dl class="dc3-recheck__dl">${RECHECK_PAIRS.map((r) => `<div><dt>${esc(r.label)}</dt><dd class="num">${esc(r.now)}<span class="vis-delta-chip">${esc(r.delta)}</span></dd></div>`).join('')}</dl>
       </div>
     </div>
-    <p class="demo-note">시안 예시 값이에요. 연습 기록이 쌓이면 내 값으로 바뀌어요.</p>
   </div>`;
 }
 
@@ -171,16 +165,18 @@ function voiceCompare() {
 export function render() {
   return `<div class="page">
     ${appHeader({ title: '주간·전이 추이', back: '#/records', settings: false })}
-    <div data-stagger>
-      ${heroStage({
-        type: 'brand',
-        illust: 'intro-hero',
-        kicker: '최근 4주 변화',
-        title: '듣기 힘듦이 줄고 구별이 또렷해졌어요',
-        meta: '힘듦 4 → 3 · 다시 체크 3항목 상승',
-        compact: true,
-      })}
-    </div>
+    <section class="v4-t4-hero" aria-label="최근 4주 변화 요약" data-stagger>
+      <div>
+        <span class="v4-kicker">최근 4주 변화</span>
+        <h2 class="v4-h1" style="margin-top:8px">듣기 힘듦이 4에서 3으로 내려왔어요</h2>
+        <p class="v4-t1-hero__sub">소음·새 목소리 조건에서도 구별이 또렷해졌어요</p>
+      </div>
+      <div class="v4-t4-hero__substats">
+        <div class="v4-t4-stat"><span class="v4-t4-stat__k">4주 전</span><span class="v4-t4-stat__v num">4 · 힘듦</span></div>
+        <div class="v4-t4-stat" style="background:var(--c-brand-tint)"><span class="v4-t4-stat__k">지난주</span><span class="v4-t4-stat__v num" style="color:var(--c-brand-ink)">3 · 보통</span></div>
+        <div class="v4-t4-stat"><span class="v4-t4-stat__k">다시 체크</span><span class="v4-t4-stat__v num" style="color:var(--c-ok-ink)">3항목 +2</span></div>
+      </div>
+    </section>
     <div class="dc3-r2">
       <div data-stagger>${card({
         title: '힘듦 추이',
@@ -211,7 +207,6 @@ export function render() {
         body: voiceCompare(),
       })}</div>
     </div>
-    <p class="demo-note">시안 예시 값이에요. 연습 기록이 쌓이면 내 값으로 바뀌어요.</p>
   </div>`;
 }
 

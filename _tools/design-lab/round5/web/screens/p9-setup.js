@@ -90,17 +90,14 @@ function renderBody(emptyOverride = false) {
     </button>
   `).join('');
 
-  const inputCard = card({
-    cls: 'vis-stacked',
-    body: `
-      ${heroStage({
-        type: 'talk',
-        illust: 'intro-life-meeting',
-        kicker: '내 상황 맞춤 대화',
-        title: '어떤 상황을 미리 연습할까요?',
-        meta: '예시 선택 또는 직접 입력',
-        compact: true,
-      })}
+  const inputCard = `<section class="v4-surface" aria-label="상황 입력">
+    <div class="v4-wash v4-t1-hero__top" data-type="talk">
+      <div>
+        <span class="v4-kicker" data-type="talk">내 상황 맞춤 대화</span>
+        <h2 class="v4-h1" style="margin-top:8px">어떤 상황을 미리 연습할까요?</h2>
+      </div>
+    </div>
+    <div class="dc3-say__inner">
       <div class="p9-input-box">
         <label class="sr-only" for="p9-prompt-input">연습할 상황 입력</label>
         <textarea id="p9-prompt-input" class="p9-textarea" placeholder="예: 다음 주 치과 스케일링, 학부모 상담">${esc(p9State.prompt)}</textarea>
@@ -110,9 +107,8 @@ function renderBody(emptyOverride = false) {
         </span>
       </div>
       <div class="p9-chips" role="group" aria-label="예시 상황">${chipsHtml}</div>
-    `,
-    label: '상황 입력',
-  });
+    </div>
+  </section>`;
 
   const placeRoleCard = card({
     title: '장소와 상대 고르기',

@@ -1,36 +1,54 @@
-// O1 · 환영 — 한 줄 소개, 비의료 고지, 정도 분류 시작 (도카가 나오는 자리)
-import { button, listRow, notice } from '../components.js';
-import { NOTICE } from '../data.js';
-import { staggerIn } from '../motion.js';
-import { useCss, illust } from './dc1-extra.js';
+// O1 · 첫 시작 (1/3) — 환영 + 질문 1개("어떻게 들으세요?") 큰 그림 타일, 로그인 없음
+import { button, icon } from '../components.js';
+import { haptic, staggerIn } from '../motion.js';
+import { useCss, illust, get, set } from './dc1-extra.js';
+
+const HEAR_TILES = [
+  { id: '보청기', label: '보청기', icon: 'ear' },
+  { id: '인공와우', label: '인공와우', icon: 'waveform' },
+  { id: '그냥 들어요', label: '그냥 들어요', icon: 'speaker' },
+  { id: '잘 모르겠어요', label: '잘 모르겠어요', icon: 'question' },
+];
 
 export function render() {
   useCss();
-  const lines = [
-    listRow({ title: '듣기', icon: 'ear', value: '소리의 모양을 보며' }),
-    listRow({ title: '독화', icon: 'lips', value: '입모양을 보며' }),
-    listRow({ title: '말하기', icon: 'mic', value: '내 목소리 높낮이를 보며' }),
-  ].join('');
+  const saved = get('lv0', '보청기');
+  const tiles = HEAR_TILES.map((t) => `
+    <button type="button" class="v4-ob-tile" data-hear="${t.id}" aria-pressed="${saved === t.id}" data-ripple>
+      <span class="v4-ob-tile__ico" aria-hidden="true">${icon(t.icon, { size: 'md' })}</span>
+      <span class="v4-ob-tile__title">${t.label}</span>
+    </button>
+  `).join('');
+
   return `<div class="page dc1-page">
-    <div class="dc1-split dc1-o1">
-      <div class="dc1-o1__art" data-stagger>${illust('app-welcome')}</div>
-      <div class="dc1-o1__copy">
-        <div class="o1-brand" data-stagger>
-          <img src="../brand/lockup-ko.svg" alt="립랩" />
-        </div>
-        <div data-stagger>
-          <h1 class="dc1-title dc1-title--xl">소리가 보이는 연습실, 립랩</h1>
-        </div>
-        <p class="dc1-lead" data-stagger>하루 5분, 듣기·독화·말하기를 눈으로 확인하며 연습해요. 먼저 1분만 내 연습 시작점을 찾아요.</p>
-        <div class="dc1-o1__lines" data-stagger>${lines}</div>
-        <div class="dc1-actions" data-stagger>
-          ${button({ label: '내 시작점 찾기 · 1분', variant: 'primary', href: '#/onboarding/level', iconRight: 'arrow-right' })}
+    <div class="v4-ob-shell">
+      <div class="v4-ob-visual" data-stagger>
+        <span class="v4-ob-step num">1 / 3 · 1분 안에 첫 연습</span>
+        <div class="v4-ob-visual__art">${illust('app-welcome')}</div>
+        <h1 class="v4-h1">소리가 보이는 연습실, 립랩</h1>
+      </div>
+
+      <section class="v4-ob-panel" data-stagger aria-label="어떻게 들으세요?">
+        <h2 class="v4-h1">어떻게 들으세요?</h2>
+        <div class="v4-ob-tiles" role="group" aria-label="듣는 방법 고르기">${tiles}</div>
+        <div class="v4-ob-actions">
+          ${button({ label: '다음으로', variant: 'primary', href: '#/onboarding/level', iconRight: 'arrow-right', id: 'o1-next' })}
           ${button({ label: '대화 카드부터 쓸게요', variant: 'secondary', href: '#/cards' })}
         </div>
-        <div data-stagger>${notice('청력검사가 아니며 진단·치료하지 않아요. 연습 시작점을 찾는 참고 분류예요.')}</div>
-      </div>
+        <p class="v4-ob-notice">청력검사가 아니며 진단·치료하지 않아요. 연습하면서 내 수준에 알아서 맞춰져요.</p>
+      </section>
     </div>
   </div>`;
 }
 
-export function mount(root) { staggerIn(root); }
+export function mount(root) {
+  staggerIn(root);
+  root.querySelectorAll('[data-hear]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const val = btn.dataset.hear;
+      set('lv0', val);
+      haptic('select');
+      root.querySelectorAll('[data-hear]').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
+    });
+  });
+}

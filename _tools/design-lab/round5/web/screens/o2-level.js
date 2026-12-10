@@ -1,76 +1,55 @@
-// O2 · 정도 분류 질문 — 한 화면 한 질문 (5문항), 건너뛰기·잘 모르겠어요 상시
-import { button, progress, setProgress, notice, icon } from '../components.js';
-import { LEVEL_QUESTIONS, NOTICE } from '../data.js';
+// O2 · 첫 시작 (2/3) — 질문 1개("가장 편해지고 싶은 순간은?") 큰 그림 타일 + 바로 연습 또는 30초 듣기 확인
+import { button, icon } from '../components.js';
 import { haptic, staggerIn } from '../motion.js';
-import { useCss, get, set, choiceList, bindChoices, guideList } from './dc1-extra.js';
+import { useCss, illust, get, set } from './dc1-extra.js';
 
-const SHORT = ['착용 기기', '평소 듣기', '주 대화 방법', '힘든 순간', '하루 연습 시간'];
-const N = LEVEL_QUESTIONS.length;
-
-function view(i, sel) {
-  const q = LEVEL_QUESTIONS[i];
-  const last = i === N - 1;
-  return `<div class="dc1-split dc1-split--57" id="o2-in">
-    <section class="dc1-panel dc1-panel--tall" data-stagger aria-label="질문">
-      <div class="dc1-step">
-        <span class="dc1-step__text num" id="o2-count">${i + 1} / ${N}</span>
-        ${progress({ value: i, max: N, size: 'thin', label: '정도 분류 진행', id: 'o2-bar' })}
-      </div>
-      <h1 class="dc1-title dc1-title--xl" id="o2-q">${q.q}</h1>
-      ${guideList(SHORT, i)}
-    </section>
-    <section class="dc1-col" data-stagger aria-label="답 고르기">
-      ${choiceList(q.options, { selected: sel, label: q.q })}
-      <div class="dc1-actions">
-        ${button({ label: last ? '내 시작점 보기' : '다음 질문으로', variant: 'primary', id: 'o2-next', disabled: !sel, iconRight: 'arrow-right' })}
-        ${last ? button({ label: '소리 체크도 해 볼게요 · 2분', variant: 'secondary', href: '#/onboarding/sound-check', icon: 'ear' })
-          : button({ label: '소리 체크로 바로 찾기', variant: 'secondary', href: '#/onboarding/sound-check', icon: 'ear' })}
-        ${i === 1 ? button({ label: '청력 검사표 숫자가 있어요', variant: 'tertiary', href: '#/onboarding/audiogram', icon: 'notebook' }) : ''}
-        ${i > 0 ? button({ label: '이전 질문', variant: 'tertiary', id: 'o2-prev', icon: 'arrow-left' }) : ''}
-      </div>
-    </section>
-  </div>`;
-}
+const GOAL_TILES = [
+  { id: 'listen', label: '사람 말소리 구별', icon: 'ear', href: '#/practice/listen' },
+  { id: 'lips', label: '입모양 함께 보기', icon: 'lips', href: '#/practice/lipread' },
+  { id: 'speak', label: '내 목소리 다듬기', icon: 'mic', href: '#/practice/speak' },
+  { id: 'talk', label: '병원·카페 실전 대화', icon: 'chat', href: '#/practice/situation?place=hospital' },
+];
 
 export function render() {
   useCss();
-  return `<div class="page dc1-page" id="o2-root">${view(0, get('lv0', ''))}</div>`;
+  const saved = get('lvGoal', 'listen');
+  const picked = GOAL_TILES.find((t) => t.id === saved) || GOAL_TILES[0];
+  const tiles = GOAL_TILES.map((t) => `
+    <button type="button" class="v4-ob-tile" data-goal="${t.id}" data-href="${t.href}" aria-pressed="${picked.id === t.id}" data-ripple>
+      <span class="v4-ob-tile__ico" aria-hidden="true">${icon(t.icon, { size: 'md' })}</span>
+      <span class="v4-ob-tile__title">${t.label}</span>
+    </button>
+  `).join('');
+
+  return `<div class="page dc1-page">
+    <div class="v4-ob-shell">
+      <div class="v4-ob-visual" data-stagger>
+        <span class="v4-ob-step num">2 / 3 · 곧바로 시작해요</span>
+        <div class="v4-ob-visual__art">${illust('intro-personal')}</div>
+        <h1 class="v4-h1">연습하면서 수준이 알아서 맞춰져요</h1>
+      </div>
+
+      <section class="v4-ob-panel" data-stagger aria-label="편해지고 싶은 순간 고르기">
+        <h2 class="v4-h1">가장 편해지고 싶은 순간은?</h2>
+        <div class="v4-ob-tiles" role="group" aria-label="목표 고르기">${tiles}</div>
+        <div class="v4-ob-actions">
+          ${button({ label: '30초 듣기 확인 (3문제)', variant: 'primary', href: '#/onboarding/sound-check', iconRight: 'arrow-right', id: 'o2-check' })}
+          ${button({ label: '건너뛰고 바로 첫 연습', variant: 'secondary', href: picked.href, id: 'o2-direct' })}
+        </div>
+      </section>
+    </div>
+  </div>`;
 }
 
-export function mount(root, ctx) {
-  const host = root.querySelector('#o2-root');
-  let i = 0;
-  let sel = get('lv0', '');
-  const onKey = (e) => {
-    if (document.querySelector('#overlay-root .scrim')) return;
-    if (/^[1-9]$/.test(e.key) && api) api.pick(Number(e.key) - 1);
-    else if (e.key === 'Enter' && sel) { e.preventDefault(); next(); }
-  };
-  let api = null;
-  function bind() {
-    api = bindChoices(host, (v) => {
-      sel = v; set(`lv${i}`, v); haptic('select');
-      const b = host.querySelector('#o2-next');
-      b.disabled = false; b.removeAttribute('aria-disabled');
+export function mount(root) {
+  staggerIn(root);
+  const directBtn = root.querySelector('#o2-direct');
+  root.querySelectorAll('[data-goal]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      set('lvGoal', btn.dataset.goal);
+      haptic('select');
+      root.querySelectorAll('[data-goal]').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
+      if (directBtn && btn.dataset.href) directBtn.setAttribute('href', btn.dataset.href);
     });
-    host.querySelector('#o2-next')?.addEventListener('click', next);
-    host.querySelector('#o2-prev')?.addEventListener('click', () => go(i - 1));
-    staggerIn(host);
-  }
-  function go(n) {
-    i = n; sel = get(`lv${i}`, '');
-    host.innerHTML = view(i, sel);
-    bind();
-    requestAnimationFrame(() => setProgress(host.querySelector('#o2-bar'), i + 1, N));
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }
-  function next() {
-    if (!sel) return;
-    if (i < N - 1) go(i + 1);
-    else ctx.go('#/onboarding/result');
-  }
-  bind();
-  requestAnimationFrame(() => setProgress(host.querySelector('#o2-bar'), 1, N));
-  document.addEventListener('keydown', onKey);
-  return () => document.removeEventListener('keydown', onKey);
+  });
 }

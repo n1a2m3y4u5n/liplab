@@ -14,6 +14,14 @@
 <link rel="icon" type="image/png" sizes="16x16" href="../brand/favicon-16.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="../brand/app-icon-180.png" />
 <link rel="stylesheet" href="../web/tokens.css" />
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search).get('hero');
+    document.documentElement.dataset.hero = (q === 'b') ? 'b' : 'a';
+  })();
+</script>
+<link rel="preload" as="fetch" crossorigin href="/dev-model/mh_head_lite.glb" fetchpriority="high" />
+<link rel="preload" as="fetch" crossorigin href="/dev-model/mh_outfit_web.glb" fetchpriority="high" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -237,21 +245,24 @@ ul, ol { list-style: none; }
   min-height: 40px;
   padding: 0 18px;
   border-radius: var(--r-control);
-  background: var(--c-brand);
-  color: var(--c-on-brand);
+  background: transparent;
+  color: var(--c-ink);
+  border: 1.5px solid var(--c-ink);
   font-size: 15px;
-  font-weight: var(--w-bold);
+  font-weight: var(--w-semibold);
   line-height: 1;
   box-shadow: none;
-  transition: background-color var(--m-fast) var(--ease-out), transform var(--m-fast) var(--ease-out);
+  transition: background-color var(--m-fast) var(--ease-out), color var(--m-fast) var(--ease-out), transform var(--m-fast) var(--ease-out);
 }
 .site-header .btn-nav:hover {
-  background: var(--c-brand-hover);
+  background: var(--c-ink);
+  color: var(--c-surface);
   box-shadow: none;
   transform: none;
 }
 .site-header .btn-nav:active {
-  background: var(--c-brand-press);
+  background: var(--c-ink);
+  color: var(--c-surface);
   transform: scale(var(--press-scale));
 }
 @media (min-width: 1024px) {
@@ -260,44 +271,16 @@ ul, ol { list-style: none; }
 }
 
 /* =====================================================================
-   1. 첫 화면 — 순백 바탕 위 정돈된 좌측 타이포와 우측 3D 무대
+   1. 첫 화면 — A안(실제 장면 사진형) / B안(3D 얼굴 영화형) 전환 (?hero=a|b)
    ===================================================================== */
-.hero {
-  position: relative;
-  padding: 96px 0 56px;
-  background: var(--c-surface);
+.hang-quote {
+  display: inline;
 }
-.hero-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 36px;
-  align-items: center;
-}
-.hero-copy {
-  position: relative;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 18px;
-}
-.hero-title {
-  font-size: clamp(30px, 8vw, 38px);
-  line-height: 1.2;
-  font-weight: var(--w-bold);
-  letter-spacing: -0.035em;
-  color: var(--c-ink);
-}
-.hero-sub {
-  font-size: 17px;
-  line-height: 1.5;
-  color: var(--c-ink-body);
-  max-width: 420px;
-}
-.hero-actions {
-  display: flex;
-  align-items: center;
-  margin-top: 10px;
+@media (min-width: 1024px) {
+  .hang-quote {
+    display: inline-block;
+    margin-left: -0.44em;
+  }
 }
 .hero-cta {
   display: inline-flex;
@@ -315,12 +298,233 @@ ul, ol { list-style: none; }
   user-select: none;
   transition: background-color var(--m-fast) var(--ease-out), transform var(--m-fast) var(--ease-out);
 }
-.hero-cta:hover {
-  background: var(--c-brand-hover);
+.hero-cta:hover { background: var(--c-brand-hover); }
+.hero-cta:active { background: var(--c-brand-press); transform: scale(var(--press-scale)); }
+
+/* A/B 표시 전환 */
+html[data-hero="a"] .hero-b { display: none; }
+html[data-hero="b"] .hero-a { display: none; }
+
+/* --- A안: 실제 장면 사진형 (Apple 접근성 · Be My Eyes 방식) --- */
+.hero-a {
+  position: relative;
+  margin-top: 64px;
+  min-height: calc(100svh - 64px);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  background: #1C1917;
 }
-.hero-cta:active {
-  background: var(--c-brand-press);
-  transform: scale(var(--press-scale));
+.hero-a__media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero-a__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 24% 24%;
+  transform: scaleX(-1);
+  filter: saturate(1.08) contrast(1.02);
+}
+.hero-a__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 24, 40, 0.04) 0%,
+    rgba(16, 24, 40, 0.22) 44%,
+    rgba(16, 24, 40, 0.72) 72%,
+    rgba(16, 24, 40, 0.90) 100%
+  );
+}
+.hero-a__inner {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  padding-top: 48px;
+  padding-bottom: 44px;
+}
+.hero-a__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  max-width: 560px;
+}
+.hero-a__title {
+  font-size: clamp(32px, 8.2vw, 42px);
+  line-height: 1.18;
+  font-weight: var(--w-bold);
+  letter-spacing: -0.036em;
+  color: #FFFFFF;
+}
+@media (min-width: 1024px) {
+  .hero-a {
+    margin-top: 72px;
+    min-height: calc(100vh - 72px);
+    align-items: center;
+  }
+  .hero-a__img {
+    object-position: 36% 24%;
+  }
+  .hero-a__scrim {
+    background: linear-gradient(
+      90deg,
+      rgba(16, 24, 40, 0.78) 0%,
+      rgba(16, 24, 40, 0.56) 38%,
+      rgba(16, 24, 40, 0.10) 64%,
+      rgba(16, 24, 40, 0) 100%
+    );
+  }
+  .hero-a__inner {
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+  .hero-a__copy {
+    gap: 32px;
+  }
+  .hero-a__title {
+    font-size: clamp(46px, 4.2vw, 64px);
+    line-height: 1.15;
+  }
+  .hero-cta {
+    min-height: var(--btn-h-pc);
+    padding: 0 30px;
+  }
+}
+
+/* --- B안: 3D 얼굴 영화형 (Daum · NX LAB 방식, 밝은 톤) --- */
+.hero-b {
+  position: relative;
+  margin-top: 64px;
+  min-height: calc(100svh - 64px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  background: linear-gradient(180deg, #F7FAFF 0%, #EDF3FC 55%, #FFFFFF 100%);
+}
+.hero-b__stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.hero-b__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform: scale(1.52) translate(14%, 2%);
+  transform-origin: 50% 50%;
+}
+.hero-b__fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 28px;
+  text-align: center;
+}
+.hero-b__fallback svg { width: 100%; max-width: 280px; height: auto; }
+.hero-b__fallback-text { font-size: 16px; font-weight: var(--w-bold); color: var(--c-ink); }
+.hero-b__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.86) 24%, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.06) 76%, rgba(255, 255, 255, 0.94) 95%);
+}
+.hero-b__inner {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  padding-top: 24px;
+}
+.hero-b__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 520px;
+}
+.hero-b__title {
+  font-size: clamp(28px, 7.6vw, 38px);
+  line-height: 1.18;
+  font-weight: var(--w-bold);
+  letter-spacing: -0.036em;
+  color: var(--c-ink);
+}
+.hero-b__bottom {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  padding-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hero-b__subtitle {
+  font-size: clamp(18px, 4.6vw, 22px);
+  line-height: 1.35;
+  font-weight: var(--w-semibold);
+  letter-spacing: -0.025em;
+  color: var(--c-ink);
+  min-height: 1.4em;
+  transition: opacity 240ms var(--ease-out);
+}
+.hero-b__subtitle.is-rest {
+  opacity: 0.48;
+}
+.hero-b__wave {
+  display: block;
+  width: 100%;
+  height: 36px;
+}
+@media (min-width: 1024px) {
+  .hero-b {
+    margin-top: 72px;
+    min-height: calc(100vh - 72px);
+  }
+  .hero-b__canvas {
+    transform: scale(1.22) translate(20%, -2%);
+    transform-origin: 50% 50%;
+  }
+  .hero-b__veil {
+    background:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.88) 34%, rgba(255, 255, 255, 0.18) 52%, rgba(255, 255, 255, 0) 68%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.92) 96%);
+  }
+  .hero-b__inner {
+    margin-top: auto;
+    margin-bottom: auto;
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+  .hero-b__copy {
+    gap: 28px;
+  }
+  .hero-b__title {
+    font-size: clamp(46px, 4.2vw, 62px);
+    line-height: 1.15;
+  }
+  .hero-b__bottom {
+    padding-bottom: 24px;
+    gap: 12px;
+  }
+  .hero-b__subtitle {
+    font-size: clamp(22px, 2vw, 28px);
+  }
+  .hero-b__wave {
+    height: 44px;
+  }
 }
 
 /* 대형 3D 무대 + 경계를 살짝 넘는 기울어진 플로팅 UI 조각 */
@@ -576,11 +780,24 @@ ul, ol { list-style: none; }
   color: var(--c-ink);
   letter-spacing: var(--track-head);
 }
+.empathy-fact {
+  font-size: 18px;
+  line-height: 1.52;
+  font-weight: var(--w-semibold);
+  color: var(--c-ink);
+  max-width: 380px;
+}
+.empathy-source {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--c-ink-3);
+  margin-top: -10px;
+}
 .empathy-desc {
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.6;
   color: var(--c-ink-2);
-  max-width: 360px;
+  max-width: 380px;
 }
 
 /* 기본 상태 100% 완성 그림 · 스크롤 진입 시에만 선 드로잉 재생 */
@@ -797,6 +1014,25 @@ ul, ol { list-style: none; }
   height: 100%;
   display: block;
 }
+.stage-3d-sub {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 20px;
+  z-index: 5;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 16px;
+  font-weight: var(--w-semibold);
+  color: var(--c-ink);
+  text-align: center;
+  letter-spacing: -0.02em;
+  transition: opacity 240ms var(--ease-out);
+}
+.stage-3d-sub.is-rest { opacity: 0.55; }
 
 /* 4막 패널 (겹치고 기울어진 대형 앱 UI 조각들) */
 .stage-act {
@@ -1542,81 +1778,79 @@ ul, ol { list-style: none; }
       <a href="#fit">소리 지도</a>
       <a href="#price">요금</a>
     </nav>
-    <a class="btn btn-primary btn-nav" href="../web/index.html#/onboarding/welcome">5분 시작</a>
+    <a class="btn btn-nav" href="../web/index.html#/onboarding/welcome">연습 시작</a>
   </div>
 </header>
 
 <main id="main">
 
 <!-- ═══════════════════════════════════════════════════════════════════
-     1. 첫 화면 — 상자 없는 순백 개방감 + 대형 3D 얼굴 + 겹치는 파형 조각
+     1A. 첫 화면 A안 — 실제 장면 사진형 (?hero=a, 기본)
      ═══════════════════════════════════════════════════════════════════ -->
-<section class="hero" id="top" aria-labelledby="hero-title">
-  <div class="wrap">
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <h1 class="hero-title" id="hero-title">
-          “네?” 하고 다시 묻는<br />횟수를 줄이는 연습
-        </h1>
-        <p class="hero-sub">3D 입모양과 소리 파형을 한 화면에서 봅니다.</p>
-        <div class="hero-actions">
-          <a class="hero-cta" href="../web/index.html#/onboarding/welcome">오늘 5분 시작하기</a>
-        </div>
-      </div>
-
-      <div class="hero-visual" id="hero-3d-stage" aria-label="실시간 3D 입모양과 소리 파형 자동 시연">
-        <div class="hero-frame">
-          <canvas class="hero-3d-canvas" id="hero-3d-canvas" aria-label="실시간 3D 얼굴이 소, 조, 바, 파를 차례로 말하는 화면"></canvas>
-          <div class="hero-3d-fallback" id="hero-3d-fallback" hidden>
-            <svg viewBox="0 0 260 150" aria-hidden="true">
-              <path d="M26,75 C64,24 102,24 130,50 C158,24 196,24 234,75 C192,130 68,130 26,75 Z" fill="var(--c-brand-tint-2)"/>
-              <path d="M26,75 C64,24 102,24 130,50 C158,24 196,24 234,75" fill="none" stroke="var(--c-brand)" stroke-width="6" stroke-linecap="round"/>
-              <path d="M26,75 C68,130 192,130 234,75" fill="none" stroke="var(--c-brand)" stroke-width="6" stroke-linecap="round"/>
-            </svg>
-            <p class="hero-3d-fallback__text">입모양 그림과 파형으로 바로 이어서 연습해요.</p>
-          </div>
-        </div>
-
-        <!-- 3D 프레임 좌상단 경계를 살짝 넘는 기울어진 음절 조각 -->
-        <div class="hero-float-syl" aria-live="polite">
-          <span class="hero-float-syl__char" id="hero-syl-char">소</span>
-          <div class="hero-float-syl__meta">
-            <span class="hero-float-syl__cue" id="hero-syl-cue">이 사이로 긴 바람</span>
-            <span class="hero-float-syl__cam" id="hero-cam-label">정면 · 실시간 3D</span>
-          </div>
-        </div>
-
-        <!-- 3D 프레임 하단 경계를 넘어 겹치는 실시간 파형 리본 -->
-        <div class="hero-float-wave">
-          <svg class="hero-wave-svg" id="hero-wave-svg" viewBox="0 0 560 64" role="img" aria-label="현재 글자의 소리 파형"></svg>
-          <div class="hero-wave-foot">
-            <strong id="hero-wave-onset">첫소리 ㅅ 긴 마찰음</strong>
-            <div class="hero-syl-dots" aria-hidden="true">
-              <span class="hero-syl-dot is-now" data-dot="0">소</span>
-              <span class="hero-syl-dot" data-dot="1">조</span>
-              <span class="hero-syl-dot" data-dot="2">바</span>
-              <span class="hero-syl-dot" data-dot="3">파</span>
-            </div>
-          </div>
-        </div>
-      </div>
+<section class="hero-a" id="top" aria-labelledby="hero-title-a">
+  <div class="hero-a__media" aria-hidden="true">
+    <img class="hero-a__img" src="./img/hero-conversation.jpg" alt="밝은 창가 테이블에 마주 앉아 서로의 얼굴을 보며 대화하는 두 사람" width="960" height="640" decoding="async" />
+    <div class="hero-a__scrim"></div>
+  </div>
+  <div class="wrap hero-a__inner">
+    <div class="hero-a__copy">
+      <h1 class="hero-a__title" id="hero-title-a">
+        <span class="hang-quote">“</span>네?” 하고 다시 묻는<br />횟수를 줄이는 연습
+      </h1>
+      <a class="hero-cta" href="../web/index.html#/onboarding/welcome">연습 시작하기</a>
     </div>
   </div>
 </section>
 
 <!-- ═══════════════════════════════════════════════════════════════════
-     2. 공감 장면 — 상자·회색 띠 없는 순백 에디토리얼 + 초대형 수치 & 선 그림
+     1B. 첫 화면 B안 — 3D 얼굴 영화형 (?hero=b, 밝은 톤)
+     ═══════════════════════════════════════════════════════════════════ -->
+<section class="hero-b" id="top-b" aria-labelledby="hero-title-b">
+  <div class="hero-b__stage" id="hero-3d-stage" aria-label="실시간 3D 얼굴이 일상 문장을 이어서 말하는 화면">
+    <canvas class="hero-b__canvas" id="hero-3d-canvas" aria-label="실시간 3D 얼굴이 일상 대화 문장을 자연스럽게 말하는 화면"></canvas>
+    <div class="hero-b__fallback" id="hero-3d-fallback" hidden>
+      <svg viewBox="0 0 260 150" aria-hidden="true">
+        <path d="M26,75 C64,24 102,24 130,50 C158,24 196,24 234,75 C192,130 68,130 26,75 Z" fill="var(--c-brand-tint-2)"/>
+        <path d="M26,75 C64,24 102,24 130,50 C158,24 196,24 234,75" fill="none" stroke="var(--c-brand)" stroke-width="6" stroke-linecap="round"/>
+        <path d="M26,75 C68,130 192,130 234,75" fill="none" stroke="var(--c-brand)" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+      <p class="hero-b__fallback-text">입모양 그림과 파형으로 바로 이어서 연습합니다.</p>
+    </div>
+    <div class="hero-b__veil" aria-hidden="true"></div>
+  </div>
+
+  <div class="wrap hero-b__inner">
+    <div class="hero-b__copy">
+      <h1 class="hero-b__title" id="hero-title-b">
+        <span class="hang-quote">“</span>네?” 하고 다시 묻는<br />횟수를 줄이는 연습
+      </h1>
+      <a class="hero-cta" href="../web/index.html#/onboarding/welcome">연습 시작하기</a>
+    </div>
+  </div>
+
+  <div class="hero-b__bottom">
+    <div class="wrap">
+      <p class="hero-b__subtitle" id="hero-b-subtitle" aria-live="polite">안녕하세요, 오늘 날씨가 참 좋네요.</p>
+    </div>
+    <svg class="hero-b__wave" id="hero-b-wave" viewBox="0 0 1440 44" preserveAspectRatio="none" role="img" aria-label="현재 말하는 문장의 소리 파형"></svg>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     2. 공감 장면 — 병원 · 일자리 · 전화 (출처와 사실에 맞춘 세 장면)
      ═══════════════════════════════════════════════════════════════════ -->
 <section class="empathy" id="scenes" aria-labelledby="h-scenes">
   <div class="wrap">
     <div class="empathy-lead">
-      <h2 class="display-h2" id="h-scenes">병원, 회의, 전화에서<br />말소리는 자주 끊겨요</h2>
-      <p class="display-sub">난청이 있거나 소리가 낯설어진 날, 눈으로 먼저 읽는 연습이 필요해요.</p>
+      <h2 class="display-h2" id="h-scenes">병원, 일자리, 전화에서<br />말소리는 자주 끊겨요</h2>
+      <p class="display-sub">소리가 잘 안 잡히는 일상 장면부터 차근차근 연습할 수 있도록 만들었어요.</p>
     </div>
 
     <div class="empathy-rows">
       <article class="empathy-item draw-svg">
         <p class="empathy-metric num">17.3%</p>
+        <p class="empathy-fact">장애인 6명 중 1명(17.3%)은 병원에 가고 싶어도 못 간 적이 있어요.</p>
+        <p class="empathy-source">2023 장애인 실태조사, 전체 장애인 기준</p>
         <svg class="empathy-art" viewBox="0 0 300 164" fill="none" aria-hidden="true">
           <rect class="draw-fill" x="218" y="12" width="54" height="54" rx="16" fill="var(--c-brand-tint-2)"/>
           <path class="draw-path" d="M245 25 V53 M231 39 H259" stroke="var(--c-brand)" stroke-width="5" stroke-linecap="round"/>
@@ -1632,31 +1866,40 @@ ul, ol { list-style: none; }
       </article>
 
       <article class="empathy-item draw-svg">
-        <p class="empathy-metric empathy-metric--soft">화 ↔ 목</p>
-        <svg class="empathy-art" viewBox="0 0 260 164" fill="none" aria-hidden="true">
-          <rect class="draw-path" x="88" y="18" width="84" height="128" rx="20" stroke="var(--c-ink)" stroke-width="3"/>
-          <path class="draw-path" d="M116 34 H144" stroke="var(--c-ink-3)" stroke-width="3" stroke-linecap="round"/>
-          <path class="draw-path" d="M106 90 V78 M118 98 V68 M130 104 V62 M142 98 V68 M154 90 V78" stroke="var(--c-brand)" stroke-width="4" stroke-linecap="round"/>
-          <path class="draw-path" d="M62 66 A24 24 0 0 0 62 98 M46 52 A42 42 0 0 0 46 112" stroke="var(--c-brand)" stroke-width="3" stroke-linecap="round"/>
-          <path class="draw-path" d="M198 66 A24 24 0 0 1 198 98 M214 52 A42 42 0 0 1 214 112" stroke="var(--c-brand)" stroke-width="3" stroke-linecap="round"/>
+        <p class="empathy-metric num">68.1%</p>
+        <p class="empathy-fact">청각장애인 응답자 10명 중 7명(68.1%)이 일자리를 구할 때 차별을 겪었어요.</p>
+        <p class="empathy-source">국가인권위 청각장애인 고용차별 실태조사</p>
+        <svg class="empathy-art" viewBox="0 0 320 164" fill="none" aria-hidden="true">
+          <rect class="draw-fill" x="122" y="16" width="76" height="94" rx="12" fill="var(--c-brand-tint)"/>
+          <rect class="draw-path" x="122" y="16" width="76" height="94" rx="12" stroke="var(--c-brand)" stroke-width="3"/>
+          <path class="draw-path" d="M138 40 H182 M138 56 H174 M138 72 H166" stroke="var(--c-brand)" stroke-width="3.4" stroke-linecap="round"/>
+          <circle class="draw-path" cx="64" cy="64" r="18" stroke="var(--c-ink)" stroke-width="3"/>
+          <path class="draw-path" d="M34 128 C34 100 94 100 94 128" stroke="var(--c-ink)" stroke-width="3" stroke-linecap="round"/>
+          <circle class="draw-path" cx="256" cy="64" r="18" stroke="var(--c-ink)" stroke-width="3"/>
+          <path class="draw-path" d="M226 128 C226 100 286 100 286 128" stroke="var(--c-ink)" stroke-width="3" stroke-linecap="round"/>
+          <path class="draw-path" d="M24 134 H296" stroke="var(--c-ink)" stroke-width="3.2" stroke-linecap="round"/>
         </svg>
-        <h3 class="empathy-place">입모양 없는 전화</h3>
-        <p class="empathy-desc">화요일인지 목요일인지 헷갈릴 때 되묻는 말을 미리 익혀 둬요.</p>
+        <h3 class="empathy-place">면접과 구직 자리</h3>
+        <p class="empathy-desc">질문을 놓치면 되묻기 눈치가 보이고, 소통 오해가 채용 장벽으로 이어져요.</p>
       </article>
 
       <article class="empathy-item draw-svg">
-        <p class="empathy-metric num">68.1%</p>
-        <svg class="empathy-art" viewBox="0 0 320 164" fill="none" aria-hidden="true">
-          <rect class="draw-fill" x="86" y="12" width="148" height="68" rx="16" fill="var(--c-brand-tint)"/>
-          <rect class="draw-path" x="86" y="12" width="148" height="68" rx="16" stroke="var(--c-ink)" stroke-width="3"/>
-          <path class="draw-path" d="M108 60 V48 M128 60 V36 M148 60 V28 M168 60 V40 M188 60 V50 M208 60 V34" stroke="var(--c-brand)" stroke-width="4.5" stroke-linecap="round"/>
-          <circle class="draw-path" cx="62" cy="106" r="15" stroke="var(--c-ink-3)" stroke-width="3"/>
-          <circle class="draw-path" cx="160" cy="102" r="17" stroke="var(--c-brand)" stroke-width="3.2"/>
-          <circle class="draw-path" cx="258" cy="106" r="15" stroke="var(--c-ink-3)" stroke-width="3"/>
-          <path class="draw-path" d="M24 138 H296 M56 138 V156 M264 138 V156" stroke="var(--c-ink)" stroke-width="3.2" stroke-linecap="round"/>
+        <p class="empathy-metric empathy-metric--soft">전화 통화</p>
+        <p class="empathy-fact">전화로 들으면 “화요일”과 “목요일”이 헷갈려요.</p>
+        <p class="empathy-source">입모양이 보이지 않는 음성 통화 환경</p>
+        <svg class="empathy-art" viewBox="0 0 300 164" fill="none" aria-hidden="true">
+          <rect class="draw-fill" x="8" y="20" width="88" height="44" rx="14" fill="var(--c-brand-tint)"/>
+          <rect class="draw-path" x="8" y="20" width="88" height="44" rx="14" stroke="var(--c-brand)" stroke-width="2.6"/>
+          <text x="52" y="48" text-anchor="middle" font-size="16" font-weight="700" fill="var(--c-brand)">화요일?</text>
+          <rect class="draw-fill" x="204" y="20" width="88" height="44" rx="14" fill="var(--c-brand-tint)"/>
+          <rect class="draw-path" x="204" y="20" width="88" height="44" rx="14" stroke="var(--c-ink)" stroke-width="2.6"/>
+          <text x="248" y="48" text-anchor="middle" font-size="16" font-weight="700" fill="var(--c-ink)">목요일?</text>
+          <rect class="draw-path" x="114" y="26" width="72" height="118" rx="18" stroke="var(--c-ink)" stroke-width="3"/>
+          <path class="draw-path" d="M138 40 H162" stroke="var(--c-ink-3)" stroke-width="3" stroke-linecap="round"/>
+          <path class="draw-path" d="M130 92 V82 M140 98 V74 M150 104 V68 M160 98 V74 M170 92 V82" stroke="var(--c-brand)" stroke-width="3.6" stroke-linecap="round"/>
         </svg>
-        <h3 class="empathy-place">고개를 돌려 말하는 회의실</h3>
-        <p class="empathy-desc">놓친 말을 되묻기도 전에 다음 안건으로 넘어가 하루 끝에 힘이 먼저 바닥나요.</p>
+        <h3 class="empathy-place">입모양 없는 전화</h3>
+        <p class="empathy-desc">비슷한 말소리가 섞일 때 “화요일이라고 하셨나요?”처럼 확인하는 말을 익혀 둬요.</p>
       </article>
     </div>
   </div>
@@ -1790,6 +2033,7 @@ ul, ol { list-style: none; }
           <!-- 고정 3D 얼굴 -->
           <div class="stage-3d-wrap">
             <canvas class="stage-3d-canvas" id="story-3d-canvas" aria-label="연습 단계에 맞춰 움직이는 실시간 3D 입모양"></canvas>
+            <p class="stage-3d-sub" id="story-3d-sub" aria-live="polite">안녕하세요, 오늘 날씨가 참 좋네요.</p>
           </div>
 
           <!-- 막 1: 듣기 — 3D 얼굴 위 겹치는 소/조 색 파형 카드 -->
@@ -2007,7 +2251,6 @@ ul, ol { list-style: none; }
       <div class="price-ledger">
         <div class="price-ledger__head">
           <h3>정식 출시 뒤</h3>
-          <span>출시 60일 전 안내</span>
         </div>
         <ul>
           <li class="tier-item">
@@ -2122,8 +2365,8 @@ ul, ol { list-style: none; }
       <div class="foot-col">
         <h3>출처</h3>
         <ul>
-          <li>2023 장애인 실태조사 보도<a href="https://biz.newdaily.co.kr/site/data/html/2024/04/30/2024043000086.html" target="_blank" rel="noopener">뉴데일리</a></li>
-          <li>국가인권위 고용차별 실태조사<a href="https://newstomato.com/ReadNews.aspx?no=1119050" target="_blank" rel="noopener">뉴스토마토</a></li>
+          <li>2023 장애인 실태조사(전체 장애인 기준)<a href="https://biz.newdaily.co.kr/site/data/html/2024/04/30/2024043000086.html" target="_blank" rel="noopener">뉴데일리</a></li>
+          <li>국가인권위 청각장애인 고용차별 실태조사<a href="https://newstomato.com/ReadNews.aspx?no=1119050" target="_blank" rel="noopener">뉴스토마토</a></li>
         </ul>
       </div>
     </div>
@@ -2131,216 +2374,205 @@ ul, ol { list-style: none; }
 </footer>
 
 <script type="module">
-import { mountHead3D } from '../web/screens/practice-3d.js';
+import { mountHead3D, buildMouthTrack } from '../web/screens/practice-3d.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isDesktop = () => window.matchMedia('(min-width: 1024px)').matches;
+const heroMode = document.documentElement.dataset.hero === 'b' ? 'b' : 'a';
 
-/* ── 1. 첫 화면 실시간 파형 + 3D 얼굴 자동 순환 (소 → 조 → 바 → 파) ── */
-function vowelEnv(u) {
-  const rise = Math.min(1, u / 0.26);
-  const fall = u < 0.45 ? 1 : Math.max(0, 1 - (u - 0.45) / 0.55);
-  return 0.18 + 0.78 * Math.sin((rise * Math.PI) / 2) * Math.pow(fall, 1.35);
-}
-
-const WAVE_PROFILES = {
-  so: (t, o) => (t < o ? { a: 0.28 + 0.07 * Math.sin(t * 42), f: 0.118 } : { a: vowelEnv((t - o) / (1 - o)), f: 0.046 }),
-  jo: (t, o) => {
-    const gap = o * 0.44;
-    if (t < gap) return { a: 0.015, f: 0.05 };
-    if (t < o) { const u = (t - gap) / (o - gap); return { a: 0.86 * Math.exp(-3.2 * u) + 0.12, f: 0.072 }; }
-    return { a: vowelEnv((t - o) / (1 - o)), f: 0.046 };
-  },
-  ba: (t, o) => {
-    const gap = o * 0.62;
-    if (t < gap) return { a: 0.012, f: 0.04 };
-    if (t < o) { const u = (t - gap) / (o - gap); return { a: 0.55 * Math.exp(-4.0 * u) + 0.1, f: 0.052 }; }
-    return { a: vowelEnv((t - o) / (1 - o)) * 1.04, f: 0.042 };
-  },
-  pa: (t, o) => {
-    const gap = o * 0.30;
-    if (t < gap) return { a: 0.012, f: 0.04 };
-    if (t < o) { const u = (t - gap) / (o - gap); return { a: 0.92 * Math.exp(-2.1 * u) + 0.22, f: 0.098 }; }
-    return { a: vowelEnv((t - o) / (1 - o)) * 1.04, f: 0.042 };
-  },
-};
-
-let waveUid = 0;
-function renderHeroWave(svgEl, kind, onset, tone, cursorU) {
-  if (!svgEl) return;
-  const W = 560, H = 64, uid = 'hw' + (++waveUid);
-  const acc = tone === 'b' ? 'var(--c-accent-2)' : 'var(--c-type-listen)';
-  const accFill = tone === 'b' ? 'var(--c-accent-2-fill)' : 'var(--c-accent-fill)';
-  const prof = WAVE_PROFILES[kind] || WAVE_PROFILES.so;
-  const mid = H / 2, amp = (H / 2) * 0.84;
-  let phase = 0;
-  const pts = [], env = [];
-  for (let x = 6; x <= W - 6; x += 2) {
-    const t = (x - 6) / (W - 12);
-    const r = prof(t, onset);
-    const taper = Math.min(1, t / 0.03, (1 - t) / 0.04);
-    const A = r.a * amp * taper;
-    phase += 2 * Math.PI * r.f * 2;
-    pts.push([x, mid - A * Math.sin(phase)]);
-    env.push([x, A]);
-  }
-  const stroke = 'M' + pts.map((p) => `${p[0]} ${p[1].toFixed(1)}`).join(' L');
-  const top = env.map((p) => `${p[0]} ${(mid - p[1]).toFixed(1)}`);
-  const bot = env.slice().reverse().map((p) => `${p[0]} ${(mid + p[1]).toFixed(1)}`);
-  const fill = `M${top.join(' L')} L${bot.join(' L')} Z`;
-  const sx = 6 + onset * (W - 12);
-  const cx = cursorU >= 0 ? (6 + Math.min(1, Math.max(0, cursorU)) * (W - 12)) : -10;
-
-  svgEl.innerHTML =
-    `<defs>` +
-      `<clipPath id="${uid}h"><rect x="0" y="0" width="${sx.toFixed(1)}" height="${H}"/></clipPath>` +
-      `<clipPath id="${uid}r"><rect x="${sx.toFixed(1)}" y="0" width="${(W - sx).toFixed(1)}" height="${H}"/></clipPath>` +
-    `</defs>` +
-    `<line x1="0" y1="${mid}" x2="${W}" y2="${mid}" stroke="var(--c-wave-base)" stroke-width="1"/>` +
-    `<g clip-path="url(#${uid}r)"><path d="${fill}" fill="var(--c-wave-fill)"/><path d="${stroke}" fill="none" stroke="var(--c-wave-ink)" stroke-width="2" stroke-linecap="round"/></g>` +
-    `<g clip-path="url(#${uid}h)"><path d="${fill}" fill="${accFill}"/><path d="${stroke}" fill="none" stroke="${acc}" stroke-width="2.6" stroke-linecap="round"/></g>` +
-    `<line x1="${sx.toFixed(1)}" y1="6" x2="${sx.toFixed(1)}" y2="${H - 6}" stroke="${acc}" stroke-width="2.2" stroke-linecap="round"/>` +
-    `<line data-wave-cursor x1="${cx.toFixed(1)}" y1="4" x2="${cx.toFixed(1)}" y2="${H - 4}" stroke="var(--c-ink)" stroke-width="2.2" stroke-linecap="round" opacity="${cursorU >= 0 ? '0.85' : '0'}"/>`;
-}
-
-const HERO_SYLS = [
-  { text: '소', wave: 'so', onset: 0.44, tone: 'a', cue: '이 사이로 긴 바람', onsetLabel: '첫소리 ㅅ 긴 마찰음', cam: 'front', camLabel: '정면 · 실시간 3D' },
-  { text: '조', wave: 'jo', onset: 0.30, tone: 'b', cue: '짧게 막혔다 터짐', onsetLabel: '첫소리 ㅈ 짧은 터짐', cam: 'side', camLabel: '옆모습 · 실시간 3D' },
-  { text: '바', wave: 'ba', onset: 0.24, tone: 'a', cue: '두 입술이 붙었다 열림', onsetLabel: '첫소리 ㅂ 부드러운 파열', cam: 'front', camLabel: '정면 · 실시간 3D' },
-  { text: '파', wave: 'pa', onset: 0.40, tone: 'b', cue: '입술에서 센 바람 터짐', onsetLabel: '첫소리 ㅍ 센 거센소리', cam: 'side', camLabel: '옆모습 · 실시간 3D' },
+/* ── 일상 대화 18문장 (병원 · 카페 · 지하철 · 직장/일상) ── */
+const SPEECH_SENTENCES = [
+  '안녕하세요, 오늘 날씨가 참 좋네요.',
+  '성함이 어떻게 되세요?',
+  '주문하신 아메리카노 나왔습니다.',
+  '이번 정류장은 시청역입니다.',
+  '예약하신 시간이 두 시 맞으세요?',
+  '따뜻한 걸로 드릴까요, 차가운 걸로 드릴까요?',
+  '처방전은 일층 약국에 내시면 됩니다.',
+  '잠시만 기다려 주시겠어요?',
+  '오른쪽 복도로 쭉 가시면 있어요.',
+  '내일 오전 열 시에 다시 뵙겠습니다.',
+  '영수증 챙겨 드릴까요?',
+  '내리실 문은 왼쪽입니다.',
+  '오늘 어디가 불편해서 오셨어요?',
+  '카드로 결제하시겠어요?',
+  '식사 후에 하루 세 번 드세요.',
+  '회의 자료는 메일로 보내 드렸어요.',
+  '조금만 천천히 말씀해 주시겠어요?',
+  '감사합니다, 좋은 하루 보내세요.',
 ];
 
+/* 문장 입모양 트랙(buildMouthTrack) 기반 전체 폭 가는 파형 선 그리기 */
+function sampleTrackEnergy(track, t) {
+  if (!track || !track.segs || !track.segs.length) return 0;
+  for (let i = 0; i < track.segs.length; i += 1) {
+    const s = track.segs[i];
+    if (t >= s.t0 && t <= s.t1) {
+      if (s.syl < 0) return 0.04;
+      const p = s.p || {};
+      const open = (1 - (p.closure ?? 0)) * ((p.jaw ?? 0) * 1.45 + (p.lipPart ?? 0) * 1.8 + (p.width ?? 0) * 0.5 + 0.22);
+      return Math.min(1, Math.max(0.08, open));
+    }
+  }
+  return 0.04;
+}
+
+function renderHeroBWave(svgEl, track, curT, isResting) {
+  if (!svgEl) return;
+  const W = 1440, H = 44, mid = H / 2;
+  const dur = track ? Math.max(0.6, track.duration) : 2.0;
+  const phaseShift = curT * 6.5;
+  const pts = [];
+  for (let x = 0; x <= W; x += 8) {
+    const u = x / W;
+    const tSample = u * dur;
+    const env = isResting ? 0.06 : sampleTrackEnergy(track, tSample);
+    const focus = isResting ? 0.35 : Math.exp(-Math.pow((u - Math.min(1, curT / dur)) * 4.2, 2)) * 0.65 + 0.35;
+    const taper = Math.min(1, u / 0.04, (1 - u) / 0.04);
+    const amp = env * focus * taper * (H * 0.42);
+    const y = mid + Math.sin(u * 54 - phaseShift) * amp * 0.72 + Math.sin(u * 126 + phaseShift * 1.3) * amp * 0.28;
+    pts.push(`${x === 0 ? 'M' : 'L'}${x} ${y.toFixed(1)}`);
+  }
+  const activeX = isResting ? 0 : Math.min(W, Math.max(0, (curT / dur) * W));
+  svgEl.innerHTML =
+    `<line x1="0" y1="${mid}" x2="${W}" y2="${mid}" stroke="rgba(16,24,40,0.08)" stroke-width="1"/>` +
+    `<path d="${pts.join(' ')}" fill="none" stroke="rgba(21,93,252,0.28)" stroke-width="1.6" stroke-linecap="round"/>` +
+    (activeX > 0
+      ? `<clipPath id="hbw-clip"><rect x="0" y="0" width="${activeX.toFixed(1)}" height="${H}"/></clipPath>` +
+        `<path d="${pts.join(' ')}" clip-path="url(#hbw-clip)" fill="none" stroke="var(--c-brand)" stroke-width="2" stroke-linecap="round"/>`
+      : '');
+}
+
+/* ── 1. 첫 화면 B안: 3D 얼굴 영화형 연속 문장 발화 ── */
 const heroStageEl = document.getElementById('hero-3d-stage');
 const heroCanvas = document.getElementById('hero-3d-canvas');
 const heroFallback = document.getElementById('hero-3d-fallback');
-const heroSylChar = document.getElementById('hero-syl-char');
-const heroSylCue = document.getElementById('hero-syl-cue');
-const heroCamLabel = document.getElementById('hero-cam-label');
-const heroWaveSvg = document.getElementById('hero-wave-svg');
-const heroWaveOnset = document.getElementById('hero-wave-onset');
-const heroDots = Array.from(document.querySelectorAll('[data-dot]'));
+const heroBSub = document.getElementById('hero-b-subtitle');
+const heroBWave = document.getElementById('hero-b-wave');
 
-let heroIdx = 0, heroInView = true, hero3dReady = false, hero3dFailed = false, heroTimer = 0, heroHead = null;
+let heroSentIdx = 0;
+let heroTrack = buildMouthTrack(SPEECH_SENTENCES[0]);
+let heroInView = heroMode === 'b';
+let hero3dReady = false;
+let hero3dFailed = false;
+let heroTimer = 0;
+let heroHead = null;
 
-function updateHeroUI(idx, cursorU = -1) {
-  const item = HERO_SYLS[idx];
-  heroSylChar.textContent = item.text;
-  heroSylChar.style.color = item.tone === 'b' ? 'var(--c-accent-2)' : 'var(--c-brand)';
-  heroSylCue.textContent = item.cue;
-  heroCamLabel.textContent = item.camLabel;
-  heroWaveOnset.textContent = item.onsetLabel;
-  heroDots.forEach((d, i) => {
-    d.classList.toggle('is-now', i === idx);
-    d.classList.toggle('is-b', i === idx && item.tone === 'b');
+if (heroMode === 'b' && heroCanvas) {
+  renderHeroBWave(heroBWave, heroTrack, heroTrack.stillT, false);
+
+  const scheduleHeroNext = () => {
+    window.clearTimeout(heroTimer);
+    if (reduceMotion || !heroInView) return;
+    if (heroBSub) heroBSub.classList.add('is-rest');
+    renderHeroBWave(heroBWave, heroTrack, heroTrack.duration, true);
+    heroTimer = window.setTimeout(() => {
+      if (!heroInView || reduceMotion) return;
+      heroSentIdx = (heroSentIdx + 1) % SPEECH_SENTENCES.length;
+      playHeroSentence(heroSentIdx);
+    }, 760);
+  };
+
+  const playHeroSentence = (idx) => {
+    window.clearTimeout(heroTimer);
+    heroSentIdx = idx % SPEECH_SENTENCES.length;
+    const text = SPEECH_SENTENCES[heroSentIdx];
+    heroTrack = buildMouthTrack(text);
+    if (heroBSub) {
+      heroBSub.textContent = text;
+      heroBSub.classList.remove('is-rest');
+    }
+    renderHeroBWave(heroBWave, heroTrack, 0, false);
+    if (heroHead && hero3dReady) {
+      heroHead.setText(text);
+      if (!reduceMotion && heroInView) heroHead.play(0.88);
+    } else if (hero3dFailed && !reduceMotion && heroInView) {
+      heroTimer = window.setTimeout(() => playHeroSentence(heroSentIdx + 1), 2600);
+    }
+  };
+
+  heroHead = mountHead3D(heroCanvas, {
+    text: SPEECH_SENTENCES[0],
+    camera: 'side',
+    onState(state) {
+      if (state === 'ready') {
+        hero3dReady = true;
+        hero3dFailed = false;
+        if (heroFallback) heroFallback.hidden = true;
+        heroCanvas.hidden = false;
+        if (!reduceMotion && heroInView) heroHead.play(0.88);
+      } else if (state === 'fail') {
+        hero3dFailed = true;
+        hero3dReady = false;
+        heroCanvas.hidden = true;
+        if (heroFallback) heroFallback.hidden = false;
+        if (!reduceMotion && heroInView) scheduleHeroNext();
+      }
+    },
+    onProgress({ t, ended }) {
+      renderHeroBWave(heroBWave, heroTrack, t, false);
+      if (ended) scheduleHeroNext();
+    },
   });
-  renderHeroWave(heroWaveSvg, item.wave, item.onset, item.tone, cursorU);
-}
 
-function moveHeroCursor(u) {
-  const line = heroWaveSvg?.querySelector('[data-wave-cursor]');
-  if (!line) return;
-  const x = 6 + Math.min(1, Math.max(0, u)) * (560 - 12);
-  line.setAttribute('x1', x.toFixed(1));
-  line.setAttribute('x2', x.toFixed(1));
-  line.setAttribute('opacity', '0.85');
-}
-
-function scheduleHeroNext() {
-  window.clearTimeout(heroTimer);
-  if (reduceMotion || !heroInView) return;
-  heroTimer = window.setTimeout(() => {
-    if (!heroInView || reduceMotion) return;
-    heroIdx = (heroIdx + 1) % HERO_SYLS.length;
-    playHeroSyllable(heroIdx);
-  }, 1350);
-}
-
-function playHeroSyllable(idx) {
-  window.clearTimeout(heroTimer);
-  heroIdx = idx % HERO_SYLS.length;
-  const item = HERO_SYLS[heroIdx];
-  updateHeroUI(heroIdx, 0);
-  if (heroHead && hero3dReady) {
-    heroHead.setCamera(item.cam);
-    heroHead.setText(item.text);
-    if (!reduceMotion && heroInView) heroHead.play(0.75);
-  } else if (hero3dFailed && !reduceMotion && heroInView) {
-    heroTimer = window.setTimeout(() => playHeroSyllable((heroIdx + 1) % HERO_SYLS.length), 2400);
+  if ('IntersectionObserver' in window && heroStageEl) {
+    new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        heroInView = e.isIntersecting;
+        if (!heroInView) {
+          window.clearTimeout(heroTimer);
+          if (heroHead && hero3dReady) heroHead.stop();
+        } else if (!reduceMotion) {
+          if (heroHead && hero3dReady) playHeroSentence(heroSentIdx);
+          else if (hero3dFailed) scheduleHeroNext();
+        }
+      });
+    }, { threshold: 0.12 }).observe(heroStageEl);
   }
 }
 
-updateHeroUI(0, -1);
-
-heroHead = mountHead3D(heroCanvas, {
-  text: HERO_SYLS[0].text,
-  camera: 'front',
-  onState(state) {
-    if (state === 'ready') {
-      hero3dReady = true;
-      hero3dFailed = false;
-      heroFallback.hidden = true;
-      heroCanvas.hidden = false;
-      if (!reduceMotion && heroInView) heroHead.play(0.75);
-    } else if (state === 'fail') {
-      hero3dFailed = true;
-      hero3dReady = false;
-      heroCanvas.hidden = true;
-      heroFallback.hidden = false;
-      if (!reduceMotion && heroInView) scheduleHeroNext();
-    }
-  },
-  onProgress({ u, ended }) {
-    moveHeroCursor(u);
-    if (ended) scheduleHeroNext();
-  },
-});
-
-if ('IntersectionObserver' in window && heroStageEl) {
-  new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      heroInView = e.isIntersecting;
-      if (!heroInView) {
-        window.clearTimeout(heroTimer);
-        if (heroHead && hero3dReady) heroHead.stop();
-      } else if (!reduceMotion) {
-        if (heroHead && hero3dReady) heroHead.play(0.75);
-        else if (hero3dFailed) scheduleHeroNext();
-      }
-    });
-  }, { threshold: 0.12 }).observe(heroStageEl);
-}
-
-/* ── 2. 고정 스크롤 4막 무대 + 두 번째 실시간 3D 얼굴 (PC) ── */
+/* ── 2. 고정 스크롤 4막 무대 + 실시간 3D 얼굴 (자연 문장 연속 발화) ── */
 const storyBand = document.getElementById('story');
 const storyStage = document.getElementById('story-stage');
 const storyCanvas = document.getElementById('story-3d-canvas');
+const storySubEl = document.getElementById('story-3d-sub');
 const storySteps = Array.from(document.querySelectorAll('.story-step'));
 const storyActs = Array.from(document.querySelectorAll('.stage-act'));
 const railBtns = Array.from(document.querySelectorAll('[data-jump]'));
 
-const STORY_3D_CONFIG = [
-  { cam: 'front', words: ['소', '조'] },
-  { cam: 'side', words: ['바', '파', '마'] },
-  { cam: 'front', words: ['천천히'] },
-  { cam: 'front', words: ['안녕하세요'] },
-];
+const STORY_CAMS = ['front', 'side', 'front', 'front'];
 
 let activeStep = 0;
 let storyHead = null;
 let story3dReady = false;
 let storyInView = false;
-let storyWordIdx = 0;
+let storySentIdx = 0;
 let storyLoopTimer = 0;
+
+function playStorySentence(idx) {
+  if (!storyHead || !story3dReady) return;
+  window.clearTimeout(storyLoopTimer);
+  storySentIdx = idx % SPEECH_SENTENCES.length;
+  const text = SPEECH_SENTENCES[storySentIdx];
+  if (storySubEl) {
+    storySubEl.textContent = text;
+    storySubEl.classList.remove('is-rest');
+  }
+  storyHead.setCamera(STORY_CAMS[activeStep] || 'front');
+  storyHead.setText(text);
+  if (!reduceMotion && storyInView && activeStep <= 1) {
+    storyHead.play(0.86);
+  } else {
+    storyHead.stop();
+  }
+}
 
 function syncStory3D(stepIdx) {
   if (!storyHead || !story3dReady) return;
   window.clearTimeout(storyLoopTimer);
-  const cfg = STORY_3D_CONFIG[stepIdx] || STORY_3D_CONFIG[0];
-  storyWordIdx = 0;
-  storyHead.setCamera(cfg.cam);
-  storyHead.setText(cfg.words[0]);
+  storyHead.setCamera(STORY_CAMS[stepIdx] || 'front');
   if (!reduceMotion && storyInView && stepIdx <= 1) {
-    storyHead.play(0.72);
+    playStorySentence(storySentIdx);
   } else {
     storyHead.stop();
   }
@@ -2394,7 +2626,7 @@ updateStoryOnScroll();
 // PC일 때만 고정 무대용 3D 얼굴 마운트 (모바일 GPU 절약)
 if (storyCanvas && isDesktop()) {
   storyHead = mountHead3D(storyCanvas, {
-    text: '소',
+    text: SPEECH_SENTENCES[0],
     camera: 'front',
     onState(state) {
       if (state === 'ready') {
@@ -2405,14 +2637,11 @@ if (storyCanvas && isDesktop()) {
     onProgress({ ended }) {
       if (!ended || reduceMotion || !storyInView || activeStep > 1) return;
       window.clearTimeout(storyLoopTimer);
+      if (storySubEl) storySubEl.classList.add('is-rest');
       storyLoopTimer = window.setTimeout(() => {
         if (!storyInView || reduceMotion || activeStep > 1) return;
-        const cfg = STORY_3D_CONFIG[activeStep];
-        storyWordIdx = (storyWordIdx + 1) % cfg.words.length;
-        storyHead.setCamera(activeStep === 1 && storyWordIdx === 2 ? 'front' : cfg.cam);
-        storyHead.setText(cfg.words[storyWordIdx]);
-        storyHead.play(0.72);
-      }, 1250);
+        playStorySentence(storySentIdx + 1);
+      }, 760);
     },
   });
 
@@ -2433,7 +2662,7 @@ if (storyCanvas && isDesktop()) {
 
 /* ── 3. 스크롤 진입 SVG 리플레이 (기본 상태는 항상 100% 완성 그림) ── */
 if (!reduceMotion && 'IntersectionObserver' in window) {
-  const replayEls = document.querySelectorAll('.draw-svg, .story-mobile-vis, #water-card, #price-free-card');
+  const replayEls = document.querySelectorAll('.story-mobile-vis, #water-card, #price-free-card');
   const io = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting && entry.boundingClientRect.top > 20) {

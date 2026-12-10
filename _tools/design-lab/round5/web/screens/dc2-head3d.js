@@ -8,24 +8,42 @@ import { GLTFLoader } from './dc2-three/GLTFLoader.js';
 import { MeshoptDecoder } from './dc2-three/meshopt_decoder.module.js';
 import { RoomEnvironment } from './dc2-three/RoomEnvironment.js';
 
+const MH_HEAD_LITE_URL = '/dev-model/mh_head_lite.glb';
+const MH_HEAD_HQ_URL = '/dev-model/mh_head_hq.glb';
 const MH_WEB_URL = '/dev-model/mh_head_web.glb';
 const MH_OUTFIT_HQ_URL = '/dev-model/mh_outfit_hq.glb';
 const MH_OUTFIT_MOBILE_URL = '/dev-model/mh_outfit_web.glb';
 
-function pickOutfitUrl() {
+function getOutfitOverride() {
   try {
     const qs = new URLSearchParams(location.search);
     const hashQ = new URLSearchParams((location.hash.split('?')[1]) || '');
     const ov = qs.get('outfit') || hashQ.get('outfit');
-    if (ov && /^[a-z0-9_-]+$/.test(ov)) return `/dev-model/${ov}.glb`;
+    return (ov && /^[a-z0-9_-]+$/.test(ov)) ? `/dev-model/${ov}.glb` : null;
+  } catch {
+    return null;
+  }
+}
+
+function isDesktopHQ() {
+  try {
     const ua = navigator.userAgent || '';
     const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua)
       || (window.matchMedia?.('(pointer: coarse)')?.matches && Math.min(window.innerWidth, window.innerHeight) < 768);
     const cores = navigator.hardwareConcurrency || 4;
-    return (!isMobile && cores >= 4) ? MH_OUTFIT_HQ_URL : MH_OUTFIT_MOBILE_URL;
+    return !isMobile && cores >= 4;
   } catch {
-    return MH_OUTFIT_MOBILE_URL;
+    return false;
   }
+}
+
+function pickInitialOutfitUrl() {
+  return getOutfitOverride() || MH_OUTFIT_MOBILE_URL;
+}
+
+function pickUpgradeOutfitUrl() {
+  if (getOutfitOverride()) return null;
+  return isDesktopHQ() ? MH_OUTFIT_HQ_URL : null;
 }
 
 /* ── 한글 자모 분해 및 입모양 표 (packages/avatar-motion/src/hangul.ts · table.ts · rig.ts) ── */
@@ -214,23 +232,73 @@ export function hasWebGL() {
   return cachedWebGL;
 }
 
-function fetchGlb(url) {
-  return (async () => {
+const glbCacheMap = new Map();
+const glbProgressMap = new Map();
+
+function trackUrlProgress(url, fn) {
+  let entry = glbProgressMap.get(url);
+  if (!entry) {
+    entry = { loaded: 0, total: 0, done: false, listeners: new Set() };
+    glbProgressMap.set(url, entry);
+  }
+  entry.listeners.add(fn);
+  fn(entry.loaded, entry.total, entry.done);
+  return () => entry.listeners.delete(fn);
+}
+
+function fetchGlb(url, { priority = 'high' } = {}) {
+  if (glbCacheMap.has(url)) return glbCacheMap.get(url);
+  let prog = glbProgressMap.get(url);
+  if (!prog) {
+    prog = { loaded: 0, total: 0, done: false, listeners: new Set() };
+    glbProgressMap.set(url, prog);
+  }
+  const emit = () => { for (const fn of prog.listeners) fn(prog.loaded, prog.total, prog.done); };
+  const p = (async () => {
     try {
-      const res = await fetch(url);
+      const opts = { credentials: 'same-origin' };
+      try { opts.priority = priority; } catch {}
+      const res = await fetch(url, opts);
       if (!res.ok) return { ok: false, reason: 'missing' };
-      const buf = await res.arrayBuffer();
+      prog.total = Number(res.headers.get('content-length') || 0);
+      emit();
+      let buf;
+      if (res.body && typeof res.body.getReader === 'function') {
+        const reader = res.body.getReader();
+        const chunks = [];
+        let loaded = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          loaded += value.byteLength;
+          prog.loaded = loaded;
+          emit();
+        }
+        const merged = new Uint8Array(loaded);
+        let offset = 0;
+        for (const c of chunks) { merged.set(c, offset); offset += c.byteLength; }
+        buf = merged.buffer;
+      } else {
+        buf = await res.arrayBuffer();
+        prog.loaded = buf.byteLength;
+        if (!prog.total) prog.total = buf.byteLength;
+      }
+      prog.done = true;
+      emit();
       const magic = buf.byteLength >= 4 ? new DataView(buf).getUint32(0, true) : 0;
       if (magic !== 0x46546c67) return { ok: false, reason: 'invalid' };
       return { ok: true, buf };
     } catch {
+      glbCacheMap.delete(url);
       return { ok: false, reason: 'offline' };
     }
   })();
+  glbCacheMap.set(url, p);
+  return p;
 }
 
-let modelPromise = null;
-export function loadHeadBuffer() {
+export function loadHeadBuffer({ hq = false } = {}) {
   const qs = new URLSearchParams(location.search);
   const hashQ = new URLSearchParams((location.hash.split('?')[1]) || '');
   if (qs.get('no3d') === '1' || hashQ.get('no3d') === '1') {
@@ -239,18 +307,79 @@ export function loadHeadBuffer() {
   if (location.protocol === 'file:' || !hasWebGL()) {
     return Promise.resolve({ ok: false, reason: 'unavailable' });
   }
-  if (!modelPromise) modelPromise = fetchGlb(MH_WEB_URL);
-  return modelPromise;
+  const url = hq ? MH_HEAD_HQ_URL : MH_HEAD_LITE_URL;
+  return fetchGlb(url, { priority: hq ? 'low' : 'high' }).then((r) => (!r.ok && url !== MH_WEB_URL ? fetchGlb(MH_WEB_URL, { priority: hq ? 'low' : 'high' }) : r));
 }
 
-const outfitMap = new Map();
-function loadOutfitBuffer() {
+function loadOutfitBuffer({ hq = false } = {}) {
   if (location.protocol === 'file:' || !hasWebGL()) return Promise.resolve({ ok: false, reason: 'unavailable' });
-  const url = pickOutfitUrl();
-  if (!outfitMap.has(url)) {
-    outfitMap.set(url, fetchGlb(url).then((r) => (!r.ok && url === MH_OUTFIT_HQ_URL ? fetchGlb(MH_OUTFIT_MOBILE_URL) : r)));
+  const url = hq ? (pickUpgradeOutfitUrl() || MH_OUTFIT_HQ_URL) : pickInitialOutfitUrl();
+  return fetchGlb(url, { priority: hq ? 'low' : 'high' }).then((r) => (!r.ok && url !== MH_OUTFIT_MOBILE_URL ? fetchGlb(MH_OUTFIT_MOBILE_URL, { priority: 'high' }) : r));
+}
+
+if (typeof window !== 'undefined' && location.protocol !== 'file:' && hasWebGL()) {
+  loadHeadBuffer({ hq: false });
+  loadOutfitBuffer({ hq: false });
+}
+
+let dc2LoaderStyleInjected = false;
+function mountLipLoaderOverlay(canvas) {
+  const parent = canvas?.parentElement;
+  if (!parent || typeof document === 'undefined') return { setProgress() {}, done() {}, destroy() {} };
+  if (!dc2LoaderStyleInjected) {
+    dc2LoaderStyleInjected = true;
+    const st = document.createElement('style');
+    st.textContent = `
+      .liplab-3d-loader{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.88),var(--c-brand-tint,#EFF6FF) 58%,var(--c-bg,#F3F4F6) 100%);pointer-events:none;transition:opacity .26s ease;}
+      .liplab-3d-loader.is-done{opacity:0;}
+      .liplab-3d-loader svg{width:132px;height:86px;overflow:visible;}
+      .liplab-lip-breath{transform-origin:80px 44px;animation:liplabLipBreath 2.1s ease-in-out infinite;}
+      .liplab-lip-ring{stroke-dasharray:264;stroke-dashoffset:264;transition:stroke-dashoffset .18s ease-out;}
+      .liplab-3d-loader-bar{width:128px;height:4px;border-radius:999px;background:rgba(15,23,42,.10);overflow:hidden;}
+      .liplab-3d-loader-fill{height:100%;width:6%;border-radius:999px;background:var(--c-brand,#155DFC);transition:width .16s ease-out;}
+      .liplab-3d-loader-txt{font:600 13px/1.3 -apple-system,BlinkMacSystemFont,"Pretendard","Malgun Gothic",sans-serif;color:var(--c-muted,#475569);letter-spacing:-0.01em;}
+      @keyframes liplabLipBreath{0%,100%{transform:scaleY(1);}50%{transform:scaleY(1.13);}}
+      @media (prefers-reduced-motion:reduce){.liplab-lip-breath{animation:none;}}
+    `;
+    document.head.appendChild(st);
   }
-  return outfitMap.get(url);
+  if (getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
+  const el = document.createElement('div');
+  el.className = 'liplab-3d-loader';
+  el.innerHTML = `
+    <svg viewBox="0 0 160 88" fill="none" aria-hidden="true">
+      <ellipse cx="80" cy="44" rx="64" ry="34" stroke="rgba(21,93,252,0.14)" stroke-width="2" />
+      <ellipse class="liplab-lip-ring" cx="80" cy="44" rx="64" ry="34" stroke="var(--c-brand,#155DFC)" stroke-width="2.4" stroke-linecap="round" />
+      <g class="liplab-lip-breath">
+        <path d="M34 44 C46 31, 64 29, 73 35 C77 37.5, 83 37.5, 87 35 C96 29, 114 31, 126 44" stroke="var(--c-brand,#155DFC)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M34 44 C48 59, 66 63, 80 63 C94 63, 112 59, 126 44" stroke="var(--c-brand,#155DFC)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M40 44 C56 47.5, 104 47.5, 120 44" stroke="var(--c-ink,#0F172A)" stroke-opacity="0.45" stroke-width="1.8" stroke-linecap="round" />
+      </g>
+    </svg>
+    <div class="liplab-3d-loader-bar"><div class="liplab-3d-loader-fill"></div></div>
+    <div class="liplab-3d-loader-txt">3D 입모양 준비 중 · 0%</div>
+  `;
+  parent.appendChild(el);
+  const ring = el.querySelector('.liplab-lip-ring');
+  const fill = el.querySelector('.liplab-3d-loader-fill');
+  const txt = el.querySelector('.liplab-3d-loader-txt');
+  let removed = false;
+  return {
+    setProgress(pct) {
+      if (removed) return;
+      const p = Math.max(0, Math.min(100, Math.round(pct)));
+      if (ring) ring.style.strokeDashoffset = String(264 - (264 * p) / 100);
+      if (fill) fill.style.width = `${Math.max(6, p)}%`;
+      if (txt) txt.textContent = p >= 99 ? '3D 얼굴 그리는 중…' : `3D 입모양 준비 중 · ${p}%`;
+    },
+    done() {
+      if (removed) return;
+      this.setProgress(100);
+      el.classList.add('is-done');
+      setTimeout(() => { if (!removed) { removed = true; el.remove(); } }, 280);
+    },
+    destroy() { if (!removed) { removed = true; el.remove(); } },
+  };
 }
 
 /* ── MetaHuman ARKit 모프 적용 (rig.ts METAHUMAN_RIG) ── */
@@ -338,16 +467,16 @@ function makeHairPhysicalMaterial(srcMat, tanMap, { softPass = false } = {}) {
   const mat = new THREE.MeshPhysicalMaterial({
     map: srcMat.map || null,
     normalMap: srcMat.normalMap || null,
-    normalScale: new THREE.Vector2(0.85, 0.85),
+    normalScale: new THREE.Vector2(0.55, 0.55),
     vertexColors: true,
-    roughness: softPass ? 0.44 : 0.38,
+    roughness: softPass ? 0.62 : 0.56,
     metalness: 0.0,
-    anisotropy: 0.68,
+    specularIntensity: 0.16,
+    specularColor: new THREE.Color(0x52392b),
+    anisotropy: 0.32,
     anisotropyRotation: Math.PI * 0.5,
-    sheen: 0.24,
-    sheenRoughness: 0.62,
-    sheenColor: new THREE.Color(0x3f2b20),
-    envMapIntensity: 0.18,
+    sheen: 0.0,
+    envMapIntensity: 0.07,
     side: THREE.DoubleSide,
     transparent: softPass,
     depthWrite: !softPass,
@@ -378,19 +507,19 @@ function makeHairPhysicalMaterial(srcMat, tanMap, { softPass = false } = {}) {
         vec3 H0 = normalize(L0 + V);
         vec3 T1 = normalize(T + geometryNormal * (-0.08 + tanTex.g * 0.16));
         float d1 = clamp(dot(T1, H0), -1.0, 1.0);
-        float s1 = pow(sqrt(max(0.0, 1.0 - d1 * d1)), 88.0);
+        float s1 = pow(sqrt(max(0.0, 1.0 - d1 * d1)), 96.0);
         vec3 T2 = normalize(T + geometryNormal * (0.14 + tanTex.g * 0.14));
         float d2 = clamp(dot(T2, H0), -1.0, 1.0);
-        float s2 = pow(sqrt(max(0.0, 1.0 - d2 * d2)), 24.0);
+        float s2 = pow(sqrt(max(0.0, 1.0 - d2 * d2)), 28.0);
         float ndotl = smoothstep(-0.18, 0.55, dot(geometryNormal, L0));
         #ifdef USE_COLOR
           float hairAO = clamp(vColor.r, 0.25, 1.05);
         #else
           float hairAO = 0.85;
         #endif
-        reflectedLight.directSpecular += (vec3(0.115, 0.092, 0.078) * s1 + vec3(0.165, 0.102, 0.065) * s2) * ndotl * hairAO;
-        float fres = pow(1.0 - max(0.0, dot(geometryNormal, V)), 3.4);
-        reflectedLight.indirectSpecular += vec3(0.075, 0.056, 0.044) * fres * hairAO;
+        reflectedLight.directSpecular += (vec3(0.042, 0.032, 0.024) * s1 + vec3(0.056, 0.032, 0.018) * s2) * ndotl * hairAO;
+        float fres = pow(1.0 - max(0.0, dot(geometryNormal, V)), 3.8);
+        reflectedLight.indirectSpecular += vec3(0.018, 0.012, 0.008) * fres * hairAO;
       }
       #endif`,
     );
@@ -419,18 +548,18 @@ function tuneOutfitMaterials(outfitRoot) {
       const makeScalpMat = (soft) => new THREE.MeshPhysicalMaterial({
         map: src.map || null,
         normalMap: src.normalMap || null,
-        normalScale: new THREE.Vector2(0.65, 0.65),
+        normalScale: new THREE.Vector2(0.45, 0.45),
         vertexColors: !!o.geometry?.attributes?.color,
-        roughness: 0.72,
+        roughness: 0.86,
         metalness: 0.0,
-        sheen: 0.22,
-        sheenRoughness: 0.68,
-        sheenColor: new THREE.Color(0x3f2b20),
-        envMapIntensity: 0.16,
+        specularIntensity: 0.10,
+        specularColor: new THREE.Color(0x3a261b),
+        sheen: 0.0,
+        envMapIntensity: 0.05,
         side: THREE.FrontSide,
         transparent: soft,
         depthWrite: !soft,
-        alphaTest: soft ? 0.01 : 0.62,
+        alphaTest: soft ? 0.01 : 0.84,
       });
       o.material = makeScalpMat(false);
       o.renderOrder = 1;
@@ -500,13 +629,30 @@ function tuneOutfitMaterials(outfitRoot) {
  *      또는 { ok: false, reason }
  */
 export async function mountHead3D(canvas, { initialCamera = 'mouth', initialText = '우유', initialRatio = 0.45 } = {}) {
-  const [res, outfitRes] = await Promise.all([loadHeadBuffer(), loadOutfitBuffer()]);
-  if (!res.ok) return { ok: false, reason: res.reason };
+  const lipLoader = mountLipLoaderOverlay(canvas);
+  const initHeadUrl = MH_HEAD_LITE_URL;
+  const initOutfitUrl = pickInitialOutfitUrl();
+  const progState = { hL: 0, hT: 2050000, oL: 0, oT: 1600000 };
+  const updatePct = () => {
+    const tot = Math.max(1, progState.hT + progState.oT);
+    lipLoader.setProgress((Math.min(tot, progState.hL + progState.oL) / tot) * 96);
+  };
+  const unsubH = trackUrlProgress(initHeadUrl, (l, t) => { progState.hL = l; if (t > 0) progState.hT = t; updatePct(); });
+  const unsubO = trackUrlProgress(initOutfitUrl, (l, t) => { progState.oL = l; if (t > 0) progState.oT = t; updatePct(); });
+
+  const [res, outfitRes] = await Promise.all([loadHeadBuffer({ hq: false }), loadOutfitBuffer({ hq: false })]);
+  unsubH();
+  unsubO();
+  if (!res.ok) {
+    lipLoader.destroy();
+    return { ok: false, reason: res.reason };
+  }
 
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   } catch {
+    lipLoader.destroy();
     return { ok: false, reason: 'webgl' };
   }
 
@@ -543,6 +689,7 @@ export async function mountHead3D(canvas, { initialCamera = 'mouth', initialText
   try {
     gltf = await loader.parseAsync(res.buf.slice(0), '');
   } catch {
+    lipLoader.destroy();
     backdropTex.dispose();
     envTex.dispose();
     renderer.dispose();
@@ -560,16 +707,22 @@ export async function mountHead3D(canvas, { initialCamera = 'mouth', initialText
   const torsoRig = new THREE.Group();
   scene.add(torsoRig);
 
+  let curHeadRoot = root;
+  let curOutfitHead = null;
+  let curOutfitTorso = null;
+  const attachOutfit = (oScene) => {
+    tuneOutfitMaterials(oScene);
+    const headAttach = oScene.getObjectByName('HeadAttach');
+    const torsoAttach = oScene.getObjectByName('TorsoAttach');
+    if (headAttach) { headAttach.position.y -= pivotY; headRig.add(headAttach); curOutfitHead = headAttach; }
+    if (torsoAttach) { torsoRig.add(torsoAttach); curOutfitTorso = torsoAttach; }
+    if (!headAttach && !torsoAttach) { oScene.position.y -= pivotY; headRig.add(oScene); curOutfitHead = oScene; }
+  };
+
   if (outfitRes.ok) {
     try {
       const oGltf = await loader.parseAsync(outfitRes.buf.slice(0), '');
-      const oScene = oGltf.scene;
-      tuneOutfitMaterials(oScene);
-      const headAttach = oScene.getObjectByName('HeadAttach');
-      const torsoAttach = oScene.getObjectByName('TorsoAttach');
-      if (headAttach) { headAttach.position.y -= pivotY; headRig.add(headAttach); }
-      if (torsoAttach) torsoRig.add(torsoAttach);
-      if (!headAttach && !torsoAttach) { oScene.position.y -= pivotY; headRig.add(oScene); }
+      attachOutfit(oGltf.scene);
     } catch {
       // 보조 의상 실패 시 두상만으로 정상 렌더
     }
@@ -581,29 +734,75 @@ export async function mountHead3D(canvas, { initialCamera = 'mouth', initialText
   const tongueBindings = new Map();
   const combos = [];
 
-  root.traverse((o) => {
-    if (!o.isMesh) return;
-    o.frustumCulled = false;
-    const dict = o.morphTargetDictionary;
-    const infl = o.morphTargetInfluences;
-    if (!dict || !infl) return;
-    const isTeeth = o.name === 'teeth_lod0_mesh';
-    for (const [k, idx] of Object.entries(dict)) {
-      const parts = k.split('__');
-      if (parts.length > 1) {
-        combos.push({ infl, idx, parts });
-        continue;
-      }
-      if (isTeeth && (k === 'tongueAlveolar' || k === 'tongueVelar')) {
-        const list = tongueBindings.get(k) || [];
+  const bindMorphs = (targetRoot) => {
+    faceBindings.clear();
+    tongueBindings.clear();
+    combos.length = 0;
+    targetRoot.traverse((o) => {
+      if (!o.isMesh) return;
+      o.frustumCulled = false;
+      const dict = o.morphTargetDictionary;
+      const infl = o.morphTargetInfluences;
+      if (!dict || !infl) return;
+      const isTeeth = o.name === 'teeth_lod0_mesh';
+      for (const [k, idx] of Object.entries(dict)) {
+        const parts = k.split('__');
+        if (parts.length > 1) {
+          combos.push({ infl, idx, parts });
+          continue;
+        }
+        if (isTeeth && (k === 'tongueAlveolar' || k === 'tongueVelar')) {
+          const list = tongueBindings.get(k) || [];
+          list.push({ infl, idx });
+          tongueBindings.set(k, list);
+        }
+        const list = faceBindings.get(k) || [];
         list.push({ infl, idx });
-        tongueBindings.set(k, list);
+        faceBindings.set(k, list);
       }
-      const list = faceBindings.get(k) || [];
-      list.push({ infl, idx });
-      faceBindings.set(k, list);
-    }
-  });
+    });
+  };
+  bindMorphs(curHeadRoot);
+  lipLoader.done();
+
+  // 2단계(PC 고품질판): 뒤에서 받아 자연스럽게 교체
+  if (pickUpgradeOutfitUrl()) {
+    (async () => {
+      try {
+        const [hqHeadRes, hqOutfitRes] = await Promise.all([loadHeadBuffer({ hq: true }), loadOutfitBuffer({ hq: true })]);
+        const disposeSub = (obj) => {
+          if (!obj) return;
+          obj.parent?.remove(obj);
+          obj.traverse((o) => {
+            if (!o.isMesh) return;
+            o.geometry?.dispose?.();
+            (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
+              if (!m) return;
+              for (const v of Object.values(m)) if (v && typeof v.dispose === 'function') v.dispose();
+              m.dispose?.();
+            });
+          });
+        };
+        if (hqHeadRes.ok) {
+          const hqGltf = await loader.parseAsync(hqHeadRes.buf.slice(0), '');
+          const nextHead = hqGltf.scene;
+          nextHead.position.set(0, -pivotY, 0);
+          disposeSub(curHeadRoot);
+          curHeadRoot = nextHead;
+          headRig.add(curHeadRoot);
+          bindMorphs(curHeadRoot);
+        }
+        if (hqOutfitRes.ok) {
+          const oGltf = await loader.parseAsync(hqOutfitRes.buf.slice(0), '');
+          disposeSub(curOutfitHead);
+          disposeSub(curOutfitTorso);
+          curOutfitHead = null;
+          curOutfitTorso = null;
+          attachOutfit(oGltf.scene);
+        }
+      } catch {}
+    })();
+  }
 
   // 랜드마크 기반 구도 계산
   const centerOf = (name, fb) => {

@@ -1,5 +1,5 @@
-// T3 · 카드 (1층 탭) — 지금 앞사람에게 보여 줄 큰 글씨를 바로 띄운다 (흐름 3: 탭 + 카드 1장 = 2탭)
-import { appHeader, button, chipButton, list, listRow, heroStage, icon, esc } from '../components.js';
+// T3 · 카드 — 주인공 1장(큰 글씨 바로 띄우기 · 풀블리드 상단 면) + 콤팩트 자주 쓰는 말 + 현장 소통 도구
+import { appHeader, button, chipButton, list, listRow, visIllust, icon, esc } from '../components.js';
 import { QUICK_CARDS, CARD_PLACEHOLDER } from '../data.js';
 import { staggerIn } from '../motion.js';
 import { showHref } from './dc3-extra.js';
@@ -12,21 +12,22 @@ export function render() {
     <span class="dc3-tile__foot"><span>크게 보여 주기</span>${icon('arrow-right', { size: 'xs' })}</span>
   </a>`).join('');
 
-  const input = `<section class="card dc3-say vis-stacked" aria-label="직접 쓴 말을 큰 글씨로 보여 주기">
-    ${heroStage({
-      type: 'brand',
-      illust: 'intro-feat-cards',
-      kicker: '현장 대화 카드',
-      title: '화면 가득 크게 띄워요',
-      meta: `자주 쓰는 말 ${QUICK_CARDS.length}장`,
-      compact: true,
-    })}
-    <div class="field">
-      <label class="sr-only" for="t3-text">지금 보여 줄 말</label>
-      <textarea class="field__input dc3-say__input" id="t3-text" rows="2" maxlength="120" placeholder="${esc(CARD_PLACEHOLDER)}">${esc(START_TEXT)}</textarea>
+  const input = `<section class="v4-surface dc3-say" aria-label="직접 쓴 말을 큰 글씨로 보여 주기">
+    <div class="v4-wash v4-t1-hero__top" data-type="listen">
+      <div>
+        <span class="v4-kicker">현장 대화 카드</span>
+        <h2 class="v4-h1" style="margin-top:8px">화면 가득 크게 띄워요</h2>
+      </div>
+      <div class="v4-t1-hero__art">${visIllust('intro-feat-cards', { decorative: true })}</div>
     </div>
-    <p class="dc3-say__empty" id="t3-empty" hidden>${icon('info', { size: 'sm' })}<span>글을 쓰거나 아래 자주 쓰는 말을 눌러 주세요.</span></p>
-    ${button({ label: '화면 가득 크게 보여 주기', variant: 'primary', icon: 'text-aa', href: showHref(START_TEXT), block: true, id: 't3-show' })}
+    <div class="dc3-say__inner">
+      <div class="field">
+        <label class="sr-only" for="t3-text">지금 보여 줄 말</label>
+        <textarea class="field__input dc3-say__input" id="t3-text" rows="2" maxlength="120" placeholder="${esc(CARD_PLACEHOLDER)}">${esc(START_TEXT)}</textarea>
+      </div>
+      <p class="dc3-say__empty" id="t3-empty" hidden>${icon('info', { size: 'sm' })}<span>글을 쓰거나 자주 쓰는 말을 눌러 주세요.</span></p>
+      ${button({ label: '화면 가득 크게 보여 주기', variant: 'primary', icon: 'text-aa', href: showHref(START_TEXT), block: true, id: 't3-show' })}
+    </div>
   </section>`;
 
   const tools = list([
@@ -38,10 +39,7 @@ export function render() {
   return `<div class="page">
     ${appHeader({ title: '카드', settings: true })}
     <div class="dc3-t3">
-      <div class="dc3-t3__say" data-stagger>
-        <div class="dc3-head"><h2 class="t-section">지금 보여 줄 말</h2></div>
-        ${input}
-      </div>
+      <div class="dc3-t3__say" data-stagger>${input}</div>
       <section class="dc3-t3__right" data-stagger aria-label="자주 쓰는 말">
         <div class="dc3-head">
           <h2 class="t-section">자주 쓰는 말</h2>
@@ -50,7 +48,6 @@ export function render() {
         <div class="dc3-tiles">${tiles}</div>
       </section>
       <div class="dc3-t3__tools" data-stagger>
-        <div class="dc3-head only-mobile"><h2 class="t-section">현장 소통 도구</h2></div>
         ${tools}
       </div>
     </div>

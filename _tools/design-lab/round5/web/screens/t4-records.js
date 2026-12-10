@@ -1,9 +1,9 @@
-// T4 · 기록 (1층 탭) — 네 유형 진척, 연습 달력, 듣기/독화/말하기 지도, 헷갈린 짝 상위 3, 지난 연습, 모음·보고서
-import { appHeader, banner, button, card, list, listRow, metric, progress, heroStage, notice, icon, esc } from '../components.js';
-import { USER, PHONEMES, BAND_LABEL, MAP_STATE_LABEL, NOTICE, RECORD_TOOLS } from '../data.js';
+// T4 · 기록 — 주인공 큰 숫자 1개(소리 지도 선명도 35% + 원형 링) + 열린 지표 + 20자모 지도 + 내 정도 자세히
+import { appHeader, button, card, list, listRow, progress, icon, esc } from '../components.js';
+import { PHONEMES, BAND_LABEL, MAP_STATE_LABEL, RECORD_TOOLS, OPEN_METRICS } from '../data.js';
 import { staggerIn, haptic } from '../motion.js';
 import {
-  illustSlot, fillIllust, TYPE_PROGRESS, TOP_CONFUSED, LIP_GROUPS, SPEAK_DONE_SET, PAST_SESSIONS, CAL_MONTH,
+  illustSlot, fillIllust, TOP_CONFUSED, LIP_GROUPS, SPEAK_DONE_SET, PAST_SESSIONS, CAL_MONTH,
 } from './dc3-extra.js';
 
 const STATE_ICON = { familiar: 'check', practicing: 'waveform', todo: '' };
@@ -11,27 +11,9 @@ const BANDS = ['low', 'mid', 'high'];
 const PITCH_LEVEL = { low: 1, mid: 2, high: 3 };
 
 const MAP_MODES = {
-  listen: {
-    title: '듣기 소리 지도',
-    badge: '듣기',
-    icon: 'ear',
-    lead: '귀로 구별한 소리 20개',
-    href: '#/records/sound-map?type=listen',
-  },
-  lips: {
-    title: '독화 입모양 지도',
-    badge: '독화',
-    icon: 'lips',
-    lead: '입 모양으로 구별한 소리 20개',
-    href: '#/records/sound-map?type=lips',
-  },
-  speak: {
-    title: '말하기 연습 지도',
-    badge: '말하기',
-    icon: 'mic',
-    lead: '발음 연습한 소리 20개 (참고)',
-    href: '#/records/sound-map?type=speak',
-  },
+  listen: { title: '듣기 소리 지도', badge: '듣기', icon: 'ear', href: '#/records/sound-map?type=listen' },
+  lips: { title: '독화 입모양 지도', badge: '독화', icon: 'lips', href: '#/records/sound-map?type=lips' },
+  speak: { title: '말하기 연습 지도', badge: '말하기', icon: 'mic', href: '#/records/sound-map?type=speak' },
 };
 
 export function pitchBars(band) {
@@ -58,34 +40,31 @@ export function jamoMap(mode = 'listen') {
       const items = g.chars.map((c) => PHONEMES.find((p) => p.label === c)).filter(Boolean);
       return `<div class="dc3-jband">
         <h3 class="dc3-jband__t"><span>${esc(g.label)}</span></h3>
-        <div class="dc3-jmap" role="list" aria-label="${esc(g.label)}">${items.map((p) => `
-          <a class="dc3-jamo is-${p.state}" role="listitem" href="#/records/sound-map?type=lips&j=${encodeURIComponent(p.label)}" aria-label="${esc(p.label)} ${esc(g.label)} ${MAP_STATE_LABEL[p.state]}" data-ripple>
+        <div class="dc3-jmap" role="list">${items.map((p) => `
+          <a class="dc3-jamo is-${p.state}" role="listitem" href="#/records/sound-map?type=lips&j=${encodeURIComponent(p.label)}" data-ripple>
             <span class="dc3-jamo__c">${esc(p.label)}</span>
             <span class="dc3-jamo__m" aria-hidden="true">${STATE_ICON[p.state] ? icon(STATE_ICON[p.state], { size: 'xs' }) : ''}</span>
           </a>`).join('')}</div>
       </div>`;
     }).join('')}</div>`;
   }
-
   if (mode === 'speak') {
     return `<div class="dc3-jbands" aria-label="말하기 연습 지도">
-      <div class="dc3-jmap is-flat" role="list" aria-label="발음 연습한 자모">${PHONEMES.map((p) => {
+      <div class="dc3-jmap is-flat" role="list">${PHONEMES.map((p) => {
         const done = SPEAK_DONE_SET.has(p.label);
-        const st = done ? 'familiar' : 'todo';
-        return `<a class="dc3-jamo is-${st}" role="listitem" href="#/records/sound-map?type=speak&j=${encodeURIComponent(p.label)}" aria-label="${esc(p.label)} ${done ? '연습함' : '아직'}" data-ripple>
+        return `<a class="dc3-jamo is-${done ? 'familiar' : 'todo'}" role="listitem" href="#/records/sound-map?type=speak&j=${encodeURIComponent(p.label)}" data-ripple>
           <span class="dc3-jamo__c">${esc(p.label)}</span>
           <span class="dc3-jamo__m" aria-hidden="true">${done ? icon('check', { size: 'xs' }) : ''}</span>
         </a>`;
       }).join('')}</div>
     </div>`;
   }
-
   return `<div class="dc3-jbands" aria-label="소리 높이별 20자모 듣기 소리 지도">${BANDS.map((b) => {
     const items = PHONEMES.filter((p) => p.band === b);
     return `<div class="dc3-jband" data-band="${b}">
       <h3 class="dc3-jband__t">${pitchBars(b)}<span>${BAND_LABEL[b]}</span></h3>
-      <div class="dc3-jmap" role="list" aria-label="${BAND_LABEL[b]} 자모">${items.map((p) => `
-        <a class="dc3-jamo is-${p.state}" role="listitem" href="#/records/sound-map?type=listen&j=${encodeURIComponent(p.label)}" aria-label="${esc(p.label)} ${BAND_LABEL[b]} ${MAP_STATE_LABEL[p.state]}" data-ripple>
+      <div class="dc3-jmap" role="list">${items.map((p) => `
+        <a class="dc3-jamo is-${p.state}" role="listitem" href="#/records/sound-map?type=listen&j=${encodeURIComponent(p.label)}" data-ripple>
           <span class="dc3-jamo__c">${esc(p.label)}</span>
           <span class="dc3-jamo__m" aria-hidden="true">${STATE_ICON[p.state] ? icon(STATE_ICON[p.state], { size: 'xs' }) : ''}</span>
         </a>`).join('')}</div>
@@ -95,26 +74,37 @@ export function jamoMap(mode = 'listen') {
 
 function renderMapInner(mode) {
   const m = MAP_MODES[mode] || MAP_MODES.listen;
+  const fam = mode === 'speak' ? PHONEMES.filter((p) => SPEAK_DONE_SET.has(p.label)).length : PHONEMES.filter((p) => p.state === 'familiar').length;
+  const prac = mode === 'speak' ? 0 : PHONEMES.filter((p) => p.state === 'practicing').length;
+  const todo = PHONEMES.length - fam - prac;
+  const famPct = Math.round((fam / PHONEMES.length) * 100);
+  const pracPct = Math.round((prac / PHONEMES.length) * 100);
+  const highlightJamo = mode === 'speak'
+    ? PHONEMES.filter((p) => SPEAK_DONE_SET.has(p.label)).slice(0, 6)
+    : [...PHONEMES.filter((p) => p.state === 'practicing'), ...PHONEMES.filter((p) => p.state === 'familiar').slice(0, 4)];
+
   return `<div class="card-head dc3-map-head">
       <h2 class="card-title">${esc(m.title)}</h2>
-      <a class="btn btn-head-link" href="${m.href}"><span>자세히</span>${icon('caret-right', { size: 'xs' })}</a>
+      <a class="btn btn-head-link" href="${m.href}"><span>20자모 전체</span>${icon('caret-right', { size: 'xs' })}</a>
     </div>
-    <p class="dc3-map-lead">${esc(m.lead)}</p>
     ${mapLegend(mode)}
-    ${jamoMap(mode)}`;
+    <div class="v4-map-bar" role="img" aria-label="익숙함 ${fam}개, 연습 중 ${prac}개, 아직 안 함 ${todo}개">
+      <span class="v4-map-bar__seg is-familiar" style="width:${famPct}%"></span>
+      ${pracPct > 0 ? `<span class="v4-map-bar__seg is-practicing" style="width:${pracPct}%"></span>` : ''}
+    </div>
+    <div class="v4-map-preview-chips" aria-label="주요 자모 미리보기">
+      ${highlightJamo.map((p) => `<a class="v4-map-chip${p.state === 'familiar' ? ' is-familiar' : ''}" href="${m.href}&j=${encodeURIComponent(p.label)}" data-ripple>${esc(p.label)}</a>`).join('')}
+    </div>`;
 }
 
 function renderCalendar() {
   const weekdays = ['월', '화', '수', '목', '금', '토', '일'];
   const cells = [];
-  for (let i = 0; i < CAL_MONTH.startOffset; i++) {
-    cells.push('<span class="dc3-cal__cell is-empty" aria-hidden="true"></span>');
-  }
+  for (let i = 0; i < CAL_MONTH.startOffset; i++) cells.push('<span class="dc3-cal__cell is-empty" aria-hidden="true"></span>');
   for (let d = 1; d <= CAL_MONTH.daysInMonth; d++) {
     const done = CAL_MONTH.practiced.has(d);
     const today = d === CAL_MONTH.today;
-    const cls = `dc3-cal__cell num${done ? ' is-done' : ''}${today ? ' is-today' : ''}`;
-    cells.push(`<span class="${cls}" aria-label="12월 ${d}일${done ? ' 연습함' : ''}">${d}</span>`);
+    cells.push(`<span class="dc3-cal__cell num${done ? ' is-done' : ''}${today ? ' is-today' : ''}">${d}</span>`);
   }
   return `<div class="dc3-cal">
     <div class="dc3-cal__wd">${weekdays.map((w) => `<span>${w}</span>`).join('')}</div>
@@ -123,59 +113,58 @@ function renderCalendar() {
 }
 
 export function render(ctx) {
-  const empty = ctx.query.get('empty') === '1';
-  if (empty) {
+  if (ctx.query.get('empty') === '1') {
     return `<div class="page">
       ${appHeader({ title: '기록', settings: true })}
       <div class="empty dc3-empty">
         ${illustSlot('app-empty-history', 'is-lg')}
         <p class="empty__title">첫 5분 연습을 하면 내 소리 지도가 채워져요</p>
-        <p class="empty__text">연습하는 만큼 익숙해진 소리가 여기에 쌓여요.</p>
         ${button({ label: '첫 연습 시작하기', variant: 'primary', icon: 'play', href: '#/practice/listen' })}
       </div>
     </div>`;
   }
 
-  const kpi = `<section class="t4-hero-kpi vis-stacked" aria-label="이번 주 요약" data-stagger>
-    <div class="t4-kpi-grid">
-      <div class="t4-kpi-tile">
-        <span class="t4-kpi-tile__lbl">${icon('calendar', { size: 'sm' })}<span>연습한 날</span></span>
-        ${metric({ num: USER.weekDays, unit: '일', lg: true })}
+  const r = 46;
+  const c = 2 * Math.PI * r;
+  const off = c * (1 - OPEN_METRICS.clarity / 100);
+
+  const hero = `<section class="v4-t4-hero" aria-label="내 열린 성장 지표" data-stagger>
+    <div class="v4-t4-hero__left">
+      <div class="v4-t4-ring" aria-hidden="true">
+        <svg viewBox="0 0 112 112">
+          <circle cx="56" cy="56" r="${r}" fill="none" stroke="#E6ECF5" stroke-width="10"/>
+          <circle cx="56" cy="56" r="${r}" fill="none" stroke="var(--c-brand)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>
+        </svg>
+        <div class="v4-t4-ring__center">
+          <span class="v4-t4-ring__pct num">${OPEN_METRICS.clarity}%</span>
+        </div>
       </div>
-      <div class="t4-kpi-tile">
-        <span class="t4-kpi-tile__lbl">${icon('clock', { size: 'sm' })}<span>연습 시간</span></span>
-        ${metric({ num: USER.weekMinutes, unit: '분', lg: true })}
+      <div>
+        <span class="v4-kicker">소리 지도 선명도</span>
+        <h2 class="v4-h1" style="margin-top:8px">다음 목표 ${OPEN_METRICS.clarityNext}%</h2>
+        <p class="v4-t1-hero__sub">익숙해진 소리가 쌓일수록 지도가 또렷해져요</p>
       </div>
-      <a class="t4-kpi-tile is-highlight is-link" href="#/records/sound-map" aria-label="익숙해진 소리 ${USER.familiar}개, 소리 지도 자세히 보기" data-ripple>
-        <span class="t4-kpi-tile__lbl">${icon('waveform', { size: 'sm' })}<span>익숙해진 소리</span>${icon('caret-right', { size: 'xs' })}</span>
-        ${metric({ num: USER.familiar, unit: '/ 20', lg: true })}
-        ${progress({ value: USER.familiar, max: 20, size: 'thin', label: '익숙해진 소리 진행률' })}
+    </div>
+
+    <div class="v4-t4-hero__substats">
+      <div class="v4-t4-stat">
+        <span class="v4-t4-stat__k">실전 등급</span>
+        <span class="v4-t4-stat__v">${esc(OPEN_METRICS.realTier)}</span>
+      </div>
+      <div class="v4-t4-stat">
+        <span class="v4-t4-stat__k">이번 달 목표</span>
+        <span class="v4-t4-stat__v num">${OPEN_METRICS.monthDays} / ${OPEN_METRICS.monthGoal}일</span>
+      </div>
+      <a class="v4-t4-stat" href="#/records/trends" data-ripple>
+        <span class="v4-t4-stat__k">4주 힘듦 추이</span>
+        <span class="v4-t4-stat__v" style="color:var(--c-brand-ink)">4 → 3 ›</span>
       </a>
     </div>
-    ${heroStage({
-      type: 'brand',
-      illust: 'app-welcome',
-      kicker: '이번 주 연습 기록',
-      title: '소리 지도가 채워지고 있어요',
-      meta: `${USER.familiar}/20 익숙함`,
-      compact: true,
-    })}
-  </section>`;
-
-  const typeTiles = `<section class="dc3-t4-types" aria-label="네 유형 진척" data-stagger>
-    ${TYPE_PROGRESS.map((t) => `<a class="dc3-tprog" data-type="${t.key}" href="${t.href}" data-ripple>
-      <div class="dc3-tprog__top">
-        <span class="dc3-tprog__name">${icon(t.icon, { size: 'sm' })}<span>${esc(t.name)}</span></span>
-        <span class="dc3-tprog__val num">${t.done}/${t.total}${esc(t.unit)} ${icon('caret-right', { size: 'xs' })}</span>
-      </div>
-      ${progress({ value: t.done, max: t.total, size: 'thin', label: `${t.name} ${t.done}/${t.total}${t.unit}` })}
-    </a>`).join('')}
   </section>`;
 
   const mapModeBtns = ['listen', 'lips', 'speak'].map((k) => {
     const m = MAP_MODES[k];
-    const on = k === 'listen';
-    return `<button type="button" class="dc3-map-tab" data-map-mode="${k}" data-type="${k}" aria-pressed="${on}" data-ripple>
+    return `<button type="button" class="dc3-map-tab" data-map-mode="${k}" data-type="${k}" aria-pressed="${k === 'listen'}" data-ripple>
       ${icon(m.icon, { size: 'sm' })}<span>${esc(m.badge)}</span>
     </button>`;
   }).join('');
@@ -209,7 +198,7 @@ export function render(ctx) {
     meta: `<span class="num">${CAL_MONTH.practiced.size}일 연습</span>`,
     cls: 'dc3-cal-card',
     label: '월간 연습 달력',
-    body: `<div style="margin-top:8px">${progress({ value: CAL_MONTH.practiced.size, max: 15, size: 'thin', label: '이번 달 연습 현황' })}</div>${renderCalendar()}`,
+    body: `${progress({ value: CAL_MONTH.practiced.size, max: OPEN_METRICS.monthGoal, size: 'thin', label: '이번 달 목표' })}${renderCalendar()}`,
   });
 
   const pastCard = card({
@@ -224,19 +213,19 @@ export function render(ctx) {
           <span class="dc3-type-badge is-sm" data-type="${s.typeKey}">${esc(s.type)}</span>
           <span class="dc3-past-row__cnt num">${s.count}문항</span>
         </div>
-        <a class="btn btn-head-link" href="${s.href}"><span>${s.wrong > 0 ? '틀린 문항 다시' : '다시 풀기'}</span>${icon('caret-right', { size: 'xs' })}</a>
+        <a class="btn btn-head-link" href="${s.href}"><span>${s.wrong > 0 ? '틀린 문항' : '다시 풀기'}</span>${icon('caret-right', { size: 'xs' })}</a>
       </div>`).join('')}</div>`,
   });
 
   const tools = list([
     ...RECORD_TOOLS.map((t) => listRow({ title: t.title, icon: t.icon, value: t.value, href: t.to })),
     listRow({ title: '주간·전이 추이', icon: 'chart', value: '조건별·목소리', href: '#/records/trends' }),
+    listRow({ title: '내 정도 자세히 (정밀 체크·검사표)', icon: 'ear', value: '열기', href: '#/settings/profile' }),
   ], { label: '기록 도구' });
 
   return `<div class="page">
     ${appHeader({ title: '기록', settings: true })}
-    ${kpi}
-    ${typeTiles}
+    ${hero}
     <div class="dc3-t4">
       <div class="dc3-t4__main">
         <div data-stagger>${mapSection}</div>
@@ -248,7 +237,6 @@ export function render(ctx) {
         <div data-stagger>${tools}</div>
       </div>
     </div>
-    <p class="demo-note">시안 예시 값이에요. 연습 기록이 쌓이면 내 값으로 바뀌어요.</p>
   </div>`;
 }
 

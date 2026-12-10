@@ -73,9 +73,11 @@ function detail(p, mode = 'listen') {
       </div>
       ${doka({ pose: dokaPose, size: 64, label: '' })}
     </div>
-    ${rate}
-    ${pairs}
-    ${button({ label: goLabel, variant: 'primary', icon: goIcon, href: goHref, block: true })}`;
+    <div class="dc3-det__body">
+      ${rate}
+      ${pairs}
+      ${button({ label: goLabel, variant: 'primary', icon: goIcon, href: goHref, block: true })}
+    </div>`;
 }
 
 function renderJamoGrid(mode, sel) {
@@ -159,17 +161,18 @@ export function render(ctx) {
   return `<div class="page">
     ${appHeader({ title: '20자모 소리 지도', back: '#/records', settings: false })}
     <div class="dc3-r1">
-      <section class="card dc3-det vis-stacked" id="r1-det" aria-live="polite" data-stagger>${detail(p0, mode)}</section>
+      <div class="dc3-r1__right-col" data-stagger>
+        <section class="card dc3-det" id="r1-det" aria-live="polite">${detail(p0, mode)}</section>
+        <div class="dc3-r1__mx">${matrixCard}</div>
+      </div>
       <div class="dc3-r1__map" data-stagger>
         <section class="card" style="gap:16px" aria-label="20자모 상태 선택">
           <div class="dc3-map-tabs" role="group" aria-label="지도 유형 고르기">${modeBtns}</div>
           <div id="r1-legend">${mapLegend(mode)}</div>
           <div class="dc3-r1__bands" id="r1-bands">${renderJamoGrid(mode, sel)}</div>
         </section>
-        <div class="dc3-r1__mx">${matrixCard}</div>
       </div>
     </div>
-    <p class="demo-note">시안 예시 값이에요. 연습 기록이 쌓이면 내 값으로 바뀌어요.</p>
   </div>`;
 }
 

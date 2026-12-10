@@ -98,6 +98,34 @@ export const ROUTES = [
   // 예외 · 오류와 오프라인 (1)
   { id: 'E1', path: '/error', title: '연결 안내', group: '예외 · 오류와 오프라인', layout: 'full', back: '#/today',
     summary: '오프라인·불러오기 실패·없는 경로 안내와 복구', load: () => import('./screens/e1-error.js') },
+
+  // VIS4 · 장기 콘텐츠 둘러보기 · 스토리 모드 · 놀이 · 독화 랭킹전 (13)
+  { id: 'E2', path: '/explore', title: '콘텐츠 둘러보기', group: '장기 콘텐츠 · 둘러보기', layout: 'sub', tab: 'practice', back: '#/practice',
+    summary: '생활 영역별·이어지는 이야기 시리즈·이번 주 테마·실전 조합 둘러보기', load: () => import('./screens/explore.js') },
+  { id: 'ST1', path: '/story', title: '스토리 모드', group: '스토리 모드', layout: 'sub', tab: 'practice', back: '#/practice',
+    summary: '시즌 표지, 이어 보기, 다음 화 공개 예정', load: () => import('./screens/story-seasons.js') },
+  { id: 'ST2', path: '/story/intro', title: '화 시작 장면', group: '스토리 모드', layout: 'full', back: '#/story',
+    summary: '큰 2D 장면 그림과 등장인물', load: () => import('./screens/story-intro.js') },
+  { id: 'ST3', path: '/story/play', title: '이야기 진행', group: '스토리 모드', layout: 'focus', back: '#/story',
+    summary: '3D 얼굴·소리, 답 고르기와 되묻기 분기, 틀려도 다시 말해 줌', load: () => import('./screens/story-play.js') },
+  { id: 'ST4', path: '/story/done', title: '화 마침', group: '스토리 모드', layout: 'full', back: '#/story',
+    summary: '어려운 말 복습 자동 등록 및 다음 화 열기', load: () => import('./screens/story-done.js') },
+  { id: 'G0', path: '/play', title: '놀이', group: '놀이 · 즐길 콘텐츠', layout: 'sub', tab: 'practice', back: '#/practice',
+    summary: '대표 놀이 4종과 내 최고 기록', load: () => import('./screens/play-hub.js') },
+  { id: 'G1', path: '/play/quiz', title: '60초 입모양 퀴즈', group: '놀이 · 즐길 콘텐츠', layout: 'focus', back: '#/play',
+    summary: '3D 얼굴과 큰 보기 4개, 60초 고리, 콤보', load: () => import('./screens/play-quiz.js') },
+  { id: 'G2', path: '/play/ball', title: '목소리 공 띄우기', group: '놀이 · 즐길 콘텐츠', layout: 'focus', back: '#/play',
+    summary: '목소리 높낮이에 따라 공이 오르내리며 거리 기록', load: () => import('./screens/play-ball.js') },
+  { id: 'G3', path: '/play/cafe', title: '카페 알바', group: '놀이 · 즐길 콘텐츠', layout: 'focus', back: '#/play',
+    summary: '손님 말풍선, 소음 단계, 메뉴 고르기, 커지는 가게', load: () => import('./screens/play-cafe.js') },
+  { id: 'G4', path: '/play/doka', title: '도카 꾸미기', group: '놀이 · 즐길 콘텐츠', layout: 'sub', tab: 'practice', back: '#/play',
+    summary: '옷장과 받은 아이템으로 2D 도카 꾸미기', load: () => import('./screens/play-doka.js') },
+  { id: 'RK1', path: '/rank', title: '독화 랭킹전', group: '독화 랭킹전', layout: 'sub', tab: 'practice', back: '#/play',
+    summary: '이번 주 시즌, 내 리그 배지, 참여 켜기(선택)', load: () => import('./screens/rank-entry.js') },
+  { id: 'RK2', path: '/rank/play', title: '독화 랭킹전 경기', group: '독화 랭킹전', layout: 'focus', back: '#/rank',
+    summary: '소리 꺼짐 3D 얼굴 60초 공정 경기', load: () => import('./screens/rank-play.js') },
+  { id: 'RK3', path: '/rank/result', title: '독화 랭킹전 결과', group: '독화 랭킹전', layout: 'full', back: '#/rank',
+    summary: '내 점수와 최고 기록, 내 리그 위아래 몇 명과 승급 예상', load: () => import('./screens/rank-result.js') },
 ];
 
 export const ROUTE_MAP = new Map(ROUTES.map((r) => [r.path, r]));

@@ -53,6 +53,20 @@ const EXTRA_SCENES = [
     ],
     cards: ['주민등록등본 발급하러 왔어요.', '필요한 서류를 종이에 적어 주시겠어요?'],
   },
+  {
+    id: 'transit',
+    title: '교통·지하철',
+    icon: 'car',
+    illust: 'intro-hero',
+    span: '환승 · 안내 방송',
+    role: '역무원',
+    phrases: [
+      { part: '안내', text: '이 열차는 이호선 시청 방면 열차입니다.', key: '시청 방면' },
+      { part: '환승', text: '삼번 출구로 나가시면 버스 정류장이에요.', key: '삼번 출구' },
+      { part: '확인', text: '교통카드 한 번 더 찍어 주세요.', key: '교통카드' },
+    ],
+    cards: ['시청 가는 방향이 어느 쪽인가요?', '출구 번호를 손가락으로 알려 주실래요?'],
+  },
 ];
 
 const ALL_SCENES = [
@@ -76,15 +90,14 @@ function highlightPhrase(text, key) {
 }
 
 function renderPicker() {
-  const customTile = `
-    <a class="p6-place-tile is-custom" href="#/practice/my-situation" data-ripple>
-      <div class="p6-place-tile__art">
-        ${visIllust('intro-personal', { decorative: true })}
+  const customHero = `
+    <a class="v4-p6-hero" href="#/practice/my-situation" data-stagger data-ripple>
+      <div>
+        <span class="v4-kicker">내 상황 맞춤 대화 · 베타 무료</span>
+        <h2 class="v4-h1" style="margin-top:10px">겪을 상황을 적으면 대화를 바로 만들어요</h2>
+        <p class="v4-t1-hero__sub">치과 스케일링, 학부모 상담, 면접까지 미리 연습</p>
       </div>
-      <div class="p6-place-tile__foot">
-        <span class="p6-place-tile__name">${icon('chat', { size: 'sm' })}<span>내 상황 만들기</span></span>
-        ${icon('arrow-right', { size: 'sm' })}
-      </div>
+      <div class="v4-p6-hero__art">${visIllust('intro-personal', { decorative: true })}</div>
     </a>
   `;
 
@@ -100,7 +113,7 @@ function renderPicker() {
     </a>
   `).join('');
 
-  return `<div class="p6-picker-grid" data-stagger>${customTile}${placeTiles}</div>`;
+  return `${customHero}<div class="p6-picker-grid" data-stagger>${placeTiles}</div>`;
 }
 
 function renderDetail(scene) {
@@ -171,50 +184,11 @@ export function mount(root, ctx) {
     });
 
     root.querySelector('#btn-p6-start')?.addEventListener('click', () => {
-      haptic('select');
-      let capMode = getSavedCaption('initial');
-      let vol = 70;
-      const body = `
-        <div class="p6-preflight">
-          <div class="p6-preflight__item">
-            <span class="p2-cond-label">자막 단계</span>
-            ${segmented({ options: CAPTION_OPTS, value: capMode, label: '자막 단계 고르기', block: true, id: 'p6-pf-cap' })}
-          </div>
-          <div class="p6-preflight__item">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <span class="p2-cond-label">소리 크기</span>
-              <strong class="num" id="p6-pf-vol-val">${vol}%</strong>
-            </div>
-            <input type="range" id="p6-pf-vol" min="0" max="100" step="10" value="${vol}" aria-label="소리 크기 조절" style="width:100%;height:40px;accent-color:var(--c-brand)" />
-          </div>
-        </div>
-      `;
-      openSheet({
-        title: '대화 시작 전 확인',
-        body,
-        actions: [
-          { label: '취소', variant: 'secondary' },
-          {
-            label: '대화 시작',
-            variant: 'primary',
-            onClick() {
-              setSavedCaption(capMode);
-              loadPlaceDialogue(scene, capMode);
-              haptic('ok');
-              ctx.go('#/practice/my-situation/play');
-            },
-          },
-        ],
-      });
-      document.getElementById('p6-pf-cap')?.addEventListener('seg:change', (e) => {
-        capMode = e.detail.value || 'initial';
-        haptic('select');
-      });
-      document.getElementById('p6-pf-vol')?.addEventListener('input', (e) => {
-        vol = Number(e.target.value);
-        const out = document.getElementById('p6-pf-vol-val');
-        if (out) out.textContent = `${vol}%`;
-      });
+      const capMode = getSavedCaption('initial');
+      setSavedCaption(capMode);
+      loadPlaceDialogue(scene, capMode);
+      haptic('ok');
+      ctx.go(`#/practice/my-situation/play?from=p6&place=${encodeURIComponent(scene.id)}`);
     });
   }
 

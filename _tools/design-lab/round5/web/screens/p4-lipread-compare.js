@@ -70,7 +70,7 @@ function renderCompareView(pair, { speed, cam, fallback }) {
         </div>
       </div>
       ${facePlayerBar({ slowOn: speed === '0.75', zoomOn: cam === 'mouth', idPrefix: 'p4-fp' })}
-      <p class="t-body">${esc(shortNote(pair.note))}</p>
+      <p class="p4-note-pill">${esc(shortNote(pair.note))}</p>
     `;
 
   return `
