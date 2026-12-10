@@ -54,7 +54,31 @@ RE_FOREIGN = re.compile(r"[A-Za-z\u4e00-\u9fff\u3400-\u4dbf\u3040-\u30ff\u31f0-\
 RE_DIGITS = re.compile(r"[0-9]")
 RE_NORM = re.compile(r"[\s.,?!~·—'\"()/]")
 
-FORBIDDEN_TERMS = ["가족 목소리", "내 귀 노트", "수어", "불쌍", "정상 청력", "완치"]
+FORBIDDEN_TERMS = [
+    "가족 목소리", "내 귀 노트", "수어", "불쌍", "정상 청력", "완치",
+    "치료", "청력 개선", "심청", "심봉사", "삼룡이", "소경", "귀머거리",
+    "염상섭", "비밀의 화원", "하이디",
+]
+STORY_EXTRA_FORBIDDEN = ["벙어리"]
+RE_BLIND_STANDALONE = re.compile(r"(?<![가-힣])장님")
+
+ALLOWED_STORY_SOURCES = {
+    # 한국 고전 (작자 미상, 조선 시대, 저작권 만료)
+    "흥부전", "춘향전", "홍길동전", "토끼전", "별주부전", "토끼전(별주부전)",
+    "장화홍련전", "박씨전", "전우치전", "옹고집전",
+    # 한국 근대 단편 (1962년 이전 사망 작가만, 벙어리 삼룡이 제외)
+    "봄봄", "동백꽃", "운수 좋은 날", "메밀꽃 필 무렵", "치숙", "감자",
+    # 해외 고전 (1962년 이전 사망 작가만, 장애 치유 결말 작품 제외)
+    "셜록 홈즈 단편", "크리스마스 캐럴", "팔십 일간의 세계일주", "80일간의 세계일주",
+    "보물섬", "톰 소여의 모험", "오 헨리 단편", "빨간 머리 앤",
+    "걸리버 여행기", "돈키호테", "오만과 편견",
+    "이솝 우화", "그림 형제 동화", "안데르센 동화", "천일야화",
+}
+DISALLOWED_STORY_WORKS = {"심청전", "벙어리 삼룡이", "비밀의 화원", "하이디"}
+ALLOWED_MING_VOICES = {
+    "ming_f_adult", "ming_m_adult", "ming_f_young", "ming_m_young", "ming_f_senior", "ming_m_senior"
+}
+ALLOWED_INTERACTION_TYPES = {"branch", "lipread", "noise_listen", "shadow_speak"}
 
 # 끝이 없는 구조 — 실전 조건 조합 수 계산 (설계 문서 3.1절 기준)
 # 조용함: 1(환경) * 1(무소음) * 4(빠르기) * 3(화자 구성) = 12
@@ -86,7 +110,7 @@ def main():
     def add_v(category, item_id, msg):
         violations.append((category, item_id, msg))
 
-    def check_hangul(item_id, field, val, allow_digits=False, max_len=None):
+    def check_hangul(item_id, field, val, allow_digits=False, max_len=None, story_mode=False):
         if not isinstance(val, str) or not val.strip():
             add_v("스키마", item_id, f"{field} 비어 있음")
             return
@@ -97,6 +121,12 @@ def main():
         for term in FORBIDDEN_TERMS:
             if term in val:
                 add_v("금지표현", item_id, f"{field}에 금지어 '{term}' 포함: {val}")
+        if story_mode:
+            for term in STORY_EXTRA_FORBIDDEN:
+                if term in val:
+                    add_v("금지표현", item_id, f"{field}에 스토리 금지어 '{term}' 포함: {val}")
+            if RE_BLIND_STANDALONE.search(val):
+                add_v("금지표현", item_id, f"{field}에 금지어 '장님' 포함: {val}")
         if max_len is not None and len(val) > max_len:
             add_v("길이", item_id, f"{field} {max_len}자 초과({len(val)}자): {val}")
 
@@ -254,101 +284,195 @@ def main():
         if dlg_domains[dom] < 4:
             add_v("분포", "dialogues.json", f"영역 '{dom}' 대화 4개 미만: {dlg_domains[dom]}")
 
-    # 5. story.json (스토리 모드: 인물 5~8명, 2D 장면 목록, 시즌1 전 화 대본, 시즌2·3 줄거리)
-    chars = story.get("characters", [])
-    if not (5 <= len(chars) <= 8):
-        add_v("분량", "story.json", f"등장인물 수 위반(5~8명): {len(chars)}")
-    char_ids = set()
-    for ch in chars:
-        cid = ch.get("id", "<no-cid>")
-        char_ids.add(cid)
-        check_hangul(cid, "character.name", ch.get("name", ""))
-        check_hangul(cid, "character.role", ch.get("role", ""))
-        check_hangul(cid, "character.personality", ch.get("personality", ""))
-        check_hangul(cid, "character.speechHabit", ch.get("speechHabit", ""))
-        sp = ch.get("speaker") or {}
-        if not sp.get("voice") or not sp.get("speed"):
-            add_v("스키마", cid, "인물 화자(speaker) 지정 누락")
+    # 5. story.json (한국 고전 각색 스토리 모드: 6시즌, 시즌1~3 전체 대본 + 시즌4~6 줄거리, 원작 허용 목록 검사)
+    def check_story_source(item_id, src):
+        if not isinstance(src, dict):
+            add_v("원작허용", item_id, "source는 원작·저작권 만료 메타데이터 객체여야 함")
+            return
+        orig = src.get("originalTitle", "")
+        if orig in DISALLOWED_STORY_WORKS:
+            add_v("원작허용", item_id, f"금지 원작 사용 불가: {orig}")
+        elif orig not in ALLOWED_STORY_SOURCES:
+            add_v("원작허용", item_id, f"허용 목록 밖의 원작: {orig}")
+        if src.get("copyrightStatus") != "저작권 만료":
+            add_v("원작허용", item_id, f"copyrightStatus가 '저작권 만료'가 아님: {src.get('copyrightStatus')}")
+        if not src.get("isAdaptation") or "각색" not in str(src.get("adaptationNote", "")):
+            add_v("원작허용", item_id, "각색 표시(isAdaptation/adaptationNote) 누락")
+        death_y = src.get("authorDeathYear")
+        if death_y is not None:
+            if not isinstance(death_y, int) or death_y > 1962:
+                add_v("원작허용", item_id, f"1962년 이전 사망 기준 위반(authorDeathYear={death_y})")
+        check_hangul(item_id, "source.author", src.get("author", ""), story_mode=True)
+        check_hangul(item_id, "source.originalLanguage", src.get("originalLanguage", ""), story_mode=True)
+        check_hangul(item_id, "source.publicDomainSource", src.get("publicDomainSource", ""), story_mode=True)
+        check_hangul(item_id, "source.copyrightBasis", src.get("copyrightBasis", ""), story_mode=True)
+        check_hangul(item_id, "source.adaptationNote", src.get("adaptationNote", ""), story_mode=True)
+
+    voice_cast = story.get("voiceCast", [])
+    cast_voices = {vc.get("voice") for vc in voice_cast}
+    if cast_voices != ALLOWED_MING_VOICES:
+        add_v("스키마", "story.json", f"Ming 화자 6명 배정 불완전: {sorted(cast_voices)}")
 
     art_list = story.get("sceneArtList", [])
-    if len(art_list) < 10:
-        add_v("분량", "story.json", f"2D 장면 그림 목록 부족: {len(art_list)}")
     art_ids = set()
+    art_by_season = Counter()
     for art in art_list:
         aid = art.get("artId", "<no-aid>")
         art_ids.add(aid)
-        check_hangul(aid, "art.title", art.get("title", ""))
-        check_hangul(aid, "art.location", art.get("location", ""))
-        check_hangul(aid, "art.composition", art.get("composition", ""))
-        check_hangul(aid, "art.props", art.get("props", ""))
-        check_hangul(aid, "art.mood", art.get("mood", ""))
+        art_by_season[art.get("seasonNumber")] += 1
+        check_hangul(aid, "art.title", art.get("title", ""), story_mode=True)
+        check_hangul(aid, "art.location", art.get("location", ""), story_mode=True)
+        check_hangul(aid, "art.composition", art.get("composition", ""), story_mode=True)
+        check_hangul(aid, "art.props", art.get("props", ""), story_mode=True)
+        check_hangul(aid, "art.mood", art.get("mood", ""), story_mode=True)
 
     seasons = story.get("seasons", [])
-    if len(seasons) < 3:
-        add_v("분량", "story.json", f"시즌 3개 미만: {len(seasons)}")
+    if len(seasons) < 6:
+        add_v("분량", "story.json", f"시즌 6개 미만: {len(seasons)}")
 
     story_episodes_all = []
-    story_s1_lines = 0
-    story_s1_branches = 0
+    story_full_lines = 0
+    story_interactions_total = 0
+    story_interaction_dist = Counter()
     seen_story_lines = set()
+    all_story_chars = 0
     for sn in seasons:
         snum = sn.get("seasonNumber")
-        check_hangul(sn.get("seasonId", "<no-sn>"), "season.title", sn.get("title", ""))
-        check_hangul(sn.get("seasonId", "<no-sn>"), "season.summary", sn.get("summary", ""))
+        sn_id = sn.get("seasonId", f"story-s{snum}")
+        check_hangul(sn_id, "season.title", sn.get("title", ""), story_mode=True)
+        check_hangul(sn_id, "season.summary", sn.get("summary", ""), story_mode=True)
+        check_story_source(sn_id, sn.get("source"))
+
+        # 시즌별 2D 장면 그림 6~10장 검사
+        s_art_cnt = art_by_season[snum]
+        if not (6 <= s_art_cnt <= 10):
+            add_v("분량", sn_id, f"시즌{snum} 2D 장면 그림 수 위반(6~10장): {s_art_cnt}")
+
+        # 완주 보상 (배지 + 도카 아이템) 검사
+        rw = sn.get("rewards") or {}
+        bd = rw.get("badge") or {}
+        dk = rw.get("dokaItem") or {}
+        if not bd.get("badgeId") or not bd.get("name"):
+            add_v("스키마", sn_id, "완주 배지 누락")
+        else:
+            check_hangul(sn_id, "rewards.badge.name", bd.get("name", ""), story_mode=True)
+            check_hangul(sn_id, "rewards.badge.description", bd.get("description", ""), story_mode=True)
+        if not dk.get("itemId") or not dk.get("name"):
+            add_v("스키마", sn_id, "완주 도카 꾸미기 아이템 누락")
+        else:
+            check_hangul(sn_id, "rewards.dokaItem.name", dk.get("name", ""), story_mode=True)
+            check_hangul(sn_id, "rewards.dokaItem.description", dk.get("description", ""), story_mode=True)
+
+        # 시즌 등장인물 및 Ming 6화자 배정 검사
+        s_chars = sn.get("characters", [])
+        if len(s_chars) < 4:
+            add_v("분량", sn_id, f"시즌{snum} 등장인물 부족: {len(s_chars)}")
+        s_char_ids = set()
+        for ch in s_chars:
+            all_story_chars += 1
+            cid = ch.get("id", "<no-cid>")
+            s_char_ids.add(cid)
+            check_hangul(cid, "character.name", ch.get("name", ""), story_mode=True)
+            check_hangul(cid, "character.shortName", ch.get("shortName", ""), story_mode=True)
+            check_hangul(cid, "character.role", ch.get("role", ""), story_mode=True)
+            check_hangul(cid, "character.personality", ch.get("personality", ""), story_mode=True)
+            check_hangul(cid, "character.speechHabit", ch.get("speechHabit", ""), story_mode=True)
+            sp = ch.get("speaker") or {}
+            if sp.get("voice") not in ALLOWED_MING_VOICES or not sp.get("speed"):
+                add_v("스키마", cid, f"Ming 화자 6명 외 배정: {sp}")
+
         eps = sn.get("episodes", [])
-        if snum == 1 and not (10 <= len(eps) <= 12):
-            add_v("분량", "story.json", f"시즌1 화 수 위반(10~12화): {len(eps)}")
-        if snum in (2, 3) and len(eps) < 8:
-            add_v("분량", "story.json", f"시즌{snum} 화 수 부족: {len(eps)}")
+        if not (8 <= len(eps) <= 12):
+            add_v("분량", sn_id, f"시즌{snum} 화 수 위반(8~12화): {len(eps)}")
+
         for ep in eps:
             story_episodes_all.append(ep)
             eid = ep.get("id", "<no-eid>")
             reg_id(eid)
-            check_common(ep, ("title", "summary", "linkedItemIds", "condition"))
-            check_hangul(eid, "title", ep.get("title", ""))
-            check_hangul(eid, "summary", ep.get("summary", ""))
+            check_common(ep, ("title", "summary", "humorBeat", "cliffhanger", "linkedItemIds", "condition"))
+            check_story_source(eid, ep.get("source"))
+            check_hangul(eid, "title", ep.get("title", ""), story_mode=True)
+            check_hangul(eid, "summary", ep.get("summary", ""), story_mode=True)
+            check_hangul(eid, "humorBeat", ep.get("humorBeat", ""), story_mode=True)
+            check_hangul(eid, "cliffhanger", ep.get("cliffhanger", ""), story_mode=True)
+            if not ep.get("linkedItemIds"):
+                add_v("스키마", eid, "스토리 학습 연결 문항 ID 비어 있음")
             for ref in ep.get("linkedItemIds", []):
                 if ref not in all_ids:
                     add_v("참조", eid, f"스토리 학습 연결 문항 ID 누락: {ref}")
-            if snum == 1:
+
+            if snum in (1, 2, 3):
                 scenes = ep.get("scenes", [])
-                if len(scenes) < 2:
-                    add_v("스키마", eid, "시즌1 화에 장면 2개 미만")
+                if not (2 <= len(scenes) <= 4):
+                    add_v("스키마", eid, f"시즌{snum} 화 장면/참여 장치 수 위반(2~4개): {len(scenes)}")
+                ep_inter_cnt = 0
                 for sc in scenes:
                     if sc.get("artId") not in art_ids:
                         add_v("참조", eid, f"존재하지 않는 artId: {sc.get('artId')}")
-                    check_hangul(eid, "scene.place", sc.get("place", ""))
-                    check_hangul(eid, "scene.description", sc.get("description", ""))
+                    check_hangul(eid, "scene.place", sc.get("place", ""), story_mode=True)
+                    check_hangul(eid, "scene.description", sc.get("description", ""), story_mode=True)
                     for ln in sc.get("lines", []):
-                        story_s1_lines += 1
+                        story_full_lines += 1
                         sp_id = ln.get("speakerId")
-                        if sp_id != "protagonist" and sp_id not in char_ids:
+                        if sp_id != "protagonist" and sp_id not in s_char_ids:
                             add_v("참조", eid, f"알 수 없는 speakerId: {sp_id}")
+                        sp_obj = ln.get("speaker") or {}
+                        if sp_obj.get("voice") not in ALLOWED_MING_VOICES:
+                            add_v("스키마", eid, f"대사 Ming 화자 오류: {sp_obj}")
                         txt = ln.get("text", "")
-                        check_hangul(eid, f"{ln.get('lineId')}.text", txt, max_len=40)
+                        check_hangul(eid, f"{ln.get('lineId')}.text", txt, max_len=40, story_mode=True)
                         nt = norm_text(txt)
                         if nt in seen_story_lines:
                             add_v("중복", eid, f"스토리 대사 중복: {txt}")
                         seen_story_lines.add(nt)
-                    qz = sc.get("quiz") or {}
-                    check_hangul(eid, "quiz.prompt", qz.get("prompt", ""))
-                    check_hangul(eid, "quiz.wrongRetryLine", qz.get("wrongRetryLine", ""), max_len=40)
-                    for opt in qz.get("options", []):
-                        check_hangul(eid, "quiz.option", opt)
-                    br = sc.get("branch") or {}
-                    check_hangul(eid, "branch.prompt", br.get("prompt", ""))
-                    choices = br.get("choices", [])
-                    if len(choices) < 2:
-                        add_v("스키마", eid, "분기 선택지 2개 미만")
-                    for ch_opt in choices:
-                        story_s1_branches += 1
-                        check_hangul(eid, "branch.choice", ch_opt.get("text", ""), max_len=40)
-                        check_hangul(eid, "branch.reply", ch_opt.get("replyText", ""), max_len=40)
-                        check_hangul(eid, "branch.outcome", ch_opt.get("outcomeNote", ""))
+                    inter = sc.get("interaction") or {}
+                    itype = inter.get("type")
+                    if itype not in ALLOWED_INTERACTION_TYPES:
+                        add_v("스키마", eid, f"허용되지 않은 참여 장치 유형: {itype}")
+                        continue
+                    ep_inter_cnt += 1
+                    story_interactions_total += 1
+                    story_interaction_dist[itype] += 1
+                    check_hangul(eid, f"{itype}.prompt", inter.get("prompt", ""), story_mode=True)
+                    if itype == "branch":
+                        choices = inter.get("choices", [])
+                        if len(choices) < 2:
+                            add_v("스키마", eid, "갈림길 선택지 2개 미만")
+                        for c in choices:
+                            check_hangul(eid, "branch.choice", c.get("text", ""), max_len=40, story_mode=True)
+                            check_hangul(eid, "branch.line", (c.get("branchLine") or {}).get("text", ""), max_len=40, story_mode=True)
+                            check_hangul(eid, "branch.reply", (c.get("replyLine") or {}).get("text", ""), max_len=40, story_mode=True)
+                            check_hangul(eid, "branch.merge", c.get("mergeNote", ""), story_mode=True)
+                    elif itype == "lipread":
+                        if not inter.get("soundOff"):
+                            add_v("스키마", eid, "입모양으로 맞히기는 soundOff=True여야 함")
+                        check_hangul(eid, "lipread.silentLine", inter.get("silentLine", ""), max_len=40, story_mode=True)
+                        check_hangul(eid, "lipread.wrongRetryLine", inter.get("wrongRetryLine", ""), max_len=40, story_mode=True)
+                        for opt in inter.get("options", []):
+                            check_hangul(eid, "lipread.option", opt, max_len=40, story_mode=True)
+                    elif itype == "noise_listen":
+                        check_hangul(eid, "noise_listen.targetLine", inter.get("targetLine", ""), max_len=40, story_mode=True)
+                        check_hangul(eid, "noise_listen.wrongRetryLine", inter.get("wrongRetryLine", ""), max_len=40, story_mode=True)
+                        for opt in inter.get("options", []):
+                            check_hangul(eid, "noise_listen.option", opt, max_len=40, story_mode=True)
+                    elif itype == "shadow_speak":
+                        if not inter.get("noScore") or inter.get("scoring") != "reference_only":
+                            add_v("스키마", eid, "따라 말하기는 점수 없는 참고(reference_only)여야 함")
+                        check_hangul(eid, "shadow_speak.targetLine", inter.get("targetLine", ""), max_len=40, story_mode=True)
+                        check_hangul(eid, "shadow_speak.referenceNote", inter.get("referenceNote", ""), story_mode=True)
+                if not (2 <= ep_inter_cnt <= 4):
+                    add_v("분량", eid, f"참여 장치 개수 위반(2~4개): {ep_inter_cnt}")
             else:
                 if ep.get("artId") not in art_ids:
                     add_v("참조", eid, f"시즌{snum} 존재하지 않는 artId: {ep.get('artId')}")
-                check_hangul(eid, "learningFocus", ep.get("learningFocus", ""))
+                check_hangul(eid, "learningFocus", ep.get("learningFocus", ""), story_mode=True)
+                planned = ep.get("plannedInteractions", [])
+                if not (2 <= len(planned) <= 4):
+                    add_v("분량", eid, f"시즌{snum} 계획 참여 장치 개수 위반(2~4개): {len(planned)}")
+                for pl in planned:
+                    check_hangul(eid, "plannedInteraction", pl, story_mode=True)
+                if ep.get("isChallengeEpisode"):
+                    check_hangul(eid, "dialectNote", ep.get("dialectNote", ""), story_mode=True)
 
     # 6. announcements.json
     if len(announcements) != 60:
@@ -625,7 +749,7 @@ def main():
     lines.append(f"| `words.json` | 낱말 (1~3음절) | 1,000개+ | **{len(words)}개** | {'통과' if len(words) >= 1000 else '미달'} |")
     lines.append(f"| `sentences.json` | 생활 문장 (숫자·시간·가격 포함) | 600개+ (숫자 100+) | **{len(sentences)}개** (숫자 {num_sent_count}개) | {'통과' if len(sentences) >= 600 and num_sent_count >= 100 else '미달'} |")
     lines.append(f"| `dialogues.json` | 상황 대화 (영역당 4개+) | 80개+ | **{len(dialogues)}개** ({total_dlg_turns}턴) | {'통과' if len(dialogues) >= 80 else '미달'} |")
-    lines.append(f"| `story.json` | 스토리 모드 (시즌1 전 화 대본 + 시즌2·3 줄거리) | 시즌1 10~12화 + 시즌2·3 | **3시즌 {len(story_episodes_all)}화** (시즌1 대사 {story_s1_lines}줄·분기 {story_s1_branches}개·인물 {len(chars)}명·그림 {len(art_list)}종) | {'통과' if len(seasons) >= 3 and len(chars) >= 5 else '미달'} |")
+    lines.append(f"| `story.json` | 한국·해외 고전 각색 스토리 모드 (시즌1~3 전체 대본 + 시즌4~6 줄거리) | 6시즌(각 8~12화) · 한국·해외 원작 허용 목록 | **{len(seasons)}시즌 {len(story_episodes_all)}화** (시즌1~3 대사 {story_full_lines}줄 · 참여 장치 {story_interactions_total}개 · 2D 그림 {len(art_list)}종) | {'통과' if len(seasons) >= 6 else '미달'} |")
     lines.append(f"| `announcements.json` | 안내 방송 | 60개 | **{len(announcements)}개** | {'통과' if len(announcements) == 60 else '미달'} |")
     lines.append(f"| `weekly-themes.json` | 주간 테마 | 52주 | **{len(themes)}주** | {'통과' if len(themes) == 52 else '미달'} |")
     lines.append(f"| `games.json` — 스피드 퀴즈 | 60초 입모양 스피드 퀴즈 | 낱말 300 | **{len(sq_items)}개** | {'통과' if len(sq_items) >= 300 else '미달'} |")
@@ -687,7 +811,7 @@ def main():
 
     lines.append("## 7. 자동 검사 결과\n")
     if not violations:
-        lines.append("- **위반 0건** — 기존 6종 + `story.json` + `games.json`(놀이 9종·독화 랭킹전 12주) 전체에 대해 스키마, 순한글, 40자 길이 제한, 정규화 중복, 영역·난이도·대조 분포, 참조 무결성, 금지 표현 검사를 모두 통과했습니다.\n")
+        lines.append("- **위반 0건** — 기존 6종 + 한국 고전 각색 `story.json`(6시즌 62화 · 원작 허용 목록 · 저작권 만료 근거 · 금지어 · 40자 길이 · Ming 6화자 · 참여 장치 규칙) + `games.json`(놀이 9종·독화 랭킹전 12주) 전체 자동 검사를 통과했습니다.\n")
     else:
         lines.append(f"- 위반 **{len(violations)}건** 발견:\n")
         for cat, iid, msg in violations[:100]:
