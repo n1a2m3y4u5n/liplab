@@ -2,6 +2,7 @@
 import { appHeader, button, toggleRow, listRow, icon, openModal, toast, esc } from '../components.js';
 import { haptic, staggerIn } from '../motion.js';
 import { useCss, get, set } from './dc1-extra.js';
+import { isExhibit } from '../exhibit.js';
 import authClient from '../auth-client.js';
 
 const PROVIDERS = [
@@ -247,6 +248,11 @@ export function mount(root, ctx) {
 
   function paint() {
     if (!alive) return;
+    if (isExhibit()) {
+      // 전시 모드: 체험 계정 한 줄만. 로그아웃·삭제·연결 단추는 보이지 않는다.
+      left.innerHTML = `<section class="dc1-panel" aria-label="체험 계정"><h2>체험 계정으로 둘러보는 중</h2></section>`;
+      return;
+    }
     if (currentSnap.authenticated && currentSnap.user) {
       left.innerHTML = renderLoggedIn({
         user: currentSnap.user,

@@ -9,6 +9,7 @@ import { illust } from './dc2-illust.js';
 import { ensurePracticeCSS, REVIEW_ITEMS } from './practice-extra.js';
 import { prefs } from './dc1-extra.js';
 import { say, stop as stopTts, preload } from '../tts-play.js';
+import { beginSession, logAttempt } from '../learn-store.js';
 
 function renderEmptyReview() {
   return `
@@ -72,6 +73,7 @@ export function render(ctx) {
   ensurePracticeCSS();
   const isEmpty = ctx.query.get('empty') === '1';
   const first = REVIEW_ITEMS[0];
+  beginSession('review');
   const p = prefs();
   preload(REVIEW_ITEMS.flatMap((x) => [x.answer, ...(x.pair || [])]));
   const silentBanner = !isEmpty && p.silent
@@ -208,6 +210,7 @@ export function mount(root, ctx) {
       selected = tile.dataset.opt;
       judged = true;
       const ok = selected === item.answer;
+      logAttempt({ kind: 'review', item: item.answer, chosen: selected, ok, options: item.options });
       tiles.forEach((t) => {
         t.disabled = true;
         t.classList.remove('is-selected');

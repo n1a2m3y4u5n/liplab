@@ -16,6 +16,7 @@ import {
   ensureP9CSS, p9State, getActiveTurns, toInitialHint, toggleHardWord,
 } from './p9-data.js';
 import { say, stop as stopTts, preload, getKnownDuration, syncSpeed } from '../tts-play.js';
+import { beginSession, logAttempt } from '../learn-store.js';
 
 function renderHardWordCaption(text, hardWords = []) {
   if (!hardWords.length) return esc(text);
@@ -245,6 +246,7 @@ export function render(ctx) {
 
 export function mount(root, ctx) {
   const turns = getActiveTurns();
+  beginSession('talk');
   preload(turns.map((t) => t.text));
   const fromSrc = ctx?.query?.get('from');
   const fromPlace = ctx?.query?.get('place');
@@ -465,6 +467,7 @@ export function mount(root, ctx) {
         selectedOpt = Number(btn.dataset.qopt);
         judged = true;
         const ok = selectedOpt === turn.quiz.best;
+        logAttempt({ kind: 'talk', item: String(turn.text || '').slice(0, 40), ok });
         haptic(ok ? 'ok' : 'select');
         rerender();
         const picked = root.querySelector(`[data-qopt="${selectedOpt}"]`);

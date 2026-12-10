@@ -3239,6 +3239,133 @@
     "title": "SignupIn",
     "type": "object"
    },
+   "SituationIn": {
+    "additionalProperties": false,
+    "properties": {
+     "difficulty": {
+      "default": "auto",
+      "enum": [
+       "auto",
+       "easy",
+       "normal",
+       "hard"
+      ],
+      "title": "Difficulty",
+      "type": "string"
+     },
+     "hearing_level": {
+      "anyOf": [
+       {
+        "enum": [
+         "mild",
+         "moderate",
+         "severe",
+         "profound",
+         "unknown"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hearing Level"
+     },
+     "my_role": {
+      "anyOf": [
+       {
+        "maxLength": 30,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "My Role"
+     },
+     "other_role": {
+      "anyOf": [
+       {
+        "maxLength": 30,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Other Role"
+     },
+     "situation": {
+      "maxLength": 200,
+      "minLength": 2,
+      "title": "Situation",
+      "type": "string"
+     },
+     "turns": {
+      "default": 6,
+      "maximum": 12.0,
+      "minimum": 2.0,
+      "title": "Turns",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "situation"
+    ],
+    "title": "SituationIn",
+    "type": "object"
+   },
+   "SituationOut": {
+    "properties": {
+     "cached": {
+      "default": false,
+      "title": "Cached",
+      "type": "boolean"
+     },
+     "fallback": {
+      "default": false,
+      "title": "Fallback",
+      "type": "boolean"
+     },
+     "model": {
+      "title": "Model",
+      "type": "string"
+     },
+     "my_role": {
+      "title": "My Role",
+      "type": "string"
+     },
+     "other_role": {
+      "title": "Other Role",
+      "type": "string"
+     },
+     "place": {
+      "title": "Place",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "turns": {
+      "items": {
+       "$ref": "#/components/schemas/TurnOut"
+      },
+      "title": "Turns",
+      "type": "array"
+     }
+    },
+    "required": [
+     "title",
+     "place",
+     "my_role",
+     "other_role",
+     "turns",
+     "model"
+    ],
+    "title": "SituationOut",
+    "type": "object"
+   },
    "SkuOut": {
     "additionalProperties": false,
     "properties": {
@@ -4216,6 +4343,46 @@
     "title": "TrialOut",
     "type": "object"
    },
+   "TurnOut": {
+    "properties": {
+     "hardWords": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Hardwords",
+      "type": "array"
+     },
+     "hint": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hint"
+     },
+     "speaker": {
+      "enum": [
+       "other",
+       "me"
+      ],
+      "title": "Speaker",
+      "type": "string"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "speaker",
+     "text"
+    ],
+    "title": "TurnOut",
+    "type": "object"
+   },
    "UserOut": {
     "additionalProperties": false,
     "properties": {
@@ -4681,6 +4848,28 @@
  },
  "openapi": "3.1.0",
  "paths": {
+  "/api/v1/auth/demo": {
+   "post": {
+    "operationId": "auth_demo",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AuthOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Auth Demo",
+    "tags": [
+     "auth",
+     "auth"
+    ]
+   }
+  },
   "/api/v1/auth/identities": {
    "get": {
     "operationId": "auth_identities",
@@ -5429,6 +5618,48 @@
     "summary": "Content Get Pack",
     "tags": [
      "content"
+    ]
+   }
+  },
+  "/api/v1/gen/situation": {
+   "post": {
+    "description": "내 상황 글로 생활 대화 대본을 만든다. 로그인 필수. 새로 만들 때만 분당 3·하루 30회로 센다(캐시는 공짜).",
+    "operationId": "gen_situation",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SituationIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SituationOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Gen Situation",
+    "tags": [
+     "gen"
     ]
    }
   },

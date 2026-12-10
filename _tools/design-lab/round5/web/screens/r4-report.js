@@ -3,6 +3,7 @@ import { appHeader, banner, button, notice, toggleRow, openSheet, icon, toast, e
 import { USER, PHONEMES, NOTICE } from '../data.js';
 import { staggerIn, haptic } from '../motion.js';
 import { TOP_CONFUSED } from './dc3-extra.js';
+import { applyLearning } from '../learn-store.js';
 
 function sheet(o) {
   const practicing = PHONEMES.filter((p) => p.state === 'practicing').map((p) => p.label).join(' ');
@@ -37,6 +38,7 @@ function sheet(o) {
 }
 
 export function render() {
+  applyLearning();
   return `<div class="page">
     ${appHeader({ title: '병원에 보여 줄 보고서', back: '#/records', settings: false })}
     <div class="dc3-r4">

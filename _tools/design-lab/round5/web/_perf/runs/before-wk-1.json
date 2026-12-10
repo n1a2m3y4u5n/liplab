@@ -1,0 +1,55 @@
+{
+ "results": [
+  {
+   "label": "cold",
+   "browser": "webkit",
+   "vp": "820x1180",
+   "cpu": 1,
+   "query": "mode=speak",
+   "readyMs": 2964,
+   "n": 467,
+   "fpsAvg": 47.1,
+   "fps1pct": 2.4,
+   "long": [],
+   "longMax": 0,
+   "bytes": 14316994,
+   "glb": [
+    "mh_outfit_web.glb:1.3MB",
+    "mh_head_lite.glb:2.0MB",
+    "mh_outfit_hq.glb:3.4MB",
+    "mh_head_hq.glb:5.2MB"
+   ],
+   "heap": null,
+   "gpu": "Apple GPU",
+   "states": [
+    "ready"
+   ]
+  },
+  {
+   "label": "warm",
+   "browser": "webkit",
+   "vp": "820x1180",
+   "cpu": 1,
+   "query": "mode=speak",
+   "readyMs": 2907,
+   "n": 480,
+   "fpsAvg": 48.5,
+   "fps1pct": 2.5,
+   "long": [],
+   "longMax": 0,
+   "bytes": 14316994,
+   "glb": [
+    "mh_head_lite.glb:2.0MB",
+    "mh_outfit_web.glb:1.3MB",
+    "mh_outfit_hq.glb:3.4MB",
+    "mh_head_hq.glb:5.2MB"
+   ],
+   "heap": null,
+   "gpu": "Apple GPU",
+   "states": [
+    "ready"
+   ]
+  }
+ ],
+ "errs": []
+}

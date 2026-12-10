@@ -4,12 +4,15 @@ import {
   optionGrid, getSavedSpeed, setSavedSpeed, getAutoplayEnabled,
   viewSettingsButton, openViewSettings, banner, button, icon, enhance, esc, jamoHtml,
 } from '../components.js';
-import { LISTEN_ITEMS } from '../data.js';
+import { LISTEN_ITEMS as BASE_ITEMS } from '../data.js';
 import { bubbles, waterWave, haptic, shake, staggerIn } from '../motion.js';
 import { prefs } from './dc1-extra.js';
 import { say, stop as stopTts, preload } from '../tts-play.js';
+import { beginSession, logAttempt } from '../learn-store.js';
 
 const TOTAL = 12;
+// 시안 데이터는 5문제라 12문제 한 판으로 이어 붙이고, 번호는 1부터 매긴다(처음 온 사람이 4/12로 시작하지 않게).
+const LISTEN_ITEMS = Array.from({ length: TOTAL }, (_, i) => ({ ...BASE_ITEMS[i % BASE_ITEMS.length], n: i + 1 }));
 
 function renderQuestion(item, selected) {
   return `
@@ -68,6 +71,7 @@ export function render() {
 }
 
 export function mount(root, ctx) {
+  beginSession('listen');
   const p = prefs();
   preload(LISTEN_ITEMS.map((x) => x.answer));
   let idx = 0;
@@ -174,6 +178,7 @@ export function mount(root, ctx) {
       selected = tile.dataset.opt;
       judged = true;
       const ok = selected === item.answer;
+      logAttempt({ kind: 'listen', item: item.answer, chosen: selected, ok, options: item.options });
       tiles.forEach((t) => {
         t.disabled = true;
         t.classList.remove('is-selected');

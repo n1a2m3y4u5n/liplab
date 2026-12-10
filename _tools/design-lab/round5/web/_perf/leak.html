@@ -1,0 +1,21 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>perf leak</title>
+<style>#box{position:relative;width:600px;height:450px}canvas{width:100%;height:100%;display:block}</style></head><body><div id="box"></div>
+<script type="module">
+// 화면을 20번 들어갔다 나오는 상황: 매번 새 canvas에 mountHead3D → ready → dispose → canvas 제거. 준비 시간과 JS 힙을 잰다.
+const m = await import('../screens/practice-3d.js');
+const rows = [];
+const gc = async () => { if (window.gc) { window.gc(); await new Promise((r) => setTimeout(r, 100)); window.gc(); } };
+for (let i = 0; i < +(new URLSearchParams(location.search).get('n') || 20); i++) {
+  const box = document.getElementById('box'); const c = document.createElement('canvas'); box.appendChild(c);
+  const t0 = performance.now();
+  const ctl = m.mountHead3D(c, { text: '우유', camera: 'front', onState() {} });
+  await ctl.readyPromise;
+  const ready = Math.round(performance.now() - t0);
+  await new Promise((r) => setTimeout(r, 400));
+  ctl.dispose(); c.remove();
+  await new Promise((r) => setTimeout(r, 200));
+  await gc();
+  rows.push({ i: i + 1, ready, heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e5) / 10 : null });
+}
+window.__leak = rows;
+</script></body></html>

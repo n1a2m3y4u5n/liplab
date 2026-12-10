@@ -10,4 +10,5 @@ argon2-cffi>=23.1
 cryptography>=43
 fsrs>=6.0         # py-fsrs review scheduler (pure Python)
 httpx>=0.27
+anthropic>=0.125,<1   # 대화 생성(modules/gen). 1.x는 httpx2를 끌고 와 Starlette TestClient가 깨진다
 pytest>=8

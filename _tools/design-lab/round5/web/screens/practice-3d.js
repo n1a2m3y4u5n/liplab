@@ -20,17 +20,81 @@ function getOutfitOverride() {
   }
 }
 
-function isDesktopHQ() {
+// ── 기기 품질 단계 ──────────────────────────────────────────────
+// high = PC(지금 그대로: 경량판으로 먼저 띄우고 뒤에서 고화질로 교체), mid = 태블릿(아이패드 기준),
+// low = 휴대폰·약한 기기. 주소 ?q=high|mid|low 로 강제 지정(시험·전시 운영용).
+// cap = 픽셀 비율 상한, budget = 캔버스 한 장의 최대 픽셀 수(칸 크기 × 비율²이 넘으면 비율을 줄인다), upgrade = 고화질판 교체 여부.
+const TIERS = {
+  high: { cap: 2, budget: 4500000, upgrade: true },
+  mid: { cap: 1.75, budget: 2300000, upgrade: false },
+  low: { cap: 2, budget: 1200000, upgrade: false },
+};
+// 실행 중 자동 낮춤 사다리(한 칸씩): 픽셀 비율 상한 · 픽셀 예산 배율 · 더 가벼운 GLB 사용 여부
+const LADDER = [
+  { cap: 2, budgetK: 1, light: false },
+  { cap: 1.75, budgetK: 0.8, light: false },
+  { cap: 1.5, budgetK: 0.6, light: true },
+  { cap: 1.25, budgetK: 0.45, light: true },
+  { cap: 1, budgetK: 0.3, light: true },
+];
+
+function readQualityOverride() {
   try {
-    const ua = navigator.userAgent || '';
-    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua)
-      || (window.matchMedia?.('(pointer: coarse)')?.matches && Math.min(window.innerWidth, window.innerHeight) < 768);
-    const cores = navigator.hardwareConcurrency || 4;
-    return !isMobile && cores >= 4;
+    const qs = new URLSearchParams(location.search);
+    const hashQ = new URLSearchParams((location.hash.split('?')[1]) || '');
+    const v = String(qs.get('q') || hashQ.get('q') || '').toLowerCase();
+    return TIERS[v] ? v : null;
   } catch {
-    return false;
+    return null;
   }
 }
+
+function detectDeviceKind() {
+  try {
+    const ua = navigator.userAgent || '';
+    const touch = (navigator.maxTouchPoints || 0) > 1;
+    // 아이패드(iPadOS 13+)는 UA가 Macintosh라서 터치 점 수로 가린다
+    if (/iPad|Tablet/i.test(ua) || (/Macintosh/i.test(ua) && touch)) return 'tablet';
+    if (/Android/i.test(ua) && !/Mobile/i.test(ua)) return 'tablet';
+    if (/iPhone|iPod|Android|Mobile/i.test(ua)) return 'phone';
+    const coarse = window.matchMedia?.('(pointer: coarse)')?.matches;
+    const minSide = Math.min(window.innerWidth, window.innerHeight);
+    if (coarse && minSide < 600) return 'phone';
+    if (coarse && minSide < 1100) return 'tablet';
+    return (navigator.hardwareConcurrency || 4) >= 4 ? 'desktop' : 'phone';
+  } catch {
+    return 'phone';
+  }
+}
+
+let tierName = null;
+export function getQualityTier() {
+  if (tierName) return tierName;
+  const forced = readQualityOverride();
+  if (forced) tierName = forced;
+  else {
+    const k = detectDeviceKind();
+    tierName = k === 'desktop' ? 'high' : k === 'tablet' ? 'mid' : 'low';
+  }
+  return tierName;
+}
+
+/** 단계 설정. 코어가 8개 이상인 태블릿(M1 아이패드 에어·프로 등)은 한가할 때 고화질판으로 올린다(실기기 확인 필요). */
+export function getTierConfig() {
+  const key = getQualityTier();
+  const t = { ...TIERS[key], key };
+  if (key === 'mid' && !readQualityOverride() && (navigator.hardwareConcurrency || 4) >= 8) {
+    t.upgrade = true;
+    t.idleUpgrade = true;
+  }
+  return t;
+}
+
+function isDesktopHQ() {
+  return getTierConfig().upgrade;
+}
+
+const yieldToMain = () => new Promise((r) => setTimeout(r, 0));
 
 function pickInitialOutfitUrl() {
   return getOutfitOverride() || OUTFIT_MOBILE_URL;
@@ -352,7 +416,7 @@ function fetchGlbCached(url, { priority = 'high' } = {}) {
 
       const magic = buf.byteLength >= 4 ? new DataView(buf).getUint32(0, true) : 0;
       if (magic !== 0x46546c67) return { ok: false, reason: 'missing' };
-      return { ok: true, buf };
+      return { ok: true, buf, url };
     } catch {
       glbCacheMap.delete(url);
       return { ok: false, reason: 'offline' };
@@ -469,11 +533,75 @@ function loadThreeModules() {
       import('./lib/three/GLTFLoader.js'),
       import('./lib/three/RoomEnvironment.js'),
       import('./lib/three/meshopt_decoder.module.js'),
-    ]).then(([THREE, { GLTFLoader }, { RoomEnvironment }, { MeshoptDecoder }]) => ({
-      THREE, GLTFLoader, RoomEnvironment, MeshoptDecoder,
+      import('./lib/three/SkeletonUtils.js'),
+    ]).then(([THREE, { GLTFLoader }, { RoomEnvironment }, { MeshoptDecoder }, SkeletonUtils]) => ({
+      THREE, GLTFLoader, RoomEnvironment, MeshoptDecoder, SkeletonUtils,
     }));
   }
   return threeModPromise;
+}
+
+/**
+ * 한가할 때 미리 받아 두기(탭 첫 화면 → 연습·독화 화면 들어가기 전). three 모듈 + 이 기기에 맞는 GLB만 받고, 그리지는 않는다.
+ * 저전력(데이터 절약·2G)에서는 하지 않는다.
+ */
+export function prefetch3D() {
+  try {
+    if (!canFetchDevModel() || !hasWebGL()) return;
+    const conn = navigator.connection;
+    if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) return;
+    loadThreeModules();
+    loadHeadBuffer({ hq: false });
+    loadOutfitBuffer({ hq: false });
+    if (isDesktopHQ()) {
+      loadHeadBuffer({ hq: true });
+      loadOutfitBuffer({ hq: true });
+    }
+  } catch { /* 미리 받기는 실패해도 괜찮다 */ }
+}
+
+// 파싱한 GLB(지오메트리·재질·텍스처)를 주소별로 한 번만 만들어 두고, 화면마다 복제본만 쓴다.
+// → 화면을 다시 들어와도 파싱·텍스처 디코딩을 다시 하지 않고, 메모리는 주소 개수(최대 4개)로 고정된다.
+const tplCache = new Map(); // url -> { url, refs, root, promise }
+let sharedGltfLoader = null;
+
+function acquireTemplate(res, kind, mods) {
+  let e = tplCache.get(res.url);
+  if (!e) {
+    e = { url: res.url, refs: 0, root: null, promise: null };
+    const entry = e;
+    e.promise = (async () => {
+      const { THREE, GLTFLoader, MeshoptDecoder } = mods;
+      if (!sharedGltfLoader) sharedGltfLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+      const g = await sharedGltfLoader.parseAsync(res.buf.slice(0), '');
+      if (kind === 'outfit') tuneOutfitMaterials(g.scene, THREE);
+      entry.root = g.scene;
+      return entry;
+    })();
+    e.promise.catch(() => { if (tplCache.get(res.url) === entry) tplCache.delete(res.url); });
+    tplCache.set(res.url, e);
+  }
+  e.refs += 1; // 파싱이 끝나기 전에 올려 두어야 동시에 들어온 화면이 같은 것을 쓴다
+  return e.promise.then(() => e, (err) => { e.refs = Math.max(0, e.refs - 1); throw err; });
+}
+
+function freeGpuOf(root) {
+  root?.traverse?.((o) => {
+    if (!o.isMesh) return;
+    o.geometry?.dispose?.();
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    mats.forEach((m) => {
+      if (!m) return;
+      for (const v of Object.values(m)) if (v && typeof v.dispose === 'function') v.dispose();
+      m.dispose?.();
+    });
+  });
+}
+
+function releaseTemplate(e, { freeGpu = false } = {}) {
+  if (!e) return;
+  e.refs = Math.max(0, e.refs - 1);
+  if (freeGpu && e.refs === 0 && e.root) freeGpuOf(e.root);
 }
 
 /** 앱 디자인 토큰 색을 읽어 부드러운 스튜디오 그라데이션 배경 텍스처를 만든다 */
@@ -721,6 +849,30 @@ export function mountHead3D(canvas, {
   let playT = track.stillT;
   let lastNow = 0;
 
+  // 품질 단계: 기기 판별 + 실행 중 자동 낮춤(?q= 로 강제하면 고정)
+  const tierKey = getQualityTier();
+  const tier = getTierConfig();
+  const qualityForced = !!readQualityOverride();
+  let ladderStep = 0;
+  let inView = true;
+  let io = null;
+  let lockedLight = false; // 더 가벼운 GLB로 내려간 뒤에는 고화질 교체를 하지 않는다
+  let mods = null;
+  const tpls = { head: null, outfit: null };
+  const t0m = performance.now();
+  const mk = (n) => { stats.marks[n] = Math.round(performance.now() - t0m); };
+  const stats = { marks: {}, tier: tierKey, step: 0, dpr: 0, w: 0, h: 0, renders: 0, head: '', forced: qualityForced };
+  if (typeof window !== 'undefined') window.__ll3d = stats;
+  // 자동 낮춤 측정 창: 얼굴이 뜨고(고화질 교체가 있으면 끝난 뒤) 2.5초 동안 rAF 간격으로 fps를 본다
+  const WIN_MS = 2500;
+  const MIN_FPS = 45;
+  const MAX_DROPS = 3;
+  let adaptArmed = false;
+  let adaptSettled = false; // 측정이 끝났는지(첫 판정 완료)
+  let winStart = 0;
+  let winFrames = 0;
+  let drops = 0;
+
   // 자연스러운 생동감 상태 (3~6초 무작위 깜빡임 · 미세 시선 · 호흡/고개 미세 흔들림)
   const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   let idleTime = 0;
@@ -769,10 +921,11 @@ export function mountHead3D(canvas, {
   const renderOnce = () => {
     if (!loaded || disposed || !renderer || !scene || !cam) return;
     renderer.render(scene, cam);
+    stats.renders += 1;
   };
 
   const startLoop = () => {
-    if (disposed || raf || reduceMotion) return;
+    if (disposed || raf || reduceMotion || document.hidden || !inView) return;
     lastNow = 0;
     raf = requestAnimationFrame(loop);
   };
@@ -781,13 +934,30 @@ export function mountHead3D(canvas, {
 
   const loop = (now) => {
     if (disposed) { raf = 0; return; }
-    if (document.hidden || canvas.offsetParent === null) {
+    // 탭이 숨겨졌거나 화면 밖이면 루프를 완전히 멈춘다(다시 보이면 visibility/IntersectionObserver가 깨운다)
+    if (document.hidden || !inView) {
+      raf = 0;
       lastNow = 0;
-      raf = requestAnimationFrame(loop);
+      winStart = 0;
       return;
     }
-    // 쉴 때는 30fps로 절전 렌더해 모바일 GPU 부담을 줄이고, 말할 때는 60fps 전속 유지
-    if (!playing && now - lastRenderNow < 33) {
+    // 자동 낮춤: rAF 호출 간격으로 fps 추정
+    if (adaptArmed) {
+      if (!winStart) { winStart = now; winFrames = 0; }
+      else {
+        winFrames += 1;
+        const el = now - winStart;
+        if (el >= WIN_MS) {
+          const fps = (winFrames * 1000) / el;
+          winStart = 0;
+          if (fps >= MIN_FPS) { adaptArmed = false; adaptSettled = true; } // 충분히 부드러우면 측정을 끝낸다
+          else if (drops < MAX_DROPS && ladderStep < LADDER.length - 1) { drops += 1; degrade(); }
+          else { adaptArmed = false; adaptSettled = true; }
+        }
+      }
+    }
+    // 쉴 때는 30fps, 말할 때는 최대 60fps(120Hz 화면에서도 60으로 묶어 아이패드 프로 발열을 줄인다)
+    if (now - lastRenderNow < (playing ? 15 : 33)) {
       raf = requestAnimationFrame(loop);
       return;
     }
@@ -866,10 +1036,31 @@ export function mountHead3D(canvas, {
     const rect = canvas.getBoundingClientRect();
     const w = Math.max(1, Math.round(rect.width));
     const h = Math.max(1, Math.round(rect.height));
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(w, h, false);
+    const step = LADDER[ladderStep];
+    const cap = Math.min(window.devicePixelRatio || 1, tier.cap, step.cap);
+    const fit = Math.sqrt((tier.budget * step.budgetK) / (w * h));
+    const dpr = Math.max(0.75, Math.round(Math.min(cap, fit) * 20) / 20);
+    if (renderer.getPixelRatio() !== dpr) renderer.setPixelRatio(dpr);
+    if (stats.w !== w || stats.h !== h || stats.dpr !== dpr) renderer.setSize(w, h, false);
+    stats.w = w; stats.h = h; stats.dpr = dpr; stats.step = ladderStep;
     cam.aspect = w / h;
     placeCamera(curCamName);
+  };
+
+  let swapModels = null;
+  const degrade = () => {
+    if (disposed || ladderStep >= LADDER.length - 1) return;
+    ladderStep += 1;
+    resize(); // setSize 직후 같은 작업 안에서 바로 다시 그려 깜빡임이 없다
+    if (LADDER[ladderStep].light && !lockedLight) {
+      lockedLight = true;
+      Promise.all([loadHeadBuffer({ hq: false }), loadOutfitBuffer({ hq: false })])
+        .then(([h, o]) => (disposed || !swapModels ? null : swapModels(h, o)))
+        .catch(() => {});
+    }
+  };
+  const onVisibility = () => {
+    if (!document.hidden) startLoop();
   };
 
   const onContextLost = (e) => {
@@ -914,6 +1105,7 @@ export function mountHead3D(canvas, {
     ]);
     unsubH();
     unsubO();
+    mk('fetched');
     if (disposed) {
       lipLoader.destroy();
       return false;
@@ -924,12 +1116,14 @@ export function mountHead3D(canvas, {
       return false;
     }
     try {
-      const { THREE, GLTFLoader, RoomEnvironment, MeshoptDecoder } = threeMods;
+      mods = threeMods;
+      const { THREE, RoomEnvironment } = threeMods;
       if (disposed) {
         lipLoader.destroy();
         return false;
       }
 
+      mk('renderer0');
       renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
       renderer.setClearColor(0x000000, 0);
       renderer.toneMapping = THREE.NeutralToneMapping;
@@ -958,8 +1152,13 @@ export function mountHead3D(canvas, {
       const bounce = new THREE.HemisphereLight(0xfffaf5, 0xd8d2cb, 0.65);
       scene.add(key, fill, beauty, rim, bounce);
 
-      const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-      const gltf = await loader.parseAsync(modelRes.buf.slice(0), '');
+      mk('env');
+      await yieldToMain();
+      const headTpl = await acquireTemplate(modelRes, 'head', threeMods);
+      mk('headParsed');
+      await yieldToMain();
+      tpls.head = headTpl;
+      stats.head = headTpl.url.split('/').pop();
       if (disposed) {
         lipLoader.destroy();
         return false;
@@ -973,22 +1172,8 @@ export function mountHead3D(canvas, {
       torsoRig = new THREE.Group();
       scene.add(torsoRig);
 
-      const disposeSubtree = (obj) => {
-        if (!obj) return;
-        obj.parent?.remove(obj);
-        obj.traverse((o) => {
-          if (!o.isMesh) return;
-          o.geometry?.dispose?.();
-          const mats = Array.isArray(o.material) ? o.material : [o.material];
-          mats.forEach((m) => {
-            if (!m) return;
-            for (const v of Object.values(m)) {
-              if (v && typeof v.dispose === 'function') v.dispose();
-            }
-            m.dispose?.();
-          });
-        });
-      };
+      // 복제본은 지오메트리·재질·텍스처를 템플릿과 나눠 쓰므로 떼어 내기만 한다(GPU 해제는 releaseTemplate)
+      const detach = (obj) => { obj?.parent?.remove(obj); };
 
       const morphKeys = Object.keys(toMetaHumanMorphs(REST));
       const bindHeadMorphs = (headRoot) => {
@@ -1015,7 +1200,7 @@ export function mountHead3D(canvas, {
         });
       };
 
-      let curHeadRoot = gltf.scene;
+      let curHeadRoot = threeMods.SkeletonUtils.clone(headTpl.root);
       curHeadRoot.position.set(0, -pivotY, 0);
       headRig.add(curHeadRoot);
       bindHeadMorphs(curHeadRoot);
@@ -1023,7 +1208,6 @@ export function mountHead3D(canvas, {
       let curOutfitHead = null;
       let curOutfitTorso = null;
       const attachOutfitScene = (oScene) => {
-        tuneOutfitMaterials(oScene, THREE);
         const headAttach = oScene.getObjectByName('HeadAttach');
         const torsoAttach = oScene.getObjectByName('TorsoAttach');
         if (headAttach) {
@@ -1044,13 +1228,23 @@ export function mountHead3D(canvas, {
 
       if (outfitRes.ok) {
         try {
-          const outfitGltf = await loader.parseAsync(outfitRes.buf.slice(0), '');
-          if (!disposed) attachOutfitScene(outfitGltf.scene);
+          const outfitTpl = await acquireTemplate(outfitRes, 'outfit', threeMods);
+          tpls.outfit = outfitTpl;
+          mk('outfitParsed');
+          if (!disposed) attachOutfitScene(threeMods.SkeletonUtils.clone(outfitTpl.root));
         } catch {
           // 의상·헤어 보조 파일 로드 실패 시 두상만으로 정상 계속
         }
       }
 
+      mk('attached');
+      // 셰이더 컴파일을 브라우저 병렬 컴파일에 맡겨 첫 그리기에서 메인 스레드가 길게 멈추지 않게 한다
+      try { if (renderer.compileAsync) await renderer.compileAsync(scene, cam); } catch { /* 컴파일 선행 실패는 첫 그리기에서 처리된다 */ }
+      mk('compiled');
+      if (disposed) {
+        lipLoader.destroy();
+        return false;
+      }
       const root = curHeadRoot;
       scene.updateMatrixWorld(true);
 
@@ -1085,18 +1279,77 @@ export function mountHead3D(canvas, {
         side: { pos: at(mouth.clone().addScaledVector(fwd, -0.35 * iod), sideDir, 7.6 * iod, 0.06 * iod), target: mouth.clone().addScaledVector(fwd, -0.35 * iod), height: 2.55 * iod, width: 2.55 * iod },
       };
 
+      // 모델 교체(고화질 올리기·더 가벼운 판으로 내리기): 새 것을 모두 파싱해 둔 뒤 한 번에 바꾸고 바로 그려서 깜빡임이 없다
+      swapModels = async (headRes, outfitRes, { upgrade = false } = {}) => {
+        const nh = headRes?.ok ? await acquireTemplate(headRes, 'head', threeMods) : null;
+        let no = null;
+        if (outfitRes?.ok) {
+          try { no = await acquireTemplate(outfitRes, 'outfit', threeMods); } catch { no = null; }
+        }
+        if (disposed || (upgrade && lockedLight)) {
+          releaseTemplate(nh);
+          releaseTemplate(no);
+          return;
+        }
+        if (nh) {
+          if (nh === tpls.head) releaseTemplate(nh);
+          else {
+            const next = threeMods.SkeletonUtils.clone(nh.root);
+            next.position.set(0, -pivotY, 0);
+            detach(curHeadRoot);
+            headRig.add(next);
+            curHeadRoot = next;
+            bindHeadMorphs(next);
+            releaseTemplate(tpls.head, { freeGpu: true });
+            tpls.head = nh;
+            stats.head = nh.url.split('/').pop();
+          }
+        }
+        if (no) {
+          if (no === tpls.outfit) releaseTemplate(no);
+          else {
+            detach(curOutfitHead);
+            detach(curOutfitTorso);
+            curOutfitHead = null;
+            curOutfitTorso = null;
+            attachOutfitScene(threeMods.SkeletonUtils.clone(no.root));
+            releaseTemplate(tpls.outfit, { freeGpu: true });
+            tpls.outfit = no;
+          }
+        }
+        applyPoseAt(playT, { gx: gazeX, gy: gazeY });
+        renderOnce();
+      };
+
+      mk('shots');
       loaded = true;
       ro = new ResizeObserver(resize);
       ro.observe(canvas);
+      if (typeof IntersectionObserver !== 'undefined') {
+        io = new IntersectionObserver((entries) => {
+          const last = entries[entries.length - 1];
+          const was = inView;
+          inView = !!last?.isIntersecting;
+          if (inView && !was) startLoop();
+        });
+        io.observe(canvas);
+      }
+      document.addEventListener('visibilitychange', onVisibility);
       resize();
       applyPoseAt(track.stillT);
+      mk('preRender');
       renderOnce();
+      mk('firstRender');
       lipLoader.done();
       startLoop();
       onState?.('ready');
 
       // 2단계(PC 고품질판): 첫 얼굴 표시 직후 뒤에서 받아 자연스럽게 교체 (깜빡임 없음)
-      const upOutfitUrl = pickUpgradeOutfitUrl();
+      const armAdapt = (delay) => {
+        if (qualityForced || reduceMotion) { adaptSettled = true; return; }
+        setTimeout(() => { if (!disposed) { winStart = 0; adaptArmed = true; } }, delay);
+      };
+      const upOutfitUrl = tier.upgrade ? pickUpgradeOutfitUrl() : null;
       if (upOutfitUrl && !disposed) {
         (async () => {
           try {
@@ -1104,33 +1357,26 @@ export function mountHead3D(canvas, {
               loadHeadBuffer({ hq: true }),
               loadOutfitBuffer({ hq: true }),
             ]);
-            if (disposed) return;
-            if (hqHeadRes.ok) {
-              const hqHeadGltf = await loader.parseAsync(hqHeadRes.buf.slice(0), '');
-              if (disposed) return;
-              const nextHead = hqHeadGltf.scene;
-              nextHead.position.set(0, -pivotY, 0);
-              disposeSubtree(curHeadRoot);
-              curHeadRoot = nextHead;
-              headRig.add(curHeadRoot);
-              bindHeadMorphs(curHeadRoot);
+            if (disposed || lockedLight) return;
+            if (tier.idleUpgrade) {
+              // 태블릿: 첫 2.5초 fps가 충분하고 말하는 중이 아닐 때만 올린다(교체 때 잠깐 걸리는 일이 말하는 장면에 걸리지 않게)
+              const t0 = performance.now();
+              while (!disposed && !lockedLight && (adaptArmed || playing || !adaptSettled) && performance.now() - t0 < 20000) {
+                await new Promise((r) => setTimeout(r, 400));
+              }
+              if (disposed || lockedLight || playing) return;
             }
-            if (hqOutfitRes.ok) {
-              const hqOutfitGltf = await loader.parseAsync(hqOutfitRes.buf.slice(0), '');
-              if (disposed) return;
-              disposeSubtree(curOutfitHead);
-              disposeSubtree(curOutfitTorso);
-              curOutfitHead = null;
-              curOutfitTorso = null;
-              attachOutfitScene(hqOutfitGltf.scene);
-            }
-            applyPoseAt(playT, { gx: gazeX, gy: gazeY });
-            renderOnce();
+            await swapModels(hqHeadRes, hqOutfitRes, { upgrade: true });
           } catch {
             // 백그라운드 고품질 교체 실패 시 경량판으로 정상 유지
+          } finally {
+            if (!tier.idleUpgrade) armAdapt(1200);
           }
         })();
+      } else {
+        armAdapt(1200);
       }
+      if (tier.idleUpgrade) armAdapt(1200);
       return true;
     } catch {
       lipLoader.destroy();
@@ -1178,24 +1424,22 @@ export function mountHead3D(canvas, {
       lipLoader.destroy();
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
       ro?.disconnect();
+      io?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       canvas.removeEventListener('webglcontextlost', onContextLost);
+      // 모델은 주소별 템플릿을 여러 화면이 나눠 쓴다: 마지막 사용자가 놓을 때만 GPU 자원을 해제한다
+      releaseTemplate(tpls.head, { freeGpu: true });
+      releaseTemplate(tpls.outfit, { freeGpu: true });
+      tpls.head = null;
+      tpls.outfit = null;
       if (scene) {
-        scene.traverse((o) => {
-          if (!o.isMesh) return;
-          o.geometry?.dispose?.();
-          const mats = Array.isArray(o.material) ? o.material : [o.material];
-          mats.forEach((m) => {
-            if (!m) return;
-            for (const v of Object.values(m)) {
-              if (v && typeof v.dispose === 'function') v.dispose();
-            }
-            m.dispose?.();
-          });
-        });
         scene.environment?.dispose?.();
         backdropTex?.dispose?.();
       }
-      renderer?.dispose?.();
+      const r = renderer;
+      r?.dispose?.();
+      // 캔버스가 화면에서 빠졌다면 WebGL 컨텍스트도 돌려준다(사파리는 컨텍스트 수 제한이 있다)
+      if (r) setTimeout(() => { if (!canvas.isConnected) r.forceContextLoss?.(); }, 0);
       renderer = null;
       scene = null;
     },

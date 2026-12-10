@@ -8,6 +8,7 @@ import { getSeason, loadProgress, isEpisodeDone } from './story-data.js';
 import { staggerIn, haptic } from '../motion.js';
 import { ensurePracticeCSS, startWithWaterLoading, SITUATION_SCENES } from './practice-extra.js';
 import { say, stop as stopTts, preload } from '../tts-play.js';
+import { applyLearning } from '../learn-store.js';
 
 const TYPE_META = {
   listen: {
@@ -255,6 +256,7 @@ function renderContent(typeKey, isGrad) {
 }
 
 export function render(ctx) {
+  applyLearning();
   ensurePracticeCSS();
   const initial = TYPE_META[ctx.query.get('type')] ? ctx.query.get('type') : 'listen';
   const isGrad = ctx.query.get('grad') === '1';

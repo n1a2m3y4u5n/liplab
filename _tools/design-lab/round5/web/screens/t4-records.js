@@ -5,6 +5,7 @@ import { staggerIn, haptic } from '../motion.js';
 import {
   illustSlot, fillIllust, TOP_CONFUSED, LIP_GROUPS, SPEAK_DONE_SET, PAST_SESSIONS, CAL_MONTH,
 } from './dc3-extra.js';
+import { applyLearning } from '../learn-store.js';
 
 const STATE_ICON = { familiar: 'check', practicing: 'waveform', todo: '' };
 const BANDS = ['low', 'mid', 'high'];
@@ -114,6 +115,7 @@ function renderCalendar() {
 }
 
 export function render(ctx) {
+  applyLearning();
   if (ctx.query.get('empty') === '1') {
     return `<div class="page">
       ${appHeader({ title: '기록', settings: true })}

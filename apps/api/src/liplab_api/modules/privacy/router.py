@@ -18,6 +18,8 @@ from ..learners.models import LearnerProfile
 from .models import ACCOUNT_CONSENTS, CONSENT_KINDS, LEARNER_CONSENTS
 from .service import export_user, latest_consents, record_consent, request_deletion
 
+from ..auth.exhibit import forbid_demo  # noqa: E402
+
 router = APIRouter(tags=["privacy"], dependencies=[Depends(user_rate_limit)])
 
 
@@ -84,6 +86,7 @@ async def consents_record(body: ConsentIn, ctx: Ctx = Depends(get_ctx)) -> Conse
 @router.post("/me/export", dependencies=[Depends(user_limit("privacy.export"))])
 async def privacy_export(ctx: Ctx = Depends(get_ctx)) -> Response:
     """Everything we hold about the account and its learners, decrypted, as one JSON document."""
+    forbid_demo(ctx)
     data = await export_user(ctx.db, ctx.keys, ctx.user)
     await ctx.audit("privacy.export", target=f"user:{ctx.user.id}")
     body = json.dumps(data, ensure_ascii=False, indent=1).encode("utf-8")
@@ -97,6 +100,7 @@ async def privacy_export(ctx: Ctx = Depends(get_ctx)) -> Response:
 @router.delete("/me", response_model=DeleteOut, status_code=202)
 async def privacy_delete_account(body: DeleteIn, response: Response, ctx: Ctx = Depends(get_ctx)) -> DeleteOut:
     """Lock now, purge after the grace period (rows deleted, every DEK destroyed). Undo with POST /auth/restore."""
+    forbid_demo(ctx)
     email = await user_email(ctx, ctx.user)
     if ctx.user.password_hash:
         if not body.password:

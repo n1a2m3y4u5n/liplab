@@ -1,0 +1,650 @@
+[
+ {
+  "p": "/onboarding/welcome",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.09215618285004079,
+  "nsrc": [
+   "3788ms 0.092 button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/onboarding/level",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.09215618285004079,
+  "nsrc": [
+   "3795ms 0.092 button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/onboarding/audiogram",
+  "w": 390,
+  "direct": 0.0927883571509613,
+  "dsrc": [
+   "80ms 0.092 button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "nav": 0.09215618285004079,
+  "nsrc": [
+   "3781ms 0.092 button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/onboarding/sound-check",
+  "w": 390,
+  "direct": 0.0927883571509613,
+  "dsrc": [
+   "97ms 0.092 button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "nav": 0.09215618285004079,
+  "nsrc": [
+   "3814ms 0.092 button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/onboarding/result",
+  "w": 390,
+  "direct": 0.09215618285004079,
+  "dsrc": [
+   "59ms 0.092 button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "nav": 0.09215618285004079,
+  "nsrc": [
+   "3920ms 0.092 button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/today",
+  "w": 390,
+  "direct": 0.0008632026804082372,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice",
+  "w": 390,
+  "direct": 0.0006321743009205106,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/cards",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/records",
+  "w": 390,
+  "direct": 0.000033341007614384226,
+  "dsrc": [],
+  "nav": 0.000033341007614384226,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/settings",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/listen",
+  "w": 390,
+  "direct": 0.0927883571509613,
+  "dsrc": [
+   "249ms 0.092 button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "nav": 0.900004960206045,
+  "nsrc": [
+   "3983ms 0.900 main#view.view i.-entering 58->64 h786->780 | button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "tap"
+ },
+ {
+  "p": "/practice/listen/units",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.06872037914691943,
+  "nsrc": [
+   "3783ms 0.069 main#view.view i.-entering 58->0 h786->844"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/lipread",
+  "w": 390,
+  "direct": 0.09290923180194709,
+  "dsrc": [
+   "74ms 0.092 button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "nav": 0.9001258348570308,
+  "nsrc": [
+   "4291ms 0.900 main#view.view i.-entering 58->64 h786->780 | button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/lipread/compare",
+  "w": 390,
+  "direct": 0.0021841689588721885,
+  "dsrc": [],
+  "nav": 0.07023568069865042,
+  "nsrc": [
+   "5576ms 0.069 main#view.view i.-entering 58->0 h786->844 | div.v4-t1-layout 40->30 h804->814"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/speak",
+  "w": 390,
+  "direct": 0.0927883571509613,
+  "dsrc": [
+   "101ms 0.092 button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "nav": 0.900004960206045,
+  "nsrc": [
+   "3851ms 0.900 div.page 58->64 h786->780 | button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/situation",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.06872037914691943,
+  "nsrc": [
+   "3758ms 0.069 main#view.view i.-entering 58->0 h786->844"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/review",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.900004960206045,
+  "nsrc": [
+   "3781ms 0.900 main#view.view i.-entering 58->64 h786->780 | button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/complete",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.9396043129711475,
+  "nsrc": [
+   "3756ms 0.940 main#view.view i.-entering 58->0 h786->844 | button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/my-situation",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.06872037914691943,
+  "nsrc": [
+   "3747ms 0.069 main#view.view i.-entering 58->0 h786->844"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/my-situation/loading",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.9395734597156398,
+  "nsrc": [
+   "3757ms 0.940 main#view.view i.-entering 58->0 h786->844 | button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/my-situation/play",
+  "w": 390,
+  "direct": 0.0955212097582587,
+  "dsrc": [
+   "44ms 0.095 button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "nav": 0.09365430770857773,
+  "nsrc": [
+   "3878ms 0.094 button#btn-theme-switcher.theme-fab 0->754 h125->90 | svg 450->446 h20->20"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/my-situation/done",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.9395734597156398,
+  "nsrc": [
+   "3947ms 0.940 main#view.view i.-entering 58->0 h786->844 | button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/cards/show",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.9395734597156398,
+  "nsrc": [
+   "3758ms 0.940 main#view.view i.-entering 58->0 h786->844 | button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/cards/edit",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.06872037914691943,
+  "nsrc": [
+   "3769ms 0.069 main#view.view i.-entering 58->0 h786->844"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/cards/across",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.9395734597156398,
+  "nsrc": [
+   "3746ms 0.940 main#view.view i.-entering 58->0 h786->844 | button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/cards/together",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.06872037914691943,
+  "nsrc": [
+   "3771ms 0.069 main#view.view i.-entering 58->0 h786->844"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/records/sound-map",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.06872037914691943,
+  "nsrc": [
+   "3772ms 0.069 main#view.view i.-entering 58->0 h786->844"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/records/trends",
+  "w": 390,
+  "direct": 0.0006321743009205106,
+  "dsrc": [],
+  "nav": 0.06872037914691943,
+  "nsrc": [
+   "3762ms 0.069 main#view.view i.-entering 58->0 h786->844"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/records/hard-words",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.06872037914691943,
+  "nsrc": [
+   "3769ms 0.069 main#view.view i.-entering 58->0 h786->844"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/records/report",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.06872037914691943,
+  "nsrc": [
+   "3761ms 0.069 div.page 58->0 h786->844"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/profile",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.06872037914691943,
+  "nsrc": [
+   "3761ms 0.069 main#view.view i.-entering 58->0 h786->844"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/accessibility",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.06872037914691943,
+  "nsrc": [
+   "3744ms 0.069 div.page 58->0 h786->844"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/homework",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.06872037914691943,
+  "nsrc": [
+   "3753ms 0.069 main#view.view i.-entering 58->0 h786->844"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/plans",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.06872037914691943,
+  "nsrc": [
+   "3773ms 0.069 main#view.view i.-entering 58->0 h786->844"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/account",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.7441600592978594,
+  "nsrc": [
+   "3747ms 0.069 div.page 58->0 h786->844",
+   "3798ms 0.675 div.dc1-col 120->0 h594->0"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/help",
+  "w": 390,
+  "direct": 0.0006321743009205106,
+  "dsrc": [],
+  "nav": 0.06872037914691943,
+  "nsrc": [
+   "4552ms 0.069 main#view.view i.-entering 58->0 h786->844"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/help/contact",
+  "w": 390,
+  "direct": 0.0006321743009205106,
+  "dsrc": [],
+  "nav": 0.06872037914691943,
+  "nsrc": [
+   "5057ms 0.069 main#view.view i.-entering 58->0 h786->844"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/help/contact/done",
+  "w": 390,
+  "direct": 0.00046067283719178337,
+  "dsrc": [],
+  "nav": 0.9395734597156398,
+  "nsrc": [
+   "4465ms 0.940 main#view.view i.-entering 58->0 h786->844 | button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/help/inquiries",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.06872037914691943,
+  "nsrc": [
+   "3832ms 0.069 div.page 58->0 h786->844"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/help/inquiries/1",
+  "w": 390,
+  "direct": 0.0006321743009205106,
+  "dsrc": [],
+  "nav": 0.06872037914691943,
+  "nsrc": [
+   "7511ms 0.069 main#view.view i.-entering 58->0 h786->844"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/error",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.9395734597156398,
+  "nsrc": [
+   "3776ms 0.940 main#view.view i.-entering 58->0 h786->844 | button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/story",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.06872037914691943,
+  "nsrc": [
+   "3756ms 0.069 div.page 58->0 h786->844"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/story/intro",
+  "w": 390,
+  "direct": 0.0927883571509613,
+  "dsrc": [
+   "70ms 0.092 button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "nav": 0.9395734597156398,
+  "nsrc": [
+   "3771ms 0.940 main#view.view i.-entering 58->0 h786->844 | button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/story/play",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.900004960206045,
+  "nsrc": [
+   "3769ms 0.900 main#view.view i.-entering 58->64 h786->780 | button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/story/done",
+  "w": 390,
+  "direct": 0.09536744832026833,
+  "dsrc": [
+   "153ms 0.095 button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "nav": 0.9395841965549677,
+  "nsrc": [
+   "3870ms 0.940 main#view.view i.-entering 58->0 h786->844 | button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/play/quiz",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.900004960206045,
+  "nsrc": [
+   "3758ms 0.900 main#view.view i.-entering 58->64 h786->780 | button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play/ball",
+  "w": 390,
+  "direct": 0.09536744832026833,
+  "dsrc": [
+   "44ms 0.095 button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "nav": 0.900004960206045,
+  "nsrc": [
+   "3760ms 0.900 main#view.view i.-entering 58->64 h786->780 | button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play/situation",
+  "w": 390,
+  "direct": 0.09536744832026833,
+  "dsrc": [
+   "46ms 0.095 button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "nav": 0.900004960206045,
+  "nsrc": [
+   "3761ms 0.900 div.page 58->64 h786->780 | button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play/route",
+  "w": 390,
+  "direct": 0.09215618285004079,
+  "dsrc": [
+   "48ms 0.092 button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "nav": 0.900004960206045,
+  "nsrc": [
+   "3767ms 0.900 main#view.view i.-entering 58->64 h786->780 | button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play/twenty",
+  "w": 390,
+  "direct": 0.0927883571509613,
+  "dsrc": [
+   "83ms 0.092 button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "nav": 0.900004960206045,
+  "nsrc": [
+   "3801ms 0.900 main#view.view i.-entering 58->64 h786->780 | button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play/hidden",
+  "w": 390,
+  "direct": 0.09215618285004079,
+  "dsrc": [
+   "57ms 0.092 button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "nav": 0.900004960206045,
+  "nsrc": [
+   "3771ms 0.900 div.page 58->64 h786->780 | button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play/riddle",
+  "w": 390,
+  "direct": 0.09536744832026833,
+  "dsrc": [
+   "56ms 0.095 button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "nav": 0.900004960206045,
+  "nsrc": [
+   "3773ms 0.900 main#view.view i.-entering 58->64 h786->780 | button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/rank",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.06872037914691943,
+  "nsrc": [
+   "3779ms 0.069 main#view.view i.-entering 58->0 h786->844"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/rank/play",
+  "w": 390,
+  "direct": 0.09536744832026833,
+  "dsrc": [
+   "45ms 0.095 button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "nav": 0.900004960206045,
+  "nsrc": [
+   "3762ms 0.900 main#view.view i.-entering 58->64 h786->780 | button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/rank/result",
+  "w": 390,
+  "direct": 0.00019121810277950078,
+  "dsrc": [],
+  "nav": 0.9397646778184193,
+  "nsrc": [
+   "3750ms 0.940 main#view.view i.-entering 58->0 h786->844 | button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/rank/board",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.06872037914691943,
+  "nsrc": [
+   "3755ms 0.069 main#view.view i.-entering 58->0 h786->844"
+  ],
+  "how": "hash"
+ }
+]

@@ -1,0 +1,10 @@
+import { mk, signup, btns, txt } from './lib.mjs';
+const t = await mk('p1-elder',{width:390,height:844});
+const {page}=t;
+console.log(await signup(t,'elder'));
+console.log(await txt(page,700));
+await t.shot('after-signup');
+console.log((await btns(page)).join('\n'));
+console.log(await t.audit());
+console.log(t.log);
+await t.browser.close();

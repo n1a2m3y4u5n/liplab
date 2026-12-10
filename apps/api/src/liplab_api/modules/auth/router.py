@@ -60,6 +60,9 @@ from .service import (
 )
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+from .exhibit import forbid_demo, router as exhibit_router  # noqa: E402
+
+router.include_router(exhibit_router)
 
 
 def _set_cookie(response: Response, settings: Settings, token: str) -> None:
@@ -199,6 +202,7 @@ async def auth_logout(response: Response, ctx: Ctx = Depends(get_ctx)) -> OkOut:
 
 @router.post("/logout-all", response_model=OkOut, dependencies=[Depends(user_rate_limit)])
 async def auth_logout_all(response: Response, ctx: Ctx = Depends(get_ctx)) -> OkOut:
+    forbid_demo(ctx)
     n = await revoke_all(ctx.db, ctx.user.id)
     await ctx.db.commit()
     _clear_cookie(response, ctx.settings)
@@ -258,6 +262,7 @@ async def auth_oauth_start(
 ) -> OAuthStartOut:
     if body.mode == "link":
         ctx.principal = await current_principal(request, ctx.db)
+        forbid_demo(ctx)
     else:
         check_origin_if_present(request, ctx.settings)
     url, state, challenge, nonce, ttl = await start_oauth(ctx, provider, body.mode, body.next, body.app_path)

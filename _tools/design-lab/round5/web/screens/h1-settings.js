@@ -9,6 +9,8 @@ import {
   useCss, prefs, setPref, applyPrefs, get, PREF_LABEL, NOTIFY_TIMES, getNotifyTime, setNotifyTime,
 } from './dc1-extra.js';
 import authClient from '../auth-client.js';
+import { isExhibit } from '../exhibit.js';
+import { applyLearning } from '../learn-store.js';
 
 const SPEED_LABELS = { '0.5': '0.5배', '0.75': '0.75배', '1': '보통', '1.25': '1.25배' };
 
@@ -22,8 +24,9 @@ function getGroups() {
   const snap = authClient.getCachedSession();
   const acctVal = snap.authenticated ? authClient.formatAccountLabel(snap.user) : '로그인 안 함';
   const acctNav = snap.authenticated ? '로그인됨' : '로그인 안 함';
-  const acctHeroTitle = snap.authenticated ? `${acctVal} · 백업 켜짐` : '기기 안 저장';
-  const acctHeroMeta = snap.authenticated ? '연결 수단 · 기기 관리' : '내보내기 · 삭제 가능';
+  const exh = isExhibit();
+  const acctHeroTitle = exh ? '체험 계정으로 둘러보는 중' : (snap.authenticated ? `${acctVal} · 백업 켜짐` : '기기 안 저장');
+  const acctHeroMeta = exh ? '전시용 체험 계정' : (snap.authenticated ? '연결 수단 · 기기 관리' : '내보내기 · 삭제 가능');
 
   return [
     { id: 'profile', title: '내 정도 자세히', icon: 'ear', value: deviceVal, illust: 'intro-personal', heroTitle: `${USER.name}님 · ${deviceVal}`, heroMeta: '정밀 소리 체크 · 청력 검사표' },
@@ -176,6 +179,7 @@ function renderShell(activeId) {
 }
 
 export function render(ctx) {
+  applyLearning();
   useCss();
   const reqTab = ctx?.query?.get('tab') || 'sound';
   return `<div class="page dc1-page">

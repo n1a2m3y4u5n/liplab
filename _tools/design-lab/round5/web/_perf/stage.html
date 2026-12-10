@@ -1,0 +1,19 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>perf stage</title>
+<style>html,body{margin:0;background:#eee}#box{position:relative;width:min(92vw,780px);height:min(70vh,560px);margin:12px auto}canvas{width:100%;height:100%;display:block}</style></head>
+<body><div id="box"><canvas id="c"></canvas></div>
+<script>
+// 측정용 무대: 연습 화면과 같은 방식으로 mountHead3D를 올리고, 말하기(speak)/쉬기(idle) 구간의 프레임 간격을 잰다.
+window.__perf = { t0: performance.now(), ready: null, frames: [], long: [], states: [] };
+try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__perf.long.push(Math.round(e.duration)); }).observe({ entryTypes: ['longtask'] }); } catch {}
+const q = new URLSearchParams(location.search);
+const mode = q.get('mode') || 'speak';
+import('../screens/practice-3d.js').then((m) => {
+  const canvas = document.getElementById('c');
+  const ctl = m.mountHead3D(canvas, { text: '안녕하세요 오늘 날씨가 아주 좋네요', camera: q.get('cam') || 'front',
+    onState(st, why) { window.__perf.states.push(st + (why ? ':' + why : '')); if (st === 'ready') { window.__perf.ready = performance.now(); if (mode === 'speak') ctl.play(1); window.__perf.onReady?.(); } },
+    onProgress(p) { if (p.ended && mode === 'speak') ctl.play(1); } });
+  window.__ctl = ctl;
+  let last = 0; const tick = (n) => { if (last && window.__perf.ready) window.__perf.frames.push(n - last); last = n; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+});
+</script></body></html>

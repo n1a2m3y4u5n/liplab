@@ -3,6 +3,7 @@ import { button, listRow, notice, doka } from '../components.js';
 import { USER, TODAY, PHONEMES, BAND_LABEL, NOTICE, LING6 } from '../data.js';
 import { staggerIn } from '../motion.js';
 import { useCss, get } from './dc1-extra.js';
+import { applyLearning } from '../learn-store.js';
 
 // 연습 시작점 5칸 (앱의 BAND_NAME)
 const BANDS = ['눈으로 먼저', '소리 알아차리기', '모음', '자음', '잡음 속 자음'];
@@ -17,6 +18,7 @@ function map() {
 }
 
 export function render() {
+  applyLearning();
   useCss();
   const chk = get('check', null);
   const rows = [

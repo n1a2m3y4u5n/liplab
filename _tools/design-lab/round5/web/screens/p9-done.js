@@ -3,6 +3,7 @@ import {
   card, button, listRow, list, toast, esc,
 } from '../components.js';
 import { haptic, staggerIn } from '../motion.js';
+import { finishSession } from '../learn-store.js';
 import { illust } from './dc2-illust.js';
 import { ensurePracticeCSS } from './practice-extra.js';
 import {
@@ -80,6 +81,7 @@ export function render() {
 
 export function mount(root) {
   saveCurrentSituation();
+  finishSession('talk');
 
   root.querySelector('#btn-p9-save-cards')?.addEventListener('click', (e) => {
     const btn = e.currentTarget;

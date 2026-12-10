@@ -1,0 +1,114 @@
+{
+ "results": [
+  {
+   "label": "cold",
+   "browser": "chromium",
+   "vp": "820x1180",
+   "cpu": 4,
+   "query": "mode=speak",
+   "readyMs": 2646,
+   "n": 530,
+   "fpsAvg": 53.1,
+   "fps1pct": 7.8,
+   "long": [
+    69,
+    320,
+    101,
+    137,
+    567,
+    174,
+    85,
+    84,
+    66,
+    75,
+    156,
+    146,
+    60
+   ],
+   "longMax": 567,
+   "bytes": 5707295,
+   "glb": [
+    "mh_head_lite.glb:2.0MB",
+    "mh_outfit_web.glb:1.3MB"
+   ],
+   "heap": 77,
+   "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "states": [
+    "ready"
+   ],
+   "ll": {
+    "marks": {
+     "fetched": 1133,
+     "renderer0": 1133,
+     "env": 1452,
+     "headParsed": 1593,
+     "outfitParsed": 1697,
+     "attached": 1700,
+     "compiled": 1896,
+     "shots": 1898,
+     "preRender": 2455,
+     "firstRender": 2462
+    },
+    "tier": "mid",
+    "step": 0,
+    "dpr": 1.75,
+    "w": 754,
+    "h": 560,
+    "renders": 538,
+    "head": "mh_head_lite.glb",
+    "forced": false
+   }
+  },
+  {
+   "label": "warm",
+   "browser": "chromium",
+   "vp": "820x1180",
+   "cpu": 4,
+   "query": "mode=speak",
+   "readyMs": 2410,
+   "n": 598,
+   "fpsAvg": 60,
+   "fps1pct": 59.5,
+   "long": [
+    175,
+    145,
+    110,
+    521
+   ],
+   "longMax": 521,
+   "bytes": 2402703,
+   "glb": [
+    "mh_head_lite.glb:0.0MB",
+    "mh_outfit_web.glb:0.0MB"
+   ],
+   "heap": 72,
+   "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "states": [
+    "ready"
+   ],
+   "ll": {
+    "marks": {
+     "fetched": 1146,
+     "renderer0": 1146,
+     "env": 1321,
+     "headParsed": 1505,
+     "outfitParsed": 1610,
+     "attached": 1612,
+     "compiled": 1734,
+     "shots": 1737,
+     "preRender": 2249,
+     "firstRender": 2255
+    },
+    "tier": "mid",
+    "step": 0,
+    "dpr": 1.75,
+    "w": 754,
+    "h": 560,
+    "renders": 606,
+    "head": "mh_head_lite.glb",
+    "forced": false
+   }
+  }
+ ],
+ "errs": []
+}

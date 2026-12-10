@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, Field, SecretStr
+from pydantic import AliasChoices, BaseModel, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 API_ROOT = Path(__file__).resolve().parents[2]  # apps/api
@@ -54,6 +54,13 @@ DEFAULT_RATE_RULES: dict[str, RateRule] = {
     "support.create.user": RateRule(burst=20, per_sec=20 / 86400),
     "support.upload": RateRule(burst=15, per_sec=15 / 3600),
     "support.lookup": RateRule(burst=20, per_sec=1 / 3),
+    # Claude 문장·대화 생성 (modules/gen): 새로 만들 때만 센다(24시간 캐시에서 나가는 건 공짜). 분당 3회, 하루 30회.
+    "gen.minute": RateRule(burst=3, per_sec=3 / 60),
+    "gen.day": RateRule(burst=30, per_sec=30 / 86400),
+    "gen.minute.exhibit": RateRule(burst=20, per_sec=20 / 60),
+    "gen.day.exhibit": RateRule(burst=500, per_sec=500 / 86400),
+    # 전시 모드 자동 데모 로그인(POST /auth/demo): IP당 분당 10회
+    "auth.demo": RateRule(burst=10, per_sec=10 / 60),
 }
 
 
@@ -113,6 +120,29 @@ class Settings(BaseSettings):
     # semaphore and per-learner locks live in process memory, so production refuses more than one (security review M3)
     # until a shared backend exists. WEB_CONCURRENCY (what uvicorn and gunicorn read) counts too.
     workers: int = 1
+
+    # 문장·대화 생성(Claude). 키는 환경변수 ANTHROPIC_API_KEY(또는 apps/api/.env)에서만 읽고 어디에도 쓰지 않는다.
+    anthropic_api_key: SecretStr | None = Field(
+        default=None, validation_alias=AliasChoices("anthropic_api_key", "ANTHROPIC_API_KEY")
+    )
+    gen_model: str = "claude-sonnet-5-5"
+    gen_fallback_model: str = "claude-haiku-5-5"
+    gen_timeout_s: float = 20.0  # 전체 한도(대체 모델 시도까지 합쳐서)
+    gen_cache_ttl_s: int = 24 * 3600
+
+    # 대화 생성(Claude). 키는 환경변수 ANTHROPIC_API_KEY(또는 apps/api/.env)에서만 읽고 어디에도 쓰지 않는다.
+    anthropic_api_key: SecretStr | None = Field(
+        default=None, validation_alias=AliasChoices("anthropic_api_key", "ANTHROPIC_API_KEY")
+    )
+    gen_model: str = "claude-sonnet-5-5"
+    gen_fallback_model: str = "claude-haiku-5-5"
+    gen_timeout_s: float = 20.0  # 대체 모델 시도까지 합친 전체 한도
+    gen_cache_ttl_s: int = 24 * 3600
+
+    # 전시 모드(작업 EXH): true일 때만 POST /auth/demo가 열린다(꺼져 있으면 404). 배포 설정 LIPLAB_EXHIBIT_DEMO.
+    exhibit_demo: bool = False
+    # 데모 사용자만의 문장 생성(gen) 하루 한도. gen 모듈에서 읽어 쓴다(보고서 참고).
+    exhibit_gen_daily_limit: int = 500
 
     # Product
     # Dev/test payment provider (HMAC-signed JSON webhooks). Only with env dev/test; prod refuses to start with it.

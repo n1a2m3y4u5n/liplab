@@ -3337,3 +3337,143 @@ a.v4-stepper-row.is-endless:hover {
 .app[data-screen="G0"] .gm1-hub-rank-name, .app[data-screen="G0"] .gm1-hub-rank-pos, .app[data-screen="G0"] .gm1-hub-rank-score, .app[data-screen="G0"] .gm1-hub-rank-cta { font-size: 17px; }
 .app[data-screen="RK4"] .gm1-lb-zone-label, .app[data-screen="RK4"] .gm1-lb-game-chip { font-size: 16px; }
 .app[data-screen="G0"] .v4-game-best, .app[data-screen="G0"] .v4-extra-game-tile .v4-kicker { font-size: 16px; }
+
+/* =====================================================================
+   12-10 태블릿 세로 (600~1023px) — 휴대폰 뼈대는 두고 내용만 태블릿답게
+   본문 최대 폭 가운데 · 글자 한 단계 · 아래 탭 가운데 묶음 · 격자 2열
+   ===================================================================== */
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  html:not([data-text-scale]), html[data-text-scale="100"] {
+    --t-sm: 16px; --lh-sm: 24px;
+    --t-base: 18px; --lh-base: 28px;
+    --t-md: 20px; --lh-md: 29px;
+    --t-lg: 22px; --lh-lg: 31px;
+    --t-xl: 27px; --lh-xl: 35px;
+    --t-2xl: 32px; --lh-2xl: 39px;
+    --t-3xl: 36px; --lh-3xl: 43px;
+  }
+  :root { --page-pad-m: 32px; --tabbar-h: 84px; --tab-w: 680px; --tab-page-max: 860px; }
+  .page { max-width: var(--tab-page-max); margin-left: auto; margin-right: auto; gap: 16px; }
+  .app[data-layout="focus"] .focus-top,
+  .app[data-layout="onboard"] .onboard-top { width: 100%; max-width: var(--tab-page-max); margin-left: auto; margin-right: auto; }
+  .app[data-layout="tab"] .mobile-brand { width: 100%; max-width: var(--tab-page-max); margin: 0 auto; }
+  .tabbar { padding-left: max(4px, calc((100vw - var(--tab-w)) / 2)); padding-right: max(4px, calc((100vw - var(--tab-w)) / 2)); border-top: 1px solid var(--c-line-soft); }
+  .tab-item { min-height: 60px; font-size: var(--t-sm); }
+  .btn, .btn-primary { min-height: 56px; }
+}
+
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  /* 오늘: 히어로 한 줄 + 아래 두 칸 */
+  .v4-t1-layout { min-height: 0; gap: 16px; }
+  .app .v4-t1-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+  .v4-t1-side > * { min-width: 0; }
+  /* 연습: 4유형 한 줄 · 아래 두 칸 */
+  .hub-types { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .app .t2-grid { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px !important; align-items: start; }
+  /* 카드 */
+  .app[data-screen="T3"] .dc3-t3 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px !important; }
+  .app[data-screen="T3"] .dc3-t3__say { grid-area: 1 / 1; }
+  .app[data-screen="T3"] .dc3-t3__tools { grid-area: 1 / 2; align-self: stretch !important; justify-content: center; }
+  .app[data-screen="T3"] .dc3-t3__right { grid-area: 2 / 1 / 3 / 3; }
+  .app[data-screen="T3"] .dc3-t3__tools > * { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; }
+  /* 연습 왼쪽 아래 바로가기: 한 줄씩 */
+  .app .v4-hub-lanes, .app .v4-hub-lanes.is-two { grid-template-columns: 1fr; }
+  .app .v4-stepper-row { flex-wrap: wrap; }
+  /* 기록 */
+  .dc3-t4 { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  /* 놀이 */
+  .app .gm1-hub-featured-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px !important; }
+  .app .v4-t1-layout { min-height: calc(100dvh - 240px); }
+  .app .v4-t1-hub-tiles { height: 100%; }
+  .app .v4-t1-hub-tile { flex: 1 1 0; }
+  /* 설정: 묶음 두 줄 */
+  .app .h1-mobile { display: block !important; column-count: 2; column-gap: 20px; }
+  .app .h1-m-group { break-inside: avoid; margin: 0 0 18px !important; }
+
+  /* 문제 푸는 화면: 세로를 꽉 쓰고 보기는 크게 */
+  .app[data-layout="focus"] .page { padding-top: 12px; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+  .listen-page > div:first-child, .lip-page > div:first-child, .speak-page > div:first-child { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+  .app .listen-body, .app .lip-body { flex: 1 1 auto; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+  .app .listen-stage { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .app .listen-wave-card { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; }
+  .app .listen-wave-card .wave { flex: 1 1 auto; min-height: 220px; height: auto; }
+  .app .lip-stage-col { flex: 1 1 auto; display: flex; flex-direction: column; gap: 12px; }
+  .app .lip-canvas-wrap { flex: 1 1 auto; height: auto; min-height: 300px; }
+  .app .listen-answer .options, .app .lip-answer-col .options { grid-auto-rows: clamp(112px, 15dvh, 164px); gap: 14px; }
+  .app .listen-answer .opt, .app .lip-answer-col .opt { height: 100%; font-size: 40px; }
+  .app .lip-answer-col .opt { font-size: 32px; }
+  .app .listen-wave-card { justify-content: center; gap: 22px; }
+  .app .listen-wave-card .wave { flex: 0 0 auto; height: clamp(240px, 30dvh, 340px); min-height: 0; }
+  /* 말하기 */
+  .app .speak-body { flex: 1 1 auto; display: flex !important; flex-direction: column; gap: 16px; min-height: 0; }
+  .app .speak-pitch-col { flex: 1 1 auto; width: 100% !important; display: flex; flex-direction: column; gap: 14px; }
+  .app .speak-pitch-card { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .app .speak-chart-wrap { flex: 1 1 auto; min-height: 220px; }
+  .app .speak-phrase { font-size: var(--t-3xl); }
+  .app .speak-panel { width: 100% !important; flex: 0 0 auto; }
+  .app .speak-mic-row { flex-direction: row !important; gap: 14px; width: 100%; }
+  .app .speak-mic-row > * { flex: 1 1 0; min-height: 64px; }
+  /* 처음 시작·소리 체크 */
+  .app[data-layout="onboard"] .page { max-width: 760px; }
+  .app[data-layout="onboard"] .v4-ob-shell { width: 100%; flex: 1 1 auto; display: flex; flex-direction: column; gap: 18px; }
+  .app[data-layout="onboard"] .v4-ob-visual { width: 100%; flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+  .app[data-layout="onboard"] .v4-ob-visual__art { width: min(260px, 60%); height: auto; }
+  .app[data-layout="onboard"] .v4-ob-visual__art svg { width: 100%; height: auto; }
+  .app[data-layout="onboard"] .v4-ob-visual__title { font-size: var(--t-2xl); }
+  .app[data-layout="onboard"] .v4-ob-visual .wave { flex: 0 0 auto; height: clamp(200px, 26dvh, 300px); }
+  .app[data-layout="onboard"] .v4-ob-tiles { grid-auto-rows: minmax(112px, auto); gap: 14px; }
+  .app[data-layout="onboard"] .v4-ob-panel, .app[data-layout="onboard"] .v4-ob-tiles { width: 100%; }
+  .app[data-layout="onboard"] .v4-ob-panel .options { grid-auto-rows: clamp(104px, 13dvh, 150px); }
+  .app[data-layout="onboard"] .v4-ob-panel .opt { height: 100%; font-size: 40px; }
+  /* 맞힘·틀림 상태: 기본 타일 배경이 상태 색을 덮던 것을 태블릿에서 바로잡음 */
+  .app .listen-answer .opt.is-correct, .app .lip-answer-col .opt.is-correct { background: var(--c-ok) !important; color: #FFFFFF !important; box-shadow: none !important; }
+  .app .listen-answer .opt.is-wrong, .app .lip-answer-col .opt.is-wrong { background: var(--c-err-bg) !important; box-shadow: inset 0 0 0 2.5px var(--c-err) !important; }
+  /* 상황 대화 진행: 얼굴 칸을 키우고 위아래 빈자리 없이 */
+  .app .p9-play-page > div:first-child { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+  .app .p9-play-page { justify-content: flex-start; }
+  .app .p9-play-grid { flex: 1 1 auto; display: flex !important; flex-direction: column; gap: 16px; min-height: 0; }
+  .app .p9-face-col { flex: 1.25 1 0; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .app .p9-face-col .lip-canvas-wrap { flex: 1 1 auto; height: auto !important; min-height: 280px; }
+  .app .p9-play-col { flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; }
+  .app .p9-play-col > .card { flex: 1 1 auto; }
+  /* 놀이 진행·시작 화면: 위로 몰리지 않게 세로 가운데, 얼굴 칸은 키움 */
+  .app[data-layout="focus"] .page.gm1-page, .app[data-layout="focus"] .page.gm2-page { justify-content: center; gap: 18px; }
+  .app .gm1-page .lip-canvas-wrap, .app .gm2-page .lip-canvas-wrap, .app .gm1-shell .lip-canvas-wrap { height: clamp(260px, 34dvh, 420px) !important; }
+  .app .gm1-hero-box, .app .gm2-start-hero { padding-top: 28px; padding-bottom: 28px; }
+  .app .gm1-card, .app .gm2-start-panel { padding: 24px 24px; }
+  .app .gm1-card .btn-primary, .app .gm2-start-panel .btn-primary { min-height: 60px; }
+  /* 놀이 화면은 작은 글자가 많아 태블릿에서 한 단계 키움(글자·단추·간격이 같은 비율로) */
+  .app[data-layout="focus"] .page.gm1-page > div { zoom: 1.3; }
+  .app[data-layout="focus"] .page.gm2-page > .gm2-grid, .app[data-layout="focus"] .page.gm2-page > div { zoom: 1.1; }
+  .app .gm2-page .gm2-start-art { max-height: 24dvh; display: flex; justify-content: center; }
+  .app .gm2-page .gm2-start-art > svg, .app .gm2-page .gm2-start-art > * { max-height: 100%; width: auto; max-width: 100%; }
+  /* 작은 글자가 많은 화면(스토리·완료·랭킹)은 한 단계 키움 */
+  .app .st-play-page > .st-play-grid { zoom: 1.5; }
+  .app .st-intro-grid { zoom: 1.3; }
+  .app .st-hub-grid, .app .st-done-grid { zoom: 1.15; }
+  .app .p8-grid { zoom: 1.4; }
+  .app .st-play-page, .app .p8-page { justify-content: center; }
+  /* 세부 화면(목록·기록·설정 세부·문의): 글자 한 단계 */
+  .app[data-layout="sub"] .page:not(.st-page) { zoom: 1.12; }
+  .app .v4-stepper-row .v4-stepper-title { min-width: 0; white-space: normal; }
+  .app .v4-stepper-row .v4-stepper-tag { flex: 0 0 auto; }
+  .app .v4-stepper-row { grid-template-columns: 36px minmax(0, 1fr) max-content; height: auto; padding-top: 8px; padding-bottom: 8px; }
+}
+
+/* 12-10 태블릿 세로, 화면 높이가 낮은 기기(아이패드 4:3 등) */
+@media (min-width: 600px) and (max-width: 1023.98px) and (max-height: 1150px) {
+  .app[data-layout="focus"] .page.gm1-page > div { zoom: 1.15; }
+  .app[data-layout="focus"] .page.gm2-page > .gm2-grid, .app[data-layout="focus"] .page.gm2-page > div { zoom: 1; }
+  .app .p8-grid { zoom: 1.2; }
+  .app .st-play-page > .st-play-grid { zoom: 1.3; }
+  .app .lip-canvas-wrap { min-height: 240px; }
+  .app .listen-wave-card .wave { height: clamp(200px, 26dvh, 300px); }
+  .app .p9-face-col .lip-canvas-wrap { min-height: 220px; }
+  .app .listen-answer .options, .app .lip-answer-col .options { grid-auto-rows: clamp(96px, 12.5dvh, 130px); }
+}
+
+/* 12-10 태블릿 세로: 탭 첫 화면의 작은 보조 글자를 한 단계 더 키움 */
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  .app[data-layout="tab"] .page { zoom: 1.07; }
+}
+

@@ -1,0 +1,15 @@
+# 이 저장소 루트를 문맥으로 잘못 빌드해도 큰 것·비밀이 들어가지 않게 하는 안전망.
+# 실제 배포 문맥은 deploy/_stage/ 이다(deploy/stage.sh).
+.git
+node_modules
+**/.venv
+**/.env
+**/.env.*
+**/*.db
+**/__pycache__
+_inputs
+ml
+apps/web
+apps/scorer/var
+apps/api/var
+_tools/design-lab/**/shots

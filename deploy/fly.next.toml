@@ -1,0 +1,48 @@
+# liplab-next 데모(새 앱, 도쿄). 전시앱 liplab / liplab-dev / liplab-speaker-demo 와 별개다.
+# 사용: cd deploy/_stage && flyctl deploy --config fly.next.toml --app liplab-next   (stage.sh 로 문맥을 먼저 만든다)
+app = "liplab-next"
+primary_region = "nrt"
+
+[build]
+  dockerfile = "Dockerfile"
+
+# 비밀이 아닌 설정. 비밀값(키·토큰)은 SECRETS.md 를 보고 flyctl secrets 로 넣는다.
+[env]
+  LIPLAB_ENV = "prod"
+  LIPLAB_COOKIE_SECURE = "true"
+  LIPLAB_CORS_ORIGINS = '["https://liplab-next.fly.dev"]'
+  LIPLAB_SAME_ORIGINS = '["https://liplab-next.fly.dev"]'
+  LIPLAB_TRUSTED_IP_HEADER = "fly-client-ip"
+  LIPLAB_WORKERS = "1"
+  LIPLAB_BETA_ALL_FREE = "true"
+  LIPLAB_OAUTH_APP_BASE = "/"
+  LIPLAB_DATABASE_URL = "sqlite+aiosqlite:////data/liplab.db"
+  LIPLAB_SCORER_THREADS = "2"
+
+[[mounts]]
+  source = "liplab_next_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # 전시 중에는 항상 켜 둔다(꺼졌다 깨면 채점 모델을 다시 읽느라 20~30초 늦음)
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/api/v1/health"
+    interval = "30s"
+    timeout = "5s"
+    # 채점기 모델을 읽는 시간(약 3~10초)과 DB 이전을 넉넉히 기다린다
+    grace_period = "90s"
+
+[[vm]]
+  # 싼 공유 CPU로 시작. 배포 뒤 말하기 채점 속도를 재서 느리면 performance-2x/4096mb로 올린다
+  size = "shared-cpu-2x"
+  memory = "2048mb"
+
+# 채점기(torch)가 모델을 읽을 때 순간적으로 메모리가 튄다: 안전판
+swap_size_mb = 1024

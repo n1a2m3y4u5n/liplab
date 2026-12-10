@@ -1,0 +1,15 @@
+import { createRequire } from 'module';
+const require = createRequire('D:/work/liplab-next/apps/web/package.json');
+const { chromium } = require('playwright');
+const BASE='https://main-desk.tailab68ec.ts.net/design-lab/round5/web/index.html';
+const b=await chromium.launch(); const ctx=await b.newContext({viewport:{width:1512,height:900},ignoreHTTPSErrors:true}); const page=await ctx.newPage();
+page.on('response',r=>{if(r.url().includes('/api')||r.status()>=400)console.log(r.status(),r.request().method(),r.url().slice(0,120))});
+await page.goto(BASE+'#/auth/email?mode=signup'); await page.waitForTimeout(1500);
+await page.fill('input[name=email]',`cls+${Date.now()}@example.test`);
+await page.fill('input[name=displayName]','cls');
+await page.fill('input[name=password]','Qa-pass-1234');
+await page.check('#au-in-agree').catch(async e=>{console.log('check fail');await page.click('label[for=au-in-agree]').catch(()=>{})});
+await page.click('#au-submit'); await page.waitForTimeout(4000);
+console.log(page.url()); console.log((await page.innerText('body')).slice(0,300));
+await page.screenshot({path:'su.png'});
+await ctx.storageState({path:'state.json'}); await b.close();

@@ -38,6 +38,34 @@ export const store = {
   ],
 };
 export const newCardId = () => nextId++;
+
+/* 작업 WIRE: 카드·어려웠던 말·함께 카드는 기기 안에 남긴다(바뀐 게 있을 때만, 화면을 옮기거나 닫을 때 저장) */
+const SHARED_KEY = 'liplab.r5.shared.v1';
+const sharedSig = () => JSON.stringify([store.cards, store.hardWords, store.together]);
+let lastSig = sharedSig();
+try {
+  const raw = JSON.parse(localStorage.getItem(SHARED_KEY) || 'null');
+  if (raw) {
+    if (Array.isArray(raw.cards)) store.cards = raw.cards;
+    if (Array.isArray(raw.hardWords)) store.hardWords = raw.hardWords;
+    if (Array.isArray(raw.together)) store.together = raw.together;
+    nextId = Math.max(nextId, ...store.cards.map((c) => (Number(c.id) || 0) + 1), ...store.together.map((c) => (Number(c.id) || 0) + 1));
+    lastSig = sharedSig();
+  }
+} catch { /* 처음 값 유지 */ }
+export function saveShared() {
+  try {
+    const sig = sharedSig();
+    if (sig === lastSig) return;
+    localStorage.setItem(SHARED_KEY, JSON.stringify({ cards: store.cards, hardWords: store.hardWords, together: store.together }));
+    lastSig = sig;
+  } catch { /* 저장 못 해도 계속 */ }
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', saveShared);
+  window.addEventListener('hashchange', saveShared);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveShared(); });
+}
 export const SHOW_SEQ = QUICK_CARDS;
 
 export const showHref = (text) => `#/cards/show?text=${encodeURIComponent(text)}`;

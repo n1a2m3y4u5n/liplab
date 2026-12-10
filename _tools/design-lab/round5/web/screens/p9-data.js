@@ -3,6 +3,7 @@
 // - 금지어(치료·청력 개선·AI 평가·정확도·합격)와 평가 문구는 쓰지 않는다.
 
 import { store, newCardId } from './dc3-extra.js';
+import { apiPost } from '../auth-client.js';
 
 let p9CssLoaded = false;
 export function ensureP9CSS() {
@@ -190,7 +191,14 @@ export const p9State = {
   completedOnce: false,
   customTurns: null,
   captionStart: '',
+  genPromise: null, // 대화 만드는 중(로딩 화면이 기다린다)
+  genNote: '',      // 만들지 못했을 때 한 줄 안내(미리 보기에 보여 줌)
+  genMeta: null,    // { title, place, myRole, otherRole, model }
 };
+
+export function isGenerated() {
+  return Array.isArray(p9State.customTurns) && p9State.customTurns.length > 0 && Boolean(p9State.genMeta);
+}
 
 export function getActiveTurns() {
   if (Array.isArray(p9State.customTurns) && p9State.customTurns.length) {
@@ -261,6 +269,114 @@ export function loadPlaceDialogue(scene, captionStart = 'initial') {
   });
 
   p9State.customTurns = turns;
+}
+
+const API_PLACE = [
+  [/치과|병원|의원|약국|진료|검진/, 'hospital'], [/은행|통장|대출|카드/, 'bank'], [/학교|학원|교실|선생/, 'school'],
+  [/회사|직장|회의|면접|사무/, 'work'], [/전화|콜센터/, 'phone'], [/가게|카페|식당|마트|편의점|미용|택배|매장/, 'store'],
+];
+
+/** 말을 3토막(높낮이 선 아래 글자)으로 나눈다. */
+function splitThree(text) {
+  const words = String(text).split(/\s+/).filter(Boolean);
+  if (words.length < 3) return [text, '', ''];
+  const out = ['', '', ''];
+  words.forEach((w, i) => {
+    const k = Math.min(2, Math.floor((i * 3) / words.length));
+    out[k] += (out[k] ? ' ' : '') + w;
+  });
+  return out;
+}
+
+const keyPhrase = (t) => (t.hardWords && t.hardWords[0]) || t.text.replace(/[.?!,]/g, '').split(/\s+/).slice(0, 2).join(' ');
+
+/** 상대 말 이해 확인 보기: 정답은 이 턴의 핵심 구절, 나머지는 다른 턴·일반 구절에서. */
+function quizFor(turn, idx, all) {
+  const key = keyPhrase(turn);
+  const pool = [];
+  all.forEach((t, j) => {
+    if (j === idx) return;
+    const k = t.hardWords && t.hardWords[0];   // 다른 턴의 어려운 낱말만(어색한 앞머리 토막은 쓰지 않는다)
+    if (k && k !== key && !turn.text.includes(k) && !pool.includes(k)) pool.push(k);
+  });
+  ['다시 말씀해 주세요', '잠시 기다려 주세요', '주소를 알려 주세요', '비용이 얼마인가요'].forEach((k) => {
+    if (k !== key && !pool.includes(k)) pool.push(k);
+  });
+  const dist = [pool[idx % pool.length], pool[(idx + 1) % pool.length]].filter((v, i, a) => v && a.indexOf(v) === i);
+  while (dist.length < 2) dist.push(pool[dist.length] || '다시 말씀해 주세요');
+  const best = idx % 3;
+  const options = [...dist];
+  options.splice(best, 0, key);
+  return {
+    question: '방금 상대가 말한 내용에 가장 가까운 것은 무엇인가요?',
+    options,
+    best,
+    note: `상대가 한 말: ‘${turn.text}’`,
+  };
+}
+
+/** API 응답(turns)을 대화 연습 화면이 쓰는 턴 모양으로 바꾼다. */
+export function turnsFromApi(res) {
+  const sample = DENTAL_TURNS[1];
+  return res.turns.map((t, i, all) => {
+    const base = {
+      id: `g-${i}`,
+      stage: `${Math.floor(i / 2) + 1}단계`,
+      speaker: t.speaker,
+      speakerName: t.speaker === 'other' ? (res.other_role || '상대') : '나',
+      text: t.text,
+      altText: t.text,
+      hardWords: (t.hardWords || []).filter((w) => t.text.includes(w)),
+    };
+    if (t.speaker === 'other') return { ...base, quiz: quizFor(base, i, all) };
+    return {
+      ...base,
+      hint: t.hint || '',
+      pitchParts: splitThree(t.text),
+      targetPath: sample.targetPath,
+      bandPath: sample.bandPath,
+      userPath: sample.userPath,
+    };
+  });
+}
+
+const GEN_MESSAGES = {
+  GEN_UNAVAILABLE: '지금은 새 대화를 만들 수 없어서 예시 대화를 보여 드려요.',
+  GEN_FAILED: '새 대화를 만들지 못해서 예시 대화를 보여 드려요. 잠시 뒤에 다시 해 보세요.',
+  GEN_DECLINED: '이 상황으로는 대화를 만들 수 없어서 예시 대화를 보여 드려요. 일상 상황으로 다시 적어 주세요.',
+  RATE_LIMITED: '대화를 너무 자주 만들었어요. 잠시 뒤에 다시 해 보세요. 지금은 예시 대화예요.',
+  UNAUTHENTICATED: '로그인하면 적은 상황으로 새 대화를 만들어 드려요. 지금은 예시 대화예요.',
+  SERVER_UNAVAILABLE: '지금은 서버에 연결할 수 없어서 예시 대화를 보여 드려요.',
+};
+
+/** 적은 상황으로 서버에서 대화를 만든다. 성공하면 customTurns를 채우고, 실패하면 예시 대화로 두고 한 줄 안내를 남긴다. */
+export function generateDialogue() {
+  const text = (p9State.prompt || '').trim();
+  p9State.genNote = '';
+  p9State.genMeta = null;
+  p9State.customTurns = null;
+  const job = (async () => {
+    try {
+      const body = { situation: text.slice(0, 200), turns: p9State.turns, difficulty: p9State.level };
+      if ((p9State.myRole || '').trim()) body.my_role = p9State.myRole.trim().slice(0, 30);
+      if ((p9State.otherRole || '').trim()) body.other_role = p9State.otherRole.trim().slice(0, 30);
+      const res = await apiPost('/gen/situation', body);
+      if (!res || !Array.isArray(res.turns) || res.turns.length < 2) throw new Error('empty');
+      p9State.customTurns = turnsFromApi(res);
+      p9State.genMeta = { title: res.title, place: res.place, myRole: res.my_role, otherRole: res.other_role, model: res.model };
+      if (res.other_role) p9State.role = res.other_role;
+      const hit = API_PLACE.find(([re]) => re.test(`${res.place} ${text}`));
+      if (hit) p9State.place = hit[1];
+      return true;
+    } catch (err) {
+      p9State.customTurns = null;
+      p9State.genNote = GEN_MESSAGES[err?.code] || GEN_MESSAGES.GEN_FAILED;
+      return false;
+    }
+  })();
+  p9State.genPromise = job;
+  job.finally(() => { if (p9State.genPromise === job) p9State.genPromise = null; });
+  return job;
 }
 
 export function getPlaceMeta(id) {

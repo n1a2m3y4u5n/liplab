@@ -1,0 +1,33 @@
+{
+  "cookies": [
+    {
+      "name": "__Host-lp_sid",
+      "value": "bvVutrEoyuuAc8wYX8CrAXhRlQ-7oo7pqa5uh7YKheE",
+      "domain": "main-desk.tailab68ec.ts.net",
+      "path": "/",
+      "expires": 1799494617.531595,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "https://main-desk.tailab68ec.ts.net",
+      "localStorage": [
+        {
+          "name": "liplab.mascot",
+          "value": "theme"
+        },
+        {
+          "name": "liplab.theme",
+          "value": "bc1"
+        },
+        {
+          "name": "liplab.haptic",
+          "value": "on"
+        }
+      ]
+    }
+  ]
+}

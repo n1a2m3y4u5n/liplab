@@ -1,0 +1,138 @@
+{
+ "results": [
+  {
+   "label": "cold",
+   "browser": "chromium",
+   "vp": "820x1180",
+   "cpu": 4,
+   "query": "mode=speak",
+   "readyMs": 4105,
+   "n": 499,
+   "fpsAvg": 49,
+   "fps1pct": 4.2,
+   "long": [
+    90,
+    152,
+    115,
+    356,
+    111,
+    170,
+    535,
+    51,
+    62,
+    193,
+    103,
+    75,
+    95,
+    168,
+    92,
+    250,
+    55,
+    251,
+    212
+   ],
+   "longMax": 535,
+   "bytes": 5707295,
+   "glb": [
+    "mh_head_lite.glb:2.0MB",
+    "mh_outfit_web.glb:1.3MB"
+   ],
+   "heap": 81,
+   "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "states": [
+    "ready"
+   ],
+   "ll": {
+    "marks": {
+     "fetched": 1271,
+     "renderer0": 1271,
+     "env": 1625,
+     "headParsed": 1775,
+     "outfitParsed": 1873,
+     "attached": 1876,
+     "compiled": 2117,
+     "shots": 2119,
+     "preRender": 2644,
+     "firstRender": 2650
+    },
+    "tier": "mid",
+    "step": 0,
+    "dpr": 1.75,
+    "w": 754,
+    "h": 560,
+    "renders": 507,
+    "head": "mh_head_lite.glb",
+    "forced": false
+   }
+  },
+  {
+   "label": "warm",
+   "browser": "chromium",
+   "vp": "820x1180",
+   "cpu": 4,
+   "query": "mode=speak",
+   "readyMs": 5893,
+   "n": 489,
+   "fpsAvg": 49.1,
+   "fps1pct": 4.3,
+   "long": [
+    54,
+    711,
+    138,
+    216,
+    861,
+    650,
+    286,
+    1090,
+    51,
+    57,
+    83,
+    313,
+    57,
+    261,
+    188,
+    80,
+    128,
+    64,
+    100,
+    147,
+    97,
+    61
+   ],
+   "longMax": 1090,
+   "bytes": 2402703,
+   "glb": [
+    "mh_head_lite.glb:0.0MB",
+    "mh_outfit_web.glb:0.0MB"
+   ],
+   "heap": 72,
+   "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "states": [
+    "ready"
+   ],
+   "ll": {
+    "marks": {
+     "fetched": 1389,
+     "renderer0": 1390,
+     "env": 2100,
+     "headParsed": 2560,
+     "outfitParsed": 4345,
+     "attached": 4350,
+     "compiled": 4615,
+     "shots": 4617,
+     "preRender": 5702,
+     "firstRender": 5704
+    },
+    "tier": "mid",
+    "step": 1,
+    "dpr": 1.75,
+    "w": 754,
+    "h": 560,
+    "renders": 498,
+    "head": "mh_head_lite.glb",
+    "forced": false
+   }
+  }
+ ],
+ "errs": []
+}

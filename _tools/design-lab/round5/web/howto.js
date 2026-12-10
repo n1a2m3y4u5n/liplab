@@ -7,6 +7,7 @@
 import { matchRoute } from './routes.js';
 import { icon, doka, toast, esc } from './components.js';
 import { reducedMotion } from './motion.js';
+import { isExhibit, hasSeenGuide, markGuideSeen } from './exhibit.js';
 import {
   startCoachTour,
   stopCoachTour,
@@ -86,10 +87,13 @@ function saveHiddenSet(set) {
 }
 
 function isHidden(id) {
+  // 전시 모드: 저장된 '이제 보지 않기'는 무시하고, 이번 방문에 이미 본 것만 숨긴다.
+  if (isExhibit()) return hasSeenGuide(id);
   return readHiddenSet().has(id);
 }
 
 function hideGuide(id) {
+  if (isExhibit()) { markGuideSeen(id); return; }
   const s = readHiddenSet();
   s.add(id);
   saveHiddenSet(s);
@@ -1651,6 +1655,7 @@ function closeActive({ instant = false, restoreFocus = true, runNext = false } =
 
 function openGuide(guide, { onAfterClose = null, triggerEl = null } = {}) {
   if (!guide) return false;
+  if (isExhibit()) markGuideSeen(guide.id);
   if (activeModal || isCoachActive()) {
     closeActive({ instant: true, restoreFocus: false, runNext: false });
   }

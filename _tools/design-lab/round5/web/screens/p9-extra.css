@@ -758,3 +758,22 @@
   justify-content: space-between;
   gap: 8px;
 }
+
+/* ---------- P9 서버 대화 만들기: 안내 한 줄 ---------- */
+.p9-load-sub {
+  min-height: var(--lh-sm);
+  margin: 0;
+  font-size: var(--t-sm);
+  line-height: var(--lh-sm);
+  color: var(--c-ink-2);
+}
+.p9-gen-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: var(--t-sm);
+  line-height: var(--lh-sm);
+  color: var(--c-ink-2);
+}
+.p9-gen-note svg { flex: none; margin-top: 3px; }

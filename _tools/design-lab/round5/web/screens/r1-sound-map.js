@@ -4,6 +4,7 @@ import { PHONEMES, BAND_LABEL, MAP_STATE_LABEL, CONSONANT_CONTRASTS, CONFUSED, N
 import { staggerIn, haptic } from '../motion.js';
 import { mapLegend, pitchBars } from './t4-records.js';
 import { LIP_GROUPS, SPEAK_DONE_SET } from './dc3-extra.js';
+import { applyLearning } from '../learn-store.js';
 
 const BANDS = ['low', 'mid', 'high'];
 const STATE_ICON = { familiar: 'check', practicing: 'waveform', todo: '' };
@@ -137,6 +138,7 @@ function confusionMatrix() {
 }
 
 export function render(ctx) {
+  applyLearning();
   const sel = ctx.query.get('j') || 'ㅅ';
   const modeParam = ctx.query.get('type');
   const mode = ['listen', 'lips', 'speak'].includes(modeParam) ? modeParam : 'listen';

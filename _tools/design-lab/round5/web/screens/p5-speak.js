@@ -1,20 +1,46 @@
 // P5 · 말하기 연습 (단순화: 보기 설정 1개 + 말하기 시작 + 본보기 듣기 → 완료 후 1.5초 자동 진행)
 import {
-  button, getSavedSpeed,
+  button, getSavedSpeed, toast,
   viewSettingsButton, openViewSettings, icon, doka, visIllust, enhance, esc,
 } from '../components.js';
 import { haptic, setRecording, staggerIn, reducedMotion } from '../motion.js';
 import { ensurePracticeCSS, SPEAK_SESSION_ITEMS } from './practice-extra.js';
 import { prefs } from './dc1-extra.js';
 import { say, stop as stopTts, preload } from '../tts-play.js';
+import { openMic, startRecording, toWav16k, pitchPath, checkSentence } from '../speak-rec.js';
+import { beginSession, logAttempt } from '../learn-store.js';
 
-function renderNoMic() {
+let wireCss = false;
+function ensureWireCSS() {
+  if (wireCss || document.querySelector('link[href*="wire.css"]')) { wireCss = true; return; }
+  wireCss = true;
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = './wire.css';
+  document.head.appendChild(link);
+}
+
+const NOMIC_COPY = {
+  denied: {
+    title: '마이크가 막혀 있어요',
+    text: '이 사이트에서 마이크를 허용하면 바로 시작해요.',
+    steps: ['주소창 왼쪽의 자물쇠(또는 설정) 단추를 눌러요', '‘마이크’를 ‘허용’으로 바꿔요', '아래 ‘마이크 다시 확인’을 눌러요'],
+  },
+  nomic: { title: '마이크를 찾지 못했어요', text: '마이크가 연결돼 있는지 확인한 뒤 다시 눌러 주세요. 듣기 연습은 마이크 없이도 할 수 있어요.' },
+  busy: { title: '마이크를 쓸 수 없어요', text: '다른 앱이 마이크를 쓰고 있을 수 있어요. 그 앱을 닫고 다시 눌러 주세요.' },
+  unsupported: { title: '이 브라우저는 녹음이 안 돼요', text: '크롬·사파리·엣지 최신판에서 열면 녹음할 수 있어요. 듣기 연습은 그대로 할 수 있어요.' },
+  error: { title: '마이크를 열지 못했어요', text: '잠시 뒤에 다시 눌러 주세요.' },
+};
+
+function renderNoMic(reason = 'denied') {
+  const c = NOMIC_COPY[reason] || NOMIC_COPY.denied;
   return `
     <div class="prac-stack" style="max-width:520px;margin:24px auto;width:100%" data-stagger>
       <div class="lip-fallback" role="region" aria-label="마이크 권한 필요">
         ${doka({ pose: 'oops', size: 96, label: '마이크 권한이 필요한 도카' })}
-        <h1 class="lip-fallback__title">마이크가 꺼져 있어요</h1>
-        <p class="lip-fallback__text">주소창에서 마이크를 허용하면 바로 시작해요.</p>
+        <h1 class="lip-fallback__title">${esc(c.title)}</h1>
+        <p class="lip-fallback__text">${esc(c.text)}</p>
+        ${c.steps ? `<ol class="wire-steps">${c.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
       </div>
       <div class="prac-stack">
         ${button({ label: '마이크 다시 확인', variant: 'primary', id: 'btn-speak-retry-mic' })}
@@ -24,13 +50,42 @@ function renderNoMic() {
   `;
 }
 
-function renderItem(item, { recording, hasAttempt, coachText, vol }) {
+function attemptButtons(sfx, canPlay, isLast) {
+  return `${canPlay ? button({ label: '내 녹음 듣기', variant: 'secondary', icon: 'play', block: true, id: `btn-speak-mine-${sfx}` }) : ''}
+    ${button({ label: isLast ? '연습 마치기' : '다음 문장', variant: 'primary', icon: 'arrow-right', block: true, id: `btn-speak-next-${sfx}` })}`;
+}
+
+function resultBlock(r) {
+  if (!r) return '';
+  if (r.kind === 'checking') return `<div class="wire-result" role="status"><p class="wire-result__text"><span class="wire-spin" aria-hidden="true"></span>목소리를 살펴보고 있어요. 잠깐만 기다려 주세요.</p></div>`;
+  const lv = r.level?.loud ? '소리가 너무 커서 조금 깨졌어요. 마이크에서 한 뼘 떨어져 말해 보세요.' : (r.level?.quiet ? '소리가 조금 작았어요. 마이크에 가까이서 말해 보세요.' : '');
+  if (r.kind === 'band') {
+    const lab = ['조금 달라요', '꽤 비슷해요', '아주 가까워요'];
+    return `<div class="wire-result" role="status">
+      <span class="wire-result__tag">참고 결과</span>
+      <p class="wire-result__head">${esc(r.head)}</p>
+      <div class="wire-band" role="img" aria-label="참고 띠 3칸 중 ${r.fill}칸">${[1, 2, 3].map((n) => `<span class="wire-band__tick${n <= r.fill ? ' is-on' : ''}"></span>`).join('')}</div>
+      <div class="wire-band__labels" aria-hidden="true">${lab.map((x) => `<span>${x}</span>`).join('')}</div>
+      <p class="wire-result__text">${esc(r.hint)}${r.focusHint ? ` ${esc(r.focusHint)}` : ''}</p>
+      ${lv ? `<p class="wire-result__text">${esc(lv)}</p>` : ''}
+    </div>`;
+  }
+  return `<div class="wire-result" role="status">
+    <p class="wire-result__head wire-retry">${icon('replay', { size: 'sm' })} ${r.kind === 'login' ? '로그인하면 참고 결과를 볼 수 있어요' : '이번에는 참고 결과가 없어요'}</p>
+    <p class="wire-result__text">${esc(r.text)}</p>
+    ${lv ? `<p class="wire-result__text">${esc(lv)}</p>` : ''}
+    ${r.kind === 'login' ? button({ label: '로그인하기', variant: 'secondary', block: true, href: '#/auth' }) : ''}
+  </div>`;
+}
+
+function renderItem(item, { recording, hasAttempt, coachText, vol, checking = false, path = '', endY = 0, resultHtml = '', isLast = false, canPlay = false }) {
   const phraseHtml = item.parts.map((part, i) => (
     i === item.focusIdx ? `<span class="is-focus">${esc(part)}</span>` : esc(part)
   )).join(' ');
-  const showUserTrace = recording || hasAttempt;
-  const micLabel = recording ? '멈추기' : (hasAttempt ? '다시 말하기' : '말하기 시작');
+  const showUserTrace = hasAttempt && !!path;
+  const micLabel = recording ? '멈추기' : (checking ? '살펴보는 중' : (hasAttempt ? '다시 말하기' : '말하기 시작'));
   const micCls = `btn btn-mic${recording ? ' is-recording' : (hasAttempt ? ' is-done' : ' btn-primary')}`;
+  const micDis = checking ? ' disabled' : '';
 
   const pitchSvg = `
     <div class="speak-chart-wrap" aria-label="음절 구간별 목표 높낮이와 내 목소리 비교">
@@ -55,8 +110,8 @@ function renderItem(item, { recording, hasAttempt, coachText, vol }) {
 
         <path d="${item.bandPath}" fill="url(#sp-band-grad)" />
         <path d="${item.targetPath}" stroke="var(--c-type-speak)" stroke-opacity="0.55" stroke-width="3.5" stroke-dasharray="9 9" stroke-linecap="round" />
-        ${showUserTrace ? `<path id="speak-user-line" d="${item.userPath}" pathLength="1" stroke="var(--c-type-speak)" stroke-width="5.5" stroke-linecap="round" />` : ''}
-        ${hasAttempt && !recording ? `<circle id="speak-user-dot" cx="696" cy="${item.endY}" r="9" fill="#FFFFFF" stroke="var(--c-type-speak)" stroke-width="4" />` : ''}
+        ${showUserTrace ? `<path id="speak-user-line" d="${path}" pathLength="1" stroke="var(--c-type-speak)" stroke-width="5.5" stroke-linecap="round" />` : ''}
+        ${hasAttempt && !recording && path ? `<circle id="speak-user-dot" cx="696" cy="${endY}" r="9" fill="#FFFFFF" stroke="var(--c-type-speak)" stroke-width="4" />` : ''}
       </svg>
     </div>
     <div class="speak-xaxis" aria-hidden="true">
@@ -85,13 +140,14 @@ function renderItem(item, { recording, hasAttempt, coachText, vol }) {
         </div>
 
         <div class="speak-coach" id="speak-coach" role="status" aria-live="polite">${esc(coachText)}</div>
+        <div id="speak-result" aria-live="polite">${resultHtml}</div>
       </section>
 
       <aside class="speak-panel" data-stagger aria-label="말하기 조작">
         <div class="speak-score-big only-pc">
           <div class="speak-score-hero">
             ${visIllust('intro-feat-speak', { decorative: true })}
-            <p class="speak-shape-note">${hasAttempt ? '목표 높낮이 띠를 잘 따라갔어요' : '목표 띠를 보며 편하게 말해 보세요'}</p>
+            <p class="speak-shape-note">${hasAttempt ? '내 목소리 높낮이를 선으로 그렸어요' : '목표 띠를 보며 편하게 말해 보세요'}</p>
           </div>
           <div class="speak-guide-tips">
             <div class="speak-guide-row"><span>강조 말</span><strong>${esc(item.parts[item.focusIdx] || '')}</strong></div>
@@ -100,22 +156,24 @@ function renderItem(item, { recording, hasAttempt, coachText, vol }) {
         </div>
 
         <div class="speak-mic-row only-mobile">
-          <button type="button" class="${micCls}" id="btn-speak-mic-m" aria-pressed="${recording}">
+          <button type="button" class="${micCls}" id="btn-speak-mic-m" aria-pressed="${recording}"${micDis}>
             ${icon('mic', { size: 'sm', fill: true })}
             <span>${esc(micLabel)}</span>
           </button>
           ${button({ label: '본보기 듣기', variant: 'secondary', icon: 'speaker', block: true, id: 'btn-speak-sample-m' })}
+          ${hasAttempt ? attemptButtons('m', canPlay, isLast) : ''}
         </div>
 
         <div class="speak-mic-wrap only-pc" style="padding:12px 0">
-          <button type="button" class="${micCls}" id="btn-speak-mic-pc" aria-pressed="${recording}">
+          <button type="button" class="${micCls}" id="btn-speak-mic-pc" aria-pressed="${recording}"${micDis}>
             ${icon('mic', { size: 'sm', fill: true })}
             <span>${esc(micLabel)}</span>
           </button>
         </div>
 
-        <div class="only-pc">
+        <div class="only-pc wire-actions">
           ${button({ label: '본보기 듣기', variant: 'secondary', icon: 'speaker', block: true, id: 'btn-speak-sample-pc' })}
+          ${hasAttempt ? attemptButtons('pc', canPlay, isLast) : ''}
         </div>
       </aside>
     </div>
@@ -126,11 +184,12 @@ const READY_COACH = '목표 높낮이 선을 보며 따라 말해 보세요.';
 
 export function render(ctx) {
   ensurePracticeCSS();
+  ensureWireCSS();
   const nomic = ctx.query.get('nomic') === '1';
   const first = SPEAK_SESSION_ITEMS[0];
   return `<div class="page speak-page">
     <div id="speak-slot">
-      ${nomic ? renderNoMic() : renderItem(first, { recording: false, hasAttempt: false, coachText: READY_COACH, vol: 0 })}
+      ${nomic ? renderNoMic('denied') : renderItem(first, { recording: false, hasAttempt: false, coachText: READY_COACH, vol: 0 })}
     </div>
   </div>`;
 }
@@ -138,16 +197,20 @@ export function render(ctx) {
 export function mount(root, ctx) {
   let idx = 0;
   let recording = false;
+  let checking = false;
   let hasAttempt = false;
-  let nomic = ctx.query.get('nomic') === '1';
+  let nomic = ctx.query.get('nomic') === '1' ? 'denied' : '';
   let speed = getSavedSpeed(prefs().slow ? '0.75' : '1');
   let coachText = READY_COACH;
   let vol = 0;
   let cleanSlot = null;
-  let recTimer = 0;
-  let autoTimer = 0;
-  let volInterval = 0;
+  let rec = null; // 녹음 중인 것
+  let mine = null; // { url, path, endY, result }
+  let audio = null;
+  let gone = false;
+  let seq = 0;
   preload(SPEAK_SESSION_ITEMS.map((x) => x.parts.join(' ')));
+  beginSession('speak');
 
   const extra = ctx.setFocusExtra(viewSettingsButton({ id: 'btn-speak-vset' }));
 
@@ -177,48 +240,94 @@ export function mount(root, ctx) {
   };
   extra?.querySelector('#btn-speak-vset')?.addEventListener('click', openVset);
 
-  const stopRecording = (finish = false) => {
-    if (!recording) return;
-    recording = false;
-    setRecording(false);
-    clearTimeout(recTimer);
-    clearInterval(volInterval);
-    if (finish) {
-      const item = SPEAK_SESSION_ITEMS[idx];
-      hasAttempt = true;
-      coachText = item.coach;
-      vol = 0.64;
-      autoTimer = window.setTimeout(goNext, 1500);
-    }
+  const freeMine = () => {
+    if (audio) { try { audio.pause(); } catch { /* ignore */ } audio = null; }
+    if (mine?.url) URL.revokeObjectURL(mine.url);
+    mine = null;
+  };
+
+  const startRecording_ = async () => {
+    if (checking) return;
+    if (recording) { await finishRecording(); return; }
+    stopTts();
+    if (audio) { audio.pause(); audio = null; }
+    haptic('select');
+    const mic = await openMic();
+    if (gone) { mic.stream?.getTracks().forEach((t) => t.stop()); return; }
+    if (mic.error) { nomic = mic.error; rerender(); return; }
+    freeMine();
+    hasAttempt = false;
+    recording = true;
+    setRecording(true);
+    coachText = '듣고 있어요 · 다 말하면 ‘멈추기’를 눌러요';
+    vol = 0.05;
+    rec = startRecording(mic.stream, {
+      onLevel(v) {
+        vol = v;
+        root.querySelector('#speak-vol-fill')?.style.setProperty('--vol', v.toFixed(2));
+      },
+      onAutoStop: () => { finishRecording(); },
+    });
     rerender();
   };
 
-  const startRecording = () => {
-    clearTimeout(autoTimer);
-    if (recording) {
-      stopRecording(true);
+  async function finishRecording() {
+    if (!recording || !rec) return;
+    const my = ++seq;
+    const r = rec;
+    rec = null;
+    recording = false;
+    setRecording(false);
+    checking = true;
+    coachText = '녹음을 마쳤어요';
+    const item = SPEAK_SESSION_ITEMS[idx];
+    const text = item.parts.join(' ');
+    const got = await r.stop();
+    if (gone || my !== seq) { URL.revokeObjectURL(got.url); return; }
+    mine = { url: got.url, path: '', endY: 160, result: { kind: 'checking' } };
+    hasAttempt = true;
+    rerender();
+    if (got.durationMs < 400) {
+      checking = false;
+      mine.result = { kind: 'abstain', text: '너무 짧게 녹음됐어요. 문장 끝까지 말해 볼까요?' };
+      rerender();
       return;
     }
-    recording = true;
-    setRecording(true);
-    coachText = '듣는 중 · 진동 꺼짐';
-    vol = 0.48;
-    rerender();
-
-    const line = root.querySelector('#speak-user-line');
-    const volFill = root.querySelector('#speak-vol-fill');
-    if (line && !reducedMotion()) {
-      line.style.strokeDasharray = '1';
-      line.style.strokeDashoffset = '1';
-      line.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 1900, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+    let wav = null;
+    try {
+      wav = await toWav16k(got.blob);
+    } catch {
+      checking = false;
+      mine.result = { kind: 'invalid', text: '녹음을 읽지 못했어요. 한 번 더 말해 볼까요?' };
+      rerender();
+      return;
     }
-    let step = 0;
-    volInterval = window.setInterval(() => {
-      step += 1;
-      const v = 0.42 + 0.28 * Math.abs(Math.sin(step * 0.7));
-      if (volFill) volFill.style.setProperty('--vol', v.toFixed(2));
-    }, 180);
-    recTimer = window.setTimeout(() => stopRecording(true), 2100);
+    const p = pitchPath(wav.samples);
+    mine.path = p.d;
+    mine.endY = p.endY;
+    rerender();
+    const result = await checkSentence(wav.bytes, text);
+    if (gone || my !== seq) return;
+    checking = false;
+    if (result.kind === 'band' && item.focusIdx != null && result.band !== 'high') {
+      result.focusHint = `‘${item.parts[item.focusIdx]}’ 부분을 한 번 더 들어 보세요.`;
+    }
+    mine.result = result;
+    coachText = result.kind === 'band' ? '녹음과 참고 결과예요' : '녹음은 들어 볼 수 있어요';
+    logAttempt({ kind: 'speak', item: text, ok: result.kind === 'band' ? result.band !== 'low' : true, ms: got.durationMs, extra: result.kind === 'band' ? { band: result.band } : {} });
+    haptic(result.kind === 'band' && result.band !== 'low' ? 'ok' : 'select');
+    rerender();
+  }
+
+  const playMine = () => {
+    if (!mine?.url) return;
+    stopTts();
+    if (audio) { audio.pause(); audio = null; }
+    audio = new Audio(mine.url);
+    const btns = [...root.querySelectorAll('[id^="btn-speak-mine-"]')];
+    audio.onended = () => { btns.forEach((b) => b.querySelector('span')?.replaceChildren('내 녹음 듣기')); };
+    audio.play().catch(() => { toast('녹음을 재생하지 못했어요'); });
+    btns.forEach((b) => b.querySelector('span')?.replaceChildren('듣는 중…'));
   };
 
   const playSampleVisual = () => {
@@ -231,6 +340,7 @@ export function mount(root, ctx) {
     if (line && !reducedMotion()) {
       line.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: Math.round(600 / rate), easing: 'ease-out' });
     }
+    if (audio) { audio.pause(); audio = null; }
     if (item) {
       say(item.parts.join(' '), {
         rate,
@@ -242,8 +352,10 @@ export function mount(root, ctx) {
   };
 
   const goNext = () => {
-    clearTimeout(autoTimer);
-    stopRecording(false);
+    if (recording && rec) { rec.cancel(); rec = null; recording = false; setRecording(false); }
+    seq += 1;
+    checking = false;
+    freeMine();
     if (idx < SPEAK_SESSION_ITEMS.length - 1) {
       idx += 1;
       hasAttempt = false;
@@ -262,30 +374,46 @@ export function mount(root, ctx) {
     if (cleanSlot) { cleanSlot(); cleanSlot = null; }
     const item = SPEAK_SESSION_ITEMS[idx];
     slot.innerHTML = nomic
-      ? renderNoMic()
-      : renderItem(item, { recording, hasAttempt, coachText, vol });
+      ? renderNoMic(nomic)
+      : renderItem(item, {
+        recording, checking, hasAttempt, coachText, vol,
+        path: mine?.path || '', endY: mine?.endY || 160,
+        resultHtml: hasAttempt ? resultBlock(mine?.result) : '',
+        canPlay: !!mine?.url, isLast: idx >= SPEAK_SESSION_ITEMS.length - 1,
+      });
     cleanSlot = enhance(slot);
     bindCurrent();
+    const line = slot.querySelector('#speak-user-line');
+    if (line && hasAttempt && mine?.path && !reducedMotion() && !mine.drawn) {
+      mine.drawn = true;
+      line.style.strokeDasharray = '1';
+      line.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 900, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+    }
   }
 
   function bindCurrent() {
     const item = SPEAK_SESSION_ITEMS[idx];
-    ctx.setFocusFallback?.(nomic);
+    ctx.setFocusFallback?.(!!nomic);
     ctx.setFocusProgress(item.n, item.total);
 
     if (nomic) {
-      root.querySelector('#btn-speak-retry-mic')?.addEventListener('click', () => {
-        nomic = false;
+      root.querySelector('#btn-speak-retry-mic')?.addEventListener('click', async () => {
         haptic('select');
+        const mic = await openMic();
+        if (mic.stream) { mic.stream.getTracks().forEach((t) => t.stop()); nomic = ''; } else nomic = mic.error;
         rerender();
       });
       return;
     }
 
-    root.querySelector('#btn-speak-mic-m')?.addEventListener('click', startRecording);
-    root.querySelector('#btn-speak-mic-pc')?.addEventListener('click', startRecording);
+    root.querySelector('#btn-speak-mic-m')?.addEventListener('click', startRecording_);
+    root.querySelector('#btn-speak-mic-pc')?.addEventListener('click', startRecording_);
     root.querySelector('#btn-speak-sample-m')?.addEventListener('click', playSampleVisual);
     root.querySelector('#btn-speak-sample-pc')?.addEventListener('click', playSampleVisual);
+    ['m', 'pc'].forEach((k) => {
+      root.querySelector(`#btn-speak-mine-${k}`)?.addEventListener('click', playMine);
+      root.querySelector(`#btn-speak-next-${k}`)?.addEventListener('click', goNext);
+    });
   }
 
   bindCurrent();
@@ -294,17 +422,18 @@ export function mount(root, ctx) {
 
   const onKey = (e) => {
     if (nomic || document.querySelector('#overlay-root .scrim')) return;
-    if (e.code === 'Space') { e.preventDefault(); startRecording(); }
-    else if (e.key === 'Enter' && !recording) { e.preventDefault(); goNext(); }
+    if (e.target?.closest?.('button, a, input, textarea')) return;
+    if (e.code === 'Space') { e.preventDefault(); startRecording_(); }
+    else if (e.key === 'Enter' && !recording && !checking && hasAttempt) { e.preventDefault(); goNext(); }
   };
   document.addEventListener('keydown', onKey);
 
   return () => {
+    gone = true;
     stopTts();
     setRecording(false);
-    clearTimeout(recTimer);
-    clearTimeout(autoTimer);
-    clearInterval(volInterval);
+    try { rec?.cancel(); } catch { /* ignore */ }
+    freeMine();
     document.removeEventListener('keydown', onKey);
     if (cleanSlot) cleanSlot();
   };

@@ -1,0 +1,80 @@
+{
+ "results": [
+  {
+   "label": "cold",
+   "browser": "chromium",
+   "vp": "820x1180",
+   "cpu": 4,
+   "query": "mode=speak",
+   "readyMs": 3266,
+   "n": 468,
+   "fpsAvg": 47,
+   "fps1pct": 2.2,
+   "long": [
+    57,
+    412,
+    1419,
+    219,
+    66,
+    1562,
+    276
+   ],
+   "longMax": 1562,
+   "bytes": 14316994,
+   "glb": [
+    "mh_head_lite.glb:2.0MB",
+    "mh_outfit_web.glb:1.3MB",
+    "mh_head_hq.glb:5.2MB",
+    "mh_outfit_hq.glb:3.4MB"
+   ],
+   "heap": 254,
+   "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "states": [
+    "ready"
+   ]
+  },
+  {
+   "label": "warm",
+   "browser": "chromium",
+   "vp": "820x1180",
+   "cpu": 4,
+   "query": "mode=speak",
+   "readyMs": 2359,
+   "n": 430,
+   "fpsAvg": 44.1,
+   "fps1pct": 2.5,
+   "long": [
+    306,
+    659,
+    207,
+    50,
+    1157,
+    316,
+    51,
+    55,
+    111,
+    85,
+    155,
+    103,
+    66,
+    206,
+    93,
+    97
+   ],
+   "longMax": 1157,
+   "bytes": 2391550,
+   "glb": [
+    "mh_head_lite.glb:0.0MB",
+    "mh_outfit_web.glb:0.0MB",
+    "mh_head_hq.glb:0.0MB",
+    "mh_outfit_hq.glb:0.0MB"
+   ],
+   "heap": 254,
+   "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "states": [
+    "ready"
+   ]
+  }
+ ],
+ "errs": []
+}

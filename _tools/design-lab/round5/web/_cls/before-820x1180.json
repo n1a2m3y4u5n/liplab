@@ -1,0 +1,641 @@
+[
+ {
+  "p": "/onboarding/welcome",
+  "w": 820,
+  "direct": 0.00015381846399618835,
+  "dsrc": [],
+  "nav": 0.9184115704766642,
+  "nsrc": [
+   "3780ms 0.918 main#view.view i.-entering 58->64 h1122->1116 | button#btn-theme-switcher.theme-fab 0->1090 h125->90 | div.app-header__action. 60->60 h56->56"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/onboarding/level",
+  "w": 820,
+  "direct": 0.00015381846399618835,
+  "dsrc": [],
+  "nav": 0.9184115704766642,
+  "nsrc": [
+   "3810ms 0.918 main#view.view i.-entering 58->64 h1122->1116 | button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/onboarding/audiogram",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.9184115704766642,
+  "nsrc": [
+   "3781ms 0.918 main#view.view i.-entering 58->64 h1122->1116 | button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/onboarding/sound-check",
+  "w": 820,
+  "direct": 0.033036387427218136,
+  "dsrc": [
+   "98ms 0.033 button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "nav": 0.9184115704766642,
+  "nsrc": [
+   "3831ms 0.918 main#view.view i.-entering 58->64 h1122->1116 | button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/onboarding/result",
+  "w": 820,
+  "direct": 0.033036387427218136,
+  "dsrc": [
+   "75ms 0.033 button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "nav": 0.9184115704766642,
+  "nsrc": [
+   "3810ms 0.918 main#view.view i.-entering 58->64 h1122->1116 | button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/today",
+  "w": 820,
+  "direct": 0.000210031490088179,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice",
+  "w": 820,
+  "direct": 0.00015381846399618835,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/cards",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/records",
+  "w": 820,
+  "direct": 0.000008112418634959116,
+  "dsrc": [],
+  "nav": 0.000008112418634959116,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/settings",
+  "w": 820,
+  "direct": 0.00015381846399618835,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/listen",
+  "w": 820,
+  "direct": 0.03207778638042054,
+  "dsrc": [
+   "317ms 0.032 button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "nav": 0.9184115704766642,
+  "nsrc": [
+   "3989ms 0.918 main#view.view i.-entering 58->72 h1122->1108 | button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "how": "tap"
+ },
+ {
+  "p": "/practice/listen/units",
+  "w": 820,
+  "direct": 0.00015381846399618835,
+  "dsrc": [],
+  "nav": 0.05062235169491525,
+  "nsrc": [
+   "3799ms 0.051 div.page 58->0 h1122->1180 | div.v4-t1-layout 52->58 h988->1091 | div.app-header__row 2->2 h56->63"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/lipread",
+  "w": 820,
+  "direct": 0.032108927229524735,
+  "dsrc": [
+   "74ms 0.032 button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "nav": 0.9184427113257684,
+  "nsrc": [
+   "4507ms 0.918 main#view.view i.-entering 58->72 h1122->1108 | button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/lipread/compare",
+  "w": 820,
+  "direct": 0.00008645145073254812,
+  "dsrc": [],
+  "nav": 0.04923899382361391,
+  "nsrc": [
+   "5618ms 0.049 div.page 58->0 h1122->1180 | div.v4-t1-layout 52->42 h988->1091 | div.app-header__row 2->2 h56->63"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/speak",
+  "w": 820,
+  "direct": 0.00011208932112303026,
+  "dsrc": [],
+  "nav": 0.9184115704766642,
+  "nsrc": [
+   "4459ms 0.918 main#view.view i.-entering 58->72 h1122->1108 | button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/situation",
+  "w": 820,
+  "direct": 0.00015381846399618835,
+  "dsrc": [],
+  "nav": 0.04915254237288136,
+  "nsrc": [
+   "3763ms 0.049 main#view.view i.-entering 58->0 h1122->1180 | div.app-header__row 2->2 h56->63 | a.btn btn-chip i.-line only-mobile 0->0 h62->70"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/review",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.9184115704766642,
+  "nsrc": [
+   "3761ms 0.918 main#view.view i.-entering 58->72 h1122->1108 | button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/complete",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.9567796610169491,
+  "nsrc": [
+   "3753ms 0.957 main#view.view i.-entering 58->0 h1122->1180 | button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/my-situation",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.04915254237288136,
+  "nsrc": [
+   "3773ms 0.049 main#view.view i.-entering 58->0 h1122->1180 | div.app-header__row 2->2 h56->63 | a.btn btn-chip i.-line only-mobile 0->0 h62->70"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/my-situation/loading",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.9567796610169491,
+  "nsrc": [
+   "3751ms 0.957 main#view.view i.-entering 58->0 h1122->1180 | div.v4-t1-layout 52->198 h988->982 | button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/my-situation/play",
+  "w": 820,
+  "direct": 0.000029410801931740947,
+  "dsrc": [],
+  "nav": 0.8889732356420043,
+  "nsrc": [
+   "4136ms 0.889 div.v4-t1-layout 111->90 h1048->983 | button#btn-theme-switcher.theme-fab 0->1090 h125->90 | div.app-header__action. 56->57 h60->46"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/my-situation/done",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.9567796610169491,
+  "nsrc": [
+   "3760ms 0.957 main#view.view i.-entering 58->0 h1122->1180 | button#btn-theme-switcher.theme-fab 0->1090 h125->90 | div.app-header__action. 2->3 h60->46"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/cards/show",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.9567796610169491,
+  "nsrc": [
+   "3761ms 0.957 main#view.view i.-entering 58->0 h1122->1180 | div.v4-t1-layout 55->198 h1048->982 | button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/cards/edit",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.04915254237288136,
+  "nsrc": [
+   "3756ms 0.049 div.page 58->0 h1122->1180 | div.v4-t1-layout 55->58 h1048->1091 | div.app-header__action. 2->2 h60->63"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/cards/across",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.9567796610169491,
+  "nsrc": [
+   "3763ms 0.957 div.page 58->0 h1122->1180 | div.v4-t1-layout 55->52 h1048->988 | button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/cards/together",
+  "w": 820,
+  "direct": 0.00015381846399618835,
+  "dsrc": [],
+  "nav": 0.04915254237288136,
+  "nsrc": [
+   "3764ms 0.049 main#view.view i.-entering 58->0 h1122->1180 | div.app-header__action. 2->2 h60->63 | a.btn btn-chip i.-line only-mobile 0->0 h67->70"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/records/sound-map",
+  "w": 820,
+  "direct": 0.00015381846399618835,
+  "dsrc": [],
+  "nav": 0.04915254237288136,
+  "nsrc": [
+   "3761ms 0.049 div.page 58->0 h1122->1180 | div.v4-t1-layout 55->58 h1048->1091 | div.app-header__action. 2->2 h60->63"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/records/trends",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.04915254237288136,
+  "nsrc": [
+   "3767ms 0.049 div.page 58->0 h1122->1180 | div.v4-t1-layout 55->58 h1048->1091 | div.app-header__action. 2->2 h60->63"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/records/hard-words",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.04915254237288136,
+  "nsrc": [
+   "3761ms 0.049 div.page 58->0 h1122->1180 | div.v4-t1-layout 55->58 h1048->1091 | div.app-header__action. 2->2 h60->63"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/records/report",
+  "w": 820,
+  "direct": 0.00015381846399618835,
+  "dsrc": [],
+  "nav": 0.04915254237288136,
+  "nsrc": [
+   "3764ms 0.049 main#view.view i.-entering 58->0 h1122->1180 | div.app-header__action. 2->2 h60->63 | a.btn btn-chip i.-line only-mobile 0->0 h67->70"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/profile",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.04915254237288136,
+  "nsrc": [
+   "3764ms 0.049 main#view.view i.-entering 58->0 h1122->1180 | div.app-header__action. 2->2 h60->63 | a.btn btn-chip i.-line only-mobile 0->0 h67->70"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/accessibility",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.04915254237288136,
+  "nsrc": [
+   "3767ms 0.049 div.page 58->0 h1122->1180 | div.v4-t1-layout 55->58 h1048->1091 | div.app-header__action. 2->2 h60->63"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/homework",
+  "w": 820,
+  "direct": 0.00015381846399618835,
+  "dsrc": [],
+  "nav": 0.04915254237288136,
+  "nsrc": [
+   "3809ms 0.049 div.page 58->0 h1122->1180 | div.v4-t1-layout 55->33 h1048->1086 | div.app-header__action. 2->3 h60->52"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/plans",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.04915254237288136,
+  "nsrc": [
+   "3766ms 0.049 div.page 58->0 h1122->1180 | div.v4-t1-layout 55->58 h1048->1091 | div.app-header__action. 2->2 h60->63"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/account",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.04915254237288136,
+  "nsrc": [
+   "4828ms 0.049 main#view.view i.-entering 58->0 h1122->1180 | div.app-header__action. 2->2 h60->63 | a.btn btn-chip i.-line only-mobile 0->0 h67->70"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/help",
+  "w": 820,
+  "direct": 0.00015381846399618835,
+  "dsrc": [],
+  "nav": 0.04915254237288136,
+  "nsrc": [
+   "8328ms 0.049 main#view.view i.-entering 58->0 h1122->1180 | div.app-header__action. 2->2 h60->63 | a.btn btn-chip i.-line only-mobile 0->0 h67->70"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/help/contact",
+  "w": 820,
+  "direct": 0.00015381846399618835,
+  "dsrc": [],
+  "nav": 0.04915254237288136,
+  "nsrc": [
+   "4150ms 0.049 div.page 58->0 h1122->1180 | div.v4-t1-layout 55->58 h1048->1091 | div.app-header__action. 2->2 h60->63"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/help/contact/done",
+  "w": 820,
+  "direct": 0.00011208932112303026,
+  "dsrc": [],
+  "nav": 0.9567796610169491,
+  "nsrc": [
+   "3819ms 0.957 main#view.view i.-entering 58->0 h1122->1180 | button#btn-theme-switcher.theme-fab 0->1090 h125->90 | div.app-header__action. 2->2 h60->56"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/help/inquiries",
+  "w": 820,
+  "direct": 0.00015381846399618835,
+  "dsrc": [],
+  "nav": 0.04915254237288136,
+  "nsrc": [
+   "6270ms 0.049 main#view.view i.-entering 58->0 h1122->1180 | div.app-header__action. 2->2 h60->63 | a.btn btn-chip i.-line only-mobile 0->0 h67->70"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/help/inquiries/1",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.04915254237288136,
+  "nsrc": [
+   "3777ms 0.049 main#view.view i.-entering 58->0 h1122->1180 | div.app-header__action. 2->2 h60->63 | a.btn btn-chip i.-line only-mobile 0->0 h67->70"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/error",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.9567796610169491,
+  "nsrc": [
+   "3757ms 0.957 div.page 58->0 h1122->1180 | div.v4-t1-layout 55->52 h1048->988 | button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/story",
+  "w": 820,
+  "direct": 0.00015381846399618835,
+  "dsrc": [],
+  "nav": 0.04915254237288136,
+  "nsrc": [
+   "3806ms 0.049 main#view.view i.-entering 58->0 h1122->1180 | div.app-header__action. 2->2 h60->63 | a.btn btn-chip i.-line only-mobile 0->0 h67->70"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/story/intro",
+  "w": 820,
+  "direct": 0.033036387427218136,
+  "dsrc": [
+   "54ms 0.033 button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "nav": 0.9567796610169491,
+  "nsrc": [
+   "3772ms 0.957 main#view.view i.-entering 58->0 h1122->1180 | button#btn-theme-switcher.theme-fab 0->1090 h125->90 | div.app-header__action. 2->2 h60->56"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/story/play",
+  "w": 820,
+  "direct": 0.03192396791642435,
+  "dsrc": [
+   "107ms 0.032 button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "nav": 0.9184115704766642,
+  "nsrc": [
+   "3807ms 0.918 main#view.view i.-entering 58->72 h1122->1108 | button#btn-theme-switcher.theme-fab 0->1090 h125->90 | a.btn btn-chip i.-line only-mobile 69->70 h68->62"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/story/done",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.9567865981749357,
+  "nsrc": [
+   "3777ms 0.957 main#view.view i.-entering 58->0 h1122->1180 | button#btn-theme-switcher.theme-fab 0->1090 h125->90 | div.app-header__action. 2->2 h60->56"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/play/quiz",
+  "w": 820,
+  "direct": 0.03192396791642435,
+  "dsrc": [
+   "58ms 0.032 button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "nav": 0.9184115704766642,
+  "nsrc": [
+   "3756ms 0.918 div.page 58->72 h1122->1108 | button#btn-theme-switcher.theme-fab 0->1090 h125->90 | a.btn btn-chip i.-line only-mobile 69->70 h68->62"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play/ball",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.9184115704766642,
+  "nsrc": [
+   "3761ms 0.918 div.page 58->72 h1122->1108 | button#btn-theme-switcher.theme-fab 0->1090 h125->90 | a.btn btn-chip i.-line only-mobile 69->70 h68->62"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play/situation",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.9184115704766642,
+  "nsrc": [
+   "3750ms 0.918 div.page 58->72 h1122->1108 | button#btn-theme-switcher.theme-fab 0->1090 h125->90 | a.btn btn-chip i.-line only-mobile 69->70 h68->62"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play/route",
+  "w": 820,
+  "direct": 0.033036387427218136,
+  "dsrc": [
+   "80ms 0.033 button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "nav": 0.9184115704766642,
+  "nsrc": [
+   "3797ms 0.918 main#view.view i.-entering 58->72 h1122->1108 | button#btn-theme-switcher.theme-fab 0->1090 h125->90 | a.btn btn-chip i.-line only-mobile 69->70 h68->62"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play/twenty",
+  "w": 820,
+  "direct": 0.033036387427218136,
+  "dsrc": [
+   "61ms 0.033 button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "nav": 0.9184115704766642,
+  "nsrc": [
+   "3762ms 0.918 div.page 58->72 h1122->1108 | button#btn-theme-switcher.theme-fab 0->1090 h125->90 | a.btn btn-chip i.-line only-mobile 69->70 h68->62"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play/hidden",
+  "w": 820,
+  "direct": 0.03192396791642435,
+  "dsrc": [
+   "67ms 0.032 button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "nav": 0.9184115704766642,
+  "nsrc": [
+   "3785ms 0.918 main#view.view i.-entering 58->72 h1122->1108 | button#btn-theme-switcher.theme-fab 0->1090 h125->90 | a.btn btn-chip i.-line only-mobile 69->70 h68->62"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play/riddle",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.9184115704766642,
+  "nsrc": [
+   "3780ms 0.918 main#view.view i.-entering 58->72 h1122->1108 | button#btn-theme-switcher.theme-fab 0->1090 h125->90 | a.btn btn-chip i.-line only-mobile 69->70 h68->62"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/rank",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.04915254237288136,
+  "nsrc": [
+   "3778ms 0.049 main#view.view i.-entering 58->0 h1122->1180 | div.app-header__action. 2->2 h60->63 | a.btn btn-chip i.-line only-mobile 0->0 h67->70"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/rank/play",
+  "w": 820,
+  "direct": 0.03192396791642435,
+  "dsrc": [
+   "52ms 0.032 button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "nav": 0.9184115704766642,
+  "nsrc": [
+   "3769ms 0.918 main#view.view i.-entering 58->72 h1122->1108 | button#btn-theme-switcher.theme-fab 0->1090 h125->90 | a.btn btn-chip i.-line only-mobile 69->70 h68->62"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/rank/result",
+  "w": 820,
+  "direct": 0.033111315083274355,
+  "dsrc": [
+   "43ms 0.033 button#btn-theme-switcher.theme-fab 0->1090 h125->90"
+  ],
+  "nav": 0.9568546680455223,
+  "nsrc": [
+   "3761ms 0.957 main#view.view i.-entering 58->0 h1122->1180 | button#btn-theme-switcher.theme-fab 0->1090 h125->90 | div.app-header__action. 2->2 h60->56"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/rank/board",
+  "w": 820,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.04915254237288136,
+  "nsrc": [
+   "3777ms 0.049 main#view.view i.-entering 58->0 h1122->1180 | div.app-header__action. 2->2 h60->63 | a.btn btn-chip i.-line only-mobile 0->0 h67->70"
+  ],
+  "how": "hash"
+ }
+]

@@ -20,6 +20,7 @@ DETAILS: dict[str, str] = {
     "BAD_REQUEST": "요청을 처리하지 못했어요.",
     "VALIDATION_FAILED": "입력한 값을 다시 확인해 주세요.",
     "UNAUTHENTICATED": "다시 로그인해 주세요.",
+    "EXHIBIT_LOCKED": "체험 계정에서는 쓸 수 없는 기능이에요.",
     "INVALID_CREDENTIALS": "이메일이나 비밀번호가 맞지 않아요.",
     "ACCOUNT_LOCKED": "로그인 시도가 많았어요. 15분 뒤에 다시 해 주세요.",
     "ACCOUNT_PENDING_DELETION": "삭제를 기다리는 계정이에요. 되살리려면 계정 복구를 해 주세요.",
@@ -60,6 +61,12 @@ DETAILS: dict[str, str] = {
     "RATE_LIMITED": "잠시 뒤에 다시 해 주세요.",
     "SCORER_BUSY": "지금 요청이 많아요. 잠시 뒤에 다시 해 주세요.",
     "KEY_DESTROYED": "지워진 데이터예요.",
+    "GEN_UNAVAILABLE": "지금은 대화를 새로 만들 수 없어요. 예시 대화로 연습해 주세요.",
+    "GEN_FAILED": "대화를 만들지 못했어요. 잠시 뒤에 다시 해 주세요.",
+    "GEN_DECLINED": "이 상황으로는 대화를 만들 수 없어요. 일상 상황으로 다시 적어 주세요.",
+    "GEN_UNAVAILABLE": "지금은 대화를 새로 만들 수 없어요. 예시 대화로 연습해 주세요.",
+    "GEN_FAILED": "대화를 만들지 못했어요. 잠시 뒤에 다시 해 주세요.",
+    "GEN_DECLINED": "이 상황으로는 대화를 만들 수 없어요. 일상 상황으로 다시 적어 주세요.",
     "INTERNAL": "문제가 생겼어요. 잠시 뒤에 다시 해 주세요.",
 }
 

@@ -255,6 +255,13 @@ export async function login({ email, password }) {
   return data;
 }
 
+/** 전시 모드: 데모 계정으로 바로 로그인(서버가 LIPLAB_EXHIBIT_DEMO=true 일 때만 열림). */
+export async function demoLogin() {
+  const data = await rawFetch('/auth/demo', { method: 'POST', csrf: false });
+  setSignedIn(data);
+  return data;
+}
+
 export async function logout() {
   try {
     await rawFetch('/auth/logout', { method: 'POST' });
@@ -349,14 +356,22 @@ export async function requireLogin(next = location.hash || '#/today') {
   return false;
 }
 
+/** 로그인한 사용자의 JSON POST(대화 만들기 등). 실패하면 AuthApiError. */
+export async function apiPost(path, body) {
+  await getSession();
+  return rawFetch(path, { method: 'POST', body });
+}
+
 export const authClient = {
   SERVER_DOWN_MSG,
+  apiPost,
   getSession,
   getCachedSession,
   getProviders,
   subscribe,
   signup,
   login,
+  demoLogin,
   logout,
   logoutAll,
   listSessions,

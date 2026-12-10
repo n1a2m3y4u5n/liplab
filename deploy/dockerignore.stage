@@ -1,0 +1,9 @@
+# 스테이징 문맥 안에서 쓰는 .dockerignore(stage.sh 가 _stage/.dockerignore 로 복사)
+**/__pycache__
+**/*.pyc
+**/.env
+**/.env.*
+**/.venv
+**/*.db
+**/*.log
+**/.git

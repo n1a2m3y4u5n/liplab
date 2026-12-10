@@ -1,0 +1,12 @@
+import { mk, signup, btns, txt } from './lib.mjs';
+const t = await mk('p1-elder',{width:390,height:844});
+const {page}=t;
+await signup(t,'elder');
+await page.click('text=내 듣기 상태 알려 주기'); await page.waitForTimeout(1000);
+const step=async(label,sel)=>{ try{ await page.locator(sel).first().click({timeout:4000}); }catch(e){console.log('CLICKFAIL',sel)} await page.waitForTimeout(1200); console.log('>>',label,'|',(await txt(page,330))); const a=await t.audit(); if(a.hscroll) console.log('HSCROLL',a.hscroll); await t.shot(label);};
+await step('o1-pick','text=보청기');
+console.log((await btns(page)).slice(0,10).join(' ; '));
+await step('o1-next','text=다음으로');
+console.log((await btns(page)).slice(0,14).join(' ; '));
+console.log(t.log.filter(l=>!/preloaded/.test(l)));
+await t.browser.close();

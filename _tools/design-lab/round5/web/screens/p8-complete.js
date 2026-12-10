@@ -5,7 +5,8 @@
 import {
   card, button, metric, progress, notice, listRow, list, openSheet, toast, doka, icon, esc,
 } from '../components.js';
-import { NOTICE, USER } from '../data.js';
+import { NOTICE, USER, TODAY } from '../data.js';
+import { finishSession, setEffort } from '../learn-store.js';
 import { haptic, staggerIn } from '../motion.js';
 import { illust } from './dc2-illust.js';
 import { ensurePracticeCSS, EFFORT_LEVELS } from './practice-extra.js';
@@ -48,16 +49,37 @@ const FROM_COPY = {
 export function render(ctx) {
   ensurePracticeCSS();
   const from = ctx.query.get('from');
-  const copy = FROM_COPY[from] ?? FROM_COPY.listen;
+  const KIND = { listen: 'listen', lipread: 'lips', speak: 'speak', situation: 'talk', review: 'review' };
+  const sum = finishSession(KIND[from] || 'listen');
+  const base = FROM_COPY[from] ?? FROM_COPY.listen;
+  let copy = base;
+  if (sum) {
+    const met = sum.met.length ? ` 오늘 만난 소리는 ${sum.met.join(' · ')}예요.` : '';
+    let praise;
+    if (sum.kind === 'speak') praise = `${sum.count}문장을 끝까지 따라 말했어요.${met}`;
+    else if (sum.ok === sum.count) praise = `${sum.count}문제를 모두 맞혔어요.${met}`;
+    else praise = `${sum.count}문제 중 ${sum.ok}문제를 맞혔어요. 틀린 말은 ‘어려웠던 말’에 담아 뒀어요.${met}`;
+    copy = {
+      praise,
+      score: sum.kind === 'speak' ? `${sum.count}문장` : `${sum.ok}/${sum.count}`,
+      familiar: sum.newlyFamiliar.length ? sum.newlyFamiliar.join(' · ') : (sum.met.length ? `${sum.met.slice(0, 3).join(' · ')} 연습 중` : '다음에 만나요'),
+      minutes: sum.minutes,
+    };
+  }
+  const wd = Math.min(USER.weekDays, USER.goalDays);
+  const goalMet = USER.weekDays >= USER.goalDays;
+  const goalLine = goalMet ? `이번 주 ${USER.goalDays}일 목표 달성` : `이번 주 ${USER.weekDays}일째 · 목표까지 ${USER.goalDays - USER.weekDays}일`;
+  const reviewPairs = TODAY.review.pairs;
+  const reviewValue = reviewPairs.length ? `${reviewPairs[0][0]}${reviewPairs.length > 1 ? ` 외 ${reviewPairs.length - 1}짝` : ''}` : '없음';
 
   const heroBody = `
     <div class="p8-hero">
       <div class="p8-hero-stage">
-        <p class="p8-goal-line">이번 주 ${USER.goalDays}일 목표 달성</p>
+        <p class="p8-goal-line">${esc(goalLine)}</p>
         ${illust('app-complete')}
       </div>
       <h1 class="p8-title">오늘 연습을 마쳤어요</h1>
-      <p class="p8-praise">${esc(copy.praise)} 이번 주 ${USER.goalDays}일 목표를 채웠어요.</p>
+      <p class="p8-praise">${esc(copy.praise)}${goalMet ? ` 이번 주 ${USER.goalDays}일 목표를 채웠어요.` : ''}</p>
       <div class="p8-metrics" aria-label="오늘 연습 결과">
         <div class="p8-metric-cell">
           <span class="p8-metric-label">오늘 결과</span>
@@ -69,7 +91,7 @@ export function render(ctx) {
         </div>
         <div class="p8-metric-cell">
           <span class="p8-metric-label">이번 주 목표</span>
-          ${metric({ num: USER.goalDays, unit: `/ ${USER.goalDays}일`, count: true })}
+          ${metric({ num: wd, unit: `/ ${USER.goalDays}일`, count: true })}
         </div>
       </div>
     </div>
@@ -95,7 +117,7 @@ export function render(ctx) {
   const snap = authClient.getCachedSession();
   const summaryRows = [
     listRow({ title: '새로 익숙해진 소리', icon: 'check-circle', value: copy.familiar }),
-    listRow({ title: '내일 복습 예약', icon: 'calendar', value: '공·콩 외 2짝', href: '#/practice/review' }),
+    listRow({ title: '내일 복습 예약', icon: 'calendar', value: reviewValue, href: '#/practice/review' }),
   ];
   if (!snap.authenticated) {
     summaryRows.push(listRow({ title: '연습 기록 백업하기', icon: 'lock', value: '로그인', href: '#/auth?next=/today' }));
@@ -103,11 +125,11 @@ export function render(ctx) {
   const summaryList = list(summaryRows, { label: '연습 요약과 다음 예약' });
 
   const goalCard = card({
-    title: '이번 주 연습 목표를 다 채웠어요',
+    title: goalMet ? '이번 주 연습 목표를 다 채웠어요' : `이번 주 ${wd}일 연습했어요`,
     titleSize: 'md',
-    meta: `<span class="num">${USER.goalDays} / ${USER.goalDays}일</span>`,
+    meta: `<span class="num">${wd} / ${USER.goalDays}일</span>`,
     body: `<div style="margin-top:10px;display:flex;flex-direction:column;gap:10px">
-      ${progress({ value: USER.goalDays, max: USER.goalDays, size: 'md', label: '이번 주 목표 완료' })}
+      ${progress({ value: wd, max: USER.goalDays, size: 'md', label: '이번 주 목표 진행' })}
       <div style="display:flex;align-items:center;gap:12px">
         ${doka({ pose: 'cheer', size: 52, label: '' })}
         <p class="t-body"><strong>내일도 5분만 이어가면</strong> 헷갈린 소리가 훨씬 또렷해져요.</p>
@@ -145,6 +167,7 @@ export function mount(root, ctx) {
   effortBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       chosenEffort = Number(btn.dataset.effort);
+      setEffort(chosenEffort);
       haptic('select');
       effortBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       const lv = EFFORT_LEVELS.find((x) => x.value === chosenEffort);

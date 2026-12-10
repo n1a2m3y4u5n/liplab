@@ -10,6 +10,7 @@ import { showLoading } from './loading.js';
 import { applyPrefs } from './screens/dc1-extra.js';
 import { stop as stopTts } from './tts-play.js';
 import authClient from './auth-client.js';
+import { isExhibit, installExhibitStyle, applyBaseRecords, applyMemorySeed, installIdleReset, takeResume } from './exhibit.js';
 import { installMotion2, runRouteTransition, enhanceMotion2 } from './motion2.js';
 
 const TABS = [
@@ -27,6 +28,11 @@ async function loginGate(path) {
   let snap;
   try { snap = await authClient.getSession(); } catch { return true; }
   if (!snap || snap.authenticated || snap.serverDown) return true;
+  if (isExhibit()) {
+    // 전시 모드: 세션이 없으면 로그인 화면 대신 데모 계정으로 바로 들어간다. 실패해도 막지 않는다.
+    try { await authClient.demoLogin(); } catch { /* 서버 꺼짐·데모 닫힘이어도 앱은 연다 */ }
+    return true;
+  }
   const next = location.hash && location.hash !== '#' && location.hash !== '#/' ? location.hash.replace(/^#/, '') : '/today';
   location.replace(`#/auth?next=${encodeURIComponent(next)}`);
   return false;
@@ -188,6 +194,13 @@ async function renderRoute() {
   if (cleanupScreen) { try { cleanupScreen(); } catch { /* ignore */ } cleanupScreen = null; }
   if (cleanupEnhance) { try { cleanupEnhance(); } catch { /* ignore */ } cleanupEnhance = null; }
 
+  if (isExhibit() && (path === '/auth' || path.startsWith('/auth/') || path.startsWith('/onboarding'))) {
+    // 전시 모드: 로그인·첫 시작·소리 체크 화면은 건너뛰고 홈으로
+    if (!(await loginGate('/today'))) return;
+    if (seq !== renderSeq) return;
+    location.replace('#/today');
+    return;
+  }
   if (!(await loginGate(found ? path : '/today'))) return;
   if (seq !== renderSeq) return;
 
@@ -267,6 +280,11 @@ async function renderRoute() {
 }
 
 async function boot() {
+  if (isExhibit()) {
+    installExhibitStyle();
+    applyBaseRecords();
+    try { await applyMemorySeed(); } catch { /* 시안 데이터가 없어도 앱은 열린다 */ }
+  }
   initTheme();
   applyPrefs();
   buildShell();
@@ -301,7 +319,9 @@ async function boot() {
 
   const qs = new URLSearchParams(location.search);
   const { isRoot } = parseHash();
-  const forceLoading = qs.get('loading') === '1';
+  const exhibit = isExhibit();
+  const resumeLoading = exhibit && takeResume();
+  const forceLoading = qs.get('loading') === '1' || resumeLoading;
   const skipLoading = qs.get('nol') === '1' || qs.get('clean') === '1';
   const seen = sessionStorage.getItem('liplab.loaded') === '1';
 
@@ -310,10 +330,10 @@ async function boot() {
   if (forceLoading || (isRoot && !skipLoading && !seen)) {
     sessionStorage.setItem('liplab.loaded', '1');
     await showLoading();
-    if (isRoot && localStorage.getItem('liplab.start') === 'onboarding') {
+    if (!exhibit && isRoot && localStorage.getItem('liplab.start') === 'onboarding') {
       location.hash = '#/onboarding/welcome';
     }
   }
 }
 
-boot();
+boot().then(() => { if (isExhibit()) installIdleReset({ stopMedia: stopTts }); });

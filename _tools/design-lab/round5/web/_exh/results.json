@@ -1,0 +1,317 @@
+[
+ {
+  "name": "390 홈으로 바로 열림",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "390 사용법 자동 표시",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "390 이제 보지 않기 숨김",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "390 시안 단추 숨김",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "390 practice 첫 진입 사용법",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "390 practice 재방문엔 안 뜸",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "390 cards 첫 진입 사용법",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "390 cards 재방문엔 안 뜸",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "390 records 첫 진입 사용법",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "390 records 재방문엔 안 뜸",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "390 계정 칸 한 줄",
+  "pass": true,
+  "extra": "계정·내 데이터 체험 계정으로 둘러보는 중 내 데이터 건강정보 저장에 동의해요 이용 약관 · 개인정보 안내"
+ },
+ {
+  "name": "390 로그인 주소 → 홈",
+  "pass": true,
+  "extra": "#/today"
+ },
+ {
+  "name": "390 무조작 → 로딩 화면",
+  "pass": true,
+  "extra": "7s"
+ },
+ {
+  "name": "390 초기화 뒤 홈",
+  "pass": true,
+  "extra": "#/today"
+ },
+ {
+  "name": "390 방문 기록 지워짐·기본 기록 복원",
+  "pass": true,
+  "extra": "{\"visitor\":null,\"prefs\":null,\"nick\":\"남윤수\",\"exhibit\":\"1\",\"seen\":\"[\\\"app-intro\\\"]\"}"
+ },
+ {
+  "name": "390 다시 들어오면 사용법 다시 뜸",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "390 홈 대기엔 아무 일 없음",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "390 콘솔 오류 0",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "390 꺼짐: 로그인 화면으로",
+  "pass": true,
+  "extra": "#/auth?next=%2Ftoday"
+ },
+ {
+  "name": "390 꺼짐: 시안 단추 그대로",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "390 꺼짐: 오류 0",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "820 홈으로 바로 열림",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "820 사용법 자동 표시",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "820 이제 보지 않기 숨김",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "820 시안 단추 숨김",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "820 practice 첫 진입 사용법",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "820 practice 재방문엔 안 뜸",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "820 cards 첫 진입 사용법",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "820 cards 재방문엔 안 뜸",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "820 records 첫 진입 사용법",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "820 records 재방문엔 안 뜸",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "820 계정 칸 한 줄",
+  "pass": true,
+  "extra": "계정·내 데이터 체험 계정으로 둘러보는 중 내 데이터 건강정보 저장에 동의해요 이용 약관 · 개인정보 안내"
+ },
+ {
+  "name": "820 로그인 주소 → 홈",
+  "pass": true,
+  "extra": "#/today"
+ },
+ {
+  "name": "820 무조작 → 로딩 화면",
+  "pass": true,
+  "extra": "10s"
+ },
+ {
+  "name": "820 초기화 뒤 홈",
+  "pass": true,
+  "extra": "#/today"
+ },
+ {
+  "name": "820 방문 기록 지워짐·기본 기록 복원",
+  "pass": true,
+  "extra": "{\"visitor\":null,\"prefs\":null,\"nick\":\"남윤수\",\"exhibit\":\"1\",\"seen\":\"[\\\"app-intro\\\"]\"}"
+ },
+ {
+  "name": "820 다시 들어오면 사용법 다시 뜸",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "820 홈 대기엔 아무 일 없음",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "820 콘솔 오류 0",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "820 꺼짐: 로그인 화면으로",
+  "pass": true,
+  "extra": "#/auth?next=%2Ftoday"
+ },
+ {
+  "name": "820 꺼짐: 시안 단추 그대로",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "820 꺼짐: 오류 0",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "1512 홈으로 바로 열림",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "1512 사용법 자동 표시",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "1512 이제 보지 않기 숨김",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "1512 시안 단추 숨김",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "1512 practice 첫 진입 사용법",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "1512 practice 재방문엔 안 뜸",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "1512 cards 첫 진입 사용법",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "1512 cards 재방문엔 안 뜸",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "1512 records 첫 진입 사용법",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "1512 records 재방문엔 안 뜸",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "1512 계정 칸 한 줄",
+  "pass": true,
+  "extra": "계정·내 데이터 체험 계정으로 둘러보는 중 내 데이터 건강정보 저장에 동의해요 이용 약관 · 개인정보 안내"
+ },
+ {
+  "name": "1512 로그인 주소 → 홈",
+  "pass": true,
+  "extra": "#/today"
+ },
+ {
+  "name": "1512 무조작 → 로딩 화면",
+  "pass": true,
+  "extra": "14s"
+ },
+ {
+  "name": "1512 초기화 뒤 홈",
+  "pass": true,
+  "extra": "#/today"
+ },
+ {
+  "name": "1512 방문 기록 지워짐·기본 기록 복원",
+  "pass": true,
+  "extra": "{\"visitor\":null,\"prefs\":null,\"nick\":\"남윤수\",\"exhibit\":\"1\",\"seen\":\"[\\\"app-intro\\\"]\"}"
+ },
+ {
+  "name": "1512 다시 들어오면 사용법 다시 뜸",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "1512 홈 대기엔 아무 일 없음",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "1512 콘솔 오류 0",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "1512 꺼짐: 로그인 화면으로",
+  "pass": true,
+  "extra": "#/auth?next=%2Ftoday"
+ },
+ {
+  "name": "1512 꺼짐: 시안 단추 그대로",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "name": "1512 꺼짐: 오류 0",
+  "pass": true,
+  "extra": ""
+ }
+]

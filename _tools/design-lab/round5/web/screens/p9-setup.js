@@ -10,7 +10,7 @@ import { ensurePracticeCSS } from './practice-extra.js';
 import {
   ensureP9CSS, P9_EXAMPLES, P9_PLACES, P9_ROLES, P9_LENGTHS, P9_MODES,
   p9State, getPlaceMeta, getSavedSituations, removeSavedSituation, loadSituationIntoState,
-  getActiveTurns, toggleHardWord, guessPlaceRole,
+  getActiveTurns, toggleHardWord, guessPlaceRole, generateDialogue, isGenerated,
 } from './p9-data.js';
 
 function renderSavedCard(saved) {
@@ -146,6 +146,8 @@ function renderMadeCard() {
       <span class="p9m__title">대화 미리 보기</span>
       <span class="p9m__meta"><span class="num">${turns.length}턴</span>${icon('caret-down', { size: 'sm' })}</span>
     </summary>
+    ${p9State.genNote ? `<p class="p9-gen-note" role="status">${icon('info', { size: 'sm' })}<span>${esc(p9State.genNote)}</span></p>` : ''}
+    ${isGenerated() ? `<p class="p9-gen-note is-ok">${icon('check-circle', { size: 'sm' })}<span>적은 상황으로 새로 만든 대화예요. 기계가 쓴 글이라 어색한 말은 ‘바꾸기’로 바꿔 보세요.</span></p>` : ''}
     <div class="p9-bubbles" aria-label="미리 보기 대화">${bubblesHtml}</div>
     ${savedCount > 0 ? `<a class="btn btn-head-link" href="#/records/hard-words"><span>담은 말 <strong class="num">${savedCount}</strong>개</span>${icon('caret-right', { size: 'xs' })}</a>` : ''}
     <div class="p9m__modes">
@@ -335,8 +337,9 @@ export function mount(root, ctx) {
       p9State.prompt = val;
       Object.assign(p9State, guessPlaceRole(val));
       if (p9State.otherRole.trim()) p9State.role = p9State.otherRole.trim();
-      p9State.customTurns = null;
+      p9State.swapped = {};
       p9State.captionStart = '';
+      generateDialogue();   // 서버에서 실제 대화를 만든다(로딩 화면이 끝날 때까지 기다려요)
       haptic('select');
       ctx.go('#/practice/my-situation/loading?auto=1');
     });

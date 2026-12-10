@@ -38,10 +38,13 @@
   <link rel="stylesheet" href="./motion2.css" />
 </head>
 <body>
+  <!-- 전시 모드 설정(배포 때만 둔다). 없으면 꺼짐. -->
+  <script src="./exhibit-config.js" onerror="void 0"></script>
   <div id="app" class="app" data-layout="tab"></div>
   <div id="overlay-root"></div>
   <script type="module" src="./app.js"></script>
   <script type="module" src="./nav-back.js"></script>
   <script type="module" src="./howto.js"></script>
+  <script type="module" src="./perf-prefetch.js"></script>
 </body>
 </html>

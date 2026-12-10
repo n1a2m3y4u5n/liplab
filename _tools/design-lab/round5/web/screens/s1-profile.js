@@ -3,6 +3,7 @@ import { appHeader, button, listRow, openSheet, toast, notice, banner } from '..
 import { LEVEL_QUESTIONS, USER, NOTICE } from '../data.js';
 import { haptic, staggerIn } from '../motion.js';
 import { useCss, get, set, choiceList, bindChoices } from './dc1-extra.js';
+import { applyLearning } from '../learn-store.js';
 
 const TITLES = ['착용 기기', '평소 듣기', '주 대화 방법', '힘든 순간', '하루 연습'];
 const DEFAULTS = [USER.device, LEVEL_QUESTIONS[1].options[1], LEVEL_QUESTIONS[2].options[0], LEVEL_QUESTIONS[3].options[0], LEVEL_QUESTIONS[4].options[0]];
@@ -17,6 +18,7 @@ function rowsHtml() {
 }
 
 export function render() {
+  applyLearning();
   useCss();
   const ruler = BANDS.map((b, i) => `<div class="dc1-ruler__step${i === 3 ? ' is-on' : i < 3 ? ' is-before' : ''}"><span class="dc1-ruler__tick"></span>${b}</div>`).join('');
   return `<div class="page dc1-page">

@@ -1,0 +1,196 @@
+[
+ {
+  "input": "치과에 전화해서 예약하기",
+  "seconds": 4.7,
+  "usage": {
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 61,
+   "output_tokens": 388,
+   "cache_read_tokens": 0
+  },
+  "first_error": null,
+  "result": {
+   "title": "치과 전화 예약",
+   "place": "치과",
+   "my_role": "환자",
+   "other_role": "접수 직원",
+   "turns": [
+    {
+     "speaker": "other",
+     "text": "안녕하세요, 맑은치과입니다. 무엇을 도와드릴까요?",
+     "hint": null,
+     "hardWords": [
+      "맑은치과"
+     ]
+    },
+    {
+     "speaker": "me",
+     "text": "안녕하세요. 진료 예약을 하고 싶어요.",
+     "hint": "인사하고 예약 말하기",
+     "hardWords": [
+      "진료"
+     ]
+    },
+    {
+     "speaker": "other",
+     "text": "네, 언제가 편하세요?",
+     "hint": null,
+     "hardWords": []
+    },
+    {
+     "speaker": "me",
+     "text": "이번 주 목요일 오후에 가능할까요?",
+     "hint": "요일과 시간대 말하기",
+     "hardWords": [
+      "목요일"
+     ]
+    },
+    {
+     "speaker": "other",
+     "text": "목요일 오후 세 시에 자리가 있어요.",
+     "hint": null,
+     "hardWords": []
+    },
+    {
+     "speaker": "me",
+     "text": "네, 좋아요. 그 시간으로 예약해 주세요.",
+     "hint": "시간 확인하고 부탁하기",
+     "hardWords": [
+      "예약"
+     ]
+    }
+   ],
+   "model": "claude-sonnet-5-5",
+   "cached": false,
+   "fallback": false
+  }
+ },
+ {
+  "input": "은행에서 통장 재발급 받기",
+  "seconds": 3.9,
+  "usage": {
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 62,
+   "output_tokens": 385,
+   "cache_read_tokens": 1271
+  },
+  "first_error": null,
+  "result": {
+   "title": "통장 재발급 받기",
+   "place": "은행",
+   "my_role": "고객",
+   "other_role": "은행 직원",
+   "turns": [
+    {
+     "speaker": "other",
+     "text": "안녕하세요. 어떤 업무를 도와드릴까요?",
+     "hint": null,
+     "hardWords": []
+    },
+    {
+     "speaker": "me",
+     "text": "통장을 잃어버려서 재발급 받고 싶어요.",
+     "hint": "용건을 짧게 말해요",
+     "hardWords": [
+      "재발급"
+     ]
+    },
+    {
+     "speaker": "other",
+     "text": "네, 신분증을 보여 주시겠어요?",
+     "hint": null,
+     "hardWords": []
+    },
+    {
+     "speaker": "me",
+     "text": "여기 있어요. 주민등록증이에요.",
+     "hint": "신분증을 건네며 말해요",
+     "hardWords": [
+      "주민등록증"
+     ]
+    },
+    {
+     "speaker": "other",
+     "text": "확인됐습니다. 새 통장은 바로 만들어 드릴게요.",
+     "hint": null,
+     "hardWords": []
+    },
+    {
+     "speaker": "me",
+     "text": "감사합니다. 잠깐 기다릴게요.",
+     "hint": "고개를 끄덕이며 말해요",
+     "hardWords": []
+    }
+   ],
+   "model": "claude-sonnet-5-5",
+   "cached": false,
+   "fallback": false
+  }
+ },
+ {
+  "input": "회사 회의에 늦어서 사과하기",
+  "seconds": 3.9,
+  "usage": {
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 64,
+   "output_tokens": 421,
+   "cache_read_tokens": 1271
+  },
+  "first_error": null,
+  "result": {
+   "title": "회의에 늦어서 사과하기",
+   "place": "회사",
+   "my_role": "직원",
+   "other_role": "팀장",
+   "turns": [
+    {
+     "speaker": "other",
+     "text": "어서 오세요. 회의가 벌써 시작됐어요.",
+     "hint": null,
+     "hardWords": []
+    },
+    {
+     "speaker": "me",
+     "text": "늦어서 죄송합니다. 버스가 막혔어요.",
+     "hint": "먼저 사과하고 이유를 말해요",
+     "hardWords": [
+      "죄송합니다"
+     ]
+    },
+    {
+     "speaker": "other",
+     "text": "괜찮아요. 다음엔 미리 연락 주세요.",
+     "hint": null,
+     "hardWords": []
+    },
+    {
+     "speaker": "me",
+     "text": "네, 다음에는 꼭 미리 연락드리겠습니다.",
+     "hint": "약속하는 말로 답해요",
+     "hardWords": [
+      "연락드리겠습니다"
+     ]
+    },
+    {
+     "speaker": "other",
+     "text": "자, 앉으세요. 지금 매출 이야기 중이에요.",
+     "hint": null,
+     "hardWords": [
+      "매출"
+     ]
+    },
+    {
+     "speaker": "me",
+     "text": "감사합니다. 바로 자료를 확인하겠습니다.",
+     "hint": "고마움을 먼저 말해요",
+     "hardWords": [
+      "확인하겠습니다"
+     ]
+    }
+   ],
+   "model": "claude-sonnet-5-5",
+   "cached": false,
+   "fallback": false
+  }
+ }
+]

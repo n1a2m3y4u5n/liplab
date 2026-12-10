@@ -4,6 +4,7 @@ import { appHeader, banner, button, card, heroStage, doka, notice, segmented, ic
 import { NOTICE } from '../data.js';
 import { staggerIn, haptic } from '../motion.js';
 import './dc3-extra.js';
+import { applyLearning } from '../learn-store.js';
 
 const WEEKS = [
   { w: '4주 전', v: 4 },
@@ -163,6 +164,7 @@ function voiceCompare() {
 }
 
 export function render() {
+  applyLearning();
   return `<div class="page">
     ${appHeader({ title: '주간·전이 추이', back: '#/records', settings: false })}
     <section class="v4-t4-hero" aria-label="최근 4주 변화 요약" data-stagger>

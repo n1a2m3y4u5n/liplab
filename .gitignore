@@ -56,3 +56,15 @@ Thumbs.db
 
 .harness/activity.log
 _tools/design-lab/round5/brand/_tool/
+
+# 배포 스테이징·시험 캡처
+deploy/_stage/
+deploy/_check/
+# 12-10 작업 탭 촬영 원본(크다) — 보고·비교판·점검표만 커밋
+_tools/design-lab/round5/web/_tab/*/
+_tools/design-lab/round5/web/_qa/*/
+_tools/design-lab/round5/web/_perf/**/*.png
+_tools/design-lab/round5/web/_exh/*.png
+_tools/design-lab/round5/web/_gen/*.png
+_tools/design-lab/round5/web/_cls/**/*.png
+_tools/design-lab/round5/web/_wire/**/*.png

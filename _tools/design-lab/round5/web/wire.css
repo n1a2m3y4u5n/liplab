@@ -1,0 +1,42 @@
+/* 작업 WIRE — 말하기 참고 결과·권한 안내 (기존 토큰만 사용) */
+.wire-result {
+  background: var(--c-surface);
+  border: 1px solid var(--c-line-soft);
+  border-radius: var(--r-tile);
+  padding: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  animation: rise-in 220ms var(--ease-out) both;
+}
+.wire-result[hidden] { display: none; }
+.wire-result__head { font-size: var(--t-md); font-weight: var(--w-bold); color: var(--c-ink); }
+.wire-result__text { font-size: var(--t-base); color: var(--c-ink-body); }
+.wire-result__tag {
+  align-self: flex-start;
+  font-size: var(--t-sm);
+  font-weight: var(--w-bold);
+  color: var(--c-ink-2);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-full);
+  padding: 2px var(--s-3);
+}
+.wire-band { display: flex; gap: var(--s-2); }
+.wire-band__tick {
+  flex: 1;
+  height: 10px;
+  border-radius: var(--r-full);
+  background: var(--c-line-soft);
+}
+.wire-band__tick.is-on { background: var(--c-type-speak); }
+.wire-band__labels { display: flex; justify-content: space-between; font-size: var(--t-sm); color: var(--c-ink-2); }
+.wire-retry { color: var(--c-ink); }
+.wire-actions { display: flex; flex-direction: column; gap: var(--s-2); }
+.wire-spin {
+  display: inline-block; width: 18px; height: 18px; border-radius: 50%;
+  border: 3px solid var(--c-line); border-top-color: var(--c-type-speak);
+  animation: wire-rot 900ms linear infinite; vertical-align: -3px; margin-right: var(--s-2);
+}
+@keyframes wire-rot { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .wire-spin { animation: none; border-top-color: var(--c-line); } }
+.wire-steps { margin: 0; padding-left: 1.2em; text-align: left; font-size: var(--t-base); color: var(--c-ink-body); display: flex; flex-direction: column; gap: var(--s-1); }

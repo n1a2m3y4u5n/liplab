@@ -1,0 +1,37 @@
+{
+ "results": [
+  {
+   "label": "cold",
+   "browser": "chromium",
+   "vp": "1512x900",
+   "cpu": 1,
+   "query": "mode=speak",
+   "readyMs": 1467,
+   "n": 447,
+   "fpsAvg": 56.2,
+   "fps1pct": 8.6,
+   "long": [
+    137,
+    338,
+    897,
+    450,
+    100
+   ],
+   "longMax": 897,
+   "bytes": 14316994,
+   "glb": [
+    "mh_head_lite.glb:2.0MB",
+    "mh_outfit_web.glb:1.3MB",
+    "mh_head_hq.glb:5.2MB",
+    "mh_outfit_hq.glb:3.4MB"
+   ],
+   "heap": 225,
+   "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "states": [
+    "ready"
+   ],
+   "q": null
+  }
+ ],
+ "errs": []
+}

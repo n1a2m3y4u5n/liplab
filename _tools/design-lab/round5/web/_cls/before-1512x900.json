@@ -1,0 +1,621 @@
+[
+ {
+  "p": "/onboarding/welcome",
+  "w": 1512,
+  "direct": 0.15343915343915343,
+  "dsrc": [
+   "51ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3769ms 0.153 div.app-col 0->0 h900->900 | div.page 0->64 h838->774"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/onboarding/level",
+  "w": 1512,
+  "direct": 0.15343915343915343,
+  "dsrc": [
+   "78ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3778ms 0.153 div.app-col 0->0 h900->900 | div.page 0->64 h838->774"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/onboarding/audiogram",
+  "w": 1512,
+  "direct": 0.15343915343915343,
+  "dsrc": [
+   "80ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3775ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/onboarding/sound-check",
+  "w": 1512,
+  "direct": 0.15343915343915343,
+  "dsrc": [
+   "132ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3848ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/onboarding/result",
+  "w": 1512,
+  "direct": 0.15343915343915343,
+  "dsrc": [
+   "75ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3835ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/today",
+  "w": 1512,
+  "direct": 0.00004577768285812267,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "tap"
+ },
+ {
+  "p": "/practice",
+  "w": 1512,
+  "direct": 0.000037512947565857616,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "tap"
+ },
+ {
+  "p": "/cards",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.0037775398225133676,
+  "nsrc": [],
+  "how": "tap"
+ },
+ {
+  "p": "/records",
+  "w": 1512,
+  "direct": 0.000046963768467778057,
+  "dsrc": [],
+  "nav": 0.003786990643415288,
+  "nsrc": [],
+  "how": "tap"
+ },
+ {
+  "p": "/settings",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.0037775398225133676,
+  "nsrc": [],
+  "how": "tap"
+ },
+ {
+  "p": "/practice/listen",
+  "w": 1512,
+  "direct": 0.15343915343915343,
+  "dsrc": [
+   "71ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3839ms 0.153 div.app-col 0->0 h900->900 | div.page 0->76 h838->762"
+  ],
+  "how": "tap"
+ },
+ {
+  "p": "/practice/listen/units",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/lipread",
+  "w": 1512,
+  "direct": 0.15345547413388366,
+  "dsrc": [
+   "83ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "nav": 0.15345547413388366,
+  "nsrc": [
+   "4134ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/lipread/compare",
+  "w": 1512,
+  "direct": 0.00003456147119341564,
+  "dsrc": [],
+  "nav": 0.00003437860626646635,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/speak",
+  "w": 1512,
+  "direct": 0.15343915343915343,
+  "dsrc": [
+   "66ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3784ms 0.153 div.app-col 0->0 h900->900 | div.page 0->66 h838->772"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/situation",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/review",
+  "w": 1512,
+  "direct": 0.15343915343915343,
+  "dsrc": [
+   "59ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3753ms 0.153 div.app-col 0->0 h900->900 | div.page 0->76 h838->762"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/complete",
+  "w": 1512,
+  "direct": 0.15343915343915343,
+  "dsrc": [
+   "47ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "nav": 0.1534523930724982,
+  "nsrc": [
+   "3758ms 0.153 div.app-col 0->0 h900->900 | div.v4-t1-layout 66->76 h602->648"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/my-situation",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.00026825859516188734,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/my-situation/loading",
+  "w": 1512,
+  "direct": 0.15343915343915343,
+  "dsrc": [
+   "40ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3775ms 0.153 div.app-col 0->0 h900->900 | div.v4-t1-layout 66->76 h602->648"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/my-situation/play",
+  "w": 1512,
+  "direct": 0.15345878878850638,
+  "dsrc": [
+   "51ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "nav": 0.15345547413388366,
+  "nsrc": [
+   "4103ms 0.153 div.app-col 0->0 h900->900 | div.page 0->76 h838->762"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/my-situation/done",
+  "w": 1512,
+  "direct": 0.15343915343915343,
+  "dsrc": [
+   "201ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3898ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/cards/show",
+  "w": 1512,
+  "direct": 0.15343915343915343,
+  "dsrc": [
+   "98ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3773ms 0.153 div.app-col 0->0 h900->900 | div.v4-t1-layout 66->76 h602->648"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/cards/edit",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.0037775398225133676,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/cards/across",
+  "w": 1512,
+  "direct": 0.15343915343915343,
+  "dsrc": [
+   "47ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3748ms 0.153 div.app-col 0->0 h900->900 | div.v4-t1-layout 66->76 h602->648"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/cards/together",
+  "w": 1512,
+  "direct": 0.000037512947565857616,
+  "dsrc": [],
+  "nav": 0.0037775398225133676,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/records/sound-map",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/records/trends",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.0037775398225133676,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/records/hard-words",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.0037775398225133676,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/records/report",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/profile",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/accessibility",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.0037775398225133676,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/homework",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.0037775398225133676,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/plans",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/account",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/help",
+  "w": 1512,
+  "direct": 0.000037512947565857616,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/help/contact",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.0037775398225133676,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/help/contact/done",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3771ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/help/inquiries",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/help/inquiries/1",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/error",
+  "w": 1512,
+  "direct": 0.000037512947565857616,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3759ms 0.153 div.app-col 0->0 h900->900 | div.v4-t1-layout 66->76 h602->648"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/story",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/story/intro",
+  "w": 1512,
+  "direct": 0.15343915343915343,
+  "dsrc": [
+   "64ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3748ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/story/play",
+  "w": 1512,
+  "direct": 0.15343915343915343,
+  "dsrc": [
+   "75ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3772ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/story/done",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3757ms 0.153 div.app-col 0->0 h900->900 | div.v4-t1-layout 66->76 h602->648"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "tap"
+ },
+ {
+  "p": "/play/quiz",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3771ms 0.153 div.app-col 0->0 h900->900 | div.page 0->76 h838->762"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play/ball",
+  "w": 1512,
+  "direct": 0.15343915343915343,
+  "dsrc": [
+   "52ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3761ms 0.153 div.app-col 0->0 h900->900 | div.page 0->76 h838->762"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play/situation",
+  "w": 1512,
+  "direct": 0.15343915343915343,
+  "dsrc": [
+   "40ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3758ms 0.153 div.app-col 0->0 h900->900 | div.page 0->76 h838->762"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play/route",
+  "w": 1512,
+  "direct": 0.15343915343915343,
+  "dsrc": [
+   "53ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3756ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play/twenty",
+  "w": 1512,
+  "direct": 0.15343915343915343,
+  "dsrc": [
+   "58ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3745ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play/hidden",
+  "w": 1512,
+  "direct": 0.15343915343915343,
+  "dsrc": [
+   "45ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3745ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play/riddle",
+  "w": 1512,
+  "direct": 0.15343915343915343,
+  "dsrc": [
+   "48ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3766ms 0.153 div.app-col 0->0 h900->900 | div.page 0->76 h838->762"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/rank",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.0037775398225133676,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/rank/play",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3753ms 0.153 div.app-col 0->0 h900->900 | div.page 0->76 h838->762"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/rank/result",
+  "w": 1512,
+  "direct": 0.15354120901832954,
+  "dsrc": [
+   "60ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "nav": 0.15354120901832954,
+  "nsrc": [
+   "3764ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/rank/board",
+  "w": 1512,
+  "direct": 0.000037512947565857616,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ }
+]

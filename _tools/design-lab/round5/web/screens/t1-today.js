@@ -7,6 +7,7 @@ import { USER, TODAY, OPEN_METRICS, WEEKLY_THEME } from '../data.js';
 import { getSeason, loadProgress, isEpisodeDone } from './story-data.js';
 import { staggerIn, haptic } from '../motion.js';
 import { say, stop as stopTts, preload } from '../tts-play.js';
+import { applyLearning } from '../learn-store.js';
 
 function ringSvg(pct) {
   const r = 30;
@@ -22,6 +23,7 @@ function ringSvg(pct) {
 }
 
 export function render(ctx) {
+  applyLearning();
   const isGrad = ctx?.query?.get('grad') === '1';
   const stProg = loadProgress();
   const curSeason = getSeason(stProg.lastSeason || 1);

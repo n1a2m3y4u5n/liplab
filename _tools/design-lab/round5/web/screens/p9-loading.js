@@ -111,6 +111,7 @@ export function render() {
     <div class="p9-load-head">
       <span class="p9-beta-badge">베타 동안 무료</span>
       <h1 class="p9-load-phrase">${esc(shortTitle)} 대화를 만들고 있어요</h1>
+      <p class="p9-load-sub" id="p9-load-sub"></p>
       <div class="p9-load-pct num" role="progressbar" aria-label="대화 만들기 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64" id="p9-load-bar">
         <span id="p9-load-pct">64</span><span class="loading-overlay__unit">%</span>
       </div>
@@ -131,6 +132,10 @@ export function mount(root, ctx) {
   const auto = ctx.query.get('auto') === '1';
   const reduced = reducedMotion();
   const fillSec = 1.5;
+  const gen = auto ? p9State.genPromise : null;   // 서버가 대화를 만드는 중이면 끝날 때까지 기다린다
+  let settled = !gen;
+  if (gen) gen.finally(() => { settled = true; });
+  const subEl = root.querySelector('#p9-load-sub');
   let W = 0; let H = 0; let dpr = 1;
   let raf = 0; let T = 0; let last = 0; let disposed = false;
 
@@ -170,7 +175,7 @@ export function mount(root, ctx) {
     c.fillStyle = pal.bg;
     c.fillRect(0, 0, W, H);
 
-    const prog = auto ? easeIO(t / fillSec) : 0.64;
+    const prog = auto ? Math.min(easeIO(t / fillSec), settled ? 1 : 0.92) : 0.64;
     const lv = lerp(0.84 * H, 0.44 * H, prog);
 
     const gb = c.createLinearGradient(0, lv - 10, 0, lv + 320);
@@ -219,6 +224,7 @@ export function mount(root, ctx) {
     });
 
     const pct = Math.round(prog * 100);
+    if (subEl && !settled && t > 7) subEl.textContent = '조금 더 걸려요. 곧 보여 드릴게요';
     if (pctEl) pctEl.textContent = String(pct);
     barEl?.setAttribute('aria-valuenow', String(pct));
   };
@@ -226,7 +232,10 @@ export function mount(root, ctx) {
   if (reduced) {
     draw(0);
     let timer = 0;
-    if (auto) timer = window.setTimeout(() => { if (!disposed) ctx.go('#/practice/my-situation?made=1'); }, 750);
+    if (auto) {
+      const go = () => { timer = window.setTimeout(() => { if (!disposed) ctx.go('#/practice/my-situation?made=1'); }, 750); };
+      if (gen) gen.finally(go); else go();
+    }
     return () => {
       disposed = true;
       clearTimeout(timer);
@@ -241,7 +250,7 @@ export function mount(root, ctx) {
     last = now;
     T += dt;
     draw(T);
-    if (auto && T >= fillSec + 0.25) {
+    if (auto && settled && T >= fillSec + 0.25) {
       ctx.go('#/practice/my-situation?made=1');
       return;
     }

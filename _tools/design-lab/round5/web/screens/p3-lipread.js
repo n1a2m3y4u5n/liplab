@@ -7,8 +7,11 @@ import {
 } from '../components.js';
 import { bubbles, waterWave, haptic, shake, staggerIn } from '../motion.js';
 import { illust } from './dc2-illust.js';
-import { ensurePracticeCSS, LIP_QUESTIONS } from './practice-extra.js';
+import { ensurePracticeCSS, LIP_QUESTIONS as BASE_LIP } from './practice-extra.js';
+// 시안 문항이 6개라 8문제 한 판으로 이어 붙이고 번호는 1부터 매긴다(안내 문구 '8문제'와 맞춤).
+const LIP_QUESTIONS = Array.from({ length: 8 }, (_, i) => ({ ...BASE_LIP[i % BASE_LIP.length], n: i + 1, total: 8 }));
 import { prefs } from './dc1-extra.js';
+import { beginSession, logAttempt } from '../learn-store.js';
 import { mountHead3D } from './practice-3d.js';
 import { say, stop as stopTts, preload, getKnownDuration, syncSpeed } from '../tts-play.js';
 
@@ -98,6 +101,7 @@ export function render() {
 }
 
 export function mount(root, ctx) {
+  beginSession('lips');
   let idx = 0;
   let speed = getSavedSpeed(prefs().slow ? '0.75' : '1');
   let camView = getSavedCam('mouth');
@@ -280,6 +284,7 @@ export function mount(root, ctx) {
       selected = tile.dataset.opt;
       judged = true;
       const ok = selected === item.answer;
+      logAttempt({ kind: 'lips', item: item.answer, chosen: selected, ok, options: item.options });
       tiles.forEach((t) => {
         t.disabled = true;
         t.classList.remove('is-selected');
