@@ -10,7 +10,7 @@ import { reducedMotion } from '../motion.js';
 const TAU = Math.PI * 2;
 const PERIOD = 600;
 const DOKA_X = 300;
-const RIDER_SCALE = 1.38; // 사장님 12-10 '애니메이션 비율이 좀 더 커도'
+const RIDER_SCALE = 1.5; // 사장님 12-10 '애니메이션 비율이 좀 더 커도'
 const STATIC_T = 3.65; // 움직임 줄이기 시 가장 예쁜 정지 순간 (파도 마루 가까이 신나게 올라탄 순간)
 
 // 도카 2D 원본 몸통·미소 (mascot.js와 100% 동일)
@@ -127,13 +127,13 @@ const FLECKS_FRONT = buildFoamFlecks(waveFrontY);
 
 // 물속 기포 7개 (PC: 깊은 바다 상단 y=650→476 / 모바일: 슬로건 위 수면 구간 및 좌우 여백에만 노출)
 const BUBBLES = [
-  { x: 64,  r: 6.4,  dur: 2.38, phase: 0.14, amp: 8,  freq: 2.4, startY: 646, mobSafe: true },
-  { x: 146, r: 9.8,  dur: 2.94, phase: 0.48, amp: 10, freq: 1.9, startY: 666, mobSafe: false },
-  { x: 232, r: 5.0,  dur: 1.96, phase: 0.78, amp: 7,  freq: 2.8, startY: 632, mobSafe: false },
-  { x: 344, r: 10.8, dur: 3.22, phase: 0.26, amp: 11, freq: 1.7, startY: 660, mobSafe: false },
-  { x: 432, r: 6.8,  dur: 2.24, phase: 0.62, amp: 9,  freq: 2.3, startY: 640, mobSafe: false },
-  { x: 504, r: 8.4,  dur: 2.73, phase: 0.88, amp: 9,  freq: 2.0, startY: 654, mobSafe: true },
-  { x: 556, r: 5.4,  dur: 2.10, phase: 0.36, amp: 7,  freq: 2.6, startY: 638, mobSafe: true },
+  { x: 64,  r: 6.4,  dur: 1.78, phase: 0.14, amp: 8,  freq: 2.4, startY: 646, mobSafe: true },
+  { x: 146, r: 9.8,  dur: 2.21, phase: 0.48, amp: 10, freq: 1.9, startY: 666, mobSafe: false },
+  { x: 232, r: 5.0,  dur: 1.47, phase: 0.78, amp: 7,  freq: 2.8, startY: 632, mobSafe: false },
+  { x: 344, r: 10.8, dur: 2.42, phase: 0.26, amp: 11, freq: 1.7, startY: 660, mobSafe: false },
+  { x: 432, r: 6.8,  dur: 1.68, phase: 0.62, amp: 9,  freq: 2.3, startY: 640, mobSafe: false },
+  { x: 504, r: 8.4,  dur: 2.05, phase: 0.88, amp: 9,  freq: 2.0, startY: 654, mobSafe: true },
+  { x: 556, r: 5.4,  dur: 1.58, phase: 0.36, amp: 7,  freq: 2.6, startY: 638, mobSafe: true },
 ];
 
 // 서핑보드 뒤 물보라 점 8개 (파도 경사·마루 에너지에 반응)
@@ -149,9 +149,9 @@ const SPRAYS = [
 ];
 
 // 3겹 파도 속도 (px/sec)
-const SPEED_BACK = 46;
-const SPEED_MID = 108;
-const SPEED_FRONT = 165;
+const SPEED_BACK = 90;
+const SPEED_MID = 210;
+const SPEED_FRONT = 320;
 
 export function authBrandHtml() {
   return `<div class="au-brand-mark">
@@ -186,7 +186,7 @@ export function renderSurfPane({ tagline = '입모양이 보이기 <br class="au
 
   return `<aside class="au-surf-pane" aria-label="립랩 브랜드 소개">
     <div class="au-surf-stage" aria-hidden="true">
-      <svg class="au-surf-svg" data-surf-svg viewBox="0 0 600 840" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true" focusable="false">
+      <svg class="au-surf-svg" data-surf-svg viewBox="90 60 420 588" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true" focusable="false">
         <defs>
           <!-- 위는 맑은 하늘색 → 아래는 깊은 바다색 브랜드 파랑 그라데이션 -->
           <linearGradient id="${id}-sky" x1="0" y1="0" x2="0" y2="840" gradientUnits="userSpaceOnUse">
@@ -345,7 +345,7 @@ export function mountSurfPane(root) {
   // PC(1024+): 0 0 600 840 / 휴대폰(1023 이하, 390×222): 0 218 600 342 (하단 깊은 바다에 문구가 거품·기포 없이 깔끔히 앉음)
   const mqMobile = window.matchMedia('(max-width: 1023.98px)');
   const syncViewBox = () => {
-    svg.setAttribute('viewBox', mqMobile.matches ? '0 110 600 430' : '0 0 600 840');
+    svg.setAttribute('viewBox', mqMobile.matches ? '40 130 520 380' : '90 60 420 588');
   };
   syncViewBox();
 
@@ -368,7 +368,7 @@ export function mountSurfPane(root) {
     // 파도 꼭대기(crestNorm) 및 오르막 경사 에너지(climbNorm) 계산
     const crestNorm = Math.max(0, Math.min(1, (440 - yMid) / 66));
     const climbNorm = Math.max(0, Math.min(1, -slope * 2.2));
-    const bob = Math.sin(t * 3.6) * 2.6;
+    const bob = Math.sin(t * 5.2) * 3.2;
     const riderY = yMid - 1.5 + bob;
 
     rider.setAttribute('transform', `translate(${DOKA_X} ${riderY.toFixed(2)}) rotate(${boardDeg.toFixed(2)}) scale(${RIDER_SCALE})`);
