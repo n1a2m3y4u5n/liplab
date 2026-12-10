@@ -1156,3 +1156,21 @@ html[data-text-scale="200"] .au-split .au-social-btn {
   .au-login-title { font-size: 32px; line-height: 1.22; }
   .au-split .au-social-btn { min-height: 60px; font-size: 18px; }
 }
+
+/* 12-10 사장님 "애니메이션 영역을 좀 더 키우면" — 파도 장면 칸 확대 */
+@media (max-width: 599.98px) {
+  .au-surf-pane {
+    height: clamp(260px, 34vh, 340px);
+    height: clamp(260px, 34dvh, 340px);
+  }
+}
+@media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) {
+  .au-surf-pane {
+    height: clamp(360px, 46vh, 680px);
+    height: clamp(360px, 46dvh, 680px);
+  }
+}
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .au-surf-pane { width: max(560px, calc(100vw - 500px)); }
+  .au-form-pane { padding-left: 32px; padding-right: 40px; }
+}

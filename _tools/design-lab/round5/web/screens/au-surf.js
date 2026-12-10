@@ -125,16 +125,27 @@ const PATH_FRONT_FILL = buildWaveFillPath(waveFrontY, 880, 20);
 const PATH_FRONT_FOAM = buildFoamRibbonPath(waveFrontY, 476, 2.0, 8.5, 20);
 const FLECKS_FRONT = buildFoamFlecks(waveFrontY);
 
-// 물속 기포 7개 (PC: 깊은 바다 상단 y=650→476 / 모바일: 슬로건 위 수면 구간 및 좌우 여백에만 노출)
-const BUBBLES = [
-  { x: 64,  r: 6.4,  dur: 1.78, phase: 0.14, amp: 8,  freq: 2.4, startY: 646, mobSafe: true },
-  { x: 146, r: 9.8,  dur: 2.21, phase: 0.48, amp: 10, freq: 1.9, startY: 666, mobSafe: false },
-  { x: 232, r: 5.0,  dur: 1.47, phase: 0.78, amp: 7,  freq: 2.8, startY: 632, mobSafe: false },
-  { x: 344, r: 10.8, dur: 2.42, phase: 0.26, amp: 11, freq: 1.7, startY: 660, mobSafe: false },
-  { x: 432, r: 6.8,  dur: 1.68, phase: 0.62, amp: 9,  freq: 2.3, startY: 640, mobSafe: false },
-  { x: 504, r: 8.4,  dur: 2.05, phase: 0.88, amp: 9,  freq: 2.0, startY: 654, mobSafe: true },
-  { x: 556, r: 5.4,  dur: 1.58, phase: 0.36, amp: 7,  freq: 2.6, startY: 638, mobSafe: true },
-];
+// 물속 기포 36개(휴대폰은 24개) — 보이는 폭 전체에 고르게(가로 위치는 보이는 폭의 비율), 크기·속도·출발 깊이를 섞어 풍성하게(12-10 사장님)
+const BUBBLES = (() => {
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const N = 36;
+  const out = [];
+  for (let i = 0; i < N; i++) {
+    const frac = (i + 0.2 + rnd() * 0.6) / N;
+    const small = rnd() < 0.55;
+    out.push({
+      frac,
+      r: small ? 2.6 + rnd() * 3.2 : 6 + rnd() * 5.5,
+      dur: 2.0 + rnd() * 1.8,
+      phase: rnd(),
+      amp: 4 + rnd() * 8,
+      freq: 1.4 + rnd() * 1.6,
+      depth: rnd(),
+    });
+  }
+  return out;
+})();
 
 // 서핑보드 뒤 물보라 점 8개 (파도 경사·마루 에너지에 반응)
 const SPRAYS = [
@@ -345,6 +356,7 @@ export function mountSurfPane(root) {
   // PC(1024+): 0 0 600 840 / 휴대폰(1023 이하, 390×222): 0 218 600 342 (하단 깊은 바다에 문구가 거품·기포 없이 깔끔히 앉음)
   const mqMobile = window.matchMedia('(max-width: 1023.98px), (max-width: 1366px) and (orientation: portrait)');
   // 그림 칸의 가로세로 비율에 맞춰 장면을 옆으로 넓혀 보여 준다(확대하지 않음, 파도는 양옆으로 이어짐)
+  let vbX = 0, vbW = 600, vbY0 = 0, vbH = 840;
   const syncViewBox = () => {
     const r = svg.getBoundingClientRect();
     const aspect = r.width > 0 && r.height > 0 ? r.width / r.height : 600 / 840;
@@ -352,7 +364,8 @@ export function mountSurfPane(root) {
     const H = !mqMobile.matches ? 840 : (tablet ? 470 : 360);
     const y0 = !mqMobile.matches ? 0 : (tablet ? 140 : 210);
     const W = H * aspect;
-    svg.setAttribute('viewBox', `${(300 - W / 2).toFixed(1)} ${y0} ${W.toFixed(1)} ${H}`);
+    vbX = 300 - W / 2; vbW = W; vbY0 = y0; vbH = H;
+    svg.setAttribute('viewBox', `${vbX.toFixed(1)} ${y0} ${W.toFixed(1)} ${H}`);
   };
   syncViewBox();
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncViewBox) : null;
@@ -418,32 +431,32 @@ export function mountSurfPane(root) {
       el.setAttribute('fill-opacity', op.toFixed(2));
     }
 
-    // 물속 기포 7개 상승 → 앞 파도 수면에서 원근 수평 타원 파문 + 미세 물방울로 톡 터짐
+    // 물속 기포 상승 → 앞 파도 수면에서 원근 수평 타원 파문 + 미세 물방울로 톡 터짐
     const isMob = mqMobile.matches;
+    const bottom = vbY0 + vbH;
     for (let i = 0; i < BUBBLES.length; i++) {
       const b = BUBBLES[i];
       const bEl = bubbleEls[i];
       const pEl = popEls[i];
-
-      // 모바일에서는 중앙 슬로건(x: 110~490)을 관통하지 않도록 좌우 안전 구간 기포만 표시
-      if (isMob && !b.mobSafe) {
-        bEl.setAttribute('opacity', '0');
-        pEl.setAttribute('opacity', '0');
-        continue;
-      }
-
+      if (isMob && i % 3 === 2) { bEl.setAttribute('opacity', '0'); pEl.setAttribute('opacity', '0'); continue; }
+      // 가운데 문구 뒤를 지나는 기포는 옅게(글자가 묻히지 않게)
+      const central = b.frac > 0.24 && b.frac < 0.76;
+      const alpha = central ? (isMob ? 0.5 : 0.72) : 0.92;
       const p = ((t / b.dur) + b.phase) % 1;
-      const bx = b.x + Math.sin(t * b.freq + i * 1.3) * b.amp;
-      const surfY = waveFrontY((bx + sxFront) % PERIOD) + 5;
+      const bx = vbX + b.frac * vbW + Math.sin(t * b.freq + i * 1.3) * b.amp;
+      const surfY = waveFrontY((((bx + sxFront) % PERIOD) + PERIOD) % PERIOD) + 5;
 
       if (p < 0.85) {
         const riseP = p / 0.85;
-        const originY = isMob ? 548 + (i % 2) * 8 : b.startY;
+        // 출발 깊이: 보이는 바닥 근처~수면 아래 사이에서 제각각(가운데는 문구보다 위에서 출발)
+        const deep = central ? Math.min(bottom - 20, 476 + (bottom - 476) * 0.62) : bottom - 6;
+        const shallow = 476 + (deep - 476) * 0.45;
+        const originY = shallow + (deep - shallow) * b.depth;
         const by = originY + (surfY - originY) * riseP;
         const grow = 0.82 + 0.22 * riseP;
         const fadeIn = Math.min(1, riseP * 5);
         bEl.setAttribute('transform', `translate(${bx.toFixed(1)} ${by.toFixed(1)}) scale(${grow.toFixed(2)})`);
-        bEl.setAttribute('opacity', (fadeIn * 0.92).toFixed(2));
+        bEl.setAttribute('opacity', (fadeIn * alpha).toFixed(2));
         pEl.setAttribute('opacity', '0');
       } else {
         const popP = (p - 0.85) / 0.15;
@@ -452,7 +465,7 @@ export function mountSurfPane(root) {
         const syPop = 0.72 + 0.42 * ease;
         bEl.setAttribute('opacity', '0');
         pEl.setAttribute('transform', `translate(${bx.toFixed(1)} ${surfY.toFixed(1)}) scale(${sxPop.toFixed(2)} ${syPop.toFixed(2)})`);
-        pEl.setAttribute('opacity', ((1 - popP) * 0.88).toFixed(2));
+        pEl.setAttribute('opacity', ((1 - popP) * 0.88 * alpha).toFixed(2));
         // 미세 물방울 2개 살짝 위로 튀어오름
         const hopY = -6 * Math.sin(popP * Math.PI);
         popDropL[i].setAttribute('transform', `translate(${(-4 * ease).toFixed(1)} ${hopY.toFixed(1)})`);
