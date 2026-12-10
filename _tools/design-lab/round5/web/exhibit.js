@@ -11,9 +11,24 @@ export function takeResume() {
 }
 export const DEMO_NAME = '남윤수';
 
+/* 로그인 화면 미리보기(?preview=login): 외부 사람에게 로그인 화면만 보여 줌. 전시 자동 로그인 끔, 실제 로그인은 막음 */
+let _lp = null;
+export function isLoginPreview() {
+  if (_lp !== null) return _lp;
+  let on = false;
+  try {
+    const q = new URLSearchParams(location.search).get('preview');
+    if (q === 'login') sessionStorage.setItem('liplab.preview.login', '1');
+    on = q === 'login' || sessionStorage.getItem('liplab.preview.login') === '1';
+  } catch { on = new URLSearchParams(location.search).get('preview') === 'login'; }
+  _lp = on;
+  return on;
+}
+
 let _on = null;
 export function isExhibit() {
   if (_on !== null) return _on;
+  if (isLoginPreview()) { _on = false; return false; }
   let on = typeof window !== 'undefined' && window.LIPLAB_EXHIBIT === true;
   try {
     const q = new URLSearchParams(location.search).get('exhibit');

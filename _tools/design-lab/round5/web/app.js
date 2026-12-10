@@ -10,7 +10,7 @@ import { showLoading } from './loading.js';
 import { applyPrefs } from './screens/dc1-extra.js';
 import { stop as stopTts } from './tts-play.js';
 import authClient from './auth-client.js';
-import { isExhibit, installExhibitStyle, applyBaseRecords, applyMemorySeed, installIdleReset, takeResume } from './exhibit.js';
+import { isExhibit, isLoginPreview, installExhibitStyle, applyBaseRecords, applyMemorySeed, installIdleReset, takeResume } from './exhibit.js';
 import { installMotion2, runRouteTransition, enhanceMotion2 } from './motion2.js';
 
 const TABS = [
@@ -208,6 +208,11 @@ async function renderRoute() {
   if (cleanupScreen) { try { cleanupScreen(); } catch { /* ignore */ } cleanupScreen = null; }
   if (cleanupEnhance) { try { cleanupEnhance(); } catch { /* ignore */ } cleanupEnhance = null; }
 
+  if (isLoginPreview() && !(path === '/auth' || path.startsWith('/auth/'))) {
+    // 로그인 화면 미리보기: 로그인 화면들 밖으로는 나가지 않음
+    location.replace('#/auth');
+    return;
+  }
   if (isExhibit() && (path === '/story' || path.startsWith('/story/'))) {
     // 전시 모드: 스토리 모드는 다시 설계 전까지 숨김(사장님 12-10)
     location.replace('#/today');
@@ -299,7 +304,19 @@ async function renderRoute() {
   }
 }
 
+function installLoginPreviewGuard() {
+  const st = document.createElement('style');
+  st.textContent = '.theme-fab,#btn-theme-switcher,.au-dev-tag,.au-alert{display:none !important}';
+  document.head.appendChild(st);
+  const msg = () => toast('미리보기 화면이라 실제 로그인은 되지 않아요', { icon: 'info' });
+  document.addEventListener('submit', (e) => { e.preventDefault(); e.stopImmediatePropagation(); msg(); }, true);
+  document.addEventListener('click', (e) => {
+    if (e.target.closest?.('.au-social-btn')) { e.preventDefault(); e.stopImmediatePropagation(); msg(); }
+  }, true);
+}
+
 async function boot() {
+  if (isLoginPreview()) installLoginPreviewGuard();
   if (isExhibit()) {
     installExhibitStyle();
     applyBaseRecords();

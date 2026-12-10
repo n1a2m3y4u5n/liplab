@@ -1,6 +1,7 @@
 // AU1 · 로그인 시작 (#/auth)
 // - 좌: 파도 타는 도카 SVG 모션 패널(au-surf.js) / 우: 로고 · 제목 · 소셜 4개 · 이메일로 계속 · 약관/문의
 // - 휴대폰(1023 이하): 위쪽 낮은 파도 띠 + 바로 아래 로그인 단추(390×844 첫 화면 완결)
+import { isLoginPreview } from '../exhibit.js';
 import { button, icon, toast, esc } from '../components.js';
 import { haptic } from '../motion.js';
 import authClient, { sanitizeNext } from '../auth-client.js';
@@ -86,6 +87,7 @@ export function mount(root, ctx) {
   authClient.getProviders().then((info) => {
     if (!alive) return;
     if (info.serverDown) {
+      if (isLoginPreview()) return;
       setServerDownUI();
       return;
     }
@@ -95,7 +97,7 @@ export function mount(root, ctx) {
     const map = new Map((info.providers || []).map((p) => [p.id, p]));
     socialBtns.forEach((btn) => {
       const p = map.get(btn.dataset.provider);
-      if (p && !p.enabled) {
+      if (p && !p.enabled && !isLoginPreview()) {
         btn.disabled = true;
       }
     });
