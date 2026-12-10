@@ -128,7 +128,7 @@ const APP_INTRO_GUIDE = {
       selector: 'aside.sidebar .nav-item[data-tab="play"], nav.tabbar .tab-item[data-tab="play"]',
       targetLabel: '놀이 메뉴',
       title: '여기는 ‘놀이’예요',
-      body: '입모양 퀴즈나 스무고개처럼 가볍게 즐기는 놀이가 모여 있어요.',
+      body: '입모양 퀴즈(연습용)나 스무고개처럼 가볍게 즐기는 놀이가 모여 있어요.',
       prefer: 'right',
     },
     {
@@ -164,7 +164,7 @@ const APP_INTRO_GUIDE = {
 
 const PLAY_SITUATION_GUIDE = {
   id: 'play-situation',
-  label: '상황 챌린지 안내',
+  label: '소음 속 손님 응대 안내',
   tone: 'talk',
   pose: 'cheer',
   greeting: '현장처럼 가볍게 연습해요',
@@ -174,7 +174,7 @@ const PLAY_SITUATION_GUIDE = {
   steps: [
     {
       selector: '.gm1-sit-grid',
-      targetLabel: '8개 장소 목록',
+      targetLabel: '가게 8곳 목록',
       title: '연습할 장소를 먼저 골라요',
       body: '카페, 편의점, 약국, 은행 등 8곳 중에서 마음에 드는 곳을 골라 보세요.',
     },
@@ -299,7 +299,7 @@ const SCREEN_GUIDES = {
         selector: 'a.v4-game-card',
         targetLabel: '대표 놀이 카드',
         title: '위는 대표 놀이 세 가지예요',
-        body: '60초 입모양 퀴즈, 목소리 공 띄우기, 상황 챌린지를 바로 열 수 있어요.',
+        body: '입모양 퀴즈(연습용), 목소리 공 띄우기, 소음 속 손님 응대를 바로 열 수 있어요.',
       },
       {
         selector: '.v4-extra-game-grid',
@@ -621,8 +621,14 @@ const SCREEN_GUIDES = {
     greeting: '꼭 필요한 곳부터 연습해요',
     title: '병원·은행·식당 대화를 미리 익혀요',
     desc: '실제 장소에서 자주 나오는 말을 미리 연습하는 곳이에요. 못 들었을 때 정중하게 되묻는 말도 익혀요. 소리 없이 자막으로도 다 볼 수 있어요.',
-    flow: ['내 상황 만들기', '장소 고르기'],
+    flow: ['상황 적기', '내 상황 만들기', '장소 고르기'],
     steps: [
+      {
+        selector: '#p6-make-input',
+        targetLabel: '상황 입력 칸',
+        title: '맨 위 칸에 겪을 일을 적어요',
+        body: '‘다음 주 치과 스케일링’처럼 짧게 적고 ‘내 상황 만들기’를 누르면 대화가 만들어져요.',
+      },
       {
         selector: '.v4-p6-hero',
         targetLabel: '내 상황 맞춤 대화 만들기 카드',
@@ -691,8 +697,8 @@ const SCREEN_GUIDES = {
     pose: 'happy',
     greeting: '곧 겪을 일을 미리 연습해요',
     title: '앞으로 갈 상황을 적으면 대화를 만들어요',
-    desc: '치과 예약이나 은행 업무처럼 곧 겪을 일을 미리 연습해요. 한 번 만들면 3~5분 대화가 생겨요. 적은 내용은 이 기기 안에만 남아요.',
-    flow: ['상황 적기', '난이도 정하기', '대화 만들기'],
+    desc: '치과 예약이나 은행 업무처럼 곧 겪을 일을 미리 연습해요. 만들면 대본을 먼저 읽어 보고, 어려운 말도 담아 둘 수 있어요. 적은 내용은 이 기기 안에만 남아요.',
+    flow: ['상황 적기', '난이도 정하기', '대본 미리 보기', '연습 시작'],
     steps: [
       {
         selector: '#p9-prompt-input',
@@ -717,47 +723,27 @@ const SCREEN_GUIDES = {
         selector: '#btn-p9-create',
         targetLabel: '대화 만들기 단추',
         title: '다 정했으면 ‘대화 만들기’를 눌러요',
-        body: '누르면 잠시 뒤 대화 문장이 만들어져요. 바로 연습해 볼 수 있어요.',
+        body: '누르면 잠시 뒤 대화 문장이 만들어져요. 같은 화면에서 바로 미리 볼 수 있어요.',
       },
-    ],
-  },
-
-  '/practice/my-situation/preview': {
-    id: 'practice-my-situation-preview',
-    label: '대화 미리 보기 안내',
-    tone: 'talk',
-    pose: 'happy',
-    greeting: '시작 전에 대본을 먼저 봐요',
-    title: '만들어진 대화를 읽고 어색한 줄을 바꿔요',
-    desc: '연습하기 전에 어떤 말이 오갈지 미리 읽어 보는 화면이에요. 생소한 낱말은 담아 두고 복습할 수 있어요. 준비되면 바로 시작해요.',
-    flow: ['대화 읽기', '어려운 말 담기', '연습 방식 고르기'],
-    steps: [
       {
         selector: '.p9-bubbles',
         targetLabel: '미리 보기 대화 말풍선',
-        title: '상대와 내가 나눌 말을 먼저 읽어요',
-        body: '마음에 안 드는 줄은 옆 ‘바꾸기’를 눌러 다른 표현으로 바꿀 수 있어요.',
+        title: '만들어진 대화를 먼저 읽어 봐요',
+        body: '상대와 내가 나눌 말이에요. 마음에 안 드는 줄은 바꿀 수 있어요.',
         prefer: 'right',
       },
       {
         selector: 'button.p9-hard-word',
         targetLabel: '어려운 낱말 담기 단추',
-        title: '지금 밑줄 낱말을 눌러 담아 보세요',
-        body: '발음이나 듣기가 어려운 낱말을 누르면 ‘어려웠던 말 모음’에 저장돼요.',
+        title: '밑줄 낱말을 눌러 담아 보세요',
+        body: '어려운 낱말을 누르면 ‘어려웠던 말 모음’에 저장돼요.',
         tryIt: true,
-      },
-      {
-        selector: '.p9-mode-grid, .p9-preview-side section.card',
-        targetLabel: '연습 방식 고르기',
-        title: '어떻게 연습할지 방식을 골라요',
-        body: '소리로 듣기, 입모양만 보기 등 내게 편한 방식을 고를 수 있어요.',
-        prefer: 'left',
       },
       {
         selector: '#btn-p9-start-play',
         targetLabel: '대화 연습 시작 단추',
-        title: '준비되면 여기서 대화를 시작해요',
-        body: '누르면 3D 얼굴과 함께 실제처럼 한 마디씩 주고받는 연습이 열려요.',
+        title: '준비되면 여기서 시작해요',
+        body: '누르면 한 마디씩 주고받는 연습이 열려요. 쉬어 가도 괜찮아요.',
       },
     ],
   },
@@ -924,17 +910,17 @@ const SCREEN_GUIDES = {
   // ── 놀이 7종 (8경로) ──
   '/play/quiz': {
     id: 'play-quiz',
-    label: '60초 입모양 퀴즈 안내',
+    label: '입모양 퀴즈(연습용) 안내',
     tone: 'lips',
     pose: 'cheer',
     greeting: '소리 없이 눈으로만 맞혀요',
-    title: '60초 동안 3D 입모양만 보고 맞혀요',
+    title: '60초 동안 입모양만 보고 맞히는 연습이에요',
     desc: '소리를 끄고 입술 모양만으로 낱말을 고르는 퀴즈예요. 한 판은 딱 60초예요. 3번 연속 맞히면 시간이 3초씩 늘어나 더 신나요.',
     flow: ['규칙 보기', '연습 모드 고르기', '60초 시작'],
     steps: [
       {
         selector: '.gm1-hero-box',
-        targetLabel: '60초 입모양 퀴즈 소개 영역',
+        targetLabel: '입모양 퀴즈(연습용) 소개 영역',
         title: '소리는 꺼지고 입모양만 나와요',
         body: '누구나 소리 없이 똑같은 조건으로 풀어요. 낱말은 300개나 준비돼 있어요.',
         prefer: 'right',
@@ -947,10 +933,10 @@ const SCREEN_GUIDES = {
         tryIt: true,
       },
       {
-        selector: 'button.gm3-mode-tile[data-gq-mode="rank"]',
-        targetLabel: '랭킹전 모드 단추',
-        title: '익숙해지면 랭킹전도 도전해요',
-        body: '다른 분들과 기록을 겨루고 싶을 때만 고르면 돼요. 선택이라 안 해도 돼요.',
+        selector: 'a[href="#/rank"]',
+        targetLabel: '독화 랭킹전 도전 단추',
+        title: '겨루고 싶으면 ‘독화 랭킹전’이 따로 있어요',
+        body: '이 퀴즈는 연습용이에요. 순위는 독화 랭킹전에서만 겨뤄요. 안 해도 괜찮아요.',
       },
       {
         selector: '#gq-start',
@@ -1216,9 +1202,9 @@ const SCREEN_GUIDES = {
     steps: [
       {
         selector: '.gm1-lb-game-chip',
-        targetLabel: '5종 놀이 선택 칩',
+        targetLabel: '4종 놀이 선택 칩',
         title: '보고 싶은 놀이를 위에서 골라요',
-        body: '독화 랭킹전, 입모양 퀴즈, 스무고개 등 5종 순위를 나눠 볼 수 있어요.',
+        body: '독화 랭킹전 등 4종 순위를 나눠 볼 수 있어요.',
       },
       {
         selector: 'button.gm1-lb-tab[data-tab="last"], .gm1-lb-tabs',
