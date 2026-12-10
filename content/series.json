@@ -1,0 +1,5919 @@
+[
+  {
+    "seriesId": "ser-01",
+    "type": "series",
+    "title": "새 직장 첫 달",
+    "domain": "work_meeting",
+    "summary": "신입 사원 서하늘이 새 팀에 적응하며 회의, 전화, 점심, 중간 점검을 차근차근 겪는 열두 화 이야기예요.",
+    "characters": [
+      {
+        "name": "서하늘",
+        "role": "신입 사원",
+        "voice": "ming_f_young",
+        "bio": "차분하고 꼼꼼한 새 팀원. 필요한 소통 방식을 편하게 요청해요."
+      },
+      {
+        "name": "박도현",
+        "role": "팀장",
+        "voice": "ming_m_adult",
+        "bio": "일정을 또박또박 정리해 주는 팀장님이에요."
+      },
+      {
+        "name": "이수진",
+        "role": "선배 동료",
+        "voice": "ming_f_adult",
+        "bio": "사무실 생활과 점심 맛집을 친절히 알려 주는 선배예요."
+      }
+    ],
+    "episodeCount": 12,
+    "episodes": [
+      {
+        "id": "ser-01-ep01",
+        "type": "series_episode",
+        "seriesId": "ser-01",
+        "episodeNumber": 1,
+        "domain": "work_meeting",
+        "unit": "L6",
+        "band": 2,
+        "contrast": null,
+        "title": "첫 출근 인사",
+        "place": "사무실 입구",
+        "keywords": [
+          "출근",
+          "환영",
+          "감사",
+          "창가",
+          "책상",
+          "열 시"
+        ],
+        "numbers": [
+          {
+            "written": "10시",
+            "reading": "열 시"
+          }
+        ],
+        "turns": [
+          {
+            "role": "박도현",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "하늘 님, 첫 출근을 진심으로 환영해요.",
+            "keywords": [
+              "출근",
+              "환영"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "감사합니다. 잘 부탁드립니다, 팀장님.",
+            "keywords": [
+              "감사"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "이수진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "자리는 창가 쪽 두 번째 책상이에요.",
+            "keywords": [
+              "창가",
+              "책상"
+            ],
+            "repairPoint": true,
+            "repairTip": "자리 위치를 짚어 확인해 봐요.",
+            "numbers": [],
+            "turn": 3
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "창가 두 번째 책상이요? 짐 먼저 둘게요.",
+            "keywords": [
+              "책상"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "박도현",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "열 시에 간단히 팀 소개 시간을 가질게요.",
+            "keywords": [
+              "열 시",
+              "소개"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [
+              {
+                "written": "10시",
+                "reading": "열 시"
+              }
+            ],
+            "turn": 5
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "네, 열 시 전에 회의실로 가겠습니다.",
+            "keywords": [
+              "회의실"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_m_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "quiet",
+        "tags": [
+          "이어지는이야기",
+          "새 직장 첫 달",
+          "1화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-01-ep02",
+        "type": "series_episode",
+        "seriesId": "ser-01",
+        "episodeNumber": 2,
+        "domain": "work_meeting",
+        "unit": "L6",
+        "band": 2,
+        "contrast": null,
+        "title": "사내 메신저와 자리 익히기",
+        "place": "사무실 자리",
+        "keywords": [
+          "화면",
+          "메신저",
+          "공지방",
+          "복사기",
+          "휴게실",
+          "메시지"
+        ],
+        "numbers": [],
+        "turns": [
+          {
+            "role": "이수진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "컴퓨터 화면이랑 메신저 연결 잘 되나요?",
+            "keywords": [
+              "화면",
+              "메신저"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "네, 잘 들어왔어요. 공지방도 찾았어요.",
+            "keywords": [
+              "공지방"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "이수진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "복사기는 복도 끝 휴게실 옆에 있어요.",
+            "keywords": [
+              "복사기",
+              "휴게실"
+            ],
+            "repairPoint": true,
+            "repairTip": "시설 위치를 되물어 확인해요.",
+            "numbers": [],
+            "turn": 3
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "휴게실 옆 복사기요. 고맙습니다.",
+            "keywords": [
+              "복사기"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "이수진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "급한 전달 사항은 메시지로도 같이 보낼게요.",
+            "keywords": [
+              "메시지"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "그렇게 해 주시면 훨씬 편할 것 같아요.",
+            "keywords": [
+              "편할"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_f_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "quiet",
+        "tags": [
+          "이어지는이야기",
+          "새 직장 첫 달",
+          "2화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-01-ep03",
+        "type": "series_episode",
+        "seriesId": "ser-01",
+        "episodeNumber": 3,
+        "domain": "work_meeting",
+        "unit": "L6",
+        "band": 3,
+        "contrast": null,
+        "title": "첫 팀 점심 식사",
+        "place": "회사 근처 식당",
+        "keywords": [
+          "점심",
+          "된장찌개",
+          "조용한",
+          "자리",
+          "얼굴",
+          "일 층"
+        ],
+        "numbers": [
+          {
+            "written": "1층",
+            "reading": "일 층"
+          }
+        ],
+        "turns": [
+          {
+            "role": "이수진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "오늘 점심은 된장찌개 어때요?",
+            "keywords": [
+              "점심",
+              "된장찌개"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "박도현",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "좋아요. 안쪽 조용한 자리로 앉읍시다.",
+            "keywords": [
+              "조용한",
+              "자리"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "감사해요. 얼굴 보며 먹으니 훨씬 좋네요.",
+            "keywords": [
+              "얼굴"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 3
+          },
+          {
+            "role": "이수진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "식사 뒤에 일 층 카페에서 차 한 잔 해요.",
+            "keywords": [
+              "일 층",
+              "카페"
+            ],
+            "repairPoint": true,
+            "repairTip": "식당 소음 속에서 층수를 확인해요.",
+            "numbers": [
+              {
+                "written": "1층",
+                "reading": "일 층"
+              }
+            ],
+            "turn": 4
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "일 층 카페요? 저는 따뜻한 녹차 마실게요.",
+            "keywords": [
+              "녹차"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "박도현",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "오늘 첫날이라 무리 말고 천천히 쉬어요.",
+            "keywords": [
+              "천천히"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_f_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "cafe",
+        "tags": [
+          "이어지는이야기",
+          "새 직장 첫 달",
+          "3화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-01-ep04",
+        "type": "series_episode",
+        "seriesId": "ser-01",
+        "episodeNumber": 4,
+        "domain": "work_meeting",
+        "unit": "L6",
+        "band": 3,
+        "contrast": null,
+        "title": "첫 주간 회의 준비",
+        "place": "회의실 앞",
+        "keywords": [
+          "두 시",
+          "회의",
+          "화면",
+          "자막",
+          "자료",
+          "공유"
+        ],
+        "numbers": [
+          {
+            "written": "2시",
+            "reading": "두 시"
+          }
+        ],
+        "turns": [
+          {
+            "role": "박도현",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "오후 두 시에 주간 회의를 시작할게요.",
+            "keywords": [
+              "두 시",
+              "회의"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [
+              {
+                "written": "2시",
+                "reading": "두 시"
+              }
+            ],
+            "turn": 1
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "회의실 화면에 자막을 켜 두어도 될까요?",
+            "keywords": [
+              "화면",
+              "자막"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "박도현",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "물론이죠. 회의 자료도 미리 공유해 뒀어요.",
+            "keywords": [
+              "자료",
+              "공유"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 3
+          },
+          {
+            "role": "이수진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "하늘 님은 지난주 현황 표만 읽어 주시면 돼요.",
+            "keywords": [
+              "현황",
+              "표"
+            ],
+            "repairPoint": true,
+            "repairTip": "맡은 순서를 짚어 확인해요.",
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "현황 표 부분만 발표하면 되나요?",
+            "keywords": [
+              "발표"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "박도현",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "네, 천천히 편하게 말씀해 주세요.",
+            "keywords": [
+              "천천히"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_m_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "cafe",
+        "tags": [
+          "이어지는이야기",
+          "새 직장 첫 달",
+          "4화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-01-ep05",
+        "type": "series_episode",
+        "seriesId": "ser-01",
+        "episodeNumber": 5,
+        "domain": "work_meeting",
+        "unit": "L6",
+        "band": 4,
+        "contrast": null,
+        "title": "거래처 전화 응대 연습",
+        "place": "사무실 전화기",
+        "keywords": [
+          "거래처",
+          "일정",
+          "숫자",
+          "확인",
+          "문자",
+          "삼백이 번"
+        ],
+        "numbers": [
+          {
+            "written": "302번",
+            "reading": "삼백이 번"
+          }
+        ],
+        "turns": [
+          {
+            "role": "이수진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "거래처에서 일정 확인 전화가 올 거예요.",
+            "keywords": [
+              "거래처",
+              "일정"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "통화할 때 중요한 숫자는 다시 확인해 볼게요.",
+            "keywords": [
+              "숫자",
+              "확인"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "이수진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "맞아요. 끝나고 문자로 한 번 더 남겨요.",
+            "keywords": [
+              "문자"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 3
+          },
+          {
+            "role": "박도현",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "담당자 내선 번호가 삼백이 번이에요.",
+            "keywords": [
+              "삼백이 번"
+            ],
+            "repairPoint": true,
+            "repairTip": "내선 번호를 반복해 확인해요.",
+            "numbers": [
+              {
+                "written": "302번",
+                "reading": "삼백이 번"
+              }
+            ],
+            "turn": 4
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "삼백이 번이요. 메모지에 적어 두었습니다.",
+            "keywords": [
+              "메모지"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "박도현",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "좋아요. 차분하게 잘하실 거예요.",
+            "keywords": [
+              "차분하게"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_f_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "phone",
+        "tags": [
+          "이어지는이야기",
+          "새 직장 첫 달",
+          "5화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-01-ep06",
+        "type": "series_episode",
+        "seriesId": "ser-01",
+        "episodeNumber": 6,
+        "domain": "work_meeting",
+        "unit": "L6",
+        "band": 3,
+        "contrast": null,
+        "title": "자료 수정 요청받기",
+        "place": "사무실 자리",
+        "keywords": [
+          "초안",
+          "수정",
+          "세 번째",
+          "목요일",
+          "폴더",
+          "네 시"
+        ],
+        "numbers": [
+          {
+            "written": "3쪽",
+            "reading": "세 번째 쪽"
+          },
+          {
+            "written": "4시",
+            "reading": "네 시"
+          }
+        ],
+        "turns": [
+          {
+            "role": "박도현",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "보내 주신 초안 아주 깔끔하게 정리됐네요.",
+            "keywords": [
+              "초안"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "고맙습니다. 수정할 부분이 있을까요?",
+            "keywords": [
+              "수정"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "박도현",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "세 번째 쪽 날짜만 목요일로 고쳐 주세요.",
+            "keywords": [
+              "세 번째",
+              "목요일"
+            ],
+            "repairPoint": true,
+            "repairTip": "수정 위치와 내용을 함께 확인해요.",
+            "numbers": [
+              {
+                "written": "3쪽",
+                "reading": "세 번째 쪽"
+              }
+            ],
+            "turn": 3
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "세 번째 쪽 날짜를 목요일로 바꾸면 되죠?",
+            "keywords": [
+              "목요일"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "박도현",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "네, 고치신 뒤에 공유 폴더에 올려 주세요.",
+            "keywords": [
+              "폴더"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "오후 네 시 전까지 올려 놓겠습니다.",
+            "keywords": [
+              "네 시"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [
+              {
+                "written": "4시",
+                "reading": "네 시"
+              }
+            ],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_m_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "quiet",
+        "tags": [
+          "이어지는이야기",
+          "새 직장 첫 달",
+          "6화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-01-ep07",
+        "type": "series_episode",
+        "seriesId": "ser-01",
+        "episodeNumber": 7,
+        "domain": "work_meeting",
+        "unit": "L6",
+        "band": 4,
+        "contrast": null,
+        "title": "화상 회의 참여하기",
+        "place": "소회의실",
+        "keywords": [
+          "화상",
+          "회의",
+          "채팅창",
+          "자막",
+          "소리",
+          "오 일"
+        ],
+        "numbers": [
+          {
+            "written": "5일",
+            "reading": "오 일"
+          }
+        ],
+        "turns": [
+          {
+            "role": "이수진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "본사 팀과 화상 회의가 곧 시작돼요.",
+            "keywords": [
+              "화상",
+              "회의"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "채팅창과 자막 창을 화면 오른쪽에 띄웠어요.",
+            "keywords": [
+              "채팅창",
+              "자막"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "박도현",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "소리 울리면 바로 말씀해 주세요.",
+            "keywords": [
+              "소리"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 3
+          },
+          {
+            "role": "이수진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "본사 일정은 다음 달 오 일로 잡혔대요.",
+            "keywords": [
+              "오 일",
+              "일정"
+            ],
+            "repairPoint": true,
+            "repairTip": "화상에서 들은 날짜를 확인해요.",
+            "numbers": [
+              {
+                "written": "5일",
+                "reading": "오 일"
+              }
+            ],
+            "turn": 4
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "다음 달 오 일이요? 달력에 표시할게요.",
+            "keywords": [
+              "달력"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "박도현",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "회의록 요약을 채팅에 올려 주셔서 고마워요.",
+            "keywords": [
+              "회의록"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_f_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "phone",
+        "tags": [
+          "이어지는이야기",
+          "새 직장 첫 달",
+          "7화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-01-ep08",
+        "type": "series_episode",
+        "seriesId": "ser-01",
+        "episodeNumber": 8,
+        "domain": "work_meeting",
+        "unit": "L6",
+        "band": 2,
+        "contrast": null,
+        "title": "점심시간 산책과 휴식",
+        "place": "회사 앞 공원",
+        "keywords": [
+          "회의",
+          "피곤",
+          "집중",
+          "쉬고",
+          "십오 분",
+          "공원"
+        ],
+        "numbers": [
+          {
+            "written": "15분",
+            "reading": "십오 분"
+          },
+          {
+            "written": "1시 30분",
+            "reading": "한 시 반"
+          }
+        ],
+        "turns": [
+          {
+            "role": "이수진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "오전에 회의가 길어서 좀 피곤하시죠?",
+            "keywords": [
+              "회의",
+              "피곤"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "네, 집중해서 듣느라 잠깐 쉬고 싶었어요.",
+            "keywords": [
+              "집중",
+              "쉬고"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "이수진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "점심 먹고 십오 분만 공원 걸어 볼까요?",
+            "keywords": [
+              "십오 분",
+              "공원"
+            ],
+            "repairPoint": true,
+            "repairTip": "야외 소음 속에서 시간을 확인해요.",
+            "numbers": [
+              {
+                "written": "15분",
+                "reading": "십오 분"
+              }
+            ],
+            "turn": 3
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "십오 분 산책 좋아요. 바람 쐬면 개운하겠어요.",
+            "keywords": [
+              "산책"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "이수진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "한 시 반 전에 사무실로 돌아오면 딱 맞아요.",
+            "keywords": [
+              "한 시 반"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [
+              {
+                "written": "1시 30분",
+                "reading": "한 시 반"
+              }
+            ],
+            "turn": 5
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "네, 덕분에 오후도 기운 내서 일하겠어요.",
+            "keywords": [
+              "오후"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_f_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "cafe",
+        "tags": [
+          "이어지는이야기",
+          "새 직장 첫 달",
+          "8화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-01-ep09",
+        "type": "series_episode",
+        "seriesId": "ser-01",
+        "episodeNumber": 9,
+        "domain": "work_meeting",
+        "unit": "L6",
+        "band": 3,
+        "contrast": null,
+        "title": "타 부서와 협업하기",
+        "place": "복도 회의 공간",
+        "keywords": [
+          "포스터",
+          "문구",
+          "초안",
+          "사 층",
+          "소회의실",
+          "글씨"
+        ],
+        "numbers": [
+          {
+            "written": "4층",
+            "reading": "사 층"
+          }
+        ],
+        "turns": [
+          {
+            "role": "박도현",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "디자인 팀과 행사 포스터를 맞추기로 했어요.",
+            "keywords": [
+              "포스터"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "문구 초안은 제가 정리해서 가져갈게요.",
+            "keywords": [
+              "문구",
+              "초안"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "이수진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "장소가 사 층 소회의실로 바뀌었대요.",
+            "keywords": [
+              "사 층",
+              "소회의실"
+            ],
+            "repairPoint": true,
+            "repairTip": "바뀐 회의실 층수를 확인해요.",
+            "numbers": [
+              {
+                "written": "4층",
+                "reading": "사 층"
+              }
+            ],
+            "turn": 3
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "사 층 소회의실 맞나요? 메모 챙겨 갈게요.",
+            "keywords": [
+              "사 층"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "박도현",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "글씨 크기랑 안내 문구 위주로 봐 주세요.",
+            "keywords": [
+              "글씨",
+              "안내"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "네, 보기 쉽게 꼼꼼히 확인하겠습니다.",
+            "keywords": [
+              "확인"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_m_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "cafe",
+        "tags": [
+          "이어지는이야기",
+          "새 직장 첫 달",
+          "9화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-01-ep10",
+        "type": "series_episode",
+        "seriesId": "ser-01",
+        "episodeNumber": 10,
+        "domain": "work_meeting",
+        "unit": "L6",
+        "band": 3,
+        "contrast": null,
+        "title": "중간 점검 면담",
+        "place": "팀장실",
+        "keywords": [
+          "삼 주",
+          "시간",
+          "불편",
+          "안건",
+          "하루",
+          "화요일"
+        ],
+        "numbers": [
+          {
+            "written": "3주",
+            "reading": "삼 주"
+          }
+        ],
+        "turns": [
+          {
+            "role": "박도현",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "입사한 지 벌써 삼 주가 지났네요.",
+            "keywords": [
+              "삼 주"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [
+              {
+                "written": "3주",
+                "reading": "삼 주"
+              }
+            ],
+            "turn": 1
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "시간이 정말 빨라요. 많이 배우고 있어요.",
+            "keywords": [
+              "시간"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "박도현",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "일하면서 불편하거나 바라는 점이 있나요?",
+            "keywords": [
+              "불편"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 3
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "회의 안건을 하루 전에 주시면 큰 도움이 돼요.",
+            "keywords": [
+              "안건",
+              "하루"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "박도현",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "아주 좋은 의견이에요. 매주 화요일에 올릴게요.",
+            "keywords": [
+              "화요일"
+            ],
+            "repairPoint": true,
+            "repairTip": "약속된 요일을 확인해요.",
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "매주 화요일이요? 정말 감사드립니다.",
+            "keywords": [
+              "감사"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_m_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "quiet",
+        "tags": [
+          "이어지는이야기",
+          "새 직장 첫 달",
+          "10화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-01-ep11",
+        "type": "series_episode",
+        "seriesId": "ser-01",
+        "episodeNumber": 11,
+        "domain": "work_meeting",
+        "unit": "L6",
+        "band": 4,
+        "contrast": null,
+        "title": "작은 행사 진행 돕기",
+        "place": "강당 입구",
+        "keywords": [
+          "안내대",
+          "명찰",
+          "표지판",
+          "열 시 반",
+          "이름표",
+          "입장"
+        ],
+        "numbers": [
+          {
+            "written": "10시 30분",
+            "reading": "열 시 반"
+          }
+        ],
+        "turns": [
+          {
+            "role": "이수진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "방문자 안내대에서 명찰을 나눠 드리면 돼요.",
+            "keywords": [
+              "안내대",
+              "명찰"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "안내 표지판도 책상 위에 세워 두었어요.",
+            "keywords": [
+              "표지판"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "이수진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "행사 시작이 열 시 반이라 곧 붐빌 거예요.",
+            "keywords": [
+              "열 시 반"
+            ],
+            "repairPoint": true,
+            "repairTip": "행사 시작 시간을 확인해요.",
+            "numbers": [
+              {
+                "written": "10시 30분",
+                "reading": "열 시 반"
+              }
+            ],
+            "turn": 3
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "열 시 반 시작이요. 이름표 순서대로 놓을게요.",
+            "keywords": [
+              "이름표"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "박도현",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "두 분 덕분에 입장이 아주 매끄럽네요.",
+            "keywords": [
+              "입장"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "끝나고 정리까지 같이 돕겠습니다.",
+            "keywords": [
+              "정리"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_f_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "cafe",
+        "tags": [
+          "이어지는이야기",
+          "새 직장 첫 달",
+          "11화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-01-ep12",
+        "type": "series_episode",
+        "seriesId": "ser-01",
+        "episodeNumber": 12,
+        "domain": "work_meeting",
+        "unit": "L6",
+        "band": 2,
+        "contrast": null,
+        "title": "첫 달 마무리 축하",
+        "place": "사무실 휴게실",
+        "keywords": [
+          "첫 달",
+          "수고",
+          "차",
+          "케이크",
+          "고맙습니다",
+          "새 업무"
+        ],
+        "numbers": [],
+        "turns": [
+          {
+            "role": "박도현",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "하늘 님, 첫 달 정말 수고 많으셨어요.",
+            "keywords": [
+              "첫 달",
+              "수고"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "이수진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "기념으로 따뜻한 차랑 케이크 준비했어요.",
+            "keywords": [
+              "차",
+              "케이크"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "와, 정말 고맙습니다. 많이 도와주신 덕분이에요.",
+            "keywords": [
+              "고맙습니다"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 3
+          },
+          {
+            "role": "박도현",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "다음 달부터는 새 업무 하나를 같이 맡아 봐요.",
+            "keywords": [
+              "새 업무"
+            ],
+            "repairPoint": true,
+            "repairTip": "다음 달 계획을 확인해요.",
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "서하늘",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "새 업무도 차근차근 준비해 보겠습니다.",
+            "keywords": [
+              "준비"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "이수진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "앞으로도 편하게 소통하면서 즐겁게 일해요.",
+            "keywords": [
+              "소통"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_m_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "quiet",
+        "tags": [
+          "이어지는이야기",
+          "새 직장 첫 달",
+          "12화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      }
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "seriesId": "ser-02",
+    "type": "series",
+    "title": "병원 다니기",
+    "domain": "hospital_general",
+    "summary": "김민재가 건강검진 예약부터 진료, 검사, 약국 복약, 결과 확인까지 병원 일상을 차분히 해내는 여덟 화 이야기예요.",
+    "characters": [
+      {
+        "name": "김민재",
+        "role": "환자",
+        "voice": "ming_m_young",
+        "bio": "차근차근 질문하고 메모하며 병원을 다니는 직장인이에요."
+      },
+      {
+        "name": "최은지",
+        "role": "접수 직원",
+        "voice": "ming_f_adult",
+        "bio": "화면 안내와 큰 글씨 메모로 친절히 도와주는 직원이에요."
+      },
+      {
+        "name": "정현우",
+        "role": "약사",
+        "voice": "ming_m_senior",
+        "bio": "복약 시간을 또박또박 설명해 주는 동네 약사님이에요."
+      }
+    ],
+    "episodeCount": 8,
+    "episodes": [
+      {
+        "id": "ser-02-ep01",
+        "type": "series_episode",
+        "seriesId": "ser-02",
+        "episodeNumber": 1,
+        "domain": "hospital_general",
+        "unit": "L6",
+        "band": 4,
+        "contrast": null,
+        "title": "전화로 검진 예약하기",
+        "place": "전화 통화",
+        "keywords": [
+          "내과",
+          "건강검진",
+          "예약",
+          "화요일",
+          "아홉 시",
+          "문자"
+        ],
+        "numbers": [
+          {
+            "written": "9시",
+            "reading": "아홉 시"
+          }
+        ],
+        "turns": [
+          {
+            "role": "최은지",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "안녕하세요, 중앙 내과입니다. 무엇을 도와드릴까요?",
+            "keywords": [
+              "내과"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "김민재",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "건강검진 예약을 하려고 전화드렸어요.",
+            "keywords": [
+              "건강검진",
+              "예약"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "최은지",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "다음 주 화요일 오전 아홉 시 괜찮으세요?",
+            "keywords": [
+              "화요일",
+              "아홉 시"
+            ],
+            "repairPoint": true,
+            "repairTip": "전화에서 날짜와 시간을 꼭 확인해요.",
+            "numbers": [
+              {
+                "written": "9시",
+                "reading": "아홉 시"
+              }
+            ],
+            "turn": 3
+          },
+          {
+            "role": "김민재",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "화요일 오전 아홉 시 맞나요? 예약할게요.",
+            "keywords": [
+              "아홉 시"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "최은지",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "주의 사항은 문자로 바로 보내 드리겠습니다.",
+            "keywords": [
+              "문자"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "김민재",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "고맙습니다. 문자 보고 준비해서 갈게요.",
+            "keywords": [
+              "준비"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_f_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "phone",
+        "tags": [
+          "이어지는이야기",
+          "병원 다니기",
+          "1화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-02-ep02",
+        "type": "series_episode",
+        "seriesId": "ser-02",
+        "episodeNumber": 2,
+        "domain": "hospital_general",
+        "unit": "L6",
+        "band": 2,
+        "contrast": null,
+        "title": "아침 접수와 문진표",
+        "place": "병원 접수대",
+        "keywords": [
+          "예약",
+          "신분증",
+          "문진표",
+          "이 번",
+          "화면",
+          "감사"
+        ],
+        "numbers": [
+          {
+            "written": "2번",
+            "reading": "이 번"
+          }
+        ],
+        "turns": [
+          {
+            "role": "최은지",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "예약하고 오신 김민재 님 맞으시죠?",
+            "keywords": [
+              "예약"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "김민재",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "네, 신분증 여기 있습니다.",
+            "keywords": [
+              "신분증"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "최은지",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "문진표 작성하시고 이 번 방 앞에서 기다려요.",
+            "keywords": [
+              "문진표",
+              "이 번"
+            ],
+            "repairPoint": true,
+            "repairTip": "마스크 너머 들린 방 번호를 확인해요.",
+            "numbers": [
+              {
+                "written": "2번",
+                "reading": "이 번"
+              }
+            ],
+            "turn": 3
+          },
+          {
+            "role": "김민재",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "이 번 방 앞이요? 화면에도 이름이 뜨나요?",
+            "keywords": [
+              "화면"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "최은지",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "네, 화면에 뜨면 바로 들어가시면 돼요.",
+            "keywords": [
+              "화면"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "김민재",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "친절히 알려 주셔서 감사합니다.",
+            "keywords": [
+              "감사"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_f_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "mask",
+        "tags": [
+          "이어지는이야기",
+          "병원 다니기",
+          "2화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-02-ep03",
+        "type": "series_episode",
+        "seriesId": "ser-02",
+        "episodeNumber": 3,
+        "domain": "hospital_general",
+        "unit": "L6",
+        "band": 3,
+        "contrast": null,
+        "title": "기초 검사와 혈압 재기",
+        "place": "검사실",
+        "keywords": [
+          "혈압계",
+          "가만히",
+          "측정",
+          "채혈실",
+          "왼쪽",
+          "표지판"
+        ],
+        "numbers": [],
+        "turns": [
+          {
+            "role": "최은지",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "팔을 걷으시고 혈압계에 편하게 올려 주세요.",
+            "keywords": [
+              "혈압계"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "김민재",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "네, 이렇게 가만히 있으면 될까요?",
+            "keywords": [
+              "가만히"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "최은지",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "측정하는 동안 말씀하지 말고 쉬세요.",
+            "keywords": [
+              "측정"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 3
+          },
+          {
+            "role": "최은지",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "혈압 정상이에요. 이제 채혈실로 이동해요.",
+            "keywords": [
+              "채혈실"
+            ],
+            "repairPoint": true,
+            "repairTip": "다음 이동 장소를 확인해요.",
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "김민재",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "채혈실은 복도 왼쪽 끝 맞나요?",
+            "keywords": [
+              "왼쪽"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "최은지",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "네, 표지판 따라 바로 왼쪽이에요.",
+            "keywords": [
+              "표지판"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_f_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "cafe",
+        "tags": [
+          "이어지는이야기",
+          "병원 다니기",
+          "3화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-02-ep04",
+        "type": "series_episode",
+        "seriesId": "ser-02",
+        "episodeNumber": 4,
+        "domain": "hospital_general",
+        "unit": "L6",
+        "band": 3,
+        "contrast": null,
+        "title": "진료실 상담 나누기",
+        "place": "내과 진료실",
+        "keywords": [
+          "수면",
+          "식사",
+          "속",
+          "소화제",
+          "닷새",
+          "약국"
+        ],
+        "numbers": [
+          {
+            "written": "5일분",
+            "reading": "닷새 치"
+          }
+        ],
+        "turns": [
+          {
+            "role": "정현우",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_senior",
+              "speed": 0.8,
+              "ageFeel": "중장년"
+            },
+            "text": "요즘 수면이나 식사는 규칙적으로 하세요?",
+            "keywords": [
+              "수면",
+              "식사"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "김민재",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "조금 늦게 자는 편인데 속이 가끔 더부룩해요.",
+            "keywords": [
+              "속"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "정현우",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_senior",
+              "speed": 0.8,
+              "ageFeel": "중장년"
+            },
+            "text": "가벼운 소화제를 닷새 치 처방해 드릴게요.",
+            "keywords": [
+              "소화제",
+              "닷새"
+            ],
+            "repairPoint": true,
+            "repairTip": "처방 일수를 확인해요.",
+            "numbers": [
+              {
+                "written": "5일분",
+                "reading": "닷새 치"
+              }
+            ],
+            "turn": 3
+          },
+          {
+            "role": "김민재",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "닷새 치요? 식사 뒤에 먹으면 되나요?",
+            "keywords": [
+              "식사"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "정현우",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_senior",
+              "speed": 0.8,
+              "ageFeel": "중장년"
+            },
+            "text": "네, 자세한 먹는 법은 약국에서 설명해 줘요.",
+            "keywords": [
+              "약국"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "김민재",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "알겠습니다. 수납하고 약국 들를게요.",
+            "keywords": [
+              "수납"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_m_senior",
+          "speed": 0.8,
+          "ageFeel": "중장년"
+        },
+        "condition": "mask",
+        "tags": [
+          "이어지는이야기",
+          "병원 다니기",
+          "4화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-02-ep05",
+        "type": "series_episode",
+        "seriesId": "ser-02",
+        "episodeNumber": 5,
+        "domain": "hospital_general",
+        "unit": "L6",
+        "band": 3,
+        "contrast": null,
+        "title": "수납 창구 정산하기",
+        "place": "수납 창구",
+        "keywords": [
+          "육천오백",
+          "카드",
+          "처방전",
+          "영수증",
+          "결과",
+          "목요일"
+        ],
+        "numbers": [
+          {
+            "written": "6,500원",
+            "reading": "육천오백 원"
+          },
+          {
+            "written": "2시",
+            "reading": "두 시"
+          }
+        ],
+        "turns": [
+          {
+            "role": "최은지",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "오늘 진료와 검사비는 육천오백 원입니다.",
+            "keywords": [
+              "육천오백"
+            ],
+            "repairPoint": true,
+            "repairTip": "수납 금액을 확인해요.",
+            "numbers": [
+              {
+                "written": "6,500원",
+                "reading": "육천오백 원"
+              }
+            ],
+            "turn": 1
+          },
+          {
+            "role": "김민재",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "육천오백 원 맞나요? 카드로 결제할게요.",
+            "keywords": [
+              "카드"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "최은지",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "처방전과 영수증 같이 챙겨 드렸어요.",
+            "keywords": [
+              "처방전",
+              "영수증"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 3
+          },
+          {
+            "role": "김민재",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "검진 결과는 언제쯤 들으러 오면 되나요?",
+            "keywords": [
+              "결과"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "최은지",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "다음 주 목요일 오후에 오시면 됩니다.",
+            "keywords": [
+              "목요일"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "김민재",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "네, 목요일 두 시로 예약 잡아 주세요.",
+            "keywords": [
+              "두 시"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [
+              {
+                "written": "2시",
+                "reading": "두 시"
+              }
+            ],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_f_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "cafe",
+        "tags": [
+          "이어지는이야기",
+          "병원 다니기",
+          "5화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-02-ep06",
+        "type": "series_episode",
+        "seriesId": "ser-02",
+        "episodeNumber": 6,
+        "domain": "hospital_general",
+        "unit": "L6",
+        "band": 3,
+        "contrast": null,
+        "title": "동네 약국에서 약 받기",
+        "place": "동네 약국",
+        "keywords": [
+          "처방약",
+          "아침",
+          "저녁",
+          "삼십 분",
+          "한 알",
+          "봉투"
+        ],
+        "numbers": [
+          {
+            "written": "30분",
+            "reading": "삼십 분"
+          }
+        ],
+        "turns": [
+          {
+            "role": "정현우",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_senior",
+              "speed": 0.8,
+              "ageFeel": "중장년"
+            },
+            "text": "김민재 님, 처방약 준비되었습니다.",
+            "keywords": [
+              "처방약"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "김민재",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "아침과 저녁에 먹으면 되는 건가요?",
+            "keywords": [
+              "아침",
+              "저녁"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "정현우",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_senior",
+              "speed": 0.8,
+              "ageFeel": "중장년"
+            },
+            "text": "네, 식사 후 삼십 분에 한 알씩 드세요.",
+            "keywords": [
+              "삼십 분",
+              "한 알"
+            ],
+            "repairPoint": true,
+            "repairTip": "복용 시간과 알 수를 확인해요.",
+            "numbers": [
+              {
+                "written": "30분",
+                "reading": "삼십 분"
+              }
+            ],
+            "turn": 3
+          },
+          {
+            "role": "김민재",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "식사 후 삼십 분에 한 알이요. 봉투에도 적혔죠?",
+            "keywords": [
+              "봉투"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "정현우",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_senior",
+              "speed": 0.8,
+              "ageFeel": "중장년"
+            },
+            "text": "네, 글씨 크게 적어 드렸으니 보고 드세요.",
+            "keywords": [
+              "글씨"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "김민재",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "세심하게 챙겨 주셔서 고맙습니다.",
+            "keywords": [
+              "고맙습니다"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_m_senior",
+          "speed": 0.8,
+          "ageFeel": "중장년"
+        },
+        "condition": "mask",
+        "tags": [
+          "이어지는이야기",
+          "병원 다니기",
+          "6화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-02-ep07",
+        "type": "series_episode",
+        "seriesId": "ser-02",
+        "episodeNumber": 7,
+        "domain": "hospital_general",
+        "unit": "L6",
+        "band": 3,
+        "contrast": null,
+        "title": "재진 방문과 결과 듣기",
+        "place": "내과 진료실",
+        "keywords": [
+          "결과",
+          "검진",
+          "양호",
+          "수치",
+          "물",
+          "걷기"
+        ],
+        "numbers": [],
+        "turns": [
+          {
+            "role": "최은지",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "결과 보러 오셨네요. 바로 들어가세요.",
+            "keywords": [
+              "결과"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "김민재",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "네, 지난번 검진 결과가 궁금했어요.",
+            "keywords": [
+              "검진"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "정현우",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_senior",
+              "speed": 0.8,
+              "ageFeel": "중장년"
+            },
+            "text": "전반적으로 아주 양호하고 수치도 고릅니다.",
+            "keywords": [
+              "양호",
+              "수치"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 3
+          },
+          {
+            "role": "정현우",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_senior",
+              "speed": 0.8,
+              "ageFeel": "중장년"
+            },
+            "text": "물 자주 드시고 가벼운 걷기 운동을 권해요.",
+            "keywords": [
+              "물",
+              "걷기"
+            ],
+            "repairPoint": true,
+            "repairTip": "생활 안내를 되짚어 확인해요.",
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "김민재",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "물 자주 마시고 걷기 운동 꾸준히 할게요.",
+            "keywords": [
+              "운동"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "정현우",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_senior",
+              "speed": 0.8,
+              "ageFeel": "중장년"
+            },
+            "text": "결과표 인쇄해 드렸으니 집에서 천천히 보세요.",
+            "keywords": [
+              "결과표"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_f_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "quiet",
+        "tags": [
+          "이어지는이야기",
+          "병원 다니기",
+          "7화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-02-ep08",
+        "type": "series_episode",
+        "seriesId": "ser-02",
+        "episodeNumber": 8,
+        "domain": "hospital_general",
+        "unit": "L6",
+        "band": 2,
+        "contrast": null,
+        "title": "정기 검진 마무리",
+        "place": "병원 로비",
+        "keywords": [
+          "비용",
+          "검진",
+          "내년",
+          "문자",
+          "건강",
+          "안녕히"
+        ],
+        "numbers": [],
+        "turns": [
+          {
+            "role": "최은지",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "오늘 결과 상담은 추가 비용이 없어요.",
+            "keywords": [
+              "비용"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "김민재",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "덕분에 마음 편하게 검진 잘 마쳤습니다.",
+            "keywords": [
+              "검진"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "최은지",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "내년 이맘때 문자 알림을 보내 드릴까요?",
+            "keywords": [
+              "내년",
+              "문자"
+            ],
+            "repairPoint": true,
+            "repairTip": "알림 신청 여부를 확인해요.",
+            "numbers": [],
+            "turn": 3
+          },
+          {
+            "role": "김민재",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "네, 문자로 알려 주시면 잊지 않고 올게요.",
+            "keywords": [
+              "문자"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "최은지",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "늘 건강하시고 좋은 하루 보내세요.",
+            "keywords": [
+              "건강"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "김민재",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "직원분도 건강하세요. 안녕히 계세요.",
+            "keywords": [
+              "안녕히"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_f_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "quiet",
+        "tags": [
+          "이어지는이야기",
+          "병원 다니기",
+          "8화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      }
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "seriesId": "ser-03",
+    "type": "series",
+    "title": "우리 동네 단골집",
+    "domain": "restaurant_cafe",
+    "summary": "윤지아가 새로 이사 온 동네에서 카페, 마트, 미용실, 세탁소, 도서관 단골이 되어 가는 열 화 이야기예요.",
+    "characters": [
+      {
+        "name": "윤지아",
+        "role": "동네 주민",
+        "voice": "ming_f_adult",
+        "bio": "새 동네를 산책하며 단골집을 만들어 가는 주민이에요."
+      },
+      {
+        "name": "오태민",
+        "role": "카페 사장",
+        "voice": "ming_m_adult",
+        "bio": "메뉴판과 화면을 잘 보여 주는 친절한 카페 사장님이에요."
+      },
+      {
+        "name": "한소라",
+        "role": "미용사",
+        "voice": "ming_f_young",
+        "bio": "거울을 보며 차분히 소통해 주는 동네 미용사예요."
+      }
+    ],
+    "episodeCount": 10,
+    "episodes": [
+      {
+        "id": "ser-03-ep01",
+        "type": "series_episode",
+        "seriesId": "ser-03",
+        "episodeNumber": 1,
+        "domain": "restaurant_cafe",
+        "unit": "L6",
+        "band": 2,
+        "contrast": null,
+        "title": "동네 카페 첫 방문",
+        "place": "골목 카페",
+        "keywords": [
+          "어서",
+          "이사",
+          "라떼",
+          "포장",
+          "사천 원",
+          "진동벨"
+        ],
+        "numbers": [
+          {
+            "written": "4,000원",
+            "reading": "사천 원"
+          }
+        ],
+        "turns": [
+          {
+            "role": "오태민",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "어서 오세요. 새로 오신 손님이시네요.",
+            "keywords": [
+              "어서"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "네, 어제 옆 건물로 이사 왔어요.",
+            "keywords": [
+              "이사"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "오태민",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "반갑습니다. 따뜻한 라떼가 인기 많아요.",
+            "keywords": [
+              "라떼"
+            ],
+            "repairPoint": true,
+            "repairTip": "추천 메뉴를 확인해요.",
+            "numbers": [],
+            "turn": 3
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "따뜻한 라떼 한 잔 포장해 주세요.",
+            "keywords": [
+              "포장"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "오태민",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "사천 원입니다. 진동벨 울리면 드릴게요.",
+            "keywords": [
+              "사천 원",
+              "진동벨"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [
+              {
+                "written": "4,000원",
+                "reading": "사천 원"
+              }
+            ],
+            "turn": 5
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "고맙습니다. 자주 들를게요.",
+            "keywords": [
+              "자주"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_m_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "cafe",
+        "tags": [
+          "이어지는이야기",
+          "우리 동네 단골집",
+          "1화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-03-ep02",
+        "type": "series_episode",
+        "seriesId": "ser-03",
+        "episodeNumber": 2,
+        "domain": "restaurant_cafe",
+        "unit": "L6",
+        "band": 3,
+        "contrast": null,
+        "title": "동네 마트 장보기",
+        "place": "동네 마트",
+        "keywords": [
+          "딸기",
+          "상자",
+          "구천 원",
+          "만 칠천",
+          "장바구니",
+          "고맙습니다"
+        ],
+        "numbers": [
+          {
+            "written": "9,000원",
+            "reading": "구천 원"
+          },
+          {
+            "written": "17,000원",
+            "reading": "만 칠천 원"
+          }
+        ],
+        "turns": [
+          {
+            "role": "오태민",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "오늘 제철 딸기가 싱싱하게 들어왔어요.",
+            "keywords": [
+              "딸기"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "한 상자에 얼마인가요?",
+            "keywords": [
+              "상자"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "오태민",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "구천 원이고 두 상자 사시면 만 칠천 원이에요.",
+            "keywords": [
+              "구천 원",
+              "만 칠천"
+            ],
+            "repairPoint": true,
+            "repairTip": "할인 가격을 확인해요.",
+            "numbers": [
+              {
+                "written": "9,000원",
+                "reading": "구천 원"
+              },
+              {
+                "written": "17,000원",
+                "reading": "만 칠천 원"
+              }
+            ],
+            "turn": 3
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "한 상자에 구천 원 맞죠? 하나만 담을게요.",
+            "keywords": [
+              "구천 원"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "오태민",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "장바구니에 안 눌리게 맨 위에 넣어 드려요.",
+            "keywords": [
+              "장바구니"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "세심하게 담아 주셔서 고맙습니다.",
+            "keywords": [
+              "고맙습니다"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_m_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "cafe",
+        "tags": [
+          "이어지는이야기",
+          "우리 동네 단골집",
+          "2화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-03-ep03",
+        "type": "series_episode",
+        "seriesId": "ser-03",
+        "episodeNumber": 3,
+        "domain": "restaurant_cafe",
+        "unit": "L6",
+        "band": 3,
+        "contrast": null,
+        "title": "미용실 첫 예약과 다듬기",
+        "place": "동네 미용실",
+        "keywords": [
+          "두 시",
+          "예약",
+          "끝부분",
+          "삼 센티",
+          "머리",
+          "거울"
+        ],
+        "numbers": [
+          {
+            "written": "2시",
+            "reading": "두 시"
+          },
+          {
+            "written": "3cm",
+            "reading": "삼 센티"
+          }
+        ],
+        "turns": [
+          {
+            "role": "한소라",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "안녕하세요, 두 시 예약하신 윤지아 님이시죠?",
+            "keywords": [
+              "두 시",
+              "예약"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [
+              {
+                "written": "2시",
+                "reading": "두 시"
+              }
+            ],
+            "turn": 1
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "네, 끝부분만 깔끔하게 다듬고 싶어요.",
+            "keywords": [
+              "끝부분"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "한소라",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "삼 센티 정도 자르면 딱 가벼워 보일 거예요.",
+            "keywords": [
+              "삼 센티"
+            ],
+            "repairPoint": true,
+            "repairTip": "자르는 길이를 확인해요.",
+            "numbers": [
+              {
+                "written": "3cm",
+                "reading": "삼 센티"
+              }
+            ],
+            "turn": 3
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "삼 센티 정도요? 좋아요, 그대로 부탁해요.",
+            "keywords": [
+              "삼 센티"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "한소라",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "머리 감으실 때 편하게 말씀해 주세요.",
+            "keywords": [
+              "머리"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "거울 보며 설명해 주셔서 이해가 잘 돼요.",
+            "keywords": [
+              "거울"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_f_young",
+          "speed": 1.0,
+          "ageFeel": "청년"
+        },
+        "condition": "quiet",
+        "tags": [
+          "이어지는이야기",
+          "우리 동네 단골집",
+          "3화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-03-ep04",
+        "type": "series_episode",
+        "seriesId": "ser-03",
+        "episodeNumber": 4,
+        "domain": "restaurant_cafe",
+        "unit": "L6",
+        "band": 3,
+        "contrast": null,
+        "title": "주민센터 전입신고",
+        "place": "동네 주민센터",
+        "keywords": [
+          "전입신고",
+          "신분증",
+          "계약서",
+          "확정일자",
+          "육백 원",
+          "카드"
+        ],
+        "numbers": [
+          {
+            "written": "600원",
+            "reading": "육백 원"
+          }
+        ],
+        "turns": [
+          {
+            "role": "오태민",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "전입신고하러 오셨군요. 신분증 보여 주세요.",
+            "keywords": [
+              "전입신고",
+              "신분증"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "네, 여기 계약서도 같이 가져왔어요.",
+            "keywords": [
+              "계약서"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "오태민",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "확정일자 수수료 육백 원 결제하시면 돼요.",
+            "keywords": [
+              "확정일자",
+              "육백 원"
+            ],
+            "repairPoint": true,
+            "repairTip": "수수료를 확인해요.",
+            "numbers": [
+              {
+                "written": "600원",
+                "reading": "육백 원"
+              }
+            ],
+            "turn": 3
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "육백 원이요? 카드로 바로 낼게요.",
+            "keywords": [
+              "카드"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "오태민",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "등본 한 통도 같이 뽑아 드렸습니다.",
+            "keywords": [
+              "등본"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "빠르게 처리해 주셔서 감사합니다.",
+            "keywords": [
+              "감사"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_m_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "cafe",
+        "tags": [
+          "이어지는이야기",
+          "우리 동네 단골집",
+          "4화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-03-ep05",
+        "type": "series_episode",
+        "seriesId": "ser-03",
+        "episodeNumber": 5,
+        "domain": "restaurant_cafe",
+        "unit": "L6",
+        "band": 3,
+        "contrast": null,
+        "title": "분식집 포장 주문",
+        "place": "동네 분식집",
+        "keywords": [
+          "김밥",
+          "떡볶이",
+          "어묵",
+          "팔천오백",
+          "오 분",
+          "국물"
+        ],
+        "numbers": [
+          {
+            "written": "8,500원",
+            "reading": "팔천오백 원"
+          },
+          {
+            "written": "5분",
+            "reading": "오 분"
+          }
+        ],
+        "turns": [
+          {
+            "role": "한소라",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "김밥이랑 떡볶이 포장해 드릴까요?",
+            "keywords": [
+              "김밥",
+              "떡볶이"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "네, 김밥 두 줄이랑 안 매운 어묵 주세요.",
+            "keywords": [
+              "김밥",
+              "어묵"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "한소라",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "팔천오백 원이고 오 분 뒤에 나와요.",
+            "keywords": [
+              "팔천오백",
+              "오 분"
+            ],
+            "repairPoint": true,
+            "repairTip": "금액과 대기 시간을 확인해요.",
+            "numbers": [
+              {
+                "written": "8,500원",
+                "reading": "팔천오백 원"
+              },
+              {
+                "written": "5분",
+                "reading": "오 분"
+              }
+            ],
+            "turn": 3
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "팔천오백 원에 오 분 걸린다고 하셨죠?",
+            "keywords": [
+              "오 분"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "한소라",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "네, 국물 안 새게 잘 묶어 드릴게요.",
+            "keywords": [
+              "국물"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "감사합니다. 따뜻할 때 가서 먹을게요.",
+            "keywords": [
+              "따뜻할"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_f_young",
+          "speed": 1.0,
+          "ageFeel": "청년"
+        },
+        "condition": "cafe",
+        "tags": [
+          "이어지는이야기",
+          "우리 동네 단골집",
+          "5화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-03-ep06",
+        "type": "series_episode",
+        "seriesId": "ser-03",
+        "episodeNumber": 6,
+        "domain": "restaurant_cafe",
+        "unit": "L6",
+        "band": 2,
+        "contrast": null,
+        "title": "동네 도서관 회원증 만들기",
+        "place": "구립 도서관",
+        "keywords": [
+          "도서관",
+          "회원증",
+          "몇 권",
+          "다섯 권",
+          "십사 일",
+          "알림"
+        ],
+        "numbers": [
+          {
+            "written": "5권",
+            "reading": "다섯 권"
+          },
+          {
+            "written": "14일",
+            "reading": "십사 일"
+          }
+        ],
+        "turns": [
+          {
+            "role": "오태민",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "도서관 회원증 발급 도와드릴게요.",
+            "keywords": [
+              "도서관",
+              "회원증"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "한 번에 몇 권까지 빌릴 수 있나요?",
+            "keywords": [
+              "몇 권"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "오태민",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "다섯 권까지 십사 일 동안 빌리실 수 있어요.",
+            "keywords": [
+              "다섯 권",
+              "십사 일"
+            ],
+            "repairPoint": true,
+            "repairTip": "대출 권수와 기간을 확인해요.",
+            "numbers": [
+              {
+                "written": "5권",
+                "reading": "다섯 권"
+              },
+              {
+                "written": "14일",
+                "reading": "십사 일"
+              }
+            ],
+            "turn": 3
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "다섯 권에 십사 일이요. 충분하네요.",
+            "keywords": [
+              "십사 일"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "오태민",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "반납일 전에 알림 문자도 보내 드려요.",
+            "keywords": [
+              "알림",
+              "문자"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "좋아요. 오늘 소설 두 권 빌려 갈게요.",
+            "keywords": [
+              "소설"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_m_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "quiet",
+        "tags": [
+          "이어지는이야기",
+          "우리 동네 단골집",
+          "6화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-03-ep07",
+        "type": "series_episode",
+        "seriesId": "ser-03",
+        "episodeNumber": 7,
+        "domain": "restaurant_cafe",
+        "unit": "L6",
+        "band": 3,
+        "contrast": null,
+        "title": "택배 반품 접수하기",
+        "place": "동네 편의점",
+        "keywords": [
+          "택배",
+          "무게",
+          "예약",
+          "번호",
+          "운송장",
+          "상자"
+        ],
+        "numbers": [],
+        "turns": [
+          {
+            "role": "한소라",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "택배 보내러 오셨어요? 무게 먼저 재 볼게요.",
+            "keywords": [
+              "택배",
+              "무게"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "인터넷으로 미리 예약 번호 받아 왔어요.",
+            "keywords": [
+              "예약",
+              "번호"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "한소라",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "운송장 출력해서 상자 위에 붙여 주세요.",
+            "keywords": [
+              "운송장",
+              "상자"
+            ],
+            "repairPoint": true,
+            "repairTip": "붙이는 위치를 확인해요.",
+            "numbers": [],
+            "turn": 3
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "상자 윗면 가운데에 붙이면 되나요?",
+            "keywords": [
+              "상자"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "한소라",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "네, 영수증은 찾을 때까지 꼭 보관하세요.",
+            "keywords": [
+              "영수증"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "알겠습니다. 친절히 알려 주셔서 고마워요.",
+            "keywords": [
+              "고마워요"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_f_young",
+          "speed": 1.0,
+          "ageFeel": "청년"
+        },
+        "condition": "cafe",
+        "tags": [
+          "이어지는이야기",
+          "우리 동네 단골집",
+          "7화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-03-ep08",
+        "type": "series_episode",
+        "seriesId": "ser-03",
+        "episodeNumber": 8,
+        "domain": "restaurant_cafe",
+        "unit": "L6",
+        "band": 3,
+        "contrast": null,
+        "title": "카페에서 이웃과 인사",
+        "place": "골목 카페",
+        "keywords": [
+          "라떼",
+          "주문",
+          "머리",
+          "손질",
+          "반가워요",
+          "토요일"
+        ],
+        "numbers": [],
+        "turns": [
+          {
+            "role": "오태민",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "지아 님, 오늘도 따뜻한 라떼 드릴까요?",
+            "keywords": [
+              "라떼"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "네, 사장님. 이제 제 주문을 다 아시네요.",
+            "keywords": [
+              "주문"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "한소라",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "어머, 지아 님! 머리 손질 잘 되고 계세요?",
+            "keywords": [
+              "머리",
+              "손질"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 3
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "소라 님 반가워요! 아침마다 편하게 말려요.",
+            "keywords": [
+              "반가워요"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "오태민",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "이번 토요일에 골목 장터 열린대요.",
+            "keywords": [
+              "토요일",
+              "장터"
+            ],
+            "repairPoint": true,
+            "repairTip": "동네 행사 요일을 확인해요.",
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "토요일 골목 장터요? 구경하러 가야겠어요.",
+            "keywords": [
+              "장터"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_m_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "cafe",
+        "tags": [
+          "이어지는이야기",
+          "우리 동네 단골집",
+          "8화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-03-ep09",
+        "type": "series_episode",
+        "seriesId": "ser-03",
+        "episodeNumber": 9,
+        "domain": "restaurant_cafe",
+        "unit": "L6",
+        "band": 4,
+        "contrast": null,
+        "title": "골목 장터 구경하기",
+        "place": "동네 골목",
+        "keywords": [
+          "잼",
+          "시식",
+          "맛있어요",
+          "육천 원",
+          "만 원",
+          "빵"
+        ],
+        "numbers": [
+          {
+            "written": "6,000원",
+            "reading": "육천 원"
+          },
+          {
+            "written": "10,000원",
+            "reading": "만 원"
+          }
+        ],
+        "turns": [
+          {
+            "role": "한소라",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "지아 님, 수제 잼 시식해 보셨어요?",
+            "keywords": [
+              "잼",
+              "시식"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "방금 먹어 봤는데 덜 달고 맛있어요.",
+            "keywords": [
+              "맛있어요"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "오태민",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "작은 병은 육천 원, 큰 병은 만 원이에요.",
+            "keywords": [
+              "육천 원",
+              "만 원"
+            ],
+            "repairPoint": true,
+            "repairTip": "야외 장터에서 가격을 확인해요.",
+            "numbers": [
+              {
+                "written": "6,000원",
+                "reading": "육천 원"
+              },
+              {
+                "written": "10,000원",
+                "reading": "만 원"
+              }
+            ],
+            "turn": 3
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "작은 병 육천 원 맞죠? 두 병 살게요.",
+            "keywords": [
+              "육천 원"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "오태민",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "이웃이시니 빵 한 조각 덤으로 드릴게요.",
+            "keywords": [
+              "빵"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "이사 오길 참 잘했어요. 정말 고맙습니다.",
+            "keywords": [
+              "고맙습니다"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_f_young",
+          "speed": 1.0,
+          "ageFeel": "청년"
+        },
+        "condition": "cafe",
+        "tags": [
+          "이어지는이야기",
+          "우리 동네 단골집",
+          "9화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-03-ep10",
+        "type": "series_episode",
+        "seriesId": "ser-03",
+        "episodeNumber": 10,
+        "domain": "restaurant_cafe",
+        "unit": "L6",
+        "band": 2,
+        "contrast": null,
+        "title": "단골집들과 계절 인사",
+        "place": "골목 카페",
+        "keywords": [
+          "계절",
+          "골목길",
+          "단발",
+          "시원하고",
+          "보리차",
+          "부탁드려요"
+        ],
+        "numbers": [],
+        "turns": [
+          {
+            "role": "오태민",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "어느덧 이사 오신 지 한 계절이 지났네요.",
+            "keywords": [
+              "계절"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "이제 골목길 어디든 눈 감고도 찾겠어요.",
+            "keywords": [
+              "골목길"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "한소라",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "다음 달에 여름맞이 짧은 단발도 도전해 봐요.",
+            "keywords": [
+              "단발"
+            ],
+            "repairPoint": true,
+            "repairTip": "다음 스타일 제안을 확인해요.",
+            "numbers": [],
+            "turn": 3
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "짧은 단발이요? 시원하고 좋겠네요.",
+            "keywords": [
+              "시원하고"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "오태민",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "더워지면 시원한 보리차도 메뉴에 넣을게요.",
+            "keywords": [
+              "보리차"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "윤지아",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "앞으로도 잘 부탁드려요, 두 분 다요.",
+            "keywords": [
+              "부탁드려요"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_m_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "quiet",
+        "tags": [
+          "이어지는이야기",
+          "우리 동네 단골집",
+          "10화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      }
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "seriesId": "ser-04",
+    "type": "series",
+    "title": "사계절 여행 준비",
+    "domain": "travel",
+    "summary": "송유진이 친구 임재원과 함께 기차표 예매부터 숙소, 맛집, 공항, 귀가까지 여유롭게 여행하는 여덟 화 이야기예요.",
+    "characters": [
+      {
+        "name": "송유진",
+        "role": "여행자",
+        "voice": "ming_f_young",
+        "bio": "일정을 꼼꼼히 챙기며 여행을 즐기는 주인공이에요."
+      },
+      {
+        "name": "임재원",
+        "role": "여행 친구",
+        "voice": "ming_m_young",
+        "bio": "유진과 호흡이 잘 맞는 든든한 여행 동행이에요."
+      },
+      {
+        "name": "배서윤",
+        "role": "숙소 직원",
+        "voice": "ming_f_adult",
+        "bio": "바닷가 숙소에서 안내와 일정을 도와주는 직원이에요."
+      }
+    ],
+    "episodeCount": 8,
+    "episodes": [
+      {
+        "id": "ser-04-ep01",
+        "type": "series_episode",
+        "seriesId": "ser-04",
+        "episodeNumber": 1,
+        "domain": "travel",
+        "unit": "L6",
+        "band": 3,
+        "contrast": null,
+        "title": "기차역에서 만나기",
+        "place": "기차역 대합실",
+        "keywords": [
+          "커피",
+          "승강장",
+          "오 번",
+          "십 분",
+          "칠 호차",
+          "창가"
+        ],
+        "numbers": [
+          {
+            "written": "5번",
+            "reading": "오 번"
+          },
+          {
+            "written": "10분",
+            "reading": "십 분"
+          },
+          {
+            "written": "7호차",
+            "reading": "칠 호차"
+          }
+        ],
+        "turns": [
+          {
+            "role": "임재원",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "유진아, 일찍 왔네. 커피 한 잔 샀어.",
+            "keywords": [
+              "커피"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "송유진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "고마워요. 우리 기차가 몇 번 승강장이죠?",
+            "keywords": [
+              "승강장"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "임재원",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "전광판 보니까 오 번 승강장이래요.",
+            "keywords": [
+              "오 번",
+              "승강장"
+            ],
+            "repairPoint": true,
+            "repairTip": "대합실 소음 속에서 승강장 번호를 확인해요.",
+            "numbers": [
+              {
+                "written": "5번",
+                "reading": "오 번"
+              }
+            ],
+            "turn": 3
+          },
+          {
+            "role": "송유진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "오 번 승강장 맞죠? 십 분 전이니 내려가요.",
+            "keywords": [
+              "십 분"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [
+              {
+                "written": "10분",
+                "reading": "십 분"
+              }
+            ],
+            "turn": 4
+          },
+          {
+            "role": "임재원",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "칠 호차 창가 자리로 예매해 두었어요.",
+            "keywords": [
+              "칠 호차",
+              "창가"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [
+              {
+                "written": "7호차",
+                "reading": "칠 호차"
+              }
+            ],
+            "turn": 5
+          },
+          {
+            "role": "송유진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "좋아요. 짐 끌고 천천히 이동해요.",
+            "keywords": [
+              "천천히"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_m_young",
+          "speed": 1.0,
+          "ageFeel": "청년"
+        },
+        "condition": "subway",
+        "tags": [
+          "이어지는이야기",
+          "사계절 여행 준비",
+          "1화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-04-ep02",
+        "type": "series_episode",
+        "seriesId": "ser-04",
+        "episodeNumber": 2,
+        "domain": "travel",
+        "unit": "L6",
+        "band": 3,
+        "contrast": null,
+        "title": "기차 안 풍경과 도착 준비",
+        "place": "기차 객실",
+        "keywords": [
+          "바다",
+          "십오 분",
+          "도착역",
+          "가방",
+          "버스",
+          "표지판"
+        ],
+        "numbers": [
+          {
+            "written": "15분",
+            "reading": "십오 분"
+          }
+        ],
+        "turns": [
+          {
+            "role": "송유진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "창밖으로 바다가 조금씩 보이기 시작해요.",
+            "keywords": [
+              "바다"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "임재원",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "십오 분 뒤면 도착역에 내릴 시간이에요.",
+            "keywords": [
+              "십오 분",
+              "도착역"
+            ],
+            "repairPoint": true,
+            "repairTip": "도착 남은 시간을 확인해요.",
+            "numbers": [
+              {
+                "written": "15분",
+                "reading": "십오 분"
+              }
+            ],
+            "turn": 2
+          },
+          {
+            "role": "송유진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "십오 분 남았다고요? 가방 미리 챙길게요.",
+            "keywords": [
+              "가방"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 3
+          },
+          {
+            "role": "임재원",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "역 앞에서 숙소 가는 버스가 바로 있어요.",
+            "keywords": [
+              "버스"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "송유진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "몇 번 버스인지 표지판에서 같이 봐요.",
+            "keywords": [
+              "표지판"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "임재원",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "좋아요. 내릴 때 우산 잊지 말고 챙겨요.",
+            "keywords": [
+              "우산"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_f_young",
+          "speed": 1.0,
+          "ageFeel": "청년"
+        },
+        "condition": "subway",
+        "tags": [
+          "이어지는이야기",
+          "사계절 여행 준비",
+          "2화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-04-ep03",
+        "type": "series_episode",
+        "seriesId": "ser-04",
+        "episodeNumber": 3,
+        "domain": "travel",
+        "unit": "L6",
+        "band": 2,
+        "contrast": null,
+        "title": "바닷가 숙소 입실하기",
+        "place": "숙소 안내대",
+        "keywords": [
+          "예약",
+          "이 박 삼 일",
+          "육백삼 호",
+          "조식",
+          "일곱 시 반",
+          "열 시"
+        ],
+        "numbers": [
+          {
+            "written": "2박 3일",
+            "reading": "이 박 삼 일"
+          },
+          {
+            "written": "603호",
+            "reading": "육백삼 호"
+          },
+          {
+            "written": "7시 30분~10시",
+            "reading": "일곱 시 반부터 열 시"
+          }
+        ],
+        "turns": [
+          {
+            "role": "배서윤",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "어서 오세요. 예약하신 송유진 님이시죠?",
+            "keywords": [
+              "예약"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "송유진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "네, 이 박 삼 일로 예약했습니다.",
+            "keywords": [
+              "이 박 삼 일"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [
+              {
+                "written": "2박 3일",
+                "reading": "이 박 삼 일"
+              }
+            ],
+            "turn": 2
+          },
+          {
+            "role": "배서윤",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "바다가 잘 보이는 육백삼 호로 준비했어요.",
+            "keywords": [
+              "육백삼 호"
+            ],
+            "repairPoint": true,
+            "repairTip": "객실 번호를 확인해요.",
+            "numbers": [
+              {
+                "written": "603호",
+                "reading": "육백삼 호"
+              }
+            ],
+            "turn": 3
+          },
+          {
+            "role": "송유진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "육백삼 호요? 조식 시간도 알려 주세요.",
+            "keywords": [
+              "조식"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "배서윤",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "오전 일곱 시 반부터 열 시까지예요.",
+            "keywords": [
+              "일곱 시 반",
+              "열 시"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [
+              {
+                "written": "7시 30분~10시",
+                "reading": "일곱 시 반부터 열 시"
+              }
+            ],
+            "turn": 5
+          },
+          {
+            "role": "임재원",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "친절한 안내 감사합니다. 올라가 볼게요.",
+            "keywords": [
+              "안내"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_f_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "quiet",
+        "tags": [
+          "이어지는이야기",
+          "사계절 여행 준비",
+          "3화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-04-ep04",
+        "type": "series_episode",
+        "seriesId": "ser-04",
+        "episodeNumber": 4,
+        "domain": "travel",
+        "unit": "L6",
+        "band": 4,
+        "contrast": null,
+        "title": "지역 시장 맛집 찾기",
+        "place": "바닷가 시장",
+        "keywords": [
+          "시장",
+          "국밥집",
+          "이십삼 번",
+          "십 분",
+          "자리",
+          "여행"
+        ],
+        "numbers": [
+          {
+            "written": "23번",
+            "reading": "이십삼 번"
+          },
+          {
+            "written": "10분",
+            "reading": "십 분"
+          }
+        ],
+        "turns": [
+          {
+            "role": "송유진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "시장 골목에 맛있는 냄새가 가득하네요.",
+            "keywords": [
+              "시장"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "임재원",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "저기 국밥집이 소문난 맛집이래요.",
+            "keywords": [
+              "국밥집"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "배서윤",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "대기 번호 이십삼 번이세요. 십 분 기다려요.",
+            "keywords": [
+              "이십삼 번",
+              "십 분"
+            ],
+            "repairPoint": true,
+            "repairTip": "시장 소음 속에서 대기 번호를 확인해요.",
+            "numbers": [
+              {
+                "written": "23번",
+                "reading": "이십삼 번"
+              },
+              {
+                "written": "10분",
+                "reading": "십 분"
+              }
+            ],
+            "turn": 3
+          },
+          {
+            "role": "송유진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "이십삼 번에 십 분 정도요? 앞에서 기다릴게요.",
+            "keywords": [
+              "이십삼 번"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "임재원",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "안쪽 자리 나면 바로 들어가서 따뜻하게 먹어요.",
+            "keywords": [
+              "자리"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "송유진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "네, 여행 와서 먹는 첫 끼라 기대돼요.",
+            "keywords": [
+              "여행"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_f_young",
+          "speed": 1.0,
+          "ageFeel": "청년"
+        },
+        "condition": "cafe",
+        "tags": [
+          "이어지는이야기",
+          "사계절 여행 준비",
+          "4화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-04-ep05",
+        "type": "series_episode",
+        "seriesId": "ser-04",
+        "episodeNumber": 5,
+        "domain": "travel",
+        "unit": "L6",
+        "band": 2,
+        "contrast": null,
+        "title": "해변 산책로 걷기",
+        "place": "바닷가 산책로",
+        "keywords": [
+          "파도",
+          "바람",
+          "전망대",
+          "이십 분",
+          "사진",
+          "노을"
+        ],
+        "numbers": [
+          {
+            "written": "20분",
+            "reading": "이십 분"
+          },
+          {
+            "written": "5시 30분",
+            "reading": "다섯 시 반"
+          }
+        ],
+        "turns": [
+          {
+            "role": "송유진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "파도 소리랑 바닷바람이 참 시원해요.",
+            "keywords": [
+              "파도",
+              "바람"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 1
+          },
+          {
+            "role": "임재원",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "저 앞 전망대까지 걸으면 이십 분 걸린대요.",
+            "keywords": [
+              "전망대",
+              "이십 분"
+            ],
+            "repairPoint": true,
+            "repairTip": "걸리는 시간을 확인해요.",
+            "numbers": [
+              {
+                "written": "20분",
+                "reading": "이십 분"
+              }
+            ],
+            "turn": 2
+          },
+          {
+            "role": "송유진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "이십 분이면 딱 좋네요. 사진 찍으며 가요.",
+            "keywords": [
+              "사진"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 3
+          },
+          {
+            "role": "임재원",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "해 질 녘에 노을이 아주 예쁠 것 같아요.",
+            "keywords": [
+              "노을"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "송유진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "다섯 시 반쯤 전망대에 도착하면 맞겠어요.",
+            "keywords": [
+              "다섯 시 반"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [
+              {
+                "written": "5시 30분",
+                "reading": "다섯 시 반"
+              }
+            ],
+            "turn": 5
+          },
+          {
+            "role": "임재원",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "맞아요. 물 한 모금 마시고 출발합시다.",
+            "keywords": [
+              "물"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_f_young",
+          "speed": 1.0,
+          "ageFeel": "청년"
+        },
+        "condition": "quiet",
+        "tags": [
+          "이어지는이야기",
+          "사계절 여행 준비",
+          "5화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-04-ep06",
+        "type": "series_episode",
+        "seriesId": "ser-04",
+        "episodeNumber": 6,
+        "domain": "travel",
+        "unit": "L6",
+        "band": 3,
+        "contrast": null,
+        "title": "박물관과 기념품 가게",
+        "place": "지역 박물관",
+        "keywords": [
+          "입장권",
+          "팔천 원",
+          "책자",
+          "오른쪽",
+          "엽서",
+          "특산물"
+        ],
+        "numbers": [
+          {
+            "written": "8,000원",
+            "reading": "팔천 원"
+          }
+        ],
+        "turns": [
+          {
+            "role": "배서윤",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "어른 두 분 입장권 팔천 원입니다.",
+            "keywords": [
+              "입장권",
+              "팔천 원"
+            ],
+            "repairPoint": true,
+            "repairTip": "입장료 금액을 확인해요.",
+            "numbers": [
+              {
+                "written": "8,000원",
+                "reading": "팔천 원"
+              }
+            ],
+            "turn": 1
+          },
+          {
+            "role": "송유진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "팔천 원이요? 전시 안내 책자도 있나요?",
+            "keywords": [
+              "책자"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "배서윤",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "네, 입구 오른쪽에 무료로 놓여 있어요.",
+            "keywords": [
+              "오른쪽"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 3
+          },
+          {
+            "role": "임재원",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "관람 끝나고 옆 가게에서 엽서도 사요.",
+            "keywords": [
+              "엽서"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "송유진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "좋아요. 가족들 줄 특산물도 골라 볼게요.",
+            "keywords": [
+              "특산물"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "배서윤",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "천천히 즐겁게 관람하시길 바랍니다.",
+            "keywords": [
+              "관람"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_f_adult",
+          "speed": 1.0,
+          "ageFeel": "성인"
+        },
+        "condition": "quiet",
+        "tags": [
+          "이어지는이야기",
+          "사계절 여행 준비",
+          "6화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-04-ep07",
+        "type": "series_episode",
+        "seriesId": "ser-04",
+        "episodeNumber": 7,
+        "domain": "travel",
+        "unit": "L6",
+        "band": 3,
+        "contrast": null,
+        "title": "숙소 퇴실과 짐 보관",
+        "place": "숙소 안내대",
+        "keywords": [
+          "퇴실",
+          "카드",
+          "기차",
+          "세 시",
+          "가방",
+          "칠 번"
+        ],
+        "numbers": [
+          {
+            "written": "603호",
+            "reading": "육백삼 호"
+          },
+          {
+            "written": "3시",
+            "reading": "세 시"
+          },
+          {
+            "written": "7번",
+            "reading": "칠 번"
+          }
+        ],
+        "turns": [
+          {
+            "role": "송유진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "육백삼 호 퇴실합니다. 카드 여기 있어요.",
+            "keywords": [
+              "퇴실",
+              "카드"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [
+              {
+                "written": "603호",
+                "reading": "육백삼 호"
+              }
+            ],
+            "turn": 1
+          },
+          {
+            "role": "배서윤",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "편안하게 지내셨나요? 기차 시간 남으셨죠?",
+            "keywords": [
+              "기차"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "임재원",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "네, 세 시까지 가방 좀 맡길 수 있을까요?",
+            "keywords": [
+              "세 시",
+              "가방"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [
+              {
+                "written": "3시",
+                "reading": "세 시"
+              }
+            ],
+            "turn": 3
+          },
+          {
+            "role": "배서윤",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "물론이죠. 보관 번호 칠 번 챙겨 주세요.",
+            "keywords": [
+              "칠 번"
+            ],
+            "repairPoint": true,
+            "repairTip": "보관 번호를 확인해요.",
+            "numbers": [
+              {
+                "written": "7번",
+                "reading": "칠 번"
+              }
+            ],
+            "turn": 4
+          },
+          {
+            "role": "송유진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "칠 번이요. 근처 카페에서 쉬다가 올게요.",
+            "keywords": [
+              "카페"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "배서윤",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_adult",
+              "speed": 1.0,
+              "ageFeel": "성인"
+            },
+            "text": "조심히 다녀오세요. 가방 잘 보관할게요.",
+            "keywords": [
+              "보관"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_f_young",
+          "speed": 1.0,
+          "ageFeel": "청년"
+        },
+        "condition": "quiet",
+        "tags": [
+          "이어지는이야기",
+          "사계절 여행 준비",
+          "7화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      },
+      {
+        "id": "ser-04-ep08",
+        "type": "series_episode",
+        "seriesId": "ser-04",
+        "episodeNumber": 8,
+        "domain": "travel",
+        "unit": "L6",
+        "band": 3,
+        "contrast": null,
+        "title": "돌아오는 기차와 다음 약속",
+        "place": "기차 객실",
+        "keywords": [
+          "이 박 삼 일",
+          "여유",
+          "가을",
+          "단풍",
+          "여행",
+          "사진"
+        ],
+        "numbers": [
+          {
+            "written": "2박 3일",
+            "reading": "이 박 삼 일"
+          }
+        ],
+        "turns": [
+          {
+            "role": "송유진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "이 박 삼 일이 눈 깜짝할 사이에 갔네요.",
+            "keywords": [
+              "이 박 삼 일"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [
+              {
+                "written": "2박 3일",
+                "reading": "이 박 삼 일"
+              }
+            ],
+            "turn": 1
+          },
+          {
+            "role": "임재원",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "여유 있게 다녀서 피곤하지 않고 참 좋았어요.",
+            "keywords": [
+              "여유"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 2
+          },
+          {
+            "role": "임재원",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "가을에는 단풍 보러 산으로 여행 갈까요?",
+            "keywords": [
+              "가을",
+              "단풍"
+            ],
+            "repairPoint": true,
+            "repairTip": "다음 여행 제안을 확인해요.",
+            "numbers": [],
+            "turn": 3
+          },
+          {
+            "role": "송유진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "가을 단풍 여행이요? 벌써 기대되네요.",
+            "keywords": [
+              "여행"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 4
+          },
+          {
+            "role": "임재원",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_m_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "찍은 사진들은 집에 가서 정리해 보낼게요.",
+            "keywords": [
+              "사진"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 5
+          },
+          {
+            "role": "송유진",
+            "speaker": {
+              "model": "ming-3.0-tts-0.5b",
+              "voice": "ming_f_young",
+              "speed": 1.0,
+              "ageFeel": "청년"
+            },
+            "text": "고마워요. 오늘 함께해 줘서 정말 즐거웠어요.",
+            "keywords": [
+              "고마워요"
+            ],
+            "repairPoint": false,
+            "repairTip": null,
+            "numbers": [],
+            "turn": 6
+          }
+        ],
+        "speaker": {
+          "model": "ming-3.0-tts-0.5b",
+          "voice": "ming_f_young",
+          "speed": 1.0,
+          "ageFeel": "청년"
+        },
+        "condition": "subway",
+        "tags": [
+          "이어지는이야기",
+          "사계절 여행 준비",
+          "8화"
+        ],
+        "reviewStatus": "draft",
+        "source": "liplab-original-2026"
+      }
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  }
+]

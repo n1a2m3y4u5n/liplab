@@ -1,0 +1,2082 @@
+[
+  {
+    "id": "wk-01",
+    "type": "weekly_theme",
+    "week": 1,
+    "season": "겨울",
+    "domain": "holiday",
+    "domains": [
+      "holiday",
+      "family_event"
+    ],
+    "unit": "L6",
+    "band": 1,
+    "title": "새해 첫인사와 다짐",
+    "description": "새해 인사와 한 해 계획을 자연스럽게 주고받아요.",
+    "featuredEpisodeId": "ser-01-ep01",
+    "itemIds": [
+      "pair-0004",
+      "pair-0005",
+      "pair-0006",
+      "word-0929",
+      "word-0930",
+      "word-0868",
+      "word-0869",
+      "sent-0378",
+      "sent-0379",
+      "sent-0354",
+      "sent-0355",
+      "dlg-0062",
+      "dlg-0058",
+      "ann-0001",
+      "story-s1-ep01"
+    ],
+    "tags": [
+      "겨울",
+      "1주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-02",
+    "type": "weekly_theme",
+    "week": 2,
+    "season": "겨울",
+    "domain": "news_weather",
+    "domains": [
+      "news_weather",
+      "shopping"
+    ],
+    "unit": "L6",
+    "band": 2,
+    "title": "한파 대비 겨울 날씨",
+    "description": "영하 기온과 겨울 외출 준비 표현을 들어요.",
+    "featuredEpisodeId": "ser-01-ep02",
+    "itemIds": [
+      "pair-0007",
+      "pair-0008",
+      "pair-0009",
+      "word-1162",
+      "word-1163",
+      "word-0578",
+      "word-0579",
+      "sent-0480",
+      "sent-0481",
+      "sent-0231",
+      "sent-0232",
+      "dlg-0079",
+      "dlg-0039",
+      "ann-0002",
+      "story-s1-ep02"
+    ],
+    "tags": [
+      "겨울",
+      "2주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-03",
+    "type": "weekly_theme",
+    "week": 3,
+    "season": "겨울",
+    "domain": "bank",
+    "domains": [
+      "bank",
+      "gov_office"
+    ],
+    "unit": "L6",
+    "band": 3,
+    "title": "새해 은행 업무 정리",
+    "description": "적금 만기, 계좌 이체, 번호표 안내를 익혀요.",
+    "featuredEpisodeId": "ser-01-ep03",
+    "itemIds": [
+      "pair-0010",
+      "pair-0011",
+      "pair-0012",
+      "word-0203",
+      "word-0204",
+      "word-0267",
+      "word-0268",
+      "sent-0082",
+      "sent-0083",
+      "sent-0108",
+      "sent-0109",
+      "dlg-0016",
+      "dlg-0020",
+      "ann-0003",
+      "story-s1-ep03"
+    ],
+    "tags": [
+      "겨울",
+      "3주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-04",
+    "type": "weekly_theme",
+    "week": 4,
+    "season": "겨울",
+    "domain": "holiday",
+    "domains": [
+      "holiday",
+      "transit"
+    ],
+    "unit": "L6",
+    "band": 4,
+    "title": "설날 귀성길과 기차표",
+    "description": "기차 시간, 승강장, 휴게소 대화를 연습해요.",
+    "featuredEpisodeId": "ser-01-ep04",
+    "itemIds": [
+      "pair-0013",
+      "pair-0014",
+      "pair-0015",
+      "word-0935",
+      "word-0936",
+      "word-0333",
+      "word-0334",
+      "sent-0384",
+      "sent-0385",
+      "sent-0135",
+      "sent-0136",
+      "dlg-0061",
+      "dlg-0021",
+      "ann-0004",
+      "story-s1-ep04"
+    ],
+    "tags": [
+      "겨울",
+      "4주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-05",
+    "type": "weekly_theme",
+    "week": 5,
+    "season": "겨울",
+    "domain": "holiday",
+    "domains": [
+      "holiday",
+      "family_event"
+    ],
+    "unit": "L6",
+    "band": 1,
+    "title": "설날 가족 모임과 덕담",
+    "description": "세배, 떡국, 가족 인사 대화를 들어요.",
+    "featuredEpisodeId": "ser-01-ep05",
+    "itemIds": [
+      "pair-0016",
+      "pair-0017",
+      "pair-0018",
+      "word-0937",
+      "word-0938",
+      "word-0876",
+      "word-0877",
+      "sent-0386",
+      "sent-0387",
+      "sent-0362",
+      "sent-0363",
+      "dlg-0062",
+      "dlg-0058",
+      "ann-0005",
+      "story-s1-ep05"
+    ],
+    "tags": [
+      "겨울",
+      "5주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-06",
+    "type": "weekly_theme",
+    "week": 6,
+    "season": "겨울",
+    "domain": "hospital_general",
+    "domains": [
+      "hospital_general",
+      "pharmacy"
+    ],
+    "unit": "L6",
+    "band": 2,
+    "title": "겨울 감기와 내과 방문",
+    "description": "병원 접수, 증상 설명, 처방전 안내를 익혀요.",
+    "featuredEpisodeId": "ser-01-ep06",
+    "itemIds": [
+      "pair-0019",
+      "pair-0020",
+      "pair-0021",
+      "word-0013",
+      "word-0014",
+      "word-0147",
+      "word-0148",
+      "sent-0013",
+      "sent-0014",
+      "sent-0064",
+      "sent-0065",
+      "dlg-0003",
+      "dlg-0011",
+      "ann-0006",
+      "story-s1-ep06"
+    ],
+    "tags": [
+      "겨울",
+      "6주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-07",
+    "type": "weekly_theme",
+    "week": 7,
+    "season": "겨울",
+    "domain": "pharmacy",
+    "domains": [
+      "pharmacy",
+      "hospital_general"
+    ],
+    "unit": "L6",
+    "band": 3,
+    "title": "동네 약국 복약 안내",
+    "description": "식후 복용 시간과 보관법을 또렷이 들어요.",
+    "featuredEpisodeId": "ser-01-ep07",
+    "itemIds": [
+      "pair-0022",
+      "pair-0023",
+      "pair-0024",
+      "word-0148",
+      "word-0149",
+      "word-0016",
+      "word-0017",
+      "sent-0065",
+      "sent-0066",
+      "sent-0016",
+      "sent-0017",
+      "dlg-0012",
+      "dlg-0004",
+      "ann-0007",
+      "story-s1-ep07"
+    ],
+    "tags": [
+      "겨울",
+      "7주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-08",
+    "type": "weekly_theme",
+    "week": 8,
+    "season": "겨울",
+    "domain": "school_parent",
+    "domains": [
+      "school_parent",
+      "shopping"
+    ],
+    "unit": "L6",
+    "band": 4,
+    "title": "새 학기 준비물 챙기기",
+    "description": "학교 준비물, 실내화, 알림장 표현을 연습해요.",
+    "featuredEpisodeId": "ser-01-ep08",
+    "itemIds": [
+      "pair-0025",
+      "pair-0026",
+      "pair-0027",
+      "word-0526",
+      "word-0527",
+      "word-0590",
+      "word-0591",
+      "sent-0217",
+      "sent-0218",
+      "sent-0243",
+      "sent-0244",
+      "dlg-0033",
+      "dlg-0037",
+      "ann-0008",
+      "story-s1-ep08"
+    ],
+    "tags": [
+      "겨울",
+      "8주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-09",
+    "type": "weekly_theme",
+    "week": 9,
+    "season": "봄",
+    "domain": "school_parent",
+    "domains": [
+      "school_parent",
+      "work_meeting"
+    ],
+    "unit": "L6",
+    "band": 1,
+    "title": "입학과 새 출발",
+    "description": "학부모 상담과 교실 안내 대화를 들어요.",
+    "featuredEpisodeId": "ser-01-ep09",
+    "itemIds": [
+      "pair-0028",
+      "pair-0029",
+      "pair-0030",
+      "word-0528",
+      "word-0529",
+      "word-0405",
+      "word-0406",
+      "sent-0219",
+      "sent-0220",
+      "sent-0170",
+      "sent-0171",
+      "dlg-0034",
+      "dlg-0026",
+      "ann-0009",
+      "story-s1-ep09"
+    ],
+    "tags": [
+      "봄",
+      "9주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-10",
+    "type": "weekly_theme",
+    "week": 10,
+    "season": "봄",
+    "domain": "work_meeting",
+    "domains": [
+      "work_meeting",
+      "work_phone_interview"
+    ],
+    "unit": "L6",
+    "band": 2,
+    "title": "새 직장 첫 주 적응",
+    "description": "첫 출근 인사, 자리 안내, 회의 준비를 연습해요.",
+    "featuredEpisodeId": "ser-01-ep10",
+    "itemIds": [
+      "pair-0031",
+      "pair-0032",
+      "pair-0033",
+      "word-0406",
+      "word-0407",
+      "word-0470",
+      "word-0471",
+      "sent-0171",
+      "sent-0172",
+      "sent-0197",
+      "sent-0198",
+      "dlg-0027",
+      "dlg-0031",
+      "ann-0010",
+      "story-s1-ep10"
+    ],
+    "tags": [
+      "봄",
+      "10주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-11",
+    "type": "weekly_theme",
+    "week": 11,
+    "season": "봄",
+    "domain": "work_phone_interview",
+    "domains": [
+      "work_phone_interview",
+      "delivery"
+    ],
+    "unit": "L6",
+    "band": 3,
+    "title": "전화 예약과 확인",
+    "description": "전화 음질에서 시간과 번호를 정확히 들어요.",
+    "featuredEpisodeId": "ser-01-ep11",
+    "itemIds": [
+      "pair-0034",
+      "pair-0035",
+      "pair-0036",
+      "word-0471",
+      "word-0472",
+      "word-0776",
+      "word-0777",
+      "sent-0198",
+      "sent-0199",
+      "sent-0324",
+      "sent-0325",
+      "dlg-0032",
+      "dlg-0052",
+      "ann-0011",
+      "story-s1-ep11"
+    ],
+    "tags": [
+      "봄",
+      "11주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-12",
+    "type": "weekly_theme",
+    "week": 12,
+    "season": "봄",
+    "domain": "shopping",
+    "domains": [
+      "shopping",
+      "hair_salon"
+    ],
+    "unit": "L6",
+    "band": 4,
+    "title": "봄맞이 옷장 정리와 쇼핑",
+    "description": "치수 문의, 교환, 계산대 표현을 익혀요.",
+    "featuredEpisodeId": "ser-01-ep12",
+    "itemIds": [
+      "pair-0037",
+      "pair-0038",
+      "pair-0039",
+      "word-0597",
+      "word-0598",
+      "word-0719",
+      "word-0720",
+      "sent-0250",
+      "sent-0558",
+      "sent-0565",
+      "sent-0566",
+      "dlg-0037",
+      "dlg-0045",
+      "ann-0012",
+      "story-s1-ep12"
+    ],
+    "tags": [
+      "봄",
+      "12주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-13",
+    "type": "weekly_theme",
+    "week": 13,
+    "season": "봄",
+    "domain": "hair_salon",
+    "domains": [
+      "hair_salon",
+      "restaurant_cafe"
+    ],
+    "unit": "L6",
+    "band": 1,
+    "title": "미용실 봄 단장",
+    "description": "머리 길이, 앞머리, 예약 확인 대화를 연습해요.",
+    "featuredEpisodeId": "ser-02-ep01",
+    "itemIds": [
+      "pair-0040",
+      "pair-0041",
+      "pair-0042",
+      "word-0720",
+      "word-0721",
+      "word-0659",
+      "word-0660",
+      "sent-0566",
+      "sent-0596",
+      "sent-0564",
+      "sent-0595",
+      "dlg-0046",
+      "dlg-0042",
+      "ann-0013",
+      "story-s2-ep01"
+    ],
+    "tags": [
+      "봄",
+      "13주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-14",
+    "type": "weekly_theme",
+    "week": 14,
+    "season": "봄",
+    "domain": "transit",
+    "domains": [
+      "transit",
+      "travel"
+    ],
+    "unit": "L6",
+    "band": 2,
+    "title": "봄꽃 나들이와 대중교통",
+    "description": "지하철 환승과 버스 노선 안내를 들어요.",
+    "featuredEpisodeId": "ser-02-ep02",
+    "itemIds": [
+      "pair-0043",
+      "pair-0044",
+      "pair-0045",
+      "word-0352",
+      "word-0353",
+      "word-1010",
+      "word-1011",
+      "sent-0587",
+      "sent-0588",
+      "sent-0630",
+      "sent-0664",
+      "dlg-0023",
+      "dlg-0067",
+      "ann-0014",
+      "story-s2-ep02"
+    ],
+    "tags": [
+      "봄",
+      "14주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-15",
+    "type": "weekly_theme",
+    "week": 15,
+    "season": "봄",
+    "domain": "news_weather",
+    "domains": [
+      "news_weather",
+      "exercise"
+    ],
+    "unit": "L6",
+    "band": 3,
+    "title": "미세먼지와 환절기 날씨",
+    "description": "일교차, 미세먼지, 외출 준비 문장을 들어요.",
+    "featuredEpisodeId": "ser-02-ep03",
+    "itemIds": [
+      "pair-0046",
+      "pair-0047",
+      "pair-0048",
+      "word-1188",
+      "word-1189",
+      "word-1071",
+      "word-1072",
+      "sent-0477",
+      "sent-0478",
+      "sent-0428",
+      "sent-0429",
+      "dlg-0080",
+      "dlg-0072",
+      "ann-0015",
+      "story-s2-ep03"
+    ],
+    "tags": [
+      "봄",
+      "15주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-16",
+    "type": "weekly_theme",
+    "week": 16,
+    "season": "봄",
+    "domain": "hospital_dental_ent",
+    "domains": [
+      "hospital_dental_ent",
+      "hospital_general"
+    ],
+    "unit": "L6",
+    "band": 4,
+    "title": "치과 정기 검진 주간",
+    "description": "스케일링 예약과 진료실 신호 약속을 익혀요.",
+    "featuredEpisodeId": "ser-02-ep04",
+    "itemIds": [
+      "pair-0049",
+      "pair-0050",
+      "pair-0051",
+      "word-0103",
+      "word-0104",
+      "word-0034",
+      "word-0035",
+      "sent-0029",
+      "sent-0030",
+      "sent-0002",
+      "sent-0003",
+      "dlg-0005",
+      "dlg-0001",
+      "ann-0016",
+      "story-s2-ep04"
+    ],
+    "tags": [
+      "봄",
+      "16주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-17",
+    "type": "weekly_theme",
+    "week": 17,
+    "season": "봄",
+    "domain": "gov_office",
+    "domains": [
+      "gov_office",
+      "bank"
+    ],
+    "unit": "L6",
+    "band": 1,
+    "title": "주민센터 민원과 증명서",
+    "description": "등본 발급, 무인기, 복지 창구 안내를 들어요.",
+    "featuredEpisodeId": "ser-02-ep05",
+    "itemIds": [
+      "pair-0052",
+      "pair-0053",
+      "pair-0054",
+      "word-0294",
+      "word-0295",
+      "word-0232",
+      "word-0233",
+      "sent-0105",
+      "sent-0106",
+      "sent-0081",
+      "sent-0082",
+      "dlg-0018",
+      "dlg-0014",
+      "ann-0017",
+      "story-s2-ep05"
+    ],
+    "tags": [
+      "봄",
+      "17주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-18",
+    "type": "weekly_theme",
+    "week": 18,
+    "season": "봄",
+    "domain": "exercise",
+    "domains": [
+      "exercise",
+      "hobby"
+    ],
+    "unit": "L6",
+    "band": 2,
+    "title": "공원 걷기와 봄 운동",
+    "description": "산책로 걷기, 준비운동, 체육관 등록을 연습해요.",
+    "featuredEpisodeId": "ser-02-ep06",
+    "itemIds": [
+      "pair-0055",
+      "pair-0056",
+      "pair-0057",
+      "word-1076",
+      "word-1077",
+      "word-1134",
+      "word-1135",
+      "sent-0433",
+      "sent-0434",
+      "sent-0457",
+      "sent-0458",
+      "dlg-0071",
+      "dlg-0075",
+      "ann-0018",
+      "story-s2-ep06"
+    ],
+    "tags": [
+      "봄",
+      "18주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-19",
+    "type": "weekly_theme",
+    "week": 19,
+    "season": "봄",
+    "domain": "family_event",
+    "domains": [
+      "family_event",
+      "restaurant_cafe"
+    ],
+    "unit": "L6",
+    "band": 3,
+    "title": "가정의 달 가족 식사",
+    "description": "생일, 식사 초대, 조용한 자리 요청을 연습해요.",
+    "featuredEpisodeId": "ser-02-ep07",
+    "itemIds": [
+      "pair-0058",
+      "pair-0059",
+      "pair-0060",
+      "word-0903",
+      "word-0904",
+      "word-0671",
+      "word-0672",
+      "sent-0360",
+      "sent-0361",
+      "sent-0258",
+      "sent-0259",
+      "dlg-0060",
+      "dlg-0044",
+      "ann-0019",
+      "story-s2-ep07"
+    ],
+    "tags": [
+      "봄",
+      "19주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-20",
+    "type": "weekly_theme",
+    "week": 20,
+    "season": "봄",
+    "domain": "family_event",
+    "domains": [
+      "family_event",
+      "announcement"
+    ],
+    "unit": "L6",
+    "band": 4,
+    "title": "결혼식장 축하 인사",
+    "description": "방명록, 식권, 연회장 층수 안내를 들어요.",
+    "featuredEpisodeId": "ser-02-ep08",
+    "itemIds": [
+      "pair-0061",
+      "pair-0062",
+      "pair-0063",
+      "word-0905",
+      "word-0906",
+      "word-1263",
+      "word-1264",
+      "sent-0362",
+      "sent-0363",
+      "sent-0512",
+      "sent-0513",
+      "dlg-0057",
+      "dlg-0081",
+      "ann-0020",
+      "story-s2-ep08"
+    ],
+    "tags": [
+      "봄",
+      "20주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-21",
+    "type": "weekly_theme",
+    "week": 21,
+    "season": "봄",
+    "domain": "hobby",
+    "domains": [
+      "hobby",
+      "travel"
+    ],
+    "unit": "L6",
+    "band": 1,
+    "title": "주말 미술관과 전시 나들이",
+    "description": "전시 책자, 관람 동선, 영화 자막을 익혀요.",
+    "featuredEpisodeId": "ser-03-ep01",
+    "itemIds": [
+      "pair-0064",
+      "pair-0065",
+      "pair-0066",
+      "word-1139",
+      "word-1140",
+      "word-1024",
+      "word-1025",
+      "sent-0462",
+      "sent-0463",
+      "sent-0413",
+      "sent-0414",
+      "dlg-0074",
+      "dlg-0066",
+      "ann-0021",
+      "story-s2-ep09"
+    ],
+    "tags": [
+      "봄",
+      "21주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-22",
+    "type": "weekly_theme",
+    "week": 22,
+    "season": "봄",
+    "domain": "restaurant_cafe",
+    "domains": [
+      "restaurant_cafe",
+      "shopping"
+    ],
+    "unit": "L6",
+    "band": 2,
+    "title": "동네 카페 단골 되기",
+    "description": "음료 주문, 포장, 진동벨 표현을 연습해요.",
+    "featuredEpisodeId": "ser-03-ep02",
+    "itemIds": [
+      "pair-0067",
+      "pair-0068",
+      "pair-0069",
+      "word-0676",
+      "word-0677",
+      "word-0618",
+      "word-0619",
+      "sent-0263",
+      "sent-0264",
+      "sent-0237",
+      "sent-0238",
+      "dlg-0043",
+      "dlg-0039",
+      "ann-0022",
+      "story-s2-ep10"
+    ],
+    "tags": [
+      "봄",
+      "22주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-23",
+    "type": "weekly_theme",
+    "week": 23,
+    "season": "여름",
+    "domain": "hospital_general",
+    "domains": [
+      "hospital_general",
+      "hospital_dental_ent"
+    ],
+    "unit": "L6",
+    "band": 3,
+    "title": "초여름 건강검진 챙기기",
+    "description": "금식 시간, 검사실 이동, 결과 확인을 들어요.",
+    "featuredEpisodeId": "ser-03-ep03",
+    "itemIds": [
+      "pair-0070",
+      "pair-0071",
+      "pair-0072",
+      "word-0047",
+      "word-0048",
+      "word-0118",
+      "word-0119",
+      "sent-0015",
+      "sent-0016",
+      "sent-0044",
+      "sent-0045",
+      "dlg-0004",
+      "dlg-0008",
+      "ann-0023",
+      "story-s2-ep11"
+    ],
+    "tags": [
+      "여름",
+      "23주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-24",
+    "type": "weekly_theme",
+    "week": 24,
+    "season": "여름",
+    "domain": "news_weather",
+    "domains": [
+      "news_weather",
+      "emergency"
+    ],
+    "unit": "L6",
+    "band": 4,
+    "title": "장마철 비 소식과 우산",
+    "description": "소나기, 습도, 침수 주의 표현을 연습해요.",
+    "featuredEpisodeId": "ser-03-ep04",
+    "itemIds": [
+      "pair-0073",
+      "pair-0074",
+      "pair-0075",
+      "word-1206",
+      "word-1207",
+      "word-1327",
+      "word-1328",
+      "sent-0495",
+      "sent-0496",
+      "sent-0546",
+      "sent-0547",
+      "dlg-0077",
+      "dlg-0085",
+      "ann-0024",
+      "story-s2-ep12"
+    ],
+    "tags": [
+      "여름",
+      "24주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-25",
+    "type": "weekly_theme",
+    "week": 25,
+    "season": "여름",
+    "domain": "restaurant_cafe",
+    "domains": [
+      "restaurant_cafe",
+      "shopping"
+    ],
+    "unit": "L6",
+    "band": 1,
+    "title": "시원한 여름 면 요리",
+    "description": "식당 주문, 덜 맵게 요청, 계산을 연습해요.",
+    "featuredEpisodeId": "ser-03-ep05",
+    "itemIds": [
+      "pair-0076",
+      "pair-0077",
+      "pair-0078",
+      "word-0682",
+      "word-0683",
+      "word-0624",
+      "word-0625",
+      "sent-0269",
+      "sent-0270",
+      "sent-0243",
+      "sent-0244",
+      "dlg-0042",
+      "dlg-0038",
+      "ann-0025",
+      "story-s3-ep01"
+    ],
+    "tags": [
+      "여름",
+      "25주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-26",
+    "type": "weekly_theme",
+    "week": 26,
+    "season": "여름",
+    "domain": "work_meeting",
+    "domains": [
+      "work_meeting",
+      "work_phone_interview"
+    ],
+    "unit": "L6",
+    "band": 2,
+    "title": "직장 화상 회의와 협업",
+    "description": "자막 요청, 일정 조율, 역할 분담을 익혀요.",
+    "featuredEpisodeId": "ser-03-ep06",
+    "itemIds": [
+      "pair-0079",
+      "pair-0080",
+      "pair-0081",
+      "word-0438",
+      "word-0439",
+      "word-0502",
+      "word-0503",
+      "sent-0174",
+      "sent-0175",
+      "sent-0198",
+      "sent-0199",
+      "dlg-0027",
+      "dlg-0031",
+      "ann-0026",
+      "story-s3-ep02"
+    ],
+    "tags": [
+      "여름",
+      "26주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-27",
+    "type": "weekly_theme",
+    "week": 27,
+    "season": "여름",
+    "domain": "school_parent",
+    "domains": [
+      "school_parent",
+      "hobby"
+    ],
+    "unit": "L6",
+    "band": 3,
+    "title": "여름방학과 도서관 이용",
+    "description": "책 대출, 반납 연장, 방학 과제를 연습해요.",
+    "featuredEpisodeId": "ser-03-ep07",
+    "itemIds": [
+      "pair-0082",
+      "pair-0083",
+      "pair-0084",
+      "word-0564",
+      "word-0565",
+      "word-1152",
+      "word-1153",
+      "sent-0225",
+      "sent-0580",
+      "sent-0475",
+      "sent-0576",
+      "dlg-0036",
+      "dlg-0076",
+      "ann-0027",
+      "story-s3-ep03"
+    ],
+    "tags": [
+      "여름",
+      "27주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-28",
+    "type": "weekly_theme",
+    "week": 28,
+    "season": "여름",
+    "domain": "travel",
+    "domains": [
+      "travel",
+      "announcement"
+    ],
+    "unit": "L6",
+    "band": 4,
+    "title": "여름휴가 기차와 공항",
+    "description": "탑승구 변경, 수하물, 기차 호차를 들어요.",
+    "featuredEpisodeId": "ser-03-ep08",
+    "itemIds": [
+      "pair-0085",
+      "pair-0086",
+      "pair-0087",
+      "word-1037",
+      "word-1038",
+      "word-1223",
+      "word-1224",
+      "sent-0573",
+      "sent-0574",
+      "sent-0640",
+      "sent-0667",
+      "dlg-0065",
+      "dlg-0081",
+      "ann-0028",
+      "story-s3-ep04"
+    ],
+    "tags": [
+      "여름",
+      "28주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-29",
+    "type": "weekly_theme",
+    "week": 29,
+    "season": "여름",
+    "domain": "travel",
+    "domains": [
+      "travel",
+      "transit"
+    ],
+    "unit": "L6",
+    "band": 1,
+    "title": "바닷가 숙소와 관광 안내",
+    "description": "입실, 조식 시간, 전망대 길 묻기를 연습해요.",
+    "featuredEpisodeId": "ser-03-ep09",
+    "itemIds": [
+      "pair-0088",
+      "pair-0089",
+      "pair-0090",
+      "word-1039",
+      "word-0981",
+      "word-0383",
+      "word-0384",
+      "sent-0602",
+      "sent-0603",
+      "sent-0556",
+      "sent-0557",
+      "dlg-0066",
+      "dlg-0022",
+      "ann-0029",
+      "story-s3-ep05"
+    ],
+    "tags": [
+      "여름",
+      "29주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-30",
+    "type": "weekly_theme",
+    "week": 30,
+    "season": "여름",
+    "domain": "exercise",
+    "domains": [
+      "exercise",
+      "news_weather"
+    ],
+    "unit": "L6",
+    "band": 2,
+    "title": "폭염 대비 실내 운동",
+    "description": "수영장, 요가, 실내 걷기 표현을 익혀요.",
+    "featuredEpisodeId": "ser-03-ep10",
+    "itemIds": [
+      "pair-0091",
+      "pair-0092",
+      "pair-0093",
+      "word-1043",
+      "word-1044",
+      "word-1219",
+      "word-1220",
+      "sent-0428",
+      "sent-0429",
+      "sent-0479",
+      "sent-0480",
+      "dlg-0071",
+      "dlg-0079",
+      "ann-0030",
+      "story-s3-ep06"
+    ],
+    "tags": [
+      "여름",
+      "30주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-31",
+    "type": "weekly_theme",
+    "week": 31,
+    "season": "여름",
+    "domain": "delivery",
+    "domains": [
+      "delivery",
+      "real_estate"
+    ],
+    "unit": "L6",
+    "band": 3,
+    "title": "택배와 새벽 배송 확인",
+    "description": "문 앞 보관, 공동 현관, 반품 수거를 들어요.",
+    "featuredEpisodeId": "ser-04-ep01",
+    "itemIds": [
+      "pair-0094",
+      "pair-0095",
+      "pair-0096",
+      "word-0764",
+      "word-0765",
+      "word-0806",
+      "word-0807",
+      "sent-0301",
+      "sent-0302",
+      "sent-0662",
+      "sent-0326",
+      "dlg-0052",
+      "dlg-0056",
+      "ann-0031",
+      "story-s3-ep07"
+    ],
+    "tags": [
+      "여름",
+      "31주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-32",
+    "type": "weekly_theme",
+    "week": 32,
+    "season": "여름",
+    "domain": "hospital_dental_ent",
+    "domains": [
+      "hospital_dental_ent",
+      "pharmacy"
+    ],
+    "unit": "L6",
+    "band": 4,
+    "title": "안과·이비인후과 여름 점검",
+    "description": "시력 검사, 안약 보관, 진료실 호출을 들어요.",
+    "featuredEpisodeId": "ser-04-ep02",
+    "itemIds": [
+      "pair-0097",
+      "pair-0098",
+      "pair-0099",
+      "word-0072",
+      "word-0073",
+      "word-0136",
+      "word-0137",
+      "sent-0032",
+      "sent-0033",
+      "sent-0058",
+      "sent-0059",
+      "dlg-0005",
+      "dlg-0009",
+      "ann-0032",
+      "story-s3-ep08"
+    ],
+    "tags": [
+      "여름",
+      "32주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-33",
+    "type": "weekly_theme",
+    "week": 33,
+    "season": "여름",
+    "domain": "emergency",
+    "domains": [
+      "emergency",
+      "announcement"
+    ],
+    "unit": "L6",
+    "band": 1,
+    "title": "생활 안전과 정전 대피",
+    "description": "비상구, 정전 복구, 분실 신고를 연습해요.",
+    "featuredEpisodeId": "ser-04-ep03",
+    "itemIds": [
+      "pair-0100",
+      "pair-0101",
+      "pair-0102",
+      "word-1287",
+      "word-1288",
+      "word-1233",
+      "word-1234",
+      "sent-0534",
+      "sent-0535",
+      "sent-0508",
+      "sent-0509",
+      "dlg-0086",
+      "dlg-0082",
+      "ann-0033",
+      "story-s3-ep09"
+    ],
+    "tags": [
+      "여름",
+      "33주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-34",
+    "type": "weekly_theme",
+    "week": 34,
+    "season": "가을",
+    "domain": "news_weather",
+    "domains": [
+      "news_weather",
+      "shopping"
+    ],
+    "unit": "L6",
+    "band": 2,
+    "title": "환절기 아침 저녁 일교차",
+    "description": "가을 날씨 예보와 겉옷 챙기기 문장을 들어요.",
+    "featuredEpisodeId": "ser-04-ep04",
+    "itemIds": [
+      "pair-0103",
+      "pair-0104",
+      "pair-0105",
+      "word-1162",
+      "word-1163",
+      "word-0583",
+      "word-0584",
+      "sent-0486",
+      "sent-0487",
+      "sent-0227",
+      "sent-0228",
+      "dlg-0079",
+      "dlg-0039",
+      "ann-0034",
+      "story-s3-ep10"
+    ],
+    "tags": [
+      "가을",
+      "34주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-35",
+    "type": "weekly_theme",
+    "week": 35,
+    "season": "가을",
+    "domain": "holiday",
+    "domains": [
+      "holiday",
+      "shopping"
+    ],
+    "unit": "L6",
+    "band": 3,
+    "title": "추석 명절 장보기",
+    "description": "전통시장 과일 가격과 선물 포장을 연습해요.",
+    "featuredEpisodeId": "ser-04-ep05",
+    "itemIds": [
+      "pair-0106",
+      "pair-0107",
+      "pair-0108",
+      "word-0943",
+      "word-0944",
+      "word-0585",
+      "word-0586",
+      "sent-0388",
+      "sent-0389",
+      "sent-0229",
+      "sent-0230",
+      "dlg-0064",
+      "dlg-0040",
+      "ann-0035",
+      "story-s1-ep01"
+    ],
+    "tags": [
+      "가을",
+      "35주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-36",
+    "type": "weekly_theme",
+    "week": 36,
+    "season": "가을",
+    "domain": "holiday",
+    "domains": [
+      "holiday",
+      "family_event"
+    ],
+    "unit": "L6",
+    "band": 4,
+    "title": "추석 귀성길과 차례 준비",
+    "description": "송편 빚기, 휴게소 약속, 명절 인사를 들어요.",
+    "featuredEpisodeId": "ser-04-ep06",
+    "itemIds": [
+      "pair-0109",
+      "pair-0110",
+      "pair-0111",
+      "word-0945",
+      "word-0946",
+      "word-0876",
+      "word-0877",
+      "sent-0390",
+      "sent-0391",
+      "sent-0366",
+      "sent-0367",
+      "dlg-0061",
+      "dlg-0057",
+      "ann-0036",
+      "story-s1-ep02"
+    ],
+    "tags": [
+      "가을",
+      "36주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-37",
+    "type": "weekly_theme",
+    "week": 37,
+    "season": "가을",
+    "domain": "travel",
+    "domains": [
+      "travel",
+      "restaurant_cafe"
+    ],
+    "unit": "L6",
+    "band": 1,
+    "title": "가을 단풍 여행 계획",
+    "description": "유람선 표 예매, 산책로, 맛집 대기를 연습해요.",
+    "featuredEpisodeId": "ser-04-ep07",
+    "itemIds": [
+      "pair-0112",
+      "pair-0113",
+      "pair-0114",
+      "word-0996",
+      "word-0997",
+      "word-0645",
+      "word-0646",
+      "sent-0413",
+      "sent-0414",
+      "sent-0262",
+      "sent-0263",
+      "dlg-0066",
+      "dlg-0042",
+      "ann-0037",
+      "story-s1-ep03"
+    ],
+    "tags": [
+      "가을",
+      "37주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-38",
+    "type": "weekly_theme",
+    "week": 38,
+    "season": "가을",
+    "domain": "real_estate",
+    "domains": [
+      "real_estate",
+      "bank"
+    ],
+    "unit": "L6",
+    "band": 2,
+    "title": "가을 이사 준비와 집 보기",
+    "description": "남향, 관리비, 보일러 확인 대화를 들어요.",
+    "featuredEpisodeId": "ser-04-ep08",
+    "itemIds": [
+      "pair-0115",
+      "pair-0116",
+      "pair-0117",
+      "word-0819",
+      "word-0820",
+      "word-0211",
+      "word-0212",
+      "sent-0338",
+      "sent-0339",
+      "sent-0093",
+      "sent-0094",
+      "dlg-0055",
+      "dlg-0015",
+      "ann-0038",
+      "story-s1-ep04"
+    ],
+    "tags": [
+      "가을",
+      "38주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-39",
+    "type": "weekly_theme",
+    "week": 39,
+    "season": "가을",
+    "domain": "real_estate",
+    "domains": [
+      "real_estate",
+      "gov_office"
+    ],
+    "unit": "L6",
+    "band": 3,
+    "title": "이사 당일과 전입신고",
+    "description": "승강기 예약, 확정일자, 전입신고를 연습해요.",
+    "featuredEpisodeId": "ser-01-ep01",
+    "itemIds": [
+      "pair-0118",
+      "pair-0119",
+      "pair-0120",
+      "word-0821",
+      "word-0822",
+      "word-0275",
+      "word-0276",
+      "sent-0340",
+      "sent-0341",
+      "sent-0120",
+      "sent-0121",
+      "dlg-0056",
+      "dlg-0020",
+      "ann-0039",
+      "story-s1-ep05"
+    ],
+    "tags": [
+      "가을",
+      "39주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-40",
+    "type": "weekly_theme",
+    "week": 40,
+    "season": "가을",
+    "domain": "hair_salon",
+    "domains": [
+      "hair_salon",
+      "restaurant_cafe"
+    ],
+    "unit": "L6",
+    "band": 4,
+    "title": "동네 단골집 탐방",
+    "description": "미용실, 카페, 분식집 단골 대화를 들어요.",
+    "featuredEpisodeId": "ser-01-ep02",
+    "itemIds": [
+      "pair-0121",
+      "pair-0122",
+      "pair-0123",
+      "word-0715",
+      "word-0716",
+      "word-0651",
+      "word-0652",
+      "sent-0296",
+      "sent-0297",
+      "sent-0268",
+      "sent-0269",
+      "dlg-0045",
+      "dlg-0041",
+      "ann-0040",
+      "story-s1-ep06"
+    ],
+    "tags": [
+      "가을",
+      "40주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-41",
+    "type": "weekly_theme",
+    "week": 41,
+    "season": "가을",
+    "domain": "hobby",
+    "domains": [
+      "hobby",
+      "exercise"
+    ],
+    "unit": "L6",
+    "band": 1,
+    "title": "가을 취미 강좌 시작",
+    "description": "도예 수업, 동네 서점, 동호회 모임을 연습해요.",
+    "featuredEpisodeId": "ser-01-ep03",
+    "itemIds": [
+      "pair-0124",
+      "pair-0125",
+      "pair-0126",
+      "word-1118",
+      "word-1119",
+      "word-1066",
+      "word-1067",
+      "sent-0471",
+      "sent-0472",
+      "sent-0575",
+      "sent-0604",
+      "dlg-0074",
+      "dlg-0070",
+      "ann-0041",
+      "story-s1-ep07"
+    ],
+    "tags": [
+      "가을",
+      "41주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-42",
+    "type": "weekly_theme",
+    "week": 42,
+    "season": "가을",
+    "domain": "work_phone_interview",
+    "domains": [
+      "work_phone_interview",
+      "work_meeting"
+    ],
+    "unit": "L6",
+    "band": 2,
+    "title": "하반기 면접과 이직 준비",
+    "description": "자기소개, 면접 질문, 결과 안내를 연습해요.",
+    "featuredEpisodeId": "ser-01-ep04",
+    "itemIds": [
+      "pair-0127",
+      "pair-0128",
+      "pair-0129",
+      "word-0472",
+      "word-0473",
+      "word-0408",
+      "word-0409",
+      "sent-0198",
+      "sent-0199",
+      "sent-0618",
+      "sent-0651",
+      "dlg-0031",
+      "dlg-0027",
+      "ann-0042",
+      "story-s1-ep08"
+    ],
+    "tags": [
+      "가을",
+      "42주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-43",
+    "type": "weekly_theme",
+    "week": 43,
+    "season": "가을",
+    "domain": "school_parent",
+    "domains": [
+      "school_parent",
+      "family_event"
+    ],
+    "unit": "L6",
+    "band": 3,
+    "title": "학교 운동회와 발표회",
+    "description": "학부모 행사, 준비물, 하교 시간을 들어요.",
+    "featuredEpisodeId": "ser-01-ep05",
+    "itemIds": [
+      "pair-0130",
+      "pair-0131",
+      "pair-0132",
+      "word-0533",
+      "word-0534",
+      "word-0890",
+      "word-0891",
+      "sent-0592",
+      "sent-0593",
+      "sent-0351",
+      "sent-0352",
+      "dlg-0036",
+      "dlg-0060",
+      "ann-0043",
+      "story-s1-ep09"
+    ],
+    "tags": [
+      "가을",
+      "43주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-44",
+    "type": "weekly_theme",
+    "week": 44,
+    "season": "가을",
+    "domain": "delivery",
+    "domains": [
+      "delivery",
+      "gov_office"
+    ],
+    "unit": "L6",
+    "band": 4,
+    "title": "우체국 소포와 가을 택배",
+    "description": "무게 재기, 착불·선불, 운송장 조회를 익혀요.",
+    "featuredEpisodeId": "ser-01-ep06",
+    "itemIds": [
+      "pair-0133",
+      "pair-0134",
+      "pair-0135",
+      "word-0790",
+      "word-0791",
+      "word-0285",
+      "word-0286",
+      "sent-0568",
+      "sent-0598",
+      "sent-0647",
+      "sent-0101",
+      "dlg-0049",
+      "dlg-0017",
+      "ann-0044",
+      "story-s1-ep10"
+    ],
+    "tags": [
+      "가을",
+      "44주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-45",
+    "type": "weekly_theme",
+    "week": 45,
+    "season": "겨울",
+    "domain": "hospital_general",
+    "domains": [
+      "hospital_general",
+      "announcement"
+    ],
+    "unit": "L6",
+    "band": 1,
+    "title": "초겨울 예방접종과 병원",
+    "description": "예진표 작성, 대기 호출, 수납을 연습해요.",
+    "featuredEpisodeId": "ser-01-ep07",
+    "itemIds": [
+      "pair-0136",
+      "pair-0137",
+      "pair-0138",
+      "word-0021",
+      "word-0022",
+      "word-1257",
+      "word-1258",
+      "sent-0581",
+      "sent-0582",
+      "sent-0502",
+      "sent-0503",
+      "dlg-0002",
+      "dlg-0082",
+      "ann-0045",
+      "story-s1-ep11"
+    ],
+    "tags": [
+      "겨울",
+      "45주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-46",
+    "type": "weekly_theme",
+    "week": 46,
+    "season": "겨울",
+    "domain": "shopping",
+    "domains": [
+      "shopping",
+      "announcement"
+    ],
+    "unit": "L6",
+    "band": 2,
+    "title": "김장철 마트와 시장",
+    "description": "채소 가격, 마감 할인, 계산대 대화를 들어요.",
+    "featuredEpisodeId": "ser-01-ep08",
+    "itemIds": [
+      "pair-0139",
+      "pair-0140",
+      "pair-0141",
+      "word-0606",
+      "word-0607",
+      "word-1259",
+      "word-1260",
+      "sent-0250",
+      "sent-0558",
+      "sent-0504",
+      "sent-0505",
+      "dlg-0039",
+      "dlg-0083",
+      "ann-0046",
+      "story-s1-ep12"
+    ],
+    "tags": [
+      "겨울",
+      "46주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-47",
+    "type": "weekly_theme",
+    "week": 47,
+    "season": "겨울",
+    "domain": "real_estate",
+    "domains": [
+      "real_estate",
+      "work_phone_interview"
+    ],
+    "unit": "L6",
+    "band": 3,
+    "title": "겨울 난방과 집 수리",
+    "description": "보일러, 누수 수리 방문 시간을 확인해요.",
+    "featuredEpisodeId": "ser-01-ep09",
+    "itemIds": [
+      "pair-0142",
+      "pair-0143",
+      "pair-0144",
+      "word-0837",
+      "word-0838",
+      "word-0483",
+      "word-0484",
+      "sent-0661",
+      "sent-0662",
+      "sent-0178",
+      "sent-0179",
+      "dlg-0056",
+      "dlg-0032",
+      "ann-0047",
+      "story-s2-ep01"
+    ],
+    "tags": [
+      "겨울",
+      "47주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-48",
+    "type": "weekly_theme",
+    "week": 48,
+    "season": "겨울",
+    "domain": "announcement",
+    "domains": [
+      "announcement",
+      "transit"
+    ],
+    "unit": "L6",
+    "band": 4,
+    "title": "지하철·기차 안내 방송 집중",
+    "description": "환승, 급행 정차, 막차 방송을 들어요.",
+    "featuredEpisodeId": "ser-01-ep10",
+    "itemIds": [
+      "pair-0145",
+      "pair-0146",
+      "pair-0147",
+      "word-1262",
+      "word-1263",
+      "word-0359",
+      "word-0360",
+      "sent-0507",
+      "sent-0508",
+      "sent-0588",
+      "sent-0617",
+      "dlg-0081",
+      "dlg-0021",
+      "ann-0048",
+      "story-s2-ep02"
+    ],
+    "tags": [
+      "겨울",
+      "48주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-49",
+    "type": "weekly_theme",
+    "week": 49,
+    "season": "겨울",
+    "domain": "bank",
+    "domains": [
+      "bank",
+      "gov_office"
+    ],
+    "unit": "L6",
+    "band": 1,
+    "title": "연말 정산과 은행 창구",
+    "description": "거래 내역서, 공과금, 서류 발급을 익혀요.",
+    "featuredEpisodeId": "ser-01-ep11",
+    "itemIds": [
+      "pair-0148",
+      "pair-0149",
+      "pair-0150",
+      "word-0232",
+      "word-0233",
+      "word-0295",
+      "word-0296",
+      "sent-0084",
+      "sent-0085",
+      "sent-0110",
+      "sent-0111",
+      "dlg-0014",
+      "dlg-0018",
+      "ann-0049",
+      "story-s2-ep03"
+    ],
+    "tags": [
+      "겨울",
+      "49주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-50",
+    "type": "weekly_theme",
+    "week": 50,
+    "season": "겨울",
+    "domain": "emergency",
+    "domains": [
+      "emergency",
+      "news_weather"
+    ],
+    "unit": "L6",
+    "band": 2,
+    "title": "겨울철 화재·미끄럼 안전",
+    "description": "화재 대피, 비상벨, 눈길 안전을 연습해요.",
+    "featuredEpisodeId": "ser-01-ep12",
+    "itemIds": [
+      "pair-0151",
+      "pair-0152",
+      "pair-0153",
+      "word-1321",
+      "word-1322",
+      "word-1195",
+      "word-1196",
+      "sent-0539",
+      "sent-0540",
+      "sent-0490",
+      "sent-0491",
+      "dlg-0087",
+      "dlg-0079",
+      "ann-0050",
+      "story-s2-ep04"
+    ],
+    "tags": [
+      "겨울",
+      "50주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-51",
+    "type": "weekly_theme",
+    "week": 51,
+    "season": "겨울",
+    "domain": "family_event",
+    "domains": [
+      "family_event",
+      "restaurant_cafe"
+    ],
+    "unit": "L6",
+    "band": 3,
+    "title": "연말 가족·동료 모임",
+    "description": "송년 식사, 단체 사진, 안부 인사를 들어요.",
+    "featuredEpisodeId": "ser-02-ep01",
+    "itemIds": [
+      "pair-0154",
+      "pair-0155",
+      "pair-0156",
+      "word-0905",
+      "word-0906",
+      "word-0673",
+      "word-0674",
+      "sent-0366",
+      "sent-0367",
+      "sent-0258",
+      "sent-0259",
+      "dlg-0060",
+      "dlg-0044",
+      "ann-0051",
+      "story-s2-ep05"
+    ],
+    "tags": [
+      "겨울",
+      "51주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  },
+  {
+    "id": "wk-52",
+    "type": "weekly_theme",
+    "week": 52,
+    "season": "겨울",
+    "domain": "work_meeting",
+    "domains": [
+      "work_meeting",
+      "holiday"
+    ],
+    "unit": "L6",
+    "band": 4,
+    "title": "한 해 마무리와 성장 돌아보기",
+    "description": "일 년간 익힌 생활 표현과 숫자 듣기를 정리해요.",
+    "featuredEpisodeId": "ser-02-ep02",
+    "itemIds": [
+      "pair-0157",
+      "pair-0158",
+      "pair-0159",
+      "word-0427",
+      "word-0428",
+      "word-0978",
+      "word-0979",
+      "sent-0168",
+      "sent-0169",
+      "sent-0394",
+      "sent-0395",
+      "dlg-0025",
+      "dlg-0061",
+      "ann-0052",
+      "story-s2-ep06"
+    ],
+    "tags": [
+      "겨울",
+      "52주차",
+      "이번주테마"
+    ],
+    "reviewStatus": "draft",
+    "source": "liplab-original-2026"
+  }
+]

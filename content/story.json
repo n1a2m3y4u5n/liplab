@@ -1,0 +1,3716 @@
+{
+  "id": "story-root",
+  "type": "story_collection",
+  "title": "립랩 스토리 모드",
+  "description": "내가 주인공이 되어 되묻기와 소통 전략으로 일상을 해결하는 시즌제 이야기예요.",
+  "tonePrinciples": [
+    "주인공은 상황을 스스로 조율하고 해결하는 주체적인 사람으로 그려요.",
+    "틀려도 진행이 막히지 않고 상대가 자연스럽게 다시 말해 줘요.",
+    "어떤 되묻기 선택지를 골라도 대화가 긍정적으로 이어져요."
+  ],
+  "characters": [
+    {
+      "id": "char_minji",
+      "name": "김민지",
+      "role": "동네 부동산 중개사",
+      "personality": "꼼꼼하고 밝으며 계약 핵심을 또박또박 짚어 주는 성격이에요.",
+      "speechHabit": "중요한 숫자나 날짜를 말할 때 한 번 더 되짚어 줘요.",
+      "speaker": {
+        "model": "ming-3.0-tts-0.5b",
+        "voice": "ming_f_adult",
+        "speed": 1.0,
+        "ageFeel": "성인"
+      },
+      "difficultyNote": "표준 빠르기와 또렷한 발음으로 초반 적응에 좋아요."
+    },
+    {
+      "id": "char_taeho",
+      "name": "박태호",
+      "role": "주민센터 주무관",
+      "personality": "차분하고 친절하며 서류 절차를 순서대로 안내해요.",
+      "speechHabit": "문장 사이를 잠깐 쉬어 주어 듣기 편해요.",
+      "speaker": {
+        "model": "ming-3.0-tts-0.5b",
+        "voice": "ming_m_senior",
+        "speed": 0.8,
+        "ageFeel": "중장년"
+      },
+      "difficultyNote": "천천히 말하는 편이라 입모양과 소리를 함께 익히기 좋아요."
+    },
+    {
+      "id": "char_soyeon",
+      "name": "이소연",
+      "role": "옆집 이웃",
+      "personality": "다정하고 동네 소식을 잘 알려 주는 든든한 이웃이에요.",
+      "speechHabit": "부드러운 억양으로 일상 안부를 자주 건네요.",
+      "speaker": {
+        "model": "ming-3.0-tts-0.5b",
+        "voice": "ming_f_senior",
+        "speed": 0.8,
+        "ageFeel": "중장년"
+      },
+      "difficultyNote": "따뜻하고 느긋한 말투로 긴 문장 듣기 연습에 알맞아요."
+    },
+    {
+      "id": "char_junho",
+      "name": "최준호",
+      "role": "동네 카페 사장",
+      "personality": "활기차고 손님 취향을 금방 기억하는 유쾌한 사장님이에요.",
+      "speechHabit": "주문을 받을 때 말이 조금 빠르고 경쾌해요.",
+      "speaker": {
+        "model": "ming-3.0-tts-0.5b",
+        "voice": "ming_m_young",
+        "speed": 1.2,
+        "ageFeel": "청년"
+      },
+      "difficultyNote": "말이 빠른 편이고 카페 소음이 섞여 실전 감각을 키워요."
+    },
+    {
+      "id": "char_yuna",
+      "name": "정유나",
+      "role": "새 직장 선배 동료",
+      "personality": "배려 깊고 업무 일정을 명쾌하게 정리해 주는 동료예요.",
+      "speechHabit": "메모와 구두 안내를 자연스럽게 함께 써요.",
+      "speaker": {
+        "model": "ming-3.0-tts-0.5b",
+        "voice": "ming_f_young",
+        "speed": 1.0,
+        "ageFeel": "청년"
+      },
+      "difficultyNote": "자연스러운 직장 구어와 협업 표현을 익히기 좋아요."
+    },
+    {
+      "id": "char_hyunwoo",
+      "name": "강현우",
+      "role": "새 직장 팀장",
+      "personality": "간결하고 합리적이며 회의에서 핵심을 명확히 전달해요.",
+      "speechHabit": "일정과 숫자를 짧고 빠르게 정리해 말해요.",
+      "speaker": {
+        "model": "ming-3.0-tts-0.5b",
+        "voice": "ming_m_adult",
+        "speed": 1.0,
+        "ageFeel": "성인"
+      },
+      "difficultyNote": "회의실 울림과 여러 목소리가 섞이는 장면에 잘 어울려요."
+    }
+  ],
+  "sceneArtList": [
+    {
+      "artId": "art-01",
+      "title": "햇살 드는 부동산 창구",
+      "location": "동네 부동산",
+      "composition": "책상 너머 중개사와 도면이 보이는 정면 구도",
+      "props": "계약서, 열쇠 꾸러미, 동네 지도, 따뜻한 차 두 잔",
+      "mood": "밝고 신뢰감 있는 오전 분위기"
+    },
+    {
+      "artId": "art-02",
+      "title": "이사 첫날 새 집 거실",
+      "location": "새 집 거실",
+      "composition": "이사 상자 몇 개와 햇살이 드는 넓은 창문 구도",
+      "props": "포장 상자, 화분, 현관 열쇠, 메모 수첩",
+      "mood": "설레고 정돈된 새 출발 분위기"
+    },
+    {
+      "artId": "art-03",
+      "title": "주민센터 민원 창구",
+      "location": "주민센터",
+      "composition": "번호표 전광판과 깔끔한 창구 테이블 구도",
+      "props": "신청서, 번호표, 도장, 안내판",
+      "mood": "차분하고 정돈된 공공기관 분위기"
+    },
+    {
+      "artId": "art-04",
+      "title": "아파트 복도와 현관 앞",
+      "location": "이웃집 현관 앞",
+      "composition": "따뜻한 조명 아래 마주 보고 인사하는 반신 구도",
+      "props": "답례 떡 상자, 분리수거 안내문, 장바구니",
+      "mood": "정겹고 편안한 이웃 분위기"
+    },
+    {
+      "artId": "art-05",
+      "title": "동네 내과 접수대와 대기실",
+      "location": "동네 내과",
+      "composition": "밝은 원목 접수대와 번호 안내 화면이 보이는 구도",
+      "props": "신분증, 접수표, 건강 문진표, 정수기",
+      "mood": "안정감 있고 깔끔한 병원 분위기"
+    },
+    {
+      "artId": "art-06",
+      "title": "동네 약국 조제 창구",
+      "location": "동네 약국",
+      "composition": "약 봉투와 복약 안내표가 놓인 유리 창구 구도",
+      "props": "처방전, 약 봉투, 물컵, 복용 시간표",
+      "mood": "명확하고 친절한 분위기"
+    },
+    {
+      "artId": "art-07",
+      "title": "향기로운 동네 카페 카운터",
+      "location": "동네 카페",
+      "composition": "메뉴판과 에스프레소 머신 앞 주문 카운터 구도",
+      "props": "메뉴판, 머그컵, 진동벨, 원두 봉지",
+      "mood": "활기차고 따뜻한 일상 분위기"
+    },
+    {
+      "artId": "art-08",
+      "title": "동네 마트 채소 코너와 계산대",
+      "location": "동네 마트",
+      "composition": "신선한 과일 진열대와 밝은 계산대 구도",
+      "props": "장바구니, 가격표, 영수증, 장보기 메모",
+      "mood": "생기 있고 친숙한 생활 분위기"
+    },
+    {
+      "artId": "art-09",
+      "title": "아침 지하철 승강장과 환승 통로",
+      "location": "지하철역",
+      "composition": "행선지 안내판과 승강장 안전문이 보이는 구도",
+      "props": "교통카드, 노선도, 전광판, 가방",
+      "mood": "분주하지만 질서 있는 출근길 분위기"
+    },
+    {
+      "artId": "art-10",
+      "title": "새 직장 사무실과 개인 책상",
+      "location": "새 직장 사무실",
+      "composition": "창가 책상과 동료들이 반갑게 맞이하는 구도",
+      "props": "노트북, 사원증, 달력, 필기구",
+      "mood": "산뜻하고 협력적인 일터 분위기"
+    },
+    {
+      "artId": "art-11",
+      "title": "소회의실 화이트보드 앞",
+      "location": "직장 회의실",
+      "composition": "일정표가 적힌 보드와 회의 탁자 구도",
+      "props": "회의 자료, 펜, 일정표, 물병",
+      "mood": "집중되고 명료한 협업 분위기"
+    },
+    {
+      "artId": "art-12",
+      "title": "점심시간 밝은 동네 식당",
+      "location": "직장 근처 식당",
+      "composition": "창가 테이블에 둘러앉아 메뉴를 고르는 구도",
+      "props": "메뉴판, 반찬 그릇, 물병, 냅킨",
+      "mood": "화기애애하고 편안한 분위기"
+    },
+    {
+      "artId": "art-13",
+      "title": "기차역 대합실과 승강장",
+      "location": "기차역",
+      "composition": "출발 안내 전광판과 여행 가방이 보이는 구도",
+      "props": "승차권, 여행 가방, 안내 표지판",
+      "mood": "설레고 탁 트인 여행 시작 분위기"
+    },
+    {
+      "artId": "art-14",
+      "title": "활기찬 지역 전통시장 골목",
+      "location": "지역 전통시장",
+      "composition": "색색의 차양 아래 정겨운 가게들이 이어진 구도",
+      "props": "장바구니, 지역 특산물, 가격표, 안내 지도",
+      "mood": "따뜻하고 생동감 넘치는 여행 분위기"
+    }
+  ],
+  "seasons": [
+    {
+      "seasonId": "story-s1",
+      "seasonNumber": 1,
+      "title": "새 동네로 이사 온 한 달",
+      "summary": "새 집 열쇠를 받는 날부터 주민센터, 이웃, 병원, 단골 카페, 새 직장 첫 주까지 주인공이 스스로 일상을 열어 가는 열두 화 전체 대본이에요.",
+      "episodeCount": 12,
+      "scriptStatus": "full_script",
+      "episodes": [
+        {
+          "id": "story-s1-ep01",
+          "type": "story_episode",
+          "season": 1,
+          "episodeNumber": 1,
+          "status": "full_script",
+          "title": "새 집 열쇠 받는 날",
+          "domain": "real_estate",
+          "unit": "L6",
+          "band": 1,
+          "condition": "quiet",
+          "durationMinutes": 5,
+          "summary": "부동산에서 새 집 열쇠와 관리비 안내를 확인하고 이사 첫걸음을 내디뎌요.",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0804",
+            "word-0807",
+            "word-0810",
+            "word-0813",
+            "word-0816"
+          ],
+          "scenes": [
+            {
+              "sceneId": "story-s1-ep01-sc1",
+              "artId": "art-01",
+              "place": "동네 부동산",
+              "condition": "quiet",
+              "description": "오전 열 시, 중개사 김민지 씨가 계약서와 열쇠를 건네주며 안내해요.",
+              "lines": [
+                {
+                  "lineId": "s1-e01-sc1-l1",
+                  "speakerId": "char_minji",
+                  "speakerName": "김민지",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "어서 오세요, 새 집 입주 축하드려요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "입주",
+                    "축하"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e01-sc1-l2",
+                  "speakerId": "char_minji",
+                  "speakerName": "김민지",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "현관 열쇠 두 개랑 우편함 열쇠예요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "열쇠",
+                    "우편함"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "2개",
+                      "reading": "두 개"
+                    }
+                  ]
+                },
+                {
+                  "lineId": "s1-e01-sc1-l3",
+                  "speakerId": "char_minji",
+                  "speakerName": "김민지",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "관리비는 매달 이십오 일에 나와요.",
+                  "mode": "lipread",
+                  "keywords": [
+                    "관리비",
+                    "이십오 일"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "25일",
+                      "reading": "이십오 일"
+                    }
+                  ]
+                }
+              ],
+              "quiz": {
+                "prompt": "관리비는 매달 며칠에 나온다고 했나요?",
+                "mode": "lipread",
+                "options": [
+                  "매달 십오 일",
+                  "매달 이십오 일",
+                  "매달 말일"
+                ],
+                "answerIndex": 1,
+                "wrongRetryLine": "괜찮아요, 매달 이십오 일에 나온다고 다시 말씀드릴게요."
+              },
+              "branch": {
+                "prompt": "세부 항목을 확실히 챙기고 싶어요. 어떻게 물어볼까요?",
+                "choices": [
+                  {
+                    "choiceId": "b1",
+                    "text": "관리비 항목을 메모로 적어 주실래요?",
+                    "replySpeakerId": "char_minji",
+                    "replyText": "네, 수도와 공동 전기 항목을 적어 드릴게요.",
+                    "outcomeNote": "메모로 정리해 두어 나중에 헷갈리지 않았어요."
+                  },
+                  {
+                    "choiceId": "b2",
+                    "text": "조금만 천천히 다시 말씀해 주세요.",
+                    "replySpeakerId": "char_minji",
+                    "replyText": "수도 요금과 청소비만 포함돼요.",
+                    "outcomeNote": "천천히 다시 듣고 바로 이해했어요."
+                  }
+                ]
+              }
+            },
+            {
+              "sceneId": "story-s1-ep01-sc2",
+              "artId": "art-02",
+              "place": "새 집 현관 앞",
+              "condition": "quiet",
+              "description": "새 집 현관 비밀번호를 설정하고 난방 계량기 위치를 확인해요.",
+              "lines": [
+                {
+                  "lineId": "s1-e01-sc2-l1",
+                  "speakerId": "char_minji",
+                  "speakerName": "김민지",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "현관문 비밀번호는 오늘 바로 바꾸세요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "비밀번호",
+                    "오늘"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e01-sc2-l2",
+                  "speakerId": "char_minji",
+                  "speakerName": "김민지",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "보일러 조절기는 안방 문 옆에 있어요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "보일러",
+                    "안방"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e01-sc2-l3",
+                  "speakerId": "protagonist",
+                  "speakerName": "나",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "꼼꼼히 알려 주셔서 마음이 놓이네요.",
+                  "mode": "protagonist",
+                  "keywords": [
+                    "마음"
+                  ],
+                  "numbers": []
+                }
+              ],
+              "quiz": {
+                "prompt": "보일러 조절기는 어디에 있다고 했나요?",
+                "mode": "listen",
+                "options": [
+                  "현관 신발장 옆",
+                  "안방 문 옆",
+                  "부엌 창가 옆"
+                ],
+                "answerIndex": 1,
+                "wrongRetryLine": "안방 문 바로 왼쪽 벽에 붙어 있어요."
+              },
+              "branch": {
+                "prompt": "입주 점검을 마무리하며 한 가지를 더 확인해 볼까요?",
+                "choices": [
+                  {
+                    "choiceId": "b1",
+                    "text": "수리 문의할 연락처도 알려 주세요.",
+                    "replySpeakerId": "char_minji",
+                    "replyText": "관리실 번호를 문자로 바로 보내 드릴게요.",
+                    "outcomeNote": "문자로 연락처를 받아 안심하고 이사를 시작했어요."
+                  },
+                  {
+                    "choiceId": "b2",
+                    "text": "음식물 쓰레기 버리는 곳은 어디예요?",
+                    "replySpeakerId": "char_minji",
+                    "replyText": "일층 뒷문으로 나가면 바로 왼쪽이에요.",
+                    "outcomeNote": "생활 동선까지 한 번에 파악했어요."
+                  }
+                ]
+              }
+            }
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s1-ep02",
+          "type": "story_episode",
+          "season": 1,
+          "episodeNumber": 2,
+          "status": "full_script",
+          "title": "주민센터 전입신고",
+          "domain": "gov_office",
+          "unit": "L6",
+          "band": 1,
+          "condition": "quiet",
+          "durationMinutes": 5,
+          "summary": "주민센터에서 박태호 주무관과 차분하게 전입신고와 확정일자를 마쳐요.",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0261",
+            "word-0264",
+            "word-0267",
+            "word-0270",
+            "word-0273"
+          ],
+          "scenes": [
+            {
+              "sceneId": "story-s1-ep02-sc1",
+              "artId": "art-03",
+              "place": "주민센터 민원 창구",
+              "condition": "quiet",
+              "description": "창구 번호가 뜨고 박태호 주무관이 차분히 서류를 확인해요.",
+              "lines": [
+                {
+                  "lineId": "s1-e02-sc1-l1",
+                  "speakerId": "char_taeho",
+                  "speakerName": "박태호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_senior",
+                    "speed": 0.8,
+                    "ageFeel": "중장년"
+                  },
+                  "text": "안녕하세요, 전입신고 하러 오셨나요?",
+                  "mode": "listen",
+                  "keywords": [
+                    "전입신고"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e02-sc1-l2",
+                  "speakerId": "char_taeho",
+                  "speakerName": "박태호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_senior",
+                    "speed": 0.8,
+                    "ageFeel": "중장년"
+                  },
+                  "text": "신분증이랑 임대차 계약서 보여 주세요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "신분증",
+                    "계약서"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e02-sc1-l3",
+                  "speakerId": "char_taeho",
+                  "speakerName": "박태호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_senior",
+                    "speed": 0.8,
+                    "ageFeel": "중장년"
+                  },
+                  "text": "새 주소와 우편번호를 여기에 적어 주세요.",
+                  "mode": "lipread",
+                  "keywords": [
+                    "주소",
+                    "우편번호"
+                  ],
+                  "numbers": []
+                }
+              ],
+              "quiz": {
+                "prompt": "주무관이 먼저 보여 달라고 한 서류는 무엇인가요?",
+                "mode": "listen",
+                "options": [
+                  "신분증과 계약서",
+                  "통장과 도장",
+                  "처방전과 영수증"
+                ],
+                "answerIndex": 0,
+                "wrongRetryLine": "신분증하고 임대차 계약서 두 가지만 주시면 돼요."
+              },
+              "branch": {
+                "prompt": "서류 작성 칸이 조금 복잡해요. 어떻게 요청할까요?",
+                "choices": [
+                  {
+                    "choiceId": "b1",
+                    "text": "적어야 할 칸을 손으로 짚어 주실래요?",
+                    "replySpeakerId": "char_taeho",
+                    "replyText": "여기 위 두 줄하고 맨 아래 서명만 하세요.",
+                    "outcomeNote": "정확한 칸을 확인해 한 번에 작성했어요."
+                  },
+                  {
+                    "choiceId": "b2",
+                    "text": "확정일자도 여기서 같이 받나요?",
+                    "replySpeakerId": "char_taeho",
+                    "replyText": "네, 이 창구에서 바로 도장 찍어 드려요.",
+                    "outcomeNote": "한 자리에서 두 가지 업무를 깔끔하게 끝냈어요."
+                  }
+                ]
+              }
+            },
+            {
+              "sceneId": "story-s1-ep02-sc2",
+              "artId": "art-03",
+              "place": "주민센터 무인발급기 앞",
+              "condition": "quiet",
+              "description": "등본 발급 수수료와 처리 시간을 확인하며 마무리해요.",
+              "lines": [
+                {
+                  "lineId": "s1-e02-sc2-l1",
+                  "speakerId": "char_taeho",
+                  "speakerName": "박태호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_senior",
+                    "speed": 0.8,
+                    "ageFeel": "중장년"
+                  },
+                  "text": "전입신고는 오늘 오후에 바로 반영돼요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "오늘",
+                    "오후"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e02-sc2-l2",
+                  "speakerId": "char_taeho",
+                  "speakerName": "박태호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_senior",
+                    "speed": 0.8,
+                    "ageFeel": "중장년"
+                  },
+                  "text": "등본 수수료는 무인기에서 이백 원이에요.",
+                  "mode": "lipread",
+                  "keywords": [
+                    "등본",
+                    "이백 원"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "200원",
+                      "reading": "이백 원"
+                    }
+                  ]
+                },
+                {
+                  "lineId": "s1-e02-sc2-l3",
+                  "speakerId": "protagonist",
+                  "speakerName": "나",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "차분하게 안내해 주셔서 잘 마쳤어요.",
+                  "mode": "protagonist",
+                  "keywords": [
+                    "안내"
+                  ],
+                  "numbers": []
+                }
+              ],
+              "quiz": {
+                "prompt": "무인발급기 등본 수수료는 얼마인가요?",
+                "mode": "lipread",
+                "options": [
+                  "백 원",
+                  "이백 원",
+                  "사백 원"
+                ],
+                "answerIndex": 1,
+                "wrongRetryLine": "무인기에서는 이백 원만 넣으시면 나와요."
+              },
+              "branch": {
+                "prompt": "마무리 확인을 해 볼까요?",
+                "choices": [
+                  {
+                    "choiceId": "b1",
+                    "text": "영수증도 함께 출력되나요?",
+                    "replySpeakerId": "char_taeho",
+                    "replyText": "네, 화면에서 영수증 출력을 누르시면 돼요.",
+                    "outcomeNote": "영수증까지 꼼꼼히 챙겼어요."
+                  },
+                  {
+                    "choiceId": "b2",
+                    "text": "처리 완료 문자가 오나요?",
+                    "replySpeakerId": "char_taeho",
+                    "replyText": "등록하신 번호로 완료 문자를 보내 드려요.",
+                    "outcomeNote": "문자 알림을 확인하고 홀가분하게 나왔어요."
+                  }
+                ]
+              }
+            }
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s1-ep03",
+          "type": "story_episode",
+          "season": 1,
+          "episodeNumber": 3,
+          "status": "full_script",
+          "title": "이사 짐과 택배 받기",
+          "domain": "delivery",
+          "unit": "L6",
+          "band": 2,
+          "condition": "phone",
+          "durationMinutes": 5,
+          "summary": "택배 기사님과 통화로 배송 시간을 맞추고 문 앞 보관을 부탁해요.",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0755",
+            "word-0758",
+            "word-0761",
+            "word-0764",
+            "word-0767"
+          ],
+          "scenes": [
+            {
+              "sceneId": "story-s1-ep03-sc1",
+              "artId": "art-02",
+              "place": "새 집 거실",
+              "condition": "phone",
+              "description": "전화 음질로 택배 기사님이 도착 시간을 안내해요.",
+              "lines": [
+                {
+                  "lineId": "s1-e03-sc1-l1",
+                  "speakerId": "char_junho",
+                  "speakerName": "최준호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_young",
+                    "speed": 1.2,
+                    "ageFeel": "청년"
+                  },
+                  "text": "안녕하세요, 가구 택배 오늘 배송합니다.",
+                  "mode": "listen",
+                  "keywords": [
+                    "가구",
+                    "오늘"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e03-sc1-l2",
+                  "speakerId": "char_junho",
+                  "speakerName": "최준호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_young",
+                    "speed": 1.2,
+                    "ageFeel": "청년"
+                  },
+                  "text": "오후 세 시에서 네 시 사이에 도착해요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "세 시",
+                    "네 시"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "3시",
+                      "reading": "세 시"
+                    },
+                    {
+                      "written": "4시",
+                      "reading": "네 시"
+                    }
+                  ]
+                },
+                {
+                  "lineId": "s1-e03-sc1-l3",
+                  "speakerId": "char_junho",
+                  "speakerName": "최준호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_young",
+                    "speed": 1.2,
+                    "ageFeel": "청년"
+                  },
+                  "text": "공동 현관 비밀번호를 알려 주시겠어요?",
+                  "mode": "lipread",
+                  "keywords": [
+                    "공동 현관",
+                    "비밀번호"
+                  ],
+                  "numbers": []
+                }
+              ],
+              "quiz": {
+                "prompt": "택배는 언제 도착한다고 했나요?",
+                "mode": "listen",
+                "options": [
+                  "오전 열 시",
+                  "오후 세 시에서 네 시",
+                  "저녁 여덟 시"
+                ],
+                "answerIndex": 1,
+                "wrongRetryLine": "오후 세 시에서 네 시 사이에 방문할게요."
+              },
+              "branch": {
+                "prompt": "전화 소리가 조금 울려요. 어떻게 답할까요?",
+                "choices": [
+                  {
+                    "choiceId": "b1",
+                    "text": "공동 현관 번호는 문자로 보내 드릴게요.",
+                    "replySpeakerId": "char_junho",
+                    "replyText": "네, 문자로 주시면 확인하고 올라갈게요.",
+                    "outcomeNote": "문자로 정확히 전달해 오해 없이 받았어요."
+                  },
+                  {
+                    "choiceId": "b2",
+                    "text": "도착 십 분 전에 문자 한 통 부탁해요.",
+                    "replySpeakerId": "char_junho",
+                    "replyText": "알겠습니다, 미리 문자 꼭 남길게요.",
+                    "outcomeNote": "미리 알림을 받아 여유롭게 맞이했어요."
+                  }
+                ]
+              }
+            },
+            {
+              "sceneId": "story-s1-ep03-sc2",
+              "artId": "art-04",
+              "place": "새 집 현관 앞",
+              "condition": "quiet",
+              "description": "상자 수량을 확인하고 파손 없는지 점검해요.",
+              "lines": [
+                {
+                  "lineId": "s1-e03-sc2-l1",
+                  "speakerId": "char_junho",
+                  "speakerName": "최준호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_young",
+                    "speed": 1.2,
+                    "ageFeel": "청년"
+                  },
+                  "text": "상자가 모두 세 개 맞는지 확인해 주세요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "상자",
+                    "세 개"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "3개",
+                      "reading": "세 개"
+                    }
+                  ]
+                },
+                {
+                  "lineId": "s1-e03-sc2-l2",
+                  "speakerId": "char_junho",
+                  "speakerName": "최준호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_young",
+                    "speed": 1.2,
+                    "ageFeel": "청년"
+                  },
+                  "text": "무거운 상자는 거실 안쪽에 놓아 드릴게요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "거실",
+                    "안쪽"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e03-sc2-l3",
+                  "speakerId": "protagonist",
+                  "speakerName": "나",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "조심히 옮겨 주셔서 정말 고맙습니다.",
+                  "mode": "protagonist",
+                  "keywords": [
+                    "고맙습니다"
+                  ],
+                  "numbers": []
+                }
+              ],
+              "quiz": {
+                "prompt": "배달된 상자는 모두 몇 개인가요?",
+                "mode": "listen",
+                "options": [
+                  "두 개",
+                  "세 개",
+                  "다섯 개"
+                ],
+                "answerIndex": 1,
+                "wrongRetryLine": "큰 상자 둘이랑 작은 상자 하나, 모두 세 개예요."
+              },
+              "branch": {
+                "prompt": "배송 확인을 마쳐 볼까요?",
+                "choices": [
+                  {
+                    "choiceId": "b1",
+                    "text": "서명하는 곳을 보여 주실래요?",
+                    "replySpeakerId": "char_junho",
+                    "replyText": "여기 화면 아래 빈칸에 서명해 주세요.",
+                    "outcomeNote": "수령 확인까지 깔끔하게 마쳤어요."
+                  },
+                  {
+                    "choiceId": "b2",
+                    "text": "반품 안내서도 안에 들어 있나요?",
+                    "replySpeakerId": "char_junho",
+                    "replyText": "네, 작은 상자 맨 위에 들어 있어요.",
+                    "outcomeNote": "필요한 안내서 위치까지 확인했어요."
+                  }
+                ]
+              }
+            }
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s1-ep04",
+          "type": "story_episode",
+          "season": 1,
+          "episodeNumber": 4,
+          "status": "full_script",
+          "title": "옆집 이웃과 첫인사",
+          "domain": "family_event",
+          "unit": "L6",
+          "band": 1,
+          "condition": "quiet",
+          "durationMinutes": 5,
+          "summary": "옆집 이소연 씨에게 이사 인사를 건네며 동네 생활 팁을 들어요.",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0868",
+            "word-0871",
+            "word-0874",
+            "word-0877",
+            "word-0880"
+          ],
+          "scenes": [
+            {
+              "sceneId": "story-s1-ep04-sc1",
+              "artId": "art-04",
+              "place": "아파트 복도",
+              "condition": "quiet",
+              "description": "작은 떡 상자를 들고 옆집 초인종을 눌러 반갑게 인사해요.",
+              "lines": [
+                {
+                  "lineId": "s1-e04-sc1-l1",
+                  "speakerId": "char_soyeon",
+                  "speakerName": "이소연",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_senior",
+                    "speed": 0.8,
+                    "ageFeel": "중장년"
+                  },
+                  "text": "어머, 옆집에 새로 이사 오셨군요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "옆집",
+                    "이사"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e04-sc1-l2",
+                  "speakerId": "char_soyeon",
+                  "speakerName": "이소연",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_senior",
+                    "speed": 0.8,
+                    "ageFeel": "중장년"
+                  },
+                  "text": "환영해요, 떡까지 챙겨 주셔서 고마워요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "환영",
+                    "떡"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e04-sc1-l3",
+                  "speakerId": "char_soyeon",
+                  "speakerName": "이소연",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_senior",
+                    "speed": 0.8,
+                    "ageFeel": "중장년"
+                  },
+                  "text": "분리수거는 매주 목요일 저녁에 해요.",
+                  "mode": "lipread",
+                  "keywords": [
+                    "분리수거",
+                    "목요일"
+                  ],
+                  "numbers": []
+                }
+              ],
+              "quiz": {
+                "prompt": "이 동네 분리수거는 무슨 요일에 하나요?",
+                "mode": "lipread",
+                "options": [
+                  "월요일 아침",
+                  "목요일 저녁",
+                  "토요일 낮"
+                ],
+                "answerIndex": 1,
+                "wrongRetryLine": "매주 목요일 저녁 여섯 시부터 내놓으면 돼요."
+              },
+              "branch": {
+                "prompt": "이웃과 대화를 이어 가며 궁금한 점을 물어볼까요?",
+                "choices": [
+                  {
+                    "choiceId": "b1",
+                    "text": "근처에 친절한 내과가 있을까요?",
+                    "replySpeakerId": "char_soyeon",
+                    "replyText": "큰길 모퉁이 이층에 밝은 내과가 좋아요.",
+                    "outcomeNote": "믿고 갈 만한 동네 병원 정보를 얻었어요."
+                  },
+                  {
+                    "choiceId": "b2",
+                    "text": "조용한 산책길도 추천해 주세요.",
+                    "replySpeakerId": "char_soyeon",
+                    "replyText": "뒤쪽 공원 둘레길이 아침에 걷기 좋아요.",
+                    "outcomeNote": "주말 산책 코스까지 알게 되었어요."
+                  }
+                ]
+              }
+            },
+            {
+              "sceneId": "story-s1-ep04-sc2",
+              "artId": "art-04",
+              "place": "현관 앞",
+              "condition": "quiet",
+              "description": "앞으로 잘 지내자는 따뜻한 인사를 나눠요.",
+              "lines": [
+                {
+                  "lineId": "s1-e04-sc2-l1",
+                  "speakerId": "char_soyeon",
+                  "speakerName": "이소연",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_senior",
+                    "speed": 0.8,
+                    "ageFeel": "중장년"
+                  },
+                  "text": "모르는 거 있으면 언제든 편하게 물어요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "언제든",
+                    "편하게"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e04-sc2-l2",
+                  "speakerId": "char_soyeon",
+                  "speakerName": "이소연",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_senior",
+                    "speed": 0.8,
+                    "ageFeel": "중장년"
+                  },
+                  "text": "주말에 차 한잔 같이 마셔도 좋겠네요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "주말",
+                    "차"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e04-sc2-l3",
+                  "speakerId": "protagonist",
+                  "speakerName": "나",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "반갑게 맞아 주셔서 마음이 따뜻해졌어요.",
+                  "mode": "protagonist",
+                  "keywords": [
+                    "반갑게"
+                  ],
+                  "numbers": []
+                }
+              ],
+              "quiz": {
+                "prompt": "이소연 씨가 주말에 함께 하자고 제안한 것은 무엇인가요?",
+                "mode": "listen",
+                "options": [
+                  "장보기",
+                  "차 한잔 마시기",
+                  "이사 정리"
+                ],
+                "answerIndex": 1,
+                "wrongRetryLine": "주말에 가볍게 차 한잔 마시자고 했어요."
+              },
+              "branch": {
+                "prompt": "어떻게 화답할까요?",
+                "choices": [
+                  {
+                    "choiceId": "b1",
+                    "text": "네, 정리 끝나면 제가 초대할게요.",
+                    "replySpeakerId": "char_soyeon",
+                    "replyText": "좋아요, 기대하고 있을게요.",
+                    "outcomeNote": "든든한 동네 이웃이 생겼어요."
+                  },
+                  {
+                    "choiceId": "b2",
+                    "text": "좋은 정보 정말 감사해요, 또 봬요.",
+                    "replySpeakerId": "char_soyeon",
+                    "replyText": "네, 이사 마무리 잘하세요.",
+                    "outcomeNote": "기분 좋게 첫인사를 마쳤어요."
+                  }
+                ]
+              }
+            }
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s1-ep05",
+          "type": "story_episode",
+          "season": 1,
+          "episodeNumber": 5,
+          "status": "full_script",
+          "title": "동네 내과 첫 방문",
+          "domain": "hospital_general",
+          "unit": "L6",
+          "band": 2,
+          "condition": "mask",
+          "durationMinutes": 5,
+          "summary": "이사 후 가벼운 목감기로 동네 내과에 들러 마스크 쓴 직원의 안내를 들어요.",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0005",
+            "word-0008",
+            "word-0011",
+            "word-0014",
+            "word-0017"
+          ],
+          "scenes": [
+            {
+              "sceneId": "story-s1-ep05-sc1",
+              "artId": "art-05",
+              "place": "동네 내과 접수대",
+              "condition": "mask",
+              "description": "마스크를 쓴 접수 직원이 이름과 증상을 확인해요.",
+              "lines": [
+                {
+                  "lineId": "s1-e05-sc1-l1",
+                  "speakerId": "char_minji",
+                  "speakerName": "김민지",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "처음 오셨으면 신분증을 먼저 보여 주세요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "처음",
+                    "신분증"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e05-sc1-l2",
+                  "speakerId": "char_minji",
+                  "speakerName": "김민지",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "대기 인원이 네 명이라 십 분 걸려요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "네 명",
+                    "십 분"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "4명",
+                      "reading": "네 명"
+                    },
+                    {
+                      "written": "10분",
+                      "reading": "십 분"
+                    }
+                  ]
+                },
+                {
+                  "lineId": "s1-e05-sc1-l3",
+                  "speakerId": "char_minji",
+                  "speakerName": "김민지",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "이름 부르면 이 번 진료실로 들어가세요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "이 번",
+                    "진료실"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "2번",
+                      "reading": "이 번"
+                    }
+                  ]
+                }
+              ],
+              "quiz": {
+                "prompt": "이름을 부르면 몇 번 진료실로 들어가야 하나요?",
+                "mode": "listen",
+                "options": [
+                  "일 번 진료실",
+                  "이 번 진료실",
+                  "삼 번 진료실"
+                ],
+                "answerIndex": 1,
+                "wrongRetryLine": "안쪽 이 번 진료실로 들어가시면 돼요."
+              },
+              "branch": {
+                "prompt": "마스크 때문에 소리가 조금 뭉개져요. 어떻게 요청할까요?",
+                "choices": [
+                  {
+                    "choiceId": "b1",
+                    "text": "호출할 때 화면 번호로도 뜨나요?",
+                    "replySpeakerId": "char_minji",
+                    "replyText": "네, 벽면 전광판에 이름과 번호가 떠요.",
+                    "outcomeNote": "시각 안내를 함께 활용해 놓치지 않고 들어갔어요."
+                  },
+                  {
+                    "choiceId": "b2",
+                    "text": "진료실 번호를 한 번 더 말해 주세요.",
+                    "replySpeakerId": "char_minji",
+                    "replyText": "이 번 진료실이에요, 천천히 앉아 계세요.",
+                    "outcomeNote": "또렷하게 다시 듣고 안심하며 기다렸어요."
+                  }
+                ]
+              }
+            },
+            {
+              "sceneId": "story-s1-ep05-sc2",
+              "artId": "art-05",
+              "place": "동네 내과 수납대",
+              "condition": "quiet",
+              "description": "진료를 마치고 처방전과 다음 방문 안내를 받아요.",
+              "lines": [
+                {
+                  "lineId": "s1-e05-sc2-l1",
+                  "speakerId": "char_minji",
+                  "speakerName": "김민지",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "진료비는 육천 오백 원입니다.",
+                  "mode": "listen",
+                  "keywords": [
+                    "진료비",
+                    "육천 오백 원"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "6,500원",
+                      "reading": "육천 오백 원"
+                    }
+                  ]
+                },
+                {
+                  "lineId": "s1-e05-sc2-l2",
+                  "speakerId": "char_minji",
+                  "speakerName": "김민지",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "처방전 들고 일층 약국으로 가세요.",
+                  "mode": "lipread",
+                  "keywords": [
+                    "처방전",
+                    "일층"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "1층",
+                      "reading": "일층"
+                    }
+                  ]
+                },
+                {
+                  "lineId": "s1-e05-sc2-l3",
+                  "speakerId": "protagonist",
+                  "speakerName": "나",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "고맙습니다, 약 잘 챙겨 먹을게요.",
+                  "mode": "protagonist",
+                  "keywords": [
+                    "약"
+                  ],
+                  "numbers": []
+                }
+              ],
+              "quiz": {
+                "prompt": "진료비는 얼마라고 했나요?",
+                "mode": "listen",
+                "options": [
+                  "오천 원",
+                  "육천 오백 원",
+                  "팔천 원"
+                ],
+                "answerIndex": 1,
+                "wrongRetryLine": "육천 오백 원이고 카드로 결제 가능해요."
+              },
+              "branch": {
+                "prompt": "수납을 마치고 확인해 볼까요?",
+                "choices": [
+                  {
+                    "choiceId": "b1",
+                    "text": "진료비 영수증도 발급해 주세요.",
+                    "replySpeakerId": "char_minji",
+                    "replyText": "네, 처방전과 함께 바로 드릴게요.",
+                    "outcomeNote": "서류를 빠짐없이 챙겼어요."
+                  },
+                  {
+                    "choiceId": "b2",
+                    "text": "약국 입구가 엘리베이터 왼쪽 맞나요?",
+                    "replySpeakerId": "char_minji",
+                    "replyText": "네, 내리시면 바로 왼쪽에 보여요.",
+                    "outcomeNote": "동선을 바로 확인해 헤매지 않았어요."
+                  }
+                ]
+              }
+            }
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s1-ep06",
+          "type": "story_episode",
+          "season": 1,
+          "episodeNumber": 6,
+          "status": "full_script",
+          "title": "약국에서 복용법 확인하기",
+          "domain": "pharmacy",
+          "unit": "L6",
+          "band": 2,
+          "condition": "quiet",
+          "durationMinutes": 5,
+          "summary": "동네 약국에서 식후 복용 시간과 주의할 점을 꼼꼼히 확인해요.",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0139",
+            "word-0142",
+            "word-0145",
+            "word-0148",
+            "word-0151"
+          ],
+          "scenes": [
+            {
+              "sceneId": "story-s1-ep06-sc1",
+              "artId": "art-06",
+              "place": "동네 약국 창구",
+              "condition": "quiet",
+              "description": "약사가 약 봉투를 보여 주며 복용 시간을 설명해요.",
+              "lines": [
+                {
+                  "lineId": "s1-e06-sc1-l1",
+                  "speakerId": "char_taeho",
+                  "speakerName": "박태호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_senior",
+                    "speed": 0.8,
+                    "ageFeel": "중장년"
+                  },
+                  "text": "삼 일 치 감기약이 모두 준비됐어요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "삼 일 치",
+                    "감기약"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "3일",
+                      "reading": "삼 일"
+                    }
+                  ]
+                },
+                {
+                  "lineId": "s1-e06-sc1-l2",
+                  "speakerId": "char_taeho",
+                  "speakerName": "박태호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_senior",
+                    "speed": 0.8,
+                    "ageFeel": "중장년"
+                  },
+                  "text": "하루 세 번, 식후 삼십 분에 드세요.",
+                  "mode": "lipread",
+                  "keywords": [
+                    "하루 세 번",
+                    "식후"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "3번",
+                      "reading": "세 번"
+                    },
+                    {
+                      "written": "30분",
+                      "reading": "삼십 분"
+                    }
+                  ]
+                },
+                {
+                  "lineId": "s1-e06-sc1-l3",
+                  "speakerId": "char_taeho",
+                  "speakerName": "박태호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_senior",
+                    "speed": 0.8,
+                    "ageFeel": "중장년"
+                  },
+                  "text": "분홍색 알약은 졸릴 수 있어 저녁에만 드세요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "분홍색",
+                    "저녁"
+                  ],
+                  "numbers": []
+                }
+              ],
+              "quiz": {
+                "prompt": "분홍색 알약은 언제 먹으라고 했나요?",
+                "mode": "listen",
+                "options": [
+                  "아침 식전",
+                  "점심 식후",
+                  "저녁에만"
+                ],
+                "answerIndex": 2,
+                "wrongRetryLine": "졸릴 수 있으니 저녁 식후에만 드시면 돼요."
+              },
+              "branch": {
+                "prompt": "복용 시간을 확실히 기억하고 싶어요. 어떻게 부탁할까요?",
+                "choices": [
+                  {
+                    "choiceId": "b1",
+                    "text": "약 봉투에 저녁 표시를 크게 적어 주세요.",
+                    "replySpeakerId": "char_taeho",
+                    "replyText": "네, 굵은 펜으로 저녁이라고 적어 드릴게요.",
+                    "outcomeNote": "봉투에 표시를 남겨 헷갈리지 않고 복용했어요."
+                  },
+                  {
+                    "choiceId": "b2",
+                    "text": "식사를 거르면 어떻게 먹는 게 좋나요?",
+                    "replySpeakerId": "char_taeho",
+                    "replyText": "간단히 빵이라도 드신 뒤 복용하세요.",
+                    "outcomeNote": "실생활에 꼭 필요한 복용 팁까지 챙겼어요."
+                  }
+                ]
+              }
+            },
+            {
+              "sceneId": "story-s1-ep06-sc2",
+              "artId": "art-06",
+              "place": "동네 약국 계산대",
+              "condition": "quiet",
+              "description": "약값을 결제하고 보관 방법을 들으며 마무리해요.",
+              "lines": [
+                {
+                  "lineId": "s1-e06-sc2-l1",
+                  "speakerId": "char_taeho",
+                  "speakerName": "박태호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_senior",
+                    "speed": 0.8,
+                    "ageFeel": "중장년"
+                  },
+                  "text": "약값은 삼천 이백 원입니다.",
+                  "mode": "listen",
+                  "keywords": [
+                    "약값",
+                    "삼천 이백 원"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "3,200원",
+                      "reading": "삼천 이백 원"
+                    }
+                  ]
+                },
+                {
+                  "lineId": "s1-e06-sc2-l2",
+                  "speakerId": "char_taeho",
+                  "speakerName": "박태호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_senior",
+                    "speed": 0.8,
+                    "ageFeel": "중장년"
+                  },
+                  "text": "서늘한 곳에 두시고 물 많이 드세요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "서늘한 곳",
+                    "물"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e06-sc2-l3",
+                  "speakerId": "protagonist",
+                  "speakerName": "나",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "친절히 적어 주셔서 안심이 돼요.",
+                  "mode": "protagonist",
+                  "keywords": [
+                    "안심"
+                  ],
+                  "numbers": []
+                }
+              ],
+              "quiz": {
+                "prompt": "약값은 얼마인가요?",
+                "mode": "listen",
+                "options": [
+                  "이천 삼백 원",
+                  "삼천 이백 원",
+                  "사천 이백 원"
+                ],
+                "answerIndex": 1,
+                "wrongRetryLine": "삼천 이백 원이에요, 영수증도 드릴게요."
+              },
+              "branch": {
+                "prompt": "마지막으로 확인할 게 있나요?",
+                "choices": [
+                  {
+                    "choiceId": "b1",
+                    "text": "따뜻한 물과 같이 먹어도 되나요?",
+                    "replySpeakerId": "char_taeho",
+                    "replyText": "네, 미지근한 물과 드시면 가장 좋아요.",
+                    "outcomeNote": "부담 없이 질문하고 답을 얻었어요."
+                  },
+                  {
+                    "choiceId": "b2",
+                    "text": "고맙습니다, 잘 챙겨 먹을게요.",
+                    "replySpeakerId": "char_taeho",
+                    "replyText": "네, 푹 쉬시고 얼른 나으세요.",
+                    "outcomeNote": "기분 좋게 약국을 나왔어요."
+                  }
+                ]
+              }
+            }
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s1-ep07",
+          "type": "story_episode",
+          "season": 1,
+          "episodeNumber": 7,
+          "status": "full_script",
+          "title": "단골 카페 첫 주문",
+          "domain": "restaurant_cafe",
+          "unit": "L6",
+          "band": 3,
+          "condition": "cafe",
+          "durationMinutes": 5,
+          "summary": "활기찬 동네 카페에서 최준호 사장의 빠른 주문을 듣고 원하는 음료를 골라요.",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0638",
+            "word-0641",
+            "word-0644",
+            "word-0647",
+            "word-0650"
+          ],
+          "scenes": [
+            {
+              "sceneId": "story-s1-ep07-sc1",
+              "artId": "art-07",
+              "place": "동네 카페 카운터",
+              "condition": "cafe",
+              "description": "잔잔한 음악과 손님 대화 소리가 섞인 카페에서 주문을 해요.",
+              "lines": [
+                {
+                  "lineId": "s1-e07-sc1-l1",
+                  "speakerId": "char_junho",
+                  "speakerName": "최준호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_young",
+                    "speed": 1.2,
+                    "ageFeel": "청년"
+                  },
+                  "text": "어서 오세요, 오늘 원두는 고소한 맛이에요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "원두",
+                    "고소한"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e07-sc1-l2",
+                  "speakerId": "char_junho",
+                  "speakerName": "최준호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_young",
+                    "speed": 1.2,
+                    "ageFeel": "청년"
+                  },
+                  "text": "매장에서 드실 건가요, 포장해 드릴까요?",
+                  "mode": "lipread",
+                  "keywords": [
+                    "매장",
+                    "포장"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e07-sc1-l3",
+                  "speakerId": "char_junho",
+                  "speakerName": "최준호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_young",
+                    "speed": 1.2,
+                    "ageFeel": "청년"
+                  },
+                  "text": "따뜻한 라떼는 사천 오백 원입니다.",
+                  "mode": "listen",
+                  "keywords": [
+                    "라떼",
+                    "사천 오백 원"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "4,500원",
+                      "reading": "사천 오백 원"
+                    }
+                  ]
+                }
+              ],
+              "quiz": {
+                "prompt": "따뜻한 라떼 가격은 얼마인가요?",
+                "mode": "listen",
+                "options": [
+                  "사천 원",
+                  "사천 오백 원",
+                  "오천 오백 원"
+                ],
+                "answerIndex": 1,
+                "wrongRetryLine": "따뜻한 라떼는 사천 오백 원이에요."
+              },
+              "branch": {
+                "prompt": "카페 소음 때문에 사장님 말이 조금 빨라요. 어떻게 말할까요?",
+                "choices": [
+                  {
+                    "choiceId": "b1",
+                    "text": "조금만 천천히 말씀해 주실래요?",
+                    "replySpeakerId": "char_junho",
+                    "replyText": "아, 네! 매장 이용인지 포장인지 여쭤봤어요.",
+                    "outcomeNote": "편하게 속도 조절을 요청해 정확히 주문했어요."
+                  },
+                  {
+                    "choiceId": "b2",
+                    "text": "메뉴판 손가락으로 짚으며 주문할게요.",
+                    "replySpeakerId": "char_junho",
+                    "replyText": "좋아요, 따뜻하고 덜 달게 만들어 드릴게요.",
+                    "outcomeNote": "시각 단서를 함께 써서 원하는 맛으로 주문했어요."
+                  }
+                ]
+              }
+            },
+            {
+              "sceneId": "story-s1-ep07-sc2",
+              "artId": "art-07",
+              "place": "동네 카페 픽업대",
+              "condition": "cafe",
+              "description": "진동벨이 울리고 음료를 받으며 단골 도장을 찍어요.",
+              "lines": [
+                {
+                  "lineId": "s1-e07-sc2-l1",
+                  "speakerId": "char_junho",
+                  "speakerName": "최준호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_young",
+                    "speed": 1.2,
+                    "ageFeel": "청년"
+                  },
+                  "text": "열 번 오시면 음료 한 잔 무료예요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "열 번",
+                    "무료"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "10번",
+                      "reading": "열 번"
+                    }
+                  ]
+                },
+                {
+                  "lineId": "s1-e07-sc2-l2",
+                  "speakerId": "char_junho",
+                  "speakerName": "최준호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_young",
+                    "speed": 1.2,
+                    "ageFeel": "청년"
+                  },
+                  "text": "창가 자리가 조용해서 책 읽기 좋아요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "창가",
+                    "조용해서"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e07-sc2-l3",
+                  "speakerId": "protagonist",
+                  "speakerName": "나",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "앞으로 자주 올게요, 커피 향이 좋네요.",
+                  "mode": "protagonist",
+                  "keywords": [
+                    "자주"
+                  ],
+                  "numbers": []
+                }
+              ],
+              "quiz": {
+                "prompt": "사장님이 조용하다고 추천한 자리는 어디인가요?",
+                "mode": "listen",
+                "options": [
+                  "입구 옆 자리",
+                  "창가 자리",
+                  "카운터 앞 자리"
+                ],
+                "answerIndex": 1,
+                "wrongRetryLine": "저쪽 창가 자리가 햇살도 들고 조용해요."
+              },
+              "branch": {
+                "prompt": "적립 안내에 어떻게 답할까요?",
+                "choices": [
+                  {
+                    "choiceId": "b1",
+                    "text": "종이 쿠폰으로 한 장 챙겨 주세요.",
+                    "replySpeakerId": "char_junho",
+                    "replyText": "여기 첫 도장 찍어 드렸어요, 또 오세요.",
+                    "outcomeNote": "기분 좋은 단골 카페가 생겼어요."
+                  },
+                  {
+                    "choiceId": "b2",
+                    "text": "다음에는 디카페인도 마셔 볼게요.",
+                    "replySpeakerId": "char_junho",
+                    "replyText": "언제든 편하게 말씀해 주세요.",
+                    "outcomeNote": "다음 방문이 기대되는 대화를 나눴어요."
+                  }
+                ]
+              }
+            }
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s1-ep08",
+          "type": "story_episode",
+          "season": 1,
+          "episodeNumber": 8,
+          "status": "full_script",
+          "title": "동네 마트 장보기",
+          "domain": "shopping",
+          "unit": "L6",
+          "band": 2,
+          "condition": "cafe",
+          "durationMinutes": 5,
+          "summary": "마트에서 할인 품목과 계산대 안내를 듣고 알뜰하게 장을 봐요.",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0580",
+            "word-0583",
+            "word-0586",
+            "word-0589",
+            "word-0592"
+          ],
+          "scenes": [
+            {
+              "sceneId": "story-s1-ep08-sc1",
+              "artId": "art-08",
+              "place": "동네 마트 채소 코너",
+              "condition": "cafe",
+              "description": "장바구니를 들고 오늘의 할인 채소와 과일을 골라요.",
+              "lines": [
+                {
+                  "lineId": "s1-e08-sc1-l1",
+                  "speakerId": "char_soyeon",
+                  "speakerName": "이소연",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_senior",
+                    "speed": 0.8,
+                    "ageFeel": "중장년"
+                  },
+                  "text": "어머, 여기서 또 만나네요, 반가워요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "반가워요"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e08-sc1-l2",
+                  "speakerId": "char_soyeon",
+                  "speakerName": "이소연",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_senior",
+                    "speed": 0.8,
+                    "ageFeel": "중장년"
+                  },
+                  "text": "오늘 사과 한 봉지가 오천 원이래요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "사과",
+                    "오천 원"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "5,000원",
+                      "reading": "오천 원"
+                    }
+                  ]
+                },
+                {
+                  "lineId": "s1-e08-sc1-l3",
+                  "speakerId": "char_soyeon",
+                  "speakerName": "이소연",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_senior",
+                    "speed": 0.8,
+                    "ageFeel": "중장년"
+                  },
+                  "text": "두부는 안쪽 냉장 코너 세 번째 줄이에요.",
+                  "mode": "lipread",
+                  "keywords": [
+                    "두부",
+                    "세 번째"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "3번째",
+                      "reading": "세 번째"
+                    }
+                  ]
+                }
+              ],
+              "quiz": {
+                "prompt": "두부는 냉장 코너 몇 번째 줄에 있다고 했나요?",
+                "mode": "lipread",
+                "options": [
+                  "첫 번째 줄",
+                  "두 번째 줄",
+                  "세 번째 줄"
+                ],
+                "answerIndex": 2,
+                "wrongRetryLine": "안쪽 냉장 코너 세 번째 줄에 있어요."
+              },
+              "branch": {
+                "prompt": "이웃과 장보기 팁을 나눠 볼까요?",
+                "choices": [
+                  {
+                    "choiceId": "b1",
+                    "text": "신선한 채소 고르는 법도 알려 주세요.",
+                    "replySpeakerId": "char_soyeon",
+                    "replyText": "잎이 탱탱하고 색이 선명한 걸 고르세요.",
+                    "outcomeNote": "좋은 재료를 바로 고를 수 있었어요."
+                  },
+                  {
+                    "choiceId": "b2",
+                    "text": "이 마트 배달도 되나요?",
+                    "replySpeakerId": "char_soyeon",
+                    "replyText": "삼만 원 넘으면 집 앞까지 보내 줘요.",
+                    "outcomeNote": "무거운 장볼 때 유용한 정보를 얻었어요."
+                  }
+                ]
+              }
+            },
+            {
+              "sceneId": "story-s1-ep08-sc2",
+              "artId": "art-08",
+              "place": "동네 마트 계산대",
+              "condition": "cafe",
+              "description": "계산대에서 봉투 여부와 적립 안내를 듣고 결제해요.",
+              "lines": [
+                {
+                  "lineId": "s1-e08-sc2-l1",
+                  "speakerId": "char_minji",
+                  "speakerName": "김민지",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "모두 만 팔천 사백 원 나왔습니다.",
+                  "mode": "listen",
+                  "keywords": [
+                    "만 팔천 사백 원"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "18,400원",
+                      "reading": "만 팔천 사백 원"
+                    }
+                  ]
+                },
+                {
+                  "lineId": "s1-e08-sc2-l2",
+                  "speakerId": "char_minji",
+                  "speakerName": "김민지",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "종량제 봉투 필요하신가요?",
+                  "mode": "lipread",
+                  "keywords": [
+                    "봉투",
+                    "필요"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e08-sc2-l3",
+                  "speakerId": "protagonist",
+                  "speakerName": "나",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "아니요, 장바구니를 가져왔어요.",
+                  "mode": "protagonist",
+                  "keywords": [
+                    "장바구니"
+                  ],
+                  "numbers": []
+                }
+              ],
+              "quiz": {
+                "prompt": "계산 금액은 얼마인가요?",
+                "mode": "listen",
+                "options": [
+                  "만 사천 팔백 원",
+                  "만 팔천 사백 원",
+                  "이만 팔천 원"
+                ],
+                "answerIndex": 1,
+                "wrongRetryLine": "모두 만 팔천 사백 원이고 화면에도 나와요."
+              },
+              "branch": {
+                "prompt": "계산대 소리가 살짝 겹쳐요. 어떻게 확인할까요?",
+                "choices": [
+                  {
+                    "choiceId": "b1",
+                    "text": "화면 금액 보고 카드로 결제할게요.",
+                    "replySpeakerId": "char_minji",
+                    "replyText": "네, 여기 단말기에 천천히 대 주세요.",
+                    "outcomeNote": "화면 금액을 함께 확인해 정확히 결제했어요."
+                  },
+                  {
+                    "choiceId": "b2",
+                    "text": "포인트 적립 번호도 입력할게요.",
+                    "replySpeakerId": "char_minji",
+                    "replyText": "네, 번호판에 눌러 주시면 바로 적립돼요.",
+                    "outcomeNote": "알뜰하게 적립까지 마쳤어요."
+                  }
+                ]
+              }
+            }
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s1-ep09",
+          "type": "story_episode",
+          "season": 1,
+          "episodeNumber": 9,
+          "status": "full_script",
+          "title": "새 출근길 지하철 환승",
+          "domain": "transit",
+          "unit": "L6",
+          "band": 3,
+          "condition": "subway",
+          "durationMinutes": 5,
+          "summary": "출근 첫날을 앞두고 지하철 환승 통로와 출구 번호를 미리 익혀요.",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0332",
+            "word-0335",
+            "word-0338",
+            "word-0341",
+            "word-0344"
+          ],
+          "scenes": [
+            {
+              "sceneId": "story-s1-ep09-sc1",
+              "artId": "art-09",
+              "place": "지하철 환승 승강장",
+              "condition": "subway",
+              "description": "열차 주행음 속에서 역무원에게 환승 방향을 물어봐요.",
+              "lines": [
+                {
+                  "lineId": "s1-e09-sc1-l1",
+                  "speakerId": "char_taeho",
+                  "speakerName": "박태호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_senior",
+                    "speed": 0.8,
+                    "ageFeel": "중장년"
+                  },
+                  "text": "오호선 갈아타시려면 계단 내려가세요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "오호선",
+                    "계단"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "5호선",
+                      "reading": "오호선"
+                    }
+                  ]
+                },
+                {
+                  "lineId": "s1-e09-sc1-l2",
+                  "speakerId": "char_taeho",
+                  "speakerName": "박태호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_senior",
+                    "speed": 0.8,
+                    "ageFeel": "중장년"
+                  },
+                  "text": "시청 방향 열차는 오른쪽 승강장이에요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "시청",
+                    "오른쪽"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e09-sc1-l3",
+                  "speakerId": "char_taeho",
+                  "speakerName": "박태호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_senior",
+                    "speed": 0.8,
+                    "ageFeel": "중장년"
+                  },
+                  "text": "다음 열차는 삼 분 뒤에 들어옵니다.",
+                  "mode": "lipread",
+                  "keywords": [
+                    "삼 분"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "3분",
+                      "reading": "삼 분"
+                    }
+                  ]
+                }
+              ],
+              "quiz": {
+                "prompt": "시청 방향 열차는 어느 쪽 승강장인가요?",
+                "mode": "listen",
+                "options": [
+                  "왼쪽 승강장",
+                  "오른쪽 승강장",
+                  "건너편 승강장"
+                ],
+                "answerIndex": 1,
+                "wrongRetryLine": "내려가셔서 오른쪽 승강장에서 타시면 돼요."
+              },
+              "branch": {
+                "prompt": "열차 소리가 커서 마지막 숫자를 놓칠 뻔했어요. 어떻게 할까요?",
+                "choices": [
+                  {
+                    "choiceId": "b1",
+                    "text": "방금 몇 분 뒤라고 하셨나요?",
+                    "replySpeakerId": "char_taeho",
+                    "replyText": "삼 분 뒤예요, 전광판에도 바로 떠요.",
+                    "outcomeNote": "바로 되물어 여유 있게 열차를 탔어요."
+                  },
+                  {
+                    "choiceId": "b2",
+                    "text": "보라색 표지판만 따라가면 맞나요?",
+                    "replySpeakerId": "char_taeho",
+                    "replyText": "네, 바닥 보라색 선을 따라가시면 쉬워요.",
+                    "outcomeNote": "시각 표지판을 활용해 길을 확실히 익혔어요."
+                  }
+                ]
+              }
+            },
+            {
+              "sceneId": "story-s1-ep09-sc2",
+              "artId": "art-09",
+              "place": "도착역 개찰구 앞",
+              "condition": "subway",
+              "description": "회사로 이어지는 출구 번호와 도보 시간을 확인해요.",
+              "lines": [
+                {
+                  "lineId": "s1-e09-sc2-l1",
+                  "speakerId": "char_taeho",
+                  "speakerName": "박태호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_senior",
+                    "speed": 0.8,
+                    "ageFeel": "중장년"
+                  },
+                  "text": "사 번 출구로 나가시면 큰 건물이 보여요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "사 번",
+                    "출구"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "4번",
+                      "reading": "사 번"
+                    }
+                  ]
+                },
+                {
+                  "lineId": "s1-e09-sc2-l2",
+                  "speakerId": "char_taeho",
+                  "speakerName": "박태호",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_senior",
+                    "speed": 0.8,
+                    "ageFeel": "중장년"
+                  },
+                  "text": "출구에서 걸어서 오 분 정도 걸려요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "걸어서",
+                    "오 분"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "5분",
+                      "reading": "오 분"
+                    }
+                  ]
+                },
+                {
+                  "lineId": "s1-e09-sc2-l3",
+                  "speakerId": "protagonist",
+                  "speakerName": "나",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "미리 와 보길 정말 잘했어요.",
+                  "mode": "protagonist",
+                  "keywords": [
+                    "미리"
+                  ],
+                  "numbers": []
+                }
+              ],
+              "quiz": {
+                "prompt": "몇 번 출구로 나가야 하나요?",
+                "mode": "listen",
+                "options": [
+                  "이 번 출구",
+                  "사 번 출구",
+                  "육 번 출구"
+                ],
+                "answerIndex": 1,
+                "wrongRetryLine": "사 번 출구로 나가시면 바로 직진이에요."
+              },
+              "branch": {
+                "prompt": "출근길 예행연습을 마무리해 볼까요?",
+                "choices": [
+                  {
+                    "choiceId": "b1",
+                    "text": "에스컬레이터도 사 번 출구에 있나요?",
+                    "replySpeakerId": "char_taeho",
+                    "replyText": "네, 사 번 출구 왼쪽에 에스컬레이터가 있어요.",
+                    "outcomeNote": "편한 동선까지 미리 파악했어요."
+                  },
+                  {
+                    "choiceId": "b2",
+                    "text": "안내해 주셔서 고맙습니다.",
+                    "replySpeakerId": "char_taeho",
+                    "replyText": "내일 첫 출근 응원할게요, 조심히 가세요.",
+                    "outcomeNote": "자신감을 얻고 집으로 돌아왔어요."
+                  }
+                ]
+              }
+            }
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s1-ep10",
+          "type": "story_episode",
+          "season": 1,
+          "episodeNumber": 10,
+          "status": "full_script",
+          "title": "새 직장 첫 출근",
+          "domain": "work_meeting",
+          "unit": "L6",
+          "band": 3,
+          "condition": "quiet",
+          "durationMinutes": 5,
+          "summary": "새 사무실에 첫 출근해 선배 정유나 씨와 자리·일정을 정리해요.",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0395",
+            "word-0398",
+            "word-0401",
+            "word-0404",
+            "word-0407"
+          ],
+          "scenes": [
+            {
+              "sceneId": "story-s1-ep10-sc1",
+              "artId": "art-10",
+              "place": "새 직장 사무실",
+              "condition": "quiet",
+              "description": "밝은 사무실에서 정유나 선배가 자리와 사원증을 안내해요.",
+              "lines": [
+                {
+                  "lineId": "s1-e10-sc1-l1",
+                  "speakerId": "char_yuna",
+                  "speakerName": "정유나",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_young",
+                    "speed": 1.0,
+                    "ageFeel": "청년"
+                  },
+                  "text": "첫 출근 축하드려요, 제가 안내해 드릴게요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "첫 출근",
+                    "안내"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e10-sc1-l2",
+                  "speakerId": "char_yuna",
+                  "speakerName": "정유나",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_young",
+                    "speed": 1.0,
+                    "ageFeel": "청년"
+                  },
+                  "text": "창가 두 번째 자리가 오늘부터 새 책상이에요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "창가",
+                    "두 번째"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "2번째",
+                      "reading": "두 번째"
+                    }
+                  ]
+                },
+                {
+                  "lineId": "s1-e10-sc1-l3",
+                  "speakerId": "char_yuna",
+                  "speakerName": "정유나",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_young",
+                    "speed": 1.0,
+                    "ageFeel": "청년"
+                  },
+                  "text": "오전 열한 시에 팀 소개 시간이 있어요.",
+                  "mode": "lipread",
+                  "keywords": [
+                    "열한 시",
+                    "팀 소개"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "11시",
+                      "reading": "열한 시"
+                    }
+                  ]
+                }
+              ],
+              "quiz": {
+                "prompt": "팀 소개 시간은 몇 시인가요?",
+                "mode": "lipread",
+                "options": [
+                  "오전 열 시",
+                  "오전 열한 시",
+                  "오후 두 시"
+                ],
+                "answerIndex": 1,
+                "wrongRetryLine": "오전 열한 시에 소회의실에서 인사해요."
+              },
+              "branch": {
+                "prompt": "앞으로 편하게 일하기 위한 소통 방식을 자연스럽게 전해 볼까요?",
+                "choices": [
+                  {
+                    "choiceId": "b1",
+                    "text": "일정은 메신저로도 같이 공유해 주실래요?",
+                    "replySpeakerId": "char_yuna",
+                    "replyText": "물론이죠, 우리 팀은 원래 기록을 잘 남겨요.",
+                    "outcomeNote": "처음부터 편한 협업 방식을 합의했어요."
+                  },
+                  {
+                    "choiceId": "b2",
+                    "text": "회의 때 얼굴 잘 보이는 자리에 앉아도 될까요?",
+                    "replySpeakerId": "char_yuna",
+                    "replyText": "좋아요, 가운데 밝은 자리를 비워 둘게요.",
+                    "outcomeNote": "입모양을 보기 좋은 자리를 자연스럽게 확보했어요."
+                  }
+                ]
+              }
+            },
+            {
+              "sceneId": "story-s1-ep10-sc2",
+              "artId": "art-10",
+              "place": "사무실 공용 공간",
+              "condition": "quiet",
+              "description": "사원증 사용법과 점심시간을 확인해요.",
+              "lines": [
+                {
+                  "lineId": "s1-e10-sc2-l1",
+                  "speakerId": "char_yuna",
+                  "speakerName": "정유나",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_young",
+                    "speed": 1.0,
+                    "ageFeel": "청년"
+                  },
+                  "text": "점심시간은 열두 시부터 한 시까지예요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "열두 시",
+                    "한 시"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "12시",
+                      "reading": "열두 시"
+                    },
+                    {
+                      "written": "1시",
+                      "reading": "한 시"
+                    }
+                  ]
+                },
+                {
+                  "lineId": "s1-e10-sc2-l2",
+                  "speakerId": "char_yuna",
+                  "speakerName": "정유나",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_young",
+                    "speed": 1.0,
+                    "ageFeel": "청년"
+                  },
+                  "text": "사원증은 출입문과 복합기에서 같이 써요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "사원증",
+                    "복합기"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e10-sc2-l3",
+                  "speakerId": "protagonist",
+                  "speakerName": "나",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "세심하게 챙겨 주셔서 금방 익숙해지겠어요.",
+                  "mode": "protagonist",
+                  "keywords": [
+                    "익숙"
+                  ],
+                  "numbers": []
+                }
+              ],
+              "quiz": {
+                "prompt": "사원증을 함께 쓰는 곳은 어디인가요?",
+                "mode": "listen",
+                "options": [
+                  "출입문과 복합기",
+                  "주차장과 우편함",
+                  "식당과 도서관"
+                ],
+                "answerIndex": 0,
+                "wrongRetryLine": "출입문 열 때랑 복합기 출력할 때 대시면 돼요."
+              },
+              "branch": {
+                "prompt": "오전 업무 준비를 마무리할까요?",
+                "choices": [
+                  {
+                    "choiceId": "b1",
+                    "text": "오늘 먼저 읽어 볼 자료가 있을까요?",
+                    "replySpeakerId": "char_yuna",
+                    "replyText": "업무 안내서 파일을 메일로 보내 드렸어요.",
+                    "outcomeNote": "주도적으로 첫날 업무를 시작했어요."
+                  },
+                  {
+                    "choiceId": "b2",
+                    "text": "열한 시 전에 회의실 앞에서 뵐게요.",
+                    "replySpeakerId": "char_yuna",
+                    "replyText": "네, 자리 정리하고 편하게 오세요.",
+                    "outcomeNote": "여유 있게 첫 출근 오전 시간을 열었어요."
+                  }
+                ]
+              }
+            }
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s1-ep11",
+          "type": "story_episode",
+          "season": 1,
+          "episodeNumber": 11,
+          "status": "full_script",
+          "title": "첫 주간 회의 참여하기",
+          "domain": "work_meeting",
+          "unit": "L6",
+          "band": 4,
+          "condition": "cafe",
+          "durationMinutes": 5,
+          "summary": "강현우 팀장과 주간 회의를 진행하며 핵심 일정과 역할을 확인해요.",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0396",
+            "word-0399",
+            "word-0402",
+            "word-0405",
+            "word-0408"
+          ],
+          "scenes": [
+            {
+              "sceneId": "story-s1-ep11-sc1",
+              "artId": "art-11",
+              "place": "직장 소회의실",
+              "condition": "cafe",
+              "description": "팀원들이 모여 이번 주 업무와 마감 일정을 논의해요.",
+              "lines": [
+                {
+                  "lineId": "s1-e11-sc1-l1",
+                  "speakerId": "char_hyunwoo",
+                  "speakerName": "강현우",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "이번 주 금요일 오후까지 초안을 마무리해요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "금요일",
+                    "초안"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e11-sc1-l2",
+                  "speakerId": "char_hyunwoo",
+                  "speakerName": "강현우",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "자료 정리는 정유나 씨와 함께 맡아 주세요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "자료",
+                    "함께"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e11-sc1-l3",
+                  "speakerId": "char_yuna",
+                  "speakerName": "정유나",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_young",
+                    "speed": 1.0,
+                    "ageFeel": "청년"
+                  },
+                  "text": "중간 점검은 수요일 오후 두 시에 할까요?",
+                  "mode": "lipread",
+                  "keywords": [
+                    "수요일",
+                    "두 시"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "2시",
+                      "reading": "두 시"
+                    }
+                  ]
+                }
+              ],
+              "quiz": {
+                "prompt": "중간 점검은 언제 하기로 했나요?",
+                "mode": "lipread",
+                "options": [
+                  "화요일 오전 열 시",
+                  "수요일 오후 두 시",
+                  "금요일 오전 아홉 시"
+                ],
+                "answerIndex": 1,
+                "wrongRetryLine": "수요일 오후 두 시에 잠깐 맞춰 보기로 했어요."
+              },
+              "branch": {
+                "prompt": "두 사람이 연달아 말해 일정을 한 번 더 확인하고 싶어요.",
+                "choices": [
+                  {
+                    "choiceId": "b1",
+                    "text": "수요일 점검, 금요일 마감 맞는지 확인할게요.",
+                    "replySpeakerId": "char_hyunwoo",
+                    "replyText": "정확해요, 핵심을 아주 깔끔하게 짚으셨네요.",
+                    "outcomeNote": "핵심을 요약해 되물어 신뢰를 얻었어요."
+                  },
+                  {
+                    "choiceId": "b2",
+                    "text": "회의 끝나고 핵심 일정만 보드에 적어 둘까요?",
+                    "replySpeakerId": "char_yuna",
+                    "replyText": "좋은 생각이에요, 다 같이 보기 편하겠네요.",
+                    "outcomeNote": "팀 전체에도 도움이 되는 기록 습관을 제안했어요."
+                  }
+                ]
+              }
+            },
+            {
+              "sceneId": "story-s1-ep11-sc2",
+              "artId": "art-11",
+              "place": "직장 소회의실",
+              "condition": "quiet",
+              "description": "회의를 마치고 다음 회의 주제를 확인해요.",
+              "lines": [
+                {
+                  "lineId": "s1-e11-sc2-l1",
+                  "speakerId": "char_hyunwoo",
+                  "speakerName": "강현우",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "궁금한 점 생기면 언제든 바로 공유해 주세요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "언제든",
+                    "공유"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e11-sc2-l2",
+                  "speakerId": "char_yuna",
+                  "speakerName": "정유나",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_young",
+                    "speed": 1.0,
+                    "ageFeel": "청년"
+                  },
+                  "text": "오늘 회의록은 십 분 안에 올려 드릴게요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "회의록",
+                    "십 분"
+                  ],
+                  "numbers": [
+                    {
+                      "written": "10분",
+                      "reading": "십 분"
+                    }
+                  ]
+                },
+                {
+                  "lineId": "s1-e11-sc2-l3",
+                  "speakerId": "protagonist",
+                  "speakerName": "나",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "알겠습니다, 수요일까지 정리해서 공유할게요.",
+                  "mode": "protagonist",
+                  "keywords": [
+                    "공유"
+                  ],
+                  "numbers": []
+                }
+              ],
+              "quiz": {
+                "prompt": "회의록은 언제 올려 준다고 했나요?",
+                "mode": "listen",
+                "options": [
+                  "십 분 안에",
+                  "내일 아침에",
+                  "다음 주 월요일에"
+                ],
+                "answerIndex": 0,
+                "wrongRetryLine": "자리 돌아가서 십 분 안에 바로 올려 드릴게요."
+              },
+              "branch": {
+                "prompt": "회의를 멋지게 마무리해 볼까요?",
+                "choices": [
+                  {
+                    "choiceId": "b1",
+                    "text": "회의록 보고 빠진 부분 있으면 덧붙일게요.",
+                    "replySpeakerId": "char_hyunwoo",
+                    "replyText": "든든하네요, 첫 주부터 잘 부탁해요.",
+                    "outcomeNote": "주체적인 팀원으로 자리 잡았어요."
+                  },
+                  {
+                    "choiceId": "b2",
+                    "text": "수요일 점검 전날에 초안 미리 보내 드릴게요.",
+                    "replySpeakerId": "char_yuna",
+                    "replyText": "고마워요, 훨씬 수월하게 진행되겠어요.",
+                    "outcomeNote": "선제적인 소통으로 호평을 받았어요."
+                  }
+                ]
+              }
+            }
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s1-ep12",
+          "type": "story_episode",
+          "season": 1,
+          "episodeNumber": 12,
+          "status": "full_script",
+          "title": "한 달을 기념하는 점심 모임",
+          "domain": "restaurant_cafe",
+          "unit": "L6",
+          "band": 3,
+          "condition": "cafe",
+          "durationMinutes": 5,
+          "summary": "새 동네와 새 직장에서 한 달을 보낸 날, 동료들과 따뜻한 점심을 나눠요.",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0643",
+            "word-0646",
+            "word-0649",
+            "word-0652",
+            "word-0655"
+          ],
+          "scenes": [
+            {
+              "sceneId": "story-s1-ep12-sc1",
+              "artId": "art-12",
+              "place": "직장 근처 밝은 식당",
+              "condition": "cafe",
+              "description": "점심시간 활기찬 식당에서 동료들과 메뉴를 고르며 이야기를 나눠요.",
+              "lines": [
+                {
+                  "lineId": "s1-e12-sc1-l1",
+                  "speakerId": "char_yuna",
+                  "speakerName": "정유나",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_young",
+                    "speed": 1.0,
+                    "ageFeel": "청년"
+                  },
+                  "text": "벌써 새 동네 이사 온 지 한 달이 됐네요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "새 동네",
+                    "한 달"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e12-sc1-l2",
+                  "speakerId": "char_hyunwoo",
+                  "speakerName": "강현우",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "오늘은 환영 점심이니 편하게 메뉴 골라요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "환영",
+                    "메뉴"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e12-sc1-l3",
+                  "speakerId": "char_yuna",
+                  "speakerName": "정유나",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_young",
+                    "speed": 1.0,
+                    "ageFeel": "청년"
+                  },
+                  "text": "된장찌개랑 고등어구이 정식이 유명하대요.",
+                  "mode": "lipread",
+                  "keywords": [
+                    "된장찌개",
+                    "고등어구이"
+                  ],
+                  "numbers": []
+                }
+              ],
+              "quiz": {
+                "prompt": "정유나 씨가 유명하다고 소개한 메뉴는 무엇인가요?",
+                "mode": "lipread",
+                "options": [
+                  "김치볶음밥과 만두",
+                  "된장찌개와 고등어구이",
+                  "냉면과 불고기"
+                ],
+                "answerIndex": 1,
+                "wrongRetryLine": "여기 된장찌개하고 고등어구이 정식이 맛있대요."
+              },
+              "branch": {
+                "prompt": "식당이 조금 북적거려요. 편하게 대화하려면 어떻게 할까요?",
+                "choices": [
+                  {
+                    "choiceId": "b1",
+                    "text": "창가 안쪽 자리가 덜 울릴 것 같아요.",
+                    "replySpeakerId": "char_hyunwoo",
+                    "replyText": "좋은 자리네요, 이쪽으로 앉아서 편히 얘기해요.",
+                    "outcomeNote": "환경을 스스로 조율해 편안한 점심을 즐겼어요."
+                  },
+                  {
+                    "choiceId": "b2",
+                    "text": "저는 구이 정식으로 할게요, 다들 뭐 드세요?",
+                    "replySpeakerId": "char_yuna",
+                    "replyText": "저도 같은 걸로 할게요, 맛있게 먹어요.",
+                    "outcomeNote": "자연스럽게 대화를 이끌었어요."
+                  }
+                ]
+              }
+            },
+            {
+              "sceneId": "story-s1-ep12-sc2",
+              "artId": "art-12",
+              "place": "식당 앞 거리",
+              "condition": "quiet",
+              "description": "식사를 마치고 다음 시즌의 새로운 일상을 기대하며 한 달을 마무리해요.",
+              "lines": [
+                {
+                  "lineId": "s1-e12-sc2-l1",
+                  "speakerId": "char_hyunwoo",
+                  "speakerName": "강현우",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_m_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "한 달 동안 정말 빠르게 적응하셨어요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "한 달",
+                    "적응"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e12-sc2-l2",
+                  "speakerId": "char_yuna",
+                  "speakerName": "정유나",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_young",
+                    "speed": 1.0,
+                    "ageFeel": "청년"
+                  },
+                  "text": "다음 달 프로젝트도 같이 재미있게 해 봐요.",
+                  "mode": "listen",
+                  "keywords": [
+                    "다음 달",
+                    "프로젝트"
+                  ],
+                  "numbers": []
+                },
+                {
+                  "lineId": "s1-e12-sc2-l3",
+                  "speakerId": "protagonist",
+                  "speakerName": "나",
+                  "speaker": {
+                    "model": "ming-3.0-tts-0.5b",
+                    "voice": "ming_f_adult",
+                    "speed": 1.0,
+                    "ageFeel": "성인"
+                  },
+                  "text": "덕분에 새 동네가 이제 제 집처럼 편해졌어요.",
+                  "mode": "protagonist",
+                  "keywords": [
+                    "새 동네"
+                  ],
+                  "numbers": []
+                }
+              ],
+              "quiz": {
+                "prompt": "정유나 씨가 다음 달에 함께 하자고 한 것은 무엇인가요?",
+                "mode": "listen",
+                "options": [
+                  "이사 정리",
+                  "새 프로젝트",
+                  "건강검진"
+                ],
+                "answerIndex": 1,
+                "wrongRetryLine": "다음 달 새 프로젝트도 같이 재미있게 해 보자고 했어요."
+              },
+              "branch": {
+                "prompt": "시즌 일을 마무리하는 한마디를 골라 보세요.",
+                "choices": [
+                  {
+                    "choiceId": "b1",
+                    "text": "이제 동네 단골 카페에서 커피 한잔할까요?",
+                    "replySpeakerId": "char_yuna",
+                    "replyText": "좋아요, 새로 찾으신 카페 꼭 가 보고 싶었어요.",
+                    "outcomeNote": "새 동네에서의 한 달을 멋지게 완주했어요."
+                  },
+                  {
+                    "choiceId": "b2",
+                    "text": "앞으로도 궁금한 건 편하게 물어보며 해 볼게요.",
+                    "replySpeakerId": "char_hyunwoo",
+                    "replyText": "그럼요, 다음 시즌도 함께 힘내 봅시다.",
+                    "outcomeNote": "주체적인 소통 자신감으로 시즌 일을 마쳤어요."
+                  }
+                ]
+              }
+            }
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        }
+      ]
+    },
+    {
+      "seasonId": "story-s2",
+      "seasonNumber": 2,
+      "title": "새 직장 첫 분기",
+      "summary": "새 직장에서 첫 프로젝트를 맡아 회의, 전화, 협업, 워크숍을 차근차근 헤쳐 나가는 열두 화 줄거리예요.",
+      "episodeCount": 12,
+      "scriptStatus": "outline",
+      "episodes": [
+        {
+          "id": "story-s2-ep01",
+          "type": "story_episode",
+          "season": 2,
+          "episodeNumber": 1,
+          "status": "outline",
+          "title": "새 프로젝트 착수 회의",
+          "domain": "work_meeting",
+          "unit": "L6",
+          "band": 3,
+          "condition": "cafe",
+          "durationMinutes": 5,
+          "artId": "art-11",
+          "keyCharacters": [
+            "char_hyunwoo",
+            "char_yuna"
+          ],
+          "summary": "새 분기 프로젝트 목표와 마감 일정을 듣고 핵심 일정을 정리해요.",
+          "learningFocus": "회의 일정·숫자 듣기와 요약 되묻기",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0392",
+            "word-0395",
+            "word-0398",
+            "word-0401"
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s2-ep02",
+          "type": "story_episode",
+          "season": 2,
+          "episodeNumber": 2,
+          "status": "outline",
+          "title": "거래처 첫 전화 응대",
+          "domain": "work_phone_interview",
+          "unit": "L6",
+          "band": 3,
+          "condition": "phone",
+          "durationMinutes": 5,
+          "artId": "art-10",
+          "keyCharacters": [
+            "char_junho",
+            "char_yuna"
+          ],
+          "summary": "전화 음질 속에서 거래처 담당자의 방문 일정과 요청 서류를 확인해요.",
+          "learningFocus": "전화 음질 속 날짜·시간 확인과 문자 재확인",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0456",
+            "word-0459",
+            "word-0462",
+            "word-0465"
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s2-ep03",
+          "type": "story_episode",
+          "season": 2,
+          "episodeNumber": 3,
+          "status": "outline",
+          "title": "동료와 점심 메뉴 조율",
+          "domain": "restaurant_cafe",
+          "unit": "L6",
+          "band": 2,
+          "condition": "cafe",
+          "durationMinutes": 5,
+          "artId": "art-12",
+          "keyCharacters": [
+            "char_yuna",
+            "char_junho"
+          ],
+          "summary": "시끄러운 점심 식당에서 팀원 취향과 알레르기를 챙겨 주문해요.",
+          "learningFocus": "배경 소음 속 메뉴·요청사항 변별",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0640",
+            "word-0643",
+            "word-0646",
+            "word-0649"
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s2-ep04",
+          "type": "story_episode",
+          "season": 2,
+          "episodeNumber": 4,
+          "status": "outline",
+          "title": "사내 교육 세미나 듣기",
+          "domain": "work_meeting",
+          "unit": "L6",
+          "band": 3,
+          "condition": "quiet",
+          "durationMinutes": 5,
+          "artId": "art-11",
+          "keyCharacters": [
+            "char_hyunwoo"
+          ],
+          "summary": "강사의 안내를 듣고 실습 순서와 제출 기한을 정확히 파악해요.",
+          "learningFocus": "긴 설명에서 핵심어와 순서 파악",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0395",
+            "word-0398",
+            "word-0401",
+            "word-0404"
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s2-ep05",
+          "type": "story_episode",
+          "season": 2,
+          "episodeNumber": 5,
+          "status": "outline",
+          "title": "은행 급여 통장 상담",
+          "domain": "bank",
+          "unit": "L6",
+          "band": 2,
+          "condition": "quiet",
+          "durationMinutes": 5,
+          "artId": "art-03",
+          "keyCharacters": [
+            "char_taeho"
+          ],
+          "summary": "점심시간에 은행에 들러 급여 이체 혜택과 수수료 조건을 확인해요.",
+          "learningFocus": "금융 용어·숫자·조건 듣기",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0207",
+            "word-0210",
+            "word-0213",
+            "word-0216"
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s2-ep06",
+          "type": "story_episode",
+          "season": 2,
+          "episodeNumber": 6,
+          "status": "outline",
+          "title": "거래처 방문 길 찾기",
+          "domain": "transit",
+          "unit": "L6",
+          "band": 3,
+          "condition": "subway",
+          "durationMinutes": 5,
+          "artId": "art-09",
+          "keyCharacters": [
+            "char_taeho",
+            "char_minji"
+          ],
+          "summary": "처음 가는 거래처 건물 출구와 버스 환승 안내를 듣고 찾아가요.",
+          "learningFocus": "지하철 소음 속 방향·출구 번호 듣기",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0335",
+            "word-0338",
+            "word-0341",
+            "word-0344"
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s2-ep07",
+          "type": "story_episode",
+          "season": 2,
+          "episodeNumber": 7,
+          "status": "outline",
+          "title": "중간 발표 리허설",
+          "domain": "work_meeting",
+          "unit": "L6",
+          "band": 4,
+          "condition": "quiet",
+          "durationMinutes": 5,
+          "artId": "art-11",
+          "keyCharacters": [
+            "char_hyunwoo",
+            "char_yuna"
+          ],
+          "summary": "발표 질문 시간을 대비해 동료의 빠른 질문을 듣고 차분히 답해요.",
+          "learningFocus": "빠른 질문 듣기와 핵심 되짚기",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0398",
+            "word-0401",
+            "word-0404",
+            "word-0407"
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s2-ep08",
+          "type": "story_episode",
+          "season": 2,
+          "episodeNumber": 8,
+          "status": "outline",
+          "title": "택배 샘플 긴급 발송",
+          "domain": "delivery",
+          "unit": "L6",
+          "band": 3,
+          "condition": "phone",
+          "durationMinutes": 5,
+          "artId": "art-10",
+          "keyCharacters": [
+            "char_junho"
+          ],
+          "summary": "우체국과 택배 접수 창구에서 당일 발송 마감 시간과 주소를 확인해요.",
+          "learningFocus": "주소·시간·요금 숫자 정확히 듣기",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0766",
+            "word-0769",
+            "word-0772",
+            "word-0775"
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s2-ep09",
+          "type": "story_episode",
+          "season": 2,
+          "episodeNumber": 9,
+          "status": "outline",
+          "title": "치과 정기 검진 다녀오기",
+          "domain": "hospital_dental_ent",
+          "unit": "L6",
+          "band": 2,
+          "condition": "mask",
+          "durationMinutes": 5,
+          "artId": "art-05",
+          "keyCharacters": [
+            "char_minji"
+          ],
+          "summary": "퇴근 후 동네 치과에서 마스크 쓴 직원의 스케일링 안내를 들어요.",
+          "learningFocus": "마스크 조건에서 병원 안내 이해",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0085",
+            "word-0088",
+            "word-0091",
+            "word-0094"
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s2-ep10",
+          "type": "story_episode",
+          "season": 2,
+          "episodeNumber": 10,
+          "status": "outline",
+          "title": "팀 워크숍 일정 논의",
+          "domain": "work_meeting",
+          "unit": "L6",
+          "band": 4,
+          "condition": "cafe",
+          "durationMinutes": 5,
+          "artId": "art-11",
+          "keyCharacters": [
+            "char_hyunwoo",
+            "char_yuna"
+          ],
+          "summary": "여러 사람이 번갈아 말하는 자리에서 장소와 출발 시간을 정리해요.",
+          "learningFocus": "다화자 교대 대화 속 핵심 정보 기억",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0401",
+            "word-0404",
+            "word-0407",
+            "word-0410"
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s2-ep11",
+          "type": "story_episode",
+          "season": 2,
+          "episodeNumber": 11,
+          "status": "outline",
+          "title": "분기 결산 회의 마무리",
+          "domain": "work_meeting",
+          "unit": "L6",
+          "band": 4,
+          "condition": "cafe",
+          "durationMinutes": 5,
+          "artId": "art-11",
+          "keyCharacters": [
+            "char_hyunwoo",
+            "char_yuna"
+          ],
+          "summary": "분기 성과를 돌아보고 다음 달 개선 과제를 또렷하게 정리해요.",
+          "learningFocus": "실전 빠르기 회의 대사 이해",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0402",
+            "word-0405",
+            "word-0408",
+            "word-0411"
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s2-ep12",
+          "type": "story_episode",
+          "season": 2,
+          "episodeNumber": 12,
+          "status": "outline",
+          "title": "첫 분기 완주 축하 자리",
+          "domain": "restaurant_cafe",
+          "unit": "L6",
+          "band": 3,
+          "condition": "cafe",
+          "durationMinutes": 5,
+          "artId": "art-12",
+          "keyCharacters": [
+            "char_hyunwoo",
+            "char_yuna",
+            "char_junho"
+          ],
+          "summary": "첫 분기를 마친 기념으로 단골 카페와 식당에서 감사를 나눠요.",
+          "learningFocus": "활기찬 모임 소음 속 자연스러운 대화",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0649",
+            "word-0652",
+            "word-0655",
+            "word-0658"
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        }
+      ]
+    },
+    {
+      "seasonId": "story-s3",
+      "seasonNumber": 3,
+      "title": "사계절 떠나는 국내 여행",
+      "summary": "기차역, 숙소, 전통시장, 박물관을 누비며 낯선 곳에서도 자신 있게 소통하는 열 화 줄거리예요.",
+      "episodeCount": 10,
+      "scriptStatus": "outline",
+      "episodes": [
+        {
+          "id": "story-s3-ep01",
+          "type": "story_episode",
+          "season": 3,
+          "episodeNumber": 1,
+          "status": "outline",
+          "title": "봄 기차표 예매와 승강장 찾기",
+          "domain": "travel",
+          "unit": "L6",
+          "band": 2,
+          "condition": "subway",
+          "durationMinutes": 5,
+          "artId": "art-13",
+          "keyCharacters": [
+            "char_taeho"
+          ],
+          "summary": "기차역 매표소에서 출발 시각과 좌석 번호를 확인하고 승강장을 찾아요.",
+          "learningFocus": "역사 안내와 시간·좌석 번호 듣기",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0993",
+            "word-0996",
+            "word-0999",
+            "word-1002"
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s3-ep02",
+          "type": "story_episode",
+          "season": 3,
+          "episodeNumber": 2,
+          "status": "outline",
+          "title": "바닷가 숙소 입실 안내",
+          "domain": "travel",
+          "unit": "L6",
+          "band": 2,
+          "condition": "quiet",
+          "durationMinutes": 5,
+          "artId": "art-02",
+          "keyCharacters": [
+            "char_minji"
+          ],
+          "summary": "숙소 안내 데스크에서 열쇠, 조식 시간, 와이파이 안내를 들어요.",
+          "learningFocus": "숙박 시설 이용 시간과 규칙 이해",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0994",
+            "word-0997",
+            "word-1000",
+            "word-1003"
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s3-ep03",
+          "type": "story_episode",
+          "season": 3,
+          "episodeNumber": 3,
+          "status": "outline",
+          "title": "지역 전통시장 장보기",
+          "domain": "shopping",
+          "unit": "L6",
+          "band": 3,
+          "condition": "cafe",
+          "durationMinutes": 5,
+          "artId": "art-14",
+          "keyCharacters": [
+            "char_soyeon"
+          ],
+          "summary": "활기찬 전통시장에서 지역 특산물 가격과 추천 요리법을 물어요.",
+          "learningFocus": "시장 소음 속 가격·무게 표현 듣기",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0587",
+            "word-0590",
+            "word-0593",
+            "word-0596"
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s3-ep04",
+          "type": "story_episode",
+          "season": 3,
+          "episodeNumber": 4,
+          "status": "outline",
+          "title": "현지 맛집 줄 서기와 주문",
+          "domain": "restaurant_cafe",
+          "unit": "L6",
+          "band": 3,
+          "condition": "cafe",
+          "durationMinutes": 5,
+          "artId": "art-12",
+          "keyCharacters": [
+            "char_junho"
+          ],
+          "summary": "대기 번호 안내를 듣고 지역 대표 메뉴와 덜 매운 맛을 요청해요.",
+          "learningFocus": "대기 번호 호출과 맞춤 주문",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0647",
+            "word-0650",
+            "word-0653",
+            "word-0656"
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s3-ep05",
+          "type": "story_episode",
+          "season": 3,
+          "episodeNumber": 5,
+          "status": "outline",
+          "title": "지역 박물관 전시 안내",
+          "domain": "hobby",
+          "unit": "L6",
+          "band": 2,
+          "condition": "quiet",
+          "durationMinutes": 5,
+          "artId": "art-11",
+          "keyCharacters": [
+            "char_yuna"
+          ],
+          "summary": "전시실 동선과 해설 시간, 사진 촬영 규정을 안내받아요.",
+          "learningFocus": "문화 시설 안내와 시간 확인",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-1113",
+            "word-1116",
+            "word-1119",
+            "word-1122"
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s3-ep06",
+          "type": "story_episode",
+          "season": 3,
+          "episodeNumber": 6,
+          "status": "outline",
+          "title": "갑작스런 비에 일정 바꾸기",
+          "domain": "news_weather",
+          "unit": "L6",
+          "band": 3,
+          "condition": "phone",
+          "durationMinutes": 5,
+          "artId": "art-13",
+          "keyCharacters": [
+            "char_minji"
+          ],
+          "summary": "일기예보와 숙소 직원 추천을 듣고 실내 여행 코스로 유연하게 바꿔요.",
+          "learningFocus": "날씨 소식 듣기와 대안 조율",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-1175",
+            "word-1178",
+            "word-1181",
+            "word-1184"
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s3-ep07",
+          "type": "story_episode",
+          "season": 3,
+          "episodeNumber": 7,
+          "status": "outline",
+          "title": "시외버스 환승과 터미널 안내",
+          "domain": "transit",
+          "unit": "L6",
+          "band": 4,
+          "condition": "subway",
+          "durationMinutes": 5,
+          "artId": "art-13",
+          "keyCharacters": [
+            "char_taeho"
+          ],
+          "summary": "터미널 안내 방송과 매표소 설명을 듣고 알맞은 승차 홈을 찾아요.",
+          "learningFocus": "안내 방송과 승차 홈 번호 변별",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0342",
+            "word-0345",
+            "word-0348",
+            "word-0351"
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s3-ep08",
+          "type": "story_episode",
+          "season": 3,
+          "episodeNumber": 8,
+          "status": "outline",
+          "title": "여행지 약국에서 상비약 사기",
+          "domain": "pharmacy",
+          "unit": "L6",
+          "band": 2,
+          "condition": "mask",
+          "durationMinutes": 5,
+          "artId": "art-06",
+          "keyCharacters": [
+            "char_taeho"
+          ],
+          "summary": "여행 중 소화제와 반창고를 사며 복용법과 보관법을 확인해요.",
+          "learningFocus": "마스크 조건 속 약국 소통",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0153",
+            "word-0156",
+            "word-0159",
+            "word-0162"
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s3-ep09",
+          "type": "story_episode",
+          "season": 3,
+          "episodeNumber": 9,
+          "status": "outline",
+          "title": "이웃과 동료에게 줄 선물 고르기",
+          "domain": "shopping",
+          "unit": "L6",
+          "band": 3,
+          "condition": "cafe",
+          "durationMinutes": 5,
+          "artId": "art-14",
+          "keyCharacters": [
+            "char_soyeon",
+            "char_junho"
+          ],
+          "summary": "기념품 가게에서 포장 방법과 유통기한을 물어보고 선물을 골라요.",
+          "learningFocus": "유통기한·포장 조건 듣기",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-0593",
+            "word-0596",
+            "word-0599",
+            "word-0602"
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        },
+        {
+          "id": "story-s3-ep10",
+          "type": "story_episode",
+          "season": 3,
+          "episodeNumber": 10,
+          "status": "outline",
+          "title": "돌아오는 기차와 다음 여행 약속",
+          "domain": "travel",
+          "unit": "L6",
+          "band": 3,
+          "condition": "subway",
+          "durationMinutes": 5,
+          "artId": "art-13",
+          "keyCharacters": [
+            "char_yuna",
+            "char_soyeon"
+          ],
+          "summary": "집으로 돌아오는 길에 여행 사진을 정리하며 다음 계절 여행을 기약해요.",
+          "learningFocus": "여행 마무리 대화와 되묻기 종합",
+          "levelScaling": {
+            "band1": "문장을 짧게 나누고 조용한 환경에서 천천히 들려줘요.",
+            "band2": "보통 빠르기와 조용한 배경에서 핵심어를 강조해요.",
+            "band3": "자연스러운 구어 빠르기에 가벼운 생활 소음을 섞어요.",
+            "band4": "실제와 비슷한 소음과 빠른 말투로 실전 감각을 익혀요."
+          },
+          "linkedItemIds": [
+            "word-1002",
+            "word-1005",
+            "word-1008",
+            "word-1011"
+          ],
+          "reviewStatus": "draft",
+          "source": "liplab-original-2026"
+        }
+      ]
+    }
+  ],
+  "reviewStatus": "draft",
+  "source": "liplab-original-2026"
+}
