@@ -3510,3 +3510,9 @@ a.v4-stepper-row.is-endless:hover {
     transform: translateY(9px);
   }
 }
+
+/* QA 12-10: 계정 화면 이메일 칸 — 긴 주소가 왼쪽 글자와 겹치던 것을 줄바꿈으로 바로잡음 */
+.dc1-done-rows .row { flex-wrap: wrap; row-gap: 4px; }
+.dc1-done-rows .row__left { flex-shrink: 0; }
+.dc1-done-rows .row__right { min-width: 0; flex: 1 1 auto; justify-content: flex-end; text-align: right; }
+.dc1-done-rows .row__value { min-width: 0; overflow-wrap: anywhere; }

@@ -4,6 +4,7 @@ import { LEVEL_QUESTIONS, USER, NOTICE } from '../data.js';
 import { haptic, staggerIn } from '../motion.js';
 import { useCss, get, set, choiceList, bindChoices } from './dc1-extra.js';
 import { applyLearning } from '../learn-store.js';
+import { pullHearing, pushSoon } from '../hearing-sync.js';
 
 const TITLES = ['착용 기기', '평소 듣기', '주 대화 방법', '힘든 순간', '하루 연습'];
 const DEFAULTS = [USER.device, LEVEL_QUESTIONS[1].options[1], LEVEL_QUESTIONS[2].options[0], LEVEL_QUESTIONS[3].options[0], LEVEL_QUESTIONS[4].options[0]];
@@ -49,6 +50,7 @@ export function render() {
 
 export function mount(root) {
   const rowsEl = root.querySelector('#s1-rows');
+  pullHearing().then((r) => { if (r.used) rowsEl.innerHTML = rowsHtml(); });
   rowsEl.addEventListener('click', (e) => {
     const b = e.target.closest('[data-edit]');
     if (!b) return;
@@ -60,7 +62,7 @@ export function mount(root) {
       body: choiceList(q.options, { selected: sel, small: true, label: q.q }),
       actions: [
         { label: '취소', variant: 'secondary' },
-        { label: '저장', variant: 'primary', onClick: () => { set(`lv${i}`, sel); rowsEl.innerHTML = rowsHtml(); toast('저장했어요', { icon: 'check-circle' }); } },
+        { label: '저장', variant: 'primary', onClick: () => { set(`lv${i}`, sel); rowsEl.innerHTML = rowsHtml(); if (i === 0) pushSoon(); toast('저장했어요', { icon: 'check-circle' }); } },
       ],
     });
     const sheet = document.querySelector('#overlay-root .sheet__body');

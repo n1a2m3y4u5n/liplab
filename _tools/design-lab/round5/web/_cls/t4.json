@@ -1,0 +1,74 @@
+[
+ {
+  "p": "/practice/listen",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "tap"
+ },
+ {
+  "p": "/practice/complete",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.000030853255507772476,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/account",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/rank/board",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/listen",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "tap"
+ },
+ {
+  "p": "/practice/complete",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.000013239633344764517,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/account",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/rank/board",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ }
+]

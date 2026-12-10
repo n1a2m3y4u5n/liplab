@@ -3,6 +3,7 @@ import { button, segmented, toggleRow, notice, icon, toast } from '../components
 import { AUDIOGRAM_HZ, NOTICE } from '../data.js';
 import { haptic, staggerIn } from '../motion.js';
 import { useCss, get, set } from './dc1-extra.js';
+import { serverAllowed, setServerConsent, pullHearing, pushSoon, pushHearing } from '../hearing-sync.js';
 
 const MIN = 0, MAX = 120, STEP = 5, START = 30;
 const W = 320, H = 232, PL = 46, PR = 14, PT = 16, PB = 40;
@@ -54,8 +55,8 @@ export function render() {
         <div class="dc1-panel">
           <h1 class="dc1-title">청력 검사표 숫자 옮겨 적기</h1>
           <p class="dc1-plain">병원에서 받은 검사표가 있으면 숫자를 그대로 적어 주세요. 없어도 괜찮아요. 건너뛰어도 연습은 똑같이 시작해요.</p>
-          ${toggleRow({ label: '건강정보를 이 기기에만 저장해도 좋아요', checked: !!get('hcConsent', false), name: 'consent' })}
-          <p class="t-meta">동의는 설정의 ‘계정·내 데이터’에서 언제든 거둘 수 있어요.</p>
+          ${toggleRow({ label: serverAllowed() ? '청력 정보를 립랩 서버에 저장해도 좋아요' : '건강정보를 이 기기에만 저장해도 좋아요', checked: !!get('hcConsent', false), name: 'consent' })}
+          <p class="t-meta">${serverAllowed() ? '청력 정보를 립랩 서버에 암호화해 저장해요. 동의하지 않으면 이 기기에만 남아요. 설정의 ‘계정·내 데이터’에서 언제든 서버에서 지울 수 있어요.' : '동의는 설정의 ‘계정·내 데이터’에서 언제든 거둘 수 있어요.'}</p>
         </div>
         <div class="dc1-panel">
           <div class="dc1-legend">
@@ -89,10 +90,14 @@ export function mount(root, ctx) {
   const rowsEl = root.querySelector('#o3-rows');
   const draw = () => { chartEl.innerHTML = chart(vals); rowsEl.innerHTML = rows(vals, ear, consent); };
   draw();
+  pullHearing().then((r) => { if (!r.used) return; const v = get('audiogram', null); if (v) { vals.right = v.right; vals.left = v.left; } consent = true; const cb = root.querySelector('input[name="consent"]'); if (cb) cb.checked = true; draw(); });
   root.querySelector('#o3-ear').addEventListener('seg:change', (e) => { ear = e.detail.value; haptic('select'); draw(); });
   root.querySelector('input[name="consent"]').addEventListener('change', (e) => {
     consent = e.target.checked; set('hcConsent', consent); haptic('select'); draw();
-    if (consent) toast('이 기기에만 저장해요', { icon: 'lock' });
+    if (consent) {
+      toast(serverAllowed() ? '립랩 서버에 암호화해 저장해요' : '이 기기에만 저장해요', { icon: 'lock' });
+      if (serverAllowed()) setServerConsent(true).then(() => pushHearing());
+    } else if (serverAllowed()) setServerConsent(false);
   });
   rowsEl.addEventListener('click', (e) => {
     const b = e.target.closest('[data-d]');
@@ -102,6 +107,7 @@ export function mount(root, ctx) {
     const cur = vals[ear][h];
     vals[ear][h] = cur == null ? START : Math.max(MIN, Math.min(MAX, cur + Number(dir) * STEP));
     set('audiogram', vals);
+    pushSoon();
     haptic('select');
     draw();
     root.querySelector(`[data-hz="${h}"] [data-d="${dir}"]`)?.focus();

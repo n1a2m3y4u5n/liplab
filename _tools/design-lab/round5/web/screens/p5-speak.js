@@ -4,7 +4,9 @@ import {
   viewSettingsButton, openViewSettings, icon, doka, visIllust, enhance, esc,
 } from '../components.js';
 import { haptic, setRecording, staggerIn, reducedMotion } from '../motion.js';
-import { ensurePracticeCSS, SPEAK_SESSION_ITEMS } from './practice-extra.js';
+import { ensurePracticeCSS, SPEAK_SESSION_ITEMS as BASE_SPEAK } from './practice-extra.js';
+// 시안 번호가 2/6에서 시작해 5/6에서 끝나던 것을 1부터 센다(QA 12-10).
+const SPEAK_SESSION_ITEMS = BASE_SPEAK.map((x, i) => ({ ...x, n: i + 1, total: BASE_SPEAK.length }));
 import { prefs } from './dc1-extra.js';
 import { say, stop as stopTts, preload } from '../tts-play.js';
 import { openMic, startRecording, toWav16k, pitchPath, checkSentence, voiceSnapshot } from '../speak-rec.js';

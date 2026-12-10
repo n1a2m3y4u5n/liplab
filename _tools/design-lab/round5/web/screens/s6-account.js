@@ -4,6 +4,7 @@ import { haptic, staggerIn } from '../motion.js';
 import { useCss, get, set } from './dc1-extra.js';
 import { isExhibit } from '../exhibit.js';
 import authClient from '../auth-client.js';
+import { serverAllowed, setServerConsent, pullHearing, pushHearing, clearServerHearing } from '../hearing-sync.js';
 
 const PROVIDERS = [
   { id: 'kakao', label: '카카오' },
@@ -180,7 +181,8 @@ export function render(ctx) {
             ${button({ label: '표 파일 내려받기', variant: 'secondary', icon: 'download', id: 's6-csv' })}
             ${button({ label: '전체 기록 파일 내려받기', variant: 'secondary', icon: 'download', id: 's6-json' })}
           </div>
-          ${toggleRow({ label: '건강정보 저장에 동의해요', checked: !!get('hcConsent', false), name: 'hc' })}
+          ${toggleRow({ label: serverAllowed() ? '청력 정보를 립랩 서버에 저장해도 좋아요' : '건강정보 저장에 동의해요', checked: !!get('hcConsent', false), name: 'hc' })}
+          ${serverAllowed() ? `<p class="t-meta">청력 정보를 립랩 서버에 암호화해 저장해요. 설정에서 언제든 지울 수 있어요.</p>${button({ label: '서버에서 내 청력 정보 지우기', variant: 'secondary', icon: 'trash', id: 's6-hear-del' })}` : ''}
           <div class="dc1-rows dc1-done-rows">
             ${listRow({ title: '이용 약관 · 개인정보 안내', icon: 'file', href: '#/settings/help' })}
           </div>
@@ -406,11 +408,21 @@ export function mount(root, ctx) {
     }
   });
 
+  pullHearing().then((r) => { const cb = root.querySelector('input[name="hc"]'); if (r.used && cb) cb.checked = true; });
+  root.querySelector('#s6-hear-del')?.addEventListener('click', () => openModal({
+    title: '서버에 있는 청력 정보를 지울까요?',
+    body: '<p class="t-body">서버에 저장한 청력 숫자와 기기 정보를 지우고 동의도 거둬요. 이 기기에 있는 값도 함께 지워요. 연습은 그대로 할 수 있어요.</p>',
+    actions: [
+      { label: '그대로 두기', variant: 'secondary' },
+      { label: '서버에서 지우기', variant: 'primary', onClick: async () => { const ok = await clearServerHearing(); set('hcConsent', false); set('audiogram', null); set('check', null); const cb = root.querySelector('input[name="hc"]'); if (cb) cb.checked = false; toast(ok ? '서버에서 청력 정보를 지웠어요' : '이 기기에서만 지웠어요. 서버에는 연결이 안 됐어요', { icon: ok ? 'check-circle' : 'info' }); } },
+    ],
+  }));
   root.querySelector('input[name="hc"]')?.addEventListener('change', (e) => {
     if (e.target.checked) {
       set('hcConsent', true);
       haptic('select');
-      toast('건강정보 저장에 동의했어요', { icon: 'check-circle' });
+      toast(serverAllowed() ? '청력 정보를 서버에 암호화해 저장해요' : '건강정보 저장에 동의했어요', { icon: 'check-circle' });
+      if (serverAllowed()) setServerConsent(true).then(() => pushHearing());
       return;
     }
     e.target.checked = true;
@@ -424,6 +436,7 @@ export function mount(root, ctx) {
           variant: 'primary',
           onClick: () => {
             e.target.checked = false;
+            if (serverAllowed()) clearServerHearing();
             set('hcConsent', false);
             set('audiogram', null);
             set('check', null);
