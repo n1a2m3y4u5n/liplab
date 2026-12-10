@@ -523,7 +523,10 @@ body {
 }
 @media (min-width: 1024px) {
   .t2-grid { min-height: calc(100dvh - 200px); }
-  .t2-col-left { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+  .t2-col-left { display: flex; flex-direction: column; justify-content: flex-start !important; gap: 18px; }
+  .t2-rec-wrap { flex: 1; display: flex; flex-direction: column; }
+  .t2-rec-wrap > section { flex: 1; display: flex; flex-direction: column; }
+  .t2-rec-wrap .v4-t1-hero__body { flex: 1; justify-content: space-between; }
   .t2-col-right > div, .t2-col-right .card { height: 100%; display: flex; flex-direction: column; }
   .t2-col-right .prac-row-list { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
   .prac-step-row { padding: 18px 8px !important; }
@@ -558,37 +561,39 @@ body {
 .v4-lane-card__title { font-size: 15px; font-weight: 800; color: var(--c-ink); }
 .v4-lane-card__meta { font-size: 13px; font-weight: 600; color: var(--c-ink-2); }
 
-/* ---------- 4. T3 카드 · 텅 빈 대형 상자 제거 & 깔끔한 리듬 ---------- */
-.dc3-t3 { gap: 20px !important; align-items: start !important; }
-.dc3-t3__right { align-self: start !important; }
+/* ---------- 4. T3 카드 · 좌측 중단 빈틈 제거 & 우측 6카드 균형 ---------- */
+.dc3-t3 { gap: 20px !important; align-items: start !important; grid-template-rows: auto auto !important; align-content: start !important; }
+.dc3-t3__say { align-self: start !important; }
+.dc3-t3__tools { align-self: start !important; margin-top: 0 !important; }
+.dc3-t3__right { align-self: stretch !important; display: flex !important; flex-direction: column !important; }
 .dc3-say { padding: 0 !important; overflow: hidden; height: auto !important; }
-.dc3-say__inner { padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 14px; }
+.dc3-say__inner { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 16px; }
 .dc3-say__input {
   border: 0 !important;
   background: #F4F6FA !important;
   border-radius: 18px !important;
-  padding: 16px 18px !important;
+  padding: 18px 20px !important;
   font-size: 20px !important;
   font-weight: 700 !important;
-  min-height: 156px !important;
+  min-height: 176px !important;
 }
 .dc3-tiles {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  grid-auto-rows: auto !important;
-  flex: 0 0 auto !important;
-  gap: 12px !important;
-  align-content: start !important;
+  grid-auto-rows: minmax(156px, 1fr) !important;
+  flex: 1 1 auto !important;
+  gap: 14px !important;
+  align-content: stretch !important;
 }
 @media (max-width: 600px) {
-  .dc3-tiles { grid-template-columns: 1fr !important; }
+  .dc3-tiles { grid-template-columns: 1fr !important; grid-auto-rows: auto !important; }
 }
 .dc3-tile {
   border: 0 !important;
-  border-radius: 20px !important;
-  min-height: 118px !important;
+  border-radius: 22px !important;
+  min-height: 148px !important;
   height: auto !important;
-  padding: 20px !important;
+  padding: 22px !important;
   background: var(--c-surface) !important;
   box-shadow: 0 2px 10px rgba(16, 24, 40, 0.04) !important;
   display: flex !important;
@@ -794,12 +799,44 @@ body {
   box-shadow: 0 2px 12px rgba(16, 24, 40, 0.04), 0 14px 36px -14px rgba(16, 24, 40, 0.08) !important;
 }
 
-/* P4 독화 비교: 깔끔한 고정 높이 우측 선택 목록 + 하단 여백 확보 */
-.p4-layout { align-items: start !important; }
+/* P4 독화 비교: PC 뷰포트 가득 채우는 대형 듀얼 입모양 + 균형 잡힌 우측 목록 */
+@media (min-width: 1024px) {
+  .p4-layout {
+    min-height: calc(100dvh - 148px) !important;
+    align-items: stretch !important;
+    gap: 24px !important;
+  }
+  .p4-layout > .prac-stack {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .p4-dual-stage {
+    flex: 1 !important;
+    align-items: stretch !important;
+  }
+  .p4-stage-card {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+  }
+  .p4-stage-card .lip-canvas-wrap {
+    flex: 1 !important;
+    height: clamp(380px, 56vh, 560px) !important;
+    min-height: 380px !important;
+  }
+  .p4-layout > div:last-child > .card {
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+  }
+}
 .p4-pair-grid {
   display: grid !important;
   grid-template-columns: 1fr !important;
-  gap: 10px !important;
+  gap: 12px !important;
   flex: 0 0 auto !important;
 }
 .p4-pair-btn {
@@ -810,9 +847,9 @@ body {
   font-size: 18px !important;
   color: var(--c-ink) !important;
   box-shadow: none !important;
-  height: 62px !important;
-  min-height: 62px !important;
-  max-height: 62px !important;
+  height: 68px !important;
+  min-height: 68px !important;
+  max-height: 68px !important;
   flex: 0 0 auto !important;
 }
 .p4-pair-btn[aria-pressed="true"] {
@@ -974,22 +1011,55 @@ body {
   padding: 8px 4px !important;
 }
 
-/* ---------- 9. P9-4 내 상황 대화 · PC 수직 중앙 균형 & 영상 프레임 마감 ---------- */
+/* ---------- 9. P9-4 내 상황 대화 · PC 뷰포트 가득 채우는 대형 무대 & 수직 균형 ---------- */
 @media (min-width: 1024px) {
+  .p9-play-page {
+    min-height: calc(100dvh - 82px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+  }
+  #p9-play-slot {
+    flex: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+  }
   .p9-play-layout {
-    min-height: calc(100dvh - 104px) !important;
-    align-content: center !important;
+    min-height: calc(100dvh - 132px) !important;
+    align-content: stretch !important;
     align-items: stretch !important;
     gap: 24px !important;
   }
+  .p9-face-col {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
+  #p9-3d-stage.lip-canvas-wrap,
   .p9-face-col .lip-canvas-wrap {
-    height: clamp(340px, 50vh, 480px) !important;
+    flex: 1 !important;
+    height: clamp(440px, 62vh, 620px) !important;
+    min-height: 440px !important;
     border: 0 !important;
     box-shadow: none !important;
   }
+  .p9-play-col {
+    display: flex !important;
+    flex-direction: column !important;
+  }
   .p9-play-col > .card {
+    flex: 1 !important;
     height: 100% !important;
     justify-content: center !important;
+    padding: 32px !important;
+  }
+  .p9-play-col .prac-card-body {
+    gap: 20px !important;
+  }
+  .p9-quiz-opt {
+    padding: 20px 22px !important;
+    font-size: 17px !important;
   }
 }
 .p9-face-col {
