@@ -53,8 +53,8 @@ def main() -> int:
         return 2
 
     if not args.dry_run and not args.force:
-        listed = subprocess.run([flyctl, "secrets", "list", "--app", app], capture_output=True, text=True)
-        if listed.returncode == 0 and "LIPLAB_KEK_V1" in listed.stdout:
+        listed = subprocess.run([flyctl, "secrets", "list", "--app", app], capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if listed.returncode == 0 and "LIPLAB_KEK_V1" in (listed.stdout or ""):
             print("이미 LIPLAB_KEK_V1 이 있어요. 키를 새로 만들면 기존 계정이 깨져요(--force 로만 덮어써요).", file=sys.stderr)
             return 3
 
@@ -76,7 +76,7 @@ def main() -> int:
         return 0
 
     payload = "".join(f"{k}={v}\n" for k, v in pairs.items())
-    done = subprocess.run([flyctl, "secrets", "import", "--app", app, "--stage"], input=payload, text=True)
+    done = subprocess.run([flyctl, "secrets", "import", "--app", app, "--stage"], input=payload, text=True, encoding="utf-8")
     del payload, pairs
     if done.returncode != 0:
         print("flyctl secrets import 가 실패했어요.", file=sys.stderr)

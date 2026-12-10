@@ -18,6 +18,8 @@ primary_region = "nrt"
   LIPLAB_OAUTH_APP_BASE = "/"
   LIPLAB_DATABASE_URL = "sqlite+aiosqlite:////data/liplab.db"
   LIPLAB_SCORER_THREADS = "2"
+  # 공유 CPU에서 문장 하나 채점이 5초를 넘을 수 있어 넉넉히
+  LIPLAB_SCORER_TIMEOUT_S = "25"
 
 [[mounts]]
   source = "liplab_next_data"

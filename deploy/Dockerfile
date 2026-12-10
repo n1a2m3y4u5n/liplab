@@ -29,7 +29,7 @@ COPY web/ /app/web/
 COPY brand/ /app/brand/
 COPY dev/ /app/dev/
 COPY serve.py start.sh healthwait.py /app/
-RUN chmod +x /app/start.sh \
+RUN sed -i 's/\r$//' /app/start.sh && chmod +x /app/start.sh \
  && useradd --system --uid 10001 --home /nonexistent liplab \
  && mkdir -p /data /app/apps/scorer/var \
  && chown -R liplab:liplab /data /app/apps/scorer/var
