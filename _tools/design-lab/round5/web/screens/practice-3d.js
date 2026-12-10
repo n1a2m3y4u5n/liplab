@@ -663,8 +663,14 @@ function tuneOutfitMaterials(outfitRoot, THREE) {
         sheenColor: new THREE.Color(0x7d8fa6),
         envMapIntensity: 0.36,
         side: THREE.DoubleSide,
+        // 사장님 12-10 '자꾸 몸이 옷을 뚫고 나와': 목·어깨 피부와 니트가 거의 같은 깊이라 섬처럼 번갈아 보였다(z-fighting).
+        // 니트를 깊이에서 몇 mm 앞으로 당겨 늘 피부를 덮게 한다.
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -8,
       });
       o.material = clothMat;
+      o.renderOrder = 2;
       src.dispose?.();
     } else if (o.name.endsWith('_contact_ao')) {
       const aoMat = new THREE.MeshBasicMaterial({

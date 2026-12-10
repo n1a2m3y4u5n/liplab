@@ -8,6 +8,7 @@ import { bubbles, haptic, shake, staggerIn } from '../motion.js';
 import { illust } from './dc2-illust.js';
 import { ensurePracticeCSS, REVIEW_ITEMS } from './practice-extra.js';
 import { prefs } from './dc1-extra.js';
+import { say, stop as stopTts, preload } from '../tts-play.js';
 
 function renderEmptyReview() {
   return `
@@ -73,6 +74,7 @@ export function render(ctx) {
   const isEmpty = ctx.query.get('empty') === '1';
   const first = REVIEW_ITEMS[0];
   const p = prefs();
+  preload(REVIEW_ITEMS.flatMap((x) => [x.answer, ...(x.pair || [])]));
   const silentBanner = !isEmpty && p.silent
     ? banner({
       icon: 'speaker-off',
@@ -98,6 +100,7 @@ export function mount(root, ctx) {
   }
 
   const p = prefs();
+  preload(REVIEW_ITEMS.flatMap((x) => [x.answer, ...(x.pair || [])]));
   let idx = 0;
   let speed = getSavedSpeed(p.slow ? '0.75' : '1');
   let selected = '';
@@ -138,7 +141,19 @@ export function mount(root, ctx) {
       if (!wave) return;
       playBtn?.classList.add('is-playing');
       const rate = Number(speed) || 1;
-      wave.play(Math.round(1200 / rate), 0);
+      let startedWave = false;
+      const runWave = (durSec) => {
+        if (startedWave) return;
+        startedWave = true;
+        const ms = durSec > 0 ? Math.max(400, Math.round((durSec * 1000) / rate)) : Math.round(1200 / rate);
+        wave.play(ms, 0);
+      };
+      say(item.answer, {
+        rate,
+        onDuration: runWave,
+        onEnd: () => playBtn?.classList.remove('is-playing'),
+      });
+      if (!startedWave) runWave(0);
     };
 
     waveEl?.addEventListener('wave:move', (e) => {
@@ -163,6 +178,15 @@ export function mount(root, ctx) {
           </div>
         `,
         actions: [{ label: '계속 복습하기', variant: 'primary' }],
+        onMount(scrim) {
+          scrim.querySelectorAll('.wave-pair').forEach((wp) => {
+            wp.style.cursor = 'pointer';
+            wp.addEventListener('click', () => {
+              const syll = wp.querySelector('.wave-pair__syll')?.textContent?.trim();
+              if (syll) say(syll, { rate: Number(speed) || 1 });
+            });
+          });
+        },
       });
     });
 
@@ -248,6 +272,7 @@ export function mount(root, ctx) {
   document.addEventListener('keydown', onKey);
 
   return () => {
+    stopTts();
     document.removeEventListener('keydown', onKey);
     extra?.removeEventListener('speed:change', onSpeed);
     if (cleanSlot) cleanSlot();

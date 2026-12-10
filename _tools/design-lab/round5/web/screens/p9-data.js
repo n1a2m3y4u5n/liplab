@@ -180,6 +180,10 @@ export const p9State = {
   place: 'hospital',
   role: '의사',
   length: 'normal', // 'short' (4턴) | 'normal' (8턴)
+  turns: 6,          // 자유 길이 2~12턴 (사장님 12-10 '길이를 좀 더 자유롭게')
+  myRole: '',        // 내 역할 (비우면 적은 글로 알아서)
+  otherRole: '',     // 상대 역할 (비우면 적은 글로 알아서)
+  level: 'auto',     // 'auto' 내 수준대로 | 'easy' | 'normal' | 'hard'
   mode: 'all',      // 'listen' | 'lips' | 'speak' | 'all'
   swapped: {},      // { [turnId]: boolean }
   bookmarked: new Set(), // 어려운 낱말
@@ -195,9 +199,10 @@ export function getActiveTurns() {
       text: p9State.swapped[t.id] && t.altText ? t.altText : t.text,
     }));
   }
-  const base = p9State.length === 'short'
-    ? [DENTAL_TURNS[0], DENTAL_TURNS[1], DENTAL_TURNS[4], DENTAL_TURNS[5]]
-    : DENTAL_TURNS;
+  const want = Math.max(2, Math.min(12, Number(p9State.turns) || (p9State.length === 'short' ? 4 : 8)));
+  const base = want <= 4
+    ? [DENTAL_TURNS[0], DENTAL_TURNS[1], DENTAL_TURNS[4], DENTAL_TURNS[5]].slice(0, want)
+    : DENTAL_TURNS.slice(0, Math.min(want, DENTAL_TURNS.length)); // 시안: 예시 대화가 8턴이라 그 이상은 생성 서버 연결 뒤
   return base.map((t) => ({
     ...t,
     text: p9State.swapped[t.id] ? t.altText : t.text,

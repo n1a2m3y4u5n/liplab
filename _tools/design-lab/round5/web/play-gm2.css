@@ -1,6 +1,6 @@
 /* =====================================================================
    GM2 놀이 전용 스타일 (길 찾기 · 스무고개 · 소리 숨은그림 · 수수께끼·속담 · 도카 꾸미기)
-   - 390px / 1512px 한 화면 완결, 카드 늘림 금지, 줄 높이 고정
+   - 390px / 1512px 한 화면 완결, PC 꽉 찬 균형, 카드 늘림 금지, 줄 높이 고정
    - 점 이름표(●) 금지, 떠 있는 구분선 금지, 빨간 X 혼냄 금지
    - 움직임 줄이기([data-reduce-motion="true"] / prefers-reduced-motion) 완전 대응
    ===================================================================== */
@@ -12,14 +12,21 @@
   padding-bottom: 16px;
 }
 
+@media (min-width: 1024px) {
+  .gm2-page:not(.gm2-page--sub) {
+    min-height: calc(100vh - 156px);
+    justify-content: center;
+  }
+}
+
 /* ── 공통 태그 (점 없음, 깔끔한 색 면) ── */
 .gm2-tag {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
+  padding: 6px 13px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.9);
   color: var(--c-brand-ink);
   font-size: 15px;
   font-weight: 700;
@@ -35,9 +42,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
+  padding: 6px 13px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   color: var(--c-ink);
   font-size: 15px;
   font-weight: 700;
@@ -62,7 +69,7 @@
   margin: 0;
 }
 .gm2-h2 {
-  font-size: 19px;
+  font-size: 20px;
   line-height: 1.3;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -71,13 +78,13 @@
 }
 .gm2-lead {
   font-size: 16px;
-  line-height: 1.45;
+  line-height: 1.48;
   font-weight: 600;
   color: var(--c-ink-body);
   margin: 0;
 }
 
-/* ── 2열 주 배치 (PC: 좌우, 모바일: 상하 — 카드 늘림 금지 align-items:start) ── */
+/* ── 2열 주 배치 (PC: 좌우 균형, 카드 늘림 금지 align-items:start) ── */
 .gm2-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -86,29 +93,29 @@
 }
 @media (min-width: 1024px) {
   .gm2-grid {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 20px;
+    grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+    gap: 24px;
     align-items: start;
   }
 }
 
 .gm2-card {
   background: var(--c-surface);
-  border-radius: 24px;
-  padding: 20px;
-  box-shadow: 0 2px 10px rgba(16, 24, 40, 0.035), 0 12px 30px -12px rgba(16, 24, 40, 0.06);
+  border-radius: 26px;
+  padding: 22px;
+  box-shadow: 0 2px 10px rgba(16, 24, 40, 0.035), 0 14px 34px -12px rgba(16, 24, 40, 0.065);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .gm2-stage-card {
-  border-radius: 26px;
-  padding: 20px;
+  border-radius: 28px;
+  padding: 22px;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  box-shadow: 0 2px 10px rgba(16, 24, 40, 0.035), 0 14px 32px -14px rgba(16, 24, 40, 0.07);
+  box-shadow: 0 2px 10px rgba(16, 24, 40, 0.035), 0 14px 34px -14px rgba(16, 24, 40, 0.075);
 }
 .gm2-stage-top {
   display: flex;
@@ -125,19 +132,20 @@
   align-items: center;
   text-align: center;
   gap: 12px;
-  padding: 22px 20px;
-  border-radius: 26px;
+  padding: 24px 22px;
+  border-radius: 28px;
 }
 .gm2-start-art {
-  width: min(100%, 340px);
+  width: 100%;
+  max-width: 520px;
   display: grid;
   place-items: center;
 }
 .gm2-start-panel {
   background: var(--c-surface);
-  border-radius: 24px;
-  padding: 22px;
-  box-shadow: 0 2px 10px rgba(16, 24, 40, 0.035), 0 12px 30px -12px rgba(16, 24, 40, 0.06);
+  border-radius: 26px;
+  padding: 24px;
+  box-shadow: 0 2px 10px rgba(16, 24, 40, 0.035), 0 14px 34px -12px rgba(16, 24, 40, 0.065);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -150,7 +158,7 @@
 .gm2-stat-box {
   background: #F4F6FA;
   border-radius: 16px;
-  padding: 12px 14px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -161,23 +169,23 @@
   color: var(--c-ink-2);
 }
 .gm2-stat-box__val {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 800;
   color: var(--c-ink);
 }
 
-/* ── 조작 2개 막대 (다시 듣기 + 자막/입모양 전환) ── */
+/* ── 조작 2개 막대 ── */
 .gm2-ctrl-bar {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 .gm2-ctrl-btn {
-  min-height: 50px;
+  min-height: 52px;
   border: 0;
   border-radius: 16px;
   padding: 10px 14px;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   color: var(--c-ink);
   font-family: inherit;
   font-size: 16px;
@@ -231,9 +239,9 @@
   transform: translateY(-1px);
 }
 .gm2-tile__num {
-  flex: 0 0 28px;
-  height: 28px;
-  border-radius: 9px;
+  flex: 0 0 30px;
+  height: 30px;
+  border-radius: 10px;
   background: #F1F4F9;
   color: var(--c-ink-2);
   font-size: 15px;
@@ -254,7 +262,6 @@
   background: var(--c-ok);
   color: #FFFFFF;
 }
-/* 틀림 반응: 빨간 X 대신 부드러운 재시도 안내 색 */
 .gm2-tile.is-gm2-retry {
   border-color: var(--c-brand);
   background: var(--c-brand-tint);
@@ -264,9 +271,57 @@
   background: var(--c-brand-tint);
 }
 
+/* ── 안내 단계 스테퍼 & 단서 수첩 ── */
+.gm2-stepper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gm2-step-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #F4F6FA;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--c-ink);
+  word-break: keep-all;
+}
+.gm2-step-num {
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--c-brand);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.gm2-clue-log {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gm2-clue-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.gm2-clue-chip.is-yes { background: var(--c-ok-bg); color: var(--c-ok-ink); }
+.gm2-clue-chip.is-no  { background: #EEF2F7; color: var(--c-ink-2); }
+
 /* ── 자막 박스 & 안내 피드백 ── */
 .gm2-caption {
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.95);
   border-radius: 18px;
   padding: 14px 16px;
   font-size: 17px;
@@ -275,16 +330,13 @@
   color: var(--c-ink);
   word-break: keep-all;
 }
-.gm2-caption.is-hidden-cue {
-  color: var(--c-ink-2);
-  text-align: center;
-}
 
 .gm2-feedback {
-  min-height: 48px;
+  min-height: 52px;
   padding: 12px 16px;
   border-radius: 16px;
   font-size: 16px;
+  line-height: 1.45;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -301,80 +353,103 @@
 }
 .gm2-feedback[hidden] { display: none; }
 
-/* ── 입모양 보기 (buildMouthTrack 2D 가이드 + 음절 강조) ── */
+/* ── 입모양 보기 (어절 띄어쓰기 보존 + 입모양 단서) ── */
 .gm2-lip-box {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  padding: 14px 16px;
+}
+.gm2-lip-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.gm2-lip-mini {
+  flex: 0 0 116px;
+  width: 116px;
+  height: 74px;
+}
+.gm2-lip-meta {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.gm2-lip-badge {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 18px;
-  padding: 12px 14px;
-}
-.gm2-lip-svg {
-  width: 176px;
-  height: 94px;
-}
-.gm2-lip-syls {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px;
-  font-size: 17px;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: #FFF1EA;
+  color: var(--c-type-lips);
+  font-size: 15px;
   font-weight: 800;
-  color: var(--c-ink-2);
+}
+.gm2-lip-words {
+  font-size: 20px;
+  line-height: 1.45;
+  font-weight: 800;
+  color: var(--c-ink);
+  word-break: keep-all;
+}
+.gm2-word {
+  display: inline-block;
+  margin-right: 6px;
 }
 .gm2-syl {
-  padding: 2px 6px;
-  border-radius: 8px;
+  display: inline;
+  padding: 1px 1px;
+  border-radius: 6px;
   transition: background 120ms ease, color 120ms ease;
 }
 .gm2-syl.is-now {
   background: var(--c-type-lips);
   color: #FFFFFF;
+  padding: 1px 4px;
 }
 .gm2-syl.is-done {
   color: var(--c-ink);
 }
 
-/* ── 5. 길 찾기 2D 동네 지도 ── */
-.gm2-map-wrap {
+/* ── 5. 길 찾기 2D 동네 지도 & 7. 소리 숨은그림 2D 장면 ── */
+.gm2-map-wrap,
+.gm2-scene-wrap {
   width: 100%;
-  border-radius: 20px;
+  border-radius: 22px;
   overflow: hidden;
   background: #FFFFFF;
-  box-shadow: 0 2px 12px rgba(16, 24, 40, 0.06);
+  box-shadow: 0 3px 14px rgba(16, 24, 40, 0.06);
 }
 .gm2-map-svg,
 .gm2-scene-svg {
   width: 100%;
   height: auto;
-  aspect-ratio: 560 / 288;
+  aspect-ratio: 560 / 320;
   display: block;
 }
-.gm2-map-bldg {
+.gm2-map-bldg,
+.gm2-hotspot {
   cursor: pointer;
-  transition: transform 160ms ease;
-  transform-box: fill-box;
-  transform-origin: center;
 }
-.gm2-map-bldg:hover { transform: scale(1.03); }
-.gm2-map-bldg.is-ok rect.gm2-bldg-card { stroke: #16A34A; stroke-width: 4; }
-.gm2-map-bldg.is-retry rect.gm2-bldg-card { stroke: #155DFC; stroke-width: 4; }
+.gm2-map-bldg:hover rect.gm2-bldg-card { stroke: #155DFC; stroke-width: 3.5; }
+.gm2-hotspot:hover .gm2-hs-halo { opacity: 0.9; }
 
 /* ── 6. 스무고개 도카 무대 + 질문 단추 ── */
 .gm2-twenty-stage {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 .gm2-speech-bubble {
   width: 100%;
   background: #FFFFFF;
   border-radius: 20px;
-  padding: 14px 18px;
-  font-size: 18px;
+  padding: 16px 18px;
+  font-size: 19px;
   font-weight: 800;
   color: var(--c-ink);
   text-align: center;
@@ -386,10 +461,10 @@
 .gm2-q-list {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 8px;
+  gap: 9px;
 }
 .gm2-q-btn {
-  min-height: 52px;
+  min-height: 56px;
   padding: 12px 16px;
   border: 2px solid #E5EAF3;
   border-radius: 16px;
@@ -413,7 +488,7 @@
 }
 .gm2-q-ans {
   flex: 0 0 auto;
-  padding: 4px 10px;
+  padding: 4px 12px;
   border-radius: 999px;
   font-size: 15px;
   font-weight: 800;
@@ -427,7 +502,7 @@
   gap: 8px;
 }
 .gm2-mode-tab {
-  min-height: 48px;
+  min-height: 50px;
   border: 2px solid #E5EAF3;
   border-radius: 14px;
   background: var(--c-surface);
@@ -443,19 +518,31 @@
   color: #FFFFFF;
 }
 
-/* ── 7. 소리 숨은그림 장면 SVG + 20장면 선반 ── */
-.gm2-scene-wrap {
-  width: 100%;
-  border-radius: 20px;
-  overflow: hidden;
-  background: #FFFFFF;
-  box-shadow: 0 2px 12px rgba(16, 24, 40, 0.06);
+/* ── 7. 소리 숨은그림 발견 수첩 & 20장면 선반 ── */
+.gm2-found-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
-.gm2-hotspot {
-  cursor: pointer;
+.gm2-found-slot {
+  min-height: 58px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #F4F6FA;
+  color: var(--c-ink-2);
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
-.gm2-hotspot:hover circle.gm2-hs-ring {
-  stroke-width: 4;
+.gm2-found-slot.is-empty {
+  background: #F8FAFC;
+  border: 1.5px solid #E5EAF3;
+}
+.gm2-found-slot.is-found {
+  background: var(--c-ok-bg);
+  color: var(--c-ok-ink);
 }
 .gm2-scene-picker {
   display: grid;
@@ -468,7 +555,7 @@
 @media (min-width: 1024px) {
   .gm2-scene-picker {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    max-height: 248px;
+    max-height: 268px;
   }
 }
 .gm2-scene-chip {
@@ -483,10 +570,6 @@
   font-weight: 700;
   text-align: left;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
 }
 .gm2-scene-chip[aria-pressed="true"] {
   border-color: var(--c-type-talk);
@@ -501,13 +584,13 @@
   gap: 8px;
 }
 .gm2-seg-btn {
-  min-height: 48px;
+  min-height: 50px;
   border: 2px solid #E5EAF3;
   border-radius: 14px;
   background: var(--c-surface);
   color: var(--c-ink);
   font-family: inherit;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
   cursor: pointer;
 }
@@ -518,16 +601,16 @@
 }
 .gm2-prompt-card {
   background: #FFFFFF;
-  border-radius: 20px;
-  padding: 18px;
-  font-size: clamp(19px, 2vw, 24px);
-  line-height: 1.4;
+  border-radius: 22px;
+  padding: 22px;
+  font-size: clamp(20px, 2.2vw, 26px);
+  line-height: 1.42;
   font-weight: 800;
   color: var(--c-ink);
   word-break: keep-all;
 }
 
-/* ── 9. 도카 꾸미기 60개 옷장 (줄 높이 고정, 내부 스크롤) ── */
+/* ── 9. 도카 꾸미기 60개 옷장 (미니 썸네일 포함, 줄 높이 고정, 내부 스크롤) ── */
 .gm2-doka-layout {
   display: grid;
   grid-template-columns: 1fr;
@@ -536,8 +619,8 @@
 }
 @media (min-width: 1024px) {
   .gm2-doka-layout {
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.28fr);
-    gap: 20px;
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.32fr);
+    gap: 22px;
     align-items: start;
   }
 }
@@ -576,28 +659,28 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  max-height: 312px;
+  max-height: 332px;
   overflow-y: auto;
   padding-right: 4px;
 }
 @media (min-width: 1024px) {
   .gm2-wardrobe-scroll {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    max-height: 368px;
+    gap: 10px;
+    max-height: 416px;
   }
 }
 .gm2-wardrobe-item {
-  height: 76px;
-  padding: 10px 12px;
+  height: 82px;
+  padding: 8px 10px;
   border: 2px solid #E5EAF3;
   border-radius: 16px;
   background: var(--c-surface);
   color: var(--c-ink);
   font-family: inherit;
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
+  gap: 10px;
   text-align: left;
   cursor: pointer;
   overflow: hidden;
@@ -612,20 +695,47 @@
   border-color: #E5EAF3;
   color: var(--c-ink-2);
 }
-.gm2-wardrobe-item__top {
+.gm2-item-thumb {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 3px;
+}
+.gm2-item-thumb svg {
   width: 100%;
+  height: 100%;
+  display: block;
+}
+.gm2-wardrobe-item.is-locked .gm2-item-thumb {
+  opacity: 0.58;
+  filter: grayscale(0.45);
+}
+.gm2-wardrobe-item__info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.gm2-wardrobe-item__top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 4px;
 }
 .gm2-wardrobe-item__name {
   font-size: 15px;
+  line-height: 1.24;
   font-weight: 800;
-  white-space: nowrap;
+  word-break: keep-all;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  width: 100%;
 }
 .gm2-wardrobe-item__season {
   font-size: 15px;
@@ -634,7 +744,7 @@
 }
 .gm2-unlock-line {
   min-height: 48px;
-  padding: 12px 14px;
+  padding: 10px 14px;
   border-radius: 16px;
   background: #F4F6FA;
   color: var(--c-ink);
@@ -643,6 +753,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.gm2-unlock-line.is-saved {
+  background: var(--c-ok-bg);
+  color: var(--c-ok-ink);
 }
 .gm2-doka-actions {
   width: 100%;
@@ -660,14 +774,14 @@
 }
 @media (min-width: 1024px) {
   .gm2-result {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    gap: 20px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 24px;
     align-items: start;
   }
 }
 .gm2-result__hero {
-  border-radius: 26px;
-  padding: 24px 22px;
+  border-radius: 28px;
+  padding: 28px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -696,27 +810,26 @@
 }
 .gm2-result__panel {
   background: var(--c-surface);
-  border-radius: 24px;
-  padding: 22px;
+  border-radius: 26px;
+  padding: 24px;
   box-shadow: 0 2px 10px rgba(16, 24, 40, 0.035), 0 12px 30px -12px rgba(16, 24, 40, 0.06);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 .gm2-reward-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 10px 14px;
-  border-radius: 16px;
+  gap: 12px;
+  min-height: 58px;
+  padding: 8px 14px;
+  border-radius: 18px;
   background: var(--c-brand-tint);
   color: var(--c-brand-ink);
   font-size: 15px;
   font-weight: 700;
   text-decoration: none;
 }
-.gm2-reward-bar__ico { flex: 0 0 auto; display: grid; place-items: center; }
 .gm2-reward-bar__txt { flex: 1 1 auto; }
 
 .gm2-hw-box {
@@ -791,25 +904,43 @@
 }
 
 @media (min-width: 1024px) {
-  .gm2-tile { min-height: 76px; padding: 16px 18px; font-size: 18px; }
-  .gm2-q-btn { min-height: 60px; font-size: 17px; }
+  .gm2-tile { min-height: 82px; padding: 16px 18px; font-size: 18px; }
+  .gm2-q-btn { min-height: 64px; font-size: 17px; }
 }
 
-/* ── 모바일(390px) 1화면 최적화 (overflowY = 0px) ── */
+/* ── 모바일(390px) 1화면 최적화 (overflowY = 0px, 탭바 겹침 0) ── */
 @media (max-width: 639px) {
-  .gm2-page { gap: 10px; padding-bottom: 8px; }
-  .gm2-stage-card, .gm2-card, .gm2-start-panel, .gm2-result__panel { padding: 14px; gap: 10px; }
-  .gm2-start-hero, .gm2-result__hero, .gm2-doka-preview { padding: 14px; gap: 8px; }
+  .gm2-page { gap: 8px; padding-bottom: 8px; }
+  .gm2-stage-card, .gm2-card, .gm2-start-panel, .gm2-result__panel { padding: 12px 14px; gap: 8px; }
+  .gm2-start-hero, .gm2-result__hero, .gm2-doka-preview { padding: 12px 14px; gap: 8px; }
   .gm2-h1 { font-size: 22px; }
-  .gm2-tile { min-height: 54px; padding: 10px 12px; font-size: 16px; }
-  .gm2-caption { padding: 11px 14px; font-size: 16px; }
-  .gm2-doka-svg { max-width: 220px; }
-  .gm2-result__doka .gm2-doka-svg { max-width: 152px; }
+  .gm2-h2 { font-size: 18px; }
+  .gm2-map-svg, .gm2-scene-svg { aspect-ratio: 560 / 292; }
+  .gm2-tile { min-height: 52px; padding: 10px 12px; font-size: 16px; }
+  .gm2-caption { padding: 10px 12px; font-size: 16px; }
+  .gm2-ctrl-btn { min-height: 48px; padding: 8px 10px; font-size: 15px; }
+  .gm2-mode-tab { min-height: 48px; font-size: 15px; }
+  .gm2-lip-box { padding: 10px 12px; }
+  .gm2-lip-mini { flex-basis: 80px; width: 80px; height: 52px; }
+  .gm2-lip-words { font-size: 16px; line-height: 1.35; }
+  .gm2-twenty-stage { gap: 6px; }
+  .gm2-twenty-stage .gm2-doka-svg { max-width: 138px; }
+  .gm2-clue-log { gap: 6px; }
+  .gm2-clue-chip { padding: 4px 10px; font-size: 15px; }
+  .gm2-q-list { gap: 6px; }
+  .gm2-q-btn { min-height: 48px; padding: 8px 12px; font-size: 15px; }
+  .gm2-doka-svg { max-width: 210px; }
+  .gm2-doka-preview .gm2-doka-svg { max-width: 168px; }
+  .gm2-result__doka .gm2-doka-svg { max-width: 148px; }
   .gm2-scene-picker { max-height: 152px; }
   .gm2-hw-row { height: 50px; padding: 0 12px; }
   .gm2-hw-btn { min-height: 48px; padding: 0 12px; }
-  .gm2-wardrobe-scroll { max-height: 230px; }
-  .gm2-wardrobe-item { height: 68px; padding: 8px 10px; }
+  .gm2-wardrobe-scroll { max-height: 160px; gap: 8px; }
+  .gm2-wardrobe-item { height: 76px; padding: 6px 8px; gap: 8px; }
+  .gm2-item-thumb { flex-basis: 38px; width: 38px; height: 38px; }
+  .gm2-wardrobe-item__season { display: none; }
+  .gm2-wardrobe-item__name { font-size: 15px; line-height: 1.24; }
+  .gm2-unlock-line { min-height: 44px; padding: 8px 12px; font-size: 15px; }
   .gm2-result__actions { grid-template-columns: 1.2fr 1fr; }
 }
 

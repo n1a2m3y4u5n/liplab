@@ -1,4 +1,4 @@
-// GM1 공용 도우미 · CSS 로드, 합성 음성 + 소음 생성, 개인 최고 기록, 어려웠던 말 카드 담기, 2D 도카 아바타, 리더보드 데이터
+// GM1 공용 도우미 · CSS 로드, 합성 음성 + 소음 생성, 입모양 힌트, 개인 최고 기록, 카드 담기, 2D 도카 아바타, 리더보드 데이터
 import { button, doka, icon, toast, esc } from '../components.js';
 import { store, newCardId } from './dc3-extra.js';
 
@@ -16,7 +16,37 @@ export function ensureGm1CSS() {
   document.head.appendChild(link);
 }
 
-/* ───────── 1. 내 최고 기록 (로컬 저장) ───────── */
+/* ───────── 1. 한글 낱말 → 실제 독화에 도움이 되는 입모양 단서 생성 ───────── */
+const ONSETS = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+const VOWELS = ['ㅏ', 'ㅐ', 'ㅑ', 'ㅒ', 'ㅓ', 'ㅔ', 'ㅕ', 'ㅖ', 'ㅗ', 'ㅘ', 'ㅙ', 'ㅚ', 'ㅛ', 'ㅜ', 'ㅝ', 'ㅞ', 'ㅟ', 'ㅠ', 'ㅡ', 'ㅢ', 'ㅣ'];
+
+export function getLipShapeHint(word) {
+  const chars = [...String(word || '').normalize('NFC')].filter((c) => {
+    const code = c.codePointAt(0) ?? 0;
+    return code >= 0xac00 && code <= 0xd7a3;
+  });
+  if (!chars.length) return '입술 모양의 변화를 천천히 살펴보세요.';
+
+  const firstCode = chars[0].codePointAt(0) - 0xac00;
+  const onset = ONSETS[Math.floor(firstCode / 588)];
+  const vowel = VOWELS[Math.floor((firstCode % 588) / 28)];
+
+  let onsetCue = '';
+  if ('ㅁㅂㅃㅍ'.includes(onset)) onsetCue = '첫소리에서 두 입술이 닫혔다 열려요';
+  else if ('ㅅㅆㅈㅉㅊ'.includes(onset)) onsetCue = '첫소리에서 윗니·아랫니가 살짝 보여요';
+  else if ('ㄴㄷㄸㅌㄹ'.includes(onset)) onsetCue = '첫소리에서 혀끝이 윗니 뒤로 닿아요';
+  else onsetCue = '첫소리는 입 안쪽에서 시작해요';
+
+  let vowelCue = '';
+  if ('ㅗㅛㅜㅠㅘㅝㅟ'.includes(vowel)) vowelCue = '입술을 동그랗게 내밀어요';
+  else if ('ㅏㅑㅓㅕ'.includes(vowel)) vowelCue = '입을 시원하게 벌려요';
+  else if ('ㅣㅐㅔㅖㅢ'.includes(vowel)) vowelCue = '입꼬리가 양옆으로 펴져요';
+  else vowelCue = '입술을 편하게 옆으로 열어요';
+
+  return `${onsetCue} · ${vowelCue}`;
+}
+
+/* ───────── 2. 내 최고 기록 (로컬 저장) ───────── */
 export function getBest(key, fallback = 0) {
   const raw = localStorage.getItem(`liplab.best.${key}`);
   const n = Number(raw);
@@ -31,7 +61,7 @@ export function setBest(key, val) {
   return false;
 }
 
-/* ───────── 2. 어려웠던 말 → 대화 카드·복습 모음에 담기 ───────── */
+/* ───────── 3. 어려웠던 말 → 대화 카드·복습 모음에 담기 ───────── */
 const SAVED_CARDS_KEY = 'liplab.gm1.savedCards';
 export function getSavedCardSet() {
   try {
@@ -59,55 +89,123 @@ export function saveWordToCards(text, kind = '놀이') {
   return isNew;
 }
 
-/* ───────── 3. 합성 음성(TTS) & Web Audio 소음 생성기 ───────── */
+/* ───────── 4. 합성 음성(tts-play.js 연동 · 미존재 시 speechSynthesis 얇은 대체) & 소음 생성기 ───────── */
 let speechSafetyTimer = 0;
+let ttsModPromise = null;
+
+async function getTtsMod() {
+  if (typeof window === 'undefined') return null;
+  if (typeof window.liplabSay === 'function') {
+    return {
+      say: window.liplabSay,
+      stop: typeof window.liplabStop === 'function' ? window.liplabStop : () => {},
+      preload: typeof window.liplabPreload === 'function' ? window.liplabPreload : () => {},
+    };
+  }
+  const hasScript = !!document.querySelector('script[src*="tts-play"]');
+  if (!hasScript) return null;
+  if (!ttsModPromise) {
+    ttsModPromise = import(new URL('../tts-play.js', import.meta.url).href).catch(() => null);
+  }
+  return ttsModPromise;
+}
+
 export function stopSpeech() {
   clearTimeout(speechSafetyTimer);
   speechSafetyTimer = 0;
   try {
+    if (typeof window !== 'undefined' && typeof window.liplabStop === 'function') {
+      window.liplabStop();
+    }
+    if (ttsModPromise) {
+      ttsModPromise.then((m) => m?.stop?.()).catch(() => {});
+    }
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
   } catch { /* ignore */ }
 }
 
-export function speakKorean(text, { rate = 1, onStart, onEnd } = {}) {
-  stopSpeech();
-  const clean = String(text || '').trim();
-  if (!clean) { onEnd?.(); return; }
-  const estMs = Math.max(1200, Math.round((clean.length * 145) / Math.max(0.6, rate)) + 450);
-
-  let finished = false;
-  const finish = () => {
-    if (finished) return;
-    finished = true;
-    clearTimeout(speechSafetyTimer);
-    onEnd?.();
-  };
-
-  try {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
-      const u = new SpeechSynthesisUtterance(clean);
-      u.lang = 'ko-KR';
-      u.rate = Math.max(0.6, Math.min(1.4, rate));
-      const voices = window.speechSynthesis.getVoices?.() || [];
-      const ko = voices.find((v) => /ko/i.test(v.lang));
-      if (ko) u.voice = ko;
-      u.onstart = () => onStart?.();
-      u.onend = finish;
-      u.onerror = finish;
-      onStart?.();
-      window.speechSynthesis.speak(u);
-      speechSafetyTimer = window.setTimeout(finish, estMs + 1400);
-      return;
-    }
-  } catch { /* fallback below */ }
-
-  onStart?.();
-  speechSafetyTimer = window.setTimeout(finish, estMs);
+export function preloadSpeech(list = []) {
+  if (!Array.isArray(list) || !list.length) return;
+  getTtsMod().then((m) => m?.preload?.(list)).catch(() => {});
 }
 
-/** 상황 챌린지 배경 소음 (부드러운 대역 통과 소음 · 절대 거칠거나 크지 않게) */
+/**
+ * tts-play.js의 say(text, { speaker, rate })를 우선 호출하고,
+ * 모듈이 아직 없을 때만 브라우저 speechSynthesis로 얇게 대체한다.
+ * 반환 Promise는 { duration } (초 단위 실제/추정 길이)를 돌려줘 3D 입모양 길이를 맞출 수 있게 한다.
+ */
+export function sayText(text, { speaker = 'ming_f_adult', rate = 1, onStart, onDuration, onEnd } = {}) {
+  stopSpeech();
+  const clean = String(text || '').trim();
+  if (!clean) {
+    onEnd?.();
+    return Promise.resolve({ duration: 0 });
+  }
+
+  return getTtsMod().then((mod) => {
+    if (mod && typeof mod.say === 'function') {
+      onStart?.();
+      const t0 = performance.now();
+      const res = mod.say(clean, { speaker, rate });
+      if (res && typeof res === 'object' && typeof res.duration === 'number' && res.duration > 0) {
+        onDuration?.(res.duration);
+      }
+      return Promise.resolve(res).then((out) => {
+        const dur = (typeof out === 'number' && out > 0)
+          ? out
+          : (out && typeof out.duration === 'number' && out.duration > 0)
+            ? out.duration
+            : Math.max(0.6, (performance.now() - t0) / 1000);
+        onDuration?.(dur);
+        onEnd?.();
+        return { duration: dur };
+      }).catch(() => {
+        onEnd?.();
+        return { duration: 0 };
+      });
+    }
+
+    // tts-play.js 미존재 시 브라우저 speechSynthesis 얇은 대체
+    const estSec = Math.max(1.1, (clean.length * 0.145) / Math.max(0.6, rate) + 0.35);
+    onDuration?.(estSec);
+    return new Promise((resolve) => {
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(speechSafetyTimer);
+        onEnd?.();
+        resolve({ duration: estSec });
+      };
+      try {
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
+          const u = new SpeechSynthesisUtterance(clean);
+          u.lang = 'ko-KR';
+          u.rate = Math.max(0.6, Math.min(1.4, rate));
+          const voices = window.speechSynthesis.getVoices?.() || [];
+          const ko = voices.find((v) => /ko/i.test(v.lang));
+          if (ko) u.voice = ko;
+          u.onstart = () => onStart?.();
+          u.onend = finish;
+          u.onerror = finish;
+          onStart?.();
+          window.speechSynthesis.speak(u);
+          speechSafetyTimer = window.setTimeout(finish, Math.round(estSec * 1000) + 1400);
+          return;
+        }
+      } catch { /* fallback below */ }
+      onStart?.();
+      speechSafetyTimer = window.setTimeout(finish, Math.round(estSec * 1000));
+    });
+  });
+}
+
+export function speakKorean(text, opts = {}) {
+  return sayText(text, opts);
+}
+
 export function createAmbientNoise() {
   let ctx = null;
   let gainNode = null;
@@ -156,7 +254,6 @@ export function createAmbientNoise() {
 
   return {
     setLevel(level) {
-      // level 0: 조용, 1: 잔잔, 2: 보통, 3: 바쁨
       const target = [0, 0.02, 0.045, 0.075][Math.max(0, Math.min(3, level))] || 0;
       if (target === 0 && !ctx) return;
       if (!ensure()) return;
@@ -180,7 +277,7 @@ export function createAmbientNoise() {
   };
 }
 
-/* ───────── 4. 공통 결과 화면 부품 ───────── */
+/* ───────── 5. 공통 결과 화면 부품 ───────── */
 export function renderGameResult({
   type = 'listen',
   tag = '놀이 결과',
@@ -192,6 +289,7 @@ export function renderGameResult({
   isNewBest = false,
   extraStatLabel = '',
   extraStatValue = '',
+  hardHeading = '',
   hardWords = [],
   hardKind = '놀이',
   retryId = 'gm1-btn-retry',
@@ -203,6 +301,7 @@ export function renderGameResult({
 }) {
   const savedSet = getSavedCardSet();
   const top3 = hardWords.slice(0, 3);
+  const resolvedHardTitle = hardHeading || (top3.length ? `어려웠던 말 ${top3.length}개` : '어려웠던 말');
   const hardRows = top3.length
     ? top3.map((w, i) => {
       const saved = savedSet.has(w);
@@ -218,8 +317,8 @@ export function renderGameResult({
 
   return `<div class="gm1-shell" data-gm1-result>
     <section class="gm1-hero-box" data-type="${esc(type)}" data-stagger aria-label="이번 기록">
-      <span class="gm1-tag" data-tone="${esc(type)}">${esc(tag)}</span>
-      ${doka({ pose, size: 108, label: '응원하는 도카' })}
+      <span class="gm1-meta-line" data-tone="${esc(type)}">${esc(tag)}</span>
+      ${doka({ pose, size: 112, label: '응원하는 도카' })}
       <h1 class="gm1-title">${esc(title)}</h1>
       <div class="gm1-result-score">
         <span class="gm1-result-num num">${esc(scoreNum)}</span>
@@ -239,12 +338,15 @@ export function renderGameResult({
     </section>
 
     <section class="gm1-card" data-stagger aria-label="어려웠던 말과 다음 행동">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-        <h2 class="t-section">어려웠던 말 3개</h2>
-        <span class="t-meta">카드로 바로 복습</span>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <h2 class="t-section">${esc(resolvedHardTitle)}</h2>
+          <span class="t-meta" style="font-size:15px">카드로 복습</span>
+        </div>
+        <div class="gm1-hard-list">${hardRows}</div>
       </div>
-      <div class="gm1-hard-list">${hardRows}</div>
-      <div class="gm1-actions" style="margin-top:4px">
+
+      <div class="gm1-actions">
         ${button({ label: retryLabel, variant: 'primary', icon: 'replay', id: retryId, block: true })}
         ${secondaryHtml
           ? `<div class="gm1-actions-sub">${secondaryHtml}${button({ label: backLabel, variant: 'secondary', href: backHref, block: true })}</div>`
@@ -267,7 +369,7 @@ export function bindSaveCardButtons(root) {
   });
 }
 
-/* ───────── 5. 2D 도카 꾸미기 미니 아바타 (리더보드용) ───────── */
+/* ───────── 6. 2D 도카 꾸미기 미니 아바타 (리더보드용) ───────── */
 const DOKA_PALETTES = [
   ['#155DFC', '#193CB8'],
   ['#0F766E', '#115E59'],
@@ -304,7 +406,7 @@ export function dokaMiniAvatar(acc = 'none', { size = 38, paletteIdx = 0 } = {})
   </svg>`;
 }
 
-/* ───────── 6. 독화 랭킹전 상태 & 30명 리그 리더보드 데이터 ───────── */
+/* ───────── 7. 독화 랭킹전 상태 & 30명 리그 리더보드 데이터 ───────── */
 const NICK_ADJ = ['은빛', '맑은', '잔잔한', '푸른', '따뜻한', '고요한', '산뜻한', '포근한', '시원한', '단단한'];
 const NICK_NOUN = ['물결', '바람', '아침', '파도', '산책', '구름', '햇살', '별빛', '소나무', '기포'];
 

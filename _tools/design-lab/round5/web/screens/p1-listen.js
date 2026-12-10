@@ -7,6 +7,7 @@ import {
 import { LISTEN_ITEMS } from '../data.js';
 import { bubbles, waterWave, haptic, shake, staggerIn } from '../motion.js';
 import { prefs } from './dc1-extra.js';
+import { say, stop as stopTts, preload } from '../tts-play.js';
 
 const TOTAL = 12;
 
@@ -68,6 +69,7 @@ export function render() {
 
 export function mount(root, ctx) {
   const p = prefs();
+  preload(LISTEN_ITEMS.map((x) => x.answer));
   let idx = 0;
   const qSpeed = ctx.query.get('speed');
   let speed = (qSpeed === '0.5' || qSpeed === '0.75' || qSpeed === '1' || qSpeed === '1.25')
@@ -138,7 +140,19 @@ export function mount(root, ctx) {
       if (!wave) return;
       playBtn?.classList.add('is-playing');
       const rate = Number(speed) || 1;
-      wave.play(Math.round(1200 / rate), 0);
+      let startedWave = false;
+      const runWave = (durSec) => {
+        if (startedWave) return;
+        startedWave = true;
+        const ms = durSec > 0 ? Math.max(400, Math.round((durSec * 1000) / rate)) : Math.round(1200 / rate);
+        wave.play(ms, 0);
+      };
+      say(item.answer, {
+        rate,
+        onDuration: runWave,
+        onEnd: () => playBtn?.classList.remove('is-playing'),
+      });
+      if (!startedWave) runWave(0);
     };
 
     waveEl?.addEventListener('wave:move', (e) => {
@@ -203,6 +217,7 @@ export function mount(root, ctx) {
   document.addEventListener('keydown', onKey);
 
   return () => {
+    stopTts();
     clearTimeout(autoTimer);
     document.removeEventListener('keydown', onKey);
     if (cleanSlot) cleanSlot();

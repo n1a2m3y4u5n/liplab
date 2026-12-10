@@ -2588,3 +2588,60 @@ a.v4-stepper-row.is-endless:hover {
   .v4-stepper-right { justify-content: flex-end; gap: 6px; }
   .v4-stepper-tag { height: 26px; padding: 0 8px; font-size: 13px; }
 }
+
+/* 내 상황 미리 보기 말풍선 다시(사장님 12-10 "간격이 너무 작지 않나, 말풍선 디자인도 별로") */
+.app .p9-bubbles { display: flex; flex-direction: column; gap: 18px !important; padding: 4px 2px 8px; }
+.app .p9-bubble, .app[data-screen="P9-3"] .p9-bubble {
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  padding: 0 !important; gap: 6px !important; max-width: min(78%, 640px); display: flex; flex-direction: column;
+}
+.app .p9-bubble.is-other { align-self: flex-start; align-items: flex-start; }
+.app .p9-bubble.is-me { align-self: flex-end; align-items: flex-end; }
+.app .p9-bubble__top { display: flex; align-items: center; gap: 6px; padding: 0 6px; }
+.app .p9-bubble.is-me .p9-bubble__top { flex-direction: row-reverse; }
+.app .p9-bubble__who { font-size: 14px; font-weight: 700; color: #344054; }
+.app .p9-bubble.is-other .p9-bubble__who { color: var(--c-type-talk); }
+.app .p9-swap-btn {
+  width: 30px; height: 30px; min-height: 30px; padding: 0 !important; border-radius: 999px !important;
+  border: 0 !important; background: #F2F4F7 !important; color: #344054; display: inline-grid; place-items: center;
+}
+.app .p9-swap-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.app .p9-swap-btn:hover { background: #E4E7EC !important; }
+.app .p9-bubble__text {
+  margin: 0; padding: 14px 18px; font-size: 17px; line-height: 1.55; font-weight: 500; color: #101828;
+  border-radius: 20px; word-break: keep-all;
+}
+.app .p9-bubble.is-other .p9-bubble__text { background: var(--c-type-talk-tint, #E6F4EF); border-top-left-radius: 6px; }
+.app .p9-bubble.is-me .p9-bubble__text { background: #155DFC; color: #FFFFFF; border-top-right-radius: 6px; }
+.app .p9-bubble.is-me .p9-bubble__text :is(button, mark, u, .p9-hard) { color: #FFFFFF; text-decoration-color: rgba(255,255,255,.7); border-color: rgba(255,255,255,.7); }
+@media (max-width: 520px) { .app .p9-bubble, .app[data-screen="P9-3"] .p9-bubble { max-width: 88%; } .app .p9-bubble__text { font-size: 16px; padding: 12px 15px; } }
+
+/* 내 상황 만들기 · 자세히 정하기 / 이렇게 만들어져요 (사장님 12-10 "너무 비지 않아? 역할·난이도·길이를 자유롭게") */
+.p9d-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.p9d-field { display: flex; flex-direction: column; gap: 8px; }
+.p9d-label { display: flex; align-items: baseline; justify-content: space-between; font-size: 15px; font-weight: 800; color: #101828; }
+.p9d-label b { font-size: 15px; color: var(--c-type-talk); font-weight: 800; }
+.p9d-input {
+  height: 52px; padding: 0 16px; border-radius: 14px; border: 1.5px solid #D0D5DD; background: #FFFFFF;
+  font: inherit; font-size: 16px; color: #101828;
+}
+.p9d-input:focus { outline: none; border-color: var(--c-type-talk); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-type-talk) 18%, transparent); }
+.p9d-input::placeholder { color: #667085; }
+.p9d-block { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+.p9-tile-grid.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+.p9d-hint { margin: 0; font-size: 15px; font-weight: 600; color: #344054; }
+.p9d-range { width: 100%; accent-color: var(--c-type-talk); height: 28px; }
+.p9d-scale { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #475467; padding: 0 4px; }
+.p9s { display: flex; flex-direction: column; gap: 4px; }
+.p9s-scene {
+  display: flex; align-items: center; gap: 14px; padding: 18px; margin-bottom: 8px; border-radius: 18px;
+  background: var(--c-type-talk-tint, #E6F4EF); color: var(--c-type-talk);
+}
+.p9s-scene strong { font-size: 18px; font-weight: 800; color: #101828; line-height: 1.35; }
+.p9s-row { display: grid; grid-template-columns: 32px 64px 1fr; align-items: center; gap: 8px; height: 48px; border-bottom: 1px solid #EAECF0; }
+.p9s-row:last-child { border-bottom: 0; }
+.p9s-ic { color: var(--c-type-talk); display: inline-grid; place-items: center; }
+.p9s-k { font-size: 15px; font-weight: 700; color: #344054; }
+.p9s-v { font-size: 16px; font-weight: 800; color: #101828; text-align: right; }
+.p9s-v.is-empty { color: #667085; font-weight: 600; }
+@media (max-width: 520px) { .p9d-grid { grid-template-columns: 1fr; } .p9-tile-grid.is-four { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }

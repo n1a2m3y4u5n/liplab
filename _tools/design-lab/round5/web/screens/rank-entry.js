@@ -69,7 +69,7 @@ export function render() {
           </div>
 
           <div style="display:flex;flex-direction:column;gap:10px">
-            ${button({ label: '60초 경기 시작', variant: 'primary', icon: 'play-fill', href: '#/rank/play', id: 'rk-start', block: true })}
+            ${button({ label: '60초 경기 시작', variant: 'primary', icon: 'play-fill', href: '#/rank/play?auto=play', id: 'rk-start', block: true })}
             ${button({ label: '리더보드', variant: 'secondary', icon: 'chart', href: '#/rank/board', id: 'rk-board-btn', block: true })}
           </div>
         </section>

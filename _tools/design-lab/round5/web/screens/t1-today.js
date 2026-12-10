@@ -4,7 +4,8 @@ import {
   appHeader, button, wavePair, weekStrip, visIllust, doka, esc, icon,
 } from '../components.js';
 import { USER, TODAY, OPEN_METRICS, WEEKLY_THEME, SERIES_LIST } from '../data.js';
-import { staggerIn } from '../motion.js';
+import { staggerIn, haptic } from '../motion.js';
+import { say, stop as stopTts, preload } from '../tts-play.js';
 
 function ringSvg(pct) {
   const r = 30;
@@ -142,4 +143,18 @@ export function render(ctx) {
 
 export function mount(root) {
   staggerIn(root);
+  preload(TODAY.pair);
+  const onPair = (wp) => {
+    const syll = wp.querySelector('.wave-pair__syll')?.textContent?.trim();
+    if (!syll) return;
+    haptic('select');
+    say(syll);
+  };
+  root.querySelectorAll('.wave-pair').forEach((wp) => {
+    wp.addEventListener('click', () => onPair(wp));
+    wp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPair(wp); }
+    });
+  });
+  return () => stopTts();
 }

@@ -76,53 +76,98 @@ function renderSavedCard(saved) {
   });
 }
 
+const LEVELS = [
+  { id: 'auto', label: '내 수준대로' },
+  { id: 'easy', label: '쉽게' },
+  { id: 'normal', label: '보통' },
+  { id: 'hard', label: '어렵게' },
+];
+const LEVEL_TEXT = {
+  auto: '지난 연습에 맞춰 빠르기·소음을 정해요',
+  easy: '천천히, 조용한 곳, 짧은 문장',
+  normal: '보통 빠르기, 생활 소음 조금',
+  hard: '빠르게, 주변 소음, 긴 문장',
+};
+const minutesOf = (n) => Math.max(1, Math.round(n * 0.5));
+
+function summaryHtml() {
+  const text = (p9State.prompt || '').trim();
+  const g = text ? guessPlaceRole(text) : null;
+  const place = g ? getPlaceMeta(g.place) : null;
+  const other = (p9State.otherRole || '').trim() || (g ? g.role : '');
+  const me = (p9State.myRole || '').trim();
+  const lv = LEVELS.find((l) => l.id === p9State.level) || LEVELS[0];
+  const row = (ic, k, v, empty) => `<div class="p9s-row"><span class="p9s-ic">${icon(ic, { size: 'sm' })}</span><span class="p9s-k">${k}</span><span class="p9s-v${v ? '' : ' is-empty'}">${esc(v || empty)}</span></div>`;
+  return `
+    <div class="p9s-scene">${place ? icon(place.icon, { size: 'lg' }) : icon('chat', { size: 'lg' })}<strong>${esc(text || '상황을 적으면 여기에 미리 보여요')}</strong></div>
+    ${row(place ? place.icon : 'home', '장소', place ? place.label : '', '적은 글로 알아서')}
+    ${row('user', '나', me, '적은 글로 알아서')}
+    ${row('users', '상대', other, '적은 글로 알아서')}
+    ${row('chart', '난이도', lv.label, '')}
+    ${row('chat', '길이', `${p9State.turns}턴 · 약 ${minutesOf(p9State.turns)}분`, '')}
+  `;
+}
+
 function renderBody(emptyOverride = false) {
   const saved = emptyOverride ? [] : getSavedSituations();
-
-  const lenTiles = P9_LENGTHS.map((l) => `
-    <button type="button" class="p9-pick-tile" data-len="${esc(l.id)}" aria-pressed="${p9State.length === l.id}" data-ripple>
-      <span>${esc(l.label)}</span>
-      <span class="p9-pick-tile__meta num">${esc(l.meta)}</span>
-    </button>
+  const levelTiles = LEVELS.map((l) => `
+    <button type="button" class="p9-pick-tile" data-level="${esc(l.id)}" aria-pressed="${p9State.level === l.id}" data-ripple><span>${esc(l.label)}</span></button>
   `).join('');
 
   const inputCard = `<section class="v4-surface" aria-label="상황 입력">
     <div class="v4-wash v4-t1-hero__top" data-type="talk">
-      <div>
-        <span class="v4-kicker" data-type="talk">내 상황 맞춤 대화</span>
-        <h2 class="v4-h1" style="margin-top:8px">어떤 상황을 미리 연습할까요?</h2>
-      </div>
+      <h2 class="v4-h1">어떤 상황을 미리 연습할까요?</h2>
     </div>
     <div class="dc3-say__inner">
       <div class="p9-input-box">
         <label class="sr-only" for="p9-prompt-input">연습할 상황 입력</label>
         <textarea id="p9-prompt-input" class="p9-textarea" placeholder="겪을 상황을 한 줄로 적어 주세요. 예: 다음 주 치과 스케일링">${esc(p9State.prompt)}</textarea>
-        <span class="p9-input-badge" aria-label="입력한 내용은 서버에 저장하지 않아요">
-          ${icon('lock', { size: 'xs' })}
-          <span>저장 안 함</span>
-        </span>
+        <span class="p9-input-badge" aria-label="입력한 내용은 서버에 저장하지 않아요">${icon('lock', { size: 'xs' })}<span>저장 안 함</span></span>
       </div>
     </div>
   </section>`;
 
-  const lengthCard = card({
-    title: '대화 길이',
+  const detailCard = card({
+    title: '자세히 정하기',
     titleSize: 'md',
-    body: `<div class="p9-tile-grid is-two" role="group" aria-label="대화 길이 선택">${lenTiles}</div>`,
-    label: '대화 길이',
+    body: `
+      <div class="p9d-grid">
+        <label class="p9d-field"><span class="p9d-label">내 역할</span>
+          <input id="p9-my-role" class="p9d-input" type="text" maxlength="20" placeholder="예: 환자, 손님, 신입 사원" value="${esc(p9State.myRole)}" /></label>
+        <label class="p9d-field"><span class="p9d-label">상대 역할</span>
+          <input id="p9-other-role" class="p9d-input" type="text" maxlength="20" placeholder="예: 치과 위생사, 은행 직원" value="${esc(p9State.otherRole)}" /></label>
+      </div>
+      <div class="p9d-block">
+        <span class="p9d-label">난이도</span>
+        <div class="p9-tile-grid is-four" role="group" aria-label="난이도 선택">${levelTiles}</div>
+        <p class="p9d-hint" id="p9-level-text">${esc(LEVEL_TEXT[p9State.level] || '')}</p>
+      </div>
+      <div class="p9d-block">
+        <span class="p9d-label">대화 길이 <b class="num" id="p9-turns-out">${p9State.turns}턴 · 약 ${minutesOf(p9State.turns)}분</b></span>
+        <input id="p9-turns" class="p9d-range" type="range" min="2" max="12" step="1" value="${p9State.turns}" aria-label="대화 길이(턴)" />
+        <div class="p9d-scale num" aria-hidden="true"><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span><span>12</span></div>
+      </div>
+    `,
+    label: '자세히 정하기',
+  });
+
+  const summaryCard = card({
+    title: '이렇게 만들어져요',
+    titleSize: 'md',
+    body: `<div class="p9s" id="p9-summary">${summaryHtml()}</div>`,
+    label: '만들어질 대화 미리 보기',
   });
 
   return `
     <div class="p9-setup-grid">
       <div class="p9-setup-col">
         <div data-stagger>${inputCard}</div>
-        <div data-stagger>${lengthCard}</div>
-        <div data-stagger>
-          ${button({ label: '대화 만들기', variant: 'primary', icon: 'chat', id: 'btn-p9-create' })}
-        </div>
+        <div data-stagger>${detailCard}</div>
+        <div data-stagger>${button({ label: '대화 만들기', variant: 'primary', icon: 'chat', id: 'btn-p9-create' })}</div>
       </div>
       <div class="p9-setup-col">
-        <div class="p9-grow" data-stagger>${renderSavedCard(saved)}</div>
+        <div data-stagger>${summaryCard}</div>
+        <div data-stagger>${renderSavedCard(saved)}</div>
       </div>
     </div>
   `;
@@ -159,16 +204,29 @@ export function mount(root, ctx) {
 
   function bind() {
     const textarea = root.querySelector('#p9-prompt-input');
+    const refreshSummary = () => { const el = root.querySelector('#p9-summary'); if (el) el.innerHTML = summaryHtml(); };
     textarea?.addEventListener('input', () => {
       p9State.prompt = textarea.value;
+      refreshSummary();
       });
 
-    root.querySelectorAll('[data-len]').forEach((btn) => {
+    root.querySelector('#p9-my-role')?.addEventListener('input', (e) => { p9State.myRole = e.target.value; refreshSummary(); });
+    root.querySelector('#p9-other-role')?.addEventListener('input', (e) => { p9State.otherRole = e.target.value; refreshSummary(); });
+    root.querySelectorAll('[data-level]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        p9State.length = btn.dataset.len;
+        p9State.level = btn.dataset.level;
         haptic('select');
-        root.querySelectorAll('[data-len]').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
+        root.querySelectorAll('[data-level]').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
+        const t = root.querySelector('#p9-level-text'); if (t) t.textContent = LEVEL_TEXT[p9State.level] || '';
+        refreshSummary();
       });
+    });
+    const range = root.querySelector('#p9-turns');
+    range?.addEventListener('input', () => {
+      p9State.turns = Number(range.value);
+      p9State.length = p9State.turns <= 4 ? 'short' : 'normal';
+      const o = root.querySelector('#p9-turns-out'); if (o) o.textContent = `${p9State.turns}턴 · 약 ${minutesOf(p9State.turns)}분`;
+      refreshSummary();
     });
 
     root.querySelector('#btn-p9-create')?.addEventListener('click', () => {
@@ -180,6 +238,7 @@ export function mount(root, ctx) {
       }
       p9State.prompt = val;
       Object.assign(p9State, guessPlaceRole(val));
+      if (p9State.otherRole.trim()) p9State.role = p9State.otherRole.trim();
       p9State.customTurns = null;
       p9State.captionStart = '';
       haptic('select');

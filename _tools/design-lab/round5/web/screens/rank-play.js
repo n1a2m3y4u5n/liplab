@@ -1,4 +1,4 @@
-// RK2 · 독화 랭킹전 경기 — 소리 꺼짐 · 60초 같은 세트(40문항) · 3D 얼굴 입모양만 · 결과로 연결
+// RK2 · 독화 랭킹전 경기 — 소리 꺼짐 · 60초 공정 같은 세트(40문항) · 3D 정면 기본 + 입 크게(lips 아이콘)
 import { button, progress, visIllust, icon, enhance, esc } from '../components.js';
 import { bubbles, waterWave, haptic, staggerIn, reducedMotion } from '../motion.js';
 import { RANK_SEASON } from '../data.js';
@@ -6,7 +6,7 @@ import { mountHead3D } from './practice-3d.js';
 import { ensurePracticeCSS } from './practice-extra.js';
 import { RANK_WEEK_TITLE, RANK_SET_ITEMS } from './play-gm1-data.js';
 import {
-  ensureGm1CSS, getRankBestScore, setRankLastScore, setRankHardWords,
+  ensureGm1CSS, getRankJoined, getRankBestScore, setRankLastScore, setRankHardWords,
 } from './play-gm1-shared.js';
 
 function ring(sec, maxSec = 60) {
@@ -24,13 +24,11 @@ function ring(sec, maxSec = 60) {
 
 function renderStart() {
   const best = getRankBestScore();
+  const joined = getRankJoined();
   return `<div class="gm1-shell" data-phase="start">
-    <section class="gm1-hero-box" data-type="lips" data-stagger aria-label="독화 랭킹전 경기 안내">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center">
-        <span class="gm1-tag" data-tone="mute">${icon('speaker-off', { size: 'xs' })}<span>소리 꺼짐 · 공정 경기</span></span>
-        <span class="gm1-tag" data-tone="lips">${esc(RANK_SEASON.league)}</span>
-      </div>
-      <div style="width:clamp(140px,18vw,210px);height:clamp(112px,14vw,166px);display:grid;place-items:center">
+    <section class="gm1-hero-box" data-type="listen" data-stagger aria-label="독화 랭킹전 경기 안내">
+      <span class="gm1-status-note">${icon('speaker-off', { size: 'xs' })}<span>소리 꺼짐 · ${esc(RANK_SEASON.league)} 공정 경기</span></span>
+      <div class="gm1-start-art" style="width:clamp(150px,19vw,230px);height:clamp(118px,15vw,180px);display:grid;place-items:center">
         ${visIllust('intro-feat-lipread', { decorative: true })}
       </div>
       <h1 class="gm1-title">${esc(RANK_WEEK_TITLE)}</h1>
@@ -38,18 +36,21 @@ function renderStart() {
     </section>
 
     <section class="gm1-card" data-stagger aria-label="경기 규칙과 시작">
-      <div class="gm1-stat-pair">
-        <div class="gm1-stat-box">
-          <span class="gm1-stat-box__k">이번 주 최고</span>
-          <span class="gm1-stat-box__v num">${best}문제</span>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="gm1-stat-pair">
+          <div class="gm1-stat-box">
+            <span class="gm1-stat-box__k">이번 주 최고</span>
+            <span class="gm1-stat-box__v num">${best}문제</span>
+          </div>
+          <div class="gm1-stat-box">
+            <span class="gm1-stat-box__k">랭킹 참여</span>
+            <span class="gm1-stat-box__v">${joined ? '참여 중' : '내 기록만'}</span>
+          </div>
         </div>
-        <div class="gm1-stat-box">
-          <span class="gm1-stat-box__k">공정 세트</span>
-          <span class="gm1-stat-box__v num">60초 · ${RANK_SET_ITEMS.length}문항</span>
-        </div>
+        <p class="gm1-lead">공정 경기를 위해 소리와 자막 힌트 없이 40문항 같은 세트로 진행해요.</p>
       </div>
 
-      <div class="gm1-actions" style="margin-top:4px">
+      <div class="gm1-actions">
         ${button({ label: '60초 공정 경기 시작', variant: 'primary', icon: 'play-fill', id: 'rk-go-play', block: true })}
         ${button({ label: '리더보드 보기', variant: 'secondary', href: '#/rank/board', block: true })}
       </div>
@@ -60,10 +61,10 @@ function renderStart() {
 function renderPlay(item, { idx, score, sec, camView, isFallback }) {
   return `<div class="gm1-shell is-wide-left" data-phase="play">
     <section class="gm1-card" data-stagger aria-label="소리 꺼짐 3D 얼굴 무대">
-      <div class="gm1-hud">
+      <div class="gm1-hud" style="background:var(--c-brand-tint);padding:10px 14px;border-radius:16px">
         <div class="gm1-hud__left">
-          <span class="gm1-tag" data-tone="mute">${icon('speaker-off', { size: 'xs' })}<span>소리 꺼짐 · 같은 세트</span></span>
-          <span class="gm1-tag num" id="rk-qnum">${idx + 1} / ${RANK_SET_ITEMS.length}</span>
+          <span class="gm1-status-note" style="color:var(--c-brand-ink)">${icon('speaker-off', { size: 'xs' })}<span>${esc(RANK_SEASON.league)} 공정 경기</span></span>
+          <span class="gm1-meta-line num" data-tone="brand" id="rk-qnum">${idx + 1} / ${RANK_SET_ITEMS.length}</span>
         </div>
         ${ring(sec)}
       </div>
@@ -75,7 +76,7 @@ function renderPlay(item, { idx, score, sec, camView, isFallback }) {
         </div>
         <div class="gm1-stage-fallback" id="rk-fallback"${isFallback ? '' : ' hidden'}>
           <div style="width:128px;height:96px">${visIllust('intro-feat-lipread', { decorative: true })}</div>
-          <div class="gm1-mouth-cue" id="rk-fb-cue">${[...item.w].length}글자 · 입모양 보기</div>
+          <div class="gm1-hint-bar" id="rk-fb-cue">같은 세트 ${idx + 1}번 문제 · 입모양 보기</div>
         </div>
       </div>
 
@@ -84,7 +85,7 @@ function renderPlay(item, { idx, score, sec, camView, isFallback }) {
           ${icon('replay', { size: 'xs' })}<span>다시 보기</span>
         </button>
         <button type="button" class="gm1-ctrl-btn" id="rk-zoom" aria-pressed="${camView === 'mouth'}">
-          ${icon('eye', { size: 'xs' })}<span>입 크게</span>
+          ${icon('lips', { size: 'xs' })}<span>입 크게</span>
         </button>
       </div>
     </section>
@@ -119,9 +120,10 @@ export function mount(root, ctx) {
   let idx = 0;
   let score = 0;
   let sec = 60;
-  let camView = 'mouth';
+  let camView = 'front';
   let isFallback = ctx.query.get('no3d') === '1';
   let locked = false;
+  let pausedForReview = false;
   let headCtl = null;
   let tickTimer = 0;
   let nextTimer = 0;
@@ -133,7 +135,7 @@ export function mount(root, ctx) {
   const demoSec = Number(ctx.query.get('sec'));
   const startSec = Number.isFinite(demoSec) && demoSec >= 5 && demoSec <= 60 ? demoSec : 60;
 
-  ctx.setFocusProgress(0, startSec);
+  ctx.setFocusProgress(0, 0);
 
   const disposeHead = () => {
     if (headCtl) {
@@ -174,7 +176,7 @@ export function mount(root, ctx) {
       headCtl.play(item.s || 1);
     }
     const cue = root.querySelector('#rk-fb-cue');
-    if (cue) cue.textContent = `${[...item.w].length}글자 · 입모양 재생 중`;
+    if (cue) cue.textContent = `같은 세트 ${idx + 1}번 문제 · 입모양 재생 중`;
   };
 
   const updateTimerUI = () => {
@@ -198,6 +200,7 @@ export function mount(root, ctx) {
     const item = RANK_SET_ITEMS[idx];
     if (!seenWords.includes(item.w)) seenWords.push(item.w);
     locked = false;
+    pausedForReview = false;
 
     const qNum = root.querySelector('#rk-qnum');
     if (qNum) qNum.textContent = `${idx + 1} / ${RANK_SET_ITEMS.length}`;
@@ -206,8 +209,9 @@ export function mount(root, ctx) {
 
     const optsWrap = root.querySelector('#rk-opts');
     if (!optsWrap) return;
+    const isLong = item.w.length >= 7 || item.k === '짧은 문장';
     optsWrap.innerHTML = item.o.map((opt) => `
-      <button type="button" class="gm1-opt" data-opt="${esc(opt)}" data-ripple>
+      <button type="button" class="gm1-opt${isLong ? ' is-long' : ''}" data-opt="${esc(opt)}" data-ripple>
         <span>${esc(opt)}</span>
       </button>
     `).join('');
@@ -233,6 +237,7 @@ export function mount(root, ctx) {
             if (idx < RANK_SET_ITEMS.length) playWord3D(RANK_SET_ITEMS[idx]);
           }, reducedMotion() ? 200 : 380);
         } else {
+          pausedForReview = true;
           if (!missedWords.includes(item.w)) missedWords.push(item.w);
           tile.classList.add('is-soft-miss');
           waterWave(tile);
@@ -246,7 +251,7 @@ export function mount(root, ctx) {
             fb.className = 'gm1-soft-retry';
             fb.innerHTML = `
               <span>정답은 ‘${esc(item.w)}’예요.</span>
-              <span style="display:inline-flex;gap:6px;flex-shrink:0">
+              <span style="display:inline-flex;gap:8px;flex-shrink:0">
                 <button type="button" class="gm1-soft-retry__btn" id="rk-fb-replay">다시 보기</button>
                 <button type="button" class="gm1-soft-retry__btn" id="rk-fb-next">다음</button>
               </span>
@@ -268,7 +273,7 @@ export function mount(root, ctx) {
             idx += 1;
             bindQuestion();
             if (idx < RANK_SET_ITEMS.length) playWord3D(RANK_SET_ITEMS[idx]);
-          }, 1800);
+          }, 3600);
         }
       });
     });
@@ -281,6 +286,7 @@ export function mount(root, ctx) {
     idx = 0;
     score = 0;
     sec = startSec;
+    pausedForReview = false;
     missedWords.length = 0;
     seenWords.length = 0;
 
@@ -288,7 +294,7 @@ export function mount(root, ctx) {
     paintSlot(renderPlay(first, { idx, score, sec, camView, isFallback }));
     updateTimerUI();
 
-    const extra = ctx.setFocusExtra(`<button type="button" class="btn btn-tertiary" id="rk-finish-early" style="min-height:40px;padding:0 12px">결과 보기</button>`);
+    const extra = ctx.setFocusExtra(`<button type="button" class="btn btn-tertiary" id="rk-finish-early" style="min-height:44px;padding:0 14px;font-size:15px">결과 보기</button>`);
     extra?.querySelector('#rk-finish-early')?.addEventListener('click', finishMatch);
 
     const canvas = root.querySelector('#rk-canvas');
@@ -330,7 +336,7 @@ export function mount(root, ctx) {
     bindQuestion();
 
     tickTimer = window.setInterval(() => {
-      if (phase !== 'play') return;
+      if (phase !== 'play' || pausedForReview) return;
       sec = Math.max(0, sec - 1);
       updateTimerUI();
       if (sec === 0) finishMatch();
@@ -341,7 +347,7 @@ export function mount(root, ctx) {
     stopTimers();
     disposeHead();
     phase = 'start';
-    ctx.setFocusProgress(0, startSec);
+    ctx.setFocusProgress(0, 0);
     ctx.setFocusExtra('');
     paintSlot(renderStart());
     root.querySelector('#rk-go-play')?.addEventListener('click', () => {

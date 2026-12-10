@@ -1,11 +1,11 @@
-// G3 · 상황 챌린지 — 8개 상황 × 105문항 · 단계별 소음·속도 상승 · 자막·입모양 보기 지원 · 몇 손님 기록
+// G3 · 상황 챌린지 — 8개 상황 · 정화된 자연 문항 · 답 전 자막 스포일러 차단(자막/입모양 1탭 선택) · 단계별 소음·속도 상승
 import { button, progress, icon, enhance, esc } from '../components.js';
 import { bubbles, waterWave, haptic, staggerIn, reducedMotion } from '../motion.js';
 import { mountHead3D } from './practice-3d.js';
 import { ensurePracticeCSS } from './practice-extra.js';
 import { SITUATION_LIST } from './play-gm1-data.js';
 import {
-  ensureGm1CSS, getBest, setBest, speakKorean, stopSpeech, createAmbientNoise,
+  ensureGm1CSS, getBest, setBest, sayText, stopSpeech, preloadSpeech, createAmbientNoise,
   renderGameResult, bindSaveCardButtons,
 } from './play-gm1-shared.js';
 
@@ -17,39 +17,42 @@ const STAGE_CFG = [
 ];
 
 function getStageCfg(served) {
-  const idx = Math.min(STAGE_CFG.length - 1, Math.floor(served / 2));
-  return STAGE_CFG[idx];
+  return STAGE_CFG[Math.min(STAGE_CFG.length - 1, Math.floor(served / 2))];
 }
 
-function counterSvg(sit, stage) {
-  const extraPlant = stage >= 2
-    ? `<rect x="358" y="168" width="26" height="44" rx="8" fill="#15803D"/><rect x="354" y="208" width="34" height="22" rx="6" fill="${sit.accent}"/>`
-    : '';
-  const signTop = stage >= 3
-    ? `<rect x="116" y="40" width="208" height="42" rx="14" fill="${sit.tint}"/><rect x="148" y="54" width="144" height="14" rx="7" fill="${sit.accent}" opacity="0.45"/>`
-    : '';
-  return `<svg viewBox="0 0 440 245" style="width:100%;max-width:340px;height:auto" role="img" aria-label="${esc(sit.shortName)} ${stage}단계 카운터">
-    <ellipse cx="220" cy="230" rx="176" ry="11" fill="#101828" fill-opacity="0.08"/>
-    ${signTop}
-    <rect x="76" y="88" width="288" height="138" rx="22" fill="#FFFFFF"/>
-    <rect x="66" y="80" width="308" height="32" rx="16" fill="${sit.accent}"/>
-    <rect x="108" y="132" width="128" height="68" rx="14" fill="${sit.tint}"/>
-    <rect x="260" y="138" width="68" height="88" rx="14" fill="#101828"/>
-    <circle cx="172" cy="170" r="22" fill="#155DFC"/>
-    <circle cx="165" cy="167" r="3.2" fill="#FFFFFF"/><circle cx="179" cy="167" r="3.2" fill="#FFFFFF"/>
-    <path d="M165 176 Q 172 182 179 176" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" fill="none"/>
-    ${extraPlant}
+function sceneDetailSvg(sit) {
+  // 8개 장소별 고유 소품·디테일 일러스트
+  const details = {
+    cafe: `<rect x="270" y="138" width="44" height="34" rx="8" fill="#FFFFFF" stroke="${sit.accent}" stroke-width="3"/><path d="M314 146 H322 A6 6 0 0 1 322 162 H314" fill="none" stroke="${sit.accent}" stroke-width="3"/><rect x="130" y="42" width="180" height="32" rx="10" fill="${sit.tint}"/><rect x="150" y="53" width="84" height="10" rx="5" fill="${sit.accent}" opacity="0.6"/>`,
+    convenience: `<rect x="256" y="134" width="76" height="44" rx="10" fill="${sit.tint}"/><rect x="268" y="144" width="16" height="24" rx="4" fill="${sit.accent}"/><rect x="292" y="144" width="16" height="24" rx="4" fill="#60A5FA"/><rect x="314" y="144" width="10" height="24" rx="3" fill="#0F766E"/>`,
+    pharmacy: `<rect x="274" y="132" width="44" height="44" rx="12" fill="${sit.tint}"/><rect x="292" y="140" width="8" height="28" rx="3" fill="${sit.accent}"/><rect x="282" y="150" width="28" height="8" rx="3" fill="${sit.accent}"/>`,
+    bank: `<rect x="254" y="132" width="80" height="48" rx="12" fill="#101828"/><text x="294" y="163" text-anchor="middle" fill="#FFFFFF" font-size="19" font-weight="800">104</text>`,
+    delivery: `<rect x="258" y="136" width="72" height="50" rx="10" fill="#FEF3C7" stroke="#B45309" stroke-width="3"/><line x1="258" y1="156" x2="330" y2="156" stroke="#B45309" stroke-width="3"/><rect x="286" y="136" width="16" height="20" fill="#F59E0B" opacity="0.5"/>`,
+    restaurant: `<ellipse cx="294" cy="166" rx="36" ry="16" fill="${sit.tint}" stroke="${sit.accent}" stroke-width="3"/><path d="M276 146 Q280 134 276 126 M294 144 Q298 132 294 124 M312 146 Q316 134 312 126" stroke="${sit.accent}" stroke-width="3" stroke-linecap="round" fill="none"/>`,
+    gov_office: `<rect x="254" y="130" width="80" height="54" rx="10" fill="${sit.tint}" stroke="${sit.accent}" stroke-width="2.5"/><line x1="270" y1="148" x2="318" y2="148" stroke="${sit.accent}" stroke-width="3" stroke-linecap="round"/><line x1="270" y1="164" x2="306" y2="164" stroke="${sit.accent}" stroke-width="3" stroke-linecap="round"/>`,
+    hair_salon: `<rect x="262" y="122" width="64" height="68" rx="28" fill="#EFF6FF" stroke="${sit.accent}" stroke-width="3.5"/><line x1="278" y1="138" x2="294" y2="154" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>`,
+  }[sit.id] || '';
+
+  return `<svg viewBox="0 0 440 226" style="width:100%;max-width:360px;height:auto" role="img" aria-label="${esc(sit.shortName)} 카운터">
+    <ellipse cx="220" cy="212" rx="176" ry="10" fill="#101828" fill-opacity="0.07"/>
+    <rect x="72" y="84" width="296" height="126" rx="22" fill="#FFFFFF"/>
+    <rect x="64" y="76" width="312" height="28" rx="14" fill="${sit.accent}"/>
+    <rect x="102" y="124" width="132" height="68" rx="16" fill="${sit.tint}"/>
+    <circle cx="168" cy="158" r="22" fill="#155DFC"/>
+    <circle cx="161" cy="155" r="3" fill="#FFFFFF"/><circle cx="175" cy="155" r="3" fill="#FFFFFF"/>
+    <path d="M161 164 Q 168 170 175 164" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+    ${details}
   </svg>`;
 }
 
 function renderStart(selectedSit) {
-  const overallBest = getBest('situation', 12);
+  const overallBest = getBest('situation', 0);
   const tiles = SITUATION_LIST.map((s) => {
     const b = getBest(`sit_${s.id}`, 0);
     return `<button type="button" class="gm1-sit-tile" data-sit-pick="${esc(s.id)}" aria-pressed="${s.id === selectedSit.id}" data-ripple>
       <div class="gm1-sit-tile__top">
         <span class="gm1-sit-tile__ico" aria-hidden="true">${icon(s.icon, { size: 'sm', fill: true })}</span>
-        <span class="gm1-sit-tile__best num">${b > 0 ? `최고 ${b}손님` : `${s.totalCount}문항`}</span>
+        <span class="gm1-sit-tile__best num">${b > 0 ? `최고 ${b}손님` : '도전 전'}</span>
       </div>
       <span class="gm1-sit-tile__name">${esc(s.shortName)}</span>
     </button>`;
@@ -62,12 +65,12 @@ function renderStart(selectedSit) {
           <h1 class="gm1-title">상황 챌린지 · 8개 장소</h1>
           <p class="gm1-lead" style="margin-top:4px">소음 속 손님 말을 듣고 알맞은 행동을 골라 보세요.</p>
         </div>
-        <span class="gm1-tag num" data-tone="talk">전체 최고 ${overallBest}손님</span>
+        <span class="gm1-meta-line num" data-tone="talk"><strong>전체 최고 ${overallBest}손님</strong></span>
       </div>
 
       <div class="gm1-sit-grid" role="group" aria-label="8개 상황 선택">${tiles}</div>
 
-      <div class="gm1-actions is-row" style="margin-top:2px">
+      <div class="gm1-actions is-row">
         ${button({ label: `${selectedSit.shortName} 손님 맞이 시작`, variant: 'primary', icon: 'play-fill', id: 'gs-start', block: true })}
         ${button({ label: '놀이로 돌아가기', variant: 'secondary', href: '#/play', block: true })}
       </div>
@@ -75,9 +78,8 @@ function renderStart(selectedSit) {
   </div>`;
 }
 
-function renderPlay(sit, item, { served, best, lives, captionOn, lipOn, speaking }) {
+function renderPlay(sit, item, { served, best, lives, captionOn, lipOn, speaking, revealed }) {
   const st = getStageCfg(served);
-  const chancesHtml = [0, 1, 2].map((i) => `<span class="gm1-chance-dot${i >= lives ? ' is-used' : ''}"></span>`).join('');
   const visualBlock = lipOn
     ? `<div class="gm1-sit-lip-box" aria-label="입모양 보기 무대">
         <canvas id="gs-3d-canvas"></canvas>
@@ -85,26 +87,29 @@ function renderPlay(sit, item, { served, best, lives, captionOn, lipOn, speaking
           <div class="lip-loading-bar">${progress({ value: 0.65, max: 1, size: 'tank', label: '3D 입모양 준비 중' })}</div>
         </div>
       </div>`
-    : `<div id="gs-counter-svg" style="width:100%;display:grid;place-items:center">${counterSvg(sit, st.stage)}</div>`;
+    : `<div id="gs-counter-svg" style="width:100%;display:grid;place-items:center">${sceneDetailSvg(sit)}</div>`;
+
+  // 답하기 전 기본 자막 스포일러 차단! (자막 버튼을 켰거나 답을 고른 뒤에만 문장 공개)
+  const bubbleText = (captionOn || revealed)
+    ? `“${esc(item.t)}”`
+    : (speaking ? '손님이 말하고 있어요… 귀 기울여 들어 보세요' : '다시 듣거나 자막·입모양을 켜서 확인해요');
 
   return `<div class="gm1-shell is-wide-left" data-phase="play">
     <section class="gm1-card" data-stagger aria-label="${esc(sit.title)} 무대">
       <div class="gm1-hud">
         <div class="gm1-hud__left">
-          <span class="gm1-tag" data-tone="${esc(sit.type)}" id="gs-stage-tag">${esc(st.label)}</span>
-          <span class="gm1-tag num" id="gs-best-tag">최고 ${best}손님</span>
+          <span class="gm1-meta-line" data-tone="talk"><strong>${esc(st.label)}</strong></span>
+          <span class="gm1-meta-line num" id="gs-best-tag">최고 ${best}손님</span>
+          <span class="gm1-meta-line num" id="gs-lives-txt">여유 ${lives}번</span>
         </div>
-        <div style="display:flex;align-items:center;gap:10px">
-          <div class="gm1-chances" id="gs-chances" aria-label="남은 여유 ${lives}번">${chancesHtml}</div>
-          <span class="gm1-result-num num" style="font-size:30px" id="gs-served">${served}</span><span class="gm1-result-unit" style="font-size:15px">손님</span>
+        <div>
+          <span class="gm1-result-num num" style="font-size:32px" id="gs-served">${served}</span><span class="gm1-result-unit" style="font-size:16px">손님</span>
         </div>
       </div>
 
       <div class="gm1-sit-stage" data-type="${esc(sit.type)}">
         ${visualBlock}
-        <div class="gm1-sit-bubble" id="gs-bubble" aria-live="polite">
-          ${captionOn ? `“${esc(item.t)}”` : (speaking ? '손님이 말하고 있어요…' : '다시 듣거나 자막을 켜서 확인해요')}
-        </div>
+        <div class="gm1-sit-bubble" id="gs-bubble" aria-live="polite">${bubbleText}</div>
       </div>
 
       <div class="gm1-ctrl-bar" role="group" aria-label="듣기와 보기 조절">
@@ -115,7 +120,7 @@ function renderPlay(sit, item, { served, best, lives, captionOn, lipOn, speaking
           ${icon('text-aa', { size: 'xs' })}<span>자막</span>
         </button>
         <button type="button" class="gm1-ctrl-btn" id="gs-lip" aria-pressed="${lipOn}">
-          ${icon('eye', { size: 'xs' })}<span>입모양</span>
+          ${icon('lips', { size: 'xs' })}<span>입모양</span>
         </button>
       </div>
     </section>
@@ -123,7 +128,7 @@ function renderPlay(sit, item, { served, best, lives, captionOn, lipOn, speaking
     <section class="gm1-card" data-stagger aria-label="행동 고르기">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
         <h1 class="gm1-title" style="font-size:clamp(19px,1.9vw,24px)">${esc(sit.shortName)} · ${esc(item.cu)}</h1>
-        <span class="t-meta num">${sit.totalCount}문항</span>
+        <span class="gm1-meta-line num">${served + 1}번째 손님</span>
       </div>
 
       <div class="gm1-opts" id="gs-opts" role="group" aria-label="손님 요청 고르기">
@@ -154,8 +159,8 @@ export function mount(root, ctx) {
   let idx = 0;
   let served = 0;
   let lives = 3;
-  let captionOn = true; // 소리를 못 듣는 분도 즉시 진행 가능, 1탭으로 끄기 가능
-  let lipOn = false;
+  let captionOn = false; // 기본 꺼짐(답 전 자막 스포일러 차단) · 1탭으로 즉시 켜기 가능
+  let lipOn = true; // 무음 사용자도 진입 즉시 3D 입모양 단서를 볼 수 있게 기본 켜짐
   let speaking = false;
   let locked = false;
   let headCtl = null;
@@ -166,7 +171,7 @@ export function mount(root, ctx) {
   const seenWords = [];
   const noise = createAmbientNoise();
 
-  ctx.setFocusProgress(0, 10);
+  ctx.setFocusProgress(0, 0);
 
   const disposeHead = () => {
     if (headCtl) {
@@ -185,7 +190,6 @@ export function mount(root, ctx) {
   };
 
   const buildOrderPool = (s) => {
-    // 단계(band 1→2→3→4) 순으로 자연스럽게 섞어 단계가 올라가며 어려워지게 구성
     const out = [];
     for (let b = 1; b <= 4; b += 1) {
       const part = s.items.filter((it) => it.b === b);
@@ -204,7 +208,7 @@ export function mount(root, ctx) {
     noise.setLevel(0);
     disposeHead();
     phase = 'start';
-    ctx.setFocusProgress(0, 10);
+    ctx.setFocusProgress(0, 0);
     ctx.setFocusExtra('');
 
     paintSlot(renderStart(sit));
@@ -232,19 +236,19 @@ export function mount(root, ctx) {
     noise.setLevel(0);
     disposeHead();
     phase = 'result';
-    ctx.setFocusProgress(10, 10);
+    ctx.setFocusProgress(0, 0);
     ctx.setFocusExtra('');
 
-    const isNewSitBest = setBest(`sit_${sit.id}`, served);
-    const isNewOverall = setBest('situation', served);
-    const sitBest = getBest(`sit_${sit.id}`, served);
+    const isNewSitBest = served > 0 && setBest(`sit_${sit.id}`, served);
+    const isNewOverall = served > 0 && setBest('situation', served);
+    const sitBest = getBest(`sit_${sit.id}`, 0);
     const stageReached = getStageCfg(served).stage;
     const hard = missedWords.length ? missedWords.slice(0, 3) : seenWords.slice(0, 3);
 
     paintSlot(renderGameResult({
       type: sit.type,
       tag: `${sit.shortName} 상황 챌린지`,
-      title: served >= 5 ? `${served}손님까지 차분히 맞이했어요!` : '손님 응대를 마쳤어요!',
+      title: served >= 5 ? `${served}손님까지 차분히 맞이했어요!` : served > 0 ? '손님 응대를 마쳤어요!' : '손님 맞이를 체험했어요',
       scoreNum: served,
       scoreUnit: '손님',
       bestNum: sitBest,
@@ -256,8 +260,8 @@ export function mount(root, ctx) {
       hardKind: sit.shortName,
       retryId: 'gs-retry',
       retryLabel: `${sit.shortName} 다시 도전`,
-      secondaryHtml: button({ label: '다른 상황 고르기', variant: 'secondary', id: 'gs-pick-other', block: true }),
-      pose: served >= 4 ? 'cheer' : 'happy',
+      secondaryHtml: button({ label: '다른 상황', variant: 'secondary', id: 'gs-pick-other', block: true }),
+      pose: served >= 4 ? 'cheer' : served > 0 ? 'happy' : 'rest',
     }));
 
     bindSaveCardButtons(root);
@@ -271,26 +275,38 @@ export function mount(root, ctx) {
     });
   };
 
-  const playCustomerVoice = (item) => {
+  const playCustomerVoice = (item, overrideRate) => {
     const st = getStageCfg(served);
-    noise.setLevel(st.noiseLv);
+    const rate = overrideRate || st.rate;
+    noise.setLevel(overrideRate ? Math.max(0, st.noiseLv - 1) : st.noiseLv);
     speaking = true;
     const bub = root.querySelector('#gs-bubble');
-    if (bub && !captionOn) bub.textContent = '손님이 말하고 있어요…';
+    if (bub && !captionOn && !locked) bub.textContent = '손님이 말하고 있어요… 귀 기울여 들어 보세요';
 
-    if (lipOn && headCtl) {
-      headCtl.setText(item.t);
-      headCtl.play(st.rate);
-    }
+    let mouthStarted = false;
+    const startMouth = (durSec) => {
+      if (!lipOn || !headCtl || mouthStarted) return;
+      mouthStarted = true;
+      const track = headCtl.setText(item.t);
+      const speed = durSec > 0 && track?.duration
+        ? Math.max(0.5, Math.min(2.0, track.duration / durSec))
+        : rate;
+      headCtl.play(speed);
+    };
 
-    speakKorean(item.t, {
-      rate: st.rate,
+    sayText(item.t, {
+      speaker: 'ming_f_adult',
+      rate,
+      onDuration(durSec) {
+        startMouth(durSec);
+      },
       onEnd() {
         speaking = false;
         const b = root.querySelector('#gs-bubble');
-        if (b && !captionOn) b.textContent = '다시 듣거나 자막을 켜서 확인해요';
+        if (b && !captionOn && !locked) b.textContent = '다시 듣거나 자막·입모양을 켜서 확인해요';
       },
     });
+    if (lipOn && headCtl && !mouthStarted) startMouth(0);
   };
 
   const mountLip3DIfNeeded = (item) => {
@@ -301,7 +317,7 @@ export function mount(root, ctx) {
     if (!canvas) return;
     headCtl = mountHead3D(canvas, {
       text: item.t,
-      camera: 'mouth',
+      camera: 'front',
       onState(st) {
         if (disposed || phase !== 'play') return;
         if (st === 'ready') {
@@ -322,7 +338,7 @@ export function mount(root, ctx) {
     const sitBest = Math.max(getBest(`sit_${sit.id}`, 0), served);
 
     paintSlot(renderPlay(sit, item, {
-      served, best: sitBest, lives, captionOn, lipOn, speaking: true,
+      served, best: sitBest, lives, captionOn, lipOn, speaking: true, revealed: false,
     }));
     ctx.setFocusProgress(Math.min(10, served + 1), 10);
 
@@ -340,7 +356,7 @@ export function mount(root, ctx) {
       const btn = root.querySelector('#gs-cap');
       btn?.setAttribute('aria-pressed', String(captionOn));
       const bub = root.querySelector('#gs-bubble');
-      if (bub) bub.textContent = captionOn ? `“${item.t}”` : '다시 듣거나 자막을 켜서 확인해요';
+      if (bub) bub.textContent = captionOn ? `“${item.t}”` : '다시 듣거나 자막·입모양을 켜서 확인해요';
     });
 
     root.querySelector('#gs-lip')?.addEventListener('click', () => {
@@ -357,6 +373,10 @@ export function mount(root, ctx) {
         if (locked || phase !== 'play') return;
         const ok = tile.dataset.ans === item.ans;
         locked = true;
+
+        // 답을 고른 뒤에는 실제 말 문장을 보여 줌
+        const bub = root.querySelector('#gs-bubble');
+        if (bub) bub.textContent = `“${item.t}”`;
 
         if (ok) {
           served += 1;
@@ -376,9 +396,8 @@ export function mount(root, ctx) {
             if (phase !== 'play' || disposed) return;
             idx += 1;
             renderCurrentCustomer();
-          }, reducedMotion() ? 260 : 520);
+          }, reducedMotion() ? 260 : 540);
         } else {
-          // 틀린 반응: 빨간 X 금지 — 다시 들어 볼 수 있게!
           lives -= 1;
           if (!missedWords.includes(item.t)) missedWords.push(item.t);
           tile.classList.add('is-soft-miss');
@@ -388,23 +407,23 @@ export function mount(root, ctx) {
           });
           haptic('select');
 
-          const dots = root.querySelectorAll('#gs-chances .gm1-chance-dot');
-          dots.forEach((d, i) => d.classList.toggle('is-used', i >= lives));
+          const lvTxt = root.querySelector('#gs-lives-txt');
+          if (lvTxt) lvTxt.textContent = `여유 ${Math.max(0, lives)}번`;
 
           if (fb) {
             fb.hidden = false;
             fb.className = 'gm1-soft-retry';
             const endNext = lives <= 0;
             fb.innerHTML = `
-              <span>다시 한번 들어 볼까요?</span>
-              <span style="display:inline-flex;gap:6px;flex-shrink:0">
-                <button type="button" class="gm1-soft-retry__btn" id="gs-fb-replay">다시 듣기</button>
+              <span>천천히 다시 들어 볼까요?</span>
+              <span style="display:inline-flex;gap:8px;flex-shrink:0">
+                <button type="button" class="gm1-soft-retry__btn" id="gs-fb-replay">0.75배 듣기</button>
                 <button type="button" class="gm1-soft-retry__btn" id="gs-fb-next">${endNext ? '결과 보기' : '다음 손님'}</button>
               </span>
             `;
             fb.querySelector('#gs-fb-replay')?.addEventListener('click', () => {
               clearTimeout(nextTimer);
-              playCustomerVoice(item);
+              playCustomerVoice(item, 0.75);
             });
             fb.querySelector('#gs-fb-next')?.addEventListener('click', () => {
               clearTimeout(nextTimer);
@@ -417,7 +436,7 @@ export function mount(root, ctx) {
             if (phase !== 'play' || disposed) return;
             if (lives <= 0) showResult();
             else { idx += 1; renderCurrentCustomer(); }
-          }, 2600);
+          }, 4200);
         }
       });
     });
@@ -426,13 +445,14 @@ export function mount(root, ctx) {
   const startPlay = () => {
     phase = 'play';
     pool = buildOrderPool(sit);
+    preloadSpeech(pool.slice(0, 6).map((it) => it.t));
     idx = 0;
     served = 0;
     lives = 3;
     missedWords.length = 0;
     seenWords.length = 0;
 
-    const extra = ctx.setFocusExtra(`<button type="button" class="btn btn-tertiary" id="gs-finish-early" style="min-height:40px;padding:0 12px">마치기</button>`);
+    const extra = ctx.setFocusExtra(`<button type="button" class="btn btn-tertiary" id="gs-finish-early" style="min-height:44px;padding:0 14px;font-size:15px">결과 보기</button>`);
     extra?.querySelector('#gs-finish-early')?.addEventListener('click', showResult);
 
     renderCurrentCustomer();

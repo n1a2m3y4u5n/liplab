@@ -8,6 +8,7 @@ import { icon, iconButton, progress, setProgress, enhance, installPressFeedback,
 import { initTheme, mountThemeSwitcher } from './theme.js';
 import { showLoading } from './loading.js';
 import { applyPrefs } from './screens/dc1-extra.js';
+import { stop as stopTts } from './tts-play.js';
 
 const TABS = [
   { id: 'today', label: '오늘', icon: 'home', href: '#/today' },
@@ -139,6 +140,7 @@ async function mountErrorScreen(seq, kind, { from = '', retry = lastValidHash } 
 
 async function renderRoute() {
   const seq = ++renderSeq;
+  stopTts();
   closeAllOverlays();
   const { path, query, isRoot } = parseHash();
   const found = ROUTE_MAP.get(path);

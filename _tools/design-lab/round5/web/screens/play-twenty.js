@@ -1,10 +1,10 @@
-// G6 · 스무고개 — 2D 도카가 문제를 내고 "네"/"아니요"를 소리와 입모양으로 답함 · 150개 정답 (games.json)
+// G6 · 스무고개 — 2D 도카가 "네"/"아니요"를 소리와 입모양으로 답하고 단서 수첩에 모으는 추리 놀이 · 150정답 (games.json)
 import { icon, esc } from '../components.js';
 import { haptic, staggerIn } from '../motion.js';
 import { TWENTY_ITEMS } from './play-gm2-data.js';
 import {
-  ensureGm2Css, getBest, saveBest, speakKo, stopSpeak,
-  renderDokaFull, renderLipGuideHtml, updateLipGuide, mouthPathsFromViseme,
+  ensureGm2Css, clearStaleToasts, getBest, saveBest, speakKo,
+  renderDokaFull, renderLipGuideHtml, updateLipGuide,
   celebrateHit, gentleRetry, renderResultScreen, bindResultScreen,
   unlockNextDokaItem, pickSessionItems,
 } from './play-gm2-common.js';
@@ -38,12 +38,11 @@ function buildQuestions(item, seed) {
   const allCats = Object.keys(CATEGORY_QUESTIONS);
   const wrongCat = allCats[(allCats.indexOf(item.category) + 2 + (seed % 4)) % allCats.length];
   const qs = [
-    { id: 'q1', text: CATEGORY_QUESTIONS[item.category] || '우리 주변에 있는 것인가요?', yes: true, reply: `네! ${item.category} 쪽이에요.` },
-    { id: 'q2', text: CATEGORY_QUESTIONS[wrongCat] || '바다에서만 볼 수 있나요?', yes: false, reply: `아니요, ${wrongCat}은 아니에요.` },
-    { id: 'q3', text: hintToQuestion(item.hints[0]), yes: true, reply: `네! ${item.hints[0]}` },
-    { id: 'q4', text: hintToQuestion(item.hints[1]), yes: true, reply: `네! ${item.hints[1]}` },
+    { id: 'q1', text: CATEGORY_QUESTIONS[item.category] || '우리 주변에 있는 것인가요?', yes: true, shortClue: `${item.category} 쪽`, reply: `네! ${item.category} 쪽이에요.` },
+    { id: 'q2', text: CATEGORY_QUESTIONS[wrongCat] || '바다에서만 볼 수 있나요?', yes: false, shortClue: `${wrongCat} 아님`, reply: `아니요, ${wrongCat}은 아니에요.` },
+    { id: 'q3', text: hintToQuestion(item.hints[0]), yes: true, shortClue: item.hints[0].slice(0, 14), reply: `네! ${item.hints[0]}` },
+    { id: 'q4', text: hintToQuestion(item.hints[1]), yes: true, shortClue: item.hints[1].slice(0, 14), reply: `네! ${item.hints[1]}` },
   ];
-  // 짝수·홀수 문제마다 질문 순서를 섞어 자연스럽게
   return seed % 2 === 1 ? [qs[1], qs[0], qs[2], qs[3]] : qs;
 }
 
@@ -62,10 +61,10 @@ function buildAnswerOptions(item, seed) {
 }
 
 function dokaMouthFromViseme(frame) {
-  const jaw = Math.max(0, Math.min(1, frame?.jaw ?? 0.05));
+  const jaw = Math.max(0, Math.min(1, frame?.jaw ?? 0.08));
   const round = Math.max(0, Math.min(1, frame?.round ?? 0));
   const w = 18 - round * 6;
-  const open = 4 + jaw * 18;
+  const open = 6 + jaw * 18;
   return `M${(140 - w).toFixed(1)} 148 Q140 ${(148 + open).toFixed(1)} ${(140 + w).toFixed(1)} 148`;
 }
 
@@ -75,17 +74,19 @@ export function render() {
 }
 
 export function mount(root, ctx) {
+  clearStaleToasts();
   let sessionOffset = 0;
   let items = pickSessionItems(TWENTY_ITEMS, SESSION_LEN, sessionOffset);
   let idx = 0;
   let score = 0;
   let tab = 'ask'; // ask | guess
-  let showLipBox = false;
+  let showLipBox = true; // 기본으로 입모양·음절 단서 표시!
   let askedMap = {};
+  let clues = [];
   let dokaPose = 'think';
   let dokaSpeech = '질문 단추를 눌러 물어봐 주세요!';
-  let dokaTone = ''; // '' | yes | no
-  let lastSpoken = '네';
+  let dokaTone = '';
+  let lastSpoken = '무엇일까요';
   let solved = false;
   let missedWords = [];
   let stopAudio = () => {};
@@ -115,6 +116,17 @@ export function mount(root, ctx) {
     });
   };
 
+  const resetQuestionState = () => {
+    tab = 'ask';
+    askedMap = {};
+    clues = [];
+    dokaPose = 'think';
+    dokaSpeech = '무엇을 생각하고 있을까요? 질문해 보세요!';
+    dokaTone = '';
+    lastSpoken = '질문해 보세요';
+    solved = false;
+  };
+
   const drawStart = () => {
     clearTimers();
     ctx.setFocusProgress(0, SESSION_LEN);
@@ -125,12 +137,12 @@ export function mount(root, ctx) {
         <section class="gm2-start-hero v4-wash" data-type="speak" data-stagger aria-label="스무고개 도카 소개">
           <span class="gm2-tag" data-type="speak">도카와 추리 · ${TWENTY_ITEMS.length}정답</span>
           <h1 class="gm2-h1">도카의 스무고개</h1>
-          <div class="gm2-start-art">${renderDokaFull({ pose: 'think', size: 176, label: '문제 내는 도카' })}</div>
+          <div class="gm2-start-art">${renderDokaFull({ pose: 'think', size: 190, label: '문제 내는 도카' })}</div>
         </section>
 
         <section class="gm2-start-panel" data-stagger aria-label="스무고개 시작">
           <h2 class="gm2-h2">질문하면 도카가 네·아니요로 답해요</h2>
-          <p class="gm2-lead">도카의 소리와 입모양을 보고 정답을 맞혀 보세요. 한 판에 4문제를 풀어요.</p>
+          <p class="gm2-lead">도카의 소리와 입모양을 보고 단서를 모아 정답을 맞혀 보세요. 한 판에 4문제예요.</p>
           <div class="gm2-start-meta">
             <div class="gm2-stat-box">
               <span class="gm2-stat-box__label">내 최고 기록</span>
@@ -161,22 +173,18 @@ export function mount(root, ctx) {
     staggerIn(root);
   };
 
-  const resetQuestionState = () => {
-    tab = 'ask';
-    askedMap = {};
-    dokaPose = 'think';
-    dokaSpeech = '무엇을 생각하고 있을까요? 질문해 보세요!';
-    dokaTone = '';
-    lastSpoken = '무엇을 생각하고 있을까요';
-    solved = false;
-  };
-
   const drawPlay = () => {
     const item = items[idx];
     const questions = buildQuestions(item, idx + sessionOffset);
     const options = buildAnswerOptions(item, idx + sessionOffset);
     const askedCount = Object.keys(askedMap).length;
     ctx.setFocusProgress(idx + 1, SESSION_LEN);
+
+    const cluesHtml = clues.length
+      ? `<div class="gm2-clue-log" aria-label="모은 단서">
+          ${clues.map((c) => `<span class="gm2-clue-chip ${c.yes ? 'is-yes' : 'is-no'}">${c.yes ? '네' : '아니요'} · ${esc(c.text)}</span>`).join('')}
+        </div>`
+      : '';
 
     const rightPanelBody = tab === 'ask'
       ? `<div class="gm2-q-list" role="group" aria-label="질문 고르기">
@@ -205,12 +213,11 @@ export function mount(root, ctx) {
             <span class="gm2-best-pill num">맞힘 ${score}문제</span>
           </div>
           <div class="gm2-twenty-stage">
-            ${renderDokaFull({ pose: dokaPose, size: 158, id: 'gm2-tq-doka', label: '대답하는 2D 도카' })}
-            <div class="gm2-speech-bubble${dokaTone ? ` is-${dokaTone}` : ''}" id="gm2-tq-bubble" role="status" aria-live="polite">
-              ${esc(dokaSpeech)}
-            </div>
+            ${renderDokaFull({ pose: dokaPose, size: 170, id: 'gm2-tq-doka', label: '대답하는 2D 도카' })}
+            ${showLipBox
+              ? renderLipGuideHtml(dokaSpeech, { id: 'gm2-tq-lip', active: true })
+              : `<div class="gm2-speech-bubble${dokaTone ? ` is-${dokaTone}` : ''}" id="gm2-tq-bubble" role="status" aria-live="polite">${esc(dokaSpeech)}</div>`}
           </div>
-          ${showLipBox ? renderLipGuideHtml(lastSpoken, { id: 'gm2-tq-lip', active: true }) : ''}
           <div class="gm2-ctrl-bar">
             <button type="button" class="gm2-ctrl-btn" id="gm2-tq-replay" data-ripple>
               ${icon('speaker', { size: 'sm', fill: true })}
@@ -218,7 +225,7 @@ export function mount(root, ctx) {
             </button>
             <button type="button" class="gm2-ctrl-btn" id="gm2-tq-lip-toggle" aria-pressed="${showLipBox}" data-ripple>
               ${icon('lips', { size: 'sm' })}
-              <span>${showLipBox ? '입모양 접기' : '입모양 크게'}</span>
+              <span>${showLipBox ? '말풍선으로 보기' : '입모양 보기'}</span>
             </button>
           </div>
         </section>
@@ -228,6 +235,7 @@ export function mount(root, ctx) {
             <button type="button" class="gm2-mode-tab" data-tab="ask" aria-pressed="${tab === 'ask'}" data-ripple>1. 질문하기</button>
             <button type="button" class="gm2-mode-tab" data-tab="guess" aria-pressed="${tab === 'guess'}" data-ripple>2. 정답 고르기</button>
           </div>
+          ${cluesHtml}
           ${rightPanelBody}
           <div class="gm2-feedback" id="gm2-tq-fb" role="status" aria-live="polite" hidden></div>
         </section>
@@ -247,7 +255,10 @@ export function mount(root, ctx) {
         if (solved) return;
         const q = questions.find((x) => x.id === btn.dataset.qid);
         if (!q) return;
-        askedMap[q.id] = true;
+        if (!askedMap[q.id]) {
+          askedMap[q.id] = true;
+          clues.push({ yes: q.yes, text: q.shortClue });
+        }
         dokaPose = q.yes ? 'happy' : 'base';
         dokaTone = q.yes ? 'yes' : 'no';
         dokaSpeech = q.reply;
@@ -269,11 +280,6 @@ export function mount(root, ctx) {
           dokaTone = 'yes';
           dokaSpeech = `정답이에요! 바로 ‘${item.answer}’였어요!`;
           celebrateHit(btn);
-          const bubble = root.querySelector('#gm2-tq-bubble');
-          if (bubble) {
-            bubble.className = 'gm2-speech-bubble is-yes';
-            bubble.textContent = dokaSpeech;
-          }
           if (fb) {
             fb.hidden = false;
             fb.className = 'gm2-feedback is-ok';
@@ -295,15 +301,10 @@ export function mount(root, ctx) {
           dokaPose = 'base';
           dokaTone = 'no';
           dokaSpeech = `힌트 하나 더! ${item.hints[2]}`;
-          const bubble = root.querySelector('#gm2-tq-bubble');
-          if (bubble) {
-            bubble.className = 'gm2-speech-bubble is-no';
-            bubble.textContent = dokaSpeech;
-          }
           if (fb) {
             fb.hidden = false;
             fb.className = 'gm2-feedback is-retry';
-            fb.innerHTML = `<span>한 번 더 생각해 볼까요?</span><button type="button" class="btn btn-head-link" id="gm2-tq-fb-listen">힌트 듣기</button>`;
+            fb.innerHTML = `<span>힌트 · ${esc(item.hints[2])}</span><button type="button" class="btn btn-head-link" id="gm2-tq-fb-listen">다시 듣기</button>`;
             fb.querySelector('#gm2-tq-fb-listen')?.addEventListener('click', () => speakDoka('아니요', item.hints[2]));
           }
           speakDoka('아니요', item.hints[2]);

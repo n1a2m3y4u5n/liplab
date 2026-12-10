@@ -6,6 +6,7 @@ import {
 import { LISTEN_STEPS, LIP_LESSONS, SPEAK_UNITS, SERIES_LIST } from '../data.js';
 import { staggerIn, haptic } from '../motion.js';
 import { ensurePracticeCSS, startWithWaterLoading, SITUATION_SCENES } from './practice-extra.js';
+import { say, stop as stopTts, preload } from '../tts-play.js';
 
 const TYPE_META = {
   listen: {
@@ -288,6 +289,18 @@ export function mount(root, ctx) {
       const to = startBtn.dataset.startHref || '#/practice/listen';
       startWithWaterLoading(ctx, to);
     });
+    const onPair = (wp) => {
+      const syll = wp.querySelector('.wave-pair__syll')?.textContent?.trim();
+      if (!syll) return;
+      haptic('select');
+      say(syll);
+    };
+    root.querySelectorAll('.wave-pair').forEach((wp) => {
+      wp.addEventListener('click', () => onPair(wp));
+      wp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPair(wp); }
+      });
+    });
   };
 
   const selectType = (val) => {
@@ -307,9 +320,11 @@ export function mount(root, ctx) {
   };
 
   typesWrap?.addEventListener('click', onTypeClick);
+  preload(['소', '조']);
   bindStart();
   staggerIn(root);
   return () => {
+    stopTts();
     typesWrap?.removeEventListener('click', onTypeClick);
     if (cleanSlot) cleanSlot();
   };

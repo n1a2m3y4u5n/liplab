@@ -1,4 +1,4 @@
-// RK4 · 독화 랭킹전 리더보드 — 30명 리그 · 내 리그/지난주/명예의 전당 · 2D 도카 프로필 · 내 줄 하단 고정 · 안전장치
+// RK4 · 독화 랭킹전 리더보드 — 30명 리그 · 내 리그/지난주/명예의 전당 · 2D 도카 프로필 · 내 줄 하단 고정 · 모바일 즉시 경기 시작
 import { appHeader, button, icon, openModal, toast, esc } from '../components.js';
 import { RANK_SEASON } from '../data.js';
 import { haptic, staggerIn } from '../motion.js';
@@ -18,7 +18,7 @@ function renderPodium(top3) {
   return `<section class="gm1-podium-card" aria-label="1위부터 3위 시상대">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
       <h2 class="t-section">${esc(RANK_SEASON.league)} 상위 3명</h2>
-      <span class="gm1-tag" data-tone="mute" style="font-size:13px;padding:4px 10px">${icon('speaker-off', { size: 'xs' })}<span>소리 꺼짐</span></span>
+      <span class="gm1-meta-line">${icon('speaker-off', { size: 'xs' })}<span>소리 꺼짐</span></span>
     </div>
     <div class="gm1-podium-row">
       ${order.map(({ item, cls, rank }) => `
@@ -58,9 +58,11 @@ function renderLeagueList(players) {
 function renderHallOfFame() {
   return HALL_OF_FAME.map((h) => `
     <div class="gm1-hof-row">
-      <span class="gm1-hof-season">${esc(h.season)}</span>
-      <span class="gm1-lb-row__avatar">${dokaMiniAvatar(h.acc, { size: 36, paletteIdx: h.pal })}</span>
-      <span class="gm1-lb-row__nick">${esc(h.nick)} · ${esc(h.league)}</span>
+      <span class="gm1-lb-row__avatar">${dokaMiniAvatar(h.acc, { size: 38, paletteIdx: h.pal })}</span>
+      <div class="gm1-hof-main">
+        <span class="gm1-hof-top">${esc(h.season)} · ${esc(h.league)}</span>
+        <span class="gm1-hof-nick">${esc(h.nick)}</span>
+      </div>
       <span class="gm1-lb-row__score num">${h.score}문제</span>
     </div>
   `).join('');
@@ -72,18 +74,17 @@ function renderBoardContent(tab) {
   const myNick = getRankNickname();
   const myBest = getRankBestScore();
   const myAcc = localStorage.getItem('liplab.doka.acc') || 'cap';
+  const isHof = tab === 'hof';
 
   const listData = tab === 'last' ? getLastWeekLeague() : getThisWeekLeague();
   const myEntry = listData.find((p) => p.isMe);
 
   const sidePanel = `
     <div class="gm1-lb-side">
-      ${tab !== 'hof' && !hideOthers ? renderPodium(listData.slice(0, 3)) : ''}
+      ${!isHof && !hideOthers ? renderPodium(listData.slice(0, 3)) : ''}
 
-      <section class="gm1-card gm1-lb-meta-card" style="padding:16px 18px;gap:10px" aria-label="공정 경기와 안전 안내">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-          <strong style="font-size:16px;color:var(--c-ink)">내 닉네임 · ${esc(myNick)}</strong>
-        </div>
+      <section class="gm1-card gm1-lb-meta-card" style="padding:20px;gap:14px" aria-label="공정 경기와 내 정보">
+        <strong style="font-size:18px;color:var(--c-ink)">${esc(myNick)}</strong>
         <div class="gm1-stat-pair">
           <div class="gm1-stat-box">
             <span class="gm1-stat-box__k">참여 상태</span>
@@ -94,16 +95,21 @@ function renderBoardContent(tab) {
             <span class="gm1-stat-box__v num">${myBest}문제</span>
           </div>
         </div>
-        <p style="font-size:14px;font-weight:600;color:var(--c-ink-2);margin:0;line-height:1.4">
+        <p style="font-size:15px;font-weight:600;color:var(--c-ink-2);margin:0;line-height:1.45">
           소리 없이 입모양만 보고 같은 세트로 겨뤄요. 청력·기기·나이는 보이지 않아요.
         </p>
-        ${button({ label: '60초 경기 시작', variant: 'primary', icon: 'play-fill', href: '#/rank/play', block: true })}
+        ${button({ label: '60초 경기 시작', variant: 'primary', icon: 'play-fill', href: '#/rank/play?auto=play', block: true })}
       </section>
     </div>
   `;
 
   let listBody = '';
-  let headTitle = tab === 'this' ? `이번 주 ${RANK_SEASON.league} · 30명` : tab === 'last' ? '지난주 구리 리그 · 30명' : '시즌별 리그 1위';
+  let headTitle = tab === 'this' ? `이번 주 ${RANK_SEASON.league} · 30명` : tab === 'last' ? '지난주 리그 · 30명' : '시즌별 리그 1위';
+
+  const mobileStartBar = `<div class="gm1-lb-mob-cta">
+    <span style="font-size:15px;font-weight:600;color:var(--c-ink-2);text-align:center">소리 꺼짐 · 청력·기기·나이 비공개</span>
+    ${button({ label: '60초 경기 시작', variant: 'primary', icon: 'play-fill', href: '#/rank/play?auto=play', block: true })}
+  </div>`;
 
   if (hideOthers) {
     headTitle = '순위 숨기기 켜짐';
@@ -118,13 +124,15 @@ function renderBoardContent(tab) {
           <span class="gm1-lb-row__score num">${myBest}문제</span>
         </div>
       </div>
-    </div>`;
-  } else if (tab === 'hof') {
-    listBody = `<div class="gm1-lb-scroll" aria-label="명예의 전당 목록">${renderHallOfFame()}</div>`;
+    </div>
+    <div class="gm1-lb-sticky-me only-mobile">${mobileStartBar}</div>`;
+  } else if (isHof) {
+    listBody = `<div class="gm1-lb-scroll" aria-label="명예의 전당 목록">${renderHallOfFame()}</div>
+      <div class="gm1-lb-sticky-me only-mobile">${mobileStartBar}</div>`;
   } else {
     const optinBar = !joined
       ? `<div class="gm1-optin-banner" style="margin-bottom:4px">
-          <span style="font-size:14px;font-weight:700;color:var(--c-ink)">참여가 꺼져 있어 내 이름은 빠졌어요</span>
+          <span style="font-size:15px;font-weight:700;color:var(--c-ink)">참여가 꺼져 있어 내 이름은 빠졌어요</span>
           <button type="button" class="gm1-hard-btn" id="lb-join-now">참여 켜기</button>
         </div>`
       : '';
@@ -136,8 +144,9 @@ function renderBoardContent(tab) {
             <span class="gm1-lb-row__nick">${esc(myEntry.nick)} (나)</span>
             <span class="gm1-lb-row__score num">${myEntry.score}문제</span>
           </div>
+          ${mobileStartBar}
         </div>`
-      : '';
+      : `<div class="gm1-lb-sticky-me only-mobile">${mobileStartBar}</div>`;
 
     listBody = `<div class="gm1-lb-scroll" id="lb-scroll-list" aria-label="30명 순위표">
         ${optinBar}
@@ -146,12 +155,12 @@ function renderBoardContent(tab) {
       ${stickyMe}`;
   }
 
-  return `<div class="gm1-lb-body">
+  return `<div class="gm1-lb-body${isHof ? ' is-hof' : ''}">
     ${sidePanel}
-    <section class="gm1-lb-list-card" aria-label="순위 목록">
+    <section class="gm1-lb-list-card${isHof ? ' is-hof' : ''}" aria-label="순위 목록">
       <div class="gm1-lb-list-head">
         <h2 class="t-section">${esc(headTitle)}</h2>
-        <span class="t-meta">문제 수 기준</span>
+        <span class="gm1-meta-line">문제 수 기준</span>
       </div>
       ${listBody}
     </section>
@@ -223,7 +232,7 @@ export function mount(root) {
 
   root.querySelector('#lb-nick-btn')?.addEventListener('click', () => {
     const cur = getRankNickname();
-    const close = openModal({
+    openModal({
       title: '닉네임 바꾸기',
       body: `
         <p class="t-body" style="margin-bottom:12px">실명과 사진은 쓰지 않아요. 편한 별명을 고르거나 직접 적어 보세요.</p>
@@ -233,11 +242,7 @@ export function mount(root) {
         {
           label: '랜덤 추천',
           variant: 'secondary',
-          onClick() {
-            const inp = document.querySelector('#lb-nick-input');
-            if (inp) inp.value = generateNickname();
-            return false; // keep open if supported, or handle directly
-          },
+          onClick() {},
         },
         {
           label: '저장하기',
@@ -251,7 +256,6 @@ export function mount(root) {
         },
       ],
     });
-    // 랜덤 추천 버튼이 모달 닫지 않고 값만 바꾸도록 보강
     const randBtn = document.querySelector('#overlay-root .modal .btn-secondary');
     if (randBtn) {
       const clone = randBtn.cloneNode(true);
@@ -262,7 +266,6 @@ export function mount(root) {
         haptic('select');
       });
     }
-    void close;
   });
 
   repaint();

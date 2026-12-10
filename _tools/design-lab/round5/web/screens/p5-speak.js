@@ -6,6 +6,7 @@ import {
 import { haptic, setRecording, staggerIn, reducedMotion } from '../motion.js';
 import { ensurePracticeCSS, SPEAK_SESSION_ITEMS } from './practice-extra.js';
 import { prefs } from './dc1-extra.js';
+import { say, stop as stopTts, preload } from '../tts-play.js';
 
 function renderNoMic() {
   return `
@@ -143,6 +144,7 @@ export function mount(root, ctx) {
   let recTimer = 0;
   let autoTimer = 0;
   let volInterval = 0;
+  preload(SPEAK_SESSION_ITEMS.map((x) => x.parts.join(' ')));
 
   const extra = ctx.setFocusExtra(viewSettingsButton({ id: 'btn-speak-vset' }));
 
@@ -218,6 +220,7 @@ export function mount(root, ctx) {
   };
 
   const playSampleVisual = () => {
+    const item = SPEAK_SESSION_ITEMS[idx];
     const rate = Number(speed) || 1;
     const speedTxt = speed === '1' ? '보통' : `${speed}배`;
     const coach = root.querySelector('#speak-coach');
@@ -225,6 +228,14 @@ export function mount(root, ctx) {
     const line = root.querySelector('#speak-user-line');
     if (line && !reducedMotion()) {
       line.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: Math.round(600 / rate), easing: 'ease-out' });
+    }
+    if (item) {
+      say(item.parts.join(' '), {
+        rate,
+        onEnd: () => {
+          if (coach && coach.textContent.startsWith('본보기 재생 중')) coach.textContent = coachText;
+        },
+      });
     }
   };
 
@@ -288,6 +299,7 @@ export function mount(root, ctx) {
   document.addEventListener('keydown', onKey);
 
   return () => {
+    stopTts();
     setRecording(false);
     clearTimeout(recTimer);
     clearTimeout(autoTimer);

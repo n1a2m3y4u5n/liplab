@@ -4,6 +4,7 @@ import { STORY_TURNS } from '../data.js';
 import { haptic, staggerIn } from '../motion.js';
 import { mountHead3D } from './practice-3d.js';
 import { ensurePracticeCSS } from './practice-extra.js';
+import { say, stop as stopTts, preload, getKnownDuration, syncSpeed } from '../tts-play.js';
 
 function renderTurn(idx, { replyText, isRetry }) {
   const turn = STORY_TURNS[idx];
@@ -63,6 +64,17 @@ export function mount(root, ctx) {
 
   const epNum = Number(ctx?.query?.get('ep')) || 3;
   const slot = root.querySelector('#st-slot');
+  preload(STORY_TURNS.flatMap((t) => [t.speech, t.retrySpeech].filter(Boolean)));
+
+  const playTurnVoice = (rateOverride) => {
+    const turn = STORY_TURNS[idx];
+    const speech = isRetry ? turn.retrySpeech : turn.speech;
+    const rate = rateOverride ?? (isRetry ? 0.75 : Number(speed) || 1);
+    const tr = headCtl?.getTrack?.();
+    const known = getKnownDuration(speech);
+    if (headCtl?.play) headCtl.play((tr && known > 0) ? syncSpeed(tr.duration, known, rate) : rate);
+    say(speech, { rate });
+  };
 
   const mount3D = () => {
     if (headCtl) { try { headCtl.dispose(); } catch { /* ignore */ } headCtl = null; }
@@ -71,16 +83,20 @@ export function mount(root, ctx) {
     const bar = root.querySelector('#st-time-bar');
     if (!canvas) return;
     const turn = STORY_TURNS[idx];
-    mountHead3D(canvas, {
+    headCtl = mountHead3D(canvas, {
+      text: turn.mouthText,
       camera: cam,
-      onReady(ctl) {
-        if (disposed) { ctl.dispose(); return; }
-        headCtl = ctl;
-        if (loading) loading.hidden = true;
-        ctl.playText(turn.mouthText, { speed: isRetry ? 0.75 : Number(speed) });
+      onState(st) {
+        if (disposed) return;
+        if (st === 'ready') {
+          if (loading) loading.hidden = true;
+          playTurnVoice();
+        } else if (st === 'fail') {
+          if (loading) loading.hidden = true;
+          playTurnVoice();
+        }
       },
-      onProgress(t) { if (bar) bar.style.setProperty('--p', t); },
-      onFallback() { if (loading) loading.hidden = true; },
+      onProgress({ u }) { if (bar) bar.style.setProperty('--p', u); },
     });
   };
 
@@ -88,13 +104,13 @@ export function mount(root, ctx) {
     ctx.setFocusProgress(idx + 1, STORY_TURNS.length);
     mount3D();
     root.querySelector('#st-fp-replay')?.addEventListener('click', () => {
-      headCtl?.playText(STORY_TURNS[idx].mouthText, { speed: Number(speed) });
+      playTurnVoice(Number(speed) || 1);
       haptic('select');
     });
     root.querySelector('#st-fp-slow')?.addEventListener('click', (e) => {
       speed = speed === '0.75' ? '1' : '0.75';
       e.currentTarget.classList.toggle('is-on', speed === '0.75');
-      headCtl?.playText(STORY_TURNS[idx].mouthText, { speed: Number(speed) });
+      playTurnVoice(Number(speed) || 1);
       haptic('select');
     });
     root.querySelector('#st-fp-zoom')?.addEventListener('click', (e) => {
@@ -136,6 +152,7 @@ export function mount(root, ctx) {
   bind();
   return () => {
     disposed = true;
+    stopTts();
     clearTimeout(timer);
     if (headCtl) { try { headCtl.dispose(); } catch { /* ignore */ } }
   };

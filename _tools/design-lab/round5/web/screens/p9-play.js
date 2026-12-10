@@ -15,6 +15,7 @@ import { mountHead3D } from './practice-3d.js';
 import {
   ensureP9CSS, p9State, getActiveTurns, toInitialHint, toggleHardWord,
 } from './p9-data.js';
+import { say, stop as stopTts, preload, getKnownDuration, syncSpeed } from '../tts-play.js';
 
 function renderHardWordCaption(text, hardWords = []) {
   if (!hardWords.length) return esc(text);
@@ -244,6 +245,7 @@ export function render(ctx) {
 
 export function mount(root, ctx) {
   const turns = getActiveTurns();
+  preload(turns.map((t) => t.text));
   const fromSrc = ctx?.query?.get('from');
   const fromPlace = ctx?.query?.get('place');
   const exitEl = document.getElementById('focus-exit');
@@ -388,8 +390,11 @@ export function mount(root, ctx) {
 
     const playNow = () => {
       if (timeBar) timeBar.style.setProperty('--p', 0);
-      if (!headCtl) return;
-      headCtl.play(Number(speed) || 1);
+      const rate = Number(speed) || 1;
+      const tr = headCtl?.getTrack?.();
+      const known = getKnownDuration(turn.text);
+      if (headCtl) headCtl.play((tr && known > 0) ? syncSpeed(tr.duration, known, rate) : rate);
+      say(turn.text, { rate });
     };
 
     const toggleSlow = () => {
@@ -512,6 +517,7 @@ export function mount(root, ctx) {
 
   return () => {
     disposed = true;
+    stopTts();
     setRecording(false);
     clearTimeout(recTimer);
     clearTimeout(autoTimer);

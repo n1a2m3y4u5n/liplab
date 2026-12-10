@@ -1,11 +1,11 @@
-// G1 · 60초 입모양 스피드 퀴즈 — 3D 얼굴 무음 발화 · 300낱말 · 콤보 보너스 시간 · 시작→진행→반응→결과→다시 하기
+// G1 · 60초 입모양 스피드 퀴즈 — 3D 얼굴 정면 기본 + 입 크게(lips 아이콘) + 0.75배 천천히 + 실제 입모양 힌트 + 콤보 보너스
 import { button, progress, visIllust, icon, enhance, esc } from '../components.js';
 import { bubbles, waterWave, haptic, staggerIn, reducedMotion } from '../motion.js';
 import { mountHead3D } from './practice-3d.js';
 import { ensurePracticeCSS } from './practice-extra.js';
 import { SPEED_QUIZ_ITEMS } from './play-gm1-data.js';
 import {
-  ensureGm1CSS, getBest, setBest, renderGameResult, bindSaveCardButtons,
+  ensureGm1CSS, getLipShapeHint, getBest, setBest, renderGameResult, bindSaveCardButtons,
 } from './play-gm1-shared.js';
 
 function shufflePool(items) {
@@ -31,19 +31,11 @@ function timerRing(sec, maxSec = 60) {
   </div>`;
 }
 
-function lipCueHint(word) {
-  const len = [...String(word || '')].length;
-  return `${len}글자 낱말`;
-}
-
 function renderStart(best) {
   return `<div class="gm1-shell" data-phase="start">
     <section class="gm1-hero-box" data-type="lips" data-stagger aria-label="60초 입모양 스피드 퀴즈 안내">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center">
-        <span class="gm1-tag" data-tone="lips">소리 꺼짐 · 입모양만</span>
-        <span class="gm1-tag num">낱말 ${SPEED_QUIZ_ITEMS.length}개</span>
-      </div>
-      <div style="width:clamp(140px,18vw,210px);height:clamp(112px,14vw,166px);display:grid;place-items:center">
+      <span class="gm1-meta-line" data-tone="lips">소리 꺼짐 · 낱말 ${SPEED_QUIZ_ITEMS.length}개</span>
+      <div class="gm1-start-art" style="width:clamp(150px,19vw,230px);height:clamp(118px,15vw,180px);display:grid;place-items:center">
         ${visIllust('intro-feat-lipread', { decorative: true })}
       </div>
       <h1 class="gm1-title">60초 입모양 스피드 퀴즈</h1>
@@ -51,18 +43,22 @@ function renderStart(best) {
     </section>
 
     <section class="gm1-card" data-stagger aria-label="시작 준비">
-      <div class="gm1-stat-pair">
-        <div class="gm1-stat-box">
-          <span class="gm1-stat-box__k">내 최고 기록</span>
-          <span class="gm1-stat-box__v num">${best}문제</span>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <h2 class="t-section">놀이 방법</h2>
+        <div class="gm1-stat-pair">
+          <div class="gm1-stat-box">
+            <span class="gm1-stat-box__k">내 최고 기록</span>
+            <span class="gm1-stat-box__v num">${best}문제</span>
+          </div>
+          <div class="gm1-stat-box">
+            <span class="gm1-stat-box__k">연속 보너스</span>
+            <span class="gm1-stat-box__v">3연속 +3초</span>
+          </div>
         </div>
-        <div class="gm1-stat-box">
-          <span class="gm1-stat-box__k">콤보 보너스</span>
-          <span class="gm1-stat-box__v">3연속 +3초</span>
-        </div>
+        <p class="gm1-lead">천천히(0.75배) 보기와 입모양 힌트를 언제든 켤 수 있어요.</p>
       </div>
 
-      <div class="gm1-actions" style="margin-top:4px">
+      <div class="gm1-actions">
         ${button({ label: '60초 퀴즈 시작', variant: 'primary', icon: 'play-fill', id: 'gq-start', block: true })}
         ${button({ label: '놀이로 돌아가기', variant: 'secondary', href: '#/play', block: true })}
       </div>
@@ -70,26 +66,26 @@ function renderStart(best) {
   </div>`;
 }
 
-function renderPlay(item, { score, combo, best, sec, camView, hintOn, isFallback }) {
+function renderPlay(item, { score, combo, best, sec, camView, slowOn, hintOn, isFallback }) {
   return `<div class="gm1-shell is-wide-left" data-phase="play">
     <section class="gm1-card" data-stagger aria-label="3D 입모양 무대">
       <div class="gm1-hud">
         <div class="gm1-hud__left">
-          <span class="v4-combo-pill num" id="gq-combo">콤보 ${combo}</span>
-          <span class="gm1-tag num" id="gq-best">최고 ${best}문제</span>
+          <span class="gm1-meta-line num" id="gq-combo"><strong>콤보 ${combo}</strong></span>
+          <span class="gm1-meta-line num" id="gq-best">최고 ${best}문제</span>
           <span class="gm1-bonus-pop num" id="gq-bonus" aria-live="polite">+3초</span>
         </div>
         ${timerRing(sec)}
       </div>
 
-      <div class="gm1-stage-box" aria-label="실시간 3D 입모양">
+      <div class="gm1-stage-box" aria-label="실시간 3D 얼굴">
         <canvas id="gq-canvas"${isFallback ? ' hidden' : ''}></canvas>
         <div class="lip-loading-state" id="gq-loading"${isFallback ? ' hidden' : ''}>
           <div class="lip-loading-bar">${progress({ value: 0.65, max: 1, size: 'tank', label: '3D 얼굴 준비 중' })}</div>
         </div>
         <div class="gm1-stage-fallback" id="gq-fallback"${isFallback ? '' : ' hidden'}>
           <div style="width:128px;height:96px">${visIllust('intro-feat-lipread', { decorative: true })}</div>
-          <div class="gm1-mouth-cue" id="gq-fb-cue">${esc(lipCueHint(item.w))} · 입모양 보기</div>
+          <div class="gm1-hint-bar" id="gq-fb-cue">${esc(getLipShapeHint(item.w))}</div>
         </div>
       </div>
 
@@ -97,23 +93,28 @@ function renderPlay(item, { score, combo, best, sec, camView, hintOn, isFallback
         <button type="button" class="gm1-ctrl-btn" id="gq-replay">
           ${icon('replay', { size: 'xs' })}<span>다시 보기</span>
         </button>
-        <button type="button" class="gm1-ctrl-btn" id="gq-zoom" aria-pressed="${camView === 'mouth'}">
-          ${icon('eye', { size: 'xs' })}<span>입 크게</span>
+        <button type="button" class="gm1-ctrl-btn" id="gq-slow" aria-pressed="${slowOn}">
+          ${icon('clock', { size: 'xs' })}<span>0.75배</span>
         </button>
-        <button type="button" class="gm1-ctrl-btn" id="gq-hint" aria-pressed="${hintOn}">
-          ${icon('text-aa', { size: 'xs' })}<span>자막 힌트</span>
+        <button type="button" class="gm1-ctrl-btn" id="gq-zoom" aria-pressed="${camView === 'mouth'}">
+          ${icon('lips', { size: 'xs' })}<span>입 크게</span>
         </button>
       </div>
     </section>
 
     <section class="gm1-card" data-stagger aria-label="보기 4개">
-      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
         <h1 class="gm1-title" style="font-size:clamp(20px,2vw,26px)">어떤 낱말일까요?</h1>
-        <span class="gm1-result-num num" style="font-size:34px" id="gq-score">${score}</span>
+        <div style="display:flex;align-items:center;gap:10px">
+          <button type="button" class="gm1-lb-chip-btn" id="gq-hint" aria-pressed="${hintOn}" style="min-height:44px;padding:0 12px">
+            ${icon('info', { size: 'xs' })}<span>힌트</span>
+          </button>
+          <span class="gm1-result-num num" style="font-size:34px" id="gq-score">${score}</span>
+        </div>
       </div>
 
-      <div class="gm1-tag" id="gq-hint-box" data-tone="brand"${hintOn ? '' : ' hidden'}>
-        ${icon('info', { size: 'xs' })}<span id="gq-hint-txt">${esc(lipCueHint(item.w))}</span>
+      <div class="gm1-hint-bar" id="gq-hint-box"${hintOn ? '' : ' hidden'}>
+        <span id="gq-hint-txt">${esc(getLipShapeHint(item.w))}</span>
       </div>
 
       <div class="gm1-opts" id="gq-opts" role="group" aria-label="낱말 보기 4개">
@@ -132,12 +133,10 @@ function renderPlay(item, { score, combo, best, sec, camView, hintOn, isFallback
 export function render() {
   ensurePracticeCSS();
   ensureGm1CSS();
-  const best = getBest('quiz', 14);
-  return `<div class="page gm1-page"><div id="gq-slot">${renderStart(best)}</div></div>`;
+  return `<div class="page gm1-page"><div id="gq-slot">${renderStart(getBest('quiz', 0))}</div></div>`;
 }
 
 export function mount(root, ctx) {
-  const bestInit = getBest('quiz', 14);
   let phase = 'start';
   let pool = [];
   let idx = 0;
@@ -145,10 +144,12 @@ export function mount(root, ctx) {
   let combo = 0;
   let maxCombo = 0;
   let sec = 60;
-  let camView = 'mouth';
+  let camView = 'front'; // 자연스러운 얼굴+상의 기본, '입 크게'로 입 확대
+  let slowOn = false;
   let hintOn = false;
   let isFallback = ctx.query.get('no3d') === '1';
   let locked = false;
+  let pausedForReview = false;
   let headCtl = null;
   let tickTimer = 0;
   let nextTimer = 0;
@@ -161,7 +162,7 @@ export function mount(root, ctx) {
   const demoSec = Number(ctx.query.get('sec'));
   const startSec = Number.isFinite(demoSec) && demoSec >= 5 && demoSec <= 60 ? demoSec : 60;
 
-  ctx.setFocusProgress(0, 60);
+  ctx.setFocusProgress(0, 0);
 
   const disposeHead = () => {
     if (headCtl) {
@@ -192,9 +193,9 @@ export function mount(root, ctx) {
     stopTimers();
     disposeHead();
     phase = 'start';
-    ctx.setFocusProgress(0, 60);
+    ctx.setFocusProgress(0, 0);
     ctx.setFocusExtra('');
-    paintSlot(renderStart(getBest('quiz', bestInit)));
+    paintSlot(renderStart(getBest('quiz', 0)));
     root.querySelector('#gq-start')?.addEventListener('click', () => {
       haptic('select');
       startPlay();
@@ -205,18 +206,16 @@ export function mount(root, ctx) {
     stopTimers();
     disposeHead();
     phase = 'result';
-    ctx.setFocusProgress(60, 60);
+    ctx.setFocusProgress(0, 0);
     ctx.setFocusExtra('');
-    const isNewBest = setBest('quiz', score);
-    const best = getBest('quiz', bestInit);
-    const hard = missedWords.length
-      ? missedWords.slice(0, 3)
-      : seenWords.slice(0, 3);
+    const isNewBest = score > 0 && setBest('quiz', score);
+    const best = getBest('quiz', 0);
+    const hard = missedWords.length ? missedWords.slice(0, 3) : seenWords.slice(0, 3);
 
     paintSlot(renderGameResult({
       type: 'lips',
       tag: '60초 입모양 스피드 퀴즈',
-      title: score >= 10 ? '입모양을 정말 잘 읽었어요!' : '끝까지 집중했어요!',
+      title: score >= 10 ? '입모양을 정말 잘 읽었어요!' : score > 0 ? '끝까지 집중했어요!' : '천천히 감을 잡았어요',
       scoreNum: score,
       scoreUnit: '문제',
       bestNum: best,
@@ -228,7 +227,7 @@ export function mount(root, ctx) {
       hardKind: '입모양 퀴즈',
       retryId: 'gq-retry',
       retryLabel: '한 판 더 하기',
-      pose: score >= 8 ? 'cheer' : 'happy',
+      pose: score >= 8 ? 'cheer' : score > 0 ? 'happy' : 'rest',
     }));
     bindSaveCardButtons(root);
     root.querySelector('#gq-retry')?.addEventListener('click', () => {
@@ -239,12 +238,13 @@ export function mount(root, ctx) {
 
   const speakCurrent3D = (item) => {
     if (!item) return;
+    const rate = slowOn ? 0.75 : (item.s || 1);
     if (headCtl) {
       headCtl.setText(item.w);
-      headCtl.play(item.s || 1);
+      headCtl.play(rate);
     }
     const fbCue = root.querySelector('#gq-fb-cue');
-    if (fbCue) fbCue.textContent = `${lipCueHint(item.w)} · 입모양 재생 중`;
+    if (fbCue) fbCue.textContent = getLipShapeHint(item.w);
   };
 
   const updateTimerUI = () => {
@@ -264,11 +264,12 @@ export function mount(root, ctx) {
     const item = pool[idx % pool.length];
     if (!seenWords.includes(item.w)) seenWords.push(item.w);
     locked = false;
+    pausedForReview = false;
 
     const optsWrap = root.querySelector('#gq-opts');
     const fb = root.querySelector('#gq-feedback');
     const hintTxt = root.querySelector('#gq-hint-txt');
-    if (hintTxt) hintTxt.textContent = lipCueHint(item.w);
+    if (hintTxt) hintTxt.textContent = getLipShapeHint(item.w);
     if (fb) { fb.hidden = true; fb.innerHTML = ''; }
     if (!optsWrap) return;
 
@@ -297,9 +298,8 @@ export function mount(root, ctx) {
           const sEl = root.querySelector('#gq-score');
           const cEl = root.querySelector('#gq-combo');
           if (sEl) sEl.textContent = String(score);
-          if (cEl) cEl.textContent = `콤보 ${combo}`;
+          if (cEl) cEl.innerHTML = `<strong>콤보 ${combo}</strong>`;
 
-          // 3연속마다 +3초 보너스
           if (combo > 0 && combo % 3 === 0) {
             sec = Math.min(startSec + 15, sec + 3);
             updateTimerUI();
@@ -308,7 +308,7 @@ export function mount(root, ctx) {
               pop.textContent = '+3초 보너스!';
               pop.classList.add('is-show');
               clearTimeout(bonusTimer);
-              bonusTimer = window.setTimeout(() => pop.classList.remove('is-show'), 1100);
+              bonusTimer = window.setTimeout(() => pop.classList.remove('is-show'), 1200);
             }
           }
 
@@ -325,11 +325,12 @@ export function mount(root, ctx) {
             speakCurrent3D(pool[idx % pool.length]);
           }, reducedMotion() ? 220 : 420);
         } else {
-          // 틀린 반응: 빨간 X 금지 — 다시 볼 수 있게 안내하고 어려웠던 말에 기록
+          // 오답: 타이머 잠시 멈춤 + 빨간 X 없이 천천히 다시 볼 시간 보장
           combo = 0;
+          pausedForReview = true;
           if (!missedWords.includes(item.w)) missedWords.push(item.w);
           const cEl = root.querySelector('#gq-combo');
-          if (cEl) cEl.textContent = '콤보 0';
+          if (cEl) cEl.innerHTML = '<strong>콤보 0</strong>';
 
           tile.classList.add('is-soft-miss');
           waterWave(tile);
@@ -342,15 +343,16 @@ export function mount(root, ctx) {
             fb.hidden = false;
             fb.className = 'gm1-soft-retry';
             fb.innerHTML = `
-              <span>입모양을 다시 볼까요? 정답은 ‘${esc(item.w)}’예요.</span>
-              <span style="display:inline-flex;gap:6px;flex-shrink:0">
-                <button type="button" class="gm1-soft-retry__btn" id="gq-fb-replay">다시 보기</button>
+              <span>정답은 ‘${esc(item.w)}’예요. 다시 볼까요?</span>
+              <span style="display:inline-flex;gap:8px;flex-shrink:0">
+                <button type="button" class="gm1-soft-retry__btn" id="gq-fb-replay">천천히 다시 보기</button>
                 <button type="button" class="gm1-soft-retry__btn" id="gq-fb-next">다음</button>
               </span>
             `;
             fb.querySelector('#gq-fb-replay')?.addEventListener('click', () => {
               clearTimeout(nextTimer);
-              speakCurrent3D(item);
+              headCtl?.setText(item.w);
+              headCtl?.play(0.75);
             });
             fb.querySelector('#gq-fb-next')?.addEventListener('click', () => {
               clearTimeout(nextTimer);
@@ -365,7 +367,7 @@ export function mount(root, ctx) {
             idx += 1;
             renderQuestionOptions();
             speakCurrent3D(pool[idx % pool.length]);
-          }, 2200);
+          }, 4200);
         }
       });
     });
@@ -381,16 +383,17 @@ export function mount(root, ctx) {
     combo = 0;
     maxCombo = 0;
     sec = startSec;
+    pausedForReview = false;
     missedWords.length = 0;
     seenWords.length = 0;
 
     const first = pool[0];
     paintSlot(renderPlay(first, {
-      score, combo, best: getBest('quiz', bestInit), sec, camView, hintOn, isFallback,
+      score, combo, best: getBest('quiz', 0), sec, camView, slowOn, hintOn, isFallback,
     }));
     updateTimerUI();
 
-    const extra = ctx.setFocusExtra(`<button type="button" class="btn btn-tertiary" id="gq-finish-early" style="min-height:40px;padding:0 12px">결과 보기</button>`);
+    const extra = ctx.setFocusExtra(`<button type="button" class="btn btn-tertiary" id="gq-finish-early" style="min-height:44px;padding:0 14px;font-size:15px">결과 보기</button>`);
     extra?.querySelector('#gq-finish-early')?.addEventListener('click', showResult);
 
     const canvas = root.querySelector('#gq-canvas');
@@ -405,7 +408,7 @@ export function mount(root, ctx) {
           if (disposed || phase !== 'play') return;
           if (st === 'ready') {
             if (loading) loading.hidden = true;
-            headCtl?.play(first.s || 1);
+            headCtl?.play(slowOn ? 0.75 : (first.s || 1));
           } else if (st === 'fail') {
             isFallback = true;
             if (loading) loading.hidden = true;
@@ -417,6 +420,14 @@ export function mount(root, ctx) {
     }
 
     root.querySelector('#gq-replay')?.addEventListener('click', () => {
+      haptic('select');
+      speakCurrent3D(pool[idx % pool.length]);
+    });
+
+    const slowBtn = root.querySelector('#gq-slow');
+    slowBtn?.addEventListener('click', () => {
+      slowOn = !slowOn;
+      slowBtn.setAttribute('aria-pressed', String(slowOn));
       haptic('select');
       speakCurrent3D(pool[idx % pool.length]);
     });
@@ -441,7 +452,7 @@ export function mount(root, ctx) {
     renderQuestionOptions();
 
     tickTimer = window.setInterval(() => {
-      if (phase !== 'play') return;
+      if (phase !== 'play' || pausedForReview) return;
       sec = Math.max(0, sec - 1);
       updateTimerUI();
       if (sec === 0) showResult();

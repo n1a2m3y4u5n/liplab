@@ -3,6 +3,9 @@ import { button, playButton, waveform, waveControl, progress, setProgress, optio
 import { LING6, CONSONANT_CONTRASTS, WORDS } from '../data.js';
 import { haptic, staggerIn } from '../motion.js';
 import { useCss, set, guideList } from './dc1-extra.js';
+import { say, stop as stopTts, preload } from '../tts-play.js';
+
+const DIGIT_SPOKEN = { '3 · 8 · 2': '삼, 팔, 이', '5 · 1 · 9': '오, 일, 구', '7 · 4 · 6': '칠, 사, 육' };
 
 const QUICK_ITEMS = [
   { q: '어느 소리가 들렸나요?', opts: ['사', '자'], ans: '사', wave: 'so', onset: 0.44 },
@@ -145,20 +148,34 @@ export function mount(root, ctx) {
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
-  const bindPlay = () => {
+  const bindPlay = (spokenText) => {
     const w = waveControl(host.querySelector('#o4-wave'));
     const pb = host.querySelector('#o4-play');
-    pb?.addEventListener('click', () => { pb.classList.add('is-playing'); w?.play(1050, 0); });
+    pb?.addEventListener('click', () => {
+      pb.classList.add('is-playing');
+      let startedWave = false;
+      const runWave = (durSec) => {
+        if (startedWave) return;
+        startedWave = true;
+        w?.play(Math.max(450, Math.round((durSec || 1.05) * 1000)), 0);
+      };
+      say(spokenText, {
+        onDuration: runWave,
+        onEnd: () => pb?.classList.remove('is-playing'),
+      });
+      if (!startedWave) runWave(1.05);
+    });
     host.querySelector('#o4-wave')?.addEventListener('wave:end', () => pb?.classList.remove('is-playing'));
   };
 
   if (!isFull) {
+    preload(QUICK_ITEMS.map((x) => x.ans));
     let qi = 0;
     let score = 0;
     const showQuick = (idx) => {
       qi = idx;
       paint(quickView(qi), () => {
-        bindPlay();
+        bindPlay(QUICK_ITEMS[qi].ans);
         requestAnimationFrame(() => setProgress(host.querySelector('#o4-bar'), qi + 1, QUICK_ITEMS.length));
         host.querySelectorAll('.opt').forEach((tile) => tile.addEventListener('click', () => {
           const picked = tile.dataset.opt;
@@ -177,14 +194,15 @@ export function mount(root, ctx) {
       });
     };
     showQuick(0);
-    return () => { clearTimeout(timer); if (cleanup) cleanup(); };
+    return () => { stopTts(); clearTimeout(timer); if (cleanup) cleanup(); };
   }
 
   // 정밀 소리 체크(?full=1)
+  preload([...LING6, ...PAIRS.map((x) => x.ans), ...WORD_ITEMS.map((x) => x.ans), ...Object.values(DIGIT_SPOKEN)]);
   const r = { heard: 0, pairs: 0, words: 0, digits: 0, skipLing: false, skipPair: false, skipWord: false, skipNoise: false };
-  const bindStage = (total, cur, ans, onScore, onNext, onSkip) => {
+  const bindStage = (total, cur, ans, onScore, onNext, onSkip, spoken = ans) => {
     let sel = '';
-    bindPlay();
+    bindPlay(spoken);
     requestAnimationFrame(() => setProgress(host.querySelector('#o4-bar'), cur + 1, total));
     const next = host.querySelector('#o4-next');
     host.querySelectorAll('.opt').forEach((t) => t.addEventListener('click', () => {
@@ -198,7 +216,7 @@ export function mount(root, ctx) {
   };
   const showPrep = () => paint(fullPrep(), () => host.querySelector('#o4-start')?.addEventListener('click', () => showLing(0)));
   const showLing = (i) => paint(fullLing(i), () => {
-    bindPlay();
+    bindPlay(LING6[i]);
     host.querySelectorAll('[data-ans]').forEach((b) => b.addEventListener('click', () => {
       if (b.dataset.ans === 'yes') r.heard += 1;
       timer = setTimeout(() => (i + 1 < LING6.length ? showLing(i + 1) : showPair(0)), 320);
@@ -207,8 +225,8 @@ export function mount(root, ctx) {
   });
   const showPair = (i) => paint(fullChoice(2, '들려준 소리는 어느 쪽인가요?', i, PAIRS.length, PAIRS[i], i === PAIRS.length - 1 ? '낱말 듣기로' : '다음'), () => bindStage(PAIRS.length, i, PAIRS[i].ans, () => { r.pairs += 1; }, () => (i + 1 < PAIRS.length ? showPair(i + 1) : showWord(0)), () => { r.skipPair = true; showWord(0); }));
   const showWord = (i) => paint(fullChoice(3, '들은 낱말을 골라 보세요', i, WORD_ITEMS.length, WORD_ITEMS[i], i === WORD_ITEMS.length - 1 ? '소음 속 숫자로' : '다음'), () => bindStage(WORD_ITEMS.length, i, WORD_ITEMS[i].ans, () => { r.words += 1; }, () => (i + 1 < WORD_ITEMS.length ? showWord(i + 1) : showNoise(0)), () => { r.skipWord = true; showNoise(0); }));
-  const showNoise = (i) => paint(fullChoice(4, '소음 속 숫자 세 개를 골라 보세요', i, NOISE_DIGITS.length, NOISE_DIGITS[i], i === NOISE_DIGITS.length - 1 ? '체크 마치기' : '다음'), () => bindStage(NOISE_DIGITS.length, i, NOISE_DIGITS[i].ans, () => { r.digits += 1; }, () => (i + 1 < NOISE_DIGITS.length ? showNoise(i + 1) : finish()), () => { r.skipNoise = true; finish(); }));
-  const finish = () => { set('check', r); paint(fullDone(r)); };
+  const showNoise = (i) => paint(fullChoice(4, '소음 속 숫자 세 개를 골라 보세요', i, NOISE_DIGITS.length, NOISE_DIGITS[i], i === NOISE_DIGITS.length - 1 ? '체크 마치기' : '다음'), () => bindStage(NOISE_DIGITS.length, i, NOISE_DIGITS[i].ans, () => { r.digits += 1; }, () => (i + 1 < NOISE_DIGITS.length ? showNoise(i + 1) : finish()), () => { r.skipNoise = true; finish(); }, DIGIT_SPOKEN[NOISE_DIGITS[i].ans] || NOISE_DIGITS[i].ans));
+  const finish = () => { stopTts(); set('check', r); paint(fullDone(r)); };
 
   const initStep = ctx?.query?.get('step');
   if (initStep === 'ling') showLing(0);
@@ -218,5 +236,5 @@ export function mount(root, ctx) {
   else if (initStep === 'done') finish();
   else showPrep();
 
-  return () => { clearTimeout(timer); if (cleanup) cleanup(); };
+  return () => { stopTts(); clearTimeout(timer); if (cleanup) cleanup(); };
 }

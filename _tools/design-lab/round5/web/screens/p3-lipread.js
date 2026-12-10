@@ -10,6 +10,7 @@ import { illust } from './dc2-illust.js';
 import { ensurePracticeCSS, LIP_QUESTIONS } from './practice-extra.js';
 import { prefs } from './dc1-extra.js';
 import { mountHead3D } from './practice-3d.js';
+import { say, stop as stopTts, preload, getKnownDuration, syncSpeed } from '../tts-play.js';
 
 function renderFallbackStage(item, textGuideMode) {
   if (textGuideMode) {
@@ -110,6 +111,7 @@ export function mount(root, ctx) {
   let headCtl = null;
   let autoTimer = 0;
   let disposed = false;
+  preload(LIP_QUESTIONS.map((x) => x.answer));
 
   const syncPlayerBarUI = () => {
     const slowBtn = root.querySelector('#lip-fp-slow');
@@ -216,7 +218,16 @@ export function mount(root, ctx) {
 
     const playNow = () => {
       if (timeBar) timeBar.style.setProperty('--p', 0);
-      if (headCtl) headCtl.play(Number(speed) || 1);
+      const rate = Number(speed) || 1;
+      const tr = headCtl?.getTrack?.();
+      if (soundOn) {
+        const known = getKnownDuration(item.answer);
+        const effSpeed = (tr && known > 0) ? syncSpeed(tr.duration, known, rate) : rate;
+        if (headCtl) headCtl.play(effSpeed);
+        say(item.answer, { rate });
+      } else if (headCtl) {
+        headCtl.play(rate);
+      }
     };
 
     const toggleSlow = () => {
@@ -319,6 +330,7 @@ export function mount(root, ctx) {
 
   return () => {
     disposed = true;
+    stopTts();
     clearTimeout(autoTimer);
     disposeHead();
     document.removeEventListener('keydown', onKey);

@@ -1,14 +1,37 @@
-// G8 · 말 수수께끼·속담 잇기 — 앞부분 듣기·입모양 보기 → 뒷부분 3지 선택 · 120문항 (games.json)
+// G8 · 말 수수께끼·속담 잇기 — 자연스러운 어절 입모양·음절 강조 + 재치 있는 1줄 풀이 · 120문항 (games.json)
 import { icon, esc } from '../components.js';
 import { haptic, staggerIn } from '../motion.js';
 import { RIDDLE_ITEMS } from './play-gm2-data.js';
 import {
-  ensureGm2Css, getBest, saveBest, speakKo, stopSpeak,
+  ensureGm2Css, clearStaleToasts, getBest, saveBest, speakKo, stopSpeak,
   renderLipGuideHtml, updateLipGuide, celebrateHit, gentleRetry,
   renderResultScreen, bindResultScreen, unlockNextDokaItem, pickSessionItems,
 } from './play-gm2-common.js';
 
 const SESSION_LEN = 6;
+
+const RIDDLE_WHY = {
+  우편함: '편지를 넣을수록(먹을수록) 더 채워 달라고 입을 벌리고 있어요!',
+  시계: '발은 없지만 바늘이 하루 종일 째깍째깍 쉬지 않고 가요.',
+  우산: '비가 오는 날 활짝 펼쳐지는 꽃 모양이에요.',
+  거울: '마주 서면 내 표정과 움직임을 그대로 따라 해요.',
+  비누: '물과 만나 씻을수록 몸이 작아지는 생활용품이에요.',
+  기린: '목이 길어서 높은 나무의 잎도 쉽게 먹을 수 있어요.',
+  눈사람: '겨울에 만들어지고 따뜻한 봄 햇살이 오면 녹아요.',
+  그림자: '빛이 있으면 어디든 나를 꼭 따라다녀요.',
+  양파: '껍질을 벗길수록 매운 향이 올라와 눈물이 나요.',
+  다리미: '뜨겁게 데워서 구겨진 옷의 주름을 반듯하게 펴요.',
+};
+
+function explanationFor(item) {
+  const ans = item.options[item.answerIndex];
+  if (item.subType === '속담 잇기') {
+    const front = item.prompt.replace(/\s*다음\s*말은\??\s*$/, '').trim();
+    return `완성 속담 · “${front} ${ans}”`;
+  }
+  const why = RIDDLE_WHY[ans];
+  return why ? `풀이 · ${ans} — ${why}` : `정답 · ‘${ans}’예요! 앞말의 특징을 떠올리면 딱 맞아요.`;
+}
 
 function formatPromptDisplay(item) {
   if (item.subType === '속담 잇기') {
@@ -32,7 +55,8 @@ export function render() {
 }
 
 export function mount(root, ctx) {
-  let filter = 'all'; // all | 수수께끼 | 속담 잇기
+  clearStaleToasts();
+  let filter = 'all';
   let viewMode = 'caption'; // caption | lips
   let sessionOffset = 0;
   let items = [];
@@ -48,6 +72,7 @@ export function mount(root, ctx) {
 
   const clearTimers = () => {
     stopAudio();
+    stopSpeak();
     clearTimeout(nextTimer);
     nextTimer = 0;
   };
@@ -78,9 +103,10 @@ export function mount(root, ctx) {
         <section class="gm2-start-hero v4-wash" data-type="lips" data-stagger aria-label="말 수수께끼·속담 잇기 소개">
           <span class="gm2-tag" data-type="lips">어휘 놀이 · ${RIDDLE_ITEMS.length}문항</span>
           <h1 class="gm2-h1">말 수수께끼 · 속담 잇기</h1>
-          <div class="gm2-start-art" style="width:100%;max-width:340px">
+          <div class="gm2-start-art" style="max-width:440px">
             ${renderLipGuideHtml('시작이 반이다', { id: 'gm2-riddle-preview', active: false })}
           </div>
+          <div class="gm2-caption" style="width:100%;max-width:440px">“천 리 길도 ____” · 앞말을 듣고 뒷말을 이어 보세요</div>
         </section>
 
         <section class="gm2-start-panel" data-stagger aria-label="주제 고르기와 시작">
@@ -192,13 +218,10 @@ export function mount(root, ctx) {
           solved = true;
           if (!hadMiss) score += 1;
           celebrateHit(btn);
-          const doneLine = item.subType === '속담 잇기'
-            ? `${speechShort} ${correctOpt}!`
-            : `정답 · ${correctOpt}!`;
           if (fb) {
             fb.hidden = false;
             fb.className = 'gm2-feedback is-ok';
-            fb.textContent = doneLine;
+            fb.textContent = explanationFor(item);
           }
           nextTimer = window.setTimeout(() => {
             if (idx + 1 < SESSION_LEN) {
@@ -207,7 +230,7 @@ export function mount(root, ctx) {
             } else {
               drawResult();
             }
-          }, 900);
+          }, 1100);
         } else {
           hadMiss = true;
           const saveLabel = item.subType === '속담 잇기' ? `${speechShort} ${correctOpt}` : correctOpt;

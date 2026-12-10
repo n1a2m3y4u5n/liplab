@@ -9,6 +9,7 @@ import { illust } from './dc2-illust.js';
 import { ensurePracticeCSS, LIP_COMPARE_PAIRS, LIP_QUICK_PHRASES } from './practice-extra.js';
 import { prefs } from './dc1-extra.js';
 import { mountHead3D, buildMouthTrack } from './practice-3d.js';
+import { say, stop as stopTts, getKnownDuration, syncSpeed } from '../tts-play.js';
 
 const MODE_OPTS = [
   { value: 'compare', label: '나란히 비교' },
@@ -335,8 +336,16 @@ export function mount(root, ctx) {
         }) : null;
         ctls = [cA, cB];
 
-        root.querySelector('#p4-card-a')?.addEventListener('click', () => cA?.play(playRate()));
-        root.querySelector('#p4-card-b')?.addEventListener('click', () => cB?.play(playRate()));
+        const playSide = (ctl, text) => {
+          const rate = playRate();
+          const tr = ctl?.getTrack?.();
+          const known = getKnownDuration(text);
+          ctl?.play((tr && known > 0) ? syncSpeed(tr.duration, known, rate) : rate);
+          say(text, { rate });
+        };
+
+        root.querySelector('#p4-card-a')?.addEventListener('click', () => playSide(cA, pair.a));
+        root.querySelector('#p4-card-b')?.addEventListener('click', () => playSide(cB, pair.b));
         root.querySelector('#p4-fp-replay')?.addEventListener('click', () => { haptic('select'); replayAll(); });
         root.querySelector('#p4-fp-slow')?.addEventListener('click', toggleSlow);
         root.querySelector('#p4-fp-zoom')?.addEventListener('click', toggleZoom);
@@ -373,6 +382,14 @@ export function mount(root, ctx) {
         ctls = [ctlSay];
       }
 
+      const playSayAudio = (txt) => {
+        const rate = playRate();
+        const tr = ctlSay?.getTrack?.();
+        const known = getKnownDuration(txt);
+        ctlSay?.play((tr && known > 0) ? syncSpeed(tr.duration, known, rate) : rate);
+        say(txt, { rate });
+      };
+
       const runSay = (txt) => {
         sayText = (txt || '').trim() || '천천히 말해 주세요';
         if (input) input.value = sayText;
@@ -382,15 +399,15 @@ export function mount(root, ctx) {
             strip.innerHTML = tr.syllables.map((s, i) => `<span class="p4-syll-char" data-syl="${i}">${esc(s.text)}</span>`).join('');
           }
           if (bar) bar.style.setProperty('--p', 0);
-          ctlSay.play(playRate());
+          playSayAudio(sayText);
         } else {
           rerender();
         }
       };
 
       root.querySelector('#btn-p4-say-go')?.addEventListener('click', () => runSay(input?.value));
-      root.querySelector('#p4-say-stage')?.addEventListener('click', () => { if (bar) bar.style.setProperty('--p', 0); ctlSay?.play(playRate()); });
-      root.querySelector('#p4-say-fp-replay')?.addEventListener('click', () => { haptic('select'); if (bar) bar.style.setProperty('--p', 0); replayAll(); });
+      root.querySelector('#p4-say-stage')?.addEventListener('click', () => { if (bar) bar.style.setProperty('--p', 0); playSayAudio(sayText); });
+      root.querySelector('#p4-say-fp-replay')?.addEventListener('click', () => { haptic('select'); if (bar) bar.style.setProperty('--p', 0); playSayAudio(sayText); });
       root.querySelector('#p4-say-fp-slow')?.addEventListener('click', toggleSlow);
       root.querySelector('#p4-say-fp-zoom')?.addEventListener('click', toggleZoom);
     }
@@ -405,6 +422,7 @@ export function mount(root, ctx) {
 
   return () => {
     disposed = true;
+    stopTts();
     disposeCtls();
     document.removeEventListener('keydown', onKey);
     if (cleanSlot) cleanSlot();

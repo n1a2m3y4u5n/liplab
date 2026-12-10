@@ -488,6 +488,7 @@ export function mountHeroPortrait3D(canvas, {
   let playing = false;
   let playSpeed = 0.88;
   let playT = track.stillT;
+  let playStartNow = 0;
   let lastNow = 0;
   let lastRenderNow = 0;
 
@@ -590,10 +591,12 @@ export function mountHeroPortrait3D(canvas, {
     gazeY += (gazeTargetY - gazeY) * gLerp;
 
     if (playing) {
-      playT += dt * playSpeed;
+      if (!playStartNow) playStartNow = now - (playT / Math.max(0.05, playSpeed)) * 1000;
+      playT = Math.max(playT, ((now - playStartNow) / 1000) * playSpeed);
       if (playT >= track.duration) {
         playT = track.duration;
         playing = false;
+        playStartNow = 0;
         applyPoseAt(playT, { blink, gx: gazeX, gy: gazeY });
         applyIdleTransform(idleTime);
         renderOnce();
@@ -630,7 +633,7 @@ export function mountHeroPortrait3D(canvas, {
     // - PC: 인물을 오른쪽 55~60% 영역(중심 x ≈ 71.5%)에 배치해 우측 끝까지 어깨가 자연스럽게 닿고 좌측 자막과 겹치지 않게 함
     // - 모바일: 상단 제목+단추 아래 중앙으로 자연스럽게 내림
     const offsetX = isPC ? -Math.round(w * 0.215) : 0;
-    const offsetY = isPC ? -Math.round(h * 0.042) : -Math.round(h * 0.135);
+    const offsetY = isPC ? -Math.round(h * 0.042) : -Math.round(h * 0.162);
     cam.setViewOffset(w, h, offsetX, offsetY, w, h);
     cam.updateProjectionMatrix();
     renderOnce();
@@ -934,12 +937,14 @@ export function mountHeroPortrait3D(canvas, {
       if (!loaded || disposed) return;
       playSpeed = speed;
       playT = 0;
+      playStartNow = 0;
       lastNow = 0;
       playing = true;
       startLoop();
     },
     stop() {
       playing = false;
+      playStartNow = 0;
     },
     dispose() {
       disposed = true;

@@ -9,6 +9,7 @@ import {
 import { haptic, staggerIn } from '../motion.js';
 import { ensurePracticeCSS, SITUATION_SCENES } from './practice-extra.js';
 import { ensureP9CSS, loadPlaceDialogue } from './p9-data.js';
+import { say, stop as stopTts, preload } from '../tts-play.js';
 
 const EXTRA_SCENES = [
   {
@@ -226,11 +227,19 @@ export function mount(root, ctx) {
   }
 
   if (scene) {
+    preload((scene.phrases || []).map((p) => p.text));
     root.querySelectorAll('[data-play-phrase]').forEach((btn) => {
       btn.addEventListener('click', () => {
         haptic('select');
+        const idx = Number(btn.dataset.playPhrase);
+        const ph = scene.phrases?.[idx];
+        root.querySelectorAll('[data-play-phrase].is-playing').forEach((b) => b.classList.remove('is-playing'));
         btn.classList.add('is-playing');
-        setTimeout(() => btn.classList.remove('is-playing'), 850);
+        if (ph?.text) {
+          say(ph.text, { onEnd: () => btn.classList.remove('is-playing') });
+        } else {
+          setTimeout(() => btn.classList.remove('is-playing'), 850);
+        }
       });
     });
 
@@ -244,4 +253,5 @@ export function mount(root, ctx) {
   }
 
   staggerIn(root);
+  return () => stopTts();
 }
