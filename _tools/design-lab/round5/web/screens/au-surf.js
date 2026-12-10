@@ -348,8 +348,9 @@ export function mountSurfPane(root) {
   const syncViewBox = () => {
     const r = svg.getBoundingClientRect();
     const aspect = r.width > 0 && r.height > 0 ? r.width / r.height : 600 / 840;
-    const H = mqMobile.matches ? 360 : 840;
-    const y0 = mqMobile.matches ? 210 : 0;
+    const tablet = mqMobile.matches && window.innerWidth >= 600;
+    const H = !mqMobile.matches ? 840 : (tablet ? 470 : 360);
+    const y0 = !mqMobile.matches ? 0 : (tablet ? 140 : 210);
     const W = H * aspect;
     svg.setAttribute('viewBox', `${(300 - W / 2).toFixed(1)} ${y0} ${W.toFixed(1)} ${H}`);
   };

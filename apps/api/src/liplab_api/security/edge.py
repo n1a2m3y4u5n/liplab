@@ -72,12 +72,22 @@ class EdgeMiddleware:
         fastapi_app = scope["app"]
         settings = fastapi_app.state.settings
         csp = DOCS_CSP if scope["path"].startswith(self.docs_prefix) else API_CSP
+        # 개발 환경의 시험용 소셜 로그인 화면만 같은 출처 틀(태블릿 보기 등) 안에서 열리게 한다. 운영은 그대로 DENY.
+        frame_self = (
+            settings.env == "dev"
+            and getattr(settings, "oauth_dev_provider", False)
+            and scope["path"].startswith("/api/v1/auth/oauth/")
+        )
+        if frame_self:
+            csp = csp.replace("frame-ancestors 'none'", "frame-ancestors 'self'")
 
         def add_headers(message: Message) -> None:
             headers = list(message.get("headers", []))
             present = {k.lower() for k, _ in headers}
             for k, v in SECURITY_HEADERS:
                 if k not in present:
+                    if frame_self and k == b"x-frame-options":
+                        v = b"SAMEORIGIN"
                     headers.append((k, v))
             headers.append((b"content-security-policy", csp.encode()))
             headers.append((b"x-request-id", request_id.encode()))
