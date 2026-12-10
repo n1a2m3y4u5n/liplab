@@ -378,14 +378,14 @@ export const PLAY_GAMES = [
   { id: 'quiz', title: '60초 입모양 퀴즈', tag: '입모양 · 60초', best: '최고 14문제', illust: 'intro-feat-lipread', type: 'lips', href: '#/play/quiz' },
   { id: 'ball', title: '목소리 공 띄우기', tag: '높낮이 조절', best: '최고 180m', illust: 'intro-feat-speak', type: 'speak', href: '#/play/ball' },
   { id: 'situation', title: '상황 챌린지', tag: '8개 상황 · 소음', best: '8개 장소 · 최고 12손님', illust: 'place-restaurant', type: 'talk', href: '#/play/cafe' },
-  { id: 'doka', title: '도카 꾸미기', tag: '옷장 · 아이템 6개', best: '모은 아이템 4개', illust: 'app-welcome', type: 'listen', href: '#/play/doka' },
+  { id: 'doka', title: '도카 꾸미기', tag: '옷장 · 아이템 60개', best: '보유 15 / 60개', illust: 'app-welcome', type: 'listen', href: '#/play/doka' },
 ];
 
 export const PLAY_EXTRA_GAMES = [
-  { id: 'wayfinding', title: '길 찾기', chip: '40미션', icon: 'car', type: 'listen', href: '#/play/cafe?mini=wayfinding' },
-  { id: 'twenty', title: '스무고개', chip: '150문제', icon: 'question', type: 'speak', href: '#/play/cafe?mini=twenty' },
-  { id: 'hidden', title: '소리 숨은그림', chip: '20장면', icon: 'ear', type: 'talk', href: '#/play/cafe?mini=hidden' },
-  { id: 'riddle', title: '수수께끼·속담', chip: '120문제', icon: 'chat', type: 'lips', href: '#/play/cafe?mini=riddle' },
+  { id: 'wayfinding', title: '길 찾기', chip: '40미션', icon: 'car', type: 'listen', href: '#/play/route' },
+  { id: 'twenty', title: '스무고개', chip: '150문제', icon: 'question', type: 'speak', href: '#/play/twenty' },
+  { id: 'hidden', title: '소리 숨은그림', chip: '20장면', icon: 'ear', type: 'talk', href: '#/play/hidden' },
+  { id: 'riddle', title: '수수께끼·속담', chip: '120문제', icon: 'chat', type: 'lips', href: '#/play/riddle' },
 ];
 
 export const RANK_SEASON = {

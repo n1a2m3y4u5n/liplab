@@ -1,17 +1,25 @@
-// RK1 · 독화 랭킹전 입구 — 주간 시즌 정보 · 5단계 리그 단계 · 지난 기록 · 본인 선택 참여(Opt-in)
+// RK1 · 독화 랭킹전 입구 — 주간 시즌 정보 · 5단계 리그 · 선택 참여 · 리더보드 진입
 import { appHeader, button, toggleRow, visIllust, icon, toast, esc } from '../components.js';
 import { RANK_SEASON } from '../data.js';
-import { RANK_META } from './play-games-data.js';
+import { RANK_LEAGUES } from './play-gm1-data.js';
 import { haptic, staggerIn } from '../motion.js';
+import {
+  ensureGm1CSS, getRankJoined, setRankJoined, getRankNickname, getRankBestScore, getRankLastScore,
+} from './play-gm1-shared.js';
 
 export function render() {
-  const joined = localStorage.getItem('liplab.rank.join') === '1';
+  ensureGm1CSS();
+  const joined = getRankJoined();
+  const nick = getRankNickname();
+  const best = getRankBestScore();
+  const weekScore = getRankLastScore();
   const curTier = RANK_SEASON.leagueTier || 3;
 
-  const ladder = RANK_META.leagues.map((lg) => {
-    const state = lg.tier < curTier ? 'is-done' : lg.tier === curTier ? 'is-now' : '';
+  const ladder = RANK_LEAGUES.map((lg) => {
+    const state = lg.tier < curTier ? 'is-done' : lg.tier === curTier ? 'is-now' : 'is-next';
+    const dotInner = lg.tier < curTier ? icon('check', { size: 'xs' }) : `<span class="num">${lg.tier}</span>`;
     return `<div class="v4-league-step ${state}">
-      <span class="v4-league-step__num num">${lg.tier}</span>
+      <span class="v4-league-step__dot" aria-hidden="true">${dotInner}</span>
       <span class="v4-league-step__name">${esc(lg.name.replace(' 리그', ''))}</span>
     </div>`;
   }).join('');
@@ -35,12 +43,12 @@ export function render() {
     <div class="v4-rank-layout">
       <section class="v4-rank-hero" data-stagger aria-label="이번 주 시즌과 리그 단계">
         <div class="v4-rank-hero__top">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center">
             <span class="v4-kicker" data-type="lips">${esc(RANK_SEASON.name)} · ${RANK_SEASON.daysLeft}일 남음</span>
             <span class="v4-mute-badge">${icon('speaker-off', { size: 'xs' })}<span>소리 꺼짐 공정 경기</span></span>
           </div>
           <h1 class="v4-ob-visual__title" style="margin-top:12px">${esc(RANK_SEASON.league)}</h1>
-          <span class="v4-inline-chip" style="margin-top:8px">이번 주 주제 · ${esc(RANK_SEASON.theme || '생활 낱말과 인사')}</span>
+          <span class="v4-inline-chip" style="margin-top:8px">닉네임 · ${esc(nick)}</span>
         </div>
 
         <div class="v4-ob-visual__art">${visIllust('intro-feat-lipread', { decorative: true })}</div>
@@ -51,8 +59,8 @@ export function render() {
       <div class="v4-rank-side" data-stagger>
         <section class="v4-surface v4-rank-card" aria-label="참여 설정과 경기 시작">
           <div class="v4-rank-stats">
-            <div class="v4-open-pill"><span class="v4-open-pill__k">이번 주 기록</span><span class="v4-open-pill__v num" id="rk-week-val">${joined ? `${RANK_SEASON.myScore}문제` : '참여 전'}</span></div>
-            <div class="v4-open-pill"><span class="v4-open-pill__k">내 최고 기록</span><span class="v4-open-pill__v num">${RANK_SEASON.myBest}문제</span></div>
+            <div class="v4-open-pill"><span class="v4-open-pill__k">이번 주 기록</span><span class="v4-open-pill__v num" id="rk-week-val">${joined ? `${weekScore}문제` : '참여 전'}</span></div>
+            <div class="v4-open-pill"><span class="v4-open-pill__k">내 최고 기록</span><span class="v4-open-pill__v num">${best}문제</span></div>
             <div class="v4-open-pill"><span class="v4-open-pill__k">경기 규칙</span><span class="v4-open-pill__v">60초 · 같은 세트</span></div>
           </div>
 
@@ -61,8 +69,8 @@ export function render() {
           </div>
 
           <div style="display:flex;flex-direction:column;gap:10px">
-            ${button({ label: joined ? '60초 경기 시작' : '참여를 켜고 경기 시작', variant: 'primary', icon: 'play-fill', href: '#/rank/play', id: 'rk-start', block: true })}
-            ${button({ label: '이번 주 내 주변 기록 보기', variant: 'secondary', href: '#/rank/result', block: true })}
+            ${button({ label: '60초 경기 시작', variant: 'primary', icon: 'play-fill', href: '#/rank/play', id: 'rk-start', block: true })}
+            ${button({ label: '리더보드', variant: 'secondary', icon: 'chart', href: '#/rank/board', id: 'rk-board-btn', block: true })}
           </div>
         </section>
 
@@ -81,14 +89,12 @@ export function render() {
 export function mount(root) {
   staggerIn(root);
   const chk = root.querySelector('input[name="rankJoin"]');
-  const startBtn = root.querySelector('#rk-start');
   chk?.addEventListener('change', () => {
     const on = chk.checked;
-    localStorage.setItem('liplab.rank.join', on ? '1' : '0');
+    setRankJoined(on);
     haptic('select');
-    if (startBtn) startBtn.querySelector('span').textContent = on ? '60초 경기 시작' : '참여를 켜고 경기 시작';
     const wv = root.querySelector('#rk-week-val');
-    if (wv) wv.textContent = on ? `${RANK_SEASON.myScore}문제` : '참여 전';
-    toast(on ? '독화 랭킹전 참여가 켜졌어요' : '참여가 꺼졌어요 (언제든 다시 켤 수 있어요)', { icon: on ? 'check-circle' : 'info' });
+    if (wv) wv.textContent = on ? `${getRankLastScore()}문제` : '참여 전';
+    toast(on ? '독화 랭킹전 참여가 켜졌어요' : '참여가 꺼졌어요 (리더보드에 나오지 않아요)', { icon: on ? 'check-circle' : 'info' });
   });
 }

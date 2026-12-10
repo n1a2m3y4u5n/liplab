@@ -1,52 +1,109 @@
-// RK3 · 독화 랭킹전 결과 — 내 점수 & 최고 기록 + 내 리그 위아래 몇 명만(닉네임) + 승급·유지 예상 (전체 순위표·하위 강조 금지)
-import { button, doka, esc } from '../components.js';
+// RK3 · 독화 랭킹전 결과 — 이번 기록 · 내 최고 기록 · 리그 내 내 앞뒤 순위만 · 어려웠던 말 3개(카드에 담기) · 리더보드 단추
+import { button, doka, icon, esc } from '../components.js';
 import { RANK_SEASON } from '../data.js';
 import { staggerIn } from '../motion.js';
+import {
+  ensureGm1CSS, getRankLastScore, getRankBestScore, getRankJoined, getRankHideOthers,
+  getRankHardWords, getSavedCardSet, getThisWeekLeague, dokaMiniAvatar, bindSaveCardButtons,
+} from './play-gm1-shared.js';
 
 export function render() {
-  const myScore = Number(localStorage.getItem('liplab.rank.last') || RANK_SEASON.myScore);
-  const myBest = Math.max(myScore, RANK_SEASON.myBest);
+  ensureGm1CSS();
+  const myScore = getRankLastScore();
+  const myBest = getRankBestScore();
+  const joined = getRankJoined();
+  const hideOthers = getRankHideOthers();
+  const hardWords = getRankHardWords();
+  const savedSet = getSavedCardSet();
 
-  const rows = RANK_SEASON.neighbors.map((n) => {
-    const score = n.isMe ? myScore : n.score;
-    const tag = n.zone === 'up'
-      ? '<span class="v4-zone-tag is-up">승급 예상</span>'
-      : n.isMe
-        ? '<span class="v4-zone-tag is-up">1문제 더 맞히면 승급</span>'
-        : '<span class="v4-zone-tag is-keep">리그 유지</span>';
-    return `<div class="v4-rank-row${n.isMe ? ' is-me' : ''}">
-      <span style="color:var(--c-ink)">${esc(n.nick)}</span>
-      <span style="display:flex;align-items:center;gap:10px">
-        ${tag}
-        <span class="num" style="font-size:18px;color:var(--c-ink)">${score}점</span>
-      </span>
+  const league = getThisWeekLeague();
+  const meIdx = league.findIndex((p) => p.isMe);
+  const start = meIdx >= 0 ? Math.max(0, Math.min(league.length - 3, meIdx - 1)) : 0;
+  const neighbors = meIdx >= 0 ? league.slice(start, start + 3) : [];
+
+  const neighborHtml = hideOthers
+    ? `<div class="gm1-optin-banner">
+        <span style="font-size:15px;font-weight:700;color:var(--c-ink)">순위 숨기기가 켜져 있어 내 기록만 표시해요.</span>
+        <span class="gm1-tag num" data-tone="brand">내 최고 ${myBest}문제</span>
+      </div>`
+    : !joined
+      ? `<div class="gm1-optin-banner">
+          <span style="font-size:15px;font-weight:700;color:var(--c-ink)">참여가 꺼져 있어 내 기록만 저장됐어요.</span>
+          <a class="gm1-hard-btn" href="#/rank/board">리더보드에서 참여 켜기</a>
+        </div>`
+      : `<div class="gm1-hard-list" aria-label="내 앞뒤 순위">
+          ${neighbors.map((p) => `
+            <div class="gm1-lb-row gm1-rank-res-row${p.isMe ? ' is-me' : p.zone === 'up' ? ' is-up' : ''}">
+              <span class="gm1-lb-row__rank num">${p.rank}</span>
+              <span class="gm1-lb-row__avatar">${dokaMiniAvatar(p.acc, { size: 32, paletteIdx: p.pal })}</span>
+              <span class="gm1-lb-row__nick">${esc(p.nick)}${p.isMe ? ' (나)' : ''}</span>
+              <span class="gm1-lb-row__score num">${p.score}문제</span>
+            </div>
+          `).join('')}
+        </div>`;
+
+  const hardRows = hardWords.slice(0, 3).map((w, i) => {
+    const saved = savedSet.has(w);
+    return `<div class="gm1-hard-row">
+      <span class="gm1-hard-row__txt">${esc(w)}</span>
+      <button type="button" class="gm1-hard-btn${saved ? ' is-saved' : ''}" data-save-card="${esc(w)}" data-save-kind="독화 랭킹전" id="rk-save-${i}">
+        ${icon(saved ? 'check' : 'cards', { size: 'xs' })}
+        <span>${saved ? '담았어요' : '카드에 담기'}</span>
+      </button>
     </div>`;
   }).join('');
 
-  return `<div class="page">
-    <div class="v4-ob-shell">
-      <section class="v4-ob-visual" style="background:var(--grad-hero-listen)" data-stagger aria-label="내 경기 점수">
-        <span class="v4-kicker">${esc(RANK_SEASON.league)}</span>
-        ${doka({ pose: 'cheer', size: 120, label: '응원하는 도카' })}
-        <div>
-          <span class="v4-big-num num">${myScore}</span><span class="v4-big-unit">점</span>
+  return `<div class="page gm1-page">
+    <div class="gm1-shell">
+      <section class="gm1-hero-box" data-type="lips" data-stagger aria-label="이번 경기 점수">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center">
+          <span class="gm1-tag" data-tone="lips">${esc(RANK_SEASON.league)}</span>
+          <span class="gm1-tag num">${RANK_SEASON.daysLeft}일 뒤 마감</span>
         </div>
-        <span class="v4-inline-chip num">내 최고 ${myBest}점 · 승급 구간 바로 아래</span>
+        ${doka({ pose: 'cheer', size: 102, label: '응원하는 도카' })}
+        <h1 class="gm1-title">60초 경기를 마쳤어요</h1>
+        <div class="gm1-result-score">
+          <span class="gm1-result-num num">${myScore}</span>
+          <span class="gm1-result-unit">문제</span>
+        </div>
+        <div class="gm1-stat-pair">
+          <div class="gm1-stat-box">
+            <span class="gm1-stat-box__k">내 최고 기록</span>
+            <span class="gm1-stat-box__v num">${myBest}문제</span>
+          </div>
+          <div class="gm1-stat-box">
+            <span class="gm1-stat-box__k">이번 주 순위</span>
+            <span class="gm1-stat-box__v num">${joined && !hideOthers && meIdx >= 0 ? `${meIdx + 1}위 / 30명` : '비공개'}</span>
+          </div>
+        </div>
       </section>
 
-      <section class="v4-ob-panel" data-stagger aria-label="내 리그 주변 기록">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-          <h2 class="v4-h1">내 리그 주변</h2>
-          <span class="v4-inline-chip num">${RANK_SEASON.daysLeft}일 뒤 마감</span>
+      <section class="gm1-card" data-stagger aria-label="내 앞뒤 순위와 어려웠던 말">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <h2 class="t-section">내 리그 앞뒤 순위</h2>
+          <a class="btn-head-link" href="#/rank/board">리더보드 ›</a>
         </div>
-        <div class="v4-rank-list">${rows}</div>
-        <div class="v4-ob-actions" style="margin-top:6px">
-          ${button({ label: '한 판 더 하기', variant: 'primary', icon: 'replay', href: '#/rank/play' })}
-          ${button({ label: '놀이로 돌아가기', variant: 'secondary', href: '#/play' })}
+        ${neighborHtml}
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px">
+          <h2 class="t-section">어려웠던 말 3개</h2>
+          <span class="t-meta">카드로 복습</span>
+        </div>
+        <div class="gm1-hard-list">${hardRows}</div>
+
+        <div class="gm1-actions" style="margin-top:2px">
+          ${button({ label: '한 판 더 하기', variant: 'primary', icon: 'replay', href: '#/rank/play', block: true })}
+          <div class="gm1-actions-sub">
+            ${button({ label: '리더보드', variant: 'secondary', icon: 'chart', href: '#/rank/board', block: true })}
+            ${button({ label: '놀이로', variant: 'secondary', href: '#/play', block: true })}
+          </div>
         </div>
       </section>
     </div>
   </div>`;
 }
 
-export function mount(root) { staggerIn(root); }
+export function mount(root) {
+  staggerIn(root);
+  bindSaveCardButtons(root);
+}

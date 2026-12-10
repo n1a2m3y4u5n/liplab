@@ -4,15 +4,23 @@ import { PLAY_GAMES, PLAY_EXTRA_GAMES, RANK_SEASON } from '../data.js';
 import { staggerIn } from '../motion.js';
 
 export function render() {
-  const gameCards = PLAY_GAMES.map((g) => `
-    <a class="v4-game-card" href="${esc(g.href)}" data-stagger data-ripple>
+  const liveBest = (g) => {
+    if (g.id === 'quiz') return `최고 ${localStorage.getItem('liplab.best.quiz') || '14'}문제`;
+    if (g.id === 'ball') return `최고 ${localStorage.getItem('liplab.best.ball') || '120'}m`;
+    if (g.id === 'situation') return `8개 장소 · 최고 ${localStorage.getItem('liplab.best.situation') || '12'}손님`;
+    return g.best;
+  };
+  const gameCards = PLAY_GAMES.map((g) => {
+    const href = g.id === 'situation' ? '#/play/situation' : g.href;
+    return `
+    <a class="v4-game-card" href="${esc(href)}" data-stagger data-ripple>
       <div class="v4-game-card__art v4-wash" data-type="${g.type}">
         ${visIllust(g.illust, { decorative: true })}
       </div>
       <div class="v4-game-card__body">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
           <span class="v4-kicker" data-type="${g.type}">${esc(g.tag)}</span>
-          <span class="v4-game-best num">${esc(g.best)}</span>
+          <span class="v4-game-best num">${esc(liveBest(g))}</span>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px">
           <h2 style="font-size:20px;font-weight:800;color:var(--c-ink)">${esc(g.title)}</h2>
@@ -20,7 +28,8 @@ export function render() {
         </div>
       </div>
     </a>
-  `).join('');
+  `;
+  }).join('');
 
   const extraTiles = PLAY_EXTRA_GAMES.map((g) => `
     <a class="v4-extra-game-tile v4-wash" data-type="${g.type}" href="${esc(g.href)}" data-ripple>
@@ -36,7 +45,7 @@ export function render() {
   `).join('');
 
   return `<div class="page">
-    ${appHeader({ title: '놀이', back: '#/practice', settings: false })}
+    ${appHeader({ title: '놀이', settings: true })}
 
     <div class="v4-grid-2">${gameCards}</div>
 

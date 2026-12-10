@@ -17,7 +17,7 @@
 <script>
   (function () {
     var q = new URLSearchParams(location.search).get('hero');
-    document.documentElement.dataset.hero = (q === 'b') ? 'b' : 'a';
+    document.documentElement.dataset.hero = (q === 'a') ? 'a' : 'b';
   })();
 </script>
 <link rel="preload" as="fetch" crossorigin href="/dev-model/mh_head_lite.glb" fetchpriority="high" />
@@ -100,6 +100,7 @@ a { text-decoration: none; color: inherit; }
 img, svg { display: block; }
 ul, ol { list-style: none; }
 
+section[id], article[id] { scroll-margin-top: 88px; }
 :focus-visible { outline: 3px solid var(--c-focus); outline-offset: 3px; }
 .num { font-variant-numeric: tabular-nums; }
 
@@ -132,7 +133,7 @@ ul, ol { list-style: none; }
   --dk-shade: var(--c-brand-press);
 }
 
-/* ---------- 공용 알약 단추 ---------- */
+/* ---------- 공용 단추 (단단한 각진 둥근 12px · 기본 파란 알약 금지) ---------- */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -140,48 +141,52 @@ ul, ol { list-style: none; }
   gap: 10px;
   white-space: nowrap;
   user-select: none;
-  border-radius: var(--r-full);
+  border-radius: 12px;
   font-weight: var(--w-bold);
   line-height: 1;
   transition:
     transform var(--m-fast) var(--ease-out),
     background-color var(--m-fast) var(--ease-out),
-    box-shadow var(--m-fast) var(--ease-out),
-    border-color var(--m-fast) var(--ease-out);
+    border-color var(--m-fast) var(--ease-out),
+    color var(--m-fast) var(--ease-out);
 }
 .btn-primary {
-  min-height: 56px;
-  padding: 0 30px;
-  background: var(--c-brand);
-  color: var(--c-on-brand);
-  font-size: 17px;
-  box-shadow: var(--shadow-btn-primary);
+  min-height: 54px;
+  padding: 0 26px;
+  background: var(--c-ink);
+  color: var(--c-surface);
+  font-size: 16px;
+  letter-spacing: -0.015em;
+}
+.btn-primary .ico-xs {
+  transition: transform 200ms var(--ease-out);
 }
 .btn-primary:hover {
-  background: var(--c-brand-hover);
-  box-shadow: var(--shadow-btn-primary-hover);
-  transform: translateY(-2px);
+  background: var(--c-ink-body);
+}
+.btn-primary:hover .ico-xs {
+  transform: translateX(4px);
 }
 .btn-primary:active {
-  background: var(--c-brand-press);
-  transform: scale(var(--press-scale));
+  transform: scale(0.98);
+}
+.btn-primary:active .ico-xs {
+  transform: translateX(7px);
 }
 .btn-ghost {
-  min-height: 50px;
-  padding: 0 24px;
+  min-height: 48px;
+  padding: 0 22px;
   background: var(--c-surface);
   color: var(--c-ink);
   border: 1.5px solid var(--c-line-soft);
   font-size: 15px;
-  box-shadow: var(--shadow-tile);
 }
 .btn-ghost:hover {
   border-color: var(--c-ink);
-  transform: translateY(-1px);
 }
 .btn-nav {
-  min-height: 42px;
-  padding: 0 20px;
+  min-height: 40px;
+  padding: 0 18px;
   font-size: 15px;
 }
 
@@ -194,10 +199,16 @@ ul, ol { list-style: none; }
   left: 0;
   right: 0;
   z-index: 80;
+  background: rgba(255, 255, 255, 0);
+  border-bottom: 1px solid transparent;
+  transition: background-color 240ms var(--ease-out), border-color 240ms var(--ease-out), backdrop-filter 240ms var(--ease-out);
+}
+.site-header.is-scrolled,
+html[data-hero="a"] .site-header {
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--c-line-soft);
+  border-bottom-color: var(--c-line-soft);
 }
 .site-header__bar {
   max-width: 1320px;
@@ -244,7 +255,7 @@ ul, ol { list-style: none; }
   justify-content: center;
   min-height: 40px;
   padding: 0 18px;
-  border-radius: var(--r-control);
+  border-radius: 10px;
   background: transparent;
   color: var(--c-ink);
   border: 1.5px solid var(--c-ink);
@@ -252,7 +263,16 @@ ul, ol { list-style: none; }
   font-weight: var(--w-semibold);
   line-height: 1;
   box-shadow: none;
-  transition: background-color var(--m-fast) var(--ease-out), color var(--m-fast) var(--ease-out), transform var(--m-fast) var(--ease-out);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition: opacity 220ms var(--ease-out), background-color var(--m-fast) var(--ease-out), color var(--m-fast) var(--ease-out), transform 220ms var(--ease-out);
+}
+.site-header.is-scrolled .btn-nav,
+html[data-hero="a"] .site-header .btn-nav {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
 }
 .site-header .btn-nav:hover {
   background: var(--c-ink);
@@ -282,24 +302,35 @@ ul, ol { list-style: none; }
     margin-left: -0.44em;
   }
 }
+/* 단단한 먹색 각진 단추 (확정 안 1 · 12px · 밀리는 화살표) */
 .hero-cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--btn-h);
-  padding: 0 28px;
-  border-radius: var(--r-btn);
-  background: var(--c-brand);
-  color: var(--c-on-brand);
-  font-size: var(--btn-font);
-  font-weight: var(--btn-weight);
+  gap: 12px;
+  min-height: 54px;
+  padding: 0 26px;
+  border-radius: 12px;
+  background: var(--c-ink);
+  color: var(--c-surface);
+  font-size: 16px;
+  font-weight: var(--w-bold);
+  letter-spacing: -0.015em;
   line-height: 1;
   white-space: nowrap;
   user-select: none;
   transition: background-color var(--m-fast) var(--ease-out), transform var(--m-fast) var(--ease-out);
 }
-.hero-cta:hover { background: var(--c-brand-hover); }
-.hero-cta:active { background: var(--c-brand-press); transform: scale(var(--press-scale)); }
+.hero-cta__arrow {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  transition: transform 200ms var(--ease-out);
+}
+.hero-cta:hover { background: var(--c-ink-body); }
+.hero-cta:hover .hero-cta__arrow { transform: translateX(4px); }
+.hero-cta:active { background: #0B1120; transform: scale(0.98); }
+.hero-cta:active .hero-cta__arrow { transform: translateX(7px); }
 
 /* A/B 표시 전환 */
 html[data-hero="a"] .hero-b { display: none; }
@@ -361,6 +392,13 @@ html[data-hero="b"] .hero-a { display: none; }
   letter-spacing: -0.036em;
   color: #FFFFFF;
 }
+.hero-a .hero-cta {
+  background: var(--c-surface);
+  color: var(--c-ink);
+}
+.hero-a .hero-cta:hover {
+  background: var(--c-bg);
+}
 @media (min-width: 1024px) {
   .hero-a {
     margin-top: 72px;
@@ -396,34 +434,44 @@ html[data-hero="b"] .hero-a { display: none; }
   }
 }
 
-/* --- B안: 3D 얼굴 영화형 (Daum · NX LAB 방식, 밝은 톤) --- */
+/* --- B안: 3D 얼굴 영화형 (기본, 밝은 스튜디오 조명 + 3/4 초상 구도 + 음절 자막) --- */
 .hero-b {
   position: relative;
-  margin-top: 64px;
-  min-height: calc(100svh - 64px);
+  padding-top: 64px;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
-  background: linear-gradient(180deg, #F7FAFF 0%, #EDF3FC 55%, #FFFFFF 100%);
+  background: linear-gradient(128deg, var(--c-surface) 0%, var(--c-brand-tint) 58%, var(--c-bg) 100%);
 }
 .hero-b__stage {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
+/* 영화 포스터형 스튜디오 후광: 얼굴 뒤에서 은은하게 퍼지는 밝은 빛 */
+.hero-b__aura {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(66% 52% at 50% 56%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.62) 32%, rgba(219, 234, 254, 0.36) 58%, rgba(239, 246, 255, 0) 82%),
+    radial-gradient(54% 46% at 50% 60%, rgba(21, 93, 252, 0.08) 0%, rgba(21, 93, 252, 0) 74%);
+}
 .hero-b__canvas {
   position: absolute;
   inset: 0;
+  z-index: 2;
   width: 100%;
   height: 100%;
   display: block;
-  transform: scale(1.52) translate(14%, 2%);
-  transform-origin: 50% 50%;
 }
 .hero-b__fallback {
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -437,26 +485,26 @@ html[data-hero="b"] .hero-a { display: none; }
 .hero-b__veil {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 3;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.86) 24%, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.06) 76%, rgba(255, 255, 255, 0.94) 95%);
+    linear-gradient(180deg, rgba(255, 255, 255, 0) 68%, rgba(248, 250, 252, 0.78) 85%, rgba(255, 255, 255, 0.96) 100%);
 }
 .hero-b__inner {
   position: relative;
   z-index: 4;
   width: 100%;
-  padding-top: 24px;
+  padding-top: 22px;
 }
 .hero-b__copy {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 16px;
-  max-width: 520px;
+  gap: 14px;
+  max-width: 500px;
 }
 .hero-b__title {
-  font-size: clamp(28px, 7.6vw, 38px);
+  font-size: clamp(27px, 7.2vw, 35px);
   line-height: 1.18;
   font-weight: var(--w-bold);
   letter-spacing: -0.036em;
@@ -466,64 +514,87 @@ html[data-hero="b"] .hero-a { display: none; }
   position: relative;
   z-index: 4;
   width: 100%;
-  padding-bottom: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  padding-bottom: 26px;
 }
 .hero-b__subtitle {
-  font-size: clamp(18px, 4.6vw, 22px);
-  line-height: 1.35;
-  font-weight: var(--w-semibold);
-  letter-spacing: -0.025em;
-  color: var(--c-ink);
-  min-height: 1.4em;
+  font-size: clamp(17px, 4.4vw, 21px);
+  line-height: 1.32;
+  font-weight: var(--w-bold);
+  letter-spacing: -0.028em;
+  color: rgba(16, 24, 40, 0.34);
+  min-height: 1.35em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: opacity 240ms var(--ease-out);
 }
 .hero-b__subtitle.is-rest {
-  opacity: 0.48;
+  opacity: 0.52;
 }
-.hero-b__wave {
-  display: block;
-  width: 100%;
-  height: 36px;
+.hero-b__syl {
+  display: inline-block;
+  color: rgba(16, 24, 40, 0.34);
+  background-image: linear-gradient(
+    90deg,
+    var(--c-brand) 0%,
+    var(--c-brand) var(--fill, 0%),
+    rgba(16, 24, 40, 0.34) var(--fill, 0%),
+    rgba(16, 24, 40, 0.34) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero-b__punct {
+  display: inline;
+  color: rgba(16, 24, 40, 0.34);
+  transition: color 120ms var(--ease-out);
+}
+.hero-b__punct.is-done {
+  color: var(--c-brand);
+}
+.hero-b__sp {
+  display: inline;
+  white-space: pre;
 }
 @media (min-width: 1024px) {
   .hero-b {
-    margin-top: 72px;
-    min-height: calc(100vh - 72px);
+    padding-top: 72px;
+    height: 100vh;
+    min-height: 740px;
+    max-height: 1040px;
   }
-  .hero-b__canvas {
-    transform: scale(1.22) translate(20%, -2%);
-    transform-origin: 50% 50%;
+  .hero-b__aura {
+    background:
+      radial-gradient(36% 64% at 69.5% 47%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.68) 36%, rgba(219, 234, 254, 0.42) 64%, rgba(239, 246, 255, 0) 90%),
+      radial-gradient(42% 68% at 70% 50%, rgba(21, 93, 252, 0.085) 0%, rgba(21, 93, 252, 0) 76%),
+      radial-gradient(34% 48% at 14% 28%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 72%);
   }
   .hero-b__veil {
     background:
-      linear-gradient(90deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.88) 34%, rgba(255, 255, 255, 0.18) 52%, rgba(255, 255, 255, 0) 68%),
-      linear-gradient(180deg, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.92) 96%);
+      linear-gradient(180deg, rgba(255, 255, 255, 0) 72%, rgba(247, 250, 255, 0.82) 88%, rgba(255, 255, 255, 0.97) 100%);
   }
   .hero-b__inner {
     margin-top: auto;
     margin-bottom: auto;
-    padding-top: 40px;
-    padding-bottom: 40px;
+    padding-top: 24px;
+    padding-bottom: 48px;
   }
   .hero-b__copy {
-    gap: 28px;
+    gap: 32px;
+    max-width: 520px;
   }
   .hero-b__title {
-    font-size: clamp(46px, 4.2vw, 62px);
+    font-size: clamp(46px, 4.1vw, 62px);
     line-height: 1.15;
+    letter-spacing: -0.04em;
   }
   .hero-b__bottom {
-    padding-bottom: 24px;
-    gap: 12px;
+    padding-bottom: 34px;
   }
   .hero-b__subtitle {
-    font-size: clamp(22px, 2vw, 28px);
-  }
-  .hero-b__wave {
-    height: 44px;
+    font-size: clamp(26px, 2.25vw, 34px);
+    letter-spacing: -0.032em;
   }
 }
 
@@ -738,11 +809,11 @@ html[data-hero="b"] .hero-a { display: none; }
   color: var(--c-ink);
 }
 .display-sub {
-  margin-top: 18px;
+  margin-top: 16px;
   font-size: 18px;
-  line-height: 1.58;
-  color: var(--c-ink-2);
-  max-width: 560px;
+  line-height: 1.56;
+  color: var(--c-ink-body);
+  max-width: 540px;
 }
 .empathy-rows {
   display: grid;
@@ -796,16 +867,16 @@ html[data-hero="b"] .hero-a { display: none; }
 .empathy-desc {
   font-size: 16px;
   line-height: 1.6;
-  color: var(--c-ink-2);
+  color: var(--c-ink-body);
   max-width: 380px;
 }
 
 /* 기본 상태 100% 완성 그림 · 스크롤 진입 시에만 선 드로잉 재생 */
-.draw-svg .draw-path { stroke-dasharray: 520; stroke-dashoffset: 0; }
+.draw-svg .draw-path { stroke-dasharray: 640; stroke-dashoffset: 0; }
 .draw-svg .draw-fill { opacity: 1; }
 .draw-svg.is-replay .draw-path { animation: drawStroke 1050ms var(--ease-out) both; }
 .draw-svg.is-replay .draw-fill { animation: fadeFill 500ms var(--ease-out) 350ms both; }
-@keyframes drawStroke { from { stroke-dashoffset: 520; } to { stroke-dashoffset: 0; } }
+@keyframes drawStroke { from { stroke-dashoffset: 640; } to { stroke-dashoffset: 0; } }
 @keyframes fadeFill { from { opacity: 0; } to { opacity: 1; } }
 
 @media (min-width: 1024px) {
@@ -815,10 +886,16 @@ html[data-hero="b"] .hero-a { display: none; }
   .empathy-lead { margin-bottom: 76px; }
   .empathy-rows {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 48px;
+    grid-template-rows: auto auto auto 176px auto 1fr;
+    column-gap: 48px;
+    row-gap: 18px;
     align-items: start;
   }
   .empathy-item {
+    display: grid;
+    grid-row: span 6;
+    grid-template-rows: subgrid;
+    align-items: start;
     border-top: none;
     border-left: 1px solid var(--c-line-soft);
     padding-top: 0;
@@ -828,8 +905,10 @@ html[data-hero="b"] .hero-a { display: none; }
     border-left: none;
     padding-left: 0;
   }
-  .empathy-metric { font-size: clamp(68px, 5.8vw, 90px); }
-  .empathy-metric--soft { font-size: clamp(54px, 4.4vw, 72px); }
+  .empathy-metric { font-size: clamp(68px, 5.8vw, 90px); align-self: end; }
+  .empathy-metric--soft { font-size: clamp(54px, 4.4vw, 72px); align-self: end; }
+  .empathy-source { margin-top: -6px; }
+  .empathy-art { align-self: center; }
 }
 
 /* =====================================================================
@@ -871,20 +950,6 @@ html[data-hero="b"] .hero-a { display: none; }
   gap: 18px;
   transition: opacity 420ms var(--ease-out);
 }
-.story-step__label {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 16px;
-  font-weight: var(--w-bold);
-  color: var(--step-c, var(--c-brand));
-}
-.story-step__dot {
-  width: 10px;
-  height: 10px;
-  border-radius: var(--r-full);
-  background: var(--step-c, var(--c-brand));
-}
 .story-step[data-chapter="0"] { --step-c: var(--c-type-listen); }
 .story-step[data-chapter="1"] { --step-c: var(--c-type-lips); }
 .story-step[data-chapter="2"] { --step-c: var(--c-type-speak); }
@@ -899,9 +964,9 @@ html[data-hero="b"] .hero-a { display: none; }
 }
 .story-step__sub {
   font-size: 18px;
-  line-height: 1.58;
-  color: var(--c-ink-2);
-  max-width: 440px;
+  line-height: 1.56;
+  color: var(--c-ink-body);
+  max-width: 420px;
 }
 .story-step__cta {
   margin-top: 8px;
@@ -1054,26 +1119,26 @@ html[data-hero="b"] .hero-a { display: none; }
   pointer-events: auto;
 }
 
-/* 막 진행 점 레일 (우측 바깥) */
+/* 막 진행 눈금 레일 (우측 바깥 · 둥근 점 금지, 가는 세로 막대) */
 .stage-rail {
   position: absolute;
-  right: -28px;
+  right: -24px;
   top: 50%;
   transform: translateY(-50%);
   z-index: 12;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 .stage-rail button {
-  width: 10px;
-  height: 10px;
-  border-radius: var(--r-full);
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
   background: var(--c-subtle);
   transition: height 320ms var(--ease-out), background-color 320ms var(--ease-out);
 }
 .stage-rail button.is-now {
-  height: 32px;
+  height: 36px;
   background: var(--c-brand);
 }
 .stage-shell[data-active="1"] .stage-rail button.is-now { background: var(--c-type-lips); }
@@ -1129,21 +1194,20 @@ html[data-hero="b"] .hero-a { display: none; }
   margin-top: 2px;
 }
 
-/* --- 막 2 (독화): 측면·정면 3D 하단에 겹치는 입술 윤곽 모핑 렌즈 --- */
+/* --- 막 2 (독화): 입 확대 3D 하단 수평 HTML/CSS 입술 윤곽 모핑 카드 --- */
 .act-lips-float {
   background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(16px);
   border: 1px solid rgba(201, 59, 11, 0.14);
-  border-radius: 28px;
-  box-shadow: 0 24px 56px -14px rgba(201, 59, 11, 0.20), 0 4px 12px rgba(16, 24, 40, 0.05);
-  padding: 18px 24px;
+  border-radius: 22px;
+  box-shadow: 0 20px 48px -16px rgba(16, 24, 40, 0.16), 0 4px 12px rgba(16, 24, 40, 0.05);
+  padding: 18px 22px;
   display: grid;
-  grid-template-columns: 152px 1fr;
+  grid-template-columns: 148px 1fr;
   gap: 20px;
   align-items: center;
-  margin-left: -32px;
-  margin-bottom: -36px;
-  transform: rotate(-1.2deg);
+  margin: 0;
+  transform: none;
 }
 .lips-svg { width: 100%; max-width: 170px; height: auto; }
 .lips-syl-row {
@@ -1392,7 +1456,7 @@ html[data-hero="b"] .hero-a { display: none; }
   color: var(--c-ink-2);
 }
 .map-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.map-dot { width: 10px; height: 10px; border-radius: var(--r-full); display: inline-block; }
+.map-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 .map-dot.is-done  { background: var(--c-brand); }
 .map-dot.is-doing { background: var(--c-brand-tint-2); border: 2px solid var(--c-brand); }
 .map-dot.is-todo  { background: var(--c-subtle); }
@@ -1517,8 +1581,8 @@ html[data-hero="b"] .hero-a { display: none; }
 }
 .price-sub {
   font-size: 18px;
-  line-height: 1.6;
-  color: var(--c-ink-2);
+  line-height: 1.58;
+  color: var(--c-ink-body);
   max-width: 440px;
 }
 
@@ -1735,7 +1799,7 @@ html[data-hero="b"] .hero-a { display: none; }
 }
 </style>
 </head>
-<body>
+<body id="top">
 
 <!-- 공용 아이콘 + 2D 도카 -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1785,9 +1849,9 @@ html[data-hero="b"] .hero-a { display: none; }
 <main id="main">
 
 <!-- ═══════════════════════════════════════════════════════════════════
-     1A. 첫 화면 A안 — 실제 장면 사진형 (?hero=a, 기본)
+     1A. 첫 화면 A안 — 실제 장면 사진형 (?hero=a 전용)
      ═══════════════════════════════════════════════════════════════════ -->
-<section class="hero-a" id="top" aria-labelledby="hero-title-a">
+<section class="hero-a" id="top-a" aria-labelledby="hero-title-a">
   <div class="hero-a__media" aria-hidden="true">
     <img class="hero-a__img" src="./img/hero-conversation.jpg" alt="밝은 창가 테이블에 마주 앉아 서로의 얼굴을 보며 대화하는 두 사람" width="960" height="640" decoding="async" />
     <div class="hero-a__scrim"></div>
@@ -1803,10 +1867,11 @@ html[data-hero="b"] .hero-a { display: none; }
 </section>
 
 <!-- ═══════════════════════════════════════════════════════════════════
-     1B. 첫 화면 B안 — 3D 얼굴 영화형 (?hero=b, 밝은 톤)
+     1B. 첫 화면 B안 — 3D 얼굴 영화형 (기본 · 밝은 스튜디오 조명 · 3/4 초상)
      ═══════════════════════════════════════════════════════════════════ -->
 <section class="hero-b" id="top-b" aria-labelledby="hero-title-b">
   <div class="hero-b__stage" id="hero-3d-stage" aria-label="실시간 3D 얼굴이 일상 문장을 이어서 말하는 화면">
+    <div class="hero-b__aura" aria-hidden="true"></div>
     <canvas class="hero-b__canvas" id="hero-3d-canvas" aria-label="실시간 3D 얼굴이 일상 대화 문장을 자연스럽게 말하는 화면"></canvas>
     <div class="hero-b__fallback" id="hero-3d-fallback" hidden>
       <svg viewBox="0 0 260 150" aria-hidden="true">
@@ -1822,9 +1887,12 @@ html[data-hero="b"] .hero-a { display: none; }
   <div class="wrap hero-b__inner">
     <div class="hero-b__copy">
       <h1 class="hero-b__title" id="hero-title-b">
-        <span class="hang-quote">“</span>네?” 하고 다시 묻는<br />횟수를 줄이는 연습
+        놓친 말소리도<br />입모양으로 읽는다
       </h1>
-      <a class="hero-cta" href="../web/index.html#/onboarding/welcome">연습 시작하기</a>
+      <a class="hero-cta" href="../web/index.html#/onboarding/welcome">
+        <span>연습 시작하기</span>
+        <svg class="hero-cta__arrow" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </a>
     </div>
   </div>
 
@@ -1832,7 +1900,6 @@ html[data-hero="b"] .hero-a { display: none; }
     <div class="wrap">
       <p class="hero-b__subtitle" id="hero-b-subtitle" aria-live="polite">안녕하세요, 오늘 날씨가 참 좋네요.</p>
     </div>
-    <svg class="hero-b__wave" id="hero-b-wave" viewBox="0 0 1440 44" preserveAspectRatio="none" role="img" aria-label="현재 말하는 문장의 소리 파형"></svg>
   </div>
 </section>
 
@@ -1852,11 +1919,11 @@ html[data-hero="b"] .hero-a { display: none; }
         <p class="empathy-fact">장애인 6명 중 1명(17.3%)은 병원에 가고 싶어도 못 간 적이 있어요.</p>
         <p class="empathy-source">2023 장애인 실태조사, 전체 장애인 기준</p>
         <svg class="empathy-art" viewBox="0 0 300 164" fill="none" aria-hidden="true">
-          <rect class="draw-fill" x="218" y="12" width="54" height="54" rx="16" fill="var(--c-brand-tint-2)"/>
-          <path class="draw-path" d="M245 25 V53 M231 39 H259" stroke="var(--c-brand)" stroke-width="5" stroke-linecap="round"/>
+          <rect class="draw-fill" x="218" y="14" width="54" height="54" rx="16" fill="var(--c-brand-tint-2)"/>
+          <path class="draw-path" d="M245 27 V55 M231 41 H259" stroke="var(--c-brand)" stroke-width="5" stroke-linecap="round"/>
           <rect class="draw-path" x="20" y="114" width="260" height="36" rx="10" stroke="var(--c-ink)" stroke-width="3"/>
-          <circle class="draw-path" cx="150" cy="60" r="22" stroke="var(--c-ink)" stroke-width="3"/>
-          <path class="draw-path" d="M112 114 C112 88 188 88 188 114" stroke="var(--c-ink)" stroke-width="3" stroke-linecap="round"/>
+          <circle class="draw-path" cx="150" cy="60" r="18" stroke="var(--c-ink)" stroke-width="3"/>
+          <path class="draw-path" d="M114 114 V102 C114 86 130 81 150 81 C170 81 186 86 186 102 V114" stroke="var(--c-ink)" stroke-width="3" stroke-linecap="round"/>
           <rect class="draw-fill" x="20" y="24" width="90" height="48" rx="15" fill="var(--c-brand-tint)"/>
           <rect class="draw-path" x="20" y="24" width="90" height="48" rx="15" stroke="var(--c-brand)" stroke-width="3"/>
           <path class="draw-path" d="M36 42 H92 M36 55 H76" stroke="var(--c-brand)" stroke-width="3.6" stroke-linecap="round"/>
@@ -1870,14 +1937,14 @@ html[data-hero="b"] .hero-a { display: none; }
         <p class="empathy-fact">청각장애인 응답자 10명 중 7명(68.1%)이 일자리를 구할 때 차별을 겪었어요.</p>
         <p class="empathy-source">국가인권위 청각장애인 고용차별 실태조사</p>
         <svg class="empathy-art" viewBox="0 0 320 164" fill="none" aria-hidden="true">
-          <rect class="draw-fill" x="122" y="16" width="76" height="94" rx="12" fill="var(--c-brand-tint)"/>
-          <rect class="draw-path" x="122" y="16" width="76" height="94" rx="12" stroke="var(--c-brand)" stroke-width="3"/>
-          <path class="draw-path" d="M138 40 H182 M138 56 H174 M138 72 H166" stroke="var(--c-brand)" stroke-width="3.4" stroke-linecap="round"/>
-          <circle class="draw-path" cx="64" cy="64" r="18" stroke="var(--c-ink)" stroke-width="3"/>
-          <path class="draw-path" d="M34 128 C34 100 94 100 94 128" stroke="var(--c-ink)" stroke-width="3" stroke-linecap="round"/>
-          <circle class="draw-path" cx="256" cy="64" r="18" stroke="var(--c-ink)" stroke-width="3"/>
-          <path class="draw-path" d="M226 128 C226 100 286 100 286 128" stroke="var(--c-ink)" stroke-width="3" stroke-linecap="round"/>
-          <path class="draw-path" d="M24 134 H296" stroke="var(--c-ink)" stroke-width="3.2" stroke-linecap="round"/>
+          <rect class="draw-fill" x="136" y="76" width="48" height="58" rx="8" fill="var(--c-brand-tint)"/>
+          <rect class="draw-path" x="136" y="76" width="48" height="58" rx="8" stroke="var(--c-brand)" stroke-width="3"/>
+          <path class="draw-path" d="M147 93 H173 M147 104 H170 M147 115 H164" stroke="var(--c-brand)" stroke-width="3" stroke-linecap="round"/>
+          <circle class="draw-path" cx="74" cy="66" r="18" stroke="var(--c-ink)" stroke-width="3"/>
+          <path class="draw-path" d="M38 134 V110 C38 92 54 87 74 87 C94 87 110 92 110 110 V134" stroke="var(--c-ink)" stroke-width="3" stroke-linecap="round"/>
+          <circle class="draw-path" cx="246" cy="66" r="18" stroke="var(--c-ink)" stroke-width="3"/>
+          <path class="draw-path" d="M210 134 V110 C210 92 226 87 246 87 C266 87 282 92 282 110 V134" stroke="var(--c-ink)" stroke-width="3" stroke-linecap="round"/>
+          <path class="draw-path" d="M20 134 H300" stroke="var(--c-ink)" stroke-width="3.2" stroke-linecap="round"/>
         </svg>
         <h3 class="empathy-place">면접과 구직 자리</h3>
         <p class="empathy-desc">질문을 놓치면 되묻기 눈치가 보이고, 소통 오해가 채용 장벽으로 이어져요.</p>
@@ -1915,9 +1982,8 @@ html[data-hero="b"] .hero-a { display: none; }
       <div class="story-steps">
         <!-- 막 1: 듣기 -->
         <article class="story-step is-active" data-chapter="0" id="step-listen">
-          <span class="story-step__label"><span class="story-step__dot" aria-hidden="true"></span>듣기</span>
           <h2 class="story-step__title">비슷한 첫소리,<br />색 파형으로 갈라요</h2>
-          <p class="story-step__sub">ㅅ의 긴 바람과 ㅈ의 짧은 터짐을 소리 파형 색으로 바로 구별해요.</p>
+          <p class="story-step__sub">ㅅ의 긴 바람과 ㅈ의 짧은 터짐을 파형 색으로 구별해요.</p>
           <!-- 모바일(390px) 전용 인라인 비주얼 -->
           <div class="story-mobile-vis" data-mvis="0">
             <div class="wave-float" style="transform:none;box-shadow:var(--shadow-tile)">
@@ -1949,9 +2015,8 @@ html[data-hero="b"] .hero-a { display: none; }
 
         <!-- 막 2: 독화 -->
         <article class="story-step" data-chapter="1" id="step-lips">
-          <span class="story-step__label"><span class="story-step__dot" aria-hidden="true"></span>독화</span>
           <h2 class="story-step__title">입모양만 보고도<br />낱말을 읽어요</h2>
-          <p class="story-step__sub">바·파·마처럼 소리가 닮은 말도 3D 입술 움직임으로 익혀요.</p>
+          <p class="story-step__sub">바·파·마처럼 닮은 소리도 3D 입술 움직임으로 익혀요.</p>
           <div class="story-mobile-vis" data-mvis="1">
             <div style="display:flex;flex-direction:column;align-items:center;gap:14px">
               <svg class="lips-svg" style="max-width:210px" viewBox="0 0 260 156" fill="none" role="img" aria-label="바, 파, 마 입술 윤곽 변화">
@@ -1971,9 +2036,8 @@ html[data-hero="b"] .hero-a { display: none; }
 
         <!-- 막 3: 말하기 (점수 금지 · 목표 선과 내 선만) -->
         <article class="story-step" data-chapter="2" id="step-speak">
-          <span class="story-step__label"><span class="story-step__dot" aria-hidden="true"></span>말하기</span>
           <h2 class="story-step__title">목소리 높낮이를<br />목표 선에 겹쳐요</h2>
-          <p class="story-step__sub">점수 대신 목표 띠와 내 목소리 선만 보며 편안하게 따라 말해요.</p>
+          <p class="story-step__sub">점수 대신 목표 띠와 내 목소리 선만 보며 따라 말해요.</p>
           <div class="story-mobile-vis" data-mvis="2">
             <div class="speak-head">
               <span class="speak-phrase" style="font-size:20px">천천히 말씀해 주세요</span>
@@ -1996,9 +2060,8 @@ html[data-hero="b"] .hero-a { display: none; }
 
         <!-- 막 4: 상황 대화 (대화 카드 + 내 상황 맞춤 대화) -->
         <article class="story-step" data-chapter="3" id="step-talk">
-          <span class="story-step__label"><span class="story-step__dot" aria-hidden="true"></span>상황 대화</span>
           <h2 class="story-step__title">다가올 일정을 적으면<br />그 자리 대화가 열려요</h2>
-          <p class="story-step__sub">치과·병원처럼 곧 갈 자리를 미리 연습하고, 현장에서는 큰 글씨 카드로 바로 보여 줘요.</p>
+          <p class="story-step__sub">곧 갈 자리를 미리 연습하고, 현장에서는 큰 글씨 카드로 보여 줘요.</p>
           <div class="story-step__cta">
             <a class="btn btn-primary" href="../web/index.html#/practice/custom">
               <span>내 상황 만들어 보기</span>
@@ -2235,13 +2298,9 @@ html[data-hero="b"] .hero-a { display: none; }
   <div class="wrap">
     <div class="price-grid">
       <div class="price-hero" id="price-free-card">
-        <span class="price-free-line">
-          <svg class="chk-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19.5 7" stroke="var(--c-brand)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          지금은 모든 기능이 무료예요
-        </span>
         <p class="price-zero num">0원</p>
         <h2 class="price-title" id="h-price">소통과 안전 기능은<br />계속 무료로 남아요</h2>
-        <p class="price-sub">회원가입이나 카드 등록 없이 브라우저에서 바로 시작할 수 있어요.</p>
+        <p class="price-sub">지금은 모든 기능이 무료예요. 회원가입 없이 바로 시작해요.</p>
         <a class="btn btn-primary" href="../web/index.html#/onboarding/welcome">
           <span>무료로 시작하기</span>
           <svg class="ico-xs" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-arrow"/></svg>
@@ -2375,10 +2434,11 @@ html[data-hero="b"] .hero-a { display: none; }
 
 <script type="module">
 import { mountHead3D, buildMouthTrack } from '../web/screens/practice-3d.js';
+import { mountHeroPortrait3D } from './hero-3d.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isDesktop = () => window.matchMedia('(min-width: 1024px)').matches;
-const heroMode = document.documentElement.dataset.hero === 'b' ? 'b' : 'a';
+const heroMode = document.documentElement.dataset.hero === 'a' ? 'a' : 'b';
 
 /* ── 일상 대화 18문장 (병원 · 카페 · 지하철 · 직장/일상) ── */
 const SPEECH_SENTENCES = [
@@ -2402,70 +2462,100 @@ const SPEECH_SENTENCES = [
   '감사합니다, 좋은 하루 보내세요.',
 ];
 
-/* 문장 입모양 트랙(buildMouthTrack) 기반 전체 폭 가는 파형 선 그리기 */
-function sampleTrackEnergy(track, t) {
-  if (!track || !track.segs || !track.segs.length) return 0;
-  for (let i = 0; i < track.segs.length; i += 1) {
-    const s = track.segs[i];
-    if (t >= s.t0 && t <= s.t1) {
-      if (s.syl < 0) return 0.04;
-      const p = s.p || {};
-      const open = (1 - (p.closure ?? 0)) * ((p.jaw ?? 0) * 1.45 + (p.lipPart ?? 0) * 1.8 + (p.width ?? 0) * 0.5 + 0.22);
-      return Math.min(1, Math.max(0.08, open));
-    }
-  }
-  return 0.04;
-}
-
-function renderHeroBWave(svgEl, track, curT, isResting) {
-  if (!svgEl) return;
-  const W = 1440, H = 44, mid = H / 2;
-  const dur = track ? Math.max(0.6, track.duration) : 2.0;
-  const phaseShift = curT * 6.5;
-  const pts = [];
-  for (let x = 0; x <= W; x += 8) {
-    const u = x / W;
-    const tSample = u * dur;
-    const env = isResting ? 0.06 : sampleTrackEnergy(track, tSample);
-    const focus = isResting ? 0.35 : Math.exp(-Math.pow((u - Math.min(1, curT / dur)) * 4.2, 2)) * 0.65 + 0.35;
-    const taper = Math.min(1, u / 0.04, (1 - u) / 0.04);
-    const amp = env * focus * taper * (H * 0.42);
-    const y = mid + Math.sin(u * 54 - phaseShift) * amp * 0.72 + Math.sin(u * 126 + phaseShift * 1.3) * amp * 0.28;
-    pts.push(`${x === 0 ? 'M' : 'L'}${x} ${y.toFixed(1)}`);
-  }
-  const activeX = isResting ? 0 : Math.min(W, Math.max(0, (curT / dur) * W));
-  svgEl.innerHTML =
-    `<line x1="0" y1="${mid}" x2="${W}" y2="${mid}" stroke="rgba(16,24,40,0.08)" stroke-width="1"/>` +
-    `<path d="${pts.join(' ')}" fill="none" stroke="rgba(21,93,252,0.28)" stroke-width="1.6" stroke-linecap="round"/>` +
-    (activeX > 0
-      ? `<clipPath id="hbw-clip"><rect x="0" y="0" width="${activeX.toFixed(1)}" height="${H}"/></clipPath>` +
-        `<path d="${pts.join(' ')}" clip-path="url(#hbw-clip)" fill="none" stroke="var(--c-brand)" stroke-width="2" stroke-linecap="round"/>`
-      : '');
-}
-
-/* ── 1. 첫 화면 B안: 3D 얼굴 영화형 연속 문장 발화 ── */
+/* ── 1. 첫 화면 B안: 3D 얼굴 영화형 연속 문장 발화 + 음절 강조 자막 (파형 선 없음) ── */
+const siteHeaderEl = document.querySelector('.site-header');
 const heroStageEl = document.getElementById('hero-3d-stage');
 const heroCanvas = document.getElementById('hero-3d-canvas');
 const heroFallback = document.getElementById('hero-3d-fallback');
 const heroBSub = document.getElementById('hero-b-subtitle');
-const heroBWave = document.getElementById('hero-b-wave');
 
 let heroSentIdx = 0;
 let heroTrack = buildMouthTrack(SPEECH_SENTENCES[0]);
+let heroSylNodes = [];
+let heroPunctNodes = [];
 let heroInView = heroMode === 'b';
 let hero3dReady = false;
 let hero3dFailed = false;
 let heroTimer = 0;
 let heroHead = null;
 
+function syncHeaderScroll() {
+  if (!siteHeaderEl || heroMode === 'a') return;
+  const pastHero = window.scrollY > Math.max(240, window.innerHeight * 0.65);
+  siteHeaderEl.classList.toggle('is-scrolled', pastHero);
+}
+window.addEventListener('scroll', syncHeaderScroll, { passive: true });
+syncHeaderScroll();
+
+function buildHeroSubtitle(text, track) {
+  if (!heroBSub) return;
+  heroBSub.innerHTML = '';
+  heroSylNodes = [];
+  heroPunctNodes = [];
+  const sylList = track?.syllables || [];
+  let sCursor = 0;
+  for (const ch of [...String(text || '').normalize('NFC')]) {
+    if (/\s/.test(ch)) {
+      const sp = document.createElement('span');
+      sp.className = 'hero-b__sp';
+      sp.textContent = ch;
+      heroBSub.appendChild(sp);
+    } else if (sCursor < sylList.length && sylList[sCursor].text === ch) {
+      const span = document.createElement('span');
+      span.className = 'hero-b__syl';
+      span.textContent = ch;
+      span.style.setProperty('--fill', '0%');
+      heroBSub.appendChild(span);
+      heroSylNodes.push({ el: span, t0: sylList[sCursor].t0, t1: sylList[sCursor].t1, lastPct: -1 });
+      sCursor += 1;
+    } else {
+      const pSpan = document.createElement('span');
+      pSpan.className = 'hero-b__punct';
+      pSpan.textContent = ch;
+      heroBSub.appendChild(pSpan);
+      const afterT = sCursor > 0 ? sylList[sCursor - 1].t1 : 0;
+      heroPunctNodes.push({ el: pSpan, afterT, done: false });
+    }
+  }
+}
+
+function updateHeroSubtitleFill(tSec, isResting = false) {
+  for (let i = 0; i < heroSylNodes.length; i += 1) {
+    const item = heroSylNodes[i];
+    let pct;
+    if (isResting) {
+      pct = 100;
+    } else if (tSec <= item.t0) {
+      pct = 0;
+    } else if (tSec >= item.t1) {
+      pct = 100;
+    } else {
+      pct = Math.round(((tSec - item.t0) / Math.max(0.01, item.t1 - item.t0)) * 100);
+    }
+    if (pct !== item.lastPct) {
+      item.lastPct = pct;
+      item.el.style.setProperty('--fill', `${pct}%`);
+    }
+  }
+  for (let i = 0; i < heroPunctNodes.length; i += 1) {
+    const p = heroPunctNodes[i];
+    const done = isResting || tSec >= p.afterT;
+    if (done !== p.done) {
+      p.done = done;
+      p.el.classList.toggle('is-done', done);
+    }
+  }
+}
+
 if (heroMode === 'b' && heroCanvas) {
-  renderHeroBWave(heroBWave, heroTrack, heroTrack.stillT, false);
+  buildHeroSubtitle(SPEECH_SENTENCES[0], heroTrack);
+  updateHeroSubtitleFill(heroTrack.stillT, false);
 
   const scheduleHeroNext = () => {
     window.clearTimeout(heroTimer);
     if (reduceMotion || !heroInView) return;
     if (heroBSub) heroBSub.classList.add('is-rest');
-    renderHeroBWave(heroBWave, heroTrack, heroTrack.duration, true);
+    updateHeroSubtitleFill(heroTrack.duration, true);
     heroTimer = window.setTimeout(() => {
       if (!heroInView || reduceMotion) return;
       heroSentIdx = (heroSentIdx + 1) % SPEECH_SENTENCES.length;
@@ -2479,10 +2569,10 @@ if (heroMode === 'b' && heroCanvas) {
     const text = SPEECH_SENTENCES[heroSentIdx];
     heroTrack = buildMouthTrack(text);
     if (heroBSub) {
-      heroBSub.textContent = text;
+      buildHeroSubtitle(text, heroTrack);
       heroBSub.classList.remove('is-rest');
     }
-    renderHeroBWave(heroBWave, heroTrack, 0, false);
+    updateHeroSubtitleFill(0, false);
     if (heroHead && hero3dReady) {
       heroHead.setText(text);
       if (!reduceMotion && heroInView) heroHead.play(0.88);
@@ -2491,9 +2581,8 @@ if (heroMode === 'b' && heroCanvas) {
     }
   };
 
-  heroHead = mountHead3D(heroCanvas, {
+  heroHead = mountHeroPortrait3D(heroCanvas, {
     text: SPEECH_SENTENCES[0],
-    camera: 'side',
     onState(state) {
       if (state === 'ready') {
         hero3dReady = true;
@@ -2510,7 +2599,7 @@ if (heroMode === 'b' && heroCanvas) {
       }
     },
     onProgress({ t, ended }) {
-      renderHeroBWave(heroBWave, heroTrack, t, false);
+      updateHeroSubtitleFill(t, false);
       if (ended) scheduleHeroNext();
     },
   });
@@ -2540,7 +2629,7 @@ const storySteps = Array.from(document.querySelectorAll('.story-step'));
 const storyActs = Array.from(document.querySelectorAll('.stage-act'));
 const railBtns = Array.from(document.querySelectorAll('[data-jump]'));
 
-const STORY_CAMS = ['front', 'side', 'front', 'front'];
+const STORY_CAMS = ['front', 'mouth', 'front', 'front'];
 
 let activeStep = 0;
 let storyHead = null;

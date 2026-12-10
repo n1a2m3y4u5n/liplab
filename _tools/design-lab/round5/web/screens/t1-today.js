@@ -114,16 +114,6 @@ export function render(ctx) {
         ${icon('caret-right', { size: 'xs' })}
       </span>
     </a>
-    <a class="v4-t1-hub-tile" data-kind="play" href="#/play" data-ripple>
-      <span class="v4-t1-hub-tile__left">
-        <span class="v4-t1-hub-tile__ico" aria-hidden="true">${icon('heart', { size: 'sm', fill: true })}</span>
-        <span class="v4-t1-hub-tile__title">놀이 · 상황 챌린지</span>
-      </span>
-      <span class="v4-t1-hub-tile__right">
-        <span class="v4-t1-hub-tile__chip">8종 · 랭킹전</span>
-        ${icon('caret-right', { size: 'xs' })}
-      </span>
-    </a>
   </section>`;
 
   return `<div class="page">

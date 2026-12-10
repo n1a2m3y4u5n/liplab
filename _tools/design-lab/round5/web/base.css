@@ -95,7 +95,7 @@ ul, ol { list-style: none; }
   padding: 6px 4px calc(10px + env(safe-area-inset-bottom, 0px));
   background: var(--c-surface);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   align-items: center;
 }
 .tab-item {
@@ -113,7 +113,7 @@ ul, ol { list-style: none; }
   border-radius: var(--r-control);
   transition: color var(--m-fast) var(--ease-out);
 }
-.tab-item .tab-ico { position: relative; display: grid; place-items: center; width: 56px; height: 30px; border-radius: var(--r-full); transition: background-color var(--m-fast) var(--ease-out); }
+.tab-item .tab-ico { position: relative; display: grid; place-items: center; width: 48px; height: 30px; border-radius: var(--r-full); transition: background-color var(--m-fast) var(--ease-out); }
 .tab-item.is-active { color: var(--tab-active-ink); font-weight: var(--w-bold); }
 .tab-item.is-active .tab-ico { background: var(--tab-indicator); }
 .tab-item .ico-fill { display: none; }

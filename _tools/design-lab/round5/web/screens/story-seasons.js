@@ -10,21 +10,25 @@ export function render() {
 
   const epRows = s1.episodes.map((ep) => {
     const isUp = ep.state === 'upcoming';
+    const cls = ep.state === 'done' ? 'is-done' : ep.state === 'now' ? 'is-current' : 'is-next is-upcoming';
+    const dotInner = ep.state === 'done' ? icon('check', { size: 'xs' }) : `<span class="num">${ep.n}</span>`;
     const tag = ep.state === 'done' ? '다시 보기' : ep.state === 'now' ? '이어 보기' : ep.unlock;
     const inner = `
-      <div class="v4-ep-row__left">
-        <span class="v4-ep-num num">${ep.n}</span>
-        <strong class="v4-ep-title">${esc(ep.title)}</strong>
+      <span class="v4-stepper-rail" aria-hidden="true">
+        <span class="v4-stepper-dot">${dotInner}</span>
+      </span>
+      <span class="v4-stepper-main">
+        <strong class="v4-stepper-title">${esc(ep.title)}</strong>
         <span class="v4-ep-chip">${esc(ep.place)}</span>
-      </div>
-      <span class="v4-ep-action${ep.state === 'now' ? ' is-now' : ''}">
-        <span>${esc(tag)}</span>
-        ${isUp ? '' : icon('caret-right', { size: 'xs' })}
+      </span>
+      <span class="v4-stepper-right">
+        <span class="v4-stepper-tag">${esc(tag)}</span>
+        ${isUp ? '<span class="v4-stepper-chev-spacer" aria-hidden="true"></span>' : icon('caret-right', { size: 'sm', cls: 'v4-stepper-chev' })}
       </span>
     `;
     return isUp
-      ? `<div class="v4-ep-row is-upcoming">${inner}</div>`
-      : `<a class="v4-ep-row is-${ep.state}" href="#/story/intro?ep=${ep.n}" data-ripple>${inner}</a>`;
+      ? `<div class="v4-stepper-row ${cls}">${inner}</div>`
+      : `<a class="v4-stepper-row ${cls}" href="#/story/intro?ep=${ep.n}" data-ripple>${inner}</a>`;
   }).join('');
 
   return `<div class="page">
@@ -47,7 +51,7 @@ export function render() {
         <h2 class="t-section">에피소드</h2>
         <span class="v4-inline-chip num">${s1.episodes.filter((e) => e.state === 'done').length}화 완료 · ${curEp.n}화 진행 중</span>
       </div>
-      ${epRows}
+      <div class="v4-surface v4-stepper-card"><div class="v4-stepper" data-type="story">${epRows}</div></div>
     </section>
 
     ${s2 ? `<a class="v4-theme-card" style="background:var(--grad-hero-talk)" href="#/story/intro?ep=1" data-stagger data-ripple>

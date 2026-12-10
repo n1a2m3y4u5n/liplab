@@ -1,84 +1,138 @@
-// G4 · 도카 꾸미기 — 옷장과 연습으로 받은 아이템으로 2D 도카 꾸미기 (2D 문법 준수)
-import { appHeader, esc } from '../components.js';
-import { haptic, staggerIn } from '../motion.js';
+// G4 · 도카 꾸미기 — 놀이 보상 아이템 60개 옷장, 2D 도카 실시간 입혀 보기, 저장, 잠긴 아이템 받는 방법 1줄
+import { appHeader, icon, esc, toast } from '../components.js';
+import { bubbles, haptic, staggerIn } from '../motion.js';
+import { DOKA_ITEMS } from './play-gm2-data.js';
+import {
+  ensureGm2Css, getDokaUnlockedSet, getDokaOutfit, saveDokaOutfit, renderDokaFull,
+} from './play-gm2-common.js';
 
-const ITEMS = [
-  { id: 'none', name: '기본 도카', tag: '기본' },
-  { id: 'cap', name: '파란 모자', tag: '연습 보상' },
-  { id: 'glasses', name: '둥근 안경', tag: '연습 보상' },
-  { id: 'scarf', name: '산호 목도리', tag: '스토리 보상' },
-  { id: 'crown', name: '물결 왕관', tag: '실전 보상' },
-  { id: 'leaf', name: '새싹 핀', tag: '상황 챌린지 보상' },
-];
-
-function drawDoka(equipped) {
-  let acc = '';
-  if (equipped === 'cap') {
-    acc = `<path d="M104 92 C 110 56 170 56 176 92 Z" fill="#0F766E"/><rect x="96" y="88" width="96" height="14" rx="7" fill="#0F766E"/>`;
-  } else if (equipped === 'glasses') {
-    acc = `<circle cx="122" cy="134" r="16" fill="none" stroke="#101828" stroke-width="5"/><circle cx="158" cy="134" r="16" fill="none" stroke="#101828" stroke-width="5"/><line x1="138" y1="134" x2="142" y2="134" stroke="#101828" stroke-width="5"/>`;
-  } else if (equipped === 'scarf') {
-    acc = `<rect x="96" y="182" width="88" height="22" rx="11" fill="#C93B0B"/><rect x="152" y="192" width="22" height="36" rx="9" fill="#C93B0B"/>`;
-  } else if (equipped === 'crown') {
-    acc = `<path d="M112 88 L120 62 L140 78 L160 62 L168 88 Z" fill="#F59E0B" stroke="#F59E0B" stroke-width="4" stroke-linejoin="round"/>`;
-  } else if (equipped === 'leaf') {
-    acc = `<path d="M140 88 Q 140 64 162 60 Q 160 82 140 88 Z" fill="#3B7A0B"/>`;
-  }
-
-  return `<svg viewBox="0 0 280 260" style="width:220px;height:210px" role="img" aria-label="꾸민 2D 도카">
-    <ellipse cx="140" cy="232" rx="68" ry="11" fill="#101828" fill-opacity="0.08"/>
-    <circle cx="52" cy="84" r="10" fill="none" stroke="#155DFC" stroke-opacity="0.28" stroke-width="4"/>
-    <circle cx="228" cy="70" r="14" fill="none" stroke="#155DFC" stroke-opacity="0.22" stroke-width="4"/>
-    <rect x="82" y="88" width="116" height="114" rx="54" fill="#155DFC"/>
-    <path d="M98 184 A 54 54 0 0 0 194 118 A 56 56 0 0 1 98 184 Z" fill="#193CB8" opacity="0.38"/>
-    <circle cx="122" cy="134" r="7" fill="#101828"/>
-    <circle cx="158" cy="134" r="7" fill="#101828"/>
-    <circle cx="106" cy="148" r="8" fill="#93C5FD" fill-opacity="0.55"/>
-    <circle cx="174" cy="148" r="8" fill="#93C5FD" fill-opacity="0.55"/>
-    <path d="M124 152 Q 140 166 156 152" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
-    ${acc}
-  </svg>`;
-}
+const SLOTS = ['모자', '옷', '장식', '소품', '배경'];
 
 export function render() {
-  const saved = localStorage.getItem('liplab.doka.acc') || 'cap';
-  const curItem = ITEMS.find((it) => it.id === saved) || ITEMS[0];
-  const tiles = ITEMS.map((it) => `
-    <button type="button" class="v4-item-tile" data-acc="${it.id}" aria-pressed="${saved === it.id}" data-ripple>
-      <span>${esc(it.name)}</span>
-    </button>
-  `).join('');
-
-  return `<div class="page">
+  ensureGm2Css();
+  return `<div class="page gm2-page">
     ${appHeader({ title: '도카 꾸미기', back: '#/play', settings: false })}
-    <div class="v4-ob-shell">
-      <section class="v4-doka-stage" data-stagger aria-label="내 2D 도카">
-        <span class="v4-kicker" id="gd-tag">${esc(curItem.name)} · ${esc(curItem.tag)}</span>
-        <div id="gd-stage">${drawDoka(saved)}</div>
-      </section>
-      <section class="v4-ob-panel" data-stagger aria-label="도카 옷장">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
-          <h2 class="v4-h1">옷장 · 받은 아이템</h2>
-          <span class="v4-inline-chip num">6개 보유</span>
-        </div>
-        <div class="v4-wardrobe-grid" role="group" aria-label="아이템 고르기">${tiles}</div>
-      </section>
-    </div>
+    <div id="gm2-doka-root"></div>
   </div>`;
 }
 
 export function mount(root) {
-  staggerIn(root);
-  root.querySelectorAll('[data-acc]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const id = btn.dataset.acc;
-      const it = ITEMS.find((x) => x.id === id) || ITEMS[0];
-      localStorage.setItem('liplab.doka.acc', id);
-      root.querySelector('#gd-stage').innerHTML = drawDoka(id);
-      const tag = root.querySelector('#gd-tag');
-      if (tag) tag.textContent = `${it.name} · ${it.tag}`;
-      root.querySelectorAll('[data-acc]').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
-      haptic('select');
+  let activeSlot = SLOTS[0];
+  let unlocked = getDokaUnlockedSet();
+  let draftOutfit = getDokaOutfit();
+  let savedOutfit = { ...draftOutfit };
+  let pose = 'base';
+  let infoLine = '받은 아이템을 눌러 입혀 보고, 저장하기를 누르면 반영돼요.';
+
+  const isDirty = () => SLOTS.some((s) => (draftOutfit[s] || '') !== (savedOutfit[s] || ''));
+
+  const draw = () => {
+    unlocked = getDokaUnlockedSet();
+    const slotItems = DOKA_ITEMS.filter((x) => x.slot === activeSlot);
+    const equippedId = draftOutfit[activeSlot] || '';
+    const equippedItem = equippedId ? DOKA_ITEMS.find((x) => x.id === equippedId) : null;
+    const dirty = isDirty();
+
+    root.querySelector('#gm2-doka-root').innerHTML = `
+      <div class="gm2-doka-layout">
+        <section class="gm2-doka-preview v4-wash" data-type="listen" aria-label="내 2D 도카 미리보기">
+          <div class="gm2-stage-top" style="width:100%">
+            <span class="gm2-tag" data-type="listen">${equippedItem ? `${esc(activeSlot)} · ${esc(equippedItem.name)}` : `${esc(activeSlot)} · 착용 안 함`}</span>
+            <span class="gm2-best-pill num">${unlocked.size} / ${DOKA_ITEMS.length}개 보유</span>
+          </div>
+          <div id="gm2-doka-stage">${renderDokaFull({ outfit: draftOutfit, pose, size: 206, label: '꾸민 2D 도카' })}</div>
+          <div class="gm2-doka-actions">
+            <button type="button" class="btn btn-primary" id="gm2-doka-save" data-ripple>
+              ${icon('check', { size: 'sm' })}
+              <span>${dirty ? '이 모습 저장하기' : '저장됨'}</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="gm2-doka-clear" data-ripple>
+              <span>${esc(activeSlot)} 벗기</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="gm2-card" aria-label="도카 옷장 60개">
+          <div class="gm2-slot-tabs" role="tablist" aria-label="옷장 부위 고르기">
+            ${SLOTS.map((slot) => `
+              <button type="button" class="gm2-slot-tab" role="tab" data-slot="${slot}" aria-pressed="${slot === activeSlot}" aria-selected="${slot === activeSlot}" data-ripple>
+                ${slot}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="gm2-wardrobe-scroll" role="group" aria-label="${esc(activeSlot)} 아이템 12개">
+            ${slotItems.map((it) => {
+              const has = unlocked.has(it.id);
+              const on = equippedId === it.id;
+              return `<button type="button" class="gm2-wardrobe-item${has ? '' : ' is-locked'}" data-item-id="${it.id}" aria-pressed="${on}" data-ripple>
+                <span class="gm2-wardrobe-item__top">
+                  <span class="gm2-wardrobe-item__season">${esc(it.season)}</span>
+                  ${has ? (on ? icon('check-circle', { size: 'xs', fill: true }) : '') : icon('lock', { size: 'xs' })}
+                </span>
+                <span class="gm2-wardrobe-item__name">${esc(it.name)}</span>
+              </button>`;
+            }).join('')}
+          </div>
+
+          <div class="gm2-unlock-line" id="gm2-doka-info" role="status" aria-live="polite">
+            ${icon('info', { size: 'sm' })}
+            <span>${esc(infoLine)}</span>
+          </div>
+        </section>
+      </div>
+    `;
+
+    root.querySelectorAll('[data-slot]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeSlot = btn.dataset.slot;
+        pose = 'base';
+        infoLine = `${activeSlot} 아이템 12개 중 원하는 것을 골라 입혀 보세요.`;
+        haptic('select');
+        draw();
+      });
     });
-  });
+
+    root.querySelectorAll('[data-item-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const it = DOKA_ITEMS.find((x) => x.id === btn.dataset.itemId);
+        if (!it) return;
+        haptic('select');
+        if (!unlocked.has(it.id)) {
+          infoLine = `받는 방법 · ${it.name}: ${it.unlockLine}`;
+          pose = 'think';
+          draw();
+          return;
+        }
+        draftOutfit[it.slot] = draftOutfit[it.slot] === it.id ? '' : it.id;
+        pose = draftOutfit[it.slot] ? 'happy' : 'base';
+        infoLine = draftOutfit[it.slot]
+          ? `${it.name}을 입혀 봤어요. 마음에 들면 저장하기를 눌러 주세요.`
+          : `${it.name}을 벗겼어요.`;
+        draw();
+      });
+    });
+
+    root.querySelector('#gm2-doka-save')?.addEventListener('click', (e) => {
+      saveDokaOutfit(draftOutfit);
+      savedOutfit = { ...draftOutfit };
+      pose = 'cheer';
+      infoLine = '도카 모습을 저장했어요. 스무고개와 결과 화면에도 반영돼요.';
+      haptic('ok');
+      bubbles(e.currentTarget, { count: 8 });
+      toast('도카 모습을 저장했어요', { icon: 'check-circle', duration: 1800 });
+      draw();
+    });
+
+    root.querySelector('#gm2-doka-clear')?.addEventListener('click', () => {
+      draftOutfit[activeSlot] = '';
+      pose = 'base';
+      infoLine = `${activeSlot} 착용을 비웠어요. 저장하기를 누르면 반영돼요.`;
+      haptic('select');
+      draw();
+    });
+  };
+
+  draw();
+  staggerIn(root);
 }

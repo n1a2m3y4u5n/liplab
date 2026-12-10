@@ -69,6 +69,23 @@ const EXTRA_SCENES = [
   },
 ];
 
+const MORE_AREAS = [
+  { id: 'mart', title: '편의점·마트', icon: 'storefront', illust: 'intro-life-cafe', span: '계산 · 봉투 · 영수증', base: 'restaurant' },
+  { id: 'cafe', title: '카페·디저트', icon: 'storefront', illust: 'intro-life-cafe', span: '음료 · 온도 · 테이크아웃', base: 'restaurant' },
+  { id: 'hair', title: '미용실·네일', icon: 'user', illust: 'intro-personal', span: '길이 · 스타일 요청', base: 'meeting' },
+  { id: 'post', title: '택배·우체국', icon: 'briefcase', illust: 'intro-life-meeting', span: '발송 · 수령 확인', base: 'bank' },
+  { id: 'gym', title: '헬스·수영장', icon: 'heart', illust: 'intro-hero', span: '등록 · 이용 안내', base: 'hospital' },
+  { id: 'movie', title: '영화관·공연', icon: 'eye', illust: 'intro-feat-lipread', span: '좌석 · 예매 확인', base: 'restaurant' },
+  { id: 'hotel', title: '호텔·숙소', icon: 'buildings', illust: 'intro-life-meeting', span: '체크인 · 조식 · 퇴실', base: 'bank' },
+  { id: 'airport', title: '공항·기내', icon: 'car', illust: 'intro-hero', span: '수속 · 탑승구 안내', base: 'transit' },
+  { id: 'school', title: '학교·상담', icon: 'school', illust: 'intro-life-meeting', span: '학부모 · 일정 조율', base: 'meeting' },
+  { id: 'estate', title: '부동산·계약', icon: 'buildings', illust: 'intro-life-meeting', span: '조건 · 계약서 확인', base: 'bank' },
+  { id: 'car', title: '자동차·주유소', icon: 'car', illust: 'intro-hero', span: '정비 · 주유 요청', base: 'transit' },
+  { id: 'pet', title: '반려동물 병원', icon: 'heart', illust: 'intro-life-hospital', span: '진료 · 예방접종', base: 'hospital' },
+  { id: 'family', title: '가족·명절 대화', icon: 'users', illust: 'intro-personal', span: '안부 · 여러 사람 말', base: 'meeting' },
+  { id: 'club', title: '동호회·모임', icon: 'users', illust: 'intro-life-cafe', span: '자기소개 · 약속', base: 'meeting' },
+];
+
 const ALL_SCENES = [
   ...SITUATION_SCENES.map((s) => ({
     ...s,
@@ -76,6 +93,15 @@ const ALL_SCENES = [
   })),
   ...EXTRA_SCENES,
 ];
+
+function findScene(id) {
+  const direct = ALL_SCENES.find((s) => s.id === id);
+  if (direct) return direct;
+  const more = MORE_AREAS.find((m) => m.id === id);
+  if (!more) return null;
+  const fallback = ALL_SCENES.find((s) => s.id === more.base) || ALL_SCENES[0];
+  return { ...fallback, id: more.id, title: more.title, icon: more.icon, illust: more.illust, span: more.span };
+}
 
 const CAPTION_OPTS = [
   { value: 'hide', label: '숨김' },
@@ -113,7 +139,23 @@ function renderPicker() {
     </a>
   `).join('');
 
-  return `${customHero}<div class="p6-picker-grid" data-stagger>${placeTiles}</div>`;
+  const extraTiles = MORE_AREAS.map((sc) => `
+    <a class="p6-place-tile is-extra-area" hidden href="#/practice/situation?place=${encodeURIComponent(sc.id)}" data-place-card="${esc(sc.id)}" data-ripple>
+      <div class="p6-place-tile__art">
+        ${visIllust(sc.illust, { decorative: true })}
+      </div>
+      <div class="p6-place-tile__foot">
+        <span class="p6-place-tile__name">${icon(sc.icon, { size: 'sm' })}<span>${esc(sc.title)}</span></span>
+        ${icon('arrow-right', { size: 'sm' })}
+      </div>
+    </a>
+  `).join('');
+
+  return `${customHero}
+    <div class="p6-picker-grid" id="p6-picker-grid" data-stagger>${placeTiles}${extraTiles}</div>
+    <div style="display:flex;justify-content:center;margin-top:8px" data-stagger>
+      ${button({ label: `더 보기 (${MORE_AREAS.length}개 생활 영역)`, variant: 'secondary', icon: 'plus', id: 'btn-p6-more' })}
+    </div>`;
 }
 
 function renderDetail(scene) {
@@ -158,7 +200,7 @@ export function render(ctx) {
   ensurePracticeCSS();
   ensureP9CSS();
   const req = ctx.query.get('place');
-  const scene = req ? ALL_SCENES.find((s) => s.id === req) : null;
+  const scene = req ? findScene(req) : null;
 
   return `<div class="page">
     ${appHeader({
@@ -172,7 +214,16 @@ export function render(ctx) {
 
 export function mount(root, ctx) {
   const req = ctx.query.get('place');
-  const scene = req ? ALL_SCENES.find((s) => s.id === req) : null;
+  const scene = req ? findScene(req) : null;
+
+  if (!scene) {
+    const moreBtn = root.querySelector('#btn-p6-more');
+    moreBtn?.addEventListener('click', () => {
+      haptic('select');
+      root.querySelectorAll('.is-extra-area').forEach((el) => { el.hidden = false; });
+      moreBtn.parentElement?.remove();
+    });
+  }
 
   if (scene) {
     root.querySelectorAll('[data-play-phrase]').forEach((btn) => {

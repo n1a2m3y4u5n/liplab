@@ -12,6 +12,7 @@ import { applyPrefs } from './screens/dc1-extra.js';
 const TABS = [
   { id: 'today', label: '오늘', icon: 'home', href: '#/today' },
   { id: 'practice', label: '연습', icon: 'ear', href: '#/practice' },
+  { id: 'play', label: '놀이', icon: 'play-hub', href: '#/play' },
   { id: 'cards', label: '카드', icon: 'cards', href: '#/cards' },
   { id: 'records', label: '기록', icon: 'chart', href: '#/records' },
 ];
@@ -71,7 +72,8 @@ function parseHash() {
   const raw = location.hash.replace(/^#/, '');
   if (!raw || raw === '/') return { path: '/today', query: new URLSearchParams(), isRoot: true };
   const [p, q = ''] = raw.split('?');
-  const path = p.startsWith('/') ? p : `/${p}`;
+  let path = p.startsWith('/') ? p : `/${p}`;
+  if (path === '/explore') path = '/practice/situation';
   return { path, query: new URLSearchParams(q), isRoot: false };
 }
 

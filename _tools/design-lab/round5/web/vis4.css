@@ -517,19 +517,18 @@ body {
   border-bottom: 0 !important;
 }
 
-/* T2 확장 스트립 (스토리 · 놀이 · 둘러보기) & 모바일 순서(커리큘럼 우선) + PC 밀도 */
+/* T2 확장 스트립 (스토리 · 둘러보기) & 모바일 순서(커리큘럼 우선) */
 .t2-grid {
-  align-items: stretch !important;
+  align-items: start !important;
 }
 @media (min-width: 1024px) {
-  .t2-grid { min-height: calc(100dvh - 200px); }
-  .t2-col-left { display: flex; flex-direction: column; justify-content: flex-start !important; gap: 18px; }
-  .t2-rec-wrap { flex: 1; display: flex; flex-direction: column; }
-  .t2-rec-wrap > section { flex: 1; display: flex; flex-direction: column; }
-  .t2-rec-wrap .v4-t1-hero__body { flex: 1; justify-content: space-between; }
-  .t2-col-right > div, .t2-col-right .card { height: 100%; display: flex; flex-direction: column; }
-  .t2-col-right .prac-row-list { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-  .prac-step-row { padding: 18px 8px !important; }
+  .t2-col-left { display: flex; flex-direction: column; justify-content: flex-start !important; gap: 16px; }
+  .t2-rec-wrap { flex: 0 0 auto; display: flex; flex-direction: column; }
+  .t2-rec-wrap > section { flex: 0 0 auto; display: flex; flex-direction: column; }
+  .t2-rec-wrap .v4-t1-hero__body { flex: 0 0 auto; justify-content: flex-start; }
+  .t2-col-right > div, .t2-col-right .card { height: auto; display: flex; flex-direction: column; }
+  .t2-col-right .prac-row-list { flex: 0 0 auto; display: flex; flex-direction: column; justify-content: flex-start; }
+  .prac-step-row { padding: 13px 8px !important; }
 }
 @media (max-width: 1023.98px) {
   .t2-grid { display: flex !important; flex-direction: column !important; gap: 14px !important; }
@@ -542,6 +541,9 @@ body {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
+}
+.v4-hub-lanes.is-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 @media (max-width: 600px) {
   .v4-hub-lanes { grid-template-columns: 1fr; }
@@ -2086,4 +2088,482 @@ body {
   .app-header__title { font-size: clamp(22px, 1vw + 10px, 28px); line-height: 1.2; }
   .app-header + * { margin-top: -6px; }
   .app:not([data-layout="onboard"]) .page { padding-top: 0; padding-bottom: 14px; }
+}
+
+/* FIT2 · 모바일(390) 무변경 보장: 좁은 화면에서만 T2 추천 카드 확장 요소 숨김 */
+@media (max-width: 600px) {
+  .t2-rec-extra { display: none !important; }
+}
+
+/* FIT2 · PC(1024px 이상) 추천 카드 비율 정리 + 1~200px 넘침 화면 한 화면 맞춤 */
+@media (min-width: 1024px) {
+  /* T2 연습: 추천 카드가 우측 열 높이에 맞춰 세로로 늘어나지 않게 */
+  .hub-types { margin-bottom: 14px !important; }
+  .t2-grid {
+    align-items: start !important;
+    min-height: 0 !important;
+  }
+  .t2-col-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start !important;
+    gap: 14px !important;
+  }
+  .t2-rec-wrap,
+  .t2-rec-wrap > section {
+    flex: 0 0 auto !important;
+  }
+  .t2-rec-wrap .v4-t1-hero__top { padding: 18px 24px 14px; }
+  .t2-rec-wrap .v4-t1-hero__body {
+    flex: 0 0 auto !important;
+    justify-content: flex-start !important;
+    gap: 14px !important;
+    padding: 14px 24px 18px;
+  }
+  .t2-col-right > div,
+  .t2-col-right .card {
+    height: auto !important;
+  }
+  .t2-col-right .prac-row-list {
+    flex: 0 0 auto !important;
+  }
+  .prac-step-row { padding: 13px 8px !important; }
+
+  /* T1 오늘: 한 화면 맞춤 + 좌측 카드 불필요한 늘림 방지 */
+  .v4-adaptive-pill { margin-bottom: 10px; }
+  .v4-t1-layout {
+    min-height: 0 !important;
+    align-items: start !important;
+    gap: 20px;
+  }
+  .v4-t1-hero { flex: 0 0 auto !important; }
+  .v4-t1-hero__top { padding: 18px 24px 14px; }
+  .v4-t1-hero__body {
+    flex: 0 0 auto !important;
+    justify-content: flex-start !important;
+    gap: 14px;
+    padding: 14px 24px 18px;
+  }
+  .v4-t1-waves {
+    flex: 0 0 auto !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+  }
+  .v4-t1-waves .wave-pair { padding: 14px 16px !important; }
+  .v4-t1-side { gap: 10px !important; }
+  .v4-open-card { padding: 16px 20px; gap: 10px; }
+  .v4-t1-hub-tiles { flex: 0 0 auto !important; gap: 8px; }
+  .v4-t1-hub-tile { flex: 0 0 auto !important; padding: 12px 16px; }
+
+  /* O1~O4, ST2, G2, G3, G4: 온보드/공용 2단 셸 */
+  .v4-ob-shell {
+    min-height: 0 !important;
+    align-items: stretch !important;
+    gap: 24px !important;
+  }
+  .v4-ob-visual { padding: 30px 32px !important; gap: 16px !important; }
+  .v4-ob-visual__art {
+    width: clamp(200px, 23vw, 310px) !important;
+    height: clamp(160px, 18vw, 240px) !important;
+  }
+  .v4-ob-panel { padding: 28px 34px !important; gap: 16px !important; }
+  .v4-ob-tile { min-height: 126px !important; padding: 18px !important; }
+  .v4-sit-shell { min-height: 0 !important; }
+
+  /* H1 설정 */
+  .h1-desktop { min-height: 0 !important; align-items: start !important; }
+  .h1-detail-card { height: auto !important; }
+  .h1-detail-head { padding: 18px 24px; }
+  .h1-preview-box { margin: 6px 22px 18px; padding: 14px 18px; }
+
+  /* P4 독화 비교, P5 말하기 */
+  .p4-layout { min-height: calc(100dvh - 184px) !important; }
+  .p4-stage-card .lip-canvas-wrap {
+    height: clamp(340px, 50vh, 500px) !important;
+    min-height: 340px !important;
+  }
+  .speak-body { min-height: calc(100dvh - 156px) !important; }
+  .speak-pitch-col { padding: 20px !important; }
+  .speak-panel { padding: 22px !important; gap: 14px !important; }
+  .speak-score-hero { min-height: 170px !important; padding: 16px !important; }
+
+  /* P9-1, P9-2, P9-3, P9-4 */
+  .p9-setup-grid { gap: 14px !important; }
+  .p9-setup-col { gap: 10px !important; }
+  .p9-setup-col .card { padding: 14px 18px !important; }
+  .p9-textarea { min-height: 68px !important; padding: 10px 14px !important; }
+  .p9-pick-tile { padding: 10px 12px !important; min-height: 0 !important; }
+
+  .p9-load-page {
+    min-height: 0 !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  .p9-preview-grid { gap: 14px !important; }
+  .p9-preview-side { gap: 10px !important; }
+  .p9-preview-grid .card { padding: 14px 18px !important; }
+  .p9-bubble { padding: 10px 14px !important; }
+
+  .p9-play-page { min-height: calc(100dvh - 150px) !important; }
+  .p9-play-layout { min-height: calc(100dvh - 200px) !important; gap: 18px !important; }
+  #p9-3d-stage.lip-canvas-wrap,
+  .p9-face-col .lip-canvas-wrap {
+    height: clamp(360px, 52vh, 520px) !important;
+    min-height: 360px !important;
+  }
+  .p9-play-col > .card { padding: 22px !important; }
+  .p9-quiz-opt { padding: 14px 18px !important; }
+
+  /* R1 소리 지도 상세 */
+  .dc3-r1 { gap: 16px !important; }
+  .dc3-r1__map, .dc3-r1__bands { gap: 10px !important; }
+  .dc3-r1 .card { padding: 14px 18px !important; }
+  .dc3-r1 .dc3-jamo { height: 62px !important; min-height: 62px !important; }
+  .dc3-r1 .dc3-mx__cell { padding: 8px 10px !important; }
+
+  /* E1 오류 안내 */
+  .e1-page { min-height: 0 !important; padding-top: 18px !important; padding-bottom: 18px !important; }
+  .e1-card { flex: 0 0 auto !important; padding: 28px 34px !important; gap: 14px !important; }
+  .e1-art .doka { width: 100px !important; height: 100px !important; }
+
+  /* ST1 스토리, G0 놀이, RK1 랭킹전 */
+  .v4-season-hero { padding: 18px 24px !important; gap: 12px !important; }
+  .v4-season-hero__art { width: 112px !important; height: 90px !important; }
+  .v4-ep-row { padding: 10px 14px !important; }
+  .v4-theme-card { padding: 12px 16px !important; }
+  .v4-theme-card__art { width: 54px !important; height: 44px !important; }
+
+  .v4-game-card__art { height: 104px !important; padding: 12px !important; }
+  .v4-game-card__body { padding: 12px 16px 14px !important; gap: 4px !important; }
+
+  .v4-rank-layout { min-height: 0 !important; align-items: start !important; }
+  .v4-rank-hero { padding: 24px 28px !important; gap: 14px !important; }
+
+  /* O3, P9-1, P9-3, R1 남은 넘침 0px 맞춤 */
+  .app[data-screen="O3"] .onboard-top { min-height: 40px !important; padding-top: 4px !important; padding-bottom: 4px !important; }
+  .app[data-screen="O3"] .page { padding-top: 0 !important; padding-bottom: 0 !important; gap: 6px !important; }
+  .app[data-screen="O3"] .dc1-split { gap: 10px !important; }
+  .app[data-screen="O3"] .card { padding: 8px 14px !important; gap: 4px !important; }
+  .app[data-screen="O3"] .dc1-audio-row,
+  .app[data-screen="O3"] .field-row { padding-top: 3px !important; padding-bottom: 3px !important; }
+
+  .app[data-screen="P9-1"] .p9-setup-grid { gap: 10px !important; align-items: start !important; }
+  .app[data-screen="P9-1"] .p9-setup-col { gap: 5px !important; }
+  .app[data-screen="P9-1"] .p9-setup-col .card,
+  .app[data-screen="P9-1"] .p9-setup-col .v4-surface,
+  .app[data-screen="P9-1"] .p9-setup-col .vis-hero { padding: 7px 14px !important; gap: 6px !important; }
+  .app[data-screen="P9-1"] .vis-hero__art { display: none !important; }
+  .app[data-screen="P9-1"] .card-head { margin-bottom: 0 !important; }
+  .app[data-screen="P9-1"] .p9-field { gap: 3px !important; }
+  .app[data-screen="P9-1"] .p9-textarea { min-height: 38px !important; padding: 5px 10px !important; }
+  .app[data-screen="P9-1"] .p9-chips { gap: 4px !important; }
+  .app[data-screen="P9-1"] .p9-chip { padding: 3px 10px !important; min-height: 28px !important; }
+  .app[data-screen="P9-1"] .p9-pick-grid { gap: 5px !important; }
+  .app[data-screen="P9-1"] .p9-pick-tile { padding: 5px 10px !important; min-height: 0 !important; }
+  .app[data-screen="P9-1"] .p9-seg { gap: 6px !important; }
+  .app[data-screen="P9-1"] .p9-seg button { min-height: 32px !important; padding: 4px 10px !important; }
+  .app[data-screen="P9-1"] .p9-saved-row { padding: 4px 10px !important; }
+  .app[data-screen="P9-1"] .btn-primary { min-height: 44px !important; }
+
+  .app[data-screen="P9-3"] .p9-preview-grid { gap: 10px !important; align-items: start !important; }
+  .app[data-screen="P9-3"] .p9-preview-grid .card { padding: 8px 14px !important; gap: 4px !important; }
+  .app[data-screen="P9-3"] .p9-sample-tag { margin-bottom: 2px !important; padding: 4px 10px !important; }
+  .app[data-screen="P9-3"] .p9-bubbles,
+  .app[data-screen="P9-3"] .p9-lines { gap: 4px !important; }
+  .app[data-screen="P9-3"] .p9-bubble,
+  .app[data-screen="P9-3"] .p9-line { padding: 4px 10px !important; gap: 2px !important; }
+  .app[data-screen="P9-3"] .p9-bubble__top { min-height: 0 !important; }
+  .app[data-screen="P9-3"] .p9-bubble__text { margin: 0 !important; line-height: 1.3 !important; }
+  .app[data-screen="P9-3"] .p9-swap-btn { min-height: 26px !important; padding: 2px 8px !important; }
+  .app[data-screen="P9-3"] .p9-mode-tile { padding: 8px 12px !important; min-height: 0 !important; }
+
+  .app[data-screen="R1"] .page { padding-bottom: 4px !important; }
+  .app[data-screen="R1"] .dc3-r1 { gap: 10px !important; align-items: start !important; }
+  .app[data-screen="R1"] .dc3-r1__right-col { gap: 6px !important; }
+  .app[data-screen="R1"] .dc3-r1__map,
+  .app[data-screen="R1"] .dc3-r1__bands { gap: 6px !important; }
+  .app[data-screen="R1"] .dc3-r1 .card { padding: 6px 12px !important; gap: 3px !important; }
+  .app[data-screen="R1"] .dc3-r1 .dc3-jamo { height: 38px !important; min-height: 38px !important; }
+  .app[data-screen="R1"] .dc3-r1 .dc3-mx__cell { padding: 3px 6px !important; min-height: 0 !important; }
+  .app[data-screen="R1"] .dc3-r1 .dc3-det__head { margin-bottom: 0 !important; }
+  .app[data-screen="R1"] .dc3-r1 .dc3-det__rows { gap: 2px !important; }
+  .app[data-screen="R1"] .dc3-r1 .dc3-det__row { padding: 3px 8px !important; }
+  .app[data-screen="R1"] .dc3-r1 .card-head { margin-bottom: 0 !important; }
+}
+
+/* FIT2 · 장식용 SVG <title> 브라우저 검은 말풍선 툴팁 방지 */
+.v4-t1-hero__art svg,
+.v4-season-hero__art svg,
+.v4-theme-card__art svg,
+.v4-game-card__art svg,
+.v4-ob-visual__art svg {
+  pointer-events: none;
+}
+
+/* FIT2 · 추천 카드 나올 말 미리 보기 (16px 유지) */
+.v4-rec-preview {
+  background: #F4F7FC;
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.v4-rec-preview__label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-ink-2);
+}
+.v4-rec-preview__list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.v4-rec-preview__list li {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--c-ink);
+}
+
+/* FIT2 · 세로 스테퍼 (T2 연습 흐름 · ST1 에피소드) */
+.v4-stepper-card {
+  padding: 10px 12px;
+}
+.v4-stepper {
+  --step-c: var(--c-brand);
+  --step-tint: var(--c-brand-tint);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.v4-stepper[data-type="listen"], .v4-stepper-row[data-type="listen"] { --step-c: var(--c-type-listen); --step-tint: var(--c-type-listen-tint); }
+.v4-stepper[data-type="lips"],   .v4-stepper-row[data-type="lips"]   { --step-c: var(--c-type-lips);   --step-tint: var(--c-type-lips-tint); }
+.v4-stepper[data-type="speak"],  .v4-stepper-row[data-type="speak"]  { --step-c: var(--c-type-speak);  --step-tint: var(--c-type-speak-tint); }
+.v4-stepper[data-type="talk"],   .v4-stepper-row[data-type="talk"]   { --step-c: var(--c-type-talk);   --step-tint: var(--c-type-talk-tint); }
+.v4-stepper[data-type="story"],  .v4-stepper-row[data-type="story"]  { --step-c: #EA580C; --step-tint: #FFF4EB; }
+
+.v4-stepper-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  height: 58px;
+  min-height: 58px;
+  padding: 0 12px;
+  border-radius: 16px;
+  color: var(--c-ink);
+  text-decoration: none;
+  transition: background var(--m-fast) var(--ease-out);
+}
+a.v4-stepper-row:hover {
+  background: #F4F7FC;
+}
+.v4-stepper-row.is-current,
+a.v4-stepper-row.is-current:hover {
+  background: var(--step-tint);
+}
+.v4-stepper-row.is-endless,
+a.v4-stepper-row.is-endless:hover {
+  background: var(--step-tint);
+}
+.v4-stepper-row.is-upcoming {
+  opacity: 0.72;
+}
+.v4-stepper-rail {
+  position: relative;
+  width: 34px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  justify-self: center;
+}
+.v4-stepper-row:not(:last-child):not(:has(+ .is-endless)) .v4-stepper-rail::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 17px);
+  bottom: calc(-50% + 13px);
+  width: 2px;
+  transform: translateX(-50%);
+  background: #D8E0EB;
+}
+.v4-stepper-row.is-done:not(:last-child):not(:has(+ .is-endless)) .v4-stepper-rail::after {
+  background: var(--step-c);
+}
+.v4-stepper-row.is-endless:not(.is-standalone) .v4-stepper-rail::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -13px;
+  bottom: calc(50% + 17px);
+  width: 0;
+  transform: translateX(-50%);
+  border-left: 2px dashed var(--step-c);
+}
+.v4-stepper-dot {
+  position: relative;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 800;
+  background: var(--c-surface);
+  border: 2px solid #CBD5E1;
+  color: var(--c-ink-2);
+}
+.v4-stepper-row.is-done .v4-stepper-dot {
+  background: var(--step-c);
+  border-color: var(--step-c);
+  color: #FFFFFF;
+}
+.v4-stepper-row.is-current .v4-stepper-dot {
+  background: #FFFFFF;
+  border: 2.5px solid var(--step-c);
+  color: var(--step-c);
+}
+.v4-stepper-row.is-endless .v4-stepper-dot {
+  background: #FFFFFF;
+  border: 2px dashed var(--step-c);
+  color: var(--step-c);
+  font-size: 16px;
+}
+.v4-stepper-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.v4-stepper-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--c-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v4-stepper-row.is-current .v4-stepper-title,
+.v4-stepper-row.is-endless .v4-stepper-title {
+  font-weight: 800;
+}
+.v4-stepper-row.is-endless .v4-stepper-title {
+  color: var(--step-c);
+}
+.v4-stepper-right {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 96px;
+  text-align: right;
+}
+.v4-stepper-tag {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c-ink-2);
+  white-space: nowrap;
+}
+.v4-stepper-row.is-done .v4-stepper-tag { color: var(--c-ok-ink); }
+.v4-stepper-row.is-current .v4-stepper-tag,
+.v4-stepper-row.is-endless .v4-stepper-tag { color: var(--step-c); font-weight: 800; }
+.v4-stepper-chev { color: var(--c-ink-3); flex-shrink: 0; }
+.v4-stepper-chev-spacer { width: 20px; flex-shrink: 0; }
+
+/* FIT2 · T2 상황 대화 2열 같은 높이 타일 격자 */
+.v4-talk-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+@media (max-width: 480px) {
+  .v4-talk-grid { grid-template-columns: 1fr; }
+}
+.v4-talk-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 112px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: #F4F7FC;
+  color: var(--c-ink);
+  text-decoration: none;
+  transition: transform var(--m-fast) var(--ease-out), background var(--m-fast) var(--ease-out);
+}
+.v4-talk-tile:hover {
+  transform: translateY(-2px);
+  background: #E9EFF8;
+}
+.v4-talk-tile.is-current {
+  background: var(--c-type-talk-tint);
+  box-shadow: inset 0 0 0 2px var(--c-type-talk);
+}
+.v4-talk-tile__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.v4-talk-tile__ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: var(--c-surface);
+  color: var(--c-type-talk);
+}
+.v4-talk-tile__tag {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-ink-2);
+}
+.v4-talk-tile.is-current .v4-talk-tile__tag { color: var(--c-type-talk); font-weight: 800; }
+.v4-talk-tile.is-done .v4-talk-tile__tag { color: var(--c-ok-ink); }
+.v4-talk-tile__title {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--c-ink);
+}
+.v4-talk-tile__sub {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--c-ink-2);
+}
+
+/* FIT2 · RK1 리그 5단계 스테퍼 연결 */
+.v4-league-step {
+  position: relative;
+}
+.v4-league-step__dot {
+  position: relative;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 800;
+  background: #FFFFFF;
+  border: 2px solid #CBD5E1;
+  color: var(--c-ink-2);
+}
+.v4-league-step.is-done .v4-league-step__dot {
+  background: var(--c-type-lips);
+  border-color: var(--c-type-lips);
+  color: #FFFFFF;
+}
+.v4-league-step.is-now .v4-league-step__dot {
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+  color: var(--c-type-lips);
 }
