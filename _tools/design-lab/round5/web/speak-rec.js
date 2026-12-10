@@ -142,18 +142,21 @@ export function pitchPath(samples, { x0 = 76, x1 = 696, yMid = 160, semitonePx =
   const voiced = pts.filter(Boolean).sort((a, b) => a - b);
   if (voiced.length < 4) return { d: '', endY: yMid, voiced: voiced.length };
   const med = voiced[Math.floor(voiced.length / 2)];
+  const first = pts.findIndex(Boolean);
+  const last = pts.length - 1 - [...pts].reverse().findIndex(Boolean);
   const coords = [];
   pts.forEach((f, i) => {
     if (!f) return;
-    const x = x0 + (x1 - x0) * (i / Math.max(1, pts.length - 1));
+    const x = x0 + (x1 - x0) * ((i - first) / Math.max(1, last - first));
     const st = 12 * Math.log2(f / med);
     const y = Math.max(yMid - ySpan, Math.min(yMid + ySpan, yMid - st * semitonePx));
     coords.push([x, y]);
   });
-  // 가운데 값 3개 평균으로 매끄럽게
+  // 앞뒤 2개씩 평균으로 매끄럽게
   const sm = coords.map((c, i) => {
-    const a = coords[Math.max(0, i - 1)]; const b = coords[Math.min(coords.length - 1, i + 1)];
-    return [c[0], (a[1] + c[1] + b[1]) / 3];
+    let sum = 0; let n = 0;
+    for (let k = -2; k <= 2; k++) { const q = coords[i + k]; if (q) { sum += q[1]; n += 1; } }
+    return [c[0], sum / n];
   });
   let d = '';
   sm.forEach(([x, y], i) => {
@@ -210,4 +213,21 @@ export async function checkSentence(wav, text) {
   if (sc.status === 'scored' && BAND_TEXT[sc.band]) return { kind: 'band', band: sc.band, level, ...BAND_TEXT[sc.band] };
   const reason = sc.abstain || 'unavailable';
   return { kind: 'abstain', reason, level, text: ABSTAIN_TEXT[reason] || ABSTAIN_TEXT.unavailable };
+}
+
+/** 내 목소리 변화 화면(R2)에 쓰는 작은 그림과 말 속도 */
+export function voiceSnapshot(samples, text) {
+  const box = pitchPath(samples, { x0: 8, x1: 208, yMid: 32, semitonePx: 3, ySpan: 22 });
+  if (!box.d) return null;
+  // 말한 구간(소리가 있는 처음~끝)
+  const win = 320;
+  let first = -1; let last = -1;
+  for (let s0 = 0; s0 + win <= samples.length; s0 += win) {
+    let e = 0;
+    for (let i = 0; i < win; i++) e += samples[s0 + i] * samples[s0 + i];
+    if (e / win > 4e-4) { if (first < 0) first = s0; last = s0 + win; }
+  }
+  const spanSec = first >= 0 ? (last - first) / 16000 : 0;
+  const syl = (text.match(/[가-힣]/g) || []).length;
+  return { t: Date.now(), path: box.d, endY: Math.round(box.endY * 10) / 10, sps: spanSec > 0.4 ? Math.round((syl / spanSec) * 10) / 10 : null };
 }

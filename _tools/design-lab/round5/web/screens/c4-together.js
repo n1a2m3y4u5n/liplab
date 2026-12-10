@@ -3,8 +3,18 @@ import { appHeader, button, chipButton, notice, icon, field, openSheet, toast, e
 import { NOTICE } from '../data.js';
 import { staggerIn, haptic } from '../motion.js';
 import { store, newCardId } from './dc3-extra.js';
+import { USER } from '../data.js';
+import authClient from '../auth-client.js';
+import { encodeCard } from './c5-card-view.js';
 
-const EXAMPLE_LINK = 'liplab.example/t/영숙-4f2a';
+const owner = () => { const u = authClient.getCachedSession().user; const n = (u?.displayName || '').trim(); return n && n !== '나' ? n : USER.name; };
+const makeLink = () => {
+  const lines = store.together.filter((l) => l.on).map((l) => l.text);
+  const u = new URL(location.href);
+  u.search = '';
+  u.hash = `#/cards/view?d=${encodeCard({ n: owner(), l: lines })}`;
+  return u.toString();
+};
 
 export function render() {
   return `<div class="page">
@@ -20,13 +30,13 @@ export function render() {
 
       <section class="dc3-c4__side" aria-label="나누기">
         <article class="dc3-c4__sheet" aria-label="받는 사람이 보는 모습">
-          <p class="dc3-c4__who">김영숙 님과 대화하는 법</p>
+          <p class="dc3-c4__who">${esc(owner())} 님과 대화하는 법</p>
           <ol class="dc3-c4__prev" id="c4-prev"></ol>
           <p class="dc3-c4__sheetfoot">${icon('hearing', { size: 'sm' })}<span>이 카드는 로그인 없이 열려요.</span></p>
         </article>
         <div class="dc3-c4__share">
           ${button({ label: '링크 만들어 보내기', variant: 'primary', icon: 'share', block: true, id: 'c4-link' })}
-          ${button({ label: '카메라 코드로 보여 주기', variant: 'secondary', icon: 'qr', block: true, id: 'c4-qr' })}
+          ${button({ label: '링크를 크게 보여 주기', variant: 'secondary', icon: 'phone', block: true, id: 'c4-qr' })}
           <p class="t-meta" id="c4-linkline">받는 사람은 로그인하지 않고 열어 볼 수 있어요.</p>
         </div>
       </section>
@@ -93,17 +103,34 @@ export function mount(root) {
   }
   root.querySelector('#c4-add').addEventListener('click', () => edit(null));
 
-  root.querySelector('#c4-link').addEventListener('click', () => {
+  const copyLink = async (link) => {
+    try { await navigator.clipboard.writeText(link); return true; } catch { return false; }
+  };
+  root.querySelector('#c4-link').addEventListener('click', async () => {
+    if (!store.together.some((l) => l.on)) { toast('카드에 넣은 줄이 없어요. 줄을 켜 주세요', { icon: 'info' }); return; }
+    const link = makeLink();
     sharedOn = true;
-    root.querySelector('#c4-linkline').innerHTML = `${icon('link', { size: 'sm' })} <strong class="dc3-c4__url">${esc(EXAMPLE_LINK)}</strong> · 시안 예시 주소예요`;
-    toast('링크를 복사했어요', { icon: 'link' });
+    const line = root.querySelector('#c4-linkline');
+    line.innerHTML = `${icon('link', { size: 'sm' })} <strong class="dc3-c4__url" style="word-break:break-all">${esc(link.length > 90 ? `${link.slice(0, 70)}…` : link)}</strong> · 받는 사람은 로그인하지 않고 열어 볼 수 있어요`;
     haptic('ok');
+    if (navigator.share) {
+      try { await navigator.share({ title: '나와 대화하는 법', url: link }); return; } catch (e) { if (e?.name === 'AbortError') return; }
+    }
+    toast((await copyLink(link)) ? '링크를 복사했어요. 붙여 넣어서 보내세요' : '복사하지 못했어요. 아래 큰 글씨 보기에서 직접 옮겨 주세요', { icon: 'link' });
   });
   root.querySelector('#c4-qr').addEventListener('click', () => {
+    if (!store.together.some((l) => l.on)) { toast('카드에 넣은 줄이 없어요. 줄을 켜 주세요', { icon: 'info' }); return; }
+    const link = makeLink();
     openSheet({
-      title: '카메라 코드로 보여 주기',
-      body: `<div class="dc3-qrnote">${icon('qr', { size: 'md' })}<p>앞사람이 휴대폰 카메라로 비추면 이 카드가 열려요. 시안에서는 예시 화면으로만 안내해요.</p></div>`,
-      actions: [{ label: '닫기', variant: 'secondary' }],
+      title: '링크를 크게 보여 주기',
+      body: `<div class="dc3-qrnote">${icon('link', { size: 'md' })}<p>다른 사람 휴대폰에서 이 주소를 열면 카드가 보여요. 보내기 단추로 문자나 메신저에 바로 보낼 수 있어요.</p></div><p class="t-meta" style="word-break:break-all;user-select:all">${esc(link)}</p>`,
+      actions: [
+        { label: '닫기', variant: 'secondary' },
+        {
+          label: '복사하기', variant: 'primary', keepOpen: true,
+          onClick: async () => { toast((await copyLink(link)) ? '링크를 복사했어요' : '복사하지 못했어요. 주소를 길게 눌러 복사해 주세요', { icon: 'link' }); },
+        },
+      ],
     });
   });
   draw();

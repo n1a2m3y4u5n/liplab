@@ -1,0 +1,168 @@
+{
+ "results": [
+  {
+   "label": "cold",
+   "browser": "chromium",
+   "vp": "820x1180",
+   "cpu": 4,
+   "query": "mode=speak&q=high",
+   "readyMs": 2518,
+   "worst": [
+    [
+     4333,
+     1433
+    ],
+    [
+     2683,
+     200
+    ],
+    [
+     2800,
+     67
+    ],
+    [
+     2900,
+     33
+    ],
+    [
+     17,
+     17
+    ],
+    [
+     33,
+     17
+    ]
+   ],
+   "n": 499,
+   "fpsAvg": 50,
+   "fps1pct": 2.9,
+   "long": [
+    54,
+    288,
+    114,
+    110,
+    504,
+    200,
+    59,
+    1426
+   ],
+   "longMax": 1426,
+   "bytes": 14328836,
+   "glb": [
+    "mh_head_lite.glb:2.0MB",
+    "mh_outfit_web.glb:1.3MB",
+    "mh_head_hq.glb:5.2MB",
+    "mh_outfit_hq.glb:3.4MB"
+   ],
+   "heap": 239,
+   "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "states": [
+    "ready"
+   ],
+   "ll": {
+    "marks": {
+     "fetched": 1129,
+     "renderer0": 1129,
+     "env": 1417,
+     "headParsed": 1569,
+     "outfitParsed": 1662,
+     "attached": 1664,
+     "compiled": 1838,
+     "shots": 1840,
+     "preRender": 2335,
+     "firstRender": 2338
+    },
+    "tier": "high",
+    "step": 0,
+    "dpr": 2,
+    "w": 754,
+    "h": 560,
+    "renders": 508,
+    "head": "mh_head_hq.glb",
+    "forced": true
+   }
+  },
+  {
+   "label": "warm",
+   "browser": "chromium",
+   "vp": "820x1180",
+   "cpu": 4,
+   "query": "mode=speak&q=high",
+   "readyMs": 1228,
+   "worst": [
+    [
+     1500,
+     1283
+    ],
+    [
+     133,
+     67
+    ],
+    [
+     17,
+     17
+    ],
+    [
+     33,
+     17
+    ],
+    [
+     50,
+     17
+    ],
+    [
+     67,
+     17
+    ]
+   ],
+   "n": 506,
+   "fpsAvg": 51.9,
+   "fps1pct": 4.2,
+   "long": [
+    146,
+    100,
+    102,
+    491,
+    197,
+    60,
+    1234
+   ],
+   "longMax": 1234,
+   "bytes": 62794,
+   "glb": [
+    "mh_head_lite.glb:0.0MB",
+    "mh_outfit_web.glb:0.0MB",
+    "mh_head_hq.glb:0.0MB",
+    "mh_outfit_hq.glb:0.0MB"
+   ],
+   "heap": 239,
+   "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "states": [
+    "ready"
+   ],
+   "ll": {
+    "marks": {
+     "fetched": 106,
+     "renderer0": 106,
+     "env": 253,
+     "headParsed": 386,
+     "outfitParsed": 470,
+     "attached": 472,
+     "compiled": 583,
+     "shots": 585,
+     "preRender": 1067,
+     "firstRender": 1071
+    },
+    "tier": "high",
+    "step": 0,
+    "dpr": 2,
+    "w": 754,
+    "h": 560,
+    "renders": 515,
+    "head": "mh_head_hq.glb",
+    "forced": true
+   }
+  }
+ ],
+ "errs": []
+}

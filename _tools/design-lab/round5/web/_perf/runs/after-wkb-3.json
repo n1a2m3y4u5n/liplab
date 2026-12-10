@@ -1,0 +1,147 @@
+{
+ "results": [
+  {
+   "label": "cold",
+   "browser": "webkit",
+   "vp": "820x1180",
+   "cpu": 1,
+   "query": "mode=speak",
+   "readyMs": 2151,
+   "worst": [
+    [
+     6161,
+     33
+    ],
+    [
+     32,
+     32
+    ],
+    [
+     91,
+     31
+    ],
+    [
+     122,
+     31
+    ],
+    [
+     3467,
+     31
+    ],
+    [
+     3936,
+     31
+    ]
+   ],
+   "n": 413,
+   "fpsAvg": 41.8,
+   "fps1pct": 31.6,
+   "long": [],
+   "longMax": 0,
+   "bytes": 5707984,
+   "glb": [
+    "mh_outfit_web.glb:1.3MB",
+    "mh_head_lite.glb:2.0MB"
+   ],
+   "heap": null,
+   "gpu": "Apple GPU",
+   "states": [
+    "ready"
+   ],
+   "ll": {
+    "marks": {
+     "fetched": 1139,
+     "renderer0": 1139,
+     "env": 1348,
+     "headParsed": 1443,
+     "outfitParsed": 1568,
+     "attached": 1569,
+     "compiled": 1689,
+     "shots": 1689,
+     "preRender": 1841,
+     "firstRender": 1842
+    },
+    "tier": "mid",
+    "step": 3,
+    "dpr": 1.25,
+    "w": 754,
+    "h": 560,
+    "renders": 425,
+    "head": "mh_head_lite.glb",
+    "forced": false
+   }
+  },
+  {
+   "label": "warm",
+   "browser": "webkit",
+   "vp": "820x1180",
+   "cpu": 1,
+   "query": "mode=speak",
+   "readyMs": 1954,
+   "worst": [
+    [
+     6151,
+     35
+    ],
+    [
+     33,
+     33
+    ],
+    [
+     66,
+     33
+    ],
+    [
+     2898,
+     31
+    ],
+    [
+     6329,
+     31
+    ],
+    [
+     151,
+     30
+    ]
+   ],
+   "n": 414,
+   "fpsAvg": 41.9,
+   "fps1pct": 30.7,
+   "long": [],
+   "longMax": 0,
+   "bytes": 5707984,
+   "glb": [
+    "mh_outfit_web.glb:1.3MB",
+    "mh_head_lite.glb:2.0MB"
+   ],
+   "heap": null,
+   "gpu": "Apple GPU",
+   "states": [
+    "ready"
+   ],
+   "ll": {
+    "marks": {
+     "fetched": 1147,
+     "renderer0": 1147,
+     "env": 1364,
+     "headParsed": 1449,
+     "outfitParsed": 1575,
+     "attached": 1575,
+     "compiled": 1695,
+     "shots": 1696,
+     "preRender": 1852,
+     "firstRender": 1853
+    },
+    "tier": "mid",
+    "step": 3,
+    "dpr": 1.25,
+    "w": 754,
+    "h": 560,
+    "renders": 426,
+    "head": "mh_head_lite.glb",
+    "forced": false
+   }
+  }
+ ],
+ "errs": []
+}

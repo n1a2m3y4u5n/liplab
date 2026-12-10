@@ -1,0 +1,515 @@
+[
+ {
+  "p": "/onboarding/welcome",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/onboarding/level",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/onboarding/audiogram",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/onboarding/sound-check",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/onboarding/result",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/today",
+  "w": 1512,
+  "direct": 0.00004577768285812267,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "tap"
+ },
+ {
+  "p": "/practice",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "tap"
+ },
+ {
+  "p": "/cards",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "tap"
+ },
+ {
+  "p": "/records",
+  "w": 1512,
+  "direct": 0.000009450820901920439,
+  "dsrc": [],
+  "nav": 0.000009450820901920439,
+  "nsrc": [],
+  "how": "tap"
+ },
+ {
+  "p": "/settings",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "tap"
+ },
+ {
+  "p": "/practice/listen",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "tap"
+ },
+ {
+  "p": "/practice/listen/units",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/lipread",
+  "w": 1512,
+  "direct": 0.000016320694730224053,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/lipread/compare",
+  "w": 1512,
+  "direct": 0.00003456147119341564,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/speak",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/situation",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/review",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/complete",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.000013239633344764517,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/my-situation",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/my-situation/loading",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/my-situation/play",
+  "w": 1512,
+  "direct": 0.000016320694730224053,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/my-situation/done",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/cards/show",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/cards/edit",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/cards/across",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/cards/together",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/records/sound-map",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/records/trends",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/records/hard-words",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/records/report",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/profile",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/accessibility",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/homework",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/plans",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/account",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/help",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/help/contact",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/help/contact/done",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/help/inquiries",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/help/inquiries/1",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/error",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/story",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/story/intro",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/story/play",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/story/done",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 9.331578996481995e-7,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/play",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "tap"
+ },
+ {
+  "p": "/play/quiz",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/play/ball",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/play/situation",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/play/route",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/play/twenty",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/play/hidden",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/play/riddle",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/rank",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/rank/play",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/rank/result",
+  "w": 1512,
+  "direct": 0.00010205557917611489,
+  "dsrc": [],
+  "nav": 0.00010205557917611489,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/rank/board",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ }
+]

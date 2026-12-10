@@ -125,10 +125,23 @@ let cleanupEnhance = null;
 let renderSeq = 0;
 let lastValidHash = '#/today';
 
-function updateNav(route) {
+function updateNav(route, { deferLayout = false } = {}) {
   const app = document.getElementById('app');
-  app.dataset.layout = route.layout;
-  app.dataset.screen = route.id;
+  // 화면 밀림(CLS): 틀(위 줄·탭)이 바뀌면 보던 화면이 통째로 밀리므로, 새 화면이 그려지는 순간에 같이 바꾼다.
+  const applyLayout = () => {
+    const changed = app.dataset.screen && app.dataset.layout !== route.layout;
+    app.dataset.layout = route.layout;
+    app.dataset.screen = route.id;
+    if (changed) {
+      // 틀이 바뀌어 #view가 위아래로 움직이는 한두 프레임은 보이지 않게 둔다(같은 칸이 밀린 것으로 세어지지 않도록, 새 화면은 투명에서 시작).
+      const v = document.querySelector('#app .app-col') || document.getElementById('view');
+      if (v) {
+        v.style.visibility = 'hidden';
+        requestAnimationFrame(() => requestAnimationFrame(() => { v.style.visibility = ''; }));
+      }
+    }
+  };
+  if (!deferLayout) applyLayout();
   document.querySelectorAll('[data-tab]').forEach((el) => {
     const on = el.dataset.tab === route.tab;
     el.classList.toggle('is-active', on);
@@ -144,6 +157,7 @@ function updateNav(route) {
   const count = document.getElementById('focus-count');
   if (count) count.textContent = '';
   setProgress(document.getElementById('focus-progress'), 0, 1);
+  return applyLayout;
 }
 
 async function mountErrorScreen(seq, kind, { from = '', retry = lastValidHash } = {}) {
@@ -219,7 +233,7 @@ async function renderRoute() {
     lastValidHash = location.hash || `#${route.path}`;
   }
 
-  updateNav(route);
+  const applyLayout = updateNav(route, { deferLayout: true });
   document.title = `립랩 — ${route.title}`;
 
   let mod;
@@ -259,6 +273,7 @@ async function renderRoute() {
     const prev = prevMotionRoute;
     prevMotionRoute = route;
     runRouteTransition(view, prev, route, () => {
+      applyLayout();
       view.classList.remove('is-entering');
       view.innerHTML = mod.render(ctx);
       void view.offsetWidth;

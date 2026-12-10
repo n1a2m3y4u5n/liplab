@@ -1,0 +1,169 @@
+{
+ "results": [
+  {
+   "label": "cold",
+   "browser": "chromium",
+   "vp": "820x1180",
+   "cpu": 1,
+   "query": "mode=speak",
+   "readyMs": 2025,
+   "worst": [
+    [
+     7266,
+     1567
+    ],
+    [
+     3717,
+     850
+    ],
+    [
+     8650,
+     500
+    ],
+    [
+     9133,
+     483
+    ],
+    [
+     8150,
+     450
+    ],
+    [
+     7700,
+     433
+    ]
+   ],
+   "n": 20,
+   "fpsAvg": 2.2,
+   "fps1pct": 0.6,
+   "long": [
+    68,
+    411,
+    305,
+    1824,
+    309,
+    319,
+    396,
+    51,
+    317,
+    322,
+    323,
+    364,
+    371,
+    367,
+    374,
+    354,
+    839,
+    334,
+    324,
+    325,
+    327,
+    333,
+    324,
+    180,
+    1367,
+    435,
+    443,
+    507,
+    487
+   ],
+   "longMax": 1824,
+   "bytes": 14316994,
+   "glb": [
+    "mh_head_lite.glb:2.0MB",
+    "mh_outfit_web.glb:1.3MB",
+    "mh_head_hq.glb:5.2MB",
+    "mh_outfit_hq.glb:3.4MB"
+   ],
+   "heap": 286,
+   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+   "states": [
+    "ready"
+   ]
+  },
+  {
+   "label": "warm",
+   "browser": "chromium",
+   "vp": "820x1180",
+   "cpu": 1,
+   "query": "mode=speak",
+   "readyMs": 917,
+   "worst": [
+    [
+     6133,
+     1500
+    ],
+    [
+     2683,
+     833
+    ],
+    [
+     8066,
+     450
+    ],
+    [
+     8516,
+     450
+    ],
+    [
+     8916,
+     400
+    ],
+    [
+     9316,
+     400
+    ]
+   ],
+   "n": 22,
+   "fpsAvg": 2.4,
+   "fps1pct": 0.7,
+   "long": [
+    66,
+    360,
+    329,
+    1770,
+    309,
+    309,
+    316,
+    314,
+    303,
+    306,
+    300,
+    306,
+    306,
+    810,
+    316,
+    319,
+    318,
+    328,
+    326,
+    337,
+    183,
+    1293,
+    364,
+    364,
+    367,
+    372,
+    462,
+    439,
+    399,
+    402,
+    444
+   ],
+   "longMax": 1770,
+   "bytes": 50952,
+   "glb": [
+    "mh_head_lite.glb:0.0MB",
+    "mh_outfit_web.glb:0.0MB",
+    "mh_head_hq.glb:0.0MB",
+    "mh_outfit_hq.glb:0.0MB"
+   ],
+   "heap": 269,
+   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+   "states": [
+    "ready"
+   ]
+  }
+ ],
+ "errs": []
+}

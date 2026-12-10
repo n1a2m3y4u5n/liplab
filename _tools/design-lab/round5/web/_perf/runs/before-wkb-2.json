@@ -1,0 +1,107 @@
+{
+ "results": [
+  {
+   "label": "cold",
+   "browser": "webkit",
+   "vp": "820x1180",
+   "cpu": 1,
+   "query": "mode=speak",
+   "readyMs": 2866,
+   "worst": [
+    [
+     4330,
+     795
+    ],
+    [
+     3269,
+     604
+    ],
+    [
+     3425,
+     156
+    ],
+    [
+     2665,
+     111
+    ],
+    [
+     3535,
+     110
+    ],
+    [
+     2554,
+     93
+    ]
+   ],
+   "n": 512,
+   "fpsAvg": 51.8,
+   "fps1pct": 3.2,
+   "long": [],
+   "longMax": 0,
+   "bytes": 14316994,
+   "glb": [
+    "mh_head_lite.glb:2.0MB",
+    "mh_outfit_web.glb:1.3MB",
+    "mh_outfit_hq.glb:3.4MB",
+    "mh_head_hq.glb:5.2MB"
+   ],
+   "heap": null,
+   "gpu": "Apple GPU",
+   "states": [
+    "ready"
+   ]
+  },
+  {
+   "label": "warm",
+   "browser": "webkit",
+   "vp": "820x1180",
+   "cpu": 1,
+   "query": "mode=speak",
+   "readyMs": 2661,
+   "worst": [
+    [
+     4332,
+     811
+    ],
+    [
+     3289,
+     609
+    ],
+    [
+     3521,
+     124
+    ],
+    [
+     2680,
+     110
+    ],
+    [
+     3397,
+     108
+    ],
+    [
+     2570,
+     93
+    ]
+   ],
+   "n": 510,
+   "fpsAvg": 51.5,
+   "fps1pct": 3.2,
+   "long": [],
+   "longMax": 0,
+   "bytes": 14316994,
+   "glb": [
+    "mh_outfit_web.glb:1.3MB",
+    "mh_head_lite.glb:2.0MB",
+    "mh_outfit_hq.glb:3.4MB",
+    "mh_head_hq.glb:5.2MB"
+   ],
+   "heap": null,
+   "gpu": "Apple GPU",
+   "states": [
+    "ready"
+   ]
+  }
+ ],
+ "errs": []
+}

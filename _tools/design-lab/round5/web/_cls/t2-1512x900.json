@@ -1,0 +1,575 @@
+[
+ {
+  "p": "/onboarding/welcome",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3782ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/onboarding/level",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3778ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/onboarding/audiogram",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3769ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/onboarding/sound-check",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3760ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/onboarding/result",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3767ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/today",
+  "w": 1512,
+  "direct": 0.00004577768285812267,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "tap"
+ },
+ {
+  "p": "/practice",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "tap"
+ },
+ {
+  "p": "/cards",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "tap"
+ },
+ {
+  "p": "/records",
+  "w": 1512,
+  "direct": 0.000009450820901920439,
+  "dsrc": [],
+  "nav": 0.000009450820901920439,
+  "nsrc": [],
+  "how": "tap"
+ },
+ {
+  "p": "/settings",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "tap"
+ },
+ {
+  "p": "/practice/listen",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3764ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "tap"
+ },
+ {
+  "p": "/practice/listen/units",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/lipread",
+  "w": 1512,
+  "direct": 0.000016320694730224053,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "4538ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/lipread/compare",
+  "w": 1512,
+  "direct": 0.00003456147119341564,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/speak",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3789ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/situation",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/review",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3770ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/complete",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.1534523930724982,
+  "nsrc": [
+   "3771ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/my-situation",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/my-situation/loading",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "4508ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/my-situation/play",
+  "w": 1512,
+  "direct": 0.000016320694730224053,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "4162ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/my-situation/done",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3817ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/cards/show",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3786ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/cards/edit",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/cards/across",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3773ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/cards/together",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/records/sound-map",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/records/trends",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/records/hard-words",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/records/report",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/profile",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/accessibility",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/homework",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/plans",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/account",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/help",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/help/contact",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/help/contact/done",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "8978ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/help/inquiries",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/help/inquiries/1",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/error",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "4952ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/story",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/story/intro",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3958ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/story/play",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "4177ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/story/done",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3804ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "tap"
+ },
+ {
+  "p": "/play/quiz",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "4595ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play/ball",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3773ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play/situation",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3770ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play/route",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3771ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play/twenty",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3757ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play/hidden",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "3948ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/play/riddle",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "4125ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/rank",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/rank/play",
+  "w": 1512,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.15343915343915343,
+  "nsrc": [
+   "4091ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/rank/result",
+  "w": 1512,
+  "direct": 0.00010205557917611489,
+  "dsrc": [],
+  "nav": 0.15354120901832954,
+  "nsrc": [
+   "4538ms 0.153 div.app-col 0->0 h900->900"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/rank/board",
+  "w": 1512,
+  "direct": 0.4098127373993793,
+  "dsrc": [
+   "1924ms 0.410 div#lb-content 247->222 h591->602 | div.gm1-lb-control. 180->150 h43->68 | div.gm1-lb-game. 102->92 h27->50"
+  ],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ }
+]

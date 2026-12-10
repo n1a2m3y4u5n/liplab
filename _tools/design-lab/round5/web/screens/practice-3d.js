@@ -49,6 +49,18 @@ function readQualityOverride() {
   }
 }
 
+/** ?qstep=0..4 : 자동 낮춤 사다리의 시작 칸(시험·전시 운영용, ?q= 와 함께 쓰면 고정) */
+function readStepOverride() {
+  try {
+    const qs = new URLSearchParams(location.search);
+    const hashQ = new URLSearchParams((location.hash.split('?')[1]) || '');
+    const v = Number(qs.get('qstep') ?? hashQ.get('qstep'));
+    return Number.isInteger(v) && v >= 0 && v < LADDER.length ? v : 0;
+  } catch {
+    return 0;
+  }
+}
+
 function detectDeviceKind() {
   try {
     const ua = navigator.userAgent || '';
@@ -853,10 +865,10 @@ export function mountHead3D(canvas, {
   const tierKey = getQualityTier();
   const tier = getTierConfig();
   const qualityForced = !!readQualityOverride();
-  let ladderStep = 0;
+  let ladderStep = readStepOverride();
   let inView = true;
   let io = null;
-  let lockedLight = false; // 더 가벼운 GLB로 내려간 뒤에는 고화질 교체를 하지 않는다
+  let lockedLight = LADDER[ladderStep].light && tier.upgrade; // 더 가벼운 GLB로 내려간 뒤에는 고화질 교체를 하지 않는다
   let mods = null;
   const tpls = { head: null, outfit: null };
   const t0m = performance.now();
@@ -872,6 +884,7 @@ export function mountHead3D(canvas, {
   let winStart = 0;
   let winFrames = 0;
   let drops = 0;
+  let prevFps = 0;
 
   // 자연스러운 생동감 상태 (3~6초 무작위 깜빡임 · 미세 시선 · 호흡/고개 미세 흔들림)
   const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
@@ -951,7 +964,12 @@ export function mountHead3D(canvas, {
           const fps = (winFrames * 1000) / el;
           winStart = 0;
           if (fps >= MIN_FPS) { adaptArmed = false; adaptSettled = true; } // 충분히 부드러우면 측정을 끝낸다
-          else if (drops < MAX_DROPS && ladderStep < LADDER.length - 1) { drops += 1; degrade(); }
+          else if (drops > 0 && fps < prevFps * 1.1) {
+            // 한 칸 낮췄는데도 나아지지 않았다 = 병목이 해상도가 아니다 → 되돌리고 끝낸다(필요 없이 화질만 깎지 않게)
+            adaptArmed = false;
+            adaptSettled = true;
+            restoreStep();
+          } else if (drops < MAX_DROPS && ladderStep < LADDER.length - 1) { prevFps = fps; drops += 1; degrade(); }
           else { adaptArmed = false; adaptSettled = true; }
         }
       }
@@ -1058,6 +1076,11 @@ export function mountHead3D(canvas, {
         .then(([h, o]) => (disposed || !swapModels ? null : swapModels(h, o)))
         .catch(() => {});
     }
+  };
+  const restoreStep = () => {
+    if (disposed || ladderStep <= 0) return;
+    ladderStep -= 1;
+    resize();
   };
   const onVisibility = () => {
     if (!document.hidden) startLoop();
@@ -1370,7 +1393,8 @@ export function mountHead3D(canvas, {
           } catch {
             // 백그라운드 고품질 교체 실패 시 경량판으로 정상 유지
           } finally {
-            if (!tier.idleUpgrade) armAdapt(1200);
+            // 태블릿 고화질 교체 뒤에는 fps를 한 번 더 확인해, 모자라면 다시 가벼운 판으로 내린다
+            if (tier.idleUpgrade) { adaptSettled = false; armAdapt(800); } else armAdapt(1200);
           }
         })();
       } else {

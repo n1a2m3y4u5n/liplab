@@ -1,14 +1,14 @@
 // P5 · 말하기 연습 (단순화: 보기 설정 1개 + 말하기 시작 + 본보기 듣기 → 완료 후 1.5초 자동 진행)
 import {
-  button, getSavedSpeed, toast,
+  button, getSavedSpeed, toast, openSheet,
   viewSettingsButton, openViewSettings, icon, doka, visIllust, enhance, esc,
 } from '../components.js';
 import { haptic, setRecording, staggerIn, reducedMotion } from '../motion.js';
 import { ensurePracticeCSS, SPEAK_SESSION_ITEMS } from './practice-extra.js';
 import { prefs } from './dc1-extra.js';
 import { say, stop as stopTts, preload } from '../tts-play.js';
-import { openMic, startRecording, toWav16k, pitchPath, checkSentence } from '../speak-rec.js';
-import { beginSession, logAttempt } from '../learn-store.js';
+import { openMic, startRecording, toWav16k, pitchPath, checkSentence, voiceSnapshot } from '../speak-rec.js';
+import { beginSession, logAttempt, recordVoice } from '../learn-store.js';
 
 let wireCss = false;
 function ensureWireCSS() {
@@ -180,6 +180,39 @@ function renderItem(item, { recording, hasAttempt, coachText, vol, checking = fa
   `;
 }
 
+/* 입 거울: 카메라 영상은 이 화면 안에서만 보이고 저장·전송하지 않는다 */
+function openMirror() {
+  let stream = null;
+  let closed = false;
+  const stop = () => { closed = true; stream?.getTracks().forEach((t) => t.stop()); stream = null; };
+  openSheet({
+    title: '입 거울',
+    body: `<div class="wire-mirror">
+      <video id="wire-mirror-video" autoplay playsinline muted aria-label="내 얼굴 거울"></video>
+      <p class="t-body" id="wire-mirror-msg" role="status">카메라를 켜는 중이에요…</p>
+    </div>`,
+    actions: [{ label: '닫기', variant: 'secondary' }],
+    onClose: stop,
+  });
+  const msg = () => document.getElementById('wire-mirror-msg');
+  (async () => {
+    if (!navigator.mediaDevices?.getUserMedia) { if (msg()) msg().textContent = '이 브라우저는 카메라를 쓸 수 없어요. 3D 입모양 비교로 대신 볼 수 있어요.'; return; }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 } }, audio: false });
+      if (closed) { stop(); return; }
+      const v = document.getElementById('wire-mirror-video');
+      if (v) { v.srcObject = stream; v.play?.().catch(() => {}); }
+      if (msg()) msg().textContent = '내 입모양을 보며 따라 말해 보세요. 영상은 이 화면에서만 보이고, 저장하거나 보내지 않아요.';
+    } catch (e) {
+      const n = e?.name || '';
+      if (!msg()) return;
+      if (n === 'NotAllowedError' || n === 'SecurityError') msg().textContent = '카메라가 막혀 있어요. 주소창 왼쪽의 자물쇠에서 ‘카메라’를 허용한 뒤 다시 눌러 주세요.';
+      else if (n === 'NotFoundError') msg().textContent = '카메라를 찾지 못했어요. 3D 입모양 비교로 대신 볼 수 있어요.';
+      else msg().textContent = '카메라를 열지 못했어요. 다른 앱이 쓰고 있을 수 있어요.';
+    }
+  })();
+}
+
 const READY_COACH = '목표 높낮이 선을 보며 따라 말해 보세요.';
 
 export function render(ctx) {
@@ -227,10 +260,12 @@ export function mount(root, ctx) {
           <strong class="vset-label">입 거울</strong>
           <p class="t-body">카메라로 내 입모양을 보며 따라 말할 수 있어요.</p>
         </div>
+        ${button({ label: '입 거울 켜기', variant: 'primary', icon: 'eye', block: true, id: 'btn-vset-mirror' })}
         ${button({ label: '3D 입모양 비교 보기', variant: 'secondary', icon: 'lips', block: true, href: '#/practice/lipread/compare' })}
         ${button({ label: idx < SPEAK_SESSION_ITEMS.length - 1 ? '이 문장 건너뛰기' : '연습 마치기', variant: 'tertiary', block: true, id: 'btn-vset-skip' })}
       `,
       onMount(scrim, close) {
+        scrim.querySelector('#btn-vset-mirror')?.addEventListener('click', () => { close(); openMirror(); });
         scrim.querySelector('#btn-vset-skip')?.addEventListener('click', () => {
           close();
           goNext();
@@ -305,6 +340,7 @@ export function mount(root, ctx) {
     const p = pitchPath(wav.samples);
     mine.path = p.d;
     mine.endY = p.endY;
+    try { recordVoice(voiceSnapshot(wav.samples, text)); } catch { /* 목소리 기록은 덤 */ }
     rerender();
     const result = await checkSentence(wav.bytes, text);
     if (gone || my !== seq) return;

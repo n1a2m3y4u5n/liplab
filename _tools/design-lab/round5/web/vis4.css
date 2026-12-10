@@ -784,6 +784,18 @@ body {
   background: var(--c-brand-tint) !important;
   box-shadow: inset 0 0 0 2.5px var(--c-brand) !important;
 }
+/* 맞힘·틀림 상태: 위의 기본 타일(!important 흰 바탕)이 상태 색을 덮어 흰 글씨가 사라지던 것을 모든 폭에서 바로잡음 (QA 12-10) */
+.listen-answer .opt.is-correct,
+.lip-answer-col .opt.is-correct {
+  background: var(--c-ok) !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+.listen-answer .opt.is-wrong,
+.lip-answer-col .opt.is-wrong {
+  background: var(--c-err-bg) !important;
+  box-shadow: inset 0 0 0 2.5px var(--c-err) !important;
+}
 
 /* P3: 검정 다크 힌트 띠 제거 → 밝고 부드러운 산호 틴트 알약 */
 .lip-ext-caption {
@@ -3477,3 +3489,24 @@ a.v4-stepper-row.is-endless:hover {
   .app[data-layout="tab"] .page { zoom: 1.07; }
 }
 
+
+/* ===== 12-10 화면 밀림(CLS) ===== */
+/* 첫 화면이 정해지기 전(틀만 있는 상태)에는 그리지 않는다. 틀(위 줄·탭)이 나중에 바뀌며 밀리던 것 방지. 4초 안전장치 포함. */
+#app:not([data-screen]),
+#app:not([data-screen]) ~ .theme-fab {
+  visibility: hidden;
+  animation: cls-reveal 1ms 4s forwards;
+}
+@keyframes cls-reveal { to { visibility: visible; } }
+/* 시안 바꾸기 단추: 화면 틀이 바뀔 때 위/아래를 오가며 '밀림'으로 세어지던 것을 transform 위치로(보이는 자리는 같음) */
+@media (max-width: 1023.98px) {
+  #app[data-layout] ~ .theme-fab {
+    top: 0 !important;
+    bottom: auto !important;
+    transform: translateY(calc(100dvh - 32px - 10px - env(safe-area-inset-bottom, 0px)));
+  }
+  #app[data-layout="tab"] ~ .theme-fab,
+  #app[data-layout="sub"] ~ .theme-fab {
+    transform: translateY(9px);
+  }
+}

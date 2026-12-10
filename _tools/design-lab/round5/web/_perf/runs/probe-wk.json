@@ -1,0 +1,75 @@
+{
+ "results": [
+  {
+   "label": "cold",
+   "browser": "webkit",
+   "vp": "820x1180",
+   "cpu": 1,
+   "query": "mode=speak",
+   "readyMs": 2194,
+   "worst": [
+    [
+     91,
+     31
+    ],
+    [
+     1084,
+     31
+    ],
+    [
+     3560,
+     31
+    ],
+    [
+     4523,
+     31
+    ],
+    [
+     30,
+     30
+    ],
+    [
+     60,
+     30
+    ]
+   ],
+   "n": 500,
+   "fpsAvg": 42,
+   "fps1pct": 32.5,
+   "long": [],
+   "longMax": 0,
+   "bytes": 5708456,
+   "glb": [
+    "mh_outfit_web.glb:1.3MB",
+    "mh_head_lite.glb:2.0MB"
+   ],
+   "heap": null,
+   "gpu": "Apple GPU",
+   "states": [
+    "ready"
+   ],
+   "ll": {
+    "marks": {
+     "fetched": 1138,
+     "renderer0": 1138,
+     "env": 1365,
+     "headParsed": 1473,
+     "outfitParsed": 1598,
+     "attached": 1598,
+     "compiled": 1746,
+     "shots": 1747,
+     "preRender": 1898,
+     "firstRender": 1899
+    },
+    "tier": "mid",
+    "step": 0,
+    "dpr": 1.75,
+    "w": 754,
+    "h": 560,
+    "renders": 510,
+    "head": "mh_head_lite.glb",
+    "forced": false
+   }
+  }
+ ],
+ "errs"

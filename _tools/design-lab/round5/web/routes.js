@@ -67,7 +67,9 @@ export const ROUTES = [
   { id: 'C3', path: '/cards/across', title: '마주 보고 글로', group: '2층 · 카드 세부', layout: 'full', back: '#/cards',
     summary: '상하 분할 대화 + 지원 기기 한정 기기 안 받아 적기(미저장)', load: () => import('./screens/c3-across.js') },
   { id: 'C4', path: '/cards/together', title: '함께 카드', group: '2층 · 카드 세부', layout: 'sub', tab: 'cards', back: '#/cards',
-    summary: '나와 대화하는 법 편집·링크/QR 공유(로그인 없이 열람)', load: () => import('./screens/c4-together.js') },
+    summary: '나와 대화하는 법 편집·링크 공유(로그인 없이 열람)', load: () => import('./screens/c4-together.js') },
+  { id: 'C5', path: '/cards/view', title: '함께 카드 보기', group: '2층 · 카드 세부', layout: 'full', back: '#/today',
+    summary: '링크로 받은 나와 대화하는 법을 로그인 없이 열어 보기', load: () => import('./screens/c5-card-view.js') },
 
   // 2층 · 기록 세부 (4)
   { id: 'R1', path: '/records/sound-map', title: '20자모 소리 지도 상세', group: '2층 · 기록 세부', layout: 'sub', tab: 'records', back: '#/records',

@@ -1,7 +1,7 @@
 // 학습 기록 저장소 (작업 WIRE) — 연습한 것이 기기 안에 실제로 쌓이고, 기록·오늘·복습 화면에 바로 반영된다.
 // - 저장: localStorage 'liplab.r5.learn.v1' (시안 처음 값 + 내가 한 연습). 로그인했으면 듣기·독화 회차는 서버 연습 기록(practice-log)에도 올린다.
 // - 화면 데이터(data.js·dc3-extra.js의 모양)는 '처음 값'을 한 번 떠 둔 뒤, 매번 처음 값 + 내 기록으로 다시 계산해 제자리에서 고친다.
-import { PHONEMES, USER, OPEN_METRICS, TODAY } from './data.js';
+import { PHONEMES, USER, OPEN_METRICS, TODAY, LISTEN_STEPS } from './data.js';
 import {
   store as shared, saveShared, TYPE_PROGRESS, PAST_SESSIONS, CAL_MONTH, SPEAK_DONE_SET, TOP_CONFUSED,
 } from './screens/dc3-extra.js';
@@ -188,7 +188,7 @@ async function syncPractice({ id, kind, startedAt, endedAt, trials }) {
     const body = {
       sessions: [{
         id: id.slice(0, 64),
-        unit: kind === 'lips' ? 'lips:r5' : 'r5-listen',
+        unit: kind === 'lips' ? 'lips:round' : 's-j-ch', // 숙제 진척이 세어 주는 단원 이름(ㅅ·ㅈ·ㅊ 듣기 / 둥근 입술 독화)
         title: kind === 'lips' ? '독화 연습' : (kind === 'review' ? '헷갈린 짝 복습' : '듣기 연습'),
         focus: '',
         startedAt: Math.min(startedAt, valid[0].at),
@@ -224,6 +224,7 @@ function snapshotBase() {
     past: PAST_SESSIONS.map((x) => ({ ...x })),
     type: TYPE_PROGRESS.map((x) => x.done),
     confused: TOP_CONFUSED.map((x) => ({ ...x })),
+    steps: LISTEN_STEPS.map((x) => ({ state: x.state, progress: x.progress ? [...x.progress] : null })),
     pairs: TODAY.review.pairs.map((p) => [...p]),
     line: TODAY.review.line,
   };
@@ -302,6 +303,22 @@ export function applyLearning() {
       t.done = Math.min(t.total, base.type[i] + passed);
     });
 
+    // 5b) 듣기 단계: 80% 이상 맞힌 회차마다 지금 단계가 한 칸 나아간다
+    LISTEN_STEPS.forEach((x, i) => { x.state = base.steps[i].state; x.progress = base.steps[i].progress ? [...base.steps[i].progress] : undefined; if (!x.progress) delete x.progress; });
+    let pass = passedCount('listen');
+    while (pass > 0) {
+      const i = LISTEN_STEPS.findIndex((x) => x.state === 'now');
+      if (i < 0) break;
+      const cur = LISTEN_STEPS[i];
+      const pr = cur.progress || [0, 6];
+      pr[0] += 1; pass -= 1;
+      if (pr[0] >= pr[1]) {
+        cur.state = 'done'; delete cur.progress;
+        const nx = LISTEN_STEPS[i + 1];
+        if (nx) { nx.state = 'now'; nx.progress = [0, 6]; }
+      } else cur.progress = pr;
+    }
+
     // 6) 헷갈린 짝 · 오늘 복습 예약
     const pairStat = new Map();
     for (const e of s.events) {
@@ -338,6 +355,12 @@ export function applyLearning() {
   } catch { /* 기록 계산이 틀려도 화면은 그대로 */ }
 }
 
+/** 80% 이상 맞힌 회차 수(단계를 나아가게 하는 회차) */
+export function passedCount(kind) {
+  const s = load();
+  return s.sessions.filter((r) => KIND_TYPE[r.kind] === kind && r.count >= 3 && (r.count - r.wrong) / r.count >= 0.8).length;
+}
+
 export function learnSummary() {
   const s = load();
   return { events: s.events.length, sessions: s.sessions.length };
@@ -349,3 +372,58 @@ export function resetLearning() {
   save();
   applyLearning();
 }
+
+
+/* ───────── 조건별 기록 · 힘듦 추이 · 내 목소리 · 소리 체크 비교 ───────── */
+/** 속도별 기록. 내 연습(속도가 적힌 시도)이 하나라도 있으면 그 값만, 없으면 처음 예시를 돌려준다. */
+export function conditionGroups(baseGroups) {
+  const s = load();
+  const since = Date.now() - 28 * 86400000;
+  const evs = s.events.filter((e) => e.t >= since && e.speed != null && e.kind !== 'speak');
+  if (!evs.length) return { groups: baseGroups, real: false };
+  const bucket = (sp) => (Number(sp) < 1 ? '느린 속도' : Number(sp) > 1 ? '빠른 속도' : '보통 속도');
+  const acc = {};
+  evs.forEach((e) => { const k = bucket(e.speed); const a = acc[k] || (acc[k] = { ok: 0, of: 0 }); a.of += 1; if (e.ok) a.ok += 1; });
+  const order = ['느린 속도', '보통 속도', '빠른 속도'];
+  return { groups: [{ group: '말하는 속도', rows: order.filter((k) => acc[k]).map((k) => ({ name: k, ...acc[k] })) }], real: true };
+}
+
+/** 주별 힘듦(1~5) : 처음 예시 4주 + 내가 매긴 값이 있는 주는 그 평균으로 바꾸고, 이번 주 값이 있으면 덧붙인다. */
+export function effortWeeks(baseWeeks) {
+  const s = load();
+  if (!s.efforts.length) return { weeks: baseWeeks, real: false };
+  const ws = weekStartMs();
+  const weeks = baseWeeks.map((w) => ({ ...w }));
+  let real = false;
+  const byWeek = {};
+  s.efforts.forEach((e) => { const k = Math.round((ws - weekStartMs(e.t)) / (7 * 86400000)); (byWeek[k] = byWeek[k] || []).push(e.v); });
+  Object.entries(byWeek).forEach(([k, vals]) => {
+    const avg = Math.max(1, Math.min(5, Math.round(vals.reduce((a, b) => a + b, 0) / vals.length)));
+    const n = Number(k);
+    if (n === 0) { weeks.push({ w: '이번 주', v: avg }); real = true; } else if (n >= 1 && n <= weeks.length) { weeks[weeks.length - n].v = avg; real = true; }
+  });
+  return { weeks, real };
+}
+
+/** 내 목소리 첫 녹음·가장 최근 녹음 (말하기에서 쌓임) */
+export function recordVoice(snap) {
+  if (!snap || !snap.path) return;
+  const s = load();
+  s.voice = s.voice || {};
+  if (!s.voice.first) s.voice.first = snap;
+  s.voice.last = snap;
+  save();
+}
+export function getVoice() { return load().voice || null; }
+
+/** 소리 체크 첫 결과와 지금 결과 (O4 가 부른다) */
+export function saveCheckResult(r) {
+  const s = load();
+  const row = { t: Date.now(), heard: r.heard, pairs: r.pairs, words: r.words, digits: r.digits, skip: [r.skipLing, r.skipPair, r.skipWord, r.skipNoise] };
+  s.checks = s.checks || [];
+  s.checks.push(row);
+  s.checks = s.checks.slice(-12);
+  save();
+}
+export function getChecks() { const s = load(); return s.checks || []; }
+

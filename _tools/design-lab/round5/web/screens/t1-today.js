@@ -72,7 +72,7 @@ export function render(ctx) {
             ${wavePair({ syll: TODAY.pair[1], kind: 'jo', onset: 0.30, tone: 'b', delay: 80 })}
           </div>
           <div class="v4-t1-hero__foot">
-            <p class="v4-t1-note">${esc(OPEN_METRICS.adaptiveNote)} · 복습 2짝 포함</p>
+            <p class="v4-t1-note">${esc(OPEN_METRICS.adaptiveNote)}${TODAY.review.pairs.length ? ` · 복습 ${Math.min(2, TODAY.review.pairs.length)}짝 포함` : ''}</p>
             <div class="v4-t1-hero__btns">
               ${button({ label: TODAY.go, variant: 'primary', icon: 'play-fill', href: '#/practice/listen' })}
               ${button({ label: '비교 듣기', variant: 'secondary', icon: 'speaker', id: 'btn-t1-compare' })}

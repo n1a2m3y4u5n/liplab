@@ -5,6 +5,7 @@
 const m = await import('../screens/practice-3d.js');
 const rows = [];
 const gc = async () => { if (window.gc) { window.gc(); await new Promise((r) => setTimeout(r, 100)); window.gc(); } };
+window.__heap = () => performance.memory.usedJSHeapSize;
 for (let i = 0; i < +(new URLSearchParams(location.search).get('n') || 20); i++) {
   const box = document.getElementById('box'); const c = document.createElement('canvas'); box.appendChild(c);
   const t0 = performance.now();

@@ -8,7 +8,7 @@ import { getSeason, loadProgress, isEpisodeDone } from './story-data.js';
 import { staggerIn, haptic } from '../motion.js';
 import { ensurePracticeCSS, startWithWaterLoading, SITUATION_SCENES } from './practice-extra.js';
 import { say, stop as stopTts, preload } from '../tts-play.js';
-import { applyLearning } from '../learn-store.js';
+import { applyLearning, passedCount } from '../learn-store.js';
 
 const TYPE_META = {
   listen: {
@@ -28,12 +28,12 @@ const TYPE_META = {
       { k: '이번 구성', v: '12문항 · 약 5분' },
       { k: '복습 포함', v: '헷갈린 짝 자동 혼합' },
     ],
-    steps: LISTEN_STEPS.map((s) => ({
+    get steps() { return LISTEN_STEPS.map((s) => ({
       title: `${s.n}단계 ${s.title}`,
       state: s.state,
       tag: s.state === 'done' ? '익숙함' : s.state === 'now' ? '지금 추천' : '언제든 열기',
       href: `#/practice/listen/units?unit=L${s.n === 1 ? 0 : s.n === 2 ? 2 : s.n === 3 ? 3 : s.n === 4 ? 4 : s.n === 5 ? 5 : 6}`,
-    })),
+    })); },
     endless: { title: '실전 단계 · 소음 × 빠르기 × 여러 목소리', tag: '무한 조합', href: '#/practice/listen/units' },
   },
   lips: {
@@ -54,12 +54,12 @@ const TYPE_META = {
       '‘우유’ · 둥근 입술 두 번 이어 말하기',
       '‘여우’ · 입이 열렸다 오므라들기',
     ],
-    steps: LIP_LESSONS.map((l) => ({
+    get steps() { const lipDone = 1 + passedCount('lips'); return LIP_LESSONS.map((l) => ({
       title: `${l.n}단계 ${l.title} (${l.jamo.join('·')})`,
-      state: l.n === 1 ? 'done' : l.n === 2 ? 'now' : 'next',
-      tag: l.n === 1 ? '익숙함' : l.n === 2 ? '지금 추천' : '열기',
+      state: l.n <= lipDone ? 'done' : l.n === lipDone + 1 ? 'now' : 'next',
+      tag: l.n <= lipDone ? '익숙함' : l.n === lipDone + 1 ? '지금 추천' : '열기',
       href: `#/practice/lipread?lesson=${encodeURIComponent(l.id)}`,
-    })),
+    })); },
     endless: { title: '실전 독화 · 소리 꺼짐 60초 랭킹전', tag: '주간 시즌', href: '#/rank' },
   },
   speak: {

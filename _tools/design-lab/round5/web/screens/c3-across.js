@@ -156,16 +156,53 @@ export function mount(root, ctx) {
 
   const dict = root.querySelector('#c3-dict');
   const foot = root.querySelector('#c3-foot');
-  dict.addEventListener('change', () => {
+  const FOOT_IDLE = '대화는 이 화면에만 있어요. 닫으면 지워져요.';
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null;
+  let want = false;
+  if (!SR) {
+    dict.disabled = true;
+    foot.textContent = '이 기기에서는 받아 적기를 쓸 수 없어요. 글로 써서 보여 주세요.';
+  }
+  const stopDict = () => { want = false; try { rec?.stop(); } catch { /* ignore */ } rec = null; };
+  const startDict = () => {
+    rec = new SR();
+    rec.lang = 'ko-KR';
+    rec.continuous = true;
+    rec.interimResults = false;
+    rec.onresult = (e) => {
+      for (let k = e.resultIndex; k < e.results.length; k++) {
+        if (!e.results[k].isFinal) continue;
+        const t = String(e.results[k][0].transcript || '').trim();
+        if (t) { msgs.push({ from: 'other', text: t, dictated: true }); haptic('ok'); draw(); }
+      }
+    };
+    rec.onerror = (e) => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        want = false; dict.checked = false;
+        foot.textContent = '마이크가 막혀 있어요. 주소창의 자물쇠에서 마이크를 허용한 뒤 다시 켜 주세요.';
+      } else if (e.error === 'network') {
+        want = false; dict.checked = false;
+        foot.textContent = '받아 적기는 인터넷이 필요해요. 연결을 확인한 뒤 다시 켜 주세요.';
+      } else if (e.error === 'audio-capture') {
+        want = false; dict.checked = false;
+        foot.textContent = '마이크를 찾지 못했어요.';
+      }
+    };
+    rec.onend = () => { if (want) { try { rec.start(); } catch { /* 이미 시작됨 */ } } };
+    try { rec.start(); } catch { /* ignore */ }
+  };
+  dict?.addEventListener('change', () => {
     clearTimeout(timer);
     if (dict.checked) {
-      foot.textContent = '받아 적는 중이에요. 이 기기에서만 처리하고 저장하지 않아요. (시안 예시)';
-      timer = setTimeout(() => { msgs.push({ from: 'other', text: LISTEN_ON_TEXT, dictated: true }); haptic('ok'); draw(); }, 1300);
-    } else foot.textContent = '대화는 이 화면에만 있어요. 닫으면 지워져요.';
+      want = true;
+      foot.textContent = '듣고 받아 적는 중이에요. 브라우저의 음성 인식을 쓰고, 기기에 따라 음성이 인식 서비스로 보내질 수 있어요. 립랩에는 저장하지 않아요.';
+      startDict();
+    } else { stopDict(); foot.textContent = FOOT_IDLE; }
   });
 
   const onKey = (e) => { if (e.key === 'Escape') (window.liplabBack ? window.liplabBack() : ctx.back()); };
   document.addEventListener('keydown', onKey);
   draw();
-  return () => { clearTimeout(timer); document.removeEventListener('keydown', onKey); };
+  return () => { clearTimeout(timer); stopDict(); document.removeEventListener('keydown', onKey); };
 }

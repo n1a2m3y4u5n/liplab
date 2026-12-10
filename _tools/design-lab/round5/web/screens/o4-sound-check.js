@@ -4,6 +4,7 @@ import { LING6, CONSONANT_CONTRASTS, WORDS } from '../data.js';
 import { haptic, staggerIn } from '../motion.js';
 import { useCss, set, guideList } from './dc1-extra.js';
 import { say, stop as stopTts, preload } from '../tts-play.js';
+import { saveCheckResult } from '../learn-store.js';
 
 const DIGIT_SPOKEN = { '3 · 8 · 2': '삼, 팔, 이', '5 · 1 · 9': '오, 일, 구', '7 · 4 · 6': '칠, 사, 육' };
 
@@ -226,7 +227,7 @@ export function mount(root, ctx) {
   const showPair = (i) => paint(fullChoice(2, '들려준 소리는 어느 쪽인가요?', i, PAIRS.length, PAIRS[i], i === PAIRS.length - 1 ? '낱말 듣기로' : '다음'), () => bindStage(PAIRS.length, i, PAIRS[i].ans, () => { r.pairs += 1; }, () => (i + 1 < PAIRS.length ? showPair(i + 1) : showWord(0)), () => { r.skipPair = true; showWord(0); }));
   const showWord = (i) => paint(fullChoice(3, '들은 낱말을 골라 보세요', i, WORD_ITEMS.length, WORD_ITEMS[i], i === WORD_ITEMS.length - 1 ? '소음 속 숫자로' : '다음'), () => bindStage(WORD_ITEMS.length, i, WORD_ITEMS[i].ans, () => { r.words += 1; }, () => (i + 1 < WORD_ITEMS.length ? showWord(i + 1) : showNoise(0)), () => { r.skipWord = true; showNoise(0); }));
   const showNoise = (i) => paint(fullChoice(4, '소음 속 숫자 세 개를 골라 보세요', i, NOISE_DIGITS.length, NOISE_DIGITS[i], i === NOISE_DIGITS.length - 1 ? '체크 마치기' : '다음'), () => bindStage(NOISE_DIGITS.length, i, NOISE_DIGITS[i].ans, () => { r.digits += 1; }, () => (i + 1 < NOISE_DIGITS.length ? showNoise(i + 1) : finish()), () => { r.skipNoise = true; finish(); }, DIGIT_SPOKEN[NOISE_DIGITS[i].ans] || NOISE_DIGITS[i].ans));
-  const finish = () => { stopTts(); set('check', r); paint(fullDone(r)); };
+  const finish = () => { stopTts(); set('check', r); saveCheckResult(r); paint(fullDone(r)); };
 
   const initStep = ctx?.query?.get('step');
   if (initStep === 'ling') showLing(0);

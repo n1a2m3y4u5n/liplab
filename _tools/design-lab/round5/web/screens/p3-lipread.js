@@ -284,7 +284,7 @@ export function mount(root, ctx) {
       selected = tile.dataset.opt;
       judged = true;
       const ok = selected === item.answer;
-      logAttempt({ kind: 'lips', item: item.answer, chosen: selected, ok, options: item.options });
+      logAttempt({ kind: 'lips', item: item.answer, chosen: selected, ok, options: item.options, extra: { speed: Number(speed) || 1 } });
       tiles.forEach((t) => {
         t.disabled = true;
         t.classList.remove('is-selected');

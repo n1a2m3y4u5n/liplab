@@ -7,9 +7,14 @@ const ctx = await br.newContext({ viewport: { width: 820, height: 1180 }, device
 await ctx.addInitScript("Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>6})");
 const page = await ctx.newPage(); const errs = [];
 page.on('console', (m) => m.type() === 'error' && errs.push(m.text().slice(0, 150))); page.on('pageerror', (e) => errs.push(String(e).slice(0, 150)));
+const cdp = await ctx.newCDPSession(page);
+if (process.env.CPU) await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.CPU });
 await page.goto(`${BASE}/_perf/leak.html?n=${N}&${Q}`);
 await page.waitForFunction(() => window.__leak, null, { timeout: 300000, polling: 500 });
 const rows = await page.evaluate(() => window.__leak);
+await cdp.send('HeapProfiler.collectGarbage');
+const hu = await cdp.send('Runtime.getHeapUsage');
+rows.final = Math.round(hu.usedSize / 1e5) / 10;
 fs.writeFileSync(OUT, JSON.stringify({ rows, errs }, null, 1));
-console.log(rows.map((r) => `${r.i}:${r.ready}ms/${r.heap}MB`).join(' '), '\nerrors', errs.length, errs.slice(0, 2));
+console.log('final heap MB', rows.final); console.log(rows.map((r) => `${r.i}:${r.ready}ms/${r.heap}MB`).join(' '), '\nerrors', errs.length, errs.slice(0, 2));
 await br.close();
