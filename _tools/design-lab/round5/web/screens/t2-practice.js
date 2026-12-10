@@ -103,7 +103,7 @@ function renderContent(typeKey, isGrad) {
       <div>
         <span class="v4-kicker" data-type="${typeKey}">${esc(isGrad ? '실전 단계 열림' : m.kicker)}</span>
         <h2 class="v4-h1" style="margin-top:10px">${esc(heroTitle)}</h2>
-        <p class="v4-t1-hero__sub">${esc(heroGoal)}</p>
+        <span class="v4-inline-chip" style="margin-top:10px">${esc(heroGoal)}</span>
       </div>
       <div class="v4-t1-hero__art">${visIllust(m.illust, { decorative: true })}</div>
     </div>
@@ -133,16 +133,16 @@ function renderContent(typeKey, isGrad) {
   </a>`;
 
   const lanes = `<div class="v4-hub-lanes" data-stagger>
-    <a class="v4-lane-card" href="#/story" data-ripple>
-      <div><p class="v4-lane-card__title">스토리 모드</p><p class="v4-lane-card__meta">${esc(curSeason.title)} ${curSeason.epNow}화</p></div>
+    <a class="v4-lane-card v4-wash" data-type="story" href="#/story" data-ripple>
+      <span class="v4-lane-card__title">스토리 모드 · ${curSeason.epNow}화</span>
       ${icon('caret-right', { size: 'sm' })}
     </a>
-    <a class="v4-lane-card" href="#/play" data-ripple>
-      <div><p class="v4-lane-card__title">놀이 · 랭킹전</p><p class="v4-lane-card__meta">4종 놀이 + 독화 리그</p></div>
+    <a class="v4-lane-card v4-wash" data-type="play" href="#/play" data-ripple>
+      <span class="v4-lane-card__title">놀이 8종 · 랭킹전</span>
       ${icon('caret-right', { size: 'sm' })}
     </a>
-    <a class="v4-lane-card" href="#/explore" data-ripple>
-      <div><p class="v4-lane-card__title">콘텐츠 둘러보기</p><p class="v4-lane-card__meta">22개 영역 · 시리즈</p></div>
+    <a class="v4-lane-card v4-wash" data-type="listen" href="#/explore" data-ripple>
+      <span class="v4-lane-card__title">22개 영역 둘러보기</span>
       ${icon('caret-right', { size: 'sm' })}
     </a>
   </div>`;

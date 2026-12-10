@@ -8,12 +8,12 @@ export function render() {
     <a class="v4-lane-card" href="${esc(a.href)}" data-ripple>
       <span class="v4-type-pill__left">
         <span class="v4-type-pill__ico" style="background:var(--c-type-${a.type}-tint);color:var(--c-type-${a.type})">${icon(a.icon, { size: 'sm', fill: true })}</span>
-        <span>
-          <strong style="display:block;font-size:15px;color:var(--c-ink)">${esc(a.name)}</strong>
-          <span class="v4-lane-card__meta num">${esc(a.count)}</span>
-        </span>
+        <strong style="font-size:15px;color:var(--c-ink)">${esc(a.name)}</strong>
       </span>
-      ${icon('caret-right', { size: 'sm' })}
+      <span style="display:inline-flex;align-items:center;gap:6px">
+        <span class="v4-inline-chip num">${esc(a.count)}</span>
+        ${icon('caret-right', { size: 'xs' })}
+      </span>
     </a>
   `).join('');
 
@@ -22,7 +22,6 @@ export function render() {
       <div>
         <span class="v4-kicker" data-type="story">${esc(s.season)} · ${s.epNow}화 진행 중</span>
         <h3 style="font-size:19px;font-weight:800;margin-top:8px;color:var(--c-ink)">${esc(s.title)}</h3>
-        <p class="t-meta" style="margin-top:4px">${esc(s.summary)}</p>
       </div>
       <div class="v4-theme-card__art">${visIllust(s.illust, { decorative: true })}</div>
     </a>
@@ -33,9 +32,11 @@ export function render() {
 
     <a class="v4-theme-card" href="${esc(WEEKLY_THEME.href)}" data-stagger data-ripple>
       <div>
-        <span class="v4-kicker" data-type="talk">${esc(WEEKLY_THEME.kicker)}</span>
-        <h2 class="v4-h1" style="margin-top:8px">${esc(WEEKLY_THEME.title)}</h2>
-        <p class="v4-t1-hero__sub">${esc(WEEKLY_THEME.meta)}</p>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="v4-kicker" data-type="talk">${esc(WEEKLY_THEME.kicker)}</span>
+          <span class="v4-inline-chip num">10문항</span>
+        </div>
+        <h2 class="v4-h1" style="margin-top:10px">${esc(WEEKLY_THEME.title)}</h2>
       </div>
       <div class="v4-p6-hero__art">${visIllust(WEEKLY_THEME.illust, { decorative: true })}</div>
     </a>

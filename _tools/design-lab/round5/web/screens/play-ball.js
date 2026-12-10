@@ -3,8 +3,8 @@ import { button, icon } from '../components.js';
 import { haptic, staggerIn } from '../motion.js';
 
 export function render() {
-  return `<div class="page">
-    <div class="v4-ob-shell" style="max-width:1160px">
+  return `<div class="page v4-ob-page">
+    <div class="v4-ob-shell">
       <section class="v4-surface" style="padding:24px;display:flex;flex-direction:column;gap:16px" data-stagger aria-label="목소리 공 띄우기 무대">
         <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
           <div>

@@ -33,7 +33,6 @@ export function render(ctx) {
               <span class="t-meta">무한 조합</span>
             </div>
             <h2 class="v4-h1">실전 단계가 열렸어요</h2>
-            <p class="v4-t1-hero__sub">카페 소음 · 빠른 말 · 새 목소리를 조합해 계속 이어가요</p>
           </div>
           <div class="v4-t1-hero__art">${doka({ pose: 'cheer', size: 96, label: '축하하는 도카' })}</div>
         </div>
@@ -82,7 +81,7 @@ export function render(ctx) {
     <div class="v4-open-hero">
       <div>
         <div class="num"><span class="v4-big-num">${isGrad ? 86 : OPEN_METRICS.clarity}</span><span class="v4-big-unit">%</span></div>
-        <p class="t-meta" style="margin-top:4px">다음 목표 <strong class="num" style="color:var(--c-ink)">${isGrad ? 95 : OPEN_METRICS.clarityNext}%</strong></p>
+        <span class="v4-inline-chip num" style="margin-top:8px">다음 목표 ${isGrad ? 95 : OPEN_METRICS.clarityNext}%</span>
       </div>
       ${ringSvg(isGrad ? 86 : OPEN_METRICS.clarity)}
     </div>
@@ -93,37 +92,37 @@ export function render(ctx) {
     ${weekStrip(USER.week)}
   </section>`;
 
-  // 통합 1탭 바로가기 카드 (Toss식 깔끔한 순백 리스트: 이번 주 테마 · 스토리 이어 보기 · 놀이)
-  const hubList = `<section class="v4-t1-hub-list" aria-label="오늘 이어할 콘텐츠" data-stagger>
-    <a class="v4-t1-hub-row" href="${esc(WEEKLY_THEME.href)}" data-ripple>
-      <span class="v4-t1-hub-row__left">
-        <span class="v4-t1-hub-row__ico" data-kind="theme" aria-hidden="true">${icon('hospital', { size: 'sm', fill: true })}</span>
-        <span>
-          <span class="v4-t1-hub-row__title">${esc(WEEKLY_THEME.title)}</span>
-          <span class="v4-t1-hub-row__sub">이번 주 테마 · ${esc(WEEKLY_THEME.meta)}</span>
-        </span>
+  // 통합 1탭 바로가기 색 면 타일 (작은 회색 설명 줄 제거 · 한 줄 이름 + 작은 칩 1개)
+  const hubList = `<section class="v4-t1-hub-tiles" aria-label="오늘 이어할 콘텐츠" data-stagger>
+    <a class="v4-t1-hub-tile" data-kind="theme" href="${esc(WEEKLY_THEME.href)}" data-ripple>
+      <span class="v4-t1-hub-tile__left">
+        <span class="v4-t1-hub-tile__ico" aria-hidden="true">${icon('hospital', { size: 'sm', fill: true })}</span>
+        <span class="v4-t1-hub-tile__title">${esc(WEEKLY_THEME.title)}</span>
       </span>
-      ${icon('caret-right', { size: 'sm' })}
+      <span class="v4-t1-hub-tile__right">
+        <span class="v4-t1-hub-tile__chip">이번 주 테마</span>
+        ${icon('caret-right', { size: 'xs' })}
+      </span>
     </a>
-    <a class="v4-t1-hub-row" href="#/story/play?ep=${curEp.n}" data-ripple>
-      <span class="v4-t1-hub-row__left">
-        <span class="v4-t1-hub-row__ico" data-kind="story" aria-hidden="true">${icon('chat', { size: 'sm', fill: true })}</span>
-        <span>
-          <span class="v4-t1-hub-row__title">스토리 이어 보기 · ${curEp.n}화</span>
-          <span class="v4-t1-hub-row__sub">${esc(curSeason.title)} · ${esc(curEp.title)}</span>
-        </span>
+    <a class="v4-t1-hub-tile" data-kind="story" href="#/story/play?ep=${curEp.n}" data-ripple>
+      <span class="v4-t1-hub-tile__left">
+        <span class="v4-t1-hub-tile__ico" aria-hidden="true">${icon('chat', { size: 'sm', fill: true })}</span>
+        <span class="v4-t1-hub-tile__title">스토리 ${curEp.n}화 · 카페 주문</span>
       </span>
-      <span class="v4-t1-hub-row__tag">이어 보기</span>
+      <span class="v4-t1-hub-tile__right">
+        <span class="v4-t1-hub-tile__chip">이어 보기</span>
+        ${icon('caret-right', { size: 'xs' })}
+      </span>
     </a>
-    <a class="v4-t1-hub-row" href="#/play" data-ripple>
-      <span class="v4-t1-hub-row__left">
-        <span class="v4-t1-hub-row__ico" data-kind="play" aria-hidden="true">${icon('heart', { size: 'sm', fill: true })}</span>
-        <span>
-          <span class="v4-t1-hub-row__title">놀이 · 독화 랭킹전</span>
-          <span class="v4-t1-hub-row__sub">60초 입모양 퀴즈 · 카페 알바 · 도카 꾸미기</span>
-        </span>
+    <a class="v4-t1-hub-tile" data-kind="play" href="#/play" data-ripple>
+      <span class="v4-t1-hub-tile__left">
+        <span class="v4-t1-hub-tile__ico" aria-hidden="true">${icon('heart', { size: 'sm', fill: true })}</span>
+        <span class="v4-t1-hub-tile__title">놀이 · 상황 챌린지</span>
       </span>
-      ${icon('caret-right', { size: 'sm' })}
+      <span class="v4-t1-hub-tile__right">
+        <span class="v4-t1-hub-tile__chip">8종 · 랭킹전</span>
+        ${icon('caret-right', { size: 'xs' })}
+      </span>
     </a>
   </section>`;
 

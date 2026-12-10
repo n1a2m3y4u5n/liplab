@@ -8,7 +8,7 @@ const ITEMS = [
   { id: 'glasses', name: '둥근 안경', tag: '연습 보상' },
   { id: 'scarf', name: '산호 목도리', tag: '스토리 보상' },
   { id: 'crown', name: '물결 왕관', tag: '실전 보상' },
-  { id: 'leaf', name: '새싹 핀', tag: '카페 알바 보상' },
+  { id: 'leaf', name: '새싹 핀', tag: '상황 챌린지 보상' },
 ];
 
 function drawDoka(equipped) {
@@ -42,23 +42,24 @@ function drawDoka(equipped) {
 
 export function render() {
   const saved = localStorage.getItem('liplab.doka.acc') || 'cap';
+  const curItem = ITEMS.find((it) => it.id === saved) || ITEMS[0];
   const tiles = ITEMS.map((it) => `
     <button type="button" class="v4-item-tile" data-acc="${it.id}" aria-pressed="${saved === it.id}" data-ripple>
       <span>${esc(it.name)}</span>
-      <span class="t-meta" style="font-size:12px">${esc(it.tag)}</span>
     </button>
   `).join('');
 
   return `<div class="page">
     ${appHeader({ title: '도카 꾸미기', back: '#/play', settings: false })}
-    <div class="v4-grid-2">
+    <div class="v4-ob-shell">
       <section class="v4-doka-stage" data-stagger aria-label="내 2D 도카">
+        <span class="v4-kicker" id="gd-tag">${esc(curItem.name)} · ${esc(curItem.tag)}</span>
         <div id="gd-stage">${drawDoka(saved)}</div>
       </section>
-      <section class="v4-surface" style="padding:24px;display:flex;flex-direction:column;gap:14px" data-stagger aria-label="도카 옷장">
-        <div style="display:flex;align-items:baseline;justify-content:space-between">
-          <h2 class="t-section">옷장 · 받은 아이템</h2>
-          <span class="t-meta num">6개 보유</span>
+      <section class="v4-ob-panel" data-stagger aria-label="도카 옷장">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <h2 class="v4-h1">옷장 · 받은 아이템</h2>
+          <span class="v4-inline-chip num">6개 보유</span>
         </div>
         <div class="v4-wardrobe-grid" role="group" aria-label="아이템 고르기">${tiles}</div>
       </section>
@@ -71,8 +72,11 @@ export function mount(root) {
   root.querySelectorAll('[data-acc]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const id = btn.dataset.acc;
+      const it = ITEMS.find((x) => x.id === id) || ITEMS[0];
       localStorage.setItem('liplab.doka.acc', id);
       root.querySelector('#gd-stage').innerHTML = drawDoka(id);
+      const tag = root.querySelector('#gd-tag');
+      if (tag) tag.textContent = `${it.name} · ${it.tag}`;
       root.querySelectorAll('[data-acc]').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
       haptic('select');
     });

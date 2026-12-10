@@ -24,10 +24,13 @@ export function render(ctx) {
       </section>
 
       <section class="v4-ob-panel" data-stagger aria-label="화 소개">
-        <h1 class="v4-h1">${esc(ep.title)}</h1>
+        <div class="v4-ob-panel__head">
+          <span class="v4-kicker" data-type="story">${esc(s1.season)} · ${ep.n}화</span>
+          <h1 class="v4-h1">${esc(ep.title)}</h1>
+        </div>
         <div>
-          <p class="t-meta" style="margin-bottom:8px">등장인물</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px">${charPills}</div>
+          <span class="v4-inline-chip" style="margin-bottom:12px">등장인물</span>
+          <div style="display:flex;flex-wrap:wrap;gap:10px">${charPills}</div>
         </div>
         <div class="v4-ob-actions" style="margin-top:8px">
           ${button({ label: '이야기 시작', variant: 'primary', icon: 'play-fill', href: `#/story/play?ep=${ep.n}` })}
