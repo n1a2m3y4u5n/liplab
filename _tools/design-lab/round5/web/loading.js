@@ -250,7 +250,7 @@ export function showLoading({ fillSec = 1.8, coverSec = 0.55 } = {}) {
       ctx.fill(wavePath(backY, t, lv));
 
       const cx = W / 2;
-      const s = W >= 1024 ? 0.84 : 0.72;
+      const s = window.matchMedia('(min-width: 1024px) and (orientation: landscape), (min-width: 1367px)').matches ? 0.84 : 0.72;
       const surf = frontY(cx, t, fl);
       const slope = (frontY(cx + 18, t, fl) - frontY(cx - 18, t, fl)) / 36;
       const bob = reduced ? 0 : Math.sin(t * 2.3) * 3;

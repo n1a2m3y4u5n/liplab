@@ -290,7 +290,7 @@
   max-width: 190px;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .p9-setup-grid {
     flex: 1;
     display: grid;
@@ -516,7 +516,7 @@
   line-height: 1.25;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .p9-preview-grid {
     flex: 1;
     display: grid;
@@ -687,7 +687,7 @@
   gap: 8px;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   #p9-play-slot {
     flex: 1;
     display: flex;

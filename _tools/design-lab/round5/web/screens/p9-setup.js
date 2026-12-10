@@ -252,7 +252,7 @@ export function mount(root, ctx) {
   const emptyOverride = ctx?.query?.get('empty') === '1';
   const made = ctx?.query?.get('made') === '1';
   if (!made && P9_EXAMPLES.some((ex) => ex.text === p9State.prompt.trim())) p9State.prompt = '';
-  const wide = window.matchMedia('(min-width: 1024px)');
+  const wide = window.matchMedia('(min-width: 1024px) and (orientation: landscape), (min-width: 1367px)');
   let madeOpen = wide.matches;
   let cleanSlot = null;
   const slot = root.querySelector('#p9-setup-slot');

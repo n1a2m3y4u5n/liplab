@@ -278,7 +278,7 @@ export function mount(root, ctx) {
     }
 
     const includeAppInfo = Boolean(appInfoIn?.checked);
-    const deviceKind = window.innerWidth >= 1024 ? 'desktop' : 'mobile';
+    const deviceKind = window.matchMedia('(min-width: 1024px) and (orientation: landscape), (min-width: 1367px)').matches ? 'desktop' : 'mobile';
 
     busy = true;
     submitBtn.disabled = true;

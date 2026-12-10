@@ -20,7 +20,7 @@
 .dc2-illust.is-sm svg { max-width: 136px; }
 .dc2-illust.is-md svg { max-width: 220px; }
 .dc2-illust.is-lg svg { max-width: 260px; }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .dc2-illust.is-sm svg { max-width: 164px; }
   .dc2-illust.is-md svg { max-width: 256px; }
   .dc2-illust.is-lg svg { max-width: 310px; }
@@ -40,7 +40,7 @@
   gap: 12px;
   min-width: 0;
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .dc2-grid-5-7 { display: grid; grid-template-columns: 5fr 7fr; gap: var(--s-6); align-items: start; }
   .dc2-grid-7-5 { display: grid; grid-template-columns: 7fr 5fr; gap: var(--s-6); align-items: stretch; }
   .dc2-grid-6-6 { display: grid; grid-template-columns: 6fr 6fr; gap: var(--s-6); align-items: start; }
@@ -51,7 +51,7 @@
 .dc2-stack { display: flex; flex-direction: column; gap: 12px; }
 .dc2-stack-lg { display: flex; flex-direction: column; gap: 16px; }
 .dc2-pair-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .dc2-stack { gap: 16px; }
   .dc2-stack-lg { gap: 20px; }
   .dc2-pair-btns { gap: 12px; }
@@ -70,7 +70,7 @@
 .t2-area-rec { grid-area: rec; min-width: 0; }
 .t2-area-stages { grid-area: stages; min-width: 0; }
 .t2-area-tools { grid-area: tools; min-width: 0; }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .t2-grid {
     grid-template-columns: 5fr 7fr;
     grid-template-rows: auto 1fr;
@@ -82,7 +82,7 @@
   }
 }
 .t2-seg-wrap { width: 100%; }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .t2-seg-wrap { width: auto; min-width: 420px; }
 }
 .t2-rec-card { display: flex; flex-direction: column; gap: 14px; }
@@ -138,7 +138,7 @@
   font-weight: var(--w-bold);
 }
 .t2-stage-row__val .ico-sm { color: var(--c-done); }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .t2-stage-row { min-height: 70px; padding: 8px 16px; margin: 0; }
   .t2-stage-row__name { font-size: var(--t-md); }
 }
@@ -178,7 +178,7 @@
   color: var(--c-on-brand);
   font-weight: var(--w-bold);
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .p2-unit-tabs { flex-wrap: wrap; overflow: visible; gap: 10px; }
 }
 .p2-cond-row {
@@ -297,7 +297,7 @@
   font-weight: var(--w-bold);
   border: 1px solid var(--c-line-soft);
 }
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (max-width: 1366px) and (orientation: portrait) {
   .p3-page { gap: 10px; }
   .p3-page .listen-body { gap: 10px; }
   .p3-page .listen-stage { gap: 10px; }
@@ -309,7 +309,7 @@
   .p3-page .opt { height: 68px; font-size: 26px; }
   .p3-page #lip-cam-wrap { display: none; }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .lip-stage-box { height: 320px; }
   .lip-stage-box.is-compare { height: 260px; }
 }
@@ -448,7 +448,7 @@
   flex-direction: column;
   gap: 10px;
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .p4-form-row {
     display: grid;
     grid-template-columns: 1fr 180px;
@@ -472,7 +472,7 @@
   text-decoration-thickness: 3px;
   text-underline-offset: 6px;
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .speak-phrase { font-size: var(--t-3xl); line-height: var(--lh-3xl); text-align: left; }
 }
 .speak-pitch-card {
@@ -587,7 +587,7 @@
   color: var(--c-ink);
   white-space: nowrap;
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .speak-pitch-card { padding: 28px 32px; gap: 18px; }
   .speak-coach { text-align: left; padding: 16px 20px; }
   .speak-score-panel { padding: 32px; gap: 24px; }
@@ -610,7 +610,7 @@
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .p6-place-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
 }
 .p6-place-btn {
@@ -760,7 +760,7 @@
   font-weight: var(--w-semibold);
   color: var(--c-ink-2);
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .p7-answer {
     background: var(--c-surface);
     border-radius: var(--r-card);
@@ -902,7 +902,7 @@
   color: var(--c-ink-body);
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .p8-hero { padding: 32px 28px; gap: 16px; }
   .p8-headline { font-size: var(--t-3xl); line-height: var(--lh-3xl); }
   .p8-kpi { padding: 20px 14px; }

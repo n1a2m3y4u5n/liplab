@@ -181,7 +181,7 @@ body {
   grid-template-columns: 1fr;
   gap: 16px;
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .v4-t1-layout {
     grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.96fr);
     gap: 24px;
@@ -521,7 +521,7 @@ body {
 .t2-grid {
   align-items: start !important;
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .t2-col-left { display: flex; flex-direction: column; justify-content: flex-start !important; gap: 16px; }
   .t2-rec-wrap { flex: 0 0 auto; display: flex; flex-direction: column; }
   .t2-rec-wrap > section { flex: 0 0 auto; display: flex; flex-direction: column; }
@@ -530,7 +530,7 @@ body {
   .t2-col-right .prac-row-list { flex: 0 0 auto; display: flex; flex-direction: column; justify-content: flex-start; }
   .prac-step-row { padding: 13px 8px !important; }
 }
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (max-width: 1366px) and (orientation: portrait) {
   .t2-grid { display: flex !important; flex-direction: column !important; gap: 14px !important; }
   .t2-col-left { display: contents !important; }
   .t2-rec-wrap { order: 1; }
@@ -629,7 +629,7 @@ body {
   background: var(--c-surface);
   box-shadow: 0 2px 12px rgba(16, 24, 40, 0.04), 0 16px 36px -14px rgba(21, 93, 252, 0.09);
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .v4-t4-hero {
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
     align-items: center;
@@ -762,7 +762,7 @@ body {
   min-height: 112px;
   max-height: 220px;
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .listen-answer,
   .lip-answer-col {
     justify-content: center !important;
@@ -814,7 +814,7 @@ body {
 }
 
 /* P4 독화 비교: PC 뷰포트 가득 채우는 대형 듀얼 입모양 + 균형 잡힌 우측 목록 */
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .p4-layout {
     min-height: calc(100dvh - 148px) !important;
     align-items: stretch !important;
@@ -887,7 +887,7 @@ body {
 }
 
 /* P5 말하기: 좌측 풀블리드 연두 무대 + 우측 텅 빈 여백 해결 */
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .speak-body {
     min-height: calc(100dvh - 104px) !important;
     align-items: stretch !important;
@@ -953,7 +953,7 @@ body {
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   gap: 16px !important;
 }
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (max-width: 1366px) and (orientation: portrait) {
   .p6-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
 }
 .p6-place-tile {
@@ -1026,7 +1026,7 @@ body {
 }
 
 /* ---------- 9. P9-4 내 상황 대화 · PC 뷰포트 가득 채우는 대형 무대 & 수직 균형 ---------- */
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .p9-play-page {
     min-height: calc(100dvh - 82px) !important;
     display: flex !important;
@@ -1123,11 +1123,11 @@ body {
 .v4-repair-btn:hover { background: var(--c-brand-tint) !important; }
 
 /* ---------- 10. R1 소리 지도 · R2 추이 · H1 설정 (중첩 제거 + 390/1512 균형) ---------- */
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (max-width: 1366px) and (orientation: portrait) {
   .dc3-r1 { display: flex !important; flex-direction: column !important; gap: 14px !important; }
   .dc3-r1__map { order: -1 !important; }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .dc3-band__g { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
   .dc3-r1__right-col { display: flex; flex-direction: column; gap: 16px; }
 }
@@ -1174,7 +1174,7 @@ body {
 .vis-eff-stat.is-now { background: var(--c-brand-tint) !important; }
 
 /* H1 설정: 우측 카드 속 heroStage 중첩 제거 → 상단 풀블리드 + PC 비례 확장 & 미리보기 */
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .h1-desktop {
     grid-template-columns: 320px minmax(0, 1fr) !important;
     gap: 24px !important;
@@ -1236,7 +1236,7 @@ body {
   gap: 20px;
   align-items: center;
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .v4-ob-shell {
     grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
     gap: 36px;
@@ -1328,7 +1328,7 @@ body {
   grid-template-columns: 1fr;
   gap: 16px;
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .v4-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 }
 .v4-grid-3 {
@@ -1346,7 +1346,7 @@ body {
   border-radius: 28px;
   background: linear-gradient(145deg, #FFF7EE 0%, #FFE7CC 100%);
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .v4-season-hero { grid-template-columns: minmax(0, 1.2fr) auto; align-items: center; padding: 32px 36px; }
 }
 .v4-ep-row {
@@ -1527,7 +1527,7 @@ body {
 .v4-zone-tag.is-keep { background: #E2E8F0; color: #334155; }
 
 /* 모바일 여백 정리 */
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (max-width: 1366px) and (orientation: portrait) {
   .v4-t1-hero__top { padding: 18px 18px 14px; }
   .v4-t1-hero__body { padding: 14px 18px 18px; }
   .v4-t4-hero { padding: 18px; }
@@ -1549,7 +1549,7 @@ body {
    ===================================================================== */
 
 /* 1. 시안 바꾸기 손잡이: 내용 위를 가리지 않도록 PC 우측 하단 작은 알약으로 이동 */
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .view {
     padding-bottom: 62px !important;
   }
@@ -1574,7 +1574,7 @@ body {
     transform: translateY(-2px) !important;
   }
 }
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (max-width: 1366px) and (orientation: portrait) {
   .theme-fab {
     min-height: 32px !important;
     height: 32px !important;
@@ -1616,7 +1616,7 @@ body {
   width: 100%;
   gap: 20px;
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .v4-ob-shell {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr) !important;
     gap: 28px !important;
@@ -1703,7 +1703,7 @@ body {
 }
 
 /* 4. T1 오늘 · 색 면 1줄 타일 (회색 설명 줄 제거) + PC 높이 균형 */
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .v4-t1-layout {
     min-height: calc(100dvh - 188px);
   }
@@ -1957,7 +1957,7 @@ body {
   grid-template-columns: 1fr;
   gap: 18px;
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .v4-rank-layout {
     grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
     gap: 24px;
@@ -2075,7 +2075,7 @@ body {
   justify-content: center;
   font-size: 16px;
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .dc3-hwlist {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -2084,7 +2084,7 @@ body {
 }
 
 /* PC 머리줄: 둥근 아일랜드형(사장님 12-10 "이전에 둥근 아일랜드형? 그게 더 나은듯", 위 여백이 너무 작다는 지적) */
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .app-header {
     position: sticky; top: 14px; z-index: 20;
     margin: 14px 0 0; padding: 10px 14px 10px 12px;
@@ -2108,7 +2108,7 @@ body {
 }
 
 /* FIT2 · PC(1024px 이상) 추천 카드 비율 정리 + 1~200px 넘침 화면 한 화면 맞춤 */
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   /* T2 연습: 추천 카드가 우측 열 높이에 맞춰 세로로 늘어나지 않게 */
   .hub-types { margin-bottom: 14px !important; }
   .t2-grid {
@@ -2696,7 +2696,7 @@ a.v4-stepper-row.is-endless:hover {
 }
 
 /* #42 PC 사이드바 로고 수직 중앙 ↔ 아일랜드 머리줄 제목 중앙 정렬 (deltaY = 0) */
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .app[data-layout="tab"] .sidebar,
   .app[data-layout="sub"] .sidebar {
     padding-top: 25px;
@@ -3081,7 +3081,7 @@ a.v4-stepper-row.is-endless:hover {
 }
 
 /* #16 35% 이하 애매한 세로 스크롤 & 집중 화면 1뷰포트 수납 */
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   /* G0 놀이 허브 1512×900 1뷰포트 완결 */
   .app[data-screen="G0"] .page { gap: 16px; padding-bottom: 16px; }
   .app[data-screen="G0"] .gm1-hub-card__art { height: 96px !important; }
@@ -3102,7 +3102,7 @@ a.v4-stepper-row.is-endless:hover {
   .app[data-screen="P9-1"] .p9s-scene { padding: 12px 14px; margin-bottom: 4px; }
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1023px), (max-width: 1366px) and (orientation: portrait) {
   /* ST3 모바일 집중 화면 844px 1뷰포트 완결 */
   .app[data-screen="ST3"] .st-play-page { gap: 8px; padding-top: 6px; padding-bottom: 10px; }
   .app[data-screen="ST3"] .st-play-grid { gap: 8px; }
@@ -3192,7 +3192,7 @@ a.v4-stepper-row.is-endless:hover {
 }
 
 /* PC 1512×900 애매한 넘침 최종 수납 (G0 · P9-1 · P4 · CS2) */
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .app[data-screen="G0"] .page { gap: 12px !important; padding-bottom: 10px !important; }
   .app[data-screen="G0"] .gm1-hub-featured-3 { gap: 12px !important; }
   .app[data-screen="G0"] .gm1-hub-card { padding: 12px 14px !important; gap: 6px !important; }
@@ -3260,7 +3260,7 @@ a.v4-stepper-row.is-endless:hover {
 }
 
 /* #16 G0 PC 일러스트 겹침 0 + 1512×900 1뷰포트 완결 */
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .app[data-screen="G0"] .v4-game-card__art {
     height: 94px !important;
     padding: 6px 12px !important;
@@ -3333,7 +3333,7 @@ a.v4-stepper-row.is-endless:hover {
 .p9m[open] .p9m__meta svg { transform: rotate(180deg); }
 .p9m > .p9-bubbles, .p9m > .p9m__modes, .p9m > a { margin-top: 12px; }
 .p9m__modes { display: flex; flex-direction: column; gap: 4px; }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .p9m__sum { cursor: default; }
   .p9m__meta svg { display: none; }
 }
@@ -3354,7 +3354,7 @@ a.v4-stepper-row.is-endless:hover {
    12-10 태블릿 세로 (600~1023px) — 휴대폰 뼈대는 두고 내용만 태블릿답게
    본문 최대 폭 가운데 · 글자 한 단계 · 아래 탭 가운데 묶음 · 격자 2열
    ===================================================================== */
-@media (min-width: 600px) and (max-width: 1023.98px) {
+@media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) {
   html:not([data-text-scale]), html[data-text-scale="100"] {
     --t-sm: 16px; --lh-sm: 24px;
     --t-base: 18px; --lh-base: 28px;
@@ -3374,7 +3374,7 @@ a.v4-stepper-row.is-endless:hover {
   .btn, .btn-primary { min-height: 56px; }
 }
 
-@media (min-width: 600px) and (max-width: 1023.98px) {
+@media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) {
   /* 오늘: 히어로 한 줄 + 아래 두 칸 */
   .v4-t1-layout { min-height: 0; gap: 16px; }
   .app .v4-t1-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
@@ -3473,7 +3473,7 @@ a.v4-stepper-row.is-endless:hover {
 }
 
 /* 12-10 태블릿 세로, 화면 높이가 낮은 기기(아이패드 4:3 등) */
-@media (min-width: 600px) and (max-width: 1023.98px) and (max-height: 1150px) {
+@media (min-width: 600px) and (max-width: 1023.98px) and (max-height: 1150px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) and (max-height: 1150px) {
   .app[data-layout="focus"] .page.gm1-page > div { zoom: 1.15; }
   .app[data-layout="focus"] .page.gm2-page > .gm2-grid, .app[data-layout="focus"] .page.gm2-page > div { zoom: 1; }
   .app .p8-grid { zoom: 1.2; }
@@ -3485,7 +3485,7 @@ a.v4-stepper-row.is-endless:hover {
 }
 
 /* 12-10 태블릿 세로: 탭 첫 화면의 작은 보조 글자를 한 단계 더 키움 */
-@media (min-width: 600px) and (max-width: 1023.98px) {
+@media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) {
   .app[data-layout="tab"] .page { zoom: 1.07; }
 }
 
@@ -3499,7 +3499,7 @@ a.v4-stepper-row.is-endless:hover {
 }
 @keyframes cls-reveal { to { visibility: visible; } }
 /* 시안 바꾸기 단추: 화면 틀이 바뀔 때 위/아래를 오가며 '밀림'으로 세어지던 것을 transform 위치로(보이는 자리는 같음) */
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (max-width: 1366px) and (orientation: portrait) {
   #app[data-layout] ~ .theme-fab {
     top: 0 !important;
     bottom: auto !important;
@@ -3523,7 +3523,7 @@ a.v4-stepper-row.is-endless:hover {
 .howto-close { width: 46px; height: 46px; min-width: 46px; min-height: 46px; }
 .howto-hide { min-height: 46px; }
 /* 안내 띠(토스트)가 아래 탭·단추를 가리지 않게: 폰·태블릿은 위쪽 */
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (max-width: 1366px) and (orientation: portrait) {
   .toast-stack, .app[data-layout] ~ .toast-stack { bottom: auto !important; top: calc(env(safe-area-inset-top, 0px) + 64px); }
 }
 /* 계정 화면 칸 자리 예약(눌러 이동 때 밀림 방지) */

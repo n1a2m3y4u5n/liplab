@@ -384,7 +384,7 @@ function animateBadges(root) {
 
 function bindStoryParallax(root) {
   if (reducedMotion()) return [];
-  if (!window.matchMedia('(hover: hover) and (min-width: 1024px)').matches) return [];
+  if (!window.matchMedia('(hover: hover) and (min-width: 1024px) and (orientation: landscape), (hover: hover) and (min-width: 1367px)').matches) return [];
   const cleanups = [];
   root.querySelectorAll('.st-hero__art, .st-season-tile__art').forEach((box) => {
     const svg = box.querySelector('svg');

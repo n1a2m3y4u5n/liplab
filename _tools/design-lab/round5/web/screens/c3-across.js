@@ -16,7 +16,7 @@ const QUICK_BY_SIDE = {
   other: HOSPITAL_PHRASES.slice(3, 7).map((p) => p.text),
 };
 
-const isMobileWidth = () => typeof window !== 'undefined' && window.innerWidth < 1024;
+const isMobileWidth = () => typeof window !== 'undefined' && !window.matchMedia('(min-width: 1024px) and (orientation: landscape), (min-width: 1367px)').matches;
 
 function half(side, flipped = false) {
   const mine = side === 'me';

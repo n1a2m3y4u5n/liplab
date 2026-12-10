@@ -54,7 +54,7 @@
   box-shadow: none;
   transform: none;
 }
-@media (min-width: 1024px) { .btn-primary { min-height: var(--btn-h-pc); } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .btn-primary { min-height: var(--btn-h-pc); } }
 
 /* 보조 단추: 테두리 */
 .btn-secondary {
@@ -150,7 +150,7 @@
   animation: ring-out 700ms var(--ease-out) infinite;
   pointer-events: none;
 }
-@media (min-width: 1024px) { .btn-play { width: 84px; height: 84px; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .btn-play { width: 84px; height: 84px; } }
 
 /* ---------------------------------------------------------------------
    2. 파문 (누른 자리에서 물결이 번진다)
@@ -195,7 +195,7 @@
   display: flex;
   flex-direction: column;
 }
-@media (min-width: 1024px) { .card { padding: var(--s-6) var(--s-7); } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .card { padding: var(--s-6) var(--s-7); } }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
 .card-head .btn-tertiary,
 .btn-head-link,
@@ -237,7 +237,7 @@
 .card-title.is-md { font-size: var(--t-md); }
 .card-meta { font-size: var(--t-sm); line-height: var(--lh-sm); font-weight: var(--w-medium); color: var(--c-ink-2); white-space: nowrap; }
 a.card, .card.is-link { display: flex; flex-direction: column; transition: transform 180ms var(--ease-out), background-color 180ms var(--ease-out); }
-@media (hover: hover) and (min-width: 1024px) {
+@media (hover: hover) and (min-width: 1024px) and (orientation: landscape), (hover: hover) and (min-width: 1367px) {
   a.card:hover, .card.is-link:hover { transform: translateY(-2px); background: var(--c-surface-hover); }
 }
 
@@ -271,7 +271,7 @@ a.row:active, button.row:active { background: var(--c-bg); transform: scale(0.99
 
 /* 줄 하나짜리 카드 (복습 예약 같은) */
 .row.is-solo { background: var(--c-surface); border-radius: var(--r-card); padding: 8px 18px; }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .list.is-card { padding: var(--s-2) var(--s-7); }
   .row.is-solo { padding: var(--s-2) var(--s-7); }
   .row .btn-chip { min-width: 108px; }
@@ -321,7 +321,7 @@ a.row:active, button.row:active { background: var(--c-bg); transform: scale(0.99
 .opt__bubbles { position: absolute; inset: 0; pointer-events: none; color: #FFFFFF; }
 @keyframes pop-correct { 0% { transform: scale(1); } 45% { transform: scale(1.04); } 100% { transform: scale(1); } }
 @keyframes shake-wrong { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-4px); } 88% { transform: translateX(3px); } }
-@media (min-width: 1024px) { .opt { height: auto; aspect-ratio: 1 / 1; max-height: 260px; font-size: var(--t-opt-pc); } .options { gap: var(--s-4); } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .opt { height: auto; aspect-ratio: 1 / 1; max-height: 260px; font-size: var(--t-opt-pc); } .options { gap: var(--s-4); } }
 
 /* 유형 칸 (다른 연습 고르기) */
 .type-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
@@ -399,7 +399,7 @@ a.row:active, button.row:active { background: var(--c-bg); transform: scale(0.99
 [data-theme="bc3"] .week__mark.is-today { background: var(--c-brand-tint); border: 2px solid var(--c-brand); }
 [data-theme="bc1"] .week__mark.is-today::after, :root:not([data-theme]) .week__mark.is-today::after { content: ""; width: 8px; height: 8px; border-radius: var(--r-full); background: var(--c-brand); }
 @keyframes dot-pop { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
-@media (min-width: 1024px) { .week__mark { width: 40px !important; height: 40px !important; } .week__day { gap: 10px; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .week__mark { width: 40px !important; height: 40px !important; } .week__day { gap: 10px; } }
 
 /* ---------------------------------------------------------------------
    8. 파형 (연속 외곽선 · 재생 커서 · 끌기)
@@ -456,7 +456,7 @@ a.row:active, button.row:active { background: var(--c-bg); transform: scale(0.99
 .app-header.is-condensed .app-header__title { transform: scale(0.8); }
 .app-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--c-line-soft); opacity: 0; transition: opacity var(--m-base) var(--ease-out); }
 .app-header.is-condensed::after { opacity: 1; }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .app-header { margin: calc(-1 * var(--page-top-pc)) calc(-1 * var(--page-pad-pc)) 0; padding: var(--page-top-pc) var(--page-pad-pc) var(--s-2); }
   .app-header__title { font-size: clamp(28px, 1.2vw + 12px, 36px); line-height: 1.2; }
   .app-header.is-condensed { padding-top: var(--s-3); }
@@ -544,7 +544,7 @@ a.row:active, button.row:active { background: var(--c-bg); transform: scale(0.99
 .scrim.is-modal .sheet { border-radius: var(--r-card); max-width: 440px; padding: var(--s-6); animation: modal-in var(--m-panel) var(--ease-spring) both; }
 .scrim.is-modal.is-closing .sheet { animation: fade-out 160ms var(--ease-in) both; }
 @keyframes modal-in { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .scrim { align-items: center; padding: var(--s-6); }
   .sheet { border-radius: var(--r-card); animation-name: modal-in; }
   .scrim.is-closing .sheet { animation: fade-out 160ms var(--ease-in) both; }
@@ -561,7 +561,7 @@ a.row:active, button.row:active { background: var(--c-bg); transform: scale(0.99
   pointer-events: none; padding: 0 var(--s-5);
 }
 .app[data-layout="focus"] ~ .toast-stack, .app[data-layout="full"] ~ .toast-stack, .app[data-layout="onboard"] ~ .toast-stack { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
-@media (min-width: 1024px) { .toast-stack { bottom: var(--s-8) !important; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .toast-stack { bottom: var(--s-8) !important; } }
 .toast {
   pointer-events: auto;
   max-width: 420px;
@@ -748,7 +748,7 @@ textarea.field__input { min-height: 96px; resize: vertical; line-height: var(--l
   transition: transform var(--m-fast) var(--ease-out);
 }
 .theme-fab:hover { transform: translateX(-2px); }
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (max-width: 1366px) and (orientation: portrait) {
   .theme-fab {
     top: auto;
     right: 10px;

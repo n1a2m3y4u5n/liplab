@@ -324,7 +324,7 @@ body {
   pointer-events: none;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .vis-hero {
     padding: 22px 24px;
     gap: 20px;
@@ -685,7 +685,7 @@ body {
   background: var(--grad-hero-brand);
   border-color: var(--c-brand-tint-2);
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .listen-stage {
     background: linear-gradient(180deg, #FFFFFF 0%, #FAFBFD 100%);
   }
@@ -787,7 +787,7 @@ body {
   gap: 14px;
   width: 100%;
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .lip-fallback.is-wide {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
@@ -888,7 +888,7 @@ body {
   --brand-tint: var(--c-type-talk-tint-2);
   --accent: var(--c-type-talk);
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .p9-play-grid {
     align-items: start !important;
     margin: auto 0;
@@ -1061,7 +1061,7 @@ body {
   border-bottom-width: 2px;
   box-shadow: var(--shadow-btn-primary);
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .p8-page {
     justify-content: center;
   }
@@ -1133,7 +1133,7 @@ body {
 @media (max-width: 640px) {
   .t4-kpi-grid { grid-template-columns: 1fr; }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .t4-hero-kpi {
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(300px, 5fr);
@@ -1367,7 +1367,7 @@ body {
 }
 
 /* P9-1 · H1 PC 카드 위아래 빈 여백 방지 */
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .p9-setup-grid {
     align-items: start !important;
   }
@@ -1711,7 +1711,7 @@ body {
   grid-template-columns: repeat(2, 1fr);
   gap: 12px;
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .p6-picker-grid {
     grid-template-columns: repeat(4, 1fr);
     gap: var(--s-5);
@@ -1867,7 +1867,7 @@ body {
   font-weight: var(--w-semibold);
   color: var(--c-ink-body);
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .p6-detail-hero {
     display: grid;
     grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
@@ -2165,7 +2165,7 @@ html[data-reduce-motion="true"] .water-wave-err {
    ===================================================================== */
 
 /* --- 모바일 (< 1024px) 한 화면 맞춤 --- */
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (max-width: 1366px) and (orientation: portrait) {
   /* O1 환영 (26px 넘침 해결) */
   .app[data-screen="O1"] .page { gap: 10px; padding-top: 8px; padding-bottom: 12px; }
   .app[data-screen="O1"] .dc1-o1__art { padding-top: 0; }
@@ -2303,7 +2303,7 @@ html[data-reduce-motion="true"] .water-wave-err {
 }
 
 /* --- PC / 노트북 (>= 1024px) 한 화면 맞춤 --- */
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   /* T1 오늘 (PC 55px / 노트북 134px 넘침 해결) */
   .app[data-screen="T1"] .page { padding-top: 16px; padding-bottom: 16px; gap: 14px; }
   .app[data-screen="T1"] .today-grid { gap: 18px; }

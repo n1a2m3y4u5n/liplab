@@ -19,7 +19,7 @@
   min-width: 0;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .au-page {
     gap: var(--s-6);
     padding-bottom: 84px;
@@ -42,7 +42,7 @@
   min-width: 0;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .au-card {
     padding: 32px 32px;
     gap: 20px;
@@ -58,7 +58,7 @@
   gap: 14px;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .au-hero {
     padding: 34px 32px;
     gap: 22px;
@@ -84,7 +84,7 @@
   height: 100%;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .au-hero__art {
     width: 132px;
     height: 112px;
@@ -710,7 +710,7 @@
    - 토스트를 상단으로 배치 + pointer-events: none -> 하단 CTA 버튼 가림 완전 방지
    - 390px 접수 정보 등 긴 이메일 행을 세로 2줄 배치 -> 라벨/이메일 깨짐 방지
    ===================================================================== */
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (max-width: 1366px) and (orientation: portrait) {
   .app[data-screen="AU1"] .tabbar,
   .app[data-screen="AU2"] .tabbar,
   .app[data-screen="AU3"] .tabbar,
@@ -1032,7 +1032,7 @@ body:has(.au-page) .toast-stack {
 }
 
 /* PC 배치 (1024px 이상): 좌우 분할 */
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .au-split {
     flex-direction: row;
     align-items: stretch;
@@ -1106,7 +1106,7 @@ body:has(.au-page) .toast-stack {
 }
 
 /* 1024×768 같은 낮은 높이 노트북 화면에서도 스크롤 없이 여유롭게 */
-@media (min-width: 1024px) and (max-height: 800px) {
+@media (min-width: 1024px) and (orientation: landscape) and (max-height: 800px), (min-width: 1367px) and (max-height: 800px) {
   .au-form-pane {
     padding: 20px 36px 48px;
   }
@@ -1140,7 +1140,7 @@ html[data-text-scale="200"] .au-split .au-social-btn {
 }
 
 /* 12-10 태블릿 세로(600~1023px): 휴대폰 배치가 그대로 커져 아래가 비던 것 — 그림 띠를 화면 높이에 맞춰 키우고 로그인 칸을 가운데로 */
-@media (min-width: 600px) and (max-width: 1023.98px) {
+@media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) {
   .au-surf-pane {
     height: clamp(320px, 44vh, 560px);
     height: clamp(320px, 44dvh, 560px);

@@ -343,7 +343,7 @@ export function mountSurfPane(root) {
 
   // 화면 폭에 맞춰 SVG viewBox 최적화
   // PC(1024+): 0 0 600 840 / 휴대폰(1023 이하, 390×222): 0 218 600 342 (하단 깊은 바다에 문구가 거품·기포 없이 깔끔히 앉음)
-  const mqMobile = window.matchMedia('(max-width: 1023.98px)');
+  const mqMobile = window.matchMedia('(max-width: 1023.98px), (max-width: 1366px) and (orientation: portrait)');
   // 그림 칸의 가로세로 비율에 맞춰 장면을 옆으로 넓혀 보여 준다(확대하지 않음, 파도는 양옆으로 이어짐)
   const syncViewBox = () => {
     const r = svg.getBoundingClientRect();

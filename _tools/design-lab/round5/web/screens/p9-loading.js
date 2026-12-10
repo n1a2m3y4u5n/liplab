@@ -185,7 +185,7 @@ export function mount(root, ctx) {
     c.fill(wavePath(backY, t, lv));
 
     const cx = W / 2;
-    const s = W >= 1024 ? 0.86 : 0.72;
+    const s = window.matchMedia('(min-width: 1024px) and (orientation: landscape), (min-width: 1367px)').matches ? 0.86 : 0.72;
     const surf = frontY(cx, t, lv);
     const slope = (frontY(cx + 18, t, lv) - frontY(cx - 18, t, lv)) / 36;
     const bob = reduced ? 0 : Math.sin(t * 2.3) * 3;
