@@ -15,12 +15,10 @@ export const DEMO_NAME = '남윤수';
 let _lp = null;
 export function isLoginPreview() {
   if (_lp !== null) return _lp;
+  // 주소에 ?preview=login이 있을 때만(탭에 남기지 않음 — 같은 탭에서 원래 주소로 가면 전시판이 떠야 함)
   let on = false;
-  try {
-    const q = new URLSearchParams(location.search).get('preview');
-    if (q === 'login') sessionStorage.setItem('liplab.preview.login', '1');
-    on = q === 'login' || sessionStorage.getItem('liplab.preview.login') === '1';
-  } catch { on = new URLSearchParams(location.search).get('preview') === 'login'; }
+  try { on = new URLSearchParams(location.search).get('preview') === 'login'; } catch { on = false; }
+  try { sessionStorage.removeItem('liplab.preview.login'); } catch { /* ignore */ }
   _lp = on;
   return on;
 }
