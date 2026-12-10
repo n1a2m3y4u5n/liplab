@@ -185,7 +185,7 @@ section[id], article[id] { scroll-margin-top: 88px; }
   border-color: var(--c-ink);
 }
 .btn-nav {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 18px;
   font-size: 15px;
 }
@@ -242,7 +242,8 @@ section[id], article[id] { scroll-margin-top: 88px; }
 .brand {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
+  min-width: 44px;
   flex-shrink: 0;
 }
 .brand-lockup {
@@ -260,7 +261,7 @@ section[id], article[id] { scroll-margin-top: 88px; }
   gap: 4px;
 }
 .site-nav a {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 15px;
   border-radius: 12px;
   display: inline-flex;
@@ -285,13 +286,13 @@ section[id], article[id] { scroll-margin-top: 88px; }
   display: none;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 18px;
   border-radius: 12px;
   background: var(--c-ink);
   color: var(--c-surface);
   border: 0;
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: var(--w-bold);
   letter-spacing: -0.015em;
   line-height: 1;
@@ -316,12 +317,13 @@ section[id], article[id] { scroll-margin-top: 88px; }
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 38px;
-  padding: 0 13px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
   border-radius: 13px;
   background: #F4F6FA;
   color: var(--c-ink);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: var(--w-bold);
   letter-spacing: -0.01em;
   transition: background-color var(--m-fast) var(--ease-out), transform var(--m-fast) var(--ease-out);
@@ -388,11 +390,11 @@ section[id], article[id] { scroll-margin-top: 88px; }
     top: 10px;
   }
   .site-header__bar {
-    height: 64px;
+    height: 70px;
     padding: 0 14px 0 22px;
   }
   .site-header.is-scrolled .site-header__bar {
-    height: 52px;
+    height: 58px;
     max-width: 1244px;
     padding: 0 12px 0 18px;
   }
@@ -409,9 +411,9 @@ section[id], article[id] { scroll-margin-top: 88px; }
     display: inline-flex;
   }
   .site-header.is-scrolled .btn-nav {
-    min-height: 36px;
-    padding: 0 15px;
-    font-size: 14px;
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 15px;
     border-radius: 10px;
   }
   .site-menu-btn,
@@ -580,6 +582,15 @@ html[data-hero="b"] .hero-a { display: none; }
   inset: 0;
   overflow: hidden;
 }
+@media (max-width: 1023px) {
+  .hero-b__inner {
+    margin-bottom: 16px;
+  }
+  .hero-b__stage {
+    top: 252px;
+    bottom: 0;
+  }
+}
 /* 영화 포스터형 스튜디오 후광: 제목 블록 뒤부터 3D 인물 뒤까지 한 장면으로 부드럽게 이어짐 */
 .hero-b__aura {
   position: absolute;
@@ -641,7 +652,7 @@ html[data-hero="b"] .hero-a { display: none; }
   letter-spacing: -0.04em;
   color: var(--c-ink);
 }
-/* 제목 음절 채우기 (먹색 #101828 80% 이상 고대비 유지 → 진한 유형 색 + 2px 진행 선, 완료 후 먹색→유형 색 부드러운 한 줄 그라데이션) */
+/* 제목 단일 먹색 유지 (반쪽 파란 제목·밑줄 금지) */
 .hero-t__line {
   display: block;
 }
@@ -651,33 +662,19 @@ html[data-hero="b"] .hero-a { display: none; }
 .hero-t__syl {
   position: relative;
   display: inline-block;
-  color: rgba(16, 24, 40, 0.82);
+  color: var(--c-ink);
 }
 .hero-t__syl.is-spoken {
-  color: #1243D6;
+  color: var(--c-ink);
 }
 .hero-b__title.is-done .hero-t__line {
-  background-image: linear-gradient(96deg, #101828 0%, #101828 28%, #15399C 72%, #1447E6 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--c-ink);
 }
 .hero-b__title.is-done .hero-t__syl {
-  color: inherit;
+  color: var(--c-ink);
 }
 .hero-t__syl::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  border-radius: 2px;
-  background: #1243D6;
-  transform-origin: left center;
-  transform: scaleX(var(--tbar, 0));
-  opacity: var(--tbar-op, 0);
-  transition: opacity 280ms var(--ease-out);
+  display: none;
 }
 .hero-t__sp {
   display: inline;
@@ -707,10 +704,10 @@ html[data-hero="b"] .hero-a { display: none; }
   flex-shrink: 0;
 }
 .hero-lip-cue__ch {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: rgba(16, 24, 40, 0.72);
+  color: rgba(16, 24, 40, 0.78);
 }
 .hero-lip-cue.is-now .hero-lip-cue__ch {
   color: var(--c-brand-ink);
@@ -838,15 +835,9 @@ html[data-hero="b"] .hero-a { display: none; }
   display: inline;
   white-space: pre;
 }
-/* 앱 T1 .v4-t1-waves .wave-pair 와 동일한 아주 연한 면 + 왼쪽 큰 음절 타일 + 오른쪽 파형 */
+/* 하단 장식 파형 선 제거 — 음절 채움 자막 바만 유지 (taste-profile 153·159행) */
 .hero-wave-row {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  background: #F7F9FC;
-  border-radius: 16px;
-  padding: 8px 12px 8px 10px;
+  display: none;
 }
 .hero-wave-syll {
   width: 40px;
@@ -956,7 +947,7 @@ html[data-hero="b"] .hero-a { display: none; }
     height: 16px;
   }
   .hero-lip-cue__ch {
-    font-size: 14px;
+    font-size: 15px;
   }
   .hero-b__actions {
     gap: 12px;
@@ -1520,31 +1511,42 @@ html[data-hero="b"] .hero-a { display: none; }
   pointer-events: auto;
 }
 
-/* 막 진행 눈금 레일 (우측 바깥 · 둥근 점 금지, 가는 세로 막대) */
+/* 막 진행 눈금 레일 (우측 바깥 · 44×44 터치 영역 + 내부 3px 세로 막대) */
 .stage-rail {
   position: absolute;
-  right: -24px;
+  right: -44px;
   top: 50%;
   transform: translateY(-50%);
   z-index: 12;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 2px;
 }
 .stage-rail button {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.stage-rail button::after {
+  content: "";
   width: 3px;
   height: 14px;
   border-radius: 2px;
   background: var(--c-subtle);
   transition: height 320ms var(--ease-out), background-color 320ms var(--ease-out);
 }
-.stage-rail button.is-now {
+.stage-rail button.is-now::after {
   height: 36px;
   background: var(--c-brand);
 }
-.stage-shell[data-active="1"] .stage-rail button.is-now { background: var(--c-type-lips); }
-.stage-shell[data-active="2"] .stage-rail button.is-now { background: var(--c-type-speak); }
-.stage-shell[data-active="3"] .stage-rail button.is-now { background: var(--c-type-talk); }
+.stage-shell[data-active="1"] .stage-rail button.is-now::after { background: var(--c-type-lips); }
+.stage-shell[data-active="2"] .stage-rail button.is-now::after { background: var(--c-type-speak); }
+.stage-shell[data-active="3"] .stage-rail button.is-now::after { background: var(--c-type-talk); }
 
 /* --- 막 1 (듣기): 3D 얼굴 입모양을 가리지 않도록 하단 경계를 넘어 겹치는 파형 조각 2장 --- */
 .act-listen-stack {
@@ -1705,7 +1707,7 @@ html[data-hero="b"] .hero-a { display: none; }
   transform: rotate(-2deg) translateX(-18px);
 }
 .talk-back-tag {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: var(--w-bold);
   color: var(--c-type-talk);
   margin-bottom: 6px;
@@ -1744,7 +1746,7 @@ html[data-hero="b"] .hero-a { display: none; }
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: var(--w-bold);
   color: var(--c-type-talk);
 }
@@ -2163,11 +2165,12 @@ html[data-hero="b"] .hero-a { display: none; }
 }
 .foot-col h3 { font-size: 15px; font-weight: var(--w-bold); color: var(--c-ink); margin-bottom: 10px; }
 .foot-col ul { display: flex; flex-direction: column; gap: 6px; }
-.foot-col li { font-size: 14px; line-height: 1.65; color: var(--c-ink-2); }
+.foot-col li { font-size: 15px; line-height: 1.65; color: var(--c-ink-2); }
 .foot-col a {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  min-height: 44px;
+  padding: 0 4px;
   color: var(--c-brand-ink);
   font-weight: var(--w-bold);
   margin-left: 6px;
@@ -2200,6 +2203,28 @@ html[data-hero="b"] .hero-a { display: none; }
   .speak-dot { opacity: 1 !important; }
   .hero-wave-card.is-folding .hero-wave-body { transform: none !important; opacity: 1 !important; }
   .water-bar-fill { transform: scaleY(1) !important; }
+}
+/* 12-10 FX4 · 소개 페이지 15px 글자 하한 & 44px 터치 보장 */
+.empathy-source,
+.lips-caption,
+.wave-float__meta,
+.wave-float__meta span,
+.speak-legend,
+.speak-legend span,
+.p9-bubble__who,
+.price-ledger__head span,
+.proof-card__src,
+.proof-card__note,
+.hero-wave-foot,
+.hero-wave-foot span,
+.hero-float__k,
+.hero-float__sub,
+.wave-cap,
+.wave-cap span,
+.map-legend,
+.map-legend span,
+.map-group-label {
+  font-size: 15px !important;
 }
 </style>
 </head>
@@ -2351,7 +2376,7 @@ html[data-hero="b"] .hero-a { display: none; }
 
   <div class="hero-b__bottom">
     <div class="wrap">
-      <div class="hero-wave-card" id="hero-wave-card" aria-label="지금 말하는 문장과 소리 파형">
+      <div class="hero-wave-card" id="hero-wave-card" aria-label="지금 말하는 문장 자막">
         <p class="hero-b__subtitle" id="hero-b-subtitle" aria-live="polite">안녕하세요, 오늘 날씨가 참 좋네요.</p>
         <div class="hero-wave-row" id="hero-wave-row">
           <span class="hero-wave-syll" id="hero-wave-syll" aria-hidden="true">안</span>
@@ -2542,9 +2567,9 @@ html[data-hero="b"] .hero-a { display: none; }
         <!-- 막 4: 상황 대화 (대화 카드 + 내 상황 맞춤 대화) -->
         <article class="story-step" data-chapter="3" id="step-talk">
           <h2 class="story-step__title">다가올 일정을 적으면<br />그 자리 대화가 열려요</h2>
-          <p class="story-step__sub">곧 갈 자리를 미리 연습하고, 현장에서는 큰 글씨 카드로 보여 줘요.</p>
+          <p class="story-step__sub">곧 갈 자리를 미리 연습하고, 현장에서는 대화 카드로 보여 줘요.</p>
           <div class="story-step__cta">
-            <a class="btn btn-primary" href="../web/index.html#/practice/custom">
+            <a class="btn btn-primary" href="../web/index.html#/practice/my-situation">
               <span>내 상황 만들어 보기</span>
               <svg class="ico-xs" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-arrow"/></svg>
             </a>
@@ -2819,7 +2844,7 @@ html[data-hero="b"] .hero-a { display: none; }
     <div class="team-grid">
       <div class="team-intro">
         <h2 class="display-h2" id="h-team">충남삼성고 학생들이<br />함께 만들었어요</h2>
-        <p class="display-sub">기획부터 3D 입모양과 발음 평가까지 다섯 명이 직접 설계했어요.</p>
+        <p class="display-sub">기획부터 3D 입모양과 말소리 연습까지 다섯 명이 직접 설계했어요.</p>
         <a class="btn btn-ghost" href="https://github.com/n1a2m3y4u5n/liplab" target="_blank" rel="noopener">
           <svg class="ico-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg>
           <span>GitHub 저장소</span>
@@ -2831,7 +2856,7 @@ html[data-hero="b"] .hero-a { display: none; }
         <li><span class="member-initial" aria-hidden="true">황</span><span class="member-name">황성주</span><span class="member-role">UI 디자인, 개발</span></li>
         <li><span class="member-initial" aria-hidden="true">염</span><span class="member-name">염우진</span><span class="member-role">개발</span></li>
         <li><span class="member-initial" aria-hidden="true">나</span><span class="member-name">나현빈</span><span class="member-role">개발</span></li>
-        <li><span class="member-initial" aria-hidden="true">최</span><span class="member-name">최윤건</span><span class="member-role">타도마 기능 개발</span></li>
+        <li><span class="member-initial" aria-hidden="true">최</span><span class="member-name">최윤건</span><span class="member-role">촉각 진동 보조 개발</span></li>
       </ul>
     </div>
   </div>

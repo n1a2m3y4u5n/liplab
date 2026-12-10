@@ -3197,3 +3197,83 @@ a.v4-stepper-row.is-endless:hover {
   .app[data-screen="P4"] .page { gap: 14px !important; padding-bottom: 12px !important; }
   .app[data-screen="CS2"] .cs-done-page { min-height: calc(100dvh - 88px) !important; }
 }
+
+/* 12-10 FX4 3차 마감 보정 (G0 일러스트 겹침 해소 · G8 .gm2-mode-tab · P5/T3 카드 높이 · 마지막 44px/15px 0건화) */
+
+/* #17 G5~G8 .gm2-mode-tab 순흑 채움 제거 */
+.app .gm2-mode-tab[aria-pressed="true"] {
+  background: var(--c-brand-tint) !important;
+  border: 2px solid var(--c-brand) !important;
+  color: var(--c-brand-ink) !important;
+}
+
+/* #22 R1 자모 버튼 44px 보장 */
+.app[data-screen="R1"] .dc3-jamo {
+  min-height: 44px !important;
+  height: 44px !important;
+}
+
+/* #26 남은 15px 하한 0건화 */
+.app[data-screen^="ST"] .st-art-title,
+.app[data-screen="ST1"] .st-hero .btn,
+.app .face-bar__btn,
+.app .face-bar__btn span,
+.app .gm1-lb-mini-toggle,
+.app .gm1-lb-mini-toggle span,
+.app .gm1-lb-meta-card p,
+.app[data-screen="RK1"] .v4-rank-badge,
+.app[data-screen="RK1"] .v4-rank-badge span,
+.app[data-screen="RK1"] .rk-badge,
+.app[data-screen="RK1"] .gm1-hero-box span {
+  font-size: 15px !important;
+}
+
+/* #31 P5 우측 패널·T3 6카드 늘림 완전 제거 */
+.app[data-screen="P5"] .speak-body {
+  align-items: start !important;
+}
+.app[data-screen="T3"] .dc3-t3 {
+  align-items: start !important;
+}
+.app[data-screen="T3"] .dc3-tiles {
+  align-items: start !important;
+  align-content: start !important;
+  grid-auto-rows: auto !important;
+  gap: 14px !important;
+}
+.app[data-screen="T3"] .dc3-tile {
+  height: auto !important;
+  min-height: 98px !important;
+  gap: 12px !important;
+}
+
+/* #16 G0 PC 일러스트 겹침 0 + 1512×900 1뷰포트 완결 */
+@media (min-width: 1024px) {
+  .app[data-screen="G0"] .v4-game-card__art {
+    height: 94px !important;
+    padding: 6px 12px !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .app[data-screen="G0"] .v4-game-card__art svg {
+    max-height: 80px !important;
+    width: auto !important;
+  }
+  .app[data-screen="G0"] .v4-game-card__body {
+    padding: 10px 16px 14px !important;
+  }
+  .app[data-screen="G0"] .v4-extra-game-tile {
+    min-height: 74px !important;
+    padding: 10px 14px !important;
+  }
+  .app[data-screen="G0"] .gm1-hub-rank-row {
+    height: 46px !important;
+    min-height: 46px !important;
+  }
+  .app[data-screen="G0"] .gm1-hub-rank-card {
+    padding: 14px 18px !important;
+    gap: 8px !important;
+  }
+}
