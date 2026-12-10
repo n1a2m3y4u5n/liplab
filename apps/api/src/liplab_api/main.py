@@ -26,6 +26,7 @@ from .modules.privacy.router import router as privacy_router
 from .modules.review.router import router as review_router
 from .modules.homework.router import router as homework_router
 from .modules.sharing.router import router as sharing_router
+from .modules.support.router import router as support_router
 from .modules.speaking.router import analyze
 from .modules.speaking.router import router as speaking_router
 from .modules.training.router import router as training_router
@@ -88,6 +89,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.practice_locks = KeyedLocks()  # one practice-log batch at a time per learner
     app.state.user_locks = KeyedLocks()  # count-then-insert per account: learner profiles, therapist seats
     app.state.speaking_analyzer = analyze
+    app.state.dev_oauth_codes = {}
+    app.state.oauth_exchanger = None
     app.state.content = load_pack(settings.content_dir)
 
     install_handlers(app)
@@ -105,7 +108,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api = APIRouter(prefix=API_PREFIX)
     for router in (
         health_router, auth_router, learners_router, hearing_router, content_router, training_router, review_router,
-        speaking_router, entitlements_router, billing_router, privacy_router, practice_router, sharing_router, homework_router,
+        speaking_router, entitlements_router, billing_router, privacy_router, practice_router, sharing_router,
+        homework_router, support_router,
     ):
         api.include_router(router)
     app.include_router(api)

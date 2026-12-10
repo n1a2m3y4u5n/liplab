@@ -47,7 +47,7 @@ export function render() {
             ${neighbors.map((p) => `
               <div class="gm1-lb-row${p.isMe ? ' is-me' : p.zone === 'up' ? ' is-up' : ''}">
                 <span class="gm1-lb-row__rank num">${p.rank}</span>
-                <span class="gm1-lb-row__avatar">${dokaMiniAvatar(p.acc, { size: 36, paletteIdx: p.pal })}</span>
+                <span class="gm1-lb-row__avatar">${dokaMiniAvatar(p.nick, { size: 36 })}</span>
                 <span class="gm1-lb-row__nick">${esc(p.nick)}${p.isMe ? ' (나)' : ''}</span>
                 <span class="gm1-lb-row__score num">${p.score}문제</span>
               </div>
@@ -94,7 +94,7 @@ export function render() {
         <div style="display:flex;flex-direction:column;gap:10px">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
             <h2 class="t-section">내 리그 앞뒤 순위</h2>
-            <a class="btn-head-link" style="font-size:15px;padding:8px 14px" href="#/rank/board">리더보드 ›</a>
+            <a class="btn-head-link" style="font-size:15px;padding:8px 14px" href="#/rank/board?game=lipread">리더보드 ›</a>
           </div>
           ${neighborHtml}
         </div>
@@ -108,9 +108,9 @@ export function render() {
         </div>
 
         <div class="gm1-actions">
-          ${button({ label: '한 판 더 하기', variant: 'primary', icon: 'replay', href: '#/rank/play?auto=play', block: true })}
+          ${button({ label: '한 판 더 하기', variant: 'primary', icon: 'replay', href: '#/rank/play', block: true })}
           <div class="gm1-actions-sub">
-            ${button({ label: '리더보드', variant: 'secondary', icon: 'chart', href: '#/rank/board', block: true })}
+            ${button({ label: '리더보드', variant: 'secondary', icon: 'chart', href: '#/rank/board?game=lipread', block: true })}
             ${button({ label: '놀이로 돌아가기', variant: 'secondary', href: '#/play', block: true })}
           </div>
         </div>

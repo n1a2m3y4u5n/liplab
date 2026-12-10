@@ -9,6 +9,7 @@ import { initTheme, mountThemeSwitcher } from './theme.js';
 import { showLoading } from './loading.js';
 import { applyPrefs } from './screens/dc1-extra.js';
 import { stop as stopTts } from './tts-play.js';
+import authClient from './auth-client.js';
 
 const TABS = [
   { id: 'today', label: '오늘', icon: 'home', href: '#/today' },
@@ -75,6 +76,10 @@ function parseHash() {
   const [p, q = ''] = raw.split('?');
   let path = p.startsWith('/') ? p : `/${p}`;
   if (path === '/explore') path = '/practice/situation';
+  if (path === '/play/doka') {
+    path = '/play';
+    try { history.replaceState(null, '', '#/play'); } catch { /* ignore */ }
+  }
   return { path, query: new URLSearchParams(q), isRoot: false };
 }
 
@@ -143,7 +148,15 @@ async function renderRoute() {
   stopTts();
   closeAllOverlays();
   const { path, query, isRoot } = parseHash();
-  const found = ROUTE_MAP.get(path);
+  let found = ROUTE_MAP.get(path);
+  let params = {};
+  if (!found && path.startsWith('/help/inquiries/')) {
+    const id = path.slice('/help/inquiries/'.length);
+    if (id && !id.includes('/')) {
+      found = ROUTE_MAP.get('/help/inquiries/:id');
+      params = { id: decodeURIComponent(id) };
+    }
+  }
 
   if (cleanupScreen) { try { cleanupScreen(); } catch { /* ignore */ } cleanupScreen = null; }
   if (cleanupEnhance) { try { cleanupEnhance(); } catch { /* ignore */ } cleanupEnhance = null; }
@@ -178,6 +191,7 @@ async function renderRoute() {
   const ctx = {
     route,
     query,
+    params,
     lastValidHash,
     go(to) { location.hash = to.startsWith('#') ? to : `#${to}`; },
     back() { location.hash = route.back || '#/today'; },
@@ -222,6 +236,7 @@ async function boot() {
   applyPrefs();
   buildShell();
   installPressFeedback();
+  authClient.getSession().catch(() => {});
   mountThemeSwitcher({
     routes: ROUTES,
     onReplayLoading: () => showLoading(),

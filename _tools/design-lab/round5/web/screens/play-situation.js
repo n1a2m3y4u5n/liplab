@@ -108,7 +108,7 @@ function renderPlay(sit, item, { served, best, lives, captionOn, lipOn, speaking
       </div>
 
       <div class="gm1-sit-stage" data-type="${esc(sit.type)}">
-        ${visualBlock}
+        <div id="gs-visual-slot" style="width:100%;display:grid;place-items:center">${visualBlock}</div>
         <div class="gm1-sit-bubble" id="gs-bubble" aria-live="polite">${bubbleText}</div>
       </div>
 
@@ -284,9 +284,11 @@ export function mount(root, ctx) {
     if (bub && !captionOn && !locked) bub.textContent = '손님이 말하고 있어요… 귀 기울여 들어 보세요';
 
     let mouthStarted = false;
+    let fallbackMouthTimer = 0;
     const startMouth = (durSec) => {
       if (!lipOn || !headCtl || mouthStarted) return;
       mouthStarted = true;
+      clearTimeout(fallbackMouthTimer);
       const track = headCtl.setText(item.t);
       const speed = durSec > 0 && track?.duration
         ? Math.max(0.5, Math.min(2.0, track.duration / durSec))
@@ -306,7 +308,11 @@ export function mount(root, ctx) {
         if (b && !captionOn && !locked) b.textContent = '다시 듣거나 자막·입모양을 켜서 확인해요';
       },
     });
-    if (lipOn && headCtl && !mouthStarted) startMouth(0);
+    if (lipOn && headCtl && !mouthStarted) {
+      fallbackMouthTimer = window.setTimeout(() => {
+        if (!disposed && phase === 'play' && !mouthStarted) startMouth(0);
+      }, 180);
+    }
   };
 
   const mountLip3DIfNeeded = (item) => {
@@ -362,7 +368,22 @@ export function mount(root, ctx) {
     root.querySelector('#gs-lip')?.addEventListener('click', () => {
       lipOn = !lipOn;
       haptic('select');
-      renderCurrentCustomer();
+      const btn = root.querySelector('#gs-lip');
+      btn?.setAttribute('aria-pressed', String(lipOn));
+      const vSlot = root.querySelector('#gs-visual-slot');
+      if (!vSlot) return;
+      if (lipOn) {
+        vSlot.innerHTML = `<div class="gm1-sit-lip-box" aria-label="입모양 보기 무대">
+          <canvas id="gs-3d-canvas"></canvas>
+          <div class="lip-loading-state" id="gs-3d-loading">
+            <div class="lip-loading-bar">${progress({ value: 0.65, max: 1, size: 'tank', label: '3D 입모양 준비 중' })}</div>
+          </div>
+        </div>`;
+        mountLip3DIfNeeded(item);
+      } else {
+        disposeHead();
+        vSlot.innerHTML = `<div id="gs-counter-svg" style="width:100%;display:grid;place-items:center">${sceneDetailSvg(sit)}</div>`;
+      }
     });
 
     const tiles = [...root.querySelectorAll('#gs-opts .gm1-opt')];

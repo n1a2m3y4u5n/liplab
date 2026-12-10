@@ -16,8 +16,17 @@ let parents = load();
 let prevHash = location.hash || '#/today';
 let goingBack = false;
 
+function findRoute(path) {
+  const direct = ROUTE_MAP.get(path);
+  if (direct) return direct;
+  if (path.startsWith('/help/inquiries/') && !path.slice('/help/inquiries/'.length).includes('/')) {
+    return ROUTE_MAP.get('/help/inquiries/:id');
+  }
+  return undefined;
+}
+
 function isTransient(path) {
-  const r = ROUTE_MAP.get(path);
+  const r = findRoute(path);
   if (!r) return true;
   return r.layout === 'full' || r.layout === 'onboard' || path === '/error';
 }
@@ -26,7 +35,7 @@ function remember(fromHash, toHash) {
   const from = pathOf(fromHash);
   const to = pathOf(toHash);
   if (from === to || TAB_ROOTS.has(to) || isTransient(from)) return;
-  const r = ROUTE_MAP.get(to);
+  const r = findRoute(to);
   if (!r || r.layout === 'full') return;           // 결과 화면은 정해진 곳으로
   if (from.startsWith(`${to}/`)) return;            // 자식에서 부모로 온 것은 기억하지 않음
   if (pathOf(parents[from]) === to) return;         // 고리 막기
@@ -38,7 +47,7 @@ export function backTarget(hash = location.hash) {
   const path = pathOf(hash);
   const saved = parents[path];
   if (saved && !isTransient(pathOf(saved))) return saved;
-  const r = ROUTE_MAP.get(path);
+  const r = findRoute(path);
   return (r && r.back) || '#/today';
 }
 

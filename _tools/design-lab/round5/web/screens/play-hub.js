@@ -1,15 +1,20 @@
-// G0 · 놀이 허브 — 대표 놀이 4종(상황 챌린지 8개 상황 포함) + 4종 추가 놀이(길 찾기·스무고개·소리 숨은그림·수수께끼·속담) + 독화 랭킹전
+// G0 · 놀이 허브 — 대표 놀이 3종 + 가볍게 즐기는 놀이 4종 + 이번 주 랭킹(공정 5종)
 import { appHeader, visIllust, icon, esc } from '../components.js';
 import { PLAY_GAMES, PLAY_EXTRA_GAMES, RANK_SEASON } from '../data.js';
 import { staggerIn } from '../motion.js';
+import { ensureGm1CSS } from './play-gm1-shared.js';
+import { RANK_GAME_ORDER, getMyRankSummary } from './play-rank-data.js';
 
 export function render() {
+  ensureGm1CSS();
+
   const liveBest = (g) => {
-    if (g.id === 'quiz') return `최고 ${localStorage.getItem('liplab.best.quiz') || '14'}문제`;
-    if (g.id === 'ball') return `최고 ${localStorage.getItem('liplab.best.ball') || '120'}m`;
+    if (g.id === 'quiz') return `연습 최고 ${localStorage.getItem('liplab.best.quiz') || '14'}문제`;
+    if (g.id === 'ball') return `연습 최고 ${localStorage.getItem('liplab.best.ball') || '120'}m`;
     if (g.id === 'situation') return `8개 장소 · 최고 ${localStorage.getItem('liplab.best.situation') || '12'}손님`;
     return g.best;
   };
+
   const gameCards = PLAY_GAMES.map((g) => {
     const href = g.id === 'situation' ? '#/play/situation' : g.href;
     return `
@@ -44,32 +49,49 @@ export function render() {
     </a>
   `).join('');
 
+  const rankRows = RANK_GAME_ORDER.map((id) => {
+    const s = getMyRankSummary(id);
+    const rightCell = !s.participated
+      ? `<span class="gm1-hub-rank-cta">참여하기</span>`
+      : s.hideOthers
+        ? `<span class="gm1-hub-rank-score num">${esc(s.scoreText)}</span>`
+        : `<span class="gm1-hub-rank-pos num">${s.rank <= 5 ? `승급 · ${s.rank}위` : `${s.rank}위`}</span>
+           <span class="gm1-hub-rank-score num">${esc(s.scoreText)}</span>`;
+
+    return `<a class="gm1-hub-rank-row" href="${esc(s.game.boardHref)}" data-hub-rank="${id}" data-ripple>
+      <span class="gm1-hub-rank-name">${esc(s.game.chip)}</span>
+      <span class="gm1-hub-rank-right">
+        ${rightCell}
+        ${icon('caret-right', { size: 'xs' })}
+      </span>
+    </a>`;
+  }).join('');
+
   return `<div class="page">
     ${appHeader({ title: '놀이', settings: true })}
 
-    <div class="v4-grid-2">${gameCards}</div>
+    <div class="gm1-hub-featured-3">${gameCards}</div>
 
     <section aria-label="더 즐길 놀이" data-stagger style="display:flex;flex-direction:column;gap:12px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
         <h2 class="t-section">가볍게 즐기는 놀이</h2>
-        <span class="v4-inline-chip">내 최고 기록만 저장</span>
+        <span class="v4-inline-chip">내 최고 기록 저장</span>
       </div>
       <div class="v4-extra-game-grid">${extraTiles}</div>
     </section>
 
-    <a class="v4-theme-card" style="background:var(--grad-hero-lips)" href="#/rank" data-stagger data-ripple>
-      <div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <span class="v4-kicker" data-type="lips">소리 꺼짐 · 공정 경기</span>
-          <span class="v4-inline-chip num">${esc(RANK_SEASON.name)} · ${RANK_SEASON.daysLeft}일 남음</span>
+    <section class="gm1-hub-rank-card" aria-label="이번 주 놀이 랭킹 5종" data-stagger>
+      <div class="gm1-hub-rank-head">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <h2 class="t-section">랭킹</h2>
+          <span class="gm1-meta-line">${icon('speaker-off', { size: 'xs' })}<span>소리 꺼짐 공정 경기 · ${RANK_SEASON.daysLeft}일 남음</span></span>
         </div>
-        <h3 class="v4-theme-card__title">독화 랭킹전 · ${esc(RANK_SEASON.league)}</h3>
+        <a class="btn btn-head-link" href="#/rank/board?game=lipread">리더보드 ${icon('caret-right', { size: 'xs' })}</a>
       </div>
-      <div style="display:flex;align-items:center;gap:12px">
-        <div class="v4-theme-card__art">${visIllust('intro-feat-lipread', { decorative: true })}</div>
-        ${icon('arrow-right', { size: 'sm' })}
+      <div class="gm1-hub-rank-list" role="list">
+        ${rankRows}
       </div>
-    </a>
+    </section>
   </div>`;
 }
 

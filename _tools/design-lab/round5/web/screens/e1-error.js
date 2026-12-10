@@ -28,6 +28,7 @@ export function render(ctx) {
     : (typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'load');
   const info = COPY[kind];
   const fromPath = ctx.query?.get('from') || '';
+  const reportHref = `#/help/contact?category=bug&from=${encodeURIComponent(fromPath || '/error')}`;
 
   return `<div class="page e1-page">
     <section class="e1-card" role="alert" aria-live="polite" data-stagger>
@@ -39,7 +40,10 @@ export function render(ctx) {
         ${button({ label: '오프라인 대화 카드 열기', variant: 'secondary', icon: 'cards', href: '#/cards', block: true })}
         ${button({ label: info.retryLabel, variant: 'primary', icon: 'replay', id: 'e1-retry', block: true })}
       </div>
-      ${kind !== 'notfound' ? `<div class="e1-home">${button({ label: '오늘 화면으로 돌아가기', variant: 'tertiary', href: '#/today' })}</div>` : ''}
+      <div class="e1-home" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        ${button({ label: '문제 알리기', variant: 'tertiary', icon: 'chat', href: reportHref, id: 'e1-report' })}
+        ${kind !== 'notfound' ? button({ label: '오늘 화면으로 돌아가기', variant: 'tertiary', href: '#/today' }) : ''}
+      </div>
     </section>
     <div data-stagger>${notice('대화 카드는 인터넷 없이도 바로 쓸 수 있어요.', { center: true })}</div>
   </div>`;

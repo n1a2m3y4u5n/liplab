@@ -1,6 +1,22 @@
 // GM1 공용 도우미 · CSS 로드, 합성 음성 + 소음 생성, 입모양 힌트, 개인 최고 기록, 카드 담기, 2D 도카 아바타, 리더보드 데이터
 import { button, doka, icon, toast, esc } from '../components.js';
 import { store, newCardId } from './dc3-extra.js';
+import { say as ttsSay, stop as ttsStop, preload as ttsPreload, getKnownDuration as ttsKnownDuration } from '../tts-play.js';
+import {
+  RANK_GAMES,
+  generateNickname,
+  getRankNickname,
+  setRankNickname,
+  getRankHideOthers,
+  setRankHideOthers,
+  getGameRankJoined,
+  setGameRankJoined,
+  getGameRankRecord,
+  saveGameRankResult,
+  getGameLeague,
+  getGameHallOfFame,
+  getMyRankSummary,
+} from './play-rank-data.js';
 
 let gm1CssLoaded = false;
 export function ensureGm1CSS() {
@@ -89,52 +105,23 @@ export function saveWordToCards(text, kind = '놀이') {
   return isNew;
 }
 
-/* ───────── 4. 합성 음성(tts-play.js 연동 · 미존재 시 speechSynthesis 얇은 대체) & 소음 생성기 ───────── */
-let speechSafetyTimer = 0;
-let ttsModPromise = null;
-
-async function getTtsMod() {
-  if (typeof window === 'undefined') return null;
-  if (typeof window.liplabSay === 'function') {
-    return {
-      say: window.liplabSay,
-      stop: typeof window.liplabStop === 'function' ? window.liplabStop : () => {},
-      preload: typeof window.liplabPreload === 'function' ? window.liplabPreload : () => {},
-    };
-  }
-  const hasScript = !!document.querySelector('script[src*="tts-play"]');
-  if (!hasScript) return null;
-  if (!ttsModPromise) {
-    ttsModPromise = import(new URL('../tts-play.js', import.meta.url).href).catch(() => null);
-  }
-  return ttsModPromise;
-}
-
+/* ───────── 4. 합성 음성(tts-play.js say() 전용 · speechSynthesis 직접 호출 금지) & 소음 생성기 ───────── */
 export function stopSpeech() {
-  clearTimeout(speechSafetyTimer);
-  speechSafetyTimer = 0;
   try {
-    if (typeof window !== 'undefined' && typeof window.liplabStop === 'function') {
-      window.liplabStop();
-    }
-    if (ttsModPromise) {
-      ttsModPromise.then((m) => m?.stop?.()).catch(() => {});
-    }
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
+    ttsStop();
   } catch { /* ignore */ }
 }
 
 export function preloadSpeech(list = []) {
   if (!Array.isArray(list) || !list.length) return;
-  getTtsMod().then((m) => m?.preload?.(list)).catch(() => {});
+  try {
+    ttsPreload(list);
+  } catch { /* ignore */ }
 }
 
 /**
- * tts-play.js의 say(text, { speaker, rate })를 우선 호출하고,
- * 모듈이 아직 없을 때만 브라우저 speechSynthesis로 얇게 대체한다.
- * 반환 Promise는 { duration } (초 단위 실제/추정 길이)를 돌려줘 3D 입모양 길이를 맞출 수 있게 한다.
+ * tts-play.js의 say(text, { speaker, rate })만 사용한다.
+ * 반환 Promise는 { duration } (초 단위 실제/알려진 길이)를 돌려줘 3D 입모양 길이를 맞춘다.
  */
 export function sayText(text, { speaker = 'ming_f_adult', rate = 1, onStart, onDuration, onEnd } = {}) {
   stopSpeech();
@@ -144,61 +131,31 @@ export function sayText(text, { speaker = 'ming_f_adult', rate = 1, onStart, onD
     return Promise.resolve({ duration: 0 });
   }
 
-  return getTtsMod().then((mod) => {
-    if (mod && typeof mod.say === 'function') {
-      onStart?.();
-      const t0 = performance.now();
-      const res = mod.say(clean, { speaker, rate });
-      if (res && typeof res === 'object' && typeof res.duration === 'number' && res.duration > 0) {
-        onDuration?.(res.duration);
-      }
-      return Promise.resolve(res).then((out) => {
-        const dur = (typeof out === 'number' && out > 0)
-          ? out
-          : (out && typeof out.duration === 'number' && out.duration > 0)
-            ? out.duration
-            : Math.max(0.6, (performance.now() - t0) / 1000);
-        onDuration?.(dur);
-        onEnd?.();
-        return { duration: dur };
-      }).catch(() => {
-        onEnd?.();
-        return { duration: 0 };
-      });
-    }
+  const known = ttsKnownDuration(clean);
+  if (known > 0) onDuration?.(known / Math.max(0.5, Number(rate) || 1));
 
-    // tts-play.js 미존재 시 브라우저 speechSynthesis 얇은 대체
-    const estSec = Math.max(1.1, (clean.length * 0.145) / Math.max(0.6, rate) + 0.35);
-    onDuration?.(estSec);
-    return new Promise((resolve) => {
-      let finished = false;
-      const finish = () => {
-        if (finished) return;
-        finished = true;
-        clearTimeout(speechSafetyTimer);
-        onEnd?.();
-        resolve({ duration: estSec });
-      };
-      try {
-        if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
-          const u = new SpeechSynthesisUtterance(clean);
-          u.lang = 'ko-KR';
-          u.rate = Math.max(0.6, Math.min(1.4, rate));
-          const voices = window.speechSynthesis.getVoices?.() || [];
-          const ko = voices.find((v) => /ko/i.test(v.lang));
-          if (ko) u.voice = ko;
-          u.onstart = () => onStart?.();
-          u.onend = finish;
-          u.onerror = finish;
-          onStart?.();
-          window.speechSynthesis.speak(u);
-          speechSafetyTimer = window.setTimeout(finish, Math.round(estSec * 1000) + 1400);
-          return;
-        }
-      } catch { /* fallback below */ }
+  const t0 = performance.now();
+  return Promise.resolve(ttsSay(clean, {
+    speaker,
+    rate,
+    onDuration(durSec) {
+      if (durSec > 0) onDuration?.(durSec / Math.max(0.5, Number(rate) || 1));
+    },
+    onStart(durSec) {
+      if (durSec > 0) onDuration?.(durSec / Math.max(0.5, Number(rate) || 1));
       onStart?.();
-      speechSafetyTimer = window.setTimeout(finish, Math.round(estSec * 1000));
-    });
+    },
+  })).then((out) => {
+    const rawDur = (out && typeof out.duration === 'number' && out.duration > 0)
+      ? out.duration
+      : known || Math.max(0.6, (performance.now() - t0) / 1000);
+    const adjDur = rawDur / Math.max(0.5, Number(rate) || 1);
+    onDuration?.(adjDur);
+    onEnd?.();
+    return { duration: adjDur };
+  }).catch(() => {
+    onEnd?.();
+    return { duration: 0 };
   });
 }
 
@@ -369,7 +326,7 @@ export function bindSaveCardButtons(root) {
   });
 }
 
-/* ───────── 6. 2D 도카 꾸미기 미니 아바타 (리더보드용) ───────── */
+/* ───────── 6. 기본 2D 도카 미니 얼굴 아바타 (리더보드용 · 색만 닉네임별로 다르게) ───────── */
 const DOKA_PALETTES = [
   ['#155DFC', '#193CB8'],
   ['#0F766E', '#115E59'],
@@ -377,82 +334,56 @@ const DOKA_PALETTES = [
   ['#C93B0B', '#9A3412'],
   ['#2563EB', '#1D4ED8'],
   ['#0E7490', '#155E75'],
+  ['#0284C7', '#0369A1'],
+  ['#B45309', '#92400E'],
 ];
 
-export function dokaMiniAvatar(acc = 'none', { size = 38, paletteIdx = 0 } = {}) {
-  const [fill, shade] = DOKA_PALETTES[Math.abs(paletteIdx) % DOKA_PALETTES.length];
-  let accSvg = '';
-  if (acc === 'cap') {
-    accSvg = `<path d="M18 22 C 21 10 43 10 46 22 Z" fill="#0F766E"/><rect x="15" y="20" width="34" height="5" rx="2.5" fill="#0F766E"/>`;
-  } else if (acc === 'glasses') {
-    accSvg = `<circle cx="25" cy="34" r="6" fill="none" stroke="#101828" stroke-width="2.4"/><circle cx="39" cy="34" r="6" fill="none" stroke="#101828" stroke-width="2.4"/><line x1="31" y1="34" x2="33" y2="34" stroke="#101828" stroke-width="2.4"/>`;
-  } else if (acc === 'scarf') {
-    accSvg = `<rect x="16" y="48" width="32" height="8" rx="4" fill="#C93B0B"/><rect x="38" y="51" width="8" height="11" rx="3" fill="#C93B0B"/>`;
-  } else if (acc === 'crown') {
-    accSvg = `<path d="M22 20 L25 11 L32 16 L39 11 L42 20 Z" fill="#F59E0B" stroke="#D97706" stroke-width="1.5" stroke-linejoin="round"/>`;
-  } else if (acc === 'leaf') {
-    accSvg = `<path d="M32 20 Q 32 10 42 9 Q 41 18 32 20 Z" fill="#3B7A0B"/>`;
-  } else if (acc === 'beret') {
-    accSvg = `<ellipse cx="32" cy="18" rx="15" ry="6" fill="#1D4ED8"/><circle cx="32" cy="12" r="2.2" fill="#1D4ED8"/>`;
-  }
+export function paletteFromNick(nick, fallback = 0) {
+  const s = String(nick || '');
+  if (!s) return Math.abs(fallback) % DOKA_PALETTES.length;
+  let h = 0;
+  for (let i = 0; i < s.length; i += 1) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return h % DOKA_PALETTES.length;
+}
 
+export function dokaMiniAvatar(nickOrUnused = '', { size = 38, paletteIdx } = {}) {
+  const idx = Number.isFinite(paletteIdx) ? Math.abs(paletteIdx) % DOKA_PALETTES.length : paletteFromNick(nickOrUnused);
+  const [fill, shade] = DOKA_PALETTES[idx];
   return `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true">
-    <rect x="12" y="18" width="40" height="39" rx="19" fill="${fill}"/>
-    <path d="M18 52 A 19 19 0 0 0 51 29 A 20 20 0 0 1 18 52 Z" fill="${shade}" opacity="0.32"/>
-    <circle cx="25" cy="34" r="2.8" fill="#101828"/>
-    <circle cx="39" cy="34" r="2.8" fill="#101828"/>
-    <path d="M26 41 Q 32 46 38 41" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
-    ${accSvg}
+    <rect x="12" y="14" width="40" height="40" rx="19" fill="${fill}"/>
+    <path d="M18 49 A 19 19 0 0 0 51 25 A 20 20 0 0 1 18 49 Z" fill="${shade}" opacity="0.32"/>
+    <ellipse cx="24" cy="24" rx="7" ry="4" transform="rotate(-24 24 24)" fill="#FFFFFF" opacity="0.22"/>
+    <circle cx="25" cy="33" r="2.9" fill="#101828"/>
+    <circle cx="39" cy="33" r="2.9" fill="#101828"/>
+    <path d="M26 40 Q 32 45 38 40" fill="none" stroke="#FFFFFF" stroke-width="2.7" stroke-linecap="round"/>
   </svg>`;
 }
 
-/* ───────── 7. 독화 랭킹전 상태 & 30명 리그 리더보드 데이터 ───────── */
-const NICK_ADJ = ['은빛', '맑은', '잔잔한', '푸른', '따뜻한', '고요한', '산뜻한', '포근한', '시원한', '단단한'];
-const NICK_NOUN = ['물결', '바람', '아침', '파도', '산책', '구름', '햇살', '별빛', '소나무', '기포'];
+/* ───────── 7. 랭킹전 상태 & 30명 리그 리더보드 연동 (play-rank-data.js 위임) ───────── */
+export {
+  generateNickname,
+  getRankNickname,
+  setRankNickname,
+  getRankHideOthers,
+  setRankHideOthers,
+};
 
-export function generateNickname() {
-  const a = NICK_ADJ[Math.floor(Math.random() * NICK_ADJ.length)];
-  const b = NICK_NOUN[Math.floor(Math.random() * NICK_NOUN.length)];
-  const n = 10 + Math.floor(Math.random() * 89);
-  return `${a} ${b} ${n}`;
-}
-
-export function getRankNickname() {
-  let nick = localStorage.getItem('liplab.rank.nick');
-  if (!nick || !nick.trim()) {
-    nick = '은빛 물결 37';
-    localStorage.setItem('liplab.rank.nick', nick);
-  }
-  return nick;
-}
-export function setRankNickname(nick) {
-  const clean = String(nick || '').trim().slice(0, 14);
-  if (clean) localStorage.setItem('liplab.rank.nick', clean);
-  return getRankNickname();
-}
 export function getRankJoined() {
-  return localStorage.getItem('liplab.rank.join') === '1';
+  return getGameRankJoined('lipread');
 }
 export function setRankJoined(on) {
-  localStorage.setItem('liplab.rank.join', on ? '1' : '0');
-}
-export function getRankHideOthers() {
-  return localStorage.getItem('liplab.rank.hideOthers') === '1';
-}
-export function setRankHideOthers(on) {
-  localStorage.setItem('liplab.rank.hideOthers', on ? '1' : '0');
+  setGameRankJoined('lipread', on);
 }
 export function getRankLastScore() {
-  const raw = localStorage.getItem('liplab.rank.last');
-  const n = Number(raw);
-  return raw !== null && Number.isFinite(n) ? n : 15;
+  const rec = getGameRankRecord('lipread');
+  return rec.lastScore ?? 16;
 }
 export function setRankLastScore(n) {
-  localStorage.setItem('liplab.rank.last', String(n));
-  setBest('rank', n);
+  saveGameRankResult('lipread', n, 60);
 }
 export function getRankBestScore() {
-  return Math.max(getBest('rank', 16), getRankLastScore());
+  const rec = getGameRankRecord('lipread');
+  return rec.bestScore ?? 16;
 }
 export function getRankHardWords() {
   try {
@@ -467,89 +398,59 @@ export function setRankHardWords(words) {
   } catch { /* ignore */ }
 }
 
-const ACC_LIST = ['cap', 'glasses', 'scarf', 'crown', 'leaf', 'beret', 'none'];
-
-const SEEDED_PLAYERS = [
-  { nick: '맑은 파도 12', score: 29, acc: 'crown', pal: 0 },
-  { nick: '봄날 산책 44', score: 27, acc: 'cap', pal: 1 },
-  { nick: '푸른 기포 08', score: 26, acc: 'beret', pal: 2 },
-  { nick: '따뜻한 햇살 52', score: 25, acc: 'glasses', pal: 3 },
-  { nick: '고요한 아침 19', score: 24, acc: 'leaf', pal: 4 },
-  { nick: '시원한 바람 63', score: 22, acc: 'scarf', pal: 5 },
-  { nick: '포근한 구름 31', score: 21, acc: 'cap', pal: 0 },
-  { nick: '단단한 소나무 05', score: 20, acc: 'glasses', pal: 2 },
-  { nick: '산뜻한 물결 77', score: 19, acc: 'none', pal: 1 },
-  { nick: '은빛 별빛 28', score: 19, acc: 'leaf', pal: 4 },
-  { nick: '잔잔한 호수 41', score: 18, acc: 'beret', pal: 5 },
-  { nick: '맑은 풀잎 16', score: 17, acc: 'cap', pal: 2 },
-  { nick: '따뜻한 차 84', score: 17, acc: 'scarf', pal: 3 },
-  { nick: '푸른 하늘 23', score: 16, acc: 'glasses', pal: 0 },
-  { nick: '고요한 등대 59', score: 15, acc: 'none', pal: 1 },
-  { nick: '시원한 이슬 07', score: 14, acc: 'leaf', pal: 4 },
-  { nick: '포근한 달빛 92', score: 14, acc: 'cap', pal: 5 },
-  { nick: '산뜻한 미소 35', score: 13, acc: 'beret', pal: 0 },
-  { nick: '잔잔한 들판 68', score: 13, acc: 'glasses', pal: 2 },
-  { nick: '맑은 시냇물 11', score: 12, acc: 'scarf', pal: 3 },
-  { nick: '은빛 새벽 46', score: 12, acc: 'none', pal: 1 },
-  { nick: '따뜻한 저녁 73', score: 11, acc: 'leaf', pal: 4 },
-  { nick: '푸른 언덕 20', score: 11, acc: 'cap', pal: 5 },
-  { nick: '고요한 숲길 54', score: 10, acc: 'glasses', pal: 0 },
-  { nick: '시원한 강물 89', score: 10, acc: 'beret', pal: 2 },
-  { nick: '포근한 창가 15', score: 9, acc: 'none', pal: 1 },
-  { nick: '산뜻한 꽃잎 62', score: 9, acc: 'leaf', pal: 3 },
-  { nick: '잔잔한 빗소리 38', score: 8, acc: 'scarf', pal: 4 },
-  { nick: '맑은 오솔길 71', score: 8, acc: 'cap', pal: 5 },
-  { nick: '단단한 조약돌 26', score: 7, acc: 'none', pal: 0 },
-];
-
-export function getThisWeekLeague() {
-  const joined = getRankJoined();
-  const myNick = getRankNickname();
-  const myAcc = localStorage.getItem('liplab.doka.acc') || 'cap';
-  const myScore = getRankBestScore();
-
-  const list = joined
-    ? SEEDED_PLAYERS.slice(0, 29).map((p) => ({ ...p, isMe: false }))
-    : SEEDED_PLAYERS.map((p) => ({ ...p, isMe: false }));
-
-  if (joined) {
-    list.push({ nick: myNick, score: myScore, acc: myAcc, pal: 0, isMe: true });
-  }
-  list.sort((a, b) => (b.score - a.score) || (a.isMe ? -1 : b.isMe ? 1 : 0));
-  return list.map((item, idx) => ({
-    ...item,
-    rank: idx + 1,
-    zone: idx < 5 ? 'up' : idx >= list.length - 5 ? 'keep' : 'mid',
-  }));
+export function getThisWeekLeague(gameId = 'lipread') {
+  return getGameLeague(gameId, 'this');
 }
 
-export function getLastWeekLeague() {
-  const myNick = getRankNickname();
-  const myAcc = localStorage.getItem('liplab.doka.acc') || 'cap';
-  const joined = getRankJoined();
-  const base = SEEDED_PLAYERS.slice(0, joined ? 29 : 30).map((p, i) => ({
-    nick: p.nick,
-    score: Math.max(6, p.score + ((i % 3) - 1)),
-    acc: ACC_LIST[(i + 2) % ACC_LIST.length],
-    pal: (p.pal + 1) % DOKA_PALETTES.length,
-    isMe: false,
-  }));
-  if (joined) {
-    base.push({ nick: myNick, score: 14, acc: myAcc, pal: 0, isMe: true });
-  }
-  base.sort((a, b) => (b.score - a.score) || (a.isMe ? -1 : b.isMe ? 1 : 0));
-  return base.map((item, idx) => ({
-    ...item,
-    rank: idx + 1,
-    zone: idx < 5 ? 'up' : idx >= base.length - 5 ? 'keep' : 'mid',
-  }));
+export function getLastWeekLeague(gameId = 'lipread') {
+  return getGameLeague(gameId, 'last');
 }
 
-export const HALL_OF_FAME = [
-  { season: '12월 첫째 주', league: '별빛 리그 1위', nick: '맑은 파도 12', score: 34, acc: 'crown', pal: 0 },
-  { season: '11월 넷째 주', league: '별빛 리그 1위', nick: '고요한 아침 19', score: 32, acc: 'beret', pal: 4 },
-  { season: '11월 셋째 주', league: '별빛 리그 1위', nick: '따뜻한 햇살 52', score: 31, acc: 'glasses', pal: 3 },
-  { season: '11월 둘째 주', league: '금 리그 1위', nick: '봄날 산책 44', score: 30, acc: 'cap', pal: 1 },
-  { season: '11월 첫째 주', league: '금 리그 1위', nick: '푸른 기포 08', score: 29, acc: 'leaf', pal: 2 },
-  { season: '10월 넷째 주', league: '은 리그 1위', nick: '시원한 바람 63', score: 28, acc: 'scarf', pal: 5 },
-];
+export const HALL_OF_FAME = getGameHallOfFame('lipread');
+
+/** 랭킹전 결과 화면 공용: 리그 안 내 앞뒤 순위만 (강등·하위 강조 금지, 순위 숨기기 존중) */
+export function renderRankNeighborsBlock(gameId) {
+  const summary = getMyRankSummary(gameId);
+  const cfg = RANK_GAMES[gameId] || RANK_GAMES.lipread;
+
+  if (summary.hideOthers) {
+    return {
+      zoneText: '비공개',
+      html: `<div class="gm1-optin-banner">
+        <span style="font-size:15px;font-weight:700;color:var(--c-ink)">순위 숨기기가 켜져 있어 내 기록만 표시해요.</span>
+      </div>`,
+    };
+  }
+  if (!summary.participated) {
+    return {
+      zoneText: '참여 전',
+      html: `<div class="gm1-optin-banner">
+        <span style="font-size:15px;font-weight:700;color:var(--c-ink)">참여가 꺼져 있어 내 기록만 저장됐어요.</span>
+        <a class="gm1-hard-btn" href="${esc(cfg.boardHref)}">리더보드에서 참여 켜기</a>
+      </div>`,
+    };
+  }
+  if (summary.inKeepZone) {
+    return {
+      zoneText: '유지 구역',
+      html: `<div class="gm1-optin-banner" style="flex-direction:column;align-items:flex-start;gap:6px">
+        <strong style="font-size:16px;color:var(--c-ink)">강등 없이 이번 주 계속 도전할 수 있어요</strong>
+        <span style="font-size:15px;color:var(--c-ink-2)">한 판 더 풀면 이번 주 최고 기록이 바로 올라가요.</span>
+      </div>`,
+    };
+  }
+
+  const zoneText = summary.rank <= 5 ? `승급 구역 · ${summary.rank}위` : `${summary.rank}위 / 30명`;
+  const rows = summary.neighbors.map((p) => `
+    <div class="gm1-lb-row${p.isMe ? ' is-me' : p.zone === 'up' ? ' is-up' : ''}">
+      <span class="gm1-lb-row__rank num">${p.rank}</span>
+      <span class="gm1-lb-row__avatar">${dokaMiniAvatar(p.nick, { size: 36, paletteIdx: p.pal })}</span>
+      <span class="gm1-lb-row__nick">${esc(p.nick)}${p.isMe ? ' (나)' : ''}</span>
+      <span class="gm1-lb-row__score num">${esc(cfg.formatScore(p.score, p.timeSec))}</span>
+    </div>
+  `).join('');
+  return {
+    zoneText,
+    html: `<div class="gm1-hard-list" aria-label="내 리그 앞뒤 순위">${rows}</div>`,
+  };
+}

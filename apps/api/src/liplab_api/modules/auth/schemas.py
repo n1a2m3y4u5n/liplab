@@ -52,6 +52,8 @@ class UserOut(ApiModel):
     kind: str
     email: str
     status: str
+    display_name: str | None = None
+    has_password: bool = True
 
 
 class SessionOut(ApiModel):
@@ -74,3 +76,50 @@ class CurrentSessionOut(ApiModel):
     user: UserOut
     session: SessionOut
     csrf_token: str | None
+
+
+OAuthProvider = Literal["kakao", "naver", "google", "apple"]
+
+
+class OAuthProviderInfo(ApiModel):
+    id: OAuthProvider
+    label: str
+    enabled: bool
+    mode: Literal["oauth", "dev", "disabled"]
+
+
+class OAuthProvidersOut(ApiModel):
+    dev_provider_enabled: bool
+    providers: list[OAuthProviderInfo]
+
+
+class OAuthStartIn(ApiModel):
+    mode: Literal["login", "link"] = "login"
+    next: str = Field(default="/today", max_length=256)
+    app_path: str | None = Field(default=None, max_length=256)
+
+
+class OAuthStartOut(ApiModel):
+    provider: OAuthProvider
+    mode: Literal["login", "link"]
+    authorize_url: str
+    state: str
+    code_challenge: str
+    expires_in: int
+
+
+class AuthIdentityOut(ApiModel):
+    provider: OAuthProvider
+    email: str | None = None
+    linked_at: datetime
+
+
+class IdentitiesOut(ApiModel):
+    has_password: bool
+    identities: list[AuthIdentityOut]
+
+
+class PasswordResetRequestIn(ApiModel):
+    email: str
+
+    _v_email = field_validator("email")(_email)

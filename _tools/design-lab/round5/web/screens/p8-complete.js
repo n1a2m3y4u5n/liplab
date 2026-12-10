@@ -10,6 +10,7 @@ import { haptic, staggerIn } from '../motion.js';
 import { illust } from './dc2-illust.js';
 import { ensurePracticeCSS, EFFORT_LEVELS } from './practice-extra.js';
 import { NOTIFY_TIMES, getNotifyTime, setNotifyTime } from './dc1-extra.js';
+import authClient from '../auth-client.js';
 
 const FROM_COPY = {
   listen: {
@@ -91,10 +92,15 @@ export function render(ctx) {
     label: '힘듦 평정',
   });
 
-  const summaryList = list([
+  const snap = authClient.getCachedSession();
+  const summaryRows = [
     listRow({ title: '새로 익숙해진 소리', icon: 'check-circle', value: copy.familiar }),
     listRow({ title: '내일 복습 예약', icon: 'calendar', value: '공·콩 외 2짝', href: '#/practice/review' }),
-  ], { label: '연습 요약과 다음 예약' });
+  ];
+  if (!snap.authenticated) {
+    summaryRows.push(listRow({ title: '연습 기록 백업하기', icon: 'lock', value: '로그인', href: '#/auth?next=/today' }));
+  }
+  const summaryList = list(summaryRows, { label: '연습 요약과 다음 예약' });
 
   const goalCard = card({
     title: '이번 주 연습 목표를 다 채웠어요',

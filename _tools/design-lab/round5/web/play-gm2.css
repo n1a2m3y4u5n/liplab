@@ -180,6 +180,9 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
+.gm2-ctrl-bar.is-single {
+  grid-template-columns: 1fr;
+}
 .gm2-ctrl-btn {
   min-height: 52px;
   border: 0;
@@ -402,16 +405,18 @@
 .gm2-syl {
   display: inline;
   padding: 1px 1px;
-  border-radius: 6px;
-  transition: background 120ms ease, color 120ms ease;
+  border-radius: 5px;
+  color: #101828;
+  opacity: 1;
 }
 .gm2-syl.is-now {
-  background: var(--c-type-lips);
-  color: #FFFFFF;
-  padding: 1px 4px;
+  background: #FFEDD5;
+  color: #9A3412;
+  box-shadow: inset 0 -3px 0 var(--c-type-lips);
 }
 .gm2-syl.is-done {
-  color: var(--c-ink);
+  color: #101828;
+  opacity: 1;
 }
 
 /* ── 5. 길 찾기 2D 동네 지도 & 7. 소리 숨은그림 2D 장면 ── */

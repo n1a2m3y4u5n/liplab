@@ -95,6 +95,26 @@ export const ROUTES = [
   { id: 'S7', path: '/settings/help', title: '도움말 · 피드백 · 약관', group: '2층 · 설정 세부', layout: 'sub', tab: 'settings', back: '#/settings',
     summary: '자주 묻는 질문, 의견 보내기, 이용 약관과 개인정보 처리 안내', load: () => import('./screens/s7-help.js') },
 
+  // 인증 · 로그인·가입·복구 (4)
+  { id: 'AU1', path: '/auth', title: '로그인', group: '인증 · 로그인과 계정', layout: 'sub', tab: 'settings', back: '#/today',
+    summary: '카카오·네이버·구글·애플 로그인, 이메일로 계속, 로그인 없이 계속', load: () => import('./screens/au-start.js') },
+  { id: 'AU2', path: '/auth/email', title: '이메일 로그인', group: '인증 · 로그인과 계정', layout: 'sub', tab: 'settings', back: '#/auth',
+    summary: '이메일·비밀번호 가입과 로그인, 비밀번호 보기, 칸별 오류 안내', load: () => import('./screens/au-email.js') },
+  { id: 'AU3', path: '/auth/reset', title: '계정 복구', group: '인증 · 로그인과 계정', layout: 'sub', tab: 'settings', back: '#/auth/email',
+    summary: '비밀번호 찾기 안내와 삭제 예정 계정 되살리기', load: () => import('./screens/au-reset.js') },
+  { id: 'AU4', path: '/auth/done', title: '로그인 완료', group: '인증 · 로그인과 계정', layout: 'full', back: '#/today',
+    summary: '로그인·가입 완료 후 원래 자리로 돌아가기(지나가는 화면)', load: () => import('./screens/au-done.js') },
+
+  // 고객 지원 · 문의 (4)
+  { id: 'CS1', path: '/help/contact', title: '문의하기', group: '지원 · 문의', layout: 'sub', tab: 'settings', back: '#/settings/help',
+    summary: '유형 6종, 글로 문의 쓰기, 그림 첨부, 화면 정보 선택 전송', load: () => import('./screens/cs-contact.js') },
+  { id: 'CS2', path: '/help/contact/done', title: '문의 접수 완료', group: '지원 · 문의', layout: 'full', back: '#/settings/help',
+    summary: '접수 번호, 답장 받는 곳, 비로그인 확인 링크', load: () => import('./screens/cs-done.js') },
+  { id: 'CS3', path: '/help/inquiries', title: '내 문의', group: '지원 · 문의', layout: 'sub', tab: 'settings', back: '#/settings/help',
+    summary: '내 문의 목록(상태 칩, 줄 높이 고정) 및 접수 번호 찾기', load: () => import('./screens/cs-list.js') },
+  { id: 'CS4', path: '/help/inquiries/:id', title: '문의 내용', group: '지원 · 문의', layout: 'sub', tab: 'settings', back: '#/help/inquiries',
+    summary: '문의 대화형 상세 및 추가 질문 보내기', load: () => import('./screens/cs-detail.js') },
+
   // 예외 · 오류와 오프라인 (1)
   { id: 'E1', path: '/error', title: '연결 안내', group: '예외 · 오류와 오프라인', layout: 'full', back: '#/today',
     summary: '오프라인·불러오기 실패·없는 경로 안내와 복구', load: () => import('./screens/e1-error.js') },
@@ -109,7 +129,7 @@ export const ROUTES = [
   { id: 'ST4', path: '/story/done', title: '화 마침', group: '스토리 모드', layout: 'full', back: '#/story',
     summary: '어려운 말 복습 자동 등록 및 다음 화 열기', load: () => import('./screens/story-done.js') },
   { id: 'G0', path: '/play', title: '놀이', group: '놀이 · 즐길 콘텐츠', layout: 'tab', tab: 'play',
-    summary: '대표 놀이 4종과 내 최고 기록', load: () => import('./screens/play-hub.js') },
+    summary: '대표 놀이 3종, 가볍게 즐기는 놀이 4종, 5종 놀이 랭킹', load: () => import('./screens/play-hub.js') },
   { id: 'G1', path: '/play/quiz', title: '60초 입모양 퀴즈', group: '놀이 · 즐길 콘텐츠', layout: 'focus', tab: 'play', back: '#/play',
     summary: '3D 얼굴과 큰 보기 4개, 60초 고리, 콤보', load: () => import('./screens/play-quiz.js') },
   { id: 'G2', path: '/play/ball', title: '목소리 공 띄우기', group: '놀이 · 즐길 콘텐츠', layout: 'focus', tab: 'play', back: '#/play',
@@ -118,8 +138,6 @@ export const ROUTES = [
     summary: '카페·편의점·약국·은행 등 8개 상황 챌린지', load: () => import('./screens/play-situation.js') },
   { id: 'G3S', path: '/play/situation', title: '상황 챌린지', group: '놀이 · 즐길 콘텐츠', layout: 'focus', tab: 'play', back: '#/play',
     summary: '8개 상황 소음·속도 단계별 챌린지', load: () => import('./screens/play-situation.js') },
-  { id: 'G4', path: '/play/doka', title: '도카 꾸미기', group: '놀이 · 즐길 콘텐츠', layout: 'sub', tab: 'play', back: '#/play',
-    summary: '옷장과 받은 아이템 60개로 2D 도카 꾸미기', load: () => import('./screens/play-doka.js') },
   { id: 'G5', path: '/play/route', title: '길 찾기 미션', group: '놀이 · 즐길 콘텐츠', layout: 'focus', tab: 'play', back: '#/play',
     summary: '2D 동네 지도에서 안내 음성을 듣고 목적지 찾기(40미션)', load: () => import('./screens/play-route.js') },
   { id: 'G6', path: '/play/twenty', title: '스무고개', group: '놀이 · 즐길 콘텐츠', layout: 'focus', tab: 'play', back: '#/play',
@@ -134,8 +152,8 @@ export const ROUTES = [
     summary: '소리 꺼짐 3D 얼굴 60초 공정 경기', load: () => import('./screens/rank-play.js') },
   { id: 'RK3', path: '/rank/result', title: '독화 랭킹전 결과', group: '독화 랭킹전', layout: 'full', tab: 'play', back: '#/rank',
     summary: '내 점수와 최고 기록, 내 리그 위아래 몇 명과 승급 예상', load: () => import('./screens/rank-result.js') },
-  { id: 'RK4', path: '/rank/board', title: '독화 랭킹전 리더보드', group: '독화 랭킹전', layout: 'sub', tab: 'play', back: '#/rank',
-    summary: '30명 리그 순위표, 승급·유지 구역, 지난주, 명예의 전당', load: () => import('./screens/rank-board.js') },
+  { id: 'RK4', path: '/rank/board', title: '놀이 랭킹 리더보드', group: '독화 랭킹전', layout: 'sub', tab: 'play', back: '#/play',
+    summary: '5종 놀이 30명 리그 순위표, 승급·유지 구역, 지난주, 명예의 전당', load: () => import('./screens/rank-board.js') },
 ];
 
 export const ROUTE_MAP = new Map(ROUTES.map((r) => [r.path, r]));

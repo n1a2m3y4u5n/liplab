@@ -1,42 +1,103 @@
-// ST4 · 스토리 화 끝 — 어려운 말 복습 등록 1줄 알림 + 다음 화 열기
-import { button, doka, icon, esc } from '../components.js';
-import { SERIES_LIST } from '../data.js';
+// ST4 · 스토리 화 마침 — 완주 배지 · 장면 그림 목록 · 다음 화 (도카 아이템 보상 제외)
+import { appHeader, button, progress, esc } from '../components.js';
 import { staggerIn } from '../motion.js';
+import {
+  getEpisode,
+  creditLine,
+  STORY_SCENE_ART,
+  markEpisodeDone,
+  seasonDoneCount,
+} from './story-data.js';
+import { ensureStoryCSS, badgeArt, sceneThumbArt, SEASON_PALETTES } from './story-art.js';
 
 export function render(ctx) {
-  const epNum = Number(ctx?.query?.get('ep')) || 3;
-  const s1 = SERIES_LIST[0];
-  const ep = s1.episodes.find((e) => e.n === epNum) || s1.episodes[2];
-  const nextEp = s1.episodes.find((e) => e.n === epNum + 1);
+  ensureStoryCSS();
+  const sNum = Number(ctx?.query?.get('s')) || 1;
+  const epNum = Number(ctx?.query?.get('ep')) || 1;
+  const { season, ep } = getEpisode(sNum, epNum);
+  const prog = markEpisodeDone(season.n, ep.n);
+  const doneCnt = seasonDoneCount(prog, season);
+  const nextEp = season.episodes.find((e) => e.n === ep.n + 1);
+  const pal = SEASON_PALETTES[season.n] || SEASON_PALETTES[1];
 
-  const wordChips = ep.hardWords.map((w) => `
-    <span style="padding:8px 14px;border-radius:999px;background:var(--c-brand-tint);color:var(--c-brand-ink);font-size:15px;font-weight:800">${esc(w)}</span>
-  `).join('');
+  // 이 화에서 열어 본 장면 그림 ID 집합
+  const seenArt = new Set();
+  season.episodes.forEach((e) => {
+    if (e.n <= ep.n || prog.done?.[`s${season.n}-e${e.n}`]) {
+      (e.scenes || []).forEach((sc) => { if (sc.artId) seenArt.add(sc.artId); });
+    }
+  });
 
-  return `<div class="page">
-    <div class="v4-ob-shell">
-      <section class="v4-ob-visual" style="background:linear-gradient(145deg,#FFF7EE 0%,#FFE7CC 100%)" data-stagger aria-label="화 완료 축하">
-        <span class="v4-kicker" data-type="story">${esc(s1.season)} · ${ep.n}화 마침</span>
-        ${doka({ pose: 'cheer', size: 120, label: '축하하는 도카' })}
-        <h1 class="v4-h1">‘${esc(ep.title)}’을 마쳤어요</h1>
+  const artCards = (season.sceneArtIds || []).slice(0, 6).map((aid) => {
+    const info = STORY_SCENE_ART[aid] || { id: aid, title: '이야기 장면' };
+    const unlocked = seenArt.has(aid);
+    return `<div class="st-art-item${unlocked ? '' : ' is-locked'}">
+      ${sceneThumbArt(aid, season.n, { unlocked })}
+      <strong class="st-art-title">${esc(info.title)}</strong>
+      <span class="st-art-state">${unlocked ? '열림' : '다음 화에서 열림'}</span>
+    </div>`;
+  }).join('');
+
+  return `<div class="page st-page">
+    ${appHeader({ title: `시즌 ${season.n} · ${ep.n}화 마침`, back: `#/story?s=${season.n}`, settings: false })}
+
+    <div class="st-done-grid">
+      <section class="st-done-left" data-stagger aria-label="화 완료와 시즌 완주 배지">
+        <div class="st-hero__meta">
+          <span class="st-num-tag num">시즌 ${season.n} · ${ep.n}화 완료</span>
+          <span class="st-state-tag is-ready num">${doneCnt}/${season.episodeCount}화</span>
+        </div>
+        <h1 class="v4-h1" style="margin:0">‘${esc(ep.title)}’을 마쳤어요</h1>
+
+        <div class="st-badge-card" style="--st-pal-bg:${pal.bg}">
+          ${badgeArt(season.n, { size: 72 })}
+          <div>
+            <p class="st-badge-name">${esc(season.badge.name)}</p>
+            <p class="st-badge-desc">${esc(season.badge.description)}</p>
+          </div>
+        </div>
+
+        <div>
+          <div class="st-sec-head" style="margin-bottom:6px">
+            <span class="st-sec-count">시즌 완주 배지 진행</span>
+            <strong class="st-sec-count num">${doneCnt} / ${season.episodeCount}화</strong>
+          </div>
+          ${progress({ value: doneCnt, max: season.episodeCount, size: 'tank', label: '시즌 진행률' })}
+        </div>
+
+        <div class="st-actions-row">
+          ${nextEp
+            ? button({
+                label: `다음 화(${nextEp.n}화) 보기`,
+                variant: 'primary',
+                iconRight: 'arrow-right',
+                href: `#/story/intro?s=${season.n}&ep=${nextEp.n}`,
+              })
+            : button({
+                label: '다른 시즌 고르기',
+                variant: 'primary',
+                iconRight: 'arrow-right',
+                href: '#/story',
+              })}
+          ${button({ label: '시즌 목록으로', variant: 'secondary', href: `#/story?s=${season.n}` })}
+        </div>
       </section>
 
-      <section class="v4-ob-panel" data-stagger aria-label="복습 등록과 다음 화">
-        <div class="v4-surface" style="padding:22px 24px;display:flex;flex-direction:column;gap:14px">
-          <p style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;color:var(--c-ink)">
-            ${icon('check-circle', { size: 'sm', fill: true })}
-            <span>이 화의 어려운 말 ${ep.hardWords.length}개가 복습에 들어갔어요</span>
-          </p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px">${wordChips}</div>
+      <section class="st-done-right" data-stagger aria-label="시즌 장면 그림 목록">
+        <div class="st-sec-head" style="margin-bottom:0">
+          <h2 class="st-sec-title">장면 그림 목록</h2>
+          <span class="st-sec-count num">${seenArt.size}/${(season.sceneArtIds || []).length}장 열림</span>
         </div>
-
-        <div class="v4-ob-actions">
-          ${button({ label: nextEp ? `다음 화(${nextEp.n}화) 열기` : '시즌 목록으로', variant: 'primary', iconRight: 'arrow-right', href: nextEp ? `#/story/intro?ep=${nextEp.n}` : '#/story' })}
-          ${button({ label: '오늘 화면으로', variant: 'secondary', href: '#/today' })}
-        </div>
+        <div class="st-art-grid">${artCards}</div>
       </section>
     </div>
+
+    <footer class="st-credit-foot">
+      <span>${esc(creditLine(season))}</span>
+    </footer>
   </div>`;
 }
 
-export function mount(root) { staggerIn(root); }
+export function mount(root) {
+  staggerIn(root);
+}

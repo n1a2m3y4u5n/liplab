@@ -1,0 +1,97 @@
+{
+  "flows": {
+    "guestInquiry": {
+      "errorScreenPreselectedBug": true,
+      "ticketNo": "LP-20261210-87BCFE",
+      "lookupDetailLoaded": true,
+      "attachmentRendered": true
+    },
+    "loggedInInquiry": {
+      "prefilledEmailMatchesUser": true,
+      "userTicketNo": "LP-20261210-FDEEE2",
+      "statusBefore": "접수",
+      "cliOut": "Replied to LP-20261210-FDEEE2 (status=answered)",
+      "statusAfter": "답변 완료",
+      "staffReplyVisible": true,
+      "msgCountAfterFollowup": 3
+    }
+  },
+  "shots": [
+    {
+      "name": "S7-help",
+      "tag": "390",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\S7-help-390.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "S7-help",
+      "tag": "1512",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\S7-help-1512.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "E1-error",
+      "tag": "390",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\E1-error-390.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "E1-error",
+      "tag": "1512",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\E1-error-1512.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "CS1-contact",
+      "tag": "390",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\CS1-contact-390.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "CS1-contact",
+      "tag": "1512",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\CS1-contact-1512.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "CS2-done",
+      "tag": "390",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\CS2-done-390.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "CS2-done",
+      "tag": "1512",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\CS2-done-1512.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "CS3-list",
+      "tag": "390",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\CS3-list-390.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "CS3-list",
+      "tag": "1512",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\CS3-list-1512.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "CS4-detail",
+      "tag": "390",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\CS4-detail-390.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "CS4-detail",
+      "tag": "1512",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\CS4-detail-1512.png",
+      "overflowPx": 0
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "failedUrls": [],
+  "overflows": []
+}

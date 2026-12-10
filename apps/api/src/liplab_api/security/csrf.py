@@ -19,7 +19,11 @@ from ..errors import AppError
 from .crypto import b64e
 
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
-ALLOWED_BODY_TYPES = frozenset({"application/json", "application/problem+json", "audio/wav", "audio/x-wav", "audio/wave"})
+ALLOWED_BODY_TYPES = frozenset({
+    "application/json", "application/problem+json",
+    "audio/wav", "audio/x-wav", "audio/wave",
+    "image/png", "image/jpeg", "image/webp",
+})
 
 
 def csrf_token(csrf_secret: bytes, session_id: uuid.UUID) -> str:

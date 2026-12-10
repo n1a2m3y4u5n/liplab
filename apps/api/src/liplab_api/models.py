@@ -4,7 +4,7 @@ from __future__ import annotations
 from .db import Base
 from .jobs.models import Job
 from .modules.adaptive.models import Confusion, ItemRating, SkillEstimate, Staircase
-from .modules.auth.models import AuthSession, LoginAttempt, User
+from .modules.auth.models import AuthIdentity, AuthSession, LoginAttempt, OAuthState, User
 from .modules.content.models import Item, ItemPhoneme, Phoneme
 from .modules.billing.models import BillingEvent
 from .modules.entitlements.models import EntitlementGrant, EntitlementWouldBlock, FeatureFlag, UsageCount
@@ -15,6 +15,7 @@ from .modules.practice.models import PracticeLogDigest, PracticeLogSession
 from .modules.privacy.models import Consent
 from .modules.review.models import SrsCard
 from .modules.sharing.models import CareLink, LinkCode
+from .modules.support.models import SupportAttachment, SupportMessage, SupportTicket
 from .modules.training.models import Attempt, TrainingSession
 from .security.audit import AuditLog
 from .security.keyring import KeyRingEntry
@@ -22,6 +23,7 @@ from .security.keyring import KeyRingEntry
 __all__ = [
     "Attempt",
     "AuditLog",
+    "AuthIdentity",
     "AuthSession",
     "BillingEvent",
     "Base",
@@ -41,6 +43,7 @@ __all__ = [
     "LearnerProfile",
     "LinkCode",
     "LoginAttempt",
+    "OAuthState",
     "Phoneme",
     "PracticeLogDigest",
     "PracticeLogSession",
@@ -48,6 +51,9 @@ __all__ = [
     "SoundCheck",
     "SrsCard",
     "Staircase",
+    "SupportAttachment",
+    "SupportMessage",
+    "SupportTicket",
     "TrainingSession",
     "User",
     "UsageCount",

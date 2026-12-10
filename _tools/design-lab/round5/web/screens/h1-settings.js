@@ -8,6 +8,7 @@ import { haptic, staggerIn } from '../motion.js';
 import {
   useCss, prefs, setPref, applyPrefs, get, PREF_LABEL, NOTIFY_TIMES, getNotifyTime, setNotifyTime,
 } from './dc1-extra.js';
+import authClient from '../auth-client.js';
 
 const SPEED_LABELS = { '0.5': '0.5배', '0.75': '0.75배', '1': '보통', '1.25': '1.25배' };
 
@@ -18,13 +19,18 @@ function getGroups() {
   const notifyTime = getNotifyTime();
   const viewVal = p.big ? `${p.size || '125'}%` : (p.bigbtn ? '큰 버튼' : '보통');
 
+  const snap = authClient.getCachedSession();
+  const acctVal = snap.authenticated ? authClient.formatAccountLabel(snap.user) : '로그인 안 함';
+  const acctHeroTitle = snap.authenticated ? `${acctVal} · 백업 켜짐` : '기기 안 저장';
+  const acctHeroMeta = snap.authenticated ? '연결 수단 · 기기 관리' : '내보내기 · 삭제 가능';
+
   return [
     { id: 'profile', title: '내 정도 자세히', icon: 'ear', value: deviceVal, illust: 'intro-personal', heroTitle: `${USER.name}님 · ${deviceVal}`, heroMeta: '정밀 소리 체크 · 청력 검사표' },
     { id: 'display', title: '보기', icon: 'text-aa', value: viewVal, illust: 'intro-feat-cards', heroTitle: '보기와 화면', heroMeta: `글자 ${p.size || '100'}% · ${p.bigbtn ? '큰 버튼' : '기본 버튼'}` },
     { id: 'sound', title: '소리와 속도', icon: 'speaker', value: SPEED_LABELS[speedVal] || '보통', illust: 'intro-feat-listen', heroTitle: `기본 속도 ${SPEED_LABELS[speedVal] || '보통'}`, heroMeta: p.autoplay !== false ? '자동 재생 켜짐' : '자동 재생 꺼짐' },
     { id: 'notify', title: '알림', icon: 'bell', value: notifyTime ? `매일 ${notifyTime}` : '꺼짐', illust: 'app-welcome', heroTitle: notifyTime ? `매일 ${notifyTime}` : '알림 꺼짐', heroMeta: '매일 연습 알림' },
     { id: 'plans', title: '요금제', icon: 'heart', value: '지금은 무료', illust: 'app-plan', heroTitle: '지금은 모두 무료', heroMeta: '자동 결제 없음' },
-    { id: 'account', title: '계정과 데이터', icon: 'lock', value: '로그인 안 함', illust: 'app-empty-history', heroTitle: '기기 안 저장', heroMeta: '내보내기 · 삭제 가능' },
+    { id: 'account', title: '계정과 데이터', icon: 'lock', value: acctVal, illust: 'app-empty-history', heroTitle: acctHeroTitle, heroMeta: acctHeroMeta },
     { id: 'help', title: '도움말', icon: 'question', value: '약관·문의', illust: 'intro-hero', heroTitle: '도움말과 약관', heroMeta: 'FAQ · 의견 · 약관' },
   ];
 }
@@ -94,11 +100,18 @@ function renderGroupRows(id) {
     return linkLine({ label: '요금제 자세히 보기', icon: 'heart', value: '지금은 무료', href: '#/settings/plans' });
   }
   if (id === 'account') {
-    return linkLine({ label: '계정·내 데이터 관리', icon: 'lock', value: '로그인 안 함', href: '#/settings/account' });
+    const snap = authClient.getCachedSession();
+    const val = snap.authenticated ? authClient.formatAccountLabel(snap.user) : '로그인 안 함';
+    return linkLine({ label: '계정·내 데이터 관리', icon: 'lock', value: val, href: '#/settings/account' });
   }
+  const hiddenCount = window.liplabHowto?.getHidden?.().length ?? 0;
   return `
     ${linkLine({ label: '도움말 · 피드백 · 약관', icon: 'question', value: '열기', href: '#/settings/help' })}
     ${linkLine({ label: '첫 시작 화면 다시 보기', icon: 'play', value: '3화면', href: '#/onboarding/welcome' })}
+    <button type="button" class="h1-row is-link" data-howto-reset data-ripple>
+      <span class="h1-row__left">${icon('replay', { size: 'sm' })}<span class="h1-row__title">사용법 다시 보기</span></span>
+      <span class="h1-row__right"><span class="h1-row__val num">${hiddenCount ? `${hiddenCount}개 숨김` : '초기화'}</span>${icon('caret-right', { size: 'sm' })}</span>
+    </button>
   `;
 }
 
@@ -227,9 +240,24 @@ export function mount(root, ctx) {
         rerender();
       });
     });
+    slot.querySelectorAll('[data-howto-reset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic('select');
+        if (window.liplabHowto?.reset) {
+          window.liplabHowto.reset();
+        } else {
+          try { localStorage.removeItem('liplab.howto.hidden'); } catch { /* ignore */ }
+        }
+        toast('숨긴 사용법 팝업을 모두 다시 보게 했어요', { icon: 'check-circle' });
+        rerender();
+      });
+    });
   }
 
   bind();
   staggerIn(root);
-  return () => { if (cleanSlot) cleanSlot(); };
+  let alive = true;
+  const unsub = authClient.subscribe(() => { if (alive) rerender(); });
+  authClient.getSession().then(() => { if (alive) rerender(); });
+  return () => { alive = false; unsub(); if (cleanSlot) cleanSlot(); };
 }

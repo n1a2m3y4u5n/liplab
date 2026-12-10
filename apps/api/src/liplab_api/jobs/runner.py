@@ -34,7 +34,16 @@ async def _purge_account(db: AsyncSession, provider: KeyProvider, audit: AuditWr
     return "purged"
 
 
-HANDLERS: dict[str, Any] = {"account.purge": _purge_account}
+async def _mail_send(db: AsyncSession, provider: KeyProvider, audit: AuditWriter, job: Job, now: datetime) -> str:
+    from ..modules.support.service import write_mail_outbox_file
+
+    return await write_mail_outbox_file(db, KeyRing(db, provider), job)
+
+
+HANDLERS: dict[str, Any] = {
+    "account.purge": _purge_account,
+    "mail.send": _mail_send,
+}
 
 
 async def run_due_jobs(

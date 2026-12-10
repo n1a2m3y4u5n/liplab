@@ -95,6 +95,8 @@ def test_never_quietly_dev(tmp_path, monkeypatch) -> None:
     refuses("https://", env="prod", cors_origins=["http://app.example.kr"], same_origins=["https://api.example.kr"])
     refuses("https://", env="prod", cors_origins=["https://app.example.kr"])  # the default same_origins are http
     refuses("BILLING_DEV_SECRET", env="prod", billing_dev_secret="x" * 32, **PROD_ORIGINS)
+    refuses("LIPLAB_OAUTH_DEV_PROVIDER", env="prod", oauth_dev_provider=True, **PROD_ORIGINS)
+    refuses("LIPLAB_OAUTH_DEV_PROVIDER", env="test", oauth_dev_provider=True)
     refuses("LIPLAB_WORKERS", env="prod", workers=4, **PROD_ORIGINS)
     monkeypatch.setenv("WEB_CONCURRENCY", "3")
     refuses("LIPLAB_WORKERS", env="prod", **PROD_ORIGINS)

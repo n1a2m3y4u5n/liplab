@@ -13,7 +13,7 @@ from ...jobs.models import Job
 from ...models import LEARNER_TABLES
 from ...security.keyring import OWNER_LEARNER, OWNER_USER, KeyRing
 from ..adaptive.models import Confusion, SkillEstimate, Staircase
-from ..auth.models import AuthSession, LoginAttempt, User
+from ..auth.models import AuthIdentity, AuthSession, LoginAttempt, OAuthState, User
 from ..billing.models import BillingEvent
 from ..entitlements.models import EntitlementGrant, EntitlementWouldBlock, UsageCount
 from ..hearing.models import HearingProfile, SoundCheck
@@ -23,6 +23,9 @@ from ..learners.service import comm_mode_of
 from ..practice.service import learner_rows, open_session
 from ..review.models import SrsCard
 from ..sharing.models import CareLink, LinkCode
+from ..support.models import SupportAttachment, SupportTicket
+from ..support.service import export_user_tickets, purge_ticket
+from ...security.keyring import OWNER_ATTACHMENT, OWNER_LEARNER, OWNER_USER, KeyRing
 from ..training.models import Attempt, TrainingSession
 from .models import Consent
 
@@ -165,6 +168,20 @@ async def export_user(db: AsyncSession, keys: KeyRing, user: User) -> dict[str, 
     usage = (await db.execute(select(UsageCount).where(UsageCount.user_id == user.id).order_by(UsageCount.day))).scalars()
     billing = (await db.execute(select(BillingEvent).where(BillingEvent.user_id == user.id).order_by(BillingEvent.created_at))).scalars()
     sessions = (await db.execute(select(AuthSession).where(AuthSession.user_id == user.id))).scalars()
+    identities_rows = (
+        await db.execute(select(AuthIdentity).where(AuthIdentity.user_id == user.id).order_by(AuthIdentity.created_at))
+    ).scalars().all()
+    identities_out = [
+        {
+            **_plain(i, skip={"subject_bidx"}),
+            "email": (
+                await keys.open(OWNER_USER, user.id, "auth_identities", "email_enc", i.id, i.email_enc)
+                if i.email_enc is not None
+                else None
+            ),
+        }
+        for i in identities_rows
+    ]
     # Learners who share with this account (as a therapist or guardian): the link only, never their data.
     viewing = [
         {
@@ -187,6 +204,8 @@ async def export_user(db: AsyncSession, keys: KeyRing, user: User) -> dict[str, 
         "usage_counts": [_plain(u) for u in usage],
         "billing_events": [_plain(b) for b in billing],
         "auth_sessions": [_plain(s) for s in sessions],
+        "auth_identities": identities_out,
+        "support_tickets": await export_user_tickets(db, keys, user.id),
         "learners": learners_out,
         "shared_with_me": viewing,
     }
@@ -233,8 +252,18 @@ async def purge_account(db: AsyncSession, keys: KeyRing, user_id: uuid.UUID) -> 
     learner_ids = (await db.execute(select(LearnerProfile.id).where(LearnerProfile.owner_user_id == user_id))).scalars().all()
     for lid in learner_ids:
         await purge_learner(db, keys, lid)
+    ticket_ids = (await db.execute(select(SupportTicket.id).where(SupportTicket.user_id == user_id))).scalars().all()
+    for tid in ticket_ids:
+        await purge_ticket(db, keys, tid)
+    unattached = (
+        await db.execute(select(SupportAttachment.id).where(SupportAttachment.uploader_user_id == user_id))
+    ).scalars().all()
+    for aid in unattached:
+        await keys.destroy(OWNER_ATTACHMENT, aid)
+    if unattached:
+        await db.execute(delete(SupportAttachment).where(SupportAttachment.uploader_user_id == user_id))
     await db.execute(delete(LoginAttempt).where(LoginAttempt.key == user.email_bidx))
-    for model in (AuthSession, Consent, EntitlementGrant, EntitlementWouldBlock):
+    for model in (AuthIdentity, AuthSession, OAuthState, Consent, EntitlementGrant, EntitlementWouldBlock):
         await db.execute(delete(model).where(model.user_id == user_id))
     await db.execute(delete(User).where(User.id == user_id))
     await keys.destroy(OWNER_USER, user_id)

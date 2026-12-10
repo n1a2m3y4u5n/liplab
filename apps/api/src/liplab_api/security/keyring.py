@@ -26,6 +26,8 @@ from .crypto import (
 
 OWNER_USER = "user"
 OWNER_LEARNER = "learner"
+OWNER_TICKET = "ticket"
+OWNER_ATTACHMENT = "attachment"
 
 
 class KeyRingEntry(Base, IdMixin, TimestampMixin):

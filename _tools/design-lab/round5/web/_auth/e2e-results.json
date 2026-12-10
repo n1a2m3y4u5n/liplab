@@ -1,0 +1,142 @@
+{
+  "flows": {
+    "tailnetOriginHeaderCheck": {
+      "status": 201,
+      "acao": "https://main-desk.tailab68ec.ts.net",
+      "hasHostCookie": true,
+      "hasCsrf": true
+    },
+    "tailnetServerDown": {
+      "warnText": "지금은 로그인할 수 없어요, 연습은 그대로 돼요",
+      "hasExactNotice": true,
+      "afterSkipHash": "#/today",
+      "pageErrors": []
+    },
+    "emailLifecycle": {
+      "pwTypeVisible": "text",
+      "persistedAfterReload": true,
+      "settingsShowsNickname": true,
+      "sessionCountBefore": 2,
+      "sessionCountAfter": 1,
+      "revokedOtherDevice": true,
+      "reLoginAndLogoutOk": true
+    },
+    "socialKakaoGoogle": {
+      "devPageClearlyMarked": true,
+      "kakaoSignupAndGoogleLinkOk": true,
+      "kakaoUnlinkOk": true,
+      "lastMethodGuarded": true
+    },
+    "rankingNextReturn": {
+      "requireLoginReturnedFalseWhenLoggedOut": true,
+      "redirectedToAuthWithNext": true,
+      "doneBtnText": "독화 랭킹전으로 돌아가기",
+      "returnedToRank": true
+    },
+    "sameEmailNotAutoMerged": {
+      "redirectedHash": "#/auth/email?mode=login&reason=link_existing&provider=naver&next=%2Ftoday",
+      "bannerText": "이 이메일로 이미 가입된 계정이 있어요. 로그인한 뒤 계정 화면에서 네이버 계정을 연결해 주세요."
+    }
+  },
+  "shots": [
+    {
+      "name": "AU1-start",
+      "tag": "390",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\AU1-start-390.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "AU1-start",
+      "tag": "1512",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\AU1-start-1512.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "AU2-email",
+      "tag": "390",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\AU2-email-390.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "AU2-email",
+      "tag": "1512",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\AU2-email-1512.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "AU3-reset",
+      "tag": "390",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\AU3-reset-390.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "AU3-reset",
+      "tag": "1512",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\AU3-reset-1512.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "S6-logged-out",
+      "tag": "390",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\S6-logged-out-390.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "S6-logged-out",
+      "tag": "1512",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\S6-logged-out-1512.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "AU4-done",
+      "tag": "390",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\AU4-done-390.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "AU4-done",
+      "tag": "1512",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\AU4-done-1512.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "S6-logged-in",
+      "tag": "390",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\S6-logged-in-390.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "S6-logged-in",
+      "tag": "1512",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\S6-logged-in-1512.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "H1-settings-in",
+      "tag": "390",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\H1-settings-in-390.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "H1-settings-in",
+      "tag": "1512",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\H1-settings-in-1512.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "DEV-kakao",
+      "tag": "390",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\DEV-kakao-390.png",
+      "overflowPx": 0
+    },
+    {
+      "name": "DEV-kakao",
+      "tag": "1512",
+      "file": "D:\\work\\liplab-next\\_tools\\design-lab\\round5\\web\\_auth\\DEV-kakao-1512.png",
+      "overflowPx": 0
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "overflows": []
+}

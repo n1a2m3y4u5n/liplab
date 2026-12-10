@@ -1,7 +1,6 @@
-// S7 · 도움말 · 피드백 · 약관 (사장님 결정 0025: 한 화면으로 합쳐 설정 맨 아래 한 줄에서 진입)
-import { appHeader, button, field, notice, toast, doka, icon, esc } from '../components.js';
-import { NOTICE } from '../data.js';
-import { haptic, staggerIn } from '../motion.js';
+// S7 · 도움말 · 문의 · 약관 (전화 문의 없음 — 글로만 문의하기 큰 타일 + 내 문의 줄 연결)
+import { appHeader, listRow, doka, icon, esc } from '../components.js';
+import { staggerIn } from '../motion.js';
 import { useCss } from './dc1-extra.js';
 
 const FAQ = [
@@ -22,44 +21,39 @@ const PRIVACY_SECTIONS = [
   ['이 기기에만 남는 정보', '청력 검사표 숫자(오디오그램), 비진단 소리 체크 결과, 말하기 연습 목소리, 대화 카드 문장은 서버로 보내지 않고 이 기기 안에만 보관합니다.'],
   ['선택 백업 시 보관하는 정보', '계정을 만들어 백업을 켠 경우에만 이메일과 연습 진행 기록(들은 소리, 고른 답, 걸린 시간, 힘듦 평정)을 암호화해 저장합니다.'],
   ['건강정보 별도 동의와 철회', '청력 검사표와 소리 체크는 별도 동의 후에만 기기에 저장되며, 설정의 ‘계정·내 데이터’에서 언제든 동의를 거두고 즉시 지울 수 있습니다.'],
-  ['문의 방법', '전화 통화를 강요하지 않습니다. 왼쪽 의견 보내기 칸이나 이메일(help@liplab.example)로 글로 문의하시면 확인 후 안내해 드려요.'],
+  ['문의 내용 보관', '문의를 보내시면 답장 이메일과 내용을 암호화해 보관(기본 3년)하며, 계정 삭제 시 함께 파기합니다.'],
 ];
 
 export function render() {
   useCss();
-  return `<div class="page dc1-page">
-    ${appHeader({ title: '도움말 · 피드백 · 약관', back: '#/settings', settings: false })}
+  return `<div class="page dc1-page au-page">
+    ${appHeader({ title: '도움말 · 문의 · 약관', back: '#/settings', settings: false })}
     <div class="dc1-split dc1-split--66">
       <div class="dc1-col" data-stagger>
+        <section class="dc1-panel" aria-label="글로 문의하기">
+          <h2>문의하기</h2>
+          <a class="cs-help-tile" href="#/help/contact?from=/settings/help" id="s7-contact-tile" data-ripple>
+            <span class="cs-help-tile__left">
+              ${icon('chat', { size: 'md' })}
+              <span>글로 문의하기</span>
+            </span>
+            ${icon('arrow-right', { size: 'sm' })}
+          </a>
+          <div class="dc1-rows dc1-done-rows">
+            ${listRow({ title: '내 문의 보기', icon: 'list', value: '답변 확인', href: '#/help/inquiries', attrs: { id: 's7-inquiries-row' } })}
+          </div>
+        </section>
+
         <section class="dc1-panel" aria-label="자주 묻는 질문">
           <div class="dc1-help__top">
             ${doka({ pose: 'think', size: 72, label: '도움을 주는 도카' })}
             <div>
               <h2 class="dc1-h2">자주 묻는 질문</h2>
-              <p class="dc1-plain" style="margin-top:4px">궁금한 점을 먼저 찾아보시고, 불편한 곳은 아래에서 알려 주세요.</p>
             </div>
           </div>
           <div class="dc1-help">
             ${FAQ.map(([q, a]) => `<details><summary><span>${esc(q)}</span>${icon('caret-down', { size: 'xs' })}</summary><p>${esc(a)}</p></details>`).join('')}
           </div>
-        </section>
-
-        <section class="dc1-panel" aria-label="피드백 보내기">
-          <h2>불편한 점 · 바라는 점 보내기</h2>
-          <p class="dc1-plain">전화하지 않고 글로 바로 남길 수 있어요. 화면이 작거나 헷갈리는 곳을 알려 주시면 고치는 데 바로 써요.</p>
-          <form id="s7-fb-form" class="dc1-invite" novalidate>
-            ${field({
-              label: '의견 내용',
-              multiline: true,
-              placeholder: '예: 병원 상황 대화에 약국 표현도 있으면 좋겠어요',
-              help: '한 줄만 적어 주셔도 꼼꼼히 읽어 볼게요.',
-              id: 's7-fb-text',
-              name: 'feedback',
-            })}
-            <div class="dc1-actions">
-              ${button({ label: '피드백 보내기', variant: 'primary', id: 's7-fb-send', icon: 'chat' })}
-            </div>
-          </form>
         </section>
       </div>
 
@@ -100,43 +94,5 @@ export function render() {
 }
 
 export function mount(root) {
-  const form = root.querySelector('#s7-fb-form');
-  const ta = root.querySelector('#s7-fb-text');
-  const sendBtn = root.querySelector('#s7-fb-send');
-  const fieldWrap = ta?.closest('.field');
-  const helpEl = fieldWrap?.querySelector('.field__help');
-  const defaultHelp = '한 줄만 적어 주셔도 꼼꼼히 읽어 볼게요.';
-
-  const clearError = () => {
-    fieldWrap?.classList.remove('is-error');
-    if (helpEl) helpEl.textContent = defaultHelp;
-    ta?.removeAttribute('aria-invalid');
-  };
-
-  ta?.addEventListener('input', () => {
-    if (ta.value.trim()) clearError();
-  });
-
-  const submit = () => {
-    const val = (ta?.value || '').trim();
-    if (!val) {
-      fieldWrap?.classList.add('is-error');
-      if (helpEl) helpEl.textContent = '내용을 한 글자 이상 적어 주세요.';
-      ta?.setAttribute('aria-invalid', 'true');
-      ta?.focus();
-      haptic('err');
-      return;
-    }
-    clearError();
-    ta.value = '';
-    haptic('ok');
-    toast('보내 주셔서 고마워요', { icon: 'heart' });
-  };
-
-  form?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    submit();
-  });
-  sendBtn?.addEventListener('click', submit);
   staggerIn(root);
 }

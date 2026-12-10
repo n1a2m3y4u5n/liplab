@@ -45,7 +45,8 @@ class ConsentOut(ApiModel):
 
 
 class DeleteIn(ApiModel):
-    password: str = Field(min_length=1, max_length=256)  # re-authentication for a sensitive change
+    password: str | None = Field(default=None, min_length=1, max_length=256)  # password accounts: re-authentication
+    confirm_email: str | None = Field(default=None, min_length=1, max_length=254)  # social-only accounts: email re-entry
 
 
 class DeleteOut(ApiModel):
@@ -96,14 +97,21 @@ async def privacy_export(ctx: Ctx = Depends(get_ctx)) -> Response:
 @router.delete("/me", response_model=DeleteOut, status_code=202)
 async def privacy_delete_account(body: DeleteIn, response: Response, ctx: Ctx = Depends(get_ctx)) -> DeleteOut:
     """Lock now, purge after the grace period (rows deleted, every DEK destroyed). Undo with POST /auth/restore."""
-    try:
-        # Counts toward the login lock like any password check (security review M1): a stolen session can't be used
-        # to guess the password through this route.
-        await verify_credentials(ctx, await user_email(ctx, ctx.user), body.password)
-    except AppError as exc:
-        if exc.code == "INVALID_CREDENTIALS":
-            raise AppError(403, "REAUTH_FAILED") from exc
-        raise
+    email = await user_email(ctx, ctx.user)
+    if ctx.user.password_hash:
+        if not body.password:
+            raise AppError(403, "REAUTH_FAILED")
+        try:
+            # Counts toward the login lock like any password check (security review M1): a stolen session can't be used
+            # to guess the password through this route.
+            await verify_credentials(ctx, email, body.password)
+        except AppError as exc:
+            if exc.code == "INVALID_CREDENTIALS":
+                raise AppError(403, "REAUTH_FAILED") from exc
+            raise
+    else:
+        if not body.confirm_email or body.confirm_email.strip().lower() != email.strip().lower():
+            raise AppError(403, "REAUTH_FAILED", "가입한 이메일을 그대로 입력해 주세요.")
     purge_after = await request_deletion(ctx.db, ctx.user, ctx.settings.deletion_grace_days)
     await ctx.db.commit()
     response.delete_cookie(ctx.settings.cookie_name, path="/", secure=ctx.settings.cookie_secure, httponly=True, samesite="lax")

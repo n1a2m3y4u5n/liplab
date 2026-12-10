@@ -91,7 +91,8 @@ class EdgeMiddleware:
         # Body cap, app-wide and before routing, auth or JSON parsing. A declared length over it is refused without
         # reading; a chunked (or lying) body is counted as it arrives and refused at the first byte over it. Routes
         # with a tighter cap (speaking audio, billing webhooks) also count with read_capped().
-        limit = settings.max_body_bytes
+        # Support image uploads allow up to 5 MB per single image (verified & EXIF-stripped in the route).
+        limit = 5 * 1024 * 1024 if scope["path"] == "/api/v1/support/attachments" else settings.max_body_bytes
         headers = dict(scope.get("headers", []))
         declared = headers.get(b"content-length")
         if declared is not None and declared.isdigit() and int(declared) > limit:

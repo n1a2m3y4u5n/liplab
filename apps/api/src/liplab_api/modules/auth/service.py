@@ -17,12 +17,13 @@ from ...deps import Ctx, token_hash
 from ...errors import AppError
 from ...ids import utcnow, uuid7
 from ...security.crypto import blind_index
-from ...security.keyring import OWNER_USER
+from ...security.keyring import OWNER_LEARNER, OWNER_USER
 from ...security.passwords import check_policy
 from ...security.ratelimit import ip_subject
+from ..learners.models import LearnerProfile
 from ..learners.service import create_learner
 from ..privacy.service import record_consent
-from .models import AuthSession, LoginAttempt, User
+from .models import AuthIdentity, AuthSession, LoginAttempt, User
 
 TERMS_VERSION = "2026-12"
 
@@ -152,7 +153,7 @@ async def verify_credentials(ctx: Ctx, email: str, password: str, *, lock: bool 
             await ctx.audit("auth.lock", outcome="denied", target=f"bidx:{bidx[:12]}")
             raise
     user = await find_user(ctx.db, bidx)
-    if user is None:
+    if user is None or not user.password_hash:
         await ctx.state.passwords.burn(password)
         await ctx.audit("auth.login", outcome="fail", target=f"bidx:{bidx[:12]}")
         raise AppError(401, "INVALID_CREDENTIALS")
@@ -181,6 +182,48 @@ async def login(ctx: Ctx, email: str, password: str, client: str):
 
 async def user_email(ctx: Ctx, user: User) -> str:
     return await ctx.keys.open(OWNER_USER, user.id, "users", "email_enc", user.id, user.email_enc)
+
+
+async def user_display_name(ctx: Ctx, user: User) -> str | None:
+    learner = (
+        await ctx.db.execute(
+            select(LearnerProfile).where(LearnerProfile.owner_user_id == user.id, LearnerProfile.kind == "self")
+        )
+    ).scalar_one_or_none()
+    if learner is None:
+        return None
+    return await ctx.keys.open(OWNER_LEARNER, learner.id, "learner_profiles", "display_name_enc", learner.id, learner.display_name_enc)
+
+
+async def list_identities(ctx: Ctx, user_id: uuid.UUID) -> list[tuple[AuthIdentity, str | None]]:
+    rows = (
+        await ctx.db.execute(
+            select(AuthIdentity).where(AuthIdentity.user_id == user_id).order_by(AuthIdentity.created_at.asc())
+        )
+    ).scalars().all()
+    out: list[tuple[AuthIdentity, str | None]] = []
+    for row in rows:
+        em = None
+        if row.email_enc is not None:
+            em = await ctx.keys.open(OWNER_USER, user_id, "auth_identities", "email_enc", row.id, row.email_enc)
+        out.append((row, em))
+    return out
+
+
+async def unlink_identity(ctx: Ctx, user: User, provider: str) -> None:
+    async with ctx.state.user_locks.get(user.id):
+        rows = (
+            await ctx.db.execute(select(AuthIdentity).where(AuthIdentity.user_id == user.id))
+        ).scalars().all()
+        target = next((r for r in rows if r.provider == provider), None)
+        if target is None:
+            raise AppError(404, "NOT_FOUND")
+        total_methods = (1 if user.password_hash else 0) + len(rows)
+        if total_methods <= 1:
+            raise AppError(409, "LAST_LOGIN_METHOD")
+        await ctx.db.delete(target)
+        await ctx.db.commit()
+    await ctx.audit("auth.identity_unlink", target=f"user:{user.id}", detail={"provider": provider})
 
 
 async def list_sessions(db: AsyncSession, user_id: uuid.UUID) -> list[AuthSession]:

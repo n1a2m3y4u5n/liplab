@@ -1,14 +1,26 @@
-// RK4 · 독화 랭킹전 리더보드 — 30명 리그 · 내 리그/지난주/명예의 전당 · 2D 도카 프로필 · 내 줄 하단 고정 · 모바일 즉시 경기 시작
+// RK4 · 놀이별 랭킹 리더보드 — 5종 놀이 칩(독화·입모양 퀴즈·스무고개·수수께끼·속담·길 찾기) + 30명 리그 · 내 리그/지난주/명예의 전당
 import { appHeader, button, icon, openModal, toast, esc } from '../components.js';
 import { RANK_SEASON } from '../data.js';
 import { haptic, staggerIn } from '../motion.js';
+import { ensureGm1CSS, dokaMiniAvatar } from './play-gm1-shared.js';
 import {
-  ensureGm1CSS, dokaMiniAvatar, getRankJoined, setRankJoined, getRankHideOthers, setRankHideOthers,
-  getRankNickname, setRankNickname, generateNickname, getRankBestScore,
-  getThisWeekLeague, getLastWeekLeague, HALL_OF_FAME,
-} from './play-gm1-shared.js';
+  RANK_GAME_ORDER,
+  RANK_GAMES,
+  normalizeRankGameId,
+  getRankNickname,
+  setRankNickname,
+  generateNickname,
+  getRankHideOthers,
+  setRankHideOthers,
+  getGameRankJoined,
+  setGameRankJoined,
+  getGameRankRecord,
+  getGameLeague,
+  getGameHallOfFame,
+  nickColorIndex,
+} from './play-rank-data.js';
 
-function renderPodium(top3) {
+function renderPodium(cfg, top3) {
   if (!top3 || top3.length < 3) return '';
   const order = [
     { item: top3[1], cls: 'is-2', rank: '2위' },
@@ -17,17 +29,17 @@ function renderPodium(top3) {
   ];
   return `<section class="gm1-podium-card" aria-label="1위부터 3위 시상대">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <h2 class="t-section">${esc(RANK_SEASON.league)} 상위 3명</h2>
+      <h2 class="t-section">${esc(cfg.league)} 상위 3명</h2>
       <span class="gm1-meta-line">${icon('speaker-off', { size: 'xs' })}<span>소리 꺼짐</span></span>
     </div>
     <div class="gm1-podium-row">
       ${order.map(({ item, cls, rank }) => `
         <div class="gm1-podium-slot">
-          ${dokaMiniAvatar(item.acc, { size: cls === 'is-1' ? 46 : 38, paletteIdx: item.pal })}
+          ${dokaMiniAvatar(item.nick, { size: cls === 'is-1' ? 46 : 38 })}
           <span class="gm1-podium-nick">${esc(item.nick)}</span>
           <div class="gm1-podium-step ${cls}">
             <span class="gm1-podium-rank num">${rank}</span>
-            <span class="gm1-podium-pts num">${item.score}문제</span>
+            <span class="gm1-podium-pts num">${esc(cfg.formatShort(item.score))}</span>
           </div>
         </div>
       `).join('')}
@@ -35,7 +47,7 @@ function renderPodium(top3) {
   </section>`;
 }
 
-function renderLeagueList(players) {
+function renderLeagueList(cfg, players) {
   const rows = [];
   players.forEach((p, idx) => {
     if (idx === 0) {
@@ -47,87 +59,100 @@ function renderLeagueList(players) {
     const zoneCls = p.isMe ? ' is-me' : (p.zone === 'up' ? ' is-up' : p.zone === 'keep' ? ' is-keep' : '');
     rows.push(`<div class="gm1-lb-row${zoneCls}" data-rank="${p.rank}">
       <span class="gm1-lb-row__rank num">${p.rank}</span>
-      <span class="gm1-lb-row__avatar">${dokaMiniAvatar(p.acc, { size: 36, paletteIdx: p.pal })}</span>
+      <span class="gm1-lb-row__avatar">${dokaMiniAvatar(p.nick, { size: 36 })}</span>
       <span class="gm1-lb-row__nick">${esc(p.nick)}${p.isMe ? ' (나)' : ''}</span>
-      <span class="gm1-lb-row__score num">${p.score}문제</span>
+      <span class="gm1-lb-row__score num">${esc(cfg.formatScore(p.score, p.timeSec))}</span>
     </div>`);
   });
   return rows.join('');
 }
 
-function renderHallOfFame() {
-  return HALL_OF_FAME.map((h) => `
+function renderHallOfFame(cfg, hofList) {
+  return hofList.map((h) => `
     <div class="gm1-hof-row">
-      <span class="gm1-lb-row__avatar">${dokaMiniAvatar(h.acc, { size: 38, paletteIdx: h.pal })}</span>
+      <span class="gm1-lb-row__avatar">${dokaMiniAvatar(h.nick, { size: 38 })}</span>
       <div class="gm1-hof-main">
         <span class="gm1-hof-top">${esc(h.season)} · ${esc(h.league)}</span>
         <span class="gm1-hof-nick">${esc(h.nick)}</span>
       </div>
-      <span class="gm1-lb-row__score num">${h.score}문제</span>
+      <span class="gm1-lb-row__score num">${esc(cfg.formatScore(h.score, h.timeSec))}</span>
     </div>
   `).join('');
 }
 
-function renderBoardContent(tab) {
-  const joined = getRankJoined();
+function renderBoardContent(gameId, tab) {
+  const cfg = RANK_GAMES[normalizeRankGameId(gameId)];
+  const joined = getGameRankJoined(cfg.id);
   const hideOthers = getRankHideOthers();
   const myNick = getRankNickname();
-  const myBest = getRankBestScore();
-  const myAcc = localStorage.getItem('liplab.doka.acc') || 'cap';
+  const rec = getGameRankRecord(cfg.id);
+  const myPal = nickColorIndex(myNick);
   const isHof = tab === 'hof';
 
-  const listData = tab === 'last' ? getLastWeekLeague() : getThisWeekLeague();
+  const listData = getGameLeague(cfg.id, tab === 'last' ? 'last' : 'this');
   const myEntry = listData.find((p) => p.isMe);
+  const myBestLabel = rec.hasPlayed && rec.bestScore !== null
+    ? cfg.formatScore(rec.bestScore, rec.bestTime)
+    : '참여 전';
 
   const sidePanel = `
     <div class="gm1-lb-side">
-      ${!isHof && !hideOthers ? renderPodium(listData.slice(0, 3)) : ''}
+      ${!isHof && !hideOthers ? renderPodium(cfg, listData.slice(0, 3)) : ''}
 
-      <section class="gm1-card gm1-lb-meta-card" style="padding:20px;gap:14px" aria-label="공정 경기와 내 정보">
-        <strong style="font-size:18px;color:var(--c-ink)">${esc(myNick)}</strong>
+      <section class="gm1-card gm1-lb-meta-card" style="padding:18px 20px;gap:12px" aria-label="공정 경기와 내 정보">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <strong style="font-size:18px;color:var(--c-ink)">${esc(myNick)}</strong>
+          <button type="button" class="gm1-lb-mini-toggle" id="lb-toggle-join" aria-pressed="${joined}">
+            <span>${joined ? '참여 중' : '참여 꺼짐'}</span>
+          </button>
+        </div>
         <div class="gm1-stat-pair">
           <div class="gm1-stat-box">
-            <span class="gm1-stat-box__k">참여 상태</span>
-            <span class="gm1-stat-box__v">${joined ? '참여 중' : '참여 꺼짐'}</span>
+            <span class="gm1-stat-box__k">이번 주 최고</span>
+            <span class="gm1-stat-box__v num" style="font-size:19px">${esc(myBestLabel)}</span>
           </div>
           <div class="gm1-stat-box">
-            <span class="gm1-stat-box__k">내 최고 기록</span>
-            <span class="gm1-stat-box__v num">${myBest}문제</span>
+            <span class="gm1-stat-box__k">남은 기간</span>
+            <span class="gm1-stat-box__v num" style="font-size:19px">${RANK_SEASON.daysLeft}일</span>
           </div>
         </div>
         <p style="font-size:15px;font-weight:600;color:var(--c-ink-2);margin:0;line-height:1.45">
-          소리 없이 입모양만 보고 같은 세트로 겨뤄요. 청력·기기·나이는 보이지 않아요.
+          ${esc(cfg.ruleLine)} · 청력·기기·나이 비공개
         </p>
-        ${button({ label: '60초 경기 시작', variant: 'primary', icon: 'play-fill', href: '#/rank/play?auto=play', block: true })}
+        ${button({ label: cfg.id === 'lipread' ? '독화 랭킹전 시작' : `${cfg.chip} 랭킹전 시작`, variant: 'primary', icon: 'play-fill', href: cfg.playHref, block: true })}
       </section>
     </div>
   `;
 
   let listBody = '';
-  let headTitle = tab === 'this' ? `이번 주 ${RANK_SEASON.league} · 30명` : tab === 'last' ? '지난주 리그 · 30명' : '시즌별 리그 1위';
+  let headTitle = tab === 'this'
+    ? `${cfg.chip} · ${cfg.league} 30명`
+    : tab === 'last'
+      ? `${cfg.chip} · 지난주 30명`
+      : `${cfg.chip} · 명예의 전당`;
 
   const mobileStartBar = `<div class="gm1-lb-mob-cta">
-    <span style="font-size:15px;font-weight:600;color:var(--c-ink-2);text-align:center">소리 꺼짐 · 청력·기기·나이 비공개</span>
-    ${button({ label: '60초 경기 시작', variant: 'primary', icon: 'play-fill', href: '#/rank/play?auto=play', block: true })}
+    <span style="font-size:13px;font-weight:600;color:var(--c-ink-2);text-align:center">${esc(cfg.ruleLine)}</span>
+    ${button({ label: cfg.id === 'lipread' ? '독화 랭킹전 시작' : `${cfg.chip} 랭킹전 시작`, variant: 'primary', icon: 'play-fill', href: cfg.playHref, block: true })}
   </div>`;
 
   if (hideOthers) {
-    headTitle = '순위 숨기기 켜짐';
+    headTitle = '순위 숨기기 켜짐 (전체 놀이 적용)';
     listBody = `<div class="gm1-lb-scroll" style="justify-content:center">
       <div class="gm1-optin-banner" style="flex-direction:column;align-items:flex-start;gap:10px">
         <strong style="font-size:17px;color:var(--c-ink)">내 기록만 보고 있어요</strong>
-        <p style="font-size:15px;color:var(--c-ink-2);margin:0">다른 사람 순위는 숨겨 두었어요. 언제든 위 단추에서 다시 켤 수 있어요.</p>
+        <p style="font-size:15px;color:var(--c-ink-2);margin:0">5개 놀이 전체에서 다른 사람 순위를 숨겼어요. 위 단추에서 언제든 다시 켤 수 있어요.</p>
         <div class="gm1-lb-row is-me" style="width:100%">
           <span class="gm1-lb-row__rank num">나</span>
-          <span class="gm1-lb-row__avatar">${dokaMiniAvatar(myAcc, { size: 36, paletteIdx: 0 })}</span>
+          <span class="gm1-lb-row__avatar">${dokaMiniAvatar(myNick, { size: 36, paletteIdx: myPal })}</span>
           <span class="gm1-lb-row__nick">${esc(myNick)}</span>
-          <span class="gm1-lb-row__score num">${myBest}문제</span>
+          <span class="gm1-lb-row__score num">${esc(myBestLabel)}</span>
         </div>
       </div>
     </div>
     <div class="gm1-lb-sticky-me only-mobile">${mobileStartBar}</div>`;
   } else if (isHof) {
-    listBody = `<div class="gm1-lb-scroll" aria-label="명예의 전당 목록">${renderHallOfFame()}</div>
+    listBody = `<div class="gm1-lb-scroll" aria-label="명예의 전당 목록">${renderHallOfFame(cfg, getGameHallOfFame(cfg.id))}</div>
       <div class="gm1-lb-sticky-me only-mobile">${mobileStartBar}</div>`;
   } else {
     const optinBar = !joined
@@ -135,14 +160,20 @@ function renderBoardContent(tab) {
           <span style="font-size:15px;font-weight:700;color:var(--c-ink)">참여가 꺼져 있어 내 이름은 빠졌어요</span>
           <button type="button" class="gm1-hard-btn" id="lb-join-now">참여 켜기</button>
         </div>`
-      : '';
+      : (!rec.hasPlayed
+        ? `<div class="gm1-optin-banner" style="margin-bottom:4px">
+            <span style="font-size:15px;font-weight:700;color:var(--c-ink)">아직 이번 주 기록이 없어요</span>
+            <a class="gm1-hard-btn" href="${esc(cfg.playHref)}">한 판 도전하기</a>
+          </div>`
+        : '');
+
     const stickyMe = joined && myEntry
       ? `<div class="gm1-lb-sticky-me" aria-label="내 순위 고정 줄">
           <div class="gm1-lb-row is-me">
             <span class="gm1-lb-row__rank num">${myEntry.rank}</span>
-            <span class="gm1-lb-row__avatar">${dokaMiniAvatar(myEntry.acc, { size: 36, paletteIdx: myEntry.pal })}</span>
+            <span class="gm1-lb-row__avatar">${dokaMiniAvatar(myEntry.nick, { size: 36 })}</span>
             <span class="gm1-lb-row__nick">${esc(myEntry.nick)} (나)</span>
-            <span class="gm1-lb-row__score num">${myEntry.score}문제</span>
+            <span class="gm1-lb-row__score num">${esc(cfg.formatScore(myEntry.score, myEntry.timeSec))}</span>
           </div>
           ${mobileStartBar}
         </div>`
@@ -150,7 +181,7 @@ function renderBoardContent(tab) {
 
     listBody = `<div class="gm1-lb-scroll" id="lb-scroll-list" aria-label="30명 순위표">
         ${optinBar}
-        ${renderLeagueList(listData)}
+        ${renderLeagueList(cfg, listData)}
       </div>
       ${stickyMe}`;
   }
@@ -160,18 +191,32 @@ function renderBoardContent(tab) {
     <section class="gm1-lb-list-card${isHof ? ' is-hof' : ''}" aria-label="순위 목록">
       <div class="gm1-lb-list-head">
         <h2 class="t-section">${esc(headTitle)}</h2>
-        <span class="gm1-meta-line">문제 수 기준</span>
+        <span class="gm1-meta-line">${esc(cfg.metricLabel)}</span>
       </div>
       ${listBody}
     </section>
   </div>`;
 }
 
-export function render() {
+export function render(ctx) {
   ensureGm1CSS();
+  const gameId = normalizeRankGameId(ctx?.query?.get('game'));
   const hideOthers = getRankHideOthers();
+
+  const gameChips = RANK_GAME_ORDER.map((id) => {
+    const g = RANK_GAMES[id];
+    const active = id === gameId;
+    return `<button type="button" class="gm1-lb-game-chip" data-rank-game="${id}" aria-pressed="${active}">
+      <span>${esc(g.chip)}</span>
+    </button>`;
+  }).join('');
+
   return `<div class="page gm1-lb-page">
-    ${appHeader({ title: '독화 랭킹전 리더보드', back: '#/rank', settings: false })}
+    ${appHeader({ title: '놀이 랭킹 리더보드', back: '#/play', settings: false })}
+
+    <div class="gm1-lb-games" role="group" aria-label="랭킹 놀이 5종 선택" data-stagger>
+      ${gameChips}
+    </div>
 
     <div class="gm1-lb-top" data-stagger>
       <div class="gm1-lb-tabs" role="tablist" aria-label="리더보드 보기">
@@ -190,24 +235,63 @@ export function render() {
       </div>
     </div>
 
-    <div id="lb-content" style="display:flex;flex-direction:column;flex:1 1 0;min-height:0">${renderBoardContent('this')}</div>
+    <div id="lb-content" style="display:flex;flex-direction:column;flex:1 1 0;min-height:0">${renderBoardContent(gameId, 'this')}</div>
   </div>`;
 }
 
-export function mount(root) {
+export function mount(root, ctx) {
+  let activeGame = normalizeRankGameId(ctx?.query?.get('game'));
   let activeTab = 'this';
 
   const repaint = () => {
     const slot = root.querySelector('#lb-content');
     if (!slot) return;
-    slot.innerHTML = renderBoardContent(activeTab);
-    slot.querySelector('#lb-join-now')?.addEventListener('click', () => {
-      setRankJoined(true);
+    slot.innerHTML = renderBoardContent(activeGame, activeTab);
+    // 랭킹 참여는 닉네임 계정이 필요하다: 로그인 안 돼 있으면 로그인 화면으로 갔다가 이 리더보드로 돌아온다(서버가 꺼진 시연에서는 그대로 참여).
+    const needLogin = async () => {
+      const auth = window.liplabAuth;
+      if (!auth?.requireLogin) return true;
+      const snap = await auth.getSession?.().catch(() => null);
+      if (snap?.serverDown) return true;
+      return auth.requireLogin(location.hash);
+    };
+    slot.querySelector('#lb-join-now')?.addEventListener('click', async () => {
+      if (!(await needLogin())) return;
+      setGameRankJoined(activeGame, true);
       haptic('ok');
-      toast('독화 랭킹전 참여가 켜졌어요', { icon: 'check-circle' });
+      toast(`${RANK_GAMES[activeGame].chip} 랭킹 참여가 켜졌어요`, { icon: 'check-circle' });
+      repaint();
+    });
+    slot.querySelector('#lb-toggle-join')?.addEventListener('click', async () => {
+      const next = !getGameRankJoined(activeGame);
+      if (next && !(await needLogin())) return;
+      setGameRankJoined(activeGame, next);
+      haptic('select');
+      toast(
+        next ? `${RANK_GAMES[activeGame].chip} 참여가 켜졌어요` : `${RANK_GAMES[activeGame].chip} 참여가 꺼졌어요`,
+        { icon: next ? 'check-circle' : 'info' },
+      );
       repaint();
     });
   };
+
+  root.querySelectorAll('[data-rank-game]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextGame = normalizeRankGameId(btn.dataset.rankGame);
+      if (nextGame === activeGame) return;
+      activeGame = nextGame;
+      root.querySelectorAll('[data-rank-game]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+      // 뒤로가기 이력을 해치지 않도록 replaceState로 쿼리만 동기화
+      try {
+        const nextHash = `#/rank/board?game=${activeGame}`;
+        history.replaceState(null, '', nextHash);
+      } catch { /* ignore */ }
+      haptic('select');
+      repaint();
+    });
+  });
 
   root.querySelectorAll('.gm1-lb-tab').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -226,7 +310,7 @@ export function mount(root) {
     const sp = hideBtn.querySelector('span');
     if (sp) sp.textContent = next ? '순위 숨김 켜짐' : '순위 숨기기';
     haptic('select');
-    toast(next ? '다른 사람 순위를 숨겼어요' : '리그 순위를 다시 보여 드려요', { icon: 'info' });
+    toast(next ? '모든 놀이의 다른 사람 순위를 숨겼어요' : '모든 놀이의 리그 순위를 다시 보여 드려요', { icon: 'info' });
     repaint();
   });
 
@@ -267,6 +351,11 @@ export function mount(root) {
       });
     }
   });
+
+  const activeChip = root.querySelector(`[data-rank-game="${activeGame}"]`);
+  if (activeChip && typeof activeChip.scrollIntoView === 'function') {
+    requestAnimationFrame(() => activeChip.scrollIntoView({ behavior: 'instant', inline: 'center', block: 'nearest' }));
+  }
 
   repaint();
   staggerIn(root);

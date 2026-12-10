@@ -52,7 +52,7 @@ function renderStart() {
 
       <div class="gm1-actions">
         ${button({ label: '60초 공정 경기 시작', variant: 'primary', icon: 'play-fill', id: 'rk-go-play', block: true })}
-        ${button({ label: '리더보드 보기', variant: 'secondary', href: '#/rank/board', block: true })}
+        ${button({ label: '리더보드 보기', variant: 'secondary', href: '#/rank/board?game=lipread', block: true })}
       </div>
     </section>
   </div>`;
@@ -356,8 +356,8 @@ export function mount(root, ctx) {
     });
   };
 
-  if (ctx.query.get('auto') === 'play') startPlay();
-  else showStart();
+  // 사용법 팝업 대응: 랭킹 경기는 자동 시작 금지, 시작 전 화면에서 사용자가 시작 단추를 눌러 시작
+  showStart();
 
   return () => {
     disposed = true;

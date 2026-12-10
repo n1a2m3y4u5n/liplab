@@ -33,6 +33,8 @@ DEFAULT_RATE_RULES: dict[str, RateRule] = {
     "anon.default": RateRule(burst=300, per_sec=5),
     "auth.login": RateRule(burst=10, per_sec=1 / 6),
     "auth.signup": RateRule(burst=5, per_sec=1 / 720),
+    "auth.oauth": RateRule(burst=20, per_sec=1 / 3),
+    "auth.reset": RateRule(burst=5, per_sec=1 / 720),
     "api.read": RateRule(burst=120, per_sec=2),
     "api.write": RateRule(burst=60, per_sec=1),
     "speaking.score": RateRule(burst=10, per_sec=1 / 6),
@@ -47,6 +49,11 @@ DEFAULT_RATE_RULES: dict[str, RateRule] = {
     # must approve.
     "share.redeem": RateRule(burst=5, per_sec=1 / 120),
     "share.redeem.ip": RateRule(burst=20, per_sec=1 / 60),
+    # Support inquiries: anonymous IP 5/hour, signed-in user 20/day
+    "support.create.ip": RateRule(burst=5, per_sec=5 / 3600),
+    "support.create.user": RateRule(burst=20, per_sec=20 / 86400),
+    "support.upload": RateRule(burst=15, per_sec=15 / 3600),
+    "support.lookup": RateRule(burst=20, per_sec=1 / 3),
 }
 
 
@@ -110,9 +117,23 @@ class Settings(BaseSettings):
     # Product
     # Dev/test payment provider (HMAC-signed JSON webhooks). Only with env dev/test; prod refuses to start with it.
     billing_dev_secret: SecretStr | None = None
+    # OAuth 2.0 social login providers (secrets from env only; never printed or committed)
+    oauth_kakao_client_id: str | None = None
+    oauth_kakao_client_secret: SecretStr | None = None
+    oauth_naver_client_id: str | None = None
+    oauth_naver_client_secret: SecretStr | None = None
+    oauth_google_client_id: str | None = None
+    oauth_google_client_secret: SecretStr | None = None
+    oauth_apple_client_id: str | None = None
+    oauth_apple_client_secret: SecretStr | None = None
+    oauth_dev_provider: bool = False  # allowed only with LIPLAB_ENV=dev; refused in prod/test
+    oauth_state_ttl_s: int = 600  # 10 minutes
+    oauth_app_base: str = "/design-lab/round5/web/"
     beta_all_free: bool = True  # seeds the DB feature flag on first start (06-monetization §6.2)
     content_dir: Path = REPO_ROOT / "packages" / "content"
     deletion_grace_days: int = 7
+    support_retention_days: int = 365 * 3  # 3 years default retention for support tickets
+    support_token_days: int = 30  # anonymous lookup link TTL
     stale_session_hours: int = 2
     review_daily_cap: int = 20
 
@@ -180,10 +201,16 @@ class Settings(BaseSettings):
             problems.append("LIPLAB_ENV must be set to dev, test or prod")
         if self.dev_keys and self.env != "dev":
             problems.append("LIPLAB_DEV_KEYS is only allowed with LIPLAB_ENV=dev")
+        if self.oauth_dev_provider and self.env != "dev":
+            problems.append("LIPLAB_OAUTH_DEV_PROVIDER is only allowed with LIPLAB_ENV=dev")
         if any(o.strip() == "*" for o in self.cors_origins):
             problems.append("LIPLAB_CORS_ORIGINS must list origins, not '*'")
         if self.env == "prod":
-            for name in ("kek_v1", "kek_v2", "kek_v3", "kek_v4", "bidx_key", "ip_hmac_key"):
+            for name in (
+                "kek_v1", "kek_v2", "kek_v3", "kek_v4", "bidx_key", "ip_hmac_key",
+                "oauth_kakao_client_secret", "oauth_naver_client_secret",
+                "oauth_google_client_secret", "oauth_apple_client_secret",
+            ):
                 secret = getattr(self, name)
                 if secret is not None and any(m in secret.get_secret_value().lower() for m in PLACEHOLDER_MARKERS):
                     problems.append(f"LIPLAB_{name.upper()} is a placeholder")
