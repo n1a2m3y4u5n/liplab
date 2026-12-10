@@ -10,6 +10,7 @@ import { reducedMotion } from '../motion.js';
 const TAU = Math.PI * 2;
 const PERIOD = 600;
 const DOKA_X = 300;
+const RIDER_SCALE = 1.38; // 사장님 12-10 '애니메이션 비율이 좀 더 커도'
 const STATIC_T = 3.65; // 움직임 줄이기 시 가장 예쁜 정지 순간 (파도 마루 가까이 신나게 올라탄 순간)
 
 // 도카 2D 원본 몸통·미소 (mascot.js와 100% 동일)
@@ -28,25 +29,25 @@ const clock = {
 function waveBackY(u) {
   const th = (u / PERIOD) * TAU;
   return 356
-    - 14 * Math.cos(th + 0.9)
-    - 5.0 * Math.cos(2 * th + 1.3)
-    - 1.8 * Math.cos(3 * th + 2.1);
+    - 21.0 * Math.cos(th + 0.9)
+    - 7.5 * Math.cos(2 * th + 1.3)
+    - 2.7 * Math.cos(3 * th + 2.1);
 }
 
 function waveMidY(u) {
   const th = (u / PERIOD) * TAU;
   return 410
-    - 24 * Math.cos(th)
-    - 8.8 * Math.cos(2 * th - 0.55)
-    - 2.9 * Math.cos(3 * th - 1.15);
+    - 36.0 * Math.cos(th)
+    - 13.2 * Math.cos(2 * th - 0.55)
+    - 4.3 * Math.cos(3 * th - 1.15);
 }
 
 function waveFrontY(u) {
   const th = (u / PERIOD) * TAU;
   return 476
-    - 17 * Math.cos(th + 2.3)
-    - 5.8 * Math.cos(2 * th + 4.1)
-    - 2.0 * Math.cos(3 * th + 5.7);
+    - 25.5 * Math.cos(th + 2.3)
+    - 8.7 * Math.cos(2 * th + 4.1)
+    - 3.0 * Math.cos(3 * th + 5.7);
 }
 
 // Catmull-Rom → 부드러운 SVG 3차 베지어 경로 변환
@@ -126,31 +127,31 @@ const FLECKS_FRONT = buildFoamFlecks(waveFrontY);
 
 // 물속 기포 7개 (PC: 깊은 바다 상단 y=650→476 / 모바일: 슬로건 위 수면 구간 및 좌우 여백에만 노출)
 const BUBBLES = [
-  { x: 64,  r: 6.4,  dur: 3.4, phase: 0.14, amp: 8,  freq: 2.4, startY: 646, mobSafe: true },
-  { x: 146, r: 9.8,  dur: 4.2, phase: 0.48, amp: 10, freq: 1.9, startY: 666, mobSafe: false },
-  { x: 232, r: 5.0,  dur: 2.8, phase: 0.78, amp: 7,  freq: 2.8, startY: 632, mobSafe: false },
-  { x: 344, r: 10.8, dur: 4.6, phase: 0.26, amp: 11, freq: 1.7, startY: 660, mobSafe: false },
-  { x: 432, r: 6.8,  dur: 3.2, phase: 0.62, amp: 9,  freq: 2.3, startY: 640, mobSafe: false },
-  { x: 504, r: 8.4,  dur: 3.9, phase: 0.88, amp: 9,  freq: 2.0, startY: 654, mobSafe: true },
-  { x: 556, r: 5.4,  dur: 3.0, phase: 0.36, amp: 7,  freq: 2.6, startY: 638, mobSafe: true },
+  { x: 64,  r: 6.4,  dur: 2.38, phase: 0.14, amp: 8,  freq: 2.4, startY: 646, mobSafe: true },
+  { x: 146, r: 9.8,  dur: 2.94, phase: 0.48, amp: 10, freq: 1.9, startY: 666, mobSafe: false },
+  { x: 232, r: 5.0,  dur: 1.96, phase: 0.78, amp: 7,  freq: 2.8, startY: 632, mobSafe: false },
+  { x: 344, r: 10.8, dur: 3.22, phase: 0.26, amp: 11, freq: 1.7, startY: 660, mobSafe: false },
+  { x: 432, r: 6.8,  dur: 2.24, phase: 0.62, amp: 9,  freq: 2.3, startY: 640, mobSafe: false },
+  { x: 504, r: 8.4,  dur: 2.73, phase: 0.88, amp: 9,  freq: 2.0, startY: 654, mobSafe: true },
+  { x: 556, r: 5.4,  dur: 2.10, phase: 0.36, amp: 7,  freq: 2.6, startY: 638, mobSafe: true },
 ];
 
 // 서핑보드 뒤 물보라 점 8개 (파도 경사·마루 에너지에 반응)
 const SPRAYS = [
-  { phase: 0.00, vx: -62, vy: -48, r: 4.8, dur: 0.88 },
-  { phase: 0.13, vx: -86, vy: -34, r: 3.4, dur: 0.82 },
-  { phase: 0.26, vx: -50, vy: -60, r: 3.8, dur: 0.94 },
-  { phase: 0.39, vx: -76, vy: -40, r: 3.0, dur: 0.80 },
-  { phase: 0.52, vx: -56, vy: -54, r: 4.3, dur: 0.90 },
-  { phase: 0.65, vx: -92, vy: -26, r: 2.7, dur: 0.78 },
-  { phase: 0.78, vx: -42, vy: -50, r: 3.3, dur: 0.86 },
-  { phase: 0.90, vx: -72, vy: -44, r: 2.9, dur: 0.84 },
+  { phase: 0.00, vx: -86, vy: -62, r: 4.8, dur: 0.66 },
+  { phase: 0.13, vx: -120, vy: -44, r: 3.4, dur: 0.61 },
+  { phase: 0.26, vx: -70, vy: -78, r: 3.8, dur: 0.70 },
+  { phase: 0.39, vx: -106, vy: -52, r: 3.0, dur: 0.60 },
+  { phase: 0.52, vx: -78, vy: -70, r: 4.3, dur: 0.68 },
+  { phase: 0.65, vx: -128, vy: -33, r: 2.7, dur: 0.58 },
+  { phase: 0.78, vx: -58, vy: -65, r: 3.3, dur: 0.65 },
+  { phase: 0.90, vx: -100, vy: -57, r: 2.9, dur: 0.63 },
 ];
 
 // 3겹 파도 속도 (px/sec)
-const SPEED_BACK = 24;
-const SPEED_MID = 56;
-const SPEED_FRONT = 86;
+const SPEED_BACK = 46;
+const SPEED_MID = 108;
+const SPEED_FRONT = 165;
 
 export function authBrandHtml() {
   return `<div class="au-brand-mark">
@@ -344,7 +345,7 @@ export function mountSurfPane(root) {
   // PC(1024+): 0 0 600 840 / 휴대폰(1023 이하, 390×222): 0 218 600 342 (하단 깊은 바다에 문구가 거품·기포 없이 깔끔히 앉음)
   const mqMobile = window.matchMedia('(max-width: 1023.98px)');
   const syncViewBox = () => {
-    svg.setAttribute('viewBox', mqMobile.matches ? '0 218 600 342' : '0 0 600 840');
+    svg.setAttribute('viewBox', mqMobile.matches ? '0 110 600 430' : '0 0 600 840');
   };
   syncViewBox();
 
@@ -361,16 +362,16 @@ export function mountSurfPane(root) {
     const uMid = (DOKA_X + sxMid) % PERIOD;
     const yMid = waveMidY(uMid);
     const slope = (waveMidY(uMid + 16) - waveMidY(uMid - 16)) / 32;
-    const rawDeg = Math.atan(slope) * (180 / Math.PI) * 0.78;
-    const boardDeg = Math.max(-13.5, Math.min(13.5, rawDeg));
+    const rawDeg = Math.atan(slope) * (180 / Math.PI) * 0.9;
+    const boardDeg = Math.max(-18, Math.min(18, rawDeg));
 
     // 파도 꼭대기(crestNorm) 및 오르막 경사 에너지(climbNorm) 계산
-    const crestNorm = Math.max(0, Math.min(1, (430 - yMid) / 48));
+    const crestNorm = Math.max(0, Math.min(1, (440 - yMid) / 66));
     const climbNorm = Math.max(0, Math.min(1, -slope * 2.2));
-    const bob = Math.sin(t * 2.4) * 2.0;
+    const bob = Math.sin(t * 3.6) * 2.6;
     const riderY = yMid - 1.5 + bob;
 
-    rider.setAttribute('transform', `translate(${DOKA_X} ${riderY.toFixed(2)}) rotate(${boardDeg.toFixed(2)})`);
+    rider.setAttribute('transform', `translate(${DOKA_X} ${riderY.toFixed(2)}) rotate(${boardDeg.toFixed(2)}) scale(${RIDER_SCALE})`);
 
     // 파도 꼭대기에서 분명하게 느껴지는 신나는 몸 젖힘 + 탄성 스쿼시/스트레치
     const leanDeg = -9.5 * crestNorm - 1.6 * Math.sin(t * 2.1);
