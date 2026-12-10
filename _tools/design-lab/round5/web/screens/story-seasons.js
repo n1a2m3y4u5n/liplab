@@ -48,17 +48,15 @@ function renderHero(season, progress) {
 function renderSeasonTiles(selectedNum) {
   return STORY_SEASONS.map((s) => {
     const sel = s.n === selectedNum;
+    const pal = SEASON_PALETTES[s.n] || SEASON_PALETTES[1];
     const statusText = s.ready ? '지금 보기' : '곧 열림';
-    return `<button type="button" class="st-season-tile${sel ? ' is-selected' : ''}" data-season="${s.n}" aria-pressed="${sel}" data-ripple>
+    return `<button type="button" class="st-season-tile${sel ? ' is-selected' : ''}" data-season="${s.n}" aria-pressed="${sel}" style="--st-pal-soft:${pal.soft}" data-ripple>
       <div class="st-season-tile__art">
         ${seasonCoverArt(s.n)}
+        <span class="st-season-tile__num-chip num">S${s.n}</span>
         <span class="st-season-tile__badge ${s.ready ? 'is-ready' : 'is-soon'}">${statusText}</span>
       </div>
-      <div class="st-season-tile__foot">
-        <span class="st-season-tile__num num">시즌 ${s.n} · ${s.episodeCount}화</span>
-        <strong class="st-season-tile__name">${esc(s.title)}</strong>
-        <span class="st-season-tile__work">${esc(s.originalWork)}</span>
-      </div>
+      <strong class="st-season-tile__name">${esc(s.title)}</strong>
     </button>`;
   }).join('');
 }

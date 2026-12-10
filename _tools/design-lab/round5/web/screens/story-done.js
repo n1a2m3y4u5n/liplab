@@ -31,14 +31,16 @@ export function render(ctx) {
   const artCards = (season.sceneArtIds || []).slice(0, 6).map((aid) => {
     const info = STORY_SCENE_ART[aid] || { id: aid, title: '이야기 장면' };
     const unlocked = seenArt.has(aid);
-    return `<div class="st-art-item${unlocked ? '' : ' is-locked'}">
-      ${sceneThumbArt(aid, season.n, { unlocked })}
+    return `<div class="st-art-item${unlocked ? '' : ' is-locked'}" style="--st-pal-soft:${pal.soft}">
+      <div class="st-art-thumb-wrap">
+        ${sceneThumbArt(aid, season.n, { unlocked })}
+        <span class="st-art-chip ${unlocked ? 'is-open' : 'is-lock'}">${unlocked ? '열림' : '잠김'}</span>
+      </div>
       <strong class="st-art-title">${esc(info.title)}</strong>
-      <span class="st-art-state">${unlocked ? '열림' : '다음 화에서 열림'}</span>
     </div>`;
   }).join('');
 
-  return `<div class="page st-page">
+  return `<div class="page st-page st-done-page">
     ${appHeader({ title: `시즌 ${season.n} · ${ep.n}화 마침`, back: `#/story?s=${season.n}`, settings: false })}
 
     <div class="st-done-grid">
@@ -47,15 +49,20 @@ export function render(ctx) {
           <span class="st-num-tag num">시즌 ${season.n} · ${ep.n}화 완료</span>
           <span class="st-state-tag is-ready num">${doneCnt}/${season.episodeCount}화</span>
         </div>
-        <h1 class="v4-h1" style="margin:0">‘${esc(ep.title)}’을 마쳤어요</h1>
+        <h1 class="st-done-title">‘${esc(ep.title)}’을 마쳤어요</h1>
 
-        <div class="st-badge-card" style="--st-pal-bg:${pal.bg}">
-          ${badgeArt(season.n, { size: 72 })}
-          <div>
-            <p class="st-badge-name">${esc(season.badge.name)}</p>
-            <p class="st-badge-desc">${esc(season.badge.description)}</p>
+        <div class="st-badge-card" style="--st-pal-bg:${pal.bg};--st-pal-accent:${pal.accent}">
+          ${badgeArt(season.n, { size: 64 })}
+          <div class="st-badge-body">
+            <span class="st-badge-tag">시즌 ${season.n} 완주 배지</span>
+            <strong class="st-badge-name">${esc(season.badge.name)}</strong>
           </div>
         </div>
+
+        ${nextEp ? `<div class="st-next-teaser">
+          <span class="st-next-teaser__chip">다음 화 예고</span>
+          <strong class="st-next-teaser__title">${nextEp.n}화 · ${esc(nextEp.title)}</strong>
+        </div>` : ''}
 
         <div>
           <div class="st-sec-head" style="margin-bottom:6px">
@@ -65,7 +72,7 @@ export function render(ctx) {
           ${progress({ value: doneCnt, max: season.episodeCount, size: 'tank', label: '시즌 진행률' })}
         </div>
 
-        <div class="st-actions-row">
+        <div class="st-actions-row st-done-actions">
           ${nextEp
             ? button({
                 label: `다음 화(${nextEp.n}화) 보기`,
@@ -79,7 +86,7 @@ export function render(ctx) {
                 iconRight: 'arrow-right',
                 href: '#/story',
               })}
-          ${button({ label: '시즌 목록으로', variant: 'secondary', href: `#/story?s=${season.n}` })}
+          ${button({ label: '시즌 목록', variant: 'secondary', href: `#/story?s=${season.n}` })}
         </div>
       </section>
 

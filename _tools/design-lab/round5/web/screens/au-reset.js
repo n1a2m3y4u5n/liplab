@@ -1,7 +1,9 @@
 // AU3 · 비밀번호 찾기 · 삭제 예정 계정 복구 (#/auth/reset)
-import { appHeader, segmented, icon, toast, esc } from '../components.js';
-import { staggerIn, haptic } from '../motion.js';
+// - AU1·AU2와 동일한 좌우 틀(왼쪽 파도 타는 도카 장면 공유, 오른쪽만 교체)
+import { segmented, icon, toast, esc } from '../components.js';
+import { haptic } from '../motion.js';
 import authClient, { sanitizeNext } from '../auth-client.js';
+import { renderSurfPane, mountSurfPane, authBrandHtml } from './au-surf.js';
 
 function ensureAuthCss() {
   if (document.querySelector('link[href*="au-auth.css"]')) return;
@@ -16,11 +18,18 @@ export function render(ctx) {
   const next = sanitizeNext(ctx.query.get('next'));
   const initMode = ctx.query.get('mode') === 'restore' ? 'restore' : 'reset';
 
-  return `<div class="page au-page">
-    ${appHeader({ title: '계정 복구', back: `#/auth/email?next=${encodeURIComponent(next)}`, settings: false })}
+  return `<div class="au-split">
+    ${renderSurfPane()}
 
-    <div class="au-grid">
-      <section class="au-card" data-stagger aria-label="비밀번호 찾기 또는 계정 복구">
+    <section class="au-form-pane" aria-label="비밀번호 찾기 또는 계정 복구">
+      <div class="au-form-box">
+        <div class="au-sub-top">
+          <a class="au-back-link" href="#/auth/email?next=${encodeURIComponent(next)}">${icon('arrow-left', { size: 'sm' })}<span>이메일 로그인</span></a>
+          ${authBrandHtml()}
+        </div>
+
+        <h1 class="au-login-title">계정 복구</h1>
+
         ${segmented({
           label: '복구 방식',
           value: initMode,
@@ -32,7 +41,7 @@ export function render(ctx) {
           ],
         })}
 
-        <div id="au-reset-banner"></div>
+        <div id="au-reset-banner" class="au-slot"></div>
 
         <form class="au-form" id="au-reset-form" novalidate>
           <div class="au-field">
@@ -75,26 +84,18 @@ export function render(ctx) {
           </button>
         </form>
 
-        <div class="au-links-row">
-          <a class="au-text-link" href="#/auth/email?mode=login&next=${encodeURIComponent(next)}">이메일 로그인으로</a>
-          <a class="au-text-link" href="#/auth?next=${encodeURIComponent(next)}">소셜 로그인으로</a>
-        </div>
-      </section>
-
-      <section class="au-hero" data-stagger aria-label="복구 안내">
-        <h2 class="au-hero__title">도움이 필요할 때</h2>
-        <div class="au-hero__list">
-          <div class="row"><span class="row__left">${icon('clock', { size: 'sm' })}<span class="row__title">계정 삭제 유예</span></span><span class="row__right"><span class="row__value">7일 안에 복구 가능</span></span></div>
-          <div class="row"><span class="row__left">${icon('lock', { size: 'sm' })}<span class="row__title">소셜 가입 계정</span></span><span class="row__right"><span class="row__value">소셜 단추로 로그인</span></span></div>
-          <a class="row" href="#/help/contact?category=account&from=/auth/reset"><span class="row__left">${icon('chat', { size: 'sm' })}<span class="row__title">이메일이 기억나지 않나요?</span></span><span class="row__right"><span class="row__value">글로 문의하기</span>${icon('caret-right', { size: 'sm' })}</span></a>
-        </div>
-      </section>
-    </div>
+        <nav class="au-foot-links" aria-label="로그인과 문의">
+          <a class="au-foot-link" href="#/auth?next=${encodeURIComponent(next)}">소셜 로그인으로</a>
+          <span class="au-foot-sep" aria-hidden="true">·</span>
+          <a class="au-foot-link" href="#/help/contact?category=account&from=/auth/reset">문의하기</a>
+        </nav>
+      </div>
+    </section>
   </div>`;
 }
 
 export function mount(root, ctx) {
-  staggerIn(root);
+  const stopSurf = mountSurfPane(root);
   const next = sanitizeNext(ctx.query.get('next'));
   let mode = ctx.query.get('mode') === 'restore' ? 'restore' : 'reset';
   let showPw = false;
@@ -188,5 +189,8 @@ export function mount(root, ctx) {
     }
   });
 
-  return () => { alive = false; };
+  return () => {
+    alive = false;
+    stopSurf();
+  };
 }

@@ -1,8 +1,10 @@
 // AU2 · 이메일 로그인·가입 (#/auth/email)
+// - AU1과 동일한 좌우 틀(왼쪽 파도 타는 도카 장면 공유, 오른쪽만 교체)
 // - 가입/로그인 전환, 비밀번호 보기(48px), 붙여넣기 허용, 정확한 autocomplete, 오류는 칸 바로 아래 한 줄
-import { appHeader, button, segmented, icon, toast, esc } from '../components.js';
-import { staggerIn, haptic } from '../motion.js';
+import { segmented, icon, toast, esc } from '../components.js';
+import { haptic } from '../motion.js';
 import authClient, { sanitizeNext } from '../auth-client.js';
+import { renderSurfPane, mountSurfPane, authBrandHtml } from './au-surf.js';
 
 const PROVIDER_KO = { kakao: '카카오', naver: '네이버', google: '구글', apple: '애플' };
 
@@ -25,11 +27,18 @@ export function render(ctx) {
     ? `<div class="au-alert au-alert--info" role="status">${icon('info', { size: 'sm' })}<span>이 이메일로 이미 가입된 계정이 있어요. 로그인한 뒤 계정 화면에서 ${esc(PROVIDER_KO[provider] || '소셜')} 계정을 연결해 주세요.</span></div>`
     : '';
 
-  return `<div class="page au-page">
-    ${appHeader({ title: initMode === 'signup' ? '이메일로 가입' : '이메일로 로그인', back: `#/auth?next=${encodeURIComponent(next)}`, settings: false })}
+  return `<div class="au-split">
+    ${renderSurfPane()}
 
-    <div class="au-grid">
-      <section class="au-card" data-stagger aria-label="이메일 로그인 입력">
+    <section class="au-form-pane" aria-label="이메일 로그인 입력">
+      <div class="au-form-box">
+        <div class="au-sub-top">
+          <a class="au-back-link" href="#/auth?next=${encodeURIComponent(next)}">${icon('arrow-left', { size: 'sm' })}<span>다른 로그인 방법</span></a>
+          ${authBrandHtml()}
+        </div>
+
+        <h1 class="au-login-title" id="au-email-title">${initMode === 'signup' ? '이메일로 가입' : '이메일로 로그인'}</h1>
+
         ${segmented({
           label: '로그인 또는 계정 만들기',
           value: initMode,
@@ -41,7 +50,7 @@ export function render(ctx) {
           ],
         })}
 
-        <div id="au-email-banner">${linkNotice}</div>
+        <div id="au-email-banner" class="au-slot">${linkNotice}</div>
 
         <form class="au-form" id="au-email-form" novalidate>
           <div class="au-field">
@@ -118,26 +127,18 @@ export function render(ctx) {
           </button>
         </form>
 
-        <div class="au-links-row">
-          <a class="au-text-link" href="#/auth/reset?next=${encodeURIComponent(next)}">비밀번호 찾기 · 계정 복구</a>
-          <a class="au-text-link" href="#${esc(next)}">로그인 없이 계속</a>
-        </div>
-      </section>
-
-      <section class="au-hero" data-stagger aria-label="비밀번호 안내">
-        <h2 class="au-hero__title">안전하게 지키는 약속</h2>
-        <div class="au-hero__list">
-          <div class="row"><span class="row__left">${icon('lock', { size: 'sm' })}<span class="row__title">비밀번호 조건</span></span><span class="row__right"><span class="row__value">8자 이상</span></span></div>
-          <div class="row"><span class="row__left">${icon('check-circle', { size: 'sm' })}<span class="row__title">붙여넣기 · 암호 관리자</span></span><span class="row__right"><span class="row__value">지원</span></span></div>
-          <div class="row"><span class="row__left">${icon('trash', { size: 'sm' })}<span class="row__title">계정과 기록 삭제</span></span><span class="row__right"><span class="row__value">언제든 가능</span></span></div>
-        </div>
-      </section>
-    </div>
+        <nav class="au-foot-links" aria-label="복구와 문의">
+          <a class="au-foot-link" href="#/auth/reset?next=${encodeURIComponent(next)}">비밀번호 찾기 · 계정 복구</a>
+          <span class="au-foot-sep" aria-hidden="true">·</span>
+          <a class="au-foot-link" href="#/help/contact?category=account&from=/auth/email">문의하기</a>
+        </nav>
+      </div>
+    </section>
   </div>`;
 }
 
 export function mount(root, ctx) {
-  staggerIn(root);
+  const stopSurf = mountSurfPane(root);
   const next = sanitizeNext(ctx.query.get('next'));
   const reason = ctx.query.get('reason') || '';
   let mode = ctx.query.get('mode') === 'signup' ? 'signup' : 'login';
@@ -148,7 +149,7 @@ export function mount(root, ctx) {
   const form = root.querySelector('#au-email-form');
   const seg = root.querySelector('#au-email-mode');
   const bannerSlot = root.querySelector('#au-email-banner');
-  const titleEl = root.querySelector('.app-header__title');
+  const titleEl = root.querySelector('#au-email-title');
   const emailIn = root.querySelector('#au-in-email');
   const nameGroup = root.querySelector('#au-name-group');
   const nameIn = root.querySelector('#au-in-name');
@@ -267,5 +268,8 @@ export function mount(root, ctx) {
     }
   });
 
-  return () => { alive = false; };
+  return () => {
+    alive = false;
+    stopSurf();
+  };
 }

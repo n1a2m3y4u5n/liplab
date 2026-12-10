@@ -894,12 +894,6 @@
           "description": "셜록 홈즈 네 사건의 숨은 단서와 반전을 모두 풀어냈어요.",
           "iconNote": "황동 돋보기 안에 열쇠와 별빛이 담긴 탐정 배지"
         },
-        "dokaItem": {
-          "itemId": "doka-s1-detective-hat",
-          "name": "베이커가 체크 탐정 모자",
-          "slot": "모자",
-          "description": "클래식 체크무늬와 작은 돋보기 장식이 달린 도카 전용 탐정 모자예요."
-        },
         "sceneArtIds": [
           "s1-art-01",
           "s1-art-02",
@@ -5081,12 +5075,6 @@
           "name": "남원 어사 마패 배지",
           "description": "광한루의 약속부터 어사 출두 대반전까지 완주했어요.",
           "iconNote": "달빛 아래 반짝이는 동그란 은빛 마패 모양 배지"
-        },
-        "dokaItem": {
-          "itemId": "doka-s2-ribbon",
-          "name": "춘향 남원 비단 댕기",
-          "slot": "머리장식",
-          "description": "바람에 살랑이는 붉은 비단과 꽃 자수가 돋보이는 도카 댕기예요."
         },
         "sceneArtIds": [
           "s2-art-01",
@@ -9299,12 +9287,6 @@
           "description": "흥부전의 유쾌한 풍자와 박 타기 대반전을 완주했어요.",
           "iconNote": "반으로 갈라진 황금 박 안에 엽전과 별빛이 반짝이는 배지"
         },
-        "dokaItem": {
-          "itemId": "doka-s3-gourd-hat",
-          "name": "흥부 황금 박 모자",
-          "slot": "모자",
-          "description": "반짝이는 황금 박 껍질을 재치 있게 뒤집어쓴 도카 모자예요."
-        },
         "sceneArtIds": [
           "s3-art-01",
           "s3-art-02",
@@ -12615,12 +12597,6 @@
           "description": "전 세계 항구와 기차역 소음을 뚫고 팔십 일 내기를 완주했어요.",
           "iconNote": "회중시계와 지구본이 겹쳐진 황금 여행 배지"
         },
-        "dokaItem": {
-          "itemId": "doka-s4-travel-trunk",
-          "name": "포그 씨 세계일주 가죽 가방",
-          "slot": "가방",
-          "description": "런던부터 요코하마까지 여행 도장이 잔뜩 붙은 도카 전용 가방이에요."
-        },
         "sceneArtIds": [
           "s4-art-01",
           "s4-art-02",
@@ -13170,12 +13146,6 @@
           "description": "톰 소여의 울타리 한판부터 동굴 탈출과 보물 발견까지 완주했어요.",
           "iconNote": "강물 물결 위에 페인트 붓과 보물 지도가 교차된 배지"
         },
-        "dokaItem": {
-          "itemId": "doka-s5-straw-hat",
-          "name": "톰 소여 미시시피 밀짚모자",
-          "slot": "모자",
-          "description": "강바람에 날리는 파란 리본이 달린 산뜻한 도카 밀짚모자예요."
-        },
         "sceneArtIds": [
           "s5-art-01",
           "s5-art-02",
@@ -13724,12 +13694,6 @@
           "name": "강원 사투리 달인 배지",
           "description": "봄봄의 유쾌한 한판과 강원 사투리 도전 화를 완주했어요.",
           "iconNote": "노란 동백꽃 다섯 잎이 감싼 봄날 배지"
-        },
-        "dokaItem": {
-          "itemId": "doka-s6-camellia-pin",
-          "name": "점순이 노란 동백 머리핀",
-          "slot": "머리장식",
-          "description": "강원도 봄산에 피는 노란 동백꽃 모양의 상큼한 도카 머리핀이에요."
         },
         "sceneArtIds": [
           "s6-art-01",

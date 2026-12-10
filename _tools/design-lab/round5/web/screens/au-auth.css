@@ -772,21 +772,350 @@ body:has(.au-page) .toast-stack {
 
 
 
-/* 로그인 = 앱 첫 관문 (사장님 12-10 "로그인 페이지가 너무 안쪽", "메뉴로 들어가려면 로그인 필수") */
-.app[data-screen="AU1"] .onboard-top .btn-tertiary,
-.app[data-screen="AU2"] .onboard-top .btn-tertiary,
-.app[data-screen="AU3"] .onboard-top .btn-tertiary { display: none; }
-.app[data-screen="AU1"] .au-hero__title { font-size: clamp(30px, 2.2vw + 14px, 44px); line-height: 1.15; letter-spacing: -0.03em; font-weight: 800; }
-.app[data-screen="AU1"] .au-social-btn { min-height: 56px; font-size: 17px; }
-@media (min-width: 1024px) {
-  .app[data-screen="AU1"] .view { display: flex; flex-direction: column; justify-content: center; min-height: calc(100dvh - 90px); }
-  .app[data-screen="AU1"] .au-page { width: 100%; max-width: 1080px; margin: 0 auto; padding-top: clamp(24px, calc((100dvh - 520px) / 2 - 40px), 260px); padding-bottom: 40px !important; }
-  .app[data-screen="AU1"] .au-grid { align-items: stretch !important; }
-  .app[data-screen="AU1"] .au-hero { display: flex; flex-direction: column; justify-content: center; }
+/* =====================================================================
+   로그인 좌우 분할 (AU1 · AU2 · AU3 — 왼쪽 파도 타는 도카 + 오른쪽 로그인 창)
+   - PC(1024+): 왼쪽 50%(최대 640px) 화면 높이 가득 SVG 모션 패널 + 오른쪽 최대 400px 세로 가운데
+   - 휴대폰(1023 이하): 위쪽 낮은 파도 띠(214px, 둥근 아래 모서리) + 바로 아래 로그인 단추(390×844 첫 화면 완결)
+   ===================================================================== */
+.app[data-screen="AU1"],
+.app[data-screen="AU2"],
+.app[data-screen="AU3"] {
+  background: var(--c-surface);
 }
-@media (max-width: 760px) {
-  /* 휴대폰: 제목 한 줄 → 바로 로그인 단추. 좋은 점 목록은 접는다 */
-  .app[data-screen="AU1"] .au-hero { padding-bottom: 8px; }
-  .app[data-screen="AU1"] .au-hero__list { display: none; }
-  .app[data-screen="AU1"] .au-hero__title { font-size: 28px; }
+
+.app[data-screen="AU1"] .onboard-top,
+.app[data-screen="AU2"] .onboard-top,
+.app[data-screen="AU3"] .onboard-top {
+  display: none !important;
+}
+
+.app[data-screen="AU1"] .view,
+.app[data-screen="AU2"] .view,
+.app[data-screen="AU3"] .view {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 0;
+}
+
+/* AU1↔AU2↔AU3 이동 시 왼쪽 파도 장면은 흔들리지 않고 오른쪽 폼만 부드럽게 전환 */
+.app[data-screen="AU1"] .view.is-entering > .au-split,
+.app[data-screen="AU2"] .view.is-entering > .au-split,
+.app[data-screen="AU3"] .view.is-entering > .au-split {
+  animation: none;
+}
+
+@keyframes au-pane-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.app[data-screen="AU1"] .view.is-entering .au-form-box,
+.app[data-screen="AU2"] .view.is-entering .au-form-box,
+.app[data-screen="AU3"] .view.is-entering .au-form-box {
+  animation: au-pane-in 180ms var(--ease-out) both;
+}
+
+.au-split {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  background: var(--c-surface);
+  overflow-x: clip;
+}
+
+/* 왼쪽(휴대폰은 위쪽) 파도 타는 도카 장면 패널 */
+.au-surf-pane {
+  position: relative;
+  width: 100%;
+  height: 214px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 0 0 28px 28px;
+  background: #155DFC;
+  isolation: isolate;
+}
+
+.au-surf-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.au-surf-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.au-surf-copy {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 18px 20px 15px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(9, 36, 122, 0) 0%, rgba(9, 36, 122, 0.34) 100%);
+  pointer-events: none;
+}
+
+.au-surf__tagline {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.32;
+  letter-spacing: -0.025em;
+  color: #FFFFFF;
+  text-shadow: 0 1px 10px rgba(7, 28, 98, 0.36);
+}
+
+.au-surf__br {
+  display: none;
+}
+
+/* 오른쪽(휴대폰은 아래쪽) 로그인 창 */
+.au-form-pane {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 20px 22px calc(18px + env(safe-area-inset-bottom, 0px));
+  background: var(--c-surface);
+}
+
+.au-form-box {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.au-brand-mark {
+  display: inline-flex;
+  align-items: center;
+}
+
+.au-brand-mark__logo {
+  height: 24px;
+  width: auto;
+  display: block;
+}
+
+.au-sub-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: -2px;
+}
+
+.au-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--c-ink-2);
+  border-radius: 10px;
+  transition: color var(--m-fast) var(--ease-out);
+}
+.au-back-link:hover {
+  color: var(--c-ink);
+}
+.au-back-link:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.au-login-title {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.22;
+  font-weight: 800;
+  letter-spacing: -0.032em;
+  color: var(--c-ink);
+}
+
+.au-slot:empty {
+  display: none;
+}
+
+.au-split .au-dev-tag {
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.au-split .au-social-stack {
+  gap: 9px;
+}
+
+.au-split .au-social-btn {
+  min-height: 52px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  font-size: 16px;
+}
+
+.au-split .au-divider {
+  margin: 2px 0;
+  font-size: 14px;
+}
+
+.au-email-cta .btn-secondary {
+  min-height: 50px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.au-foot-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.au-foot-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--c-ink-2);
+  border-radius: 8px;
+  transition: color var(--m-fast) var(--ease-out);
+}
+.au-foot-link:hover {
+  color: var(--c-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.au-foot-link:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.au-foot-sep {
+  color: var(--c-ink-3);
+  font-size: 14px;
+  user-select: none;
+}
+
+/* PC 배치 (1024px 이상): 좌우 분할 */
+@media (min-width: 1024px) {
+  .au-split {
+    flex-direction: row;
+    align-items: stretch;
+    padding: 16px 0 16px 16px;
+  }
+
+  .au-surf-pane {
+    position: sticky;
+    top: 16px;
+    width: clamp(460px, 47vw, 640px);
+    height: calc(100vh - 32px);
+    height: calc(100dvh - 32px);
+    border-radius: 28px;
+    box-shadow: 0 22px 54px -24px rgba(15, 62, 190, 0.30);
+  }
+
+  .au-surf-copy {
+    padding: 40px 44px 54px;
+    background: linear-gradient(180deg, rgba(9, 36, 122, 0) 0%, rgba(9, 36, 122, 0.28) 100%);
+  }
+
+  .au-surf__tagline {
+    font-size: clamp(28px, 2.25vw, 34px);
+    line-height: 1.38;
+    letter-spacing: -0.032em;
+  }
+
+  .au-surf__br {
+    display: inline;
+  }
+
+  .au-form-pane {
+    justify-content: center;
+    padding: 36px 48px 56px;
+  }
+
+  .au-form-box {
+    max-width: 400px;
+    gap: 16px;
+  }
+
+  .au-brand-mark__logo {
+    height: 30px;
+  }
+
+  .au-login-title {
+    font-size: 32px;
+    line-height: 1.22;
+  }
+
+  .au-split .au-social-stack {
+    gap: 11px;
+  }
+
+  .au-split .au-social-btn {
+    min-height: 56px;
+    border-radius: 15px;
+    font-size: 17px;
+  }
+
+  .au-email-cta .btn-secondary {
+    min-height: 54px;
+    border-radius: 15px;
+    font-size: 16px;
+  }
+
+  .au-foot-links {
+    margin-top: 6px;
+  }
+}
+
+/* 1024×768 같은 낮은 높이 노트북 화면에서도 스크롤 없이 여유롭게 */
+@media (min-width: 1024px) and (max-height: 800px) {
+  .au-form-pane {
+    padding: 20px 36px 48px;
+  }
+  .au-form-box {
+    gap: 13px;
+  }
+  .au-split .au-social-stack {
+    gap: 9px;
+  }
+  .au-split .au-social-btn {
+    min-height: 52px;
+  }
+  .au-email-cta .btn-secondary {
+    min-height: 50px;
+  }
+  .au-surf-copy {
+    padding: 28px 36px 40px;
+  }
+}
+
+/* 글자 확대 150%·200% 안전 대응 */
+html[data-text-scale="150"] .au-surf-pane,
+html[data-text-scale="200"] .au-surf-pane {
+  min-height: 200px;
+}
+html[data-text-scale="150"] .au-split .au-social-btn,
+html[data-text-scale="200"] .au-split .au-social-btn {
+  height: auto;
+  white-space: normal;
+  text-align: center;
 }

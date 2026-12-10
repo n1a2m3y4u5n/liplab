@@ -219,12 +219,9 @@ export function mount(root, ctx) {
       </div>
       <p class="st-stage-prompt">${esc(art.title || scene.place)}</p>
       <p class="st-stage-sub">${esc(scene.description || '')}</p>
-      <div class="st-cast-card">
-        ${characterAvatar(line.speakerId, { size: 48, label: line.speakerName })}
-        <div class="st-cast-info">
-          <strong class="st-cast-name">${esc(line.speakerName)}</strong>
-          <span class="st-cast-role">말하는 중</span>
-        </div>
+      <div class="st-cast-card" style="--st-pal-soft:${pal.soft}">
+        ${characterAvatar(line.speakerId, { size: 42, label: line.speakerName })}
+        <strong class="st-cast-name">${esc(line.speakerName)} 말하는 중</strong>
       </div>
     `;
   };

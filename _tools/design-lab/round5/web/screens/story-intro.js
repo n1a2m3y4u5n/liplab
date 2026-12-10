@@ -29,30 +29,31 @@ export function render(ctx) {
   else cast = cast.slice(0, 4);
 
   const castHtml = cast.map((c) => `
-    <div class="st-cast-card">
-      ${characterAvatar(c.id, { size: 46, label: c.shortName })}
-      <div class="st-cast-info">
-        <strong class="st-cast-name">${esc(c.shortName)}</strong>
-        <span class="st-cast-role">${esc(c.role)}</span>
-      </div>
+    <div class="st-cast-card" style="--st-pal-soft:${pal.soft}">
+      ${characterAvatar(c.id, { size: 40, label: c.shortName })}
+      <strong class="st-cast-name">${esc(c.shortName)}</strong>
     </div>
   `).join('');
 
   const tags = (ep.interactions || []).map((k) => INTERACTION_NAMES[k]).filter(Boolean);
 
-  return `<div class="page st-page">
+  return `<div class="page st-page st-intro-page">
     ${appHeader({ title: `시즌 ${season.n} · ${ep.n}화`, back: `#/story?s=${season.n}`, settings: false })}
 
     <div class="st-intro-grid">
       <section class="st-intro-visual" data-stagger aria-label="시즌 표지와 원작 정보">
-        <div class="st-intro-cover" style="--st-pal-bg:${pal.bg}">
-          ${seasonCoverArt(season.n)}
+        <div class="st-intro-top">
+          <div class="st-intro-cover" style="--st-pal-bg:${pal.bg}">
+            ${seasonCoverArt(season.n)}
+          </div>
+          <div class="st-intro-meta-col">
+            <div class="st-hero__meta">
+              <span class="st-num-tag num">시즌 ${season.n} · ${ep.n}화</span>
+              <span class="st-state-tag ${season.ready ? 'is-ready' : 'is-soon'}">${season.ready ? `약 ${ep.duration}분` : '곧 열림'}</span>
+            </div>
+            <p class="st-credit-inline" style="margin:0">${esc(creditDetail(season))}</p>
+          </div>
         </div>
-        <div class="st-hero__meta">
-          <span class="st-num-tag num">시즌 ${season.n} · ${ep.n}화</span>
-          <span class="st-state-tag ${season.ready ? 'is-ready' : 'is-soon'}">${season.ready ? `약 ${ep.duration}분` : '곧 열림'}</span>
-        </div>
-        <p class="st-credit-inline" style="margin:0">${esc(creditDetail(season))}</p>
         ${tags.length ? `<div class="st-intro-tags">${tags.map((t) => `<span class="st-tag">${esc(t)}</span>`).join('')}</div>` : ''}
       </section>
 

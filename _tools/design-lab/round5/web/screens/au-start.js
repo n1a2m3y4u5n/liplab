@@ -1,9 +1,10 @@
 // AU1 · 로그인 시작 (#/auth)
-// - 카카오·네이버·구글·애플 큰 단추 + '이메일로 계속' + '로그인 없이 계속'
-// - 서버가 꺼져 있으면 '지금은 로그인할 수 없어요, 연습은 그대로 돼요' 한 줄 안내 + 로그인 없이 계속
-import { appHeader, button, listRow, visIllust, icon, toast, esc } from '../components.js';
-import { staggerIn, haptic } from '../motion.js';
+// - 좌: 파도 타는 도카 SVG 모션 패널(au-surf.js) / 우: 로고 · 제목 · 소셜 4개 · 이메일로 계속 · 약관/문의
+// - 휴대폰(1023 이하): 위쪽 낮은 파도 띠 + 바로 아래 로그인 단추(390×844 첫 화면 완결)
+import { button, icon, toast, esc } from '../components.js';
+import { haptic } from '../motion.js';
 import authClient, { sanitizeNext } from '../auth-client.js';
+import { renderSurfPane, mountSurfPane, authBrandHtml } from './au-surf.js';
 
 const SOCIAL_BUTTONS = [
   { id: 'kakao', label: '카카오로 시작하기' },
@@ -24,7 +25,6 @@ export function render(ctx) {
   ensureAuthCss();
   const next = sanitizeNext(ctx.query.get('next'));
   const oauthError = ctx.query.get('oauth_error') || '';
-  const nextHref = `#${next}`;
   const emailHref = `#/auth/email?next=${encodeURIComponent(next)}`;
 
   const errBanner = oauthError === 'cancelled'
@@ -33,27 +33,16 @@ export function render(ctx) {
       ? `<div class="au-alert au-alert--err" role="alert">${icon('warning', { size: 'sm' })}<span>소셜 로그인을 완료하지 못했어요. 다시 해 주세요.</span></div>`
       : '';
 
-  return `<div class="page au-page">
+  return `<div class="au-split">
+    ${renderSurfPane()}
 
-    <div class="au-grid">
-      <section class="au-hero" data-stagger aria-label="로그인하면 좋은 점">
-        <div class="au-hero__top">
-          <div>
-            <h1 class="au-hero__title">립랩 시작하기</h1>
-          </div>
-          <div class="au-hero__art">${visIllust('app-welcome', { decorative: true })}</div>
-        </div>
-        <div class="au-hero__list">
-          ${listRow({ title: '내 수준에 맞춘 연습', icon: 'ear', value: '듣기·독화·말하기' })}
-          ${listRow({ title: '기록 자동 보관', icon: 'download', value: '암호화 보관' })}
-          ${listRow({ title: '어느 기기에서나', icon: 'phone', value: '바로 이어서' })}
-          ${listRow({ title: '놀이 랭킹 참여', icon: 'chart', value: '닉네임 기록' })}
-        </div>
-      </section>
+    <section class="au-form-pane" aria-label="로그인 방법 고르기">
+      <div class="au-form-box">
+        ${authBrandHtml()}
+        <h1 class="au-login-title">립랩 시작하기</h1>
 
-      <section class="au-card" data-stagger aria-label="로그인 방법 고르기">
-        <div id="au-status-slot">${errBanner}</div>
-        <div id="au-dev-slot"></div>
+        <div id="au-status-slot" class="au-slot">${errBanner}</div>
+        <div id="au-dev-slot" class="au-slot"></div>
 
         <div class="au-social-stack" role="group" aria-label="소셜 로그인">
           ${SOCIAL_BUTTONS.map((b) => `
@@ -65,17 +54,22 @@ export function render(ctx) {
 
         <div class="au-divider" aria-hidden="true"><span>또는</span></div>
 
-        <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="au-email-cta">
           ${button({ label: '이메일로 계속', variant: 'secondary', block: true, href: emailHref, id: 'au-go-email' })}
-
         </div>
-      </section>
-    </div>
+
+        <nav class="au-foot-links" aria-label="약관과 문의">
+          <a class="au-foot-link" href="#/settings/help">이용약관 · 개인정보</a>
+          <span class="au-foot-sep" aria-hidden="true">·</span>
+          <a class="au-foot-link" href="#/help/contact?category=account&from=/auth">문의하기</a>
+        </nav>
+      </div>
+    </section>
   </div>`;
 }
 
 export function mount(root, ctx) {
-  staggerIn(root);
+  const stopSurf = mountSurfPane(root);
   const next = sanitizeNext(ctx.query.get('next'));
   const statusSlot = root.querySelector('#au-status-slot');
   const devSlot = root.querySelector('#au-dev-slot');
@@ -127,5 +121,8 @@ export function mount(root, ctx) {
     });
   });
 
-  return () => { alive = false; };
+  return () => {
+    alive = false;
+    stopSurf();
+  };
 }

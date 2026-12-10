@@ -348,20 +348,16 @@ def main():
         if not (6 <= s_art_cnt <= 10):
             add_v("분량", sn_id, f"시즌{snum} 2D 장면 그림 수 위반(6~10장): {s_art_cnt}")
 
-        # 완주 보상 (배지 + 도카 아이템) 검사
+        # 완주 보상 (배지 + 장면 그림) 검사
         rw = sn.get("rewards") or {}
         bd = rw.get("badge") or {}
-        dk = rw.get("dokaItem") or {}
         if not bd.get("badgeId") or not bd.get("name"):
             add_v("스키마", sn_id, "완주 배지 누락")
         else:
             check_hangul(sn_id, "rewards.badge.name", bd.get("name", ""), story_mode=True)
             check_hangul(sn_id, "rewards.badge.description", bd.get("description", ""), story_mode=True)
-        if not dk.get("itemId") or not dk.get("name"):
-            add_v("스키마", sn_id, "완주 도카 꾸미기 아이템 누락")
-        else:
-            check_hangul(sn_id, "rewards.dokaItem.name", dk.get("name", ""), story_mode=True)
-            check_hangul(sn_id, "rewards.dokaItem.description", dk.get("description", ""), story_mode=True)
+        if "dokaItem" in rw:
+            add_v("스키마", sn_id, "도카 꾸미기 폐지로 rewards.dokaItem 필드 금지")
 
         # 시즌 등장인물 및 Ming 6화자 배정 검사
         s_chars = sn.get("characters", [])
