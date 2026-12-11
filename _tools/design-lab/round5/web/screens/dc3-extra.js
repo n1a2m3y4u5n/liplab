@@ -107,7 +107,7 @@ export const CAL_MONTH = {
   startOffset: 1, // 2026-12-01 is Tuesday (Mon=0, Tue=1)
   daysInMonth: 31,
   today: 10,
-  practiced: new Set([1, 2, 4, 6, 8, 9]),
+  practiced: new Set([1, 2, 4, 6, 8, 9, 10]),
 };
 
 /** 글자가 상자(안쪽 여백 빼고) 안에 꽉 차도록 글자 크기를 맞춘다 */

@@ -1,608 +1,295 @@
-// G2 · 목소리 공 띄우기 — 구름 통로와 목표 고도선, 하늘·파랑 통일 팔레트, 마이크 크기·높낮이 또는 길게 누르기
-// - 말하기는 참고로만(점수·정확도·맞음/틀림 판정 금지), 거리(m)와 내 최고 기록만
-// - 소리는 처리만 하고 저장하지 않음을 화면에 명시
-import { button, visIllust, icon, enhance, esc } from '../components.js';
-import { haptic, setRecording, staggerIn, reducedMotion } from '../motion.js';
+// G2 · 목소리 공 (피그마 '놀이' 89:11660 시작 · 89:1791 날 때 · 89:12204 마이크 없을 때 · 89:12049 끝)
+// 소리를 내거나 단추를 길게 누르면 공이 올라가 구름 사이를 지난다. 소리는 처리만 하고 저장하지 않는다.
+// 거리(m)와 내 최고 기록만 보여 주고, 말소리를 맞다·틀리다로 따지지 않는다.
+import { nButton, nQuit, esc, appear } from '../nd.js';
+import { haptic, setRecording } from '../motion.js';
 import { VOICE_BALL_META } from './play-gm1-data.js';
+import { getBest, setBest } from './play-gm1-shared.js';
 import {
-  ensureGm1CSS, getBest, setBest, renderGameResult, bindSaveCardButtons,
-} from './play-gm1-shared.js';
+  nTicks, setTicks, setAll, nLives, setLives, nRules, nBest, playStart, playDone, nWords, bindWords, overOpen, isPhone, isPC,
+} from './nd-play-parts.js';
 
+export const nd = true;
+
+const EXIT = '#/play';
+// 빠르기와 구름 사이 넓이는 공 크기(반지름 22)를 기준으로 한 값. 화면이 크면 공과 함께 커진다.
 const LEVEL_CFG = {
-  1: { name: '잔잔한 바람', gap: 124, speed: 118, swing: 38 },
-  2: { name: '언덕 넘기', gap: 106, speed: 140, swing: 64 },
-  3: { name: '구름 사이 비행', gap: 94, speed: 158, swing: 80 },
+  1: { gap: 124, speed: 118, swing: 38 },
+  2: { gap: 106, speed: 140, swing: 64 },
+  3: { gap: 94, speed: 158, swing: 80 },
 };
+const WIND = {
+  1: { name: ['잔잔한', '바람'], h: 16, mid: 7.85, up: 0.05, down: 15.65 },
+  2: { name: ['언덕', '넘기'], h: 33, mid: 16.04, up: -2.68, down: 34.76 },
+  3: { name: ['구름 사이', '비행'], h: 51, mid: 25.4, up: -5.8, down: 56.6 },
+};
+// 대화 카드에 담아 쓸 수 있는 말
+const TALK = [['안녕하세요,', '천천히 말씀해 주세요'], ['조금 더 또렷하게', '말해 주실래요?'], ['잠시만요,', '다시 한번 들어 볼게요']];
+const BARS = 39;
 
-// 대화 카드에 실제로 담아 쓸 수 있는 발성·대화 문장
-const PRACTICE_CARDS = [
-  '안녕하세요, 천천히 말씀해 주세요',
-  '조금 더 또렷하게 말해 주실래요?',
-  '잠시만요, 다시 한번 들어 볼게요',
-];
+/* ───────── 구름 (꼭대기에서 아래로 갈수록 넓어진다. 공 반지름 42인 화면의 크기) ───────── */
+const PUFFS = [[0, 58, 58], [-78, 94, 63], [75, 101, 60], [-89, 157, 48], [102, 163, 63], [-122, 219, 60], [107, 225, 45], [-129, 281, 45], [133, 288, 49], [-165, 343, 57], [161, 344, 54], [-150, 412, 52], [152, 418, 56], [-168, 486, 56], [160, 490, 52]];
+const BODY = [[71, 87], [93, 149], [116, 211], [138, 273], [160, 335]];
+const cloudSvg = (cx, tip, s, bottom) => `${PUFFS.map(([x, y, r]) => `<circle cx="${(cx + x * s).toFixed(1)}" cy="${(tip + y * s).toFixed(1)}" r="${(r * s).toFixed(1)}"/>`).join('')}${BODY.filter(([, y]) => tip + y * s < bottom).map(([w, y]) => `<rect x="${(cx - w * s).toFixed(1)}" y="${(tip + y * s).toFixed(1)}" width="${(2 * w * s).toFixed(1)}" height="${(bottom - tip - y * s).toFixed(1)}"/>`).join('')}`;
+const skyArt = (cls, box, clouds, s, path, w, ball) => {
+  const bottom = box[1] + box[3];
+  return `<svg class="${cls}" viewBox="${box.join(' ')}" aria-hidden="true"><g fill="var(--n-blue-soft)">${clouds.map(([x, y]) => cloudSvg(x, y, s, bottom)).join('')}</g><path d="${path}" fill="none" stroke="var(--n-point)" stroke-width="${w}" stroke-linecap="round"/><circle cx="${ball[0]}" cy="${ball[1]}" r="${ball[2]}" fill="var(--n-ink)"/></svg>`;
+};
+const WIDE = [[220, 594], [620, 480], [860, 620]];
+const WIDE_PATH = 'M-10 560C50 560 70 400 130 400C190 400 200 540 250 540C300 540 310 360 350 360C375 360 380 385 400 385';
+const START_ART = `${skyArt('npl-big', [0, 330, 880, 570], WIDE, 1, WIDE_PATH, 10, [400, 384, 42])}${skyArt('npl-small npl-notphone', [0, 330, 880, 366], WIDE, 1, WIDE_PATH, 10, [400, 384, 42])}${skyArt('npl-onlyphone', [0, 200, 390, 184], [[249.5, 296], [387.5, 376], [35, 371]], 0.578, 'M-10 323C12 323 22 240 42 240C62 240 66 314 86 314C108 314 112 236 130 236', 6, [130, 234, 26])}`;
 
+/* ───────── 시작 ───────── */
+const windWave = ({ h, mid, up, down }) => `<svg viewBox="0 0 114 ${h}" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path d="M2 ${mid}C12.93 ${up} 18.4 ${up} 29.33 ${mid}C40.27 ${down} 45.73 ${down} 56.67 ${mid}C67.6 ${up} 73.07 ${up} 84 ${mid}C94.93 ${down} 100.4 ${down} 111.33 ${mid}"/></svg>`;
+const startHtml = (level, best) => playStart({
+  title: '목소리 공', exit: EXIT, art: START_ART, h: 384, ht: 640, cls: 'npl-ball-start',
+  parts: [
+    best > 0 ? nBest({ label: '내 최고 기록', value: `${best}m` }) : '',
+    `<div><h2 class="npl-label n-t-body-b" id="gb-wind-h">바람 세기</h2><div class="npl-wind" role="group" aria-labelledby="gb-wind-h">${VOICE_BALL_META.levels.map((lv) => `<button type="button" class="npl-wind__opt" data-lv="${lv.level}" aria-pressed="${lv.level === level}">${windWave(WIND[lv.level])}<span>${WIND[lv.level].name.map((w) => `<span>${esc(w)} </span>`).join('')}</span></button>`).join('')}</div></div>`,
+    `<div class="npl-go">${nRules(['소리를 내면 공이 올라가요', '소리는 저장하지 않아요'])}<div class="npl-acts">${nButton({ label: '마이크로 시작', kind: 'main', id: 'gb-mic' })}<button type="button" class="n-btn" id="gb-hand"><span class="npl-big">단추를 눌러서 하기</span><span class="npl-small">눌러서 하기</span></button></div></div>`,
+  ],
+});
+
+/* ───────── 나는 동안 ───────── */
+const voiceHtml = () => `<div class="npl-voice"><h2 class="npl-big n-t-card">내 목소리</h2><div class="npl-voice__bars" aria-hidden="true">${'<i></i>'.repeat(BARS)}</div><p class="npl-big n-t-body-b">소리를 내면 공이 올라가요</p></div>`;
+const handHtml = (denied) => `<div class="npl-nomic"><div>${denied ? '<h2 class="n-t-body-b npl-nomic__t">마이크를 쓸 수 없어요</h2>' : ''}<p class="n-t-sub"><span class="npl-notphone">아래 단추를 길게 누르면 공이 올라가요</span><span class="npl-onlyphone">단추를 길게 누르면<br>공이 올라가요</span></p></div>${nButton({ label: '마이크 켜기', id: 'gb-on', cls: 'npl-btn48' })}</div>`;
+const playHtml = ({ best, mid }) => `<div class="n-focus npl npl-ball" data-phase="play" tabindex="-1">
+  <h1 class="sr-only">목소리 공</h1>
+  <section class="npl-sky" aria-label="하늘">
+    <div class="npl-sky__top">${nQuit({ href: EXIT })}<strong class="npl-onlyphone npl-dist" data-dist>0m</strong></div>
+    <div class="npl-sky__cv"><canvas id="gb-canvas" role="img" aria-label="공이 구름 사이를 지나요"></canvas></div>
+  </section>
+  <section class="n-choose npl-fly">
+    <div class="npl-fly__hud"><strong class="npl-dist" data-dist>0m</strong>${nTicks(0)}<span class="n-t-card" data-best>${best ? `최고 ${best}m` : ''}</span></div>
+    <div class="npl-fly__mid" id="gb-mid">${mid}</div>
+    <div class="npl-fly__row">${nLives(3)}<span class="npl-far n-t-body-b n-c-sub" data-best>${best ? `최고 ${best}m` : ''}</span></div>
+    <button type="button" class="n-btn is-main npl-hold" id="gb-hold">길게 눌러서 띄우기</button>
+  </section>
+  <p class="sr-only" id="gb-say" role="status"></p>
+</div>`;
+
+/* ───────── 끝 ───────── */
+const FLOWN = [[5, 95.72], [44.53, 95.72], [44.53, 24.44], [84.06, 24.44], [123.59, 24.44], [123.59, 108.68], [163.12, 108.68], [202.65, 108.68], [202.65, 50.36], [242.18, 50.36], [281.71, 50.36], [281.71, 121.64], [321.24, 121.64], [360.77, 121.64], [360.77, 5], [400.29, 5], [439.82, 5], [439.82, 69.8], [479.35, 69.8]];
+/** 지나온 길. 공은 최고 기록에 견준 자리에, 검은 줄은 최고 기록 자리에 */
+function flownArt({ dist, best, prev, big }) {
+  const W = big ? 768 : 350; const H = big ? 180 : 72; const f = big ? 1 : 0.4; const r = 32 * (big ? 1 : 0.5); const lw = big ? 8 : 4;
+  const cx = best > dist ? Math.max(r, Math.min(W - lw - r - 8, (dist / best) * W)) : W - r;
+  const px = (x) => (((x - 5) / 474.35) * cx).toFixed(1); const py = (y) => (y * f + (big ? 27 : 11)).toFixed(1);
+  const pt = FLOWN.map(([x, y]) => `${px(x)} ${py(y)}`);
+  let d = `M${pt[0]}`; for (let i = 1; i < pt.length; i += 3) d += `C${pt[i]} ${pt[i + 1]} ${pt[i + 2]}`;
+  const cy = Number(py(69.8)); const step = big ? 40 : 21.5; const dr = big ? 6 : 3;
+  let dots = ''; if (best > dist) for (let x = W - (big ? 26 : 15); x > cx + r + dr + 4; x -= step) dots += `<circle cx="${x.toFixed(1)}" cy="${cy}" r="${dr}"/>`;
+  const mark = best > dist ? W - lw : prev ? (prev / dist) * cx - lw / 2 : -1;
+  return `<svg class="${big ? 'npl-notphone' : 'npl-onlyphone'}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${mark >= 0 ? `<rect x="${mark.toFixed(1)}" width="${lw}" height="${H}" rx="${lw / 2}" fill="var(--n-ink)"/>` : ''}<g fill="var(--n-blue-soft)">${dots}</g><path d="${d}" fill="none" stroke="var(--n-point)" stroke-width="${big ? 10 : 5}" stroke-linecap="round"/><circle cx="${cx.toFixed(1)}" cy="${cy}" r="${r}" fill="var(--n-ink)"/></svg>`;
+}
+
+/* ───────── 목소리 크기와 높낮이 ───────── */
 function estimatePitchHz(buf, sampleRate) {
   let rms = 0;
   for (let i = 0; i < buf.length; i += 1) rms += buf[i] * buf[i];
   rms = Math.sqrt(rms / buf.length);
   if (rms < 0.018) return { rms, hz: 0 };
-
-  let bestOffset = -1;
-  let bestCorr = 0;
-  const minOffset = Math.floor(sampleRate / 480);
-  const maxOffset = Math.min(buf.length - 1, Math.floor(sampleRate / 85));
+  let bestOffset = -1; let bestCorr = 0;
+  const minOffset = Math.floor(sampleRate / 480); const maxOffset = Math.min(buf.length - 1, Math.floor(sampleRate / 85));
   for (let offset = minOffset; offset <= maxOffset; offset += 2) {
     let corr = 0;
-    for (let i = 0; i < 256 && i + offset < buf.length; i += 1) {
-      corr += buf[i] * buf[i + offset];
-    }
-    if (corr > bestCorr) {
-      bestCorr = corr;
-      bestOffset = offset;
-    }
+    for (let i = 0; i < 256 && i + offset < buf.length; i += 1) corr += buf[i] * buf[i + offset];
+    if (corr > bestCorr) { bestCorr = corr; bestOffset = offset; }
   }
-  const hz = bestOffset > 0 ? sampleRate / bestOffset : 0;
-  return { rms, hz };
+  return { rms, hz: bestOffset > 0 ? sampleRate / bestOffset : 0 };
 }
 
-function drawCloudBank(ctx, x, y, w, h, fromTop, passed) {
-  if (h <= 4) return;
-  ctx.save();
-  ctx.fillStyle = passed ? '#DCFCE7' : '#FFFFFF';
-  ctx.strokeStyle = passed ? '#4ADE80' : '#93C5FD';
-  ctx.lineWidth = 2.5;
-
-  // 몸통 + 둥근 구름 봉우리
-  const r = Math.min(26, w * 0.45);
-  ctx.beginPath();
-  if (fromTop) {
-    ctx.roundRect(x, -12, w, h + 12, [0, 0, r, r]);
-  } else {
-    ctx.roundRect(x, y, w, h + 12, [r, r, 0, 0]);
-  }
-  ctx.fill();
-  ctx.stroke();
-
-  // 구름 솜털 봉우리 3개
-  const puffY = fromTop ? h - 8 : y + 8;
-  const puffs = [
-    { dx: 8, dy: 0, pr: 17 },
-    { dx: w * 0.5, dy: fromTop ? 4 : -4, pr: 21 },
-    { dx: w - 8, dy: 0, pr: 17 },
-  ];
-  ctx.fillStyle = passed ? '#DCFCE7' : '#FFFFFF';
-  for (const p of puffs) {
-    ctx.beginPath();
-    ctx.arc(x + p.dx, puffY + p.dy, p.pr, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
-}
-
-function renderStart(level, best) {
-  const levelsHtml = VOICE_BALL_META.levels.map((lv) => `
-    <button type="button" class="gm1-level-tile" data-lv="${lv.level}" aria-pressed="${lv.level === level}" data-ripple>
-      <span>${esc(lv.name)}</span>
-      <span class="gm1-level-tile__sub">${lv.level}단계</span>
-    </button>
-  `).join('');
-
-  return `<div class="gm1-shell" data-phase="start">
-    <section class="gm1-hero-box" data-type="listen" data-stagger aria-label="목소리 공 띄우기 안내">
-      <span class="gm1-meta-line" data-tone="brand">참고 연습 · 내 최고 ${best}m</span>
-      <div class="gm1-start-art" style="width:clamp(150px,19vw,230px);height:clamp(118px,15vw,180px);display:grid;place-items:center">
-        ${visIllust('intro-feat-speak', { decorative: true })}
-      </div>
-      <h1 class="gm1-title">목소리 공 띄우기</h1>
-      <p class="gm1-lead">목소리 크기와 높낮이로 공을 띄워 구름 사이를 지나가요.</p>
-      <span class="gm1-privacy-line">${icon('lock', { size: 'xs' })}<span>소리는 처리만 하고 저장하지 않아요</span></span>
-    </section>
-
-    <section class="gm1-card" data-stagger aria-label="단계 고르기와 시작">
-      <div style="display:flex;flex-direction:column;gap:14px">
-        <h2 class="t-section">바람 세기 고르기</h2>
-        <div class="gm1-level-grid" role="group" aria-label="단계 3개">${levelsHtml}</div>
-        <p class="gm1-lead">마이크를 쓰기 어렵다면 길게 누르기로도 즐길 수 있어요.</p>
-      </div>
-      <div class="gm1-actions">
-        ${button({ label: '마이크로 비행 시작', variant: 'primary', icon: 'mic', id: 'gb-start-mic', block: true })}
-        ${button({ label: '길게 누르기로 시작', variant: 'secondary', icon: 'hand', id: 'gb-start-hold', block: true })}
-        <div class="gm1-sub-links">
-          <a class="btn btn-tertiary" href="#/practice/speak">말하기 연습으로</a>
-          <a class="btn btn-tertiary" href="#/play">다른 놀이 고르기</a>
-        </div>
-      </div>
-    </section>
-  </div>`;
-}
-
-function renderPlay({ level, best, inputMode, micNote }) {
-  const cfg = LEVEL_CFG[level] || LEVEL_CFG[1];
-  return `<div class="gm1-shell is-wide-left" data-phase="play">
-    <section class="gm1-card" data-stagger aria-label="공 비행 무대">
-      <div class="gm1-hud">
-        <div class="gm1-hud__left">
-          <span class="gm1-meta-line" data-tone="brand"><strong>${esc(cfg.name)}</strong></span>
-          <span class="gm1-meta-line num" id="gb-best">최고 ${best}m</span>
-          <span class="gm1-meta-line num" id="gb-lives-txt">여유 3번</span>
-        </div>
-        <div style="text-align:right">
-          <span class="gm1-result-num num" style="font-size:34px" id="gb-dist">0</span><span class="gm1-result-unit" style="font-size:17px">m</span>
-        </div>
-      </div>
-
-      <div class="gm1-ball-canvas-wrap" aria-label="공이 구름 사이를 지나는 2D 비행 무대">
-        <canvas class="gm1-ball-canvas" id="gb-canvas"></canvas>
-      </div>
-
-      <span class="gm1-privacy-line" style="justify-content:center">
-        ${icon('lock', { size: 'xs' })}<span>소리는 처리만 하고 저장하지 않아요</span>
-      </span>
-    </section>
-
-    <section class="gm1-card" data-stagger aria-label="비행 조작">
-      <div style="display:flex;flex-direction:column;gap:14px">
-        <div class="gm1-stat-pair">
-          <div class="gm1-stat-box">
-            <span class="gm1-stat-box__k">조작 방식</span>
-            <span class="gm1-stat-box__v" id="gb-mode-txt">${inputMode === 'mic' ? '마이크 감지' : '길게 누르기'}</span>
-          </div>
-          <div class="gm1-stat-box">
-            <span class="gm1-stat-box__k">목소리 참고</span>
-            <span class="gm1-stat-box__v" id="gb-pitch-txt">아— 소리 내기</span>
-          </div>
-        </div>
-
-        <div>
-          <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:700;color:var(--c-ink-2);margin-bottom:6px">
-            <span>올리는 힘 (참고)</span>
-            <span id="gb-mic-note">${esc(micNote)}</span>
-          </div>
-          <div class="gm1-meter-track"><div class="gm1-meter-fill" id="gb-meter"></div></div>
-        </div>
-      </div>
-
-      <div class="gm1-actions">
-        <button type="button" class="gm1-hold-pad" id="gb-hold-pad" aria-label="길게 눌러 공 띄우기">
-          ${icon(inputMode === 'mic' ? 'mic' : 'hand', { size: 'sm', fill: true })}
-          <span id="gb-hold-label">${inputMode === 'mic' ? '소리 내거나 길게 눌러 띄우기' : '길게 눌러 공 띄우기'}</span>
-        </button>
-        <p class="gm1-lead only-pc" style="text-align:center;color:var(--c-ink-2);font-size:15px">키보드 스페이스바를 길게 눌러도 올라가요.</p>
-      </div>
-    </section>
-  </div>`;
-}
-
-export function render() {
-  ensureGm1CSS();
-  return `<div class="page gm1-page"><div id="gb-slot">${renderStart(1, getBest('ball', 0))}</div></div>`;
-}
+export const render = () => `<div id="gb-slot">${startHtml(1, getBest('ball', 0))}</div>`;
 
 export function mount(root, ctx) {
-  let phase = 'start';
-  let level = 1;
-  let inputMode = 'hold';
-  let micNote = '길게 눌러 띄우기';
-  let dist = 0;
-  let gatesCleared = 0;
-  let lives = 3;
-  let holding = false;
-  let raf = 0;
-  let cleanSlot = null;
-  let disposed = false;
-
-  let audioCtx = null;
-  let analyser = null;
-  let micStream = null;
-  let micBuf = null;
-
-  ctx.setFocusProgress(0, 0);
+  const slot = root.querySelector('#gb-slot');
+  let phase = 'start'; let level = 1; let dist = 0; let holding = false; let disposed = false; let asking = false;
+  let raf = 0; let onResize = null;
+  let audioCtx = null; let analyser = null; let micStream = null; let micBuf = null;
 
   const stopMic = () => {
     setRecording(false);
-    if (micStream) {
-      try { micStream.getTracks().forEach((t) => t.stop()); } catch { /* ignore */ }
-      micStream = null;
-    }
-    if (audioCtx) {
-      try { audioCtx.close(); } catch { /* ignore */ }
-      audioCtx = null;
-    }
-    analyser = null;
-    micBuf = null;
+    try { micStream?.getTracks().forEach((t) => t.stop()); } catch { /* 이미 멈춤 */ }
+    try { audioCtx?.close(); } catch { /* 이미 닫힘 */ }
+    micStream = null; audioCtx = null; analyser = null; micBuf = null;
   };
-
-  const stopLoop = () => {
-    if (raf) { cancelAnimationFrame(raf); raf = 0; }
-  };
-
-  const paintSlot = (html) => {
-    const slot = root.querySelector('#gb-slot');
-    if (!slot) return;
-    if (cleanSlot) { cleanSlot(); cleanSlot = null; }
-    slot.innerHTML = html;
-    cleanSlot = enhance(slot);
-    staggerIn(slot);
-  };
-
-  const tryOpenMic = async () => {
-    if (!navigator.mediaDevices?.getUserMedia) return false;
+  const stopLoop = () => { cancelAnimationFrame(raf); raf = 0; if (onResize) { window.removeEventListener('resize', onResize); onResize = null; } };
+  const openMic = async () => {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || !navigator.mediaDevices?.getUserMedia) return false;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      if (disposed) {
-        stream.getTracks().forEach((t) => t.stop());
-        return false;
-      }
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) {
-        stream.getTracks().forEach((t) => t.stop());
-        return false;
-      }
+      if (disposed) { stream.getTracks().forEach((t) => t.stop()); return false; }
       audioCtx = new AC();
-      const src = audioCtx.createMediaStreamSource(stream);
-      analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 1024;
-      src.connect(analyser);
-      micStream = stream;
-      micBuf = new Float32Array(analyser.fftSize);
+      analyser = audioCtx.createAnalyser(); analyser.fftSize = 1024;
+      audioCtx.createMediaStreamSource(stream).connect(analyser);
+      micStream = stream; micBuf = new Float32Array(analyser.fftSize);
       setRecording(true);
       return true;
-    } catch {
-      return false;
-    }
+    } catch { return false; }
   };
 
   const showStart = () => {
-    stopLoop();
-    stopMic();
-    phase = 'start';
-    ctx.setFocusProgress(0, 0);
-    ctx.setFocusExtra('');
-    paintSlot(renderStart(level, getBest('ball', 0)));
-
-    root.querySelectorAll('[data-lv]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        level = Number(btn.dataset.lv) || 1;
-        root.querySelectorAll('[data-lv]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        haptic('select');
-      });
-    });
-
-    root.querySelector('#gb-start-mic')?.addEventListener('click', async () => {
-      haptic('select');
-      const ok = await tryOpenMic();
-      if (ok) {
-        inputMode = 'mic';
-        micNote = '마이크 감지 중';
-      } else {
-        inputMode = 'hold';
-        micNote = '마이크 미허용 · 길게 누르기';
-      }
-      startPlay();
-    });
-
-    root.querySelector('#gb-start-hold')?.addEventListener('click', () => {
-      haptic('select');
-      inputMode = 'hold';
-      micNote = '길게 눌러 띄우기';
-      startPlay();
-    });
+    stopLoop(); stopMic(); phase = 'start';
+    slot.innerHTML = startHtml(level, getBest('ball', 0));
+    window.scrollTo(0, 0); appear(slot.firstElementChild);
   };
-
   const showResult = () => {
-    stopLoop();
-    stopMic();
-    phase = 'result';
-    ctx.setFocusProgress(0, 0);
-    ctx.setFocusExtra('');
-
-    const finalDist = Math.round(dist);
-    const isNewBest = finalDist > 0 && setBest('ball', finalDist);
-    const best = getBest('ball', 0);
-
-    paintSlot(renderGameResult({
-      type: 'listen',
-      tag: '목소리 공 띄우기',
-      title: finalDist >= 80 ? '구름 사이를 부드럽게 날았어요!' : '편안하게 비행했어요!',
-      scoreNum: finalDist,
-      scoreUnit: 'm',
-      bestNum: best,
-      bestUnit: 'm',
-      isNewBest,
-      extraStatLabel: '지난 구름 통로',
-      extraStatValue: `${gatesCleared}곳`,
-      hardHeading: '함께 쓰면 좋은 대화 카드',
-      hardWords: PRACTICE_CARDS,
-      hardKind: '목소리 놀이',
-      retryId: 'gb-retry',
-      retryLabel: '한 번 더 날기',
-      pose: 'happy',
-    }));
-    bindSaveCardButtons(root);
-    root.querySelector('#gb-retry')?.addEventListener('click', () => {
-      haptic('select');
-      showStart();
+    stopLoop(); stopMic(); phase = 'result';
+    const now = Math.round(dist); const prev = getBest('ball', 0); const isNew = now > 0 && setBest('ball', now);
+    const art = { dist: now, best: isNew ? now : prev, prev: isNew ? prev : 0 };
+    slot.innerHTML = playDone({
+      title: isNew ? '새 최고 기록이에요!' : now >= 80 ? '구름 사이를 부드럽게 날았어요!' : '편안하게 비행했어요!',
+      big: `${now}m`, unit: '날았어요',
+      best: prev ? `${isNew ? '지난' : '내'} 최고 기록 ${prev}m` : '', bestShort: prev ? `${isNew ? '지난 최고' : '최고'} ${prev}m` : '',
+      art: now ? `<div class="npl-flown">${flownArt({ ...art, big: true })}${flownArt({ ...art, big: false })}</div>` : '',
+      sideTitle: '대화할 때 쓰는 말',
+      side: nWords(TALK.map((show) => ({ text: show.join(' '), show })), { kind: '목소리 놀이', cls: 'is-lines' }),
+      actions: [{ label: '한 번 더 날기', id: 'gb-retry' }, { label: '나가기', href: EXIT }], cls: 'npl-ball-done',
     });
+    window.scrollTo(0, 0); appear(slot.firstElementChild);
   };
 
-  const startPlay = () => {
-    stopLoop();
-    phase = 'play';
-    dist = 0;
-    gatesCleared = 0;
-    lives = 3;
-    holding = false;
+  const startPlay = (denied) => {
+    stopLoop(); phase = 'play'; dist = 0; holding = false;
+    const best = getBest('ball', 0); const cfg = LEVEL_CFG[level] || LEVEL_CFG[1];
+    slot.innerHTML = playHtml({ best, mid: analyser ? voiceHtml() : handHtml(denied) });
+    window.scrollTo(0, 0);
+    slot.firstElementChild.focus({ preventScroll: true });
 
-    const best = getBest('ball', 0);
-    paintSlot(renderPlay({ level, best, inputMode, micNote }));
+    const canvas = slot.querySelector('#gb-canvas'); const c2d = canvas.getContext('2d');
+    const css = getComputedStyle(document.getElementById('app') || document.documentElement);
+    const color = (n) => css.getPropertyValue(n).trim();
+    const C = { cloud: color('--n-blue-soft'), ink: color('--n-ink'), point: color('--n-point'), sub: color('--n-ink-sub'), dot: color('--n-screen') };
 
-    const extra = ctx.setFocusExtra(`<button type="button" class="btn btn-tertiary" id="gb-finish" style="min-height:44px;padding:0 14px;font-size:15px">결과 보기</button>`);
-    extra?.querySelector('#gb-finish')?.addEventListener('click', showResult);
-
-    const canvas = root.querySelector('#gb-canvas');
-    const c2d = canvas?.getContext('2d');
-    const distEl = root.querySelector('#gb-dist');
-    const bestEl = root.querySelector('#gb-best');
-    const livesEl = root.querySelector('#gb-lives-txt');
-    const meterEl = root.querySelector('#gb-meter');
-    const pitchEl = root.querySelector('#gb-pitch-txt');
-    const pad = root.querySelector('#gb-hold-pad');
-
-    const setHold = (on) => {
-      holding = on;
-      pad?.classList.toggle('is-holding', on);
+    let k = 1; let W = 0; let H = 0; let dpr = 1; let ballX = 0; const R = 22; const CK = 22 / 42; const GATE = 60;
+    const fit = () => {
+      const w = canvas.clientWidth || 390; const h = canvas.clientHeight || 420;
+      k = (isPhone() ? 26 : isPC() ? 42 : 40) / R; dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      W = w / k; H = h / k; ballX = W * (isPhone() ? 0.31 : 0.4);
     };
-    pad?.addEventListener('pointerdown', (e) => { e.preventDefault(); setHold(true); });
-    pad?.addEventListener('pointerup', () => setHold(false));
-    pad?.addEventListener('pointercancel', () => setHold(false));
-    pad?.addEventListener('pointerleave', () => setHold(false));
-
-    const cfg = LEVEL_CFG[level] || LEVEL_CFG[1];
-    const W = Math.max(320, Math.round(canvas?.clientWidth || 640));
-    const H = Math.max(220, Math.round(canvas?.clientHeight || 300));
-    if (canvas) {
-      canvas.width = W;
-      canvas.height = H;
-    }
-
-    let ballY = H * 0.48;
-    let ballVy = 0;
-    const ballX = Math.round(W * 0.24);
-    const ballR = Math.round(Math.min(26, Math.max(20, H * 0.075)));
-    let invuln = 0;
-    let wavePhase = 0;
-    const bubblesList = [];
-    const bgClouds = [
-      { x: 110, y: 58, s: 1.0 },
-      { x: 360, y: 82, s: 0.85 },
-      { x: 560, y: 50, s: 1.1 },
-    ];
-
-    const gates = [];
-    const spawnGate = (xPos, prevCenter) => {
-      const base = prevCenter ?? H * 0.48;
-      const delta = (Math.random() - 0.5) * 2 * cfg.swing;
-      const center = Math.max(82, Math.min(H - 96, base + delta));
-      gates.push({ x: xPos, w: 60, center, gap: cfg.gap, passed: false });
+    fit();
+    const keep = (y) => Math.max(82, Math.min(Math.max(82, H - 82), y));
+    let ballY = H * 0.5; let ballVy = 0; let invuln = 0; let rescue = null; let lives = 3; let shown = -1;
+    const trail = []; const gates = [];
+    const spawnGate = (x, base) => { const prev = gates[gates.length - 1]; gates.push({ x, center: keep(base + (Math.random() - 0.5) * 2 * cfg.swing), fromX: prev ? prev.x : x - 265, from: prev ? prev.center : ballY }); };
+    const firstX = ballX + 205;
+    spawnGate(firstX, H * 0.5); spawnGate(firstX + 265, gates[0].center); spawnGate(firstX + 530, gates[1].center);
+    onResize = () => { fit(); trail.length = 0; ballY = Math.min(ballY, H - R); gates.forEach((g) => { g.center = keep(g.center); }); };
+    window.addEventListener('resize', onResize);
+    /** 구름 사이 한가운데를 잇는 길 */
+    const pathY = (x) => {
+      for (const g of gates) { const c = g.x + GATE / 2; const f = g.fromX + GATE / 2; if (x <= c) { const p = Math.max(0, Math.min(1, (x - f) / (c - f))); return g.from + (g.center - g.from) * (0.5 - Math.cos(p * Math.PI) / 2); } }
+      return gates[gates.length - 1].center;
     };
-    // 첫 구름이 모바일(390) 화면 오른편에도 자연스럽게 보이도록 배치
-    const firstX = Math.min(W - 30, Math.max(290, Math.round(W * 0.86)));
-    spawnGate(firstX, H * 0.48);
-    spawnGate(firstX + 265, H * 0.52);
-    spawnGate(firstX + 530, H * 0.44);
-
-    const spawnPassBubbles = (x, y) => {
-      if (reducedMotion()) return;
-      for (let i = 0; i < 8; i += 1) {
-        bubblesList.push({
-          x: x + (Math.random() - 0.5) * 32,
-          y: y + (Math.random() - 0.5) * 28,
-          r: 4 + Math.random() * 6,
-          vy: -36 - Math.random() * 44,
-          life: 1,
-        });
-      }
+    const cloud = (cx, tip, dir) => {
+      const far = dir > 0 ? H : 0; c2d.beginPath();
+      PUFFS.forEach(([x, y, r]) => { const cy = tip + dir * y * CK; c2d.moveTo(cx + (x + r) * CK, cy); c2d.arc(cx + x * CK, cy, r * CK, 0, Math.PI * 2); });
+      c2d.fill();
+      BODY.forEach(([w, y]) => { const top = tip + dir * y * CK; if ((far - top) * dir > 0) c2d.fillRect(cx - w * CK, Math.min(top, far), 2 * w * CK, Math.abs(far - top)); });
+    };
+    let travelled = 0;
+    const draw = () => {
+      c2d.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); c2d.clearRect(0, 0, W, H);
+      c2d.fillStyle = C.cloud;
+      gates.forEach((g) => { const cx = g.x + GATE / 2; if (cx - 120 > W) return; cloud(cx, g.center - cfg.gap / 2, -1); cloud(cx, g.center + cfg.gap / 2, 1); });
+      c2d.fillStyle = C.dot;
+      for (let x = ballX + 40 - (travelled % 40); x < W; x += 40) if (x > ballX + R + 8) { c2d.beginPath(); c2d.arc(x, pathY(x), 3.1, 0, Math.PI * 2); c2d.fill(); }
+      c2d.strokeStyle = analyser ? C.point : C.sub; c2d.lineWidth = 5.2; c2d.lineCap = 'round'; c2d.lineJoin = 'round';
+      c2d.beginPath(); trail.forEach((p, i) => (i ? c2d.lineTo(p.x, p.y) : c2d.moveTo(p.x, p.y))); c2d.lineTo(ballX, ballY); c2d.stroke();
+      c2d.fillStyle = C.ink; c2d.beginPath(); c2d.arc(ballX, ballY, R, 0, Math.PI * 2); c2d.fill();
+      if (invuln > 0) { c2d.strokeStyle = C.ink; c2d.lineWidth = 2; c2d.beginPath(); c2d.arc(ballX, ballY, R + 6, 0, Math.PI * 2); c2d.stroke(); }
     };
 
-    let lastNow = performance.now();
+    const voice = Array(BARS).fill(0.08); let voiceAt = 0; let last = performance.now();
+    const paintVoice = (lift, now) => {
+      if (now - voiceAt < 70) return; voiceAt = now;
+      voice.shift(); voice.push(Math.max(0.08, lift));
+      slot.querySelectorAll('.npl-voice__bars > i').forEach((b, i) => b.style.setProperty('--v', voice[i].toFixed(2)));
+    };
     const frame = (now) => {
       if (disposed || phase !== 'play') return;
-      const dt = Math.min(0.05, (now - lastNow) / 1000);
-      lastNow = now;
-      wavePhase += dt * 2.0;
-
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (asking || overOpen()) return;
       let lift = 0;
-      let pitchLabel = '편안히 대기';
       if (analyser && micBuf) {
         analyser.getFloatTimeDomainData(micBuf);
         const { rms, hz } = estimatePitchHz(micBuf, audioCtx?.sampleRate || 44100);
-        const volNorm = Math.min(1, rms * 8.5);
-        const pitchNorm = hz > 0 ? Math.max(0, Math.min(1, (hz - 110) / 260)) : 0;
-        lift = Math.min(1, volNorm * 0.65 + pitchNorm * 0.45);
-        if (volNorm > 0.14) {
-          pitchLabel = hz >= 240 ? '높은 톤 ↑' : hz >= 160 ? '중간 톤' : '낮은 톤';
-        }
+        const vol = Math.min(1, rms * 8.5); const pitch = hz > 0 ? Math.max(0, Math.min(1, (hz - 110) / 260)) : 0;
+        lift = Math.min(1, vol * 0.65 + pitch * 0.45);
       }
-      if (holding) {
-        lift = Math.max(lift, 0.84);
-        pitchLabel = '위로 뜨는 중 ↑';
+      if (holding) lift = Math.max(lift, 0.84);
+      paintVoice(lift, now);
+
+      if (rescue !== null) { // 구름에 닿으면 구름 사이 한가운데로 부드럽게 되돌린다
+        ballY += (rescue - ballY) * Math.min(1, dt * 11); ballVy = 0; if (Math.abs(rescue - ballY) < 2) rescue = null;
+      } else {
+        ballVy = Math.max(-200, Math.min(190, ballVy + (lift > 0.12 ? -500 * lift : 275) * dt)) * 0.94;
+        ballY += ballVy * dt;
       }
-
-      if (meterEl) meterEl.style.width = `${Math.round(lift * 100)}%`;
-      if (pitchEl) pitchEl.textContent = pitchLabel;
-
-      const targetAcc = lift > 0.12 ? -500 * lift : 275;
-      ballVy = Math.max(-200, Math.min(190, ballVy + targetAcc * dt));
-      ballVy *= 0.94;
-      ballY += ballVy * dt;
-      if (ballY < 32) { ballY = 32; ballVy = 0; }
-      if (ballY > H - 46) { ballY = H - 46; ballVy = 0; }
-
+      if (ballY < R + 4) { ballY = R + 4; ballVy = 0; }
+      if (ballY > H - R - 4) { ballY = H - R - 4; ballVy = 0; }
       if (invuln > 0) invuln = Math.max(0, invuln - dt);
 
-      dist += dt * (cfg.speed / 12);
-      const distInt = Math.floor(dist);
-      if (distEl) distEl.textContent = String(distInt);
-      if (distInt > best && bestEl) bestEl.textContent = `최고 ${distInt}m`;
-
+      const step = cfg.speed * dt; travelled += step; dist += step / 12;
+      trail.forEach((p) => { p.x -= step; }); trail.push({ x: ballX, y: ballY }); while (trail.length && trail[0].x < -20) trail.shift();
+      const m = Math.floor(dist);
+      if (m !== shown) {
+        shown = m; setAll(slot, '[data-dist]', `${m}m`); setTicks(slot, Math.min(60, best ? Math.round((m / best) * 60) : m));
+        if (best && m > best) setAll(slot, '[data-best]', `최고 ${m}m`);
+      }
       for (const g of gates) {
-        g.x -= cfg.speed * dt;
-        if (!g.passed && g.x + g.w < ballX - ballR) {
-          g.passed = true;
-          gatesCleared += 1;
-          spawnPassBubbles(ballX, ballY);
-        }
-        if (invuln <= 0 && ballX + ballR - 5 > g.x && ballX - ballR + 5 < g.x + g.w) {
-          const topEnd = g.center - g.gap / 2;
-          const botStart = g.center + g.gap / 2;
-          if (ballY - ballR + 6 < topEnd || ballY + ballR - 6 > botStart) {
-            lives -= 1;
-            invuln = 1.25;
-            if (livesEl) livesEl.textContent = `여유 ${Math.max(0, lives)}번`;
-            ballY = g.center;
-            ballVy = 0;
-            if (lives <= 0) {
-              showResult();
-              return;
-            }
-          }
+        g.x -= step; g.fromX -= step;
+        if (invuln <= 0 && ballX + R - 5 > g.x && ballX - R + 5 < g.x + GATE && (ballY - R + 6 < g.center - cfg.gap / 2 || ballY + R - 6 > g.center + cfg.gap / 2)) {
+          lives -= 1; invuln = 1.25; rescue = g.center;
+          setLives(slot, lives); haptic('err');
+          slot.querySelector('#gb-say').textContent = `${Math.max(0, lives)}번 남았어요`;
+          if (lives <= 0) { showResult(); return; }
         }
       }
-
-      if (gates.length && gates[0].x + gates[0].w < -30) {
-        gates.shift();
-        const last = gates[gates.length - 1];
-        spawnGate((last?.x ?? W) + 270, last?.center ?? H * 0.5);
-      }
-
-      if (c2d) {
-        c2d.clearRect(0, 0, W, H);
-        const sky = c2d.createLinearGradient(0, 0, 0, H);
-        sky.addColorStop(0, '#E3F0FF');
-        sky.addColorStop(0.75, '#F5F9FF');
-        sky.addColorStop(1, '#DBEAFE');
-        c2d.fillStyle = sky;
-        c2d.fillRect(0, 0, W, H);
-
-        // 원경 구름
-        c2d.fillStyle = 'rgba(255, 255, 255, 0.72)';
-        for (const cl of bgClouds) {
-          cl.x -= cfg.speed * 0.16 * dt;
-          if (cl.x < -80) cl.x = W + 70;
-          c2d.beginPath();
-          c2d.arc(cl.x, cl.y, 18 * cl.s, 0, Math.PI * 2);
-          c2d.arc(cl.x + 18 * cl.s, cl.y - 6 * cl.s, 22 * cl.s, 0, Math.PI * 2);
-          c2d.arc(cl.x + 38 * cl.s, cl.y, 16 * cl.s, 0, Math.PI * 2);
-          c2d.fill();
-        }
-
-        // 목표 비행 안내 점선 (구름 통로 중앙을 부드럽게 이음)
-        if (gates.length) {
-          c2d.save();
-          c2d.setLineDash([7, 8]);
-          c2d.strokeStyle = 'rgba(21, 93, 252, 0.28)';
-          c2d.lineWidth = 3;
-          c2d.beginPath();
-          c2d.moveTo(ballX, ballY);
-          for (const g of gates) {
-            if (g.x + g.w > ballX) c2d.lineTo(g.x + g.w * 0.5, g.center);
-          }
-          c2d.stroke();
-          c2d.restore();
-        }
-
-        // 구름 통로(위·아래 푹신한 구름)
-        for (const g of gates) {
-          const topH = Math.max(0, g.center - g.gap / 2);
-          const botY = g.center + g.gap / 2;
-          const botH = Math.max(0, H - 22 - botY);
-          drawCloudBank(c2d, g.x, 0, g.w, topH, true, g.passed);
-          drawCloudBank(c2d, g.x, botY, g.w, botH, false, g.passed);
-        }
-
-        // 바닥 물결
-        c2d.beginPath();
-        c2d.moveTo(0, H - 22);
-        for (let x = 0; x <= W; x += 40) {
-          const wy = H - 22 + (reducedMotion() ? 0 : Math.sin(x * 0.02 + wavePhase) * 3.5);
-          c2d.lineTo(x, wy);
-        }
-        c2d.lineTo(W, H);
-        c2d.lineTo(0, H);
-        c2d.closePath();
-        c2d.fillStyle = '#BFDBFE';
-        c2d.fill();
-
-        // 통과 기포
-        for (let i = bubblesList.length - 1; i >= 0; i -= 1) {
-          const b = bubblesList[i];
-          b.y += b.vy * dt;
-          b.life -= dt * 1.4;
-          if (b.life <= 0) { bubblesList.splice(i, 1); continue; }
-          c2d.beginPath();
-          c2d.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-          c2d.strokeStyle = `rgba(21, 93, 252, ${b.life * 0.7})`;
-          c2d.lineWidth = 2;
-          c2d.stroke();
-        }
-
-        // 2D 도카 공 (점멸 대신 부드러운 보호 링)
-        c2d.save();
-        c2d.translate(ballX, ballY);
-        if (invuln > 0) {
-          c2d.beginPath();
-          c2d.arc(0, 0, ballR + 7, 0, Math.PI * 2);
-          c2d.strokeStyle = 'rgba(21, 93, 252, 0.38)';
-          c2d.lineWidth = 3;
-          c2d.stroke();
-        }
-        c2d.beginPath();
-        c2d.arc(0, 0, ballR, 0, Math.PI * 2);
-        c2d.fillStyle = '#155DFC';
-        c2d.fill();
-        c2d.fillStyle = '#FFFFFF';
-        c2d.beginPath(); c2d.arc(-7, -3, 3.2, 0, Math.PI * 2); c2d.fill();
-        c2d.beginPath(); c2d.arc(7, -3, 3.2, 0, Math.PI * 2); c2d.fill();
-        c2d.beginPath();
-        c2d.arc(0, 3, 7, 0.15 * Math.PI, 0.85 * Math.PI);
-        c2d.strokeStyle = '#FFFFFF';
-        c2d.lineWidth = 3;
-        c2d.lineCap = 'round';
-        c2d.stroke();
-        c2d.restore();
-      }
-
-      raf = requestAnimationFrame(frame);
+      if (gates[0].x + GATE < -60) { gates.shift(); const end = gates[gates.length - 1]; spawnGate(end.x + 270, end.center); }
+      draw();
     };
-
+    draw();
     raf = requestAnimationFrame(frame);
   };
 
-  const onKeyDown = (e) => {
-    if (phase === 'play' && e.code === 'Space') {
-      e.preventDefault();
-      holding = true;
-      root.querySelector('#gb-hold-pad')?.classList.add('is-holding');
-    }
+  const setHold = (on) => { holding = on; slot.querySelector('#gb-hold')?.classList.toggle('is-holding', on); };
+  const onClick = async (e) => {
+    const wind = e.target.closest('[data-lv]');
+    if (wind) { level = Number(wind.dataset.lv) || 1; slot.querySelectorAll('[data-lv]').forEach((b) => b.setAttribute('aria-pressed', String(b === wind))); haptic('select'); return; }
+    if (e.target.closest('#gb-hand')) { haptic('select'); startPlay(false); return; }
+    if (e.target.closest('#gb-retry')) { haptic('select'); showStart(); return; }
+    const mic = e.target.closest('#gb-mic'); const turnOn = e.target.closest('#gb-on');
+    if ((!mic && !turnOn) || asking) return;
+    haptic('select'); asking = true;
+    const ok = await openMic();
+    asking = false;
+    if (disposed) return;
+    if (mic) { startPlay(!ok); return; }
+    const mid = slot.querySelector('#gb-mid');
+    if (mid) { mid.innerHTML = ok ? voiceHtml() : handHtml(true); (ok ? slot.querySelector('#gb-hold') : mid.querySelector('#gb-on'))?.focus({ preventScroll: true }); }
   };
-  const onKeyUp = (e) => {
-    if (phase === 'play' && e.code === 'Space') {
-      holding = false;
-      root.querySelector('#gb-hold-pad')?.classList.remove('is-holding');
-    }
-  };
-  document.addEventListener('keydown', onKeyDown);
-  document.addEventListener('keyup', onKeyUp);
+  const onDown = (e) => { const b = e.target.closest('#gb-hold'); if (!b) return; e.preventDefault(); b.focus({ preventScroll: true }); try { b.setPointerCapture(e.pointerId); } catch { /* 없어도 괜찮다 */ } setHold(true); };
+  const onUp = () => { if (holding) setHold(false); };
+  const onMenu = (e) => { if (e.target.closest('#gb-hold')) e.preventDefault(); };
+  const spaceFly = (e) => phase === 'play' && e.code === 'Space' && !overOpen() && !e.target.closest?.('a, button:not(#gb-hold)');
+  const onKeyDown = (e) => { if (spaceFly(e)) { e.preventDefault(); if (!e.repeat) setHold(true); } };
+  const onKeyUp = (e) => { if (e.code === 'Space' && holding) setHold(false); };
+  slot.addEventListener('click', onClick);
+  slot.addEventListener('pointerdown', onDown); slot.addEventListener('pointerup', onUp); slot.addEventListener('pointercancel', onUp);
+  slot.addEventListener('contextmenu', onMenu);
+  window.addEventListener('blur', onUp);
+  document.addEventListener('keydown', onKeyDown); document.addEventListener('keyup', onKeyUp);
+  const unbind = bindWords(slot);
 
-  if (ctx.query.get('auto') === 'play') startPlay();
-  else showStart();
+  if (ctx.query.get('auto') === 'play') startPlay(false);
 
   return () => {
-    disposed = true;
-    stopLoop();
-    stopMic();
-    document.removeEventListener('keydown', onKeyDown);
-    document.removeEventListener('keyup', onKeyUp);
-    if (cleanSlot) cleanSlot();
+    disposed = true; stopLoop(); stopMic(); unbind();
+    window.removeEventListener('blur', onUp);
+    document.removeEventListener('keydown', onKeyDown); document.removeEventListener('keyup', onKeyUp);
   };
 }

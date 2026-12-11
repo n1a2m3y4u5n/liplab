@@ -1,60 +1,68 @@
-// S5 · 요금제 — 베타 전부 무료 안내 / 출시 뒤 요금. 내 상황 맞춤 연습(P9)은 출시 뒤 유료 기능
-import { appHeader, toggleRow, icon, toast, notice } from '../components.js';
-import { haptic, staggerIn } from '../motion.js';
-import { useCss, illust } from './dc1-extra.js';
+// S5 · 요금제 (피그마 '설정' 확정 화면)
+// 처음에는 내 요금, ?view=intro 는 요금제 소개(한 달·1년). 돈을 내는 분 모습은 ?plan=solo 로만 본다(결제 서버가 아직 없다).
+import { nIcon, esc } from '../nd.js';
+import { toast } from '../components.js';
+import { haptic } from '../motion.js';
+import { get, set } from './dc1-extra.js';
+import { nsHead, nsRow2, nsSwitchRow, nsToggle, nsAsk } from './nd-settings.js';
 
-const FREE_NOW = ['카드 번호 같은 결제 정보를 받지 않아요', '내가 동의하지 않으면 결제되지 않아요', '어떤 요금이든 내 기록은 그대로 남아요'];
-const ALWAYS_FREE = ['내 듣기 프로필과 소리 체크', '대화 카드, 상황 카드 읽기', '‘나와 대화하는 법’ 카드, 가족 1분 안내', '어려웠던 말 모음과 병원용 내보내기', '기록 내려받기, 계정 지우기', '글씨 크기·진하게 보기·진동·재생 속도 설정 전부', '피로 점검, 매달 한 번 실제 대화 확인', '선생님이 낸 숙제 하기'];
-const TIERS = [
-  { name: '기본', month: '0원', year: null, gives: '언제나 무료인 것 전부, 오늘의 연습 하루 1회(약 10분)' },
-  { name: '혼자 쓰기', month: '7,900원', year: '59,000원', gives: '무제한 연습, 모든 목소리·소음, 자세한 기록, 내 상황 맞춤 연습(출시 뒤)' },
-  { name: '가족', month: '12,900원', year: '99,000원', gives: '학습자 4명까지 혼자 쓰기와 같은 기능, 보호자 자세히 보기' },
-  { name: '선생님', month: '19,900원', year: '199,000원', gives: '언어재활사·청능사용. 학습자 30명, 숙제 묶음, 어려워하는 소리 보기' },
+export const nd = true;
+
+const PLANS = [
+  { name: '기본', month: '0원', year: '0원', free: true },
+  { name: '혼자 쓰기', month: '7,900원', year: '59,000원', best: true },
+  { name: '가족', month: '12,900원', year: '99,000원' },
 ];
-const STEPS = [['지금', '무료 기간이에요'], ['출시일', '30일 동안 모든 기능이 그대로예요'], ['출시 30일 뒤', '고른 요금으로, 안 고르면 기본(무료)으로 돌아가요. 기록은 그대로예요']];
+// [글 또는 요금제마다 다른 글, 요금제마다 있는지]
+const FEATURES = [
+  ['소리 체크와 대화 카드', [1, 1, 1]],
+  [['연습과 복습 하루 한 번씩', '연습과 복습 마음껏', '연습과 복습 마음껏'], [1, 1, 1]],
+  [['말하기 참고 점수 하루 5번', '말하기 참고 점수 하루 300번', '말하기 참고 점수 하루 300번'], [1, 1, 1]],
+  ['연습할 소리 직접 고르기', [0, 1, 1]],
+  ['모든 목소리와 소음', [0, 1, 1]],
+  ['입 모양 수업 전체', [0, 1, 1]],
+  ['상황별 듣기 연습', [0, 1, 1]],
+  ['자세한 기록', [0, 1, 1]],
+  ['4명까지 함께 쓰기', [0, 0, 1]],
+  ['보호자가 기록 자세히 보기', [0, 0, 1]],
+];
+const PAY = { name: '혼자 쓰기', price: '7,900원', next: '1월 11일', card: '1234' };
 
-export function render() {
-  useCss();
-  const tier = (t) => `<details class="dc1-tier"><summary><span class="dc1-tier__name">${t.name}</span><span class="dc1-tier__price num">${t.month}${t.year ? '<small>한 달</small>' : ''}${icon('caret-down', { size: 'xs' })}</span></summary>
-    <div class="dc1-tier__body"><p>${t.gives}</p>${t.year ? `<p>1년이면 <b class="num">${t.year}</b></p>` : '<p>결제 없이 써요</p>'}</div></details>`;
-  return `<div class="page dc1-page">
-    ${appHeader({ title: '요금제', back: '#/settings', settings: false })}
-    <div class="dc1-split dc1-split--66">
-      <div class="dc1-col" data-stagger>
-        <section class="dc1-panel dc1-now" aria-label="지금은 모두 무료">
-          <div class="dc1-plan-art">${illust('app-plan')}</div>
-          <p class="dc1-now__big">지금은 모든 기능이 무료예요</p>
-          <ul class="dc1-ticks">${FREE_NOW.map((t) => `<li>${icon('check-circle', { size: 'sm', fill: true })}<span>${t}</span></li>`).join('')}</ul>
-        </section>
-        <section class="dc1-panel" aria-label="출시 일정">
-          <h2>출시 일정</h2>
-          <div>${STEPS.map(([k, t], i) => `<div class="dc1-date${i === 0 ? ' is-now' : ''}"><b>${k}</b><span>${t}</span></div>`).join('')}</div>
-          ${toggleRow({ label: '출시 소식 한 번 받기(광고 없음)', name: 'news' })}
-        </section>
-      </div>
-      <div class="dc1-col" data-stagger>
-        <section class="dc1-panel" aria-label="출시 뒤 요금">
-          <div class="dc1-panel__head"><h2>출시 뒤 요금</h2><span class="dc1-panel__meta">세금 포함, 바뀔 수 있어요</span></div>
-          <div>${TIERS.map(tier).join('')}</div>
-          <div class="dc1-rows dc1-done-rows">
-            <a class="row" href="#/practice/my-situation">
-              <span class="row__left">${icon('chat', { size: 'sm' })}<span class="row__title">내 상황 맞춤 연습</span></span>
-              <span class="row__right"><span class="row__value" style="white-space:normal;text-align:right">베타 동안 무료 · 출시 뒤 혼자 쓰기부터</span>${icon('caret-right', { size: 'sm' })}</span>
-            </a>
-          </div>
-          <p class="t-meta">나눔 요금은 혼자 쓰기 1년 <span class="num">12,000원</span>, 가족 1년 <span class="num">19,000원</span>이에요. 소득 지원을 받으면 체크만 해요.</p>
-        </section>
-        <section class="dc1-panel" aria-label="출시 뒤에도 언제나 무료">
-          <div class="dc1-panel__head"><h2>출시 뒤에도 언제나 무료</h2><span class="dc1-panel__meta num">${ALWAYS_FREE.length}가지</span></div>
-          <p class="dc1-plain">소통과 안전에 필요한 것은 돈으로 막지 않아요. 연습 도중에 결제를 묻지 않아요.</p>
-          <ul class="dc1-ticks">${ALWAYS_FREE.map((t) => `<li>${icon('check', { size: 'sm' })}<span>${t}</span></li>`).join('')}</ul>
-        </section>
-      </div>
-    </div>
-  </div>`;
+const plan = (p, i, per) => `<section class="ns-plan${p.best ? ' is-best' : ''}" aria-label="${esc(p.name)}">${p.best ? '<p class="ns-plan__band n-t-sub-b">추천</p>' : ''}<div class="ns-plan__in">
+    <div class="ns-plan__head"><h2 class="ns-plan__name n-t-body-b">${esc(p.name)}</h2><p class="ns-plan__price"><strong class="n-t-title n-num">${p[per]}</strong>${p.free ? '' : `<span class="n-t-sub n-c-sub">${per === 'year' ? '1년' : '한 달'}</span>`}</p></div>
+    <ul class="ns-plan__list">${FEATURES.map(([t, has]) => `<li${has[i] ? '' : ' class="is-no"'}>${nIcon(has[i] ? 'yes' : 'no')}<span>${has[i] ? '' : '<span class="sr-only">없음: </span>'}${esc(Array.isArray(t) ? t[i] : t)}</span></li>`).join('')}</ul>
+  </div></section>`;
+const plans = (per) => PLANS.map((p, i) => plan(p, i, per)).join('');
+
+function intro() {
+  return `${nsHead({ title: '요금제 소개', back: '#/settings/plans', plainBack: true })}
+    <div class="ns-intro__top"><div class="ns-intro__text"><h2 class="n-t-card">지금은 모두 무료예요</h2><p class="ns-intro__note">아래는 출시 뒤 요금이에요. 세금 포함이고, <br class="ns-only-small"/>60일 전에 먼저 알려 드려요.</p></div>${nsToggle({ options: [{ value: 'month', label: '한 달' }, { value: 'year', label: '1년' }], value: 'month', label: '내는 기간', id: 's5-per' })}</div>
+    <div class="ns-plans" id="s5-plans">${plans('month')}</div>`;
+}
+
+function mine(paying) {
+  const card = paying
+    ? `<h2 class="n-t-body-b">${PAY.name}</h2><p class="ns-plan__price"><strong class="n-t-title n-num">${PAY.price}</strong><span class="n-t-sub n-c-sub">한 달</span></p><p class="n-t-body">다음 결제는 ${PAY.next}이에요.</p>`
+    : '<h2 class="n-t-body-b">무료 기간</h2><p class="ns-plan__price"><strong class="n-t-title n-num">0원</strong></p><p class="n-t-body">모든 기능을 쓸 수 있어요. <br class="ns-only-phone"/>동의 없이 결제되지 않아요.</p>';
+  const rows = paying
+    ? `${nsRow2({ label: '다른 요금', value: '요금제 소개 보기', href: '#/settings/plans?view=intro' })}${nsRow2({ label: '결제 방법', value: `카드 끝 번호 ${PAY.card}`, id: 's5-card' })}`
+    : `${nsRow2({ label: '출시 뒤 요금', value: '요금제 소개 보기', href: '#/settings/plans?view=intro' })}${nsSwitchRow({ label: '출시 소식 한 번 받기', on: !!get('launchNews', false), id: 's5-news' })}`;
+  return `${nsHead({ title: '요금제 설정' })}
+    <div class="ns-two"><section class="ns-card ns-plan__now" style="align-self:start" aria-label="내 요금">${card}</section>
+    <div class="ns-group"><div class="ns-rows">${rows}</div>${paying ? '<button type="button" class="ns-small" id="s5-stop">해지하기</button>' : ''}</div></div>`;
+}
+
+export function render(ctx) {
+  const q = ctx?.query;
+  return `<div class="n-page ns-page${q?.get('view') === 'intro' ? ' ns-intro' : ''}">${q?.get('view') === 'intro' ? intro() : mine(q?.get('plan') === 'solo')}</div>`;
 }
 
 export function mount(root) {
-  root.querySelector('input[name="news"]').addEventListener('change', (e) => { haptic('select'); toast(e.target.checked ? '출시 소식을 한 번 보내 드릴게요' : '소식 받기를 껐어요', { icon: 'bell' }); });
-  staggerIn(root);
+  root.querySelector('#s5-per')?.addEventListener('n-pick', (e) => { root.querySelector('#s5-plans').innerHTML = plans(e.detail.value); haptic('select'); });
+  root.querySelector('#s5-news')?.addEventListener('n-switch', (e) => { set('launchNews', e.detail.on); haptic('select'); });
+  root.querySelector('#s5-card')?.addEventListener('click', () => toast('미리보기라 결제 방법은 바꿀 수 없어요', { icon: 'info' }));
+  root.querySelector('#s5-stop')?.addEventListener('click', () => nsAsk({
+    title: `${PAY.name}를 해지할까요?`, text: `${PAY.next}까지 쓰고, 기록은 남아요.`,
+    actions: [{ label: '그대로 쓰기' }, { label: '해지하기', onClick: () => toast('미리보기라 실제로 해지되지는 않아요', { icon: 'info' }) }],
+  }));
 }

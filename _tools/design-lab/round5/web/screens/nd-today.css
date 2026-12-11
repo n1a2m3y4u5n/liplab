@@ -1,0 +1,63 @@
+/* 새 디자인 · 오늘. 값은 nd.css 의 --n-* 만 쓴다. */
+.nt-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.nt-top { display: flex; flex-direction: column; gap: 12px; margin-bottom: -20px; }
+.nt-notice { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 8px 8px 20px; border-radius: var(--n-r-answer); background: var(--n-notice); color: var(--n-ink-on); font-size: var(--n-fs-sub); font-weight: 700; line-height: 1.4; letter-spacing: -0.02em; }
+.nt-notice > span { flex: 1; min-width: 0; }
+.nt-notice > button { min-height: 48px; padding: 0 12px; }
+.nt-notice > button:focus-visible { outline-color: var(--n-ink-on); outline-offset: -4px; border-radius: var(--n-r-btn); }
+
+.nt-today { gap: 12px; }
+.nt-today__head { display: flex; align-items: flex-start; gap: 12px; }
+.nt-today__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.nt-today__done { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: var(--n-blue-soft); }
+.nt-today__sounds { display: flex; flex-direction: column; gap: 12px; }
+.nt-sound { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 12px; width: 100%; text-align: left; border-radius: var(--n-r-btn); }
+
+.nt-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 27px; }
+.nt-week { display: flex; flex-direction: column; gap: 12px; }
+.nt-clear { display: flex; flex-direction: column; gap: 12px; }
+.nt-clear__body { display: flex; flex-direction: column; gap: 12px; }
+.nt-more__title { font-size: var(--n-fs-body); font-weight: 700; line-height: 1.4; letter-spacing: -0.025em; }
+
+@media (max-width: 599.98px) {
+  .nt-clear__body > p { display: none; }
+  .nt-week, .nt-clear { order: 1; }
+  .nt-more { order: 2; }
+  .nt-page[data-state="offline"] .nt-more { order: 0; }
+}
+
+@media (min-width: 600px) {
+  .nt-page { grid-template-columns: minmax(0, 340fr) minmax(0, 326fr); column-gap: 56px; row-gap: 56px; }
+  .nt-top, .nt-today { grid-column: 1 / -1; }
+  .nt-top { flex-direction: row; align-items: center; margin-bottom: -24px; }
+  .nt-top > .n-head { flex: 1; }
+  .nt-notice { order: 1; width: 434px; max-width: 60%; }
+  .nt-today { padding: 32px; gap: 32px; }
+  .nt-today__done { width: 56px; height: 56px; }
+  .nt-today__done .n-ico { width: 32px; height: 32px; }
+  .nt-sound { gap: 32px; }
+  .nt-week, .nt-clear { gap: 20px; }
+  .nt-more { grid-row: 3 / span 2; grid-column: 2; }
+  .nt-week { grid-column: 1; grid-row: 3; }
+  .nt-clear { grid-column: 1; grid-row: 4; }
+}
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  .nt-sound { grid-template-columns: auto minmax(0, 486px); justify-content: space-between; }
+}
+@media (min-width: 1024px) {
+  .nt-page { grid-template-columns: minmax(0, 590fr) minmax(0, 434fr); }
+  .nt-today { grid-column: 1; grid-row: 2; }
+  .nt-more { grid-column: 2; grid-row: 2; padding: 32px 0 20px; display: flex; flex-direction: column; gap: 12px; }
+  .nt-more .n-rows { flex: 1; }
+  .nt-more .n-row { flex: 1; max-height: 85px; }
+  .nt-more__title { font-size: var(--n-fs-card); line-height: 1.35; letter-spacing: -0.04em; }
+  .nt-week { grid-column: 1; grid-row: 3; }
+  .nt-clear { grid-column: 2; grid-row: 3; }
+}
+/* 글자 크게일 때 요일 일곱 칸이 좁은 폭에 들어가게 */
+html[data-text-scale] .nt-week .n-day { width: auto; flex: 1; }
+/* 태블릿에서 인터넷이 끊겼을 때: 제목 — 알림 — 프로필 사진 차례 */
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  .nt-page[data-state="offline"] .nt-top > .n-head { display: contents; }
+  .nt-page[data-state="offline"] .n-head__me { order: 2; margin-left: 0; }
+}

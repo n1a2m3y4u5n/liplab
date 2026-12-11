@@ -13,7 +13,7 @@
     // 화면이 그려지기 전에 저장된 시안·도카 색을 먼저 적용한다(깜빡임 방지).
     (function () {
       var q = new URLSearchParams(location.search);
-      var t = q.get('theme') || localStorage.getItem('liplab.theme') || 'bc1';
+      var t = q.get('theme') || 'bc1';
       var m = q.get('mascot') || localStorage.getItem('liplab.mascot') || 'theme';
       if (t === 'bc1' || t === 'bc2' || t === 'bc3') document.documentElement.dataset.theme = t;
       if (m === 'theme' || m === 'd1') document.documentElement.dataset.mascot = m;
@@ -36,6 +36,19 @@
   <link rel="stylesheet" href="./play-gm2.css" />
   <link rel="stylesheet" href="./howto.css" />
   <link rel="stylesheet" href="./motion2.css" />
+  <!-- 새 디자인 (피그마 LipLab New). 예전 화면 파일보다 뒤에 둔다 -->
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="../brand/assets/PretendardVariable.woff2" />
+  <link rel="stylesheet" href="./nd.css" />
+  <link rel="stylesheet" href="./screens/nd-first.css" />
+  <link rel="stylesheet" href="./screens/nd-today.css" />
+  <link rel="stylesheet" href="./screens/nd-practice.css" />
+  <link rel="stylesheet" href="./screens/nd-speak.css" />
+  <link rel="stylesheet" href="./screens/nd-talk.css" />
+  <link rel="stylesheet" href="./screens/nd-play.css" />
+  <link rel="stylesheet" href="./screens/nd-play2.css" />
+  <link rel="stylesheet" href="./screens/nd-cards.css" />
+  <link rel="stylesheet" href="./screens/nd-records.css" />
+  <link rel="stylesheet" href="./screens/nd-settings.css" />
 </head>
 <body>
   <!-- 전시 모드 설정(배포 때만 둔다). 없으면 꺼짐. -->

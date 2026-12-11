@@ -1578,6 +1578,8 @@ function isSafeToAutoOpen(path) {
   if (!route) return false;
   if (AUTO_EXCLUDED_PATHS.has(path) || AUTO_EXCLUDED_PATHS.has(route.path)) return false;
   if (isLoadingVisible()) return false;
+  // 새 디자인 화면에는 예전 단추를 짚는 사용법을 띄우지 않는다(사용법을 새로 그리면 이 줄을 뺀다)
+  if (document.getElementById('app')?.dataset.nd) return false;
   if (route.layout === 'onboard') return false;
   const view = document.getElementById('view');
   if (!view || !view.children.length) return false;
@@ -1838,6 +1840,7 @@ function createTriggerButton(targetGuide, isFocusBar = false) {
 }
 
 function injectHelpTrigger() {
+  if (document.getElementById('app')?.dataset.nd) return;
   const path = currentPath();
   const { route } = matchRoute(path);
   const focusTop = document.getElementById('focus-top');

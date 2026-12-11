@@ -1,710 +1,316 @@
-// G7 · 소리 숨은그림 — 20개 고유 2D 생활 장면 + 맞춤 사물 일러스트 + 3모드(소리 듣기 / 자막 카드 / 3D 입모양 무음) · 20장면 (games.json)
-import { icon, esc } from '../components.js';
-import { haptic, staggerIn } from '../motion.js';
+// G7 · 소리 숨은그림 (피그마 '놀이' 페이지, 나. 그림 가득)
+// 들리는 소리(또는 글, 입 모양)가 나는 물건을 장면 그림에서 바로 누른다. 장면 스무 개, 장면마다 네 가지.
+// 점수는 한 번에 찾은 수. 틀리면 자리를 알려 주지 않고 다시 찾는다.
+// 그림은 nd-hidden-art.js(피그마에서 내보낸 것)를 화면을 열 때 따로 불러온다.
+import { nButton, nIcon, nRound, nGear, nTime, setNTime, nPick, openPanel, nResult, wavePath, appear } from '../nd.js';
+import { SPEEDS } from '../nd-listen.js';
+import { faceSpeed } from '../nd-face.js';
+import { setSavedSpeed, getAutoplayEnabled } from '../components.js';
+import { getKnownDuration } from '../tts-play.js';
+import { haptic } from '../motion.js';
 import { HIDDEN_SCENES } from './play-gm2-data.js';
-import { mountHead3D } from './practice-3d.js';
-import { ensureGm1CSS } from './play-gm1-shared.js';
+import { clearStaleToasts, getBest, saveBest, speakKo, stopSpeak, playSceneSound } from './play-gm2-common.js';
 import {
-  ensureGm2Css, clearStaleToasts, getBest, saveBest, speakKo, stopSpeak, playSceneSound,
-  renderLipGuideHtml, updateLipGuide, celebrateHit, gentleRetry,
-  renderResultScreen, bindResultScreen,
-} from './play-gm2-common.js';
+  esc, overOpen, nCount, marksOf, topbar, faceBlock, setBubble, playFace,
+  startFrame, pick, wordRows, doneFrame, doneTitle, onSaveClick,
+} from './nd-play2-parts.js';
 
-/* ───────── 20개 장면별 고유 배치 좌표 (각 target hint와 자연스럽게 맞춤) ───────── */
-const SCENE_COORDS = {
-  'game-shp-001': [{ x: 108, y: 162 }, { x: 438, y: 168 }, { x: 132, y: 72 }, { x: 294, y: 204 }], // 부엌
-  'game-shp-002': [{ x: 118, y: 98 }, { x: 458, y: 110 }, { x: 356, y: 214 }, { x: 132, y: 212 }], // 거실
-  'game-shp-003': [{ x: 116, y: 174 }, { x: 452, y: 74 }, { x: 318, y: 218 }, { x: 226, y: 170 }], // 카페
-  'game-shp-004': [{ x: 280, y: 184 }, { x: 104, y: 84 }, { x: 446, y: 216 }, { x: 152, y: 224 }], // 공원
-  'game-shp-005': [{ x: 102, y: 206 }, { x: 314, y: 164 }, { x: 190, y: 146 }, { x: 436, y: 66 }], // 지하철역
-  'game-shp-006': [{ x: 108, y: 178 }, { x: 248, y: 184 }, { x: 344, y: 234 }, { x: 452, y: 182 }], // 전통시장
-  'game-shp-007': [{ x: 116, y: 178 }, { x: 422, y: 178 }, { x: 268, y: 190 }, { x: 454, y: 92 }], // 도서관
-  'game-shp-008': [{ x: 262, y: 72 }, { x: 104, y: 162 }, { x: 458, y: 186 }, { x: 334, y: 194 }], // 병원 대기실
-  'game-shp-009': [{ x: 120, y: 188 }, { x: 426, y: 68 }, { x: 286, y: 194 }, { x: 442, y: 232 }], // 바닷가
-  'game-shp-010': [{ x: 142, y: 224 }, { x: 286, y: 176 }, { x: 120, y: 78 }, { x: 448, y: 182 }], // 기차역
-  'game-shp-011': [{ x: 428, y: 204 }, { x: 268, y: 234 }, { x: 106, y: 128 }, { x: 324, y: 72 }], // 가을 산
-  'game-shp-012': [{ x: 104, y: 168 }, { x: 256, y: 184 }, { x: 442, y: 176 }, { x: 344, y: 222 }], // 빵집
-  'game-shp-013': [{ x: 274, y: 178 }, { x: 438, y: 158 }, { x: 114, y: 178 }, { x: 198, y: 236 }], // 미용실
-  'game-shp-014': [{ x: 280, y: 66 }, { x: 280, y: 178 }, { x: 434, y: 214 }, { x: 112, y: 198 }], // 학교 운동장
-  'game-shp-015': [{ x: 128, y: 186 }, { x: 284, y: 226 }, { x: 448, y: 158 }, { x: 278, y: 64 }], // 마트
-  'game-shp-016': [{ x: 126, y: 188 }, { x: 452, y: 126 }, { x: 286, y: 174 }, { x: 374, y: 224 }], // 버스 정류장
-  'game-shp-017': [{ x: 280, y: 214 }, { x: 118, y: 186 }, { x: 446, y: 196 }, { x: 368, y: 148 }], // 캠핑장
-  'game-shp-018': [{ x: 118, y: 198 }, { x: 118, y: 92 }, { x: 316, y: 158 }, { x: 446, y: 194 }], // 세탁실
-  'game-shp-019': [{ x: 276, y: 204 }, { x: 118, y: 196 }, { x: 434, y: 216 }, { x: 432, y: 74 }], // 체육관
-  'game-shp-020': [{ x: 278, y: 228 }, { x: 132, y: 202 }, { x: 440, y: 164 }, { x: 144, y: 74 }], // 겨울 마당
-};
+export const nd = true;
 
-const SCENE_ACCENTS = {
-  'game-shp-001': '#0F766E', 'game-shp-002': '#155DFC', 'game-shp-003': '#B45309', 'game-shp-004': '#15803D',
-  'game-shp-005': '#1D4ED8', 'game-shp-006': '#C93B0B', 'game-shp-007': '#0E7490', 'game-shp-008': '#0F766E',
-  'game-shp-009': '#0284C7', 'game-shp-010': '#334155', 'game-shp-011': '#C2410C', 'game-shp-012': '#B45309',
-  'game-shp-013': '#BE185D', 'game-shp-014': '#16A34A', 'game-shp-015': '#2563EB', 'game-shp-016': '#0369A1',
-  'game-shp-017': '#9A3412', 'game-shp-018': '#0284C7', 'game-shp-019': '#D97706', 'game-shp-020': '#1E40AF',
-};
+const RIGHT_MS = 1500;
+const WRONG_MS = 2600;
+const MODES = [{ value: 'sound', label: '소리' }, { value: 'caption', label: '글' }, { value: 'lips', label: '입모양' }];
+const SIZE = { p: [1440, 640], t: [834, 846], m: [390, 560] };
+const isPc = () => matchMedia('(min-width: 1024px)').matches;
+const isPhone = () => matchMedia('(max-width: 599.98px)').matches;
+let ART = null; let START = null;
+const loadArt = async () => { if (!ART) { const m = await import('./nd-hidden-art.js'); ART = m.HIDDEN_ART; START = m.HIDDEN_START; } };
 
-/* ───────── 20개 장면별 완전히 다른 배경 일러스트 ───────── */
-function renderBackdrop(scene) {
-  const id = scene.id;
-  switch (id) {
-    case 'game-shp-001': // 아침 부엌
-      return `<rect width="560" height="184" fill="#FFFBF0"/>
-        <line x1="0" y1="128" x2="560" y2="128" stroke="#EFE4CC" stroke-width="1.5"/>
-        <line x1="0" y1="154" x2="560" y2="154" stroke="#EFE4CC" stroke-width="1.5"/>
-        <rect y="184" width="560" height="136" fill="#F4E5C8"/>
-        <path d="M58 0 H156 L172 34 H42 Z" fill="#CBD5E1"/>
-        <rect x="234" y="18" width="148" height="102" rx="14" fill="#BAE6FD" stroke="#FFFFFF" stroke-width="7"/>
-        <circle cx="348" cy="44" r="14" fill="#FEF08A"/>
-        <circle cx="268" cy="96" r="20" fill="#86EFAC"/>
-        <line x1="308" y1="18" x2="308" y2="120" stroke="#FFFFFF" stroke-width="4"/>
-        <rect x="404" y="16" width="132" height="72" rx="12" fill="#E3D0B1"/>
-        <rect x="20" y="176" width="520" height="22" rx="8" fill="#CBB38E"/>
-        <rect x="28" y="198" width="504" height="96" rx="12" fill="#FFFFFF" fill-opacity="0.82"/>
-        <rect x="50" y="174" width="118" height="10" rx="4" fill="#334155"/>`;
+/* ───────── 장면 그림 ─────────
+   그림은 아래쪽 가운데에 붙는다. 화면이 그림보다 넓거나 높으면 가장자리 한 줄을 늘려 바닥과 벽을 잇는다. */
+const MIRROR = [4, 17]; // 나무가 가장자리에 걸친 장면. 늘이면 띠가 되어서 거울처럼 이어 붙인다
+/** 물건(검은 것)을 뺀 배경만 */
+function backdrop(inner) {
+  const box = document.createElement('div'); box.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+  const top = box.querySelector('svg > g'); [...top.children].forEach((g) => { if (g.outerHTML.includes('currentColor')) g.remove(); });
+  return top.outerHTML;
+}
+function sceneSvg(inner, w, h, { over = '', mirror = false } = {}) {
+  const sides = mirror
+    ? `<defs><g id="np2-bg">${backdrop(inner)}</g></defs><use href="#np2-bg" transform="translate(1 0) scale(-1 1)"/><use href="#np2-bg" transform="translate(${2 * w - 1} 0) scale(-1 1)"/>`
+    : `<svg x="-1600" y="0" width="1601" height="${h}" viewBox="0 0 2 ${h}" preserveAspectRatio="none"><use href="#np2-sc"/></svg>
+  <svg x="${w - 1}" y="0" width="1601" height="${h}" viewBox="${w - 2} 0 2 ${h}" preserveAspectRatio="none"><use href="#np2-sc"/></svg>`;
+  return `<svg viewBox="0 0 ${w} ${h}" fill="none" aria-hidden="true">${sides}<g id="np2-sc">${inner}</g>
+  <svg x="0" y="-1200" width="${w}" height="1201" viewBox="0 0 ${w} 2" preserveAspectRatio="none"><use href="#np2-sc"/></svg>${over}</svg>`;
+}
+/** 그림에서 물건 하나만 떼어 낸다 */
+function objectSvg(art, k, cls = '') {
+  const box = document.createElement('div'); box.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg">${art.s}</svg>`;
+  const g = box.querySelector(`[data-t="${k}"]`);
+  return `<svg class="np2-obj${cls ? ` ${cls}` : ''}" viewBox="${art.b[k].join(' ')}" preserveAspectRatio="xMidYMax meet" fill="none" aria-hidden="true">${g ? g.outerHTML : ''}</svg>`;
+}
+/** 보이는 칸(cw×ch)에 그림을 맞춘다. y0·y1: 꼭 보여야 하는 위·아래, top: 위에 비워 둘 높이 */
+const fitScene = (cw, ch, w, { y0, y1, top = 0 }) => { const s = Math.min(cw / w, (ch - top) / (y1 - y0)); return { s, left: (cw - w * s) / 2, top: ch - y1 * s }; };
+/** 찾은 물건의 이름표 자리 [가운데 x, 위 y] */
+const pillAt = (art, k) => art.n[k] ?? [art.b[k][0] + art.b[k][2] / 2, art.b[k][1] + art.b[k][3] + 10];
+const put = (el, w, h, f) => Object.assign(el.style, { width: `${w * f.s}px`, height: `${h * f.s}px`, left: `${f.left}px`, top: `${f.top}px` });
 
-    case 'game-shp-002': // 비 오는 거실
-      return `<rect width="560" height="196" fill="#EEF2F9"/>
-        <rect y="196" width="560" height="124" fill="#DDD2C2"/>
-        <rect x="46" y="24" width="148" height="124" rx="14" fill="#64748B" stroke="#FFFFFF" stroke-width="7"/>
-        <path d="M74 44 l-8 22 M108 38 l-8 24 M144 50 l-8 22 M92 86 l-8 24 M134 94 l-8 22" stroke="#BAE6FD" stroke-width="2.5" stroke-linecap="round"/>
-        <rect x="218" y="140" width="194" height="62" rx="20" fill="#93C5FD"/>
-        <rect x="208" y="168" width="214" height="36" rx="12" fill="#60A5FA"/>
-        <rect x="230" y="42" width="76" height="58" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>
-        <circle cx="268" cy="70" r="16" fill="#FEF3C7"/>
-        <rect x="424" y="34" width="96" height="162" rx="8" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="3"/>
-        <ellipse cx="280" cy="264" rx="146" ry="26" fill="#E0E7FF"/>`;
-
-    case 'game-shp-003': // 동네 카페
-      return `<rect width="560" height="190" fill="#FFF7ED"/>
-        <rect y="190" width="560" height="130" fill="#EBD5BE"/>
-        <rect x="40" y="22" width="166" height="64" rx="10" fill="#1E293B"/>
-        <line x1="60" y1="44" x2="146" y2="44" stroke="#FDE68A" stroke-width="4" stroke-linecap="round"/>
-        <line x1="60" y1="62" x2="122" y2="62" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="280" cy="36" r="16" fill="#F59E0B" fill-opacity="0.28"/>
-        <line x1="280" y1="0" x2="280" y2="26" stroke="#92400E" stroke-width="3"/>
-        <rect x="398" y="20" width="124" height="166" rx="10" fill="#E0F2FE" stroke="#92400E" stroke-width="5"/>
-        <rect x="28" y="168" width="266" height="44" rx="12" fill="#92400E"/>
-        <rect x="24" y="162" width="274" height="14" rx="6" fill="#D97706"/>
-        <ellipse cx="322" cy="244" rx="76" ry="18" fill="#FFFFFF" stroke="#D97706" stroke-width="3"/>`;
-
-    case 'game-shp-004': // 아침 공원 산책로
-      return `<rect width="560" height="164" fill="#E0F2FE"/>
-        <circle cx="476" cy="48" r="24" fill="#FEF08A"/>
-        <path d="M0 154 Q140 108 280 148 T560 138 L560 320 L0 320 Z" fill="#86EFAC"/>
-        <path d="M0 186 Q150 156 300 184 T560 176 L560 320 L0 320 Z" fill="#BBF7D0"/>
-        <path d="M370 320 Q414 236 474 166" fill="none" stroke="#F8FAFC" stroke-width="44" stroke-linecap="round"/>
-        <rect x="78" y="96" width="14" height="72" rx="5" fill="#92400E"/>
-        <circle cx="85" cy="78" r="40" fill="#16A34A" fill-opacity="0.78"/>
-        <rect x="344" y="144" width="68" height="16" rx="5" fill="#B45309"/>`;
-
-    case 'game-shp-005': // 분주한 지하철역
-      return `<rect width="560" height="182" fill="#E2E8F0"/>
-        <rect y="182" width="560" height="138" fill="#CBD5E1"/>
-        <rect x="0" y="180" width="560" height="14" fill="#FACC15"/>
-        <rect x="20" y="20" width="240" height="32" rx="16" fill="#1D4ED8"/>
-        <line x1="40" y1="36" x2="240" y2="36" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="18 10"/>
-        <rect x="234" y="88" width="166" height="92" rx="8" fill="#F8FAFC" stroke="#64748B" stroke-width="4"/>
-        <line x1="317" y1="88" x2="317" y2="180" stroke="#94A3B8" stroke-width="3"/>
-        <rect x="424" y="0" width="28" height="182" fill="#94A3B8"/>`;
-
-    case 'game-shp-006': // 전통시장 골목
-      return `<rect width="560" height="164" fill="#FEF3C7"/>
-        <rect y="164" width="560" height="156" fill="#E2E8F0"/>
-        <path d="M0 0 H560 V54 Q490 74 420 54 T280 54 T140 54 T0 54 Z" fill="#EA580C" fill-opacity="0.82"/>
-        <rect x="24" y="126" width="154" height="94" rx="12" fill="#FED7AA" stroke="#C2410C" stroke-width="3"/>
-        <rect x="196" y="132" width="124" height="88" rx="12" fill="#DCFCE7" stroke="#15803D" stroke-width="3"/>
-        <rect x="386" y="126" width="152" height="94" rx="12" fill="#FFEDD5" stroke="#B45309" stroke-width="3"/>
-        <line x1="280" y1="224" x2="280" y2="320" stroke="#CBD5E1" stroke-width="40"/>`;
-
-    case 'game-shp-007': // 조용한 도서관
-      return `<rect width="560" height="188" fill="#F8FAFC"/>
-        <rect y="188" width="560" height="132" fill="#E5DEC9"/>
-        <rect x="24" y="24" width="168" height="162" rx="10" fill="#B45309"/>
-        <rect x="36" y="38" width="144" height="24" rx="4" fill="#FEF3C7"/>
-        <rect x="36" y="72" width="144" height="24" rx="4" fill="#DBEAFE"/>
-        <rect x="36" y="106" width="144" height="24" rx="4" fill="#DCFCE7"/>
-        <rect x="36" y="140" width="144" height="24" rx="4" fill="#FCE7F3"/>
-        <rect x="214" y="28" width="148" height="92" rx="12" fill="#E0F2FE" stroke="#FFFFFF" stroke-width="6"/>
-        <rect x="196" y="178" width="336" height="24" rx="8" fill="#D6C7A9"/>`;
-
-    case 'game-shp-008': // 동네 병원 대기실
-      return `<rect width="560" height="190" fill="#F0FDFA"/>
-        <rect y="190" width="560" height="130" fill="#E2E8F0"/>
-        <rect x="44" y="76" width="122" height="114" rx="10" fill="#CCFBF1" stroke="#0F766E" stroke-width="4"/>
-        <rect x="192" y="36" width="146" height="68" rx="12" fill="#0F172A"/>
-        <rect x="210" y="156" width="176" height="58" rx="12" fill="#FFFFFF" stroke="#99F6E4" stroke-width="3"/>
-        <rect x="220" y="148" width="156" height="14" rx="6" fill="#0F766E"/>
-        <rect x="424" y="114" width="70" height="98" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>`;
-
-    case 'game-shp-009': // 바닷가 모래사장
-      return `<rect width="560" height="142" fill="#BAE6FD"/>
-        <circle cx="94" cy="48" r="24" fill="#FEF08A"/>
-        <rect y="142" width="560" height="72" fill="#38BDF8"/>
-        <path d="M0 198 Q140 176 280 198 T560 192 L560 320 L0 320 Z" fill="#FEF3C7"/>
-        <path d="M0 174 Q70 162 140 174 T280 174 T420 174 T560 174" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>`;
-
-    case 'game-shp-010': // 기차역 대합실
-      return `<rect width="560" height="184" fill="#F1F5F9"/>
-        <rect y="184" width="560" height="136" fill="#CBD5E1"/>
-        <path d="M0 0 L140 42 H420 L560 0 Z" fill="#94A3B8" fill-opacity="0.35"/>
-        <rect x="194" y="24" width="172" height="54" rx="10" fill="#1E293B"/>
-        <rect x="210" y="38" width="74" height="10" rx="4" fill="#FACC15"/>
-        <rect x="210" y="54" width="118" height="8" rx="4" fill="#94A3B8"/>
-        <rect x="218" y="136" width="136" height="68" rx="12" fill="#FFFFFF" stroke="#64748B" stroke-width="3"/>
-        <rect x="404" y="96" width="88" height="118" rx="10" fill="#DBEAFE" stroke="#3B82F6" stroke-width="3"/>`;
-
-    case 'game-shp-011': // 가을 산 등산로
-      return `<rect width="560" height="148" fill="#FEF3C7"/>
-        <path d="M0 164 L148 64 L310 156 L444 76 L560 152 L560 320 L0 320 Z" fill="#FDBA74"/>
-        <path d="M0 196 Q170 154 340 196 T560 182 L560 320 L0 320 Z" fill="#FED7AA"/>
-        <path d="M356 172 Q420 218 486 320 L388 320 Q356 238 356 172 Z" fill="#38BDF8" fill-opacity="0.68"/>
-        <rect x="88" y="96" width="18" height="102" rx="6" fill="#78350F"/>
-        <circle cx="97" cy="76" r="38" fill="#EA580C" fill-opacity="0.82"/>`;
-
-    case 'game-shp-012': // 동네 빵집 아침
-      return `<rect width="560" height="184" fill="#FFFBEB"/>
-        <rect y="184" width="560" height="136" fill="#FDE68A" fill-opacity="0.5"/>
-        <path d="M0 0 H560 V34 Q510 52 460 34 T360 34 T260 34 T160 34 T60 34 T0 34 Z" fill="#B45309"/>
-        <rect x="34" y="94" width="132" height="106" rx="14" fill="#78350F"/>
-        <rect x="52" y="116" width="96" height="58" rx="8" fill="#F59E0B" fill-opacity="0.45"/>
-        <rect x="188" y="142" width="166" height="72" rx="14" fill="#FFFFFF" stroke="#D97706" stroke-width="3"/>
-        <rect x="380" y="148" width="150" height="66" rx="12" fill="#FEF3C7" stroke="#B45309" stroke-width="3"/>`;
-
-    case 'game-shp-013': // 동네 미용실
-      return `<rect width="560" height="192" fill="#FDF2F8"/>
-        <rect y="192" width="560" height="128" fill="#E2E8F0"/>
-        <rect x="64" y="34" width="102" height="124" rx="34" fill="#EFF6FF" stroke="#BE185D" stroke-width="4"/>
-        <rect x="224" y="34" width="102" height="124" rx="34" fill="#EFF6FF" stroke="#BE185D" stroke-width="4"/>
-        <rect x="384" y="34" width="102" height="124" rx="34" fill="#EFF6FF" stroke="#BE185D" stroke-width="4"/>
-        <rect x="36" y="174" width="488" height="18" rx="8" fill="#FFFFFF"/>`;
-
-    case 'game-shp-014': // 학교 운동장
-      return `<rect width="560" height="138" fill="#DBEAFE"/>
-        <rect x="128" y="42" width="304" height="96" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="3"/>
-        <rect x="152" y="64" width="44" height="30" rx="4" fill="#BAE6FD"/>
-        <rect x="258" y="64" width="44" height="30" rx="4" fill="#BAE6FD"/>
-        <rect x="364" y="64" width="44" height="30" rx="4" fill="#BAE6FD"/>
-        <rect y="138" width="560" height="182" fill="#E7D7B9"/>
-        <ellipse cx="280" cy="228" rx="224" ry="64" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-dasharray="14 10"/>`;
-
-    case 'game-shp-015': // 동네 마트 계산대
-      return `<rect width="560" height="182" fill="#EFF6FF"/>
-        <rect y="182" width="560" height="138" fill="#E2E8F0"/>
-        <rect x="42" y="156" width="176" height="58" rx="12" fill="#1E293B"/>
-        <rect x="52" y="166" width="156" height="16" rx="6" fill="#475569"/>
-        <rect x="394" y="62" width="128" height="146" rx="12" fill="#DBEAFE" stroke="#2563EB" stroke-width="4"/>
-        <line x1="458" y1="62" x2="458" y2="208" stroke="#2563EB" stroke-width="3"/>
-        <rect x="220" y="16" width="120" height="28" rx="14" fill="#2563EB"/>`;
-
-    case 'game-shp-016': // 비 오는 버스 정류장
-      return `<rect width="560" height="180" fill="#CBD5E1"/>
-        <path d="M58 24 l-8 24 M142 18 l-8 24 M230 28 l-8 24 M340 20 l-8 24 M454 26 l-8 24 M518 40 l-8 24" stroke="#60A5FA" stroke-width="2.5" stroke-linecap="round"/>
-        <rect y="180" width="560" height="140" fill="#94A3B8"/>
-        <rect x="206" y="84" width="194" height="18" rx="8" fill="#0369A1"/>
-        <rect x="222" y="102" width="10" height="114" fill="#475569"/>
-        <rect x="374" y="102" width="10" height="114" fill="#475569"/>
-        <line x1="0" y1="246" x2="560" y2="246" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="22 14"/>`;
-
-    case 'game-shp-017': // 캠핑장 저녁
-      return `<rect width="560" height="156" fill="#1E3A5F"/>
-        <circle cx="468" cy="46" r="18" fill="#FEF08A"/>
-        <circle cx="110" cy="36" r="3" fill="#FFFFFF"/><circle cx="220" cy="28" r="2.5" fill="#FFFFFF"/><circle cx="330" cy="48" r="3" fill="#FFFFFF"/>
-        <path d="M0 148 L94 84 L188 148 L306 78 L424 148 L560 118 L560 320 L0 320 Z" fill="#166534"/>
-        <rect y="176" width="560" height="144" fill="#14532D" fill-opacity="0.88"/>
-        <polygon points="56,222 122,126 188,222" fill="#F97316"/>`;
-
-    case 'game-shp-018': // 동네 세탁실
-      return `<rect width="560" height="186" fill="#F0F9FF"/>
-        <rect y="186" width="560" height="134" fill="#E0F2FE"/>
-        <line x1="0" y1="124" x2="560" y2="124" stroke="#BAE6FD" stroke-width="2"/>
-        <line x1="236" y1="138" x2="404" y2="138" stroke="#64748B" stroke-width="4" stroke-linecap="round"/>
-        <rect x="256" y="138" width="38" height="44" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"/>
-        <rect x="336" y="138" width="42" height="48" rx="6" fill="#DBEAFE" stroke="#60A5FA" stroke-width="2"/>
-        <rect x="404" y="176" width="114" height="16" rx="8" fill="#CBD5E1"/>`;
-
-    case 'game-shp-019': // 동네 체육관
-      return `<rect width="560" height="168" fill="#FFFBEB"/>
-        <rect y="168" width="560" height="152" fill="#FDE68A"/>
-        <line x1="0" y1="216" x2="560" y2="216" stroke="#FFFFFF" stroke-width="5"/>
-        <circle cx="280" cy="216" r="46" fill="none" stroke="#FFFFFF" stroke-width="5"/>
-        <rect x="38" y="34" width="110" height="72" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="4"/>
-        <rect x="372" y="42" width="122" height="58" rx="10" fill="#1E293B"/>`;
-
-    case 'game-shp-020': // 눈 오는 겨울 마당
-    default:
-      return `<rect width="560" height="168" fill="#DBEAFE"/>
-        <circle cx="88" cy="40" r="4" fill="#FFFFFF"/><circle cx="196" cy="54" r="3.5" fill="#FFFFFF"/><circle cx="312" cy="34" r="4.5" fill="#FFFFFF"/><circle cx="448" cy="48" r="3.5" fill="#FFFFFF"/>
-        <path d="M0 176 Q140 154 280 176 T560 168 L560 320 L0 320 Z" fill="#FFFFFF"/>
-        <polygon points="348,118 440,64 532,118" fill="#3B82F6"/>
-        <rect x="366" y="118" width="148" height="96" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="3"/>`;
+/** 소리 물결. 음절마다 크기가 다른 둥근 물결 한 묶음. 보기용 모양이고 실제 소리의 크기는 아니다 */
+function waveLine(cue, n = 480) {
+  const c = [...cue]; const out = [];
+  for (let i = 0; i <= n; i += 1) {
+    const u = (i / n) * c.length; const k = Math.min(c.length - 1, Math.floor(u)); const x = u - k; const code = c[k].charCodeAt(0);
+    out.push([i / n, c[k] === ' ' ? 0 : (0.4 + ((code * 7919) % 100) / 170) * Math.sin(Math.PI * Math.min(1, x)) ** 0.8 * Math.sin(x * Math.PI * 2 * (2 + (code % 2)))]);
   }
+  return out;
 }
+const wave = (cue) => `<svg class="np2-wave" viewBox="0 0 400 48" preserveAspectRatio="none" role="img" aria-label="소리 물결"><path d="${wavePath(waveLine(cue), 400, 48, 2)}"/></svg>`;
+const hintBtn = (cls = '') => nButton({ label: '힌트 보기', cls: `np2-hint${cls ? ` ${cls}` : ''}`, attrs: { 'data-np2-hint': true } });
 
-/* ───────── 80개 모든 사물 유형별 맞춤 SVG 일러스트 (일반 원 fallback 제거) ───────── */
-function drawNaturalObject(label, x, y, accent, found, hinted) {
-  const c = found ? '#16A34A' : accent;
-  let art = '';
+export function render() { return '<div id="np2-hidden"></div>'; }
 
-  if (/주전자|냄비/.test(label)) {
-    art = `<ellipse cx="${x}" cy="${y + 18}" rx="28" ry="6" fill="#101828" fill-opacity="0.16"/>
-      <path d="M${x - 24} ${y + 14} C${x - 24} ${y - 16} ${x + 24} ${y - 16} ${x + 24} ${y + 14} Z" fill="${c}"/>
-      <path d="M${x - 10} ${y - 12} Q${x} ${y - 26} ${x + 10} ${y - 12}" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
-      <path d="M${x + 22} ${y - 2} L${x + 36} ${y - 12}" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`;
-  } else if (/토스터|오븐|세탁기|프린터|복사기|발권기|자판기|계산대|스캐너|정수기|머신/.test(label)) {
-    art = `<rect x="${x - 26}" y="${y - 20}" width="52" height="40" rx="10" fill="#FFFFFF" stroke="${c}" stroke-width="3.5"/>
-      <circle cx="${x - 6}" cy="${y + 2}" r="11" fill="${c}" fill-opacity="0.2" stroke="${c}" stroke-width="2.5"/>
-      <rect x="${x + 12}" y="${y - 10}" width="8" height="16" rx="3" fill="${c}"/>`;
-  } else if (/시계|타이머|종|초인종|진동벨|알림|전광판|신호등/.test(label)) {
-    art = `<circle cx="${x}" cy="${y}" r="25" fill="#FFFFFF" stroke="${c}" stroke-width="4.5"/>
-      <circle cx="${x}" cy="${y}" r="3.5" fill="#101828"/>
-      <line x1="${x}" y1="${y}" x2="${x}" y2="${y - 13}" stroke="#101828" stroke-width="3.5" stroke-linecap="round"/>
-      <line x1="${x}" y1="${y}" x2="${x + 10}" y2="${y + 5}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
-  } else if (/수도|물|분수|파도|계곡|빗물|세면대/.test(label)) {
-    art = `<rect x="${x - 34}" y="${y}" width="68" height="20" rx="8" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2.5"/>
-      <path d="M${x - 4} ${y} V${y - 20} Q${x - 4} ${y - 30} ${x + 10} ${y - 30} Q${x + 20} ${y - 30} ${x + 20} ${y - 18}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>
-      <path d="M${x + 20} ${y - 10} Q${x + 24} ${y - 2} ${x + 20} ${y + 6}" fill="none" stroke="#0284C7" stroke-width="4" stroke-linecap="round"/>`;
-  } else if (/새|참새|갈매기|고양이|강아지|딱따구리|귀뚜라미/.test(label)) {
-    art = `<ellipse cx="${x - 2}" cy="${y + 2}" rx="20" ry="13" fill="${c}"/>
-      <circle cx="${x + 14}" cy="${y - 9}" r="10" fill="${c}"/>
-      <circle cx="${x + 17}" cy="${y - 11}" r="2.5" fill="#FFFFFF"/>
-      <polygon points="${x + 23},${y - 9} ${x + 31},${y - 6} ${x + 23},${y - 3}" fill="#F59E0B"/>`;
-  } else if (/창문|문|개찰구|자동문|냉장고|책장|텐트/.test(label)) {
-    art = `<rect x="${x - 22}" y="${y - 24}" width="44" height="48" rx="8" fill="#E0F2FE" stroke="${c}" stroke-width="3.5"/>
-      <line x1="${x}" y1="${y - 24}" x2="${x}" y2="${y + 24}" stroke="${c}" stroke-width="2.5"/>
-      <circle cx="${x + 12}" cy="${y + 2}" r="3.5" fill="${c}"/>`;
-  } else if (/버스|열차|자전거|카트|손수레/.test(label)) {
-    art = `<rect x="${x - 30}" y="${y - 16}" width="60" height="28" rx="9" fill="${c}"/>
-      <rect x="${x - 22}" y="${y - 10}" width="18" height="12" rx="3" fill="#E0F2FE"/>
-      <rect x="${x + 4}" y="${y - 10}" width="18" height="12" rx="3" fill="#E0F2FE"/>
-      <circle cx="${x - 16}" cy="${y + 15}" r="7" fill="#101828"/>
-      <circle cx="${x + 16}" cy="${y + 15}" r="7" fill="#101828"/>`;
-  } else if (/선풍기|드라이어|바람/.test(label)) {
-    art = `<circle cx="${x}" cy="${y - 4}" r="21" fill="#FFFFFF" stroke="${c}" stroke-width="3.5"/>
-      <path d="M${x} ${y - 4} Q${x + 12} ${y - 16} ${x + 16} ${y - 2} M${x} ${y - 4} Q${x - 12} ${y - 16} ${x - 16} ${y - 2} M${x} ${y - 4} Q${x + 4} ${y + 12} ${x - 8} ${y + 12}" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>
-      <rect x="${x - 12}" y="${y + 18}" width="24" height="6" rx="3" fill="${c}"/>`;
-  } else if (/컵|얼음|튀김|팬|모닥불/.test(label)) {
-    art = `<path d="M${x - 18} ${y - 12} H${x + 18} L${x + 13} ${y + 20} H${x - 13} Z" fill="#FFFFFF" stroke="${c}" stroke-width="3.5"/>
-      <path d="M${x - 10} ${y - 18} q4 -8 0 -14 M${x + 4} ${y - 18} q4 -8 0 -14" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
-  } else if (/스피커|방송|호루라기/.test(label)) {
-    art = `<polygon points="${x - 22},${y - 8} ${x + 6},${y - 20} ${x + 6},${y + 20} ${x - 22},${y + 8}" fill="${c}"/>
-      <path d="M${x + 14} ${y - 10} Q${x + 24} ${y} ${x + 14} ${y + 10}" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>`;
-  } else if (/가위|집게|분무기|빗자루|빨래집게/.test(label)) {
-    art = `<line x1="${x - 18}" y1="${y - 18}" x2="${x + 18}" y2="${y + 16}" stroke="${c}" stroke-width="5" stroke-linecap="round"/>
-      <line x1="${x + 18}" y1="${y - 18}" x2="${x - 18}" y2="${y + 16}" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
-      <circle cx="${x}" cy="${y - 1}" r="5" fill="#FFFFFF" stroke="${c}" stroke-width="2.5"/>`;
-  } else if (/공|축구|농구|줄넘기|그네/.test(label)) {
-    art = `<circle cx="${x}" cy="${y}" r="22" fill="${c}"/>
-      <path d="M${x - 21} ${y} H${x + 21} M${x} ${y - 21} V${y + 21}" stroke="#FFFFFF" stroke-width="2.5"/>`;
-  } else if (/우산|파라솔/.test(label)) {
-    art = `<path d="M${x - 28} ${y + 2} A28 24 0 0 1 ${x + 28} ${y + 2} Z" fill="${c}"/>
-      <line x1="${x}" y1="${y + 2}" x2="${x}" y2="${y + 24}" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>`;
-  } else if (/봉지|봉투|가방|대출대|저울|키보드/.test(label)) {
-    art = `<rect x="${x - 24}" y="${y - 14}" width="48" height="34" rx="8" fill="#FFFFFF" stroke="${c}" stroke-width="3.5"/>
-      <path d="M${x - 10} ${y - 14} C${x - 10} ${y - 26} ${x + 10} ${y - 26} ${x + 10} ${y - 14}" fill="none" stroke="${c}" stroke-width="3.5"/>
-      <line x1="${x - 12}" y1="${y + 2}" x2="${x + 12}" y2="${y + 2}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
-  } else {
-    // 발자국 · 낙엽 · 운동화 등 야외/바닥 소리 오브젝트
-    art = `<ellipse cx="${x - 10}" cy="${y - 4}" rx="12" ry="18" transform="rotate(-16 ${x - 10} ${y - 4})" fill="${c}"/>
-      <ellipse cx="${x + 12}" cy="${y + 6}" rx="12" ry="18" transform="rotate(14 ${x + 12} ${y + 6})" fill="${c}" fill-opacity="0.72"/>`;
-  }
-
-  return `<g>
-    <circle class="gm2-hs-halo" cx="${x}" cy="${y}" r="46" fill="${found ? 'rgba(22,163,74,0.16)' : hinted ? 'rgba(21,93,252,0.16)' : 'rgba(21,93,252,0.08)'}" stroke="${found ? '#16A34A' : hinted ? '#155DFC' : 'transparent'}" stroke-width="3" opacity="${found || hinted ? 1 : 0}" />
-    ${art}
-    ${found ? `
-      <rect x="${x - 40}" y="${y + 24}" width="80" height="24" rx="12" fill="#16A34A" />
-      <text x="${x}" y="${y + 40}" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">${esc(label.slice(0, 6))}</text>
-    ` : ''}
-  </g>`;
-}
-
-function renderSceneSvg(scene, { foundIds = new Set(), hintTargetId = '' } = {}) {
-  const coords = SCENE_COORDS[scene.id] || [{ x: 108, y: 170 }, { x: 438, y: 172 }, { x: 132, y: 74 }, { x: 304, y: 214 }];
-  const accent = SCENE_ACCENTS[scene.id] || '#0F766E';
-  const targetsHtml = scene.targets.map((t, i) => {
-    const pos = coords[i % coords.length];
-    const found = foundIds.has(t.id);
-    const hinted = hintTargetId === t.id;
-    return `<g class="gm2-hotspot" data-scene-target="${esc(t.id)}" role="button" tabindex="0" aria-label="${esc(t.label)} (${esc(t.hint)})">
-      ${drawNaturalObject(t.label, pos.x, pos.y, accent, found, hinted)}
-    </g>`;
-  }).join('');
-
-  return `<div class="gm2-scene-wrap">
-    <svg class="gm2-scene-svg" viewBox="0 0 560 320" role="img" aria-label="${esc(scene.title)} 숨은그림 장면">
-      ${renderBackdrop(scene)}
-      ${targetsHtml}
-    </svg>
-  </div>`;
-}
-
-export function render() {
-  ensureGm1CSS();
-  ensureGm2Css();
-  return `<div class="page gm2-page" id="gm2-hidden-root"></div>`;
-}
-
-export function mount(root, ctx) {
+export function mount(view, ctx) {
   clearStaleToasts();
-  let sceneIdx = 0;
-  let playMode = 'sound'; // 'sound' (소리 듣기) | 'caption' (자막 카드 · 소리 끔) | 'lips' (3D 입모양 · 소리 끔)
-  let stepIdx = 0;
-  let foundIds = new Set();
-  let hintTargetId = '';
-  let firstTryHits = 0;
-  let hadMissThisTarget = false;
-  let missedWords = [];
-  let stopAudio = () => {};
-  let headCtl = null;
-  let isFallback3D = ctx?.query?.get('no3d') === '1';
-  let nextTimer = 0;
-  let disposed = false;
+  const root = view.querySelector('#np2-hidden');
+  const q = Number(ctx.query.get('scene'));
+  let sceneIdx = q >= 1 && q <= HIDDEN_SCENES.length ? q - 1 : 0;
+  let mode = ctx.query.get('sound') === '0' ? 'caption' : 'sound'; // sound 소리 | caption 글 | lips 입모양
+  let phase = 'start'; let step = 0; let oks = []; let missed = []; let missedNow = false;
+  let state = 'find'; let picked = -1; let hint = false; // find | right | wrong
+  let face = null; let stopVoice = null; let playing = false; let timer = 0; let ro = null; let shown = ''; let gone = false;
 
-  const disposeHead = () => {
-    if (headCtl) {
-      try { headCtl.dispose(); } catch { /* ignore */ }
-      headCtl = null;
-    }
-  };
+  const scene = () => HIDDEN_SCENES[sceneIdx];
+  const target = () => scene().targets[step];
+  const words = () => { const [a, ...b] = target().cue.split(' '); return { head: a, rest: b.join(' ') }; };
+  /** 어느 크기 그림을 쓸지. PC에서도 시작 화면과 입 모양 화면은 태블릿 그림을 쓴다 */
+  const variant = () => (isPhone() ? 'm' : isPc() && mode !== 'lips' && phase === 'play' ? 'p' : 't');
+  const halt = () => { stopVoice?.(); stopVoice = null; stopSpeak(); playing = false; root.querySelector('[data-np2-sound]')?.classList.remove('is-playing'); };
+  const clear = () => { clearTimeout(timer); timer = 0; halt(); face?.destroy(); face = null; ro?.disconnect(); ro = null; };
+  const watch = (el, fn) => { ro?.disconnect(); ro = new ResizeObserver(() => fn()); ro.observe(el); };
 
-  const clearTimers = () => {
-    stopAudio();
-    stopSpeak();
-    disposeHead();
-    clearTimeout(nextTimer);
-    nextTimer = 0;
-  };
-
-  const currentScene = () => HIDDEN_SCENES[sceneIdx % HIDDEN_SCENES.length];
-  const currentTarget = () => {
-    const sc = currentScene();
-    return sc.targets[stepIdx % sc.targets.length];
-  };
-
-  const triggerCue = () => {
-    const t = currentTarget();
-    if (!t) return;
-    stopAudio();
-    stopSpeak();
-
-    if (playMode === 'sound') {
-      // 소리 듣기 모드: 실제 환경음 + tts-play.js say() 재생 (자막 스포일러 없음)
-      playSceneSound(t.label, t.cue, { subtitleOnly: false });
-      stopAudio = speakKo(t.cue, { rate: 0.94, silentAudio: false });
-    } else if (playMode === 'lips') {
-      // 입모양 보기 모드: 소리 완전 꺼짐 + 3D 얼굴(미지원 시 2D 입모양 가이드)이 실제로 입모양 말함
-      if (headCtl) {
-        headCtl.setText(t.cue);
-        headCtl.play(0.92);
-      }
-      const lipBox = root.querySelector('#gm2-hidden-lip');
-      stopAudio = speakKo(t.cue, {
-        rate: 0.92,
-        silentAudio: true,
-        onFrame: (f) => updateLipGuide(lipBox, f),
-        onSyllable: (s) => updateLipGuide(lipBox, null, s),
-      });
-    }
-    // 'caption' 모드는 소리 끔 + 자막 카드만 표시
-  };
-
-  const drawStart = () => {
-    clearTimers();
-    const sc = currentScene();
-    ctx.setFocusProgress(0, sc.targets.length);
-    const best = getBest('hidden', 0);
-
-    root.querySelector('#gm2-hidden-root').innerHTML = `
-      <div class="gm2-grid">
-        <section class="gm2-start-hero v4-wash" data-type="talk" data-stagger aria-label="소리 숨은그림 미리보기">
-          <span class="gm2-tag" data-type="talk">생활 소리 · ${HIDDEN_SCENES.length}장면</span>
-          <h1 class="gm2-h1">소리 숨은그림</h1>
-          <div class="gm2-start-art">${renderSceneSvg(sc)}</div>
-          <span class="gm2-best-pill num">내 최고 기록 ${best} / 4소리</span>
-        </section>
-
-        <section class="gm2-start-panel" data-stagger aria-label="장면과 모드 고르기">
-          <h2 class="gm2-h2">장면 고르기 (${HIDDEN_SCENES.length}개)</h2>
-          <div class="gm2-scene-picker" role="group" aria-label="20개 장면 목록">
-            ${HIDDEN_SCENES.map((s, i) => `
-              <button type="button" class="gm2-scene-chip" data-pick-scene="${i}" aria-pressed="${i === sceneIdx}" data-ripple>
-                <span>${esc(s.title)}</span>
-              </button>
-            `).join('')}
-          </div>
-          <div class="gm2-seg-3" role="group" aria-label="소리 모드 선택">
-            <button type="button" class="gm2-seg-btn" data-play-mode="sound" aria-pressed="${playMode === 'sound'}" data-ripple>소리 듣기</button>
-            <button type="button" class="gm2-seg-btn" data-play-mode="caption" aria-pressed="${playMode === 'caption'}" data-ripple>자막 카드</button>
-            <button type="button" class="gm2-seg-btn" data-play-mode="lips" aria-pressed="${playMode === 'lips'}" data-ripple>입모양 보기</button>
-          </div>
-          <button type="button" class="btn btn-primary" id="gm2-hidden-start" data-ripple>
-            ${icon('play', { size: 'sm', fill: true })}
-            <span>${esc(sc.title)} 시작</span>
-          </button>
-          <div class="gm1-sub-links">
-            <a class="btn btn-tertiary" href="#/practice/listen">듣기 연습으로</a>
-            <a class="btn btn-tertiary" href="#/play">다른 놀이 고르기</a>
-          </div>
-        </section>
-      </div>
-    `;
-
-    root.querySelectorAll('[data-pick-scene]').forEach((b) => {
-      b.addEventListener('click', () => {
-        sceneIdx = Number(b.dataset.pickScene);
-        haptic('select');
-        drawStart();
-      });
+  /* ── 시작 ── */
+  const start = () => {
+    clear(); phase = 'start';
+    root.innerHTML = startFrame({
+      cls: 'np2-hidden', title: '소리 숨은그림', art: '<div class="np2-scene" data-scene></div>',
+      record: { label: '내 최고 기록', value: `${getBest('hidden', 0)}개` },
+      groups: [
+        { label: '장면', pcLabel: true, html: `<div class="np2-step"><button type="button" class="np2-step__b" data-step="-1" aria-label="앞 장면">${nIcon('back')}</button><strong class="n-t-card" id="np2-scene-name" aria-live="polite"></strong><button type="button" class="np2-step__b is-next" data-step="1" aria-label="다음 장면">${nIcon('back')}</button></div>` },
+        { label: '찾는 방법', html: pick({ id: 'np2-mode', label: '찾는 방법', options: MODES, value: mode }) },
+      ],
+      facts: [{ text: '소리를 듣고 물건을 찾아요' }, { text: '모두 네 가지예요', pc: true }],
+      start: { label: '소리 찾기 시작', id: 'np2-start' },
     });
-    root.querySelectorAll('[data-play-mode]').forEach((b) => {
-      b.addEventListener('click', () => {
-        playMode = b.dataset.playMode;
-        haptic('select');
-        drawStart();
-      });
-    });
-    root.querySelector('#gm2-hidden-start')?.addEventListener('click', () => {
-      haptic('select');
-      startScene();
-    });
-    staggerIn(root);
+    shown = ''; startScene();
+    watch(root.querySelector('.n-stage'), startScene);
   };
-
   const startScene = () => {
-    stepIdx = 0;
-    foundIds = new Set();
-    hintTargetId = '';
-    firstTryHits = 0;
-    hadMissThisTarget = false;
-    missedWords = [];
-    drawPlay();
-  };
-
-  const mount3DLipIfNeeded = (target) => {
-    disposeHead();
-    if (playMode !== 'lips' || isFallback3D) return;
-    const canvas = root.querySelector('#gm2-hidden-3d');
-    const loading = root.querySelector('#gm2-hidden-3d-loading');
-    const fbLip = root.querySelector('#gm2-hidden-lip');
-    if (!canvas) return;
-    headCtl = mountHead3D(canvas, {
-      text: target.cue,
-      camera: 'mouth',
-      onState(st) {
-        if (disposed) return;
-        if (st === 'ready') {
-          if (loading) loading.hidden = true;
-          headCtl?.play(0.92);
-        } else if (st === 'fail') {
-          isFallback3D = true;
-          if (loading) loading.hidden = true;
-          if (canvas.parentElement) canvas.parentElement.hidden = true;
-          if (fbLip) fbLip.hidden = false;
-        }
-      },
-    });
-  };
-
-  const drawPlay = () => {
-    clearTimers();
-    const sc = currentScene();
-    const target = currentTarget();
-    ctx.setFocusProgress(stepIdx + 1, sc.targets.length);
-
-    let clueBlock = '';
-    let heading = '';
-    let primaryBtnIcon = 'speaker';
-    let primaryBtnLabel = '소리 다시 듣기';
-    let nextModeLabel = '자막 카드';
-
-    if (playMode === 'sound') {
-      heading = '방금 들린 소리의 주인공을 찾아보세요';
-      clueBlock = `<div class="gm2-prompt-card" id="gm2-hidden-cue" style="display:flex;align-items:center;gap:12px">
-        ${icon('waveform', { size: 'md' })}
-        <span>소리를 듣고 그림에서 알맞은 사물을 눌러 보세요</span>
-      </div>`;
-      primaryBtnIcon = 'speaker';
-      primaryBtnLabel = '소리 다시 듣기';
-      nextModeLabel = '자막 카드';
-    } else if (playMode === 'caption') {
-      heading = '자막 카드 모드 (소리 꺼짐)';
-      clueBlock = `<div class="gm2-prompt-card" id="gm2-hidden-cue">“${esc(target.cue)}”</div>`;
-      primaryBtnIcon = 'search';
-      primaryBtnLabel = '위치 힌트 표시';
-      nextModeLabel = '입모양 보기';
+    root.querySelector('#np2-scene-name').textContent = scene().title;
+    if (!ART) return;
+    const stage = root.querySelector('.n-stage'); const el = root.querySelector('[data-scene]');
+    const size = isPhone() ? 'm' : isPc() ? 'p' : 't'; const cw = stage.clientWidth; const ch = stage.clientHeight;
+    const key = `${sceneIdx}${size}`; let f; let w; let h; let inner; let arc = '';
+    if (!sceneIdx) {
+      const a = START[size]; [w, h] = a.size; inner = a.s;
+      f = fitScene(cw, ch, w, { y0: { m: 170, t: 170, p: 216 }[size], y1: h, top: { m: 112, t: 160, p: 168 }[size] });
     } else {
-      heading = '3D 입모양 모드 (소리 꺼짐)';
-      clueBlock = `${!isFallback3D ? `<div class="gm3-3d-box" aria-label="3D 입모양 무대">
-          <canvas id="gm2-hidden-3d"></canvas>
-          <div class="gm3-3d-loading" id="gm2-hidden-3d-loading">3D 입모양 준비 중…</div>
-        </div>` : ''}
-        <div id="gm2-hidden-lip-wrap"${!isFallback3D ? '' : ''}>
-          ${renderLipGuideHtml(target.cue, { id: 'gm2-hidden-lip', active: true })}
-        </div>`;
-      primaryBtnIcon = 'replay';
-      primaryBtnLabel = '입모양 다시 보기';
-      nextModeLabel = '소리 듣기';
+      const v = variant(); const a = ART[sceneIdx + 1][v]; [w, h] = SIZE[v];
+      const low = Math.max(...a.b.map((b) => b[1] + b[3]));
+      f = fitScene(cw, ch, w, { y0: v === 'm' ? 118 : 130, y1: Math.min(h, low + { m: 18, t: 36, p: 90 }[size]), top: { m: 124, t: 188, p: 176 }[size] });
+      // 첫 물건에서 소리가 난다는 표시. 왼쪽이 좁으면 오른쪽에 뒤집어 둔다
+      const [x, y, bw] = a.b[0]; const z = (size === 'm' ? 33 : 62) / f.s; const left = x * f.s + f.left > (size === 'm' ? 40 : 76); const gap = 4 / f.s;
+      inner = a.s; arc = `<g stroke="var(--n-point)" stroke-width="10" stroke-linecap="round" transform="translate(${left ? x - z + gap : x + bw + z - gap} ${y}) scale(${(left ? 1 : -1) * z / 64} ${z / 64})"><path d="M29 59C29 42.4 42.4 29 59 29M5 59C5 29.2 29.2 5 59 5"/></g>`;
     }
-
-    root.querySelector('#gm2-hidden-root').innerHTML = `
-      <div class="gm2-grid">
-        <section class="gm2-stage-card v4-wash" data-type="talk" aria-label="숨은그림 장면">
-          <div class="gm2-stage-top">
-            <span class="gm2-tag" data-type="talk">${esc(sc.title)} · 사물을 눌러 보세요</span>
-            <span class="gm2-best-pill num">찾음 ${foundIds.size} / ${sc.targets.length}</span>
-          </div>
-          <div id="gm2-hidden-svg">${renderSceneSvg(sc, { foundIds, hintTargetId })}</div>
-          <div class="gm2-ctrl-bar">
-            <button type="button" class="gm2-ctrl-btn" id="gm2-hidden-replay" data-ripple>
-              ${icon(primaryBtnIcon, { size: 'sm', fill: true })}
-              <span>${primaryBtnLabel}</span>
-            </button>
-            <button type="button" class="gm2-ctrl-btn" id="gm2-hidden-sub" aria-pressed="${playMode !== 'sound'}" data-ripple>
-              ${icon(playMode === 'lips' ? 'lips' : 'chat-text', { size: 'sm' })}
-              <span>${nextModeLabel}</span>
-            </button>
-          </div>
-        </section>
-
-        <section class="gm2-card" aria-label="들린 소리 단서와 수집 도감">
-          <h2 class="gm2-h2">${heading}</h2>
-          ${clueBlock}
-          <div class="gm2-hw-box__head">
-            <span class="gm2-stat-box__label">발견한 소리 도감</span>
-            <button type="button" class="btn btn-head-link" id="gm2-hidden-hint-btn">위치 힌트</button>
-          </div>
-          <div class="gm2-found-grid" role="list" aria-label="발견한 소리 도감">
-            ${sc.targets.map((t, i) => {
-              const found = foundIds.has(t.id);
-              const shortCue = t.cue.split(' ')[0];
-              return `<div class="gm2-found-slot${found ? ' is-found' : ' is-empty'}" role="listitem">
-                <span class="gm2-tile__num num">${found ? icon('check', { size: 'xs' }) : icon('waveform', { size: 'xs' })}</span>
-                <span>${found ? `${esc(t.label)} · ${esc(shortCue)}` : `${i + 1}번 소리`}</span>
-              </div>`;
-            }).join('')}
-          </div>
-          <div class="gm2-feedback" id="gm2-hidden-fb" role="status" aria-live="polite" hidden></div>
-        </section>
-      </div>
-    `;
-
-    const showHintCircle = () => {
-      hintTargetId = target.id;
-      root.querySelector('#gm2-hidden-svg').innerHTML = renderSceneSvg(sc, { foundIds, hintTargetId });
-      bindHotspots();
-      const fb = root.querySelector('#gm2-hidden-fb');
-      if (fb) {
-        fb.hidden = false;
-        fb.className = 'gm2-feedback is-retry';
-        fb.textContent = `위치 힌트 · ${target.hint}에 점선 원을 표시했어요`;
-      }
-    };
-
-    const handlePick = (tid) => {
-      if (foundIds.has(tid)) return;
-      const fb = root.querySelector('#gm2-hidden-fb');
-      const stageEl = root.querySelector('.gm2-stage-card');
-
-      if (tid === target.id) {
-        foundIds.add(tid);
-        hintTargetId = '';
-        if (!hadMissThisTarget) firstTryHits += 1;
-        celebrateHit(stageEl);
-        root.querySelector('#gm2-hidden-svg').innerHTML = renderSceneSvg(sc, { foundIds });
-        if (fb) {
-          fb.hidden = false;
-          fb.className = 'gm2-feedback is-ok';
-          fb.textContent = `찾았어요! ${target.label} · “${target.cue}”`;
-        }
-        nextTimer = window.setTimeout(() => {
-          if (stepIdx + 1 < sc.targets.length) {
-            stepIdx += 1;
-            hadMissThisTarget = false;
-            drawPlay();
-          } else {
-            drawResult();
-          }
-        }, 850);
-      } else {
-        hadMissThisTarget = true;
-        hintTargetId = target.id;
-        if (!missedWords.includes(target.label)) missedWords.push(target.label);
-        gentleRetry(stageEl);
-        root.querySelector('#gm2-hidden-svg').innerHTML = renderSceneSvg(sc, { foundIds, hintTargetId });
-        bindHotspots();
-        if (fb) {
-          fb.hidden = false;
-          fb.className = 'gm2-feedback is-retry';
-          fb.innerHTML = `<span>힌트 · ${esc(target.hint)} 쪽 점선 원을 눌러 보세요</span><button type="button" class="btn btn-head-link" id="gm2-hs-again">${playMode === 'sound' ? '다시 듣기' : '다시 보기'}</button>`;
-          fb.querySelector('#gm2-hs-again')?.addEventListener('click', triggerCue);
-        }
-      }
-    };
-
-    const bindHotspots = () => {
-      root.querySelectorAll('[data-scene-target]').forEach((g) => {
-        g.addEventListener('click', () => handlePick(g.dataset.sceneTarget));
-        g.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            handlePick(g.dataset.sceneTarget);
-          }
-        });
-      });
-    };
-
-    bindHotspots();
-    root.querySelector('#gm2-hidden-hint-btn')?.addEventListener('click', () => {
-      haptic('select');
-      showHintCircle();
-    });
-    root.querySelector('#gm2-hidden-replay')?.addEventListener('click', () => {
-      haptic('select');
-      if (playMode === 'caption') showHintCircle();
-      else triggerCue();
-    });
-    root.querySelector('#gm2-hidden-sub')?.addEventListener('click', () => {
-      playMode = playMode === 'sound' ? 'caption' : playMode === 'caption' ? 'lips' : 'sound';
-      haptic('select');
-      drawPlay();
-    });
-
-    mount3DLipIfNeeded(target);
-    triggerCue();
+    const fresh = shown !== key;
+    if (fresh || sceneIdx) el.innerHTML = sceneSvg(inner, w, h, { over: arc, mirror: MIRROR.includes(sceneIdx + 1) });
+    put(el, w, h, f);
+    if (fresh && shown) appear(el, { y: 0 });
+    shown = key;
   };
 
-  const drawResult = () => {
-    clearTimers();
-    const sc = currentScene();
-    ctx.setFocusProgress(sc.targets.length, sc.targets.length);
-    const { best, isNew } = saveBest('hidden', firstTryHits);
-    const hardWords = missedWords.length
-      ? missedWords.slice(0, 3)
-      : sc.targets.slice(0, 3).map((t) => `${t.label} · ${t.cue.split(' ')[0]}`);
-
-    root.querySelector('#gm2-hidden-root').innerHTML = renderResultScreen({
-      title: `소리 숨은그림 · ${sc.title}`,
-      score: firstTryHits,
-      unit: ` / ${sc.targets.length}소리`,
-      best,
-      isNewBest: isNew,
-      type: 'talk',
-      hardWords,
-    });
-
-    bindResultScreen(root, {
-      score: firstTryHits,
-      note: '소리 숨은그림',
-      onReplay() {
-        sceneIdx = (sceneIdx + 1) % HIDDEN_SCENES.length;
-        startScene();
-      },
-    });
-    staggerIn(root);
+  /* ── 놀이 ── */
+  const begin = async () => {
+    await loadArt(); if (gone) return;
+    clear(); phase = 'play'; step = 0; oks = []; missed = []; missedNow = false; state = 'find'; picked = -1; hint = false;
+    frame(); if (getAutoplayEnabled()) play();
+  };
+  /** 찾는 방법이 바뀌면 틀부터 다시 그린다 */
+  const frame = () => {
+    face?.destroy(); face = null; halt(); shown = '';
+    const lips = mode === 'lips'; const top = '<div data-np2-count="top"></div>';
+    const pic = `<section class="np2-pic" aria-label="${esc(scene().title)} 그림"><div class="np2-pic__head">${topbar(lips ? '' : top)}<h1 class="n-stage__q n-t-title is-pc">어디서 나는 소리일까요?</h1></div>
+      <div class="np2-scene" data-scene role="group" aria-label="물건 고르기"></div>${lips ? '' : '<p class="np2-say" data-np2-bubble role="status" hidden></p>'}</section>`;
+    const mid = mode === 'sound'
+      ? `<div class="np2-play">${nTime({ now: '0:01', total: '0:01', p: 1 })}<div class="n-playrow">${nRound({ label: '소리 다시 듣기', attrs: { 'data-np2-sound': true } })}${nGear({ label: '듣기 설정' })}</div></div>`
+      : '<p class="np2-head n-t-practice" data-np2-word></p>';
+    root.innerHTML = lips
+      ? `<div class="n-focus np2 np2-hidden is-lips" data-phase="play">
+          <section class="n-stage np2-look" aria-label="입 모양 보기">${topbar(top)}<div data-np2-count="side"></div>${faceBlock({ id: 'np2-face', playLabel: '입 모양 다시 보기', left: hintBtn('is-row') })}${hintBtn('is-low')}</section>${pic}`
+      : `<div class="n-focus np2 np2-hidden is-${mode}" data-phase="play">${pic}
+          <section class="np2-ctl" aria-label="소리 듣기"><div data-np2-count="side"></div><div class="np2-ctl__mid"><div data-np2-wave></div>${mid}</div><div class="np2-ctl__end">${mode === 'caption' ? nGear({ label: '듣기 설정' }) : ''}${hintBtn()}</div></section>`;
+    root.firstElementChild.insertAdjacentHTML('beforeend', '<p class="sr-only" id="np2-live" role="status"></p>');
+    if (lips) face = playFace(root.querySelector('#np2-face'), { text: () => target().cue, sound: () => false, ownGear: true, autoplay: false });
+    draw(); watch(root.querySelector('.np2-pic'), place);
+  };
+  const rate = () => 0.94 * (Number(faceSpeed()) || 1);
+  const seconds = () => Math.max(1, (getKnownDuration(target().cue) || target().cue.length * 0.2) / rate());
+  const rest = () => { const t = root.querySelector('.np2-ctl .n-time'); if (t) setNTime(t, { now: seconds(), total: seconds(), p: 1 }); };
+  const play = () => {
+    if (mode === 'caption') return;
+    if (mode === 'lips') { face?.play(); return; }
+    halt(); playing = true;
+    const b = root.querySelector('[data-np2-sound]'); const t = root.querySelector('.np2-ctl .n-time'); const sec = seconds(); const c = target();
+    b.classList.add('is-playing'); b.setAttribute('aria-label', '멈추기');
+    const end = () => { if (!playing) return; playing = false; stopVoice = null; b.classList.remove('is-playing'); b.setAttribute('aria-label', '소리 다시 듣기'); rest(); };
+    playSceneSound(c.label, c.cue, { subtitleOnly: false });
+    stopVoice = speakKo(c.cue, { rate: rate(), silentAudio: false, onFrame: (f) => { if (playing && f?.progress < 1) setNTime(t, { now: Math.floor(sec * f.progress), total: sec, p: f.progress }); }, onEnd: end });
   };
 
-  drawStart();
-  return () => {
-    disposed = true;
-    clearTimers();
+  /** 그림 위에 뜨는 한 마디. 글로 찾을 때는 첫 낱말이 이미 크게 보여서 나머지만 쓴다 */
+  const line = () => {
+    const { head, rest: more } = words(); const text = mode === 'caption';
+    if (state === 'right') return `${text ? '' : `${head} `}${target().label} 소리예요.`;
+    if (state === 'wrong') return text ? `${more}를 찾아보세요.` : `${head} 소리를 찾아보세요.`;
+    if (hint) return text ? `${more}예요.` : `${head} 소리예요.`;
+    return '';
   };
+  const count = () => {
+    const o = { n: oks.length, say: '찾았어요', marks: marksOf(oks.map(() => true), 4, state !== 'right') };
+    root.querySelector('[data-np2-count="top"]').outerHTML = nCount(o).replace('<div ', '<div data-np2-count="top" ');
+    root.querySelector('[data-np2-count="side"]').outerHTML = nCount(o, true).replace('<div ', '<div data-np2-count="side" ');
+  };
+  /** 글과 단추. 그림은 place 가 맡는다 */
+  const draw = () => {
+    count(); setBubble(root, esc(line()));
+    const w = root.querySelector('[data-np2-wave]'); if (w) w.innerHTML = wave(target().cue);
+    const h = root.querySelector('[data-np2-word]'); if (h) h.textContent = words().head;
+    root.querySelectorAll('[data-np2-hint]').forEach((b) => b.classList.toggle('is-gone', state !== 'find' || hint));
+    if (!playing) rest();
+    place();
+  };
+  const place = () => {
+    const box = root.querySelector('.np2-pic'); const el = box?.querySelector('[data-scene]'); if (!el || !ART) return;
+    const v = variant(); const a = ART[sceneIdx + 1][v]; const [w, h] = SIZE[v]; const cw = box.clientWidth; const ch = box.clientHeight;
+    if (!cw || !ch) return;
+    const list = scene().targets; const key = `${sceneIdx}${v}`;
+    if (shown !== key) {
+      const order = [...a.s.matchAll(/data-t="(\d)"/g)].map((m) => Number(m[1])); // 그림에서 앞에 있는 것이 위로 온다
+      el.innerHTML = `${sceneSvg(a.s, w, h, { mirror: MIRROR.includes(sceneIdx + 1) })}${order.map((k) => { const b = a.b[k]; return `<button type="button" class="np2-hit" data-k="${k}" aria-label="${esc(list[k].label)}" style="--x:${(b[0] + b[2] / 2) / w * 100}%;--y:${(b[1] + b[3] / 2) / h * 100}%;--w:${b[2] / w * 100}%;--h:${b[3] / h * 100}%"></button>`; }).join('')}<div data-np2-tags></div>`;
+      shown = key;
+    }
+    let fit = { y0: v === 'p' ? 0 : 40, y1: h };
+    if (mode === 'lips' && isPc()) fit = { y0: sceneIdx ? Math.min(130, ...a.b.map((b) => b[1] - 22)) : 168, y1: h, top: 172 };
+    else if (mode === 'lips') { // 위의 빈 벽을 잘라 물건 넷과 이름표가 모두 보이게
+      const low = Math.max(a.b[3][1] + a.b[3][3] + 8, ...[0, 1, 2].map((k) => pillAt(a, k)[1] + 34));
+      fit = { y0: Math.min(...a.b.map((b) => b[1])) - 14, y1: Math.min(h, low + 12) };
+    }
+    const f = fitScene(cw, ch, w, fit); put(el, w, h, f);
+    // 이름표는 물건 바로 아래. 말풍선이 뜨는 자리나 다른 이름표와 겹치면 옆으로 조금, 그래도 안 되면 물건 위, 그다음은 물건 한가운데로 옮긴다
+    const say = box.querySelector('.np2-say'); const zw = isPc() ? 150 : isPhone() ? 120 : 145; const used = [];
+    if (say) used.push([cw / 2 - zw, ch - (isPhone() ? 66 : 92), cw / 2 + zw, ch]);
+    let html = oks.map((_, k) => {
+      const [bx, by, bw, bh] = a.b[k].map((n) => n * f.s); const [px, py] = pillAt(a, k); const half = list[k].label.length * 8 + 12; const mid = bx + bw / 2;
+      const low = Math.min(py * f.s, fit.y1 * f.s - 40); const cx = cw / 2 - f.left; const aside = px * f.s < cx ? Math.min(px * f.s, cx - zw - half - 2) : Math.max(px * f.s, cx + zw + half + 2);
+      const spots = [[px * f.s, low], ...(say && Math.abs(aside - mid) <= bw / 2 ? [[aside, low]] : []), [mid, by - 42], [mid, by + bh / 2 - 17]].map(([x, y]) => [Math.max(half + 6 - f.left, Math.min(x, cw - f.left - half - 6)), y]);
+      const rect = ([x, y]) => [x - half + f.left, y + f.top, x + half + f.left, y + f.top + 34];
+      const spot = spots.find((p) => { const r = rect(p); return r[1] > 0 && used.every((u) => r[0] > u[2] || r[2] < u[0] || r[1] > u[3] || r[3] < u[1]); }) ?? spots.at(-1);
+      used.push(rect(spot));
+      return state === 'right' && k === picked ? '' : `<span class="np2-tag n-t-sub-b" style="left:${spot[0]}px;top:${spot[1]}px">${esc(list[k].label)}</span>`;
+    }).join('');
+    let card = null;
+    if (picked >= 0 && state !== 'find') { // 고른 물건만 칸 위로 올리고 바로 아래에 맞음·틀림을 적는다
+      const [x, y, bw, bh] = a.b[picked].map((n) => n * f.s); const padT = v === 'm' ? 12 : 18;
+      const padX = Math.max(v === 'm' ? 14 : 24, (116 - bw) / 2); const W = bw + padX * 2; const H = bh + padT + 40;
+      const cx = Math.max(8 - f.left, Math.min(x - padX, cw - f.left - W - 8)); const cy = Math.max(8 - f.top, Math.min(y - padT, ch - f.top - H - 8));
+      html += `<div class="np2-picked is-${state}" style="left:${cx}px;top:${cy}px;width:${W}px;height:${H}px;padding-top:${padT - 3}px">${objectSvg(a, picked).replace('class="np2-obj"', `class="np2-obj" style="width:${bw}px;height:${bh}px"`)}${nResult(state)}</div>`;
+      card = { l: cx + f.left, t: cy + f.top, w: W, h: H };
+    }
+    el.querySelector('[data-np2-tags]').innerHTML = html;
+    if (say) dodge(say, card, cw, ch);
+    el.querySelectorAll('.np2-hit').forEach((b) => { b.disabled = state === 'right' || Number(b.dataset.k) < oks.length; });
+  };
+  /** 말풍선이 고른 칸을 가리면 옆으로 비키고, 자리가 없으면 칸 위로 올라간다 */
+  const dodge = (say, card, cw, ch) => {
+    say.style.left = ''; say.style.bottom = '';
+    if (!card || say.hidden) return;
+    const w = say.offsetWidth; const top = say.offsetTop; const gap = 8; const edge = isPhone() ? 8 : 20; const l = (cw - w) / 2;
+    if (card.t + card.h + gap < top || card.l > l + w + gap || card.l + card.w < l - gap) return;
+    if (card.l + card.w + gap + w + edge <= cw) say.style.left = `${card.l + card.w + gap + w / 2}px`;
+    else if (card.l - gap - w >= edge) say.style.left = `${card.l - gap - w / 2}px`;
+    else say.style.bottom = `${ch - card.t + gap}px`;
+  };
+  const judge = (k) => {
+    if (phase !== 'play' || state === 'right' || !(k >= oks.length && k < 4)) return;
+    clearTimeout(timer); picked = k;
+    const c = target(); const live = root.querySelector('#np2-live');
+    if (k === step) {
+      state = 'right'; oks.push(!missedNow);
+      if (missedNow) missed.push(c);
+      haptic('ok'); live.textContent = `맞았어요. ${c.label}`; draw(); timer = setTimeout(next, RIGHT_MS);
+    } else {
+      state = 'wrong'; missedNow = true; haptic('err'); live.textContent = `${scene().targets[k].label}, 틀렸어요`; draw();
+      timer = setTimeout(() => { state = 'find'; picked = -1; hint = false; draw(); }, WRONG_MS);
+    }
+  };
+  const next = () => {
+    clearTimeout(timer);
+    if (step >= 3) { done(); return; }
+    halt(); step += 1; state = 'find'; picked = -1; hint = false; missedNow = false;
+    face?.say(null, { play: false });
+    draw(); if (getAutoplayEnabled()) play();
+  };
+
+  /* ── 끝 ── */
+  const done = () => {
+    clear(); phase = 'done';
+    const n = oks.filter(Boolean).length; const all = n === 4; const old = getBest('hidden', 0); const { best, isNew } = saveBest('hidden', n);
+    const bar = isNew && old > 0 && !all; const a = ART[sceneIdx + 1].p;
+    root.innerHTML = doneFrame({
+      cls: 'np2-hidden', title: doneTitle({ all, isNew, plain: '소리를 모두 찾았어요!' }), big: `${n}개`, unit: '한 번에 찾았어요',
+      best: bar ? `지난 최고 기록 ${old}개` : best ? `내 최고 기록 ${best}개` : '', prev: bar ? old : 0, sayMarks: `네 가지 가운데 ${n}개를 한 번에 찾았어요`,
+      marks: oks.map((ok, k) => ({ ok, html: objectSvg(a, k, ok ? 'is-on' : '') })),
+      sideTitle: missed.length ? '어려웠던 소리' : '이번에 찾은 소리',
+      side: wordRows((missed.length ? missed : scene().targets).map((t) => ({ text: t.label, note: t.cue })), { kind: '소리 숨은그림' }),
+    });
+  };
+
+  const openSettings = (gear) => {
+    if (gear.getAttribute('aria-expanded') === 'true') return;
+    const o = openPanel({
+      title: '듣기 설정', anchor: gear, width: 320,
+      body: `${mode === 'caption' ? '' : `<div class="n-win__group"><span class="n-win__label">빠르기</span>${nPick({ id: 'np2-speed', options: SPEEDS.slice(0, 2), value: faceSpeed(), label: '빠르기' })}</div>`}
+        <div class="n-win__group"><span class="n-win__label">찾는 방법</span>${nPick({ id: 'np2-how', options: MODES, value: mode, label: '찾는 방법' })}</div>`,
+    });
+    o.win.querySelector('#np2-speed')?.addEventListener('n-pick', (e) => { setSavedSpeed(e.detail.value); rest(); });
+    o.win.querySelector('#np2-how').addEventListener('n-pick', (e) => {
+      mode = e.detail.value; o.close();
+      if (state === 'wrong') { clearTimeout(timer); state = 'find'; picked = -1; }
+      frame(); root.querySelector('.n-gear')?.focus();
+    });
+  };
+
+  const onClick = (e) => {
+    if (onSaveClick(e)) return;
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.step) { sceneIdx = (sceneIdx + Number(t.dataset.step) + HIDDEN_SCENES.length) % HIDDEN_SCENES.length; haptic('select'); startScene(); }
+    else if (t.id === 'np2-start') { haptic('select'); begin(); window.scrollTo(0, 0); }
+    else if (t.id === 'np2-again') { haptic('select'); sceneIdx = (sceneIdx + 1) % HIDDEN_SCENES.length; begin(); window.scrollTo(0, 0); }
+    else if (t.dataset.k) judge(Number(t.dataset.k));
+    else if (t.hasAttribute('data-np2-hint')) { hint = true; draw(); }
+    else if (t.hasAttribute('data-np2-sound')) { if (playing) { halt(); t.setAttribute('aria-label', '소리 다시 듣기'); rest(); } else play(); }
+    else if (t.classList.contains('n-gear')) openSettings(t);
+  };
+  const onPick = (e) => { if (e.target.id === 'np2-mode') mode = e.detail.value; };
+  const onKey = (e) => {
+    if (phase !== 'play' || overOpen()) return;
+    if (e.code === 'Space' && !e.target.closest?.('button, a')) { e.preventDefault(); play(); }
+    else if (/^[1-4]$/.test(e.key)) judge(Number(e.key) - 1);
+    else if (e.key === 'Enter' && state === 'right') { e.preventDefault(); next(); }
+  };
+  root.addEventListener('click', onClick);
+  root.addEventListener('n-pick', onPick);
+  document.addEventListener('keydown', onKey);
+  start();
+  loadArt().then(() => { if (!gone && phase === 'start') startScene(); });
+  return () => { gone = true; clear(); document.removeEventListener('keydown', onKey); };
 }

@@ -1,99 +1,73 @@
-// P9-5 · 내 상황 대화 연습 마침 (다시 하기 · 대화 카드로 저장 · 어려웠던 말 복습 · 기기 내 목록 저장)
-import {
-  card, button, listRow, list, toast, esc,
-} from '../components.js';
-import { haptic, staggerIn } from '../motion.js';
+// P9-5 · 대화 연습 마침: 나눈 말이 한눈에(물결), 내가 한 말은 카드에 담기
+import { nDone, nButton, nIcon, esc } from '../nd.js';
 import { finishSession } from '../learn-store.js';
-import { illust } from './dc2-illust.js';
-import { ensurePracticeCSS } from './practice-extra.js';
-import {
-  ensureP9CSS, p9State, getActiveTurns, getPlaceMeta, getModeMeta,
-  saveCurrentSituation, saveDialogueToCards,
-} from './p9-data.js';
+import { haptic } from '../motion.js';
+import { store, newCardId } from './dc3-extra.js';
+import { p9State, getActiveTurns, saveCurrentSituation, loadPlaceDialogue } from './p9-data.js';
+import { findScene } from './p6-situation.js';
+import { nkSaidWave } from './nd-talk-parts.js';
 
-export function render() {
-  ensurePracticeCSS();
-  ensureP9CSS();
+export const nd = true;
+
+const sceneOf = (ctx) => (ctx.query.get('from') === 'p6' ? findScene(ctx.query.get('place')) : null);
+const size = (s) => Math.max(2, String(s || '').replace(/[^가-힣0-9A-Za-z]/g, '').length);
+/** 주고받은 말끼리 한 줄로 묶는다 */
+function pairs(turns) {
+  const rows = [];
+  turns.forEach((t) => {
+    const last = rows[rows.length - 1];
+    if (t.speaker === 'me' && last && !last.me) last.me = t;
+    else if (t.speaker === 'me') rows.push({ me: t });
+    else rows.push({ other: t });
+  });
+  return rows;
+}
+function art(turns) {
+  const rows = pairs(turns).slice(0, 6);
+  const len = rows.map((r) => [r.other ? size(r.other.text) : 0, r.me ? size(r.me.text) : 0]);
+  const most = Math.max(1, ...len.map(([a, b]) => a + b));
+  const width = ([a, b]) => `width:${Math.round(((a + b) / most) * 100)}%`;
+  const [a0, b0] = len[0] ?? [1, 1];
+  return `<div class="nk-saids" role="img" aria-label="${esc(`${rows.length}번 주고받은 말의 소리 모양`)}">
+    <div class="nk-saids__who n-t-sub-b" style="${width([a0, b0])}" aria-hidden="true">${a0 ? `<span style="flex:${a0} 1 0">${esc(rows[0].other.speakerName)}</span>` : ''}${b0 ? `<span style="flex:${b0} 1 0">나</span>` : ''}</div>
+    ${rows.map((r, i) => `<div class="nk-saids__row" style="${width(len[i])}">${r.other ? nkSaidWave(r.other.text, false, len[i][0]) : ''}${r.me ? nkSaidWave(r.me.text, true, len[i][1]) : ''}</div>`).join('')}</div>`;
+}
+const kept = () => `<span class="nk-mine__in n-t-btn">${nIcon('check')}담았어요</span>`;
+const has = (text) => store.cards.some((c) => c.text === text);
+
+export function render(ctx) {
+  const scene = sceneOf(ctx);
+  if (scene && p9State.place !== scene.id) loadPlaceDialogue(scene, ''); // 주소로 바로 들어왔을 때
   const turns = getActiveTurns();
-  const place = getPlaceMeta(p9State.place);
-  const mode = getModeMeta(p9State.mode);
-  const title = (p9State.prompt || '다음 주 치과 스케일링').trim();
-
-  const heroBody = `
-    <div class="p9-done-head">
-      <span class="p9-beta-badge">베타 동안 무료</span>
-      <span class="p9-sample-tag">시안 예시 대화예요</span>
-    </div>
-    <div class="p8-hero">
-      ${illust('app-complete')}
-      <h1 class="p8-title">내 상황 연습을 마쳤어요</h1>
-      <p class="p8-praise">‘${esc(title)}’ 대화를 끝까지 연습했어요. 이 상황은 내 상황 목록에 기기 안에만 남겼어요.</p>
-      <div class="p8-metrics" aria-label="연습 요약">
-        <div class="p8-metric-cell">
-          <span class="p8-metric-label">장소 · 상대</span>
-          <strong class="metric__num">${esc(place.label)} · ${esc(p9State.role)}</strong>
-        </div>
-        <div class="p8-metric-cell">
-          <span class="p8-metric-label">대화 길이</span>
-          <strong class="metric__num num">${turns.length}턴</strong>
-        </div>
-        <div class="p8-metric-cell">
-          <span class="p8-metric-label">연습 방식</span>
-          <strong class="metric__num">${esc(mode.label)}</strong>
-        </div>
-      </div>
-    </div>
-  `;
-
-  const nextList = list([
-    listRow({ title: '내 상황 목록에서 다시 열기', icon: 'list', value: '기기 내 보관', href: '#/practice/my-situation' }),
-    listRow({ title: '어려웠던 말 복습', icon: 'replay', value: `${p9State.bookmarked.size}개 담음`, href: '#/records/hard-words' }),
-    listRow({ title: '오늘 화면으로 돌아가기', icon: 'home', href: '#/today' }),
-  ], { label: '다음 행동' });
-
-  return `<div class="page p8-page p9-done-page">
-    <div class="p8-grid">
-      <div data-stagger>
-        ${card({ body: heroBody, label: '내 상황 연습 완료' })}
-      </div>
-
-      <div class="prac-stack">
-        <div data-stagger>
-          ${card({
-            title: '이어서 할 수 있어요',
-            titleSize: 'md',
-            body: `
-              <div class="prac-card-body">
-                ${button({ label: '다시 하기', variant: 'primary', icon: 'replay', href: '#/practice/my-situation/play', id: 'btn-p9-again' })}
-                ${button({ label: '이 대화를 대화 카드로 저장', variant: 'secondary', block: true, icon: 'cards', id: 'btn-p9-save-cards' })}
-                ${button({ label: '어려웠던 말 복습', variant: 'secondary', block: true, icon: 'notebook', href: '#/records/hard-words', id: 'btn-p9-hard-words' })}
-              </div>
-            `,
-            label: '완료 뒤 행동',
-          })}
-        </div>
-
-        <div data-stagger>${nextList}</div>
-      </div>
-    </div>
-  </div>`;
+  const mine = [...new Set(turns.filter((t) => t.speaker === 'me').map((t) => t.text))];
+  const again = scene ? `#/practice/situation?place=${encodeURIComponent(scene.id)}` : '#/practice/my-situation/play';
+  return nDone({
+    exit: '#/practice', title: '끝까지 이야기했어요!', cls: 'nk-done', art: art(turns),
+    sideTitle: '내가 한 말',
+    side: `<div>${mine.map((text, i) => `<div class="nk-mine"><p class="n-t-card">${esc(text)}</p>${has(text) ? kept() : nButton({ label: '카드에 담기', attrs: { 'data-keep': i } })}</div>`).join('')}</div>`,
+    actions: [{ label: '한 번 더 하기', href: again }, { label: '나가기', href: '#/practice' }],
+  });
 }
 
-export function mount(root) {
-  saveCurrentSituation();
+export function mount(root, ctx) {
+  // 이 화면은 어디서 왔는지 기억하지 않아서, X 는 적어 둔 주소로 바로 간다
+  root.querySelector('.n-sq.is-quit')?.removeAttribute('data-nav-back');
+  const scene = sceneOf(ctx);
+  if (!scene && p9State.blanks?.say) {
+    const b = p9State.blanks;
+    const prompt = p9State.prompt; p9State.prompt = p9State.genMeta?.title || `${b.where}에서 ${b.say}`;
+    const list = saveCurrentSituation(); p9State.prompt = prompt;
+    // 다시 열면 빈칸이 그대로 채워지게 적은 말도 같이 둔다 (기기 안에만)
+    list[0] = { ...list[0], blanks: { ...b }, turns: p9State.turns };
+    try { localStorage.setItem('liplab.p9.saved.v1', JSON.stringify(list)); } catch { /* 저장 못 해도 계속 */ }
+  }
   finishSession('talk');
-
-  root.querySelector('#btn-p9-save-cards')?.addEventListener('click', (e) => {
-    const btn = e.currentTarget;
-    const added = saveDialogueToCards();
+  const mine = [...new Set(getActiveTurns().filter((t) => t.speaker === 'me').map((t) => t.text))];
+  root.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-keep]'); if (!b) return;
+    const text = mine[Number(b.dataset.keep)];
+    if (!has(text)) store.cards.unshift({ id: newCardId(), cat: '내 상황', text });
     haptic('ok');
-    toast(
-      added > 0 ? `내 차례 문장 ${added}개를 대화 카드에 저장했어요` : '이미 대화 카드에 저장되어 있어요',
-      { icon: 'check-circle', duration: 2400 },
-    );
-    const sp = btn.querySelector('span');
-    if (sp) sp.textContent = '대화 카드에 저장했어요';
+    b.insertAdjacentHTML('afterend', kept().replace('<span ', '<span role="status" tabindex="-1" ')); const done = b.nextElementSibling; b.remove(); done.focus({ preventScroll: true });
   });
-
-  staggerIn(root);
 }

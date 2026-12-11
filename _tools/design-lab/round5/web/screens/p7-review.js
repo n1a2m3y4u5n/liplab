@@ -1,261 +1,97 @@
-// P7 · 복습 세션 (간격 반복 FSRS 헷갈린 소리 쌍 집중 재시험 · P1과 동일한 보기 설정·즉시 판정·1.5초 자동 진행)
-import {
-  button, playButton, waveform, waveControl, wavePair, progress,
-  optionGrid, viewSettingsButton, openViewSettings, getSavedSpeed, banner, icon, openSheet, enhance, esc,
-} from '../components.js';
-import { NOTICE } from '../data.js';
-import { bubbles, haptic, shake, staggerIn } from '../motion.js';
-import { illust } from './dc2-illust.js';
-import { ensurePracticeCSS, REVIEW_ITEMS } from './practice-extra.js';
-import { prefs } from './dc1-extra.js';
+// P7 · 복습 (피그마 '연습' 페이지, 가. 헷갈린 짝이 한눈에)
+// 헷갈린 짝 여섯 칸을 한눈에 보고, 칸마다 두 소리를 이어서 비교해 듣는다 → '복습 시작'은 듣기 문제 화면(?go=1) 그대로.
+// ?empty=1 은 복습할 짝이 없을 때를 본다.
+import { nHead, nButton, nIcon, esc } from '../nd.js';
+import { listenSpeed } from '../nd-listen.js';
+import { haptic } from '../motion.js';
 import { say, stop as stopTts, preload } from '../tts-play.js';
-import { beginSession, logAttempt } from '../learn-store.js';
+import { REVIEW_ITEMS } from './practice-extra.js';
+import { createListenQuiz } from './p1-listen.js';
 
-function renderEmptyReview() {
-  return `
-    <div class="p7-empty-wrap" data-stagger>
-      <div class="empty" role="region" aria-label="복습 완료 안내">
-        ${illust('app-empty-review')}
-        <p class="empty__title">오늘 복습할 짝을 모두 마쳤어요</p>
-        <p class="empty__text">헷갈렸던 소리는 잊을 때쯤 내일 다시 준비해 드려요.</p>
-        ${button({ label: '오늘 연습으로 돌아가기', variant: 'primary', href: '#/today' })}
-      </div>
-    </div>
-  `;
+export const nd = true;
+export const layout = 'sub'; // 메뉴가 있는 화면. 문제를 푸는 동안(?go=1)만 render 에서 'focus' 로 바꾼다
+
+const HERE = '#/practice/review';
+const ITEMS = REVIEW_ITEMS.map((it) => ({ answer: it.answer, options: it.options.length === 2 ? it.options : it.pair }));
+const quiz = createListenQuiz({ kind: 'review', items: ITEMS, exit: HERE, done: '#/practice/complete?from=review' });
+
+/** 여러 소리를 차례로 들려준다. steps: [() => Promise], onStep(i): 지금 나오는 것(-1 이면 끝). 돌려주는 함수를 부르면 멈춘다 */
+export function playSteps(steps, { onStep, onEnd, gap = 260 } = {}) {
+  let dead = false;
+  const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
+  (async () => {
+    for (let i = 0; i < steps.length; i += 1) {
+      if (dead) return;
+      onStep?.(i);
+      await steps[i]();
+      if (dead) return;
+      await wait(gap);
+    }
+    if (!dead) { dead = true; onStep?.(-1); onEnd?.(); }
+  })();
+  return () => { if (dead) return; dead = true; stopTts(); onStep?.(-1); onEnd?.(); };
 }
+/** 한 소리 들려주기. 소리를 못 내는 때(소리 끔·막힘)에도 그 길이만큼 기다려 글자 표시는 움직인다 */
+export const sayStep = (text) => async () => {
+  const r = await say(text, { rate: Number(listenSpeed()) || 1 });
+  if (r && !r.played) await new Promise((ok) => { setTimeout(ok, Math.max(500, (r.duration || 0.7) * 1000)); });
+};
 
-function renderQuestion(item, selected) {
-  return `
-    <div class="listen-body">
-      <section class="listen-stage" data-stagger aria-label="복습 소리 듣기">
-        <div>
-          <p class="p7-pair-head">헷갈린 짝 복습 · ${esc(item.pair[0])}과 ${esc(item.pair[1])} (${esc(item.kind)})</p>
-          <h1 class="listen-q" style="margin-top:4px">방금 들린 소리는 어느 글자인가요?</h1>
-        </div>
+const pairCell = (it, i) => {
+  const [a, b] = it.options;
+  return `<li class="nrev-pair" data-i="${i}"><p class="nrev-pair__text n-t-practice"><span>${esc(a)}</span><span>${esc(b)}</span></p><button type="button" class="nrev-pair__play" aria-label="${esc(`${a}, ${b} 비교해 듣기`)}">${nIcon('start', { cls: 'n-round__go' })}${nIcon('stop', { cls: 'n-round__stop' })}</button></li>`;
+};
 
-        <div class="listen-wave-card">
-          ${waveform({
-            kind: item.wave,
-            onset: item.onset,
-            mode: 'played',
-            cursor: 0.58,
-            drag: true,
-            labels: true,
-            height: 96,
-            width: 320,
-            id: 'rev-wave',
-            label: '복습 소리 연속 파형',
-          })}
+const calmWave = () => {
+  let d = '';
+  for (let x = 0; x <= 560; x += 5) d += `${x ? 'L' : 'M'}${x} ${(32 - 14 * Math.sin((Math.PI * x) / 560) * Math.sin((2 * Math.PI * x) / 140)).toFixed(1)}`;
+  return `<svg class="nrev-none__wave" viewBox="0 0 560 64" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`;
+};
 
-          <div class="wave-time">
-            <span class="num" id="rev-time-cur">0:01</span>
-            ${progress({ value: 0.58, max: 1, size: 'thin', label: '재생 진행', id: 'rev-time-bar' })}
-            <span class="num">0:02</span>
-          </div>
-
-          <div class="listen-controls">
-            ${button({ label: '다시 듣기', variant: 'secondary', icon: 'replay', id: 'btn-rev-replay' })}
-            ${playButton({ label: '소리 듣기', id: 'btn-rev-play' })}
-            ${button({ label: '비교 듣기', variant: 'secondary', icon: 'waveform', id: 'btn-rev-compare' })}
-          </div>
-        </div>
-      </section>
-
-      <section class="listen-answer${item.options.length === 2 ? ' is-pair' : ''}" data-stagger aria-label="복습 보기 선택">
-        ${optionGrid(item.options, { numbered: true, selected, label: '복습 보기 선택' })}
-        <div id="rev-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
-      </section>
-    </div>
-  `;
-}
+const isEmpty = (ctx) => ctx.query.get('empty') === '1' || !ITEMS.length;
 
 export function render(ctx) {
-  ensurePracticeCSS();
-  const isEmpty = ctx.query.get('empty') === '1';
-  const first = REVIEW_ITEMS[0];
-  beginSession('review');
-  const p = prefs();
-  preload(REVIEW_ITEMS.flatMap((x) => [x.answer, ...(x.pair || [])]));
-  const silentBanner = !isEmpty && p.silent
-    ? banner({
-      icon: 'speaker-off',
-      text: '소리 없이 화면으로만 복습 중이에요. 파형과 비교 보기로 풀 수 있어요.',
-      action: button({ label: '설정', variant: 'tertiary', href: '#/settings/accessibility' }),
-    })
-    : '';
-  return `<div class="page listen-page">
-    ${silentBanner}
-    <div id="rev-slot">${isEmpty ? renderEmptyReview() : renderQuestion(first, '')}</div>
-  </div>`;
+  if (ctx.query.get('go') === '1' && !isEmpty(ctx)) {
+    document.getElementById('app').dataset.layout = 'focus';
+    return quiz.render(ctx);
+  }
+  if (isEmpty(ctx)) {
+    return `<div class="n-page nrev is-none">${nHead({ title: '복습', back: '#/practice' })}
+      <section class="nrev-none">${calmWave()}<p class="n-t-title">오늘은 복습할 짝이 없어요</p>${nButton({ label: '듣기 연습하기', kind: 'main', href: '#/practice/listen', cls: 'nrev-none__go' })}</section></div>`;
+  }
+  return `<div class="n-page nrev">${nHead({ title: '복습', back: '#/practice' })}
+    <ul class="nrev-pairs" aria-label="헷갈린 짝">${ITEMS.map(pairCell).join('')}</ul>
+    ${nButton({ label: '복습 시작', kind: 'main', href: `${HERE}?go=1`, cls: 'nrev-start' })}</div>`;
 }
 
 export function mount(root, ctx) {
-  const isEmpty = ctx.query.get('empty') === '1';
-  if (isEmpty) {
-    ctx.setFocusProgress(6, 6);
-    staggerIn(root);
-    return;
-  }
+  if (root.querySelector('.lq')) return quiz.mount(root, ctx);
+  // 길잡이 표에 이 화면의 메뉴가 없어서 여기서 '연습'을 켠다
+  document.querySelectorAll('[data-tab="practice"]').forEach((el) => { el.classList.add('is-active'); el.setAttribute('aria-current', 'page'); });
+  const list = root.querySelector('.nrev-pairs');
+  if (!list) return undefined;
+  preload(ITEMS.flatMap((x) => x.options));
 
-  const p = prefs();
-  preload(REVIEW_ITEMS.flatMap((x) => [x.answer, ...(x.pair || [])]));
-  let idx = 0;
-  let speed = getSavedSpeed(p.slow ? '0.75' : '1');
-  let selected = '';
-  let judged = false;
-  let cleanSlot = null;
-  let autoTimer = 0;
-
-  const extra = ctx.setFocusExtra(viewSettingsButton({ id: 'btn-rev-vset' }));
-  const openVset = () => {
-    openViewSettings({
-      title: '보기 설정',
-      speed,
-      onSpeed(v) {
-        speed = v;
-        haptic('select');
-      },
+  let halt = null; let now = null;
+  const stop = () => { halt?.(); halt = null; now = null; };
+  const onClick = (e) => {
+    const btn = e.target.closest('.nrev-pair__play');
+    if (!btn) return;
+    const cell = btn.closest('.nrev-pair');
+    const same = now === cell;
+    stop();
+    haptic('select');
+    if (same) return;
+    now = cell;
+    const it = ITEMS[Number(cell.dataset.i)];
+    const words = [...cell.querySelectorAll('.nrev-pair__text > span')];
+    const label = btn.getAttribute('aria-label');
+    cell.classList.add('is-now'); btn.classList.add('is-playing'); btn.setAttribute('aria-label', '멈추기');
+    halt = playSteps(it.options.map(sayStep), {
+      onStep: (i) => words.forEach((w, k) => w.classList.toggle('is-now', k === i)),
+      onEnd: () => { cell.classList.remove('is-now'); btn.classList.remove('is-playing'); btn.setAttribute('aria-label', label); if (now === cell) now = null; },
     });
   };
-  extra?.querySelector('#btn-rev-vset')?.addEventListener('click', openVset);
-
-  const fmtTime = (t) => `0:0${Math.min(2, Math.round(t * 2))}`;
-
-  function bindCurrent() {
-    const item = REVIEW_ITEMS[idx];
-    ctx.setFocusProgress(item.n, item.total);
-
-    const waveEl = root.querySelector('#rev-wave');
-    const wave = waveControl(waveEl);
-    const timeCur = root.querySelector('#rev-time-cur');
-    const timeBar = root.querySelector('#rev-time-bar');
-    const playBtn = root.querySelector('#btn-rev-play');
-    const replayBtn = root.querySelector('#btn-rev-replay');
-    const cmpBtn = root.querySelector('#btn-rev-compare');
-    const fb = root.querySelector('#rev-feedback');
-    const tiles = [...root.querySelectorAll('.opt')];
-
-    const playNow = () => {
-      if (!wave) return;
-      playBtn?.classList.add('is-playing');
-      const rate = Number(speed) || 1;
-      let startedWave = false;
-      const runWave = (durSec) => {
-        if (startedWave) return;
-        startedWave = true;
-        const ms = durSec > 0 ? Math.max(400, Math.round((durSec * 1000) / rate)) : Math.round(1200 / rate);
-        wave.play(ms, 0);
-      };
-      say(item.answer, {
-        rate,
-        onDuration: runWave,
-        onEnd: () => playBtn?.classList.remove('is-playing'),
-      });
-      if (!startedWave) runWave(0);
-    };
-
-    waveEl?.addEventListener('wave:move', (e) => {
-      const t = e.detail.t;
-      if (timeCur) timeCur.textContent = fmtTime(t);
-      if (timeBar) timeBar.style.setProperty('--p', t);
-    });
-    waveEl?.addEventListener('wave:end', () => {
-      playBtn?.classList.remove('is-playing');
-    });
-
-    playBtn?.addEventListener('click', playNow);
-    replayBtn?.addEventListener('click', playNow);
-
-    cmpBtn?.addEventListener('click', () => {
-      openSheet({
-        title: `${item.pair[0]} · ${item.pair[1]} 비교 듣기`,
-        body: `
-          <p class="t-body">${esc(item.tip)}</p>
-          <div class="today-waves">
-            ${item.compare.map((c, i) => wavePair({ syll: c.syll, kind: c.kind, onset: c.onset, tone: c.tone, delay: i * 80 })).join('')}
-          </div>
-        `,
-        actions: [{ label: '계속 복습하기', variant: 'primary' }],
-        onMount(scrim) {
-          scrim.querySelectorAll('.wave-pair').forEach((wp) => {
-            wp.style.cursor = 'pointer';
-            wp.addEventListener('click', () => {
-              const syll = wp.querySelector('.wave-pair__syll')?.textContent?.trim();
-              if (syll) say(syll, { rate: Number(speed) || 1 });
-            });
-          });
-        },
-      });
-    });
-
-    const goNext = () => {
-      clearTimeout(autoTimer);
-      if (idx < REVIEW_ITEMS.length - 1) {
-        idx += 1;
-        judged = false;
-        selected = '';
-        const slot = root.querySelector('#rev-slot');
-        if (cleanSlot) { cleanSlot(); cleanSlot = null; }
-        slot.innerHTML = renderQuestion(REVIEW_ITEMS[idx], selected);
-        cleanSlot = enhance(slot);
-        bindCurrent();
-        staggerIn(slot);
-      } else {
-        ctx.go('#/practice/complete?from=review');
-      }
-    };
-
-    const selectTile = (tile) => {
-      if (judged || !tile) return;
-      selected = tile.dataset.opt;
-      judged = true;
-      const ok = selected === item.answer;
-      logAttempt({ kind: 'review', item: item.answer, chosen: selected, ok, options: item.options });
-      tiles.forEach((t) => {
-        t.disabled = true;
-        t.classList.remove('is-selected');
-        const v = t.dataset.opt;
-        if (ok && v === item.answer) {
-          t.classList.add('is-correct');
-          bubbles(t, { count: 7 });
-        } else if (!ok && v === selected) {
-          t.classList.add('is-wrong');
-          const m = t.querySelector('.opt__mark');
-          if (m) m.innerHTML = icon('x', { size: 'xs' });
-          shake(t);
-        } else if (!ok && v === item.answer) {
-          t.classList.add('is-reveal');
-        }
-      });
-      haptic(ok ? 'ok' : 'err');
-      if (fb) {
-        fb.hidden = false;
-        fb.className = `feedback ${ok ? 'is-ok' : 'is-err'}`;
-        fb.innerHTML = `${icon(ok ? 'check-circle' : 'x-circle', { size: 'sm', fill: true })}<span>${esc(ok ? `잘 구별했어요! ${item.tip}` : `들린 소리는 '${item.answer}'예요. ${item.tip}`)}</span>`;
-      }
-      autoTimer = window.setTimeout(goNext, 1500);
-    };
-
-    tiles.forEach((t) => t.addEventListener('click', () => selectTile(t)));
-
-    root._revKey = (e) => {
-      if (document.querySelector('#overlay-root .scrim')) return;
-      if (e.code === 'Space') { e.preventDefault(); playNow(); }
-      else if (e.key >= '1' && e.key <= String(tiles.length)) { selectTile(tiles[Number(e.key) - 1]); }
-      else if (e.key === 'Enter' && judged) { e.preventDefault(); goNext(); }
-    };
-  }
-
-  bindCurrent();
-  staggerIn(root);
-
-  const onKey = (e) => root._revKey?.(e);
-  document.addEventListener('keydown', onKey);
-
-  return () => {
-    clearTimeout(autoTimer);
-    stopTts();
-    document.removeEventListener('keydown', onKey);
-    if (cleanSlot) cleanSlot();
-  };
+  list.addEventListener('click', onClick);
+  return () => { stop(); stopTts(); list.removeEventListener('click', onClick); };
 }

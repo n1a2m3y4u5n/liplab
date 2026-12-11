@@ -1,510 +1,264 @@
-// S6 · 계정·내 데이터 — 실제 API 연결(로그인 상태, 연결 수단 추가/해제, 로그인된 기기 목록·끊기, 로그아웃, 모든 기기 로그아웃, 내보내기, 계정 삭제 재확인)
-import { appHeader, button, toggleRow, listRow, icon, openModal, toast, esc } from '../components.js';
-import { haptic, staggerIn } from '../motion.js';
-import { useCss, get, set } from './dc1-extra.js';
+// S6 · 계정 (피그마 '설정' 확정 화면)
+// 내 정보 · 비밀번호 · 로그인 방법 · 내 기록 내려받기 · 약관, 오른쪽에 로그인한 기기와 탈퇴하기.
+// 서버 일은 auth-client 가 그대로 한다. ?view=terms 는 약관과 개인정보 안내, ?state=sample 은 서버 없이 보는 본보기.
+import { nButton, nField, nIcon, nPhoto, setShellUser, esc } from '../nd.js';
+import { toast } from '../components.js';
+import { haptic } from '../motion.js';
 import { isExhibit } from '../exhibit.js';
 import authClient from '../auth-client.js';
+import { USER } from '../data.js';
+import { resetLearning } from '../learn-store.js';
+import { applyPrefs } from './dc1-extra.js';
+import { nsHead, nsRow, nsFolds, bindFolds, nsAsk, askError, setAskError, setFieldError, userName, seenWord, EMAIL_RE } from './nd-settings.js';
 
-const PROVIDERS = [
-  { id: 'kakao', label: '카카오' },
-  { id: 'naver', label: '네이버' },
-  { id: 'google', label: '구글' },
-  { id: 'apple', label: '애플' },
+export const nd = true;
+
+const PROVIDERS = [{ id: 'kakao', label: '카카오' }, { id: 'naver', label: '네이버' }, { id: 'google', label: '구글' }, { id: 'apple', label: '애플' }];
+const provName = (id) => PROVIDERS.find((p) => p.id === id)?.label ?? id;
+
+/* ───────── 약관과 개인정보 안내 ───────── */
+const TERMS = [
+  ['terms', '이용 약관', [
+    ['립랩은 이런 앱이에요', '소리와 입 모양을 연습하고 글로 소통하도록 도와요.\n의료기기가 아니에요.'],
+    ['무료로 쓰는 것', '카드는 로그인하지 않아도 무료예요.\n유료로 바뀌는 것은 60일 전에 알려 드려요.'],
+    ['기록 지우기', '기록은 언제든 내려받을 수 있어요.\n탈퇴하면 7일 뒤에 모두 지워요.'],
+  ]],
+  ['privacy', '개인정보', [
+    ['저장하는 것', '이메일과 연습 기록을 암호화해서 저장해요.'],
+    ['건강정보', '쓰는 기기와 청력 검사표는 따로 동의해야 저장해요.\n동의는 내 듣기 정보에서 끌 수 있어요.'],
+    ['목소리 녹음', '말하기 점수를 낸 뒤에 지워요.'],
+    ['문의한 글', '3년 동안 보관하고, 탈퇴하면 함께 지워요.'],
+  ]],
+  ['notes', '알아 둘 점', [
+    ['소리 체크', '연습을 시작할 곳을 찾는 참고용이에요.\n청력검사가 아니에요.'],
+    ['목소리와 얼굴', '연습 소리는 기계 생성 음성이에요.\n입 모양 얼굴도 기계로 만들었어요.'],
+    ['말하기 점수', '연습을 돕는 참고 점수예요.'],
+  ]],
 ];
+// 가입 화면에서 온 사람은 로그인 화면으로 돌아간다
+const loggedOut = () => { const s = authClient.getCachedSession?.(); return !!s && !s.authenticated && !s.serverDown; };
+const terms = () => `${nsHead({ title: '약관과 개인정보 안내', back: loggedOut() ? '#/auth' : '#/settings/account', plainBack: true })}
+  <div class="ns-terms">${TERMS.map(([g, t, items]) => `<section class="ns-terms__group" data-g="${g}"><h2 class="n-t-card">${t}</h2>${nsFolds(items, g === 'terms' ? 0 : -1)}</section>`).join('')}</div>`;
 
-const CLIENT_KO = {
-  web: '웹 브라우저',
-  ios: 'iPhone · iPad 앱',
-  android: '안드로이드 앱',
+/* ───────── 계정 ───────── */
+const thisDevice = () => {
+  if (window.matchMedia('(min-width: 1024px)').matches) return '이 컴퓨터';
+  return window.matchMedia('(min-width: 600px)').matches ? '이 태블릿' : '이 휴대폰';
 };
+const CLIENT = { web: '컴퓨터', ios: '아이폰', android: '휴대폰' };
 
-function ensureAuthCss() {
-  if (document.querySelector('link[href*="au-auth.css"]')) return;
-  const l = document.createElement('link');
-  l.rel = 'stylesheet';
-  l.href = new URL('./au-auth.css', import.meta.url).href;
-  document.head.appendChild(l);
+function sample() {
+  const now = new Date(); const y = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 14, 0);
+  return {
+    sample: true, user: { displayName: USER.name, email: 'yeongsuk@example.com' }, hasPassword: true, providers: PROVIDERS.map((p) => ({ ...p, enabled: true })), identities: [],
+    sessions: [{ id: 's1', client: 'web', current: true, lastSeenAt: now.toISOString() }, { id: 's2', client: thisDevice() === '이 휴대폰' ? 'web' : 'android', current: false, lastSeenAt: y.toISOString() }],
+  };
 }
 
-function fmtDate(iso) {
-  if (!iso) return '';
-  try {
-    const d = new Date(iso);
-    return `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  } catch {
-    return '';
-  }
-}
+const card = (name, mail) => `<section class="ns-acct" aria-label="내 계정">${nPhoto('ns-acct__photo')}<div class="ns-acct__text"><h2 class="ns-acct__name n-t-title">${esc(name)}</h2>${mail ? `<p class="ns-acct__mail">${esc(mail)}</p>` : ''}</div></section>`;
+const TERMS_ROW = nsRow({ label: '약관과 개인정보 안내', href: '#/settings/account?view=terms' });
 
-function nodes(linked) {
-  return `<div class="dc1-nodes" role="img" aria-label="${linked ? '이 기기의 기록이 백업돼요' : '기록은 이 기기에만 있어요'}">
-    <span class="dc1-node is-on"><i>${icon('phone')}</i>이 기기</span>
-    <span class="dc1-node__line${linked ? ' is-on' : ''}"></span>
-    <span class="dc1-node${linked ? ' is-on' : ' is-far'}"><i>${icon('download')}</i>${linked ? '백업 켜짐' : '백업 없음'}</span>
+function signedIn(s) {
+  return `<div class="ns-two">
+    <div class="ns-col">${card(authClient.formatAccountLabel(s.user), s.user.email)}
+      <div class="ns-rows ns-acct-rows">${nsRow({ label: '내 정보 변경', attrs: { 'data-do': 'info' } })}${s.hasPassword ? nsRow({ label: '비밀번호 변경', attrs: { 'data-do': 'password' } }) : ''}${nsRow({ label: '로그인 방법', attrs: { 'data-do': 'logins' } })}${nsRow({ label: '내 기록 내려받기', attrs: { 'data-do': 'export' } })}${TERMS_ROW}</div></div>
+    <section class="ns-group ns-dev" aria-labelledby="s6-dev"><h2 class="n-t-card" id="s6-dev">로그인한 기기</h2>
+      <div class="ns-rows">${s.sessions.map((d) => {
+        const name = d.current ? thisDevice() : CLIENT[d.client] ?? d.client;
+        return `<div class="ns-row is-two"><div class="ns-row__text"><span class="ns-row__value">${esc(name)}</span><span class="ns-row__label">${d.current ? '지금 쓰는 중' : esc(seenWord(d.lastSeenAt))}</span></div>${nButton({ label: '로그아웃', attrs: { 'data-out': d.id, 'data-cur': d.current ? '1' : false, 'data-name': name, 'aria-label': `${name} 로그아웃` } })}</div>`;
+      }).join('') || (s.loading ? '' : '<p class="n-t-body n-c-sub">기기를 불러오지 못했어요.</p>')}</div>
+      <button type="button" class="ns-small" data-do="leave">탈퇴하기</button></section>
   </div>`;
 }
+/** 로그인하지 않았을 때 (피그마에 없는 모습이라 같은 틀로 만든다) */
+const signedOut = (down) => `<div class="ns-two">
+    <div class="ns-col">${card(USER.name, '이 기기에만 저장돼요')}<div class="ns-rows ns-acct-rows">${nsRow({ label: '이 기기의 기록 지우기', attrs: { 'data-do': 'wipe' } })}${TERMS_ROW}</div></div>
+    <section class="ns-card ns-ask-card" aria-label="로그인"><div><h2 class="n-t-card">로그인하면 이어서 할 수 있어요</h2><p class="n-t-body n-c-sub">${down ? '지금은 로그인할 수 없어요.<br/>연습은 그대로 돼요.' : '다른 기기에서도 내 기록을 볼 수 있어요.'}</p></div>${nButton({ label: '로그인하기', kind: 'main', block: true, href: '#/auth?next=/settings/account' })}</section>
+  </div>`;
+const exhibit = () => `<div class="ns-two"><div class="ns-col">${card(USER.name, '체험 계정으로 둘러보는 중')}<div class="ns-rows ns-acct-rows">${TERMS_ROW}</div></div></div>`;
 
-function renderLoggedOut({ serverDown, flash }) {
-  const downBanner = serverDown
-    ? `<div class="au-alert au-alert--warn" role="status">${icon('warning', { size: 'sm' })}<span>${esc(authClient.SERVER_DOWN_MSG)}</span></div>`
-    : '';
-  const flashBanner = flash
-    ? `<div class="au-alert au-alert--info" role="status">${icon('info', { size: 'sm' })}<span>${esc(flash)}</span></div>`
-    : '';
-  return `<section class="dc1-panel" aria-label="지금 상태">
-      <h2>지금은 이 기기에만 있어요</h2>
-      ${downBanner}
-      ${flashBanner}
-      ${nodes(false)}
-      <div class="dc1-rows dc1-done-rows">
-        ${listRow({ title: '연습', icon: 'ear', value: '로그인 없이 그대로 가능' })}
-        ${listRow({ title: '기록 백업', icon: 'download', value: '로그인하면 암호화 보관' })}
-        ${listRow({ title: '기기 옮기기', icon: 'phone', value: '새 기기에서 이어서' })}
-      </div>
-      <div class="au-acct-actions">
-        ${button({ label: '로그인 · 계정 만들기', variant: 'primary', href: '#/auth?next=/settings/account', id: 's6-go-auth' })}
-        ${button({ label: '이메일로 바로 로그인', variant: 'secondary', href: '#/auth/email?next=/settings/account', id: 's6-go-email' })}
-      </div>
-    </section>`;
-}
-
-function renderLoggedIn({ user, identities, hasPassword, sessions, providers, flash, flashTone }) {
-  const display = authClient.formatAccountLabel(user);
-  const linkedMap = new Map((identities || []).map((i) => [i.provider, i]));
-  const totalMethods = (hasPassword ? 1 : 0) + linkedMap.size;
-  const provMap = new Map((providers || []).map((p) => [p.id, p]));
-
-  const flashBanner = flash
-    ? `<div class="au-alert au-alert--${flashTone || 'ok'}" role="status">${icon(flashTone === 'err' ? 'warning' : 'check-circle', { size: 'sm' })}<span>${esc(flash)}</span></div>`
-    : '';
-
-  const identityRows = [
-    `<div class="au-item-row">
-      <div class="au-item-row__main">
-        <span class="au-item-row__title">이메일 비밀번호</span>
-        <span class="au-pill${hasPassword ? ' au-pill--ok' : ''}">${hasPassword ? '사용 중' : '미설정'}</span>
-      </div>
-      <span class="au-item-row__val">${esc(user.email)}</span>
-    </div>`,
-    // 한 계정에 외부 로그인은 하나만(2026-12-10): 연결된 것이 있으면 그것만, 없으면 넷 중 하나를 고르게
-    ...(() => {
-      const linkedP = PROVIDERS.find((p) => linkedMap.has(p.id));
-      if (linkedP) {
-        const linked = linkedMap.get(linkedP.id);
-        return [`<div class="au-item-row">
-          <div class="au-item-row__main">
-            <span class="au-item-row__title">${esc(linkedP.label)}</span>
-            <span class="au-pill au-pill--ok">연결됨</span>
-            ${linked.email ? `<span class="au-item-row__val">${esc(linked.email)}</span>` : ''}
-          </div>
-          ${hasPassword ? `<button type="button" class="btn btn-chip is-line" data-unlink="${linkedP.id}"><span>해제</span></button>` : ''}
-        </div>`];
-      }
-      return [`<div class="au-item-row s6-pick-row">
-        <div class="au-item-row__main"><span class="au-item-row__title">외부 로그인 하나 연결</span></div>
-        <div class="s6-pick">${PROVIDERS.map((p) => {
-          const pInfo = provMap.get(p.id);
-          const canLink = !pInfo || pInfo.enabled;
-          return `<button type="button" class="btn btn-chip is-line" data-link="${p.id}" ${canLink ? '' : 'disabled'}><span>${esc(p.label)}</span></button>`;
-        }).join('')}</div>
-      </div>`];
-    })(),
-  ].join('');
-
-  const sessionRows = (sessions || []).length
-    ? sessions.map((s) => `
-      <div class="au-item-row" data-session-id="${esc(s.id)}">
-        <div class="au-item-row__main">
-          <span class="au-item-row__title">${esc(CLIENT_KO[s.client] || s.client)}</span>
-          ${s.current ? '<span class="au-pill">이 기기</span>' : ''}
-          <span class="au-item-row__val num">최근 ${esc(fmtDate(s.lastSeenAt))}</span>
-        </div>
-        ${s.current
-          ? '<span class="au-item-row__val">사용 중</span>'
-          : `<button type="button" class="btn btn-chip is-line" data-revoke-session="${esc(s.id)}"><span>끊기</span></button>`}
-      </div>
-    `).join('')
-    : '<p class="au-item-row__val">활성 기기를 불러오고 있어요.</p>';
-
-  return `
-    <section class="dc1-panel" aria-label="로그인 상태">
-      <div class="dc1-panel__head">
-        <h2>${esc(display)}</h2>
-        <span class="au-pill au-pill--ok">로그인됨</span>
-      </div>
-      ${flashBanner}
-      ${nodes(true)}
-      <div class="dc1-rows dc1-done-rows">
-        ${listRow({ title: '이메일', icon: 'user', value: user.email })}
-        ${listRow({ title: '백업 상태', icon: 'download', value: '암호화 보관 중' })}
-      </div>
-      <div class="au-acct-actions">
-        ${button({ label: '로그아웃', variant: 'secondary', id: 's6-out', icon: 'sign-out' })}
-        ${button({ label: '모든 기기 로그아웃', variant: 'secondary', id: 's6-out-all', icon: 'lock' })}
-      </div>
-    </section>
-
-    <section class="dc1-panel" aria-label="연결된 로그인 수단">
-      <div class="dc1-panel__head">
-        <h2>로그인 수단</h2>
-      </div>
-      <div class="au-item-list">${identityRows}</div>
-    </section>
-
-    <section class="dc1-panel" aria-label="로그인된 기기 목록">
-      <div class="dc1-panel__head">
-        <h2>로그인된 기기</h2>
-        <span class="dc1-panel__meta num">${(sessions || []).length} / 5대</span>
-      </div>
-      <div class="au-item-list" id="s6-sessions-list">${sessionRows}</div>
-    </section>
-  `;
-}
-
+const isTerms = (ctx) => ctx?.query?.get('view') === 'terms';
 export function render(ctx) {
-  useCss();
-  ensureAuthCss();
-  const embedded = !!ctx?.embedded;
-  return `<div class="${embedded ? 's6-embedded au-page' : 'page dc1-page au-page'}">
-    ${embedded ? '' : appHeader({ title: '계정·내 데이터', back: '#/settings', settings: false })}
-    <div class="dc1-split dc1-split--66">
-      <div class="dc1-col" id="s6-left">
-        <section class="dc1-panel" aria-label="계정 불러오는 중">
-          <h2>계정 확인 중…</h2>
-        </section>
-      </div>
-      <div class="dc1-col" data-stagger>
-        <section class="dc1-panel" aria-label="내 데이터">
-          <h2>내 데이터</h2>
-          <div class="dc1-data-actions">
-            ${button({ label: '표 파일 내려받기', variant: 'secondary', icon: 'download', id: 's6-csv' })}
-            ${button({ label: '전체 기록 파일 내려받기', variant: 'secondary', icon: 'download', id: 's6-json' })}
-          </div>
-          ${toggleRow({ label: '건강정보 저장에 동의해요', checked: !!get('hcConsent', false), name: 'hc' })}
-          <div class="dc1-rows dc1-done-rows">
-            ${listRow({ title: '이용 약관 · 개인정보 안내', icon: 'file', href: '#/settings/help' })}
-          </div>
-        </section>
-
-        <section class="dc1-panel" aria-label="계정 지우기" id="s6-del-panel">
-          <h2>계정 지우기</h2>
-          <div class="dc1-rows dc1-done-rows">
-            ${listRow({ title: '삭제 유예 기간', icon: 'clock', value: '7일 안에 복구 가능' })}
-          </div>
-          ${button({ label: '계정과 기록 지우기', variant: 'secondary', id: 's6-del', icon: 'trash' })}
-        </section>
-      </div>
-    </div>
-  </div>`;
+  return `<div class="n-page ns-page${isTerms(ctx) ? ' is-far' : ''}">${isTerms(ctx) ? terms() : `${nsHead({ title: '계정' })}<div id="s6-root"></div>`}</div>`;
 }
+
+/** 이름 바꾸기: 로그인한 사람 본인의 이름은 서버의 배우는 사람(learners) 정보에 있다 */
+async function saveName(displayName) {
+  const head = { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-Token': authClient.getCachedSession().csrfToken || '' };
+  const call = async (path, opts) => {
+    let r;
+    try { r = await fetch(`/api/v1${path}`, { credentials: 'same-origin', cache: 'no-store', headers: head, ...opts }); } catch { throw Object.assign(new Error('offline'), { code: 'SERVER_UNAVAILABLE' }); }
+    const d = await r.json().catch(() => null);
+    if (!r.ok) throw Object.assign(new Error('fail'), { code: r.status >= 502 ? 'SERVER_UNAVAILABLE' : d?.code, detail: d?.detail });
+    return d;
+  };
+  const me = (await call('/learners')).find((l) => l.kind === 'self');
+  if (me) await call(`/learners/${encodeURIComponent(me.id)}`, { method: 'PATCH', body: JSON.stringify({ displayName }) });
+  else await call('/learners', { method: 'POST', body: JSON.stringify({ kind: 'self', displayName }) });
+}
+
+const pwField = (label, id, ac) => `<div class="ns-pw">${nField({ label, id, type: 'password', attrs: { autocomplete: ac } }).replace('</div>', `<button type="button" class="ns-pw__see" data-see="${id}" aria-label="${esc(label)} 보기">보기</button></div>`)}</div>`;
 
 export function mount(root, ctx) {
-  const left = root.querySelector('#s6-left');
+  if (isTerms(ctx)) return bindFolds(root);
+  const host = root.querySelector('#s6-root');
+  const demo = ctx.query.get('state') === 'sample';
   let alive = true;
-  let currentSnap = authClient.getCachedSession();
-  let currentSessions = [];
-  let currentIdentities = [];
-  let hasPassword = true;
-  let providersList = [];
+  let s = demo ? sample() : null; // 로그인했을 때의 정보
+  let down = false;
 
-  const linkedParam = ctx.query.get('linked') || '';
-  const oauthErrParam = ctx.query.get('oauth_error') || '';
-  const PROV_MAP = { kakao: '카카오', naver: '네이버', google: '구글', apple: '애플' };
-  let flash = PROV_MAP[linkedParam]
-    ? `${PROV_MAP[linkedParam]} 계정을 연결했어요.`
-    : oauthErrParam
-      ? authClient.errorMessage({ code: oauthErrParam })
-      : '';
-  let flashTone = oauthErrParam ? 'err' : 'ok';
-
-  async function refreshAll() {
-    const [snap, prov] = await Promise.all([
-      authClient.getSession({ force: true }),
-      authClient.getProviders(),
-    ]);
+  const paint = () => { if (alive) host.innerHTML = isExhibit() ? exhibit() : s ? signedIn(s) : signedOut(down); };
+  async function refresh() {
+    if (demo) { paint(); return; }
+    const [snap, prov] = await Promise.all([authClient.getSession({ force: true }), authClient.getProviders()]);
     if (!alive) return;
-    currentSnap = snap;
-    providersList = prov.providers || [];
-    if (snap.authenticated && snap.user) {
-      hasPassword = snap.user.hasPassword !== false;
-      try {
-        const [sess, idRes] = await Promise.all([
-          authClient.listSessions(),
-          authClient.listIdentities(),
-        ]);
-        if (!alive) return;
-        currentSessions = sess || [];
-        currentIdentities = idRes?.identities || [];
-        hasPassword = Boolean(idRes?.hasPassword);
-      } catch {
-        // Keep partial state if secondary call fails
-      }
-    } else {
-      currentSessions = [];
-      currentIdentities = [];
-    }
-    paint();
-  }
-
-  function paint() {
+    down = !!snap.serverDown;
+    if (!snap.authenticated || !snap.user) { s = null; paint(); return; }
+    const next = { user: snap.user, hasPassword: snap.user.hasPassword !== false, providers: prov.providers || [], sessions: s?.sessions ?? [], identities: s?.identities ?? [] };
+    try {
+      const [sess, ids] = await Promise.all([authClient.listSessions(), authClient.listIdentities()]);
+      next.sessions = sess || []; next.identities = ids?.identities || []; next.hasPassword = Boolean(ids?.hasPassword);
+    } catch { /* 못 가져온 것은 아는 만큼만 보여 준다 */ }
     if (!alive) return;
-    if (isExhibit()) {
-      // 전시 모드: 체험 계정 한 줄만. 로그아웃·삭제·연결 단추는 보이지 않는다.
-      left.innerHTML = `<section class="dc1-panel" aria-label="체험 계정"><h2>체험 계정으로 둘러보는 중</h2></section>`;
-      return;
-    }
-    if (currentSnap.authenticated && currentSnap.user) {
-      left.innerHTML = renderLoggedIn({
-        user: currentSnap.user,
-        identities: currentIdentities,
-        hasPassword,
-        sessions: currentSessions,
-        providers: providersList,
-        flash,
-        flashTone,
-      });
-    } else {
-      left.innerHTML = renderLoggedOut({
-        serverDown: currentSnap.serverDown,
-        flash,
-      });
-    }
-    staggerIn(left);
-    bindLeft();
+    s = next; setShellUser({ name: userName(snap) }); paint();
   }
+  const ok = (t) => toast(t, { icon: 'check-circle' });
+  const bad = (err) => toast(authClient.errorMessage(err), { icon: 'warning' });
+  const sampleStop = () => { if (demo) toast('본보기 화면이라 바뀌지 않아요', { icon: 'info' }); return demo; };
 
-  function bindLeft() {
-    left.querySelector('#s6-out')?.addEventListener('click', () => openModal({
-      title: '이 기기에서 로그아웃할까요?',
-      body: '<p class="t-body">연습은 로그인 없이도 계속할 수 있어요. 다시 로그인하면 기록이 이어져요.</p>',
-      actions: [
-        { label: '그대로 두기', variant: 'secondary' },
-        {
-          label: '로그아웃',
-          variant: 'primary',
-          onClick: async () => {
-            await authClient.logout();
-            flash = '로그아웃했어요.';
-            flashTone = 'ok';
-            toast('로그아웃했어요', { icon: 'info' });
-            location.hash = '#/auth';
-          },
+  /* 창 */
+  function infoWin() {
+    const o = nsAsk({
+      form: true, title: '내 정보 변경',
+      body: `${nField({ label: '이름', id: 's6-name', value: (s.user.displayName || '').trim(), attrs: { maxlength: 40, autocomplete: 'name' } })}${nField({ label: '이메일', id: 's6-mail', type: 'email', value: s.user.email, attrs: { autocomplete: 'email' } })}${askError()}`,
+      actions: [{ label: '취소' }, {
+        label: '저장하기', keepOpen: true,
+        onClick: async (e, close) => {
+          const nameIn = o.win.querySelector('#s6-name'); const mailIn = o.win.querySelector('#s6-mail'); const name = nameIn.value.trim();
+          setFieldError(nameIn, ''); setFieldError(mailIn, ''); setAskError(o.win, '');
+          if (!name) { setFieldError(nameIn, '이름을 적어 주세요'); nameIn.focus(); return; }
+          if (mailIn.value.trim() !== s.user.email) { setFieldError(mailIn, '이메일은 아직 바꿀 수 없어요'); mailIn.focus(); return; } // 서버에 이메일 바꾸기가 아직 없다
+          if (name === (s.user.displayName || '').trim()) { close(); return; }
+          if (sampleStop()) { close(); return; }
+          const b = e.target.closest('button'); b.disabled = true;
+          try { await saveName(name); close(); haptic('ok'); ok('저장했어요'); await refresh(); } catch (err) { setAskError(o.win, authClient.errorMessage(err)); b.disabled = false; }
         },
-      ],
-    }));
-
-    left.querySelector('#s6-out-all')?.addEventListener('click', () => openModal({
-      title: '모든 기기에서 로그아웃할까요?',
-      body: '<p class="t-body">지금 쓰는 기기와 다른 모든 기기의 로그인을 한 번에 끊어요.</p>',
-      actions: [
-        { label: '그대로 두기', variant: 'secondary' },
-        {
-          label: '모든 기기 로그아웃',
-          variant: 'primary',
-          onClick: async () => {
-            await authClient.logoutAll();
-            flash = '모든 기기에서 로그아웃했어요.';
-            flashTone = 'ok';
-            toast('모든 기기에서 로그아웃했어요', { icon: 'info' });
-            location.hash = '#/auth';
-          },
-        },
-      ],
-    }));
-
-    left.querySelectorAll('[data-link]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const p = btn.dataset.link;
-        haptic('select');
-        btn.disabled = true;
-        try {
-          await authClient.startOAuth(p, { mode: 'link', next: '/settings/account' });
-        } catch (err) {
-          btn.disabled = false;
-          toast(authClient.errorMessage(err), { icon: 'warning' });
-        }
-      });
-    });
-
-    left.querySelectorAll('[data-unlink]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const p = btn.dataset.unlink;
-        if (btn.getAttribute('aria-disabled') === 'true') {
-          toast('마지막 로그인 수단은 해제할 수 없어요. 다른 방법을 먼저 연결해 주세요.', { icon: 'warning' });
-          return;
-        }
-        openModal({
-          title: `${PROV_MAP[p] || p} 연결을 해제할까요?`,
-          body: '<p class="t-body">해제해도 계정과 기록은 그대로 남아요. 남은 로그인 수단으로 계속 로그인할 수 있어요.</p>',
-          actions: [
-            { label: '그대로 두기', variant: 'secondary' },
-            {
-              label: '연결 해제',
-              variant: 'primary',
-              onClick: async () => {
-                try {
-                  await authClient.unlinkIdentity(p);
-                  haptic('ok');
-                  flash = `${PROV_MAP[p] || p} 연결을 해제했어요.`;
-                  flashTone = 'ok';
-                  toast(flash, { icon: 'check-circle' });
-                  await refreshAll();
-                } catch (err) {
-                  toast(authClient.errorMessage(err), { icon: 'warning' });
-                }
-              },
-            },
-          ],
-        });
-      });
-    });
-
-    left.querySelectorAll('[data-revoke-session]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const sid = btn.dataset.revokeSession;
-        openModal({
-          title: '이 기기의 로그인을 끊을까요?',
-          body: '<p class="t-body">해당 기기는 바로 로그아웃돼요.</p>',
-          actions: [
-            { label: '취소', variant: 'secondary' },
-            {
-              label: '기기 끊기',
-              variant: 'primary',
-              onClick: async () => {
-                try {
-                  await authClient.revokeSession(sid);
-                  haptic('ok');
-                  flash = '선택한 기기의 로그인을 끊었어요.';
-                  flashTone = 'ok';
-                  toast('기기 로그인을 끊었어요', { icon: 'check-circle' });
-                  await refreshAll();
-                } catch (err) {
-                  toast(authClient.errorMessage(err), { icon: 'warning' });
-                }
-              },
-            },
-          ],
-        });
-      });
+      }],
     });
   }
-
-  root.querySelector('#s6-csv')?.addEventListener('click', () => {
-    toast('이 기기의 표 파일을 준비했어요', { icon: 'download' });
-  });
-
-  root.querySelector('#s6-json')?.addEventListener('click', async () => {
-    if (currentSnap.authenticated) {
-      try {
-        await authClient.exportData();
-        toast('전체 기록 파일을 내려받았어요', { icon: 'download' });
-      } catch (err) {
-        toast(authClient.errorMessage(err), { icon: 'warning' });
+  function passwordWin() {
+    const o = nsAsk({
+      form: true, title: '비밀번호 변경',
+      body: `${pwField('지금 비밀번호', 's6-pw', 'current-password')}${pwField('새 비밀번호 (8자 이상)', 's6-new', 'new-password')}${askError()}`,
+      actions: [{ label: '취소' }, {
+        label: '저장하기', keepOpen: true,
+        onClick: () => {
+          const a = o.win.querySelector('#s6-pw'); const b = o.win.querySelector('#s6-new');
+          setFieldError(a, ''); setFieldError(b, ''); setAskError(o.win, '');
+          if (!a.value) { setFieldError(a, '지금 비밀번호를 적어 주세요'); a.focus(); return; }
+          if (b.value.length < 8) { setFieldError(b, '8자 이상 적어 주세요'); b.focus(); return; }
+          // 로그인한 채로 비밀번호를 바꾸는 길이 서버에 아직 없다. 적은 글은 어디로도 보내지 않는다.
+          setAskError(o.win, '비밀번호는 아직 여기서 바꿀 수 없어요');
+        },
+      }],
+    });
+    o.win.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-see]'); if (!b) return;
+      const i = o.win.querySelector(`#${b.dataset.see}`); const show = i.type === 'password';
+      i.type = show ? 'text' : 'password'; b.textContent = show ? '숨기기' : '보기';
+      b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/(보기|숨기기)$/, b.textContent)); i.focus();
+    });
+  }
+  function loginsWin() {
+    const linked = s.identities[0]; // 한 계정에 다른 로그인은 하나만
+    const enabled = (id) => s.providers.find((p) => p.id === id)?.enabled !== false;
+    const two = (ic, name, mail, btn = '') => `<div class="ns-row${mail ? ' is-two' : ''}">${nIcon(ic)}<div class="ns-row__text"><span class="ns-row__value">${esc(name)}</span>${mail ? `<span class="ns-row__label ns-row__value" style="font-weight:500;font-size:var(--n-fs-sub)">${esc(mail)}</span>` : ''}</div>${btn}</div>`;
+    const rows = [
+      s.hasPassword || !linked ? two('mail', '이메일', s.user.email) : '',
+      linked
+        ? two(linked.provider, provName(linked.provider), '', s.hasPassword ? nButton({ label: '끊기', attrs: { 'data-unlink': linked.provider, 'aria-label': `${provName(linked.provider)} 끊기` } }) : '')
+        : PROVIDERS.map((p) => two(p.id, p.label, '', nButton({ label: '연결', disabled: !enabled(p.id), attrs: { 'data-link': p.id, 'aria-label': `${p.label} 연결` } }))).join(''),
+    ].join('');
+    const o = nsAsk({ form: true, title: '로그인 방법', body: `<div class="ns-rows ns-logins">${rows}</div>${askError()}`, actions: [{ label: '닫기', kind: 'plain' }] });
+    o.win.addEventListener('click', async (e) => {
+      const link = e.target.closest('[data-link]'); const cut = e.target.closest('[data-unlink]');
+      if (link) {
+        haptic('select'); if (sampleStop()) return;
+        link.disabled = true;
+        try { await authClient.startOAuth(link.dataset.link, { mode: 'link', next: '/settings/account' }); } catch (err) { link.disabled = false; setAskError(o.win, authClient.errorMessage(err)); }
       }
-    } else {
-      toast('로그인하면 서버 백업 전체 기록을 내려받을 수 있어요', { icon: 'info' });
-    }
-  });
-
-  root.querySelector('input[name="hc"]')?.addEventListener('change', (e) => {
-    if (e.target.checked) {
-      set('hcConsent', true);
-      haptic('select');
-      toast('건강정보 저장에 동의했어요', { icon: 'check-circle' });
-      return;
-    }
-    e.target.checked = true;
-    openModal({
-      title: '건강정보 동의를 거둘까요?',
-      body: '<p class="t-body">청력 검사표 숫자와 소리 체크 결과를 이 기기에서 지워요. 연습은 그대로 할 수 있어요.</p>',
-      actions: [
-        { label: '그대로 두기', variant: 'secondary' },
-        {
-          label: '동의 거두기',
-          variant: 'primary',
-          onClick: () => {
-            e.target.checked = false;
-            set('hcConsent', false);
-            set('audiogram', null);
-            set('check', null);
-            haptic('select');
-            toast('동의를 거두고 건강정보를 지웠어요', { icon: 'info' });
-          },
-        },
-      ],
+      if (cut) {
+        const p = cut.dataset.unlink; o.close();
+        nsAsk({
+          title: `${provName(p)} 로그인을 끊을까요?`, text: '계정과 기록은 그대로 남아요.',
+          actions: [{ label: '그대로 두기' }, {
+            label: '끊기',
+            onClick: async () => { if (sampleStop()) return; try { await authClient.unlinkIdentity(p); haptic('ok'); ok(`${provName(p)} 로그인을 끊었어요`); await refresh(); } catch (err) { bad(err); } },
+          }],
+        });
+      }
     });
+  }
+  const exportWin = () => nsAsk({
+    title: '내 기록을 내려받을까요?', text: '파일 하나로 저장돼요.\n녹음은 들어 있지 않아요.',
+    actions: [{ label: '취소' }, { label: '내려받기', onClick: async () => { if (sampleStop()) return; try { await authClient.exportData(); ok('내려받았어요'); } catch (err) { bad(err); } } }],
   });
-
-  root.querySelector('#s6-del')?.addEventListener('click', () => {
-    if (!currentSnap.authenticated || !currentSnap.user) {
-      openModal({
-        title: '이 기기의 기록을 지울까요?',
-        body: '<p class="t-body">로그인된 계정은 없어요. 이 기기에 저장된 설정과 연습 기록을 초기화해요.</p>',
-        actions: [
-          { label: '그대로 두기', variant: 'secondary' },
-          {
-            label: '기기 기록 지우기',
-            variant: 'primary',
-            onClick: () => {
-              try { localStorage.removeItem('liplab.dc1.v1'); } catch { /* ignore */ }
-              toast('이 기기의 기록을 지웠어요', { icon: 'info' });
-            },
-          },
-        ],
-      });
-      return;
-    }
-
-    const user = currentSnap.user;
-    const bodyHtml = hasPassword
-      ? `<p class="t-body" style="margin-bottom:14px">삭제를 요청하면 바로 로그아웃되며 7일 뒤에 모든 기록과 암호화 키가 영구 파기돼요.</p>
-         <div class="au-field">
-           <label class="au-field__label" for="s6-del-reauth">비밀번호 재확인</label>
-           <input class="au-input" id="s6-del-reauth" type="password" autocomplete="current-password" placeholder="현재 비밀번호 입력" />
-           <p class="au-field__err" id="s6-del-err" role="alert"></p>
-         </div>`
-      : `<p class="t-body" style="margin-bottom:14px">삭제를 요청하면 바로 로그아웃되며 7일 뒤에 모든 기록과 암호화 키가 영구 파기돼요. 확인을 위해 가입 이메일(<strong>${esc(user.email)}</strong>)을 입력해 주세요.</p>
-         <div class="au-field">
-           <label class="au-field__label" for="s6-del-reauth">이메일 재확인</label>
-           <input class="au-input" id="s6-del-reauth" type="email" autocomplete="email" placeholder="${esc(user.email)}" />
-           <p class="au-field__err" id="s6-del-err" role="alert"></p>
-         </div>`;
-
-    openModal({
-      title: '계정과 기록을 지울까요?',
-      body: bodyHtml,
-      actions: [
-        { label: '그대로 두기', variant: 'secondary' },
-        {
-          label: '계정 삭제 요청',
-          variant: 'primary',
-          keepOpen: true,
-          onClick: async (_ev, close) => {
-            const inp = document.getElementById('s6-del-reauth');
-            const errEl = document.getElementById('s6-del-err');
-            const val = inp?.value || '';
-            if (!val.trim()) {
-              if (errEl) errEl.textContent = hasPassword ? '비밀번호를 입력해 주세요.' : '이메일을 입력해 주세요.';
-              inp?.focus();
-              return;
-            }
-            try {
-              await authClient.deleteAccount(hasPassword ? { password: val } : { confirmEmail: val.trim() });
-              close();
-              flash = '계정 삭제가 예약됐어요. 7일 안에 복구할 수 있어요.';
-              flashTone = 'ok';
-              toast('계정 삭제를 요청했어요', { icon: 'info' });
-              await refreshAll();
-            } catch (err) {
-              if (errEl) errEl.textContent = authClient.errorMessage(err);
-              inp?.focus();
-            }
-          },
+  const outWin = (b) => {
+    const cur = !!b.dataset.cur;
+    const name = b.dataset.name;
+    nsAsk({
+      title: `${name}에서 로그아웃할까요?`, text: '다시 로그인하면 기록이 이어져요.',
+      actions: [{ label: '그대로 두기' }, {
+        label: '로그아웃',
+        onClick: async () => {
+          if (sampleStop()) return;
+          if (cur) { try { await authClient.logout(); } catch { /* 서버가 꺼져 있어도 이 기기에서는 나간다 */ } toast('로그아웃했어요', { icon: 'check-circle' }); location.hash = '#/auth'; return; }
+          try { await authClient.revokeSession(b.dataset.out); haptic('ok'); ok('로그아웃했어요'); await refresh(); } catch (err) { bad(err); }
         },
-      ],
+      }],
     });
+  };
+  function leaveWin() {
+    const pw = s.hasPassword;
+    const o = nsAsk({
+      title: '탈퇴할까요?', text: '7일 안에는 되돌릴 수 있어요.\n그 뒤에는 기록이 모두 지워져요.',
+      body: pw ? nField({ label: '비밀번호', id: 's6-re', type: 'password', attrs: { autocomplete: 'current-password' } }) : nField({ label: '가입한 이메일', id: 's6-re', type: 'email', placeholder: s.user.email, attrs: { autocomplete: 'email' } }),
+      actions: [{ label: '그대로 쓰기' }, {
+        label: '탈퇴하기', keepOpen: true,
+        onClick: async (e, close) => {
+          const i = o.win.querySelector('#s6-re'); const v = i.value;
+          setFieldError(i, '');
+          if (!v.trim()) { setFieldError(i, pw ? '비밀번호를 적어 주세요' : '이메일을 적어 주세요'); i.focus(); return; }
+          if (!pw && !EMAIL_RE.test(v.trim())) { setFieldError(i, '주소 뒷부분을 더 적어 주세요'); i.focus(); return; }
+          if (sampleStop()) { close(); return; }
+          const b = e.target.closest('button'); b.disabled = true;
+          try {
+            await authClient.deleteAccount(pw ? { password: v } : { confirmEmail: v.trim() });
+            close(); toast('7일 안에 다시 쓸 수 있어요', { icon: 'check-circle' }); await refresh();
+          } catch (err) { setFieldError(i, authClient.errorMessage(err)); b.disabled = false; i.focus(); }
+        },
+      }],
+    });
+  }
+  const wipeWin = () => nsAsk({
+    title: '이 기기의 기록을 지울까요?', text: '이 기기에 저장된 설정과\n연습 기록이 지워져요.',
+    actions: [{ label: '그대로 두기' }, { label: '지우기', onClick: () => { try { localStorage.removeItem('liplab.dc1.v1'); } catch { /* 저장소 없음 */ } resetLearning(); applyPrefs(); ok('기록을 지웠어요'); } }],
   });
+  const WINS = { info: infoWin, password: passwordWin, logins: loginsWin, export: exportWin, leave: leaveWin, wipe: wipeWin };
+  const onClick = (e) => {
+    const out = e.target.closest('[data-out]'); if (out) { outWin(out); return; }
+    WINS[e.target.closest('[data-do]')?.dataset.do]?.();
+  };
+  host.addEventListener('click', onClick);
 
-  refreshAll();
+  // 다른 로그인 연결을 마치고 돌아왔을 때
+  const linked = ctx.query.get('linked'); const oauthErr = ctx.query.get('oauth_error');
+  if (PROVIDERS.some((p) => p.id === linked)) ok(`${provName(linked)} 로그인을 연결했어요`);
+  else if (oauthErr) bad({ code: oauthErr });
+
+  const snap = authClient.getCachedSession();
+  if (!demo && snap.authenticated && snap.user) s = { user: snap.user, hasPassword: snap.user.hasPassword !== false, providers: [], sessions: [], identities: [], loading: true };
+  if (s || snap.loaded || isExhibit()) paint();
+  refresh();
   return () => { alive = false; };
 }

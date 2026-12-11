@@ -1,164 +1,51 @@
-// ST1 · 스토리 모드 시즌 고르기 · 이어 볼 시즌 · 화 세로 단계표
-import { appHeader, button, icon, esc } from '../components.js';
-import { staggerIn, haptic } from '../motion.js';
-import {
-  STORY_SEASONS,
-  getSeason,
-  creditLine,
-  loadProgress,
-  isEpisodeDone,
-  seasonDoneCount,
-} from './story-data.js';
-import { ensureStoryCSS, seasonCoverArt, SEASON_PALETTES } from './story-art.js';
+// ST1 · 이야기: 표지 여섯 칸 (?s= 가 있으면 그 이야기의 화 목록)
+import { nHead, nBack, nButton, nIcon, esc } from '../nd.js';
+import { STORY_SEASONS, getSeason, creditLine, loadProgress, isEpisodeDone } from './story-data.js';
+import { nkCover, storyName, curly } from './nd-talk-parts.js';
 
-function renderHero(season, progress) {
-  const pal = SEASON_PALETTES[season.n] || SEASON_PALETTES[1];
-  const nextEp = season.episodes.find((e) => !isEpisodeDone(progress, season.n, e.n)) || season.episodes[0];
-  const doneCnt = seasonDoneCount(progress, season);
-  const statusLabel = season.ready ? '지금 보기' : '곧 열림';
+export const nd = true;
 
-  return `<section class="st-hero" aria-label="이어 볼 시즌" style="--st-pal-bg:${pal.bg}">
-    <div class="st-hero__body">
-      <div class="st-hero__meta">
-        <span class="st-num-tag num">시즌 ${season.n}</span>
-        <span class="st-state-tag ${season.ready ? 'is-ready' : 'is-soon'}">${statusLabel}</span>
-        <span class="st-sec-count num">${doneCnt}/${season.episodeCount}화</span>
-      </div>
-      <h2 class="st-hero__title">${esc(season.title)}</h2>
-      <p class="st-hero__credit">${esc(creditLine(season))}</p>
-      <div class="st-hero__actions">
-        ${season.ready
-          ? button({
-              label: `${nextEp.n}화 이어 보기`,
-              variant: 'primary',
-              icon: 'play-fill',
-              href: `#/story/intro?s=${season.n}&ep=${nextEp.n}`,
-            })
-          : button({
-              label: '줄거리 먼저 보기',
-              variant: 'secondary',
-              href: `#/story/intro?s=${season.n}&ep=1`,
-            })}
-      </div>
-    </div>
-    <div class="st-hero__art">${seasonCoverArt(season.n)}</div>
-  </section>`;
+/** 보던 이야기가 있는지 (처음이면 이어 보기 단추를 띄우지 않는다) */
+function started(progress) {
+  if (Object.keys(progress.done || {}).length) return true;
+  try { return !!localStorage.getItem('liplab.story.progress.v2'); } catch { return false; }
+}
+/** 이 이야기에서 다음에 볼 화. 다 봤으면 null */
+export function nextEpisode(season, progress) {
+  if (Number(progress.lastSeason) === season.n && started(progress)) {
+    const last = season.episodes.find((e) => e.n === Number(progress.lastEp));
+    if (last && !isEpisodeDone(progress, season.n, last.n)) return last;
+  }
+  return season.episodes.find((e) => !isEpisodeDone(progress, season.n, e.n)) ?? null;
+}
+const introHref = (s, ep) => `#/story/intro?s=${s}&ep=${ep}`;
+
+function covers(progress) {
+  const on = started(progress);
+  return `<div class="nk-grid">${STORY_SEASONS.map((s) => {
+    const name = esc(storyName(s));
+    if (!s.ready) return `<div class="nk-story is-locked"><div class="nk-story__art">${nkCover(s.n)}</div><div class="nk-story__foot"><h2 class="n-t-card">${name}</h2><p class="n-t-sub">곧 열려요</p></div></div>`;
+    const ep = on && Number(progress.lastSeason) === s.n ? nextEpisode(s, progress) : null;
+    return `<div class="nk-story${ep ? ' is-now' : ''}"><a class="nk-story__hit" href="#/story?s=${s.n}" aria-label="${name} 화 목록"></a><div class="nk-story__art">${nkCover(s.n)}</div><div class="nk-story__foot"><h2 class="n-t-card">${name}</h2>${ep ? nButton({ label: `${ep.n}화 이어 보기`, kind: 'main', href: introHref(s.n, ep.n) }) : ''}</div></div>`;
+  }).join('')}</div>`;
 }
 
-function renderSeasonTiles(selectedNum) {
-  return STORY_SEASONS.map((s) => {
-    const sel = s.n === selectedNum;
-    const pal = SEASON_PALETTES[s.n] || SEASON_PALETTES[1];
-    const statusText = s.ready ? '지금 보기' : '곧 열림';
-    return `<button type="button" class="st-season-tile${sel ? ' is-selected' : ''}" data-season="${s.n}" aria-pressed="${sel}" style="--st-pal-soft:${pal.soft}" data-ripple>
-      <div class="st-season-tile__art">
-        ${seasonCoverArt(s.n)}
-        <span class="st-season-tile__num-chip num">S${s.n}</span>
-        <span class="st-season-tile__badge ${s.ready ? 'is-ready' : 'is-soon'}">${statusText}</span>
-      </div>
-      <strong class="st-season-tile__name">${esc(s.title)}</strong>
-    </button>`;
-  }).join('');
-}
-
-function renderStepper(season, progress) {
-  const firstUndone = season.episodes.find((e) => !isEpisodeDone(progress, season.n, e.n))?.n || 1;
-  const rows = season.episodes.map((ep) => {
-    const done = isEpisodeDone(progress, season.n, ep.n);
-    const cur = season.ready && !done && ep.n === firstUndone;
-    const isSoon = !season.ready;
-    const cls = isSoon ? 'is-soon' : done ? 'is-done' : cur ? 'is-current' : 'is-next';
-    const dotInner = done ? icon('check', { size: 'xs' }) : `<span class="num">${ep.n}</span>`;
-    const tag = isSoon ? '곧 열림' : done ? '다시 보기' : cur ? '이어 보기' : '보기';
-    const inner = `
-      <span class="st-step-rail" aria-hidden="true">
-        <span class="st-step-dot">${dotInner}</span>
-      </span>
-      <span class="st-step-main">
-        <strong class="st-step-title">${esc(ep.title)}</strong>
-      </span>
-      <span class="st-step-right">
-        <span>${tag}</span>
-        ${isSoon ? '' : icon('caret-right', { size: 'xs' })}
-      </span>
-    `;
-    return isSoon
-      ? `<div class="st-step-row ${cls}">${inner}</div>`
-      : `<a class="st-step-row ${cls}" href="#/story/intro?s=${season.n}&ep=${ep.n}" data-ripple>${inner}</a>`;
-  }).join('');
-
-  return `<section class="st-ep-panel" aria-label="화 목록">
-    <div class="st-sec-head" style="margin-bottom:4px">
-      <h2 class="st-sec-title">시즌 ${season.n} 화 목록</h2>
-      <span class="st-sec-count num">${season.ready ? `${seasonDoneCount(progress, season)}/${season.episodeCount}화 마침` : `총 ${season.episodeCount}화 · 곧 열림`}</span>
-    </div>
-    <div class="st-ep-scroll">
-      <div class="st-stepper">${rows}</div>
-    </div>
-  </section>`;
-}
-
-export function render(ctx) {
-  ensureStoryCSS();
-  const progress = loadProgress();
-  const qSeason = Number(ctx?.query?.get('s'));
-  const selected = getSeason(qSeason || progress.lastSeason || 1);
-
-  return `<div class="page st-page">
-    ${appHeader({ title: '스토리 모드', back: '#/practice', settings: false })}
-
-    <div class="st-hub-grid" id="st-hub-grid">
-      <div class="st-hub-left">
-        <div id="st-hero-slot" data-stagger>${renderHero(selected, progress)}</div>
-
-        <section aria-label="시즌 고르기" data-stagger>
-          <div class="st-sec-head">
-            <h2 class="st-sec-title">고전 시즌 6편</h2>
-            <span class="st-sec-count num">시즌 1~3 지금 보기 · 4~6 곧 열림</span>
-          </div>
-          <div class="st-season-grid" id="st-season-grid">
-            ${renderSeasonTiles(selected.n)}
-          </div>
-        </section>
-      </div>
-
-      <div id="st-ep-slot" data-stagger>
-        ${renderStepper(selected, progress)}
-      </div>
-    </div>
-
-    <footer class="st-credit-foot" id="st-credit-foot">
-      <span>${esc(creditLine(selected))}</span>
-      <a href="#/settings/help" style="color:var(--c-ink-2);text-decoration:underline;font-weight:700">원작 안내</a>
-    </footer>
+function episodes(season, progress) {
+  const now = nextEpisode(season, progress);
+  return `<div class="nk-season">
+    <aside class="nk-season__card">${nkCover(season.n)}<h2 class="n-t-card">${esc(season.title)}</h2><p class="n-t-sub n-c-sub">${esc(creditLine(season).replace(', ', '\n'))}</p></aside>
+    <div class="nk-eps">${season.episodes.map((e) => {
+    const done = isEpisodeDone(progress, season.n, e.n); const cur = e === now;
+    return `<a class="nk-ep${cur ? ' is-now' : ''}" href="${introHref(season.n, e.n)}"${cur ? ' aria-current="true"' : ''}><span class="nk-ep__n n-t-sub-b">${e.n}화</span><span class="nk-ep__t">${esc(curly(e.title))}</span>${done ? `<span class="nk-ep__mark">${nIcon('check')}<span class="sr-only">다 봤어요</span></span>` : cur ? `<span class="nk-ep__mark">${nIcon('start')}<span class="sr-only">볼 차례</span></span>` : ''}</a>`;
+  }).join('')}</div>
   </div>`;
 }
 
-export function mount(root) {
+export function render(ctx) {
   const progress = loadProgress();
-  const grid = root.querySelector('#st-season-grid');
-  const heroSlot = root.querySelector('#st-hero-slot');
-  const epSlot = root.querySelector('#st-ep-slot');
-  const creditEl = root.querySelector('#st-credit-foot span');
-
-  const selectSeason = (num) => {
-    const season = getSeason(num);
-    if (heroSlot) heroSlot.innerHTML = renderHero(season, progress);
-    if (epSlot) epSlot.innerHTML = renderStepper(season, progress);
-    if (creditEl) creditEl.textContent = creditLine(season);
-    grid?.querySelectorAll('[data-season]').forEach((btn) => {
-      const on = Number(btn.dataset.season) === season.n;
-      btn.classList.toggle('is-selected', on);
-      btn.setAttribute('aria-pressed', String(on));
-    });
-    haptic('select');
-  };
-
-  grid?.addEventListener('click', (e) => {
-    const btn = e.target.closest?.('[data-season]');
-    if (!btn) return;
-    selectSeason(Number(btn.dataset.season));
-  });
-
-  staggerIn(root);
+  const want = Number(ctx.query.get('s')); const season = want ? getSeason(want) : null;
+  if (!season || !season.ready) return `<div class="n-page">${nHead({ title: '이야기', back: '#/practice' })}${covers(progress)}</div>`;
+  // 화 목록의 뒤로는 늘 표지 화면으로 (같은 주소라서 온 곳 기억을 쓰지 않는다)
+  const back = nBack({ href: '#/story' }).replace(' data-nav-back', '');
+  return `<div class="n-page"><header class="n-head">${back}<h1 class="n-head__title n-t-title">${esc(storyName(season))}</h1></header>${episodes(season, progress)}</div>`;
 }

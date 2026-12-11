@@ -1,169 +1,95 @@
-// C2 · 카드 만들기·편집 — 상황별로 문장을 추가·수정·순서 변경·삭제한다
-import { appHeader, button, iconButton, segmented, notice, icon, field, openSheet, toast, esc, enhance } from '../components.js';
-import { CARD_SITUATIONS, NOTICE } from '../data.js';
-import { staggerIn, haptic } from '../motion.js';
-import { store, newCardId, showHref, illustSlot, fillIllust } from './dc3-extra.js';
+// C2 · 카드 편집 · 직접 쓰기 (피그마 확정 · 큰 글씨에 바로 고치기)
+// ?id=카드  그 카드를 고친다(저장 · 닫기 · 지우기) / ?new=1  새로 쓴다(화면 가득 보여 주기 · 저장 · 닫기)
+// 쓰다 만 글은 저장하거나 닫을 때까지 남아 있다. PC는 오른쪽에 카드 목록이 그대로 보인다.
+import { nButton, openAsk, esc } from '../nd.js';
+import { toast } from '../components.js';
+import { haptic } from '../motion.js';
+import { showHref } from './dc3-extra.js';
+import { ensureCards, cardById, picked, placesOf, placeRow, chooseCol, listHtml, addCard, changeCard, removeCard, oneLine, bigField, splitForField, followKeyboard, drafts, ui } from './nd-cards.js';
 
-export function render() {
-  return `<div class="page">
-    ${appHeader({ title: '카드 만들기·편집', back: '#/cards', settings: false })}
-    <div class="dc3-c2" data-stagger>
-      <aside class="dc3-c2__nav">
-        <div id="c2-seg"></div>
-        ${button({ label: '카드 추가', variant: 'primary', icon: 'plus', block: true, id: 'c2-add' })}
-      </aside>
-      <section class="dc3-c2__main" aria-label="카드 목록">
-        <div class="dc3-head">
-          <h2 class="t-section" id="c2-title"></h2>
-          <div id="c2-mode"></div>
-        </div>
-        <div id="c2-list"></div>
-      </section>
-      <aside class="dc3-c2__preview only-pc" aria-label="미리보기">
-        <p class="dc3-c2__plabel">상대에게는 이렇게 보여요</p>
-        <div class="dc3-c2__pbox" id="c2-preview"></div>
-        ${button({ label: '크게 보여 주기', variant: 'secondary', icon: 'text-aa', block: true, id: 'c2-pshow' })}
-      </aside>
-    </div>
+export const nd = true;
+
+const target = (ctx) => {
+  if (ctx.query.get('new')) return null;
+  const id = ctx.query.get('id');
+  return (id ? cardById(id) : picked()) ?? null;
+};
+const startOf = (card) => drafts.get(card?.id ?? 'new') ?? { text: card?.text ?? '', places: card ? [...placesOf(card)] : [] };
+
+export function render(ctx) {
+  ensureCards();
+  const card = target(ctx); const d = startOf(card);
+  const close = (cls, kind) => nButton({ label: '닫기', kind, href: '#/cards', cls, attrs: { 'data-nav-back': true, 'data-close-edit': true } });
+  const full = (cls, kind) => nButton({ label: '화면 가득 보여 주기', kind, cls, attrs: { 'data-full': true } });
+  return `<div class="nc-menu nc-edit">
+    <form class="nc-edit__left" aria-label="${card ? '카드 고치기' : '새 카드 만들기'}" novalidate>
+      <h1 class="sr-only">${card ? '카드 편집' : '직접 쓰기'}</h1>
+      <div class="nc-edit__top">
+        <label class="nc-field" data-box><span class="sr-only">보여 줄 말</span><textarea id="nc-text" rows="1" maxlength="120" enterkeyhint="enter" placeholder="보여 줄 말을&#10;적어 주세요">${esc(d.text)}</textarea></label>
+        ${card ? nButton({ label: '저장', kind: 'main', cls: 'nc-mob', attrs: { 'data-save': true } }) : full('nc-mob', 'main')}
+      </div>
+      <div class="nc-edit__where">
+        <h2 class="n-t-body-b">어디에 넣을까요?</h2>
+        ${placeRow(d.places, { label: '어디에 넣을까요?', many: true })}
+        <div class="nc-edit__acts nc-mob">${close('', 'plain')}${card ? nButton({ label: '지우기', attrs: { 'data-del': true } }) : nButton({ label: '저장', attrs: { 'data-save': true } })}</div>
+        <div class="nc-edit__acts nc-pc">${close('', 'white')}${card ? nButton({ label: '지우기', kind: 'white', attrs: { 'data-del': true } }) : full('is-soft', 'white')}${nButton({ label: '저장', kind: 'main', cls: 'nc-edit__save', attrs: { 'data-save': true } })}</div>
+      </div>
+    </form>
+    ${chooseCol({ selId: card?.id, kind: 'edit' })}
   </div>`;
 }
 
-export function mount(root) {
-  staggerIn(root);
-  let sit = 'general';
-  let mode = 'view';
-  let selId = null;
-  const labelOf = (k) => CARD_SITUATIONS.find((s) => s.key === k)?.label ?? k;
-  const inSit = () => store.cards.filter((c) => c.situation === sit);
+export function mount(root, ctx) {
+  const card = target(ctx); const key = card?.id ?? 'new'; const d = startOf(card);
+  ui.edit = card ? `id=${encodeURIComponent(card.id)}` : 'new=1';
+  const wrap = root.querySelector('.nc-edit'); const form = root.querySelector('form'); const box = root.querySelector('[data-box]');
+  const ta = root.querySelector('#nc-text'); const places = new Set(d.places);
+  if (card && !drafts.has(key)) ta.value = splitForField(box, card.text);
+  const field = bigField(box, ta);
+  const clean = () => oneLine(ta.value);
+  const keep = () => drafts.set(key, { text: ta.value, places: [...places] });
+  const sync = () => {
+    form.querySelectorAll('[data-full]').forEach((b) => { b.disabled = !clean(); });
+    if (clean()) { box.classList.remove('is-error'); ta.removeAttribute('aria-invalid'); }
+  };
+  sync(); field.fit();
+  ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length);
+  const stopKb = followKeyboard(wrap, field.fit);
 
-  const segHost = root.querySelector('#c2-seg');
-  const modeHost = root.querySelector('#c2-mode');
-  const listHost = root.querySelector('#c2-list');
-  const titleEl = root.querySelector('#c2-title');
-  const prevEl = root.querySelector('#c2-preview');
-  const prevBtn = root.querySelector('#c2-pshow');
-
-  function drawSeg() {
-    segHost.innerHTML = `<div class="dc3-scrollseg">${segmented({
-      label: '상황',
-      value: sit,
-      options: CARD_SITUATIONS.map((s) => ({ value: s.key, label: s.label })),
-    })}</div>`;
-    enhance(segHost);
-    segHost.querySelector('[data-seg]').addEventListener('seg:change', (e) => { sit = e.detail.value; selId = null; draw(); });
-    modeHost.innerHTML = segmented({ label: '보기 방식', value: mode, options: [{ value: 'view', label: '문장' }, { value: 'order', label: '순서' }] });
-    enhance(modeHost);
-    modeHost.querySelector('[data-seg]').addEventListener('seg:change', (e) => { mode = e.detail.value; draw(); });
-  }
-
-  function drawPreview(card) {
-    if (!card) {
-      prevEl.innerHTML = '<p class="dc3-c2__pempty">카드를 고르면 여기에 크게 보여요.</p>';
-      prevBtn.setAttribute('aria-disabled', 'true');
-      prevBtn.removeAttribute('href');
-      return;
-    }
-    prevEl.innerHTML = `<p class="dc3-c2__ptext">${esc(card.text)}</p>`;
-    prevBtn.setAttribute('href', showHref(card.text));
-    prevBtn.removeAttribute('aria-disabled');
-  }
-
-  function draw() {
-    const cards = inSit();
-    const addBtn = root.querySelector('#c2-add');
-    if (addBtn) addBtn.hidden = !cards.length;
-    titleEl.textContent = `${labelOf(sit)} 카드 ${cards.length}장`;
-    if (!cards.length) {
-      listHost.innerHTML = `<div class="empty dc3-empty">${illustSlot('app-empty-cards')}
-        <p class="empty__title">${esc(labelOf(sit))} 카드가 아직 없어요</p>
-        <p class="empty__text">자주 하는 부탁 한 줄이면 충분해요.</p>
-        ${button({ label: '첫 카드 추가', variant: 'primary', icon: 'plus', id: 'c2-first' })}</div>`;
-      fillIllust(listHost);
-      enhance(listHost);
-      listHost.querySelector('#c2-first').addEventListener('click', () => openEditor());
-      drawPreview(null);
-      return;
-    }
-    if (!selId || !cards.some((c) => c.id === selId)) selId = cards[0].id;
-    listHost.innerHTML = `<ul class="dc3-cardlist">${cards.map((c, i) => `
-      <li class="dc3-cardrow${c.id === selId ? ' is-sel' : ''}" data-id="${c.id}">
-        <button type="button" class="dc3-cardrow__text" data-pick="${c.id}">
-          <span>${esc(c.text)}</span>
-          ${c.pinned ? `<span class="dc3-pin">${icon('heart-fill', { size: 'xs' })}자주 씀</span>` : ''}
-        </button>
-        <span class="dc3-cardrow__acts">
-          ${mode === 'order'
-    ? `${iconButton({ icon: 'caret-down', label: '위로', cls: 'dc3-up', attrs: { 'data-up': c.id, ...(i === 0 ? { disabled: true } : {}) } })}
-             ${iconButton({ icon: 'caret-down', label: '아래로', attrs: { 'data-down': c.id, ...(i === cards.length - 1 ? { disabled: true } : {}) } })}`
-    : `${iconButton({ icon: c.pinned ? 'heart-fill' : 'heart', label: c.pinned ? '자주 쓰는 말에서 빼기' : '자주 쓰는 말로 두기', attrs: { 'data-pin': c.id, 'aria-pressed': c.pinned ? 'true' : 'false' } })}
-             ${iconButton({ icon: 'pencil', label: '고치기', attrs: { 'data-edit': c.id } })}`}
-        </span>
-      </li>`).join('')}</ul>`;
-    enhance(listHost);
-    drawPreview(store.cards.find((c) => c.id === selId));
-  }
-
-  function move(id, d) {
-    const cards = inSit();
-    const i = cards.findIndex((c) => c.id === id);
-    const j = i + d;
-    if (j < 0 || j >= cards.length) return;
-    const a = store.cards.indexOf(cards[i]);
-    const b = store.cards.indexOf(cards[j]);
-    [store.cards[a], store.cards[b]] = [store.cards[b], store.cards[a]];
-    selId = id;
-    haptic('select');
-    draw();
-  }
-
-  function openEditor(card) {
-    let chosen = card?.situation ?? sit;
-    const body = `${field({ label: '상대에게 보여 줄 말', multiline: true, value: card?.text ?? '', placeholder: '예: 처방전은 어디서 받나요?', id: 'c2-f-text' })}
-      <div class="dc3-scrollseg">${segmented({ label: '상황', value: chosen, options: CARD_SITUATIONS.map((s) => ({ value: s.key, label: s.label })), id: 'c2-f-sit' })}</div>`;
-    const acts = [];
-    if (card) {
-      acts.push({
-        label: '삭제', variant: 'secondary',
-        onClick: () => {
-          store.cards = store.cards.filter((c) => c.id !== card.id);
-          toast('카드를 지웠어요', { icon: 'trash' });
-          draw();
-        },
+  ta.addEventListener('input', () => { keep(); sync(); });
+  const leave = (place, id) => { drafts.delete(key); ui.place = place; ui.sel = id; ctx.go('/cards'); };
+  const save = () => {
+    const text = clean();
+    if (!text) { box.classList.add('is-error'); ta.setAttribute('aria-invalid', 'true'); ta.focus(); haptic('err'); return; }
+    const at = places.size ? [...places] : ['often'];
+    const c = card ?? addCard(text, at);
+    if (card) changeCard(card, text, at);
+    toast(card ? '고쳤어요' : '카드를 추가했어요'); haptic('ok');
+    leave(placesOf(c).includes(ui.place) ? ui.place : placesOf(c)[0], c.id);
+  };
+  form.addEventListener('submit', (e) => { e.preventDefault(); save(); });
+  wrap.addEventListener('click', (e) => {
+    const p = e.target.closest('[data-place]'); const item = e.target.closest('[data-card]'); const idea = e.target.closest('[data-idea]');
+    if (p && form.contains(p)) {
+      const k = p.dataset.place; if (places.has(k)) places.delete(k); else places.add(k);
+      p.setAttribute('aria-pressed', String(places.has(k))); keep(); haptic('select');
+    } else if (p) {
+      ui.place = p.dataset.place;
+      p.parentElement.querySelectorAll('[data-place]').forEach((b) => b.setAttribute('aria-pressed', String(b === p)));
+      root.querySelector('[data-list]').innerHTML = listHtml(card?.id); haptic('select');
+    } else if (item) ctx.go(`/cards/edit?id=${encodeURIComponent(item.dataset.card)}`);
+    else if (idea) { const c = addCard(idea.dataset.idea, [ui.place]); toast('카드를 추가했어요'); root.querySelector('[data-list]').innerHTML = listHtml(card?.id); haptic('ok'); ui.sel = c.id; }
+    else if (e.target.closest('[data-save]')) save();
+    else if (e.target.closest('[data-full]')) ctx.go(`${showHref(clean())}&from=edit`);
+    else if (e.target.closest('[data-close-edit]')) drafts.delete(key);
+    else if (e.target.closest('[data-del]')) {
+      openAsk({
+        title: '이 카드를 지울까요?', text: `'${card.text}'`,
+        actions: [{ label: '지우기', onClick: () => { removeCard(card); toast('카드를 지웠어요'); leave(ui.place, null); } }, { label: '그대로 두기' }],
       });
-    } else acts.push({ label: '취소', variant: 'secondary' });
-    acts.push({
-      label: '저장', variant: 'primary', keepOpen: true,
-      onClick: (e, close) => {
-        const ta = document.getElementById('c2-f-text');
-        const v = ta.value.trim();
-        if (!v) { ta.closest('.field').classList.add('is-error'); ta.focus(); return; }
-        if (card) { card.text = v; card.situation = chosen; } else { const c = { id: newCardId(), situation: chosen, text: v }; store.cards.push(c); selId = c.id; }
-        sit = chosen;
-        toast(card ? '고쳤어요' : '카드를 추가했어요');
-        close();
-        drawSeg();
-        draw();
-      },
-    });
-    openSheet({ title: card ? '카드 고치기' : '카드 추가', body, actions: acts });
-    document.getElementById('c2-f-sit')?.addEventListener('seg:change', (e) => { chosen = e.detail.value; });
-    setTimeout(() => document.getElementById('c2-f-text')?.focus(), 60);
-  }
-
-  listHost.addEventListener('click', (e) => {
-    const pick = e.target.closest('[data-pick]');
-    const pin = e.target.closest('[data-pin]');
-    const edit = e.target.closest('[data-edit]');
-    const up = e.target.closest('[data-up]');
-    const down = e.target.closest('[data-down]');
-    if (pick) { selId = Number(pick.dataset.pick); draw(); }
-    else if (pin) { const c = store.cards.find((x) => x.id === Number(pin.dataset.pin)); c.pinned = !c.pinned; haptic('select'); toast(c.pinned ? '자주 쓰는 말로 뒀어요' : '자주 쓰는 말에서 뺐어요', { icon: 'check-circle' }); draw(); }
-    else if (edit) openEditor(store.cards.find((x) => x.id === Number(edit.dataset.edit)));
-    else if (up) move(Number(up.dataset.up), -1);
-    else if (down) move(Number(down.dataset.down), 1);
+    }
   });
-  root.querySelector('#c2-add').addEventListener('click', () => openEditor());
-
-  drawSeg();
-  draw();
+  const onKey = (e) => { if (e.key === 'Escape') { drafts.delete(key); (window.liplabBack ? window.liplabBack() : ctx.back()); } };
+  document.addEventListener('keydown', onKey);
+  return () => { document.removeEventListener('keydown', onKey); stopKb(); field.end(); };
 }

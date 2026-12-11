@@ -1,110 +1,42 @@
-// ST4 · 스토리 화 마침 — 완주 배지 · 장면 그림 목록 · 다음 화 (도카 아이템 보상 제외)
-import { appHeader, button, progress, esc } from '../components.js';
-import { staggerIn } from '../motion.js';
-import {
-  getEpisode,
-  creditLine,
-  STORY_SCENE_ART,
-  markEpisodeDone,
-  seasonDoneCount,
-} from './story-data.js';
-import { ensureStoryCSS, badgeArt, sceneThumbArt, SEASON_PALETTES } from './story-art.js';
+// ST4 · 화 마침: 다음 이야기가 크게. 마지막 화면 다음 시즌의 표지와 첫 화
+import { nQuit, nButton, esc } from '../nd.js';
+import { STORY_SEASONS, getEpisode, markEpisodeDone } from './story-data.js';
+import { nkScene, nkCover, storyName, curly } from './nd-talk-parts.js';
+
+export const nd = true;
+
+/** '다음 화:' 같은 앞말을 떼고 마지막 한 마디만. 따옴표가 잘리면 통째로 쓴다 */
+function teaser(text) {
+  const all = String(text || '').replace(/^다음 화:\s*/, '').trim();
+  const last = all.split(/(?<=[.?!]'?)\s+/).pop();
+  return (last.match(/'/g) || []).length % 2 || last.length < 12 ? all : last;
+}
+const obj = (name) => { const c = name.charCodeAt(name.length - 1) - 0xac00; return `${name}${c >= 0 && c < 11172 && c % 28 ? '을' : '를'}`; };
 
 export function render(ctx) {
-  ensureStoryCSS();
-  const sNum = Number(ctx?.query?.get('s')) || 1;
-  const epNum = Number(ctx?.query?.get('ep')) || 1;
-  const { season, ep } = getEpisode(sNum, epNum);
-  const prog = markEpisodeDone(season.n, ep.n);
-  const doneCnt = seasonDoneCount(prog, season);
-  const nextEp = season.episodes.find((e) => e.n === ep.n + 1);
-  const pal = SEASON_PALETTES[season.n] || SEASON_PALETTES[1];
-
-  // 이 화에서 열어 본 장면 그림 ID 집합
-  const seenArt = new Set();
-  season.episodes.forEach((e) => {
-    if (e.n <= ep.n || prog.done?.[`s${season.n}-e${e.n}`]) {
-      (e.scenes || []).forEach((sc) => { if (sc.artId) seenArt.add(sc.artId); });
-    }
-  });
-
-  const artCards = (season.sceneArtIds || []).slice(0, 6).map((aid) => {
-    const info = STORY_SCENE_ART[aid] || { id: aid, title: '이야기 장면' };
-    const unlocked = seenArt.has(aid);
-    return `<div class="st-art-item${unlocked ? '' : ' is-locked'}" style="--st-pal-soft:${pal.soft}">
-      <div class="st-art-thumb-wrap">
-        ${sceneThumbArt(aid, season.n, { unlocked })}
-        <span class="st-art-chip ${unlocked ? 'is-open' : 'is-lock'}">${unlocked ? '열림' : '잠김'}</span>
-      </div>
-      <strong class="st-art-title">${esc(info.title)}</strong>
-    </div>`;
-  }).join('');
-
-  return `<div class="page st-page st-done-page">
-    ${appHeader({ title: `시즌 ${season.n} · ${ep.n}화 마침`, back: `#/story?s=${season.n}`, settings: false })}
-
-    <div class="st-done-grid">
-      <section class="st-done-left" data-stagger aria-label="화 완료와 시즌 완주 배지">
-        <div class="st-hero__meta">
-          <span class="st-num-tag num">시즌 ${season.n} · ${ep.n}화 완료</span>
-          <span class="st-state-tag is-ready num">${doneCnt}/${season.episodeCount}화</span>
-        </div>
-        <h1 class="st-done-title">‘${esc(ep.title)}’을 마쳤어요</h1>
-
-        <div class="st-badge-card" style="--st-pal-bg:${pal.bg};--st-pal-accent:${pal.accent}">
-          ${badgeArt(season.n, { size: 64 })}
-          <div class="st-badge-body">
-            <span class="st-badge-tag">시즌 ${season.n} 완주 배지</span>
-            <strong class="st-badge-name">${esc(season.badge.name)}</strong>
-          </div>
-        </div>
-
-        ${nextEp ? `<div class="st-next-teaser">
-          <span class="st-next-teaser__chip">다음 화 예고</span>
-          <strong class="st-next-teaser__title">${nextEp.n}화 · ${esc(nextEp.title)}</strong>
-        </div>` : ''}
-
-        <div>
-          <div class="st-sec-head" style="margin-bottom:6px">
-            <span class="st-sec-count">시즌 완주 배지 진행</span>
-            <strong class="st-sec-count num">${doneCnt} / ${season.episodeCount}화</strong>
-          </div>
-          ${progress({ value: doneCnt, max: season.episodeCount, size: 'tank', label: '시즌 진행률' })}
-        </div>
-
-        <div class="st-actions-row st-done-actions">
-          ${nextEp
-            ? button({
-                label: `다음 화(${nextEp.n}화) 보기`,
-                variant: 'primary',
-                iconRight: 'arrow-right',
-                href: `#/story/intro?s=${season.n}&ep=${nextEp.n}`,
-              })
-            : button({
-                label: '다른 시즌 고르기',
-                variant: 'primary',
-                iconRight: 'arrow-right',
-                href: '#/story',
-              })}
-          ${button({ label: '시즌 목록', variant: 'secondary', href: `#/story?s=${season.n}` })}
-        </div>
-      </section>
-
-      <section class="st-done-right" data-stagger aria-label="시즌 장면 그림 목록">
-        <div class="st-sec-head" style="margin-bottom:0">
-          <h2 class="st-sec-title">장면 그림 목록</h2>
-          <span class="st-sec-count num">${seenArt.size}/${(season.sceneArtIds || []).length}장 열림</span>
-        </div>
-        <div class="st-art-grid">${artCards}</div>
-      </section>
-    </div>
-
-    <footer class="st-credit-foot">
-      <span>${esc(creditLine(season))}</span>
-    </footer>
+  const { season, ep } = getEpisode(Number(ctx.query.get('s')) || 1, Number(ctx.query.get('ep')) || 1);
+  const next = season.episodes.find((e) => e.n === ep.n + 1);
+  const list = `#/story?s=${season.n}`;
+  let title = `${ep.n}화를 마쳤어요`; let art; let name; let say; let main; let out = list;
+  if (next) {
+    art = `<div class="nk-open__art">${nkScene(next.scenes?.[0]?.artId, season.n)}</div>`;
+    name = next.title; say = teaser(ep.cliffhanger);
+    main = { label: `${next.n}화 보기`, href: `#/story/play?s=${season.n}&ep=${next.n}` };
+  } else {
+    const ns = STORY_SEASONS.find((s) => s.n === season.n + 1);
+    title = `${obj(storyName(season))} 다 봤어요`; out = '#/story';
+    art = `<div class="nk-open__art is-cover">${nkCover((ns ?? season).n)}</div>`;
+    name = ns ? storyName(ns) : ''; say = ns?.ready ? ns.episodes[0].summary : ns ? '곧 열려요' : '';
+    if (ns?.ready) main = { label: `${storyName(ns)} 1화 보기`, href: `#/story/play?s=${ns.n}&ep=1` };
+  }
+  return `<div class="n-focus nk-open nk-open--done">
+    <section class="n-stage"><div class="n-topbar">${nQuit({ href: out, label: '나가기' }).replace(' data-nav-back', '')}<h1 class="n-t-card">${esc(title)}</h1></div>${art}</section>
+    <section class="n-choose"><div class="nk-open__say">${name ? `<div><p class="n-t-card n-c-sub">다음 이야기</p><h2 class="n-t-title">${esc(curly(name))}</h2></div>` : ''}${say ? `<p class="n-t-body">${esc(curly(say))}</p>` : ''}</div>
+      <div class="nk-open__acts">${main ? `${nButton({ label: '나가기', href: out })}${nButton({ ...main, kind: 'main' })}` : nButton({ label: '나가기', kind: 'main', href: out })}</div></section>
   </div>`;
 }
 
-export function mount(root) {
-  staggerIn(root);
+export function mount(root, ctx) {
+  const { season, ep } = getEpisode(Number(ctx.query.get('s')) || 1, Number(ctx.query.get('ep')) || 1);
+  if (season.ready) markEpisodeDone(season.n, ep.n);
 }

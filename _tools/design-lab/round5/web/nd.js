@@ -1,0 +1,298 @@
+// 립랩 새 디자인(피그마 'LipLab New') · 공통 부품
+// - 부품은 '문자열을 돌려주는 함수'다. 화면의 render()에서 이어 붙여 쓴다.
+// - 모양은 nd.css 의 n- 이름이 정한다. 화면 파일에서는 색·글자 크기를 직접 쓰지 않는다.
+// - 고르는 칸과 켜고 끄기는 installNd()가 한 번만 눌림을 붙이고, 바뀌면 이벤트로 알려 준다.
+//     고르는 칸: el.addEventListener('n-pick', (e) => e.detail.value)
+//     켜고 끄기: el.addEventListener('n-switch', (e) => e.detail.on)
+
+import { ND_ICONS } from './nd-icons.js';
+import { reducedMotion } from './motion.js';
+
+/* ───────── 기본 도구 ───────── */
+export function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+export const at = (o = {}) => Object.entries(o)
+  .filter(([, v]) => v !== undefined && v !== null && v !== false)
+  .map(([k, v]) => (v === true ? ` ${k}` : ` ${k}="${esc(v)}"`)).join('');
+
+/** 아이콘. 이름은 nd-icons.js 참고 (today practice play cards records start stop listen talk alert more lips check again gear mic close back …) */
+export function nIcon(name, { size, cls = '' } = {}) {
+  return `<svg class="n-ico${cls ? ` ${cls}` : ''}" viewBox="0 0 24 24" fill="none" aria-hidden="true"${size ? ` style="width:${size}px;height:${size}px"` : ''}>${ND_ICONS[name] ?? ''}</svg>`;
+}
+
+/* ───────── 단추 ───────── */
+/** kind: 'main' 파란 단추 | 'plain' 연한 단추 | 'white' 카드 위 흰 단추 | 'text' 바탕 없는 글자 단추 | 'recording' 녹음 중 */
+export function nButton({ label, kind = 'plain', icon = '', iconEnd = '', href, id, block = false, disabled = false, type = 'button', cls = '', attrs = {} }) {
+  const c = `n-btn${kind === 'plain' ? '' : ` is-${kind}`}${block ? ' is-block' : ''}${cls ? ` ${cls}` : ''}`;
+  const inner = `${icon ? nIcon(icon) : ''}<span>${esc(label)}</span>${iconEnd ? nIcon(iconEnd) : ''}`;
+  if (href && !disabled) return `<a class="${c}"${at({ href, id, ...attrs })}>${inner}</a>`;
+  return `<button type="${type}" class="${c}"${at({ id, disabled, ...attrs })}>${inner}</button>`;
+}
+/** 뒤로: 실제로 온 화면으로 돌아간다(nav-back.js). href 는 기억이 없을 때 갈 곳 */
+export const nBack = ({ href = '#/today', label = '뒤로', id } = {}) => `<a class="n-sq"${at({ href, id, 'aria-label': label, 'data-nav-back': true })}>${nIcon('back')}</a>`;
+/** 그만하기(X). 물어보는 창을 먼저 띄우려면 href 없이 id 만 준다 */
+export const nQuit = ({ href, label = '그만하기', id } = {}) => (href
+  ? `<a class="n-sq is-quit"${at({ href, id, 'aria-label': label, 'data-nav-back': true })}>${nIcon('close')}</a>`
+  : `<button type="button" class="n-sq is-quit"${at({ id, 'aria-label': label })}>${nIcon('close')}</button>`);
+/** 둥근 듣기 단추. 들려주는 동안 el.classList.add('is-playing') 이면 멈추기 그림이 된다 */
+export const nRound = ({ id, label = '듣기', icon = 'start', stop = 'stop', kind = '', attrs = {} } = {}) => `<button type="button" class="n-round${kind ? ` is-${kind}` : ''}"${at({ id, 'aria-label': label, ...attrs })}>${nIcon(icon, { cls: 'n-round__go' })}${nIcon(stop, { cls: 'n-round__stop' })}</button>`;
+/** 듣기·보기 설정 단추(톱니바퀴) */
+export const nGear = ({ id, label = '듣기 설정' } = {}) => `<button type="button" class="n-gear"${at({ id, 'aria-label': label, 'aria-expanded': 'false', 'aria-haspopup': 'dialog' })}>${nIcon('gear')}</button>`;
+
+/* ───────── 위쪽 ───────── */
+export const PHOTO_SVG = '<svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="18" fill="var(--n-line)"/><path d="M18 20.2C21.4242 20.2 24.2 17.4242 24.2 14C24.2 10.5758 21.4242 7.8 18 7.8C14.5758 7.8 11.8 10.5758 11.8 14C11.8 17.4242 14.5758 20.2 18 20.2Z" fill="var(--n-ink-sub)"/><path d="M5.5 36C5.5 28.2 11 23.2 18 23.2C25 23.2 30.5 28.2 30.5 36H5.5Z" fill="var(--n-ink-sub)"/></svg>';
+export const nPhoto = (cls = '') => `<span class="n-photo${cls ? ` ${cls}` : ''}" data-n-photo>${PHOTO_SVG}</span>`;
+
+/** 제목 줄. back 을 주면 왼쪽에 뒤로, me 를 켜면 오른쪽에 프로필 사진(휴대폰·태블릿만) */
+export function nHead({ title, back = '', side = '', me = false, id } = {}) {
+  return `<header class="n-head">${back ? nBack({ href: back }) : ''}<h1 class="n-head__title n-t-title"${at({ id })}>${esc(title)}</h1>${side ? `<div class="n-head__side">${side}</div>` : ''}${me ? `<a class="n-head__me" href="#/settings" aria-label="프로필">${nPhoto()}</a>` : ''}</header>`;
+}
+/** 진행 막대와 '3 / 10' */
+export function nProgress({ value = 0, max = 10, id, label = '진행' } = {}) {
+  return `<div class="n-progress" role="progressbar"${at({ id, 'aria-label': label, 'aria-valuemin': 0, 'aria-valuemax': max, 'aria-valuenow': value })}><span class="n-progress__bar" style="--p:${max ? value / max : 0}"><i></i></span><span class="n-progress__num">${value} / ${max}</span></div>`;
+}
+export function setNProgress(el, value, max) {
+  if (!el) return;
+  el.setAttribute('aria-valuenow', value); el.setAttribute('aria-valuemax', max);
+  el.querySelector('.n-progress__bar')?.style.setProperty('--p', max ? value / max : 0);
+  const n = el.querySelector('.n-progress__num'); if (n) n.textContent = `${value} / ${max}`;
+}
+/** 시간 줄: 지금 시간 — 줄 — 전체 시간 */
+export const nTime = ({ now = '0:00', total = '0:00', p = 0, id } = {}) => `<div class="n-time"${at({ id })}><span data-now>${esc(now)}</span><span class="n-time__bar" style="--p:${p}"><i></i></span><span data-total>${esc(total)}</span></div>`;
+export const clock = (sec) => { const s = Math.max(0, Math.round(sec || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+export function setNTime(el, { now, total, p }) {
+  if (!el) return;
+  if (now !== undefined) el.querySelector('[data-now]').textContent = typeof now === 'number' ? clock(now) : now;
+  if (total !== undefined) el.querySelector('[data-total]').textContent = typeof total === 'number' ? clock(total) : total;
+  if (p !== undefined) el.querySelector('.n-time__bar').style.setProperty('--p', Math.max(0, Math.min(1, p)));
+}
+
+/* ───────── 답 칸 ───────── */
+/** size: 'practice'(한 글자 문제) | 'title'(낱말) | 'card' | 'body' */
+export function nAnswer({ label, value, size = 'title', id, attrs = {} }) {
+  return `<button type="button" class="n-answer"${at({ id, 'data-answer': value ?? label, ...attrs })}><span class="n-answer__text n-t-${size}">${esc(label)}</span></button>`;
+}
+const RESULT = { right: ['맞았어요', 'check'], wrong: ['틀렸어요', 'close'], reveal: ['정답이에요', 'check'] };
+export const nResult = (state, text) => `<span class="n-result is-${state}"><span class="n-result__mark">${nIcon(RESULT[state][1])}</span>${esc(text ?? RESULT[state][0])}</span>`;
+/** 답 칸에 결과 표시. state: 'right' 맞음 | 'wrong' 고른 것이 틀림 | 'reveal' 정답 알려 주기 | '' 지우기 */
+export function markAnswer(el, state, text) {
+  if (!el) return;
+  el.classList.remove('is-picked', 'is-right', 'is-wrong', 'is-reveal');
+  el.querySelector('.n-result')?.remove();
+  if (!state) return;
+  el.classList.add(`is-${state}`);
+  el.insertAdjacentHTML('beforeend', nResult(state, text));
+}
+
+/* ───────── 고르기 · 켜고 끄기 · 목록 · 입력 ───────── */
+export function nPick({ options, value, label, id, cls = '' }) {
+  return `<div class="n-pick${cls ? ` ${cls}` : ''}" role="group" data-n-pick${at({ id, 'aria-label': label })}>${options.map((o) => {
+    const v = typeof o === 'string' ? o : o.value; const l = typeof o === 'string' ? o : o.label;
+    return `<button type="button" class="n-pick__opt" data-value="${esc(v)}" aria-pressed="${String(v) === String(value)}">${esc(l)}</button>`;
+  }).join('')}</div>`;
+}
+export const nSwitch = ({ on = false, label, id, attrs = {} }) => `<button type="button" class="n-switch" role="switch" data-n-switch${at({ id, 'aria-checked': String(!!on), 'aria-label': label, ...attrs })}></button>`;
+export const nSwitchRow = ({ label, on, id, icon = '', attrs = {} }) => `<div class="n-switchrow">${icon ? nIcon(icon) : ''}<span class="n-switchrow__name">${esc(label)}</span>${nSwitch({ on, label, id, attrs })}</div>`;
+export function nRow({ icon = '', label, note = '', href, id, more = true, attrs = {} }) {
+  const tag = href ? 'a' : 'button';
+  return `<${tag} class="n-row"${at({ href, id, type: href ? undefined : 'button', ...attrs })}>${icon ? nIcon(icon) : ''}<span class="n-row__name">${esc(label)}</span>${note ? `<span class="n-row__note">${esc(note)}</span>` : ''}${more ? nIcon('more', { cls: 'n-row__more' }) : ''}</${tag}>`;
+}
+export function nField({ label, id, type = 'text', value = '', placeholder = '', help = '', error = false, attrs = {} }) {
+  const hid = help ? `${id}-help` : undefined;
+  return `<div class="n-field${error ? ' is-error' : ''}"><label class="n-field__label" for="${esc(id)}">${esc(label)}</label><input class="n-input"${at({ id, type, value, placeholder, 'aria-describedby': hid, 'aria-invalid': error ? 'true' : undefined, ...attrs })}/>${help ? `<p class="n-field__help" id="${hid}">${error ? nIcon('alert') : ''}<span>${esc(help)}</span></p>` : ''}</div>`;
+}
+
+/* ───────── 이번 주 · 소리 지도 선명도 ───────── */
+/** days: USER.week. 지난 날에 안 했으면 X, 오늘은 파란 테두리, 앞으로 올 날은 빈 동그라미 */
+export function nWeek(days) {
+  const now = days.findIndex((d) => d.today || d.state === 'today');
+  return `<div class="n-week" role="list" aria-label="이번 주 연습">${days.map((d, i) => {
+    const done = d.state === 'done';
+    const missed = !done && now >= 0 && i < now;
+    const say = done ? '했어요' : missed ? '못 했어요' : i === now ? '오늘' : '아직이에요';
+    return `<div class="n-day${done ? ' is-done' : ''}${missed ? ' is-missed' : ''}${i === now ? ' is-today' : ''}" role="listitem" aria-label="${esc(d.label)}요일 ${say}"><span aria-hidden="true">${esc(d.label)}</span><span class="n-day__mark" aria-hidden="true">${done ? nIcon('check') : missed ? nIcon('close') : ''}</span></div>`;
+  }).join('')}</div>`;
+}
+export const nGauge = (on, total = 20) => `<div class="n-gauge" role="img" aria-label="소리 ${total}개 중 ${on}개">${Array.from({ length: total }, (_, i) => `<i${i < on ? ' class="is-on"' : ''}></i>`).join('')}</div>`;
+
+/* ───────── 소리 물결 ─────────
+   글자에서 첫소리와 모음을 읽어 모양을 만든다. 가로 0~1, 세로 -1~1 의 점.
+   ㅅ·ㅎ: 잘게 길게 새는 소리 / ㅈ·ㅊ: 잠깐 멈췄다 터지며 새는 소리 / ㄱ·ㄷ·ㅂ: 짧게 터짐 / ㅁ·ㄴ·ㄹ: 부드럽게 울림 */
+const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+export function splitSyllable(ch) {
+  const c = String(ch || '').charCodeAt(0) - 0xac00;
+  if (Number.isNaN(c) || c < 0 || c > 11171) return { cho: '', jung: '' };
+  return { cho: CHO[Math.floor(c / 588)], jung: JUNG[Math.floor((c % 588) / 28)] };
+}
+const KIND = { ㅅ: 's', ㅆ: 's', ㅎ: 's', ㅈ: 'j', ㅉ: 'j', ㅊ: 'j', ㄱ: 'k', ㄲ: 'k', ㄷ: 'k', ㄸ: 'k', ㅂ: 'k', ㅃ: 'k', ㅋ: 'k', ㅌ: 'k', ㅍ: 'k', ㄴ: 'n', ㅁ: 'n', ㄹ: 'n' };
+const SPLIT = { s: 0.43, j: 0.3, k: 0.2, n: 0.28 };
+const VOWEL_TURNS = { ㅏ: 11, ㅓ: 10, ㅗ: 10.5, ㅜ: 8.5, ㅡ: 9.5, ㅣ: 14, ㅐ: 12, ㅔ: 12.5 };
+function onsetY(kind, t, dense = 1) { // t 0~1
+  if (kind === 's') return 0.24 * Math.sin(t * Math.PI * 2 * 8 * dense) * (0.82 + 0.18 * Math.sin(t * 9)) * Math.min(1, t * 12, 1);
+  if (kind === 'j') { if (t < 0.4) return 0.02 * Math.sin(t * 60); const u = (t - 0.4) / 0.6; return 0.62 * Math.sin(u * Math.PI * 2 * 2.9) * Math.exp(-u * 2.1); }
+  if (kind === 'k') { if (t < 0.55) return 0; const u = (t - 0.55) / 0.45; return 0.7 * Math.sin(u * Math.PI * 2 * 2) * Math.exp(-u * 1.8); }
+  return 0.3 * Math.sin(t * Math.PI * 2 * 4) * Math.min(1, t * 5);
+}
+function vowelY(jung, t) {
+  const turns = VOWEL_TURNS[jung] ?? 10.5;
+  const rise = Math.min(1, t * 5.5);
+  const fall = t < 0.34 ? 1 : Math.pow(Math.max(0, 1 - (t - 0.34) / 0.66), 1.25);
+  return 0.92 * rise * fall * Math.sin(t * Math.PI * 2 * turns + 0.2) * (0.94 + 0.06 * Math.sin(t * 21));
+}
+/** 한 글자의 물결 점. {split, onset:[[x,y]], vowel:[[x,y]], cho, jung} */
+export function soundShape(syl, n = 420, dense = 1) { // dense: 크게 볼 때 첫소리를 더 잘게
+  const { cho, jung } = splitSyllable(syl);
+  const kind = KIND[cho];
+  const split = kind ? SPLIT[kind] : 0;
+  const onset = []; const vowel = [];
+  for (let i = 0; i <= n; i += 1) {
+    const x = i / n;
+    if (x < split) onset.push([x, onsetY(kind, x / split, dense)]);
+    else vowel.push([x, vowelY(jung, (x - split) / (1 - split))]);
+  }
+  if (onset.length) onset.push(vowel[0]);
+  return { split, onset, vowel, cho: kind ? cho : '', jung };
+}
+/** 낱말·문장의 물결 점(글자마다 한 덩어리). seed 글자라 같은 말은 늘 같은 모양 */
+export function speechShape(text, n = 520) {
+  const s = [...String(text || '').replace(/[^가-힣\s]/g, '')];
+  const chars = s.length ? s : ['아'];
+  const pts = [];
+  for (let i = 0; i <= n; i += 1) {
+    const x = i / n; const k = Math.min(chars.length - 1, Math.floor(x * chars.length));
+    const u = x * chars.length - k; const ch = chars[k];
+    if (ch === ' ') { pts.push([x, 0]); continue; }
+    const code = ch.charCodeAt(0);
+    const amp = 0.45 + ((code * 7919) % 100) / 200;
+    const turns = 3 + ((code * 31) % 3);
+    pts.push([x, amp * Math.sin(Math.PI * Math.min(1, u * 1.04)) * Math.sin(u * Math.PI * 2 * turns)]);
+  }
+  return pts;
+}
+/** 점 → svg 길. 세로 -1~1 을 h 안에 pad 만큼 띄워 넣는다 */
+export function wavePath(pts, w, h, pad = 4) {
+  const mid = h / 2; const amp = h / 2 - pad;
+  return pts.map(([x, y], i) => `${i ? 'L' : 'M'}${(x * w).toFixed(1)} ${(mid - y * amp).toFixed(1)}`).join('');
+}
+/** 물결 바깥 면(연한 파랑). 점마다 둘레 크기를 부드럽게 이어 닫힌 길로 만든다 */
+export function waveBody(pts, w, h, pad = 4, grow = 0.06) {
+  const mid = h / 2; const amp = h / 2 - pad; const win = Math.max(4, Math.round(pts.length / 26));
+  const env = pts.map((_, i) => { let m = 0; for (let k = Math.max(0, i - win); k <= Math.min(pts.length - 1, i + win); k += 1) m = Math.max(m, Math.abs(pts[k][1])); return m; });
+  const soft = env.map((_, i) => { let s = 0; let c = 0; for (let k = Math.max(0, i - win); k <= Math.min(env.length - 1, i + win); k += 1) { s += env[k]; c += 1; } return Math.min(1, s / c + grow); });
+  const top = pts.map(([x], i) => `${i ? 'L' : 'M'}${(x * w).toFixed(1)} ${(mid - soft[i] * amp).toFixed(1)}`).join('');
+  const bot = [...pts].reverse().map(([x], i) => `L${(x * w).toFixed(1)} ${(mid + soft[pts.length - 1 - i] * amp).toFixed(1)}`).join('');
+  return `${top}${bot}Z`;
+}
+/** 첫소리를 색으로 보여 주는 물결 (오늘 · 소리 지도 · 복습). tone: 'blue' | 'point'. names 를 켜면 아래에 ㅅ · ㅗ */
+export function nSoundWave({ syl, tone = 'blue', names = false, thin = false, cls = '', label } = {}) {
+  const W = 413; const H = 97; const s = soundShape(syl);
+  const col = tone === 'point' ? 'var(--n-point)' : 'var(--n-blue)';
+  return `<div class="n-wave n-wave--sound${thin ? ' is-thin' : ''}${cls ? ` ${cls}` : ''}" role="img" aria-label="${esc(label ?? `${syl} 소리 모양`)}"><svg viewBox="0 0 ${W} ${H}"><path class="n-wave__vowel" d="${wavePath(s.vowel, W, H)}" style="stroke:var(--n-ink)"/>${s.onset.length ? `<path class="n-wave__onset" d="${wavePath(s.onset, W, H)}" style="stroke:${col}"/>` : ''}</svg>${names ? `<div class="n-wave__names" aria-hidden="true">${s.cho ? `<span style="left:${(s.split * 50).toFixed(1)}%">${s.cho}</span>` : '<span></span>'}<span style="left:${((1 + s.split) * 50).toFixed(1)}%">${s.jung}</span></div>` : ''}</div>`;
+}
+
+/* ───────── 얼굴 자리 ───────── */
+/** 3D 얼굴이 없을 때 보이는 빈 얼굴 */
+export const nFaceBlank = (cls = '') => `<div class="n-face${cls ? ` ${cls}` : ''}" aria-hidden="true"><svg viewBox="0 0 366 480" fill="var(--n-line)"><path d="M183 0C254 0 311 58 311 142C311 232 262 326 242 326V366C242 384 256 390 276 396C330 412 366 440 366 480H0C0 440 36 412 90 396C110 390 124 384 124 366V326C104 326 55 232 55 142C55 58 112 0 183 0Z"/></svg></div>`;
+
+/* ───────── 떠 있는 창 ───────── */
+function trap(win, close) {
+  return (e) => {
+    if (e.key === 'Escape') { e.stopPropagation(); close(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...win.querySelectorAll('a[href],button:not(:disabled),input,textarea,select,[tabindex="0"]')].filter((x) => x.offsetParent !== null);
+    if (!f.length) { e.preventDefault(); return; }
+    const first = f[0]; const last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === win)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
+}
+function openOver(html, { cls, onClose, closeOnBack = true }) {
+  const root = document.getElementById('overlay-root') ?? document.body;
+  const over = document.createElement('div');
+  over.className = `n-over ${cls}`;
+  over.innerHTML = html;
+  const win = over.querySelector('.n-win'); const prev = document.activeElement;
+  let closed = false;
+  const close = () => { if (closed) return; closed = true; document.removeEventListener('keydown', onKey, true); over.remove(); onClose?.(); prev?.focus?.({ preventScroll: true }); };
+  const onKey = trap(win, close);
+  over._close = close;
+  over.addEventListener('click', (e) => { if ((closeOnBack && e.target === over) || e.target.closest('[data-close]')) close(); });
+  document.addEventListener('keydown', onKey, true);
+  root.appendChild(over);
+  win.focus({ preventScroll: true });
+  return { over, win, close };
+}
+/** 듣기·보기 설정 창. anchor(톱니바퀴)를 주면 태블릿·PC에서는 그 옆에, 휴대폰은 아래쪽에 뜬다.
+    place: 'above' 단추 위쪽 오른쪽 맞춤 | 'beside' 단추 오른쪽. body 는 문자열. 돌려주는 값 {win, close} */
+export function openPanel({ title, body, anchor, width = 360, place = 'above', dim, onClose } = {}) {
+  const phone = window.matchMedia('(max-width: 599.98px)').matches;
+  const useDim = dim ?? phone;
+  const id = `n-win-${Date.now()}`;
+  const o = openOver(`<section class="n-win" role="dialog" aria-modal="true" aria-labelledby="${id}" tabindex="-1" style="--n-win-w:${width}px"><div class="n-win__head"><h2 class="n-t-card" id="${id}">${esc(title)}</h2><button type="button" class="n-win__close" data-close>닫기</button></div>${body}</section>`, {
+    cls: `is-panel${useDim ? ' has-dim' : ''}${anchor && !phone ? ' is-placed' : ''}`,
+    onClose: () => { anchor?.setAttribute('aria-expanded', 'false'); onClose?.(); },
+  });
+  anchor?.setAttribute('aria-expanded', 'true');
+  if (anchor && !phone) {
+    const r = anchor.getBoundingClientRect(); const b = o.win.getBoundingClientRect(); const m = innerWidth >= 1024 ? 20 : 56;
+    let left = place === 'beside' ? r.right - 22 : r.right + 264 - b.width;
+    let top = place === 'beside' ? r.top - 12 - b.height : r.top - 26 - b.height;
+    left = Math.max(m, Math.min(left, innerWidth - b.width - m));
+    top = Math.max(20, Math.min(top, innerHeight - b.height - 20));
+    o.win.style.left = `${left}px`; o.win.style.top = `${top}px`;
+  }
+  return o;
+}
+/** 물어보는 창. actions: [{label, kind, onClick, href}] 왼쪽부터. 누르면 닫힌다(keepOpen 이면 그대로) */
+export function openAsk({ title, text = '', body = '', actions = [], onClose } = {}) {
+  const id = `n-ask-${Date.now()}`;
+  const o = openOver(`<section class="n-win" role="dialog" aria-modal="true" aria-labelledby="${id}" tabindex="-1"><div><h2 class="n-t-card" id="${id}">${esc(title)}</h2>${text ? `<p class="n-win__text">${esc(text)}</p>` : ''}</div>${body}<div class="n-btns">${actions.map((a, i) => nButton({ label: a.label, kind: a.kind ?? (i === actions.length - 1 ? 'main' : 'plain'), href: a.href, attrs: { 'data-act': i } })).join('')}</div></section>`, { cls: 'is-ask has-dim', onClose });
+  o.over.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (!b) return; const a = actions[Number(b.dataset.act)]; if (!a?.keepOpen) o.close(); a?.onClick?.(e, o.close); });
+  return o;
+}
+export function closeNdOverlays() { document.querySelectorAll('#overlay-root .n-over').forEach((o) => o._close?.()); }
+
+/* ───────── 한 번만 붙이는 눌림 ───────── */
+let installed = false;
+export function installNd() {
+  if (installed) return; installed = true;
+  document.addEventListener('click', (e) => {
+    const opt = e.target.closest?.('[data-n-pick] .n-pick__opt');
+    if (opt) {
+      const box = opt.closest('[data-n-pick]');
+      box.querySelectorAll('.n-pick__opt').forEach((x) => x.setAttribute('aria-pressed', String(x === opt)));
+      box.dispatchEvent(new CustomEvent('n-pick', { detail: { value: opt.dataset.value, el: opt }, bubbles: true }));
+      return;
+    }
+    const sw = e.target.closest?.('[data-n-switch]');
+    if (sw) {
+      const on = sw.getAttribute('aria-checked') !== 'true';
+      sw.setAttribute('aria-checked', String(on));
+      sw.dispatchEvent(new CustomEvent('n-switch', { detail: { on, id: sw.id }, bubbles: true }));
+    }
+  });
+}
+/** 옆 메뉴의 이름 바꾸기 (로그인하거나 이름을 고쳤을 때) */
+export function setShellUser({ name } = {}) { if (name) document.querySelectorAll('[data-n-user]').forEach((el) => { el.textContent = name; }); }
+
+/** 살짝 나타나기. 움직임 줄이기면 아무것도 하지 않는다 */
+export function appear(el, { y = 8, ms = 240 } = {}) {
+  if (!el || reducedMotion() || !el.animate) return;
+  el.animate([{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: 'none' }], { duration: ms, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+}
+
+/* ───────── 끝난 화면 (연습 완료 · 놀이 끝 · 대화 마침 · 이야기 마침이 같은 틀) ─────────
+   왼쪽(위) 하늘색: 그만하기 X · 제목 · 큰 숫자 · 그림(막대나 눈금) / 오른쪽(아래): 제목 · 목록 · 단추 두 개
+   actions 는 [하고 싶은 것(파랑), 나가기] 차례. PC는 위아래, 휴대폰·태블릿은 [나가기][파랑] 나란히 */
+export function nDone({ exit = '#/today', title, big = '', unit = '', art = '', sideTitle = '', side = '', actions = [], cls = '' }) {
+  return `<div class="n-focus n-done${cls ? ` ${cls}` : ''}">
+    <section class="n-stage"><div class="n-topbar">${nQuit({ href: exit, label: '나가기' })}</div><h1 class="n-stage__q n-t-title">${esc(title)}</h1><div class="n-done__sum">${big ? `<p class="n-done__big"><strong class="n-t-practice n-num">${esc(big)}</strong>${unit ? `<span class="n-done__unit">${esc(unit)}</span>` : ''}</p>` : ''}${art}</div></section>
+    <section class="n-choose"><div class="n-done__side">${sideTitle ? `<h2 class="n-t-card">${esc(sideTitle)}</h2>` : ''}${side}</div><div class="n-done__acts">${actions.map((a, i) => nButton({ kind: i === 0 ? 'main' : 'plain', ...a })).join('')}</div></section>
+  </div>`;
+}
+/** 문제마다 막대 하나: 맞힌 것은 파랑, 아닌 것은 연한 파랑 */
+export const nBars = (oks, label = '') => `<div class="n-bars" role="img" aria-label="${esc(label || `${oks.length}개 중 ${oks.filter(Boolean).length}개 맞음`)}">${oks.map((ok) => `<i${ok ? ' class="is-on"' : ''}></i>`).join('')}</div>`;
+/** 목록 한 줄: 큰 글자 + 오른쪽 둥근 듣기 단추 */
+export const nPlayLine = ({ text, label, attrs = {}, cls = '' }) => `<div class="n-playline${cls ? ` ${cls}` : ''}"><span class="n-playline__text n-t-title">${Array.isArray(text) ? text.map((t) => `<span>${esc(t)}</span>`).join('') : esc(text)}</span><button type="button" class="n-playbtn"${at({ 'aria-label': label ?? '듣기', ...attrs })}>${nIcon('start', { cls: 'n-round__go' })}${nIcon('stop', { cls: 'n-round__stop' })}</button></div>`;

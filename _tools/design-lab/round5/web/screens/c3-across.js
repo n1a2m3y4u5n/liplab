@@ -1,171 +1,159 @@
-// C3 · 마주 보고 글로 (전체 화면) — 휴대폰에서는 위 절반 기본 180° 돌림, PC에서는 정방향 분할 + 180° 돌리기 토글.
-import { iconButton, button, icon, esc } from '../components.js';
+// C3 · 마주 보고 글로 (피그마 확정 · 한 마디씩 크게)
+// 휴대폰·태블릿: 위 절반이 상대 쪽(거꾸로)이라 내가 쓴 말이 크게 보이고, 아래 절반에는 상대가 한 말이 크게 보인다.
+// PC: 왼쪽은 상대가 한 말, 오른쪽은 내가 쓴 말. 나눈 말은 쌓지 않고, 닫으면 지워진다.
+// 상황: 처음 · 나누는 중(?state=talk 로 예시를 볼 수 있다) · 상대가 말하는 중 · 상대가 글로 쓰는 중 · 자주 쓰는 말 고르기 · 닫기 전에
+import { nButton, openAsk, appear, esc } from '../nd.js';
 import { HOSPITAL_PHRASES, QUICK_CARDS } from '../data.js';
-import { haptic } from '../motion.js';
-import './dc3-extra.js';
+import { haptic, reducedMotion } from '../motion.js';
+import { ensureCards, cardsAt, bigText, oneLine, followKeyboard } from './nd-cards.js';
 
-const LISTEN_ON_TEXT = HOSPITAL_PHRASES[10].text; // '다음 주 수요일에 다시 오세요.'
+export const nd = true;
 
-const START = [
-  { from: 'other', text: HOSPITAL_PHRASES[0].text },
-  { from: 'me', text: QUICK_CARDS[5] },
-];
+// 말소리를 글로 바꾸는 서버가 아직 없어 정해진 예시 문장이 나온다. 화면에도 '예시'라고 적는다.
+const HEARD = HOSPITAL_PHRASES[10].text;
 
-const QUICK_BY_SIDE = {
-  me: QUICK_CARDS.slice(0, 4),
-  other: HOSPITAL_PHRASES.slice(3, 7).map((p) => p.text),
-};
-
-const isMobileWidth = () => typeof window !== 'undefined' && window.innerWidth < 1024;
-
-function half(side, flipped = false) {
-  const mine = side === 'me';
-  const quick = QUICK_BY_SIDE[side];
-  const otherLabel = flipped ? '맞은편 사람 쪽 (180도 돌림)' : '맞은편 사람 쪽';
-  return `<section class="dc3-c3__half ${mine ? 'is-me' : `is-other${flipped ? ' is-flipped' : ''}`}" data-side="${side}" aria-label="${mine ? '내 쪽' : otherLabel}">
-    <div class="dc3-c3__log" data-log="${side}" role="log" aria-live="polite"></div>
-    <div class="dc3-c3__side">
-      <p class="dc3-c3__sidelabel">${mine ? '내 쪽 · 자주 쓰는 말' : '맞은편 사람 · 자주 하는 말'}</p>
-      <div class="dc3-c3__qbar" data-qbar="${side}">
-        ${iconButton({ icon: 'caret-left', label: '이전 빠른 말', cls: 'dc3-c3__qnav', attrs: { 'data-qprev': side } })}
-        <button type="button" class="dc3-c3__q dc3-c3__qcur" data-ins="${side}" data-qcur="${side}" data-text="${esc(quick[0])}">${esc(quick[0])}</button>
-        ${iconButton({ icon: 'caret-right', label: '다음 빠른 말', cls: 'dc3-c3__qnav', attrs: { 'data-qnext': side } })}
-        <button type="button" class="dc3-c3__qtoggle" data-qtoggle="${side}" aria-expanded="false">목록</button>
-      </div>
-      <div class="dc3-c3__quick" data-qlist="${side}">${quick.map((t) => `<button type="button" class="dc3-c3__q" data-ins="${side}" data-text="${esc(t)}">${esc(t)}</button>`).join('')}</div>
-    </div>
-    <form class="dc3-c3__compose" data-form="${side}">
-      <label class="sr-only" for="c3-in-${side}">${mine ? '내가 보낼 글' : '맞은편 사람이 보낼 글'}</label>
-      <input class="field__input" id="c3-in-${side}" autocomplete="off" placeholder="${mine ? '여기에 쓰세요' : '여기에 써 주세요'}">
-      ${button({ label: '보내기', variant: mine ? 'primary' : 'secondary', icon: 'arrow-right', cls: 'dc3-c3__send' })}
-    </form>
-  </section>`;
-}
+const compose = (side, label) => `<form class="nc-x__compose" data-form="${side}" novalidate><label class="sr-only" for="nc-in-${side}">${label}</label><input class="n-input" id="nc-in-${side}" type="text" autocomplete="off" enterkeyhint="send" maxlength="120" placeholder="여기에 쓰세요"><button type="submit" class="n-btn is-main"><span>보내기</span></button></form>`;
+const textBox = (side) => `<div class="nc-x__text" data-box="${side}"><p class="nc-x__label n-t-sub n-c-sub" data-label="${side}" hidden></p><p class="nc-big" data-big="${side}"></p><p class="nc-x__hint n-t-title n-c-sub" data-hint="${side}"></p></div>`;
 
 export function render() {
-  const flipped = isMobileWidth();
-  return `<div class="page dc3-c3">
-    ${half('other', flipped)}
-    <div class="dc3-c3__mid">
-      ${iconButton({ icon: 'x', label: '카드로 돌아가기', href: '#/cards' })}
-      <span class="dc3-c3__title only-pc">마주 보고 글로</span>
-      <span class="sr-only only-mobile">마주 보고 글로</span>
-      <div class="dc3-c3__mid-acts">
-        <button type="button" class="btn btn-chip is-line dc3-c3__flip" id="c3-flip" aria-pressed="${flipped}" aria-label="맞은편 화면 180도 돌리기">
-          ${icon('flip', { size: 'sm' })}
-          <span class="only-pc">180° 돌리기</span>
-          <span class="only-mobile">돌리기</span>
-        </button>
-        <label class="dc3-c3__dict"><span>받아 적기</span><span class="switch"><input type="checkbox" role="switch" id="c3-dict"><span class="switch__track"></span><span class="switch__thumb"></span></span></label>
+  return `<div class="nc-x" data-mode="idle">
+    <h1 class="sr-only">마주 보고 글로</h1>
+    <section class="nc-x__half is-other" aria-label="상대 쪽">
+      <p class="nc-pc n-t-card" data-who>상대</p>
+      ${textBox('other')}
+      <div class="nc-x__acts" data-acts="other">
+        ${nButton({ label: '말하기', kind: 'white', attrs: { 'data-speak': true } })}${nButton({ label: '글로 쓰기', kind: 'white', attrs: { 'data-owrite': true } })}${nButton({ label: '말하기 끝', kind: 'recording', icon: 'stop', attrs: { 'data-speak-end': true } })}
       </div>
-    </div>
-    ${half('me', false)}
-    <p class="dc3-c3__foot" id="c3-foot">대화는 이 화면에만 있어요. 닫으면 지워져요.</p>
+      ${compose('other', '상대가 보낼 글')}
+    </section>
+    <section class="nc-x__half is-me" aria-label="내 쪽">
+      <p class="nc-pc n-t-card">나</p>
+      ${textBox('me')}
+      <div class="nc-x__quick" data-quick><p class="n-t-sub n-c-sub">누르면 바로 상대에게 보여요</p><div class="nc-list" data-qlist></div>${nButton({ label: '목록 닫기', block: true, attrs: { 'data-quick-close': true } })}</div>
+      ${compose('me', '내가 보낼 글')}
+      <div class="nc-x__acts" data-acts="me">
+        ${nButton({ label: '닫기', attrs: { 'data-leave': true } })}${nButton({ label: '자주 쓰는 말', cls: 'nc-x__often', attrs: { 'data-quick-open': true } })}${nButton({ label: '돌리기', cls: 'nc-mob', attrs: { 'data-turn': true, 'aria-label': '상대 쪽 돌리기' } })}
+      </div>
+    </section>
   </div>`;
 }
 
-export function mount(root, ctx) {
-  const msgs = START.map((m) => ({ ...m }));
-  let timer = 0;
-
-  const bubble = (m, side) => `<div class="dc3-msg ${m.from === side ? 'is-mine' : 'is-theirs'}"><span class="dc3-msg__who">${m.from === 'me' ? '나' : '상대'}${m.dictated ? ' · 받아 적음' : ''}</span><p>${esc(m.text)}</p></div>`;
-  const draw = () => {
-    root.querySelectorAll('[data-log]').forEach((el) => {
-      const side = el.dataset.log;
-      el.innerHTML = msgs.map((m) => bubble(m, side)).join('');
-      el.scrollTop = el.scrollHeight;
-    });
+/** 말하는 동안 움직이는 물결 */
+function waveLine(host) {
+  host.insertAdjacentHTML('beforeend', '<svg class="nc-x__wave" viewBox="0 0 344 68" preserveAspectRatio="none" aria-hidden="true"><path fill="none"/></svg>');
+  const path = host.querySelector('.nc-x__wave path'); let raf = 0;
+  const draw = (t) => {
+    let d = '';
+    for (let x = 0; x <= 344; x += 3) {
+      const u = x / 344; const env = Math.min(1, u * 9, (1 - u) * 9) * (0.62 + 0.3 * Math.sin(u * 11 + t * 1.7) * Math.cos(u * 5 - t));
+      d += `${x ? 'L' : 'M'}${x} ${(34 - 31 * env * Math.sin(u * Math.PI * 2 * 12.5 - t * 4)).toFixed(1)}`;
+    }
+    path.setAttribute('d', d);
   };
-  const send = (side, text) => {
-    const v = text.trim();
-    if (!v) return;
-    msgs.push({ from: side, text: v });
-    haptic('ok');
-    draw();
+  draw(0);
+  if (!reducedMotion()) { const go = (ms) => { draw(ms / 1000); raf = requestAnimationFrame(go); }; raf = requestAnimationFrame(go); }
+  return () => { cancelAnimationFrame(raf); host.querySelector('.nc-x__wave')?.remove(); };
+}
+
+export function mount(root, ctx) {
+  ensureCards();
+  const wrap = root.querySelector('.nc-x'); const $ = (s) => root.querySelector(s);
+  const pcMq = window.matchMedia('(min-width: 1024px)');
+  const msgs = { me: '', other: '' };
+  if (ctx.query.get('state') === 'talk') { msgs.other = HOSPITAL_PHRASES[0].text; msgs.me = QUICK_CARDS[5]; }
+  let mode = 'idle'; let turned = true; let kb = false; let heard = ''; let sample = false; let timers = []; let stopWave = () => {};
+
+  const bigs = {};
+  ['other', 'me'].forEach((side) => {
+    const label = $(`[data-label="${side}"]`);
+    bigs[side] = bigText($(`[data-box="${side}"]`), $(`[data-big="${side}"]`), {
+      size: '--n-fs-practice',
+      room: () => (label.hidden ? 0 : label.offsetHeight + 8) + (root.querySelector(`[data-box="${side}"] .nc-x__wave`) ? 100 : 0),
+    });
+  });
+  /** 한쪽 칸에 글을 넣는다. text 가 없으면 hint 를 보여 준다 */
+  const put = (side, { text = '', label = '', hint = '', small = false }) => {
+    const l = $(`[data-label="${side}"]`); const b = $(`[data-big="${side}"]`); const h = $(`[data-hint="${side}"]`);
+    l.hidden = !label; l.textContent = label;
+    b.hidden = !text; h.hidden = !!text; h.innerHTML = hint;
+    if (text) { const was = b.textContent; bigs[side].set(text, { size: small ? '--n-fs-card' : '--n-fs-practice' }); if (was.replace(/\s/g, '') !== text.replace(/\s/g, '')) appear(b); } else bigs[side].clear();
+  };
+  const two = (a, b) => `<span class="nc-br">${a}</span> <span class="nc-br">${b}</span>`;
+  const draw = () => {
+    const pc = pcMq.matches;
+    wrap.dataset.mode = mode;
+    wrap.classList.toggle('is-turned', turned && !pc);
+    const askOther = two('말하기를 누르고', '말해 주세요'); const askMe = two('하고 싶은 말을', '글로 써 보세요');
+    $('[data-who]').textContent = mode === 'speak' ? '상대가 말하고 있어요 (예시)' : sample ? '상대 (예시)' : '상대';
+    stopWave(); stopWave = () => {};
+    if (pc) {
+      put('other', mode === 'speak' ? { text: heard, hint: '듣고 있어요' } : { text: msgs.other, hint: askOther });
+      put('me', { text: msgs.me, hint: askMe });
+    } else {
+      put('other', mode === 'speak' ? { hint: '<span class="nc-x__ear">듣고 있어요</span>' } : { text: msgs.me, hint: mode === 'owrite' ? '' : askOther, small: mode === 'owrite' });
+      if (mode === 'owrite') put('me', { hint: '상대가 쓰고 있어요' });
+      else if (mode === 'speak') put('me', { text: heard, label: '상대가 말하고 있어요 (예시)', small: kb });
+      else put('me', { text: msgs.other, label: msgs.other ? (sample ? '상대가 한 말 (예시)' : '상대가 한 말') : '', hint: kb ? '' : askMe, small: kb });
+    }
+    if (mode === 'speak') stopWave = waveLine($('[data-box="other"]'));
+    bigs.other.fit(); bigs.me.fit();
+  };
+  const setMode = (m) => { mode = m; draw(); };
+
+  const say = (from, text) => {
+    const v = oneLine(text); if (!v) return false;
+    msgs[from] = v; if (from === 'other') sample = false; haptic('ok'); return true;
+  };
+  const endSpeak = () => {
+    timers.forEach(clearTimeout); timers = [];
+    if (heard) { msgs.other = HEARD; sample = true; } // 아직 듣는 기능이 없어 예시 말이 들어간다
+    heard = ''; setMode('idle'); $('[data-speak]').focus({ preventScroll: true });
+  };
+  const speak = () => {
+    heard = ''; setMode('speak'); haptic('select'); $('[data-speak-end]').focus({ preventScroll: true });
+    const words = HEARD.split(' ');
+    words.forEach((w, i) => timers.push(setTimeout(() => { heard = words.slice(0, i + 1).join(' '); draw(); }, 900 + i * 600)));
+  };
+
+  const close = () => {
+    const go = () => (window.liplabBack ? window.liplabBack() : ctx.back());
+    if (!msgs.me && !msgs.other) { go(); return; }
+    openAsk({ title: '대화를 끝낼까요?', text: '닫으면 나눈 말이 지워져요.', actions: [{ label: '끝내기', onClick: go }, { label: '계속하기' }] });
   };
 
   root.querySelectorAll('[data-form]').forEach((f) => {
+    const side = f.dataset.form; const input = f.querySelector('input');
+    f.querySelector('button').addEventListener('pointerdown', (e) => e.preventDefault()); // 보내기를 눌러도 글자판이 먼저 내려가지 않게
     f.addEventListener('submit', (e) => {
       e.preventDefault();
-      const input = f.querySelector('input');
-      send(f.dataset.form, input.value);
+      if (!say(side, input.value)) { input.focus(); return; }
       input.value = '';
-      input.focus();
+      if (side === 'other') { input.blur(); setMode('idle'); } else draw();
     });
+    if (side === 'other') input.addEventListener('blur', () => setTimeout(() => { if (mode === 'owrite' && !input.value.trim() && document.activeElement !== input) setMode('idle'); }, 120));
   });
-  root.querySelectorAll('.dc3-c3__send').forEach((b) => b.addEventListener('click', () => b.closest('form').requestSubmit()));
-  const qIdx = { me: 0, other: 0 };
-  const updateQCur = (side) => {
-    const list = QUICK_BY_SIDE[side];
-    const text = list[qIdx[side]];
-    const btn = root.querySelector(`[data-qcur="${side}"]`);
-    if (btn) { btn.textContent = text; btn.dataset.text = text; }
+
+  wrap.addEventListener('click', (e) => {
+    const hit = (s) => e.target.closest(s);
+    const q = hit('[data-say]');
+    if (q) { say('me', q.dataset.say); setMode('idle'); $('[data-quick-open]').focus({ preventScroll: true }); } else if (hit('[data-speak]')) speak();
+    else if (hit('[data-speak-end]')) { haptic('ok'); endSpeak(); } else if (hit('[data-owrite]')) { setMode('owrite'); $('#nc-in-other').focus({ preventScroll: true }); haptic('select'); } else if (hit('[data-quick-open]')) {
+      if (mode === 'speak') endSpeak();
+      const list = cardsAt('often').map((c) => c.text);
+      $('[data-qlist]').innerHTML = (list.length ? list : QUICK_CARDS).map((t) => `<button type="button" class="nc-item" data-say="${esc(t)}"><span>${esc(t)}</span></button>`).join('');
+      setMode('quick'); $('[data-say]').focus({ preventScroll: true });
+    } else if (hit('[data-quick-close]')) { setMode('idle'); $('[data-quick-open]').focus({ preventScroll: true }); } else if (hit('[data-turn]')) { turned = !turned; draw(); haptic('select'); } else if (hit('[data-leave]')) close();
+  });
+  const onKey = (e) => {
+    if (e.key !== 'Escape') return;
+    if (mode === 'speak') endSpeak(); else if (mode !== 'idle') setMode('idle'); else close();
   };
-
-  root.addEventListener('click', (e) => {
-    const prev = e.target.closest('[data-qprev]');
-    if (prev) {
-      const side = prev.dataset.qprev;
-      const n = QUICK_BY_SIDE[side].length;
-      qIdx[side] = (qIdx[side] - 1 + n) % n;
-      haptic('select');
-      updateQCur(side);
-      return;
-    }
-    const next = e.target.closest('[data-qnext]');
-    if (next) {
-      const side = next.dataset.qnext;
-      const n = QUICK_BY_SIDE[side].length;
-      qIdx[side] = (qIdx[side] + 1) % n;
-      haptic('select');
-      updateQCur(side);
-      return;
-    }
-    const tog = e.target.closest('[data-qtoggle]');
-    if (tog) {
-      const side = tog.dataset.qtoggle;
-      const listEl = root.querySelector(`[data-qlist="${side}"]`);
-      const open = !listEl.classList.contains('is-open');
-      listEl.classList.toggle('is-open', open);
-      tog.setAttribute('aria-expanded', String(open));
-      tog.textContent = open ? '접기' : '목록';
-      haptic('select');
-      return;
-    }
-    const q = e.target.closest('[data-ins]');
-    if (!q) return;
-    const input = root.querySelector(`#c3-in-${q.dataset.ins}`);
-    input.value = q.dataset.text;
-    input.focus();
-  });
-
-  const otherHalf = root.querySelector('.dc3-c3__half.is-other');
-  const flipBtn = root.querySelector('#c3-flip');
-  let flipped = isMobileWidth();
-  const syncFlip = () => {
-    otherHalf?.classList.toggle('is-flipped', flipped);
-    otherHalf?.setAttribute('aria-label', flipped ? '맞은편 사람 쪽 (180도 돌림)' : '맞은편 사람 쪽');
-    flipBtn?.setAttribute('aria-pressed', String(flipped));
-  };
-  syncFlip();
-  flipBtn?.addEventListener('click', () => {
-    flipped = !flipped;
-    syncFlip();
-    haptic('select');
-  });
-
-  const dict = root.querySelector('#c3-dict');
-  const foot = root.querySelector('#c3-foot');
-  dict.addEventListener('change', () => {
-    clearTimeout(timer);
-    if (dict.checked) {
-      foot.textContent = '받아 적는 중이에요. 이 기기에서만 처리하고 저장하지 않아요. (시안 예시)';
-      timer = setTimeout(() => { msgs.push({ from: 'other', text: LISTEN_ON_TEXT, dictated: true }); haptic('ok'); draw(); }, 1300);
-    } else foot.textContent = '대화는 이 화면에만 있어요. 닫으면 지워져요.';
-  });
-
-  const onKey = (e) => { if (e.key === 'Escape') (window.liplabBack ? window.liplabBack() : ctx.back()); };
   document.addEventListener('keydown', onKey);
+  pcMq.addEventListener('change', draw);
+  const stopKb = followKeyboard(wrap, (on) => { kb = on; draw(); });
   draw();
-  return () => { clearTimeout(timer); document.removeEventListener('keydown', onKey); };
+  return () => {
+    timers.forEach(clearTimeout); stopWave(); stopKb(); bigs.other.end(); bigs.me.end();
+    document.removeEventListener('keydown', onKey); pcMq.removeEventListener('change', draw);
+  };
 }

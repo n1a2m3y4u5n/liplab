@@ -1,18 +1,17 @@
-// G6 · 스무고개 — 연습(4문제·소리/무음 입모양 선택) / 랭킹전(소리 끔·도카 입모양+글·주간 5문제·적게 물은 질문 수 합계) · 150정답 (games.json)
-import { button, doka, icon, esc } from '../components.js';
-import { haptic, staggerIn } from '../motion.js';
-import { RANK_SEASON } from '../data.js';
+// G6 · 스무고개 (피그마 '놀이' 페이지, 가. 얼굴 크게)
+// 질문을 눌러 물어보면 얼굴이 대답한다 → 정답을 고른다. 틀리면 힌트를 하나 더 주고 다시 고른다.
+// 연습 네 문제(점수는 한 번에 맞힌 수) · 랭킹전 다섯 문제(소리 없이, 물어본 수가 적을수록 위)
+import { nAnswer, markAnswer, appear } from '../nd.js';
+import { haptic } from '../motion.js';
 import { TWENTY_ITEMS } from './play-gm2-data.js';
-import {
-  ensureGm1CSS, getSavedCardSet, bindSaveCardButtons, renderRankNeighborsBlock,
-} from './play-gm1-shared.js';
 import { RANK_GAMES, getGameRankRecord, saveGameRankResult } from './play-rank-data.js';
+import { clearStaleToasts, getBest, saveBest, pickSessionItems } from './play-gm2-common.js';
 import {
-  ensureGm2Css, clearStaleToasts, getBest, saveBest, speakKo,
-  renderDokaFull, renderLipGuideHtml, updateLipGuide,
-  celebrateHit, gentleRetry, renderResultScreen, bindResultScreen,
-  pickSessionItems,
-} from './play-gm2-common.js';
+  esc, overOpen, eul, was, textShown, nCount, marksOf, topbar, faceBlock, setBubble, playFace,
+  startFrame, boardLink, pick as pickBox, wordRows, doneFrame, doneTitle, onSaveClick,
+} from './nd-play2-parts.js';
+
+export const nd = true;
 
 const PRACTICE_LEN = 4;
 const RANK_LEN = 5;
@@ -96,447 +95,186 @@ function buildAnswerOptions(item, seed) {
   return all.map((_, i) => all[(i + rot) % 4]);
 }
 
-function dokaMouthFromViseme(frame) {
-  const jaw = Math.max(0, Math.min(1, frame?.jaw ?? 0.08));
-  const round = Math.max(0, Math.min(1, frame?.round ?? 0));
-  const w = 18 - round * 6;
-  const open = 6 + jaw * 18;
-  return `M${(140 - w).toFixed(1)} 148 Q140 ${(148 + open).toFixed(1)} ${(140 + w).toFixed(1)} 148`;
-}
+const NEXT_MS = 1500;
+const RANK_NEXT_MS = 900;
+const FIRST_SAY = '무엇을 생각하고 있을까요? 질문해 보세요!';
 
-export function render() {
-  ensureGm1CSS();
-  ensureGm2Css();
-  return `<div class="page gm2-page" id="gm2-twenty-root"></div>`;
+/* 시작 그림: 스무 개의 물음. 휴대폰·태블릿은 일곱 칸 세 줄, PC는 다섯 칸 네 줄. 마지막 자리는 물음표 */
+function dots({ cols, rows, dx, dy, r, w, h, f, cls }) {
+  let s = '';
+  for (let i = 0; i < cols * rows; i += 1) {
+    const x = r + (i % cols) * dx; const y = r + Math.floor(i / cols) * dy;
+    s += i === cols * rows - 1
+      ? `<text x="${x}" y="${y}" dy=".36em" text-anchor="middle" font-size="${f}" font-weight="700" fill="var(--n-ink)">?</text>`
+      : `<circle cx="${x}" cy="${y}" r="${r}" fill="var(${i < 7 ? '--n-ink' : '--n-blue-soft'})"/>`;
+  }
+  return `<svg class="${cls}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${s}</svg>`;
 }
+const START_ART = dots({ cols: 7, rows: 3, dx: 106.5, dy: 128, r: 41.5, w: 722, h: 339, f: 72, cls: 'np2-only-strip' })
+  + dots({ cols: 5, rows: 4, dx: 162, dy: 169, r: 60, w: 768, h: 627, f: 88, cls: 'np2-only-wide' });
 
-export function mount(root, ctx) {
+export function render() { return '<div id="np2-twenty"></div>'; }
+
+export function mount(view, ctx) {
   clearStaleToasts();
-  let mode = ctx?.query?.get('mode') === 'rank' ? 'rank' : 'practice';
-  let mutePractice = false; // 연습에서 '입모양+글(소리 끔)' 선택 시 실제 음소거
-  let sessionOffset = 0;
-  let items = pickSessionItems(TWENTY_ITEMS, PRACTICE_LEN, sessionOffset);
-  let idx = 0;
-  let score = 0;
-  let totalQuestions = 0; // 랭킹전: 적게 물은 질문 수 합계
-  let startedAt = 0;
-  let tab = 'ask'; // ask | guess
-  let showLipBox = true;
-  let askedMap = {};
-  let clues = [];
-  let dokaPose = 'think';
-  let dokaSpeech = '질문 단추를 눌러 물어봐 주세요!';
-  let dokaTone = '';
-  let solved = false;
-  let missedWords = [];
-  let stopAudio = () => {};
-  let nextTimer = 0;
+  const root = view.querySelector('#np2-twenty');
+  const rank = ctx.query.get('mode') === 'rank';
+  const total = rank ? RANK_LEN : PRACTICE_LEN;
+  let mute = ctx.query.get('sound') === '0';
+  let offset = 0;
+  let items = []; let idx = 0; let first = []; let missed = []; let asks = 0; let startedAt = 0;
+  let q = null; // 지금 문제 { item, questions, options, asked:Set, wrong:Map, tab, say, solved }
+  let face = null; let timer = 0;
 
-  const isSilentMode = () => mode === 'rank' || mutePractice;
-  const sessionLen = () => (mode === 'rank' ? RANK_LEN : PRACTICE_LEN);
+  const silent = () => rank || mute;
+  const textOn = () => rank || textShown('twenty');
+  const clear = () => { clearTimeout(timer); timer = 0; face?.destroy(); face = null; };
 
-  const clearTimers = () => {
-    stopAudio();
-    clearTimeout(nextTimer);
-    nextTimer = 0;
-  };
-
-  const speakDoka = (fullText) => {
-    stopAudio();
-    const dokaSvg = root.querySelector('#gm2-tq-doka');
-    const lipBox = root.querySelector('#gm2-tq-lip');
-    stopAudio = speakKo(fullText, {
-      rate: 0.94,
-      silentAudio: isSilentMode(),
-      onFrame: (f) => {
-        if (dokaSvg) {
-          const m = dokaSvg.querySelector('.gm2-doka-mouth');
-          if (m) m.setAttribute('d', dokaMouthFromViseme(f));
-        }
-        updateLipGuide(lipBox, f);
-      },
-      onSyllable: (s) => updateLipGuide(lipBox, null, s),
+  /* ── 시작 ── */
+  const start = () => {
+    clear();
+    const rec = getGameRankRecord('twenty');
+    root.innerHTML = startFrame({
+      title: rank ? '스무고개 랭킹전' : '스무고개', art: START_ART,
+      record: rank
+        ? { label: '이번 주 최고 기록', value: rec.hasPlayed && rec.bestScore !== null ? `${rec.bestScore}번` : '아직이에요' }
+        : { label: '내 최고 기록', value: `${getBest('twenty', 0)}개` },
+      groups: rank ? [] : [{ label: '대답 방법', html: pickBox({ id: 'np2-sound', label: '대답 방법', options: [{ value: '1', label: '소리 듣기' }, { value: '0', label: '소리 끄기' }], value: mute ? '0' : '1' }) }],
+      facts: rank
+        ? [{ text: '소리 없이 입 모양과 글로 물어봐요' }, { text: '적게 물을수록 순위가 올라요' }]
+        : [{ text: '질문하고 답을 좁혀 가요' }, { text: '모두 네 문제예요' }],
+      start: { label: rank ? '랭킹전 시작' : '스무고개 시작', id: 'np2-start' },
+      links: rank ? boardLink('twenty') : '',
     });
   };
 
-  const resetQuestionState = () => {
-    tab = 'ask';
-    askedMap = {};
-    clues = [];
-    dokaPose = 'think';
-    dokaSpeech = '무엇을 생각하고 있을까요? 질문해 보세요!';
-    dokaTone = '';
-    solved = false;
+  /* ── 놀이 ── */
+  const open = () => {
+    const seed = rank ? idx + 11 : idx + offset; const item = items[idx];
+    q = { item, questions: buildQuestions(item, seed), options: buildAnswerOptions(item, seed), asked: new Set(), wrong: new Set(), tab: 'ask', say: FIRST_SAY, solved: false };
   };
-
-  const drawStart = () => {
-    clearTimers();
-    const len = sessionLen();
-    ctx.setFocusProgress(0, len);
-    const best = getBest('twenty', 0);
-    const isRank = mode === 'rank';
-    const rankCfg = RANK_GAMES.twenty;
-    const rankRec = getGameRankRecord('twenty');
-    const rankBestTxt = rankRec.hasPlayed && rankRec.bestScore !== null ? rankCfg.formatScore(rankRec.bestScore) : '참여 전';
-
-    root.querySelector('#gm2-twenty-root').innerHTML = `
-      <div class="gm2-grid">
-        <section class="gm2-start-hero v4-wash" data-type="speak" data-stagger aria-label="스무고개 도카 소개">
-          <span class="gm2-tag" data-type="speak">${isRank ? rankCfg.ruleLine : `도카와 추리 · ${TWENTY_ITEMS.length}정답`}</span>
-          <h1 class="gm2-h1">도카의 스무고개</h1>
-          <div class="gm2-start-art">${renderDokaFull({ pose: 'think', size: 176, label: '문제 내는 도카' })}</div>
-        </section>
-
-        <section class="gm2-start-panel" data-stagger aria-label="스무고개 모드와 시작">
-          <h2 class="gm2-h2">모드 고르기</h2>
-          <div class="gm3-mode-pair" role="group" aria-label="연습 또는 랭킹전">
-            <button type="button" class="gm3-mode-tile" data-tq-mode="practice" aria-pressed="${!isRank}" data-ripple>
-              <div class="gm3-mode-tile__top">
-                <span class="gm3-mode-tile__title">연습</span>
-                ${icon('question', { size: 'xs' })}
-              </div>
-            </button>
-            <button type="button" class="gm3-mode-tile" data-tq-mode="rank" aria-pressed="${isRank}" data-ripple>
-              <div class="gm3-mode-tile__top">
-                <span class="gm3-mode-tile__title">랭킹전</span>
-                ${icon('chart', { size: 'xs' })}
-              </div>
-            </button>
-          </div>
-
-          ${!isRank ? `
-            <div class="gm2-mode-tabs" role="group" aria-label="도카 대답 방식">
-              <button type="button" class="gm2-mode-tab" data-tq-sound="0" aria-pressed="${!mutePractice}" data-ripple>소리 + 입모양</button>
-              <button type="button" class="gm2-mode-tab" data-tq-sound="1" aria-pressed="${mutePractice}" data-ripple>입모양 + 글 (소리 끔)</button>
-            </div>
-          ` : `
-            <div class="gm3-rank-rule-bar">
-              ${icon('speaker-off', { size: 'xs' })}
-              <span>적게 물을수록 상위 · 오답 시 질문 +2회</span>
-            </div>
-          `}
-
-          <div class="gm2-start-meta">
-            <div class="gm2-stat-box">
-              <span class="gm2-stat-box__label">${isRank ? '이번 주 최소 질문' : '내 최고 기록'}</span>
-              <span class="gm2-stat-box__val num" style="font-size:20px">${isRank ? esc(rankBestTxt) : `${best} / ${PRACTICE_LEN}문제`}</span>
-            </div>
-            <div class="gm2-stat-box">
-              <span class="gm2-stat-box__label">${isRank ? '주간 고정 문제' : '준비된 정답'}</span>
-              <span class="gm2-stat-box__val num" style="font-size:20px">${isRank ? `${RANK_LEN}문제` : `${TWENTY_ITEMS.length}개`}</span>
-            </div>
-          </div>
-
-          <button type="button" class="btn btn-primary" id="gm2-tq-start" data-ripple>
-            ${icon('play', { size: 'sm', fill: true })}
-            <span>${isRank ? '랭킹전 5문제 시작' : '스무고개 시작'}</span>
-          </button>
-          ${isRank ? `<a class="btn btn-secondary" href="#/rank/board?game=twenty" data-ripple><span>리더보드 보기</span></a>` : ''}
-        </section>
-      </div>
-    `;
-
-    root.querySelectorAll('[data-tq-mode]').forEach((b) => {
-      b.addEventListener('click', () => {
-        mode = b.dataset.tqMode === 'rank' ? 'rank' : 'practice';
-        haptic('select');
-        drawStart();
-      });
+  const begin = () => {
+    clear();
+    items = rank ? WEEKLY_TWENTY_SET.slice() : pickSessionItems(TWENTY_ITEMS, PRACTICE_LEN, offset);
+    idx = 0; first = []; missed = []; asks = 0; startedAt = performance.now();
+    open();
+    root.innerHTML = `<div class="n-focus np2 np2-twenty" data-phase="play">
+      <section class="n-stage" aria-label="대답하는 얼굴">
+        ${topbar('<div data-np2-count="top"></div>')}
+        <h1 class="n-stage__q n-t-title is-pc">무엇일까요?</h1>
+        ${faceBlock({ id: 'np2-face', bubble: textOn() ? esc(q.say) : '', playLabel: '대답 다시 보기' })}
+      </section>
+      <section class="n-choose"><div data-np2-count="side"></div><div class="np2-ask" id="np2-ask"></div></section>
+    </div>`;
+    face = playFace(root.querySelector('#np2-face'), {
+      game: 'twenty', text: () => q.say, sound: () => !silent(),
+      textLabel: rank ? '' : '대답 글 보기', onText: () => bubble(),
     });
-    root.querySelectorAll('[data-tq-sound]').forEach((b) => {
-      b.addEventListener('click', () => {
-        mutePractice = b.dataset.tqSound === '1';
-        haptic('select');
-        drawStart();
-      });
-    });
-    root.querySelector('#gm2-tq-start')?.addEventListener('click', () => {
-      haptic('select');
-      startSession();
-    });
-    staggerIn(root);
+    draw();
   };
-
-  const startSession = () => {
-    idx = 0;
-    score = 0;
-    totalQuestions = 0;
-    startedAt = performance.now();
-    missedWords = [];
-    showLipBox = true;
-    items = mode === 'rank'
-      ? WEEKLY_TWENTY_SET.slice()
-      : pickSessionItems(TWENTY_ITEMS, PRACTICE_LEN, sessionOffset);
-    resetQuestionState();
-    drawPlay();
+  const bubble = () => setBubble(root, textOn() ? esc(q.say) : '');
+  const tell = (say) => { q.say = say; bubble(); face.say(say); };
+  const count = () => {
+    const o = { n: first.length, say: '맞혔어요', marks: marksOf(first.map(() => true), total, !q.solved) };
+    root.querySelector('[data-np2-count="top"]').outerHTML = nCount(o).replace('<div ', '<div data-np2-count="top" ');
+    root.querySelector('[data-np2-count="side"]').outerHTML = nCount(o, true).replace('<div ', '<div data-np2-count="side" ');
   };
-
-  const drawPlay = () => {
-    const item = items[idx];
-    const len = sessionLen();
-    const isRank = mode === 'rank';
-    const seed = isRank ? idx + 11 : idx + sessionOffset;
-    const questions = buildQuestions(item, seed);
-    const options = buildAnswerOptions(item, seed);
-    const askedCount = Object.keys(askedMap).length;
-    ctx.setFocusProgress(idx + 1, len);
-
-    const cluesHtml = clues.length
-      ? `<div class="gm2-clue-log" aria-label="모은 단서">
-          ${clues.map((c) => `<span class="gm2-clue-chip ${c.yes ? 'is-yes' : 'is-no'}">${c.yes ? '네' : '아니요'} · ${esc(c.text)}</span>`).join('')}
-        </div>`
-      : '';
-
-    const rightPanelBody = tab === 'ask'
-      ? `<div class="gm2-q-list" role="group" aria-label="질문 고르기">
-          ${questions.map((q) => {
-            const asked = askedMap[q.id];
-            return `<button type="button" class="gm2-q-btn${asked ? ' is-asked' : ''}" data-qid="${q.id}" data-ripple>
-              <span>${esc(q.text)}</span>
-              ${asked ? `<span class="gm2-q-ans ${q.yes ? 'is-yes' : 'is-no'}">${q.yes ? '네' : '아니요'}</span>` : icon('chat', { size: 'xs' })}
-            </button>`;
-          }).join('')}
-        </div>`
-      : `<div class="gm2-tiles" role="group" aria-label="정답 고르기">
-          ${options.map((o, i) => `
-            <button type="button" class="gm2-tile" data-guess="${esc(o)}" data-ripple>
-              <span class="gm2-tile__num num">${i + 1}</span>
-              <span class="gm2-tile__txt">${esc(o)}</span>
-            </button>
-          `).join('')}
-        </div>`;
-
-    root.querySelector('#gm2-twenty-root').innerHTML = `
-      <div class="gm2-grid">
-        <section class="gm2-stage-card v4-wash" data-type="speak" aria-label="도카의 대답 무대">
-          <div class="gm2-stage-top">
-            <span class="gm2-tag" data-type="speak">${isRank ? `소리 꺼짐 · ${idx + 1}/${len}문제` : `질문 ${askedCount}회 · ${idx + 1}/${len}`}</span>
-            <span class="gm2-best-pill num">${isRank ? `누적 질문 ${totalQuestions}회` : `맞힘 ${score}문제`}</span>
-          </div>
-          <div class="gm2-twenty-stage">
-            ${renderDokaFull({ pose: dokaPose, size: 170, id: 'gm2-tq-doka', label: '대답하는 2D 도카' })}
-            ${(isRank || showLipBox)
-              ? renderLipGuideHtml(dokaSpeech, { id: 'gm2-tq-lip', active: true })
-              : `<div class="gm2-speech-bubble${dokaTone ? ` is-${dokaTone}` : ''}" id="gm2-tq-bubble" role="status" aria-live="polite">${esc(dokaSpeech)}</div>`}
-          </div>
-          <div class="gm2-ctrl-bar${isRank ? ' is-single' : ''}">
-            <button type="button" class="gm2-ctrl-btn" id="gm2-tq-replay" data-ripple>
-              ${icon(isSilentMode() ? 'replay' : 'speaker', { size: 'sm', fill: true })}
-              <span>${isSilentMode() ? '입모양 다시 보기' : '다시 듣기'}</span>
-            </button>
-            ${!isRank ? `<button type="button" class="gm2-ctrl-btn" id="gm2-tq-lip-toggle" aria-pressed="${showLipBox}" data-ripple>
-              ${icon('lips', { size: 'sm' })}
-              <span>${showLipBox ? '말풍선으로 보기' : '입모양 보기'}</span>
-            </button>` : ''}
-          </div>
-        </section>
-
-        <section class="gm2-card" aria-label="질문과 정답 선택">
-          <div class="gm2-mode-tabs" role="group" aria-label="질문 또는 정답 고르기">
-            <button type="button" class="gm2-mode-tab" data-tab="ask" aria-pressed="${tab === 'ask'}" data-ripple>1. 질문하기</button>
-            <button type="button" class="gm2-mode-tab" data-tab="guess" aria-pressed="${tab === 'guess'}" data-ripple>2. 정답 고르기</button>
-          </div>
-          ${cluesHtml}
-          ${rightPanelBody}
-          <div class="gm2-feedback" id="gm2-tq-fb" role="status" aria-live="polite" hidden></div>
-        </section>
-      </div>
-    `;
-
-    root.querySelectorAll('[data-tab]').forEach((b) => {
-      b.addEventListener('click', () => {
-        tab = b.dataset.tab;
-        haptic('select');
-        drawPlay();
-      });
-    });
-
-    root.querySelector('#gm2-tq-to-guess')?.addEventListener('click', () => {
-      tab = tab === 'ask' ? 'guess' : 'ask';
-      haptic('select');
-      drawPlay();
-    });
-
-    root.querySelectorAll('[data-qid]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (solved) return;
-        const q = questions.find((x) => x.id === btn.dataset.qid);
-        if (!q) return;
-        if (!askedMap[q.id]) {
-          askedMap[q.id] = true;
-          totalQuestions += 1;
-          clues.push({ yes: q.yes, text: q.shortClue });
-        }
-        dokaPose = q.yes ? 'happy' : 'base';
-        dokaTone = q.yes ? 'yes' : 'no';
-        dokaSpeech = q.reply;
-        haptic('select');
-        drawPlay();
-        speakDoka(q.reply);
-      });
-    });
-
-    root.querySelectorAll('[data-guess]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (solved) return;
-        const picked = btn.dataset.guess;
-        const fb = root.querySelector('#gm2-tq-fb');
-        if (picked === item.answer) {
-          solved = true;
-          score += 1;
-          dokaPose = 'cheer';
-          dokaTone = 'yes';
-          dokaSpeech = `정답이에요! 바로 ‘${item.answer}’였어요!`;
-          celebrateHit(btn);
-          if (fb) {
-            fb.hidden = false;
-            fb.className = 'gm2-feedback is-ok';
-            fb.textContent = `맞혔어요! ‘${item.answer}’`;
-          }
-          speakDoka(`정답이에요! ${item.answer}`);
-          nextTimer = window.setTimeout(() => {
-            if (idx + 1 < len) {
-              idx += 1;
-              resetQuestionState();
-              drawPlay();
-            } else {
-              drawResult();
-            }
-          }, 900);
-        } else {
-          if (isRank) totalQuestions += 2;
-          if (!missedWords.includes(item.answer)) missedWords.push(item.answer);
-          gentleRetry(btn);
-          dokaPose = 'base';
-          dokaTone = 'no';
-          dokaSpeech = `힌트 하나 더! ${item.hints[2]}`;
-          const pill = root.querySelector('.gm2-best-pill');
-          if (isRank && pill) pill.textContent = `누적 질문 ${totalQuestions}회`;
-          if (fb) {
-            fb.hidden = false;
-            fb.className = 'gm2-feedback is-retry';
-            fb.innerHTML = `<span>${isRank ? '오답(+2회) · ' : '힌트 · '}${esc(item.hints[2])}</span><button type="button" class="btn btn-head-link" id="gm2-tq-fb-listen">${isSilentMode() ? '다시 보기' : '다시 듣기'}</button>`;
-            fb.querySelector('#gm2-tq-fb-listen')?.addEventListener('click', () => speakDoka(item.hints[2]));
-          }
-          speakDoka(item.hints[2]);
-        }
-      });
-    });
-
-    root.querySelector('#gm2-tq-replay')?.addEventListener('click', () => {
-      haptic('select');
-      speakDoka(dokaSpeech);
-    });
-    root.querySelector('#gm2-tq-lip-toggle')?.addEventListener('click', () => {
-      showLipBox = !showLipBox;
-      haptic('select');
-      drawPlay();
-      if (showLipBox) speakDoka(dokaSpeech);
-    });
+  const draw = (focusAt) => {
+    count();
+    const box = root.querySelector('#np2-ask');
+    const asked = (x) => q.asked.has(x.id);
+    const used = rank ? ` · 지금까지 ${asks}번` : '';
+    box.innerHTML = q.tab === 'ask'
+      ? `<h2 class="np2-ask__h n-t-card${rank ? ' is-on n-num' : ''}">물어보기${used}</h2>
+        <div class="np2-qs" role="group" aria-label="물어보기">${q.questions.map((x, i) => `<button type="button" class="np2-q${asked(x) ? ' is-asked' : ''}${asked(x) && q.questions[i + 1] && asked(q.questions[i + 1]) ? ' has-line' : ''}" data-q="${x.id}" data-i="${i}"${asked(x) ? ` aria-label="${esc(x.text)} ${x.yes ? '네' : '아니요'}. 대답 다시 보기"` : ''}><span>${esc(x.text)}</span>${asked(x) ? `<span class="np2-q__a">${x.yes ? '네' : '아니요'}</span>` : ''}</button>`).join('')}</div>
+        <button type="button" class="n-btn is-block np2-toggle" data-tab="guess"><span>정답 고르기</span></button>`
+      : `<h2 class="np2-ask__h n-t-card${rank ? ' is-on n-num' : ''}">정답 고르기${used}</h2>
+        <div class="n-answers" role="group" aria-label="정답 고르기">${q.options.map((o, i) => nAnswer({ label: o, attrs: { 'data-i': i } })).join('')}</div>
+        <div class="np2-log" aria-label="물어본 것">${q.questions.filter(asked).map((x) => `<p class="n-t-body-b"><span>${esc(x.text)}</span><span>${x.yes ? '네' : '아니요'}</span></p>`).join('')}</div>
+        <button type="button" class="n-btn is-block np2-toggle${q.solved ? ' is-gone' : ''}" data-tab="ask"><span>더 물어보기</span></button>`;
+    if (q.tab === 'guess') box.querySelectorAll('.n-answer').forEach((el) => { if (q.wrong.has(el.dataset.answer)) { markAnswer(el, 'wrong'); el.disabled = true; } });
+    if (focusAt) box.querySelector(focusAt)?.focus({ preventScroll: true });
   };
-
-  const drawResult = () => {
-    clearTimers();
-    const len = sessionLen();
-    ctx.setFocusProgress(len, len);
-    const elapsedSec = Math.max(1, (performance.now() - startedAt) / 1000);
-    const hardWords = missedWords.length
-      ? missedWords.slice(0, 3)
-      : items.slice(0, 3).map((x) => x.answer);
-
-    if (mode === 'rank') {
-      const finalCount = Math.max(1, totalQuestions);
-      const saved = saveGameRankResult('twenty', finalCount, elapsedSec);
-      const nb = renderRankNeighborsBlock('twenty');
-      const savedSet = getSavedCardSet();
-      const hardRows = hardWords.slice(0, 3).map((w, i) => {
-        const isSaved = savedSet.has(w);
-        return `<div class="gm1-hard-row">
-          <span class="gm1-hard-row__txt">${esc(w)}</span>
-          <button type="button" class="gm1-hard-btn${isSaved ? ' is-saved' : ''}" data-save-card="${esc(w)}" data-save-kind="스무고개" id="tq-save-${i}">
-            ${icon(isSaved ? 'check' : 'cards', { size: 'xs' })}
-            <span>${isSaved ? '담았어요' : '카드에 담기'}</span>
-          </button>
-        </div>`;
-      }).join('');
-
-      root.querySelector('#gm2-twenty-root').innerHTML = `<div class="gm1-shell" data-gm1-result>
-        <section class="gm1-hero-box" data-type="speak" data-stagger aria-label="스무고개 랭킹전 결과">
-          <span class="gm1-meta-line">스무고개 랭킹전 · ${RANK_SEASON.daysLeft}일 남음</span>
-          ${doka({ pose: finalCount <= 12 ? 'cheer' : 'happy', size: 104, label: '도카' })}
-          <h1 class="gm1-title">주간 5문제를 모두 맞혔어요!</h1>
-          <div class="gm1-result-score">
-            <span class="gm1-result-num num">${finalCount}</span>
-            <span class="gm1-result-unit">회 질문</span>
-          </div>
-          ${saved.isNewBest ? `<span class="gm1-new-badge">${icon('check-circle', { size: 'xs', fill: true })}<span>새 최소 질문 기록!</span></span>` : ''}
-          <div class="gm1-stat-pair">
-            <div class="gm1-stat-box">
-              <span class="gm1-stat-box__k">내 주간 최고</span>
-              <span class="gm1-stat-box__v num" style="font-size:19px">${RANK_GAMES.twenty.formatScore(saved.bestScore)}</span>
-            </div>
-            <div class="gm1-stat-box">
-              <span class="gm1-stat-box__k">이번 주 구역</span>
-              <span class="gm1-stat-box__v num" style="font-size:19px">${esc(nb.zoneText)}</span>
-            </div>
-          </div>
-        </section>
-
-        <section class="gm1-card" data-stagger aria-label="내 리그 앞뒤 순위와 어려웠던 말">
-          <div style="display:flex;flex-direction:column;gap:10px">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-              <h2 class="t-section">내 리그 앞뒤 순위</h2>
-              <a class="btn-head-link" style="font-size:15px;padding:8px 14px" href="#/rank/board?game=twenty">리더보드 ›</a>
-            </div>
-            ${nb.html}
-          </div>
-
-          <div style="display:flex;flex-direction:column;gap:8px">
-            <h2 class="t-section">어려웠던 말 ${hardWords.slice(0, 3).length}개</h2>
-            <div class="gm1-hard-list">${hardRows}</div>
-          </div>
-
-          <div class="gm1-actions">
-            ${button({ label: '랭킹전 한 판 더', variant: 'primary', icon: 'replay', id: 'gm2-btn-replay', block: true })}
-            <div class="gm1-actions-sub">
-              ${button({ label: '리더보드', variant: 'secondary', icon: 'chart', href: '#/rank/board?game=twenty', block: true })}
-              ${button({ label: '놀이로 돌아가기', variant: 'secondary', href: '#/play', block: true })}
-            </div>
-          </div>
-        </section>
-      </div>`;
-
-      bindSaveCardButtons(root);
-      root.querySelector('#gm2-btn-replay')?.addEventListener('click', () => {
-        haptic('select');
-        drawStart();
-      });
-      staggerIn(root);
-      return;
+  const ask = (el) => {
+    const x = q.questions.find((y) => y.id === el.dataset.q); if (!x || q.solved) return;
+    if (!q.asked.has(x.id)) { q.asked.add(x.id); asks += 1; }
+    haptic('select');
+    draw(`[data-q="${x.id}"]`);
+    tell(x.reply);
+  };
+  const guess = (el) => {
+    if (q.solved || el.disabled) return;
+    const picked = el.dataset.answer; const i = el.dataset.i;
+    if (picked === q.item.answer) {
+      q.solved = true; first.push(!q.wrong.size);
+      haptic('ok');
+      draw();
+      const tiles = [...root.querySelectorAll('#np2-ask .n-answer')];
+      tiles.forEach((t) => { t.disabled = true; markAnswer(t, ''); });
+      markAnswer(tiles[i], 'right');
+      tell(`정답이에요! ${was(q.item.answer)}.`);
+      timer = setTimeout(next, rank ? RANK_NEXT_MS : NEXT_MS);
+    } else {
+      if (!q.wrong.size) missed.push({ text: q.item.answer, note: `${eul(picked)} 골랐어요` });
+      q.wrong.add(picked);
+      if (rank) asks += 2;
+      haptic('err');
+      draw();
+      tell(`힌트 하나 더! ${q.item.hints[2]}`);
     }
-
-    const { best, isNew } = saveBest('twenty', score);
-    root.querySelector('#gm2-twenty-root').innerHTML = renderResultScreen({
-      title: '스무고개',
-      score,
-      unit: ` / ${PRACTICE_LEN}문제`,
-      best,
-      isNewBest: isNew,
-      type: 'speak',
-      hardWords,
-    });
-
-    bindResultScreen(root, {
-      score,
-      note: '스무고개',
-      onReplay() {
-        sessionOffset = (sessionOffset + PRACTICE_LEN) % TWENTY_ITEMS.length;
-        startSession();
-      },
-    });
-    staggerIn(root);
+  };
+  const next = () => {
+    clearTimeout(timer);
+    if (idx + 1 >= total) { done(); return; }
+    idx += 1; open(); draw(); bubble();
+    face.say(q.say, { play: false });
+    appear(root.querySelector('#np2-ask'));
   };
 
-  drawStart();
-  return () => clearTimers();
+  /* ── 끝 ── */
+  const done = () => {
+    const sec = Math.max(1, (performance.now() - startedAt) / 1000);
+    clear();
+    const score = first.filter(Boolean).length; const all = score === total;
+    const balls = first.map((ok) => ({ ok, html: `<i class="np2-ball${ok ? ' is-on' : ''}"></i>` }));
+    let o;
+    if (rank) {
+      const n = Math.max(1, asks); const saved = saveGameRankResult('twenty', n, sec);
+      o = { title: saved.isNewBest ? '새 최고 기록이에요!' : '다섯 문제를 모두 맞혔어요!', big: `${n}번`, unit: '물어봤어요', best: `내 최고 기록 ${RANK_GAMES.twenty.formatScore(saved.bestScore).replace('회', '번')}`, links: `<div class="np2-done__link">${boardLink('twenty')}</div>` };
+    } else {
+      const old = getBest('twenty', 0); const { best, isNew } = saveBest('twenty', score);
+      const line = isNew && old > 0 && !all;
+      o = {
+        title: doneTitle({ all, isNew, plain: '네 문제를 모두 풀었어요!' }), big: `${score}개`, unit: '한 번에 맞혔어요',
+        best: line ? `지난 최고 기록 ${old}개` : best ? `내 최고 기록 ${best}개` : '', prev: line ? old : 0,
+      };
+    }
+    const rows = missed.length ? missed : items.map((x) => ({ text: x.answer }));
+    root.innerHTML = doneFrame({
+      ...o, marks: balls, sayMarks: `${total}문제 가운데 ${score}개를 한 번에 맞혔어요`,
+      sideTitle: missed.length ? '어려웠던 낱말' : '이번에 맞힌 낱말', side: wordRows(rows, { kind: '스무고개' }),
+    });
+    root.querySelector('.np2-marks').style.setProperty('--np2-n', total);
+  };
+
+  const onClick = (e) => {
+    if (onSaveClick(e)) return;
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.id === 'np2-start') { haptic('select'); begin(); window.scrollTo(0, 0); }
+    else if (t.id === 'np2-again') { haptic('select'); if (!rank) offset = (offset + PRACTICE_LEN) % TWENTY_ITEMS.length; begin(); window.scrollTo(0, 0); }
+    else if (t.dataset.tab && q && !q.solved) { haptic('select'); q.tab = t.dataset.tab; draw('.np2-toggle'); appear(root.querySelector('#np2-ask')); }
+    else if (t.dataset.q) ask(t);
+    else if (t.dataset.answer) guess(t);
+  };
+  const onPick = (e) => { if (e.target.id === 'np2-sound') mute = e.detail.value === '0'; };
+  const onKey = (e) => {
+    if (!face || overOpen()) return;
+    if (e.code === 'Space' && !e.target.closest?.('button, a')) { e.preventDefault(); face.play(); }
+    else if (/^[1-4]$/.test(e.key)) root.querySelector(`#np2-ask [data-i="${Number(e.key) - 1}"]`)?.click();
+  };
+  root.addEventListener('click', onClick);
+  root.addEventListener('n-pick', onPick);
+  document.addEventListener('keydown', onKey);
+  start();
+  return () => { clear(); document.removeEventListener('keydown', onKey); };
 }

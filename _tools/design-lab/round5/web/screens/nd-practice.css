@@ -1,0 +1,105 @@
+/* 새 디자인 · 연습 메뉴 · 듣기 단계 · 입 모양 문제 · 입 모양 비교. 이름은 np- 로 시작하고 값은 nd.css 의 --n-* 만 쓴다. */
+
+/* ---------- 연습 메뉴 ---------- */
+.np-menu .n-head { min-height: 0; }
+.np-menu__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; grid-auto-rows: minmax(clamp(160px, calc((100dvh - 244px) / 3), 200px), auto); }
+.np-cell { display: flex; flex-direction: column; padding: 20px; min-width: 0; border-radius: var(--n-r-card); background: var(--n-card); color: var(--n-ink); transition: background-color 150ms var(--n-ease); }
+.np-cell:active { background: var(--n-blue-soft); }
+@media (hover: hover) { .np-cell:hover { background: var(--n-line); } }
+.np-cell__art { flex: 1 1 0; min-height: 80px; display: grid; place-items: center; }
+.np-art { display: block; width: 100%; height: 100%; max-width: 306px; max-height: 200px; }
+.np-cell__name { font-size: var(--n-fs-body); font-weight: 700; line-height: 1.4; letter-spacing: -0.025em; }
+@media (min-width: 600px) {
+  .np-menu__grid { gap: 20px; margin-top: 32px; grid-auto-rows: minmax(clamp(220px, calc((100dvh - 317px) / 3), 292px), auto); }
+  .np-cell__name { font-size: var(--n-fs-card); line-height: 1.35; letter-spacing: -0.04em; }
+}
+@media (min-width: 1024px) {
+  .np-menu__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(clamp(220px, calc((100dvh - 218px) / 2), 341px), auto); }
+}
+
+@media (min-width: 600px) { .np-units .n-head, .np-cmp .n-head { gap: 20px; } }
+
+/* ---------- 듣기 단계 ---------- */
+/* 휴대폰: 동그라미 여섯 개 + 고른 단계 이름 / 태블릿·PC: 이름이 적힌 칸 여섯 개 */
+.np-steps { display: flex; justify-content: space-between; margin-top: 20px; }
+.np-step {
+  position: relative; width: 48px; height: 48px; border-radius: var(--n-r-full); flex-shrink: 0;
+  display: grid; place-items: center; background: var(--n-screen); color: var(--n-ink);
+  box-shadow: inset 0 0 0 2px var(--n-blue-soft);
+  font-size: var(--n-fs-body); font-weight: 700; line-height: 1.4; letter-spacing: -0.025em;
+  transition: background-color 150ms var(--n-ease);
+}
+.np-step.is-done { background: var(--n-blue-soft); }
+.np-step.is-done .np-step__n { display: none; }
+.np-step[aria-pressed="true"] { background: var(--n-blue); color: var(--n-ink-on); box-shadow: none; }
+.np-step[aria-pressed="true"] .np-step__n { display: inline; }
+.np-step[aria-pressed="true"] .np-step__check, .np-step__name { display: none; }
+.np-units__now { margin-top: 20px; }
+.np-pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+.np-pair { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 72px; padding: 8px 12px 8px 20px; min-width: 0; border-radius: var(--n-r-answer); background: var(--n-card); color: var(--n-ink); transition: background-color 150ms var(--n-ease); }
+.np-pair:active { background: var(--n-blue-soft); }
+.np-pair__set { display: flex; gap: 0.22em; font-size: min(var(--n-fs-title), 8.4vw); font-weight: 700; line-height: 1.28; letter-spacing: -0.045em; white-space: nowrap; }
+.np-pair.is-words .np-pair__set { flex-direction: column; gap: 0; min-width: 0; font-size: var(--n-fs-body); line-height: 1.4; letter-spacing: -0.025em; }
+.np-pair__mark { width: 24px; height: 24px; border-radius: var(--n-r-full); display: grid; place-items: center; flex-shrink: 0; background: var(--n-blue-soft); color: var(--n-ink); }
+.np-pair__mark .n-ico { width: 18px; height: 18px; }
+.np-pair.is-now { background: var(--n-blue); color: var(--n-ink-on); }
+.np-pair.is-now:active { background: var(--n-blue-press); }
+.np-pair.is-now .np-pair__mark { background: var(--n-screen); color: var(--n-blue); }
+@media (hover: hover) { .np-pair:hover { background: var(--n-line); } .np-pair.is-now:hover { background: var(--n-blue-press); } }
+@media (min-width: 600px) {
+  .np-steps { flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin-top: 32px; }
+  .np-step, .np-step.is-done { flex: 1 1 auto; width: auto; height: auto; min-height: 56px; padding: 8px 20px; border-radius: var(--n-r-btn); background: var(--n-card); box-shadow: none; }
+  .np-step[aria-pressed="true"], .np-step.is-done[aria-pressed="true"] { background: var(--n-screen); color: var(--n-ink); box-shadow: inset 0 0 0 3px var(--n-blue); }
+  .np-step__name { display: inline; }
+  .np-step .np-step__n, .np-step[aria-pressed="true"] .np-step__n, .np-step .np-step__check { display: none; }
+  /* 고른 이름은 칸에 이미 보이니 화면 읽기에만 남긴다 */
+  .np-units__now { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .np-pairs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 32px; grid-auto-rows: minmax(clamp(140px, calc((100dvh - 426px) / 4), 192px), auto); }
+  .np-pair { justify-content: center; padding: 20px; }
+  .np-pair__set { gap: 0.31em; font-size: var(--n-fs-title); }
+  .np-pair.is-words .np-pair__set { align-items: center; text-align: center; font-size: var(--n-fs-card); line-height: 1.35; letter-spacing: -0.04em; }
+  .np-pair__mark { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; }
+  @media (hover: hover) { .np-step:hover { background: var(--n-line); } .np-step[aria-pressed="true"]:hover { background: var(--n-screen); } }
+}
+@media (min-width: 1024px) {
+  .np-step, .np-step.is-done { flex: 1 1 0; padding: 8px; }
+  .np-pairs { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(clamp(140px, calc((100dvh - 327px) / 3), 191px), auto); }
+}
+
+/* ---------- 입 모양 (문제 · 비교) ---------- */
+.np-hint { margin-top: 4px; }
+.np-hint[hidden] { display: none; }
+/* 입 크게: 얼굴 자리에 흰 바탕이 깔리고, 얼굴이 없을 때 나오는 그림도 입 쪽으로 다가간다 */
+.np-mouth .n-facebox { background: var(--n-screen); border-radius: var(--n-r-card); }
+.np-mouth .n-face { place-items: start center; }
+.np-mouth .n-face svg { max-width: none; transform-origin: 50% 0; transform: translateY(var(--np-y, -87%)) scale(var(--np-s, 2.43)); }
+.np-lips .n-answers.is-four { grid-auto-rows: minmax(96px, 1fr); }
+@media (min-width: 600px) { .np-lips .n-answers.is-four { grid-auto-rows: minmax(130px, 1fr); } .np-mouth .n-face { --np-y: -115%; --np-s: 2.815; } }
+
+/* 낮은 PC 화면에서도 한 화면에 들어오게 얼굴 자리를 더 줄일 수 있게 한다 */
+@media (min-width: 600px) { .np-lips .n-facebox, .np-cmp .n-facebox { min-height: 240px; } }
+
+/* 비교: 두 얼굴을 나란히 */
+.np-cmp .n-head .n-sq { background: var(--n-screen); border: 1.5px solid var(--n-blue-soft); }
+.np-cmp.np-mouth .n-face { --np-y: -19%; --np-s: 1.53; }
+.np-faces { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+.np-face2 { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.np-face2 .n-facebox { border-radius: var(--n-r-card); }
+.np-face2 .n-facebox::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.np-face2 .n-facebox.is-talking::after { box-shadow: inset 0 0 0 3px var(--n-blue); }
+.np-face2__syl { text-align: center; }
+.np-cmp__play { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.np-pairs6 { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(96px, 1fr); gap: 12px; }
+.np-duo__set { display: flex; gap: 0.31em; white-space: nowrap; }
+@media (min-width: 600px) {
+  .np-cmp.np-mouth .n-face { --np-y: -69%; --np-s: 2.21; }
+  .np-faces { gap: 20px; margin-top: 32px; }
+  .np-face2 { gap: 12px; }
+  .np-face2 .n-facebox.is-talking::after { box-shadow: inset 0 0 0 4px var(--n-blue); }
+  .np-cmp__play { gap: 20px; margin-top: 20px; }
+  .np-pairs6 { grid-auto-rows: minmax(130px, 1fr); gap: 20px; }
+}
+@media (min-width: 1024px) {
+  .np-cmp.np-mouth .n-face { --np-y: -43%; --np-s: 1.86; }
+  .np-pairs6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -1,319 +1,207 @@
-// CS1 · 문의 쓰기 (#/help/contact)
-// - 유형 큰 타일 6개 → 이메일(비로그인 노출 / 로그인 시 자동 채움) → 제목·내용(최대 2000자) → 그림 붙이기(최대 3장) → 화면 정보 함께 보내기 스위치 → 보내기
-import { appHeader, toggleRow, icon, toast, esc } from '../components.js';
-import { staggerIn, haptic } from '../motion.js';
+// CS1 · 문의하기 (피그마 '설정' 확정 화면): PC는 새 문의와 내 문의를 나란히, 휴대폰·태블릿은 나눠 보기
+// 보내고 나면 화면을 옮기지 않고 그 자리에서 알려 준다. cs-done.js · cs-list.js 도 이 화면을 쓴다.
+// ?state=sample 은 서버 없이 보는 본보기.
+import { nButton, nField, nIcon, esc } from '../nd.js';
+import { toast } from '../components.js';
+import { haptic } from '../motion.js';
 import authClient from '../auth-client.js';
-import {
-  SUPPORT_CATEGORIES,
-  createTicket,
-  uploadAttachment,
-  saveLastCreated,
-} from '../support-client.js';
+import { SUPPORT_CATEGORIES, uploadAttachment, createTicket, listTickets, saveLastCreated, readLastCreated } from '../support-client.js';
+import { nsHead, nsRow2, nsCells, nsToggle, nsAsk, setFieldError, EMAIL_RE } from './nd-settings.js';
 
-function ensureAuthCss() {
-  if (document.querySelector('link[href*="au-auth.css"]')) return;
-  const l = document.createElement('link');
-  l.rel = 'stylesheet';
-  l.href = new URL('./au-auth.css', import.meta.url).href;
-  document.head.appendChild(l);
-}
+export const nd = true;
 
-export function render(ctx) {
-  ensureAuthCss();
-  const qCat = ctx.query.get('category') || 'usage';
-  const initCat = SUPPORT_CATEGORIES.some((c) => c.id === qCat) ? qCat : 'usage';
-  const fromPath = ctx.query.get('from') || '';
-  const snap = authClient.getCachedSession();
-  const initEmail = snap.authenticated && snap.user ? snap.user.email : '';
+const MAX_SHOTS = 3;
+const MAX_BYTES = 5 * 1024 * 1024;
+const STATUS = { answered: '답이 왔어요', in_progress: '확인하고 있어요', open: '확인하고 있어요', sent: '방금 보냈어요' };
+const SAMPLE = [
+  { id: 'sample', status: 'answered', title: '카드 글자가 작아요' },
+  { id: 'sample-wait', status: 'in_progress', title: '가족 요금이 궁금해요' },
+];
+const justSent = new Set(); // 이번에 보낸 문의는 '방금 보냈어요'
+const mails = { value: '' }; // 화면을 오가도 적은 이메일을 기억한다
 
-  const catTiles = SUPPORT_CATEGORIES.map((c) => `
-    <button
-      type="button"
-      class="cs-cat-tile"
-      data-cat="${c.id}"
-      aria-pressed="${c.id === initCat}"
-      data-ripple
-    >
-      <span class="cs-cat-tile__ico" aria-hidden="true">${icon(c.icon, { size: 'sm' })}</span>
-      <span class="cs-cat-tile__label">${esc(c.label)}</span>
-    </button>
-  `).join('');
+const TABS = [{ value: 'new', label: '새 문의' }, { value: 'mine', label: '내 문의' }];
+const start = (ctx) => {
+  const c = ctx?.query?.get('category');
+  return SUPPORT_CATEGORIES.some((x) => x.id === c) ? c : 'usage';
+};
 
-  return `<div class="page au-page">
-    ${appHeader({ title: '문의하기', back: '#/settings/help', settings: false })}
+const item = (t) => nsRow2({ label: justSent.has(t.id) ? STATUS.sent : STATUS[t.status] ?? '확인하고 있어요', value: t.title, href: t.href ?? `#/help/inquiries/${encodeURIComponent(t.id)}` });
 
-    <div class="au-grid">
-      <section class="au-card" data-stagger aria-label="문의 작성">
-        <div id="cs-banner"></div>
-
-        <form class="au-form" id="cs-form" novalidate>
-          <div class="au-field">
-            <span class="au-field__label" id="cs-cat-label">무엇을 도와드릴까요?</span>
-            <div class="cs-cat-grid" role="group" aria-labelledby="cs-cat-label">${catTiles}</div>
-          </div>
-
-          <div class="au-field">
-            <label class="au-field__label" for="cs-email">답장 받을 이메일</label>
-            <input
-              class="au-input"
-              id="cs-email"
-              name="email"
-              type="email"
-              inputmode="email"
-              autocomplete="email"
-              value="${esc(initEmail)}"
-              placeholder="name@example.com"
-              aria-describedby="cs-err-email"
-              required
-            />
-            <p class="au-field__err" id="cs-err-email" role="alert"></p>
-          </div>
-
-          <div class="au-field">
-            <label class="au-field__label" for="cs-title">제목</label>
-            <input
-              class="au-input"
-              id="cs-title"
-              name="title"
-              type="text"
-              maxlength="120"
-              placeholder="예: 소리가 작게 들려요"
-              aria-describedby="cs-err-title"
-              required
-            />
-            <p class="au-field__err" id="cs-err-title" role="alert"></p>
-          </div>
-
-          <div class="au-field">
-            <div class="cs-label-row">
-              <label class="au-field__label" for="cs-body">내용</label>
-              <span class="cs-counter num" id="cs-count">0 / 2000</span>
-            </div>
-            <textarea
-              class="au-input cs-textarea"
-              id="cs-body"
-              name="body"
-              maxlength="2000"
-              rows="5"
-              placeholder="불편하신 점이나 궁금한 내용을 편하게 적어 주세요."
-              aria-describedby="cs-err-body"
-              required
-            ></textarea>
-            <p class="au-field__err" id="cs-err-body" role="alert"></p>
-          </div>
-
-          <div class="au-field">
-            <div class="cs-label-row">
-              <span class="au-field__label">그림 붙이기 (선택 · 최대 3장)</span>
-              <span class="cs-counter num" id="cs-att-count">0 / 3</span>
-            </div>
-            <div class="cs-att-bar">
-              <label class="btn btn-secondary cs-file-btn" for="cs-file-input">
-                ${icon('plus', { size: 'sm' })}<span>그림 고르기</span>
-                <input id="cs-file-input" type="file" accept="image/png,image/jpeg,image/webp" hidden />
-              </label>
-            </div>
-            <div class="cs-att-list" id="cs-att-list"></div>
-            <p class="au-field__err" id="cs-err-att" role="alert"></p>
-          </div>
-
-          <div class="cs-switch-box">
-            ${toggleRow({ label: '지금 화면 정보 함께 보내기', checked: Boolean(fromPath), name: 'includeAppInfo' })}
-          </div>
-
-          <button type="submit" class="btn btn-primary is-block" id="cs-submit">
-            <span>문의 보내기</span>
-          </button>
+export function view(ctx, tab = 'new') {
+  return `<div class="n-page ns-page ns-contact-page">
+    ${nsHead({ title: '문의하기', back: '#/settings/help' })}
+    <div class="ns-contact">
+      ${nsToggle({ options: TABS, value: tab, label: '새 문의와 내 문의', id: 'cs-tab', cls: 'ns-only-narrow' })}
+      <div class="ns-two">
+        <form class="ns-contact__form${tab === 'mine' ? ' is-off' : ''}" id="cs-form" novalidate>
+          <div class="ns-group"><h2 class="n-t-card ns-only-wide">무엇을 도와드릴까요?</h2>${nsCells({ options: SUPPORT_CATEGORIES.map((c) => ({ value: c.id, label: c.label })), value: start(ctx), label: '무엇을 도와드릴까요?', id: 'cs-cat', n: 3 }).replace('ns-cells', 'ns-cells ns-cats')}</div>
+          <div class="n-field"><label class="n-field__label" for="cs-body">내용</label><textarea class="n-input ns-area" id="cs-body" maxlength="2000" placeholder="편하게 적어 주세요."></textarea></div>
+          <div class="ns-rows" id="cs-mail-row">${mailRow()}</div>
+          <div class="ns-shots" id="cs-shots" hidden></div>
+          <div class="n-btns">${nButton({ label: '그림 붙이기', id: 'cs-add' })}${nButton({ label: '문의 보내기', kind: 'main', id: 'cs-send' })}</div>
+          <input type="file" id="cs-file" accept="image/png,image/jpeg,image/webp" hidden/>
         </form>
-      </section>
-
-      <section class="au-hero" data-stagger aria-label="문의 안내">
-        <h2 class="au-hero__title">글로 편하게 물어보세요</h2>
-        <div class="au-hero__list">
-          <div class="row"><span class="row__left">${icon('chat', { size: 'sm' })}<span class="row__title">문의 방식</span></span><span class="row__right"><span class="row__value">글로만 접수 (전화 없음)</span></span></div>
-          <div class="row"><span class="row__left">${icon('lock', { size: 'sm' })}<span class="row__title">개인정보 보호</span></span><span class="row__right"><span class="row__value">이메일·내용 암호화 보관</span></span></div>
-          <div class="row"><span class="row__left">${icon('check-circle', { size: 'sm' })}<span class="row__title">그림 위치 정보</span></span><span class="row__right"><span class="row__value">올릴 때 자동 제거</span></span></div>
-        </div>
-        <div style="margin-top:4px">
-          <a class="btn btn-secondary is-block" href="#/help/inquiries" id="cs-go-list"><span>내 문의 확인하기</span></a>
-        </div>
-      </section>
+        <section class="ns-contact__list ns-mine${tab === 'mine' ? '' : ' is-off'}" id="cs-mine" aria-labelledby="cs-mine-t"><h2 class="n-t-card ns-only-wide" id="cs-mine-t">내 문의</h2><div id="cs-list" aria-live="polite"></div></section>
+      </div>
     </div>
+    <div id="cs-fail"></div>
   </div>`;
 }
+const mailRow = () => nsRow2({ label: '답장 받을 이메일', value: mails.value || '이메일 적기', id: 'cs-mail' });
 
-export function mount(root, ctx) {
-  staggerIn(root);
-  const qCat = ctx.query.get('category') || 'usage';
-  let category = SUPPORT_CATEGORIES.some((c) => c.id === qCat) ? qCat : 'usage';
-  const fromPath = ctx.query.get('from') || '/settings/help';
-  const attachments = []; // [{ id, claimToken, filename, sizeBytes, previewUrl }]
-  let busy = false;
-  let alive = true;
+export function render(ctx) { return view(ctx, 'new'); }
 
-  const form = root.querySelector('#cs-form');
-  const banner = root.querySelector('#cs-banner');
-  const emailIn = root.querySelector('#cs-email');
-  const titleIn = root.querySelector('#cs-title');
-  const bodyIn = root.querySelector('#cs-body');
-  const countEl = root.querySelector('#cs-count');
-  const fileIn = root.querySelector('#cs-file-input');
-  const attList = root.querySelector('#cs-att-list');
-  const attCount = root.querySelector('#cs-att-count');
-  const appInfoIn = root.querySelector('input[name="includeAppInfo"]');
-  const submitBtn = root.querySelector('#cs-submit');
+export function bindContact(root, ctx) {
+  const $ = (s) => root.querySelector(s);
+  const form = $('#cs-form'); const bodyIn = $('#cs-body'); const list = $('#cs-list'); const send = $('#cs-send'); const fileIn = $('#cs-file');
+  const sample = ctx.query.get('state') === 'sample';
+  let category = start(ctx); let alive = true; let busy = false; let sent = false;
+  const shots = []; // [{ id, claimToken, filename, url }]
 
-  const errEmail = root.querySelector('#cs-err-email');
-  const errTitle = root.querySelector('#cs-err-title');
-  const errBody = root.querySelector('#cs-err-body');
-  const errAtt = root.querySelector('#cs-err-att');
-
-  // 로그인 세션 있으면 이메일 자동 채움 (이미 사용자가 적지 않았을 때만)
-  authClient.getSession().then((snap) => {
+  /* 내 문의 */
+  const paintList = (items, foot = '') => {
     if (!alive) return;
-    if (snap.authenticated && snap.user && !emailIn.value.trim()) {
-      emailIn.value = snap.user.email;
-    }
-    if (snap.serverDown) {
-      banner.innerHTML = `<div class="au-alert au-alert--warn" role="status">${icon('warning', { size: 'sm' })}<span>지금은 문의를 보낼 수 없어요. 연습은 그대로 돼요.</span></div>`;
-    }
-  });
-
-  root.querySelectorAll('.cs-cat-tile').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      category = btn.dataset.cat;
-      haptic('select');
-      root.querySelectorAll('.cs-cat-tile').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
-    });
-  });
-
-  bodyIn.addEventListener('input', () => {
-    countEl.textContent = `${bodyIn.value.length} / 2000`;
-    errBody.textContent = '';
-    bodyIn.removeAttribute('aria-invalid');
-  });
-  emailIn.addEventListener('input', () => { errEmail.textContent = ''; emailIn.removeAttribute('aria-invalid'); });
-  titleIn.addEventListener('input', () => { errTitle.textContent = ''; titleIn.removeAttribute('aria-invalid'); });
-
-  function renderAttachments() {
-    attCount.textContent = `${attachments.length} / 3`;
-    if (!attachments.length) {
-      attList.innerHTML = '';
-      return;
-    }
-    attList.innerHTML = attachments.map((a, idx) => `
-      <div class="cs-att-chip">
-        <img class="cs-att-thumb" src="${esc(a.previewUrl)}" alt="${esc(a.filename)}" />
-        <span class="cs-att-name">${esc(a.filename)}</span>
-        <button type="button" class="btn btn-icon cs-att-del" data-del-att="${idx}" aria-label="${esc(a.filename)} 지우기">${icon('x', { size: 'xs' })}</button>
-      </div>
-    `).join('');
-    attList.querySelectorAll('[data-del-att]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const idx = Number(b.dataset.delAtt);
-        const removed = attachments.splice(idx, 1)[0];
-        if (removed?.previewUrl) URL.revokeObjectURL(removed.previewUrl);
-        renderAttachments();
-      });
-    });
+    list.innerHTML = `${items.length ? `<div class="ns-rows">${items.map(item).join('')}</div>` : '<p class="n-t-body ns-mine__empty">보낸 문의가 아직 없어요.</p>'}${foot}`;
+  };
+  const guest = () => {
+    const t = readLastCreated();
+    const mine = t?.lookupToken ? [{ id: t.id, status: t.status ?? 'open', title: t.title || '보낸 문의', href: `#/help/inquiries/lookup?no=${encodeURIComponent(t.ticketNo)}&t=${encodeURIComponent(t.lookupToken)}` }] : [];
+    paintList(mine, '<button type="button" class="ns-small" data-find>접수 번호로 찾기</button>');
+  };
+  const listFail = () => { if (alive) list.innerHTML = '<p class="n-t-body ns-mine__empty">내 문의를 불러오지 못했어요.</p><button type="button" class="ns-small" data-again>다시 불러오기</button>'; };
+  async function loadList(force) {
+    if (sample) { paintList(SAMPLE); return; }
+    const snap = await authClient.getSession({ force: !!force });
+    if (!alive) return;
+    if (snap.serverDown) { listFail(); return; }
+    if (!snap.authenticated) { guest(); return; }
+    try { paintList((await listTickets()) || []); } catch { listFail(); }
   }
+  list.addEventListener('click', (e) => {
+    if (e.target.closest('[data-again]')) loadList(true);
+    if (e.target.closest('[data-find]')) findWin(ctx);
+  });
 
+  /* 나눠 보기 (휴대폰·태블릿) */
+  const showTab = (tab) => {
+    form.classList.toggle('is-off', tab !== 'new'); $('#cs-mine').classList.toggle('is-off', tab !== 'mine');
+    $('#cs-tab').querySelectorAll('.n-pick__opt').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === tab)));
+  };
+  $('#cs-tab').addEventListener('n-pick', (e) => { haptic('select'); showTab(e.detail.value); });
+
+  /* 적기 */
+  const ready = () => { if (sent) { sent = false; send.disabled = false; } };
+  $('#cs-cat').addEventListener('n-pick', (e) => { category = e.detail.value; haptic('select'); ready(); });
+  bodyIn.addEventListener('input', () => { if (bodyIn.getAttribute('aria-invalid')) setFieldError(bodyIn, ''); ready(); });
+
+  const paintMail = () => { $('#cs-mail-row').innerHTML = mailRow(); };
+  authClient.getSession().then((snap) => {
+    if (!alive || mails.value) return;
+    if (snap.authenticated && snap.user?.email) mails.value = snap.user.email; else if (sample) mails.value = 'yeongsuk@example.com';
+    paintMail();
+  });
+  function mailWin() {
+    const o = nsAsk({
+      form: true, title: '답장 받을 이메일',
+      body: nField({ label: '이메일', id: 'cs-mail-in', type: 'email', value: mails.value, attrs: { autocomplete: 'email', inputmode: 'email' } }),
+      actions: [{ label: '취소' }, {
+        label: '저장하기', keepOpen: true,
+        onClick: (e, close) => {
+          const i = o.win.querySelector('#cs-mail-in'); const v = i.value.trim();
+          if (!EMAIL_RE.test(v)) { setFieldError(i, v ? '주소 뒷부분을 더 적어 주세요' : '이메일을 적어 주세요'); i.focus(); return; }
+          mails.value = v; close(); paintMail(); $('#cs-mail').focus({ preventScroll: true });
+        },
+      }],
+    });
+    const i = o.win.querySelector('#cs-mail-in');
+    i.addEventListener('input', () => setFieldError(i, ''));
+    i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); o.win.querySelector('.n-btn.is-main').click(); } });
+  }
+  $('#cs-mail-row').addEventListener('click', (e) => { if (e.target.closest('#cs-mail')) mailWin(); });
+
+  /* 그림 */
+  const shotsBox = $('#cs-shots');
+  const paintShots = () => {
+    shotsBox.hidden = !shots.length;
+    shotsBox.innerHTML = shots.map((s, i) => `<span class="ns-shot"><img src="${esc(s.url)}" alt="${esc(s.filename)}"/><button type="button" class="ns-shot__x" data-x="${i}" aria-label="${esc(s.filename)} 빼기"><i>${nIcon('close')}</i></button></span>`).join('');
+  };
+  shotsBox.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-x]'); if (!b) return;
+    const [gone] = shots.splice(Number(b.dataset.x), 1);
+    if (gone) URL.revokeObjectURL(gone.url);
+    paintShots(); $('#cs-add').focus({ preventScroll: true });
+  });
+  $('#cs-add').addEventListener('click', () => {
+    if (shots.length >= MAX_SHOTS) { toast('그림은 세 장까지 붙일 수 있어요', { icon: 'info' }); return; }
+    fileIn.click();
+  });
   fileIn.addEventListener('change', async () => {
-    errAtt.textContent = '';
-    const file = fileIn.files?.[0];
-    fileIn.value = '';
+    const file = fileIn.files?.[0]; fileIn.value = '';
     if (!file) return;
-    if (attachments.length >= 3) {
-      errAtt.textContent = '그림은 최대 3장까지 붙일 수 있어요.';
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      errAtt.textContent = '그림 한 장은 5MB 이하만 올릴 수 있어요.';
-      return;
-    }
+    if (file.size > MAX_BYTES) { toast('그림이 너무 커요. 5MB까지 붙일 수 있어요', { icon: 'warning' }); return; }
     try {
       const up = await uploadAttachment(file);
       if (!alive) return;
-      attachments.push({
-        id: up.id,
-        claimToken: up.claimToken,
-        filename: up.filename,
-        sizeBytes: up.sizeBytes,
-        previewUrl: URL.createObjectURL(file),
-      });
-      renderAttachments();
-      toast('그림을 붙였어요', { icon: 'check-circle' });
-    } catch (err) {
-      if (!alive) return;
-      errAtt.textContent = err?.detail || 'PNG·JPG·WebP 그림 파일(5MB 이하)만 올릴 수 있어요.';
-    }
+      shots.push({ id: up.id, claimToken: up.claimToken, filename: up.filename, url: URL.createObjectURL(file) });
+      paintShots(); ready();
+    } catch (err) { if (alive) toast(err?.detail || '그림을 붙이지 못했어요', { icon: 'warning' }); }
   });
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (busy) return;
-    [errEmail, errTitle, errBody, errAtt].forEach((el) => { el.textContent = ''; });
-    [emailIn, titleIn, bodyIn].forEach((el) => el.removeAttribute('aria-invalid'));
-
-    const email = emailIn.value.trim();
-    const title = titleIn.value.trim();
-    const body = bodyIn.value.trim();
-    if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) {
-      errEmail.textContent = '답장 받을 이메일을 정확히 입력해 주세요.';
-      emailIn.setAttribute('aria-invalid', 'true');
-      emailIn.focus();
-      return;
-    }
-    if (!title) {
-      errTitle.textContent = '제목을 입력해 주세요.';
-      titleIn.setAttribute('aria-invalid', 'true');
-      titleIn.focus();
-      return;
-    }
-    if (!body) {
-      errBody.textContent = '문의 내용을 입력해 주세요.';
-      bodyIn.setAttribute('aria-invalid', 'true');
-      bodyIn.focus();
-      return;
-    }
-
-    const includeAppInfo = Boolean(appInfoIn?.checked);
-    const deviceKind = window.innerWidth >= 1024 ? 'desktop' : 'mobile';
-
-    busy = true;
-    submitBtn.disabled = true;
-    try {
-      const res = await createTicket({
-        email,
-        category,
-        title,
-        body,
-        attachments: attachments.map((a) => ({ id: a.id, claimToken: a.claimToken })),
-        includeAppInfo,
-        appInfo: includeAppInfo ? { screenPath: fromPath, deviceKind, appVersion: 'round5-web' } : null,
-      });
-      if (!alive) return;
-      saveLastCreated(res, { authenticated: authClient.getCachedSession().authenticated });
-      document.querySelectorAll('.toast-stack .toast').forEach((el) => el.remove());
-      haptic('ok');
-      ctx.go('#/help/contact/done');
-    } catch (err) {
-      if (!alive) return;
-      const msg = authClient.errorMessage(err, '문의를 보내지 못했어요. 다시 해 주세요.');
-      if (err?.serverDown) {
-        banner.innerHTML = `<div class="au-alert au-alert--warn" role="status">${icon('warning', { size: 'sm' })}<span>${esc(msg)}</span></div>`;
-      } else {
-        errBody.textContent = msg;
-      }
-      toast(msg, { icon: 'warning' });
-    } finally {
-      busy = false;
-      if (alive) submitBtn.disabled = false;
-    }
-  });
-
-  return () => {
-    alive = false;
-    attachments.forEach((a) => { if (a.previewUrl) URL.revokeObjectURL(a.previewUrl); });
+  /* 보내기 */
+  const fail = $('#cs-fail');
+  const showFail = (on) => {
+    fail.innerHTML = on ? `<div class="ns-fail" role="alert">${nIcon('alert')}<span>보내지 못했어요</span><button type="button" id="cs-resend">다시 보내기</button></div>` : '';
   };
+  async function submit() {
+    if (busy || sent) return;
+    showFail(false);
+    const text = bodyIn.value.trim();
+    if (!text) { setFieldError(bodyIn, '내용을 적어 주세요'); bodyIn.focus(); return; }
+    if (!EMAIL_RE.test(mails.value)) { mailWin(); return; }
+    busy = true; send.disabled = true;
+    const title = (text.split('\n').find((l) => l.trim()) || text).trim().replace(/(.)\.+$/, '$1').slice(0, 120); // 제목 칸이 없어 첫 줄을 제목으로
+    try {
+      const res = await createTicket({ email: mails.value, category: category || 'other', title, body: text, attachments: shots.map((s) => ({ id: s.id, claimToken: s.claimToken })), includeAppInfo: false, appInfo: null });
+      const snap = authClient.getCachedSession();
+      saveLastCreated({ ...res, title }, { authenticated: snap.authenticated });
+      justSent.add(res.id);
+      if (!alive) return;
+      // 적은 것을 비우고, 내 문의 맨 위에 올린다
+      bodyIn.value = ''; shots.splice(0).forEach((s) => URL.revokeObjectURL(s.url)); paintShots();
+      category = ''; $('#cs-cat').querySelectorAll('.n-pick__opt').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      sent = true; haptic('ok'); toast('문의를 보냈어요', { icon: 'check-circle' });
+      await loadList(); showTab('mine');
+    } catch {
+      if (alive) showFail(true); // 적은 글은 그대로 남는다
+    } finally {
+      busy = false; if (alive) send.disabled = sent;
+    }
+  }
+  send.addEventListener('click', submit);
+  form.addEventListener('submit', (e) => { e.preventDefault(); submit(); });
+  fail.addEventListener('click', (e) => { if (e.target.closest('#cs-resend')) submit(); });
+
+  loadList();
+  return () => { alive = false; shots.forEach((s) => URL.revokeObjectURL(s.url)); };
 }
+
+/** 로그인하지 않고 보낸 문의: 이메일로 받은 접수 번호와 확인 코드로 찾는다 */
+export function findWin(ctx) {
+  const o = nsAsk({
+    form: true, title: '보낸 문의 찾기',
+    body: `${nField({ label: '접수 번호', id: 'cs-no', attrs: { autocomplete: 'off' } })}${nField({ label: '확인 코드', id: 'cs-code', attrs: { autocomplete: 'off' } })}`,
+    actions: [{ label: '취소' }, {
+      label: '찾기', keepOpen: true,
+      onClick: (e, close) => {
+        const a = o.win.querySelector('#cs-no'); const b = o.win.querySelector('#cs-code');
+        setFieldError(a, a.value.trim() ? '' : '접수 번호를 적어 주세요'); setFieldError(b, b.value.trim() ? '' : '확인 코드를 적어 주세요');
+        const miss = [a, b].find((x) => !x.value.trim()); if (miss) { miss.focus(); return; }
+        const hash = `/help/inquiries/lookup?no=${encodeURIComponent(a.value.trim())}&t=${encodeURIComponent(b.value.trim())}`;
+        close(); ctx.go(hash);
+      },
+    }],
+  });
+}
+
+export function mount(root, ctx) { return bindContact(root, ctx); }

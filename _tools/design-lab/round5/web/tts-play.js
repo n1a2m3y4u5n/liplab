@@ -187,7 +187,7 @@ function pickBestKoreanVoice() {
   return [...ko].sort((a, b) => score(b) - score(a))[0];
 }
 
-function speakSynth(text, { rate = 1, onStart, onEnd } = {}) {
+function speakSynth(text, { rate = 1, volume = 1, onStart, onEnd } = {}) {
   return new Promise((resolve) => {
     const estDur = Math.max(0.6, (text.length * 0.16) / (Number(rate) || 1));
     if (typeof window === 'undefined' || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
@@ -200,6 +200,7 @@ function speakSynth(text, { rate = 1, onStart, onEnd } = {}) {
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'ko-KR';
       u.rate = Math.max(0.5, Math.min(1.6, Number(rate) || 1));
+      u.volume = volume;
       const v = pickBestKoreanVoice();
       if (v) u.voice = v;
       let done = false;
@@ -283,6 +284,7 @@ export function preload(list = []) {
 export function say(text, opts = {}) {
   const clean = cleanText(text);
   const { rate = 1, force = false, onDuration } = opts || {};
+  const volume = Math.max(0, Math.min(1, opts?.volume ?? 1)); // 소리 체크처럼 크기를 바꿔 들려줄 때만 준다
   const _onStart = opts?.onStart;
   const _onEnd = opts?.onEnd;
   const onStart = (dur, a) => {
@@ -307,7 +309,7 @@ export function say(text, opts = {}) {
   const canUseFile = typeof document !== 'undefined' && location.protocol !== 'file:' && has(clean);
 
   if (!canUseFile) {
-    return speakSynth(clean, { rate, onStart, onEnd });
+    return speakSynth(clean, { rate, volume, onStart, onEnd });
   }
 
   const ext = preferredExt();
@@ -318,6 +320,7 @@ export function say(text, opts = {}) {
     const audio = getOrCreateAudio(key, tryExt);
     activeAudio = audio;
     const appliedRate = setRatePreservePitch(audio, rate);
+    audio.volume = volume;
     try { audio.currentTime = 0; } catch { /* ignore */ }
 
     let settled = false;
@@ -360,7 +363,7 @@ export function say(text, opts = {}) {
         playWithExt('ogg').then(resolve);
       } else {
         missingKeys.add(key);
-        speakSynth(clean, { rate: appliedRate, onStart, onEnd }).then(resolve);
+        speakSynth(clean, { rate: appliedRate, volume, onStart, onEnd }).then(resolve);
       }
     };
 

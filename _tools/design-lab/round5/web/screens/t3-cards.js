@@ -1,100 +1,71 @@
-// T3 · 카드 — 주인공 1장(큰 글씨 바로 띄우기 · 풀블리드 상단 면) + 콤팩트 자주 쓰는 말 + 현장 소통 도구
-import { appHeader, button, chipButton, list, listRow, visIllust, icon, esc } from '../components.js';
-import { QUICK_CARDS, CARD_PLACEHOLDER } from '../data.js';
-import { staggerIn } from '../motion.js';
+// T3 · 카드 (피그마 '카드' 페이지 확정 화면 · 위는 보여 주고 아래는 고르기)
+// 고른 말을 큰 글씨로 보여 주고, 장소마다 저장한 말을 고른다. PC는 왼쪽이 보여 주는 곳, 오른쪽이 고르는 곳.
+// 상황: 저장한 카드가 있을 때 · 없을 때(?state=empty 로 볼 수 있다)
+import { nButton, appear } from '../nd.js';
+import { toast } from '../components.js';
+import { haptic } from '../motion.js';
 import { showHref } from './dc3-extra.js';
+import { ensureCards, cardsAt, cardById, picked, addCard, listHtml, chooseCol, ideasFor, ideaRow, bigText, ui } from './nd-cards.js';
 
-const QUICK_ICONS = ['speaker', 'lips', 'pencil', 'hospital', 'hospital', 'user'];
+export const nd = true;
 
-export function render() {
-  const tiles = QUICK_CARDS.map((t, i) => `<a class="dc3-tile" href="${esc(showHref(t))}" data-ripple>
-    <span class="dc3-tile__head">
-      <span class="dc3-tile__ico" aria-hidden="true">${icon(QUICK_ICONS[i] || 'cards', { size: 'sm' })}</span>
-      <span class="dc3-tile__txt">${esc(t)}</span>
-    </span>
-    <span class="dc3-tile__foot"><span>크게 보여 주기</span>${icon('arrow-right', { size: 'xs' })}</span>
-  </a>`).join('');
+const NONE = `<div class="nc-none"><h2 class="n-t-title"><span class="nc-br">아직 저장한</span> <span class="nc-br">카드가 없어요</span></h2><p class="n-t-body n-c-sub">자주 하는 부탁 한 줄이면 충분해요.</p></div>`;
+const showPart = (card) => (card
+  ? `<div class="nc-show__text" data-box><p class="nc-big" data-big aria-live="polite"></p></div>
+    <div class="nc-show__acts">${nButton({ label: '고치기', kind: 'white', cls: 'nc-pc', attrs: { 'data-edit': true } })}${nButton({ label: '화면 가득 보여 주기', kind: 'main', href: showHref(card.text), cls: 'nc-show__full', id: 'nc-full' })}</div>`
+  : `<div class="nc-show__text">${NONE}</div><div class="nc-show__acts">${nButton({ label: '첫 카드 만들기', kind: 'main', href: '#/cards/edit?new=1' })}</div>`);
 
-  const input = `<section class="v4-surface dc3-say" aria-label="직접 쓴 말을 큰 글씨로 보여 주기">
-    <div class="v4-wash v4-t1-hero__top" data-type="listen">
-      <div>
-        <span class="v4-kicker">대화 카드</span>
-        <h2 class="v4-h1" style="margin-top:8px">화면 가득 크게 띄워요</h2>
-      </div>
-      <div class="v4-t1-hero__art">${visIllust('intro-feat-cards', { decorative: true })}</div>
-    </div>
-    <div class="dc3-say__inner">
-      <div class="field dc3-say__field">
-        <label class="sr-only" for="t3-text">지금 보여 줄 말</label>
-        <textarea class="field__input dc3-say__input" id="t3-text" rows="2" maxlength="120" placeholder="${esc(CARD_PLACEHOLDER)}"></textarea>
-        <button type="button" class="dc3-say__clear" id="t3-clear" aria-label="입력 지우기" hidden>${icon('x', { size: 'xs' })}</button>
-      </div>
-      <p class="dc3-say__empty" id="t3-empty" hidden>${icon('info', { size: 'sm' })}<span>글을 쓰거나 오른쪽 자주 쓰는 말을 눌러 주세요.</span></p>
-      ${button({ label: '화면 가득 크게 보여 주기', variant: 'primary', icon: 'text-aa', href: showHref(QUICK_CARDS[0]), block: true, id: 't3-show' })}
-    </div>
-  </section>`;
-
-  const tools = list([
-    listRow({ title: '마주 보고 글로', icon: 'swap', action: chipButton({ label: '열기', iconRight: '', href: '#/cards/across' }) }),
-    listRow({ title: '나와 대화하는 법 카드', icon: 'users', action: chipButton({ label: '열기', iconRight: '', href: '#/cards/together' }) }),
-    listRow({ title: '카드 만들기·편집', icon: 'pencil', action: chipButton({ label: '열기', iconRight: '', href: '#/cards/edit' }) }),
-  ], { label: '현장 도구' });
-
-  return `<div class="page">
-    ${appHeader({ title: '카드', settings: true })}
-    <div class="dc3-t3">
-      <div class="dc3-t3__say" data-stagger>${input}</div>
-      <section class="dc3-t3__right" data-stagger aria-label="자주 쓰는 말">
-        <div class="dc3-head">
-          <h2 class="t-section">자주 쓰는 말</h2>
-          <a class="btn btn-head-link" href="#/cards/edit"><span>카드 편집</span>${icon('caret-right', { size: 'xs' })}</a>
-        </div>
-        <div class="dc3-tiles">${tiles}</div>
-      </section>
-      <div class="dc3-t3__tools" data-stagger>
-        ${tools}
-      </div>
-    </div>
-  </div>`;
+export function render(ctx) {
+  ensureCards();
+  const card = ctx?.query?.get('state') === 'empty' ? null : picked();
+  return `<div class="nc-menu${card ? '' : ' is-empty'}"><section class="nc-show" aria-label="보여 줄 말">${showPart(card)}</section>${chooseCol({ selId: card?.id })}</div>`;
 }
 
 export function mount(root, ctx) {
-  staggerIn(root);
-  const ta = root.querySelector('#t3-text');
-  const go = root.querySelector('#t3-show');
-  const clearBtn = root.querySelector('#t3-clear');
-  const empty = root.querySelector('#t3-empty');
-  const sync = () => {
-    const v = ta.value.trim();
-    if (clearBtn) clearBtn.hidden = !v;
-    if (v) {
-      go.setAttribute('href', showHref(v));
-      go.removeAttribute('aria-disabled');
-      empty.hidden = true;
-    } else {
-      go.setAttribute('href', showHref(QUICK_CARDS[0]));
-      go.removeAttribute('aria-disabled');
-    }
+  const menu = root.querySelector('.nc-menu'); const show = root.querySelector('.nc-show'); const list = root.querySelector('[data-list]');
+  const demoEmpty = ctx.query.get('state') === 'empty';
+  let big = null;
+  const listOnly = (selId, empty) => {
+    const tail = list.querySelector('.nc-list__edit');
+    list.querySelectorAll(':scope > :not(.nc-list__edit)').forEach((x) => x.remove());
+    tail.insertAdjacentHTML('beforebegin', empty ? `<h2 class="n-t-body-b nc-list__title">이런 말은 어때요?</h2>${ideasFor('often').map((t) => ideaRow(t, '저장', 'data-idea')).join('')}` : listHtml(selId));
   };
-  ta.addEventListener('input', sync);
-  ta.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      const v = ta.value.trim();
-      if (v) { e.preventDefault(); ctx.go(showHref(v)); }
+  const drawShow = (card, whole) => {
+    if (whole || !big === !!card) {
+      big?.end(); big = null;
+      show.innerHTML = showPart(card);
+      if (card) big = bigText(show.querySelector('[data-box]'), show.querySelector('[data-big]'));
     }
+    menu.classList.toggle('is-empty', !card);
+    if (!card) return;
+    big.set(card.text);
+    show.querySelector('#nc-full').setAttribute('href', showHref(card.text));
+  };
+  if (demoEmpty) { listOnly(null, true); } else drawShow(picked(), true);
+
+  menu.addEventListener('click', (e) => {
+    const place = e.target.closest('[data-place]'); const item = e.target.closest('[data-card]'); const idea = e.target.closest('[data-idea]');
+    if (place) {
+      ui.place = place.dataset.place; ui.sel = null;
+      menu.querySelectorAll('[data-place]').forEach((b) => b.setAttribute('aria-pressed', String(b === place)));
+      place.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      const c = picked(); listOnly(c?.id); list.scrollTop = 0; drawShow(c); haptic('select');
+    } else if (item) {
+      ui.sel = cardById(item.dataset.card)?.id ?? null;
+      list.querySelectorAll('[data-card]').forEach((b) => b.setAttribute('aria-pressed', String(b === item)));
+      drawShow(picked()); appear(show.querySelector('[data-big]')); haptic('select');
+    } else if (idea) {
+      const c = addCard(idea.dataset.idea, [ui.place]);
+      ui.sel = c.id; listOnly(c.id); drawShow(c, true); haptic('ok');
+      toast('카드를 추가했어요');
+      list.querySelector('[data-card]')?.focus();
+    } else if (e.target.closest('[data-edit]')) { const c = picked(); if (c) ctx.go(`/cards/edit?id=${encodeURIComponent(c.id)}`); }
   });
-  clearBtn?.addEventListener('click', () => {
-    ta.value = '';
-    sync();
-    ta.focus();
-  });
-  go?.addEventListener('click', (e) => {
-    const v = ta.value.trim();
-    if (!v) {
-      e.preventDefault();
-      empty.hidden = false;
-      ta.focus();
-    }
-  });
-  sync();
+  // 고치고 돌아왔을 때 고른 칸이 보이게
+  const on = list.querySelector('[aria-pressed="true"]');
+  if (on && on.offsetTop + on.offsetHeight > list.clientHeight + list.offsetTop) on.scrollIntoView({ block: 'nearest' });
+  if (cardsAt(ui.place).length) root.querySelector('.nc-place[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  // 인터넷이 끊겨도 카드는 모두 열리게 나머지 화면을 미리 받아 둔다
+  const t = setTimeout(() => { ['./c1-card-show.js', './c2-card-edit.js', './c3-across.js', './c4-together.js'].forEach((p) => import(p).catch(() => {})); }, 1200);
+  return () => { clearTimeout(t); big?.end(); };
 }

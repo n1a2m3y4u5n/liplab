@@ -17,7 +17,7 @@ export const RANK_GAMES = {
     playHref: '#/rank/play',
     boardHref: '#/rank/board?game=lipread',
     type: 'lips',
-    defaultJoined: true,
+    defaultJoined: false, // 별명은 사용자가 직접 켤 때만 보인다
     defaultScore: 16,
     defaultTime: 60,
     formatScore(score) {
@@ -186,6 +186,8 @@ export function getGameRankRecord(gameId = 'lipread') {
   if (g === 'lipread') {
     const legacyBest = Number(localStorage.getItem('liplab.best.rank'));
     const legacyLast = Number(localStorage.getItem('liplab.rank.last'));
+    const played = legacyBest > 0 || legacyLast > 0;
+    if (!played) return { bestScore: null, bestTime: null, lastScore: null, lastTime: null, hasPlayed: false };
     const bestScore = Number.isFinite(legacyBest) && legacyBest > 0 ? legacyBest : cfg.defaultScore;
     const lastScore = Number.isFinite(legacyLast) && legacyLast > 0 ? legacyLast : cfg.defaultScore;
     return {
@@ -193,7 +195,7 @@ export function getGameRankRecord(gameId = 'lipread') {
       bestTime: 60,
       lastScore,
       lastTime: 60,
-      hasPlayed: getGameRankJoined('lipread'),
+      hasPlayed: true,
     };
   }
   if (cfg.defaultJoined) {
@@ -238,10 +240,6 @@ export function saveGameRankResult(gameId, score, timeSec = 0) {
       if (cleanScore > prevLegacy) localStorage.setItem('liplab.best.rank', String(cleanScore));
     }
   } catch { /* ignore */ }
-  // 사용자가 명시적으로 끄지 않았다면 랭킹전 완료 시 자동 참여
-  if (localStorage.getItem(joinKey(g)) !== '0') {
-    setGameRankJoined(g, true);
-  }
   return { ...next, isNewBest };
 }
 

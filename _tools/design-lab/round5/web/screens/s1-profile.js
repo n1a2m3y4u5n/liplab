@@ -1,70 +1,81 @@
-// S1 · 정도 프로필·체크 다시 — 고른 답 고치기, 4주마다 소리 체크 다시
-import { appHeader, button, listRow, openSheet, toast, notice, banner } from '../components.js';
-import { LEVEL_QUESTIONS, USER, NOTICE } from '../data.js';
-import { haptic, staggerIn } from '../motion.js';
-import { useCss, get, set, choiceList, bindChoices } from './dc1-extra.js';
+// S1 · 내 듣기 정보 (피그마 '설정' 확정 화면): 내 답 여섯 줄 · 건강정보 동의 · 연습 시작점
+import { nButton, esc } from '../nd.js';
+import { toast } from '../components.js';
+import { LEVEL_QUESTIONS } from '../data.js';
+import { haptic } from '../motion.js';
+import { get, set } from './dc1-extra.js';
 import { applyLearning } from '../learn-store.js';
+import { nsHead, nsRow2, nsSwitchRow, nsAsk, askChoice } from './nd-settings.js';
+import { startPoint, START_POINTS } from './nd-first.js';
 
-const TITLES = ['착용 기기', '평소 듣기', '주 대화 방법', '힘든 순간', '하루 연습'];
-const DEFAULTS = [USER.device, LEVEL_QUESTIONS[1].options[1], LEVEL_QUESTIONS[2].options[0], LEVEL_QUESTIONS[3].options[0], LEVEL_QUESTIONS[4].options[0]];
-const val = (i) => get(`lv${i}`, DEFAULTS[i]);
-const BANDS = ['눈으로 먼저', '소리 알아차리기', '모음', '자음', '잡음 속 자음'];
+export const nd = true;
 
-function rowsHtml() {
-  return LEVEL_QUESTIONS.map((q, i) => `<button type="button" class="row" data-edit="${i}" data-ripple style="width:100%;text-align:left">
-    <span class="row__left"><span class="row__title">${TITLES[i]}</span></span>
-    <span class="row__right"><span class="row__value" style="white-space:normal;text-align:right">${val(i)}</span><svg class="ico-sm" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg></span>
-  </button>`).join('');
+const TITLES = ['쓰는 기기', '평소 듣기', '이야기하는 방법', '힘든 순간', '하루 연습'];
+const DEFAULTS = ['보청기', LEVEL_QUESTIONS[1].options[1], LEVEL_QUESTIONS[2].options[0], LEVEL_QUESTIONS[3].options[0], LEVEL_QUESTIONS[4].options[0]];
+const SHOWN = { '입모양을 같이 봐야 이해됨': '입 모양을 같이 봐요' };
+const shown = (v) => SHOWN[v] ?? String(v).replace('입모양', '입 모양');
+
+const consent = () => get('hcConsent', undefined);
+/** 쓰는 기기는 건강정보라 동의를 끄면 비어 있다 */
+const answer = (i) => (i === 0 && consent() === false ? '' : get(`lv${i}`, DEFAULTS[i]) || '');
+
+function rows() {
+  const a = get('audiogram', null);
+  return `${TITLES.map((t, i) => nsRow2({ label: t, value: answer(i) ? shown(answer(i)) : '고르기', attrs: { 'data-edit': i } })).join('')}${nsRow2({ label: '청력 검사표', value: a ? '숫자 바꾸기' : '숫자 넣기', href: '#/onboarding/audiogram' })}${nsSwitchRow({ label: '건강정보 저장에 동의해요', on: consent() === true, id: 's1-consent' })}`;
 }
 
 export function render() {
   applyLearning();
-  useCss();
-  const ruler = BANDS.map((b, i) => `<div class="dc1-ruler__step${i === 3 ? ' is-on' : i < 3 ? ' is-before' : ''}"><span class="dc1-ruler__tick"></span>${b}</div>`).join('');
-  return `<div class="page dc1-page">
-    ${appHeader({ title: '정도 프로필', back: '#/settings', settings: false })}
-    <div class="dc1-split dc1-split--75">
-      <div class="dc1-col" data-stagger>
-        <section class="dc1-panel" aria-label="내가 고른 것">
-          <h2>내가 고른 것</h2>
-          <div class="dc1-rows" id="s1-rows">${rowsHtml()}</div>
-        </section>
-        <section class="dc1-panel" aria-label="연습 시작점">
-          <h2>연습 시작점</h2>
-          <div class="dc1-ruler" role="img" aria-label="연습 시작점 다섯 칸 중 네 번째, 자음">${ruler}</div>
-          <p class="dc1-plain">답을 고치면 시작점도 같이 맞춰져요. 연습하는 동안에도 조금씩 바뀌어요.</p>
-        </section>
-      </div>
-      <div class="dc1-col" data-stagger>
-        <section class="dc1-panel" aria-label="소리 체크 다시">
-          <h2>소리 체크 다시 하기</h2>
-          <p class="dc1-plain">4주마다 한 번 다시 해 보면 시작점이 지금 귀에 맞춰져요. 2분이면 돼요.</p>
-          ${button({ label: '소리 체크 다시 하기', variant: 'primary', href: '#/onboarding/sound-check', icon: 'ear' })}
-          ${button({ label: '청력 검사표 숫자 입력', variant: 'secondary', href: '#/onboarding/audiogram', icon: 'notebook' })}
-        </section>
-      </div>
+  const STEPS = START_POINTS; const NOW = startPoint(); // 소리 체크가 찾은 시작점 (처음 만나는 화면과 같은 값)
+  return `<div class="n-page ns-page is-near">
+    ${nsHead({ title: '내 듣기 정보' })}
+    <div class="ns-two">
+      <section class="ns-rows" id="s1-rows" aria-label="내 답">${rows()}</section>
+      <section class="ns-card ns-start" aria-label="연습 시작점">
+        <h2 class="ns-start__title n-t-card">연습 시작점</h2>
+        <p class="ns-start__now"><span class="n-t-sub n-c-sub">연습 시작점</span><strong class="n-t-card">${STEPS[NOW]}</strong></p>
+        <div class="ns-start__bars" role="img" aria-label="다섯 단계 중 ${NOW + 1}번째">${STEPS.map((_, i) => `<i${i === NOW ? ' class="is-on"' : ''}></i>`).join('')}</div>
+        <ol class="ns-start__steps">${STEPS.map((s, i) => `<li${i === NOW ? ' class="is-now" aria-current="step"' : ''}><i aria-hidden="true"></i>${esc(s)}</li>`).join('')}</ol>
+        <div class="ns-start__foot">${nButton({ label: '소리 체크 다시 하기', kind: 'main', block: true, href: '#/onboarding/sound-check' })}<p class="n-t-sub n-c-sub">4주마다 한 번 해요. 청력검사가 아니에요.</p></div>
+      </section>
     </div>
   </div>`;
 }
 
 export function mount(root) {
-  const rowsEl = root.querySelector('#s1-rows');
-  rowsEl.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-edit]');
-    if (!b) return;
-    const i = Number(b.dataset.edit);
-    const q = LEVEL_QUESTIONS[i];
-    let sel = val(i);
-    openSheet({
-      title: q.q,
-      body: choiceList(q.options, { selected: sel, small: true, label: q.q }),
-      actions: [
-        { label: '취소', variant: 'secondary' },
-        { label: '저장', variant: 'primary', onClick: () => { set(`lv${i}`, sel); rowsEl.innerHTML = rowsHtml(); toast('저장했어요', { icon: 'check-circle' }); } },
-      ],
-    });
-    const sheet = document.querySelector('#overlay-root .sheet__body');
-    bindChoices(sheet, (v) => { sel = v; haptic('select'); });
+  const box = root.querySelector('#s1-rows');
+  const paint = (focus) => { box.innerHTML = rows(); if (focus) box.querySelector(focus)?.focus({ preventScroll: true }); };
+  const edit = (i) => askChoice({
+    title: LEVEL_QUESTIONS[i].q,
+    options: LEVEL_QUESTIONS[i].options.map((o) => ({ value: o, label: shown(o) })),
+    value: answer(i),
+    onSave: (v) => { if (!v) return; set(`lv${i}`, v); haptic('ok'); toast('저장했어요', { icon: 'check-circle' }); paint(`[data-edit="${i}"]`); },
   });
-  staggerIn(root);
+  const onClick = (e) => {
+    const b = e.target.closest('[data-edit]'); if (!b) return;
+    const i = Number(b.dataset.edit);
+    if (i !== 0 || consent() === true) { edit(i); return; }
+    // 쓰는 기기는 동의해야 저장한다
+    nsAsk({
+      title: '건강정보 저장에 동의할까요?', text: '쓰는 기기와 청력 검사표는\n동의해야 저장해요.',
+      actions: [{ label: '취소' }, { label: '동의하기', onClick: () => { set('hcConsent', true); paint('[data-edit="0"]'); edit(0); } }],
+    });
+  };
+  const onSwitch = (e) => {
+    if (e.target.id !== 's1-consent') return;
+    if (e.detail.on) { set('hcConsent', true); haptic('select'); paint('#s1-consent'); return; }
+    e.target.setAttribute('aria-checked', 'true'); // 확인하기 전에는 그대로 켜 둔다
+    nsAsk({
+      title: '건강정보 동의를 끌까요?', text: '쓰는 기기와 청력 검사표를 지워요.\n연습은 그대로 할 수 있어요.',
+      actions: [{ label: '그대로 두기' }, {
+        label: '끄고 지우기',
+        onClick: () => {
+          set('hcConsent', false); set('audiogram', null); set('check', null); set('lv0', '');
+          haptic('select'); toast('건강정보를 지웠어요', { icon: 'check-circle' }); paint('#s1-consent');
+        },
+      }],
+    });
+  };
+  root.addEventListener('click', onClick); root.addEventListener('n-switch', onSwitch);
+  return () => { root.removeEventListener('click', onClick); root.removeEventListener('n-switch', onSwitch); };
 }

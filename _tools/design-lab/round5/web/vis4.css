@@ -3477,3 +3477,127 @@ a.v4-stepper-row.is-endless:hover {
   .app[data-layout="tab"] .page { zoom: 1.07; }
 }
 
+/* =====================================================================
+   12-10 new-design 다듬기 — 느낌은 그대로, 줄바꿈·잘림·PC 아래쪽 빈 곳만
+   ===================================================================== */
+
+/* 큰 제목: 점(·) 자리에서만 줄을 바꾼다. 줄이 바뀌면 점은 왼쪽 밖으로 나가 감춰진다 */
+.v4-h1 { text-wrap: balance; }
+.v4-h1.is-split { display: flex; flex-wrap: wrap; column-gap: 0.72em; overflow-x: clip; }
+.v4-h1__tail { position: relative; }
+.v4-h1__tail::before { content: "·"; position: absolute; right: 100%; width: 0.72em; text-align: center; }
+
+/* 단계표(휴대폰): 이름을 자르지 않고 두 줄까지 다 보여 준다 */
+@media (max-width: 599.98px) {
+  .app .v4-stepper-row { height: auto; min-height: 58px; gap: 10px; }
+  .app .v4-stepper-rail { height: auto; min-height: 58px; align-self: stretch; }
+  .app .v4-stepper-title { padding-block: 7px; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; text-wrap: balance; }
+  .app .v4-stepper-right { min-width: 0; }
+  /* 아래 바로가기 두 장: 좁은 두 칸에서 글이 네 줄로 쪼개져 한 줄씩 쌓는다 */
+  .app .v4-hub-lanes.is-two { grid-template-columns: 1fr; }
+  .app .t2-col-left, .app .t2-lanes-wrap { width: 100%; }
+  .app .v4-hub-lanes .v4-lane-card__title { flex: 1; }
+  /* 오늘: '비교 듣기'가 왼쪽에 반만 남지 않게 주 단추와 같은 폭으로 */
+  .app .v4-t1-hero__btns .btn-secondary { flex: 1 1 100%; }
+}
+
+/* 휴대폰·태블릿: 스크롤하면 머리줄 뒤로 본문 글자가 비쳐 겹치던 것을 막는다 */
+@media (max-width: 1023.98px) {
+  .app-header.is-condensed { background-color: var(--c-bg); }
+}
+
+/* 머리줄 '설정': 혼자만 짙던 테두리를 옆 물음표 단추와 같게 */
+.app .app-header__actions .btn-chip.is-line { border: 1px solid var(--c-line-soft); }
+
+/* ---------- 오늘(T1) ---------- */
+
+/* 파형: 색칠한 구간이 '첫소리'라는 것을 글자로도 알려 준다 */
+.wave-pair__mark { grid-column: 2; grid-row: 1; align-self: start; justify-self: start; pointer-events: none; font-size: 15px; line-height: 1; font-weight: 700; color: var(--c-accent); }
+.wave-pair__mark[data-tone="b"] { color: var(--c-accent-2); }
+.v4-t1-waves .wave { grid-column: 2; grid-row: 1; }
+
+/* 소리 지도 선명도: 큰 동그라미 하나 + 오른쪽 세 줄(상자 없이) */
+.v4-clarity { display: flex; align-items: center; gap: 22px; }
+.v4-clarity__ring { width: 124px; height: 124px; }
+.v4-clarity__ring .v4-ring-val { font-size: 30px; letter-spacing: -0.04em; }
+.v4-facts { flex: 1; min-width: 0; margin: 0; display: flex; flex-direction: column; }
+.v4-fact { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 9px 0; }
+.v4-fact + .v4-fact { border-top: 1px solid var(--c-line-soft); }
+.v4-fact dt { font-size: 15px; font-weight: 600; color: var(--c-ink-2); white-space: nowrap; }
+.v4-fact dd { margin: 0; font-size: 17px; font-weight: 800; color: var(--c-ink); white-space: nowrap; }
+
+/* 바로가기: 이름을 자르지 않고 두 줄까지 다 보여 준다 */
+.app .v4-t1-hub-tile__title { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; text-wrap: balance; }
+
+/* 복습 예약 · 지난 연습 */
+.v4-t1-review, .v4-t1-past { min-width: 0; padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 12px; }
+.v4-t1-review .v4-open-head { align-items: center; }
+.v4-t1-pairs { flex: 1; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.v4-t1-pair { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; padding: 6px 0 6px 20px; }
+.v4-t1-pair:first-child { padding-left: 0; }
+.v4-t1-pair + .v4-t1-pair { border-left: 1px solid var(--c-line-soft); }
+.v4-t1-pair__kind { font-size: 15px; font-weight: 600; color: var(--c-ink-2); }
+.v4-t1-pair__name { font-size: 24px; line-height: 1.25; font-weight: 800; letter-spacing: -0.03em; color: var(--c-ink); white-space: nowrap; }
+.v4-t1-past { gap: 4px; padding-bottom: 8px; }
+.v4-t1-past__row { display: grid; grid-template-columns: 76px minmax(0, 1fr) max-content; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; color: var(--c-ink); }
+.v4-t1-past__row + .v4-t1-past__row { border-top: 1px solid var(--c-line-soft); }
+.v4-t1-past__date { font-weight: 600; white-space: nowrap; }
+.v4-t1-past__type { font-weight: 800; color: var(--c-type-listen); }
+.v4-t1-past__type[data-type="lips"] { color: var(--c-type-lips); }
+.v4-t1-past__type[data-type="speak"] { color: var(--c-type-speak); }
+.v4-t1-past__type[data-type="talk"] { color: var(--c-type-talk); }
+.v4-t1-past__act { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; transition: transform var(--m-fast) var(--ease-out); }
+.v4-t1-past__row:hover .v4-t1-past__act { transform: translateX(3px); }
+
+/* 휴대폰: 오늘 할 것만. 복습·지난 연습은 연습·기록 탭에 있다 */
+@media (max-width: 599.98px) {
+  .v4-t1-more { display: none; }
+  .v4-clarity { gap: 18px; }
+  .v4-clarity__ring { width: 112px; height: 112px; }
+  .v4-clarity__ring .v4-ring-val { font-size: 27px; }
+  .v4-t1-waves .wave-pair__mark { transform: translateY(-8px); }
+  .v4-t1-waves .wave-pair__mark[data-tone="b"] { display: none; }
+}
+
+/* 태블릿: 히어로 아래 왼쪽 선명도, 오른쪽 바로가기 + 복습 예약. 늘려 채우지 않는다 */
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  .app[data-screen="T1"] .v4-t1-layout { min-height: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; grid-template-areas: "hero hero" "map go" "map review"; align-items: stretch !important; }
+  .app[data-screen="T1"] .v4-t1-side, .app[data-screen="T1"] .v4-t1-more { display: contents; }
+  .v4-t1-main { grid-area: hero; }
+  .v4-open-card { grid-area: map; }
+  .app .v4-t1-hub-tiles { grid-area: go; height: auto; }
+  .app .v4-t1-hub-tile { flex: 0 0 auto; }
+  .v4-t1-review { grid-area: review; }
+  .v4-t1-past { display: none; }
+  .v4-open-card { justify-content: space-between; }
+  .v4-t1-pair { padding-left: 14px; }
+  .v4-t1-pair__name { font-size: 20px; }
+}
+
+/* PC: 위 두 열은 그대로, 남던 아래쪽에 복습 예약과 지난 연습 */
+@media (min-width: 1024px) {
+  .app[data-screen="T1"] .v4-t1-layout { grid-template-rows: auto 1fr auto; grid-template-areas: "hero map" "hero go" "review past"; align-items: stretch !important; gap: 20px; }
+  .v4-clarity__ring { width: 140px; height: 140px; }
+  .v4-clarity__ring .v4-ring-val { font-size: 34px; }
+  .app[data-screen="T1"] .v4-t1-hub-tiles { gap: 12px; }
+  .v4-t1-review { padding-left: 24px; padding-right: 24px; }
+  .v4-t1-past > h2 { min-height: 44px; display: flex; align-items: center; }
+  .app[data-screen="T1"] .v4-t1-side, .app[data-screen="T1"] .v4-t1-more { display: contents; }
+  .v4-t1-main { grid-area: hero; }
+  .app[data-screen="T1"] .v4-t1-hero { flex: 1 1 auto !important; }
+  .app[data-screen="T1"] .v4-t1-hero__body { flex: 1 1 auto !important; justify-content: space-between !important; }
+  .v4-open-card { grid-area: map; }
+  .v4-t1-hub-tiles { grid-area: go; }
+  .app[data-screen="T1"] .v4-t1-hub-tile { flex: 1 1 auto !important; }
+  .v4-t1-review { grid-area: review; }
+  .v4-t1-past { grid-area: past; }
+  .v4-t1-more.is-one > * { grid-column: 1 / -1; }
+}
+/* 창이 낮으면 줄 수를 줄이고, 더 낮으면 아래 두 장을 접어 한 화면에 맞춘다 */
+@media (min-width: 1024px) and (max-height: 869px) {
+  .v4-t1-past__row:nth-child(3) { display: none; }
+}
+@media (min-width: 1024px) and (max-height: 809px) {
+  .v4-t1-review, .v4-t1-past { display: none; }
+}
+

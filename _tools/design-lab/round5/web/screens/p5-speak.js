@@ -1,440 +1,321 @@
-// P5 · 말하기 연습 (단순화: 보기 설정 1개 + 말하기 시작 + 본보기 듣기 → 완료 후 1.5초 자동 진행)
-import {
-  button, getSavedSpeed, toast,
-  viewSettingsButton, openViewSettings, icon, doka, visIllust, enhance, esc,
-} from '../components.js';
-import { haptic, setRecording, staggerIn, reducedMotion } from '../motion.js';
-import { ensurePracticeCSS, SPEAK_SESSION_ITEMS } from './practice-extra.js';
-import { prefs } from './dc1-extra.js';
-import { say, stop as stopTts, preload } from '../tts-play.js';
+// P5 · 말하기 (피그마 '연습' 페이지, 나. 본보기 얼굴을 보며)
+// 왼쪽(위): 문장과 본보기 얼굴 / 오른쪽(아래): 목표 띠 표와 말하기 자리
+// 말하기 자리: 말하기 전(마이크 단추) → 말하는 중(멈추기, 내 높낮이 선이 바로 그려짐) → 말한 뒤(내 목소리 · 참고 점수 · 다시 말하기/다음)
+// 마이크가 안 되면 건너뛰기 / 마이크 켜기. 예시로 볼 때: ?nomic=1 마이크 없음, ?show=rec 말하는 중, ?show=done 말한 뒤
+import { nQuit, nProgress, setNProgress, nRound, nButton, nIcon, appear, esc } from '../nd.js';
+import { nFacePlayer, bindFace } from '../nd-face.js';
+import { toast } from '../components.js';
+import { haptic, setRecording } from '../motion.js';
+import { SPEAK_SESSION_ITEMS } from './practice-extra.js';
+import { stop as stopTts, preload, getKnownDuration } from '../tts-play.js';
 import { openMic, startRecording, toWav16k, pitchPath, checkSentence } from '../speak-rec.js';
 import { beginSession, logAttempt } from '../learn-store.js';
+import { speakLog, BAND_LABEL } from './p8-complete.js';
 
-let wireCss = false;
-function ensureWireCSS() {
-  if (wireCss || document.querySelector('link[href*="wire.css"]')) { wireCss = true; return; }
-  wireCss = true;
-  const link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = './wire.css';
-  document.head.appendChild(link);
-}
+export const nd = true;
 
-const NOMIC_COPY = {
-  denied: {
-    title: '마이크가 막혀 있어요',
-    text: '이 사이트에서 마이크를 허용하면 바로 시작해요.',
-    steps: ['주소창 왼쪽의 자물쇠(또는 설정) 단추를 눌러요', '‘마이크’를 ‘허용’으로 바꿔요', '아래 ‘마이크 다시 확인’을 눌러요'],
-  },
-  nomic: { title: '마이크를 찾지 못했어요', text: '마이크가 연결돼 있는지 확인한 뒤 다시 눌러 주세요. 듣기 연습은 마이크 없이도 할 수 있어요.' },
-  busy: { title: '마이크를 쓸 수 없어요', text: '다른 앱이 마이크를 쓰고 있을 수 있어요. 그 앱을 닫고 다시 눌러 주세요.' },
-  unsupported: { title: '이 브라우저는 녹음이 안 돼요', text: '크롬·사파리·엣지 최신판에서 열면 녹음할 수 있어요. 듣기 연습은 그대로 할 수 있어요.' },
-  error: { title: '마이크를 열지 못했어요', text: '잠시 뒤에 다시 눌러 주세요.' },
+const ITEMS = SPEAK_SESSION_ITEMS;
+const textOf = (it) => it.parts.join(' ');
+const MIC_HELP = {
+  denied: '주소창에서 마이크를 허용해 주세요',
+  nomic: '마이크가 연결돼 있는지 확인해 주세요',
+  busy: '마이크를 쓰는 다른 앱을 닫아 주세요',
+  unsupported: '크롬·사파리·엣지 최신판에서 열어 주세요',
+  error: '잠시 뒤에 다시 눌러 주세요',
 };
 
-function renderNoMic(reason = 'denied') {
-  const c = NOMIC_COPY[reason] || NOMIC_COPY.denied;
-  return `
-    <div class="prac-stack" style="max-width:520px;margin:24px auto;width:100%" data-stagger>
-      <div class="lip-fallback" role="region" aria-label="마이크 권한 필요">
-        ${doka({ pose: 'oops', size: 96, label: '마이크 권한이 필요한 도카' })}
-        <h1 class="lip-fallback__title">${esc(c.title)}</h1>
-        <p class="lip-fallback__text">${esc(c.text)}</p>
-        ${c.steps ? `<ol class="wire-steps">${c.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
-      </div>
-      <div class="prac-stack">
-        ${button({ label: '마이크 다시 확인', variant: 'primary', id: 'btn-speak-retry-mic' })}
-        ${button({ label: '듣기 연습으로', variant: 'secondary', block: true, href: '#/practice/listen' })}
-      </div>
-    </div>
-  `;
+/* ───────── 목표 띠 표 ─────────
+   예시 문장의 선은 가로 60~708, 세로 54(높음)~266(낮음) 칸에 그려져 있다. 그 칸을 그대로 늘려 쓴다 */
+const X0 = 60; const PLOT_W = 648; const Y0 = 54; const PLOT_H = 212;
+const VX0 = 76; const VX1 = 696; // 목소리가 시작하고 끝나는 자리
+const VMID = 160; const SEMI = 12; const VSPAN = 84; // pitchPath 와 같은 값
+
+/** 점들을 부드러운 선으로. 소리가 끊긴 데서는 선도 끊는다 */
+function curve(pts) {
+  let d = ''; let run = [];
+  const flush = () => {
+    if (run.length < 2) { run = []; return; }
+    d += `M${run[0][0].toFixed(1)} ${run[0][1].toFixed(1)}`;
+    for (let i = 1; i < run.length - 1; i += 1) {
+      const [x, y] = run[i]; const [nx, ny] = run[i + 1];
+      d += `Q${x.toFixed(1)} ${y.toFixed(1)} ${((x + nx) / 2).toFixed(1)} ${((y + ny) / 2).toFixed(1)}`;
+    }
+    const l = run[run.length - 1]; d += `L${l[0].toFixed(1)} ${l[1].toFixed(1)}`; run = [];
+  };
+  pts.forEach((p, i) => { if (i && p[0] - pts[i - 1][0] > (VX1 - VX0) / 10) flush(); run.push(p); });
+  flush();
+  return d;
+}
+const pointsOf = (d) => [...String(d).matchAll(/[ML] ([\d.-]+) ([\d.-]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+
+function chartHTML(it) {
+  const row = (y) => `<line x1="${X0}" x2="${X0 + PLOT_W}" y1="${y}" y2="${y}"/>`;
+  const cut = (x) => `<line x1="${x}" x2="${x}" y1="${Y0 - 9}" y2="${Y0 + PLOT_H + 9}"/>`;
+  return `<div class="nspk-chart">
+    <div class="nspk-y" aria-hidden="true"><span>높음</span><span>보통</span><span>낮음</span></div>
+    <div class="nspk-plot" role="img" aria-label="목표 높낮이 띠와 내 목소리 높낮이"><svg viewBox="${X0} ${Y0} ${PLOT_W} ${PLOT_H}" preserveAspectRatio="none" aria-hidden="true"><g class="nspk-rows">${row(54)}${row(160)}${row(266)}</g><path class="nspk-band" d="${it.bandPath}"/><g class="nspk-cuts">${cut(276)}${cut(492)}</g><path class="nspk-goal" d="${it.targetPath}"/><path class="nspk-mine" id="nspk-mine" d=""/></svg><i class="nspk-now" id="nspk-now" hidden></i></div>
+    <div class="nspk-words" aria-hidden="true">${it.parts.map((p, i) => `<span${i === it.focusIdx ? ' class="is-key"' : ''}>${esc(p.replace(/[?!.]+$/, ''))}</span>`).join('')}</div>
+    <div class="nspk-vol" role="img" aria-label="목소리 크기"><span>작게</span><span class="nspk-vol__bar"><i class="nspk-vol__ok"></i><i class="nspk-vol__now" id="nspk-vol" hidden></i></span><span>크게</span></div>
+  </div>`;
+}
+/** 문장: 강조할 낱말만 연한 파랑 칸 */
+function lineHTML(it) {
+  const before = it.parts.slice(0, it.focusIdx).join(' '); const after = it.parts.slice(it.focusIdx + 1).join(' ');
+  return `${before ? `<span>${esc(before)}</span> ` : ''}<span class="nspk-key">${esc(it.parts[it.focusIdx])}</span>${after ? ` <span>${esc(after)}</span>` : ''}`;
 }
 
-function attemptButtons(sfx, canPlay, isLast) {
-  return `${canPlay ? button({ label: '내 녹음 듣기', variant: 'secondary', icon: 'play', block: true, id: `btn-speak-mine-${sfx}` }) : ''}
-    ${button({ label: isLast ? '연습 마치기' : '다음 문장', variant: 'primary', icon: 'arrow-right', block: true, id: `btn-speak-next-${sfx}` })}`;
-}
-
-function resultBlock(r) {
+/* ───────── 말하기 자리 ───────── */
+function scoreHTML(r) {
   if (!r) return '';
-  if (r.kind === 'checking') return `<div class="wire-result" role="status"><p class="wire-result__text"><span class="wire-spin" aria-hidden="true"></span>목소리를 살펴보고 있어요. 잠깐만 기다려 주세요.</p></div>`;
-  const lv = r.level?.loud ? '소리가 너무 커서 조금 깨졌어요. 마이크에서 한 뼘 떨어져 말해 보세요.' : (r.level?.quiet ? '소리가 조금 작았어요. 마이크에 가까이서 말해 보세요.' : '');
-  if (r.kind === 'band') {
-    const lab = ['조금 달라요', '꽤 비슷해요', '아주 가까워요'];
-    return `<div class="wire-result" role="status">
-      <span class="wire-result__tag">참고 결과</span>
-      <p class="wire-result__head">${esc(r.head)}</p>
-      <div class="wire-band" role="img" aria-label="참고 띠 3칸 중 ${r.fill}칸">${[1, 2, 3].map((n) => `<span class="wire-band__tick${n <= r.fill ? ' is-on' : ''}"></span>`).join('')}</div>
-      <div class="wire-band__labels" aria-hidden="true">${lab.map((x) => `<span>${x}</span>`).join('')}</div>
-      <p class="wire-result__text">${esc(r.hint)}${r.focusHint ? ` ${esc(r.focusHint)}` : ''}</p>
-      ${lv ? `<p class="wire-result__text">${esc(lv)}</p>` : ''}
-    </div>`;
+  if (r.kind === 'checking') return '<span class="n-t-body-b n-c-sub">참고 점수</span><span class="nspk-wait" role="img" aria-label="살펴보는 중"><i></i><i></i><i></i></span>';
+  if (typeof r.score === 'number') return `<span class="n-t-body-b n-c-sub">참고 점수</span><strong class="n-t-title n-num">${r.score}점</strong>`;
+  if (BAND_LABEL[r.band]) return `<span class="n-t-body-b n-c-sub">참고 점수</span><strong class="n-t-card">${BAND_LABEL[r.band]}</strong>`;
+  return '';
+}
+function actHTML(st, r) {
+  if (st === 'nomic') return `<h2 class="n-t-card">마이크를 쓸 수 없어요</h2><div class="n-btns">${nButton({ label: '건너뛰기', id: 'nspk-skip' })}${nButton({ label: '마이크 켜기', kind: 'main', id: 'nspk-mic-on' })}</div>`;
+  if (st === 'rec') return `<div class="nspk-mic">${nRound({ id: 'nspk-stop', label: '녹음 멈추기', icon: 'stop', kind: 'recording' })}</div>`;
+  if (st === 'after') {
+    return `<div class="nspk-act__row"><button type="button" class="nspk-hear" id="nspk-hear" aria-label="내 목소리 듣기">${nIcon('start', { cls: 'n-round__go' })}${nIcon('stop', { cls: 'n-round__stop' })}<span>내 목소리</span><i aria-hidden="true"></i></button><p class="nspk-score" id="nspk-score">${scoreHTML(r)}</p></div>
+      <div class="n-btns">${nButton({ label: '다시 말하기', id: 'nspk-again' })}${nButton({ label: '다음', kind: 'main', id: 'nspk-next' })}</div>`;
   }
-  return `<div class="wire-result" role="status">
-    <p class="wire-result__head wire-retry">${icon('replay', { size: 'sm' })} ${r.kind === 'login' ? '로그인하면 참고 결과를 볼 수 있어요' : '이번에는 참고 결과가 없어요'}</p>
-    <p class="wire-result__text">${esc(r.text)}</p>
-    ${lv ? `<p class="wire-result__text">${esc(lv)}</p>` : ''}
-    ${r.kind === 'login' ? button({ label: '로그인하기', variant: 'secondary', block: true, href: '#/auth' }) : ''}
+  return `<div class="nspk-mic">${nRound({ id: 'nspk-start', label: '말하기 시작', icon: 'mic' })}</div>`;
+}
+
+export function render() {
+  const it = ITEMS[0];
+  return `<div class="n-focus nspk">
+    <section class="n-stage" aria-label="본보기">
+      <div class="n-topbar">${nQuit({ href: '#/practice' })}${nProgress({ value: 1, max: ITEMS.length, id: 'nspk-progress' })}</div>
+      <h1 class="n-stage__q n-t-title nspk-line" id="nspk-line">${lineHTML(it)}</h1>
+      <div class="n-stage__mid">${nFacePlayer({ id: 'nspk-face', playLabel: '본보기 보고 듣기' }).replace('class="n-round"', 'class="n-round is-white"')}</div>
+    </section>
+    <section class="n-choose" aria-label="내 목소리">
+      <div class="nspk-board" id="nspk-board">${chartHTML(it)}</div>
+      <div class="nspk-act" id="nspk-act">${actHTML('ready')}</div>
+    </section>
+    <p class="sr-only" id="nspk-say" role="status"></p>
   </div>`;
 }
 
-function renderItem(item, { recording, hasAttempt, coachText, vol, checking = false, path = '', endY = 0, resultHtml = '', isLast = false, canPlay = false }) {
-  const phraseHtml = item.parts.map((part, i) => (
-    i === item.focusIdx ? `<span class="is-focus">${esc(part)}</span>` : esc(part)
-  )).join(' ');
-  const showUserTrace = hasAttempt && !!path;
-  const micLabel = recording ? '멈추기' : (checking ? '살펴보는 중' : (hasAttempt ? '다시 말하기' : '말하기 시작'));
-  const micCls = `btn btn-mic${recording ? ' is-recording' : (hasAttempt ? ' is-done' : ' btn-primary')}`;
-  const micDis = checking ? ' disabled' : '';
-
-  const pitchSvg = `
-    <div class="speak-chart-wrap" aria-label="음절 구간별 목표 높낮이와 내 목소리 비교">
-      <div class="speak-yaxis" aria-hidden="true">
-        <span>높음</span>
-        <span>보통</span>
-        <span>낮음</span>
-      </div>
-      <svg class="speak-pitch-svg" viewBox="60 36 652 246" fill="none" role="img" aria-label="목표 높낮이 띠와 내 목소리 높낮이 곡선">
-        <defs>
-          <linearGradient id="sp-band-grad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="var(--c-type-speak)" stop-opacity="0.28" />
-            <stop offset="100%" stop-color="var(--c-type-speak)" stop-opacity="0.06" />
-          </linearGradient>
-        </defs>
-        <line x1="60" y1="54" x2="708" y2="54" stroke="var(--c-line-soft)" stroke-width="1.5" />
-        <line x1="60" y1="160" x2="708" y2="160" stroke="var(--c-subtle)" stroke-width="1.5" />
-        <line x1="60" y1="266" x2="708" y2="266" stroke="var(--c-line-soft)" stroke-width="1.5" />
-
-        <line x1="276" y1="40" x2="276" y2="276" stroke="var(--c-line-soft)" stroke-width="1.5" stroke-dasharray="4 4" />
-        <line x1="492" y1="40" x2="492" y2="276" stroke="var(--c-line-soft)" stroke-width="1.5" stroke-dasharray="4 4" />
-
-        <path d="${item.bandPath}" fill="url(#sp-band-grad)" />
-        <path d="${item.targetPath}" stroke="var(--c-type-speak)" stroke-opacity="0.55" stroke-width="3.5" stroke-dasharray="9 9" stroke-linecap="round" />
-        ${showUserTrace ? `<path id="speak-user-line" d="${path}" pathLength="1" stroke="var(--c-type-speak)" stroke-width="5.5" stroke-linecap="round" />` : ''}
-        ${hasAttempt && !recording && path ? `<circle id="speak-user-dot" cx="696" cy="${endY}" r="9" fill="#FFFFFF" stroke="var(--c-type-speak)" stroke-width="4" />` : ''}
-      </svg>
-    </div>
-    <div class="speak-xaxis" aria-hidden="true">
-      <span class="${item.focusIdx === 0 ? 'is-focus' : ''}">${esc(item.parts[0] || '')}</span>
-      <span class="${item.focusIdx === 1 ? 'is-focus' : ''}">${esc(item.parts[1] || '')}</span>
-      <span class="${item.focusIdx === 2 ? 'is-focus' : ''}">${esc(item.parts[2] || '')}</span>
-    </div>
-  `;
-
-  return `
-    <div class="speak-body">
-      <section class="speak-pitch-col vis-stacked" data-type="speak" data-stagger aria-label="따라 말하기와 높낮이 그래프">
-        <h1 class="speak-phrase">${phraseHtml}</h1>
-
-        <div class="speak-pitch-card">
-          ${pitchSvg}
-
-          <div class="speak-vol-row" aria-label="목소리 크기 구간">
-            <span>작게</span>
-            <div class="speak-vol-track">
-              <span class="speak-vol-zone" aria-hidden="true"></span>
-              <span class="speak-vol-fill" id="speak-vol-fill" style="--vol:${vol}"></span>
-            </div>
-            <span>크게</span>
-          </div>
-        </div>
-
-        <div class="speak-coach" id="speak-coach" role="status" aria-live="polite">${esc(coachText)}</div>
-        <div id="speak-result" aria-live="polite">${resultHtml}</div>
-      </section>
-
-      <aside class="speak-panel" data-stagger aria-label="말하기 조작">
-        <div class="speak-score-big only-pc">
-          <div class="speak-score-hero">
-            ${visIllust('intro-feat-speak', { decorative: true })}
-            <p class="speak-shape-note">${hasAttempt ? '내 목소리 높낮이를 선으로 그렸어요' : '목표 띠를 보며 편하게 말해 보세요'}</p>
-          </div>
-          <div class="speak-guide-tips">
-            <div class="speak-guide-row"><span>강조 말</span><strong>${esc(item.parts[item.focusIdx] || '')}</strong></div>
-            <div class="speak-guide-row"><span>진동</span><strong>${recording ? '녹음 중 꺼짐' : '대기 중'}</strong></div>
-          </div>
-        </div>
-
-        <div class="speak-mic-row only-mobile">
-          <button type="button" class="${micCls}" id="btn-speak-mic-m" aria-pressed="${recording}"${micDis}>
-            ${icon('mic', { size: 'sm', fill: true })}
-            <span>${esc(micLabel)}</span>
-          </button>
-          ${button({ label: '본보기 듣기', variant: 'secondary', icon: 'speaker', block: true, id: 'btn-speak-sample-m' })}
-          ${hasAttempt ? attemptButtons('m', canPlay, isLast) : ''}
-        </div>
-
-        <div class="speak-mic-wrap only-pc" style="padding:12px 0">
-          <button type="button" class="${micCls}" id="btn-speak-mic-pc" aria-pressed="${recording}"${micDis}>
-            ${icon('mic', { size: 'sm', fill: true })}
-            <span>${esc(micLabel)}</span>
-          </button>
-        </div>
-
-        <div class="only-pc wire-actions">
-          ${button({ label: '본보기 듣기', variant: 'secondary', icon: 'speaker', block: true, id: 'btn-speak-sample-pc' })}
-          ${hasAttempt ? attemptButtons('pc', canPlay, isLast) : ''}
-        </div>
-      </aside>
-    </div>
-  `;
+/* ───────── 말하는 동안의 높낮이 ───────── */
+/** 마이크 소리에서 40ms 마다 높낮이를 찾아 onPitch(초, Hz) 로 알려 준다. 돌려주는 함수를 부르면 멈춘다 */
+function watchPitch(stream, onPitch) {
+  let ac; let timer = 0;
+  try {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    const an = ac.createAnalyser(); an.fftSize = 2048;
+    ac.createMediaStreamSource(stream).connect(an);
+    const buf = new Float32Array(an.fftSize);
+    const step = Math.max(1, Math.round(ac.sampleRate / 16000)); const sr = ac.sampleRate / step;
+    const n = Math.floor(an.fftSize / step); const win = Math.min(n, 640); const s = new Float32Array(win);
+    const lo = Math.floor(sr / 400); const hi = Math.min(win - 1, Math.floor(sr / 70));
+    const tick = () => {
+      an.getFloatTimeDomainData(buf);
+      let e = 0;
+      for (let i = 0; i < win; i += 1) { s[i] = buf[(n - win + i) * step]; e += s[i] * s[i]; }
+      if (e / win < 1e-4) return;
+      let best = 0; let lag = 0;
+      for (let l = lo; l <= hi; l += 1) { let r = 0; for (let i = 0; i + l < win; i += 1) r += s[i] * s[i + l]; if (r > best) { best = r; lag = l; } }
+      if (lag && best / e > 0.45) onPitch(performance.now() / 1000, sr / lag);
+    };
+    timer = setInterval(tick, 40);
+  } catch { /* 선은 다 말한 뒤에 그린다 */ }
+  return () => { clearInterval(timer); try { ac?.close(); } catch { /* 이미 닫힘 */ } };
 }
-
-const READY_COACH = '목표 높낮이 선을 보며 따라 말해 보세요.';
-
-export function render(ctx) {
-  ensurePracticeCSS();
-  ensureWireCSS();
-  const nomic = ctx.query.get('nomic') === '1';
-  const first = SPEAK_SESSION_ITEMS[0];
-  return `<div class="page speak-page">
-    <div id="speak-slot">
-      ${nomic ? renderNoMic('denied') : renderItem(first, { recording: false, hasAttempt: false, coachText: READY_COACH, vol: 0 })}
-    </div>
-  </div>`;
+/** 앞뒤의 조용한 곳을 빼고 말한 데만 */
+function trimQuiet(samples) {
+  const f = 320; let a = -1; let b = 0;
+  for (let i = 0; i + f <= samples.length; i += f) {
+    let e = 0;
+    for (let k = 0; k < f; k += 1) e += samples[i + k] * samples[i + k];
+    if (e / f > 1e-4) { if (a < 0) a = i; b = i + f; }
+  }
+  return a < 0 ? samples : samples.slice(a, b);
 }
 
 export function mount(root, ctx) {
-  let idx = 0;
-  let recording = false;
-  let checking = false;
-  let hasAttempt = false;
-  let nomic = ctx.query.get('nomic') === '1' ? 'denied' : '';
-  let speed = getSavedSpeed(prefs().slow ? '0.75' : '1');
-  let coachText = READY_COACH;
-  let vol = 0;
-  let cleanSlot = null;
-  let rec = null; // 녹음 중인 것
-  let mine = null; // { url, path, endY, result }
+  const $ = (s) => root.querySelector(s);
+  let idx = 0; let st = 'ready'; let gone = false; let seq = 0; let told = false; let opening = false;
+  let rec = null; let offPitch = null; let levels = [];
+  let take = null; // 지금 문장에서 마지막으로 말한 것 { entry, ms, result, logged }
   let audio = null;
-  let gone = false;
-  let seq = 0;
-  preload(SPEAK_SESSION_ITEMS.map((x) => x.parts.join(' ')));
+  speakLog.forEach((x) => x.url && URL.revokeObjectURL(x.url));
+  speakLog.length = 0;
   beginSession('speak');
+  preload(ITEMS.map(textOf));
+  const face = bindFace($('#nspk-face'), { text: () => textOf(ITEMS[idx]), sound: true, autoplay: false });
+  const modelBtn = $('#nspk-face [data-n-play]');
+  const tell = (t) => { $('#nspk-say').textContent = t; };
 
-  const extra = ctx.setFocusExtra(viewSettingsButton({ id: 'btn-speak-vset' }));
+  /* 표 */
+  const drawMine = (pts) => {
+    $('#nspk-mine').setAttribute('d', curve(pts));
+    const dot = $('#nspk-now'); const l = pts[pts.length - 1];
+    dot.hidden = !l;
+    if (l) { dot.style.left = `${((l[0] - X0) / PLOT_W) * 100}%`; dot.style.top = `${((l[1] - Y0) / PLOT_H) * 100}%`; }
+  };
+  const drawVol = (v) => { const m = $('#nspk-vol'); m.hidden = v == null; if (v != null) m.style.left = `${Math.max(0, Math.min(1, v)) * 100}%`; };
+  const clearChart = () => { drawMine([]); drawVol(null); };
 
-  const openVset = () => {
-    openViewSettings({
-      title: '보기 설정',
-      speed,
-      onSpeed(v) {
-        speed = v;
-        haptic('select');
-      },
-      extraHtml: `
-        <div class="vset-hint-box">
-          <strong class="vset-label">입 거울</strong>
-          <p class="t-body">카메라로 내 입모양을 보며 따라 말할 수 있어요.</p>
-        </div>
-        ${button({ label: '3D 입모양 비교 보기', variant: 'secondary', icon: 'lips', block: true, href: '#/practice/lipread/compare' })}
-        ${button({ label: idx < SPEAK_SESSION_ITEMS.length - 1 ? '이 문장 건너뛰기' : '연습 마치기', variant: 'tertiary', block: true, id: 'btn-vset-skip' })}
-      `,
-      onMount(scrim, close) {
-        scrim.querySelector('#btn-vset-skip')?.addEventListener('click', () => {
-          close();
-          goNext();
-        });
-      },
+  /* 말하기 자리 */
+  const setAct = (next, r) => {
+    const had = $('#nspk-act').contains(document.activeElement);
+    st = next;
+    $('#nspk-act').innerHTML = actHTML(next, r);
+    modelBtn.disabled = next === 'rec'; // 본보기 소리가 녹음에 들어가지 않게
+    if (had) $('#nspk-act button')?.focus({ preventScroll: true });
+    if (next === 'after' || next === 'nomic') appear($('#nspk-act'), { y: 0, ms: 180 });
+  };
+  const stopMine = () => { if (audio) { audio.pause(); audio = null; } $('#nspk-hear')?.classList.remove('is-playing'); };
+  const quiet = () => { if (face.isPlaying()) face.stop(); else stopTts(); stopMine(); };
+
+  /* 말한 것을 기록에 한 번만 남긴다. 참고 점수가 나오기 전에 넘어가도 빠지지 않게 */
+  const commit = (t) => {
+    if (!t || t.logged) return;
+    t.logged = true;
+    const band = t.result?.band;
+    logAttempt({ kind: 'speak', item: t.entry.text, ok: band ? band !== 'low' : true, ms: t.ms, extra: band ? { band } : {} });
+  };
+
+  async function start() {
+    if (st === 'rec' || st === 'wait' || opening) return;
+    opening = true;
+    quiet(); haptic('select');
+    const mic = await openMic();
+    opening = false;
+    if (gone) { mic.stream?.getTracks().forEach((t) => t.stop()); return; }
+    if (mic.error) { setAct('nomic'); tell('마이크를 쓸 수 없어요'); return; }
+    commit(take); take = null; seq += 1;
+    clearChart(); levels = [];
+    const text = textOf(ITEMS[idx]);
+    const guess = Math.max(1.2, (getKnownDuration(text) || text.length * 0.2) * 1.2);
+    const heard = []; let t0 = 0;
+    setRecording(true);
+    rec = startRecording(mic.stream, {
+      onLevel(v) { if (st !== 'rec') return; if (v > 0.2) levels.push(v); drawVol(v); },
+      onAutoStop: () => finish(),
     });
-  };
-  extra?.querySelector('#btn-speak-vset')?.addEventListener('click', openVset);
+    offPitch = watchPitch(mic.stream, (t, hz) => {
+      if (st !== 'rec') return;
+      if (!t0) t0 = t;
+      heard.push([t - t0, hz]);
+      const mid = heard.map((h) => h[1]).sort((a, b) => a - b)[Math.floor(heard.length / 2)];
+      const span = Math.max(guess, t - t0);
+      const y = heard.map(([, f]) => Math.max(VMID - VSPAN, Math.min(VMID + VSPAN, VMID - 12 * Math.log2(f / mid) * SEMI)));
+      drawMine(heard.map(([s], i) => [VX0 + (VX1 - VX0) * (s / span), (y[Math.max(0, i - 1)] + y[i] + y[Math.min(y.length - 1, i + 1)]) / 3]));
+    });
+    setAct('rec'); tell('녹음하고 있어요');
+  }
 
-  const freeMine = () => {
-    if (audio) { try { audio.pause(); } catch { /* ignore */ } audio = null; }
-    if (mine?.url) URL.revokeObjectURL(mine.url);
-    mine = null;
+  async function finish() {
+    if (st !== 'rec' || !rec) return;
+    seq += 1; const my = seq; const r = rec; const text = textOf(ITEMS[idx]);
+    rec = null; offPitch?.(); offPitch = null;
+    st = 'wait';
+    const got = await r.stop();
+    setRecording(false);
+    if (gone || my !== seq) { URL.revokeObjectURL(got.url); return; }
+    if (got.durationMs < 400) {
+      URL.revokeObjectURL(got.url); clearChart(); setAct('ready'); toast('너무 짧게 녹음됐어요. 한 번 더 말해 볼까요?');
+      return;
+    }
+    let entry = speakLog.find((x) => x.text === text);
+    if (entry) { URL.revokeObjectURL(entry.url); delete entry.score; delete entry.band; entry.url = got.url; } else { entry = { text, url: got.url }; speakLog.push(entry); }
+    const mine = { entry, ms: got.durationMs, result: { kind: 'checking' }, logged: false };
+    take = mine;
+    drawVol(levels.length ? levels.reduce((a, b) => a + b, 0) / levels.length : got.peak || null);
+    setAct('after', mine.result); tell('녹음을 마쳤어요');
+    const put = (res) => {
+      mine.result = res;
+      if (take === mine || entry.url === got.url) { if (res.band) entry.band = res.band; if (typeof res.score === 'number') entry.score = res.score; }
+      if (gone) return;
+      commit(mine);
+      if (take !== mine || st !== 'after') return;
+      const html = scoreHTML(res);
+      $('#nspk-score').innerHTML = html;
+      if (html) { haptic(res.band === 'low' ? 'select' : 'ok'); tell(`참고 점수 ${typeof res.score === 'number' ? `${res.score}점` : BAND_LABEL[res.band]}`); return; }
+      tell(res.text || '');
+      // 서버나 로그인 때문에 점수가 없을 때는 한 번만, 다시 말하면 되는 때는 그때마다 알린다
+      const once = res.kind === 'down' || res.kind === 'login' || res.kind === 'off';
+      if (res.text && !(once && told)) { toast(res.text); told = told || once; }
+    };
+    let wav = null;
+    try { wav = await toWav16k(got.blob); } catch { put({ kind: 'invalid', text: '녹음을 읽지 못했어요. 한 번 더 말해 볼까요?' }); return; }
+    const pts = pointsOf(pitchPath(trimQuiet(wav.samples)).d);
+    if (pts.length && !gone && take === mine && st === 'after') drawMine(pts);
+    let res;
+    try { res = await checkSentence(wav.bytes, text); } catch { res = { kind: 'down', text: '지금은 서버에 연결할 수 없어요. 녹음은 그대로 들어 볼 수 있어요.' }; }
+    put(res);
+  }
+
+  const hear = () => {
+    if (audio) { stopMine(); return; }
+    quiet();
+    if (!take?.entry.url) return;
+    const btn = $('#nspk-hear');
+    const a = new Audio(take.entry.url);
+    audio = a;
+    btn.classList.add('is-playing');
+    const done = () => { if (audio === a) { audio = null; btn.classList.remove('is-playing'); } };
+    a.onended = done;
+    a.play().catch(() => { if (audio === a) toast('녹음을 재생하지 못했어요'); done(); });
   };
 
-  const startRecording_ = async () => {
-    if (checking) return;
-    if (recording) { await finishRecording(); return; }
-    stopTts();
-    if (audio) { audio.pause(); audio = null; }
+  const next = () => {
+    quiet(); commit(take); take = null; seq += 1;
+    haptic('select');
+    if (idx >= ITEMS.length - 1) { ctx.go(speakLog.length ? '#/practice/complete?from=speak' : '#/practice'); return; }
+    idx += 1;
+    const it = ITEMS[idx];
+    setNProgress($('#nspk-progress'), idx + 1, ITEMS.length);
+    $('#nspk-line').innerHTML = lineHTML(it);
+    $('#nspk-board').innerHTML = chartHTML(it);
+    appear($('#nspk-line')); appear($('#nspk-board'));
+    face.setText(textOf(it));
+    setAct(st === 'nomic' ? 'nomic' : 'ready');
+  };
+  const micOn = async () => {
     haptic('select');
     const mic = await openMic();
     if (gone) { mic.stream?.getTracks().forEach((t) => t.stop()); return; }
-    if (mic.error) { nomic = mic.error; rerender(); return; }
-    freeMine();
-    hasAttempt = false;
-    recording = true;
-    setRecording(true);
-    coachText = '듣고 있어요 · 다 말하면 ‘멈추기’를 눌러요';
-    vol = 0.05;
-    rec = startRecording(mic.stream, {
-      onLevel(v) {
-        vol = v;
-        root.querySelector('#speak-vol-fill')?.style.setProperty('--vol', v.toFixed(2));
-      },
-      onAutoStop: () => { finishRecording(); },
-    });
-    rerender();
+    if (mic.error) { // 무엇을 하면 되는지 제목 자리에 바로 알려 준다
+      const help = MIC_HELP[mic.error] ?? MIC_HELP.error;
+      $('#nspk-act h2').textContent = help; tell(help); return;
+    }
+    mic.stream.getTracks().forEach((t) => t.stop());
+    setAct('ready');
   };
 
-  async function finishRecording() {
-    if (!recording || !rec) return;
-    const my = ++seq;
-    const r = rec;
-    rec = null;
-    recording = false;
-    setRecording(false);
-    checking = true;
-    coachText = '녹음을 마쳤어요';
-    const item = SPEAK_SESSION_ITEMS[idx];
-    const text = item.parts.join(' ');
-    const got = await r.stop();
-    if (gone || my !== seq) { URL.revokeObjectURL(got.url); return; }
-    mine = { url: got.url, path: '', endY: 160, result: { kind: 'checking' } };
-    hasAttempt = true;
-    rerender();
-    if (got.durationMs < 400) {
-      checking = false;
-      mine.result = { kind: 'abstain', text: '너무 짧게 녹음됐어요. 문장 끝까지 말해 볼까요?' };
-      rerender();
-      return;
-    }
-    let wav = null;
-    try {
-      wav = await toWav16k(got.blob);
-    } catch {
-      checking = false;
-      mine.result = { kind: 'invalid', text: '녹음을 읽지 못했어요. 한 번 더 말해 볼까요?' };
-      rerender();
-      return;
-    }
-    const p = pitchPath(wav.samples);
-    mine.path = p.d;
-    mine.endY = p.endY;
-    rerender();
-    const result = await checkSentence(wav.bytes, text);
-    if (gone || my !== seq) return;
-    checking = false;
-    if (result.kind === 'band' && item.focusIdx != null && result.band !== 'high') {
-      result.focusHint = `‘${item.parts[item.focusIdx]}’ 부분을 한 번 더 들어 보세요.`;
-    }
-    mine.result = result;
-    coachText = result.kind === 'band' ? '녹음과 참고 결과예요' : '녹음은 들어 볼 수 있어요';
-    logAttempt({ kind: 'speak', item: text, ok: result.kind === 'band' ? result.band !== 'low' : true, ms: got.durationMs, extra: result.kind === 'band' ? { band: result.band } : {} });
-    haptic(result.kind === 'band' && result.band !== 'low' ? 'ok' : 'select');
-    rerender();
-  }
-
-  const playMine = () => {
-    if (!mine?.url) return;
-    stopTts();
-    if (audio) { audio.pause(); audio = null; }
-    audio = new Audio(mine.url);
-    const btns = [...root.querySelectorAll('[id^="btn-speak-mine-"]')];
-    audio.onended = () => { btns.forEach((b) => b.querySelector('span')?.replaceChildren('내 녹음 듣기')); };
-    audio.play().catch(() => { toast('녹음을 재생하지 못했어요'); });
-    btns.forEach((b) => b.querySelector('span')?.replaceChildren('듣는 중…'));
-  };
-
-  const playSampleVisual = () => {
-    const item = SPEAK_SESSION_ITEMS[idx];
-    const rate = Number(speed) || 1;
-    const speedTxt = speed === '1' ? '보통' : `${speed}배`;
-    const coach = root.querySelector('#speak-coach');
-    if (coach) coach.textContent = `본보기 재생 중 (${speedTxt})`;
-    const line = root.querySelector('#speak-user-line');
-    if (line && !reducedMotion()) {
-      line.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: Math.round(600 / rate), easing: 'ease-out' });
-    }
-    if (audio) { audio.pause(); audio = null; }
-    if (item) {
-      say(item.parts.join(' '), {
-        rate,
-        onEnd: () => {
-          if (coach && coach.textContent.startsWith('본보기 재생 중')) coach.textContent = coachText;
-        },
-      });
-    }
-  };
-
-  const goNext = () => {
-    if (recording && rec) { rec.cancel(); rec = null; recording = false; setRecording(false); }
-    seq += 1;
-    checking = false;
-    freeMine();
-    if (idx < SPEAK_SESSION_ITEMS.length - 1) {
-      idx += 1;
-      hasAttempt = false;
-      coachText = READY_COACH;
-      vol = 0;
-      haptic('select');
-      rerender();
-    } else {
-      ctx.go('#/practice/complete?from=speak');
-    }
-  };
-
-  function rerender() {
-    const slot = root.querySelector('#speak-slot');
-    if (!slot) return;
-    if (cleanSlot) { cleanSlot(); cleanSlot = null; }
-    const item = SPEAK_SESSION_ITEMS[idx];
-    slot.innerHTML = nomic
-      ? renderNoMic(nomic)
-      : renderItem(item, {
-        recording, checking, hasAttempt, coachText, vol,
-        path: mine?.path || '', endY: mine?.endY || 160,
-        resultHtml: hasAttempt ? resultBlock(mine?.result) : '',
-        canPlay: !!mine?.url, isLast: idx >= SPEAK_SESSION_ITEMS.length - 1,
-      });
-    cleanSlot = enhance(slot);
-    bindCurrent();
-    const line = slot.querySelector('#speak-user-line');
-    if (line && hasAttempt && mine?.path && !reducedMotion() && !mine.drawn) {
-      mine.drawn = true;
-      line.style.strokeDasharray = '1';
-      line.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 900, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
-    }
-  }
-
-  function bindCurrent() {
-    const item = SPEAK_SESSION_ITEMS[idx];
-    ctx.setFocusFallback?.(!!nomic);
-    ctx.setFocusProgress(item.n, item.total);
-
-    if (nomic) {
-      root.querySelector('#btn-speak-retry-mic')?.addEventListener('click', async () => {
-        haptic('select');
-        const mic = await openMic();
-        if (mic.stream) { mic.stream.getTracks().forEach((t) => t.stop()); nomic = ''; } else nomic = mic.error;
-        rerender();
-      });
-      return;
-    }
-
-    root.querySelector('#btn-speak-mic-m')?.addEventListener('click', startRecording_);
-    root.querySelector('#btn-speak-mic-pc')?.addEventListener('click', startRecording_);
-    root.querySelector('#btn-speak-sample-m')?.addEventListener('click', playSampleVisual);
-    root.querySelector('#btn-speak-sample-pc')?.addEventListener('click', playSampleVisual);
-    ['m', 'pc'].forEach((k) => {
-      root.querySelector(`#btn-speak-mine-${k}`)?.addEventListener('click', playMine);
-      root.querySelector(`#btn-speak-next-${k}`)?.addEventListener('click', goNext);
-    });
-  }
-
-  bindCurrent();
-  staggerIn(root);
-  if (ctx.query.get('mirror') === '1') openVset();
-
+  const ACT = { 'nspk-start': start, 'nspk-stop': finish, 'nspk-again': start, 'nspk-next': next, 'nspk-skip': next, 'nspk-mic-on': micOn, 'nspk-hear': hear };
+  const onClick = (e) => { const b = e.target.closest('#nspk-act button'); if (b) ACT[b.id]?.(); };
   const onKey = (e) => {
-    if (nomic || document.querySelector('#overlay-root .scrim')) return;
-    if (e.target?.closest?.('button, a, input, textarea')) return;
-    if (e.code === 'Space') { e.preventDefault(); startRecording_(); }
-    else if (e.key === 'Enter' && !recording && !checking && hasAttempt) { e.preventDefault(); goNext(); }
+    if (document.querySelector('#overlay-root .n-over, #overlay-root .scrim') || e.target.closest?.('button, a, input, textarea')) return;
+    if (e.code === 'Space') { e.preventDefault(); if (st === 'rec') finish(); else if (st === 'ready' || st === 'after') start(); }
+    else if (e.key === 'Enter' && st === 'after') { e.preventDefault(); next(); }
   };
+  root.addEventListener('click', onClick);
+  modelBtn.addEventListener('click', stopMine); // 본보기를 누르면 듣던 내 목소리는 멈춘다
   document.addEventListener('keydown', onKey);
 
+  if (ctx.query.get('nomic') === '1') setAct('nomic');
+  const show = ctx.query.get('show');
+  if (show === 'rec' || show === 'done') { // 마이크 없이 모양만 볼 때: 피그마에 있는 예시 선과 점수
+    const p = $('#nspk-mine'); p.setAttribute('d', ITEMS[0].userPath);
+    const len = p.getTotalLength() * (show === 'rec' ? 0.6 : 1);
+    drawMine(Array.from({ length: 41 }, (_, i) => { const q = p.getPointAtLength(len * (i / 40)); return [q.x, q.y]; }));
+    drawVol(0.57);
+    setAct(show === 'rec' ? 'rec' : 'after', { kind: 'band', score: ITEMS[0].score });
+  }
+
   return () => {
-    gone = true;
-    stopTts();
+    gone = true; seq += 1;
+    commit(take);
     setRecording(false);
-    try { rec?.cancel(); } catch { /* ignore */ }
-    freeMine();
+    offPitch?.();
+    try { rec?.cancel(); } catch { /* 이미 멈춤 */ }
+    stopMine(); face.destroy(); stopTts();
+    root.removeEventListener('click', onClick);
     document.removeEventListener('keydown', onKey);
-    if (cleanSlot) cleanSlot();
   };
 }

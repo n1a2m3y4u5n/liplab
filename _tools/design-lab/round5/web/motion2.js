@@ -208,7 +208,7 @@ export function rollNumber(el, nextValue, { prefix = '', suffix = '' } = {}) {
 
 /* ───────────────────────── 4. 소리 표시 (미니 파형 막대 · 마이크 링 · 3D 음절 채움) ───────────────────────── */
 export function ensureButtonEq(btn) {
-  if (!btn || btn.querySelector(':scope > .mo-eq')) return;
+  if (!btn || btn.closest('#app[data-nd]') || btn.querySelector(':scope > .mo-eq')) return;
   const eq = document.createElement('span');
   eq.className = 'mo-eq';
   eq.setAttribute('aria-hidden', 'true');

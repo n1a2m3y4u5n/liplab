@@ -123,6 +123,16 @@ export function card({ title, meta, body = '', href, cls = '', label, titleSize 
   return `<${tag} class="card ${cls}"${attrs({ href, 'aria-label': label })}>${head}${body}</${tag}>`;
 }
 
+/**
+ * 큰 제목(.v4-h1). ' · ' 앞뒤를 덩어리로 묶어, 좁으면 점 자리에서만 줄이 바뀌고 그때 점은 감춘다.
+ * 'ㅅ과 ㅈ'의 ㅈ만 다음 줄로 떨어지지 않게 한다. (모양은 vis4.css .v4-h1.is-split)
+ */
+export function bigTitle(text, { style } = {}) {
+  const [head, ...rest] = String(text).split(' · ');
+  if (!rest.length) return `<h2 class="v4-h1"${attrs({ style })}>${esc(head)}</h2>`;
+  return `<h2 class="v4-h1 is-split"${attrs({ style, 'aria-label': text })}><span>${esc(head)}</span> <span class="v4-h1__tail">${esc(rest.join(' · '))}</span></h2>`;
+}
+
 /* ───────────────────────── 3. 목록 줄 ───────────────────────── */
 
 /**
@@ -190,15 +200,16 @@ export function setProgress(el, value, max) {
 
 /* ───────────────────────── 6. 이번 주 칸 ───────────────────────── */
 
-/** days: [{label:'월', state:'done'|'today'|'none'}] */
+/** days: [{label:'월', state:'done'|'today'|'none', today?:true}] — today 는 오늘 연습을 마쳐 'done' 이 된 뒤에도 요일 이름을 강조한다 */
 export function weekStrip(days) {
   let i = 0;
   const check = icon('check', { size: 'xs' });
-  return `<div class="week">${days.map((d) => {
+  const now = days.findIndex((d) => d.today || d.state === 'today');
+  return `<div class="week">${days.map((d, n) => {
     const st = d.state === 'done' ? 'is-done' : d.state === 'today' ? 'is-today' : '';
-    const say = d.state === 'done' ? '완료' : d.state === 'today' ? '오늘' : '예정';
+    const say = d.state === 'done' ? (n === now ? '오늘 완료' : '완료') : n === now ? '오늘' : n < now ? '쉬었음' : '예정';
     const style = d.state !== 'none' ? ` style="--i:${i++}"` : '';
-    return `<div class="week__day"><span class="week__name${d.state === 'today' ? ' is-today' : ''}">${esc(d.label)}</span><span class="week__mark ${st}"${style} aria-label="${esc(d.label)}요일 ${say}">${d.state === 'done' ? check : ''}</span></div>`;
+    return `<div class="week__day"><span class="week__name${n === now ? ' is-today' : ''}">${esc(d.label)}</span><span class="week__mark ${st}"${style} aria-label="${esc(d.label)}요일 ${say}">${d.state === 'done' ? check : ''}</span></div>`;
   }).join('')}</div>`;
 }
 
@@ -356,11 +367,11 @@ export function waveControl(el) {
   return api;
 }
 
-/** 오늘 화면 음절 + 파형 한 줄 (누르면 재생 표시) */
-export function wavePair({ syll, kind, onset, tone = 'a', delay = 0 }) {
+/** 오늘 화면 음절 + 파형 한 줄 (누르면 재생 표시). mark: 색칠한 첫소리 구간 위에 붙일 짧은 이름 */
+export function wavePair({ syll, kind, onset, tone = 'a', delay = 0, mark = '' }) {
   return `<div class="wave-pair" role="button" tabindex="0" aria-label="${esc(syll)} 소리 모양 보기" data-wave-pair>
     <span class="wave-pair__syll">${esc(syll)}</span>
-    ${waveform({ kind, onset, mode: 'onset', tone, height: 44, width: 256, delay, label: `${syll}의 첫소리를 강조한 파형` })}
+    ${waveform({ kind, onset, mode: 'onset', tone, height: 44, width: 256, delay, label: `${syll}의 첫소리를 강조한 파형` })}${mark ? `<span class="wave-pair__mark" data-tone="${tone}" aria-hidden="true">${esc(mark)}</span>` : ''}
   </div>`;
 }
 

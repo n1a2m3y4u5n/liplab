@@ -12,9 +12,10 @@ export const USER = {
   device: '한쪽 보청기',
   band: 2,
   goalDays: 3,
+  // 오늘·연습한 날 표시는 learn-store.js applyLearning() 이 실제 날짜와 기록 달력으로 채운다.
   week: [
-    { label: '월', state: 'none' }, { label: '화', state: 'done' }, { label: '수', state: 'none' },
-    { label: '목', state: 'done' }, { label: '금', state: 'none' }, { label: '토', state: 'today' },
+    { label: '월', state: 'none' }, { label: '화', state: 'none' }, { label: '수', state: 'none' },
+    { label: '목', state: 'none' }, { label: '금', state: 'none' }, { label: '토', state: 'none' },
     { label: '일', state: 'none' },
   ],
   weekDays: 2,
@@ -87,11 +88,11 @@ export const CONSONANT_CONTRASTS = [
 
 /* 듣기 문제 (P1) 문항: answer = 들려준 소리, options = 2×2 보기, onset = 첫소리 구간 끝(0~1) */
 export const LISTEN_ITEMS = [
-  { n: 4, answer: '소', options: ['소', '조', '초', '고'], wave: 'so', onset: 0.45, tip: 'ㅅ은 바람이 이 사이로 길게 새요.' },
-  { n: 5, answer: '자', options: ['사', '자', '차', '가'], wave: 'jo', onset: 0.3, tip: 'ㅈ은 짧게 막혔다가 터져요.' },
-  { n: 6, answer: '차', options: ['자', '차', '사', '타'], wave: 'cho', onset: 0.36, tip: 'ㅊ은 ㅈ과 같은 자리, 바람이 더 세요.' },
-  { n: 7, answer: '손', options: ['손', '산', '선', '순'], wave: 'so', onset: 0.42, tip: '모음 ㅗ는 낮은 소리 쪽이에요.' },
-  { n: 8, answer: '사', options: ['사', '싸', '자', '차'], wave: 'so', onset: 0.48, tip: 'ㅆ은 ㅅ보다 단단하게 시작해요.' },
+  { n: 4, answer: '소', options: ['소', '조', '초', '고'], two: ['소', '조'], wave: 'so', onset: 0.45, tip: 'ㅅ은 바람이 이 사이로 길게 새요.' },
+  { n: 5, answer: '자', options: ['사', '자', '차', '가'], two: ['사', '자'], wave: 'jo', onset: 0.3, tip: 'ㅈ은 짧게 막혔다가 터져요.' },
+  { n: 6, answer: '차', options: ['자', '차', '사', '타'], two: ['자', '차'], wave: 'cho', onset: 0.36, tip: 'ㅊ은 ㅈ과 같은 자리, 바람이 더 세요.' },
+  { n: 7, answer: '손', options: ['손', '산', '선', '순'], two: ['손', '선'], wave: 'so', onset: 0.42, tip: '모음 ㅗ는 낮은 소리 쪽이에요.' },
+  { n: 8, answer: '사', options: ['사', '싸', '자', '차'], two: ['사', '싸'], wave: 'so', onset: 0.48, tip: 'ㅆ은 ㅅ보다 단단하게 시작해요.' },
 ];
 
 /* L4 낱말 (listen/words.json 일부) */
@@ -310,9 +311,9 @@ export const OPEN_METRICS = {
   clarityNext: 45,
   realTier: '실전 입문',
   realNext: '카페 소음 + 보통 빠르기',
-  monthDays: 6,
+  monthDays: 7,
   monthGoal: 10,
-  adaptiveNote: '최근 연습에 맞춰 ‘ㅅ·ㅈ 첫소리’로 자연스럽게 조절했어요',
+  adaptiveNote: '요즘 헷갈린 ㅅ·ㅈ에 복습 2짝을 섞었어요',
 };
 
 export const WEEKLY_THEME = {

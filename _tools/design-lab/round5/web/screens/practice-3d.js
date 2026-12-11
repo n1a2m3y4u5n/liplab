@@ -826,6 +826,7 @@ function tuneOutfitMaterials(outfitRoot, THREE) {
 export function mountHead3D(canvas, {
   text = '우유',
   camera = 'mouth',
+  backdrop = true, // false: 배경 없이 얼굴만 (새 디자인은 화면 바탕색 위에 바로 놓는다)
   onState,
   onProgress,
 } = {}) {
@@ -1130,8 +1131,10 @@ export function mountHead3D(canvas, {
       renderer.toneMappingExposure = 1.04;
 
       scene = new THREE.Scene();
-      backdropTex = createStudioBackdropTexture(THREE);
-      scene.background = backdropTex;
+      if (backdrop) {
+        backdropTex = createStudioBackdropTexture(THREE);
+        scene.background = backdropTex;
+      }
 
       cam = new THREE.PerspectiveCamera(20, 1, 0.01, 10);
 

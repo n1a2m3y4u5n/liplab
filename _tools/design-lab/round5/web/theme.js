@@ -17,8 +17,7 @@ const K_MASCOT = 'liplab.mascot';
 export function getTheme() {
   const q = new URLSearchParams(location.search).get('theme');
   if (q && THEMES.some((t) => t.id === q)) return q;
-  const saved = localStorage.getItem(K_THEME);
-  return THEMES.some((t) => t.id === saved) ? saved : 'bc1';
+  return 'bc1'; // 새 디자인은 색이 하나다. 예전에 고른 시안이 저장돼 있어도 쓰지 않는다.
 }
 
 export function getMascot() {

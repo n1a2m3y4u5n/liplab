@@ -1,69 +1,42 @@
-// S2 · 보기·접근성 설정 — 글자 크기, 큰 버튼, 무음 시각 전용, 4단 기본 속도, 자동 재생, 좌우 균형, 움직임 줄이기, 진동
-import { appHeader, segmented, toggleRow, speedButtons, getSavedSpeed, setSavedSpeed, toast } from '../components.js';
-import { haptic, staggerIn } from '../motion.js';
-import { useCss, prefs, setPref, applyPrefs, PREF_LABEL } from './dc1-extra.js';
+// S2 · 보기·접근성 (피그마 '설정' 확정 화면): 왼쪽 보기, 오른쪽 소리와 진동
+import { prefs, setPref } from './dc1-extra.js';
+import { getSavedSpeed, setSavedSpeed } from '../components.js';
+import { haptic } from '../motion.js';
+import { nsHead, nsSizes, nsSwitchRow, nsCells, bindPrefs } from './nd-settings.js';
 
-const SIZES = [['100', '기본'], ['125', '크게'], ['150', '더 크게'], ['200', '가장 크게']];
-const SCALE = { 100: 1, 125: 1.25, 150: 1.5, 200: 2 };
-const BAL = (v) => (v === 0 ? '가운데' : v < 0 ? `왼쪽 ${-v}` : `오른쪽 ${v}`);
+export const nd = true;
+
+const SPEEDS = [{ value: '0.5', label: '0.5배' }, { value: '0.75', label: '0.75배' }, { value: '1', label: '보통' }, { value: '1.25', label: '1.25배' }];
+const sideWord = (v) => (v < 0 ? `왼쪽으로 ${-v}칸` : v > 0 ? `오른쪽으로 ${v}칸` : '가운데');
 
 export function render() {
-  useCss();
-  const p = prefs();
-  const speedVal = getSavedSpeed(p.slow ? '0.75' : '1');
-  const sw = (k) => toggleRow({ label: PREF_LABEL[k], checked: !!p[k], name: k });
-  return `<div class="page dc1-page">
-    ${appHeader({ title: '보기·접근성', back: '#/settings', settings: false })}
-    <div class="dc1-split dc1-split--66">
-      <div class="dc1-col" data-stagger>
-        <section class="dc1-panel" aria-label="글자 크기">
-          <h2>글자 크기</h2>
-          ${segmented({ label: '글자 크기', value: p.size, id: 's2-size', block: true, options: SIZES.map(([value, label]) => ({ value, label })) })}
-          <div class="dc1-size-preview" id="s2-prev" style="font-size:calc(20px * ${SCALE[p.size]})">천천히 말씀해 주세요</div>
-        </section>
-        <section class="dc1-panel" aria-label="좌우 소리 균형">
-          <h2>좌우 소리 균형</h2>
-          <div class="dc1-range">
-            <p class="dc1-range__now" id="s2-bal-now" aria-live="polite">${BAL(p.balance)}</p>
-            <input type="range" id="s2-bal" min="-3" max="3" step="1" value="${p.balance}" aria-label="좌우 소리 균형">
-            <div class="dc1-range__ends"><span>왼쪽</span><span>오른쪽</span></div>
-          </div>
-        </section>
-      </div>
-      <div class="dc1-col" data-stagger>
-        <section class="dc1-panel" aria-label="보기">
-          <h2>보기와 누르기</h2>
-          <div class="dc1-switches">${sw('bigbtn')}${sw('calm')}${sw('vib')}</div>
-        </section>
-        <section class="dc1-panel" aria-label="소리와 속도">
-          <h2>소리와 속도</h2>
-          <div style="margin-bottom:10px">${speedButtons({ value: speedVal, id: 's2-speed', label: '기본 속도', block: true })}</div>
-          <div class="dc1-switches">${sw('autoplay')}${sw('silent')}</div>
-        </section>
+  const p = prefs(); const bal = Number(p.balance) || 0;
+  const row = (k, label) => nsSwitchRow({ label, on: !!p[k], attrs: { 'data-ns-pref': k } });
+  return `<div class="n-page ns-page">
+    ${nsHead({ title: '보기·접근성' })}
+    <div class="ns-two">
+      <section class="ns-group" aria-labelledby="s2-view"><h2 class="n-t-card" id="s2-view">보기</h2>${nsSizes()}<div class="ns-rows">${row('bigbtn', '단추 크게')}${row('calm', '움직임 줄이기')}</div></section>
+      <div class="ns-col">
+        <section class="ns-group is-tight" aria-labelledby="s2-sound"><h2 class="n-t-card" id="s2-sound">소리와 진동</h2><div class="ns-rows">${row('vib', '진동')}${row('autoplay', '문제가 나오면 바로 들려주기')}${row('silent', '소리 없이 화면으로만')}</div></section>
+        <section class="ns-group"><h3 class="n-t-body-b">소리 빠르기</h3>${nsCells({ options: SPEEDS, value: String(getSavedSpeed(p.slow ? '0.75' : '1')), label: '소리 빠르기', id: 's2-speed', n: 4 })}</section>
+        <section class="ns-balance"><h3 class="n-t-body-b" id="s2-bal-name">왼쪽·오른쪽 소리</h3><input class="ns-range" type="range" id="s2-bal" min="-3" max="3" step="1" value="${bal}" aria-labelledby="s2-bal-name" aria-valuetext="${sideWord(bal)}"/><p class="ns-balance__names" id="s2-bal-words" aria-hidden="true">${['왼쪽', '가운데', '오른쪽'].map((w, i) => `<span${i === Math.sign(bal) + 1 ? ' class="is-now"' : ''}>${w}</span>`).join('')}</p></section>
       </div>
     </div>
   </div>`;
 }
 
 export function mount(root) {
-  applyPrefs();
-  const prev = root.querySelector('#s2-prev');
-  root.querySelector('#s2-size').addEventListener('seg:change', (e) => {
-    setPref('size', e.detail.value);
-    prev.style.fontSize = `calc(20px * ${SCALE[e.detail.value]})`;
-    haptic('select');
+  const off = bindPrefs(root);
+  root.querySelector('#s2-speed').addEventListener('n-pick', (e) => {
+    const v = e.detail.value;
+    setPref('slow', v === '0.75'); setSavedSpeed(v); haptic('select');
   });
-  root.querySelector('#s2-speed')?.addEventListener('speed:change', (e) => {
-    setSavedSpeed(e.detail.value);
-    setPref('slow', e.detail.value === '0.75');
-    haptic('select');
+  const range = root.querySelector('#s2-bal');
+  range.addEventListener('input', () => {
+    const v = Number(range.value);
+    range.setAttribute('aria-valuetext', sideWord(v));
+    root.querySelectorAll('#s2-bal-words > span').forEach((s, i) => s.classList.toggle('is-now', i === Math.sign(v) + 1));
   });
-  root.querySelectorAll('.switch input').forEach((inp) => inp.addEventListener('change', () => {
-    setPref(inp.name, inp.checked);
-    haptic('select');
-    toast(`${PREF_LABEL[inp.name]} ${inp.checked ? '켜짐' : '꺼짐'}`, { icon: inp.checked ? 'check-circle' : 'info' });
-  }));
-  const bal = root.querySelector('#s2-bal');
-  bal.addEventListener('input', () => { const v = Number(bal.value); setPref('balance', v); root.querySelector('#s2-bal-now').textContent = BAL(v); });
-  staggerIn(root);
+  range.addEventListener('change', () => { setPref('balance', Number(range.value)); haptic('select'); });
+  return off;
 }

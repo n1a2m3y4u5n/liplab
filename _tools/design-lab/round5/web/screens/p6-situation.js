@@ -1,16 +1,11 @@
-// P6 · 상황 대화 연습 (한 화면 한 할 일)
-// ① 첫 화면: 맨 위 한 줄 입력창('내 상황 만들기' 바로 시작, 12-10 FX5) + 장소 고르기 타일 격자
-// ② 장소 화면: 큰 그림 + 큰 단추 하나 '대화 시작' + 접힌 '나올 말 미리 보기'
-// ③ 모드 탭과 속도 줄 없음
-import {
-  appHeader, button, segmented, openSheet, visIllust, icon,
-  getSavedCaption, setSavedCaption, esc,
-} from '../components.js';
-import { haptic, staggerIn } from '../motion.js';
-import { ensurePracticeCSS, SITUATION_SCENES } from './practice-extra.js';
-import { ensureP9CSS, loadPlaceDialogue, p9State, guessPlaceRole } from './p9-data.js';
-import { toast } from '../components.js';
-import { say, stop as stopTts, preload } from '../tts-play.js';
+// P6 · 상황 대화
+// - 장소가 정해져 있으면(?place=hospital) 바로 대화 화면 (한 사람씩 크게). 대화 화면은 p9-play.js 와 같은 것을 쓴다.
+// - 장소가 없으면 이름만 있는 장소 목록 + '내 상황 만들기'
+import { nHead, nRow, nButton } from '../nd.js';
+import { SITUATION_SCENES } from './practice-extra.js';
+import { renderTalk, mountTalk } from './p9-play.js';
+
+export const nd = true;
 
 const EXTRA_SCENES = [
   {
@@ -71,161 +66,36 @@ const EXTRA_SCENES = [
   },
 ];
 
+/* 장소마다 말을 거는 사람 (한 대화 안에서 자리가 바뀌면 이름도 바뀐다) */
+const WHO = {
+  hospital: { role: '의사', parts: { 접수: '접수 직원', '수납·약': '수납 직원' } },
+  bank: { role: '창구 직원', parts: { 대기: '안내 직원' } },
+  meeting: { role: '동료' },
+};
 const ALL_SCENES = [
-  ...SITUATION_SCENES.map((s) => ({
-    ...s,
-    role: s.id === 'hospital' ? '의사' : s.id === 'bank' ? '직원' : s.id === 'meeting' ? '동료' : '직원',
-  })),
+  ...SITUATION_SCENES.map((s) => ({ ...s, role: WHO[s.id]?.role ?? '직원', who: WHO[s.id]?.parts ?? {} })),
   ...EXTRA_SCENES,
 ];
-
-function findScene(id) {
-  return ALL_SCENES.find((s) => s.id === id) || null;
-}
-
-const CAPTION_OPTS = [
-  { value: 'hide', label: '숨김' },
-  { value: 'initial', label: '첫소리 힌트' },
-  { value: 'full', label: '전체' },
-];
-
-function highlightPhrase(text, key) {
-  if (!key || !text.includes(key)) return esc(text);
-  const idx = text.indexOf(key);
-  return `${esc(text.slice(0, idx))}<span class="p6-phrase-key">${esc(key)}</span>${esc(text.slice(idx + key.length))}`;
-}
-
-function renderPicker() {
-  const customHero = `
-    <form class="p6-make" id="p6-make" data-stagger autocomplete="off">
-      <label class="p6-make__label" for="p6-make-input">겪을 상황을 적어 보세요</label>
-      <div class="p6-make__row">
-        <input id="p6-make-input" class="p6-make__input" type="text" maxlength="60" inputmode="text" enterkeyhint="go" placeholder="예: 다음 주 치과 스케일링" value="${esc(p9State.prompt === '다음 주 치과 스케일링' ? '' : p9State.prompt)}" />
-        <button type="submit" class="btn btn-primary p6-make__go" id="btn-p6-make" data-ripple>${icon('chat', { size: 'sm' })}<span>내 상황 만들기</span></button>
-      </div>
-      <a class="p6-make__more" href="#/practice/my-situation" data-ripple><span>역할·난이도까지 정하기</span>${icon('caret-right', { size: 'xs' })}</a>
-    </form>
-  `;
-
-  const placeTiles = ALL_SCENES.map((sc) => `
-    <a class="p6-place-tile" href="#/practice/situation?place=${encodeURIComponent(sc.id)}" data-place-card="${esc(sc.id)}" data-ripple>
-      <div class="p6-place-tile__art">
-        ${visIllust(sc.illust, { decorative: true })}
-      </div>
-      <div class="p6-place-tile__foot">
-        <span class="p6-place-tile__name">${icon(sc.icon, { size: 'sm' })}<span>${esc(sc.title)}</span></span>
-        ${icon('arrow-right', { size: 'sm' })}
-      </div>
-    </a>
-  `).join('');
-
-  return `${customHero}
-    <div class="p6-picker-grid" id="p6-picker-grid" data-stagger>${placeTiles}</div>`;
-}
-
-function renderDetail(scene) {
-  const steps = [...new Set(scene.phrases.map((p) => p.part))];
-  const phraseRows = scene.phrases.map((p, i) => `
-    <div class="p6-prev-row">
-      <button type="button" class="p6-prev-play" data-play-phrase="${i}" data-ripple>
-        <span class="p6-prev-part">${esc(p.part)}</span>
-        <span class="p6-prev-text">${highlightPhrase(p.text, p.key)}</span>
-        <span class="p6-prev-ico" aria-hidden="true">${icon('speaker', { size: 'sm' })}</span>
-      </button>
-      <a class="btn btn-icon p6-prev-card" href="#/cards/show?text=${encodeURIComponent(p.text)}" aria-label="${esc(p.text)} 대화 카드로 보기">
-        ${icon('cards', { size: 'sm' })}
-      </a>
-    </div>
-  `).join('');
-
-  return `
-    <div class="p6-detail-wrap" data-stagger>
-      <section class="p6-detail-hero vis-stacked" aria-label="${esc(scene.title)} 대화 시작">
-        <div class="p6-detail-art">
-          ${visIllust(scene.illust, { decorative: false })}
-        </div>
-        <div class="p6-detail-info">
-          <p class="p6-detail-span">${esc(steps.join(' → '))}</p>
-          ${button({ label: '대화 시작', variant: 'primary', icon: 'play-fill', id: 'btn-p6-start', block: true })}
-        </div>
-      </section>
-
-      <details class="p6-preview-acc">
-        <summary class="p6-preview-sum">
-          <span class="row__left">${icon('list', { size: 'sm' })}<span>나올 말 미리 보기</span></span>
-          <span class="row__right"><span class="num">${scene.phrases.length}문장</span>${icon('caret-down', { size: 'sm' })}</span>
-        </summary>
-        <div class="p6-preview-list">${phraseRows}</div>
-      </details>
-    </div>
-  `;
-}
+export function findScene(id) { return ALL_SCENES.find((s) => s.id === id) || null; }
+const wanted = (ctx) => findScene(ctx.query.get('place') || ctx.query.get('start') || ctx.query.get('scene'));
 
 export function render(ctx) {
-  ensurePracticeCSS();
-  ensureP9CSS();
-  const req = ctx.query.get('place');
-  const scene = req ? findScene(req) : null;
-
-  return `<div class="page">
-    ${appHeader({
-      title: scene ? `${scene.title} 상황 대화` : '상황 대화',
-      back: scene ? '#/practice/situation' : '#/practice',
-      settings: false,
-    })}
-    <div id="p6-root">${scene ? renderDetail(scene) : renderPicker()}</div>
+  const scene = wanted(ctx);
+  if (scene) {
+    // 대화 화면은 메뉴 없이 꽉 차게. 장소 목록과 주소가 같아서 배치를 여기서 바꾼다
+    document.getElementById('app').dataset.layout = 'focus';
+    return renderTalk(ctx, scene);
+  }
+  return `<div class="n-page">
+    ${nHead({ title: '상황 대화', back: '#/practice' })}
+    <div class="nk-places">
+      <div class="n-rows">${ALL_SCENES.map((s) => nRow({ label: s.title, href: `#/practice/situation?place=${encodeURIComponent(s.id)}` })).join('')}</div>
+      ${nButton({ label: '내 상황 만들기', kind: 'main', href: '#/practice/my-situation', block: true, cls: 'nk-places__new' })}
+    </div>
   </div>`;
 }
 
-export function mount(root, ctx) {
-  const req = ctx.query.get('place');
-  const scene = req ? findScene(req) : null;
-
-  const makeForm = root.querySelector('#p6-make');
-  makeForm?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const input = root.querySelector('#p6-make-input');
-    const val = (input?.value || '').trim();
-    if (!val) {
-      toast('겪을 상황을 한 줄로 먼저 적어 주세요', { icon: 'info' });
-      input?.focus();
-      return;
-    }
-    p9State.prompt = val;
-    Object.assign(p9State, guessPlaceRole(val));
-    if (p9State.otherRole.trim()) p9State.role = p9State.otherRole.trim();
-    p9State.customTurns = null;
-    p9State.captionStart = '';
-    haptic('select');
-    ctx.go('#/practice/my-situation/loading?auto=1');
-  });
-
-  if (scene) {
-    preload((scene.phrases || []).map((p) => p.text));
-    root.querySelectorAll('[data-play-phrase]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        haptic('select');
-        const idx = Number(btn.dataset.playPhrase);
-        const ph = scene.phrases?.[idx];
-        root.querySelectorAll('[data-play-phrase].is-playing').forEach((b) => b.classList.remove('is-playing'));
-        btn.classList.add('is-playing');
-        if (ph?.text) {
-          say(ph.text, { onEnd: () => btn.classList.remove('is-playing') });
-        } else {
-          setTimeout(() => btn.classList.remove('is-playing'), 850);
-        }
-      });
-    });
-
-    root.querySelector('#btn-p6-start')?.addEventListener('click', () => {
-      const capMode = getSavedCaption('initial');
-      setSavedCaption(capMode);
-      loadPlaceDialogue(scene, capMode);
-      haptic('ok');
-      ctx.go(`#/practice/my-situation/play?from=p6&place=${encodeURIComponent(scene.id)}`);
-    });
-  }
-
-  staggerIn(root);
-  return () => stopTts();
+export function mount(view, ctx) {
+  const scene = wanted(ctx);
+  return scene ? mountTalk(view, ctx, scene) : undefined;
 }

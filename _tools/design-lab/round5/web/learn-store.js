@@ -7,6 +7,7 @@ import {
 } from './screens/dc3-extra.js';
 import authClient from './auth-client.js';
 import { api, ensureLearner } from './api-client.js';
+import { isExhibit } from './exhibit.js';
 
 const KEY = 'liplab.r5.learn.v1';
 const MAX_EVENTS = 400;
@@ -271,15 +272,29 @@ export function applyLearning() {
       if (y === cy && m === cm && !base.practiced.has(d)) { CAL_MONTH.practiced.add(d); newMonthDays += 1; }
     });
     OPEN_METRICS.monthDays = base.monthDays + newMonthDays;
+    if (!isExhibit()) {
+      // 기록 달력의 '오늘' 칸도 실제 날짜로(달력이 다른 달이면 표시하지 않음)
+      const now = new Date();
+      CAL_MONTH.today = now.getFullYear() === cy && now.getMonth() + 1 === cm ? now.getDate() : 0;
+    }
+    // 이번 주 칸: 요일은 실제 오늘 날짜로, 연습한 날은 기록 달력(CAL_MONTH)과 같은 날로 맞춘다.
+    // 전시 모드는 exhibit.js 가 넣은 값을 처음 값으로 그대로 쓴다.
+    const todayIdx = (new Date().getDay() + 6) % 7;
+    const seed = isExhibit() ? base.week : USER.week.map((_, i) => {
+      const [y, m, d] = dayKey(ws + i * 86400000).split('-').map(Number);
+      if (i < todayIdx && y === cy && m === cm && base.practiced.has(d)) return 'done';
+      return i === todayIdx ? 'today' : 'none';
+    });
+    const seedDays = isExhibit() ? base.weekDays : seed.filter((x) => x === 'done').length;
     let newWeek = 0;
     USER.week.forEach((d, i) => {
-      const dayMs = ws + i * 86400000;
-      const k = dayKey(dayMs);
-      const was = base.week[i];
+      const k = dayKey(ws + i * 86400000);
+      const was = seed[i];
+      d.today = i === todayIdx;
       if (days.has(k) && was !== 'done') { d.state = 'done'; newWeek += 1; } else d.state = was;
     });
-    USER.weekDays = base.weekDays + newWeek;
-    USER.weekMinutes = base.weekMinutes + s.sessions.filter((r) => r.t >= ws).reduce((a, r) => a + r.minutes, 0);
+    USER.weekDays = seedDays + newWeek;
+    USER.weekMinutes = (seedDays ? base.weekMinutes : 0) + s.sessions.filter((r) => r.t >= ws).reduce((a, r) => a + r.minutes, 0);
 
     // 4) 익숙한 소리 수 · 소리 지도 선명도
     const fam = PHONEMES.filter((p) => p.state === 'familiar').length;
@@ -341,6 +356,12 @@ export function applyLearning() {
 export function learnSummary() {
   const s = load();
   return { events: s.events.length, sessions: s.sessions.length };
+}
+
+/** 오늘 마친 연습. 없으면 null. {count, wrong, minutes} */
+export function sessionToday(kind) {
+  const today = dayKey(Date.now());
+  return load().sessions.filter((r) => r.kind === kind && dayKey(r.t) === today).pop() ?? null;
 }
 
 /** 개발용: 연습 기록 모두 지우기 */

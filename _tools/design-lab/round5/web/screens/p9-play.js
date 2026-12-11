@@ -1,531 +1,147 @@
-// P9-4 · 내 상황 대화 연습 (P6 대화 포함)
-// - 3D 아래 늘 보이는 플레이어 조작 줄: 다시 보기(R) · 천천히 0.75배(S) · 입 크게(Z)
-// - 얇은 진행선(중복 시간 표시 제거) · 답하기 전 자막 핵심 낱말/전체 가림 → 답한 뒤 전체 공개
-import {
-  card, button, progress, facePlayerBar,
-  getSavedSpeed, setSavedSpeed, getSavedCam, setSavedCam,
-  getSavedCaption, setSavedCaption, getAutoplayEnabled,
-  viewSettingsButton, openViewSettings, icon, toast, enhance, esc,
-} from '../components.js';
-import { bubbles, waterWave, haptic, setRecording, staggerIn, reducedMotion } from '../motion.js';
-import { illust } from './dc2-illust.js';
-import { ensurePracticeCSS } from './practice-extra.js';
-import { prefs } from './dc1-extra.js';
-import { mountHead3D } from './practice-3d.js';
-import {
-  ensureP9CSS, p9State, getActiveTurns, toInitialHint, toggleHardWord,
-} from './p9-data.js';
-import { say, stop as stopTts, preload, getKnownDuration, syncSpeed } from '../tts-play.js';
+// P9-4 · 대화 연습 (상황 대화 P6 과 내 상황이 같이 쓴다)
+// 한 사람씩 크게: 들을 차례는 상대 칸이, 말할 차례는 내 칸이 하늘색으로 커진다.
+// - 들을 차례: 낱말마다 한 줄씩 소리 물결. '입 모양'과 '글자'를 누르면 물결 자리에 얼굴이나 글자가 나온다.
+// - 말할 차례: 할 말이 크게 보이고, 말하고 나면 다음으로 간다. 점수는 매기지 않는다.
+import { esc, nButton, nIcon, setNProgress, appear } from '../nd.js';
+import { nFaceBox, bindFace } from '../nd-face.js';
+import { getAutoplayEnabled } from '../components.js';
 import { beginSession, logAttempt } from '../learn-store.js';
+import { preload } from '../tts-play.js';
+import { p9State, getActiveTurns, loadPlaceDialogue } from './p9-data.js';
+import { findScene } from './p6-situation.js';
+import { NK_TAG, nkTop, nkTurn, nkToggle, nkWordWaves, paintWave, nkVoice, openPast, bindSay, nkSayButton } from './nd-talk-parts.js';
 
-function renderHardWordCaption(text, hardWords = []) {
-  if (!hardWords.length) return esc(text);
-  let html = esc(text);
-  hardWords.forEach((word) => {
-    const ew = esc(word);
-    if (!html.includes(ew)) return;
-    const saved = p9State.bookmarked.has(word);
-    html = html.replace(
-      ew,
-      `<button type="button" class="p9-hard-word${saved ? ' is-saved' : ''}" data-hard-word="${ew}" aria-pressed="${saved}">${ew}</button>`,
-    );
+export const nd = true;
+
+/** 물결 자리에 무엇을 보여 줄지: 'wave' | 'lips' | 'text'. 고른 것은 다음 차례에도 이어진다 */
+let show = 'wave';
+
+/** 장소 대화를 이 화면의 차례로 바꾼다 */
+function loadScene(scene) {
+  loadPlaceDialogue(scene, '');
+  const cards = scene.cards || [];
+  p9State.customTurns = (p9State.customTurns || []).map((t, i) => {
+    if (t.speaker === 'other') return { ...t, speakerName: scene.who?.[t.stage] ?? scene.role };
+    const n = Math.floor(i / 2); // 다른 답: 이 장소에서 아직 안 쓴 카드 말
+    return { ...t, altText: cards[3 + n] ?? t.text };
   });
-  return html;
 }
-
-/** 답하기 전 자막 스포일러 방지: 핵심 낱말을 ○○○로 가린다 */
-function renderMaskedCaption(turn, captionStep) {
-  if (captionStep === 'hide') {
-    return '자막 가림 · 답한 뒤 열려요';
+function titleOf(scene, turns) {
+  if (scene) {
+    const stages = new Set(turns.map((t) => t.stage));
+    return stages.size === 1 ? `${scene.title} ${turns[0].stage}` : scene.title;
   }
-  const text = String(turn.text || '');
-  const targets = [...(turn.hardWords || [])];
-  const bestOpt = turn.quiz?.options?.[turn.quiz?.best];
-  if (!targets.length && bestOpt && text.includes(bestOpt)) {
-    targets.push(bestOpt);
-  }
-  if (!targets.length) {
-    return esc(toInitialHint(text));
-  }
-  let html = esc(text);
-  let masked = false;
-  targets.forEach((word) => {
-    const ew = esc(word);
-    if (!ew || !html.includes(ew)) return;
-    const circles = '○'.repeat(Math.max(2, [...word.replace(/\s+/g, '')].length));
-    html = html.split(ew).join(`<span class="p9-mask-blank" aria-label="가려진 핵심 낱말">${circles}</span>`);
-    masked = true;
-  });
-  return masked ? html : esc(toInitialHint(text));
+  return p9State.blanks?.where || p9State.genMeta?.place || '치과';
 }
 
-function renderFacePanel(turn, { fallback, speed, camView }) {
-  const isOther = turn.speaker === 'other';
-  const stageBody = fallback
-    ? `
-      <div class="lip-fallback" role="region" aria-label="3D 얼굴 미지원 안내">
-        <div class="lip-fallback__stage">
-          ${illust('app-empty-3d')}
-        </div>
-        <p class="lip-fallback__title">3D 얼굴을 열 수 없어요</p>
-      </div>
-    `
-    : `
-      <div class="lip-canvas-wrap" id="p9-3d-stage" aria-label="실시간 3D 얼굴 무대">
-        <canvas class="lip-canvas" id="p9-3d-canvas"></canvas>
-        <div class="lip-loading-state" id="p9-3d-loading" role="status" aria-live="polite">
-          <div class="lip-loading-bar">${progress({ value: 0.65, max: 1, size: 'tank', label: '3D 얼굴 준비 중' })}</div>
-        </div>
-      </div>
+const sceneOf = (ctx) => (ctx.query.get('from') === 'p6' ? findScene(ctx.query.get('place')) : null);
 
-      <div class="face-progress-thin" aria-label="대화 재생 진행">
-        ${progress({ value: 0, max: 1, size: 'thin', label: '대화 재생 진행', id: 'p9-time-bar' })}
-      </div>
-
-      ${facePlayerBar({ slowOn: speed === '0.75', zoomOn: camView === 'mouth', idPrefix: 'p9-fp' })}
-    `;
-
-  return `
-    <section class="p9-face-col" data-stagger aria-label="상대 3D 얼굴과 음성 재생">
-      <div class="p9-face-head">
-        <span class="p9-turn-pill ${isOther ? 'is-other' : 'is-me'}">
-          ${icon(isOther ? 'ear' : 'mic', { size: 'xs' })}
-          <span>${esc(isOther ? `${p9State.role || turn.speakerName} · ${turn.stage}` : `내 차례 · ${turn.stage}`)}</span>
-        </span>
-      </div>
-      ${stageBody}
-    </section>
-  `;
+export function renderTalk(ctx, scene = null) {
+  if (scene) loadScene(scene);
+  return '<div data-nk-talk></div>';
 }
 
-function renderOtherTurn(turn, { captionStep, selectedOpt, judged }) {
-  const capContent = judged
-    ? renderHardWordCaption(turn.text, turn.hardWords)
-    : renderMaskedCaption(turn, captionStep);
-  const isHiddenStyle = !judged && captionStep === 'hide';
-
-  const quizHtml = turn.quiz.options.map((opt, i) => {
-    let cls = '';
-    if (!judged && selectedOpt === i) cls = ' is-selected';
-    else if (judged && i === turn.quiz.best && selectedOpt === i) cls = ' is-correct';
-    else if (judged && i === selectedOpt && i !== turn.quiz.best) cls = ' is-wrong';
-    else if (judged && i === turn.quiz.best) cls = ' is-reveal';
-    return `
-      <button type="button" class="p9-quiz-opt${cls}" data-qopt="${i}" ${judged ? 'disabled' : ''} aria-pressed="${selectedOpt === i}" data-ripple>
-        <span>${esc(opt)}</span>
-        ${judged && i === turn.quiz.best ? icon('check-circle', { size: 'sm', fill: true }) : ''}
-      </button>
-    `;
-  }).join('');
-
-  const ok = judged && selectedOpt === turn.quiz.best;
-
-  return `
-    <section class="p9-play-col" data-stagger aria-label="상대 차례 이해 확인">
-      ${card({
-        body: `
-          <div class="prac-card-body">
-            <div class="p9-caption-box${isHiddenStyle ? ' is-hidden' : ''}" role="region" aria-live="polite" aria-label="상대 말 자막">
-              <span>${capContent}</span>
-            </div>
-            <div>
-              <h2 class="card-title is-md" style="margin-bottom:10px">${esc(turn.quiz.question)}</h2>
-              <div class="p9-quiz-opts" role="group" aria-label="이해 확인 보기">${quizHtml}</div>
-            </div>
-            ${judged ? `
-              <div class="feedback ${ok ? 'is-ok' : 'is-err'}" role="status" aria-live="polite">
-                ${icon(ok ? 'check-circle' : 'info', { size: 'sm', fill: true })}
-                <span>${esc(turn.quiz.note)}</span>
-              </div>
-            ` : ''}
-            <button type="button" class="v4-repair-btn" id="btn-p9-repair" data-ripple>
-              ${icon('replay', { size: 'sm' })}
-              <span>못 들었어요 · 다시 말해 주세요</span>
-            </button>
-          </div>
-        `,
-        label: '상대 차례',
-      })}
-    </section>
-  `;
-}
-
-function renderMyTurn(turn, { recording, hasAttempt }) {
-  const showUserTrace = recording || hasAttempt;
-  const micLabel = recording ? '멈추기' : (hasAttempt ? '다시 말하기' : '말하기 시작');
-  const micCls = `btn btn-mic${recording ? ' is-recording' : (hasAttempt ? ' is-done' : ' btn-primary')}`;
-  const cardHref = `#/cards/show?text=${encodeURIComponent(turn.text)}`;
-
-  const pitchSvg = `
-    <div class="speak-pitch-card" aria-label="참고 높낮이 선">
-      <div class="speak-chart-wrap">
-        <div class="speak-yaxis" aria-hidden="true">
-          <span>높음</span>
-          <span>보통</span>
-          <span>낮음</span>
-        </div>
-        <svg class="speak-pitch-svg" viewBox="60 36 652 246" fill="none" role="img" aria-label="참고 높낮이 띠와 내 목소리 높낮이 선">
-          <line x1="60" y1="54" x2="708" y2="54" stroke="var(--c-line-soft)" stroke-width="1.5" />
-          <line x1="60" y1="160" x2="708" y2="160" stroke="var(--c-subtle)" stroke-width="1.5" />
-          <line x1="60" y1="266" x2="708" y2="266" stroke="var(--c-line-soft)" stroke-width="1.5" />
-          <path d="${turn.bandPath}" fill="var(--c-accent-fill)" />
-          <path d="${turn.targetPath}" stroke="var(--c-line)" stroke-width="3.5" stroke-dasharray="9 9" stroke-linecap="round" />
-          ${showUserTrace ? `<path id="p9-user-pitch" d="${turn.userPath}" pathLength="1" stroke="var(--c-accent)" stroke-width="5" stroke-linecap="round" />` : ''}
-        </svg>
-      </div>
-      <div class="speak-xaxis" aria-hidden="true">
-        <span>${esc(turn.pitchParts?.[0] || '')}</span>
-        <span>${esc(turn.pitchParts?.[1] || '')}</span>
-        <span>${esc(turn.pitchParts?.[2] || '')}</span>
-      </div>
-    </div>
-  `;
-
-  return `
-    <section class="p9-play-col" data-stagger aria-label="내 차례 말하기">
-      ${card({
-        body: `
-          <div class="prac-card-body">
-            <div class="p9-my-sentence" lang="ko">${esc(turn.text)}</div>
-            ${pitchSvg}
-            <div class="p9-my-actions">
-              <div class="p9-my-subrow">
-                <button type="button" class="${micCls}" id="btn-p9-mic" aria-pressed="${recording}">
-                  ${icon('mic', { size: 'sm', fill: true })}
-                  <span>${esc(micLabel)}</span>
-                </button>
-                ${button({ label: '대화 카드로 보기', variant: 'secondary', icon: 'cards', href: cardHref, id: 'btn-p9-card' })}
-              </div>
-            </div>
-          </div>
-        `,
-        label: '내 차례 말하기',
-      })}
-    </section>
-  `;
-}
-
-function renderPlaySlot(turn, state) {
-  const right = turn.speaker === 'other'
-    ? renderOtherTurn(turn, state)
-    : renderMyTurn(turn, state);
-  return `<div class="p9-play-grid">${renderFacePanel(turn, state)}${right}</div>`;
-}
-
-export function render(ctx) {
-  ensurePracticeCSS();
-  ensureP9CSS();
+export function mountTalk(view, ctx, scene = null) {
+  const root = view.querySelector('[data-nk-talk]');
   const turns = getActiveTurns();
-  const fromSrc = ctx?.query?.get('from');
-  const fromPlace = ctx?.query?.get('place');
-  const exitEl = document.getElementById('focus-exit');
-  if (exitEl) {
-    exitEl.setAttribute('href', fromSrc === 'p6'
-      ? (fromPlace ? `#/practice/situation?place=${encodeURIComponent(fromPlace)}` : '#/practice/situation')
-      : '#/practice/my-situation?made=1');
-  }
-  const reqTurn = Number(ctx?.query?.get('turn'));
-  const startIdx = Number.isInteger(reqTurn) && reqTurn >= 1 && reqTurn <= turns.length ? reqTurn - 1 : 0;
-  const turn = turns[startIdx] ?? turns[0];
-  const initCap = getSavedCaption(p9State.captionStart || (p9State.mode === 'listen' ? 'hide' : 'initial'));
-  const initSpeed = getSavedSpeed(prefs().slow ? '0.75' : '1');
-  const initCam = getSavedCam(p9State.mode === 'lips' ? 'mouth' : 'front');
-  return `<div class="page p9-play-page">
-    <div id="p9-play-slot">${renderPlaySlot(turn, {
-      fallback: false,
-      speed: initSpeed,
-      camView: initCam,
-      captionStep: initCap,
-      selectedOpt: -1,
-      judged: false,
-      recording: false,
-      hasAttempt: false,
-    })}</div>
-  </div>`;
-}
+  const exit = scene ? '#/practice' : '#/practice/my-situation';
+  const doneHref = `#/practice/my-situation/done${scene ? `?from=p6&place=${encodeURIComponent(scene.id)}` : ''}`;
+  const title = titleOf(scene, turns);
+  const voice = nkVoice();
+  let at = Math.max(0, Math.min(turns.length - 1, (Number(ctx.query.get('turn')) || 1) - 1));
+  let shown = at; let face = null; let offSay = null; let dead = false;
 
-export function mount(root, ctx) {
-  const turns = getActiveTurns();
   beginSession('talk');
-  preload(turns.map((t) => t.text));
-  const fromSrc = ctx?.query?.get('from');
-  const fromPlace = ctx?.query?.get('place');
-  const exitEl = document.getElementById('focus-exit');
-  if (exitEl) {
-    exitEl.setAttribute('href', fromSrc === 'p6'
-      ? (fromPlace ? `#/practice/situation?place=${encodeURIComponent(fromPlace)}` : '#/practice/situation')
-      : '#/practice/my-situation?made=1');
-  }
-  const reqTurn = Number(ctx?.query?.get('turn'));
-  let idx = Number.isInteger(reqTurn) && reqTurn >= 1 && reqTurn <= turns.length ? reqTurn - 1 : 0;
-  let speed = getSavedSpeed(prefs().slow ? '0.75' : '1');
-  let camView = getSavedCam(p9State.mode === 'lips' ? 'mouth' : 'front');
-  let captionStep = getSavedCaption(p9State.captionStart || (p9State.mode === 'listen' ? 'hide' : 'initial'));
-  let selectedOpt = -1;
-  let judged = false;
-  let recording = false;
-  let hasAttempt = false;
-  let isFallback = ctx.query.get('no3d') === '1';
-  let cleanSlot = null;
-  let headCtl = null;
-  let recTimer = 0;
-  let autoTimer = 0;
-  let disposed = false;
+  preload(turns.filter((t) => t.speaker === 'other').map((t) => t.text));
 
-  const syncPlayerBarUI = () => {
-    const slowBtn = root.querySelector('#p9-fp-slow');
-    const zoomBtn = root.querySelector('#p9-fp-zoom');
-    if (slowBtn) {
-      const on = speed === '0.75';
-      slowBtn.classList.toggle('is-on', on);
-      slowBtn.setAttribute('aria-pressed', String(on));
-    }
-    if (zoomBtn) {
-      const on = camView === 'mouth';
-      zoomBtn.classList.toggle('is-on', on);
-      zoomBtn.setAttribute('aria-pressed', String(on));
-    }
+  const clear = () => { voice.stop(); face?.destroy(); face = null; offSay?.(); offSay = null; };
+  const go = (n) => {
+    if (dead) return;
+    if (n >= turns.length) { clear(); p9State.completedOnce = true; ctx.go(doneHref); return; }
+    at = n; draw(true);
   };
 
-  const advanceNext = () => {
-    clearTimeout(autoTimer);
-    autoTimer = 0;
-    stopRec(false);
-    if (idx < turns.length - 1) {
-      idx += 1;
-      selectedOpt = -1;
-      judged = false;
-      hasAttempt = false;
-      captionStep = getSavedCaption(p9State.captionStart || (p9State.mode === 'listen' ? 'hide' : 'initial'));
-      haptic('select');
-      rerender();
+  function listenView(t) {
+    const next = turns[at + 1];
+    return `<div class="nk-talk is-listen">${nkTop({ title, href: exit, value: shown + 1, max: turns.length })}
+      <section class="nk-them" aria-label="${esc(t.speakerName)}"><div class="nk-who"><p class="n-t-title nk-who__name">${esc(t.speakerName)}</p>${NK_TAG}</div><div class="nk-stage" data-stage></div></section>
+      <section class="nk-me">${nkTurn('listen', '들을 차례예요')}
+        <div class="nk-turns"><div class="nk-choices">${nButton({ label: '다시 듣기', id: 'nk-again' })}${nkToggle({ id: 'nk-lips', label: '입 모양', on: show === 'lips' })}${nkToggle({ id: 'nk-text', label: '글자', on: show === 'text' })}</div>
+        ${nButton({ label: next ? (next.speaker === 'me' ? '답하기' : '다음') : '마치기', kind: 'main', id: 'nk-next', block: true })}</div>
+      </section></div>`;
+  }
+  function speakView(t) {
+    const prev = turns.slice(0, at).reverse().find((x) => x.speaker === 'other');
+    const swap = t.altText && (p9State.swapped[t.id] || t.altText !== t.text);
+    return `<div class="nk-talk is-speak">${nkTop({ title, href: exit, value: shown + 1, max: turns.length })}
+      <section class="nk-them">${prev ? `<div class="nk-heard"><div class="nk-who"><p class="n-t-body n-c-sub">${esc(prev.speakerName)}</p>${NK_TAG}</div><p class="nk-heard__line">${esc(prev.text)}</p>
+        <button type="button" class="n-btn is-block nk-replay" id="nk-again">${nIcon('start', { cls: 'n-round__go' })}${nIcon('stop', { cls: 'n-round__stop' })}<span>다시 듣기</span></button></div>` : ''}</section>
+      <section class="nk-me">${nkTurn('mic', '말할 차례예요')}
+        <div class="nk-sayline"><div class="nk-sayline__top"><p class="n-t-body n-c-sub">이렇게 말해 보세요</p>${swap ? '<button type="button" class="nk-other n-t-body-b" id="nk-other">다른 답</button>' : ''}</div><p class="n-t-practice" id="nk-line">${esc(t.text)}</p></div>
+        <p class="nk-note n-t-sub n-c-sub" id="nk-note" role="status" hidden></p>
+        <div class="nk-acts">${nkSayButton('nk-main')}</div>
+      </section></div>`;
+  }
+
+  /** 들을 차례의 물결 자리 */
+  function stage(t, autoplay) {
+    const box = root.querySelector('[data-stage]');
+    voice.stop(); face?.destroy(); face = null;
+    root.querySelector('#nk-lips').setAttribute('aria-pressed', String(show === 'lips'));
+    root.querySelector('#nk-text').setAttribute('aria-pressed', String(show === 'text'));
+    if (show === 'lips') {
+      box.innerHTML = `<div class="nk-show">${nFaceBox({ label: `${t.speakerName} 입 모양` })}</div>`;
+      face = bindFace(box.querySelector('.n-facebox'), { text: () => t.text, sound: true, autoplay });
+    } else if (show === 'text') box.innerHTML = `<div class="nk-show"><p class="n-t-practice">${esc(t.text)}</p></div>`;
+    else box.innerHTML = nkWordWaves(t.text);
+    if (autoplay && show !== 'lips') hear(t);
+  }
+  function hear(t) {
+    if (face) { face.play(); return; }
+    const w = root.querySelector('[data-wave]');
+    voice.play(t.text, { onP: (p) => paintWave(w, p) });
+  }
+
+  function draw(move) {
+    clear();
+    const t = { ...turns[at], ...getActiveTurns()[at] };
+    const rows = turns.slice(0, at).map((x) => ({ who: x.speaker === 'me' ? '나' : x.speakerName, text: x.text, me: x.speaker === 'me' }));
+    root.innerHTML = t.speaker === 'me' ? speakView(t) : listenView(t);
+    if (shown !== at) requestAnimationFrame(() => { shown = at; setNProgress(root.querySelector('#nk-progress'), at + 1, turns.length); });
+    const past = root.querySelector('#nk-past');
+    past.addEventListener('click', () => { voice.stop(); openPast({ rows, anchor: past }); });
+    if (t.speaker === 'me') {
+      const again = root.querySelector('#nk-again'); const prev = turns.slice(0, at).reverse().find((x) => x.speaker === 'other');
+      const off = () => again.classList.remove('is-playing');
+      again?.addEventListener('click', () => {
+        if (voice.isPlaying()) { voice.stop(); off(); return; }
+        again.classList.add('is-playing'); voice.play(prev.text, { onEnd: off });
+      });
+      root.querySelector('#nk-other')?.addEventListener('click', () => {
+        p9State.swapped[t.id] = !p9State.swapped[t.id];
+        turns[at].text = getActiveTurns()[at].text;
+        const line = root.querySelector('#nk-line'); line.textContent = turns[at].text; appear(line);
+      });
+      offSay = bindSay(root.querySelector('#nk-say'), root.querySelector('#nk-note'), {
+        onStart: () => { voice.stop(); if (again) off(); },
+        onDone: () => { logAttempt({ kind: 'talk', item: turns[at].text, ok: true }); go(at + 1); },
+      });
     } else {
-      p9State.completedOnce = true;
-      ctx.go('#/practice/my-situation/done');
+      root.querySelector('#nk-again').addEventListener('click', () => hear(t));
+      root.querySelector('#nk-lips').addEventListener('click', () => { show = show === 'lips' ? 'wave' : 'lips'; stage(t, true); });
+      root.querySelector('#nk-text').addEventListener('click', () => { show = show === 'text' ? 'wave' : 'text'; stage(t, false); });
+      root.querySelector('#nk-next').addEventListener('click', () => go(at + 1));
+      stage(t, getAutoplayEnabled());
     }
-  };
-
-  const extra = ctx.setFocusExtra(viewSettingsButton({ id: 'btn-p9-vset' }));
-  extra?.querySelector('#btn-p9-vset')?.addEventListener('click', () => {
-    openViewSettings({
-      title: '보기 설정',
-      speed,
-      onSpeed(v) {
-        speed = v;
-        syncPlayerBarUI();
-        haptic('select');
-      },
-      cam: camView,
-      onCam(v) {
-        camView = v;
-        syncPlayerBarUI();
-        haptic('select');
-        headCtl?.setCamera(camView);
-      },
-      caption: captionStep,
-      onCaption(v) {
-        captionStep = v;
-        haptic('select');
-        rerender();
-      },
-      extraHtml: button({
-        label: idx < turns.length - 1 ? '다음 차례로 건너뛰기' : '연습 마치기',
-        variant: 'tertiary',
-        block: true,
-        id: 'btn-p9-vset-skip',
-      }),
-      onMount(scrim, close) {
-        scrim.querySelector('#btn-p9-vset-skip')?.addEventListener('click', () => {
-          close();
-          advanceNext();
-        });
-      },
-    });
-  });
-
-  const disposeHead = () => {
-    if (headCtl) {
-      headCtl.dispose();
-      headCtl = null;
+    if (move) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      root.querySelector('.nk-turn').focus({ preventScroll: true });
+      appear(root.querySelector(t.speaker === 'me' ? '.nk-sayline' : '.nk-stage'));
     }
-  };
-
-  const stopRec = (finish = false) => {
-    if (!recording) return;
-    recording = false;
-    setRecording(false);
-    clearTimeout(recTimer);
-    if (finish) {
-      hasAttempt = true;
-      autoTimer = window.setTimeout(advanceNext, 1500);
-    }
-    rerender();
-  };
-
-  function rerender() {
-    disposeHead();
-    const slot = root.querySelector('#p9-play-slot');
-    if (!slot) return;
-    if (cleanSlot) { cleanSlot(); cleanSlot = null; }
-    const turn = turns[idx] ?? turns[0];
-    slot.innerHTML = renderPlaySlot(turn, {
-      fallback: isFallback,
-      speed,
-      camView,
-      captionStep,
-      selectedOpt,
-      judged,
-      recording,
-      hasAttempt,
-    });
-    cleanSlot = enhance(slot);
-    bindCurrent();
   }
-
-  function bindCurrent() {
-    const turn = turns[idx] ?? turns[0];
-    ctx.setFocusProgress(idx + 1, turns.length);
-
-    const canvas = root.querySelector('#p9-3d-canvas');
-    const loadingEl = root.querySelector('#p9-3d-loading');
-    const timeBar = root.querySelector('#p9-time-bar');
-
-    const playNow = () => {
-      if (timeBar) timeBar.style.setProperty('--p', 0);
-      const rate = Number(speed) || 1;
-      const tr = headCtl?.getTrack?.();
-      const known = getKnownDuration(turn.text);
-      if (headCtl) headCtl.play((tr && known > 0) ? syncSpeed(tr.duration, known, rate) : rate);
-      say(turn.text, { rate });
-    };
-
-    const toggleSlow = () => {
-      speed = speed === '0.75' ? '1' : '0.75';
-      setSavedSpeed(speed);
-      syncPlayerBarUI();
-      haptic('select');
-      playNow();
-    };
-
-    const toggleZoom = () => {
-      camView = camView === 'mouth' ? 'front' : 'mouth';
-      setSavedCam(camView);
-      syncPlayerBarUI();
-      haptic('select');
-      headCtl?.setCamera(camView);
-    };
-
-    if (!isFallback && canvas) {
-      headCtl = mountHead3D(canvas, {
-        text: turn.text.slice(0, 18),
-        camera: camView,
-        onState(st) {
-          if (disposed) return;
-          if (st === 'ready') {
-            if (loadingEl) loadingEl.hidden = true;
-            if (turn.speaker === 'other' && getAutoplayEnabled()) playNow();
-          } else if (st === 'fail') {
-            isFallback = true;
-            rerender();
-          }
-        },
-        onProgress({ u }) {
-          if (timeBar) timeBar.style.setProperty('--p', u);
-        },
-      });
-    }
-
-    root.querySelector('#p9-3d-stage')?.addEventListener('click', playNow);
-    root.querySelector('#p9-fp-replay')?.addEventListener('click', () => { haptic('select'); playNow(); });
-    root.querySelector('#p9-fp-slow')?.addEventListener('click', toggleSlow);
-    root.querySelector('#p9-fp-zoom')?.addEventListener('click', toggleZoom);
-
-    root.querySelector('#btn-p9-repair')?.addEventListener('click', () => {
-      haptic('select');
-      if (captionStep === 'hide') {
-        captionStep = 'initial';
-        setSavedCaption(captionStep);
-      }
-      toast('“죄송한데, 천천히 한 번 더 말씀해 주세요.”', { icon: 'chat', duration: 2200 });
-      playNow();
-      rerender();
-    });
-
-    root.querySelectorAll('[data-hard-word]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const word = btn.dataset.hardWord;
-        const added = toggleHardWord(word, p9State.prompt || '내 상황 대화');
-        haptic('select');
-        toast(added ? `‘${word}’ 담았어요` : `‘${word}’ 뺐어요`, { duration: 1600 });
-        rerender();
-      });
-    });
-
-    root.querySelectorAll('[data-qopt]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (judged) return;
-        selectedOpt = Number(btn.dataset.qopt);
-        judged = true;
-        const ok = selectedOpt === turn.quiz.best;
-        logAttempt({ kind: 'talk', item: String(turn.text || '').slice(0, 40), ok });
-        haptic(ok ? 'ok' : 'select');
-        rerender();
-        const picked = root.querySelector(`[data-qopt="${selectedOpt}"]`);
-        if (picked) {
-          if (ok) bubbles(picked, { count: 10 });
-          else waterWave(picked);
-        }
-        autoTimer = window.setTimeout(advanceNext, 1500);
-      });
-    });
-
-    root.querySelector('#btn-p9-mic')?.addEventListener('click', () => {
-      clearTimeout(autoTimer);
-      if (recording) {
-        stopRec(true);
-        return;
-      }
-      recording = true;
-      setRecording(true);
-      rerender();
-      const line = root.querySelector('#p9-user-pitch');
-      if (line && !reducedMotion()) {
-        line.style.strokeDasharray = '1';
-        line.style.strokeDashoffset = '1';
-        line.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
-          duration: 1800,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-          fill: 'forwards',
-        });
-      }
-      recTimer = window.setTimeout(() => stopRec(true), 2000);
-    });
-
-    root._p9Key = (e) => {
-      if (document.querySelector('#overlay-root .scrim')) return;
-      const tag = document.activeElement?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      const k = e.key.toLowerCase();
-      if (k === 'r') { e.preventDefault(); playNow(); }
-      else if (k === 's') { e.preventDefault(); toggleSlow(); }
-      else if (k === 'z') { e.preventDefault(); toggleZoom(); }
-    };
-  }
-
-  const onKey = (e) => root._p9Key?.(e);
-  document.addEventListener('keydown', onKey);
-
-  bindCurrent();
-  staggerIn(root);
-
-  return () => {
-    disposed = true;
-    stopTts();
-    setRecording(false);
-    clearTimeout(recTimer);
-    clearTimeout(autoTimer);
-    disposeHead();
-    document.removeEventListener('keydown', onKey);
-    if (cleanSlot) cleanSlot();
-  };
+  draw(false);
+  return () => { dead = true; clear(); };
 }
+
+export function render(ctx) { return renderTalk(ctx, sceneOf(ctx)); }
+export function mount(view, ctx) { return mountTalk(view, ctx, sceneOf(ctx)); }

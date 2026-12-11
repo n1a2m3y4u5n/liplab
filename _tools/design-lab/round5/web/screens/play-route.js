@@ -1,589 +1,259 @@
-// G5 · 길 찾기 미션 — 연습(5미션 · 소리+자막 / 3D 입모양 무음) / 랭킹전(소리 끔·글+입모양·주간 미션 8개·맞힌 수+빠른 시간) · 40미션 (games.json)
-import { button, doka, icon, esc } from '../components.js';
-import { haptic, staggerIn } from '../motion.js';
-import { RANK_SEASON } from '../data.js';
+// G5 · 길 찾기 (피그마 '놀이' 페이지, PC는 지도 크게 · 휴대폰은 얼굴 크게)
+// 얼굴이 들려주는 안내 두 마디를 듣고 지도의 흰 건물을 바로 누른다 → 정답까지 가는 길이 그려진다.
+// 연습 다섯 곳 · 랭킹전 이번 주 여덟 곳(소리 없이, 찾은 수가 같으면 빠른 쪽이 위)
+import { nAnswer, markAnswer, appear } from '../nd.js';
+import { getAutoplayEnabled } from '../components.js';
+import { haptic } from '../motion.js';
 import { WAYFINDING_ITEMS } from './play-gm2-data.js';
-import { mountHead3D } from './practice-3d.js';
+import { getGameRankRecord, saveGameRankResult } from './play-rank-data.js';
+import { clearStaleToasts, getBest, saveBest, pickSessionItems } from './play-gm2-common.js';
 import {
-  ensureGm1CSS, getSavedCardSet, bindSaveCardButtons, renderRankNeighborsBlock,
-} from './play-gm1-shared.js';
-import { RANK_GAMES, getGameRankRecord, saveGameRankResult } from './play-rank-data.js';
-import {
-  ensureGm2Css, clearStaleToasts, getBest, saveBest, speakKo, stopSpeak,
-  renderLipGuideHtml, updateLipGuide, celebrateHit, gentleRetry,
-  renderResultScreen, bindResultScreen, pickSessionItems,
-} from './play-gm2-common.js';
+  esc, overOpen, eul, textShown, nCount, nPin, marksOf, topbar, faceBlock, setBubble, playFace,
+  startFrame, boardLink, pick, wordRows, doneFrame, doneTitle, onSaveClick, fitLine,
+} from './nd-play2-parts.js';
+
+export const nd = true;
 
 const PRACTICE_LEN = 5;
 const RANK_LEN = 8;
+const RIGHT_MS = 1600;
+const WRONG_MS = 2400;
 const WEEKLY_ROUTE_SET = Array.from({ length: RANK_LEN }, (_, i) => WAYFINDING_ITEMS[(i * 5 + 1) % WAYFINDING_ITEMS.length]);
 
-const SLOTS = [
-  { x: 22, y: 18, w: 196, h: 98, roof: '#475569', tint: '#E2E8F0', path: 'M280 282 L280 156 L120 156 L120 116', lmX: 78, lmY: 120 },
-  { x: 342, y: 18, w: 196, h: 98, roof: '#0F766E', tint: '#CCFBF1', path: 'M280 282 L280 156 L440 156 L440 116', lmX: 398, lmY: 120 },
-  { x: 22, y: 192, w: 196, h: 98, roof: '#C93B0B', tint: '#FFEDD5', path: 'M280 282 L280 240 L218 240', lmX: 78, lmY: 158 },
-  { x: 342, y: 192, w: 196, h: 98, roof: '#3B7A0B', tint: '#DCFCE7', path: 'M280 282 L280 240 L342 240', lmX: 398, lmY: 158 },
-];
-
-const LANDMARK_PATTERNS = [
-  '빵집', '파란 간판', '개찰구', '분수대', '우체통', '편의점', '횡단보도',
-  '공원 정문', '버스 정류장', '카페', '은행', '약국', '안내소', '계단', '에스컬레이터',
-  '꽃집', '서점', '문구점', '화단', '놀이터', '정문', '신호등', '사거리',
-];
-
-function extractLandmark(item) {
-  const txt = (item.steps || []).join(' ');
-  for (const lm of LANDMARK_PATTERNS) {
-    if (txt.includes(lm) && lm !== item.destination) return lm;
-  }
-  return '사거리 표지';
-}
-
+/* ───────── 지도 ─────────
+   네 모퉁이(0 왼쪽 위, 1 오른쪽 위, 2 왼쪽 아래, 3 오른쪽 아래)에 흰 건물이 하나씩 있다. 안내에 나오는 것만 더 그린다.
+   자리는 [x, y, 너비, 높이]. m: 휴대폰·태블릿 390×256, d: PC 880×700(위 200은 제목 자리) */
 function buildMapOptions(item, seed) {
-  const cue = (item.steps || []).join(' ');
-  let targetSlot = (seed + item.destination.length) % 4;
-  if (/오른쪽|우회전/.test(cue)) targetSlot = seed % 2 === 0 ? 1 : 3;
-  else if (/왼쪽|좌회전/.test(cue)) targetSlot = seed % 2 === 0 ? 0 : 2;
-  else if (/직진|건너|올라/.test(cue)) targetSlot = seed % 2 === 0 ? 0 : 1;
+  const cue = item.steps.join(' ');
+  let target = (seed + item.destination.length) % 4;
+  if (/오른쪽|우회전/.test(cue)) target = seed % 2 === 0 ? 1 : 3;
+  else if (/왼쪽|좌회전/.test(cue)) target = seed % 2 === 0 ? 0 : 2;
+  else if (/직진|건너|올라/.test(cue)) target = seed % 2 === 0 ? 0 : 1;
+  const rest = item.distractors.slice(0, 3); const opts = new Array(4); let d = 0;
+  opts[target] = item.destination;
+  for (let i = 0; i < 4; i += 1) if (!opts[i]) { opts[i] = rest[d] || '동네 가게'; d += 1; }
+  return { opts, target };
+}
+const LANDMARKS = ['빵집', '분수대', '우체통', '은행', '꽃집', '매점', '편의점', '약국', '생선 가게', '채소 매대', '문구점', '놀이터', '부동산', '수납 창구', '화장실', '시계탑', '번호표 기계', '연못', '매표소', '접수대', '초등학교', '지하 보도', '엘리베이터', '에스컬레이터', '계단', '유리문', '현관', '버스 정류장', '안내 데스크', '출구'];
+function landmarks(item, opts) {
+  const all = item.steps.join(' ');
+  const find = (s) => LANDMARKS.find((l) => s.includes(l) && !opts.some((o) => o.includes(l) || l.includes(o)));
+  const sign = /파란 (간판|안내판)/.test(all) ? 'blue' : /물음표 간판/.test(all) ? 'ask' : '';
+  return { cross: /횡단보도|신호등/.test(all), sign, name: sign ? '' : find(item.steps[1]) || find(item.steps[0]) || '' };
+}
+const BASE = [
+  { m: [20, 24, 126, 68], d: [56, 32, 296, 120], bg: [[56, 176, 140, 112], [212, 176, 140, 112]] },
+  { m: [244, 24, 126, 68], d: [528, 32, 296, 120], bg: [[528, 176, 140, 112], [684, 176, 140, 112]] },
+  { m: [20, 168, 126, 68], d: [56, 456, 296, 120], bg: [[56, 600, 140, 140], [212, 600, 140, 140]] },
+  { m: [244, 168, 126, 68], d: [528, 456, 296, 120], bg: [[528, 600, 140, 140], [684, 600, 140, 140]], bgm: [206, 168, 28, 68] },
+];
+/* 왼쪽 아래는 이름이 짧으면 세로로 큰 건물 */
+const TALL = { m: [20, 168, 126, 68], d: [56, 456, 200, 188], bg: [[272, 456, 80, 188]] };
+/* '파란 간판 옆 큰 건물' */
+const BIG = [
+  { m: [8, 8, 112, 96], d: [56, 32, 224, 256], sm: [128, 62, 22, 35], sd: [296, 200, 56, 88] },
+  { m: [232, 8, 138, 96], d: [600, 32, 224, 256], sm: [202, 62, 22, 35], sd: [528, 200, 56, 88] },
+  { m: [8, 152, 112, 92], d: [56, 456, 224, 220], sm: [128, 206, 22, 35], sd: [296, 556, 56, 88] },
+  { m: [232, 152, 138, 92], d: [600, 456, 224, 220], sm: [202, 206, 22, 35], sd: [528, 556, 56, 88] },
+];
+/* 안내에 나온 가게 이름표(휴대폰·태블릿)와, 그만큼 비켜난 건물 */
+const NAMED = [
+  { m: [20, 42, 126, 62], tag: [20, 8, 126, 28] }, { m: [244, 42, 126, 62], tag: [244, 8, 126, 28] },
+  { m: [20, 156, 126, 62], tag: [20, 224, 126, 28] }, { m: [244, 156, 126, 62], tag: [244, 224, 126, 28] },
+];
+const pct = (v, t) => +((v / t) * 100).toFixed(3);
+const pos = (m, d) => `${m ? `--mx:${pct(m[0], 390)};--my:${pct(m[1], 256)};--mw:${pct(m[2], 390)};--mh:${pct(m[3], 256)};` : ''}${d ? `--dx:${pct(d[0], 880)};--dy:${pct(d[1], 700)};--dw:${pct(d[2], 880)};--dh:${pct(d[3], 700)};` : ''}`;
+const part = (cls, m, d, inner = '') => `<span class="np2-m ${cls}${m ? '' : ' is-pc'}${d ? '' : ' is-mobile'}" style="${pos(m, d)}">${inner}</span>`;
+const BARS = (n) => Array.from({ length: n }, () => '<i></i>').join('');
 
-  const dist = item.distractors.slice(0, 3);
-  const out = new Array(4);
-  out[targetSlot] = item.destination;
-  let d = 0;
-  for (let i = 0; i < 4; i++) {
-    if (!out[i]) out[i] = dist[d++] || '동네 가게';
-  }
-  return { opts: out, targetSlot };
+function plots(item, opts, target) {
+  const lm = landmarks(item, opts);
+  const list = opts.map((name, i) => {
+    if (i === target && lm.sign) return { ...BIG[i], bg: [], sign: lm.sign };
+    if (i === target && lm.name) return { ...BASE[i], m: NAMED[i].m, tag: NAMED[i].tag, tagAt: i % 2 ? 0 : 1, name: lm.name, bgm: null };
+    return i === 2 && [...name].length <= 4 ? { ...TALL } : { ...BASE[i] };
+  });
+  return { list, cross: lm.cross };
+}
+function mapHtml(item, opts, target) {
+  const { list, cross } = plots(item, opts, target);
+  const blocks = [[-40, 0, 424, 320], [496, 0, 424, 320], [-40, 424, 424, 320], [496, 424, 424, 320]];
+  return `${blocks.map((b) => part('np2-block', null, b)).join('')}
+    ${part('np2-road', [156, -10, 40, 280], null)}${part('np2-road', [-10, 112, 410, 36], null)}
+    ${list.map((p) => `${p.bgm ? part('np2-bg', p.bgm, null) : ''}${p.bg.map((b, k) => part('np2-bg', k === p.tagAt ? p.tag : null, b, p.name && k === p.tagAt ? `<b class="n-t-body-b">${esc(p.name)}</b>` : '')).join('')}`).join('')}
+    ${cross ? part('np2-cross', [158, 155, 36, 17], [395, 440, 90, 48], BARS(6)) : ''}
+    ${list.map((p) => (p.sign ? part('np2-sign', p.sm, p.sd, `<i></i><b class="n-t-sub-b">${p.sign === 'ask' ? '?' : ''}</b>`) : '')).join('')}
+    <div class="np2-way" data-np2-way></div>
+    ${opts.map((name, i) => nAnswer({ label: name, size: 'title', attrs: { 'data-i': i, style: pos(list[i].m, list[i].d) } }).replace('class="n-answer"', 'class="n-answer np2-m np2-bldg"')).join('')}
+    ${part('np2-from', [164, 188, 24, 28], [417, 557, 46, 55], '<svg viewBox="0 0 46.2 55" aria-hidden="true"><path fill="currentColor" d="M23.1 0L46.2 55L23.1 42.9L0 55Z"/></svg>')}
+    ${part('np2-from__t n-t-body-b', [146, 215, 60, 27], [400, 620, 80, 27], '출발')}`;
+}
+/** 출발한 곳에서 정답 건물까지. 위쪽 건물은 옆에서, 아래쪽 건물은 네거리를 돌아 위에서 들어간다 */
+function wayHtml(item, opts, target) {
+  const p = plots(item, opts, target).list[target];
+  const make = (b, sign, o) => { // b: 건물, o: 길 치수
+    const left = target % 2 === 0; const side = left ? -1 : 1; const r = o.r;
+    if (target < 2) {
+      const y = sign ? b[1] + b[3] * (o.pc ? 0.344 : 0.375) : b[1] + b[3] / 2; const x = (left ? b[0] + b[2] : b[0]) - side * o.gap;
+      return { d: `M${o.cx} ${o.sy}V${y + r}Q${o.cx} ${y} ${o.cx + side * r} ${y}H${x}`, x, y, a: left ? 180 : 0 };
+    }
+    const x = b[0] + b[2] / 2; const y = b[1] - o.gap;
+    return { d: `M${o.cx} ${o.sy}V${o.cy + r}Q${o.cx} ${o.cy} ${o.cx + side * r} ${o.cy}H${x - side * r}Q${x} ${o.cy} ${x} ${o.cy + r}V${y}`, x, y, a: 90 };
+  };
+  const draw = (w, W, H, cls) => `<svg class="${cls}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${w.d}"/></svg><span class="np2-tip ${cls}" style="left:${pct(w.x, W)}%;top:${pct(w.y, H)}%;--a:${w.a}deg"><svg viewBox="0 0 30 48" aria-hidden="true"><path d="M6 42L24 24L6 6"/></svg></span>`;
+  return draw(make(p.m, p.sign, { cx: 176, cy: 130, sy: 184, r: 8, gap: 9 }), 390, 256, 'is-mobile')
+    + draw(make(p.d, p.sign, { cx: 440, cy: 372, sy: 548, r: 28, gap: 16, pc: true }), 880, 700, 'is-pc');
 }
 
-function renderNeighborhoodMap(options, { pickedIdx = -1, correctIdx = -1, solved = false, landmark = '빵집', landmarkSlot = 1 } = {}) {
-  const activeSlot = pickedIdx >= 0 ? SLOTS[pickedIdx] : null;
-  const lm = SLOTS[landmarkSlot % 4];
-  const buildings = options.map((name, i) => {
-    const s = SLOTS[i];
-    const isOk = solved && i === correctIdx;
-    const isRetry = !solved && i === pickedIdx;
-    const shortName = name.length > 9 ? `${name.slice(0, 8)}…` : name;
-    return `<g class="gm2-map-bldg${isOk ? ' is-ok' : ''}${isRetry ? ' is-retry' : ''}" data-map-opt="${esc(name)}" data-map-idx="${i}" role="button" tabindex="0" aria-label="${esc(name)} 선택">
-      <rect class="gm2-bldg-card" x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="18" fill="#FFFFFF" stroke="${isOk ? '#16A34A' : '#CBD5E1'}" stroke-width="${isOk ? 4 : 2}" />
-      <path d="M${s.x + 8} ${s.y + 24} Q${s.x + 8} ${s.y + 8} ${s.x + 24} ${s.y + 8} H${s.x + s.w - 24} Q${s.x + s.w - 8} ${s.y + 8} ${s.x + s.w - 8} ${s.y + 24} V${s.y + 32} H${s.x + 8} Z" fill="${s.roof}" />
-      <rect x="${s.x + 14}" y="${s.y + 42}" width="32" height="42" rx="8" fill="${s.tint}" />
-      <circle cx="${s.x + 30}" cy="${s.y + 63}" r="11" fill="${s.roof}" />
-      <text x="${s.x + 30}" y="${s.y + 68}" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">${i + 1}</text>
-      <rect x="${s.x + 54}" y="${s.y + 42}" width="128" height="42" rx="10" fill="#F8FAFC" />
-      <text x="${s.x + 118}" y="${s.y + 68}" text-anchor="middle" font-size="16" font-weight="800" fill="#101828">${esc(shortName)}</text>
-      ${isOk ? `<circle cx="${s.x + s.w - 18}" cy="${s.y + 20}" r="11" fill="#16A34A"/><path d="M${s.x + s.w - 23} ${s.y + 20} l3.5 3.5 l6.5 -7" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
-    </g>`;
-  }).join('');
+/* 시작 그림: 건물 여섯 채와 그 사이로 난 길 */
+const blocksArt = (xs, ys, w, h, r) => ys.map((y, j) => xs.map((x, i) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="var(${j === 0 && i === 2 ? '--n-blue-soft' : '--n-line'})"/>`).join('')).join('');
+const START_ART = `<svg class="np2-only-strip" viewBox="0 0 350 184" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${blocksArt([0, 124.67, 249.33], [0, 104], 100.67, 80, 10)}<g transform="translate(108.67 22.4)" fill="none" stroke="var(--n-ink)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 152V81.6C4 75 9.4 69.6 16 69.6H116.7C123.3 69.6 128.7 64.2 128.7 57.6V29.6C128.7 23 134 17.6 140.7 17.6H196M182.4 31.2L196 17.6L182.4 4"/></g><circle cx="112.67" cy="173.4" r="10.4" fill="var(--n-ink)"/></svg>
+<svg class="np2-only-wide" viewBox="0 0 768 628" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${blocksArt([0, 274.5, 549], [0, 342], 219, 286, 22)}<g transform="translate(237 99)" fill="none" stroke="var(--n-ink)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M10 505V243C10 227.6 22.6 215 38 215H256.7C272 215 284.7 202.4 284.7 187V72C284.7 56.6 297.3 44 312.7 44H432.9M398.9 78L432.9 44L398.9 10"/></g><circle cx="247" cy="602" r="26" fill="var(--n-ink)"/></svg>`;
 
-  return `<div class="gm2-map-wrap">
-    <svg class="gm2-map-svg" viewBox="0 0 560 320" role="img" aria-label="동네 2D 지도">
-      <rect x="0" y="0" width="560" height="320" fill="#EDF3FA" />
-      <rect x="12" y="10" width="218" height="118" rx="20" fill="#E1ECF7" />
-      <rect x="330" y="10" width="218" height="118" rx="20" fill="#E1ECF7" />
-      <rect x="12" y="182" width="218" height="122" rx="20" fill="#E1ECF7" />
-      <rect x="330" y="182" width="218" height="122" rx="20" fill="#E1ECF7" />
-      <rect x="0" y="136" width="560" height="40" fill="#CFDCEB" />
-      <rect x="252" y="0" width="56" height="320" fill="#CFDCEB" />
-      <line x1="14" y1="156" x2="238" y2="156" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="10 8" />
-      <line x1="322" y1="156" x2="546" y2="156" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="10 8" />
-      <line x1="280" y1="12" x2="280" y2="124" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="10 8" />
-      <line x1="280" y1="196" x2="280" y2="264" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="10 8" />
-      <rect x="260" y="180" width="40" height="5" rx="2" fill="#FFFFFF" />
-      <rect x="260" y="189" width="40" height="5" rx="2" fill="#FFFFFF" />
-      <circle cx="242" cy="126" r="10" fill="#4ADE80" fill-opacity="0.7" />
-      <circle cx="318" cy="126" r="10" fill="#4ADE80" fill-opacity="0.7" />
-      <circle cx="242" cy="186" r="9" fill="#4ADE80" fill-opacity="0.7" />
-      <circle cx="318" cy="186" r="9" fill="#4ADE80" fill-opacity="0.7" />
-      <g aria-label="경유지 ${esc(landmark)}">
-        <rect x="${lm.lmX}" y="${lm.lmY}" width="84" height="34" rx="12" fill="${/파란/.test(landmark) ? '#DBEAFE' : '#FEF3C7'}" stroke="${/파란/.test(landmark) ? '#155DFC' : '#F59E0B'}" stroke-width="2" />
-        <text x="${lm.lmX + 42}" y="${lm.lmY + 22}" text-anchor="middle" font-size="13" font-weight="800" fill="${/파란/.test(landmark) ? '#1E40AF' : '#92400E'}">${esc(landmark)}</text>
-      </g>
-      <circle cx="280" cy="156" r="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2" />
-      <path d="M280 149 v14 M273 156 h14" stroke="#64748B" stroke-width="2.2" stroke-linecap="round" />
-      ${activeSlot ? `<path d="${activeSlot.path}" fill="none" stroke="${solved ? '#16A34A' : '#155DFC'}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${solved ? '0' : '9 7'}" />` : ''}
-      ${buildings}
-      <g aria-label="출발 지점">
-        <rect x="240" y="274" width="80" height="32" rx="16" fill="#155DFC" />
-        <text x="280" y="295" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">출발</text>
-      </g>
-    </svg>
-  </div>`;
-}
+export function render() { return '<div id="np2-route"></div>'; }
 
-export function render() {
-  ensureGm1CSS();
-  ensureGm2Css();
-  return `<div class="page gm2-page" id="gm2-route-root"></div>`;
-}
-
-export function mount(root, ctx) {
+export function mount(view, ctx) {
   clearStaleToasts();
-  let mode = ctx?.query?.get('mode') === 'rank' ? 'rank' : 'practice';
-  let sessionOffset = 0;
-  let items = pickSessionItems(WAYFINDING_ITEMS, PRACTICE_LEN, sessionOffset);
-  let idx = 0;
-  let score = 0;
-  let startedAt = 0;
-  let elapsedSec = 0;
-  let viewMode = 'caption'; // caption(소리+자막) | lips(3D 입모양·소리 끔)
-  let solved = false;
-  let missedWords = [];
-  let stopAudio = () => {};
-  let headCtl = null;
-  let isFallback3D = ctx?.query?.get('no3d') === '1';
-  let tickTimer = 0;
-  let nextTimer = 0;
-  let disposed = false;
+  const root = view.querySelector('#np2-route');
+  const rank = ctx.query.get('mode') === 'rank';
+  const total = rank ? RANK_LEN : PRACTICE_LEN;
+  let how = ctx.query.get('sound') === '0' ? 'lips' : 'caption'; // caption 소리와 글 | lips 입 모양만(소리 없음)
+  let show = true; let offset = 0; let items = []; let idx = 0; let oks = []; let missed = []; let now = null; let judged = false;
+  let startedAt = 0; let sec = 0; let face = null; let timer = 0; let tick = 0;
 
-  const sessionLen = () => (mode === 'rank' ? RANK_LEN : PRACTICE_LEN);
-  const isSilentLips = () => mode === 'rank' || viewMode === 'lips';
-  const currentSpeech = (item) => `${item.steps[0]} ${item.steps[1]}`;
+  const silent = () => rank || how === 'lips';
+  const clear = () => { clearTimeout(timer); clearInterval(tick); timer = 0; tick = 0; face?.destroy(); face = null; };
+  const score = () => oks.filter(Boolean).length;
+  const note = () => `${idx + 1}/${total} · ${Math.floor(sec)}초`;
 
-  const disposeHead = () => {
-    if (headCtl) {
-      try { headCtl.dispose(); } catch { /* ignore */ }
-      headCtl = null;
-    }
-  };
-
-  const clearTimers = () => {
-    stopAudio();
-    stopSpeak();
-    disposeHead();
-    clearInterval(tickTimer);
-    tickTimer = 0;
-    clearTimeout(nextTimer);
-    nextTimer = 0;
-  };
-
-  const playCurrent = () => {
-    const item = items[idx];
-    if (!item) return;
-    stopAudio();
-    const speech = currentSpeech(item);
-    const lipBox = root.querySelector('#gm2-route-lip');
-    if (isSilentLips()) {
-      // 입모양 보기 / 랭킹전: 소리 완전 끔 + 3D 얼굴(또는 2D 입모양)만 실제 재생
-      if (headCtl) {
-        headCtl.setText(speech);
-        headCtl.play(item.speed || 0.92);
-      }
-      stopAudio = speakKo(speech, {
-        rate: item.speed || 0.92,
-        silentAudio: true,
-        onFrame: (f) => updateLipGuide(lipBox, f),
-        onSyllable: (s) => updateLipGuide(lipBox, null, s),
-      });
-    } else {
-      stopAudio = speakKo(speech, {
-        rate: item.speed || 0.92,
-        silentAudio: false,
-        onFrame: (f) => updateLipGuide(lipBox, f),
-        onSyllable: (s) => updateLipGuide(lipBox, null, s),
-      });
-    }
-  };
-
-  const mount3DLipIfNeeded = (speech) => {
-    disposeHead();
-    if (!isSilentLips() || isFallback3D) return;
-    const canvas = root.querySelector('#gm2-route-3d');
-    const loading = root.querySelector('#gm2-route-3d-loading');
-    if (!canvas) return;
-    headCtl = mountHead3D(canvas, {
-      text: speech,
-      camera: 'mouth',
-      onState(st) {
-        if (disposed) return;
-        if (st === 'ready') {
-          if (loading) loading.hidden = true;
-          headCtl?.play(0.92);
-        } else if (st === 'fail') {
-          isFallback3D = true;
-          if (loading) loading.hidden = true;
-          if (canvas.parentElement) canvas.parentElement.hidden = true;
-        }
-      },
+  /* ── 시작 ── */
+  const start = () => {
+    clear();
+    const rec = getGameRankRecord('route');
+    root.innerHTML = startFrame({
+      title: rank ? '길 찾기 랭킹전' : '길 찾기', art: START_ART,
+      record: rank
+        ? { label: '이번 주 최고 기록', value: rec.hasPlayed && rec.bestScore !== null ? `${rec.bestScore}곳` : '아직이에요' }
+        : { label: '내 최고 기록', value: `${getBest('route', 0)}곳` },
+      groups: rank ? [] : [{ label: '안내 방법', html: pick({ id: 'np2-how', label: '안내 방법', options: [{ value: 'caption', label: '소리와 글' }, { value: 'lips', label: '입 모양만' }], value: how }) }],
+      facts: rank
+        ? [{ text: '소리 없이 여덟 곳을 찾아요' }, { text: '찾은 수가 같으면 빠른 쪽이 앞서요' }]
+        : [{ text: '안내를 듣고 건물을 찾아요' }, { text: '모두 다섯 곳이에요' }],
+      start: { label: rank ? '랭킹전 시작' : '길 찾기 시작', id: 'np2-start' },
+      links: rank ? boardLink('route') : '',
     });
   };
 
-  const drawStart = () => {
-    clearTimers();
-    const len = sessionLen();
-    ctx.setFocusProgress(0, len);
-    ctx.setFocusExtra('');
-    const best = getBest('route', 0);
-    const isRank = mode === 'rank';
-    const rankCfg = RANK_GAMES.route;
-    const rankRec = getGameRankRecord('route');
-    const rankBestTxt = rankRec.hasPlayed && rankRec.bestScore !== null
-      ? rankCfg.formatScore(rankRec.bestScore, rankRec.bestTime)
-      : '참여 전';
-    const previewOpts = ['우체국', '약국', '편의점', '도서관'];
-
-    root.querySelector('#gm2-route-root').innerHTML = `
-      <div class="gm2-grid">
-        <section class="gm2-start-hero v4-wash" data-type="listen" data-stagger aria-label="길 찾기 미션 미리보기">
-          <span class="gm2-tag" data-type="listen">${isRank ? rankCfg.ruleLine : `2D 동네 지도 · ${WAYFINDING_ITEMS.length}미션`}</span>
-          <h1 class="gm2-h1">길 찾기 미션</h1>
-          <div class="gm2-start-art">${renderNeighborhoodMap(previewOpts, { pickedIdx: 1, correctIdx: 1, solved: true, landmark: '빵집', landmarkSlot: 1 })}</div>
-        </section>
-
-        <section class="gm2-start-panel" data-stagger aria-label="길 찾기 모드와 시작">
-          <h2 class="gm2-h2">모드 고르기</h2>
-          <div class="gm3-mode-pair" role="group" aria-label="연습 또는 랭킹전">
-            <button type="button" class="gm3-mode-tile" data-rt-mode="practice" aria-pressed="${!isRank}" data-ripple>
-              <div class="gm3-mode-tile__top">
-                <span class="gm3-mode-tile__title">연습</span>
-                ${icon('car', { size: 'xs' })}
-              </div>
-            </button>
-            <button type="button" class="gm3-mode-tile" data-rt-mode="rank" aria-pressed="${isRank}" data-ripple>
-              <div class="gm3-mode-tile__top">
-                <span class="gm3-mode-tile__title">랭킹전</span>
-                ${icon('chart', { size: 'xs' })}
-              </div>
-            </button>
-          </div>
-
-          ${!isRank ? `
-            <div class="gm2-mode-tabs" role="group" aria-label="안내 보기 방식">
-              <button type="button" class="gm2-mode-tab" data-start-mode="caption" aria-pressed="${viewMode === 'caption'}" data-ripple>소리 + 자막</button>
-              <button type="button" class="gm2-mode-tab" data-start-mode="lips" aria-pressed="${viewMode === 'lips'}" data-ripple>입모양 보기 (소리 끔)</button>
-            </div>
-          ` : `
-            <div class="gm3-rank-rule-bar">
-              ${icon('speaker-off', { size: 'xs' })}
-              <span>동점 시 더 빠른 완료 시간이 상위</span>
-            </div>
-          `}
-
-          <div class="gm2-start-meta">
-            <div class="gm2-stat-box">
-              <span class="gm2-stat-box__label">${isRank ? '이번 주 랭킹 최고' : '내 최고 기록'}</span>
-              <span class="gm2-stat-box__val num" style="font-size:19px">${isRank ? esc(rankBestTxt) : `${best} / ${PRACTICE_LEN}곳`}</span>
-            </div>
-            <div class="gm2-stat-box">
-              <span class="gm2-stat-box__label">${isRank ? '주간 고정 미션' : '준비된 미션'}</span>
-              <span class="gm2-stat-box__val num" style="font-size:19px">${isRank ? `${RANK_LEN}미션` : `${WAYFINDING_ITEMS.length}개`}</span>
-            </div>
-          </div>
-
-          <button type="button" class="btn btn-primary" id="gm2-route-start" data-ripple>
-            ${icon('play', { size: 'sm', fill: true })}
-            <span>${isRank ? '랭킹전 8미션 시작' : '미션 시작'}</span>
-          </button>
-          ${isRank ? `<a class="btn btn-secondary" href="#/rank/board?game=route" data-ripple><span>리더보드 보기</span></a>` : ''}
-        </section>
-      </div>
-    `;
-
-    root.querySelectorAll('[data-rt-mode]').forEach((b) => {
-      b.addEventListener('click', () => {
-        mode = b.dataset.rtMode === 'rank' ? 'rank' : 'practice';
-        haptic('select');
-        drawStart();
-      });
-    });
-    root.querySelectorAll('[data-start-mode]').forEach((b) => {
-      b.addEventListener('click', () => {
-        viewMode = b.dataset.startMode;
-        haptic('select');
-        drawStart();
-      });
-    });
-    root.querySelector('#gm2-route-start')?.addEventListener('click', () => {
-      haptic('select');
-      startSession();
-    });
-    staggerIn(root);
-  };
-
-  const startSession = () => {
-    clearTimers();
-    const isRank = mode === 'rank';
-    idx = 0;
-    score = 0;
-    missedWords = [];
-    startedAt = performance.now();
-    elapsedSec = 0;
-    items = isRank
-      ? WEEKLY_ROUTE_SET.slice()
-      : pickSessionItems(WAYFINDING_ITEMS, PRACTICE_LEN, sessionOffset);
-
-    if (isRank) {
-      tickTimer = window.setInterval(() => {
-        if (disposed) return;
-        elapsedSec = (performance.now() - startedAt) / 1000;
-        const el = root.querySelector('#gm2-route-elapsed');
-        if (el) el.textContent = `${elapsedSec.toFixed(1)}초`;
-      }, 200);
-    }
-    drawPlay(true);
-  };
-
-  const drawPlay = (resetItemState = true) => {
-    stopAudio();
-    stopSpeak();
-    disposeHead();
-    clearTimeout(nextTimer);
-    nextTimer = 0;
-
-    const item = items[idx];
-    const len = sessionLen();
-    const isRank = mode === 'rank';
-    const seed = isRank ? idx + 7 : idx + sessionOffset;
-    const { opts, targetSlot } = buildMapOptions(item, seed);
-    const landmark = extractLandmark(item);
-    if (resetItemState) solved = false;
-    ctx.setFocusProgress(idx + 1, len);
-
-    const silent = isSilentLips();
-    const stepperHtml = `<div class="gm2-stepper" aria-label="2단계 길 안내">
-      <div class="gm2-step-item"><span class="gm2-step-num num">1</span><span>${esc(item.steps[0])}</span></div>
-      <div class="gm2-step-item"><span class="gm2-step-num num">2</span><span>${esc(item.steps[1])}</span></div>
+  /* ── 놀이 ── */
+  const begin = () => {
+    clear();
+    items = rank ? WEEKLY_ROUTE_SET.slice() : pickSessionItems(WAYFINDING_ITEMS, PRACTICE_LEN, offset);
+    idx = 0; oks = []; missed = []; judged = false; startedAt = performance.now(); sec = 0;
+    show = rank || (how === 'caption' && textShown('route'));
+    root.innerHTML = `<div class="n-focus np2 np2-route" data-phase="play">
+      <section class="n-stage np2-route__face" aria-label="안내 보고 듣기">
+        ${topbar('<div data-np2-count="top"></div>')}
+        <div data-np2-count="side"></div>
+        ${faceBlock({ id: 'np2-face', playLabel: '안내 다시 보기', under: '<div class="np2-guide" data-np2-guide></div>' })}
+      </section>
+      <section class="np2-map" aria-label="지도">
+        <div class="np2-map__head">${topbar()}<h1 class="n-t-title">어느 건물로 갈까요?</h1></div>
+        <div class="np2-map__in" id="np2-map" role="group" aria-label="건물 고르기"></div>
+      </section>
+      <p class="sr-only" id="np2-say" role="status"></p>
     </div>`;
+    face = playFace(root.querySelector('#np2-face'), {
+      game: how === 'lips' ? 'route-lips' : 'route', text: () => items[idx].steps.join(' '), sound: () => !silent(),
+      textLabel: rank ? '' : '안내 글 보기', textOn: () => show, onText: (on) => { show = on; guide(); },
+    });
+    draw();
+    if (rank) tick = setInterval(() => { sec = (performance.now() - startedAt) / 1000; root.querySelectorAll('[data-np2-note]').forEach((el) => { el.textContent = note(); }); }, 250);
+  };
+  const guide = () => {
+    const [a, b] = items[idx].steps; const on = show || judged;
+    setBubble(root, on ? `<span>${esc(a)}</span><span>${esc(b)}</span>` : '');
+    const g = root.querySelector('[data-np2-guide]');
+    g.innerHTML = `<p class="n-t-card">${esc(a)}</p><p class="n-t-card">${esc(b)}</p>`; g.classList.toggle('is-off', !on);
+  };
+  const count = () => {
+    const o = { n: score(), unit: '곳', say: '찾았어요', pin: true, marks: marksOf(oks, total, false), note: rank ? note() : '' };
+    root.querySelector('[data-np2-count="top"]').outerHTML = nCount(o).replace('<div ', '<div data-np2-count="top" ');
+    root.querySelector('[data-np2-count="side"]').outerHTML = nCount(o, true).replace('<div ', '<div data-np2-count="side" ');
+  };
+  const fit = () => fitLine(root.querySelector('#np2-map'), '.np2-bldg .n-answer__text', matchMedia('(max-width: 599.98px)').matches ? ['body-b'] : ['title', 'card', 'body-b']);
+  const draw = () => {
+    const it = items[idx];
+    now = buildMapOptions(it, rank ? idx + 7 : idx + offset);
+    root.querySelector('#np2-say').textContent = '';
+    const box = root.querySelector('#np2-map');
+    box.innerHTML = mapHtml(it, now.opts, now.target);
+    count(); guide(); fit();
+    if (idx) appear(box);
+  };
+  const judge = (el) => {
+    if (judged || !el) return;
+    judged = true;
+    const it = items[idx]; const i = Number(el.dataset.i); const ok = i === now.target;
+    oks.push(ok);
+    if (!ok) missed.push({ text: it.steps[1], note: `${eul(now.opts[i])} 골랐어요`, long: true });
+    const tiles = [...root.querySelectorAll('#np2-map .np2-bldg')];
+    tiles.forEach((t) => { t.disabled = true; });
+    markAnswer(el, ok ? 'right' : 'wrong');
+    if (!ok) markAnswer(tiles[now.target], 'reveal');
+    const way = root.querySelector('[data-np2-way]'); way.innerHTML = wayHtml(it, now.opts, now.target); appear(way, { y: 0, ms: 320 });
+    haptic(ok ? 'ok' : 'err');
+    root.querySelector('#np2-say').textContent = ok ? `맞았어요. ${it.destination}` : `틀렸어요. 정답은 ${it.destination}`;
+    count(); guide();
+    timer = setTimeout(next, rank ? (ok ? 650 : 850) : ok ? RIGHT_MS : WRONG_MS);
+  };
+  const next = () => {
+    clearTimeout(timer);
+    if (idx + 1 >= total) { done(); return; }
+    idx += 1; judged = false; face.say(null, { play: false }); draw();
+    if (getAutoplayEnabled()) face.play();
+  };
 
-    let cueBlock = '';
-    if (silent) {
-      cueBlock = `${!isFallback3D ? `<div class="gm3-3d-box" aria-label="3D 입모양 안내">
-          <canvas id="gm2-route-3d"></canvas>
-          <div class="gm3-3d-loading" id="gm2-route-3d-loading">3D 입모양 준비 중…</div>
-        </div>` : ''}
-        ${isRank ? stepperHtml : renderLipGuideHtml(currentSpeech(item), { id: 'gm2-route-lip', active: true })}`;
+  /* ── 끝 ── */
+  const done = () => {
+    const used = Math.max(1, (performance.now() - startedAt) / 1000);
+    clear();
+    const n = score(); const all = n === total;
+    let o;
+    if (rank) {
+      const saved = saveGameRankResult('route', n, used);
+      o = { title: saved.isNewBest ? '새 최고 기록이에요!' : '끝까지 잘 찾아갔어요!', best: `내 최고 기록 ${saved.bestScore}곳`, links: `<div class="np2-done__link">${boardLink('route')}</div>` };
     } else {
-      cueBlock = stepperHtml;
+      const old = getBest('route', 0); const { best, isNew } = saveBest('route', n);
+      const line = isNew && old > 0 && !all;
+      o = { title: doneTitle({ all, isNew, plain: '끝까지 잘 찾아갔어요!' }), best: line ? `지난 최고 기록 ${old}곳` : best ? `내 최고 기록 ${best}곳` : '', prev: line ? old : 0 };
     }
-
-    root.querySelector('#gm2-route-root').innerHTML = `
-      <div class="gm2-grid">
-        <section class="gm2-stage-card v4-wash" data-type="listen" aria-label="동네 지도 무대">
-          <div class="gm2-stage-top">
-            <span class="gm2-tag" data-type="listen">${isRank ? `소리 꺼짐 · ${idx + 1}/${len}미션` : esc(item.title)}</span>
-            <span class="gm2-best-pill num">${isRank ? `도착 ${score}/${len} · <strong id="gm2-route-elapsed">${elapsedSec.toFixed(1)}초</strong>` : `도착 ${score} / ${len}`}</span>
-          </div>
-          <div id="gm2-route-map">${renderNeighborhoodMap(opts, { landmark, landmarkSlot: targetSlot })}</div>
-          <div class="gm2-ctrl-bar${isRank ? ' is-single' : ''}">
-            <button type="button" class="gm2-ctrl-btn" id="gm2-route-replay" data-ripple>
-              ${icon(silent ? 'replay' : 'speaker', { size: 'sm', fill: true })}
-              <span>${silent ? '입모양 다시 보기' : '안내 듣기'}</span>
-            </button>
-            ${!isRank ? `<button type="button" class="gm2-ctrl-btn" id="gm2-route-mode" aria-pressed="${viewMode === 'lips'}" data-ripple>
-              ${icon(viewMode === 'lips' ? 'chat-text' : 'lips', { size: 'sm' })}
-              <span>${viewMode === 'lips' ? '소리 + 자막' : '입모양 보기'}</span>
-            </button>` : ''}
-          </div>
-        </section>
-
-        <section class="gm2-card" aria-label="길 안내와 목적지 고르기">
-          <h2 class="gm2-h2">어느 건물로 가면 될까요?</h2>
-          ${cueBlock}
-          <div class="gm2-tiles" id="gm2-route-tiles" role="group" aria-label="목적지 보기">
-            ${opts.map((o, i) => `
-              <button type="button" class="gm2-tile" data-opt="${esc(o)}" data-idx="${i}" data-ripple>
-                <span class="gm2-tile__num num">${i + 1}</span>
-                <span class="gm2-tile__txt">${esc(o)}</span>
-              </button>
-            `).join('')}
-          </div>
-          <div class="gm2-feedback" id="gm2-route-fb" role="status" aria-live="polite" hidden></div>
-        </section>
-      </div>
-    `;
-
-    const goNext = () => {
-      if (idx + 1 < len) {
-        idx += 1;
-        drawPlay(true);
-      } else {
-        drawResult();
-      }
-    };
-
-    const handlePick = (chosenName, chosenIdx) => {
-      if (solved) return;
-      const tileEl = root.querySelector(`[data-opt][data-idx="${chosenIdx}"]`);
-      const fb = root.querySelector('#gm2-route-fb');
-      const ok = chosenName === item.destination;
-
-      if (ok) {
-        solved = true;
-        score += 1;
-        root.querySelector('#gm2-route-map').innerHTML = renderNeighborhoodMap(opts, {
-          pickedIdx: chosenIdx, correctIdx: targetSlot, solved: true, landmark, landmarkSlot: targetSlot,
-        });
-        celebrateHit(tileEl);
-        if (fb) {
-          fb.hidden = false;
-          fb.className = 'gm2-feedback is-ok';
-          fb.textContent = `${item.destination}에 잘 도착했어요!`;
-        }
-        nextTimer = window.setTimeout(goNext, isRank ? 650 : 900);
-      } else {
-        if (!missedWords.includes(item.destination)) missedWords.push(item.destination);
-        if (isRank) {
-          solved = true;
-          root.querySelector('#gm2-route-map').innerHTML = renderNeighborhoodMap(opts, {
-            pickedIdx: targetSlot, correctIdx: targetSlot, solved: true, landmark, landmarkSlot: targetSlot,
-          });
-          gentleRetry(tileEl);
-          if (fb) {
-            fb.hidden = false;
-            fb.className = 'gm2-feedback is-retry';
-            fb.textContent = `목적지는 ‘${item.destination}’였어요. 다음 미션으로 넘어가요.`;
-          }
-          nextTimer = window.setTimeout(goNext, 850);
-        } else {
-          root.querySelector('#gm2-route-map').innerHTML = renderNeighborhoodMap(opts, {
-            pickedIdx: chosenIdx, correctIdx: targetSlot, solved: false, landmark, landmarkSlot: targetSlot,
-          });
-          bindMapClicks();
-          gentleRetry(tileEl);
-          if (fb) {
-            fb.hidden = false;
-            fb.className = 'gm2-feedback is-retry';
-            fb.innerHTML = `<span>‘${esc(landmark)}’ 쪽 안내를 한 번 더 확인해 볼까요?</span><button type="button" class="btn btn-head-link" id="gm2-fb-again">${silent ? '다시 보기' : '다시 듣기'}</button>`;
-            fb.querySelector('#gm2-fb-again')?.addEventListener('click', playCurrent);
-          }
-        }
-      }
-    };
-
-    const bindMapClicks = () => {
-      root.querySelectorAll('[data-map-opt]').forEach((g) => {
-        g.addEventListener('click', () => handlePick(g.dataset.mapOpt, Number(g.dataset.mapIdx)));
-        g.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            handlePick(g.dataset.mapOpt, Number(g.dataset.mapIdx));
-          }
-        });
-      });
-    };
-
-    bindMapClicks();
-    root.querySelectorAll('#gm2-route-tiles [data-opt]').forEach((btn) => {
-      btn.addEventListener('click', () => handlePick(btn.dataset.opt, Number(btn.dataset.idx)));
+    const rows = missed.length ? missed.slice(0, rank ? 3 : total) : items.slice(0, 3).map((x) => ({ text: x.steps[1], long: true }));
+    root.innerHTML = doneFrame({
+      ...o, cls: 'np2-route', bestAt: 'big', big: `${n}곳`, unit: '찾았어요', sayMarks: `${total}곳 가운데 ${n}곳을 찾았어요`,
+      marks: oks.map((ok) => ({ ok, html: nPin(ok ? 'found' : 'lost') })),
+      sideTitle: missed.length ? '어려웠던 안내' : '이번에 맞힌 안내', side: wordRows(rows, { kind: '길 찾기' }),
     });
-    root.querySelector('#gm2-route-replay')?.addEventListener('click', () => {
-      haptic('select');
-      playCurrent();
-    });
-    root.querySelector('#gm2-route-mode')?.addEventListener('click', () => {
-      viewMode = viewMode === 'lips' ? 'caption' : 'lips';
-      haptic('select');
-      drawPlay(false);
-    });
-
-    mount3DLipIfNeeded(currentSpeech(item));
-    playCurrent();
   };
 
-  const drawResult = () => {
-    clearTimers();
-    const len = sessionLen();
-    ctx.setFocusProgress(len, len);
-    const finalTime = Math.max(1, Number(((performance.now() - startedAt) / 1000).toFixed(1)));
-    const hardWords = missedWords.length
-      ? missedWords.slice(0, 3)
-      : items.slice(0, 3).map((x) => x.destination);
-
-    if (mode === 'rank') {
-      const saved = saveGameRankResult('route', score, finalTime);
-      const nb = renderRankNeighborsBlock('route');
-      const savedSet = getSavedCardSet();
-      const hardRows = hardWords.slice(0, 3).map((w, i) => {
-        const isSaved = savedSet.has(w);
-        return `<div class="gm1-hard-row">
-          <span class="gm1-hard-row__txt">${esc(w)}</span>
-          <button type="button" class="gm1-hard-btn${isSaved ? ' is-saved' : ''}" data-save-card="${esc(w)}" data-save-kind="길 찾기" id="rt-save-${i}">
-            ${icon(isSaved ? 'check' : 'cards', { size: 'xs' })}
-            <span>${isSaved ? '담았어요' : '카드에 담기'}</span>
-          </button>
-        </div>`;
-      }).join('');
-
-      root.querySelector('#gm2-route-root').innerHTML = `<div class="gm1-shell" data-gm1-result>
-        <section class="gm1-hero-box" data-type="listen" data-stagger aria-label="길 찾기 랭킹전 결과">
-          <span class="gm1-meta-line" data-tone="brand">길 찾기 랭킹전 · ${RANK_SEASON.daysLeft}일 남음</span>
-          ${doka({ pose: score >= 6 ? 'cheer' : 'happy', size: 104, label: '도카' })}
-          <h1 class="gm1-title">${score >= 6 ? '동네 길을 척척 찾아냈어요!' : '주간 미션 8개를 마쳤어요'}</h1>
-          <div class="gm1-result-score">
-            <span class="gm1-result-num num">${score}</span>
-            <span class="gm1-result-unit">미션 · ${finalTime.toFixed(1)}초</span>
-          </div>
-          ${saved.isNewBest ? `<span class="gm1-new-badge">${icon('check-circle', { size: 'xs', fill: true })}<span>새 주간 최고 기록!</span></span>` : ''}
-          <div class="gm1-stat-pair">
-            <div class="gm1-stat-box">
-              <span class="gm1-stat-box__k">내 주간 최고</span>
-              <span class="gm1-stat-box__v num" style="font-size:19px">${esc(RANK_GAMES.route.formatScore(saved.bestScore, saved.bestTime))}</span>
-            </div>
-            <div class="gm1-stat-box">
-              <span class="gm1-stat-box__k">이번 주 구역</span>
-              <span class="gm1-stat-box__v num" style="font-size:19px">${esc(nb.zoneText)}</span>
-            </div>
-          </div>
-        </section>
-
-        <section class="gm1-card" data-stagger aria-label="내 리그 앞뒤 순위와 어려웠던 말">
-          <div style="display:flex;flex-direction:column;gap:10px">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-              <h2 class="t-section">내 리그 앞뒤 순위</h2>
-              <a class="btn-head-link" style="font-size:15px;padding:8px 14px" href="#/rank/board?game=route">리더보드 ›</a>
-            </div>
-            ${nb.html}
-          </div>
-
-          <div style="display:flex;flex-direction:column;gap:8px">
-            <h2 class="t-section">어려웠던 말 ${hardWords.slice(0, 3).length}개</h2>
-            <div class="gm1-hard-list">${hardRows}</div>
-          </div>
-
-          <div class="gm1-actions">
-            ${button({ label: '랭킹전 한 판 더', variant: 'primary', icon: 'replay', id: 'gm2-btn-replay', block: true })}
-            <div class="gm1-actions-sub">
-              ${button({ label: '리더보드', variant: 'secondary', icon: 'chart', href: '#/rank/board?game=route', block: true })}
-              ${button({ label: '놀이로 돌아가기', variant: 'secondary', href: '#/play', block: true })}
-            </div>
-          </div>
-        </section>
-      </div>`;
-
-      bindSaveCardButtons(root);
-      root.querySelector('#gm2-btn-replay')?.addEventListener('click', () => {
-        haptic('select');
-        drawStart();
-      });
-      staggerIn(root);
-      return;
-    }
-
-    const { best, isNew } = saveBest('route', score);
-    root.querySelector('#gm2-route-root').innerHTML = renderResultScreen({
-      title: '길 찾기 미션',
-      score,
-      unit: ` / ${PRACTICE_LEN}곳`,
-      best,
-      isNewBest: isNew,
-      type: 'listen',
-      hardWords,
-    });
-
-    bindResultScreen(root, {
-      score,
-      note: '길 찾기 미션',
-      onReplay() {
-        sessionOffset = (sessionOffset + PRACTICE_LEN) % WAYFINDING_ITEMS.length;
-        startSession();
-      },
-    });
-    staggerIn(root);
+  const onClick = (e) => {
+    if (onSaveClick(e)) return;
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.id === 'np2-start') { haptic('select'); begin(); window.scrollTo(0, 0); }
+    else if (t.id === 'np2-again') { haptic('select'); if (!rank) offset = (offset + PRACTICE_LEN) % WAYFINDING_ITEMS.length; begin(); window.scrollTo(0, 0); }
+    else if (t.dataset.answer) judge(t);
   };
-
-  drawStart();
-  return () => {
-    disposed = true;
-    clearTimers();
+  const onPick = (e) => { if (e.target.id === 'np2-how') how = e.detail.value; };
+  const onKey = (e) => {
+    if (!face || overOpen()) return;
+    if (e.code === 'Space' && !e.target.closest?.('button, a')) { e.preventDefault(); face.play(); }
+    else if (/^[1-4]$/.test(e.key)) judge(root.querySelector(`#np2-map [data-i="${Number(e.key) - 1}"]`));
+    else if (e.key === 'Enter' && judged) { e.preventDefault(); next(); }
   };
+  const onSize = () => { if (face) fit(); };
+  root.addEventListener('click', onClick);
+  root.addEventListener('n-pick', onPick);
+  document.addEventListener('keydown', onKey);
+  window.addEventListener('resize', onSize);
+  start();
+  return () => { clear(); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onSize); };
 }

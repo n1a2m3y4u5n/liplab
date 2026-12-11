@@ -1,275 +1,99 @@
-// AU2 · 이메일 로그인·가입 (#/auth/email)
-// - AU1과 동일한 좌우 틀(왼쪽 파도 타는 도카 장면 공유, 오른쪽만 교체)
-// - 가입/로그인 전환, 비밀번호 보기(48px), 붙여넣기 허용, 정확한 autocomplete, 오류는 칸 바로 아래 한 줄
-import { segmented, icon, toast, esc } from '../components.js';
+// AU2 · 이메일로 로그인 / 계정 만들기 (피그마 '처음 만나는 화면' 확정) #/auth/email
+// ?mode=signup 이면 계정 만들기. 잘못 적으면 그 칸 바로 아래에 알려 준다.
+// 회사 계정과 같은 이메일이 이미 있을 때(?reason=link_existing&provider=kakao) 안내를 한 줄 보여 준다.
+import { nButton } from '../nd.js';
 import { haptic } from '../motion.js';
 import authClient, { sanitizeNext } from '../auth-client.js';
-import { renderSurfPane, mountSurfPane, authBrandHtml } from './au-surf.js';
+import { authFrame, note, serverDownNote, orLine, links, contactLink, emailField, passwordField, agreeRow, submitButton, setError, bindFields, draft, EMAIL_OK, EMAIL_BAD } from './nd-first.js';
+import { mountVoyage } from './nd-voyage.js';
+
+export const nd = true;
 
 const PROVIDER_KO = { kakao: '카카오', naver: '네이버', google: '구글', apple: '애플' };
+const isSignup = (ctx) => ctx.query.get('mode') === 'signup';
 
-function ensureAuthCss() {
-  if (document.querySelector('link[href*="au-auth.css"]')) return;
-  const l = document.createElement('link');
-  l.rel = 'stylesheet';
-  l.href = new URL('./au-auth.css', import.meta.url).href;
-  document.head.appendChild(l);
+/** 다른 화면으로 갈 때도 원래 가려던 곳과 이유를 가져간다 */
+function link(ctx, mode) {
+  const q = new URLSearchParams({ next: sanitizeNext(ctx.query.get('next')) });
+  if (mode) q.set('mode', mode);
+  ['reason', 'provider'].forEach((k) => { if (ctx.query.get(k)) q.set(k, ctx.query.get(k)); });
+  return `#/auth/email?${q}`;
+}
+
+function loginBody(ctx, next, msg) {
+  return `<div class="nf-auth__slot" id="au-slot">${msg}</div>
+    <form class="nf-form" id="au-form" novalidate>
+      ${emailField({ id: 'au-email' })}
+      ${passwordField({ id: 'au-pw' })}
+      ${submitButton('로그인하기')}
+    </form>
+    ${links([{ label: '비밀번호를 잊었어요', href: `#/auth/reset?next=${encodeURIComponent(next)}` }, contactLink('/auth/email')], '도움')}
+    ${orLine('처음이라면')}
+    ${nButton({ label: '계정 만들기', block: true, href: link(ctx, 'signup') })}`;
+}
+
+function signupBody(ctx, msg) {
+  return `<div class="nf-auth__slot" id="au-slot">${msg}</div>
+    <form class="nf-form" id="au-form" novalidate>
+      <div class="n-field"><label class="n-field__label" for="au-name">부를 이름</label><input class="n-input" id="au-name" name="displayName" type="text" autocomplete="nickname" maxlength="40" placeholder="예: 영숙"></div>
+      ${emailField({ id: 'au-email' })}
+      ${passwordField({ id: 'au-pw', label: '비밀번호 (8자 이상)', autocomplete: 'new-password' })}
+      ${agreeRow({ id: 'au-agree', text: '약관과 개인정보 안내에 동의해요', href: '#/settings/account?view=terms', moreLabel: '약관과 개인정보 안내 보기' })}
+      ${submitButton('계정 만들기')}
+    </form>
+    ${links([{ label: '이미 계정이 있어요', href: link(ctx, 'login') }, contactLink('/auth/email')], '로그인과 문의')}`;
 }
 
 export function render(ctx) {
-  ensureAuthCss();
   const next = sanitizeNext(ctx.query.get('next'));
-  const initMode = ctx.query.get('mode') === 'signup' ? 'signup' : 'login';
-  const reason = ctx.query.get('reason') || '';
-  const provider = ctx.query.get('provider') || '';
-
-  const linkNotice = reason === 'link_existing'
-    ? `<div class="au-alert au-alert--info" role="status">${icon('info', { size: 'sm' })}<span>이 이메일로 이미 가입된 계정이 있어요. 로그인한 뒤 계정 화면에서 ${esc(PROVIDER_KO[provider] || '소셜')} 계정을 연결해 주세요.</span></div>`
-    : '';
-
-  return `<div class="au-split">
-    ${renderSurfPane()}
-
-    <section class="au-form-pane" aria-label="이메일 로그인 입력">
-      <div class="au-form-box">
-        <div class="au-sub-top">
-          <a class="au-back-link" href="#/auth?next=${encodeURIComponent(next)}">${icon('arrow-left', { size: 'sm' })}<span>다른 로그인 방법</span></a>
-          ${authBrandHtml()}
-        </div>
-
-        <h1 class="au-login-title" id="au-email-title">${initMode === 'signup' ? '이메일로 가입' : '이메일로 로그인'}</h1>
-
-        ${segmented({
-          label: '로그인 또는 계정 만들기',
-          value: initMode,
-          id: 'au-email-mode',
-          block: true,
-          options: [
-            { value: 'login', label: '로그인' },
-            { value: 'signup', label: '계정 만들기' },
-          ],
-        })}
-
-        <div id="au-email-banner" class="au-slot">${linkNotice}</div>
-
-        <form class="au-form" id="au-email-form" novalidate>
-          <div class="au-field">
-            <label class="au-field__label" for="au-in-email">이메일</label>
-            <input
-              class="au-input"
-              id="au-in-email"
-              name="email"
-              type="email"
-              inputmode="email"
-              autocomplete="email"
-              placeholder="name@example.com"
-              aria-describedby="au-err-email"
-              required
-            />
-            <p class="au-field__err" id="au-err-email" role="alert"></p>
-          </div>
-
-          <div class="au-field" id="au-name-group"${initMode === 'signup' ? '' : ' hidden'}>
-            <label class="au-field__label" for="au-in-name">이름 (닉네임)</label>
-            <input
-              class="au-input"
-              id="au-in-name"
-              name="displayName"
-              type="text"
-              autocomplete="nickname"
-              maxlength="40"
-              placeholder="예: 민수"
-              aria-describedby="au-err-name"
-            />
-            <p class="au-field__err" id="au-err-name" role="alert"></p>
-          </div>
-
-          <div class="au-field">
-            <label class="au-field__label" for="au-in-pw">비밀번호</label>
-            <div class="au-field__wrap">
-              <input
-                class="au-input au-input--pw"
-                id="au-in-pw"
-                name="password"
-                type="password"
-                autocomplete="${initMode === 'signup' ? 'new-password' : 'current-password'}"
-                placeholder="8자 이상 입력"
-                aria-describedby="au-err-pw"
-                required
-              />
-              <button
-                type="button"
-                class="au-pw-toggle"
-                id="au-pw-eye"
-                aria-pressed="false"
-                aria-label="비밀번호 보기"
-              >${icon('eye', { size: 'sm' })}</button>
-            </div>
-            <p class="au-field__err" id="au-err-pw" role="alert"></p>
-          </div>
-
-          <div id="au-terms-group"${initMode === 'signup' ? '' : ' hidden'}>
-            <div class="au-terms-row">
-              <label class="dc1-agree">
-                <span class="dc1-check">
-                  <input type="checkbox" id="au-in-agree" aria-describedby="au-err-agree" />
-                  <span class="dc1-check__box" aria-hidden="true">${icon('check', { size: 'xs' })}</span>
-                </span>
-                <span>이용 약관과 개인정보 처리 안내에 동의해요.</span>
-              </label>
-              <a class="au-text-link" href="#/settings/help" style="white-space:nowrap">약관 보기</a>
-            </div>
-            <p class="au-field__err" id="au-err-agree" role="alert"></p>
-          </div>
-
-          <button type="submit" class="btn btn-primary is-block" id="au-submit">
-            <span>${initMode === 'signup' ? '계정 만들기' : '로그인'}</span>
-          </button>
-        </form>
-
-        <nav class="au-foot-links" aria-label="복구와 문의">
-          <a class="au-foot-link" href="#/auth/reset?next=${encodeURIComponent(next)}">비밀번호 찾기 · 계정 복구</a>
-          <span class="au-foot-sep" aria-hidden="true">·</span>
-          <a class="au-foot-link" href="#/help/contact?category=account&from=/auth/email">문의하기</a>
-        </nav>
-      </div>
-    </section>
-  </div>`;
+  const provider = PROVIDER_KO[ctx.query.get('provider')] || '소셜';
+  const msg = ctx.query.get('reason') === 'link_existing'
+    ? note(`이 이메일로 이미 가입된 계정이 있어요. 로그인한 뒤 계정 화면에서 ${provider} 계정을 연결해 주세요.`) : '';
+  return isSignup(ctx)
+    ? authFrame({ band: 'short', back: { label: '로그인', href: link(ctx, 'login') }, title: '계정 만들기', body: signupBody(ctx, msg) })
+    : authFrame({ band: 'mid', back: { label: '다른 방법', href: `#/auth?next=${encodeURIComponent(next)}` }, title: '이메일로 로그인', body: loginBody(ctx, next, msg) });
 }
 
 export function mount(root, ctx) {
-  const stopSurf = mountSurfPane(root);
+  const signup = isSignup(ctx);
+  const stopWave = mountVoyage(root.querySelector('[data-nf-voyage]'), { first: signup ? 'boat' : 'tube' });
   const next = sanitizeNext(ctx.query.get('next'));
-  const reason = ctx.query.get('reason') || '';
-  let mode = ctx.query.get('mode') === 'signup' ? 'signup' : 'login';
-  let showPw = false;
-  let busy = false;
-  let alive = true;
+  const $ = (id) => root.querySelector(`#${id}`);
+  const [slot, email, pw, agree, name, submit] = ['au-slot', 'au-email', 'au-pw', 'au-agree', 'au-name', 'au-submit'].map($);
+  let alive = true; let busy = false;
+  bindFields(root);
 
-  const form = root.querySelector('#au-email-form');
-  const seg = root.querySelector('#au-email-mode');
-  const bannerSlot = root.querySelector('#au-email-banner');
-  const titleEl = root.querySelector('#au-email-title');
-  const emailIn = root.querySelector('#au-in-email');
-  const nameGroup = root.querySelector('#au-name-group');
-  const nameIn = root.querySelector('#au-in-name');
-  const pwIn = root.querySelector('#au-in-pw');
-  const eyeBtn = root.querySelector('#au-pw-eye');
-  const termsGroup = root.querySelector('#au-terms-group');
-  const agreeIn = root.querySelector('#au-in-agree');
-  const submitBtn = root.querySelector('#au-submit');
+  authClient.getProviders().then((info) => { if (alive && info.serverDown) slot.innerHTML = serverDownNote(); });
 
-  const errEmail = root.querySelector('#au-err-email');
-  const errPw = root.querySelector('#au-err-pw');
-  const errAgree = root.querySelector('#au-err-agree');
-
-  function clearErrors() {
-    [errEmail, errPw, errAgree].forEach((el) => { el.textContent = ''; });
-    [emailIn, pwIn, agreeIn].forEach((el) => el.removeAttribute('aria-invalid'));
-  }
-
-  function setFieldError(input, errEl, msg) {
-    errEl.textContent = msg;
-    input.setAttribute('aria-invalid', 'true');
-    input.focus();
-  }
-
-  function applyMode() {
-    clearErrors();
-    const isSignup = mode === 'signup';
-    nameGroup.hidden = !isSignup;
-    termsGroup.hidden = !isSignup;
-    pwIn.setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
-    submitBtn.querySelector('span').textContent = isSignup ? '계정 만들기' : '로그인';
-    if (titleEl) titleEl.textContent = isSignup ? '이메일로 가입' : '이메일로 로그인';
-  }
-
-  seg?.addEventListener('seg:change', (e) => {
-    mode = e.detail.value;
-    haptic('select');
-    applyMode();
-  });
-
-  eyeBtn?.addEventListener('click', () => {
-    showPw = !showPw;
-    pwIn.type = showPw ? 'text' : 'password';
-    eyeBtn.setAttribute('aria-pressed', String(showPw));
-    eyeBtn.setAttribute('aria-label', showPw ? '비밀번호 가리기' : '비밀번호 보기');
-    haptic('select');
-  });
-
-  emailIn.addEventListener('input', () => { errEmail.textContent = ''; emailIn.removeAttribute('aria-invalid'); });
-  pwIn.addEventListener('input', () => { errPw.textContent = ''; pwIn.removeAttribute('aria-invalid'); });
-  agreeIn.addEventListener('change', () => { errAgree.textContent = ''; agreeIn.removeAttribute('aria-invalid'); });
-
-  // 서버 상태 미리 확인 (꺼져 있으면 한 줄 안내)
-  authClient.getProviders().then((info) => {
-    if (!alive) return;
-    if (info.serverDown) {
-      bannerSlot.innerHTML = `<div class="au-alert au-alert--warn" role="status">${icon('warning', { size: 'sm' })}<span>${esc(authClient.SERVER_DOWN_MSG)}</span></div>`;
-    }
-  });
-
-  form.addEventListener('submit', async (e) => {
+  $('au-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (busy) return;
-    clearErrors();
-
-    const email = emailIn.value.trim();
-    const password = pwIn.value;
-    if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) {
-      setFieldError(emailIn, errEmail, '이메일 주소를 정확히 입력해 주세요.');
-      return;
-    }
-    if (mode === 'signup' && password.length < 8) {
-      setFieldError(pwIn, errPw, '비밀번호는 8자 이상으로 입력해 주세요.');
-      return;
-    }
-    if (!password) {
-      setFieldError(pwIn, errPw, '비밀번호를 입력해 주세요.');
-      return;
-    }
-    if (mode === 'signup' && !agreeIn.checked) {
-      setFieldError(agreeIn, errAgree, '약관 동의에 체크해 주세요.');
-      return;
-    }
-
-    busy = true;
-    submitBtn.disabled = true;
+    [email, pw, agree].forEach((i) => i && setError(i, ''));
+    const mail = email.value.trim(); const password = pw.value;
+    if (!EMAIL_OK.test(mail)) { setError(email, EMAIL_BAD); return; }
+    if (signup && password.length < 8) { setError(pw, '비밀번호는 8자 이상으로 입력해 주세요.'); return; }
+    if (!password) { setError(pw, '비밀번호를 입력해 주세요.'); return; }
+    if (signup && !agree.checked) { setError(agree, '약관 동의에 체크해 주세요.'); return; }
+    busy = true; submit.disabled = true;
     try {
-      if (mode === 'signup') {
-        await authClient.signup({ email, password, displayName: nameIn.value });
-      } else {
-        await authClient.login({ email, password });
-      }
+      if (signup) await authClient.signup({ email: mail, password, displayName: name.value });
+      else await authClient.login({ email: mail, password });
       if (!alive) return;
-      haptic('ok');
-      const targetNext = reason === 'link_existing' ? '/settings/account' : next;
-      const doneUrl = `#/auth/done?next=${encodeURIComponent(targetNext)}&provider=email&new=${mode === 'signup' ? '1' : '0'}`;
-      ctx.go(doneUrl);
+      haptic('ok'); draft.email = '';
+      const to = ctx.query.get('reason') === 'link_existing' ? '/settings/account' : next;
+      ctx.go(`#/auth/done?next=${encodeURIComponent(to)}&provider=email&new=${signup ? '1' : '0'}`);
     } catch (err) {
       if (!alive) return;
+      submit.disabled = false;
       const msg = authClient.errorMessage(err);
-      if (err?.serverDown) {
-        bannerSlot.innerHTML = `<div class="au-alert au-alert--warn" role="status">${icon('warning', { size: 'sm' })}<span>${esc(authClient.SERVER_DOWN_MSG)}</span></div>`;
-      } else if (err?.code === 'EMAIL_UNAVAILABLE') {
-        setFieldError(emailIn, errEmail, msg);
-      } else if (err?.code === 'WEAK_PASSWORD' || err?.code === 'INVALID_CREDENTIALS') {
-        setFieldError(pwIn, errPw, msg);
-      } else if (err?.code === 'ACCOUNT_PENDING_DELETION') {
-        bannerSlot.innerHTML = `<div class="au-alert au-alert--warn" role="alert">${icon('warning', { size: 'sm' })}<span>${esc(msg)}</span></div>`;
-      } else {
-        setFieldError(pwIn, errPw, msg);
-      }
-      toast(msg, { icon: 'warning' });
+      if (err?.serverDown) slot.innerHTML = serverDownNote();
+      else if (err?.code === 'ACCOUNT_PENDING_DELETION') slot.innerHTML = note(msg, { role: 'alert' });
+      else setError(err?.code === 'EMAIL_UNAVAILABLE' ? email : pw, msg);
+      haptic('err');
     } finally {
       busy = false;
-      if (alive) submitBtn.disabled = false;
+      if (alive) submit.disabled = false;
     }
   });
-
-  return () => {
-    alive = false;
-    stopSurf();
-  };
+  return () => { alive = false; stopWave(); };
 }

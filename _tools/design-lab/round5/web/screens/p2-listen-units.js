@@ -1,163 +1,59 @@
-// P2 · 듣기 단원 상세 (L0~L7 대조 목록 · 조건 직접 선택)
-import {
-  appHeader, card, button, chipButton, segmented, speedButtons, getSavedSpeed, notice, icon, enhance, esc,
-} from '../components.js';
-import { LISTEN_UNITS, NOTICE } from '../data.js';
-import { staggerIn, haptic } from '../motion.js';
-import { ensurePracticeCSS, startWithWaterLoading, UNIT_CONTRASTS } from './practice-extra.js';
-import { prefs } from './dc1-extra.js';
+// P2 · 듣기 단계 상세 (피그마 '연습' 페이지, 가. 소리 짝을 모두 펼치기)
+// 여섯 단계 중 하나를 고르면 그 단계의 소리 짝이 모두 펼쳐진다. 짝을 누르면 바로 듣기 문제로 간다.
+import { nHead, nIcon, esc } from '../nd.js';
+import { LISTEN_STEPS } from '../data.js';
+import { haptic } from '../motion.js';
+import { UNIT_CONTRASTS } from './practice-extra.js';
 
-const NOISE_OPTS = [
-  { value: 'quiet', label: '조용한 곳' },
-  { value: 'noise', label: '생활 소음' },
-];
-const SHORT_TITLE = {
-  L0: '생활', L1: '모양', L2: '모음', L3: '자음',
-  L4: '낱말', L5: '문장', L6: '실생활', L7: '숫자',
+export const nd = true;
+
+// 단계마다 들어 있는 단원(L0~L7)
+const UNITS = { 1: ['L0', 'L1'], 2: ['L2'], 3: ['L3'], 4: ['L4', 'L7'], 5: ['L5'], 6: ['L6'] };
+const stepOfUnit = (unit) => Number(Object.keys(UNITS).find((n) => UNITS[n].includes(unit))) || 0;
+const firstStep = (ctx) => stepOfUnit(ctx.query.get('unit')) || LISTEN_STEPS.find((s) => s.state === 'now')?.n || 1;
+
+const MARK = {
+  done: `<span class="np-pair__mark" aria-hidden="true">${nIcon('check')}</span>`,
+  now: `<span class="np-pair__mark" aria-hidden="true">${nIcon('start')}</span>`,
 };
-const BAND_SHORT = { high: '높음', mid: '중간', low: '낮음' };
 
-function groupByStep(items) {
-  const map = new Map();
-  items.forEach((it) => {
-    const list = map.get(it.step) ?? [];
-    list.push(it);
-    map.set(it.step, list);
-  });
-  return [...map.entries()];
+const stepButton = (s, on) => `<button type="button" class="np-step${s.state === 'done' ? ' is-done' : ''}" data-step="${s.n}" aria-pressed="${s.n === on}" aria-label="${esc(`${s.n}단계 ${s.title}${s.state === 'done' ? ', 다 했어요' : ''}`)}"><span class="np-step__n n-num" aria-hidden="true">${s.n}</span>${s.state === 'done' ? nIcon('check', { cls: 'np-step__check' }) : ''}<span class="np-step__name" aria-hidden="true">${esc(s.title)}</span></button>`;
+
+function pairCell(unit, it, stepDone) {
+  const state = it.current ? 'now' : it.done || stepDone ? 'done' : '';
+  const words = it.set.some((x) => x.length > 1);
+  const say = `${it.set.join(', ')} 듣기${state === 'done' ? ', 다 했어요' : state === 'now' ? ', 지금 할 차례예요' : ''}`;
+  return `<a class="np-pair${words ? ' is-words' : ''}${state ? ` is-${state}` : ''}" href="#/practice/listen?unit=${unit}" aria-label="${esc(say)}"><span class="np-pair__set">${it.set.map((x) => `<span>${esc(x)}</span>`).join('')}</span>${MARK[state] ?? ''}</a>`;
 }
-
-function renderUnitBody(unitId, speed, noise) {
-  const unit = LISTEN_UNITS.find((u) => u.id === unitId) ?? LISTEN_UNITS[3];
-  const items = UNIT_CONTRASTS[unit.id] ?? UNIT_CONTRASTS.L3;
-  const groups = groupByStep(items);
-
-  const condBody = `
-    <div class="prac-card-body">
-      <p class="t-body">${esc(unit.summary)}</p>
-      <div class="p2-cond-group">
-        <span class="p2-cond-label">재생 속도</span>
-        ${speedButtons({ value: speed, label: '재생 속도 선택', block: true, id: 'p2-speed' })}
-      </div>
-      <div class="p2-cond-group">
-        <span class="p2-cond-label">듣기 환경</span>
-        ${segmented({ options: NOISE_OPTS, value: noise, label: '듣기 환경 선택', block: true, id: 'p2-noise' })}
-      </div>
-      ${button({ label: `${unit.title} 연습 시작`, variant: 'primary', id: 'btn-p2-start' })}
-    </div>
-  `;
-
-  const groupsHtml = groups.map(([stepName, list]) => `
-    <div class="p2-contrast-group">
-      <h3 class="p2-contrast-head">${esc(stepName)}</h3>
-      ${list.map((c) => `
-        <a class="prac-step-row${c.current ? ' is-current' : c.done ? ' is-done' : ''}" href="#/practice/listen?unit=${encodeURIComponent(unit.id)}&speed=${encodeURIComponent(speed)}&noise=${encodeURIComponent(noise)}" data-ripple>
-          <span class="row__left">
-            <span class="p2-band-tag is-${esc(c.band)}">${esc(BAND_SHORT[c.band] || '중간')}</span>
-            <span class="prac-step-row__title">${esc(c.set.join(' / '))}</span>
-          </span>
-          <span class="prac-step-row__right">
-            <span class="prac-step-row__ex">${esc(c.examples.join(' · '))}</span>
-            <span class="prac-step-row__act">${c.done ? '다시 하기' : c.current ? '추천' : '연습'}</span>
-            ${icon('caret-right', { size: 'sm', cls: 'prac-step-row__chev' })}
-          </span>
-        </a>
-      `).join('')}
-    </div>
-  `).join('');
-
-  const listBody = `
-    <div class="p2-legend" aria-label="소리 높이 범례">
-      <span class="p2-legend__item"><span class="p2-band-tag is-high">높음</span>높은 소리</span>
-      <span class="p2-legend__item"><span class="p2-band-tag is-mid">중간</span>중간 소리</span>
-      <span class="p2-legend__item"><span class="p2-band-tag is-low">낮음</span>낮은 소리</span>
-    </div>
-    <div>${groupsHtml}</div>
-  `;
-
-  return `
-    <div class="p2-grid">
-      <div data-stagger>
-        ${card({ title: `${unit.id} · ${unit.title}`, meta: unit.stage, body: condBody, label: '선택한 단계 조건' })}
-      </div>
-      <div data-stagger>
-        ${card({ title: '대조 목록', titleSize: 'md', meta: `${items.length}개 묶음`, body: listBody, label: '단계 대조 목록' })}
-      </div>
-    </div>
-  `;
-}
+const pairs = (n) => {
+  const stepDone = LISTEN_STEPS.find((s) => s.n === n)?.state === 'done';
+  return UNITS[n].flatMap((u) => (UNIT_CONTRASTS[u] ?? []).map((it) => pairCell(u, it, stepDone))).join('');
+};
+const nameOf = (n) => LISTEN_STEPS.find((s) => s.n === n)?.title ?? '';
 
 export function render(ctx) {
-  ensurePracticeCSS();
-  const req = ctx.query.get('unit');
-  const unitId = LISTEN_UNITS.some((u) => u.id === req) ? req : 'L3';
-
-  const strip = LISTEN_UNITS.map((u) => `
-    <button type="button" class="p2-unit-btn" data-unit="${esc(u.id)}" aria-pressed="${u.id === unitId}">
-      <span class="p2-unit-btn__code num">${esc(u.id)}</span>
-      <span class="only-mobile">${esc(SHORT_TITLE[u.id] || u.title)}</span>
-      <span class="only-pc">${esc(u.title)}</span>
-    </button>
-  `).join('');
-
-  const initSpeed = getSavedSpeed(prefs().slow ? '0.75' : '1');
-  return `<div class="page">
-    ${appHeader({
-      title: '듣기 단계 상세',
-      back: '#/practice',
-      settings: false,
-    })}
-
-    <div class="p2-unit-strip" role="group" aria-label="듣기 단계 고르기" data-stagger>
-      ${strip}
-    </div>
-
-    <div id="p2-slot">${renderUnitBody(unitId, initSpeed, 'quiet')}</div>
+  const on = firstStep(ctx);
+  return `<div class="n-page np-units">
+    ${nHead({ title: '듣기', back: '#/practice' })}
+    <div class="np-steps" role="group" aria-label="단계 고르기">${LISTEN_STEPS.map((s) => stepButton(s, on)).join('')}</div>
+    <h2 class="np-units__now n-t-card" id="np-now">${esc(nameOf(on))}</h2>
+    <div class="np-pairs" id="np-pairs" role="group" aria-labelledby="np-now">${pairs(on)}</div>
   </div>`;
 }
 
-export function mount(root, ctx) {
-  let unitId = LISTEN_UNITS.some((u) => u.id === ctx.query.get('unit')) ? ctx.query.get('unit') : 'L3';
-  let speed = getSavedSpeed(prefs().slow ? '0.75' : '1');
-  let noise = 'quiet';
-  let cleanSlot = null;
-
-  const slot = root.querySelector('#p2-slot');
-  const unitBtns = [...root.querySelectorAll('.p2-unit-btn')];
-
-  const bindSlot = () => {
-    root.querySelector('#p2-speed')?.addEventListener('speed:change', (e) => {
-      speed = e.detail.value;
-      haptic('select');
-    });
-    root.querySelector('#p2-noise')?.addEventListener('seg:change', (e) => {
-      noise = e.detail.value;
-      haptic('select');
-    });
-    root.querySelector('#btn-p2-start')?.addEventListener('click', () => {
-      startWithWaterLoading(ctx, `#/practice/listen?unit=${encodeURIComponent(unitId)}&speed=${encodeURIComponent(speed)}&noise=${encodeURIComponent(noise)}`);
-    });
+export function mount(root) {
+  const box = root.querySelector('.np-steps');
+  const onClick = (e) => {
+    const btn = e.target.closest('.np-step');
+    if (!btn || btn.getAttribute('aria-pressed') === 'true') return;
+    const n = Number(btn.dataset.step);
+    box.querySelectorAll('.np-step').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    root.querySelector('#np-now').textContent = nameOf(n);
+    root.querySelector('#np-pairs').innerHTML = pairs(n);
+    haptic('select');
+    // 문제를 풀고 뒤로 오면 보던 단계가 그대로 나오게 주소에 남긴다
+    history.replaceState(history.state, '', `#/practice/listen/units?unit=${UNITS[n][0]}`);
   };
-
-  unitBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const next = btn.dataset.unit;
-      if (!next || next === unitId) return;
-      unitId = next;
-      haptic('select');
-      unitBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      if (cleanSlot) { cleanSlot(); cleanSlot = null; }
-      slot.innerHTML = renderUnitBody(unitId, speed, noise);
-      cleanSlot = enhance(slot);
-      bindSlot();
-      staggerIn(slot);
-    });
-  });
-
-  bindSlot();
-  staggerIn(root);
-
-  return () => {
-    if (cleanSlot) cleanSlot();
-  };
+  box.addEventListener('click', onClick);
+  return () => box.removeEventListener('click', onClick);
 }

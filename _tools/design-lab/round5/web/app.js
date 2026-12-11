@@ -4,7 +4,7 @@
 // - 처음 열면 round4/loading2 기반 로딩 화면이 나온 뒤 오늘 화면으로 간다.
 
 import { ROUTES, ROUTE_MAP, matchRoute } from './routes.js';
-import { icon, iconButton, progress, setProgress, enhance, installPressFeedback, closeAllOverlays, toast } from './components.js';
+import { iconButton, progress, setProgress, enhance, installPressFeedback, closeAllOverlays, toast } from './components.js';
 import { initTheme, mountThemeSwitcher } from './theme.js';
 import { showLoading } from './loading.js';
 import { applyPrefs } from './screens/dc1-extra.js';
@@ -12,19 +12,22 @@ import { stop as stopTts } from './tts-play.js';
 import authClient from './auth-client.js';
 import { isExhibit, installExhibitStyle, applyBaseRecords, applyMemorySeed, installIdleReset, takeResume } from './exhibit.js';
 import { installMotion2, runRouteTransition, enhanceMotion2 } from './motion2.js';
+import { nIcon, nPhoto, installNd, closeNdOverlays, esc } from './nd.js';
+import { USER } from './data.js';
 
 const TABS = [
-  { id: 'today', label: '오늘', icon: 'home', href: '#/today' },
-  { id: 'practice', label: '연습', icon: 'ear', href: '#/practice' },
-  { id: 'play', label: '놀이', icon: 'play-hub', href: '#/play' },
-  { id: 'cards', label: '카드', icon: 'cards', href: '#/cards' },
-  { id: 'records', label: '기록', icon: 'chart', href: '#/records' },
+  { id: 'today', label: '오늘', href: '#/today' },
+  { id: 'practice', label: '연습', href: '#/practice' },
+  { id: 'play', label: '놀이', href: '#/play' },
+  { id: 'cards', label: '카드', href: '#/cards' },
+  { id: 'records', label: '기록', href: '#/records' },
 ];
 // 로그인 필수(사장님 12-10 "메뉴로 들어가려면 로그인 필수로"): 아래 경로만 로그인 없이 열린다.
 // 서버가 꺼진 시연 환경에서는 막지 않고 그대로 연다(앱을 아예 못 쓰는 일을 막음).
 const PUBLIC_PATHS = new Set(['/auth', '/auth/email', '/auth/reset', '/auth/done', '/help/contact', '/help/contact/done', '/error']);
 async function loginGate(path) {
   if (PUBLIC_PATHS.has(path)) return true;
+  if (path === '/settings/account' && /[?&]view=terms/.test(location.hash)) return true; // 가입하기 전에도 약관은 읽을 수 있어야 한다
   let snap;
   try { snap = await authClient.getSession(); } catch { return true; }
   if (!snap || snap.authenticated || snap.serverDown) return true;
@@ -37,34 +40,23 @@ async function loginGate(path) {
   location.replace(`#/auth?next=${encodeURIComponent(next)}`);
   return false;
 }
-const OFFLINE_SAFE_PATHS = new Set(['/cards', '/cards/show', '/cards/across', '/cards/edit', '/cards/together', '/error']);
+const OFFLINE_SAFE_PATHS = new Set(['/today', '/cards', '/cards/show', '/cards/across', '/cards/edit', '/cards/together', '/error']);
 
-function dualIcon(name) {
-  return `<span class="ico-line">${icon(name)}</span><span class="ico-fill">${icon(name, { fill: true })}</span>`;
-}
 
 function buildShell() {
   const app = document.getElementById('app');
   app.innerHTML = `
-    <aside class="sidebar" aria-label="주요 메뉴">
-      <a class="sidebar__brand" href="#/today" aria-label="립랩 오늘 화면">
-        <img class="sidebar__logo" src="../brand/lockup-ko.svg" alt="립랩" />
+    <aside class="n-side" aria-label="옆 메뉴">
+      <a class="n-side__logo" href="#/today" aria-label="립랩, 오늘로 가기">
+        <img src="../brand/lockup-ko.svg" alt="" />
       </a>
-      <nav class="nav-group" aria-label="주요 화면">
-        ${TABS.map((t) => `<a class="nav-item" data-tab="${t.id}" href="${t.href}">${dualIcon(t.icon)}<span>${t.label}</span></a>`).join('')}
+      <nav class="n-side__menu" aria-label="메뉴">
+        ${TABS.map((t) => `<a class="n-side__item" data-tab="${t.id}" href="${t.href}">${nIcon(t.id)}<span>${t.label}</span></a>`).join('')}
       </nav>
-      <div class="nav-divider" aria-hidden="true"></div>
-      <nav class="nav-group" aria-label="설정">
-        <a class="nav-item" data-tab="settings" href="#/settings">${dualIcon('gear')}<span>설정</span></a>
-      </nav>
+      <a class="n-side__item n-side__me" data-tab="settings" href="#/settings" aria-label="프로필">${nPhoto()}<span data-n-user>${esc(USER.name)}</span></a>
     </aside>
 
     <div class="app-col">
-      <header class="mobile-brand" aria-label="립랩 브랜드">
-        <a class="mobile-brand__link" href="#/today" aria-label="립랩 오늘 화면">
-          <img class="mobile-brand__logo" src="../brand/lockup-ko.svg" alt="립랩" />
-        </a>
-      </header>
 
       <header class="focus-top" id="focus-top" aria-label="연습 진행">
         ${iconButton({ icon: 'x', label: '연습 나가기', href: '#/today', id: 'focus-exit' })}
@@ -83,8 +75,8 @@ function buildShell() {
       <main class="view" id="view" tabindex="-1"></main>
     </div>
 
-    <nav class="tabbar" aria-label="주요 메뉴">
-      ${TABS.map((t) => `<a class="tab-item" data-tab="${t.id}" href="${t.href}"><span class="tab-ico">${dualIcon(t.icon)}</span><span>${t.label}</span></a>`).join('')}
+    <nav class="n-tabs" aria-label="메뉴">
+      ${TABS.map((t) => `<a class="n-tabs__item" data-tab="${t.id}" href="${t.href}">${nIcon(t.id)}<span>${t.label}</span></a>`).join('')}
     </nav>
   `;
 }
@@ -146,6 +138,13 @@ function updateNav(route) {
   setProgress(document.getElementById('focus-progress'), 0, 1);
 }
 
+/** 새 디자인 화면은 모듈에서 `export const nd = true` 로 알린다. 배치를 바꾸려면 `export const layout = 'focus'` */
+function applyScreenMode(mod, route) {
+  const app = document.getElementById('app');
+  if (mod.nd) app.dataset.nd = 'true'; else delete app.dataset.nd;
+  app.dataset.layout = mod.layout || route.layout;
+}
+
 async function mountErrorScreen(seq, kind, { from = '', retry = lastValidHash } = {}) {
   const errRoute = ROUTE_MAP.get('/error');
   if (!errRoute || seq !== renderSeq) return;
@@ -168,6 +167,7 @@ async function mountErrorScreen(seq, kind, { from = '', retry = lastValidHash } 
     setFocusFallback() {},
   };
   const view = document.getElementById('view');
+  applyScreenMode(mod, errRoute);
   view.classList.remove('is-entering');
   view.innerHTML = mod.render(ctx);
   void view.offsetWidth;
@@ -185,6 +185,7 @@ let prevMotionRoute = null;
 async function renderRoute() {
   const seq = ++renderSeq;
   stopTts();
+  closeNdOverlays();
   closeAllOverlays();
   const { path, query, isRoot } = parseHash();
   const matched = matchRoute(path);
@@ -259,6 +260,7 @@ async function renderRoute() {
     const prev = prevMotionRoute;
     prevMotionRoute = route;
     runRouteTransition(view, prev, route, () => {
+      applyScreenMode(mod, route);
       view.classList.remove('is-entering');
       view.innerHTML = mod.render(ctx);
       void view.offsetWidth;
@@ -290,10 +292,11 @@ async function boot() {
   buildShell();
   installPressFeedback();
   installMotion2();
-  mountThemeSwitcher({
-    routes: ROUTES,
-    onReplayLoading: () => showLoading(),
-  });
+  installNd();
+  // 개발용 '전체 화면 바로가기' 단추는 ?dev=1 일 때만 보인다
+  if (new URLSearchParams(location.search).get('dev') === '1') {
+    mountThemeSwitcher({ routes: ROUTES, onReplayLoading: () => showLoading() });
+  }
 
   window.addEventListener('hashchange', renderRoute);
   window.addEventListener('offline', () => {
