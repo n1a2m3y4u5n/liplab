@@ -1,6 +1,5 @@
 // DC1 도우미: 전용 CSS 붙이기 · 그림 · 답 저장 · 보기 설정 적용
 import { icon, esc, toast } from '../components.js';
-import { enableReminder, startReminder } from '../reminder.js';
 import { DC1_ILLUST } from './dc1-illust.js';
 
 let cssOn = false;
@@ -35,29 +34,7 @@ export function set(k, v) {
   try { localStorage.setItem(KEY, JSON.stringify({ ...read(), [k]: v })); } catch { /* 저장 못 해도 계속 */ }
 }
 
-/* ───────── 매일 연습 알림 (P8·H1 공용, 기본 꺼짐) ───────── */
-export const NOTIFY_TIMES = ['오전 9시', '오후 2시', '저녁 8시'];
-export function getNotifyTime() {
-  try {
-    return localStorage.getItem('liplab.notify.time') || '';
-  } catch {
-    return '';
-  }
-}
-export function setNotifyTime(time) {
-  try {
-    if (time) localStorage.setItem('liplab.notify.time', time);
-    else localStorage.removeItem('liplab.notify.time');
-  } catch { /* 저장 못 해도 계속 */ }
-  if (time) {
-    // 알림 권한은 누른 직후에 한 번 묻는다. 막혀 있으면 허용하는 법을 알려 준다.
-    enableReminder().then((p) => {
-      if (p === 'denied') toast('브라우저에서 알림이 막혀 있어요. 주소창의 자물쇠에서 알림을 허용해 주세요', { icon: 'info' });
-      else if (p === 'unsupported') toast('이 브라우저는 알림을 지원하지 않아요', { icon: 'info' });
-    });
-  }
-}
-startReminder();
+/* 연습 알림은 notify.js(똑똑한 연습 알림)가 맡는다. 예전 '시간 직접 고르기'는 없앴다. */
 
 /* ───────── 보기 설정 (H1·S2 공용) ───────── */
 export const PREF_DEFAULT = { big: false, bigbtn: false, silent: false, slow: false, autoplay: true, calm: false, vib: true, size: '100', balance: 0 };

@@ -209,6 +209,7 @@ export function finishSession(kind = null) {
   cur = null;
   lastSummary = summary;
   applyLearning();
+  try { window.dispatchEvent(new Event('liplab:practiced')); } catch { /* 알림 다시 계산은 건너뜀 */ } // 연습을 마치면 다음 알림 다시 계산(notify.js)
   summary.weekDays = USER.weekDays;
   if (k === 'listen' || k === 'lips' || k === 'review') syncPractice({ id: rec.id, kind: k, startedAt, endedAt: now, trials: sendTrials });
   syncAttempts(); // 로그인했으면 이번 회차의 문항 기록도 올린다(실패하면 다음에)

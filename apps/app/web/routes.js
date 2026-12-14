@@ -90,7 +90,7 @@ export const ROUTES = [
     summary: '베타 전부 무료 안내 / 출시 후 기본·플러스·가족·치료사·나눔 요금', load: () => import('./screens/s5-plans.js') },
   { id: 'S6', path: '/settings/account', title: '계정', group: '2층 · 설정 세부', layout: 'sub', tab: 'settings', back: '#/settings',
     summary: '가입/로그인, 건강정보 동의 철회, 표/전체 기록 파일 내보내기, 계정 삭제', load: () => import('./screens/s6-account.js') },
-  { id: 'S7', path: '/settings/help', title: '도움말과 문의', group: '2층 · 설정 세부', layout: 'sub', tab: 'settings', back: '#/settings',
+  { id: 'S7', path: '/settings/help', title: '문의 및 리뷰', group: '2층 · 설정 세부', layout: 'sub', tab: 'settings', back: '#/settings',
     summary: '자주 묻는 질문, 의견 보내기, 이용 약관과 개인정보 처리 안내', load: () => import('./screens/s7-help.js') },
 
   // 인증 · 로그인·가입·복구 (4)

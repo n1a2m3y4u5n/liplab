@@ -14,7 +14,8 @@ PY="${LIPLAB_PY:-python}"
 
 COMMIT="$(git -C "$REPO" rev-parse --short=7 HEAD)"
 VERSION="${OTA_VERSION:-$(date +%Y.%m.%d.%H%M)-$COMMIT}"
-MIN_NATIVE="${MIN_NATIVE:-1}"
+# 이 묶음이 요구하는 최소 앱 빌드 번호(versionCode). 기본은 deploy/home/min-native.txt (네이티브 기능이 바뀌면 올리고 새 APK 도 그 번호 이상으로 빌드: docs/app/ota.md)
+MIN_NATIVE="${MIN_NATIVE:-$(tr -d '[:space:]' < "$HERE/min-native.txt" 2>/dev/null || echo 1)}"
 [ -d "$APP/node_modules" ] || (cd "$APP" && npm ci --no-audit --no-fund --ignore-scripts)
 
 TMP="$APP/dist-ota"

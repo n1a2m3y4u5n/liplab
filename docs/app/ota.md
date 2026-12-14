@@ -67,3 +67,8 @@ ssh desk "powershell -NoProfile -ExecutionPolicy Bypass -File C:\liplab-server\s
 - 플러그인 업그레이드로 자바스크립트 ↔ 네이티브 약속이 바뀜.
 
 안 올려도 되는 때: 화면 문구·디자인·화면 로직·서버 주소 바뀜 없는 JS 수정·이미 있는 플러그인의 같은 호출. 헷갈리면 올리는 쪽이 안전해요(옛 앱이 못 받는 것뿐, 깨지지는 않아요).
+
+## 지금 값
+
+- 앱 빌드 번호(versionCode) 기본값 **2**(`apps/app/android/app/build.gradle`, 스토어용은 `-PappVersionCode=N`). 1 은 OTA 만 넣은 첫 APK, 2 부터 알림(설정 열기)·인앱 리뷰 플러그인 포함.
+- `deploy/home/min-native.txt` = **2**: 지금부터 게시하는 묶음은 빌드 2 이상의 앱에만 내려가요. 빌드 1 앱은 '앱을 새로 받아야 해요'가 보이고 옛 화면 그대로예요.
