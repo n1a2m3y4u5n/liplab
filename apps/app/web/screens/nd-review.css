@@ -153,3 +153,23 @@ html:is([data-text-scale], [data-big-text]) .nrev-chip { white-space: normal; }
 @media (prefers-reduced-motion: reduce) { .nt-sheet__bg, .nt-sheet__panel { animation: none; } }
 @media (min-width: 600px) { .nt-sheet { align-items: center; } .nt-sheet__panel { border-radius: var(--n-r-card); } }
 html.nt-sheet-on { overflow: hidden; }
+
+/* 통일: 누르는 칸은 앱 공통 볼록(오늘 카드와 같은 토큰). 고른 칸은 파란 테두리 그대로 */
+.nrev-chip:not([aria-pressed="true"]):not(:disabled) { background: var(--n-raise-face); box-shadow: var(--n-raise-shadow); transition: var(--n-raise-move), background-color 150ms var(--n-ease); }
+@media (hover: hover) { .nrev-chip:not([aria-pressed="true"]):not(:disabled):hover { transform: translateY(-2px); } }
+.nrev-chip:not([aria-pressed="true"]):not(:disabled):active { transform: translateY(1px); background: var(--n-raise-face-down); box-shadow: var(--n-raise-shadow-down); }
+@media (prefers-reduced-motion: reduce) { .nrev-chip, .nrev-chip:hover, .nrev-chip:active { transform: none !important; } }
+
+/* 통일: 누르는 칸은 앱 공통 볼록(오늘 카드와 같은 토큰). 고른 칸은 파란 테두리 그대로 */
+.nrev-btn:not(.is-main):not(:disabled) { background: var(--n-raise-face); box-shadow: var(--n-raise-shadow); transition: var(--n-raise-move), background-color 150ms var(--n-ease); }
+@media (hover: hover) { .nrev-btn:not(.is-main):not(:disabled):hover { transform: translateY(-2px); } }
+.nrev-btn:not(.is-main):not(:disabled):active { transform: translateY(1px); background: var(--n-raise-face-down); box-shadow: var(--n-raise-shadow-down); }
+@media (prefers-reduced-motion: reduce) { .nrev-btn, .nrev-btn:hover, .nrev-btn:active { transform: none !important; } }
+
+/* 통일: 누르는 칸은 앱 공통 볼록(오늘 카드와 같은 토큰). 고른 칸은 파란 테두리 그대로 */
+.nrev-btn.is-main:not(:disabled) { background: var(--n-raise-blue-face); box-shadow: var(--n-raise-blue-shadow); transition: var(--n-raise-move), background-color 150ms var(--n-ease); }
+@media (hover: hover) { .nrev-btn.is-main:not(:disabled):hover { transform: translateY(-2px); } }
+.nrev-btn.is-main:not(:disabled):active { transform: translateY(1px); background: var(--n-raise-blue-face); box-shadow: var(--n-raise-blue-down); }
+@media (prefers-reduced-motion: reduce) { .nrev-btn.is-main, .nrev-btn.is-main:hover, .nrev-btn.is-main:active { transform: none !important; } }
+
+.nrev-ctrl .nrev-group[aria-label="정렬"] { flex-wrap: wrap; } /* 묶음 이름 줄 아래에 두 칩이 나란히 */
