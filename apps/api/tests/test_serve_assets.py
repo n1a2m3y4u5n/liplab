@@ -112,3 +112,16 @@ def test_origins_come_from_the_environment(served: TestClient, monkeypatch: pyte
     assert mod.app_origins() == frozenset()  # a wildcard is never honoured
     monkeypatch.delenv("LIPLAB_APP_ORIGINS")
     assert "capacitor://localhost" in mod.app_origins()
+
+
+def test_old_host_is_redirected_to_the_public_address(served: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LIPLAB_PUBLIC_BASE_URL", "https://liplab.example")
+    monkeypatch.setenv("LIPLAB_REDIRECT_HOSTS", '["old.liplab.example"]')
+    client = TestClient(sys.modules["serve_under_test"].build_app(), base_url="https://testserver")
+    r = client.get("/api/v1/health?x=1", headers={"Host": "old.liplab.example"}, follow_redirects=False)
+    assert r.status_code == 301 and r.headers["location"] == "https://liplab.example/api/v1/health?x=1"
+    r2 = client.get("/", headers={"Host": "old.liplab.example"}, follow_redirects=False)
+    assert r2.status_code == 301 and r2.headers["location"] == "https://liplab.example/"
+    # the real address and unknown hosts are untouched
+    assert client.get("/", headers={"Host": "liplab.example"}, follow_redirects=False).status_code == 200
+    assert client.get("/app-assets/other.json", follow_redirects=False).status_code == 404
