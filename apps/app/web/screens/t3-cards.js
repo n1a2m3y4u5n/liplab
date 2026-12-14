@@ -66,6 +66,6 @@ export function mount(root, ctx) {
   if (on && on.offsetTop + on.offsetHeight > list.clientHeight + list.offsetTop) on.scrollIntoView({ block: 'nearest' });
   if (cardsAt(ui.place).length) root.querySelector('.nc-place[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   // 인터넷이 끊겨도 카드는 모두 열리게 나머지 화면을 미리 받아 둔다
-  const t = setTimeout(() => { ['./c1-card-show.js', './c2-card-edit.js', './c3-across.js', './c4-together.js'].forEach((p) => import(p).catch(() => {})); }, 1200);
+  const t = setTimeout(() => { [() => import('./c1-card-show.js'), () => import('./c2-card-edit.js'), () => import('./c3-across.js'), () => import('./c4-together.js')].forEach((load) => load().catch(() => {})); }, 1200);
   return () => { clearTimeout(t); big?.end(); };
 }

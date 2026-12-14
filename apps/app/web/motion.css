@@ -185,25 +185,25 @@ html.mo-rm .n-over.is-leaving, html.mo-rm .n-over.is-leaving .n-win { animation-
 /* ---------- 9. 앱 전체 입체감 (B 부드러운 볼록) ----------
    값은 nd.css 의 --n-raise-*. 누를 수 있는 칸은 볼록(올리면 2px 뜨고 누르면 1px 가라앉음),
    누를 수 없는 정보 칸은 더 약한 볼록. 고른 상태(파란 테두리)·결과 상태는 원래 모양을 그대로 둔다. */
-:is(.n-btn:not(.is-main):not(.is-text):not(.is-white):not(.is-recording):not([data-provider]), .n-sq:not(.is-quit), .n-playbtn:not(.is-playing), .n-pick__opt:not([aria-pressed="true"]):not([aria-checked="true"]):not([aria-selected="true"]):not([aria-current="true"]), .np-pair:not(.is-soon), .ns-me, .nr-map button.nr-jamo):not(:disabled) {
+:is(.n-btn:not(.is-main):not(.is-text):not(.is-white):not(.is-recording):not([data-provider]), .n-sq:not(.is-quit), .n-playbtn:not(.is-playing), .n-pick__opt:not([aria-pressed="true"]):not([aria-checked="true"]):not([aria-selected="true"]):not([aria-current="true"]), .np-pair:not(.is-soon):not(.is-now), .ns-me, .nr-map button.nr-jamo):not(:disabled):not([aria-disabled="true"]) {
   background: var(--n-raise-face); box-shadow: var(--n-raise-shadow); transition: var(--n-raise-move), background-color 150ms var(--n-ease);
 }
-:is(.n-btn.is-white, .n-sq.is-quit, .n-gear:not([aria-expanded="true"]), .n-answer:not([class*=" is-"]), .nc-item:not([aria-pressed="true"]), .ns-size:not([aria-pressed="true"]):not([aria-checked="true"])):not(:disabled) {
+:is(.n-btn.is-white, .n-sq.is-quit, .n-gear:not([aria-expanded="true"]), .n-answer:not([class*=" is-"]), .nc-item:not([aria-pressed="true"]), .ns-size:not([aria-pressed="true"]):not([aria-checked="true"])):not(:disabled):not([aria-disabled="true"]) {
   background: var(--n-screen); border-color: transparent; box-shadow: var(--n-raise-white); transition: var(--n-raise-move), background-color 150ms var(--n-ease);
 }
-:is(.n-btn.is-main, .n-round:not(.is-white):not(.is-recording)):not(:disabled) {
+:is(.n-btn.is-main, .n-round:not(.is-white):not(.is-recording)):not(:disabled):not([aria-disabled="true"]) {
   background: var(--n-raise-blue-face); box-shadow: var(--n-raise-blue-shadow); transition: var(--n-raise-move);
 }
 :is(.n-card, .ns-card, .ns-acct, .ns-tile) { box-shadow: var(--n-raise-soft); }
 @media (hover: hover) {
-  :is(.n-btn:not(.is-text):not([data-provider]), .n-sq, .n-playbtn, .np-pair, .ns-me, .nr-map button.nr-jamo, .n-round, .n-gear, .nc-item, .ns-size):not(:disabled):hover { transform: translateY(-2px); }
-  .n-answer:not([class*=" is-"]):not(:disabled):hover { transform: translateY(-2px); box-shadow: var(--n-raise-white-up), inset 0 0 0 1.5px var(--n-blue); }
-  :is(.n-btn.is-main, .n-round:not(.is-white):not(.is-recording)):not(:disabled):hover { background: var(--n-raise-blue-face); }
+  :is(.n-btn:not(.is-text):not([data-provider]), .n-sq, .n-playbtn, .np-pair, .ns-me, .nr-map button.nr-jamo, .n-round, .n-gear, .nc-item, .ns-size):not(:disabled):not([aria-disabled="true"]):hover { transform: translateY(-2px); }
+  .n-answer:not([class*=" is-"]):not(:disabled):not([aria-disabled="true"]):hover { transform: translateY(-2px); box-shadow: var(--n-raise-white-up), inset 0 0 0 1.5px var(--n-blue); }
+  :is(.n-btn.is-main, .n-round:not(.is-white):not(.is-recording)):not(:disabled):not([aria-disabled="true"]):hover { background: var(--n-raise-blue-face); }
 }
-:is(.n-btn:not(.is-main):not(.is-text):not(.is-white):not([data-provider]), .n-sq:not(.is-quit), .n-playbtn, .n-pick__opt, .np-pair, .ns-me, .nr-map button.nr-jamo):not(:disabled):active {
+:is(.n-btn:not(.is-main):not(.is-text):not(.is-white):not([data-provider]), .n-sq:not(.is-quit), .n-playbtn, .n-pick__opt, .np-pair:not(.is-now), .ns-me, .nr-map button.nr-jamo):not(:disabled):not([aria-disabled="true"]):active {
   transform: translateY(1px); background: var(--n-raise-face-down); box-shadow: var(--n-raise-shadow-down);
 }
-:is(.n-btn.is-white, .n-sq.is-quit, .n-gear, .n-answer, .nc-item, .ns-size):not(:disabled):active { transform: translateY(1px); box-shadow: var(--n-raise-white-down); }
-:is(.n-btn.is-main, .n-round:not(.is-white)):not(:disabled):active { transform: translateY(1px) scale(0.99); background: var(--n-raise-blue-face); box-shadow: var(--n-raise-blue-down); }
+:is(.n-btn.is-white, .n-sq.is-quit, .n-gear, .n-answer, .nc-item, .ns-size):not(:disabled):not([aria-disabled="true"]):active { transform: translateY(1px); box-shadow: var(--n-raise-white-down); }
+:is(.n-btn.is-main, .n-round:not(.is-white)):not(:disabled):not([aria-disabled="true"]):active { transform: translateY(1px) scale(0.99); background: var(--n-raise-blue-face); box-shadow: var(--n-raise-blue-down); }
 html.mo-rm :is(.n-btn, .n-sq, .n-playbtn, .n-pick__opt, .np-pair, .ns-me, .nr-jamo, .n-round, .n-gear, .n-answer, .nc-item, .ns-size) { transform: none !important; }
 
