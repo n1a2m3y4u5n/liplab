@@ -832,6 +832,18 @@
       "pattern": "^[A-Za-z0-9_-]{8,40}$",
       "title": "Deviceid",
       "type": "string"
+     },
+     "deviceKey": {
+      "anyOf": [
+       {
+        "pattern": "^[A-Za-z0-9_-]{16,64}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Devicekey"
      }
     },
     "required": [
@@ -1280,6 +1292,18 @@
       "pattern": "^[A-Za-z0-9_-]{8,40}$",
       "title": "Deviceid",
       "type": "string"
+     },
+     "deviceKey": {
+      "anyOf": [
+       {
+        "pattern": "^[A-Za-z0-9_-]{16,64}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Devicekey"
      },
      "events": {
       "items": {

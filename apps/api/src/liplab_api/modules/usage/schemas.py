@@ -24,8 +24,12 @@ class EventIn(ApiModel):
     p: dict[str, Any] = Field(default_factory=dict, max_length=40)
 
 
+KEY = r"^[A-Za-z0-9_-]{16,64}$"  # the device's local random key (secrets.token_urlsafe); only its hash is stored
+
+
 class EventsIn(ApiModel):
     device_id: str = Field(pattern=ID)
+    device_key: str | None = Field(default=None, pattern=KEY)
     level: Level = "full"
     events: list[EventIn] = Field(min_length=1, max_length=MAX_EVENTS)
 
@@ -37,6 +41,7 @@ class EventsOut(ApiModel):
 
 class ClearIn(ApiModel):
     device_id: str = Field(pattern=ID)
+    device_key: str | None = Field(default=None, pattern=KEY)
 
 
 class ClearOut(ApiModel):
