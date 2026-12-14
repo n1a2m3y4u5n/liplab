@@ -41,6 +41,21 @@ async def wait_for_scorer(request: Request, wait_s: float) -> str:
     return state
 
 
+async def recognizer_state(request: Request) -> str:
+    """``ready`` | ``loading`` | ``down`` | ``off`` (no GPU recognizer configured). Cached like the scorer's."""
+    state = request.app.state
+    cached = getattr(state, "recognizer_health_cache", None)
+    now = time.monotonic()
+    if cached and now - cached[0] < SCORER_CACHE_S:
+        return cached[1]
+    from .modules.speaking.recognizer_client import recognizer_for
+
+    client = recognizer_for(state)
+    result = await client.health() if hasattr(client, "health") else "off"
+    state.recognizer_health_cache = (now, result)
+    return result
+
+
 @router.get("/health")
 async def system_health(request: Request) -> Any:
     db_ok = True
@@ -56,6 +71,7 @@ async def system_health(request: Request) -> Any:
         "engine": ENGINE_VERSION,
         "db": "ok" if db_ok else "error",
         "scorer": await scorer_state(request),
+        "recognizer": await recognizer_state(request),
         "content": f"{pack.pack}@{pack.version}",
     }
     # 503 when the database is gone so a load balancer / Fly check takes the instance out of rotation.
