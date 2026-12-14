@@ -85,6 +85,16 @@ html.mo-vt-active .view.is-entering > *, .view.mo-vt-swapped > * { animation: no
 .view.is-entering.mo-dir-fade > * { animation: mo-fade-in var(--mo-route-in) var(--mo-ease-out) both; }
 .view.is-entering .mo-hero-expand { --mo-s: 0.975; animation: mo-in var(--mo-route-in) var(--mo-ease-out) both; }
 .mo-will-transform { will-change: transform, opacity; }
+/* 옛 화면 남겨 두기(motion2.js makeGhost): 복사본은 새 화면 밑(z -1)에 있다가 새 화면이 반쯤 들어온 뒤 옅어진다.
+   새 화면은 투명→불투명, 늦게 그려지는 화면(문제 화면 등)이 다 그려질 때까지 밑에서 옛 화면이 보인다. 화면 자체에는 transform 을 걸지 않는다(fixed 자식 위치가 바뀜) */
+/* body 흰 바탕이 z -1 복사본을 덮지 않게, View Transition 없는 브라우저에서는 처음부터 body 를 투명으로(html 이 같은 흰 바탕이라 겉보기 같음).
+   전환 때마다 껐다 켜면 화면 전체를 다시 그리느라 한 프레임이 빈다(60fps 녹화로 확인) */
+html.mo-novt body { background-color: transparent; }
+.mo-ghost { position: fixed; z-index: -1; margin: 0; overflow: hidden; pointer-events: none; animation: mo-fade-out calc(var(--mo-route-in) * 0.6) var(--mo-ease-in) calc(var(--mo-route-in) * 0.3) both; } /* 새 화면이 반쯤 들어온 뒤부터 천천히 옅어짐(오래 겹쳐 두 겹으로 보이지 않게) */
+.mo-ghost > * { translate: 0 var(--mo-ghost-y, 0); }
+.mo-ghost * { animation: none !important; transition: none !important; } /* 복사본을 넣는 순간 안쪽 등장 효과(투명에서 시작)가 다시 돌지 않게 */
+.view.mo-fb { animation: mo-fade-in var(--mo-route-in) var(--mo-ease-out) both; }
+.view.mo-fb.mo-dir-tab-fwd, .view.mo-fb.mo-dir-tab-back { animation-duration: var(--mo-tab); }
 /* 전환 뒤 초점을 받은 제목: 마우스로 왔으면 테두리 없이 */
 .view [data-mo-focus]:focus, .view [data-mo-focus]:focus-visible { outline: none !important; } /* 누르는 곳이 아니라 테두리 없음(낭독기는 제목을 읽는다) */
 
@@ -188,6 +198,8 @@ html.mo-rm .view.is-entering.mo-dir-fade > * {
   animation-duration: 140ms !important;
   animation-delay: 0ms !important;
 }
+html.mo-rm .view.mo-fb { animation: mo-fade-in 140ms var(--mo-ease-out) both !important; }
+html.mo-rm .mo-ghost { animation: mo-fade-out 100ms var(--mo-ease-in) 140ms both !important; }
 html.mo-rm .n-over.is-leaving, html.mo-rm .n-over.is-leaving .n-win { animation-name: mo-fade-out !important; animation-duration: 120ms !important; }
 
 /* ---------- 9. 앱 전체 입체감 (B 부드러운 볼록) ----------
@@ -222,10 +234,14 @@ html.mo-rm :is(.n-btn, .n-sq, .n-playbtn, .n-pick__opt, .np-pair, .ns-me, .nr-ja
 html.mo-vt-active:not(.mo-rm) .nf-wave { view-transition-name: nf-sea; }
 ::view-transition-group(nf-sea) { animation-duration: 520ms; animation-timing-function: var(--mo-ease-move); }
 ::view-transition-old(nf-sea), ::view-transition-new(nf-sea) { height: 100%; object-fit: cover; mix-blend-mode: normal; }
-/* 두 파도 사진(띠의 튜브 도카 · 반가워요의 서핑 도카)은 처음 0.16초에만 바꿔 끼워, 커지는 동안 도카 둘이 겹쳐 보이지 않게 */
-::view-transition-old(nf-sea) { animation: mo-fade-out 160ms var(--mo-ease-in) both; }
-::view-transition-new(nf-sea) { animation: mo-fade-in 160ms var(--mo-ease-out) both; }
-/* 파도가 펼쳐지는 동안 그 아래 드러나는 반가워요 바탕은 바다색으로(연한 띠가 번쩍이지 않게) */
+/* 새 사진(반가워요 바다)은 처음부터 불투명하게 칸 전체를 채우고, 옛 띠 사진이 그 위에서 0.16초 옅어진다.
+   (새 사진이 투명에서 나타나면 그사이 커진 칸 안으로 밑의 로그인 글자가 비쳤다) */
+::view-transition-new(nf-sea) { animation: none; }
+::view-transition-old(nf-sea) { z-index: 1; animation: mo-fade-out 160ms var(--mo-ease-in) both; }
+/* 펼쳐지는 파도 바깥은 로그인 화면이 그대로 남아 있다가 파도에 덮인다. 새 화면 바탕(파랑 단색)은 파도가 거의 다 펼쳐진 뒤에 들인다.
+   (먼저 들이면 PC 에서 파도 칸 오른쪽에 바다와 색이 다른 파랑 띠가 보였다. 바다는 위아래 색이 달라 단색으로 못 맞춘다) */
+html.mo-vt-active:not(.mo-rm):has(.nf-done .nf-wave)::view-transition-old(root) { animation: none; }
+html.mo-vt-active:not(.mo-rm):has(.nf-done .nf-wave)::view-transition-new(root) { animation: mo-fade-in 120ms var(--mo-ease-out) 420ms both; }
 html.mo-vt-active .nf-done { background: var(--n-blue-press); }
 .nf-done__hello:not(:empty), .nf-done__go:not([hidden]) { --mo-y: 12px; animation: nf-hello-in 360ms var(--mo-ease-out) 320ms both; }
 .nf-done__go:not([hidden]) { animation-delay: 420ms; }

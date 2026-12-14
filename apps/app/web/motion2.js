@@ -139,6 +139,38 @@ function settleFocus(view) {
   });
 }
 
+/** View Transition 이 없는 브라우저(iOS 17 이하·옛 WebView)용: 옛 화면을 그대로 본뜬 복사본을 새 화면 밑에 깔아 둔다.
+ *  새 화면이 불투명 바탕째 나타나는 동안 밑에서 옛 화면이 보이므로 흰 바탕이 드러나지 않는다. 다 나타난 뒤 걷는다.
+ *  복사본은 누를 수 없고(inert) 낭독기에 안 읽히며, 새 화면 뒤(문서 순서)에 두어 id·SVG 참조는 새 화면 것이 먼저 잡힌다 */
+if (typeof document.startViewTransition !== 'function') document.documentElement.classList.add('mo-novt');
+function dropGhosts() { document.querySelectorAll('.mo-ghost').forEach((g) => g.remove()); document.documentElement.classList.remove('mo-fb-on'); }
+function makeGhost(view) {
+  const r = view.getBoundingClientRect();
+  const vh = window.innerHeight;
+  if (!r.width || r.bottom <= 0 || r.top >= vh) return null;
+  const g = view.cloneNode(true);
+  g.removeAttribute('id');
+  g.querySelectorAll('[id]').forEach((el) => { if (!el.closest('svg')) el.removeAttribute('id'); });
+  g.querySelectorAll('[autofocus],[data-mo-focus]').forEach((el) => { el.removeAttribute('autofocus'); el.removeAttribute('data-mo-focus'); });
+  const from = view.querySelectorAll('canvas'); // 캔버스는 복사해도 비어 있으니 그림을 옮겨 그린다(3D 는 비어 보일 수 있음)
+  g.querySelectorAll('canvas').forEach((c, i) => { try { c.getContext('2d')?.drawImage(from[i], 0, 0); } catch { /* 3D 캔버스 */ } });
+  g.classList.remove('is-entering', 'mo-fb', 'mo-will-transform', 'mo-vt-swapped', 'mo-vt-fresh');
+  g.classList.add('mo-ghost');
+  g.setAttribute('aria-hidden', 'true');
+  g.inert = true;
+  const top = Math.max(0, r.top), h = Math.min(vh, r.bottom) - top;
+  Object.assign(g.style, { left: `${r.left}px`, top: `${top}px`, width: `${r.width}px`, height: `${h}px` });
+  const inner = r.top - top; // 위로 스크롤돼 잘린 만큼 안쪽을 올린다
+  if (inner) g.style.setProperty('--mo-ghost-y', `${inner}px`);
+  view.after(g);
+  document.documentElement.classList.add('mo-fb-on', 'mo-novt'); // 복사본이 깔려 있다는 표시(app.js updateNav 가 복사본까지 숨기지 않게) · body 투명
+  const gr = g.getBoundingClientRect(); // 조상에 transform 이 있으면 fixed 기준이 달라지니 맞춘다
+  if (Math.abs(gr.left - r.left) > 0.5 || Math.abs(gr.top - top) > 0.5) {
+    g.style.left = `${2 * r.left - gr.left}px`; g.style.top = `${2 * top - gr.top}px`;
+  }
+  return g;
+}
+
 export function runRouteTransition(view, prevRoute, nextRoute, doDomSwap) {
   let dir = computeNavDirection(prevRoute, nextRoute);
   const rm = reducedMotion();
@@ -147,6 +179,7 @@ export function runRouteTransition(view, prevRoute, nextRoute, doDomSwap) {
   // 깜빡임 방지(12-14): 옛 화면에 남은 is-entering 을 먼저 뗀다. 안 떼면 아래에서 data-mo-dir 를 붙이는 순간
   // 탭 첫 화면 차례 등장(투명에서 시작)이 옛 화면에 다시 걸려, 전환이 찍는 옛 화면 사진이 하얗게 빈다. 새 화면은 doDomSwap 이 다시 붙인다
   view.classList.remove('is-entering');
+  dropGhosts();
 
   // 진행 중 이전 전환이 있으면 즉시 스킵 (빠른 연속 이동·backtest 안정성 보장)
   if (activeViewTransition) {
@@ -160,7 +193,7 @@ export function runRouteTransition(view, prevRoute, nextRoute, doDomSwap) {
   pendingSharedCard = null;
 
   const clearFallbackClasses = () => {
-    view.classList.remove('mo-dir-push', 'mo-dir-pop', 'mo-dir-tab-fwd', 'mo-dir-tab-back', 'mo-dir-rise', 'mo-dir-fade', 'mo-will-transform', 'mo-vt-swapped', 'mo-vt-fresh');
+    view.classList.remove('mo-dir-push', 'mo-dir-pop', 'mo-dir-tab-fwd', 'mo-dir-tab-back', 'mo-dir-rise', 'mo-dir-fade', 'mo-will-transform', 'mo-vt-swapped', 'mo-vt-fresh', 'mo-fb');
   };
   const swap = () => { doDomSwap(); settleFocus(view); };
 
@@ -215,11 +248,19 @@ export function runRouteTransition(view, prevRoute, nextRoute, doDomSwap) {
     }
   }
 
-  // CSS 대체 전환 (transform·opacity만)
+  // CSS 대체 전환 (transform·opacity만): 옛 화면 복사본을 밑에 깔고, 새 화면은 바탕째 나타나며 안쪽은 움직임만
+  const ghost = makeGhost(view);
   clearFallbackClasses();
   swap();
   void view.offsetWidth;
   view.classList.add(`mo-dir-${dir}`, 'mo-will-transform');
+  if (ghost) {
+    view.classList.add('mo-fb', 'mo-vt-fresh');
+    window.setTimeout(() => { if (ghost.isConnected) dropGhosts(); view.classList.remove('mo-fb'); }, 520);
+    window.setTimeout(() => view.classList.remove('mo-vt-fresh'), 700);
+  }
+  // 틀이 바뀌는 두 프레임 동안 숨긴 화면에는 초점이 안 들어가므로, 다 나타난 뒤 한 번 더(View Transition 쪽 done 과 같은 일)
+  window.setTimeout(() => settleFocus(view), 380);
   if (sharedSrc) {
     const destHero = view.querySelector(DEST_HERO_SEL);
     if (destHero) destHero.classList.add('mo-hero-expand');
