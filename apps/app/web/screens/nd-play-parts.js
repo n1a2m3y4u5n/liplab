@@ -257,7 +257,10 @@ export const lastRound = () => { try { return JSON.parse(sessionStorage.getItem(
 
 /** 계단 위의 옆얼굴. 태블릿 순위표는 위에 글이 가까워 얼굴만 작은 쪽을 쓴다 */
 const SHOULDER = SIDE_FACE.match(/<path [^>]*d="M1\.95 330[^>]*\/>/)?.[0] || '';
-const ME_HEAD = `${svg(228, 310, `<g transform="translate(0 -20)">${SIDE_FACE}</g>`, 'xMidYMax meet')}${svg(228, 310, `<g transform="translate(110 310) scale(.745) translate(-110 -330)">${SIDE_FACE.replace(SHOULDER, '')}</g><g transform="translate(0 310) scale(1 .76) translate(0 -330)">${SHOULDER}</g>`, 'xMidYMax meet')}`;
+// 어깨(x 1.95~218.37)만 가로로 늘려 0~228 에 딱 맞춘다: 아래 단상과 옆선이 한 줄로 이어지게
+const SH_X = 228 / (218.37 - 1.95);
+const SHOULDER_FIT = `<g transform="scale(${SH_X.toFixed(5)} 1) translate(-1.95 0)">${SHOULDER}</g>`;
+const ME_HEAD = `${svg(228, 310, `<g transform="translate(0 -20)">${SIDE_FACE.replace(SHOULDER, SHOULDER_FIT)}</g>`, 'xMidYMax meet')}${svg(228, 310, `<g transform="translate(110 310) scale(.745) translate(-110 -330)">${SIDE_FACE.replace(SHOULDER, '')}</g><g transform="translate(0 310) scale(${SH_X.toFixed(5)} .76) translate(-1.95 -330)">${SHOULDER}</g>`, 'xMidYMax meet')}`;
 /** 계단. cols: [{top, name, score, me, week}] 왼쪽(낮은 칸)부터. 내 칸은 검은색이고 옆얼굴이 올라간다 */
 export function nStairs(cols, { label, cls = '' }) {
   return `<div class="npl-stairs${cls ? ` ${cls}` : ''}" role="img" aria-label="${esc(label)}">${cols.map((c, i) => `<div class="npl-stair${c.me ? ' is-me' : ''}" style="--s:${i}">${c.me ? `<span class="npl-stair__me">${ME_HEAD}</span>` : ''}<span class="npl-stair__body">${c.top ? `<strong class="n-t-title">${esc(c.top)}</strong>` : ''}<span class="npl-stair__foot">${c.name ? `<span class="npl-stair__name">${esc(c.name)}</span>` : ''}${c.low ? `<span class="npl-stair__low">${esc(c.low)}</span>` : ''}</span></span></div>`).join('')}</div>`;
