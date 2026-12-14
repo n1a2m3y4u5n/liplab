@@ -36,6 +36,7 @@ DEFAULT_RATE_RULES: dict[str, RateRule] = {
     "auth.oauth": RateRule(burst=20, per_sec=1 / 3),
     "auth.reset": RateRule(burst=5, per_sec=1 / 720),
     "api.read": RateRule(burst=120, per_sec=2),
+    "notices.read": RateRule(burst=60, per_sec=1),
     "api.write": RateRule(burst=60, per_sec=1),
     "speaking.score": RateRule(burst=10, per_sec=1 / 6),
     "speaking.score.day": RateRule(burst=300, per_sec=300 / 86400),

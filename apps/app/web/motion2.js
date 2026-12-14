@@ -9,6 +9,7 @@ const TAB_ORDER = ['today', 'practice', 'play', 'cards', 'records', 'settings'];
 const LAYOUT_DEPTH = { tab: 1, sub: 2, onboard: 2, focus: 3, full: 3 };
 
 let lastBackClickAt = 0;
+const trail = []; // 지나온 화면 경로(뒤로 방향 판단)
 let pendingSharedCard = null;
 let pendingSharedAt = 0;
 let activeViewTransition = null;
@@ -18,10 +19,18 @@ let activePlayingBtn = null;
 let playingFallbackTimer = 0;
 
 /* ───────────────────────── 1. 전역 위임 감지기 ───────────────────────── */
+/** 움직임 줄이기면 html.mo-rm. motion.css 가 미끄러짐을 0 으로, 길이를 짧게 바꾼다(끄지는 않는다) */
+function syncReduced() {
+  document.documentElement.classList.toggle('mo-rm', reducedMotion());
+}
+
 let installed = false;
 export function installMotion2() {
   if (installed || typeof document === 'undefined') return;
   installed = true;
+  syncReduced();
+  try { window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', syncReduced); } catch { /* 옛 브라우저 */ }
+  try { new MutationObserver(syncReduced).observe(document.documentElement, { attributes: true, attributeFilter: ['data-reduce-motion'] }); } catch { /* ignore */ }
 
   // 뒤로가기 클릭 감지 → pop 전환 방향 보장
   document.addEventListener('click', (e) => {
@@ -62,9 +71,10 @@ export function installMotion2() {
     }
   }, true);
 
-  window.addEventListener('popstate', () => {
-    lastBackClickAt = performance.now();
-  });
+  // 기기·브라우저 뒤로(기록 되짚기)만 '뒤로'로 본다. 해시만 바뀌어도 popstate 가 오므로 popstate 는 쓰지 않는다
+  try {
+    window.navigation?.addEventListener('navigate', (e) => { if (e.navigationType === 'traverse') lastBackClickAt = performance.now(); });
+  } catch { /* Navigation API 없음: 아래 지나온 길로 판단 */ }
 
   // TTS 재생 이벤트 연동 → 재생 중인 단추에 미니 실제 파형 막대 표시
   window.addEventListener('liplab:tts-start', (e) => {
@@ -84,8 +94,15 @@ export function installMotion2() {
 
 /* ───────────────────────── 2. 화면 전환 (View Transitions API + CSS 폴백) ───────────────────────── */
 export function computeNavDirection(prevRoute, nextRoute) {
-  if (!prevRoute || !nextRoute || prevRoute.path === nextRoute.path) return 'none';
-  if (performance.now() - lastBackClickAt < 700) return 'pop';
+  if (!nextRoute) return 'none';
+  if (!prevRoute) { trail.length = 0; trail.push(nextRoute.path); return 'first'; }
+  if (prevRoute.path === nextRoute.path) return 'none';
+  // 지나온 길: 바로 전전 화면으로 돌아가면 뒤로
+  const back = trail.length > 1 && trail[trail.length - 2] === nextRoute.path;
+  if (back) trail.pop(); else trail.push(nextRoute.path);
+  if (trail.length > 30) trail.splice(0, trail.length - 30);
+  if (back || performance.now() - lastBackClickAt < 700) return 'pop';
+  if (nextRoute.layout === 'full') return 'rise';
 
   const prevDepth = LAYOUT_DEPTH[prevRoute.layout] || 2;
   const nextDepth = LAYOUT_DEPTH[nextRoute.layout] || 2;
@@ -102,9 +119,31 @@ export function computeNavDirection(prevRoute, nextRoute) {
 
 const DEST_HERO_SEL = '.gm1-hero-box, .v4-t1-hero, .c1-stage, .gm1-podium-card, .p8-hero, .listen-wave-card';
 
+let dirTimer = 0;
+/** 전환이 끝나면 방향 표시를 지운다(나중에 화면 안에서 다시 그려지는 칸이 또 올라오지 않게) */
+function clearDirSoon(ms) {
+  clearTimeout(dirTimer);
+  dirTimer = window.setTimeout(() => { delete document.documentElement.dataset.moDir; }, ms);
+}
+
+/** 화면이 바뀐 뒤: 누른 단추가 사라져 초점이 갈 곳을 잃었으면 새 화면 제목으로 옮긴다(스크롤은 그대로) */
+function settleFocus(view) {
+  requestAnimationFrame(() => {
+    const a = document.activeElement;
+    if (a && a !== document.body && a.isConnected) return; // 화면이 스스로 초점을 둔 곳은 건드리지 않는다
+    if (document.querySelector('#overlay-root > *')) return;
+    const h = view.querySelector('h1') || view.querySelector('h2');
+    if (!h) return;
+    if (!h.hasAttribute('tabindex')) { h.setAttribute('tabindex', '-1'); h.setAttribute('data-mo-focus', ''); }
+    h.focus({ preventScroll: true });
+  });
+}
+
 export function runRouteTransition(view, prevRoute, nextRoute, doDomSwap) {
-  const dir = computeNavDirection(prevRoute, nextRoute);
-  const useMotion = !reducedMotion() && dir !== 'none';
+  let dir = computeNavDirection(prevRoute, nextRoute);
+  const rm = reducedMotion();
+  if (rm && dir !== 'none' && dir !== 'first') dir = 'fade';
+  const animate = dir !== 'none' && dir !== 'first';
 
   // 진행 중 이전 전환이 있으면 즉시 스킵 (빠른 연속 이동·backtest 안정성 보장)
   if (activeViewTransition) {
@@ -112,23 +151,30 @@ export function runRouteTransition(view, prevRoute, nextRoute, doDomSwap) {
     activeViewTransition = null;
   }
 
-  const sharedSrc = (useMotion && dir === 'push' && pendingSharedCard && pendingSharedCard.isConnected && performance.now() - pendingSharedAt < 700)
+  const sharedSrc = (!rm && dir === 'push' && pendingSharedCard && pendingSharedCard.isConnected && performance.now() - pendingSharedAt < 700)
     ? pendingSharedCard
     : null;
   pendingSharedCard = null;
 
   const clearFallbackClasses = () => {
-    view.classList.remove('mo-dir-push', 'mo-dir-pop', 'mo-dir-tab-fwd', 'mo-dir-tab-back', 'mo-will-transform');
+    view.classList.remove('mo-dir-push', 'mo-dir-pop', 'mo-dir-tab-fwd', 'mo-dir-tab-back', 'mo-dir-rise', 'mo-dir-fade', 'mo-will-transform');
   };
+  const swap = () => { doDomSwap(); settleFocus(view); };
 
-  if (!useMotion) {
+  if (dir === 'none') {
     clearFallbackClasses();
     delete document.documentElement.dataset.moDir;
-    doDomSwap();
+    swap();
     return;
   }
 
   document.documentElement.dataset.moDir = dir;
+  if (!animate) {
+    clearFallbackClasses();
+    swap();
+    clearDirSoon(800);
+    return;
+  }
 
   // View Transitions API 지원 시 사용 (동기 DOM 교체로 타이밍 안전 보장)
   if (typeof document.startViewTransition === 'function') {
@@ -139,7 +185,7 @@ export function runRouteTransition(view, prevRoute, nextRoute, doDomSwap) {
       const vt = document.startViewTransition(() => {
         if (sharedSrc) sharedSrc.style.viewTransitionName = '';
         clearFallbackClasses();
-        doDomSwap();
+        swap();
         if (sharedSrc) {
           destHero = view.querySelector(DEST_HERO_SEL);
           if (destHero) destHero.style.viewTransitionName = 'mo-hero-card';
@@ -150,6 +196,9 @@ export function runRouteTransition(view, prevRoute, nextRoute, doDomSwap) {
         if (activeViewTransition === vt) activeViewTransition = null;
         document.documentElement.classList.remove('mo-vt-active');
         if (destHero) destHero.style.viewTransitionName = '';
+        clearDirSoon(700);
+        settleFocus(view); // 전환 중에는 초점이 안 옮겨지는 브라우저가 있어 끝난 뒤 한 번 더
+
       };
       vt.ready.catch(() => {}); // 빠르게 넘기면 건너뛴 전환의 ready 가 거절된다(오류 아님)
       vt.finished.then(done, done);
@@ -160,9 +209,9 @@ export function runRouteTransition(view, prevRoute, nextRoute, doDomSwap) {
     }
   }
 
-  // CSS 폴백 전환 (transform·opacity만, 280ms 이내)
+  // CSS 대체 전환 (transform·opacity만)
   clearFallbackClasses();
-  doDomSwap();
+  swap();
   void view.offsetWidth;
   view.classList.add(`mo-dir-${dir}`, 'mo-will-transform');
   if (sharedSrc) {
@@ -171,7 +220,8 @@ export function runRouteTransition(view, prevRoute, nextRoute, doDomSwap) {
   }
   window.setTimeout(() => {
     view.classList.remove('mo-will-transform');
-  }, 340);
+  }, 360);
+  clearDirSoon(800);
 }
 
 /* ───────────────────────── 3. 학습 피드백 공용 함수 ───────────────────────── */
@@ -376,6 +426,22 @@ function animateBigNumbers(root) {
   });
 }
 
+function animateDoneNumber(root) {
+  root.querySelectorAll('.n-done__big .n-num, [data-motion="count"]').forEach((el) => {
+    if (el.dataset.moCounted === '1') return;
+    const raw = (el.textContent || '').trim();
+    const m = raw.match(/^(\d{1,4})(%?)$/);
+    if (!m) return;
+    const to = Number(m[1]);
+    el.dataset.moCounted = '1';
+    if (reducedMotion() || to <= 0) return;
+    el.style.display = 'inline-block';
+    el.style.minWidth = `${el.getBoundingClientRect().width}px`;
+    countUp(el, to, { from: 0, duration: 600, suffix: m[2] });
+    window.setTimeout(() => { el.style.minWidth = ''; el.style.display = ''; }, 760);
+  });
+}
+
 function animateBadges(root) {
   if (reducedMotion()) return;
   root.querySelectorAll('.gm1-new-badge, .p8-goal-line').forEach((el) => {
@@ -408,6 +474,7 @@ export function enhanceMotion2(root) {
   // 링 차트 · 결과 숫자 카운트업 · 배지 등장
   animateSvgRings(root);
   animateBigNumbers(root);
+  animateDoneNumber(root);
   animateBadges(root);
 
   return () => {

@@ -128,8 +128,13 @@ export class AuthApiError extends Error {
   }
 }
 
+// 브라우저는 User-Agent 에 윈도 10/11 을 구분해 적지 않는다. 가능하면 운영체제 버전만 서버에 알려 '로그인한 기기' 이름에 쓰게 한다.
+let platformVersion = '';
+try { navigator.userAgentData?.getHighEntropyValues?.(['platformVersion']).then((v) => { platformVersion = String(v?.platformVersion || '').slice(0, 16); }, () => {}); } catch { /* 지원 안 함 */ }
+
 async function rawFetch(path, { method = 'GET', body, csrf = true, rawResponse = false } = {}) {
   const headers = { Accept: 'application/json' };
+  if (platformVersion) headers['X-Liplab-Platform-Version'] = platformVersion;
   const isWrite = !['GET', 'HEAD', 'OPTIONS'].includes(method.toUpperCase());
 
   if (body !== undefined) {

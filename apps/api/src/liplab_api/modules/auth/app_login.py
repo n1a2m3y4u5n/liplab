@@ -54,7 +54,7 @@ async def token_demo(body: TokenDemoIn, ctx: Ctx = Depends(get_anon_ctx)) -> Tok
     from .exhibit import ensure_demo_user  # exhibit 이 이 모듈을 부르지 않지만, 라우터 묶음 순서를 건드리지 않게 늦게 가져온다
 
     user = await ensure_demo_user(ctx)
-    session, _legacy = await create_session(ctx.db, ctx.settings, user.id, body.client)
+    session, _legacy = await create_session(ctx.db, ctx.settings, user.id, body.client, request=ctx.request)
     promote_app_session(ctx.settings, session, body.device_name)
     pair = await issue_pair(ctx.db, ctx.settings, session)
     await ctx.db.commit()
@@ -96,7 +96,7 @@ async def token_exchange(body: ExchangeIn, ctx: Ctx = Depends(get_anon_ctx)) -> 
     user = await ctx.db.get(User, user_id)
     if user is None or user.status != "active":
         raise AppError(400, "APP_CODE_INVALID")
-    session, _legacy = await create_session(ctx.db, ctx.settings, user.id, body.client)
+    session, _legacy = await create_session(ctx.db, ctx.settings, user.id, body.client, request=ctx.request)
     promote_app_session(ctx.settings, session, body.device_name)
     pair = await issue_pair(ctx.db, ctx.settings, session)
     await ctx.db.commit()
