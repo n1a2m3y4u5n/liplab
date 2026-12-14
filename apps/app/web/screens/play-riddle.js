@@ -2,6 +2,7 @@
 // 얼굴이 들려주는 말을 듣고 답 셋 가운데 하나를 고른다. 속담은 빈 곳에 들어갈 뒷말을 고르면 채워진다.
 // 연습 여섯 문제(점수는 맞힌 수) · 랭킹전 이번 주 같은 스무 문제 90초(소리 없이 입 모양과 글)
 import { nAnswer, markAnswer, appear } from '../nd.js';
+import { stageFor, logRound } from '../curriculum.js';
 import { getAutoplayEnabled } from '../components.js';
 import { haptic } from '../motion.js';
 import { RIDDLE_ITEMS } from './play-gm2-data.js';
@@ -46,6 +47,8 @@ export function mount(view, ctx) {
   clearStaleToasts();
   const root = view.querySelector('#np2-riddle');
   const rank = ctx.query.get('mode') === 'rank';
+  // 단계(docs/app/curriculum-ui.md): 문항 band 1~4. 랭킹전은 그대로
+  const stage = stageFor(ctx, 'riddle');
   const demo = Number(ctx.query.get('sec'));
   const startSec = Number.isFinite(demo) && demo >= 5 && demo <= 90 ? demo : RANK_SEC;
   const total = rank ? RANK_LEN : PRACTICE_LEN;
@@ -54,7 +57,7 @@ export function mount(view, ctx) {
   let judged = false; let sec = startSec; let startedAt = 0;
   let face = null; let timer = 0; let tick = 0;
 
-  const pool = () => (filter === 'all' ? RIDDLE_ITEMS : RIDDLE_ITEMS.filter((x) => x.subType === filter));
+  const pool = () => { const xs = (filter === 'all' ? RIDDLE_ITEMS : RIDDLE_ITEMS.filter((x) => x.subType === filter)); const inStage = xs.filter((x) => x.band === stage); return inStage.length ? inStage : xs; };
   const silent = () => rank || mute;
   const textOn = () => rank || judged || textShown('riddle');
   const clear = () => { clearTimeout(timer); clearInterval(tick); timer = 0; tick = 0; face?.destroy(); face = null; };
@@ -157,6 +160,7 @@ export function mount(view, ctx) {
     const used = Math.min(startSec, Math.max(1, (performance.now() - startedAt) / 1000));
     clear();
     const n = score(); const all = !rank && n === total;
+    if (!rank && oks.length) logRound({ k: 'riddle', s: stage, n: oks.length, ok: n });
     let o;
     if (rank) {
       const saved = saveGameRankResult('riddle', n, used);

@@ -153,7 +153,7 @@ export function eyesFirst({ events = readEvents(), profile = readProfile() } = {
 
 /** 소리 체크 시작점(0 눈으로 먼저·1 소리 알아차리기·2 소리 구별·3 낱말·문장·4 실생활) → 처음 권하는 짝. 건너뛰면 기본 3 */
 export const DEFAULT_POINT = 3;
-export const START_PAIR = { 0: 'L0-0', 1: 'L0-0', 2: 'L2-0', 3: 'L4-0', 4: 'L6-0' };
+export const START_PAIR = { 0: 'L0-0', 1: 'L0-0', 2: 'L2-0', 3: 'L4-0', 4: 'L7-0' }; // 4(실생활)도 4단계(낱말과 숫자)에서 시작: 알아차리기·구별을 건너뛰지 않게 시작 단계는 4단계까지(curriculum.js START_STAGE)
 /**
  * 다음에 하면 좋을 짝. 사용자가 고른 짝(pin) → 고도 경로(청력 정보가 고도면, 경로를 마칠 때까지) → 모델 추천(예상 정답률이 목표 78% 띠에 가장 가까운 짝, 기록이 5답 미만이면 쉬운 단계부터)
  * → 끄면 null(화면은 예전 방식). exclude: 이미 충분히 익숙한 짝(최근 8답 정답률 85% 이상).

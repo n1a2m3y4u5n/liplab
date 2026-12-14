@@ -9,6 +9,7 @@ import { setSavedSpeed, getAutoplayEnabled } from '../components.js';
 import { getKnownDuration } from '../tts-play.js';
 import { haptic } from '../motion.js';
 import { HIDDEN_SCENES } from './play-gm2-data.js';
+import { stageFor, logRound } from '../curriculum.js';
 import { clearStaleToasts, getBest, saveBest, speakKo, stopSpeak, playSceneSound } from './play-gm2-common.js';
 import {
   esc, overOpen, nCount, marksOf, topbar, faceBlock, setBubble, playFace,
@@ -73,7 +74,12 @@ export function mount(view, ctx) {
   clearStaleToasts();
   const root = view.querySelector('#np2-hidden');
   const q = Number(ctx.query.get('scene'));
-  let sceneIdx = q >= 1 && q <= HIDDEN_SCENES.length ? q - 1 : 0;
+  // 단계(docs/app/curriculum-ui.md): 1 쉬운 장면 · 2 어려운 장면 = 장면 band. 장면 넘기기도 그 단계 장면 안에서
+  const stage = stageFor(ctx, 'hidden');
+  const inStage = HIDDEN_SCENES.map((s, i) => (s.band === stage ? i : -1)).filter((i) => i >= 0);
+  const list = inStage.length ? inStage : HIDDEN_SCENES.map((_, i) => i);
+  const stepScene = (d) => { const at = Math.max(0, list.indexOf(sceneIdx)); return list[(at + d + list.length) % list.length]; };
+  let sceneIdx = q >= 1 && q <= HIDDEN_SCENES.length ? q - 1 : list[0];
   let mode = ctx.query.get('sound') === '0' ? 'caption' : 'sound'; // sound 소리 | caption 글 | lips 입모양
   let phase = 'start'; let step = 0; let oks = []; let missed = []; let missedNow = false;
   let state = 'find'; let picked = -1; let hint = false; // find | right | wrong
@@ -263,7 +269,8 @@ export function mount(view, ctx) {
   /* ── 끝 ── */
   const done = () => {
     clear(); phase = 'done';
-    const n = oks.filter(Boolean).length; const all = n === 4; const old = getBest('hidden', 0); const { best, isNew } = saveBest('hidden', n);
+    const n = oks.filter(Boolean).length; const all = n === 4; const old = getBest('hidden', 0);
+    if (oks.length) logRound({ k: 'hidden', s: HIDDEN_SCENES[sceneIdx].band || stage, n: oks.length, ok: n }); const { best, isNew } = saveBest('hidden', n);
     const bar = isNew && old > 0 && !all; const a = ART[sceneIdx + 1].p;
     root.innerHTML = doneFrame({
       cls: 'np2-hidden', title: doneTitle({ all, isNew, plain: '소리를 모두 찾았어요!' }), big: `${n}개`, unit: '한 번에 찾았어요',
@@ -292,9 +299,9 @@ export function mount(view, ctx) {
   const onClick = (e) => {
     if (onSaveClick(e)) return;
     const t = e.target.closest('button'); if (!t) return;
-    if (t.dataset.step) { sceneIdx = (sceneIdx + Number(t.dataset.step) + HIDDEN_SCENES.length) % HIDDEN_SCENES.length; haptic('select'); startScene(); }
+    if (t.dataset.step) { sceneIdx = stepScene(Number(t.dataset.step)); haptic('select'); startScene(); }
     else if (t.id === 'np2-start') { haptic('select'); begin(); window.scrollTo(0, 0); }
-    else if (t.id === 'np2-again') { haptic('select'); sceneIdx = (sceneIdx + 1) % HIDDEN_SCENES.length; begin(); window.scrollTo(0, 0); }
+    else if (t.id === 'np2-again') { haptic('select'); sceneIdx = stepScene(1); begin(); window.scrollTo(0, 0); }
     else if (t.dataset.k) judge(Number(t.dataset.k));
     else if (t.hasAttribute('data-np2-hint')) { hint = true; draw(); }
     else if (t.hasAttribute('data-np2-sound')) { if (playing) { halt(); t.setAttribute('aria-label', '소리 다시 듣기'); rest(); } else play(); }

@@ -8,6 +8,7 @@ import { getKnownDuration, preload, syncSpeed } from '../tts-play.js';
 import { buildMouthTrack } from './practice-3d.js';
 import { LIP_COMPARE_PAIRS } from './practice-extra.js';
 import { openLipSettings, showCam } from './nd-practice-lips.js';
+import { logRound } from '../curriculum.js';
 
 export const nd = true;
 export const layout = 'focus';
@@ -93,7 +94,8 @@ export function mount(root, ctx) {
     play();
   };
   const onPairs = (e) => { const b = e.target.closest('.np-duo'); if (b) pick(Number(b.dataset.i)); };
-  const onPlay = () => (playing ? stop() : play());
+  // 커리큘럼(입 모양 1단계): 짝을 하나 볼 때마다 적는다(서로 다른 4짝을 보면 다음 단계를 제안)
+  const onPlay = () => { if (!playing && pair?.id && pair.id !== 'asked') logRound({ k: 'lips', s: 1, x: pair.id }); return playing ? stop() : play(); };
   const onGear = () => openLipSettings({ anchor: gear, fallback: 'mouth', onCam: (v) => { showCam(screen, v); faces.forEach((f) => f.setCamera(v)); } });
   const onKey = (e) => {
     if (document.querySelector('#overlay-root .n-over, #overlay-root .scrim')) return;
