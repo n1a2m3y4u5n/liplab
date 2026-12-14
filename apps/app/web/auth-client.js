@@ -54,6 +54,8 @@ function setSignedIn(data) {
     serverDown: false,
     checkedAt: Date.now(),
   };
+  // 이메일·비밀번호 계정이면 이 기기에 기억해 둔다: 로그인 화면에 이메일 단추가 없어서, 로그아웃 뒤 다시 들어올 작은 링크를 보여 준다(au-start)
+  if (state.user?.hasPassword && state.user.email) { try { localStorage.setItem('liplab.auth.email.v1', '1'); } catch { /* 저장소 없음 */ } }
   notify();
 }
 
@@ -111,7 +113,7 @@ export function formatAccountLabel(user) {
   if (!user) return '로그인 안 함';
   const name = (user.displayName || '').trim();
   if (name && name !== '나') return name;
-  return maskEmail(user.email || '');
+  return maskEmail(user.email || '') || '내 계정'; // 이메일 없는 소셜 가입(서버가 빈 값으로 보냄)은 이름이 없을 때 '내 계정'
 }
 
 export class AuthApiError extends Error {

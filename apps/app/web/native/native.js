@@ -117,7 +117,7 @@ export async function tokenLogin(email, password, { apiBase = '/api/v1', origin 
   }, { ok: false, code: 'SERVER_UNAVAILABLE' });
 }
 
-// ── 외부 로그인(카카오·네이버·구글·애플) ──
+// ── 외부 로그인(카카오·네이버·구글) ──
 // 앱: POST /auth/oauth/{provider}/start {appChallenge} → authorizeUrl 을 시스템 브라우저로 열기
 //     → 서버가 kr.liplab.app://auth/callback?code=…&provider=…&new=0|1 (실패면 ?error=…) 로 돌려보냄
 //     → POST /auth/token/exchange {code, codeVerifier, client} 로 토큰 받기.
@@ -168,7 +168,7 @@ export async function openLogin(provider, { apiBase = '/api/v1', origin = '', de
   });
 }
 
-// (애플 로그인은 이번 안드로이드 출시 범위에서 뺐다. iOS 때 docs/app/ios-build.md 참고.)
+// (애플 로그인은 웹·앱 모두에서 뺐다. 다시 넣는다면 iOS 때 docs/app/ios-build.md 참고.)
 
 // ── 알림(복습·연습 시간) ── 하루 한 번 반복. 웹에서는 아무것도 안 함.
 export async function scheduleReminder({ hour = 20, minute = 0, title = '립랩', body = '오늘 연습 5분, 해 볼까요?', id = 1001 } = {}) {

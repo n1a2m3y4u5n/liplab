@@ -4,12 +4,12 @@
 import { nButton } from '../nd.js';
 import { haptic } from '../motion.js';
 import authClient, { sanitizeNext } from '../auth-client.js';
-import { authFrame, note, serverDownNote, orLine, links, contactLink, emailField, passwordField, agreeRow, submitButton, setError, bindFields, draft, EMAIL_OK, EMAIL_BAD } from './nd-first.js';
+import { authFrame, note, serverDownNote, orLine, links, rememberEmailLogin, contactLink, emailField, passwordField, agreeRow, submitButton, setError, bindFields, draft, EMAIL_OK, EMAIL_BAD } from './nd-first.js';
 import { mountVoyage } from './nd-voyage.js';
 
 export const nd = true;
 
-const PROVIDER_KO = { kakao: '카카오', naver: '네이버', google: '구글', apple: '애플' };
+const PROVIDER_KO = { kakao: '카카오', naver: '네이버', google: '구글' };
 const isSignup = (ctx) => ctx.query.get('mode') === 'signup';
 
 /** 다른 화면으로 갈 때도 원래 가려던 곳과 이유를 가져간다 */
@@ -79,7 +79,7 @@ export function mount(root, ctx) {
       if (signup) await authClient.signup({ email: mail, password, displayName: name.value });
       else await authClient.login({ email: mail, password });
       if (!alive) return;
-      haptic('ok'); draft.email = '';
+      haptic('ok'); draft.email = ''; rememberEmailLogin();
       const to = ctx.query.get('reason') === 'link_existing' ? '/settings/account' : next;
       ctx.go(`#/auth/done?next=${encodeURIComponent(to)}&provider=email&new=${signup ? '1' : '0'}`);
     } catch (err) {

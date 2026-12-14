@@ -55,6 +55,7 @@ class UserOut(ApiModel):
     display_name: str | None = None
     has_password: bool = True
     email_verified: bool = False
+    providers: list[str] = []  # linked social sign-ins, oldest first ("kakao" ...): the app shows which one the account uses
 
 
 class SessionOut(ApiModel):

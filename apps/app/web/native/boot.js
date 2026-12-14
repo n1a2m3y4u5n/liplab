@@ -113,8 +113,6 @@ function installNative() {
     return res;
   };
 
-  // 안드로이드 출시 범위에서는 애플 로그인을 뺀다(화면 코드는 그대로 두고 버튼만 가린다)
-  if (client === 'android') { const st = document.createElement('style'); st.textContent = '[data-provider="apple"],[data-link="apple"]{display:none !important}'; document.head.appendChild(st); }
   // 화면 열기 딥링크: kr.liplab.app://open/<경로> → 앱 안 해시 경로로 이동(영문·숫자·-·/ 만 허용)
   const goto = (u) => { const m = /^kr\.liplab\.app:\/\/open(\/[a-z0-9\-/]*)$/.exec(u || ''); if (m) location.hash = `#${m[1]}`; };
   try { window.Capacitor.Plugins.App.addListener('appUrlOpen', ({ url }) => goto(url)); window.Capacitor.Plugins.App.getLaunchUrl?.().then((r) => goto(r?.url)).catch(() => {}); } catch { /* 앱 플러그인 없음 */ }

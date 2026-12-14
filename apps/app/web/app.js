@@ -13,7 +13,7 @@ import { stop as stopTts } from './tts-play.js';
 import authClient from './auth-client.js';
 import { isExhibit, isLoginPreview, installExhibitStyle, applyBaseRecords, applyMemorySeed, installIdleReset, takeResume } from './exhibit.js';
 import { installMotion2, runRouteTransition, enhanceMotion2 } from './motion2.js';
-import { nIcon, nPhoto, installNd, closeNdOverlays, esc } from './nd.js';
+import { nIcon, nMePhoto, installNd, closeNdOverlays, esc, setShellUser, loginProvider } from './nd.js';
 import { USER } from './data.js';
 import { installBackKey, takeHold } from './back-key.js';
 import { installDevice } from './device.js';
@@ -49,6 +49,12 @@ const OFFLINE_SAFE_PATHS = new Set(['/today', '/cards', '/cards/show', '/cards/a
   '/practice', '/practice/review', '/practice/complete', '/records', '/records/words', '/records/report', '/error']);
 
 
+/** 옆 메뉴(PC)·나 화면의 계정 자리: 로그인한 사람의 이름(소셜 닉네임, 없으면 '내 계정')과 로그인한 회사 로고 */
+authClient.subscribe((snap) => {
+  if (!snap.loaded) return;
+  setShellUser({ name: snap.authenticated && snap.user ? authClient.formatAccountLabel(snap.user) : USER.name, provider: loginProvider(snap) });
+});
+
 function buildShell() {
   const app = document.getElementById('app');
   app.innerHTML = `
@@ -59,7 +65,7 @@ function buildShell() {
       <nav class="n-side__menu" aria-label="메뉴">
         ${TABS.map((t) => `<a class="n-side__item" data-tab="${t.id}" href="${t.href}">${nIcon(t.id)}<span>${t.label}</span></a>`).join('')}
       </nav>
-      <a class="n-side__item n-side__me" data-tab="settings" href="#/settings">${nPhoto()}<span data-n-user>${esc(USER.name)}</span><span class="sr-only"> 프로필</span></a>
+      <a class="n-side__item n-side__me" data-tab="settings" href="#/settings">${nMePhoto()}<span data-n-user>${esc(USER.name)}</span><span class="sr-only"> 프로필</span></a>
     </aside>
 
     <div class="app-col">

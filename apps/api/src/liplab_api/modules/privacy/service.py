@@ -115,6 +115,8 @@ def _plain(row: Any, skip: set[str] | None = None) -> dict[str, Any]:
 
 
 async def export_user(db: AsyncSession, keys: KeyRing, user: User) -> dict[str, Any]:
+    from ..auth.service import is_placeholder_email  # here, not at the top: auth.service imports this module
+
     email = await keys.open(OWNER_USER, user.id, "users", "email_enc", user.id, user.email_enc)
     learners_out = []
     learners = (await db.execute(select(LearnerProfile).where(LearnerProfile.owner_user_id == user.id))).scalars().all()
@@ -198,7 +200,7 @@ async def export_user(db: AsyncSession, keys: KeyRing, user: User) -> dict[str, 
         "format": EXPORT_FORMAT,
         "version": EXPORT_VERSION,
         "exported_at": utcnow().isoformat(),
-        "account": {**_plain(user, skip={"email_bidx"}), "email": email},
+        "account": {**_plain(user, skip={"email_bidx"}), "email": None if is_placeholder_email(email) else email},  # 이메일 없는 소셜 가입의 자리표시 주소는 내보내지 않는다
         "consents": [_plain(c) for c in consents],
         "entitlement_grants": [_plain(g) for g in grants],
         "usage_counts": [_plain(u) for u in usage],

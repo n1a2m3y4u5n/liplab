@@ -6,6 +6,7 @@
 //     켜고 끄기: el.addEventListener('n-switch', (e) => e.detail.on)
 
 import { ND_ICONS } from './nd-icons.js';
+import { BRAND_LOGO } from './brand-logos.js';
 import { reducedMotion } from './motion.js';
 import { keyOf } from './tts-play.js';
 // 진짜 소리 모양(313KB)은 시작 묶음에 넣지 않고 따로 받는다. 오는 동안(보통 로딩 화면 사이)은 옛 방식으로 그린다
@@ -47,6 +48,13 @@ export const nGear = ({ id, label = '듣기 설정' } = {}) => `<button type="bu
 /* ───────── 위쪽 ───────── */
 export const PHOTO_SVG = '<svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="18" fill="var(--n-line)"/><path d="M18 20.2C21.4242 20.2 24.2 17.4242 24.2 14C24.2 10.5758 21.4242 7.8 18 7.8C14.5758 7.8 11.8 10.5758 11.8 14C11.8 17.4242 14.5758 20.2 18 20.2Z" fill="var(--n-ink-sub)"/><path d="M5.5 36C5.5 28.2 11 23.2 18 23.2C25 23.2 30.5 28.2 30.5 36H5.5Z" fill="var(--n-ink-sub)"/></svg>';
 export const nPhoto = (cls = '') => `<span class="n-photo${cls ? ` ${cls}` : ''}" data-n-photo>${PHOTO_SVG}</span>`;
+const LOGIN_KO = { kakao: '카카오', naver: '네이버', google: '구글' };
+/** 어떤 회사 계정으로 로그인했는지 사진 오른쪽 아래의 작은 공식 로고. 이메일 계정·모를 때는 비운다 */
+export const nLoginMark = (provider) => (BRAND_LOGO[provider] ? `<span class="n-login-mark is-${provider}" role="img" aria-label="${LOGIN_KO[provider]}로 로그인">${BRAND_LOGO[provider]}</span>` : '');
+/** 내 사진 + 로그인 표. 표 자리는 setShellUser 가 채운다 */
+export const nMePhoto = (cls = '', provider = '') => `<span class="n-me-photo">${nPhoto(cls)}<span data-n-login>${nLoginMark(provider)}</span></span>`;
+/** 세션에서 로그인한 회사(연결된 첫 소셜). 없으면 '' */
+export const loginProvider = (snap) => (snap?.authenticated && snap.user?.providers?.[0]) || '';
 
 /** 제목 줄. back 을 주면 왼쪽에 뒤로, me 를 켜면 오른쪽에 프로필 사진(휴대폰·태블릿만) */
 export function nHead({ title, back = '', side = '', me = false, id } = {}) {
@@ -293,7 +301,10 @@ export function installNd() {
   });
 }
 /** 옆 메뉴의 이름 바꾸기 (로그인하거나 이름을 고쳤을 때) */
-export function setShellUser({ name } = {}) { if (name) document.querySelectorAll('[data-n-user]').forEach((el) => { el.textContent = name; }); }
+export function setShellUser({ name, provider } = {}) {
+  if (name) document.querySelectorAll('[data-n-user]').forEach((el) => { el.textContent = name; });
+  if (provider !== undefined) { const m = nLoginMark(provider); document.querySelectorAll('[data-n-login]').forEach((el) => { if (el.innerHTML !== m) el.innerHTML = m; }); }
+}
 
 /** 살짝 나타나기. 움직임 줄이기면 아무것도 하지 않는다 */
 export function appear(el, { y = 8, ms = 240 } = {}) {

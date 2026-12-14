@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import uuid
 
+from sqlalchemy import select
+
 from ...deps import Ctx
-from .models import AuthSession, User
+from .models import AuthIdentity, AuthSession, User
 from .schemas import SessionOut, UserOut
 from .service import is_placeholder_email, user_display_name
 
@@ -25,4 +27,11 @@ async def user_out(ctx: Ctx, user: User, email: str) -> UserOut:
         display_name=await user_display_name(ctx, user),
         has_password=bool(user.password_hash),
         email_verified=user.email_verified_at is not None,
+        providers=list(
+            (
+                await ctx.db.execute(
+                    select(AuthIdentity.provider).where(AuthIdentity.user_id == user.id).order_by(AuthIdentity.created_at.asc())
+                )
+            ).scalars()
+        ),
     )
