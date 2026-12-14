@@ -64,7 +64,7 @@ export function sayOf(weeks) {
   return `이번 주 ${cur.days}일 연습했어요. ${bits.join(', ')}.`.replace('고, 맞힌', '고 맞힌');
 }
 
-/** 이번 주 숫자 네 개를 작은 한 줄로. 지난주 이맘때와 견줄 수 있을 때만 ↑↓ */
+/** 이번 주 숫자 네 개를 2×2 큰 타일로. 지난주 이맘때와 견줄 수 있을 때만 ↑↓ */
 function mini(weeks) {
   const cur = weeks[weeks.length - 1]; const prev = prevOf(weeks); const both = comparable(weeks);
   const t = [
@@ -80,28 +80,77 @@ function mini(weeks) {
   }).join('')}</ul>`;
 }
 
-/** 막대(주별 연습한 날 0~7, 이번 주 진한 파랑) + 꺾은선(맞힌 비율, 오른쪽 축). 기록이 한 주뿐이어도 그린다 */
+const DAYS_KO = ['월', '화', '수', '목', '금', '토', '일'];
+/** 이번 주 요일별(월~일): [{ label, items, ok, rate, future, today }] */
+export function daysOf(raw = learnRaw(), now = Date.now()) {
+  const mon = mondayOf(now); const today = dayKey(now);
+  const out = DAYS_KO.map((label, i) => ({ label, t: mon + i * DAY, items: 0, ok: 0, rate: null, future: mon + i * DAY > now, today: dayKey(mon + i * DAY) === today }));
+  for (const e of raw.events || []) {
+    if (e.t < mon || e.t >= mon + 7 * DAY || e.kind === 'speak' || e.kind === 'talk') continue;
+    const d = out[Math.floor((e.t - mon) / DAY)]; d.items += 1; if (e.ok) d.ok += 1;
+  }
+  for (const d of out) d.rate = pct(d.ok, d.items);
+  return out;
+}
+
+const phone = () => typeof matchMedia === 'function' && matchMedia('(max-width: 599.98px)').matches;
+/** 그래프 크기: 폰은 화면의 약 40%(300px 안팎), 넓은 화면은 낮고 넓게 */
+function dims() {
+  return phone() ? { W: 800, H: 700, left: 12, right: 100, top: 120, base: 560, dateY: 62 } : { W: 800, H: 340, left: 12, right: 84, top: 70, base: 268, dateY: 40 };
+}
+/** 그래프 머리줄: 막대·선이 무엇인지 그래프 안에 적는다(따로 범례 줄 없음) */
+function legend(d, barName) {
+  const lx = phone() ? 330 : 270;
+  return `<rect class="nr-bar is-cur" x="${d.left}" y="8" width="26" height="26" rx="6"/><text class="nr-leg" x="${d.left + 38}" y="31">${barName}</text><line class="nr-legline" x1="${lx}" x2="${lx + 40}" y1="21" y2="21"/><text class="nr-leg" x="${lx + 52}" y="31">맞힌 비율</text>`;
+}
+/** 막대 값: 막대가 충분히 크면 막대 안쪽 아래에, 작으면 위에(맞힌 비율 점과 겹치지 않게) */
+function valLabel(cx, yTop, base, cur, v) {
+  const inside = base - yTop >= 56;
+  return `<text class="nr-val${cur ? ' is-cur' : ''}${inside ? ' is-in' : ''}" x="${cx.toFixed(1)}" y="${(inside ? base - 16 : yTop - 12).toFixed(1)}" text-anchor="middle">${v}</text>`;
+}
+const SR = (cap, head, rows) => `<table class="n-vh"><caption>${cap}</caption><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+
+/** 기록이 두 주 미만일 때: 이번 주 요일별 막대(푼 문항 수) + 맞힌 비율 선 */
+function dayChart(days) {
+  const d = dims(); const { W, H, left, right, top, base } = d;
+  const n = days.length; const step = (W - left - right) / n; const bw = step * 0.64;
+  const max = Math.max(5, ...days.map((x) => x.items));
+  const x = (i) => left + step * i + step / 2;
+  const yItem = (v) => base - ((base - top) * v) / max;
+  const yRate = (r) => base - ((base - top) * r) / 100;
+  const grid = [0, 50, 100].map((v) => `<line class="nr-grid${v === 0 ? ' is-base' : ''}" x1="${left}" x2="${W - right}" y1="${yRate(v)}" y2="${yRate(v)}"/><text class="nr-axis" x="${W - right + 10}" y="${yRate(v) + 7}">${v}%</text>`).join('');
+  const bars = days.map((v, i) => (v.items ? `<rect class="nr-bar${v.today ? ' is-cur' : ''}" x="${(x(i) - bw / 2).toFixed(1)}" y="${yItem(v.items).toFixed(1)}" width="${bw.toFixed(1)}" height="${(base - yItem(v.items)).toFixed(1)}" rx="6"/>` : '')).join('');
+  const vals = days.map((v, i) => (v.items ? valLabel(x(i), yItem(v.items), base, v.today, v.items) : '')).join('');
+  const labels = days.map((v, i) => `<text class="nr-date${v.today ? ' is-sel' : ''}${v.future ? ' is-future' : ''}" x="${x(i).toFixed(1)}" y="${base + d.dateY}" text-anchor="middle">${v.label}</text>`).join('');
+  let path = ''; let pen = false;
+  days.forEach((v, i) => { if (v.rate === null) { pen = false; return; } path += `${pen ? 'L' : 'M'}${x(i).toFixed(1)} ${yRate(v.rate).toFixed(1)}`; pen = true; });
+  const dots = days.map((v, i) => (v.rate === null ? '' : `<circle class="nr-dot${v.today ? ' is-sel' : ''}" cx="${x(i).toFixed(1)}" cy="${yRate(v.rate).toFixed(1)}" r="7"/>`)).join('');
+  return `<div class="nr-chart" role="group" aria-label="이번 주 요일별 그래프">
+    <svg viewBox="0 0 ${W} ${H}" class="nr-chart__svg" aria-hidden="true">${legend(d, '푼 문항')}${grid}${bars}${vals}<path class="nr-line" d="${path}"/>${dots}${labels}</svg>
+    ${SR('이번 주 요일별 기록', ['요일', '푼 문항', '맞힌 비율'], days.map((v) => [`${v.label}요일`, `${v.items}개`, v.rate === null ? '기록 없음' : `${v.rate}%`]))}
+  </div>`;
+}
+
+/** 막대(주별 연습한 날 0~7, 이번 주 진한 파랑) + 꺾은선(맞힌 비율, 오른쪽 축). 두 주 이상 쌓였을 때 */
 function chart(weeks, sel) {
-  const W = 800; const H = 320; const left = 12; const right = 84; const top = 40; const base = 250;
-  const plot = W - left - right; const step = plot / weeks.length; const bw = step * 0.56; const n = weeks.length;
+  const d = dims(); const { W, H, left, right, top, base } = d;
+  const step = (W - left - right) / weeks.length; const bw = step * 0.64; const n = weeks.length;
   const x = (i) => left + step * i + step / 2;
   const yDay = (v) => base - ((base - top) * v) / 7;
   const yRate = (r) => base - ((base - top) * r) / 100;
   const grid = [0, 50, 100].map((v) => `<line class="nr-grid${v === 0 ? ' is-base' : ''}" x1="${left}" x2="${W - right}" y1="${yRate(v)}" y2="${yRate(v)}"/><text class="nr-axis" x="${W - right + 10}" y="${yRate(v) + 7}">${v}%</text>`).join('');
-  const bars = weeks.map((w, i) => (w.days ? `<rect class="nr-bar${i === n - 1 ? ' is-cur' : ''}${i === sel ? ' is-sel' : ''}" x="${(x(i) - bw / 2).toFixed(1)}" y="${yDay(w.days).toFixed(1)}" width="${bw.toFixed(1)}" height="${(base - yDay(w.days)).toFixed(1)}" rx="5"/>` : '')).join('');
-  const vals = weeks.map((w, i) => (w.days ? `<text class="nr-val" x="${x(i).toFixed(1)}" y="${(yDay(w.days) - 10).toFixed(1)}" text-anchor="middle">${w.days}</text>` : '')).join('');
-  const dates = weeks.map((w, i) => `<text class="nr-date${i === sel ? ' is-sel' : ''}" x="${x(i).toFixed(1)}" y="${base + 40}" text-anchor="middle">${i === n - 1 ? '이번 주' : md(w.start)}</text>`).join('');
-  let d = ''; let pen = false;
-  weeks.forEach((w, i) => { if (w.rate === null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)} ${yRate(w.rate).toFixed(1)}`; pen = true; });
-  const dots = weeks.map((w, i) => (w.rate === null ? '' : `<circle class="nr-dot${i === sel ? ' is-sel' : ''}" cx="${x(i).toFixed(1)}" cy="${yRate(w.rate).toFixed(1)}" r="${i === sel ? 8 : 6}"/>`)).join('');
-  const table = `<table class="n-vh"><caption>최근 8주 주별 기록</caption><thead><tr><th>주</th><th>연습한 날</th><th>푼 문항</th><th>연습 시간</th><th>맞힌 비율</th></tr></thead><tbody>${weeks.map((w) => `<tr><td>${mdKo(w.start)} 주</td><td>${w.days}일</td><td>${w.items}개</td><td>${w.minutes}분</td><td>${w.rate === null ? '기록 없음' : `${w.rate}%`}</td></tr>`).join('')}</tbody></table>`;
+  const bars = weeks.map((w, i) => (w.days ? `<rect class="nr-bar${i === n - 1 ? ' is-cur' : ''}${i === sel ? ' is-sel' : ''}" x="${(x(i) - bw / 2).toFixed(1)}" y="${yDay(w.days).toFixed(1)}" width="${bw.toFixed(1)}" height="${(base - yDay(w.days)).toFixed(1)}" rx="6"/>` : '')).join('');
+  const vals = weeks.map((w, i) => (w.days ? valLabel(x(i), yDay(w.days), base, i === n - 1, w.days) : '')).join('');
+  const dates = weeks.map((w, i) => `<text class="nr-date${i === sel ? ' is-sel' : ''}" x="${x(i).toFixed(1)}" y="${base + d.dateY}" text-anchor="middle">${i === n - 1 ? '이번 주' : md(w.start)}</text>`).join('');
+  let path = ''; let pen = false;
+  weeks.forEach((w, i) => { if (w.rate === null) { pen = false; return; } path += `${pen ? 'L' : 'M'}${x(i).toFixed(1)} ${yRate(w.rate).toFixed(1)}`; pen = true; });
+  const dots = weeks.map((w, i) => (w.rate === null ? '' : `<circle class="nr-dot${i === sel ? ' is-sel' : ''}" cx="${x(i).toFixed(1)}" cy="${yRate(w.rate).toFixed(1)}" r="${i === sel ? 9 : 7}"/>`)).join('');
   return `<div class="nr-chart" role="group" aria-label="최근 8주 그래프">
     <div class="nr-chart__plot">
-      <svg viewBox="0 0 ${W} ${H}" class="nr-chart__svg" aria-hidden="true">${grid}${bars}${vals}<path class="nr-line" d="${d}"/>${dots}${dates}</svg>
-      <div class="nr-chart__weeks" style="left:${(left / W) * 100}%;right:${(right / W) * 100}%">${weeks.map((w, i) => `<button type="button" data-w="${i}" aria-pressed="${i === sel}" aria-label="${esc(weekLine(w, i === n - 1))}"></button>`).join('')}</div>
+      <svg viewBox="0 0 ${W} ${H}" class="nr-chart__svg" aria-hidden="true">${legend(d, '연습한 날')}${grid}${bars}${vals}<path class="nr-line" d="${path}"/>${dots}${dates}</svg>
+      <div class="nr-chart__weeks" style="left:${(left / W) * 100}%;right:${(right / W) * 100}%;top:${(top / H) * 100}%">${weeks.map((w, i) => `<button type="button" data-w="${i}" aria-pressed="${i === sel}" aria-label="${esc(weekLine(w, i === n - 1))}"></button>`).join('')}</div>
     </div>
-    ${table}
-    <p class="nr-chart__key n-t-body"><span class="nr-keyi"><span class="nr-key nr-key--bar" aria-hidden="true"></span>막대 연습한 날</span><span class="nr-keyi"><span class="nr-key nr-key--line" aria-hidden="true"></span>선 맞힌 비율</span></p>
+    ${SR('최근 8주 주별 기록', ['주', '연습한 날', '푼 문항', '연습 시간', '맞힌 비율'], weeks.map((w) => [`${mdKo(w.start)} 주`, `${w.days}일`, `${w.items}개`, `${w.minutes}분`, w.rate === null ? '기록 없음' : `${w.rate}%`]))}
   </div>`;
 }
 
@@ -127,21 +176,26 @@ function emptyHtml() {
   return `<section class="nr-first"><h2 class="n-t-card">처음이에요</h2><p class="n-t-body">연습을 하면 주마다 푼 문항과 맞힌 비율이 여기에 쌓여요.</p>${nButton({ label: '첫 연습 시작', kind: 'main', href: '#/practice/listen' })}</section>`;
 }
 
-function bodyHtml(weeks, sel) {
+function bodyHtml(weeks, sel, raw) {
   if (!weeks.some(active)) return emptyHtml();
   const n = weeks.length;
-  const kinds = comparable(weeks) ? `<div class="nr-r2__kinds"><h2 class="n-t-card">이번 주 유형별</h2>${kindRows(weeks)}</div>` : '';
+  if (!comparable(weeks)) {
+    return `<section class="nr-r2__chart"><h2 class="n-t-card">이번 주 요일별</h2>${dayChart(daysOf(raw))}</section>
+    ${mini(weeks)}
+    <p class="nr-say n-t-body">${esc(sayOf(weeks))}</p>`;
+  }
   return `<section class="nr-r2__chart"><h2 class="n-t-card">최근 8주</h2><div id="nr-chart">${chart(weeks, sel)}</div><p class="n-t-body nr-weekline" id="nr-weekline" aria-live="polite">${sel === n - 1 ? '' : esc(weekLine(weeks[sel], false))}</p></section>
     ${mini(weeks)}
-    <p class="nr-say n-t-body">${esc(sayOf(weeks))}</p>${kinds}`;
+    <p class="nr-say n-t-body">${esc(sayOf(weeks))}</p><div class="nr-r2__kinds"><h2 class="n-t-card">이번 주 유형별</h2>${kindRows(weeks)}</div>`;
 }
 
 export function render(ctx) {
   const empty = recordState(ctx) === 'empty';
-  const weeks = weeksOf(empty ? { events: [], sessions: [], efforts: [] } : learnRaw());
+  const raw = empty ? { events: [], sessions: [], efforts: [] } : learnRaw();
+  const weeks = weeksOf(raw);
   return `<div class="n-page nr-page nr-r2">
     ${nHead({ title: '주간 추이', back: '#/records' })}
-    <div class="nr-r2__body" id="nr-body">${bodyHtml(weeks, weeks.length - 1)}</div>
+    <div class="nr-r2__body" id="nr-body">${bodyHtml(weeks, weeks.length - 1, raw)}</div>
   </div>`;
 }
 
