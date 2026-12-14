@@ -61,37 +61,42 @@
   .nr-map__body { max-width: none; }
 }
 
-/* ---------- 3. 주간 추이 (숫자 타일 + 8주 막대·점선 + 유형별) ---------- */
+/* ---------- 3. 주간 추이 (큰 그래프: 막대=연습한 날, 선=맞힌 비율 + 한 줄 숫자 + 유형별) ---------- */
 .nr-r2__body { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-.nr-r2__body .nr-say { margin: 0; font-weight: 700; color: var(--n-ink); }
-.nr-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.nr-tile { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: var(--n-r-card); background: var(--n-card); box-shadow: var(--n-raise-soft); color: var(--n-ink); min-width: 0; }
-.nr-tile strong { line-height: 1.2; }
-.nr-r2__grid { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .nr-r2__chart, .nr-r2__kinds { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .nr-r2__chart h2, .nr-r2__kinds h2 { margin: 0; }
 .nr-chart { display: flex; flex-direction: column; gap: 8px; }
+.nr-chart__plot { position: relative; }
 .nr-chart__svg { width: 100%; height: auto; display: block; overflow: visible; }
+.nr-grid { stroke: var(--n-line); stroke-width: 1.5; }
+.nr-grid.is-base { stroke: var(--n-line-input); }
+.nr-axis { font-family: inherit; font-size: 20px; fill: var(--n-ink-sub); }
 .nr-bar { fill: var(--n-blue-soft); }
-.nr-bar.is-sel { fill: var(--n-blue); }
-.nr-line { fill: none; stroke: var(--n-ink); stroke-width: 3; stroke-dasharray: 8 6; stroke-linecap: round; stroke-linejoin: round; }
+.nr-bar.is-cur { fill: var(--n-blue); }
+.nr-bar.is-sel { stroke: var(--n-ink); stroke-width: 3; }
+.nr-line { fill: none; stroke: var(--n-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .nr-dot { fill: var(--n-screen); stroke: var(--n-ink); stroke-width: 3; }
 .nr-dot.is-sel { fill: var(--n-ink); }
-.nr-val, .nr-rate { font-family: inherit; font-size: 20px; fill: var(--n-ink); font-weight: 700; }
-.nr-val { font-weight: 400; }
-.nr-chart__weeks { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0; }
-.nr-date { font-family: inherit; font-size: 22px; fill: var(--n-ink); }
-.nr-date.is-sel { font-weight: 700; }
-.nr-chart__weeks button { position: relative; min-height: 44px; padding: 0; border: 0; background: none; color: var(--n-ink); cursor: pointer; border-radius: var(--n-r-btn); }
-.nr-chart__weeks button > i { position: absolute; left: 20%; right: 20%; top: 8px; height: 4px; border-radius: 2px; background: var(--n-line); }
-.nr-chart__weeks button[aria-pressed="true"] > i { background: var(--n-blue); }
-.n-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nr-val { font-family: inherit; font-size: 22px; fill: var(--n-ink); font-weight: 700; }
+.nr-date { font-family: inherit; font-size: 20px; fill: var(--n-ink); }
+.nr-date.is-sel { font-weight: 800; }
+.nr-chart__weeks { position: absolute; top: 0; bottom: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.nr-chart__weeks button { padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--n-r-btn); min-width: 0; }
 .nr-chart__weeks button:focus-visible { outline: 3px solid var(--n-blue); outline-offset: -3px; }
-.nr-chart__key { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--n-ink); }
+.n-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nr-chart__key { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; color: var(--n-ink); }
+.nr-keyi { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .nr-key { display: inline-block; flex: none; }
-.nr-key--bar { width: 16px; height: 16px; border-radius: 4px; background: var(--n-blue-soft); }
-.nr-key--line { width: 24px; height: 0; border-top: 3px dashed var(--n-ink); margin-left: 12px; }
-.nr-weekline { margin: 0; color: var(--n-ink); }
+.nr-key--bar { width: 16px; height: 16px; border-radius: 4px; background: var(--n-blue); }
+.nr-key--line { width: 24px; height: 0; border-top: 3px solid var(--n-ink); }
+.nr-weekline:empty { display: none; }
+.nr-weekline { margin: 0; color: var(--n-ink); font-weight: 700; }
+.nr-mini { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
+.nr-mini > li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; min-width: 0; color: var(--n-ink); }
+.nr-mini__l { font-size: var(--n-fs-sub); color: var(--n-ink-sub); }
+.nr-mini strong { font-size: var(--n-fs-body); font-weight: 800; }
+.nr-mini__d { font-size: var(--n-fs-sub); font-weight: 700; color: var(--n-blue); }
+.nr-r2__body .nr-say { margin: 0; color: var(--n-ink); }
 .nr-kinds { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--n-line); }
 .nr-kinds > li { border-bottom: 1px solid var(--n-line); }
 .nr-kind { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; min-height: 56px; padding: 10px 0; color: var(--n-ink); text-decoration: none; font-size: var(--n-fs-body); }
@@ -101,18 +106,12 @@
 .nr-kind b { margin: 0; }
 @media (hover: hover) { .nr-kind:hover { background: var(--n-card); } }
 .nr-kind:focus-visible { outline: 3px solid var(--n-blue); outline-offset: 2px; border-radius: var(--n-r-btn); }
-@media (max-width: 599.98px) { .nr-val, .nr-rate { font-size: 30px; } .nr-date { font-size: 28px; } }
+@media (max-width: 599.98px) { .nr-val { font-size: 32px; } .nr-date, .nr-axis { font-size: 27px; } }
 @media (min-width: 600px) {
   .nr-r2.nr-page { gap: 16px; }
   .nr-r2__body { gap: 16px; }
-  .nr-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  .nr-tile { padding: 12px 16px; gap: 2px; }
-  .nr-tile strong { font-size: var(--n-fs-card); }
-  .nr-chart__svg { max-height: 210px; }
+  .nr-mini { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .nr-kind { min-height: 52px; padding: 6px 0; }
-}
-@media (min-width: 1024px) {
-  .nr-r2__grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; align-items: start; }
 }
 
 /* ---------- 4. 어려웠던 말 ---------- */
@@ -172,8 +171,7 @@
   .nr-map__body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .nr-map__body .nr-srows { flex: 1; min-height: 0; overflow-y: auto; }
   .nr-r2 { gap: 12px; }
-  .nr-r2 .nr-chart__svg { max-height: clamp(120px, 26dvh, 210px); }
-  .nr-r2 .nr-tile { padding: 8px 12px; }
+  .nr-r2 .nr-chart__svg { max-height: clamp(200px, 36dvh, 380px); }
   .nr-r2__body { display: flex; flex-direction: column; gap: 12px; }
 }
 @media (min-width: 900px) and (orientation: landscape), (min-width: 1240px) {

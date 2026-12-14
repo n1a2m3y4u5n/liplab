@@ -15,6 +15,7 @@ import { feedbackBox, mountFeedbackBox } from '../feedback-ui.js';
 import authClient from '../auth-client.js';
 import { listTickets } from '../support-client.js';
 import { hasNewAnswer } from '../feedback-store.js';
+import { todayRank } from '../today-rank.js';
 
 export const nd = true;
 
@@ -63,6 +64,21 @@ function weakBox(title) {
   if (!rows.length) return `<h2 class="n-t-card">바로 복습</h2><ul class="nt-weak-list"><li><a class="nt-weak-row" href="${esc(startHref())}"><span class="nt-weak-row__item">오늘의 학습 · ${esc(title)}</span>${nIcon('more', { cls: 'nt-weak-row__more' })}</a></li></ul>`;
   return `<h2 class="n-t-card">약한 부분 바로 복습</h2><ul class="nt-weak-list">${rows.map((r) => `<li><a class="nt-weak-row" href="${esc(redoHref(r))}" aria-label="${esc(`${r.item} ${r.wrong}번 틀림, 다시 풀기`)}"><span class="nt-weak-row__item">${esc(r.item)}</span><span class="nt-weak-row__n num">${r.wrong}번 틀림</span>${nIcon('more', { cls: 'nt-weak-row__more' })}</a></li>`).join('')}</ul><a class="n-btn is-block" href="#/practice/review">복습 전체 보기</a>`;
 }
+/* ───────── 랭킹전 한 줄 칸 ─────────
+ * 오늘 카드의 '오늘의 학습' 단추 아래. 기록·순위는 기존 순위표 계산(today-rank.js)에서 바로 읽는다(기다림 없음).
+ * 칸 높이는 늘 같아서(min-height) 값이 바뀌어도 아래가 밀리지 않는다. 기록이 없거나 인터넷이 없으면 숨기지 않고 '한 판 하기'. */
+const stairs = (step) => `<svg class="nt-rank__stairs" viewBox="0 0 48 32" aria-hidden="true">${[0, 1, 2].map((i) => `<rect x="${i * 17}" y="${22 - i * 10}" width="14" height="${10 + i * 10}" rx="3"${i === step ? ' class="is-me"' : ''}/>`).join('')}</svg>`;
+const upArrow = '<svg class="nt-rank__up-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function rankRow(state) {
+  const r = state === 'offline' ? { kind: 'offline', step: -1 } : todayRank();
+  // 두 조각: 한 줄에 들어가면 가운뎃점으로 잇고, 모자라면 점 없이 두 줄로(점은 CSS가 둘째 조각 앞에 그린다)
+  const two = (a, b) => `<span class="nt-rank__k">${a}</span><span class="nt-rank__k">${b}</span>`;
+  const text = r.kind === 'rank' ? two(`이번 주 랭킹 <span class="num">${r.rank}</span>위`, esc(r.league))
+    : r.kind === 'played' ? two(`랭킹전 최고 <span class="num">${r.best}</span>개`, esc(r.league))
+      : r.kind === 'none' ? two('이번 주 랭킹전 아직 안 했어요', '한 판 하기') : '랭킹전 한 판 하기';
+  const up = r.kind === 'rank' && r.delta ? `<span class="nt-rank__up n-t-sub-b num">${upArrow}<span class="sr-only">지난주보다 </span>${r.delta}<span class="sr-only">위 올랐어요</span></span>` : '';
+  return `<a class="nt-rank" data-kind="${r.kind}" href="#/rank">${r.step >= 0 ? stairs(r.step) : ''}<span class="nt-rank__t n-t-body-b">${text}</span>${up}${nIcon('more', { cls: 'nt-rank__more' })}</a>`;
+}
 let noticeNow = null;
 let shownNotices = []; // 이 화면에서 펼친 공지·지난 공지 보기 상태
 
@@ -97,7 +113,7 @@ function body(state) {
         ${done ? `<span class="nt-today__done" aria-hidden="true">${nIcon('check')}</span>` : ''}
       </div>
       ${focus?.kind === 'eyes' || !sounds ? '' : `<div class="nt-today__sounds">${sounds}</div>`}
-      ${start}
+      <div class="nt-today__act">${start}${rankRow(state)}</div>
     </section>
     <div class="nt-side">
       <section class="nt-box nt-notices" aria-label="공지사항"${cachedNotices().length ? '' : ' hidden'}>${noticeBox(cachedNotices(), noticeNow?.opened)}</section>

@@ -94,3 +94,35 @@ html:is([data-text-scale], [data-big-text]) .nt-week .n-day { width: auto; flex:
   .nt-page .nt-week { grid-column: 2; grid-row: 3; align-self: start; }
   .nt-page .nt-clear { grid-column: 2; grid-row: 4; }
 }
+
+/* 오늘 카드 아래 랭킹전 한 줄 칸: 단추와 같은 줄기에 12px 간격, 칸 높이는 늘 같다(값이 바뀌어도 밀림 없음) */
+.nt-today__act { display: flex; flex-direction: column; gap: 12px; }
+.nt-rank { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; column-gap: 12px; min-height: 72px; padding: 12px 16px; border-radius: var(--n-r-answer); color: var(--n-ink); background: var(--n-raise-face); box-shadow: var(--n-raise-shadow); transition: var(--n-raise-move); }
+@media (hover: hover) { .nt-rank:hover { transform: translateY(-2px); box-shadow: var(--n-raise-shadow-up); } }
+.nt-rank:active { transform: translateY(1px); background: var(--n-raise-face-down); box-shadow: var(--n-raise-shadow-down); }
+@media (prefers-reduced-motion: reduce) { .nt-rank, .nt-rank:hover, .nt-rank:active { transform: none; } }
+/* 내 자리가 없는 칸(기록 없음·인터넷 없음)은 계단 없이 글이 앞에서부터 */
+.nt-rank:is([data-kind="none"], [data-kind="offline"]) { grid-template-columns: minmax(0, 1fr) auto; }
+.nt-rank__stairs { width: 48px; height: 32px; flex-shrink: 0; }
+.nt-rank__stairs rect { fill: var(--n-blue-soft); }
+.nt-rank__stairs rect.is-me { fill: var(--n-ink); }
+.nt-rank__t { min-width: 0; display: flex; flex-wrap: wrap; column-gap: 1.3em; overflow: clip; overflow-wrap: anywhere; }
+.nt-rank__k { max-width: 100%; }
+/* 가운뎃점은 둘째 조각 왼쪽 바깥에 둔다: 같은 줄이면 두 조각 사이에 보이고, 줄이 바뀌면 글 칸 밖이라 잘려서 안 보인다 */
+.nt-rank__k + .nt-rank__k { position: relative; }
+.nt-rank__k + .nt-rank__k::before { content: '·' / ''; position: absolute; left: -0.75em; }
+.nt-rank__up { display: inline-flex; align-items: center; gap: 2px; color: var(--n-ink); white-space: nowrap; }
+.nt-rank__up-ico { width: 20px; height: 20px; color: var(--n-blue); }
+.nt-rank__more { width: 24px; height: 24px; flex-shrink: 0; }
+/* 큰 화면에서 오늘 카드는 오른쪽 상자 높이에 늘어나지 않고 내용만큼만(아래 빈자리 없음) */
+@media (min-width: 600px) { .nt-page .nt-today { align-self: start; } }
+@media (min-width: 600px) { .nt-rank { min-height: 80px; padding: 12px 20px; column-gap: 16px; } }
+/* 두 줄에 걸친 오늘 카드 옆(오른쪽)은 위에서부터 차곡차곡: 남는 높이는 맨 아래 줄이 받아서 상자와 이번 주 사이가 벌어지지 않는다 */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px), (min-width: 720px) and (max-width: 1023.98px) and (max-height: 1100px) {
+  .nt-page { grid-template-rows: auto auto 1fr; }
+}
+/* 글자 크게(150%·200%)일 때: 계단은 빼고, 오른 칸 수는 그 아래, 화살표는 오른쪽 가운데 */
+html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-rank { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
+html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-rank__stairs { display: none; }
+html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-rank__up { grid-column: 1; grid-row: 2; justify-self: start; }
+html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-rank__more { grid-column: 2; grid-row: 1 / span 2; }
