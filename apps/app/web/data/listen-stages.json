@@ -6,8 +6,64 @@
   "listen-1": {
    "title": "소리 알아차리기",
    "files": [
+    "50ba4d28953409b4.m4a",
+    "50ba4d28953409b4.ogg",
+    "85e56a4f69af9eb8.m4a",
+    "85e56a4f69af9eb8.ogg",
+    "c869f711c1e1bdb0.m4a",
+    "c869f711c1e1bdb0.ogg",
+    "a0537ac42ea0a3c8.m4a",
+    "a0537ac42ea0a3c8.ogg",
+    "ebba2046b1fcb4da.m4a",
+    "ebba2046b1fcb4da.ogg",
+    "b7aa958277d5eca5.m4a",
+    "b7aa958277d5eca5.ogg",
+    "0ee8349238f28aa3.m4a",
+    "0ee8349238f28aa3.ogg",
+    "2fa205ff72e68451.m4a",
+    "2fa205ff72e68451.ogg",
+    "d4aee23be4141ca4.m4a",
+    "d4aee23be4141ca4.ogg",
+    "698f9612d5fabc05.m4a",
+    "698f9612d5fabc05.ogg",
+    "376ec5dee3d7f38b.m4a",
+    "376ec5dee3d7f38b.ogg",
+    "832994fa3562870f.m4a",
+    "832994fa3562870f.ogg",
+    "bf31fe04c828f53e.m4a",
+    "bf31fe04c828f53e.ogg",
+    "4fab45cae30d0abb.m4a",
+    "4fab45cae30d0abb.ogg",
+    "994bd4cee621b65e.m4a",
+    "994bd4cee621b65e.ogg",
+    "a70449370786331c.m4a",
+    "a70449370786331c.ogg",
+    "454627339943e87f.m4a",
+    "454627339943e87f.ogg",
+    "0fd21890d9895ed4.m4a",
+    "0fd21890d9895ed4.ogg",
+    "0e2dc6496a92e6e0.m4a",
+    "0e2dc6496a92e6e0.ogg",
+    "4aedd797d64097b9.m4a",
+    "4aedd797d64097b9.ogg",
+    "30e4556a5c3473dd.m4a",
+    "30e4556a5c3473dd.ogg",
+    "89de55bcb2c7addd.m4a",
+    "89de55bcb2c7addd.ogg",
+    "efd23dd5edb260c8.m4a",
+    "efd23dd5edb260c8.ogg",
+    "3ca97889c86d483c.m4a",
+    "3ca97889c86d483c.ogg",
+    "026d8d680a7997e9.m4a",
+    "026d8d680a7997e9.ogg",
     "be6b235a02746233.m4a",
     "be6b235a02746233.ogg",
+    "d963e4ecff2e6698.m4a",
+    "d963e4ecff2e6698.ogg",
+    "292a8c4bec0b7a71.m4a",
+    "292a8c4bec0b7a71.ogg",
+    "30eef53d0b0becf1.m4a",
+    "30eef53d0b0becf1.ogg",
     "4118d67c96ecf149.m4a",
     "4118d67c96ecf149.ogg",
     "6c0cd2af1e1b5cc0.m4a",
@@ -232,7 +288,34 @@
   },
   "listen-6": {
    "title": "실생활",
-   "files": []
+   "files": [
+    "7074a3187094d4ea.m4a",
+    "7074a3187094d4ea.ogg",
+    "22b8cec73a59270f.m4a",
+    "22b8cec73a59270f.ogg",
+    "eb2c90e1b7c34559.m4a",
+    "eb2c90e1b7c34559.ogg",
+    "88589a91417a237b.m4a",
+    "88589a91417a237b.ogg",
+    "77661ec1e1a0c6e7.m4a",
+    "77661ec1e1a0c6e7.ogg",
+    "e0c0e8099bf2ec11.m4a",
+    "e0c0e8099bf2ec11.ogg",
+    "246270e7ea30cb6a.m4a",
+    "246270e7ea30cb6a.ogg",
+    "f18bbd912d9a4018.m4a",
+    "f18bbd912d9a4018.ogg",
+    "921b7e3ba340abb1.m4a",
+    "921b7e3ba340abb1.ogg",
+    "ae5fb1b0529ab53f.m4a",
+    "ae5fb1b0529ab53f.ogg",
+    "5fb6197d9e34562a.m4a",
+    "5fb6197d9e34562a.ogg",
+    "5bda31387519e236.m4a",
+    "5bda31387519e236.ogg",
+    "b994ef29a24d5ebc.m4a",
+    "b994ef29a24d5ebc.ogg"
+   ]
   }
  },
  "steps": [
@@ -240,7 +323,7 @@
    "n": 1,
    "id": "listen-1",
    "title": "소리 알아차리기",
-   "ready": 2,
+   "ready": 12,
    "total": 12,
    "pairs": [
     "L0-0",
@@ -333,7 +416,7 @@
    "n": 6,
    "id": "listen-6",
    "title": "실생활",
-   "ready": 0,
+   "ready": 3,
    "total": 3,
    "pairs": [
     "L6-0",
@@ -352,11 +435,43 @@
     "조용함"
    ],
    "band": "mid",
-   "ready": false,
-   "reason": "device",
-   "missing": [],
-   "items": [],
+   "ready": true,
+   "items": [
+    {
+     "play": "@생활/doorbell/1",
+     "answer": "초인종",
+     "options": [
+      "초인종",
+      "조용함"
+     ]
+    },
+    {
+     "play": "@생활/quiet/1",
+     "answer": "조용함",
+     "options": [
+      "초인종",
+      "조용함"
+     ]
+    },
+    {
+     "play": "@생활/doorbell/2",
+     "answer": "초인종",
+     "options": [
+      "초인종",
+      "조용함"
+     ]
+    },
+    {
+     "play": "@생활/quiet/2",
+     "answer": "조용함",
+     "options": [
+      "초인종",
+      "조용함"
+     ]
+    }
+   ],
    "synthetic": true,
+   "chip": "코드로 만든 소리",
    "humanRecordingWanted": false
   },
   {
@@ -368,11 +483,43 @@
     "전화벨"
    ],
    "band": "high",
-   "ready": false,
-   "reason": "device",
-   "missing": [],
-   "items": [],
+   "ready": true,
+   "items": [
+    {
+     "play": "@생활/doorbell/1",
+     "answer": "초인종",
+     "options": [
+      "초인종",
+      "전화벨"
+     ]
+    },
+    {
+     "play": "@생활/phone/1",
+     "answer": "전화벨",
+     "options": [
+      "초인종",
+      "전화벨"
+     ]
+    },
+    {
+     "play": "@생활/doorbell/2",
+     "answer": "초인종",
+     "options": [
+      "초인종",
+      "전화벨"
+     ]
+    },
+    {
+     "play": "@생활/phone/2",
+     "answer": "전화벨",
+     "options": [
+      "초인종",
+      "전화벨"
+     ]
+    }
+   ],
    "synthetic": true,
+   "chip": "코드로 만든 소리",
    "humanRecordingWanted": false
   },
   {
@@ -384,11 +531,43 @@
     "알람"
    ],
    "band": "high",
-   "ready": false,
-   "reason": "device",
-   "missing": [],
-   "items": [],
+   "ready": true,
+   "items": [
+    {
+     "play": "@생활/boil/1",
+     "answer": "물 끓는 소리",
+     "options": [
+      "물 끓는 소리",
+      "알람"
+     ]
+    },
+    {
+     "play": "@생활/alarm/1",
+     "answer": "알람",
+     "options": [
+      "물 끓는 소리",
+      "알람"
+     ]
+    },
+    {
+     "play": "@생활/boil/2",
+     "answer": "물 끓는 소리",
+     "options": [
+      "물 끓는 소리",
+      "알람"
+     ]
+    },
+    {
+     "play": "@생활/alarm/2",
+     "answer": "알람",
+     "options": [
+      "물 끓는 소리",
+      "알람"
+     ]
+    }
+   ],
    "synthetic": true,
+   "chip": "코드로 만든 소리",
    "humanRecordingWanted": false
   },
   {
@@ -400,11 +579,43 @@
     "이름 부름"
    ],
    "band": "low",
-   "ready": false,
-   "reason": "device",
-   "missing": [],
-   "items": [],
+   "ready": true,
+   "items": [
+    {
+     "play": "@생활/knock3/1",
+     "answer": "문 두드림",
+     "options": [
+      "문 두드림",
+      "이름 부름"
+     ]
+    },
+    {
+     "play": "민수야",
+     "answer": "이름 부름",
+     "options": [
+      "문 두드림",
+      "이름 부름"
+     ]
+    },
+    {
+     "play": "@생활/knock3/2",
+     "answer": "문 두드림",
+     "options": [
+      "문 두드림",
+      "이름 부름"
+     ]
+    },
+    {
+     "play": "영희야",
+     "answer": "이름 부름",
+     "options": [
+      "문 두드림",
+      "이름 부름"
+     ]
+    }
+   ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   },
   {
@@ -416,11 +627,43 @@
     "두 번"
    ],
    "band": "low",
-   "ready": false,
-   "reason": "device",
-   "missing": [],
-   "items": [],
+   "ready": true,
+   "items": [
+    {
+     "play": "@생활/knock1/1",
+     "answer": "한 번",
+     "options": [
+      "한 번",
+      "두 번"
+     ]
+    },
+    {
+     "play": "@생활/knock2/1",
+     "answer": "두 번",
+     "options": [
+      "한 번",
+      "두 번"
+     ]
+    },
+    {
+     "play": "@생활/knock1/2",
+     "answer": "한 번",
+     "options": [
+      "한 번",
+      "두 번"
+     ]
+    },
+    {
+     "play": "@생활/knock2/2",
+     "answer": "두 번",
+     "options": [
+      "한 번",
+      "두 번"
+     ]
+    }
+   ],
    "synthetic": true,
+   "chip": "코드로 만든 소리",
    "humanRecordingWanted": false
   },
   {
@@ -432,11 +675,43 @@
     "짧게"
    ],
    "band": "low",
-   "ready": false,
-   "reason": "device",
-   "missing": [],
-   "items": [],
+   "ready": true,
+   "items": [
+    {
+     "play": "@생활/long/1",
+     "answer": "길게",
+     "options": [
+      "길게",
+      "짧게"
+     ]
+    },
+    {
+     "play": "@생활/short/1",
+     "answer": "짧게",
+     "options": [
+      "길게",
+      "짧게"
+     ]
+    },
+    {
+     "play": "@생활/long/2",
+     "answer": "길게",
+     "options": [
+      "길게",
+      "짧게"
+     ]
+    },
+    {
+     "play": "@생활/short/2",
+     "answer": "짧게",
+     "options": [
+      "길게",
+      "짧게"
+     ]
+    }
+   ],
    "synthetic": true,
+   "chip": "코드로 만든 소리",
    "humanRecordingWanted": false
   },
   {
@@ -448,14 +723,76 @@
     "가나"
    ],
    "band": "low",
-   "ready": false,
-   "reason": "no-sound",
-   "missing": [
-    "가나"
+   "ready": true,
+   "items": [
+    {
+     "play": "가",
+     "answer": "가",
+     "options": [
+      "가",
+      "가나"
+     ]
+    },
+    {
+     "play": "가나",
+     "answer": "가나",
+     "options": [
+      "가",
+      "가나"
+     ]
+    },
+    {
+     "play": "가",
+     "answer": "가",
+     "options": [
+      "가",
+      "가나"
+     ]
+    },
+    {
+     "play": "가나",
+     "answer": "가나",
+     "options": [
+      "가",
+      "가나"
+     ]
+    },
+    {
+     "play": "가",
+     "answer": "가",
+     "options": [
+      "가",
+      "가나"
+     ]
+    },
+    {
+     "play": "가나",
+     "answer": "가나",
+     "options": [
+      "가",
+      "가나"
+     ]
+    },
+    {
+     "play": "가",
+     "answer": "가",
+     "options": [
+      "가",
+      "가나"
+     ]
+    },
+    {
+     "play": "가나",
+     "answer": "가나",
+     "options": [
+      "가",
+      "가나"
+     ]
+    }
    ],
-   "items": [],
    "synthetic": true,
-   "humanRecordingWanted": false
+   "chip": "기계 생성 음성",
+   "humanRecordingWanted": true
   },
   {
    "id": "L1-1",
@@ -466,14 +803,75 @@
     "가나다"
    ],
    "band": "low",
-   "ready": false,
-   "reason": "no-sound",
-   "missing": [
-    "가나",
-    "가나다"
+   "ready": true,
+   "items": [
+    {
+     "play": "가나",
+     "answer": "가나",
+     "options": [
+      "가나",
+      "가나다"
+     ]
+    },
+    {
+     "play": "가나다",
+     "answer": "가나다",
+     "options": [
+      "가나",
+      "가나다"
+     ]
+    },
+    {
+     "play": "가나",
+     "answer": "가나",
+     "options": [
+      "가나",
+      "가나다"
+     ]
+    },
+    {
+     "play": "가나다",
+     "answer": "가나다",
+     "options": [
+      "가나",
+      "가나다"
+     ]
+    },
+    {
+     "play": "가나",
+     "answer": "가나",
+     "options": [
+      "가나",
+      "가나다"
+     ]
+    },
+    {
+     "play": "가나다",
+     "answer": "가나다",
+     "options": [
+      "가나",
+      "가나다"
+     ]
+    },
+    {
+     "play": "가나",
+     "answer": "가나",
+     "options": [
+      "가나",
+      "가나다"
+     ]
+    },
+    {
+     "play": "가나다",
+     "answer": "가나다",
+     "options": [
+      "가나",
+      "가나다"
+     ]
+    }
    ],
-   "items": [],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   },
   {
@@ -485,13 +883,75 @@
     "아—"
    ],
    "band": "low",
-   "ready": false,
-   "reason": "no-sound",
-   "missing": [
-    "아—"
+   "ready": true,
+   "items": [
+    {
+     "play": "아",
+     "answer": "아",
+     "options": [
+      "아",
+      "아—"
+     ]
+    },
+    {
+     "play": "아—",
+     "answer": "아—",
+     "options": [
+      "아",
+      "아—"
+     ]
+    },
+    {
+     "play": "아",
+     "answer": "아",
+     "options": [
+      "아",
+      "아—"
+     ]
+    },
+    {
+     "play": "아—",
+     "answer": "아—",
+     "options": [
+      "아",
+      "아—"
+     ]
+    },
+    {
+     "play": "아",
+     "answer": "아",
+     "options": [
+      "아",
+      "아—"
+     ]
+    },
+    {
+     "play": "아—",
+     "answer": "아—",
+     "options": [
+      "아",
+      "아—"
+     ]
+    },
+    {
+     "play": "아",
+     "answer": "아",
+     "options": [
+      "아",
+      "아—"
+     ]
+    },
+    {
+     "play": "아—",
+     "answer": "아—",
+     "options": [
+      "아",
+      "아—"
+     ]
+    }
    ],
-   "items": [],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   },
   {
@@ -503,14 +963,75 @@
     "네."
    ],
    "band": "low",
-   "ready": false,
-   "reason": "no-sound",
-   "missing": [
-    "네?",
-    "네."
+   "ready": true,
+   "items": [
+    {
+     "play": "네?",
+     "answer": "네?",
+     "options": [
+      "네?",
+      "네."
+     ]
+    },
+    {
+     "play": "네.",
+     "answer": "네.",
+     "options": [
+      "네?",
+      "네."
+     ]
+    },
+    {
+     "play": "네?",
+     "answer": "네?",
+     "options": [
+      "네?",
+      "네."
+     ]
+    },
+    {
+     "play": "네.",
+     "answer": "네.",
+     "options": [
+      "네?",
+      "네."
+     ]
+    },
+    {
+     "play": "네?",
+     "answer": "네?",
+     "options": [
+      "네?",
+      "네."
+     ]
+    },
+    {
+     "play": "네.",
+     "answer": "네.",
+     "options": [
+      "네?",
+      "네."
+     ]
+    },
+    {
+     "play": "네?",
+     "answer": "네?",
+     "options": [
+      "네?",
+      "네."
+     ]
+    },
+    {
+     "play": "네.",
+     "answer": "네.",
+     "options": [
+      "네?",
+      "네."
+     ]
+    }
    ],
-   "items": [],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   },
   {
@@ -599,6 +1120,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": true
   },
   {
@@ -678,6 +1200,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   },
   {
@@ -757,6 +1280,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   },
   {
@@ -836,6 +1360,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": true
   },
   {
@@ -915,6 +1440,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": true
   },
   {
@@ -994,6 +1520,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": true
   },
   {
@@ -1073,6 +1600,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": true
   },
   {
@@ -1152,6 +1680,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": true
   },
   {
@@ -1231,6 +1760,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": true
   },
   {
@@ -1310,6 +1840,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": true
   },
   {
@@ -1398,6 +1929,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": true
   },
   {
@@ -1477,6 +2009,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": true
   },
   {
@@ -1556,6 +2089,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": true
   },
   {
@@ -1644,6 +2178,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": true
   },
   {
@@ -1723,6 +2258,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": true
   },
   {
@@ -1802,6 +2338,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": true
   },
   {
@@ -1881,6 +2418,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": true
   },
   {
@@ -1969,6 +2507,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": true
   },
   {
@@ -2057,6 +2596,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": true
   },
   {
@@ -2145,6 +2685,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": true
   },
   {
@@ -2224,6 +2765,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": true
   },
   {
@@ -2312,6 +2854,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": true
   },
   {
@@ -2382,6 +2925,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   },
   {
@@ -2452,6 +2996,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   },
   {
@@ -2520,6 +3065,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   },
   {
@@ -2588,6 +3134,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   },
   {
@@ -2656,6 +3203,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   },
   {
@@ -2719,6 +3267,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   },
   {
@@ -2806,6 +3355,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   },
   {
@@ -2890,6 +3440,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   },
   {
@@ -2974,6 +3525,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   },
   {
@@ -3061,6 +3613,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   },
   {
@@ -3148,6 +3701,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   },
   {
@@ -3159,11 +3713,59 @@
     "생활 소음"
    ],
    "band": "mid",
-   "ready": false,
-   "reason": "device",
-   "missing": [],
-   "items": [],
+   "ready": true,
+   "items": [
+    {
+     "play": "약은 하루 세 번 드세요",
+     "answer": "조용함",
+     "options": [
+      "조용함",
+      "생활 소음"
+     ]
+    },
+    {
+     "play": "@소음/1/10",
+     "answer": "생활 소음",
+     "options": [
+      "조용함",
+      "생활 소음"
+     ]
+    },
+    {
+     "play": "따뜻한 물 한 잔 주세요",
+     "answer": "조용함",
+     "options": [
+      "조용함",
+      "생활 소음"
+     ]
+    },
+    {
+     "play": "@소음/2/5",
+     "answer": "생활 소음",
+     "options": [
+      "조용함",
+      "생활 소음"
+     ]
+    },
+    {
+     "play": "내일 아침 아홉 시에 만나요",
+     "answer": "조용함",
+     "options": [
+      "조용함",
+      "생활 소음"
+     ]
+    },
+    {
+     "play": "@소음/3/0",
+     "answer": "생활 소음",
+     "options": [
+      "조용함",
+      "생활 소음"
+     ]
+    }
+   ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   },
   {
@@ -3175,11 +3777,59 @@
     "전화 음질"
    ],
    "band": "mid",
-   "ready": false,
-   "reason": "device",
-   "missing": [],
-   "items": [],
+   "ready": true,
+   "items": [
+    {
+     "play": "약은 하루 세 번 드세요",
+     "answer": "보통",
+     "options": [
+      "보통",
+      "전화 음질"
+     ]
+    },
+    {
+     "play": "@전화/1",
+     "answer": "전화 음질",
+     "options": [
+      "보통",
+      "전화 음질"
+     ]
+    },
+    {
+     "play": "따뜻한 물 한 잔 주세요",
+     "answer": "보통",
+     "options": [
+      "보통",
+      "전화 음질"
+     ]
+    },
+    {
+     "play": "@전화/2",
+     "answer": "전화 음질",
+     "options": [
+      "보통",
+      "전화 음질"
+     ]
+    },
+    {
+     "play": "내일 아침 아홉 시에 만나요",
+     "answer": "보통",
+     "options": [
+      "보통",
+      "전화 음질"
+     ]
+    },
+    {
+     "play": "@전화/3",
+     "answer": "전화 음질",
+     "options": [
+      "보통",
+      "전화 음질"
+     ]
+    }
+   ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   },
   {
@@ -3191,11 +3841,43 @@
     "병원 호출"
    ],
    "band": "high",
-   "ready": false,
-   "reason": "device",
-   "missing": [],
-   "items": [],
+   "ready": true,
+   "items": [
+    {
+     "play": "@방송/지하철/1",
+     "answer": "지하철",
+     "options": [
+      "지하철",
+      "병원 호출"
+     ]
+    },
+    {
+     "play": "@방송/병원/1",
+     "answer": "병원 호출",
+     "options": [
+      "지하철",
+      "병원 호출"
+     ]
+    },
+    {
+     "play": "@방송/지하철/2",
+     "answer": "지하철",
+     "options": [
+      "지하철",
+      "병원 호출"
+     ]
+    },
+    {
+     "play": "@방송/병원/2",
+     "answer": "병원 호출",
+     "options": [
+      "지하철",
+      "병원 호출"
+     ]
+    }
+   ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   },
   {
@@ -3283,6 +3965,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   },
   {
@@ -3370,6 +4053,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   },
   {
@@ -3457,6 +4141,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   },
   {
@@ -3544,6 +4229,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   },
   {
@@ -3631,6 +4317,7 @@
     }
    ],
    "synthetic": true,
+   "chip": "기계 생성 음성",
    "humanRecordingWanted": false
   }
  ]

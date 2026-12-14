@@ -29,7 +29,7 @@ export function createListenQuiz({ kind, items, exit, done }) {
         <section class="n-stage" aria-label="소리 듣기">
           <div class="n-topbar">${nQuit({ href: exit })}${nProgress({ value: 1, max: items.length, id: 'lq-progress' })}</div>
           <h1 class="n-stage__q n-t-title">어떤 소리가 들렸어요?</h1>
-          <div class="n-stage__mid">${nPlayer({ id: 'lq-player', syl: it.play ?? it.answer })}</div>${items.synthetic ? '<p class="lq-tag"><span class="nk-tag n-t-sub n-c-sub">기계 생성 음성</span></p>' : ''}
+          <div class="n-stage__mid">${nPlayer({ id: 'lq-player', syl: it.play ?? it.answer })}</div>${items.chip ? `<p class="lq-tag"><span class="nk-tag n-t-sub n-c-sub">${items.chip}</span></p>` : ''}
         </section>
         <section class="n-choose">${answers(it)}</section>
         <p class="sr-only" id="lq-say" role="status"></p>
@@ -92,7 +92,7 @@ function quizFor(ctx) {
   const pair = STAGES.pairs.find((p) => p.id === ctx?.query?.get('pair'));
   if (pair?.ready) {
     const items = Array.from({ length: Math.max(TOTAL_PAIR, pair.items.length) }, (_, i) => pair.items[i % pair.items.length]);
-    items.synthetic = pair.synthetic;
+    items.chip = pair.chip;
     return createListenQuiz({ kind: 'listen', items, exit: '#/practice/listen/units?unit=' + pair.unit, done: '#/practice/complete' });
   }
   return createListenQuiz({ kind: 'listen', items: ITEMS, exit: '#/today', done: '#/practice/complete' });
