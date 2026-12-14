@@ -37,7 +37,7 @@ from ...security.keyring import OWNER_USER
 from ..learners.service import create_learner
 from ..privacy.service import record_consent
 from .models import OAUTH_PROVIDERS, AuthIdentity, AuthSession, OAuthState, User
-from .service import TERMS_VERSION, create_session, find_user
+from .service import PLACEHOLDER_EMAIL_DOMAIN, TERMS_VERSION, create_session, find_user
 
 PROVIDER_LABELS: dict[str, str] = {
     "kakao": "카카오",
@@ -69,7 +69,7 @@ PROVIDER_SPECS: dict[str, ProviderSpec] = {
         authorize_url="https://kauth.kakao.com/oauth/authorize",
         token_url="https://kauth.kakao.com/oauth/token",
         userinfo_url="https://kapi.kakao.com/v2/user/me",
-        scope="profile_nickname account_email",
+        scope="profile_nickname",  # settings.oauth_kakao_scope overrides (see oauth_scope)
     ),
     "naver": ProviderSpec(
         id="naver",
@@ -129,6 +129,13 @@ def provider_credentials(settings: Settings, provider: str) -> tuple[str | None,
     cid = getattr(settings, f"oauth_{provider}_client_id", None)
     sec = getattr(settings, f"oauth_{provider}_client_secret", None)
     return (cid.strip() if cid else None), (sec.get_secret_value().strip() if sec and sec.get_secret_value() else None)
+
+
+def oauth_scope(settings: Settings, provider: str) -> str:
+    """Consent items to ask for. Kakao's are configurable (LIPLAB_OAUTH_KAKAO_SCOPE); the others are fixed."""
+    if provider == "kakao":
+        return (settings.oauth_kakao_scope or "").strip() or PROVIDER_SPECS["kakao"].scope
+    return PROVIDER_SPECS[provider].scope
 
 
 def provider_mode(settings: Settings, provider: str) -> str:
@@ -306,7 +313,7 @@ async def start_oauth(
             "response_type": "code",
             "client_id": cid,
             "redirect_uri": redirect_uri,
-            "scope": spec.scope,
+            "scope": oauth_scope(ctx.settings, provider),
             "state": signed,
             "code_challenge": challenge,
             "code_challenge_method": "S256",
@@ -569,7 +576,7 @@ async def exchange_code(ctx: Ctx, provider: str, code: str, code_verifier: str) 
         acct = data.get("kakao_account") or {}
         prof = acct.get("profile") or {}
         email = acct.get("email") if acct.get("is_email_verified") is True else None
-        name = prof.get("nickname")
+        name = prof.get("nickname") or (data.get("properties") or {}).get("nickname")
     elif provider == "naver":
         resp = data.get("response") or {}
         sub = str(resp.get("id") or "").strip()
@@ -623,7 +630,7 @@ async def complete_oauth_login(
             await ctx.audit("auth.oauth_conflict", outcome="denied", target=f"oauth:{info.provider}")
             raise AppError(409, "OAUTH_EMAIL_EXISTS")
     else:
-        email = f"{info.provider}-{sub_bidx[:12]}@social.liplab.local"
+        email = f"{info.provider}-{sub_bidx[:12]}@{PLACEHOLDER_EMAIL_DOMAIN}"
         bidx = blind_index(ctx.settings.bidx_key_bytes, email)
 
     user_id = uuid7()

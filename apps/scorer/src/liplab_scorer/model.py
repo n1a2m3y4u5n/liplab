@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import struct
 import threading
 import time
@@ -191,19 +192,25 @@ class Engine:
     """Both models in memory once; ``log_probs(wave)`` runs aligner then scorer on the same normalised input.
     Safe to call from the service's 1–2 inference threads (modules are read-only; the encoder cache is per thread)."""
 
-    def __init__(self, aligner_dir: Path, scorer_dir: Path, threads: int, verify: bool = True):
+    def __init__(self, aligner_dir: Path, scorer_dir: Path, threads: int, verify: bool = True, device: str | None = None):
         t0 = time.perf_counter()
+        # "cpu" (default, the validated path) or "cuda" (benchmarks / a GPU machine; scores must be re-checked against
+        # the CPU ones before relying on it). The alignment DP in ctc_align always runs on the CPU.
+        self.device = torch.device(device or os.environ.get("LIPLAB_SCORER_DEVICE") or "cpu")
         torch.set_num_threads(max(1, threads))
         for d in (aligner_dir, scorer_dir):
             check_vocab(d)
         self.aligner, a_sha = load_int8_ctc(aligner_dir, PINNED_SHA256["aligner"] if verify else None)
         self.scorer, s_sha = load_int8_ctc(scorer_dir, PINNED_SHA256["scorer"] if verify else None)
         self.shared = share_feature_encoder(self.aligner, self.scorer)
+        if self.device.type != "cpu":
+            self.aligner.to(self.device)
+            self.scorer.to(self.device)
         self.info = LoadInfo(a_sha, s_sha, round(time.perf_counter() - t0, 2), self.shared is not None, torch.get_num_threads())
 
     @torch.inference_mode()
     def log_probs(self, normalized: "torch.Tensor | object") -> tuple[torch.Tensor, torch.Tensor]:
-        x = torch.as_tensor(normalized, dtype=torch.float32)[None]
+        x = torch.as_tensor(normalized, dtype=torch.float32)[None].to(self.device)
         try:
             a = torch.log_softmax(self.aligner(x).logits[0], dim=-1)
             s = torch.log_softmax(self.scorer(x).logits[0], dim=-1)
@@ -212,4 +219,4 @@ class Engine:
                 self.shared.clear()  # do not keep a learner's audio features around after scoring
         if a.shape[0] != s.shape[0]:
             raise RuntimeError(f"aligner/scorer frame counts differ ({a.shape[0]} vs {s.shape[0]})")
-        return a, s
+        return (a, s) if self.device.type == "cpu" else (a.cpu(), s.cpu())

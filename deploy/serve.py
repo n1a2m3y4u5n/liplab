@@ -27,7 +27,7 @@ from pathlib import Path
 
 from starlette.exceptions import HTTPException
 from starlette.middleware.gzip import GZipMiddleware
-from starlette.responses import PlainTextResponse
+from starlette.responses import PlainTextResponse, RedirectResponse
 from starlette.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -57,6 +57,15 @@ def app_origins() -> frozenset[str]:
     except ValueError:
         items = []
     return frozenset(str(o).rstrip("/") for o in items if o and o != "*")
+
+
+def redirect_hosts() -> frozenset[str]:
+    """LIPLAB_REDIRECT_HOSTS (JSON list of host names, e.g. an old address): answered with 301 to LIPLAB_PUBLIC_BASE_URL + same path."""
+    try:
+        items = json.loads(os.environ.get("LIPLAB_REDIRECT_HOSTS") or "[]")
+    except ValueError:
+        items = []
+    return frozenset(str(h).strip().lower() for h in items if h)
 
 
 CORS_EXPOSE = b"Content-Length, Content-Range, Accept-Ranges, ETag"
@@ -175,6 +184,8 @@ def build_app() -> ASGIApp:
     api = create_app()
     csp = static_csp()
     cors = app_origins()
+    moved = redirect_hosts()
+    canonical = (os.environ.get("LIPLAB_PUBLIC_BASE_URL") or "").rstrip("/")
 
     def web_cache(rel: str) -> str:
         if rel.startswith("assets/"):  # 글꼴·아이콘: 바뀌는 일이 거의 없다
@@ -199,6 +210,12 @@ def build_app() -> ASGIApp:
             await PlainTextResponse("not found", status_code=404)(scope, receive, send)
             return
         path = scope["path"]
+        if moved and canonical:
+            host = dict(scope.get("headers", [])).get(b"host", b"").decode("latin-1").split(":", 1)[0].lower()
+            if host in moved:
+                query = scope.get("query_string", b"").decode("latin-1")
+                await RedirectResponse(f"{canonical}{path}" + (f"?{query}" if query else ""), status_code=301)(scope, receive, send)
+                return
         if path == "/api" or path.startswith("/api/"):
             await api(scope, receive, send)
             return
