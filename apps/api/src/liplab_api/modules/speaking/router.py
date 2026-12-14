@@ -25,6 +25,7 @@ from ..learners.models import LearnerProfile
 from ..learners.service import require_learner
 from .schemas import SpeakingCheckOut, SpeakingHeardOut
 from ...health import wait_for_scorer
+from .recognizer_client import recognizer_for
 from .scorer_client import UNAVAILABLE, UNAVAILABLE_HEARD, scorer_for
 
 router = APIRouter(tags=["speaking"], dependencies=[Depends(user_rate_limit)])
@@ -81,6 +82,19 @@ def analyze(data: bytes) -> dict[str, Any]:
 
 
 QUOTA = "speaking.precise_scores_per_day"
+MAX_EXPECTED = 5
+
+
+def clean_expected(items: list[str]) -> list[str]:
+    """Candidate sentences as sent on: whitespace squeezed, blanks/duplicates dropped, ≤ 5, each ≤ 80 characters."""
+    out: list[str] = []
+    for t in items:
+        t = " ".join((t or "").split())[:MAX_TEXT_CHARS]
+        if any("가" <= c <= "힣" for c in t) and t not in out:
+            out.append(t)
+        if len(out) == MAX_EXPECTED:
+            break
+    return out
 
 
 @router.post(
@@ -137,12 +151,22 @@ async def speaking_check(
 )
 async def speaking_heard(
     request: Request,
+    expected: list[str] = Query(
+        default=[], max_length=5,
+        description="Sentences the learner was expected to say (the answer, or the likely answers; up to 5, each ≤ 80 characters).",
+    ),
     learner: LearnerProfile = Depends(require_learner("speaking")),
     ctx: Ctx = Depends(get_ctx),
 ) -> SpeakingHeardOut:
-    """'이렇게 들렸어요' without a target sentence (conversation answers, free repetition): the scorer's own reading of the
-    recording as Hangul written as pronounced. Same recording rules, gate, rate limits and daily cap as ``/speaking/check``;
-    not metered as a precise score. The text is derived from speech: returned here only, never logged or stored."""
+    """'이렇게 들렸어요' (conversation answers, free repetition): what was said, and with ``?expected=…`` (repeatable, ≤ 5) whether
+    it matches one of those sentences (``recognition.expected``: match / differ / unsure).
+
+    With the GPU recognizer configured (LIPLAB_RECOGNIZER_URL) the text is normal spelled Korean (``engine: "whisper"``) and the
+    verdict comes from reading the recording twice, freely and with the sentences as context. Without it the scorer's own CTC
+    reading is returned (``engine: "ctc"``, written as pronounced, **not reliable: do not show it**, no verdict). If a configured
+    recognizer is down the answer is ``abstain: "unavailable"``, never the CTC text. Same recording rules, gate, rate limits and daily
+    cap as ``/speaking/check``; not metered as a precise score. The text is derived from speech: returned here only, never
+    logged or stored; the expected sentences come in the query string, which the access-log filter drops."""
     media = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
     if media not in ("audio/wav", "audio/x-wav", "audio/wave"):
         raise AppError(415, "UNSUPPORTED_MEDIA")
@@ -150,7 +174,10 @@ async def speaking_heard(
     try:
         async with ctx.state.scoring_gate.slot(ctx.settings.scoring_wait_s):
             stats = await asyncio.to_thread(ctx.state.speaking_analyzer, data)
-            if await wait_for_scorer(request, ctx.settings.scorer_ready_wait_s) == "loading":
+            recognizer = recognizer_for(ctx.state)
+            if getattr(recognizer, "configured", False):
+                result = await recognizer.recognize(data, clean_expected(expected))
+            elif await wait_for_scorer(request, ctx.settings.scorer_ready_wait_s) == "loading":
                 result = UNAVAILABLE_HEARD
             else:
                 result = await scorer_for(ctx.state).recognize(data)
