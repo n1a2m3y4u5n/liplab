@@ -196,6 +196,11 @@ export const p9State = {
   genMeta: null,    // { title, place, myRole, otherRole, model }
 };
 
+/** 보여 줄 대화가 있는지: 장소 장면이거나, 방금 만든 대화(또는 만들지 못해 예시를 보여 드린다고 알린 때)다. 주소로 바로 열면 없음 */
+export function hasDialogue(scene = null) {
+  return !!scene || isGenerated() || !!p9State.genNote || !!p9State.genPromise;
+}
+
 export function isGenerated() {
   return Array.isArray(p9State.customTurns) && p9State.customTurns.length > 0 && Boolean(p9State.genMeta);
 }

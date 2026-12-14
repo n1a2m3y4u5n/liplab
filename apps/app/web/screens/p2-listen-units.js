@@ -5,7 +5,9 @@ import { LISTEN_STEPS } from '../data.js';
 import { haptic } from '../motion.js';
 import { UNIT_CONTRASTS } from './practice-extra.js';
 import STAGES from '../data/listen-stages.json' with { type: 'json' };
-import { recommend, pinPair, learnerEnabled } from '../learner.js';
+import { recommend, pinPair, learnerEnabled, pairDone } from '../learner.js';
+import { isExhibit } from '../exhibit.js';
+import { applyLearning } from '../learn-store.js';
 
 // 소리가 다 있는 짝만 열린다(data/listen-stages.json 의 ready)
 const readyOf = (id) => STAGES.pairs.find((p) => p.id === id)?.ready === true;
@@ -29,7 +31,9 @@ function pairCell(unit, it, stepDone, id, rec) {
     return `<div class="np-pair is-soon${it.set.some((x) => x.length > 1) ? ' is-words' : ''}" role="group" aria-label="${esc(`${it.set.join(', ')}, 곧 열려요`)}"><span class="np-pair__set">${it.set.map((x) => `<span>${esc(x)}</span>`).join(' ')}</span><span class="np-pair__soon n-t-sub">곧 열려요</span></div>`;
   }
   // 학습자 모델이 켜져 있으면 '지금 할 차례'는 모델 추천(또는 내가 고른 짝)이 정한다. 꺼져 있으면 예전 표시 그대로
-  const state = (rec ? rec.id === id : it.current) ? 'now' : it.done || stepDone ? 'done' : '';
+  // 실제 모드의 '다 했어요'는 내 답(첫 시도 8답 85%)으로만 정한다. 시안에 박힌 done 표시는 전시 모드에서만
+  const doneNow = isExhibit() ? it.done || stepDone : pairDone(id);
+  const state = (rec ? rec.id === id : it.current && isExhibit()) ? 'now' : doneNow ? 'done' : '';
   const words = it.set.some((x) => x.length > 1);
   const say = `${it.set.join(', ')} 듣기${state === 'done' ? ', 다 했어요' : state === 'now' ? ', 지금 할 차례예요' : ''}`;
   return `<a class="np-pair${words ? ' is-words' : ''}${state ? ` is-${state}` : ''}" href="#/practice/listen?unit=${unit}&pair=${id}" data-pair="${id}" aria-label="${esc(say)}"><span class="np-pair__set">${it.set.map((x) => `<span>${esc(x)}</span>`).join(' ')}</span>${MARK[state] ?? ''}</a>`;
@@ -42,6 +46,7 @@ const pairs = (n) => {
 const nameOf = (n) => LISTEN_STEPS.find((s) => s.n === n)?.title ?? '';
 
 export function render(ctx) {
+  applyLearning(); // 소리 체크 시작점·내 기록으로 '지금 단계'를 다시 정한다
   const on = firstStep(ctx);
   return `<div class="n-page np-units">
     ${nHead({ title: '듣기', back: '#/practice' })}

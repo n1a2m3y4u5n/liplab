@@ -18,7 +18,7 @@ export function render() {
   const saved = DEVICES.some((d) => d.value === get('lv0', '')) ? get('lv0', '') : '';
   return firstFrame({
     label: '쓰는 기기', skip: { label: '건너뛰기', href: NEXT },
-    body: `${question({ step: 1, title: ['귀에 어떤 기기를', '쓰고 있나요?'], text: ['세 단계만 거치면', `${userName()} 님에게 맞는 연습이 나와요.`] })}
+    body: `${question({ step: 1, title: ['귀에 어떤 기기를', '쓰고 있나요?'], text: ['세 단계만 거치면', userName() ? `${userName()} 님에게 맞는 연습이 나와요.` : '나에게 맞는 연습이 나와요.'] })}
       ${pictureCells({ options: DEVICES, value: saved, label: '쓰는 기기' })}
       <div class="nf-foot"><div class="nf-foot__btns">${nButton({ label: '다음으로', kind: 'main', id: 'o1-next', disabled: !saved })}</div></div>`,
   });

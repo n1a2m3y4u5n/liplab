@@ -4,6 +4,7 @@
 // - 처음 열면 round4/loading2 기반 로딩 화면이 나온 뒤 오늘 화면으로 간다.
 
 import './native/boot.js'; // 앱(Capacitor) 안에서만 동작. 웹에서는 아무 일도 안 함
+import './real-purge.js'; // 실제 모드인데 전시 시안 기록이 남아 있으면 지움(다른 모듈이 저장소를 읽기 전에)
 import { ROUTES, ROUTE_MAP, matchRoute } from './routes.js';
 import { iconButton, progress, setProgress, enhance, installPressFeedback, closeAllOverlays, toast } from './components.js';
 import { initTheme, mountThemeSwitcher } from './theme.js';
@@ -12,6 +13,7 @@ import { applyPrefs } from './screens/dc1-extra.js';
 import { stop as stopTts } from './tts-play.js';
 import authClient from './auth-client.js';
 import { isExhibit, isLoginPreview, installExhibitStyle, applyBaseRecords, applyMemorySeed, installIdleReset, takeResume } from './exhibit.js';
+import { applyRealDefaults } from './real-data.js';
 import { installMotion2, runRouteTransition, enhanceMotion2 } from './motion2.js';
 import { nIcon, nMePhoto, installNd, closeNdOverlays, esc, setShellUser, loginProvider } from './nd.js';
 import { USER } from './data.js';
@@ -65,7 +67,7 @@ function buildShell() {
       <nav class="n-side__menu" aria-label="메뉴">
         ${TABS.map((t) => `<a class="n-side__item" data-tab="${t.id}" href="${t.href}">${nIcon(t.id)}<span>${t.label}</span></a>`).join('')}
       </nav>
-      <a class="n-side__item n-side__me" data-tab="settings" href="#/settings">${nMePhoto()}<span data-n-user>${esc(USER.name)}</span><span class="sr-only"> 프로필</span></a>
+      <a class="n-side__item n-side__me" data-tab="settings" href="#/settings">${nMePhoto()}<span data-n-user>${esc(USER.name || '내 정보')}</span><span class="sr-only"> 프로필</span></a>
     </aside>
 
     <div class="app-col">
@@ -339,6 +341,9 @@ async function boot() {
     installExhibitStyle();
     applyBaseRecords();
     try { await applyMemorySeed(); } catch { /* 시안 데이터가 없어도 앱은 열린다 */ }
+  } else {
+    // 실제 서비스 모드: 시안 값을 지우고 '처음이에요' 상태에서 시작한다(내 기록은 learn-store 가 채운다)
+    applyRealDefaults();
   }
   initTheme();
   applyPrefs();

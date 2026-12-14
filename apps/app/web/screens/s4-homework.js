@@ -4,6 +4,7 @@
 import { nButton, nIcon, esc } from '../nd.js';
 import { toast } from '../components.js';
 import { TODAY, LIP_LESSONS } from '../data.js';
+import { isExhibit } from '../exhibit.js';
 import { haptic } from '../motion.js';
 import { nsHead, nsRow, nsAsk } from './nd-settings.js';
 import authClient from '../auth-client.js';
@@ -73,7 +74,7 @@ const loginPart = (down) => `<section class="ns-join ns-group" style="gap:var(--
     ${down ? '' : nButton({ label: '로그인하기', kind: 'main', block: true, href: '#/auth?next=/settings/homework' })}
   </section>`;
 
-const isSample = (ctx) => ctx?.query?.get('state') === 'on';
+const isSample = (ctx) => ctx?.query?.get('state') === 'on' && isExhibit(); // 본보기는 전시 모드에서만
 
 export function render(ctx) {
   const body = isSample(ctx)

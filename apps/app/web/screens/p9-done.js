@@ -3,7 +3,8 @@ import { nDone, nButton, nIcon, esc } from '../nd.js';
 import { finishSession } from '../learn-store.js';
 import { haptic } from '../motion.js';
 import { store, newCardId } from './dc3-extra.js';
-import { p9State, getActiveTurns, saveCurrentSituation, loadPlaceDialogue } from './p9-data.js';
+import { p9State, getActiveTurns, saveCurrentSituation, loadPlaceDialogue, hasDialogue } from './p9-data.js';
+import { isExhibit } from '../exhibit.js';
 import { findScene } from './p6-situation.js';
 import { nkSaidWave } from './nd-talk-parts.js';
 
@@ -38,6 +39,7 @@ const has = (text) => store.cards.some((c) => c.text === text);
 export function render(ctx) {
   const scene = sceneOf(ctx);
   if (scene && p9State.place !== scene.id) loadPlaceDialogue(scene, ''); // 주소로 바로 들어왔을 때
+  if (!hasDialogue(scene) && !isExhibit()) { setTimeout(() => location.replace('#/practice/my-situation')); return '<div></div>'; } // 만든 대화가 없으면 만들기 화면으로
   const turns = getActiveTurns();
   const mine = [...new Set(turns.filter((t) => t.speaker === 'me').map((t) => t.text))];
   const again = scene ? `#/practice/situation?place=${encodeURIComponent(scene.id)}` : '#/practice/my-situation/play';
@@ -50,6 +52,7 @@ export function render(ctx) {
 }
 
 export function mount(root, ctx) {
+  if (!root.querySelector('.n-done')) return undefined; // 만든 대화가 없어 만들기 화면으로 보냈을 때
   // 이 화면은 어디서 왔는지 기억하지 않아서, X 는 적어 둔 주소로 바로 간다
   root.querySelector('.n-sq.is-quit')?.removeAttribute('data-nav-back');
   const scene = sceneOf(ctx);

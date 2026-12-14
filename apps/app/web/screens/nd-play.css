@@ -519,3 +519,5 @@ html:is([data-text-scale], [data-big-text]) .npl-tabs .n-pick__opt { white-space
   .npl-hubpage .npl-hush { height: 16px; }
   .npl-hubpage .npl-blank { font-size: min(var(--n-fs-card), 19.6cqi); }
 }
+/* 같이 겨루는 사람이 아직 없을 때(순위표가 비어 있음) */
+.npl-board__alone { margin: auto 0; max-width: 28em; color: var(--n-ink-sub); }

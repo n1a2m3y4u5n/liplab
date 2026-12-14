@@ -46,7 +46,16 @@ check('경로를 다 마치면 모델 추천으로 돌아간다', () => {
 });
 check('추천: 고도면 경로, 아니면 모음 짝부터', () => {
   assert.deepEqual(recommend({ events: [], profile: SEV }), { id: 'L0-0', why: 'severe' });
-  assert.deepEqual(recommend({ events: [], profile: {} }), { id: 'L2-0', why: 'start' });
+  assert.deepEqual(recommend({ events: [], profile: {} }), { id: 'L4-0', why: 'start' }); // 소리 체크를 건너뛰면 기본 시작점(낱말·문장)
+});
+check('소리 체크 시작점이 처음 권하는 짝을 정한다(가벼움·중간·고도·건너뛰기)', () => {
+  assert.deepEqual(recommend({ events: [], profile: { startPoint: 4 } }), { id: 'L6-0', why: 'start' }); // 가벼움: 실생활 듣기
+  assert.deepEqual(recommend({ events: [], profile: { startPoint: 3 } }), { id: 'L4-0', why: 'start' }); // 중간: 낱말·문장
+  assert.deepEqual(recommend({ events: [], profile: { startPoint: 2 } }), { id: 'L2-0', why: 'start' }); // 소리 구별: 모음 짝
+  assert.deepEqual(recommend({ events: [], profile: { startPoint: 1 } }), { id: 'L0-0', why: 'severe' }); // 고도: 소리 있음·없음부터
+  assert.deepEqual(recommend({ events: [], profile: { startPoint: 0 } }), { id: 'L0-0', why: 'severe' });
+  assert.deepEqual(recommend({ events: [], profile: {} }), { id: 'L4-0', why: 'start' }); // 건너뛰기 = 기본값
+  assert.equal(recommend({ events: [], profile: { audiogram: { right: ear(80), left: ear(85) }, startPoint: 2 } }).why, 'severe'); // 청력 검사표가 고도면 소리 체크보다 한 칸 낮게 시작
 });
 check('눈으로 먼저: 소리 체크 0, 체크 전 거의 안 들림, 경로 16답 60% 미만', () => {
   assert.equal(eyesFirst({ events: [], profile: { startPoint: 0 } }), true);
@@ -63,7 +72,7 @@ check('진동은 고도 경로의 짝에서만', () => {
 });
 check('저장소에서 읽기(기본 인자)', () => {
   store.set('liplab.dc1.v1', JSON.stringify(SEV));
-  store.set('liplab.learn.v1', JSON.stringify({ events: many('L0-0', 8) }));
+  store.set('liplab.r5.learn.v1', JSON.stringify({ events: many('L0-0', 8) }));
   assert.equal(severeStep().id, 'L0-5');
   store.clear();
 });

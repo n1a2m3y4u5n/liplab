@@ -9,6 +9,7 @@ import authClient from './auth-client.js';
 import { api, ensureLearner } from './api-client.js';
 import { isExhibit } from './exhibit.js';
 import { reviewStore } from './review-store.js';
+import { stepsForStart } from './real-data.js';
 
 const KEY = 'liplab.r5.learn.v1';
 const MAX_EVENTS = 400;
@@ -364,6 +365,11 @@ function snapshotBase() {
   };
 }
 
+/** 소리 체크가 찾은 시작점(저장소 'liplab.dc1.v1' 의 startPoint). 건너뛰었으면 null */
+export function savedStartPoint() {
+  try { const v = JSON.parse(localStorage.getItem('liplab.dc1.v1') || '{}')?.startPoint; return Number.isInteger(v) ? v : null; } catch { return null; }
+}
+
 const monthOfCal = () => {
   const m = /(\d{4})년\s*(\d{1,2})월/.exec(CAL_MONTH.title || '');
   return m ? [Number(m[1]), Number(m[2])] : [new Date().getFullYear(), new Date().getMonth() + 1];
@@ -452,6 +458,8 @@ export function applyLearning() {
     });
 
     // 5b) 듣기 단계: 80% 이상 맞힌 회차마다 지금 단계가 한 칸 나아간다
+    // 실제 모드는 시작점(소리 체크 결과, 건너뛰었으면 기본값)에서 '지금 단계'를 정한다
+    if (!isExhibit()) base.steps = stepsForStart(savedStartPoint());
     LISTEN_STEPS.forEach((x, i) => { x.state = base.steps[i].state; x.progress = base.steps[i].progress ? [...base.steps[i].progress] : undefined; if (!x.progress) delete x.progress; });
     let pass = passedCount('listen');
     while (pass > 0) {
@@ -511,6 +519,27 @@ export function applyLearning() {
     TODAY.review.line = pairs.length ? `복습 예약 · ${pairs[0][0]} 외 ${Math.max(0, pairs.length - 1)}짝` : '복습 예약 없음';
     void resolved;
   } catch { /* 기록 계산이 틀려도 화면은 그대로 */ }
+}
+
+/**
+ * 복습할 짝: 내가 듣기에서 틀린 낱말과 잘못 고른 낱말(최근 것부터). 이후 복습에서 맞힌 짝은 뺀다.
+ * 기록이 없으면 빈 목록(복습 화면이 '오늘은 복습할 짝이 없어요'를 보인다). [{answer, options:[답, 잘못 고른 것]}]
+ */
+export function reviewItems(max = 6) {
+  const s = load();
+  const out = []; const seen = new Set();
+  const fixedAt = new Map(); // 복습에서 맞힌 마지막 때(낱말별)
+  for (const e of s.events) if (e.kind === 'review' && e.ok) fixedAt.set(e.item, e.t);
+  for (let i = s.events.length - 1; i >= 0 && out.length < max; i--) {
+    const e = s.events[i];
+    if ((e.kind !== 'listen' && e.kind !== 'review') || e.ok || !e.chosen || !e.item || e.chosen === e.item) continue;
+    if (!/^[가-힣]{1,4}$/.test(e.item) || !/^[가-힣]{1,4}$/.test(e.chosen)) continue;
+    const key = [e.item, e.chosen].sort().join('|');
+    if (seen.has(key) || (fixedAt.get(e.item) ?? 0) > e.t) continue;
+    seen.add(key);
+    out.push({ answer: e.item, options: [e.item, e.chosen] });
+  }
+  return out;
 }
 
 /** 80% 이상 맞힌 회차 수(단계를 나아가게 하는 회차) */
