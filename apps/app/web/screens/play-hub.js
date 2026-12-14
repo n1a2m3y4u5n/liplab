@@ -5,7 +5,7 @@
 import { nHead, esc, openPanel } from '../nd.js';
 import { GAMES, gameMark, lastPick, rememberPick } from '../curriculum.js';
 import { currPanel, bindCurr, gameTicks } from './curr-parts.js';
-import { QUIZ_ART, SIDE_FACE, NOISE_WORD, svg } from './nd-play-parts.js';
+import { QUIZ_ART, SIDE_FACE, NOISE_WORD, svg } from './nd-play-art.js'; // 게임 데이터·3D 를 끌고 오지 않는 작은 그림 모듈
 
 export const nd = true;
 

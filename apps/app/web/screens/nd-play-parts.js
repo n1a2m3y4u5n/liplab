@@ -28,15 +28,10 @@ export const withRo = (w) => { const t = tail(w); return `${w}${t > 0 && t !== 8
 export const withEul = (w) => `${w}${tail(w) > 0 ? '을' : '를'}`;
 
 /* ───────── 그림 ───────── */
-/** 옆얼굴. 226×310 칸, 어깨 끝은 y 330 */
-export const SIDE_FACE = '<path fill="var(--n-blue-soft)" d="M60.44 308.55C62.39 261.76 54.59 244.21 42.89 224.72C27.3 197.42 31.19 142.83 66.29 103.84L173.52 55.09C193.02 72.64 202.77 92.14 203.74 111.64C204.72 121.38 201.79 125.28 205.69 135.03C210.57 148.68 222.26 162.33 226.16 172.08C229.09 179.87 224.21 183.77 215.44 185.72C213.49 190.6 215.44 194.5 218.37 198.4C222.26 204.25 217.39 208.15 208.62 209.12L187.17 213.02L206.67 220.82C214.47 223.74 216.42 230.57 211.54 236.42C207.64 241.29 211.54 247.14 211.54 254.94C211.54 271.51 192.04 276.38 171.57 273.46C159.87 271.51 154.03 277.36 154.03 308.55H60.44Z"/><path fill="var(--n-ink)" d="M42.89 224.72C11.7 193.52 1.95 129.18 31.19 84.34C60.44 39.5 116.98 21.95 157.92 37.55C179.37 45.35 189.12 58.99 187.17 70.69C184.25 84.34 163.77 84.34 142.33 86.29C132.58 87.26 128.68 94.09 128.68 105.79C128.68 117.48 126.73 125.28 118.93 129.18C113.08 125.28 105.28 125.28 101.38 131.13C95.53 140.88 101.38 156.48 111.13 160.38C109.18 181.82 97.48 209.12 77.99 232.52C66.29 238.37 50.69 234.47 42.89 224.72Z"/><path fill="var(--n-ink)" d="M1.95 330C3.9 304.65 27.3 289.06 60.44 283.21C77.99 304.65 134.53 306.6 154.03 283.21C189.12 289.06 214.47 304.65 218.37 330H1.95Z"/><ellipse cx="184.2" cy="133.1" rx="4.9" ry="7.3" fill="var(--n-ink)"/><path d="M171.57 111.64C178.4 105.79 187.17 105.79 193.99 109.69" fill="none" stroke="var(--n-ink)" stroke-width="5.85" stroke-linecap="round"/>';
-/** 옆얼굴과 소리 없는 말풍선 (놀이 메뉴와 퀴즈 시작 화면) */
-export const QUIZ_ART = (h = 350) => `<svg viewBox="0 0 490 ${h}" preserveAspectRatio="xMinYMax meet" aria-hidden="true">${SIDE_FACE}<path fill="var(--n-screen)" d="M300 116H474A16 16 0 0 1 490 132V218A16 16 0 0 1 474 234H300A16 16 0 0 1 284 218V191L266 179L284 159V132A16 16 0 0 1 300 116Z"/><rect x="315" y="142" width="66" height="66" rx="12" fill="var(--n-blue-soft)"/><rect x="393" y="142" width="66" height="66" rx="12" fill="var(--n-blue-soft)"/></svg>`;
-export const svg = (w, h, inner, par = 'xMinYMin meet') => `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="${par}" aria-hidden="true">${inner}</svg>`;
+import { SIDE_FACE, QUIZ_ART, svg, NOISE_WORD } from './nd-play-art.js';
+export { SIDE_FACE, QUIZ_ART, svg, NOISE_WORD };
 /** 사람 한 명(머리와 둥근 몸). 칸을 꽉 채우고 색은 글자색을 따른다 */
 export const PERSON = '<svg viewBox="0 0 98 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true" fill="currentColor"><circle cx="49" cy="27.5" r="27.5"/><path d="M0 120V113.5A49 49 0 0 1 98 113.5V120Z"/></svg>';
-/** 시끄러운 소리에 가린 말 */
-export const NOISE_WORD = '<svg class="npl-hush" viewBox="0 0 398 86" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M7 43C22.1 5.29 43.68 5.29 58.78 43C73.88 80.71 95.45 80.71 110.55 43C125.65 -5 147.23 -5 162.33 43C177.43 91 199 91 214.1 43C229.2 -5 250.78 -5 265.88 43C280.98 80.71 302.55 80.71 317.65 43C330.6 12.14 347.86 12.14 360.8 43C369.43 63.57 382.37 63.57 391 43"/></svg>';
 
 /* ───────── 눈금 60개 (남은 시간 · 날아간 거리) ───────── */
 export const nTicks = (on = 60, label = '') => `<div class="npl-ticks"${at({ role: label ? 'img' : undefined, 'aria-label': label || undefined, 'aria-hidden': label ? undefined : 'true' })} data-ticks>${Array.from({ length: 60 }, (_, i) => `<i${i < on ? ' class="is-on"' : ''}></i>`).join('')}</div>`;
