@@ -34,6 +34,7 @@
 | `LIPLAB_APP_ASSETS_DIR` | 설정 | (정적 서버 `serve.py`) 앱 자료 목록 `manifest.json`이 있는 폴더 |
 | `LIPLAB_OAUTH_{KAKAO,NAVER,GOOGLE,APPLE}_CLIENT_ID` | 설정 | 소셜 로그인 앱 ID(없으면 그 단추가 꺼짐) |
 | `LIPLAB_OAUTH_{KAKAO,NAVER,GOOGLE,APPLE}_CLIENT_SECRET` | **비밀** | 소셜 로그인 비밀 |
+| `LIPLAB_OAUTH_KAKAO_SCOPE` | 설정 | 카카오 동의 항목(기본 `profile_nickname`). 비즈 앱이 아니면 이메일 동의가 없어서 닉네임만 받고, 이메일 없는 가입은 내부 자리표시 주소로 만들어져 화면에는 안 보이고 계정 삭제는 `삭제`를 입력해 확인함. 권한을 받은 뒤 `profile_nickname account_email`로 |
 | `LIPLAB_OAUTH_APP_BASE` | 설정 | 소셜 로그인 뒤 웹 화면으로 돌아올 위치(`/`) |
 
 ## 메일

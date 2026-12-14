@@ -200,6 +200,9 @@ class Settings(BaseSettings):
     # OAuth 2.0 social login providers (secrets from env only; never printed or committed)
     oauth_kakao_client_id: str | None = None
     oauth_kakao_client_secret: SecretStr | None = None
+    # Kakao consent items. Default asks for the nickname only: an app that is not a Kakao Biz app has no account_email
+    # consent. Add it ("profile_nickname account_email") with LIPLAB_OAUTH_KAKAO_SCOPE once the app has the permission.
+    oauth_kakao_scope: str = "profile_nickname"
     oauth_naver_client_id: str | None = None
     oauth_naver_client_secret: SecretStr | None = None
     oauth_google_client_id: str | None = None
