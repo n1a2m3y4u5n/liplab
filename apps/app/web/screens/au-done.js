@@ -53,5 +53,5 @@ export function mount(root, ctx) {
     });
   }
   check();
-  return () => { alive = false; stopWave(); };
+  return () => { alive = false; stopWave(); document.documentElement.classList.remove('boot-hello'); };
 }

@@ -12,6 +12,9 @@ export const SUPPORT_CATEGORIES = [
   { id: 'other', label: '기타', icon: 'file' },
 ];
 
+/** 문의 폼에 보이는 종류. '제안'은 답이 필요 없는 의견이라 피드백(의견 보내기)으로 옮겼다. 서버의 suggestion 은 옛 문의를 위해 그대로 둔다 */
+export const ASK_CATEGORIES = SUPPORT_CATEGORIES.filter((c) => c.id !== 'suggestion');
+
 export const CATEGORY_LABEL = Object.fromEntries(SUPPORT_CATEGORIES.map((c) => [c.id, c.label]));
 
 export const STATUS_LABEL = {
@@ -29,7 +32,7 @@ async function csrfHeader() {
   return latest.csrfToken ? { 'X-CSRF-Token': latest.csrfToken } : {};
 }
 
-async function reqJson(path, { method = 'GET', body } = {}) {
+export async function reqJson(path, { method = 'GET', body } = {}) {
   const isWrite = !['GET', 'HEAD', 'OPTIONS'].includes(method.toUpperCase());
   const headers = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import math
 import time
@@ -12,7 +13,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from ..errors import problem_body
 from ..ids import uuid7
-from .ratelimit import ip_subject
+from .ratelimit import hit_ip
 
 API_CSP = (
     "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; "
@@ -125,8 +126,20 @@ class EdgeMiddleware:
             await _problem(send_with_headers, 413, "PAYLOAD_TOO_LARGE", request_id)
             return
 
+        # Rate limit before routing. A request that carries a credential is counted per credential first (one account's
+        # flood stops at its own bucket and barely touches the IP's), then against a per-IP ceiling that grows with the
+        # verified accounts behind that IP (a school on one Wi-Fi). Without a credential: the per-IP anon bucket.
+        # A made-up credential only gets its own bucket and still meets the ceiling, which grows only with accounts
+        # the API verified (deps.current_principal). Fine-grained per-account limits run in the routes.
         ip = _client_ip(scope, headers, settings.trusted_ip_header)
-        allowed, retry = fastapi_app.state.limiter.hit("anon.default", ip_subject(ip))
+        state = fastapi_app.state
+        cred = _credential(headers, settings.cookie_name)
+        if cred is not None:
+            allowed, retry = state.limiter.hit("edge.cred", hashlib.sha256(cred).hexdigest()[:32])
+            if allowed:
+                allowed, retry = hit_ip(state, settings, "edge.ip", ip)
+        else:
+            allowed, retry = hit_ip(state, settings, "anon.default", ip)
         if not allowed:
             await _problem(send_with_headers, 429, "RATE_LIMITED", request_id, retry_after=retry)
             return
@@ -192,6 +205,21 @@ class EdgeMiddleware:
                 await _problem(send_with_headers, 413, "PAYLOAD_TOO_LARGE", request_id)
         finally:
             self.inflight -= 1
+
+
+def _credential(headers: dict[bytes, bytes], cookie_name: str) -> bytes | None:
+    """The Bearer token or the session cookie value as sent (not verified here), or None."""
+    auth = headers.get(b"authorization")
+    if auth and auth[:7].lower() == b"bearer " and auth[7:].strip():
+        return auth[7:].strip()
+    cookie = headers.get(b"cookie")
+    if cookie:
+        prefix = cookie_name.encode() + b"="
+        for part in cookie.split(b";"):
+            part = part.strip()
+            if part.startswith(prefix) and len(part) > len(prefix):
+                return part[len(prefix):]
+    return None
 
 
 def _client_ip(scope: Scope, headers: dict[bytes, bytes], trusted: str | None) -> str:

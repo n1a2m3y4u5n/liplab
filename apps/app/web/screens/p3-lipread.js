@@ -6,6 +6,8 @@ import { getAutoplayEnabled, getSavedSoundOn } from '../components.js';
 import { haptic } from '../motion.js';
 import { preload } from '../tts-play.js';
 import { beginSession, logAttempt } from '../learn-store.js';
+import { mountReportCorner } from '../feedback-ui.js';
+import { questionId } from '../feedback-plan.js';
 import { LIP_QUESTIONS } from './practice-extra.js';
 import { openLipSettings, showCam } from './nd-practice-lips.js';
 
@@ -44,6 +46,7 @@ export function mount(root, ctx) {
   const hint = root.querySelector('#np-hint');
   let idx = 0; let judged = false; let timer = 0; let t0 = Date.now();
   const face = bindFace(root.querySelector('#np-face'), { text: () => ITEMS[idx].answer, sound: () => getSavedSoundOn(false), settings: false });
+  const offReport = mountReportCorner(root, () => ({ kind: 'lips', id: questionId('lips', ITEMS[idx].answer) })); // 구석 '이 문제 알리기'
   const box = () => root.querySelector('#np-answers');
   const tiles = () => [...box().querySelectorAll('.n-answer')];
 
@@ -89,7 +92,7 @@ export function mount(root, ctx) {
   gear.addEventListener('click', onGear);
   document.addEventListener('keydown', onKey);
   return () => {
-    clearTimeout(timer); face.destroy();
+    clearTimeout(timer); face.destroy(); offReport();
     root.removeEventListener('click', onClick);
     gear.removeEventListener('click', onGear);
     document.removeEventListener('keydown', onKey);

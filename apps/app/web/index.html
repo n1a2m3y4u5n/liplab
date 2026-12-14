@@ -18,12 +18,14 @@
       if (t === 'bc1' || t === 'bc2' || t === 'bc3') document.documentElement.dataset.theme = t;
       if (m === 'theme' || m === 'd1') document.documentElement.dataset.mascot = m;
       if (q.get('clean') === '1') document.documentElement.dataset.clean = 'true';
+      // 소셜 로그인에서 돌아와 반가워요로 바로 열릴 때: 흰 대기 화면 대신 파도 바탕색으로 시작(au-done 이 떠날 때 지움)
+      if (location.hash.indexOf('#/auth/done') === 0) document.documentElement.classList.add('boot-hello');
     })();
   </script>
   <link rel="stylesheet" href="./tokens.css" />
   <link rel="preload" as="fetch" crossorigin href="/dev-model/mh_head_lite.glb" fetchpriority="high" />
   <link rel="preload" as="fetch" crossorigin href="/dev-model/mh_outfit_web.glb" fetchpriority="high" />
-  <style>#boot-guard{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:var(--n-screen,Canvas)}#boot-guard img{width:160px;height:auto}</style>
+  <style>#boot-guard{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:var(--n-screen,Canvas)}#boot-guard img{width:160px;height:auto}html.boot-hello #boot-guard{background:var(--n-blue-soft,Canvas)}html.boot-hello #boot-guard img{visibility:hidden}</style>
   <link rel="stylesheet" href="./base.css" />
   <link rel="stylesheet" href="./components.css" />
   <link rel="stylesheet" href="./screens.css" />
@@ -52,6 +54,7 @@
   <link rel="stylesheet" href="./screens/nd-settings.css" />
   <link rel="stylesheet" href="./screens/nd-review.css" />
   <link rel="stylesheet" href="./screens/nd-curr.css" />
+  <link rel="stylesheet" href="./screens/nd-feedback.css" />
   <!-- 움직임·입체감 공통 층: 화면 css 보다 뒤 -->
   <link rel="stylesheet" href="./motion.css" />
 </head>

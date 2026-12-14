@@ -10,9 +10,13 @@ import { ensureCards, cardsAt, bigText, oneLine, followKeyboard } from './nd-car
 
 export const nd = true;
 
-// 받아 적기: 브라우저의 음성 인식(SpeechRecognition)으로 상대 말을 글로 바꾼다. 립랩에는 저장하지 않는다.
-// 음성 인식이 없는 기기에서는 상대에게 글로 쓰기를 권한다.
+// 받아 적기: 브라우저의 '기기 안' 음성 인식(SpeechRecognition + processLocally)으로 상대 말을 글로 바꾼다(결정 0021). 립랩에는 저장하지 않는다.
+// 상대 목소리는 그 사람의 개인 정보라 우리 서버로도 보내지 않는다. 기기 안 인식이 안 되는 브라우저에서는 상대에게 글로 쓰기를 권한다.
 const SR = typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
+const LOCAL_ONLY = !!SR && typeof SR.available === 'function' && 'processLocally' in SR.prototype;
+const askLocal = async () => {
+  try { return await Promise.race([SR.available({ langs: ['ko-KR'], processLocally: true }), new Promise((r) => setTimeout(() => r('timeout'), 1500))]); } catch { return 'unavailable'; }
+};
 
 const compose = (side, label) => `<form class="nc-x__compose" data-form="${side}" novalidate><label class="sr-only" for="nc-in-${side}">${label}</label><input class="n-input" id="nc-in-${side}" type="text" autocomplete="off" enterkeyhint="send" maxlength="120" placeholder="여기에 쓰세요"><button type="submit" class="n-btn is-main"><span>보내기</span></button></form>`;
 const textBox = (side) => `<div class="nc-x__text" data-box="${side}"><p class="nc-x__label n-t-sub n-c-sub" data-label="${side}" hidden></p><p class="nc-big" data-big="${side}"></p><p class="nc-x__hint n-t-title n-c-sub" data-hint="${side}"></p></div>`;
@@ -64,7 +68,7 @@ export function mount(root, ctx) {
   const msgs = { me: '', other: '' };
   if (ctx.query.get('state') === 'talk') { msgs.other = HOSPITAL_PHRASES[0].text; msgs.me = QUICK_CARDS[5]; }
   let mode = 'idle'; let turned = true; let kb = false; let heard = ''; let sample = ctx.query.get('state') === 'talk'; let timers = []; let stopWave = () => {};
-  let rec = null; let want = false; let said = ''; // said: 확정된 말, heard: 확정된 말 + 듣는 중인 말
+  let gone = false; let rec = null; let want = false; let said = ''; // said: 확정된 말, heard: 확정된 말 + 듣는 중인 말
 
   const bigs = {};
   ['other', 'me'].forEach((side) => {
@@ -116,12 +120,30 @@ export function mount(root, ctx) {
     heard = ''; said = ''; setMode('idle'); $('[data-speak]').focus({ preventScroll: true });
   };
   const failSpeak = (text) => { stopRec(); heard = ''; said = ''; setMode('idle'); toast(text, { icon: 'info' }); };
-  const speak = () => {
-    if (!SR) { toast('이 기기에서는 받아 적기를 쓸 수 없어요. 글로 써 주세요', { icon: 'info' }); setMode('owrite'); $('#nc-in-other').focus({ preventScroll: true }); return; }
+  const toWrite = (text) => { toast(text, { icon: 'info' }); setMode('owrite'); $('#nc-in-other').focus({ preventScroll: true }); };
+  const speak = async () => {
+    if (!LOCAL_ONLY) { toWrite('이 브라우저에서는 기기 안 받아 적기를 쓸 수 없어요. 글로 써 주세요'); return; }
+    const av = await askLocal();
+    if (gone) return;
+    if (av === 'downloadable' || av === 'downloading') {
+      openAsk({
+        title: '받아 적기 준비', text: '소리가 기기 밖으로 나가지 않게, 한국어 꾸러미(약 60MB)를 한 번만 받아요.',
+        actions: [
+          { label: '받고 시작', onClick: async () => { try { await SR.install({ langs: ['ko-KR'], processLocally: true }); } catch { if (!gone) toWrite('꾸러미를 받지 못했어요. 글로 써 주세요'); return; } if (!gone) startLocal(); } },
+          { label: '글로 쓰기', onClick: () => toWrite('글로 써 주세요') },
+        ],
+      });
+      return;
+    }
+    if (av !== 'available') { toWrite('이 브라우저에서는 기기 안 받아 적기를 쓸 수 없어요. 글로 써 주세요'); return; }
+    startLocal();
+  };
+  const startLocal = () => {
     heard = ''; said = ''; setMode('speak'); haptic('select'); $('[data-speak-end]').focus({ preventScroll: true });
     want = true;
     rec = new SR();
     rec.lang = 'ko-KR'; rec.continuous = true; rec.interimResults = true;
+    rec.processLocally = true; // 소리가 기기 밖으로 나가지 않게
     rec.onresult = (e) => {
       let live = '';
       for (let k = e.resultIndex; k < e.results.length; k += 1) {
@@ -134,7 +156,8 @@ export function mount(root, ctx) {
     };
     rec.onerror = (e) => {
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') failSpeak('마이크가 막혀 있어요. 주소창에서 마이크를 허용해 주세요');
-      else if (e.error === 'network') failSpeak('받아 적기는 인터넷이 필요해요');
+      else if (e.error === 'language-not-supported') failSpeak('이 브라우저에서는 기기 안 받아 적기를 쓸 수 없어요. 글로 써 주세요');
+      else if (e.error === 'network') failSpeak('받아 적기를 쓸 수 없어요. 글로 써 주세요');
       else if (e.error === 'audio-capture') failSpeak('마이크를 찾지 못했어요');
     };
     rec.onend = () => { if (want && rec) { try { rec.start(); } catch { /* 이미 시작됨 */ } } };
@@ -179,7 +202,7 @@ export function mount(root, ctx) {
   const stopKb = followKeyboard(wrap, (on) => { kb = on; draw(); });
   draw();
   return () => {
-    timers.forEach(clearTimeout); stopRec(); stopWave(); stopKb(); bigs.other.end(); bigs.me.end();
+    gone = true; timers.forEach(clearTimeout); stopRec(); stopWave(); stopKb(); bigs.other.end(); bigs.me.end();
     document.removeEventListener('keydown', onKey); pcMq.removeEventListener('change', draw);
   };
 }
