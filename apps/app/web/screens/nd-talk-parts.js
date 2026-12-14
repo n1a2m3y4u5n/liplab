@@ -107,10 +107,12 @@ export function nkCloseX(o) {
 /* ───────── 말하기: 말한 것을 확인하고 나서 넘어간다 (점수 없음) ───────── */
 /**
  * 말하기 단추. 누르면 듣기 시작(빨강, 멈추기), 다시 누르면 끝. 끝나면 onResult({ text, confidence, error, supported })
- * - 브라우저 음성 인식이 있으면 들린 글자를 돌려준다. 없으면 마이크로 듣기만 하고 text 는 비어 있다(supported:false).
+ * - 우리 서버 인식기가 켜져 있으면 서버로, 아니면 기기 안 인식(processLocally)이 되는 브라우저에서만 들린 글자를 돌려준다.
+ *   둘 다 안 되면 마이크로 듣기만 하고 text 는 비어 있다(supported:false). 브라우저 기본 인식(소리가 밖으로 감)은 쓰지 않는다.
+ * - expected: 서버 인식에 알려 줄 기대 문장(문장·목록·그것을 돌려주는 함수). 받아 적은 글은 기대 문장에 끌려가지 않는다.
  * - 마이크를 못 쓰면 단추가 '다음'이 되고, 누를 때만 onSkip 을 부른다. 자동으로 넘어가지 않는다.
  */
-export function bindSay(btn, note, { onResult, onSkip, onStart }) {
+export function bindSay(btn, note, { onResult, onSkip, onStart, expected }) {
   let ctl = null; let rec = null; let busy = false; let dead = false; let open = true;
   const label = (t) => { btn.querySelector('span').textContent = t; };
   const closed = (error) => {
@@ -128,8 +130,10 @@ export function bindSay(btn, note, { onResult, onSkip, onStart }) {
     if (!open) { onSkip(); return; }
     busy = true; onStart?.();
     const heard = await import('../speak-heard.js');
-    if (heard.heardSupported()) {
-      ctl = heard.listen({ onEnd: (res) => { if (res.error === 'denied' || res.error === 'nomic') { if (!dead) closed(res.error); return; } arrive(res); } });
+    const mode = await heard.heardMode();
+    if (dead) return;
+    if (mode !== 'none') {
+      ctl = heard.listen({ mode, expected: typeof expected === 'function' ? expected() : expected, onEnd: (res) => { if (res.error === 'denied' || res.error === 'nomic') { if (!dead) closed(res.error); return; } arrive(res); } });
       busy = false;
     } else {
       const m = await import('../speak-rec.js').catch(() => null);

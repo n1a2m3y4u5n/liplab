@@ -142,11 +142,12 @@ export function mountTalk(view, ctx, scene = null, len = 'long', variant = 0) {
       };
       offSay = bindSay(root.querySelector('#nk-say'), root.querySelector('#nk-note'), {
         onStart: () => { voice.stop(); if (again) off(); },
+        expected: () => { const cur = getActiveTurns()[at]; return [cur.text, cur.altText].filter(Boolean); },
         onSkip: () => { logTalk(at); go(at + 1); },
         onResult: (res) => {
           offSay?.(); offSay = null;
           const target = getActiveTurns()[at].text;
-          if (!res.supported || (res.error === 'network' && !res.text)) { showPanel('none'); return; }
+          if (!res.supported || ((res.error === 'network' || res.error === 'unsupported') && !res.text)) { showPanel('none'); return; }
           if (!usable(res)) { showPanel('low'); return; }
           const cmp = compare(target, res.text);
           root.querySelector('#nk-line').outerHTML = nkMarked(cmp.words);

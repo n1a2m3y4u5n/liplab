@@ -90,15 +90,17 @@ export function mount(root, ctx) {
   area.addEventListener('input', () => { s.text = area.value; sync(); fit(); if (area.value) stop(); });
   play();
 
-  /* 말해서 적기: 브라우저 음성 인식이 있을 때만 보인다 */
+  /* 말해서 적기: 우리 서버 인식기나 기기 안 인식이 될 때만 보인다 */
   const dict = root.querySelector('#nk-dict'); let ctl = null;
-  import('../speak-heard.js').then((m) => {
-    if (!m.heardSupported()) return;
+  import('../speak-heard.js').then(async (m) => {
+    const mode = await m.heardMode();
+    if (mode === 'none') return;
     dict.hidden = false;
     dict.addEventListener('click', () => {
       if (ctl) { ctl.stop(); return; }
       dict.setAttribute('aria-pressed', 'true'); dict.querySelector('span').textContent = '다 말했어요';
       ctl = m.listen({
+        mode,
         onEnd: (res) => {
           ctl = null; dict.setAttribute('aria-pressed', 'false'); dict.querySelector('span').textContent = '말해서 적기';
           if (res.error === 'denied' || res.error === 'nomic') { pii.hidden = false; pii.textContent = '마이크를 쓸 수 없어서 말해서 적기는 쉬어요'; return; }
