@@ -29,7 +29,7 @@ export const ROUTES = [
   { id: 'T3', path: '/cards', title: '카드', group: '1층 · 하단 5탭과 설정', layout: 'tab', tab: 'cards',
     summary: '직접 입력 큰 글씨 + 자주 쓰는 대화 카드 6장 + 마주 보고 글로·함께 카드', load: () => import('./screens/t3-cards.js') },
   { id: 'T4', path: '/records', title: '기록', group: '1층 · 하단 5탭과 설정', layout: 'tab', tab: 'records',
-    summary: '네 유형 진척, 연습 달력, 헷갈린 짝, 어려웠던 말 모음, 병원 보고서', load: () => import('./screens/t4-records.js') },
+    summary: '네 유형 진척, 연습 달력, 헷갈린 짝, 어려웠던 말 모음', load: () => import('./screens/t4-records.js') },
   { id: 'H1', path: '/settings', title: '프로필과 설정', group: '1층 · 하단 5탭과 설정', layout: 'tab', tab: 'settings',
     summary: '내 정도 프로필, 접근성 빠른 조절, 숙제 연결, 요금제, 데이터', load: () => import('./screens/h1-settings.js') },
 
@@ -78,8 +78,6 @@ export const ROUTES = [
     summary: '새 목소리·소음 조건 전이 결과와 힘듦 추이', load: () => import('./screens/r2-trends.js') },
   { id: 'R3', path: '/records/hard-words', title: '어려웠던 말', group: '2층 · 기록 세부', layout: 'sub', tab: 'records', back: '#/records',
     summary: '연습 중 표시해 둔 낱말과 문장 목록, 찾기, 묶어서 복습하기', load: () => import('./screens/r3-hard-words.js') },
-  { id: 'R4', path: '/records/report', title: '병원 보고서', group: '2층 · 기록 세부', layout: 'sub', tab: 'records', back: '#/records',
-    summary: '최근 4주 연습·헷갈린 짝·조건별 기록 1장 인쇄·공유', load: () => import('./screens/r4-report.js') },
 
   // 2층 · 설정 세부 (6)
   { id: 'S1', path: '/settings/profile', title: '내 듣기 정보', group: '2층 · 설정 세부', layout: 'sub', tab: 'settings', back: '#/settings',
@@ -97,7 +95,7 @@ export const ROUTES = [
 
   // 인증 · 로그인·가입·복구 (4)
   { id: 'AU1', path: '/auth', title: '로그인', group: '인증 · 로그인과 계정', layout: 'onboard', back: '#/today',
-    summary: '앱 첫 관문: 카카오·네이버·구글·애플 로그인, 이메일로 계속', load: () => import('./screens/au-start.js') },
+    summary: '앱 첫 관문: 카카오·네이버·구글 로그인(공식 로고). 이메일 로그인은 이 기기에서 쓴 적이 있을 때만 작은 링크', load: () => import('./screens/au-start.js') },
   { id: 'AU2', path: '/auth/email', title: '이메일 로그인', group: '인증 · 로그인과 계정', layout: 'onboard', back: '#/auth',
     summary: '이메일·비밀번호 가입과 로그인, 비밀번호 보기, 칸별 오류 안내', load: () => import('./screens/au-email.js') },
   { id: 'AU3', path: '/auth/reset', title: '비밀번호 찾기', group: '인증 · 로그인과 계정', layout: 'onboard', back: '#/auth/email',

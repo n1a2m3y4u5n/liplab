@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -10,7 +11,7 @@ import pytest
 from starlette.testclient import TestClient
 
 from conftest import new_key
-from liplab_api.config import REPO_ROOT
+from liplab_api.config import REPO_ROOT, Settings
 
 APP = "capacitor://localhost"
 GLB = bytes(range(256)) * 40  # 10 240 bytes, every byte value appears
@@ -29,6 +30,11 @@ def served(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     (tmp_path / "app-assets" / "manifest.json").write_text(
         json.dumps({"version": 1, "files": [{"path": "/dev-model/mh_head_web.glb", "size": len(GLB)}]}), encoding="utf-8"
     )
+    # Isolation: the developer's local apps/api/.env (LIPLAB_DEV_KEYS and friends) and any LIPLAB_* already in the shell
+    # must not leak in. No env file at all, then every setting this test relies on is set below.
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
+    for name in [k for k in os.environ if k.startswith("LIPLAB_")]:
+        monkeypatch.delenv(name)
     for k, v in {
         "LIPLAB_ENV": "test", "LIPLAB_KEK_V1": new_key(), "LIPLAB_BIDX_KEY": new_key(), "LIPLAB_IP_HMAC_KEY": new_key(),
         "LIPLAB_DATABASE_URL": f"sqlite+aiosqlite:///{(tmp_path / 'x.db').as_posix()}",
@@ -112,3 +118,26 @@ def test_origins_come_from_the_environment(served: TestClient, monkeypatch: pyte
     assert mod.app_origins() == frozenset()  # a wildcard is never honoured
     monkeypatch.delenv("LIPLAB_APP_ORIGINS")
     assert "capacitor://localhost" in mod.app_origins()
+
+
+def test_old_host_is_redirected_to_the_public_address(served: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LIPLAB_PUBLIC_BASE_URL", "https://liplab.example")
+    monkeypatch.setenv("LIPLAB_REDIRECT_HOSTS", '["old.liplab.example"]')
+    client = TestClient(sys.modules["serve_under_test"].build_app(), base_url="https://testserver")
+    r = client.get("/api/v1/health?x=1", headers={"Host": "old.liplab.example"}, follow_redirects=False)
+    assert r.status_code == 301 and r.headers["location"] == "https://liplab.example/api/v1/health?x=1"
+    r2 = client.get("/", headers={"Host": "old.liplab.example"}, follow_redirects=False)
+    assert r2.status_code == 301 and r2.headers["location"] == "https://liplab.example/"
+    # the real address and unknown hosts are untouched
+    assert client.get("/", headers={"Host": "liplab.example"}, follow_redirects=False).status_code == 200
+    assert client.get("/app-assets/other.json", follow_redirects=False).status_code == 404
+
+
+def test_account_pages_reach_the_api(served: TestClient) -> None:
+    """The web account-deletion page (Google Play asks for it) and the mail confirmation links live in the API app."""
+    r = served.get("/account/delete")
+    assert r.status_code == 200 and 'action="/account/delete"' in r.text
+    assert served.get("/account/page.css").status_code == 200
+    assert served.get("/account/verify?token=x").status_code in (200, 400, 404, 410)  # answered by the API, not the static app
+    assert "<title>x</title>" not in served.get("/account/verify?token=x").text
+    assert "<title>x</title>" in served.get("/").text  # the app screen is untouched

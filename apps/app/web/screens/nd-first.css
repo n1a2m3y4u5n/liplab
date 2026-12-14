@@ -62,17 +62,20 @@ div.nf-form { gap: 12px; } /* 단추만 있는 묶음 */
   .nf-auth__side, .nf-auth.is-start .nf-auth__side { grid-template-columns: minmax(0, 400px); padding: 24px 32px; }
 }
 
-/* 회사 로그인 단추: 색은 회사마다 정해진 값 */
+/* 회사 로그인 단추: 바탕·글자·테두리·로고는 각 사 브랜드 가이드 값(출처는 brand-logos.js 머리말).
+   로고는 왼쪽에 고정, 글자는 단추 가운데. 세 단추는 높이·모서리가 같다(.n-btn). */
 .nf-social { display: flex; flex-direction: column; gap: 8px; }
 @media (min-width: 600px) { .nf-social { gap: 12px; } }
-.nf-social .n-btn { width: 100%; background: var(--nf-co-bg); color: var(--nf-co-ink); }
-.nf-social .n-btn[data-provider="kakao"] { --nf-co-bg: #FEE500; --nf-co-ink: #191919; }
-.nf-social .n-btn[data-provider="naver"] { --nf-co-bg: #02853C; --nf-co-ink: #FFFFFF; }
-.nf-social .n-btn[data-provider="google"] { --nf-co-bg: #FFFFFF; --nf-co-ink: #1F1F1F; box-shadow: inset 0 0 0 1.5px #747775; }
-.nf-social .n-btn[data-provider="apple"] { --nf-co-bg: #000000; --nf-co-ink: #FFFFFF; }
+.nf-social .n-btn { position: relative; width: 100%; padding-inline: 52px; background: var(--nf-co-bg); color: var(--nf-co-ink); box-shadow: inset 0 0 0 1px var(--nf-co-line, transparent); }
+.nf-social .nf-co-logo { position: absolute; left: 20px; top: 50%; translate: 0 -50%; flex: none; }
+.nf-social .n-btn[data-provider="naver"] .nf-co-logo { left: 22px; } /* N은 16px: 다른 로고(20px)와 가운데 선을 맞춘다 */
+.nf-social .n-btn[data-provider="kakao"] { --nf-co-bg: #FEE500; --nf-co-ink: rgba(0, 0, 0, 0.85); }
+.nf-social .n-btn[data-provider="naver"] { --nf-co-bg: #03C75A; --nf-co-ink: #FFFFFF; }
+.nf-social .n-btn[data-provider="google"] { --nf-co-bg: #FFFFFF; --nf-co-ink: #1F1F1F; --nf-co-line: #747775; }
 .nf-social .n-btn:active:not(:disabled) { background: var(--nf-co-bg); }
 .nf-social .n-btn:disabled { background: var(--n-line); color: var(--n-ink-sub); box-shadow: none; }
-@media (hover: hover) { .nf-social .n-btn:hover:not(:disabled) { background: var(--nf-co-bg); filter: brightness(0.96); } .nf-social .n-btn[data-provider="apple"]:hover:not(:disabled) { filter: none; opacity: 0.86; } }
+.nf-social .n-btn:disabled .nf-co-logo { opacity: 0.45; }
+@media (hover: hover) { .nf-social .n-btn:hover:not(:disabled) { background: var(--nf-co-bg); filter: brightness(0.96); } }
 
 .nf-or { display: flex; align-items: center; gap: 12px; }
 .nf-or::before, .nf-or::after { content: ""; flex: 1; height: 1px; background: var(--n-line); }

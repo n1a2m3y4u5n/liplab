@@ -1,19 +1,19 @@
 // H1 · 프로필 (피그마 '설정' 페이지 확정 화면)
-// 이름표를 누르면 내 계정. 글자 크기 · 진동 · 연습 알림은 여기서 바로, 나머지는 다섯 줄로 들어간다.
-import { nIcon, nPhoto, nSwitch, setShellUser, esc } from '../nd.js';
+// 이름표를 누르면 내 계정. 진동 · 연습 알림은 여기서 바로, 나머지는 다섯 줄로 들어간다.
+import { nIcon, nMePhoto, nSwitch, setShellUser, esc, loginProvider } from '../nd.js';
 import { prefs, getNotifyTime, setNotifyTime, NOTIFY_TIMES } from './dc1-extra.js';
 import { haptic } from '../motion.js';
 import { applyLearning } from '../learn-store.js';
 import authClient from '../auth-client.js';
-import { nsHead, nsRow, nsSizes, bindPrefs, askChoice, userName } from './nd-settings.js';
+import { nsHead, nsRow, sizeName, bindPrefs, askChoice, userName } from './nd-settings.js';
 
 export const nd = true;
 
 let lastTime = NOTIFY_TIMES[1];
 
-const ROWS = [
+const rows = () => [
   { icon: 'listen', label: '내 듣기 정보', href: '#/settings/profile' },
-  { icon: 'view', label: '보기·접근성', href: '#/settings/accessibility' },
+  { icon: 'view', label: '보기·접근성', note: sizeName(), href: '#/settings/accessibility' },
   { icon: 'homework', label: '숙제', href: '#/settings/homework' },
   { icon: 'plan', label: '요금제', href: '#/settings/plans' },
   { icon: 'help', label: '도움말과 문의', href: '#/settings/help' },
@@ -31,10 +31,10 @@ export function render() {
   return `<div class="n-page ns-page ns-home">
     <h1 class="sr-only">프로필과 설정</h1>
     ${nsHead({ back: '#/today' })}
-    <a class="ns-me" href="#/settings/account">${nPhoto('ns-me__photo')}<span class="ns-me__text"><strong class="ns-me__name n-t-title" id="h1-name">${esc(userName())}</strong><span class="n-t-sub n-c-sub">내 계정 보기</span></span>${nIcon('more', { cls: 'ns-me__more' })}</a>
+    <a class="ns-me" href="#/settings/account">${nMePhoto('ns-me__photo', loginProvider(authClient.getCachedSession()))}<span class="ns-me__text"><strong class="ns-me__name n-t-title" id="h1-name">${esc(userName())}</strong><span class="n-t-sub n-c-sub">내 계정 보기</span></span>${nIcon('more', { cls: 'ns-me__more' })}</a>
     <div class="ns-two">
-      <section class="ns-col" aria-label="바로 바꾸기">${nsSizes()}<div class="ns-tiles" id="h1-tiles">${tiles()}</div></section>
-      <nav class="ns-rows" aria-label="설정">${ROWS.map(nsRow).join('')}</nav>
+      <section class="ns-col" aria-label="바로 바꾸기"><div class="ns-tiles" id="h1-tiles">${tiles()}</div></section>
+      <nav class="ns-rows" aria-label="설정">${rows().map(nsRow).join('')}</nav>
     </div>
   </div>`;
 }
@@ -58,7 +58,7 @@ export function mount(root, ctx) {
   root.addEventListener('n-switch', onSwitch); root.addEventListener('click', onClick);
 
   const name = root.querySelector('#h1-name');
-  const paintName = (snap) => { const n = userName(snap); name.textContent = n; setShellUser({ name: n }); };
+  const paintName = (snap) => { const n = userName(snap); name.textContent = n; setShellUser({ name: n, provider: loginProvider(snap) }); };
   const offAuth = authClient.subscribe(paintName);
   authClient.getSession();
   return () => { offPrefs(); offAuth(); root.removeEventListener('n-switch', onSwitch); root.removeEventListener('click', onClick); };

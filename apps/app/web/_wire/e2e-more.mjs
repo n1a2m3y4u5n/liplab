@@ -37,11 +37,6 @@ await page.waitForTimeout(500);
 await go('#/records/trends');
 log('추이(평정 뒤)', (await text()).slice(0, 220));
 
-// 3) 보고서: 저장
-await go('#/records/report');
-const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }).catch(() => null), page.click('#r4-pdf')]);
-log('보고서 다운로드', dl ? dl.suggestedFilename() : '없음');
-await page.screenshot({ path: `${outPrefix}-report.png`, fullPage: true });
 
 // 4) 함께 카드 링크 → 새 탭에서 열기
 await go('#/cards/together');

@@ -15,7 +15,7 @@ import authClient from './auth-client.js';
 import { isExhibit, isLoginPreview, installExhibitStyle, applyBaseRecords, applyMemorySeed, installIdleReset, takeResume } from './exhibit.js';
 import { applyRealDefaults } from './real-data.js';
 import { installMotion2, runRouteTransition, enhanceMotion2 } from './motion2.js';
-import { nIcon, nPhoto, installNd, closeNdOverlays, esc } from './nd.js';
+import { nIcon, nMePhoto, installNd, closeNdOverlays, esc, setShellUser, loginProvider } from './nd.js';
 import { USER } from './data.js';
 import { installBackKey, takeHold } from './back-key.js';
 import { installDevice } from './device.js';
@@ -48,8 +48,14 @@ async function loginGate(path) {
 }
 // 인터넷 없이도 쓰는 화면: 대화 카드, 기기에 남은 기록, 이미 받은 짝으로 하는 복습(소리 파일이 없으면 기기 음성으로 읽는다)
 const OFFLINE_SAFE_PATHS = new Set(['/today', '/cards', '/cards/show', '/cards/across', '/cards/edit', '/cards/together',
-  '/practice', '/practice/review', '/practice/complete', '/records', '/records/words', '/records/report', '/error']);
+  '/practice', '/practice/review', '/practice/complete', '/records', '/records/words', '/error']);
 
+
+/** 옆 메뉴(PC)·나 화면의 계정 자리: 로그인한 사람의 이름(소셜 닉네임, 없으면 '내 계정')과 로그인한 회사 로고 */
+authClient.subscribe((snap) => {
+  if (!snap.loaded) return;
+  setShellUser({ name: snap.authenticated && snap.user ? authClient.formatAccountLabel(snap.user) : (USER.name || '내 정보'), provider: loginProvider(snap) });
+});
 
 function buildShell() {
   const app = document.getElementById('app');
@@ -61,7 +67,7 @@ function buildShell() {
       <nav class="n-side__menu" aria-label="메뉴">
         ${TABS.map((t) => `<a class="n-side__item" data-tab="${t.id}" href="${t.href}">${nIcon(t.id)}<span>${t.label}</span></a>`).join('')}
       </nav>
-      <a class="n-side__item n-side__me" data-tab="settings" href="#/settings">${nPhoto()}<span data-n-user>${esc(USER.name || '내 정보')}</span><span class="sr-only"> 프로필</span></a>
+      <a class="n-side__item n-side__me" data-tab="settings" href="#/settings">${nMePhoto()}<span data-n-user>${esc(USER.name || '내 정보')}</span><span class="sr-only"> 프로필</span></a>
     </aside>
 
     <div class="app-col">
@@ -95,6 +101,10 @@ function parseHash() {
   const [p, q = ''] = raw.split('?');
   let path = p.startsWith('/') ? p : `/${p}`;
   if (path === '/explore') path = '/practice/situation';
+  if (path === '/records/report') { // 병원 보고서는 없앴다: 기록으로
+    path = '/records';
+    try { history.replaceState(null, '', '#/records'); } catch { /* ignore */ }
+  }
   if (path === '/play/doka') {
     path = '/play';
     try { history.replaceState(null, '', '#/play'); } catch { /* ignore */ }

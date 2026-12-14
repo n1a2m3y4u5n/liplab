@@ -13,7 +13,7 @@ primary_region = "nrt"
   LIPLAB_ENV = "prod"
   LIPLAB_SCORER_PORT = "8100"
   LIPLAB_SCORER_BIND = "::"          # Fly 사설망(IPv6). 공개 [[services]]/[http_service] 를 만들지 않는다
-  LIPLAB_SCORER_WORKERS = "1"        # 일꾼 수. 기계 CPU 가 8개 이상이면 2
+  LIPLAB_SCORER_WORKERS = "2"        # 일꾼 수(측정: CPU는 2개가 1개보다 약 35% 많이 끝냄, 4개는 오히려 느림)
   LIPLAB_SCORER_QUEUE = "4"          # 기다리는 요청 수, 넘으면 즉시 busy(API 가 "잠시 뒤" 로 답함)
   LIPLAB_SCORER_REQUEST_TIMEOUT_S = "20"
   LIPLAB_DGOP_DIR = "/app/models"
@@ -30,5 +30,5 @@ primary_region = "nrt"
     grace_period = "120s"            # 모델 읽기 + 예열(처음 50초 걸린 적 있음)
 
 [[vm]]
-  size = "performance-4x"            # 전용 CPU 4개 이상 권장. 공유 CPU 에서는 문장 하나가 5초를 넘을 수 있다
+  size = "performance-8x"            # 전용 CPU 8개 권장(lab-sub 측정: 일꾼 1~2개, 초당 2~4회). 공유 CPU에서는 문장 하나가 5초를 넘을 수 있다
   memory = "4096mb"

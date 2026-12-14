@@ -23,10 +23,11 @@ export function userName() {
 export const draft = { email: '' };
 const COPY = '<p class="nf-wave__copy">입모양이 보이기 <br class="nf-br-pc">시작하는 순간까지</p>';
 /** band: 태블릿 띠 높이 'tall' 480 | 'mid' 400 | 'short' 320. start 는 로그인 첫 화면(휴대폰 띠도 높다) */
-export function authFrame({ band = 'tall', start = false, back, title, text = '', body, id }) {
+/** hideTitle: 제목은 화면 읽기에만(로그인 첫 화면은 로고 아래 바로 단추) */
+export function authFrame({ band = 'tall', start = false, back, title, hideTitle = false, text = '', body, id }) {
   return `<div class="nf-auth is-${band}${start ? ' is-start' : ''}"${at({ id })}>${voyageHtml({ copy: COPY })}<section class="nf-auth__side"><div class="nf-auth__body">
     <div class="nf-auth__top">${back ? `<div class="nf-auth__bar"><a class="nf-link is-back"${at({ href: back.href, id: back.id })}>${nIcon('back')}<span>${esc(back.label)}</span></a>${logo}</div>` : logo}
-    <h1 class="n-t-title">${esc(title)}</h1>${text ? `<p class="n-t-body n-c-sub nf-pre">${esc(text)}</p>` : ''}</div>
+    <h1 class="${hideTitle ? 'sr-only' : 'n-t-title'}">${esc(title)}</h1>${text ? `<p class="n-t-body n-c-sub nf-pre">${esc(text)}</p>` : ''}</div>
     ${body}
   </div></section></div>`;
 }
@@ -34,6 +35,10 @@ export const note = (msg, { role = 'status' } = {}) => `<p class="nf-note n-t-su
 export const serverDownNote = () => note(authClient.SERVER_DOWN_MSG);
 export const orLine = (text) => `<p class="nf-or n-t-sub n-c-sub"><span>${esc(text)}</span></p>`;
 export const links = (list, label) => `<nav class="nf-links" aria-label="${esc(label)}">${list.map((l) => `<a class="nf-link"${at({ href: l.href, id: l.id })}>${esc(l.label)}</a>`).join('')}</nav>`;
+/** 이 기기에서 이메일 계정으로 로그인한 적이 있는지. 로그인 화면에서 이메일 단추를 뺐기 때문에 그런 사람에게만 작은 링크를 남긴다. */
+const EMAIL_KEY = 'liplab.auth.email.v1'; // auth-client.js setSignedIn 도 같은 열쇠로 적는다
+export function rememberEmailLogin() { try { localStorage.setItem(EMAIL_KEY, '1'); } catch { /* 저장소 없음 */ } }
+export function usedEmailLogin() { try { return localStorage.getItem(EMAIL_KEY) === '1'; } catch { return false; } }
 export const contactLink = (from) => ({ label: '문의하기', href: `#/help/contact?category=account&from=${from}` });
 
 export const emailField = ({ id, value = draft.email } = {}) => `<div class="n-field"><label class="n-field__label" for="${id}">이메일</label><input class="n-input"${at({ id, name: 'email', type: 'email', inputmode: 'email', autocomplete: 'email', placeholder: '예: name@example.com', value, required: true })}></div>`;
