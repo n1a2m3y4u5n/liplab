@@ -52,7 +52,7 @@ const plans = (per) => PLANS.map((p, i) => plan(p, i, per)).join('');
 
 function intro() {
   return `${nsHead({ title: '요금제 소개', back: '#/settings/plans', plainBack: true })}
-    <div class="ns-intro__top"><div class="ns-intro__text"><h2 class="n-t-card">지금은 모두 무료예요</h2><p class="ns-intro__note">아래는 출시 뒤 요금이에요. 세금 포함이고, <br class="ns-only-small"/>60일 전에 먼저 알려 드려요.</p></div>${nsToggle({ options: [{ value: 'month', label: '한 달' }, { value: 'year', label: '1년' }], value: 'month', label: '내는 기간', id: 's5-per' })}</div>
+    <div class="ns-intro__top"><div class="ns-intro__text"><h2 class="n-t-card">지금은 모두 무료예요</h2></div>${nsToggle({ options: [{ value: 'month', label: '한 달' }, { value: 'year', label: '1년' }], value: 'month', label: '내는 기간', id: 's5-per' })}</div>
     <div class="ns-plans" id="s5-plans">${plans('month')}</div>`;
 }
 
