@@ -1,12 +1,12 @@
 // H1 · 프로필 (피그마 '설정' 페이지 확정 화면)
 // 이름표를 누르면 내 계정. 진동 · 연습 알림은 여기서 바로, 나머지는 다섯 줄로 들어간다.
 import { nIcon, nMePhoto, nSwitch, nButton, setShellUser, esc, loginProvider } from '../nd.js';
-import { prefs } from './dc1-extra.js';
+import { prefs, get, set } from './dc1-extra.js';
 import { status as notifyStatus, enable as notifyEnable, disable as notifyDisable, openOsSettings, devSoon } from '../notify.js';
 import { haptic } from '../motion.js';
 import { applyLearning } from '../learn-store.js';
 import authClient from '../auth-client.js';
-import { nsHead, nsRow, sizeName, bindPrefs, askChoice, userName } from './nd-settings.js';
+import { nsHead, nsRow, nsSwitchRow, sizeName, bindPrefs, askChoice, userName } from './nd-settings.js';
 import { versionLine, mountVersion } from './s7-version.js';
 import { listTickets } from '../support-client.js';
 import { hasNewAnswer } from '../feedback-store.js';
@@ -32,7 +32,8 @@ const rows = () => [
   { icon: 'help', label: '문의하기', href: '#/help/contact?from=/settings', dot: newAnswer },
   { icon: 'report', label: '사용 기록 보내기', note: usageLabel(usage.level()), id: 'h1-usage' }, // 버튼: 누르면 고르는 창
 ];
-const rowHtml = (r) => nsRow(r).replace('</span>', `</span>${r.dot ? '<span class="fb-dot" aria-hidden="true"></span><span class="sr-only">새 답이 있어요</span>' : ''}`);
+const rowHtml = (r) => nsRow(r).replace('</span>', `</span>${r.dot ? '<span class="fb-dot" aria-hidden="true"></span><span class="sr-only">새 답이 있어요</span>' : ''}`)
+  + (r.label === '요금제' ? nsSwitchRow({ label: '출시 소식 한 번 받기', on: !!get('launchNews', false), id: 'h1-news' }) : ''); // 요금제 소개는 바로 열리고, 소식 받기는 이 줄 바로 아래
 
 /** 스위치 아래 한 줄 안내(굵은 이름 + 작은 설명 줄이 아니라 따로 놓은 한 줄) */
 function bellNote() {
@@ -83,6 +84,7 @@ export function mount(root, ctx) {
   }
   const offPrefs = bindPrefs(root, (k) => { if (k === 'vib') paint('[data-ns-pref="vib"]'); });
   const onSwitch = async (e) => {
+    if (e.target.id === 'h1-news') { set('launchNews', e.detail.on); haptic('select'); return; }
     if (e.target.id !== 'h1-bell') return;
     haptic('select');
     if (e.detail.on) {

@@ -35,7 +35,7 @@ const TABS = [
 ];
 // 로그인 필수(사장님 12-10 "메뉴로 들어가려면 로그인 필수로"): 아래 경로만 로그인 없이 열린다.
 // 서버가 꺼진 시연 환경에서는 막지 않고 그대로 연다(앱을 아예 못 쓰는 일을 막음).
-const PUBLIC_PATHS = new Set(['/auth', '/auth/email', '/auth/reset', '/auth/done', '/help/contact', '/help/contact/done', '/cards/view', '/error']);
+const PUBLIC_PATHS = new Set(['/auth', '/auth/email', '/auth/reset', '/auth/done', '/help/contact', '/cards/view', '/error']);
 async function loginGate(path) {
   if (PUBLIC_PATHS.has(path)) return true;
   if (path === '/settings/account' && /[?&]view=terms/.test(location.hash)) return true; // 가입하기 전에도 약관은 읽을 수 있어야 한다
@@ -109,7 +109,7 @@ function installFeedbackEntry() {
 function parseHash() {
   const raw = location.hash.replace(/^#/, '');
   if (!raw || raw === '/') return { path: '/today', query: new URLSearchParams(), isRoot: true };
-  const [p, q = ''] = raw.split('?');
+  let [p, q = ''] = raw.split('?');
   let path = p.startsWith('/') ? p : `/${p}`;
   if (path === '/explore') path = '/practice/situation';
   if (path === '/records/report') { // 병원 보고서는 없앴다: 기록으로
@@ -119,6 +119,11 @@ function parseHash() {
   if (path === '/settings/help') { // 옛 '문의 및 리뷰' 중간 화면은 없앴다: 문의 폼으로
     path = '/help/contact';
     try { history.replaceState(null, '', '#/help/contact'); } catch { /* ignore */ }
+  }
+  if (path === '/help/contact/done' || path === '/help/inquiries') { // 접수 확인·내 문의 목록은 문의하기 화면의 '내 문의' 칸으로 합쳤다
+    path = '/help/contact';
+    q = 'tab=mine';
+    try { history.replaceState(null, '', '#/help/contact?tab=mine'); } catch { /* ignore */ }
   }
   if (path === '/play/doka') {
     path = '/play';

@@ -2927,12 +2927,6 @@ a.v4-stepper-row.is-endless:hover {
   font-weight: 800;
   color: var(--c-ok-ink);
 }
-.app .cs-done-page {
-  min-height: calc(100dvh - 48px);
-  display: grid;
-  place-items: center;
-}
-
 /* G2 / G7 막다른 화면 방지 보조 링크 줄 */
 .app .gm1-sub-links {
   display: grid;
@@ -3034,7 +3028,6 @@ a.v4-stepper-row.is-endless:hover {
   .app[data-screen="P9-1"] .card { padding: 14px 18px !important; }
 
   .app[data-screen="P4"] .page { gap: 14px !important; padding-bottom: 12px !important; }
-  .app[data-screen="CS2"] .cs-done-page { min-height: calc(100dvh - 88px) !important; }
 }
 
 /* 12-10 FX4 3차 마감 보정 (G0 일러스트 겹침 해소 · G8 .gm2-mode-tab · P5/T3 카드 높이 · 마지막 44px/15px 0건화) */

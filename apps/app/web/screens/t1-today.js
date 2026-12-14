@@ -195,7 +195,7 @@ export function mount(root, ctx) {
     listTickets().then((list) => {
       if (!alive || !hasNewAnswer(list || [])) return;
       const top = root.querySelector('.nt-top'); if (!top || top.querySelector('.nt-answer')) return;
-      top.insertAdjacentHTML('beforeend', `<a class="nt-answer" href="#/help/inquiries">${nIcon('inquiry')}<span class="nt-answer__t">문의에 답이 왔어요</span><span class="fb-dot" aria-hidden="true"></span>${nIcon('more', { cls: 'nt-answer__more' })}</a>`);
+      top.insertAdjacentHTML('beforeend', `<a class="nt-answer" href="#/help/contact?tab=mine">${nIcon('inquiry')}<span class="nt-answer__t">문의에 답이 왔어요</span><span class="fb-dot" aria-hidden="true"></span>${nIcon('more', { cls: 'nt-answer__more' })}</a>`);
     }).catch(() => {});
   }
   root.addEventListener('click', onClick);

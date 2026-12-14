@@ -1,6 +1,6 @@
 // CS1 · 문의하기 (피그마 '설정' 확정 화면): PC는 새 문의와 내 문의를 나란히, 휴대폰·태블릿은 나눠 보기
 // 답이 필요한 1:1(안 됨·계정·결제·오류)만 여기서 받는다. 답 없이 보내는 의견은 '의견 보내기'(feedback-ui.js). 나 목록의 '문의하기'가 이 화면으로 바로 온다.
-// 보내고 나면 화면을 옮기지 않고 그 자리에서 알려 준다. cs-done.js · cs-list.js 도 이 화면을 쓴다.
+// 보내고 나면 화면을 옮기지 않고 그 자리에서 알려 준다. 옛 '문의 접수'·'내 문의' 화면은 없앴다: 주소 ?tab=mine 이 '내 문의' 칸으로 연다(옛 #/help/inquiries 도 여기로 넘어온다).
 // ?state=sample 은 서버 없이 보는 본보기.
 import { nButton, nField, nIcon, nEmpty, esc } from '../nd.js';
 import { toast } from '../components.js';
@@ -63,7 +63,7 @@ const mailRows = (guest) => (guest
 /** 앱 밖에서 직접 메일로 문의하고 싶은 사람: 눌러서 메일 앱, 주소 글자는 길게 눌러 복사, 복사 단추도 있다 */
 const directMail = () => `<div class="ns-directmail"><span class="n-t-sub n-c-sub">메일로 직접 문의하기</span><span class="ns-directmail__row"><a class="ns-directmail__a n-t-body" id="cs-mailto" href="${esc(mailtoHref({ build: BUILD_ID, native: isNativeApp(), platform: platform() }))}">${esc(SUPPORT_EMAIL)}</a><button type="button" class="ns-small ns-directmail__copy" id="cs-copy-mail">복사</button></span></div>`;
 
-export function render(ctx) { return view(ctx, 'new'); }
+export function render(ctx) { return view(ctx, ctx?.query?.get('tab') === 'mine' ? 'mine' : 'new'); }
 
 export function bindContact(root, ctx) {
   const $ = (s) => root.querySelector(s);

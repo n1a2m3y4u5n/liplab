@@ -14,7 +14,7 @@ const SIZES = { phone: [390, 844], tab: [834, 1194], pc: [1440, 900] };
 const ROUTES = [
   { id: 'P7 복습', url: '/practice/review' },
   { id: 'R3 어려웠던 말', url: '/records/hard-words' },
-  { id: 'CS3 내 문의', url: '/help/inquiries', mock: { '/support/tickets': [] }, xPanel: true },
+  { id: 'CS3 내 문의', url: '/help/contact?tab=mine', mock: { '/support/tickets': [] }, xPanel: true },
   { id: 'P8 마친 연습 없음', url: '/practice/complete' },
   { id: 'RK4 순위표', url: '/rank/board', xPanel: true, yPanel: true }, // 순위표 위쪽 칸 안에서 가운데
   { id: 'T3 카드', url: '/cards', yPanel: true, xPanel: true },
