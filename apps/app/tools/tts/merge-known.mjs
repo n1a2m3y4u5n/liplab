@@ -25,7 +25,7 @@ if (dev && audio) {
   const man = JSON.parse(readFileSync(manPath, 'utf8')); const have = new Set(man.items.map((i) => i.key)); let n = 0;
   for (const r of rows) {
     for (const ext of ['m4a', 'ogg']) if (existsSync(join(audio, `${r.key}.${ext}`))) copyFileSync(join(audio, `${r.key}.${ext}`), join(dev, `${r.key}.${ext}`));
-    if (!have.has(r.key)) { man.items.push({ key: r.key, text: r.text, speaker: 'F', categories: ['ttsfix-games'], dur_s: r.dur_s, whisper_ok: false }); n += 1; }
+    if (!have.has(r.key)) { man.items.push({ key: r.key, text: r.text, speaker: 'F', categories: ['ttsfix-games'], dur_s: r.dur_s, whisper_ok: r.whisper_ok === true }); n += 1; }
   }
   man.total = man.items.length;
   writeFileSync(manPath, JSON.stringify(man, null, 1), 'utf8');
