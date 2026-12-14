@@ -4,7 +4,7 @@
 /* ---------- 1. 두 사람 틀: 위쪽 줄 · 상대 칸 · 내 칸 ---------- */
 /* 들을 차례(listen)는 상대 칸이, 말할 차례(speak)는 내 칸이 하늘색으로 커진다 */
 .nk-talk { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; background: var(--n-screen); color: var(--n-ink); word-break: keep-all; overflow-wrap: anywhere; }
-.nk-top { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding: var(--n-top) var(--n-pad-x) 0; }
+.nk-top { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 8px 12px; padding: var(--n-top) var(--n-pad-x) 0; }
 .nk-top__title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nk-top .n-progress { grid-column: 1 / -1; grid-row: 2; }
 .nk-past { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: 48px; border-radius: var(--n-r-btn); color: var(--n-ink); white-space: nowrap; }
@@ -27,7 +27,6 @@
   .nk-top { grid-column: 1 / -1; grid-template-columns: 48px minmax(0, 1fr) minmax(0, 480px) minmax(108px, 1fr) 48px; column-gap: 12px; padding: 0 56px; }
   .nk-talk.is-listen .nk-top { background: none; }
   .nk-top .n-progress { grid-column: 3; grid-row: 1; }
-  .nk-past { grid-column: 4 / -1; justify-self: end; }
   .nk-them, .nk-me { padding: 56px; }
   .nk-talk.is-listen .nk-them { border-radius: 0 var(--n-r-card) 0 0; }
   .nk-talk.is-speak .nk-me { border-radius: var(--n-r-card) 0 0 0; }
@@ -99,7 +98,7 @@
   .nk-note { text-align: left; }
 }
 
-/* 지난 말 · 전에 만든 상황: PC·태블릿은 오른쪽, 휴대폰은 아래쪽 */
+/* 전에 만든 상황: PC·태블릿은 오른쪽, 휴대폰은 아래쪽 */
 .n-over.nk-side { padding: 0; align-items: flex-end; }
 .n-over.nk-side .n-win { max-width: none; border-radius: var(--n-r-card) var(--n-r-card) 0 0; padding: 20px 20px calc(var(--n-safe-b) + 32px); max-height: 80dvh; gap: 0; box-shadow: none; }
 @media (min-width: 600px) {
@@ -107,16 +106,26 @@
   .n-over.nk-side .n-win { width: 520px; max-height: none; height: 100%; border-radius: var(--n-r-card) 0 0 var(--n-r-card); padding: 20px 56px 56px 32px; }
 }
 @media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) { .n-over.nk-side .n-win { padding-right: 32px; } }
-.nk-past__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 104px; padding: 16px 0; border-bottom: 1.5px solid var(--n-line); word-break: keep-all; }
-.nk-past__row:last-child { border-bottom: 0; }
-.nk-past__row p + p { margin-top: 4px; }
-.nk-past__play .n-round__stop { display: none; }
-.nk-past__play.is-playing { background: var(--n-blue); color: var(--n-ink-on); }
-.nk-past__play.is-playing .n-round__stop { display: block; }
-.nk-past__play.is-playing .n-round__go { display: none; }
+
+/* ---------- 말한 뒤 확인: 이렇게 들렸어요 + 같고 다른 낱말 + 다음·다시 말하기 ---------- */
+.nk-heardbox { display: flex; flex-direction: column; gap: 16px; }
+.nk-heardtext { word-break: keep-all; overflow-wrap: anywhere; }
+.nk-verdict { display: flex; align-items: center; gap: 12px; }
+.nk-verdict:focus { outline: none; }
+.nk-verdict .n-ico { flex-shrink: 0; width: 32px; height: 32px; }
+.nk-refnote { margin-top: -4px; }
+.nk-marked { text-wrap: balance; }
+/* 다르게 들린 낱말: 굵게 + 밑줄 + 파랑(색만으로 구분하지 않는다) */
+.nk-diff { background: none; color: var(--n-blue); font-weight: 800; text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 8px; }
+/* 말한 뒤에는 문장을 줄이고 위로 붙여서 단추까지 한 화면에 보이게 */
+.nk-talk.is-checked .nk-sayline { flex: 0 0 auto; justify-content: flex-start; padding: 4px 0 16px; gap: 8px; }
+.nk-talk.is-checked .nk-sayline .n-t-practice { font-size: var(--n-fs-title); line-height: 1.3; letter-spacing: -0.045em; }
+.nk-heardbox .nk-acts { flex-wrap: wrap; }
+.nk-heardbox .nk-acts > * { flex: 1 1 160px; }
 
 /* ---------- 2. 상황 대화: 장소 고르기 ---------- */
 .nk-places { margin-top: 20px; }
+.nk-places__len { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
 .nk-places .n-rows > .n-row:last-child { border-bottom: 1.5px solid var(--n-line); }
 .nk-places__new { margin-top: 32px; }
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .nk-places .n-rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; } .nk-places__new { align-self: flex-start; min-width: 408px; } .nk-places { margin-top: 32px; } }
@@ -234,3 +243,45 @@ html:is([data-text-scale], [data-big-text]) .nk-choices > * { padding-left: 4px;
 /* 기기 글자가 아주 클 때: 문장 조각이 화면 밖으로 밀리지 않게 줄을 바꾼다 */
 html:is([data-text-scale], [data-big-text]) .nk-sent__part { flex-wrap: wrap; }
 html:is([data-text-scale], [data-big-text]) .nk-sent .n-t-practice { overflow-wrap: anywhere; }
+
+/* ---------- 내 상황 만들기: 자유롭게 적는 큰 칸 + 선택해서 더하기 ---------- */
+.nk-free__main { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+.nk-free__label { display: block; }
+.nk-free__box { display: flex; flex-direction: column; border-radius: var(--n-r-answer); background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--n-line-input); }
+.nk-free__box:focus-within { box-shadow: inset 0 0 0 3px var(--n-blue); }
+.nk-free__area { display: block; width: 100%; min-height: 160px; max-height: 50dvh; padding: 16px 16px 8px; border: 0; background: none; color: var(--n-ink); font-family: inherit; resize: none; overflow-y: auto; caret-color: var(--n-blue); }
+.nk-free__area:focus { outline: none; }
+.nk-free__area::placeholder { color: var(--n-ink-sub); opacity: 1; }
+.nk-free__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px 12px 16px; min-height: 60px; }
+.nk-free__mic { min-height: 48px; padding: 0 16px; gap: 8px; }
+.nk-free__mic[hidden] { display: none; }
+.nk-free__mic[aria-pressed="true"] { background: var(--n-screen); box-shadow: inset 0 0 0 3px var(--n-blue); }
+.nk-free__count { margin-left: auto; }
+.nk-pii { color: var(--n-ink); }
+.nk-pii[hidden] { display: none; }
+.nk-more { display: flex; flex-direction: column; gap: 24px; margin-top: 32px; }
+.nk-group { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.nk-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.nk-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 16px; border-radius: var(--n-r-full); background: var(--n-card); color: var(--n-ink); box-shadow: inset 0 0 0 1.5px var(--n-line); }
+button.nk-chip { cursor: pointer; }
+button.nk-chip[aria-pressed="true"] { background: var(--n-screen); box-shadow: inset 0 0 0 3px var(--n-blue); color: var(--n-blue); }
+.nk-chip.is-added { padding-right: 4px; background: var(--n-screen); box-shadow: inset 0 0 0 3px var(--n-blue); }
+.nk-chip.is-added > span { overflow-wrap: anywhere; }
+.nk-chip__x { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: -4px 0; border-radius: var(--n-r-full); color: var(--n-ink); }
+.nk-chip__x .n-ico { width: 20px; height: 20px; }
+.nk-short { min-height: 48px; max-width: 320px; }
+.nk-adder { display: flex; flex-direction: column; gap: 12px; }
+.nk-adder__row { display: flex; gap: 8px; }
+.nk-adder__in { flex: 1; min-width: 0; }
+.nk-adder__row .n-btn { flex: 0 0 auto; min-width: 96px; }
+.nk-echo { margin: 32px 0 20px; word-break: keep-all; overflow-wrap: anywhere; font-size: var(--n-fs-title); line-height: 1.3; letter-spacing: -0.045em; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .nk-free { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; grid-template-areas: "head head" "main more" "rows more" "acts more" "fill more"; column-gap: 56px; align-content: start; }
+  .nk-free > .n-head { grid-area: head; }
+  .nk-free__main { grid-area: main; margin-top: 8px; }
+  .nk-free .nk-more { grid-area: more; margin-top: 8px; }
+  .nk-free .nk-make__rows { grid-area: rows; }
+  .nk-free .nk-make__acts { grid-area: acts; align-self: start; margin-top: 24px; }
+  .nk-free__area { min-height: 240px; }
+  .nk-free .nk-make__acts > .is-main { flex: 0 0 280px; }
+}

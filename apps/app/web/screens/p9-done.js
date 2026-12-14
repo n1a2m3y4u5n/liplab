@@ -5,6 +5,7 @@ import { haptic } from '../motion.js';
 import { store, newCardId } from './dc3-extra.js';
 import { p9State, getActiveTurns, saveCurrentSituation, loadPlaceDialogue } from './p9-data.js';
 import { findScene } from './p6-situation.js';
+import { lengthKey } from './situation-data.js';
 import { nkSaidWave } from './nd-talk-parts.js';
 
 export const nd = true;
@@ -24,6 +25,7 @@ function pairs(turns) {
 }
 function art(turns) {
   const rows = pairs(turns).slice(0, 6);
+  if (!rows.length) return '';
   const len = rows.map((r) => [r.other ? size(r.other.text) : 0, r.me ? size(r.me.text) : 0]);
   const most = Math.max(1, ...len.map(([a, b]) => a + b));
   const width = ([a, b]) => `width:${Math.round(((a + b) / most) * 100)}%`;
@@ -37,10 +39,11 @@ const has = (text) => store.cards.some((c) => c.text === text);
 
 export function render(ctx) {
   const scene = sceneOf(ctx);
-  if (scene && p9State.place !== scene.id) loadPlaceDialogue(scene, ''); // 주소로 바로 들어왔을 때
+  const len = lengthKey(ctx.query.get('len') || p9State.length);
+  if (scene && (p9State.place !== scene.id || p9State.length !== len || !p9State.customTurns)) loadPlaceDialogue(scene, '', len); // 주소로 바로 들어왔을 때
   const turns = getActiveTurns();
   const mine = [...new Set(turns.filter((t) => t.speaker === 'me').map((t) => t.text))];
-  const again = scene ? `#/practice/situation?place=${encodeURIComponent(scene.id)}` : '#/practice/my-situation/play';
+  const again = scene ? `#/practice/situation?place=${encodeURIComponent(scene.id)}&len=${len}` : '#/practice/my-situation/play';
   return nDone({
     exit: '#/practice', title: '끝까지 이야기했어요!', cls: 'nk-done', art: art(turns),
     sideTitle: '내가 한 말',
@@ -50,17 +53,11 @@ export function render(ctx) {
 }
 
 export function mount(root, ctx) {
+  if (!getActiveTurns().length) { location.replace('#/practice/situation'); return undefined; } // 나눈 대화가 없으면(주소로 바로 들어옴) 목록으로
   // 이 화면은 어디서 왔는지 기억하지 않아서, X 는 적어 둔 주소로 바로 간다
   root.querySelector('.n-sq.is-quit')?.removeAttribute('data-nav-back');
   const scene = sceneOf(ctx);
-  if (!scene && p9State.blanks?.say) {
-    const b = p9State.blanks;
-    const prompt = p9State.prompt; p9State.prompt = p9State.genMeta?.title || `${b.where}에서 ${b.say}`;
-    const list = saveCurrentSituation(); p9State.prompt = prompt;
-    // 다시 열면 빈칸이 그대로 채워지게 적은 말도 같이 둔다 (기기 안에만)
-    list[0] = { ...list[0], blanks: { ...b }, turns: p9State.turns };
-    try { localStorage.setItem('liplab.p9.saved.v1', JSON.stringify(list)); } catch { /* 저장 못 해도 계속 */ }
-  }
+  if (!scene && p9State.customTurns?.length && p9State.genMeta) saveCurrentSituation(); // 내가 만든 상황만 '전에 만든 상황'에 담는다(장소 대화는 담지 않는다)
   finishSession('talk');
   const mine = [...new Set(getActiveTurns().filter((t) => t.speaker === 'me').map((t) => t.text))];
   root.addEventListener('click', (e) => {

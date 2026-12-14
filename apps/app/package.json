@@ -14,7 +14,9 @@
     "build:android": "node tools/build-android.mjs",
     "test:learner": "node web/learner.test.mjs",
     "test:native": "node web/native/native.test.mjs && node web/native/assets.test.mjs && node web/native/version-check.test.mjs && node web/native/busy-retry.test.mjs",
-    "assets:manifest": "node tools/make-asset-manifest.mjs"
+    "assets:manifest": "node tools/make-asset-manifest.mjs",
+    "test:situations": "node web/screens/situation-data.test.mjs && node web/screens/situation-input.test.mjs && node web/speak-heard.test.mjs",
+    "audit:situations": "node content/audit-situations.mjs"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
