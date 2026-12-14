@@ -3,6 +3,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 
 from ...deps import Ctx, get_ctx, user_rate_limit
+from ...security.ratelimit import ip_subject
 from .schemas import SituationIn, SituationOut
 from .service import GenCache, cache_key, generate, get_client, normalize
 
@@ -38,6 +39,9 @@ async def gen_situation(body: SituationIn, ctx: Ctx = Depends(get_ctx)) -> Situa
     else:
         limiter.check("gen.minute", str(ctx.user.id))
         limiter.check("gen.day", str(ctx.user.id))
+        ip = ip_subject(ctx.ip)  # 계정을 여러 개 만들어 피하지 못하게 IP로도 센다
+        limiter.check("gen.ip", ip)
+        limiter.check("gen.ip.day", ip)
     try:
         out, usage, first_error = await generate(client, ctx.settings, norm)
     except Exception as exc:
