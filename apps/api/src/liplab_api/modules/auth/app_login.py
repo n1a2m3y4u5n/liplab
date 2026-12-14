@@ -17,6 +17,7 @@ from ...errors import AppError
 from ...schemas import OkOut
 from ...security.ratelimit import ip_limit
 from .models import AuthSession, User
+from .email_flow import send_verification
 from .router_util import session_out, user_out
 from .schemas import ExchangeIn, RefreshIn, TokenLoginIn, TokenOut, TokenSignupIn
 from .service import login, signup, user_email
@@ -47,9 +48,10 @@ async def token_login(body: TokenLoginIn, ctx: Ctx = Depends(get_anon_ctx)) -> T
 
 @router.post("/signup", response_model=TokenOut, status_code=201, dependencies=[Depends(ip_limit("auth.signup"))])
 async def token_signup(body: TokenSignupIn, ctx: Ctx = Depends(get_anon_ctx)) -> TokenOut:
-    user, session, _legacy, _email = await signup(
+    user, session, _legacy, email = await signup(
         ctx, body.email, body.password, body.kind, body.client, body.display_name
     )
+    await send_verification(ctx, user, email)
     promote_app_session(ctx.settings, session, body.device_name)
     pair = await issue_pair(ctx.db, ctx.settings, session)
     await ctx.db.commit()

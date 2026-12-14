@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from conftest import Harness, make_settings, new_key
 
-PROD_ORIGINS = {"cors_origins": ["https://app.example.kr"], "same_origins": ["https://api.example.kr"]}
+PROD_ORIGINS = {"cors_origins": ["https://app.example.kr"], "same_origins": ["https://api.example.kr"], "public_base_url": "https://api.example.kr"}
 
 REQUIRED = {
     "strict-transport-security": "max-age=63072000; includeSubDomains",

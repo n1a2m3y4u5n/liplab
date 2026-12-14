@@ -65,6 +65,8 @@ DEFAULT_RATE_RULES: dict[str, RateRule] = {
     "auth.token": RateRule(burst=20, per_sec=1 / 3),
     "auth.refresh": RateRule(burst=30, per_sec=1 / 2),
     "app.version": RateRule(burst=60, per_sec=1),
+    "auth.email": RateRule(burst=3, per_sec=3 / 3600),  # 확인 메일 다시 보내기: 계정당 시간당 3통
+    "auth.email.confirm": RateRule(burst=20, per_sec=1 / 6),
     # 웹 계정 삭제 요청(로그인 없이): IP당 시간당 5회, 같은 이메일은 하루 2회
     "account.delete_request": RateRule(burst=5, per_sec=1 / 720),
     "account.delete_request.email": RateRule(burst=2, per_sec=2 / 86400),
@@ -163,6 +165,30 @@ class Settings(BaseSettings):
     error_dsn: SecretStr | None = None
     error_sample_rate: float = 1.0
 
+    # PostgreSQL 연결 풀(요청이 연결을 못 얻으면 pool_timeout_s 뒤 503). 관리형 DB의 최대 연결 수보다 작게.
+    db_pool_size: int = 20
+    db_max_overflow: int = 20
+    db_pool_timeout_s: float = 10.0
+
+    # 메일: console(기본, 밖으로 안 나감) | smtp | ses | resend. 키가 없으면 console로 동작한다.
+    mail_backend: Literal["console", "smtp", "ses", "resend"] = "console"
+    mail_from: str = "립랩 <noreply@liplab.invalid>"
+    mail_reply_to: str | None = None
+    mail_timeout_s: float = 8.0
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_user: str | None = None
+    smtp_password: SecretStr | None = None
+    smtp_starttls: bool = True
+    ses_region: str = "ap-northeast-2"  # SES는 SMTP 인터페이스로 보낸다(user/password는 SES SMTP 자격)
+    resend_api_key: SecretStr | None = None
+    public_base_url: str = "http://127.0.0.1:8000"  # 메일 속 링크의 서버 주소(운영은 https)
+    email_token_ttl_h: int = 24
+
+    # 채점기 분리·대기: 채점기가 다른 기계에 있으면 LIPLAB_SCORER_URL을 그쪽으로(scorer_client). 여기는 API 쪽 대기 한도.
+    scorer_ready_wait_s: float = 4.0  # 채점기가 읽는 중이면 이만큼만 기다렸다가 "참고 점수 없음"으로 답한다
+    scoring_wait_s: float = 6.0  # 채점 자리(동시 채점 수 제한)를 기다리는 최대 시간, 넘으면 503 + Retry-After
+
     # 전시 모드(작업 EXH): true일 때만 POST /auth/demo가 열린다(꺼져 있으면 404). 배포 설정 LIPLAB_EXHIBIT_DEMO.
     exhibit_demo: bool = False
     # 데모 사용자만의 문장 생성(gen) 하루 한도. gen 모듈에서 읽어 쓴다(보고서 참고).
@@ -259,6 +285,14 @@ class Settings(BaseSettings):
             problems.append("LIPLAB_OAUTH_DEV_PROVIDER is only allowed with LIPLAB_ENV=dev")
         if any(o.strip() == "*" for o in (*self.cors_origins, *self.app_origins)):
             problems.append("LIPLAB_CORS_ORIGINS and LIPLAB_APP_ORIGINS must list origins, not '*'")
+        if self.mail_backend == "smtp" and not self.smtp_host:
+            problems.append("LIPLAB_SMTP_HOST is required when LIPLAB_MAIL_BACKEND=smtp")
+        if self.mail_backend == "ses" and not (self.smtp_user and self.smtp_password):
+            problems.append("LIPLAB_SMTP_USER and LIPLAB_SMTP_PASSWORD (SES SMTP credentials) are required for ses")
+        if self.mail_backend == "resend" and not (self.resend_api_key and self.resend_api_key.get_secret_value()):
+            problems.append("LIPLAB_RESEND_API_KEY is required when LIPLAB_MAIL_BACKEND=resend")
+        if self.env == "prod" and not self.public_base_url.lower().startswith("https://"):
+            problems.append("LIPLAB_PUBLIC_BASE_URL must be https:// in prod (mail links)")
         if not self.app_deeplink.endswith("://auth/callback") or "://" not in self.app_deeplink:
             problems.append("LIPLAB_APP_DEEPLINK must look like kr.liplab.app://auth/callback")
         if self.env == "prod":

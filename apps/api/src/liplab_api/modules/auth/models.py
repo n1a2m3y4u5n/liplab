@@ -24,6 +24,7 @@ class User(Base, IdMixin, TimestampMixin):
     status: Mapped[str] = mapped_column(String(16), default="active")  # active | deleting
     tz: Mapped[str] = mapped_column(String(64), default="Asia/Seoul")
     delete_after: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    email_verified_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
 
 
 class AuthIdentity(Base, IdMixin, TimestampMixin):
@@ -96,6 +97,19 @@ class AppAuthCode(Base, IdMixin):
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     code_hash: Mapped[str] = mapped_column(String(64), unique=True)
     code_challenge: Mapped[str] = mapped_column(String(128))
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    used_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+
+
+class EmailToken(Base, IdMixin):
+    """Single-use link token sent by mail: confirm the address (``verify``) or confirm an account deletion (``delete``)."""
+
+    __tablename__ = "email_tokens"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(16))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
     expires_at: Mapped[datetime] = mapped_column(UTCDateTime())
     used_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)

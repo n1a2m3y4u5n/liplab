@@ -43,21 +43,41 @@ def rss_mb() -> float | None:
         return None
 
 
+def warm_up(engine, table, workers: int) -> None:  # noqa: ANN001
+    """Run the whole scoring path on synthetic speech-like noise at a few lengths, as many times as there are workers.
+    Results are thrown away; only the side effects (allocations, thread pools, kernel selection) matter."""
+    from . import jamo, scoring, signal
+
+    rng = np.random.default_rng(0)
+    tokens = jamo.text_to_tokens("안녕하세요")
+    for seconds in (1.0, 3.0, 6.0) * max(1, min(2, workers)):
+        n = int(seconds * signal.SR)
+        t = np.arange(n) / signal.SR
+        envelope = 0.5 + 0.5 * np.sin(2 * np.pi * 3.5 * t)  # syllable-rate wobble
+        y = (rng.standard_normal(n) * envelope * 0.1).astype(np.float32)
+        a_lp, s_lp = engine.log_probs(signal.normalize(y))
+        try:
+            scoring.score_log_probs(tokens, a_lp, s_lp, 0.0, set(), scoring.DEFAULT, table)
+        except Exception:  # noqa: BLE001 - noise may not align; the code path ran, that is the point
+            pass
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     log = logging.getLogger("liplab.scorer")
     cfg = Config.from_env()
     table = calibration.load_table(cfg.calibration) if cfg.calibration else calibration.PLACEHOLDER  # bad file → no start
     health: dict = {"status": "loading", "version": __version__, "calibration": table.version}
-    server = ScorerServer(cfg.port, cfg.token, None, health, cfg.request_timeout_s)
+    server = ScorerServer(cfg.port, cfg.token, None, health, cfg.request_timeout_s, cfg.bind)
     threading.Thread(target=server.serve_forever, name="http", daemon=True).start()
-    log.info("listening on 127.0.0.1:%d (loading models from LIPLAB_DGOP_DIR)", cfg.port)
+    log.info("listening on %s:%d (loading models from LIPLAB_DGOP_DIR)", cfg.bind, cfg.port)
 
     from .model import Engine  # torch import after the port is bound, so /health answers while loading
 
     engine = Engine(cfg.model_dir / "aligner", cfg.model_dir / "scorer", threads=cfg.threads)
     t0 = time.perf_counter()
-    engine.log_probs(np.zeros(16000, dtype=np.float32))  # warm-up: first forward allocates
+    health["status"] = "warming"  # /health says so; requests still get "loading" until the pool exists
+    warm_up(engine, table, cfg.workers)  # first real request must not pay for allocations and first-use code paths
     warm = round(time.perf_counter() - t0, 2)
     info = engine.info
     health.update({

@@ -1,0 +1,20 @@
+# 초안 — 채점기만 담은 이미지(배포하지 않는다). 빌드 문맥은 저장소 루트에 models/(저장소 밖 모델 파일)을 둔 곳.
+#   docker build -f deploy/Dockerfile.scorer -t liplab-scorer .
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+WORKDIR /app
+COPY apps/scorer/requirements.txt /tmp/req.txt
+RUN python -m venv /opt/scorer \
+ && /opt/scorer/bin/pip install --index-url https://download.pytorch.org/whl/cpu torch==2.14.0 \
+ && grep -viE '^(torch|pytest)' /tmp/req.txt > /tmp/req-run.txt \
+ && /opt/scorer/bin/pip install -r /tmp/req-run.txt
+COPY apps/scorer/ /app/apps/scorer/
+COPY models/ /app/models/
+RUN useradd --system --uid 10001 --home /nonexistent liplab \
+ && mkdir -p /app/apps/scorer/var && chown -R liplab:liplab /app/apps/scorer/var
+USER liplab
+WORKDIR /app/apps/scorer
+ENV LIPLAB_DGOP_DIR=/app/models LIPLAB_SCORER_PORT=8100 LIPLAB_SCORER_BIND=::
+EXPOSE 8100
+# 토큰이 없으면(LIPLAB_SCORER_TOKEN) 사설망 바인드에서는 시작하지 않는다. 모델을 읽고 예열한 뒤에야 /health 가 ready 가 된다.
+CMD ["/opt/scorer/bin/python", "run.py"]

@@ -72,7 +72,7 @@ class ScorerClient:
             return "down"
         if r.status_code != 200:
             return "down"
-        return "ready" if _json(r).get("ready") else "loading"
+        return "ready" if _json(r).get("ready") else "loading"  # includes "warming": models read, first pass running
 
     async def _call(self, data: bytes, text: str) -> tuple[ScorerOut, str]:
         token = self._token()

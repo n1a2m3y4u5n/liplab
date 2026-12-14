@@ -4,7 +4,8 @@
     POST /v1/score?text=<sentence>  body: 16 kHz mono 16-bit WAV (≤ 1 MB), header X-Scorer-Token
                                     → 200 result (service.score_wav) · 503 {"status":"abstain","abstain":"busy"}
 
-Binds 127.0.0.1 only. The request line is never logged (the query holds the sentence); logs carry outcome counts and
+Binds 127.0.0.1 unless LIPLAB_SCORER_BIND says otherwise (a separate machine on a private network; the token
+is then mandatory whatever the environment). The request line is never logged (the query holds the sentence); logs carry outcome counts and
 latency only — no audio, text, score or user.
 """
 from __future__ import annotations
@@ -14,6 +15,7 @@ import json
 import logging
 import os
 import secrets
+import socket
 import time
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -42,6 +44,7 @@ class Config:
     lead_trim: bool
     request_timeout_s: float
     calibration: Path | None = None  # fitted table (gate/calibrate.py); None = placeholder identity
+    bind: str = HOST  # 127.0.0.1 (same machine as the API) or a private address when the scorer runs elsewhere
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> "Config":
@@ -56,6 +59,7 @@ class Config:
             lead_trim=e.get("LIPLAB_SCORER_LEAD_TRIM", "1") != "0",
             request_timeout_s=float(e.get("LIPLAB_SCORER_REQUEST_TIMEOUT_S", "20")),
             calibration=Path(e["LIPLAB_SCORER_CALIBRATION"]) if e.get("LIPLAB_SCORER_CALIBRATION") else None,
+            bind=(e.get("LIPLAB_SCORER_BIND") or HOST).strip(),
         )
 
 
@@ -65,6 +69,8 @@ def resolve_token(env) -> str:
     token = env.get("LIPLAB_SCORER_TOKEN", "").strip()
     if token:
         return token
+    if (env.get("LIPLAB_SCORER_BIND") or HOST).strip() not in ("127.0.0.1", "localhost", "::1"):
+        raise SystemExit("LIPLAB_SCORER_TOKEN is required when the scorer listens beyond 127.0.0.1")
     if env.get("LIPLAB_ENV", "dev") == "prod":
         raise SystemExit("LIPLAB_SCORER_TOKEN is required when LIPLAB_ENV=prod")
     path = Path(env.get("LIPLAB_SCORER_TOKEN_FILE") or DEFAULT_TOKEN_FILE)
@@ -79,9 +85,13 @@ def resolve_token(env) -> str:
 class ScorerServer(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = False
+    address_family = socket.AF_INET  # switched to IPv6 in __init__ when the bind address is one (Fly's private network)
 
-    def __init__(self, port: int, token: str, pool: Pool | None, health: dict, request_timeout_s: float = 20.0):
-        super().__init__((HOST, port), Handler)
+    def __init__(self, port: int, token: str, pool: Pool | None, health: dict, request_timeout_s: float = 20.0,
+                 host: str = HOST):
+        if ":" in host:
+            self.address_family = socket.AF_INET6
+        super().__init__((host, port), Handler)
         self.token = token
         self.pool = pool
         self.health = health

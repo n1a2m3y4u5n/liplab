@@ -16,6 +16,7 @@ from ...security.edge import read_capped
 from ...security.ratelimit import ip_limit
 from ..privacy.service import cancel_deletion
 from .models import AuthSession, User
+from .email_flow import send_verification
 from .router_util import session_out, user_out
 from .tokens import make_app_code
 from .oauth import (
@@ -134,6 +135,7 @@ def _wants_html(request: Request) -> bool:
 async def auth_signup(body: SignupIn, request: Request, response: Response, ctx: Ctx = Depends(get_anon_ctx)) -> AuthOut:
     check_origin_if_present(request, ctx.settings)
     user, session, token, email = await signup(ctx, body.email, body.password, body.kind, body.client, body.display_name)
+    await send_verification(ctx, user, email)
     return await _auth_out(ctx, user, email, session, token, response, ctx.settings)
 
 

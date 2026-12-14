@@ -10,11 +10,13 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import asyncio
+import logging
 from datetime import timedelta
 from urllib.parse import parse_qs
 
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse
 from pydantic import Field, field_validator
 from sqlalchemy import select
 
@@ -26,6 +28,7 @@ from ...security.crypto import blind_index
 from ...security.csrf import check_origin_if_present
 from ...security.edge import read_capped
 from ...security.ratelimit import ip_limit
+from ...webpages import page
 from ..auth.models import User
 from ..auth.schemas import _email
 from .models import DeletionRequest
@@ -34,6 +37,7 @@ api_router = APIRouter(prefix="/account", tags=["privacy"])
 page_router = APIRouter(include_in_schema=False)
 
 DUPLICATE_WINDOW = timedelta(hours=24)
+log = logging.getLogger("liplab.account")
 
 
 class DeleteRequestIn(ApiModel):
@@ -44,26 +48,52 @@ class DeleteRequestIn(ApiModel):
 
 class DeleteRequestOut(ApiModel):
     received: bool = True
-    message: str = "요청을 받았어요. 계정 주인인지 확인한 뒤에 삭제해요."
+    message: str = "요청을 받았어요. 이 이메일로 가입한 계정이 있으면 확인 메일을 보내요. 메일의 확인 버튼을 눌러야 삭제가 시작돼요."
 
 
 async def record_request(ctx: Ctx, email: str) -> None:
-    """File the request (once per address per day). Same behaviour whether or not the address has an account."""
+    """Accept a deletion request. Everything that depends on whether the address has an account (the lookup, the row, the
+    mail) happens in a background task with its own database session, so the answer and its timing are the same for
+    every address and the form cannot be used to find out who has an account."""
     settings = ctx.settings
     bidx = blind_index(settings.bidx_key_bytes, email)
     ctx.state.limiter.check("account.delete_request.email", bidx)  # a stranger cannot flood one person's address
-    now = utcnow()
-    recent = (
-        await ctx.db.execute(
-            select(DeletionRequest.id).where(DeletionRequest.email_bidx == bidx, DeletionRequest.created_at > now - DUPLICATE_WINDOW)
-        )
-    ).first()
-    if recent is None:
-        user = (await ctx.db.execute(select(User).where(User.email_bidx == bidx))).scalar_one_or_none()
-        ip_hmac = hmac.new(settings.ip_hmac_key_bytes, ctx.ip.encode(), hashlib.sha256).hexdigest()
-        ctx.db.add(DeletionRequest(email_bidx=bidx, user_id=user.id if user else None, status="received", ip_hmac=ip_hmac))
-        await ctx.db.commit()
-    await ctx.audit("account.delete_request", target=f"bidx:{bidx[:12]}")
+    task = asyncio.create_task(_process(ctx, bidx, email.strip()))
+    background = ctx.state.__dict__.setdefault("background", set())
+    background.add(task)  # keep a reference: a task nobody holds can be collected half way
+    task.add_done_callback(background.discard)
+
+
+async def drain_background(state) -> None:  # noqa: ANN001
+    """Wait for requests accepted so far to finish processing (tests, graceful shutdown)."""
+    while getattr(state, "background", None):
+        await asyncio.gather(*list(state.background), return_exceptions=True)
+
+
+async def _process(request_ctx: Ctx, bidx: str, email: str) -> None:
+    try:
+        async with request_ctx.state.sessionmaker() as db:
+            ctx = Ctx(request=request_ctx.request, db=db, settings=request_ctx.settings)
+            now = utcnow()
+            recent = (
+                await db.execute(
+                    select(DeletionRequest.id).where(
+                        DeletionRequest.email_bidx == bidx, DeletionRequest.created_at > now - DUPLICATE_WINDOW
+                    )
+                )
+            ).first()
+            if recent is None:
+                user = (await db.execute(select(User).where(User.email_bidx == bidx))).scalar_one_or_none()
+                ip_hmac = hmac.new(ctx.settings.ip_hmac_key_bytes, ctx.ip.encode(), hashlib.sha256).hexdigest()
+                db.add(DeletionRequest(email_bidx=bidx, user_id=user.id if user else None, status="received", ip_hmac=ip_hmac))
+                await db.commit()
+                if user is not None and user.status == "active":
+                    from ..auth.email_flow import send_deletion_confirmation
+
+                    await send_deletion_confirmation(ctx, user, email)  # a mail that fails to send changes nothing here
+            await ctx.audit("account.delete_request", target=f"bidx:{bidx[:12]}")
+    except Exception as exc:  # noqa: BLE001 - nobody is waiting for this; log the type only
+        log.error("deletion request processing failed: %s", type(exc).__name__)
 
 
 @api_router.post(
@@ -76,38 +106,20 @@ async def account_delete_request(body: DeleteRequestIn, request: Request, ctx: C
 
 
 # ---- the page ---------------------------------------------------------------------------------------------------------
-_PAGE = """<!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>계정 삭제 요청 · 립랩</title>
-<link rel="stylesheet" href="/account/delete.css">
-</head>
-<body>
-<main>
-<header><p class="brand">립랩</p><h1>계정 삭제 요청</h1></header>
-{body}
-</main>
-</body>
-</html>
-"""
-
 _FORM = """<section>
 <h2>앱에서 바로 지우기</h2>
 <p>앱에 로그인할 수 있다면 <strong>설정 &gt; 계정 &gt; 계정 삭제</strong>에서 바로 지울 수 있어요. 지우면 계정이 바로 잠기고, 7일 안에는 되돌릴 수 있어요. 7일이 지나면 모두 지워져요.</p>
 </section>
 <section>
 <h2>로그인할 수 없을 때</h2>
-<p>앱을 지웠거나 로그인할 수 없다면 가입한 이메일 주소를 적어 주세요. 계정 주인이 맞는지 확인한 뒤에 삭제해요. 확인이 끝나기 전에는 아무것도 지워지지 않아요.</p>
+<p>앱을 지웠거나 로그인할 수 없다면 가입한 이메일 주소를 적어 주세요. 그 주소로 확인 메일을 보내요. 메일의 확인 버튼을 눌러야 삭제가 시작되고, 그 전에는 아무것도 지워지지 않아요.</p>
 {error}
 <form method="post" action="/account/delete">
 <label for="email">가입한 이메일 주소</label>
 <input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required>
 <button type="submit">삭제 요청 보내기</button>
 </form>
-<p class="note">메일 확인 서비스를 준비하고 있어요. 그동안은 요청이 접수 순서대로 처리되고, 확인이 필요하면 적어 주신 이메일로 연락드려요.</p>
+<p class="note">가입한 계정이 있는지는 이 화면에서 알려 드리지 않아요. 메일이 안 오면 주소를 확인하고 스팸함도 봐 주세요.</p>
 </section>
 <section>
 <h2>삭제되는 것</h2>
@@ -123,50 +135,14 @@ _FORM = """<section>
 
 _DONE = """<section>
 <h2>요청을 받았어요</h2>
-<p>계정 주인인지 확인한 뒤에 삭제해요. 확인이 끝나기 전에는 아무것도 지워지지 않아요.</p>
+<p>이 이메일로 가입한 계정이 있으면 확인 메일을 보냈어요. 메일의 확인 버튼을 눌러야 삭제가 시작돼요.</p>
 <p>같은 이메일로 하루에 여러 번 보내지 않아도 돼요.</p>
 <p><a href="/account/delete">처음 화면으로</a></p>
 </section>"""
 
-_CSS = """:root{--ground:#f3f5f4;--surface:#ffffff;--ink:#121417;--ink-2:#4b5058;--border:#dfe3e5;--control:#767d85;--primary:#14171a;--primary-hover:#262b31;--accent-ink:#0a5560;--focus:#0f6b78;--retry-ink:#121417;--retry-bg:#f7f8f8}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--ground);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:1.125rem;line-height:1.6;font-weight:400}
-main{max-width:40rem;margin:0 auto;padding:1.5rem 1rem 3rem}
-header{padding:1rem 0 .5rem}
-.brand{margin:0;font-weight:760;font-size:1.125rem;letter-spacing:-.01em}
-h1{margin:.25rem 0 0;font-size:1.75rem;line-height:1.3;font-weight:760;letter-spacing:-.01em}
-section{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem;margin:1rem 0}
-h2{margin:0 0 .5rem;font-size:1.25rem;line-height:1.4;font-weight:650}
-p{margin:.5rem 0}
-ul{margin:.5rem 0;padding-left:1.25rem}
-li{margin:.25rem 0}
-label{display:block;margin:1rem 0 .5rem;font-weight:500}
-input{display:block;width:100%;min-height:3.5rem;padding:.5rem .875rem;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--control);border-radius:8px}
-button{display:block;width:100%;min-height:3.5rem;margin-top:1rem;padding:.5rem 1rem;font:inherit;font-weight:650;color:#fff;background:var(--primary);border:0;border-radius:8px;cursor:pointer}
-button:hover{background:var(--primary-hover)}
-a{color:var(--accent-ink);text-underline-offset:.2em}
-a,input,button{outline-offset:2px}
-a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--focus)}
-.note{color:var(--ink-2);font-size:1rem}
-.error{padding:.75rem 1rem;border:1px solid var(--control);border-radius:8px;background:var(--retry-bg);color:var(--retry-ink)}
-@media (min-width:600px){main{padding:2.5rem 1.5rem 4rem}section{padding:1.5rem}h1{font-size:2rem}button{width:auto;min-width:14rem}}
-@media (forced-colors:active){button,input,section{border:1px solid CanvasText}}
-"""
-
-
-def _page(body: str, status: int = 200) -> HTMLResponse:
-    return HTMLResponse(_PAGE.format(body=body), status_code=status)
-
-
 @page_router.get("/account/delete", response_class=HTMLResponse)
 async def account_delete_page() -> HTMLResponse:
-    return _page(_FORM.format(error=""))
-
-
-@page_router.get("/account/delete.css")
-async def account_delete_css() -> PlainTextResponse:
-    return PlainTextResponse(_CSS, media_type="text/css; charset=utf-8")
+    return page(_FORM.format(error=""))
 
 
 @page_router.post("/account/delete", response_class=HTMLResponse, dependencies=[Depends(ip_limit("account.delete_request"))])
@@ -178,13 +154,13 @@ async def account_delete_submit(request: Request, ctx: Ctx = Depends(get_anon_ct
         body = DeleteRequestIn(email=email)
     except ValueError:
         err = '<p class="error" role="alert">이메일 주소를 다시 확인해 주세요. 예: name@example.com</p>'
-        return _page(_FORM.format(error=err), 422)
+        return page(_FORM.format(error=err), 422)
     try:
         await record_request(ctx, body.email)
     except AppError as exc:
         if exc.status != 429:
             raise
         err = '<p class="error" role="alert">요청이 많아요. 잠시 뒤에 다시 보내 주세요.</p>'
-        return _page(_FORM.format(error=err), 429)
-    return _page(_DONE)
+        return page(_FORM.format(error=err), 429)
+    return page(_DONE)
 

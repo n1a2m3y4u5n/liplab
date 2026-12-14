@@ -8,7 +8,7 @@ import pytest
 from conftest import ORIGIN, Harness, User, make_settings
 from liplab_api.modules.auth.oauth import OAuthUserInfo, pkce_s256
 
-PROD_ORIGINS = {"cors_origins": ["https://app.example.kr"], "same_origins": ["https://api.example.kr"]}
+PROD_ORIGINS = {"cors_origins": ["https://app.example.kr"], "same_origins": ["https://api.example.kr"], "public_base_url": "https://api.example.kr"}
 
 
 def _dev_harness(harness_factory: Harness, **over) -> Harness:

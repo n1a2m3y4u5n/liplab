@@ -14,6 +14,9 @@ from .db import make_engine, make_sessionmaker
 from .errors import install_handlers
 from .appinfo import router as app_router
 from .health import router as health_router
+from .modules.auth.email_flow import api_router as email_api
+from .modules.auth.email_flow import delete_confirm_router as delete_confirm_api
+from .modules.auth.email_flow import page_router as email_pages
 from .modules.auth.router import router as auth_router
 from .modules.content.loader import load_pack, sync_to_db
 from .modules.content.router import router as content_router
@@ -36,6 +39,7 @@ from .modules.speaking.router import router as speaking_router
 from .modules.training.router import router as training_router
 from .modules.training.service import KeyedLocks
 from .observability import init_error_reporting
+from .webpages import router as web_pages
 from .security import logging as security_logging
 from .security.audit import AuditWriter
 from .security.concurrency import ScoringGate
@@ -79,7 +83,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
         generate_unique_id_function=_operation_id,
     )
-    engine = make_engine(settings.database_url)
+    engine = make_engine(settings.database_url, settings.db_pool_size, settings.db_max_overflow, settings.db_pool_timeout_s)
     sessionmaker = make_sessionmaker(engine)
     app.state.settings = settings
     app.state.engine = engine
@@ -115,9 +119,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     for router in (
         health_router, app_router, auth_router, learners_router, hearing_router, content_router, training_router, review_router,
         speaking_router, entitlements_router, billing_router, privacy_router, practice_router, sharing_router,
-        homework_router, support_router, gen_router, account_delete_api,
+        homework_router, support_router, gen_router, account_delete_api, email_api, delete_confirm_api,
     ):
         api.include_router(router)
     app.include_router(api)
-    app.include_router(account_delete_page)  # public pages outside /api/v1
+    for pages in (account_delete_page, email_pages, web_pages):  # public pages outside /api/v1
+        app.include_router(pages)
     return app
