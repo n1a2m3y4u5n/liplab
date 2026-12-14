@@ -9,14 +9,15 @@ import { BRAND_LOGO } from '../brand-logos.js';
 import { isLoginPreview } from '../exhibit.js';
 import { haptic } from '../motion.js';
 import authClient, { sanitizeNext } from '../auth-client.js';
-import { authFrame, note, serverDownNote, links, contactLink, usedEmailLogin } from './nd-first.js';
+import { authFrame, note, serverDownNote, links, contactLink, usedEmailLogin, orLine, lastProvider, rememberLastProvider } from './nd-first.js';
 import { termsUrl, privacyUrl, NEW_TAB } from '../legal-links.js';
 import { mountVoyage } from './nd-voyage.js';
 
 export const nd = true;
 
 const SOCIAL = [['kakao', '카카오로 시작하기'], ['naver', '네이버로 시작하기'], ['google', '구글로 시작하기']];
-const socialButton = ([id, label]) => `<button type="button" class="n-btn" data-provider="${id}">${BRAND_LOGO[id]}<span>${esc(label)}</span></button>`;
+const ENVELOPE = '<svg class="nf-alt__ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 8 8 5.5L20 8"/></svg>';
+const socialButton = (last) => ([id, label]) => `<button type="button" class="n-btn" data-provider="${id}">${BRAND_LOGO[id]}<span>${esc(label)}</span>${id === last ? '<span class="nf-recent">최근 사용</span>' : ''}</button>`;
 
 export function render(ctx) {
   const next = sanitizeNext(ctx.query.get('next'));
@@ -27,11 +28,10 @@ export function render(ctx) {
     start: true,
     title: '립랩 시작하기', hideTitle: true,
     body: `<div class="nf-auth__slot" id="au-slot">${msg}</div>
-      <div class="nf-social" role="group" aria-label="회사 계정으로 로그인">${SOCIAL.map(socialButton).join('')}</div>
+      <div class="nf-social" role="group" aria-label="회사 계정으로 로그인">${SOCIAL.map(socialButton(lastProvider())).join('')}</div>
       <p class="nf-legal n-t-sub" id="au-legal">시작하면 <a class="nf-legal__a"${at({ href: termsUrl(), ...NEW_TAB })}>이용약관</a>에 동의하고 <a class="nf-legal__a"${at({ href: privacyUrl(), ...NEW_TAB })}>개인정보 처리방침</a>을 확인한 것으로 봐요. 만 14세 이상만 가입할 수 있어요.</p>
-      ${links([
-        ...(usedEmailLogin() || ctx.query.get('email') === '1' ? [{ label: '이메일 계정으로 로그인', href: `#/auth/email?mode=login&next=${encodeURIComponent(next)}`, id: 'au-go-email' }] : []),
-        contactLink()], '문의')}
+      ${usedEmailLogin() || ctx.query.get('email') === '1' ? `${orLine('다른 방법으로 로그인')}<div class="nf-alts"><a class="nf-alt" id="au-go-email" href="#/auth/email?mode=login&next=${encodeURIComponent(next)}"><span class="nf-alt__btn">${ENVELOPE}</span><span class="nf-alt__t">이메일</span></a></div>` : ''}
+      ${links([contactLink('/auth')], '문의')}
       <div class="nf-auth__slot" id="au-dev"></div>`,
   });
 }
@@ -77,6 +77,7 @@ export function mount(root, ctx) {
   const onClick = async (e) => {
     const b = e.target.closest('[data-provider]'); if (!b || b.disabled) return;
     haptic('select');
+    rememberLastProvider(b.dataset.provider);
     lock(b);
     try {
       await authClient.startOAuth(b.dataset.provider, { mode: 'login', next });

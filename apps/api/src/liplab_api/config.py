@@ -65,6 +65,9 @@ DEFAULT_RATE_RULES: dict[str, RateRule] = {
     "support.upload": RateRule(burst=15, per_sec=15 / 3600),
     "support.lookup": RateRule(burst=20, per_sec=1 / 3),
     # Claude 문장·대화 생성 (modules/gen): 새로 만들 때만 센다(24시간 캐시에서 나가는 건 공짜). 분당 3회, 하루 30회.
+    # 실시간 음성(modules/tts): 새로 만들 때만 센다(캐시는 공짜). 분당 20문장, 하루 400문장.
+    "tts.minute": RateRule(burst=20, per_sec=20 / 60),
+    "tts.day": RateRule(burst=400, per_sec=400 / 86400),
     "gen.minute": RateRule(burst=3, per_sec=3 / 60),
     "gen.day": RateRule(burst=30, per_sec=30 / 86400),
     "gen.minute.exhibit": RateRule(burst=20, per_sec=20 / 60),
@@ -204,6 +207,13 @@ class Settings(BaseSettings):
     # 채점기 분리·대기: 채점기가 다른 기계에 있으면 LIPLAB_SCORER_URL을 그쪽으로(scorer_client). 여기는 API 쪽 대기 한도.
     scorer_ready_wait_s: float = 4.0  # 채점기가 읽는 중이면 이만큼만 기다렸다가 "참고 점수 없음"으로 답한다
     scoring_wait_s: float = 6.0  # 채점 자리(동시 채점 수 제한)를 기다리는 최대 시간, 넘으면 503 + Retry-After
+
+    # 실시간 음성(작업 TTSFIX): 집 서버의 Ming TTS 서버 주소(LIPLAB_TTS_URL, 127.0.0.1). 없으면 POST /tts 는 503.
+    tts_url: str | None = None
+    tts_cache_dir: str = "var/tts-cache"
+    tts_cache_max_mb: int = 512
+    tts_timeout_s: float = 30.0
+    tts_wait_s: float = 8.0  # 앞사람 생성이 끝나길 기다리는 최대 시간
 
     # 전시 모드(작업 EXH): true일 때만 POST /auth/demo가 열린다(꺼져 있으면 404). 배포 설정 LIPLAB_EXHIBIT_DEMO.
     exhibit_demo: bool = False
