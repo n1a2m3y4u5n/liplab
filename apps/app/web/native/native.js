@@ -261,7 +261,7 @@ export function onNetwork(cb) {
 export async function setupChrome() {
   if (!isNativeApp()) return;
   const S = plug('StatusBar');
-  if (S) await safe(() => S.setStyle({ style: 'DARK' })); // 밝은 바탕 → 어두운 글자(Capacitor 에서 DARK = 어두운 글자)
+  if (S) await safe(() => S.setStyle({ style: 'LIGHT' })); // 밝은 바탕 → 어두운 글자. Capacitor 에서 LIGHT = '밝은 바탕용(어두운 글자)', DARK = '어두운 바탕용(밝은 글자)'. 2026-12-14 실제 앱에서 DARK 는 흰 바탕의 시계·배터리가 안 보였음
   // 시작 화면(로고)은 첫 화면이 그려질 때까지 둔다(hideSplash). 화면 묶음 업데이트(OTA)에서 새 묶음이 깨져 이전 묶음으로 돌아오는 동안
   // 빈 흰 화면 대신 로고가 보이게 하려는 것. JS 가 못 돌아도 플러그인이 되돌린 뒤 새 화면이 숨긴다.
 }
