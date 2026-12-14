@@ -157,7 +157,7 @@ function calendarPart(by, ym, selTs) {
   const pad = (first.getDay() + 6) % 7; const total = new Date(ym.y, ym.m + 1, 0).getDate();
   const start = firstDay(by);
   const cells = [...Array(pad).fill(null), ...Array.from({ length: total }, (_, i) => addDays(first, i))];
-  while (cells.length < 42) cells.push(null);
+  while (cells.length % 7) cells.push(null);
   const days = cells.filter((d) => d && by.has(keyOf(d))).length;
   const isNow = ym.y === now.getFullYear() && ym.m === now.getMonth();
   const prevOk = new Date(ym.y, ym.m, 1) > new Date(start.getFullYear(), start.getMonth(), 1);
