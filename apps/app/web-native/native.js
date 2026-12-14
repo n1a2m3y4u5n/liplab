@@ -1,0 +1,196 @@
+// 기기 기능 다리 — 웹·앱 공통. 웹에서는 전부 조용히 "없는 것처럼" 동작한다(오류 0).
+// Capacitor 플러그인은 앱에서만 window.Capacitor.Plugins 로 들어온다. 번들러 없이도 불러진다.
+
+const cap = () => (typeof window !== 'undefined' ? window.Capacitor : undefined);
+const plug = (name) => cap()?.Plugins?.[name];
+const safe = async (fn, fallback) => { try { return await fn(); } catch { return fallback; } };
+
+export const APP_SCHEME = 'kr.liplab.app';
+export const AUTH_CALLBACK = `${APP_SCHEME}://auth/callback`;
+
+export function isNativeApp() {
+  try { return !!cap()?.isNativePlatform?.(); } catch { return false; }
+}
+export function platform() {
+  try { return cap()?.getPlatform?.() || 'web'; } catch { return 'web'; }
+}
+
+// ── 진동 ── kind: 'tap' | 'ok' | 'retry' | 'select'
+export async function haptic(kind = 'tap') {
+  const H = plug('Haptics');
+  if (H) {
+    return safe(async () => {
+      if (kind === 'ok') return H.notification({ type: 'SUCCESS' });
+      if (kind === 'retry') return H.notification({ type: 'WARNING' });
+      if (kind === 'select') return H.selectionChanged?.();
+      return H.impact({ style: 'LIGHT' });
+    });
+  }
+  if (typeof navigator !== 'undefined' && navigator.vibrate) {
+    safe(() => navigator.vibrate(kind === 'ok' ? [20, 40, 20] : kind === 'retry' ? 40 : 12));
+  }
+}
+
+// ── 화면 켜둠 ──
+let wakeLock = null;
+export async function keepAwake(on) {
+  const K = plug('KeepAwake');
+  if (K) return safe(() => (on ? K.keepAwake() : K.allowSleep()));
+  if (typeof navigator !== 'undefined' && navigator.wakeLock) {
+    return safe(async () => {
+      if (on) wakeLock = await navigator.wakeLock.request('screen');
+      else { await wakeLock?.release(); wakeLock = null; }
+    });
+  }
+}
+
+// ── 보안 저장소(토큰) ── 앱: 키체인/키스토어. 웹: sessionStorage(탭 닫으면 사라짐), 막히면 메모리.
+const mem = new Map();
+const TOKEN_PREFIX = 'liplab.token.';
+export const secureToken = {
+  async get(key = 'access') {
+    const S = plug('SecureStoragePlugin');
+    if (S) return safe(async () => (await S.get({ key: TOKEN_PREFIX + key })).value, null);
+    const v = await safe(() => sessionStorage.getItem(TOKEN_PREFIX + key), null);
+    return v ?? mem.get(key) ?? null;
+  },
+  async set(key, value) {
+    const S = plug('SecureStoragePlugin');
+    if (S) return safe(() => S.set({ key: TOKEN_PREFIX + key, value: String(value) }));
+    mem.set(key, String(value));
+    await safe(() => sessionStorage.setItem(TOKEN_PREFIX + key, String(value)));
+  },
+  async clear() {
+    for (const key of ['access', 'refresh']) {
+      const S = plug('SecureStoragePlugin');
+      if (S) await safe(() => S.remove({ key: TOKEN_PREFIX + key }));
+      mem.delete(key);
+      await safe(() => sessionStorage.removeItem(TOKEN_PREFIX + key));
+    }
+  },
+};
+
+// ── 외부 로그인 ──
+// 앱: 외부 브라우저로 /auth/{provider}/start?app=1 → 서버가 kr.liplab.app://auth/callback?code=… 로 돌려보냄
+//     → 교환 코드를 POST /auth/token 으로 바꿔 access/refresh 저장.
+// 웹: 기존 쿠키 로그인으로 그냥 이동.
+export async function openLogin(provider, { apiBase = '/api/v1', origin = '' } = {}) {
+  const url = `${origin}${apiBase}/auth/${encodeURIComponent(provider)}/start`;
+  if (!isNativeApp()) {
+    if (typeof location !== 'undefined') location.assign(url);
+    return { ok: true, web: true };
+  }
+  const Browser = plug('Browser');
+  const App = plug('App');
+  if (!Browser || !App) return { ok: false, reason: 'plugin' };
+  return new Promise((resolve) => {
+    let done = false;
+    let handle;
+    const finish = async (r) => {
+      if (done) return;
+      done = true;
+      try { (await handle)?.remove?.(); } catch { /* 무시 */ }
+      safe(() => Browser.close());
+      resolve(r);
+    };
+    handle = App.addListener('appUrlOpen', async ({ url: u }) => {
+      if (!u || !u.startsWith(AUTH_CALLBACK)) return;
+      const code = new URL(u).searchParams.get('code');
+      if (!code) return finish({ ok: false, reason: 'nocode' });
+      try {
+        const res = await fetch(`${origin}${apiBase}/auth/token`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }),
+        });
+        if (!res.ok) return finish({ ok: false, reason: 'exchange' });
+        const t = await res.json();
+        await secureToken.set('access', t.accessToken);
+        await secureToken.set('refresh', t.refreshToken);
+        finish({ ok: true });
+      } catch { finish({ ok: false, reason: 'network' }); }
+    });
+    safe(() => Browser.open({ url: `${url}?app=1&redirect=${encodeURIComponent(AUTH_CALLBACK)}` }));
+    Browser.addListener?.('browserFinished', () => setTimeout(() => finish({ ok: false, reason: 'closed' }), 600));
+  });
+}
+
+// 애플 로그인(기기): 받은 identityToken 을 서버 /auth/apple/native 로 보내 토큰으로 바꾼다.
+export async function appleSignIn({ apiBase = '/api/v1', origin = '' } = {}) {
+  const A = plug('SignInWithApple');
+  if (!A) return { ok: false, reason: 'unsupported' };
+  return safe(async () => {
+    const r = await A.authorize({ clientId: 'kr.liplab.app', redirectURI: '', scopes: 'email name' });
+    const res = await fetch(`${origin}${apiBase}/auth/apple/native`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identityToken: r.response.identityToken }),
+    });
+    if (!res.ok) return { ok: false, reason: 'exchange' };
+    const t = await res.json();
+    await secureToken.set('access', t.accessToken);
+    await secureToken.set('refresh', t.refreshToken);
+    return { ok: true };
+  }, { ok: false, reason: 'cancelled' });
+}
+
+// ── 알림(복습·연습 시간) ── 하루 한 번 반복. 웹에서는 아무것도 안 함.
+export async function scheduleReminder({ hour = 20, minute = 0, title = '립랩', body = '오늘 연습 5분, 해 볼까요?', id = 1001 } = {}) {
+  const L = plug('LocalNotifications');
+  if (!L) return { ok: false, reason: 'unsupported' };
+  return safe(async () => {
+    const perm = await L.requestPermissions();
+    if (perm.display !== 'granted') return { ok: false, reason: 'denied' };
+    await L.cancel({ notifications: [{ id }] });
+    await L.schedule({ notifications: [{ id, title, body, schedule: { on: { hour, minute }, allowWhileIdle: true } }] });
+    return { ok: true };
+  }, { ok: false, reason: 'error' });
+}
+export async function cancelReminder(id = 1001) {
+  const L = plug('LocalNotifications');
+  if (L) await safe(() => L.cancel({ notifications: [{ id }] }));
+}
+
+// ── 네트워크 상태 ── 콜백(online:boolean). 해제 함수를 돌려준다.
+export function onNetwork(cb) {
+  const N = plug('Network');
+  if (N) {
+    let h;
+    safe(async () => { cb((await N.getStatus()).connected); h = await N.addListener('networkStatusChange', (s) => cb(s.connected)); });
+    return () => { safe(() => h?.remove()); };
+  }
+  if (typeof window === 'undefined') return () => {};
+  const on = () => cb(true), off = () => cb(false);
+  window.addEventListener('online', on); window.addEventListener('offline', off);
+  safe(() => cb(navigator.onLine !== false));
+  return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
+}
+
+// ── 상태 표시줄·시작 화면 ──
+export async function setupChrome() {
+  if (!isNativeApp()) return;
+  const S = plug('StatusBar');
+  if (S) await safe(() => S.setStyle({ style: 'LIGHT' })); // 밝은 바탕 → 어두운 글자
+  await safe(() => plug('SplashScreen')?.hide());
+}
+
+// ── 소리 재생 세션 ──
+// iOS 무음 스위치가 켜져 있어도 소리가 나려면 AVAudioSession 카테고리가 .playback(말하기 연습은 .playAndRecord + defaultToSpeaker) 이어야 한다.
+// 웹뷰의 <audio>/WebAudio 기본값(.soloAmbient)은 무음에서 조용해진다.
+// 해결: ios/App/App/AppDelegate.swift 의 application(_:didFinishLaunchingWithOptions:) 에서 한 번
+//   try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [])
+//   try? AVAudioSession.sharedInstance().setActive(true)
+// 마이크 화면에서는 'record'(.playAndRecord, defaultToSpeaker)로 바꾸고 나올 때 'playback'으로 되돌린다.
+// 이 전환은 네이티브 플러그인 'LiplabAudio'(맥북에서 작성, docs/app/ios-build.md)가 있을 때만 동작하고, 없으면 조용히 건너뛴다.
+// 안드로이드는 별도 설정 없이 미디어 볼륨으로 재생된다.
+export const audioSession = {
+  async set(mode = 'playback') {
+    const P = plug('LiplabAudio');
+    if (!P) return { ok: false, reason: 'unsupported' };
+    return safe(async () => { await P.setMode({ mode }); return { ok: true }; }, { ok: false, reason: 'error' });
+  },
+  playback() { return this.set('playback'); },
+  record() { return this.set('record'); },
+};
+
+export default {
+  isNativeApp, platform, haptic, keepAwake, secureToken, openLogin, appleSignIn,
+  scheduleReminder, cancelReminder, onNetwork, setupChrome, audioSession,
+};
