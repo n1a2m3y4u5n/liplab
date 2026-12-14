@@ -1,5 +1,5 @@
-// 공용 음성 재생 모듈 (Ming-3.0 사전 생성 음원 /dev-tts/<sha1_16>.(m4a|ogg) + speechSynthesis 대체)
-// - 사파리를 고려해 m4a(AAC)를 먼저 시도하고, 미지원 시 ogg(Opus)로, 파일이 없을 때만 speechSynthesis로 대체한다.
+// 공용 음성 재생 모듈 (Ming-3.0 사전 생성 음원 /dev-tts/<sha1_16>.(m4a|ogg) → 서버 실시간 생성 → 글자 말풍선. 기계 음성은 개발 서버에서만)
+// - 사파리를 고려해 m4a(AAC)를 먼저 시도하고, 미지원 시 ogg(Opus)로, 파일이 없으면 서버 실시간 생성(/api/v1/tts)으로 넘어간다.
 // - 속도 조절은 playbackRate + preservesPitch=true 로 음높이를 유지한다.
 // - 자동 재생이 막히면 '소리 켜기' 안내를 한 번만 띄워 사용자 탭으로 풀어 준다.
 // - window.liplabSay 로도 노출한다.
@@ -252,6 +252,86 @@ function speakSynth(text, { rate = 1, volume = 1, onStart, onEnd } = {}) {
   });
 }
 
+
+/* ───────── 음원이 없는 문장: 제품 빌드는 브라우저 기본 음성을 쓰지 않는다 ─────────
+   순서: 사전 음원(/dev-tts) → 서버 실시간 생성(POST /api/v1/tts, 로그인 필요, 서버가 디스크 캐시) → 글자 말풍선.
+   브라우저 기본 음성(speechSynthesis)은 개발 서버(vite dev)나 주소에 ?tts=synth 가 있을 때만 쓴다. */
+const synthAllowed = () => {
+  try { if (import.meta.env?.DEV) return true; } catch { /* 묶음 밖 */ }
+  try { return new URLSearchParams(location.search).get('tts') === 'synth'; } catch { return false; }
+};
+export const LIVE_MAX_CHARS = 200;
+const liveCache = new Map(); // key -> Promise<blob URL | null>
+const MISSING_LOG = 'liplab.tts.missing.v1';
+
+/** 빠진 문장 기록(개발자가 음원을 채우도록). 문장 원문은 이 기기 안에만 남고 최근 50개만 둔다 */
+function recordMissing(text, why) {
+  try { console.warn('[tts] 음원 없음:', keyOf(text), why); } catch { /* ignore */ }
+  try {
+    const list = JSON.parse(localStorage.getItem(MISSING_LOG) || '[]');
+    if (!list.some((x) => x.k === keyOf(text))) { list.push({ k: keyOf(text), t: text.slice(0, 120), at: Date.now(), why }); }
+    localStorage.setItem(MISSING_LOG, JSON.stringify(list.slice(-50)));
+  } catch { /* ignore */ }
+}
+
+/** 글자 말풍선: 소리를 못 내는 문장을 잠깐 글로 보여 준다(맞다·틀리다 말 없음) */
+let bubbleEl = null; let bubbleTimer = 0;
+function showTextBubble(text) {
+  if (typeof document === 'undefined' || !document.body) return;
+  if (!document.getElementById('liplab-tts-bubble-style')) {
+    const st = document.createElement('style'); st.id = 'liplab-tts-bubble-style';
+    st.textContent = '.liplab-tts-bubble{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:9998;max-width:min(560px,calc(100vw - 40px));padding:14px 20px;border-radius:16px;background:var(--n-notice,#101828);color:var(--n-ink-on,#fff);font:700 var(--n-fs-body,19px)/1.5 Pretendard,"Malgun Gothic",sans-serif;text-align:center}';
+    document.head.appendChild(st);
+  }
+  bubbleEl?.remove(); clearTimeout(bubbleTimer);
+  bubbleEl = document.createElement('div'); bubbleEl.className = 'liplab-tts-bubble'; bubbleEl.setAttribute('role', 'status');
+  bubbleEl.textContent = text; document.body.appendChild(bubbleEl);
+  bubbleTimer = setTimeout(() => { bubbleEl?.remove(); bubbleEl = null; }, Math.min(8000, 2500 + text.length * 120));
+}
+
+/** 서버 실시간 생성. 성공하면 blob 주소, 아니면 null(로그인 안 함·한도·서버 꺼짐 등). 같은 문장은 이 기기에서 한 번만 받는다 */
+function liveSrc(text) {
+  const key = keyOf(text);
+  if (!key || text.length > LIVE_MAX_CHARS || typeof fetch === 'undefined' || location.protocol === 'file:') return Promise.resolve(null);
+  if (!liveCache.has(key)) {
+    liveCache.set(key, (async () => {
+      const headers = { 'Content-Type': 'application/json' };
+      try {
+        const m = await import('./auth-client.js');
+        let snap = m.default.getCachedSession(); if (snap.authenticated && !snap.csrfToken) snap = await m.default.getSession({ force: true });
+        if (snap.csrfToken) headers['X-CSRF-Token'] = snap.csrfToken;
+      } catch { /* 세션 없이 시도 → 서버가 401 */ }
+      const r = await fetch('/api/v1/tts', { method: 'POST', headers, body: JSON.stringify({ text }), credentials: 'same-origin' });
+      if (!r.ok) return null;
+      const b = await r.blob();
+      return b.size ? URL.createObjectURL(b) : null;
+    })().catch(() => null).then((u) => { if (!u) liveCache.delete(key); return u; }));
+  }
+  return liveCache.get(key);
+}
+
+/** 사전 음원이 없을 때 부른다. 실시간 → (개발일 때만) 기계 음성 → 글자 말풍선 */
+async function fallbackVoice(text, { rate = 1, volume = 1, onStart, onEnd, seq } = {}) {
+  const url = await liveSrc(text);
+  if (url && (seq === undefined || seq === playSeq)) {
+    return new Promise((resolve) => {
+      const audio = new Audio(url); audio.playsInline = true; audio.volume = volume; setRatePreservePitch(audio, rate);
+      activeAudio = audio;
+      let done = false;
+      const finish = (played, why) => { if (done) return; done = true; if (activeAudio === audio) activeAudio = null; if (activeCancel === cancel) activeCancel = null; onEnd?.(); resolve({ duration: Number.isFinite(audio.duration) ? audio.duration : 0, played, source: 'live', key: keyOf(text), why }); };
+      const cancel = () => { try { audio.pause(); } catch { /* ignore */ } finish(false); };
+      activeCancel = cancel;
+      audio.addEventListener('ended', () => finish(true)); audio.addEventListener('error', () => { liveCache.delete(keyOf(text)); finish(false, 'error'); });
+      audio.play().then(() => onStart?.(Number.isFinite(audio.duration) ? audio.duration : 0, audio)).catch(() => finish(false, 'blocked'));
+    });
+  }
+  if (synthAllowed()) return speakSynth(text, { rate, volume, onStart, onEnd });
+  recordMissing(text, url === null ? 'no-live' : 'stopped');
+  showTextBubble(text);
+  onEnd?.();
+  return { duration: Math.max(0.6, text.length * 0.16), played: false, source: 'text', key: keyOf(text) };
+}
+
 export function has(text) {
   const key = keyOf(text);
   if (!key || missingKeys.has(key)) return false;
@@ -334,7 +414,7 @@ export function say(text, opts = {}) {
   const canUseFile = typeof document !== 'undefined' && location.protocol !== 'file:' && has(clean);
 
   if (!canUseFile) {
-    return speakSynth(clean, { rate, volume, onStart, onEnd });
+    return fallbackVoice(clean, { rate, volume, onStart, onEnd, seq: playSeq });
   }
 
   const ext = preferredExt();
@@ -390,7 +470,7 @@ export function say(text, opts = {}) {
         playWithExt('ogg').then(resolve);
       } else {
         missingKeys.add(key);
-        speakSynth(clean, { rate: appliedRate, volume, onStart, onEnd }).then(resolve);
+        fallbackVoice(clean, { rate: appliedRate, volume, onStart, onEnd, seq: mySeq }).then(resolve);
       }
     };
 

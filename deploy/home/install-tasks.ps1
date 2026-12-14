@@ -21,6 +21,7 @@ function Register-Daemon([string]$Name, [string]$Script, [int]$DelaySeconds = 0)
 
 Register-Daemon 'LIPLAB-scorer' 'run-scorer.ps1' 15
 Register-Daemon 'LIPLAB-api' 'run-api.ps1' 30
+if (Test-Path "$Root	ts\server\ming_server.py") { Register-Daemon 'LIPLAB-tts' 'run-tts.ps1' 20 }
 if ($WithTunnel) { Register-Daemon 'LIPLAB-tunnel' 'run-tunnel.ps1' 45 }
 
 # daily backup 03:30
@@ -43,6 +44,7 @@ Register-ScheduledTask -TaskName 'LIPLAB-watchdog' -Action $wact -Trigger $wtrg 
 if ($Start) {
   Start-ScheduledTask -TaskName 'LIPLAB-scorer'
   Start-ScheduledTask -TaskName 'LIPLAB-api'
+  if (Get-ScheduledTask -TaskName 'LIPLAB-tts' -ErrorAction SilentlyContinue) { Start-ScheduledTask -TaskName 'LIPLAB-tts' }
   if ($WithTunnel) { Start-ScheduledTask -TaskName 'LIPLAB-tunnel' }
   'started'
 }

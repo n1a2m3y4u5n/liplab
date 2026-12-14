@@ -4748,6 +4748,27 @@
     "title": "TrialOut",
     "type": "object"
    },
+   "TtsIn": {
+    "additionalProperties": false,
+    "properties": {
+     "text": {
+      "maxLength": 400,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+     },
+     "voice": {
+      "default": "F",
+      "title": "Voice",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "title": "TtsIn",
+    "type": "object"
+   },
    "TurnOut": {
     "properties": {
      "hardWords": {
@@ -8952,6 +8973,44 @@
     "summary": "Support Add Message",
     "tags": [
      "support"
+    ]
+   }
+  },
+  "/api/v1/tts": {
+   "post": {
+    "description": "사전 음원에 없는 문장을 실시간으로 음성(mp3)으로 만든다. 로그인 필수. 문장 200자 이하. 같은 문장은 캐시에서 바로(한도에 안 센다).",
+    "operationId": "tts_speak",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TtsIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "audio/mpeg": {}
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Speak",
+    "tags": [
+     "tts"
     ]
    }
   }
