@@ -18,6 +18,8 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse, PlainTextResponse
 
+from .operator_info import fill
+
 router = APIRouter(include_in_schema=False)
 TEXTS = Path(__file__).parent / "texts"
 
@@ -43,7 +45,7 @@ class Doc:
         return next((v for v in self.versions if v.key == key), None)
 
     def text(self, v: Version) -> str:
-        return _read(f"{self.slug}-{v.key}.html")
+        return fill(_read(f"{self.slug}-{v.key}.html"))
 
 
 DOCS: dict[str, Doc] = {

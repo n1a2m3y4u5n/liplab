@@ -23,6 +23,7 @@ function Register-Daemon([string]$Name, [string]$Script, [int]$DelaySeconds = 0)
 Register-Daemon 'LIPLAB-scorer' 'run-scorer.ps1' 15
 Register-Daemon 'LIPLAB-api' 'run-api.ps1' 30
 if (Test-Path "$Root\tts\server\ming_server.py") { Register-Daemon 'LIPLAB-tts' 'run-tts.ps1' 20 }
+if (Test-Path "$Root\secrets\recognizer.env") { Register-Daemon 'LIPLAB-recognizer' 'run-recognizer.ps1' 40 }   # docs/ops/recognizer-desk.md
 if ($WithTunnel) { Register-Daemon 'LIPLAB-tunnel' 'run-tunnel.ps1' 45 }
 
 # daily backup 03:30

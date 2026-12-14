@@ -140,3 +140,18 @@ def test_contact_needs_an_email_and_sends_no_mail(h: Harness) -> None:
     assert _send(h).status_code == 200
     assert h.sql("SELECT wants_email FROM support_tickets") == [(1,)]
     assert h.sql("SELECT count(*) FROM jobs WHERE kind = 'mail.send'")[0][0] == 0
+
+
+def test_operator_blanks_never_show_and_filling_one_place_changes_both_documents(h: Harness, monkeypatch) -> None:  # noqa: ANN001
+    for slug in ("terms", "privacy"):
+        html = h.client.get(f"/{slug}").text
+        assert "사장님 입력" not in html and "변호사 확인" not in html and 'class="fill"' not in html and "{{" not in html
+        assert "namyunsu1001@naver.com" in html
+    assert "상호:" not in h.client.get("/terms").text and "사업자등록번호" not in h.client.get("/terms").text
+    assert "개인정보 보호책임자: 남윤수 (운영자)" in h.client.get("/privacy").text
+    assert "데모 기간에는 개인이 운영하며 유료 서비스가 없습니다" in h.client.get("/terms").text
+    monkeypatch.setenv("LIPLAB_LEGAL_COMPANY", "립랩 주식회사")
+    monkeypatch.setenv("LIPLAB_LEGAL_OFFICER", "홍길동 대표")
+    t, p = h.client.get("/terms").text, h.client.get("/privacy").text
+    assert "상호: 립랩 주식회사" in t and "데모 기간에는" not in t and "이 약관은 립랩 주식회사(이하" in t
+    assert "립랩 주식회사(이하" in p and "개인정보 보호책임자: 홍길동 대표" in p
