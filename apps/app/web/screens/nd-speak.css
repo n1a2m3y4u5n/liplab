@@ -42,6 +42,8 @@
 .nspk-re { text-decoration: underline 3px var(--n-blue); text-underline-offset: 8px; }
 .nspk-re-msg { flex-basis: 100%; text-align: right; }
 .nspk-score { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 12px; min-width: 0; }
+.nspk-score.is-note { flex: 1; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; text-align: left; }
+.nspk-note { color: var(--n-ink); overflow-wrap: anywhere; }
 .nspk-wait { display: inline-flex; gap: 6px; }
 .nspk-wait i { width: 8px; height: 8px; border-radius: var(--n-r-full); background: var(--n-blue-soft); }
 @media (prefers-reduced-motion: no-preference) {

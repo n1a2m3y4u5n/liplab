@@ -8,7 +8,7 @@ import { toast } from '../components.js';
 import { haptic, setRecording } from '../motion.js';
 import { SPEAK_SESSION_ITEMS } from './practice-extra.js';
 import { stop as stopTts, preload, getKnownDuration } from '../tts-play.js';
-import { openMic, startRecording, toWav16k, pitchPath, checkSentence, voiceSnapshot } from '../speak-rec.js';
+import { openMic, startRecording, toWav16k, pitchPath, checkSentence, voiceSnapshot, RETRY_WAIT_MS, RETRY_MAX } from '../speak-rec.js';
 import { beginSession, logAttempt, recordVoice } from '../learn-store.js';
 import { speakLog, BAND_LABEL } from './p8-complete.js';
 
@@ -71,6 +71,11 @@ function scoreHTML(r) {
   if (typeof r.score === 'number') return `<span class="n-t-body-b n-c-sub">참고 점수</span><strong class="n-t-title n-num">${r.score}점</strong>`;
   if (BAND_LABEL[r.band]) return `<span class="n-t-body-b n-c-sub">참고 점수</span><strong class="n-t-card">${BAND_LABEL[r.band]}</strong>`;
   return '';
+}
+/** 점수가 안 나왔을 때: 이유와 할 일을 점수 자리에 그대로 남긴다(알림만으로는 금방 사라져 '채점이 안 된다'로 보였다) */
+function noteHTML(r) {
+  if (!r?.text) return '';
+  return `<span class="n-t-body-b n-c-sub">참고 점수를 못 냈어요</span><span class="nspk-note n-t-body">${esc(r.text)}</span>`;
 }
 /* '다시 들어 볼 소리'(결정 0030): 점수 없이, 서버가 가리킨 글자 하나에 밑줄 + 한 줄 제안. 맞다 틀리다는 말하지 않는다 */
 const RE_PART = { o: '첫소리', n: '모음', c: '받침' };
@@ -265,7 +270,10 @@ export function mount(root, ctx) {
       commit(mine);
       if (take !== mine || st !== 'after') return;
       const html = scoreHTML(res);
-      $('#nspk-score').innerHTML = html;
+      const box = $('#nspk-score');
+      box.innerHTML = html || noteHTML(res);
+      box.classList.toggle('is-note', !html);
+      box.dataset.kind = res.kind || '';
       const reMsg = markRecheck(res);
       if (html) { haptic(res.band === 'low' ? 'select' : 'ok'); tell(`참고 점수 ${typeof res.score === 'number' ? `${res.score}점` : BAND_LABEL[res.band]}${reMsg ? `. ${reMsg}` : ''}`); return; }
       tell(res.text || '');
@@ -278,8 +286,14 @@ export function mount(root, ctx) {
     try { recordVoice(voiceSnapshot(wav.samples, text)); } catch { /* 목소리 기록(첫 녹음·최근 녹음)은 덤 */ }
     const pts = pointsOf(pitchPath(trimQuiet(wav.samples)).d);
     if (pts.length && !gone && take === mine && st === 'after') drawMine(pts);
-    let res;
-    try { res = await checkSentence(wav.bytes, text); } catch { res = { kind: 'down', text: '지금은 서버에 연결할 수 없어요. 녹음은 그대로 들어 볼 수 있어요.' }; }
+    const ask = async () => { try { return await checkSentence(wav.bytes, text); } catch { return { kind: 'down', text: '지금은 서버에 연결할 수 없어요. 녹음은 그대로 들어 볼 수 있어요.' }; } };
+    let res = await ask();
+    // 채점기가 막 켜지는 중이거나 바쁠 때: 같은 녹음으로 잠시 뒤 다시 물어본다(점수 자리에는 '살펴보는 중'이 이어진다)
+    for (let n = 0; n < RETRY_MAX && res.retry; n += 1) {
+      await new Promise((ok) => { setTimeout(ok, RETRY_WAIT_MS); });
+      if (gone || take !== mine || st !== 'after') return;
+      res = await ask(); // eslint-disable-line no-await-in-loop
+    }
     put(res);
   }
 
