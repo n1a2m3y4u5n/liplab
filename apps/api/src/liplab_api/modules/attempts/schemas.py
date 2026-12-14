@@ -44,6 +44,11 @@ class AttemptIn(ApiModel):
     hinted: StrictBool | None = None
     pair: list[Annotated[str, Field(max_length=8)]] | None = Field(default=None, min_length=2, max_length=2)
     speed: float | None = Field(default=None, ge=0, le=4, allow_inf_nan=False)
+    # added with the usage log (docs/app/attempt-record.md "v1 추가 필드"): how the question was worked, all optional
+    plays: StrictInt | None = Field(default=None, ge=0, le=99)  # how many times the sound / mouth video was played
+    slow: StrictBool | None = None  # listened at a slower speed than normal
+    cams: StrictInt | None = Field(default=None, ge=0, le=99)  # how many times the mouth/face view was switched
+    edits: StrictInt | None = Field(default=None, ge=0, le=99)  # how many times the answer was changed before it counted
 
 
 class AttemptsIn(ApiModel):

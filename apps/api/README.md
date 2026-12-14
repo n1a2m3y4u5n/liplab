@@ -45,6 +45,7 @@ py -3.12 -m venv .venv
 | `test_privacy.py` | JSON 내보내기, 재인증 삭제·유예·복구, 정리 작업(키 파기), 감사 로그 해시 사슬 위조 검출 |
 | `test_practice_log.py` | 연습 기록 동기화(결정 0006): 왕복, created·duplicate·conflict, 422 필드 경로(값 미노출) 40여 경우, 경계값, 커서 페이지, 남의 학습자 404·보호자, 요청·세션 수 한도, 본문 상한(선언·스트림), CSRF, 저장 암호화·감사 로그(개수만), 내보내기·삭제, 서버 숙달 = 웹 벡터(독화 세션 제외) |
 | `test_engine_vectors.py` · `test_engine_anchors.py` · `test_engine_simulation.py` | 공유 벡터 재현, 손계산 값, 가상 청취자(확인 시드 1) |
+| `test_usage.py` | 사용 기록(`docs/ops/usage-log.md`): 체험 사용자(기기 id)·로그인 학습자 연결(CSRF가 안 맞아도 체험으로), 닫힌 목록(모르는 이벤트·키·긴 값·따옴표·`@` 거절, 오류 문장 정리), '오류만' 수준, 오래된·미래 시각, 크기·개수·기기별·하루 한도, 내 기록 지우기, 내보내기, 계정 삭제 때 같은 기기 체험 이벤트까지 삭제, 집계 도구·13개월 정리 |
 | `test_practice_digest.py` | 연습 기록 다이제스트: 어떤 도착 순서로든 전체 계산과 같음, 1,000세션에서 읽기 복호화가 상수, 옛 기록·늦은 세션 재구성 1회, 봉인·삭제 |
 | `test_security_review.py` | 보안 검토(2026-12-09) 회귀: 보는 사람 내보내기, 동시 요청에도 지켜지는 하루 채점·프로필 한도, `comm_mode` 봉인, IPv6 /64·LRU 한도, 감사 사슬 두 writer |
 | `test_migrations.py` · `test_openapi.py` · `test_headers.py` · `test_devkeys.py` | 마이그레이션 = 모델, openapi.json 최신, 보안 헤더·CORS·운영 문서 닫힘·운영 키 거부·`LIPLAB_ENV` 필수·운영 https·프로세스 1개, 개발 키 생성 |

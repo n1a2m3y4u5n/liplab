@@ -9,6 +9,7 @@ import { cpSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync 
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, gzipSync, constants as zc } from 'node:zlib';
+import { execSync } from 'node:child_process';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const WEB = resolve(HERE, 'web');
@@ -127,8 +128,18 @@ function otaPublicKey(mode) {
   try { return readFileSync(resolve(HERE, '..', '..', 'deploy', 'home', 'ota-public-key.txt'), 'utf8').trim(); } catch { return ''; }
 }
 
+// 사용 기록(web/usage-log.js)이 '어느 빌드에서 났는지' 알리는 이름: 날짜-깃짧은이름(깃이 없으면 날짜만). LIPLAB_BUILD 로 정해도 된다.
+function buildId() {
+  const fixed = process.env.LIPLAB_BUILD || process.env.LIPLAB_BUILD_ID; // OTA 묶음 이름(make-ota.sh)과 같게
+  if (fixed) return fixed.slice(0, 24);
+  let sha = '';
+  try { sha = execSync('git rev-parse --short=7 HEAD', { cwd: HERE, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { /* 깃 없음 */ }
+  return `${new Date().toISOString().slice(0, 10).replace(/-/g, '')}${sha ? `-${sha}` : ''}`;
+}
+
 export default defineConfig(({ mode }) => ({
   define: {
+    __BUILD__: JSON.stringify(buildId()),
     __API_ORIGIN__: JSON.stringify(API_ORIGINS[mode] ?? ''),
     // 전시 모드(시안 기록·데모 자동 로그인)는 '전시 앱 전용'으로만 켠다: mode 가 exhibit 일 때만.
     // staging(liplab-dev 시험판)·emu·production 은 실제 서비스 모드 — 일반 가입/소셜 로그인으로 쓰고 시안 값은 나오지 않는다.

@@ -143,7 +143,7 @@ function heroPart(state, by) {
     if (rec) line = `오늘 ${said && got ? `${said}고 ${got}어요` : said || got ? `${said || got}어요` : amount(rec)}`;
     else { line = run ? `오늘 하면 ${run + 1}일 이어서예요` : '오늘은 아직 연습하지 않았어요'; go = { label: '오늘 연습 5분 시작', href: '#/practice' }; }
   }
-  return `<header class="nr-hero"><div class="nr-hero__say"><h1 class="n-t-title">${esc(big)}</h1><p class="nr-hero__line n-t-body-b">${esc(line)}</p></div>${go ? nButton({ label: go.label, kind: 'main', href: go.href, cls: 'nr-hero__go' }) : nButton({ label: '연습 더 하기', href: '#/practice', iconEnd: 'more', cls: 'nr-hero__go' })}</header>`;
+  return `<header class="nr-hero"><div class="nr-hero__say"><h1 class="n-t-title">${esc(big)}</h1><p class="nr-hero__line n-t-body-b">${esc(line)}</p></div>${go ? nButton({ label: go.label, kind: 'main', href: go.href, cls: 'nr-hero__go' }) : ''}</header>`;
 }
 
 /* ═════════ 2. 달력: 연습한 날 = 연한 파랑 + 개수. 안 온 날·기록 시작 전 날은 칸 없이 흐린 숫자 ═════════ */

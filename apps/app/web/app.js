@@ -23,6 +23,8 @@ import { installBackKey, takeHold } from './back-key.js';
 import { installDevice } from './device.js';
 import { flushOutbox } from './learn-store.js';
 import { otaStart } from './native/ota.js';
+import { startUsageLog } from './usage-log.js';
+import { maybeAskUsageConsent } from './usage-consent.js';
 
 const TABS = [
   { id: 'today', label: '오늘', href: '#/today' },
@@ -158,7 +160,8 @@ function updateNav(route, { deferLayout = false } = {}) {
     // 화면 전환(View Transition) 중에는 숨기지 않는다: 그때 숨기면 전환이 찍는 새 화면 사진이 빈 판이 되어 번쩍인다(12-14). 밀림은 전환 사진이 가린다
     if (changed && !document.documentElement.classList.contains('mo-vt-active')) {
       // 틀이 바뀌어 #view가 위아래로 움직이는 한두 프레임은 보이지 않게 둔다(같은 칸이 밀린 것으로 세어지지 않도록, 새 화면은 투명에서 시작).
-      const v = document.querySelector('#app .app-col') || document.getElementById('view');
+      // 옛 화면 복사본(View Transition 없는 브라우저, motion2.js makeGhost)이 깔려 있으면 그것까지 가리지 않게 새 화면만 숨긴다
+      const v = (document.documentElement.classList.contains('mo-fb-on') && document.getElementById('view')) || document.querySelector('#app .app-col') || document.getElementById('view');
       if (v) {
         v.style.visibility = 'hidden';
         requestAnimationFrame(() => requestAnimationFrame(() => { v.style.visibility = ''; }));
@@ -380,6 +383,7 @@ async function boot() {
 
   installBackKey();
   installDevice();
+  startUsageLog(); // 사용 기록: 고르기 전에는 아무것도 모으지 않는다(usage-consent.js)
   window.addEventListener('hashchange', () => { if (!takeHold()) renderRoute(); });
   window.addEventListener('offline', () => {
     const { path } = parseHash();
@@ -418,6 +422,8 @@ async function boot() {
   window.__liplabBooted = true; document.getElementById('boot-guard')?.remove(); // index.html 의 로고 대기 화면 지움 + OTA 되돌림 감시 해제
   otaStart(); // 앱에서만: 첫 화면이 그려졌음을 알리고(안 알리면 새 묶음을 이전 것으로 되돌림) 새 화면 묶음을 조용히 확인
   if (!isExhibit()) { initReview(); startNotify(); } // 똑똑한 연습 알림: 켜 둔 사람에게만 계산·예약(꺼져 있으면 아무것도 안 함)
+  maybeAskUsageConsent(parseHash().path);
+  window.addEventListener('hashchange', () => maybeAskUsageConsent(parseHash().path));
 
   if (forceLoading || (isRoot && !skipLoading && !seen)) {
     sessionStorage.setItem('liplab.loaded', '1');

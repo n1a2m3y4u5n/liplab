@@ -3,6 +3,7 @@
 - 설정: `apps/app/capacitor.config.ts`(appId `kr.liplab.app`, 이름 `립랩`, webDir `dist`, 안드로이드 https 스킴)
 - 의존성·스크립트: `apps/app/package.json`(npm run build:android = 화면 빌드+동기화, test:native = 시험)
 - 기기 기능 다리: `apps/app/web/native/{native,boot,api-client}.js`(boot.js 가 앱에서만 fetch 를 토큰 방식으로 감쌈, 서버 주소는 `config.js`의 `API_ORIGIN`) (웹에서는 조용히 동작). 시험: `node apps/app/web/native/native.test.mjs`
+- 사용 기록(화면·시간·문제 푼 방식): `apps/app/web/usage-log.js`(이벤트 기록기, 시험 `npm run test:usage`) · `usage-consent.js`(처음 묻는 창·설정). 서버·보관·동의는 `docs/ops/usage-log.md`, 집계 보기는 `docs/ops/usage-report.md`.
 - 아이콘·시작 화면 원본: `apps/app/resources/` (`node resources/make-sources.mjs` 로 PNG 생성)
   - 일반: `npm run cap:assets`(@capacitor/assets). 이 PC는 스마트 앱 컨트롤이 `sharp` 를 막아서 `node resources/make-android-res.mjs` 로 안드로이드 리소스를 직접 생성.
 - 안드로이드 디버그 빌드(이 PC): JDK 21 `D:/work/jdk`, SDK `D:/work/android-sdk`
