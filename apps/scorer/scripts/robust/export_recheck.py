@@ -27,7 +27,7 @@ for fo in folds:
 tau = float(np.quantile(kd, 0.98)); parts = {'dev_tts_cv': tau}
 if len(sys.argv) > 2:
     real = pickle.load(open(sys.argv[2], 'rb'))
-    kr = [sc(r) for r in real['zeroth-dev']]; parts['zeroth_dev'] = float(np.quantile(kr, 0.98)); tau = max(tau, parts['zeroth_dev'])
+    kr = [sc(r) for r in real['zeroth-dev']]; parts['zeroth_dev'] = float(np.quantile(kr, 0.99)); tau = max(tau, parts['zeroth_dev'])
 params = {'version': 'recheck-v0-' + (os.environ.get('TAG') or 'base'), 'tau': tau, 'tau_parts': parts,
           'mu': mu.tolist(), 'sd': sd.tolist(), 'p': p.tolist(),
           'null': {f'{k[0]}|{k[1]}': [float(v[0]), float(v[1]), float(v[2]), float(v[3])] for k, v in null.items()}}
