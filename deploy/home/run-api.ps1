@@ -3,6 +3,8 @@
 Import-EnvFile "$Root\config\home.env"
 Import-EnvFile "$Root\secrets\api.env"
 Import-EnvFile "$Root\secrets\scorer.env"
+# social login keys: one file per provider (oauth-kakao.env, oauth-google.env, oauth-naver.env ...), present only when set
+Get-ChildItem "$Root\secrets" -Filter 'oauth-*.env' -ErrorAction SilentlyContinue | ForEach-Object { Import-EnvFile $_.FullName }
 $env:PYTHONPATH = "$App\apps\api\src"
 $env:PYTHONUNBUFFERED = '1'
 $env:LIPLAB_WEB_DIR = "$App\web"; $env:LIPLAB_BRAND_DIR = "$App\brand"; $env:LIPLAB_DEV_DIR = "$App\dev"; $env:LIPLAB_APP_ASSETS_DIR = "$App\app-assets"

@@ -1,6 +1,6 @@
 # 집 서버(desk) 운영 안내
 
-데모 기간 동안 서버·DB·채점기를 집의 컴퓨터 한 대(desk)에서 돌려요. 공개 주소는 **https://app.liplab.app** (Cloudflare Tunnel). 외부에서 desk로 들어오는 포트는 열지 않았어요.
+데모 기간 동안 서버·DB·채점기를 집의 컴퓨터 한 대(desk)에서 돌려요. 공개 주소는 **https://liplab.app** (Cloudflare Tunnel). 외부에서 desk로 들어오는 포트는 열지 않았어요.
 만든 날 2026-12-14. 스크립트는 `deploy/home/`, 설치 위치는 `C:\liplab-server\`.
 
 ## 구성
@@ -37,7 +37,7 @@ ssh desk "powershell -NoProfile -Command \"Stop-ScheduledTask LIPLAB-api; Start-
 
 ## 설정과 비밀
 
-- 비밀이 아닌 설정은 `config\home.env`(저장소의 `deploy/home/home.env`가 원본). 운영 모드(`LIPLAB_ENV=prod`), 공개 주소는 `set-public-origin.ps1 -HostName app.liplab.app`가 맞춰요(공개 주소·CORS·같은 출처·접속 IP 머리글 `cf-connecting-ip`).
+- 비밀이 아닌 설정은 `config\home.env`(저장소의 `deploy/home/home.env`가 원본). 운영 모드(`LIPLAB_ENV=prod`), 공개 주소는 `set-public-origin.ps1 -HostName liplab.app -RedirectFrom app.liplab.app`가 맞춰요(공개 주소·CORS·같은 출처·접속 IP 머리글 `cf-connecting-ip`).
 - 비밀은 `secrets\`에만 있어요: `api.env`(암호화 키 `LIPLAB_KEK_V1`, `LIPLAB_BIDX_KEY`, `LIPLAB_IP_HMAC_KEY`, DB 주소), `scorer.env`(채점기 토큰), `pg-admin.pw`, `pg-app.pw`, 백업 전용 SSH 키 `id_backup`, 터널 자격 파일. 이 폴더는 `korea`·SYSTEM·Administrators만 읽어요. 저장소·로그·보고에 값이 없어요.
 - **`secrets\api.env`를 따로 안전하게 보관하세요(사장님 할 일).** 키를 잃으면 DB 백업이 있어도 암호화된 칸(이메일 등)을 못 읽어요. 백업 파일과 다른 곳에 두세요.
 
@@ -57,7 +57,7 @@ ssh desk "powershell -NoProfile -Command \"Stop-ScheduledTask LIPLAB-api; Start-
 | 항목 | 상태 |
 |---|---|
 | 외부에서 desk로 들어오는 포트 | 열지 않음. 공유기 포트포워딩 없음. `tailscale funnel` 안 씀 |
-| 공개 경로 | Cloudflare Tunnel 하나(`app.liplab.app` → 127.0.0.1:8000, 나머지는 404) |
+| 공개 경로 | Cloudflare Tunnel 하나(`liplab.app` → 127.0.0.1:8000, 나머지는 404) |
 | desk에서 대기 중인 서버 포트 | API 127.0.0.1:8000, 채점기 127.0.0.1:8100, PostgreSQL 127.0.0.1:5432, 테일넷 입구 100.64.107.71:8080(방화벽도 테일넷 대역 100.64.0.0/10만 허용). 집 LAN 주소로는 안 열림 |
 | 기기 암호화 | 이미 켜져 있음: C 드라이브 BitLocker 완전 암호화·보호 켜짐(XTS-AES 128), TPM 있음. 복구 키는 사장님 Microsoft 계정에 있는지 한 번 확인하세요 |
 | 백신 | Microsoft Defender 실시간 보호 켜짐, 서명 최신 |
@@ -73,7 +73,7 @@ ssh desk "powershell -NoProfile -Command \"Stop-ScheduledTask LIPLAB-api; Start-
 ## 정전·인터넷이 끊기면
 
 - **정전**: 전원이 돌아오면 BIOS가 자동 켜짐을 허용해야 desk가 스스로 켜져요(BIOS의 "AC 전원 복구 시 켜짐" 설정은 사장님이 확인). 켜지면 로그인 없이 서비스가 순서대로 올라와요(약 1분). 쓰던 중에 끊긴 기록은 PostgreSQL이 복구해요.
-- **desk의 인터넷만 끊김**: 터널이 끊겨 `app.liplab.app`이 안 열려요. 앱 쪽 오프라인 동작(기기에 저장한 연습 기록을 나중에 올리기)은 앱 설계에 있지만 이번 서버 작업에서 끊어 보며 확인하지는 않았어요. 터널은 인터넷이 돌아오면 스스로 다시 연결해요.
+- **desk의 인터넷만 끊김**: 터널이 끊겨 `liplab.app`이 안 열려요. 앱 쪽 오프라인 동작(기기에 저장한 연습 기록을 나중에 올리기)은 앱 설계에 있지만 이번 서버 작업에서 끊어 보며 확인하지는 않았어요. 터널은 인터넷이 돌아오면 스스로 다시 연결해요.
 - **테일넷 끊김**: 공개 주소에는 영향 없고, 관리 접속만 안 돼요.
 
 ## 메모리·성능
@@ -86,7 +86,7 @@ ssh desk "powershell -NoProfile -Command \"Stop-ScheduledTask LIPLAB-api; Start-
 - **공개만 끄기(즉시)**: `Stop-ScheduledTask LIPLAB-tunnel; Disable-ScheduledTask LIPLAB-tunnel`. 테일넷 안에서는 그대로 써요.
 - **서버 전체 끄기**: `Disable-ScheduledTask LIPLAB-watchdog,LIPLAB-api,LIPLAB-scorer,LIPLAB-tunnel,LIPLAB-backup` → `Stop-ScheduledTask`(각각) → `Stop-Service liplab-pg`. 감시 작업을 **먼저** 꺼야 다시 켜지지 않아요.
 - **되돌리기(완전 삭제)**: 위 작업을 `Unregister-ScheduledTask`, `pg_ctl unregister -N liplab-pg`, `netsh interface portproxy delete v4tov4 listenaddress=100.64.107.71 listenport=8080`, `Remove-NetFirewallRule -DisplayName "LIPLAB tailnet web"`, 그 뒤 `C:\liplab-server\` 폴더를 지우면 돼요(`pgdata`에 DB가 있으니 지우기 전에 백업 확인). 전원·윈도 업데이트 설정은 `powercfg /hibernate on` 등으로 되돌려요.
-- Cloudflare 쪽: 터널 `liplab-desk`와 DNS `app.liplab.app`은 Cloudflare 대시보드에서 지워요.
+- Cloudflare 쪽: 터널 `liplab-desk`와 DNS `liplab.app`은 Cloudflare 대시보드에서 지워요.
 
 ## 알려진 한계
 

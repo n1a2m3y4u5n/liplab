@@ -112,8 +112,8 @@ function appOnlyHtml() {
 }
 
 // 앱(Capacitor) 빌드 종류별 서버 주소 — web/native/config.js 가 읽는다. 웹 빌드에서는 쓰이지 않는다.
-// home: 집 서버(desk) 데모 — Cloudflare Tunnel 로 공개한 주소(app.liplab.app). 화면도 같은 서버가 내준다.
-const API_ORIGINS = { staging: 'https://liplab-dev.fly.dev', production: '', home: 'https://app.liplab.app', emu: 'http://localhost:8799' /* 에뮬레이터 시험용(dev/emu-proxy.mjs) */ };
+// home: 집 서버(desk) 데모 — Cloudflare Tunnel 로 공개한 주소(liplab.app). 화면도 같은 서버가 내준다.
+const API_ORIGINS = { staging: 'https://liplab-dev.fly.dev', production: '', home: 'https://liplab.app', emu: 'http://localhost:8799' /* 에뮬레이터 시험용(dev/emu-proxy.mjs) */ };
 
 export default defineConfig(({ mode }) => ({
   define: {
