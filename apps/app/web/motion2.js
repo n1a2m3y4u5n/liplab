@@ -32,7 +32,7 @@ export function installMotion2() {
     }
     // 공유 요소 후보 카드 기억 (600ms 유효)
     const cardEl = e.target.closest?.(
-      '.v4-game-card, .v4-extra-game-tile, .v4-t1-hub-tile, .v4-lane-card, .dc3-tile, .gm1-hub-rank-row, .st-step-row, .v4-stepper-row',
+      '.v4-game-card, .v4-extra-game-tile, .v4-t1-hub-tile, .v4-lane-card, .dc3-tile, .gm1-hub-rank-row, .v4-stepper-row',
     );
     if (cardEl) {
       pendingSharedCard = cardEl;
@@ -41,7 +41,7 @@ export function installMotion2() {
 
     // 소리 재생 관련 단추 클릭 추적 (tts-play 이벤트와 연동)
     const audioBtn = e.target.closest?.(
-      '[data-play], #btn-t1-compare, #btn-rev-replay, #btn-speak-sample-m, #btn-speak-sample-pc, #st-noise-replay, .st-say-mini, [data-mo-audio]',
+      '[data-play], #btn-t1-compare, #btn-rev-replay, #btn-speak-sample-m, #btn-speak-sample-pc, [data-mo-audio]',
     );
     if (audioBtn) {
       lastAudioBtn = audioBtn;
@@ -51,7 +51,7 @@ export function installMotion2() {
     // 선택 가능한 타일 클릭 시 테두리 그려짐 1회
     if (!reducedMotion()) {
       const selEl = e.target.closest?.(
-        '.opt, .hub-type-tile, .gm3-mode-tile, .gm1-level-tile, .dc1-choice, .p8-effort-btn, .p4-pair-btn, .st-season-tile, .speed-btn, .seg__opt, .dc3-map-tab, .gm1-lb-game-chip',
+        '.opt, .hub-type-tile, .gm3-mode-tile, .gm1-level-tile, .dc1-choice, .p8-effort-btn, .p4-pair-btn, .speed-btn, .seg__opt, .dc3-map-tab, .gm1-lb-game-chip',
       );
       if (selEl && !selEl.disabled) {
         selEl.classList.remove('mo-just-selected');
@@ -100,7 +100,7 @@ export function computeNavDirection(prevRoute, nextRoute) {
   return 'push';
 }
 
-const DEST_HERO_SEL = '.gm1-hero-box, .st-hero, .v4-t1-hero, .c1-stage, .gm1-podium-card, .p8-hero, .listen-wave-card';
+const DEST_HERO_SEL = '.gm1-hero-box, .v4-t1-hero, .c1-stage, .gm1-podium-card, .p8-hero, .listen-wave-card';
 
 export function runRouteTransition(view, prevRoute, nextRoute, doDomSwap) {
   const dir = computeNavDirection(prevRoute, nextRoute);
@@ -378,48 +378,9 @@ function animateBigNumbers(root) {
 
 function animateBadges(root) {
   if (reducedMotion()) return;
-  root.querySelectorAll('.st-badge-card, .gm1-new-badge, .p8-goal-line').forEach((el) => {
+  root.querySelectorAll('.gm1-new-badge, .p8-goal-line').forEach((el) => {
     el.classList.add('mo-badge-pop');
   });
-}
-
-function bindStoryParallax(root) {
-  if (reducedMotion()) return [];
-  if (!window.matchMedia('(hover: hover) and (min-width: 1024px) and (orientation: landscape), (hover: hover) and (min-width: 1367px)').matches) return [];
-  const cleanups = [];
-  root.querySelectorAll('.st-hero__art, .st-season-tile__art').forEach((box) => {
-    const svg = box.querySelector('svg');
-    if (!svg) return;
-    let raf = 0;
-    const onEnter = () => { svg.style.willChange = 'transform'; };
-    const onMove = (e) => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const r = box.getBoundingClientRect();
-        const nx = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
-        const ny = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
-        svg.style.setProperty('--mo-px', `${(nx * 4).toFixed(1)}px`);
-        svg.style.setProperty('--mo-py', `${(ny * 3).toFixed(1)}px`);
-      });
-    };
-    const onLeave = () => {
-      if (raf) { cancelAnimationFrame(raf); raf = 0; }
-      svg.style.setProperty('--mo-px', '0px');
-      svg.style.setProperty('--mo-py', '0px');
-      svg.style.willChange = '';
-    };
-    box.addEventListener('pointerenter', onEnter);
-    box.addEventListener('pointermove', onMove, { passive: true });
-    box.addEventListener('pointerleave', onLeave);
-    cleanups.push(() => {
-      if (raf) cancelAnimationFrame(raf);
-      box.removeEventListener('pointerenter', onEnter);
-      box.removeEventListener('pointermove', onMove);
-      box.removeEventListener('pointerleave', onLeave);
-    });
-  });
-  return cleanups;
 }
 
 export function enhanceMotion2(root) {
@@ -428,7 +389,7 @@ export function enhanceMotion2(root) {
 
   // 재생 단추에 미니 파형 막대 장착
   root.querySelectorAll(
-    '[data-play], #btn-t1-compare, #btn-rev-replay, #btn-speak-sample-m, #btn-speak-sample-pc, #st-noise-replay, .st-say-mini',
+    '[data-play], #btn-t1-compare, #btn-rev-replay, #btn-speak-sample-m, #btn-speak-sample-pc',
   ).forEach(ensureButtonEq);
 
   // 마이크 단추에 입력 크기 링 장착
@@ -448,9 +409,6 @@ export function enhanceMotion2(root) {
   animateSvgRings(root);
   animateBigNumbers(root);
   animateBadges(root);
-
-  // 스토리 시즌 표지 데스크톱 시차
-  cleanups.push(...bindStoryParallax(root));
 
   return () => {
     stopButtonEq();

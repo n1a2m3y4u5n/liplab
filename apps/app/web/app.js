@@ -220,8 +220,8 @@ async function renderRoute() {
     location.replace('#/auth');
     return;
   }
-  if (isExhibit() && (path === '/story' || path.startsWith('/story/'))) {
-    // 전시 모드: 스토리 모드는 다시 설계 전까지 숨김(사장님 12-10)
+  if (path === '/story' || path.startsWith('/story/')) {
+    // 스토리 모드는 없앴다(사장님 12-14). 예전 주소·즐겨찾기로 들어오면 오늘로
     location.replace('#/today');
     return;
   }

@@ -116,7 +116,6 @@ body {
 .v4-wash[data-type="lips"]   { background: var(--grad-hero-lips); }
 .v4-wash[data-type="speak"]  { background: var(--grad-hero-speak); }
 .v4-wash[data-type="talk"]   { background: var(--grad-hero-talk); }
-.v4-wash[data-type="story"]  { background: linear-gradient(145deg, #FFF8F1 0%, #FFECD8 60%, #FFFBF7 100%); }
 .v4-wash[data-type="play"]   { background: linear-gradient(145deg, #F3FDF4 0%, #E0F8E6 60%, #F8FEF9 100%); }
 
 .v4-kicker {
@@ -134,7 +133,6 @@ body {
 .v4-kicker[data-type="lips"]  { color: var(--c-type-lips); }
 .v4-kicker[data-type="speak"] { color: var(--c-type-speak); }
 .v4-kicker[data-type="talk"]  { color: var(--c-type-talk); }
-.v4-kicker[data-type="story"] { color: #B45309; }
 .v4-kicker[data-type="play"]  { color: #15803D; }
 
 .v4-h1 {
@@ -175,7 +173,7 @@ body {
 }
 .v4-adaptive-pill .ico { color: var(--c-brand); }
 
-/* ---------- 2. T1 오늘 · 주인공 1장 + 열린 지표 + 장기·스토리·놀이 1탭 ---------- */
+/* ---------- 2. T1 오늘 · 주인공 1장 + 열린 지표 + 장기·놀이 1탭 ---------- */
 .v4-t1-layout {
   display: grid;
   grid-template-columns: 1fr;
@@ -348,7 +346,7 @@ body {
 .v4-theme-card__art { width: 72px; height: 58px; }
 .v4-theme-card__art svg { width: 100%; height: 100%; }
 
-/* T1 1탭 바로가기 2열 (스토리 이어 보기 + 놀이) */
+/* T1 1탭 바로가기 2열 */
 .v4-quick-duo {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -365,7 +363,6 @@ body {
   transition: transform var(--m-fast) var(--ease-out), box-shadow var(--m-fast) var(--ease-out);
 }
 .v4-quick-tile:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -10px rgba(16, 24, 40, 0.14); }
-.v4-quick-tile[data-kind="story"] { background: linear-gradient(145deg, #FFF7EE 0%, #FFE8CE 100%); }
 .v4-quick-tile[data-kind="play"]  { background: linear-gradient(145deg, #F1FDF5 0%, #DCFCE7 100%); }
 .v4-quick-tile__top {
   display: flex;
@@ -427,7 +424,6 @@ body {
   flex-shrink: 0;
 }
 .v4-t1-hub-row__ico[data-kind="theme"] { background: var(--c-type-talk-tint); color: var(--c-type-talk); }
-.v4-t1-hub-row__ico[data-kind="story"] { background: #FFF4EB; color: #C2410C; }
 .v4-t1-hub-row__ico[data-kind="play"]  { background: var(--c-type-speak-tint); color: var(--c-type-speak); }
 .v4-t1-hub-row__title { font-size: 16px; font-weight: 800; color: var(--c-ink); display: block; }
 .v4-t1-hub-row__sub { font-size: 13px; font-weight: 600; color: var(--c-ink-2); display: block; margin-top: 2px; }
@@ -474,7 +470,7 @@ body {
 .v4-type-pill[data-type="speak"]  .v4-type-pill__ico { background: var(--c-type-speak-tint); color: var(--c-type-speak); }
 .v4-type-pill[data-type="talk"]   .v4-type-pill__ico { background: var(--c-type-talk-tint); color: var(--c-type-talk); }
 
-/* ---------- 3. T2 연습 · 끝이 없는 커리큘럼 + 스토리/놀이/둘러보기 ---------- */
+/* ---------- 3. T2 연습 · 끝이 없는 커리큘럼 + 놀이/둘러보기 ---------- */
 .hub-types {
   gap: 10px !important;
 }
@@ -517,7 +513,7 @@ body {
   border-bottom: 0 !important;
 }
 
-/* T2 확장 스트립 (스토리 · 둘러보기) & 모바일 순서(커리큘럼 우선) */
+/* T2 확장 스트립 (둘러보기) & 모바일 순서(커리큘럼 우선) */
 .t2-grid {
   align-items: start !important;
 }
@@ -1310,7 +1306,7 @@ body {
   font-weight: 500;
 }
 
-/* ---------- 12. 스토리 모드 · 놀이 4종 · 독화 랭킹전 · 둘러보기 ---------- */
+/* ---------- 12. 놀이 4종 · 독화 랭킹전 · 둘러보기 ---------- */
 .v4-grid-2 {
   display: grid;
   grid-template-columns: 1fr;
@@ -1325,18 +1321,6 @@ body {
   gap: 14px;
 }
 
-/* 스토리 시즌 표지 카드 */
-.v4-season-hero {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 18px;
-  padding: 26px;
-  border-radius: 28px;
-  background: linear-gradient(145deg, #FFF7EE 0%, #FFE7CC 100%);
-}
-@media (min-width: 1024px) {
-  .v4-season-hero { grid-template-columns: minmax(0, 1.2fr) auto; align-items: center; padding: 32px 36px; }
-}
 .v4-ep-row {
   display: flex;
   align-items: center;
@@ -1359,27 +1343,6 @@ body {
 }
 .v4-ep-row.is-done .v4-ep-num { background: var(--c-brand-tint); color: var(--c-brand); }
 .v4-ep-row.is-now .v4-ep-num { background: #EA580C; color: #FFFFFF; }
-
-/* 스토리 진행 선택지 */
-.v4-story-opt {
-  width: 100%;
-  text-align: left;
-  padding: 16px 18px;
-  border-radius: 18px;
-  background: #F4F6FA;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--c-ink);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  transition: transform var(--m-fast) var(--ease-out), background var(--m-fast) var(--ease-out);
-}
-.v4-story-opt:hover { background: #E9EFF8; transform: translateY(-1px); }
-.v4-story-opt.is-repair { background: #FFF7ED; color: #9A3412; }
-.v4-story-opt.is-ok { background: var(--c-ok-bg); color: var(--c-ok-ink); }
-.v4-story-opt.is-retry { background: #FEF3C7; color: #92400E; }
 
 /* 놀이 허브 & 60초 고리 타이머 */
 .v4-game-card {
@@ -1530,7 +1493,6 @@ body {
   .speak-panel { padding: 16px !important; }
   .p9-face-col { padding: 14px; }
 }
-
 
 /* =====================================================================
    VIS4b · 전 화면 꽉 찬 밀도 · 작은 회색 설명 줄 제거 · 시안 바꾸기 겹침 해결
@@ -1743,7 +1705,6 @@ body {
   box-shadow: 0 10px 22px -10px rgba(16, 24, 40, 0.12);
 }
 .v4-t1-hub-tile[data-kind="theme"] { background: linear-gradient(135deg, #EFFBF9 0%, #E2F7F4 100%); }
-.v4-t1-hub-tile[data-kind="story"] { background: linear-gradient(135deg, #FFF7EE 0%, #FFECD8 100%); }
 .v4-t1-hub-tile[data-kind="play"]  { background: linear-gradient(135deg, #F2FDF5 0%, #E2F9E8 100%); }
 .v4-t1-hub-tile__left {
   display: flex;
@@ -1761,7 +1722,6 @@ body {
   flex-shrink: 0;
 }
 .v4-t1-hub-tile[data-kind="theme"] .v4-t1-hub-tile__ico { color: var(--c-type-talk); }
-.v4-t1-hub-tile[data-kind="story"] .v4-t1-hub-tile__ico { color: #C2410C; }
 .v4-t1-hub-tile[data-kind="play"]  .v4-t1-hub-tile__ico { color: var(--c-type-speak); }
 .v4-t1-hub-tile__title {
   font-size: 16px;
@@ -1789,14 +1749,6 @@ body {
   white-space: nowrap;
 }
 
-/* 5. ST1 스토리 모드 · 한 줄 화 목록 + 칩 */
-.v4-season-hero__art {
-  width: clamp(140px, 16vw, 220px);
-  height: clamp(110px, 12vw, 170px);
-  display: grid;
-  place-items: center;
-}
-.v4-season-hero__art svg { width: 100%; height: 100%; }
 .v4-ep-row__left {
   display: flex;
   align-items: center;
@@ -2228,9 +2180,7 @@ body {
   .e1-card { flex: 0 0 auto !important; padding: 28px 34px !important; gap: 14px !important; }
   .e1-art .doka { width: 100px !important; height: 100px !important; }
 
-  /* ST1 스토리, G0 놀이, RK1 랭킹전 */
-  .v4-season-hero { padding: 18px 24px !important; gap: 12px !important; }
-  .v4-season-hero__art { width: 112px !important; height: 90px !important; }
+  /* G0 놀이, RK1 랭킹전 */
   .v4-ep-row { padding: 10px 14px !important; }
   .v4-theme-card { padding: 12px 16px !important; }
   .v4-theme-card__art { width: 54px !important; height: 44px !important; }
@@ -2295,7 +2245,6 @@ body {
 
 /* FIT2 · 장식용 SVG <title> 브라우저 검은 말풍선 툴팁 방지 */
 .v4-t1-hero__art svg,
-.v4-season-hero__art svg,
 .v4-theme-card__art svg,
 .v4-game-card__art svg,
 .v4-ob-visual__art svg {
@@ -2344,7 +2293,6 @@ body {
 .v4-stepper[data-type="lips"],   .v4-stepper-row[data-type="lips"]   { --step-c: var(--c-type-lips);   --step-tint: var(--c-type-lips-tint); }
 .v4-stepper[data-type="speak"],  .v4-stepper-row[data-type="speak"]  { --step-c: var(--c-type-speak);  --step-tint: var(--c-type-speak-tint); }
 .v4-stepper[data-type="talk"],   .v4-stepper-row[data-type="talk"]   { --step-c: var(--c-type-talk);   --step-tint: var(--c-type-talk-tint); }
-.v4-stepper[data-type="story"],  .v4-stepper-row[data-type="story"]  { --step-c: #EA580C; --step-tint: #FFF4EB; }
 
 .v4-stepper-row {
   display: grid;
@@ -2646,7 +2594,6 @@ a.v4-stepper-row.is-endless:hover {
 .p9s-v.is-empty { color: #667085; font-weight: 600; }
 @media (max-width: 520px) { .p9d-grid { grid-template-columns: 1fr; } .p9-tile-grid.is-four { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
 
-
 /* =====================================================================
    12-10 FX4 · 전체 구조·접근성·일관성·디벨롭 통합 보정
    - 카드 둥글기 24px 통일 · 15px 글자 하한 · 44px 터치 하한 · 초점 링 보장
@@ -2671,15 +2618,7 @@ a.v4-stepper-row.is-endless:hover {
 .app .gm1-card,
 .app .gm1-hero-box,
 .app .gm2-start-hero,
-.app .gm2-start-panel,
-.app .st-hero,
-.app .st-ep-panel,
-.app .st-intro-visual,
-.app .st-intro-panel,
-.app .st-chat-card,
-.app .st-stage-card,
-.app .st-done-left,
-.app .st-done-right {
+.app .gm2-start-panel {
   border-radius: var(--r-card) !important;
 }
 
@@ -2707,36 +2646,6 @@ a.v4-stepper-row.is-endless:hover {
 }
 
 /* #15 ST1~ST4 순흑 태그 제거 → 따뜻한 유형 틴트 + 15px 하한 */
-.app .st-num-tag {
-  background: var(--c-brand-tint);
-  color: var(--c-brand-ink);
-  font-size: 15px;
-  padding: 4px 12px;
-}
-.app .st-state-tag,
-.app .st-sec-count,
-.app .st-hero__credit,
-.app .st-credit-inline,
-.app .st-credit-foot {
-  font-size: 15px;
-}
-.app .st-season-tile__num-chip,
-.app .st-season-tile__badge {
-  font-size: 15px;
-  padding: 2px 8px;
-}
-.app .st-credit-foot a {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  padding: 0 6px;
-}
-.app .st-say-mini {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 12px;
-  font-size: 15px;
-}
 
 /* #17 G5~G8 3원색 버튼 충돌 해소 → 선택 탭은 연한 틴트 + 2px 테두리 (주 채움은 시작 버튼 1개만) */
 .app .gm2-seg-btn[aria-pressed="true"],
@@ -3077,11 +2986,6 @@ a.v4-stepper-row.is-endless:hover {
   .app[data-screen="G0"] .gm3-rank-row { height: 46px !important; min-height: 46px !important; }
 
   /* ST1 시즌 1512×900 1뷰포트 완결 */
-  .app[data-screen="ST1"] .st-page { gap: 10px; padding-bottom: 12px; }
-  .app[data-screen="ST1"] .st-hero__body { padding: 14px 18px; }
-  .app[data-screen="ST1"] .st-hero__art { padding: 10px; }
-  .app[data-screen="ST1"] .st-season-tile { padding: 7px 7px 8px; gap: 5px; }
-  .app[data-screen="ST1"] .st-ep-scroll { max-height: 520px; }
 
   /* P9-1 내 상황 만들기 1512×900 1뷰포트 완결 */
   .app[data-screen="P9-1"] .page { gap: 14px; padding-bottom: 14px; }
@@ -3092,13 +2996,6 @@ a.v4-stepper-row.is-endless:hover {
 
 @media (max-width: 1023px) {
   /* ST3 모바일 집중 화면 844px 1뷰포트 완결 */
-  .app[data-screen="ST3"] .st-play-page { gap: 8px; padding-top: 6px; padding-bottom: 10px; }
-  .app[data-screen="ST3"] .st-play-grid { gap: 8px; }
-  .app[data-screen="ST3"] .st-chat-card { padding: 10px 12px; }
-  .app[data-screen="ST3"] .st-chat-stream { max-height: 210px; }
-  .app[data-screen="ST3"] .st-stage-card { padding: 10px 12px; gap: 8px; }
-  .app[data-screen="ST3"] .st-scene-thumb { max-height: 112px; width: auto; margin: 0 auto; }
-  .app[data-screen="ST3"] .st-credit-foot { display: none; }
 
   /* C1 & P9-2 모바일 하단 주 단추 잘림 방지 */
   .app[data-screen="C1"] .page,
@@ -3141,14 +3038,8 @@ a.v4-stepper-row.is-endless:hover {
   min-height: 44px !important;
   height: 44px !important;
 }
-.app[data-screen="ST1"] .st-hero .btn {
-  min-height: 44px !important;
-  height: auto !important;
-  padding-top: 10px !important;
-  padding-bottom: 10px !important;
-}
 
-/* 남은 글자 <15px (동적 로드 story.css / play-gm1.css / au-auth.css 포함) */
+/* 남은 글자 <15px (동적 로드 play-gm1.css / au-auth.css 포함) */
 .app .v4-ob-step,
 .app .au-pill,
 .app .cs-counter,
@@ -3159,23 +3050,7 @@ a.v4-stepper-row.is-endless:hover {
 .app .gm1-lb-row__rank,
 .app .rk-hero-pill,
 .app[data-screen="RK1"] .v4-kicker,
-.app[data-screen="RK1"] .gm1-meta-line,
-.app[data-screen^="ST"] .st-tag,
-.app[data-screen^="ST"] .st-scene-meta,
-.app[data-screen^="ST"] .st-speaker-name,
-.app[data-screen^="ST"] .st-speed-btn,
-.app[data-screen^="ST"] .st-mode-label,
-.app[data-screen^="ST"] .st-stage-sub,
-.app[data-screen^="ST"] .st-badge-tag,
-.app[data-screen^="ST"] .st-next-teaser__chip,
-.app[data-screen^="ST"] .st-next-teaser__title,
-.app[data-screen^="ST"] .st-art-chip,
-.app[data-screen^="ST"] .st-season-tile__name,
-.app[data-screen^="ST"] .st-step-dot,
-.app[data-screen^="ST"] .st-step-dot .num,
-.app[data-screen^="ST"] .st-step-right,
-.app[data-screen^="ST"] .st-intro-panel .btn,
-.app[data-screen^="ST"] .st-done-actions .btn {
+.app[data-screen="RK1"] .gm1-meta-line {
   font-size: 15px !important;
 }
 
@@ -3214,8 +3089,7 @@ a.v4-stepper-row.is-endless:hover {
 }
 
 /* #26 남은 15px 하한 0건화 */
-.app[data-screen^="ST"] .st-art-title,
-.app[data-screen="ST1"] .st-hero .btn,
+
 .app .face-bar__btn,
 .app .face-bar__btn span,
 .app .gm1-lb-mini-toggle,
@@ -3447,14 +3321,10 @@ a.v4-stepper-row.is-endless:hover {
   .app[data-layout="focus"] .page.gm2-page > .gm2-grid, .app[data-layout="focus"] .page.gm2-page > div { zoom: 1.1; }
   .app .gm2-page .gm2-start-art { max-height: 24dvh; display: flex; justify-content: center; }
   .app .gm2-page .gm2-start-art > svg, .app .gm2-page .gm2-start-art > * { max-height: 100%; width: auto; max-width: 100%; }
-  /* 작은 글자가 많은 화면(스토리·완료·랭킹)은 한 단계 키움 */
-  .app .st-play-page > .st-play-grid { zoom: 1.5; }
-  .app .st-intro-grid { zoom: 1.3; }
-  .app .st-hub-grid, .app .st-done-grid { zoom: 1.15; }
+  /* 작은 글자가 많은 화면(완료·랭킹)은 한 단계 키움 */
   .app .p8-grid { zoom: 1.4; }
-  .app .st-play-page, .app .p8-page { justify-content: center; }
+   .app .p8-page { justify-content: center; }
   /* 세부 화면(목록·기록·설정 세부·문의): 글자 한 단계 */
-  .app[data-layout="sub"] .page:not(.st-page) { zoom: 1.12; }
   .app .v4-stepper-row .v4-stepper-title { min-width: 0; white-space: normal; }
   .app .v4-stepper-row .v4-stepper-tag { flex: 0 0 auto; }
   .app .v4-stepper-row { grid-template-columns: 36px minmax(0, 1fr) max-content; height: auto; padding-top: 8px; padding-bottom: 8px; }
@@ -3465,7 +3335,6 @@ a.v4-stepper-row.is-endless:hover {
   .app[data-layout="focus"] .page.gm1-page > div { zoom: 1.15; }
   .app[data-layout="focus"] .page.gm2-page > .gm2-grid, .app[data-layout="focus"] .page.gm2-page > div { zoom: 1; }
   .app .p8-grid { zoom: 1.2; }
-  .app .st-play-page > .st-play-grid { zoom: 1.3; }
   .app .lip-canvas-wrap { min-height: 240px; }
   .app .listen-wave-card .wave { height: clamp(200px, 26dvh, 300px); }
   .app .p9-face-col .lip-canvas-wrap { min-height: 220px; }

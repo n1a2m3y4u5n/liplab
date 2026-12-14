@@ -19,7 +19,6 @@ const UP = process.env.LIPLAB_API_UP || 'http://127.0.0.1:5180';
 const RUNTIME_FILES = [
   'brand',                       // 로고·아이콘·글꼴: './brand/lockup-ko.svg' 등
   'assets/icons',
-  'story.css',                   // story-art.js 가 넣는다
   'screens/dc2-extra.css',       // dc2-extra.js 가 넣는다
   'screens/p9-extra.css',
   'screens/practice-extra.css',
