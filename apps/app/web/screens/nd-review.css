@@ -130,3 +130,8 @@ html:is([data-text-scale], [data-big-text]) .nrev-chip { white-space: normal; }
   .nrev-ctrl { position: static; }
 }
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .app[data-layout="sub"] .nrev { padding-bottom: 20px; } }
+
+/* 칩이 세 묶음(보기·유형·정렬)이라 묶음마다 하나씩 선택돼요. 묶음 이름을 보이게 해서 "둘 다 선택됨"으로 보이지 않게 */
+.nrev-group__t { flex: 0 0 100%; color: var(--n-ink-sub); font-size: var(--n-fs-sub); font-weight: 700; line-height: 1.4; letter-spacing: -0.02em; }
+.nrev-ctrl .nrev-group + .nrev-group { padding-top: 12px; border-top: 1.5px solid var(--n-line); }
+@media (max-width: 599.98px) { .nrev-group + .nrev-group { padding-top: 12px; border-top: 1.5px solid var(--n-line); } }

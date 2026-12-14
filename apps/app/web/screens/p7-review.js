@@ -92,9 +92,9 @@ function controls(st) {
   const sc = store().statusCounts();
   const tc = store().counts(st.view);
   return `<div class="nrev-ctrl">
-    <div class="nrev-group" role="group" aria-label="보기">${VIEWS.map(([v, l]) => `<button type="button" class="nrev-chip" data-view="${v}" aria-pressed="${st.view === v}">${l} <span class="num">${countText(sc[v])}</span></button>`).join('')}</div>
-    <div class="nrev-group is-types" role="group" aria-label="학습 유형">${[['all', '전체'], ...TYPES].map(([v, l]) => `<button type="button" class="nrev-chip" data-type="${v}" aria-pressed="${st.type === v}">${l} <span class="num">${countText(tc[v])}</span></button>`).join('')}</div>
-    <div class="nrev-group" role="group" aria-label="정렬">${SORTS.map(([v, l]) => `<button type="button" class="nrev-chip" data-sort="${v}" aria-pressed="${st.sort === v}">${l}</button>`).join('')}</div>
+    <div class="nrev-group" role="group" aria-label="보기"><span class="nrev-group__t" aria-hidden="true">보기</span>${VIEWS.map(([v, l]) => `<button type="button" class="nrev-chip" data-view="${v}" aria-pressed="${st.view === v}">${l} <span class="num">${countText(sc[v])}</span></button>`).join('')}</div>
+    <div class="nrev-group is-types" role="group" aria-label="학습 유형"><span class="nrev-group__t" aria-hidden="true">유형</span>${[['all', '전체'], ...TYPES].map(([v, l]) => `<button type="button" class="nrev-chip" data-type="${v}" aria-pressed="${st.type === v}">${l} <span class="num">${countText(tc[v])}</span></button>`).join('')}</div>
+    <div class="nrev-group" role="group" aria-label="정렬"><span class="nrev-group__t" aria-hidden="true">정렬</span>${SORTS.map(([v, l]) => `<button type="button" class="nrev-chip" data-sort="${v}" aria-pressed="${st.sort === v}">${l}</button>`).join('')}</div>
     <div class="nrev-tidy"><div class="n-switchrow"><span class="n-switchrow__name">맞히면 맞힌 것으로 옮기기</span><button type="button" class="n-switch" role="switch" data-n-switch id="nrev-auto" aria-checked="${store().autoTidy()}" aria-label="맞히면 맞힌 것으로 옮기기"></button></div>
     <p class="nrev-tidy__s">다시 풀어 맞히면 이 목록에서 빠지고, 맞힌 것에서 30일 동안 볼 수 있어요.</p></div>
   </div>`;
