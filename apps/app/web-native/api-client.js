@@ -15,7 +15,7 @@ export function refreshTokens() {
     const refresh = await secureToken.get('refresh');
     if (!refresh) return false;
     try {
-      const res = await fetch(url('/auth/refresh'), {
+      const res = await fetch(url('/auth/token/refresh'), {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken: refresh }),
       });
       if (!res.ok) return false;
@@ -32,7 +32,7 @@ export async function logout() {
   if (!useBearer()) return;
   const refresh = await secureToken.get('refresh');
   if (refresh) {
-    try { await fetch(url('/auth/logout'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken: refresh }) }); } catch { /* 무시 */ }
+    try { await fetch(url('/auth/token/revoke'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken: refresh }) }); } catch { /* 무시 */ }
   }
   await secureToken.clear();
 }

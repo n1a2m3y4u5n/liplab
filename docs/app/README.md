@@ -11,5 +11,5 @@
   cd apps/app && npx cap sync android && echo "sdk.dir=D:/work/android-sdk" > android/local.properties
   cd android && ./gradlew.bat assembleDebug   # → app/build/outputs/apk/debug/app-debug.apk
   ```
-- 서버 약속(탭 API): `Authorization: Bearer`, `POST /auth/refresh {refreshToken}` → `{accessToken, refreshToken}`, `POST /auth/token {code}`(딥링크 교환 코드), `GET /auth/{provider}/start?app=1`, 애플 `POST /auth/apple/native`. 이름이 다르면 `native.js`·`api-client.js` 상단만 고치면 됨.
+- 서버 약속: `docs/app/api-contract.md`
 - iOS: `docs/app/ios-build.md`. 스토어 문구: `docs/app/store-privacy.md`.

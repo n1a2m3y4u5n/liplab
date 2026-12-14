@@ -70,19 +70,59 @@ export const secureToken = {
   },
 };
 
-// ── 외부 로그인 ──
-// 앱: 외부 브라우저로 /auth/{provider}/start?app=1 → 서버가 kr.liplab.app://auth/callback?code=… 로 돌려보냄
-//     → 교환 코드를 POST /auth/token 으로 바꿔 access/refresh 저장.
-// 웹: 기존 쿠키 로그인으로 그냥 이동.
-export async function openLogin(provider, { apiBase = '/api/v1', origin = '' } = {}) {
-  const url = `${origin}${apiBase}/auth/${encodeURIComponent(provider)}/start`;
-  if (!isNativeApp()) {
-    if (typeof location !== 'undefined') location.assign(url);
-    return { ok: true, web: true };
-  }
+// ── 토큰 저장 공통: 서버 응답은 camelCase(accessToken/refreshToken) ──
+async function storeTokens(t) {
+  await secureToken.set('access', t.accessToken);
+  await secureToken.set('refresh', t.refreshToken);
+}
+const clientName = () => (platform() === 'ios' ? 'ios' : 'android');
+
+// PKCE(S256): 앱이 verifier 를 들고 있다가 교환할 때 보낸다.
+function b64url(bytes) {
+  let s = '';
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+export async function makePkce() {
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(48))); // 64자
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+  return { verifier, challenge: b64url(new Uint8Array(digest)) };
+}
+
+// ── 이메일 로그인(앱): POST /auth/token/login ──
+export async function tokenLogin(email, password, { apiBase = '/api/v1', origin = '', deviceName } = {}) {
+  return safe(async () => {
+    const res = await fetch(`${origin}${apiBase}/auth/token/login`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, client: clientName(), deviceName }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) return { ok: false, status: res.status, code: data?.code || 'BAD_REQUEST' };
+    await storeTokens(data);
+    return { ok: true, user: data.user };
+  }, { ok: false, code: 'SERVER_UNAVAILABLE' });
+}
+
+// ── 외부 로그인(카카오·네이버·구글·애플) ──
+// 앱: POST /auth/oauth/{provider}/start {appChallenge} → authorizeUrl 을 시스템 브라우저로 열기
+//     → 서버가 kr.liplab.app://auth/callback?code=…&provider=…&new=0|1 (실패면 ?error=…) 로 돌려보냄
+//     → POST /auth/token/exchange {code, codeVerifier, client} 로 토큰 받기.
+// 웹: 기존 쿠키 로그인 흐름(화면 쪽 auth-client)이 그대로 하므로 여기서는 아무것도 안 함.
+export async function openLogin(provider, { apiBase = '/api/v1', origin = '', deviceName } = {}) {
+  if (!isNativeApp()) return { ok: false, web: true, reason: 'web' };
   const Browser = plug('Browser');
   const App = plug('App');
   if (!Browser || !App) return { ok: false, reason: 'plugin' };
+  const { verifier, challenge } = await makePkce();
+  let start;
+  try {
+    const r = await fetch(`${origin}${apiBase}/auth/oauth/${encodeURIComponent(provider)}/start`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'login', appChallenge: challenge }),
+    });
+    if (!r.ok) return { ok: false, reason: 'start' };
+    start = await r.json();
+  } catch { return { ok: false, reason: 'network' }; }
   return new Promise((resolve) => {
     let done = false;
     let handle;
@@ -95,38 +135,38 @@ export async function openLogin(provider, { apiBase = '/api/v1', origin = '' } =
     };
     handle = App.addListener('appUrlOpen', async ({ url: u }) => {
       if (!u || !u.startsWith(AUTH_CALLBACK)) return;
-      const code = new URL(u).searchParams.get('code');
+      const q = new URL(u).searchParams;
+      if (q.get('error')) return finish({ ok: false, reason: q.get('error') });
+      const code = q.get('code');
       if (!code) return finish({ ok: false, reason: 'nocode' });
       try {
-        const res = await fetch(`${origin}${apiBase}/auth/token`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }),
+        const res = await fetch(`${origin}${apiBase}/auth/token/exchange`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code, codeVerifier: verifier, client: clientName(), deviceName }),
         });
         if (!res.ok) return finish({ ok: false, reason: 'exchange' });
-        const t = await res.json();
-        await secureToken.set('access', t.accessToken);
-        await secureToken.set('refresh', t.refreshToken);
-        finish({ ok: true });
+        await storeTokens(await res.json());
+        finish({ ok: true, isNew: q.get('new') === '1' });
       } catch { finish({ ok: false, reason: 'network' }); }
     });
-    safe(() => Browser.open({ url: `${url}?app=1&redirect=${encodeURIComponent(AUTH_CALLBACK)}` }));
+    safe(() => Browser.open({ url: start.authorizeUrl }));
     Browser.addListener?.('browserFinished', () => setTimeout(() => finish({ ok: false, reason: 'closed' }), 600));
   });
 }
 
-// 애플 로그인(기기): 받은 identityToken 을 서버 /auth/apple/native 로 보내 토큰으로 바꾼다.
-export async function appleSignIn({ apiBase = '/api/v1', origin = '' } = {}) {
+// 애플 기기 로그인: 서버에 기기 토큰 검증 경로가 아직 없다(docs/app/api-contract.md).
+// 지금은 openLogin('apple')(브라우저 방식)을 쓰고, 경로가 생기면 아래를 켠다.
+export async function appleSignIn({ apiBase = '/api/v1', origin = '', deviceName } = {}) {
   const A = plug('SignInWithApple');
   if (!A) return { ok: false, reason: 'unsupported' };
   return safe(async () => {
     const r = await A.authorize({ clientId: 'kr.liplab.app', redirectURI: '', scopes: 'email name' });
-    const res = await fetch(`${origin}${apiBase}/auth/apple/native`, {
+    const res = await fetch(`${origin}${apiBase}/auth/token/apple`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identityToken: r.response.identityToken }),
+      body: JSON.stringify({ identityToken: r.response.identityToken, client: clientName(), deviceName }),
     });
-    if (!res.ok) return { ok: false, reason: 'exchange' };
-    const t = await res.json();
-    await secureToken.set('access', t.accessToken);
-    await secureToken.set('refresh', t.refreshToken);
+    if (!res.ok) return { ok: false, reason: res.status === 404 ? 'not-ready' : 'exchange' };
+    await storeTokens(await res.json());
     return { ok: true };
   }, { ok: false, reason: 'cancelled' });
 }
@@ -191,6 +231,6 @@ export const audioSession = {
 };
 
 export default {
-  isNativeApp, platform, haptic, keepAwake, secureToken, openLogin, appleSignIn,
+  isNativeApp, platform, haptic, keepAwake, secureToken, openLogin, tokenLogin, appleSignIn, makePkce,
   scheduleReminder, cancelReminder, onNetwork, setupChrome, audioSession,
 };

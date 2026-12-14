@@ -22,7 +22,7 @@ const server = createServer((req, res) => {
   req.on('end', () => {
     const json = (code, obj) => { res.statusCode = code; res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(obj)); };
     log.push(`${req.method} ${path} ${req.headers.authorization || ''}`);
-    if (path === '/api/v1/auth/refresh') {
+    if (path === '/api/v1/auth/token/refresh') {
       refreshCalls++;
       if (rejectRefresh || JSON.parse(body).refreshToken !== refresh) return json(401, { code: 'BAD_REFRESH' });
       access = 'A2'; refresh = 'R2';
@@ -138,6 +138,18 @@ async function appRun(fn, arg) {
     return await c.api('/me');
   }, origin);
   check('서버 꺼짐 → 던지지 않고 down:true', r.down === true && r.code === 'SERVER_UNAVAILABLE', JSON.stringify(r));
+}
+
+{
+  const r = await appRun(async (o) => {
+    const n = await import(o + '/native.js');
+    const { verifier, challenge } = await n.makePkce();
+    const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+    const again = btoa(String.fromCharCode(...new Uint8Array(d))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return { len: verifier.length, ok: again === challenge, web: await n.openLogin('kakao') };
+  }, origin);
+  check('PKCE: verifier 43~128자, challenge=S256(verifier)', r.len >= 43 && r.len <= 128 && r.ok, JSON.stringify(r));
+  check('웹에서 openLogin 은 아무 일 없이 web:true', r.web.web === true);
 }
 
 await browser.close();
