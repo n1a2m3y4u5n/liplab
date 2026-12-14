@@ -131,3 +131,13 @@ def test_old_host_is_redirected_to_the_public_address(served: TestClient, monkey
     # the real address and unknown hosts are untouched
     assert client.get("/", headers={"Host": "liplab.example"}, follow_redirects=False).status_code == 200
     assert client.get("/app-assets/other.json", follow_redirects=False).status_code == 404
+
+
+def test_account_pages_reach_the_api(served: TestClient) -> None:
+    """The web account-deletion page (Google Play asks for it) and the mail confirmation links live in the API app."""
+    r = served.get("/account/delete")
+    assert r.status_code == 200 and 'action="/account/delete"' in r.text
+    assert served.get("/account/page.css").status_code == 200
+    assert served.get("/account/verify?token=x").status_code in (200, 400, 404, 410)  # answered by the API, not the static app
+    assert "<title>x</title>" not in served.get("/account/verify?token=x").text
+    assert "<title>x</title>" in served.get("/").text  # the app screen is untouched

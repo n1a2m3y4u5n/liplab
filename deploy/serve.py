@@ -4,6 +4,7 @@
 
 경로
   /api/*          기존 FastAPI 앱 그대로(EdgeMiddleware 의 보안 머리글·속도 제한 포함)
+  /account/*      같은 API 앱의 공개 화면(웹 계정 삭제 요청, 메일 확인 링크)
   /               앱 화면(web/ 의 index.html, 같은 출처, 해시 라우팅)
   /brand/*        로고·아이콘(index.html 이 ./brand/ 로 부른다)
   /dev-model/*.glb 3D 얼굴(Range 지원)      /dev-tts/<16hex>.(m4a|ogg) 합성 음성(Range 지원)
@@ -216,7 +217,9 @@ def build_app() -> ASGIApp:
                 query = scope.get("query_string", b"").decode("latin-1")
                 await RedirectResponse(f"{canonical}{path}" + (f"?{query}" if query else ""), status_code=301)(scope, receive, send)
                 return
-        if path == "/api" or path.startswith("/api/"):
+        # /account/*: API 의 공개 쪽 화면(웹 계정 삭제 요청 · 메일의 확인 링크 · 그 화면의 글꼴·CSS). Google Play 가 요구하는
+        # 계정 삭제 주소라 정적 화면으로 떨어지면(404) 안 된다. 화면 CSP·머리글은 API 쪽 page() 가 붙인다.
+        if path in ("/api", "/account") or path.startswith(("/api/", "/account/")):
             await api(scope, receive, send)
             return
         allowed = ("GET", "HEAD", "OPTIONS") if path.startswith(("/app-assets/", "/dev-model/", "/dev-tts/")) else ("GET", "HEAD")
