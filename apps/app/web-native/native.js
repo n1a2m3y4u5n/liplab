@@ -154,22 +154,7 @@ export async function openLogin(provider, { apiBase = '/api/v1', origin = '', de
   });
 }
 
-// 애플 기기 로그인: 서버에 기기 토큰 검증 경로가 아직 없다(docs/app/api-contract.md).
-// 지금은 openLogin('apple')(브라우저 방식)을 쓰고, 경로가 생기면 아래를 켠다.
-export async function appleSignIn({ apiBase = '/api/v1', origin = '', deviceName } = {}) {
-  const A = plug('SignInWithApple');
-  if (!A) return { ok: false, reason: 'unsupported' };
-  return safe(async () => {
-    const r = await A.authorize({ clientId: 'kr.liplab.app', redirectURI: '', scopes: 'email name' });
-    const res = await fetch(`${origin}${apiBase}/auth/token/apple`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identityToken: r.response.identityToken, client: clientName(), deviceName }),
-    });
-    if (!res.ok) return { ok: false, reason: res.status === 404 ? 'not-ready' : 'exchange' };
-    await storeTokens(await res.json());
-    return { ok: true };
-  }, { ok: false, reason: 'cancelled' });
-}
+// (애플 로그인은 이번 안드로이드 출시 범위에서 뺐다. iOS 때 docs/app/ios-build.md 참고.)
 
 // ── 알림(복습·연습 시간) ── 하루 한 번 반복. 웹에서는 아무것도 안 함.
 export async function scheduleReminder({ hour = 20, minute = 0, title = '립랩', body = '오늘 연습 5분, 해 볼까요?', id = 1001 } = {}) {
@@ -231,6 +216,6 @@ export const audioSession = {
 };
 
 export default {
-  isNativeApp, platform, haptic, keepAwake, secureToken, openLogin, tokenLogin, appleSignIn, makePkce,
+  isNativeApp, platform, haptic, keepAwake, secureToken, openLogin, tokenLogin, makePkce,
   scheduleReminder, cancelReminder, onNetwork, setupChrome, audioSession,
 };

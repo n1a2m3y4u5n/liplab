@@ -58,7 +58,6 @@ const check = (name, cond, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL
     await n.keepAwake(true); await n.keepAwake(false);
     await n.secureToken.set('access', 'x'); out.tok = await n.secureToken.get('access'); await n.secureToken.clear(); out.tokAfter = await n.secureToken.get('access');
     out.reminder = await n.scheduleReminder();
-    out.apple = await n.appleSignIn();
     out.audio = await n.audioSession.playback();
     await n.setupChrome();
     const seen = []; const off = n.onNetwork((v) => seen.push(v)); off();
@@ -67,7 +66,7 @@ const check = (name, cond, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL
   }, origin);
   check('웹: isNativeApp=false, platform=web', r.native === false && r.platform === 'web', JSON.stringify(r));
   check('웹: 토큰 저장·읽기·지우기', r.tok === 'x' && r.tokAfter === null, JSON.stringify(r));
-  check('웹: 알림·애플·오디오 세션은 unsupported 로 조용히', r.reminder.ok === false && r.apple.ok === false && r.audio.ok === false);
+  check('웹: 알림·오디오 세션은 unsupported 로 조용히', r.reminder.ok === false && r.audio.ok === false);
   check('웹: onNetwork 가 현재 상태 한 번 알려 줌', r.net[0] === true, JSON.stringify(r.net));
   check('웹: 페이지 오류·콘솔 오류 0', errors.length === 0, errors.join(' | '));
   await page.close();
