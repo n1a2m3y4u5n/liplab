@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -10,7 +11,7 @@ import pytest
 from starlette.testclient import TestClient
 
 from conftest import new_key
-from liplab_api.config import REPO_ROOT
+from liplab_api.config import REPO_ROOT, Settings
 
 APP = "capacitor://localhost"
 GLB = bytes(range(256)) * 40  # 10 240 bytes, every byte value appears
@@ -29,6 +30,11 @@ def served(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     (tmp_path / "app-assets" / "manifest.json").write_text(
         json.dumps({"version": 1, "files": [{"path": "/dev-model/mh_head_web.glb", "size": len(GLB)}]}), encoding="utf-8"
     )
+    # Isolation: the developer's local apps/api/.env (LIPLAB_DEV_KEYS and friends) and any LIPLAB_* already in the shell
+    # must not leak in. No env file at all, then every setting this test relies on is set below.
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
+    for name in [k for k in os.environ if k.startswith("LIPLAB_")]:
+        monkeypatch.delenv(name)
     for k, v in {
         "LIPLAB_ENV": "test", "LIPLAB_KEK_V1": new_key(), "LIPLAB_BIDX_KEY": new_key(), "LIPLAB_IP_HMAC_KEY": new_key(),
         "LIPLAB_DATABASE_URL": f"sqlite+aiosqlite:///{(tmp_path / 'x.db').as_posix()}",
