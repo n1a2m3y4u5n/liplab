@@ -5,6 +5,7 @@ import { nButton, nRow, nIcon, esc } from '../nd.js';
 import { PHONEMES, OPEN_METRICS } from '../data.js';
 import { applyLearning } from '../learn-store.js';
 import { store, CAL_MONTH } from './dc3-extra.js';
+import { isExhibit } from '../exhibit.js';
 
 export const nd = true;
 
@@ -13,13 +14,15 @@ const DAY = 86400000;
 export const DOW = ['월', '화', '수', '목', '금', '토', '일'];
 export const EFFORT = ['매우 쉬움', '쉬움', '보통', '힘듦', '매우 힘듦'];
 export const EFFORT_SAY = ['연습이 매우 쉬웠어요', '연습이 쉬웠어요', '연습이 보통이었어요', '연습이 힘들었어요', '연습이 매우 힘들었어요'];
-const FAMILIAR_AT_START = new Set(['ㅁ', 'ㄴ', 'ㅇ', 'ㅏ', 'ㅜ', 'ㄹ', 'ㅣ']);
+const FAMILIAR_AT_START = isExhibit() ? new Set(['ㅁ', 'ㄴ', 'ㅇ', 'ㅏ', 'ㅜ', 'ㄹ', 'ㅣ']) : new Set();
 
 // 시안 처음 값: 지난 4주와 이번 주 (월=0 … 일=6). 내가 연습하면 여기에 내 기록이 더해진다.
-const SAMPLE = {
+// 실제 서비스 모드는 처음 값이 없다(전부 비어 있고, 내 연습 기록으로만 채운다)
+const BLANK = { count: [null, null, null, null, null], effort: [null, null, null, null, null], days: [[], [], [], [], []] };
+const SAMPLE = isExhibit() ? {
   normal: { count: [5, 5, 6, 6, 7], effort: [4, 4, 3, 3, 2], days: [[1, 3, 4], [1, 3, 4], [0, 2, 3, 5], [1, 2, 4], [1, 2, 3]] },
   rest: { count: [5, 6, 6, 7, null], effort: [4, 3, 3, 2, null], days: [[1, 3, 4], [1, 3, 4], [0, 2, 3, 5], [1, 2, 4], []] },
-};
+} : { normal: BLANK, rest: BLANK };
 
 /** 받침이 있으면 앞 것, 없으면 뒤 것. 자음 이름(시옷·지읒…)은 모두 받침이 있고 모음은 없다 */
 export function josa(word, withEnd, noEnd) {
@@ -66,6 +69,7 @@ export function recordState(ctx) {
   const q = ctx?.query?.get('state');
   if (q === 'empty' || ctx?.query?.get('empty') === '1') return 'empty';
   if (q) return q;
+  if (!isExhibit()) { const r = learnRaw(); if (!r.events.length && !r.sessions.length) return 'empty'; } // 한 번도 연습하지 않았으면 '쉬었어요'가 아니라 처음 화면
   const on = dayChecker('normal'); const now = today0();
   for (let i = 0; i < 7; i += 1) if (on(addDays(now, -i))) return 'normal';
   return 'rest-live';
@@ -129,12 +133,14 @@ function mapPart(state) {
   const list = ORDER.map((l) => ({ label: l, state: empty ? 'todo' : PHONEMES.find((p) => p.label === l)?.state ?? 'todo' }))
     .sort((a, b) => RANK[a.state] - RANK[b.state]);
   const n = (st) => list.filter((p) => p.state === st).length;
-  const grown = [...list.filter((p) => p.state === 'familiar' && !FAMILIAR_AT_START.has(p.label)).map((p) => p.label), 'ㅁ', 'ㄹ'].slice(0, 2);
+  const grown = [...list.filter((p) => p.state === 'familiar' && !FAMILIAR_AT_START.has(p.label)).map((p) => p.label), ...(isExhibit() ? ['ㅁ', 'ㄹ'] : [])].slice(0, 2);
+  const grownText = isExhibit() ? `이번 달에 ${josa(grown[0], '과', '와')} ${josa(grown[1], '이', '가')} 늘었어요.`
+    : grown.length > 1 ? `${josa(grown[0], '과', '와')} ${josa(grown[1], '이', '가')} 익숙해졌어요.` : grown.length ? `${josa(grown[0], '이', '가')} 익숙해졌어요.` : '';
   const know = `소리 20개 중 ${n('familiar')}개가 익숙해요`;
   const title = empty ? '첫 연습을 하면 <br class="nr-phone">소리 지도가 채워져요' : `소리 지도가 <br class="nr-phone"><span class="n-num">${OPEN_METRICS.clarity}%</span> 선명해요`;
   const sub = empty ? '<span class="nr-wide">소리 20개가 하나씩 또렷해져요</span>'
     : isRest(state) ? `쉬는 동안에도 그대로 있어요<span class="nr-wide">. ${know}.</span>`
-      : `${know}<span class="nr-wide">. 이번 달에 ${josa(grown[0], '과', '와')} ${josa(grown[1], '이', '가')} 늘었어요.</span>`;
+      : `${know}${grownText ? `<span class="nr-wide">. ${grownText}</span>` : ''}`;
   return `<section class="nr-clear">
     <h1 class="n-t-title">${title}</h1><p class="nr-clear__sub n-t-sub n-c-sub${empty ? ' nr-wide' : ''}">${sub}</p>
     <div class="nr-letters" role="img" aria-label="${esc(empty ? '소리 20개, 아직 기록이 없어요' : `익숙해요 ${n('familiar')}개, 연습 중 ${n('practicing')}개, 아직 ${n('todo')}개`)}">${list.map((p) => `<span class="nr-jamo is-${p.state}"><b>${p.label}</b>${letterMark(p.state)}</span>`).join('')}</div>

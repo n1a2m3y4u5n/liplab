@@ -3,6 +3,8 @@
 // - 4종: 독화 랭킹전(lipread, 입모양 퀴즈는 여기로 합침 12-10), 스무고개(twenty), 수수께끼·속담(riddle), 길 찾기(route)
 // - 안전장치: 선택 참여, 자동/변경 닉네임, 실명·사진·청력·기기·나이 비표시, 강등 없음(승급·유지 구역), 하위 강조 금지, 전역 순위 숨기기
 
+import { isExhibit } from '../exhibit.js';
+
 export const RANK_GAME_ORDER = ['lipread', 'twenty', 'riddle', 'route'];
 
 export const RANK_GAMES = {
@@ -358,7 +360,8 @@ export function getGameLeague(gameId = 'lipread', period = 'this') {
   const joined = getGameRankJoined(g);
   const rec = getGameRankRecord(g);
   const myNick = getRankNickname();
-  const seeds = SEED_BY_GAME[g] || SEED_BY_GAME.lipread;
+  // 서버 순위가 생기기 전에는 다른 사람 줄을 지어내지 않는다(전시 모드만 예시 사람들)
+  const seeds = isExhibit() ? (SEED_BY_GAME[g] || SEED_BY_GAME.lipread) : [];
 
   const includeMe = joined && rec.hasPlayed && rec.bestScore !== null;
   const base = seeds.slice(0, includeMe ? 29 : 30).map((p, i) => {
@@ -404,7 +407,7 @@ export function getGameLeague(gameId = 'lipread', period = 'this') {
 
 export function getGameHallOfFame(gameId = 'lipread') {
   const g = normalizeRankGameId(gameId);
-  return HOF_BY_GAME[g] || HOF_BY_GAME.lipread;
+  return isExhibit() ? (HOF_BY_GAME[g] || HOF_BY_GAME.lipread) : [];
 }
 
 export function getMyRankSummary(gameId = 'lipread') {

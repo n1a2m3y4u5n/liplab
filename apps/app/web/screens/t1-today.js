@@ -5,14 +5,16 @@ import { nHead, nButton, nWeek, nSoundWave, nIcon, esc } from '../nd.js';
 import { USER, TODAY } from '../data.js';
 import { say, stop as stopTts, preload } from '../tts-play.js';
 import { applyLearning, sessionToday } from '../learn-store.js';
-import { startHref, severeStep, eyesFirst } from '../learner.js';
+import { startHref, severeStep, eyesFirst, todayPair } from '../learner.js';
 import { vibrationFor } from '../nd-listen.js';
 import { hapticPattern } from '../motion.js';
+import { isExhibit } from '../exhibit.js';
 
 export const nd = true;
 
-const TITLE = 'ㅅ과 ㅈ 듣기';
-const LINE = '비슷하게 들리는 두 소리를 골라요.';
+const lineOf = (pair) => (isExhibit() || !pair || pair.set.length <= 2 ? '비슷하게 들리는 두 소리를 골라요.' : '비슷하게 들리는 소리를 골라요.');
+/** 오늘 연습의 이름: 짝의 소리들(ㅅ·ㅈ 듣기). 짝이 없으면 '듣기 연습' */
+const titleOf = (pair) => (isExhibit() ? 'ㅅ과 ㅈ 듣기' : pair ? `${pair.set.slice(0, 3).join('·')} 듣기` : '듣기 연습');
 
 /**
  * 오늘 연습의 초점(청력 정보·기록, learner.js). 'eyes': 입 모양 보기·대화 카드를 먼저(듣기가 어려울 때),
@@ -30,7 +32,7 @@ function focusOf(state) {
 const soundRow = (syl, tone, shown = syl) => `<button type="button" class="nt-sound${[...shown].length > 3 ? ' is-word' : ''}" data-syl="${esc(syl)}"><span class="nt-sound__syl n-t-practice">${esc(shown)}</span><span class="sr-only"> 듣기</span>${nSoundWave({ syl, tone, names: shown === syl, label: `${shown} 소리 모양` }).replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"')}</button>`;
 
 function body(state) {
-  const done = state === 'done' ? (sessionToday('listen') ?? { count: 12, wrong: 2 }) : null;
+  const done = state === 'done' ? (sessionToday('listen') ?? { count: 0, wrong: 0 }) : null;
   const empty = state === 'empty';
   const days = empty ? USER.week.map((d) => ({ ...d, state: d.state === 'done' ? 'none' : d.state })) : USER.week;
   const count = empty ? 0 : USER.weekDays;
@@ -41,10 +43,12 @@ function body(state) {
       ? `${nButton({ label: '입 모양 보기 3분 시작', kind: 'main', block: true, href: '#/practice/lipread' })}${nButton({ label: '대화 카드 꺼내기', kind: 'white', block: true, href: '#/cards' })}`
       : nButton({ label: done ? '한 번 더 연습' : '오늘의 학습', kind: done ? 'white' : 'main', block: true, href: startHref() });
   // 고도 경로: 짝의 보기마다 첫 소리(진짜 소리 모양), 눌러 들으면 진동도 함께
+  // 오늘 짝: 고도 경로의 짝 또는 내 기록으로 추천한 짝(시작점·청력 정보·최근 답이 반영된다)
+  const today = focus?.kind === 'eyes' ? null : todayPair();
   const sev = focus?.kind === 'severe' ? focus.step : null;
-  const sounds = sev
-    ? sev.pair.set.slice(0, 3).map((o, i) => { const it = sev.pair.items.find((x) => x.answer === o); return it ? soundRow(it.play, i ? 'point' : 'blue', o) : ''; }).join('')
-    : `${soundRow(TODAY.pair[0], 'blue')}${soundRow(TODAY.pair[1], 'point')}`;
+  const sounds = isExhibit() && !sev ? `${soundRow(TODAY.pair[0], 'blue')}${soundRow(TODAY.pair[1], 'point')}` : today
+    ? today.pair.set.slice(0, 3).map((o, i) => { const it = today.pair.items.find((x) => x.answer === o); return it ? soundRow(it.play, i ? 'point' : 'blue', o) : ''; }).join('')
+    : '';
   const head = focus?.kind === 'eyes' ? ['입 모양 보기부터', '오늘은 눈으로 먼저 연습해요. 소리 알아차리기는 연습 탭에 있어요.'] : sev?.card ?? null;
 
   return `<div class="n-page nt-page" data-state="${state}">
@@ -54,10 +58,10 @@ function body(state) {
     </div>
     <section class="n-card nt-today" aria-label="오늘 연습">
       <div class="nt-today__head">
-        <div class="nt-today__text"><h2 class="n-t-card">${done ? '오늘 연습을 마쳤어요' : head ? esc(head[0]) : TITLE}</h2><p class="n-t-body n-c-sub">${done ? `${done.count}문제 중 ${done.count - done.wrong}문제를 맞혔어요.` : head ? esc(head[1]) : LINE}</p></div>
+        <div class="nt-today__text"><h2 class="n-t-card">${done ? '오늘 연습을 마쳤어요' : head ? esc(head[0]) : esc(titleOf(today?.pair))}</h2><p class="n-t-body n-c-sub">${done ? `${done.count}문제 중 ${done.count - done.wrong}문제를 맞혔어요.` : head ? esc(head[1]) : lineOf(today?.pair)}</p></div>
         ${done ? `<span class="nt-today__done" aria-hidden="true">${nIcon('check')}</span>` : ''}
       </div>
-      ${focus?.kind === 'eyes' ? '' : `<div class="nt-today__sounds">${sounds}</div>`}
+      ${focus?.kind === 'eyes' || !sounds ? '' : `<div class="nt-today__sounds">${sounds}</div>`}
       ${start}
     </section>
     <section class="nt-week"><div class="nt-line"><h2 class="n-t-body-b">이번 주에 ${count}일 했어요</h2><span class="n-t-sub n-c-sub">${count >= USER.goalDays ? '목표를 채웠어요' : `목표 ${USER.goalDays}일`}</span></div>${nWeek(days)}</section>
@@ -77,7 +81,7 @@ export function render(ctx) {
 }
 
 export function mount(root, ctx) {
-  preload([...TODAY.pair, ...(severeStep()?.pair.items.map((x) => x.play) ?? [])]);
+  preload(isExhibit() && !severeStep() ? [...TODAY.pair] : (todayPair()?.pair.items.map((x) => x.play) ?? []));
   const onClick = (e) => {
     const row = e.target.closest('.nt-sound');
     if (row) {

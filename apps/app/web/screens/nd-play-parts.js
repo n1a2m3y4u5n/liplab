@@ -7,6 +7,7 @@ import { mountHead3D } from './practice-3d.js';
 import { say, stop as stopTts, getKnownDuration, syncSpeed } from '../tts-play.js';
 import { haptic } from '../motion.js';
 import { RANK_SEASON } from '../data.js';
+import { isExhibit } from '../exhibit.js';
 import { RANK_LEAGUES } from './play-gm1-data.js';
 import { getSavedCardSet, saveWordToCards, setRankLastScore, setRankHardWords } from './play-gm1-shared.js';
 import {
@@ -227,7 +228,7 @@ export function rankList(game, period = 'this') {
   const keep = getGameRankJoined(g) && hasRecord(g) && (period === 'this' || !!lastMine);
   let list = getGameLeague(g, period).filter((p) => !p.isMe || keep);
   if (period === 'last' && lastMine) {
-    list = LAST_COPPER.map(([nick, score]) => ({ nick, score, isMe: false }));
+    list = (isExhibit() ? LAST_COPPER : []).map(([nick, score]) => ({ nick, score, isMe: false }));
     if (keep) { const i = list.findIndex((p) => p.score < lastMine.score); list.splice(i < 0 ? list.length : i, 0, { nick: getRankNickname(), score: lastMine.score, isMe: true }); }
   }
   return list.map((p, i) => ({ ...p, rank: i + 1 }));

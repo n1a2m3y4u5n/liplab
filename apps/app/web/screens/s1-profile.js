@@ -6,13 +6,13 @@ import { haptic } from '../motion.js';
 import { get, set } from './dc1-extra.js';
 import { applyLearning } from '../learn-store.js';
 import { nsHead, nsRow2, nsSwitchRow, nsAsk, askChoice } from './nd-settings.js';
-import { startPoint, START_POINTS } from './nd-first.js';
+import { startPoint, hasStartPoint, START_POINTS } from './nd-first.js';
 import { serverAllowed, setServerConsent, pullHearing, pushHearing, pushSoon, clearServerHearing } from '../hearing-sync.js';
 
 export const nd = true;
 
 const TITLES = ['쓰는 기기', '평소 듣기', '이야기하는 방법', '힘든 순간', '하루 연습'];
-const DEFAULTS = ['보청기', LEVEL_QUESTIONS[1].options[1], LEVEL_QUESTIONS[2].options[0], LEVEL_QUESTIONS[3].options[0], LEVEL_QUESTIONS[4].options[0]];
+const DEFAULTS = ['', '', '', '', '']; // 고르기 전에는 비워 둔다(내가 고르지 않은 답을 내 답처럼 보이지 않게)
 const SHOWN = { '입모양을 같이 봐야 이해됨': '입 모양을 같이 봐요' };
 const shown = (v) => SHOWN[v] ?? String(v).replace('입모양', '입 모양');
 
@@ -34,10 +34,10 @@ export function render() {
       <section class="ns-rows" id="s1-rows" aria-label="내 답">${rows()}</section>
       <section class="ns-card ns-start" aria-label="연습 시작점">
         <h2 class="ns-start__title n-t-card">연습 시작점</h2>
-        <p class="ns-start__now"><span class="n-t-sub n-c-sub">연습 시작점</span><strong class="n-t-card">${STEPS[NOW]}</strong></p>
+        <p class="ns-start__now"><span class="n-t-sub n-c-sub">${hasStartPoint() ? '연습 시작점' : '기본 시작점 · 소리 체크 전'}</span><strong class="n-t-card">${STEPS[NOW]}</strong></p>
         <div class="ns-start__bars" role="img" aria-label="다섯 단계 중 ${NOW + 1}번째">${STEPS.map((_, i) => `<i${i === NOW ? ' class="is-on"' : ''}></i>`).join('')}</div>
         <ol class="ns-start__steps">${STEPS.map((s, i) => `<li${i === NOW ? ' class="is-now" aria-current="step"' : ''}><i aria-hidden="true"></i>${esc(s)}</li>`).join('')}</ol>
-        <div class="ns-start__foot">${nButton({ label: '소리 체크 다시 하기', kind: 'main', block: true, href: '#/onboarding/sound-check' })}<p class="n-t-sub n-c-sub">4주마다 한 번 해요. 청력검사가 아니에요.</p></div>
+        <div class="ns-start__foot">${nButton({ label: hasStartPoint() ? '소리 체크 다시 하기' : '소리 체크 하기', kind: 'main', block: true, href: '#/onboarding/sound-check' })}<p class="n-t-sub n-c-sub">4주마다 한 번 해요. 청력검사가 아니에요.</p></div>
       </section>
     </div>
   </div>`;

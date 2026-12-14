@@ -102,7 +102,7 @@ export const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
 
 /* ───────── 이름 · 날짜 ───────── */
 export function userName(snap = authClient.getCachedSession()) {
-  return snap.authenticated && snap.user ? authClient.formatAccountLabel(snap.user) : USER.name;
+  return snap.authenticated && snap.user ? authClient.formatAccountLabel(snap.user) : (USER.name || '내 계정');
 }
 const day0 = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 export function dateWord(iso) {
