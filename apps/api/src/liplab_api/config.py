@@ -87,7 +87,7 @@ DEFAULT_RATE_RULES: dict[str, RateRule] = {
     "app.version": RateRule(burst=60, per_sec=1),
     "auth.email": RateRule(burst=3, per_sec=3 / 3600),  # 확인 메일 다시 보내기: 계정당 시간당 3통
     "auth.email.confirm": RateRule(burst=20, per_sec=1 / 6),
-    # 웹 계정 삭제 요청(로그인 없이): IP당 시간당 5회, 같은 이메일은 하루 2회
+    # 웹 계정 삭제 화면 보내기: IP당 시간당 5회(로그인한 사람만 지울 수 있음)
     "account.delete_request": RateRule(burst=5, per_sec=1 / 720),
     "account.delete_request.email": RateRule(burst=2, per_sec=2 / 86400),
 }
