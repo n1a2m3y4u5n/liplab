@@ -210,6 +210,7 @@ export function finishSession(kind = null) {
   applyLearning();
   summary.weekDays = USER.weekDays;
   if (k === 'listen' || k === 'lips' || k === 'review') syncPractice({ id: rec.id, kind: k, startedAt, endedAt: now, trials: sendTrials });
+  syncAttempts(); // 로그인했으면 이번 회차의 문항 기록도 올린다(실패하면 다음에)
   return summary;
 }
 
@@ -236,6 +237,7 @@ export function pendingUploads() { return readBox().length; }
 let flushing = false;
 /** 다시 연결됐을 때 부른다. 올린 회차 수를 돌려준다 */
 export async function flushOutbox() {
+  syncAttempts();
   if (flushing || (typeof navigator !== 'undefined' && navigator.onLine === false)) return 0;
   const box = readBox(); if (!box.length) return 0;
   flushing = true;
@@ -251,6 +253,54 @@ export async function flushOutbox() {
     }
   } finally { flushing = false; }
   return sent;
+}
+
+/* ───────── 문항 기록 서버 동기화 (로그인했을 때만, attempt record v1) ───────── */
+// 올릴 것: 마지막으로 올린 시각 뒤의 기록. 받을 것: 서버가 받은 순서의 커서 뒤 기록(다른 기기에서 한 것). 서버는 기록 id 로 중복을 막는다.
+const SYNC_KEY = 'liplab.attempts.sync.v1';
+const readSync = () => { try { const v = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } };
+const writeSync = (v) => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(v)); } catch { /* 계속 */ } };
+let syncing = false;
+/** 돌려주는 값: 'ok' | 'skip'(로그인 안 함·인터넷 없음) | 'fail'. deps: 시험에서 api·ensureLearner·저장소를 바꿔 끼운다 */
+export async function syncAttempts(deps = {}) {
+  if (syncing) return 'skip';
+  syncing = true;
+  try {
+    let { api: call, ensureLearner: who } = deps;
+    if (!call) {
+      const snap = authClient.getCachedSession();
+      if (!snap.authenticated || snap.serverDown || (typeof navigator !== 'undefined' && navigator.onLine === false)) return 'skip';
+      call = api; who = ensureLearner;
+    }
+    const me = await who();
+    if (!me?.id) return 'skip';
+    const s = load();
+    const st = readSync();
+    const base = `/learners/${encodeURIComponent(me.id)}/attempts`;
+    // 1) 올리기: 100개씩
+    const fresh = (s.attempts || []).filter((a) => a.t > (st.upTo || 0));
+    for (let i = 0; i < fresh.length; i += 100) {
+      const chunk = fresh.slice(i, i + 100);
+      const r = await call(base, { method: 'POST', body: { attempts: chunk } }); // eslint-disable-line no-await-in-loop
+      if (!r.ok) return r.status === 422 ? 'fail' : 'fail';
+      st.upTo = Math.max(st.upTo || 0, ...chunk.map((a) => a.t));
+      writeSync(st);
+    }
+    // 2) 받기: 최근 90일, 받은 순서의 커서 뒤부터
+    const have = new Set((s.attempts || []).map((a) => a.id));
+    let added = 0;
+    for (let n = 0; n < 10; n += 1) {
+      const q = st.cursor ? `?after=${encodeURIComponent(st.cursor)}&limit=200` : `?since=${Date.now() - ATTEMPT_DAYS * 86400000}&limit=200`;
+      const r = await call(`${base}${q}`); // eslint-disable-line no-await-in-loop
+      if (!r.ok) return 'fail';
+      for (const a of r.data?.items || []) if (!have.has(a.id)) { have.add(a.id); (s.attempts || (s.attempts = [])).push(a); added += 1; }
+      if (r.data?.nextCursor) st.cursor = r.data.nextCursor;
+      writeSync(st);
+      if (!r.data?.hasMore) break;
+    }
+    if (added) { s.attempts.sort((x, y) => x.t - y.t); save(); }
+    return 'ok';
+  } catch { return 'fail'; } finally { syncing = false; }
 }
 
 /** 돌려주는 값: 'sent' 올림 · 'later' 나중에(보낼 칸에 둠) · 'skip' 올릴 것 없음·거절됨 */
