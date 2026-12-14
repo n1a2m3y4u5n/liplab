@@ -43,6 +43,7 @@ _state: dict = {"model": None, "lock": threading.Lock(), "device": "cuda:0"}
 class SynthesizeRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=MAX_TEXT_LEN)
     voice: Literal["F", "M"] = "F"
+    seed: int = Field(42, ge=0, le=100000)  # 다시 만들 때 바꾼다(받아쓰기 대조에서 어긋난 문장)
     format: Literal["mp3", "wav"] = "mp3"  # wav: 음원 일괄 생성 도구용(손실 압축을 두 번 하지 않으려고)
 
 
@@ -91,7 +92,7 @@ def synthesize(req: SynthesizeRequest) -> Response:
     dev = _state["device"]
     t_start = time.perf_counter()
     with _state["lock"]:
-        torch.manual_seed(42)
+        torch.manual_seed(req.seed)
         t_gen0 = time.perf_counter()
         wav = model.synthesize(
             task="TTS",

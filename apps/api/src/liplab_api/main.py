@@ -15,9 +15,6 @@ from .errors import install_handlers
 from .appinfo import router as app_router
 from .health import router as health_router
 from .modules.attempts.router import router as attempts_router
-from .modules.auth.email_flow import api_router as email_api
-from .modules.auth.email_flow import delete_confirm_router as delete_confirm_api
-from .modules.auth.email_flow import page_router as email_pages
 from .modules.auth.router import router as auth_router
 from .modules.content.loader import load_pack, sync_to_db
 from .modules.content.router import router as content_router
@@ -33,7 +30,6 @@ from .modules.notices.router import router as notices_router
 from .modules.practice.router import router as practice_router
 from .modules.reviewstate.router import router as reviewstate_router
 from .modules.privacy.router import router as privacy_router
-from .modules.privacy.web_delete import api_router as account_delete_api
 from .modules.privacy.web_delete import page_router as account_delete_page
 from .modules.review.router import router as review_router
 from .modules.homework.router import router as homework_router
@@ -128,10 +124,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     for router in (
         health_router, app_router, auth_router, learners_router, hearing_router, content_router, training_router, review_router,
         speaking_router, entitlements_router, billing_router, privacy_router, practice_router, sharing_router,
-        homework_router, support_router, feedback_router, gen_router, tts_router, account_delete_api, email_api, delete_confirm_api, notices_router, reviewstate_router, attempts_router,
+        homework_router, support_router, feedback_router, gen_router, tts_router, notices_router, reviewstate_router, attempts_router,
     ):
         api.include_router(router)
     app.include_router(api)
-    for pages in (account_delete_page, email_pages, web_pages, legal_pages, contact_page):  # public pages outside /api/v1
+    for pages in (account_delete_page, web_pages, legal_pages, contact_page):  # public pages outside /api/v1
         app.include_router(pages)
     return app

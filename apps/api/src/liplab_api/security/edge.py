@@ -100,6 +100,12 @@ class EdgeMiddleware:
                     if frame_self and k == b"x-frame-options":
                         v = b"SAMEORIGIN"
                     headers.append((k, v))
+            # 공개 HTML 화면(/terms·/privacy·/contact·/account/*): Cloudflare 가 분석 비컨·봇 검사 스크립트를 끼워 넣지 않게
+            # no-transform 을 붙인다(끼워 넣은 스크립트는 CSP 에 막혀 콘솔 오류만 낸다. 앱 화면은 serve.py 가 같은 일을 함).
+            ctype = next((v for k, v in headers if k.lower() == b"content-type"), b"")
+            if ctype.startswith(b"text/html"):
+                headers = [(k, v + b", no-transform") if k.lower() == b"cache-control" and b"no-transform" not in v else (k, v)
+                           for k, v in headers]
             headers.append((b"content-security-policy", csp.encode()))
             headers.append((b"x-request-id", request_id.encode()))
             message["headers"] = headers

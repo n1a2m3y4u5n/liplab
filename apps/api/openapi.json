@@ -985,39 +985,6 @@
     "title": "DeleteOut",
     "type": "object"
    },
-   "DeleteRequestIn": {
-    "additionalProperties": false,
-    "properties": {
-     "email": {
-      "maxLength": 254,
-      "minLength": 3,
-      "title": "Email",
-      "type": "string"
-     }
-    },
-    "required": [
-     "email"
-    ],
-    "title": "DeleteRequestIn",
-    "type": "object"
-   },
-   "DeleteRequestOut": {
-    "additionalProperties": false,
-    "properties": {
-     "message": {
-      "default": "요청을 받았어요. 이 이메일로 가입한 계정이 있으면 확인 메일을 보내요. 메일의 확인 버튼을 눌러야 삭제가 시작돼요.",
-      "title": "Message",
-      "type": "string"
-     },
-     "received": {
-      "default": true,
-      "title": "Received",
-      "type": "boolean"
-     }
-    },
-    "title": "DeleteRequestOut",
-    "type": "object"
-   },
    "DeviceIn": {
     "description": "What the person agreed to send along. Unknown keys are dropped, not rejected.",
     "properties": {
@@ -5571,22 +5538,6 @@
     "title": "TokenDemoIn",
     "type": "object"
    },
-   "TokenIn": {
-    "additionalProperties": false,
-    "properties": {
-     "token": {
-      "maxLength": 128,
-      "minLength": 20,
-      "title": "Token",
-      "type": "string"
-     }
-    },
-    "required": [
-     "token"
-    ],
-    "title": "TokenIn",
-    "type": "object"
-   },
    "TokenLoginIn": {
     "additionalProperties": false,
     "properties": {
@@ -6744,88 +6695,6 @@
  },
  "openapi": "3.1.0",
  "paths": {
-  "/api/v1/account/delete-confirm": {
-   "post": {
-    "operationId": "privacy_account_delete_confirm",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/TokenIn"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/OkOut"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Account Delete Confirm",
-    "tags": [
-     "privacy"
-    ]
-   }
-  },
-  "/api/v1/account/delete-request": {
-   "post": {
-    "operationId": "privacy_account_delete_request",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/DeleteRequestIn"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "202": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/DeleteRequestOut"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Account Delete Request",
-    "tags": [
-     "privacy"
-    ]
-   }
-  },
   "/api/v1/app/version": {
    "get": {
     "operationId": "app_version",
@@ -6911,68 +6780,6 @@
     "summary": "Auth Demo",
     "tags": [
      "auth",
-     "auth"
-    ]
-   }
-  },
-  "/api/v1/auth/email/verify/confirm": {
-   "post": {
-    "operationId": "auth_email_verify_confirm",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/TokenIn"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/OkOut"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Email Verify Confirm",
-    "tags": [
-     "auth"
-    ]
-   }
-  },
-  "/api/v1/auth/email/verify/request": {
-   "post": {
-    "operationId": "auth_email_verify_request",
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/OkOut"
-        }
-       }
-      },
-      "description": "Successful Response"
-     }
-    },
-    "summary": "Email Verify Request",
-    "tags": [
      "auth"
     ]
    }

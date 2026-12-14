@@ -48,7 +48,7 @@ try {
   if (!email) {
     if (!flag('signup')) { console.error('SMOKE_EMAIL/SMOKE_PASSWORD 가 없으면 --signup 을 붙여요'); process.exit(2); }
     email = `smoke-${Date.now().toString(36)}@example.com`; password = `Smoke-${Math.random().toString(36).slice(2, 10)}-9`;
-    const s = await call('POST', '/auth/signup', { body: { email, password, displayName: '시험', client: 'web', consents: { terms: true, privacy: true } } });
+    const s = await call('POST', '/auth/signup', { body: { email, password, displayName: '시험', client: 'web', acceptTerms: true } });
     if (!step('가입(시험 계정)', s.status === 200 || s.status === 201, String(s.status))) process.exit(1);
     created = true;
   } else {

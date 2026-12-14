@@ -17,7 +17,7 @@ import hashlib
 import hmac
 import html
 import time
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, quote
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
@@ -56,13 +56,18 @@ def stamp_ok(settings: Settings, stamp: str, now: float | None = None) -> bool:
     return MIN_FILL <= age <= MAX_AGE
 
 
+# 지원 메일(사장님 2026-12-14). 서버는 메일을 보내지 않고, 운영자가 이 주소에서 직접 답한다.
+SUPPORT_EMAIL = "namyunsu1001@naver.com"
+_MAILTO = f"mailto:{SUPPORT_EMAIL}?subject={quote('[립랩 문의] 웹')}"
+
+
 def _form(settings: Settings, *, error: str = "", values: dict[str, str] | None = None) -> str:
     v = {k: html.escape(x) for k, x in (values or {}).items()}
     cat = v.get("category", "")
     options = "".join(f'<option value="{k}"{" selected" if k == cat else ""}>{label}</option>' for k, label in CATEGORIES)
     err = f'<p class="error" role="alert">{error}</p>' if error else ""
     return f"""<div class="doc-head"><h1>문의하기</h1>
-<p class="meta"><span>로그인하지 않아도 보낼 수 있어요. 답은 적어 주신 이메일로 보내요.</span></p></div>
+<p class="meta"><span>로그인하지 않아도 보낼 수 있어요. 답은 운영자가 지원 메일에서 적어 주신 이메일로 직접 보내요.</span></p></div>
 <div class="doc">
 <p class="lead">로그인한 뒤라면 앱 안의 <strong>문의하기</strong>로 보내는 편이 좋아요. 보낸 문의와 답을 앱에서 다시 볼 수 있어요.</p>
 {err}
@@ -70,7 +75,7 @@ def _form(settings: Settings, *, error: str = "", values: dict[str, str] | None 
 <input type="hidden" name="stamp" value="{form_stamp(settings, int(time.time()))}">
 <label for="category">무엇에 관한 문의인가요?</label>
 <select id="category" name="category" required>{options}</select>
-<label for="email">답을 받을 이메일</label>
+<label for="email">답을 받을 이메일<span class="hint">로그인하지 않은 문의는 이 주소로만 답할 수 있어요. 없으면 답을 받을 수 없어요.</span></label>
 <input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required value="{v.get("email", "")}">
 <label for="title">제목</label>
 <input id="title" name="title" type="text" maxlength="120" required value="{v.get("title", "")}">
@@ -78,10 +83,11 @@ def _form(settings: Settings, *, error: str = "", values: dict[str, str] | None 
 <textarea id="body" name="body" maxlength="2000" required>{v.get("body", "")}</textarea>
 <div class="trap" aria-hidden="true"><label for="website">이 칸은 비워 두세요</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
 <div class="box small"><p><strong>문의에 쓰는 개인정보</strong></p>
-<p>이메일·제목·내용을 문의에 답하는 데만 쓰고, 암호화해 보관해요. 문의를 받은 날부터 3년이 지나면 지워요. 자세한 내용은 <a href="/privacy#collect">개인정보 처리방침</a>에 있어요.</p></div>
+<p>이메일·제목·내용을 문의에 답하는 데만 쓰고, 암호화해 보관해요. 서버가 메일을 보내지는 않아요. 문의를 받은 날부터 3년이 지나면 지워요. 자세한 내용은 <a href="/privacy#collect">개인정보 처리방침</a>에 있어요.</p></div>
 <button type="submit">문의 보내기</button>
 </form>
-<p class="small">급한 계정 삭제는 <a href="/account/delete">계정 삭제 요청</a>에서 바로 할 수 있어요.</p>
+<p class="small">계정 삭제는 <a href="/account/delete">계정 삭제</a> 화면에서 로그인한 뒤 바로 할 수 있어요.</p>
+<p class="small">메일로 직접 문의하기: <a class="addr" href="{html.escape(_MAILTO)}">{SUPPORT_EMAIL}</a></p>
 </div>"""
 
 
@@ -89,7 +95,7 @@ def _done(ticket_no: str | None) -> str:
     num = f'<p>접수 번호 <span class="num">{html.escape(ticket_no)}</span></p>' if ticket_no else ""
     return f"""<div class="doc-head"><h1>문의를 받았어요</h1></div>
 <div class="done" role="status">{num}
-<p>적어 주신 이메일로 답을 보내요. 메일이 안 오면 스팸함도 봐 주세요.</p></div>
+<p>운영자가 지원 메일({SUPPORT_EMAIL})에서 적어 주신 이메일로 직접 답해요. 며칠 걸릴 수 있어요. 답이 안 보이면 스팸함도 봐 주세요.</p></div>
 <p><a href="/contact">다른 문의 보내기</a></p>"""
 
 

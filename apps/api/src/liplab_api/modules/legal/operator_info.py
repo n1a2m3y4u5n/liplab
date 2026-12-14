@@ -18,12 +18,12 @@ OPERATOR: dict[str, str] = {
     "mail_order_no": "",  # 통신판매업 신고번호(유료를 시작하기 전에 신고)
     "address": "",  # 사업장 주소
     "phone": "",  # 고객 문의 전화
-    "officer": "",  # 개인정보 보호책임자 이름·직책
+    "officer": "남윤수 (운영자)",  # 개인정보 보호책임자 이름·직책
     "officer_phone": "",  # 보호책임자 전화
 }
 
 _TOKEN = re.compile(r"\{\{([a-z_]+)(?:\|([^}]*))?\}\}")
-_LINE = re.compile(r'<p data-k="([a-z_ ]+)">(.*?)</p>\n?', re.S)
+_LINE = re.compile(r'<p data-(k|empty)="([a-z_ ]+)">(.*?)</p>\n?', re.S)
 
 
 def value(key: str) -> str:
@@ -33,9 +33,11 @@ def value(key: str) -> str:
 
 
 def fill(text: str) -> str:
-    """``<p data-k="a b">`` 는 a·b 중 하나라도 비면 통째로 빼고, ``{{key|기본말}}`` 은 값이 있으면 값, 없으면 기본말."""
+    """``<p data-k="a b">`` 는 a·b 중 하나라도 비면 통째로 빼고, ``<p data-empty="a">`` 는 a 가 비어 있을 때만 보이고(데모 기간 한 문장), ``{{key|기본말}}`` 은 값이 있으면 값, 없으면 기본말."""
     def line(m: re.Match[str]) -> str:
-        return f"<p>{m.group(2)}</p>\n" if all(value(k) for k in m.group(1).split()) else ""
+        keys = m.group(2).split()
+        show = all(value(k) for k in keys) if m.group(1) == "k" else not any(value(k) for k in keys)
+        return f"<p>{m.group(3)}</p>\n" if show else ""
 
     def token(m: re.Match[str]) -> str:
         return value(m.group(1)) or (m.group(2) or "")

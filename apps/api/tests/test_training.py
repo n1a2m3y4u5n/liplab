@@ -71,6 +71,7 @@ def test_plan_follows_band(user: User) -> None:
 
 def test_band_zero_starts_with_ax(user: User) -> None:
     lid = user.learner_id()
+    user.grant("health_data", lid)
     user.put(f"/learners/{lid}/hearing-profile", {"comm": "sign"})
     s = start(user, lid)
     assert s["plan"]["band"] == 0 and s["plan"]["task"] == "ax" and s["plan"]["knob"] == "ax" and s["plan"]["autoText"] is True
