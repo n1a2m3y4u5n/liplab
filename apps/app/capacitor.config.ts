@@ -18,7 +18,8 @@ const config: CapacitorConfig = {
     // 연습 알림(web/notify.js): 상태 표시줄 작은 아이콘(res/drawable/ic_stat_liplab.xml, 흰 파도)과 색
     LocalNotifications: { smallIcon: 'ic_stat_liplab', iconColor: '#155DFC' },
     SplashScreen: { launchAutoHide: false, launchShowDuration: 0, backgroundColor: '#FFFFFF' },
-    StatusBar: { style: 'DARK', backgroundColor: '#FFFFFF', overlaysWebView: false },
+    StatusBar: { style: 'LIGHT', // LIGHT = 밝은 바탕용(어두운 글자). DARK 는 어두운 바탕용이라 흰 바탕에서 시계가 안 보임
+       backgroundColor: '#FFFFFF', overlaysWebView: false },
   },
 };
 
