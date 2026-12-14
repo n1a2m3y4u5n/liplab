@@ -66,6 +66,7 @@ async def consents_list(ctx: Ctx = Depends(get_ctx)) -> list[ConsentOut]:
 
 @router.post("/consents", response_model=ConsentOut, status_code=201)
 async def consents_record(body: ConsentIn, ctx: Ctx = Depends(get_ctx)) -> ConsentOut:
+    learner = None
     if body.learner_id is not None:
         learner = await ctx.db.get(LearnerProfile, body.learner_id)
         if learner is None or learner.owner_user_id != ctx.user.id:
@@ -74,6 +75,9 @@ async def consents_record(body: ConsentIn, ctx: Ctx = Depends(get_ctx)) -> Conse
     stripped = False
     if body.kind == "health_data" and not body.granted and body.learner_id is not None:
         stripped = await strip_health_fields(ctx, body.learner_id)
+        if learner is not None and learner.comm_mode_enc is not None:  # how they communicate goes with it
+            learner.comm_mode_enc = None
+            stripped = True
     await ctx.db.commit()
     await ctx.audit(
         "consent.change",

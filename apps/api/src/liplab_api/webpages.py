@@ -61,7 +61,7 @@ a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(-
 
 
 
-def page(body: str, status: int = 200, title: str = "계정 삭제 요청") -> HTMLResponse:
+def page(body: str, status: int = 200, title: str = "계정 삭제") -> HTMLResponse:
     return HTMLResponse(_PAGE.format(body=body, title=title), status_code=status)
 
 

@@ -87,6 +87,7 @@ async def support_create_ticket(
         ctx,
         user_id=principal.user.id if principal else None,
         email=body.email,
+        wants_email=body.wants_email,
         category=body.category,
         title=body.title,
         body=body.body,
@@ -100,7 +101,8 @@ async def support_create_ticket(
         ticket_no=ticket.ticket_no,
         category=ticket.category,  # type: ignore[arg-type]
         status=ticket.status,  # type: ignore[arg-type]
-        email=body.email.strip(),
+        email=body.email if ticket.wants_email else None,
+        wants_email=ticket.wants_email,
         created_at=ticket.created_at,
         lookup_token=lookup_token,
         lookup_expires_at=ticket.access_token_expires_at,

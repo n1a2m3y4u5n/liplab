@@ -51,6 +51,9 @@ export const QUOTA_SUB = '높낮이와 크기 그래프는 계속 볼 수 있어
 export const LIMITED = '짧은 시간에 많이 보냈어요. 조금 쉬었다가 다시 읽어 주세요.';
 export const NATIVE_PENDING = '앱에서는 참고 점수를 준비하고 있어요. 높낮이와 크기 그래프는 그대로 볼 수 있어요.';
 export const SCORING = '앱이 문장을 듣고 있어요';
+/** 채점 줄이 꽉 찼을 때(서버가 알려 준 초만큼 한 번 기다렸다가 이어서 보낸다). 사용자를 탓하지 않는다 */
+export const WAITING = '잠시 기다려요. {s}초쯤 걸려요.';
+export const WAITING_SUB = '연습하는 분이 많아 차례를 기다리고 있어요. 다시 읽지 않아도 돼요.';
 export const PRIVACY = '녹음은 점수를 낸 뒤 바로 지워요. 서버에도 기기에도 남기지 않아요.';
 
 /**

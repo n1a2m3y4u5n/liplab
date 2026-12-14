@@ -120,6 +120,8 @@ def test_one_self_profile_per_account_in_the_database(h: Harness, user: User) ->
 # ---- L4: the communication mode is sealed like the hearing profile it comes from ------------------------------------------
 def test_comm_mode_is_sealed(h: Harness, user: User) -> None:
     lid = user.learner_id()
+    assert user.patch(f"/learners/{lid}", {"commMode": "sign"}).status_code == 403  # health-data consent first
+    user.grant("health_data", lid)
     r = user.put(f"/learners/{lid}/hearing-profile", {"comm": "sign", "onboarded": True})
     assert r.status_code == 200, r.text
     (blob,) = h.sql("SELECT comm_mode_enc FROM learner_profiles")[0]
@@ -134,6 +136,10 @@ def test_comm_mode_is_sealed(h: Harness, user: User) -> None:
     assert user.patch(f"/learners/{lid}", {"commMode": "both"}).json()["commMode"] == "both"
     assert user.patch(f"/learners/{lid}", {"commMode": None}).json()["commMode"] is None
     assert h.sql("SELECT comm_mode_enc FROM learner_profiles") == [(None,)]
+    assert user.patch(f"/learners/{lid}", {"commMode": "sign"}).status_code == 200
+    user.grant("health_data", lid, granted=False)  # withdrawing the consent takes the communication mode with it
+    assert h.sql("SELECT comm_mode_enc FROM learner_profiles") == [(None,)]
+    assert user.post("/learners", {"kind": "child", "displayName": "아이", "guardianConsent": True, "commMode": "sign"}).status_code == 403
     assert user.post("/me/export").json()["learners"][0]["comm_mode"] is None
 
 

@@ -20,6 +20,13 @@ export const REPORT_REASONS = [
   { id: 'other', label: '그 밖에' },
 ];
 
+export const AI_REPORT_REASONS = [
+  { id: 'inappropriate', label: '부적절해요' },
+  { id: 'wrong_content', label: '틀린 내용이에요' },
+  { id: 'other', label: '기타' },
+];
+export const MAX_CONTEXT = 4000;
+
 /** 기기 시간 기준 날짜 글자('2026-12-14') */
 export function dayKey(ms) {
   const d = new Date(ms);
@@ -39,6 +46,24 @@ export function askAfterPractice({ doneCount, lastAsked = '', now }) {
 /** 문제 하나의 알림용 번호. 같은 문제는 늘 같은 글자가 되게(종류:짝:정답) */
 export function questionId(kind, answer, pid = '') {
   return [kind, pid, answer].filter((x) => x !== '' && x != null).join(':').slice(0, 120);
+}
+
+/** 짧은 글자 지문(대화를 같은 것끼리 묶는 번호용). 같은 글이면 늘 같은 8자리 */
+export function shortHash(text) {
+  let h = 2166136261;
+  for (const ch of String(text ?? '')) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+
+/** AI 대화 신고에 붙일 번호: 장소 대화는 장소·길이·변형, 내 상황은 만든 대화 글의 지문 */
+export function dialogueId({ sceneId = '', len = '', variant = 0, lines = [] }) {
+  return (sceneId ? `talk:place:${sceneId}:${len}:${variant}` : `talk:gen:${shortHash(lines.join('\n'))}`).slice(0, 120);
+}
+
+/** 신고에 붙일 생성 문장(대화 전체 + 신고한 자리). 4000자까지 */
+export function dialogueContext(turns, at) {
+  const rows = turns.map((t, i) => `${i === at ? '▶ ' : ''}${t.speakerName || (t.speaker === 'me' ? '나' : '상대')}: ${t.text}`);
+  return rows.join('\n').slice(0, MAX_CONTEXT);
 }
 
 /** 글을 서버에 보낼 모양으로 다듬기. 빈 글이면 '' */

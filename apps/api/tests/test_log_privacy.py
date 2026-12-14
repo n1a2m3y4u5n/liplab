@@ -48,7 +48,6 @@ def test_flows_leave_no_personal_data_in_the_logs(harness_factory: Harness, capl
         h.client.post(API + "/auth/token/login", json={"email": email, "password": "wrong-wrong-wrong", "client": "android"})
         refreshed = h.client.post(API + "/auth/token/refresh", json={"refreshToken": pair["refreshToken"]}).json()
         h.client.post(API + "/auth/token/refresh", json={"refreshToken": pair["refreshToken"]})  # replay
-        h.client.post(API + "/account/delete-request", json={"email": email})
         h.settle()
         h.client.post(API + "/auth/token/signup", json={"email": email, "password": PASSWORD, "acceptTerms": True, "client": "ios"})
         lid = h.client.get(API + "/learners", headers={"Authorization": f"Bearer {refreshed['accessToken']}"})
@@ -62,7 +61,7 @@ def test_flows_leave_no_personal_data_in_the_logs(harness_factory: Harness, capl
     text = "\n".join(f"{rec.name}: {rec.getMessage()}" for rec in caplog.records)
     for secret in secrets_in_play:
         assert secret not in text, f"leaked into a log line: {secret[:6]}…"
-    assert mailer.sent, "the flows should have produced mail"
+    assert not mailer.sent, "no flow sends mail (사장님 결정 2026-12-14)"
 
 
 def test_prod_console_mail_backend_never_logs_links(harness_factory: Harness, caplog) -> None:

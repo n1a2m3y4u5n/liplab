@@ -11,6 +11,7 @@ Logs carry the outcome and latency only — never audio, sentence, score or user
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from pathlib import Path
@@ -50,6 +51,19 @@ class Scorer(Protocol):
 class ScorerClient:
     def __init__(self, settings: ScorerSettings | None = None) -> None:
         self.settings = settings or ScorerSettings()
+        self._http: httpx.AsyncClient | None = None
+        self._loop: asyncio.AbstractEventLoop | None = None
+
+    def _client(self) -> httpx.AsyncClient:
+        """One long-lived HTTP client per event loop. Building an httpx client loads the TLS trust store: about
+        0.2 s of CPU on the home server, on the event loop itself, so one per call stalled every other request
+        (작업 SCALE: 25 people speaking kept the API process at one full core). Per-call timeouts are passed on
+        each request."""
+        loop = asyncio.get_running_loop()
+        if self._http is None or self._loop is not loop or self._http.is_closed:
+            self._http = httpx.AsyncClient(trust_env=False, limits=httpx.Limits(max_connections=32, max_keepalive_connections=8))
+            self._loop = loop
+        return self._http
 
     def _token(self) -> str | None:
         if self.settings.token is not None and self.settings.token.get_secret_value().strip():
@@ -76,8 +90,7 @@ class ScorerClient:
         """``ready`` | ``loading`` | ``down`` from the scorer's own /health (no token, no content)."""
         s = self.settings
         try:
-            async with httpx.AsyncClient(timeout=httpx.Timeout(1.0, connect=0.3), trust_env=False) as client:
-                r = await client.get(f"{s.url.rstrip('/')}/health")
+            r = await self._client().get(f"{s.url.rstrip('/')}/health", timeout=httpx.Timeout(1.0, connect=0.3))
         except httpx.HTTPError:
             return "down"
         if r.status_code != 200:
@@ -90,11 +103,11 @@ class ScorerClient:
             return UNAVAILABLE_HEARD, "no_token"
         s = self.settings
         try:
-            async with httpx.AsyncClient(timeout=httpx.Timeout(s.timeout_s, connect=s.connect_timeout_s), trust_env=False) as client:
-                r = await client.post(
-                    f"{s.url.rstrip('/')}/v1/recognize", content=data,
-                    headers={"X-Scorer-Token": token, "Content-Type": "audio/wav"},
-                )
+            r = await self._client().post(
+                f"{s.url.rstrip('/')}/v1/recognize", content=data,
+                headers={"X-Scorer-Token": token, "Content-Type": "audio/wav"},
+                timeout=httpx.Timeout(s.timeout_s, connect=s.connect_timeout_s),
+            )
         except httpx.TimeoutException:
             return UNAVAILABLE_HEARD, "timeout"
         except httpx.HTTPError as exc:
@@ -121,13 +134,13 @@ class ScorerClient:
         s = self.settings
         timeout = httpx.Timeout(s.timeout_s, connect=s.connect_timeout_s)
         try:
-            async with httpx.AsyncClient(timeout=timeout, trust_env=False) as client:
-                r = await client.post(
-                    f"{s.url.rstrip('/')}/v1/score",
-                    params={"text": text},
-                    content=data,
-                    headers={"X-Scorer-Token": token, "Content-Type": "audio/wav"},
-                )
+            r = await self._client().post(
+                f"{s.url.rstrip('/')}/v1/score",
+                params={"text": text},
+                content=data,
+                headers={"X-Scorer-Token": token, "Content-Type": "audio/wav"},
+                timeout=timeout,
+            )
         except httpx.TimeoutException:
             return UNAVAILABLE, "timeout"
         except httpx.HTTPError as exc:

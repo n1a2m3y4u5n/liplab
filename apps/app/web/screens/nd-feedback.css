@@ -43,3 +43,27 @@
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .ns-feedback { display: none; } }
 .n-side__fb { width: 100%; text-align: left; color: var(--n-ink); font-weight: 500; }
 .fb-dot { display: inline-block; width: 10px; height: 10px; margin-left: 8px; border-radius: var(--n-r-full); background: var(--n-blue); vertical-align: middle; flex-shrink: 0; }
+
+/* 대화 화면 위 줄(.nk-top): 휴대폰·태블릿은 2열 그리드(X · 제목)라 세 번째 열을 더해 제목 줄 오른쪽 끝에, PC 는 5열 중 빈 4열 오른쪽 끝에 둔다 */
+.nk-top .fb-report { grid-row: 1; grid-column: 3; justify-self: end; }
+.nk-top { grid-template-columns: 48px minmax(0, 1fr) auto; }
+.nk-top .n-progress { grid-column: 1 / -1; }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .nk-top { grid-template-columns: 48px minmax(0, 1fr) minmax(0, 480px) minmax(108px, 1fr) 48px; }
+  .nk-top .n-progress { grid-column: 3; }
+  .nk-top .fb-report { grid-column: 4; }
+}
+.fb-reasons .n-btn[aria-pressed="true"] { background: var(--n-blue-soft); box-shadow: inset 0 0 0 3px var(--n-blue); }
+
+/* 문의 폼: 메일로 직접 문의하기 줄(주소는 글자로 보여 길게 눌러 복사, 복사 단추) · 로그인 전 이메일 안내 */
+.ns-directmail { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; }
+.ns-directmail__row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ns-directmail__a { min-height: 48px; display: inline-flex; align-items: center; color: var(--n-blue); font-weight: 700; text-decoration: underline; user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; overflow-wrap: anywhere; }
+.ns-directmail__copy { padding: 0 12px; }
+.ns-mailnote { margin: 0; }
+
+/* 오늘 탭: 내 문의에 새 답이 왔을 때 위쪽 한 줄 */
+.nt-answer { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 8px 8px 20px; border-radius: var(--n-r-answer); background: var(--n-card); box-shadow: var(--n-raise-soft); color: var(--n-ink); font-size: var(--n-fs-body); font-weight: 700; letter-spacing: -0.025em; }
+.nt-answer__t { flex: 1; min-width: 0; }
+.nt-answer .n-ico { width: 24px; height: 24px; flex-shrink: 0; }
+@media (hover: hover) { .nt-answer:hover { background: var(--n-line); } }

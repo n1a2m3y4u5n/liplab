@@ -6,21 +6,24 @@ import { nButton, nField, nIcon, esc } from '../nd.js';
 import { toast } from '../components.js';
 import { haptic } from '../motion.js';
 import authClient from '../auth-client.js';
-import { ASK_CATEGORIES, uploadAttachment, createTicket, listTickets, saveLastCreated, readLastCreated } from '../support-client.js';
+import { ASK_CATEGORIES, SUPPORT_EMAIL, mailtoHref, uploadAttachment, createTicket, listTickets, saveLastCreated, readLastCreated } from '../support-client.js';
 import { hasNewAnswer, markAnswersSeen } from '../feedback-store.js';
-import { nsHead, nsRow2, nsCells, nsToggle, nsAsk, setFieldError, EMAIL_RE } from './nd-settings.js';
+import { nsHead, nsRow2, nsCells, nsToggle, nsAsk, nsSwitchRow, setFieldError, EMAIL_RE } from './nd-settings.js';
+import { isNativeApp, platform } from '../native/native.js';
+import { BUILD_ID } from '../native/ota.js';
 
 export const nd = true;
 
 const MAX_SHOTS = 3;
 const MAX_BYTES = 5 * 1024 * 1024;
-const STATUS = { answered: '답이 왔어요', in_progress: '확인하고 있어요', open: '확인하고 있어요', sent: '방금 보냈어요' };
+const STATUS = { answered: '답이 왔어요', in_progress: '확인하고 있어요', open: '확인하고 있어요', closed: '마무리됐어요', sent: '방금 보냈어요' };
 const SAMPLE = [
   { id: 'sample', status: 'answered', title: '카드 글자가 작아요' },
   { id: 'sample-wait', status: 'in_progress', title: '가족 요금이 궁금해요' },
 ];
 const justSent = new Set(); // 이번에 보낸 문의는 '방금 보냈어요'
 const mails = { value: '' }; // 화면을 오가도 적은 이메일을 기억한다
+const opt = { wantMail: false }; // '메일로도 답 받기'(기본 꺼짐)
 
 const TABS = [{ value: 'new', label: '새 문의' }, { value: 'mine', label: '내 문의' }];
 const start = (ctx) => {
@@ -39,11 +42,12 @@ export function view(ctx, tab = 'new') {
         <form class="ns-contact__form${tab === 'mine' ? ' is-off' : ''}" id="cs-form" novalidate>
           <div class="ns-group"><h2 class="n-t-card ns-only-wide">무엇을 도와드릴까요?</h2>${nsCells({ options: ASK_CATEGORIES.map((c) => ({ value: c.id, label: c.label })), value: start(ctx), label: '무엇을 도와드릴까요?', id: 'cs-cat', n: 3 }).replace('ns-cells', 'ns-cells ns-cats')}</div>
           <div class="n-field"><label class="n-field__label" for="cs-body">내용</label><textarea class="n-input ns-area" id="cs-body" maxlength="2000" placeholder="편하게 적어 주세요."></textarea></div>
-          <div class="ns-rows" id="cs-mail-row">${mailRow()}</div>
+          <div class="ns-rows" id="cs-mail-row">${mailRows(false)}</div>
           <div class="ns-shots" id="cs-shots" hidden></div>
           <div class="n-btns">${nButton({ label: '그림 붙이기', id: 'cs-add' })}${nButton({ label: '문의 보내기', kind: 'main', id: 'cs-send' })}</div>
           <input type="file" id="cs-file" accept="image/png,image/jpeg,image/webp" hidden/>
           <button type="button" class="ns-small" id="cs-to-feedback">답이 필요 없는 의견은 '의견 보내기'로</button>
+          ${directMail()}
         </form>
         <section class="ns-contact__list ns-mine${tab === 'mine' ? '' : ' is-off'}" id="cs-mine" aria-labelledby="cs-mine-t"><h2 class="n-t-card ns-only-wide" id="cs-mine-t">내 문의</h2><div id="cs-list" aria-live="polite"></div></section>
       </div>
@@ -51,7 +55,13 @@ export function view(ctx, tab = 'new') {
     <div id="cs-fail"></div>
   </div>`;
 }
-const mailRow = () => nsRow2({ label: '답장 받을 이메일', value: mails.value || '이메일 적기', id: 'cs-mail' });
+const mailRow = (label = '답장 받을 이메일') => nsRow2({ label, value: mails.value || '이메일 적기', id: 'cs-mail' });
+/** 로그인한 문의: 기본은 앱 '내 문의'에서 답 받기. 메일로도 받고 싶을 때만 켠다. 로그인 전(guest)은 앱에서 답을 볼 수 없어 이메일이 꼭 필요하다 */
+const mailRows = (guest) => (guest
+  ? `${mailRow('답 받을 이메일 (꼭 적어 주세요)')}<p class="ns-mailnote n-t-sub n-c-sub">로그인하지 않아서 앱에서 답을 볼 수 없어요. 이메일이 없으면 답을 받을 수 없어요.</p>`
+  : `${nsSwitchRow({ label: '메일로도 답 받기', on: opt.wantMail, id: 'cs-wantmail' })}${opt.wantMail ? mailRow() : ''}`);
+/** 앱 밖에서 직접 메일로 문의하고 싶은 사람: 눌러서 메일 앱, 주소 글자는 길게 눌러 복사, 복사 단추도 있다 */
+const directMail = () => `<div class="ns-directmail"><span class="n-t-sub n-c-sub">메일로 직접 문의하기</span><span class="ns-directmail__row"><a class="ns-directmail__a n-t-body" id="cs-mailto" href="${esc(mailtoHref({ build: BUILD_ID, native: isNativeApp(), platform: platform() }))}">${esc(SUPPORT_EMAIL)}</a><button type="button" class="ns-small ns-directmail__copy" id="cs-copy-mail">복사</button></span></div>`;
 
 export function render(ctx) { return view(ctx, 'new'); }
 
@@ -113,10 +123,12 @@ export function bindContact(root, ctx) {
   $('#cs-cat').addEventListener('n-pick', (e) => { category = e.detail.value; haptic('select'); ready(); });
   bodyIn.addEventListener('input', () => { if (bodyIn.getAttribute('aria-invalid')) setFieldError(bodyIn, ''); ready(); });
 
-  const paintMail = () => { $('#cs-mail-row').innerHTML = mailRow(); };
+  let noLogin = false; // 로그인 전이면 앱에서 답을 볼 수 없어 이메일이 필수
+  const paintMail = () => { $('#cs-mail-row').innerHTML = mailRows(noLogin); };
   authClient.getSession().then((snap) => {
-    if (!alive || mails.value) return;
-    if (snap.authenticated && snap.user?.email) mails.value = snap.user.email; else if (sample) mails.value = 'yeongsuk@example.com';
+    if (!alive) return;
+    noLogin = !snap.authenticated && !sample;
+    if (!mails.value) { if (snap.authenticated && snap.user?.email) mails.value = snap.user.email; else if (sample) mails.value = 'yeongsuk@example.com'; }
     paintMail();
   });
   function mailWin() {
@@ -137,6 +149,15 @@ export function bindContact(root, ctx) {
     i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); o.win.querySelector('.n-btn.is-main').click(); } });
   }
   $('#cs-mail-row').addEventListener('click', (e) => { if (e.target.closest('#cs-mail')) mailWin(); });
+  root.addEventListener('n-switch', (e) => {
+    if (e.target.id !== 'cs-wantmail') return;
+    opt.wantMail = e.detail.on; haptic('select'); paintMail(); ready();
+    if (opt.wantMail && !EMAIL_RE.test(mails.value)) mailWin();
+  });
+  $('#cs-copy-mail').addEventListener('click', async () => {
+    haptic('select');
+    try { await navigator.clipboard.writeText(SUPPORT_EMAIL); toast('메일 주소를 복사했어요', { icon: 'check-circle' }); } catch { toast(`메일 주소: ${SUPPORT_EMAIL}`, { icon: 'info' }); }
+  });
 
   /* 그림 */
   const shotsBox = $('#cs-shots');
@@ -176,11 +197,12 @@ export function bindContact(root, ctx) {
     showFail(false);
     const text = bodyIn.value.trim();
     if (!text) { setFieldError(bodyIn, '내용을 적어 주세요'); bodyIn.focus(); return; }
-    if (!EMAIL_RE.test(mails.value)) { mailWin(); return; }
+    const needMail = noLogin || opt.wantMail; // 메일을 보낼 곳이 필요한 경우만 이메일을 받는다
+    if (needMail && !EMAIL_RE.test(mails.value)) { mailWin(); return; }
     busy = true; send.disabled = true;
     const title = (text.split('\n').find((l) => l.trim()) || text).trim().replace(/(.)\.+$/, '$1').slice(0, 120); // 제목 칸이 없어 첫 줄을 제목으로
     try {
-      const res = await createTicket({ email: mails.value, category: category || 'other', title, body: text, attachments: shots.map((s) => ({ id: s.id, claimToken: s.claimToken })), includeAppInfo: false, appInfo: null });
+      const res = await createTicket({ ...(needMail ? { email: mails.value } : {}), wantsEmail: needMail, category: category || 'other', title, body: text, attachments: shots.map((s) => ({ id: s.id, claimToken: s.claimToken })), includeAppInfo: false, appInfo: null });
       const snap = authClient.getCachedSession();
       saveLastCreated({ ...res, title }, { authenticated: snap.authenticated });
       justSent.add(res.id);
