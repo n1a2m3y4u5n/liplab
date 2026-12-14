@@ -36,7 +36,8 @@ const proxyTo = () => ({
     });
   },
 });
-const PROXY = Object.fromEntries(['/api', '/dev-model', '/dev-tts', '/dev-sound', '/dev-lips'].map((p) => [p, proxyTo()]));
+// 키가 '/' 로 시작하면 Vite 는 앞부분만 맞춰 본다('/api' 가 '/api-client.js' 까지 잡는다). '^' 로 시작하는 정규식으로 폴더 경로만 넘긴다.
+const PROXY = Object.fromEntries(['api', 'dev-model', 'dev-tts', 'dev-sound', 'dev-lips'].map((p) => [`^/${p}/`, proxyTo()]));
 
 // index.html 의 <link rel=stylesheet> 는 하나로 묶인다. 몇몇 화면 코드는
 // document.querySelector('link[href*="x.css"]') 로 "이미 실렸나"를 보고 없으면 다시 넣는다.
