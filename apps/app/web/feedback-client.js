@@ -10,16 +10,18 @@ const screenOf = () => { const h = location.hash.replace(/^#/, '').split('?')[0]
 const deviceInfo = () => ({ kind: isNativeApp() ? 'app' : 'web', platform: platform(), appVersion: String(BUILD_ID || 'dev').slice(0, 32), locale: (navigator.language || '').slice(0, 32) });
 
 /**
- * kind: 'practice'(연습 끝 그림) | 'general'(의견 보내기) | 'problem'(이 문제 알리기)
- * entry: 'done' | 'today' | 'menu' | 'sidebar' | 'problem'
+ * kind: 'practice'(연습 끝 그림) | 'general'(의견 보내기) | 'problem'(이 문제 알리기) | 'ai_report'(이 대화 알리기: AI가 만든 대화 신고)
+ * entry: 'done' | 'today' | 'menu' | 'sidebar' | 'problem' | 'ai'
+ * context: ai_report 에 붙는 신고된 생성 문장(대화)
  */
-export function sendFeedback({ kind, entry, mood = null, body = '', reason = null, itemId = null, practiceKind = null, includeDevice = false }) {
+export function sendFeedback({ kind, entry, mood = null, body = '', reason = null, itemId = null, practiceKind = null, context = null, includeDevice = false }) {
   const text = cleanBody(body);
   return reqJson('/feedback', {
     method: 'POST',
     body: {
       kind, entry, mood, reason, itemId, practiceKind,
       body: text || null,
+      context: context ? String(context).slice(0, 4000) : null,
       screen: screenOf(),
       appBuild: String(BUILD_ID || 'dev').slice(0, 32),
       includeDevice: !!includeDevice,
