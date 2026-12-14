@@ -11,7 +11,11 @@
 .nt-today__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .nt-today__done { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: var(--n-blue-soft); }
 .nt-today__sounds { display: flex; flex-direction: column; gap: 12px; }
-.nt-sound { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 12px; width: 100%; text-align: left; border-radius: var(--n-r-btn); }
+.nt-sound { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 12px; width: 100%; text-align: left; padding: 16px 20px; border-radius: var(--n-r-answer); color: var(--n-ink); background: var(--n-raise-face); box-shadow: var(--n-raise-shadow); transition: var(--n-raise-move); }
+/* 부드러운 볼록(연습·놀이 칸과 같은 토큰): 올리면 2px 뜨고, 누르면 1px 가라앉는다 */
+@media (hover: hover) { .nt-sound:hover { transform: translateY(-2px); box-shadow: var(--n-raise-shadow-up); } }
+.nt-sound:active { transform: translateY(1px); background: var(--n-raise-face-down); box-shadow: var(--n-raise-shadow-down); }
+@media (prefers-reduced-motion: reduce) { .nt-sound, .nt-sound:hover, .nt-sound:active { transform: none; } }
 
 .nt-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 27px; }
 .nt-week { display: flex; flex-direction: column; gap: 12px; }

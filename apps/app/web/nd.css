@@ -33,12 +33,16 @@
   --n-float: 0 12px 32px rgba(16, 24, 40, 0.18);
 
   /* 글자 크기 · 휴대폰 */
-  --n-fs-practice: 54px;
-  --n-fs-title: 32px;
-  --n-fs-card: 23px;
-  --n-fs-btn: 20px;
-  --n-fs-body: 19px;
-  --n-fs-sub: 17px;
+  --n-b-practice: 54px;
+  --n-b-title: 32px;
+  --n-b-card: 23px;
+  --n-ts: 1; --n-ts-h: 1; --n-ts-p: 1; /* 글자 크기 설정(90~200%): 본문·제목·연습 글자가 따로 커지는 정도 */
+  --n-fs-practice: calc(var(--n-b-practice) * var(--n-ts-p));
+  --n-fs-title: calc(var(--n-b-title) * var(--n-ts-h));
+  --n-fs-card: calc(var(--n-b-card) * var(--n-ts-h));
+  --n-fs-btn: calc(20px * var(--n-ts));
+  --n-fs-body: calc(19px * var(--n-ts));
+  --n-fs-sub: calc(17px * var(--n-ts));
 
   /* 모서리 */
   --n-r-btn: 14px;
@@ -75,37 +79,27 @@
 }
 @media (min-width: 600px) {
   :root {
-    --n-fs-practice: 72px;
-    --n-fs-title: 38px;
-    --n-fs-card: 25px;
+    --n-b-practice: 72px;
+    --n-b-title: 38px;
+    --n-b-card: 25px;
     --n-pad-x: 56px;
     --n-top: max(56px, calc(env(safe-area-inset-top, 0px) + 32px));
   }
 }
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   :root {
-    --n-fs-practice: 88px;
-    --n-fs-title: 42px;
-    --n-fs-card: 26px;
+    --n-b-practice: 88px;
+    --n-b-title: 42px;
+    --n-b-card: 26px;
     --n-top: 56px;
   }
 }
 
-/* 설정에서 '글자 크게'를 켰을 때 */
-html[data-text-scale] {
-  --n-fs-practice: 66px;
-  --n-fs-title: 37px;
-  --n-fs-card: 26px;
-  --n-fs-btn: 23px;
-  --n-fs-body: 22px;
-  --n-fs-sub: 19px;
-}
-@media (min-width: 600px) {
-  html[data-text-scale] { --n-fs-practice: 88px; --n-fs-title: 44px; --n-fs-card: 28px; }
-}
-@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
-  html[data-text-scale] { --n-fs-practice: 108px; --n-fs-title: 48px; --n-fs-card: 30px; }
-}
+/* 설정의 글자 크기 5단계: 작게 90 · 보통 100 · 조금 크게 120 · 크게 150 · 아주 크게 200 (보통보다 큰 값은 data-text-scale 로 줄바꿈 규칙도 켠다) */
+html[data-text-small] { --n-ts: 0.9; --n-ts-h: 0.95; --n-ts-p: 0.95; }
+html[data-text-scale="120"] { --n-ts: 1.2; --n-ts-h: 1.12; --n-ts-p: 1.08; }
+html[data-text-scale="150"] { --n-ts: 1.5; --n-ts-h: 1.25; --n-ts-p: 1.15; }
+html[data-text-scale="200"] { --n-ts: 2; --n-ts-h: 1.45; --n-ts-p: 1.25; }
 /* 설정에서 '단추 크게'를 켰을 때 */
 html[data-dc1-bigbtn="true"] { --n-btn-h: 72px; }
 
@@ -372,8 +366,9 @@ html.is-kb .toast-stack { bottom: 20px !important; }
 
 /* 켜고 끄기 */
 /* 보이는 막대는 38px, 누르는 칸은 48px(위아래 5px 는 바탕을 칠하지 않는 여백) */
-.n-switch { width: 64px; height: 48px; padding: 5px 0; border-radius: 19px / 24px; background: var(--n-line-input); background-clip: content-box; position: relative; flex-shrink: 0; transition: background-color 150ms var(--n-ease); }
+.n-switch { box-sizing: border-box; flex: 0 0 64px; min-width: 64px; max-width: 64px; min-height: 48px; max-height: 48px; width: 64px; height: 48px; padding: 5px 0; border-radius: 19px / 24px; background: var(--n-line-input); background-clip: content-box; position: relative; flex-shrink: 0; transition: background-color 150ms var(--n-ease); }
 .n-switch::after { content: ""; position: absolute; left: 4px; top: 9px; width: 30px; height: 30px; border-radius: 50%; background: var(--n-screen); transition: transform 180ms var(--n-ease); }
+.n-switch:active, .n-switch:focus, .n-switch:focus-visible { transform: none; width: 64px; height: 48px; }
 .n-switch[aria-checked="true"] { background: var(--n-blue); }
 .n-switch[aria-checked="true"]::after { transform: translateX(26px); }
 .n-switchrow { display: flex; align-items: center; gap: 12px; min-height: 48px; }

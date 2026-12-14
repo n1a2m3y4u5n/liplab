@@ -6,7 +6,7 @@ import { listenSpeed } from '../nd-listen.js';
 import { say, stop as stopTts } from '../tts-play.js';
 import { haptic, prefersReducedMotion } from '../motion.js';
 import { createListenQuiz } from './p1-listen.js';
-import { reviewStore, syncReview, TYPES, TYPE_NAME } from '../review-store.js';
+import { reviewStore, syncReview, whereText, TYPES, TYPE_NAME } from '../review-store.js';
 import { migrateReview } from '../learn-store.js';
 
 export const nd = true;
@@ -55,7 +55,7 @@ export function dayText(t, now = Date.now()) {
 }
 /** 한 줄 설명. 남은 것: '3번 틀림 · 듣기 > 소리 구별 · 12월 14일' (여러 날에 걸치면 12월 10일부터) */
 export function metaText(it, view, now = Date.now()) {
-  const where = it.where || TYPE_NAME[it.type];
+  const where = whereText(it);
   if (view === 'solved') return `${it.wrong}번 틀렸다가 맞힘 · ${where} · ${dayText(it.statusAt, now)}`;
   if (view === 'hidden') return `${it.wrong}번 틀림 · ${where} · ${dayText(it.last, now)} · 숨김`;
   const since = dayStart(it.first) !== dayStart(it.last) ? `${dayText(it.first, now)}부터 ${dayText(it.last, now)}` : dayText(it.last, now);

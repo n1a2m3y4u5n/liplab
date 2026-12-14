@@ -1,27 +1,27 @@
 // 복습 목록 저장소 시험: node web/review-store.test.mjs
 import assert from 'node:assert/strict';
-import { createReviewStore, mergeLists, mergeItem, keyOf, syncReview, SOLVED_DAYS, DELETED_DAYS } from './review-store.js';
+import { createReviewStore, mergeLists, mergeItem, keyOf, syncReview, whereText, SOLVED_DAYS, DELETED_DAYS } from './review-store.js';
 
 const DAY = 86_400_000;
 const mem = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, map: m }; };
 let t = Date.UTC(2026, 11, 14, 3, 0, 0);
 const clock = { now: () => t, tick: (ms) => { t += ms; } };
 const make = (storage = mem()) => ({ storage, s: createReviewStore({ storage, now: clock.now }) });
-const wrong = (s, item = '사', extra = {}) => s.record({ type: 'listen', item, chosen: '자', answer: item, ok: false, options: [item, '자'], ...extra });
+const wrong = (s, item = '사', extra = {}) => s.record({ t: clock.now(), kind: 'listen', where: '소리 구별', itemId: item, picked: '자', answer: item, ok: false, options: [item, '자'], ...extra });
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
 
 test('듣기에서 3번 틀리면 한 줄로 합쳐져 3번 틀림, 처음·마지막 시각과 어디서가 남는다', () => {
   const { s } = make();
   const first = t;
-  assert.equal(wrong(s, '사', { where: '듣기 > 소리 구별' }), 'added');
+  assert.equal(wrong(s, '사', { where: '소리 구별' }), 'added');
   clock.tick(60_000); assert.equal(wrong(s), 'wrong');
   clock.tick(60_000); assert.equal(wrong(s), 'wrong');
   const rows = s.list();
   assert.equal(rows.length, 1);
   assert.deepEqual([rows[0].wrong, rows[0].right, rows[0].status], [3, 0, 'open']);
   assert.equal(rows[0].first, first); assert.equal(rows[0].last, first + 120_000);
-  assert.equal(rows[0].where, '듣기 > 소리 구별');
+  assert.equal(rows[0].where, '소리 구별');
   assert.deepEqual(rows[0].options, ['사', '자']);
 });
 
@@ -30,7 +30,7 @@ test('여섯 걸음: 틀림 → 복습에서 맞힘(목록에서 빠짐) → 맞
   for (let i = 0; i < 3; i += 1) { wrong(s); clock.tick(1000); }
   assert.equal(s.counts().all, 1);
   // 복습에서 맞힘 → 자동 정리: 남은 것에서 빠지고 맞힌 것으로
-  assert.equal(s.record({ type: 'listen', item: '사', ok: true }), 'solved');
+  assert.equal(s.record({ kind: 'listen', itemId: '사', ok: true }), 'solved');
   assert.equal(s.list().length, 0);
   assert.equal(s.list({ status: 'solved' }).length, 1);
   assert.equal(s.get(keyOf('listen', '사')).right, 1);
@@ -58,7 +58,7 @@ test('되돌리기는 5초가 지나면 하지 않는다', () => {
 test('자동 정리를 끄면 맞혀도 남은 것에 둔다(맞힌 횟수만 늘어난다)', () => {
   const { s } = make();
   wrong(s); s.setAutoTidy(false);
-  assert.equal(s.record({ type: 'listen', item: '사', ok: true }), 'right');
+  assert.equal(s.record({ kind: 'listen', itemId: '사', ok: true }), 'right');
   const it = s.list()[0];
   assert.deepEqual([it.status, it.right], ['open', 1]);
   assert.equal(s.autoTidy(), false);
@@ -66,7 +66,7 @@ test('자동 정리를 끄면 맞혀도 남은 것에 둔다(맞힌 횟수만 �
 
 test('맞힌 것을 다시 틀리면 남은 것으로 돌아오고, 숨긴 것은 숨긴 채로 횟수만 센다', () => {
   const { s } = make();
-  wrong(s); s.record({ type: 'listen', item: '사', ok: true });
+  wrong(s); s.record({ kind: 'listen', itemId: '사', ok: true });
   clock.tick(1000); wrong(s);
   assert.deepEqual([s.get('listen:사').status, s.get('listen:사').wrong], ['open', 2]);
   s.setStatus(['listen:사'], 'hidden');
@@ -77,10 +77,10 @@ test('맞힌 것을 다시 틀리면 남은 것으로 돌아오고, 숨긴 것�
 
 test('이미 맞힌·숨긴 문항을 연습에서 맞혀도 상태는 그대로, 목록에 없는 문항을 맞힌 것은 기록하지 않는다', () => {
   const { s } = make();
-  assert.equal(s.record({ type: 'listen', item: '가', ok: true }), null);
+  assert.equal(s.record({ kind: 'listen', itemId: '가', ok: true }), null);
   assert.equal(s.list({ status: 'solved' }).length, 0);
   wrong(s); s.setStatus(['listen:사'], 'hidden');
-  assert.equal(s.record({ type: 'listen', item: '사', ok: true }), null);
+  assert.equal(s.record({ kind: 'listen', itemId: '사', ok: true }), null);
   assert.equal(s.get('listen:사').status, 'hidden');
 });
 
@@ -88,8 +88,8 @@ test('유형별 개수·정렬(최근 틀린 순 · 많이 틀린 순)', () => {
   const { s } = make();
   wrong(s, '사'); clock.tick(1000);
   wrong(s, '자'); wrong(s, '자'); clock.tick(1000);
-  s.record({ type: 'lips', item: '바', ok: false, chosen: '파' }); clock.tick(1000);
-  s.record({ type: 'speak', item: '안녕하세요', ok: false }); s.record({ type: 'play', item: '낱말 맞히기 3', ok: false });
+  s.record({ kind: 'lips', itemId: '바', ok: false, picked: '파' }); clock.tick(1000);
+  s.record({ kind: 'speak', itemId: '안녕하세요', ok: false }); s.record({ kind: 'play', itemId: '낱말 맞히기 3', ok: false });
   assert.deepEqual(s.counts(), { all: 5, listen: 2, lips: 1, speak: 1, talk: 0, play: 1 });
   assert.deepEqual(s.list({ type: 'listen' }).map((x) => x.item), ['자', '사']); // 최근 순
   assert.deepEqual(s.list({ type: 'listen', sort: 'many' }).map((x) => [x.item, x.wrong]), [['자', 2], ['사', 1]]);
@@ -99,7 +99,7 @@ test('유형별 개수·정렬(최근 틀린 순 · 많이 틀린 순)', () => {
 test('맞힌 것은 30일, 삭제 표시는 60일 뒤 정리된다', () => {
   const { s } = make();
   wrong(s, '가'); wrong(s, '나'); wrong(s, '다');
-  s.record({ type: 'listen', item: '가', ok: true });
+  s.record({ kind: 'listen', itemId: '가', ok: true });
   s.setStatus(['listen:나'], 'deleted');
   clock.tick((SOLVED_DAYS + 1) * DAY);
   wrong(s, '라'); // 저장 때 정리
@@ -115,7 +115,7 @@ test('다른 기기(새 저장소 + 같은 서버 상태): 맞힘·숨김·삭�
   const server = [];
   const A = make().s;
   wrong(A, '사'); wrong(A, '자'); wrong(A, '바'); wrong(A, '파');
-  A.record({ type: 'listen', item: '사', ok: true });
+  A.record({ kind: 'listen', itemId: '사', ok: true });
   A.setStatus(['listen:자'], 'hidden');
   A.setStatus(['listen:바'], 'deleted');
   server.splice(0, server.length, ...mergeLists(server, A.forSync(), t));
@@ -157,8 +157,8 @@ test('예전 연습 기록에서 틀린 것만 한 번 가져온다', () => {
     { t: 3000, kind: 'review', item: '바', ok: false, chosen: '파' }, { t: 4000, kind: 'listen', item: '마', ok: true },
     { t: 5000, kind: 'talk', item: '병원에 왔어요', ok: true }, { t: 6000, kind: 'speak', item: '안녕하세요', ok: false },
   ];
-  assert.equal(s.migrate(ev), 3);
-  assert.equal(s.migrate(ev), 0);
+  assert.equal(s.migrate([], ev), 3);
+  assert.equal(s.migrate([], ev), 0);
   assert.deepEqual([s.get('listen:사').wrong, s.get('listen:사').first, s.get('listen:사').last], [2, 1000, 2000]);
   assert.deepEqual(s.get('listen:바').options, ['바', '파']);
   assert.equal(s.get('speak:안녕하세요').type, 'speak');
@@ -189,6 +189,24 @@ test('서버와 맞추기: 올리고, 받은 것을 합치고, 로그인 안 했
   assert.equal(s.isDirty(), false);
   assert.equal(await syncReview({ api: async () => ({ ok: false, status: 0, down: true }), ensureLearner: async () => ({ id: 'L1' }), store: s }), 'fail');
   assert.equal(await syncReview({ api, ensureLearner: async () => ({ reason: 'login' }), store: s }), 'skip');
+});
+
+test('문항 기록(attempt record v1)에서 만든다: 복습에서 푼 것(kind review)은 듣기 문항이고 어디서는 복습', () => {
+  const { s } = make();
+  const at = (o) => ({ v: 1, id: 'a-1', t: t, kind: 'listen', where: '소리 구별', itemId: '소', shown: '소', answer: '소', picked: '조', ok: false, options: ['소', '조'], ...o });
+  assert.equal(s.record(at({})), 'added');
+  assert.equal(s.record(at({ kind: 'review', where: '복습', picked: '조', ok: false })), 'wrong');
+  assert.equal(s.get('listen:소').where, '복습');
+  assert.equal(whereText(s.get('listen:소')), '듣기 > 복습');
+  assert.equal(s.record(at({ kind: 'review', where: '복습', picked: '소', ok: true })), 'solved');
+  assert.equal(whereText({ type: 'speak', where: '말하기' }), '말하기');
+  assert.equal(whereText({ type: 'listen', where: '소리 구별' }), '듣기 > 소리 구별');
+  // 기록에서 가져오기: 문항 기록의 틀린 것만, 첫소리 통계 기록은 문항 기록보다 앞선 것만
+  const s2 = make().s;
+  const attempts = [at({ t: 5000, itemId: '바', picked: '파', options: ['바', '파'] }), at({ t: 6000, itemId: '바', ok: true, picked: '바' })];
+  const events = [{ t: 1000, kind: 'listen', item: '마', ok: false, chosen: '나' }, { t: 5000, kind: 'listen', item: '바', ok: false, chosen: '파' }];
+  assert.equal(s2.migrate(attempts, events), 2);
+  assert.deepEqual([s2.get('listen:바').wrong, s2.get('listen:마').wrong], [1, 1]);
 });
 
 test('기록 지우기', () => {

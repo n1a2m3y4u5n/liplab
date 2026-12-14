@@ -13,6 +13,8 @@ import { reviewStore } from './review-store.js';
 const KEY = 'liplab.r5.learn.v1';
 const MAX_EVENTS = 400;
 const MAX_SESSIONS = 60;
+const MAX_ATTEMPTS = 5000; // 문항 기록(docs/app/attempt-record.md): 최근 90일, 최대 5,000건
+const ATTEMPT_DAYS = 90;
 
 /* ───────── 한글 쪼개기 ───────── */
 const CHO = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
@@ -64,7 +66,7 @@ export function diffPair(answer, chosen) {
 }
 
 /* ───────── 저장 ───────── */
-function blank() { return { v: 1, events: [], sessions: [], efforts: [] }; }
+function blank() { return { v: 1, events: [], sessions: [], efforts: [], attempts: [] }; }
 let mem = null;
 
 function load() {
@@ -80,6 +82,8 @@ function save() {
   if (!mem) return;
   mem.events = mem.events.slice(-MAX_EVENTS);
   mem.sessions = mem.sessions.slice(-MAX_SESSIONS);
+  const from = Date.now() - ATTEMPT_DAYS * 86400000;
+  mem.attempts = (mem.attempts || []).filter((a) => a.t >= from).slice(-MAX_ATTEMPTS);
   try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch { /* 저장 못 해도 계속 */ }
 }
 
@@ -98,6 +102,40 @@ const KIND_HREF = {
 };
 
 /* ───────── 회차 ───────── */
+/* ───────── 문항 기록 (docs/app/attempt-record.md, v1) ───────── */
+const cut = (v, n = 120) => String(v ?? '').slice(0, n);
+export const KIND_WHERE = { listen: '소리 구별', lips: '입 모양 보기', speak: '말하기', talk: '상황 대화', review: '복습' };
+function makeAttempt({ kind, item, chosen, ok, ms, options, hinted, extra, where, step, shown, answer, heard, turns, t, sid }) {
+  const a = {
+    v: 1, id: `a-${t.toString(36)}-${Math.random().toString(36).slice(2, 6)}`, t, kind,
+    where: cut(where || KIND_WHERE[kind] || '', 40), itemId: cut(item, 60), shown: cut(shown || item), answer: cut(answer || item), picked: cut(chosen), ok: !!ok,
+  };
+  if (step) a.step = cut(step, 40);
+  if (sid) a.session = sid;
+  if (options?.length >= 2) a.options = options.slice(0, 8).map((o) => cut(o, 40));
+  if (heard) a.heard = cut(heard);
+  if (Array.isArray(turns) && turns.length) a.turns = turns.slice(0, 12).map((x) => ({ who: x.who === 'me' ? 'me' : 'them', text: cut(x.text) }));
+  if (ms) a.ms = Math.round(ms);
+  if (hinted) a.hinted = true;
+  if (extra?.speed) a.speed = extra.speed;
+  return a;
+}
+/** 그날(dayStart~다음 날 0시) 문항 기록, 시간순 */
+export function attemptsOfDay(dayStartMs) {
+  const end = dayStartMs + 86400000;
+  return (load().attempts || []).filter((a) => a.t >= dayStartMs && a.t < end).sort((x, y) => x.t - y.t);
+}
+/** 같은 `session` 이 없으면 같은 유형에서 30분 안의 연속 기록을 한 묶음으로 */
+export function groupAttempts(list) {
+  const groups = [];
+  for (const a of list) {
+    const g = groups[groups.length - 1];
+    const same = g && (a.session ? g.session === a.session : !g.session && g.kind === a.kind && a.t - g.items[g.items.length - 1].t < 1800000);
+    if (same) g.items.push(a); else groups.push({ session: a.session || '', kind: a.kind, where: a.where, step: a.step || '', t: a.t, items: [a] });
+  }
+  return groups;
+}
+
 let cur = null; // { kind, t0, n, ok, familiar0:Set }
 
 function familiarSet() {
@@ -105,17 +143,17 @@ function familiarSet() {
 }
 
 /** 예전 연습 기록의 틀린 것을 복습 목록으로 한 번 가져온다(이미 했으면 아무것도 안 함). 새 기록을 쓰기 전에 불러야 겹쳐 세지 않는다 */
-export function migrateReview() { try { reviewStore().migrate(load().events); } catch { /* 계속 */ } }
+export function migrateReview() { try { const s = load(); reviewStore().migrate(s.attempts || [], s.events || []); } catch { /* 계속 */ } }
 
 export function beginSession(kind) {
   load();
   applyLearning();
-  cur = { kind, t0: Date.now(), n: 0, ok: 0, familiar0: familiarSet(), trials: [], jamo: [] };
+  cur = { kind, t0: Date.now(), n: 0, ok: 0, familiar0: familiarSet(), trials: [], jamo: [], sid: `r5-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}` };
   return cur;
 }
 
 /** 한 문제(또는 한 문장)를 풀었을 때 부른다. ok: 맞음/해냄, chosen: 고른 답(틀렸을 때 헷갈림 짝 계산) */
-export function logAttempt({ kind, item, chosen = '', ok, ms = 0, options = null, hinted = false, where = '', extra = {} }) {
+export function logAttempt({ kind, item, chosen = '', ok, ms = 0, options = null, hinted = false, extra = {}, where = '', step = '', shown = '', answer = '', heard = '', turns = null }) {
   const s = load();
   migrateReview();
   if (!cur || cur.kind !== kind) beginSession(kind);
@@ -128,6 +166,8 @@ export function logAttempt({ kind, item, chosen = '', ok, ms = 0, options = null
     if (!ok && chosen) { ev.pair = diffPair(item, chosen); ev.chosen = String(chosen).slice(0, 20); }
   }
   s.events.push(ev);
+  const rec = makeAttempt({ kind, item, chosen, ok, ms, options, hinted, extra, where, step, shown, answer, heard, turns, t: now, sid: cur?.sid });
+  (s.attempts || (s.attempts = [])).push(rec);
   cur.n += 1;
   if (ok) cur.ok += 1;
   cur.jamo.push(...ev.jamo);
@@ -141,8 +181,8 @@ export function logAttempt({ kind, item, chosen = '', ok, ms = 0, options = null
     }
   }
   save();
-  // 복습 목록: 틀린 문항을 모으고, 다시 맞히면 '맞힌 것'으로 옮긴다(review-store.js). 복습 문제(kind 'review')는 듣기 문항이다
-  try { reviewStore().record({ at: now, type: kind === 'review' ? 'listen' : kind, where: where || (kind === 'review' ? '듣기 > 복습' : ''), item, chosen, answer: item, ok, options: options || [] }); } catch { /* 복습 목록이 안 돼도 연습은 계속 */ }
+  // 복습 목록(review-store.js): 같은 문항 기록(attempt record v1)으로 틀린 것을 모으고, 다시 맞히면 '맞힌 것'으로 옮긴다
+  try { reviewStore().record(rec); } catch { /* 복습 목록이 안 돼도 연습은 계속 */ }
   applyLearning();
 }
 
@@ -155,7 +195,7 @@ export function finishSession(kind = null) {
   const now = Date.now();
   const fam1 = familiarSet();
   const newly = [...fam1].filter((j) => !cur.familiar0.has(j));
-  const rec = { t: now, kind: cur.kind, count: cur.n, wrong: cur.n - cur.ok, minutes, id: `r5-${now.toString(36)}-${Math.random().toString(36).slice(2, 6)}` };
+  const rec = { t: now, kind: cur.kind, count: cur.n, wrong: cur.n - cur.ok, minutes, id: cur.sid };
   s.sessions.push(rec);
   save();
   const summary = {

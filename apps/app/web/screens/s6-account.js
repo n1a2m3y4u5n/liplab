@@ -1,5 +1,5 @@
 // S6 · 계정 (피그마 '설정' 확정 화면)
-// 내 정보 · 비밀번호 · 로그인 방법 · 내 기록 내려받기 · 약관, 오른쪽에 로그인한 기기와 탈퇴하기.
+// 내 정보 · 비밀번호 · 내 기록 내려받기 · 약관(로그인 방식 연결·끊기는 같은 화면 안에 바로), 오른쪽에 로그인한 기기와 탈퇴하기.
 // 서버 일은 auth-client 가 그대로 한다. ?view=terms 는 약관과 개인정보 안내, ?state=sample 은 서버 없이 보는 본보기.
 import { nButton, nField, nIcon, nMePhoto, setShellUser, esc, loginProvider } from '../nd.js';
 import { toast } from '../components.js';
@@ -59,10 +59,21 @@ const TERMS_ROW = nsRow({ label: '약관과 개인정보 안내', href: '#/setti
 /** 이메일로 가입한 사람만(소셜 가입은 해당 없음) 메일 확인이 남았는지 */
 const needsMail = (s) => s.hasPassword && s.user.emailVerified === false;
 
+/** 로그인 방식: 연결된 것 하나(끊기) 또는 연결할 수 있는 것(연결). 이메일은 계정 카드에 이미 보인다 */
+function loginRows(s) {
+  const linked = s.identities?.[0]; // 한 계정에 다른 로그인은 하나만
+  const enabled = (id) => s.providers.find((p) => p.id === id)?.enabled !== false;
+  const row = (ic, name, btn, prov = '') => `<div class="ns-row"${prov ? ` data-provider="${prov}"` : ''}>${nIcon(ic)}<div class="ns-row__text"><span class="ns-row__value">${esc(name)}</span></div>${btn}</div>`;
+  const rows = linked
+    ? row(linked.provider, provName(linked.provider), s.hasPassword ? nButton({ label: '끊기', attrs: { 'data-unlink': linked.provider, 'aria-label': `${provName(linked.provider)} 끊기` } }) : '')
+    : PROVIDERS.map((p) => row(p.id, p.label, nButton({ label: '연결', disabled: !enabled(p.id), attrs: { 'data-link': p.id, 'aria-label': `${p.label} 연결` } }), p.id)).join('');
+  return `<div class="ns-rows ns-logins" aria-label="다른 로그인 연결">${rows}</div>`;
+}
+
 function signedIn(s) {
   return `<div class="ns-two">
     <div class="ns-col">${card(authClient.formatAccountLabel(s.user), s.user.email, s.identities?.[0]?.provider || s.user.providers?.[0] || '')}
-      <div class="ns-rows ns-acct-rows">${needsMail(s) ? nsRow({ label: '메일 확인하기', attrs: { 'data-do': 'verify' } }) : ''}${nsRow({ label: '내 정보 변경', attrs: { 'data-do': 'info' } })}${s.hasPassword ? nsRow({ label: '비밀번호 변경', attrs: { 'data-do': 'password' } }) : ''}${nsRow({ label: '로그인 방법', attrs: { 'data-do': 'logins' } })}${nsRow({ label: '내 기록 내려받기', attrs: { 'data-do': 'export' } })}${TERMS_ROW}</div></div>
+      <div class="ns-rows ns-acct-rows">${needsMail(s) ? nsRow({ label: '메일 확인하기', attrs: { 'data-do': 'verify' } }) : ''}${nsRow({ label: '내 정보 변경', attrs: { 'data-do': 'info' } })}${s.hasPassword ? nsRow({ label: '비밀번호 변경', attrs: { 'data-do': 'password' } }) : ''}${nsRow({ label: '내 기록 내려받기', attrs: { 'data-do': 'export' } })}${TERMS_ROW}</div>${s.loading ? '' : loginRows(s)}</div>
     <section class="ns-group ns-dev" aria-labelledby="s6-dev"><h2 class="n-t-card" id="s6-dev">로그인한 기기</h2>
       <div class="ns-rows">${s.sessions.map((d) => {
         const name = deviceName(d);
@@ -170,36 +181,6 @@ export function mount(root, ctx) {
       b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/(보기|숨기기)$/, b.textContent)); i.focus();
     });
   }
-  function loginsWin() {
-    const linked = s.identities[0]; // 한 계정에 다른 로그인은 하나만
-    const enabled = (id) => s.providers.find((p) => p.id === id)?.enabled !== false;
-    const two = (ic, name, mail, btn = '', prov = '') => `<div class="ns-row${mail ? ' is-two' : ''}"${prov ? ` data-provider="${prov}"` : ''}>${nIcon(ic)}<div class="ns-row__text"><span class="ns-row__value">${esc(name)}</span>${mail ? `<span class="ns-row__label ns-row__value" style="font-weight:500;font-size:var(--n-fs-sub)">${esc(mail)}</span>` : ''}</div>${btn}</div>`;
-    const rows = [
-      s.hasPassword || !linked ? two('mail', '이메일', s.user.email) : '',
-      linked
-        ? two(linked.provider, provName(linked.provider), '', s.hasPassword ? nButton({ label: '끊기', attrs: { 'data-unlink': linked.provider, 'aria-label': `${provName(linked.provider)} 끊기` } }) : '')
-        : PROVIDERS.map((p) => two(p.id, p.label, '', nButton({ label: '연결', disabled: !enabled(p.id), attrs: { 'data-link': p.id, 'aria-label': `${p.label} 연결` } }), p.id)).join(''),
-    ].join('');
-    const o = nsAsk({ form: true, title: '로그인 방법', body: `<div class="ns-rows ns-logins">${rows}</div>${askError()}`, actions: [{ label: '닫기', kind: 'plain' }] });
-    o.win.addEventListener('click', async (e) => {
-      const link = e.target.closest('[data-link]'); const cut = e.target.closest('[data-unlink]');
-      if (link) {
-        haptic('select'); if (sampleStop()) return;
-        link.disabled = true;
-        try { await authClient.startOAuth(link.dataset.link, { mode: 'link', next: '/settings/account' }); } catch (err) { link.disabled = false; setAskError(o.win, authClient.errorMessage(err)); }
-      }
-      if (cut) {
-        const p = cut.dataset.unlink; o.close();
-        nsAsk({
-          title: `${provName(p)} 로그인을 끊을까요?`, text: '계정과 기록은 그대로 남아요.',
-          actions: [{ label: '그대로 두기' }, {
-            label: '끊기',
-            onClick: async () => { if (sampleStop()) return; try { await authClient.unlinkIdentity(p); haptic('ok'); ok(`${provName(p)} 로그인을 끊었어요`); await refresh(); } catch (err) { bad(err); } },
-          }],
-        });
-      }
-    });
-  }
   const exportWin = () => nsAsk({
     title: '내 기록을 내려받을까요?', text: '파일 하나로 저장돼요.\n녹음은 들어 있지 않아요.',
     actions: [{ label: '취소' }, { label: '내려받기', onClick: async () => { if (sampleStop()) return; try { await authClient.exportData(); ok('내려받았어요'); } catch (err) { bad(err); } } }],
@@ -256,9 +237,27 @@ export function mount(root, ctx) {
       try { await authClient.apiPost('/auth/email/verify/request', {}); ok('메일을 다시 보냈어요'); } catch (e) { toast(e?.code === 'RATE_LIMITED' ? '잠시 뒤에 다시 눌러 주세요' : '지금은 보내지 못했어요', { icon: 'warning' }); }
     } }],
   });
-  const WINS = { verify: verifyWin, info: infoWin, password: passwordWin, logins: loginsWin, export: exportWin, leave: leaveWin, wipe: wipeWin };
-  const onClick = (e) => {
+  const WINS = { verify: verifyWin, info: infoWin, password: passwordWin, export: exportWin, leave: leaveWin, wipe: wipeWin };
+  const onClick = async (e) => {
     const out = e.target.closest('[data-out]'); if (out) { outWin(out); return; }
+    const link = e.target.closest('[data-link]'); const cut = e.target.closest('[data-unlink]');
+    if (link) {
+      haptic('select'); if (sampleStop()) return;
+      link.disabled = true;
+      try { await authClient.startOAuth(link.dataset.link, { mode: 'link', next: '/settings/account' }); } catch (err) { link.disabled = false; bad(err); }
+      return;
+    }
+    if (cut) {
+      const p = cut.dataset.unlink;
+      nsAsk({
+        title: `${provName(p)} 로그인을 끊을까요?`, text: '계정과 기록은 그대로 남아요.',
+        actions: [{ label: '그대로 두기' }, {
+          label: '끊기',
+          onClick: async () => { if (sampleStop()) return; try { await authClient.unlinkIdentity(p); haptic('ok'); ok(`${provName(p)} 로그인을 끊었어요`); await refresh(); } catch (err) { bad(err); } },
+        }],
+      });
+      return;
+    }
     WINS[e.target.closest('[data-do]')?.dataset.do]?.();
   };
   host.addEventListener('click', onClick);

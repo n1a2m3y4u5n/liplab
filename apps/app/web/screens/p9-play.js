@@ -124,7 +124,7 @@ export function mountTalk(view, ctx, scene = null) {
       });
       offSay = bindSay(root.querySelector('#nk-say'), root.querySelector('#nk-note'), {
         onStart: () => { voice.stop(); if (again) off(); },
-        onDone: () => { logAttempt({ kind: 'talk', item: turns[at].text, ok: true }); go(at + 1); },
+        onDone: () => { logAttempt({ kind: 'talk', item: turns[at].text, ok: true, where: p9State.genMeta?.title || p9State.prompt || '상황 대화', turns: turns.slice(Math.max(0, at - 3), at + 1).map((x) => ({ who: x.speaker === 'me' ? 'me' : 'them', text: x.text })) }); go(at + 1); },
       });
     } else {
       root.querySelector('#nk-again').addEventListener('click', () => hear(t));

@@ -3,8 +3,9 @@
 // 상황: 보통 · 기록이 없을 때(?state=empty 또는 ?empty=1) · 일주일 쉬었을 때(?state=rest, 7일 넘게 안 하면 저절로)
 import { nButton, nRow, nIcon, esc } from '../nd.js';
 import { PHONEMES, OPEN_METRICS } from '../data.js';
-import { applyLearning } from '../learn-store.js';
-import { store, CAL_MONTH } from './dc3-extra.js';
+import { applyLearning, attemptsOfDay, groupAttempts } from '../learn-store.js';
+import { say as sayText, stop as stopSay } from '../tts-play.js';
+import { store, CAL_MONTH, saveShared } from './dc3-extra.js';
 
 export const nd = true;
 
@@ -142,26 +143,122 @@ function mapPart(state) {
   </section>`;
 }
 
+/* ═════════ 기록 달력 잔디: 실제 learn-store 기록만 (시안·가짜 값 없음) ═════════ */
+const KIND_SAY = { listen: ['듣기', '문항'], lips: ['입 모양', '문항'], review: ['복습', '문항'], speak: ['말하기', '번'], talk: ['대화', '번'] };
+const KIND_ORDER = ['listen', 'lips', 'review', 'speak', 'talk'];
+/** 날짜 → { n, kinds:{종류:개수} }. 푼 문항 기록(events)이 우선이고, 오래돼 지워진 날은 회차(sessions) 합으로 채운다 */
+export function dayCounts() {
+  const raw = learnRaw(); const by = new Map();
+  const put = (src, pick) => { const tmp = new Map(); for (const e of src) { const k = keyOf(new Date(e.t)); const o = tmp.get(k) || {}; o[e.kind] = (o[e.kind] || 0) + pick(e); tmp.set(k, o); } return tmp; };
+  const ev = put(raw.events, () => 1); const se = put(raw.sessions, (r) => Number(r.count) || 0);
+  for (const k of new Set([...ev.keys(), ...se.keys()])) {
+    const kinds = {};
+    for (const kind of new Set([...Object.keys(ev.get(k) || {}), ...Object.keys(se.get(k) || {})])) kinds[kind] = Math.max(ev.get(k)?.[kind] || 0, se.get(k)?.[kind] || 0);
+    const n = Object.values(kinds).reduce((a, v) => a + v, 0);
+    if (n > 0) by.set(k, { n, kinds });
+  }
+  return by;
+}
+/** 0 / 1~9 / 10~29 / 30~59 / 60+ → 0~4 */
+export const grassLevel = (n) => (n >= 60 ? 4 : n >= 30 ? 3 : n >= 10 ? 2 : n >= 1 ? 1 : 0);
+const dayLine = (d, rec, isToday) => {
+  const name = isToday ? '오늘' : `${d.getMonth() + 1}월 ${d.getDate()}일`;
+  if (d > today0()) return `${name}은 아직 오지 않았어요`;
+  if (!rec) return isToday ? '오늘은 아직 연습하지 않았어요' : `${name}은 연습하지 않았어요`;
+  return `${name} ${KIND_ORDER.filter((k) => rec.kinds[k]).map((k) => `${KIND_SAY[k][0]} ${rec.kinds[k]}${KIND_SAY[k][1]}`).join(' · ')}`;
+};
+const GRASS_STEPS = [0, 1, 2, 3, 4];
+
 function calendarPart(state) {
-  const now = today0(); const on = dayChecker(state);
+  const now = today0(); const by = state === 'empty' ? new Map() : dayCounts();
   const first = new Date(now.getFullYear(), now.getMonth(), 1); const pad = (first.getDay() + 6) % 7;
   const total = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  const cells = [...Array(pad).fill(null), ...Array.from({ length: total }, (_, i) => { const d = addDays(first, i); const t = d.getTime() === now.getTime(); return { text: t ? '오늘' : String(i + 1), on: on(d), today: t }; })];
+  const cells = [...Array(pad).fill(null), ...Array.from({ length: total }, (_, i) => {
+    const d = addDays(first, i); const rec = by.get(keyOf(d)); const n = rec?.n || 0;
+    return { d, rec, n, lv: grassLevel(n), today: d.getTime() === now.getTime(), future: d > now };
+  })];
   while (cells.length % 7) cells.push(null);
-  const month = cells.filter((c) => c?.on).length; const did = on(now);
+  const on = (d) => (by.get(keyOf(d))?.n || 0) > 0;
+  const month = cells.filter((c) => c && c.n > 0).length; const did = on(now);
   let run = did ? 1 : 0;
   for (let i = 1; on(addDays(now, -i)); i += 1) run += 1;
-  const [big, sub] = !month && run < 2 ? ['오늘 하면 1일째예요', '연습한 날이 달력에 남아요']
+  const noRecord = by.size === 0;
+  const [big, sub] = noRecord ? ['오늘 첫 칸을 채워 봐요', '연습한 날이 달력에 남아요']
     : run >= 2 ? [`${run}일 이어서 연습했어요`, did ? '오늘도 연습했어요' : `오늘 하면 ${run + 1}일째예요`]
       : [`이번 달에 ${month}일 연습했어요`, did ? '오늘도 연습했어요' : `오늘 하면 ${month + 1}일이 돼요`];
+  const cellHtml = (c) => {
+    if (!c) return '<span class="nr-g is-pad"></span>';
+    const label = `${c.d.getMonth() + 1}월 ${c.d.getDate()}일${c.today ? ' 오늘' : ''}, ${c.future ? '아직 오지 않았어요' : c.n ? `${c.n}문항` : '기록 없음'}`;
+    const cls = `nr-g lv${c.lv}${c.today ? ' is-today' : ''}`;
+    return c.future ? `<span class="${cls} is-future" role="img" aria-label="${label}">${c.d.getDate()}</span>`
+      : `<button type="button" class="${cls}" data-ts="${c.d.getTime()}" aria-pressed="false" aria-label="${label}">${c.d.getDate()}</button>`;
+  };
   const rows = []; for (let i = 0; i < cells.length; i += 7) rows.push(cells.slice(i, i + 7));
+  const todayCell = cells.find((c) => c?.today);
   return `<section class="nr-cal">
     <div class="nr-say"><h2 class="n-t-card">${big}</h2><p class="n-t-body n-c-sub">${sub}</p></div>
     <div class="nr-cal__body">
-      <div class="nr-cal__top"><h3 class="n-t-body-b">${now.getMonth() + 1}월</h3><p class="n-t-sub n-c-sub n-num"><i aria-hidden="true"></i>연습한 날 ${month}일, 목표 ${OPEN_METRICS.monthGoal}일</p></div>
-      <div aria-hidden="true"><div class="nr-cal__dow">${DOW.map((d) => `<span>${d}</span>`).join('')}</div>${rows.map((r) => dayRow(r)).join('')}</div>
+      <div class="nr-cal__top"><h3 class="n-t-body-b">${now.getMonth() + 1}월</h3><p class="n-t-sub n-c-sub n-num">연습한 날 ${month}일, 목표 ${OPEN_METRICS.monthGoal}일</p></div>
+      <div><div class="nr-cal__dow" aria-hidden="true">${DOW.map((d) => `<span>${d}</span>`).join('')}</div>${rows.map((r) => `<div class="nr-gr">${r.map(cellHtml).join('')}</div>`).join('')}</div>
+      <div class="nr-grass-key" aria-hidden="true"><span>적음</span>${GRASS_STEPS.map((v) => `<i class="nr-g lv${v}"></i>`).join('')}<span>많음</span></div>
+      <div class="nr-grass-say" aria-live="polite"><p class="n-t-body-b">${esc(todayCell ? dayLine(todayCell.d, todayCell.rec, true) : '')}</p></div>
     </div>
   </section>`;
+}
+
+/* ═════════ 그날 한 일 자세히 (달력 아래·옆 칸에 펼침. 새 화면이 아니다) ═════════ */
+const clock = (t) => { const d = new Date(t); const h = d.getHours(); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const minutesOn = (d0) => learnRaw().sessions.filter((r) => r.t >= d0 && r.t < d0 + DAY).reduce((a, r) => a + (Number(r.minutes) || 0), 0);
+const MARK = { ok: ['check', '맞았어요'], no: ['again', '다시 해 봐요'] };
+const mark = (ok) => `<span class="nr-q__mark ${ok ? 'is-ok' : 'is-no'}">${nIcon(MARK[ok ? 'ok' : 'no'][0], { size: 16 })}<span>${MARK[ok ? 'ok' : 'no'][1]}</span></span>`;
+function attemptRow(a, i) {
+  const hear = a.kind === 'listen' || a.kind === 'review' ? `<button type="button" class="nr-q__btn" data-hear="${esc(a.answer)}">${nIcon('listen', { size: 18 })}<span>다시 듣기</span></button>` : '';
+  const redo = a.ok ? '' : `<button type="button" class="nr-q__btn" data-keep="${esc(`${a.answer} / ${a.picked}`)}" data-kind="${esc(a.where)}">복습에 담기</button><a class="nr-q__btn" href="#/practice/review">다시 풀기</a>`;
+  let body;
+  if (a.kind === 'talk') body = (a.turns || []).map((x) => `<p class="nr-q__line"><b>${x.who === 'me' ? '나' : '상대'}</b> ${esc(x.text)}</p>`).join('') || `<p class="nr-q__line">${esc(a.shown)}</p>`;
+  else if (a.kind === 'speak') body = `<p class="nr-q__line">${esc(a.shown)}</p>${a.heard ? `<p class="nr-q__line n-c-sub">이렇게 들렸어요: ${esc(a.heard)}</p>` : ''}`;
+  else body = `<p class="nr-q__line">${esc(a.shown)}</p><p class="nr-q__line n-c-sub">내 답 ${esc(a.picked || '-')}${a.ok ? '' : ` · 정답 ${esc(a.answer)}`}</p>`;
+  return `<li class="nr-q"><div class="nr-q__head"><span class="nr-q__n n-num">${i + 1}</span>${a.kind === 'talk' || a.kind === 'speak' ? '' : mark(a.ok)}</div>${body}${hear || redo ? `<div class="nr-q__acts">${hear}${redo}</div>` : ''}</li>`;
+}
+/** 그날 한 일: 요약 한 줄 → 연습 묶음(시각·유형·어디서) → 펼치면 문항마다 */
+export function dayDetail(d) {
+  const d0 = d.getTime(); const list = attemptsOfDay(d0); const isToday = d0 === today0().getTime();
+  const name = isToday ? '오늘' : `${d.getMonth() + 1}월 ${d.getDate()}일`;
+  if (d > today0()) return `<p class="n-t-body-b">${name}은 아직 오지 않았어요</p>`;
+  const rec = dayCounts().get(keyOf(d));
+  if (!list.length) return `<p class="n-t-body-b">${rec ? dayLine(d, rec, isToday) : (isToday ? '오늘은 아직 연습하지 않았어요' : '이날은 쉬었어요')}</p>${rec ? '<p class="n-t-sub n-c-sub">문항별 기록은 이 기기에서 새로 연습한 날부터 보여요</p>' : ''}`;
+  const groups = groupAttempts(list); const min = minutesOn(d0);
+  return `<p class="n-t-body-b nr-day__sum">${name} 연습 ${groups.length}번 · 문항 ${list.length}개${min ? ` · ${min}분` : ''}</p>
+  <div class="nr-day__groups">${groups.map((g) => {
+    const okN = g.items.filter((x) => x.ok).length; const tail = g.kind === 'speak' || g.kind === 'talk' ? `${g.items.length}번` : `${g.items.length}문항 중 ${okN}개 맞힘`;
+    return `<details class="nr-grp"><summary><span class="nr-grp__t n-num">${clock(g.t)}</span><span class="nr-grp__w">${esc(KIND_NAME[g.kind] || g.kind)} &gt; ${esc(g.where)}${g.step ? ` · ${esc(g.step)}` : ''}</span><span class="nr-grp__n">${tail}</span>${nIcon('more', { cls: 'nr-grp__more' })}</summary><ol class="nr-grp__list">${g.items.map(attemptRow).join('')}</ol></details>`;
+  }).join('')}</div>`;
+}
+const KIND_NAME = { listen: '듣기', lips: '입 모양', speak: '말하기', talk: '상황 대화', review: '복습' };
+
+/** 칸을 누르면 그날 한 일 (달력이 있는 화면에서만 쓴다) */
+export function mount(root) {
+  const paint = (b) => {
+    const d = new Date(Number(b.dataset.ts));
+    root.querySelectorAll('.nr-g[aria-pressed="true"]').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', 'true');
+    const box = root.querySelector('.nr-grass-say');
+    if (box) box.innerHTML = root.querySelector('.nr-home')?.dataset.state === 'empty' ? '<p class="n-t-body-b">이날은 쉬었어요</p>' : dayDetail(d);
+  };
+  const onClick = (e) => {
+    const b = e.target.closest('.nr-g[data-ts]');
+    if (b && root.contains(b)) { stopSay(); paint(b); return; }
+    const hear = e.target.closest('[data-hear]');
+    if (hear) { sayText(hear.dataset.hear); return; }
+    const keep = e.target.closest('[data-keep]');
+    if (keep) {
+      if (!store.hardWords.some((w) => w.text === keep.dataset.keep)) { store.hardWords.unshift({ id: Date.now() % 1e9, text: keep.dataset.keep, kind: '듣기', note: '다시 들어 보기' }); saveShared(); }
+      keep.disabled = true; keep.textContent = '담았어요';
+    }
+  };
+  const first = root.querySelector('.nr-g.is-today[data-ts]'); if (first) paint(first);
+  root.addEventListener('click', onClick);
+  return () => { root.removeEventListener('click', onClick); stopSay(); };
 }
 
 function weeksPart(state, weeks) {
@@ -186,7 +283,6 @@ function morePart(state, weeks) {
     { icon: 'listen', label: '소리 지도', note: '자세히', href: '#/records/sound-map' },
     { icon: 'records', label: '주간 추이', note: empty ? none : `${wk.name} ${wk.did}일`, href: '#/records/trends' },
     { icon: 'hard', label: '어려웠던 말', note: empty || !hard ? none : `${hard}개`, href: '#/records/hard-words' },
-    { icon: 'report', label: '병원 보고서', note: empty ? none : '최근 4주', href: '#/records/report' },
   ].map((r) => nRow({ ...r, href: empty ? `${r.href}?state=empty` : state === 'rest' ? `${r.href}?state=rest` : r.href })).join('')}</nav>`;
 }
 

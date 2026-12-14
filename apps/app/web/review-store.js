@@ -1,13 +1,15 @@
 // 복습 목록 저장소 (작업 REVIEW)
 // 틀린 문항을 한 줄씩 모아 둔다: 언제 처음·마지막으로 틀렸는지, 몇 번 틀렸는지, 다시 풀어 맞혔는지, 상태(남음·맞힘·숨김·삭제).
 // - 저장: localStorage 'liplab.review.v1'. 로그인했으면 서버(PUT /learners/{id}/review-state)와 합친다. 합치는 규칙은 서버와 같다(아래 mergeItem).
-// - 문항 기록 형식(시각·유형·화면·문항·내 답·정답·맞음)은 record() 의 인자와 같게 두었다.
+// - record() 는 문항 기록(docs/app/attempt-record.md v1: t·kind·where·itemId·answer·picked·ok·options)을 그대로 받는다.
 // - 이 파일은 화면·서버 없이도 돈다(시험: review-store.test.mjs). 저장소·시계는 바깥에서 넣을 수 있다.
 
 export const TYPES = [['listen', '듣기'], ['lips', '독화'], ['speak', '말하기'], ['talk', '대화'], ['play', '놀이']];
 export const TYPE_NAME = Object.fromEntries(TYPES);
-/** 화면(어디서)의 기본 이름. 호출하는 쪽이 where 를 넘기면 그것을 쓴다 */
-export const DEFAULT_WHERE = { listen: '듣기 > 소리 구별', lips: '독화 > 입 모양', speak: '말하기 > 따라 말하기', talk: '대화 > 상황 대화', play: '놀이' };
+/** 화면(어디서)의 기본 이름(learn-store 의 KIND_WHERE 와 같다) */
+export const DEFAULT_WHERE = { listen: '소리 구별', lips: '입 모양 보기', speak: '말하기', talk: '상황 대화', play: '놀이' };
+/** 화면에 쓰는 '듣기 > 소리 구별'. 화면 이름이 유형 이름과 같으면 유형 이름만 */
+export const whereText = (it) => (!it.where || it.where === TYPE_NAME[it.type] ? TYPE_NAME[it.type] : `${TYPE_NAME[it.type]} > ${it.where}`);
 
 const KEY = 'liplab.review.v1';
 const DAY = 86_400_000;
@@ -96,19 +98,24 @@ export function createReviewStore({ storage, now = Date.now, key = KEY } = {}) {
    * ok 가 true 이고 이미 '남음' 이면 맞힌 횟수를 늘리고, 자동 정리가 켜져 있으면 '맞힘' 으로 옮긴다.
    * 돌려주는 값: 'added' | 'wrong' | 'solved' | 'right' | null
    */
-  function record({ at = now(), type, where = '', item, chosen = '', answer = '', ok, options = [] }) {
-    if (!TYPE_NAME[type] || !String(item || '').trim()) return null;
+  function record(a) {
+    const { t = now(), where = '', ok } = a;
+    const type = a.kind === 'review' ? 'listen' : a.kind; // 복습에서 다시 푼 결과(kind 'review')는 듣기 문항이다
+    const item = String(a.itemId ?? a.item ?? '').trim();
+    if (!TYPE_NAME[type] || !item) return null;
     const s = read();
     const k = keyOf(type, item);
     const cur = s.items[k];
-    const opts = [...new Set([...(options || []), answer || item, chosen].map((o) => clip(o, 40)).filter(Boolean))].slice(0, 4);
+    const opts = [...new Set([...(a.options || []), a.answer || item, a.picked || ''].map((o) => clip(o, 40)).filter(Boolean))].slice(0, 4);
+    const at = t;
+    const place = a.kind === 'review' ? '복습' : where;
     if (!ok) {
       if (!cur) {
-        s.items[k] = clean({ type, item, where: where || DEFAULT_WHERE[type], options: opts, first: at, last: at, wrong: 1, right: 0, status: 'open', statusAt: at });
+        s.items[k] = clean({ type, item, where: place || DEFAULT_WHERE[type], options: opts, first: at, last: at, wrong: 1, right: 0, status: 'open', statusAt: at });
         write();
         return 'added';
       }
-      cur.wrong += 1; cur.last = Math.max(cur.last, at); cur.where = clip(where || cur.where || DEFAULT_WHERE[type], 40);
+      cur.wrong += 1; cur.last = Math.max(cur.last, at); cur.where = clip(place || cur.where || DEFAULT_WHERE[type], 40);
       if (opts.length > cur.options.length) cur.options = opts;
       if (cur.status === 'solved' || cur.status === 'deleted') { cur.status = 'open'; cur.statusAt = at; } // 다시 틀리면 목록에 돌아온다. 숨긴 것은 숨긴 채로 센다
       write();
@@ -180,24 +187,28 @@ export function createReviewStore({ storage, now = Date.now, key = KEY } = {}) {
   const markClean = () => { read().dirty = false; try { disk?.setItem(key, JSON.stringify(read())); } catch { /* 계속 */ } };
 
   /**
-   * 예전 연습 기록(learn-store 의 events)에서 틀린 것을 한 번만 가져온다.
-   * events: [{ t, kind, item, ok, chosen }]. 가져오기 전의 맞힘 기록은 없으니 모두 '남음' 으로 둔다.
+   * 예전 연습 기록에서 틀린 것을 한 번만 가져온다.
+   * attempts: 문항 기록(attempt record v1). events: 그보다 앞선 첫소리 통계용 기록 [{ t, kind, item, ok, chosen }] —
+   * 가장 이른 문항 기록보다 앞선 것만 쓴다(겹쳐 세지 않게). 가져오기 전의 맞힘 기록은 없으니 모두 '남음' 으로 둔다.
    */
-  function migrate(events) {
+  function migrate(attempts, events = []) {
     const s = read();
     if (s.migrated) return 0;
-    let n = 0;
-    for (const e of events || []) {
-      if (e.ok || !e.item) continue;
-      const type = e.kind === 'review' ? 'listen' : e.kind;
+    const firstAttempt = Math.min(Infinity, ...(attempts || []).map((a) => a.t));
+    const old = (events || []).filter((e) => e.t < firstAttempt).map((e) => ({ t: e.t, kind: e.kind, itemId: e.item, picked: e.chosen, answer: e.item, ok: e.ok, options: [e.item, e.chosen] }));
+    const before = Object.keys(s.items).length;
+    for (const a of [...old, ...(attempts || [])].sort((x, y) => x.t - y.t)) {
+      if (a.ok || !a.itemId) continue;
+      const type = a.kind === 'review' ? 'listen' : a.kind;
       if (!TYPE_NAME[type]) continue;
-      const k = keyOf(type, e.item);
+      const k = keyOf(type, a.itemId);
       const cur = s.items[k];
-      if (cur) { cur.wrong += 1; cur.first = Math.min(cur.first, e.t); cur.last = Math.max(cur.last, e.t); continue; }
-      const c = clean({ type, item: e.item, where: DEFAULT_WHERE[type], options: [e.item, e.chosen].filter(Boolean), first: e.t, last: e.t, wrong: 1, right: 0, status: 'open', statusAt: e.t });
-      if (c) { s.items[k] = c; n += 1; }
+      if (cur) { cur.wrong += 1; cur.first = Math.min(cur.first, a.t); cur.last = Math.max(cur.last, a.t); continue; }
+      const c = clean({ type, item: a.itemId, where: a.kind === 'review' ? '복습' : a.where || DEFAULT_WHERE[type], options: [...new Set([...(a.options || []), a.answer, a.picked].filter(Boolean))], first: a.t, last: a.t, wrong: 1, right: 0, status: 'open', statusAt: a.t });
+      if (c) s.items[k] = c;
     }
     s.migrated = true;
+    const n = Object.keys(s.items).length - before;
     write({ dirty: n > 0 });
     return n;
   }

@@ -70,7 +70,6 @@ round5/web/
 | `R1` | `#/records/sound-map` | 20자모 소리 지도 상세 | `r1-sound-map.js` | `sub` | `records` | 2단계 |
 | `R2` | `#/records/trends` | 주간·전이 추이 | `r2-trends.js` | `sub` | `records` | 2단계 |
 | `R3` | `#/records/ear-note` | 내 귀 노트 | `r3-ear-note.js` | `sub` | `records` | 2단계 |
-| `R4` | `#/records/report` | 병원 제출 보고서 | `r4-report.js` | `sub` | `records` | 2단계 |
 | `S1` | `#/settings/profile` | 정도 프로필·체크 다시 | `s1-profile.js` | `sub` | `settings` | 2단계 |
 | `S2` | `#/settings/accessibility` | 보기·접근성 설정 | `s2-accessibility.js` | `sub` | `settings` | 2단계 |
 | `S4` | `#/settings/homework` | 선생님·보호자 숙제 | `s4-homework.js` | `sub` | `settings` | 2단계 |
