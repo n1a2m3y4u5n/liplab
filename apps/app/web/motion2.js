@@ -131,7 +131,7 @@ function settleFocus(view) {
   requestAnimationFrame(() => {
     const a = document.activeElement;
     if (a && a !== document.body && a.isConnected) return; // 화면이 스스로 초점을 둔 곳은 건드리지 않는다
-    if (document.querySelector('#overlay-root > *')) return;
+    if (document.querySelector('#overlay-root > :not([hidden]):not([role="status"])')) return; // 숨긴 알림 자리(복습 되돌리기 등)는 창이 아니다
     const h = view.querySelector('h1') || view.querySelector('h2');
     if (!h) return;
     if (!h.hasAttribute('tabindex')) { h.setAttribute('tabindex', '-1'); h.setAttribute('data-mo-focus', ''); }
@@ -144,6 +144,9 @@ export function runRouteTransition(view, prevRoute, nextRoute, doDomSwap) {
   const rm = reducedMotion();
   if (rm && dir !== 'none' && dir !== 'first') dir = 'fade';
   const animate = dir !== 'none' && dir !== 'first';
+  // 깜빡임 방지(12-14): 옛 화면에 남은 is-entering 을 먼저 뗀다. 안 떼면 아래에서 data-mo-dir 를 붙이는 순간
+  // 탭 첫 화면 차례 등장(투명에서 시작)이 옛 화면에 다시 걸려, 전환이 찍는 옛 화면 사진이 하얗게 빈다. 새 화면은 doDomSwap 이 다시 붙인다
+  view.classList.remove('is-entering');
 
   // 진행 중 이전 전환이 있으면 즉시 스킵 (빠른 연속 이동·backtest 안정성 보장)
   if (activeViewTransition) {
@@ -157,7 +160,7 @@ export function runRouteTransition(view, prevRoute, nextRoute, doDomSwap) {
   pendingSharedCard = null;
 
   const clearFallbackClasses = () => {
-    view.classList.remove('mo-dir-push', 'mo-dir-pop', 'mo-dir-tab-fwd', 'mo-dir-tab-back', 'mo-dir-rise', 'mo-dir-fade', 'mo-will-transform');
+    view.classList.remove('mo-dir-push', 'mo-dir-pop', 'mo-dir-tab-fwd', 'mo-dir-tab-back', 'mo-dir-rise', 'mo-dir-fade', 'mo-will-transform', 'mo-vt-swapped', 'mo-vt-fresh');
   };
   const swap = () => { doDomSwap(); settleFocus(view); };
 
@@ -186,6 +189,8 @@ export function runRouteTransition(view, prevRoute, nextRoute, doDomSwap) {
         if (sharedSrc) sharedSrc.style.viewTransitionName = '';
         clearFallbackClasses();
         swap();
+        // 전환이 이미 새 화면을 들여왔으니, 끝난 뒤 예전 화면 등장(view-in, 투명→불투명)이 한 번 더 돌지 않게 표시한다(깜빡임 원인)
+        view.classList.add('mo-vt-swapped', 'mo-vt-fresh'); // fresh: 안쪽 등장은 투명 없이 움직임만(motion.css --mo-o0)
         if (sharedSrc) {
           destHero = view.querySelector(DEST_HERO_SEL);
           if (destHero) destHero.style.viewTransitionName = 'mo-hero-card';
@@ -197,6 +202,7 @@ export function runRouteTransition(view, prevRoute, nextRoute, doDomSwap) {
         document.documentElement.classList.remove('mo-vt-active');
         if (destHero) destHero.style.viewTransitionName = '';
         clearDirSoon(700);
+        window.setTimeout(() => view.classList.remove('mo-vt-fresh'), 600); // 가장 늦은 차례 등장(약 600ms)이 끝난 뒤
         settleFocus(view); // 전환 중에는 초점이 안 옮겨지는 브라우저가 있어 끝난 뒤 한 번 더
 
       };
