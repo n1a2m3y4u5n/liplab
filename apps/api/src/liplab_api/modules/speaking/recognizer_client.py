@@ -11,6 +11,7 @@ sentence, text or user. The expected sentences travel in the query string, which
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from pathlib import Path
@@ -42,6 +43,8 @@ class RecognizerSettings(BaseSettings):
 class RecognizerClient:
     def __init__(self, settings: RecognizerSettings | None = None) -> None:
         self.settings = settings or RecognizerSettings()
+        self._http: httpx.AsyncClient | None = None
+        self._loop: asyncio.AbstractEventLoop | None = None
 
     @property
     def configured(self) -> bool:
@@ -55,6 +58,15 @@ class RecognizerClient:
         except OSError:
             return None
 
+    def _client(self) -> httpx.AsyncClient:
+        """One client per event loop, reused (a new one per call read the TLS bundle on the loop: 0.22 s CPU each, SCALE).
+        Timeouts are passed per request."""
+        loop = asyncio.get_running_loop()
+        if self._http is None or self._loop is not loop or self._http.is_closed:
+            self._http = httpx.AsyncClient(trust_env=False, limits=httpx.Limits(max_connections=16, max_keepalive_connections=4))
+            self._loop = loop
+        return self._http
+
     async def recognize(self, data: bytes, expected: list[str] | None = None) -> RecognizeOut:
         t0 = time.perf_counter()
         out, outcome = await self._call(data, expected or [])
@@ -67,8 +79,7 @@ class RecognizerClient:
         if not s.url:
             return "off"
         try:
-            async with httpx.AsyncClient(timeout=httpx.Timeout(1.0, connect=0.3), trust_env=False) as client:
-                r = await client.get(f"{s.url.rstrip('/')}/health")
+            r = await self._client().get(f"{s.url.rstrip('/')}/health", timeout=httpx.Timeout(1.0, connect=0.3))
         except httpx.HTTPError:
             return "down"
         if r.status_code != 200:
@@ -83,13 +94,13 @@ class RecognizerClient:
         if not token:
             return UNAVAILABLE_ASR, "no_token"
         try:
-            async with httpx.AsyncClient(timeout=httpx.Timeout(s.timeout_s, connect=s.connect_timeout_s), trust_env=False) as client:
-                r = await client.post(
-                    f"{s.url.rstrip('/')}/v1/recognize",
-                    params=[("expected", t) for t in expected],
-                    content=data,
-                    headers={"X-Recognizer-Token": token, "Content-Type": "audio/wav"},
-                )
+            r = await self._client().post(
+                f"{s.url.rstrip('/')}/v1/recognize",
+                params=[("expected", t) for t in expected],
+                content=data,
+                headers={"X-Recognizer-Token": token, "Content-Type": "audio/wav"},
+                timeout=httpx.Timeout(s.timeout_s, connect=s.connect_timeout_s),
+            )
         except httpx.TimeoutException:
             return UNAVAILABLE_ASR, "timeout"
         except httpx.HTTPError as exc:

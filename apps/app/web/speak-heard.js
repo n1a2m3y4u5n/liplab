@@ -97,6 +97,26 @@ export async function heardMode() {
   return 'none';
 }
 
+/**
+ * 서버 판정을 화면 종류로: 'same'(적힌 말과 같게 들림) · 'differ'(다르게 들린 낱말을 보임) · 'low'(잘 안 들렸어요, 한 번 더) · 'quiet'(서버 인식 없이 이어감).
+ * 틀렸다고 단정하지 않는다: 확실치 않으면 'low', 서버는 '다르게'라는데 낱말 견줌이 같게 보이면 'low'. 맞게 들림은 서버가 고른 후보 문장을 보인다.
+ */
+export function verdictView(res, target) {
+  if (!res || res.engine !== 'server') return null; // 기기 안 인식은 예전 방식(견줌만)
+  if (res.error === 'network') return { kind: 'quiet' };
+  if (res.error) return null;
+  if (!norm(res.text)) return { kind: 'low' };
+  if (res.verdict === 'match') {
+    const said = (Number.isInteger(res.best) && res.expected?.[res.best]) || target;
+    return { kind: 'same', heard: said, cmp: compare(said, said) };
+  }
+  if (res.verdict === 'differ') {
+    const cmp = compare(target, res.text);
+    return cmp.same ? { kind: 'low' } : { kind: 'differ', heard: res.text, cmp };
+  }
+  return { kind: 'low' }; // unsure 이거나 판정이 없을 때
+}
+
 /** 서버에 물을 기대 문장: 공백 정리·80자·중복 없이 최대 5개 */
 export function cleanExpected(list) {
   const out = [];
@@ -119,14 +139,19 @@ export function fromServer(res) {
   return { text: '', error: 'network' };
 }
 
+/** 서버에 답을 기다리는 시간. 넘으면 조용히 포기한다(화면은 '들린 글자 없이' 이어진다) */
+export const SERVER_BUDGET_MS = 1500;
+
 async function askServer(bytes, expected) {
   const { api, ensureLearner } = await import('./api-client.js');
   const who = await ensureLearner();
-  if (!who?.id) return { text: '', error: 'network' };
-  const q = cleanExpected(expected).map((e) => `expected=${encodeURIComponent(e)}`).join('&');
-  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 20000);
+  if (!who?.id) return { text: '', error: 'network', quiet: true };
+  const list = cleanExpected(expected);
+  const q = list.map((e) => `expected=${encodeURIComponent(e)}`).join('&');
+  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), SERVER_BUDGET_MS);
   try {
-    return fromServer(await api(`/learners/${who.id}/speaking/heard${q ? `?${q}` : ''}`, { method: 'POST', rawBody: bytes, contentType: 'audio/wav', signal: ctl.signal }));
+    const out = fromServer(await api(`/learners/${who.id}/speaking/heard${q ? `?${q}` : ''}`, { method: 'POST', rawBody: bytes, contentType: 'audio/wav', signal: ctl.signal }));
+    return { ...out, expected: list, quiet: out.error === 'network' };
   } finally { clearTimeout(to); }
 }
 
@@ -137,7 +162,7 @@ function listenServer({ onEnd, expected }) {
   const stop = async () => {
     if (!session) { wantStop = true; return; }
     const s = session; session = null;
-    try { const out = await s.stop(); if (cancelled) return; finish(await askServer((await rec.toWav16k(out.blob)).bytes, expected)); } catch { finish({ text: '', error: 'network' }); }
+    try { const out = await s.stop(); if (cancelled) return; finish(await askServer((await rec.toWav16k(out.blob)).bytes, expected)); } catch { finish({ text: '', error: 'network', quiet: true }); }
   };
   (async () => {
     try {
