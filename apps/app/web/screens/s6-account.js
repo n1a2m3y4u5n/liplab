@@ -64,7 +64,7 @@ function loginRows(s) {
 function signedIn(s) {
   return `<div class="ns-two">
     <div class="ns-col">${card(authClient.formatAccountLabel(s.user), s.user.email, s.identities?.[0]?.provider || s.user.providers?.[0] || '')}
-      <div class="ns-rows ns-acct-rows">${nsRow({ label: '내 정보 변경', attrs: { 'data-do': 'info' } })}${s.hasPassword ? nsRow({ label: '비밀번호 변경', attrs: { 'data-do': 'password' } }) : ''}${nsRow({ label: '내 기록 내려받기', attrs: { 'data-do': 'export' } })}${TERMS_ROW}</div>${s.loading ? '' : loginRows(s)}</div>
+      <div class="ns-rows ns-acct-rows">${nsRow({ label: '이름 바꾸기', attrs: { 'data-do': 'info' } })}${s.hasPassword ? nsRow({ label: '비밀번호 변경', attrs: { 'data-do': 'password' } }) : ''}${nsRow({ label: '내 기록 내려받기', attrs: { 'data-do': 'export' } })}${TERMS_ROW}</div>${s.loading ? '' : loginRows(s)}</div>
     <section class="ns-group ns-dev" aria-labelledby="s6-dev"><h2 class="n-t-card" id="s6-dev">로그인한 기기</h2>
       <div class="ns-rows">${s.sessions.map((d) => {
         const name = deviceName(d);
@@ -132,15 +132,14 @@ export function mount(root, ctx) {
   /* 창 */
   function infoWin() {
     const o = nsAsk({
-      form: true, title: '내 정보 변경',
-      body: `${nField({ label: '이름', id: 's6-name', value: (s.user.displayName || '').trim(), attrs: { maxlength: 40, autocomplete: 'name' } })}${s.user.email ? nField({ label: '이메일', id: 's6-mail', type: 'email', value: s.user.email, attrs: { autocomplete: 'email' } }) : ''}${askError()}`,
+      form: true, title: '이름 바꾸기',
+      body: `${nField({ label: '이름', id: 's6-name', value: (s.user.displayName || '').trim(), attrs: { maxlength: 40, autocomplete: 'name' } })}${s.user.email ? `<div class="n-field ns-mailro"><span class="n-field__label">로그인 이메일</span><span class="ns-mailro__v">${esc(s.user.email)}</span></div>` : ''}${askError()}`,
       actions: [{ label: '취소' }, {
         label: '저장하기', keepOpen: true,
         onClick: async (e, close) => {
-          const nameIn = o.win.querySelector('#s6-name'); const mailIn = o.win.querySelector('#s6-mail'); const name = nameIn.value.trim();
-          setFieldError(nameIn, ''); if (mailIn) setFieldError(mailIn, ''); setAskError(o.win, '');
+          const nameIn = o.win.querySelector('#s6-name'); const name = nameIn.value.trim();
+          setFieldError(nameIn, ''); setAskError(o.win, '');
           if (!name) { setFieldError(nameIn, '이름을 적어 주세요'); nameIn.focus(); return; }
-          if (mailIn && mailIn.value.trim() !== s.user.email) { setFieldError(mailIn, '이메일은 아직 바꿀 수 없어요'); mailIn.focus(); return; } // 서버에 이메일 바꾸기가 아직 없다
           if (name === (s.user.displayName || '').trim()) { close(); return; }
           if (sampleStop()) { close(); return; }
           const b = e.target.closest('button'); b.disabled = true;
