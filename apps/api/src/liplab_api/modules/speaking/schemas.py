@@ -18,6 +18,8 @@ AbstainReason = Literal[
     "no_speech", "low_snr", "too_short", "too_long", "alignment", "mismatch", "unsupported_text", "bad_audio",
     # decided here: the scorer is full, or down/slow/misconfigured
     "busy", "unavailable",
+    # decided by the recognizer (apps/recognizer): the audio is there but the reading is not trustworthy
+    "unclear",
 ]
 
 
@@ -80,7 +82,9 @@ class HeardOut(_FromScorer):
     syllables: int = Field(ge=0, le=600)
     dropped: int = Field(default=0, ge=0, le=600)
     confidence: float | None = Field(default=None, ge=0, le=1)
-    form: Literal["pronounced"] = "pronounced"
+    form: Literal["pronounced", "spelled"] = Field(
+        default="pronounced", description="'spelled' (recognizer, written as normal Korean) or 'pronounced' (CTC fallback, written as sounded)."
+    )
 
 
 class ScorerOut(_FromScorer):
@@ -95,11 +99,33 @@ class ScorerOut(_FromScorer):
     timing: ScoreTimingOut | None = None
 
 
+class CandidateDistanceOut(_FromScorer):
+    index: int = Field(ge=0, le=4, description="Position in the ``expected`` list that was sent.")
+    distance: float = Field(ge=0, le=1)
+
+
+class ExpectedOut(_FromScorer):
+    """Did the learner say one of the expected sentences? ``match`` (yes, ``best`` is which), ``differ`` (clearly not),
+    ``unsure`` (say it once more; never shown as 'wrong'). ``distance``: syllable edit distance (0 same … 1 nothing shared)
+    between the free reading and the closest candidate; ``candidates`` has one entry per sentence sent, in order."""
+
+    verdict: Literal["match", "differ", "unsure"]
+    best: int | None = Field(default=None, ge=0, le=4)
+    distance: float = Field(ge=0, le=1)
+    primed_distance: float | None = Field(default=None, ge=0, le=1)
+    candidates: list[CandidateDistanceOut] = Field(default_factory=list, max_length=5)
+    rule: str | None = Field(default=None, max_length=40)
+
+
 class RecognizeOut(_FromScorer):
     """The scorer's answer without a target sentence: ``heard`` or an abstention (signal reasons, or busy/unavailable here)."""
 
     status: Literal["heard", "abstain"]
+    engine: Literal["whisper", "ctc"] = Field(
+        default="ctc", description="'whisper' = the GPU recognizer (usable text); 'ctc' = the scorer's own reading (not reliable: do not show)."
+    )
     heard: HeardOut | None = None
+    expected: ExpectedOut | None = Field(default=None, description="Only with ``expected`` sentences and the whisper engine.")
     abstain: AbstainReason | None = None
     quality: ScoreQualityOut | None = None
     scorer_version: str | None = Field(default=None, max_length=80)

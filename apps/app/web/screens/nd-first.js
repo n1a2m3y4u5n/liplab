@@ -39,6 +39,10 @@ export const links = (list, label) => `<nav class="nf-links" aria-label="${esc(l
 const EMAIL_KEY = 'liplab.auth.email.v1'; // auth-client.js setSignedIn 도 같은 열쇠로 적는다
 export function rememberEmailLogin() { try { localStorage.setItem(EMAIL_KEY, '1'); } catch { /* 저장소 없음 */ } }
 export function usedEmailLogin() { try { return localStorage.getItem(EMAIL_KEY) === '1'; } catch { return false; } }
+/** 이 기기에서 마지막으로 로그인을 시작한 회사(카카오·네이버·구글). 로그인 화면에서 '최근 사용' 표시에 쓴다. 첫 방문엔 없다. */
+const LAST_KEY = 'liplab.auth.last.v1';
+export function rememberLastProvider(id) { try { if (['kakao', 'naver', 'google'].includes(id)) localStorage.setItem(LAST_KEY, id); } catch { /* 저장소 없음 */ } }
+export function lastProvider() { try { const v = localStorage.getItem(LAST_KEY); return ['kakao', 'naver', 'google'].includes(v) ? v : ''; } catch { return ''; } }
 export const contactLink = (from) => ({ label: '문의하기', href: `#/help/contact?category=account&from=${from}` });
 
 export const emailField = ({ id, value = draft.email } = {}) => `<div class="n-field"><label class="n-field__label" for="${id}">이메일</label><input class="n-input"${at({ id, name: 'email', type: 'email', inputmode: 'email', autocomplete: 'email', placeholder: '예: name@example.com', value, required: true })}></div>`;
