@@ -54,7 +54,7 @@ async def create_session(
         last_seen_at=now,
         idle_expires_at=now + timedelta(days=settings.session_idle_days),
         expires_at=now + timedelta(days=settings.session_absolute_days),
-        device_name=request_device(request),
+        device_name=request_device(request, client),
     )
     db.add(session)
     await db.flush()

@@ -76,12 +76,31 @@ def parse_user_agent(ua: str | None, platform_version: str | None = None) -> str
     return browser or os_name
 
 
-def request_device(request: Request | None) -> str | None:
-    """The name to store for a session created by ``request`` (app header first, then the User-Agent)."""
+def app_label(ua: str | None, client: str | None) -> str | None:
+    """'립랩 앱 · SM-S921N (Android 15)' from the app web view's User-Agent (the model code, not the marketing name)."""
+    ua = ua or ""
+    if client == "android":
+        m = re.search(r"Android (\d+)[\d.]*;\s*([^;)]+)", ua)
+        if m:
+            model = re.sub(r"\s*Build/.*$", "", m.group(2)).strip()
+            return f"립랩 앱 · {model} (Android {m.group(1)})" if model else f"립랩 앱 · Android {m.group(1)}"
+        return "립랩 앱 · Android"
+    if client == "ios":
+        m = re.search(r"OS (\d+)", ua)
+        kind = "iPad" if "iPad" in ua else "iPhone"
+        return f"립랩 앱 · {kind} (iOS {m.group(1)})" if m else f"립랩 앱 · {kind}"
+    return None
+
+
+def request_device(request: Request | None, client: str | None = None) -> str | None:
+    """The name to store for a session created by ``request``: what the app says about itself (``X-Liplab-Device``),
+    else the app's own User-Agent for the ios/android clients, else the browser's."""
     if request is None:
         return None
     h = request.headers
     named = clean(h.get("x-liplab-device"), 36)
     if named:
         return f"립랩 앱 · {named}"
+    if client in ("ios", "android"):
+        return clean(app_label(h.get("user-agent"), client))
     return clean(parse_user_agent(h.get("user-agent"), h.get("x-liplab-platform-version")))

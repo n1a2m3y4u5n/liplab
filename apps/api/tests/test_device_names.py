@@ -4,7 +4,7 @@ from __future__ import annotations
 import pytest
 
 from conftest import PASSWORD, Harness, User
-from liplab_api.security.device import clean, parse_user_agent
+from liplab_api.security.device import app_label, clean, parse_user_agent
 
 CHROME_WIN = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
 EDGE_WIN = CHROME_WIN + " Edg/143.0.0.0"
@@ -79,3 +79,24 @@ def test_app_sends_its_own_device_name(h: Harness) -> None:
         headers={"X-Liplab-Device": "Galaxy S24 (Android 15)"},
     )
     assert r2.json()["session"]["deviceName"] == "내 갤럭시"
+
+
+WV_ANDROID = "Mozilla/5.0 (Linux; Android 15; SM-S921N Build/AP3A.240905.015) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.0.0 Mobile Safari/537.36"
+WV_IOS = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"
+
+
+def test_app_label_from_web_view_user_agent() -> None:
+    assert app_label(WV_ANDROID, "android") == "립랩 앱 · SM-S921N (Android 15)"
+    assert app_label(WV_IOS, "ios") == "립랩 앱 · iPhone (iOS 18)"
+    assert app_label("", "android") == "립랩 앱 · Android"
+    assert app_label(WV_ANDROID, "web") is None
+
+
+def test_native_login_without_a_header_uses_the_app_user_agent(h: Harness) -> None:
+    u = User(h)
+    assert u.signup().status_code == 201
+    r = User(h, email=u.email, client_kind="android").request(
+        "POST", "/auth/token/login", json={"email": u.email, "password": PASSWORD, "client": "android"}, headers={"User-Agent": WV_ANDROID},
+    )
+    assert r.json()["session"]["deviceName"] == "립랩 앱 · SM-S921N (Android 15)"
+    assert b"AP3A.240905" not in h.raw_bytes()

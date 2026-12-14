@@ -16,7 +16,6 @@ BOOL_KEYS: Final = (
     "review.custom_sets",
     "situations.practice_sets",
     "insights.detail",
-    "report.pdf",
     "guardian.detail",
     "therapist.dashboard",
     "therapist.bundles",
@@ -48,7 +47,6 @@ BASIC: Final[dict[str, Value]] = {
     "speaking.precise_scores_per_day": 5,
     "situations.custom_per_month": 0,
     "insights.detail": False,
-    "report.pdf": False,
     "profiles.max_learners": 1,
     "guardian.detail": False,
     "therapist.max_learners": 3,
@@ -71,7 +69,6 @@ _PLUS_ADDS: Final[dict[str, Value]] = {
     "speaking.precise_scores_per_day": 300,
     "situations.custom_per_month": 20,
     "insights.detail": True,
-    "report.pdf": True,
 }
 PLAN_ADDS: Final[dict[str, dict[str, Value]]] = {
     "basic": {},
@@ -79,7 +76,6 @@ PLAN_ADDS: Final[dict[str, dict[str, Value]]] = {
     "family": {**_PLUS_ADDS, "profiles.max_learners": 4, "guardian.detail": True},
     "therapist": {
         "insights.detail": True,
-        "report.pdf": True,
         "therapist.max_learners": 30,
         "therapist.dashboard": True,
         "therapist.bundles": True,
