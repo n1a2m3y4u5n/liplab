@@ -4,7 +4,10 @@ import { readFileSync } from 'node:fs';
 import { makeSituations, LENGTHS, placeFromText, lengthKey } from './situation-core.js';
 
 const RAW = JSON.parse(readFileSync(new URL('../data/situations.json', import.meta.url), 'utf8'));
-const { PLACES, placeTurns } = makeSituations(RAW);
+const { PLACES, placeTurns: placeTurnsAll, variantCount } = makeSituations(RAW);
+const placeTurns = placeTurnsAll;
+/** 장소의 모든 (길이, 대화 번호) 조합 */
+const runsOf = (p) => ['short', 'long'].flatMap((len) => Array.from({ length: variantCount(p.id, len) }, (_, v) => [len, v]));
 
 const BANNED = /진단|치료|청력 개선|정상|치과/;
 const HELP = /다시|천천히|글로|적어|써 |마스크|문자|화면|손짓|자막|채팅|메모|못 들|안 들|전광판|진동벨/;
@@ -36,18 +39,25 @@ t('장소 열한 곳, 길이는 4턴·8턴', () => {
   for (const p of PLACES) {
     assert.equal(p.short.length, 4, `${p.id} short`);
     assert.equal(p.long.length, 8, `${p.id} long`);
+    // 장소마다 길이별로 대화가 둘 이상(이름·숫자·상황을 달리한 다른 대화)
+    for (const len of ['short', 'long']) {
+      assert.ok(variantCount(p.id, len) >= 2, `${p.id} ${len} 대화가 하나뿐이에요`);
+      for (const d of p.more[len]) assert.equal(d.length, LENGTHS[len], `${p.id} more.${len}`);
+    }
   }
   assert.equal(new Set(PLACES.map((p) => p.id)).size, PLACES.length);
 });
 
 for (const p of PLACES) {
-  for (const len of ['short', 'long']) {
-    t(`${p.id} ${len}: 상대가 먼저, 번갈아, 끝은 내 말`, () => {
+  for (const [len, v] of runsOf(p)) {
+    const placeTurns = (id, l) => placeTurnsAll(id, l, v); // 아래 시험들이 이 대화를 본다
+    const tag = `${p.id} ${len}#${v + 1}`;
+    t(`${tag}: 상대가 먼저, 번갈아, 끝은 내 말`, () => {
       const turns = placeTurns(p.id, len);
       turns.forEach((x, i) => assert.equal(x.speaker, i % 2 === 0 ? 'other' : 'me', `${p.id} ${len} #${i}`));
       assert.equal(turns.at(-1).speaker, 'me');
     });
-    t(`${p.id} ${len}: 상대 말 핵심 낱말·보기`, () => {
+    t(`${tag}: 상대 말 핵심 낱말·보기`, () => {
       for (const x of placeTurns(p.id, len).filter((y) => y.speaker === 'other')) {
         assert.ok(x.text.includes(x.hardWords[0]), `핵심 낱말이 문장에 있어야 해요: ${x.text}`);
         assert.equal(x.quiz.options.length, 3);
@@ -56,13 +66,13 @@ for (const p of PLACES) {
         for (const w of x.quiz.options.filter((_, j) => j !== x.quiz.best)) assert.ok(!x.text.includes(w), `오답이 문장에 있어요: ${w} / ${x.text}`);
       }
     });
-    t(`${p.id} ${len}: 바꿔 말하기는 같은 뜻 다른 표현`, () => {
+    t(`${tag}: 바꿔 말하기는 같은 뜻 다른 표현`, () => {
       for (const x of placeTurns(p.id, len).filter((y) => y.speaker === 'me')) {
         assert.notEqual(x.altText, x.text, `바꿔 말하기가 같아요: ${x.text}`);
         assert.ok(x.altText.length >= 4);
       }
     });
-    t(`${p.id} ${len}: 존댓말·짧은 문장·금지 낱말 없음`, () => {
+    t(`${tag}: 존댓말·짧은 문장·금지 낱말 없음`, () => {
       for (const x of placeTurns(p.id, len)) {
         for (const s of [x.text, x.altText]) {
           assert.ok(END.test(s), `끝맺음이 존댓말 문장이 아니에요: ${s}`);
@@ -72,11 +82,11 @@ for (const p of PLACES) {
         }
       }
     });
-    t(`${p.id} ${len}: 다시 말해 달라기·글로 써 달라기 같은 대처가 한 번 이상`, () => {
+    t(`${tag}: 다시 말해 달라기·글로 써 달라기 같은 대처가 한 번 이상`, () => {
       const mine = placeTurns(p.id, len).filter((y) => y.speaker === 'me').map((y) => y.text);
       assert.ok(mine.some((s) => HELP.test(s)), `${p.id} ${len}`);
     });
-    t(`${p.id} ${len}: 다른 장소 낱말이 섞이지 않음`, () => {
+    t(`${tag}: 다른 장소 낱말이 섞이지 않음`, () => {
       const all = placeTurns(p.id, len).map((x) => `${x.text} ${x.altText}`).join(' ');
       for (const [other, words] of Object.entries(MARKERS)) {
         if (other === p.id) continue;
@@ -91,8 +101,20 @@ for (const p of PLACES) {
 }
 
 t('은행 대화에는 치과·병원이 없다', () => {
-  const all = ['short', 'long'].flatMap((l) => placeTurns('bank', l)).map((x) => `${x.text} ${x.altText} ${x.quiz?.options.join(' ') ?? ''}`).join(' ');
+  const all = ['short', 'long'].flatMap((l) => [0, 1].flatMap((v) => placeTurnsAll('bank', l, v))).map((x) => `${x.text} ${x.altText} ${x.quiz?.options.join(' ') ?? ''}`).join(' ');
   assert.ok(!/치과|병원|진료|의사/.test(all));
+});
+
+t('같은 장소의 대화들은 서로 다르다(문장이 겹치지 않음)', () => {
+  for (const p of PLACES) {
+    for (const len of ['short', 'long']) {
+      const texts = Array.from({ length: variantCount(p.id, len) }, (_, v) => placeTurnsAll(p.id, len, v).map((x) => x.text));
+      const flat = texts.flat();
+      assert.equal(new Set(flat).size, flat.length, `${p.id} ${len} 대화끼리 같은 문장이 있어요`);
+    }
+  }
+  // 번호는 개수로 돌려 쓴다
+  assert.deepEqual(placeTurnsAll('bank', 'short', 2).map((x) => x.text), placeTurnsAll('bank', 'short', 0).map((x) => x.text));
 });
 
 t('길이 이름·장소 찾기', () => {

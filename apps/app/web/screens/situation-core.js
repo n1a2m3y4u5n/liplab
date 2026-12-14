@@ -26,13 +26,22 @@ export function splitThree(text) {
 export function makeSituations(raw) {
 const PLACES = raw.places;
 const placeOf = (id) => PLACES.find((p) => p.id === id) || null;
-/** 이 장소·길이의 대화를 화면이 쓰는 차례 모양으로 만든다. 없는 장소면 null */
-function placeTurns(placeId, length = 'long') {
+/** 이 장소·길이의 대화 모음. 0번이 첫째 대화(place.short·long), 그다음이 place.more[길이] 의 다른 대화들 */
+function dialoguesOf(place, len) { return [place[len], ...(place.more?.[len] || [])]; }
+/** 이 장소·길이에 대화가 몇 개 있는지 */
+function variantCount(placeId, length = 'long') {
+  const place = placeOf(placeId);
+  return place ? dialoguesOf(place, lengthKey(length)).length : 0;
+}
+/** 이 장소·길이의 variant 번째 대화를 화면이 쓰는 차례 모양으로 만든다(번호는 개수로 돌려 쓴다). 없는 장소면 null */
+function placeTurns(placeId, length = 'long', variant = 0) {
   const place = placeOf(placeId);
   if (!place) return null;
   const len = lengthKey(length);
-  return place[len].map((t, i) => {
-    const id = `${place.id}-${len}-${i}`;
+  const all = dialoguesOf(place, len);
+  const v = ((Number(variant) || 0) % all.length + all.length) % all.length;
+  return all[v].map((t, i) => {
+    const id = `${place.id}-${len}${v ? `-v${v}` : ''}-${i}`;
     if (t.me) {
       return {
         id, stage: place.title, speaker: 'me', speakerName: '나', text: t.text, altText: t.alt || t.text,
@@ -51,7 +60,7 @@ function placeTurns(placeId, length = 'long') {
   });
 }
 
-return { PLACES, placeOf, placeTurns };
+return { PLACES, placeOf, placeTurns, variantCount };
 }
 
 /** 글에서 장소를 고른다(내 상황 글 → 비슷한 장소 대화). 못 찾으면 null */

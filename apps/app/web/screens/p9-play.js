@@ -8,7 +8,7 @@ import { getAutoplayEnabled } from '../components.js';
 import { beginSession, logAttempt } from '../learn-store.js';
 import { preload } from '../tts-play.js';
 import { p9State, getActiveTurns, loadPlaceDialogue } from './p9-data.js';
-import { lengthKey } from './situation-data.js';
+import { lengthKey, rememberVariant } from './situation-data.js';
 import { findScene } from './p6-situation.js';
 import { compare, usable } from '../speak-heard.js';
 import { NK_TAG, nkTop, nkTurn, nkToggle, nkWordWaves, paintWave, nkVoice, bindSay, nkSayButton, nkMarked, nkHeardPanel, nkChoices } from './nd-talk-parts.js';
@@ -26,17 +26,18 @@ function titleOf(scene, turns) {
 const sceneOf = (ctx) => (ctx.query.get('from') === 'p6' ? findScene(ctx.query.get('place')) : null);
 const lenIn = (ctx) => lengthKey(ctx.query.get('len') || p9State.length);
 
-export function renderTalk(ctx, scene = null, len = 'long') {
-  if (scene) loadPlaceDialogue(scene, '', len);
+export function renderTalk(ctx, scene = null, len = 'long', variant = 0) {
+  if (scene) loadPlaceDialogue(scene, '', len, variant);
   return '<div data-nk-talk></div>';
 }
 
-export function mountTalk(view, ctx, scene = null, len = 'long') {
+export function mountTalk(view, ctx, scene = null, len = 'long', variant = 0) {
   const root = view.querySelector('[data-nk-talk]');
   const turns = getActiveTurns();
+  if (scene) rememberVariant(scene.id, len, variant); // 다음에 이 장소를 열면 다른 대화가 나오게
   if (!turns.length) { location.replace('#/practice/my-situation'); return undefined; } // 만든 대화가 없으면 예시로 채우지 않고 만들기 화면으로
   const exit = scene ? '#/practice' : '#/practice/my-situation';
-  const doneHref = `#/practice/my-situation/done${scene ? `?from=p6&place=${encodeURIComponent(scene.id)}&len=${len}` : ''}`;
+  const doneHref = `#/practice/my-situation/done${scene ? `?from=p6&place=${encodeURIComponent(scene.id)}&len=${len}&v=${variant}` : ''}`;
   const title = titleOf(scene, turns);
   const voice = nkVoice();
   let at = Math.max(0, Math.min(turns.length - 1, (Number(ctx.query.get('turn')) || 1) - 1));

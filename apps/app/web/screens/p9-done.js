@@ -40,10 +40,11 @@ const has = (text) => store.cards.some((c) => c.text === text);
 export function render(ctx) {
   const scene = sceneOf(ctx);
   const len = lengthKey(ctx.query.get('len') || p9State.length);
-  if (scene && (p9State.place !== scene.id || p9State.length !== len || !p9State.customTurns)) loadPlaceDialogue(scene, '', len); // 주소로 바로 들어왔을 때
+  const variant = Math.max(0, Number(ctx.query.get('v')) || 0);
+  if (scene && (p9State.place !== scene.id || p9State.length !== len || p9State.variant !== variant || !p9State.customTurns)) loadPlaceDialogue(scene, '', len, variant); // 주소로 바로 들어왔을 때
   const turns = getActiveTurns();
   const mine = [...new Set(turns.filter((t) => t.speaker === 'me').map((t) => t.text))];
-  const again = scene ? `#/practice/situation?place=${encodeURIComponent(scene.id)}&len=${len}` : '#/practice/my-situation/play';
+  const again = scene ? `#/practice/situation?place=${encodeURIComponent(scene.id)}&len=${len}&v=${variant}` : '#/practice/my-situation/play';
   return nDone({
     exit: '#/practice', title: '끝까지 이야기했어요!', cls: 'nk-done', art: art(turns),
     sideTitle: '내가 한 말',
