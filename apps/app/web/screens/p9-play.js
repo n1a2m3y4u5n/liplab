@@ -11,7 +11,7 @@ import { p9State, getActiveTurns, loadPlaceDialogue, hasDialogue } from './p9-da
 import { isExhibit } from '../exhibit.js';
 import { lengthKey, rememberVariant } from './situation-data.js';
 import { findScene } from './p6-situation.js';
-import { compare, usable } from '../speak-heard.js';
+import { compare, usable, verdictView } from '../speak-heard.js';
 import { NK_TAG, nkTop, nkTurn, nkToggle, nkWordWaves, paintWave, nkVoice, bindSay, nkSayButton, nkMarked, nkHeardPanel, nkChoices } from './nd-talk-parts.js';
 
 export const nd = true;
@@ -147,6 +147,12 @@ export function mountTalk(view, ctx, scene = null, len = 'long', variant = 0) {
         onResult: (res) => {
           offSay?.(); offSay = null;
           const target = getActiveTurns()[at].text;
+          const sv = verdictView(res, target);
+          if (sv) { // 우리 서버 인식: 맞게 들림 · 다르게 들림 · 잘 안 들렸어요(확실치 않음) · 조용히 이어가기
+            if (sv.kind === 'differ') root.querySelector('#nk-line').outerHTML = nkMarked(sv.cmp.words);
+            showPanel(sv.kind === 'same' || sv.kind === 'differ' ? 'heard' : sv.kind, { heard: sv.heard, cmp: sv.cmp });
+            return;
+          }
           if (!res.supported || ((res.error === 'network' || res.error === 'unsupported') && !res.text)) { showPanel('none'); return; }
           if (!usable(res)) { showPanel('low'); return; }
           const cmp = compare(target, res.text);

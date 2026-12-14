@@ -97,7 +97,7 @@ def test_past_the_in_flight_cap_the_answer_is_503_at_once(tmp_path: Path) -> Non
 
 def test_speaking_has_an_ip_net_across_accounts(harness_factory: Harness) -> None:
     h = harness_factory
-    h.start(rules={"speaking.score.ip": (2, 0.0001)})
+    h.start(rules={"speaking.score.ip": (2, 0.0001)}, ip_shares={})  # the fixed net (growth: test_institution_limits)
     for i in range(3):
         u = User(h)
         assert u.signup().status_code == 201
@@ -113,7 +113,7 @@ def test_gen_counts_by_ip_too(harness_factory: Harness, monkeypatch: pytest.Monk
     from liplab_api.modules.gen.schemas import SituationOut
 
     h = harness_factory
-    h.start(rules={"gen.ip": (2, 0.0001)})
+    h.start(rules={"gen.ip": (2, 0.0001)}, ip_shares={})
     monkeypatch.setattr(gen_router, "get_client", lambda app, settings: object())
 
     async def fake_generate(client: Any, settings: Any, norm: Any) -> Any:  # never calls the real model (cost)

@@ -38,7 +38,7 @@ from starlette.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from liplab_api.main import create_app
-from liplab_api.security.ratelimit import ip_subject
+from liplab_api.security.ratelimit import hit_ip
 
 mimetypes.add_type("model/gltf-binary", ".glb")
 mimetypes.add_type("audio/mp4", ".m4a")
@@ -262,7 +262,7 @@ def build_app() -> ASGIApp:
             return
         # 정적 파일도 IP당 한도(API 는 EdgeMiddleware 가 센다). 큰 파일(3D 얼굴·음성)은 더 좁게.
         rule = "static.media" if path.startswith(("/dev-model/", "/dev-tts/", "/dev-sound/")) else "static.default"
-        ok, retry = limiter.hit(rule, ip_subject(client_ip(scope)))
+        ok, retry = hit_ip(api.state, api.state.settings, rule, client_ip(scope))  # grows with accounts on this IP
         if not ok:
             await PlainTextResponse("too many requests", status_code=429, headers={
                 "retry-after": str(max(1, math.ceil(retry))), "cache-control": "no-store",

@@ -1018,6 +1018,73 @@
     "title": "DeleteRequestOut",
     "type": "object"
    },
+   "DeviceIn": {
+    "description": "What the person agreed to send along. Unknown keys are dropped, not rejected.",
+    "properties": {
+     "appVersion": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Appversion"
+     },
+     "kind": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Kind"
+     },
+     "locale": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locale"
+     },
+     "osVersion": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Osversion"
+     },
+     "platform": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Platform"
+     }
+    },
+    "title": "DeviceIn",
+    "type": "object"
+   },
    "EffortOut": {
     "additionalProperties": false,
     "properties": {
@@ -1228,6 +1295,207 @@
      "distance"
     ],
     "title": "ExpectedOut",
+    "type": "object"
+   },
+   "FeedbackCreatedOut": {
+    "additionalProperties": false,
+    "properties": {
+     "createdAt": {
+      "format": "date-time",
+      "title": "Createdat",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "createdAt"
+    ],
+    "title": "FeedbackCreatedOut",
+    "type": "object"
+   },
+   "FeedbackIdOut": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "title": "FeedbackIdOut",
+    "type": "object"
+   },
+   "FeedbackIn": {
+    "additionalProperties": false,
+    "properties": {
+     "appBuild": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Appbuild"
+     },
+     "body": {
+      "anyOf": [
+       {
+        "maxLength": 1000,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Body"
+     },
+     "device": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DeviceIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "entry": {
+      "anyOf": [
+       {
+        "enum": [
+         "done",
+         "today",
+         "menu",
+         "sidebar",
+         "problem"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Entry"
+     },
+     "includeDevice": {
+      "default": false,
+      "title": "Includedevice",
+      "type": "boolean"
+     },
+     "itemId": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Itemid"
+     },
+     "kind": {
+      "enum": [
+       "practice",
+       "general",
+       "problem"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "mood": {
+      "anyOf": [
+       {
+        "maximum": 3.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mood"
+     },
+     "practiceKind": {
+      "anyOf": [
+       {
+        "enum": [
+         "listen",
+         "lips",
+         "speak",
+         "talk",
+         "review"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Practicekind"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "enum": [
+         "sound",
+         "wrong_answer",
+         "picture",
+         "other"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "screen": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Screen"
+     }
+    },
+    "required": [
+     "kind"
+    ],
+    "title": "FeedbackIn",
+    "type": "object"
+   },
+   "FeedbackPatchIn": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Body",
+      "type": "string"
+     }
+    },
+    "required": [
+     "body"
+    ],
+    "title": "FeedbackPatchIn",
     "type": "object"
    },
    "FinishIn": {
@@ -7647,6 +7915,102 @@
     "summary": "Content Get Pack",
     "tags": [
      "content"
+    ]
+   }
+  },
+  "/api/v1/feedback": {
+   "post": {
+    "description": "An opinion that needs no answer: the mood tap after practice, a free note, or a problem report.",
+    "operationId": "feedback_create",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FeedbackIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FeedbackCreatedOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Feedback Create",
+    "tags": [
+     "feedback"
+    ]
+   }
+  },
+  "/api/v1/feedback/{feedback_id}": {
+   "patch": {
+    "description": "Add (or replace) the words on feedback the caller already sent. Someone else's or a missing id is 404.",
+    "operationId": "feedback_add_words",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "feedback_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Feedback Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FeedbackPatchIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FeedbackIdOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Feedback Add Words",
+    "tags": [
+     "feedback"
     ]
    }
   },

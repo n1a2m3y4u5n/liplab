@@ -19,6 +19,8 @@ JSON 키는 camelCase. 기본 주소 `/api/v1`. 앱 호출에는 `Authorization:
 | 앱 버전 확인 | `GET /app/version?platform=ios\|android\|web&version=1.2.0` | 로그인 없이, 앱을 켤 때 한 번 | `{platform,minVersion,latest,updateRequired,updateAvailable,updateUrl}` | **있음.** `updateRequired` 면 '업데이트해 주세요' 화면으로 막고, `updateAvailable` 이면 부드러운 안내만 — **앱 쪽 연결은 아직(남은 일)** |
 | 구글 로그인 앱 클라이언트 | 서버 설정 `oauth google`에 안드로이드용 리디렉션 등록 | - | - | **확인 필요(사장님 구글 클라우드 계정)** |
 | 푸시 없음 | - | - | - | 로컬 알림만 사용 |
+| 피드백 보내기(답이 필요 없는 의견) | `POST /feedback` | Bearer + `{kind:'practice'\|'general'\|'problem', mood?:1\|2\|3, body?(1~1000자), reason?:'sound'\|'wrong_answer'\|'picture'\|'other', screen?, itemId?, practiceKind?:'listen'\|'lips'\|'speak'\|'talk'\|'review', entry?:'done'\|'today'\|'menu'\|'sidebar'\|'problem', appBuild?, includeDevice?:bool, device?}` | 201 `{id,createdAt}`. practice는 mood 필수, problem은 reason과 (itemId 또는 screen) 필수, general은 body 필수. 계정당 하루 30건. 자세히 `docs/app/feedback.md` | 서버 있음 |
+| 피드백에 글 붙이기 | `PATCH /feedback/{id}` | Bearer + `{body}`(1~1000자) | 200 `{id}`. 내 것만(남의 것·없는 것은 404), 이미 글이 있으면 덮어씀. 계정당 하루 30번 | 서버 있음 |
 
 참고: access 15분. 서버 `LIPLAB_APP_DEEPLINK` 기본값은 `kr.liplab.app://auth/callback`(앱 설정과 동일). 안드로이드/iOS 스킴 등록 완료.
 

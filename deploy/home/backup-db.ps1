@@ -8,6 +8,7 @@ $ErrorActionPreference = 'Continue'
 Import-EnvFile "$Root\secrets\api.env"
 $dest = "$Root\backup\daily"
 New-Item -ItemType Directory -Force $dest | Out-Null
+Protect-Path "$Root\backup"   # dumps: only SYSTEM, Administrators and the server user (was: every signed-in Windows account could read/delete)
 $env:PYTHONPATH = "$App\apps\api\src"
 & $ApiPy "$App\apps\api\scripts\dbtool.py" backup --dest $dest --keep $Keep --pg-bin $PgBin
 $code = $LASTEXITCODE
