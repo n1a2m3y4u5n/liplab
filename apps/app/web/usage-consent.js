@@ -19,8 +19,14 @@ export const USAGE_POINTS = [
   '모으는 것: 본 화면과 머문 시간, 연습을 그만둔 곳, 문제마다 맞았는지·푼 시간·다시 들은 횟수, 오류, 기기 종류',
   '담지 않는 것: 목소리, 얼굴, 내가 쓴 글, 이름, 이메일, 청력 정보',
   '보관: 13개월 뒤 원본을 지우고 숫자 집계만 남겨요.',
-  '보내지 않아도 립랩은 모두 쓸 수 있어요. 나 > 설정에서 언제든 바꾸거나 지울 수 있어요.',
+  '보내지 않아도 립랩은 모두 쓸 수 있어요. 나 > 설정에서 언제든 바꾸거나 지울 수 있어요.',
 ];
+
+/** 동의 글 다섯 줄: '머리말:'은 굵게, 항목 사이 작은 간격(경계가 보이게) */
+const escH = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function pointsList() {
+  return `<ul class="n-win__points">${USAGE_POINTS.map((p) => { const i = p.indexOf(': '); return i > 0 && i < 12 ? `<li><b>${escH(p.slice(0, i))}</b> ${escH(p.slice(i + 2))}</li>` : `<li>${escH(p)}</li>`; }).join('')}</ul>`;
+}
 
 /** 고른 값을 적용한다. off 면 서버에 있는 내 기록도 지운다 */
 export async function applyUsageLevel(next, { quiet = false } = {}) {
@@ -44,6 +50,6 @@ export function maybeAskUsageConsent(path) {
     if (document.querySelector('#overlay-root .n-over')) return;
     try { localStorage.setItem(ASKED_KEY, String(Date.now())); } catch { /* 계속 */ }
     const pick = (v) => ({ label: USAGE_OPTIONS.find((o) => o.value === v).label, kind: 'plain', onClick: () => { applyUsageLevel(v, { quiet: v !== 'off' }); } });
-    nsAsk({ title: '사용 기록을 보내도 될까요?', text: USAGE_POINTS.join('\n\n'), body: `<p class="n-win__text"><a href="${privacyUrl()}#usage" target="_blank" rel="noopener">개인정보 처리방침 제8조 보기</a></p>`, actions: [pick('off'), pick('errors'), pick('full')] });
+    nsAsk({ title: '사용 기록을 보내도 될까요?', body: `${pointsList()}<p class="n-win__text"><a class="n-win__link" href="${privacyUrl()}#usage" target="_blank" rel="noopener">개인정보 처리방침 제8조 보기</a></p>`, actions: [pick('off'), pick('errors'), pick('full')] });
   }, 1800);
 }
