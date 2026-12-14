@@ -37,6 +37,12 @@ export async function logout() {
   await secureToken.clear();
 }
 
+/** Retry-After(초) → 밀리초. 없거나 이상하면 null, 너무 길면 10초까지만 */
+function retryAfterMs(res) {
+  const v = Number(res.headers.get('retry-after'));
+  return Number.isFinite(v) && v > 0 ? Math.min(v, 10) * 1000 : null;
+}
+
 export async function api(path, { method = 'GET', body, rawBody, contentType, signal } = {}) {
   const bearer = useBearer();
   const write = !['GET', 'HEAD', 'OPTIONS'].includes(method);
@@ -57,6 +63,11 @@ export async function api(path, { method = 'GET', body, rawBody, contentType, si
       try { res = await send(); } catch (e) { return down(e); }
     }
     if (res.status === 401) { await secureToken.clear(); config.onLoginRequired(); }
+  }
+  // 서버가 바쁠 때(503 + Retry-After): 그 시간 뒤 최대 2번 다시. 그래도 안 되면 아래 기존 오류 처리로 간다.
+  for (let n = 0; n < 2 && res.status === 503 && retryAfterMs(res) !== null; n++) {
+    await new Promise((r) => setTimeout(r, retryAfterMs(res)));
+    try { res = await send(); } catch (e) { return down(e); }
   }
   const isJson = (res.headers.get('content-type') || '').toLowerCase().includes('json');
   const data = isJson ? await res.json().catch(() => null) : null;
