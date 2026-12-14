@@ -19,7 +19,7 @@ if ($Mode -eq 'monitor') {
   'time,cpu_total,api8000_mb,api8010_mb,scorer_mb,pg_mb,api8010_cpu_s,scorer_cpu_s,pg_cpu_s' | Set-Content $Out
   $end = (Get-Date).AddSeconds($Seconds)
   while ((Get-Date) -lt $end) {
-    $cpu = [math]::Round((Get-Counter '\Processor(_Total)\% Processor Time' -SampleInterval 1 -MaxSamples 2).CounterSamples[-1].CookedValue, 1)
+    $cpu = (Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter "Name='_Total'").PercentProcessorTime  # locale-proof
     $py = Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Select-Object ProcessId, CommandLine
     $pid8000 = ($py | Where-Object { $_.CommandLine -match "'?8000'?" -and $_.CommandLine -match 'serve:app' }).ProcessId | Select-Object -First 1
     $pid8010 = ($py | Where-Object { $_.CommandLine -match 'serve_capacity' }).ProcessId | Select-Object -First 1
