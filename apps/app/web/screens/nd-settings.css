@@ -354,3 +354,6 @@ textarea.ns-reply__in { resize: none; height: 60px; max-height: 180px; }
   html:is([data-text-scale="150"], [data-text-scale="200"]) .ns-row__name { flex: 1 1 60%; word-break: keep-all; }
   html:is([data-text-scale="150"], [data-text-scale="200"]) .ns-tiles { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* 내 정보: 로그인 이메일은 입력칸이 아니라 읽기 전용 글(로그인 아이디라 못 바꿈) */
+.ns-mailro__v { display: block; padding: 4px 2px 0; color: var(--n-ink); font-size: var(--n-fs-body); font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
