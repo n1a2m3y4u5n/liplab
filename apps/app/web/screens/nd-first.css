@@ -66,13 +66,14 @@ div.nf-form { gap: 12px; } /* 단추만 있는 묶음 */
    로고는 왼쪽에 고정, 글자는 단추 가운데. 세 단추는 높이·모서리가 같다(.n-btn). */
 .nf-social { display: flex; flex-direction: column; gap: 8px; }
 @media (min-width: 600px) { .nf-social { gap: 12px; } }
-.nf-social .n-btn { position: relative; width: 100%; padding-inline: 52px; background: var(--nf-co-bg); color: var(--nf-co-ink); box-shadow: inset 0 0 0 1px var(--nf-co-line, transparent); }
+.nf-social .n-btn { position: relative; width: 100%; min-height: 56px; padding-inline: 52px; border-radius: 12px; background: var(--nf-co-bg); color: var(--nf-co-ink); box-shadow: inset 0 0 0 1px var(--nf-co-line, transparent); font-size: var(--n-fs-btn); transition: filter 120ms var(--n-ease); }
 .nf-social .nf-co-logo { position: absolute; left: 20px; top: 50%; translate: 0 -50%; flex: none; }
 .nf-social .n-btn[data-provider="naver"] .nf-co-logo { left: 22px; } /* N은 16px: 다른 로고(20px)와 가운데 선을 맞춘다 */
 .nf-social .n-btn[data-provider="kakao"] { --nf-co-bg: #FEE500; --nf-co-ink: rgba(0, 0, 0, 0.85); }
 .nf-social .n-btn[data-provider="naver"] { --nf-co-bg: #03C75A; --nf-co-ink: #FFFFFF; }
 .nf-social .n-btn[data-provider="google"] { --nf-co-bg: #FFFFFF; --nf-co-ink: #1F1F1F; --nf-co-line: #747775; }
-.nf-social .n-btn:active:not(:disabled) { background: var(--nf-co-bg); }
+/* 입체 그림자·그라데이션·눌림 이동 없음(motion.css 에서도 [data-provider] 는 뺐다). 누르면 살짝 어두워지기만 */
+.nf-social .n-btn:active:not(:disabled) { background: var(--nf-co-bg); transform: none; filter: brightness(0.93); }
 .nf-social .n-btn:disabled { background: var(--n-line); color: var(--n-ink-sub); box-shadow: none; }
 .nf-social .n-btn:disabled .nf-co-logo { opacity: 0.45; }
 @media (hover: hover) { .nf-social .n-btn:hover:not(:disabled) { background: var(--nf-co-bg); filter: brightness(0.96); } }
