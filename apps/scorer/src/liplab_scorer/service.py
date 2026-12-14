@@ -14,7 +14,7 @@ from typing import Protocol
 
 import numpy as np
 
-from . import __version__, calibration, jamo, recheck as recheck_mod, scoring, signal
+from . import __version__, calibration, heard as heard_mod, jamo, recheck as recheck_mod, scoring, signal
 
 MAX_TEXT_CHARS = 80
 
@@ -68,6 +68,9 @@ def score_wav(engine: LogProbEngine, data: bytes, text: str, lead_trim: bool = T
     infer_ms = int((time.perf_counter() - t1) * 1000)
     del trimmed
     result = scoring.score_log_probs(tokens, a_lp, s_lp, offset / signal.SR, set(jamo.silent_linking_h(text)), th, table)
+    # '이렇게 들렸어요': the same aligner pass read freely (no target). Costs one argmax; goes out with every result
+    # that got as far as the model, abstentions included (mismatch is exactly when the learner wants to know what was heard).
+    result["heard"] = heard_mod.decode(a_lp).as_dict()
     if result["status"] == "scored" and recheck_params is not None and stats.snr_db is not None and stats.snr_db >= recheck_mod.MIN_SNR_DB:
         # 별도 신호('다시 들어 볼 소리', 결정 0030): 점수·칸은 그대로, 문턱을 넘은 글자 하나만. 실패해도 채점 결과는 그대로 나간다
         try:
@@ -83,6 +86,39 @@ def score_wav(engine: LogProbEngine, data: bytes, text: str, lead_trim: bool = T
     if result["status"] == "scored":
         result["quality"]["noisy"] = stats.snr_db is not None and stats.snr_db < scoring.NOISY_DB
     return done(result, infer_ms)
+
+
+def recognize_wav(engine: LogProbEngine, data: bytes, lead_trim: bool = True,
+                  th: scoring.Thresholds = scoring.DEFAULT) -> dict:
+    """No target sentence: what did the aligner hear? -> {"status":"heard","heard":{...},"quality":{...}} or an abstain for
+    the signal reasons (no_speech/too_short/too_long/low_snr/bad_audio). Runs the aligner only (no scorer pass)."""
+    t0 = time.perf_counter()
+    out: dict = {"scorerVersion": scorer_version(engine)}
+
+    def done(result: dict, infer_ms: int | None = None) -> dict:
+        result.update(out)
+        result["timing"] = {"inferMs": infer_ms, "totalMs": int((time.perf_counter() - t0) * 1000)}
+        return result
+
+    try:
+        y = signal.decode_wav(data)
+    except signal.AudioError:
+        return done({"status": "abstain", "abstain": "bad_audio", "quality": {}})
+    stats = signal.measure(y)
+    quality = stats.as_dict()
+    reason = scoring.pre_inference_abstain(stats.speech_s, stats.active_s, stats.snr_db, 0, th)
+    if reason:
+        return done({"status": "abstain", "abstain": reason, "quality": quality})
+    trimmed, _offset = signal.trim(y, lead_s=signal.LEAD_MARGIN_S if lead_trim else None)
+    del y
+    t1 = time.perf_counter()
+    only = getattr(engine, "aligner_log_probs", None)
+    a_lp = only(signal.normalize(trimmed)) if only else engine.log_probs(signal.normalize(trimmed))[0]
+    infer_ms = int((time.perf_counter() - t1) * 1000)
+    del trimmed
+    h = heard_mod.decode(a_lp)
+    quality["noisy"] = stats.snr_db is not None and stats.snr_db < scoring.NOISY_DB
+    return done({"status": "heard", "heard": h.as_dict(), "quality": quality}, infer_ms)
 
 
 class Pool:
@@ -103,7 +139,7 @@ class Pool:
         self.counts: Counter[str] = Counter()
         self._lat_ms: deque[int] = deque(maxlen=500)
 
-    def submit(self, data: bytes, text: str, timeout_s: float = 30.0) -> dict:
+    def submit(self, data: bytes, text: str, timeout_s: float = 30.0, recognize: bool = False) -> dict:
         with self._lock:
             if self._inside >= self.capacity:
                 self.counts["busy"] += 1
@@ -111,7 +147,10 @@ class Pool:
             self._inside += 1
         t0 = time.perf_counter()
         try:
-            fut = self._exec.submit(score_wav, self.engine, data, text, self.lead_trim, scoring.DEFAULT, self.table, self.recheck_params)
+            if recognize:
+                fut = self._exec.submit(recognize_wav, self.engine, data, self.lead_trim)
+            else:
+                fut = self._exec.submit(score_wav, self.engine, data, text, self.lead_trim, scoring.DEFAULT, self.table, self.recheck_params)
         except Exception:
             self._release(None)
             raise
@@ -124,7 +163,7 @@ class Pool:
             raise
         ms = int((time.perf_counter() - t0) * 1000)
         with self._lock:
-            self.counts[result["status"] if result["status"] == "scored" else f"abstain:{result['abstain']}"] += 1
+            self.counts[result["status"] if result["status"] in ("scored", "heard") else f"abstain:{result['abstain']}"] += 1
             self._lat_ms.append(ms)
         result["timing"]["queuedMs"] = max(0, ms - result["timing"]["totalMs"])
         return result

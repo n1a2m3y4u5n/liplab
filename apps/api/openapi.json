@@ -1173,6 +1173,54 @@
     "title": "HTTPValidationError",
     "type": "object"
    },
+   "HeardOut": {
+    "description": "'이렇게 들렸어요': the scorer model's own free reading of the recording, written as Hangul **as pronounced**\n(밥을 → 바블), not spelled. Derived from the learner's speech: returned in this response only, never logged or stored.\nNo language model and no spelling step, so it can be misspelt; ``confidence`` (mean best-path probability, 0..1)\nand ``dropped`` (sounds that fit no syllable) tell how shaky the reading was.",
+    "properties": {
+     "confidence": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confidence"
+     },
+     "dropped": {
+      "default": 0,
+      "maximum": 600.0,
+      "minimum": 0.0,
+      "title": "Dropped",
+      "type": "integer"
+     },
+     "form": {
+      "const": "pronounced",
+      "default": "pronounced",
+      "title": "Form",
+      "type": "string"
+     },
+     "syllables": {
+      "maximum": 600.0,
+      "minimum": 0.0,
+      "title": "Syllables",
+      "type": "integer"
+     },
+     "text": {
+      "maxLength": 600,
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text",
+     "syllables"
+    ],
+    "title": "HeardOut",
+    "type": "object"
+   },
    "HearingProfileIn": {
     "additionalProperties": false,
     "properties": {
@@ -2815,6 +2863,89 @@
     "title": "RecheckOut",
     "type": "object"
    },
+   "RecognizeOut": {
+    "description": "The scorer's answer without a target sentence: ``heard`` or an abstention (signal reasons, or busy/unavailable here).",
+    "properties": {
+     "abstain": {
+      "anyOf": [
+       {
+        "enum": [
+         "no_speech",
+         "low_snr",
+         "too_short",
+         "too_long",
+         "alignment",
+         "mismatch",
+         "unsupported_text",
+         "bad_audio",
+         "busy",
+         "unavailable"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Abstain"
+     },
+     "heard": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/HeardOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "quality": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ScoreQualityOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "scorerVersion": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Scorerversion"
+     },
+     "status": {
+      "enum": [
+       "heard",
+       "abstain"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "timing": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ScoreTimingOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "title": "RecognizeOut",
+    "type": "object"
+   },
    "RedeemIn": {
     "additionalProperties": false,
     "properties": {
@@ -3226,6 +3357,17 @@
        }
       ],
       "title": "Band"
+     },
+     "heard": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/HeardOut"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "What the model heard; absent when the audio never reached the model."
      },
      "quality": {
       "anyOf": [
@@ -4274,6 +4416,52 @@
      "clipped"
     ],
     "title": "SpeakingCheckOut",
+    "type": "object"
+   },
+   "SpeakingHeardOut": {
+    "additionalProperties": false,
+    "properties": {
+     "activeLevelDbfs": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Activeleveldbfs"
+     },
+     "activeRatio": {
+      "title": "Activeratio",
+      "type": "number"
+     },
+     "clipped": {
+      "title": "Clipped",
+      "type": "boolean"
+     },
+     "durationMs": {
+      "title": "Durationms",
+      "type": "integer"
+     },
+     "peakDbfs": {
+      "title": "Peakdbfs",
+      "type": "number"
+     },
+     "recognition": {
+      "$ref": "#/components/schemas/RecognizeOut",
+      "description": "A reading or an abstention, never an error."
+     }
+    },
+    "required": [
+     "durationMs",
+     "peakDbfs",
+     "activeLevelDbfs",
+     "activeRatio",
+     "clipped",
+     "recognition"
+    ],
+    "title": "SpeakingHeardOut",
     "type": "object"
    },
    "SummaryOut": {
@@ -9084,6 +9272,61 @@
      }
     },
     "summary": "Speaking Check",
+    "tags": [
+     "speaking"
+    ]
+   }
+  },
+  "/api/v1/learners/{learner_id}/speaking/heard": {
+   "post": {
+    "description": "'이렇게 들렸어요' without a target sentence (conversation answers, free repetition): the scorer's own reading of the\nrecording as Hangul written as pronounced. Same recording rules, gate, rate limits and daily cap as ``/speaking/check``;\nnot metered as a precise score. The text is derived from speech: returned here only, never logged or stored.",
+    "operationId": "speaking_heard",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "audio/wav": {
+       "schema": {
+        "format": "binary",
+        "type": "string"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SpeakingHeardOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Speaking Heard",
     "tags": [
      "speaking"
     ]

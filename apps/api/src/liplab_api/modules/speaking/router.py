@@ -22,9 +22,9 @@ from ...security.edge import read_capped
 from ..entitlements.service import release_use, reserve_use
 from ..learners.models import LearnerProfile
 from ..learners.service import require_learner
-from .schemas import SpeakingCheckOut
+from .schemas import SpeakingCheckOut, SpeakingHeardOut
 from ...health import wait_for_scorer
-from .scorer_client import UNAVAILABLE, scorer_for
+from .scorer_client import UNAVAILABLE, UNAVAILABLE_HEARD, scorer_for
 
 router = APIRouter(tags=["speaking"], dependencies=[Depends(user_rate_limit)])
 MAX_BYTES = 1024 * 1024
@@ -124,3 +124,33 @@ async def speaking_check(
         if reserved and (scored is None or scored.status != "scored"):
             await release_use(ctx, QUOTA)
     return SpeakingCheckOut(**stats, scorer=scored, reference_only=True)
+
+
+@router.post(
+    "/learners/{learner_id}/speaking/heard",
+    dependencies=[Depends(user_limit("speaking.score")), Depends(user_limit("speaking.score.day"))],
+    response_model=SpeakingHeardOut,
+    openapi_extra={"requestBody": {"content": {"audio/wav": {"schema": {"type": "string", "format": "binary"}}}, "required": True}},
+)
+async def speaking_heard(
+    request: Request,
+    learner: LearnerProfile = Depends(require_learner("speaking")),
+    ctx: Ctx = Depends(get_ctx),
+) -> SpeakingHeardOut:
+    """'이렇게 들렸어요' without a target sentence (conversation answers, free repetition): the scorer's own reading of the
+    recording as Hangul written as pronounced. Same recording rules, gate, rate limits and daily cap as ``/speaking/check``;
+    not metered as a precise score. The text is derived from speech: returned here only, never logged or stored."""
+    media = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    if media not in ("audio/wav", "audio/x-wav", "audio/wave"):
+        raise AppError(415, "UNSUPPORTED_MEDIA")
+    data = await read_capped(request, MAX_BYTES)
+    try:
+        async with ctx.state.scoring_gate.slot(ctx.settings.scoring_wait_s):
+            stats = await asyncio.to_thread(ctx.state.speaking_analyzer, data)
+            if await wait_for_scorer(request, ctx.settings.scorer_ready_wait_s) == "loading":
+                result = UNAVAILABLE_HEARD
+            else:
+                result = await scorer_for(ctx.state).recognize(data)
+    finally:
+        del data
+    return SpeakingHeardOut(**stats, recognition=result)
