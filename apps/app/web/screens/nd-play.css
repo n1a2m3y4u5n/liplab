@@ -552,3 +552,13 @@ html:is([data-text-scale], [data-big-text]) .npl-tabs .n-pick__opt { white-space
   .npl-start .n-stage, .npl-res .n-stage { flex: 1 1 0; min-height: 0; }
   .npl-start__art { min-height: 80px; }
 }
+
+/* 글자 150·200% 폰: 놀이 칸을 한 줄에 하나씩(그림 안 글자가 잘리지 않게) */
+@media (max-width: 599.98px) {
+  html:is([data-text-scale="150"], [data-text-scale="200"]) .npl-hub { grid-template-columns: minmax(0, 1fr); grid-template-areas: "quiz" "route" "twenty" "hidden" "order" "ball" "riddle" "rank"; }
+}
+
+/* 글자 150·200% 폰: 주간 막대 아래 이름만 17px 로 고정(막대 칸이 정해진 높이라 네 줄로 내려가면 겹침). 본문 16px 이상은 지킴 */
+@media (max-width: 599.98px) {
+  html:is([data-text-scale="150"], [data-text-scale="200"]) .npl-week__name { font-size: 17px; }
+}
