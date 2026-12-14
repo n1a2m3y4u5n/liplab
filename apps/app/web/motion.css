@@ -126,11 +126,15 @@ html:not(.mo-rm) .n-answer.is-wrong { animation: mo-wrong 240ms linear; }
 .n-ans-fx__sea { position: absolute; inset: 0; background: var(--fx-wash); animation: fx-rise 520ms var(--mo-ease-out) both; }
 .n-ans-fx__wave { position: absolute; left: 0; bottom: calc(100% - 1px); width: 200%; height: 14px; fill: var(--fx-wash); animation: fx-drift 720ms linear both; }
 .n-ans-fx__b { position: absolute; left: var(--x); bottom: 10%; width: var(--z); height: var(--z); border-radius: 50%; background: color-mix(in srgb, var(--n-screen) 70%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--fx-ink) 60%, transparent); opacity: 0; animation: fx-bubble 700ms var(--mo-ease-out) var(--d) both; }
-.n-ans-fx__mark { position: absolute; left: 50%; top: 50%; height: min(78%, 150px); aspect-ratio: 1; transform: translate(-50%, -50%); fill: none; stroke: var(--fx-ink); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1; opacity: 0.7; }
-.n-ans-fx__mark > * { animation: fx-draw 280ms var(--mo-ease-out) 80ms both; }
-.n-ans-fx.is-wrong .n-ans-fx__mark > * { animation-duration: 170ms; }
-.n-ans-fx.is-wrong .n-ans-fx__mark > :nth-child(2) { animation-delay: 230ms; }
-.n-ans-fx.is-reveal .n-ans-fx__mark > * { animation: none; }
+/* 색연필 O·X (nd.js PENCIL_O·PENCIL_X): 굵기가 변하는 획 + 종이 결 무늬(48px 타일, 미리 만든 그림이라 필터 계산 없음).
+   글자 뒤(z-index 0)에 깔린다 */
+.n-ans-fx__mark { position: absolute; left: 50%; top: 50%; height: min(80%, 150px); aspect-ratio: 1; transform: translate(-50%, -50%); overflow: visible;
+  --grain: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwAgMAAAAqbBEUAAAADFBMVEUAAAAAAAAAAAAAAAA16TeWAAAABHRSTlP/13gZZt0Y4AAAAhJJREFUeNoFwU1IFFEAwPH/e/t2ndbBeYubbLHYpGtsftBQRkm79twkjT40Kui4oFQHD0YX6TR+lBUdSgg6hZHdOuwh8BDYsBZIBS1BENRhrS4F4WBBG4n1+0XixBe/rtVQcpdNH9O2sPRBXza4wqoF0UPySHZh7fUikg9F+FLqM4QUZrpnIHkCX7k0FZWLBHLSlt/PZ8PhJV8XNjYVlew3od1AclhISrc7RGC5uPVGsV3sqZrRCD0yaGfihV0ixWSyaDz6GyNx7TJZTNIJXX5gBmfojFFP2dEhV9AXlLQgGqTt3ELmnEYyju8kRCKVA5dLIF4lbtJOVuMA6/Z61fGHJGd8zET/57JELDP9BmyR8/C5LF+2DegD/35UMiXWkFfxhfEkY54FDmDift++CaT4bXz0X/38/QYIqlql46GiA0ShzX4ndudxowbM6kB251CDrVq0NPrun+b0/nKdiNmYYnNifNnWROI78HGu5bn+WBdPA4awA/mAFKAVT5xAh8LOgIC48vzG5OwK4BdAEQtkDRhoVRrwyAOZhxJkJFXeZvCcUdfAlHItDzU3pqrgYmNhqYtTKCrMGoj5J6070EnrDZi8H+EpPCJVg8yIvNc1TH6qPmyQ81t7jzcFtMSO9vaopVvDrhlfPfbx7bMoc2YlkCkqhhIC9m6enU9Xq5Etvwj0qU+DAmEYgW6r7qcSoLXLf5WzjoQRHSV8AAAAAElFTkSuQmCC");
+  -webkit-mask-image: var(--grain); mask-image: var(--grain); -webkit-mask-size: 40px; mask-size: 40px; }
+.n-ans-fx__mark > g { opacity: 0.78; } /* 투명도는 묶음에 한 번만: 조각이 겹치는 이음새가 진해지지 않게 */
+.n-ans-fx__lead { fill: var(--fx-ink); }
+.n-ans-fx__mark mask path { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: fx-draw var(--t) linear var(--d) both; }
+.n-ans-fx.is-reveal .n-ans-fx__mark mask path { animation: none; }
 @keyframes fx-rise { from { transform: translateY(100%); } }
 @keyframes fx-drift { to { transform: translateX(-25%); } }
 @keyframes fx-bubble { 0% { opacity: 0; transform: translateY(0) scale(0.5); } 25% { opacity: 1; } 80% { opacity: 0.95; transform: translateY(-64px) scale(1); } 100% { opacity: 0; transform: translateY(-70px) scale(1.6); } }
@@ -138,7 +142,7 @@ html:not(.mo-rm) .n-answer.is-wrong { animation: mo-wrong 240ms linear; }
 /* 움직임 줄이기: 파도·거품 없이 면이 0.2초에 차오르고 O/X 는 바로 보인다 */
 html.mo-rm .n-ans-fx__wave, html.mo-rm .n-ans-fx__b { display: none; }
 html.mo-rm .n-ans-fx__sea { animation-name: mo-fade-in !important; animation-duration: 200ms !important; }
-html.mo-rm .n-ans-fx__mark > * { animation: none !important; }
+html.mo-rm .n-ans-fx__mark mask path { animation: none !important; }
 .n-answer .n-result { --mo-y: 6px; animation: mo-in var(--mo-micro) var(--mo-ease-out) both; }
 .n-answer .n-result__mark { --mo-s: var(--mo-pop); animation: mo-in 220ms var(--mo-ease-out) 40ms both; }
 
