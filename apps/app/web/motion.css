@@ -78,7 +78,7 @@ html.mo-vt-active .view.is-entering > * { animation: none !important; }
 .view.is-entering .mo-hero-expand { --mo-s: 0.975; animation: mo-in var(--mo-route-in) var(--mo-ease-out) both; }
 .mo-will-transform { will-change: transform, opacity; }
 /* 전환 뒤 초점을 받은 제목: 마우스로 왔으면 테두리 없이 */
-.view [data-mo-focus]:focus:not(:focus-visible) { outline: none; }
+.view [data-mo-focus]:focus, .view [data-mo-focus]:focus-visible { outline: none !important; } /* 누르는 곳이 아니라 테두리 없음(낭독기는 제목을 읽는다) */
 
 /* ---------- 3. 차례 등장 (탭 첫 화면 카드 · 답 칸 · 막대 · 칸) ---------- */
 :is(.n-page, .n-answers, .n-bars, .n-week, .n-gauge, .nr-letters, .nr-stacks, .nr-days, .nr-map) > :nth-child(2) { --mo-i: 1; }
@@ -177,3 +177,29 @@ html.mo-rm .view.is-entering.mo-dir-fade > * {
   animation-delay: 0ms !important;
 }
 html.mo-rm .n-over.is-leaving, html.mo-rm .n-over.is-leaving .n-win { animation-name: mo-fade-out !important; animation-duration: 120ms !important; }
+
+/* ---------- 9. 앱 전체 입체감 (B 부드러운 볼록) ----------
+   값은 nd.css 의 --n-raise-*. 누를 수 있는 칸은 볼록(올리면 2px 뜨고 누르면 1px 가라앉음),
+   누를 수 없는 정보 칸은 더 약한 볼록. 고른 상태(파란 테두리)·결과 상태는 원래 모양을 그대로 둔다. */
+:is(.n-btn:not(.is-main):not(.is-text):not(.is-white):not(.is-recording), .n-sq:not(.is-quit), .n-playbtn:not(.is-playing), .n-pick__opt:not([aria-pressed="true"]):not([aria-checked="true"]):not([aria-selected="true"]):not([aria-current="true"]), .np-pair:not(.is-soon), .ns-me, .nr-map button.nr-jamo):not(:disabled) {
+  background: var(--n-raise-face); box-shadow: var(--n-raise-shadow); transition: var(--n-raise-move), background-color 150ms var(--n-ease);
+}
+:is(.n-btn.is-white, .n-sq.is-quit, .n-gear:not([aria-expanded="true"]), .n-answer:not([class*=" is-"]), .nc-item:not([aria-pressed="true"]), .ns-size:not([aria-pressed="true"]):not([aria-checked="true"])):not(:disabled) {
+  background: var(--n-screen); border-color: transparent; box-shadow: var(--n-raise-white); transition: var(--n-raise-move), background-color 150ms var(--n-ease);
+}
+:is(.n-btn.is-main, .n-round:not(.is-white):not(.is-recording)):not(:disabled) {
+  background: var(--n-raise-blue-face); box-shadow: var(--n-raise-blue-shadow); transition: var(--n-raise-move);
+}
+:is(.n-card, .ns-card, .ns-acct, .ns-tile) { box-shadow: var(--n-raise-soft); }
+@media (hover: hover) {
+  :is(.n-btn:not(.is-text), .n-sq, .n-playbtn, .np-pair, .ns-me, .nr-map button.nr-jamo, .n-round, .n-gear, .nc-item, .ns-size):not(:disabled):hover { transform: translateY(-2px); }
+  .n-answer:not([class*=" is-"]):not(:disabled):hover { transform: translateY(-2px); box-shadow: var(--n-raise-white-up), inset 0 0 0 1.5px var(--n-blue); }
+  :is(.n-btn.is-main, .n-round:not(.is-white):not(.is-recording)):not(:disabled):hover { background: var(--n-raise-blue-face); }
+}
+:is(.n-btn:not(.is-main):not(.is-text):not(.is-white), .n-sq:not(.is-quit), .n-playbtn, .n-pick__opt, .np-pair, .ns-me, .nr-map button.nr-jamo):not(:disabled):active {
+  transform: translateY(1px); background: var(--n-raise-face-down); box-shadow: var(--n-raise-shadow-down);
+}
+:is(.n-btn.is-white, .n-sq.is-quit, .n-gear, .n-answer, .nc-item, .ns-size):not(:disabled):active { transform: translateY(1px); box-shadow: var(--n-raise-white-down); }
+:is(.n-btn.is-main, .n-round:not(.is-white)):not(:disabled):active { transform: translateY(1px) scale(0.99); background: var(--n-raise-blue-face); box-shadow: var(--n-raise-blue-down); }
+html.mo-rm :is(.n-btn, .n-sq, .n-playbtn, .n-pick__opt, .np-pair, .ns-me, .nr-jamo, .n-round, .n-gear, .n-answer, .nc-item, .ns-size) { transform: none !important; }
+
