@@ -105,3 +105,8 @@
   .np-cmp.np-mouth .n-face { --np-y: -43%; --np-s: 1.86; }
   .np-pairs6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* 소리가 아직 다 없는 짝: 누를 수 없고 '곧 열려요'만 보인다. 색이 아니라 글로 알린다 */
+.np-pair.is-soon { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; background: var(--n-screen); box-shadow: inset 0 0 0 2px var(--n-line); color: var(--n-ink); }
+.np-pair__soon { font-weight: 500; }
+.lq-tag { margin-top: 8px; }

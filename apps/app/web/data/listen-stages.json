@@ -1,0 +1,3637 @@
+{
+ "version": 1,
+ "note": "듣기 단계와 소리 짝. ready 인 짝만 화면에서 열린다. 소리는 기계로 만든 음성(Ming-3.0)이고 파일은 /dev-tts/<key>.(m4a|ogg)로 받는다(git 밖). humanRecordingWanted 는 사람 녹음으로 바꿀 자리.",
+ "engine": "Ming-3.0-tts-0.5B",
+ "stages": {
+  "listen-1": {
+   "title": "소리 알아차리기",
+   "files": [
+    "be6b235a02746233.m4a",
+    "be6b235a02746233.ogg",
+    "4118d67c96ecf149.m4a",
+    "4118d67c96ecf149.ogg",
+    "6c0cd2af1e1b5cc0.m4a",
+    "6c0cd2af1e1b5cc0.ogg",
+    "69d9f41b119819cd.m4a",
+    "69d9f41b119819cd.ogg",
+    "9a0f8a6048c53ee0.m4a",
+    "9a0f8a6048c53ee0.ogg"
+   ]
+  },
+  "listen-2": {
+   "title": "모음",
+   "files": [
+    "be6b235a02746233.m4a",
+    "be6b235a02746233.ogg",
+    "6c0cd2af1e1b5cc0.m4a",
+    "6c0cd2af1e1b5cc0.ogg",
+    "4118d67c96ecf149.m4a",
+    "4118d67c96ecf149.ogg",
+    "196c53c8f98a5eee.m4a",
+    "196c53c8f98a5eee.ogg",
+    "4a3ea882accca7d8.m4a",
+    "4a3ea882accca7d8.ogg",
+    "963156802b45e18b.m4a",
+    "963156802b45e18b.ogg",
+    "735c1e670f007025.m4a",
+    "735c1e670f007025.ogg",
+    "08906e22553d385c.m4a",
+    "08906e22553d385c.ogg",
+    "77f4df2c9b001f41.m4a",
+    "77f4df2c9b001f41.ogg",
+    "e8762a25919bae2e.m4a",
+    "e8762a25919bae2e.ogg",
+    "71c706d652114993.m4a",
+    "71c706d652114993.ogg"
+   ]
+  },
+  "listen-3": {
+   "title": "자음",
+   "files": [
+    "9b7d34baf22d78dc.m4a",
+    "9b7d34baf22d78dc.ogg",
+    "ec488add9d1dbf8d.m4a",
+    "ec488add9d1dbf8d.ogg",
+    "c94aacfd9480466a.m4a",
+    "c94aacfd9480466a.ogg",
+    "811e029344582f58.m4a",
+    "811e029344582f58.ogg",
+    "2f4621ed195af973.m4a",
+    "2f4621ed195af973.ogg",
+    "efd23dd5edb260c8.m4a",
+    "efd23dd5edb260c8.ogg",
+    "a862646b2e3bfdb4.m4a",
+    "a862646b2e3bfdb4.ogg",
+    "9e4bb560ba94ddb5.m4a",
+    "9e4bb560ba94ddb5.ogg",
+    "9867f2e28aaff5a9.m4a",
+    "9867f2e28aaff5a9.ogg",
+    "4c537d1314627e3c.m4a",
+    "4c537d1314627e3c.ogg",
+    "db4f4e1c81a62e5d.m4a",
+    "db4f4e1c81a62e5d.ogg",
+    "7dcadffb9083f29e.m4a",
+    "7dcadffb9083f29e.ogg",
+    "2f3a267165702c7d.m4a",
+    "2f3a267165702c7d.ogg",
+    "8198fd54dd02ae6c.m4a",
+    "8198fd54dd02ae6c.ogg",
+    "27916ecc49ecdbeb.m4a",
+    "27916ecc49ecdbeb.ogg",
+    "962b85a6b0bbce04.m4a",
+    "962b85a6b0bbce04.ogg",
+    "3dc903222d1be714.m4a",
+    "3dc903222d1be714.ogg",
+    "89ee069631db831f.m4a",
+    "89ee069631db831f.ogg"
+   ]
+  },
+  "listen-4": {
+   "title": "낱말과 숫자",
+   "files": [
+    "df4db2933c8046a5.m4a",
+    "df4db2933c8046a5.ogg",
+    "f45277c6441fd13a.m4a",
+    "f45277c6441fd13a.ogg",
+    "22dc88963b989564.m4a",
+    "22dc88963b989564.ogg",
+    "1283cbaee7242813.m4a",
+    "1283cbaee7242813.ogg",
+    "7ae1a5a07dbce84f.m4a",
+    "7ae1a5a07dbce84f.ogg",
+    "d9e3afc203fdd089.m4a",
+    "d9e3afc203fdd089.ogg",
+    "375c1436c3be5521.m4a",
+    "375c1436c3be5521.ogg",
+    "987f733776e4df2a.m4a",
+    "987f733776e4df2a.ogg",
+    "dcd39bc837658f6d.m4a",
+    "dcd39bc837658f6d.ogg",
+    "b2ef4205cd0ebcc2.m4a",
+    "b2ef4205cd0ebcc2.ogg",
+    "c012a7cc82bc0c73.m4a",
+    "c012a7cc82bc0c73.ogg",
+    "2755aa4baecf1515.m4a",
+    "2755aa4baecf1515.ogg",
+    "b933922e49c03605.m4a",
+    "b933922e49c03605.ogg",
+    "cb6ba5f69ed4ab8c.m4a",
+    "cb6ba5f69ed4ab8c.ogg",
+    "a276ca30e08f3a47.m4a",
+    "a276ca30e08f3a47.ogg",
+    "23ae6f647e178bf9.m4a",
+    "23ae6f647e178bf9.ogg",
+    "d0daa9115064ed14.m4a",
+    "d0daa9115064ed14.ogg",
+    "bf7a744724f3824f.m4a",
+    "bf7a744724f3824f.ogg",
+    "f0d55954013f2e70.m4a",
+    "f0d55954013f2e70.ogg",
+    "dd410749b82a599b.m4a",
+    "dd410749b82a599b.ogg",
+    "c5c50b3640b17b73.m4a",
+    "c5c50b3640b17b73.ogg",
+    "5596909fdb159264.m4a",
+    "5596909fdb159264.ogg",
+    "21f4fecae52a6ca3.m4a",
+    "21f4fecae52a6ca3.ogg",
+    "406d666aa3126d2d.m4a",
+    "406d666aa3126d2d.ogg",
+    "ee8cc5734aa426da.m4a",
+    "ee8cc5734aa426da.ogg",
+    "1f6b5a095a297ff8.m4a",
+    "1f6b5a095a297ff8.ogg",
+    "77661ec1e1a0c6e7.m4a",
+    "77661ec1e1a0c6e7.ogg",
+    "36742cfedb3bd1b5.m4a",
+    "36742cfedb3bd1b5.ogg",
+    "8570dc911c6ea8ba.m4a",
+    "8570dc911c6ea8ba.ogg",
+    "4c1e3a3f27e18cd8.m4a",
+    "4c1e3a3f27e18cd8.ogg",
+    "c2016148d19932a1.m4a",
+    "c2016148d19932a1.ogg",
+    "912ecc0dc2694976.m4a",
+    "912ecc0dc2694976.ogg",
+    "669cabc2661cb152.m4a",
+    "669cabc2661cb152.ogg",
+    "6105bf3bdd78b966.m4a",
+    "6105bf3bdd78b966.ogg",
+    "6ee08df80a74242d.m4a",
+    "6ee08df80a74242d.ogg",
+    "ca9ce304fa27bdaa.m4a",
+    "ca9ce304fa27bdaa.ogg",
+    "d51aaee8cf8fd8f7.m4a",
+    "d51aaee8cf8fd8f7.ogg",
+    "7cf567877da05376.m4a",
+    "7cf567877da05376.ogg",
+    "509ce9b164db34e1.m4a",
+    "509ce9b164db34e1.ogg",
+    "0ba1ca34ac3cfaa2.m4a",
+    "0ba1ca34ac3cfaa2.ogg",
+    "c6555c6314fb597f.m4a",
+    "c6555c6314fb597f.ogg",
+    "b054d0a0d2daa621.m4a",
+    "b054d0a0d2daa621.ogg",
+    "c58a1c645890d7a9.m4a",
+    "c58a1c645890d7a9.ogg"
+   ]
+  },
+  "listen-5": {
+   "title": "문장",
+   "files": [
+    "9743102efe6fb25b.m4a",
+    "9743102efe6fb25b.ogg",
+    "02548ec24efc370b.m4a",
+    "02548ec24efc370b.ogg",
+    "dfd23aa8dd8c4e1b.m4a",
+    "dfd23aa8dd8c4e1b.ogg",
+    "9ecd87d84d7b7e9b.m4a",
+    "9ecd87d84d7b7e9b.ogg",
+    "a0eb49b99e69eb3d.m4a",
+    "a0eb49b99e69eb3d.ogg",
+    "037204dae4a5c7e0.m4a",
+    "037204dae4a5c7e0.ogg",
+    "4183c6fb8d3ae30e.m4a",
+    "4183c6fb8d3ae30e.ogg",
+    "fd8a99f5ca236ba8.m4a",
+    "fd8a99f5ca236ba8.ogg",
+    "eb2c90e1b7c34559.m4a",
+    "eb2c90e1b7c34559.ogg",
+    "7074a3187094d4ea.m4a",
+    "7074a3187094d4ea.ogg",
+    "408ddbf2e66a95ad.m4a",
+    "408ddbf2e66a95ad.ogg",
+    "0c103b75a9e930e3.m4a",
+    "0c103b75a9e930e3.ogg",
+    "3a87f9c30aedb6a9.m4a",
+    "3a87f9c30aedb6a9.ogg",
+    "267292e14ef0a6b8.m4a",
+    "267292e14ef0a6b8.ogg",
+    "69bc9cca1bf753c2.m4a",
+    "69bc9cca1bf753c2.ogg",
+    "962d7524b8cd44f6.m4a",
+    "962d7524b8cd44f6.ogg",
+    "689d5fba22af01f1.m4a",
+    "689d5fba22af01f1.ogg",
+    "f710a0e216c60957.m4a",
+    "f710a0e216c60957.ogg",
+    "ab5ee0288c9fd344.m4a",
+    "ab5ee0288c9fd344.ogg",
+    "b4857593ed4ca03c.m4a",
+    "b4857593ed4ca03c.ogg",
+    "cc817b468b4966d1.m4a",
+    "cc817b468b4966d1.ogg",
+    "a8966d5d5d0d818e.m4a",
+    "a8966d5d5d0d818e.ogg",
+    "f3a53271e04d6f43.m4a",
+    "f3a53271e04d6f43.ogg",
+    "3658ffd36136f73f.m4a",
+    "3658ffd36136f73f.ogg"
+   ]
+  },
+  "listen-6": {
+   "title": "실생활",
+   "files": []
+  }
+ },
+ "steps": [
+  {
+   "n": 1,
+   "id": "listen-1",
+   "title": "소리 알아차리기",
+   "ready": 2,
+   "total": 12,
+   "pairs": [
+    "L0-0",
+    "L0-1",
+    "L0-2",
+    "L0-3",
+    "L0-4",
+    "L0-5",
+    "L1-0",
+    "L1-1",
+    "L1-2",
+    "L1-3",
+    "L1-4",
+    "L1-5"
+   ]
+  },
+  {
+   "n": 2,
+   "id": "listen-2",
+   "title": "모음",
+   "ready": 8,
+   "total": 8,
+   "pairs": [
+    "L2-0",
+    "L2-1",
+    "L2-2",
+    "L2-3",
+    "L2-4",
+    "L2-5",
+    "L2-6",
+    "L2-7"
+   ]
+  },
+  {
+   "n": 3,
+   "id": "listen-3",
+   "title": "자음",
+   "ready": 12,
+   "total": 12,
+   "pairs": [
+    "L3-0",
+    "L3-1",
+    "L3-2",
+    "L3-3",
+    "L3-4",
+    "L3-5",
+    "L3-6",
+    "L3-7",
+    "L3-8",
+    "L3-9",
+    "L3-10",
+    "L3-11"
+   ]
+  },
+  {
+   "n": 4,
+   "id": "listen-4",
+   "title": "낱말과 숫자",
+   "ready": 11,
+   "total": 11,
+   "pairs": [
+    "L4-0",
+    "L4-1",
+    "L4-2",
+    "L4-3",
+    "L4-4",
+    "L4-5",
+    "L7-0",
+    "L7-1",
+    "L7-2",
+    "L7-3",
+    "L7-4"
+   ]
+  },
+  {
+   "n": 5,
+   "id": "listen-5",
+   "title": "문장",
+   "ready": 5,
+   "total": 5,
+   "pairs": [
+    "L5-0",
+    "L5-1",
+    "L5-2",
+    "L5-3",
+    "L5-4"
+   ]
+  },
+  {
+   "n": 6,
+   "id": "listen-6",
+   "title": "실생활",
+   "ready": 0,
+   "total": 3,
+   "pairs": [
+    "L6-0",
+    "L6-1",
+    "L6-2"
+   ]
+  }
+ ],
+ "pairs": [
+  {
+   "id": "L0-0",
+   "unit": "L0",
+   "step": "있음·없음",
+   "set": [
+    "초인종",
+    "조용함"
+   ],
+   "band": "mid",
+   "ready": false,
+   "reason": "device",
+   "missing": [],
+   "items": [],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L0-1",
+   "unit": "L0",
+   "step": "무슨 소리",
+   "set": [
+    "초인종",
+    "전화벨"
+   ],
+   "band": "high",
+   "ready": false,
+   "reason": "device",
+   "missing": [],
+   "items": [],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L0-2",
+   "unit": "L0",
+   "step": "무슨 소리",
+   "set": [
+    "물 끓는 소리",
+    "알람"
+   ],
+   "band": "high",
+   "ready": false,
+   "reason": "device",
+   "missing": [],
+   "items": [],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L0-3",
+   "unit": "L0",
+   "step": "무슨 소리",
+   "set": [
+    "문 두드림",
+    "이름 부름"
+   ],
+   "band": "low",
+   "ready": false,
+   "reason": "device",
+   "missing": [],
+   "items": [],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L0-4",
+   "unit": "L0",
+   "step": "소리 수·길이",
+   "set": [
+    "한 번",
+    "두 번"
+   ],
+   "band": "low",
+   "ready": false,
+   "reason": "device",
+   "missing": [],
+   "items": [],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L0-5",
+   "unit": "L0",
+   "step": "소리 수·길이",
+   "set": [
+    "길게",
+    "짧게"
+   ],
+   "band": "low",
+   "ready": false,
+   "reason": "device",
+   "missing": [],
+   "items": [],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L1-0",
+   "unit": "L1",
+   "step": "음절 수",
+   "set": [
+    "가",
+    "가나"
+   ],
+   "band": "low",
+   "ready": false,
+   "reason": "no-sound",
+   "missing": [
+    "가나"
+   ],
+   "items": [],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L1-1",
+   "unit": "L1",
+   "step": "음절 수",
+   "set": [
+    "가나",
+    "가나다"
+   ],
+   "band": "low",
+   "ready": false,
+   "reason": "no-sound",
+   "missing": [
+    "가나",
+    "가나다"
+   ],
+   "items": [],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L1-2",
+   "unit": "L1",
+   "step": "길이",
+   "set": [
+    "아",
+    "아—"
+   ],
+   "band": "low",
+   "ready": false,
+   "reason": "no-sound",
+   "missing": [
+    "아—"
+   ],
+   "items": [],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L1-3",
+   "unit": "L1",
+   "step": "높낮이",
+   "set": [
+    "네?",
+    "네."
+   ],
+   "band": "low",
+   "ready": false,
+   "reason": "no-sound",
+   "missing": [
+    "네?",
+    "네."
+   ],
+   "items": [],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L1-4",
+   "unit": "L1",
+   "step": "Ling-6",
+   "set": [
+    "아",
+    "우",
+    "이"
+   ],
+   "band": "mid",
+   "ready": true,
+   "items": [
+    {
+     "play": "아",
+     "answer": "아",
+     "options": [
+      "아",
+      "우",
+      "이"
+     ]
+    },
+    {
+     "play": "우",
+     "answer": "우",
+     "options": [
+      "아",
+      "우",
+      "이"
+     ]
+    },
+    {
+     "play": "이",
+     "answer": "이",
+     "options": [
+      "아",
+      "우",
+      "이"
+     ]
+    },
+    {
+     "play": "아",
+     "answer": "아",
+     "options": [
+      "아",
+      "우",
+      "이"
+     ]
+    },
+    {
+     "play": "우",
+     "answer": "우",
+     "options": [
+      "아",
+      "우",
+      "이"
+     ]
+    },
+    {
+     "play": "이",
+     "answer": "이",
+     "options": [
+      "아",
+      "우",
+      "이"
+     ]
+    },
+    {
+     "play": "아",
+     "answer": "아",
+     "options": [
+      "아",
+      "우",
+      "이"
+     ]
+    },
+    {
+     "play": "우",
+     "answer": "우",
+     "options": [
+      "아",
+      "우",
+      "이"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": true
+  },
+  {
+   "id": "L1-5",
+   "unit": "L1",
+   "step": "Ling-6",
+   "set": [
+    "쉬",
+    "스"
+   ],
+   "band": "high",
+   "ready": true,
+   "items": [
+    {
+     "play": "쉬",
+     "answer": "쉬",
+     "options": [
+      "쉬",
+      "스"
+     ]
+    },
+    {
+     "play": "스",
+     "answer": "스",
+     "options": [
+      "쉬",
+      "스"
+     ]
+    },
+    {
+     "play": "쉬",
+     "answer": "쉬",
+     "options": [
+      "쉬",
+      "스"
+     ]
+    },
+    {
+     "play": "스",
+     "answer": "스",
+     "options": [
+      "쉬",
+      "스"
+     ]
+    },
+    {
+     "play": "쉬",
+     "answer": "쉬",
+     "options": [
+      "쉬",
+      "스"
+     ]
+    },
+    {
+     "play": "스",
+     "answer": "스",
+     "options": [
+      "쉬",
+      "스"
+     ]
+    },
+    {
+     "play": "쉬",
+     "answer": "쉬",
+     "options": [
+      "쉬",
+      "스"
+     ]
+    },
+    {
+     "play": "스",
+     "answer": "스",
+     "options": [
+      "쉬",
+      "스"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L2-0",
+   "unit": "L2",
+   "step": "큰 대조",
+   "set": [
+    "ㅏ",
+    "ㅣ"
+   ],
+   "band": "mid",
+   "ready": true,
+   "items": [
+    {
+     "play": "아",
+     "answer": "아",
+     "options": [
+      "아",
+      "이"
+     ]
+    },
+    {
+     "play": "이",
+     "answer": "이",
+     "options": [
+      "아",
+      "이"
+     ]
+    },
+    {
+     "play": "아",
+     "answer": "아",
+     "options": [
+      "아",
+      "이"
+     ]
+    },
+    {
+     "play": "이",
+     "answer": "이",
+     "options": [
+      "아",
+      "이"
+     ]
+    },
+    {
+     "play": "아",
+     "answer": "아",
+     "options": [
+      "아",
+      "이"
+     ]
+    },
+    {
+     "play": "이",
+     "answer": "이",
+     "options": [
+      "아",
+      "이"
+     ]
+    },
+    {
+     "play": "아",
+     "answer": "아",
+     "options": [
+      "아",
+      "이"
+     ]
+    },
+    {
+     "play": "이",
+     "answer": "이",
+     "options": [
+      "아",
+      "이"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L2-1",
+   "unit": "L2",
+   "step": "큰 대조",
+   "set": [
+    "ㅏ",
+    "ㅜ"
+   ],
+   "band": "low",
+   "ready": true,
+   "items": [
+    {
+     "play": "아",
+     "answer": "아",
+     "options": [
+      "아",
+      "우"
+     ]
+    },
+    {
+     "play": "우",
+     "answer": "우",
+     "options": [
+      "아",
+      "우"
+     ]
+    },
+    {
+     "play": "아",
+     "answer": "아",
+     "options": [
+      "아",
+      "우"
+     ]
+    },
+    {
+     "play": "우",
+     "answer": "우",
+     "options": [
+      "아",
+      "우"
+     ]
+    },
+    {
+     "play": "아",
+     "answer": "아",
+     "options": [
+      "아",
+      "우"
+     ]
+    },
+    {
+     "play": "우",
+     "answer": "우",
+     "options": [
+      "아",
+      "우"
+     ]
+    },
+    {
+     "play": "아",
+     "answer": "아",
+     "options": [
+      "아",
+      "우"
+     ]
+    },
+    {
+     "play": "우",
+     "answer": "우",
+     "options": [
+      "아",
+      "우"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": true
+  },
+  {
+   "id": "L2-2",
+   "unit": "L2",
+   "step": "큰 대조",
+   "set": [
+    "ㅣ",
+    "ㅜ"
+   ],
+   "band": "mid",
+   "ready": true,
+   "items": [
+    {
+     "play": "이",
+     "answer": "이",
+     "options": [
+      "이",
+      "우"
+     ]
+    },
+    {
+     "play": "우",
+     "answer": "우",
+     "options": [
+      "이",
+      "우"
+     ]
+    },
+    {
+     "play": "이",
+     "answer": "이",
+     "options": [
+      "이",
+      "우"
+     ]
+    },
+    {
+     "play": "우",
+     "answer": "우",
+     "options": [
+      "이",
+      "우"
+     ]
+    },
+    {
+     "play": "이",
+     "answer": "이",
+     "options": [
+      "이",
+      "우"
+     ]
+    },
+    {
+     "play": "우",
+     "answer": "우",
+     "options": [
+      "이",
+      "우"
+     ]
+    },
+    {
+     "play": "이",
+     "answer": "이",
+     "options": [
+      "이",
+      "우"
+     ]
+    },
+    {
+     "play": "우",
+     "answer": "우",
+     "options": [
+      "이",
+      "우"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": true
+  },
+  {
+   "id": "L2-3",
+   "unit": "L2",
+   "step": "작은 대조",
+   "set": [
+    "ㅓ",
+    "ㅗ"
+   ],
+   "band": "low",
+   "ready": true,
+   "items": [
+    {
+     "play": "어",
+     "answer": "어",
+     "options": [
+      "어",
+      "오"
+     ]
+    },
+    {
+     "play": "오",
+     "answer": "오",
+     "options": [
+      "어",
+      "오"
+     ]
+    },
+    {
+     "play": "어",
+     "answer": "어",
+     "options": [
+      "어",
+      "오"
+     ]
+    },
+    {
+     "play": "오",
+     "answer": "오",
+     "options": [
+      "어",
+      "오"
+     ]
+    },
+    {
+     "play": "어",
+     "answer": "어",
+     "options": [
+      "어",
+      "오"
+     ]
+    },
+    {
+     "play": "오",
+     "answer": "오",
+     "options": [
+      "어",
+      "오"
+     ]
+    },
+    {
+     "play": "어",
+     "answer": "어",
+     "options": [
+      "어",
+      "오"
+     ]
+    },
+    {
+     "play": "오",
+     "answer": "오",
+     "options": [
+      "어",
+      "오"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": true
+  },
+  {
+   "id": "L2-4",
+   "unit": "L2",
+   "step": "작은 대조",
+   "set": [
+    "ㅐ",
+    "ㅔ"
+   ],
+   "band": "mid",
+   "ready": true,
+   "items": [
+    {
+     "play": "애",
+     "answer": "애",
+     "options": [
+      "애",
+      "에"
+     ]
+    },
+    {
+     "play": "에",
+     "answer": "에",
+     "options": [
+      "애",
+      "에"
+     ]
+    },
+    {
+     "play": "애",
+     "answer": "애",
+     "options": [
+      "애",
+      "에"
+     ]
+    },
+    {
+     "play": "에",
+     "answer": "에",
+     "options": [
+      "애",
+      "에"
+     ]
+    },
+    {
+     "play": "애",
+     "answer": "애",
+     "options": [
+      "애",
+      "에"
+     ]
+    },
+    {
+     "play": "에",
+     "answer": "에",
+     "options": [
+      "애",
+      "에"
+     ]
+    },
+    {
+     "play": "애",
+     "answer": "애",
+     "options": [
+      "애",
+      "에"
+     ]
+    },
+    {
+     "play": "에",
+     "answer": "에",
+     "options": [
+      "애",
+      "에"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": true
+  },
+  {
+   "id": "L2-5",
+   "unit": "L2",
+   "step": "작은 대조",
+   "set": [
+    "ㅜ",
+    "ㅡ"
+   ],
+   "band": "low",
+   "ready": true,
+   "items": [
+    {
+     "play": "우",
+     "answer": "우",
+     "options": [
+      "우",
+      "으"
+     ]
+    },
+    {
+     "play": "으",
+     "answer": "으",
+     "options": [
+      "우",
+      "으"
+     ]
+    },
+    {
+     "play": "우",
+     "answer": "우",
+     "options": [
+      "우",
+      "으"
+     ]
+    },
+    {
+     "play": "으",
+     "answer": "으",
+     "options": [
+      "우",
+      "으"
+     ]
+    },
+    {
+     "play": "우",
+     "answer": "우",
+     "options": [
+      "우",
+      "으"
+     ]
+    },
+    {
+     "play": "으",
+     "answer": "으",
+     "options": [
+      "우",
+      "으"
+     ]
+    },
+    {
+     "play": "우",
+     "answer": "우",
+     "options": [
+      "우",
+      "으"
+     ]
+    },
+    {
+     "play": "으",
+     "answer": "으",
+     "options": [
+      "우",
+      "으"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": true
+  },
+  {
+   "id": "L2-6",
+   "unit": "L2",
+   "step": "이중모음",
+   "set": [
+    "ㅑ",
+    "ㅛ"
+   ],
+   "band": "low",
+   "ready": true,
+   "items": [
+    {
+     "play": "야",
+     "answer": "야",
+     "options": [
+      "야",
+      "요"
+     ]
+    },
+    {
+     "play": "요",
+     "answer": "요",
+     "options": [
+      "야",
+      "요"
+     ]
+    },
+    {
+     "play": "야",
+     "answer": "야",
+     "options": [
+      "야",
+      "요"
+     ]
+    },
+    {
+     "play": "요",
+     "answer": "요",
+     "options": [
+      "야",
+      "요"
+     ]
+    },
+    {
+     "play": "야",
+     "answer": "야",
+     "options": [
+      "야",
+      "요"
+     ]
+    },
+    {
+     "play": "요",
+     "answer": "요",
+     "options": [
+      "야",
+      "요"
+     ]
+    },
+    {
+     "play": "야",
+     "answer": "야",
+     "options": [
+      "야",
+      "요"
+     ]
+    },
+    {
+     "play": "요",
+     "answer": "요",
+     "options": [
+      "야",
+      "요"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": true
+  },
+  {
+   "id": "L2-7",
+   "unit": "L2",
+   "step": "이중모음",
+   "set": [
+    "ㅛ",
+    "ㅠ"
+   ],
+   "band": "low",
+   "ready": true,
+   "items": [
+    {
+     "play": "요",
+     "answer": "요",
+     "options": [
+      "요",
+      "유"
+     ]
+    },
+    {
+     "play": "유",
+     "answer": "유",
+     "options": [
+      "요",
+      "유"
+     ]
+    },
+    {
+     "play": "요",
+     "answer": "요",
+     "options": [
+      "요",
+      "유"
+     ]
+    },
+    {
+     "play": "유",
+     "answer": "유",
+     "options": [
+      "요",
+      "유"
+     ]
+    },
+    {
+     "play": "요",
+     "answer": "요",
+     "options": [
+      "요",
+      "유"
+     ]
+    },
+    {
+     "play": "유",
+     "answer": "유",
+     "options": [
+      "요",
+      "유"
+     ]
+    },
+    {
+     "play": "요",
+     "answer": "요",
+     "options": [
+      "요",
+      "유"
+     ]
+    },
+    {
+     "play": "유",
+     "answer": "유",
+     "options": [
+      "요",
+      "유"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": true
+  },
+  {
+   "id": "L3-0",
+   "unit": "L3",
+   "step": "방식",
+   "set": [
+    "ㅁ",
+    "ㅅ",
+    "ㄷ"
+   ],
+   "band": "high",
+   "ready": true,
+   "items": [
+    {
+     "play": "마",
+     "answer": "마",
+     "options": [
+      "마",
+      "사",
+      "다"
+     ]
+    },
+    {
+     "play": "사",
+     "answer": "사",
+     "options": [
+      "마",
+      "사",
+      "다"
+     ]
+    },
+    {
+     "play": "다",
+     "answer": "다",
+     "options": [
+      "마",
+      "사",
+      "다"
+     ]
+    },
+    {
+     "play": "마",
+     "answer": "마",
+     "options": [
+      "마",
+      "사",
+      "다"
+     ]
+    },
+    {
+     "play": "사",
+     "answer": "사",
+     "options": [
+      "마",
+      "사",
+      "다"
+     ]
+    },
+    {
+     "play": "다",
+     "answer": "다",
+     "options": [
+      "마",
+      "사",
+      "다"
+     ]
+    },
+    {
+     "play": "마",
+     "answer": "마",
+     "options": [
+      "마",
+      "사",
+      "다"
+     ]
+    },
+    {
+     "play": "사",
+     "answer": "사",
+     "options": [
+      "마",
+      "사",
+      "다"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": true
+  },
+  {
+   "id": "L3-1",
+   "unit": "L3",
+   "step": "방식",
+   "set": [
+    "ㄴ",
+    "ㄷ"
+   ],
+   "band": "mid",
+   "ready": true,
+   "items": [
+    {
+     "play": "나",
+     "answer": "나",
+     "options": [
+      "나",
+      "다"
+     ]
+    },
+    {
+     "play": "다",
+     "answer": "다",
+     "options": [
+      "나",
+      "다"
+     ]
+    },
+    {
+     "play": "나",
+     "answer": "나",
+     "options": [
+      "나",
+      "다"
+     ]
+    },
+    {
+     "play": "다",
+     "answer": "다",
+     "options": [
+      "나",
+      "다"
+     ]
+    },
+    {
+     "play": "나",
+     "answer": "나",
+     "options": [
+      "나",
+      "다"
+     ]
+    },
+    {
+     "play": "다",
+     "answer": "다",
+     "options": [
+      "나",
+      "다"
+     ]
+    },
+    {
+     "play": "나",
+     "answer": "나",
+     "options": [
+      "나",
+      "다"
+     ]
+    },
+    {
+     "play": "다",
+     "answer": "다",
+     "options": [
+      "나",
+      "다"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": true
+  },
+  {
+   "id": "L3-2",
+   "unit": "L3",
+   "step": "위치",
+   "set": [
+    "ㅁ",
+    "ㄴ"
+   ],
+   "band": "low",
+   "ready": true,
+   "items": [
+    {
+     "play": "마",
+     "answer": "마",
+     "options": [
+      "마",
+      "나"
+     ]
+    },
+    {
+     "play": "나",
+     "answer": "나",
+     "options": [
+      "마",
+      "나"
+     ]
+    },
+    {
+     "play": "마",
+     "answer": "마",
+     "options": [
+      "마",
+      "나"
+     ]
+    },
+    {
+     "play": "나",
+     "answer": "나",
+     "options": [
+      "마",
+      "나"
+     ]
+    },
+    {
+     "play": "마",
+     "answer": "마",
+     "options": [
+      "마",
+      "나"
+     ]
+    },
+    {
+     "play": "나",
+     "answer": "나",
+     "options": [
+      "마",
+      "나"
+     ]
+    },
+    {
+     "play": "마",
+     "answer": "마",
+     "options": [
+      "마",
+      "나"
+     ]
+    },
+    {
+     "play": "나",
+     "answer": "나",
+     "options": [
+      "마",
+      "나"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": true
+  },
+  {
+   "id": "L3-3",
+   "unit": "L3",
+   "step": "위치",
+   "set": [
+    "ㅂ",
+    "ㄷ",
+    "ㄱ"
+   ],
+   "band": "mid",
+   "ready": true,
+   "items": [
+    {
+     "play": "바",
+     "answer": "바",
+     "options": [
+      "바",
+      "다",
+      "가"
+     ]
+    },
+    {
+     "play": "다",
+     "answer": "다",
+     "options": [
+      "바",
+      "다",
+      "가"
+     ]
+    },
+    {
+     "play": "가",
+     "answer": "가",
+     "options": [
+      "바",
+      "다",
+      "가"
+     ]
+    },
+    {
+     "play": "바",
+     "answer": "바",
+     "options": [
+      "바",
+      "다",
+      "가"
+     ]
+    },
+    {
+     "play": "다",
+     "answer": "다",
+     "options": [
+      "바",
+      "다",
+      "가"
+     ]
+    },
+    {
+     "play": "가",
+     "answer": "가",
+     "options": [
+      "바",
+      "다",
+      "가"
+     ]
+    },
+    {
+     "play": "바",
+     "answer": "바",
+     "options": [
+      "바",
+      "다",
+      "가"
+     ]
+    },
+    {
+     "play": "다",
+     "answer": "다",
+     "options": [
+      "바",
+      "다",
+      "가"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": true
+  },
+  {
+   "id": "L3-4",
+   "unit": "L3",
+   "step": "높은 소리",
+   "set": [
+    "ㅅ",
+    "ㅈ"
+   ],
+   "band": "high",
+   "ready": true,
+   "items": [
+    {
+     "play": "사",
+     "answer": "사",
+     "options": [
+      "사",
+      "자"
+     ]
+    },
+    {
+     "play": "자",
+     "answer": "자",
+     "options": [
+      "사",
+      "자"
+     ]
+    },
+    {
+     "play": "사",
+     "answer": "사",
+     "options": [
+      "사",
+      "자"
+     ]
+    },
+    {
+     "play": "자",
+     "answer": "자",
+     "options": [
+      "사",
+      "자"
+     ]
+    },
+    {
+     "play": "사",
+     "answer": "사",
+     "options": [
+      "사",
+      "자"
+     ]
+    },
+    {
+     "play": "자",
+     "answer": "자",
+     "options": [
+      "사",
+      "자"
+     ]
+    },
+    {
+     "play": "사",
+     "answer": "사",
+     "options": [
+      "사",
+      "자"
+     ]
+    },
+    {
+     "play": "자",
+     "answer": "자",
+     "options": [
+      "사",
+      "자"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": true
+  },
+  {
+   "id": "L3-5",
+   "unit": "L3",
+   "step": "높은 소리",
+   "set": [
+    "ㅈ",
+    "ㅊ"
+   ],
+   "band": "high",
+   "ready": true,
+   "items": [
+    {
+     "play": "자",
+     "answer": "자",
+     "options": [
+      "자",
+      "차"
+     ]
+    },
+    {
+     "play": "차",
+     "answer": "차",
+     "options": [
+      "자",
+      "차"
+     ]
+    },
+    {
+     "play": "자",
+     "answer": "자",
+     "options": [
+      "자",
+      "차"
+     ]
+    },
+    {
+     "play": "차",
+     "answer": "차",
+     "options": [
+      "자",
+      "차"
+     ]
+    },
+    {
+     "play": "자",
+     "answer": "자",
+     "options": [
+      "자",
+      "차"
+     ]
+    },
+    {
+     "play": "차",
+     "answer": "차",
+     "options": [
+      "자",
+      "차"
+     ]
+    },
+    {
+     "play": "자",
+     "answer": "자",
+     "options": [
+      "자",
+      "차"
+     ]
+    },
+    {
+     "play": "차",
+     "answer": "차",
+     "options": [
+      "자",
+      "차"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": true
+  },
+  {
+   "id": "L3-6",
+   "unit": "L3",
+   "step": "높은 소리",
+   "set": [
+    "ㅅ",
+    "ㅊ"
+   ],
+   "band": "high",
+   "ready": true,
+   "items": [
+    {
+     "play": "사",
+     "answer": "사",
+     "options": [
+      "사",
+      "차"
+     ]
+    },
+    {
+     "play": "차",
+     "answer": "차",
+     "options": [
+      "사",
+      "차"
+     ]
+    },
+    {
+     "play": "사",
+     "answer": "사",
+     "options": [
+      "사",
+      "차"
+     ]
+    },
+    {
+     "play": "차",
+     "answer": "차",
+     "options": [
+      "사",
+      "차"
+     ]
+    },
+    {
+     "play": "사",
+     "answer": "사",
+     "options": [
+      "사",
+      "차"
+     ]
+    },
+    {
+     "play": "차",
+     "answer": "차",
+     "options": [
+      "사",
+      "차"
+     ]
+    },
+    {
+     "play": "사",
+     "answer": "사",
+     "options": [
+      "사",
+      "차"
+     ]
+    },
+    {
+     "play": "차",
+     "answer": "차",
+     "options": [
+      "사",
+      "차"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": true
+  },
+  {
+   "id": "L3-7",
+   "unit": "L3",
+   "step": "평음·경음·격음",
+   "set": [
+    "ㅂ",
+    "ㅃ",
+    "ㅍ"
+   ],
+   "band": "mid",
+   "ready": true,
+   "items": [
+    {
+     "play": "바",
+     "answer": "바",
+     "options": [
+      "바",
+      "빠",
+      "파"
+     ]
+    },
+    {
+     "play": "빠",
+     "answer": "빠",
+     "options": [
+      "바",
+      "빠",
+      "파"
+     ]
+    },
+    {
+     "play": "파",
+     "answer": "파",
+     "options": [
+      "바",
+      "빠",
+      "파"
+     ]
+    },
+    {
+     "play": "바",
+     "answer": "바",
+     "options": [
+      "바",
+      "빠",
+      "파"
+     ]
+    },
+    {
+     "play": "빠",
+     "answer": "빠",
+     "options": [
+      "바",
+      "빠",
+      "파"
+     ]
+    },
+    {
+     "play": "파",
+     "answer": "파",
+     "options": [
+      "바",
+      "빠",
+      "파"
+     ]
+    },
+    {
+     "play": "바",
+     "answer": "바",
+     "options": [
+      "바",
+      "빠",
+      "파"
+     ]
+    },
+    {
+     "play": "빠",
+     "answer": "빠",
+     "options": [
+      "바",
+      "빠",
+      "파"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": true
+  },
+  {
+   "id": "L3-8",
+   "unit": "L3",
+   "step": "평음·경음·격음",
+   "set": [
+    "ㄱ",
+    "ㄲ",
+    "ㅋ"
+   ],
+   "band": "mid",
+   "ready": true,
+   "items": [
+    {
+     "play": "가",
+     "answer": "가",
+     "options": [
+      "가",
+      "까",
+      "카"
+     ]
+    },
+    {
+     "play": "까",
+     "answer": "까",
+     "options": [
+      "가",
+      "까",
+      "카"
+     ]
+    },
+    {
+     "play": "카",
+     "answer": "카",
+     "options": [
+      "가",
+      "까",
+      "카"
+     ]
+    },
+    {
+     "play": "가",
+     "answer": "가",
+     "options": [
+      "가",
+      "까",
+      "카"
+     ]
+    },
+    {
+     "play": "까",
+     "answer": "까",
+     "options": [
+      "가",
+      "까",
+      "카"
+     ]
+    },
+    {
+     "play": "카",
+     "answer": "카",
+     "options": [
+      "가",
+      "까",
+      "카"
+     ]
+    },
+    {
+     "play": "가",
+     "answer": "가",
+     "options": [
+      "가",
+      "까",
+      "카"
+     ]
+    },
+    {
+     "play": "까",
+     "answer": "까",
+     "options": [
+      "가",
+      "까",
+      "카"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": true
+  },
+  {
+   "id": "L3-9",
+   "unit": "L3",
+   "step": "평음·경음·격음",
+   "set": [
+    "ㄷ",
+    "ㄸ",
+    "ㅌ"
+   ],
+   "band": "mid",
+   "ready": true,
+   "items": [
+    {
+     "play": "다",
+     "answer": "다",
+     "options": [
+      "다",
+      "따",
+      "타"
+     ]
+    },
+    {
+     "play": "따",
+     "answer": "따",
+     "options": [
+      "다",
+      "따",
+      "타"
+     ]
+    },
+    {
+     "play": "타",
+     "answer": "타",
+     "options": [
+      "다",
+      "따",
+      "타"
+     ]
+    },
+    {
+     "play": "다",
+     "answer": "다",
+     "options": [
+      "다",
+      "따",
+      "타"
+     ]
+    },
+    {
+     "play": "따",
+     "answer": "따",
+     "options": [
+      "다",
+      "따",
+      "타"
+     ]
+    },
+    {
+     "play": "타",
+     "answer": "타",
+     "options": [
+      "다",
+      "따",
+      "타"
+     ]
+    },
+    {
+     "play": "다",
+     "answer": "다",
+     "options": [
+      "다",
+      "따",
+      "타"
+     ]
+    },
+    {
+     "play": "따",
+     "answer": "따",
+     "options": [
+      "다",
+      "따",
+      "타"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": true
+  },
+  {
+   "id": "L3-10",
+   "unit": "L3",
+   "step": "평음·경음·격음",
+   "set": [
+    "ㅅ",
+    "ㅆ"
+   ],
+   "band": "high",
+   "ready": true,
+   "items": [
+    {
+     "play": "사",
+     "answer": "사",
+     "options": [
+      "사",
+      "싸"
+     ]
+    },
+    {
+     "play": "싸",
+     "answer": "싸",
+     "options": [
+      "사",
+      "싸"
+     ]
+    },
+    {
+     "play": "사",
+     "answer": "사",
+     "options": [
+      "사",
+      "싸"
+     ]
+    },
+    {
+     "play": "싸",
+     "answer": "싸",
+     "options": [
+      "사",
+      "싸"
+     ]
+    },
+    {
+     "play": "사",
+     "answer": "사",
+     "options": [
+      "사",
+      "싸"
+     ]
+    },
+    {
+     "play": "싸",
+     "answer": "싸",
+     "options": [
+      "사",
+      "싸"
+     ]
+    },
+    {
+     "play": "사",
+     "answer": "사",
+     "options": [
+      "사",
+      "싸"
+     ]
+    },
+    {
+     "play": "싸",
+     "answer": "싸",
+     "options": [
+      "사",
+      "싸"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": true
+  },
+  {
+   "id": "L3-11",
+   "unit": "L3",
+   "step": "받침",
+   "set": [
+    "ㄴ",
+    "ㅁ",
+    "ㅇ"
+   ],
+   "band": "low",
+   "ready": true,
+   "items": [
+    {
+     "play": "간",
+     "answer": "간",
+     "options": [
+      "간",
+      "감",
+      "강"
+     ]
+    },
+    {
+     "play": "감",
+     "answer": "감",
+     "options": [
+      "간",
+      "감",
+      "강"
+     ]
+    },
+    {
+     "play": "강",
+     "answer": "강",
+     "options": [
+      "간",
+      "감",
+      "강"
+     ]
+    },
+    {
+     "play": "간",
+     "answer": "간",
+     "options": [
+      "간",
+      "감",
+      "강"
+     ]
+    },
+    {
+     "play": "감",
+     "answer": "감",
+     "options": [
+      "간",
+      "감",
+      "강"
+     ]
+    },
+    {
+     "play": "강",
+     "answer": "강",
+     "options": [
+      "간",
+      "감",
+      "강"
+     ]
+    },
+    {
+     "play": "간",
+     "answer": "간",
+     "options": [
+      "간",
+      "감",
+      "강"
+     ]
+    },
+    {
+     "play": "감",
+     "answer": "감",
+     "options": [
+      "간",
+      "감",
+      "강"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": true
+  },
+  {
+   "id": "L4-0",
+   "unit": "L4",
+   "step": "1음절",
+   "set": [
+    "손",
+    "산",
+    "선"
+   ],
+   "band": "high",
+   "ready": true,
+   "items": [
+    {
+     "play": "손",
+     "answer": "손",
+     "options": [
+      "손",
+      "산",
+      "선"
+     ]
+    },
+    {
+     "play": "산",
+     "answer": "산",
+     "options": [
+      "손",
+      "산",
+      "선"
+     ]
+    },
+    {
+     "play": "선",
+     "answer": "선",
+     "options": [
+      "손",
+      "산",
+      "선"
+     ]
+    },
+    {
+     "play": "손",
+     "answer": "손",
+     "options": [
+      "손",
+      "산",
+      "선"
+     ]
+    },
+    {
+     "play": "산",
+     "answer": "산",
+     "options": [
+      "손",
+      "산",
+      "선"
+     ]
+    },
+    {
+     "play": "선",
+     "answer": "선",
+     "options": [
+      "손",
+      "산",
+      "선"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L4-1",
+   "unit": "L4",
+   "step": "1음절",
+   "set": [
+    "밥",
+    "방",
+    "반"
+   ],
+   "band": "low",
+   "ready": true,
+   "items": [
+    {
+     "play": "밥",
+     "answer": "밥",
+     "options": [
+      "밥",
+      "방",
+      "반"
+     ]
+    },
+    {
+     "play": "방",
+     "answer": "방",
+     "options": [
+      "밥",
+      "방",
+      "반"
+     ]
+    },
+    {
+     "play": "반",
+     "answer": "반",
+     "options": [
+      "밥",
+      "방",
+      "반"
+     ]
+    },
+    {
+     "play": "밥",
+     "answer": "밥",
+     "options": [
+      "밥",
+      "방",
+      "반"
+     ]
+    },
+    {
+     "play": "방",
+     "answer": "방",
+     "options": [
+      "밥",
+      "방",
+      "반"
+     ]
+    },
+    {
+     "play": "반",
+     "answer": "반",
+     "options": [
+      "밥",
+      "방",
+      "반"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L4-2",
+   "unit": "L4",
+   "step": "2음절 주제별",
+   "set": [
+    "가족"
+   ],
+   "band": "low",
+   "ready": true,
+   "items": [
+    {
+     "play": "엄마",
+     "answer": "엄마",
+     "options": [
+      "엄마",
+      "아빠",
+      "이모"
+     ]
+    },
+    {
+     "play": "아빠",
+     "answer": "아빠",
+     "options": [
+      "엄마",
+      "아빠",
+      "이모"
+     ]
+    },
+    {
+     "play": "이모",
+     "answer": "이모",
+     "options": [
+      "엄마",
+      "아빠",
+      "이모"
+     ]
+    },
+    {
+     "play": "엄마",
+     "answer": "엄마",
+     "options": [
+      "엄마",
+      "아빠",
+      "이모"
+     ]
+    },
+    {
+     "play": "아빠",
+     "answer": "아빠",
+     "options": [
+      "엄마",
+      "아빠",
+      "이모"
+     ]
+    },
+    {
+     "play": "이모",
+     "answer": "이모",
+     "options": [
+      "엄마",
+      "아빠",
+      "이모"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L4-3",
+   "unit": "L4",
+   "step": "2음절 주제별",
+   "set": [
+    "병원"
+   ],
+   "band": "high",
+   "ready": true,
+   "items": [
+    {
+     "play": "접수",
+     "answer": "접수",
+     "options": [
+      "접수",
+      "진료",
+      "처방"
+     ]
+    },
+    {
+     "play": "진료",
+     "answer": "진료",
+     "options": [
+      "접수",
+      "진료",
+      "처방"
+     ]
+    },
+    {
+     "play": "처방",
+     "answer": "처방",
+     "options": [
+      "접수",
+      "진료",
+      "처방"
+     ]
+    },
+    {
+     "play": "접수",
+     "answer": "접수",
+     "options": [
+      "접수",
+      "진료",
+      "처방"
+     ]
+    },
+    {
+     "play": "진료",
+     "answer": "진료",
+     "options": [
+      "접수",
+      "진료",
+      "처방"
+     ]
+    },
+    {
+     "play": "처방",
+     "answer": "처방",
+     "options": [
+      "접수",
+      "진료",
+      "처방"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L4-4",
+   "unit": "L4",
+   "step": "2음절 주제별",
+   "set": [
+    "음식"
+   ],
+   "band": "high",
+   "ready": true,
+   "items": [
+    {
+     "play": "김치",
+     "answer": "김치",
+     "options": [
+      "김치",
+      "국수",
+      "수저"
+     ]
+    },
+    {
+     "play": "국수",
+     "answer": "국수",
+     "options": [
+      "김치",
+      "국수",
+      "수저"
+     ]
+    },
+    {
+     "play": "수저",
+     "answer": "수저",
+     "options": [
+      "김치",
+      "국수",
+      "수저"
+     ]
+    },
+    {
+     "play": "김치",
+     "answer": "김치",
+     "options": [
+      "김치",
+      "국수",
+      "수저"
+     ]
+    },
+    {
+     "play": "국수",
+     "answer": "국수",
+     "options": [
+      "김치",
+      "국수",
+      "수저"
+     ]
+    },
+    {
+     "play": "수저",
+     "answer": "수저",
+     "options": [
+      "김치",
+      "국수",
+      "수저"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L4-5",
+   "unit": "L4",
+   "step": "3음절",
+   "set": [
+    "주민센터",
+    "보건소"
+   ],
+   "band": "high",
+   "ready": true,
+   "items": [
+    {
+     "play": "주민센터",
+     "answer": "주민센터",
+     "options": [
+      "주민센터",
+      "보건소"
+     ]
+    },
+    {
+     "play": "보건소",
+     "answer": "보건소",
+     "options": [
+      "주민센터",
+      "보건소"
+     ]
+    },
+    {
+     "play": "주민센터",
+     "answer": "주민센터",
+     "options": [
+      "주민센터",
+      "보건소"
+     ]
+    },
+    {
+     "play": "보건소",
+     "answer": "보건소",
+     "options": [
+      "주민센터",
+      "보건소"
+     ]
+    },
+    {
+     "play": "주민센터",
+     "answer": "주민센터",
+     "options": [
+      "주민센터",
+      "보건소"
+     ]
+    },
+    {
+     "play": "보건소",
+     "answer": "보건소",
+     "options": [
+      "주민센터",
+      "보건소"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L5-0",
+   "unit": "L5",
+   "step": "구",
+   "set": [
+    "따뜻한 물",
+    "차가운 물"
+   ],
+   "band": "mid",
+   "ready": true,
+   "items": [
+    {
+     "play": "물 좀 주세요",
+     "answer": "물",
+     "options": [
+      "물",
+      "불",
+      "풀"
+     ]
+    },
+    {
+     "play": "봉투 주세요",
+     "answer": "봉투",
+     "options": [
+      "봉투",
+      "통장",
+      "영수증"
+     ]
+    },
+    {
+     "play": "통장 주세요",
+     "answer": "통장",
+     "options": [
+      "통장",
+      "봉투",
+      "영수증"
+     ]
+    },
+    {
+     "play": "영수증 주세요",
+     "answer": "영수증",
+     "options": [
+      "영수증",
+      "봉투",
+      "통장"
+     ]
+    },
+    {
+     "play": "물을 마셔요",
+     "answer": "물을",
+     "options": [
+      "물을",
+      "차를",
+      "술을"
+     ]
+    },
+    {
+     "play": "차를 마셔요",
+     "answer": "차를",
+     "options": [
+      "차를",
+      "물을",
+      "술을"
+     ]
+    },
+    {
+     "play": "밥 먹어요",
+     "answer": "밥",
+     "options": [
+      "밥",
+      "빵",
+      "떡"
+     ]
+    },
+    {
+     "play": "머리가 아파요",
+     "answer": "머리가",
+     "options": [
+      "머리가",
+      "허리가",
+      "다리가"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L5-1",
+   "unit": "L5",
+   "step": "짧은 문장",
+   "set": [
+    "물 주세요",
+    "불 켜 주세요"
+   ],
+   "band": "low",
+   "ready": true,
+   "items": [
+    {
+     "play": "따뜻한 물 한 잔 주세요",
+     "answer": "따뜻한",
+     "options": [
+      "따뜻한",
+      "차가운"
+     ]
+    },
+    {
+     "play": "약은 하루 세 번 드세요",
+     "answer": "세",
+     "options": [
+      "세",
+      "네",
+      "두"
+     ]
+    },
+    {
+     "play": "약은 식사 후에 드세요",
+     "answer": "후에",
+     "options": [
+      "후에",
+      "전에",
+      "중에"
+     ]
+    },
+    {
+     "play": "계산은 카드로 할게요",
+     "answer": "카드로",
+     "options": [
+      "카드로",
+      "현금으로",
+      "따로"
+     ]
+    },
+    {
+     "play": "다음 역에서 내리세요",
+     "answer": "다음",
+     "options": [
+      "다음",
+      "이번"
+     ]
+    },
+    {
+     "play": "아이가 열이 나요",
+     "answer": "아이가",
+     "options": [
+      "아이가",
+      "아빠가"
+     ]
+    },
+    {
+     "play": "이 근처에 약국 있어요?",
+     "answer": "약국",
+     "options": [
+      "약국",
+      "병원",
+      "은행"
+     ]
+    },
+    {
+     "play": "문이 잠겨 있어요",
+     "answer": "잠겨",
+     "options": [
+      "잠겨",
+      "열려",
+      "닫혀"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L5-2",
+   "unit": "L5",
+   "step": "짧은 문장",
+   "set": [
+    "주제 보고",
+    "주제 없이"
+   ],
+   "band": "mid",
+   "ready": true,
+   "items": [
+    {
+     "play": "따뜻한 물 한 잔 주세요",
+     "answer": "따뜻한",
+     "options": [
+      "따뜻한",
+      "차가운"
+     ]
+    },
+    {
+     "play": "약은 하루 세 번 드세요",
+     "answer": "세",
+     "options": [
+      "세",
+      "네",
+      "두"
+     ]
+    },
+    {
+     "play": "약은 식사 후에 드세요",
+     "answer": "후에",
+     "options": [
+      "후에",
+      "전에",
+      "중에"
+     ]
+    },
+    {
+     "play": "계산은 카드로 할게요",
+     "answer": "카드로",
+     "options": [
+      "카드로",
+      "현금으로",
+      "따로"
+     ]
+    },
+    {
+     "play": "다음 역에서 내리세요",
+     "answer": "다음",
+     "options": [
+      "다음",
+      "이번"
+     ]
+    },
+    {
+     "play": "아이가 열이 나요",
+     "answer": "아이가",
+     "options": [
+      "아이가",
+      "아빠가"
+     ]
+    },
+    {
+     "play": "이 근처에 약국 있어요?",
+     "answer": "약국",
+     "options": [
+      "약국",
+      "병원",
+      "은행"
+     ]
+    },
+    {
+     "play": "문이 잠겨 있어요",
+     "answer": "잠겨",
+     "options": [
+      "잠겨",
+      "열려",
+      "닫혀"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L5-3",
+   "unit": "L5",
+   "step": "질문에 답하기",
+   "set": [
+    "어디",
+    "언제"
+   ],
+   "band": "mid",
+   "ready": true,
+   "items": [
+    {
+     "play": "어디가 아프세요?",
+     "answer": "머리가 아파요",
+     "options": [
+      "머리가 아파요",
+      "어제부터 아팠어요",
+      "서울역까지 가요"
+     ]
+    },
+    {
+     "play": "어디까지 가세요?",
+     "answer": "서울역까지요",
+     "options": [
+      "서울역까지요",
+      "세 시에 가요",
+      "배가 아파요"
+     ]
+    },
+    {
+     "play": "언제부터 아프셨어요?",
+     "answer": "어제부터요",
+     "options": [
+      "어제부터요",
+      "목이 아파요",
+      "내일 가요"
+     ]
+    },
+    {
+     "play": "열도 나세요?",
+     "answer": "네, 어젯밤부터 열이 나요",
+     "options": [
+      "네, 어젯밤부터 열이 나요",
+      "기침은 안 해요",
+      "약은 다 먹었어요"
+     ]
+    },
+    {
+     "play": "기침도 하세요?",
+     "answer": "네, 기침이 자꾸 나요",
+     "options": [
+      "네, 기침이 자꾸 나요",
+      "열은 없어요",
+      "약은 안 먹어요"
+     ]
+    },
+    {
+     "play": "신분증 있으세요?",
+     "answer": "네, 여기 신분증이요",
+     "options": [
+      "네, 여기 신분증이요",
+      "영수증은 안 받았어요",
+      "번호표는 뽑았어요"
+     ]
+    },
+    {
+     "play": "몇 분이세요?",
+     "answer": "두 명이에요",
+     "options": [
+      "두 명이에요",
+      "두 시예요",
+      "창가 자리요"
+     ]
+    },
+    {
+     "play": "수업이 몇 시에 끝나요?",
+     "answer": "네 시에 끝나요",
+     "options": [
+      "네 시에 끝나요",
+      "한 시에 시작해요",
+      "삼 층에서 시작해요"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L5-4",
+   "unit": "L5",
+   "step": "질문에 답하기",
+   "set": [
+    "누구",
+    "뭐"
+   ],
+   "band": "mid",
+   "ready": true,
+   "items": [
+    {
+     "play": "어디가 아프세요?",
+     "answer": "머리가 아파요",
+     "options": [
+      "머리가 아파요",
+      "어제부터 아팠어요",
+      "서울역까지 가요"
+     ]
+    },
+    {
+     "play": "어디까지 가세요?",
+     "answer": "서울역까지요",
+     "options": [
+      "서울역까지요",
+      "세 시에 가요",
+      "배가 아파요"
+     ]
+    },
+    {
+     "play": "언제부터 아프셨어요?",
+     "answer": "어제부터요",
+     "options": [
+      "어제부터요",
+      "목이 아파요",
+      "내일 가요"
+     ]
+    },
+    {
+     "play": "열도 나세요?",
+     "answer": "네, 어젯밤부터 열이 나요",
+     "options": [
+      "네, 어젯밤부터 열이 나요",
+      "기침은 안 해요",
+      "약은 다 먹었어요"
+     ]
+    },
+    {
+     "play": "기침도 하세요?",
+     "answer": "네, 기침이 자꾸 나요",
+     "options": [
+      "네, 기침이 자꾸 나요",
+      "열은 없어요",
+      "약은 안 먹어요"
+     ]
+    },
+    {
+     "play": "신분증 있으세요?",
+     "answer": "네, 여기 신분증이요",
+     "options": [
+      "네, 여기 신분증이요",
+      "영수증은 안 받았어요",
+      "번호표는 뽑았어요"
+     ]
+    },
+    {
+     "play": "몇 분이세요?",
+     "answer": "두 명이에요",
+     "options": [
+      "두 명이에요",
+      "두 시예요",
+      "창가 자리요"
+     ]
+    },
+    {
+     "play": "수업이 몇 시에 끝나요?",
+     "answer": "네 시에 끝나요",
+     "options": [
+      "네 시에 끝나요",
+      "한 시에 시작해요",
+      "삼 층에서 시작해요"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L6-0",
+   "unit": "L6",
+   "step": "소음",
+   "set": [
+    "조용함",
+    "생활 소음"
+   ],
+   "band": "mid",
+   "ready": false,
+   "reason": "device",
+   "missing": [],
+   "items": [],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L6-1",
+   "unit": "L6",
+   "step": "전화 음질",
+   "set": [
+    "보통",
+    "전화 음질"
+   ],
+   "band": "mid",
+   "ready": false,
+   "reason": "device",
+   "missing": [],
+   "items": [],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L6-2",
+   "unit": "L6",
+   "step": "안내 방송",
+   "set": [
+    "지하철",
+    "병원 호출"
+   ],
+   "band": "high",
+   "ready": false,
+   "reason": "device",
+   "missing": [],
+   "items": [],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L7-0",
+   "unit": "L7",
+   "step": "가격",
+   "set": [
+    "삼천 원",
+    "사천 원"
+   ],
+   "band": "high",
+   "ready": true,
+   "items": [
+    {
+     "play": "삼천 원이요",
+     "answer": "삼천 원",
+     "options": [
+      "삼천 원",
+      "만 오천 원",
+      "오만 원"
+     ]
+    },
+    {
+     "play": "머리 자르는 건 만 오천 원이에요",
+     "answer": "만 오천 원",
+     "options": [
+      "오만 원",
+      "이천 원",
+      "만 오천 원"
+     ]
+    },
+    {
+     "play": "커트는 만 오천 원이고 파마는 오만 원이에요",
+     "answer": "오만 원",
+     "options": [
+      "만 원",
+      "오만 원",
+      "이천 원"
+     ]
+    },
+    {
+     "play": "냉면은 양을 많이 하시면 이천 원이 더 나와요",
+     "answer": "이천 원",
+     "options": [
+      "이천 원",
+      "만 원",
+      "세 개"
+     ]
+    },
+    {
+     "play": "냉면을 많이 먹으려면 이천 원을 더 내요",
+     "answer": "이천 원",
+     "options": [
+      "세 개",
+      "세 줄",
+      "이천 원"
+     ]
+    },
+    {
+     "play": "이 모자는 만 원밖에 안 해",
+     "answer": "만 원",
+     "options": [
+      "두 그릇",
+      "만 원",
+      "세 줄"
+     ]
+    },
+    {
+     "play": "사과 세 개만 주세요",
+     "answer": "세 개",
+     "options": [
+      "세 개",
+      "두 그릇",
+      "여섯 개"
+     ]
+    },
+    {
+     "play": "김밥을 세 줄 샀어요",
+     "answer": "세 줄",
+     "options": [
+      "여섯 개",
+      "네 개",
+      "세 줄"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L7-1",
+   "unit": "L7",
+   "step": "시간·날짜",
+   "set": [
+    "세 시",
+    "네 시"
+   ],
+   "band": "high",
+   "ready": true,
+   "items": [
+    {
+     "play": "열 시까지 오시면 돼요",
+     "answer": "열 시",
+     "options": [
+      "여섯 시 오십 분",
+      "일곱 시",
+      "열 시"
+     ]
+    },
+    {
+     "play": "내일 아침 아홉 시에 만나요",
+     "answer": "아홉 시",
+     "options": [
+      "열 시부터 열두 시까지",
+      "아홉 시",
+      "일곱 시"
+     ]
+    },
+    {
+     "play": "여섯 시 오십 분까지 극장 앞에 와 영화는 일곱 시야",
+     "answer": "여섯 시 오십 분",
+     "options": [
+      "여섯 시 오십 분",
+      "열 시부터 열두 시까지",
+      "두 시부터 세 시까지"
+     ]
+    },
+    {
+     "play": "영화는 일곱 시에 시작하니까 여섯 시 오십 분까지 극장 앞으로 와",
+     "answer": "일곱 시",
+     "options": [
+      "두 시부터 세 시까지",
+      "두 시 반",
+      "일곱 시"
+     ]
+    },
+    {
+     "play": "내일 승강기 검사가 있어서 열 시부터 열두 시까지 못 타요",
+     "answer": "열 시부터 열두 시까지",
+     "options": [
+      "한 시",
+      "열 시부터 열두 시까지",
+      "두 시 반"
+     ]
+    },
+    {
+     "play": "내일 오후 두 시부터 세 시까지 전기가 끊깁니다",
+     "answer": "두 시부터 세 시까지",
+     "options": [
+      "두 시부터 세 시까지",
+      "한 시",
+      "다섯 시"
+     ]
+    },
+    {
+     "play": "점심시간이라 진료는 두 시 반부터 다시 해요",
+     "answer": "두 시 반",
+     "options": [
+      "다섯 시",
+      "십 분",
+      "두 시 반"
+     ]
+    },
+    {
+     "play": "지금은 점심시간이에요 두 시 반에 다시 진료해요",
+     "answer": "두 시 반",
+     "options": [
+      "오 분",
+      "두 시 반",
+      "십 분"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L7-2",
+   "unit": "L7",
+   "step": "시간·날짜",
+   "set": [
+    "칠 일",
+    "팔 일"
+   ],
+   "band": "high",
+   "ready": true,
+   "items": [
+    {
+     "play": "내일 아침 아홉 시에 만나요",
+     "answer": "아홉 시",
+     "options": [
+      "열 시부터 열두 시까지",
+      "아홉 시",
+      "일곱 시"
+     ]
+    },
+    {
+     "play": "여섯 시 오십 분까지 극장 앞에 와 영화는 일곱 시야",
+     "answer": "여섯 시 오십 분",
+     "options": [
+      "여섯 시 오십 분",
+      "열 시부터 열두 시까지",
+      "두 시부터 세 시까지"
+     ]
+    },
+    {
+     "play": "영화는 일곱 시에 시작하니까 여섯 시 오십 분까지 극장 앞으로 와",
+     "answer": "일곱 시",
+     "options": [
+      "두 시부터 세 시까지",
+      "두 시 반",
+      "일곱 시"
+     ]
+    },
+    {
+     "play": "내일 승강기 검사가 있어서 열 시부터 열두 시까지 못 타요",
+     "answer": "열 시부터 열두 시까지",
+     "options": [
+      "한 시",
+      "열 시부터 열두 시까지",
+      "두 시 반"
+     ]
+    },
+    {
+     "play": "내일 오후 두 시부터 세 시까지 전기가 끊깁니다",
+     "answer": "두 시부터 세 시까지",
+     "options": [
+      "두 시부터 세 시까지",
+      "한 시",
+      "다섯 시"
+     ]
+    },
+    {
+     "play": "점심시간이라 진료는 두 시 반부터 다시 해요",
+     "answer": "두 시 반",
+     "options": [
+      "다섯 시",
+      "십 분",
+      "두 시 반"
+     ]
+    },
+    {
+     "play": "지금은 점심시간이에요 두 시 반에 다시 진료해요",
+     "answer": "두 시 반",
+     "options": [
+      "오 분",
+      "두 시 반",
+      "십 분"
+     ]
+    },
+    {
+     "play": "오늘은 예약을 더 받을 수 없어요 내일 오전 열 시에 오세요",
+     "answer": "열 시",
+     "options": [
+      "열 시",
+      "오 분",
+      "팔 분"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L7-3",
+   "unit": "L7",
+   "step": "번호",
+   "set": [
+    "공일공",
+    "공일일"
+   ],
+   "band": "mid",
+   "ready": true,
+   "items": [
+    {
+     "play": "번호표를 들고 이 층 삼 번 방 앞에서 기다리세요",
+     "answer": "이 층 삼 번",
+     "options": [
+      "이 층 삼 번",
+      "이 층 열람실로",
+      "지하 일 층"
+     ]
+    },
+    {
+     "play": "사무실은 이 층에 있어요",
+     "answer": "이 층",
+     "options": [
+      "지하 일 층",
+      "사 층",
+      "이 층"
+     ]
+    },
+    {
+     "play": "우리 집은 삼 층이에요",
+     "answer": "삼 층",
+     "options": [
+      "오백십육 호",
+      "삼 층",
+      "사 층"
+     ]
+    },
+    {
+     "play": "회의는 삼 층 큰 방에서 해요 장소가 바뀌었어요",
+     "answer": "삼 층",
+     "options": [
+      "삼 층",
+      "오백십육 호",
+      "삼백이 호"
+     ]
+    },
+    {
+     "play": "오 층 열람실은 고치는 중이에요 이 층 열람실로 가세요",
+     "answer": "이 층 열람실로",
+     "options": [
+      "삼백이 호",
+      "공일공 이삼사오 육칠팔구",
+      "이 층 열람실로"
+     ]
+    },
+    {
+     "play": "이 층 주차장은 꽉 찼어요 지하 일 층에 차를 대세요",
+     "answer": "지하 일 층",
+     "options": [
+      "공일공 팔칠육오 사삼이일",
+      "지하 일 층",
+      "공일공 이삼사오 육칠팔구"
+     ]
+    },
+    {
+     "play": "이 층 화장실은 청소 중이니 사 층 화장실로 가 주세요",
+     "answer": "사 층",
+     "options": [
+      "사 층",
+      "공일공 팔칠육오 사삼이일",
+      "칠 번"
+     ]
+    },
+    {
+     "play": "계산대 줄이 길면 이 층 계산대로 가 보세요",
+     "answer": "이 층",
+     "options": [
+      "칠 번",
+      "이 층 삼 번",
+      "이 층"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  },
+  {
+   "id": "L7-4",
+   "unit": "L7",
+   "step": "번호",
+   "set": [
+    "삼백이 호",
+    "이백삼 호"
+   ],
+   "band": "high",
+   "ready": true,
+   "items": [
+    {
+     "play": "사무실은 이 층에 있어요",
+     "answer": "이 층",
+     "options": [
+      "지하 일 층",
+      "사 층",
+      "이 층"
+     ]
+    },
+    {
+     "play": "우리 집은 삼 층이에요",
+     "answer": "삼 층",
+     "options": [
+      "오백십육 호",
+      "삼 층",
+      "사 층"
+     ]
+    },
+    {
+     "play": "회의는 삼 층 큰 방에서 해요 장소가 바뀌었어요",
+     "answer": "삼 층",
+     "options": [
+      "삼 층",
+      "오백십육 호",
+      "삼백이 호"
+     ]
+    },
+    {
+     "play": "오 층 열람실은 고치는 중이에요 이 층 열람실로 가세요",
+     "answer": "이 층 열람실로",
+     "options": [
+      "삼백이 호",
+      "공일공 이삼사오 육칠팔구",
+      "이 층 열람실로"
+     ]
+    },
+    {
+     "play": "이 층 주차장은 꽉 찼어요 지하 일 층에 차를 대세요",
+     "answer": "지하 일 층",
+     "options": [
+      "공일공 팔칠육오 사삼이일",
+      "지하 일 층",
+      "공일공 이삼사오 육칠팔구"
+     ]
+    },
+    {
+     "play": "이 층 화장실은 청소 중이니 사 층 화장실로 가 주세요",
+     "answer": "사 층",
+     "options": [
+      "사 층",
+      "공일공 팔칠육오 사삼이일",
+      "칠 번"
+     ]
+    },
+    {
+     "play": "계산대 줄이 길면 이 층 계산대로 가 보세요",
+     "answer": "이 층",
+     "options": [
+      "칠 번",
+      "이 층 삼 번",
+      "이 층"
+     ]
+    },
+    {
+     "play": "지금은 사 층 화장실을 쓰세요 이 층은 청소하고 있어요",
+     "answer": "사 층",
+     "options": [
+      "이 층",
+      "사 층",
+      "이 층 삼 번"
+     ]
+    }
+   ],
+   "synthetic": true,
+   "humanRecordingWanted": false
+  }
+ ]
+}
