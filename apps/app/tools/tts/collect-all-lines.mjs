@@ -1,7 +1,7 @@
 // 앱이 소리 내는 모든 문장을 코드·자료에서 뽑아 사전 음원 목록(tts-play.js KNOWN_KEYS)과 견준다.
 //   node tools/tts/collect-all-lines.mjs            표 출력
 //   node tools/tts/collect-all-lines.mjs --check    빠진 문장이 있으면 1로 끝남(시험)
-//   node tools/tts/collect-all-lines.mjs --json out.json   빠진 문장 목록 저장(음원 만들기 입력: [{key,text,game}])
+//   node tools/tts/collect-all-lines.mjs --json out.json   빠진 문장 목록 저장(--json-all all.json: 전체 문장 목록, 남자 목소리 생성용)(음원 만들기 입력: [{key,text,game}])
 // 조합 규칙은 화면과 같은 순수 모듈(play-twenty-core.js)에서 가져온다. 새 게임·새 문장 조합을 만들면 여기 규칙을 더한다.
 // 사용자가 직접 입력한 글, 내 상황 만들기로 생성한 대화, 이름이 들어가는 말은 미리 알 수 없어 서버 실시간 생성(POST /api/v1/tts)이 맡는다.
 import { createHash } from 'node:crypto';
@@ -64,6 +64,8 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   console.log(`합계\t${rows.length}\t${missing.length}\t(음원 목록 ${Object.keys(known).length}개)`);
   const j = process.argv.indexOf('--json');
   if (j > 0) writeFileSync(process.argv[j + 1], JSON.stringify(missing, null, 1), 'utf8');
+  const ja = process.argv.indexOf('--json-all');
+  if (ja > 0) writeFileSync(process.argv[ja + 1], JSON.stringify(rows, null, 1), 'utf8');
   if (process.argv.includes('--check') && missing.length) {
     console.error(`음원 없는 문장 ${missing.length}개. 예: ${missing.slice(0, 3).map((m) => m.text).join(' / ')}`);
     process.exit(1);
