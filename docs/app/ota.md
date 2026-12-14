@@ -43,13 +43,13 @@ ssh desk "powershell -NoProfile -ExecutionPolicy Bypass -File C:\liplab-server\s
 ssh desk "powershell -NoProfile -ExecutionPolicy Bypass -File C:\liplab-server\scripts\rollback-ota.ps1 -To <이름>"   # 보관 중인 특정 묶음으로
 ```
 
-앱은 다음에 확인할 때(켜고 4초 뒤, 또는 나 > 문의 및 리뷰 > 업데이트 확인) 그 묶음으로 바뀌어요. 이미 새 묶음을 쓰는 앱도 `version` 이 다르면 이전 묶음을 받아요.
+앱은 다음에 확인할 때(켜고 4초 뒤, 또는 나 화면 맨 아래 업데이트 확인) 그 묶음으로 바뀌어요. 이미 새 묶음을 쓰는 앱도 `version` 이 다르면 이전 묶음을 받아요.
 
 ## 앱 쪽 (`web/native/ota.js`)
 
 - `otaReady()`: 첫 화면이 그려진 뒤 `notifyAppReady`. 지난번에 받은 묶음이 켜졌는지(되돌아왔는지) 기록.
 - `otaCheck()`: latest.json → 서명 → 판단(`decide`) → 받기 → `next`. 받기·sha256 실패는 3번까지 다시 해 보고 포기.
-- 화면: 나 > 문의 및 리뷰 > **버전 정보**(`screens/s7-version.js`)에 `앱 1.0.0 · 화면 묶음 12월 14일` 과 **업데이트 확인** 단추.
+- 화면: 나 화면 맨 아래 **버전 줄**(`screens/s7-version.js`)에 `앱 1.0.0 · 화면 묶음 12월 14일` 과 **업데이트 확인** 단추.
 - 켜지는 조건: 앱 + `__OTA_BASE__`·`__OTA_PUBKEY__` 둘 다 있음(home 빌드) + 전시 아님. 웹·전시 앱에서는 꺼져 있어요.
 
 ## 시험

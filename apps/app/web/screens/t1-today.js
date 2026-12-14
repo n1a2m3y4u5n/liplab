@@ -11,6 +11,7 @@ import { startHref, severeStep, eyesFirst, todayPair } from '../learner.js';
 import { vibrationFor } from '../nd-listen.js';
 import { hapticPattern } from '../motion.js';
 import { isExhibit } from '../exhibit.js';
+import { feedbackBox, mountFeedbackBox } from '../feedback-ui.js';
 
 export const nd = true;
 
@@ -91,6 +92,7 @@ function body(state) {
     </section>
     <div class="nt-side">
       <section class="nt-box nt-notices" aria-label="공지사항"${cachedNotices().length ? '' : ' hidden'}>${noticeBox(cachedNotices(), noticeNow?.opened, noticeNow?.old)}</section>
+      ${feedbackBox()}
       <section class="nt-box nt-weak" aria-label="약한 부분 바로 복습">${weakBox(titleOf(today?.pair))}</section>
     </div>
     <section class="nt-week"><div class="nt-line"><h2 class="n-t-body-b">이번 주에 ${count}일 했어요</h2><span class="n-t-sub n-c-sub">${count >= USER.goalDays ? '목표를 채웠어요' : `목표 ${USER.goalDays}일`}</span></div>${nWeek(days)}</section>
@@ -142,10 +144,12 @@ export function mount(root, ctx) {
   // 공지는 화면이 열릴 때 서버에서 새로 받는다(서버가 5분 캐시, 안 되면 기기에 있던 것)
   let alive = true;
   fetchNotices().then((r) => { if (alive && r.fresh && JSON.stringify(r.items) !== JSON.stringify(shownNotices)) { shownNotices = r.items; paintNotices(r.items); } });
+  const offFeedback = mountFeedbackBox(root); // 베타 동안 오늘 탭 의견 칸
   root.addEventListener('click', onClick);
   window.addEventListener('online', redraw);
   window.addEventListener('offline', redraw);
   return () => {
+    offFeedback();
     root.removeEventListener('click', onClick);
     window.removeEventListener('online', redraw);
     window.removeEventListener('offline', redraw);
