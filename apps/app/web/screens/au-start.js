@@ -37,7 +37,8 @@ export function render(ctx) {
 }
 
 export function mount(root, ctx) {
-  const stopWave = mountVoyage(root.querySelector('[data-nf-voyage]'), { first: 'surf' });
+  const wave = root.querySelector('[data-nf-voyage]');
+  const stopWave = wave ? mountVoyage(wave, { first: 'surf' }) : () => {}; // 첫 화면은 파도 장면 없이 로고·도카
   const next = sanitizeNext(ctx.query.get('next'));
   const slot = root.querySelector('#au-slot');
   const buttons = [...root.querySelectorAll('[data-provider]')];
