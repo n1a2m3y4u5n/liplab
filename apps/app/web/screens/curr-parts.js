@@ -5,7 +5,7 @@ import { nButton, nIcon, nSoundWave, esc, appear } from '../nd.js';
 import { doka } from '../mascot.js';
 import { TOP_CONFUSED } from './dc3-extra.js';
 import {
-  ladderOf, pickNote, stageHref, startLabel, STATE_WORD, listenPairOf, pickPlace, PLACE_WHY, recentOf, THEMES, GAMES,
+  ladderOf, relTag, stageHref, startLabel, STATE_WORD, listenPairOf, pickPlace, PLACE_WHY, recentOf, THEMES, GAMES,
 } from '../curriculum.js';
 import { practiceArt } from './nd-practice-art.js';
 import { PLACES, placeTurns, nextVariant } from './situation-data.js';
@@ -59,7 +59,7 @@ export function currPanel({ key, open = null, place = null, gamePic = '', titleT
     const here = !lad.learning && lad.here === s.n;
     const start = lad.learning && lad.start === s.n;
     const rec = lad.rec === s.n;
-    const word = here ? (rec ? '지금 여기 · 추천' : '지금 여기') : start ? (rec ? '시작 위치 · 추천' : '시작 위치') : rec ? '추천' : STATE_WORD[s.state];
+    const word = here ? (rec ? '지금 여기 · 추천' : '지금 여기') : start ? (rec ? '시작 위치 · 추천' : '시작 위치') : rec ? '추천' : !s.ready ? STATE_WORD.soon : s.state === 'passed' ? STATE_WORD.passed : relTag(lad, s.n);
     const mark = here || start ? `<span class="ncu-doka${start ? ' is-start' : ''}" aria-hidden="true">${doka({ size: 30, blink: false, label: '' })}</span>` : '';
     const cls = `ncu-row${isOpen ? ' is-open' : ''}${s.ready ? '' : ' is-soon'}${s.state === 'passed' ? ' is-passed' : ''}${rec ? ' is-rec' : ''}`;
     const btn = `<button type="button" class="ncu-row__btn" data-stage="${s.n}" aria-expanded="${isOpen}" aria-controls="${uid}-d${s.n}"><span class="ncu-n n-num" aria-hidden="true">${s.state === 'passed' ? nIcon('check', { cls: 'ncu-n__ok' }) : s.n}</span><span class="ncu-name"><span class="sr-only">${s.n}단계 </span>${esc(s.name)}</span>${word ? `<span class="ncu-state${rec ? ' is-rec' : ''}">${mark}<span>${esc(word)}</span></span>` : ''}</button>`;
@@ -74,11 +74,7 @@ export function currPanel({ key, open = null, place = null, gamePic = '', titleT
 
 function detail(key, s, lad, place, gamePic) {
   const n = s.n;
-  const note = pickNote(lad, n);
   const st = s.def;
-  const extra = [];
-  if (st.noise) extra.push('소리는 편한 크기로 맞춰요.');
-  if (st.mask) extra.push('입 모양 대신 소리와 글을 봐요.');
   let line = s.line;
   if (key === 'talk' && place && s.ready) line = `${s.line} ${place.why}`;
   const why = n === lad.rec ? lad.why : '';
@@ -89,9 +85,8 @@ function detail(key, s, lad, place, gamePic) {
     : nButton({ label, kind: 'main', block: true, disabled: true, cls: 'ncu-go' });
   const talkActs = key === 'talk' ? `<div class="ncu-acts">${nButton({ label: '다른 장소로', kind: 'white', icon: 'again', attrs: { 'data-reroll': '' } })}${nButton({ label: '내 상황 만들기', kind: 'white', href: '#/practice/my-situation' })}</div>` : '';
   return `${stagePic(key, n, lad, place, gamePic)}
-    <p class="ncu-line n-t-body">${esc([line, ...extra].join(' '))}</p>
+    <p class="ncu-line n-t-body">${esc(line)}</p>
     ${why ? `<p class="ncu-why n-t-body">${lad.whyN ? ticks(lad, lad.whyN) : ''}<span>${esc(why)}</span></p>` : ''}
-    ${note ? `<p class="ncu-note n-t-body">${esc(note)}</p>` : ''}
     ${start}${talkActs}`;
 }
 
