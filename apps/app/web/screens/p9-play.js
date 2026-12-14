@@ -1,7 +1,7 @@
 // P9-4 · 대화 연습 (상황 대화 P6 과 내 상황이 같이 쓴다)
 // 한 사람씩 크게: 들을 차례는 상대 칸이, 말할 차례는 내 칸이 하늘색으로 커진다.
 // - 들을 차례: 낱말마다 한 줄씩 소리 물결. '입 모양'과 '글자'를 누르면 물결 자리에 얼굴이나 글자가 나온다.
-// - 말할 차례: 할 말이 크게 보이고, 말하고 나면 다음으로 간다. 점수는 매기지 않는다.
+// - 말할 차례: 할 말이 크게 보이고, 말하고 나면 '이렇게 들렸어요'와 같고 다른 낱말을 보여 준다. 다음으로는 내가 누를 때만 간다. 점수는 매기지 않는다.
 import { esc, nButton, nIcon, setNProgress, appear } from '../nd.js';
 import { nFaceBox, bindFace } from '../nd-face.js';
 import { getAutoplayEnabled } from '../components.js';
@@ -9,47 +9,41 @@ import { beginSession, logAttempt } from '../learn-store.js';
 import { preload } from '../tts-play.js';
 import { p9State, getActiveTurns, loadPlaceDialogue, hasDialogue } from './p9-data.js';
 import { isExhibit } from '../exhibit.js';
+import { lengthKey, rememberVariant } from './situation-data.js';
 import { findScene } from './p6-situation.js';
-import { NK_TAG, nkTop, nkTurn, nkToggle, nkWordWaves, paintWave, nkVoice, openPast, bindSay, nkSayButton } from './nd-talk-parts.js';
+import { compare, usable } from '../speak-heard.js';
+import { NK_TAG, nkTop, nkTurn, nkToggle, nkWordWaves, paintWave, nkVoice, bindSay, nkSayButton, nkMarked, nkHeardPanel, nkChoices } from './nd-talk-parts.js';
 
 export const nd = true;
 
 /** 물결 자리에 무엇을 보여 줄지: 'wave' | 'lips' | 'text'. 고른 것은 다음 차례에도 이어진다 */
 let show = 'wave';
 
-/** 장소 대화를 이 화면의 차례로 바꾼다 */
-function loadScene(scene) {
-  loadPlaceDialogue(scene, '');
-  const cards = scene.cards || [];
-  p9State.customTurns = (p9State.customTurns || []).map((t, i) => {
-    if (t.speaker === 'other') return { ...t, speakerName: scene.who?.[t.stage] ?? scene.role };
-    const n = Math.floor(i / 2); // 다른 답: 이 장소에서 아직 안 쓴 카드 말
-    return { ...t, altText: cards[3 + n] ?? t.text };
-  });
-}
 function titleOf(scene, turns) {
-  if (scene) {
-    const stages = new Set(turns.map((t) => t.stage));
-    return stages.size === 1 ? `${scene.title} ${turns[0].stage}` : scene.title;
-  }
-  return p9State.blanks?.where || p9State.genMeta?.place || '치과';
+  if (scene) return scene.title;
+  return p9State.genMeta?.title || p9State.genMeta?.place || '내 상황';
 }
 
 const sceneOf = (ctx) => (ctx.query.get('from') === 'p6' ? findScene(ctx.query.get('place')) : null);
+const lenIn = (ctx) => lengthKey(ctx.query.get('len') || p9State.length);
 
-export function renderTalk(ctx, scene = null) {
-  if (scene) loadScene(scene);
+export function renderTalk(ctx, scene = null, len = 'long', variant = 0) {
+  if (scene) loadPlaceDialogue(scene, '', len, variant);
   if (!hasDialogue(scene) && !isExhibit()) { setTimeout(() => location.replace('#/practice/my-situation')); return '<div data-nk-talk></div>'; } // 만든 대화가 없으면 만들기 화면으로
   return '<div data-nk-talk></div>';
 }
 
-export function mountTalk(view, ctx, scene = null) {
+export function mountTalk(view, ctx, scene = null, len = 'long', variant = 0) {
   const root = view.querySelector('[data-nk-talk]');
   if (!hasDialogue(scene) && !isExhibit()) return undefined;
   const turns = getActiveTurns();
+  if (scene) rememberVariant(scene.id, len, variant); // 다음에 이 장소를 열면 다른 대화가 나오게
+  if (!turns.length) { location.replace('#/practice/my-situation'); return undefined; } // 만든 대화가 없으면 예시로 채우지 않고 만들기 화면으로
   const exit = scene ? '#/practice' : '#/practice/my-situation';
-  const doneHref = `#/practice/my-situation/done${scene ? `?from=p6&place=${encodeURIComponent(scene.id)}` : ''}`;
+  const doneHref = `#/practice/my-situation/done${scene ? `?from=p6&place=${encodeURIComponent(scene.id)}&len=${len}&v=${variant}` : ''}`;
   const title = titleOf(scene, turns);
+  // 오늘 탭 '바로 복습'이 어느 상황의 어느 대화였는지 보여 줄 수 있게 장소와 앞뒤 대화를 함께 적는다
+  const logTalk = (i) => logAttempt({ kind: 'talk', item: turns[i].text, ok: true, where: p9State.genMeta?.title || p9State.prompt || '상황 대화', turns: turns.slice(Math.max(0, i - 3), i + 1).map((x) => ({ who: x.speaker === 'me' ? 'me' : 'them', text: x.text })) });
   const voice = nkVoice();
   let at = Math.max(0, Math.min(turns.length - 1, (Number(ctx.query.get('turn')) || 1) - 1));
   let shown = at; let face = null; let offSay = null; let dead = false;
@@ -108,11 +102,8 @@ export function mountTalk(view, ctx, scene = null) {
   function draw(move) {
     clear();
     const t = { ...turns[at], ...getActiveTurns()[at] };
-    const rows = turns.slice(0, at).map((x) => ({ who: x.speaker === 'me' ? '나' : x.speakerName, text: x.text, me: x.speaker === 'me' }));
     root.innerHTML = t.speaker === 'me' ? speakView(t) : listenView(t);
     if (shown !== at) requestAnimationFrame(() => { shown = at; setNProgress(root.querySelector('#nk-progress'), at + 1, turns.length); });
-    const past = root.querySelector('#nk-past');
-    past.addEventListener('click', () => { voice.stop(); openPast({ rows, anchor: past }); });
     if (t.speaker === 'me') {
       const again = root.querySelector('#nk-again'); const prev = turns.slice(0, at).reverse().find((x) => x.speaker === 'other');
       const off = () => again.classList.remove('is-playing');
@@ -125,9 +116,42 @@ export function mountTalk(view, ctx, scene = null) {
         turns[at].text = getActiveTurns()[at].text;
         const line = root.querySelector('#nk-line'); line.textContent = turns[at].text; appear(line);
       });
+      const showPanel = (kind, o = {}) => {
+        const acts = root.querySelector('[data-heardbox]') || root.querySelector('.nk-acts'); const note = root.querySelector('#nk-note');
+        note.hidden = true; root.querySelector('#nk-other')?.remove();
+        acts.outerHTML = nkHeardPanel(kind, { ...o, last: at + 1 >= turns.length });
+        root.querySelector('.nk-talk').classList.add('is-checked');
+        const box = root.querySelector('[data-heardbox]'); appear(box);
+        box.querySelector('.nk-verdict')?.focus({ preventScroll: true });
+        box.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        box.querySelector('#nk-ok')?.addEventListener('click', () => { logTalk(at); go(at + 1); });
+        box.querySelector('#nk-retry')?.addEventListener('click', () => draw(false));
+        box.querySelector('#nk-pick')?.addEventListener('click', () => {
+          const cur = getActiveTurns()[at]; const opts = [...new Set([cur.text, cur.altText].filter(Boolean))];
+          box.outerHTML = nkChoices(opts);
+          const b2 = root.querySelector('[data-heardbox]');
+          b2.querySelector('#nk-retry').addEventListener('click', () => draw(false));
+          b2.addEventListener('click', (e) => {
+            const pick = e.target.closest('[data-choice]'); if (!pick) return;
+            const said = opts[Number(pick.dataset.choice)];
+            root.querySelector('#nk-line').textContent = said;
+            showPanel('heard', { heard: said, cmp: compare(said, said), manual: true });
+          });
+          b2.querySelector('[data-choice]')?.focus({ preventScroll: true });
+        });
+      };
       offSay = bindSay(root.querySelector('#nk-say'), root.querySelector('#nk-note'), {
         onStart: () => { voice.stop(); if (again) off(); },
-        onDone: () => { logAttempt({ kind: 'talk', item: turns[at].text, ok: true, where: p9State.genMeta?.title || p9State.prompt || '상황 대화', turns: turns.slice(Math.max(0, at - 3), at + 1).map((x) => ({ who: x.speaker === 'me' ? 'me' : 'them', text: x.text })) }); go(at + 1); },
+        onSkip: () => { logTalk(at); go(at + 1); },
+        onResult: (res) => {
+          offSay?.(); offSay = null;
+          const target = getActiveTurns()[at].text;
+          if (!res.supported || (res.error === 'network' && !res.text)) { showPanel('none'); return; }
+          if (!usable(res)) { showPanel('low'); return; }
+          const cmp = compare(target, res.text);
+          root.querySelector('#nk-line').outerHTML = nkMarked(cmp.words);
+          showPanel('heard', { heard: res.text, cmp });
+        },
       });
     } else {
       root.querySelector('#nk-again').addEventListener('click', () => hear(t));
@@ -146,5 +170,5 @@ export function mountTalk(view, ctx, scene = null) {
   return () => { dead = true; clear(); };
 }
 
-export function render(ctx) { return renderTalk(ctx, sceneOf(ctx)); }
-export function mount(view, ctx) { return mountTalk(view, ctx, sceneOf(ctx)); }
+export function render(ctx) { return renderTalk(ctx, sceneOf(ctx), lenIn(ctx)); }
+export function mount(view, ctx) { return mountTalk(view, ctx, sceneOf(ctx), lenIn(ctx)); }

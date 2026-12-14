@@ -91,7 +91,7 @@ def test_requires_login(h: Harness) -> None:
 
 def test_input_limits(h: Harness) -> None:
     u = _setup(h, FakeClient(_resp(GOOD)))
-    assert u.post("/gen/situation", {"situation": "가" * 201}).status_code == 422
+    assert u.post("/gen/situation", {"situation": "가" * 301}).status_code == 422
     assert u.post("/gen/situation", {**BODY, "turns": 13}).status_code == 422
     assert u.post("/gen/situation", {**BODY, "turns": 1}).status_code == 422
     assert u.post("/gen/situation", {**BODY, "difficulty": "x"}).status_code == 422
@@ -207,3 +207,80 @@ def test_extract_json_variants() -> None:
 def test_key_never_in_settings_repr() -> None:
     s = make_settings(__import__("pathlib").Path("x.db"), anthropic_api_key="sk-ant-test-not-real")
     assert "sk-ant-test-not-real" not in repr(s) and "sk-ant-test-not-real" not in str(s.model_dump())
+
+
+# ---- 내 상황 만들기: 자유 글 + 선택해서 더하기(칩) --------------------------------------------------------------
+def test_mask_pii() -> None:
+    from liplab_api.modules.gen.service import mask_pii
+
+    text, kinds = mask_pii("김지은 님이 010-1234-5678로 전화, 주민번호 900101-1234567, a.b@c.com, 계좌 1234-5678-9012-3456")
+    assert "010" not in text and "1234567" not in text and "a.b@c.com" not in text and "김지은" not in text
+    assert set(kinds) == {"이름", "전화번호", "주민번호", "이메일", "카드·계좌번호"}
+    # 직함·장소 같은 말은 가리지 않는다
+    assert mask_pii("선생님과 팀장님, 고객님, 사장님")[0] == "선생님과 팀장님, 고객님, 사장님"
+    assert mask_pii("내일 이비인후과 진료")[1] == []
+
+
+FREE = {
+    "situation": "내일 이비인후과 첫 진료인데 의사 선생님이 마스크를 쓰고 있을 것 같아요. 김지은 님 010-2222-3333",
+    "turns": 4,
+    "place": "병원",
+    "other_role": "의사",
+    "wants": ["마스크를 내려 달라고 하기", "약 먹는 법 글로 받기"],
+    "tone": "바쁨",
+    "env": ["마스크", "시끄러움"],
+    "hearing_style": "독화 위주",
+    "goal": "설명 듣기",
+    "must_words": ["처방전"],
+}
+COPE = {
+    **GOOD,
+    "title": "이비인후과",
+    "place": "병원",
+    "turns": [
+        {"speaker": "other", "text": "어디가 불편하세요?", "hint": "", "hardWords": []},
+        {"speaker": "me", "text": "마스크를 잠깐 내려 주실 수 있나요?", "hint": "정중하게", "hardWords": ["마스크"]},
+        {"speaker": "other", "text": "네, 처방전 드릴게요.", "hint": "", "hardWords": ["처방전"]},
+        {"speaker": "me", "text": "먹는 법은 글로 써 주세요.", "hint": "", "hardWords": []},
+    ],
+}
+
+
+def test_free_text_and_chips_reach_the_model_masked(h: Harness) -> None:
+    fake = FakeClient(_resp(COPE))
+    u = _setup(h, fake)
+    r = u.post("/gen/situation", FREE)
+    assert r.status_code == 200, r.text
+    msg = fake.calls[0]["messages"][0]["content"]
+    assert "010-2222-3333" not in msg and "김지은" not in msg and "○○" in msg  # 보내기 전에 가려진다
+    for line in ("장소: 병원", "상대 역할: 의사", "대화 목표: 설명 듣기", "상대 말투: 바쁨", "듣기 환경: 마스크, 시끄러움",
+                 "내 청취 방식: 독화 위주", "<want>마스크를 내려 달라고 하기</want>", "<word>처방전</word>"):
+        assert line in msg, line
+    assert "다시 말해 달라고" in fake.calls[0]["system"][0]["text"]
+
+
+def test_free_text_alone_is_enough(h: Harness) -> None:
+    u = _setup(h, FakeClient(_resp(GOOD)))
+    assert u.post("/gen/situation", {"situation": "아이 학교 상담에서 선생님과 이야기해요", "turns": 4}).status_code == 200
+    assert u.post("/gen/situation", {"situation": "가" * 300, "turns": 4}).status_code == 200
+
+
+def test_chip_values_are_checked(h: Harness) -> None:
+    u = _setup(h, FakeClient(_resp(GOOD)))
+    for bad in ({"tone": "화남"}, {"env": ["폭풍"]}, {"goal": "싸우기"}, {"hearing_style": "x"}, {"wants": ["a"] * 6}, {"must_words": ["b"] * 6}):
+        assert u.post("/gen/situation", {**BODY, **bad}).status_code == 422, bad
+
+
+def test_unfit_output_falls_back_then_fits(h: Harness) -> None:
+    """마스크 환경인데 대처 턴이 없는 대화는 버리고 작은 모델로 한 번 더."""
+    fake = FakeClient(_resp(GOOD), _resp(COPE))
+    u = _setup(h, fake)
+    r = u.post("/gen/situation", {**FREE, "must_words": []})
+    assert r.status_code == 200, r.text
+    assert r.json()["fallback"] is True and len(fake.calls) == 2
+
+
+def test_missing_must_word_fails_politely(h: Harness) -> None:
+    u = _setup(h, FakeClient(_resp(COPE)))
+    r = u.post("/gen/situation", {**FREE, "must_words": ["엑스레이"]})
+    assert r.status_code == 502 and r.json()["code"] == "GEN_FAILED"
