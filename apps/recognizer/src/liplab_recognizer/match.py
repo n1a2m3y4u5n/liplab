@@ -55,7 +55,9 @@ class Rule:
     ``primed`` (the candidates handed over as context). ``primed`` only echoes a candidate when the audio supports it,
     ``free`` is the honest reading; asking both is what keeps a primed model from just agreeing with what it was told.
 
-      match  : the closest candidate is within ``primed_match_max`` of the primed text AND ``free_match_max`` of the free text
+      match  : the closest candidate is within ``primed_match_max`` of the primed text AND ``free_match_max`` of the free text,
+               and when the primed text is not exactly the candidate the context must have helped (free farther than primed):
+               if both readings agree on the same one-syllable difference the audio supports it, so it is not a match
       differ : the closest candidate is farther than ``primed_differ_min`` from the primed text
       unsure : in between (the learner is asked to say it once more, never told they are wrong)
     """
@@ -63,7 +65,7 @@ class Rule:
     primed_match_max: float = 0.2
     free_match_max: float = 0.6
     primed_differ_min: float = 0.5
-    version: str = "turbo-2026-12-14"
+    version: str = "turbo-2026-12-14b"
 
 
 DEFAULT = Rule()
@@ -78,7 +80,8 @@ def judge(free: str, primed: str | None, expected: list[str], rule: Rule = DEFAU
         d_primed = dist(primed, c) if primed is not None else d_free
         rows.append((d_primed, d_free, i))
     d_p, d_f, best = min(rows)
-    if d_p <= rule.primed_match_max and d_f <= rule.free_match_max:
+    helped = primed is None or d_p == 0 or d_f > d_p
+    if d_p <= rule.primed_match_max and d_f <= rule.free_match_max and helped:
         verdict = "match"
     elif d_p > rule.primed_differ_min:
         verdict = "differ"

@@ -44,6 +44,13 @@ def test_two_pass_verdict(free, primed, want):
     assert r["verdict"] == want, r
 
 
+def test_both_readings_agreeing_on_a_one_syllable_difference_is_not_a_match():
+    # "머리가 아파요" said, "다리가 아파요" expected: free and primed both hear 머리 → the audio supports the difference
+    assert match.judge("머리가 아파요", "머리가 아파요", ["다리가 아파요"])["verdict"] == "unsure"
+    # a noisy free reading that the context repaired to one syllable off is still a match
+    assert match.judge("다니가 아파오", "다리가 아파오", ["다리가 아파요"])["verdict"] == "match"
+
+
 def test_differ_has_no_best_and_candidates_are_in_order():
     r = match.judge("병원에 가요", "병원에 가요", ["물 좀 주세요", SENT])
     assert r["verdict"] == "differ" and r["best"] is None
