@@ -70,7 +70,8 @@ body:has(.ns-page) .toast { min-width: min(350px, calc(100vw - 40px)); }
 @media (hover: hover) { .ns-cells .n-pick__opt:hover { background: var(--n-card); } }
 .ns-toggle.n-pick { gap: 0; padding: 4px; border-radius: var(--n-r-card); background: var(--n-card); }
 .ns-toggle .n-pick__opt { min-height: 48px; padding: 4px 12px; border-radius: var(--n-r-answer); font-weight: 500; color: var(--n-ink-sub); }
-.ns-toggle .n-pick__opt[aria-pressed="true"] { font-weight: 700; color: var(--n-ink); }
+.ns-toggle .n-pick__opt[aria-pressed="true"] { font-weight: 700; color: var(--n-ink); background: var(--n-raise-face); box-shadow: var(--n-raise-shadow); } /* 고른 칸은 공통 볼록 */
+.ns-toggle .n-pick__opt[aria-pressed="true"]:active { background: var(--n-raise-face-down); box-shadow: var(--n-raise-shadow-down); }
 
 /* 글자 크기 두 칸 */
 .ns-sizebox { display: flex; flex-direction: column; gap: 12px; }
@@ -261,7 +262,7 @@ button.ns-tile__value .n-ico { width: 16px; height: 16px; color: var(--n-ink-sub
   .ns-contact__list.is-off, .ns-contact__form.is-off { display: flex; }
   .ns-area { min-height: 200px; }
   .ns-contact__form:has(.ns-shot) .ns-area { min-height: 168px; }
-  .ns-mine { padding: 32px; border-radius: var(--n-r-card); background: var(--n-card); align-self: start; gap: 8px; }
+  .ns-mine { padding: 32px; border-radius: var(--n-r-card); background: var(--n-card); box-shadow: var(--n-raise-soft); align-self: start; gap: 8px; }
   .ns-mine .ns-row:last-child { border-bottom: 0; }
 }
 
@@ -340,8 +341,9 @@ textarea.ns-reply__in { resize: none; height: 60px; max-height: 180px; }
 @media (min-width: 600px) and (max-height: 700px) { .ns-area { min-height: 72px; height: 72px; } .ns-contact { gap: 12px; } }
 @media (min-width: 720px) and (max-height: 1100px) { .ns-two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; align-items: start; } }
 /* 버전 정보(OTA) */
-.ns-version { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--n-line); }
+.ns-version { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: 12px; padding-top: 4px; border-top: 1px solid var(--n-line); }
 .ns-version p { margin: 0; }
+.ns-version .ns-small { padding: 0; }
 /* 연습 알림 아래 한 줄 안내(거절됨·웹) */
 .ns-bellbox:empty { display: none; }
 .ns-bellnote { margin: 4px 0 0; color: var(--n-ink); }

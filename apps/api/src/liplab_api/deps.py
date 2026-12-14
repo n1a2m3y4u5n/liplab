@@ -18,7 +18,7 @@ from .ids import utcnow
 from .modules.auth.models import AuthSession, User
 from .security.csrf import SAFE_METHODS, check_cookie_request
 from .security.keyring import KeyRing
-from .security.ratelimit import client_ip
+from .security.ratelimit import client_ip, ip_subject
 from .modules.auth.tokens import ACCESS_PREFIX, parse_access_token
 
 NATIVE_CLIENTS = frozenset({"ios", "android"})
@@ -121,6 +121,9 @@ async def current_principal(request: Request, db: AsyncSession = Depends(get_db)
         await db.commit()
     principal = Principal(user=user, session=session, via=via)
     request.state.principal = principal
+    activity = getattr(request.app.state, "ip_activity", None)
+    if activity is not None:  # per-IP limits grow with the verified accounts behind one address (config.DEFAULT_IP_SHARES)
+        activity.seen(ip_subject(client_ip(request, settings)), str(user.id), user.created_at, now)
     return principal
 
 

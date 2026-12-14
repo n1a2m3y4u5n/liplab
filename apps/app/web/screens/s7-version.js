@@ -1,6 +1,6 @@
-// 나 > 문의 및 리뷰 > 버전 정보 (작업 OTA): '앱 1.0.0 · 화면 묶음 12월 14일' + 업데이트 확인 단추.
-// 웹에서는 '웹 버전'만 보인다. 앱에서만 단추가 있다(오프라인이면 조용히 안내).
-import { nButton } from '../nd.js';
+// 나 화면 맨 아래 버전 한 줄 (작업 OTA): '앱 1.0.0 · 화면 묶음 12월 14일' + 앱에서만 '업데이트 확인'.
+// 예전에는 '문의 및 리뷰' 안의 '버전 정보' 칸이었다. 중간 화면을 없애면서 나 화면 맨 아래로 올라왔다.
+// 웹에서는 '웹 버전'만 보인다.
 import { isNativeApp } from '../native/native.js';
 import { otaInfo, otaCheck } from '../native/ota.js';
 
@@ -15,7 +15,7 @@ const MSG = {
   off: '',
 };
 
-export const versionBlock = () => `<section class="ns-version" aria-label="버전 정보"><h2 class="n-t-card">버전 정보</h2><p class="n-t-body" id="s7-ver" role="status">${isNativeApp() ? '확인하고 있어요' : '웹 버전이에요. 새로 고치면 최신 화면이에요'}</p>${isNativeApp() ? `<p class="n-t-sub n-c-sub" id="s7-ver-msg" role="status"></p>${nButton({ label: '업데이트 확인', id: 's7-ota' })}` : ''}</section>`;
+export const versionLine = () => `<footer class="ns-version" aria-label="버전"><p class="n-t-sub n-c-sub" id="s7-ver" role="status">${isNativeApp() ? '확인하고 있어요' : '웹 버전이에요. 새로 고치면 최신 화면이에요'}</p>${isNativeApp() ? '<button type="button" class="ns-small" id="s7-ota">업데이트 확인</button><p class="n-t-sub n-c-sub" id="s7-ver-msg" role="status"></p>' : ''}</footer>`;
 
 export function mountVersion(root) {
   if (!isNativeApp()) return () => {};
