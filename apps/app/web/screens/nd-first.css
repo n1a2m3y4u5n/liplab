@@ -296,3 +296,11 @@ html[data-reduce-motion="true"] :is(.nf-loud__move, .nf-loud__bar, .nf-hear__tim
 .nf-alt:active .nf-alt__btn { filter: brightness(0.93); }
 @media (hover: hover) { .nf-alt:hover .nf-alt__btn { filter: brightness(0.96); } }
 .nf-social + .nf-or { margin-top: 16px; }
+
+/* 시작하기 아래 약관 한 줄(법적 고지): 이용약관·개인정보 처리방침은 새 탭의 서버 페이지 */
+.nf-legal { margin: 0; color: var(--n-ink-sub); text-align: center; text-wrap: pretty; word-break: keep-all; }
+.nf-legal__a { color: var(--n-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
+.nf-agree + .nf-legal { text-align: left; margin-top: -8px; }
+@media (hover: hover) { .nf-legal__a:hover { color: var(--n-blue); } }
+.nf-legal + .nf-or { margin-top: 16px; }
+.nf-social + .nf-legal { margin-top: -4px; }

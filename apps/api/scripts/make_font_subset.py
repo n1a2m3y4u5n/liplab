@@ -16,8 +16,11 @@ from fontTools import subset
 
 API = Path(__file__).resolve().parents[1]
 SRC = API / "src" / "liplab_api"
-PAGE_MODULES = ["webpages.py", "modules/privacy/web_delete.py", "modules/auth/email_flow.py"]
-DEFAULT_SOURCE = API.parents[1] / "_tools" / "design-lab" / "round5" / "brand" / "assets" / "PretendardVariable.woff2"
+PAGE_MODULES = [
+    "modules/legal/pages.py", "modules/legal/contact.py",
+]
+PAGE_TEXTS = "modules/legal/texts"  # 이용약관·개인정보 처리방침 본문(*.html)
+DEFAULT_SOURCE = API.parents[1] / "apps" / "app" / "web" / "brand" / "assets" / "PretendardVariable.woff2"
 
 
 def page_characters() -> str:
@@ -26,6 +29,8 @@ def page_characters() -> str:
         for node in ast.walk(ast.parse((SRC / name).read_text(encoding="utf-8"))):
             if isinstance(node, ast.Constant) and isinstance(node.value, str):
                 chars |= {c for c in node.value if not c.isspace() or c == " "}
+    for f in sorted((SRC / PAGE_TEXTS).glob("*.html")):
+        chars |= {c for c in f.read_text(encoding="utf-8") if not c.isspace() or c == " "}
     return "".join(sorted(chars))
 
 

@@ -8,6 +8,7 @@ import { applyLearning } from '../learn-store.js';
 import { nsHead, nsRow2, nsSwitchRow, nsAsk, askChoice } from './nd-settings.js';
 import { startPoint, hasStartPoint, START_POINTS } from './nd-first.js';
 import { serverAllowed, setServerConsent, pullHearing, pushHearing, pushSoon, clearServerHearing } from '../hearing-sync.js';
+import { healthConsentBody } from '../legal-links.js';
 
 export const nd = true;
 
@@ -62,13 +63,21 @@ export function mount(root) {
     if (i !== 0 || consent() === true) { edit(i); return; }
     // 쓰는 기기는 동의해야 저장한다
     nsAsk({
-      title: '건강정보 저장에 동의할까요?', text: '쓰는 기기와 청력 검사표는\n동의해야 저장해요.',
+      title: '건강정보 저장에 동의할까요?', body: healthConsentBody(),
       actions: [{ label: '취소' }, { label: '동의하기', onClick: () => { grant(); paint('[data-edit="0"]'); edit(0); } }],
     });
   };
   const onSwitch = (e) => {
     if (e.target.id !== 's1-consent') return;
-    if (e.detail.on) { grant(); haptic('select'); if (serverAllowed()) toast('청력 정보를 서버에 암호화해 저장해요', { icon: 'check-circle' }); paint('#s1-consent'); return; }
+    if (e.detail.on) {
+      // 켜기 전에 무엇을·왜·얼마나 두는지와 거부해도 된다는 것을 보여 주고 동의를 받는다(개인정보 보호법 제23조 별도 동의)
+      e.target.setAttribute('aria-checked', 'false');
+      nsAsk({
+        title: '건강정보 저장에 동의할까요?', body: healthConsentBody(),
+        actions: [{ label: '취소' }, { label: '동의하기', onClick: () => { grant(); haptic('select'); if (serverAllowed()) toast('청력 정보를 서버에 암호화해 저장해요', { icon: 'check-circle' }); paint('#s1-consent'); } }],
+      });
+      return;
+    }
     e.target.setAttribute('aria-checked', 'true'); // 확인하기 전에는 그대로 켜 둔다
     nsAsk({
       title: '건강정보 동의를 끌까요?', text: '쓰는 기기와 청력 검사표를 지워요.\n연습은 그대로 할 수 있어요.',

@@ -30,7 +30,11 @@ class RateRule(BaseModel):
 
 # 05-architecture §6.3 (initial values). Keys are "scope"; the subject (ip / user) is chosen by the caller.
 DEFAULT_RATE_RULES: dict[str, RateRule] = {
-    "anon.default": RateRule(burst=300, per_sec=5),
+    "anon.default": RateRule(burst=300, per_sec=5),  # requests without credentials, per IP (EdgeMiddleware)
+    # Requests that carry a credential (Bearer token or session cookie), EdgeMiddleware: first per presented credential
+    # (one account's flood stops at its own bucket), then a per-IP ceiling that grows with the accounts using that IP.
+    "edge.cred": RateRule(burst=300, per_sec=5),
+    "edge.ip": RateRule(burst=600, per_sec=10),
     "auth.login": RateRule(burst=10, per_sec=1 / 6),
     "auth.signup": RateRule(burst=5, per_sec=1 / 720),
     "auth.oauth": RateRule(burst=20, per_sec=1 / 3),
@@ -60,9 +64,13 @@ DEFAULT_RATE_RULES: dict[str, RateRule] = {
     "share.redeem.ip": RateRule(burst=20, per_sec=1 / 60),
     # Support inquiries: anonymous IP 5/hour, signed-in user 20/day
     "support.create.ip": RateRule(burst=5, per_sec=5 / 3600),
+    "support.create.email": RateRule(burst=3, per_sec=3 / 86400),  # 로그인 전 문의(/contact): 같은 주소로 하루 3건
     "support.create.user": RateRule(burst=20, per_sec=20 / 86400),
     "support.upload": RateRule(burst=15, per_sec=15 / 3600),
     "support.lookup": RateRule(burst=20, per_sec=1 / 3),
+    # 피드백(modules/feedback): 계정당 하루 30건 보내기, 30건 글 붙이기
+    "feedback.create": RateRule(burst=30, per_sec=30 / 86400),
+    "feedback.edit": RateRule(burst=30, per_sec=30 / 86400),
     # Claude 문장·대화 생성 (modules/gen): 새로 만들 때만 센다(24시간 캐시에서 나가는 건 공짜). 분당 3회, 하루 30회.
     # 실시간 음성(modules/tts): 새로 만들 때만 센다(캐시는 공짜). 분당 20문장, 하루 400문장.
     "tts.minute": RateRule(burst=20, per_sec=20 / 60),
@@ -79,9 +87,34 @@ DEFAULT_RATE_RULES: dict[str, RateRule] = {
     "app.version": RateRule(burst=60, per_sec=1),
     "auth.email": RateRule(burst=3, per_sec=3 / 3600),  # 확인 메일 다시 보내기: 계정당 시간당 3통
     "auth.email.confirm": RateRule(burst=20, per_sec=1 / 6),
-    # 웹 계정 삭제 요청(로그인 없이): IP당 시간당 5회, 같은 이메일은 하루 2회
+    # 웹 계정 삭제 화면 보내기: IP당 시간당 5회(로그인한 사람만 지울 수 있음)
     "account.delete_request": RateRule(burst=5, per_sec=1 / 720),
     "account.delete_request.email": RateRule(burst=2, per_sec=2 / 86400),
+}
+
+# Per-IP limits that grow with the people behind one address (a school, a welfare centre, an office on one Wi-Fi):
+# effective = base x institution factor + n x share, where n = distinct accounts seen authenticated from that IP in the
+# last ``ip_activity_window_s`` (an account younger than ``ip_new_account_age_s`` counts ``ip_new_account_weight``, so
+# a burst of fresh sign-ups cannot buy a bigger limit), capped at ``ip_share_max_accounts``. Scopes not listed stay fixed.
+DEFAULT_IP_SHARES: dict[str, RateRule] = {
+    "anon.default": RateRule(burst=30, per_sec=0.5),
+    "edge.ip": RateRule(burst=60, per_sec=1),
+    "static.default": RateRule(burst=60, per_sec=2),
+    "static.media": RateRule(burst=30, per_sec=0.3),
+    "speaking.score.ip": RateRule(burst=10, per_sec=1 / 6),
+    "gen.ip": RateRule(burst=3, per_sec=3 / 60),
+    "gen.ip.day": RateRule(burst=30, per_sec=30 / 86400),
+    "auth.login": RateRule(burst=2, per_sec=1 / 30),
+    "auth.token": RateRule(burst=2, per_sec=1 / 30),
+    "auth.refresh": RateRule(burst=3, per_sec=1 / 20),
+    "auth.oauth": RateRule(burst=2, per_sec=1 / 30),
+    "auth.signup": RateRule(burst=0.5, per_sec=1 / 3600),
+    "auth.reset": RateRule(burst=0.5, per_sec=1 / 3600),
+    "share.redeem.ip": RateRule(burst=1, per_sec=1 / 300),
+    "support.create.ip": RateRule(burst=1, per_sec=1 / 3600),
+    "support.lookup": RateRule(burst=2, per_sec=1 / 30),
+    "notices.read": RateRule(burst=6, per_sec=0.1),
+    "app.version": RateRule(burst=6, per_sec=0.1),
 }
 
 
@@ -141,6 +174,16 @@ class Settings(BaseSettings):
 
     # Limits (§6.3)
     rate_limits: dict[str, RateRule] = Field(default_factory=lambda: dict(DEFAULT_RATE_RULES))
+    # Elastic per-IP limits (DEFAULT_IP_SHARES above) and the institution list (docs/ops/institution-ips.md).
+    ip_shares: dict[str, RateRule] = Field(default_factory=lambda: dict(DEFAULT_IP_SHARES))
+    ip_activity_window_s: float = 900.0
+    ip_share_max_accounts: int = 300
+    ip_new_account_age_s: float = 86400.0
+    ip_new_account_weight: float = 0.2
+    # A text file of "CIDR [factor] [# name]" lines (the owner keeps it; reloaded when it changes, no restart).
+    # Listed networks get every per-IP base limit multiplied by the factor (default ``institution_factor``).
+    institution_ips_file: str | None = None
+    institution_factor: float = 20.0
     scorer_workers: int = 2
     scorer_queue: int = 8
     # How many API processes this deployment runs (uvicorn/gunicorn workers). Limits, the scoring gate, the argon2
@@ -241,7 +284,14 @@ class Settings(BaseSettings):
     content_dir: Path = REPO_ROOT / "packages" / "content"
     deletion_grace_days: int = 7
     support_retention_days: int = 365 * 3  # 3 years default retention for support tickets
+    support_email: str = "namyunsu1001@naver.com"  # 운영자가 직접 회신하는 지원 메일(서버는 메일을 보내지 않아요). 운영 명령·/contact 안내에 써요. LIPLAB_SUPPORT_EMAIL
+    # Retention the privacy policy promises (jobs/retention.py, run hourly by the desk task LIPLAB-maintenance).
+    audit_retention_days: int = 365  # security audit log
+    deletion_request_retention_days: int = 365  # web "delete my account" requests
+    usage_keep_days: int = 395  # usage events (LOG): 13 months raw, then day totals without ids
+    job_retention_days: int = 90  # finished background jobs
     support_token_days: int = 30  # anonymous lookup link TTL
+    feedback_retention_days: int = 365  # 피드백(답이 필요 없는 의견) 보관 기간
     stale_session_hours: int = 2
     review_daily_cap: int = 20
 

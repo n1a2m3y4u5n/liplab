@@ -985,37 +985,71 @@
     "title": "DeleteOut",
     "type": "object"
    },
-   "DeleteRequestIn": {
-    "additionalProperties": false,
+   "DeviceIn": {
+    "description": "What the person agreed to send along. Unknown keys are dropped, not rejected.",
     "properties": {
-     "email": {
-      "maxLength": 254,
-      "minLength": 3,
-      "title": "Email",
-      "type": "string"
-     }
-    },
-    "required": [
-     "email"
-    ],
-    "title": "DeleteRequestIn",
-    "type": "object"
-   },
-   "DeleteRequestOut": {
-    "additionalProperties": false,
-    "properties": {
-     "message": {
-      "default": "요청을 받았어요. 이 이메일로 가입한 계정이 있으면 확인 메일을 보내요. 메일의 확인 버튼을 눌러야 삭제가 시작돼요.",
-      "title": "Message",
-      "type": "string"
+     "appVersion": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Appversion"
      },
-     "received": {
-      "default": true,
-      "title": "Received",
-      "type": "boolean"
+     "kind": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Kind"
+     },
+     "locale": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locale"
+     },
+     "osVersion": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Osversion"
+     },
+     "platform": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Platform"
      }
     },
-    "title": "DeleteRequestOut",
+    "title": "DeviceIn",
     "type": "object"
    },
    "EffortOut": {
@@ -1228,6 +1262,224 @@
      "distance"
     ],
     "title": "ExpectedOut",
+    "type": "object"
+   },
+   "FeedbackCreatedOut": {
+    "additionalProperties": false,
+    "properties": {
+     "createdAt": {
+      "format": "date-time",
+      "title": "Createdat",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "createdAt"
+    ],
+    "title": "FeedbackCreatedOut",
+    "type": "object"
+   },
+   "FeedbackIdOut": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "title": "FeedbackIdOut",
+    "type": "object"
+   },
+   "FeedbackIn": {
+    "additionalProperties": false,
+    "properties": {
+     "appBuild": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Appbuild"
+     },
+     "body": {
+      "anyOf": [
+       {
+        "maxLength": 1000,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Body"
+     },
+     "context": {
+      "anyOf": [
+       {
+        "maxLength": 4000,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Context"
+     },
+     "device": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DeviceIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "entry": {
+      "anyOf": [
+       {
+        "enum": [
+         "done",
+         "today",
+         "menu",
+         "sidebar",
+         "problem",
+         "ai"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Entry"
+     },
+     "includeDevice": {
+      "default": false,
+      "title": "Includedevice",
+      "type": "boolean"
+     },
+     "itemId": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Itemid"
+     },
+     "kind": {
+      "enum": [
+       "practice",
+       "general",
+       "problem",
+       "ai_report"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "mood": {
+      "anyOf": [
+       {
+        "maximum": 3.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mood"
+     },
+     "practiceKind": {
+      "anyOf": [
+       {
+        "enum": [
+         "listen",
+         "lips",
+         "speak",
+         "talk",
+         "review"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Practicekind"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "enum": [
+         "sound",
+         "wrong_answer",
+         "picture",
+         "inappropriate",
+         "wrong_content",
+         "other"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "screen": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Screen"
+     }
+    },
+    "required": [
+     "kind"
+    ],
+    "title": "FeedbackIn",
+    "type": "object"
+   },
+   "FeedbackPatchIn": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Body",
+      "type": "string"
+     }
+    },
+    "required": [
+     "body"
+    ],
+    "title": "FeedbackPatchIn",
     "type": "object"
    },
    "FinishIn": {
@@ -4869,6 +5121,7 @@
    },
    "TicketCreateIn": {
     "additionalProperties": false,
+    "description": "로그인한 사람: 기본은 앱 '내 문의'에서 답을 받아요. wantsEmail=true 일 때만 email 이 필요해요.\n로그인 전(비로그인) 문의는 앱에서 답을 볼 수 없어 email 이 꼭 필요해요(wantsEmail 는 무시, 항상 true).\n옛 클라이언트: wantsEmail 없이 email 만 보내면 wantsEmail=true 로 봐요.",
     "properties": {
      "appInfo": {
       "anyOf": [
@@ -4907,8 +5160,15 @@
       "type": "string"
      },
      "email": {
-      "title": "Email",
-      "type": "string"
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
      },
      "includeAppInfo": {
       "default": false,
@@ -4920,10 +5180,20 @@
       "minLength": 1,
       "title": "Title",
       "type": "string"
+     },
+     "wantsEmail": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Wantsemail"
      }
     },
     "required": [
-     "email",
      "category",
      "title",
      "body"
@@ -4952,8 +5222,15 @@
       "type": "string"
      },
      "email": {
-      "title": "Email",
-      "type": "string"
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
      },
      "id": {
       "format": "uuid",
@@ -4973,7 +5250,8 @@
       "enum": [
        "open",
        "in_progress",
-       "answered"
+       "answered",
+       "closed"
       ],
       "title": "Status",
       "type": "string"
@@ -4981,6 +5259,10 @@
      "ticketNo": {
       "title": "Ticketno",
       "type": "string"
+     },
+     "wantsEmail": {
+      "title": "Wantsemail",
+      "type": "boolean"
      }
     },
     "required": [
@@ -4988,7 +5270,7 @@
      "ticketNo",
      "category",
      "status",
-     "email",
+     "wantsEmail",
      "createdAt",
      "lookupToken",
      "lookupExpiresAt"
@@ -5036,8 +5318,15 @@
       "type": "string"
      },
      "email": {
-      "title": "Email",
-      "type": "string"
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
      },
      "id": {
       "format": "uuid",
@@ -5055,7 +5344,8 @@
       "enum": [
        "open",
        "in_progress",
-       "answered"
+       "answered",
+       "closed"
       ],
       "title": "Status",
       "type": "string"
@@ -5072,6 +5362,10 @@
       "format": "date-time",
       "title": "Updatedat",
       "type": "string"
+     },
+     "wantsEmail": {
+      "title": "Wantsemail",
+      "type": "boolean"
      }
     },
     "required": [
@@ -5080,7 +5374,7 @@
      "category",
      "title",
      "status",
-     "email",
+     "wantsEmail",
      "createdAt",
      "updatedAt",
      "messages",
@@ -5175,7 +5469,8 @@
       "enum": [
        "open",
        "in_progress",
-       "answered"
+       "answered",
+       "closed"
       ],
       "title": "Status",
       "type": "string"
@@ -5192,6 +5487,10 @@
       "format": "date-time",
       "title": "Updatedat",
       "type": "string"
+     },
+     "wantsEmail": {
+      "title": "Wantsemail",
+      "type": "boolean"
      }
     },
     "required": [
@@ -5200,6 +5499,7 @@
      "category",
      "title",
      "status",
+     "wantsEmail",
      "createdAt",
      "updatedAt",
      "messageCount"
@@ -5236,22 +5536,6 @@
      "client"
     ],
     "title": "TokenDemoIn",
-    "type": "object"
-   },
-   "TokenIn": {
-    "additionalProperties": false,
-    "properties": {
-     "token": {
-      "maxLength": 128,
-      "minLength": 20,
-      "title": "Token",
-      "type": "string"
-     }
-    },
-    "required": [
-     "token"
-    ],
-    "title": "TokenIn",
     "type": "object"
    },
    "TokenLoginIn": {
@@ -6411,88 +6695,6 @@
  },
  "openapi": "3.1.0",
  "paths": {
-  "/api/v1/account/delete-confirm": {
-   "post": {
-    "operationId": "privacy_account_delete_confirm",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/TokenIn"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/OkOut"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Account Delete Confirm",
-    "tags": [
-     "privacy"
-    ]
-   }
-  },
-  "/api/v1/account/delete-request": {
-   "post": {
-    "operationId": "privacy_account_delete_request",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/DeleteRequestIn"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "202": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/DeleteRequestOut"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Account Delete Request",
-    "tags": [
-     "privacy"
-    ]
-   }
-  },
   "/api/v1/app/version": {
    "get": {
     "operationId": "app_version",
@@ -6578,68 +6780,6 @@
     "summary": "Auth Demo",
     "tags": [
      "auth",
-     "auth"
-    ]
-   }
-  },
-  "/api/v1/auth/email/verify/confirm": {
-   "post": {
-    "operationId": "auth_email_verify_confirm",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/TokenIn"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/OkOut"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Email Verify Confirm",
-    "tags": [
-     "auth"
-    ]
-   }
-  },
-  "/api/v1/auth/email/verify/request": {
-   "post": {
-    "operationId": "auth_email_verify_request",
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/OkOut"
-        }
-       }
-      },
-      "description": "Successful Response"
-     }
-    },
-    "summary": "Email Verify Request",
-    "tags": [
      "auth"
     ]
    }
@@ -7647,6 +7787,102 @@
     "summary": "Content Get Pack",
     "tags": [
      "content"
+    ]
+   }
+  },
+  "/api/v1/feedback": {
+   "post": {
+    "description": "An opinion that needs no answer: the mood tap after practice, a free note, or a problem report.",
+    "operationId": "feedback_create",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FeedbackIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FeedbackCreatedOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Feedback Create",
+    "tags": [
+     "feedback"
+    ]
+   }
+  },
+  "/api/v1/feedback/{feedback_id}": {
+   "patch": {
+    "description": "Add (or replace) the words on feedback the caller already sent. Someone else's or a missing id is 404.",
+    "operationId": "feedback_add_words",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "feedback_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Feedback Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FeedbackPatchIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FeedbackIdOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Feedback Add Words",
+    "tags": [
+     "feedback"
     ]
    }
   },

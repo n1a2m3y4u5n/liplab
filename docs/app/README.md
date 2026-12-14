@@ -12,7 +12,7 @@
   cd android && ./gradlew.bat assembleDebug   # → app/build/outputs/apk/debug/app-debug.apk
   ```
 - 서버 약속: `docs/app/api-contract.md`
-- iOS: `docs/app/ios-build.md`. 스토어 문구: `docs/app/store-privacy.md`.
+- iOS: `docs/app/ios-build.md`. 스토어 문구: `docs/app/store-privacy.md`. 약관·처리방침·가입 동의 판단: `docs/app/consent-flow.md`.
 
 ## 빌드 종류와 서버 주소 (추가 지시 4)
 - `npm run build:android` → 운영(production, `API_ORIGIN` 비움: 도메인 정해지면 `vite.config.mjs` 의 `API_ORIGINS.production`에 넣음)
@@ -26,3 +26,5 @@
 
 - 화면 묶음 실시간 업데이트(OTA): 설치된 앱이 다시 깔지 않고 화면만 바뀜 → `docs/app/ota.md`
 - 똑똑한 연습 알림·자동 리뷰 요청·문의 및 리뷰 메뉴: `docs/app/notifications.md`
+
+- 구글 플레이 출시 준비(서명 AAB·데이터 보안 답안·스토어 정보·테스트 체크리스트·사장님 할 일): `docs/app/play-console.md` 에서 시작

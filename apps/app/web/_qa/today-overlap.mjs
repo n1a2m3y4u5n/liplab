@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const BASE = process.argv[2] || 'http://127.0.0.1:5173';
 const SIZES = [[360, 640], [390, 844], [412, 915], [600, 960], [640, 360], [844, 390], [915, 412], [768, 1024], [820, 1180], [1024, 768], [1024, 1366], [1280, 720], [1366, 657], [1366, 768], [1440, 900], [1920, 1080]];
 const SCALES = ['100', '150', '200'];
-const BOXES = ['.nt-top', '.nt-today', '.nt-side .nt-notices', '.nt-side .nt-weak', '.nt-week', '.nt-clear'];
+const BOXES = ['.nt-top', '.nt-today', '.nt-side .nt-notices', '.nt-side .nt-fb', '.nt-side .nt-weak', '.nt-week', '.nt-clear'];
 const json = (o) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(o) });
 
 const browser = await chromium.launch();

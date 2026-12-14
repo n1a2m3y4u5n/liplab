@@ -5,6 +5,7 @@
 경로
   /api/*          기존 FastAPI 앱 그대로(EdgeMiddleware 의 보안 머리글·속도 제한 포함)
   /account/*      같은 API 앱의 공개 화면(웹 계정 삭제 요청, 메일 확인 링크)
+  /terms /privacy /contact  이용약관·개인정보 처리방침(지난 판 /terms/history 등)·로그인 전 문의. 같은 API 앱의 공개 화면
   /               앱 화면(web/ 의 index.html, 같은 출처, 해시 라우팅)
   /brand/*        로고·아이콘(index.html 이 ./brand/ 로 부른다)
   /dev-model/*.glb 3D 얼굴(Range 지원)      /dev-tts/<16hex>.(m4a|ogg) 합성 음성(Range 지원)
@@ -37,7 +38,7 @@ from starlette.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from liplab_api.main import create_app
-from liplab_api.security.ratelimit import ip_subject
+from liplab_api.security.ratelimit import hit_ip
 
 mimetypes.add_type("model/gltf-binary", ".glb")
 mimetypes.add_type("audio/mp4", ".m4a")
@@ -76,6 +77,7 @@ def redirect_hosts() -> frozenset[str]:
     return frozenset(str(h).strip().lower() for h in items if h)
 
 
+LEGAL_EXACT = frozenset({"/terms", "/privacy", "/contact"})
 CORS_EXPOSE = b"Content-Length, Content-Range, Accept-Ranges, ETag"
 
 NO_CACHE = "no-cache"  # 항상 서버에 물어보되(ETag) 안 바뀌었으면 304
@@ -89,6 +91,7 @@ EXHIBIT_EMPTY = b"/* not an exhibit build */"
 DAY = "public, max-age=86400"
 LONG = "public, max-age=31536000, immutable"
 WEEK = "public, max-age=604800"
+HASHED = re.compile(r"-[A-Za-z0-9_-]{8}\.(?:js|css|woff2?|ttf|svg|png|webp|jpg|wasm|json)$")
 
 
 def _inline_script_hashes(index: Path) -> list[str]:
@@ -202,8 +205,10 @@ def build_app() -> ASGIApp:
     canonical = (os.environ.get("LIPLAB_PUBLIC_BASE_URL") or "").rstrip("/")
 
     def web_cache(rel: str) -> str:
-        if rel.startswith("assets/"):  # 글꼴·아이콘: 바뀌는 일이 거의 없다
-            return DAY
+        if rel.startswith("assets/"):
+            # Vite가 내용 해시를 이름에 넣은 파일(index-Gs1vAmDD.js)은 내용이 바뀌면 이름이 바뀐다 → 1년 immutable.
+            # Cloudflare와 브라우저가 다시 묻지 않으니 desk 업로드·CPU를 아낀다(작업 SCALE). 해시 없는 파일은 하루.
+            return LONG if HASHED.search(rel) else DAY
         if rel == "" or rel.endswith(".html"):
             return HTML_CACHE
         return NO_CACHE
@@ -246,7 +251,9 @@ def build_app() -> ASGIApp:
                 return
         # /account/*: API 의 공개 쪽 화면(웹 계정 삭제 요청 · 메일의 확인 링크 · 그 화면의 글꼴·CSS). Google Play 가 요구하는
         # 계정 삭제 주소라 정적 화면으로 떨어지면(404) 안 된다. 화면 CSP·머리글은 API 쪽 page() 가 붙인다.
-        if path in ("/api", "/account") or path.startswith(("/api/", "/account/")):
+        # /terms·/privacy(판 기록 /terms/history·/terms/<날짜>)·/contact·/legal/legal.css: 앱 껍데기 없는 법적 고지·로그인 전 문의 화면.
+        # 앱·로그인 화면·스토어가 새 탭으로 연다. 화면·CSP 는 API 쪽(modules/legal)이 낸다.
+        if path in LEGAL_EXACT or path in ("/api", "/account") or path.startswith(("/api/", "/account/", "/terms/", "/privacy/", "/legal/")):
             await api(scope, receive, send)
             return
         allowed = ("GET", "HEAD", "OPTIONS") if path.startswith(("/app-assets/", "/app-update/", "/dev-model/", "/dev-tts/")) else ("GET", "HEAD")
@@ -255,7 +262,7 @@ def build_app() -> ASGIApp:
             return
         # 정적 파일도 IP당 한도(API 는 EdgeMiddleware 가 센다). 큰 파일(3D 얼굴·음성)은 더 좁게.
         rule = "static.media" if path.startswith(("/dev-model/", "/dev-tts/", "/dev-sound/")) else "static.default"
-        ok, retry = limiter.hit(rule, ip_subject(client_ip(scope)))
+        ok, retry = hit_ip(api.state, api.state.settings, rule, client_ip(scope))  # grows with accounts on this IP
         if not ok:
             await PlainTextResponse("too many requests", status_code=429, headers={
                 "retry-after": str(max(1, math.ceil(retry))), "cache-control": "no-store",

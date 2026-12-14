@@ -9,9 +9,11 @@ import { beginSession, logAttempt } from '../learn-store.js';
 import { preload } from '../tts-play.js';
 import { p9State, getActiveTurns, loadPlaceDialogue, hasDialogue } from './p9-data.js';
 import { isExhibit } from '../exhibit.js';
+import { mountAiReportCorner } from '../feedback-ui.js';
+import { dialogueId, dialogueContext } from '../feedback-plan.js';
 import { lengthKey, rememberVariant } from './situation-data.js';
 import { findScene } from './p6-situation.js';
-import { compare, usable } from '../speak-heard.js';
+import { compare, usable, verdictView } from '../speak-heard.js';
 import { NK_TAG, nkTop, nkTurn, nkToggle, nkWordWaves, paintWave, nkVoice, bindSay, nkSayButton, nkMarked, nkHeardPanel, nkChoices } from './nd-talk-parts.js';
 
 export const nd = true;
@@ -46,12 +48,14 @@ export function mountTalk(view, ctx, scene = null, len = 'long', variant = 0) {
   const logTalk = (i) => logAttempt({ kind: 'talk', item: turns[i].text, ok: true, where: p9State.genMeta?.title || p9State.prompt || '상황 대화', turns: turns.slice(Math.max(0, i - 3), i + 1).map((x) => ({ who: x.speaker === 'me' ? 'me' : 'them', text: x.text })) });
   const voice = nkVoice();
   let at = Math.max(0, Math.min(turns.length - 1, (Number(ctx.query.get('turn')) || 1) - 1));
-  let shown = at; let face = null; let offSay = null; let dead = false;
+  let shown = at; let face = null; let offSay = null; let dead = false; let offReport = null;
+  // 구석 '이 대화 알리기': AI가 만든 대화를 앱 안에서 신고(대화 번호·생성 문장 자동). 장소 대화는 장소·길이·변형, 내 상황은 대화 글 지문이 번호
+  const reportOf = () => { const now = getActiveTurns(); return { id: dialogueId({ sceneId: scene?.id, len, variant, lines: now.map((x) => x.text) }), context: dialogueContext(now, at) }; };
 
   beginSession('talk');
   preload(turns.filter((t) => t.speaker === 'other').map((t) => t.text));
 
-  const clear = () => { voice.stop(); face?.destroy(); face = null; offSay?.(); offSay = null; };
+  const clear = () => { voice.stop(); face?.destroy(); face = null; offSay?.(); offSay = null; offReport?.(); offReport = null; };
   const go = (n) => {
     if (dead) return;
     if (n >= turns.length) { clear(); p9State.completedOnce = true; ctx.go(doneHref); return; }
@@ -103,6 +107,7 @@ export function mountTalk(view, ctx, scene = null, len = 'long', variant = 0) {
     clear();
     const t = { ...turns[at], ...getActiveTurns()[at] };
     root.innerHTML = t.speaker === 'me' ? speakView(t) : listenView(t);
+    offReport = mountAiReportCorner(root, reportOf);
     if (shown !== at) requestAnimationFrame(() => { shown = at; setNProgress(root.querySelector('#nk-progress'), at + 1, turns.length); });
     if (t.speaker === 'me') {
       const again = root.querySelector('#nk-again'); const prev = turns.slice(0, at).reverse().find((x) => x.speaker === 'other');
@@ -142,11 +147,18 @@ export function mountTalk(view, ctx, scene = null, len = 'long', variant = 0) {
       };
       offSay = bindSay(root.querySelector('#nk-say'), root.querySelector('#nk-note'), {
         onStart: () => { voice.stop(); if (again) off(); },
+        expected: () => { const cur = getActiveTurns()[at]; return [cur.text, cur.altText].filter(Boolean); },
         onSkip: () => { logTalk(at); go(at + 1); },
         onResult: (res) => {
           offSay?.(); offSay = null;
           const target = getActiveTurns()[at].text;
-          if (!res.supported || (res.error === 'network' && !res.text)) { showPanel('none'); return; }
+          const sv = verdictView(res, target);
+          if (sv) { // 우리 서버 인식: 맞게 들림 · 다르게 들림 · 잘 안 들렸어요(확실치 않음) · 조용히 이어가기
+            if (sv.kind === 'differ') root.querySelector('#nk-line').outerHTML = nkMarked(sv.cmp.words);
+            showPanel(sv.kind === 'same' || sv.kind === 'differ' ? 'heard' : sv.kind, { heard: sv.heard, cmp: sv.cmp });
+            return;
+          }
+          if (!res.supported || ((res.error === 'network' || res.error === 'unsupported') && !res.text)) { showPanel('none'); return; }
           if (!usable(res)) { showPanel('low'); return; }
           const cmp = compare(target, res.text);
           root.querySelector('#nk-line').outerHTML = nkMarked(cmp.words);

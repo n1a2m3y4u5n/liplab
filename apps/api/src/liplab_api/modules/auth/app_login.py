@@ -17,7 +17,6 @@ from ...errors import AppError
 from ...schemas import OkOut
 from ...security.ratelimit import ip_limit
 from .models import AuthSession, User
-from .email_flow import send_verification
 from .router_util import session_out, user_out
 from .schemas import ExchangeIn, RefreshIn, TokenDemoIn, TokenLoginIn, TokenOut, TokenSignupIn
 from .service import create_session, login, signup, user_email
@@ -67,7 +66,6 @@ async def token_signup(body: TokenSignupIn, ctx: Ctx = Depends(get_anon_ctx)) ->
     user, session, _legacy, email = await signup(
         ctx, body.email, body.password, body.kind, body.client, body.display_name
     )
-    await send_verification(ctx, user, email)
     promote_app_session(ctx.settings, session, body.device_name)
     pair = await issue_pair(ctx.db, ctx.settings, session)
     await ctx.db.commit()

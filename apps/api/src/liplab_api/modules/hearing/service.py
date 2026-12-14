@@ -83,7 +83,7 @@ async def strip_health_fields(ctx: Ctx, learner_id: uuid.UUID) -> bool:
     if row is None:
         return False
     for f in HEALTH_FIELDS:
-        payload[f] = None
+        payload[f] = [] if f == "goals" else None
     new_row, _ = await write_version(ctx, learner_id, payload)
     await ctx.db.execute(delete(HearingProfile).where(HearingProfile.learner_id == learner_id, HearingProfile.id != new_row.id))
     await ctx.db.flush()
