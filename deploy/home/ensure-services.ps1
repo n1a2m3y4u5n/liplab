@@ -7,7 +7,7 @@ if ($svc -and $svc.Status -ne 'Running') {
   Write-Log 'watchdog' "liplab-pg was $($svc.Status); starting"
   Start-Service liplab-pg
 }
-foreach ($t in 'LIPLAB-scorer', 'LIPLAB-api', 'LIPLAB-tts', 'LIPLAB-tunnel') {
+foreach ($t in 'LIPLAB-scorer', 'LIPLAB-api', 'LIPLAB-tts', 'LIPLAB-recognizer', 'LIPLAB-tunnel') {
   $x = Get-ScheduledTask -TaskName $t -ErrorAction SilentlyContinue
   if ($x -and $x.State -ne 'Running' -and $x.State -ne 'Disabled') {
     Write-Log 'watchdog' "$t was $($x.State); starting"

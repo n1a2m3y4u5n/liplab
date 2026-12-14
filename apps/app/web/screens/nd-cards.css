@@ -36,7 +36,8 @@
 .nc-show { display: flex; flex-direction: column; gap: 12px; flex: 0 0 clamp(236px, 37.7dvh, 318px); padding: var(--n-top) var(--n-pad-x) 20px; background: var(--n-card); border-radius: 0 0 var(--n-r-card) var(--n-r-card); }
 .nc-show__text { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
 .nc-show__acts { display: flex; flex-direction: column; gap: 12px; }
-.nc-none { display: flex; flex-direction: column; gap: 8px; }
+.is-empty .nc-show { flex-basis: auto; justify-content: center; }
+.nc-show > .n-empty { min-height: 0; padding: 0; }
 .nc-col { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .nc-col__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .nc-col > .nc-list { flex: 1; padding: 5px var(--n-pad-x) 12px; }
@@ -64,9 +65,6 @@
   .nc-show__acts > .nc-show__full.is-main:hover { background: var(--n-line); }
   .nc-show__acts > .nc-show__full.is-main:active { background: var(--n-blue-soft); }
   .is-empty .nc-show { gap: 12px; }
-  .is-empty .nc-show__text { flex: 1; justify-content: flex-end; }
-  .is-empty .nc-show__acts { flex: 1; align-content: flex-start; padding-top: 8px; }
-  .nc-none { gap: 12px; }
   .nc-col { padding: 56px 32px 32px; gap: 20px; min-width: 0; }
   .nc-col__title { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .nc-places { flex-wrap: wrap; overflow: visible; padding: 0; }

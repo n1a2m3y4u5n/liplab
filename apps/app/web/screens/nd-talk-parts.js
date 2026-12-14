@@ -113,18 +113,39 @@ export function nkCloseX(o) {
  * - 마이크를 못 쓰면 단추가 '다음'이 되고, 누를 때만 onSkip 을 부른다. 자동으로 넘어가지 않는다.
  */
 export function bindSay(btn, note, { onResult, onSkip, onStart, expected }) {
-  let ctl = null; let rec = null; let busy = false; let dead = false; let open = true;
+  let ctl = null; let rec = null; let busy = false; let dead = false; let open = true; let waitTimer = 0; let waiting = false;
+  // 말을 마치면 단추는 바로 회색 비활성 '듣고 있어요'가 되고(누를 수 없음), 0.5초가 넘도록 답이 없으면 작은 점 세 개(움직임 줄이기면 고정)로 기다림이 보인다.
+  // 답이 오면 단추를 원래대로 되돌린다.
+  const hold = () => {
+    btn.disabled = true; btn.classList.remove('is-recording'); btn.classList.add('is-waiting');
+    btn.querySelector('span').textContent = '듣고 있어요';
+  };
+  const release = () => {
+    if (!btn.classList.contains('is-waiting')) return;
+    btn.disabled = false; btn.classList.remove('is-waiting'); btn.classList.add('is-recording');
+    btn.querySelector('span').textContent = '멈추기';
+  };
+  const startWait = () => {
+    hold(); clearTimeout(waitTimer);
+    waitTimer = setTimeout(() => {
+      waiting = true; note.hidden = false; note.textContent = '';
+      const sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = '듣고 있어요';
+      const dots = document.createElement('span'); dots.className = 'nk-dots'; dots.setAttribute('aria-hidden', 'true'); dots.innerHTML = '<i></i><i></i><i></i>';
+      note.append(sr, dots);
+    }, 500);
+  };
+  const clearWait = () => { clearTimeout(waitTimer); release(); if (waiting) { waiting = false; note.hidden = true; note.textContent = ''; } };
   const label = (t) => { btn.querySelector('span').textContent = t; };
   const closed = (error) => {
-    open = false; busy = false; ctl = null; rec?.cancel(); rec = null;
+    clearWait(); open = false; busy = false; ctl = null; rec?.cancel(); rec = null;
     btn.classList.remove('is-recording'); btn.querySelector('.n-ico')?.remove(); label('다음');
     btn.parentElement.querySelector('.nk-skip')?.setAttribute('hidden', '');
     note.hidden = false; note.textContent = error === 'denied' ? '마이크를 허용하지 않아서 말하기는 쉬어요' : '마이크를 쓸 수 없어서 말하기는 쉬어요';
   };
-  const arrive = (res) => { if (dead) return; ctl = null; rec?.cancel(); rec = null; busy = false; onResult({ supported: true, ...res }); };
+  const arrive = (res) => { clearWait(); if (dead) return; ctl = null; rec?.cancel(); rec = null; busy = false; onResult({ supported: true, ...res }); };
   const click = async () => {
     if (dead) return;
-    if (ctl) { ctl.stop(); return; }
+    if (ctl) { ctl.stop(); if (ctl?.expectsWait) startWait(); return; }
     if (rec) { rec.cancel(); rec = null; onResult({ supported: false, text: '' }); return; }
     if (busy) return;
     if (!open) { onSkip(); return; }
@@ -146,7 +167,7 @@ export function bindSay(btn, note, { onResult, onSkip, onStart, expected }) {
     btn.classList.remove('is-main'); btn.classList.add('is-recording'); label('멈추기');
   };
   btn.addEventListener('click', click);
-  return () => { dead = true; ctl?.cancel(); rec?.cancel(); ctl = null; rec = null; btn.removeEventListener('click', click); };
+  return () => { dead = true; clearTimeout(waitTimer); ctl?.cancel(); rec?.cancel(); ctl = null; rec = null; btn.removeEventListener('click', click); };
 }
 export const nkSayButton = (cls = '') => `${nButton({ label: '말하기 시작', kind: 'main', icon: 'mic', id: 'nk-say', cls })}`;
 

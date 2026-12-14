@@ -93,11 +93,13 @@ export function mount(root, ctx) {
   /* 말해서 적기: 우리 서버 인식기나 기기 안 인식이 될 때만 보인다 */
   const dict = root.querySelector('#nk-dict'); let ctl = null;
   import('../speak-heard.js').then(async (m) => {
-    const mode = await m.heardMode();
-    if (mode === 'none') return;
-    dict.hidden = false;
-    dict.addEventListener('click', () => {
+    if (!(await m.heardPossible())) return; // available() 는 화면을 열 때 부르지 않는다(헤드리스 Chromium 렌더러가 죽음)
+    dict.hidden = false; let asking = false;
+    dict.addEventListener('click', async () => {
       if (ctl) { ctl.stop(); return; }
+      if (asking) return;
+      asking = true; const mode = await m.heardMode(); asking = false;
+      if (mode === 'none') { dict.hidden = true; pii.hidden = false; pii.textContent = '이 기기에서는 말해서 적기를 쓸 수 없어요. 글로 써 주세요'; return; }
       dict.setAttribute('aria-pressed', 'true'); dict.querySelector('span').textContent = '다 말했어요';
       ctl = m.listen({
         mode,

@@ -1,11 +1,14 @@
 // QA 전 화면 눈 검수 + 자동 검사 (작업 QA)
-// 사용: node web/_qa/qa-scan.mjs --mode real|exh --vp phone|land|tab|pc --scale 100|200 [--out 폴더] [--only /경로,/경로] [--base 주소]
+// 사용: node web/_qa/qa-scan.mjs --mode real|exh --vp phone|land|tab|pc   (검수 기본 크기: 폰 390 · 태블릿 834 세로 · PC 1440. tab 을 빼먹지 말 것) --scale 100|200 [--out 폴더] [--only /경로,/경로] [--base 주소]
 //   빌드본 미리보기가 떠 있어야 한다: npx vite build && npx vite preview --port 4173  (LIPLAB_API_UP=https://liplab.app 이면 /dev-model·/dev-tts 읽기 전용으로 받는다. /api 는 여기서 가로채 가짜 세션을 준다)
 // 하는 일: routes.js 의 모든 경로를 (모드 × 크기 × 글자 배율)로 열어
 //   1) 사진(위·아래) 2) 자동 검사: 글자 겹침·상자 겹침·대비 4.5:1·가로 넘침·잘림·화면 밖·깨진 그림·영어/개발용 글·이모지·빈 화면·콘솔 오류
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
+
+// Playwright 헤드리스 Chromium(159.0.8154.6)은 SpeechRecognition.available({processLocally}) 를 부르면 탭이 죽는다(실제 Chrome 158·Edge 159 는 정상). 도구에서만 막는다.
+const STUB_SR = () => { const S = window.SpeechRecognition || window.webkitSpeechRecognition; if (S) S.available = async () => 'unavailable'; };
 
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const MODE = arg('mode', 'real');
@@ -15,6 +18,8 @@ const BASE = arg('base', 'http://127.0.0.1:4173');
 const OUT = arg('out', 'D:/work/liplab-qa/_qa-out');
 const ONLY = arg('only', '');
 const NOSHOT = process.argv.includes('--noshot');
+const LIVE = process.argv.includes('--live'); // 운영: /api 를 가로채지 않고 실제 서버를 쓴다(--state 로 로그인한 쿠키 저장본을 넣는다)
+const STATE = arg('state', '');
 const VPS = {
   phone: { width: 390, height: 844, touch: true },
   land: { width: 844, height: 390, touch: true },
@@ -208,7 +213,8 @@ function inPage() {
 
 const SESSION = { user: { id: 'qa', displayName: '윤수', email: 'qa@example.test', emailVerified: true, hasPassword: false, providers: ['naver'] }, session: { id: 's' }, csrfToken: 'x' };
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
-const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, locale: 'ko-KR', hasTouch: vp.touch, isMobile: vp.touch && vp.width < 900 && VP !== 'tab', deviceScaleFactor: 1 });
+const ctx = await browser.newContext({ ...(STATE ? { storageState: STATE } : {}), viewport: { width: vp.width, height: vp.height }, locale: 'ko-KR', hasTouch: vp.touch, isMobile: vp.touch && vp.width < 900 && VP !== 'tab', deviceScaleFactor: 1 });
+await ctx.addInitScript(STUB_SR);
 await ctx.addInitScript(({ scale, mode }) => {
   try {
     if (!sessionStorage.getItem('qa.init')) { sessionStorage.setItem('qa.init', '1'); }
@@ -218,7 +224,7 @@ await ctx.addInitScript(({ scale, mode }) => {
     localStorage.setItem('liplab.dc1.v1', JSON.stringify(cur));
   } catch { /* */ }
 }, { scale: SCALE, mode: MODE });
-await ctx.route('**/api/**', (route) => {
+if (!LIVE) await ctx.route('**/api/**', (route) => {
   const u = route.request().url(); const m = route.request().method();
   const j = (o, s = 200) => route.fulfill({ status: s, contentType: 'application/json', body: JSON.stringify(o) });
   if (/\/auth\/(session|demo)/.test(u)) return j(SESSION);
@@ -231,7 +237,7 @@ let logs = [];
 page.on('console', (m) => { if (m.type() === 'error') logs.push(m.text().slice(0, 200)); });
 page.on('pageerror', (e) => logs.push(`pageerror ${String(e).slice(0, 220)}`));
 page.on('requestfailed', (r) => { const u = r.url(); if (!/\/api\/|favicon/.test(u)) logs.push(`requestfailed ${u.slice(-80)}`); });
-page.on('response', (r) => { const s = r.status(); const u = r.url(); if (s >= 400 && !/\/api\/|favicon/.test(u)) logs.push(`http${s} ${u.slice(-80)}`); });
+page.on('response', (r) => { const s = r.status(); const u = r.url(); if (s >= 400 && !/\/api\/|favicon/.test(u)) logs.push(`http${s} ${u.slice(-80)}`); if (LIVE && s >= 500 && /\/api\//.test(u)) logs.push(`API ${s} ${u.slice(-70)}`); });
 
 const results = [];
 for (let i = 0; i < list.length; i++) {
@@ -239,8 +245,8 @@ for (let i = 0; i < list.length; i++) {
   logs = [];
   const [p, q = ''] = r.url.split('?');
   const qs = `${MODE === 'exh' ? 'exhibit=1&' : ''}nol=1&clean=1&k=${i}${q ? `&${q}` : ''}`;
-  await page.goto(`${BASE}/?${qs}#${p}`, { waitUntil: 'load' }).catch(() => {});
-  await page.waitForTimeout(r.wait || 1800);
+  await page.goto(r.direct ? `${BASE}${r.direct}` : `${BASE}/?${qs}#${p}`, { waitUntil: 'load' }).catch(() => {});
+  await page.waitForTimeout(r.wait || (LIVE ? 5000 : 1800));
   let info;
   try { info = await page.evaluate(inPage); } catch (e) { info = { error: String(e).slice(0, 200) }; }
   const safe = `${String(i).padStart(2, '0')}-${(r.id || 'X')}${(q ? `-${q}` : '').replace(/[^\w=-]/g, '_')}`;
@@ -281,7 +287,7 @@ for (let i = 0; i < list.length; i++) {
     await page.evaluate(() => document.querySelectorAll('[data-qa-px]').forEach((e) => e.removeAttribute('data-qa-px'))).catch(() => {});
     delete info.pixelJobs;
   }
-  const errs = logs.filter((l) => !/navigator.vibrate|net::ERR_ABORTED|Failed to load resource: the server responded with a status of 40[34]|\/api\//.test(l));
+  const errs = logs.filter((l) => !/navigator.vibrate|net::ERR_ABORTED|Failed to load resource: the server responded with a status of 40[34]|^(?!API )[\s\S]*\/api\//.test(l));
   results.push({ idx: i, id: r.id, path: r.url, title: r.title, file: safe, logs: errs.slice(0, 5), ...info });
   process.stdout.write(`${tag} ${i + 1}/${list.length} ${r.url}\n`);
 }

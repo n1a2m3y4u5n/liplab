@@ -10,18 +10,6 @@
 }
 .nr-say { display: flex; flex-direction: column; gap: 8px; }
 
-.nr-blank { min-height: 420px; padding: 32px 20px; border-radius: var(--n-r-card); background: var(--n-card); display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 32px; text-align: center; }
-.nr-blank.is-mid { justify-content: center; }
-.nr-blank > div:first-child { display: flex; flex-direction: column; gap: 12px; }
-.nr-blank__t { font-size: var(--n-fs-card); font-weight: 700; line-height: 1.35; letter-spacing: -0.04em; }
-.nr-blank__go { width: 100%; }
-.nr-blank__art { display: grid; place-items: center; width: 140px; height: 140px; border-radius: 50%; background: var(--n-screen); color: var(--n-blue); }
-@media (min-width: 600px) {
-  .nr-blank { min-height: 480px; padding: 56px; }
-  .nr-blank__t { font-size: var(--n-fs-title); line-height: 1.28; letter-spacing: -0.045em; }
-  .nr-blank__go { width: 350px; }
-}
-
 /* ---------- 2. 소리 지도 (글과 숫자 목록) ---------- */
 .nr-map__top { display: flex; flex-direction: column; gap: 20px; }
 .nr-map__sort[hidden] { display: none; }

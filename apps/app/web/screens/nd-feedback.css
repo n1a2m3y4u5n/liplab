@@ -67,3 +67,16 @@
 .nt-answer__t { flex: 1; min-width: 0; }
 .nt-answer .n-ico { width: 24px; height: 24px; flex-shrink: 0; }
 @media (hover: hover) { .nt-answer:hover { background: var(--n-line); } }
+
+/* 글자 크게(200%) 계정 화면: 기기 이름은 줄을 바꿔 보여 주고 '이 기기'는 이름 아래 줄, 로그아웃 단추는 줄어들지 않게. 메일 주소도 줄바꿈 */
+.ns-dev .ns-row__value { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.ns-dev .ns-here { display: table; margin-inline-start: 0; margin-top: 4px; }
+.ns-dev .ns-row .n-btn { flex-shrink: 0; }
+html:is([data-text-scale="150"], [data-text-scale="200"]) .ns-acct__mail { white-space: normal; overflow-wrap: anywhere; }
+
+/* 확대(200%)·큰 글자에서: 오늘 탭 의견 칸 글상자가 안내 글을 자르지 않게 키우고, '새 공지'·'중요' 표시는 좁은 폭에서 제목 위 줄로 */
+.nt-fb .fb-area { min-height: 112px; }
+@media (max-width: 300px) {
+  .nt-newtag, .nt-imp { display: flex; width: fit-content; margin: 0 0 4px; }
+}
+html[data-text-scale="200"] .nt-newtag, html[data-text-scale="200"] .nt-imp { display: flex; width: fit-content; margin: 0 0 4px; }

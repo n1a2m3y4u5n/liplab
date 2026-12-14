@@ -34,6 +34,9 @@ cp -r "$REPO/apps/api" "$OUT/apps/api"
 rm -rf "$OUT/apps/api/.venv" "$OUT/apps/api/var" "$OUT/apps/api/tests" "$OUT/apps/api/.env" "$OUT/apps/api/openapi.json" "$OUT/apps/api/loadtest"
 mkdir -p "$OUT/apps/scorer"
 cp -r "$REPO/apps/scorer/src" "$REPO/apps/scorer/run.py" "$REPO/apps/scorer/requirements.txt" "$OUT/apps/scorer/"
+# 말소리 인식기(desk GPU, 127.0.0.1:8300). 켜고 끄기는 secrets\api.env 의 LIPLAB_RECOGNIZER_URL(docs/ops/recognizer-desk.md)
+mkdir -p "$OUT/apps/recognizer"
+cp -r "$REPO/apps/recognizer/src" "$REPO/apps/recognizer/run.py" "$REPO/apps/recognizer/requirements.txt" "$OUT/apps/recognizer/"
 find "$OUT/apps" -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null || true
 cp -r "$REPO/packages/content" "$OUT/packages/content"
 cp "$REPO/deploy/serve.py" "$REPO/deploy/healthwait.py" "$OUT/"
