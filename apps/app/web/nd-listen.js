@@ -9,7 +9,6 @@ import { getSavedSpeed, setSavedSpeed, getAutoplayEnabled } from './components.j
 import { setPref, prefs } from './screens/dc1-extra.js';
 import { say, stop as stopTts, getKnownDuration, keyOf } from './tts-play.js';
 import SHAPES from './data/listen-shapes.json' with { type: 'json' };
-import { reducedMotion } from './motion.js';
 
 export const SPEEDS = [{ value: '0.75', label: '천천히' }, { value: '1', label: '보통' }, { value: '1.25', label: '빠르게' }];
 export const VOICES = [{ value: 'mix', label: '번갈아' }, { value: 'f', label: '여성' }, { value: 'm', label: '남성' }];
@@ -86,7 +85,7 @@ export function bindPlayer(el, opts = {}) {
     const step = (now) => {
       if (!playing) return;
       const p = Math.min(1, (now - t0) / 1000 / dur);
-      put(reducedMotion() ? 1 : p, dur);
+      put(p, dur); // 시간 줄은 움직임 줄이기 설정에서도 진행을 보여 준다(폰은 이 설정이 자주 켜져 있다)
       if (p < 1) raf = requestAnimationFrame(step); else { halt(); opts.onEnd?.(); }
     };
     raf = requestAnimationFrame(step);
@@ -108,7 +107,7 @@ export function bindPlayer(el, opts = {}) {
 }
 
 /** 듣기 설정 창: 빠르기 · 목소리 · 문제가 나오면 바로 듣기 */
-export function openListenSettings({ anchor, autoplay = true, voice = true, onClose } = {}) {
+export function openListenSettings({ anchor, autoplay = true, voice = false, onClose } = {}) {
   const o = openPanel({
     title: '듣기 설정', anchor, width: 400, onClose,
     body: `<div class="n-win__group"><span class="n-win__label">빠르기</span>${nPick({ id: 'ls-speed', options: SPEEDS, value: listenSpeed(), label: '빠르기' })}</div>

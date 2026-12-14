@@ -323,6 +323,8 @@ html:is([data-text-scale], [data-big-text]) .npl-answers.is-rows { --npl-rows: 2
 .npl-stairs.is-weeks .npl-stair__low { font-size: var(--n-fs-body); line-height: 1.4; letter-spacing: -0.025em; }
 .npl-stairs.is-league .npl-stair__body { padding: 8px 2px; }
 @media (max-width: 599.98px) { .npl-stairs .npl-stair.is-me { --up: 18px; } }
+/* 랭킹전: 내 얼굴이 위 제목 글씨에 닿지 않게 폰에서는 조금 작게, 계단 칸 위쪽에 여유 */
+@media (max-width: 599.98px) { .npl-rankin .npl-stair__me { left: 8%; width: 84%; } .npl-rankin .npl-stairs { max-height: calc(100% - 24px); margin-top: 24px; } }
 .npl-rankin .n-stage { padding-bottom: 20px; }
 .npl-rankin .npl-start__art { display: flex; align-items: flex-end; overflow: visible; }
 .npl-rankin .npl-stairs { height: min(100%, 132px); }

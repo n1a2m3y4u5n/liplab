@@ -88,7 +88,11 @@ def main() -> None:
         "threads": info.threads,
         "rssMb": rss_mb(),
     })
-    server.pool = Pool(engine, workers=cfg.workers, queue=cfg.queue, lead_trim=cfg.lead_trim, table=table)
+    from . import recheck
+
+    rp = recheck.load_params() if recheck.enabled() else None
+    health["recheck"] = rp.version if rp else "off"
+    server.pool = Pool(engine, workers=cfg.workers, queue=cfg.queue, lead_trim=cfg.lead_trim, table=table, recheck_params=rp)
     log.info("ready: load %.2fs, warm-up %.2fs, threads %d, workers %d, rss %s MB", info.load_seconds, warm, info.threads,
              server.pool.workers, health["rssMb"])
     try:

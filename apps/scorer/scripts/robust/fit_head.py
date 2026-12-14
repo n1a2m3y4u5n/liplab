@@ -11,9 +11,12 @@ ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / 'apps/scorer/src'))
 from liplab_scorer import jamo
 
+import os
+TAG = os.environ.get('TAG', '')
+
 def load(name):
-    rows = pickle.load(open(ROOT / f'apps/scorer/var/{name}/llr_table.pkl', 'rb'))
-    loc = pickle.load(open(ROOT / f'apps/scorer/var/{name}/loc_table.pkl', 'rb'))
+    rows = pickle.load(open(ROOT / f'apps/scorer/var/{name}/llr_table{TAG}.pkl', 'rb'))
+    loc = pickle.load(open(ROOT / f'apps/scorer/var/{name}/loc_table{TAG}.pkl', 'rb'))
     texts = {t['id']: t for t in json.load(open(ROOT / f'apps/scorer/var/{name}/texts.json', encoding='utf-8'))}
     for r in rows:
         r['loc'] = loc[(r['cond'], r['voice'], r['id'])]
