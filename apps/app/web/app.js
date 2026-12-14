@@ -160,7 +160,8 @@ function updateNav(route, { deferLayout = false } = {}) {
     // 화면 전환(View Transition) 중에는 숨기지 않는다: 그때 숨기면 전환이 찍는 새 화면 사진이 빈 판이 되어 번쩍인다(12-14). 밀림은 전환 사진이 가린다
     if (changed && !document.documentElement.classList.contains('mo-vt-active')) {
       // 틀이 바뀌어 #view가 위아래로 움직이는 한두 프레임은 보이지 않게 둔다(같은 칸이 밀린 것으로 세어지지 않도록, 새 화면은 투명에서 시작).
-      const v = document.querySelector('#app .app-col') || document.getElementById('view');
+      // 옛 화면 복사본(View Transition 없는 브라우저, motion2.js makeGhost)이 깔려 있으면 그것까지 가리지 않게 새 화면만 숨긴다
+      const v = (document.documentElement.classList.contains('mo-fb-on') && document.getElementById('view')) || document.querySelector('#app .app-col') || document.getElementById('view');
       if (v) {
         v.style.visibility = 'hidden';
         requestAnimationFrame(() => requestAnimationFrame(() => { v.style.visibility = ''; }));
