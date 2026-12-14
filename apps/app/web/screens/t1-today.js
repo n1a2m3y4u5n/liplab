@@ -1,23 +1,16 @@
 // T1 · 오늘 (피그마 '오늘' 페이지 확정 화면)
-// 오늘 연습 하나를 크게, 옆에 더 하고 싶을 때 다섯 줄, 아래에 이번 주와 소리 지도 선명도.
+// 오늘 연습 하나를 크게, 옆에 더 하고 싶을 때 네 줄, 아래에 이번 주와 소리 지도 선명도.
 // 상황: 보통 · 기록이 없을 때(?state=empty) · 인터넷이 끊겼을 때(?state=offline) · 오늘 연습을 마쳤을 때(?state=done)
 import { nHead, nButton, nRow, nWeek, nGauge, nSoundWave, nIcon, esc } from '../nd.js';
 import { USER, TODAY, OPEN_METRICS } from '../data.js';
-import { getSeason, loadProgress, isEpisodeDone } from './story-data.js';
 import { say, stop as stopTts, preload } from '../tts-play.js';
 import { applyLearning, sessionToday } from '../learn-store.js';
-import { isExhibit } from '../exhibit.js';
+import { startHref } from '../learner.js';
 
 export const nd = true;
 
 const TITLE = 'ㅅ과 ㅈ 듣기';
 const LINE = '비슷하게 들리는 두 소리를 골라요.';
-
-function nextEpisode() {
-  const prog = loadProgress();
-  const season = getSeason(prog.lastSeason || 1);
-  return { season, ep: season.episodes.find((e) => !isEpisodeDone(season.n, e.n)) || season.episodes[season.episodes.length - 1] };
-}
 
 function moreRows(state) {
   if (state === 'offline') {
@@ -26,15 +19,12 @@ function moreRows(state) {
       { icon: 'talk', label: '마주 보고 글로 말하기', href: '#/cards/across' },
     ];
   }
-  const { season, ep } = nextEpisode();
   const lips = { icon: 'lips', label: '입 모양 보기', note: '3분', href: '#/practice/lipread' };
   const talk = { icon: 'talk', label: '병원에서 말하기', note: '5분', href: '#/practice/situation?place=hospital' };
-  const story = { icon: 'start', label: state === 'empty' ? '이야기 1화 보기' : `이야기 ${ep.n}화 이어 보기`, note: '5분', href: state === 'empty' ? '#/story/intro?s=1&ep=1' : `#/story/intro?s=${season.n}&ep=${ep.n}` };
   const twenty = { icon: 'play', label: '스무고개', note: '5분', href: '#/play/twenty' };
-  // 전시 모드: 이야기(스토리)는 다시 설계 전까지 숨김(사장님 12-10)
-  const rows = state === 'empty' ? [lips, talk, story, twenty, { icon: 'cards', label: '대화 카드 써 보기', note: '1분', href: '#/cards' }]
-    : [{ icon: 'listen', label: '헷갈린 소리 다시 듣기', note: '3분', href: '#/practice/review' }, lips, talk, story, twenty];
-  return isExhibit() ? rows.filter((r) => r !== story) : rows;
+  const rows = state === 'empty' ? [lips, talk, twenty, { icon: 'cards', label: '대화 카드 써 보기', note: '1분', href: '#/cards' }]
+    : [{ icon: 'listen', label: '헷갈린 소리 다시 듣기', note: '3분', href: '#/practice/review' }, lips, talk, twenty];
+  return rows;
 }
 
 // 이름은 보이는 글자에서 나온다(보이는 글자와 이름이 어긋나지 않게). 소리 모양·자모 이름표는 그림이라 읽지 않는다
@@ -48,7 +38,7 @@ function body(state) {
   const on = Math.round(OPEN_METRICS.clarity / 5);
   const start = state === 'offline'
     ? nButton({ label: '인터넷이 연결되면 시작해요', kind: 'main', block: true, disabled: true })
-    : nButton({ label: done ? '한 번 더 연습' : empty ? '첫 연습 5분 시작' : '5분 연습 시작', kind: done ? 'white' : 'main', block: true, href: '#/practice/listen' });
+    : nButton({ label: done ? '한 번 더 연습' : empty ? '첫 연습 5분 시작' : '5분 연습 시작', kind: done ? 'white' : 'main', block: true, href: startHref() });
 
   return `<div class="n-page nt-page" data-state="${state}">
     <div class="nt-top">

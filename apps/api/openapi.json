@@ -744,7 +744,7 @@
     "additionalProperties": false,
     "properties": {
      "message": {
-      "default": "요청을 받았어요. 계정 주인인지 확인한 뒤에 삭제해요.",
+      "default": "요청을 받았어요. 이 이메일로 가입한 계정이 있으면 확인 메일을 보내요. 메일의 확인 버튼을 눌러야 삭제가 시작돼요.",
       "title": "Message",
       "type": "string"
      },
@@ -4326,6 +4326,53 @@
     "title": "TicketSummaryOut",
     "type": "object"
    },
+   "TokenDemoIn": {
+    "additionalProperties": false,
+    "description": "전시 모드 앱: 데모 계정을 토큰으로(쿠키 없이) 받는다.",
+    "properties": {
+     "client": {
+      "enum": [
+       "ios",
+       "android"
+      ],
+      "title": "Client",
+      "type": "string"
+     },
+     "deviceName": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Devicename"
+     }
+    },
+    "required": [
+     "client"
+    ],
+    "title": "TokenDemoIn",
+    "type": "object"
+   },
+   "TokenIn": {
+    "additionalProperties": false,
+    "properties": {
+     "token": {
+      "maxLength": 128,
+      "minLength": 20,
+      "title": "Token",
+      "type": "string"
+     }
+    },
+    "required": [
+     "token"
+    ],
+    "title": "TokenIn",
+    "type": "object"
+   },
    "TokenLoginIn": {
     "additionalProperties": false,
     "properties": {
@@ -4706,6 +4753,11 @@
      "email": {
       "title": "Email",
       "type": "string"
+     },
+     "emailVerified": {
+      "default": false,
+      "title": "Emailverified",
+      "type": "boolean"
      },
      "hasPassword": {
       "default": true,
@@ -5165,6 +5217,47 @@
  },
  "openapi": "3.1.0",
  "paths": {
+  "/api/v1/account/delete-confirm": {
+   "post": {
+    "operationId": "privacy_account_delete_confirm",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TokenIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OkOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Account Delete Confirm",
+    "tags": [
+     "privacy"
+    ]
+   }
+  },
   "/api/v1/account/delete-request": {
    "post": {
     "operationId": "privacy_account_delete_request",
@@ -5291,6 +5384,68 @@
     "summary": "Auth Demo",
     "tags": [
      "auth",
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/email/verify/confirm": {
+   "post": {
+    "operationId": "auth_email_verify_confirm",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TokenIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OkOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Email Verify Confirm",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/email/verify/request": {
+   "post": {
+    "operationId": "auth_email_verify_request",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OkOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Email Verify Request",
+    "tags": [
      "auth"
     ]
    }
@@ -5850,6 +6005,49 @@
     },
     "summary": "Auth Signup",
     "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/token/demo": {
+   "post": {
+    "description": "전시 모드 앱의 데모 로그인: /auth/demo 와 같은 데모 계정, 쿠키 대신 토큰 한 쌍. 전시 모드가 꺼져 있으면 404.",
+    "operationId": "auth_token_demo",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TokenDemoIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TokenOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Token Demo",
+    "tags": [
+     "auth",
      "auth"
     ]
    }

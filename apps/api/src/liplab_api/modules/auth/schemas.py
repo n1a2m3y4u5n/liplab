@@ -54,6 +54,7 @@ class UserOut(ApiModel):
     status: str
     display_name: str | None = None
     has_password: bool = True
+    email_verified: bool = False
 
 
 class SessionOut(ApiModel):
@@ -84,6 +85,13 @@ class TokenLoginIn(ApiModel):
     device_name: str | None = Field(default=None, max_length=64)
 
     _v_email = field_validator("email")(_email)
+
+
+class TokenDemoIn(ApiModel):
+    """전시 모드 앱: 데모 계정을 토큰으로(쿠키 없이) 받는다."""
+
+    client: NativeClient
+    device_name: str | None = Field(default=None, max_length=64)
 
 
 class TokenSignupIn(ApiModel):

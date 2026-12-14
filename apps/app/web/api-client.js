@@ -26,6 +26,13 @@ export async function api(path, { method = 'GET', body, rawBody, contentType, si
   } catch (e) {
     return { ok: false, status: 0, data: null, code: e?.name === 'AbortError' ? 'ABORTED' : 'SERVER_UNAVAILABLE', down: true };
   }
+  // 서버가 바쁠 때(503 + Retry-After: SERVER_BUSY·SCORER_BUSY): 그 시간 뒤 최대 2번 다시. 그동안 화면은 기존 로딩 표시 그대로. 그래도 안 되면 아래 기존 오류 처리.
+  for (let n = 0; n < 2 && res.status === 503; n++) {
+    const wait = Number(res.headers.get('retry-after'));
+    if (!(wait > 0)) break;
+    await new Promise((r) => setTimeout(r, Math.min(wait, 10) * 1000));
+    try { res = await fetch(`${BASE}${path}`, { method, headers, body: payload, credentials: 'same-origin', cache: 'no-store', signal }); } catch (e) { return { ok: false, status: 0, data: null, code: e?.name === 'AbortError' ? 'ABORTED' : 'SERVER_UNAVAILABLE', down: true }; }
+  }
   const ctype = (res.headers.get('content-type') || '').toLowerCase();
   const isJson = ctype.includes('json');
   const data = isJson ? await res.json().catch(() => null) : null;

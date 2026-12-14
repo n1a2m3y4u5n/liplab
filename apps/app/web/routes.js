@@ -119,15 +119,7 @@ export const ROUTES = [
   { id: 'E1', path: '/error', title: '연결 안내', group: '예외 · 오류와 오프라인', layout: 'full', back: '#/today',
     summary: '오프라인·불러오기 실패·없는 경로 안내와 복구', load: () => import('./screens/e1-error.js') },
 
-  // VIS4 · 스토리 모드 · 놀이 · 독화 랭킹전 (12)
-  { id: 'ST1', path: '/story', title: '이야기', group: '스토리 모드', layout: 'sub', tab: 'practice', back: '#/practice',
-    summary: '시즌 표지, 이어 보기, 다음 화 공개 예정', load: () => import('./screens/story-seasons.js') },
-  { id: 'ST2', path: '/story/intro', title: '이야기 시작', group: '스토리 모드', layout: 'full', back: '#/story',
-    summary: '큰 2D 장면 그림과 등장인물', load: () => import('./screens/story-intro.js') },
-  { id: 'ST3', path: '/story/play', title: '이야기 진행', group: '스토리 모드', layout: 'focus', back: '#/story',
-    summary: '3D 얼굴·소리, 답 고르기와 되묻기 분기, 틀려도 다시 말해 줌', load: () => import('./screens/story-play.js') },
-  { id: 'ST4', path: '/story/done', title: '이야기 마침', group: '스토리 모드', layout: 'full', back: '#/story',
-    summary: '어려운 말 복습 자동 등록 및 다음 화 열기', load: () => import('./screens/story-done.js') },
+  // VIS4 · 놀이 · 독화 랭킹전
   { id: 'G0', path: '/play', title: '놀이', group: '놀이 · 즐길 콘텐츠', layout: 'tab', tab: 'play',
     summary: '대표 놀이 3종, 가볍게 즐기는 놀이 4종, 4종 놀이 랭킹', load: () => import('./screens/play-hub.js') },
   { id: 'G1', path: '/play/quiz', title: '입모양 퀴즈', group: '놀이 · 즐길 콘텐츠', layout: 'focus', tab: 'play', back: '#/play',

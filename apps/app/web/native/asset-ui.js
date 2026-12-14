@@ -2,7 +2,7 @@
 import { onAssetProgress } from './assets.js';
 
 const mb = (n) => `${Math.max(1, Math.round(n / 1048576))}MB`;
-const FACE_ROUTE = /^#\/(practice\/(lipread|speak|situation|my-situation)|play|story|rank)/;
+const FACE_ROUTE = /^#\/(practice\/(lipread|speak|situation|my-situation)|play|rank)/;
 let win = null;
 let hideTimer = 0;
 

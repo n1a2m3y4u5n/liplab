@@ -99,8 +99,10 @@ async def signup(ctx: Ctx, email: str, password: str, kind: str, client: str, di
     settings = ctx.settings
     check_policy(password, email)
     bidx = blind_index(settings.bidx_key_bytes, email)
-    if await find_user(ctx.db, bidx) is not None:
-        await ctx.state.passwords.burn(password)  # same cost as a real sign-up
+    password_hash = await ctx.state.passwords.hash(password)  # before any database work: no connection held while it queues
+    exists = await find_user(ctx.db, bidx) is not None
+    await ctx.db.commit()
+    if exists:  # the hash above already cost the same as a real sign-up
         raise AppError(409, "EMAIL_UNAVAILABLE")
     user_id = uuid7()
     await ctx.keys.create(OWNER_USER, user_id)
@@ -108,7 +110,7 @@ async def signup(ctx: Ctx, email: str, password: str, kind: str, client: str, di
         id=user_id,
         email_bidx=bidx,
         email_enc=await ctx.keys.seal(OWNER_USER, user_id, "users", "email_enc", user_id, email.strip()),
-        password_hash=await ctx.state.passwords.hash(password),
+        password_hash=password_hash,
         kind=kind,
         status="active",
     )
@@ -153,6 +155,9 @@ async def verify_credentials(ctx: Ctx, email: str, password: str, *, lock: bool 
             await ctx.audit("auth.lock", outcome="denied", target=f"bidx:{bidx[:12]}")
             raise
     user = await find_user(ctx.db, bidx)
+    # Give the connection back before the password hash: it waits in a queue of 4 and takes ~100 ms, and 200 people
+    # logging in together would otherwise sit on every pooled connection doing nothing (found by the load test).
+    await ctx.db.commit()
     if user is None or not user.password_hash:
         await ctx.state.passwords.burn(password)
         await ctx.audit("auth.login", outcome="fail", target=f"bidx:{bidx[:12]}")

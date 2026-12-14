@@ -58,7 +58,7 @@ export function installExhibitStyle() {
   if (document.getElementById('exh-style')) return;
   const st = document.createElement('style');
   st.id = 'exh-style';
-  st.textContent = '.theme-fab,#btn-theme-switcher,.au-dev-tag,.howto-hide,#s6-del-panel,#s6-json,#s6-csv,.v4-t1-hub-tile[data-kind="story"],.v4-lane-card[data-type="story"]{display:none !important}'
+  st.textContent = '.theme-fab,#btn-theme-switcher,.au-dev-tag,.howto-hide,#s6-del-panel,#s6-json,#s6-csv{display:none !important}'
     + '.v4-hub-lanes.is-two{grid-template-columns:minmax(0,1fr) !important}';
   document.head.appendChild(st);
 }
@@ -81,7 +81,6 @@ function baseLs() {
     'liplab.rank.join.route': '1',
     'liplab.rank.hard': JSON.stringify(['소/조', '공/콩', '오이/우유']),
     'liplab.gm1.savedCards': JSON.stringify(['천천히 말씀해 주세요', '삼천오백 원', '처방전은 어디서 받나요?', '2번 진료실로 들어오세요']),
-    'liplab.story.progress.v2': JSON.stringify({ lastSeason: 2, lastEp: 2, done: { 's1-e1': true, 's1-e2': true, 's1-e3': true, 's2-e1': true } }),
     'liplab.p9.saved.v1': JSON.stringify([
       { id: 'exh-1', title: '다음 주 치과 스케일링 예약', place: 'hospital', role: 'guest', length: 'short', mode: 'practice', date: '어제' },
       { id: 'exh-2', title: '은행에서 체크카드 재발급', place: 'bank', role: 'guest', length: 'short', mode: 'practice', date: '3일 전' },

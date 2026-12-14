@@ -28,3 +28,17 @@ JSON 키는 camelCase. 기본 주소 `/api/v1`. 앱 호출에는 `Authorization:
 | 목록 | `GET /app-assets/manifest.json` | `{version, files:[{path,size,sha256,kind:model\|tts,tier:low\|mid\|high\|all,group}]}`. 만드는 법: `npm run assets:manifest -- --models <GLB 폴더> --tts <음성 폴더> --out <파일>` (원본은 복사 안 함) | **없음 — 서버가 정적으로 내줘야 함** |
 | 파일 | `GET <manifest 의 path>` (`/dev-model/….glb`, `/dev-tts/<키>.m4a`) | 웹이 쓰는 경로 그대로. **Range(이어받기) 응답(206)·`Content-Length` 필요**, 앱 화면 출처(`https://localhost`)에 CORS 허용(`Access-Control-Allow-Origin`, `Range` 헤더, `Content-Range` 노출) | 파일은 있음(개발 서버). 앱 CORS·Range 확인 필요 |
 | 앱 CORS 일반 | `LIPLAB_APP_ORIGINS` | liplab-dev 에는 아직 없음 → 스테이징 앱은 로그인·API 가 막혀 전시 모드 화면만 확인 가능 | 서버 설정 필요 |
+
+## 학습자 맞춤 (서버 탭 몫)
+
+지금 학습자 모델은 **기기 안에서만** 돈다(`apps/app/web/learner.js`, 이 기기의 `liplab.r5.learn.v1` 기록만 읽음). 서버 코드는 고치지 않았다.
+기기를 바꾸거나 다시 설치해도 추천이 이어지게 하려면 서버가 아래를 해 주어야 한다.
+
+| # | 필요한 것 | 지금 | 서버 탭이 할 일 |
+|---|---|---|---|
+| 1 | 듣기 연습 기록에 짝 정보 | 앱이 이벤트마다 `pid`(짝 id, 예 `L3-4`), `n`(보기 수), `play`(들려준 소리 글)를 붙여 기기에 저장 | practice-log 업로드(`flushOutbox`)가 이 세 필드를 버리지 않고 저장·돌려주기. 스키마에 선택 필드 3개 추가 |
+| 2 | 내 기록 내려받기 | 없음 | `GET` 내 연습 기록(최근 6,000답, `pid`·`n`·`play`·`ok`·시각·종류) → 새 기기가 `learner.js` `fitFromLog`에 넣어 같은 모델을 복원 |
+| 3 | 추천을 서버에서 계산(선택) | 없음 | 같은 입력이면 같은 결과(결정적). 서버에서 부르려면 `learner.js`와 같은 식으로 짝별 예상 정답률을 내는 엔드포인트. 앱은 기기 계산이 기본이고 서버는 보조 |
+| 4 | 짝 목록·문항 | 앱에 `data/listen-stages.json` 포함 | 서버가 같은 파일을 버전과 함께 내려주면 앱 업데이트 없이 짝을 열 수 있음(`version` 필드 확인) |
+| 5 | 기능 플래그 | 기기 `liplab.flag.learner`(0이면 끔) | 서버가 계정·유형별로 끌 수 있게 설정 API(`learnerModel: on/off`). 앱은 서버 값이 있으면 우선 |
+| 6 | 개인정보 | 기록은 이 기기 안 | 청력·연습 기록은 민감 정보라 업로드는 동의 후에만. 삭제 요청 시 3번 기록도 함께 삭제 |

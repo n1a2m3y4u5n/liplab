@@ -17,9 +17,10 @@ from ...errors import AppError
 from ...schemas import OkOut
 from ...security.ratelimit import ip_limit
 from .models import AuthSession, User
+from .email_flow import send_verification
 from .router_util import session_out, user_out
-from .schemas import ExchangeIn, RefreshIn, TokenLoginIn, TokenOut, TokenSignupIn
-from .service import login, signup, user_email
+from .schemas import ExchangeIn, RefreshIn, TokenDemoIn, TokenLoginIn, TokenOut, TokenSignupIn
+from .service import create_session, login, signup, user_email
 from .tokens import TokenPair, issue_pair, promote_app_session, redeem_app_code, revoke_by_refresh, rotate
 
 router = APIRouter(prefix="/token", tags=["auth"])
@@ -45,11 +46,28 @@ async def token_login(body: TokenLoginIn, ctx: Ctx = Depends(get_anon_ctx)) -> T
     return await _out(ctx, user, session, pair)
 
 
+@router.post("/demo", response_model=TokenOut, dependencies=[Depends(ip_limit("auth.demo"))])
+async def token_demo(body: TokenDemoIn, ctx: Ctx = Depends(get_anon_ctx)) -> TokenOut:
+    """전시 모드 앱의 데모 로그인: /auth/demo 와 같은 데모 계정, 쿠키 대신 토큰 한 쌍. 전시 모드가 꺼져 있으면 404."""
+    if not ctx.settings.exhibit_demo:
+        raise AppError(404, "NOT_FOUND")
+    from .exhibit import ensure_demo_user  # exhibit 이 이 모듈을 부르지 않지만, 라우터 묶음 순서를 건드리지 않게 늦게 가져온다
+
+    user = await ensure_demo_user(ctx)
+    session, _legacy = await create_session(ctx.db, ctx.settings, user.id, body.client)
+    promote_app_session(ctx.settings, session, body.device_name)
+    pair = await issue_pair(ctx.db, ctx.settings, session)
+    await ctx.db.commit()
+    await ctx.audit("auth.demo", actor_id=user.id, target=f"user:{user.id}")
+    return await _out(ctx, user, session, pair)
+
+
 @router.post("/signup", response_model=TokenOut, status_code=201, dependencies=[Depends(ip_limit("auth.signup"))])
 async def token_signup(body: TokenSignupIn, ctx: Ctx = Depends(get_anon_ctx)) -> TokenOut:
-    user, session, _legacy, _email = await signup(
+    user, session, _legacy, email = await signup(
         ctx, body.email, body.password, body.kind, body.client, body.display_name
     )
+    await send_verification(ctx, user, email)
     promote_app_session(ctx.settings, session, body.device_name)
     pair = await issue_pair(ctx.db, ctx.settings, session)
     await ctx.db.commit()

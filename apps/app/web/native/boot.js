@@ -51,7 +51,9 @@ function installNative() {
   }
 
   async function tokenCall(path, payload, init) {
-    const r = await send(`/api/v1/auth/token/${path}`, { ...init, method: 'POST', body: JSON.stringify({ ...payload, client }) }, false);
+    const headers = new Headers(init.headers || {});
+    headers.set('content-type', 'application/json'); // 화면이 본문 없이 부른 경우(전시 데모)도 JSON 으로 보낸다
+    const r = await send(`/api/v1/auth/token/${path}`, { ...init, headers, method: 'POST', body: JSON.stringify({ ...payload, client }) }, false);
     if (!r.ok) return r;
     const t = await r.clone().json();
     await store(t);
@@ -92,10 +94,7 @@ function installNative() {
     if (method === 'POST') {
       if (path === '/api/v1/auth/login') return tokenCall('login', bodyOf(init), init);
       if (path === '/api/v1/auth/signup') return tokenCall('signup', bodyOf(init), init);
-      if (path === '/api/v1/auth/demo') return realFetch(origin + url, { ...init, credentials: 'omit' }).then(async (r) => { // 전시용 데모 로그인은 쿠키 대신 token 필드
-        if (r.ok) { const d = await r.clone().json(); if (d.token) await secureToken.set('access', d.token); }
-        return r;
-      });
+      if (path === '/api/v1/auth/demo') return tokenCall('demo', {}, init); // 전시용 데모 로그인도 토큰 한 쌍(쿠키 없음)
       if (path === '/api/v1/auth/logout') {
         const rt = await secureToken.get('refresh');
         const r = rt ? await send('/api/v1/auth/token/revoke', { ...init, method: 'POST', body: JSON.stringify({ refreshToken: rt }) }, false).catch(() => null) : null;

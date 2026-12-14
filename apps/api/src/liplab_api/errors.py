@@ -10,6 +10,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import TimeoutError as SATimeoutError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 log = logging.getLogger("liplab.errors")
@@ -60,6 +61,7 @@ DETAILS: dict[str, str] = {
     "SUPPORT_TOKEN_INVALID": "문의 번호나 확인 링크가 맞지 않거나 기간이 지났어요.",
     "RATE_LIMITED": "잠시 뒤에 다시 해 주세요.",
     "SCORER_BUSY": "지금 요청이 많아요. 잠시 뒤에 다시 해 주세요.",
+    "EMAIL_TOKEN_INVALID": "확인 주소가 맞지 않거나 시간이 지났어요. 다시 요청해 주세요.",
     "APP_CODE_INVALID": "앱 로그인 확인이 끝났거나 맞지 않아요. 다시 로그인해 주세요.",
     "KEY_DESTROYED": "지워진 데이터예요.",
     "GEN_UNAVAILABLE": "지금은 대화를 새로 만들 수 없어요. 예시 대화로 연습해 주세요.",
@@ -68,6 +70,7 @@ DETAILS: dict[str, str] = {
     "GEN_UNAVAILABLE": "지금은 대화를 새로 만들 수 없어요. 예시 대화로 연습해 주세요.",
     "GEN_FAILED": "대화를 만들지 못했어요. 잠시 뒤에 다시 해 주세요.",
     "GEN_DECLINED": "이 상황으로는 대화를 만들 수 없어요. 일상 상황으로 다시 적어 주세요.",
+    "SERVER_BUSY": "지금 이용하는 분이 많아요. 잠시 뒤에 다시 해 주세요.",
     "INTERNAL": "문제가 생겼어요. 잠시 뒤에 다시 해 주세요.",
 }
 
@@ -152,6 +155,12 @@ def install_handlers(app: FastAPI) -> None:
         # Never echo inputs back (they may hold passwords or health data).
         errors = [{"loc": list(e.get("loc", ())), "type": e.get("type", "")} for e in exc.errors()]
         return problem_response(request, 422, "VALIDATION_FAILED", errors=errors)
+
+    @app.exception_handler(SATimeoutError)
+    async def _pool_timeout(request: Request, exc: SATimeoutError) -> JSONResponse:
+        # every pooled database connection stayed busy for pool_timeout_s: say "busy, try again", not "broken"
+        log.warning("database pool exhausted")
+        return problem_response(request, 503, "SERVER_BUSY", headers={"Retry-After": "3"})
 
     @app.exception_handler(Exception)
     async def _unhandled(request: Request, exc: Exception) -> JSONResponse:

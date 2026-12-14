@@ -61,8 +61,6 @@
 .dc3-past-row__date,
 .dc3-past-row__cnt,
 .focus-top__count,
-.st-sec-count,
-.st-num-tag,
 .p9-load-pct,
 .opt__num,
 .mo-roll {
@@ -182,7 +180,6 @@ html.mo-vt-active .view.is-entering > * {
 .opt,
 .gm1-opt,
 .p9-quiz-opt,
-.st-opt-btn,
 .hub-type-tile,
 .type-tile,
 .gm3-mode-tile,
@@ -196,8 +193,6 @@ html.mo-vt-active .view.is-entering > * {
 .dc3-tile,
 .p8-effort-btn,
 .dc1-choice,
-.st-season-tile,
-.st-step-row,
 .gm1-hub-rank-row,
 .gm1-lb-game-chip,
 .dc3-map-tab,
@@ -210,7 +205,6 @@ html.mo-vt-active .view.is-entering > * {
 
 .gm1-opt:active,
 .p9-quiz-opt:active,
-.st-opt-btn:active,
 .hub-type-tile:active,
 .gm3-mode-tile:active,
 .gm1-level-tile:active,
@@ -223,8 +217,6 @@ html.mo-vt-active .view.is-entering > * {
 .dc3-tile:active,
 .p8-effort-btn:active,
 .dc1-choice:active,
-.st-season-tile:active,
-.st-step-row:active,
 .gm1-hub-rank-row:active,
 .gm1-lb-game-chip:active,
 .dc3-map-tab:active,
@@ -758,10 +750,6 @@ input[type="range"]:active::-webkit-slider-thumb {
   --mo-wash-accent: rgba(15, 118, 110, 0.09);
   --mo-wash-ring: rgba(15, 118, 110, 0.09);
 }
-[data-type="story"] {
-  --mo-wash-accent: rgba(180, 83, 9, 0.08);
-  --mo-wash-ring: rgba(180, 83, 9, 0.08);
-}
 
 /* 탭 화면 상단 아일랜드 머리글 뒤 은은한 빛결 (대비 영향 0) */
 .app[data-layout="tab"] .app-header {
@@ -798,15 +786,6 @@ input[type="range"]:active::-webkit-slider-thumb {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* 6-3. 스토리 시즌 표지 2D 장면 그림 살짝 시차 (데스크톱 전용 · 최대 ±4px) */
-@media (hover: hover) and (min-width: 1024px) and (orientation: landscape), (hover: hover) and (min-width: 1367px) {
-  .st-hero__art svg,
-  .st-season-tile__art svg {
-    transform: translate3d(var(--mo-px, 0px), var(--mo-py, 0px), 0);
-    transition: transform var(--mo-t-swap) var(--mo-ease-route);
-  }
-}
-
 /* =====================================================================
    7. 움직임 줄이기 (prefers-reduced-motion + 앱 설정 data-reduce-motion="true")
    ===================================================================== */
@@ -838,10 +817,6 @@ input[type="range"]:active::-webkit-slider-thumb {
   .mo-eq.is-active > i {
     transform: scaleY(0.75);
   }
-  .st-hero__art svg,
-  .st-season-tile__art svg {
-    transform: none !important;
-  }
 }
 
 html[data-reduce-motion="true"]::view-transition-old(root),
@@ -870,8 +845,4 @@ html[data-reduce-motion="true"] .is-playing > .mo-eq > i,
 html[data-reduce-motion="true"] .mo-playing > .mo-eq > i,
 html[data-reduce-motion="true"] .mo-eq.is-active > i {
   transform: scaleY(0.75);
-}
-html[data-reduce-motion="true"] .st-hero__art svg,
-html[data-reduce-motion="true"] .st-season-tile__art svg {
-  transform: none !important;
 }

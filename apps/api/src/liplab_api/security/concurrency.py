@@ -20,12 +20,20 @@ class ScoringGate:
         return self._inside
 
     @asynccontextmanager
-    async def slot(self) -> AsyncIterator[None]:
+    async def slot(self, wait_s: float | None = None) -> AsyncIterator[None]:
+        """``wait_s``: the longest a request may wait for a free worker (None = as long as it takes). Past the queue
+        length, or past the wait, the answer is 503 with Retry-After: a short line, never a long silent one."""
         if self._inside >= self.workers + self.queue:
             raise AppError(503, "SCORER_BUSY", headers={"Retry-After": "5"})
         self._inside += 1
         try:
-            async with self._sem:
+            try:
+                await asyncio.wait_for(self._sem.acquire(), wait_s)
+            except TimeoutError:
+                raise AppError(503, "SCORER_BUSY", headers={"Retry-After": "5"}) from None
+            try:
                 yield
+            finally:
+                self._sem.release()
         finally:
             self._inside -= 1

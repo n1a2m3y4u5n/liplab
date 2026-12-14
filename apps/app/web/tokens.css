@@ -7,7 +7,7 @@
 
 @font-face {
   font-family: "Pretendard Variable";
-  src: url("./assets/fonts/PretendardVariable.woff2") format("woff2-variations");
+  src: url("./brand/assets/PretendardVariable.woff2") format("woff2-variations");
   font-weight: 400 700;
   font-display: swap;
 }

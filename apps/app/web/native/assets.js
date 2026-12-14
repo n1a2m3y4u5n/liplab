@@ -86,7 +86,25 @@ async function reconcile() {
 const Fs = () => { const f = plug('Filesystem'); if (!f) throw new AssetError('plugin', 'Filesystem 없음'); return f; };
 const name = (path) => path.replace(/^\//, '').replace(/\//g, '__');
 const rel = (path, part) => `${DIR}/${name(path)}${part ? '.part' : ''}`;
-const rmFile = async (path) => { for (const p of [rel(path), rel(path, true)]) { try { await Fs().deleteFile({ path: p, directory: 'DATA' }); } catch { /* 없음 */ } } };
+/* 없는 파일·이미 있는 폴더를 건드리면 플러그인이 거절하고, 잡아도 콘솔에 오류로 남는다.
+   그래서 무엇이 실제로 있는지 기록해 두고 있을 때만 지우고·재고·만든다. */
+const PARTS_KEY = 'liplab.assets.parts.v1'; // 받다 만 .part 가 있는 경로
+const DIR_KEY = 'liplab.assets.dir.v1'; // 저장 폴더를 만들었음
+const hasPart = (path) => !!store.read(PARTS_KEY, {})[path];
+const markPart = (path, on) => { const m = store.read(PARTS_KEY, {}); if (on) m[path] = 1; else delete m[path]; store.write(PARTS_KEY, m); };
+let dirJob = null; // 미리 받기와 화면이 동시에 받기 시작해도 폴더는 한 번만 만든다
+function ensureDir(force = false) {
+  if (!force && store.read(DIR_KEY, false)) return Promise.resolve();
+  if (!dirJob || force) {
+    dirJob = Fs().mkdir({ path: DIR, directory: 'DATA', recursive: true }).catch(() => {}) // 처음 한 번만(앱 자료를 지우면 기록도 같이 지워짐)
+      .then(() => { store.write(DIR_KEY, true); });
+  }
+  return dirJob;
+}
+const rmFile = async (path, { final = !!store.read(INDEX_KEY, {})[path], part = hasPart(path) } = {}) => {
+  if (final) { try { await Fs().deleteFile({ path: rel(path), directory: 'DATA' }); } catch { /* 없음 */ } }
+  if (part) { try { await Fs().deleteFile({ path: rel(path, true), directory: 'DATA' }); } catch { /* 없음 */ } markPart(path, false); }
+};
 
 function toB64(u8) {
   let s = '';
@@ -96,7 +114,7 @@ function toB64(u8) {
 const fromB64 = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 
-async function partSize(path) { try { return (await Fs().stat({ path: rel(path, true), directory: 'DATA' })).size || 0; } catch { return 0; } }
+async function partSize(path) { if (!hasPart(path)) return 0; try { return (await Fs().stat({ path: rel(path, true), directory: 'DATA' })).size || 0; } catch { return 0; } }
 
 async function networkKind() {
   try { return (await plug('Network').getStatus()).connectionType || 'unknown'; } catch { return 'unknown'; }
@@ -111,13 +129,13 @@ async function checkSpace(need) {
 
 async function downloadOnce(e) {
   const F = Fs();
-  await F.mkdir({ path: DIR, directory: 'DATA', recursive: true }).catch(() => {});
+  await ensureDir();
   let have = await partSize(e.path);
-  if (have > e.size) { await rmFile(e.path); have = 0; }
+  if (have > e.size) { await rmFile(e.path, { final: false, part: true }); have = 0; }
   const p = progress.get(e.path);
   if (have < e.size) {
     const res = await ctx.realFetch(`${ctx.origin}${e.path}`, { headers: have ? { Range: `bytes=${have}-` } : {}, cache: 'no-store' });
-    if (res.status === 200 && have) { await F.deleteFile({ path: rel(e.path, true), directory: 'DATA' }).catch(() => {}); have = 0; } // 서버가 이어받기를 안 하면 처음부터
+    if (res.status === 200 && have) { await rmFile(e.path, { final: false, part: true }); have = 0; } // 서버가 이어받기를 안 하면 처음부터
     else if (!res.ok && res.status !== 206) throw new AssetError('network', `HTTP ${res.status}`);
     p.loaded = have; emit();
     const reader = res.body.getReader();
@@ -126,8 +144,13 @@ async function downloadOnce(e) {
       while (buf.length >= CHUNK || (final && buf.length)) {
         const n = final && buf.length < CHUNK ? buf.length : CHUNK;
         const piece = buf.subarray(0, n); buf = buf.subarray(n);
-        try { await F.appendFile({ path: rel(e.path, true), directory: 'DATA', data: toB64(piece) }); }
-        catch (err) { throw /space|ENOSPC|quota/i.test(String(err?.message || err)) ? new AssetError('nospace') : err; }
+        const write = () => F.appendFile({ path: rel(e.path, true), directory: 'DATA', data: toB64(piece) });
+        try { await write(); }
+        catch (err) {
+          if (/space|ENOSPC|quota/i.test(String(err?.message || err))) throw new AssetError('nospace');
+          await ensureDir(true); await write(); // 폴더가 기기 정리로 없어졌으면 한 번 다시 만들고 쓴다
+        }
+        if (!hasPart(e.path)) markPart(e.path, true);
         p.loaded += piece.length; emit();
       }
     };
@@ -142,8 +165,9 @@ async function downloadOnce(e) {
   // 해시 확인
   const { data } = await F.readFile({ path: rel(e.path, true), directory: 'DATA' });
   const bytes = fromB64(data);
-  if (bytes.length !== e.size || hex(await crypto.subtle.digest('SHA-256', bytes)) !== e.sha256) { await rmFile(e.path); throw new AssetError('hash', '내려받은 파일이 달라요'); }
+  if (bytes.length !== e.size || hex(await crypto.subtle.digest('SHA-256', bytes)) !== e.sha256) { await rmFile(e.path, { final: false, part: true }); throw new AssetError('hash', '내려받은 파일이 달라요'); }
   await F.rename({ from: rel(e.path, true), to: rel(e.path), directory: 'DATA', toDirectory: 'DATA' }).catch(async () => { await F.deleteFile({ path: rel(e.path), directory: 'DATA' }).catch(() => {}); await F.rename({ from: rel(e.path, true), to: rel(e.path), directory: 'DATA', toDirectory: 'DATA' }); });
+  markPart(e.path, false);
   const idx = store.read(INDEX_KEY, {}); idx[e.path] = { sha256: e.sha256, size: e.size }; store.write(INDEX_KEY, idx);
 }
 

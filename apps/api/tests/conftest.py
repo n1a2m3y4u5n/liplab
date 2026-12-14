@@ -205,6 +205,12 @@ class Harness:
         finally:
             con.close()
 
+    def settle(self) -> None:
+        """Wait for work the app finishes after answering (deletion requests are processed in the background)."""
+        from liplab_api.modules.privacy.web_delete import drain_background
+
+        self.client.portal.call(drain_background, self.client.app.state)
+
     def raw_bytes(self) -> bytes:
         """Everything stored (for "this secret is nowhere in the database" checks)."""
         data = b""

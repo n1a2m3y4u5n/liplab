@@ -33,6 +33,12 @@ const server = createServer((req, res) => {
       access = 'L1'; refresh = 'LR1';
       return json(200, { accessToken: access, refreshToken: refresh, user: { id: 'u1' }, session: { id: 's1' } });
     }
+    if (path === '/api/v1/auth/token/demo') {
+      const b = JSON.parse(body);
+      if (b.client !== 'android' || req.headers.cookie || !String(req.headers['content-type']).includes('application/json')) return json(422, { code: 'BAD' });
+      access = 'D1'; refresh = 'DR1';
+      return json(200, { accessToken: access, refreshToken: refresh, user: { id: 'demo' }, session: { id: 's2' } });
+    }
     if (path === '/api/v1/auth/token/revoke') return json(200, { ok: true });
     if (path === '/api/v1/me') {
       if (req.headers.authorization !== `Bearer ${access}`) return json(401, { code: 'EXPIRED' });
@@ -181,11 +187,15 @@ async function appRun(fn, arg) {
     const ok = await fetch('/api/v1/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'a@b.kr', password: 'pw', client: 'web' }) });
     const okBody = await ok.json();
     const me = await fetch('/api/v1/me', { headers: { 'X-CSRF-Token': 'x' } });
-    return { bad: bad.status, ok: ok.status, user: okBody.user?.id, hasTokenInBody: 'accessToken' in okBody, me: me.status };
+    const demo = await fetch('/api/v1/auth/demo', { method: 'POST', headers: { Accept: 'application/json' } }); // auth-client 처럼 본문·Content-Type 없이
+    const demoBody = await demo.json();
+    const me2 = await fetch('/api/v1/me');
+    return { bad: bad.status, ok: ok.status, user: okBody.user?.id, hasTokenInBody: 'accessToken' in okBody, me: me.status, demo: demo.status, demoUser: demoBody.user?.id, demoToken: 'accessToken' in demoBody, me2: me2.status };
   });
   check('boot: 틀린 비밀번호 → 401', r.bad === 401, JSON.stringify(r));
   check('boot: /auth/login → 토큰 로그인으로 바뀌고 화면에는 {user,session} 만 줌', r.ok === 200 && r.user === 'u1' && !r.hasTokenInBody, JSON.stringify(r));
   check('boot: 이후 /me 에 Bearer 가 붙음', r.me === 200 && log.some((l) => l.includes('/api/v1/me Bearer L1')), JSON.stringify(log.slice(-3)));
+  check('boot: 전시 데모 로그인(/auth/demo) → 토큰 데모 경로, 이후 /me 에 Bearer D1', r.demo === 200 && r.demoUser === 'demo' && !r.demoToken && r.me2 === 200 && log.some((l) => l.includes('/api/v1/me Bearer D1')), JSON.stringify(r));
   check('boot: 페이지 오류 0', errors.length === 0, errors.join(' | '));
   await page.close();
 }

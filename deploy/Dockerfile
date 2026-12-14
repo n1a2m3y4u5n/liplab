@@ -28,6 +28,7 @@ COPY models/ /app/models/
 COPY web/ /app/web/
 COPY brand/ /app/brand/
 COPY dev/ /app/dev/
+COPY app-assets/ /app/app-assets/
 COPY serve.py start.sh healthwait.py /app/
 RUN sed -i 's/\r$//' /app/start.sh && chmod +x /app/start.sh \
  && useradd --system --uid 10001 --home /nonexistent liplab \
@@ -36,7 +37,7 @@ RUN sed -i 's/\r$//' /app/start.sh && chmod +x /app/start.sh \
 
 # fly 볼륨은 root 소유로 붙는다: start.sh 가 root 로 DB 폴더 권한을 잡은 뒤 setpriv 로 liplab 으로 내려간다
 ENV LIPLAB_DGOP_DIR=/app/models \
-    LIPLAB_WEB_DIR=/app/web LIPLAB_BRAND_DIR=/app/brand LIPLAB_DEV_DIR=/app/dev \
+    LIPLAB_WEB_DIR=/app/web LIPLAB_BRAND_DIR=/app/brand LIPLAB_DEV_DIR=/app/dev LIPLAB_APP_ASSETS_DIR=/app/app-assets \
     PYTHONPATH=/app/apps/api/src
 EXPOSE 8080
 CMD ["/app/start.sh"]

@@ -9,6 +9,7 @@
 |---|---|---|
 | 가입 | `POST /auth/token/signup` `{email,password,acceptTerms:true,client:"ios"\|"android",deviceName?}` | 201 + 토큰 한 쌍 |
 | 로그인 | `POST /auth/token/login` `{email,password,client,deviceName?}` | 200 + 토큰 한 쌍 |
+| 전시 데모 로그인 | `POST /auth/token/demo` `{client,deviceName?}` (전시 모드 `LIPLAB_EXHIBIT_DEMO` 일 때만, 아니면 404) | 200 + 데모 계정 토큰 한 쌍 |
 | 요청 | 모든 API에 `Authorization: Bearer <accessToken>` (쿠키·CSRF 헤더 필요 없음) | |
 | 새로고침 | `POST /auth/token/refresh` `{refreshToken}` | 새 토큰 한 쌍(**옛 refresh는 즉시 폐기**) |
 | 소셜 로그인 | 아래 | 토큰 한 쌍 |

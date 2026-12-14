@@ -23,7 +23,8 @@ from ..entitlements.service import release_use, reserve_use
 from ..learners.models import LearnerProfile
 from ..learners.service import require_learner
 from .schemas import SpeakingCheckOut
-from .scorer_client import scorer_for
+from ...health import wait_for_scorer
+from .scorer_client import UNAVAILABLE, scorer_for
 
 router = APIRouter(tags=["speaking"], dependencies=[Depends(user_rate_limit)])
 MAX_BYTES = 1024 * 1024
@@ -109,9 +110,15 @@ async def speaking_check(
         reserved = True
     scored = None
     try:
-        async with ctx.state.scoring_gate.slot():
+        async with ctx.state.scoring_gate.slot(ctx.settings.scoring_wait_s):
             stats = await asyncio.to_thread(ctx.state.speaking_analyzer, data)
-            scored = await scorer_for(ctx.state).score(data, sentence) if sentence else None
+            if sentence:
+                # A scorer that is still reading its models gets a few seconds (it is usually ready by then); after that
+                # the learner gets "no reference score right now" at once instead of a hung screen.
+                if await wait_for_scorer(request, ctx.settings.scorer_ready_wait_s) == "loading":
+                    scored = UNAVAILABLE
+                else:
+                    scored = await scorer_for(ctx.state).score(data, sentence)
     finally:
         del data  # processed in memory and discarded; nothing is stored
         if reserved and (scored is None or scored.status != "scored"):
