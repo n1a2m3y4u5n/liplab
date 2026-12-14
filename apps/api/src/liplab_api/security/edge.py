@@ -68,6 +68,30 @@ async def read_capped(request: Request, limit: int) -> bytes:
     return b"".join(parts)
 
 
+class CorsCredentialsTidy:
+    """Drop a lone ``Access-Control-Allow-Credentials`` when there is no ``Access-Control-Allow-Origin``. Starlette's
+    CORSMiddleware sends ACAC: true even for a disallowed origin (harmless — without ACAO a browser shares nothing — but
+    untidy, RED 2026-12-15). Must sit OUTSIDE CORSMiddleware so it sees the final CORS headers."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        async def tidy(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                headers = message["headers"]
+                has_acao = any(k.lower() == b"access-control-allow-origin" for k, _ in headers)
+                if not has_acao:
+                    message = {**message, "headers": [(k, v) for k, v in headers if k.lower() != b"access-control-allow-credentials"]}
+            await send(message)
+
+        await self.app(scope, receive, tidy)
+
+
 class EdgeMiddleware:
     def __init__(self, app: ASGIApp, docs_prefix: str = "/api/v1/docs") -> None:
         self.app = app

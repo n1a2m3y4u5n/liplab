@@ -90,7 +90,9 @@ async def current_principal(request: Request, db: AsyncSession = Depends(get_db)
         if token.startswith(ACCESS_PREFIX):  # app access token: signed, short; the device session must still be alive
             sid = parse_access_token(settings, token)
             session = await db.get(AuthSession, sid) if sid is not None else None
-            if session is None or session.revoked_at is not None or session.expires_at <= utcnow():
+            # idle expiry too (T2): a fresh 15-min access token must not outlive an idle-expired session, same as the
+            # cookie path (resolve_session) and the refresh path (rotate).
+            if session is None or session.revoked_at is not None or session.expires_at <= utcnow() or session.idle_expires_at <= utcnow():
                 raise AppError(401, "UNAUTHENTICATED")
             idle_days = settings.refresh_idle_days
         else:

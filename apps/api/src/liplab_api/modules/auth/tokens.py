@@ -124,7 +124,7 @@ async def rotate(db: AsyncSession, settings: Settings, refresh_token: str) -> tu
         session.revoked_at = now
         await db.commit()
         raise AppError(401, "UNAUTHENTICATED", extra={"reuse": True, "session": str(session.id)})
-    if row.expires_at <= now or session.expires_at <= now:
+    if row.expires_at <= now or session.expires_at <= now or session.idle_expires_at <= now:
         raise unauthenticated
     user = await db.get(User, session.user_id)
     if user is None or user.status != "active":
