@@ -1,29 +1,24 @@
-// T4 · 기록 첫 화면 (피그마 '기록' 확정 시안 '다') + 기록 화면 다섯 개가 같이 쓰는 계산
-// 위에서부터 소리 지도 선명도 · 연습 달력 · 주마다 맞힌 개수 · 더 보기 네 줄.
-// 상황: 보통 · 기록이 없을 때(?state=empty 또는 ?empty=1) · 일주일 쉬었을 때(?state=rest, 7일 넘게 안 하면 저절로)
-import { nButton, nRow, nIcon, esc } from '../nd.js';
-import { PHONEMES, OPEN_METRICS } from '../data.js';
+// T4 · 기록 첫 화면 (작업 REC, 2026-12-14 다시 짬: 시안 B '달력 일지' + 시안 A 의 소리 지도·주간 막대 타일)
+// 위에서부터: 결론 한 문장(+ 오늘 안 했으면 시작 단추 하나) → 이번 달 달력(연습한 날 = 연한 파랑 + 개수) | 고른 날 한 일
+// → 소리 지도 · 주간 추이 · 어려웠던 말 타일 셋(실제 그림을 담고, 누르면 자세히).
+// 자료는 learn-store 의 내 기록(events·sessions·attempts)만 쓴다. 전시 모드에서 내 기록이 없으면 정해 둔 예시 기록을 쓴다.
+// 상황: 보통 · 기록이 없을 때(?state=empty 또는 ?empty=1) · 오래 쉬었을 때(마지막 연습이 7일보다 전)
+import { nButton, nIcon, esc, at } from '../nd.js';
+import { PHONEMES } from '../data.js';
 import { applyLearning, attemptsOfDay, groupAttempts, syncAttempts } from '../learn-store.js';
 import { say as sayText, stop as stopSay } from '../tts-play.js';
-import { store, CAL_MONTH, saveShared } from './dc3-extra.js';
+import { haptic } from '../motion.js';
+import { store, saveShared } from './dc3-extra.js';
 import { isExhibit } from '../exhibit.js';
+import { weeksOf } from './r2-trends.js';
+import { hardWords } from './r3-hard-words.js';
 
 export const nd = true;
 
-/* ═════════ 같이 쓰는 계산 (r1~r4 도 가져다 쓴다) ═════════ */
+/* ═════════ 같이 쓰는 계산 (r1~r3 도 가져다 쓴다) ═════════ */
 const DAY = 86400000;
 export const DOW = ['월', '화', '수', '목', '금', '토', '일'];
-export const EFFORT = ['매우 쉬움', '쉬움', '보통', '힘듦', '매우 힘듦'];
-export const EFFORT_SAY = ['연습이 매우 쉬웠어요', '연습이 쉬웠어요', '연습이 보통이었어요', '연습이 힘들었어요', '연습이 매우 힘들었어요'];
-const FAMILIAR_AT_START = isExhibit() ? new Set(['ㅁ', 'ㄴ', 'ㅇ', 'ㅏ', 'ㅜ', 'ㄹ', 'ㅣ']) : new Set();
-
-// 시안 처음 값: 지난 4주와 이번 주 (월=0 … 일=6). 내가 연습하면 여기에 내 기록이 더해진다.
-// 실제 서비스 모드는 처음 값이 없다(전부 비어 있고, 내 연습 기록으로만 채운다)
-const BLANK = { count: [null, null, null, null, null], effort: [null, null, null, null, null], days: [[], [], [], [], []] };
-const SAMPLE = isExhibit() ? {
-  normal: { count: [5, 5, 6, 6, 7], effort: [4, 4, 3, 3, 2], days: [[1, 3, 4], [1, 3, 4], [0, 2, 3, 5], [1, 2, 4], [1, 2, 3]] },
-  rest: { count: [5, 6, 6, 7, null], effort: [4, 3, 3, 2, null], days: [[1, 3, 4], [1, 3, 4], [0, 2, 3, 5], [1, 2, 4], []] },
-} : { normal: BLANK, rest: BLANK };
+const DOW_SUN = ['일', '월', '화', '수', '목', '금', '토'];
 
 /** 받침이 있으면 앞 것, 없으면 뒤 것. 자음 이름(시옷·지읒…)은 모두 받침이 있고 모음은 없다 */
 export function josa(word, withEnd, noEnd) {
@@ -35,225 +30,298 @@ export function josa(word, withEnd, noEnd) {
   else if (/[0136780]/.test(ch)) end = !(withEnd === '으로' && /[178]/.test(ch));
   return `${word}${end ? withEnd : noEnd}`;
 }
+
+/** 전시 모드 예시 기록: 지난 24일 중 17일, 갈수록 조금씩 잘한다(정해 둔 값이라 매번 같다) */
+function exhibitRaw() {
+  const J = ['ㅁ', 'ㄴ', 'ㅇ', 'ㅏ', 'ㅜ', 'ㄹ', 'ㅣ', 'ㅅ', 'ㅈ', 'ㅊ', 'ㅍ', 'ㅂ', 'ㄱ', 'ㄷ', 'ㅎ'];
+  const W = [['사과', '자과'], ['공', '콩'], ['불', '풀'], ['밤', '맘'], ['소', '조'], ['달', '탈'], ['바다', '파다']];
+  const WHERE = { listen: '소리 구별', lips: '입 모양 보기', speak: '말하기', review: '복습' };
+  const now = new Date(); const d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const raw = { events: [], sessions: [], efforts: [], attempts: [] };
+  let seed = 7; const r = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  const put = (t, kind, n, rate, pool) => {
+    let ok = 0; const sid = `ex-${t}`;
+    for (let i = 0; i < n; i += 1) {
+      const tt = t + i * 25000; const w = W[Math.floor(r() * W.length)]; const good = kind === 'speak' || r() < rate; if (good) ok += 1;
+      const jamo = [pool[Math.floor(r() * pool.length)], pool[Math.floor(r() * pool.length)]];
+      raw.events.push({ t: tt, kind, item: w[0], ok: good, jamo, ...(good ? {} : { chosen: w[1], pair: jamo }) });
+      raw.attempts.push({ v: 1, id: `ex-${tt}`, t: tt, kind, where: WHERE[kind], itemId: w[0], shown: kind === 'speak' ? `${w[0]} 주세요` : w[0], answer: w[0], picked: good ? w[0] : w[1], ok: good, session: sid });
+    }
+    raw.sessions.push({ t: t + n * 25000, kind, count: n, wrong: n - ok, minutes: Math.max(1, Math.round((n * 25) / 60)), id: sid });
+  };
+  for (const back of [24, 23, 21, 20, 18, 16, 15, 14, 11, 10, 9, 7, 6, 3, 2, 1]) {
+    const base = d0 - back * DAY + 19 * 3600000; const prog = 1 - back / 30; const pool = back > 14 ? J.slice(0, 9) : J;
+    put(base, 'listen', 10, 0.55 + 0.3 * prog, pool);
+    if (back % 2 === 0) put(base + 900000, 'lips', 6, 0.5 + 0.3 * prog, pool);
+    if (back % 3 === 0) put(base + 1800000, 'speak', 5, 1, pool);
+  }
+  return raw;
+}
+let exhibitCache = null;
 export function learnRaw() {
   try {
     const r = JSON.parse(localStorage.getItem('liplab.r5.learn.v1') || 'null');
-    if (r && Array.isArray(r.events)) return { events: r.events, sessions: r.sessions || [], efforts: r.efforts || [], attempts: r.attempts || [] };
-  } catch { /* 저장소가 막히면 처음 값만 */ }
+    if (r && Array.isArray(r.events) && (r.events.length || r.sessions?.length || r.attempts?.length || !isExhibit())) return { events: r.events, sessions: r.sessions || [], efforts: r.efforts || [], attempts: r.attempts || [] };
+  } catch { /* 저장소가 막히면 빈 기록 */ }
+  if (isExhibit()) return (exhibitCache ||= exhibitRaw());
   return { events: [], sessions: [], efforts: [], attempts: [] };
 }
 const keyOf = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const today0 = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+const hasAny = (r) => r.events.length || r.sessions.length || r.attempts.length;
 
-/** 그날 연습했는지: 내 기록 → 기록 달력(이번 달) → 지난주들의 처음 값 */
-function dayChecker(state) {
-  const raw = learnRaw();
-  const own = state === 'empty' ? new Set() : new Set([...raw.events, ...raw.sessions].map((e) => keyOf(new Date(e.t))));
-  const now = today0();
-  const monday = addDays(now, -((now.getDay() + 6) % 7));
-  const m = /(\d{4})년\s*(\d{1,2})월/.exec(CAL_MONTH.title || '');
-  const sample = SAMPLE[state === 'rest' ? 'rest' : 'normal'].days;
-  return (d) => {
-    if (state === 'empty' || d > now) return false;
-    if (state !== 'rest') {
-      if (own.has(keyOf(d))) return true;
-      if (m && d.getFullYear() === Number(m[1]) && d.getMonth() + 1 === Number(m[2])) return CAL_MONTH.practiced.has(d.getDate());
-      if (d.getTime() === now.getTime()) return false;
-    }
-    const wk = 4 - Math.round((monday - addDays(d, -((d.getDay() + 6) % 7))) / (7 * DAY));
-    return wk >= 0 && wk <= 4 ? sample[wk].includes((d.getDay() + 6) % 7) : false;
-  };
-}
-/** ?state=empty|rest|all, ?empty=1. 없으면 마지막 연습이 7일보다 오래됐는지 본다 */
+/** ?state=empty|rest|all, ?empty=1. 없으면 기록이 없을 때 'empty', 마지막 연습이 7일보다 전이면 'rest' */
 export function recordState(ctx) {
   const q = ctx?.query?.get('state');
   if (q === 'empty' || ctx?.query?.get('empty') === '1') return 'empty';
   if (q) return q;
-  if (!isExhibit()) { const r = learnRaw(); if (!r.events.length && !r.sessions.length && !r.attempts.length) return 'empty'; } // 한 번도 연습하지 않았으면 '쉬었어요'가 아니라 처음 화면
-  const on = dayChecker('normal'); const now = today0();
-  for (let i = 0; i < 7; i += 1) if (on(addDays(now, -i))) return 'normal';
-  return 'rest-live';
+  const raw = learnRaw();
+  if (!hasAny(raw)) return 'empty';
+  const last = Math.max(...[...raw.events, ...raw.sessions, ...raw.attempts].map((e) => e.t));
+  return last < addDays(today0(), -7).getTime() ? 'rest' : 'normal';
 }
 export const isRest = (s) => s === 'rest' || s === 'rest-live';
 
-/** 지난 4주와 이번 주. [{name, start, end, days:[{date,on,today}], on, count, effort}] */
-export function weeksData(state) {
-  const raw = learnRaw(); const now = today0();
-  const monday = addDays(now, -((now.getDay() + 6) % 7));
-  const on = dayChecker(state);
-  const s = SAMPLE[state === 'rest' ? 'rest' : 'normal'];
-  const names = state === 'empty' ? ['이번 주', '다음 주', '2주 뒤', '3주 뒤', '4주 뒤'] : ['4주 전', '3주 전', '2주 전', '지난주', '이번 주'];
-  return names.map((name, i) => {
-    const start = addDays(monday, (state === 'empty' ? i : i - 4) * 7);
-    const days = DOW.map((label, d) => { const date = addDays(start, d); return { label, date, on: on(date), today: date.getTime() === now.getTime() }; });
-    const did = days.filter((d) => d.on).length;
-    const w = { name, start, end: addDays(start, 6), days, did, count: null, effort: null };
-    if (state === 'empty' || !did) return w;
-    const inWeek = (e) => e.t >= start.getTime() && e.t < start.getTime() + 7 * DAY;
-    const mine = state === 'rest' ? [] : raw.events.filter((e) => (e.kind === 'listen' || e.kind === 'review') && inWeek(e));
-    const ok = mine.filter((e) => e.ok).length;
-    const base = s.count[i];
-    if (base !== null) w.count = Math.round((10 * (base + ok)) / (10 + mine.length));
-    else if (mine.length) w.count = Math.round((10 * ok) / mine.length);
-    const felt = [s.effort[i], ...(state === 'rest' ? [] : raw.efforts.filter(inWeek).map((e) => Number(e.v)))].filter((v) => v >= 1 && v <= 5);
-    if (felt.length) w.effort = Math.round(felt.reduce((a, b) => a + b, 0) / felt.length);
-    return w;
-  });
-}
-/** 값이 있는 마지막 주의 자리 (쉬었으면 지난주) */
-export const lastWeek = (weeks) => weeks.reduce((a, w, i) => (w.count === null ? a : i), -1);
-export const dateSpan = (a, b) => `${a.getMonth() + 1}월 ${a.getDate()}일부터 ${a.getMonth() === b.getMonth() ? '' : `${b.getMonth() + 1}월 `}${b.getDate()}일까지예요`;
+/** 기록이 없을 때 쓰는 큰 칸(어려웠던 말 등). art 는 실제 그림 */
+export const blankCard = ({ title, text, art = '', start = true, cls = '' }) => `<section class="nr-blank${cls ? ` ${cls}` : ''}${start ? '' : ' is-mid'}"><div><h2 class="nr-blank__t">${esc(title)}</h2><p class="n-t-body">${text}</p></div>${art}${start ? nButton({ label: '첫 연습 5분 시작', kind: 'main', href: '#/practice/listen', cls: 'nr-blank__go' }) : ''}</section>`;
+export const dotLine = () => '';
 
-/** 달력 한 줄: 이어서 한 날은 한 줄로 붙는다. cells: [{text, on, today, say} | null] */
-export function dayRow(cells, cls = '') {
-  return `<div class="nr-days${cls ? ` ${cls}` : ''}">${cells.map((c, i) => {
-    if (!c) return '<span class="nr-day"></span>';
-    const a = c.on && !!cells[i - 1]?.on; const b = c.on && !!cells[i + 1]?.on;
-    const k = c.on ? ` is-on${a ? ' has-prev' : ''}${b ? ' has-next' : ''}` : '';
-    return `<span class="nr-day${k}${c.today ? ' is-today' : ''}"><i>${esc(c.text)}</i></span>`;
-  }).join('')}</div>`;
-}
-/** 동그란 맞힌 표시. ok 개는 파란 동그라미, 나머지는 빈 동그라미 */
-export const marks = (ok, total = 10) => `<span class="nr-marks" role="img" aria-label="${total}개 중 ${ok}개">${Array.from({ length: total }, (_, i) => `<i${i < ok ? ' class="is-on"' : ''}>${i < ok ? nIcon('check') : ''}</i>`).join('')}</span>`;
-export const STATE_NAME = { familiar: '익숙해요', practicing: '연습 중', todo: '아직' };
-const STATE_ICON = { familiar: 'check', practicing: 'practice' };
-export const letterMark = (st) => (STATE_ICON[st] ? nIcon(STATE_ICON[st], { cls: 'nr-jamo__mark' }) : '');
-/** 칸 뜻: 익숙해요 7 · 연습 중 4 · 아직 9 */
-export const legend = (items) => `<ul class="nr-legend">${items.map(({ st, label, n }) => `<li><i class="is-${st}">${STATE_ICON[st] ? nIcon(STATE_ICON[st], { size: 14 }) : ''}</i><span>${label} <span class="n-num">${n}</span></span></li>`).join('')}</ul>`;
-/** 기록이 없거나 다 비웠을 때의 하늘색 큰 칸 */
-export const blankCard = ({ title, text, art, start = true, cls = '' }) => `<section class="nr-blank${cls ? ` ${cls}` : ''}${start ? '' : ' is-mid'}"><div><h2 class="nr-blank__t">${esc(title)}</h2><p class="n-t-body n-c-sub">${text}</p></div>${art}${start ? nButton({ label: '첫 연습 5분 시작', kind: 'main', href: '#/practice/listen', cls: 'nr-blank__go' }) : ''}</section>`;
-export const dotLine = () => `<div class="nr-dots" aria-hidden="true">${'<i></i>'.repeat(22)}</div>`;
-
-/* ═════════ 첫 화면 ═════════ */
-const ORDER = ['ㅁ', 'ㄴ', 'ㅇ', 'ㅏ', 'ㅜ', 'ㄹ', 'ㅣ', 'ㅅ', 'ㅈ', 'ㅊ', 'ㅍ', 'ㅂ', 'ㄱ', 'ㄷ', 'ㅎ', 'ㅋ', 'ㅌ', 'ㅗ', 'ㅓ', 'ㅡ'];
-const RANK = { familiar: 0, practicing: 1, todo: 2 };
-
-function mapPart(state) {
-  const empty = state === 'empty';
-  const list = ORDER.map((l) => ({ label: l, state: empty ? 'todo' : PHONEMES.find((p) => p.label === l)?.state ?? 'todo' }))
-    .sort((a, b) => RANK[a.state] - RANK[b.state]);
-  const n = (st) => list.filter((p) => p.state === st).length;
-  const grown = [...list.filter((p) => p.state === 'familiar' && !FAMILIAR_AT_START.has(p.label)).map((p) => p.label), ...(isExhibit() ? ['ㅁ', 'ㄹ'] : [])].slice(0, 2);
-  const grownText = isExhibit() ? `이번 달에 ${josa(grown[0], '과', '와')} ${josa(grown[1], '이', '가')} 늘었어요.`
-    : grown.length > 1 ? `${josa(grown[0], '과', '와')} ${josa(grown[1], '이', '가')} 익숙해졌어요.` : grown.length ? `${josa(grown[0], '이', '가')} 익숙해졌어요.` : '';
-  const know = `소리 20개 중 ${n('familiar')}개가 익숙해요`;
-  const title = empty ? '첫 연습을 하면 <br class="nr-phone">소리 지도가 채워져요' : `소리 지도가 <br class="nr-phone"><span class="n-num">${OPEN_METRICS.clarity}%</span> 선명해요`;
-  const sub = empty ? '<span class="nr-wide">소리 20개가 하나씩 또렷해져요</span>'
-    : isRest(state) ? `쉬는 동안에도 그대로 있어요<span class="nr-wide">. ${know}.</span>`
-      : `${know}${grownText ? `<span class="nr-wide">. ${grownText}</span>` : ''}`;
-  return `<section class="nr-clear">
-    <h1 class="n-t-title">${title}</h1><p class="nr-clear__sub n-t-sub n-c-sub${empty ? ' nr-wide' : ''}">${sub}</p>
-    <div class="nr-letters" role="img" aria-label="${esc(empty ? '소리 20개, 아직 기록이 없어요' : `익숙해요 ${n('familiar')}개, 연습 중 ${n('practicing')}개, 아직 ${n('todo')}개`)}">${list.map((p) => `<span class="nr-jamo is-${p.state}"><b>${p.label}</b>${letterMark(p.state)}</span>`).join('')}</div>
-    ${empty ? nButton({ label: '첫 연습 5분 시작', kind: 'main', block: true, href: '#/practice/listen', cls: 'nr-clear__go' }) : legend(['familiar', 'practicing', 'todo'].map((st) => ({ st, label: STATE_NAME[st], n: n(st) })))}
-  </section>`;
-}
-
-/* ═════════ 기록 달력 잔디: 실제 learn-store 기록만 (시안·가짜 값 없음) ═════════ */
-const KIND_SAY = { listen: ['듣기', '문항'], lips: ['입 모양', '문항'], review: ['복습', '문항'], speak: ['말하기', '번'], talk: ['대화', '번'] };
-const KIND_ORDER = ['listen', 'lips', 'review', 'speak', 'talk'];
-/** 날짜 → { n, kinds:{종류:개수} }. 푼 문항 기록(events)이 우선이고, 오래돼 지워진 날은 회차(sessions) 합으로 채운다 */
-export function dayCounts() {
-  const raw = learnRaw(); const by = new Map();
-  const put = (src, pick) => { const tmp = new Map(); for (const e of src) { const k = keyOf(new Date(e.t)); const o = tmp.get(k) || {}; o[e.kind] = (o[e.kind] || 0) + pick(e); tmp.set(k, o); } return tmp; };
-  const ev = put(raw.events, () => 1); const se = put(raw.sessions, (r) => Number(r.count) || 0); const at = put(raw.attempts, () => 1);
-  for (const k of new Set([...ev.keys(), ...se.keys(), ...at.keys()])) {
-    const kinds = {};
-    for (const kind of new Set([...Object.keys(ev.get(k) || {}), ...Object.keys(se.get(k) || {}), ...Object.keys(at.get(k) || {})])) kinds[kind] = Math.max(ev.get(k)?.[kind] || 0, se.get(k)?.[kind] || 0, at.get(k)?.[kind] || 0);
-    const n = Object.values(kinds).reduce((a, v) => a + v, 0);
-    if (n > 0) by.set(k, { n, kinds });
+/* ═════════ 날마다 한 일 ═════════ */
+const QUIZ = new Set(['listen', 'lips', 'review']);
+/** 날짜 → { n, q, ok, s, talk, kinds }. q 는 문항(듣기·입 모양·복습), s 는 말한 문장, talk 는 대화 */
+export function dayCounts(raw = learnRaw()) {
+  const by = new Map();
+  const put = (src, pick) => { const tmp = new Map(); for (const e of src) { const k = keyOf(new Date(e.t)); const o = tmp.get(k) || {}; const c = o[e.kind] || (o[e.kind] = { n: 0, ok: 0 }); c.n += pick(e); if (e.ok) c.ok += 1; tmp.set(k, o); } return tmp; };
+  const ev = put(raw.events, () => 1); const se = put(raw.sessions, (r) => Number(r.count) || 0); const atp = put(raw.attempts, () => 1);
+  for (const k of new Set([...ev.keys(), ...se.keys(), ...atp.keys()])) {
+    const kinds = {}; let q = 0; let ok = 0; let s = 0; let talk = 0;
+    for (const kind of new Set([...Object.keys(ev.get(k) || {}), ...Object.keys(se.get(k) || {}), ...Object.keys(atp.get(k) || {})])) {
+      const cands = [ev.get(k)?.[kind], atp.get(k)?.[kind], se.get(k)?.[kind]].filter(Boolean);
+      const best = cands.sort((a, b) => b.n - a.n)[0];
+      const okN = Math.max(ev.get(k)?.[kind]?.ok || 0, atp.get(k)?.[kind]?.ok || 0);
+      kinds[kind] = best.n;
+      if (QUIZ.has(kind)) { q += best.n; ok += Math.min(okN, best.n); } else if (kind === 'speak') s += best.n; else talk += best.n;
+    }
+    const n = q + s + talk;
+    if (n > 0) by.set(k, { n, q, ok, s, talk, kinds });
   }
   return by;
 }
-/** 0 / 1~9 / 10~29 / 30~59 / 60+ → 0~4 */
-export const grassLevel = (n) => (n >= 60 ? 4 : n >= 30 ? 3 : n >= 10 ? 2 : n >= 1 ? 1 : 0);
-const dayLine = (d, rec, isToday) => {
-  const name = isToday ? '오늘' : `${d.getMonth() + 1}월 ${d.getDate()}일`;
-  if (d > today0()) return `${name}은 아직 오지 않았어요`;
-  if (!rec) return isToday ? '오늘은 아직 연습하지 않았어요' : `${name}은 연습하지 않았어요`;
-  return `${name} ${KIND_ORDER.filter((k) => rec.kinds[k]).map((k) => `${KIND_SAY[k][0]} ${rec.kinds[k]}${KIND_SAY[k][1]}`).join(' · ')}`;
-};
-const GRASS_STEPS = [0, 1, 2, 3, 4];
+const minutesOn = (d0) => learnRaw().sessions.filter((r) => r.t >= d0 && r.t < d0 + DAY).reduce((a, r) => a + (Number(r.minutes) || 0), 0);
+/** '문항 16개 · 문장 5개 · 대화 2번 · 9분' */
+function amount(rec, min = 0) {
+  if (!rec) return '';
+  return [rec.q ? `문항 ${rec.q}개` : '', rec.s ? `문장 ${rec.s}개` : '', rec.talk ? `대화 ${rec.talk}번` : '', min ? `${min}분` : ''].filter(Boolean).join(' · ');
+}
+const dayName = (d) => `${d.getMonth() + 1}월 ${d.getDate()}일 ${DOW_SUN[d.getDay()]}요일`;
 
-function calendarPart(state) {
-  const now = today0(); const by = state === 'empty' ? new Map() : dayCounts();
-  const first = new Date(now.getFullYear(), now.getMonth(), 1); const pad = (first.getDay() + 6) % 7;
-  const total = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  const cells = [...Array(pad).fill(null), ...Array.from({ length: total }, (_, i) => {
-    const d = addDays(first, i); const rec = by.get(keyOf(d)); const n = rec?.n || 0;
-    return { d, rec, n, lv: grassLevel(n), today: d.getTime() === now.getTime(), future: d > now };
-  })];
-  while (cells.length % 7) cells.push(null);
-  const on = (d) => (by.get(keyOf(d))?.n || 0) > 0;
-  const month = cells.filter((c) => c && c.n > 0).length; const did = on(now);
-  let run = did ? 1 : 0;
+/* ═════════ 1. 결론 한 문장 ═════════ */
+function streakOf(by) {
+  const now = today0(); const on = (d) => by.has(keyOf(d));
+  let run = on(now) ? 1 : 0;
   for (let i = 1; on(addDays(now, -i)); i += 1) run += 1;
-  const noRecord = by.size === 0;
-  const [big, sub] = noRecord ? ['오늘 첫 칸을 채워 봐요', '연습한 날이 달력에 남아요']
-    : run >= 2 ? [`${run}일 이어서 연습했어요`, did ? '오늘도 연습했어요' : `오늘 하면 ${run + 1}일째예요`]
-      : [`이번 달에 ${month}일 연습했어요`, did ? '오늘도 연습했어요' : `오늘 하면 ${month + 1}일이 돼요`];
-  const cellHtml = (c) => {
-    if (!c) return '<span class="nr-g is-pad"></span>';
-    const label = `${c.d.getMonth() + 1}월 ${c.d.getDate()}일${c.today ? ' 오늘' : ''}, ${c.future ? '아직 오지 않았어요' : c.n ? `${c.n}문항` : '기록 없음'}`;
-    const cls = `nr-g lv${c.lv}${c.today ? ' is-today' : ''}`;
-    return c.future ? `<span class="${cls} is-future" role="img" aria-label="${label}">${c.d.getDate()}</span>`
-      : `<button type="button" class="${cls}" data-ts="${c.d.getTime()}" aria-pressed="false" aria-label="${label}">${c.d.getDate()}</button>`;
+  return run;
+}
+function heroPart(state, by) {
+  const now = today0(); const rec = by.get(keyOf(now));
+  const month = [...by.keys()].filter((k) => k.startsWith(`${now.getFullYear()}-${now.getMonth() + 1}-`)).length;
+  const run = streakOf(by);
+  let big; let line; let go = null;
+  if (state === 'empty') {
+    big = '첫 연습을 하면 여기에 쌓여요'; line = '연습한 날, 익숙해진 소리, 놓친 말이 저절로 모여요';
+    go = { label: '첫 연습 5분 시작', href: '#/practice/listen' };
+  } else if (isRest(state)) {
+    const lastT = Math.max(...[...by.keys()].map((k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).getTime(); }));
+    const last = new Date(lastT);
+    big = `마지막 연습은 ${last.getMonth() + 1}월 ${last.getDate()}일이에요`; line = '다시 시작하면 기록이 그대로 이어져요';
+    go = { label: '오늘 연습 5분 시작', href: '#/practice' };
+  } else {
+    const first = by.size === 1 && rec;
+    const said = rec?.s ? `문장 ${rec.s}개를 말했` : ''; const got = rec?.q ? `문항 ${rec.q}개 중 ${rec.ok}개 맞혔` : '';
+    big = first ? '오늘 첫 연습을 했어요' : run >= 2 ? `${run}일 이어서 연습했어요` : `이번 달에 ${month}일 연습했어요`;
+    if (rec) line = `오늘 ${said && got ? `${said}고 ${got}어요` : said || got ? `${said || got}어요` : amount(rec)}`;
+    else { line = run ? `오늘 하면 ${run + 1}일 이어서예요` : '오늘은 아직 연습하지 않았어요'; go = { label: '오늘 연습 5분 시작', href: '#/practice' }; }
+  }
+  return `<header class="nr-hero"><div class="nr-hero__say"><h1 class="n-t-title">${esc(big)}</h1><p class="nr-hero__line n-t-body-b">${esc(line)}</p></div>${go ? nButton({ label: go.label, kind: 'main', href: go.href, cls: 'nr-hero__go' }) : nButton({ label: '연습 더 하기', href: '#/practice', iconEnd: 'more', cls: 'nr-hero__go' })}</header>`;
+}
+
+/* ═════════ 2. 달력: 연습한 날 = 연한 파랑 + 개수. 안 온 날·기록 시작 전 날은 칸 없이 흐린 숫자 ═════════ */
+function firstDay(by) {
+  let t = Infinity;
+  for (const k of by.keys()) { const [y, m, d] = k.split('-').map(Number); t = Math.min(t, new Date(y, m - 1, d).getTime()); }
+  return Number.isFinite(t) ? new Date(t) : today0();
+}
+function calendarPart(by, ym, selTs) {
+  const now = today0(); const first = new Date(ym.y, ym.m, 1);
+  const pad = (first.getDay() + 6) % 7; const total = new Date(ym.y, ym.m + 1, 0).getDate();
+  const start = firstDay(by);
+  const cells = [...Array(pad).fill(null), ...Array.from({ length: total }, (_, i) => addDays(first, i))];
+  while (cells.length % 7) cells.push(null);
+  const days = cells.filter((d) => d && by.has(keyOf(d))).length;
+  const isNow = ym.y === now.getFullYear() && ym.m === now.getMonth();
+  const prevOk = new Date(ym.y, ym.m, 1) > new Date(start.getFullYear(), start.getMonth(), 1);
+  const cell = (d) => {
+    if (!d) return '<span class="nr-c is-pad" aria-hidden="true"></span>';
+    const rec = by.get(keyOf(d)); const isToday = d.getTime() === now.getTime();
+    const off = d > now || (d < start && !rec);
+    const label = `${d.getMonth() + 1}월 ${d.getDate()}일${isToday ? ' 오늘' : ''}, ${d > now ? '아직 오지 않은 날' : rec ? amount(rec) : d < start ? '기록 시작 전' : '쉰 날'}`;
+    const cls = `nr-c${rec ? ' is-on' : off ? '' : ' is-rest'}${isToday ? ' is-today' : ''}${off ? ' is-off' : ''}`;
+    const unit = rec ? (rec.q ? `${rec.q}문항` : rec.s ? `${rec.s}문장` : `${rec.talk}번`) : '';
+    const inner = `<b class="n-num">${d.getDate()}</b>${rec ? `<small class="n-num">${unit}</small>` : ''}`;
+    if (off) return `<span class="${cls}" role="img"${at({ 'aria-label': label })}>${inner}</span>`;
+    return `<button type="button" class="${cls}" data-ts="${d.getTime()}" aria-pressed="${d.getTime() === selTs}"${at({ 'aria-label': label })}>${inner}</button>`;
   };
-  const rows = []; for (let i = 0; i < cells.length; i += 7) rows.push(cells.slice(i, i + 7));
-  const todayCell = cells.find((c) => c?.today);
-  return `<section class="nr-cal">
-    <div class="nr-say"><h2 class="n-t-card">${big}</h2><p class="n-t-body n-c-sub">${sub}</p></div>
-    <div class="nr-cal__body">
-      <div class="nr-cal__top"><h3 class="n-t-body-b">${now.getMonth() + 1}월</h3><p class="n-t-sub n-c-sub n-num">연습한 날 ${month}일, 목표 ${OPEN_METRICS.monthGoal}일</p></div>
-      <div><div class="nr-cal__dow" aria-hidden="true">${DOW.map((d) => `<span>${d}</span>`).join('')}</div>${rows.map((r) => `<div class="nr-gr">${r.map(cellHtml).join('')}</div>`).join('')}</div>
-      <div class="nr-grass-key" aria-hidden="true"><span>적음</span>${GRASS_STEPS.map((v) => `<i class="nr-g lv${v}"></i>`).join('')}<span>많음</span></div>
-      <div class="nr-grass-say" aria-live="polite"><p class="n-t-body-b">${esc(todayCell ? dayLine(todayCell.d, todayCell.rec, true) : '')}</p></div>
+  return `<section class="nr-cal" aria-label="연습 달력">
+    <div class="nr-cal__top">
+      <button type="button" class="nr-cal__nav" data-month="-1" aria-label="지난달"${prevOk ? '' : ' disabled'}>${nIcon('back', { size: 22 })}</button>
+      <h2 class="n-t-card n-num">${ym.y === now.getFullYear() ? '' : `${ym.y}년 `}${ym.m + 1}월</h2>
+      <button type="button" class="nr-cal__nav" data-month="1" aria-label="다음 달"${isNow ? ' disabled' : ''}>${nIcon('more', { size: 22 })}</button>
+      ${days ? `<p class="nr-cal__sum n-t-body-b n-num">연습한 날 ${days}일</p>` : ''}
     </div>
+    <div class="nr-cal__dow" aria-hidden="true">${DOW.map((d) => `<span>${d}</span>`).join('')}</div>
+    <div class="nr-cal__grid">${cells.map(cell).join('')}</div>
   </section>`;
 }
 
-/* ═════════ 그날 한 일 자세히 (달력 아래·옆 칸에 펼침. 새 화면이 아니다) ═════════ */
+/* ═════════ 3. 고른 날 한 일: 회차마다 유형·시각·결과 점·놓친 말. 펼치면 문항마다 ═════════ */
 const clock = (t) => { const d = new Date(t); const h = d.getHours(); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
-const minutesOn = (d0) => learnRaw().sessions.filter((r) => r.t >= d0 && r.t < d0 + DAY).reduce((a, r) => a + (Number(r.minutes) || 0), 0);
-const MARK = { ok: ['check', '맞았어요'], no: ['again', '다시 해 봐요'] };
-const mark = (ok) => `<span class="nr-q__mark ${ok ? 'is-ok' : 'is-no'}">${nIcon(MARK[ok ? 'ok' : 'no'][0], { size: 16 })}<span>${MARK[ok ? 'ok' : 'no'][1]}</span></span>`;
-function attemptRow(a, i) {
-  const hear = a.kind === 'listen' || a.kind === 'review' ? `<button type="button" class="nr-q__btn" data-hear="${esc(a.answer)}">${nIcon('listen', { size: 18 })}<span>다시 듣기</span></button>` : '';
-  const redo = a.ok ? '' : `<button type="button" class="nr-q__btn" data-keep="${esc(`${a.answer} / ${a.picked}`)}" data-kind="${esc(a.where)}">복습에 담기</button><a class="nr-q__btn" href="#/practice/review">다시 풀기</a>`;
-  let body;
-  if (a.kind === 'talk') body = (a.turns || []).map((x) => `<p class="nr-q__line"><b>${x.who === 'me' ? '나' : '상대'}</b> ${esc(x.text)}</p>`).join('') || `<p class="nr-q__line">${esc(a.shown)}</p>`;
-  else if (a.kind === 'speak') body = `<p class="nr-q__line">${esc(a.shown)}</p>${a.heard ? `<p class="nr-q__line n-c-sub">이렇게 들렸어요: ${esc(a.heard)}</p>` : ''}`;
-  else body = `<p class="nr-q__line">${esc(a.shown)}</p><p class="nr-q__line n-c-sub">내 답 ${esc(a.picked || '-')}${a.ok ? '' : ` · 정답 ${esc(a.answer)}`}</p>`;
-  return `<li class="nr-q"><div class="nr-q__head"><span class="nr-q__n n-num">${i + 1}</span>${a.kind === 'talk' || a.kind === 'speak' ? '' : mark(a.ok)}</div>${body}${hear || redo ? `<div class="nr-q__acts">${hear}${redo}</div>` : ''}</li>`;
-}
-/** 그날 한 일: 요약 한 줄 → 연습 묶음(시각·유형·어디서) → 펼치면 문항마다 */
-export function dayDetail(d) {
-  const d0 = d.getTime(); const list = attemptsOfDay(d0); const isToday = d0 === today0().getTime();
-  const name = isToday ? '오늘' : `${d.getMonth() + 1}월 ${d.getDate()}일`;
-  if (d > today0()) return `<p class="n-t-body-b">${name}은 아직 오지 않았어요</p>`;
-  const rec = dayCounts().get(keyOf(d));
-  if (!list.length) return `<p class="n-t-body-b">${rec ? dayLine(d, rec, isToday) : (isToday ? '오늘은 아직 연습하지 않았어요' : '이날은 쉬었어요')}</p>${rec ? '<p class="n-t-sub n-c-sub">문항별 기록은 이 기기에서 새로 연습한 날부터 보여요</p>' : ''}`;
-  const groups = groupAttempts(list); const min = minutesOn(d0);
-  return `<p class="n-t-body-b nr-day__sum">${name} 연습 ${groups.length}번 · 문항 ${list.length}개${min ? ` · ${min}분` : ''}</p>
-  <div class="nr-day__groups">${groups.map((g) => {
-    const okN = g.items.filter((x) => x.ok).length; const tail = g.kind === 'speak' || g.kind === 'talk' ? `${g.items.length}번` : `${g.items.length}문항 중 ${okN}개 맞힘`;
-    return `<details class="nr-grp"><summary><span class="nr-grp__t n-num">${clock(g.t)}</span><span class="nr-grp__w">${esc(KIND_NAME[g.kind] || g.kind)} &gt; ${esc(g.where)}${g.step ? ` · ${esc(g.step)}` : ''}</span><span class="nr-grp__n">${tail}</span>${nIcon('more', { cls: 'nr-grp__more' })}</summary><ol class="nr-grp__list">${g.items.map(attemptRow).join('')}</ol></details>`;
-  }).join('')}</div>`;
-}
 const KIND_NAME = { listen: '듣기', lips: '입 모양', speak: '말하기', talk: '상황 대화', review: '복습' };
+function attemptRow(a, i) {
+  const quiz = a.kind !== 'talk' && a.kind !== 'speak';
+  const hear = a.kind === 'listen' || a.kind === 'review' ? `<button type="button" class="nr-q__btn is-icon" data-hear="${esc(a.answer)}" aria-label="${esc(a.answer)} 다시 듣기">${nIcon('listen', { size: 20 })}</button>` : '';
+  const keep = a.ok || !quiz ? '' : `<button type="button" class="nr-q__btn" data-keep="${esc(`${a.answer} / ${a.picked}`)}">복습에 담기</button>`;
+  let text;
+  if (a.kind === 'talk') text = (a.turns || []).filter((x) => x.who === 'me').map((x) => x.text).join(' / ') || a.shown;
+  else if (a.kind === 'speak') text = `${a.shown}${a.heard ? ` → ${a.heard}` : ''}`;
+  else text = a.ok ? a.shown : `${a.answer} · 내 답 ${a.picked || '-'}`;
+  return `<li class="nr-q${quiz && !a.ok ? ' is-no' : ''}"><span class="nr-q__n n-num">${i + 1}</span>${quiz ? `<span class="nr-q__mark ${a.ok ? 'is-ok' : 'is-no'}" role="img" aria-label="${a.ok ? '맞았어요' : '다시 해 봐요'}">${nIcon(a.ok ? 'check' : 'again', { size: 16 })}</span>` : ''}<span class="nr-q__line">${esc(text)}</span>${hear}${keep}</li>`;
+}
+/** 맞힘 점: 12개까지는 점, 더 많으면 비율 막대 */
+function okMarks(ok, n) {
+  if (n > 12) return `<span class="nr-okbar" aria-hidden="true"><i style="width:${Math.round((ok / n) * 100)}%"></i></span>`;
+  return `<span class="nr-okdots" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i${i < ok ? ' class="is-on"' : ''}></i>`).join('')}</span>`;
+}
+function sessionHtml(g) {
+  const name = KIND_NAME[g.kind] || g.kind;
+  const where = [g.where && g.where !== name ? g.where : '', g.step].filter(Boolean).join(' · ');
+  const n = g.items.length; const okN = g.items.filter((x) => x.ok).length;
+  const res = g.kind === 'speak' ? `문장 ${n}개를 말했어요` : g.kind === 'talk' ? `대화 ${n}번을 주고받았어요` : `${n}문항 중 ${okN}개 맞혔어요`;
+  const verb = g.kind === 'lips' ? '봤어요' : '들었어요';
+  const miss = QUIZ.has(g.kind) ? [...new Map(g.items.filter((x) => !x.ok && x.picked && x.picked !== x.answer).map((x) => [`${x.answer}/${x.picked}`, x])).values()].slice(0, 3) : [];
+  return `<details class="nr-ses"><summary>
+    <span class="nr-ses__top"><span class="nr-ses__kind">${esc(name)}</span><span class="nr-ses__t n-num">${clock(g.t)}</span>${where ? `<span class="nr-ses__w">${esc(where)}</span>` : ''}${nIcon('more', { cls: 'nr-ses__more' })}</span>
+    <span class="nr-ses__res">${QUIZ.has(g.kind) ? okMarks(okN, n) : ''}<span class="n-num">${res}</span></span>
+    ${miss.length ? `<span class="nr-ses__miss">${miss.map((x) => `<span><b>${esc(x.answer)}</b>${esc(josa(x.answer, '을', '를').slice(x.answer.length))} ${esc(josa(x.picked, '으로', '로'))} ${verb}</span>`).join('')}</span>` : ''}
+  </summary><ol class="nr-ses__list">${g.items.map(attemptRow).join('')}</ol></details>`;
+}
+const PRACTICE = [
+  { label: '소리 듣고 고르기', icon: 'listen', href: '#/practice/listen' },
+  { label: '입 모양 보고 고르기', icon: 'lips', href: '#/practice/lipread' },
+  { label: '문장 따라 말하기', icon: 'mic', href: '#/practice/speak' },
+];
+const practiceRows = (big = false) => `<nav class="nr-go${big ? ' is-big' : ''}" aria-label="연습 고르기">${PRACTICE.map((p) => `<a class="nr-go__row" href="${p.href}">${nIcon(p.icon)}<span>${p.label}</span>${nIcon('more', { cls: 'nr-go__more' })}</a>`).join('')}</nav>`;
 
-/** 칸을 누르면 그날 한 일 (달력이 있는 화면에서만 쓴다) */
+/** 그날 한 일 (달력 옆·아래 칸). 새 화면이 아니다 */
+export function dayDetail(d, state = 'normal') {
+  const d0 = d.getTime(); const isToday = d0 === today0().getTime();
+  const head = (line) => `<div class="nr-day__head"><h2 class="n-t-card">${isToday ? `오늘 · ${d.getMonth() + 1}월 ${d.getDate()}일` : esc(dayName(d))}</h2>${line ? `<p class="n-t-body-b n-num">${esc(line)}</p>` : ''}</div>`;
+  if (state === 'empty') return `${head('')}<p class="nr-day__none n-t-body-b">무엇부터 해 볼까요?</p>${practiceRows(true)}`;
+  const rec = dayCounts().get(keyOf(d)); const list = attemptsOfDay(d0);
+  if (!rec && !list.length) return `${head('')}<p class="nr-day__none n-t-body-b">${isToday ? '오늘은 아직 연습하지 않았어요' : '이날은 쉬었어요'}</p>${practiceRows(true)}`;
+  if (!list.length) return `${head(amount(rec, minutesOn(d0)))}<p class="nr-day__none n-t-body">문항마다의 기록은 이 기기에서 새로 연습한 날부터 보여요</p>`;
+  const groups = groupAttempts(list);
+  const more = isToday && groups.length < 3 ? `<p class="nr-day__next n-t-body-b">이어서 해 볼 연습</p>${practiceRows()}` : '';
+  return `${head(amount(rec || dayCounts({ events: [], sessions: [], attempts: list }).get(keyOf(d)), minutesOn(d0)))}<div class="nr-day__list">${groups.map(sessionHtml).join('')}</div>${more}`;
+}
+
+/* ═════════ 4. 타일 셋: 실제 그림 + 한 줄 ═════════ */
+const ORDER = ['ㅁ', 'ㄴ', 'ㅇ', 'ㅏ', 'ㅜ', 'ㄹ', 'ㅣ', 'ㅅ', 'ㅈ', 'ㅊ', 'ㅍ', 'ㅂ', 'ㄱ', 'ㄷ', 'ㅎ', 'ㅋ', 'ㅌ', 'ㅗ', 'ㅓ', 'ㅡ'];
+const RANK = { familiar: 0, practicing: 1, todo: 2 };
+export const STATE_NAME = { familiar: '익숙해요', practicing: '연습 중', todo: '아직' };
+export function soundList(empty) {
+  return ORDER.map((l) => ({ label: l, state: empty ? 'todo' : PHONEMES.find((p) => p.label === l)?.state ?? 'todo' })).sort((a, b) => RANK[a.state] - RANK[b.state]);
+}
+/** 자모 칸: 익숙해요 = 파랑 + ✓, 연습 중 = 연한 파랑, 아직 = 테두리만 (색만으로 나누지 않게 모양도 다르다) */
+export const jamoCell = (p) => `<span class="nr-j is-${p.state}"><b>${esc(p.label)}</b>${p.state === 'familiar' ? nIcon('check', { cls: 'nr-j__ok' }) : ''}</span>`;
+
+function tilesPart(state) {
+  const empty = state === 'empty';
+  const list = soundList(empty); const n = (st) => list.filter((p) => p.state === st).length;
+  const mapVal = empty ? '소리 20개' : `익숙해요 ${n('familiar')} · 연습 중 ${n('practicing')}`;
+  const mapTile = `<a class="nr-t nr-t--map" href="#/records/sound-map${empty ? '?state=empty' : ''}"${at({ 'aria-label': `소리 지도, ${empty ? '소리 20개, 아직 기록이 없어요' : `익숙해요 ${n('familiar')}개, 연습 중 ${n('practicing')}개, 아직 ${n('todo')}개`}. 누르면 자세히 봐요` })}>
+    <span class="nr-t__name"><b>소리 지도</b><span class="n-num">${mapVal}</span>${nIcon('more', { cls: 'nr-t__more' })}</span>
+    <span class="nr-t__map" aria-hidden="true">${list.map(jamoCell).join('')}</span></a>`;
+
+  const weeks = weeksOf(empty ? { events: [], sessions: [] } : learnRaw());
+  const cur = weeks[weeks.length - 1]; const seen = weeks.filter((w) => w.items > 0).length;
+  const top = Math.max(20, ...weeks.map((w) => w.items)) * 1.4;
+  const md = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
+  const bars = weeks.map((w, i) => {
+    const last = i === weeks.length - 1;
+    return `<span class="nr-wk${last ? ' is-now' : ''}"><span class="nr-wk__col">${w.items ? `<em class="n-num">${w.items}</em><i style="height:${Math.max(10, (w.items / top) * 100).toFixed(1)}%"></i>` : '<i class="is-none"></i>'}</span><small class="n-num">${last ? '이번 주' : i === 0 || i === 4 ? md(w.start) : ''}</small></span>`;
+  }).join('');
+  const wkVal = empty || !seen ? '첫 주' : `이번 주 ${cur.items}문항`;
+  const trendTile = `<a class="nr-t nr-t--trend" href="#/records/trends${empty ? '?state=empty' : ''}"${at({ 'aria-label': `주간 추이, ${empty || !seen ? '아직 기록이 없어요' : `최근 8주 푼 문항 ${weeks.map((w) => w.items).join(', ')}개`}. 누르면 자세히 봐요` })}>
+    <span class="nr-t__name"><b>주간 추이</b><span class="n-num">${wkVal}</span>${nIcon('more', { cls: 'nr-t__more' })}</span>
+    <span class="nr-t__bars" aria-hidden="true">${bars}</span>
+    ${seen < 2 ? '<span class="nr-t__note n-t-sub-b">두 주가 쌓이면 지난주와 견줘 봐요</span>' : ''}</a>`;
+
+  const words = empty ? [] : hardWords();
+  const chips = words.slice(0, 6).map((w) => {
+    const src = store.hardWords.find((x) => x.id === w.id); const b = String(src?.text || '').split(' / ')[1];
+    return `<span class="nr-chip"><b>${esc(w.text)}</b>${b ? `<span>${esc(josa(b.trim(), '으로', '로'))} ${src?.kind === '독화' ? '봄' : '들음'}</span>` : ''}</span>`;
+  }).join('');
+  const hardTile = `<a class="nr-t nr-t--hard" href="#/records/hard-words${empty ? '?state=empty' : ''}"${at({ 'aria-label': `어려웠던 말, ${words.length ? `${words.length}개` : '아직 없어요'}. 누르면 자세히 봐요` })}>
+    <span class="nr-t__name"><b>어려웠던 말</b><span class="n-num">${words.length ? `${words.length}개` : '없어요'}</span>${nIcon('more', { cls: 'nr-t__more' })}</span>
+    ${words.length ? `<span class="nr-t__chips" aria-hidden="true">${chips}</span>` : `<span class="nr-t__empty n-t-body-b">${nIcon('check', { size: 20 })}연습에서 놓친 말이 여기 모여요</span>`}</a>`;
+  return `<nav class="nr-hub" aria-label="기록 자세히">${mapTile}${trendTile}${hardTile}</nav>`;
+}
+
+/* ═════════ 화면 ═════════ */
+function bodyHtml(state, ym, selTs) {
+  const by = state === 'empty' ? new Map() : dayCounts();
+  return `${heroPart(state, by)}
+    ${calendarPart(by, ym, selTs)}
+    <section class="nr-day" id="nr-day" aria-live="polite">${dayDetail(new Date(selTs), state)}</section>
+    ${tilesPart(state)}`;
+}
+const nowYm = () => { const n = today0(); return { y: n.getFullYear(), m: n.getMonth() }; };
+
+export function render(ctx) {
+  applyLearning();
+  const state = recordState(ctx);
+  return `<div class="n-page nr-page nr-home" data-state="${state}">${bodyHtml(state, nowYm(), today0().getTime())}</div>`;
+}
+
+/** 칸을 누르면 그날 한 일, 화살표로 다른 달 */
 export function mount(root, ctx) {
-  const paint = (b) => {
-    const d = new Date(Number(b.dataset.ts));
-    root.querySelectorAll('.nr-g[aria-pressed="true"]').forEach((x) => x.setAttribute('aria-pressed', 'false'));
-    b.setAttribute('aria-pressed', 'true');
-    const box = root.querySelector('.nr-grass-say');
-    if (box) box.innerHTML = root.querySelector('.nr-home')?.dataset.state === 'empty' ? '<p class="n-t-body-b">이날은 쉬었어요</p>' : dayDetail(d);
+  const state = recordState(ctx);
+  let ym = nowYm(); let sel = today0().getTime();
+  const home = () => root.querySelector('.nr-home');
+  const paintCal = () => {
+    const by = state === 'empty' ? new Map() : dayCounts();
+    const old = root.querySelector('.nr-cal'); if (!old) return;
+    const tmp = document.createElement('div'); tmp.innerHTML = calendarPart(by, ym, sel);
+    old.replaceWith(tmp.firstElementChild);
+  };
+  const pick = (ts) => {
+    sel = ts;
+    root.querySelectorAll('.nr-c[aria-pressed]').forEach((x) => x.setAttribute('aria-pressed', String(Number(x.dataset.ts) === ts)));
+    const box = root.querySelector('#nr-day'); if (box) box.innerHTML = dayDetail(new Date(ts), state);
   };
   const onClick = (e) => {
-    const b = e.target.closest('.nr-g[data-ts]');
-    if (b && root.contains(b)) { stopSay(); paint(b); return; }
+    const c = e.target.closest('.nr-c[data-ts]');
+    if (c && root.contains(c)) { stopSay(); haptic('select'); pick(Number(c.dataset.ts)); return; }
+    const nav = e.target.closest('[data-month]');
+    if (nav && !nav.disabled) {
+      const d = new Date(ym.y, ym.m + Number(nav.dataset.month), 1); ym = { y: d.getFullYear(), m: d.getMonth() };
+      haptic('select');
+      const by = state === 'empty' ? new Map() : dayCounts(); const last = new Date(ym.y, ym.m + 1, 0).getDate();
+      let pickTs = null; for (let dd = last; dd >= 1; dd -= 1) { const d = new Date(ym.y, ym.m, dd); if (d <= today0() && by.has(keyOf(d))) { pickTs = d.getTime(); break; } }
+      if (pickTs === null) pickTs = (ym.y === today0().getFullYear() && ym.m === today0().getMonth() ? today0() : new Date(ym.y, ym.m, 1)).getTime();
+      sel = pickTs; paintCal(); pick(sel); root.querySelector(`[data-month="${nav.dataset.month}"]`)?.focus({ preventScroll: true }); return;
+    }
     const hear = e.target.closest('[data-hear]');
     if (hear) { sayText(hear.dataset.hear); return; }
     const keep = e.target.closest('[data-keep]');
@@ -262,46 +330,9 @@ export function mount(root, ctx) {
       keep.disabled = true; keep.textContent = '담았어요';
     }
   };
-  const first = root.querySelector('.nr-g.is-today[data-ts]'); if (first) paint(first);
-  // 로그인했으면 다른 기기에서 한 문항 기록도 받아 와 달력에 합친다(받은 게 있을 때만 다시 그린다)
+  // 로그인했으면 다른 기기에서 한 문항 기록도 받아 와 합친다(받은 게 있을 때만 다시 그린다)
   let alive = true; const n0 = learnRaw().attempts?.length ?? 0;
-  syncAttempts().then(() => { if (alive && (learnRaw().attempts?.length ?? 0) !== n0) { root.innerHTML = render(ctx); const t = root.querySelector('.nr-g.is-today[data-ts]'); if (t) paint(t); } });
+  syncAttempts().then(() => { if (alive && home() && (learnRaw().attempts?.length ?? 0) !== n0) { applyLearning(); home().innerHTML = bodyHtml(recordState(ctx), ym, sel); } });
   root.addEventListener('click', onClick);
   return () => { alive = false; root.removeEventListener('click', onClick); stopSay(); };
-}
-
-function weeksPart(state, weeks) {
-  const empty = state === 'empty'; const last = lastWeek(weeks);
-  const firstW = weeks.find((w) => w.count !== null);
-  const diff = last >= 0 ? weeks[last].count - firstW.count : 0;
-  const title = empty || last < 0 ? '맞힌 개수가 주마다 쌓여요'
-    : last === 4 && diff > 0 && firstW !== weeks[4] ? `${firstW.name}보다 ${diff}개 더 맞혔어요`
-      : last === 4 ? `이번 주에 ${weeks[4].count}개 맞혔어요` : `${weeks[last].name}에 ${weeks[last].count}개 맞혔어요`;
-  const none = isRest(state) ? '쉼' : '아직';
-  return `<section class="nr-weeks">
-    <div class="nr-say"><h2 class="n-t-card">${title}</h2><p class="n-t-sub n-c-sub">듣기 문제 10개를 풀 때 맞힌 개수예요</p></div>
-    <div class="nr-stacks">${weeks.map((w, i) => `<div class="nr-stack${(empty ? i === 0 : i === 4) ? ' is-now' : ''}" role="img" aria-label="${w.name} ${w.count === null ? none : `${w.count}개`}">${empty ? '' : `<span>${w.count === null ? none : `${w.count}개`}</span>`}<div>${Array.from({ length: 10 }, (_, k) => `<i${w.count !== null && 10 - k <= w.count ? ' class="is-on"' : ''}></i>`).join('')}</div><span>${w.name}</span></div>`).join('')}</div>
-  </section>`;
-}
-
-function morePart(state, weeks) {
-  const empty = state === 'empty'; const last = lastWeek(weeks);
-  const wk = isRest(state) && last >= 0 ? weeks[last] : weeks[empty ? 0 : 4];
-  const none = '아직 없어요'; const hard = store.hardWords.length;
-  return `<nav class="nr-more" aria-label="더 보기">${[
-    { icon: 'listen', label: '소리 지도', note: '자세히', href: '#/records/sound-map' },
-    { icon: 'records', label: '주간 추이', note: empty ? none : `${wk.name} ${wk.did}일`, href: '#/records/trends' },
-    { icon: 'hard', label: '어려웠던 말', note: empty || !hard ? none : `${hard}개`, href: '#/records/hard-words' },
-  ].map((r) => nRow({ ...r, href: empty ? `${r.href}?state=empty` : state === 'rest' ? `${r.href}?state=rest` : r.href })).join('')}</nav>`;
-}
-
-export function render(ctx) {
-  applyLearning();
-  const state = recordState(ctx);
-  const weeks = weeksData(state);
-  return `<div class="n-page nr-page nr-home" data-state="${state}">
-    ${mapPart(state)}
-    <div class="nr-side">${calendarPart(state)}${morePart(state, weeks)}</div>
-    ${weeksPart(state, weeks)}
-  </div>`;
 }
