@@ -25,6 +25,7 @@ from .modules.billing.router import router as billing_router
 from .modules.entitlements.router import router as entitlements_router
 from .modules.entitlements.service import seed_flags
 from .modules.gen.router import router as gen_router
+from .modules.tts.router import router as tts_router
 from .modules.hearing.router import router as hearing_router
 from .modules.learners.router import router as learners_router
 from .modules.notices.router import router as notices_router
@@ -42,6 +43,8 @@ from .modules.speaking.router import router as speaking_router
 from .modules.training.router import router as training_router
 from .modules.training.service import KeyedLocks
 from .observability import init_error_reporting
+from .modules.legal.contact import router as contact_page
+from .modules.legal.pages import router as legal_pages
 from .webpages import router as web_pages
 from .security import logging as security_logging
 from .security.audit import AuditWriter
@@ -124,10 +127,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     for router in (
         health_router, app_router, auth_router, learners_router, hearing_router, content_router, training_router, review_router,
         speaking_router, entitlements_router, billing_router, privacy_router, practice_router, sharing_router,
-        homework_router, support_router, gen_router, account_delete_api, email_api, delete_confirm_api, notices_router, reviewstate_router, attempts_router,
+        homework_router, support_router, gen_router, tts_router, account_delete_api, email_api, delete_confirm_api, notices_router, reviewstate_router, attempts_router,
     ):
         api.include_router(router)
     app.include_router(api)
-    for pages in (account_delete_page, email_pages, web_pages):  # public pages outside /api/v1
+    for pages in (account_delete_page, email_pages, web_pages, legal_pages, contact_page):  # public pages outside /api/v1
         app.include_router(pages)
     return app

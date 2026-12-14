@@ -7,6 +7,7 @@ import { haptic } from '../motion.js';
 import { get, set } from './dc1-extra.js';
 import { voyageHtml } from './nd-voyage.js';
 import { picture } from './nd-first-art.js';
+import { termsUrl, privacyUrl, contactUrl, NEW_TAB } from '../legal-links.js';
 
 /** 휴대폰에서만 줄을 바꾸는 글. ['고르는 크기', '를 …'] 처럼 나눠 준다 */
 const lines = (t) => (Array.isArray(t) ? t.map(esc).join(' <br class="nf-br">') : esc(t));
@@ -34,18 +35,25 @@ export function authFrame({ band = 'tall', start = false, back, title, hideTitle
 export const note = (msg, { role = 'status' } = {}) => `<p class="nf-note n-t-sub" role="${role}">${nIcon('alert')}<span>${esc(msg)}</span></p>`;
 export const serverDownNote = () => note(authClient.SERVER_DOWN_MSG);
 export const orLine = (text) => `<p class="nf-or n-t-sub n-c-sub"><span>${esc(text)}</span></p>`;
-export const links = (list, label) => `<nav class="nf-links" aria-label="${esc(label)}">${list.map((l) => `<a class="nf-link"${at({ href: l.href, id: l.id })}>${esc(l.label)}</a>`).join('')}</nav>`;
+export const links = (list, label) => `<nav class="nf-links" aria-label="${esc(label)}">${list.map((l) => `<a class="nf-link"${at({ href: l.href, id: l.id, ...(l.ext ? NEW_TAB : {}) })}>${esc(l.label)}${l.ext ? '<span class="sr-only"> (새 탭)</span>' : ''}</a>`).join('')}</nav>`;
 /** 이 기기에서 이메일 계정으로 로그인한 적이 있는지. 로그인 화면에서 이메일 단추를 뺐기 때문에 그런 사람에게만 작은 링크를 남긴다. */
 const EMAIL_KEY = 'liplab.auth.email.v1'; // auth-client.js setSignedIn 도 같은 열쇠로 적는다
 export function rememberEmailLogin() { try { localStorage.setItem(EMAIL_KEY, '1'); } catch { /* 저장소 없음 */ } }
 export function usedEmailLogin() { try { return localStorage.getItem(EMAIL_KEY) === '1'; } catch { return false; } }
-export const contactLink = (from) => ({ label: '문의하기', href: `#/help/contact?category=account&from=${from}` });
+/** 이 기기에서 마지막으로 로그인을 시작한 회사(카카오·네이버·구글). 로그인 화면에서 '최근 사용' 표시에 쓴다. 첫 방문엔 없다. */
+const LAST_KEY = 'liplab.auth.last.v1';
+export function rememberLastProvider(id) { try { if (['kakao', 'naver', 'google'].includes(id)) localStorage.setItem(LAST_KEY, id); } catch { /* 저장소 없음 */ } }
+export function lastProvider() { try { const v = localStorage.getItem(LAST_KEY); return ['kakao', 'naver', 'google'].includes(v) ? v : ''; } catch { return ''; } }
+// 로그인 전 문의는 앱 껍데기 없는 서버 페이지(/contact)를 새 탭으로. 로그인 뒤 문의는 앱 안 #/help/contact 그대로.
+export const contactLink = () => ({ label: '문의하기', href: contactUrl('account'), ext: true });
+/** 이용약관·개인정보 처리방침 링크 두 개(새 탭) */
+export const legalLinks = () => [{ label: '이용약관', href: termsUrl(), ext: true }, { label: '개인정보 처리방침', href: privacyUrl(), ext: true }];
 
 export const emailField = ({ id, value = draft.email } = {}) => `<div class="n-field"><label class="n-field__label" for="${id}">이메일</label><input class="n-input"${at({ id, name: 'email', type: 'email', inputmode: 'email', autocomplete: 'email', placeholder: '예: name@example.com', value, required: true })}></div>`;
 export const passwordField = ({ id, label = '비밀번호', autocomplete = 'current-password' }) => `<div class="n-field"><label class="n-field__label" for="${id}">${esc(label)}</label><span class="nf-pw"><input class="n-input"${at({ id, name: 'password', type: 'password', autocomplete, required: true })}><button type="button" class="nf-link is-strong" data-nf-see="${id}" aria-pressed="false" aria-label="비밀번호 보기">보기</button></span></div>`;
 export const submitButton = (label) => `<button type="submit" class="n-btn is-main is-block" id="au-submit"><span>${esc(label)}</span></button>`;
 /** 동의 칸. more 는 '보기'를 눌렀을 때(주소 또는 단추 id) */
-export const agreeRow = ({ id, text, href, moreId, checked = false, moreLabel = '내용 보기' }) => `<div class="nf-agree"><label class="nf-agree__label n-t-sub"><input class="nf-agree__input" type="checkbox"${at({ id, checked })}><span class="nf-agree__box" aria-hidden="true">${nIcon('check')}</span><span>${esc(text)}</span></label>${href ? `<a class="nf-link is-strong"${at({ href, 'aria-label': moreLabel })}>보기</a>` : `<button type="button" class="nf-link is-strong"${at({ id: moreId, 'aria-label': moreLabel })}>보기</button>`}</div>`;
+export const agreeRow = ({ id, text, href, ext = false, moreId, checked = false, moreLabel = '내용 보기' }) => `<div class="nf-agree"><label class="nf-agree__label n-t-sub"><input class="nf-agree__input" type="checkbox"${at({ id, checked })}><span class="nf-agree__box" aria-hidden="true">${nIcon('check')}</span><span>${esc(text)}</span></label>${href ? `<a class="nf-link is-strong"${at({ href, 'aria-label': ext ? `${moreLabel} (새 탭)` : moreLabel, ...(ext ? NEW_TAB : {}) })}>보기</a>` : `<button type="button" class="nf-link is-strong"${at({ id: moreId, 'aria-label': moreLabel })}>보기</button>`}</div>`;
 
 export const EMAIL_OK = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
 export const EMAIL_BAD = '이메일 주소를 정확히 입력해 주세요.';

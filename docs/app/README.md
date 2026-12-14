@@ -12,7 +12,7 @@
   cd android && ./gradlew.bat assembleDebug   # → app/build/outputs/apk/debug/app-debug.apk
   ```
 - 서버 약속: `docs/app/api-contract.md`
-- iOS: `docs/app/ios-build.md`. 스토어 문구: `docs/app/store-privacy.md`.
+- iOS: `docs/app/ios-build.md`. 스토어 문구: `docs/app/store-privacy.md`. 약관·처리방침·가입 동의 판단: `docs/app/consent-flow.md`.
 
 ## 빌드 종류와 서버 주소 (추가 지시 4)
 - `npm run build:android` → 운영(production, `API_ORIGIN` 비움: 도메인 정해지면 `vite.config.mjs` 의 `API_ORIGINS.production`에 넣음)

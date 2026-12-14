@@ -33,9 +33,13 @@ html.mo-rm {
   --mo-stagger: 0ms;
 }
 
-@keyframes mo-in { from { opacity: 0; transform: translate3d(var(--mo-x, 0), var(--mo-y, 0), 0) scale(var(--mo-s, 1)); } }
+/* 화면 전환(View Transition)이 이미 화면 전체를 페이드하므로, 전환 직후 안쪽 등장은 투명에서 시작하지 않고 움직임만 한다.
+   안 그러면 새 화면이 처음엔 빈 흰 판으로 옛 화면을 덮어 번쩍인다. --mo-o0 는 상속되지 않는다(그 요소에만) */
+@property --mo-o0 { syntax: '<number>'; inherits: false; initial-value: 0; }
+.view.mo-vt-fresh * { --mo-o0: 1; }
+@keyframes mo-in { from { opacity: var(--mo-o0, 0); transform: translate3d(var(--mo-x, 0), var(--mo-y, 0), 0) scale(var(--mo-s, 1)); } }
 @keyframes mo-out { to { opacity: 0; transform: translate3d(var(--mo-x, 0), var(--mo-y, 0), 0) scale(var(--mo-s, 1)); } }
-@keyframes mo-fade-in { from { opacity: 0; } }
+@keyframes mo-fade-in { from { opacity: var(--mo-o0, 0); } }
 @keyframes mo-fade-out { to { opacity: 0; } }
 @keyframes mo-grow-y { from { transform: scaleY(0); } }
 @keyframes mo-grow-x { from { transform: scaleX(0); } }
@@ -47,17 +51,21 @@ html.mo-vt-active .n-side { view-transition-name: mo-side; }
 ::view-transition-group(mo-tabs), ::view-transition-group(mo-side) { animation-duration: var(--mo-micro); }
 ::view-transition-old(mo-tabs), ::view-transition-new(mo-tabs), ::view-transition-old(mo-side), ::view-transition-new(mo-side) { animation-duration: var(--mo-micro); }
 
-::view-transition-old(root) { animation: mo-out var(--mo-route-out) var(--mo-ease-in) both; }
-::view-transition-new(root) { animation: mo-in var(--mo-route-in) var(--mo-ease-out) 40ms both; }
+/* 깜빡임 방지(12-14): 옛 화면은 투명해지지 않고 불투명한 채 조금 밀리기만 하고, 새 화면이 그 위로 나타난다.
+   두 장이 함께 옅어지면 그 사이로 흰 바탕이 비쳐 번쩍인다(브라우저 기본 plus-lighter 섞기를 animation 선언이 덮어써서 생기던 일).
+   옛 화면 길이는 새 화면과 같게: 새 화면이 다 덮기 전에 옛 화면이 먼저 사라지지 않게 */
+::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
+::view-transition-old(root) { animation: mo-shift-out var(--mo-route-in) var(--mo-ease-out) both; }
+::view-transition-new(root) { animation: mo-in var(--mo-route-in) var(--mo-ease-out) both; }
+@keyframes mo-shift-out { to { transform: translate3d(var(--mo-x, 0), var(--mo-y, 0), 0); } }
 html[data-mo-dir="push"]::view-transition-old(root) { --mo-x: calc(var(--mo-shift) * -0.5); }
 html[data-mo-dir="push"]::view-transition-new(root) { --mo-x: var(--mo-shift); }
 html[data-mo-dir="pop"]::view-transition-old(root) { --mo-x: calc(var(--mo-shift) * 0.5); }
 html[data-mo-dir="pop"]::view-transition-new(root) { --mo-x: calc(var(--mo-shift) * -1); }
-html[data-mo-dir="tab-fwd"]::view-transition-old(root),
-html[data-mo-dir="tab-back"]::view-transition-old(root) { animation-duration: var(--mo-micro-fast); }
+html[data-mo-dir="tab-fwd"]::view-transition-old(root), html[data-mo-dir="tab-back"]::view-transition-old(root) { animation-duration: var(--mo-tab); }
 html[data-mo-dir="tab-fwd"]::view-transition-new(root) { --mo-x: calc(var(--mo-shift) * 0.3); animation-duration: var(--mo-tab); }
 html[data-mo-dir="tab-back"]::view-transition-new(root) { --mo-x: calc(var(--mo-shift) * -0.3); animation-duration: var(--mo-tab); }
-html[data-mo-dir="rise"]::view-transition-old(root) { animation-duration: var(--mo-micro); }
+html[data-mo-dir="rise"]::view-transition-old(root) { animation-duration: calc(var(--mo-route-in) + 40ms); }
 html[data-mo-dir="rise"]::view-transition-new(root) { --mo-s: 0.98; animation-duration: calc(var(--mo-route-in) + 40ms); }
 html.mo-rm::view-transition-old(root), html.mo-rm::view-transition-new(root) { --mo-x: 0px; --mo-s: 1; animation-duration: var(--mo-route-in); }
 
@@ -66,7 +74,7 @@ html.mo-rm::view-transition-old(root), html.mo-rm::view-transition-new(root) { -
 ::view-transition-old(mo-hero-card), ::view-transition-new(mo-hero-card) { height: 100%; object-fit: cover; }
 
 /* View Transition 이 돌 때는 예전 화면 등장(view-in)을 겹쳐 돌리지 않는다 */
-html.mo-vt-active .view.is-entering > * { animation: none !important; }
+html.mo-vt-active .view.is-entering > *, .view.mo-vt-swapped > * { animation: none !important; } /* 전환이 끝난 뒤에도(mo-vt-active 가 빠져도) 다시 돌지 않게 */
 
 /* ---------- 2. 화면 전환: 지원하지 않는 곳의 CSS 대체 ---------- */
 .view.is-entering.mo-dir-push > * { --mo-x: var(--mo-shift); animation: mo-in var(--mo-route-in) var(--mo-ease-out) both; }
@@ -207,3 +215,21 @@ html.mo-rm .n-over.is-leaving, html.mo-rm .n-over.is-leaving .n-win { animation-
 :is(.n-btn.is-main, .n-round:not(.is-white)):not(:disabled):not([aria-disabled="true"]):active { transform: translateY(1px) scale(0.99); background: var(--n-raise-blue-face); box-shadow: var(--n-raise-blue-down); }
 html.mo-rm :is(.n-btn, .n-sq, .n-playbtn, .n-pick__opt, .np-pair, .ns-me, .nr-jamo, .n-round, .n-gear, .n-answer, .nc-item, .ns-size) { transform: none !important; }
 
+/* ---------- 10. 로그인 → 반가워요 (한 번에 이어지는 전환) ----------
+   이메일 로그인(앱 안): 로그인 화면의 파도 띠가 화면 가득 펼쳐지며 반가워요의 파도가 되고(520ms), 양식은 그 밑으로 물러난다.
+   인사 글·단추는 파도가 거의 펼쳐진 뒤 올라온다. 사진은 늘이지 않고 잘라 쓴다(cover).
+   소셜 로그인(페이지 새로 열림): 대기 화면부터 파도 바탕색(index.html boot-hello), 파도 장면이 그 위로 떠오르고 도카는 왼쪽에서 서핑해 들어온다 */
+html.mo-vt-active:not(.mo-rm) .nf-wave { view-transition-name: nf-sea; }
+::view-transition-group(nf-sea) { animation-duration: 520ms; animation-timing-function: var(--mo-ease-move); }
+::view-transition-old(nf-sea), ::view-transition-new(nf-sea) { height: 100%; object-fit: cover; mix-blend-mode: normal; }
+/* 두 파도 사진(띠의 튜브 도카 · 반가워요의 서핑 도카)은 처음 0.16초에만 바꿔 끼워, 커지는 동안 도카 둘이 겹쳐 보이지 않게 */
+::view-transition-old(nf-sea) { animation: mo-fade-out 160ms var(--mo-ease-in) both; }
+::view-transition-new(nf-sea) { animation: mo-fade-in 160ms var(--mo-ease-out) both; }
+/* 파도가 펼쳐지는 동안 그 아래 드러나는 반가워요 바탕은 바다색으로(연한 띠가 번쩍이지 않게) */
+html.mo-vt-active .nf-done { background: var(--n-blue-press); }
+.nf-done__hello:not(:empty), .nf-done__go:not([hidden]) { --mo-y: 12px; animation: nf-hello-in 360ms var(--mo-ease-out) 320ms both; }
+.nf-done__go:not([hidden]) { animation-delay: 420ms; }
+@keyframes nf-hello-in { from { opacity: 0; transform: translate3d(0, var(--mo-y), 0); } }
+html.boot-hello .nf-done .nf-wave { animation: nf-sea-in 480ms var(--mo-ease-out) both; }
+@keyframes nf-sea-in { from { opacity: 0; transform: translate3d(0, 24px, 0); } }
+html.mo-rm .nf-done__hello:not(:empty), html.mo-rm .nf-done__go:not([hidden]), html.mo-rm.boot-hello .nf-done .nf-wave { animation: mo-fade-in 200ms var(--mo-ease-out) both !important; }

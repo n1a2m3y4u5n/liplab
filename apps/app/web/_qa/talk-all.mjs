@@ -14,7 +14,8 @@ const RAW = JSON.parse(readFileSync(new URL('../data/situations.json', import.me
 const { PLACES, placeTurns, variantCount } = makeSituations(RAW);
 const KNOWN_NOISE = /exhibit-config|listen-shapes|dev-model|dev-tts|dev-sound|favicon|\/api\/v1\/auth\/session|status of 40[14]|status of 404/;
 const FAKE_SR = `window.__sr = { text: '', conf: 0.9 };
-class FakeSR { start(){ this._t = setTimeout(() => this._f(), 20000); this.onstart && this.onstart(); }
+class FakeSR { static async available(){ return 'available'; } get processLocally(){ return !!this._pl; } set processLocally(v){ this._pl = v; }
+  start(){ this._t = setTimeout(() => this._f(), 20000); this.onstart && this.onstart(); }
   _f(){ clearTimeout(this._t); if (this.onresult && window.__sr.text) this.onresult({ results: [ Object.assign([{ transcript: window.__sr.text, confidence: window.__sr.conf }], { isFinal: true }) ] }); this.onend && this.onend(); }
   stop(){ setTimeout(() => this._f(), 30); } abort(){ clearTimeout(this._t); } }
 window.SpeechRecognition = FakeSR; window.webkitSpeechRecognition = FakeSR;`;
