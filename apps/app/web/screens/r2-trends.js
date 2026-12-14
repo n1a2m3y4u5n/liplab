@@ -1,4 +1,4 @@
-// R2 · 주간 추이: 이번 주와 지난주를 숫자와 한 문장으로 견주고, 최근 8주를 막대(푼 문항)와 점선(맞힌 비율)으로 보여 준다.
+// R2 · 주간 추이: 이번 주와 지난주를 숫자와 한 문장으로 견주고, 최근 8주를 막대(연습한 날)와 꺾은선(맞힌 비율)으로 보여 준다.
 // 내가 한 연습 기록(learn-store 의 events·sessions)만 쓴다. 시안 값·가짜 숫자 없음.
 // 주소: ?state=empty(기록 없음 보기)
 import { nHead, nButton, esc, at } from '../nd.js';
@@ -44,66 +44,71 @@ export function weeksOf(raw = learnRaw(), now = Date.now(), withPart = true) {
   return out;
 }
 
-const signed = (d, unit) => (d === 0 ? '지난주 이맘때와 같아요' : `지난주 이맘때보다 ${d > 0 ? '+' : '-'}${Math.abs(d)}${unit}`);
 const prevOf = (weeks) => weeks.prevSoFar || weeks[weeks.length - 2];
 const active = (w) => w.items > 0 || w.days > 0;
+const comparable = (weeks) => weeks.filter(active).length >= 2 && active(weeks[weeks.length - 2]);
+const signed = (d, unit) => (d === 0 ? '지난주 이맘때와 같아요' : `지난주 이맘때보다 ${d > 0 ? '+' : '-'}${Math.abs(d)}${unit}`);
 
-/** 맨 위 한 문장 */
+/** 그래프 아래 한 줄. 견줄 수 있으면 이번 주를 지난주 이맘때와 견준 문장, 아니면 안내 한 번 */
 export function sayOf(weeks) {
   const n = weeks.length; const cur = weeks[n - 1]; const prev = prevOf(weeks);
-  const seen = weeks.filter(active).length;
-  if (!seen) return '';
-  if (seen < 2 || !active(weeks[n - 2])) return `이번 주 ${cur.days}일 연습했어요. 두 주 이상 쌓이면 지난주와 견줘서 알려 드려요.`;
-  const parts = [`이번 주 ${cur.days}일 연습했어요.`];
-  const di = cur.items - prev.items;
+  if (!weeks.some(active)) return '';
+  if (!comparable(weeks)) return '두 주 이상 쌓이면 지난주와 견줘 알려 드려요.';
   const bits = [];
-  if (di) bits.push(`지난주 이맘때보다 문항 ${Math.abs(di)}개 ${di > 0 ? '더' : '덜'} 풀었고`);
-  else bits.push('지난주 이맘때와 같은 수의 문항을 풀었고');
+  const di = cur.items - prev.items;
+  bits.push(di ? `지난주 이맘때보다 문항 ${Math.abs(di)}개 ${di > 0 ? '더' : '덜'} 풀었고` : '지난주 이맘때와 같은 수의 문항을 풀었고');
   if (cur.rate !== null && prev.rate !== null) {
     const dr = cur.rate - prev.rate;
     bits.push(dr ? `맞힌 비율이 ${Math.abs(dr)}%p ${dr > 0 ? '올랐어요' : '내렸어요'}` : '맞힌 비율은 같아요');
   } else bits.push('맞힌 비율은 기록이 더 쌓이면 견줘 드려요');
-  parts.push(`${bits.join(', ')}.`.replace('고, 맞힌', '고 맞힌'));
-  return parts.join(' ');
+  return `이번 주 ${cur.days}일 연습했어요. ${bits.join(', ')}.`.replace('고, 맞힌', '고 맞힌');
 }
 
-function tiles(weeks) {
-  const cur = weeks[weeks.length - 1]; const prev = prevOf(weeks);
-  const both = active(weeks[weeks.length - 2]);
-  const diff = (a, b, unit) => (both && a !== null && b !== null ? signed(a - b, unit) : '지난주 이맘때 기록이 없어요');
+/** 이번 주 숫자 네 개를 작은 한 줄로. 지난주 이맘때와 견줄 수 있을 때만 ↑↓ */
+function mini(weeks) {
+  const cur = weeks[weeks.length - 1]; const prev = prevOf(weeks); const both = comparable(weeks);
   const t = [
-    { label: '연습한 날', value: `${cur.days}일`, change: diff(cur.days, prev.days, '일') },
-    { label: '푼 문항', value: `${cur.items}개`, change: diff(cur.items, prev.items, '개') },
-    { label: '연습 시간', value: `${cur.minutes}분`, change: diff(cur.minutes, prev.minutes, '분') },
-    { label: '맞힌 비율', value: cur.rate === null ? '-' : `${cur.rate}%`, change: diff(cur.rate, prev.rate, '%p') },
+    { label: '연습한 날', value: `${cur.days}일`, a: cur.days, b: prev.days, u: '일' },
+    { label: '푼 문항', value: `${cur.items}개`, a: cur.items, b: prev.items, u: '개' },
+    { label: '연습 시간', value: `${cur.minutes}분`, a: cur.minutes, b: prev.minutes, u: '분' },
+    { label: '맞힌 비율', value: cur.rate === null ? '-' : `${cur.rate}%`, a: cur.rate, b: prev.rate, u: '%p' },
   ];
-  return `<ul class="nr-tiles">${t.map((x) => `<li class="nr-tile"><span class="n-t-body">${x.label}</span><strong class="n-t-title n-num">${x.value}</strong><span class="n-t-body">${esc(x.change)}</span></li>`).join('')}</ul>`;
+  return `<ul class="nr-mini">${t.map((x) => {
+    const d = both && x.a !== null && x.b !== null ? x.a - x.b : null;
+    const arrow = d === null || d === 0 ? '' : `<span class="nr-mini__d" role="img" aria-label="${esc(signed(d, x.u))}">${d > 0 ? '↑' : '↓'}${Math.abs(d)}${x.u}</span>`;
+    return `<li><span class="nr-mini__l">${x.label}</span><strong class="n-num">${x.value}</strong>${arrow}</li>`;
+  }).join('')}</ul>`;
 }
 
-/** 막대(푼 문항) + 점선(맞힌 비율). 막대를 누르면 그 주 요약이 아래에 나온다. 글자가 늘어나지 않게 SVG 는 비율 그대로 줄인다 */
+/** 막대(주별 연습한 날 0~7, 이번 주 진한 파랑) + 꺾은선(맞힌 비율, 오른쪽 축). 기록이 한 주뿐이어도 그린다 */
 function chart(weeks, sel) {
-  const W = 800; const H = 280; const top = 36; const base = 210; const step = W / weeks.length; const bw = step * 0.56;
-  const max = Math.max(1, ...weeks.map((w) => w.items));
-  const x = (i) => step * i + step / 2;
-  const yBar = (v) => base - ((base - top) * v) / max;
+  const W = 800; const H = 320; const left = 12; const right = 84; const top = 40; const base = 250;
+  const plot = W - left - right; const step = plot / weeks.length; const bw = step * 0.56; const n = weeks.length;
+  const x = (i) => left + step * i + step / 2;
+  const yDay = (v) => base - ((base - top) * v) / 7;
   const yRate = (r) => base - ((base - top) * r) / 100;
-  const bars = weeks.map((w, i) => `<rect class="nr-bar${i === sel ? ' is-sel' : ''}" x="${(x(i) - bw / 2).toFixed(1)}" y="${yBar(w.items).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, base - yBar(w.items)).toFixed(1)}" rx="4"/>`).join('');
-  const vals = weeks.map((w, i) => `<text class="nr-val" x="${x(i).toFixed(1)}" y="${(base + 22).toFixed(1)}" text-anchor="middle">${w.items}개</text>`).join('');
-  const dates = weeks.map((w, i) => `<text class="nr-date${i === sel ? ' is-sel' : ''}" x="${x(i).toFixed(1)}" y="${(base + 56).toFixed(1)}" text-anchor="middle">${md(w.start)}</text>`).join('');
+  const grid = [0, 50, 100].map((v) => `<line class="nr-grid${v === 0 ? ' is-base' : ''}" x1="${left}" x2="${W - right}" y1="${yRate(v)}" y2="${yRate(v)}"/><text class="nr-axis" x="${W - right + 10}" y="${yRate(v) + 7}">${v}%</text>`).join('');
+  const bars = weeks.map((w, i) => (w.days ? `<rect class="nr-bar${i === n - 1 ? ' is-cur' : ''}${i === sel ? ' is-sel' : ''}" x="${(x(i) - bw / 2).toFixed(1)}" y="${yDay(w.days).toFixed(1)}" width="${bw.toFixed(1)}" height="${(base - yDay(w.days)).toFixed(1)}" rx="5"/>` : '')).join('');
+  const vals = weeks.map((w, i) => (w.days ? `<text class="nr-val" x="${x(i).toFixed(1)}" y="${(yDay(w.days) - 10).toFixed(1)}" text-anchor="middle">${w.days}</text>` : '')).join('');
+  const dates = weeks.map((w, i) => `<text class="nr-date${i === sel ? ' is-sel' : ''}" x="${x(i).toFixed(1)}" y="${base + 40}" text-anchor="middle">${i === n - 1 ? '이번 주' : md(w.start)}</text>`).join('');
   let d = ''; let pen = false;
   weeks.forEach((w, i) => { if (w.rate === null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)} ${yRate(w.rate).toFixed(1)}`; pen = true; });
-  const dots = weeks.map((w, i) => (w.rate === null ? '' : `<circle class="nr-dot${i === sel ? ' is-sel' : ''}" cx="${x(i).toFixed(1)}" cy="${yRate(w.rate).toFixed(1)}" r="${i === sel ? 7 : 5}"/>`)).join('');
-  const rates = weeks.map((w, i) => (w.rate === null ? '' : `<text class="nr-rate" x="${x(i).toFixed(1)}" y="${(yRate(w.rate) - 12).toFixed(1)}" text-anchor="middle">${w.rate}%</text>`)).join('');
-  return `<div class="nr-chart" role="group" aria-label="최근 8주 푼 문항과 맞힌 비율">
-    <svg viewBox="0 0 ${W} ${H}" class="nr-chart__svg" aria-hidden="true">${bars}<path class="nr-line" d="${d}"/>${dots}${rates}${vals}${dates}</svg>
-    <div class="nr-chart__weeks" role="group" aria-label="주 고르기">${weeks.map((w, i) => `<button type="button" data-w="${i}" aria-pressed="${i === sel}"${at({ 'aria-label': `${mdKo(w.start)} 주, 문항 ${w.items}개${w.rate === null ? '' : `, 맞힌 비율 ${w.rate}%`}` })}><span class="n-vh">${md(w.start)}</span><i aria-hidden="true"></i></button>`).join('')}</div>
-    <p class="nr-chart__key n-t-body"><span class="nr-key nr-key--bar" aria-hidden="true"></span>막대는 푼 문항 수 <span class="nr-key nr-key--line" aria-hidden="true"></span>점선은 맞힌 비율</p>
+  const dots = weeks.map((w, i) => (w.rate === null ? '' : `<circle class="nr-dot${i === sel ? ' is-sel' : ''}" cx="${x(i).toFixed(1)}" cy="${yRate(w.rate).toFixed(1)}" r="${i === sel ? 8 : 6}"/>`)).join('');
+  const table = `<table class="n-vh"><caption>최근 8주 주별 기록</caption><thead><tr><th>주</th><th>연습한 날</th><th>푼 문항</th><th>연습 시간</th><th>맞힌 비율</th></tr></thead><tbody>${weeks.map((w) => `<tr><td>${mdKo(w.start)} 주</td><td>${w.days}일</td><td>${w.items}개</td><td>${w.minutes}분</td><td>${w.rate === null ? '기록 없음' : `${w.rate}%`}</td></tr>`).join('')}</tbody></table>`;
+  return `<div class="nr-chart" role="group" aria-label="최근 8주 그래프">
+    <div class="nr-chart__plot">
+      <svg viewBox="0 0 ${W} ${H}" class="nr-chart__svg" aria-hidden="true">${grid}${bars}${vals}<path class="nr-line" d="${d}"/>${dots}${dates}</svg>
+      <div class="nr-chart__weeks" style="left:${(left / W) * 100}%;right:${(right / W) * 100}%">${weeks.map((w, i) => `<button type="button" data-w="${i}" aria-pressed="${i === sel}" aria-label="${esc(weekLine(w, i === n - 1))}"></button>`).join('')}</div>
+    </div>
+    ${table}
+    <p class="nr-chart__key n-t-body"><span class="nr-keyi"><span class="nr-key nr-key--bar" aria-hidden="true"></span>막대 연습한 날</span><span class="nr-keyi"><span class="nr-key nr-key--line" aria-hidden="true"></span>선 맞힌 비율</span></p>
   </div>`;
 }
 
 function weekLine(w, isCur) {
-  if (!active(w)) return `${isCur ? '이번 주' : `${mdKo(w.start)} 주`}에는 연습 기록이 없어요.`;
-  return `${isCur ? '이번 주' : `${mdKo(w.start)} 주`}: ${w.days}일 연습했고 문항 ${w.items}개를 풀었어요${w.rate === null ? '' : `. 맞힌 비율은 ${w.rate}%예요`}.`;
+  const name = isCur ? '이번 주' : `${mdKo(w.start)} 주`;
+  if (!active(w)) return `${name}에는 연습 기록이 없어요.`;
+  return `${name}: ${w.days}일 연습, 문항 ${w.items}개, 연습 시간 ${w.minutes}분${w.rate === null ? '' : `, 맞힌 비율 ${w.rate}%`}.`;
 }
 
 function kindRows(weeks) {
@@ -118,27 +123,17 @@ function kindRows(weeks) {
   }).join('')}</ul>`;
 }
 
-function totals(weeks) {
-  const items = weeks.reduce((a, w) => a + w.items, 0); const ok = weeks.reduce((a, w) => a + w.ok, 0); const min = weeks.reduce((a, w) => a + w.minutes, 0);
-  const days = weeks.reduce((a, w) => a + w.days, 0);
-  return `<p class="n-t-body">지금까지 ${days}일 연습했고 문항 ${items}개를 풀었어요${items ? `. 맞힌 비율은 ${pct(ok, items)}%`: ''}${min ? `, 연습 시간은 ${min}분` : ''}이에요.</p>`;
-}
-
 function emptyHtml() {
   return `<section class="nr-first"><h2 class="n-t-card">처음이에요</h2><p class="n-t-body">연습을 하면 주마다 푼 문항과 맞힌 비율이 여기에 쌓여요.</p>${nButton({ label: '첫 연습 시작', kind: 'main', href: '#/practice/listen' })}</section>`;
 }
 
 function bodyHtml(weeks, sel) {
-  const seen = weeks.filter(active).length;
-  if (!seen) return emptyHtml();
+  if (!weeks.some(active)) return emptyHtml();
   const n = weeks.length;
-  const head = `<p class="nr-say n-t-body">${esc(sayOf(weeks))}</p>`;
-  if (seen < 2 || !active(weeks[n - 2])) return `${head}${tiles(weeks).replace(/지난주 이맘때 기록이 없어요/g, '두 주 이상 쌓이면 비교해 드려요')}${totals(weeks)}`;
-  return `${head}${tiles(weeks)}
-    <section class="nr-r2__grid">
-      <div class="nr-r2__chart"><h2 class="n-t-card">최근 8주</h2><div id="nr-chart">${chart(weeks, sel)}</div><p class="n-t-body nr-weekline" id="nr-weekline" aria-live="polite">${esc(weekLine(weeks[sel], sel === n - 1))}</p></div>
-      <div class="nr-r2__kinds"><h2 class="n-t-card">이번 주 유형별</h2>${kindRows(weeks)}</div>
-    </section>`;
+  const kinds = comparable(weeks) ? `<div class="nr-r2__kinds"><h2 class="n-t-card">이번 주 유형별</h2>${kindRows(weeks)}</div>` : '';
+  return `<section class="nr-r2__chart"><h2 class="n-t-card">최근 8주</h2><div id="nr-chart">${chart(weeks, sel)}</div><p class="n-t-body nr-weekline" id="nr-weekline" aria-live="polite">${sel === n - 1 ? '' : esc(weekLine(weeks[sel], false))}</p></section>
+    ${mini(weeks)}
+    <p class="nr-say n-t-body">${esc(sayOf(weeks))}</p>${kinds}`;
 }
 
 export function render(ctx) {
@@ -157,7 +152,7 @@ export function mount(root, ctx) {
     const b = e.target.closest('[data-w]'); if (!b || b.getAttribute('aria-pressed') === 'true') return;
     const i = Number(b.dataset.w); haptic('select');
     root.querySelector('#nr-chart').innerHTML = chart(weeks, i);
-    root.querySelector('#nr-weekline').textContent = weekLine(weeks[i], i === weeks.length - 1);
+    root.querySelector('#nr-weekline').textContent = i === weeks.length - 1 ? '' : weekLine(weeks[i], false);
     root.querySelector(`[data-w="${i}"]`)?.focus({ preventScroll: true });
   };
   root.addEventListener('click', onClick);
