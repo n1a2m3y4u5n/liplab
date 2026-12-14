@@ -157,6 +157,7 @@ export const nkMarked = (words) => `<p class="n-t-practice nk-marked" id="nk-lin
  * 말한 뒤 화면 아래쪽: '이렇게 들렸어요' + 견준 결과 + 다음·다시 말하기. kind:
  *  - 'heard': { heard, cmp:{words,missed,same} }
  *  - 'low'  : 잘 안 들렸어요 → 다시 말하기 · 글자로 고르기
+ *  - 'quiet': 서버 인식이 안 와서 글자 없이 다음·다시 말하기만
  *  - 'none' : 이 기기에서는 들린 글자를 보여 줄 수 없어요 → 글자로 고르기 · 다음
  */
 export function nkHeardPanel(kind, { heard = '', cmp = null, last = false, manual = false } = {}) {
@@ -174,6 +175,9 @@ export function nkHeardPanel(kind, { heard = '', cmp = null, last = false, manua
       ${verdict}
       ${manual ? '' : '<p class="n-t-sub n-c-sub nk-refnote">참고로 보여 드려요. 점수는 아니에요</p>'}
       <div class="nk-acts">${next}${again}</div></div>`;
+  }
+  if (kind === 'quiet') { // 서버 인식을 못 받았을 때: 말없이 이어간다(알림·경고 없음)
+    return `<div class="nk-heardbox" data-heardbox><div class="nk-acts">${next}${again}</div></div>`;
   }
   if (kind === 'low') {
     return `<div class="nk-heardbox" data-heardbox><p class="nk-verdict n-t-title" role="status" tabindex="-1">${nIcon('again')}<span>잘 안 들렸어요. 다시 말해 볼까요?</span></p>
