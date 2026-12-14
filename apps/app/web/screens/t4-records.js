@@ -189,7 +189,7 @@ const clock = (t) => { const d = new Date(t); const h = d.getHours(); return `${
 const KIND_NAME = { listen: '듣기', lips: '입 모양', speak: '말하기', talk: '상황 대화', review: '복습' };
 function attemptRow(a, i) {
   const quiz = a.kind !== 'talk' && a.kind !== 'speak';
-  const hear = a.kind === 'listen' || a.kind === 'review' ? `<button type="button" class="nr-q__btn is-icon" data-hear="${esc(a.answer)}" aria-label="${esc(a.answer)} 다시 듣기">${nIcon('listen', { size: 20 })}</button>` : '';
+  const hear = a.kind === 'listen' || a.kind === 'review' ? `<button type="button" class="nr-q__btn is-icon" data-hear="${esc(a.answer)}" aria-label="${esc(a.answer)} 다시 듣기">${nIcon('sound', { size: 22 })}</button>` : '';
   const keep = a.ok || !quiz ? '' : `<button type="button" class="nr-q__btn" data-keep="${esc(`${a.answer} / ${a.picked}`)}">복습에 담기</button>`;
   let text;
   if (a.kind === 'talk') text = (a.turns || []).filter((x) => x.who === 'me').map((x) => x.text).join(' / ') || a.shown;

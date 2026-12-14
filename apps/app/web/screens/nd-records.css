@@ -261,7 +261,9 @@ button.nr-c[aria-pressed="true"], button.nr-c:focus-visible { outline: 3px solid
 .nr-q__line b { font-weight: 700; margin-right: 4px; }
 .nr-q__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .nr-q__btn { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 14px; border-radius: var(--n-r-btn); background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--n-line-input); color: var(--n-ink); font-size: var(--n-fs-sub); font-weight: 700; letter-spacing: -0.02em; text-decoration: none; }
-.nr-q__btn.is-icon { width: 48px; padding: 0; justify-content: center; }
+.nr-q__btn.is-icon { width: 44px; min-height: 44px; height: 44px; padding: 0; justify-content: center; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--n-blue) 10%, white); box-shadow: none; color: var(--n-blue); margin-left: auto; transition: background-color .15s ease, transform .12s ease; }
+.nr-q__btn.is-icon:hover { background: color-mix(in srgb, var(--n-blue) 16%, white); }
+.nr-q__btn.is-icon:active { transform: scale(.94); background: color-mix(in srgb, var(--n-blue) 22%, white); }
 .nr-q__btn:active { background: var(--n-blue-soft); }
 .nr-q__btn:disabled { color: var(--n-ink-sub); box-shadow: inset 0 0 0 1.5px var(--n-line); }
 .nr-go { display: flex; flex-direction: column; }
