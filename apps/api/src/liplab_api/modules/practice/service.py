@@ -169,11 +169,16 @@ async def derived_progress(ctx: Ctx, learner_id: uuid.UUID) -> dict[str, Any]:
 
 # ---- digest (security review H3) -------------------------------------------------------------------------------------
 async def _log_mark(db: AsyncSession, learner_id: uuid.UUID) -> tuple[int, uuid.UUID | None]:
-    n, high = (
+    # No max(uuid) in PostgreSQL: the highest id is the first one in descending order (same order on both databases).
+    n = (await db.execute(select(func.count()).where(PracticeLogSession.learner_id == learner_id))).scalar_one()
+    high = (
         await db.execute(
-            select(func.count(), func.max(PracticeLogSession.id)).where(PracticeLogSession.learner_id == learner_id)
+            select(PracticeLogSession.id)
+            .where(PracticeLogSession.learner_id == learner_id)
+            .order_by(PracticeLogSession.id.desc())
+            .limit(1)
         )
-    ).one()
+    ).scalar_one_or_none()
     return int(n), high
 
 

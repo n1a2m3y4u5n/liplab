@@ -1,0 +1,27 @@
+"""Response builders shared by the cookie routes (router.py) and the app token routes (app_login.py)."""
+from __future__ import annotations
+
+import uuid
+
+from ...deps import Ctx
+from .models import AuthSession, User
+from .schemas import SessionOut, UserOut
+from .service import user_display_name
+
+
+def session_out(s: AuthSession, current_id: uuid.UUID | None = None) -> SessionOut:
+    return SessionOut(
+        id=s.id, client=s.client, device_name=s.device_name, created_at=s.created_at, last_seen_at=s.last_seen_at,
+        expires_at=s.expires_at, current=s.id == current_id,
+    )
+
+
+async def user_out(ctx: Ctx, user: User, email: str) -> UserOut:
+    return UserOut(
+        id=user.id,
+        kind=user.kind,
+        email=email,
+        status=user.status,
+        display_name=await user_display_name(ctx, user),
+        has_password=bool(user.password_hash),
+    )

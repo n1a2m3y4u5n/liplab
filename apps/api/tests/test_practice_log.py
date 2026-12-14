@@ -147,8 +147,9 @@ INVALID = [
     ("ended-first", lambda s: s.update(endedAt=s["startedAt"] - 1), ["sessions", 0, "endedAt"], "ended_before_started"),
     ("too-long", lambda s: s.update(endedAt=s["startedAt"] + 3 * HOUR + 1, startedAt=s["startedAt"] - 3 * HOUR),
      ["sessions", 0, "endedAt"], "too_long"),
-    ("future", lambda s: (s.update(startedAt=NOW + 6 * MIN, endedAt=NOW + 7 * MIN),
-                          [t.update(at=NOW + 6 * MIN + 1) for t in s["trials"]]), ["sessions", 0, "endedAt"], "in_future"),
+    # the clock is read when the case runs: a suite that takes minutes must not let this "future" drift into the present
+    ("future", lambda s: (s.update(startedAt=now_ms() + 6 * MIN, endedAt=now_ms() + 7 * MIN),
+                          [t.update(at=now_ms() + 6 * MIN + 1) for t in s["trials"]]), ["sessions", 0, "endedAt"], "in_future"),
     ("too-old", lambda s: (s.update(startedAt=NOW - 401 * DAY, endedAt=NOW - 401 * DAY + MIN),
                            [t.update(at=NOW - 401 * DAY + 1) for t in s["trials"]]), ["sessions", 0, "startedAt"], "too_old"),
     ("float-time", lambda s: s.update(startedAt=float(s["startedAt"])), ["sessions", 0, "startedAt"], "int_type"),

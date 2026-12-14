@@ -237,12 +237,15 @@ async def start_oauth(
     mode: str,
     next_path: str,
     app_path: str | None,
+    app_challenge: str | None = None,
 ) -> tuple[str, str, str, str, int]:
     """Create a signed, single-use OAuth state + PKCE pair and return (authorize_url, state, challenge, nonce, ttl)."""
     p_mode = provider_mode(ctx.settings, provider)
     if p_mode == "disabled":
         raise AppError(503, "OAUTH_PROVIDER_UNAVAILABLE")
 
+    if app_challenge and mode == "link":
+        raise AppError(400, "BAD_REQUEST")  # linking needs the web cookie session
     user_id = ctx.user.id if mode == "link" else None
     if mode == "link":
         linked = (
@@ -275,6 +278,7 @@ async def start_oauth(
         nonce_hash=nonce_hash,
         next_path=safe_next,
         app_path=safe_app,
+        app_challenge=app_challenge,
         expires_at=expires_at,
         created_at=now,
     )
@@ -332,7 +336,9 @@ async def consume_oauth_state(
         raise AppError(400, "OAUTH_STATE_REUSED")
     if row.expires_at <= now or exp_ts < int(now.timestamp()):
         raise AppError(400, "OAUTH_STATE_EXPIRED")
-    if check_nonce_cookie and row.nonce_hash:
+    # An app login ends in another program (the system browser, not the app's web view), so the browser nonce cookie
+    # cannot be there; the signed single-use state, PKCE and the app's own verifier at exchange cover it.
+    if check_nonce_cookie and row.nonce_hash and not row.app_challenge:
         cookie_val = ctx.request.cookies.get(oauth_cookie_name(ctx.settings))
         if not cookie_val or not hmac.compare_digest(hashlib.sha256(cookie_val.encode("utf-8")).hexdigest(), row.nonce_hash):
             raise AppError(400, "OAUTH_STATE_INVALID")
@@ -585,8 +591,11 @@ async def exchange_code(ctx: Ctx, provider: str, code: str, code_verifier: str) 
 async def complete_oauth_login(
     ctx: Ctx,
     info: OAuthUserInfo,
-) -> tuple[User, AuthSession, str, str, bool]:
-    """Resolve an OAuth user info into a logged-in session. Never auto-merges an existing email account."""
+    *,
+    web_session: bool = True,
+) -> tuple[User, AuthSession | None, str, str, bool]:
+    """Resolve an OAuth user info into a logged-in session. Never auto-merges an existing email account.
+    ``web_session=False`` (app login): no cookie session is made; the caller hands out an app code instead."""
     sub_bidx = keyed_hash(ctx.settings.bidx_key_bytes, f"{info.provider}|{info.subject}")
     identity = (
         await ctx.db.execute(
@@ -600,7 +609,7 @@ async def complete_oauth_login(
             raise AppError(401, "UNAUTHENTICATED")
         if user.status != "active":
             raise AppError(403, "ACCOUNT_PENDING_DELETION")
-        session, token = await create_session(ctx.db, ctx.settings, user.id, "web")
+        session, token = await create_session(ctx.db, ctx.settings, user.id, "web") if web_session else (None, "")
         await ctx.db.commit()
         email = await ctx.keys.open(OWNER_USER, user.id, "users", "email_enc", user.id, user.email_enc)
         await ctx.audit("auth.oauth_login", actor_id=user.id, target=f"user:{user.id}", detail={"provider": info.provider})
@@ -649,7 +658,7 @@ async def complete_oauth_login(
         await record_consent(ctx.db, user_id, consent_kind, TERMS_VERSION, True)
     display_name = (info.display_name or "").strip()[:40] or "나"
     await create_learner(ctx.db, ctx.keys, user_id, "self", display_name)
-    session, token = await create_session(ctx.db, ctx.settings, user_id, "web")
+    session, token = await create_session(ctx.db, ctx.settings, user_id, "web") if web_session else (None, "")
     try:
         await ctx.db.commit()
     except IntegrityError as exc:

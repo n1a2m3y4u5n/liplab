@@ -55,6 +55,7 @@ class OAuthState(Base):
     nonce_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     next_path: Mapped[str] = mapped_column(String(256), default="/today")
     app_path: Mapped[str] = mapped_column(String(256), default="/design-lab/round5/web/")
+    app_challenge: Mapped[str | None] = mapped_column(String(128), nullable=True)  # set = the app started this login
     expires_at: Mapped[datetime] = mapped_column(UTCDateTime())
     used_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
@@ -71,6 +72,33 @@ class AuthSession(Base, IdMixin, TimestampMixin):
     idle_expires_at: Mapped[datetime] = mapped_column(UTCDateTime())
     expires_at: Mapped[datetime] = mapped_column(UTCDateTime())
     revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    device_name: Mapped[str | None] = mapped_column(String(64), nullable=True)  # app login only ("내 아이폰")
+
+
+class RefreshToken(Base, IdMixin):
+    """App refresh token (only its SHA-256 is stored). One row per rotation; a used row presented again means theft."""
+
+    __tablename__ = "refresh_tokens"
+
+    session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("auth_sessions.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    used_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+
+
+class AppAuthCode(Base, IdMixin):
+    """One-time code that carries a social login from the browser back into the app (deep link), bound by PKCE."""
+
+    __tablename__ = "app_auth_codes"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    code_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    code_challenge: Mapped[str] = mapped_column(String(128))
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    used_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
 
 class LoginAttempt(Base):

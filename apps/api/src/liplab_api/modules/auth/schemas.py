@@ -59,6 +59,7 @@ class UserOut(ApiModel):
 class SessionOut(ApiModel):
     id: uuid.UUID
     client: str
+    device_name: str | None = None
     created_at: datetime
     last_seen_at: datetime
     expires_at: datetime
@@ -70,6 +71,52 @@ class AuthOut(ApiModel):
     session: SessionOut
     csrf_token: str | None = None  # web: send back as X-CSRF-Token on state-changing requests
     token: str | None = None  # native only: send as Authorization: Bearer
+
+
+NativeClient = Literal["ios", "android"]
+_CHALLENGE = r"^[A-Za-z0-9_-]{43,128}$"
+
+
+class TokenLoginIn(ApiModel):
+    email: str
+    password: str = Field(min_length=1, max_length=256)
+    client: NativeClient
+    device_name: str | None = Field(default=None, max_length=64)
+
+    _v_email = field_validator("email")(_email)
+
+
+class TokenSignupIn(ApiModel):
+    email: str
+    password: str = Field(min_length=1, max_length=256)
+    kind: Literal["self", "guardian", "therapist"] = "self"
+    client: NativeClient
+    device_name: str | None = Field(default=None, max_length=64)
+    accept_terms: Literal[True]
+    display_name: str | None = Field(default=None, min_length=1, max_length=40)
+
+    _v_email = field_validator("email")(_email)
+
+
+class RefreshIn(ApiModel):
+    refresh_token: str = Field(min_length=10, max_length=256)
+
+
+class ExchangeIn(ApiModel):
+    code: str = Field(min_length=10, max_length=256)
+    code_verifier: str = Field(min_length=43, max_length=128)
+    client: NativeClient
+    device_name: str | None = Field(default=None, max_length=64)
+
+
+class TokenOut(ApiModel):
+    token_type: Literal["Bearer"] = "Bearer"
+    access_token: str
+    refresh_token: str
+    expires_in: int  # access token seconds
+    refresh_expires_in: int  # refresh token seconds (idle limit; each refresh starts it again)
+    user: UserOut
+    session: SessionOut
 
 
 class CurrentSessionOut(ApiModel):
@@ -97,6 +144,8 @@ class OAuthStartIn(ApiModel):
     mode: Literal["login", "link"] = "login"
     next: str = Field(default="/today", max_length=256)
     app_path: str | None = Field(default=None, max_length=256)
+    # App only: PKCE challenge (S256, base64url) of a verifier the app keeps. Set = the login ends with a deep link.
+    app_challenge: str | None = Field(default=None, pattern=_CHALLENGE)
 
 
 class OAuthStartOut(ApiModel):

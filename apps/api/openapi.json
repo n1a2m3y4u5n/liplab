@@ -44,6 +44,51 @@
     "title": "AppInfoIn",
     "type": "object"
    },
+   "AppVersionOut": {
+    "additionalProperties": false,
+    "properties": {
+     "latest": {
+      "title": "Latest",
+      "type": "string"
+     },
+     "minVersion": {
+      "title": "Minversion",
+      "type": "string"
+     },
+     "platform": {
+      "title": "Platform",
+      "type": "string"
+     },
+     "updateAvailable": {
+      "title": "Updateavailable",
+      "type": "boolean"
+     },
+     "updateRequired": {
+      "title": "Updaterequired",
+      "type": "boolean"
+     },
+     "updateUrl": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Updateurl"
+     }
+    },
+    "required": [
+     "platform",
+     "minVersion",
+     "latest",
+     "updateRequired",
+     "updateAvailable"
+    ],
+    "title": "AppVersionOut",
+    "type": "object"
+   },
    "ApproveIn": {
     "additionalProperties": false,
     "properties": {
@@ -679,6 +724,39 @@
     "title": "DeleteOut",
     "type": "object"
    },
+   "DeleteRequestIn": {
+    "additionalProperties": false,
+    "properties": {
+     "email": {
+      "maxLength": 254,
+      "minLength": 3,
+      "title": "Email",
+      "type": "string"
+     }
+    },
+    "required": [
+     "email"
+    ],
+    "title": "DeleteRequestIn",
+    "type": "object"
+   },
+   "DeleteRequestOut": {
+    "additionalProperties": false,
+    "properties": {
+     "message": {
+      "default": "요청을 받았어요. 계정 주인인지 확인한 뒤에 삭제해요.",
+      "title": "Message",
+      "type": "string"
+     },
+     "received": {
+      "default": true,
+      "title": "Received",
+      "type": "boolean"
+     }
+    },
+    "title": "DeleteRequestOut",
+    "type": "object"
+   },
    "EffortOut": {
     "additionalProperties": false,
     "properties": {
@@ -773,6 +851,50 @@
      "alwaysFree"
     ],
     "title": "EntitlementsOut",
+    "type": "object"
+   },
+   "ExchangeIn": {
+    "additionalProperties": false,
+    "properties": {
+     "client": {
+      "enum": [
+       "ios",
+       "android"
+      ],
+      "title": "Client",
+      "type": "string"
+     },
+     "code": {
+      "maxLength": 256,
+      "minLength": 10,
+      "title": "Code",
+      "type": "string"
+     },
+     "codeVerifier": {
+      "maxLength": 128,
+      "minLength": 43,
+      "title": "Codeverifier",
+      "type": "string"
+     },
+     "deviceName": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Devicename"
+     }
+    },
+    "required": [
+     "code",
+     "codeVerifier",
+     "client"
+    ],
+    "title": "ExchangeIn",
     "type": "object"
    },
    "FinishIn": {
@@ -2041,6 +2163,18 @@
    "OAuthStartIn": {
     "additionalProperties": false,
     "properties": {
+     "appChallenge": {
+      "anyOf": [
+       {
+        "pattern": "^[A-Za-z0-9_-]{43,128}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Appchallenge"
+     },
      "appPath": {
       "anyOf": [
        {
@@ -2368,6 +2502,22 @@
      "name"
     ],
     "title": "RedeemIn",
+    "type": "object"
+   },
+   "RefreshIn": {
+    "additionalProperties": false,
+    "properties": {
+     "refreshToken": {
+      "maxLength": 256,
+      "minLength": 10,
+      "title": "Refreshtoken",
+      "type": "string"
+     }
+    },
+    "required": [
+     "refreshToken"
+    ],
+    "title": "RefreshIn",
     "type": "object"
    },
    "RestoreIn": {
@@ -4176,6 +4326,162 @@
     "title": "TicketSummaryOut",
     "type": "object"
    },
+   "TokenLoginIn": {
+    "additionalProperties": false,
+    "properties": {
+     "client": {
+      "enum": [
+       "ios",
+       "android"
+      ],
+      "title": "Client",
+      "type": "string"
+     },
+     "deviceName": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Devicename"
+     },
+     "email": {
+      "title": "Email",
+      "type": "string"
+     },
+     "password": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "email",
+     "password",
+     "client"
+    ],
+    "title": "TokenLoginIn",
+    "type": "object"
+   },
+   "TokenOut": {
+    "additionalProperties": false,
+    "properties": {
+     "accessToken": {
+      "title": "Accesstoken",
+      "type": "string"
+     },
+     "expiresIn": {
+      "title": "Expiresin",
+      "type": "integer"
+     },
+     "refreshExpiresIn": {
+      "title": "Refreshexpiresin",
+      "type": "integer"
+     },
+     "refreshToken": {
+      "title": "Refreshtoken",
+      "type": "string"
+     },
+     "session": {
+      "$ref": "#/components/schemas/liplab_api__modules__auth__schemas__SessionOut"
+     },
+     "tokenType": {
+      "const": "Bearer",
+      "default": "Bearer",
+      "title": "Tokentype",
+      "type": "string"
+     },
+     "user": {
+      "$ref": "#/components/schemas/UserOut"
+     }
+    },
+    "required": [
+     "accessToken",
+     "refreshToken",
+     "expiresIn",
+     "refreshExpiresIn",
+     "user",
+     "session"
+    ],
+    "title": "TokenOut",
+    "type": "object"
+   },
+   "TokenSignupIn": {
+    "additionalProperties": false,
+    "properties": {
+     "acceptTerms": {
+      "const": true,
+      "title": "Acceptterms",
+      "type": "boolean"
+     },
+     "client": {
+      "enum": [
+       "ios",
+       "android"
+      ],
+      "title": "Client",
+      "type": "string"
+     },
+     "deviceName": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Devicename"
+     },
+     "displayName": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Displayname"
+     },
+     "email": {
+      "title": "Email",
+      "type": "string"
+     },
+     "kind": {
+      "default": "self",
+      "enum": [
+       "self",
+       "guardian",
+       "therapist"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "password": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "email",
+     "password",
+     "client",
+     "acceptTerms"
+    ],
+    "title": "TokenSignupIn",
+    "type": "object"
+   },
    "TrialIn": {
     "additionalProperties": false,
     "properties": {
@@ -4738,6 +5044,17 @@
       "title": "Current",
       "type": "boolean"
      },
+     "deviceName": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Devicename"
+     },
      "expiresAt": {
       "format": "date-time",
       "title": "Expiresat",
@@ -4848,6 +5165,114 @@
  },
  "openapi": "3.1.0",
  "paths": {
+  "/api/v1/account/delete-request": {
+   "post": {
+    "operationId": "privacy_account_delete_request",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeleteRequestIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DeleteRequestOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Account Delete Request",
+    "tags": [
+     "privacy"
+    ]
+   }
+  },
+  "/api/v1/app/version": {
+   "get": {
+    "operationId": "app_version",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "platform",
+      "required": false,
+      "schema": {
+       "default": "ios",
+       "enum": [
+        "ios",
+        "android",
+        "web"
+       ],
+       "title": "Platform",
+       "type": "string"
+      }
+     },
+     {
+      "description": "installed app version, e.g. 1.2.0",
+      "in": "query",
+      "name": "version",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 32,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "installed app version, e.g. 1.2.0",
+       "title": "Version"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AppVersionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "App Version",
+    "tags": [
+     "app"
+    ]
+   }
+  },
   "/api/v1/auth/demo": {
    "post": {
     "operationId": "auth_demo",
@@ -5429,6 +5854,218 @@
     ]
    }
   },
+  "/api/v1/auth/token/exchange": {
+   "post": {
+    "description": "Spend the one-time code from the deep link (with the PKCE verifier the app kept) for a token pair.",
+    "operationId": "auth_token_exchange",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExchangeIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TokenOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Token Exchange",
+    "tags": [
+     "auth",
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/token/login": {
+   "post": {
+    "operationId": "auth_token_login",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TokenLoginIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TokenOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Token Login",
+    "tags": [
+     "auth",
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/token/refresh": {
+   "post": {
+    "operationId": "auth_token_refresh",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RefreshIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TokenOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Token Refresh",
+    "tags": [
+     "auth",
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/token/revoke": {
+   "post": {
+    "description": "Log this device out using only its refresh token. Always 200 (it does not say whether the token was real).",
+    "operationId": "auth_token_revoke",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RefreshIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OkOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Token Revoke",
+    "tags": [
+     "auth",
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/token/signup": {
+   "post": {
+    "operationId": "auth_token_signup",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TokenSignupIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TokenOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Token Signup",
+    "tags": [
+     "auth",
+     "auth"
+    ]
+   }
+  },
   "/api/v1/billing/catalog": {
    "get": {
     "operationId": "billing_catalog",
@@ -5671,9 +6308,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response System Health",
-         "type": "object"
+         "title": "Response System Health"
         }
        }
       },

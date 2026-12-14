@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from conftest import Harness, User, create_schema
+from conftest import IS_PG, Harness, User, create_schema, pg_new_database
 from liplab_api.config import DEFAULT_RATE_RULES
 from liplab_api.modules.homework.service import today_kst
 from liplab_api.modules.speaking.schemas import ScorerOut
@@ -108,8 +108,10 @@ def test_learner_profiles_hold_under_concurrency(harness_factory: Harness) -> No
 def test_one_self_profile_per_account_in_the_database(h: Harness, user: User) -> None:
     import sqlite3
 
+    from sqlalchemy.exc import IntegrityError
+
     owner, lid = h.sql("SELECT owner_user_id, id FROM learner_profiles WHERE kind = 'self'")[0]
-    with pytest.raises(sqlite3.IntegrityError):
+    with pytest.raises((sqlite3.IntegrityError, IntegrityError)):
         h.exec("INSERT INTO learner_profiles (id, owner_user_id, kind, display_name_enc, settings, created_at, updated_at) "
                "SELECT ?, owner_user_id, 'self', display_name_enc, settings, created_at, updated_at FROM learner_profiles "
                "WHERE id = ?", ("0" * 32, lid))
@@ -122,7 +124,12 @@ def test_comm_mode_is_sealed(h: Harness, user: User) -> None:
     assert r.status_code == 200, r.text
     (blob,) = h.sql("SELECT comm_mode_enc FROM learner_profiles")[0]
     assert blob.startswith("v1.") and "sign" not in blob
-    assert "comm_mode" not in {r[1] for r in h.sql("PRAGMA table_info(learner_profiles)")}
+    cols_sql = (
+        "SELECT column_name FROM information_schema.columns WHERE table_name = 'learner_profiles'"
+        if IS_PG
+        else "SELECT name FROM pragma_table_info('learner_profiles')"
+    )
+    assert "comm_mode" not in {r[0] for r in h.sql(cols_sql)}
     assert user.get(f"/learners/{lid}").json()["commMode"] == "sign"
     assert user.patch(f"/learners/{lid}", {"commMode": "both"}).json()["commMode"] == "both"
     assert user.patch(f"/learners/{lid}", {"commMode": None}).json()["commMode"] is None
@@ -173,9 +180,10 @@ def test_audit_chain_with_two_writers(tmp_path: Path) -> None:
 
     db = tmp_path / "audit.db"
     create_schema(db)
+    url = pg_new_database() if IS_PG else f"sqlite+aiosqlite:///{db.as_posix()}"
 
     async def run() -> tuple[bool, int]:
-        engines = [make_engine(f"sqlite+aiosqlite:///{db.as_posix()}") for _ in range(2)]  # = two processes
+        engines = [make_engine(url) for _ in range(2)]  # = two processes
         key = os.urandom(32)
         w1, w2 = (AuditWriter(make_sessionmaker(e), key) for e in engines)
         await asyncio.gather(*(w.write("auth.login", target=f"user:{i}") for i in range(15) for w in (w1, w2)))

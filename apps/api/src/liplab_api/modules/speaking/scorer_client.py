@@ -62,6 +62,18 @@ class ScorerClient:
         log.info("scorer outcome=%s ms=%d", outcome, int((time.perf_counter() - t0) * 1000))
         return out
 
+    async def health(self) -> str:
+        """``ready`` | ``loading`` | ``down`` from the scorer's own /health (no token, no content)."""
+        s = self.settings
+        try:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(1.0, connect=0.3), trust_env=False) as client:
+                r = await client.get(f"{s.url.rstrip('/')}/health")
+        except httpx.HTTPError:
+            return "down"
+        if r.status_code != 200:
+            return "down"
+        return "ready" if _json(r).get("ready") else "loading"
+
     async def _call(self, data: bytes, text: str) -> tuple[ScorerOut, str]:
         token = self._token()
         if not token:

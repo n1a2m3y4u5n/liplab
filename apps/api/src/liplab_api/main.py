@@ -12,6 +12,7 @@ from . import __version__
 from .config import Settings
 from .db import make_engine, make_sessionmaker
 from .errors import install_handlers
+from .appinfo import router as app_router
 from .health import router as health_router
 from .modules.auth.router import router as auth_router
 from .modules.content.loader import load_pack, sync_to_db
@@ -24,6 +25,8 @@ from .modules.hearing.router import router as hearing_router
 from .modules.learners.router import router as learners_router
 from .modules.practice.router import router as practice_router
 from .modules.privacy.router import router as privacy_router
+from .modules.privacy.web_delete import api_router as account_delete_api
+from .modules.privacy.web_delete import page_router as account_delete_page
 from .modules.review.router import router as review_router
 from .modules.homework.router import router as homework_router
 from .modules.sharing.router import router as sharing_router
@@ -32,6 +35,7 @@ from .modules.speaking.router import analyze
 from .modules.speaking.router import router as speaking_router
 from .modules.training.router import router as training_router
 from .modules.training.service import KeyedLocks
+from .observability import init_error_reporting
 from .security import logging as security_logging
 from .security.audit import AuditWriter
 from .security.concurrency import ScoringGate
@@ -63,6 +67,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
     settings.validate_runtime()
     security_logging.install()
+    init_error_reporting(settings)
 
     docs = settings.env in ("dev", "test")  # API docs are closed in production (05 §6.7)
     app = FastAPI(
@@ -98,7 +103,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(EdgeMiddleware, docs_prefix=f"{API_PREFIX}/docs")
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=settings.cors_origins,
+        allow_origins=[*settings.cors_origins, *settings.app_origins],
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Content-Type", "X-CSRF-Token", "Authorization", "Idempotency-Key"],
@@ -108,10 +113,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     api = APIRouter(prefix=API_PREFIX)
     for router in (
-        health_router, auth_router, learners_router, hearing_router, content_router, training_router, review_router,
+        health_router, app_router, auth_router, learners_router, hearing_router, content_router, training_router, review_router,
         speaking_router, entitlements_router, billing_router, privacy_router, practice_router, sharing_router,
-        homework_router, support_router, gen_router,
+        homework_router, support_router, gen_router, account_delete_api,
     ):
         api.include_router(router)
     app.include_router(api)
+    app.include_router(account_delete_page)  # public pages outside /api/v1
     return app

@@ -61,6 +61,13 @@ DEFAULT_RATE_RULES: dict[str, RateRule] = {
     "gen.day.exhibit": RateRule(burst=500, per_sec=500 / 86400),
     # 전시 모드 자동 데모 로그인(POST /auth/demo): IP당 분당 10회
     "auth.demo": RateRule(burst=10, per_sec=10 / 60),
+    # 앱 토큰: 로그인·교환은 IP당, 새로고침은 IP당 넉넉히(앱을 켤 때마다 한 번)
+    "auth.token": RateRule(burst=20, per_sec=1 / 3),
+    "auth.refresh": RateRule(burst=30, per_sec=1 / 2),
+    "app.version": RateRule(burst=60, per_sec=1),
+    # 웹 계정 삭제 요청(로그인 없이): IP당 시간당 5회, 같은 이메일은 하루 2회
+    "account.delete_request": RateRule(burst=5, per_sec=1 / 720),
+    "account.delete_request.email": RateRule(burst=2, per_sec=2 / 86400),
 }
 
 
@@ -138,6 +145,23 @@ class Settings(BaseSettings):
     gen_fallback_model: str = "claude-haiku-5-5"
     gen_timeout_s: float = 20.0  # 대체 모델 시도까지 합친 전체 한도
     gen_cache_ttl_s: int = 24 * 3600
+
+    # 앱(Capacitor) 로그인: 짧은 접근 토큰 + 돌려 쓰는 새로고침 토큰. 웹은 쿠키 그대로.
+    access_token_ttl_s: int = 15 * 60
+    refresh_idle_days: int = 30  # 새로고침 토큰이 안 쓰이고 버틸 수 있는 날수(쓸 때마다 새로 받는다)
+    app_session_days: int = 90  # 앱 기기 로그인의 절대 만료(그 뒤엔 다시 로그인)
+    app_origins: list[str] = ["capacitor://localhost", "https://localhost"]  # CORS: 앱 화면 주소
+    app_deeplink: str = "kr.liplab.app://auth/callback"  # 소셜 로그인이 앱으로 돌아오는 주소(고정, 클라이언트가 못 바꿈)
+
+    # 앱 버전 확인(GET /app/version): 이 아래 버전은 "업데이트해 주세요"
+    app_min_version: str = "0.0.0"
+    app_latest_version: str = "0.0.0"
+    app_store_url_ios: str = ""
+    app_store_url_android: str = ""
+
+    # 오류 수집(Sentry 호환 DSN). 비어 있으면 아무것도 보내지 않는다. 내용·사용자 정보는 걸러 보낸다.
+    error_dsn: SecretStr | None = None
+    error_sample_rate: float = 1.0
 
     # 전시 모드(작업 EXH): true일 때만 POST /auth/demo가 열린다(꺼져 있으면 404). 배포 설정 LIPLAB_EXHIBIT_DEMO.
     exhibit_demo: bool = False
@@ -233,8 +257,10 @@ class Settings(BaseSettings):
             problems.append("LIPLAB_DEV_KEYS is only allowed with LIPLAB_ENV=dev")
         if self.oauth_dev_provider and self.env != "dev":
             problems.append("LIPLAB_OAUTH_DEV_PROVIDER is only allowed with LIPLAB_ENV=dev")
-        if any(o.strip() == "*" for o in self.cors_origins):
-            problems.append("LIPLAB_CORS_ORIGINS must list origins, not '*'")
+        if any(o.strip() == "*" for o in (*self.cors_origins, *self.app_origins)):
+            problems.append("LIPLAB_CORS_ORIGINS and LIPLAB_APP_ORIGINS must list origins, not '*'")
+        if not self.app_deeplink.endswith("://auth/callback") or "://" not in self.app_deeplink:
+            problems.append("LIPLAB_APP_DEEPLINK must look like kr.liplab.app://auth/callback")
         if self.env == "prod":
             for name in (
                 "kek_v1", "kek_v2", "kek_v3", "kek_v4", "bidx_key", "ip_hmac_key",

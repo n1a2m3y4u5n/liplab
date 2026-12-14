@@ -16,6 +16,8 @@ from ...security.edge import read_capped
 from ...security.ratelimit import ip_limit
 from ..privacy.service import cancel_deletion
 from .models import AuthSession, User
+from .router_util import session_out, user_out
+from .tokens import make_app_code
 from .oauth import (
     DEV_STYLE_CSS,
     complete_oauth_link,
@@ -63,6 +65,9 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 from .exhibit import forbid_demo, router as exhibit_router  # noqa: E402
 
 router.include_router(exhibit_router)
+from .app_login import router as app_login_router  # noqa: E402
+
+router.include_router(app_login_router)
 
 
 def _set_cookie(response: Response, settings: Settings, token: str) -> None:
@@ -102,22 +107,8 @@ def _clear_oauth_cookie(response: Response, settings: Settings, *, cross_site_po
     )
 
 
-def _session_out(s: AuthSession, current_id: uuid.UUID | None = None) -> SessionOut:
-    return SessionOut(
-        id=s.id, client=s.client, created_at=s.created_at, last_seen_at=s.last_seen_at, expires_at=s.expires_at,
-        current=s.id == current_id,
-    )
-
-
-async def _user_out(ctx: Ctx, user: User, email: str) -> UserOut:
-    return UserOut(
-        id=user.id,
-        kind=user.kind,
-        email=email,
-        status=user.status,
-        display_name=await user_display_name(ctx, user),
-        has_password=bool(user.password_hash),
-    )
+_session_out = session_out
+_user_out = user_out
 
 
 async def _auth_out(
@@ -265,7 +256,9 @@ async def auth_oauth_start(
         forbid_demo(ctx)
     else:
         check_origin_if_present(request, ctx.settings)
-    url, state, challenge, nonce, ttl = await start_oauth(ctx, provider, body.mode, body.next, body.app_path)
+    url, state, challenge, nonce, ttl = await start_oauth(
+        ctx, provider, body.mode, body.next, body.app_path, body.app_challenge
+    )
     _set_oauth_cookie(response, ctx.settings, nonce, ttl, cross_site_post=(provider == "apple"))
     return OAuthStartOut(
         provider=provider,
@@ -275,6 +268,23 @@ async def auth_oauth_start(
         code_challenge=challenge,
         expires_in=ttl,
     )
+
+
+def _app_redirect(settings: Settings, **params: str) -> Response:
+    """303 to the app's deep link (fixed in settings, never taken from the request)."""
+    return RedirectResponse(f"{settings.app_deeplink}?{urlencode(params)}", status_code=303)
+
+
+async def _finish_app_login(ctx: Ctx, provider: str, code: str, verifier: str, app_challenge: str) -> Response:
+    """Social login started by the app: resolve the account, hand back a one-time code (the app exchanges it)."""
+    try:
+        info = await exchange_code(ctx, provider, code, verifier)
+        user, _, _, _, is_new = await complete_oauth_login(ctx, info, web_session=False)
+    except AppError as exc:
+        return _app_redirect(ctx.settings, error=exc.code, provider=provider)
+    app_code = await make_app_code(ctx.db, user.id, app_challenge)
+    await ctx.audit("auth.app_code", actor_id=user.id, target=f"user:{user.id}", detail={"provider": provider})
+    return _app_redirect(ctx.settings, code=app_code, provider=provider, new="1" if is_new else "0")
 
 
 async def _handle_oauth_callback(
@@ -296,6 +306,8 @@ async def _handle_oauth_callback(
                 st_row, _ = await consume_oauth_state(ctx, provider, state, check_nonce_cookie=check_nonce_cookie)
                 app_path = st_row.app_path
                 next_path = st_row.next_path
+                if st_row.app_challenge:
+                    return _app_redirect(ctx.settings, error="cancelled", provider=provider)
             except AppError:
                 pass
         if wants_html:
@@ -319,6 +331,9 @@ async def _handle_oauth_callback(
         link_user = await ctx.db.get(User, session.user_id)
         if link_user is None or link_user.status != "active":
             raise AppError(401, "UNAUTHENTICATED")
+
+    if state_row.app_challenge:
+        return await _finish_app_login(ctx, provider, code, verifier, state_row.app_challenge)
 
     info = await exchange_code(ctx, provider, code, verifier)
 

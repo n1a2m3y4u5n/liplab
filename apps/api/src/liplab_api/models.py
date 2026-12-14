@@ -4,7 +4,15 @@ from __future__ import annotations
 from .db import Base
 from .jobs.models import Job
 from .modules.adaptive.models import Confusion, ItemRating, SkillEstimate, Staircase
-from .modules.auth.models import AuthIdentity, AuthSession, LoginAttempt, OAuthState, User
+from .modules.auth.models import (
+    AppAuthCode,
+    AuthIdentity,
+    AuthSession,
+    LoginAttempt,
+    OAuthState,
+    RefreshToken,
+    User,
+)
 from .modules.content.models import Item, ItemPhoneme, Phoneme
 from .modules.billing.models import BillingEvent
 from .modules.entitlements.models import EntitlementGrant, EntitlementWouldBlock, FeatureFlag, UsageCount
@@ -12,7 +20,7 @@ from .modules.hearing.models import HearingProfile, SoundCheck
 from .modules.homework.models import Homework
 from .modules.learners.models import LearnerProfile
 from .modules.practice.models import PracticeLogDigest, PracticeLogSession
-from .modules.privacy.models import Consent
+from .modules.privacy.models import Consent, DeletionRequest
 from .modules.review.models import SrsCard
 from .modules.sharing.models import CareLink, LinkCode
 from .modules.support.models import SupportAttachment, SupportMessage, SupportTicket
@@ -21,6 +29,8 @@ from .security.audit import AuditLog
 from .security.keyring import KeyRingEntry
 
 __all__ = [
+    "AppAuthCode",
+    "RefreshToken",
     "Attempt",
     "AuditLog",
     "AuthIdentity",
@@ -30,6 +40,7 @@ __all__ = [
     "CareLink",
     "Confusion",
     "Consent",
+    "DeletionRequest",
     "EntitlementGrant",
     "EntitlementWouldBlock",
     "FeatureFlag",
