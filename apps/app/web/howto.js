@@ -1371,9 +1371,9 @@ const SCREEN_GUIDES = {
         prefer: 'left',
       },
       {
-        selector: '#c4-link, #c4-qr',
-        targetLabel: '링크 보내기와 카메라 코드 단추',
-        title: '링크나 QR 코드로 바로 보여 줘요',
+        selector: '#c4-link, [data-link]',
+        targetLabel: '링크 보내기 단추',
+        title: '링크로 바로 보여 줘요',
         body: '받는 사람은 앱을 깔거나 로그인하지 않아도 휴대폰으로 바로 읽어요.',
       },
     ],
@@ -1438,8 +1438,8 @@ const SCREEN_GUIDES = {
       {
         selector: '#r2-tr',
         targetLabel: '조건별 기록 막대',
-        title: '속도와 소음별 기록을 비교해 봐요',
-        body: '0.75배속과 보통 속도, 조용한 곳과 소음 환경의 차이를 한눈에 봐요.',
+        title: '속도별 기록을 비교해 봐요',
+        body: '느린 속도와 보통 속도의 차이를 한눈에 봐요.',
       },
       {
         selector: '.dc3-trend',

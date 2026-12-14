@@ -8,7 +8,7 @@ import { USER } from '../data.js';
 import { haptic } from '../motion.js';
 import { applyLearning } from '../learn-store.js';
 import { TOP_CONFUSED } from './dc3-extra.js';
-import { CONDITIONS, DOW, recordState, isRest, weeksData, dateSpan, blankCard } from './t4-records.js';
+import { DOW, recordState, weeksData, dateSpan, blankCard } from './t4-records.js';
 import { hardWords } from './r3-hard-words.js';
 import authClient from '../auth-client.js';
 
@@ -16,18 +16,12 @@ export const nd = true;
 
 // 보고서의 이름: 로그인한 사람의 이름(없으면 기본 이름)
 const who = () => { const u = authClient.getCachedSession?.()?.user; const n = (u?.displayName || '').trim(); return n && n !== '나' ? n : USER.name; };
-const times = (f, t) => (t > f ? `${t - f}번 더` : t < f ? `${f - t}번 덜` : '그대로');
 
 function daysPart(weeks) {
   const four = weeks.slice(1); const n = four.reduce((a, w) => a + w.did, 0);
   const today = new Date();
   return `<p class="n-t-body">4주 동안 ${n}일 연습했어요</p>
     <div class="nr-month" role="img" aria-label="${four.map((w) => `${w.name} ${w.did}일`).join(', ')}"><div class="nr-month__row is-name">${DOW.map((d) => `<span>${d}</span>`).join('')}</div>${four.map((w) => `<div class="nr-month__row">${w.days.map((d) => (d.date > today ? '<span></span>' : `<span><i class="${d.on ? 'is-on' : ''}${d.today ? ' is-today' : ''}"></i></span>`)).join('')}</div>`).join('')}</div>`;
-}
-function changePart(now) {
-  const at = (n) => `left:calc(var(--dot) / 2 + (100% - var(--dot)) * ${n / 10})`;
-  return `<div class="nr-then"><p class="n-t-sub n-c-sub">10번 중 맞힌 횟수</p><p class="nr-then__key n-t-sub-b" aria-hidden="true"><i></i>4주 전<i class="is-now"></i>${now}</p></div>
-    ${CONDITIONS.map((c) => `<div class="nr-gain" role="img" aria-label="${c.name} 4주 전 ${c.from}번, ${now} ${c.to}번"><p><span class="n-t-body">${c.name}</span><b class="n-t-body-b">${times(c.from, c.to)}</b></p><div class="nr-gain__line"><u style="left:calc(var(--dot) / 2 + (100% - var(--dot)) * ${Math.min(c.from, c.to) / 10});width:calc((100% - var(--dot)) * ${Math.abs(c.to - c.from) / 10})"></u><i style="${at(c.from)}">${c.from}</i><i class="is-now" style="${at(c.to)}">${c.to}</i></div></div>`).join('')}`;
 }
 const mixPart = () => [...TOP_CONFUSED].sort((a, b) => b.count - a.count).map((c) => `<div class="nr-mix"><span class="n-t-body-b">${esc(c.a)}</span><span class="n-t-body-b">${esc(c.b)}</span><p class="n-t-body n-num">${c.count}번 헷갈렸어요</p></div>`).join('');
 function wordsPart() {
@@ -38,15 +32,15 @@ function wordsPart() {
 }
 
 function paper(state, off) {
-  const weeks = weeksData(state); const now = isRest(state) ? '지난주' : '지금';
+  const weeks = weeksData(state);
   const part = (id, title, html) => {
     const on = !off.has(id);
     return `<section class="nr-sec${on ? '' : ' is-off'}" data-sec="${id}"><div class="nr-sec__head"><h3 class="n-t-body-b">${title}</h3><button type="button" class="nr-sec__pick" role="switch" aria-checked="${on}" aria-label="${title} 넣기">${on ? '' : '<span class="n-t-sub">넣지 않아요</span>'}<i>${on ? nIcon('check') : ''}</i></button></div>${on ? `<div class="nr-sec__body">${html}</div>` : ''}</section>`;
   };
   return `<article class="nr-paper" id="nr-paper" aria-label="병원에 보여 줄 종이">
     <header class="nr-paper__head"><div><h2 class="n-t-card">최근 4주 연습 기록</h2><p class="n-t-body-b">${esc(who())} 님</p></div><p class="n-t-sub n-c-sub">${dateSpan(weeks[1].start, new Date())}</p></header>
-    <div class="nr-paper__two">${part('days', '연습한 날', daysPart(weeks))}${part('change', `4주 전과 ${now}`, changePart(now))}</div>
-    <div class="nr-paper__two">${part('mix', '자주 헷갈린 소리', mixPart())}${part('words', '어려웠던 말', wordsPart())}</div>
+    <div class="nr-paper__two">${part('days', '연습한 날', daysPart(weeks))}${part('mix', '자주 헷갈린 소리', mixPart())}</div>
+    <div class="nr-paper__two">${part('words', '어려웠던 말', wordsPart())}</div>
     <footer class="n-t-sub n-c-sub">연습을 모은 참고 자료예요. <br class="nr-phone">청력검사가 아니에요.</footer>
   </article>`;
 }

@@ -1,6 +1,6 @@
 // C4 · 함께 카드 (피그마 확정 · 카드 한 장 그대로) — '나와 대화하는 법'을 받는 사람이 보는 모습 그대로 보여 주고 고치고 보낸다
-// 상황: 보기 · 고치기(휴대폰·태블릿은 줄마다 빼기, PC는 누른 줄이 그 자리에서 입력 칸) · 한 줄 고치는 중 · 말 더 넣기 · 링크 보내기 · 카메라 코드 · 받는 사람이 연 모습
-// ?view=edit|more|line|code|open 으로 그 모습을 바로 열 수 있다
+// 상황: 보기 · 고치기(휴대폰·태블릿은 줄마다 빼기, PC는 누른 줄이 그 자리에서 입력 칸) · 한 줄 고치는 중 · 말 더 넣기 · 링크 보내기 · 받는 사람이 연 모습
+// ?view=edit|more|line|open 으로 그 모습을 바로 열 수 있다
 import { nButton, openAsk, esc } from '../nd.js';
 import { toast } from '../components.js';
 import { haptic } from '../motion.js';
@@ -20,17 +20,6 @@ const makeLink = (lines) => {
 };
 const title = () => `<span class="nc-br">${esc(ownerName())} 님과</span> <span class="nc-br">대화하는 법</span>`;
 
-/** 카메라 코드 자리에 놓는 예시 그림. 진짜 코드가 아니라서 가운데에 '예시'라고 적는다 */
-function codeArt() {
-  const N = 25; let seed = 20261211; const on = [];
-  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
-  const eye = (x, y, ox, oy) => { const a = x - ox; const b = y - oy; if (a < -1 || b < -1 || a > 7 || b > 7) return null; if (a < 0 || b < 0 || a > 6 || b > 6) return false; return a === 0 || b === 0 || a === 6 || b === 6 || (a > 1 && a < 5 && b > 1 && b < 5); };
-  for (let y = 0; y < N; y += 1) for (let x = 0; x < N; x += 1) {
-    const r = rnd() < 0.47; const e = eye(x, y, 0, 0) ?? eye(x, y, N - 7, 0) ?? eye(x, y, 0, N - 7);
-    if (e ?? r) on.push(`M${x} ${y}h1v1h-1z`);
-  }
-  return `<div class="nc-code__art" role="img" aria-label="카메라 코드 예시 그림"><svg viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges" aria-hidden="true"><path d="${on.join('')}"/></svg><span class="n-t-body-b">예시</span></div>`;
-}
 
 export function render() { return '<div class="nc-tg"></div>'; }
 
@@ -71,11 +60,11 @@ export function mount(root, ctx) {
     </section>
     <section class="nc-tg__tools nc-mob">${edit
     ? `${nButton({ label: '저장', kind: 'main', block: true, attrs: { 'data-save-all': true } })}<div class="nc-tg__pair">${closeBtn()}${nButton({ label: '말 더 넣기', attrs: { 'data-more': true } })}</div>`
-    : `<p class="n-t-sub n-c-sub nc-tg__note">받는 사람은 로그인하지 않고 볼 수 있어요.</p>${nButton({ label: '링크 보내기', kind: 'main', block: true, disabled: !lines.length, attrs: { 'data-link': true } })}<div class="nc-tg__pair">${closeBtn()}${nButton({ label: '고치기', attrs: { 'data-edit': true } })}${nButton({ label: '카메라 코드', disabled: !lines.length, attrs: { 'data-code': true } })}</div>`}</section>
+    : `<p class="n-t-sub n-c-sub nc-tg__note">받는 사람은 로그인하지 않고 볼 수 있어요.</p>${nButton({ label: '링크 보내기', kind: 'main', block: true, disabled: !lines.length, attrs: { 'data-link': true } })}<div class="nc-tg__pair">${closeBtn()}${nButton({ label: '고치기', attrs: { 'data-edit': true } })}</div>`}</section>
     <section class="nc-tg__side nc-pc" aria-label="더 넣고 보내기">
       <h2 class="n-t-card">더 넣을 수 있는 말</h2>
       <div class="nc-list">${moreHtml()}${nButton({ label: '한 줄 더 쓰기', block: true, attrs: { 'data-write': true } })}</div>
-      <div class="nc-tg__send"><p class="n-t-sub n-c-sub">받는 사람은 로그인하지 않고 볼 수 있어요.</p>${nButton({ label: '링크 보내기', kind: edit ? 'plain' : 'main', block: true, disabled: !lines.length, attrs: { 'data-link': true } })}${nButton({ label: '카메라 코드 보여 주기', block: true, disabled: !lines.length, attrs: { 'data-code': true } })}</div>
+      <div class="nc-tg__send"><p class="n-t-sub n-c-sub">받는 사람은 로그인하지 않고 볼 수 있어요.</p>${nButton({ label: '링크 보내기', kind: edit ? 'plain' : 'main', block: true, disabled: !lines.length, attrs: { 'data-link': true } })}</div>
     </section>`;
   };
 
@@ -91,26 +80,21 @@ export function mount(root, ctx) {
       <div class="nc-edit__where"><div class="nc-edit__acts">${closeBtn()}${nButton({ label: '빼기', disabled: !line || !lines.includes(line), attrs: { 'data-out-line': true } })}</div></div>
     </form>`;
 
-  /* ── 화면 가득: 카메라 코드 · 받는 사람이 연 모습 ── */
-  const codeView = () => `<div class="nc-code">
-      <div class="nc-code__say"><h1 class="nc-code__title">${'<span class="nc-br">휴대폰 카메라로</span> <span class="nc-br">비춰 주세요</span>'}</h1><p class="n-t-body n-c-sub nc-pc">카메라로 비추면 이 카드가 열려요.</p></div>
-      <div class="nc-code__box">${codeArt()}</div>
-      <div class="nc-code__acts">${closeBtn({ kind: 'white' })}</div>
-    </div>`;
+  /* ── 화면 가득: 받는 사람이 연 모습 ── */
   const openView = () => `<div class="nc-open">
       <div class="nc-open__head"><h1 class="nc-open__title">${title()}</h1></div>
       <ol class="nc-open__rows" role="list">${lines.map((l, i) => `<li><span class="n-num" aria-hidden="true">${i + 1}</span><span>${esc(l.text)}</span></li>`).join('')}</ol>
       <div class="nc-open__foot"><img src="./brand/lockup-ko.svg" alt="립랩">${closeBtn({ kind: 'white' })}</div>
     </div>`;
 
-  const VIEWS = { card: cardView, edit: cardView, more: moreView, line: lineView, code: codeView, open: openView };
+  const VIEWS = { card: cardView, edit: cardView, more: moreView, line: lineView, open: openView };
   const draw = (focus) => {
     ends.forEach((f) => f()); ends = [];
     if (pcMq.matches && (view === 'more' || view === 'line')) view = 'edit';
     if (!VIEWS[view]) view = 'card';
     if (view === 'edit' && pcMq.matches && !lines.includes(line)) line = lines[0] ?? null;
     if (view === 'line' && !line) line = lines[0] ?? newLine();
-    app.dataset.layout = view === 'code' || view === 'open' ? 'full' : 'sub';
+    app.dataset.layout = view === 'open' ? 'full' : 'sub';
     wrap.dataset.view = view; wrap.innerHTML = VIEWS[view]();
     const inline = wrap.querySelector('.nc-tg__in');
     if (inline) {
@@ -163,7 +147,7 @@ export function mount(root, ctx) {
       if (!v) { wrap.querySelector('[data-box]').classList.add('is-error'); ta.setAttribute('aria-invalid', 'true'); ta.focus(); haptic('err'); return; }
       line.text = v; if (!lines.includes(line)) lines.push(line);
       commit(); toast('저장했어요'); haptic('ok'); show('edit');
-    } else if (hit('[data-out-line]')) { lines = lines.filter((l) => l !== line); line = null; show('edit'); } else if (hit('[data-edit]')) { line = null; show('edit'); } else if (hit('[data-more]')) show('more', 'h1'); else if (hit('[data-link]')) link(); else if (hit('[data-code]')) { if (view === 'edit') commit(); show('code', '[data-close-view]'); } else if (hit('[data-open]')) show('open', '[data-close-view]'); else if (hit('[data-close-view]')) back();
+    } else if (hit('[data-out-line]')) { lines = lines.filter((l) => l !== line); line = null; show('edit'); } else if (hit('[data-edit]')) { line = null; show('edit'); } else if (hit('[data-more]')) show('more', 'h1'); else if (hit('[data-link]')) link(); else if (hit('[data-open]')) show('open', '[data-close-view]'); else if (hit('[data-close-view]')) back();
   });
   const back = () => {
     if (view === 'line' || view === 'more') { line = null; show('edit'); } else { reload(); show('card'); }

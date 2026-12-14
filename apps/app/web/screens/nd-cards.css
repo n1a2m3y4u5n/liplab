@@ -243,19 +243,8 @@
 .app[data-screen="C4"][data-layout="full"] .nc-tg { display: block; height: auto; min-height: 0; transform: none; }
 
 /* 카메라 코드 */
-.nc-code { display: flex; flex-direction: column; min-height: 100dvh; padding: var(--n-top) var(--n-pad-x) calc(var(--n-safe-b) + 32px); gap: 32px; background: var(--n-card); color: var(--n-ink); }
-.nc-code__say { margin-top: auto; }
-.nc-code__title { font-size: var(--n-fs-title); font-weight: 700; line-height: 1.28; letter-spacing: -0.045em; }
-.nc-code__box { margin-bottom: auto; }
-.nc-code__art { position: relative; width: min(100%, 520px, 60dvh); aspect-ratio: 1; display: grid; place-items: center; background: var(--n-screen); border-radius: var(--n-r-card); }
-.nc-code__art svg { width: 81.8%; height: 81.8%; display: block; fill: var(--n-ink); }
-.nc-code__art > span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 8px 16px; background: var(--n-screen); border-radius: var(--n-r-btn); }
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
-  .nc-code { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 0; height: 100dvh; min-height: 600px; padding: 56px; }
-  .nc-code__say { margin: 0; align-self: center; display: flex; flex-direction: column; gap: 20px; }
-  .nc-code__title { font-size: var(--n-fs-practice); line-height: 1.1; letter-spacing: -0.02em; }
-  .nc-code__title > .nc-br, .nc-open__title > .nc-br { display: block; }
-  .nc-code__box { grid-column: 2; grid-row: 1 / span 2; margin: 0; display: grid; place-items: center; padding-left: 56px; }
+  .nc-open__title > .nc-br { display: block; }
 }
 
 /* 받는 사람이 연 모습 */
@@ -289,11 +278,6 @@
   .nc-edit__top { flex: 0 0 236px; padding-top: 20px; padding-bottom: 20px; }
   .nc-tg:not([data-view="line"]) { height: auto; min-height: 100dvh; transform: none; }
   .nc-tg__card, .nc-tg__body { flex: 1 0 auto; overflow: visible; }
-  .nc-tg__body, .nc-tg__more, .nc-code, .nc-open { padding-top: 20px; }
-  .nc-tg__tools, .nc-code, .nc-open { padding-bottom: 20px; }
-  .nc-code { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto; gap: 20px; }
-  .nc-code__say { margin: 0; }
-  .nc-code__title > .nc-br { display: block; }
-  .nc-code__box { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin: 0; }
-  .nc-code__art { width: calc(100dvh - 40px); }
+  .nc-tg__body, .nc-tg__more, .nc-open { padding-top: 20px; }
+  .nc-tg__tools, .nc-open { padding-bottom: 20px; }
 }

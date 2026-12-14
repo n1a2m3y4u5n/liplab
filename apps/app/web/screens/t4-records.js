@@ -20,12 +20,6 @@ const SAMPLE = {
   normal: { count: [5, 5, 6, 6, 7], effort: [4, 4, 3, 3, 2], days: [[1, 3, 4], [1, 3, 4], [0, 2, 3, 5], [1, 2, 4], [1, 2, 3]] },
   rest: { count: [5, 6, 6, 7, null], effort: [4, 3, 3, 2, null], days: [[1, 3, 4], [1, 3, 4], [0, 2, 3, 5], [1, 2, 4], []] },
 };
-/** 4주 전과 지금: 10번 중 맞힌 횟수 (병원 보고서) */
-export const CONDITIONS = [
-  { name: '시끄러운 곳에서', from: 2, to: 6 },
-  { name: '조용한 곳에서', from: 7, to: 9 },
-  { name: '처음 듣는 목소리', from: 5, to: 7 },
-];
 
 /** 받침이 있으면 앞 것, 없으면 뒤 것. 자음 이름(시옷·지읒…)은 모두 받침이 있고 모음은 없다 */
 export function josa(word, withEnd, noEnd) {

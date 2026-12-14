@@ -361,6 +361,7 @@
   .nr-r4:not(.is-empty) { gap: 20px; }
   .nr-paper { --dot: 32px; padding: 32px; }
   .nr-paper__two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; margin-top: 20px; padding-top: 20px; border-top: 1.5px solid var(--n-line); }
+  .nr-paper__two > .nr-sec:only-child { grid-column: 1 / -1; }
   .nr-sec { margin-top: 0; padding-top: 0; border-top: 0; }
   .nr-sec__pick::after { inset: -8px -8px -12px; }
   .nr-month__row { min-height: 32px; }
