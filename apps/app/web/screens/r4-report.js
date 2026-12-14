@@ -13,7 +13,7 @@ import authClient from '../auth-client.js';
 export const nd = true;
 
 // 보고서의 이름: 로그인한 사람의 이름(없으면 기본 이름)
-const who = () => { const u = authClient.getCachedSession?.()?.user; const n = (u?.displayName || '').trim(); return n && n !== '나' ? n : USER.name; };
+const who = () => { const u = authClient.getCachedSession?.()?.user; const n = (u?.displayName || '').trim(); return n && n !== '나' ? n : (USER.name || ''); };
 
 /* ───────── 내 기록만 (예시 기록은 섞지 않는다) ───────── */
 const DAY = 86400000;
@@ -71,7 +71,7 @@ function paper(rec, off) {
     return `<section class="nr-sec${on ? '' : ' is-off'}" data-sec="${id}"><div class="nr-sec__head"><h3 class="n-t-body-b">${title}</h3><button type="button" class="nr-sec__pick" role="switch" aria-checked="${on}" aria-label="${title} 넣기">${on ? '' : '<span class="n-t-sub">넣지 않아요</span>'}<i>${on ? nIcon('check') : ''}</i></button></div>${on ? `<div class="nr-sec__body">${html}</div>` : ''}</section>`;
   };
   return `<article class="nr-paper" id="nr-paper" aria-label="병원에 보여 줄 종이">
-    <header class="nr-paper__head"><div><h2 class="n-t-card">최근 4주 연습 기록</h2><p class="n-t-body-b">${esc(who())} 님</p></div><p class="n-t-sub n-c-sub">${dateSpan(rec.start, new Date())}</p></header>
+    <header class="nr-paper__head"><div><h2 class="n-t-card">최근 4주 연습 기록</h2><p class="n-t-body-b">${who() ? `${esc(who())} 님` : '나'}</p></div><p class="n-t-sub n-c-sub">${dateSpan(rec.start, new Date())}</p></header>
     <div class="nr-paper__two">${part('days', '연습한 날', daysPart(weeks))}${part('mix', '자주 헷갈린 소리', mixPart(rec.confused))}</div>
     <div class="nr-paper__two">${part('words', '어려웠던 말', wordsPart(rec.words))}</div>
     <footer class="n-t-sub n-c-sub">연습을 모은 참고 자료예요. <br class="nr-phone">청력검사가 아니에요.</footer>

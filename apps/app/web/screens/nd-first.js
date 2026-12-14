@@ -12,9 +12,10 @@ import { picture } from './nd-first-art.js';
 const lines = (t) => (Array.isArray(t) ? t.map(esc).join(' <br class="nf-br">') : esc(t));
 export const logo = '<img class="nf-logo" src="./brand/lockup-ko.svg" alt="립랩" width="99" height="40" />';
 
+/** 내 계정 이름. 아직 없으면(소셜 가입 직후 '나' 등) 빈 글자 — 호출하는 쪽이 '님' 없이 쓴다 */
 export function userName() {
   const name = (authClient.getCachedSession().user?.displayName || '').trim();
-  return name && name !== '나' ? name : USER.name;
+  return name && name !== '나' ? name : (USER.name || '');
 }
 
 /* ───────── 로그인 쪽 ───────── */
@@ -95,6 +96,8 @@ export const NOT_EXAM = '<p class="nf-foot__note n-t-sub">청력검사가 아니
 export const START_POINTS = ['눈으로 먼저', '소리 알아차리기', '소리 구별', '낱말·문장', '실생활 듣기'];
 const DEFAULT_POINT = 3;
 /** 소리 체크에서 나온 시작점. 아직 안 했으면 '낱말·문장'(설정의 '내 듣기 정보'와 같은 값) */
+/** 소리 체크를 했는지(건너뛰었으면 false = 기본 시작점) */
+export const hasStartPoint = () => { const v = get('startPoint', null); return Number.isInteger(v) && v >= 0 && v < START_POINTS.length; };
 export const startPoint = () => { const v = Number(get('startPoint', DEFAULT_POINT)); return v >= 0 && v < START_POINTS.length ? v : DEFAULT_POINT; };
 /** heard/sounds: 들렸는지 답하기, right/words: 낱말 고르기. 짧은 체크는 '낱말·문장'까지만 정한다 */
 export function saveStartPoint({ heard, sounds, right, words, full }) {
