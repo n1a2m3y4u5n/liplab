@@ -124,3 +124,10 @@ def test_recorded_consent_version_matches_the_published_documents() -> None:
     from liplab_api.modules.auth.service import TERMS_VERSION
 
     assert DOCS["terms"].current.key == DOCS["privacy"].current.key == TERMS_VERSION
+
+
+def test_public_html_pages_forbid_proxy_script_injection(h: Harness) -> None:
+    for path in ("/terms", "/privacy", "/contact", "/terms/history", "/account/delete"):
+        r = h.client.get(path)
+        assert "no-transform" in r.headers["cache-control"], path
+    assert "no-transform" not in h.client.get("/legal/legal.css").headers["cache-control"]
