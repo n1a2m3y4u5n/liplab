@@ -2,7 +2,8 @@
 
     GET  /health                    {"status","ready","version","models","loadSeconds","threads","pool"}
     POST /v1/score?text=<sentence>  body: 16 kHz mono 16-bit WAV (≤ 1 MB), header X-Scorer-Token
-                                    → 200 result (service.score_wav) · 503 {"status":"abstain","abstain":"busy"}
+                                    → 200 result (service.score_wav, incl. "heard") · 503 {"status":"abstain","abstain":"busy"}
+    POST /v1/recognize              same body/header, no sentence → 200 {"status":"heard","heard":{text,…}} or an abstain
 
 Binds 127.0.0.1 unless LIPLAB_SCORER_BIND says otherwise (a separate machine on a private network; the token
 is then mandatory whatever the environment). The request line is never logged (the query holds the sentence); logs carry outcome counts and
@@ -124,8 +125,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802
         url = urlsplit(self.path)
-        if url.path != "/v1/score":
+        if url.path not in ("/v1/score", "/v1/recognize"):
             return self._json(404, {"error": "not_found"})
+        recognize = url.path == "/v1/recognize"
         sent = self.headers.get("X-Scorer-Token", "")
         if not hmac.compare_digest(sent.encode(), self.server.token.encode()):
             return self._json(401, {"error": "unauthorized"})
@@ -143,7 +145,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(503, {"status": "abstain", "abstain": "loading"})
         t0 = time.perf_counter()
         try:
-            result = pool.submit(data, text, timeout_s=self.server.request_timeout_s)
+            result = pool.submit(data, text, timeout_s=self.server.request_timeout_s, recognize=recognize)
         except Busy:
             log.info("score outcome=busy")
             return self._json(503, {"status": "abstain", "abstain": "busy"})
@@ -152,6 +154,6 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(500, {"status": "abstain", "abstain": "error"})
         finally:
             del data
-        outcome = result["status"] if result["status"] == "scored" else f"abstain:{result['abstain']}"
+        outcome = result["status"] if result["status"] in ("scored", "heard") else f"abstain:{result['abstain']}"
         log.info("score outcome=%s ms=%d infer_ms=%s", outcome, int((time.perf_counter() - t0) * 1000), result["timing"]["inferMs"])
         self._json(200, result)

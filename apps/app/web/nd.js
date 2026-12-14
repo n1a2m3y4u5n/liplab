@@ -103,11 +103,40 @@ export function markAnswer(el, state, text) {
 const FX_BUBBLES = [[16, 90, 12], [34, 220, 8], [60, 140, 14], [80, 270, 10], [48, 330, 9]];
 function answerFx(state) {
   const sea = state === 'reveal' ? '' : `<span class="n-ans-fx__sea"><svg class="n-ans-fx__wave" viewBox="0 0 200 16" preserveAspectRatio="none"><path d="M0 8C12.5 2 12.5 2 25 8S37.5 14 50 8 62.5 2 75 8 87.5 14 100 8 112.5 2 125 8 137.5 14 150 8 162.5 2 175 8 187.5 14 200 8V16H0Z"/></svg></span>${FX_BUBBLES.map(([x, d, z]) => `<i class="n-ans-fx__b" style="--x:${x}%;--d:${d}ms;--z:${z}px"></i>`).join('')}`;
-  const mark = state === 'wrong'
-    ? '<path d="M28 28L72 72" pathLength="1"/><path d="M72 28L28 72" pathLength="1"/>'
-    : '<circle cx="50" cy="50" r="38" pathLength="1" transform="rotate(-90 50 50)"/>';
-  return `<span class="n-ans-fx is-${state}" aria-hidden="true">${sea}<svg class="n-ans-fx__mark" viewBox="0 0 100 100">${mark}</svg></span>`;
+  const id = `pm${++pencilId}`;
+  const tilt = (Math.random() * 10 - 5).toFixed(1); // 칠 때마다 조금씩 다르게 기운다
+  const parts = (state === 'wrong' ? PENCIL_X : PENCIL_O).map((p, i) => `<mask id="${id}-${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><path d="${p.line}" pathLength="1" stroke-width="${p.reach}" style="--d:${p.delay}ms;--t:${p.dur}ms"/></mask><path class="n-ans-fx__lead" d="${p.shape}" mask="url(#${id}-${i})"/>`).join('');
+  return `<span class="n-ans-fx is-${state}" aria-hidden="true">${sea}<svg class="n-ans-fx__mark" viewBox="0 0 100 100"><g transform="rotate(${tilt} 50 50)">${parts}</g></svg></span>`;
 }
+
+/* 색연필 O·X: 손으로 그은 중심선과 필압(굵기)을 한 번만 계산해 '굵기가 변하는 획 모양'으로 만든다.
+   그리는 순서는 획마다 mask 안의 선을 stroke-dashoffset 으로 드러내고, 결(종이 알갱이)은 motion.css 의 작은 무늬 그림을 mask 로 씌운다 */
+let pencilId = 0;
+const sstep = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
+function pencilStroke(at, width, t0, t1, { capA = true, capB = true, delay, dur, n = 44, seed = 1 }) {
+  let r = seed; const rnd = () => ((r = (r * 16807) % 2147483647) / 2147483647);
+  const c = [], w = [];
+  for (let i = 0; i <= n; i++) { const t = t0 + ((t1 - t0) * i) / n; c.push(at(t)); w.push(width(t) * (0.92 + 0.16 * rnd())); }
+  const L = [], R = [], f = (v) => v.toFixed(1);
+  c.forEach(([x, y], i) => {
+    const [ax, ay] = c[Math.max(0, i - 1)], [bx, by] = c[Math.min(n, i + 1)];
+    const dx = bx - ax, dy = by - ay, k = Math.hypot(dx, dy) || 1, h = (w[Math.max(0, i - 1)] + w[i] * 2 + w[Math.min(n, i + 1)]) / 8;
+    L.push([x - (dy / k) * h, y + (dx / k) * h]); R.push([x + (dy / k) * h, y - (dx / k) * h]);
+  });
+  const cap = (p, q) => `A${f(Math.hypot(p[0] - q[0], p[1] - q[1]) / 2)} ${f(Math.hypot(p[0] - q[0], p[1] - q[1]) / 2)} 0 0 1 ${f(q[0])} ${f(q[1])}`;
+  const shape = `M${L.map((p) => `${f(p[0])} ${f(p[1])}`).join('L')}${capB ? cap(L[n], R[n]) : `L${f(R[n][0])} ${f(R[n][1])}`}L${R.reverse().map((p) => `${f(p[0])} ${f(p[1])}`).join('L')}${capA ? cap(R[n], L[0]) : ''}Z`;
+  return { shape, line: `M${c.map((p) => `${f(p[0])} ${f(p[1])}`).join('L')}`, reach: f(Math.max(...w) + 3), delay, dur };
+}
+// O: 왼쪽 위에서 시작해 반시계로 한 바퀴 조금 넘게(1.1바퀴), 살짝 찌그러진 타원, 끝은 시작보다 안쪽으로 들어와 겹친다. 0.45초 한 획
+const O_AT = (t) => { const th = (-115 - 396 * t) * (Math.PI / 180), k = 1 + 0.035 * Math.sin(2 * th + 1) - 0.06 * t, tl = -0.2; const x = 36 * k * Math.cos(th), y = 31 * k * Math.sin(th); return [50 + x * Math.cos(tl) - y * Math.sin(tl), 51 + x * Math.sin(tl) + y * Math.cos(tl)]; };
+const O_W = (t) => 7.5 * (0.4 + 0.6 * sstep(0, 0.12, t)) * (1 - 0.6 * sstep(0.82, 1, t)) * (0.9 + 0.1 * Math.sin(9 * t));
+const PENCIL_O = [pencilStroke(O_AT, O_W, 0, 0.855, { capB: false, delay: 80, dur: 378, seed: 3 }), pencilStroke(O_AT, O_W, 0.84, 1, { capA: false, delay: 458, dur: 72, n: 10, seed: 5 })];
+// X: 약간 휜 두 획. 첫 획은 눌러 시작해 끝이 가늘게 빠지고, 둘째 획은 가볍게 시작해 끝이 뭉툭하다. 0.2초씩
+const quad = (a, m, b) => (t) => [(1 - t) ** 2 * a[0] + 2 * (1 - t) * t * m[0] + t * t * b[0], (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * m[1] + t * t * b[1]];
+const PENCIL_X = [
+  pencilStroke(quad([27, 26], [46, 56], [75, 75]), (t) => 8 * (0.55 + 0.45 * sstep(0, 0.15, t)) * (1 - 0.7 * sstep(0.7, 1, t)), 0, 1, { delay: 80, dur: 200, n: 24, seed: 7 }),
+  pencilStroke(quad([73, 25], [54, 53], [27, 76]), (t) => 6.5 * (0.35 + 0.65 * sstep(0, 0.25, t)) * (1 - 0.2 * sstep(0.9, 1, t)), 0, 1, { delay: 310, dur: 200, n: 24, seed: 9 }),
+];
 
 /* ───────── 고르기 · 켜고 끄기 · 목록 · 입력 ───────── */
 export function nPick({ options, value, label, id, cls = '' }) {

@@ -1,10 +1,11 @@
 // G1 · 입모양 퀴즈 (피그마 '놀이' 83:1546 시작 · 54:8229 문제 · 85:17612 끝)
 // 60초 동안 소리 없이 입 모양만 보고 맞힌다. 세 번 이어서 맞히면 3초가 늘어난다.
-import { nButton, appear } from '../nd.js';
+import { nButton, appear, esc } from '../nd.js';
 import { faceSpeed, getHint } from '../nd-face.js';
 import { haptic } from '../motion.js';
 import { SPEED_QUIZ_ITEMS } from './play-gm1-data.js';
 import { getBest, setBest, getLipShapeHint } from './play-gm1-shared.js';
+import { stageFor, stageTag, quizStageOfBand, logRound } from '../curriculum.js';
 import {
   QUIZ_ART, nTicks, nRules, nBest, playStart, playDone, nWords, bindWords, nScoreBars,
   openPlaySettings, runLipQuiz, withRo,
@@ -23,8 +24,10 @@ function shufflePool(items) {
   return arr;
 }
 
-const startHtml = (best) => playStart({
-  title: '입모양 퀴즈', exit: EXIT, art: QUIZ_ART(330), h: 432, ht: 700,
+// 단계(docs/app/curriculum-ui.md): 문항 b(1~4)는 말 빠르기와 짝 → 1 천천히 · 2 보통 · 3 빠르게. 얼굴 빠르기도 단계에 맞춘다
+const STAGE_RATE = [0.8, 1, 1.2];
+const startHtml = (best, stage) => playStart({
+  title: '입모양 퀴즈', exit: EXIT, art: QUIZ_ART(330), h: 432, ht: 700, under: `<p class="npl-stagetag n-t-body-b">${esc(stageTag('quiz', stage))}</p>`,
   parts: [
     `<div class="npl-clock"><span class="npl-clock__sec">60초</span>${nTicks(60)}</div>`,
     best > 0 ? nBest({ label: '내 최고 기록', value: `${best}개` }) : '',
@@ -32,17 +35,20 @@ const startHtml = (best) => playStart({
   ],
 });
 
-export const render = () => `<div id="gq-slot">${startHtml(getBest('quiz', 0))}</div>`;
+export const render = (ctx) => `<div id="gq-slot">${startHtml(getBest('quiz', 0), stageFor(ctx, 'quiz'))}</div>`;
 
 export function mount(root, ctx) {
   const slot = root.querySelector('#gq-slot');
   const demoSec = Number(ctx.query.get('sec'));
   const startSec = Number.isFinite(demoSec) && demoSec >= 5 && demoSec <= 60 ? demoSec : 60;
   let stop = null;
+  const stage = stageFor(ctx, 'quiz');
+  const pool = SPEED_QUIZ_ITEMS.filter((x) => quizStageOfBand(x.b) === stage);
 
   const showResult = ({ score, missed, hits }) => {
     const prev = getBest('quiz', 0); const isNew = score > 0 && setBest('quiz', score);
     const clean = score > 0 && !missed.length;
+    if (score + missed.length > 0) logRound({ k: 'quiz', s: stage, n: score + missed.length, ok: score });
     const title = isNew ? '새 최고 기록이에요!' : clean ? '하나도 안 틀렸어요!' : score >= 10 ? '입모양을 정말 잘 읽었어요!' : score > 0 ? '끝까지 집중했어요!' : '천천히 감을 잡았어요';
     const rows = missed.length ? missed.slice(0, 3).map((m) => ({ text: m.w, note: `${withRo(m.picked)} 골랐어요` })) : hits.slice(0, 3).map((w) => ({ text: w }));
     slot.innerHTML = playDone({
@@ -59,8 +65,8 @@ export function mount(root, ctx) {
   const startPlay = () => {
     stop?.();
     stop = runLipQuiz(slot, {
-      items: shufflePool(SPEED_QUIZ_ITEMS), loop: true, startSec, bonus: true, no3d: ctx.query.get('no3d') === '1', exit: EXIT,
-      rate: faceSpeed, hint: { on: getHint, text: getLipShapeHint },
+      items: shufflePool(pool.length ? pool : SPEED_QUIZ_ITEMS), loop: true, startSec, bonus: true, no3d: ctx.query.get('no3d') === '1', exit: EXIT,
+      rate: () => (Number(faceSpeed()) || 1) * STAGE_RATE[stage - 1], hint: { on: getHint, text: getLipShapeHint },
       settings: (gear, hooks) => openPlaySettings(gear, { hint: true, ...hooks }), onDone: showResult,
     });
   };

@@ -54,6 +54,18 @@ def test_score_round_trip(srv, caplog):
     assert "물" not in logs and "%EB" not in logs and "raw" not in logs and "band" not in logs
 
 
+def test_recognize_round_trip_and_logs_carry_no_text(srv, caplog):
+    caplog.set_level(logging.INFO, logger="liplab.scorer")
+    status, body = call(srv, path="/v1/recognize", body=wav_bytes(speech_like()), headers=ok_headers())
+    assert status == 200 and body["status"] == "heard" and body["heard"]["text"]
+    logs = " ".join(r.getMessage() for r in caplog.records)
+    assert "outcome=heard" in logs and body["heard"]["text"] not in logs
+
+
+def test_recognize_needs_the_token(srv):
+    assert call(srv, path="/v1/recognize", body=b"RIFF", headers={"Content-Type": "audio/wav"})[0] == 401
+
+
 @pytest.mark.parametrize(
     "headers,want",
     [

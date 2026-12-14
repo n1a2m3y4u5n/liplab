@@ -70,6 +70,19 @@ class RecheckOut(_FromScorer):
     t1: float | None = None
 
 
+class HeardOut(_FromScorer):
+    """'이렇게 들렸어요': the scorer model's own free reading of the recording, written as Hangul **as pronounced**
+    (밥을 → 바블), not spelled. Derived from the learner's speech: returned in this response only, never logged or stored.
+    No language model and no spelling step, so it can be misspelt; ``confidence`` (mean best-path probability, 0..1)
+    and ``dropped`` (sounds that fit no syllable) tell how shaky the reading was."""
+
+    text: str = Field(max_length=600)
+    syllables: int = Field(ge=0, le=600)
+    dropped: int = Field(default=0, ge=0, le=600)
+    confidence: float | None = Field(default=None, ge=0, le=1)
+    form: Literal["pronounced"] = "pronounced"
+
+
 class ScorerOut(_FromScorer):
     status: Literal["scored", "abstain"]
     band: Band | None = None
@@ -77,8 +90,29 @@ class ScorerOut(_FromScorer):
     therapist: TherapistOut | None = None
     quality: ScoreQualityOut | None = None
     recheck: list[RecheckOut] = Field(default_factory=list, max_length=2)
+    heard: HeardOut | None = Field(default=None, description="What the model heard; absent when the audio never reached the model.")
     scorer_version: str | None = Field(default=None, max_length=80)
     timing: ScoreTimingOut | None = None
+
+
+class RecognizeOut(_FromScorer):
+    """The scorer's answer without a target sentence: ``heard`` or an abstention (signal reasons, or busy/unavailable here)."""
+
+    status: Literal["heard", "abstain"]
+    heard: HeardOut | None = None
+    abstain: AbstainReason | None = None
+    quality: ScoreQualityOut | None = None
+    scorer_version: str | None = Field(default=None, max_length=80)
+    timing: ScoreTimingOut | None = None
+
+
+class SpeakingHeardOut(ApiModel):
+    duration_ms: int
+    peak_dbfs: float
+    active_level_dbfs: float | None
+    active_ratio: float
+    clipped: bool
+    recognition: RecognizeOut = Field(description="A reading or an abstention, never an error.")
 
 
 class SpeakingCheckOut(ApiModel):
