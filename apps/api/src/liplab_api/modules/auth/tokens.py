@@ -154,10 +154,16 @@ async def revoke_by_refresh(db: AsyncSession, refresh_token: str) -> uuid.UUID |
     ).scalar_one_or_none()
     if row is None:
         return None
+    now = utcnow()
+    # Only the device's *current* refresh token can log it out. A rotated-away (used) or expired token must not: an
+    # attacker who got hold of one stale token could otherwise force-log-out the live session (griefing). Reuse of a
+    # token to *authenticate* is still caught in rotate() (that path revokes, as it signals theft).
+    if row.used_at is not None or row.expires_at <= now:
+        return None
     session = await db.get(AuthSession, row.session_id)
     if session is None or session.revoked_at is not None:
         return None
-    session.revoked_at = utcnow()
+    session.revoked_at = now
     await db.commit()
     return session.id
 

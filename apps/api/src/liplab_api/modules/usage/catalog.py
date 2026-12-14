@@ -49,6 +49,10 @@ class Int:
 @dataclass(frozen=True)
 class Tok:
     n: int
+    # ``strict`` id fields (a tapped element id, a setting value) must not carry a contact-number-shaped run: those are
+    # free of long numbers in the real app, so a value holding 7+ digits (a phone/card/resident number typed in by a
+    # crafted client) is refused. Build ids and dates (``av`` "2026.12.15…", a date-based ``pid``) are not strict.
+    strict: bool = False
 
 
 @dataclass(frozen=True)
@@ -99,7 +103,7 @@ EVENTS: dict[str, dict[str, Spec]] = {
     "app_state": {"to": Pick(("bg", "fg"))},
     # where they are and how long (sent when they leave a screen; ``screen`` carries the route, ids replaced by ':id')
     "screen": {"ms": Int(0, 3_600_000), "from": Tok(64), "via": Pick(("tap", "back", "load", "auto"))},
-    "tap": {"id": Tok(48), "n": Int(1, 200)},
+    "tap": {"id": Tok(48, strict=True), "n": Int(1, 200)},
     # practice: start, question, quit point, finish
     "practice_start": {"kind": Pick(KINDS), "pid": Tok(24), "step": Tok(24), "n": Int(0, 500)},
     "practice_end": {"kind": Pick(KINDS), "n": Int(0, 500), "ok": Int(0, 500), "ms": Int(0, 14_400_000)},
@@ -120,7 +124,7 @@ EVENTS: dict[str, dict[str, Spec]] = {
     },
     "net": {"online": Flag(), "type": Tok(12)},
     # settings changes: ``key`` is a setting name from the app's fixed list, ``val`` an option name or a number
-    "setting": {"key": Tok(32), "val": Tok(24)},
+    "setting": {"key": Tok(32), "val": Tok(24, strict=True)},
     "consent": {"level": Pick(("full", "errors"))},
 }
 
@@ -128,6 +132,11 @@ EVENTS: dict[str, dict[str, Spec]] = {
 def _mask_number(m: re.Match[str]) -> str:
     run = m.group(0)
     return "#" if sum(c.isdigit() for c in run) >= 7 else run
+
+
+def _has_contact_number(value: str) -> bool:
+    """True if the string holds a 7+ digit run (phone/card/resident number), even with separators like 010-1234-5678."""
+    return any(sum(c.isdigit() for c in m.group(0)) >= 7 for m in _NUM_RUN.finditer(value))
 
 
 def clean_text(value: str, n: int) -> str:
@@ -154,9 +163,11 @@ def _fit(spec: Spec, value: Any) -> Any:
             return value
         raise ValueError
     if isinstance(spec, Tok):
-        if isinstance(value, str) and len(value) <= spec.n and _ID.fullmatch(value):
-            return value
-        raise ValueError
+        if not (isinstance(value, str) and len(value) <= spec.n and _ID.fullmatch(value)):
+            raise ValueError
+        if spec.strict and _has_contact_number(value):  # phone/card/resident number in a free id field: refuse
+            raise ValueError
+        return value
     if isinstance(spec, Cid):
         if isinstance(value, str) and len(value) <= spec.n and _CID.fullmatch(value):
             return value

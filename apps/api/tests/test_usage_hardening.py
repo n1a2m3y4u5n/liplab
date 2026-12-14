@@ -67,6 +67,9 @@ REJECTED_EVENTS = [
     ("tap", {"id": "name is 홍길동"}),                              # space + name
     ("tap", {"id": "abc\n"}),                                       # trailing control char (fullmatch blocks it)
     ("tap", {"id": "<img src=x onerror=alert(1)>"}),                # brackets/quotes never allowed
+    ("tap", {"id": "010-1234-5678"}),                               # a phone number shaped id (digits pass _ID, so refuse the run)
+    ("tap", {"id": "01012345678"}),                                 # ... with no separators either
+    ("setting", {"key": "pref.size", "val": "01012345678"}),        # a phone number as a setting value
     # version fields must keep their shape: a spaced sentence smuggled through the space allowance is refused
     ("session_start", {"app": "web", "os": "call me at the office please"}),
     ("session_start", {"app": "web", "br": "my browser is old"}),

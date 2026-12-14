@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Request, Response
 
 from ...deps import Ctx, Principal, current_principal, get_anon_ctx, get_ctx, user_rate_limit
 from ...errors import AppError
+from ...security.crypto import blind_index
 from ...security.csrf import check_origin_if_present
 from ...security.edge import read_capped
 from ...security.ratelimit import ip_limit, ip_subject
@@ -82,6 +83,10 @@ async def support_create_ticket(
         request.app.state.limiter.check("support.create.user", str(principal.user.id))
     else:
         request.app.state.limiter.check("support.create.ip", ip_subject(ctx.ip))
+        if body.email:  # same per-address cap as the web /contact form, keyed by blind index (never the raw address)
+            request.app.state.limiter.check(
+                "support.create.email", blind_index(ctx.settings.bidx_key_bytes, body.email)
+            )
 
     ticket, lookup_token = await create_ticket(
         ctx,
