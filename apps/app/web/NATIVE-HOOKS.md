@@ -46,3 +46,7 @@ window.dispatchEvent(new Event('liplab:native-ready'));
 - 안전 영역: `nd.css`의 `--n-safe-b`·`--n-safe-l`·`--n-safe-r`, 위는 `--n-top`(`env(safe-area-inset-*)`). `index.html`에 `viewport-fit=cover`.
 - 키보드: `device.js`가 키보드가 떠 있으면 `<html class="is-kb">`(아래 탭 막대 숨김)·가려진 입력칸을 보이는 곳으로 올림. 기기 쪽 Keyboard 플러그인은 `resize: 'native'`(또는 기본값)로 두면 된다.
 - 오프라인: 못 올린 연습 기록은 `localStorage['liplab.outbox']`에 모았다가 `online` 이벤트 때 올린다(`learn-store.js` `flushOutbox`). 기기 쪽 Network 플러그인이 연결 상태를 알면 `window.dispatchEvent(new Event('online'))`을 보내 주면 된다.
+
+## 안드로이드 앱에서 실제로 잇는 곳
+- `native/native.js` 의 `installBackButton()` 이 Capacitor `App.addListener('backButton')` 을 `LIPLAB_NATIVE.onBack` 으로 잇고, `exitApp()` 은 `App.exitApp()` 을 부른다. `native/boot.js` 가 앱 안에서만 화면보다 먼저 부른다.
+- 기기 글자 배율을 정확히 아는 쪽은 `document.documentElement.dataset.bigText = '150' | '200'` 과 `dataset.bigTextFixed = '1'` 을 함께 넣으면 device.js 의 어림 재기를 건너뛴다.

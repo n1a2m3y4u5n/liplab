@@ -3,6 +3,7 @@
 // - 틀: 휴대폰 아래 4탭(+ 위 설정), PC 왼쪽 사이드바, 집중 화면 위 진행 막대.
 // - 처음 열면 round4/loading2 기반 로딩 화면이 나온 뒤 오늘 화면으로 간다.
 
+import './native/boot.js'; // 앱(Capacitor) 안에서만 동작. 웹에서는 아무 일도 안 함
 import { ROUTES, ROUTE_MAP, matchRoute } from './routes.js';
 import { iconButton, progress, setProgress, enhance, installPressFeedback, closeAllOverlays, toast } from './components.js';
 import { initTheme, mountThemeSwitcher } from './theme.js';

@@ -1,6 +1,7 @@
 // 말하기 녹음 · 변환 · 발음 참고 호출 (작업 WIRE)
 // 마이크(MediaRecorder) → 소리 크기(AnalyserNode) → 16kHz 모노 WAV → API speaking/check → '참고' 결과(점수 숫자 없음)
 import { api, ensureLearner } from './api-client.js';
+import { keepAwake, haptic } from './native/native.js'; // 앱에서만 동작(웹은 조용히 무시)
 
 const MAX_MS = 12000; // 서버 제한 15초보다 짧게 끊는다
 
@@ -58,6 +59,7 @@ export function startRecording(stream, { onLevel, onAutoStop } = {}) {
   } catch { /* 크기 막대만 못 그린다 */ }
   const t0 = performance.now();
   rec.start(250);
+  keepAwake(true); haptic('tap');
   let stopped = false;
   const timer = setTimeout(() => { if (!stopped) onAutoStop?.(); }, MAX_MS);
   const cleanup = () => {
@@ -66,6 +68,7 @@ export function startRecording(stream, { onLevel, onAutoStop } = {}) {
     cancelAnimationFrame(raf);
     try { ctx?.close(); } catch { /* ignore */ }
     stream.getTracks().forEach((t) => t.stop());
+    keepAwake(false);
   };
   return {
     stop() {
