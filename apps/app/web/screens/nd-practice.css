@@ -105,3 +105,5 @@
   .np-cmp.np-mouth .n-face { --np-y: -43%; --np-s: 1.86; }
   .np-pairs6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* 기기 글자가 아주 클 때: 소리 짝이 칸 밖으로 나가지 않게 줄을 바꾼다 */
+html:is([data-text-scale], [data-big-text]) .np-pair__set { flex-wrap: wrap; white-space: normal; min-width: 0; }

@@ -191,7 +191,7 @@
 .np2-blank { display: inline-block; vertical-align: middle; width: 110px; height: 28px; border-radius: 10px; background: var(--n-blue-soft); }
 .np2-riddle[data-phase="play"] .n-choose { padding-top: 20px; }
 .np2-riddle .n-choose .n-answers { flex: none; grid-auto-rows: 84px; gap: 10px; }
-html[data-text-scale] .np2-riddle .n-choose .n-answers { grid-auto-rows: 90px; }
+html:is([data-text-scale], [data-big-text]) .np2-riddle .n-choose .n-answers { grid-auto-rows: 90px; }
 .np2-riddle .n-answer { gap: 4px; padding: 4px 12px; min-height: 0; }
 .np2-riddle .n-answer__text { white-space: nowrap; }
 .np2-rankbtns { margin-top: 12px; }
@@ -203,7 +203,7 @@ html[data-text-scale] .np2-riddle .n-choose .n-answers { grid-auto-rows: 90px; }
   .np2-riddle .np2-face__box { min-height: 300px; }
   .np2-blank { width: 170px; height: 38px; border-radius: var(--n-r-btn); }
   .np2-riddle[data-phase="play"] .n-choose { padding-top: 40px; }
-  .np2-riddle .n-choose .n-answers, html[data-text-scale] .np2-riddle .n-choose .n-answers { grid-auto-rows: 137px; gap: 20px; }
+  .np2-riddle .n-choose .n-answers, html:is([data-text-scale], [data-big-text]) .np2-riddle .n-choose .n-answers { grid-auto-rows: 137px; gap: 20px; }
   .np2-riddle .n-answer { gap: 8px; }
   .np2-rankbtns { margin-top: 20px; }
   .np2-done.np2-riddle .np2-marks { gap: 12px; }
@@ -212,7 +212,7 @@ html[data-text-scale] .np2-riddle .n-choose .n-answers { grid-auto-rows: 90px; }
 }
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .np2-riddle[data-phase="play"] .n-choose { padding-top: 48px; }
-  .np2-riddle .n-choose .n-answers, html[data-text-scale] .np2-riddle .n-choose .n-answers { margin-top: clamp(28px, 11.3vh, 102px); flex: 1; grid-auto-rows: minmax(96px, 1fr); gap: 12px; }
+  .np2-riddle .n-choose .n-answers, html:is([data-text-scale], [data-big-text]) .np2-riddle .n-choose .n-answers { margin-top: clamp(28px, 11.3vh, 102px); flex: 1; grid-auto-rows: minmax(96px, 1fr); gap: 12px; }
   .np2-done.np2-riddle:not(.is-rank) .np2-marks { flex-wrap: wrap; justify-content: flex-start; gap: 12px; }
   .np2-done.np2-riddle:not(.is-rank) .np2-tile { flex: none; width: calc((100% - 24px) / 3); height: clamp(100px, 18.2vh, 164px); border-radius: var(--n-r-card); }
   .np2-done.np2-riddle.has-prev .np2-marks { column-gap: 24px; }
@@ -247,7 +247,7 @@ html[data-text-scale] .np2-riddle .n-choose .n-answers { grid-auto-rows: 90px; }
 .np2-tip { position: absolute; width: 0; height: 0; }
 .np2-tip svg { position: absolute; width: 13px; height: 22px; right: -3px; top: -11px; overflow: visible; transform: rotate(var(--a)); transform-origin: calc(100% - 3px) 50%; }
 @media (max-width: 599.98px) {
-  html[data-text-scale] .np2-bldg { margin: 0 -4px; width: calc(var(--mw) * 1% + 8px); }
+  html:is([data-text-scale], [data-big-text]) .np2-bldg { margin: 0 -4px; width: calc(var(--mw) * 1% + 8px); }
 }
 @media (min-width: 600px) {
   .np2-route[data-phase="play"] .n-stage { padding-bottom: 56px; }
@@ -365,8 +365,8 @@ html[data-text-scale] .np2-riddle .n-choose .n-answers { grid-auto-rows: 90px; }
 /* 좁은 PC·누운 태블릿: 제목이 그림 속 물건에 걸리지 않게 작게 */
 @media (min-width: 1024px) and (max-width: 1279.98px) and (orientation: landscape) { .is-sound .np2-pic__head .n-stage__q, .is-caption .np2-pic__head .n-stage__q { font-size: var(--n-fs-card); } }
 /* 랭킹전은 아래 단추나 제목이 한 줄 더 있어서 답과 질문을 조금 낮춘다 */
-html[data-text-scale] .np2-riddle .n-choose .n-answers:has(~ .np2-rankbtns) { grid-auto-rows: 84px; }
+html:is([data-text-scale], [data-big-text]) .np2-riddle .n-choose .n-answers:has(~ .np2-rankbtns) { grid-auto-rows: 84px; }
 @media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) {
-  .np2-riddle .n-choose .n-answers:has(~ .np2-rankbtns), html[data-text-scale] .np2-riddle .n-choose .n-answers:has(~ .np2-rankbtns) { grid-auto-rows: 120px; }
+  .np2-riddle .n-choose .n-answers:has(~ .np2-rankbtns), html:is([data-text-scale], [data-big-text]) .np2-riddle .n-choose .n-answers:has(~ .np2-rankbtns) { grid-auto-rows: 120px; }
   .np2-ask__h.is-on ~ .np2-qs .np2-q { min-height: 72px; }
 }

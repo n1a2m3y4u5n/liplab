@@ -51,7 +51,7 @@ export function mount(root, ctx) {
     const it = ITEMS[idx];
     judged = false; t0 = Date.now();
     setNProgress(root.querySelector('#np-progress'), idx + 1, TOTAL);
-    root.querySelector('#np-say').textContent = '';
+    root.querySelector('#np-say').textContent = idx > 0 ? `${TOTAL}문제 중 ${idx + 1}번째예요` : '';
     hint.textContent = it.hint;
     box().outerHTML = answers(it);
     face.stop(); face.setText(it.answer);

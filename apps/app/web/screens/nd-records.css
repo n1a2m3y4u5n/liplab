@@ -235,9 +235,9 @@
 .nr-steps > i:nth-child(1) { height: 16px; } .nr-steps > i:nth-child(2) { height: 24px; } .nr-steps > i:nth-child(3) { height: 32px; } .nr-steps > i:nth-child(4) { height: 40px; } .nr-steps > i:nth-child(5) { height: 48px; }
 @media (max-width: 389.98px) { .nr-trend__weeks > *, .nr-pt > b { font-size: var(--n-fs-sub); } }
 @media (max-width: 599.98px) {
-  html[data-text-scale] .nr-trend__weeks > *, html[data-text-scale] .nr-pt > b { font-size: var(--n-fs-sub); letter-spacing: -0.05em; }
-  html[data-text-scale] .nr-trend__t { white-space: normal; flex-wrap: wrap; column-gap: 12px; row-gap: 0; }
-  html[data-text-scale] .nr-trend__weeks { top: 0; }
+  html:is([data-text-scale], [data-big-text]) .nr-trend__weeks > *, html:is([data-text-scale], [data-big-text]) .nr-pt > b { font-size: var(--n-fs-sub); letter-spacing: -0.05em; }
+  html:is([data-text-scale], [data-big-text]) .nr-trend__t { white-space: normal; flex-wrap: wrap; column-gap: 12px; row-gap: 0; }
+  html:is([data-text-scale], [data-big-text]) .nr-trend__weeks { top: 0; }
 }
 @media (min-width: 600px) {
   .nr-r2__body, .nr-r2__main { gap: 32px; }
@@ -410,3 +410,5 @@
   .nr-paper * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .nr-sec__pick, .nr-sec.is-off, .nr-paper__two:not(:has(.nr-sec:not(.is-off))) { display: none !important; }
 }
+/* 기기 글자가 아주 클 때: 주 이름(이번 주·지난주)이 막대 칸 밖으로 나가지 않게 줄을 바꾼다 */
+html:is([data-text-scale], [data-big-text]) .nr-stack { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
