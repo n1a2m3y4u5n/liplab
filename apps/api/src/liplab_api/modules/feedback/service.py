@@ -22,9 +22,11 @@ async def create_feedback(ctx: Ctx, data: FeedbackIn) -> Feedback:
     device = None
     if data.include_device and data.device is not None:
         device = {k: v for k, v in data.device.model_dump().items() if v}
-    body_enc = device_enc = None
-    if data.body is not None or device:
+    body_enc = device_enc = context_enc = None
+    if data.body is not None or device or data.context is not None:
         await ctx.keys.create(OWNER_FEEDBACK, fid)
+        if data.context is not None:
+            context_enc = await ctx.keys.seal(OWNER_FEEDBACK, fid, "feedback", "context_enc", fid, data.context)
         if data.body is not None:
             body_enc = await ctx.keys.seal(OWNER_FEEDBACK, fid, "feedback", "body_enc", fid, data.body)
         if device:
@@ -42,6 +44,7 @@ async def create_feedback(ctx: Ctx, data: FeedbackIn) -> Feedback:
         app_build=data.app_build,
         body_enc=body_enc,
         device_enc=device_enc,
+        context_enc=context_enc,
         retention_until=now + timedelta(days=ctx.settings.feedback_retention_days),
         created_at=now,
         updated_at=now,
@@ -84,6 +87,7 @@ async def export_user_feedback(db: AsyncSession, keys: KeyRing, user_id: uuid.UU
             "practice_kind": r.practice_kind,
             "entry": r.entry,
             "app_build": r.app_build,
+            "context": None if r.context_enc is None else await keys.open(OWNER_FEEDBACK, r.id, "feedback", "context_enc", r.id, r.context_enc),
             "body": None if r.body_enc is None else await keys.open(OWNER_FEEDBACK, r.id, "feedback", "body_enc", r.id, r.body_enc),
             "device": (
                 None
@@ -100,10 +104,10 @@ async def purge_expired_feedback(db: AsyncSession, keys: KeyRing, now: datetime 
     """보관 기간(retention_until)이 지난 피드백을 지우고 행마다 키도 파기한다. 지운 건수를 돌려준다(호출한 쪽이 commit)."""
     now = now or utcnow()
     rows = (
-        await db.execute(select(Feedback.id, Feedback.body_enc, Feedback.device_enc).where(Feedback.retention_until <= now))
+        await db.execute(select(Feedback.id, Feedback.body_enc, Feedback.device_enc, Feedback.context_enc).where(Feedback.retention_until <= now))
     ).all()
-    for fid, body_enc, device_enc in rows:
-        if body_enc is not None or device_enc is not None:
+    for fid, body_enc, device_enc, context_enc in rows:
+        if body_enc is not None or device_enc is not None or context_enc is not None:
             await keys.destroy(OWNER_FEEDBACK, fid)
     ids = [r[0] for r in rows]
     for i in range(0, len(ids), 500):
@@ -116,7 +120,10 @@ async def purge_user_feedback(db: AsyncSession, keys: KeyRing, user_id: uuid.UUI
     """Account deletion: drop the rows and destroy each row's key (the rows would also go with the user by FK cascade)."""
     sealed = (
         await db.execute(
-            select(Feedback.id).where(Feedback.user_id == user_id, Feedback.body_enc.is_not(None) | Feedback.device_enc.is_not(None))
+            select(Feedback.id).where(
+                Feedback.user_id == user_id,
+                Feedback.body_enc.is_not(None) | Feedback.device_enc.is_not(None) | Feedback.context_enc.is_not(None),
+            )
         )
     ).scalars().all()
     for fid in sealed:
