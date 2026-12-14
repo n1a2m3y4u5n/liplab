@@ -19,6 +19,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from ...deps import Ctx, get_ctx, user_limit, user_rate_limit
 from ...errors import AppError
 from ...security.edge import read_capped
+from ...security.ratelimit import ip_limit
 from ..entitlements.service import release_use, reserve_use
 from ..learners.models import LearnerProfile
 from ..learners.service import require_learner
@@ -84,7 +85,9 @@ QUOTA = "speaking.precise_scores_per_day"
 
 @router.post(
     "/learners/{learner_id}/speaking/check",
-    dependencies=[Depends(user_limit("speaking.score")), Depends(user_limit("speaking.score.day"))],
+    dependencies=[
+        Depends(ip_limit("speaking.score.ip")), Depends(user_limit("speaking.score")), Depends(user_limit("speaking.score.day"))
+    ],
     response_model=SpeakingCheckOut,
     openapi_extra={"requestBody": {"content": {"audio/wav": {"schema": {"type": "string", "format": "binary"}}}, "required": True}},
 )

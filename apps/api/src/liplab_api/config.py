@@ -39,6 +39,14 @@ DEFAULT_RATE_RULES: dict[str, RateRule] = {
     "api.write": RateRule(burst=60, per_sec=1),
     "speaking.score": RateRule(burst=10, per_sec=1 / 6),
     "speaking.score.day": RateRule(burst=300, per_sec=300 / 86400),
+    # IP 기준 그물(작업 SEC): 계정을 여러 개 만들어 계정당 한도를 피하는 것을 막는다. 한 집·한 기관이 IP 하나를 같이 써도
+    # 넉넉하게(말하기 채점 분당 약 20회, 대화 생성 분당 6회·하루 60회).
+    "speaking.score.ip": RateRule(burst=30, per_sec=1 / 3),
+    "gen.ip": RateRule(burst=6, per_sec=6 / 60),
+    "gen.ip.day": RateRule(burst=60, per_sec=60 / 86400),
+    # 정적 파일(deploy/serve.py): 화면·로고는 넉넉히, 3D 얼굴·음성(큰 파일)은 더 좁게. Cloudflare 캐시가 앞에서 대부분 받는다.
+    "static.default": RateRule(burst=600, per_sec=20),
+    "static.media": RateRule(burst=300, per_sec=3),
     "privacy.export": RateRule(burst=2, per_sec=2 / 86400),
     # Practice-log sync (decision 0006): requests per user, and sessions per user (cost = batch size) so a cold backlog
     # of ~1,000 sessions goes up at once but a client cannot grow storage faster than ~1,000 sessions a day.
@@ -105,6 +113,12 @@ class Settings(BaseSettings):
     same_origins: list[str] = ["http://127.0.0.1:8000", "http://localhost:8000"]
     trusted_ip_header: str | None = None  # e.g. "fly-client-ip" behind a trusted proxy; never X-Forwarded-For
     max_body_bytes: int = MAX_BODY_BYTES
+    # 느린 요청(slowloris) 방어(작업 SEC): 본문 조각 사이가 body_idle_s 넘게 비거나, 본문 전체가 body_total_s 안에 다 오지
+    # 않으면 408. 큰 업로드(문의 그림 5MB)를 느린 폰 회선으로 올려도 되는 값.
+    body_idle_s: float = 15.0
+    body_total_s: float = 60.0
+    # API 동시 처리 상한(프로세스 1개 기준): 넘으면 기다리게 두지 않고 503 SERVER_BUSY + Retry-After. 0이면 끔.
+    max_inflight: int = 128
 
     # Sessions (§6.1)
     cookie_secure: bool = True
