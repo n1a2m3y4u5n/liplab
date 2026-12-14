@@ -1,0 +1,205 @@
+/* =====================================================================
+   립랩 앱 · 움직임 공통 층 (motion.css) — 표는 docs/app/motion-map.md
+   - 시간·이징은 아래 --mo-* 만 쓴다. 화면 파일에 ms 나 cubic-bezier 를 직접 쓰지 않는다.
+   - transform·opacity 만 움직인다. 반복 장식 없음. 축하는 흐름마다 한 번.
+   - 움직임 줄이기(html.mo-rm, motion2.js 가 붙임): 미끄러짐을 0 으로, 짧은 페이드만 남긴다.
+   - index.html 에서 가장 뒤에 싣는다(화면 칸 입체감이 화면 css 보다 이겨야 함).
+   ===================================================================== */
+
+:root {
+  --mo-micro: 160ms;
+  --mo-micro-fast: 120ms;
+  --mo-route-in: 280ms;
+  --mo-route-out: 150ms;
+  --mo-tab: 240ms;
+  --mo-sheet: 260ms;
+  --mo-celebrate: 800ms;
+  --mo-stagger: 40ms;
+  --mo-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --mo-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --mo-ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --mo-shift: 28px;
+  --mo-rise: 12px;
+  --mo-pop: 0.6;
+}
+html.mo-rm {
+  --mo-route-in: 140ms;
+  --mo-route-out: 140ms;
+  --mo-tab: 140ms;
+  --mo-sheet: 140ms;
+  --mo-shift: 0px;
+  --mo-rise: 0px;
+  --mo-pop: 1;
+  --mo-stagger: 0ms;
+}
+
+@keyframes mo-in { from { opacity: 0; transform: translate3d(var(--mo-x, 0), var(--mo-y, 0), 0) scale(var(--mo-s, 1)); } }
+@keyframes mo-out { to { opacity: 0; transform: translate3d(var(--mo-x, 0), var(--mo-y, 0), 0) scale(var(--mo-s, 1)); } }
+@keyframes mo-fade-in { from { opacity: 0; } }
+@keyframes mo-fade-out { to { opacity: 0; } }
+@keyframes mo-grow-y { from { transform: scaleY(0); } }
+@keyframes mo-grow-x { from { transform: scaleX(0); } }
+
+/* ---------- 1. 화면 전환: View Transitions ----------
+   아래 탭·옆 메뉴는 이름을 따로 줘서 제자리에 둔다. 바뀌는 건 화면(root) 사진뿐이다. */
+html.mo-vt-active .n-tabs { view-transition-name: mo-tabs; }
+html.mo-vt-active .n-side { view-transition-name: mo-side; }
+::view-transition-group(mo-tabs), ::view-transition-group(mo-side) { animation-duration: var(--mo-micro); }
+::view-transition-old(mo-tabs), ::view-transition-new(mo-tabs), ::view-transition-old(mo-side), ::view-transition-new(mo-side) { animation-duration: var(--mo-micro); }
+
+::view-transition-old(root) { animation: mo-out var(--mo-route-out) var(--mo-ease-in) both; }
+::view-transition-new(root) { animation: mo-in var(--mo-route-in) var(--mo-ease-out) 40ms both; }
+html[data-mo-dir="push"]::view-transition-old(root) { --mo-x: calc(var(--mo-shift) * -0.5); }
+html[data-mo-dir="push"]::view-transition-new(root) { --mo-x: var(--mo-shift); }
+html[data-mo-dir="pop"]::view-transition-old(root) { --mo-x: calc(var(--mo-shift) * 0.5); }
+html[data-mo-dir="pop"]::view-transition-new(root) { --mo-x: calc(var(--mo-shift) * -1); }
+html[data-mo-dir="tab-fwd"]::view-transition-old(root),
+html[data-mo-dir="tab-back"]::view-transition-old(root) { animation-duration: var(--mo-micro-fast); }
+html[data-mo-dir="tab-fwd"]::view-transition-new(root) { --mo-x: calc(var(--mo-shift) * 0.3); animation-duration: var(--mo-tab); }
+html[data-mo-dir="tab-back"]::view-transition-new(root) { --mo-x: calc(var(--mo-shift) * -0.3); animation-duration: var(--mo-tab); }
+html[data-mo-dir="rise"]::view-transition-old(root) { animation-duration: var(--mo-micro); }
+html[data-mo-dir="rise"]::view-transition-new(root) { --mo-s: 0.98; animation-duration: calc(var(--mo-route-in) + 40ms); }
+html.mo-rm::view-transition-old(root), html.mo-rm::view-transition-new(root) { --mo-x: 0px; --mo-s: 1; animation-duration: var(--mo-route-in); }
+
+/* 공유 요소(카드 → 세부 머리) */
+::view-transition-group(mo-hero-card) { animation-duration: var(--mo-route-in); animation-timing-function: var(--mo-ease-out); }
+::view-transition-old(mo-hero-card), ::view-transition-new(mo-hero-card) { height: 100%; object-fit: cover; }
+
+/* View Transition 이 돌 때는 예전 화면 등장(view-in)을 겹쳐 돌리지 않는다 */
+html.mo-vt-active .view.is-entering > * { animation: none !important; }
+
+/* ---------- 2. 화면 전환: 지원하지 않는 곳의 CSS 대체 ---------- */
+.view.is-entering.mo-dir-push > * { --mo-x: var(--mo-shift); animation: mo-in var(--mo-route-in) var(--mo-ease-out) both; }
+.view.is-entering.mo-dir-pop > * { --mo-x: calc(var(--mo-shift) * -1); animation: mo-in var(--mo-route-in) var(--mo-ease-out) both; }
+.view.is-entering.mo-dir-tab-fwd > * { --mo-x: calc(var(--mo-shift) * 0.3); animation: mo-in var(--mo-tab) var(--mo-ease-out) both; }
+.view.is-entering.mo-dir-tab-back > * { --mo-x: calc(var(--mo-shift) * -0.3); animation: mo-in var(--mo-tab) var(--mo-ease-out) both; }
+.view.is-entering.mo-dir-rise > * { --mo-s: 0.98; animation: mo-in var(--mo-route-in) var(--mo-ease-out) both; }
+.view.is-entering.mo-dir-fade > * { animation: mo-fade-in var(--mo-route-in) var(--mo-ease-out) both; }
+.view.is-entering .mo-hero-expand { --mo-s: 0.975; animation: mo-in var(--mo-route-in) var(--mo-ease-out) both; }
+.mo-will-transform { will-change: transform, opacity; }
+/* 전환 뒤 초점을 받은 제목: 마우스로 왔으면 테두리 없이 */
+.view [data-mo-focus]:focus, .view [data-mo-focus]:focus-visible { outline: none !important; } /* 누르는 곳이 아니라 테두리 없음(낭독기는 제목을 읽는다) */
+
+/* ---------- 3. 차례 등장 (탭 첫 화면 카드 · 답 칸 · 막대 · 칸) ---------- */
+:is(.n-page, .n-answers, .n-bars, .n-week, .n-gauge, .nr-letters, .nr-stacks, .nr-days, .nr-map) > :nth-child(2) { --mo-i: 1; }
+:is(.n-page, .n-answers, .n-bars, .n-week, .n-gauge, .nr-letters, .nr-stacks, .nr-days, .nr-map) > :nth-child(3) { --mo-i: 2; }
+:is(.n-page, .n-answers, .n-bars, .n-week, .n-gauge, .nr-letters, .nr-stacks, .nr-days, .nr-map) > :nth-child(4) { --mo-i: 3; }
+:is(.n-page, .n-answers, .n-bars, .n-week, .n-gauge, .nr-letters, .nr-stacks, .nr-days, .nr-map) > :nth-child(5) { --mo-i: 4; }
+:is(.n-page, .n-answers, .n-bars, .n-week, .n-gauge, .nr-letters, .nr-stacks, .nr-days, .nr-map) > :nth-child(6) { --mo-i: 5; }
+:is(.n-page, .n-answers, .n-bars, .n-week, .n-gauge, .nr-letters, .nr-stacks, .nr-days, .nr-map) > :nth-child(7) { --mo-i: 6; }
+:is(.n-bars, .n-week, .n-gauge, .nr-letters, .nr-days, .nr-map) > :nth-child(8) { --mo-i: 7; }
+:is(.n-bars, .n-gauge, .nr-letters, .nr-days, .nr-map) > :nth-child(9) { --mo-i: 8; }
+:is(.n-bars, .n-gauge, .nr-letters, .nr-days, .nr-map) > :nth-child(10) { --mo-i: 9; }
+:is(.n-bars, .n-gauge, .nr-letters, .nr-days, .nr-map) > :nth-child(11) { --mo-i: 10; }
+:is(.n-bars, .n-gauge, .nr-letters, .nr-days, .nr-map) > :nth-child(12) { --mo-i: 11; }
+:is(.n-bars, .n-gauge, .nr-letters, .nr-days, .nr-map) > :nth-child(n+13) { --mo-i: 12; }
+.n-page > :nth-child(n+8) { --mo-i: 6; }
+
+/* 탭 첫 화면(처음 열 때·탭을 옮길 때만): 카드가 위에서부터 차례로 올라온다 */
+html:not(.mo-rm):is([data-mo-dir="tab-fwd"], [data-mo-dir="tab-back"], [data-mo-dir="first"]) .view.is-entering > .n-page > * {
+  --mo-y: var(--mo-rise);
+  animation: mo-in 320ms var(--mo-ease-out) both;
+  animation-delay: calc(var(--mo-i, 0) * var(--mo-stagger) + 40ms);
+}
+
+/* ---------- 4. 문제 화면 ---------- */
+/* 새 문제의 답 칸(처음 열 때 · 다음 문제로 바뀔 때). 판정이 끝난 칸은 다시 올라오지 않는다 */
+.n-choose .n-answers > .n-answer:not(:disabled):not([class*=" is-"]) {
+  --mo-y: 10px;
+  animation: mo-in var(--mo-tab) var(--mo-ease-out) both;
+  animation-delay: calc(var(--mo-i, 0) * var(--mo-stagger));
+}
+/* 틀렸어요: 좌우 3px 로 한 번 짧게(판단을 방해하지 않게) */
+@keyframes mo-wrong { 20% { transform: translateX(-3px); } 50% { transform: translateX(3px); } 80% { transform: translateX(-2px); } }
+html:not(.mo-rm) .n-answer.is-wrong { animation: mo-wrong 240ms linear; }
+
+/* 답 칸 파도 (nd.js markAnswer 가 .n-ans-fx 를 넣는다)
+   맞음: 초록 파도가 아래에서 차오르고(520ms) 거품이 올라와 터지며(700ms) O 가 그려진다(280ms). 끝나면 연한 초록 면으로 멈춘다.
+   틀림: 같은 결의 빨간 파도 + X 두 획. 정답 다시 보여 주기: 파도 없이 면 + O 만 조용히 */
+.n-answer { position: relative; isolation: isolate; overflow: hidden; }
+.n-answer > :not(.n-ans-fx) { position: relative; z-index: 1; }
+.n-answer.is-right, .n-answer.is-wrong { background: var(--n-screen); } /* 면은 파도가 채운다 */
+.n-ans-fx { --fx-wash: var(--n-right-wash); --fx-ink: var(--n-right); position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; }
+.n-ans-fx.is-wrong { --fx-wash: var(--n-wrong-wash); --fx-ink: var(--n-point); }
+.n-ans-fx.is-reveal { background: var(--n-right-bg); animation: mo-fade-in 200ms var(--mo-ease-out) both; }
+.n-ans-fx::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 3px var(--fx-ink); }
+.n-ans-fx__sea { position: absolute; inset: 0; background: var(--fx-wash); animation: fx-rise 520ms var(--mo-ease-out) both; }
+.n-ans-fx__wave { position: absolute; left: 0; bottom: calc(100% - 1px); width: 200%; height: 14px; fill: var(--fx-wash); animation: fx-drift 720ms linear both; }
+.n-ans-fx__b { position: absolute; left: var(--x); bottom: 10%; width: var(--z); height: var(--z); border-radius: 50%; background: color-mix(in srgb, var(--n-screen) 70%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--fx-ink) 60%, transparent); opacity: 0; animation: fx-bubble 700ms var(--mo-ease-out) var(--d) both; }
+.n-ans-fx__mark { position: absolute; left: 50%; top: 50%; height: min(78%, 150px); aspect-ratio: 1; transform: translate(-50%, -50%); fill: none; stroke: var(--fx-ink); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1; opacity: 0.7; }
+.n-ans-fx__mark > * { animation: fx-draw 280ms var(--mo-ease-out) 80ms both; }
+.n-ans-fx.is-wrong .n-ans-fx__mark > * { animation-duration: 170ms; }
+.n-ans-fx.is-wrong .n-ans-fx__mark > :nth-child(2) { animation-delay: 230ms; }
+.n-ans-fx.is-reveal .n-ans-fx__mark > * { animation: none; }
+@keyframes fx-rise { from { transform: translateY(100%); } }
+@keyframes fx-drift { to { transform: translateX(-25%); } }
+@keyframes fx-bubble { 0% { opacity: 0; transform: translateY(0) scale(0.5); } 25% { opacity: 1; } 80% { opacity: 0.95; transform: translateY(-64px) scale(1); } 100% { opacity: 0; transform: translateY(-70px) scale(1.6); } }
+@keyframes fx-draw { from { stroke-dashoffset: 1; } }
+/* 움직임 줄이기: 파도·거품 없이 면이 0.2초에 차오르고 O/X 는 바로 보인다 */
+html.mo-rm .n-ans-fx__wave, html.mo-rm .n-ans-fx__b { display: none; }
+html.mo-rm .n-ans-fx__sea { animation-name: mo-fade-in !important; animation-duration: 200ms !important; }
+html.mo-rm .n-ans-fx__mark > * { animation: none !important; }
+.n-answer .n-result { --mo-y: 6px; animation: mo-in var(--mo-micro) var(--mo-ease-out) both; }
+.n-answer .n-result__mark { --mo-s: var(--mo-pop); animation: mo-in 220ms var(--mo-ease-out) 40ms both; }
+
+/* ---------- 5. 끝난 화면(nDone): 흐름마다 한 번의 축하 ---------- */
+.n-done .n-done__big { --mo-s: 0.92; transform-origin: left bottom; animation: mo-in 420ms var(--mo-ease-out) 80ms both; }
+.n-done .n-bars > i { transform-origin: 50% 100%; animation: mo-grow-y 320ms var(--mo-ease-out) both; animation-delay: calc(160ms + var(--mo-i, 0) * 35ms); }
+.n-done .n-choose > * { --mo-y: 6px; animation: mo-in 280ms var(--mo-ease-out) both; animation-delay: calc(var(--mo-celebrate) * 0.4); }
+
+/* ---------- 6. 숫자·막대가 차오름 (기록 · 오늘) ---------- */
+.n-gauge > i.is-on { transform-origin: 0 50%; animation: mo-grow-x 200ms var(--mo-ease-out) both; animation-delay: calc(var(--mo-i, 0) * 20ms); }
+.n-day.is-done .n-day__mark, .n-day.is-missed .n-day__mark { --mo-s: var(--mo-pop); animation: mo-in 200ms var(--mo-ease-out) both; animation-delay: calc(var(--mo-i, 0) * 30ms); }
+.nr-stack i.is-on { transform-origin: 50% 100%; animation: mo-grow-y 200ms var(--mo-ease-out) both; animation-delay: calc(var(--mo-i, 0) * 50ms); }
+:is(.nr-letters, .nr-map) > * { --mo-s: 0.92; animation: mo-in 200ms var(--mo-ease-out) both; animation-delay: calc(var(--mo-i, 0) * 15ms); }
+.nr-days > * { animation: mo-fade-in 200ms var(--mo-ease-out) both; animation-delay: calc(var(--mo-i, 0) * 12ms); }
+.nt-notice { --mo-y: -6px; animation: mo-in var(--mo-tab) var(--mo-ease-out) both; }
+
+/* ---------- 7. 떠 있는 창 (열기 · 닫기) ---------- */
+.n-over.has-dim { animation: mo-fade-in var(--mo-micro) var(--mo-ease-out) both; }
+.n-over .n-win { --mo-y: 8px; animation: mo-in var(--mo-sheet) var(--mo-ease-out) both; }
+.n-over.is-ask .n-win { --mo-y: 0px; --mo-s: 0.96; animation-duration: 220ms; }
+@media (max-width: 599.98px) { .n-over.is-panel .n-win, .n-over.is-ask .n-win { --mo-y: 32px; --mo-s: 1; } }
+html.mo-rm .n-over .n-win { --mo-y: 0px; --mo-s: 1; }
+.n-over.is-leaving { pointer-events: none; animation: mo-fade-out var(--mo-micro) var(--mo-ease-in) both; }
+.n-over.is-leaving .n-win { animation: mo-out var(--mo-micro) var(--mo-ease-in) both; }
+
+/* ---------- 8. 움직임 줄이기: 끄지 않고 짧은 페이드로 ----------
+   base.css 가 * 에 0.01ms 를 걸어 두므로, 뜻을 전하는 몇 곳만 더 구체적인 선택자로 되살린다. */
+html.mo-rm .n-answer .n-result,
+html.mo-rm .n-done .n-done__big,
+html.mo-rm .n-done .n-choose > *,
+html.mo-rm .n-over .n-win,
+html.mo-rm .n-over.has-dim,
+html.mo-rm .view.is-entering.mo-dir-fade > * {
+  animation-name: mo-fade-in !important;
+  animation-duration: 140ms !important;
+  animation-delay: 0ms !important;
+}
+html.mo-rm .n-over.is-leaving, html.mo-rm .n-over.is-leaving .n-win { animation-name: mo-fade-out !important; animation-duration: 120ms !important; }
+
+/* ---------- 9. 앱 전체 입체감 (B 부드러운 볼록) ----------
+   값은 nd.css 의 --n-raise-*. 누를 수 있는 칸은 볼록(올리면 2px 뜨고 누르면 1px 가라앉음),
+   누를 수 없는 정보 칸은 더 약한 볼록. 고른 상태(파란 테두리)·결과 상태는 원래 모양을 그대로 둔다. */
+:is(.n-btn:not(.is-main):not(.is-text):not(.is-white):not(.is-recording), .n-sq:not(.is-quit), .n-playbtn:not(.is-playing), .n-pick__opt:not([aria-pressed="true"]):not([aria-checked="true"]):not([aria-selected="true"]):not([aria-current="true"]), .np-pair:not(.is-soon), .ns-me, .nr-map button.nr-jamo):not(:disabled) {
+  background: var(--n-raise-face); box-shadow: var(--n-raise-shadow); transition: var(--n-raise-move), background-color 150ms var(--n-ease);
+}
+:is(.n-btn.is-white, .n-sq.is-quit, .n-gear:not([aria-expanded="true"]), .n-answer:not([class*=" is-"]), .nc-item:not([aria-pressed="true"]), .ns-size:not([aria-pressed="true"]):not([aria-checked="true"])):not(:disabled) {
+  background: var(--n-screen); border-color: transparent; box-shadow: var(--n-raise-white); transition: var(--n-raise-move), background-color 150ms var(--n-ease);
+}
+:is(.n-btn.is-main, .n-round:not(.is-white):not(.is-recording)):not(:disabled) {
+  background: var(--n-raise-blue-face); box-shadow: var(--n-raise-blue-shadow); transition: var(--n-raise-move);
+}
+:is(.n-card, .ns-card, .ns-acct, .ns-tile) { box-shadow: var(--n-raise-soft); }
+@media (hover: hover) {
+  :is(.n-btn:not(.is-text), .n-sq, .n-playbtn, .np-pair, .ns-me, .nr-map button.nr-jamo, .n-round, .n-gear, .nc-item, .ns-size):not(:disabled):hover { transform: translateY(-2px); }
+  .n-answer:not([class*=" is-"]):not(:disabled):hover { transform: translateY(-2px); box-shadow: var(--n-raise-white-up), inset 0 0 0 1.5px var(--n-blue); }
+  :is(.n-btn.is-main, .n-round:not(.is-white):not(.is-recording)):not(:disabled):hover { background: var(--n-raise-blue-face); }
+}
+:is(.n-btn:not(.is-main):not(.is-text):not(.is-white), .n-sq:not(.is-quit), .n-playbtn, .n-pick__opt, .np-pair, .ns-me, .nr-map button.nr-jamo):not(:disabled):active {
+  transform: translateY(1px); background: var(--n-raise-face-down); box-shadow: var(--n-raise-shadow-down);
+}
+:is(.n-btn.is-white, .n-sq.is-quit, .n-gear, .n-answer, .nc-item, .ns-size):not(:disabled):active { transform: translateY(1px); box-shadow: var(--n-raise-white-down); }
+:is(.n-btn.is-main, .n-round:not(.is-white)):not(:disabled):active { transform: translateY(1px) scale(0.99); background: var(--n-raise-blue-face); box-shadow: var(--n-raise-blue-down); }
+html.mo-rm :is(.n-btn, .n-sq, .n-playbtn, .n-pick__opt, .np-pair, .ns-me, .nr-jamo, .n-round, .n-gear, .n-answer, .nc-item, .ns-size) { transform: none !important; }
+

@@ -92,9 +92,21 @@ export function markAnswer(el, state, text) {
   if (!el) return;
   el.classList.remove('is-picked', 'is-right', 'is-wrong', 'is-reveal');
   el.querySelector('.n-result')?.remove();
+  el.querySelector(':scope > .n-ans-fx')?.remove();
   if (!state) return;
   el.classList.add(`is-${state}`);
+  if (el.classList.contains('n-answer')) el.insertAdjacentHTML('afterbegin', answerFx(state)); // 지도 건물 같은 다른 칸은 테두리만
   el.insertAdjacentHTML('beforeend', nResult(state, text));
+}
+/* 답 칸 파도: 맞음은 초록 파도 + O, 틀림은 빨간 파도 + X(두 획), 정답 다시 보여 주기는 면 + O 만.
+   움직임은 motion.css 4절. 파도는 미리 만든 물결을 옆으로 흘리고, 칸 모양으로 잘린다 */
+const FX_BUBBLES = [[16, 90, 12], [34, 220, 8], [60, 140, 14], [80, 270, 10], [48, 330, 9]];
+function answerFx(state) {
+  const sea = state === 'reveal' ? '' : `<span class="n-ans-fx__sea"><svg class="n-ans-fx__wave" viewBox="0 0 200 16" preserveAspectRatio="none"><path d="M0 8C12.5 2 12.5 2 25 8S37.5 14 50 8 62.5 2 75 8 87.5 14 100 8 112.5 2 125 8 137.5 14 150 8 162.5 2 175 8 187.5 14 200 8V16H0Z"/></svg></span>${FX_BUBBLES.map(([x, d, z]) => `<i class="n-ans-fx__b" style="--x:${x}%;--d:${d}ms;--z:${z}px"></i>`).join('')}`;
+  const mark = state === 'wrong'
+    ? '<path d="M28 28L72 72" pathLength="1"/><path d="M72 28L28 72" pathLength="1"/>'
+    : '<circle cx="50" cy="50" r="38" pathLength="1" transform="rotate(-90 50 50)"/>';
+  return `<span class="n-ans-fx is-${state}" aria-hidden="true">${sea}<svg class="n-ans-fx__mark" viewBox="0 0 100 100">${mark}</svg></span>`;
 }
 
 /* ───────── 고르기 · 켜고 끄기 · 목록 · 입력 ───────── */
@@ -241,7 +253,13 @@ function openOver(html, { cls, onClose, closeOnBack = true }) {
   over.innerHTML = html;
   const win = over.querySelector('.n-win'); const prev = document.activeElement;
   let closed = false;
-  const close = () => { if (closed) return; closed = true; document.removeEventListener('keydown', onKey, true); over.remove(); onClose?.(); prev?.focus?.({ preventScroll: true }); };
+  // 닫을 때 짧게 사라진다(motion.css 7절). now 면(화면을 떠날 때) 바로 지운다
+  const close = (now) => {
+    if (closed) return; closed = true; document.removeEventListener('keydown', onKey, true);
+    if (now === true) over.remove();
+    else { over.classList.add('is-leaving'); setTimeout(() => over.remove(), 170); }
+    onClose?.(); prev?.focus?.({ preventScroll: true });
+  };
   const onKey = trap(win, close);
   over._close = close;
   over.addEventListener('click', (e) => { if ((closeOnBack && e.target === over) || e.target.closest('[data-close]')) close(); });
@@ -278,7 +296,7 @@ export function openAsk({ title, text = '', body = '', actions = [], onClose } =
   o.over.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (!b) return; const a = actions[Number(b.dataset.act)]; if (!a?.keepOpen) o.close(); a?.onClick?.(e, o.close); });
   return o;
 }
-export function closeNdOverlays() { document.querySelectorAll('#overlay-root .n-over').forEach((o) => o._close?.()); }
+export function closeNdOverlays() { document.querySelectorAll('#overlay-root .n-over').forEach((o) => o._close?.(true)); }
 
 /* ───────── 한 번만 붙이는 눌림 ───────── */
 let installed = false;
