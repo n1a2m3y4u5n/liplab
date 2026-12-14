@@ -205,6 +205,20 @@ html.is-kb .toast-stack { bottom: 20px !important; }
 
 .n-photo { width: 36px; height: 36px; border-radius: var(--n-r-full); overflow: hidden; flex-shrink: 0; background: var(--n-line); }
 .n-photo svg, .n-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* 로그인한 회사 표: 사진 오른쪽 아래 작은 공식 로고(색·테두리는 각 사 가이드, brand-logos.js) */
+.n-me-photo { position: relative; display: inline-flex; flex-shrink: 0; }
+.n-login-mark { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--n-r-full); background: var(--nl-bg); box-shadow: 0 0 0 2px var(--nl-ring, var(--n-screen)), inset 0 0 0 1px var(--nl-line, transparent); }
+.n-login-mark svg { width: 11px; height: 11px; }
+.n-login-mark.is-naver svg { width: 9px; height: 9px; }
+.n-side__item.is-active .n-login-mark { --nl-ring: var(--n-card); }
+@media (hover: hover) { .n-side__item:hover .n-login-mark { --nl-ring: var(--n-card); } }
+.n-login-mark.is-kakao { --nl-bg: #FEE500; }
+.n-login-mark.is-naver { --nl-bg: #03C75A; }
+.n-login-mark.is-google { --nl-bg: #FFFFFF; --nl-line: #747775; }
+.ns-me .n-login-mark, .ns-acct .n-login-mark { --nl-ring: var(--n-card); right: -2px; bottom: -2px; width: 26px; height: 26px; }
+.ns-me .n-login-mark svg, .ns-acct .n-login-mark svg { width: 14px; height: 14px; }
+.ns-me .n-login-mark.is-naver svg, .ns-acct .n-login-mark.is-naver svg { width: 12px; height: 12px; }
+@media (min-width: 600px) { .ns-me .n-login-mark, .ns-acct .n-login-mark { width: 32px; height: 32px; } .ns-me .n-login-mark svg, .ns-acct .n-login-mark svg { width: 17px; height: 17px; } .ns-me .n-login-mark.is-naver svg, .ns-acct .n-login-mark.is-naver svg { width: 14px; height: 14px; } }
 
 /* 새 화면에서는 예전 위쪽 줄들을 쓰지 않는다 */
 .mobile-brand { display: none !important; }

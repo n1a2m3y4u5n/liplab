@@ -4825,6 +4825,14 @@
       "title": "Kind",
       "type": "string"
      },
+     "providers": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Providers",
+      "type": "array"
+     },
      "status": {
       "title": "Status",
       "type": "string"

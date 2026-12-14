@@ -357,6 +357,7 @@ def test_kakao_signup_without_email_works_end_to_end(harness_factory: Harness) -
     user = cb.json()["user"]
     assert user["email"] == ""  # the internal placeholder address is never shown
     assert user["displayName"] == "민수" and user["hasPassword"] is False and user["emailVerified"] is False
+    assert user["providers"] == ["kakao"]  # the app shows the Kakao mark next to the name
     uid = user["id"]
     me = u.get("/auth/session")
     assert me.status_code == 200 and me.json()["user"]["email"] == ""
@@ -378,6 +379,10 @@ def test_kakao_signup_without_email_works_end_to_end(harness_factory: Harness) -
     cb3 = other.get(f"/auth/oauth/kakao/callback?code=code-3&state={s3['state']}")
     assert cb3.status_code == 201, cb3.text
     assert cb3.json()["user"]["id"] != uid
+
+    # the data download does not carry the placeholder address either
+    ex = u.post("/me/export")
+    assert ex.status_code == 200 and "social.liplab.local" not in ex.text and ex.json()["account"]["email"] is None
 
     # deleting: there is no email to retype, so the word 삭제 confirms it (anything else is refused)
     assert u.delete("/me", {"confirmEmail": "kakao-xxxx@social.liplab.local"}).status_code == 403

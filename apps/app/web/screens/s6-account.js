@@ -1,7 +1,7 @@
 // S6 · 계정 (피그마 '설정' 확정 화면)
 // 내 정보 · 비밀번호 · 로그인 방법 · 내 기록 내려받기 · 약관, 오른쪽에 로그인한 기기와 탈퇴하기.
 // 서버 일은 auth-client 가 그대로 한다. ?view=terms 는 약관과 개인정보 안내, ?state=sample 은 서버 없이 보는 본보기.
-import { nButton, nField, nIcon, nPhoto, setShellUser, esc } from '../nd.js';
+import { nButton, nField, nIcon, nMePhoto, setShellUser, esc, loginProvider } from '../nd.js';
 import { toast } from '../components.js';
 import { haptic } from '../motion.js';
 import { isExhibit } from '../exhibit.js';
@@ -13,7 +13,7 @@ import { nsHead, nsRow, nsFolds, bindFolds, nsAsk, askError, setAskError, setFie
 
 export const nd = true;
 
-const PROVIDERS = [{ id: 'kakao', label: '카카오' }, { id: 'naver', label: '네이버' }, { id: 'google', label: '구글' }, { id: 'apple', label: '애플' }];
+const PROVIDERS = [{ id: 'kakao', label: '카카오' }, { id: 'naver', label: '네이버' }, { id: 'google', label: '구글' }];
 const provName = (id) => PROVIDERS.find((p) => p.id === id)?.label ?? id;
 
 /* ───────── 약관과 개인정보 안내 ───────── */
@@ -55,7 +55,9 @@ function sample() {
   };
 }
 
-const card = (name, mail) => `<section class="ns-acct" aria-label="내 계정">${nPhoto('ns-acct__photo')}<div class="ns-acct__text"><h2 class="ns-acct__name n-t-title">${esc(name)}</h2>${mail ? `<p class="ns-acct__mail">${esc(mail)}</p>` : ''}</div></section>`;
+/** 이메일 없는 소셜 계정의 탈퇴 확인 낱말(서버 auth.service.DELETE_CONFIRM_WORD 와 같아야 함) */
+const WORD = '삭제';
+const card = (name, mail, provider = '') => `<section class="ns-acct" aria-label="내 계정">${nMePhoto('ns-acct__photo', provider)}<div class="ns-acct__text"><h2 class="ns-acct__name n-t-title">${esc(name)}</h2>${mail ? `<p class="ns-acct__mail">${esc(mail)}</p>` : ''}</div></section>`;
 const TERMS_ROW = nsRow({ label: '약관과 개인정보 안내', href: '#/settings/account?view=terms' });
 
 /** 이메일로 가입한 사람만(소셜 가입은 해당 없음) 메일 확인이 남았는지 */
@@ -63,7 +65,7 @@ const needsMail = (s) => s.hasPassword && s.user.emailVerified === false;
 
 function signedIn(s) {
   return `<div class="ns-two">
-    <div class="ns-col">${card(authClient.formatAccountLabel(s.user), s.user.email)}
+    <div class="ns-col">${card(authClient.formatAccountLabel(s.user), s.user.email, s.identities?.[0]?.provider || s.user.providers?.[0] || '')}
       <div class="ns-rows ns-acct-rows">${needsMail(s) ? nsRow({ label: '메일 확인하기', attrs: { 'data-do': 'verify' } }) : ''}${nsRow({ label: '내 정보 변경', attrs: { 'data-do': 'info' } })}${s.hasPassword ? nsRow({ label: '비밀번호 변경', attrs: { 'data-do': 'password' } }) : ''}${nsRow({ label: '로그인 방법', attrs: { 'data-do': 'logins' } })}${nsRow({ label: '내 기록 내려받기', attrs: { 'data-do': 'export' } })}${TERMS_ROW}</div></div>
     <section class="ns-group ns-dev" aria-labelledby="s6-dev"><h2 class="n-t-card" id="s6-dev">로그인한 기기</h2>
       <div class="ns-rows">${s.sessions.map((d) => {
@@ -123,7 +125,7 @@ export function mount(root, ctx) {
       next.sessions = sess || []; next.identities = ids?.identities || []; next.hasPassword = Boolean(ids?.hasPassword);
     } catch { /* 못 가져온 것은 아는 만큼만 보여 준다 */ }
     if (!alive) return;
-    s = next; setShellUser({ name: userName(snap) }); paint();
+    s = next; setShellUser({ name: userName(snap), provider: loginProvider(snap) }); paint();
   }
   const ok = (t) => toast(t, { icon: 'check-circle' });
   const bad = (err) => toast(authClient.errorMessage(err), { icon: 'warning' });
@@ -133,14 +135,14 @@ export function mount(root, ctx) {
   function infoWin() {
     const o = nsAsk({
       form: true, title: '내 정보 변경',
-      body: `${nField({ label: '이름', id: 's6-name', value: (s.user.displayName || '').trim(), attrs: { maxlength: 40, autocomplete: 'name' } })}${nField({ label: '이메일', id: 's6-mail', type: 'email', value: s.user.email, attrs: { autocomplete: 'email' } })}${askError()}`,
+      body: `${nField({ label: '이름', id: 's6-name', value: (s.user.displayName || '').trim(), attrs: { maxlength: 40, autocomplete: 'name' } })}${s.user.email ? nField({ label: '이메일', id: 's6-mail', type: 'email', value: s.user.email, attrs: { autocomplete: 'email' } }) : ''}${askError()}`,
       actions: [{ label: '취소' }, {
         label: '저장하기', keepOpen: true,
         onClick: async (e, close) => {
           const nameIn = o.win.querySelector('#s6-name'); const mailIn = o.win.querySelector('#s6-mail'); const name = nameIn.value.trim();
-          setFieldError(nameIn, ''); setFieldError(mailIn, ''); setAskError(o.win, '');
+          setFieldError(nameIn, ''); if (mailIn) setFieldError(mailIn, ''); setAskError(o.win, '');
           if (!name) { setFieldError(nameIn, '이름을 적어 주세요'); nameIn.focus(); return; }
-          if (mailIn.value.trim() !== s.user.email) { setFieldError(mailIn, '이메일은 아직 바꿀 수 없어요'); mailIn.focus(); return; } // 서버에 이메일 바꾸기가 아직 없다
+          if (mailIn && mailIn.value.trim() !== s.user.email) { setFieldError(mailIn, '이메일은 아직 바꿀 수 없어요'); mailIn.focus(); return; } // 서버에 이메일 바꾸기가 아직 없다
           if (name === (s.user.displayName || '').trim()) { close(); return; }
           if (sampleStop()) { close(); return; }
           const b = e.target.closest('button'); b.disabled = true;
@@ -223,16 +225,20 @@ export function mount(root, ctx) {
   };
   function leaveWin() {
     const pw = s.hasPassword;
+    const word = !pw && !s.user.email; // 이메일 없이 소셜로 가입: 다시 적을 주소가 없으니 '삭제'를 적어 확인(서버 DELETE_CONFIRM_WORD)
     const o = nsAsk({
-      title: '탈퇴할까요?', text: '7일 안에는 되돌릴 수 있어요.\n그 뒤에는 기록이 모두 지워져요.',
-      body: pw ? nField({ label: '비밀번호', id: 's6-re', type: 'password', attrs: { autocomplete: 'current-password' } }) : nField({ label: '가입한 이메일', id: 's6-re', type: 'email', placeholder: s.user.email, attrs: { autocomplete: 'email' } }),
+      title: '탈퇴할까요?', text: `7일 안에는 되돌릴 수 있어요.\n그 뒤에는 기록이 모두 지워져요.${word ? `\n확인을 위해 아래 칸에 '${WORD}'를 적어 주세요.` : ''}`,
+      body: pw ? nField({ label: '비밀번호', id: 's6-re', type: 'password', attrs: { autocomplete: 'current-password' } })
+        : word ? nField({ label: `'${WORD}' 적기`, id: 's6-re', attrs: { autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', maxlength: 10 } })
+          : nField({ label: '가입한 이메일', id: 's6-re', type: 'email', placeholder: s.user.email, attrs: { autocomplete: 'email' } }),
       actions: [{ label: '그대로 쓰기' }, {
         label: '탈퇴하기', keepOpen: true,
         onClick: async (e, close) => {
           const i = o.win.querySelector('#s6-re'); const v = i.value;
           setFieldError(i, '');
-          if (!v.trim()) { setFieldError(i, pw ? '비밀번호를 적어 주세요' : '이메일을 적어 주세요'); i.focus(); return; }
-          if (!pw && !EMAIL_RE.test(v.trim())) { setFieldError(i, '주소 뒷부분을 더 적어 주세요'); i.focus(); return; }
+          if (!v.trim()) { setFieldError(i, pw ? '비밀번호를 적어 주세요' : word ? `'${WORD}'를 적어 주세요` : '이메일을 적어 주세요'); i.focus(); return; }
+          if (word && v.trim() !== WORD) { setFieldError(i, `'${WORD}' 두 글자를 그대로 적어 주세요`); i.focus(); return; }
+          if (!pw && !word && !EMAIL_RE.test(v.trim())) { setFieldError(i, '주소 뒷부분을 더 적어 주세요'); i.focus(); return; }
           if (sampleStop()) { close(); return; }
           const b = e.target.closest('button'); b.disabled = true;
           try {

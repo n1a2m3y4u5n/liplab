@@ -97,7 +97,7 @@ export const ROUTES = [
 
   // 인증 · 로그인·가입·복구 (4)
   { id: 'AU1', path: '/auth', title: '로그인', group: '인증 · 로그인과 계정', layout: 'onboard', back: '#/today',
-    summary: '앱 첫 관문: 카카오·네이버·구글·애플 로그인, 이메일로 계속', load: () => import('./screens/au-start.js') },
+    summary: '앱 첫 관문: 카카오·네이버·구글 로그인(공식 로고). 이메일 로그인은 이 기기에서 쓴 적이 있을 때만 작은 링크', load: () => import('./screens/au-start.js') },
   { id: 'AU2', path: '/auth/email', title: '이메일 로그인', group: '인증 · 로그인과 계정', layout: 'onboard', back: '#/auth',
     summary: '이메일·비밀번호 가입과 로그인, 비밀번호 보기, 칸별 오류 안내', load: () => import('./screens/au-email.js') },
   { id: 'AU3', path: '/auth/reset', title: '비밀번호 찾기', group: '인증 · 로그인과 계정', layout: 'onboard', back: '#/auth/email',

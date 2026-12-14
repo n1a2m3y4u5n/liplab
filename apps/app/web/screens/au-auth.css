@@ -210,11 +210,6 @@
   color: #1F1F1F;
   border-color: #747775;
 }
-/* 애플 공식 HIG: #000000 / #FFFFFF */
-.au-social-btn[data-provider="apple"] {
-  background: #000000;
-  color: #FFFFFF;
-}
 
 .au-divider {
   display: flex;
