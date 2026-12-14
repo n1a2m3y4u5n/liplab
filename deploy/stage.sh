@@ -64,7 +64,6 @@ cp "$HERE/fly.next.toml" "$S/fly.next.toml"
 [ -f "$HERE/fly.dev-next.toml" ] && cp "$HERE/fly.dev-next.toml" "$S/fly.dev-next.toml"
 # 전시 모드(EXHIBIT=1): 앱이 켜지면 데모 계정 자동 로그인·사용법 항상·2분 무조작 초기화
 if [ "${EXHIBIT:-0}" = "1" ]; then printf 'window.LIPLAB_EXHIBIT = true;
-' > "$S/web/exhibit-config.js"; else printf '/* 전시 모드 꺼짐 */
-' > "$S/web/exhibit-config.js"; fi  # 파일이 없으면 index.html 의 <script> 가 404(text/plain)로 콘솔 오류
+' > "$S/web/exhibit-config.js"; else rm -f "$S/web/exhibit-config.js"; sed -i '/<script src=".\/exhibit-config.js"><\/script>/d' "$S/web/index.html"; fi   # 전시가 아니면 부르는 줄도 뺀다(404 방지)
 
 du -sh "$S" "$S"/* | sed "s#$S#_stage#"
