@@ -479,6 +479,15 @@ html:is([data-text-scale], [data-big-text]) .npl-answers.is-rows { --npl-rows: 2
   .npl-board .npl-stair__me svg { display: none; }
   .npl-board .npl-stair__me svg + svg { display: block; }
 }
+/* 순위표(태블릿·PC): 내 머리가 늘 계단 칸 안에. 맨 위 칸 높이를 머리 높이만큼 낮추고(가장 낮은 칸 41.7%는 그대로, 사이 간격만 줄임)
+   머리 높이 = 그려진 머리(상자의 74%: 머리카락 꼭대기 y 80.5 ~ 310) = 칸 폭 × 310/228 × 0.74 ≈ 칸 폭 × 1.01. 칸 폭 = (폭 - 사이 4칸) / 5 */
+@media (min-width: 600px) {
+  .npl-board .npl-stairs:has(.is-me) { container-type: size; }
+  .npl-board .npl-stairs:has(.is-me) .npl-stair { --head: calc((100cqw - 40px) / 5 * 1.01); height: calc(41.7cqh + var(--s) * (58.3cqh - var(--head)) / 4); }
+  .npl-board .npl-stairs:has(.is-me) .npl-stair.is-me:not(:last-child) { height: min(calc(41.7cqh + var(--s) * (58.3cqh - var(--head)) / 4 + var(--up)), calc(100cqh - var(--head) - 12px)); }
+}
+/* PC 는 머리가 큰 첫 그림(머리카락 꼭대기 y 2 ~ 310): 칸 폭 × 310/228 ≈ 1.36 */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .npl-board .npl-stairs:has(.is-me) .npl-stair { --head: calc((100cqw - 40px) / 5 * 1.36); } }
 /* 순위표 설정 창의 줄 */
 .npl-boardset .n-switchrow__name { font-weight: 700; }
 .npl-set { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 51px; }
