@@ -451,6 +451,10 @@ html.is-kb .toast-stack { bottom: 20px !important; }
 @media (min-width: 600px) { .n-over.is-ask { place-items: center; padding: 20px; } }
 .n-over.is-ask .n-win { width: 100%; max-width: 440px; }
 .n-win__text { color: var(--n-ink-sub); font-size: var(--n-fs-body); font-weight: 500; line-height: 1.55; letter-spacing: -0.025em; margin-top: 8px; }
+/* consent facts list (legal-links.js healthConsentBody) */
+.n-win__facts { margin: 12px 0 0; display: grid; gap: 10px; }
+.n-win__facts dt { color: var(--n-ink); font-size: var(--n-fs-sub); font-weight: 700; letter-spacing: -0.02em; }
+.n-win__facts dd { margin: 2px 0 0; color: var(--n-ink-sub); font-size: var(--n-fs-sub); font-weight: 500; line-height: 1.5; letter-spacing: -0.02em; }
 @keyframes n-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes n-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 

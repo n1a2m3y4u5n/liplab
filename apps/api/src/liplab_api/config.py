@@ -60,6 +60,7 @@ DEFAULT_RATE_RULES: dict[str, RateRule] = {
     "share.redeem.ip": RateRule(burst=20, per_sec=1 / 60),
     # Support inquiries: anonymous IP 5/hour, signed-in user 20/day
     "support.create.ip": RateRule(burst=5, per_sec=5 / 3600),
+    "support.create.email": RateRule(burst=3, per_sec=3 / 86400),  # 로그인 전 문의(/contact): 같은 주소로 하루 3건
     "support.create.user": RateRule(burst=20, per_sec=20 / 86400),
     "support.upload": RateRule(burst=15, per_sec=15 / 3600),
     "support.lookup": RateRule(burst=20, per_sec=1 / 3),

@@ -116,6 +116,14 @@ function installNative() {
   // 화면 열기 딥링크: kr.liplab.app://open/<경로> → 앱 안 해시 경로로 이동(영문·숫자·-·/ 만 허용)
   const goto = (u) => { const m = /^kr\.liplab\.app:\/\/open(\/[a-z0-9\-/]*)$/.exec(u || ''); if (m) location.hash = `#${m[1]}`; };
   try { window.Capacitor.Plugins.App.addListener('appUrlOpen', ({ url }) => goto(url)); window.Capacitor.Plugins.App.getLaunchUrl?.().then((r) => goto(r?.url)).catch(() => {}); } catch { /* 앱 플러그인 없음 */ }
+  // 약관·개인정보 처리방침·로그인 전 문의(legal-links.js 의 a[data-external]): 앱 안 브라우저로 연다(웹뷰가 앱 밖 페이지로 넘어가지 않게)
+  document.addEventListener('click', (e) => {
+    const a = e.target?.closest?.('a[data-external]');
+    const B = window.Capacitor?.Plugins?.Browser;
+    if (!a || !B || !/^https:\/\//.test(a.href)) return;
+    e.preventDefault();
+    B.open({ url: a.href }).catch(() => { location.href = a.href; });
+  });
   setupChrome();
   setTimeout(hideSplash, 12000); // 첫 화면이 안 그려져도(오류) 로고가 영원히 남지 않게. 보통은 app.js 가 첫 화면 뒤에 바로 숨긴다
   installAssetUi();

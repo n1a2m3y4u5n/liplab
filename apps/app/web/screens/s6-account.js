@@ -9,6 +9,7 @@ import authClient from '../auth-client.js';
 import { USER } from '../data.js';
 import { resetLearning } from '../learn-store.js';
 import { applyPrefs } from './dc1-extra.js';
+import { termsUrl, privacyUrl, NEW_TAB } from '../legal-links.js';
 import { nsHead, nsRow, nsFolds, bindFolds, nsAsk, askError, setAskError, setFieldError, userName, EMAIL_RE } from './nd-settings.js';
 
 export const nd = true;
@@ -17,18 +18,9 @@ const PROVIDERS = [{ id: 'kakao', label: '카카오' }, { id: 'naver', label: '�
 const provName = (id) => PROVIDERS.find((p) => p.id === id)?.label ?? id;
 
 /* ───────── 약관과 개인정보 안내 ───────── */
+// 이용약관·개인정보 처리방침 본문은 서버 페이지(/terms·/privacy, 앱 껍데기 없음)를 새 탭으로 연다(legal-links.js).
+// 여기에는 두 문서로 가는 줄과, 화면마다 붙이지 않기로 한 '알아 둘 점'(결정 0026)만 둔다.
 const TERMS = [
-  ['terms', '이용 약관', [
-    ['립랩은 이런 앱이에요', '소리와 입 모양을 연습하고 글로 소통하도록 도와요.\n의료기기가 아니에요.'],
-    ['무료로 쓰는 것', '카드는 로그인하지 않아도 무료예요.\n유료로 바뀌는 것은 60일 전에 알려 드려요.'],
-    ['기록 지우기', '기록은 언제든 내려받을 수 있어요.\n탈퇴하면 7일 뒤에 모두 지워요.'],
-  ]],
-  ['privacy', '개인정보', [
-    ['저장하는 것', '이메일과 연습 기록을 암호화해서 저장해요.'],
-    ['건강정보', '쓰는 기기와 청력 검사표는 따로 동의해야 저장해요.\n동의하면 서버에 암호화해 두고, 내 듣기 정보에서 끄면 서버와 기기에서 지워요.'],
-    ['목소리 녹음', '말하기 점수를 낸 뒤에 지워요.'],
-    ['문의한 글', '3년 동안 보관하고, 탈퇴하면 함께 지워요.'],
-  ]],
   ['notes', '알아 둘 점', [
     ['소리 체크', '연습을 시작할 곳을 찾는 참고용이에요.\n청력검사가 아니에요.'],
     ['목소리와 얼굴', '연습 소리는 기계 생성 음성이에요.\n입 모양 얼굴도 기계로 만들었어요.'],
@@ -38,7 +30,8 @@ const TERMS = [
 // 가입 화면에서 온 사람은 로그인 화면으로 돌아간다
 const loggedOut = () => { const s = authClient.getCachedSession?.(); return !!s && !s.authenticated && !s.serverDown; };
 const terms = () => `${nsHead({ title: '약관과 개인정보 안내', back: loggedOut() ? '#/auth' : '#/settings/account', plainBack: true })}
-  <div class="ns-terms">${TERMS.map(([g, t, items]) => `<section class="ns-terms__group" data-g="${g}"><h2 class="n-t-card">${t}</h2>${nsFolds(items, g === 'terms' ? 0 : -1)}</section>`).join('')}</div>`;
+  <div class="ns-terms"><section class="ns-terms__group" data-g="docs"><h2 class="n-t-card">약관과 개인정보</h2><div class="ns-rows">${nsRow({ label: '이용약관', href: termsUrl(), attrs: NEW_TAB })}${nsRow({ label: '개인정보 처리방침', href: privacyUrl(), attrs: NEW_TAB })}</div></section>
+  ${TERMS.map(([g, t, items]) => `<section class="ns-terms__group" data-g="${g}"><h2 class="n-t-card">${t}</h2>${nsFolds(items, -1)}</section>`).join('')}</div>`;
 
 /* ───────── 계정 ───────── */
 /** '로그인한 기기' 이름: 서버가 로그인할 때 적어 둔 짧은 이름(예: Chrome · Windows 11). 예전에 만든 로그인은 이름이 없다 */
