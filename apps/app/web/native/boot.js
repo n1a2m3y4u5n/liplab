@@ -51,7 +51,9 @@ function installNative() {
   }
 
   async function tokenCall(path, payload, init) {
-    const r = await send(`/api/v1/auth/token/${path}`, { ...init, method: 'POST', body: JSON.stringify({ ...payload, client }) }, false);
+    const headers = new Headers(init.headers || {});
+    headers.set('content-type', 'application/json'); // 화면이 본문 없이 부른 경우(전시 데모)도 JSON 으로 보낸다
+    const r = await send(`/api/v1/auth/token/${path}`, { ...init, headers, method: 'POST', body: JSON.stringify({ ...payload, client }) }, false);
     if (!r.ok) return r;
     const t = await r.clone().json();
     await store(t);

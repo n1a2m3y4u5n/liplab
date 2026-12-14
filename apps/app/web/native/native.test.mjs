@@ -35,7 +35,7 @@ const server = createServer((req, res) => {
     }
     if (path === '/api/v1/auth/token/demo') {
       const b = JSON.parse(body);
-      if (b.client !== 'android' || req.headers.cookie) return json(422, { code: 'BAD' });
+      if (b.client !== 'android' || req.headers.cookie || !String(req.headers['content-type']).includes('application/json')) return json(422, { code: 'BAD' });
       access = 'D1'; refresh = 'DR1';
       return json(200, { accessToken: access, refreshToken: refresh, user: { id: 'demo' }, session: { id: 's2' } });
     }
@@ -187,7 +187,7 @@ async function appRun(fn, arg) {
     const ok = await fetch('/api/v1/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'a@b.kr', password: 'pw', client: 'web' }) });
     const okBody = await ok.json();
     const me = await fetch('/api/v1/me', { headers: { 'X-CSRF-Token': 'x' } });
-    const demo = await fetch('/api/v1/auth/demo', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+    const demo = await fetch('/api/v1/auth/demo', { method: 'POST', headers: { Accept: 'application/json' } }); // auth-client 처럼 본문·Content-Type 없이
     const demoBody = await demo.json();
     const me2 = await fetch('/api/v1/me');
     return { bad: bad.status, ok: ok.status, user: okBody.user?.id, hasTokenInBody: 'accessToken' in okBody, me: me.status, demo: demo.status, demoUser: demoBody.user?.id, demoToken: 'accessToken' in demoBody, me2: me2.status };
