@@ -9,7 +9,7 @@ import { getSavedSpeed, setSavedSpeed, getAutoplayEnabled } from './components.j
 import { setPref, prefs } from './screens/dc1-extra.js';
 import { say, stop as stopTts, getKnownDuration, keyOf } from './tts-play.js';
 import SHAPES from './data/listen-shapes.json' with { type: 'json' };
-import { reducedMotion } from './motion.js';
+import { hapticPattern, hapticOn } from './motion.js';
 
 export const SPEEDS = [{ value: '0.75', label: '천천히' }, { value: '1', label: '보통' }, { value: '1.25', label: '빠르게' }];
 export const VOICES = [{ value: 'mix', label: '번갈아' }, { value: 'f', label: '여성' }, { value: 'm', label: '남성' }];
@@ -26,14 +26,39 @@ function realPoints(text, n = 520) {
   const e = SHAPES[keyOf(text)];
   if (!e || !e.p?.length) return null;
   const cyc = Math.max(4, Math.round(e.d * 11));
+  const gain = Math.max(...e.p) - Math.min(...e.p) < 0.3 ? 0.08 : 0.92; // 고르게 깔린 소리(조용한 방)는 거의 납작하게: '소리 없음'
   const pts = [];
   for (let i = 0; i <= n; i += 1) {
     const x = i / n; const f = x * (e.p.length - 1); const a = Math.floor(f);
     const amp = e.p[a] + (e.p[Math.min(e.p.length - 1, a + 1)] - e.p[a]) * (f - a);
-    pts.push([x, 0.92 * amp * Math.sin(x * Math.PI * 2 * cyc)]);
+    pts.push([x, gain * amp * Math.sin(x * Math.PI * 2 * cyc)]);
   }
   return { pts, split: e.s ?? 0 };
 }
+/**
+ * 소리 모양을 따라 떨리는 진동 무늬(ms, 켬부터). 20ms 칸의 크기가 0.35 이상이면 켬. 짧은 조각(40ms 미만)은 옆에 붙인다.
+ * 고르게 깔린 소리(조용한 방, 크기 차이 0.3 미만)는 빈 무늬: '소리 없음'은 진동도 없다. 모양이 없으면 null.
+ */
+export function vibrationFor(text, rate = 1) {
+  const e = SHAPES[keyOf(text)];
+  if (!e?.p?.length) return null;
+  if (Math.max(...e.p) - Math.min(...e.p) < 0.3) return [];
+  const bin = (e.d * 1000) / e.p.length / (rate || 1);
+  const runs = [];
+  for (const v of e.p) {
+    const on = v >= 0.35;
+    const last = runs[runs.length - 1];
+    if (last && last.on === on) last.ms += bin; else runs.push({ on, ms: bin });
+  }
+  for (let i = 1; i < runs.length; i += 1) {
+    if (runs[i].ms < 40 && i + 1 < runs.length) { runs[i - 1].ms += runs[i].ms + runs[i + 1].ms; runs.splice(i, 2); i -= 1; }
+  }
+  while (runs.length && !runs[runs.length - 1].on) runs.pop();
+  const out = runs.map((r) => Math.round(r.ms));
+  if (runs[0] && !runs[0].on) out.unshift(0);
+  return out;
+}
+
 function waveInner(text) {
   const one = /^[가-힣]$/.test(String(text).trim());
   const real = realPoints(text);
@@ -59,7 +84,8 @@ export function nPlayer({ id = 'n-player', syl = '', gear = true, controls = '' 
   </div>`;
 }
 
-/** opts.text: 들려줄 말(함수나 글자), opts.onPlay/onEnd, opts.settings=false 면 톱니바퀴를 직접 다룬다 */
+/** opts.text: 들려줄 말(함수나 글자), opts.onPlay/onEnd, opts.settings=false 면 톱니바퀴를 직접 다룬다.
+ *  opts.vibrate: true(또는 true를 돌려주는 함수)면 소리가 나는 동안 소리 모양을 따라 진동한다(vibrationFor) */
 export function bindPlayer(el, opts = {}) {
   const lw = el.querySelector('.n-lwave'); const inner = el.querySelector('.n-lwave__in');
   const nameBox = el.querySelector('.n-lwave__names'); const time = el.querySelector('.n-time');
@@ -73,11 +99,15 @@ export function bindPlayer(el, opts = {}) {
     a?.classList.toggle('is-now', p <= split); b?.classList.toggle('is-now', p > split);
     setNTime(time, { now: p >= 1 ? Math.max(1, sec) : Math.floor(sec * p), total: Math.max(1, sec), p });
   };
+  const wantBuzz = () => (typeof opts.vibrate === 'function' ? opts.vibrate() : !!opts.vibrate) && hapticOn();
+  let buzzing = false;
+  const buzz = (text, rate) => { const pat = vibrationFor(text, rate); if (pat?.length) buzzing = hapticPattern(pat) !== false; };
+  const unbuzz = () => { if (buzzing) { buzzing = false; hapticPattern([]); } };
   const halt = () => { cancelAnimationFrame(raf); raf = 0; playing = false; btn?.classList.remove('is-playing'); btn?.setAttribute('aria-label', '소리 듣기'); };
-  const stop = () => { const was = playing; halt(); if (was) stopTts(); put(1, getKnownDuration(textOf()) || 1); };
+  const stop = () => { const was = playing; halt(); unbuzz(); if (was) stopTts(); put(1, getKnownDuration(textOf()) || 1); };
   const play = () => {
     const text = textOf(); if (!text) return;
-    stopTts(); halt();
+    stopTts(); halt(); unbuzz();
     playing = true; btn?.classList.add('is-playing'); btn?.setAttribute('aria-label', '멈추기');
     opts.onPlay?.();
     const rate = Number(listenSpeed()) || 1;
@@ -86,13 +116,15 @@ export function bindPlayer(el, opts = {}) {
     const step = (now) => {
       if (!playing) return;
       const p = Math.min(1, (now - t0) / 1000 / dur);
-      put(reducedMotion() ? 1 : p, dur);
+      put(p, dur); // 시간 줄은 움직임 줄이기 설정에서도 진행을 보여 준다(폰은 이 설정이 자주 켜져 있다)
       if (p < 1) raf = requestAnimationFrame(step); else { halt(); opts.onEnd?.(); }
     };
     raf = requestAnimationFrame(step);
-    say(text, { rate, onDuration: (d) => { if (d > 0) dur = d / rate; } }).then((r) => {
+    const vib = wantBuzz();
+    say(text, { rate, onDuration: (d) => { if (d > 0) dur = d / rate; }, onStart: () => { if (vib && playing) buzz(text, rate); } }).then((r) => {
       // 브라우저가 저절로 나오는 소리를 막으면, 물결도 멈추고 듣기 단추를 기다린다
       if (r?.blocked && playing) { halt(); put(1, dur); }
+      if (vib && playing && r?.source === 'silent') buzz(text, rate); // '소리 없이 화면으로만'이어도 진동은 따라간다
     });
   };
   const setSound = (text) => {
@@ -104,11 +136,11 @@ export function bindPlayer(el, opts = {}) {
   btn?.addEventListener('click', onBtn);
   if (opts.settings !== false) gear?.addEventListener('click', onGear);
   put(1, getKnownDuration(textOf()) || 1);
-  return { play, stop, setSound, put, isPlaying: () => playing, destroy() { halt(); stopTts(); btn?.removeEventListener('click', onBtn); gear?.removeEventListener('click', onGear); } };
+  return { play, stop, setSound, put, isPlaying: () => playing, destroy() { halt(); unbuzz(); stopTts(); btn?.removeEventListener('click', onBtn); gear?.removeEventListener('click', onGear); } };
 }
 
 /** 듣기 설정 창: 빠르기 · 목소리 · 문제가 나오면 바로 듣기 */
-export function openListenSettings({ anchor, autoplay = true, voice = true, onClose } = {}) {
+export function openListenSettings({ anchor, autoplay = true, voice = false, onClose } = {}) {
   const o = openPanel({
     title: '듣기 설정', anchor, width: 400, onClose,
     body: `<div class="n-win__group"><span class="n-win__label">빠르기</span>${nPick({ id: 'ls-speed', options: SPEEDS, value: listenSpeed(), label: '빠르기' })}</div>

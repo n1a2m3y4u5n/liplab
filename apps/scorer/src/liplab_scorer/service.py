@@ -14,7 +14,7 @@ from typing import Protocol
 
 import numpy as np
 
-from . import __version__, calibration, jamo, scoring, signal
+from . import __version__, calibration, jamo, recheck as recheck_mod, scoring, signal
 
 MAX_TEXT_CHARS = 80
 
@@ -35,7 +35,8 @@ def scorer_version(engine: object) -> str:
 
 
 def score_wav(engine: LogProbEngine, data: bytes, text: str, lead_trim: bool = True,
-              th: scoring.Thresholds = scoring.DEFAULT, table: calibration.Isotonic = calibration.PLACEHOLDER) -> dict:
+              th: scoring.Thresholds = scoring.DEFAULT, table: calibration.Isotonic = calibration.PLACEHOLDER,
+              recheck_params: recheck_mod.Params | None = None) -> dict:
     """Never raises for bad audio or text: returns an abstain result. Raises only on engine failure."""
     t0 = time.perf_counter()
     out: dict = {"scorerVersion": scorer_version(engine), "calibration": table.version}
@@ -67,6 +68,12 @@ def score_wav(engine: LogProbEngine, data: bytes, text: str, lead_trim: bool = T
     infer_ms = int((time.perf_counter() - t1) * 1000)
     del trimmed
     result = scoring.score_log_probs(tokens, a_lp, s_lp, offset / signal.SR, set(jamo.silent_linking_h(text)), th, table)
+    if result["status"] == "scored" and recheck_params is not None and stats.snr_db is not None and stats.snr_db >= recheck_mod.MIN_SNR_DB:
+        # 별도 신호('다시 들어 볼 소리', 결정 0030): 점수·칸은 그대로, 문턱을 넘은 글자 하나만. 실패해도 채점 결과는 그대로 나간다
+        try:
+            result["recheck"] = recheck_mod.recheck(a_lp, s_lp, tokens, text, result["therapist"]["phones"], recheck_params)
+        except Exception:  # noqa: BLE001
+            result["recheck"] = []
     result["quality"] = {**quality, **result.get("quality", {})}
     if result["status"] == "abstain":
         shown = scoring.noise_reason(result["abstain"], stats.snr_db)
@@ -83,8 +90,9 @@ class Pool:
     Keeps counts and recent latencies for /health — never audio, text or scores."""
 
     def __init__(self, engine: LogProbEngine, workers: int = 1, queue: int = 4, lead_trim: bool = True,
-                 table: calibration.Isotonic = calibration.PLACEHOLDER):
+                 table: calibration.Isotonic = calibration.PLACEHOLDER, recheck_params: recheck_mod.Params | None = None):
         self.engine = engine
+        self.recheck_params = recheck_params
         self.workers = max(1, min(2, workers))
         self.capacity = self.workers + max(0, queue)
         self.lead_trim = lead_trim
@@ -103,7 +111,7 @@ class Pool:
             self._inside += 1
         t0 = time.perf_counter()
         try:
-            fut = self._exec.submit(score_wav, self.engine, data, text, self.lead_trim, scoring.DEFAULT, self.table)
+            fut = self._exec.submit(score_wav, self.engine, data, text, self.lead_trim, scoring.DEFAULT, self.table, self.recheck_params)
         except Exception:
             self._release(None)
             raise

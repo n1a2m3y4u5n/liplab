@@ -119,11 +119,11 @@ export function mount(root, ctx) {
 
   /* ── 보내기 ── */
   const copy = async (text) => { try { await navigator.clipboard.writeText(text); return true; } catch { return false; } };
-  const copyLink = async () => { toast((await copy(makeLink(lines))) ? '링크를 복사했어요. 붙여 넣어서 보내세요' : '복사하지 못했어요'); };
+  const copyLink = async () => { const ok = await copy(makeLink(lines)); toast(ok ? '링크를 복사했어요. 붙여 넣어서 보내세요' : '복사하지 못했어요', { icon: ok ? 'check-circle' : 'info' }); };
   const share = async () => {
     const name = `${ownerName()} 님과 대화하는 법`; const url = makeLink(lines);
     if (navigator.share) { try { await navigator.share({ title: name, url }); } catch { /* 보내지 않고 닫음 */ } return; }
-    toast((await copy(url)) ? '링크를 복사했어요. 붙여 넣어서 보내세요' : '복사하지 못했어요');
+    const ok = await copy(url); toast(ok ? '링크를 복사했어요. 붙여 넣어서 보내세요' : '복사하지 못했어요', { icon: ok ? 'check-circle' : 'info' });
   };
   const link = () => openAsk({
     title: '링크를 만들었어요', text: '받는 사람은 로그인하지 않고 봐요.',

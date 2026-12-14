@@ -152,11 +152,12 @@ export function soundShape(syl, n = 420, dense = 1) { // dense: 크게 볼 때 �
   const real = SHAPES[keyOf(syl)]; // 진짜 소리 크기(data/listen-shapes.json). 없으면 아래 옛 방식
   if (real?.p?.length) {
     const cyc = Math.max(4, Math.round(real.d * 11)); const sp = kind && real.s ? real.s : 0;
+    const gain = Math.max(...real.p) - Math.min(...real.p) < 0.3 ? 0.08 : 0.92; // 고르게 깔린 소리(조용한 방)는 거의 납작하게
     const onset = []; const vowel = [];
     for (let i = 0; i <= n; i += 1) {
       const x = i / n; const f = x * (real.p.length - 1); const a = Math.floor(f);
       const amp = real.p[a] + (real.p[Math.min(real.p.length - 1, a + 1)] - real.p[a]) * (f - a);
-      const pt = [x, 0.92 * amp * Math.sin(x * Math.PI * 2 * cyc)];
+      const pt = [x, gain * amp * Math.sin(x * Math.PI * 2 * cyc)];
       if (x < sp) onset.push(pt); else vowel.push(pt);
     }
     if (onset.length) onset.push(vowel[0]);

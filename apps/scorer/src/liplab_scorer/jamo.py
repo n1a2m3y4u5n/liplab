@@ -175,6 +175,23 @@ def text_to_tokens(text: str, h_delete: bool = False) -> list[str]:
     return out
 
 
+def token_syllable_index(text: str, h_delete: bool = False) -> list[int]:
+    """``text_to_tokens(text)`` 의 토큰마다 그 소리가 들어 있는 글자의 순서(한글 음절을 0부터 센 번호). 단어 경계 "|" 는 -1.
+    연음처럼 소리가 옆 글자로 옮겨 간 것은 소리가 실제로 나는 글자(지금 라벨의 음절)로 센다."""
+    out: list[int] = []
+    n = 0
+    for word in text.split():
+        syl = pronounced_syllables(word, h_delete=h_delete)
+        if not syl:
+            continue
+        if out:
+            out.append(-1)
+        for k, (onset, _nucleus, coda) in enumerate(syl):
+            out.extend([n + k] * (1 + bool(onset) + bool(coda)))
+        n += len(syl)
+    return out
+
+
 def silent_linking_h(text: str) -> list[int]:
     """Positions of the ㅎ that ㄶ/ㅀ + vowel leaves in the label but standard pronunciation drops (많이 [마니]).
     Kept in the label (the models learnt it), excluded from per-sound data."""

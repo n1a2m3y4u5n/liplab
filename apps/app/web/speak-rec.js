@@ -213,7 +213,9 @@ export async function checkSentence(wav, text) {
   const sc = d.scorer;
   const level = { loud: !!d.clipped, quiet: typeof d.activeLevelDbfs === 'number' && d.activeLevelDbfs < -38 };
   if (!sc) return { kind: 'off', level, text: ABSTAIN_TEXT.unavailable };
-  if (sc.status === 'scored' && BAND_TEXT[sc.band]) return { kind: 'band', band: sc.band, level, ...BAND_TEXT[sc.band] };
+  // '다시 들어 볼 소리'(결정 0030): 점수 없이 글자 하나. 서버가 안 주면 빈 목록
+  const recheck = Array.isArray(sc.recheck) ? sc.recheck.filter((x) => Number.isInteger(x?.syllable)).slice(0, 1) : [];
+  if (sc.status === 'scored' && BAND_TEXT[sc.band]) return { kind: 'band', band: sc.band, level, recheck, ...BAND_TEXT[sc.band] };
   const reason = sc.abstain || 'unavailable';
   return { kind: 'abstain', reason, level, text: ABSTAIN_TEXT[reason] || ABSTAIN_TEXT.unavailable };
 }

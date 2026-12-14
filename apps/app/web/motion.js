@@ -92,6 +92,19 @@ export function haptic(kind = 'select') {
   try { navigator.vibrate(pattern); } catch { /* 지원 안 함 */ }
 }
 
+/** 진동을 끈 설정·녹음 중이면 false. 소리 모양을 따라 떨리는 진동(듣기 시각 보조)도 같은 설정을 따른다 */
+export function hapticOn() {
+  if (store.recording) return false;
+  if (typeof document !== 'undefined' && document.documentElement.dataset.haptic === 'off') return false;
+  try { if (localStorage.getItem('liplab.haptic') === 'off') return false; } catch { /* 계속 */ }
+  return typeof navigator !== 'undefined' && !!navigator.vibrate;
+}
+/** 긴 진동 무늬(켬·끔 ms 번갈아). 빈 배열·[0]은 멈춤 */
+export function hapticPattern(pattern) {
+  if (!hapticOn()) return false;
+  try { return navigator.vibrate(pattern.length ? pattern : 0); } catch { return false; }
+}
+
 /** 말하기 녹음 중 표시: true인 동안 haptic()이 조용해진다 */
 export function setRecording(on) { store.recording = !!on; }
 

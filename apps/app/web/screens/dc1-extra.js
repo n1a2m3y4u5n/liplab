@@ -52,7 +52,7 @@ export function setNotifyTime(time) {
   if (time) {
     // 알림 권한은 누른 직후에 한 번 묻는다. 막혀 있으면 허용하는 법을 알려 준다.
     enableReminder().then((p) => {
-      if (p === 'denied') toast('브라우저에서 알림이 막혀 있어요. 주소창의 자물쇠에서 알림을 허용해 주세요', { icon: 'info', duration: 4200 });
+      if (p === 'denied') toast('브라우저에서 알림이 막혀 있어요. 주소창의 자물쇠에서 알림을 허용해 주세요', { icon: 'info' });
       else if (p === 'unsupported') toast('이 브라우저는 알림을 지원하지 않아요', { icon: 'info' });
     });
   }

@@ -30,5 +30,5 @@ const GAMES = [
 
 export const render = () => `<div class="n-page">
   ${nHead({ title: '놀이' })}
-  <nav class="npl-hub" aria-label="놀이 고르기">${GAMES.map((g) => `<a class="npl-cell${g.wide ? ' is-wide' : ''}" href="${g.href}" style="grid-area:${g.area}"><span class="npl-cell__pic" aria-hidden="true">${g.pic}</span><span><span class="npl-cell__name">${esc(g.name)}</span><span class="npl-cell__desc">${g.desc.map((d) => `<span>${esc(d)} </span>`).join('')}</span></span></a>`).join('')}</nav>
+  <nav class="npl-hub" aria-label="놀이 고르기">${GAMES.map((g) => `<a class="npl-cell${g.wide ? ' is-wide' : ''}" href="${g.href}" style="grid-area:${g.area}"><span class="npl-cell__pic" aria-hidden="true">${g.pic}</span><span><span class="npl-cell__name">${esc(g.name)}</span></span></a>`).join('')}</nav>
 </div>`;

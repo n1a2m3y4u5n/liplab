@@ -175,12 +175,12 @@ export function mount(root, ctx) {
   function loginsWin() {
     const linked = s.identities[0]; // 한 계정에 다른 로그인은 하나만
     const enabled = (id) => s.providers.find((p) => p.id === id)?.enabled !== false;
-    const two = (ic, name, mail, btn = '') => `<div class="ns-row${mail ? ' is-two' : ''}">${nIcon(ic)}<div class="ns-row__text"><span class="ns-row__value">${esc(name)}</span>${mail ? `<span class="ns-row__label ns-row__value" style="font-weight:500;font-size:var(--n-fs-sub)">${esc(mail)}</span>` : ''}</div>${btn}</div>`;
+    const two = (ic, name, mail, btn = '', prov = '') => `<div class="ns-row${mail ? ' is-two' : ''}"${prov ? ` data-provider="${prov}"` : ''}>${nIcon(ic)}<div class="ns-row__text"><span class="ns-row__value">${esc(name)}</span>${mail ? `<span class="ns-row__label ns-row__value" style="font-weight:500;font-size:var(--n-fs-sub)">${esc(mail)}</span>` : ''}</div>${btn}</div>`;
     const rows = [
       s.hasPassword || !linked ? two('mail', '이메일', s.user.email) : '',
       linked
         ? two(linked.provider, provName(linked.provider), '', s.hasPassword ? nButton({ label: '끊기', attrs: { 'data-unlink': linked.provider, 'aria-label': `${provName(linked.provider)} 끊기` } }) : '')
-        : PROVIDERS.map((p) => two(p.id, p.label, '', nButton({ label: '연결', disabled: !enabled(p.id), attrs: { 'data-link': p.id, 'aria-label': `${p.label} 연결` } }))).join(''),
+        : PROVIDERS.map((p) => two(p.id, p.label, '', nButton({ label: '연결', disabled: !enabled(p.id), attrs: { 'data-link': p.id, 'aria-label': `${p.label} 연결` } }), p.id)).join(''),
     ].join('');
     const o = nsAsk({ form: true, title: '로그인 방법', body: `<div class="ns-rows ns-logins">${rows}</div>${askError()}`, actions: [{ label: '닫기', kind: 'plain' }] });
     o.win.addEventListener('click', async (e) => {
