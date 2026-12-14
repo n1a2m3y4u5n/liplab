@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from ...deps import Ctx, get_ctx, user_rate_limit
 from ...errors import AppError
 from ..entitlements.service import check_limit
-from ..privacy.service import purge_learner, record_consent
+from ..privacy.service import has_consent, purge_learner, record_consent
 from .models import LearnerProfile
 from .schemas import LearnerCreate, LearnerOut, LearnerUpdate
 from .service import (
@@ -24,6 +24,10 @@ async def learners_list(ctx: Ctx = Depends(get_ctx)) -> list[LearnerOut]:
 
 @router.post("/learners", response_model=LearnerOut, status_code=201)
 async def learners_create(body: LearnerCreate, ctx: Ctx = Depends(get_ctx)) -> LearnerOut:
+    if body.comm_mode is not None:
+        # How someone communicates (speech/sign) hints at a hearing disability: only with the health-data consent, which
+        # is given per learner, so never at creation. The app sends it later through PATCH (or keeps it on the device).
+        raise AppError(403, "CONSENT_REQUIRED", extra={"consent": "health_data", "fields": ["commMode"]})
     if body.kind != "self" and not body.guardian_consent:
         # Children (incl. everyone under 14) only exist under a guardian account, with the guardian's consent.
         raise AppError(403, "CONSENT_REQUIRED", extra={"consent": "guardian_child"})
@@ -59,6 +63,8 @@ async def learners_update(
     if body.display_name is not None:
         await set_display_name(ctx.keys, learner, body.display_name)
     if "comm_mode" in body.model_fields_set:
+        if body.comm_mode is not None and not await has_consent(ctx.db, ctx.user.id, "health_data", learner.id):
+            raise AppError(403, "CONSENT_REQUIRED", extra={"consent": "health_data", "fields": ["commMode"]})
         await set_comm_mode(ctx.keys, learner, body.comm_mode)
     if body.settings is not None:
         learner.settings = dict(body.settings)

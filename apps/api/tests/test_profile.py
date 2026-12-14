@@ -14,15 +14,17 @@ def test_default_profile(user: User) -> None:
 
 def test_health_fields_need_separate_consent(user: User) -> None:
     lid = user.learner_id()
-    base = {"onboarded": True, "comm": "speech", "selfRating": 3, "goals": ["phone"]}
+    base = {"onboarded": True, "minutes": 15, "reading": "fluent"}
     r = user.put(f"/learners/{lid}/hearing-profile", base)
     assert r.status_code == 200 and r.json()["version"] == 1  # no health fields: no consent needed
+    # The onboarding answers 평소 듣기 / 이야기하는 방법 / 힘든 순간 hint at a hearing disability too (LEGAL 2026-12-14).
     for field, value in (("device", "ha-both"), ("onset", "recent"), ("memory", "yes"), ("ciActivated", "2024-01-02"),
-                         ("audiogram", [{"hz": 500, "left": 40}])):
+                         ("audiogram", [{"hz": 500, "left": 40}]), ("selfRating", 3), ("comm", "speech"), ("goals", ["phone"])):
         r = user.put(f"/learners/{lid}/hearing-profile", {**base, field: value})
         assert r.status_code == 403 and r.json()["code"] == "CONSENT_REQUIRED" and r.json()["consent"] == "health_data", field
     user.grant("health_data", lid)
-    r = user.put(f"/learners/{lid}/hearing-profile", {**base, "device": "ha-both", "audiogram": [{"hz": 500, "left": 40}]})
+    r = user.put(f"/learners/{lid}/hearing-profile", {**base, "device": "ha-both", "audiogram": [{"hz": 500, "left": 40}],
+                                                       "comm": "speech", "selfRating": 3, "goals": ["phone"]})
     assert r.status_code == 200
     body = r.json()
     assert body["healthConsent"] is True and body["device"] == "ha-both" and body["version"] == 2
@@ -30,12 +32,14 @@ def test_health_fields_need_separate_consent(user: User) -> None:
     # Withdrawing the consent removes the health fields (and older versions that held them).
     user.grant("health_data", lid, granted=False)
     after = user.get(f"/learners/{lid}/hearing-profile").json()
-    assert after["device"] is None and after["audiogram"] is None and after["comm"] == "speech"
+    assert after["device"] is None and after["audiogram"] is None and after["comm"] is None and after["selfRating"] is None
+    assert after["goals"] == [] and after["minutes"] == 15 and after["reading"] == "fluent"  # the rest stays
     assert after["healthConsent"] is False
 
 
 def test_band_matches_estimate_band(user: User) -> None:
     lid = user.learner_id()
+    user.grant("health_data", lid)
     cases = [
         {"comm": "sign"},
         {"comm": "speech", "selfRating": 5, "check": {"detected": 6, "discrimination": 0.9, "words": 0.85}},
@@ -53,6 +57,7 @@ def test_band_matches_estimate_band(user: User) -> None:
 
 def test_sound_checks_update_band(user: User) -> None:
     lid = user.learner_id()
+    user.grant("health_data", lid)
     user.put(f"/learners/{lid}/hearing-profile", {"comm": "speech", "selfRating": 5})
     r = user.post(f"/learners/{lid}/sound-checks", {"kind": "ling6", "detected": 6, "highDetected": True, "falseAlarms": 0})
     assert r.status_code == 201
