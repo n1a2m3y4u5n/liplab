@@ -61,7 +61,7 @@ export function createListenQuiz({ kind, items, exit, done }) {
         if (judged || !el) return;
         judged = true; clearTimeout(timer);
         const it = items[idx]; const picked = el.dataset.answer; const ok = picked === it.answer;
-        logAttempt({ kind, item: it.answer, chosen: picked, ok, options: it.options, ms: Date.now() - t0, extra: { speed: Number(listenSpeed()) || 1 } });
+        logAttempt({ kind, item: it.answer, chosen: picked, ok, options: it.options, ms: Date.now() - t0, extra: { speed: Number(listenSpeed()) || 1, ...(items.pid ? { pid: items.pid, n: it.options.length, play: it.play ?? it.answer } : {}) } });
         tiles().forEach((x) => { x.disabled = true; });
         markAnswer(el, ok ? 'right' : 'wrong');
         haptic(ok ? 'ok' : 'err');
@@ -93,6 +93,7 @@ function quizFor(ctx) {
   if (pair?.ready) {
     const items = Array.from({ length: Math.max(TOTAL_PAIR, pair.items.length) }, (_, i) => pair.items[i % pair.items.length]);
     items.chip = pair.chip;
+    items.pid = pair.id; // 학습자 모델이 이 짝의 기록을 읽는다(learner.js)
     return createListenQuiz({ kind: 'listen', items, exit: '#/practice/listen/units?unit=' + pair.unit, done: '#/practice/complete' });
   }
   return createListenQuiz({ kind: 'listen', items: ITEMS, exit: '#/today', done: '#/practice/complete' });

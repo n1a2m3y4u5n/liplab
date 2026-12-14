@@ -5,6 +5,7 @@ import { LISTEN_STEPS } from '../data.js';
 import { haptic } from '../motion.js';
 import { UNIT_CONTRASTS } from './practice-extra.js';
 import STAGES from '../data/listen-stages.json';
+import { recommend, pinPair, learnerEnabled } from '../learner.js';
 
 // 소리가 다 있는 짝만 열린다(data/listen-stages.json 의 ready)
 const readyOf = (id) => STAGES.pairs.find((p) => p.id === id)?.ready === true;
@@ -27,10 +28,12 @@ function pairCell(unit, it, stepDone, id) {
   if (!readyOf(id)) {
     return `<div class="np-pair is-soon${it.set.some((x) => x.length > 1) ? ' is-words' : ''}" role="group" aria-label="${esc(`${it.set.join(', ')}, 곧 열려요`)}"><span class="np-pair__set">${it.set.map((x) => `<span>${esc(x)}</span>`).join('')}</span><span class="np-pair__soon n-t-sub">곧 열려요</span></div>`;
   }
-  const state = it.current ? 'now' : it.done || stepDone ? 'done' : '';
+  // 학습자 모델이 켜져 있으면 '지금 할 차례'는 모델 추천(또는 내가 고른 짝)이 정한다. 꺼져 있으면 예전 표시 그대로
+  const rec = learnerEnabled() ? recommend() : null;
+  const state = (rec ? rec.id === id : it.current) ? 'now' : it.done || stepDone ? 'done' : '';
   const words = it.set.some((x) => x.length > 1);
   const say = `${it.set.join(', ')} 듣기${state === 'done' ? ', 다 했어요' : state === 'now' ? ', 지금 할 차례예요' : ''}`;
-  return `<a class="np-pair${words ? ' is-words' : ''}${state ? ` is-${state}` : ''}" href="#/practice/listen?unit=${unit}&pair=${id}" aria-label="${esc(say)}"><span class="np-pair__set">${it.set.map((x) => `<span>${esc(x)}</span>`).join(' ')}</span>${MARK[state] ?? ''}</a>`;
+  return `<a class="np-pair${words ? ' is-words' : ''}${state ? ` is-${state}` : ''}" href="#/practice/listen?unit=${unit}&pair=${id}" data-pair="${id}" aria-label="${esc(say)}"><span class="np-pair__set">${it.set.map((x) => `<span>${esc(x)}</span>`).join(' ')}</span>${MARK[state] ?? ''}</a>`;
 }
 const pairs = (n) => {
   const stepDone = LISTEN_STEPS.find((s) => s.n === n)?.state === 'done';
@@ -61,6 +64,9 @@ export function mount(root) {
     // 문제를 풀고 뒤로 오면 보던 단계가 그대로 나오게 주소에 남긴다
     history.replaceState(history.state, '', `#/practice/listen/units?unit=${UNITS[n][0]}`);
   };
+  // 짝을 내가 직접 고르면 그 선택이 추천보다 앞선다(24시간)
+  const onPair = (e) => { const a = e.target.closest('a[data-pair]'); if (a) pinPair(a.dataset.pair); };
   box.addEventListener('click', onClick);
-  return () => box.removeEventListener('click', onClick);
+  root.addEventListener('click', onPair);
+  return () => { box.removeEventListener('click', onClick); root.removeEventListener('click', onPair); };
 }
