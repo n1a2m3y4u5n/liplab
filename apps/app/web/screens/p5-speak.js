@@ -72,6 +72,38 @@ function scoreHTML(r) {
   if (BAND_LABEL[r.band]) return `<span class="n-t-body-b n-c-sub">참고 점수</span><strong class="n-t-card">${BAND_LABEL[r.band]}</strong>`;
   return '';
 }
+/* '다시 들어 볼 소리'(결정 0030): 점수 없이, 서버가 가리킨 글자 하나에 밑줄 + 한 줄 제안. 맞다 틀리다는 말하지 않는다 */
+const RE_PART = { o: '첫소리', n: '모음', c: '받침' };
+function clearRecheck() {
+  const line = document.getElementById('nspk-line');
+  line?.querySelectorAll('.nspk-re').forEach((el) => el.replaceWith(document.createTextNode(el.textContent)));
+  line?.normalize();
+  document.querySelectorAll('.nspk-re-msg').forEach((el) => el.remove());
+}
+export function markRecheck(res) {
+  clearRecheck();
+  const hit = res?.recheck?.[0];
+  const line = document.getElementById('nspk-line');
+  if (!hit || !line) return '';
+  let n = 0; let found = null;
+  const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node && !found; node = walker.nextNode()) {
+    const txt = node.nodeValue;
+    for (let i = 0; i < txt.length; i += 1) {
+      if (/[가-힣]/.test(txt[i])) { if (n === hit.syllable) { found = { node, i }; break; } n += 1; }
+    }
+  }
+  if (!found) return '';
+  const { node, i } = found; const ch = node.nodeValue[i];
+  const after = node.splitText(i + 1); node.splitText(i);
+  const mark = document.createElement('span'); mark.className = 'nspk-re'; mark.textContent = ch;
+  after.parentNode.insertBefore(mark, after); node.nextSibling?.remove?.();
+  const part = RE_PART[String(hit.token || '')[0]] || '소리';
+  const msg = document.createElement('span'); msg.className = 'nspk-re-msg n-t-body n-c-sub';
+  msg.textContent = `‘${ch}’의 ${part}를 한 번 더 들어 볼까요?`;
+  document.getElementById('nspk-score')?.appendChild(msg);
+  return msg.textContent;
+}
 function actHTML(st, r) {
   if (st === 'nomic') return `<h2 class="n-t-card">마이크를 쓸 수 없어요</h2><div class="n-btns">${nButton({ label: '건너뛰기', id: 'nspk-skip' })}${nButton({ label: '마이크 켜기', kind: 'main', id: 'nspk-mic-on' })}</div>`;
   if (st === 'rec') return `<div class="nspk-mic">${nRound({ id: 'nspk-stop', label: '녹음 멈추기', icon: 'stop', kind: 'recording' })}</div>`;
@@ -187,7 +219,7 @@ export function mount(root, ctx) {
     if (gone) { mic.stream?.getTracks().forEach((t) => t.stop()); return; }
     if (mic.error) { setAct('nomic'); tell('마이크를 쓸 수 없어요'); return; }
     commit(take); take = null; seq += 1;
-    clearChart(); levels = [];
+    clearChart(); clearRecheck(); levels = [];
     const text = textOf(ITEMS[idx]);
     const guess = Math.max(1.2, (getKnownDuration(text) || text.length * 0.2) * 1.2);
     const heard = []; let t0 = 0;
@@ -234,7 +266,8 @@ export function mount(root, ctx) {
       if (take !== mine || st !== 'after') return;
       const html = scoreHTML(res);
       $('#nspk-score').innerHTML = html;
-      if (html) { haptic(res.band === 'low' ? 'select' : 'ok'); tell(`참고 점수 ${typeof res.score === 'number' ? `${res.score}점` : BAND_LABEL[res.band]}`); return; }
+      const reMsg = markRecheck(res);
+      if (html) { haptic(res.band === 'low' ? 'select' : 'ok'); tell(`참고 점수 ${typeof res.score === 'number' ? `${res.score}점` : BAND_LABEL[res.band]}${reMsg ? `. ${reMsg}` : ''}`); return; }
       tell(res.text || '');
       // 서버나 로그인 때문에 점수가 없을 때는 한 번만, 다시 말하면 되는 때는 그때마다 알린다
       const once = res.kind === 'down' || res.kind === 'login' || res.kind === 'off';

@@ -60,12 +60,23 @@ class ScoreTimingOut(_FromScorer):
     total_ms: int | None = None
 
 
+class RecheckOut(_FromScorer):
+    """'다시 들어 볼 소리' (decision 0030): one letter of the sentence to listen to once more. No score, no probability.
+    ``syllable`` counts the sentence's Hangul syllables from 0, ``token`` is the sound's position-tagged jamo (o:ㅂ = onset)."""
+
+    syllable: int = Field(ge=0, le=200)
+    token: str = Field(max_length=8)
+    t0: float | None = None
+    t1: float | None = None
+
+
 class ScorerOut(_FromScorer):
     status: Literal["scored", "abstain"]
     band: Band | None = None
     abstain: AbstainReason | None = None
     therapist: TherapistOut | None = None
     quality: ScoreQualityOut | None = None
+    recheck: list[RecheckOut] = Field(default_factory=list, max_length=2)
     scorer_version: str | None = Field(default=None, max_length=80)
     timing: ScoreTimingOut | None = None
 

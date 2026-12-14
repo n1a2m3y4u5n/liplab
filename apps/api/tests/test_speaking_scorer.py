@@ -103,7 +103,7 @@ def test_scorer_down_is_an_abstention_not_an_error(h: Harness, user: User, tmp_p
     assert r.status_code == 200, r.text
     assert r.json()["scorer"] == {
         "status": "abstain", "band": None, "abstain": "unavailable", "therapist": None, "quality": None,
-        "scorerVersion": None, "timing": None,
+        "scorerVersion": None, "timing": None, "recheck": [],
     }
 
 

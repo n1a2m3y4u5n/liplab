@@ -28,7 +28,7 @@ from torch import nn
 from liplab_scorer import jamo
 from liplab_scorer import model as dmodel
 
-from . import augment, data, paths, segments
+from . import augment, confusion, data, paths, segments
 from .engine import _dequantise
 
 SR = 16000
@@ -72,6 +72,41 @@ def load_trainable(which: str, init: str) -> nn.Module:
     m.freeze_feature_encoder()
     m.config.ctc_zero_infinity = True
     return m
+
+
+def contrast_loss(model: nn.Module, logits: torch.Tensor, mask: torch.Tensor, lab: list[list[int]], k: int, margin: float, rng: np.random.Generator) -> torch.Tensor:
+    """SPEAK3: log(1 + Σ_k exp(margin + NLL(y) − NLL(y_k))) per utterance, y_k = y with one scorable token swapped for a
+    near sound (confusion.NEAR). Pushes the true label's CTC likelihood above its one-sound neighbours by ``margin`` nats,
+    which is what the 'sound to listen again' signal reads (apps/scorer/scripts/robust/explore_llr.py)."""
+    lp = torch.log_softmax(logits.float(), dim=-1).transpose(0, 1)  # (T, B, C)
+    frames = model._get_feat_extract_output_lengths(mask.sum(1)).clamp(max=lp.shape[0]).cpu()
+    rows, owner, alts = [], [], []
+    for b, l in enumerate(lab):
+        cand = [i for i, t in enumerate(l) if t in confusion.NEAR]
+        if not cand:
+            continue
+        for i in rng.choice(cand, size=min(k, len(cand)), replace=False):
+            s2 = list(l)
+            s2[i] = int(rng.choice(confusion.NEAR[l[i]]))
+            alts.append(s2)
+            owner.append(b)
+    if not alts:
+        return logits.sum() * 0.0
+    def nll(seqs: list[list[int]], who: list[int]) -> torch.Tensor:
+        L = max(len(s) for s in seqs)
+        tg = torch.zeros(len(seqs), L, dtype=torch.long)
+        for r, s in enumerate(seqs):
+            tg[r, : len(s)] = torch.tensor(s)
+        w = torch.tensor(who)
+        return torch.nn.functional.ctc_loss(lp[:, w.cuda(), :], tg.cuda(), frames[w], torch.tensor([len(s) for s in seqs]), blank=0, reduction="none", zero_infinity=True)
+    pos_b = sorted(set(owner))
+    pos = nll([lab[b] for b in pos_b], pos_b)
+    neg = nll(alts, owner)
+    pos_of = {b: i for i, b in enumerate(pos_b)}
+    d = margin + pos[torch.tensor([pos_of[b] for b in owner]).cuda()] - neg  # margin + NLL(y) − NLL(y_k)
+    # per-utterance log(1 + Σ exp(d_k)) via a padded logsumexp
+    out = torch.zeros(len(pos_b), device=d.device).index_add(0, torch.tensor([pos_of[b] for b in owner]).cuda(), torch.exp(d.clamp(max=30.0)))
+    return torch.log1p(out).mean()
 
 
 def batches(lengths: np.ndarray, batch_seconds: float, rng: np.random.Generator) -> list[list[int]]:
@@ -176,7 +211,13 @@ def main(a) -> None:
         for r, l in enumerate(lab):
             y[r, : len(l)] = torch.tensor(l)
         with torch.autocast("cuda", dtype=torch.bfloat16):
-            loss = model(x.cuda(non_blocking=True), attention_mask=mask.cuda(non_blocking=True), labels=y.cuda(non_blocking=True)).loss
+            out_m = model(x.cuda(non_blocking=True), attention_mask=mask.cuda(non_blocking=True), labels=y.cuda(non_blocking=True))
+            loss = out_m.loss
+        clv = 0.0
+        if a.contrast > 0:
+            cl = contrast_loss(model, out_m.logits, mask, lab, a.contrast_k, a.contrast_margin, np.random.default_rng(int(a.seed * 7_919 + step)))
+            loss = loss + a.contrast * cl
+            clv = float(cl.detach())
         opt.zero_grad(set_to_none=True)
         loss.backward()
         gn = torch.nn.utils.clip_grad_norm_(params, 1.0)
@@ -187,13 +228,15 @@ def main(a) -> None:
         seen_s += sum(len(w) for w in waves) / SR
         if step % 50 == 0 or step == len(plan) - 1:
             el = time.perf_counter() - t0
-            say(f"step {step + 1}/{len(plan)} ep {ep} loss {lv:.4f} ema {ema:.4f} gn {float(gn):.2f} lr {sched.get_last_lr()[0]:.2e} {seen_s / max(el, 1):.0f}x realtime, {el / 60:.1f} min, eta {(len(plan) - step - 1) * el / (step + 1 - start) / 60:.0f} min")
+            say(f"step {step + 1}/{len(plan)} ep {ep} loss {lv:.4f} contrast {clv:.3f} ema {ema:.4f} gn {float(gn):.2f} lr {sched.get_last_lr()[0]:.2e} {seen_s / max(el, 1):.0f}x realtime, {el / 60:.1f} min, eta {(len(plan) - step - 1) * el / (step + 1 - start) / 60:.0f} min")
         if not math.isfinite(lv):
             say("non-finite loss: stopping")
             break
         if (step + 1) % 500 == 0 and step + 1 < len(plan):
             torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(), "step": step + 1}, out / "resume.tmp")
             (out / "resume.tmp").replace(ck)
+        if a.save_every and (step + 1) % a.save_every == 0 and step + 1 < len(plan):
+            save(model, out / f"step{step + 1}", a.which)
         if step + 1 == len(plan):
             save(model, out / "final", a.which)
             ck.unlink(missing_ok=True)

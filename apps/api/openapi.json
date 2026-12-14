@@ -2481,6 +2481,50 @@
     "title": "Progress",
     "type": "object"
    },
+   "RecheckOut": {
+    "description": "'다시 들어 볼 소리' (decision 0030): one letter of the sentence to listen to once more. No score, no probability.\n``syllable`` counts the sentence's Hangul syllables from 0, ``token`` is the sound's position-tagged jamo (o:ㅂ = onset).",
+    "properties": {
+     "syllable": {
+      "maximum": 200.0,
+      "minimum": 0.0,
+      "title": "Syllable",
+      "type": "integer"
+     },
+     "t0": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "T0"
+     },
+     "t1": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "T1"
+     },
+     "token": {
+      "maxLength": 8,
+      "title": "Token",
+      "type": "string"
+     }
+    },
+    "required": [
+     "syllable",
+     "token"
+    ],
+    "title": "RecheckOut",
+    "type": "object"
+   },
    "RedeemIn": {
     "additionalProperties": false,
     "properties": {
@@ -2767,6 +2811,14 @@
         "type": "null"
        }
       ]
+     },
+     "recheck": {
+      "items": {
+       "$ref": "#/components/schemas/RecheckOut"
+      },
+      "maxItems": 2,
+      "title": "Recheck",
+      "type": "array"
      },
      "scorerVersion": {
       "anyOf": [
