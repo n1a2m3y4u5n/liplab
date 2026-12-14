@@ -11,6 +11,7 @@ const opt = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').
 const BASE = opt('base', 'https://liplab.app');
 const STATE = opt('state', '');
 const WAIT_MS = Number(opt('wait', '6800'));
+const DELAY = Number(opt('delay', '0')); // 서버 답을 이만큼(ms) 늦춰 '듣고 있어요' 표시를 본다
 if (!wav || !out) { console.error('사용: prod-heard.mjs <wav> <outPrefix>'); process.exit(2); }
 
 const browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-audio-capture=${wav}`, '--autoplay-policy=no-user-gesture-required'] });
@@ -48,8 +49,10 @@ await page.screenshot({ path: `${out}-1-before.png` });
 await page.click('#nk-say');
 await page.waitForTimeout(WAIT_MS);
 await page.screenshot({ path: `${out}-2-recording.png` });
+if (DELAY) await page.route(/\/speaking\/heard/, async (route) => { await new Promise((r) => setTimeout(r, DELAY)); await route.continue(); });
 const t0 = Date.now();
 await page.click('#nk-say');
+if (DELAY) { await page.waitForTimeout(Math.min(DELAY, 1400)); await page.screenshot({ path: `${out}-2b-waiting.png` }); }
 await page.waitForSelector('[data-heardbox]', { timeout: 15000 });
 const showMs = Date.now() - t0;
 await page.waitForTimeout(700);
