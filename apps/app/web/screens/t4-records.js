@@ -3,7 +3,7 @@
 // 상황: 보통 · 기록이 없을 때(?state=empty 또는 ?empty=1) · 일주일 쉬었을 때(?state=rest, 7일 넘게 안 하면 저절로)
 import { nButton, nRow, nIcon, esc } from '../nd.js';
 import { PHONEMES, OPEN_METRICS } from '../data.js';
-import { applyLearning, attemptsOfDay, groupAttempts } from '../learn-store.js';
+import { applyLearning, attemptsOfDay, groupAttempts, syncAttempts } from '../learn-store.js';
 import { say as sayText, stop as stopSay } from '../tts-play.js';
 import { store, CAL_MONTH, saveShared } from './dc3-extra.js';
 import { isExhibit } from '../exhibit.js';
@@ -38,9 +38,9 @@ export function josa(word, withEnd, noEnd) {
 export function learnRaw() {
   try {
     const r = JSON.parse(localStorage.getItem('liplab.r5.learn.v1') || 'null');
-    if (r && Array.isArray(r.events)) return { events: r.events, sessions: r.sessions || [], efforts: r.efforts || [] };
+    if (r && Array.isArray(r.events)) return { events: r.events, sessions: r.sessions || [], efforts: r.efforts || [], attempts: r.attempts || [] };
   } catch { /* 저장소가 막히면 처음 값만 */ }
-  return { events: [], sessions: [], efforts: [] };
+  return { events: [], sessions: [], efforts: [], attempts: [] };
 }
 const keyOf = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
@@ -70,7 +70,7 @@ export function recordState(ctx) {
   const q = ctx?.query?.get('state');
   if (q === 'empty' || ctx?.query?.get('empty') === '1') return 'empty';
   if (q) return q;
-  if (!isExhibit()) { const r = learnRaw(); if (!r.events.length && !r.sessions.length) return 'empty'; } // 한 번도 연습하지 않았으면 '쉬었어요'가 아니라 처음 화면
+  if (!isExhibit()) { const r = learnRaw(); if (!r.events.length && !r.sessions.length && !r.attempts.length) return 'empty'; } // 한 번도 연습하지 않았으면 '쉬었어요'가 아니라 처음 화면
   const on = dayChecker('normal'); const now = today0();
   for (let i = 0; i < 7; i += 1) if (on(addDays(now, -i))) return 'normal';
   return 'rest-live';
@@ -156,10 +156,10 @@ const KIND_ORDER = ['listen', 'lips', 'review', 'speak', 'talk'];
 export function dayCounts() {
   const raw = learnRaw(); const by = new Map();
   const put = (src, pick) => { const tmp = new Map(); for (const e of src) { const k = keyOf(new Date(e.t)); const o = tmp.get(k) || {}; o[e.kind] = (o[e.kind] || 0) + pick(e); tmp.set(k, o); } return tmp; };
-  const ev = put(raw.events, () => 1); const se = put(raw.sessions, (r) => Number(r.count) || 0);
-  for (const k of new Set([...ev.keys(), ...se.keys()])) {
+  const ev = put(raw.events, () => 1); const se = put(raw.sessions, (r) => Number(r.count) || 0); const at = put(raw.attempts, () => 1);
+  for (const k of new Set([...ev.keys(), ...se.keys(), ...at.keys()])) {
     const kinds = {};
-    for (const kind of new Set([...Object.keys(ev.get(k) || {}), ...Object.keys(se.get(k) || {})])) kinds[kind] = Math.max(ev.get(k)?.[kind] || 0, se.get(k)?.[kind] || 0);
+    for (const kind of new Set([...Object.keys(ev.get(k) || {}), ...Object.keys(se.get(k) || {}), ...Object.keys(at.get(k) || {})])) kinds[kind] = Math.max(ev.get(k)?.[kind] || 0, se.get(k)?.[kind] || 0, at.get(k)?.[kind] || 0);
     const n = Object.values(kinds).reduce((a, v) => a + v, 0);
     if (n > 0) by.set(k, { n, kinds });
   }
@@ -243,7 +243,7 @@ export function dayDetail(d) {
 const KIND_NAME = { listen: '듣기', lips: '입 모양', speak: '말하기', talk: '상황 대화', review: '복습' };
 
 /** 칸을 누르면 그날 한 일 (달력이 있는 화면에서만 쓴다) */
-export function mount(root) {
+export function mount(root, ctx) {
   const paint = (b) => {
     const d = new Date(Number(b.dataset.ts));
     root.querySelectorAll('.nr-g[aria-pressed="true"]').forEach((x) => x.setAttribute('aria-pressed', 'false'));
@@ -263,8 +263,11 @@ export function mount(root) {
     }
   };
   const first = root.querySelector('.nr-g.is-today[data-ts]'); if (first) paint(first);
+  // 로그인했으면 다른 기기에서 한 문항 기록도 받아 와 달력에 합친다(받은 게 있을 때만 다시 그린다)
+  let alive = true; const n0 = learnRaw().attempts?.length ?? 0;
+  syncAttempts().then(() => { if (alive && (learnRaw().attempts?.length ?? 0) !== n0) { root.innerHTML = render(ctx); const t = root.querySelector('.nr-g.is-today[data-ts]'); if (t) paint(t); } });
   root.addEventListener('click', onClick);
-  return () => { root.removeEventListener('click', onClick); stopSay(); };
+  return () => { alive = false; root.removeEventListener('click', onClick); stopSay(); };
 }
 
 function weeksPart(state, weeks) {

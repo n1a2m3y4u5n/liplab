@@ -116,7 +116,7 @@ function makeAttempt({ kind, item, chosen, ok, ms, options, hinted, extra, where
   if (options?.length >= 2) a.options = options.slice(0, 8).map((o) => cut(o, 40));
   if (heard) a.heard = cut(heard);
   if (Array.isArray(turns) && turns.length) a.turns = turns.slice(0, 12).map((x) => ({ who: x.who === 'me' ? 'me' : 'them', text: cut(x.text) }));
-  if (ms) a.ms = Math.round(ms);
+  if (ms) a.ms = Math.min(3_600_000, Math.round(ms)); // 서버는 한 시간까지만 받는다(오래 두고 간 문항이 올리기를 막지 않게)
   if (hinted) a.hinted = true;
   if (extra?.speed) a.speed = extra.speed;
   return a;
@@ -282,8 +282,16 @@ export async function syncAttempts(deps = {}) {
     const fresh = (s.attempts || []).filter((a) => a.t > (st.upTo || 0));
     for (let i = 0; i < fresh.length; i += 100) {
       const chunk = fresh.slice(i, i + 100);
-      const r = await call(base, { method: 'POST', body: { attempts: chunk } }); // eslint-disable-line no-await-in-loop
-      if (!r.ok) return r.status === 422 ? 'fail' : 'fail';
+      let r = await call(base, { method: 'POST', body: { attempts: chunk } }); // eslint-disable-line no-await-in-loop
+      if (!r.ok && r.status === 422) {
+        // 모양이 안 맞는 기록 하나가 전체를 막지 않게: 하나씩 올리고, 서버가 거절한 것은 건너뛴다
+        r = { ok: true };
+        for (const one of chunk) {
+          const o = await call(base, { method: 'POST', body: { attempts: [one] } }); // eslint-disable-line no-await-in-loop
+          if (!o.ok && o.status !== 422) { r = o; break; }
+        }
+      }
+      if (!r.ok) return 'fail';
       st.upTo = Math.max(st.upTo || 0, ...chunk.map((a) => a.t));
       writeSync(st);
     }

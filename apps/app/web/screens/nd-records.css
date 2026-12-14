@@ -299,3 +299,46 @@ button.nr-g[aria-pressed="true"] { outline: 3px solid var(--n-ink); outline-offs
 .nr-q__btn { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 14px; border-radius: var(--n-r-btn); background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--n-line-input); color: var(--n-ink); font-size: var(--n-fs-sub); font-weight: 700; letter-spacing: -0.02em; }
 .nr-q__btn:active { background: var(--n-blue-soft); }
 .nr-q__btn:disabled { color: var(--n-ink-sub); box-shadow: inset 0 0 0 1.5px var(--n-line); }
+
+/* 어려웠던 말: 한 화면 맞추기 — 가로 화면은 왼쪽 목록(칸 안 스크롤) + 오른쪽 카드, 세로 태블릿은 카드를 줄이고 목록만 스크롤 */
+@media (min-width: 600px) and (max-height: 1100px) {
+  .nr-word { min-height: clamp(280px, 38dvh, 540px); padding: 24px 32px; }
+  .nr-talk { height: clamp(72px, 14dvh, 180px); }
+  .nr-r3__body { gap: 16px; }
+  .nr-words { max-height: 30dvh; overflow-y: auto; align-content: start; }
+}
+@media (min-width: 900px) and (orientation: landscape), (min-width: 1240px) {
+  .nr-r3 { height: 100dvh; min-height: 0; overflow: hidden; }
+  .nr-r3 > #nr-r3 { flex: 1; min-height: 0; }
+  .nr-r3__body { height: 100%; display: grid; grid-template-columns: minmax(0, 344fr) minmax(0, 680fr); column-gap: 32px; align-items: stretch; min-height: 0; }
+  .nr-words { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: 4px; max-height: none; min-height: 0; overflow-y: auto; }
+  .nr-word { grid-column: 2; grid-row: 1; position: static; min-height: 0; height: 100%; }
+}
+
+/* 소리 지도·주간 추이: 한 화면 맞추기. 소리 지도는 줄이 많아 목록만 칸 안에서 스크롤하고, 주간 추이는 낮은 화면에서 간격과 그래프를 줄인다 */
+@media (min-width: 768px), (min-width: 600px) and (orientation: landscape) {
+  .nr-map { height: 100dvh; min-height: 0; overflow: hidden; }
+  .nr-map__body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .nr-map__body .nr-srows { flex: 1; min-height: 0; overflow-y: auto; }
+  .nr-r2 { gap: 12px; }
+  .nr-r2 .nr-chart__svg { max-height: clamp(120px, 26dvh, 210px); }
+  .nr-r2 .nr-tile { padding: 8px 12px; }
+  .nr-r2__body { display: flex; flex-direction: column; gap: 12px; }
+}
+@media (min-width: 900px) and (orientation: landscape), (min-width: 1240px) {
+  .nr-r2__grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; }
+}
+@media (min-width: 600px) and (max-height: 860px) { .nr-r2__kinds { gap: 4px; } .nr-r2 .nr-kind { padding: 4px 0; } }
+@media (min-width: 600px) and (max-height: 1100px) {
+  .nr-r2 { height: 100dvh; min-height: 0; overflow: hidden; }
+  .nr-r2 > .nr-r2__body { flex: 1; min-height: 0; overflow-y: auto; }
+}
+
+/* 글자 150%·200%: 세 칸에 억지로 넣지 않고 위에서 아래로 쌓는다(글자가 먼저, 스크롤 허용) */
+html[data-text-scale="150"] .nr-home, html[data-text-scale="200"] .nr-home { height: auto; overflow: visible; display: flex; flex-direction: column; gap: 32px; }
+html[data-text-scale="150"] .nr-home > *, html[data-text-scale="200"] .nr-home > *,
+html[data-text-scale="150"] .nr-side > *, html[data-text-scale="200"] .nr-side > * { grid-column: auto; grid-row: auto; overflow: visible; }
+html[data-text-scale="150"] .nr-more, html[data-text-scale="200"] .nr-more { display: flex; flex-direction: column; }
+html[data-text-scale="150"] .nr-stack > span, html[data-text-scale="200"] .nr-stack > span { white-space: normal; }
+
+.nr-pickword { flex-shrink: 0; }
