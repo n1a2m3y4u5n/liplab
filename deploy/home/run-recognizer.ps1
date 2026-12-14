@@ -1,5 +1,5 @@
 # Speech recognizer (faster-whisper large-v3-turbo on the desk GPU) on 127.0.0.1:8300 (1 worker). Supervised; restarted if it passes 3 GB RAM.
-# Not wired into install-tasks / restart-services / ensure-services yet: see docs/ops/recognizer-desk.md for the order with the other tabs.
+# Task LIPLAB-recognizer (install-tasks registers it once secrets\recognizer.env exists). Off switch: drop LIPLAB_RECOGNIZER_URL from secrets\api.env and restart the API.
 . "$PSScriptRoot\lib.ps1"
 Import-EnvFile "$Root\config\home.env"
 Import-EnvFile "$Root\secrets\recognizer.env"   # LIPLAB_RECOGNIZER_TOKEN (same value the API reads)

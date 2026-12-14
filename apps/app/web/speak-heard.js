@@ -90,7 +90,15 @@ async function serverReady() {
   return ok;
 }
 
-/** 지금 쓸 수 있는 인식: 'server'(우리 서버 인식기) · 'local'(기기 안 인식) · 'none'(들린 글자를 보이지 않는다) */
+/**
+ * 화면을 열 때 '말해서 적기' 단추를 보일지: 서버 인식기가 ready 이거나 이 브라우저가 기기 안 인식을 말할 수 있는 모양이면 보인다.
+ * SpeechRecognition.available() 은 부르지 않는다(화면 없는 Chromium 은 그 호출에 렌더러가 죽는다). 진짜 가능한지는 누를 때 heardMode() 로 확인한다.
+ */
+export async function heardPossible() {
+  return (await serverReady()) || LOCAL_CAPABLE;
+}
+
+/** 지금 쓸 수 있는 인식(누른 뒤에 부른다): 'server'(우리 서버 인식기) · 'local'(기기 안 인식) · 'none'(들린 글자를 보이지 않는다) */
 export async function heardMode() {
   if (await serverReady()) return 'server';
   if (await localReady()) return 'local';
