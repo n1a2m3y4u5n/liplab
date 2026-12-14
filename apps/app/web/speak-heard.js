@@ -147,8 +147,8 @@ export function fromServer(res) {
   return { text: '', error: 'network' };
 }
 
-/** 서버에 답을 기다리는 시간. 넘으면 조용히 포기한다(화면은 '들린 글자 없이' 이어진다) */
-export const SERVER_BUDGET_MS = 1500;
+/** 서버에 답을 기다리는 시간(운영 실측: 한가할 때도 말 끝→화면 1.4초, 부하가 겹치면 p95 1.4초 → 2.5초). 넘으면 조용히 포기한다(화면은 '들린 글자 없이' 이어진다) */
+export const SERVER_BUDGET_MS = 2500;
 
 async function askServer(bytes, expected) {
   const { api, ensureLearner } = await import('./api-client.js');
@@ -185,6 +185,7 @@ function listenServer({ onEnd, expected }) {
   })();
   return {
     stop,
+    expectsWait: true, // 멈춘 뒤 서버 답을 기다리는 인식이다(화면이 '듣고 있어요'를 보일 수 있다)
     cancel() { cancelled = true; try { session?.cancel(); } catch { /* 이미 멈춤 */ } session = null; },
     get started() { return started; },
   };
