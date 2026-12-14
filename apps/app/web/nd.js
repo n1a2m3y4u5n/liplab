@@ -241,7 +241,13 @@ function openOver(html, { cls, onClose, closeOnBack = true }) {
   over.innerHTML = html;
   const win = over.querySelector('.n-win'); const prev = document.activeElement;
   let closed = false;
-  const close = () => { if (closed) return; closed = true; document.removeEventListener('keydown', onKey, true); over.remove(); onClose?.(); prev?.focus?.({ preventScroll: true }); };
+  // 닫을 때 짧게 사라진다(motion.css 7절). now 면(화면을 떠날 때) 바로 지운다
+  const close = (now) => {
+    if (closed) return; closed = true; document.removeEventListener('keydown', onKey, true);
+    if (now === true) over.remove();
+    else { over.classList.add('is-leaving'); setTimeout(() => over.remove(), 170); }
+    onClose?.(); prev?.focus?.({ preventScroll: true });
+  };
   const onKey = trap(win, close);
   over._close = close;
   over.addEventListener('click', (e) => { if ((closeOnBack && e.target === over) || e.target.closest('[data-close]')) close(); });
@@ -278,7 +284,7 @@ export function openAsk({ title, text = '', body = '', actions = [], onClose } =
   o.over.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (!b) return; const a = actions[Number(b.dataset.act)]; if (!a?.keepOpen) o.close(); a?.onClick?.(e, o.close); });
   return o;
 }
-export function closeNdOverlays() { document.querySelectorAll('#overlay-root .n-over').forEach((o) => o._close?.()); }
+export function closeNdOverlays() { document.querySelectorAll('#overlay-root .n-over').forEach((o) => o._close?.(true)); }
 
 /* ───────── 한 번만 붙이는 눌림 ───────── */
 let installed = false;

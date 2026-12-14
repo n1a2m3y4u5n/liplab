@@ -322,7 +322,8 @@ html.is-kb .toast-stack { bottom: 20px !important; }
 /* 진행 (3 / 10) */
 .n-progress { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; }
 .n-progress__bar { flex: 1; height: 12px; border-radius: 6px; background: var(--n-line); overflow: hidden; }
-.n-progress__bar > i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); border-radius: 6px; background: var(--n-blue); transition: width 240ms var(--n-ease); }
+/* 차오름은 너비 대신 옆으로 밀어서(레이아웃 흔들림 없음) */
+.n-progress__bar > i { display: block; height: 100%; width: 100%; border-radius: 6px; background: var(--n-blue); transform: translateX(calc((var(--p, 0) - 1) * 100%)); transition: transform 320ms var(--mo-ease-move, var(--n-ease)); }
 .n-progress__num { font-size: var(--n-fs-sub); font-weight: 700; line-height: 1.4; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* 카드 */
@@ -507,13 +508,7 @@ html.is-kb .toast-stack { bottom: 20px !important; }
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .n-answers.is-two, .n-answers.is-four { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(120px, 1fr); }
 }
-/* 맞으면 위아래로 딸깍, 틀리면 좌우로 지잉 한 번 */
-@media (prefers-reduced-motion: no-preference) {
-  html:not([data-reduce-motion="true"]) .n-answer.is-right { animation: n-click 220ms var(--n-ease); }
-  html:not([data-reduce-motion="true"]) .n-answer.is-wrong { animation: n-buzz 260ms linear; }
-}
-@keyframes n-click { 0% { transform: none; } 40% { transform: translateY(5px); } 100% { transform: none; } }
-@keyframes n-buzz { 0%, 100% { transform: none; } 20% { transform: translateX(-5px); } 45% { transform: translateX(5px); } 70% { transform: translateX(-3px); } 88% { transform: translateX(2px); } }
+/* 맞았어요·틀렸어요 움직임은 motion.css 4절 */
 
 /* ---------- 8. 예전 스타일 막기 (새 화면에서만) ---------- */
 #app[data-nd] .view { padding-bottom: 0 !important; }
