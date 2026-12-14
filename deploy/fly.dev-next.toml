@@ -22,6 +22,10 @@ primary_region = "nrt"
   # 공유 CPU에서 문장 하나 채점이 5초를 넘을 수 있어 넉넉히
   LIPLAB_SCORER_TIMEOUT_S = "25"
   LIPLAB_EXHIBIT_DEMO = "true"
+  # 메일 속 링크(운영 모드는 https 필수, 없으면 서버가 시작을 거부). 메일은 console(밖으로 안 나감)
+  LIPLAB_PUBLIC_BASE_URL = "https://liplab-dev.fly.dev"
+  # 스테이징 앱(안드로이드 https://localhost, iOS capacitor://localhost)이 API·자료를 부를 수 있게
+  LIPLAB_APP_ORIGINS = '["capacitor://localhost","https://localhost"]'
 
 [[mounts]]
   source = "liplab_data"
