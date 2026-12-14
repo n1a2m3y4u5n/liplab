@@ -73,16 +73,18 @@ body:has(.ns-page) .toast { min-width: min(350px, calc(100vw - 40px)); }
 .ns-toggle .n-pick__opt[aria-pressed="true"] { font-weight: 700; color: var(--n-ink); }
 
 /* 글자 크기 두 칸 */
-.ns-sizes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.ns-size { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-height: 136px; padding: 12px; border-radius: var(--n-r-answer); background: var(--n-screen); color: var(--n-ink); text-align: center; box-shadow: inset 0 0 0 2px var(--n-line); }
+.ns-sizebox { display: flex; flex-direction: column; gap: 12px; }
+.ns-sizes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.ns-size { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-height: 96px; padding: 8px 2px; min-width: 0; border-radius: var(--n-r-answer); background: var(--n-screen); color: var(--n-ink); text-align: center; box-shadow: inset 0 0 0 2px var(--n-line); }
 .ns-size[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--n-blue); }
-.ns-size__a { font-size: var(--ns-fs-a); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
-.ns-size__line { display: none; font-size: var(--ns-fs-line); font-weight: 500; line-height: 1.55; letter-spacing: -0.025em; }
-.ns-size.is-big .ns-size__a { font-size: var(--ns-fs-a-big); }
-.ns-size.is-big .ns-size__line { font-size: var(--ns-fs-line-big); }
+/* 칸의 '가'는 기기 글자 크기와 상관없이 그 칸의 크기(%)대로 */
+.ns-size__a { font-size: calc(24px * var(--ns-pct) / 100); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+.ns-size__name { max-width: 100%; font-size: 14px; font-weight: 700; line-height: 1.25; letter-spacing: -0.03em; word-break: keep-all; }
+.ns-size__preview { min-height: 2.6em; font-weight: 500; line-height: 1.55; letter-spacing: -0.025em; }
+.ns-row__note { margin-left: auto; font-size: var(--n-fs-sub); font-weight: 500; letter-spacing: -0.02em; color: var(--n-ink-sub); }
 @media (hover: hover) { .ns-size:hover { background: var(--n-card); } }
-@media (min-width: 600px) { .ns-size { min-height: 244px; padding: 20px 12px 32px; gap: 8px; } .ns-size__line { display: block; margin-bottom: 12px; } }
-@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .ns-size { min-height: 264px; } }
+@media (min-width: 600px) { .ns-size { min-height: 140px; padding: 12px 4px; gap: 8px; } .ns-size__name { font-size: 15px; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .ns-size { min-height: 150px; } }
 
 /* ---------- 4. 프로필 ---------- */
 .ns-me { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--n-r-answer); background: var(--n-card); color: var(--n-ink); }

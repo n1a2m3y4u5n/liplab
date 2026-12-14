@@ -145,7 +145,7 @@ const APP_INTRO_GUIDE = {
       selector: 'aside.sidebar .nav-item[data-tab="records"], nav.tabbar .tab-item[data-tab="records"]',
       targetLabel: '기록 메뉴',
       title: '여기는 ‘기록’이에요',
-      body: '연습한 날과 헷갈린 소리를 모아 봐요. 병원 참고용 보고서도 만들어요.',
+      body: '연습한 날과 헷갈린 소리를 모아 봐요.',
       prefer: 'right',
     },
     {
@@ -363,7 +363,7 @@ const SCREEN_GUIDES = {
     pose: 'happy',
     greeting: '차곡차곡 쌓인 기록을 봐요',
     title: '익숙해진 소리와 헷갈린 짝을 모아 봐요',
-    desc: '연습을 얼마나 했는지 한눈에 보는 곳이에요. 어떤 소리가 아직 어려운지 알려 드려요. 병원에 가져갈 1장 보고서도 여기서 열어요.',
+    desc: '연습을 얼마나 했는지 한눈에 보는 곳이에요. 어떤 소리가 아직 어려운지 알려 드려요.',
     flow: ['선명도 확인', '소리 지도 보기', '헷갈린 짝 복습'],
     steps: [
       {
@@ -1370,39 +1370,6 @@ const SCREEN_GUIDES = {
         targetLabel: '묶어서 다시 풀기 단추',
         title: '고른 말들을 한꺼번에 복습해요',
         body: '이 단추를 누르면 선택한 낱말과 문장만 모아 바로 연습이 시작돼요.',
-      },
-    ],
-  },
-
-  '/records/report': {
-    id: 'records-report',
-    label: '병원 제출 보고서 안내',
-    tone: 'brand',
-    pose: 'happy',
-    greeting: '상담 때 참고 자료로 쓰세요',
-    title: '최근 4주 연습 기록을 1장으로 정리해요',
-    desc: '병원이나 센터 상담 때 보여 줄 참고 자료를 만드는 화면이에요. 넣고 싶은 항목만 골라 담을 수 있어요. 인쇄하거나 파일로 저장해 가져가세요.',
-    flow: ['넣을 내용 고르기', '보고서 미리 보기', '인쇄·공유하기'],
-    steps: [
-      {
-        selector: '.dc3-r4__opts .list.is-card, .dc3-r4__opts',
-        targetLabel: '넣을 내용 선택 목록',
-        title: '보고서에 넣을 항목을 켜고 꺼요',
-        body: '헷갈린 짝, 조건별 기록, 이름 표시 여부를 원하시는 대로 고를 수 있어요.',
-        prefer: 'right',
-      },
-      {
-        selector: '#r4-paper, #r4-host',
-        targetLabel: '보고서 1장 미리 보기',
-        title: '종이 1장에 이렇게 깔끔하게 담겨요',
-        body: '항목을 바꿀 때마다 오른쪽 미리 보기가 바로 바뀌어 확인하기 쉬워요.',
-        prefer: 'left',
-      },
-      {
-        selector: '#r4-print',
-        targetLabel: '인쇄하기 단추',
-        title: '종이로 뽑거나 파일로 저장해요',
-        body: '인쇄하기, 문서 파일 저장, 기기로 공유하기 중 편한 방법을 쓰세요.',
       },
     ],
   },

@@ -142,26 +142,82 @@ function mapPart(state) {
   </section>`;
 }
 
+/* ═════════ 기록 달력 잔디: 실제 learn-store 기록만 (시안·가짜 값 없음) ═════════ */
+const KIND_SAY = { listen: ['듣기', '문항'], lips: ['입 모양', '문항'], review: ['복습', '문항'], speak: ['말하기', '번'], talk: ['대화', '번'] };
+const KIND_ORDER = ['listen', 'lips', 'review', 'speak', 'talk'];
+/** 날짜 → { n, kinds:{종류:개수} }. 푼 문항 기록(events)이 우선이고, 오래돼 지워진 날은 회차(sessions) 합으로 채운다 */
+export function dayCounts() {
+  const raw = learnRaw(); const by = new Map();
+  const put = (src, pick) => { const tmp = new Map(); for (const e of src) { const k = keyOf(new Date(e.t)); const o = tmp.get(k) || {}; o[e.kind] = (o[e.kind] || 0) + pick(e); tmp.set(k, o); } return tmp; };
+  const ev = put(raw.events, () => 1); const se = put(raw.sessions, (r) => Number(r.count) || 0);
+  for (const k of new Set([...ev.keys(), ...se.keys()])) {
+    const kinds = {};
+    for (const kind of new Set([...Object.keys(ev.get(k) || {}), ...Object.keys(se.get(k) || {})])) kinds[kind] = Math.max(ev.get(k)?.[kind] || 0, se.get(k)?.[kind] || 0);
+    const n = Object.values(kinds).reduce((a, v) => a + v, 0);
+    if (n > 0) by.set(k, { n, kinds });
+  }
+  return by;
+}
+/** 0 / 1~9 / 10~29 / 30~59 / 60+ → 0~4 */
+export const grassLevel = (n) => (n >= 60 ? 4 : n >= 30 ? 3 : n >= 10 ? 2 : n >= 1 ? 1 : 0);
+const dayLine = (d, rec, isToday) => {
+  const name = isToday ? '오늘' : `${d.getMonth() + 1}월 ${d.getDate()}일`;
+  if (d > today0()) return `${name}은 아직 오지 않았어요`;
+  if (!rec) return isToday ? '오늘은 아직 연습하지 않았어요' : `${name}은 연습하지 않았어요`;
+  return `${name} ${KIND_ORDER.filter((k) => rec.kinds[k]).map((k) => `${KIND_SAY[k][0]} ${rec.kinds[k]}${KIND_SAY[k][1]}`).join(' · ')}`;
+};
+const GRASS_STEPS = [0, 1, 2, 3, 4];
+
 function calendarPart(state) {
-  const now = today0(); const on = dayChecker(state);
+  const now = today0(); const by = state === 'empty' ? new Map() : dayCounts();
   const first = new Date(now.getFullYear(), now.getMonth(), 1); const pad = (first.getDay() + 6) % 7;
   const total = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  const cells = [...Array(pad).fill(null), ...Array.from({ length: total }, (_, i) => { const d = addDays(first, i); const t = d.getTime() === now.getTime(); return { text: t ? '오늘' : String(i + 1), on: on(d), today: t }; })];
+  const cells = [...Array(pad).fill(null), ...Array.from({ length: total }, (_, i) => {
+    const d = addDays(first, i); const rec = by.get(keyOf(d)); const n = rec?.n || 0;
+    return { d, rec, n, lv: grassLevel(n), today: d.getTime() === now.getTime(), future: d > now };
+  })];
   while (cells.length % 7) cells.push(null);
-  const month = cells.filter((c) => c?.on).length; const did = on(now);
+  const on = (d) => (by.get(keyOf(d))?.n || 0) > 0;
+  const month = cells.filter((c) => c && c.n > 0).length; const did = on(now);
   let run = did ? 1 : 0;
   for (let i = 1; on(addDays(now, -i)); i += 1) run += 1;
-  const [big, sub] = !month && run < 2 ? ['오늘 하면 1일째예요', '연습한 날이 달력에 남아요']
+  const noRecord = by.size === 0;
+  const [big, sub] = noRecord ? ['오늘 첫 칸을 채워 봐요', '연습한 날이 달력에 남아요']
     : run >= 2 ? [`${run}일 이어서 연습했어요`, did ? '오늘도 연습했어요' : `오늘 하면 ${run + 1}일째예요`]
       : [`이번 달에 ${month}일 연습했어요`, did ? '오늘도 연습했어요' : `오늘 하면 ${month + 1}일이 돼요`];
+  const cellHtml = (c) => {
+    if (!c) return '<span class="nr-g is-pad"></span>';
+    const label = `${c.d.getMonth() + 1}월 ${c.d.getDate()}일${c.today ? ' 오늘' : ''}, ${c.future ? '아직 오지 않았어요' : c.n ? `${c.n}문항` : '기록 없음'}`;
+    const cls = `nr-g lv${c.lv}${c.today ? ' is-today' : ''}`;
+    return c.future ? `<span class="${cls} is-future" role="img" aria-label="${label}">${c.d.getDate()}</span>`
+      : `<button type="button" class="${cls}" data-ts="${c.d.getTime()}" aria-pressed="false" aria-label="${label}">${c.d.getDate()}</button>`;
+  };
   const rows = []; for (let i = 0; i < cells.length; i += 7) rows.push(cells.slice(i, i + 7));
+  const todayCell = cells.find((c) => c?.today);
   return `<section class="nr-cal">
     <div class="nr-say"><h2 class="n-t-card">${big}</h2><p class="n-t-body n-c-sub">${sub}</p></div>
     <div class="nr-cal__body">
-      <div class="nr-cal__top"><h3 class="n-t-body-b">${now.getMonth() + 1}월</h3><p class="n-t-sub n-c-sub n-num"><i aria-hidden="true"></i>연습한 날 ${month}일, 목표 ${OPEN_METRICS.monthGoal}일</p></div>
-      <div aria-hidden="true"><div class="nr-cal__dow">${DOW.map((d) => `<span>${d}</span>`).join('')}</div>${rows.map((r) => dayRow(r)).join('')}</div>
+      <div class="nr-cal__top"><h3 class="n-t-body-b">${now.getMonth() + 1}월</h3><p class="n-t-sub n-c-sub n-num">연습한 날 ${month}일, 목표 ${OPEN_METRICS.monthGoal}일</p></div>
+      <div><div class="nr-cal__dow" aria-hidden="true">${DOW.map((d) => `<span>${d}</span>`).join('')}</div>${rows.map((r) => `<div class="nr-gr">${r.map(cellHtml).join('')}</div>`).join('')}</div>
+      <div class="nr-grass-key" aria-hidden="true"><span>적음</span>${GRASS_STEPS.map((v) => `<i class="nr-g lv${v}"></i>`).join('')}<span>많음</span></div>
+      <p class="nr-grass-say n-t-body" role="status" aria-live="polite" data-default="${esc(todayCell ? dayLine(todayCell.d, todayCell.rec, true) : '')}">${esc(todayCell ? dayLine(todayCell.d, todayCell.rec, true) : '')}</p>
     </div>
   </section>`;
+}
+
+/** 칸을 누르면 그날 한 일 한 줄 (달력이 있는 화면에서만 쓴다) */
+export function mount(root) {
+  const byNow = () => dayCounts();
+  const onClick = (e) => {
+    const b = e.target.closest('.nr-g[data-ts]');
+    if (!b || !root.contains(b)) return;
+    const d = new Date(Number(b.dataset.ts)); const rec = root.querySelector('.nr-home')?.dataset.state === 'empty' ? null : byNow().get(keyOf(d));
+    root.querySelectorAll('.nr-g[aria-pressed="true"]').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', 'true');
+    const say = root.querySelector('.nr-grass-say'); if (say) say.textContent = dayLine(d, rec, d.getTime() === today0().getTime());
+  };
+  root.addEventListener('click', onClick);
+  return () => root.removeEventListener('click', onClick);
 }
 
 function weeksPart(state, weeks) {
@@ -186,7 +242,6 @@ function morePart(state, weeks) {
     { icon: 'listen', label: '소리 지도', note: '자세히', href: '#/records/sound-map' },
     { icon: 'records', label: '주간 추이', note: empty ? none : `${wk.name} ${wk.did}일`, href: '#/records/trends' },
     { icon: 'hard', label: '어려웠던 말', note: empty || !hard ? none : `${hard}개`, href: '#/records/hard-words' },
-    { icon: 'report', label: '병원 보고서', note: empty ? none : '최근 4주', href: '#/records/report' },
   ].map((r) => nRow({ ...r, href: empty ? `${r.href}?state=empty` : state === 'rest' ? `${r.href}?state=rest` : r.href })).join('')}</nav>`;
 }
 
