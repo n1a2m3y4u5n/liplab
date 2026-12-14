@@ -12,13 +12,12 @@ export const EXIT = '#/play';
 export const overOpen = () => !!document.querySelector('#overlay-root .n-over, #overlay-root .scrim');
 
 /* ───────── 조사 ───────── */
-const tail = (w) => { const c = [...String(w || '').replace(/[^가-힣]+$/, '')].pop()?.charCodeAt(0) ?? 0; return c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 : 0; };
+import { tail, was } from './play-twenty-core.js';
+export { was };
 /** 수박 → 수박을, 사과 → 사과를 */
 export const eul = (w) => `${w}${tail(w) ? '을' : '를'}`;
 /** “연꽃”을, “사과”를 */
 export const eulQuote = (w) => `“${w}”${tail(w) ? '을' : '를'}`;
-/** 수박 → 수박이었어요, 사과 → 사과였어요 */
-export const was = (w) => `${w}${tail(w) ? '이었어요' : '였어요'}`;
 
 /* ───────── 글을 보일지 (설정 창의 '대답 글 보기' 들) ───────── */
 export function textShown(game) { try { return localStorage.getItem(`liplab.play2.text.${game}`) !== '0'; } catch { return true; } }
