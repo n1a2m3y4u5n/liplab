@@ -7,6 +7,7 @@ import { get, set } from './dc1-extra.js';
 import { applyLearning } from '../learn-store.js';
 import { nsHead, nsRow2, nsSwitchRow, nsAsk, askChoice } from './nd-settings.js';
 import { startPoint, START_POINTS } from './nd-first.js';
+import { serverAllowed, setServerConsent, pullHearing, pushHearing, pushSoon, clearServerHearing } from '../hearing-sync.js';
 
 export const nd = true;
 
@@ -45,11 +46,15 @@ export function render() {
 export function mount(root) {
   const box = root.querySelector('#s1-rows');
   const paint = (focus) => { box.innerHTML = rows(); if (focus) box.querySelector(focus)?.focus({ preventScroll: true }); };
+  // 동의가 서버에 있으면 서버 값이 기준(전시 모드는 서버로 보내지 않음)
+  let alive = true;
+  pullHearing().then((r) => { if (alive && r.used) paint(); });
+  const grant = () => { set('hcConsent', true); if (serverAllowed()) setServerConsent(true).then(() => pushHearing()); };
   const edit = (i) => askChoice({
     title: LEVEL_QUESTIONS[i].q,
     options: LEVEL_QUESTIONS[i].options.map((o) => ({ value: o, label: shown(o) })),
     value: answer(i),
-    onSave: (v) => { if (!v) return; set(`lv${i}`, v); haptic('ok'); toast('저장했어요', { icon: 'check-circle' }); paint(`[data-edit="${i}"]`); },
+    onSave: (v) => { if (!v) return; set(`lv${i}`, v); if (i === 0) pushSoon(); haptic('ok'); toast('저장했어요', { icon: 'check-circle' }); paint(`[data-edit="${i}"]`); },
   });
   const onClick = (e) => {
     const b = e.target.closest('[data-edit]'); if (!b) return;
@@ -58,18 +63,19 @@ export function mount(root) {
     // 쓰는 기기는 동의해야 저장한다
     nsAsk({
       title: '건강정보 저장에 동의할까요?', text: '쓰는 기기와 청력 검사표는\n동의해야 저장해요.',
-      actions: [{ label: '취소' }, { label: '동의하기', onClick: () => { set('hcConsent', true); paint('[data-edit="0"]'); edit(0); } }],
+      actions: [{ label: '취소' }, { label: '동의하기', onClick: () => { grant(); paint('[data-edit="0"]'); edit(0); } }],
     });
   };
   const onSwitch = (e) => {
     if (e.target.id !== 's1-consent') return;
-    if (e.detail.on) { set('hcConsent', true); haptic('select'); paint('#s1-consent'); return; }
+    if (e.detail.on) { grant(); haptic('select'); if (serverAllowed()) toast('청력 정보를 서버에 암호화해 저장해요', { icon: 'check-circle' }); paint('#s1-consent'); return; }
     e.target.setAttribute('aria-checked', 'true'); // 확인하기 전에는 그대로 켜 둔다
     nsAsk({
       title: '건강정보 동의를 끌까요?', text: '쓰는 기기와 청력 검사표를 지워요.\n연습은 그대로 할 수 있어요.',
       actions: [{ label: '그대로 두기' }, {
         label: '끄고 지우기',
         onClick: () => {
+          if (serverAllowed()) clearServerHearing();
           set('hcConsent', false); set('audiogram', null); set('check', null); set('lv0', '');
           haptic('select'); toast('건강정보를 지웠어요', { icon: 'check-circle' }); paint('#s1-consent');
         },
@@ -77,5 +83,5 @@ export function mount(root) {
     });
   };
   root.addEventListener('click', onClick); root.addEventListener('n-switch', onSwitch);
-  return () => { root.removeEventListener('click', onClick); root.removeEventListener('n-switch', onSwitch); };
+  return () => { alive = false; root.removeEventListener('click', onClick); root.removeEventListener('n-switch', onSwitch); };
 }

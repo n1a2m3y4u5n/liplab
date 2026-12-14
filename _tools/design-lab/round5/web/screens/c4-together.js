@@ -4,12 +4,20 @@
 import { nButton, openAsk, esc } from '../nd.js';
 import { toast } from '../components.js';
 import { haptic } from '../motion.js';
-import { togetherLines, moreLines, saveTogether, newLine, ownerName, ideaRow, bigField, splitForField, oneLine, followKeyboard } from './nd-cards.js';
+import { togetherLines, moreLines, saveTogether, newLine, ownerName as cardOwner, ideaRow, bigField, splitForField, oneLine, followKeyboard } from './nd-cards.js';
+import authClient from '../auth-client.js';
+import { encodeCard } from './c5-card-view.js';
 
 export const nd = true;
 
-// 링크를 만들어 주는 서버가 아직 없어 예시 주소다
-const EXAMPLE_LINK = 'liplab.example/t/영숙-4f2a';
+// 링크: 카드 내용을 주소 안에 넣는다(서버에 저장하지 않음). 받는 사람은 #/cards/view 에서 로그인 없이 연다.
+/** 로그인한 사람 이름이 있으면 그 이름, 없으면 카드에 적힌 이름 */
+const ownerName = () => { const u = authClient.getCachedSession?.()?.user; const n = (u?.displayName || '').trim(); return n && n !== '나' ? n : cardOwner(); };
+const makeLink = (lines) => {
+  const u = new URL(location.href); u.search = '';
+  u.hash = `#/cards/view?d=${encodeCard({ n: ownerName(), l: lines.map((l) => l.text) })}`;
+  return u.toString();
+};
 const title = () => `<span class="nc-br">${esc(ownerName())} 님과</span> <span class="nc-br">대화하는 법</span>`;
 
 /** 카메라 코드 자리에 놓는 예시 그림. 진짜 코드가 아니라서 가운데에 '예시'라고 적는다 */
@@ -28,7 +36,7 @@ export function render() { return '<div class="nc-tg"></div>'; }
 
 export function mount(root, ctx) {
   const wrap = root.querySelector('.nc-tg'); const app = document.getElementById('app');
-  const pcMq = window.matchMedia('(min-width: 1024px)');
+  const pcMq = window.matchMedia('(min-width: 1024px) and (orientation: landscape), (min-width: 1367px)');
   let view = ctx.query.get('view') || 'card'; let lines = togetherLines().map((l) => ({ ...l })); let line = null;
   let ends = [];
   const onEnd = (f) => ends.push(f);
@@ -127,11 +135,11 @@ export function mount(root, ctx) {
 
   /* ── 보내기 ── */
   const copy = async (text) => { try { await navigator.clipboard.writeText(text); return true; } catch { return false; } };
-  const copyLink = async () => { toast((await copy(EXAMPLE_LINK)) ? '예시 주소를 복사했어요' : '복사하지 못했어요'); };
+  const copyLink = async () => { toast((await copy(makeLink(lines))) ? '링크를 복사했어요. 붙여 넣어서 보내세요' : '복사하지 못했어요'); };
   const share = async () => {
-    const name = `${ownerName()} 님과 대화하는 법`; const text = [name, ...lines.map((l, i) => `${i + 1}. ${l.text}`)].join('\n');
-    if (navigator.share) { try { await navigator.share({ title: name, text }); } catch { /* 보내지 않고 닫음 */ } return; }
-    toast((await copy(text)) ? '카드 글을 복사했어요' : '복사하지 못했어요');
+    const name = `${ownerName()} 님과 대화하는 법`; const url = makeLink(lines);
+    if (navigator.share) { try { await navigator.share({ title: name, url }); } catch { /* 보내지 않고 닫음 */ } return; }
+    toast((await copy(url)) ? '링크를 복사했어요. 붙여 넣어서 보내세요' : '복사하지 못했어요');
   };
   const link = () => openAsk({
     title: '링크를 만들었어요', text: '받는 사람은 로그인하지 않고 봐요.',

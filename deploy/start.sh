@@ -2,7 +2,15 @@
 # 컨테이너 시작: DB 이전(alembic) → 채점기(있으면) → API+화면 1 프로세스.
 set -eu
 export LIPLAB_DATABASE_URL="${LIPLAB_DATABASE_URL:-sqlite+aiosqlite:////data/liplab.db}"
-mkdir -p /data
+DB_FILE="${LIPLAB_DATABASE_URL#sqlite+aiosqlite:///}"
+DB_DIR="$(dirname "$DB_FILE")"
+if [ "$(id -u)" = "0" ]; then
+  # 볼륨(root 소유)에 DB 폴더만 만들어 넘겨주고, 나머지는 권한 없는 사용자로
+  mkdir -p "$DB_DIR" /app/apps/scorer/var
+  chown -R liplab:liplab "$DB_DIR" /app/apps/scorer/var
+  exec setpriv --reuid=liplab --regid=liplab --init-groups "$0" "$@"
+fi
+mkdir -p "$DB_DIR"
 
 cd /app/apps/api
 /opt/api/bin/alembic upgrade head

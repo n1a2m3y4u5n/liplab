@@ -133,7 +133,7 @@ button.h1-row.is-link:focus-visible {
   outline: none;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .howto-scrim {
     align-items: center;
     padding: 28px;
@@ -159,7 +159,7 @@ button.h1-row.is-link:focus-visible {
   margin: 0 auto 2px;
   flex-shrink: 0;
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .howto-grip {
     display: none;
   }
@@ -235,7 +235,7 @@ button.h1-row.is-link:focus-visible {
 .howto-hero[data-tone="talk"] {
   background: var(--grad-hero-talk, linear-gradient(145deg, #F1FCFA 0%, #DAF6F0 60%, #F7FDFB 100%));
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .howto-hero {
     gap: 22px;
     padding: 22px 24px;
@@ -254,7 +254,7 @@ button.h1-row.is-link:focus-visible {
   height: 100% !important;
   display: block;
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .howto-hero__doka {
     width: 86px;
     height: 86px;
@@ -285,7 +285,7 @@ button.h1-row.is-link:focus-visible {
   color: var(--c-ink, #101828);
   word-break: keep-all;
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .howto-greeting {
     font-size: 17px;
   }
@@ -305,7 +305,7 @@ button.h1-row.is-link:focus-visible {
   letter-spacing: -0.012em;
   word-break: keep-all;
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .howto-desc {
     font-size: 18px;
     line-height: 1.66;

@@ -28,7 +28,7 @@ export function sentence({ edit = false } = {}) {
 export function fitSentence(root) {
   const s = root.querySelector('[data-sent]'); if (!s) return;
   s.classList.remove('is-long');
-  const wide = window.matchMedia('(min-width: 1024px)').matches;
+  const wide = window.matchMedia('(min-width: 1024px) and (orientation: landscape), (min-width: 1367px)').matches;
   const tall = [...s.querySelectorAll('.nk-blank')].some((b) => b.offsetHeight > parseFloat(getComputedStyle(b).fontSize) * 1.1 * 1.7 + 24);
   const [a, c] = s.querySelectorAll('.nk-sent__row > .nk-sent__part');
   s.classList.toggle('is-long', tall || s.scrollWidth > s.clientWidth + 1 || (wide && c.offsetTop > a.offsetTop + 20));

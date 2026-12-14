@@ -25,7 +25,7 @@ const TERMS = [
   ]],
   ['privacy', '개인정보', [
     ['저장하는 것', '이메일과 연습 기록을 암호화해서 저장해요.'],
-    ['건강정보', '쓰는 기기와 청력 검사표는 따로 동의해야 저장해요.\n동의는 내 듣기 정보에서 끌 수 있어요.'],
+    ['건강정보', '쓰는 기기와 청력 검사표는 따로 동의해야 저장해요.\n동의하면 서버에 암호화해 두고, 내 듣기 정보에서 끄면 서버와 기기에서 지워요.'],
     ['목소리 녹음', '말하기 점수를 낸 뒤에 지워요.'],
     ['문의한 글', '3년 동안 보관하고, 탈퇴하면 함께 지워요.'],
   ]],
@@ -42,7 +42,7 @@ const terms = () => `${nsHead({ title: '약관과 개인정보 안내', back: lo
 
 /* ───────── 계정 ───────── */
 const thisDevice = () => {
-  if (window.matchMedia('(min-width: 1024px)').matches) return '이 컴퓨터';
+  if (window.matchMedia('(min-width: 1024px) and (orientation: landscape), (min-width: 1367px)').matches) return '이 컴퓨터';
   return window.matchMedia('(min-width: 600px)').matches ? '이 태블릿' : '이 휴대폰';
 };
 const CLIENT = { web: '컴퓨터', ios: '아이폰', android: '휴대폰' };

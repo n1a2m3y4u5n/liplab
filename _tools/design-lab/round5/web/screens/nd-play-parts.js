@@ -15,7 +15,7 @@ import {
 } from './play-rank-data.js';
 
 export const isPhone = () => window.matchMedia('(max-width: 599.98px)').matches;
-export const isPC = () => window.matchMedia('(min-width: 1024px)').matches;
+export const isPC = () => window.matchMedia('(min-width: 1024px) and (orientation: landscape), (min-width: 1367px)').matches;
 /** 설정 창이나 물어보는 창이 떠 있으면 단축키를 쓰지 않는다 */
 export const overOpen = () => !!document.querySelector('#overlay-root .n-over, #overlay-root .scrim');
 

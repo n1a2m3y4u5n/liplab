@@ -5,6 +5,7 @@ import { toast } from '../components.js';
 import { haptic } from '../motion.js';
 import { get, set } from './dc1-extra.js';
 import { nsHead, nsRow2, nsSwitchRow, nsToggle, nsAsk } from './nd-settings.js';
+import { api } from '../api-client.js';
 
 export const nd = true;
 
@@ -26,6 +27,21 @@ const FEATURES = [
   ['4명까지 함께 쓰기', [0, 0, 1]],
   ['보호자가 기록 자세히 보기', [0, 0, 1]],
 ];
+const won = (n) => `${n.toLocaleString('ko-KR')}원`;
+/** 서버 가격표(/billing/catalog)가 있으면 그 값으로 가격을 맞춘다. 없으면 위의 기본 표를 그대로 쓴다. */
+function applyCatalog(cat) {
+  if (!cat?.skus) return false;
+  const by = (planId, period) => cat.skus.find((x) => x.plan === planId && x.period === period && x.renews)?.priceKrw;
+  const map = { '혼자 쓰기': 'plus', 가족: 'family' };
+  let changed = false;
+  PLANS.forEach((p) => {
+    const id = map[p.name]; if (!id) return;
+    const m = by(id, 'month'); const y = by(id, 'year');
+    if (m && won(m) !== p.month) { p.month = won(m); changed = true; }
+    if (y && won(y) !== p.year) { p.year = won(y); changed = true; }
+  });
+  return changed;
+}
 const PAY = { name: '혼자 쓰기', price: '7,900원', next: '1월 11일', card: '1234' };
 
 const plan = (p, i, per) => `<section class="ns-plan${p.best ? ' is-best' : ''}" aria-label="${esc(p.name)}">${p.best ? '<p class="ns-plan__band n-t-sub-b">추천</p>' : ''}<div class="ns-plan__in">
@@ -58,6 +74,13 @@ export function render(ctx) {
 }
 
 export function mount(root) {
+  let gone = false;
+  api('/billing/catalog').then((r) => {
+    if (gone || !r.ok || !applyCatalog(r.data)) return;
+    const box = root.querySelector('#s5-plans');
+    const per = root.querySelector('#s5-per [aria-checked="true"], #s5-per [aria-pressed="true"]')?.dataset.value || 'month';
+    if (box) box.innerHTML = plans(per === 'year' ? 'year' : 'month');
+  });
   root.querySelector('#s5-per')?.addEventListener('n-pick', (e) => { root.querySelector('#s5-plans').innerHTML = plans(e.detail.value); haptic('select'); });
   root.querySelector('#s5-news')?.addEventListener('n-switch', (e) => { set('launchNews', e.detail.on); haptic('select'); });
   root.querySelector('#s5-card')?.addEventListener('click', () => toast('미리보기라 결제 방법은 바꿀 수 없어요', { icon: 'info' }));
@@ -65,4 +88,5 @@ export function mount(root) {
     title: `${PAY.name}를 해지할까요?`, text: `${PAY.next}까지 쓰고, 기록은 남아요.`,
     actions: [{ label: '그대로 쓰기' }, { label: '해지하기', onClick: () => toast('미리보기라 실제로 해지되지는 않아요', { icon: 'info' }) }],
   }));
+  return () => { gone = true; };
 }

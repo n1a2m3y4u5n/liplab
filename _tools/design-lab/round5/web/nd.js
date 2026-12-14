@@ -236,7 +236,7 @@ export function openPanel({ title, body, anchor, width = 360, place = 'above', d
   });
   anchor?.setAttribute('aria-expanded', 'true');
   if (anchor && !phone) {
-    const r = anchor.getBoundingClientRect(); const b = o.win.getBoundingClientRect(); const m = innerWidth >= 1024 ? 20 : 56;
+    const r = anchor.getBoundingClientRect(); const b = o.win.getBoundingClientRect(); const m = matchMedia('(min-width: 1024px) and (orientation: landscape), (min-width: 1367px)').matches ? 20 : 56;
     let left = place === 'beside' ? r.right - 22 : r.right + 264 - b.width;
     let top = place === 'beside' ? r.top - 12 - b.height : r.top - 26 - b.height;
     left = Math.max(m, Math.min(left, innerWidth - b.width - m));

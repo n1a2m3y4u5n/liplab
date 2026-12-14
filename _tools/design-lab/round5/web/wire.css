@@ -40,3 +40,6 @@
 @keyframes wire-rot { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .wire-spin { animation: none; border-top-color: var(--c-line); } }
 .wire-steps { margin: 0; padding-left: 1.2em; text-align: left; font-size: var(--t-base); color: var(--c-ink-body); display: flex; flex-direction: column; gap: var(--s-1); }
+
+.wire-mirror { display: flex; flex-direction: column; gap: var(--s-3); }
+.wire-mirror video { width: 100%; max-height: 52vh; object-fit: cover; border-radius: var(--r-tile); background: var(--c-subtle); transform: scaleX(-1); }

@@ -10,7 +10,7 @@ import { showLoading } from './loading.js';
 import { applyPrefs } from './screens/dc1-extra.js';
 import { stop as stopTts } from './tts-play.js';
 import authClient from './auth-client.js';
-import { isExhibit, installExhibitStyle, applyBaseRecords, applyMemorySeed, installIdleReset, takeResume } from './exhibit.js';
+import { isExhibit, isLoginPreview, installExhibitStyle, applyBaseRecords, applyMemorySeed, installIdleReset, takeResume } from './exhibit.js';
 import { installMotion2, runRouteTransition, enhanceMotion2 } from './motion2.js';
 import { nIcon, nPhoto, installNd, closeNdOverlays, esc } from './nd.js';
 import { USER } from './data.js';
@@ -24,7 +24,7 @@ const TABS = [
 ];
 // 로그인 필수(사장님 12-10 "메뉴로 들어가려면 로그인 필수로"): 아래 경로만 로그인 없이 열린다.
 // 서버가 꺼진 시연 환경에서는 막지 않고 그대로 연다(앱을 아예 못 쓰는 일을 막음).
-const PUBLIC_PATHS = new Set(['/auth', '/auth/email', '/auth/reset', '/auth/done', '/help/contact', '/help/contact/done', '/error']);
+const PUBLIC_PATHS = new Set(['/auth', '/auth/email', '/auth/reset', '/auth/done', '/help/contact', '/help/contact/done', '/cards/view', '/error']);
 async function loginGate(path) {
   if (PUBLIC_PATHS.has(path)) return true;
   if (path === '/settings/account' && /[?&]view=terms/.test(location.hash)) return true; // 가입하기 전에도 약관은 읽을 수 있어야 한다
@@ -117,10 +117,23 @@ let cleanupEnhance = null;
 let renderSeq = 0;
 let lastValidHash = '#/today';
 
-function updateNav(route) {
+function updateNav(route, { deferLayout = false } = {}) {
   const app = document.getElementById('app');
-  app.dataset.layout = route.layout;
-  app.dataset.screen = route.id;
+  // 화면 밀림(CLS): 틀(위 줄·탭)이 바뀌면 보던 화면이 통째로 밀리므로, 새 화면이 그려지는 순간에 같이 바꾼다.
+  const applyLayout = () => {
+    const changed = app.dataset.screen && app.dataset.layout !== route.layout;
+    app.dataset.layout = route.layout;
+    app.dataset.screen = route.id;
+    if (changed) {
+      // 틀이 바뀌어 #view가 위아래로 움직이는 한두 프레임은 보이지 않게 둔다(같은 칸이 밀린 것으로 세어지지 않도록, 새 화면은 투명에서 시작).
+      const v = document.querySelector('#app .app-col') || document.getElementById('view');
+      if (v) {
+        v.style.visibility = 'hidden';
+        requestAnimationFrame(() => requestAnimationFrame(() => { v.style.visibility = ''; }));
+      }
+    }
+  };
+  if (!deferLayout) applyLayout();
   document.querySelectorAll('[data-tab]').forEach((el) => {
     const on = el.dataset.tab === route.tab;
     el.classList.toggle('is-active', on);
@@ -136,6 +149,7 @@ function updateNav(route) {
   const count = document.getElementById('focus-count');
   if (count) count.textContent = '';
   setProgress(document.getElementById('focus-progress'), 0, 1);
+  return applyLayout;
 }
 
 /** 새 디자인 화면은 모듈에서 `export const nd = true` 로 알린다. 배치를 바꾸려면 `export const layout = 'focus'` */
@@ -195,6 +209,16 @@ async function renderRoute() {
   if (cleanupScreen) { try { cleanupScreen(); } catch { /* ignore */ } cleanupScreen = null; }
   if (cleanupEnhance) { try { cleanupEnhance(); } catch { /* ignore */ } cleanupEnhance = null; }
 
+  if (isLoginPreview() && !(path === '/auth' || path.startsWith('/auth/'))) {
+    // 로그인 화면 미리보기: 로그인 화면들 밖으로는 나가지 않음
+    location.replace('#/auth');
+    return;
+  }
+  if (isExhibit() && (path === '/story' || path.startsWith('/story/'))) {
+    // 전시 모드: 스토리 모드는 다시 설계 전까지 숨김(사장님 12-10)
+    location.replace('#/today');
+    return;
+  }
   if (isExhibit() && (path === '/auth' || path.startsWith('/auth/') || path.startsWith('/onboarding'))) {
     // 전시 모드: 로그인·첫 시작·소리 체크 화면은 건너뛰고 홈으로
     if (!(await loginGate('/today'))) return;
@@ -220,7 +244,7 @@ async function renderRoute() {
     lastValidHash = location.hash || `#${route.path}`;
   }
 
-  updateNav(route);
+  const applyLayout = updateNav(route, { deferLayout: true });
   document.title = `립랩 — ${route.title}`;
 
   let mod;
@@ -260,6 +284,7 @@ async function renderRoute() {
     const prev = prevMotionRoute;
     prevMotionRoute = route;
     runRouteTransition(view, prev, route, () => {
+      applyLayout();
       applyScreenMode(mod, route);
       view.classList.remove('is-entering');
       view.innerHTML = mod.render(ctx);
@@ -281,7 +306,19 @@ async function renderRoute() {
   }
 }
 
+function installLoginPreviewGuard() {
+  const st = document.createElement('style');
+  st.textContent = '.theme-fab,#btn-theme-switcher,#au-dev,.au-dev-tag,.au-alert{display:none !important}';
+  document.head.appendChild(st);
+  const msg = () => toast('미리보기 화면이라 실제 로그인은 되지 않아요', { icon: 'info' });
+  document.addEventListener('submit', (e) => { e.preventDefault(); e.stopImmediatePropagation(); msg(); }, true);
+  document.addEventListener('click', (e) => {
+    if (e.target.closest?.('.au-social-btn, [data-provider]')) { e.preventDefault(); e.stopImmediatePropagation(); msg(); }
+  }, true);
+}
+
 async function boot() {
+  if (isLoginPreview()) installLoginPreviewGuard();
   if (isExhibit()) {
     installExhibitStyle();
     applyBaseRecords();

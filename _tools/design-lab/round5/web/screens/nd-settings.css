@@ -4,16 +4,16 @@
 /* '글자 보통 / 글자 크게' 칸의 본보기 글자: 설정과 상관없이 늘 두 크기를 나란히 보여 준다 */
 .ns-page { --ns-fs-a: 54px; --ns-fs-a-big: 66px; --ns-fs-line: 19px; --ns-fs-line-big: 22px; }
 @media (min-width: 600px) { .ns-page { --ns-fs-a: 72px; --ns-fs-a-big: 88px; } }
-@media (min-width: 1024px) { .ns-page { --ns-fs-a: 88px; --ns-fs-a-big: 108px; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .ns-page { --ns-fs-a: 88px; --ns-fs-a-big: 108px; } }
 
 /* ---------- 1. 틀 ---------- */
 /* 설정 안쪽에는 아래 메뉴가 없다 (피그마) */
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (max-width: 1366px) and (orientation: portrait) {
   #app[data-nd]:has(.ns-page) .n-tabs { display: none; }
   .ns-page.n-page { padding-bottom: calc(var(--n-safe-b) + 32px); }
   body:has(.ns-page) .toast-stack { bottom: calc(var(--n-safe-b) + 32px) !important; }
 }
-@media (min-width: 600px) and (max-width: 1023.98px) { .ns-page.n-page { padding-top: max(24px, calc(env(safe-area-inset-top, 0px) + 9px)); } }
+@media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) { .ns-page.n-page { padding-top: max(24px, calc(env(safe-area-inset-top, 0px) + 9px)); } }
 .ns-page { min-width: 0; }
 body:has(.ns-page) .toast-stack { margin-inline: auto; }
 body:has(.ns-page) .toast { min-width: min(350px, calc(100vw - 40px)); }
@@ -22,19 +22,19 @@ body:has(.ns-page) .toast { min-width: min(350px, calc(100vw - 40px)); }
 .ns-back { width: 48px; height: 48px; display: flex; align-items: center; flex-shrink: 0; border-radius: var(--n-r-btn); color: var(--n-ink); }
 .ns-head__title { flex: 1; min-width: 0; margin-left: -8px; }
 .ns-head__title.is-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (max-width: 1366px) and (orientation: portrait) {
   .ns-page.is-near { --ns-head-gap: 0px; }
   .ns-page.is-far, .ns-intro { --ns-head-gap: 32px; }
   .ns-contact-page { --ns-head-gap: 20px; }
 }
-@media (min-width: 600px) and (max-width: 1023.98px) { .ns-intro { --ns-head-gap: 20px; } }
+@media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) { .ns-intro { --ns-head-gap: 20px; } }
 @media (min-width: 600px) { .ns-head { min-height: 68px; } }
-@media (min-width: 1024px) { .ns-head { min-height: 56px; margin-bottom: 32px; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .ns-head { min-height: 56px; margin-bottom: 32px; } }
 
 .ns-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
 .ns-col { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
 .ns-group { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-@media (max-width: 1023.98px) { .ns-group.is-tight { gap: 0; } }
+@media (max-width: 1023.98px), (max-width: 1366px) and (orientation: portrait) { .ns-group.is-tight { gap: 0; } }
 @media (min-width: 1180px) { .ns-two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 56px; } }
 
 .ns-page button:focus-visible, .ns-page a:focus-visible, .ns-ask button:focus-visible { outline: 3px solid var(--n-blue); outline-offset: 2px; }
@@ -43,7 +43,7 @@ body:has(.ns-page) .toast { min-width: min(350px, calc(100vw - 40px)); }
 /* ---------- 2. 줄 ---------- */
 .ns-only-phone, .ns-only-small { display: none; }
 @media (max-width: 599.98px) { .ns-only-phone { display: inline; } }
-@media (max-width: 1023.98px) { .ns-only-small { display: inline; } }
+@media (max-width: 1023.98px), (max-width: 1366px) and (orientation: portrait) { .ns-only-small { display: inline; } }
 .ns-rows { display: flex; flex-direction: column; min-width: 0; }
 .ns-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 0; text-align: left; color: var(--n-ink); border-bottom: 1.5px solid var(--n-line); }
 .ns-row__name { flex: 1; min-width: 0; font-size: var(--n-fs-body); font-weight: 700; line-height: 1.4; letter-spacing: -0.025em; }
@@ -59,7 +59,7 @@ body:has(.ns-page) .toast { min-width: min(350px, calc(100vw - 40px)); }
 /* 두 줄짜리 줄과 섞인 스위치 줄은 높이를 맞춘다 */
 .ns-rows:has(> .ns-row.is-two) > .ns-switchrow { min-height: 72px; }
 @media (min-width: 600px) { .ns-rows:has(> .ns-row.is-two) > .ns-switchrow { min-height: 84px; } }
-@media (min-width: 600px) and (max-width: 1023.98px) { .ns-page.is-near .ns-row.is-two, .ns-page.is-near .ns-rows > .ns-switchrow { min-height: 72px; } }
+@media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) { .ns-page.is-near .ns-row.is-two, .ns-page.is-near .ns-rows > .ns-switchrow { min-height: 72px; } }
 
 /* ---------- 3. 고르는 칸 · 나눠 보기 ---------- */
 .ns-cells.n-pick { display: grid; grid-template-columns: repeat(var(--ns-n, 2), minmax(0, 1fr)); gap: 8px; }
@@ -82,7 +82,7 @@ body:has(.ns-page) .toast { min-width: min(350px, calc(100vw - 40px)); }
 .ns-size.is-big .ns-size__line { font-size: var(--ns-fs-line-big); }
 @media (hover: hover) { .ns-size:hover { background: var(--n-card); } }
 @media (min-width: 600px) { .ns-size { min-height: 244px; padding: 20px 12px 32px; gap: 8px; } .ns-size__line { display: block; margin-bottom: 12px; } }
-@media (min-width: 1024px) { .ns-size { min-height: 264px; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .ns-size { min-height: 264px; } }
 
 /* ---------- 4. 프로필 ---------- */
 .ns-me { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--n-r-answer); background: var(--n-card); color: var(--n-ink); }
@@ -96,7 +96,7 @@ body:has(.ns-page) .toast { min-width: min(350px, calc(100vw - 40px)); }
 .ns-home > .ns-head { margin: 0 0 -12px; }
 .ns-home .ns-two { gap: 20px; } .ns-home .ns-col { gap: 12px; }
 @media (min-width: 600px) { .ns-home { gap: 32px; } .ns-home > .ns-head { margin-bottom: -32px; min-height: 48px; } .ns-home .ns-two { gap: 32px; } }
-@media (min-width: 1024px) { .ns-home > .ns-head { display: none; } .ns-me { gap: 32px; padding: 20px 32px; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .ns-home > .ns-head { display: none; } .ns-me { gap: 32px; padding: 20px 32px; } }
 @media (min-width: 1180px) { .ns-home .ns-two { column-gap: 56px; } .ns-home .ns-row { min-height: 84px; } }
 
 .ns-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -111,7 +111,7 @@ button.ns-tile__value .n-ico { width: 16px; height: 16px; color: var(--n-ink-sub
 
 /* ---------- 5. 카드 ---------- */
 .ns-card { display: flex; flex-direction: column; gap: 20px; min-width: 0; padding: 20px; border-radius: var(--n-r-card); background: var(--n-card); }
-@media (min-width: 1024px) { .ns-card { padding: 32px; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .ns-card { padding: 32px; } }
 @media (min-width: 600px) { .ns-card.ns-start, .ns-card.ns-ask-card { padding: 32px; } }
 
 /* 연습 시작점 */
@@ -206,7 +206,7 @@ button.ns-tile__value .n-ico { width: 16px; height: 16px; color: var(--n-ink-sub
 .ns-acct__text { flex: 1; min-width: 0; }
 .ns-acct__name { overflow-wrap: anywhere; }
 .ns-acct__mail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--n-ink-sub); font-size: var(--n-fs-sub); font-weight: 500; line-height: 1.4; letter-spacing: -0.02em; }
-@media (min-width: 1024px) { .ns-acct { gap: 20px; padding: 32px; } .ns-acct__photo.n-photo { width: 96px; height: 96px; } .ns-acct__mail { font-size: var(--n-fs-body); line-height: 1.55; letter-spacing: -0.025em; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .ns-acct { gap: 20px; padding: 32px; } .ns-acct__photo.n-photo { width: 96px; height: 96px; } .ns-acct__mail { font-size: var(--n-fs-body); line-height: 1.55; letter-spacing: -0.025em; } }
 .ns-acct-rows .ns-row { min-height: 64px; }
 @media (min-width: 600px) { .ns-acct-rows .ns-row { min-height: 72px; } }
 .ns-dev { gap: 8px; }
@@ -286,7 +286,7 @@ button.ns-tile__value .n-ico { width: 16px; height: 16px; color: var(--n-ink-sub
 .ns-reply__row .n-btn { width: 100px; flex-shrink: 0; min-height: 60px; }
 textarea.ns-reply__in { resize: none; height: 60px; max-height: 180px; }
 @media (min-width: 600px) { .ns-msg { max-width: 640px; } .ns-reply__row .n-btn { width: 160px; } }
-@media (min-width: 1024px) { .ns-reply { padding-bottom: 56px; margin-bottom: -56px; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .ns-reply { padding-bottom: 56px; margin-bottom: -56px; } }
 
 /* ---------- 11. 연결 안내 ---------- */
 .ns-err.n-page { min-height: 100vh; min-height: 100dvh; max-width: none; align-items: center; justify-content: center; text-align: center; gap: 32px; }
@@ -295,7 +295,7 @@ textarea.ns-reply__in { resize: none; height: 60px; max-height: 180px; }
 .ns-err__mark .n-ico { width: 64px; height: 64px; }
 .ns-err .n-btn { width: 100%; }
 @media (min-width: 600px) { .ns-err__main { flex: 0 0 auto; } .ns-err .n-btn { width: 400px; max-width: 100%; } }
-@media (min-width: 1024px) { .ns-err .n-btn { width: 480px; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .ns-err .n-btn { width: 480px; } }
 
 /* ---------- 12. 물어보는 창 · 적는 창 ---------- */
 .n-over.is-ask.ns-ask { place-items: end center; padding: 20px 20px calc(var(--n-safe-b) + 32px); }
@@ -319,7 +319,7 @@ textarea.ns-reply__in { resize: none; height: 60px; max-height: 180px; }
 }
 
 /* PC: 아래에 뜨는 알림은 옆 메뉴를 뺀 자리의 가운데에 */
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   body:has(.ns-page) .toast-stack { max-width: none; padding-left: calc(var(--n-side-w) + 20px); }
   .ns-fail { left: calc(50% + var(--n-side-w) / 2); }
 }

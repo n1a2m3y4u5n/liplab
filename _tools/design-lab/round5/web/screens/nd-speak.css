@@ -65,13 +65,13 @@
   .nspk-words { margin-top: 11px; }
   .nspk-act { min-height: 136px; justify-content: flex-end; gap: 20px; }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .nspk.n-focus { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nspk-board { flex: 1; }
   .nspk-plot { height: 265px; }
   .nspk-words { margin-top: 19px; }
 }
-@media (min-width: 1024px) and (max-height: 760px) { .nspk-plot { height: 180px; } }
+@media (min-width: 1024px) and (orientation: landscape) and (max-height: 760px), (min-width: 1367px) and (max-height: 760px) { .nspk-plot { height: 180px; } }
 
 /* ---------- 복습 ---------- */
 .nrev { gap: 20px; }
@@ -104,7 +104,7 @@
   .nrev-pair__play { width: 72px; height: 72px; }
   .nrev-pair__text > span.is-now::after { width: 64px; height: 6px; margin-left: -32px; bottom: -6px; }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .nrev { padding-bottom: 56px; }
   .nrev:not(.is-none) .n-head { padding-right: 260px; }
   .nrev-start { width: 240px; }

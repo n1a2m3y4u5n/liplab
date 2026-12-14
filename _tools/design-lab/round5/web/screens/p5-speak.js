@@ -8,8 +8,8 @@ import { toast } from '../components.js';
 import { haptic, setRecording } from '../motion.js';
 import { SPEAK_SESSION_ITEMS } from './practice-extra.js';
 import { stop as stopTts, preload, getKnownDuration } from '../tts-play.js';
-import { openMic, startRecording, toWav16k, pitchPath, checkSentence } from '../speak-rec.js';
-import { beginSession, logAttempt } from '../learn-store.js';
+import { openMic, startRecording, toWav16k, pitchPath, checkSentence, voiceSnapshot } from '../speak-rec.js';
+import { beginSession, logAttempt, recordVoice } from '../learn-store.js';
 import { speakLog, BAND_LABEL } from './p8-complete.js';
 
 export const nd = true;
@@ -242,6 +242,7 @@ export function mount(root, ctx) {
     };
     let wav = null;
     try { wav = await toWav16k(got.blob); } catch { put({ kind: 'invalid', text: '녹음을 읽지 못했어요. 한 번 더 말해 볼까요?' }); return; }
+    try { recordVoice(voiceSnapshot(wav.samples, text)); } catch { /* 목소리 기록(첫 녹음·최근 녹음)은 덤 */ }
     const pts = pointsOf(pitchPath(trimQuiet(wav.samples)).d);
     if (pts.length && !gone && take === mine && st === 'after') drawMine(pts);
     let res;

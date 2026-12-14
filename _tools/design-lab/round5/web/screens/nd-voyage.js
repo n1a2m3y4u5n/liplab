@@ -218,7 +218,7 @@ function pickFit(view, w, h) {
     const wide = w >= 1024;
     return { ...BASE_PC, H: wide ? 551 : 771, y: same(wide ? 141 : 27) };
   }
-  if (window.matchMedia('(min-width: 1024px)').matches) return { ...BASE_PC, H: 840, y: same(0) };
+  if (window.matchMedia('(min-width: 1024px) and (orientation: landscape), (min-width: 1367px)').matches) return { ...BASE_PC, H: 840, y: same(0) };
   if (window.matchMedia('(min-width: 600px)').matches) {
     const near = BAND_PC.reduce((a, b) => (Math.abs(b.h - h) < Math.abs(a.h - h) ? b : a));
     return { ...BASE_PC, H: h * 1.1333, y: near.y };

@@ -11,6 +11,8 @@ import { say, stop as stopTts, preload } from '../tts-play.js';
 import { get, set } from './dc1-extra.js';
 import { firstFrame, question, pictureCells, NOT_EXAM, saveStartPoint } from './nd-first.js';
 import { loudScene, setLoud, hearScene, setHear } from './nd-first-art.js';
+import { saveCheckResult } from '../learn-store.js';
+import { pushSoundCheck } from '../hearing-sync.js';
 
 export const nd = true;
 
@@ -118,12 +120,20 @@ export function mount(root, ctx) {
     const heard = Math.max(0, hits - ghost);
     const score = (name) => part((x) => x.part === name).filter(([x, a]) => a === x.ans).length;
     const words = part((x) => x.kind === 'pick'); const right = words.filter(([x, a]) => a === x.ans).length;
+    let check = null;
     if (full) {
-      set('check', {
+      check = {
         heard: hits, pairs: score('pair'), words: score('word'), digits: 0,
         skipLing: !sounds.length, skipPair: !part((x) => x.part === 'pair').length, skipWord: !part((x) => x.part === 'word').length, skipNoise: true,
-      });
-    } else set('quickCheck', { score: right, total: words.length });
+      };
+      set('check', check);
+    } else {
+      set('quickCheck', { score: right, total: words.length });
+      // 짧은 체크는 낱말 3개만 기록으로 남긴다(소리 두 개로는 여섯 소리 결과를 대신할 수 없어서)
+      if (words.length) check = { heard: 0, pairs: 0, words: right, digits: 0, skipLing: true, skipPair: true, skipWord: false, skipNoise: true };
+    }
+    // 학습 기록에 남기고, 건강정보 동의가 켜져 있으면 서버에도 올린다(전시 모드 제외)
+    if (check) { saveCheckResult(check); pushSoundCheck(check); }
     if (sounds.length || words.length) saveStartPoint({ heard, sounds: sounds.length, right, words: words.length, full });
     ctx.go(RESULT);
   }

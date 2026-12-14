@@ -6,6 +6,7 @@ import { USER, TODAY, OPEN_METRICS } from '../data.js';
 import { getSeason, loadProgress, isEpisodeDone } from './story-data.js';
 import { say, stop as stopTts, preload } from '../tts-play.js';
 import { applyLearning, sessionToday } from '../learn-store.js';
+import { isExhibit } from '../exhibit.js';
 
 export const nd = true;
 
@@ -30,8 +31,10 @@ function moreRows(state) {
   const talk = { icon: 'talk', label: '병원에서 말하기', note: '5분', href: '#/practice/situation?place=hospital' };
   const story = { icon: 'start', label: state === 'empty' ? '이야기 1화 보기' : `이야기 ${ep.n}화 이어 보기`, note: '5분', href: state === 'empty' ? '#/story/intro?s=1&ep=1' : `#/story/intro?s=${season.n}&ep=${ep.n}` };
   const twenty = { icon: 'play', label: '스무고개', note: '5분', href: '#/play/twenty' };
-  if (state === 'empty') return [lips, talk, story, twenty, { icon: 'cards', label: '대화 카드 써 보기', note: '1분', href: '#/cards' }];
-  return [{ icon: 'listen', label: '헷갈린 소리 다시 듣기', note: '3분', href: '#/practice/review' }, lips, talk, story, twenty];
+  // 전시 모드: 이야기(스토리)는 다시 설계 전까지 숨김(사장님 12-10)
+  const rows = state === 'empty' ? [lips, talk, story, twenty, { icon: 'cards', label: '대화 카드 써 보기', note: '1분', href: '#/cards' }]
+    : [{ icon: 'listen', label: '헷갈린 소리 다시 듣기', note: '3분', href: '#/practice/review' }, lips, talk, story, twenty];
+  return isExhibit() ? rows.filter((r) => r !== story) : rows;
 }
 
 const soundRow = (syl, tone) => `<button type="button" class="nt-sound" data-syl="${esc(syl)}" aria-label="${esc(syl)} 듣기"><span class="nt-sound__syl n-t-practice">${esc(syl)}</span>${nSoundWave({ syl, tone, names: true })}</button>`;

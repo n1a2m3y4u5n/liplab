@@ -10,9 +10,12 @@ import { applyLearning } from '../learn-store.js';
 import { TOP_CONFUSED } from './dc3-extra.js';
 import { CONDITIONS, DOW, recordState, isRest, weeksData, dateSpan, blankCard } from './t4-records.js';
 import { hardWords } from './r3-hard-words.js';
+import authClient from '../auth-client.js';
 
 export const nd = true;
 
+// 보고서의 이름: 로그인한 사람의 이름(없으면 기본 이름)
+const who = () => { const u = authClient.getCachedSession?.()?.user; const n = (u?.displayName || '').trim(); return n && n !== '나' ? n : USER.name; };
 const times = (f, t) => (t > f ? `${t - f}번 더` : t < f ? `${f - t}번 덜` : '그대로');
 
 function daysPart(weeks) {
@@ -41,7 +44,7 @@ function paper(state, off) {
     return `<section class="nr-sec${on ? '' : ' is-off'}" data-sec="${id}"><div class="nr-sec__head"><h3 class="n-t-body-b">${title}</h3><button type="button" class="nr-sec__pick" role="switch" aria-checked="${on}" aria-label="${title} 넣기">${on ? '' : '<span class="n-t-sub">넣지 않아요</span>'}<i>${on ? nIcon('check') : ''}</i></button></div>${on ? `<div class="nr-sec__body">${html}</div>` : ''}</section>`;
   };
   return `<article class="nr-paper" id="nr-paper" aria-label="병원에 보여 줄 종이">
-    <header class="nr-paper__head"><div><h2 class="n-t-card">최근 4주 연습 기록</h2><p class="n-t-body-b">${esc(USER.name)} 님</p></div><p class="n-t-sub n-c-sub">${dateSpan(weeks[1].start, new Date())}</p></header>
+    <header class="nr-paper__head"><div><h2 class="n-t-card">최근 4주 연습 기록</h2><p class="n-t-body-b">${esc(who())} 님</p></div><p class="n-t-sub n-c-sub">${dateSpan(weeks[1].start, new Date())}</p></header>
     <div class="nr-paper__two">${part('days', '연습한 날', daysPart(weeks))}${part('change', `4주 전과 ${now}`, changePart(now))}</div>
     <div class="nr-paper__two">${part('mix', '자주 헷갈린 소리', mixPart())}${part('words', '어려웠던 말', wordsPart())}</div>
     <footer class="n-t-sub n-c-sub">연습을 모은 참고 자료예요. <br class="nr-phone">청력검사가 아니에요.</footer>

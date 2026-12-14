@@ -286,7 +286,7 @@ export function startCoachTour({
     let bottom = clamp(raw.bottom + pad, top + 16, vh - 4);
 
     // 아주 큰 카드/무대가 화면 세로를 거의 다 덮는 경우에도 말풍선 자리가 남도록 구멍 높이 상한 보정
-    const maxHoleH = vw < 1024 ? Math.max(180, vh * 0.56) : Math.max(240, vh * 0.78);
+    const maxHoleH = !window.matchMedia('(min-width: 1024px) and (orientation: landscape), (min-width: 1367px)').matches ? Math.max(180, vh * 0.56) : Math.max(240, vh * 0.78);
     if (bottom - top > maxHoleH) {
       bottom = Math.min(vh - 4, top + maxHoleH);
     }
@@ -338,7 +338,7 @@ export function startCoachTour({
     const vh = window.innerHeight;
     const edge = 12;
     const gap = 14;
-    const isMobile = vw < 1024;
+    const isMobile = !window.matchMedia('(min-width: 1024px) and (orientation: landscape), (min-width: 1367px)').matches;
 
     // 먼저 폭을 확정해 높이를 정확히 잰다.
     if (isMobile) {
@@ -493,7 +493,7 @@ export function startCoachTour({
     // 화면 밖이면 부드럽게 스크롤해 보여 준다.
     const r0 = foundEl.getBoundingClientRect();
     const vh = window.innerHeight;
-    const bottomSafe = window.innerWidth < 1024 ? 84 : 24;
+    const bottomSafe = !window.matchMedia('(min-width: 1024px) and (orientation: landscape), (min-width: 1367px)').matches ? 84 : 24;
     const outOfView = r0.top < 20 || r0.bottom > vh - bottomSafe;
     if (outOfView) {
       try {

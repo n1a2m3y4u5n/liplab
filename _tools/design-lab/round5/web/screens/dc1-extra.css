@@ -99,7 +99,7 @@
 /* ---------- O4 소리 체크 ---------- */
 .dc1-o4-intro__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-2); }
 .dc1-o4-intro__step { font-size: var(--t-sm); font-weight: var(--w-bold); color: var(--c-brand-ink); white-space: nowrap; }
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (max-width: 1366px) and (orientation: portrait) {
   .dc1-o4-intro.is-compact-m { padding: var(--s-3) var(--s-4); gap: 0; }
   .dc1-o4-intro.is-compact-m .dc1-title { font-size: var(--t-md); line-height: var(--lh-md); }
   .dc1-o4-intro.is-compact-m .dc1-o4-intro__desc { display: none; }
@@ -280,7 +280,7 @@ ol.dc1-sentences { padding-left: 30px; list-style: decimal; }
 .dc1-help details p { padding: 0 0 var(--s-3); font-size: var(--t-base); color: var(--c-ink-body); }
 
 /* ---------- PC (1024 이상) ---------- */
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .dc1-page { gap: var(--s-6); }
   .dc1-split { flex: 1; display: grid; gap: var(--s-6); align-items: stretch; }
   .dc1-split--57 { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }

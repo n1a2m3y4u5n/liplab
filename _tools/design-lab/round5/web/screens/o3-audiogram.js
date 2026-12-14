@@ -2,6 +2,7 @@
 // 종이 검사표와 같은 그래프에서 같은 자리를 누르고, 5 dB 씩은 − + 로 맞춘다. 오른쪽 귀는 ○, 왼쪽 귀는 ×.
 // 세 단계에 들어가지 않는 선택 화면이다. 결과 화면이나 설정의 '내 듣기 정보'에서 들어오고, 끝나면 그리로 돌아간다.
 // 건강정보 저장에 동의해야 저장된다. 저장 전에는 아무것도 남기지 않는다.
+// 동의하고 저장하면 서버(암호화)에도 올린다(전시 모드 제외). 서버에 동의가 있으면 서버 값을 먼저 불러온다.
 import { nButton, nPick, openAsk } from '../nd.js';
 import { toast } from '../components.js';
 import { AUDIOGRAM_HZ } from '../data.js';
@@ -9,6 +10,7 @@ import { haptic } from '../motion.js';
 import { backTarget } from '../nav-back.js';
 import { get, set } from './dc1-extra.js';
 import { firstFrame, question, agreeRow } from './nd-first.js';
+import { serverAllowed, setServerConsent, pullHearing, pushHearing } from '../hearing-sync.js';
 
 export const nd = true;
 
@@ -97,14 +99,23 @@ export function mount(root, ctx) {
     const v = Math.max(MIN, Math.min(MAX, db));
     put(vals[ear][AUDIOGRAM_HZ[at]] === v ? null : v); // 같은 자리를 다시 누르면 지운다
   });
+  let alive = true;
+  pullHearing().then((r) => {
+    if (!alive || !r.used) return;
+    const v = get('audiogram', null);
+    if (v) { Object.assign(vals.right, v.right); Object.assign(vals.left, v.left); }
+    agree.checked = true; paint();
+  });
   agree.addEventListener('change', () => { haptic('select'); paint(); });
   $('o3-about').addEventListener('click', () => openAsk({
-    title: '건강정보 저장 안내', text: '검사표 숫자는 이 기기에만 저장해요. 동의는 설정의 ‘계정·내 데이터’에서 언제든 거둘 수 있어요.', actions: [{ label: '알겠어요' }],
+    title: '건강정보 저장 안내', text: serverAllowed() ? '검사표 숫자는 립랩 서버에 암호화해 저장해요. 동의는 설정의 ‘내 듣기 정보’에서 언제든 끄고 지울 수 있어요.' : '검사표 숫자는 이 기기에만 저장해요. 동의는 설정의 ‘내 듣기 정보’에서 언제든 끌 수 있어요.', actions: [{ label: '알겠어요' }],
   }));
   $('o3-none').addEventListener('click', () => ctx.go(home));
   save.addEventListener('click', () => {
     set('hcConsent', true); set('audiogram', vals);
+    if (serverAllowed()) setServerConsent(true).then(() => pushHearing());
     haptic('ok'); toast('저장했어요', { icon: 'check-circle' }); ctx.go(home);
   });
   paint();
+  return () => { alive = false; };
 }

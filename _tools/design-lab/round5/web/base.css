@@ -52,8 +52,8 @@ ul, ol { list-style: none; }
 .t-meta { font-size: var(--t-sm); line-height: var(--lh-sm); font-weight: var(--w-medium); color: var(--c-ink-2); }
 
 /* 휴대폰·PC 한쪽에서만 보이기 */
-@media (min-width: 1024px) { .only-mobile { display: none !important; } }
-@media (max-width: 1023.98px) { .only-pc { display: none !important; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .only-mobile { display: none !important; } }
+@media (max-width: 1023.98px), (max-width: 1366px) and (orientation: portrait) { .only-pc { display: none !important; } }
 
 /* =====================================================================
    틀 (app shell)
@@ -140,7 +140,7 @@ ul, ol { list-style: none; }
 .focus-top .progress { flex: 1; }
 .focus-top__count { font-size: var(--t-sm); font-weight: var(--w-bold); color: var(--c-ink-2); white-space: nowrap; }
 .focus-top__extra:empty { display: none; }
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (max-width: 1366px) and (orientation: portrait) {
   .focus-top__extra:has([data-speed-group]) { display: none; }
 }
 .focus-top.is-fallback .progress,
@@ -179,7 +179,7 @@ ul, ol { list-style: none; }
 .onboard-top__logo { height: 28px; width: auto; display: block; }
 
 /* ---------- PC 배치 (1024px 이상) ---------- */
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .app[data-layout="tab"] .mobile-brand { display: none; }
   .app[data-layout="tab"],
   .app[data-layout="sub"] {
@@ -324,7 +324,7 @@ html[data-text-scale="200"] .tab-item { font-size: 18px; }
 html[data-text-scale="200"] .card-head { flex-direction: column; align-items: flex-start; gap: var(--s-1); }
 html[data-text-scale="200"] .card-meta { white-space: normal; }
 html[data-text-scale="200"] .today-types-head { flex-wrap: wrap; }
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (max-width: 1366px) and (orientation: portrait) {
   html[data-text-scale="200"] .week { grid-template-columns: repeat(4, 1fr); gap: var(--s-3) var(--s-2); }
   html[data-text-scale="200"] .week__name { line-height: 1.15; }
 }

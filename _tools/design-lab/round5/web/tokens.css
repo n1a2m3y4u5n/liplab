@@ -494,7 +494,7 @@ html[data-text-scale="200"] {
 }
 
 /* PC 유동 글자 크기 (1024px 이상, 기본 100% 배율일 때만 clamp 적용) */
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   :root:not([data-text-scale]) {
     --t-sm: clamp(15px, 0.25vw + 12px, 17px);
     --lh-sm: clamp(22px, 0.35vw + 18px, 25px);

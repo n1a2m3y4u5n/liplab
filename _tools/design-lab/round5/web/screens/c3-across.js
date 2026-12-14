@@ -3,14 +3,16 @@
 // PC: 왼쪽은 상대가 한 말, 오른쪽은 내가 쓴 말. 나눈 말은 쌓지 않고, 닫으면 지워진다.
 // 상황: 처음 · 나누는 중(?state=talk 로 예시를 볼 수 있다) · 상대가 말하는 중 · 상대가 글로 쓰는 중 · 자주 쓰는 말 고르기 · 닫기 전에
 import { nButton, openAsk, appear, esc } from '../nd.js';
+import { toast } from '../components.js';
 import { HOSPITAL_PHRASES, QUICK_CARDS } from '../data.js';
 import { haptic, reducedMotion } from '../motion.js';
 import { ensureCards, cardsAt, bigText, oneLine, followKeyboard } from './nd-cards.js';
 
 export const nd = true;
 
-// 말소리를 글로 바꾸는 서버가 아직 없어 정해진 예시 문장이 나온다. 화면에도 '예시'라고 적는다.
-const HEARD = HOSPITAL_PHRASES[10].text;
+// 받아 적기: 브라우저의 음성 인식(SpeechRecognition)으로 상대 말을 글로 바꾼다. 립랩에는 저장하지 않는다.
+// 음성 인식이 없는 기기에서는 상대에게 글로 쓰기를 권한다.
+const SR = typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
 
 const compose = (side, label) => `<form class="nc-x__compose" data-form="${side}" novalidate><label class="sr-only" for="nc-in-${side}">${label}</label><input class="n-input" id="nc-in-${side}" type="text" autocomplete="off" enterkeyhint="send" maxlength="120" placeholder="여기에 쓰세요"><button type="submit" class="n-btn is-main"><span>보내기</span></button></form>`;
 const textBox = (side) => `<div class="nc-x__text" data-box="${side}"><p class="nc-x__label n-t-sub n-c-sub" data-label="${side}" hidden></p><p class="nc-big" data-big="${side}"></p><p class="nc-x__hint n-t-title n-c-sub" data-hint="${side}"></p></div>`;
@@ -58,10 +60,11 @@ function waveLine(host) {
 export function mount(root, ctx) {
   ensureCards();
   const wrap = root.querySelector('.nc-x'); const $ = (s) => root.querySelector(s);
-  const pcMq = window.matchMedia('(min-width: 1024px)');
+  const pcMq = window.matchMedia('(min-width: 1024px) and (orientation: landscape), (min-width: 1367px)');
   const msgs = { me: '', other: '' };
   if (ctx.query.get('state') === 'talk') { msgs.other = HOSPITAL_PHRASES[0].text; msgs.me = QUICK_CARDS[5]; }
-  let mode = 'idle'; let turned = true; let kb = false; let heard = ''; let sample = false; let timers = []; let stopWave = () => {};
+  let mode = 'idle'; let turned = true; let kb = false; let heard = ''; let sample = ctx.query.get('state') === 'talk'; let timers = []; let stopWave = () => {};
+  let rec = null; let want = false; let said = ''; // said: 확정된 말, heard: 확정된 말 + 듣는 중인 말
 
   const bigs = {};
   ['other', 'me'].forEach((side) => {
@@ -84,7 +87,7 @@ export function mount(root, ctx) {
     wrap.dataset.mode = mode;
     wrap.classList.toggle('is-turned', turned && !pc);
     const askOther = two('말하기를 누르고', '말해 주세요'); const askMe = two('하고 싶은 말을', '글로 써 보세요');
-    $('[data-who]').textContent = mode === 'speak' ? '상대가 말하고 있어요 (예시)' : sample ? '상대 (예시)' : '상대';
+    $('[data-who]').textContent = mode === 'speak' ? '상대가 말하고 있어요' : sample ? '상대 (예시)' : '상대';
     stopWave(); stopWave = () => {};
     if (pc) {
       put('other', mode === 'speak' ? { text: heard, hint: '듣고 있어요' } : { text: msgs.other, hint: askOther });
@@ -92,7 +95,7 @@ export function mount(root, ctx) {
     } else {
       put('other', mode === 'speak' ? { hint: '<span class="nc-x__ear">듣고 있어요</span>' } : { text: msgs.me, hint: mode === 'owrite' ? '' : askOther, small: mode === 'owrite' });
       if (mode === 'owrite') put('me', { hint: '상대가 쓰고 있어요' });
-      else if (mode === 'speak') put('me', { text: heard, label: '상대가 말하고 있어요 (예시)', small: kb });
+      else if (mode === 'speak') put('me', { text: heard, label: '상대가 말하고 있어요', small: kb });
       else put('me', { text: msgs.other, label: msgs.other ? (sample ? '상대가 한 말 (예시)' : '상대가 한 말') : '', hint: kb ? '' : askMe, small: kb });
     }
     if (mode === 'speak') stopWave = waveLine($('[data-box="other"]'));
@@ -104,15 +107,38 @@ export function mount(root, ctx) {
     const v = oneLine(text); if (!v) return false;
     msgs[from] = v; if (from === 'other') sample = false; haptic('ok'); return true;
   };
+  const stopRec = () => { want = false; try { rec?.stop(); } catch { /* 이미 멈춤 */ } rec = null; };
   const endSpeak = () => {
     timers.forEach(clearTimeout); timers = [];
-    if (heard) { msgs.other = HEARD; sample = true; } // 아직 듣는 기능이 없어 예시 말이 들어간다
-    heard = ''; setMode('idle'); $('[data-speak]').focus({ preventScroll: true });
+    stopRec();
+    const v = oneLine(heard);
+    if (v) { msgs.other = v; sample = false; }
+    heard = ''; said = ''; setMode('idle'); $('[data-speak]').focus({ preventScroll: true });
   };
+  const failSpeak = (text) => { stopRec(); heard = ''; said = ''; setMode('idle'); toast(text, { icon: 'info' }); };
   const speak = () => {
-    heard = ''; setMode('speak'); haptic('select'); $('[data-speak-end]').focus({ preventScroll: true });
-    const words = HEARD.split(' ');
-    words.forEach((w, i) => timers.push(setTimeout(() => { heard = words.slice(0, i + 1).join(' '); draw(); }, 900 + i * 600)));
+    if (!SR) { toast('이 기기에서는 받아 적기를 쓸 수 없어요. 글로 써 주세요', { icon: 'info' }); setMode('owrite'); $('#nc-in-other').focus({ preventScroll: true }); return; }
+    heard = ''; said = ''; setMode('speak'); haptic('select'); $('[data-speak-end]').focus({ preventScroll: true });
+    want = true;
+    rec = new SR();
+    rec.lang = 'ko-KR'; rec.continuous = true; rec.interimResults = true;
+    rec.onresult = (e) => {
+      let live = '';
+      for (let k = e.resultIndex; k < e.results.length; k += 1) {
+        const t = String(e.results[k][0].transcript || '').trim();
+        if (!t) continue;
+        if (e.results[k].isFinal) said = `${said} ${t}`.trim(); else live = `${live} ${t}`.trim();
+      }
+      heard = `${said} ${live}`.trim();
+      if (mode === 'speak') draw();
+    };
+    rec.onerror = (e) => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') failSpeak('마이크가 막혀 있어요. 주소창에서 마이크를 허용해 주세요');
+      else if (e.error === 'network') failSpeak('받아 적기는 인터넷이 필요해요');
+      else if (e.error === 'audio-capture') failSpeak('마이크를 찾지 못했어요');
+    };
+    rec.onend = () => { if (want && rec) { try { rec.start(); } catch { /* 이미 시작됨 */ } } };
+    try { rec.start(); } catch { failSpeak('받아 적기를 시작하지 못했어요'); }
   };
 
   const close = () => {
@@ -153,7 +179,7 @@ export function mount(root, ctx) {
   const stopKb = followKeyboard(wrap, (on) => { kb = on; draw(); });
   draw();
   return () => {
-    timers.forEach(clearTimeout); stopWave(); stopKb(); bigs.other.end(); bigs.me.end();
+    timers.forEach(clearTimeout); stopRec(); stopWave(); stopKb(); bigs.other.end(); bigs.me.end();
     document.removeEventListener('keydown', onKey); pcMq.removeEventListener('change', draw);
   };
 }

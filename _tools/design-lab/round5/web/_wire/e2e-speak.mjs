@@ -1,6 +1,7 @@
 // 말하기 실제 녹음 흐름 시험: 가짜 마이크(WAV) → 녹음 → 서버 참고 결과
 // 사용: node e2e-speak.mjs <wav> <outPrefix> [width=1440] [--noauth]
 import { chromium } from 'playwright';
+import { devLogin } from './lib.mjs';
 const [, , wav, outPrefix, widthArg = '1440', ...flags] = process.argv;
 const width = Number(widthArg);
 const BASE = process.env.WIRE_BASE || 'https://main-desk.tailab68ec.ts.net/design-lab/round5/web/index.html';
@@ -15,13 +16,7 @@ page.on('response', (r) => { if (r.url().includes('/speaking/check')) logs.push(
 await page.addInitScript(() => { document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '#howto-root,.howto-scrim,.hwc-root{display:none !important}'; document.head.appendChild(st); }); });
 await page.goto(`${BASE}?clean=1`, { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(2500);
-if (!flags.includes('--noauth')) {
-  const email = `wire-${Date.now().toString(36)}@example.com`;
-  const r = await page.evaluate(async (email) => {
-    try { const d = await window.liplabAuth.signup({ email, password: 'Wire-test-pass-77!x', displayName: '와이어' }); return { ok: true }; } catch (e) { return { ok: false, code: e.code, detail: e.detail }; }
-  }, email);
-  logs.push(`signup ${JSON.stringify(r)}`);
-}
+if (!flags.includes('--noauth')) logs.push(`login ${await devLogin(page, 'wire-speaker')}`);
 await page.evaluate(() => { location.hash = '#/practice/speak'; });
 await page.waitForTimeout(2500);
 await page.screenshot({ path: `${outPrefix}-1-ready.png` });

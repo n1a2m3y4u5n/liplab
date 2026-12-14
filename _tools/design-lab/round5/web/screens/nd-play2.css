@@ -7,7 +7,7 @@
 .np2 .n-stage__q.is-pc { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .np2 .n-stage__q { margin-top: 12px; }
 @media (min-width: 600px) { .np2 .n-stage { padding-bottom: 56px; } .np2 .n-stage__q { margin-top: 32px; } }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .np2 .n-choose { padding-top: 48px; padding-bottom: 56px; }
   .np2 .n-stage__q.is-pc { position: static; width: auto; height: auto; margin-top: 32px; overflow: visible; clip-path: none; white-space: normal; }
 }
@@ -35,7 +35,7 @@
   .np2-dots > b { font-size: var(--n-fs-title); }
   .np2-pin { width: 30px; height: 40px; }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .np2-count.is-top { display: none; }
   .np2-count.is-side { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
   .np2-dots.is-pins { gap: 18px; }
@@ -58,7 +58,7 @@
   .np2-play { gap: 20px; }
   .np2-bubble { bottom: 0; padding: 12px 20px; font-size: var(--n-fs-card); line-height: 1.35; letter-spacing: -0.04em; }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .np2-face { margin-top: 0; gap: 20px; }
   .np2-face__box { min-height: 220px; }
   .np2-bubble { bottom: 16px; }
@@ -85,8 +85,8 @@
   .np2-start .n-choose { padding-top: 44px; }
   .np2-groups { gap: 32px; }
 }
-@media (min-width: 600px) and (max-width: 1023.98px) and (max-height: 1100px) { .np2-start .n-stage { height: 50vh; } }
-@media (min-width: 1024px) {
+@media (min-width: 600px) and (max-width: 1023.98px) and (max-height: 1100px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) and (max-height: 1100px) { .np2-start .n-stage { height: 50vh; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .np2-start .n-stage { height: auto; min-height: 100vh; min-height: 100dvh; flex: 1; }
   .np2-start__art { margin-top: 48px; }
   .np2-start .n-choose { justify-content: flex-start; gap: 0; padding-top: 48px; }
@@ -100,7 +100,7 @@
 }
 .np2-only-strip { display: block; }
 .np2-only-wide { display: none !important; }
-@media (min-width: 1024px) { .np2-only-strip { display: none !important; } .np2-only-wide { display: block !important; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .np2-only-strip { display: none !important; } .np2-only-wide { display: block !important; } }
 
 /* ---------- 끝난 화면 ---------- */
 .np2-done .n-stage { min-height: 364px; padding-bottom: 24px; }
@@ -120,7 +120,7 @@
   .np2-marks { height: 165px; }
   .np2-bar { width: 8px; border-radius: 4px; }
 }
-@media (min-width: 1024px) { .np2-marks { height: 176px; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .np2-marks { height: 176px; } }
 /* 동그라미(스무고개) · 둥근 네모(수수께끼) · 핀(길 찾기) */
 .np2-ball { display: block; height: 100%; aspect-ratio: 1; max-width: calc(25% - 8px); border-radius: 50%; background: var(--n-line); flex: 0 1 auto; align-self: center; }
 .np2-ball.is-on, .np2-tile.is-on { background: var(--n-blue); }
@@ -140,7 +140,7 @@
 .np2-done .n-done__side > h2 + * { margin-top: 11px; }
 .np2-done__link { margin-top: 20px; }
 @media (min-width: 600px) { .np2-word { min-height: 100px; } .np2-words.is-plain .np2-word { min-height: 88px; } .np2-save { min-width: 128px; } .np2-done .n-done__side > h2 + * { margin-top: 20px; } }
-@media (min-width: 1024px) { .np2-word.is-long { min-height: 112px; } .np2-words.is-plain .np2-word.is-long { min-height: 100px; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .np2-word.is-long { min-height: 112px; } .np2-words.is-plain .np2-word.is-long { min-height: 100px; } }
 
 /* ---------- 스무고개 ---------- */
 .np2-ask { display: flex; flex-direction: column; flex: 1; min-height: 0; }
@@ -173,7 +173,7 @@
   .np2-twenty .np2-toggle { margin-top: 36px; }
   .np2-twenty .n-answers { gap: 20px; grid-auto-rows: minmax(168px, 1fr); }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .np2-twenty .n-choose { padding-top: 48px; }
   .np2-ask { margin-top: clamp(28px, 11.3vh, 102px); }
   .np2-ask__h { display: block; margin-bottom: 20px; }
@@ -183,7 +183,7 @@
   .np2-log > p { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; }
   .np2-log > p + p { border-top: 1.5px solid var(--n-blue-soft); }
 }
-@media (min-width: 1024px) and (max-height: 860px) { .np2-q { min-height: 60px; } .np2-log > p { min-height: 44px; } .np2-log { margin: 12px 0; } .np2-twenty .n-choose .n-answers { grid-auto-rows: 100px; } }
+@media (min-width: 1024px) and (orientation: landscape) and (max-height: 860px), (min-width: 1367px) and (max-height: 860px) { .np2-q { min-height: 60px; } .np2-log > p { min-height: 44px; } .np2-log { margin: 12px 0; } .np2-twenty .n-choose .n-answers { grid-auto-rows: 100px; } }
 
 /* ---------- 수수께끼·속담 ---------- */
 .np2-riddle .np2-start__art { justify-content: center; margin-top: 8px; }
@@ -210,7 +210,7 @@ html[data-text-scale] .np2-riddle .n-choose .n-answers { grid-auto-rows: 90px; }
   .np2-tile { height: 144px; }
   .np2-done.is-rank .np2-marks { gap: 6px; }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .np2-riddle[data-phase="play"] .n-choose { padding-top: 48px; }
   .np2-riddle .n-choose .n-answers, html[data-text-scale] .np2-riddle .n-choose .n-answers { margin-top: clamp(28px, 11.3vh, 102px); flex: 1; grid-auto-rows: minmax(96px, 1fr); gap: 12px; }
   .np2-done.np2-riddle:not(.is-rank) .np2-marks { flex-wrap: wrap; justify-content: flex-start; gap: 12px; }
@@ -258,7 +258,7 @@ html[data-text-scale] .np2-riddle .n-choose .n-answers { grid-auto-rows: 90px; }
   .np2-way path { stroke-width: 12px; }
   .np2-tip svg { width: 30px; height: 48px; right: -6px; top: -24px; transform-origin: calc(100% - 6px) 50%; }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .np2-route[data-phase="play"] .n-stage { grid-column: 2; grid-row: 1; background: var(--n-screen); padding: 48px 56px 56px; }
   .np2-route__face > .np2-top { display: none; }
   .np2-route .np2-face { margin-top: clamp(20px, 5.5vh, 50px); gap: 0; }
@@ -337,7 +337,7 @@ html[data-text-scale] .np2-riddle .n-choose .n-answers { grid-auto-rows: 90px; }
   .np2-look .np2-bubble { bottom: 16px; }
   .np2-look .n-playrow > .np2-hint.is-row { justify-self: start; width: 180px; }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .np2-hidden.is-sound, .np2-hidden.is-caption { display: flex; }
   .np2-pic__head { padding-top: 32px; }
   .np2-pic { min-height: 320px; }
@@ -361,12 +361,12 @@ html[data-text-scale] .np2-riddle .n-choose .n-answers { grid-auto-rows: 90px; }
 .np2-done .np2-obj { flex: 1 1 0; min-width: 0; height: 60px; padding: 0 2.4%; box-sizing: border-box; color: var(--n-blue-soft); overflow: visible; }
 .np2-done .np2-obj.is-on { color: var(--n-ink); }
 @media (min-width: 600px) { .np2-done.np2-hidden .np2-marks { height: 165px; border-bottom-width: 8px; } .np2-done .np2-obj { height: 126px; } }
-@media (min-width: 1024px) { .np2-done.np2-hidden .np2-marks { height: 176px; } .np2-done .np2-obj { height: 134px; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .np2-done.np2-hidden .np2-marks { height: 176px; } .np2-done .np2-obj { height: 134px; } }
 /* 좁은 PC·누운 태블릿: 제목이 그림 속 물건에 걸리지 않게 작게 */
-@media (min-width: 1024px) and (max-width: 1279.98px) { .is-sound .np2-pic__head .n-stage__q, .is-caption .np2-pic__head .n-stage__q { font-size: var(--n-fs-card); } }
+@media (min-width: 1024px) and (max-width: 1279.98px) and (orientation: landscape) { .is-sound .np2-pic__head .n-stage__q, .is-caption .np2-pic__head .n-stage__q { font-size: var(--n-fs-card); } }
 /* 랭킹전은 아래 단추나 제목이 한 줄 더 있어서 답과 질문을 조금 낮춘다 */
 html[data-text-scale] .np2-riddle .n-choose .n-answers:has(~ .np2-rankbtns) { grid-auto-rows: 84px; }
-@media (min-width: 600px) and (max-width: 1023.98px) {
+@media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) {
   .np2-riddle .n-choose .n-answers:has(~ .np2-rankbtns), html[data-text-scale] .np2-riddle .n-choose .n-answers:has(~ .np2-rankbtns) { grid-auto-rows: 120px; }
   .np2-ask__h.is-on ~ .np2-qs .np2-q { min-height: 72px; }
 }

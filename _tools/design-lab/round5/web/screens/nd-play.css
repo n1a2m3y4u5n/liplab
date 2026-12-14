@@ -1,20 +1,22 @@
 /* 새 디자인 · 놀이 · 랭킹전. 값은 nd.css 의 --n-* 만 쓴다. 이름은 npl- 로 시작한다. */
 @media (max-width: 599.98px) { .npl-notphone { display: none !important; } }
 @media (min-width: 600px) { .npl-onlyphone { display: none !important; } }
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (max-width: 1366px) and (orientation: portrait) {
   .npl-big { display: none !important; }
   /* PC에서만 보이는 질문. 휴대폰·태블릿은 화면 읽기에만 남긴다 */
   .npl .npl-q { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
-@media (min-width: 1024px) { .npl-small { display: none !important; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .npl-small { display: none !important; } }
 .npl:focus { outline: none; }
 .npl .n-topbar { justify-content: space-between; }
 
 /* ---------- 놀이 메뉴 ---------- */
 .npl-hub { display: grid; gap: 12px; margin-top: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(200px, auto); grid-template-areas: "quiz quiz" "route twenty" "hidden order" "ball ball" "riddle rank"; }
-.npl-cell { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-width: 0; padding: 20px; border-radius: var(--n-r-card); background: var(--n-card); color: var(--n-ink); transition: background-color 150ms var(--n-ease); }
-.npl-cell:active { background: var(--n-line); }
-@media (hover: hover) { .npl-cell:hover { box-shadow: inset 0 0 0 3px var(--n-blue-soft); } }
+/* 부드러운 볼록(사장님 12-14 시안 B): 올리면 2px 뜨고, 누르면 1px 가라앉는다 */
+.npl-cell { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-width: 0; padding: 20px; border-radius: var(--n-r-card); background: var(--n-raise-face); box-shadow: var(--n-raise-shadow); color: var(--n-ink); transition: var(--n-raise-move); }
+@media (hover: hover) { .npl-cell:hover { transform: translateY(-2px); box-shadow: var(--n-raise-shadow-up); } }
+.npl-cell:active { transform: translateY(1px); background: var(--n-raise-face-down); box-shadow: var(--n-raise-shadow-down); }
+@media (prefers-reduced-motion: reduce) { .npl-cell, .npl-cell:hover, .npl-cell:active { transform: none; } }
 .npl-cell__pic { position: relative; flex: 1 1 72px; min-height: 72px; container-type: inline-size; }
 .npl-cell__pic > svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 .npl-cell__name { display: block; font-size: var(--n-fs-body); font-weight: 700; line-height: 1.4; letter-spacing: -0.025em; }
@@ -42,7 +44,7 @@
   .npl-hush path { stroke-width: 4px; }
   .npl-blank { font-size: min(var(--n-fs-title), 19.6cqi); }
 }
-@media (min-width: 1024px) { .npl-hub { margin-top: 20px; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .npl-hub { margin-top: 20px; } }
 @media (min-width: 1280px) {
   .npl-hub { gap: 20px; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(229px, auto); grid-template-areas: "quiz quiz route twenty" "quiz quiz hidden order" "ball ball riddle rank"; }
   .npl-cell__pic { flex-basis: 118px; }
@@ -70,7 +72,7 @@
   .npl-start__side { min-height: min(calc((1194 - var(--npl-ht)) * 1px), calc((1194 - var(--npl-ht)) / 1194 * 100dvh)); padding-top: 48px; }
   .npl-acts.is-lean > :last-child:not(:first-child) { flex: 1; }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .npl-start .n-stage { flex: none; }
   .npl-start__side { min-height: 0; padding-top: 48px; }
   .npl-acts, .npl-acts.is-lean { flex-direction: column; }
@@ -89,7 +91,7 @@
 .n-topbar + .npl-clock, .npl-q + .npl-clock { margin-top: 20px; }
 .npl-clock .npl-clock__score { display: none; }
 @media (min-width: 600px) { .npl-ticks { height: 40px; } .npl-ticks > i { width: 3.8px; } }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .npl-clock { flex-wrap: wrap; justify-content: space-between; gap: 12px; }
   .npl-clock .npl-clock__score { display: block; }
   .npl-clock .npl-ticks { flex: 0 0 100%; }
@@ -120,7 +122,7 @@ html[data-text-scale] .npl-answers.is-rows { --npl-rows: 254px; }
   .npl-answers.is-rows .n-answer:has(.n-result) { flex: 1 1 0; }
   .npl-play:has(.npl-answers.is-rows) .n-choose { padding-top: 44px; }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .npl-play .n-faceplayer { margin-top: 0; }
   .npl-play .n-choose { padding-top: 48px; }
   .npl-play:has(.npl-answers.is-rows) .n-choose { padding-top: 48px; }
@@ -165,8 +167,8 @@ html[data-text-scale] .npl-answers.is-rows { --npl-rows: 254px; }
   .npl-bars.is-many { gap: 4px; }
   .npl-word { min-height: var(--npl-row-t, 100px); }
 }
-@media (min-width: 600px) and (max-width: 1023.98px) { .npl-words.is-lines .npl-word__main > span { display: inline; } .npl-done .n-choose { padding-top: 36px; } }
-@media (min-width: 1024px) { .npl-done .n-stage { min-height: 0; } .npl-bars { height: 180px; } .npl-word { min-height: var(--npl-row-pc, 100px); } }
+@media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) { .npl-words.is-lines .npl-word__main > span { display: inline; } .npl-done .n-choose { padding-top: 36px; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .npl-done .n-stage { min-height: 0; } .npl-bars { height: 180px; } .npl-word { min-height: var(--npl-row-pc, 100px); } }
 
 /* ---------- 목소리 공 ---------- */
 .npl-sky { position: relative; display: flex; flex-direction: column; min-width: 0; flex: 1 1 504px; overflow: hidden; }
@@ -197,7 +199,7 @@ html[data-text-scale] .npl-answers.is-rows { --npl-rows: 254px; }
 .npl-flown svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 @media (max-width: 599.98px) { .npl-order-start .npl-start__side, .npl-order-start .npl-go { gap: 12px; } .npl-order-done .n-stage { min-height: min(380px, 45dvh); } .npl-order-done .n-choose { padding-top: 16px; } .npl-ball-start .npl-go { gap: 20px; } .npl-nomic__t { margin-bottom: 2px; } }
 .npl-wind__opt span > span { display: block; }
-@media not all and (min-width: 600px) and (max-width: 1023.98px) { .npl-voice__bars > i:nth-child(-n + 17) { display: none; } }
+@media (max-width: 599.98px), (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .npl-voice__bars > i:nth-child(-n + 17) { display: none; } }
 @media (min-width: 600px) {
   .npl-sky { flex-basis: 700px; background: var(--n-card); }
   .npl-sky__cv { position: absolute; inset: 0; min-height: 0; background: none; }
@@ -208,8 +210,8 @@ html[data-text-scale] .npl-answers.is-rows { --npl-rows: 254px; }
   .npl-voice__bars { height: 150px; }
   .npl-flown { height: 169px; }
 }
-@media (min-width: 600px) and (max-width: 1023.98px) { .npl-fly__row .npl-far { display: none; } }
-@media (min-width: 1024px) {
+@media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) { .npl-fly__row .npl-far { display: none; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .npl-sky { flex: none; }
   .npl-sky__top { padding-top: 32px; }
   .npl-fly { padding-top: 48px; gap: 0; }
@@ -282,7 +284,7 @@ html[data-text-scale] .npl-answers.is-rows { --npl-rows: 254px; }
   .npl-people > span { max-width: 93px; }
   .npl-people > b { flex-basis: 8px; }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .npl-shops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .npl-order .n-choose { padding-top: 48px; }
   .npl-order__hud { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
@@ -341,8 +343,8 @@ html[data-text-scale] .npl-answers.is-rows { --npl-rows: 254px; }
   .npl-rankin .npl-stairs { height: min(84%, 402px); }
   .npl-games { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-@media (min-width: 1024px) { .npl-first > span { display: block; } }
-@media (min-width: 1024px) { .npl-rankin .npl-stairs { height: min(70%, 428px); } .npl-games { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .npl-first > span { display: block; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .npl-rankin .npl-stairs { height: min(70%, 428px); } .npl-games { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------- 주마다 내 기록 ---------- */
 .npl-weeks { display: flex; align-items: flex-end; gap: 7px; width: 100%; height: 100%; min-height: 224px; }
@@ -392,8 +394,8 @@ html[data-text-scale] .npl-answers.is-rows { --npl-rows: 254px; }
   .npl-res .npl-done__art { position: relative; min-height: 260px; }
   .npl-res .npl-done__art .npl-weeks { position: absolute; inset: 0; height: auto; }
 }
-@media (min-width: 600px) and (max-width: 1023.98px) { .npl-res .n-done__acts { margin-top: 32px; } }
-@media (min-width: 1024px) { .npl-res .n-stage { min-height: 0; padding-bottom: 56px; } .npl-res .npl-done__art { max-height: 470px; padding: 0; margin-top: auto; flex: 0 1 470px; } .npl-res .n-done__acts { margin-top: 24px; } }
+@media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) { .npl-res .n-done__acts { margin-top: 32px; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .npl-res .n-stage { min-height: 0; padding-bottom: 56px; } .npl-res .npl-done__art { max-height: 470px; padding: 0; margin-top: auto; flex: 0 1 470px; } .npl-res .n-done__acts { margin-top: 24px; } }
 
 /* ---------- 순위표 ---------- */
 .npl-board .n-stage { flex: 0 0 auto; }
@@ -454,7 +456,7 @@ html[data-text-scale] .npl-answers.is-rows { --npl-rows: 254px; }
   .npl-board.is-hidden .n-choose { padding-top: 32px; }
   .npl-hid__txt strong { font-size: var(--n-fs-card); line-height: 1.35; letter-spacing: -0.04em; }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .npl-board .n-stage { flex: none; min-height: 100dvh; padding-bottom: 56px; }
   .npl-board .n-choose { padding-top: 48px; }
   .npl-board__head { margin-top: 32px; }
@@ -468,7 +470,7 @@ html[data-text-scale] .npl-answers.is-rows { --npl-rows: 254px; }
   .npl-board .npl-nick + .npl-acts { margin-top: 48px; }
   .npl-board.is-hidden .n-choose { padding-top: 56px; }
 }
-@media (min-width: 600px) and (max-width: 1023.98px) {
+@media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) {
   .npl-board .npl-stairs .npl-stair.is-me { --up: 36px; }
   .npl-board .npl-stair__me svg { display: none; }
   .npl-board .npl-stair__me svg + svg { display: block; }

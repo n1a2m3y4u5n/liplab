@@ -1,7 +1,9 @@
 // AU1 · 로그인 (피그마 '처음 만나는 화면' 확정) #/auth
 // 파도 장면 옆(위)에서 회사 로그인 네 개와 이메일 가운데 하나를 고른다.
 // 상황: 회사 로그인이 취소되거나 안 됐을 때(?oauth_error=) · 서버가 꺼졌을 때 · 그 회사 로그인을 못 쓸 때(단추 꺼짐)
+// ?preview=login(외부 공유용 미리보기): 서버 꺼짐 안내·단추 꺼짐을 보이지 않는다(실제 로그인은 app.js가 막음).
 import { nButton } from '../nd.js';
+import { isLoginPreview } from '../exhibit.js';
 import { haptic } from '../motion.js';
 import authClient, { sanitizeNext } from '../auth-client.js';
 import { authFrame, note, serverDownNote, orLine, links, contactLink } from './nd-first.js';
@@ -39,9 +41,9 @@ export function mount(root, ctx) {
 
   authClient.getProviders().then((info) => {
     if (!alive) return;
-    if (info.serverDown) { serverDown(); return; }
-    if (info.devProviderEnabled) root.querySelector('#au-dev').innerHTML = note('개발용 시험 로그인 사용 중');
-    (info.providers || []).forEach((p) => { if (!p.enabled) off.add(p.id); });
+    if (info.serverDown) { if (isLoginPreview()) return; serverDown(); return; }
+    if (info.devProviderEnabled && !isLoginPreview()) root.querySelector('#au-dev').innerHTML = note('개발용 시험 로그인 사용 중');
+    if (!isLoginPreview()) (info.providers || []).forEach((p) => { if (!p.enabled) off.add(p.id); });
     buttons.forEach((b) => { if (off.has(b.dataset.provider)) b.disabled = true; });
   });
 

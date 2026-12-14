@@ -1,7 +1,7 @@
 // P3 · 입 모양 문제 (피그마 '연습' 페이지)
 // 소리 없이 입 모양만 보고 낱말 넷 중 하나를 고른다 → 맞았어요/틀렸어요만 보이고 바로 다음 문제.
 import { nQuit, nProgress, setNProgress, nAnswer, markAnswer, esc } from '../nd.js';
-import { nFacePlayer, bindFace, faceCam, getHint } from '../nd-face.js';
+import { nFacePlayer, bindFace, faceCam, getHint, faceSpeed } from '../nd-face.js';
 import { getAutoplayEnabled, getSavedSoundOn } from '../components.js';
 import { haptic } from '../motion.js';
 import { preload } from '../tts-play.js';
@@ -65,7 +65,7 @@ export function mount(root, ctx) {
     if (judged || !el) return;
     judged = true; clearTimeout(timer);
     const it = ITEMS[idx]; const picked = el.dataset.answer; const ok = picked === it.answer;
-    logAttempt({ kind: 'lips', item: it.answer, chosen: picked, ok, options: it.options, ms: Date.now() - t0 });
+    logAttempt({ kind: 'lips', item: it.answer, chosen: picked, ok, options: it.options, ms: Date.now() - t0, extra: { speed: Number(faceSpeed()) || 1 } });
     tiles().forEach((x) => { x.disabled = true; });
     markAnswer(el, ok ? 'right' : 'wrong');
     if (!ok) markAnswer(tiles().find((x) => x.dataset.answer === it.answer), 'reveal');

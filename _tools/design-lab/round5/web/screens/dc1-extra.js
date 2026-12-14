@@ -1,5 +1,6 @@
 // DC1 도우미: 전용 CSS 붙이기 · 그림 · 답 저장 · 보기 설정 적용
-import { icon, esc } from '../components.js';
+import { icon, esc, toast } from '../components.js';
+import { enableReminder, startReminder } from '../reminder.js';
 import { DC1_ILLUST } from './dc1-illust.js';
 
 let cssOn = false;
@@ -48,7 +49,15 @@ export function setNotifyTime(time) {
     if (time) localStorage.setItem('liplab.notify.time', time);
     else localStorage.removeItem('liplab.notify.time');
   } catch { /* 저장 못 해도 계속 */ }
+  if (time) {
+    // 알림 권한은 누른 직후에 한 번 묻는다. 막혀 있으면 허용하는 법을 알려 준다.
+    enableReminder().then((p) => {
+      if (p === 'denied') toast('브라우저에서 알림이 막혀 있어요. 주소창의 자물쇠에서 알림을 허용해 주세요', { icon: 'info', duration: 4200 });
+      else if (p === 'unsupported') toast('이 브라우저는 알림을 지원하지 않아요', { icon: 'info' });
+    });
+  }
 }
+startReminder();
 
 /* ───────── 보기 설정 (H1·S2 공용) ───────── */
 export const PREF_DEFAULT = { big: false, bigbtn: false, silent: false, slow: false, autoplay: true, calm: false, vib: true, size: '100', balance: 0 };

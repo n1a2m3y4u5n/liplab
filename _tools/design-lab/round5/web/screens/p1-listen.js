@@ -2,7 +2,7 @@
 // 소리를 크게 보며 듣고 두 글자 중 하나를 고른다 → 맞았어요/틀렸어요만 보이고 바로 다음 문제.
 // 복습(P7)도 같은 화면을 쓴다: createListenQuiz({ kind: 'review', items, exit, done })
 import { nQuit, nProgress, setNProgress, nAnswer, markAnswer } from '../nd.js';
-import { nPlayer, bindPlayer } from '../nd-listen.js';
+import { nPlayer, bindPlayer, listenSpeed } from '../nd-listen.js';
 import { getAutoplayEnabled, setSavedSpeed } from '../components.js';
 import { LISTEN_ITEMS } from '../data.js';
 import { haptic } from '../motion.js';
@@ -60,7 +60,7 @@ export function createListenQuiz({ kind, items, exit, done }) {
         if (judged || !el) return;
         judged = true; clearTimeout(timer);
         const it = items[idx]; const picked = el.dataset.answer; const ok = picked === it.answer;
-        logAttempt({ kind, item: it.answer, chosen: picked, ok, options: it.options, ms: Date.now() - t0 });
+        logAttempt({ kind, item: it.answer, chosen: picked, ok, options: it.options, ms: Date.now() - t0, extra: { speed: Number(listenSpeed()) || 1 } });
         tiles().forEach((x) => { x.disabled = true; });
         markAnswer(el, ok ? 'right' : 'wrong');
         haptic(ok ? 'ok' : 'err');

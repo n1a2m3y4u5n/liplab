@@ -62,6 +62,14 @@
 
   --n-btn-h: 60px;
   --n-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* 부드러운 볼록(연습·놀이 칸): 위는 밝고 아래로 살짝 짙은 면 + 위 테두리 빛 + 넓고 옅은 파랑 그림자 */
+  --n-raise-face: linear-gradient(180deg, color-mix(in srgb, var(--n-card) 50%, var(--n-screen)) 0%, color-mix(in srgb, var(--n-card) 70%, var(--n-line)) 100%);
+  --n-raise-face-down: linear-gradient(180deg, color-mix(in srgb, var(--n-card) 85%, var(--n-line)) 0%, color-mix(in srgb, var(--n-card) 60%, var(--n-line)) 100%);
+  --n-raise-shadow: inset 0 1px 0 color-mix(in srgb, var(--n-screen) 95%, transparent), inset 0 -2px 0 color-mix(in srgb, var(--n-blue) 6%, transparent), 0 1px 2px color-mix(in srgb, var(--n-ink) 5%, transparent), 0 10px 24px -14px color-mix(in srgb, var(--n-blue) 30%, transparent);
+  --n-raise-shadow-up: inset 0 1px 0 var(--n-screen), inset 0 -2px 0 color-mix(in srgb, var(--n-blue) 6%, transparent), 0 2px 4px color-mix(in srgb, var(--n-ink) 5%, transparent), 0 16px 32px -14px color-mix(in srgb, var(--n-blue) 36%, transparent);
+  --n-raise-shadow-down: inset 0 2px 4px color-mix(in srgb, var(--n-blue) 10%, transparent), 0 1px 2px color-mix(in srgb, var(--n-ink) 4%, transparent);
+  --n-raise-move: transform 160ms var(--n-ease), box-shadow 160ms var(--n-ease);
 }
 @media (min-width: 600px) {
   :root {
@@ -72,7 +80,7 @@
     --n-top: max(56px, calc(env(safe-area-inset-top, 0px) + 32px));
   }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   :root {
     --n-fs-practice: 88px;
     --n-fs-title: 42px;
@@ -93,7 +101,7 @@ html[data-text-scale] {
 @media (min-width: 600px) {
   html[data-text-scale] { --n-fs-practice: 88px; --n-fs-title: 44px; --n-fs-card: 28px; }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   html[data-text-scale] { --n-fs-practice: 108px; --n-fs-title: 48px; --n-fs-card: 30px; }
 }
 /* 설정에서 '단추 크게'를 켰을 때 */
@@ -160,7 +168,7 @@ body { background-image: none; }
 .app[data-layout="full"] .n-tabs,
 .app[data-layout="onboard"] .n-tabs { display: none; }
 
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .n-tabs { display: none; }
   .app[data-layout="tab"], .app[data-layout="sub"] { grid-template-columns: var(--n-side-w) minmax(0, 1fr); }
   .app[data-layout="tab"] .n-side, .app[data-layout="sub"] .n-side {
@@ -202,7 +210,7 @@ body { background-image: none; }
   display: flex; flex-direction: column;
   color: var(--n-ink);
 }
-@media (min-width: 1024px) { .n-page { padding-bottom: 56px; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .n-page { padding-bottom: 56px; } }
 /* 메뉴가 없는 화면(focus·full·onboard)에 n-page 를 쓸 때 */
 .app[data-layout="focus"] .n-page, .app[data-layout="full"] .n-page, .app[data-layout="onboard"] .n-page { padding-bottom: calc(var(--n-safe-b) + 32px); }
 
@@ -211,9 +219,9 @@ body { background-image: none; }
 .n-head__title { flex: 1; min-width: 0; }
 .n-head__side { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 @media (min-width: 600px) { .n-head { gap: 20px; } }
-@media (min-width: 1024px) { .n-head { min-height: 54px; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .n-head { min-height: 54px; } }
 .n-head__me { width: 48px; height: 48px; display: grid; place-items: center; margin-right: -6px; border-radius: var(--n-r-full); }
-@media (min-width: 1024px) { .n-head__me { display: none; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .n-head__me { display: none; } }
 
 /* 문제 화면: 왼쪽(위)에 보고 듣는 곳, 오른쪽(아래)에 고르는 곳 */
 .n-focus { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; background: var(--n-screen); color: var(--n-ink); }
@@ -221,7 +229,7 @@ body { background-image: none; }
 .n-choose { padding: 20px var(--n-pad-x) calc(var(--n-safe-b) + 32px); min-width: 0; display: flex; flex-direction: column; }
 .n-stage { flex: 1; }
 @media (min-width: 600px) { .n-stage { padding-bottom: 56px; } .n-choose { padding-top: 56px; padding-bottom: calc(var(--n-safe-b) + 56px); } }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .n-focus { display: grid; grid-template-columns: minmax(0, 880fr) minmax(0, 560fr); }
   .n-stage { padding: 32px 56px 56px; }
   .n-choose { padding: 56px; }
@@ -421,7 +429,7 @@ body { background-image: none; }
 /* 알림 (예전 toast() 도 같은 모양) */
 .toast-stack { bottom: calc(var(--n-tabs-h) + var(--n-safe-b) + 20px) !important; width: auto; max-width: calc(100vw - 40px); margin-inline: auto; }
 .app[data-layout="focus"] ~ .toast-stack, .app[data-layout="full"] ~ .toast-stack, .app[data-layout="onboard"] ~ .toast-stack { bottom: calc(var(--n-safe-b) + 32px) !important; }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .toast-stack { bottom: 32px !important; }
   .app[data-layout="tab"] ~ .toast-stack, .app[data-layout="sub"] ~ .toast-stack { max-width: none; padding-left: calc(var(--n-side-w) + 20px); }
 }
@@ -459,7 +467,7 @@ body { background-image: none; }
   .n-lwave__now::before { width: 26px; height: 26px; margin-left: -13px; top: -13px; }
 }
 /* PC에서 화면이 낮으면 물결 높이를 줄여 한 화면에 들어오게 */
-@media (min-width: 1024px) and (max-height: 820px) { .n-lwave { height: clamp(180px, 34vh, 300px); } }
+@media (min-width: 1024px) and (orientation: landscape) and (max-height: 820px), (min-width: 1367px) and (max-height: 820px) { .n-lwave { height: clamp(180px, 34vh, 300px); } }
 
 /* 문제 화면 공통: 질문 글, 재생기 자리, 답 */
 .n-stage__q { margin-top: 20px; }
@@ -469,7 +477,7 @@ body { background-image: none; }
 .n-answers.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(180px, 1fr); }
 .n-answers.is-four { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(96px, 1fr); }
 @media (min-width: 600px) { .n-answers.is-two { grid-auto-rows: minmax(280px, 1fr); } .n-answers.is-four { grid-auto-rows: minmax(160px, 1fr); } }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .n-answers.is-two, .n-answers.is-four { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(120px, 1fr); }
 }
 /* 맞으면 위아래로 딸깍, 틀리면 좌우로 지잉 한 번 */
@@ -520,4 +528,4 @@ body { background-image: none; }
 .n-playbtn.is-playing .n-round__stop { display: block; }
 .n-playbtn.is-playing .n-round__go { display: none; }
 @media (min-width: 600px) { .n-done__big { gap: 16px; } .n-bars { gap: 8px; height: 180px; } .n-done__sum { gap: 20px; padding-top: 80px; } .n-done__unit { font-size: var(--n-fs-title); line-height: 1.28; letter-spacing: -0.045em; } .n-playline { min-height: 97px; } .n-done__side > h2 + * { margin-top: 20px; } }
-@media (min-width: 1024px) { .n-done .n-stage { flex: 1; } .n-done .n-choose { padding-top: 48px; } .n-done__acts { flex-direction: column; } .n-done__acts > * { flex: 0 0 auto; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .n-done .n-stage { flex: 1; } .n-done .n-choose { padding-top: 48px; } .n-done__acts { flex-direction: column; } .n-done__acts > * { flex: 0 0 auto; } }

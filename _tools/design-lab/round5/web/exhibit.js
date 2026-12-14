@@ -11,9 +11,22 @@ export function takeResume() {
 }
 export const DEMO_NAME = '남윤수';
 
+/* 로그인 화면 미리보기(?preview=login): 외부 사람에게 로그인 화면만 보여 줌. 전시 자동 로그인 끔, 실제 로그인은 막음 */
+let _lp = null;
+export function isLoginPreview() {
+  if (_lp !== null) return _lp;
+  // 주소에 ?preview=login이 있을 때만(탭에 남기지 않음 — 같은 탭에서 원래 주소로 가면 전시판이 떠야 함)
+  let on = false;
+  try { on = new URLSearchParams(location.search).get('preview') === 'login'; } catch { on = false; }
+  try { sessionStorage.removeItem('liplab.preview.login'); } catch { /* ignore */ }
+  _lp = on;
+  return on;
+}
+
 let _on = null;
 export function isExhibit() {
   if (_on !== null) return _on;
+  if (isLoginPreview()) { _on = false; return false; }
   let on = typeof window !== 'undefined' && window.LIPLAB_EXHIBIT === true;
   try {
     const q = new URLSearchParams(location.search).get('exhibit');
@@ -45,7 +58,8 @@ export function installExhibitStyle() {
   if (document.getElementById('exh-style')) return;
   const st = document.createElement('style');
   st.id = 'exh-style';
-  st.textContent = '.theme-fab,#btn-theme-switcher,.au-dev-tag,.howto-hide,#s6-del-panel,#s6-json,#s6-csv{display:none !important}';
+  st.textContent = '.theme-fab,#btn-theme-switcher,.au-dev-tag,.howto-hide,#s6-del-panel,#s6-json,#s6-csv,.v4-t1-hub-tile[data-kind="story"],.v4-lane-card[data-type="story"]{display:none !important}'
+    + '.v4-hub-lanes.is-two{grid-template-columns:minmax(0,1fr) !important}';
   document.head.appendChild(st);
 }
 

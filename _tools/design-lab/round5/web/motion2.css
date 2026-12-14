@@ -799,7 +799,7 @@ input[type="range"]:active::-webkit-slider-thumb {
 }
 
 /* 6-3. 스토리 시즌 표지 2D 장면 그림 살짝 시차 (데스크톱 전용 · 최대 ±4px) */
-@media (hover: hover) and (min-width: 1024px) {
+@media (hover: hover) and (min-width: 1024px) and (orientation: landscape), (hover: hover) and (min-width: 1367px) {
   .st-hero__art svg,
   .st-season-tile__art svg {
     transform: translate3d(var(--mo-px, 0px), var(--mo-py, 0px), 0);

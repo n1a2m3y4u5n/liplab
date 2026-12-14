@@ -12,7 +12,7 @@ export function openLipSettings({ anchor, fallback = 'front', hint = false, onCa
   o.win.querySelectorAll('#fs-cam .n-pick__opt').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === cam)));
   if (o.win.style.top) {
     const r = anchor.getBoundingClientRect(); const b = o.win.getBoundingClientRect();
-    const edge = innerWidth >= 1024 ? 20 : 56;
+    const edge = matchMedia('(min-width: 1024px) and (orientation: landscape), (min-width: 1367px)').matches ? 20 : 56;
     o.win.style.left = `${Math.max(20, Math.min(r.right - 22, innerWidth - b.width - edge))}px`;
     o.win.style.top = `${Math.max(20, r.top - 12 - b.height)}px`;
   }

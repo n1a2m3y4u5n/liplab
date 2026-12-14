@@ -61,7 +61,7 @@
 
 /* ---------- 2. 오늘 화면 (T1 — 4바퀴 today / today-pc 그대로) ---------- */
 .app-header__lead .doka { width: 34px; height: 34px; flex-shrink: 0; }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .app-header__lead .doka { width: 40px; height: 40px; }
 }
 .today-grid {
@@ -115,7 +115,7 @@
 .today-pc-row__text { font-size: var(--t-base); font-weight: var(--w-semibold); line-height: 1.35; color: var(--c-ink); min-width: 0; }
 .today-pc-row .btn-chip { min-width: 112px; justify-content: center; flex-shrink: 0; }
 
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .today-grid {
     flex: 1;
     display: grid;
@@ -213,7 +213,7 @@
 .listen-keyhint[hidden] { display: none !important; }
 .listen-answer .opt__num { display: none; }
 
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   #listen-slot {
     flex: 1;
     display: flex;
@@ -323,7 +323,7 @@
   margin-top: var(--s-2);
 }
 .e1-home { margin-top: var(--s-1); }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .e1-page { padding-top: var(--s-8); padding-bottom: var(--s-8); }
   .e1-card {
     flex: 1;

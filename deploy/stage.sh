@@ -58,5 +58,9 @@ cp "$HERE/serve.py" "$HERE/start.sh" "$HERE/healthwait.py" "$S/"
 cp "$HERE/Dockerfile" "$S/Dockerfile"
 cp "$HERE/dockerignore.stage" "$S/.dockerignore"
 cp "$HERE/fly.next.toml" "$S/fly.next.toml"
+[ -f "$HERE/fly.dev-next.toml" ] && cp "$HERE/fly.dev-next.toml" "$S/fly.dev-next.toml"
+# 전시 모드(EXHIBIT=1): 앱이 켜지면 데모 계정 자동 로그인·사용법 항상·2분 무조작 초기화
+if [ "${EXHIBIT:-0}" = "1" ]; then printf 'window.LIPLAB_EXHIBIT = true;
+' > "$S/web/exhibit-config.js"; else rm -f "$S/web/exhibit-config.js"; fi
 
 du -sh "$S" "$S"/* | sed "s#$S#_stage#"

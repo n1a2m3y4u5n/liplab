@@ -21,7 +21,7 @@ const RIGHT_MS = 1500;
 const WRONG_MS = 2600;
 const MODES = [{ value: 'sound', label: '소리' }, { value: 'caption', label: '글' }, { value: 'lips', label: '입모양' }];
 const SIZE = { p: [1440, 640], t: [834, 846], m: [390, 560] };
-const isPc = () => matchMedia('(min-width: 1024px)').matches;
+const isPc = () => matchMedia('(min-width: 1024px) and (orientation: landscape), (min-width: 1367px)').matches;
 const isPhone = () => matchMedia('(max-width: 599.98px)').matches;
 let ART = null; let START = null;
 const loadArt = async () => { if (!ART) { const m = await import('./nd-hidden-art.js'); ART = m.HIDDEN_ART; START = m.HIDDEN_START; } };
