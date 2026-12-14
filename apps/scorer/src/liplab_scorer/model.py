@@ -179,6 +179,18 @@ def share_feature_encoder(aligner: nn.Module, scorer: nn.Module) -> SharedFeatur
     return shared
 
 
+def pick_device(name: str) -> torch.device:
+    """``cuda`` only when a CUDA build of torch sees a GPU; otherwise the CPU (validated) path, with a warning, so a
+    missing driver or a CPU-only venv slows scoring down instead of taking speaking offline."""
+    want = torch.device(name)
+    if want.type == "cuda" and not torch.cuda.is_available():
+        import logging
+
+        logging.getLogger("liplab.scorer").warning("LIPLAB_SCORER_DEVICE=%s but no CUDA GPU is usable: running on cpu", name)
+        return torch.device("cpu")
+    return want
+
+
 @dataclass
 class LoadInfo:
     aligner_sha256: str
@@ -186,6 +198,7 @@ class LoadInfo:
     load_seconds: float
     shared_encoder: bool
     threads: int
+    device: str = "cpu"
 
 
 class Engine:
@@ -196,7 +209,7 @@ class Engine:
         t0 = time.perf_counter()
         # "cpu" (default, the validated path) or "cuda" (benchmarks / a GPU machine; scores must be re-checked against
         # the CPU ones before relying on it). The alignment DP in ctc_align always runs on the CPU.
-        self.device = torch.device(device or os.environ.get("LIPLAB_SCORER_DEVICE") or "cpu")
+        self.device = pick_device(device or os.environ.get("LIPLAB_SCORER_DEVICE") or "cpu")
         torch.set_num_threads(max(1, threads))
         for d in (aligner_dir, scorer_dir):
             check_vocab(d)
@@ -206,7 +219,8 @@ class Engine:
         if self.device.type != "cpu":
             self.aligner.to(self.device)
             self.scorer.to(self.device)
-        self.info = LoadInfo(a_sha, s_sha, round(time.perf_counter() - t0, 2), self.shared is not None, torch.get_num_threads())
+        self.info = LoadInfo(a_sha, s_sha, round(time.perf_counter() - t0, 2), self.shared is not None, torch.get_num_threads(),
+                             str(self.device))
 
     @torch.inference_mode()
     def aligner_log_probs(self, normalized: "torch.Tensor | object") -> torch.Tensor:

@@ -101,7 +101,10 @@ export function SentenceInstrument() {
       setCard({ kind: 'scoring' });
       const ctrl = new AbortController();
       abort.current = ctrl;
-      result = await requestScore({ learnerId, wav: encodeWav(s16), text: target.current, signal: ctrl.signal });
+      result = await requestScore({
+        learnerId, wav: encodeWav(s16), text: target.current, signal: ctrl.signal,
+        onWait: (waitS) => { if (!ctrl.signal.aborted) setCard({ kind: 'scoring', waitS }); },
+      });
       if (ctrl.signal.aborted) return;
       abort.current = null;
     }
