@@ -13,6 +13,7 @@
     "android:debug": "cd android && gradlew assembleDebug",
     "build:android": "node tools/build-android.mjs",
     "test:learner": "node web/learner.test.mjs",
+    "test:curriculum": "node web/curriculum.test.mjs",
     "test:review": "node web/review-store.test.mjs && node web/attempts-sync.test.mjs && node web/notices-store.test.mjs",
     "test:native": "node web/native/native.test.mjs && node web/native/assets.test.mjs && node web/native/version-check.test.mjs && node web/native/busy-retry.test.mjs",
     "assets:manifest": "node tools/make-asset-manifest.mjs",
