@@ -173,3 +173,14 @@ def test_account_pages_reach_the_api(served: TestClient) -> None:
     assert served.get("/account/verify?token=x").status_code in (200, 400, 404, 410)  # answered by the API, not the static app
     assert "<title>x</title>" not in served.get("/account/verify?token=x").text
     assert "<title>x</title>" in served.get("/").text  # the app screen is untouched
+
+
+def test_hashed_build_files_are_immutable_for_the_cdn(served: TestClient, tmp_path: Path) -> None:
+    """Vite puts a content hash in every bundled file name, so Cloudflare and the browser may keep it for a year
+    without asking desk again (작업 SCALE). A file under assets/ without a hash keeps the one-day rule."""
+    assets = tmp_path / "web" / "assets"
+    assets.mkdir()
+    (assets / "index-Gs1vAmDD.js").write_text("export{};", encoding="utf-8")
+    (assets / "plain.js").write_text("export{};", encoding="utf-8")
+    assert served.get("/assets/index-Gs1vAmDD.js").headers["cache-control"] == "public, max-age=31536000, immutable"
+    assert served.get("/assets/plain.js").headers["cache-control"] == "public, max-age=86400"

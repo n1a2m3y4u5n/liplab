@@ -5,12 +5,12 @@ import { ButtonLink } from '../components/ui/Button';
 import { EASE_OUT, useCalm } from '../components/ui/useCalm';
 import {
   ABSTAIN_COPY, ABSTAIN_HINT, BAND_COPY, BANDS, FIXED_EXPLANATION, LIMITED, NATIVE_PENDING, QUOTA, QUOTA_SUB, NOISY_NOTE, SCORE_NAME, SCORING,
-  SERVICE_REASONS, SIGNED_OUT, SIGNED_OUT_SUB,
+  SERVICE_REASONS, SIGNED_OUT, SIGNED_OUT_SUB, WAITING, WAITING_SUB,
 } from './copy';
 import type { ScoreOutcome } from './score';
 import css from './ReferenceCard.module.css';
 
-export type CardState = { kind: 'idle' } | { kind: 'scoring' } | ScoreOutcome;
+export type CardState = { kind: 'idle' } | { kind: 'scoring'; waitS?: number } | ScoreOutcome;
 
 /**
  * 참고 점수 판 (결정 0020): 이름 한 줄, 세 칸 띠, 결과 한 줄. 학습자에게는 '앱이 얼마나 알아들었는지' 세 칸과 말만
@@ -65,6 +65,7 @@ export function ReferenceCard({ state, latencyMs }: { state: CardState; latencyM
 function keyOf(s: CardState): string {
   if (s.kind === 'scored') return `scored-${s.band}-${s.noisy}`;
   if (s.kind === 'abstain') return `abstain-${s.reason}`;
+  if (s.kind === 'scoring' && s.waitS) return 'scoring-wait';
   return s.kind;
 }
 
@@ -74,7 +75,11 @@ function Message({ state }: { state: CardState }) {
     case 'idle':
       return <p className={css.line} data-quiet>문장을 읽으면 앱이 알아들은 만큼 칸이 차요.</p>;
     case 'scoring':
-      return <p className={css.line} role="status">{SCORING}<span className={css.dots} aria-hidden>…</span></p>;
+      return state.waitS ? (
+        <p className={css.line} role="status"><b>{WAITING.replace('{s}', String(state.waitS))}</b><span>{WAITING_SUB}</span></p>
+      ) : (
+        <p className={css.line} role="status">{SCORING}<span className={css.dots} aria-hidden>…</span></p>
+      );
     case 'scored': {
       const c = BAND_COPY[state.band];
       return (

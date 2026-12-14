@@ -29,6 +29,7 @@ py -3.12 -m venv .venv
 | `LIPLAB_SCORER_WORKERS` | 1 | 추론 작업자(1~2) |
 | `LIPLAB_SCORER_QUEUE` | 4 | 대기 요청 수. 넘으면 즉시 503 `busy` |
 | `LIPLAB_SCORER_THREADS` | CPU 수 ÷ 작업자 | torch 스레드 |
+| `LIPLAB_SCORER_DEVICE` | `cpu` | `cuda`면 GPU(CUDA판 torch가 든 venv 필요, 집 서버는 `venv-scorer-gpu`). GPU가 안 보이면 경고 뒤 CPU로 돈다. desk RTX 3060에서 CPU와 점수가 같고(합성 녹음 17개, 차이 0) 처리량은 약 5배(`scripts/compare_devices.py`, `bench_matrix.py`) |
 | `LIPLAB_SCORER_LEAD_TRIM` | 1 | 앞 무음을 0.5초까지 자름(0이면 뒤만, 옛 검증 경로) |
 | `LIPLAB_SCORER_REQUEST_TIMEOUT_S` | 20 | 한 요청을 기다리는 최대 시간 |
 | `LIPLAB_SCORER_CALIBRATION` | — | 보정표 JSON(`gate/calibrate.py`가 씀). 없으면 임시 항등표. 형식이 틀리면 시작하지 않는다. **문장 관문 통과 뒤에만** 건다 |
