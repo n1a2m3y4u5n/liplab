@@ -17,7 +17,6 @@ from fontTools import subset
 API = Path(__file__).resolve().parents[1]
 SRC = API / "src" / "liplab_api"
 PAGE_MODULES = [
-    "webpages.py", "modules/privacy/web_delete.py", "modules/auth/email_flow.py",
     "modules/legal/pages.py", "modules/legal/contact.py",
 ]
 PAGE_TEXTS = "modules/legal/texts"  # 이용약관·개인정보 처리방침 본문(*.html)

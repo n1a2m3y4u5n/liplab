@@ -12,7 +12,9 @@ export const nd = true;
 
 const helloView = () => `<div class="nf-done">${voyageHtml()}<h1 class="nf-done__hello" role="status"></h1><div class="nf-done__go" id="au-go" hidden></div></div>`;
 /** 단추 이름은 누르면 갈 곳: 처음 온 사람은 시작하기, 다시 온 사람은 가려던 화면 */
-const goLabel = (to, fresh) => (fresh ? '시작하기' : to === '/today' ? '오늘 화면으로' : '하던 곳으로 가기');
+// 웹 계정 삭제(/account/delete, 서버 화면)에서 로그인하러 온 경우: 로그인 뒤 그 화면으로 돌아간다(새 계정이어도 첫 안내로 가지 않음).
+const WEB_DELETE = '/account/delete';
+const goLabel = (to, fresh) => (to === WEB_DELETE ? '계정 삭제 화면으로' : fresh ? '시작하기' : to === '/today' ? '오늘 화면으로' : '하던 곳으로 가기');
 const failView = (next) => authFrame({
   back: { label: '로그인', href: `#/auth?next=${encodeURIComponent(next)}` },
   title: '로그인이 안 됐어요', text: '연결이 잠깐 끊겼을 수 있어요.\n다시 한번 해 볼까요?',
@@ -24,8 +26,8 @@ export const render = () => helloView();
 export function mount(root, ctx) {
   document.querySelectorAll('.toast-stack .toast').forEach((el) => el.remove());
   const next = sanitizeNext(ctx.query.get('next'));
-  const to = ctx.query.get('new') === '1' ? '/onboarding/welcome' : next;
-  const fresh = ctx.query.get('new') === '1';
+  const fresh = ctx.query.get('new') === '1' && next !== WEB_DELETE;
+  const to = fresh ? '/onboarding/welcome' : next;
   let alive = true; let stopWave = () => {};
   const wave = (opt) => { stopWave(); stopWave = mountVoyage(root.querySelector('[data-nf-voyage]'), opt); };
 
@@ -48,7 +50,7 @@ export function mount(root, ctx) {
       go.innerHTML = nButton({ label: goLabel(to, fresh), kind: 'white', block: true, id: 'au-go-btn' });
       go.hidden = false;
       const btn = go.querySelector('button');
-      btn.addEventListener('click', () => { location.replace(`#${to}`); });
+      btn.addEventListener('click', () => { if (to === WEB_DELETE) location.assign(WEB_DELETE); else location.replace(`#${to}`); });
       btn.focus({ preventScroll: true });
     });
   }

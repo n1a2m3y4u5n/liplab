@@ -19,5 +19,5 @@
 ## 빌드 요건 요약
 - compileSdk·targetSdk **36**(2026-08-31부터 신규 앱·업데이트 필수), minSdk 23. 2027-08 에 API 37 예고 → 그때 올리기.
 - 릴리스 파일은 **AAB**: `cd apps/app && node tools/release-android.mjs --bump`(스토어용은 `--mode home`).
-- 계정 삭제 주소: 앱 안 나 > 설정 > 내 계정 > 탈퇴하기 · 웹 `https://liplab.app/account/delete`(구현·시험됨, 이메일로 본인 확인 — 메일 서비스가 켜져 있어야 함).
+- 계정 삭제 주소: 앱 안 나 > 설정 > 내 계정 > 탈퇴하기 · 웹 `https://liplab.app/account/delete`(구현·시험됨: 웹에서 카카오·네이버·구글 또는 이메일 계정으로 로그인 → `삭제` 입력 → 바로 잠금, 7일 뒤 삭제. 메일 없음).
 - 개인정보처리방침 `https://liplab.app/privacy`(지난 판 `/privacy/history`)·이용약관 `https://liplab.app/terms`·로그인 전 문의 `https://liplab.app/contact`: LEGAL 작업이 만들었다(이 문서 묶음은 주소만 쓴다).

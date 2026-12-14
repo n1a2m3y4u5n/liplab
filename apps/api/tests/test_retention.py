@@ -2,6 +2,7 @@
 chain still verifies after its oldest rows go. (task SEC, 2026-12-14, LEGAL report weak point 1)"""
 from __future__ import annotations
 
+import uuid
 from datetime import UTC, datetime, timedelta
 
 from conftest import API, Harness, User
@@ -67,8 +68,9 @@ def test_cutting_the_chain_without_a_prune_record_is_still_caught(h: Harness, us
 
 
 def test_deletion_requests_and_finished_jobs_are_kept_one_year_and_90_days(h: Harness, user: User) -> None:
-    assert h.client.post(API + "/account/delete-request", json={"email": user.email}).status_code == 202
-    assert h.client.post(API + "/account/delete-request", json={"email": "someone@example.com"}).status_code == 202
+    for _ in range(2):  # 웹 삭제 화면이 남기는 기록(메일 없이 바로 잠금): 두 줄을 직접 넣는다
+        h.exec("INSERT INTO deletion_requests (id, email_bidx, user_id, status, created_at, updated_at) VALUES (?, 'x', NULL, 'confirmed', ?, ?)",
+               (uuid.uuid4().hex, _ago(0), _ago(0)))
     h.exec("UPDATE deletion_requests SET created_at = ? WHERE id = (SELECT id FROM deletion_requests ORDER BY created_at, id LIMIT 1)", (_ago(366),))
     out = _run(h)
     assert out["deletion_requests"] == 1
