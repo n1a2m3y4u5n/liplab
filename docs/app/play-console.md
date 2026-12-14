@@ -67,7 +67,7 @@
 알려 드려요
 립랩은 연습 도구예요. 청력검사나 진단, 치료가 아니에요. 청력에 대한 걱정은 병원이나 청능사와 상의해 주세요. 말하기 연습은 마이크를 쓰고, 녹음은 참고 점수를 만드는 데만 써요. 계정과 기록은 앱 안에서 언제든 삭제할 수 있어요.
 ```
-- 개인정보처리방침 URL: `https://<운영 도메인>/privacy`(작성·게시 필요). 연락처 이메일: 사장님 정함.
+- 개인정보처리방침 URL: **`https://liplab.app/privacy`** (서버 페이지, 지난 판은 `/privacy/history`). 이용약관 `https://liplab.app/terms`, 로그인 전 문의 `https://liplab.app/contact`, 계정 삭제 `https://liplab.app/account/delete`. 연락처 이메일: 사장님 정함.
 
 ## 7. 스토어 그림·스크린샷 (만들어 둠: `apps/app/store/`)
 - 앱 아이콘 512×512: `store/icon-512.png`(새 물결 로고, 흰 바탕). 대표 그림 1024×500: `store/feature-graphic-1024x500.png`. 다시 만들기: `PW_FROM=… node apps/app/store/make-store-art.mjs`.

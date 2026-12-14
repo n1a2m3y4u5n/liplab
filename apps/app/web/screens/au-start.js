@@ -4,12 +4,13 @@
 // 아래 링크 줄에만 '이메일 계정으로 로그인'이 나온다. 주소에 ?email=1 을 붙여도 보인다(문의 답장용).
 // 상황: 회사 로그인이 취소되거나 안 됐을 때(?oauth_error=) · 서버가 꺼졌을 때 · 그 회사 로그인을 못 쓸 때(단추 꺼짐)
 // ?preview=login(외부 공유용 미리보기): 서버 꺼짐 안내·단추 꺼짐을 보이지 않는다(실제 로그인은 app.js가 막음).
-import { esc } from '../nd.js';
+import { esc, at } from '../nd.js';
 import { BRAND_LOGO } from '../brand-logos.js';
 import { isLoginPreview } from '../exhibit.js';
 import { haptic } from '../motion.js';
 import authClient, { sanitizeNext } from '../auth-client.js';
 import { authFrame, note, serverDownNote, links, contactLink, usedEmailLogin } from './nd-first.js';
+import { termsUrl, privacyUrl, NEW_TAB } from '../legal-links.js';
 import { mountVoyage } from './nd-voyage.js';
 
 export const nd = true;
@@ -27,9 +28,10 @@ export function render(ctx) {
     title: '립랩 시작하기', hideTitle: true,
     body: `<div class="nf-auth__slot" id="au-slot">${msg}</div>
       <div class="nf-social" role="group" aria-label="회사 계정으로 로그인">${SOCIAL.map(socialButton).join('')}</div>
+      <p class="nf-legal n-t-sub" id="au-legal">시작하면 <a class="nf-legal__a"${at({ href: termsUrl(), ...NEW_TAB })}>이용약관</a>에 동의하고 <a class="nf-legal__a"${at({ href: privacyUrl(), ...NEW_TAB })}>개인정보 처리방침</a>을 확인한 것으로 봐요. 만 14세 이상만 가입할 수 있어요.</p>
       ${links([
         ...(usedEmailLogin() || ctx.query.get('email') === '1' ? [{ label: '이메일 계정으로 로그인', href: `#/auth/email?mode=login&next=${encodeURIComponent(next)}`, id: 'au-go-email' }] : []),
-        { label: '이용약관·개인정보', href: '#/settings/account?view=terms' }, contactLink('/auth')], '약관과 문의')}
+        contactLink()], '문의')}
       <div class="nf-auth__slot" id="au-dev"></div>`,
   });
 }
