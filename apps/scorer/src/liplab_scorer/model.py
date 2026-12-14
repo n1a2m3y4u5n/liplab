@@ -209,6 +209,17 @@ class Engine:
         self.info = LoadInfo(a_sha, s_sha, round(time.perf_counter() - t0, 2), self.shared is not None, torch.get_num_threads())
 
     @torch.inference_mode()
+    def aligner_log_probs(self, normalized: "torch.Tensor | object") -> torch.Tensor:
+        """Aligner only (free reading without a target): skips the scorer head, about half a forward."""
+        x = torch.as_tensor(normalized, dtype=torch.float32)[None].to(self.device)
+        try:
+            a = torch.log_softmax(self.aligner(x).logits[0], dim=-1)
+        finally:
+            if self.shared is not None:
+                self.shared.clear()
+        return a if self.device.type == "cpu" else a.cpu()
+
+    @torch.inference_mode()
     def log_probs(self, normalized: "torch.Tensor | object") -> tuple[torch.Tensor, torch.Tensor]:
         x = torch.as_tensor(normalized, dtype=torch.float32)[None].to(self.device)
         try:

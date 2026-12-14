@@ -21,11 +21,13 @@ from pydantic import SecretStr, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from ...config import DEFAULT_ENV_FILE, REPO_ROOT
-from .schemas import ScorerOut
+from .schemas import RecognizeOut, ScorerOut
 
 log = logging.getLogger("liplab.speaking")
 UNAVAILABLE = ScorerOut(status="abstain", abstain="unavailable")
 BUSY = ScorerOut(status="abstain", abstain="busy")
+UNAVAILABLE_HEARD = RecognizeOut(status="abstain", abstain="unavailable")
+BUSY_HEARD = RecognizeOut(status="abstain", abstain="busy")
 
 
 class ScorerSettings(BaseSettings):
@@ -42,6 +44,7 @@ class ScorerSettings(BaseSettings):
 
 class Scorer(Protocol):
     async def score(self, data: bytes, text: str) -> ScorerOut: ...
+    async def recognize(self, data: bytes) -> RecognizeOut: ...
 
 
 class ScorerClient:
@@ -62,6 +65,13 @@ class ScorerClient:
         log.info("scorer outcome=%s ms=%d", outcome, int((time.perf_counter() - t0) * 1000))
         return out
 
+    async def recognize(self, data: bytes) -> RecognizeOut:
+        """What did the model hear? (no target sentence). Never raises: failures become an abstention, like ``score``."""
+        t0 = time.perf_counter()
+        out, outcome = await self._call_recognize(data)
+        log.info("scorer recognize outcome=%s ms=%d", outcome, int((time.perf_counter() - t0) * 1000))  # outcome only: no text
+        return out
+
     async def health(self) -> str:
         """``ready`` | ``loading`` | ``down`` from the scorer's own /health (no token, no content)."""
         s = self.settings
@@ -73,6 +83,36 @@ class ScorerClient:
         if r.status_code != 200:
             return "down"
         return "ready" if _json(r).get("ready") else "loading"  # includes "warming": models read, first pass running
+
+    async def _call_recognize(self, data: bytes) -> tuple[RecognizeOut, str]:
+        token = self._token()
+        if not token:
+            return UNAVAILABLE_HEARD, "no_token"
+        s = self.settings
+        try:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(s.timeout_s, connect=s.connect_timeout_s), trust_env=False) as client:
+                r = await client.post(
+                    f"{s.url.rstrip('/')}/v1/recognize", content=data,
+                    headers={"X-Scorer-Token": token, "Content-Type": "audio/wav"},
+                )
+        except httpx.TimeoutException:
+            return UNAVAILABLE_HEARD, "timeout"
+        except httpx.HTTPError as exc:
+            return UNAVAILABLE_HEARD, f"down:{type(exc).__name__}"
+        if r.status_code == 503:
+            busy = _json(r).get("abstain") == "busy"
+            return (BUSY_HEARD, "busy") if busy else (UNAVAILABLE_HEARD, "loading")
+        if r.status_code == 404:
+            return UNAVAILABLE_HEARD, "scorer_too_old"  # a scorer from before /v1/recognize
+        if r.status_code != 200:
+            return UNAVAILABLE_HEARD, f"http_{r.status_code}"
+        try:
+            out = RecognizeOut.model_validate(_json(r))
+        except ValidationError:
+            return UNAVAILABLE_HEARD, "bad_response"
+        if (out.status == "heard" and out.heard is None) or (out.status == "abstain" and out.abstain is None):
+            return UNAVAILABLE_HEARD, "bad_response"
+        return out, out.status if out.status == "heard" else f"abstain:{out.abstain}"
 
     async def _call(self, data: bytes, text: str) -> tuple[ScorerOut, str]:
         token = self._token()
