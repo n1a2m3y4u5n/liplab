@@ -72,5 +72,8 @@ keytool -genkeypair -v -keystore D:/work/liplab-keys/liplab-upload.jks \
 ## 시험
 `node apps/app/tools/release-lib.test.mjs` — 번호 규칙·minNative 검사·capacitor 설정 검사.
 
-## 확인한 것 / 못 한 것
-(2026-12-14 실제로 빌드한 결과는 아래에 적는다 — 이 문서의 맨 끝 "빌드 결과" 참고)
+## 빌드 결과 (2026-12-14, main-desk 에서 실제로 돌려 봄)
+- `node tools/release-android.mjs --apk` → **성공**. AAB 약 7.8MB, versionCode 3 / versionName 1.0.3, `jarsigner -verify` 통과, 서명 인증서 지문이 업로드 키(SHA-256 `40:22:CF:87…`)와 일치, `capacitor.config` 에 개발 서버 주소·http 없음, 화면 묶음의 서버 주소 `https://liplab.app`(시험용 주소 없음). 보관: `D:/work/liplab-app-builds/liplab-play-v3-<커밋>.aab`.
+- **줄인(minify·shrink) 빌드를 에뮬레이터(Android 15(API 35) AVD `lip35`)에서 직접 돌림**: 설치·부팅 약 8초, 로그인 화면(운영 화면 묶음을 OTA 로 받아 적용)과 오늘 화면(내장 묶음) 모두 뜸. 플러그인(OTA 갱신기 포함) 오류·충돌 없음. 인터넷을 끈 상태에서도 오늘 화면과 '인터넷이 끊겼어요' 안내가 정상.
+- 이 시험으로 **실제 버그 하나를 찾아 고침**: 상태 표시줄 글자색이 `DARK`(=어두운 바탕용 밝은 글자)라 흰 바탕에서 시계·배터리가 거의 안 보였다. `LIGHT`(=밝은 바탕용 어두운 글자)로 바꿈(`web/native/native.js` — OTA 로도 내려감, `capacitor.config.ts` — 새 설치의 첫 순간). 고친 빌드를 같은 방법으로 확인.
+- 못 한 것: ① 실기기(저가 폰) 설치 ② 구글이 다시 서명한 스토어판 설치(콘솔에 올린 뒤에야 가능) ③ 마이크 허가·말하기 채점·알림 실제 동작(에뮬레이터에서 마이크 없음) ④ 로그인(소셜) 왕복 — 운영 계정을 만들지 않으려고 하지 않음 ⑤ `bundletool` 로 AAB 에서 기기별 APK 를 뽑아 설치해 보는 것(플레이가 하는 방식).
