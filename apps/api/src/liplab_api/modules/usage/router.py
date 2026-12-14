@@ -11,7 +11,7 @@ from ...errors import AppError
 from ...security.csrf import check_origin_if_present
 from ...security.ratelimit import ip_limit
 from .schemas import MAX_BODY, ClearIn, ClearOut, EventsIn, EventsOut
-from .service import clear_mine, ingest, self_learner_id
+from .service import clear_mine, device_limit_subject, ingest, self_learner_id
 
 router = APIRouter(prefix="/usage", tags=["usage"])
 
@@ -34,8 +34,9 @@ async def _optional_principal(request: Request, ctx: Ctx) -> Principal | None:
 async def usage_events(body: EventsIn, request: Request, ctx: Ctx = Depends(get_anon_ctx)) -> EventsOut:
     """A batch of events (at most 100, 64 KB). ``level`` 'errors' keeps only error events."""
     limiter = ctx.state.limiter
-    limiter.check("usage.device", body.device_id)
-    limiter.check("usage.device.day", body.device_id, cost=float(len(body.events)))
+    subject = device_limit_subject(body.device_id, body.device_key)  # by key hash when present (U4), else device id
+    limiter.check("usage.device", subject)
+    limiter.check("usage.device.day", subject, cost=float(len(body.events)))
     principal = await _optional_principal(request, ctx)
     learner_id = await self_learner_id(ctx.db, principal.user.id) if principal else None
     accepted, rejected = await ingest(ctx.db, body, learner_id)
@@ -48,6 +49,6 @@ async def usage_clear(body: ClearIn, request: Request, ctx: Ctx = Depends(get_an
     """'Delete my usage records' (turning collection off): this device's rows, plus the signed-in learner's from every device."""
     principal = await _optional_principal(request, ctx)
     learner_id = await self_learner_id(ctx.db, principal.user.id) if principal else None
-    n = await clear_mine(ctx.db, body.device_id, learner_id)
+    n = await clear_mine(ctx.db, body.device_id, learner_id, body.device_key, ctx.settings.usage_keyless_clear_until)
     await ctx.db.commit()
     return ClearOut(deleted=n)

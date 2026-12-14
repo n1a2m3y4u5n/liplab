@@ -4,6 +4,8 @@ Secrets come only from the environment or the gitignored ``apps/api/.env``. ``.e
 """
 from __future__ import annotations
 
+from datetime import datetime
+
 import base64
 import binascii
 import multiprocessing
@@ -161,6 +163,9 @@ class Settings(BaseSettings):
     body_total_s: float = 60.0
     # API 동시 처리 상한(프로세스 1개 기준): 넘으면 기다리게 두지 않고 503 SERVER_BUSY + Retry-After. 0이면 끔.
     max_inflight: int = 128
+    # 사용 기록 기기 소유 증명(RED 2026-12-15, U1): 기기 키가 없는 옛 앱의 '내 기록 지우기'(기기 id만)는 이 시각까지만
+    # 받고 그 뒤 거부한다(그때쯤 앱이 업데이트됨). None이면 유예 무기한(배포 때 '지금+7일'로 설정). 키가 등록된 기기는 항상 키 일치 필요.
+    usage_keyless_clear_until: datetime | None = None
 
     # Sessions (§6.1)
     cookie_secure: bool = True

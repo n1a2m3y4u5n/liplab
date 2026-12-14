@@ -1,17 +1,47 @@
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import uuid
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import delete, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.exc import IntegrityError
 
 from ...ids import utcnow
 from ..learners.models import LearnerProfile
 from .catalog import ERROR_EVENTS, EVENTS, fit_props, fit_screen
-from .models import UsageEvent
+from .models import UsageDevice, UsageEvent
 from .schemas import EventsIn
+
+
+def key_digest(device_key: str) -> str:
+    """Stored proof of a trial device's key: SHA-256 hex. The key itself (high-entropy, from secrets.token_urlsafe) is
+    never stored, so a database leak does not reveal it."""
+    return hashlib.sha256(device_key.encode("ascii")).hexdigest()
+
+
+def device_limit_subject(device_id: str, device_key: str | None) -> str:
+    """Rate-limit subject for the per-device budget. Keyed by the key hash when present, so rotating device_id without
+    the (secret) key does not buy a fresh budget (U4); falls back to device_id for older clients that send no key."""
+    return key_digest(device_key) if device_key else device_id
+
+
+async def register_device(db: AsyncSession, device_id: str, device_key: str | None) -> None:
+    """Trust on first use: record the key hash the first time a device presents one. A later, different key for the same
+    device is ignored (never overwrites) so an attacker cannot re-key someone else's device by guessing its id."""
+    if not device_key:
+        return
+    if await db.get(UsageDevice, device_id) is not None:
+        return
+    try:
+        async with db.begin_nested():  # a savepoint so a concurrent first-use (duplicate PK) does not poison the batch
+            db.add(UsageDevice(device_id=device_id, key_hash=key_digest(device_key), first_seen=utcnow()))
+            await db.flush()
+    except IntegrityError:
+        pass
 
 MAX_AGE = timedelta(days=7)  # an offline device may hold events this long; older ones are not worth believing
 FUTURE_SKEW = timedelta(minutes=5)
@@ -26,6 +56,7 @@ async def self_learner_id(db: AsyncSession, user_id: uuid.UUID) -> uuid.UUID | N
 
 async def ingest(db: AsyncSession, body: EventsIn, learner_id: uuid.UUID | None) -> tuple[int, int]:
     """Store what fits the catalog. Returns (accepted, rejected)."""
+    await register_device(db, body.device_id, body.device_key)
     now = utcnow()
     rows: list[UsageEvent] = []
     rejected = 0
@@ -57,12 +88,33 @@ async def ingest(db: AsyncSession, body: EventsIn, learner_id: uuid.UUID | None)
     return len(rows), rejected
 
 
-async def clear_mine(db: AsyncSession, device_id: str, learner_id: uuid.UUID | None) -> int:
-    """'Delete my usage records': this device's rows, and the signed-in learner's rows from any device."""
-    cond = UsageEvent.device_id == device_id
+async def clear_mine(
+    db: AsyncSession,
+    device_id: str,
+    learner_id: uuid.UUID | None,
+    device_key: str | None,
+    keyless_until: datetime | None,
+) -> int:
+    """'Delete my usage records'. The signed-in learner's rows (from any device) always go — the account is the proof.
+    A trial device's rows go only with proof of ownership (U1): if the device has a registered key, the request must
+    carry the matching key; if it has none (an old client that never sent one), it is allowed during the grace window
+    (``keyless_until``) and refused after. A device_id alone, after the window, can no longer delete anyone's records."""
+    now = utcnow()
+    conds = []
     if learner_id is not None:
-        cond = or_(cond, UsageEvent.learner_id == learner_id)
-    res = await db.execute(delete(UsageEvent).where(cond))
+        conds.append(UsageEvent.learner_id == learner_id)
+
+    dev = await db.get(UsageDevice, device_id)
+    if dev is not None:
+        device_ok = bool(device_key) and hmac.compare_digest(key_digest(device_key), dev.key_hash)
+    else:
+        device_ok = keyless_until is None or now < keyless_until
+    if device_ok:
+        conds.append(UsageEvent.device_id == device_id)
+
+    if not conds:
+        return 0
+    res = await db.execute(delete(UsageEvent).where(or_(*conds)))
     await db.flush()
     return res.rowcount or 0
 

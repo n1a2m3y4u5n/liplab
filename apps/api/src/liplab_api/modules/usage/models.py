@@ -37,6 +37,19 @@ class UsageEvent(Base, IdMixin):
     learner_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("learner_profiles.id", ondelete="CASCADE"), nullable=True)
 
 
+class UsageDevice(Base):
+    """A trial device's ownership proof: the SHA-256 of a random key the app keeps in local storage (decision RED
+    2026-12-15, U1). The key itself never reaches the server. 'Delete my usage records' for a trial device must present
+    the key that matches this hash — otherwise anyone who learned a device id could delete that device's records. First
+    seen wins (trust on first use); a later, different key for the same device is ignored, never overwrites."""
+
+    __tablename__ = "usage_devices"
+
+    device_id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    key_hash: Mapped[str] = mapped_column(String(64))
+    first_seen: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+
+
 class UsageDaily(Base):
     """What is left of a day after its raw events pass the retention window (13 months): counts only, no device or
     learner ids. ``metric`` names the table in ``tools/usage.py``; ``k1``/``k2`` are its keys."""

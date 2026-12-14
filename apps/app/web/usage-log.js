@@ -10,6 +10,7 @@
 
 export const LEVEL_KEY = 'liplab.usage.level'; // 'full' | 'errors' | 'off' (없으면 아직 안 고름 = pending)
 const DEVICE_KEY = 'liplab.usage.did';
+const DKEY_KEY = 'liplab.usage.dk';  // a random secret that proves this device owns its usage records (only its hash reaches the server)
 const QUEUE_KEY = 'liplab.usage.q';
 const MAX_QUEUE = 500;
 const MAX_QUEUE_BYTES = 150 * 1024;
@@ -90,6 +91,15 @@ export function createUsageLog(deps) {
     deviceId = v && /^[A-Za-z0-9_-]{8,40}$/.test(v) ? v : `d-${rand(16)}`;
     if (deviceId !== v) write(DEVICE_KEY, deviceId);
     return deviceId;
+  };
+  let deviceKey = null;
+  /** 기기 비밀 키: 사용 기록이 이 기기 것임을 증명한다(서버엔 해시만 감). 처음 쓸 때 만들고 그 뒤 바뀌지 않는다. */
+  const dkey = () => {
+    if (deviceKey) return deviceKey;
+    const v = read(DKEY_KEY);
+    deviceKey = v && /^[A-Za-z0-9_-]{16,64}$/.test(v) ? v : rand(32);
+    if (deviceKey !== v) write(DKEY_KEY, deviceKey);
+    return deviceKey;
   };
   let sid = `s-${rand(12)}`;
   let failures = 0;
@@ -266,7 +276,7 @@ export function createUsageLog(deps) {
   function network(on) { track('net', { online: !!on }); }
 
   /* ── 보내기 ── */
-  const wire = (events) => ({ deviceId: did(), level: level(), events });
+  const wire = (events) => ({ deviceId: did(), deviceKey: dkey(), level: level(), events });
   function takeBatch() {
     const out = []; let bytes = 0;
     for (const ev of queue) {
@@ -324,6 +334,7 @@ export function createUsageLog(deps) {
     pending: () => queue.length,
     peek: () => queue.map((e) => ({ ...e })),
     deviceId: did,
+    deviceKey: dkey,
     sessionId: () => sid,
     started: () => started,
     markStarted: () => { started = true; },
@@ -420,7 +431,7 @@ export async function clearServerUsage() {
   try { localStorage.setItem(CLEAR_KEY, '1'); } catch { /* 계속 */ }
   try {
     const { api } = await import('./api-client.js');
-    const r = await api('/usage/clear', { method: 'POST', body: { deviceId: getUsage().deviceId() } });
+    const r = await api('/usage/clear', { method: 'POST', body: { deviceId: getUsage().deviceId(), deviceKey: getUsage().deviceKey() } });
     if (r.ok) { try { localStorage.removeItem(CLEAR_KEY); } catch { /* 계속 */ } }
     return r.ok ? (r.data?.deleted ?? 0) : -1;
   } catch { return -1; }
