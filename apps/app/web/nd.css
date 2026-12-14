@@ -442,6 +442,11 @@ html.is-kb .toast-stack { bottom: 20px !important; }
   .app[data-layout="tab"] ~ .toast-stack, .app[data-layout="sub"] ~ .toast-stack { max-width: none; padding-left: calc(var(--n-side-w) + 20px); }
 }
 .toast { background: var(--n-notice) !important; color: var(--n-ink-on) !important; border-radius: var(--n-r-answer) !important; min-height: 64px; padding: 12px 20px !important; gap: 12px !important; border: 0 !important; box-shadow: none !important; font-size: var(--n-fs-body) !important; font-weight: 700 !important; line-height: 1.4 !important; letter-spacing: -0.025em; }
+/* 긴 알림: 불투명한 바탕 안에서 줄바꿈(카드 밖으로 안 나감), 사라질 때도 겹쳐 비치지 않게 바로 내려가며 닫힘 */
+.toast { max-width: min(420px, calc(100vw - 40px)) !important; cursor: pointer; }
+.toast > span { min-width: 0; text-wrap: pretty; overflow-wrap: anywhere; word-break: keep-all; }
+.toast.is-leaving { animation: n-toast-out 140ms var(--n-ease) both !important; }
+@keyframes n-toast-out { to { opacity: 0; transform: translateY(12px); visibility: hidden; } }
 
 /* 예전 시트를 쓰는 곳도 새 창 모양으로 */
 .scrim { background: var(--n-dim); }

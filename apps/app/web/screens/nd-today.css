@@ -24,6 +24,8 @@
   .nt-week, .nt-clear { order: 1; }
   .nt-more { order: 2; }
   .nt-page[data-state="offline"] .nt-more { order: 0; }
+  /* 고도 경로의 낱말 보기('문 두드림'): 휴대폰에서는 글자 아래에 소리 모양을 둬서 모양이 좁아지지 않게 */
+  .nt-sound.is-word { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }
 
 @media (min-width: 600px) {

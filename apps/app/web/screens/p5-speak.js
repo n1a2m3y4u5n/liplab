@@ -217,7 +217,7 @@ export function mount(root, ctx) {
     setRecording(false);
     if (gone || my !== seq) { URL.revokeObjectURL(got.url); return; }
     if (got.durationMs < 400) {
-      URL.revokeObjectURL(got.url); clearChart(); setAct('ready'); toast('너무 짧게 녹음됐어요. 한 번 더 말해 볼까요?');
+      URL.revokeObjectURL(got.url); clearChart(); setAct('ready'); toast('너무 짧게 녹음됐어요. 한 번 더 말해 볼까요?', { icon: 'info' });
       return;
     }
     let entry = speakLog.find((x) => x.text === text);
@@ -238,7 +238,7 @@ export function mount(root, ctx) {
       tell(res.text || '');
       // 서버나 로그인 때문에 점수가 없을 때는 한 번만, 다시 말하면 되는 때는 그때마다 알린다
       const once = res.kind === 'down' || res.kind === 'login' || res.kind === 'off';
-      if (res.text && !(once && told)) { toast(res.text); told = told || once; }
+      if (res.text && !(once && told)) { toast(res.text, { icon: 'info' }); told = told || once; }
     };
     let wav = null;
     try { wav = await toWav16k(got.blob); } catch { put({ kind: 'invalid', text: '녹음을 읽지 못했어요. 한 번 더 말해 볼까요?' }); return; }
@@ -260,7 +260,7 @@ export function mount(root, ctx) {
     btn.classList.add('is-playing');
     const done = () => { if (audio === a) { audio = null; btn.classList.remove('is-playing'); } };
     a.onended = done;
-    a.play().catch(() => { if (audio === a) toast('녹음을 재생하지 못했어요'); done(); });
+    a.play().catch(() => { if (audio === a) toast('녹음을 재생하지 못했어요', { icon: 'info' }); done(); });
   };
 
   const next = () => {

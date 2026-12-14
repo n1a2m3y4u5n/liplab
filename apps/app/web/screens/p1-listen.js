@@ -9,6 +9,8 @@ import { haptic } from '../motion.js';
 import { preload } from '../tts-play.js';
 import { beginSession, logAttempt } from '../learn-store.js';
 import STAGES from '../data/listen-stages.json' with { type: 'json' };
+import { vibrateFor } from '../learner.js';
+import { hapticOn } from '../motion.js';
 
 export const nd = true;
 
@@ -18,6 +20,13 @@ const ITEMS = Array.from({ length: TOTAL }, (_, i) => {
   const it = LISTEN_ITEMS[i % LISTEN_ITEMS.length];
   return { answer: it.answer, options: it.two };
 });
+
+/** 소리 아래 작은 표: 소리 출처(합성 등), 고도 경로에서 진동을 같이 쓰면 '진동도 함께' */
+const buzzOn = (items) => !!items.pid && vibrateFor(items.pid) && hapticOn();
+const tags = (items) => {
+  const xs = [items.chip ? `<span class="nk-tag n-t-sub n-c-sub">${items.chip}</span>` : '', buzzOn(items) ? '<span class="nk-tag n-t-sub">진동도 함께</span>' : ''].filter(Boolean);
+  return xs.length ? `<p class="lq-tag">${xs.join('')}</p>` : '';
+};
 
 /** items: [{answer, options:[가, 나]}] */
 export function createListenQuiz({ kind, items, exit, done }) {
@@ -29,7 +38,7 @@ export function createListenQuiz({ kind, items, exit, done }) {
         <section class="n-stage" aria-label="소리 듣기">
           <div class="n-topbar">${nQuit({ href: exit })}${nProgress({ value: 1, max: items.length, id: 'lq-progress' })}</div>
           <h1 class="n-stage__q n-t-title">어떤 소리가 들렸어요?</h1>
-          <div class="n-stage__mid">${nPlayer({ id: 'lq-player', syl: it.play ?? it.answer })}</div>${items.chip ? `<p class="lq-tag"><span class="nk-tag n-t-sub n-c-sub">${items.chip}</span></p>` : ''}
+          <div class="n-stage__mid">${nPlayer({ id: 'lq-player', syl: it.play ?? it.answer })}</div>${tags(items)}
         </section>
         <section class="n-choose">${answers(it)}</section>
         <p class="sr-only" id="lq-say" role="status"></p>
@@ -41,7 +50,7 @@ export function createListenQuiz({ kind, items, exit, done }) {
       const speed = ctx.query.get('speed');
       if (speed) setSavedSpeed(speed);
       let idx = 0; let judged = false; let timer = 0; let t0 = Date.now();
-      const player = bindPlayer(root.querySelector('#lq-player'), { text: () => items[idx].play ?? items[idx].answer });
+      const player = bindPlayer(root.querySelector('#lq-player'), { text: () => items[idx].play ?? items[idx].answer, vibrate: () => buzzOn(items) });
       const box = () => root.querySelector('#lq-answers');
       const tiles = () => [...box().querySelectorAll('.n-answer')];
 

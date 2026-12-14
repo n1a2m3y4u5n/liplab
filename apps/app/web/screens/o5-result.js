@@ -5,6 +5,7 @@ import { get } from './dc1-extra.js';
 import { applyLearning } from '../learn-store.js';
 import { firstFrame, question, userName, startPoint, START_POINTS, PRACTICES } from './nd-first.js';
 import { startScene, picture } from './nd-first-art.js';
+import { startHref } from '../learner.js';
 
 export const nd = true;
 
@@ -19,6 +20,6 @@ export function render() {
     body: `${question({ title: [`${userName()} 님은`, '여기서 시작해요'], text: '시작점은 나중에 다시 찾을 수 있어요.' })}
       ${startScene(START_POINTS, point)}
       <div class="nf-result"><div class="nf-result__first">${picture(first.pic)}<p><span class="n-t-sub n-c-sub">첫 연습</span><br><strong class="n-t-card">${esc(first.label)}</strong></p></div>
-        <div class="nf-result__btns">${nButton({ label: '청력 검사표 넣기', href: '#/onboarding/audiogram' })}${nButton({ label: '첫 연습 5분 시작', kind: 'main', href: first.href })}</div></div>`,
+        <div class="nf-result__btns">${nButton({ label: '청력 검사표 넣기', href: '#/onboarding/audiogram' })}${nButton({ label: '첫 연습 5분 시작', kind: 'main', href: first.value === 'listen' ? startHref() : first.href })}</div></div>`,
   });
 }

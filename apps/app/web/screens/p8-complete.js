@@ -6,6 +6,7 @@ import { currentSession, finishSession } from '../learn-store.js';
 import { haptic } from '../motion.js';
 import { stop as stopTts, preload } from '../tts-play.js';
 import { playSteps, sayStep } from './p7-review.js';
+import { severeStep, startHref } from '../learner.js';
 
 export const nd = true;
 
@@ -90,7 +91,7 @@ export function render(ctx) {
   return nDone({
     exit: '#/today', cls: 'nfin', title: c.title, big, unit, art: nBars(said ? r.oks.map(() => true) : r.oks, label),
     sideTitle: rows.length ? c.side : c.none, side: rows.length ? `<ul class="nfin-list">${rows.join('')}</ul>` : '',
-    actions: [{ label: '한 번 더 하기', href: c.again }, { label: '나가기', href: '#/today' }],
+    actions: [{ label: '한 번 더 하기', href: r.kind === 'listen' && severeStep() ? startHref() : c.again }, { label: '나가기', href: '#/today' }], // 고도 경로면 경로의 지금 짝(됐으면 다음 짝)
   });
 }
 
