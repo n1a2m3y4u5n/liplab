@@ -230,7 +230,7 @@ html.mo-rm .nf-hand { animation: nf-hand-calm 2400ms ease-in-out both !important
 .nf-chart__card { fill: var(--n-screen); stroke: var(--n-line); stroke-width: 1.5; }
 .nf-chart__col { fill: var(--n-card); stroke: var(--n-blue); stroke-width: 2; }
 .nf-chart__grid { stroke: var(--n-line); stroke-width: 1; }
-.nf-chart text { fill: var(--n-ink-sub); font-size: var(--n-fs-sub); font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.nf-chart text { fill: var(--n-ink-sub); font-size: min(var(--n-fs-sub), 19px); /* 그림 안 글자라 칸 폭이 정해져 있다: 글자 크기 200%에서 숫자끼리 겹치지 않게 상한 */ font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .nf-chart text.is-on { fill: var(--n-ink); font-weight: 700; }
 .nf-chart__line { fill: none; stroke: var(--n-ink); stroke-opacity: 0.35; stroke-linejoin: round; stroke-linecap: round; }
 .nf-chart__line.is-on { stroke: var(--n-blue); stroke-opacity: 1; }
