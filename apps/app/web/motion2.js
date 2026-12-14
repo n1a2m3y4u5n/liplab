@@ -9,6 +9,7 @@ const TAB_ORDER = ['today', 'practice', 'play', 'cards', 'records', 'settings'];
 const LAYOUT_DEPTH = { tab: 1, sub: 2, onboard: 2, focus: 3, full: 3 };
 
 let lastBackClickAt = 0;
+const trail = []; // 지나온 화면 경로(뒤로 방향 판단)
 let pendingSharedCard = null;
 let pendingSharedAt = 0;
 let activeViewTransition = null;
@@ -70,9 +71,10 @@ export function installMotion2() {
     }
   }, true);
 
-  window.addEventListener('popstate', () => {
-    lastBackClickAt = performance.now();
-  });
+  // 기기·브라우저 뒤로(기록 되짚기)만 '뒤로'로 본다. 해시만 바뀌어도 popstate 가 오므로 popstate 는 쓰지 않는다
+  try {
+    window.navigation?.addEventListener('navigate', (e) => { if (e.navigationType === 'traverse') lastBackClickAt = performance.now(); });
+  } catch { /* Navigation API 없음: 아래 지나온 길로 판단 */ }
 
   // TTS 재생 이벤트 연동 → 재생 중인 단추에 미니 실제 파형 막대 표시
   window.addEventListener('liplab:tts-start', (e) => {
@@ -93,9 +95,13 @@ export function installMotion2() {
 /* ───────────────────────── 2. 화면 전환 (View Transitions API + CSS 폴백) ───────────────────────── */
 export function computeNavDirection(prevRoute, nextRoute) {
   if (!nextRoute) return 'none';
-  if (!prevRoute) return 'first';
+  if (!prevRoute) { trail.length = 0; trail.push(nextRoute.path); return 'first'; }
   if (prevRoute.path === nextRoute.path) return 'none';
-  if (performance.now() - lastBackClickAt < 700) return 'pop';
+  // 지나온 길: 바로 전전 화면으로 돌아가면 뒤로
+  const back = trail.length > 1 && trail[trail.length - 2] === nextRoute.path;
+  if (back) trail.pop(); else trail.push(nextRoute.path);
+  if (trail.length > 30) trail.splice(0, trail.length - 30);
+  if (back || performance.now() - lastBackClickAt < 700) return 'pop';
   if (nextRoute.layout === 'full') return 'rise';
 
   const prevDepth = LAYOUT_DEPTH[prevRoute.layout] || 2;
