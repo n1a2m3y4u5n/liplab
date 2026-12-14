@@ -4326,6 +4326,37 @@
     "title": "TicketSummaryOut",
     "type": "object"
    },
+   "TokenDemoIn": {
+    "additionalProperties": false,
+    "description": "전시 모드 앱: 데모 계정을 토큰으로(쿠키 없이) 받는다.",
+    "properties": {
+     "client": {
+      "enum": [
+       "ios",
+       "android"
+      ],
+      "title": "Client",
+      "type": "string"
+     },
+     "deviceName": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Devicename"
+     }
+    },
+    "required": [
+     "client"
+    ],
+    "title": "TokenDemoIn",
+    "type": "object"
+   },
    "TokenIn": {
     "additionalProperties": false,
     "properties": {
@@ -5974,6 +6005,49 @@
     },
     "summary": "Auth Signup",
     "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/token/demo": {
+   "post": {
+    "description": "전시 모드 앱의 데모 로그인: /auth/demo 와 같은 데모 계정, 쿠키 대신 토큰 한 쌍. 전시 모드가 꺼져 있으면 404.",
+    "operationId": "auth_token_demo",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TokenDemoIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TokenOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Token Demo",
+    "tags": [
+     "auth",
      "auth"
     ]
    }
