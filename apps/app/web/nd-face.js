@@ -36,11 +36,12 @@ export function bindFace(el, opts = {}) {
   const halt = () => { cancelAnimationFrame(raf); raf = 0; playing = false; btn?.classList.remove('is-playing'); btn?.setAttribute('aria-label', playName); box.classList.remove('is-talking'); };
   const end = () => { if (!playing) return; halt(); put(1); opts.onEnd?.(); };
   const stop = () => { halt(); ctl?.stop?.(); stopTts(); put(1); };
-  const play = () => {
+  /** o.rate: 이번 한 번만 다른 빠르기(예: '천천히 보기' 0.75). 없으면 보기 설정의 빠르기 */
+  const play = (o) => {
     const text = val(opts.text); if (!text || dead) return;
     stopTts(); halt(); playing = true;
     btn?.classList.add('is-playing'); btn?.setAttribute('aria-label', '멈추기'); box.classList.add('is-talking');
-    const rate = Number(faceSpeed()) || 1; const sound = !!val(opts.sound);
+    const rate = Number(o?.rate) || Number(faceSpeed()) || 1; const sound = !!val(opts.sound);
     const known = getKnownDuration(text); const tr = ctl?.getTrack?.();
     const eff = sound && tr && known > 0 ? syncSpeed(tr.duration, known, rate) : rate;
     const sec = ok && tr ? tr.duration / eff : (known || Math.max(0.8, String(text).length * 0.22)) / rate;
