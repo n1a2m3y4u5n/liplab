@@ -383,3 +383,9 @@ html:is([data-text-scale], [data-big-text]) .np2-riddle .n-choose .n-answers:has
   .np2-start .n-choose { gap: 8px; padding-top: 16px; padding-bottom: 16px; }
   .np2-facts > li { min-height: 40px; padding: 4px 0; }
 }
+
+/* 통일: 누르는 칸은 앱 공통 볼록(오늘 카드와 같은 토큰). 고른 칸은 파란 테두리 그대로 */
+.np2-step__b:not(:disabled) { background: var(--n-raise-face); box-shadow: var(--n-raise-shadow); transition: var(--n-raise-move), background-color 150ms var(--n-ease); }
+@media (hover: hover) { .np2-step__b:not(:disabled):hover { transform: translateY(-2px); } }
+.np2-step__b:not(:disabled):active { transform: translateY(1px); background: var(--n-raise-face-down); box-shadow: var(--n-raise-shadow-down); }
+@media (prefers-reduced-motion: reduce) { .np2-step__b, .np2-step__b:hover, .np2-step__b:active { transform: none !important; } }

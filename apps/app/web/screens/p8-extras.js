@@ -1,9 +1,11 @@
-// P8 · 연습 완료 화면 아래쪽의 작은 카드 둘 (작업 NOTI): ① 처음 연습을 마친 직후 알림 허용 묻기 ② 어느 정도 쓴 사람에게만 리뷰 요청.
+// P8 · 연습 완료 화면 아래쪽의 작은 카드 둘 (작업 NOTI): ① 처음 연습을 마친 직후 알림 허용 묻기 ② 어느 정도 쓴 사람에게만 스토어 리뷰 요청(앱).
 // 한 번에 카드는 하나만. 알림 묻기가 먼저고, 리뷰는 그 카드가 없을 때만.
+// '이번 연습 어땠어요?' 의견 칸은 feedback-ui.js 가 따로 그린다. 스토어 리뷰는 그 답과 상관없이 정해진 조건(review-plan.js)에서만 요청한다.
+// 웹에는 스토어가 없어서 리뷰 카드를 보이지 않는다(예전 '립랩이 도움이 됐나요?' 카드는 걸러 내기처럼 보여 없앴다).
 import { nButton, esc } from '../nd.js';
 import { haptic } from '../motion.js';
 import { shouldAsk, markAsked, enable } from '../notify.js';
-import { canAsk, markShown, requestNative, reviewKind } from '../review.js';
+import { canAsk, requestNative, reviewKind } from '../review.js';
 
 const card = ({ title, body = '', buttons }) => `<section class="nfin-card" aria-label="${esc(title)}"><h2 class="n-t-card">${esc(title)}</h2>${body ? `<p class="n-t-body">${esc(body)}</p>` : ''}<div class="nfin-card__btns">${buttons}</div></section>`;
 
@@ -38,13 +40,6 @@ export function mountExtras(root, summary) {
     if (!canAsk(finished).ok) return;
     if (reviewKind() === 'native') {
       timer = window.setTimeout(() => { if (alive) requestNative(); }, 1400); // 결과를 잠깐 본 다음 구글 창이 뜬다
-    } else {
-      markShown();
-      box.innerHTML = card({
-        title: '립랩이 도움이 됐나요?',
-        buttons: `${nButton({ label: '의견 남기기', kind: 'main', href: '#/help/contact?category=suggestion&from=/practice/complete' })}${nButton({ label: '닫기', id: 'nfin-close' })}`,
-      });
-      box.querySelector('#nfin-close').addEventListener('click', () => { haptic('select'); box.innerHTML = ''; });
     }
   })();
   return () => { alive = false; clearTimeout(timer); };

@@ -61,10 +61,24 @@ class TtsCache:
                 pass
 
 
+_http: httpx.AsyncClient | None = None
+
+
+def _client() -> httpx.AsyncClient:
+    """호출마다 클라이언트를 만들면 CPU 0.22초가 이벤트 루프에 얹혀 API 전체가 느려져서 하나를 재사용한다."""
+    global _http
+    if _http is None or _http.is_closed:
+        _http = httpx.AsyncClient(trust_env=False, limits=httpx.Limits(max_connections=4, max_keepalive_connections=2))
+    return _http
+
+
 async def synthesize(base_url: str, text: str, voice: str, timeout_s: float) -> bytes:
     try:
-        async with httpx.AsyncClient(timeout=httpx.Timeout(timeout_s, connect=1.0), trust_env=False) as c:
-            r = await c.post(f"{base_url.rstrip('/')}/synthesize", json={"text": text, "voice": voice})
+        r = await _client().post(
+            f"{base_url.rstrip('/')}/synthesize",
+            json={"text": text, "voice": voice},
+            timeout=httpx.Timeout(timeout_s, connect=1.0),
+        )
     except httpx.TimeoutException as exc:
         raise AppError(504, "TTS_TIMEOUT") from exc
     except httpx.HTTPError as exc:

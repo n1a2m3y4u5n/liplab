@@ -24,6 +24,7 @@ from ..attempts.service import export_rows as export_attempts
 from ..practice.service import learner_rows, open_session
 from ..review.models import SrsCard
 from ..sharing.models import CareLink, LinkCode
+from ..feedback.service import export_user_feedback, purge_user_feedback
 from ..support.models import SupportAttachment, SupportTicket
 from ..support.service import export_user_tickets, purge_ticket
 from ...security.keyring import OWNER_ATTACHMENT, OWNER_LEARNER, OWNER_USER, KeyRing
@@ -224,6 +225,7 @@ async def export_user(db: AsyncSession, keys: KeyRing, user: User) -> dict[str, 
         "auth_sessions": [_plain(s) for s in sessions],
         "auth_identities": identities_out,
         "support_tickets": await export_user_tickets(db, keys, user.id),
+        "feedback": await export_user_feedback(db, keys, user.id),
         "learners": learners_out,
         "shared_with_me": viewing,
     }
@@ -273,6 +275,7 @@ async def purge_account(db: AsyncSession, keys: KeyRing, user_id: uuid.UUID) -> 
     ticket_ids = (await db.execute(select(SupportTicket.id).where(SupportTicket.user_id == user_id))).scalars().all()
     for tid in ticket_ids:
         await purge_ticket(db, keys, tid)
+    await purge_user_feedback(db, keys, user_id)
     unattached = (
         await db.execute(select(SupportAttachment.id).where(SupportAttachment.uploader_user_id == user_id))
     ).scalars().all()
