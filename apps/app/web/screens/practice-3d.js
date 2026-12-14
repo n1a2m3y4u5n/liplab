@@ -915,6 +915,8 @@ export function mountHead3D(canvas, {
       for (const part of c.parts) w *= Math.max(0, morphs[part] ?? 0);
       c.infl[c.idx] = w;
     }
+    // 시험용 값: 입 모프의 크기를 남겨 두면 자동 시험(_qa/quiz-face.mjs)이 입이 실제로 움직이는지 잴 수 있다
+    stats.pose = { t: tSec, dur: track.duration, playing, jaw: morphs.jawOpen ?? 0, n: (stats.pose?.n ?? 0) + 1 };
     const u = track.duration > 0 ? clamp01(tSec / track.duration) : 0;
     onProgress?.({ u, t: tSec, duration: track.duration, syl, playing });
   };
@@ -939,7 +941,8 @@ export function mountHead3D(canvas, {
   };
 
   const startLoop = () => {
-    if (disposed || raf || reduceMotion || document.hidden || !inView) return;
+    // 움직임 줄이기여도 입은 움직인다(말하는 입은 내용이지 장식이 아니다). 깜빡임·시선·흔들림만 끈다.
+    if (disposed || raf || document.hidden || !inView) return;
     lastNow = 0;
     raf = requestAnimationFrame(loop);
   };
@@ -988,7 +991,7 @@ export function mountHead3D(canvas, {
 
     // 1. 무작위 3~6초 자연 깜빡임
     let blink = 0;
-    if (blinkActiveT >= 0) {
+    if (reduceMotion) { /* 깜빡임 없음 */ } else if (blinkActiveT >= 0) {
       blinkActiveT += dt;
       if (blinkActiveT >= BLINK_DUR) {
         blinkActiveT = -1;
@@ -1003,7 +1006,7 @@ export function mountHead3D(canvas, {
     }
 
     // 2. 아주 작은 시선 움직임 (카메라 주변 ±1~2도)
-    if (idleTime >= nextGazeAt) {
+    if (!reduceMotion && idleTime >= nextGazeAt) {
       gazeTargetX = (Math.random() - 0.5) * 0.11;
       gazeTargetY = (Math.random() - 0.5) * 0.07;
       nextGazeAt = idleTime + 2.2 + Math.random() * 2.6;
@@ -1022,7 +1025,7 @@ export function mountHead3D(canvas, {
         applyIdleTransform(idleTime);
         renderOnce();
         onProgress?.({ u: 1, t: track.duration, duration: track.duration, syl: -1, playing: false, ended: true });
-        raf = requestAnimationFrame(loop);
+        raf = reduceMotion ? 0 : requestAnimationFrame(loop); // 움직임 줄이기: 끝나면 루프를 멈춘다
         return;
       }
     }
@@ -1030,7 +1033,7 @@ export function mountHead3D(canvas, {
     applyPoseAt(playT, { blink, gx: gazeX, gy: gazeY });
     applyIdleTransform(idleTime);
     renderOnce();
-    raf = requestAnimationFrame(loop);
+    raf = reduceMotion && !playing ? 0 : requestAnimationFrame(loop);
   };
 
   const placeCamera = (name) => {

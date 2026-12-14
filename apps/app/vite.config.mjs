@@ -105,6 +105,8 @@ function appOnlyHtml() {
   return {
     name: 'liplab-app-only-html',
     transformIndexHtml(html) {
+      // 전시 설정 파일은 전시 빌드에만 있다: 그 밖의 빌드는 부르는 줄 자체를 뺀다(404·MIME 경고 방지)
+      if (process.env.LIPLAB_EXHIBIT_CFG !== '1') html = html.replace(/[ \t]*<script src="\.\/exhibit-config\.js"><\/script>\r?\n?/, '');
       if (process.env.LIPLAB_APP_BUILD !== '1') return html;
       return html.replace(/[ \t]*<link rel="preload"[^>]*href="\/dev-[^"]*"[^>]*>\r?\n?/g, '');
     },
