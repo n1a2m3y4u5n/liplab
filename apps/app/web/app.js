@@ -145,7 +145,8 @@ function updateNav(route, { deferLayout = false } = {}) {
     const changed = app.dataset.screen && app.dataset.layout !== route.layout;
     app.dataset.layout = route.layout;
     app.dataset.screen = route.id;
-    if (changed) {
+    // 화면 전환(View Transition) 중에는 숨기지 않는다: 그때 숨기면 전환이 찍는 새 화면 사진이 빈 판이 되어 번쩍인다(12-14). 밀림은 전환 사진이 가린다
+    if (changed && !document.documentElement.classList.contains('mo-vt-active')) {
       // 틀이 바뀌어 #view가 위아래로 움직이는 한두 프레임은 보이지 않게 둔다(같은 칸이 밀린 것으로 세어지지 않도록, 새 화면은 투명에서 시작).
       const v = document.querySelector('#app .app-col') || document.getElementById('view');
       if (v) {
@@ -188,7 +189,7 @@ async function mountErrorScreen(seq, kind, { from = '', retry = lastValidHash } 
   q.set('kind', kind);
   if (from) q.set('from', from);
   if (retry) q.set('retry', retry);
-  updateNav(errRoute);
+  const applyLayout = updateNav(errRoute, { deferLayout: true });
   document.title = `립랩 — ${errRoute.title}`;
   const mod = await errRoute.load();
   if (seq !== renderSeq) return;
@@ -203,17 +204,23 @@ async function mountErrorScreen(seq, kind, { from = '', retry = lastValidHash } 
     setFocusFallback() {},
   };
   const view = document.getElementById('view');
-  applyScreenMode(mod, errRoute);
-  view.classList.remove('is-entering');
-  view.innerHTML = mod.render(ctx);
-  void view.offsetWidth;
-  view.classList.add('is-entering');
-  cleanupEnhance = enhance(view);
-  if (typeof mod.mount === 'function') {
-    const ret = mod.mount(view, ctx);
-    if (typeof ret === 'function') cleanupScreen = ret;
-  }
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  // 오류 화면(없는 화면·오프라인·불러오기 실패)도 다른 화면과 같은 전환으로 바꾼다: 옛 화면이 순간 사라져 빈 화면이 번쩍이지 않게(12-14)
+  const prev = prevMotionRoute;
+  prevMotionRoute = errRoute;
+  runRouteTransition(view, prev, errRoute, () => {
+    applyLayout();
+    applyScreenMode(mod, errRoute);
+    view.classList.remove('is-entering');
+    view.innerHTML = mod.render(ctx);
+    void view.offsetWidth;
+    view.classList.add('is-entering');
+    cleanupEnhance = enhance(view);
+    if (typeof mod.mount === 'function') {
+      const ret = mod.mount(view, ctx);
+      if (typeof ret === 'function') cleanupScreen = ret;
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
 }
 
 let prevMotionRoute = null;
