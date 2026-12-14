@@ -7,7 +7,7 @@ Import-EnvFile "$Root\secrets\scorer.env"
 Get-ChildItem "$Root\secrets" -Filter 'oauth-*.env' -ErrorAction SilentlyContinue | ForEach-Object { Import-EnvFile $_.FullName }
 $env:PYTHONPATH = "$App\apps\api\src"
 $env:PYTHONUNBUFFERED = '1'
-$env:LIPLAB_WEB_DIR = "$App\web"; $env:LIPLAB_BRAND_DIR = "$App\brand"; $env:LIPLAB_DEV_DIR = "$App\dev"; $env:LIPLAB_APP_ASSETS_DIR = "$App\app-assets"
+$env:LIPLAB_WEB_DIR = "$App\web"; $env:LIPLAB_BRAND_DIR = "$App\brand"; $env:LIPLAB_DEV_DIR = "$App\dev"; $env:LIPLAB_APP_ASSETS_DIR = "$App\app-assets"; $env:LIPLAB_APP_UPDATE_DIR = "$Root\app-update"
 # Migrations run as the schema owner (secrets\migrate.env, made by db-least-privilege.ps1); the API itself connects as
 # the app role, which may only read and write rows. Without migrate.env (before that script ran) the app role migrates.
 $migrateEnv = "$Root\secrets\migrate.env"

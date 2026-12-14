@@ -48,3 +48,6 @@ fi
 rmdir "$OUT/dev/tts" "$OUT/dev/model" 2>/dev/null || true   # 자료를 안 넣으면 빈 폴더만 지운다(있으면 그대로)
 
 du -sh "$OUT" "$OUT"/* | sed "s#$OUT#_home-stage#"
+
+# 6) 설치된 앱(APK)이 다시 깔지 않고 받는 화면 묶음(OTA)도 같이 만든다(OUT/ota). push-home.sh --code 가 desk 에 올려 서명·게시한다. 건너뛰기: SKIP_OTA=1
+if [ "${SKIP_OTA:-0}" != "1" ]; then OUT="$OUT" bash "$HERE/make-ota.sh"; fi
