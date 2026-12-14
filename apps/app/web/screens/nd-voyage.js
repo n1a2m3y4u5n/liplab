@@ -441,7 +441,7 @@ function scene(svg, view, amp = 1) {
 }
 
 /** 파도 장면을 svg 에 그리고 움직인다. 돌려주는 값은 정리 함수 */
-export function mountVoyage(svg, { view = 'panel', first = 'surf' } = {}) {
+export function mountVoyage(svg, { view = 'panel', first = 'surf', hold = false } = {}) {
   if (!svg) return () => {};
   const start = ORDER.includes(first) ? first : ORDER[0];
   let calm = reducedMotion();
@@ -456,6 +456,7 @@ export function mountVoyage(svg, { view = 'panel', first = 'surf' } = {}) {
     st.t += dt;
     st.speed += (cfg.wave - st.speed) * Math.min(1, dt * 1.4);
     st.off += dt * st.speed;
+    if (hold) { st.p = 0.5 + 0.05 * Math.sin(st.t * 0.35); return; } // 머무는 화면(반가워요): 가운데에서 파도만 탄다
     st.p += dt / cfg.dur;
     if (st.p >= 1) { st.v = ORDER[(ORDER.indexOf(st.v) + 1) % ORDER.length]; st.p = 0; }
     s.pan(st.v, dt);
@@ -486,6 +487,21 @@ export function mountVoyage(svg, { view = 'panel', first = 'surf' } = {}) {
     document.removeEventListener('visibilitychange', run);
     media.removeEventListener('change', run);
   };
+}
+
+/** 인사: 장면 속 도카에 2D 손을 붙여 세 번 흔들고 두 번 통통 뛴다(한 번만, 끝나면 손은 사라짐).
+    움직임 줄이기면 손만 작고 느리게 두 번(nd-first.css). 도카가 탈것을 타고 움직이는 건 그대로 */
+export function greetDoka(svg) {
+  if (!svg) return;
+  svg.querySelectorAll('[data-doka] > g').forEach((g) => {
+    if (g.querySelector('.nf-hand')) return;
+    const fill = g.querySelector('path:nth-of-type(2)')?.getAttribute('fill') || '#155DFC';
+    const hop = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    hop.setAttribute('class', 'nf-greet');
+    while (g.firstChild) hop.appendChild(g.firstChild);
+    hop.insertAdjacentHTML('beforeend', `<g class="nf-hand"><path d="M204 118C210 92 222 56 240 42C254 31 272 40 268 58C263 80 246 110 224 130Z" fill="${fill}"/><circle cx="252" cy="52" r="9" fill="#FFFFFF" fill-opacity="0.32"/></g>`);
+    g.appendChild(hop);
+  });
 }
 
 /** 파도 장면이 들어갈 칸. copy 를 주면 아래쪽에 문구를 얹는다 */
