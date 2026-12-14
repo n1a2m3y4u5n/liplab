@@ -26,3 +26,18 @@ class Consent(Base, IdMixin, TimestampMixin):
     kind: Mapped[str] = mapped_column(String(32))
     version: Mapped[str] = mapped_column(String(32))
     granted: Mapped[bool] = mapped_column(Boolean)
+
+
+class DeletionRequest(Base, IdMixin, TimestampMixin):
+    """"Delete my account" request filed from the public web page by someone who cannot sign in (Google Play needs this).
+
+    Holds only the email's blind index (an HMAC), never the address, so a request proves nothing to a reader of the
+    table. Nothing is deleted from a request alone: the owner is confirmed first (by mail once the mail service exists,
+    until then by the operator through support)."""
+
+    __tablename__ = "deletion_requests"
+
+    email_bidx: Mapped[str] = mapped_column(String(64), index=True)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    status: Mapped[str] = mapped_column(String(16), default="received")  # received | confirmed | done | rejected
+    ip_hmac: Mapped[str | None] = mapped_column(String(64), nullable=True)

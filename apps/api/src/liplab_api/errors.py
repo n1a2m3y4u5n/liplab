@@ -60,6 +60,7 @@ DETAILS: dict[str, str] = {
     "SUPPORT_TOKEN_INVALID": "문의 번호나 확인 링크가 맞지 않거나 기간이 지났어요.",
     "RATE_LIMITED": "잠시 뒤에 다시 해 주세요.",
     "SCORER_BUSY": "지금 요청이 많아요. 잠시 뒤에 다시 해 주세요.",
+    "APP_CODE_INVALID": "앱 로그인 확인이 끝났거나 맞지 않아요. 다시 로그인해 주세요.",
     "KEY_DESTROYED": "지워진 데이터예요.",
     "GEN_UNAVAILABLE": "지금은 대화를 새로 만들 수 없어요. 예시 대화로 연습해 주세요.",
     "GEN_FAILED": "대화를 만들지 못했어요. 잠시 뒤에 다시 해 주세요.",

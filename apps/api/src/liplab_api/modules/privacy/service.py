@@ -13,7 +13,7 @@ from ...jobs.models import Job
 from ...models import LEARNER_TABLES
 from ...security.keyring import OWNER_LEARNER, OWNER_USER, KeyRing
 from ..adaptive.models import Confusion, SkillEstimate, Staircase
-from ..auth.models import AuthIdentity, AuthSession, LoginAttempt, OAuthState, User
+from ..auth.models import AppAuthCode, AuthIdentity, AuthSession, LoginAttempt, OAuthState, RefreshToken, User
 from ..billing.models import BillingEvent
 from ..entitlements.models import EntitlementGrant, EntitlementWouldBlock, UsageCount
 from ..hearing.models import HearingProfile, SoundCheck
@@ -263,7 +263,7 @@ async def purge_account(db: AsyncSession, keys: KeyRing, user_id: uuid.UUID) -> 
     if unattached:
         await db.execute(delete(SupportAttachment).where(SupportAttachment.uploader_user_id == user_id))
     await db.execute(delete(LoginAttempt).where(LoginAttempt.key == user.email_bidx))
-    for model in (AuthIdentity, AuthSession, OAuthState, Consent, EntitlementGrant, EntitlementWouldBlock):
+    for model in (RefreshToken, AppAuthCode, AuthIdentity, AuthSession, OAuthState, Consent, EntitlementGrant, EntitlementWouldBlock):
         await db.execute(delete(model).where(model.user_id == user_id))
     await db.execute(delete(User).where(User.id == user_id))
     await keys.destroy(OWNER_USER, user_id)

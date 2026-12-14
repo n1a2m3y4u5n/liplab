@@ -44,7 +44,10 @@ def origin_ok(request: Request, settings: Settings) -> bool:
 def check_origin_if_present(request: Request, settings: Settings) -> None:
     """For unauthenticated POSTs (login, signup): block cross-site login CSRF when the browser says where it came from."""
     origin = request.headers.get("origin")
-    if origin is not None and origin.rstrip("/") not in allowed_origins(settings):
+    # The app's own origins (capacitor://localhost …) may call the cookie-less routes too: the app signs in with tokens,
+    # and a cookie a foreign origin got cannot be used by it (cookie requests still check ``allowed_origins`` only).
+    app = {o.rstrip("/") for o in settings.app_origins}
+    if origin is not None and origin.rstrip("/") not in allowed_origins(settings) | app:
         raise AppError(403, "CSRF_FAILED")
     if request.headers.get("sec-fetch-site") == "cross-site":
         raise AppError(403, "CSRF_FAILED")

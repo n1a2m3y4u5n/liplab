@@ -19,6 +19,7 @@ from .modules.auth.models import AuthSession, User
 from .security.csrf import SAFE_METHODS, check_cookie_request
 from .security.keyring import KeyRing
 from .security.ratelimit import client_ip
+from .modules.auth.tokens import ACCESS_PREFIX, parse_access_token
 
 NATIVE_CLIENTS = frozenset({"ios", "android"})
 TOUCH_EVERY = timedelta(minutes=5)
@@ -80,11 +81,21 @@ async def resolve_session(db: AsyncSession, token: str) -> AuthSession | None:
 async def current_principal(request: Request, db: AsyncSession = Depends(get_db)) -> Principal:
     settings: Settings = request.app.state.settings
     authorization = request.headers.get("authorization")
+    idle_days = settings.session_idle_days
     if authorization:
         scheme, _, token = authorization.partition(" ")
         if scheme.lower() != "bearer" or not token.strip():
             raise AppError(401, "UNAUTHENTICATED")
-        session = await resolve_session(db, token.strip())
+        token = token.strip()
+        if token.startswith(ACCESS_PREFIX):  # app access token: signed, short; the device session must still be alive
+            sid = parse_access_token(settings, token)
+            session = await db.get(AuthSession, sid) if sid is not None else None
+            if session is None or session.revoked_at is not None or session.expires_at <= utcnow():
+                raise AppError(401, "UNAUTHENTICATED")
+            idle_days = settings.refresh_idle_days
+        else:
+            session = await resolve_session(db, token)
+            idle_days = settings.session_idle_days
         # Bearer is for native apps only; a web session token is never accepted outside its cookie.
         if session is None or session.client not in NATIVE_CLIENTS:
             raise AppError(401, "UNAUTHENTICATED")
@@ -106,7 +117,7 @@ async def current_principal(request: Request, db: AsyncSession = Depends(get_db)
     now = utcnow()
     if now - session.last_seen_at >= TOUCH_EVERY:
         session.last_seen_at = now
-        session.idle_expires_at = min(session.expires_at, now + timedelta(days=settings.session_idle_days))
+        session.idle_expires_at = min(session.expires_at, now + timedelta(days=idle_days))
         await db.commit()
     principal = Principal(user=user, session=session, via=via)
     request.state.principal = principal
