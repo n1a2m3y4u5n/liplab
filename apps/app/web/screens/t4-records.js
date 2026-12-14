@@ -3,7 +3,7 @@
 // → 소리 지도 · 주간 추이 · 어려웠던 말 타일 셋(실제 그림을 담고, 누르면 자세히).
 // 자료는 learn-store 의 내 기록(events·sessions·attempts)만 쓴다. 전시 모드에서 내 기록이 없으면 정해 둔 예시 기록을 쓴다.
 // 상황: 보통 · 기록이 없을 때(?state=empty 또는 ?empty=1) · 오래 쉬었을 때(마지막 연습이 7일보다 전)
-import { nButton, nIcon, esc, at } from '../nd.js';
+import { nButton, nIcon, nEmpty, esc, at } from '../nd.js';
 import { PHONEMES } from '../data.js';
 import { applyLearning, attemptsOfDay, groupAttempts, syncAttempts } from '../learn-store.js';
 import { say as sayText, stop as stopSay } from '../tts-play.js';
@@ -84,7 +84,7 @@ export function recordState(ctx) {
 export const isRest = (s) => s === 'rest' || s === 'rest-live';
 
 /** 기록이 없을 때 쓰는 큰 칸(어려웠던 말 등). art 는 실제 그림 */
-export const blankCard = ({ title, text, art = '', start = true, cls = '' }) => `<section class="nr-blank${cls ? ` ${cls}` : ''}${start ? '' : ' is-mid'}"><div><h2 class="nr-blank__t">${esc(title)}</h2><p class="n-t-body">${text}</p></div>${art}${start ? nButton({ label: '첫 연습 5분 시작', kind: 'main', href: '#/practice/listen', cls: 'nr-blank__go' }) : ''}</section>`;
+export const blankCard = ({ title, text, start = true, cls = '' }) => nEmpty({ title, subHtml: text, cls, action: start ? nButton({ label: '첫 연습 5분 시작', kind: 'main', href: '#/practice/listen' }) : '' });
 export const dotLine = () => '';
 
 /* ═════════ 날마다 한 일 ═════════ */

@@ -3,6 +3,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
+// Playwright 헤드리스 Chromium(159.0.8154.6)은 SpeechRecognition.available({processLocally}) 를 부르면 탭이 죽는다(실제 Chrome 158·Edge 159 는 정상). 도구에서만 막는다.
+const STUB_SR = () => { const S = window.SpeechRecognition || window.webkitSpeechRecognition; if (S) S.available = async () => 'unavailable'; };
+
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const BASE = arg('base', 'http://127.0.0.1:4173');
 const VP = arg('vp', 'phone'); const SCALE = arg('scale', '100');
@@ -51,6 +54,7 @@ if (ONLY) { const s = new Set(ONLY.split(',')); scenes = SCENES.filter((x) => s.
 const SESSION = { user: { id: 'qa', displayName: '윤수', email: 'qa@example.test', emailVerified: true, providers: ['naver'] }, session: { id: 's' }, csrfToken: 'x' };
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
 const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, locale: 'ko-KR', hasTouch: vp.touch, permissions: ['microphone'] });
+await ctx.addInitScript(STUB_SR);
 await ctx.addInitScript(({ scale }) => { try { const cur = JSON.parse(localStorage.getItem('liplab.dc1.v1') || '{}'); cur.prefs = { ...(cur.prefs || {}), size: scale }; localStorage.setItem('liplab.dc1.v1', JSON.stringify(cur)); } catch { /* */ } }, { scale: SCALE });
 await ctx.route('**/api/**', (route) => {
   const u = route.request().url(); const j = (o, s = 200) => route.fulfill({ status: s, contentType: 'application/json', body: JSON.stringify(o) });

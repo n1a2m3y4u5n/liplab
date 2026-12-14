@@ -1,7 +1,7 @@
 // P8 · 연습 완료 (피그마 '연습' 페이지, 가. 헷갈린 소리를 바로 비교해 듣기)
 // 왼쪽(위): 맞힌 개수와 문제마다 막대 하나 / 오른쪽(아래): 헷갈린 것 목록 · 한 번 더 하기 · 나가기
 // 숫자와 목록은 방금 마친 회차(learn-store)에서 온다. 마친 회차가 없을 때(주소로 바로 열었을 때)만 피그마의 예시를 보여 준다.
-import { nDone, nBars, nIcon, esc } from '../nd.js';
+import { nDone, nBars, nIcon, nEmpty, nButton, nQuit, esc } from '../nd.js';
 import { currentSession, finishSession } from '../learn-store.js';
 import { haptic } from '../motion.js';
 import { stop as stopTts, preload } from '../tts-play.js';
@@ -86,7 +86,7 @@ let shown = null;
 export function render(ctx) {
   const r = shown = result(KINDS[ctx.query.get('from')] ?? 'listen');
   const c = COPY[r.kind] ?? COPY.listen;
-  if (r.empty) return nDone({ exit: '#/today', cls: 'nfin', title: '아직 마친 연습이 없어요', big: '', unit: '', art: '', sideTitle: '', side: '', actions: [{ label: '듣기 연습하기', href: '#/practice/listen' }, { label: '나가기', href: '#/today' }] });
+  if (r.empty) return `<div class="n-page nfin-empty"><div class="n-topbar">${nQuit({ href: '#/today', label: '나가기' })}</div>${nEmpty({ title: '아직 마친 연습이 없어요', subHtml: '연습을 마치면 여기에서 결과를 볼 수 있어요.', action: nButton({ label: '듣기 연습하기', kind: 'main', href: '#/practice/listen' }) })}</div>`;
   const n = r.oks.length; const ok = r.oks.filter(Boolean).length;
   const said = r.kind === 'speak' || r.kind === 'talk';
   let big = `${ok}개`; let unit = ok === n ? '모두 맞혔어요' : '맞혔어요'; let label = `${n}개 중 ${ok}개 맞혔어요`;
