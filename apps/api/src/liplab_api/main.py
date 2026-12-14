@@ -53,7 +53,7 @@ from .security.concurrency import ScoringGate
 from .security.crypto import StaticKeyProvider
 from .security.edge import EdgeMiddleware
 from .security.passwords import Passwords
-from .security.ratelimit import TokenBucketLimiter
+from .security.ratelimit import Institutions, IpActivity, TokenBucketLimiter
 
 API_PREFIX = "/api/v1"
 
@@ -97,6 +97,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.sessionmaker = sessionmaker
     app.state.key_provider = StaticKeyProvider(settings.keks, settings.kek_active)
     app.state.limiter = TokenBucketLimiter(settings.rate_limits)
+    app.state.ip_activity = IpActivity(settings.ip_activity_window_s, settings.ip_new_account_age_s, settings.ip_new_account_weight)
+    app.state.institutions = Institutions(settings.institution_ips_file, settings.institution_factor)
     app.state.passwords = Passwords(
         settings.argon2_time_cost, settings.argon2_memory_kib, settings.argon2_parallelism, settings.hash_concurrency
     )

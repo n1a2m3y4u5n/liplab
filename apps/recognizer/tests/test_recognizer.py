@@ -44,6 +44,13 @@ def test_two_pass_verdict(free, primed, want):
     assert r["verdict"] == want, r
 
 
+def test_both_readings_agreeing_on_a_one_syllable_difference_is_not_a_match():
+    # "머리가 아파요" said, "다리가 아파요" expected: free and primed both hear 머리 → the audio supports the difference
+    assert match.judge("머리가 아파요", "머리가 아파요", ["다리가 아파요"])["verdict"] == "unsure"
+    # a noisy free reading that the context repaired to one syllable off is still a match
+    assert match.judge("다니가 아파오", "다리가 아파오", ["다리가 아파요"])["verdict"] == "unsure"  # short: needs an exact primed reading
+
+
 def test_differ_has_no_best_and_candidates_are_in_order():
     r = match.judge("병원에 가요", "병원에 가요", ["물 좀 주세요", SENT])
     assert r["verdict"] == "differ" and r["best"] is None
@@ -200,3 +207,11 @@ def test_token_resolution_dev_and_prod(tmp_path):
         server.resolve_token({"LIPLAB_ENV": "prod", "LIPLAB_RECOGNIZER_TOKEN_FILE": str(f)})
     with pytest.raises(SystemExit):
         server.resolve_token({"LIPLAB_RECOGNIZER_BIND": "0.0.0.0"})
+
+
+def test_short_sentences_need_an_exact_primed_reading_and_twins_are_never_a_match():
+    assert match.judge("다니가 아파오", "다리가 아파오", ["다리가 아파요"])["verdict"] == "unsure"  # one syllable off on a short sentence
+    assert match.judge("다리가 아파요", "다리가 아파요", ["다리가 아파요"])["verdict"] == "match"
+    twins = ["머리가 아파요", "다리가 아파요"]
+    assert match.judge("머리가 아파요", "머리가 아파요", twins)["verdict"] == "unsure"
+    assert match.judge("머리가 아파요", "머리가 아파요", ["머리가 아파요", "배가 많이 아파요"])["verdict"] == "match"
