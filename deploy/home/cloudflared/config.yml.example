@@ -1,0 +1,13 @@
+# Cloudflare Tunnel 설정 예시. desk 에서는 C:\liplab-server\cloudflared.yml 로 쓰고 있다(<> 자리를 채움).
+# 자격 증명(<터널 ID>.json, cert.pem)은 desk 의 C:\liplab-server\secrets\ 에만 두고 git 에 넣지 않는다.
+tunnel: <터널 ID(UUID)>
+credentials-file: C:\liplab-server\secrets\<터널 ID(UUID)>.json
+
+# 로컬 주소는 API 하나뿐(화면·자료도 API 가 같이 내준다). 나머지 호스트 이름은 404.
+# app.liplab.app 은 옛 주소: 같은 API 로 보내고, deploy/serve.py 가 LIPLAB_REDIRECT_HOSTS 로 https://liplab.app 에 301 으로 넘긴다.
+ingress:
+  - hostname: liplab.app
+    service: http://127.0.0.1:8000
+  - hostname: app.liplab.app
+    service: http://127.0.0.1:8000
+  - service: http_status:404
