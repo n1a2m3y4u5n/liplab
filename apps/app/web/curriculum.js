@@ -24,38 +24,38 @@ export const THEMES = {
   listen: {
     key: 'listen', name: '듣기', art: 'listen',
     stages: [
-      { name: '소리 알아차리기', line: '소리가 났는지, 길었는지 짧았는지 골라요.' },
-      { name: '모음', line: '아·이·우처럼 모음 소리를 구별해요.' },
-      { name: '자음', line: 'ㅅ·ㅈ처럼 비슷한 자음을 구별해요.' },
-      { name: '낱말과 숫자', line: '낱말과 가격·시간·번호를 알아들어요.' },
-      { name: '문장', line: '짧은 문장과 질문을 알아들어요.' },
-      { name: '실생활', line: '소음·전화·안내 방송 속 말을 알아들어요.', noise: true },
+      { name: '소리 알아차리기', line: '소리 있음·없음, 긴 소리·짧은 소리' },
+      { name: '모음', line: '아·이·우 모음 소리 구별' },
+      { name: '자음', line: 'ㅅ·ㅈ처럼 비슷한 자음 구별' },
+      { name: '낱말과 숫자', line: '낱말·가격·시간·번호 듣기' },
+      { name: '문장', line: '짧은 문장·질문 듣기' },
+      { name: '실생활', line: '소음 속 전화·안내 방송 듣기', noise: true },
     ],
   },
   lips: {
     key: 'lips', name: '입 모양', art: 'lips',
     stages: [
-      { name: '입 모양 비교', line: '두 얼굴을 나란히 보고 입 모양 차이를 봐요.', ...R(4, '짝'), href: () => '#/practice/lipread/compare' },
-      { name: '낱말 고르기', line: '입만 보고 네 낱말 중에서 골라요.', href: () => '#/practice/lipread' },
-      { name: '문장 읽기', line: '입 모양으로 짧은 문장을 읽어요.', ready: false },
+      { name: '입 모양 비교', line: '두 얼굴을 나란히 놓고 비교', ...R(4, '짝'), href: () => '#/practice/lipread/compare' },
+      { name: '낱말 고르기', line: '소리 없이 입만 보고 보기 4개', href: () => '#/practice/lipread' },
+      { name: '문장 읽기', line: '입 모양으로 짧은 문장 읽기', ready: false },
     ],
   },
   speak: {
     key: 'speak', name: '말하기', art: 'speak',
     stages: [
-      { name: '목소리 크기', line: '목소리 공으로 같은 크기를 이어서 내요.', ...R(2, '판'), href: () => '#/play/ball?lv=1' },
-      { name: '높낮이', line: '목소리 공으로 낮은 소리와 높은 소리를 오가요.', ...R(2, '판'), href: () => '#/play/ball?lv=2' },
-      { name: '길이와 박자', line: '길고 짧은 소리, 음절 박자를 맞춰요.', ready: false },
-      { name: '모음 만들기', line: 'ㅏ·ㅣ·ㅜ 같은 모음을 또렷하게 내요.', ready: false },
-      { name: '문장 읽기', line: '문장을 소리 내어 읽고 높낮이 선을 봐요.', ...R(6, '문장'), href: () => '#/practice/speak' },
+      { name: '목소리 크기', line: '같은 크기로 소리 이어 내기', ...R(2, '판'), href: () => '#/play/ball?lv=1' },
+      { name: '높낮이', line: '낮은 소리·높은 소리 오가기', ...R(2, '판'), href: () => '#/play/ball?lv=2' },
+      { name: '길이와 박자', line: '길고 짧은 소리 박자 맞추기', ready: false },
+      { name: '모음 만들기', line: 'ㅏ·ㅣ·ㅜ 모음 또렷하게 내기', ready: false },
+      { name: '문장 읽기', line: '문장 읽고 높낮이 선 보기', ...R(6, '문장'), href: () => '#/practice/speak' },
     ],
   },
   talk: {
     key: 'talk', name: '상황 대화', art: 'talk', auto: true,
     stages: [
-      { name: '짧은 대화', line: '4번 주고받아요.', len: 'short', ...R(2) },
-      { name: '긴 대화', line: '8번 주고받아요.', len: 'long', ...R(2) },
-      { name: '시끄러운 곳 대화', line: '주변 소음 속에서 주고받아요.', ready: false },
+      { name: '짧은 대화', line: '주고받기 4번', len: 'short', ...R(2) },
+      { name: '긴 대화', line: '주고받기 8번', len: 'long', ...R(2) },
+      { name: '시끄러운 곳 대화', line: '소음 속에서 주고받기', ready: false },
     ],
   },
 };
@@ -64,42 +64,42 @@ export const THEME_ORDER = ['listen', 'lips', 'speak', 'talk'];
 /** 놀이(놀이 탭). param: 놀이 주소에 붙는 단계 값 이름 */
 export const GAMES = {
   quiz: { key: 'quiz', name: '입모양 퀴즈', href: '#/play/quiz', param: 'band', stages: [
-    { name: '천천히', line: '얼굴이 천천히 말해요.' },
-    { name: '보통 빠르기', line: '얼굴이 보통 빠르기로 말해요.' },
-    { name: '빠르게', line: '얼굴이 조금 빠르게 말해요.' },
+    { name: '천천히', line: '말 0.8배, 느려요' },
+    { name: '보통 빠르기', line: '말 1배, 보통이에요' },
+    { name: '빠르게', line: '말 1.2배, 빨라요' },
   ] },
   route: { key: 'route', name: '길 찾기', href: '#/play/route', param: 'band', stages: [
-    { name: '조용한 길', line: '조용한 곳에서 안내를 듣고 건물을 찾아요.' },
-    { name: '카페 소음', line: '주변이 조금 시끄러워요.', noise: true },
-    { name: '지하철 소음', line: '지하철처럼 시끄러운 곳이에요.', noise: true },
-    { name: '마스크 쓴 안내', line: '마스크를 써서 입 모양이 안 보여요. 말도 조금 빨라요.', mask: true },
+    { name: '조용한 길', line: '조용해요 · 말 0.8배' },
+    { name: '카페 소음', line: '카페 소음 · 말 1배', noise: true },
+    { name: '지하철 소음', line: '지하철 소음 · 말 1배', noise: true },
+    { name: '마스크 쓴 안내', line: '입 모양 없음 · 말 1.2배', mask: true },
   ] },
   twenty: { key: 'twenty', name: '스무고개', href: '#/play/twenty', param: 'band', stages: [
-    { name: '쉬운 답', line: '자주 보는 물건과 음식이에요.' },
-    { name: '조금 어려운 답', line: '힌트를 더 잘 봐야 해요.' },
-    { name: '어려운 답', line: '비슷한 답이 많아요.' },
-    { name: '아주 어려운 답', line: '힌트를 끝까지 봐야 맞혀요.' },
+    { name: '쉬운 답', line: '답이 사과·시계 같은 낱말' },
+    { name: '조금 어려운 답', line: '답이 바나나·열쇠 같은 낱말' },
+    { name: '어려운 답', line: '답이 수박·지갑 같은 낱말' },
+    { name: '아주 어려운 답', line: '답이 딸기·우산 같은 낱말' },
   ] },
   hidden: { key: 'hidden', name: '소리 숨은그림', href: '#/play/hidden', param: 'band', stages: [
-    { name: '쉬운 장면', line: '소리가 또렷한 장면이에요.' },
-    { name: '어려운 장면', line: '여러 소리가 섞인 장면이에요.', noise: true },
+    { name: '쉬운 장면', line: '소리가 하나씩 또렷해요' },
+    { name: '어려운 장면', line: '여러 소리가 겹쳐 나요', noise: true },
   ] },
   order: { key: 'order', name: '손님 응대', href: '#/play/situation', param: 'stage', auto: true, stages: [
-    { name: '조용한 가게', line: '손님이 천천히 말해요.' },
-    { name: '조금 시끄러운 가게', line: '주변 소리가 조금 들려요.', noise: true },
-    { name: '시끄러운 가게', line: '주변이 시끄럽고 말이 조금 빨라요.', noise: true },
-    { name: '아주 시끄러운 가게', line: '아주 시끄럽고 말이 빨라요.', noise: true },
+    { name: '조용한 가게', line: '조용해요 · 말 0.9배' },
+    { name: '조금 시끄러운 가게', line: '약한 소음 · 말 1배', noise: true },
+    { name: '시끄러운 가게', line: '중간 소음 · 말 1.12배', noise: true },
+    { name: '아주 시끄러운 가게', line: '큰 소음 · 말 1.22배', noise: true },
   ] },
   ball: { key: 'ball', name: '목소리 공', href: '#/play/ball', param: 'lv', stages: [
-    { name: '잔잔한 바람', line: '같은 크기로 소리를 이어서 내요.', ...R(2, '판') },
-    { name: '언덕 넘기', line: '낮은 소리와 높은 소리를 오가요.', ...R(2, '판') },
-    { name: '구름 사이 비행', line: '억양을 바꾸며 좁은 구름 사이를 지나요.', ...R(2, '판') },
+    { name: '잔잔한 바람', line: '같은 크기 · 구름 사이 넓음', ...R(2, '판') },
+    { name: '언덕 넘기', line: '높낮이 오가기 · 사이 좁음', ...R(2, '판') },
+    { name: '구름 사이 비행', line: '억양 바꾸기 · 사이 가장 좁음', ...R(2, '판') },
   ] },
   riddle: { key: 'riddle', name: '수수께끼·속담', href: '#/play/riddle', param: 'band', stages: [
-    { name: '쉬운 문제', line: '수수께끼와 속담을 섞어서 내요.' },
-    { name: '조금 어려운 문제', line: '앞말을 끝까지 봐야 해요.' },
-    { name: '어려운 문제', line: '비슷한 보기가 나와요.' },
-    { name: '아주 어려운 문제', line: '잘 안 쓰는 속담도 나와요.' },
+    { name: '쉬운 문제', line: '보기 3개 · 답이 우편함·연필' },
+    { name: '조금 어려운 문제', line: '보기 3개 · 답이 시계·양초' },
+    { name: '어려운 문제', line: '보기 3개 · 답이 우산·가위' },
+    { name: '아주 어려운 문제', line: '보기 3개 · 답이 거울·별' },
   ] },
 };
 export const GAME_ORDER = ['quiz', 'route', 'twenty', 'hidden', 'order', 'ball', 'riddle'];
@@ -277,7 +277,7 @@ function startWhy(key, profile, start) {
   if (key === 'listen') {
     if (hearingTier(profile) === 'severe') return '청력 정보에 맞춰 소리 알아차리기부터 천천히 해요.';
     if (Number.isInteger(profile.startPoint)) return `소리 확인에서 고른 답을 보고 ${start}단계부터 시작해요.`;
-    return `처음이라 ${start}단계부터 시작해요. 쉬우면 위로, 어려우면 아래로 옮겨요.`;
+    return `처음이라 ${start}단계부터 시작해요.`;
   }
   return `처음이라 ${start}단계부터 시작해요.`;
 }
@@ -290,6 +290,13 @@ export function pickNote(lad, n) {
   if (n === lad.rec) return '';
   if (n > lad.rec) return `추천보다 ${n - lad.rec}단계 위예요. 어려우면 언제든 내려가도 돼요.`;
   return '복습으로 좋아요.';
+}
+/** 카드 오른쪽 꼬리표: 추천이 아닌 단계가 추천보다 몇 단계 위·아래인지 */
+const KO_N = ['', '한', '두', '세', '네', '다섯', '여섯'];
+export function relTag(lad, n) {
+  const d = n - lad.rec; if (!d) return '';
+  const w = KO_N[Math.abs(d)] || String(Math.abs(d));
+  return `${w} 단계 ${d > 0 ? '위' : '아래'}`;
 }
 /** 단계 상태 글자 */
 export const STATE_WORD = { passed: '익숙해요', tried: '해 봤어요', skipped: '', soon: '곧 열려요', '': '' };

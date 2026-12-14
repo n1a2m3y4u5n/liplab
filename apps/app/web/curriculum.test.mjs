@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const store = new Map();
 globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k), clear: () => store.clear() };
 const C = await import('./curriculum.js');
-const { ladderOf, pickPlace, pickNote, logRound, recentOf, stageHref, startLabel, jamoCount, gameMark, quizStageOfBand, RULE } = C;
+const { relTag, ladderOf, pickPlace, pickNote, logRound, recentOf, stageHref, startLabel, jamoCount, gameMark, quizStageOfBand, RULE } = C;
 
 const DAY = 86_400_000;
 const NOW = Date.UTC(2026, 11, 14, 12);
@@ -92,6 +92,7 @@ check('고른 단계 한 줄: 위는 경고, 아래는 복습으로 좋아요, �
   const l = ladderOf('route', { events: [], rounds: [], profile: {}, now: NOW });
   assert.equal(pickNote(l, 1), ''); assert.equal(pickNote(l, 3), '추천보다 2단계 위예요. 어려우면 언제든 내려가도 돼요.');
   const l2 = { ...l, rec: 3 }; assert.equal(pickNote(l2, 1), '복습으로 좋아요.');
+  assert.equal(relTag(l, 3), '두 단계 위'); assert.equal(relTag(l2, 1), '두 단계 아래'); assert.equal(relTag(l, l.rec), '');
 });
 check('놀이: 판 기록으로 위치(12문제·2일·85%)', () => {
   logRound({ k: 'route', s: 1, n: 6, ok: 6 }, NOW - 2 * DAY); logRound({ k: 'route', s: 1, n: 6, ok: 5 }, NOW - DAY);
