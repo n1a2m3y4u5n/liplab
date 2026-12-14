@@ -1,15 +1,13 @@
 // R4 · 병원 보고서 (피그마 '기록' 확정 시안 '가. 종이 한 장 그대로')
 // 병원에 낼 종이를 그대로 보여 주고, 칸을 누르면 빼거나 다시 넣는다. 인쇄하면 종이만 나온다.
 // 파일로 저장: 지금 보이는 종이를 이 기기 안에서 PDF 한 장으로 만든다(서버로 보내지 않는다).
-// 상황: 보통 · 기록이 없을 때(?state=empty) · 일주일 쉬었을 때(?state=rest)
+// 내 기록만 쓴다(예시 기록을 섞지 않음). 칸마다 기록이 적으면 '기록이 더 쌓이면 보여 드려요'. 연습한 날이 없으면(?state=empty) 빈 화면
 import { nHead, nButton, nIcon, esc } from '../nd.js';
 import { toast } from '../components.js';
 import { USER } from '../data.js';
 import { haptic } from '../motion.js';
 import { applyLearning } from '../learn-store.js';
-import { TOP_CONFUSED } from './dc3-extra.js';
-import { DOW, recordState, weeksData, dateSpan, blankCard } from './t4-records.js';
-import { hardWords } from './r3-hard-words.js';
+import { DOW, recordState, dateSpan, blankCard, learnRaw, josa } from './t4-records.js';
 import authClient from '../auth-client.js';
 
 export const nd = true;
@@ -17,30 +15,65 @@ export const nd = true;
 // 보고서의 이름: 로그인한 사람의 이름(없으면 기본 이름)
 const who = () => { const u = authClient.getCachedSession?.()?.user; const n = (u?.displayName || '').trim(); return n && n !== '나' ? n : USER.name; };
 
+/* ───────── 내 기록만 (예시 기록은 섞지 않는다) ───────── */
+const DAY = 86400000;
+const keyOf = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const FEW = '기록이 더 쌓이면 보여 드려요';
+/** 이번 주를 포함한 최근 4주의 내 연습: 날짜·헷갈린 짝·어려웠던 말 */
+export function myRecords(now = new Date()) {
+  const raw = learnRaw();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const monday = addDays(today, -((today.getDay() + 6) % 7));
+  const start = addDays(monday, -21);
+  const inWin = (e) => e && e.t >= start.getTime() && e.t < today.getTime() + DAY;
+  const evs = raw.events.filter(inWin);
+  const own = new Set([...evs, ...raw.sessions.filter(inWin)].map((e) => keyOf(new Date(e.t))));
+  const weeks = ['3주 전', '2주 전', '지난주', '이번 주'].map((name, i) => {
+    const ws = addDays(start, i * 7);
+    const days = DOW.map((label, d) => { const date = addDays(ws, d); return { label, date, on: own.has(keyOf(date)), today: date.getTime() === today.getTime() }; });
+    return { name, start: ws, days, did: days.filter((d) => d.on).length };
+  });
+  const pairs = new Map();
+  evs.forEach((e) => {
+    if (!Array.isArray(e.pair) || e.pair.length < 2) return;
+    const [a, b] = [String(e.pair[0]), String(e.pair[1])].sort();
+    const k = `${a}|${b}`; pairs.set(k, { a, b, count: (pairs.get(k)?.count || 0) + 1 });
+  });
+  const confused = [...pairs.values()].filter((c) => c.count >= 2).sort((x, y) => y.count - x.count).slice(0, 3);
+  const seen = new Set(); const words = [];
+  evs.slice().reverse().forEach((e) => {
+    if (e.ok || e.kind === 'speak' || !e.chosen || !e.item) return;
+    const k = `${e.item}/${e.chosen}`; if (seen.has(k)) return; seen.add(k);
+    words.push({ text: e.item, line: `${josa(e.chosen, '으로', '로')} ${e.kind === 'lips' ? '봤어요' : '들었어요'}` });
+  });
+  return { start, weeks, days: own.size, confused, words };
+}
+
 function daysPart(weeks) {
-  const four = weeks.slice(1); const n = four.reduce((a, w) => a + w.did, 0);
+  const n = weeks.reduce((a, w) => a + w.did, 0);
   const today = new Date();
   return `<p class="n-t-body">4주 동안 ${n}일 연습했어요</p>
-    <div class="nr-month" role="img" aria-label="${four.map((w) => `${w.name} ${w.did}일`).join(', ')}"><div class="nr-month__row is-name">${DOW.map((d) => `<span>${d}</span>`).join('')}</div>${four.map((w) => `<div class="nr-month__row">${w.days.map((d) => (d.date > today ? '<span></span>' : `<span><i class="${d.on ? 'is-on' : ''}${d.today ? ' is-today' : ''}"></i></span>`)).join('')}</div>`).join('')}</div>`;
+    <div class="nr-month" role="img" aria-label="${weeks.map((w) => `${w.name} ${w.did}일`).join(', ')}"><div class="nr-month__row is-name">${DOW.map((d) => `<span>${d}</span>`).join('')}</div>${weeks.map((w) => `<div class="nr-month__row">${w.days.map((d) => (d.date > today ? '<span></span>' : `<span><i class="${d.on ? 'is-on' : ''}${d.today ? ' is-today' : ''}"></i></span>`)).join('')}</div>`).join('')}</div>`;
 }
-const mixPart = () => [...TOP_CONFUSED].sort((a, b) => b.count - a.count).map((c) => `<div class="nr-mix"><span class="n-t-body-b">${esc(c.a)}</span><span class="n-t-body-b">${esc(c.b)}</span><p class="n-t-body n-num">${c.count}번 헷갈렸어요</p></div>`).join('');
-function wordsPart() {
-  const all = hardWords();
-  if (!all.length) return '<p class="n-t-sub n-c-sub">지금은 없어요</p>';
+const fewPart = () => `<p class="n-t-body">${FEW}</p>`;
+const mixPart = (list) => (list.length ? list.map((c) => `<div class="nr-mix"><span class="n-t-body-b">${esc(c.a)}</span><span class="n-t-body-b">${esc(c.b)}</span><p class="n-t-body n-num">${c.count}번 헷갈렸어요</p></div>`).join('') : fewPart());
+function wordsPart(all) {
+  if (!all.length) return fewPart();
   const say = (k) => (all.length > k ? `${all.length}개 중 최근 ${k}개예요` : `${all.length}개예요`);
   return `<p class="n-t-sub n-c-sub"><span class="nr-two">${say(2)}</span><span class="nr-three">${say(3)}</span></p>${all.slice(0, 3).map((w) => `<div class="nr-miss"><p class="n-t-body">${esc(w.text)}</p><p class="n-t-sub n-c-sub">${esc(w.line)}</p></div>`).join('')}`;
 }
 
-function paper(state, off) {
-  const weeks = weeksData(state);
+function paper(rec, off) {
+  const { weeks } = rec;
   const part = (id, title, html) => {
     const on = !off.has(id);
     return `<section class="nr-sec${on ? '' : ' is-off'}" data-sec="${id}"><div class="nr-sec__head"><h3 class="n-t-body-b">${title}</h3><button type="button" class="nr-sec__pick" role="switch" aria-checked="${on}" aria-label="${title} 넣기">${on ? '' : '<span class="n-t-sub">넣지 않아요</span>'}<i>${on ? nIcon('check') : ''}</i></button></div>${on ? `<div class="nr-sec__body">${html}</div>` : ''}</section>`;
   };
   return `<article class="nr-paper" id="nr-paper" aria-label="병원에 보여 줄 종이">
-    <header class="nr-paper__head"><div><h2 class="n-t-card">최근 4주 연습 기록</h2><p class="n-t-body-b">${esc(who())} 님</p></div><p class="n-t-sub n-c-sub">${dateSpan(weeks[1].start, new Date())}</p></header>
-    <div class="nr-paper__two">${part('days', '연습한 날', daysPart(weeks))}${part('mix', '자주 헷갈린 소리', mixPart())}</div>
-    <div class="nr-paper__two">${part('words', '어려웠던 말', wordsPart())}</div>
+    <header class="nr-paper__head"><div><h2 class="n-t-card">최근 4주 연습 기록</h2><p class="n-t-body-b">${esc(who())} 님</p></div><p class="n-t-sub n-c-sub">${dateSpan(rec.start, new Date())}</p></header>
+    <div class="nr-paper__two">${part('days', '연습한 날', daysPart(weeks))}${part('mix', '자주 헷갈린 소리', mixPart(rec.confused))}</div>
+    <div class="nr-paper__two">${part('words', '어려웠던 말', wordsPart(rec.words))}</div>
     <footer class="n-t-sub n-c-sub">연습을 모은 참고 자료예요. <br class="nr-phone">청력검사가 아니에요.</footer>
   </article>`;
 }
@@ -48,14 +81,15 @@ function paper(state, off) {
 export function render(ctx) {
   applyLearning();
   const state = recordState(ctx);
+  const rec = myRecords();
   const head = nHead({ title: '병원 보고서', back: '#/records' });
-  if (state === 'empty') {
+  if (state === 'empty' || !rec.days) {
     return `<div class="n-page nr-page nr-r4 is-empty">${head}${blankCard({ title: '연습하면 보고서가 생겨요', text: '병원에 갈 때 보여 줄 수 있어요', art: `<div class="nr-blankdays" aria-hidden="true">${'<i></i>'.repeat(28)}</div>` })}</div>`;
   }
   return `<div class="n-page nr-page nr-r4">${head}
     <div class="nr-r4__body">
       <div class="nr-r4__note"><p class="nr-r4__how">칸을 누르면 빼거나 다시 넣어요</p><p class="nr-r4__here n-t-sub n-c-sub">이 기기에서만 만들어요</p></div>
-      <div class="nr-r4__paper" id="nr-host" tabindex="-1">${paper(state, new Set())}<p class="nr-r4__below n-t-sub n-c-sub">이 기기에서만 만들어요</p></div>
+      <div class="nr-r4__paper" id="nr-host" tabindex="-1">${paper(rec, new Set())}<p class="nr-r4__below n-t-sub n-c-sub">이 기기에서만 만들어요</p></div>
       <div class="nr-r4__acts">${nButton({ label: '파일로 저장', id: 'nr-save' })}${nButton({ label: '인쇄하기', id: 'nr-print' })}</div>
     </div>
   </div>`;
@@ -73,7 +107,7 @@ async function paperImage(el) {
   // 필요한 규칙(값·글자·이 화면 모양)만 모아 그림 안에 넣는다
   const css = [];
   for (const s of document.styleSheets) {
-    if (!/\/(nd|nd-records)\.css/.test(s.href || '')) continue;
+    if (!/\/(nd|nd-records)\.css|\/assets\/index-[^/]*\.css/.test(s.href || '')) continue; // 빌드하면 한 파일(index-*.css)로 묶인다
     for (const r of s.cssRules) {
       if (r instanceof CSSFontFaceRule) {
         const u = /url\(["']?([^"')]+)/.exec(r.cssText)?.[1];
@@ -118,14 +152,14 @@ async function savePaper(el) {
 }
 
 export function mount(root, ctx) {
-  const state = recordState(ctx); const off = new Set();
+  const rec = myRecords(); const off = new Set();
   const onClick = async (e) => {
     const b = e.target.closest('.nr-sec__pick');
     if (b) {
       const id = b.closest('[data-sec]').dataset.sec;
       if (off.has(id)) off.delete(id); else off.add(id);
       haptic('select');
-      root.querySelector('#nr-paper').outerHTML = paper(state, off);
+      root.querySelector('#nr-paper').outerHTML = paper(rec, off);
       root.querySelector(`[data-sec="${id}"] .nr-sec__pick`)?.focus({ preventScroll: true });
       return;
     }
