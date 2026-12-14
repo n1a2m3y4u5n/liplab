@@ -69,6 +69,8 @@ def test_cutting_the_chain_without_a_prune_record_is_still_caught(h: Harness, us
 def test_deletion_requests_and_finished_jobs_are_kept_one_year_and_90_days(h: Harness, user: User) -> None:
     assert h.client.post(API + "/account/delete-request", json={"email": user.email}).status_code == 202
     assert h.client.post(API + "/account/delete-request", json={"email": "someone@example.com"}).status_code == 202
+    h.settle()  # requests are written after the answer (background), so wait for both rows
+    assert h.sql("SELECT count(*) FROM deletion_requests")[0][0] == 2
     h.exec("UPDATE deletion_requests SET created_at = ? WHERE id = (SELECT id FROM deletion_requests ORDER BY created_at, id LIMIT 1)", (_ago(366),))
     out = _run(h)
     assert out["deletion_requests"] == 1
