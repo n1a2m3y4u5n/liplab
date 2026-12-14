@@ -24,6 +24,7 @@ from .modules.content.router import router as content_router
 from .modules.billing.router import router as billing_router
 from .modules.entitlements.router import router as entitlements_router
 from .modules.entitlements.service import seed_flags
+from .modules.feedback.router import router as feedback_router
 from .modules.gen.router import router as gen_router
 from .modules.hearing.router import router as hearing_router
 from .modules.learners.router import router as learners_router
@@ -122,7 +123,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     for router in (
         health_router, app_router, auth_router, learners_router, hearing_router, content_router, training_router, review_router,
         speaking_router, entitlements_router, billing_router, privacy_router, practice_router, sharing_router,
-        homework_router, support_router, gen_router, account_delete_api, email_api, delete_confirm_api, notices_router, reviewstate_router, attempts_router,
+        homework_router, support_router, feedback_router, gen_router, account_delete_api, email_api, delete_confirm_api, notices_router, reviewstate_router, attempts_router,
     ):
         api.include_router(router)
     app.include_router(api)
