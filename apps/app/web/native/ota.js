@@ -54,13 +54,21 @@ export function decide(p, ctx) {
 }
 
 /** 묶음 식별자 → '12월 14일'. 형식: YYYY.MM.DD.HHMM-커밋 */
+/** 새 묶음이 켜지지 못하고 되돌아왔을 때 상태 갱신(순수): 처음엔 '다음에 한 번 더', 두 번째에 포기(failed). 느린 폰에서 정상 묶음이 한 번 늦었다고 영영 못 받지 않게 */
+export function afterRollback(st, version) {
+  const rb = { ...(st.rb || {}), [version]: ((st.rb || {})[version] || 0) + 1 };
+  const failed = rb[version] >= ROLLBACK_RETRIES ? [...new Set([...(st.failed || []), version])].slice(-10) : (st.failed || []);
+  return { ...st, rb, failed };
+}
+
 export function bundleDate(id) {
   const m = /^(\d{4})\.(\d{2})\.(\d{2})/.exec(String(id || ''));
   return m ? `${Number(m[2])}월 ${Number(m[3])}일` : '';
 }
 
 /* ───────── 저장 ───────── */
-const blank = () => ({ failed: [], pending: '', tries: {}, lastCheck: 0, lastResult: '' });
+const blank = () => ({ failed: [], pending: '', tries: {}, rb: {}, lastCheck: 0, lastResult: '' });
+export const ROLLBACK_RETRIES = 2; // 되돌아온 묶음은 다음 실행에 한 번 더 시도하고, 두 번 되돌아오면 그 묶음은 포기
 function load() { try { const r = JSON.parse(localStorage.getItem(KEY) || 'null'); if (r) return { ...blank(), ...r }; } catch { /* 처음 */ } return blank(); }
 function save(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* 못 적어도 계속 */ } }
 
@@ -83,7 +91,7 @@ export async function otaReady() {
   try {
     if (st.pending) {
       if (st.pending === BUILD_ID) st.lastResult = 'applied';
-      else { st.failed = [...new Set([...st.failed, st.pending])].slice(-10); st.lastResult = 'rolled-back'; } // 켜 보니 안 돼 되돌아왔다 → 같은 묶음을 다시 받지 않는다
+      else { Object.assign(st, afterRollback(st, st.pending)); st.lastResult = 'rolled-back'; } // 켜 보니 안 돼 되돌아왔다 → 다음 실행에 한 번 더, 또 되돌아오면 포기
       st.pending = '';
       save(st);
     }
