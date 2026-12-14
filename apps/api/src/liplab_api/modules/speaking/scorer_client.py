@@ -103,11 +103,11 @@ class ScorerClient:
             return UNAVAILABLE_HEARD, "no_token"
         s = self.settings
         try:
-            async with httpx.AsyncClient(timeout=httpx.Timeout(s.timeout_s, connect=s.connect_timeout_s), trust_env=False) as client:
-                r = await client.post(
-                    f"{s.url.rstrip('/')}/v1/recognize", content=data,
-                    headers={"X-Scorer-Token": token, "Content-Type": "audio/wav"},
-                )
+            r = await self._client().post(
+                f"{s.url.rstrip('/')}/v1/recognize", content=data,
+                headers={"X-Scorer-Token": token, "Content-Type": "audio/wav"},
+                timeout=httpx.Timeout(s.timeout_s, connect=s.connect_timeout_s),
+            )
         except httpx.TimeoutException:
             return UNAVAILABLE_HEARD, "timeout"
         except httpx.HTTPError as exc:
