@@ -17,6 +17,7 @@ from .modules.auth.models import (
 )
 from .modules.content.models import Item, ItemPhoneme, Phoneme
 from .modules.billing.models import BillingEvent
+from .modules.feedback.models import Feedback
 from .modules.entitlements.models import EntitlementGrant, EntitlementWouldBlock, FeatureFlag, UsageCount
 from .modules.hearing.models import HearingProfile, SoundCheck
 from .modules.homework.models import Homework
@@ -50,6 +51,7 @@ __all__ = [
     "EntitlementGrant",
     "EntitlementWouldBlock",
     "FeatureFlag",
+    "Feedback",
     "HearingProfile",
     "Homework",
     "Item",

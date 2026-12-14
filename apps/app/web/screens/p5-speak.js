@@ -10,6 +10,8 @@ import { SPEAK_SESSION_ITEMS } from './practice-extra.js';
 import { stop as stopTts, preload, getKnownDuration } from '../tts-play.js';
 import { openMic, startRecording, toWav16k, pitchPath, checkSentence, voiceSnapshot, RETRY_WAIT_MS, RETRY_MAX } from '../speak-rec.js';
 import { beginSession, logAttempt, recordVoice } from '../learn-store.js';
+import { mountReportCorner } from '../feedback-ui.js';
+import { questionId } from '../feedback-plan.js';
 import { speakLog, BAND_LABEL } from './p8-complete.js';
 
 export const nd = true;
@@ -182,6 +184,7 @@ export function mount(root, ctx) {
   beginSession('speak');
   preload(ITEMS.map(textOf));
   const face = bindFace($('#nspk-face'), { text: () => textOf(ITEMS[idx]), sound: true, autoplay: false });
+  const offReport = mountReportCorner(root, () => ({ kind: 'speak', id: questionId('speak', textOf(ITEMS[idx])) })); // 구석 '이 문제 알리기'
   const modelBtn = $('#nspk-face [data-n-play]');
   const tell = (t) => { $('#nspk-say').textContent = t; };
 
@@ -357,7 +360,7 @@ export function mount(root, ctx) {
   }
 
   return () => {
-    gone = true; seq += 1;
+    gone = true; seq += 1; offReport();
     commit(take);
     setRecording(false);
     offPitch?.();

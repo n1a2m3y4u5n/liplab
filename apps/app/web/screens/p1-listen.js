@@ -11,6 +11,8 @@ import { beginSession, logAttempt } from '../learn-store.js';
 import STAGES from '../data/listen-stages.json' with { type: 'json' };
 import { vibrateFor } from '../learner.js';
 import { hapticOn } from '../motion.js';
+import { mountReportCorner } from '../feedback-ui.js';
+import { questionId } from '../feedback-plan.js';
 
 export const nd = true;
 
@@ -51,6 +53,7 @@ export function createListenQuiz({ kind, items, exit, done }) {
       if (speed) setSavedSpeed(speed);
       let idx = 0; let judged = false; let timer = 0; let t0 = Date.now();
       const player = bindPlayer(root.querySelector('#lq-player'), { text: () => items[idx].play ?? items[idx].answer, vibrate: () => buzzOn(items) });
+      const offReport = mountReportCorner(root, () => ({ kind, id: questionId(kind, items[idx].answer, items.pid) })); // 구석 '이 문제 알리기'(눌렀을 때만 열림)
       const box = () => root.querySelector('#lq-answers');
       const tiles = () => [...box().querySelectorAll('.n-answer')];
 
@@ -88,7 +91,7 @@ export function createListenQuiz({ kind, items, exit, done }) {
       document.addEventListener('keydown', onKey);
       show();
       return () => {
-        clearTimeout(timer); player.destroy();
+        clearTimeout(timer); player.destroy(); offReport();
         root.removeEventListener('click', onClick);
         document.removeEventListener('keydown', onKey);
       };

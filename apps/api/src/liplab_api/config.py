@@ -68,6 +68,9 @@ DEFAULT_RATE_RULES: dict[str, RateRule] = {
     "support.create.user": RateRule(burst=20, per_sec=20 / 86400),
     "support.upload": RateRule(burst=15, per_sec=15 / 3600),
     "support.lookup": RateRule(burst=20, per_sec=1 / 3),
+    # 피드백(modules/feedback): 계정당 하루 30건 보내기, 30건 글 붙이기
+    "feedback.create": RateRule(burst=30, per_sec=30 / 86400),
+    "feedback.edit": RateRule(burst=30, per_sec=30 / 86400),
     # Claude 문장·대화 생성 (modules/gen): 새로 만들 때만 센다(24시간 캐시에서 나가는 건 공짜). 분당 3회, 하루 30회.
     # 실시간 음성(modules/tts): 새로 만들 때만 센다(캐시는 공짜). 분당 20문장, 하루 400문장.
     "tts.minute": RateRule(burst=20, per_sec=20 / 60),
@@ -287,6 +290,7 @@ class Settings(BaseSettings):
     usage_keep_days: int = 395  # usage events (LOG): 13 months raw, then day totals without ids
     job_retention_days: int = 90  # finished background jobs
     support_token_days: int = 30  # anonymous lookup link TTL
+    feedback_retention_days: int = 365  # 피드백(답이 필요 없는 의견) 보관 기간
     stale_session_hours: int = 2
     review_daily_cap: int = 20
 

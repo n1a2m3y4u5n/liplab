@@ -1,11 +1,13 @@
 // CS1 · 문의하기 (피그마 '설정' 확정 화면): PC는 새 문의와 내 문의를 나란히, 휴대폰·태블릿은 나눠 보기
+// 답이 필요한 1:1(안 됨·계정·결제·오류)만 여기서 받는다. 답 없이 보내는 의견은 '의견 보내기'(feedback-ui.js). 나 목록의 '문의하기'가 이 화면으로 바로 온다.
 // 보내고 나면 화면을 옮기지 않고 그 자리에서 알려 준다. cs-done.js · cs-list.js 도 이 화면을 쓴다.
 // ?state=sample 은 서버 없이 보는 본보기.
 import { nButton, nField, nIcon, esc } from '../nd.js';
 import { toast } from '../components.js';
 import { haptic } from '../motion.js';
 import authClient from '../auth-client.js';
-import { SUPPORT_CATEGORIES, uploadAttachment, createTicket, listTickets, saveLastCreated, readLastCreated } from '../support-client.js';
+import { ASK_CATEGORIES, uploadAttachment, createTicket, listTickets, saveLastCreated, readLastCreated } from '../support-client.js';
+import { hasNewAnswer, markAnswersSeen } from '../feedback-store.js';
 import { nsHead, nsRow2, nsCells, nsToggle, nsAsk, setFieldError, EMAIL_RE } from './nd-settings.js';
 
 export const nd = true;
@@ -23,24 +25,25 @@ const mails = { value: '' }; // 화면을 오가도 적은 이메일을 기억�
 const TABS = [{ value: 'new', label: '새 문의' }, { value: 'mine', label: '내 문의' }];
 const start = (ctx) => {
   const c = ctx?.query?.get('category');
-  return SUPPORT_CATEGORIES.some((x) => x.id === c) ? c : 'usage';
+  return ASK_CATEGORIES.some((x) => x.id === c) ? c : 'usage';
 };
 
 const item = (t) => nsRow2({ label: justSent.has(t.id) ? STATUS.sent : STATUS[t.status] ?? '확인하고 있어요', value: t.title, href: t.href ?? `#/help/inquiries/${encodeURIComponent(t.id)}` });
 
 export function view(ctx, tab = 'new') {
   return `<div class="n-page ns-page ns-contact-page">
-    ${nsHead({ title: '문의하기', back: '#/settings/help' })}
+    ${nsHead({ title: '문의하기', back: '#/settings' })}
     <div class="ns-contact">
       ${nsToggle({ options: TABS, value: tab, label: '새 문의와 내 문의', id: 'cs-tab', cls: 'ns-only-narrow' })}
       <div class="ns-two">
         <form class="ns-contact__form${tab === 'mine' ? ' is-off' : ''}" id="cs-form" novalidate>
-          <div class="ns-group"><h2 class="n-t-card ns-only-wide">무엇을 도와드릴까요?</h2>${nsCells({ options: SUPPORT_CATEGORIES.map((c) => ({ value: c.id, label: c.label })), value: start(ctx), label: '무엇을 도와드릴까요?', id: 'cs-cat', n: 3 }).replace('ns-cells', 'ns-cells ns-cats')}</div>
+          <div class="ns-group"><h2 class="n-t-card ns-only-wide">무엇을 도와드릴까요?</h2>${nsCells({ options: ASK_CATEGORIES.map((c) => ({ value: c.id, label: c.label })), value: start(ctx), label: '무엇을 도와드릴까요?', id: 'cs-cat', n: 3 }).replace('ns-cells', 'ns-cells ns-cats')}</div>
           <div class="n-field"><label class="n-field__label" for="cs-body">내용</label><textarea class="n-input ns-area" id="cs-body" maxlength="2000" placeholder="편하게 적어 주세요."></textarea></div>
           <div class="ns-rows" id="cs-mail-row">${mailRow()}</div>
           <div class="ns-shots" id="cs-shots" hidden></div>
           <div class="n-btns">${nButton({ label: '그림 붙이기', id: 'cs-add' })}${nButton({ label: '문의 보내기', kind: 'main', id: 'cs-send' })}</div>
           <input type="file" id="cs-file" accept="image/png,image/jpeg,image/webp" hidden/>
+          <button type="button" class="ns-small" id="cs-to-feedback">답이 필요 없는 의견은 '의견 보내기'로</button>
         </form>
         <section class="ns-contact__list ns-mine${tab === 'mine' ? '' : ' is-off'}" id="cs-mine" aria-labelledby="cs-mine-t"><h2 class="n-t-card ns-only-wide" id="cs-mine-t">내 문의</h2><div id="cs-list" aria-live="polite"></div></section>
       </div>
@@ -60,8 +63,20 @@ export function bindContact(root, ctx) {
   const shots = []; // [{ id, claimToken, filename, url }]
 
   /* 내 문의 */
+  const visible = () => $('#cs-mine').offsetParent !== null;
+  /** '내 문의 2건' · 답이 왔는데 열어 보지 않은 것이 있으면 점. 내 문의가 보이는 동안 본 것으로 친다 */
+  const paintCount = (items) => {
+    const n = items.length; const fresh = hasNewAnswer(items);
+    const tab = $('#cs-tab [data-value="mine"]');
+    const dot = fresh && !visible() ? '<span class="fb-dot" aria-hidden="true"></span><span class="sr-only"> 새 답이 있어요</span>' : '';
+    if (tab) tab.innerHTML = `내 문의${n ? ` ${n}건` : ''}${dot}`;
+    $('#cs-mine-t').innerHTML = `내 문의${n ? ` ${n}건` : ''}`;
+    if (visible()) markAnswersSeen(items);
+  };
+  let lastItems = [];
   const paintList = (items, foot = '') => {
     if (!alive) return;
+    lastItems = items; paintCount(items);
     list.innerHTML = `${items.length ? `<div class="ns-rows">${items.map(item).join('')}</div>` : '<p class="n-t-body ns-mine__empty">보낸 문의가 아직 없어요.</p>'}${foot}`;
   };
   const guest = () => {
@@ -86,9 +101,12 @@ export function bindContact(root, ctx) {
   /* 나눠 보기 (휴대폰·태블릿) */
   const showTab = (tab) => {
     form.classList.toggle('is-off', tab !== 'new'); $('#cs-mine').classList.toggle('is-off', tab !== 'mine');
+    paintCount(lastItems);
     $('#cs-tab').querySelectorAll('.n-pick__opt').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === tab)));
   };
   $('#cs-tab').addEventListener('n-pick', (e) => { haptic('select'); showTab(e.detail.value); });
+
+  $('#cs-to-feedback').addEventListener('click', () => { haptic('select'); import('../feedback-ui.js').then((m) => m.openFeedbackSheet({ entry: 'menu' })); });
 
   /* 적기 */
   const ready = () => { if (sent) { sent = false; send.disabled = false; } };

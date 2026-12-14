@@ -40,7 +40,6 @@ const AUTO_EXCLUDED_PATHS = new Set([
   '/settings/homework',
   '/settings/plans',
   '/settings/account',
-  '/settings/help',
 ]);
 
 // 시간이 흐르거나 시작 전 화면이 있는 놀이·랭킹전: 시작 전 화면에서만 자동 표시

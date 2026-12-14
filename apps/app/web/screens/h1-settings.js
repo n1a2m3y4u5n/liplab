@@ -7,6 +7,11 @@ import { haptic } from '../motion.js';
 import { applyLearning } from '../learn-store.js';
 import authClient from '../auth-client.js';
 import { nsHead, nsRow, sizeName, bindPrefs, userName } from './nd-settings.js';
+import { versionLine, mountVersion } from './s7-version.js';
+import { listTickets } from '../support-client.js';
+import { hasNewAnswer } from '../feedback-store.js';
+import { isExhibit } from '../exhibit.js';
+import { devNow } from '../review.js';
 
 export const nd = true;
 
@@ -15,13 +20,16 @@ let bell = { on: false, perm: 'prompt', kind: 'web' };
 let bellDenied = false; // 방금 켜 보려다 거절됐을 때
 const DEV = () => { try { return new URLSearchParams(location.search).get('dev') === '1' || localStorage.getItem('liplab.dev') === '1'; } catch { return false; } };
 
+/** 답이 왔는데 아직 열어 보지 않은 문의가 있는지(화면을 연 뒤 한 번 확인). 있으면 문의하기 줄에 점 */
+let newAnswer = false;
 const rows = () => [
   { icon: 'listen', label: '내 듣기 정보', href: '#/settings/profile' },
   { icon: 'view', label: '보기·접근성', note: sizeName(), href: '#/settings/accessibility' },
   { icon: 'homework', label: '숙제', href: '#/settings/homework' },
   { icon: 'plan', label: '요금제', href: '#/settings/plans' },
-  { icon: 'help', label: '문의 및 리뷰', href: '#/settings/help' },
+  { icon: 'help', label: '문의하기', href: '#/help/contact?from=/settings', dot: newAnswer },
 ];
+const rowHtml = (r) => nsRow(r).replace('</span>', `</span>${r.dot ? '<span class="fb-dot" aria-hidden="true"></span><span class="sr-only">새 답이 있어요</span>' : ''}`);
 
 /** 스위치 아래 한 줄 안내(굵은 이름 + 작은 설명 줄이 아니라 따로 놓은 한 줄) */
 function bellNote() {
@@ -45,10 +53,13 @@ export function render() {
     <h1 class="sr-only">프로필과 설정</h1>
     ${nsHead({ back: '#/today' })}
     <a class="ns-me" href="#/settings/account">${nMePhoto('ns-me__photo', loginProvider(authClient.getCachedSession()))}<span class="ns-me__text"><strong class="ns-me__name n-t-title" id="h1-name">${esc(userName())}</strong><span class="n-t-sub n-c-sub">내 계정 보기</span></span>${nIcon('more', { cls: 'ns-me__more' })}</a>
+    ${isExhibit() ? '' : `<button type="button" class="ns-feedback" id="h1-feedback">${nIcon('inquiry')}<span>의견 보내기</span></button>`}
     <div class="ns-two">
       <section class="ns-col" aria-label="바로 바꾸기"><div class="ns-tiles" id="h1-tiles">${tiles()}</div><div id="h1-bellnote" class="ns-bellbox">${bellNote()}</div>${DEV() ? nButton({ label: '1분 뒤 알림 시험(개발용)', id: 'h1-dev', cls: 'ns-bellnote__btn' }) : ''}</section>
-      <nav class="ns-rows" aria-label="설정">${rows().map(nsRow).join('')}</nav>
+      <nav class="ns-rows" id="h1-rows" aria-label="설정">${rows().map(rowHtml).join('')}</nav>
     </div>
+    ${DEV() ? nButton({ label: '리뷰 요청 바로 띄우기(개발용)', id: 'h1-rv', cls: 'ns-bellnote__btn' }) : ''}
+    ${versionLine()}
   </div>`;
 }
 
@@ -62,6 +73,11 @@ export function mount(root, ctx) {
   };
   const refresh = async () => { const st = await notifyStatus(); if (!alive) return; bell = st; if (st.on) bellDenied = false; paint(); };
   refresh();
+  const offVersion = mountVersion(root);
+  // 새 답 점: 로그인한 사람만, 한 번만 물어본다(실패해도 조용히 점 없음)
+  if (authClient.getCachedSession().authenticated && !isExhibit()) {
+    listTickets().then((list) => { if (!alive) return; const was = newAnswer; newAnswer = hasNewAnswer(list || []); if (newAnswer !== was) root.querySelector('#h1-rows').innerHTML = rows().map(rowHtml).join(''); }).catch(() => {});
+  }
   const offPrefs = bindPrefs(root, (k) => { if (k === 'vib') paint('[data-ns-pref="vib"]'); });
   const onSwitch = async (e) => {
     if (e.target.id !== 'h1-bell') return;
@@ -74,6 +90,13 @@ export function mount(root, ctx) {
   };
   const onClick = async (e) => {
     if (e.target.closest('#h1-os')) { await openOsSettings(); return; }
+    if (e.target.closest('#h1-feedback')) { haptic('select'); import('../feedback-ui.js').then((m) => m.openFeedbackSheet({ entry: 'menu' })); return; }
+    if (e.target.closest('#h1-rv')) {
+      const r = await devNow();
+      if (r.card) { import('../feedback-ui.js').then((m) => m.openFeedbackSheet({ entry: 'menu' })); return; }
+      const b = root.querySelector('#h1-rv span'); if (b) b.textContent = r.ok ? '리뷰 창을 요청했어요(뜰지는 구글이 정해요)' : '이 기기에서는 쓸 수 없어요';
+      return;
+    }
     if (e.target.closest('#h1-dev')) {
       const r = await devSoon(1);
       const b = root.querySelector('#h1-dev');
@@ -88,5 +111,5 @@ export function mount(root, ctx) {
   const paintName = (snap) => { const n = userName(snap); name.textContent = n; setShellUser({ name: n, provider: loginProvider(snap) }); };
   const offAuth = authClient.subscribe(paintName);
   authClient.getSession();
-  return () => { alive = false; offPrefs(); offAuth(); document.removeEventListener('visibilitychange', onVisible); root.removeEventListener('n-switch', onSwitch); root.removeEventListener('click', onClick); };
+  return () => { alive = false; offVersion?.(); offPrefs(); offAuth(); document.removeEventListener('visibilitychange', onVisible); root.removeEventListener('n-switch', onSwitch); root.removeEventListener('click', onClick); };
 }
