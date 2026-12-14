@@ -15,6 +15,9 @@ SR = 16000
 VAR = Path(sys.argv[1])
 texts = json.load(open(VAR / 'texts.json', encoding='utf-8'))
 ID_WRONG = {t['id']: t['wrong'] for t in texts}
+ID_TARGET = {t['id']: t.get('target', t['id']) for t in texts}
+import os
+ONLY = os.environ.get('ONLY_CONDS')
 
 
 def load_words(path):
@@ -72,10 +75,10 @@ if __name__ == '__main__':
     for v in voices:
         for t in texts:
             if t['id'] not in words[v]: continue
-            others = [words[v2][k] for v2 in voices if v2 != v for k in words[v2] if k.split('.')[0] != t['id'].split('.')[0] and not ID_WRONG[k]]
+            others = [words[v2][k] for v2 in voices if v2 != v for k in words[v2] if ID_TARGET[k] != ID_TARGET[t['id']] and not ID_WRONG[k]]
             rng = np.random.default_rng(zlib.crc32(f"{v}|{t['id']}".encode())); pick = rng.choice(len(others), 4, replace=False)
             talkers = [others[i] for i in pick]
-            for cond in (WRONG_CONDS if t['wrong'] else CORRECT_CONDS):
+            for cond in ([c for c in (WRONG_CONDS if t['wrong'] else CORRECT_CONDS) if not ONLY or c in ONLY.split(',')]):
                 c = CODEC_BASE.get(cond, cond)
                 y = make(words[v][t['id']], c, zlib.crc32(f"{v}|{t['id']}|{c}".encode()), talkers)
                 d = VAR / 'takes' / cond / v; d.mkdir(parents=True, exist_ok=True)
