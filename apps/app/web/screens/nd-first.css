@@ -304,3 +304,22 @@ html[data-reduce-motion="true"] :is(.nf-loud__move, .nf-loud__bar, .nf-hear__tim
 @media (hover: hover) { .nf-legal__a:hover { color: var(--n-blue); } }
 .nf-legal + .nf-or { margin-top: 16px; }
 .nf-social + .nf-legal { margin-top: -4px; }
+
+/* ---------- 로그인 첫 화면(au-start): 위아래 두 덩어리 ---------- */
+.nf-gate { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.nf-gate__hero { flex: 55 1 auto; min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: calc(var(--n-top, 0px) + 24px) var(--n-pad-x) 16px; text-align: center; }
+.nf-gate__logo { display: block; width: auto; height: 76px; }
+.nf-gate__line { margin: 0; font-size: var(--n-fs-card); font-weight: 700; line-height: 1.4; letter-spacing: -0.03em; color: var(--n-ink); text-wrap: balance; }
+.nf-gate__doka { display: block; margin-top: 12px; line-height: 0; }
+.nf-gate__bottom { flex: 45 0 auto; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px var(--n-pad-x) calc(var(--n-safe-b) + 20px); }
+.nf-gate .nf-auth__body { gap: 12px; }
+@media (min-width: 600px) {
+  .nf-gate { align-items: center; }
+  .nf-gate__hero, .nf-gate__bottom { width: 100%; max-width: 440px; padding-inline: 0; }
+  .nf-gate__logo { height: 88px; }
+  .nf-gate__bottom { padding-bottom: 48px; }
+  .nf-gate .nf-auth__body { gap: 16px; }
+}
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .nf-auth.nf-gate { display: flex; grid-template-columns: none; }
+}
