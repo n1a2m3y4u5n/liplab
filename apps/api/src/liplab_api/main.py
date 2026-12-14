@@ -44,6 +44,8 @@ from .modules.speaking.router import router as speaking_router
 from .modules.training.router import router as training_router
 from .modules.training.service import KeyedLocks
 from .observability import init_error_reporting
+from .modules.legal.contact import router as contact_page
+from .modules.legal.pages import router as legal_pages
 from .webpages import router as web_pages
 from .security import logging as security_logging
 from .security.audit import AuditWriter
@@ -128,6 +130,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     ):
         api.include_router(router)
     app.include_router(api)
-    for pages in (account_delete_page, email_pages, web_pages):  # public pages outside /api/v1
+    for pages in (account_delete_page, email_pages, web_pages, legal_pages, contact_page):  # public pages outside /api/v1
         app.include_router(pages)
     return app

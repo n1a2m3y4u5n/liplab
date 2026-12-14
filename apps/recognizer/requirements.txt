@@ -1,0 +1,7 @@
+# GPU recognizer (Windows desk, RTX 3060). Licenses: faster-whisper MIT, CTranslate2 MIT, Whisper weights MIT (commercial use OK).
+faster-whisper==1.2.1
+ctranslate2==4.9.3
+numpy
+huggingface_hub
+nvidia-cublas-cu12
+nvidia-cudnn-cu12==9.*

@@ -456,7 +456,10 @@ export function mountVoyage(svg, { view = 'panel', first = 'surf', hold = false 
     st.t += dt;
     st.speed += (cfg.wave - st.speed) * Math.min(1, dt * 1.4);
     st.off += dt * st.speed;
-    if (hold) { st.p = 0.5 + 0.05 * Math.sin(st.t * 0.35); return; } // 머무는 화면(반가워요): 가운데에서 파도만 탄다
+    if (hold) { // 머무는 화면(반가워요): 왼쪽에서 서핑해 들어와(0.9초) 가운데에서 파도만 탄다. 잔잔할 때는 처음부터 가운데
+      const k = st.calm ? 1 : Math.min(1, st.t / 0.9), e = 1 - (1 - k) ** 3;
+      st.p = 0.16 + (0.5 - 0.16) * e + 0.05 * Math.sin(st.t * 0.35) * e; return;
+    }
     st.p += dt / cfg.dur;
     if (st.p >= 1) { st.v = ORDER[(ORDER.indexOf(st.v) + 1) % ORDER.length]; st.p = 0; }
     s.pan(st.v, dt);

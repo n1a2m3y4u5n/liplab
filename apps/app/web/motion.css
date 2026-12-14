@@ -215,3 +215,21 @@ html.mo-rm .n-over.is-leaving, html.mo-rm .n-over.is-leaving .n-win { animation-
 :is(.n-btn.is-main, .n-round:not(.is-white)):not(:disabled):not([aria-disabled="true"]):active { transform: translateY(1px) scale(0.99); background: var(--n-raise-blue-face); box-shadow: var(--n-raise-blue-down); }
 html.mo-rm :is(.n-btn, .n-sq, .n-playbtn, .n-pick__opt, .np-pair, .ns-me, .nr-jamo, .n-round, .n-gear, .n-answer, .nc-item, .ns-size) { transform: none !important; }
 
+/* ---------- 10. 로그인 → 반가워요 (한 번에 이어지는 전환) ----------
+   이메일 로그인(앱 안): 로그인 화면의 파도 띠가 화면 가득 펼쳐지며 반가워요의 파도가 되고(520ms), 양식은 그 밑으로 물러난다.
+   인사 글·단추는 파도가 거의 펼쳐진 뒤 올라온다. 사진은 늘이지 않고 잘라 쓴다(cover).
+   소셜 로그인(페이지 새로 열림): 대기 화면부터 파도 바탕색(index.html boot-hello), 파도 장면이 그 위로 떠오르고 도카는 왼쪽에서 서핑해 들어온다 */
+html.mo-vt-active:not(.mo-rm) .nf-wave { view-transition-name: nf-sea; }
+::view-transition-group(nf-sea) { animation-duration: 520ms; animation-timing-function: var(--mo-ease-move); }
+::view-transition-old(nf-sea), ::view-transition-new(nf-sea) { height: 100%; object-fit: cover; mix-blend-mode: normal; }
+/* 두 파도 사진(띠의 튜브 도카 · 반가워요의 서핑 도카)은 처음 0.16초에만 바꿔 끼워, 커지는 동안 도카 둘이 겹쳐 보이지 않게 */
+::view-transition-old(nf-sea) { animation: mo-fade-out 160ms var(--mo-ease-in) both; }
+::view-transition-new(nf-sea) { animation: mo-fade-in 160ms var(--mo-ease-out) both; }
+/* 파도가 펼쳐지는 동안 그 아래 드러나는 반가워요 바탕은 바다색으로(연한 띠가 번쩍이지 않게) */
+html.mo-vt-active .nf-done { background: var(--n-blue-press); }
+.nf-done__hello:not(:empty), .nf-done__go:not([hidden]) { --mo-y: 12px; animation: nf-hello-in 360ms var(--mo-ease-out) 320ms both; }
+.nf-done__go:not([hidden]) { animation-delay: 420ms; }
+@keyframes nf-hello-in { from { opacity: 0; transform: translate3d(0, var(--mo-y), 0); } }
+html.boot-hello .nf-done .nf-wave { animation: nf-sea-in 480ms var(--mo-ease-out) both; }
+@keyframes nf-sea-in { from { opacity: 0; transform: translate3d(0, 24px, 0); } }
+html.mo-rm .nf-done__hello:not(:empty), html.mo-rm .nf-done__go:not([hidden]), html.mo-rm.boot-hello .nf-done .nf-wave { animation: mo-fade-in 200ms var(--mo-ease-out) both !important; }
