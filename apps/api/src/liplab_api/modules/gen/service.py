@@ -187,7 +187,11 @@ def extract_json(text: str) -> dict[str, Any]:
 
 
 def _s(v: Any, n: int) -> str:
-    return (v.strip() if isinstance(v, str) else "")[:n]
+    # Model output, like user input, is scrubbed of control chars and '<'/'>' (_CTRL) so a reply can never carry markup
+    # or a script into any client that renders it as HTML. Mirrors clean() for the input side.
+    if not isinstance(v, str):
+        return ""
+    return " ".join(_CTRL.sub(" ", v).split())[:n]
 
 
 def build_out(raw: dict[str, Any], want: int, model: str, norm: dict[str, Any]) -> SituationOut:
