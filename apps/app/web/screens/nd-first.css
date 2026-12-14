@@ -66,9 +66,9 @@ div.nf-form { gap: 12px; } /* 단추만 있는 묶음 */
    로고는 왼쪽에 고정, 글자는 단추 가운데. 세 단추는 높이·모서리가 같다(.n-btn). */
 .nf-social { display: flex; flex-direction: column; gap: 8px; }
 @media (min-width: 600px) { .nf-social { gap: 12px; } }
-.nf-social .n-btn { position: relative; width: 100%; min-height: 56px; padding-inline: 52px; border-radius: 12px; background: var(--nf-co-bg); color: var(--nf-co-ink); box-shadow: inset 0 0 0 1px var(--nf-co-line, transparent); font-size: var(--n-fs-btn); transition: filter 120ms var(--n-ease); }
-.nf-social .nf-co-logo { position: absolute; left: 20px; top: 50%; translate: 0 -50%; flex: none; }
-.nf-social .n-btn[data-provider="naver"] .nf-co-logo { left: 22px; } /* N은 16px: 다른 로고(20px)와 가운데 선을 맞춘다 */
+.nf-social .n-btn { position: relative; width: 100%; min-height: 52px; padding: 0 56px; border-radius: 8px; font-weight: 500; background: var(--nf-co-bg); color: var(--nf-co-ink); box-shadow: inset 0 0 0 1px var(--nf-co-line, transparent); font-size: 1rem; transition: filter 120ms var(--n-ease); }
+.nf-social .nf-co-logo { position: absolute; left: 24px; top: 50%; translate: 0 -50%; flex: none; }
+.nf-social .n-btn[data-provider="naver"] .nf-co-logo { left: 26px; } /* N은 16px: 다른 로고(20px)와 가운데 선을 맞춘다 */
 .nf-social .n-btn[data-provider="kakao"] { --nf-co-bg: #FEE500; --nf-co-ink: rgba(0, 0, 0, 0.85); }
 .nf-social .n-btn[data-provider="naver"] { --nf-co-bg: #03C75A; --nf-co-ink: #FFFFFF; }
 .nf-social .n-btn[data-provider="google"] { --nf-co-bg: #FFFFFF; --nf-co-ink: #1F1F1F; --nf-co-line: #747775; }
@@ -282,3 +282,17 @@ html.mo-rm .nf-hand { animation: nf-hand-calm 2400ms ease-in-out both !important
 
 @media (prefers-reduced-motion: reduce) { .nf-loud__move, .nf-loud__bar, .nf-hear__time { transition: none; } }
 html[data-reduce-motion="true"] :is(.nf-loud__move, .nf-loud__bar, .nf-hear__time) { transition: none; }
+
+/* 최근 사용: 단추 안 오른쪽 끝, 꼬리가 왼쪽을 가리키는 검은 말풍선 */
+.nf-recent { position: absolute; right: 10px; top: 50%; translate: 0 -50%; padding: 5px 10px; border-radius: 8px; background: #1F2329; color: #FFFFFF; font-size: 0.8125rem; font-weight: 500; line-height: 1.2; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); pointer-events: none; }
+.nf-recent::before { content: ""; position: absolute; left: -5px; top: 50%; translate: 0 -50%; border: 5px solid transparent; border-left: 0; border-right-color: #1F2329; }
+@media (max-width: 359.98px) { .nf-recent { padding: 4px 7px; font-size: 0.75rem; right: 6px; } .nf-recent::before { display: none; } }
+/* 다른 방법으로 로그인: 가는 선 + 둥근 아이콘 단추(이메일) */
+.nf-or + .nf-alts { margin-top: 12px; }
+.nf-alts { display: flex; justify-content: center; gap: 20px; }
+.nf-alt { display: grid; justify-items: center; gap: 4px; min-width: 56px; color: var(--n-ink); text-decoration: none; }
+.nf-alt__btn { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; box-shadow: inset 0 0 0 1px #747775; background: #FFFFFF; color: var(--n-ink); transition: filter 120ms var(--n-ease); }
+.nf-alt__t { font-size: var(--n-fs-sub); color: var(--n-ink-sub); }
+.nf-alt:active .nf-alt__btn { filter: brightness(0.93); }
+@media (hover: hover) { .nf-alt:hover .nf-alt__btn { filter: brightness(0.96); } }
+.nf-social + .nf-or { margin-top: 16px; }

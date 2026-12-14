@@ -6,7 +6,7 @@ import { say, stop as stopTts, preload } from '../tts-play.js';
 import { haptic } from '../motion.js';
 import { applyLearning } from '../learn-store.js';
 import { store, saveShared } from './dc3-extra.js';
-import { josa, recordState, blankCard, dotLine } from './t4-records.js';
+import { josa, recordState, blankCard } from './t4-records.js';
 
 export const nd = true;
 
@@ -58,13 +58,13 @@ const big = (w) => {
   return words.map((t, k) => (w.word === -1 || w.word === k ? `<mark>${esc(t)}</mark>` : `<span>${esc(t)}</span>`)).join(' ');
 };
 const listHtml = (list, id) => list.map((w) => `<button type="button" class="nr-pickword" data-w="${w.id}" aria-pressed="${w.id === id}">${esc(w.text)}</button>`).join('');
-const cardHtml = (w) => `<div class="nr-word__say"><h2 class="nr-word__text n-t-title">${big(w)}</h2><p class="n-t-body n-c-sub">${esc(w.line)}</p></div>
+const cardHtml = (w) => `<div class="nr-word__say"><h2 class="nr-word__text n-t-title">${big(w)}</h2><p class="n-t-body-b">${esc(w.line)}</p></div>
   <div class="nr-word__wave">${waves(w)}</div>
   <div class="nr-word__acts">${nRound({ label: `${w.text} 듣기`, id: 'nr-play' })}${nButton({ label: '이제 알아요', icon: 'check', id: 'nr-know', cls: 'nr-line' })}</div>`;
 const pagerHtml = (list, i) => `<button type="button" class="n-sq" data-step="-1" aria-label="앞의 말"${list.length < 2 ? ' disabled' : ''}>${nIcon('back')}</button><p class="n-t-body-b n-num" aria-live="polite">${list.length}개 중 ${i + 1}번째</p><button type="button" class="n-sq" data-step="1" aria-label="다음 말"${list.length < 2 ? ' disabled' : ''}>${nIcon('more')}</button>`;
 
-const EMPTY = () => blankCard({ title: '놓친 말이 여기에 모여요', text: '연습하다 놓친 말을 <br class="nr-phone">다시 들어 볼 수 있어요', art: dotLine() });
-const ALL = () => blankCard({ title: '이제 모두 알아요', text: '새로 놓친 말이 생기면 여기에 모여요', art: dotLine(), start: false });
+const EMPTY = () => blankCard({ title: '놓친 말이 여기에 모여요', text: '연습하다 놓친 말을 <br class="nr-phone">다시 들어 볼 수 있어요', art: `<span class="nr-blank__art">${nIcon('hard', { size: 72 })}</span>` });
+const ALL = () => blankCard({ title: '이제 모두 알아요', text: '새로 놓친 말이 생기면 여기에 모여요', art: `<span class="nr-blank__art">${nIcon('check', { size: 64 })}</span>`, start: false });
 
 function body(ctx, id) {
   const state = recordState(ctx);
