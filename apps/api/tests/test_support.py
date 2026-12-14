@@ -78,9 +78,9 @@ def test_anonymous_ticket_lookup_encryption_and_expiry(h: Harness) -> None:
     assert "보청기 연결".encode() not in raw
     assert created["lookupToken"].encode() not in raw
 
-    # Mail job queued in jobs table
-    jobs = h.sql("SELECT kind, status FROM jobs")
-    assert ("mail.send", "queued") in jobs
+    # The server sends no mail (the operator writes back by hand): no mail job, the address was asked for and kept sealed
+    assert h.sql("SELECT count(*) FROM jobs WHERE kind = 'mail.send'")[0][0] == 0
+    assert created["email"] == "guest-help@example.com" and created["wantsEmail"] is True
 
     # Lookup succeeds with ticketNo + token; includeAppInfo=False so appInfo is None
     lk = anon.post("/support/lookup", {"ticketNo": created["ticketNo"], "token": created["lookupToken"]})
@@ -142,6 +142,8 @@ def test_logged_in_ticket_staff_reply_idor_export_and_purge(h: Harness, user: Us
     assert len(det2["messages"]) == 2
     assert det2["messages"][1]["authorRole"] == "staff"
     assert "고쳤어요" in det2["messages"][1]["body"]
+    # the answer lives in the app; the server queues no mail for it
+    assert h.sql("SELECT count(*) FROM jobs WHERE kind = 'mail.send'")[0][0] == 0
 
     # User adds follow-up -> reopens to 'open'
     assert user.post(f"/support/tickets/{tid}/messages", {"body": "고맙습니다, 잘 돼요!"}).status_code == 201

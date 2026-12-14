@@ -124,3 +124,19 @@ def test_recorded_consent_version_matches_the_published_documents() -> None:
     from liplab_api.modules.auth.service import TERMS_VERSION
 
     assert DOCS["terms"].current.key == DOCS["privacy"].current.key == TERMS_VERSION
+
+
+def test_public_html_pages_forbid_proxy_script_injection(h: Harness) -> None:
+    for path in ("/terms", "/privacy", "/contact", "/terms/history", "/account/delete"):
+        r = h.client.get(path)
+        assert "no-transform" in r.headers["cache-control"], path
+    assert "no-transform" not in h.client.get("/legal/legal.css").headers["cache-control"]
+
+
+def test_contact_needs_an_email_and_sends_no_mail(h: Harness) -> None:
+    r = _send(h, email="")  # signed out: there is no app account to read the answer in
+    assert r.status_code == 422 and "이메일 주소를 다시 확인해 주세요" in r.text
+    assert h.sql("SELECT count(*) FROM support_tickets")[0][0] == 0
+    assert _send(h).status_code == 200
+    assert h.sql("SELECT wants_email FROM support_tickets") == [(1,)]
+    assert h.sql("SELECT count(*) FROM jobs WHERE kind = 'mail.send'")[0][0] == 0

@@ -10,7 +10,7 @@ from ...schemas import ApiModel
 from ..auth.schemas import _email
 
 SupportCategory = Literal["usage", "bug", "billing", "account", "suggestion", "other"]
-SupportStatus = Literal["open", "in_progress", "answered"]
+SupportStatus = Literal["open", "in_progress", "answered", "closed"]
 
 
 class AttachmentUploadOut(ApiModel):
@@ -33,7 +33,12 @@ class AppInfoIn(ApiModel):
 
 
 class TicketCreateIn(ApiModel):
-    email: str
+    """로그인한 사람: 기본은 앱 '내 문의'에서 답을 받아요. wantsEmail=true 일 때만 email 이 필요해요.
+    로그인 전(비로그인) 문의는 앱에서 답을 볼 수 없어 email 이 꼭 필요해요(wantsEmail 는 무시, 항상 true).
+    옛 클라이언트: wantsEmail 없이 email 만 보내면 wantsEmail=true 로 봐요."""
+
+    email: str | None = None
+    wants_email: bool | None = None
     category: SupportCategory
     title: str = Field(min_length=1, max_length=120)
     body: str = Field(min_length=1, max_length=2000)
@@ -41,7 +46,10 @@ class TicketCreateIn(ApiModel):
     include_app_info: bool = False
     app_info: AppInfoIn | None = None
 
-    _v_email = field_validator("email")(_email)
+    @field_validator("email")
+    @classmethod
+    def _v_email(cls, v: str | None) -> str | None:
+        return _email(v) if v else None  # 빈 칸은 '주소 없음'
 
 
 class TicketCreatedOut(ApiModel):
@@ -49,7 +57,8 @@ class TicketCreatedOut(ApiModel):
     ticket_no: str
     category: SupportCategory
     status: SupportStatus
-    email: str
+    email: str | None = None
+    wants_email: bool
     created_at: datetime
     lookup_token: str
     lookup_expires_at: datetime
@@ -61,6 +70,7 @@ class TicketSummaryOut(ApiModel):
     category: SupportCategory
     title: str
     status: SupportStatus
+    wants_email: bool
     created_at: datetime
     updated_at: datetime
     message_count: int
@@ -86,7 +96,8 @@ class TicketDetailOut(ApiModel):
     category: SupportCategory
     title: str
     status: SupportStatus
-    email: str
+    email: str | None = None
+    wants_email: bool
     app_info: dict | None = None
     created_at: datetime
     updated_at: datetime
