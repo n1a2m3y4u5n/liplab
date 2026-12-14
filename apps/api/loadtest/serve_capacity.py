@@ -37,5 +37,9 @@ class MockGen:
         )
 
 
-serve.app.api.state.gen_client = MockGen()
+_mock = MockGen()
+# Works with any serve.py: the generator route asks get_client() for its client.
+from liplab_api.modules.gen import router as _gen_router  # noqa: E402
+
+_gen_router.get_client = lambda app, settings: _mock
 app = serve.app

@@ -5,10 +5,30 @@
 #   - "liplab_owner" (new, LOGIN, password in secrets\pg-owner.pw) owns the database and every table. Only the
 #     migration step (alembic, run-api.ps1) uses it, through secrets\migrate.env (LIPLAB_MIGRATE_DATABASE_URL).
 #   - "liplab" (the API) may only SELECT/INSERT/UPDATE/DELETE rows and use sequences. No DDL, no TRUNCATE, no new
-#     schemas or temp tables, at most 30 connections, and server-side time limits on every statement.
+#     schemas or temp tables, and server-side time limits on every statement. No per-role connection limit: the API
+#     pool (LIPLAB_DB_POOL_SIZE + LIPLAB_DB_MAX_OVERFLOW = 40) and postgresql.conf max_connections already bound it,
+#     and a role limit below the pool turned load into 500s (capacity test 2026-12-14).
+# PRECONDITION: desk\scripts\run-api.ps1 must be the version that migrates with secrets\migrate.env. An older
+# run-api.ps1 migrates as the app role and a deploy with a new migration then fails to start (outage 2026-12-14
+# 20:53-20:58, when another deploy overwrote the scripts). The script refuses to run without that run-api.ps1.
+#   -Undo : give everything back to "liplab" (the state before), keep liplab_owner without objects.
 # Back up first (backup-db.ps1). Prints no secrets.
-param([int]$Port = 5432)
+param([int]$Port = 5432, [switch]$Undo)
 . "$PSScriptRoot\lib.ps1"
+if ($Undo) {
+  $env:PGPASSWORD = (Get-Content -LiteralPath "$Root\secrets\pg-admin.pw" -Raw).Trim()
+  $u1 = "alter database liplab owner to liplab; alter role liplab reset all; alter role liplab connection limit -1; grant connect, temporary on database liplab to public;"
+  $u2 = "reassign owned by liplab_owner to liplab; alter schema public owner to pg_database_owner;"
+  $u1 | & "$PgBin\psql.exe" -h 127.0.0.1 -p $Port -U postgres -d postgres -v ON_ERROR_STOP=1 -q -f - | Out-Null; $a = $LASTEXITCODE
+  $u2 | & "$PgBin\psql.exe" -h 127.0.0.1 -p $Port -U postgres -d liplab -v ON_ERROR_STOP=1 -q -f - | Out-Null; $b = $LASTEXITCODE
+  Remove-Item Env:PGPASSWORD
+  Remove-Item "$Root\secrets\migrate.env" -ErrorAction SilentlyContinue
+  "undo: postgres exit $a, liplab exit $b (0 = ok); liplab owns everything again, role limits cleared"
+  exit ($a + $b)
+}
+if (-not (Select-String -Path "$Root\scripts\run-api.ps1" -Pattern 'migrate.env' -Quiet)) {
+  throw 'scripts\run-api.ps1 does not migrate with secrets\migrate.env yet - deploy the task-SEC run-api.ps1 first'
+}
 $secrets = Join-Path $Root 'secrets'
 $adminPw = "$secrets\pg-admin.pw"; $ownerPw = "$secrets\pg-owner.pw"; $appPw = "$secrets\pg-app.pw"
 if (-not (Test-Path $ownerPw)) { Set-Content -LiteralPath $ownerPw -Value (New-Password) -NoNewline -Encoding ASCII }
@@ -26,7 +46,7 @@ $roleSql = if ("$exists" -match '1') { "alter role liplab_owner login password '
 Invoke-Sql 'postgres' $roleSql
 Invoke-Sql 'postgres' @"
 alter database liplab owner to liplab_owner;
-alter role liplab nosuperuser nocreatedb nocreaterole noreplication nobypassrls connection limit 30;
+alter role liplab nosuperuser nocreatedb nocreaterole noreplication nobypassrls connection limit -1;
 alter role liplab set statement_timeout = '15s';
 alter role liplab set lock_timeout = '5s';
 alter role liplab set idle_in_transaction_session_timeout = '60s';
