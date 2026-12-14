@@ -3880,6 +3880,39 @@
       "title": "Difficulty",
       "type": "string"
      },
+     "env": {
+      "items": {
+       "enum": [
+        "시끄러움",
+        "마스크",
+        "전화",
+        "멀리서",
+        "여럿이 말함"
+       ],
+       "type": "string"
+      },
+      "maxItems": 5,
+      "title": "Env",
+      "type": "array"
+     },
+     "goal": {
+      "anyOf": [
+       {
+        "enum": [
+         "예약 잡기",
+         "설명 듣기",
+         "부탁하기",
+         "거절하기",
+         "항의하기"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Goal"
+     },
      "hearing_level": {
       "anyOf": [
        {
@@ -3897,6 +3930,30 @@
        }
       ],
       "title": "Hearing Level"
+     },
+     "hearing_style": {
+      "anyOf": [
+       {
+        "enum": [
+         "보청기",
+         "인공와우",
+         "독화 위주"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hearing Style"
+     },
+     "must_words": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 5,
+      "title": "Must Words",
+      "type": "array"
      },
      "my_role": {
       "anyOf": [
@@ -3922,11 +3979,40 @@
       ],
       "title": "Other Role"
      },
+     "place": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Place"
+     },
      "situation": {
-      "maxLength": 200,
+      "maxLength": 300,
       "minLength": 2,
       "title": "Situation",
       "type": "string"
+     },
+     "tone": {
+      "anyOf": [
+       {
+        "enum": [
+         "친절",
+         "바쁨",
+         "빠름",
+         "사투리 섞임"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tone"
      },
      "turns": {
       "default": 6,
@@ -3934,6 +4020,14 @@
       "minimum": 2.0,
       "title": "Turns",
       "type": "integer"
+     },
+     "wants": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 5,
+      "title": "Wants",
+      "type": "array"
      }
     },
     "required": [
