@@ -23,34 +23,42 @@ const md = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDa
 const mdKo = (t) => { const d = new Date(t); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
 
 /** 최근 8주(오래된 주부터): [{ start, days, items, ok, minutes, rate, kinds:{id:{n,ok}} }] */
-export function weeksOf(raw = learnRaw(), now = Date.now()) {
+export function weeksOf(raw = learnRaw(), now = Date.now(), withPart = true) {
   const cur = mondayOf(now);
   const weeks = Array.from({ length: WEEKS }, (_, i) => ({ start: cur - (WEEKS - 1 - i) * 7 * DAY, dayset: new Set(), items: 0, ok: 0, minutes: 0, kinds: Object.fromEntries(KINDS.map((k) => [k.id, { n: 0, ok: 0 }])) }));
   const at0 = weeks[0].start;
   const slot = (t) => { if (t < at0 || t >= cur + 7 * DAY) return null; return weeks[Math.floor((mondayOf(t) - at0) / (7 * DAY))] || null; };
   for (const e of raw.events) {
     const w = slot(e.t); if (!w) continue;
-    w.dayset.add(dayKey(e.t)); w.items += 1; if (e.ok) w.ok += 1;
+    w.dayset.add(dayKey(e.t));
+    if (e.kind !== 'speak' && e.kind !== 'talk') { w.items += 1; if (e.ok) w.ok += 1; } // 말한 문장·대화는 문항과 단위가 달라 '푼 문항'·맞힌 비율에 넣지 않는다
     const k = w.kinds[kindOf(e)]; k.n += 1; if (e.ok) k.ok += 1;
   }
   for (const s of raw.sessions) { const w = slot(s.t); if (!w) continue; w.dayset.add(dayKey(s.t)); w.minutes += Number(s.minutes) || 0; }
-  return weeks.map((w) => ({ start: w.start, days: w.dayset.size, items: w.items, ok: w.ok, minutes: w.minutes, rate: pct(w.ok, w.items), kinds: w.kinds }));
+  const out = weeks.map((w) => ({ start: w.start, days: w.dayset.size, items: w.items, ok: w.ok, minutes: w.minutes, rate: pct(w.ok, w.items), kinds: w.kinds }));
+  // 이번 주는 아직 진행 중이라 지난주 '전체'가 아니라 지난주 '같은 때까지'와 견준다(월요일에 지난주 일주일치와 견주면 늘 줄어 보인다)
+  if (withPart) {
+    const cut = now - 7 * DAY; const before = (e) => e.t < cut;
+    out.prevSoFar = weeksOf({ events: (raw.events || []).filter(before), sessions: (raw.sessions || []).filter(before) }, now, false)[WEEKS - 2];
+  }
+  return out;
 }
 
-const signed = (d, unit) => (d === 0 ? '지난주와 같아요' : `지난주보다 ${d > 0 ? '+' : '-'}${Math.abs(d)}${unit}`);
+const signed = (d, unit) => (d === 0 ? '지난주 이맘때와 같아요' : `지난주 이맘때보다 ${d > 0 ? '+' : '-'}${Math.abs(d)}${unit}`);
+const prevOf = (weeks) => weeks.prevSoFar || weeks[weeks.length - 2];
 const active = (w) => w.items > 0 || w.days > 0;
 
 /** 맨 위 한 문장 */
 export function sayOf(weeks) {
-  const n = weeks.length; const cur = weeks[n - 1]; const prev = weeks[n - 2];
+  const n = weeks.length; const cur = weeks[n - 1]; const prev = prevOf(weeks);
   const seen = weeks.filter(active).length;
   if (!seen) return '';
-  if (seen < 2 || !active(prev)) return `이번 주 ${cur.days}일 연습했어요. 두 주 이상 쌓이면 지난주와 견줘서 알려 드려요.`;
+  if (seen < 2 || !active(weeks[n - 2])) return `이번 주 ${cur.days}일 연습했어요. 두 주 이상 쌓이면 지난주와 견줘서 알려 드려요.`;
   const parts = [`이번 주 ${cur.days}일 연습했어요.`];
   const di = cur.items - prev.items;
   const bits = [];
-  if (di) bits.push(`지난주보다 문항 ${Math.abs(di)}개 ${di > 0 ? '더' : '덜'} 풀었고`);
-  else bits.push('지난주와 같은 수의 문항을 풀었고');
+  if (di) bits.push(`지난주 이맘때보다 문항 ${Math.abs(di)}개 ${di > 0 ? '더' : '덜'} 풀었고`);
+  else bits.push('지난주 이맘때와 같은 수의 문항을 풀었고');
   if (cur.rate !== null && prev.rate !== null) {
     const dr = cur.rate - prev.rate;
     bits.push(dr ? `맞힌 비율이 ${Math.abs(dr)}%p ${dr > 0 ? '올랐어요' : '내렸어요'}` : '맞힌 비율은 같아요');
@@ -60,9 +68,9 @@ export function sayOf(weeks) {
 }
 
 function tiles(weeks) {
-  const cur = weeks[weeks.length - 1]; const prev = weeks[weeks.length - 2];
-  const both = active(prev);
-  const diff = (a, b, unit) => (both && a !== null && b !== null ? signed(a - b, unit) : '지난주 기록이 없어요');
+  const cur = weeks[weeks.length - 1]; const prev = prevOf(weeks);
+  const both = active(weeks[weeks.length - 2]);
+  const diff = (a, b, unit) => (both && a !== null && b !== null ? signed(a - b, unit) : '지난주 이맘때 기록이 없어요');
   const t = [
     { label: '연습한 날', value: `${cur.days}일`, change: diff(cur.days, prev.days, '일') },
     { label: '푼 문항', value: `${cur.items}개`, change: diff(cur.items, prev.items, '개') },
@@ -99,13 +107,14 @@ function weekLine(w, isCur) {
 }
 
 function kindRows(weeks) {
-  const cur = weeks[weeks.length - 1]; const prev = weeks[weeks.length - 2];
+  const cur = weeks[weeks.length - 1]; const prev = prevOf(weeks);
   return `<ul class="nr-kinds">${KINDS.map((k) => {
     const c = cur.kinds[k.id]; const p = prev.kinds[k.id];
     const rate = pct(c.ok, c.n); const pr = pct(p.ok, p.n);
-    const ch = c.n >= 3 && p.n >= 3 && rate !== null && pr !== null ? signed(rate - pr, '%p') : '지난주 비교는 기록이 더 필요해요';
-    const main = c.n ? `문항 ${c.n}개 · 맞힌 비율 ${rate}%` : '이번 주는 아직 안 했어요';
-    return `<li><a class="nr-kind" href="${k.href}"${at({ 'aria-label': `${k.label}, ${main}, ${ch}. 누르면 연습으로 가요` })}><b class="n-t-card">${k.label}</b><span class="n-t-body">${main}</span><span class="n-t-body">${esc(ch)}</span></a></li>`;
+    const ch = c.n >= 3 && p.n >= 3 && rate !== null && pr !== null ? signed(rate - pr, '%p') : '';
+    const say = k.id === 'speak';
+    const main = !c.n ? '이번 주는 아직이에요' : say ? `문장 ${c.n}개` : `문항 ${c.n}개 · ${rate}%`;
+    return `<li><a class="nr-kind" href="${k.href}"${at({ 'aria-label': `${k.label}, ${c.n ? (say ? `문장 ${c.n}개` : `문항 ${c.n}개, 맞힌 비율 ${rate}%`) : '이번 주는 아직 안 했어요'}${ch && !say ? `, ${ch}` : ''}. 누르면 연습으로 가요` })}><b class="nr-kind__n">${k.label}</b><span class="nr-kind__v n-num">${main}</span>${ch && !say ? `<span class="nr-kind__c n-num">${esc(ch)}</span>` : ''}</a></li>`;
   }).join('')}</ul>`;
 }
 
@@ -124,7 +133,7 @@ function bodyHtml(weeks, sel) {
   if (!seen) return emptyHtml();
   const n = weeks.length;
   const head = `<p class="nr-say n-t-body">${esc(sayOf(weeks))}</p>`;
-  if (seen < 2 || !active(weeks[n - 2])) return `${head}${tiles(weeks).replace(/지난주 기록이 없어요/g, '두 주 이상 쌓이면 비교해 드려요')}${totals(weeks)}`;
+  if (seen < 2 || !active(weeks[n - 2])) return `${head}${tiles(weeks).replace(/지난주 이맘때 기록이 없어요/g, '두 주 이상 쌓이면 비교해 드려요')}${totals(weeks)}`;
   return `${head}${tiles(weeks)}
     <section class="nr-r2__grid">
       <div class="nr-r2__chart"><h2 class="n-t-card">최근 8주</h2><div id="nr-chart">${chart(weeks, sel)}</div><p class="n-t-body nr-weekline" id="nr-weekline" aria-live="polite">${esc(weekLine(weeks[sel], sel === n - 1))}</p></div>

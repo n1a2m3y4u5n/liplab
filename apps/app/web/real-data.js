@@ -19,7 +19,7 @@ export function seasonOf(now = new Date()) {
 }
 
 /** 소리 체크가 찾은 시작점(0~4) → 듣기 여섯 단계 중 지금 단계(1~6) */
-export const STEP_OF_POINT = [1, 1, 2, 4, 6];
+export const STEP_OF_POINT = [1, 1, 2, 4, 4]; // 시작 단계는 4단계까지(curriculum.js START_STAGE 와 같다)
 
 /** 듣기 여섯 단계를 시작점에서 다시 정한다: 지금 단계만 'now', 나머지는 아직 안 한 단계('next') */
 export function stepsForStart(point) {
