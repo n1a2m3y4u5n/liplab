@@ -6,8 +6,6 @@
 //   'full'    전체 화면 (완료·큰 글씨 보여 주기·마주 보고 글로)
 //   'onboard' 처음 시작 · 정도 분류 (탭·사이드바 숨김 + 건너뛰기)
 
-import { appHeader, button, esc } from './components.js';
-
 export const ROUTES = [
   // 0층 · 시작·정도 분류 (5)
   { id: 'O1', path: '/onboarding/welcome', title: '귀에 쓰는 기기', group: '0층 · 시작과 정도 분류', layout: 'onboard',
@@ -162,22 +160,4 @@ export function matchRoute(rawPath) {
     }
   }
   return { route: undefined, params: {}, canonicalPath: path };
-}
-
-/** 2단계 작업자가 채울 화면 자리 공용 틀 */
-export function placeholder({ id, title, summary, back, layout }) {
-  const showHeader = layout === 'tab' || layout === 'sub' || layout === 'full';
-  const head = showHeader
-    ? appHeader({ title, back, settings: layout === 'tab' && id !== 'H1' })
-    : '';
-  return `<div class="page">
-    ${head}
-    <section class="placeholder" aria-label="${esc(title)} 자리">
-      <p class="placeholder__id">${esc(id)}</p>
-      <h2 class="placeholder__title">${esc(title)}</h2>
-      <p class="placeholder__mark">2단계에서 채움</p>
-      ${summary ? `<p class="t-meta" style="max-width:34ch;margin-top:4px">${esc(summary)}</p>` : ''}
-      ${layout === 'onboard' || layout === 'full' ? `<div style="margin-top:16px;width:100%;max-width:260px">${button({ label: '오늘 화면으로', variant: 'secondary', block: true, href: '#/today' })}</div>` : ''}
-    </section>
-  </div>`;
 }

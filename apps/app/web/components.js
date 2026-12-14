@@ -828,7 +828,7 @@ export function enhance(root) {
 
 /** 문서 전체에 한 번: 누르는 대상마다 파문 + 손 뗄 때 스프링 (app.js가 부른다) */
 export function installPressFeedback() {
-  const SEL = '.btn, .opt, .type-tile, .seg__opt, .speed-btn, .hub-type-tile, .prac-step-row, .p6-place-btn, a.row, button.row, .theme-opt, .nav-item, .tab-item, [data-ripple]';
+  const SEL = '.btn, .opt, .type-tile, .seg__opt, .speed-btn, .hub-type-tile, .prac-step-row, .p6-place-btn, a.row, button.row, .nav-item, .tab-item, [data-ripple]';
   document.addEventListener('pointerdown', (e) => {
     const el = e.target.closest(SEL);
     if (!el || el.disabled) return;
