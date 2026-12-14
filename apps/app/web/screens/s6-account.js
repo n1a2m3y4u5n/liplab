@@ -48,7 +48,7 @@ function sample() {
 const WORD = '삭제';
 /** 위 카드 제목: 정한 이름, 없으면 '내 계정'(가린 이메일을 큰 제목으로 쓰면 줄이 끊기고 밑 이메일과 겹쳐 보임) */
 const acctTitle = (u) => { const n = (u?.displayName || '').trim(); return n && n !== '나' ? n : '내 계정'; };
-const card = (name, mail, provider = '') => `<section class="ns-acct" aria-label="내 계정">${nMePhoto('ns-acct__photo', provider)}<div class="ns-acct__text"><h2 class="ns-acct__name n-t-title">${esc(name)}</h2>${mail ? `<p class="ns-acct__mail">${esc(mail)}</p>` : ''}</div></section>`;
+const card = (name, mail, provider = '') => `<section class="ns-acct" aria-label="내 계정">${nMePhoto('ns-acct__photo', provider)}<div class="ns-acct__text"><h2 class="ns-acct__name n-t-title">${esc(name)}</h2>${mail ? `<p class="ns-acct__mail">${esc(mail).replace('@', '<wbr>@')}</p>` : ''}</div></section>`;
 const TERMS_ROW = nsRow({ label: '약관과 개인정보 안내', href: '#/settings/account?view=terms' });
 
 
