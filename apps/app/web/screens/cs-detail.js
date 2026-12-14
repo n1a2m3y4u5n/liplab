@@ -16,7 +16,7 @@ const SAMPLES = {
 };
 
 export function render() {
-  return `<div class="n-page ns-page is-far ns-thread-page"><div id="cs-head">${nsHead({ title: '문의 내용', back: '#/help/inquiries', line: true })}</div><div class="ns-thread" id="cs-thread" aria-live="polite"></div><div id="cs-reply"></div></div>`;
+  return `<div class="n-page ns-page is-far ns-thread-page"><div id="cs-head">${nsHead({ title: '문의 내용', back: '#/help/contact?tab=mine', line: true })}</div><div class="ns-thread" id="cs-thread" aria-live="polite"></div><div id="cs-reply"></div></div>`;
 }
 
 const msg = (m, shots = '') => {
@@ -36,7 +36,7 @@ export function mount(root, ctx) {
   const blobs = []; let alive = true; let busy = false;
 
   const stop = (text) => {
-    thread.innerHTML = `<p class="n-t-body n-c-sub" role="status">${esc(text)}</p><div>${nButton({ label: '내 문의로 가기', kind: 'main', href: '#/help/inquiries' })}</div>`;
+    thread.innerHTML = `<p class="n-t-body n-c-sub" role="status">${esc(text)}</p><div>${nButton({ label: '내 문의로 가기', kind: 'main', href: '#/help/contact?tab=mine' })}</div>`;
     reply.innerHTML = '';
   };
   const toEnd = () => setTimeout(() => { if (alive) window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }); }, 80);

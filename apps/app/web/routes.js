@@ -102,11 +102,7 @@ export const ROUTES = [
   // 고객 지원 · 문의: 답이 필요한 1:1 (4). 답 없이 보내는 의견은 feedback-ui.js
   { id: 'CS1', path: '/help/contact', title: '문의하기', group: '지원 · 문의', layout: 'sub', tab: 'settings', back: '#/settings',
     summary: '유형 6종, 글로 문의 쓰기, 그림 첨부, 화면 정보 선택 전송', load: () => import('./screens/cs-contact.js') },
-  { id: 'CS2', path: '/help/contact/done', title: '문의 접수', group: '지원 · 문의', layout: 'full', back: '#/settings',
-    summary: '접수 번호, 답장 받는 곳, 비로그인 확인 링크', load: () => import('./screens/cs-done.js') },
-  { id: 'CS3', path: '/help/inquiries', title: '내 문의', group: '지원 · 문의', layout: 'sub', tab: 'settings', back: '#/settings',
-    summary: '내 문의 목록(상태 칩, 줄 높이 고정) 및 접수 번호 찾기', load: () => import('./screens/cs-list.js') },
-  { id: 'CS4', path: '/help/inquiries/:id', title: '문의 내용', group: '지원 · 문의', layout: 'sub', tab: 'settings', back: '#/help/inquiries',
+  { id: 'CS4', path: '/help/inquiries/:id', title: '문의 내용', group: '지원 · 문의', layout: 'sub', tab: 'settings', back: '#/help/contact?tab=mine',
     summary: '문의 대화형 상세 및 추가 질문 보내기', load: () => import('./screens/cs-detail.js') },
 
   // 예외 · 오류와 오프라인 (1)
@@ -147,6 +143,7 @@ export function matchRoute(rawPath) {
   let path = rawPath || '/today';
   if (path === '/explore') path = '/practice/situation';
   if (path === '/settings/help') path = '/help/contact'; // 옛 '문의 및 리뷰' 중간 화면은 없앴다
+  if (path === '/help/contact/done' || path === '/help/inquiries') path = '/help/contact'; // 접수 확인·내 문의 목록은 문의하기 화면의 '내 문의' 칸으로 합쳤다(?tab=mine)
   if (path === '/play/doka') path = '/play';
   if (path === '/play/cafe') path = '/play/situation';
   if (path === '/practice/my-situation/preview') path = '/practice/my-situation'; // FX5: 설정+미리보기 한 화면

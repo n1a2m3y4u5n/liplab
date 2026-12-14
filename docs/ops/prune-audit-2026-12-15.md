@@ -45,15 +45,15 @@
 | S1 | `/settings/profile` | 내 듣기 정보 | s1-profile.js | h1-settings.js | 새폰·새PC·전폰·전PC | **E** | 설정 |
 | S2 | `/settings/accessibility` | 보기·접근성 | s2-accessibility.js | h1-settings.js | 새폰·새PC·전폰·전PC | **E** | 설정 |
 | S4 | `/settings/homework` | 숙제 | s4-homework.js | h1-settings.js | 새폰·새PC·전폰·전PC | **E** | 설정 |
-| S5 | `/settings/plans` | 요금제 설정 | s5-plans.js | h1-settings.js | 새폰·새PC·전폰·전PC | **C?** | 설정>요금제: 안내 카드 한 장 + 줄 둘(소개 보기·소식 받기)뿐인 가지 화면 → 메인 판단(설정 목록 안에 접기로 넣을지) |
+| S5 | `/settings/plans` | 요금제 설정 | s5-plans.js | h1-settings.js | 새폰·새PC·전폰·전PC | **C→정리** | 중간 페이지를 없앰: 설정 목록 '요금제' 줄이 바로 요금제 소개로 열리고, '출시 소식 한 번 받기'는 설정 목록 안 스위치 줄. 옛 `?view=intro` 주소도 소개로 열림 (2차 정리) |
 | S6 | `/settings/account` | 계정 | s6-account.js | app.js, au-email.js, h1-settings.js | 새폰·새PC·전폰·전PC | **E** | 설정·OAuth 연결 복귀 |
 | AU1 | `/auth` | 로그인 | au-start.js (FB) | app.js, auth-client.js, index.html, native/api-client.js, native/boot.js | 새폰·새PC·전폰·전PC | **E** | 로그인 첫 화면 |
 | AU2 | `/auth/email` | 이메일 로그인 | au-email.js (FB) | au-reset.js, au-start.js | — | **E** | 이 기기에서 이메일 로그인을 쓴 적 있을 때 작은 링크 + 웹 계정 삭제 페이지 |
 | AU3 | `/auth/reset` | 비밀번호 찾기 | au-reset.js (FB) | au-email.js | — | **E** | 이메일 화면 '비밀번호를 잊었어요'·삭제 계정 되살리기(OAuth 복귀 mode=restore) |
 | AU4 | `/auth/done` | 로그인 완료 | au-done.js (FB) | index.html, au-email.js | — | **E** | OAuth·이메일 로그인 끝난 뒤 서버가 보내는 자리(지나가는 환영 화면) |
 | CS1 | `/help/contact` | 문의하기 | cs-contact.js (FB) | app.js, h1-settings.js | 새폰·새PC·전폰·전PC | **E** | 설정>문의하기·의견 |
-| CS2 | `/help/contact/done` | 문의 접수 | cs-done.js (FB) | — | — | **A·B** | 어디서도 안 들어오는 고아. cs-done.js는 CS3과 같은 '내 문의' 판을 그리는 7줄 겉옷 → FB에 알림: 경로·cs-done.js 지우고 `/help/contact/done`→`/help/inquiries` 넘기기 |
-| CS3 | `/help/inquiries` | 내 문의 | cs-list.js (FB) | cs-contact.js, cs-detail.js, t1-today.js | — | **B** | 문의하기 화면의 '내 문의' 칸과 같은 판(cs-list.js도 7줄 겉옷). 오늘 탭 '새 답' 링크가 들어옴 → FB에 알림: 문의하기 '내 문의' 칸으로 합치고 이 경로는 넘기기만 |
+| CS2 | `/help/contact/done` | 문의 접수 | (지움) | — | — | **A·B** | 고아였음 → 경로·cs-done.js 지움, 옛 주소는 `/help/contact?tab=mine`으로 넘김 (2차 정리) |
+| CS3 | `/help/inquiries` | 내 문의 | (지움) | — | — | **B** | 문의하기 화면의 '내 문의' 칸과 같은 판이라 합침 → 경로·cs-list.js 지움, 옛 주소·오늘 탭 '새 답' 링크는 `/help/contact?tab=mine` (2차 정리) |
 | CS4 | `/help/inquiries/:id` | 문의 내용 | cs-detail.js (FB) | — | — | **E** | 내 문의 목록 한 건·메일로 받은 확인 링크(lookup) |
 | E1 | `/error` | 연결 안내 | e1-error.js | app.js, nav-back.js | — | **E** | 오프라인·불러오기 실패·없는 경로 안내 |
 | G0 | `/play` | 놀이 | play-hub.js | app.js, back-key.js, curriculum.js, data.js, nav-back.js | 새폰·새PC·전폰·전PC | **E** | 탭 |
@@ -87,6 +87,12 @@
 ## 확인한 것
 - 고친 빌드를 띄워 폰·PC에서 56경로를 모두 열어 봄: 5xx(개발 서버 없음)·dev-model 외 콘솔·페이지 오류 0, `#/practice/situation`→`#/practice?t=talk`(폰·PC 사진 확인), 장소를 붙이면 대화 화면 그대로, `?dev=1`에 시안 단추 없음.
 - `npm run test:learner·tts·curriculum·review·notify·feedback·native·release·situations` 통과.
+
+## 2차 정리 (메인 판단 반영)
+- S5 요금제 중간 페이지 없앰(위 표). `?plan=solo`(결제 중 모습 본보기)만 옛 '내 요금' 화면이 남음.
+- CS2·CS3와 `cs-done.js`·`cs-list.js`·`.cs-done-page` CSS 삭제, 옛 주소는 `/help/contact?tab=mine`. 문의 내용(CS4) 뒤로 가기·오늘 탭 '새 답' 링크도 같은 주소로.
+- `au-surf.js`(24KB) 삭제(가져오는 곳 0). `au-auth.css`의 `.au-surf*` 규칙은 여러 미디어 쿼리에 섞여 있어 로그인 첫 화면을 건드릴까 봐 남김.
+- `?dev=1` 시안 바꾸기 창은 1차에 이미 코드에서 삭제(운영 빌드에 없음).
 
 ## 남긴 것 · 다른 탭 몫
 | 무엇 | 몫 | 내용 |
