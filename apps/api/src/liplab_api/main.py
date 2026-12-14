@@ -14,6 +14,7 @@ from .db import make_engine, make_sessionmaker
 from .errors import install_handlers
 from .appinfo import router as app_router
 from .health import router as health_router
+from .modules.attempts.router import router as attempts_router
 from .modules.auth.email_flow import api_router as email_api
 from .modules.auth.email_flow import delete_confirm_router as delete_confirm_api
 from .modules.auth.email_flow import page_router as email_pages
@@ -121,7 +122,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     for router in (
         health_router, app_router, auth_router, learners_router, hearing_router, content_router, training_router, review_router,
         speaking_router, entitlements_router, billing_router, privacy_router, practice_router, sharing_router,
-        homework_router, support_router, gen_router, account_delete_api, email_api, delete_confirm_api, notices_router, reviewstate_router,
+        homework_router, support_router, gen_router, account_delete_api, email_api, delete_confirm_api, notices_router, reviewstate_router, attempts_router,
     ):
         api.include_router(router)
     app.include_router(api)

@@ -20,6 +20,7 @@ from ..hearing.models import HearingProfile, SoundCheck
 from ..homework.models import Homework
 from ..learners.models import LearnerProfile
 from ..learners.service import comm_mode_of
+from ..attempts.service import export_rows as export_attempts
 from ..practice.service import learner_rows, open_session
 from ..review.models import SrsCard
 from ..sharing.models import CareLink, LinkCode
@@ -160,9 +161,11 @@ async def export_user(db: AsyncSession, keys: KeyRing, user: User) -> dict[str, 
             "staircases": await rows(Staircase, Staircase.track_key),
             "confusions": await rows(Confusion, Confusion.target_unit),
             "srs_cards": await rows(SrsCard, SrsCard.card_key),
-            # On-device practice sessions backed up by sync, decrypted into the web SessionLog shape (re-importable).
             # The review list (wrong items, counts, times, solved/hidden/deleted), decrypted.
             "review_state": await _review_state(db, keys, lid),
+            # Every question record backed up by sync (docs/app/attempt-record.md), decrypted.
+            "attempt_records": await export_attempts(keys, db, lid),
+            # On-device practice sessions backed up by sync, decrypted into the web SessionLog shape (re-importable).
             "practice_log": [
                 {**_plain(r, skip={"payload_mac"}), "session": await open_session(keys, r)} for r in await learner_rows(db, lid)
             ],

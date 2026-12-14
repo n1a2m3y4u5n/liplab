@@ -189,55 +189,62 @@
     "title": "AttachmentUploadOut",
     "type": "object"
    },
-   "AttemptIn": {
-    "additionalProperties": false,
+   "AttemptIn-Output": {
     "properties": {
-     "clientAttemptId": {
-      "maxLength": 64,
-      "minLength": 8,
-      "pattern": "^[A-Za-z0-9_\\-:.]+$",
-      "title": "Clientattemptid",
+     "answer": {
+      "default": "",
+      "maxLength": 120,
+      "title": "Answer",
       "type": "string"
      },
-     "itemKey": {
-      "maxLength": 160,
-      "minLength": 1,
-      "title": "Itemkey",
-      "type": "string"
-     },
-     "kind": {
-      "default": "answer",
-      "enum": [
-       "answer",
-       "ask_hint",
-       "confirm"
-      ],
-      "title": "Kind",
-      "type": "string"
-     },
-     "replays": {
-      "default": 0,
-      "maximum": 50.0,
-      "minimum": 0.0,
-      "title": "Replays",
-      "type": "integer"
-     },
-     "response": {
+     "heard": {
       "anyOf": [
        {
-        "maxLength": 32,
+        "maxLength": 120,
         "type": "string"
        },
        {
         "type": "null"
        }
       ],
-      "title": "Response"
+      "title": "Heard"
      },
-     "rtMs": {
+     "hinted": {
       "anyOf": [
        {
-        "maximum": 600000.0,
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hinted"
+     },
+     "id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Id",
+      "type": "string"
+     },
+     "itemId": {
+      "maxLength": 120,
+      "title": "Itemid",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "listen",
+       "lips",
+       "speak",
+       "talk",
+       "review"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "ms": {
+      "anyOf": [
+       {
+        "maximum": 3600000.0,
         "minimum": 0.0,
         "type": "integer"
        },
@@ -245,14 +252,245 @@
         "type": "null"
        }
       ],
-      "title": "Rtms"
+      "title": "Ms"
+     },
+     "ok": {
+      "title": "Ok",
+      "type": "boolean"
+     },
+     "options": {
+      "anyOf": [
+       {
+        "items": {
+         "maxLength": 40,
+         "type": "string"
+        },
+        "maxItems": 8,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Options"
+     },
+     "pair": {
+      "anyOf": [
+       {
+        "items": {
+         "maxLength": 8,
+         "type": "string"
+        },
+        "maxItems": 2,
+        "minItems": 2,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pair"
+     },
+     "picked": {
+      "default": "",
+      "maxLength": 120,
+      "title": "Picked",
+      "type": "string"
+     },
+     "session": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Session"
+     },
+     "shown": {
+      "default": "",
+      "maxLength": 120,
+      "title": "Shown",
+      "type": "string"
+     },
+     "speed": {
+      "anyOf": [
+       {
+        "maximum": 4.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Speed"
+     },
+     "step": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Step"
+     },
+     "t": {
+      "maximum": 100000000000000.0,
+      "minimum": 0.0,
+      "title": "T",
+      "type": "integer"
+     },
+     "turns": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/Turn"
+        },
+        "maxItems": 12,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Turns"
+     },
+     "v": {
+      "const": 1,
+      "title": "V",
+      "type": "integer"
+     },
+     "where": {
+      "default": "",
+      "maxLength": 40,
+      "title": "Where",
+      "type": "string"
      }
     },
     "required": [
-     "clientAttemptId",
-     "itemKey"
+     "v",
+     "id",
+     "t",
+     "kind",
+     "itemId",
+     "ok"
     ],
     "title": "AttemptIn",
+    "type": "object"
+   },
+   "AttemptResult": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "created",
+       "duplicate",
+       "conflict"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "status"
+    ],
+    "title": "AttemptResult",
+    "type": "object"
+   },
+   "AttemptsIn": {
+    "additionalProperties": false,
+    "properties": {
+     "attempts": {
+      "items": {
+       "$ref": "#/components/schemas/liplab_api__modules__attempts__schemas__AttemptIn"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Attempts",
+      "type": "array"
+     }
+    },
+    "required": [
+     "attempts"
+    ],
+    "title": "AttemptsIn",
+    "type": "object"
+   },
+   "AttemptsOut": {
+    "additionalProperties": false,
+    "properties": {
+     "conflict": {
+      "title": "Conflict",
+      "type": "integer"
+     },
+     "created": {
+      "title": "Created",
+      "type": "integer"
+     },
+     "duplicate": {
+      "title": "Duplicate",
+      "type": "integer"
+     },
+     "results": {
+      "items": {
+       "$ref": "#/components/schemas/AttemptResult"
+      },
+      "title": "Results",
+      "type": "array"
+     }
+    },
+    "required": [
+     "results",
+     "created",
+     "duplicate",
+     "conflict"
+    ],
+    "title": "AttemptsOut",
+    "type": "object"
+   },
+   "AttemptsPage": {
+    "additionalProperties": false,
+    "properties": {
+     "hasMore": {
+      "title": "Hasmore",
+      "type": "boolean"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/AttemptIn-Output"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "nextCursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nextcursor"
+     }
+    },
+    "required": [
+     "items",
+     "nextCursor",
+     "hasMore"
+    ],
+    "title": "AttemptsPage",
     "type": "object"
    },
    "AudiogramPoint": {
@@ -4935,6 +5173,29 @@
     "title": "TrialOut",
     "type": "object"
    },
+   "Turn": {
+    "properties": {
+     "text": {
+      "maxLength": 120,
+      "title": "Text",
+      "type": "string"
+     },
+     "who": {
+      "enum": [
+       "them",
+       "me"
+      ],
+      "title": "Who",
+      "type": "string"
+     }
+    },
+    "required": [
+     "who",
+     "text"
+    ],
+    "title": "Turn",
+    "type": "object"
+   },
    "TurnOut": {
     "properties": {
      "hardWords": {
@@ -5326,6 +5587,201 @@
     "title": "WeekOut",
     "type": "object"
    },
+   "liplab_api__modules__attempts__schemas__AttemptIn": {
+    "properties": {
+     "answer": {
+      "default": "",
+      "maxLength": 120,
+      "title": "Answer",
+      "type": "string"
+     },
+     "heard": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Heard"
+     },
+     "hinted": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hinted"
+     },
+     "id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Id",
+      "type": "string"
+     },
+     "itemId": {
+      "maxLength": 120,
+      "title": "Itemid",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "listen",
+       "lips",
+       "speak",
+       "talk",
+       "review"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "ms": {
+      "anyOf": [
+       {
+        "maximum": 3600000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ms"
+     },
+     "ok": {
+      "title": "Ok",
+      "type": "boolean"
+     },
+     "options": {
+      "anyOf": [
+       {
+        "items": {
+         "maxLength": 40,
+         "type": "string"
+        },
+        "maxItems": 8,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Options"
+     },
+     "pair": {
+      "anyOf": [
+       {
+        "items": {
+         "maxLength": 8,
+         "type": "string"
+        },
+        "maxItems": 2,
+        "minItems": 2,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pair"
+     },
+     "picked": {
+      "default": "",
+      "maxLength": 120,
+      "title": "Picked",
+      "type": "string"
+     },
+     "session": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Session"
+     },
+     "shown": {
+      "default": "",
+      "maxLength": 120,
+      "title": "Shown",
+      "type": "string"
+     },
+     "speed": {
+      "anyOf": [
+       {
+        "maximum": 4.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Speed"
+     },
+     "step": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Step"
+     },
+     "t": {
+      "maximum": 100000000000000.0,
+      "minimum": 0.0,
+      "title": "T",
+      "type": "integer"
+     },
+     "turns": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/Turn"
+        },
+        "maxItems": 12,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Turns"
+     },
+     "v": {
+      "const": 1,
+      "title": "V",
+      "type": "integer"
+     },
+     "where": {
+      "default": "",
+      "maxLength": 40,
+      "title": "Where",
+      "type": "string"
+     }
+    },
+    "required": [
+     "v",
+     "id",
+     "t",
+     "kind",
+     "itemId",
+     "ok"
+    ],
+    "title": "AttemptIn",
+    "type": "object"
+   },
    "liplab_api__modules__auth__schemas__SessionOut": {
     "additionalProperties": false,
     "properties": {
@@ -5378,6 +5834,72 @@
      "expiresAt"
     ],
     "title": "SessionOut",
+    "type": "object"
+   },
+   "liplab_api__modules__training__schemas__AttemptIn": {
+    "additionalProperties": false,
+    "properties": {
+     "clientAttemptId": {
+      "maxLength": 64,
+      "minLength": 8,
+      "pattern": "^[A-Za-z0-9_\\-:.]+$",
+      "title": "Clientattemptid",
+      "type": "string"
+     },
+     "itemKey": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Itemkey",
+      "type": "string"
+     },
+     "kind": {
+      "default": "answer",
+      "enum": [
+       "answer",
+       "ask_hint",
+       "confirm"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "replays": {
+      "default": 0,
+      "maximum": 50.0,
+      "minimum": 0.0,
+      "title": "Replays",
+      "type": "integer"
+     },
+     "response": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Response"
+     },
+     "rtMs": {
+      "anyOf": [
+       {
+        "maximum": 600000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rtms"
+     }
+    },
+    "required": [
+     "clientAttemptId",
+     "itemKey"
+    ],
+    "title": "AttemptIn",
     "type": "object"
    },
    "liplab_api__modules__training__schemas__SessionOut": {
@@ -6959,6 +7481,167 @@
     ]
    }
   },
+  "/api/v1/learners/{learner_id}/attempts": {
+   "get": {
+    "description": "Restore: records in the order the server received them. ``since``/``until`` (epoch ms) pick a date range; pass\n``nextCursor`` back as ``after`` for the next page.",
+    "operationId": "attempts_list",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "after",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "After"
+      }
+     },
+     {
+      "in": "query",
+      "name": "since",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maximum": 100000000000000,
+         "minimum": 0,
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Since"
+      }
+     },
+     {
+      "in": "query",
+      "name": "until",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maximum": 100000000000000,
+         "minimum": 0,
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Until"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 100,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AttemptsPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Attempts List",
+    "tags": [
+     "attempts"
+    ]
+   },
+   "post": {
+    "description": "Back up finished questions (up to 100 per call). Idempotent per record id: a resend is ``duplicate``; the same id\nwith different content is ``conflict`` and the stored copy is kept.",
+    "operationId": "attempts_upload",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AttemptsIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AttemptsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Attempts Upload",
+    "tags": [
+     "attempts"
+    ]
+   }
+  },
   "/api/v1/learners/{learner_id}/hearing-profile": {
    "get": {
     "operationId": "hearing_get_profile",
@@ -8034,7 +8717,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/AttemptIn"
+        "$ref": "#/components/schemas/liplab_api__modules__training__schemas__AttemptIn"
        }
       }
      },

@@ -4,6 +4,7 @@ from __future__ import annotations
 from .db import Base
 from .jobs.models import Job
 from .modules.adaptive.models import Confusion, ItemRating, SkillEstimate, Staircase
+from .modules.attempts.models import AttemptRecord
 from .modules.auth.models import (
     AppAuthCode,
     AuthIdentity,
@@ -33,6 +34,7 @@ from .security.keyring import KeyRingEntry
 
 __all__ = [
     "AppAuthCode",
+    "AttemptRecord",
     "EmailToken",
     "RefreshToken",
     "Attempt",
@@ -78,5 +80,5 @@ __all__ = [
 
 # Learner-scoped tables, deleted when a learner is deleted (children before parents).
 LEARNER_TABLES = (
-    Homework, Attempt, TrainingSession, ReviewState, PracticeLogDigest, PracticeLogSession, SrsCard, SkillEstimate, Staircase, Confusion, SoundCheck, HearingProfile,
+    Homework, Attempt, TrainingSession, ReviewState, AttemptRecord, PracticeLogDigest, PracticeLogSession, SrsCard, SkillEstimate, Staircase, Confusion, SoundCheck, HearingProfile,
 )
