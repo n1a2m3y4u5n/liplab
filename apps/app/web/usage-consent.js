@@ -44,6 +44,6 @@ export function maybeAskUsageConsent(path) {
     if (document.querySelector('#overlay-root .n-over')) return;
     try { localStorage.setItem(ASKED_KEY, String(Date.now())); } catch { /* 계속 */ }
     const pick = (v) => ({ label: USAGE_OPTIONS.find((o) => o.value === v).label, kind: 'plain', onClick: () => { applyUsageLevel(v, { quiet: v !== 'off' }); } });
-    nsAsk({ title: '사용 기록을 보내도 될까요?', text: USAGE_POINTS.join('\n\n'), body: `<p class="n-win__text"><a href="${privacyUrl()}#usage" target="_blank" rel="noopener">개인정보 처리방침 제8조 보기</a></p>`, actions: [pick('off'), pick('errors'), pick('full')] });
+    nsAsk({ title: '사용 기록을 보내도 될까요?', text: USAGE_POINTS.join('\n'), body: `<p class="n-win__text"><a class="n-win__link" href="${privacyUrl()}#usage" target="_blank" rel="noopener">개인정보 처리방침 제8조 보기</a></p>`, actions: [pick('off'), pick('errors'), pick('full')] });
   }, 1800);
 }
