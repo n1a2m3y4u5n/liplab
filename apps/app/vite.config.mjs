@@ -99,7 +99,14 @@ function finishDist() {
   };
 }
 
-export default defineConfig({
+// 앱(Capacitor) 빌드 종류별 서버 주소 — web/native/config.js 가 읽는다. 웹 빌드에서는 쓰이지 않는다.
+const API_ORIGINS = { staging: 'https://liplab-dev.fly.dev', production: '', emu: 'http://localhost:8799' /* 에뮬레이터 시험용(dev/emu-proxy.mjs) */ };
+
+export default defineConfig(({ mode }) => ({
+  define: {
+    __API_ORIGIN__: JSON.stringify(API_ORIGINS[mode] ?? ''),
+    __EXHIBIT__: JSON.stringify(mode === 'staging' || mode === 'emu'), // 시험 빌드는 전시 모드(로그인 없이 데모 계정)로 시작 — 운영 빌드는 아님
+  },
   root: WEB,
   base: './',
   publicDir: false,
@@ -123,4 +130,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

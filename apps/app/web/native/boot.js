@@ -5,11 +5,14 @@
 //   · 소셜 로그인은 외부 브라우저+딥링크 교환으로 하고
 //   · 401 이면 새로고침 토큰으로 한 번 갱신한 뒤 다시 보낸다.
 import { isNativeApp, platform, secureToken, setupChrome, onNetwork, haptic, keepAwake, scheduleReminder, cancelReminder, openLogin } from './native.js';
-import { API_ORIGIN } from './config.js';
+import { API_ORIGIN, EXHIBIT_BUILD } from './config.js';
+import * as assets from './assets.js';
+import { installAssetUi, assetUi } from './asset-ui.js';
 
-export const native = { isNativeApp, haptic, keepAwake, scheduleReminder, cancelReminder, openLogin };
+export const native = { isNativeApp, haptic, keepAwake, scheduleReminder, cancelReminder, openLogin, assets };
 
 if (typeof window !== 'undefined') window.LiplabNative = native;
+if (typeof window !== 'undefined' && EXHIBIT_BUILD && isNativeApp()) window.LIPLAB_EXHIBIT = true;
 
 if (isNativeApp()) installNative();
 
@@ -69,8 +72,18 @@ function installNative() {
     return json({ provider, mode: 'login', authorizeUrl: '' });
   }
 
+  assets.init({ origin, realFetch, ui: assetUi });
+  // index.html 의 미리 불러오기(link preload)는 앱 안에서는 저장본 경로를 못 거치니 지운다(fetch 로 한 번만 받음)
+  document.querySelectorAll('link[rel="preload"][href^="/dev-"]').forEach((l) => l.remove());
+
   window.fetch = async (input, init = {}) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.pathname + input.search : null;
+    // 3D 얼굴·합성 음성: 저장본이 있으면 그것을, 없으면 받아서(처음 쓸 때) 내준다. 목록에 없으면 서버로 그대로.
+    if (url && (url.startsWith('/dev-model/') || url.startsWith('/dev-tts/')) && !init.headers?.Range) {
+      const local = await assets.resolve(url.split('?')[0]).catch(() => null);
+      if (local) return local;
+      return realFetch(origin + url, init);
+    }
     if (!url || !url.startsWith('/api/')) return realFetch(input, init);
     const method = (init.method || 'GET').toUpperCase();
     const path = url.split('?')[0];
@@ -99,6 +112,11 @@ function installNative() {
     return res;
   };
 
+  // 안드로이드 출시 범위에서는 애플 로그인을 뺀다(화면 코드는 그대로 두고 버튼만 가린다)
+  if (client === 'android') { const st = document.createElement('style'); st.textContent = '[data-provider="apple"],[data-link="apple"]{display:none !important}'; document.head.appendChild(st); }
   setupChrome();
+  installAssetUi();
+  // 와이파이면 이 기기에 맞는 3D 얼굴과 기본 음성을 조용히 미리 받는다(없으면 처음 쓸 때 받음)
+  setTimeout(async () => { const t = assets.pickTier(); await assets.prefetch({ kind: 'model', tier: t }); await assets.prefetch({ kind: 'tts', group: 'core' }); }, 4000);
   onNetwork((online) => window.dispatchEvent(new CustomEvent('liplab:network', { detail: { online } })));
 }

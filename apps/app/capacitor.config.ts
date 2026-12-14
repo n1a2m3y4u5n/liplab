@@ -10,7 +10,7 @@ const config: CapacitorConfig = {
   appName: '립랩',
   webDir: 'dist',
   android: { allowMixedContent: false, adjustMarginsForEdgeToEdge: 'force' },
-  server: devUrl ? { androidScheme: scheme, url: devUrl, cleartext: true } : { androidScheme: scheme },
+  server: devUrl ? { androidScheme: scheme, url: devUrl, cleartext: true } : { androidScheme: scheme, cleartext: scheme === 'http' },
   plugins: {
     SplashScreen: { launchAutoHide: true, launchShowDuration: 1200, backgroundColor: '#FFFFFF' },
     StatusBar: { style: 'DARK', backgroundColor: '#FFFFFF', overlaysWebView: false },

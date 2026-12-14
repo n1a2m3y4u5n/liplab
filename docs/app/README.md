@@ -13,3 +13,9 @@
   ```
 - 서버 약속: `docs/app/api-contract.md`
 - iOS: `docs/app/ios-build.md`. 스토어 문구: `docs/app/store-privacy.md`.
+
+## 빌드 종류와 서버 주소 (추가 지시 4)
+- `npm run build:android` → 운영(production, `API_ORIGIN` 비움: 도메인 정해지면 `vite.config.mjs` 의 `API_ORIGINS.production`에 넣음)
+- `npm run build:android -- --mode staging` → `https://liplab-dev.fly.dev` + 전시 모드로 시작(시험 빌드 전용)
+- 에뮬레이터 확인용 `--mode emu`(PC `dev/emu-proxy.mjs` 로 연결). 빌드 뒤 `cd android && ./gradlew.bat assembleDebug`(또는 `bundleRelease`).
+- 3D 얼굴·음성 받기: `web/native/assets.js`(저장·해시·이어받기·재시도·공간 부족·데이터 확인·기기 단계), `asset-ui.js`(진행률 창). 목록은 `tools/make-asset-manifest.mjs`. 시험: `npm run test:native`.
