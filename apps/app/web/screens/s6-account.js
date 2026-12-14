@@ -58,10 +58,13 @@ function sample() {
 const card = (name, mail) => `<section class="ns-acct" aria-label="내 계정">${nPhoto('ns-acct__photo')}<div class="ns-acct__text"><h2 class="ns-acct__name n-t-title">${esc(name)}</h2>${mail ? `<p class="ns-acct__mail">${esc(mail)}</p>` : ''}</div></section>`;
 const TERMS_ROW = nsRow({ label: '약관과 개인정보 안내', href: '#/settings/account?view=terms' });
 
+/** 이메일로 가입한 사람만(소셜 가입은 해당 없음) 메일 확인이 남았는지 */
+const needsMail = (s) => s.hasPassword && s.user.emailVerified === false;
+
 function signedIn(s) {
   return `<div class="ns-two">
     <div class="ns-col">${card(authClient.formatAccountLabel(s.user), s.user.email)}
-      <div class="ns-rows ns-acct-rows">${nsRow({ label: '내 정보 변경', attrs: { 'data-do': 'info' } })}${s.hasPassword ? nsRow({ label: '비밀번호 변경', attrs: { 'data-do': 'password' } }) : ''}${nsRow({ label: '로그인 방법', attrs: { 'data-do': 'logins' } })}${nsRow({ label: '내 기록 내려받기', attrs: { 'data-do': 'export' } })}${TERMS_ROW}</div></div>
+      <div class="ns-rows ns-acct-rows">${needsMail(s) ? nsRow({ label: '메일 확인하기', attrs: { 'data-do': 'verify' } }) : ''}${nsRow({ label: '내 정보 변경', attrs: { 'data-do': 'info' } })}${s.hasPassword ? nsRow({ label: '비밀번호 변경', attrs: { 'data-do': 'password' } }) : ''}${nsRow({ label: '로그인 방법', attrs: { 'data-do': 'logins' } })}${nsRow({ label: '내 기록 내려받기', attrs: { 'data-do': 'export' } })}${TERMS_ROW}</div></div>
     <section class="ns-group ns-dev" aria-labelledby="s6-dev"><h2 class="n-t-card" id="s6-dev">로그인한 기기</h2>
       <div class="ns-rows">${s.sessions.map((d) => {
         const name = d.current ? thisDevice() : CLIENT[d.client] ?? d.client;
@@ -244,7 +247,14 @@ export function mount(root, ctx) {
     title: '이 기기의 기록을 지울까요?', text: '이 기기에 저장된 설정과\n연습 기록이 지워져요.',
     actions: [{ label: '그대로 두기' }, { label: '지우기', onClick: () => { try { localStorage.removeItem('liplab.dc1.v1'); } catch { /* 저장소 없음 */ } resetLearning(); applyPrefs(); ok('기록을 지웠어요'); } }],
   });
-  const WINS = { info: infoWin, password: passwordWin, logins: loginsWin, export: exportWin, leave: leaveWin, wipe: wipeWin };
+  const verifyWin = () => nsAsk({
+    title: '메일을 확인해 주세요', text: `${s.user.email}
+로 보낸 메일의 단추를 누르면 확인돼요.`,
+    actions: [{ label: '닫기', kind: 'plain' }, { label: '메일 다시 받기', kind: 'main', keepOpen: true, onClick: async () => {
+      try { await authClient.apiPost('/auth/email/verify/request', {}); ok('메일을 다시 보냈어요'); } catch (e) { toast(e?.code === 'RATE_LIMITED' ? '잠시 뒤에 다시 눌러 주세요' : '지금은 보내지 못했어요', { icon: 'warning' }); }
+    } }],
+  });
+  const WINS = { verify: verifyWin, info: infoWin, password: passwordWin, logins: loginsWin, export: exportWin, leave: leaveWin, wipe: wipeWin };
   const onClick = (e) => {
     const out = e.target.closest('[data-out]'); if (out) { outWin(out); return; }
     WINS[e.target.closest('[data-do]')?.dataset.do]?.();
