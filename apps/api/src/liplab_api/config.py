@@ -71,6 +71,11 @@ DEFAULT_RATE_RULES: dict[str, RateRule] = {
     # 웹 계정 삭제 요청(로그인 없이): IP당 시간당 5회, 같은 이메일은 하루 2회
     "account.delete_request": RateRule(burst=5, per_sec=1 / 720),
     "account.delete_request.email": RateRule(burst=2, per_sec=2 / 86400),
+    # 사용 기록(POST /usage/events): IP당 초당 1회(공용 와이파이 여럿), 기기당 10초에 1회(30초 묶음 + 백그라운드 전송), 기기당 하루 4,000건
+    "usage.ingest": RateRule(burst=120, per_sec=1),
+    "usage.device": RateRule(burst=10, per_sec=1 / 10),
+    "usage.device.day": RateRule(burst=4000, per_sec=4000 / 86400),
+    "usage.clear": RateRule(burst=5, per_sec=1 / 60),
 }
 
 

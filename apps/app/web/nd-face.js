@@ -10,12 +10,13 @@ import { getSavedCam, setSavedCam, setSavedSpeed, getAutoplayEnabled } from './c
 import { listenSpeed } from './nd-listen.js';
 import { mountHead3D } from './screens/practice-3d.js';
 import { say, stop as stopTts, getKnownDuration, syncSpeed } from './tts-play.js';
+import { usage } from './usage-log.js';
 
 export const FACE_SIZES = [{ value: 'front', label: '얼굴 전체' }, { value: 'mouth', label: '입 크게' }];
 export function faceCam(fallback = 'front') { const v = getSavedCam(fallback); return v === 'mouth' ? 'mouth' : 'front'; }
 export const faceSpeed = () => (listenSpeed() === '0.75' ? '0.75' : '1');
 export function getHint() { try { return localStorage.getItem('liplab.hint') === '1'; } catch { return false; } }
-export function setHint(on) { try { localStorage.setItem('liplab.hint', on ? '1' : '0'); } catch { /* 저장 못 해도 계속 */ } }
+export function setHint(on) { try { localStorage.setItem('liplab.hint', on ? '1' : '0'); } catch { /* 저장 못 해도 계속 */ } usage.setting('hint', on ? 'on' : 'off'); }
 
 export const nFaceBox = ({ id, cls = '', label = '말하는 얼굴' } = {}) => `<div class="n-facebox${cls ? ` ${cls}` : ''}"${id ? ` id="${esc(id)}"` : ''} role="img" aria-label="${esc(label)}">${nFaceBlank()}<canvas class="n-facebox__cv" aria-hidden="true"></canvas><p class="n-facebox__fail" hidden>얼굴을 불러오지 못했어요</p></div>`;
 
@@ -44,6 +45,7 @@ export function bindFace(el, opts = {}) {
     const eff = sound && tr && known > 0 ? syncSpeed(tr.duration, known, rate) : rate;
     const sec = ok && tr ? tr.duration / eff : (known || Math.max(0.8, String(text).length * 0.22)) / rate;
     len = sec; const mine = ++turn;
+    usage.note('play'); // 사용 기록: 입 모양을 몇 번 봤는지
     if (ok) ctl.play(eff);
     if (sound) say(text, { rate });
     const t0 = performance.now();
@@ -86,7 +88,7 @@ export function openFaceSettings({ anchor, hint = false, extra = '', place = 'be
       ${hint ? nSwitchRow({ id: 'fs-hint', label: '힌트 보기', on: getHint() }) : ''}${extra}`,
   });
   o.win.querySelector('#fs-speed').addEventListener('n-pick', (e) => setSavedSpeed(e.detail.value));
-  o.win.querySelector('#fs-cam').addEventListener('n-pick', (e) => { setSavedCam(e.detail.value); onCam?.(e.detail.value); });
+  o.win.querySelector('#fs-cam').addEventListener('n-pick', (e) => { setSavedCam(e.detail.value); usage.note('cam'); usage.setting('cam', e.detail.value); onCam?.(e.detail.value); });
   o.win.querySelector('#fs-hint')?.addEventListener('n-switch', (e) => { setHint(e.detail.on); onHint?.(e.detail.on); });
   return o;
 }

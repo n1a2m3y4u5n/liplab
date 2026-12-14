@@ -6,6 +6,8 @@ import { haptic } from '../motion.js';
 import { applyLearning } from '../learn-store.js';
 import authClient from '../auth-client.js';
 import { nsHead, nsRow, sizeName, bindPrefs, askChoice, userName } from './nd-settings.js';
+import { usage } from '../usage-log.js';
+import { USAGE_OPTIONS, usageLabel, applyUsageLevel } from '../usage-consent.js';
 
 export const nd = true;
 
@@ -17,6 +19,7 @@ const rows = () => [
   { icon: 'homework', label: '숙제', href: '#/settings/homework' },
   { icon: 'plan', label: '요금제', href: '#/settings/plans' },
   { icon: 'help', label: '도움말과 문의', href: '#/settings/help' },
+  { icon: 'report', label: '사용 기록 보내기', note: usageLabel(usage.level()), id: 'h1-usage' }, // 버튼: 누르면 고르는 창
 ];
 
 function tiles() {
@@ -52,6 +55,10 @@ export function mount(root, ctx) {
     setNotifyTime(e.detail.on ? lastTime : ''); haptic('select'); paint('#h1-bell');
   };
   const onClick = (e) => {
+    if (e.target.closest('#h1-usage')) {
+      askChoice({ title: '사용 기록 보내기', options: USAGE_OPTIONS, value: usage.level() === 'pending' ? 'off' : usage.level(), onSave: async (v) => { await applyUsageLevel(v); haptic('ok'); const note = root.querySelector('#h1-usage .ns-row__note'); if (note) note.textContent = usageLabel(usage.level()); } });
+      return;
+    }
     if (!e.target.closest('#h1-time')) return;
     askChoice({ title: '연습 알림 시간', options: NOTIFY_TIMES, value: getNotifyTime(), onSave: (v) => { setNotifyTime(v); haptic('ok'); paint('#h1-time'); } });
   };

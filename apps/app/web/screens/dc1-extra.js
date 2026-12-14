@@ -2,6 +2,7 @@
 import { icon, esc, toast } from '../components.js';
 import { enableReminder, startReminder } from '../reminder.js';
 import { DC1_ILLUST } from './dc1-illust.js';
+import { usage } from '../usage-log.js';
 
 let cssOn = false;
 export function useCss() {
@@ -84,6 +85,7 @@ export function setPref(k, v) {
   }
   set('prefs', next);
   applyPrefs();
+  usage.setting(`pref.${k}`, typeof v === 'boolean' ? (v ? 'on' : 'off') : v); // 사용 기록: 글자 크기·진동 같은 설정을 바꾼 것(이름과 고른 값만)
 }
 export function applyPrefs() {
   const p = prefs();

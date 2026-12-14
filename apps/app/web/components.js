@@ -7,6 +7,7 @@ import { ICON_PATHS } from './icons.js';
 import { doka } from './mascot.js';
 import { visIllust } from './vis-illust.js';
 import { countUp, ripple, springBack, reducedMotion } from './motion.js';
+import { usage } from './usage-log.js';
 
 /* ───────────────────────── 기본 도구 ───────────────────────── */
 
@@ -528,6 +529,7 @@ export function getSavedSpeed(fallback = '1') {
 export function setSavedSpeed(v) {
   if (v !== '0.5' && v !== '0.75' && v !== '1' && v !== '1.25') return;
   try { localStorage.setItem('liplab.speed', v); } catch { /* ignore */ }
+  usage.setting('speed', v);
 }
 
 export function getSavedCam(fallback = 'mouth') {

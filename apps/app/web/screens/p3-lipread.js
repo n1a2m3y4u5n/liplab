@@ -65,7 +65,7 @@ export function mount(root, ctx) {
     if (judged || !el) return;
     judged = true; clearTimeout(timer);
     const it = ITEMS[idx]; const picked = el.dataset.answer; const ok = picked === it.answer;
-    logAttempt({ kind: 'lips', item: it.answer, chosen: picked, ok, options: it.options, ms: Date.now() - t0, extra: { speed: Number(faceSpeed()) || 1 } });
+    logAttempt({ kind: 'lips', item: it.answer, chosen: picked, ok, options: it.options, ms: Date.now() - t0, extra: { speed: Number(faceSpeed()) || 1, ...(getHint() ? { hint: true } : {}) } });
     tiles().forEach((x) => { x.disabled = true; });
     markAnswer(el, ok ? 'right' : 'wrong');
     if (!ok) markAnswer(tiles().find((x) => x.dataset.answer === it.answer), 'reveal');

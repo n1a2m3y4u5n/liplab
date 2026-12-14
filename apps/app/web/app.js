@@ -20,6 +20,8 @@ import { USER } from './data.js';
 import { installBackKey, takeHold } from './back-key.js';
 import { installDevice } from './device.js';
 import { flushOutbox } from './learn-store.js';
+import { startUsageLog } from './usage-log.js';
+import { maybeAskUsageConsent } from './usage-consent.js';
 
 const TABS = [
   { id: 'today', label: '오늘', href: '#/today' },
@@ -358,6 +360,7 @@ async function boot() {
 
   installBackKey();
   installDevice();
+  startUsageLog(); // 사용 기록: 고르기 전에는 아무것도 모으지 않는다(usage-consent.js)
   window.addEventListener('hashchange', () => { if (!takeHold()) renderRoute(); });
   window.addEventListener('offline', () => {
     const { path } = parseHash();
@@ -392,6 +395,8 @@ async function boot() {
 
   await renderRoute();
   upload();
+  maybeAskUsageConsent(parseHash().path);
+  window.addEventListener('hashchange', () => maybeAskUsageConsent(parseHash().path));
 
   if (forceLoading || (isRoot && !skipLoading && !seen)) {
     sessionStorage.setItem('liplab.loaded', '1');

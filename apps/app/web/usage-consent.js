@@ -1,0 +1,45 @@
+// 사용 기록 동의 (작업 LOG): 처음 한 번 묻는 창, 나 > 설정에서 바꾸는 창이 같이 쓰는 글과 동작.
+// 고르기 전에는 usage-log.js 가 아무것도 모으지 않는다. 세 선택은 같은 무게로 보여 준다(보내기가 눈에 띄게 하지 않음).
+import { nsAsk } from './screens/nd-settings.js';
+import { toast } from './components.js';
+import { usage, clearServerUsage } from './usage-log.js';
+import { isExhibit } from './exhibit.js';
+
+export const USAGE_OPTIONS = [
+  { value: 'full', label: '모두 보내기' },
+  { value: 'errors', label: '오류만 보내기' },
+  { value: 'off', label: '보내지 않기' },
+];
+export const usageLabel = (level) => (level === 'full' ? '모두 보냄' : level === 'errors' ? '오류만 보냄' : level === 'off' ? '보내지 않음' : '아직 안 골랐어요');
+
+export const USAGE_POINTS = [
+  '어느 화면을 얼마나 보는지, 어디서 연습을 그만두는지, 문제를 푸는 데 걸린 시간을 모아 립랩을 고치는 데 써요.',
+  '녹음한 목소리, 얼굴 영상, 내가 쓴 글, 이름과 이메일은 담지 않아요.',
+  '13개월 뒤에 원본을 지우고 숫자만 남겨요. 나 > 설정에서 언제든 바꾸거나 지울 수 있어요.',
+];
+
+/** 고른 값을 적용한다. off 면 서버에 있는 내 기록도 지운다 */
+export async function applyUsageLevel(next, { quiet = false } = {}) {
+  usage.setLevel(next);
+  if (next === 'off') {
+    const n = await clearServerUsage();
+    if (!quiet) toast(n >= 0 ? '사용 기록을 보내지 않고, 서버에 있던 기록도 지웠어요' : '사용 기록을 보내지 않아요. 서버에 있는 기록은 인터넷이 되면 다시 지울게요', { icon: 'check-circle' });
+  } else if (!quiet) toast(next === 'full' ? '사용 기록을 보내요' : '오류만 보내요', { icon: 'check-circle' });
+}
+
+const ASKED_KEY = 'liplab.usage.asked';
+let shownThisLaunch = false;
+
+/** 오늘 화면에 들어왔을 때 한 번: 아직 안 골랐으면 묻는다. 닫기만 하면 3일 뒤에 다시 물어요 */
+export function maybeAskUsageConsent(path) {
+  if (shownThisLaunch || path !== '/today' || usage.level() !== 'pending' || isExhibit()) return;
+  try { if (Date.now() - Number(localStorage.getItem(ASKED_KEY) || 0) < 3 * 86400_000) return; } catch { /* 저장소 없음: 물어본다 */ }
+  shownThisLaunch = true;
+  setTimeout(() => {
+    if (usage.level() !== 'pending' || !location.hash.startsWith('#/today') && location.hash !== '' && location.hash !== '#/') return;
+    if (document.querySelector('#overlay-root .n-over')) return;
+    try { localStorage.setItem(ASKED_KEY, String(Date.now())); } catch { /* 계속 */ }
+    const pick = (v) => ({ label: USAGE_OPTIONS.find((o) => o.value === v).label, kind: 'plain', onClick: () => { applyUsageLevel(v, { quiet: v !== 'off' }); } });
+    nsAsk({ title: '사용 기록을 보내도 될까요?', text: USAGE_POINTS.join('\n\n'), actions: [pick('off'), pick('errors'), pick('full')] });
+  }, 1800);
+}

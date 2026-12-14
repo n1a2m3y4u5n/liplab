@@ -28,6 +28,8 @@ from ..support.models import SupportAttachment, SupportTicket
 from ..support.service import export_user_tickets, purge_ticket
 from ...security.keyring import OWNER_ATTACHMENT, OWNER_LEARNER, OWNER_USER, KeyRing
 from ..training.models import Attempt, TrainingSession
+from ..usage.models import UsageEvent
+from ..usage.service import purge_for_learners as purge_usage_for_learners
 from .models import Consent
 
 PURGE_JOB = "account.purge"
@@ -165,6 +167,12 @@ async def export_user(db: AsyncSession, keys: KeyRing, user: User) -> dict[str, 
             "review_state": await _review_state(db, keys, lid),
             # Every question record backed up by sync (docs/app/attempt-record.md), decrypted.
             "attempt_records": await export_attempts(keys, db, lid),
+            # App usage events from this account (docs/ops/usage-log.md): what the app sent while signed in, newest 50,000.
+            "usage_events": [
+                _plain(r, skip={"learner_id"}) for r in reversed((await db.execute(
+                    select(UsageEvent).where(UsageEvent.learner_id == lid).order_by(UsageEvent.t.desc()).limit(50_000)
+                )).scalars().all())
+            ],
             # On-device practice sessions backed up by sync, decrypted into the web SessionLog shape (re-importable).
             "practice_log": [
                 {**_plain(r, skip={"payload_mac"}), "session": await open_session(keys, r)} for r in await learner_rows(db, lid)
@@ -268,6 +276,7 @@ async def purge_account(db: AsyncSession, keys: KeyRing, user_id: uuid.UUID) -> 
     if user is None:
         return False
     learner_ids = (await db.execute(select(LearnerProfile.id).where(LearnerProfile.owner_user_id == user_id))).scalars().all()
+    await purge_usage_for_learners(db, list(learner_ids))  # before the learners: also the same devices' earlier trial-time events
     for lid in learner_ids:
         await purge_learner(db, keys, lid)
     ticket_ids = (await db.execute(select(SupportTicket.id).where(SupportTicket.user_id == user_id))).scalars().all()

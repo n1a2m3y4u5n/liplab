@@ -41,6 +41,7 @@ from .modules.speaking.router import analyze
 from .modules.speaking.router import router as speaking_router
 from .modules.training.router import router as training_router
 from .modules.training.service import KeyedLocks
+from .modules.usage.router import router as usage_router
 from .observability import init_error_reporting
 from .webpages import router as web_pages
 from .security import logging as security_logging
@@ -122,7 +123,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     for router in (
         health_router, app_router, auth_router, learners_router, hearing_router, content_router, training_router, review_router,
         speaking_router, entitlements_router, billing_router, privacy_router, practice_router, sharing_router,
-        homework_router, support_router, gen_router, account_delete_api, email_api, delete_confirm_api, notices_router, reviewstate_router, attempts_router,
+        homework_router, support_router, gen_router, account_delete_api, email_api, delete_confirm_api, notices_router, reviewstate_router, attempts_router, usage_router,
     ):
         api.include_router(router)
     app.include_router(api)

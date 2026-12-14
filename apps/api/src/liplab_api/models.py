@@ -29,6 +29,7 @@ from .modules.reviewstate.models import ReviewState
 from .modules.sharing.models import CareLink, LinkCode
 from .modules.support.models import SupportAttachment, SupportMessage, SupportTicket
 from .modules.training.models import Attempt, TrainingSession
+from .modules.usage.models import UsageDaily, UsageEvent
 from .security.audit import AuditLog
 from .security.keyring import KeyRingEntry
 
@@ -76,9 +77,11 @@ __all__ = [
     "TrainingSession",
     "User",
     "UsageCount",
+    "UsageDaily",
+    "UsageEvent",
 ]
 
 # Learner-scoped tables, deleted when a learner is deleted (children before parents).
 LEARNER_TABLES = (
-    Homework, Attempt, TrainingSession, ReviewState, AttemptRecord, PracticeLogDigest, PracticeLogSession, SrsCard, SkillEstimate, Staircase, Confusion, SoundCheck, HearingProfile,
+    Homework, Attempt, TrainingSession, ReviewState, AttemptRecord, UsageEvent, PracticeLogDigest, PracticeLogSession, SrsCard, SkillEstimate, Staircase, Confusion, SoundCheck, HearingProfile,
 )

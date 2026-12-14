@@ -10,6 +10,7 @@ import { setPref, prefs } from './screens/dc1-extra.js';
 import { say, stop as stopTts, getKnownDuration, keyOf } from './tts-play.js';
 import SHAPES from './data/listen-shapes.json' with { type: 'json' };
 import { hapticPattern, hapticOn } from './motion.js';
+import { usage } from './usage-log.js';
 
 export const SPEEDS = [{ value: '0.75', label: '천천히' }, { value: '1', label: '보통' }, { value: '1.25', label: '빠르게' }];
 export const VOICES = [{ value: 'mix', label: '번갈아' }, { value: 'f', label: '여성' }, { value: 'm', label: '남성' }];
@@ -109,6 +110,7 @@ export function bindPlayer(el, opts = {}) {
     const text = textOf(); if (!text) return;
     stopTts(); halt(); unbuzz();
     playing = true; btn?.classList.add('is-playing'); btn?.setAttribute('aria-label', '멈추기');
+    usage.note('play'); // 사용 기록: 이 문제에서 몇 번 들었는지(처음 자동 재생 포함)
     opts.onPlay?.();
     const rate = Number(listenSpeed()) || 1;
     let dur = (getKnownDuration(text) || Math.max(0.6, String(text).length * 0.18)) / rate;
