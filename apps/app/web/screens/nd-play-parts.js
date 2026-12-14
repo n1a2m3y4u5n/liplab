@@ -3,7 +3,7 @@
 import { esc, at, nButton, nQuit, nDone, nAnswer, markAnswer, setNTime, nPick, openPanel, closeNdOverlays } from '../nd.js';
 import { FACE_SIZES, faceCam, openFaceSettings, nFacePlayer } from '../nd-face.js';
 import { setSavedCam } from '../components.js';
-import { mountHead3D } from './practice-3d.js';
+import { mountHead3D, prefetchTrack } from './practice-3d.js';
 import { say, stop as stopTts, getKnownDuration, syncSpeed } from '../tts-play.js';
 import { haptic } from '../motion.js';
 import { RANK_SEASON } from '../data.js';
@@ -28,15 +28,10 @@ export const withRo = (w) => { const t = tail(w); return `${w}${t > 0 && t !== 8
 export const withEul = (w) => `${w}${tail(w) > 0 ? '을' : '를'}`;
 
 /* ───────── 그림 ───────── */
-/** 옆얼굴. 226×310 칸, 어깨 끝은 y 330 */
-export const SIDE_FACE = '<path fill="var(--n-blue-soft)" d="M60.44 308.55C62.39 261.76 54.59 244.21 42.89 224.72C27.3 197.42 31.19 142.83 66.29 103.84L173.52 55.09C193.02 72.64 202.77 92.14 203.74 111.64C204.72 121.38 201.79 125.28 205.69 135.03C210.57 148.68 222.26 162.33 226.16 172.08C229.09 179.87 224.21 183.77 215.44 185.72C213.49 190.6 215.44 194.5 218.37 198.4C222.26 204.25 217.39 208.15 208.62 209.12L187.17 213.02L206.67 220.82C214.47 223.74 216.42 230.57 211.54 236.42C207.64 241.29 211.54 247.14 211.54 254.94C211.54 271.51 192.04 276.38 171.57 273.46C159.87 271.51 154.03 277.36 154.03 308.55H60.44Z"/><path fill="var(--n-ink)" d="M42.89 224.72C11.7 193.52 1.95 129.18 31.19 84.34C60.44 39.5 116.98 21.95 157.92 37.55C179.37 45.35 189.12 58.99 187.17 70.69C184.25 84.34 163.77 84.34 142.33 86.29C132.58 87.26 128.68 94.09 128.68 105.79C128.68 117.48 126.73 125.28 118.93 129.18C113.08 125.28 105.28 125.28 101.38 131.13C95.53 140.88 101.38 156.48 111.13 160.38C109.18 181.82 97.48 209.12 77.99 232.52C66.29 238.37 50.69 234.47 42.89 224.72Z"/><path fill="var(--n-ink)" d="M1.95 330C3.9 304.65 27.3 289.06 60.44 283.21C77.99 304.65 134.53 306.6 154.03 283.21C189.12 289.06 214.47 304.65 218.37 330H1.95Z"/><ellipse cx="184.2" cy="133.1" rx="4.9" ry="7.3" fill="var(--n-ink)"/><path d="M171.57 111.64C178.4 105.79 187.17 105.79 193.99 109.69" fill="none" stroke="var(--n-ink)" stroke-width="5.85" stroke-linecap="round"/>';
-/** 옆얼굴과 소리 없는 말풍선 (놀이 메뉴와 퀴즈 시작 화면) */
-export const QUIZ_ART = (h = 350) => `<svg viewBox="0 0 490 ${h}" preserveAspectRatio="xMinYMax meet" aria-hidden="true">${SIDE_FACE}<path fill="var(--n-screen)" d="M300 116H474A16 16 0 0 1 490 132V218A16 16 0 0 1 474 234H300A16 16 0 0 1 284 218V191L266 179L284 159V132A16 16 0 0 1 300 116Z"/><rect x="315" y="142" width="66" height="66" rx="12" fill="var(--n-blue-soft)"/><rect x="393" y="142" width="66" height="66" rx="12" fill="var(--n-blue-soft)"/></svg>`;
-export const svg = (w, h, inner, par = 'xMinYMin meet') => `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="${par}" aria-hidden="true">${inner}</svg>`;
+import { SIDE_FACE, QUIZ_ART, svg, NOISE_WORD } from './nd-play-art.js';
+export { SIDE_FACE, QUIZ_ART, svg, NOISE_WORD };
 /** 사람 한 명(머리와 둥근 몸). 칸을 꽉 채우고 색은 글자색을 따른다 */
 export const PERSON = '<svg viewBox="0 0 98 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true" fill="currentColor"><circle cx="49" cy="27.5" r="27.5"/><path d="M0 120V113.5A49 49 0 0 1 98 113.5V120Z"/></svg>';
-/** 시끄러운 소리에 가린 말 */
-export const NOISE_WORD = '<svg class="npl-hush" viewBox="0 0 398 86" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M7 43C22.1 5.29 43.68 5.29 58.78 43C73.88 80.71 95.45 80.71 110.55 43C125.65 -5 147.23 -5 162.33 43C177.43 91 199 91 214.1 43C229.2 -5 250.78 -5 265.88 43C280.98 80.71 302.55 80.71 317.65 43C330.6 12.14 347.86 12.14 360.8 43C369.43 63.57 382.37 63.57 391 43"/></svg>';
 
 /* ───────── 눈금 60개 (남은 시간 · 날아간 거리) ───────── */
 export const nTicks = (on = 60, label = '') => `<div class="npl-ticks"${at({ role: label ? 'img' : undefined, 'aria-label': label || undefined, 'aria-hidden': label ? undefined : 'true' })} data-ticks>${Array.from({ length: 60 }, (_, i) => `<i${i < on ? ' class="is-on"' : ''}></i>`).join('')}</div>`;
@@ -124,7 +119,7 @@ export function playFace(el, opts = {}) {
   const halt = () => { turn += 1; cancelAnimationFrame(raf); playing = false; btn?.classList.remove('is-playing'); btn?.setAttribute('aria-label', '입 모양 보기'); };
   const stop = () => { halt(); ctl?.stop?.(); stopTts(); put(1); };
   const play = () => {
-    const text = val(opts.text); if (!text || dead) return;
+    const text = val(opts.text); if (!text || dead || val(opts.hold)) return; // hold: 문제 전환 카드가 덮는 동안은 시작하지 않는다
     stopTts(); halt(); playing = true; const my = turn;
     btn?.classList.add('is-playing'); btn?.setAttribute('aria-label', '멈추기');
     const rate = Number(val(opts.rate)) || 1; const sound = !!val(opts.sound);
@@ -154,7 +149,10 @@ export function playFace(el, opts = {}) {
   btn?.addEventListener('click', onBtn);
   return {
     play, stop, isPlaying: () => playing,
-    setText(t) { halt(); ctl?.setText?.(t); put(1); },
+    setText(t) { halt(); ctl?.stop?.(); stopTts(); ctl?.setText?.(t); put(1); },
+    /** 지금 재생을 즉시 멈추고(소리 포함) 입을 다문 얼굴로 */
+    neutral() { halt(); ctl?.stop?.(); stopTts(); ctl?.neutral?.(); put(1); },
+    prefetch(t) { try { prefetchTrack(t); } catch { /* 미리 만들기는 못 해도 된다 */ } },
     setCamera(v) { ctl?.setCamera?.(v); },
     destroy() { dead = true; halt(); stopTts(); ctl?.dispose?.(); ctl = null; btn?.removeEventListener('click', onBtn); },
   };
@@ -292,9 +290,11 @@ export async function needLogin() {
 /* ───────── 입 모양을 보고 낱말 고르기 (입모양 퀴즈 · 랭킹전 경기) ───────── */
 /** 시간은 틀린 답을 보는 동안과 설정을 여는 동안 멈춘다. best: 위쪽에 함께 보여 줄 말(점수를 받아 글을 돌려준다) */
 export function runLipQuiz(slot, { items, loop = false, startSec = 60, bonus = false, no3d = false, exit, rate = 1, best, isLong = () => false, settings, hint, onDone }) {
-  const OK_MS = 700; const MISS_MS = 2400;
+  const OK_MS = 700; const MISS_MS = 2400; const QA = /[?&]qa=1/.test(location.search + location.hash);
   let idx = 0; let score = 0; let combo = 0; let sec = startSec; let locked = false; let review = false; let inSettings = false; let over = false;
   let timer = 0; const missed = []; const hits = [];
+  let trans = false; let qTok = 0; // trans: 전환 카드가 덮는 중(시간·답 누르기 멈춤). qTok: 문제 번호 토큰(늦게 온 것이 새 문제를 덮지 못하게)
+  const TRANS_MS = 500;
   const item = () => items[idx % items.length];
   const answers = () => item().o.map((o) => nAnswer({ label: o, size: 'title' })).join('');
   const bestTxt = () => (best ? best(score) : '');
@@ -328,19 +328,39 @@ export function runLipQuiz(slot, { items, loop = false, startSec = 60, bonus = f
     box.classList.toggle('is-rows', long);
     box.innerHTML = answers(); fit(); paintHint(); status.textContent = '';
     $('[data-q]').textContent = long ? '무슨 말일까요?' : '어떤 낱말일까요?';
+    if (QA) { slot.firstElementChild.dataset.qaN = String(idx + 1); slot.firstElementChild.dataset.qaWord = item().w; } // 시험용(?qa=1 일 때만): 지금 문제 번호와 얼굴이 보여 줘야 할 말
   };
   show();
   slot.firstElementChild.focus({ preventScroll: true });
-  const face = playFace($('#npl-face'), { text: () => item().w, rate, no3d });
+  const face = playFace($('#npl-face'), { text: () => item().w, rate, no3d, hold: () => trans });
+  const facebox = $('#npl-face .n-facebox');
+  const card = document.createElement('div'); card.className = 'npl-trans'; card.setAttribute('aria-hidden', 'true');
+  facebox.append(card);
+  const nextLabel = (n) => `${n}`;
   const finish = () => { if (over) return; over = true; destroy(); onDone({ score, missed, hits }); };
   const next = () => {
     clearTimeout(timer); if (over) return;
     idx += 1;
     if (!loop && idx >= items.length) { finish(); return; }
-    show(); face.setText(item().w); face.play();
+    // 문제가 바뀌는 순간: 이전 재생(소리 포함)을 바로 멈추고, 전환 카드로 얼굴 칸을 덮은 채 다음 입 움직임을 미리 준비한다.
+    // 카드가 걷히면 새 입 움직임이 처음부터 재생된다. 카드가 덮는 동안은 시간도 멈춘다(전환 시간이 점수에 안 들어간다).
+    const mine = ++qTok;
+    trans = true; locked = true;
+    face.neutral();
+    card.innerHTML = `<span class="npl-trans__s n-t-card">다음 문제</span><strong class="npl-trans__n n-t-practice n-num">${nextLabel(idx + 1)}</strong>`;
+    card.classList.add('is-on'); facebox.classList.add('is-covered');
+    show(); locked = true; // show() 가 풀어 둔 답 누르기를 카드가 걷힐 때까지 다시 잠근다
+    status.textContent = `다음 문제 ${idx + 1}번`;
+    face.setText(item().w); face.neutral(); // 새 말을 준비한 뒤에도 입은 다문 중립 얼굴(setText 가 대표 입 모양을 잠깐 남기지 않게)
+    face.prefetch(items[(idx + 1) % items.length].w);
+    timer = setTimeout(() => {
+      if (mine !== qTok || over) return;
+      trans = false; locked = false; card.classList.remove('is-on'); facebox.classList.remove('is-covered');
+      face.play();
+    }, TRANS_MS);
   };
   const judge = (el) => {
-    if (!el || locked || over) return;
+    if (!el || locked || over || trans) return;
     locked = true;
     const it = item(); const picked = el.dataset.answer; const ok = picked === it.w;
     tiles().forEach((t) => { t.disabled = true; });
@@ -359,7 +379,7 @@ export function runLipQuiz(slot, { items, loop = false, startSec = 60, bonus = f
     timer = setTimeout(next, ok ? OK_MS : MISS_MS);
   };
   const tick = setInterval(() => {
-    if (over || review || inSettings) return;
+    if (over || review || inSettings || trans) return;
     sec = Math.max(0, sec - 1); paintTime();
     if (sec === 0) finish();
   }, 1000);
@@ -372,13 +392,13 @@ export function runLipQuiz(slot, { items, loop = false, startSec = 60, bonus = f
     if (over || overOpen()) return;
     if (e.code === 'Space' && !e.target.closest?.('button, a')) { e.preventDefault(); face.play(); }
     else if (/^[1-4]$/.test(e.key)) judge(tiles()[Number(e.key) - 1]);
-    else if (e.key === 'Enter' && locked) { e.preventDefault(); next(); }
+    else if (e.key === 'Enter' && locked && !trans) { e.preventDefault(); next(); }
   };
   slot.addEventListener('click', onClick);
   document.addEventListener('keydown', onKey);
   window.addEventListener('resize', fit);
   function destroy() {
-    over = true; clearInterval(tick); clearTimeout(timer); face.destroy(); closeNdOverlays();
+    over = true; qTok += 1; clearInterval(tick); clearTimeout(timer); face.destroy(); closeNdOverlays();
     slot.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', fit);
   }
   return destroy;

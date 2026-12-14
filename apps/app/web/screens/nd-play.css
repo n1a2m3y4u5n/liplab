@@ -563,3 +563,12 @@ html:is([data-text-scale], [data-big-text]) .npl-tabs .n-pick__opt { white-space
 @media (max-width: 599.98px) {
   html:is([data-text-scale="150"], [data-text-scale="200"]) .npl-week__name { font-size: 17px; }
 }
+
+/* 문제 전환 카드(입모양 퀴즈·랭킹전): 다음 문제로 넘어가는 0.5초 동안 얼굴 칸을 덮고 '다음 문제 4'를 크게 보여 준다.
+   그동안 이전 재생은 멈추고, 카드가 걷히면 새 입 움직임이 처음부터 시작한다. 움직임 줄이기면 페이드 없이 바로 바뀐다. */
+.npl-trans { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--n-s-1); background: var(--n-card); color: var(--n-ink); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 120ms var(--n-ease), visibility 0s linear 120ms; }
+.npl-trans.is-on { opacity: 1; visibility: visible; transition: opacity 80ms var(--n-ease); }
+.npl-trans__s { margin: 0; color: var(--n-ink-sub); }
+.npl-trans__n { margin: 0; line-height: 1; }
+@media (prefers-reduced-motion: reduce) { .npl-trans, .npl-trans.is-on { transition: none; } }
+html[data-reduce-motion="true"] .npl-trans, html[data-reduce-motion="true"] .npl-trans.is-on { transition: none; }
