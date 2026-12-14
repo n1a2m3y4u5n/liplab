@@ -285,13 +285,12 @@ export const AUDIOGRAM_HZ = [250, 500, 1000, 2000, 4000, 8000];
 /* ── 기록·설정 (ia.md 2절, 4절) ──────────────────────────────────── */
 export const RECORD_TOOLS = [
   { title: '어려웠던 말 모음', value: '6개', to: '#/records/hard-words', icon: 'notebook' },
-  { title: '병원에 보여 줄 보고서', value: '최근 4주', to: '#/records/report', icon: 'file' },
 ];
 export const SETTINGS_QUICK = ['글자 크게', '큰 버튼', '소리 없이 화면으로만', '기본 속도', '움직임 줄이기', '진동'];
 export const PLANS = [
   { title: '베타', line: '지금은 모든 기능이 무료예요.' },
   { title: '기본', line: '대화 카드와 소통 도구는 영구 무료예요.' },
-  { title: '플러스', line: '모든 연습과 기록 보고서' },
+  { title: '플러스', line: '모든 연습과 기록' },
   { title: '가족', line: '가족 4명까지 함께' },
   { title: '치료사', line: '숙제 배정과 진행 확인' },
   { title: '나눔', line: '형편에 맞춰 무료로 써요' },

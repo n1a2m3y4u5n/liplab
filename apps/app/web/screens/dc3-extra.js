@@ -2,6 +2,7 @@
 // 공용 파일은 고치지 않고 이 파일과 dc3-extra.css만 더한다.
 import { CARDS, TOGETHER_LINES, QUICK_CARDS } from '../data.js';
 import { DC3_ILLUST } from './dc3-illust.js';
+import { isExhibit } from '../exhibit.js';
 
 const cssUrl = new URL('./dc3-extra.css', import.meta.url).href;
 if (!document.querySelector('link[href*="dc3-extra.css"]')) {
@@ -25,17 +26,19 @@ export async function fillIllust(root) {
 
 /* ───────── 화면 사이 공유 상태 (새로 고치면 처음으로) ───────── */
 let nextId = 1;
+// 실제 서비스 모드는 빈 상태로 시작한다(저장한 카드·어려웠던 말은 내가 만든 것만). 시안 값은 전시 모드에서만.
+const SEED = isExhibit();
 export const store = {
-  cards: CARDS.map((c) => ({ id: nextId++, ...c })),
+  cards: SEED ? CARDS.map((c) => ({ id: nextId++, ...c })) : [],
   together: TOGETHER_LINES.map((text, i) => ({ id: i + 1, text, on: true })),
-  hardWords: [
+  hardWords: SEED ? [
     { id: 1, text: '소 / 조', kind: '듣기', note: '첫소리 ㅅ·ㅈ' },
     { id: 2, text: '처방전은 어디서 받나요?', kind: '상황 대화', note: '병원 수납' },
     { id: 3, text: '오이 / 우유', kind: '독화', note: '둥근 입술 ㅗ·ㅜ' },
     { id: 4, text: '천천히 말씀해 주세요', kind: '말하기', note: '부탁 문장' },
     { id: 5, text: '삼천오백 원', kind: '듣기', note: '숫자 구별' },
     { id: 6, text: '2번 진료실로 들어오세요', kind: '상황 대화', note: '병원 안내' },
-  ],
+  ] : [],
 };
 export const newCardId = () => nextId++;
 

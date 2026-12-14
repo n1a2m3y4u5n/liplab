@@ -4,6 +4,7 @@
 // - 처음 열면 round4/loading2 기반 로딩 화면이 나온 뒤 오늘 화면으로 간다.
 
 import './native/boot.js'; // 앱(Capacitor) 안에서만 동작. 웹에서는 아무 일도 안 함
+import './real-purge.js'; // 실제 모드인데 전시 시안 기록이 남아 있으면 지움(다른 모듈이 저장소를 읽기 전에)
 import { ROUTES, ROUTE_MAP, matchRoute } from './routes.js';
 import { iconButton, progress, setProgress, enhance, installPressFeedback, closeAllOverlays, toast } from './components.js';
 import { initTheme, mountThemeSwitcher } from './theme.js';
@@ -12,6 +13,7 @@ import { applyPrefs } from './screens/dc1-extra.js';
 import { stop as stopTts } from './tts-play.js';
 import authClient from './auth-client.js';
 import { isExhibit, isLoginPreview, installExhibitStyle, applyBaseRecords, applyMemorySeed, installIdleReset, takeResume } from './exhibit.js';
+import { applyRealDefaults } from './real-data.js';
 import { installMotion2, runRouteTransition, enhanceMotion2 } from './motion2.js';
 import { nIcon, nMePhoto, installNd, closeNdOverlays, esc, setShellUser, loginProvider } from './nd.js';
 import { USER } from './data.js';
@@ -46,13 +48,13 @@ async function loginGate(path) {
 }
 // 인터넷 없이도 쓰는 화면: 대화 카드, 기기에 남은 기록, 이미 받은 짝으로 하는 복습(소리 파일이 없으면 기기 음성으로 읽는다)
 const OFFLINE_SAFE_PATHS = new Set(['/today', '/cards', '/cards/show', '/cards/across', '/cards/edit', '/cards/together',
-  '/practice', '/practice/review', '/practice/complete', '/records', '/records/words', '/records/report', '/error']);
+  '/practice', '/practice/review', '/practice/complete', '/records', '/records/words', '/error']);
 
 
 /** 옆 메뉴(PC)·나 화면의 계정 자리: 로그인한 사람의 이름(소셜 닉네임, 없으면 '내 계정')과 로그인한 회사 로고 */
 authClient.subscribe((snap) => {
   if (!snap.loaded) return;
-  setShellUser({ name: snap.authenticated && snap.user ? authClient.formatAccountLabel(snap.user) : USER.name, provider: loginProvider(snap) });
+  setShellUser({ name: snap.authenticated && snap.user ? authClient.formatAccountLabel(snap.user) : (USER.name || '내 정보'), provider: loginProvider(snap) });
 });
 
 function buildShell() {
@@ -65,7 +67,7 @@ function buildShell() {
       <nav class="n-side__menu" aria-label="메뉴">
         ${TABS.map((t) => `<a class="n-side__item" data-tab="${t.id}" href="${t.href}">${nIcon(t.id)}<span>${t.label}</span></a>`).join('')}
       </nav>
-      <a class="n-side__item n-side__me" data-tab="settings" href="#/settings">${nMePhoto()}<span data-n-user>${esc(USER.name)}</span><span class="sr-only"> 프로필</span></a>
+      <a class="n-side__item n-side__me" data-tab="settings" href="#/settings">${nMePhoto()}<span data-n-user>${esc(USER.name || '내 정보')}</span><span class="sr-only"> 프로필</span></a>
     </aside>
 
     <div class="app-col">
@@ -99,6 +101,10 @@ function parseHash() {
   const [p, q = ''] = raw.split('?');
   let path = p.startsWith('/') ? p : `/${p}`;
   if (path === '/explore') path = '/practice/situation';
+  if (path === '/records/report') { // 병원 보고서는 없앴다: 기록으로
+    path = '/records';
+    try { history.replaceState(null, '', '#/records'); } catch { /* ignore */ }
+  }
   if (path === '/play/doka') {
     path = '/play';
     try { history.replaceState(null, '', '#/play'); } catch { /* ignore */ }
@@ -335,6 +341,9 @@ async function boot() {
     installExhibitStyle();
     applyBaseRecords();
     try { await applyMemorySeed(); } catch { /* 시안 데이터가 없어도 앱은 열린다 */ }
+  } else {
+    // 실제 서비스 모드: 시안 값을 지우고 '처음이에요' 상태에서 시작한다(내 기록은 learn-store 가 채운다)
+    applyRealDefaults();
   }
   initTheme();
   applyPrefs();

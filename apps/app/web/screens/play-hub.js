@@ -28,7 +28,7 @@ const GAMES = [
   { area: 'rank', href: '#/rank', name: '이번 주 랭킹전', desc: ['모두 소리를', '끄고 겨뤄요'], pic: RANK },
 ];
 
-export const render = () => `<div class="n-page">
+export const render = () => `<div class="n-page npl-hubpage">
   ${nHead({ title: '놀이' })}
   <nav class="npl-hub" aria-label="놀이 고르기">${GAMES.map((g) => `<a class="npl-cell${g.wide ? ' is-wide' : ''}" href="${g.href}" style="grid-area:${g.area}"><span class="npl-cell__pic" aria-hidden="true">${g.pic}</span><span><span class="npl-cell__name">${esc(g.name)}</span></span></a>`).join('')}</nav>
 </div>`;

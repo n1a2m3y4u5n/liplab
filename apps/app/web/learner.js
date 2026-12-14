@@ -56,11 +56,13 @@ export function predict(l, keys, guess, at = l.last) {
 // ── 기록 읽기 ───────────────────────────────────────────────────────────
 const stepOfPair = (p) => `${p.unit}:${p.step}`;
 const PAIRS = new Map(STAGES.pairs.map((p) => [p.id, p]));
+/** 짝 하나(없으면 undefined) */
+export const pairById = (id) => PAIRS.get(id);
 const keysFor = (pair, play) => ['g', `f:${stepOfPair(pair)}`, `p:${pair.id}`, `i:${play}`];
 
 function readEvents() {
   try {
-    const raw = JSON.parse(localStorage.getItem('liplab.learn.v1') || 'null');
+    const raw = JSON.parse(localStorage.getItem('liplab.r5.learn.v1') || 'null');
     return Array.isArray(raw?.events) ? raw.events : [];
   } catch { return []; }
 }
@@ -149,6 +151,9 @@ export function eyesFirst({ events = readEvents(), profile = readProfile() } = {
   return xs.length >= answers && xs.filter((e) => e.ok).length / xs.length < acc;
 }
 
+/** 소리 체크 시작점(0 눈으로 먼저·1 소리 알아차리기·2 소리 구별·3 낱말·문장·4 실생활) → 처음 권하는 짝. 건너뛰면 기본 3 */
+export const DEFAULT_POINT = 3;
+export const START_PAIR = { 0: 'L0-0', 1: 'L0-0', 2: 'L2-0', 3: 'L4-0', 4: 'L6-0' };
 /**
  * 다음에 하면 좋을 짝. 사용자가 고른 짝(pin) → 고도 경로(청력 정보가 고도면, 경로를 마칠 때까지) → 모델 추천(예상 정답률이 목표 78% 띠에 가장 가까운 짝, 기록이 5답 미만이면 쉬운 단계부터)
  * → 끄면 null(화면은 예전 방식). exclude: 이미 충분히 익숙한 짝(최근 8답 정답률 85% 이상).
@@ -161,7 +166,11 @@ export function recommend({ events = readEvents(), profile = readProfile() } = {
   if (!learnerEnabled()) return null;
   const { l, n } = fitFromLog(events);
   const ready = STAGES.pairs.filter((p) => p.ready);
-  if (n < 5) { const first = ready.find((p) => p.unit === 'L2') || ready[0]; return first ? { id: first.id, why: 'start' } : null; }
+  if (n < 5) { // 기록이 아직 적으면 소리 체크가 찾은 시작점(건너뛰었으면 기본 '낱말·문장')에서 시작한다
+    const point = Number.isInteger(profile.startPoint) && START_PAIR[profile.startPoint] ? profile.startPoint : DEFAULT_POINT;
+    const first = ready.find((p) => p.id === START_PAIR[point]) || ready.find((p) => p.unit === 'L2') || ready[0];
+    return first ? { id: first.id, why: 'start' } : null;
+  }
   const recent = new Map();
   for (const e of events.filter((x) => x.pid)) { const a = recent.get(e.pid) || []; a.push(e.ok ? 1 : 0); recent.set(e.pid, a.slice(-8)); }
   const familiar = (id) => { const a = recent.get(id) || []; return a.length >= 8 && a.reduce((x, y) => x + y, 0) / a.length >= 0.85; };
@@ -184,4 +193,19 @@ const hrefOf = (id) => { const p = PAIRS.get(id); return p ? `#/practice/listen?
 export function startHref() {
   const r = recommend();
   return r ? hrefOf(r.id) : '#/practice/listen';
+}
+
+/** 오늘 화면에 보일 짝: 고도 경로의 짝 → 추천 짝(없으면 null). card 는 고도 경로의 안내 글 */
+export function todayPair(opts = {}) {
+  const sev = severeStep(opts);
+  if (sev) return { pair: sev.pair, card: sev.card ?? null, why: 'severe' };
+  const r = recommend(opts);
+  const pair = r ? PAIRS.get(r.id) : null;
+  return pair ? { pair, card: null, why: r.why } : null;
+}
+/** 이 짝을 '익숙해요'로 칠 만큼 풀었는지(고도 경로와 같은 규칙: 첫 시도 8답 85% 이상) */
+export function pairDone(id, events = readEvents()) {
+  const { answers, acc } = SEVERE?.familiar ?? { answers: 8, acc: 0.85 };
+  const xs = firstTries(events, new Set([id])).slice(-answers);
+  return xs.length >= answers && xs.filter((e) => e.ok).length / xs.length >= acc;
 }

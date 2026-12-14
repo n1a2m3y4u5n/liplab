@@ -7,7 +7,8 @@ import { nFaceBox, bindFace } from '../nd-face.js';
 import { getAutoplayEnabled } from '../components.js';
 import { beginSession, logAttempt } from '../learn-store.js';
 import { preload } from '../tts-play.js';
-import { p9State, getActiveTurns, loadPlaceDialogue } from './p9-data.js';
+import { p9State, getActiveTurns, loadPlaceDialogue, hasDialogue } from './p9-data.js';
+import { isExhibit } from '../exhibit.js';
 import { findScene } from './p6-situation.js';
 import { NK_TAG, nkTop, nkTurn, nkToggle, nkWordWaves, paintWave, nkVoice, openPast, bindSay, nkSayButton } from './nd-talk-parts.js';
 
@@ -38,11 +39,13 @@ const sceneOf = (ctx) => (ctx.query.get('from') === 'p6' ? findScene(ctx.query.g
 
 export function renderTalk(ctx, scene = null) {
   if (scene) loadScene(scene);
+  if (!hasDialogue(scene) && !isExhibit()) { setTimeout(() => location.replace('#/practice/my-situation')); return '<div data-nk-talk></div>'; } // 만든 대화가 없으면 만들기 화면으로
   return '<div data-nk-talk></div>';
 }
 
 export function mountTalk(view, ctx, scene = null) {
   const root = view.querySelector('[data-nk-talk]');
+  if (!hasDialogue(scene) && !isExhibit()) return undefined;
   const turns = getActiveTurns();
   const exit = scene ? '#/practice' : '#/practice/my-situation';
   const doneHref = `#/practice/my-situation/done${scene ? `?from=p6&place=${encodeURIComponent(scene.id)}` : ''}`;
@@ -124,7 +127,7 @@ export function mountTalk(view, ctx, scene = null) {
       });
       offSay = bindSay(root.querySelector('#nk-say'), root.querySelector('#nk-note'), {
         onStart: () => { voice.stop(); if (again) off(); },
-        onDone: () => { logAttempt({ kind: 'talk', item: turns[at].text, ok: true }); go(at + 1); },
+        onDone: () => { logAttempt({ kind: 'talk', item: turns[at].text, ok: true, where: p9State.genMeta?.title || p9State.prompt || '상황 대화', turns: turns.slice(Math.max(0, at - 3), at + 1).map((x) => ({ who: x.speaker === 'me' ? 'me' : 'them', text: x.text })) }); go(at + 1); },
       });
     } else {
       root.querySelector('#nk-again').addEventListener('click', () => hear(t));

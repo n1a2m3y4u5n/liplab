@@ -4,6 +4,7 @@
 import { CARDS, QUICK_CARDS, TOGETHER_LINES, USER } from '../data.js';
 import { store, newCardId, saveShared } from './dc3-extra.js';
 import { nButton, esc } from '../nd.js';
+import { isExhibit } from '../exhibit.js';
 
 /* ───────── 장소 ───────── */
 export const PLACES = [
@@ -32,6 +33,8 @@ let ready = false;
     예전 첫 화면의 '자주 쓰는 말' 여섯 개가 '자주'의 카드가 되고, 손대지 않은 예전 '일반' 예시는 빠진다. 사용자가 만든 카드는 모두 남는다 */
 export function ensureCards() {
   if (ready) return; ready = true;
+  // 실제 모드: 예시 문장을 내 카드로 미리 넣지 않는다. 비어 있으면 '이런 말은 어때요?'에서 골라 저장한다
+  if (!isExhibit()) { store.cards.forEach((c) => { if (!c.places) setPlaces(c, placesOf(c)); }); return; }
   let marked = false;
   try { marked = localStorage.getItem(MARK) === '1'; } catch { /* 저장소 없음 */ }
   if (marked && (!store.cards.length || store.cards.some((c) => c.places))) return;
@@ -233,5 +236,5 @@ export const newLine = (text = '') => ({ id: newCardId(), text, on: true });
 /** 카드 주인의 이름. 예약 카드에 적힌 온 이름이 있으면 그 이름 */
 export function ownerName() {
   const full = /예약자 이름은 (.+?)입니다/.exec(QUICK_CARDS.join('\n'))?.[1] ?? '';
-  return full.endsWith(USER.name) ? full : USER.name;
+  return USER.name && full.endsWith(USER.name) ? full : USER.name;
 }

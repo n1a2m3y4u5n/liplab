@@ -113,12 +113,14 @@ function appOnlyHtml() {
 
 // 앱(Capacitor) 빌드 종류별 서버 주소 — web/native/config.js 가 읽는다. 웹 빌드에서는 쓰이지 않는다.
 // home: 집 서버(desk) 데모 — Cloudflare Tunnel 로 공개한 주소(liplab.app). 화면도 같은 서버가 내준다.
-const API_ORIGINS = { staging: 'https://liplab-dev.fly.dev', production: '', home: 'https://liplab.app', emu: 'http://localhost:8799' /* 에뮬레이터 시험용(dev/emu-proxy.mjs) */ };
+const API_ORIGINS = { staging: 'https://liplab-dev.fly.dev', exhibit: 'https://liplab-dev.fly.dev', production: '', home: 'https://liplab.app', emu: 'http://localhost:8799' /* 에뮬레이터 시험용(dev/emu-proxy.mjs) */ };
 
 export default defineConfig(({ mode }) => ({
   define: {
     __API_ORIGIN__: JSON.stringify(API_ORIGINS[mode] ?? ''),
-    __EXHIBIT__: JSON.stringify(mode === 'staging' || mode === 'emu'), // 시험 빌드는 전시 모드(로그인 없이 데모 계정)로 시작 — 운영 빌드는 아님
+    // 전시 모드(시안 기록·데모 자동 로그인)는 '전시 앱 전용'으로만 켠다: mode 가 exhibit 일 때만.
+    // staging(liplab-dev 시험판)·emu·production 은 실제 서비스 모드 — 일반 가입/소셜 로그인으로 쓰고 시안 값은 나오지 않는다.
+    __EXHIBIT__: JSON.stringify(mode === 'exhibit'),
   },
   root: WEB,
   base: './',
