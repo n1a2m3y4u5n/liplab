@@ -29,9 +29,9 @@ export function render(ctx) {
     title: '립랩 시작하기', hideTitle: true,
     body: `<div class="nf-auth__slot" id="au-slot">${msg}</div>
       <div class="nf-social" role="group" aria-label="회사 계정으로 로그인">${SOCIAL.map(socialButton(lastProvider())).join('')}</div>
-      ${usedEmailLogin() || ctx.query.get('email') === '1' ? `${orLine('다른 방법으로 로그인')}<div class="nf-alts"><a class="nf-alt" id="au-go-email" href="#/auth/email?mode=login&next=${encodeURIComponent(next)}"><span class="nf-alt__btn">${ENVELOPE}</span><span class="nf-alt__t">이메일</span></a></div>` : ''}
       <p class="nf-legal n-t-sub" id="au-legal">시작하면 <a class="nf-legal__a"${at({ href: termsUrl(), ...NEW_TAB })}>이용약관</a>에 동의하고 <a class="nf-legal__a"${at({ href: privacyUrl(), ...NEW_TAB })}>개인정보 처리방침</a>을 확인한 것으로 봐요. 만 14세 이상만 가입할 수 있어요.</p>
-      ${links([contactLink()], '문의')}
+      ${usedEmailLogin() || ctx.query.get('email') === '1' ? `${orLine('다른 방법으로 로그인')}<div class="nf-alts"><a class="nf-alt" id="au-go-email" href="#/auth/email?mode=login&next=${encodeURIComponent(next)}"><span class="nf-alt__btn">${ENVELOPE}</span><span class="nf-alt__t">이메일</span></a></div>` : ''}
+      ${links([contactLink('/auth')], '문의')}
       <div class="nf-auth__slot" id="au-dev"></div>`,
   });
 }
