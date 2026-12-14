@@ -393,6 +393,8 @@ async function boot() {
 
   await renderRoute();
   upload();
+  window.LiplabNative?.hideSplash?.(); // 시작 화면(로고)은 첫 화면이 그려진 지금 숨긴다
+  window.__liplabBooted = true; document.getElementById('boot-guard')?.remove(); // index.html 의 로고 대기 화면 지움 + OTA 되돌림 감시 해제
   otaStart(); // 앱에서만: 첫 화면이 그려졌음을 알리고(안 알리면 새 묶음을 이전 것으로 되돌림) 새 화면 묶음을 조용히 확인
 
   if (forceLoading || (isRoot && !skipLoading && !seen)) {

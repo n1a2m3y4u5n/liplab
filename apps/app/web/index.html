@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="./tokens.css" />
   <link rel="preload" as="fetch" crossorigin href="/dev-model/mh_head_lite.glb" fetchpriority="high" />
   <link rel="preload" as="fetch" crossorigin href="/dev-model/mh_outfit_web.glb" fetchpriority="high" />
+  <style>#boot-guard{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:var(--n-screen,Canvas)}#boot-guard img{width:160px;height:auto}</style>
   <link rel="stylesheet" href="./base.css" />
   <link rel="stylesheet" href="./components.css" />
   <link rel="stylesheet" href="./screens.css" />
@@ -53,6 +54,17 @@
 <body>
   <!-- 전시 모드 설정(배포 때만 둔다). 없으면 꺼짐. -->
   <script src="./exhibit-config.js"></script>
+  <!-- 첫 화면이 그려지기 전(또는 새 화면 묶음이 깨져 이전 묶음으로 돌아오는 동안)에 빈 흰 화면 대신 로고를 보여 준다. app.js 가 첫 화면 뒤에 지운다. -->
+  <div id="boot-guard" role="status" aria-label="립랩을 여는 중이에요"><img src="./brand/lockup-ko.svg" alt="립랩" width="160" /></div>
+  <script>
+    // 화면 묶음 업데이트(OTA): 새 묶음이 8초가 지나도 첫 화면을 못 그리면 바로 이전 묶음으로 되돌린다(앱 안에서만. 플러그인 자체 대기보다 먼저).
+    setTimeout(function () {
+      var up = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorUpdater;
+      if (!window.__liplabBooted && up && up.reset) { try { up.reset({ toLastSuccessful: true }); } catch (e) { /* 플러그인 쪽 되돌림이 이어서 한다 */ } }
+    }, 8000);
+    // 어떤 이유로든 15초 뒤에는 대기 화면을 걷는다(그 밑에 있는 오류 화면이 가려지지 않게).
+    setTimeout(function () { var g = document.getElementById('boot-guard'); if (g) g.remove(); }, 15000);
+  </script>
   <div id="app" class="app" data-layout="tab"></div>
   <div id="overlay-root"></div>
   <script type="module" src="./app.js"></script>
