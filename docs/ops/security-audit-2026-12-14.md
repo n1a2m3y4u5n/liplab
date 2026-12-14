@@ -31,6 +31,7 @@
 | 21 | 로그 개인정보 | 없음 | 접속 로그 끔, 예외는 형식 이름만, PostgreSQL 문장 로그 없음(`log_statement=none`), 시험으로 고정(`test_log_privacy.py`) | — | — |
 | 22 | DB 연결 수 vs 연결 풀 | 중간 | (측정에서 발견) PostgreSQL `max_connections 40`(쓸 수 있는 것 37) < API 풀 최대 40(20+20). 몰리면 DB가 먼저 바닥나 500("remaining connection slots are reserved" 17건) | 권고만: `LIPLAB_DB_POOL_SIZE=15`·`LIPLAB_DB_MAX_OVERFLOW=15` 또는 `max_connections=100`. 운영 설정은 MERGE와 순서 맞춘 뒤 | 안 바꿈 |
 | 23 | 채점기 과부하 | 중간 | 10명부터 말하기 요청의 약 1/4이 503(정상 동작: 거짓 점수 없이 "잠시 뒤"). 처리량 초당 약 0.5회 | `capacity-2026-12-14.md`의 늘리는 방법 | 안 바꿈 |
+| 24 | 같은 와이파이 기관 | 중간 | 운영 IP 한도(전체 5/초, 채점 30·3초에 1회, 음성 3/초)가 한 IP의 여러 사람을 한 사람처럼 셈 → 30명 반이 같이 쓰면 429 | 로그인한 요청은 계정(자격) 기준 먼저, IP 한도는 '기본 × 기관 배수 + 최근 15분 확인된 계정 수(새 계정 0.2) × 몫'(상한 300), 기관 허용 목록 파일(재시작 없이 반영). Cloudflare `/api/` 10초 600 권고 — `test_institution_limits.py` | 배포 대기 |
 
 **desk 열 설명**: "코드 대기" = 20:46에 desk에 넣었지만 20:52:58 다른 탭의 배포(product 새 코드)가 덮어써서 지금은 없음. product에 합쳐진 뒤 배포로 들어가요.
 
