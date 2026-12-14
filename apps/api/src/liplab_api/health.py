@@ -12,6 +12,27 @@ from . import ENGINE_VERSION, __version__
 
 router = APIRouter(tags=["system"])
 SCORER_CACHE_S = 5.0
+DB_CACHE_S = 1.0  # a liveness probe need not hit the DB on every call; cap it so a /health flood can't drain the pool
+
+
+async def db_ok_state(request: Request) -> bool:
+    """Is the database reachable? Cached ~1 s (like the scorer state) so an unauthenticated /health flood runs at most
+    about one ``SELECT 1`` per second instead of one per request — otherwise a probe loop drains the connection pool
+    (prod) or serialises on the single SQLite writer (dev). A dead DB is still noticed within the cache window, fast
+    enough for a load balancer that polls every several seconds."""
+    state = request.app.state
+    cached = getattr(state, "db_health_cache", None)
+    now = time.monotonic()
+    if cached and now - cached[0] < DB_CACHE_S:
+        return cached[1]
+    ok = True
+    try:
+        async with state.sessionmaker() as db:
+            await db.execute(text("SELECT 1"))
+    except Exception:  # noqa: BLE001 - reported, not raised
+        ok = False
+    state.db_health_cache = (now, ok)
+    return ok
 
 
 async def scorer_state(request: Request, max_age: float = SCORER_CACHE_S) -> str:
@@ -58,12 +79,7 @@ async def recognizer_state(request: Request) -> str:
 
 @router.get("/health")
 async def system_health(request: Request) -> Any:
-    db_ok = True
-    try:
-        async with request.app.state.sessionmaker() as db:
-            await db.execute(text("SELECT 1"))
-    except Exception:  # noqa: BLE001 - reported, not raised
-        db_ok = False
+    db_ok = await db_ok_state(request)
     pack = request.app.state.content
     body = {
         "status": "ok" if db_ok else "degraded",
