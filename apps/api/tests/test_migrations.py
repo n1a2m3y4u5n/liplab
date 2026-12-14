@@ -86,3 +86,29 @@ def test_postgres_upgrade_matches_models_and_downgrades() -> None:
     command.downgrade(_cfg(url), "base")
     assert set(inspect(sync).get_table_names()) == {"alembic_version"}
     sync.dispose()
+
+
+def test_0018_keeps_old_tickets_as_wants_email_and_allows_no_address(tmp_path: Path) -> None:
+    """Tickets from before 0018 all carry an address, so they count as 'wants mail'; new ones may have none."""
+    db = tmp_path / "m18.db"
+    url = f"sqlite+aiosqlite:///{db.as_posix()}"
+    command.upgrade(_cfg(url), "0017")
+    con = sqlite3.connect(db)
+    cols = "id, ticket_no, email_bidx, email_enc, category, title_enc, body_enc, status, retention_until, created_at, updated_at"
+    con.execute(
+        f"INSERT INTO support_tickets ({cols}) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+        ("a" * 32, "LP-OLD-1", "b" * 64, "enc", "usage", "t", "b", "answered", "2030-01-01 00:00:00.000000", "2026-01-01 00:00:00.000000", "2026-01-01 00:00:00.000000"),
+    )
+    con.commit()
+    con.close()
+
+    command.upgrade(_cfg(url), "head")
+    con = sqlite3.connect(db)
+    assert con.execute("SELECT wants_email, mailed_at, email_enc FROM support_tickets").fetchall() == [(1, None, "enc")]
+    con.execute(
+        f"INSERT INTO support_tickets ({cols}) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+        ("c" * 32, "LP-NEW-1", None, None, "usage", "t", "b", "closed", "2030-01-01 00:00:00.000000", "2026-01-01 00:00:00.000000", "2026-01-01 00:00:00.000000"),
+    )
+    con.commit()
+    assert con.execute("SELECT wants_email FROM support_tickets WHERE ticket_no = 'LP-NEW-1'").fetchall() == [(0,)]  # server default
+    con.close()

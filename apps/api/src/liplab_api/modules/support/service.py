@@ -1,4 +1,8 @@
-"""Support tickets, encrypted messages, EXIF-stripped image attachments, mail queue jobs, and staff reply."""
+"""Support tickets, encrypted messages, EXIF-stripped image attachments, and staff reply.
+
+Answers are read in the app ('내 문의'). The server never sends mail: when a ticket has ``wants_email`` the operator
+replies from the support mailbox by hand (``python -m liplab_api.tools.support``, docs/app/support.md).
+"""
 from __future__ import annotations
 
 import hmac
@@ -84,11 +88,26 @@ async def upload_attachment(
     return row, claim_token, clean_name
 
 
+def resolve_email(user_id: uuid.UUID | None, email: str | None, wants_email: bool | None) -> tuple[str | None, bool]:
+    """(address to keep, wants_email). Signed in: the address is kept only when the person asked for mail too.
+    Signed out: no app account to read the answer in, so the address is required."""
+    clean = (email or "").strip() or None
+    if user_id is None:
+        if clean is None:
+            raise AppError(422, "VALIDATION_FAILED", "로그인하지 않으면 답을 받을 이메일이 꼭 필요해요.")
+        return clean, True
+    wants = bool(clean) if wants_email is None else wants_email  # 옛 클라이언트: 이메일만 보내면 메일도 원한 것
+    if wants and clean is None:
+        raise AppError(422, "VALIDATION_FAILED", "메일로도 답을 받으려면 이메일을 적어 주세요.")
+    return (clean if wants else None), wants
+
+
 async def create_ticket(
     ctx: Ctx,
     *,
     user_id: uuid.UUID | None,
-    email: str,
+    email: str | None,
+    wants_email: bool | None = None,
     category: str,
     title: str,
     body: str,
@@ -102,7 +121,7 @@ async def create_ticket(
     now = utcnow()
     ticket_id = uuid7()
     ticket_no = _make_ticket_no()
-    clean_email = email.strip()
+    clean_email, wants = resolve_email(user_id, email, wants_email)
     clean_title = title.strip()
     clean_body = body.strip()
     if not clean_title or not clean_body:
@@ -113,7 +132,11 @@ async def create_ticket(
     retention_until = now + timedelta(days=ctx.settings.support_retention_days)
 
     await ctx.keys.create(OWNER_TICKET, ticket_id)
-    email_enc = await ctx.keys.seal(OWNER_TICKET, ticket_id, "support_tickets", "email_enc", ticket_id, clean_email)
+    email_enc = (
+        await ctx.keys.seal(OWNER_TICKET, ticket_id, "support_tickets", "email_enc", ticket_id, clean_email)
+        if clean_email
+        else None
+    )
     title_enc = await ctx.keys.seal(OWNER_TICKET, ticket_id, "support_tickets", "title_enc", ticket_id, clean_title)
     body_enc = await ctx.keys.seal(OWNER_TICKET, ticket_id, "support_tickets", "body_enc", ticket_id, clean_body)
     app_info_enc = None
@@ -128,8 +151,9 @@ async def create_ticket(
         id=ticket_id,
         ticket_no=ticket_no,
         user_id=user_id,
-        email_bidx=blind_index(ctx.settings.bidx_key_bytes, clean_email),
+        email_bidx=blind_index(ctx.settings.bidx_key_bytes, clean_email) if clean_email else None,
         email_enc=email_enc,
+        wants_email=wants,
         category=category,
         title_enc=title_enc,
         body_enc=body_enc,
@@ -169,20 +193,12 @@ async def create_ticket(
         if res.rowcount != 1:
             raise AppError(409, "CONFLICT", "이미 사용된 첨부 그림이에요.")
 
-    # Queue notification email via jobs table (never stores plaintext email/token in jobs.payload)
-    ctx.db.add(
-        Job(
-            kind=MAIL_SEND_JOB,
-            payload={"ticket_id": str(ticket_id), "ticket_no": ticket_no, "template": "ticket_received"},
-            run_after=now,
-        )
-    )
     await ctx.db.commit()
     await ctx.audit(
         "support.ticket_create",
         actor_id=user_id,
         target=f"ticket:{ticket_id}",
-        detail={"category": category, "attachments": len(seen_ids), "app_info": app_info_enc is not None},
+        detail={"category": category, "attachments": len(seen_ids), "app_info": app_info_enc is not None, "wants_email": wants},
     )
     return ticket, lookup_token
 
@@ -205,6 +221,7 @@ async def list_user_tickets(ctx: Ctx, user_id: uuid.UUID) -> list[dict[str, Any]
             "category": t.category,
             "title": title,
             "status": t.status,
+            "wants_email": t.wants_email,
             "created_at": t.created_at,
             "updated_at": t.updated_at,
             "message_count": cnt,
@@ -213,7 +230,11 @@ async def list_user_tickets(ctx: Ctx, user_id: uuid.UUID) -> list[dict[str, Any]
 
 
 async def render_ticket_detail(db: AsyncSession, keys: KeyRing, ticket: SupportTicket) -> dict[str, Any]:
-    email = await keys.open(OWNER_TICKET, ticket.id, "support_tickets", "email_enc", ticket.id, ticket.email_enc)
+    email = (
+        await keys.open(OWNER_TICKET, ticket.id, "support_tickets", "email_enc", ticket.id, ticket.email_enc)
+        if ticket.email_enc is not None
+        else None
+    )
     title = await keys.open(OWNER_TICKET, ticket.id, "support_tickets", "title_enc", ticket.id, ticket.title_enc)
     app_info = (
         await keys.open_json(OWNER_TICKET, ticket.id, "support_tickets", "app_info_enc", ticket.id, ticket.app_info_enc)
@@ -255,6 +276,7 @@ async def render_ticket_detail(db: AsyncSession, keys: KeyRing, ticket: SupportT
         "title": title,
         "status": ticket.status,
         "email": email,
+        "wants_email": ticket.wants_email,
         "app_info": app_info,
         "created_at": ticket.created_at,
         "updated_at": ticket.updated_at,
@@ -299,17 +321,9 @@ async def add_message(
     db.add(msg)
     if new_status:
         ticket.status = new_status
-    elif role == "user" and ticket.status == "answered":
+    elif role == "user" and ticket.status in ("answered", "closed"):
         ticket.status = "open"
     ticket.updated_at = now
-    if role == "staff":
-        db.add(
-            Job(
-                kind=MAIL_SEND_JOB,
-                payload={"ticket_id": str(ticket.id), "ticket_no": ticket.ticket_no, "template": "ticket_replied"},
-                run_after=now,
-            )
-        )
     await db.flush()
     return msg
 
@@ -348,6 +362,7 @@ async def export_user_tickets(db: AsyncSession, keys: KeyRing, user_id: uuid.UUI
             "title": detail["title"],
             "status": detail["status"],
             "email": detail["email"],
+            "wants_email": detail["wants_email"],
             "app_info": detail["app_info"],
             "created_at": detail["created_at"].isoformat(),
             "updated_at": detail["updated_at"].isoformat(),
@@ -374,13 +389,15 @@ async def export_user_tickets(db: AsyncSession, keys: KeyRing, user_id: uuid.UUI
 
 
 async def write_mail_outbox_file(db: AsyncSession, keys: KeyRing, job: Job, outbox_dir: Path | None = None) -> str:
-    """Development mail sink: writes a JSON file to var/mail_outbox without sending real email."""
+    """Old queued ``mail.send`` jobs (from before the server stopped mailing): writes a JSON file to var/mail_outbox, sends nothing."""
     import json
 
     ticket_id = uuid.UUID(job.payload["ticket_id"])
     ticket = await db.get(SupportTicket, ticket_id)
     if ticket is None:
         return "gone"
+    if ticket.email_enc is None:
+        return "no_email"
     email = await keys.open(OWNER_TICKET, ticket.id, "support_tickets", "email_enc", ticket.id, ticket.email_enc)
     dest = outbox_dir or (API_ROOT / "var" / "mail_outbox")
     dest.mkdir(parents=True, exist_ok=True)
