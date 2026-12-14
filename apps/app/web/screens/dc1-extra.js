@@ -1,6 +1,7 @@
 // DC1 도우미: 전용 CSS 붙이기 · 그림 · 답 저장 · 보기 설정 적용
 import { icon, esc, toast } from '../components.js';
 import { DC1_ILLUST } from './dc1-illust.js';
+import { usage } from '../usage-log.js';
 
 let cssOn = false;
 export function useCss() {
@@ -61,6 +62,9 @@ export function setPref(k, v) {
   }
   set('prefs', next);
   applyPrefs();
+  // 사용 기록: 보기 설정(글자 크기·진동 등, PREF_DEFAULT 에 있는 이름)만 이름과 고른 값으로. 청각 관련 답(lv*·hcConsent·audiogram·check)은
+  // 사용 기록에 절대 넣지 않는다(처리방침 제8조, docs/app/consent-flow.md 5절). 서버 catalog 도 같은 목록 밖 이름은 버린다.
+  if (Object.hasOwn(PREF_DEFAULT, k)) usage.setting(`pref.${k}`, typeof v === 'boolean' ? (v ? 'on' : 'off') : v);
 }
 export function applyPrefs() {
   const p = prefs();

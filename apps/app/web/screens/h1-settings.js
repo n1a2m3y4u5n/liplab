@@ -6,12 +6,14 @@ import { status as notifyStatus, enable as notifyEnable, disable as notifyDisabl
 import { haptic } from '../motion.js';
 import { applyLearning } from '../learn-store.js';
 import authClient from '../auth-client.js';
-import { nsHead, nsRow, sizeName, bindPrefs, userName } from './nd-settings.js';
+import { nsHead, nsRow, sizeName, bindPrefs, askChoice, userName } from './nd-settings.js';
 import { versionLine, mountVersion } from './s7-version.js';
 import { listTickets } from '../support-client.js';
 import { hasNewAnswer } from '../feedback-store.js';
 import { isExhibit } from '../exhibit.js';
 import { devNow } from '../review.js';
+import { usage } from '../usage-log.js';
+import { USAGE_OPTIONS, usageLabel, applyUsageLevel } from '../usage-consent.js';
 
 export const nd = true;
 
@@ -28,6 +30,7 @@ const rows = () => [
   { icon: 'homework', label: '숙제', href: '#/settings/homework' },
   { icon: 'plan', label: '요금제', href: '#/settings/plans' },
   { icon: 'help', label: '문의하기', href: '#/help/contact?from=/settings', dot: newAnswer },
+  { icon: 'report', label: '사용 기록 보내기', note: usageLabel(usage.level()), id: 'h1-usage' }, // 버튼: 누르면 고르는 창
 ];
 const rowHtml = (r) => nsRow(r).replace('</span>', `</span>${r.dot ? '<span class="fb-dot" aria-hidden="true"></span><span class="sr-only">새 답이 있어요</span>' : ''}`);
 
@@ -89,6 +92,10 @@ export function mount(root, ctx) {
     await refresh(); paint('#h1-bell');
   };
   const onClick = async (e) => {
+    if (e.target.closest('#h1-usage')) {
+      askChoice({ title: '사용 기록 보내기', options: USAGE_OPTIONS, value: usage.level() === 'pending' ? 'off' : usage.level(), onSave: async (v) => { await applyUsageLevel(v); haptic('ok'); const note = root.querySelector('#h1-usage .ns-row__note'); if (note) note.textContent = usageLabel(usage.level()); } });
+      return;
+    }
     if (e.target.closest('#h1-os')) { await openOsSettings(); return; }
     if (e.target.closest('#h1-feedback')) { haptic('select'); import('../feedback-ui.js').then((m) => m.openFeedbackSheet({ entry: 'menu' })); return; }
     if (e.target.closest('#h1-rv')) {

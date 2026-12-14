@@ -10,6 +10,7 @@ import { api, ensureLearner } from './api-client.js';
 import { isExhibit } from './exhibit.js';
 import { reviewStore } from './review-store.js';
 import { stepsForStart } from './real-data.js';
+import { usage } from './usage-log.js';
 
 const KEY = 'liplab.r5.learn.v1';
 const MAX_EVENTS = 400;
@@ -106,7 +107,7 @@ const KIND_HREF = {
 /* ───────── 문항 기록 (docs/app/attempt-record.md, v1) ───────── */
 const cut = (v, n = 120) => String(v ?? '').slice(0, n);
 export const KIND_WHERE = { listen: '소리 구별', lips: '입 모양 보기', speak: '말하기', talk: '상황 대화', review: '복습' };
-function makeAttempt({ kind, item, chosen, ok, ms, options, hinted, extra, where, step, shown, answer, heard, turns, t, sid }) {
+function makeAttempt({ kind, item, chosen, ok, ms, options, hinted, extra, where, step, shown, answer, heard, turns, t, sid, work }) {
   const a = {
     v: 1, id: `a-${t.toString(36)}-${Math.random().toString(36).slice(2, 6)}`, t, kind,
     where: cut(where || KIND_WHERE[kind] || '', 40), itemId: cut(item, 60), shown: cut(shown || item), answer: cut(answer || item), picked: cut(chosen), ok: !!ok,
@@ -119,6 +120,11 @@ function makeAttempt({ kind, item, chosen, ok, ms, options, hinted, extra, where
   if (ms) a.ms = Math.min(3_600_000, Math.round(ms)); // 서버는 한 시간까지만 받는다(오래 두고 간 문항이 올리기를 막지 않게)
   if (hinted) a.hinted = true;
   if (extra?.speed) a.speed = extra.speed;
+  // 문제를 푼 과정(사용 기록과 같은 숫자): 소리·영상 재생 횟수, 느리게 들음, 보기 방식 바꾼 횟수, 답을 바꾼 횟수
+  if (work?.plays) a.plays = Math.min(99, work.plays);
+  if (extra?.speed && extra.speed < 1) a.slow = true;
+  if (work?.cams) a.cams = Math.min(99, work.cams);
+  if (work?.edits) a.edits = Math.min(99, work.edits);
   return a;
 }
 /** 그날(dayStart~다음 날 0시) 문항 기록, 시간순 */
@@ -167,7 +173,10 @@ export function logAttempt({ kind, item, chosen = '', ok, ms = 0, options = null
     if (!ok && chosen) { ev.pair = diffPair(item, chosen); ev.chosen = String(chosen).slice(0, 20); }
   }
   s.events.push(ev);
-  const rec = makeAttempt({ kind, item, chosen, ok, ms, options, hinted, extra, where, step, shown, answer, heard, turns, t: now, sid: cur?.sid });
+  // 사용 기록(usage-log.js): 한 문항을 마쳤다는 이벤트. 이번 문항의 다시 듣기 등 숫자를 돌려받아 문항 기록에도 같이 남긴다
+  let work = null;
+  try { work = usage.question({ kind, item, ok, ms, hinted: hinted || !!extra?.hint, speed: extra?.speed, pid: extra?.pid, options: options?.length, pair: ev.pair, band: extra?.band, slow: !!(extra?.speed && extra.speed < 1) }); } catch { /* 사용 기록이 안 돼도 연습은 계속 */ }
+  const rec = makeAttempt({ kind, item, chosen, ok, ms, options, hinted: hinted || !!extra?.hint, extra, where, step, shown, answer, heard, turns, t: now, sid: cur?.sid, work });
   (s.attempts || (s.attempts = [])).push(rec);
   cur.n += 1;
   if (ok) cur.ok += 1;

@@ -23,6 +23,8 @@ import { installBackKey, takeHold } from './back-key.js';
 import { installDevice } from './device.js';
 import { flushOutbox } from './learn-store.js';
 import { otaStart } from './native/ota.js';
+import { startUsageLog } from './usage-log.js';
+import { maybeAskUsageConsent } from './usage-consent.js';
 
 const TABS = [
   { id: 'today', label: '오늘', href: '#/today' },
@@ -380,6 +382,7 @@ async function boot() {
 
   installBackKey();
   installDevice();
+  startUsageLog(); // 사용 기록: 고르기 전에는 아무것도 모으지 않는다(usage-consent.js)
   window.addEventListener('hashchange', () => { if (!takeHold()) renderRoute(); });
   window.addEventListener('offline', () => {
     const { path } = parseHash();
@@ -418,6 +421,8 @@ async function boot() {
   window.__liplabBooted = true; document.getElementById('boot-guard')?.remove(); // index.html 의 로고 대기 화면 지움 + OTA 되돌림 감시 해제
   otaStart(); // 앱에서만: 첫 화면이 그려졌음을 알리고(안 알리면 새 묶음을 이전 것으로 되돌림) 새 화면 묶음을 조용히 확인
   if (!isExhibit()) { initReview(); startNotify(); } // 똑똑한 연습 알림: 켜 둔 사람에게만 계산·예약(꺼져 있으면 아무것도 안 함)
+  maybeAskUsageConsent(parseHash().path);
+  window.addEventListener('hashchange', () => maybeAskUsageConsent(parseHash().path));
 
   if (forceLoading || (isRoot && !skipLoading && !seen)) {
     sessionStorage.setItem('liplab.loaded', '1');

@@ -197,6 +197,32 @@
       "title": "Answer",
       "type": "string"
      },
+     "cams": {
+      "anyOf": [
+       {
+        "maximum": 99.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cams"
+     },
+     "edits": {
+      "anyOf": [
+       {
+        "maximum": 99.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Edits"
+     },
      "heard": {
       "anyOf": [
        {
@@ -297,6 +323,19 @@
       "title": "Picked",
       "type": "string"
      },
+     "plays": {
+      "anyOf": [
+       {
+        "maximum": 99.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Plays"
+     },
      "session": {
       "anyOf": [
        {
@@ -314,6 +353,17 @@
       "maxLength": 120,
       "title": "Shown",
       "type": "string"
+     },
+     "slow": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Slow"
      },
      "speed": {
       "anyOf": [
@@ -775,6 +825,35 @@
     "title": "CheckoutOut",
     "type": "object"
    },
+   "ClearIn": {
+    "additionalProperties": false,
+    "properties": {
+     "deviceId": {
+      "pattern": "^[A-Za-z0-9_-]{8,40}$",
+      "title": "Deviceid",
+      "type": "string"
+     }
+    },
+    "required": [
+     "deviceId"
+    ],
+    "title": "ClearIn",
+    "type": "object"
+   },
+   "ClearOut": {
+    "additionalProperties": false,
+    "properties": {
+     "deleted": {
+      "title": "Deleted",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "deleted"
+    ],
+    "title": "ClearOut",
+    "type": "object"
+   },
    "ConfusionOut": {
     "additionalProperties": false,
     "properties": {
@@ -1146,6 +1225,105 @@
      "alwaysFree"
     ],
     "title": "EntitlementsOut",
+    "type": "object"
+   },
+   "EventIn": {
+    "description": "Loose on purpose: a bad event is counted as rejected and the rest of the batch still counts (telemetry must\nnever be the reason something fails). ``props`` is checked key by key against ``catalog.EVENTS``.",
+    "properties": {
+     "n": {
+      "maxLength": 24,
+      "title": "N",
+      "type": "string"
+     },
+     "p": {
+      "additionalProperties": true,
+      "maxProperties": 40,
+      "title": "P",
+      "type": "object"
+     },
+     "s": {
+      "pattern": "^[A-Za-z0-9_-]{8,40}$",
+      "title": "S",
+      "type": "string"
+     },
+     "sc": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sc"
+     },
+     "t": {
+      "maximum": 100000000000000.0,
+      "minimum": 0.0,
+      "title": "T",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "t",
+     "n",
+     "s"
+    ],
+    "title": "EventIn",
+    "type": "object"
+   },
+   "EventsIn": {
+    "additionalProperties": false,
+    "properties": {
+     "deviceId": {
+      "pattern": "^[A-Za-z0-9_-]{8,40}$",
+      "title": "Deviceid",
+      "type": "string"
+     },
+     "events": {
+      "items": {
+       "$ref": "#/components/schemas/EventIn"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Events",
+      "type": "array"
+     },
+     "level": {
+      "default": "full",
+      "enum": [
+       "full",
+       "errors"
+      ],
+      "title": "Level",
+      "type": "string"
+     }
+    },
+    "required": [
+     "deviceId",
+     "events"
+    ],
+    "title": "EventsIn",
+    "type": "object"
+   },
+   "EventsOut": {
+    "additionalProperties": false,
+    "properties": {
+     "accepted": {
+      "title": "Accepted",
+      "type": "integer"
+     },
+     "rejected": {
+      "title": "Rejected",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "accepted",
+     "rejected"
+    ],
+    "title": "EventsOut",
     "type": "object"
    },
    "ExchangeIn": {
@@ -6304,6 +6482,32 @@
       "title": "Answer",
       "type": "string"
      },
+     "cams": {
+      "anyOf": [
+       {
+        "maximum": 99.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cams"
+     },
+     "edits": {
+      "anyOf": [
+       {
+        "maximum": 99.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Edits"
+     },
      "heard": {
       "anyOf": [
        {
@@ -6404,6 +6608,19 @@
       "title": "Picked",
       "type": "string"
      },
+     "plays": {
+      "anyOf": [
+       {
+        "maximum": 99.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Plays"
+     },
      "session": {
       "anyOf": [
        {
@@ -6421,6 +6638,17 @@
       "maxLength": 120,
       "title": "Shown",
       "type": "string"
+     },
+     "slow": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Slow"
      },
      "speed": {
       "anyOf": [
@@ -10732,6 +10960,90 @@
     "summary": "Speak",
     "tags": [
      "tts"
+    ]
+   }
+  },
+  "/api/v1/usage/clear": {
+   "post": {
+    "description": "'Delete my usage records' (turning collection off): this device's rows, plus the signed-in learner's from every device.",
+    "operationId": "usage_clear",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ClearIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ClearOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Usage Clear",
+    "tags": [
+     "usage"
+    ]
+   }
+  },
+  "/api/v1/usage/events": {
+   "post": {
+    "description": "A batch of events (at most 100, 64 KB). ``level`` 'errors' keeps only error events.",
+    "operationId": "usage_events",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EventsIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EventsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Usage Events",
+    "tags": [
+     "usage"
     ]
    }
   }

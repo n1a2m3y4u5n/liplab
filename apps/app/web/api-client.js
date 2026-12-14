@@ -13,7 +13,20 @@ async function csrfHeader() {
 }
 
 /** 결과는 { ok, status, data, code, down } 로 돌려주고 던지지 않는다. */
-export async function api(path, { method = 'GET', body, rawBody, contentType, signal } = {}) {
+let observer = null;
+/** 서버 호출이 실패했을 때 알려 달라고 등록한다(사용 기록 usage-log.js 가 쓴다). 주소·상태·코드만 넘기고 본문은 넘기지 않는다 */
+export function setApiObserver(fn) { observer = typeof fn === 'function' ? fn : null; }
+function watch(path, method, started, r) {
+  if (observer && !r.ok && r.code !== 'ABORTED') { try { observer({ path, method, status: r.status, code: r.code, ms: Date.now() - started }); } catch { /* 기록이 안 돼도 호출은 그대로 */ } }
+  return r;
+}
+
+export async function api(path, opts = {}) {
+  const started = Date.now();
+  return watch(path, opts.method || 'GET', started, await rawApi(path, opts));
+}
+
+async function rawApi(path, { method = 'GET', body, rawBody, contentType, signal, keepalive } = {}) {
   const headers = { Accept: 'application/json' };
   const write = !['GET', 'HEAD', 'OPTIONS'].includes(method);
   if (write) Object.assign(headers, await csrfHeader());
@@ -22,7 +35,7 @@ export async function api(path, { method = 'GET', body, rawBody, contentType, si
   else if (body !== undefined) { payload = JSON.stringify(body); headers['Content-Type'] = 'application/json'; }
   let res;
   try {
-    res = await fetch(`${BASE}${path}`, { method, headers, body: payload, credentials: 'same-origin', cache: 'no-store', signal });
+    res = await fetch(`${BASE}${path}`, { method, headers, body: payload, credentials: 'same-origin', cache: 'no-store', signal, keepalive: keepalive || undefined });
   } catch (e) {
     return { ok: false, status: 0, data: null, code: e?.name === 'AbortError' ? 'ABORTED' : 'SERVER_UNAVAILABLE', down: true };
   }

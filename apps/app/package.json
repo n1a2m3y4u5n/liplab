@@ -16,6 +16,7 @@
     "test:tts": "node web/native/tts-lines.test.mjs && node web/native/tts-fallback.test.mjs",
     "test:curriculum": "node web/curriculum.test.mjs",
     "test:review": "node web/review-store.test.mjs && node web/attempts-sync.test.mjs && node web/notices-store.test.mjs",
+    "test:usage": "node web/usage-log.test.mjs && node web/attempt-work.test.mjs",
     "test:notify": "node web/notify-plan.test.mjs && node web/review-plan.test.mjs",
     "test:feedback": "node web/feedback-plan.test.mjs",
     "test:native": "node web/native/native.test.mjs && node web/native/assets.test.mjs && node web/native/version-check.test.mjs && node web/native/busy-retry.test.mjs && node web/native/ota.test.mjs && node web/native/ota-tools.test.mjs",
