@@ -21,7 +21,7 @@ const MARK = {
   now: `<span class="np-pair__mark" aria-hidden="true">${nIcon('start')}</span>`,
 };
 
-const stepButton = (s, on) => `<button type="button" class="np-step${s.state === 'done' ? ' is-done' : ''}" data-step="${s.n}" aria-pressed="${s.n === on}" aria-label="${esc(`${s.n}단계 ${s.title}${s.state === 'done' ? ', 다 했어요' : ''}`)}"><span class="np-step__n n-num" aria-hidden="true">${s.n}</span>${s.state === 'done' ? nIcon('check', { cls: 'np-step__check' }) : ''}<span class="np-step__name" aria-hidden="true">${esc(s.title)}</span></button>`;
+const stepButton = (s, on) => `<button type="button" class="np-step${s.state === 'done' ? ' is-done' : ''}" data-step="${s.n}" aria-pressed="${s.n === on}" aria-label="${esc(`${s.n} ${s.title}${s.state === 'done' ? ', 다 했어요' : ''}`)}"><span class="np-step__n n-num">${s.n}</span> ${s.state === 'done' ? nIcon('check', { cls: 'np-step__check' }) : ''}<span class="np-step__name">${esc(s.title)}</span></button>`; // 이름은 보이는 글자(숫자·단계 이름) 그대로
 
 function pairCell(unit, it, stepDone, id) {
   if (!readyOf(id)) {
@@ -30,7 +30,7 @@ function pairCell(unit, it, stepDone, id) {
   const state = it.current ? 'now' : it.done || stepDone ? 'done' : '';
   const words = it.set.some((x) => x.length > 1);
   const say = `${it.set.join(', ')} 듣기${state === 'done' ? ', 다 했어요' : state === 'now' ? ', 지금 할 차례예요' : ''}`;
-  return `<a class="np-pair${words ? ' is-words' : ''}${state ? ` is-${state}` : ''}" href="#/practice/listen?unit=${unit}&pair=${id}" aria-label="${esc(say)}"><span class="np-pair__set">${it.set.map((x) => `<span>${esc(x)}</span>`).join('')}</span>${MARK[state] ?? ''}</a>`;
+  return `<a class="np-pair${words ? ' is-words' : ''}${state ? ` is-${state}` : ''}" href="#/practice/listen?unit=${unit}&pair=${id}" aria-label="${esc(say)}"><span class="np-pair__set">${it.set.map((x) => `<span>${esc(x)}</span>`).join(' ')}</span>${MARK[state] ?? ''}</a>`;
 }
 const pairs = (n) => {
   const stepDone = LISTEN_STEPS.find((s) => s.n === n)?.state === 'done';

@@ -15,6 +15,8 @@ const save = (m) => { try { sessionStorage.setItem(KEY, JSON.stringify(m)); } ca
 let parents = load();
 let prevHash = location.hash || '#/today';
 let goingBack = false;
+let silent = 0; // 뒤로 처리(back-key.js)가 되돌린 해시 바뀜은 '온 곳'으로 기억하지 않는다
+export function skipRemember(n = 1) { silent += n; }
 
 function findRoute(path) {
   return matchRoute(path).route;
@@ -51,7 +53,8 @@ export function backTarget(hash = location.hash) {
 
 window.addEventListener('hashchange', (e) => {
   const oldHash = e.oldURL.includes('#') ? `#${e.oldURL.split('#')[1]}` : prevHash;
-  if (!goingBack) remember(oldHash, location.hash);
+  if (silent > 0) silent -= 1;
+  else if (!goingBack) remember(oldHash, location.hash);
   goingBack = false;
   prevHash = location.hash;
   syncBackLinks();
@@ -78,5 +81,11 @@ document.addEventListener('click', (e) => {
   location.hash = target;
 }, true);
 
-window.liplabBack = () => { goingBack = true; location.hash = backTarget(); };
+/** 화면 안 뒤로: target(없으면 backTarget)으로 간다. replace 면 기록 칸을 늘리지 않는다 */
+export function goBack(target = backTarget(), { replace = false } = {}) {
+  if (target === location.hash) return;
+  goingBack = true;
+  if (replace) location.replace(target); else location.hash = target;
+}
+window.liplabBack = () => goBack();
 syncBackLinks();

@@ -49,7 +49,7 @@ export function createListenQuiz({ kind, items, exit, done }) {
         const it = items[idx];
         judged = false; t0 = Date.now();
         setNProgress(root.querySelector('#lq-progress'), idx + 1, items.length);
-        root.querySelector('#lq-say').textContent = '';
+        root.querySelector('#lq-say').textContent = idx > 0 ? `${items.length}문제 중 ${idx + 1}번째예요` : '';
         if (idx > 0) { box().outerHTML = answers(it); player.setSound(it.play ?? it.answer); }
         if (getAutoplayEnabled()) timer = setTimeout(player.play, 250);
       };

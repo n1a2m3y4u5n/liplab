@@ -14,6 +14,9 @@ import { isExhibit, isLoginPreview, installExhibitStyle, applyBaseRecords, apply
 import { installMotion2, runRouteTransition, enhanceMotion2 } from './motion2.js';
 import { nIcon, nPhoto, installNd, closeNdOverlays, esc } from './nd.js';
 import { USER } from './data.js';
+import { installBackKey, takeHold } from './back-key.js';
+import { installDevice } from './device.js';
+import { flushOutbox } from './learn-store.js';
 
 const TABS = [
   { id: 'today', label: '오늘', href: '#/today' },
@@ -40,7 +43,9 @@ async function loginGate(path) {
   location.replace(`#/auth?next=${encodeURIComponent(next)}`);
   return false;
 }
-const OFFLINE_SAFE_PATHS = new Set(['/today', '/cards', '/cards/show', '/cards/across', '/cards/edit', '/cards/together', '/error']);
+// 인터넷 없이도 쓰는 화면: 대화 카드, 기기에 남은 기록, 이미 받은 짝으로 하는 복습(소리 파일이 없으면 기기 음성으로 읽는다)
+const OFFLINE_SAFE_PATHS = new Set(['/today', '/cards', '/cards/show', '/cards/across', '/cards/edit', '/cards/together',
+  '/practice', '/practice/review', '/practice/complete', '/records', '/records/words', '/records/report', '/error']);
 
 
 function buildShell() {
@@ -53,7 +58,7 @@ function buildShell() {
       <nav class="n-side__menu" aria-label="메뉴">
         ${TABS.map((t) => `<a class="n-side__item" data-tab="${t.id}" href="${t.href}">${nIcon(t.id)}<span>${t.label}</span></a>`).join('')}
       </nav>
-      <a class="n-side__item n-side__me" data-tab="settings" href="#/settings" aria-label="프로필">${nPhoto()}<span data-n-user>${esc(USER.name)}</span></a>
+      <a class="n-side__item n-side__me" data-tab="settings" href="#/settings">${nPhoto()}<span data-n-user>${esc(USER.name)}</span><span class="sr-only"> 프로필</span></a>
     </aside>
 
     <div class="app-col">
@@ -335,11 +340,13 @@ async function boot() {
     mountThemeSwitcher({ routes: ROUTES, onReplayLoading: () => showLoading() });
   }
 
-  window.addEventListener('hashchange', renderRoute);
+  installBackKey();
+  installDevice();
+  window.addEventListener('hashchange', () => { if (!takeHold()) renderRoute(); });
   window.addEventListener('offline', () => {
     const { path } = parseHash();
     if (OFFLINE_SAFE_PATHS.has(path)) {
-      toast('오프라인 상태예요. 대화 카드는 그대로 쓸 수 있어요.', { icon: 'info' });
+      toast('인터넷이 끊겼어요. 대화 카드와 복습은 그대로 할 수 있어요.', { icon: 'info' });
     } else {
       const seq = ++renderSeq;
       if (cleanupScreen) { try { cleanupScreen(); } catch { /* ignore */ } cleanupScreen = null; }
@@ -347,7 +354,9 @@ async function boot() {
       mountErrorScreen(seq, 'offline', { retry: location.hash || '#/today' });
     }
   });
+  const upload = () => flushOutbox().then((n) => { if (n > 0) toast(`못 올린 연습 기록 ${n}개를 올렸어요`, { icon: 'check-circle' }); }).catch(() => {});
   window.addEventListener('online', () => {
+    upload();
     const app = document.getElementById('app');
     if (app?.dataset.screen === 'E1') {
       toast('인터넷이 다시 연결됐어요', { icon: 'check-circle' });
@@ -366,6 +375,7 @@ async function boot() {
   const seen = sessionStorage.getItem('liplab.loaded') === '1';
 
   await renderRoute();
+  upload();
 
   if (forceLoading || (isRoot && !skipLoading && !seen)) {
     sessionStorage.setItem('liplab.loaded', '1');

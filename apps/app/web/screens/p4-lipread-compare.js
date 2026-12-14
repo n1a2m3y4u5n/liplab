@@ -27,7 +27,7 @@ export function render(ctx) {
       <div class="np-faces">${side('a', pair.a)}${side('b', pair.b)}</div>
       <div class="np-cmp__play">${nTime({ now: '0:01', total: '0:01', p: 1 })}<div class="n-playrow">${nRound({ id: 'np-play', label: '입 모양 보기' })}${nGear({ id: 'np-gear', label: '보기 설정' })}</div></div>
     </section>
-    <section class="n-choose"><div class="np-pairs6" id="np-pairs" role="group" aria-label="소리 짝 고르기">${LIP_COMPARE_PAIRS.map((p, i) => `<button type="button" class="n-answer np-duo${i === on ? ' is-picked' : ''}" data-i="${i}" aria-pressed="${i === on}" aria-label="${esc(`${p.a}, ${p.b}`)}"><span class="np-duo__set n-t-title"><span>${esc(p.a)}</span><span>${esc(p.b)}</span></span></button>`).join('')}</div></section>
+    <section class="n-choose"><div class="np-pairs6" id="np-pairs" role="group" aria-label="소리 짝 고르기">${LIP_COMPARE_PAIRS.map((p, i) => `<button type="button" class="n-answer np-duo${i === on ? ' is-picked' : ''}" data-i="${i}" aria-pressed="${i === on}" aria-label="${esc(`${p.a}, ${p.b}`)}"><span class="np-duo__set n-t-title"><span>${esc(p.a)}</span> <span>${esc(p.b)}</span></span></button>`).join('')}</div></section>
   </div>`;
 }
 

@@ -55,7 +55,7 @@
   .nt-clear { grid-column: 2; grid-row: 3; }
 }
 /* 글자 크게일 때 요일 일곱 칸이 좁은 폭에 들어가게 */
-html[data-text-scale] .nt-week .n-day { width: auto; flex: 1; }
+html:is([data-text-scale], [data-big-text]) .nt-week .n-day { width: auto; flex: 1; }
 /* 태블릿에서 인터넷이 끊겼을 때: 제목 — 알림 — 프로필 사진 차례 */
 @media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) {
   .nt-page[data-state="offline"] .nt-top > .n-head { display: contents; }

@@ -178,14 +178,47 @@ export function setEffort(value) {
 export function currentSession() { return cur; }
 
 /* ───────── 서버 연습 기록 (로그인했을 때만) ───────── */
-async function syncPractice({ id, kind, startedAt, endedAt, trials }) {
+// 인터넷이 끊겼거나 서버가 안 될 때 못 올린 회차는 기기에 모아 두었다가(보낼 칸) 다시 연결되면 올린다.
+const OUTBOX = 'liplab.outbox';
+function readBox() { try { const b = JSON.parse(localStorage.getItem(OUTBOX) || '[]'); return Array.isArray(b) ? b : []; } catch { return []; } }
+function writeBox(b) { try { if (b.length) localStorage.setItem(OUTBOX, JSON.stringify(b.slice(-30))); else localStorage.removeItem(OUTBOX); } catch { /* 저장소 없음 */ } }
+function keepForLater(item) { const b = readBox().filter((x) => x.id !== item.id); b.push(item); writeBox(b); }
+/** 보낼 칸에 남은 회차 수 */
+export function pendingUploads() { return readBox().length; }
+let flushing = false;
+/** 다시 연결됐을 때 부른다. 올린 회차 수를 돌려준다 */
+export async function flushOutbox() {
+  if (flushing || (typeof navigator !== 'undefined' && navigator.onLine === false)) return 0;
+  const box = readBox(); if (!box.length) return 0;
+  flushing = true;
+  let sent = 0;
+  try {
+    // 끊겨 있던 동안 '서버 안 됨'으로 기억한 로그인 상태를 새로 확인한다
+    try { await authClient.getSession({ force: true }); } catch { /* 아래에서 다시 나중으로 */ }
+    for (const item of box) {
+      const r = await syncPractice(item); // eslint-disable-line no-await-in-loop
+      if (r === 'later') break; // 아직 안 되면 다음에
+      writeBox(readBox().filter((x) => x.id !== item.id));
+      if (r === 'sent') sent += 1;
+    }
+  } finally { flushing = false; }
+  return sent;
+}
+
+/** 돌려주는 값: 'sent' 올림 · 'later' 나중에(보낼 칸에 둠) · 'skip' 올릴 것 없음·거절됨 */
+async function syncPractice(item) {
+  const { id, kind, startedAt, endedAt, trials } = item;
   const valid = trials.filter((t) => t.options.every((o) => /^[가-힣]{1,4}$/.test(o)) && /^[가-힣]{1,4}$/.test(t.answer) && /^[가-힣]{1,4}$/.test(t.picked) && new Set(t.options).size === t.options.length && t.options.includes(t.answer) && t.options.includes(t.picked));
-  if (!valid.length) return;
+  if (!valid.length) return 'skip';
+  const offline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
+  if (offline()) { keepForLater(item); return 'later'; }
   try {
     const snap = authClient.getCachedSession();
-    if (!snap.authenticated) return; // 로그인 안 했으면 기기 안에만 둔다(자동 로그인은 말하기에서만)
+    if (snap.serverDown) { keepForLater(item); return 'later'; }
+    if (!snap.authenticated) return 'skip'; // 로그인 안 했으면 기기 안에만 둔다(자동 로그인은 말하기에서만)
     const who = await ensureLearner();
-    if (!who.id) return;
+    if (who.reason === 'down') { keepForLater(item); return 'later'; }
+    if (!who.id) return 'skip';
     const body = {
       sessions: [{
         id: id.slice(0, 64),
@@ -201,10 +234,12 @@ async function syncPractice({ id, kind, startedAt, endedAt, trials }) {
       }],
     };
     const res = await api(`/learners/${who.id}/practice-log`, { method: 'POST', body });
+    if (res.down) { keepForLater(item); return 'later'; }
     const s = load();
     const rec = s.sessions.find((r) => r.id === id);
     if (rec) { rec.synced = res.ok; save(); }
-  } catch { /* 올리기는 덤: 기기 기록은 이미 저장됨 */ }
+    return res.ok ? 'sent' : 'skip';
+  } catch { keepForLater(item); return 'later'; } // 기기 기록은 이미 저장됨
 }
 
 /* ───────── 화면 데이터에 반영 ───────── */

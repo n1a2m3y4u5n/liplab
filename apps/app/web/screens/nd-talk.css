@@ -375,10 +375,10 @@
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .nk-lineopt .nk-face { width: 200px; height: 220px; } }
 
 /* 글자 크게: 휴대폰에서 단추 글자가 넘치지 않게 */
-html[data-text-scale] .nk-choices > * { padding-left: 4px; padding-right: 4px; }
+html:is([data-text-scale], [data-big-text]) .nk-choices > * { padding-left: 4px; padding-right: 4px; }
 @media (max-width: 599.98px) {
-  html[data-text-scale] .nk-top__title { font-size: var(--n-fs-body); }
-  html[data-text-scale] .nk-mine { flex-wrap: wrap; }
+  html:is([data-text-scale], [data-big-text]) .nk-top__title { font-size: var(--n-fs-body); }
+  html:is([data-text-scale], [data-big-text]) .nk-mine { flex-wrap: wrap; }
 }
 .nk-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .nk-who__name { min-width: 0; }
@@ -410,3 +410,6 @@ html[data-text-scale] .nk-choices > * { padding-left: 4px; padding-right: 4px; }
   .nk-lineopt .nk-face { width: 134px; height: 148px; }
   .nk-talk.is-pick .nk-me { padding-bottom: 40px; }
 }
+/* 기기 글자가 아주 클 때: 문장 조각이 화면 밖으로 밀리지 않게 줄을 바꾼다 */
+html:is([data-text-scale], [data-big-text]) .nk-sent__part { flex-wrap: wrap; }
+html:is([data-text-scale], [data-big-text]) .nk-sent .n-t-practice { overflow-wrap: anywhere; }

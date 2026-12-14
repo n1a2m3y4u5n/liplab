@@ -37,7 +37,8 @@ function moreRows(state) {
   return isExhibit() ? rows.filter((r) => r !== story) : rows;
 }
 
-const soundRow = (syl, tone) => `<button type="button" class="nt-sound" data-syl="${esc(syl)}" aria-label="${esc(syl)} 듣기"><span class="nt-sound__syl n-t-practice">${esc(syl)}</span>${nSoundWave({ syl, tone, names: true })}</button>`;
+// 이름은 보이는 글자에서 나온다(보이는 글자와 이름이 어긋나지 않게). 소리 모양·자모 이름표는 그림이라 읽지 않는다
+const soundRow = (syl, tone) => `<button type="button" class="nt-sound" data-syl="${esc(syl)}"><span class="nt-sound__syl n-t-practice">${esc(syl)}</span><span class="sr-only"> 듣기</span>${nSoundWave({ syl, tone, names: true }).replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"')}</button>`;
 
 function body(state) {
   const done = state === 'done' ? (sessionToday('listen') ?? { count: 12, wrong: 2 }) : null;
