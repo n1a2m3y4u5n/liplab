@@ -15,9 +15,5 @@ $lines += 'LIPLAB_TRUSTED_IP_HEADER=cf-connecting-ip'
 if ($RedirectFrom.Count -gt 0) { $lines += 'LIPLAB_REDIRECT_HOSTS=[' + (($RedirectFrom | ForEach-Object { '"' + $_ + '"' }) -join ',') + ']' }
 Set-Content -LiteralPath $file -Value $lines -Encoding UTF8
 "home.env now uses $origin"
-if (-not $NoRestart) {
-  Stop-ScheduledTask -TaskName 'LIPLAB-api' -ErrorAction SilentlyContinue
-  Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'uvicorn serve:app' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
-  Start-ScheduledTask -TaskName 'LIPLAB-api'
-  'API restarted'
-}
+if (-not $NoRestart) { & "$PSScriptRoot
+estart-services.ps1" -Only api }

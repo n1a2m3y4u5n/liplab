@@ -3,5 +3,5 @@
 //   npm run build:android -- --mode staging  → https://liplab-dev.fly.dev
 // 비워 두면 앱 화면과 같은 주소(개발 서버 CAP_SERVER_URL 모드)로 부른다.
 export const API_ORIGIN = typeof __API_ORIGIN__ !== 'undefined' ? __API_ORIGIN__ : '';
-// 시험 빌드(staging·emu)만 true: 전시 모드로 시작해 로그인 없이 화면을 확인한다.
+// 전시용 빌드(--mode exhibit)만 true: 전시 모드(시안 기록·데모 자동 로그인). staging·emu·production 은 실제 서비스 모드(일반 가입/소셜 로그인, 시안 값 없음).
 export const EXHIBIT_BUILD = typeof __EXHIBIT__ !== 'undefined' ? __EXHIBIT__ : false;

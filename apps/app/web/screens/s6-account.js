@@ -88,10 +88,10 @@ function signedIn(s) {
 }
 /** 로그인하지 않았을 때 (피그마에 없는 모습이라 같은 틀로 만든다) */
 const signedOut = (down) => `<div class="ns-two">
-    <div class="ns-col">${card(USER.name, '이 기기에만 저장돼요')}<div class="ns-rows ns-acct-rows">${nsRow({ label: '이 기기의 기록 지우기', attrs: { 'data-do': 'wipe' } })}${TERMS_ROW}</div></div>
+    <div class="ns-col">${card(USER.name || '로그인 전', '이 기기에만 저장돼요')}<div class="ns-rows ns-acct-rows">${nsRow({ label: '이 기기의 기록 지우기', attrs: { 'data-do': 'wipe' } })}${TERMS_ROW}</div></div>
     <section class="ns-card ns-ask-card" aria-label="로그인"><div><h2 class="n-t-card">로그인하면 이어서 할 수 있어요</h2><p class="n-t-body n-c-sub">${down ? '지금은 로그인할 수 없어요.<br/>연습은 그대로 돼요.' : '다른 기기에서도 내 기록을 볼 수 있어요.'}</p></div>${nButton({ label: '로그인하기', kind: 'main', block: true, href: '#/auth?next=/settings/account' })}</section>
   </div>`;
-const exhibit = () => `<div class="ns-two"><div class="ns-col">${card(USER.name, '체험 계정으로 둘러보는 중')}<div class="ns-rows ns-acct-rows">${TERMS_ROW}</div></div></div>`;
+const exhibit = () => `<div class="ns-two"><div class="ns-col">${card(USER.name || '체험 계정', '체험 계정으로 둘러보는 중')}<div class="ns-rows ns-acct-rows">${TERMS_ROW}</div></div></div>`;
 
 const isTerms = (ctx) => ctx?.query?.get('view') === 'terms';
 export function render(ctx) {
@@ -118,7 +118,7 @@ const pwField = (label, id, ac) => `<div class="ns-pw">${nField({ label, id, typ
 export function mount(root, ctx) {
   if (isTerms(ctx)) return bindFolds(root);
   const host = root.querySelector('#s6-root');
-  const demo = ctx.query.get('state') === 'sample';
+  const demo = ctx.query.get('state') === 'sample' && isExhibit(); // 본보기 화면은 전시 모드에서만(실제 모드에 예시 계정이 나오지 않게)
   let alive = true;
   let s = demo ? sample() : null; // 로그인했을 때의 정보
   let down = false;

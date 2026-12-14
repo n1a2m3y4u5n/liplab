@@ -20,6 +20,7 @@ function boardOf(game, tab) {
   if (tab === 'hof') {
     const all = getGameHallOfFame(game); const week = (h) => h.season.replace(/\s*시즌$/, '');
     const top = all.slice(0, 5); const old = all.slice(5);
+    if (!all.length) return { title: '명예의 전당', sub: name, up: '', alone: '아직 명예의 전당에 오른 사람이 없어요.', stairs: '', bars: '', list: '', listName: '', cls: 'is-hof' };
     return {
       title: '명예의 전당', sub: name, up: game === 'twenty' ? '주마다 가장 적게 물어본 사람이에요' : '주마다 가장 많이 맞힌 사람이에요',
       stairs: nStairs([...top].reverse().map((h) => ({ top: rankScore(game, h.score), name: h.nick, low: week(h) })), { cls: 'is-weeks', label: top.map((h) => `${week(h)} ${h.nick} ${rankScore(game, h.score)}`).join(', ') }),
@@ -29,15 +30,17 @@ function boardOf(game, tab) {
     };
   }
   const last = tab === 'last'; const rows = rankList(game, tab); const league = rankLeague(game, tab); const tier = tierOf(league);
+  const alone = rows.every((p) => p.isMe) ? '아직 같이 겨루는 사람이 없어요. 함께 겨루는 사람이 생기면 순위가 여기에 보여요.' : '';
   const top = rows.slice(0, 5); const past = pastWeeks(game); const lastWeek = (past[past.length - 1] || RANK_SEASON.history?.[0])?.week || '지난주';
   const up = tier >= 5 ? '가장 높은 리그예요' : last ? `5위까지 ${leagueAt(tier + 1)}로 올라갔어요` : `5위까지 다음 주에 ${leagueAt(tier + 1)}로 올라가요`;
   const low = !last && rows.findIndex((p) => p.isMe) >= rows.length - 5;
   return {
+    alone,
     title: league, sub: last ? lastWeek : left, subPre: `${name}, `, preAll: !last, up,
     stairs: nStairs([...top].reverse().map((p) => ({ top: `${p.rank}위`, name: nickOf(p), low: rankScore(game, p.score), me: p.isMe })), { label: top.map((p) => `${p.rank}위 ${nickOf(p)} ${rankScore(game, p.score)}`).join(', ') }),
     bars: top.map((p, i) => bar(i, `${p.rank}위`, nickOf(p), rankScore(game, p.score), p.isMe)).join(''),
     list: rows.slice(5).map((p) => line(`${p.rank}위`, nickOf(p), rankScore(game, p.score), p.isMe)).join(''), listName: '6위부터', cls: '',
-    note: low ? '<p class="npl-list__note n-t-sub">리그는 내려가지 않아요. 월요일에 새로 시작해요</p>' : '',
+    note: low && !alone ? '<p class="npl-list__note n-t-sub">리그는 내려가지 않아요. 월요일에 새로 시작해요</p>' : '',
   };
 }
 
@@ -48,8 +51,8 @@ const html = (game, tab) => {
   return `<div class="n-focus npl npl-board${hidden ? ' is-hidden' : ''}${b.cls ? ` ${b.cls}` : ''}">
     <section class="n-stage"><div class="n-topbar">${nQuit({ href: '#/rank', label: '나가기' })}<p class="npl-topname n-t-title" aria-hidden="true">${esc(b.title)}</p>${nGear({ id: 'rb-gear', label: '순위표 설정' })}</div>
       <div class="npl-board__head"><h1 class="n-t-title">${esc(b.title)}</h1><p class="npl-board__sub n-t-body">${sub}</p>${hidden ? '' : nPick({ id: 'rb-tabs', cls: 'npl-tabs', label: '순위표 고르기', value: tab, options: TABS })}</div>
-      ${hidden ? '' : `<p class="npl-board__up npl-notphone n-t-body-b">${esc(b.up)}</p>`}
-      <div class="npl-board__art">${hidden ? nWeeks(weekSlots(game, best || 0), { unit: game === 'twenty' ? '번' : '개' }) : `${b.stairs}<ol class="npl-hbars">${b.bars}</ol>`}</div></section>
+      ${hidden || b.alone ? '' : `<p class="npl-board__up npl-notphone n-t-body-b">${esc(b.up)}</p>`}
+      <div class="npl-board__art">${b.alone ? `<p class="npl-board__alone n-t-body n-c-sub" role="status">${esc(b.alone)}</p>` : hidden ? nWeeks(weekSlots(game, best || 0), { unit: game === 'twenty' ? '번' : '개' }) : `${b.stairs}<ol class="npl-hbars">${b.bars}</ol>`}</div></section>
     <section class="n-choose">${hidden
     ? `<div class="npl-hid"><p class="npl-hid__txt"><strong class="n-t-body-b">다른 사람 순위를 숨겼어요</strong><span class="n-t-sub n-c-sub">내 기록만 보여요</span></p>${nButton({ label: '다시 보기', cls: 'npl-btn48', id: 'rb-show' })}</div>`
     : `${b.head || ''}<div class="npl-list" id="rb-list"${b.list ? ` tabindex="0" role="region" aria-label="${esc(b.listName)}"` : ''}><ol>${b.list}</ol>${b.note || ''}</div>${getGameRankJoined(game) || tab === 'hof' ? '' : `<div class="npl-nick"><span class="npl-nick__txt"><span class="n-t-body-b">순위표에 내 별명 보이기</span><span class="n-t-sub n-c-sub">${esc(getRankNickname())}</span></span>${nSwitch({ id: 'rb-nick', label: '순위표에 내 별명 보이기', on: false })}</div>`}`}

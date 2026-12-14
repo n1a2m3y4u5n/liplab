@@ -7,6 +7,7 @@ import { haptic } from '../motion.js';
 import { stop as stopTts, preload } from '../tts-play.js';
 import { playSteps, sayStep } from './p7-review.js';
 import { severeStep, startHref } from '../learner.js';
+import { isExhibit } from '../exhibit.js';
 
 export const nd = true;
 
@@ -65,7 +66,8 @@ function result(want) {
     const oks = trials.length ? trials.map((t) => !!t.correct) : Array.from({ length: live.n }, (_, i) => i < live.ok);
     return keep({ kind, at: Date.now(), oks, pairs: pairsOf(trials) });
   }
-  return kept(want) ?? { kind: want, example: true, ...EXAMPLE[want] };
+  // 마친 회차가 없을 때: 전시 모드만 예시를 보이고, 실제 모드는 '아직 마친 연습이 없어요'
+  return kept(want) ?? (isExhibit() ? { kind: want, example: true, ...EXAMPLE[want] } : { kind: want, empty: true, oks: [] });
 }
 
 /* ───────── 목록 한 줄 ───────── */
@@ -82,6 +84,7 @@ let shown = null;
 export function render(ctx) {
   const r = shown = result(KINDS[ctx.query.get('from')] ?? 'listen');
   const c = COPY[r.kind] ?? COPY.listen;
+  if (r.empty) return nDone({ exit: '#/today', cls: 'nfin', title: '아직 마친 연습이 없어요', big: '', unit: '', art: '', sideTitle: '', side: '', actions: [{ label: '듣기 연습하기', href: '#/practice/listen' }, { label: '나가기', href: '#/today' }] });
   const n = r.oks.length; const ok = r.oks.filter(Boolean).length;
   const said = r.kind === 'speak' || r.kind === 'talk';
   let big = `${ok}개`; let unit = ok === n ? '모두 맞혔어요' : '맞혔어요'; let label = `${n}개 중 ${ok}개 맞혔어요`;
@@ -96,7 +99,7 @@ export function render(ctx) {
 }
 
 export function mount(root) {
-  try { localStorage.setItem('liplab.week.done', '1'); } catch { /* 못 적어도 계속 */ }
+  if (shown && !shown.empty) { try { localStorage.setItem('liplab.week.done', '1'); } catch { /* 못 적어도 계속 */ } }
   const r = shown;
   const list = root.querySelector('.nfin-list');
   if (!list || !r) return undefined;

@@ -7,12 +7,16 @@ import { haptic } from '../motion.js';
 import { say, stop as stopTts, preload } from '../tts-play.js';
 import { REVIEW_ITEMS } from './practice-extra.js';
 import { createListenQuiz } from './p1-listen.js';
+import { isExhibit } from '../exhibit.js';
+import { reviewItems } from '../learn-store.js';
 
 export const nd = true;
 export const layout = 'sub'; // 메뉴가 있는 화면. 문제를 푸는 동안(?go=1)만 render 에서 'focus' 로 바꾼다
 
 const HERE = '#/practice/review';
 const ITEMS = REVIEW_ITEMS.map((it) => ({ answer: it.answer, options: it.options.length === 2 ? it.options : it.pair }));
+/** 실제 모드: 예시 짝 대신 내가 듣기에서 틀린 짝으로 채운다(퀴즈는 같은 배열을 보므로 제자리에서 바꾼다) */
+function refresh() { if (!isExhibit()) { ITEMS.length = 0; ITEMS.push(...reviewItems()); } }
 const quiz = createListenQuiz({ kind: 'review', items: ITEMS, exit: HERE, done: '#/practice/complete?from=review' });
 
 /** 여러 소리를 차례로 들려준다. steps: [() => Promise], onStep(i): 지금 나오는 것(-1 이면 끝). 돌려주는 함수를 부르면 멈춘다 */
@@ -51,6 +55,7 @@ const calmWave = () => {
 const isEmpty = (ctx) => ctx.query.get('empty') === '1' || !ITEMS.length;
 
 export function render(ctx) {
+  refresh();
   if (ctx.query.get('go') === '1' && !isEmpty(ctx)) {
     document.getElementById('app').dataset.layout = 'focus';
     return quiz.render(ctx);

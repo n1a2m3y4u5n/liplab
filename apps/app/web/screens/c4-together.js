@@ -18,7 +18,7 @@ const makeLink = (lines) => {
   u.hash = `#/cards/view?d=${encodeCard({ n: ownerName(), l: lines.map((l) => l.text) })}`;
   return u.toString();
 };
-const title = () => `<span class="nc-br">${esc(ownerName())} 님과</span> <span class="nc-br">대화하는 법</span>`;
+const title = () => `<span class="nc-br">${ownerName() ? `${esc(ownerName())} 님과` : '나와'}</span> <span class="nc-br">대화하는 법</span>`;
 
 
 export function render() { return '<div class="nc-tg"></div>'; }
@@ -121,7 +121,7 @@ export function mount(root, ctx) {
   const copy = async (text) => { try { await navigator.clipboard.writeText(text); return true; } catch { return false; } };
   const copyLink = async () => { const ok = await copy(makeLink(lines)); toast(ok ? '링크를 복사했어요. 붙여 넣어서 보내세요' : '복사하지 못했어요', { icon: ok ? 'check-circle' : 'info' }); };
   const share = async () => {
-    const name = `${ownerName()} 님과 대화하는 법`; const url = makeLink(lines);
+    const name = ownerName() ? `${ownerName()} 님과 대화하는 법` : '나와 대화하는 법'; const url = makeLink(lines);
     if (navigator.share) { try { await navigator.share({ title: name, url }); } catch { /* 보내지 않고 닫음 */ } return; }
     const ok = await copy(url); toast(ok ? '링크를 복사했어요. 붙여 넣어서 보내세요' : '복사하지 못했어요', { icon: ok ? 'check-circle' : 'info' });
   };
