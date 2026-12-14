@@ -114,16 +114,27 @@ export function nkCloseX(o) {
  */
 export function bindSay(btn, note, { onResult, onSkip, onStart, expected }) {
   let ctl = null; let rec = null; let busy = false; let dead = false; let open = true; let waitTimer = 0; let waiting = false;
-  // 말을 마친 뒤 0.5초가 넘도록 답이 없으면 '듣고 있어요' 작은 표시(점 세 개, 움직임 줄이기면 고정)로 기다림이 보이게
+  // 말을 마치면 단추는 바로 회색 비활성 '듣고 있어요'가 되고(누를 수 없음), 0.5초가 넘도록 답이 없으면 작은 점 세 개(움직임 줄이기면 고정)로 기다림이 보인다.
+  // 답이 오면 단추를 원래대로 되돌린다.
+  const hold = () => {
+    btn.disabled = true; btn.classList.remove('is-recording'); btn.classList.add('is-waiting');
+    btn.querySelector('span').textContent = '듣고 있어요';
+  };
+  const release = () => {
+    if (!btn.classList.contains('is-waiting')) return;
+    btn.disabled = false; btn.classList.remove('is-waiting'); btn.classList.add('is-recording');
+    btn.querySelector('span').textContent = '멈추기';
+  };
   const startWait = () => {
-    clearTimeout(waitTimer);
+    hold(); clearTimeout(waitTimer);
     waitTimer = setTimeout(() => {
-      waiting = true; note.hidden = false; note.textContent = '듣고 있어요';
+      waiting = true; note.hidden = false; note.textContent = '';
+      const sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = '듣고 있어요';
       const dots = document.createElement('span'); dots.className = 'nk-dots'; dots.setAttribute('aria-hidden', 'true'); dots.innerHTML = '<i></i><i></i><i></i>';
-      note.append(dots);
+      note.append(sr, dots);
     }, 500);
   };
-  const clearWait = () => { clearTimeout(waitTimer); if (waiting) { waiting = false; note.hidden = true; note.textContent = ''; } };
+  const clearWait = () => { clearTimeout(waitTimer); release(); if (waiting) { waiting = false; note.hidden = true; note.textContent = ''; } };
   const label = (t) => { btn.querySelector('span').textContent = t; };
   const closed = (error) => {
     clearWait(); open = false; busy = false; ctl = null; rec?.cancel(); rec = null;

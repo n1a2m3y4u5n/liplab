@@ -3,12 +3,15 @@
 // 재는 것: 스위치 자신 + 같은 화면의 모든 스위치·단추·줄(.ns-switchrow) 의 getBoundingClientRect (너비·높이). 위치가 아니라 크기만 본다.
 import fs from 'node:fs';
 import { chromium } from 'playwright';
+// Playwright 헤드리스 Chromium(159.0.8154.6)은 SpeechRecognition.available({processLocally}) 를 부르면 탭이 죽는다(실제 Chrome 158·Edge 159 는 정상). 도구에서만 막는다.
+const STUB_SR = () => { const S = window.SpeechRecognition || window.webkitSpeechRecognition; if (S) S.available = async () => 'unavailable'; };
+
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const BASE = arg('base', 'http://127.0.0.1:4173');
-const VPS = arg('vp', 'both') === 'both' ? ['phone', 'pc'] : [arg('vp', 'both')];
+const VPS = arg('vp', 'both') === 'both' ? ['phone', 'tab', 'pc'] : [arg('vp', 'both')];
 const SCALE = arg('scale', '100');
 const ONLY = arg('only', '');
-const SIZE = { phone: { width: 390, height: 844, touch: true }, pc: { width: 1440, height: 900, touch: false } };
+const SIZE = { phone: { width: 390, height: 844, touch: true }, tab: { width: 834, height: 1194, touch: true }, pc: { width: 1440, height: 900, touch: false } };
 const src = fs.readFileSync(new URL('../routes.js', import.meta.url), 'utf8');
 let routes = [...src.matchAll(/id: '([^']+)', path: '([^']+)'/g)].map((m) => ({ id: m[1], url: m[2].replace(':id', '1') }));
 routes.push({ id: 'S6-terms', url: '/settings/account?view=terms' });
@@ -49,7 +52,8 @@ let total = 0; let fails = 0; const report = [];
 for (const vpName of VPS) {
   const vp = SIZE[vpName];
   const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, locale: 'ko-KR', hasTouch: vp.touch });
-  await ctx.addInitScript((scale) => { try { const c = JSON.parse(localStorage.getItem('liplab.dc1.v1') || '{}'); c.prefs = { ...(c.prefs || {}), size: scale }; localStorage.setItem('liplab.dc1.v1', JSON.stringify(c)); } catch { /* */ } }, SCALE);
+  await ctx.addInitScript(STUB_SR);
+await ctx.addInitScript((scale) => { try { const c = JSON.parse(localStorage.getItem('liplab.dc1.v1') || '{}'); c.prefs = { ...(c.prefs || {}), size: scale }; localStorage.setItem('liplab.dc1.v1', JSON.stringify(c)); } catch { /* */ } }, SCALE);
   await ctx.route('**/api/**', (r) => { const u = r.request().url(); const j = (o, s = 200) => r.fulfill({ status: s, contentType: 'application/json', body: JSON.stringify(o) }); if (/\/auth\/(session|demo)/.test(u)) return j(SESSION); return r.request().method() === 'GET' ? j({ detail: 'none' }, 404) : j({ ok: true }); });
   const page = await ctx.newPage();
   for (const r of routes) {

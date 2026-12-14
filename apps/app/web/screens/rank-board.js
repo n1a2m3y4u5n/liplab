@@ -1,6 +1,6 @@
 // RK4 · 랭킹전 순위표 (피그마 '놀이' 125:3747 이번 주 · 127:3641 지난주 · 127:3946 명예의 전당)
 // 다섯 사람까지는 계단(휴대폰은 막대), 나머지는 목록. 내 줄은 별명을 켠 사람에게만 보인다.
-import { nButton, nGear, nPick, nQuit, nSwitch, nSwitchRow, nField, openPanel, esc, appear } from '../nd.js';
+import { nButton, nEmpty, nGear, nPick, nQuit, nSwitch, nSwitchRow, nField, openPanel, esc, appear } from '../nd.js';
 import { haptic } from '../motion.js';
 import { RANK_SEASON } from '../data.js';
 import { RANK_GAME_ORDER, RANK_GAMES, normalizeRankGameId, getRankNickname, setRankNickname, generateNickname, getRankHideOthers, setRankHideOthers, getGameRankJoined, setGameRankJoined, getGameHallOfFame } from './play-rank-data.js';
@@ -52,7 +52,7 @@ const html = (game, tab) => {
     <section class="n-stage"><div class="n-topbar">${nQuit({ href: '#/rank', label: '나가기' })}<p class="npl-topname n-t-title" aria-hidden="true">${esc(b.title)}</p>${nGear({ id: 'rb-gear', label: '순위표 설정' })}</div>
       <div class="npl-board__head"><h1 class="n-t-title">${esc(b.title)}</h1><p class="npl-board__sub n-t-body">${sub}</p>${hidden ? '' : nPick({ id: 'rb-tabs', cls: 'npl-tabs', label: '순위표 고르기', value: tab, options: TABS })}</div>
       ${hidden || b.alone ? '' : `<p class="npl-board__up npl-notphone n-t-body-b">${esc(b.up)}</p>`}
-      <div class="npl-board__art">${b.alone ? `<p class="npl-board__alone n-t-body n-c-sub" role="status">${esc(b.alone)}</p>` : hidden ? nWeeks(weekSlots(game, best || 0), { unit: game === 'twenty' ? '번' : '개' }) : `${b.stairs}<ol class="npl-hbars">${b.bars}</ol>`}</div></section>
+      <div class="npl-board__art">${b.alone ? `${nEmpty({ title: b.alone.split('. ')[0].replace(/\.$/, ''), subHtml: b.alone.includes('. ') ? esc(b.alone.split('. ').slice(1).join('. ')) : '', role: 'status', cls: 'npl-board__empty' })}` : hidden ? nWeeks(weekSlots(game, best || 0), { unit: game === 'twenty' ? '번' : '개' }) : `${b.stairs}<ol class="npl-hbars">${b.bars}</ol>`}</div></section>
     <section class="n-choose">${hidden
     ? `<div class="npl-hid"><p class="npl-hid__txt"><strong class="n-t-body-b">다른 사람 순위를 숨겼어요</strong><span class="n-t-sub n-c-sub">내 기록만 보여요</span></p>${nButton({ label: '다시 보기', cls: 'npl-btn48', id: 'rb-show' })}</div>`
     : `${b.head || ''}<div class="npl-list" id="rb-list"${b.list ? ` tabindex="0" role="region" aria-label="${esc(b.listName)}"` : ''}><ol>${b.list}</ol>${b.note || ''}</div>${getGameRankJoined(game) || tab === 'hof' ? '' : `<div class="npl-nick"><span class="npl-nick__txt"><span class="n-t-body-b">순위표에 내 별명 보이기</span><span class="n-t-sub n-c-sub">${esc(getRankNickname())}</span></span>${nSwitch({ id: 'rb-nick', label: '순위표에 내 별명 보이기', on: false })}</div>`}`}

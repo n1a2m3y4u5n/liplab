@@ -54,12 +54,6 @@
 .nrev-actions .nrev-btn { flex: 1; }
 
 /* 빈 상태 */
-.nrev-none { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 32px 0; }
-.nrev-none__t { margin: 0; font-size: var(--n-fs-title); font-weight: 700; line-height: 1.28; letter-spacing: -0.045em; }
-.nrev-none__s { margin: 0; font-size: var(--n-fs-body); line-height: 1.55; }
-.nrev-none.is-small { padding: 20px 0; }
-.nrev-none.is-small .nrev-none__t { font-size: var(--n-fs-card); }
-.nrev-none__go { width: 100%; max-width: 320px; margin-top: 8px; }
 
 /* 되돌리기 알림(5초) */
 .nrev-undo { position: fixed; left: 0; right: 0; margin-inline: auto; width: max-content; bottom: calc(var(--n-tabs-h) + var(--n-safe-b) + 20px); z-index: 20; display: flex; align-items: center; gap: 16px; min-height: 64px; max-width: min(520px, calc(100vw - 40px)); padding: 8px 8px 8px 20px; border-radius: var(--n-r-answer); background: var(--n-notice); color: var(--n-ink-on); font-size: var(--n-fs-body); font-weight: 700; letter-spacing: -0.025em; }

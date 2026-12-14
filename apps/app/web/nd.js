@@ -9,6 +9,7 @@ import { ND_ICONS } from './nd-icons.js';
 import { BRAND_LOGO } from './brand-logos.js';
 import { reducedMotion } from './motion.js';
 import { keyOf } from './tts-play.js';
+import { doka } from './mascot.js';
 // 진짜 소리 모양(313KB)은 시작 묶음에 넣지 않고 따로 받는다. 오는 동안(보통 로딩 화면 사이)은 옛 방식으로 그린다
 let SHAPES = {};
 export const shapesReady = import('./data/listen-shapes.json', { with: { type: 'json' } }).then((m) => { SHAPES = m.default; }).catch(() => {});
@@ -367,6 +368,16 @@ export function nDone({ exit = '#/today', title, big = '', unit = '', art = '', 
     <section class="n-stage"><div class="n-topbar">${nQuit({ href: exit, label: '나가기' })}</div><h1 class="n-stage__q n-t-title">${esc(title)}</h1><div class="n-done__sum">${big ? `<p class="n-done__big"><strong class="n-t-practice n-num">${esc(big)}</strong>${unit ? `<span class="n-done__unit">${esc(unit)}</span>` : ''}</p>` : ''}${art}</div></section>
     <section class="n-choose"><div class="n-done__side">${sideTitle ? `<h2 class="n-t-card">${esc(sideTitle)}</h2>` : ''}${side}</div><div class="n-done__acts">${actions.map((a, i) => nButton({ kind: i === 0 ? 'main' : 'plain', ...a })).join('')}</div></section>
   </div>`;
+}
+/**
+ * 빈 상태(공용): 화면 가운데(가로·세로)에 도카 그림 + 제목 + 한 줄 + 단추. 단추 폭은 320~400px.
+ * - 부모가 세로 flex 이면 남는 높이를 채워 세로 가운데가 된다(.n-empty 는 flex:1).
+ * - subHtml 은 이미 안전한 글(고정 문구)만 넣는다. action 은 nButton() 이 돌려준 문자열.
+ * - small: 목록 위에 걸러 낸 결과가 빈 경우처럼 작게(도카 작게, 높이 낮게).
+ * 빈 상태는 새로 만들지 말고 이것을 쓴다(자동 검사 qa-empty.mjs 가 가운데 정렬을 잰다).
+ */
+export function nEmpty({ title, subHtml = '', action = '', pose = 'rest', small = false, cls = '', id, role = '' } = {}) {
+  return `<section class="n-empty${small ? ' is-small' : ''}${cls ? ` ${cls}` : ''}"${at({ id, role })}><div class="n-empty__in">${doka({ pose, size: small ? 72 : 120, label: '' })}<h2 class="n-t-title n-empty__t">${esc(title)}</h2>${subHtml ? `<p class="n-t-body n-c-sub n-empty__s">${subHtml}</p>` : ''}${action ? `<div class="n-empty__act">${action}</div>` : ''}</div></section>`;
 }
 /** 문제마다 막대 하나: 맞힌 것은 파랑, 아닌 것은 연한 파랑 */
 export const nBars = (oks, label = '') => `<div class="n-bars" role="img" aria-label="${esc(label || `${oks.length}개 중 ${oks.filter(Boolean).length}개 맞음`)}">${oks.map((ok) => `<i${ok ? ' class="is-on"' : ''}></i>`).join('')}</div>`;
