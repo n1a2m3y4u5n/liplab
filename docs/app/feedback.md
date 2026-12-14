@@ -29,7 +29,7 @@
 
 - 글(`body_enc`)과 기기 정보(`device_enc`)는 문의처럼 키 보관함(KeyRing)으로 암호화해요. 피드백 한 건마다 키(`owner_type='feedback'`)를 따로 두되, 글도 기기 정보도 없는 그림 한 번은 키를 만들지 않아요.
 - 이메일·이름·IP는 저장하지 않아요. 로그와 감사 기록에는 id 와 종류만 남고 글은 안 남아요.
-- 보관 기간은 `feedback_retention_days`(기본 365일, `LIPLAB_FEEDBACK_RETENTION_DAYS`)로 `retention_until` 에 적어 둬요. 문의와 같이 자동으로 지우는 일은 아직 없어요.
+- 보관 기간은 `feedback_retention_days`(기본 365일, `LIPLAB_FEEDBACK_RETENTION_DAYS`)로 `retention_until` 에 적어 둬요. 기간이 지난 행과 키는 운영 명령 `purge-expired` 가 지워요(아래). 하루 요약 명령(`digest`)이 매번 먼저 부르므로 하루 한 번 스케줄러를 돌리면 처리방침의 '최대 1년 보관'이 지켜져요.
 - 내보내기(`POST /me/export`)의 `feedback` 에 글·기기 정보를 풀어서 넣어요. 계정을 삭제하면(7일 유예 뒤) 행을 지우고 키를 없애요(`user_id` FK 는 `ON DELETE CASCADE`).
 
 ## 운영 명령 (서버 컴퓨터, 관리 화면 없음)
@@ -41,6 +41,7 @@ python -m liplab_api.tools.feedback recent [--n 20] [--kind practice|general|pro
 python -m liplab_api.tools.feedback mood [--days 30]
 python -m liplab_api.tools.feedback screens [--days 30]
 python -m liplab_api.tools.feedback digest [--out DIR] [--day YYYY-MM-DD]
+python -m liplab_api.tools.feedback purge-expired   # 보관 기간이 지난 피드백·키 삭제(건수만 출력)
 ```
 
 - `recent`: 최근 목록(시각, 종류, 그림, 화면, 문항, 글 앞 80자).

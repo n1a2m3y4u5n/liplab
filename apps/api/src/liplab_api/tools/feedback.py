@@ -3,7 +3,8 @@
   python -m liplab_api.tools.feedback recent [--n 20] [--kind practice|general|problem]
   python -m liplab_api.tools.feedback mood [--days 30]          # 연습 끝 그림 3단계 비율, 연습 종류별
   python -m liplab_api.tools.feedback screens [--days 30]       # 화면별 건수·종류·평균 그림, 문제 알리기 문항 상위 10
-  python -m liplab_api.tools.feedback digest [--out DIR] [--day 2026-12-14]   # 그날(서울 시간) 요약 파일, 기본 어제
+  python -m liplab_api.tools.feedback digest [--out DIR] [--day 2026-12-14]   # 그날(서울 시간) 요약 파일, 기본 어제 (먼저 보관 기간이 지난 것을 지움)
+  python -m liplab_api.tools.feedback purge-expired                           # 보관 기간(기본 1년)이 지난 피드백과 그 키를 지움. 처리방침의 '최대 1년 보관'을 지키는 명령
 
 LIPLAB_DATABASE_URL·LIPLAB_KEK_*(서버와 같게, desk: secrets\\api.env)가 필요해요. 글(본문)은 읽을 때만 풀고, 출력에는
 시각·종류·화면·글 일부만 나와요(이메일·이름은 저장하지 않아요).
@@ -30,6 +31,7 @@ from ..config import API_ROOT, Settings
 from ..db import make_engine, make_sessionmaker
 from ..ids import KST, utcnow
 from ..modules.feedback.models import MOOD_LABELS, Feedback
+from ..modules.feedback.service import purge_expired_feedback
 from ..security.crypto import CryptoError, StaticKeyProvider
 from ..security.keyring import OWNER_FEEDBACK, KeyRing
 
@@ -224,6 +226,14 @@ async def write_digest(
     return path, len(rows)
 
 
+async def purge_expired(maker: async_sessionmaker[AsyncSession], provider: StaticKeyProvider) -> int:
+    """보관 기간이 지난 피드백 삭제(처리방침 '최대 1년'). 하루 요약(digest)이 매일 부르므로 스케줄러 한 줄로 같이 지켜진다."""
+    async with maker() as db:
+        n = await purge_expired_feedback(db, KeyRing(db, provider))
+        await db.commit()
+    return n
+
+
 async def run(args: argparse.Namespace, settings: Settings | None = None) -> int:
     settings = settings or Settings()
     settings.validate_runtime()
@@ -237,11 +247,16 @@ async def run(args: argparse.Namespace, settings: Settings | None = None) -> int
         elif args.cmd in ("mood", "screens"):
             rows = await load_rows(maker, provider, since=utcnow() - timedelta(days=args.days))
             print(render_mood(mood_summary(rows)) if args.cmd == "mood" else render_screens(screen_summary(rows)))
+        elif args.cmd == "purge-expired":
+            print(f"지운 피드백 {await purge_expired(maker, provider)}건")
         elif args.cmd == "digest":
+            gone = await purge_expired(maker, provider)
             day = date.fromisoformat(args.day) if args.day else default_day()
             out_dir = Path(args.out or os.environ.get(DIGEST_ENV) or DEFAULT_DIGEST_DIR)
             path, n = await write_digest(maker, provider, day, out_dir)
             print(f"{path}  {n}건")
+            if gone:
+                print(f"보관 기간이 지나 지운 피드백 {gone}건")
     finally:
         await engine.dispose()
     return 0
@@ -255,6 +270,7 @@ def main(argv: list[str] | None = None, settings: Settings | None = None) -> int
     r.add_argument("--kind", choices=("practice", "general", "problem"))
     for name in ("mood", "screens"):
         sub.add_parser(name).add_argument("--days", type=int, default=30)
+    sub.add_parser("purge-expired")
     d = sub.add_parser("digest")
     d.add_argument("--out")
     d.add_argument("--day", help="YYYY-MM-DD (Seoul), default yesterday")

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from sqlalchemy import delete, select
@@ -94,6 +94,22 @@ async def export_user_feedback(db: AsyncSession, keys: KeyRing, user_id: uuid.UU
             "updated_at": r.updated_at.isoformat(),
         })
     return out
+
+
+async def purge_expired_feedback(db: AsyncSession, keys: KeyRing, now: datetime | None = None) -> int:
+    """보관 기간(retention_until)이 지난 피드백을 지우고 행마다 키도 파기한다. 지운 건수를 돌려준다(호출한 쪽이 commit)."""
+    now = now or utcnow()
+    rows = (
+        await db.execute(select(Feedback.id, Feedback.body_enc, Feedback.device_enc).where(Feedback.retention_until <= now))
+    ).all()
+    for fid, body_enc, device_enc in rows:
+        if body_enc is not None or device_enc is not None:
+            await keys.destroy(OWNER_FEEDBACK, fid)
+    ids = [r[0] for r in rows]
+    for i in range(0, len(ids), 500):
+        await db.execute(delete(Feedback).where(Feedback.id.in_(ids[i : i + 500])))
+    await db.flush()
+    return len(ids)
 
 
 async def purge_user_feedback(db: AsyncSession, keys: KeyRing, user_id: uuid.UUID) -> None:

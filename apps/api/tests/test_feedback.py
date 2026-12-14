@@ -186,6 +186,33 @@ def test_export_and_account_deletion(h: Harness) -> None:
     assert keep.post("/me/export").json()["feedback"][0]["body"] == "남는 사람의 글"
 
 
+def test_purge_expired_keeps_the_one_year_promise(h: Harness, tmp_path: Path, capsys) -> None:
+    """처리방침의 '최대 1년 보관': 기간이 지난 행과 키만 지운다. 하루 요약 명령이 같이 부른다."""
+    from liplab_api.modules.feedback.service import purge_expired_feedback
+    from liplab_api.security.keyring import KeyRing
+
+    u = _signed_in(h)
+    u.post("/feedback", {"kind": "practice", "mood": 2})
+    u.post("/feedback", {"kind": "general", "body": SECRET_BODY})
+    app = h.client.app
+
+    def purge_at(days: int):
+        async def go():
+            async with app.state.sessionmaker() as db:
+                n = await purge_expired_feedback(db, KeyRing(db, app.state.key_provider), utcnow() + timedelta(days=days))
+                await db.commit()
+                return n
+        return go
+
+    assert h.call(purge_at(364)) == 0 and h.sql("SELECT count(*) FROM feedback") == [(2,)]
+    assert h.call(purge_at(366)) == 2
+    assert h.sql("SELECT count(*) FROM feedback") == [(0,)]
+    assert h.sql("SELECT count(*) FROM key_ring WHERE owner_type = 'feedback' AND destroyed_at IS NOT NULL") == [(1,)]
+    # 명령으로도 돈다(지울 것이 없으면 0건)
+    assert tool.main(["purge-expired"], settings=h.settings) == 0
+    assert "지운 피드백 0건" in capsys.readouterr().out
+
+
 # ---- summaries (pure) -----------------------------------------------------------------------------------------------
 T0 = datetime(2026, 12, 14, 3, 0, tzinfo=timezone.utc)
 
