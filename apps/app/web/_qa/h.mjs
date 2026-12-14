@@ -1,0 +1,10 @@
+import { chromium } from './lib.mjs';
+const b=await chromium.launch({args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
+const c=await b.newContext({viewport:{width:1512,height:900},permissions:['microphone'],ignoreHTTPSErrors:true});
+const p=await c.newPage();
+await p.goto('https://main-desk.tailab68ec.ts.net/design-lab/round5/web/index.html?exhibit=1#/practice/speak');await p.waitForTimeout(2500);
+await p.locator('button:has-text("바로 시작")').first().click({timeout:1500}).catch(()=>{});
+await p.locator('button:has-text("말하기 시작")').locator('visible=true').first().click().catch(()=>{});await p.waitForTimeout(2500);
+await p.locator('button:has-text("멈춤"), button:has-text("그만"), button:has-text("끝")').locator('visible=true').first().click({timeout:2000}).catch(()=>{});await p.waitForTimeout(2500);
+console.log(await p.evaluate(()=>{const W=document.documentElement.clientWidth;return [document.documentElement.scrollWidth-W,...[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>W+1&&getComputedStyle(e).position!=='fixed').slice(0,6).map(e=>e.tagName+'.'+e.className+' '+Math.round(e.getBoundingClientRect().right))]}));
+await b.close();

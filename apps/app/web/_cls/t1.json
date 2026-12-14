@@ -1,0 +1,62 @@
+[
+ {
+  "p": "/onboarding/audiogram",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.09215618285004079,
+  "nsrc": [
+   "3759ms 0.092 button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/today",
+  "w": 390,
+  "direct": 0.0002310283794877266,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/listen",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0.09215618285004079,
+  "nsrc": [
+   "3774ms 0.092 button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "tap"
+ },
+ {
+  "p": "/practice/listen/units",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ },
+ {
+  "p": "/practice/complete",
+  "w": 390,
+  "direct": 0.000030853255507772476,
+  "dsrc": [],
+  "nav": 0.09218703610554857,
+  "nsrc": [
+   "3760ms 0.092 button#btn-theme-switcher.theme-fab 0->754 h125->90"
+  ],
+  "how": "hash"
+ },
+ {
+  "p": "/settings/account",
+  "w": 390,
+  "direct": 0,
+  "dsrc": [],
+  "nav": 0,
+  "nsrc": [],
+  "how": "hash"
+ }
+]

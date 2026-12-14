@@ -1,0 +1,126 @@
+// 립랩 앱(apps/app/web) 빌드·개발 서버.
+// 화면 코드는 빌드 없이도 도는 일반 자바스크립트 모듈이다. 빌드는 묶고·줄이고·파일 이름에 해시를 붙여 apps/app/dist 로 낸다.
+//   npm run dev      → http://127.0.0.1:5173  (/api·/dev-model·/dev-tts 등은 127.0.0.1:5180 데모 서버로 넘김)
+//   npm run build    → apps/app/dist (.gz·.br 도 같이 만든다)
+//   npm run preview  → dist 를 띄워 본다(넘기는 경로는 dev 와 같음)
+// 3D 얼굴(GLB)·합성 음성은 dist 에 넣지 않는다. 앱은 /dev-model/·/dev-tts/ 로 부르고 서버가 따로 낸다.
+import { defineConfig } from 'vite';
+import { cpSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { brotliCompressSync, gzipSync, constants as zc } from 'node:zlib';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const WEB = resolve(HERE, 'web');
+const DIST = resolve(HERE, 'dist');
+const UP = process.env.LIPLAB_API_UP || 'http://127.0.0.1:5180';
+
+// 화면 코드가 실행 중에 주소 문자열로 부르는 파일(묶음에 안 들어간다) → 그대로 복사
+const RUNTIME_FILES = [
+  'brand',                       // 로고·아이콘·글꼴: './brand/lockup-ko.svg' 등
+  'assets/icons',
+  'story.css',                   // story-art.js 가 넣는다
+  'screens/dc2-extra.css',       // dc2-extra.js 가 넣는다
+  'screens/p9-extra.css',
+  'screens/practice-extra.css',
+];
+
+// 서버로 넘기는 경로. Origin 을 서버 주소로 바꿔야 API CSRF 검사를 지난다(같은 출처로 보이게).
+const proxyTo = () => ({
+  target: UP,
+  changeOrigin: true,
+  configure(proxy) {
+    proxy.on('proxyReq', (req) => {
+      if (req.getHeader('origin')) req.setHeader('origin', UP);
+      if (req.getHeader('referer')) req.setHeader('referer', `${UP}/`);
+    });
+  },
+});
+const PROXY = Object.fromEntries(['/api', '/dev-model', '/dev-tts', '/dev-sound', '/dev-lips'].map((p) => [p, proxyTo()]));
+
+// index.html 의 <link rel=stylesheet> 는 하나로 묶인다. 몇몇 화면 코드는
+// document.querySelector('link[href*="x.css"]') 로 "이미 실렸나"를 보고 없으면 다시 넣는다.
+// 묶은 뒤에도 같은 판단이 되도록, 내려받지 않는 표시용 <link rel="x-bundled"> 를 남긴다.
+// 원본 파일 이름은 묶기 전(pre)에 모으고, 표시는 묶은 뒤(post)에 붙인다(그 사이 Vite 가 link 를 지운다).
+function keepCssMarkers() {
+  let names = [];
+  return [
+    {
+      name: 'liplab-css-markers-collect',
+      apply: 'build',
+      transformIndexHtml: {
+        order: 'pre',
+        handler(html) {
+          names = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]);
+          return html;
+        },
+      },
+    },
+    {
+      name: 'liplab-css-markers-write',
+      apply: 'build',
+      transformIndexHtml: {
+        order: 'post',
+        handler(html) {
+          const marks = names.map((h) => `  <link rel="x-bundled" href="${h}" />`).join('\n');
+          return html.replace('</head>', `${marks}\n</head>`);
+        },
+      },
+    },
+  ];
+}
+
+function walk(dir, out = []) {
+  for (const n of readdirSync(dir)) {
+    const p = join(dir, n);
+    if (statSync(p).isDirectory()) walk(p, out); else out.push(p);
+  }
+  return out;
+}
+
+// 실행 중에 부르는 파일 복사 + 압축본(.gz·.br) 만들기
+function finishDist() {
+  return {
+    name: 'liplab-finish-dist',
+    apply: 'build',
+    closeBundle() {
+      for (const rel of RUNTIME_FILES) {
+        const from = join(WEB, rel);
+        if (existsSync(from)) cpSync(from, join(DIST, rel), { recursive: true });
+      }
+      for (const f of walk(DIST)) {
+        if (!/\.(js|css|html|svg|json|txt)$/.test(f)) continue;
+        const buf = readFileSync(f);
+        if (buf.length < 1024) continue;
+        writeFileSync(`${f}.gz`, gzipSync(buf, { level: 9 }));
+        writeFileSync(`${f}.br`, brotliCompressSync(buf, { params: { [zc.BROTLI_PARAM_QUALITY]: 11 } }));
+      }
+    },
+  };
+}
+
+export default defineConfig({
+  root: WEB,
+  base: './',
+  publicDir: false,
+  plugins: [...keepCssMarkers(), finishDist()],
+  optimizeDeps: { entries: ['index.html'] },
+  server: { host: '127.0.0.1', port: 5173, strictPort: false, proxy: PROXY },
+  preview: { host: '127.0.0.1', port: 4173, proxy: PROXY },
+  build: {
+    outDir: DIST,
+    emptyOutDir: true,
+    target: 'es2022',
+    assetsDir: 'assets',
+    sourcemap: false,
+    chunkSizeWarningLimit: 1500,
+    rollupOptions: {
+      input: resolve(WEB, 'index.html'),
+      output: {
+        entryFileNames: 'assets/[name]-[hash].js',
+        chunkFileNames: 'assets/[name]-[hash].js',
+        assetFileNames: 'assets/[name]-[hash][extname]',
+      },
+    },
+  },
+});

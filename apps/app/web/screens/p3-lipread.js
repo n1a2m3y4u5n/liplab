@@ -1,0 +1,97 @@
+// P3 · 입 모양 문제 (피그마 '연습' 페이지)
+// 소리 없이 입 모양만 보고 낱말 넷 중 하나를 고른다 → 맞았어요/틀렸어요만 보이고 바로 다음 문제.
+import { nQuit, nProgress, setNProgress, nAnswer, markAnswer, esc } from '../nd.js';
+import { nFacePlayer, bindFace, faceCam, getHint, faceSpeed } from '../nd-face.js';
+import { getAutoplayEnabled, getSavedSoundOn } from '../components.js';
+import { haptic } from '../motion.js';
+import { preload } from '../tts-play.js';
+import { beginSession, logAttempt } from '../learn-store.js';
+import { LIP_QUESTIONS } from './practice-extra.js';
+import { openLipSettings, showCam } from './nd-practice-lips.js';
+
+export const nd = true;
+
+const TOTAL = 8;
+const NEXT_MS = { right: 1100, wrong: 1500 };
+// 문항이 모자라면 한 번 더 돌되, 자리를 외우지 않게 보기 순서를 뒤집는다
+const ITEMS = Array.from({ length: TOTAL }, (_, i) => {
+  const q = LIP_QUESTIONS[i % LIP_QUESTIONS.length];
+  const again = Math.floor(i / LIP_QUESTIONS.length) % 2 === 1;
+  return { answer: q.answer, options: again ? [...q.options].reverse() : q.options, hint: q.captionHint.split(' · ')[0] };
+});
+
+const answers = (it) => `<div class="n-answers is-four" id="np-answers" role="group" aria-label="답 고르기">${it.options.map((o) => nAnswer({ label: o, size: 'title' })).join('')}</div>`;
+
+export function render() {
+  const it = ITEMS[0];
+  return `<div class="n-focus np-lips${faceCam() === 'mouth' ? ' np-mouth' : ''}">
+    <section class="n-stage" aria-label="입 모양 보기">
+      <div class="n-topbar">${nQuit({ href: '#/practice' })}${nProgress({ value: 1, max: TOTAL, id: 'np-progress' })}</div>
+      <h1 class="n-stage__q n-t-title">어떤 낱말일까요?</h1>
+      <p class="np-hint n-t-body n-c-sub" id="np-hint"${getHint() ? '' : ' hidden'}>${esc(it.hint)}</p>
+      <div class="n-stage__mid">${nFacePlayer({ id: 'np-face' })}</div>
+    </section>
+    <section class="n-choose">${answers(it)}</section>
+    <p class="sr-only" id="np-say" role="status"></p>
+  </div>`;
+}
+
+export function mount(root, ctx) {
+  beginSession('lips');
+  if (getSavedSoundOn(false)) preload(ITEMS.map((x) => x.answer));
+  const screen = root.querySelector('.np-lips');
+  const gear = root.querySelector('.n-gear');
+  const hint = root.querySelector('#np-hint');
+  let idx = 0; let judged = false; let timer = 0; let t0 = Date.now();
+  const face = bindFace(root.querySelector('#np-face'), { text: () => ITEMS[idx].answer, sound: () => getSavedSoundOn(false), settings: false });
+  const box = () => root.querySelector('#np-answers');
+  const tiles = () => [...box().querySelectorAll('.n-answer')];
+
+  const show = () => {
+    const it = ITEMS[idx];
+    judged = false; t0 = Date.now();
+    setNProgress(root.querySelector('#np-progress'), idx + 1, TOTAL);
+    root.querySelector('#np-say').textContent = '';
+    hint.textContent = it.hint;
+    box().outerHTML = answers(it);
+    face.stop(); face.setText(it.answer);
+    if (getAutoplayEnabled() && face.isReady()) timer = setTimeout(face.play, 250);
+  };
+  const next = () => {
+    clearTimeout(timer);
+    if (idx < TOTAL - 1) { idx += 1; show(); } else ctx.go('#/practice/complete?from=lipread');
+  };
+  const judge = (el) => {
+    if (judged || !el) return;
+    judged = true; clearTimeout(timer);
+    const it = ITEMS[idx]; const picked = el.dataset.answer; const ok = picked === it.answer;
+    logAttempt({ kind: 'lips', item: it.answer, chosen: picked, ok, options: it.options, ms: Date.now() - t0, extra: { speed: Number(faceSpeed()) || 1 } });
+    tiles().forEach((x) => { x.disabled = true; });
+    markAnswer(el, ok ? 'right' : 'wrong');
+    if (!ok) markAnswer(tiles().find((x) => x.dataset.answer === it.answer), 'reveal');
+    haptic(ok ? 'ok' : 'err');
+    root.querySelector('#np-say').textContent = ok ? '맞았어요' : `틀렸어요. 정답은 ${it.answer}`;
+    timer = setTimeout(next, ok ? NEXT_MS.right : NEXT_MS.wrong);
+  };
+  const onClick = (e) => judge(e.target.closest('.n-answer'));
+  const onGear = () => openLipSettings({
+    anchor: gear, hint: true,
+    onCam: (v) => { showCam(screen, v); face.setCamera(v); },
+    onHint: (on) => { hint.hidden = !on; },
+  });
+  const onKey = (e) => {
+    if (document.querySelector('#overlay-root .n-over, #overlay-root .scrim')) return;
+    if (e.code === 'Space' && !e.target.closest?.('button, a')) { e.preventDefault(); face.play(); }
+    else if (/^[1-4]$/.test(e.key)) judge(tiles()[Number(e.key) - 1]);
+    else if (e.key === 'Enter' && judged) { e.preventDefault(); next(); }
+  };
+  root.addEventListener('click', onClick);
+  gear.addEventListener('click', onGear);
+  document.addEventListener('keydown', onKey);
+  return () => {
+    clearTimeout(timer); face.destroy();
+    root.removeEventListener('click', onClick);
+    gear.removeEventListener('click', onGear);
+    document.removeEventListener('keydown', onKey);
+  };
+}

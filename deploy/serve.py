@@ -5,7 +5,7 @@
 경로
   /api/*          기존 FastAPI 앱 그대로(EdgeMiddleware 의 보안 머리글·속도 제한 포함)
   /               앱 화면(web/ 의 index.html, 같은 출처, 해시 라우팅)
-  /brand/*        로고·아이콘(index.html 이 ../brand/ 로 부른다)
+  /brand/*        로고·아이콘(index.html 이 ./brand/ 로 부른다)
   /dev-model/*.glb 3D 얼굴(Range 지원)      /dev-tts/<16hex>.(m4a|ogg) 합성 음성(Range 지원)
   /dev-sound, /dev-lips 는 폴더가 있을 때만(지금 앱은 부르지 않는다)
 
