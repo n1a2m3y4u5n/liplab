@@ -14,8 +14,8 @@ const config: CapacitorConfig = {
   plugins: {
     // 화면 묶음 실시간 업데이트(OTA): 수동 모드. 플러그인의 자동 확인·통계·채널은 모두 끈다(외부 서비스에 아무것도 보내지 않는다).
     // 확인·받기는 앱 코드(web/native/ota.js)가 우리 서버(liplab.app/app-update)와만 한다. 켠 묶음이 10~20초 안에 '준비됨'을 못 보내면 이전 묶음으로 자동 복귀.
-    CapacitorUpdater: { autoUpdate: false, statsUrl: '', channelUrl: '', updateUrl: '', appReadyTimeout: 10000, resetWhenUpdate: true, autoDeleteFailed: true, autoDeletePrevious: true },
-    SplashScreen: { launchAutoHide: true, launchShowDuration: 1200, backgroundColor: '#FFFFFF' },
+    CapacitorUpdater: { autoUpdate: false, statsUrl: '', channelUrl: '', updateUrl: '', appReadyTimeout: 20000, resetWhenUpdate: true, autoDeleteFailed: true, autoDeletePrevious: true },
+    SplashScreen: { launchAutoHide: false, launchShowDuration: 0, backgroundColor: '#FFFFFF' },
     StatusBar: { style: 'DARK', backgroundColor: '#FFFFFF', overlaysWebView: false },
   },
 };

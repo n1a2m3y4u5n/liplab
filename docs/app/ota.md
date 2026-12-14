@@ -11,7 +11,7 @@
 | 서명 | ECDSA P-256 + SHA-256. 개인키 `C:\liplab-server\secrets\ota-private.pem`(desk 에만, 출력·커밋 금지), 공개키 `deploy/home/ota-public-key.txt`(앱에 내장) |
 | 무결성 | 서명된 `latest.json` 안에 묶음의 sha256. 플러그인이 받은 zip 의 sha256 을 비교해 다르면 버림 |
 | 적용 | 받으면 `next()`. 앱이 백그라운드로 갔다 돌아올 때 바뀜(학습 중 화면이 갑자기 바뀌지 않음) |
-| 되돌림 | 새 묶음이 켜진 뒤 첫 화면에서 `notifyAppReady`를 못 보내면 플러그인이 **이전 묶음으로 자동 복귀**(실측 약 40초, 그동안 빈 화면). 되돌아온 묶음은 기억해 다시 받지 않음 |
+| 되돌림 | 새 묶음이 켜진 뒤 **첫 화면이 안 그려지면** 이전 묶음으로 자동 복귀(느린 폰에서 정상 묶음을 헛되이 되돌리지 않게 넉넉히): ① 묶음의 자바스크립트가 **아예 시작도 못 하면**(`boot-signal.js` 가 안 돎) 15초에 `index.html` 감시가 되돌림 ② 시작은 했으면 더 기다려 안드로이드 쪽 **20초**에 플러그인이 되돌림(원래 30초 고정 → `tools/patch-updater.mjs` 가 20초로 줄이고 `build-android.mjs` 가 매번 적용). 기다리는 동안 `index.html` 의 **로고 대기 화면**이 보여요. 되돌아온 묶음은 **다음 실행에 한 번 더** 받아 보고, 두 번째도 되돌아오면 포기(영구 실패 아님) |
 | 막는 것 | 서명 불일치 · https 가 아닌 주소 · 우리 서버 밖 주소 · sha256 불일치 · 최소 네이티브 빌드 미만 앱(→ 새 APK 필요) |
 | 데이터 절약 | 와이파이가 아니면 1MB 넘는 묶음은 다음에. 오프라인이면 조용히 넘어감 |
 
@@ -57,3 +57,13 @@ ssh desk "powershell -NoProfile -ExecutionPolicy Bypass -File C:\liplab-server\s
 - `npm run test:native`: 서명 검사·판단(`ota.test.mjs`), 파이썬 서명 ↔ 자바스크립트 검증·보관 3개·되돌리기(`ota-tools.test.mjs`).
 - 에뮬레이터(2026-12-14): 묶음 A 로 설치 → B 게시 → 받아 백그라운드 전환 뒤 B 적용(화면 묶음 날짜가 1월 1일 → 2월 2일) → 깨진 묶음 C → 자동으로 B 로 복귀(C 는 실패 목록에) → 다른 키로 서명한 D 거부 · 최소 네이티브 9 인 E 는 받지 않음 · zip 이 바뀐 F 는 sha256 불일치로 버림. 도구: `web/_qa/ota-test-server.mjs`(시험 서버), `web/_qa/ota-emu.mjs`(CDP 로 앱 상태 읽기).
 - 서버 경로(`/app-update/`): 이름 검사·점 파일 거부·Range·CORS·POST 405 확인.
+
+## MIN_NATIVE 를 올려야 하는 때 (중요)
+
+화면 묶음은 **웹 코드만** 바꿔요. 그 묶음이 설치된 APK 안에 **없는 네이티브 기능**을 쓰면 새 APK 를 먼저 깔아야 해서, 그 묶음은 `MIN_NATIVE=<새 APK 빌드 번호(versionCode)>`로 게시해야 해요(`MIN_NATIVE=2 bash deploy/home/stage-home.sh`). 낮은 빌드의 앱은 그 묶음을 받지 않고 '앱을 새로 받아야 해요'만 보여요. 올려야 하는 경우:
+
+- 안드로이드 플러그인을 더하거나 바꿈(`@capacitor/*`, `@capgo/*`, 알림 `@capacitor/local-notifications` 설정, **인앱 리뷰 `@capacitor-community/in-app-review`**, **알림 설정 열기 `capacitor-native-settings`** 등)하고 화면이 그걸 부름 → **NOTI 묶음이 여기 해당해요**(현재 APK 에는 인앱 리뷰·설정 열기 플러그인이 없음).
+- `AndroidManifest.xml`(권한 `POST_NOTIFICATIONS`·알람 등)·`capacitor.config.ts` 의 플러그인 설정·앱 아이콘·시작 화면·`MainActivity` 를 바꿈.
+- 플러그인 업그레이드로 자바스크립트 ↔ 네이티브 약속이 바뀜.
+
+안 올려도 되는 때: 화면 문구·디자인·화면 로직·서버 주소 바뀜 없는 JS 수정·이미 있는 플러그인의 같은 호출. 헷갈리면 올리는 쪽이 안전해요(옛 앱이 못 받는 것뿐, 깨지지는 않아요).

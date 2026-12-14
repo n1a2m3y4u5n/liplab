@@ -1,7 +1,7 @@
 // 화면 묶음 업데이트(ota.js)의 서명 검사·받을지 판단 시험.  node web/native/ota.test.mjs
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
-import { verifyLatest, decide, bundleDate, BIG_BYTES } from './ota.js';
+import { verifyLatest, decide, bundleDate, afterRollback, BIG_BYTES } from './ota.js';
 
 let failed = 0;
 const check = async (name, fn) => { try { await fn(); console.log('ok  ', name); } catch (e) { failed += 1; console.log('FAIL', name, e.message); } };
@@ -49,6 +49,13 @@ await check('와이파이가 아니면 1MB 넘는 묶음은 다음에, 작으면
 });
 await check('sha256 모양이 틀리면 거부', () => assert.equal(decide({ ...P, sha256: 'zz' }, ctx()).reason, 'shape'));
 await check('묶음 날짜 표시', () => { assert.equal(bundleDate('2026.12.14.1530-abc1234'), '12월 14일'); assert.equal(bundleDate('dev'), ''); });
+
+await check('되돌아온 묶음은 한 번 더 시도하고, 두 번째에 포기(영구 실패 아님)', () => {
+  let st = { failed: [], rb: {} };
+  st = afterRollback(st, 'v9'); assert.deepEqual(st.failed, []); assert.equal(decide(P, ctx({ failed: st.failed })).action, 'download');
+  st = afterRollback(st, 'v9'); assert.deepEqual(st.failed, ['v9']);
+  assert.deepEqual(afterRollback({ failed: ['v9'], rb: { v9: 2 } }, 'v10').failed, ['v9']);
+});
 
 if (failed) { console.log(`${failed}개 실패`); process.exit(1); }
 console.log('모두 통과');

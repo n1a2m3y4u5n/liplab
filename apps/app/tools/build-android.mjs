@@ -10,4 +10,5 @@ const run = (cmd, args) => { const r = spawnSync(cmd, args, { cwd: root, stdio: 
 console.log(`앱 빌드 종류: ${mode}`);
 run('npx', ['vite', 'build', '--mode', mode]);
 for (const f of readdirSync(join(root, 'dist'), { recursive: true })) if (/\.(gz|br)$/.test(f)) rmSync(join(root, 'dist', f));
+run('node', ['tools/patch-updater.mjs']); // OTA 플러그인: 깨진 묶음 되돌림 대기를 12초로(30초 빈 화면 방지)
 run('npx', ['cap', 'sync', 'android']);
