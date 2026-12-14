@@ -18,6 +18,8 @@ const BASE = arg('base', 'http://127.0.0.1:4173');
 const OUT = arg('out', 'D:/work/liplab-qa/_qa-out');
 const ONLY = arg('only', '');
 const NOSHOT = process.argv.includes('--noshot');
+const LIVE = process.argv.includes('--live'); // 운영: /api 를 가로채지 않고 실제 서버를 쓴다(--state 로 로그인한 쿠키 저장본을 넣는다)
+const STATE = arg('state', '');
 const VPS = {
   phone: { width: 390, height: 844, touch: true },
   land: { width: 844, height: 390, touch: true },
@@ -211,7 +213,7 @@ function inPage() {
 
 const SESSION = { user: { id: 'qa', displayName: '윤수', email: 'qa@example.test', emailVerified: true, hasPassword: false, providers: ['naver'] }, session: { id: 's' }, csrfToken: 'x' };
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
-const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, locale: 'ko-KR', hasTouch: vp.touch, isMobile: vp.touch && vp.width < 900 && VP !== 'tab', deviceScaleFactor: 1 });
+const ctx = await browser.newContext({ ...(STATE ? { storageState: STATE } : {}), viewport: { width: vp.width, height: vp.height }, locale: 'ko-KR', hasTouch: vp.touch, isMobile: vp.touch && vp.width < 900 && VP !== 'tab', deviceScaleFactor: 1 });
 await ctx.addInitScript(STUB_SR);
 await ctx.addInitScript(({ scale, mode }) => {
   try {
@@ -222,7 +224,7 @@ await ctx.addInitScript(({ scale, mode }) => {
     localStorage.setItem('liplab.dc1.v1', JSON.stringify(cur));
   } catch { /* */ }
 }, { scale: SCALE, mode: MODE });
-await ctx.route('**/api/**', (route) => {
+if (!LIVE) await ctx.route('**/api/**', (route) => {
   const u = route.request().url(); const m = route.request().method();
   const j = (o, s = 200) => route.fulfill({ status: s, contentType: 'application/json', body: JSON.stringify(o) });
   if (/\/auth\/(session|demo)/.test(u)) return j(SESSION);
@@ -235,7 +237,7 @@ let logs = [];
 page.on('console', (m) => { if (m.type() === 'error') logs.push(m.text().slice(0, 200)); });
 page.on('pageerror', (e) => logs.push(`pageerror ${String(e).slice(0, 220)}`));
 page.on('requestfailed', (r) => { const u = r.url(); if (!/\/api\/|favicon/.test(u)) logs.push(`requestfailed ${u.slice(-80)}`); });
-page.on('response', (r) => { const s = r.status(); const u = r.url(); if (s >= 400 && !/\/api\/|favicon/.test(u)) logs.push(`http${s} ${u.slice(-80)}`); });
+page.on('response', (r) => { const s = r.status(); const u = r.url(); if (s >= 400 && !/\/api\/|favicon/.test(u)) logs.push(`http${s} ${u.slice(-80)}`); if (LIVE && s >= 500 && /\/api\//.test(u)) logs.push(`API ${s} ${u.slice(-70)}`); });
 
 const results = [];
 for (let i = 0; i < list.length; i++) {
@@ -243,8 +245,8 @@ for (let i = 0; i < list.length; i++) {
   logs = [];
   const [p, q = ''] = r.url.split('?');
   const qs = `${MODE === 'exh' ? 'exhibit=1&' : ''}nol=1&clean=1&k=${i}${q ? `&${q}` : ''}`;
-  await page.goto(`${BASE}/?${qs}#${p}`, { waitUntil: 'load' }).catch(() => {});
-  await page.waitForTimeout(r.wait || 1800);
+  await page.goto(r.direct ? `${BASE}${r.direct}` : `${BASE}/?${qs}#${p}`, { waitUntil: 'load' }).catch(() => {});
+  await page.waitForTimeout(r.wait || (LIVE ? 5000 : 1800));
   let info;
   try { info = await page.evaluate(inPage); } catch (e) { info = { error: String(e).slice(0, 200) }; }
   const safe = `${String(i).padStart(2, '0')}-${(r.id || 'X')}${(q ? `-${q}` : '').replace(/[^\w=-]/g, '_')}`;
@@ -285,7 +287,7 @@ for (let i = 0; i < list.length; i++) {
     await page.evaluate(() => document.querySelectorAll('[data-qa-px]').forEach((e) => e.removeAttribute('data-qa-px'))).catch(() => {});
     delete info.pixelJobs;
   }
-  const errs = logs.filter((l) => !/navigator.vibrate|net::ERR_ABORTED|Failed to load resource: the server responded with a status of 40[34]|\/api\//.test(l));
+  const errs = logs.filter((l) => !/navigator.vibrate|net::ERR_ABORTED|Failed to load resource: the server responded with a status of 40[34]|^(?!API )[\s\S]*\/api\//.test(l));
   results.push({ idx: i, id: r.id, path: r.url, title: r.title, file: safe, logs: errs.slice(0, 5), ...info });
   process.stdout.write(`${tag} ${i + 1}/${list.length} ${r.url}\n`);
 }
