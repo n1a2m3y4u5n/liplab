@@ -242,7 +242,6 @@ function morePart(state, weeks) {
     { icon: 'listen', label: '소리 지도', note: '자세히', href: '#/records/sound-map' },
     { icon: 'records', label: '주간 추이', note: empty ? none : `${wk.name} ${wk.did}일`, href: '#/records/trends' },
     { icon: 'hard', label: '어려웠던 말', note: empty || !hard ? none : `${hard}개`, href: '#/records/hard-words' },
-    { icon: 'report', label: '병원 보고서', note: empty ? none : '최근 4주', href: '#/records/report' },
   ].map((r) => nRow({ ...r, href: empty ? `${r.href}?state=empty` : state === 'rest' ? `${r.href}?state=rest` : r.href })).join('')}</nav>`;
 }
 

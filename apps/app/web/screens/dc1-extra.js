@@ -64,14 +64,22 @@ export const PREF_DEFAULT = { big: false, bigbtn: false, silent: false, slow: fa
 export const PREF_LABEL = {
   big: '글자 크게', bigbtn: '큰 버튼', silent: '소리 없이 화면으로만', slow: '기본 속도', autoplay: '문제 시작 때 자동 재생', calm: '움직임 줄이기', vib: '진동',
 };
-export function prefs() { return { ...PREF_DEFAULT, ...get('prefs', {}) }; }
+/** 글자 크기 5단계(%): 작게 · 보통 · 조금 크게 · 크게 · 아주 크게 */
+export const TEXT_SIZES = [
+  { value: '90', label: '작게' }, { value: '100', label: '보통' }, { value: '120', label: '조금 크게' }, { value: '150', label: '크게' }, { value: '200', label: '아주 크게' },
+];
+/** 예전 저장값(보통·크게 두 가지, 크게는 '125')을 5단계로 옮긴다: 보통 → 100, 크게 → 150 */
+export function sizeOf(p) {
+  const v = String(p.size ?? '');
+  if (TEXT_SIZES.some((t) => t.value === v)) return v === '100' && p.big ? '150' : v;
+  return p.big || v === '125' ? '150' : '100';
+}
+export function prefs() { const p = { ...PREF_DEFAULT, ...get('prefs', {}) }; p.size = sizeOf(p); p.big = p.size !== '100'; return p; }
 export function setPref(k, v) {
   const next = { ...prefs(), [k]: v };
-  if (k === 'big') {
-    next.size = v ? (next.size === '100' ? '125' : next.size) : '100';
-  } else if (k === 'size') {
-    next.big = String(v) !== '100';
-  } else if (k === 'slow') {
+  if (k === 'big') next.size = v ? '150' : '100';
+  else if (k === 'size') { next.size = sizeOf({ size: v }); next.big = next.size !== '100'; }
+  else if (k === 'slow') {
     try { localStorage.setItem('liplab.speed', v ? '0.75' : '1'); } catch { /* ignore */ }
   }
   set('prefs', next);
@@ -80,9 +88,9 @@ export function setPref(k, v) {
 export function applyPrefs() {
   const p = prefs();
   const el = document.documentElement;
-  const scale = String(p.size || (p.big ? '125' : '100'));
-  if (scale !== '100') el.dataset.textScale = scale;
-  else delete el.dataset.textScale;
+  const scale = String(p.size);
+  if (Number(scale) > 100) el.dataset.textScale = scale; else delete el.dataset.textScale;
+  if (scale === '90') el.dataset.textSmall = '1'; else delete el.dataset.textSmall;
   el.dataset.dc1Bigbtn = String(!!p.bigbtn);
   el.dataset.haptic = p.vib ? 'on' : 'off';
   el.dataset.slow = String(!!p.slow);
