@@ -192,7 +192,7 @@ export function onNetwork(cb) {
 export async function setupChrome() {
   if (!isNativeApp()) return;
   const S = plug('StatusBar');
-  if (S) await safe(() => S.setStyle({ style: 'LIGHT' })); // 밝은 바탕 → 어두운 글자
+  if (S) await safe(() => S.setStyle({ style: 'DARK' })); // 밝은 바탕 → 어두운 글자(Capacitor 에서 DARK = 어두운 글자)
   await safe(() => plug('SplashScreen')?.hide());
 }
 

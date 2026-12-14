@@ -14,8 +14,7 @@ let access = 'A1', refresh = 'R1', refreshCalls = 0, rejectRefresh = false;
 const log = [];
 const server = createServer((req, res) => {
   const path = req.url.split('?')[0];
-  if (path === '/native.js') { res.setHeader('content-type', 'text/javascript'); return res.end(readFileSync(join(here, 'native.js'))); }
-  if (path === '/api-client.js') { res.setHeader('content-type', 'text/javascript'); return res.end(readFileSync(join(here, 'api-client.js'))); }
+  if (/^\/[a-z-]+\.js$/.test(path)) { res.setHeader('content-type', 'text/javascript'); return res.end(readFileSync(join(here, path.slice(1)))); }
   if (path === '/') { res.setHeader('content-type', 'text/html'); return res.end('<!doctype html><title>t</title>'); }
   let body = '';
   req.on('data', (c) => (body += c));
@@ -28,6 +27,13 @@ const server = createServer((req, res) => {
       access = 'A2'; refresh = 'R2';
       return json(200, { accessToken: access, refreshToken: refresh });
     }
+    if (path === '/api/v1/auth/token/login') {
+      const b = JSON.parse(body);
+      if (b.password !== 'pw' || b.client !== 'android') return json(401, { code: 'INVALID_CREDENTIALS' });
+      access = 'L1'; refresh = 'LR1';
+      return json(200, { accessToken: access, refreshToken: refresh, user: { id: 'u1' }, session: { id: 's1' } });
+    }
+    if (path === '/api/v1/auth/token/revoke') return json(200, { ok: true });
     if (path === '/api/v1/me') {
       if (req.headers.authorization !== `Bearer ${access}`) return json(401, { code: 'EXPIRED' });
       return json(200, { name: 'ok' });
@@ -149,6 +155,39 @@ async function appRun(fn, arg) {
   }, origin);
   check('PKCE: verifier 43~128자, challenge=S256(verifier)', r.len >= 43 && r.len <= 128 && r.ok, JSON.stringify(r));
   check('웹에서 openLogin 은 아무 일 없이 web:true', r.web.web === true);
+}
+
+// ── 3) boot.js: 앱 안에서 화면 코드가 쓰는 평범한 fetch('/api/...') 가 토큰 방식으로 바뀌는지 ──
+{
+  access = 'A1'; refresh = 'R1'; refreshCalls = 0; rejectRefresh = false;
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.addInitScript(() => {
+    const store = {};
+    window.LIPLAB_API_ORIGIN = location.origin;
+    window.Capacitor = {
+      isNativePlatform: () => true, getPlatform: () => 'android',
+      Plugins: {
+        SecureStoragePlugin: { get: async ({ key }) => { if (!(key in store)) throw new Error('none'); return { value: store[key] }; }, set: async ({ key, value }) => { store[key] = value; }, remove: async ({ key }) => { delete store[key]; } },
+        StatusBar: { setStyle: async () => {} }, SplashScreen: { hide: async () => {} }, Network: { getStatus: async () => ({ connected: true }), addListener: async () => ({ remove() {} }) },
+      },
+    };
+  });
+  await page.goto(origin + '/');
+  const r = await page.evaluate(async () => {
+    await import('/boot.js');
+    const bad = await fetch('/api/v1/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'a@b.kr', password: 'no', client: 'web' }) });
+    const ok = await fetch('/api/v1/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'a@b.kr', password: 'pw', client: 'web' }) });
+    const okBody = await ok.json();
+    const me = await fetch('/api/v1/me', { headers: { 'X-CSRF-Token': 'x' } });
+    return { bad: bad.status, ok: ok.status, user: okBody.user?.id, hasTokenInBody: 'accessToken' in okBody, me: me.status };
+  });
+  check('boot: 틀린 비밀번호 → 401', r.bad === 401, JSON.stringify(r));
+  check('boot: /auth/login → 토큰 로그인으로 바뀌고 화면에는 {user,session} 만 줌', r.ok === 200 && r.user === 'u1' && !r.hasTokenInBody, JSON.stringify(r));
+  check('boot: 이후 /me 에 Bearer 가 붙음', r.me === 200 && log.some((l) => l.includes('/api/v1/me Bearer L1')), JSON.stringify(log.slice(-3)));
+  check('boot: 페이지 오류 0', errors.length === 0, errors.join(' | '));
+  await page.close();
 }
 
 await browser.close();

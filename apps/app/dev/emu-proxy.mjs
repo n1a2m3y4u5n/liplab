@@ -7,6 +7,9 @@ const [webDir = '_tools/design-lab/round5/web', port = 8799, apiPort = 8000] = p
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.png': 'image/png', '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg', '.wav': 'audio/wav' };
 createServer(async (req, res) => {
   if (req.url.startsWith('/api/')) {
+    // 앱 번들(다른 출처)에서 부르는 시험용 CORS
+    res.setHeader('access-control-allow-origin', req.headers.origin || '*'); res.setHeader('access-control-allow-headers', 'authorization,content-type,x-csrf-token'); res.setHeader('access-control-allow-methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+    if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
     const p = request({ host: '127.0.0.1', port: apiPort, path: req.url, method: req.method, headers: { ...req.headers, host: `127.0.0.1:${apiPort}`, origin: `http://127.0.0.1:${apiPort}` } }, (r) => { res.writeHead(r.statusCode, r.headers); r.pipe(res); });
     p.on('error', () => { res.statusCode = 502; res.end(); });
     return req.pipe(p);
