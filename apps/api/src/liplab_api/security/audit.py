@@ -125,9 +125,16 @@ class AuditWriter:
 
 
 async def verify_chain(db: AsyncSession) -> tuple[bool, int]:
-    """Walk the chain in order. Returns (intact, rows_checked)."""
+    """Walk the chain in order. Returns (intact, rows_checked).
+
+    After retention deleted the oldest rows (jobs/retention.py), the first row left points at a deleted one. That start
+    is accepted only when a later ``audit.prune`` row (itself part of the chain) names exactly that hash as its anchor."""
     rows = (await db.execute(select(AuditLog).order_by(AuditLog.ts, AuditLog.id))).scalars().all()
     prev = GENESIS
+    if rows and rows[0].prev_hash != GENESIS:
+        anchors = {(r.detail or {}).get("anchor") for r in rows if r.action == "audit.prune"}
+        if rows[0].prev_hash in anchors:
+            prev = rows[0].prev_hash
     for n, row in enumerate(rows):
         if row.prev_hash != prev or row.hash != _digest(prev, _row_fields(row)):
             return False, n

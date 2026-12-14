@@ -281,6 +281,11 @@ class Settings(BaseSettings):
     content_dir: Path = REPO_ROOT / "packages" / "content"
     deletion_grace_days: int = 7
     support_retention_days: int = 365 * 3  # 3 years default retention for support tickets
+    # Retention the privacy policy promises (jobs/retention.py, run hourly by the desk task LIPLAB-maintenance).
+    audit_retention_days: int = 365  # security audit log
+    deletion_request_retention_days: int = 365  # web "delete my account" requests
+    usage_keep_days: int = 395  # usage events (LOG): 13 months raw, then day totals without ids
+    job_retention_days: int = 90  # finished background jobs
     support_token_days: int = 30  # anonymous lookup link TTL
     stale_session_hours: int = 2
     review_daily_cap: int = 20
