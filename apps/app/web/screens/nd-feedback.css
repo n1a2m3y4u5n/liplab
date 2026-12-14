@@ -1,10 +1,11 @@
 /* 피드백(의견 보내기) · 연습 끝 그림 칸 · 오늘 의견 칸 · 문제 알리기 단추. 값은 nd.css 의 --n-* 만 쓴다. */
 .fb-moods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.fb-mood { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 96px; padding: 8px 4px; border-radius: var(--n-r-answer); background: var(--n-screen); color: var(--n-ink); font-size: var(--n-fs-sub); font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; text-align: center; box-shadow: inset 0 0 0 2px var(--n-line); }
-.fb-mood[aria-pressed="true"] { background: var(--n-blue-soft); box-shadow: inset 0 0 0 3px var(--n-blue); }
+.fb-mood { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 96px; padding: 8px 4px; border-radius: var(--n-r-answer); background: var(--n-raise-face); color: var(--n-ink); font-size: var(--n-fs-sub); font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; text-align: center; box-shadow: var(--n-raise-shadow); transition: var(--n-raise-move); }
+.fb-mood[aria-pressed="true"] { background: var(--n-blue-soft); box-shadow: inset 0 0 0 3px var(--n-blue); transform: none; }
 .fb-mood:disabled:not([aria-pressed="true"]) { color: var(--n-ink-sub); }
-.fb-mood:active:not(:disabled) { transform: scale(0.985); }
-@media (hover: hover) { .fb-mood:hover:not(:disabled):not([aria-pressed="true"]) { background: var(--n-line); } }
+.fb-mood:active:not(:disabled) { background: var(--n-raise-face-down); box-shadow: var(--n-raise-shadow-down); transform: translateY(1px); }
+@media (hover: hover) { .fb-mood:hover:not(:disabled):not([aria-pressed="true"]) { transform: translateY(-2px); box-shadow: var(--n-raise-shadow-up); } }
+@media (prefers-reduced-motion: reduce) { .fb-mood, .fb-mood:hover, .fb-mood:active { transform: none; } }
 .fb-face { width: 40px; height: 40px; flex-shrink: 0; }
 .fb-after:empty { display: none; }
 .fb-after { display: flex; flex-direction: column; gap: 8px; }
