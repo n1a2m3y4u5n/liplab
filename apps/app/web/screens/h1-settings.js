@@ -16,7 +16,7 @@ const rows = () => [
   { icon: 'view', label: '보기·접근성', note: sizeName(), href: '#/settings/accessibility' },
   { icon: 'homework', label: '숙제', href: '#/settings/homework' },
   { icon: 'plan', label: '요금제', href: '#/settings/plans' },
-  { icon: 'help', label: '도움말과 문의', href: '#/settings/help' },
+  { icon: 'help', label: '문의 및 리뷰', href: '#/settings/help' },
 ];
 
 function tiles() {
