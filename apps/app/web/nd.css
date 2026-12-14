@@ -602,3 +602,7 @@ html.is-kb .toast-stack { bottom: 20px !important; }
   .n-win:has(.n-win__points) .n-btns { display: grid; grid-template-columns: 1fr; gap: 8px; }
   .n-win:has(.n-win__points) .n-btns > * { width: 100%; white-space: nowrap; }
 }
+/* 사용 기록 동의 창: 낮은 화면(375×667 등)에서도 세 단추가 늘 함께 보이게 — 창은 화면 높이 안, 글 목록만 안쪽 스크롤, 단추 줄은 창 아래에 고정 */
+.n-win:has(.n-win__points) { display: flex; flex-direction: column; max-height: calc(100dvh - 24px); overflow: hidden; }
+.n-win:has(.n-win__points) > div:first-child, .n-win:has(.n-win__points) > .n-win__text, .n-win:has(.n-win__points) > .n-btns { flex: none; }
+.n-win:has(.n-win__points) .n-win__points { flex: 1 1 auto; min-height: 72px; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 4px; }
