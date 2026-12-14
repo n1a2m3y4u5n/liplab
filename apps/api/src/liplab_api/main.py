@@ -14,6 +14,7 @@ from .db import make_engine, make_sessionmaker
 from .errors import install_handlers
 from .appinfo import router as app_router
 from .health import router as health_router
+from .modules.attempts.router import router as attempts_router
 from .modules.auth.email_flow import api_router as email_api
 from .modules.auth.email_flow import delete_confirm_router as delete_confirm_api
 from .modules.auth.email_flow import page_router as email_pages
@@ -26,7 +27,9 @@ from .modules.entitlements.service import seed_flags
 from .modules.gen.router import router as gen_router
 from .modules.hearing.router import router as hearing_router
 from .modules.learners.router import router as learners_router
+from .modules.notices.router import router as notices_router
 from .modules.practice.router import router as practice_router
+from .modules.reviewstate.router import router as reviewstate_router
 from .modules.privacy.router import router as privacy_router
 from .modules.privacy.web_delete import api_router as account_delete_api
 from .modules.privacy.web_delete import page_router as account_delete_page
@@ -110,7 +113,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_origins=[*settings.cors_origins, *settings.app_origins],
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-        allow_headers=["Content-Type", "X-CSRF-Token", "Authorization", "Idempotency-Key"],
+        allow_headers=["Content-Type", "X-CSRF-Token", "Authorization", "Idempotency-Key", "X-Liplab-Device", "X-Liplab-Platform-Version"],
         expose_headers=["Retry-After", "X-Request-ID", "Content-Disposition"],
         max_age=600,
     )
@@ -119,7 +122,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     for router in (
         health_router, app_router, auth_router, learners_router, hearing_router, content_router, training_router, review_router,
         speaking_router, entitlements_router, billing_router, privacy_router, practice_router, sharing_router,
-        homework_router, support_router, gen_router, account_delete_api, email_api, delete_confirm_api,
+        homework_router, support_router, gen_router, account_delete_api, email_api, delete_confirm_api, notices_router, reviewstate_router, attempts_router,
     ):
         api.include_router(router)
     app.include_router(api)

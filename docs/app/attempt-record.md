@@ -44,3 +44,12 @@
 - 서버 동기화: 로그인한 사람은 기존 연습 기록 동기화에 붙여 올리고, 다른 기기에서도 같은 달력이 보여요. 서버 쪽 필드 이름은 위와 같은 camelCase 를 그대로 써요.
 - 기존 `events`(첫소리 통계용, 최대 400건)·`sessions` 는 그대로 두고, `attempts` 는 별도로 쌓아요(하위 호환).
 - REVIEW(복습 항목)는 `ok:false` 인 기록의 `kind`·`itemId`·`answer`·`picked`·`options` 로 만들 수 있어요. 복습에서 다시 푼 결과는 `kind:"review"` 로 같은 형식을 써요.
+
+## 서버 동기화 (REVIEW, product-review)
+
+- `POST /api/v1/learners/{id}/attempts` `{attempts:[…≤100]}` → `{results:[{id,status}], created, duplicate, conflict}`. 기록 `id` 로 멱등(같은 내용은 `duplicate`, 다른 내용은 `conflict`이고 먼저 저장된 것을 둠). 시각이 미래(5분 넘게)이거나 400일보다 오래되면 422.
+- `GET /api/v1/learners/{id}/attempts?since=&until=&after=&limit=` — `since`(포함)·`until`(미포함)은 epoch ms, `after` 는 이전 응답의 `nextCursor`(받은 순서). 한 번에 최대 200건.
+- 저장: 시각·기록 id 만 평문이고 나머지(`shown`·`answer`·`picked`·`heard`·`turns` 등)는 학습자 키로 봉인(`attempt_records.payload_enc`), 내보내기에 `attempt_records` 로 들어가고 계정 삭제 때 함께 지워져요. 알 수 없는 새 필드는 버려요.
+- 앱(`learn-store.js` `syncAttempts`): 로그인했을 때만. 마지막으로 올린 시각 뒤의 기록을 100개씩 올리고, 서버 커서 뒤(다른 기기에서 한 것)를 받아 `id` 로 중복 없이 합쳐요. 회차 마칠 때·앱이 다시 연결될 때 불러요.
+- 복습 상태(남음·맞힘·숨김·삭제)는 별도: `GET/PUT /learners/{id}/review-state` (`review-store.js`). 문항 기록의 `ok:false` 로 항목을 만들고, 상태 합치기는 횟수는 큰 쪽·상태는 나중에 바꾼 쪽이 이겨요.
+

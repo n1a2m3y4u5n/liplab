@@ -11,12 +11,14 @@ from datetime import timedelta
 from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.requests import Request
 
 from ...config import Settings
 from ...deps import Ctx, token_hash
 from ...errors import AppError
 from ...ids import utcnow, uuid7
 from ...security.crypto import blind_index
+from ...security.device import request_device
 from ...security.keyring import OWNER_LEARNER, OWNER_USER
 from ...security.passwords import check_policy
 from ...security.ratelimit import ip_subject
@@ -37,7 +39,9 @@ def is_placeholder_email(email: str | None) -> bool:
     return bool(email) and email.strip().lower().endswith("@" + PLACEHOLDER_EMAIL_DOMAIN)
 
 
-async def create_session(db: AsyncSession, settings: Settings, user_id: uuid.UUID, client: str) -> tuple[AuthSession, str]:
+async def create_session(
+    db: AsyncSession, settings: Settings, user_id: uuid.UUID, client: str, request: Request | None = None
+) -> tuple[AuthSession, str]:
     """256-bit opaque token; only its SHA-256 is stored. Keeps at most N live sessions (oldest revoked)."""
     token = secrets.token_urlsafe(32)
     now = utcnow()
@@ -50,6 +54,7 @@ async def create_session(db: AsyncSession, settings: Settings, user_id: uuid.UUI
         last_seen_at=now,
         idle_expires_at=now + timedelta(days=settings.session_idle_days),
         expires_at=now + timedelta(days=settings.session_absolute_days),
+        device_name=request_device(request, client),
     )
     db.add(session)
     await db.flush()
@@ -129,7 +134,7 @@ async def signup(ctx: Ctx, email: str, password: str, kind: str, client: str, di
         await record_consent(ctx.db, user_id, consent_kind, TERMS_VERSION, True)
     if kind == "self":
         await create_learner(ctx.db, ctx.keys, user_id, "self", display_name or "나")
-    session, token = await create_session(ctx.db, settings, user_id, client)
+    session, token = await create_session(ctx.db, settings, user_id, client, request=ctx.request)
     try:
         await ctx.db.commit()
     except IntegrityError as exc:  # concurrent sign-up with the same email
@@ -188,7 +193,7 @@ async def login(ctx: Ctx, email: str, password: str, client: str):
     if user.status != "active":
         await ctx.db.commit()
         raise AppError(403, "ACCOUNT_PENDING_DELETION")
-    session, token = await create_session(ctx.db, ctx.settings, user.id, client)
+    session, token = await create_session(ctx.db, ctx.settings, user.id, client, request=ctx.request)
     await ctx.db.commit()
     await ctx.audit("auth.login", actor_id=user.id, target=f"user:{user.id}", detail={"client": client})
     return user, session, token

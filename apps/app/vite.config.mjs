@@ -18,7 +18,6 @@ const UP = process.env.LIPLAB_API_UP || 'http://127.0.0.1:5180';
 // 화면 코드가 실행 중에 주소 문자열로 부르는 파일(묶음에 안 들어간다) → 그대로 복사
 const RUNTIME_FILES = [
   'brand',                       // 로고·아이콘·글꼴: './brand/lockup-ko.svg' 등
-  'assets/icons',
   'screens/dc2-extra.css',       // dc2-extra.js 가 넣는다
   'screens/p9-extra.css',
   'screens/practice-extra.css',
@@ -105,6 +104,8 @@ function appOnlyHtml() {
   return {
     name: 'liplab-app-only-html',
     transformIndexHtml(html) {
+      // 전시 설정 파일은 전시 빌드에만 있다: 그 밖의 빌드는 부르는 줄 자체를 뺀다(404·MIME 경고 방지)
+      if (process.env.LIPLAB_EXHIBIT_CFG !== '1') html = html.replace(/[ \t]*<script src="\.\/exhibit-config\.js"><\/script>\r?\n?/, '');
       if (process.env.LIPLAB_APP_BUILD !== '1') return html;
       return html.replace(/[ \t]*<link rel="preload"[^>]*href="\/dev-[^"]*"[^>]*>\r?\n?/g, '');
     },
