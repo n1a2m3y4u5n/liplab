@@ -4,7 +4,8 @@
 // 주소: ?type=listen|lips|speak · ?sort=hard|easy · ?state=empty(기록 없음 보기)
 import { nHead, nPick, nButton, nIcon, at, esc } from '../nd.js';
 import { PHONEMES } from '../data.js';
-import { josa, learnRaw, recordState } from './t4-records.js';
+import { applyLearning } from '../learn-store.js';
+import { josa, learnRaw, recordState, soundList, jamoCell, STATE_NAME } from './t4-records.js';
 
 export const nd = true;
 
@@ -59,15 +60,15 @@ export function sayOf(mode, stats) {
   return t;
 }
 
-const change = (d) => (d === null ? '지난주 대비는 기록이 더 필요해요' : d === 0 ? '지난주와 같아요' : `지난주 대비 ${d > 0 ? '+' : '-'}${Math.abs(d)}%p`);
+const change = (d) => (d === null ? '' : d === 0 ? '지난주와 같아요' : `지난주보다 ${d > 0 ? '+' : '-'}${Math.abs(d)}%p`);
 
 function rowHtml(mode, s) {
-  const label = `${s.j}, ${WORD[mode]} ${s.rate}%, ${s.n}번 시도, ${change(s.delta)}. 누르면 연습으로 가요`;
+  const label = `${s.j}, ${WORD[mode]} ${s.rate}%, ${s.n}번 해 봤어요${change(s.delta) ? `, ${change(s.delta)}` : ''}. 누르면 연습으로 가요`;
   return `<li><a class="nr-srow" href="${GO[mode]}"${at({ 'aria-label': label, 'data-j': s.j })}>
     <b class="nr-srow__j">${esc(s.j)}</b>
     <span class="nr-srow__rate n-num">${s.rate}%</span>
     <span class="nr-srow__bar" aria-hidden="true"><i style="width:${s.rate}%"></i></span>
-    <span class="nr-srow__meta" aria-hidden="true">${s.n}번 시도 · ${esc(change(s.delta))}</span>
+    <span class="nr-srow__meta n-num" aria-hidden="true">${s.n}번${change(s.delta) ? ` · ${esc(change(s.delta))}` : ''}</span>
     <span class="nr-srow__go" aria-hidden="true">${nIcon('start', { size: 20 })}</span>
   </a></li>`;
 }
@@ -94,13 +95,24 @@ const pickOf = (ctx) => ({
 });
 const statsFor = (mode, empty) => (empty ? [] : statsOf(mode));
 
+/** 소리 20개 그림(첫 화면 타일과 같은 칸) + 한 줄 뜻 */
+function gridHtml(empty) {
+  const list = soundList(empty); const n = (st) => list.filter((p) => p.state === st).length;
+  return `<section class="nr-map__all" aria-label="소리 20개">
+    <div class="nr-map__grid" role="img" aria-label="${empty ? '소리 20개, 아직 기록이 없어요' : `익숙해요 ${n('familiar')}개, 연습 중 ${n('practicing')}개, 아직 ${n('todo')}개`}">${list.map(jamoCell).join('')}</div>
+    <p class="nr-map__key n-t-sub-b">${['familiar', 'practicing', 'todo'].map((st) => `<span><i class="nr-j is-${st}" aria-hidden="true"></i>${STATE_NAME[st]} <span class="n-num">${n(st)}</span></span>`).join('')}</p>
+  </section>`;
+}
+
 export function render(ctx) {
+  applyLearning();
   const { mode, sort, empty } = pickOf(ctx);
   const stats = statsFor(mode, empty);
   return `<div class="n-page nr-page nr-map">
     <div class="nr-map__top">${nHead({ title: '소리 지도', back: '#/records' })}${nPick({ options: MODES, value: mode, label: '무엇의 지도인지 고르기', id: 'nr-mode' })}</div>
-    <div class="nr-map__sort"${stats.length ? '' : ' hidden'}>${nPick({ options: SORTS, value: sort, label: '정렬 바꾸기', id: 'nr-sort' })}</div>
-    <div class="nr-map__body" id="nr-map" aria-live="polite">${bodyHtml(mode, sort, stats)}</div>
+    <div class="nr-map__cols">${gridHtml(empty)}
+    <div class="nr-map__side"><div class="nr-map__sort"${stats.length ? '' : ' hidden'}>${nPick({ options: SORTS, value: sort, label: '정렬 바꾸기', id: 'nr-sort' })}</div>
+    <div class="nr-map__body" id="nr-map" aria-live="polite">${bodyHtml(mode, sort, stats)}</div></div></div>
   </div>`;
 }
 
