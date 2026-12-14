@@ -8,6 +8,7 @@ import { isExhibit } from '../exhibit.js';
 import { findScene } from './p6-situation.js';
 import { lengthKey } from './situation-data.js';
 import { nkSaidWave } from './nd-talk-parts.js';
+import { logRound } from '../curriculum.js';
 
 export const nd = true;
 
@@ -62,7 +63,9 @@ export function mount(root, ctx) {
   root.querySelector('.n-sq.is-quit')?.removeAttribute('data-nav-back');
   const scene = sceneOf(ctx);
   if (!scene && p9State.customTurns?.length && p9State.genMeta) saveCurrentSituation(); // 내가 만든 상황만 '전에 만든 상황'에 담는다(장소 대화는 담지 않는다)
-  finishSession('talk');
+  const fin = finishSession('talk');
+  // 커리큘럼: 장소 대화를 끝까지 했으면 단계(짧은 대화 1 · 긴 대화 2)와 장소를 적는다(다음 장소 자동 고르기에 쓴다). 같은 끝 화면을 다시 열면(요약을 다시 받음) 다시 적지 않는다
+  if (scene && fin && !fin.logged) { fin.logged = true; logRound({ k: 'talk', s: lengthKey(ctx.query.get('len') || p9State.length) === 'short' ? 1 : 2, x: scene.id }); }
   const mine = [...new Set(getActiveTurns().filter((t) => t.speaker === 'me').map((t) => t.text))];
   root.addEventListener('click', (e) => {
     const b = e.target.closest('[data-keep]'); if (!b) return;

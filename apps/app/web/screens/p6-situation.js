@@ -1,11 +1,13 @@
 // P6 · 상황 대화
 // - 장소가 정해져 있으면(?place=hospital&len=short) 바로 대화 화면 (한 사람씩 크게). 대화 화면은 p9-play.js 와 같은 것을 쓴다.
-// - 장소가 없으면 장소 목록 + 길이 고르기 + '내 상황 만들기'
+// - 장소가 없으면 장소를 고르지 않고 자동으로 고른 장소 + 단계 사다리(짧은 대화 → 긴 대화) + '다른 장소로' · '내 상황 만들기'
+//   (docs/app/curriculum-ui.md 5절. 같은 판이 연습 탭 '상황 대화'에도 있다)
 // 대화 자료는 data/situations.json (장소마다 짧게 4턴·길게 8턴이 따로 완결되는 대화)
-import { nHead, nRow, nButton, nPick } from '../nd.js';
+import { nHead } from '../nd.js';
 import { renderTalk, mountTalk } from './p9-play.js';
-import { PLACES, placeOf, lengthKey, nextVariant } from './situation-data.js';
+import { PLACES, placeOf, lengthKey } from './situation-data.js';
 import { p9State } from './p9-data.js';
+import { currPanel, bindCurr, autoPlace } from './curr-parts.js';
 
 export const nd = true;
 
@@ -18,8 +20,6 @@ const wanted = (ctx) => {
 /** 주소의 len 값(없으면 마지막에 고른 길이) */
 export const lenOf = (ctx) => lengthKey(ctx.query.get('len') || p9State.length);
 
-const LEN_OPTIONS = [{ value: 'short', label: '짧게 4번' }, { value: 'long', label: '길게 8번' }];
-const hrefFor = (id, len) => `#/practice/situation?place=${encodeURIComponent(id)}&len=${len}&v=${nextVariant(id, len)}`;
 /** 주소의 v 값(몇 번째 대화). 없으면 첫째 대화 */
 export const variantOf = (ctx) => Math.max(0, Number(ctx.query.get('v')) || 0);
 
@@ -30,25 +30,18 @@ export function render(ctx) {
     document.getElementById('app').dataset.layout = 'focus';
     return renderTalk(ctx, scene, lenOf(ctx), variantOf(ctx));
   }
-  const len = lenOf(ctx);
-  return `<div class="n-page">
+  talk = { key: 'talk', open: null, place: autoPlace() };
+  return `<div class="n-page ncu-page">
     ${nHead({ title: '상황 대화', back: '#/practice' })}
-    <div class="nk-places">
-      <div class="nk-places__len"><span class="n-win__label" id="nk-len-label">주고받는 길이</span>${nPick({ id: 'nk-len', options: LEN_OPTIONS, value: len, label: '주고받는 길이' })}</div>
-      <div class="n-rows">${ALL_SCENES.map((s) => nRow({ label: s.title, href: hrefFor(s.id, len), attrs: { 'data-place': s.id } })).join('')}</div>
-      ${nButton({ label: '내 상황 만들기', kind: 'main', href: '#/practice/my-situation', block: true, cls: 'nk-places__new' })}
-    </div>
+    <div class="ncu-solo" id="ncu-panel">${currPanel({ ...talk, uid: 'ncu-t' })}</div>
   </div>`;
 }
+
+let talk = { key: 'talk', open: null, place: null };
 
 export function mount(view, ctx) {
   const scene = wanted(ctx);
   if (scene) return mountTalk(view, ctx, scene, lenOf(ctx), variantOf(ctx));
-  const pick = view.querySelector('#nk-len');
-  pick?.addEventListener('n-pick', (e) => {
-    const len = lengthKey(e.detail.value);
-    p9State.length = len;
-    view.querySelectorAll('[data-place]').forEach((a) => a.setAttribute('href', hrefFor(a.dataset.place, len)));
-  });
-  return undefined;
+  const host = view.querySelector('#ncu-panel');
+  return bindCurr(host, { get: () => talk, set: (next) => { talk = next; host.innerHTML = currPanel({ ...talk, uid: 'ncu-t' }); } });
 }

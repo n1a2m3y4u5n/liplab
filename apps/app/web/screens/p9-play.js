@@ -33,9 +33,6 @@ export function renderTalk(ctx, scene = null, len = 'long', variant = 0) {
   return '<div data-nk-talk></div>';
 }
 
-// 문항 기록: 어디서(만든 대화 제목·장소) 무엇을 말했는지와 앞의 몇 줄(그날 한 일 자세히, FAST 884637a1)
-const talkRecord = (turns, at) => ({ kind: 'talk', item: turns[at].text, ok: true, where: p9State.genMeta?.title || p9State.prompt || '상황 대화', turns: turns.slice(Math.max(0, at - 3), at + 1).map((x) => ({ who: x.speaker === 'me' ? 'me' : 'them', text: x.text })) });
-
 export function mountTalk(view, ctx, scene = null, len = 'long', variant = 0) {
   const root = view.querySelector('[data-nk-talk]');
   if (!hasDialogue(scene) && !isExhibit()) return undefined;
@@ -45,6 +42,8 @@ export function mountTalk(view, ctx, scene = null, len = 'long', variant = 0) {
   const exit = scene ? '#/practice' : '#/practice/my-situation';
   const doneHref = `#/practice/my-situation/done${scene ? `?from=p6&place=${encodeURIComponent(scene.id)}&len=${len}&v=${variant}` : ''}`;
   const title = titleOf(scene, turns);
+  // 오늘 탭 '바로 복습'이 어느 상황의 어느 대화였는지 보여 줄 수 있게 장소와 앞뒤 대화를 함께 적는다
+  const logTalk = (i) => logAttempt({ kind: 'talk', item: turns[i].text, ok: true, where: p9State.genMeta?.title || p9State.prompt || '상황 대화', turns: turns.slice(Math.max(0, i - 3), i + 1).map((x) => ({ who: x.speaker === 'me' ? 'me' : 'them', text: x.text })) });
   const voice = nkVoice();
   let at = Math.max(0, Math.min(turns.length - 1, (Number(ctx.query.get('turn')) || 1) - 1));
   let shown = at; let face = null; let offSay = null; let dead = false;
@@ -125,7 +124,7 @@ export function mountTalk(view, ctx, scene = null, len = 'long', variant = 0) {
         const box = root.querySelector('[data-heardbox]'); appear(box);
         box.querySelector('.nk-verdict')?.focus({ preventScroll: true });
         box.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-        box.querySelector('#nk-ok')?.addEventListener('click', () => { logAttempt(talkRecord(turns, at)); go(at + 1); });
+        box.querySelector('#nk-ok')?.addEventListener('click', () => { logTalk(at); go(at + 1); });
         box.querySelector('#nk-retry')?.addEventListener('click', () => draw(false));
         box.querySelector('#nk-pick')?.addEventListener('click', () => {
           const cur = getActiveTurns()[at]; const opts = [...new Set([cur.text, cur.altText].filter(Boolean))];
@@ -143,7 +142,7 @@ export function mountTalk(view, ctx, scene = null, len = 'long', variant = 0) {
       };
       offSay = bindSay(root.querySelector('#nk-say'), root.querySelector('#nk-note'), {
         onStart: () => { voice.stop(); if (again) off(); },
-        onSkip: () => { logAttempt(talkRecord(turns, at)); go(at + 1); },
+        onSkip: () => { logTalk(at); go(at + 1); },
         onResult: (res) => {
           offSay?.(); offSay = null;
           const target = getActiveTurns()[at].text;

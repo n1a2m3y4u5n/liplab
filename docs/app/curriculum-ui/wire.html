@@ -1,0 +1,95 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>커리큘럼 와이어 폰 v2</title>
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:"Pretendard Variable",Pretendard,"Malgun Gothic",system-ui,sans-serif;background:#d9d9d9;color:#111;padding:24px;display:flex;gap:24px;align-items:flex-start}
+.f{background:#fff;border:1px solid #888;position:relative;overflow:hidden;width:390px;height:1240px;padding:16px}
+.cap{position:absolute;top:-1px;right:-1px;background:#111;color:#fff;font-size:12px;padding:2px 8px;z-index:3}
+.fold{position:absolute;left:0;right:0;top:844px;border-top:2px dashed #c33;font-size:11px;color:#c33;padding-left:4px}
+h1{font-size:28px;margin:8px 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.t{background:#eee;border-radius:14px;height:84px;padding:8px;display:flex;flex-direction:column;justify-content:space-between;font-size:15px;font-weight:600}.t i{display:block;width:40px;height:30px;background:#bbb;border-radius:6px}.t.on{outline:3px solid #111;background:#fff}
+.lab{font-size:15px;margin:20px 0 8px;display:flex;justify-content:space-between}
+.rows{display:flex;flex-direction:column;gap:6px}.r{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 12px;border-radius:14px;border:1.5px solid #ccc;font-size:18px}
+.n{width:32px;height:32px;border-radius:50%;border:2px solid #888;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}.n.d{background:#555;color:#fff;border-color:#555}
+.r .tag{margin-left:auto;font-size:15px;border:1.5px solid #111;border-radius:99px;padding:2px 10px}.r .soon{margin-left:auto;font-size:15px;color:#555}.r .tried{margin-left:auto;font-size:15px}
+.r .doka{width:28px;height:24px;border-radius:50% 50% 40% 40%;background:#333;flex:none}
+.open{border:3px solid #111;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}.open .top{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:700}
+.pic{height:72px;border-radius:12px;background:#eee;display:grid;place-items:center;font-size:12px;color:#555}
+.line{font-size:17px}.ticks{display:flex;gap:4px;align-items:center;font-size:16px}.ticks b{width:12px;height:20px;border-radius:3px;background:#333}.ticks b.x{background:#fff;border:1.5px solid #333}
+.warn{font-size:16px;padding:8px 10px;border:1.5px solid #555;border-radius:10px}
+.btn{height:56px;border-radius:14px;background:#111;color:#fff;font-weight:700;display:grid;place-items:center;font-size:18px}.btn2{height:48px;border-radius:12px;border:1.5px solid #111;display:grid;place-items:center;font-weight:600}
+.rev{margin-top:16px;display:flex;align-items:center;gap:12px;min-height:56px;border-top:1px solid #ccc;border-bottom:1px solid #ccc;font-size:18px}.rev i{width:40px;height:30px;background:#bbb;border-radius:6px}
+.note{position:absolute;font-size:11px;background:#fffbe0;border:1px solid #aa9;padding:2px 6px;border-radius:4px;max-width:180px;z-index:2}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g{background:#eee;border-radius:14px;height:150px;padding:8px;font-weight:600;font-size:15px;display:flex;flex-direction:column;justify-content:space-between}.g.w{grid-column:span 2}.g .art{flex:1;margin:4px 0;background:#ddd;border-radius:10px}.g small{display:flex;gap:3px;align-items:center;height:8px}.g small b{display:inline-block;width:16px;height:6px;background:#bbb;border-radius:3px}.g small b.f{background:#333}
+.sheet{position:absolute;left:0;right:0;top:330px;bottom:0;background:#fff;border-top-left-radius:24px;border-top-right-radius:24px;box-shadow:0 -8px 30px rgba(0,0,0,.25);padding:16px;z-index:2}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:1}
+</style></head><body>
+
+<div class="f"><span class="cap">폰 390 · 연습 탭(추천 단계가 펼쳐져 있음)</span><div class="fold">첫 화면 끝(844)</div>
+<h1>연습</h1>
+<div class="tiles"><div class="t on"><i></i>듣기</div><div class="t"><i></i>입 모양</div><div class="t"><i></i>말하기</div><div class="t"><i></i>상황 대화</div></div>
+<div class="lab"><b>듣기</b><span>지금 3 / 6</span></div>
+<div class="rows">
+<div class="r"><span class="n d">1</span>소리 알아차리기<span class="tried">익숙해요</span></div>
+<div class="r"><span class="n d">2</span>모음<span class="tried">익숙해요</span></div>
+<div class="open"><div class="top"><span class="n">3</span>자음<span class="doka" style="margin-left:auto"></span><span style="font-size:15px;font-weight:400">지금 여기 · 추천</span></div>
+<div class="pic">그 단계의 실제 그림(ㅅ·ㅈ 소리 모양)</div>
+<div class="line">ㅅ·ㅈ처럼 비슷한 자음을 구별해요.</div>
+<div class="ticks"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="x"></b>&nbsp;2단계 최근 8번 중 7번 맞혔어요. 다음으로 권해요.</div>
+<div class="btn">자음 ㅅ·ㅈ 시작</div></div>
+<div class="r"><span class="n">4</span>낱말과 숫자</div>
+<div class="r"><span class="n">5</span>문장<span class="tried">해 봤어요</span></div>
+<div class="r"><span class="n">6</span>실생활</div>
+</div>
+<div class="rev"><i></i>복습 · 틀린 것 다시 하기</div>
+<div class="note" style="left:200px;top:200px">줄 = 단계 단추(잠금 없음). 누르면 그 줄이 그 자리에서 펼쳐짐(한 번에 하나)</div>
+<div class="note" style="left:200px;top:800px">'해 봤어요' = 위 단계를 한 번 해 봄. 위치(지금 여기)에는 넣지 않음</div>
+</div>
+
+<div class="f"><span class="cap">폰 390 · 위 단계 고름 / 기록 적음 / 준비 중</span><div class="fold">첫 화면 끝(844)</div>
+<h1>연습</h1>
+<div class="tiles"><div class="t"><i></i>듣기</div><div class="t on"><i></i>입 모양</div><div class="t"><i></i>말하기</div><div class="t"><i></i>상황 대화</div></div>
+<div class="lab"><b>입 모양</b><span>아직 알아보는 중</span></div>
+<div class="rows">
+<div class="r"><span class="n">1</span>입 모양 비교<span class="tag">추천</span></div>
+<div class="open"><div class="top"><span class="n">2</span>낱말 고르기</div>
+<div class="pic">입 모양 얼굴 + 네 낱말</div>
+<div class="line">입만 보고 네 낱말 중에서 골라요.</div>
+<div class="warn">추천보다 한 단계 위예요. 어려우면 언제든 내려가도 돼요.</div>
+<div class="btn">낱말 고르기 시작</div></div>
+<div class="r"><span class="n" style="border-style:dashed">3</span>문장 읽기<span class="soon">곧 열려요</span></div>
+</div>
+<div class="rev"><i></i>복습 · 틀린 것 다시 하기</div>
+<div class="note" style="left:200px;top:150px">기록이 5번 미만이면 '지금 여기'를 찍지 않음(가짜 위치 없음). 소리 확인 답이 있으면 '시작 위치'로</div>
+</div>
+
+<div class="f"><span class="cap">폰 390 · 상황 대화(장소 자동)</span><div class="fold">첫 화면 끝(844)</div>
+<h1>연습</h1>
+<div class="tiles"><div class="t"><i></i>듣기</div><div class="t"><i></i>입 모양</div><div class="t"><i></i>말하기</div><div class="t on"><i></i>상황 대화</div></div>
+<div class="lab"><b>상황 대화</b><span>지금 2 / 3</span></div>
+<div class="rows">
+<div class="r"><span class="n d">1</span>짧은 대화<span class="tried">2번 했어요</span></div>
+<div class="open"><div class="top"><span class="n">2</span>긴 대화 · 은행<span class="doka" style="margin-left:auto"></span></div>
+<div class="pic">은행 그림</div>
+<div class="line">8번 주고받아요. 아직 안 해 본 장소로 골랐어요.</div>
+<div class="btn">은행에서 긴 대화 시작</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="btn2">다른 장소로</div><div class="btn2">내 상황 만들기</div></div></div>
+<div class="r"><span class="n" style="border-style:dashed">3</span>시끄러운 곳 대화<span class="soon">곧 열려요</span></div>
+</div>
+<div class="rev"><i></i>복습 · 틀린 것 다시 하기</div>
+</div>
+
+<div class="f"><span class="cap">폰 390 · 놀이 탭(칸 누르면 아래에서 판)</span><div class="fold">첫 화면 끝(844)</div>
+<h1>놀이</h1>
+<div class="grid"><div class="g w">입모양 퀴즈<div class="art"></div><small><b class="f"></b><b></b><b></b><b></b></small></div><div class="g">길 찾기<div class="art"></div><small><b class="f"></b><b class="f"></b><b></b><b></b></small></div><div class="g">스무고개<div class="art"></div><small><b></b><b></b><b></b><b></b></small></div><div class="g">소리 숨은그림<div class="art"></div></div><div class="g">손님 응대<div class="art"></div></div></div>
+<div class="dim"></div>
+<div class="sheet"><div style="display:flex;justify-content:space-between;font-size:20px;font-weight:700;margin-bottom:12px">길 찾기<span style="font-size:15px;font-weight:400">닫기</span></div>
+<div class="rows">
+<div class="r"><span class="n d">1</span>조용한 길<span class="tried">익숙해요</span></div>
+<div class="open"><div class="top"><span class="n">2</span>카페 소음<span class="doka" style="margin-left:auto"></span></div>
+<div class="line">안내를 듣고 건물을 찾아요. 주변이 조금 시끄러워요. 소리는 편한 크기로 맞춰요.</div>
+<div class="ticks"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>&nbsp;1단계 최근 12번 중 11번 맞혔어요.</div>
+<div class="btn">길 찾기 2단계 시작</div></div>
+<div class="r"><span class="n">3</span>지하철 안내</div>
+<div class="r"><span class="n">4</span>마스크 쓴 안내<span class="soon">입 모양 안 보여요</span></div>
+</div></div>
+<div class="note" style="left:200px;top:120px">그림 칸은 지금 그대로 + 아래 눈금(지금 단계). 누르면 아래에서 판. PC는 오른쪽 판</div>
+</div>
+</body></html>

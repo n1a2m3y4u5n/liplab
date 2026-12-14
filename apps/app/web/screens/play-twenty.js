@@ -2,6 +2,7 @@
 // 질문을 눌러 물어보면 얼굴이 대답한다 → 정답을 고른다. 틀리면 힌트를 하나 더 주고 다시 고른다.
 // 연습 네 문제(점수는 한 번에 맞힌 수) · 랭킹전 다섯 문제(소리 없이, 물어본 수가 적을수록 위)
 import { nAnswer, markAnswer, appear } from '../nd.js';
+import { stageFor, logRound } from '../curriculum.js';
 import { haptic } from '../motion.js';
 import { TWENTY_ITEMS } from './play-gm2-data.js';
 import { RANK_GAMES, getGameRankRecord, saveGameRankResult } from './play-rank-data.js';
@@ -119,6 +120,9 @@ export function mount(view, ctx) {
   clearStaleToasts();
   const root = view.querySelector('#np2-twenty');
   const rank = ctx.query.get('mode') === 'rank';
+  // 단계(docs/app/curriculum-ui.md): 문항 band 1~4. 랭킹전은 그대로
+  const stage = stageFor(ctx, 'twenty');
+  const POOL = TWENTY_ITEMS.filter((x) => x.band === stage);
   const total = rank ? RANK_LEN : PRACTICE_LEN;
   let mute = ctx.query.get('sound') === '0';
   let offset = 0;
@@ -155,7 +159,7 @@ export function mount(view, ctx) {
   };
   const begin = () => {
     clear();
-    items = rank ? WEEKLY_TWENTY_SET.slice() : pickSessionItems(TWENTY_ITEMS, PRACTICE_LEN, offset);
+    items = rank ? WEEKLY_TWENTY_SET.slice() : pickSessionItems(POOL.length ? POOL : TWENTY_ITEMS, PRACTICE_LEN, offset);
     idx = 0; first = []; missed = []; asks = 0; startedAt = performance.now();
     open();
     root.innerHTML = `<div class="n-focus np2 np2-twenty" data-phase="play">
@@ -236,6 +240,7 @@ export function mount(view, ctx) {
     const sec = Math.max(1, (performance.now() - startedAt) / 1000);
     clear();
     const score = first.filter(Boolean).length; const all = score === total;
+    if (!rank && first.length) logRound({ k: 'twenty', s: stage, n: first.length, ok: score }); // 한 번에 맞힌 문제 수
     const balls = first.map((ok) => ({ ok, html: `<i class="np2-ball${ok ? ' is-on' : ''}"></i>` }));
     let o;
     if (rank) {
@@ -261,7 +266,7 @@ export function mount(view, ctx) {
     if (onSaveClick(e)) return;
     const t = e.target.closest('button'); if (!t) return;
     if (t.id === 'np2-start') { haptic('select'); begin(); window.scrollTo(0, 0); }
-    else if (t.id === 'np2-again') { haptic('select'); if (!rank) offset = (offset + PRACTICE_LEN) % TWENTY_ITEMS.length; begin(); window.scrollTo(0, 0); }
+    else if (t.id === 'np2-again') { haptic('select'); if (!rank) offset = (offset + PRACTICE_LEN) % (POOL.length || TWENTY_ITEMS.length); begin(); window.scrollTo(0, 0); }
     else if (t.dataset.tab && q && !q.solved) { haptic('select'); q.tab = t.dataset.tab; draw('.np2-toggle'); appear(root.querySelector('#np2-ask')); }
     else if (t.dataset.q) ask(t);
     else if (t.dataset.answer) guess(t);

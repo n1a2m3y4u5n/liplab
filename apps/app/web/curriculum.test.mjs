@@ -1,0 +1,136 @@
+// 커리큘럼 규칙(curriculum.js) 확인.  node web/curriculum.test.mjs
+import assert from 'node:assert/strict';
+
+const store = new Map();
+globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k), clear: () => store.clear() };
+const C = await import('./curriculum.js');
+const { ladderOf, pickPlace, pickNote, logRound, recentOf, stageHref, startLabel, jamoCount, gameMark, quizStageOfBand, RULE } = C;
+
+const DAY = 86_400_000;
+const NOW = Date.UTC(2026, 11, 14, 12);
+let failed = 0;
+const check = (name, fn) => { try { store.clear(); fn(); console.log('ok  ', name); } catch (e) { failed += 1; console.log('FAIL', name, e.message); } };
+/** 듣기 답 n개: 짝 pid, ok 비율, 며칠에 나눠서 */
+const listen = (pid, n, okRate, days = 2, t0 = NOW - 5 * DAY) => Array.from({ length: n }, (_, i) => ({ kind: 'listen', pid, ok: i < Math.round(n * okRate), n: 2, t: t0 + (i % days) * DAY + i * 1000 }));
+const L = (events, profile = {}, extra = {}) => ladderOf('listen', { events, rounds: [], profile, now: NOW, listenRec: null, ...extra });
+
+check('기록이 없으면 위치를 찍지 않고 시작 위치만(기본: 4단계 낱말과 숫자)', () => {
+  const l = L([]);
+  assert.equal(l.learning, true); assert.equal(l.here, null); assert.equal(l.start, 4); assert.equal(l.rec, 4);
+  assert.match(l.why, /처음이라 4단계부터/);
+});
+check('소리 확인 시작점이 4(실생활)여도 시작은 4단계까지', () => {
+  const l = L([], { startPoint: 4 });
+  assert.equal(l.start, 4); assert.match(l.why, /소리 확인에서 고른 답을 보고 4단계/);
+});
+check('소리 확인 시작점 2 → 2단계(모음)', () => assert.equal(L([], { startPoint: 2 }).start, 2));
+check('청력 정보가 고도면 1단계부터', () => {
+  const l = L([], { lv1: '소리가 거의 들리지 않음' });
+  assert.equal(l.start, 1); assert.match(l.why, /청력 정보에 맞춰/);
+});
+check('기록 4답은 아직 알아보는 중', () => assert.equal(L(listen('L2-0', 4, 1), { startPoint: 2 }).learning, true));
+
+check('지금 여기 = 시작 단계부터 아직 익숙하지 않은 가장 낮은 단계(위 단계를 한 번 해 봐도 안 올라감)', () => {
+  const ev = [...listen('L2-0', 6, 0.7), ...listen('L6-0', 3, 0)]; // 2단계 연습 중 + 6단계 한 번 눌러 봄
+  const l = L(ev, { startPoint: 2 });
+  assert.equal(l.here, 2); assert.equal(l.rec, 2);
+  assert.equal(l.stages[5].state, 'tried');
+  assert.match(l.why, /2단계 최근 9번 중|2단계 최근 6번 중/);
+});
+check('익숙함 = 12답 이상 · 2일 이상 · 85% 이상 → 다음 단계 추천, 이유는 횟수로', () => {
+  const ev = listen('L2-0', 14, 13 / 14, 2);
+  const l = L(ev, { startPoint: 2 });
+  assert.equal(l.stages[1].state, 'passed'); assert.equal(l.here, 3); assert.equal(l.rec, 3);
+  assert.equal(l.why, '2단계 최근 14번 중 13번 맞혔어요. 다음으로 권해요.');
+});
+check('하루에 몰아서 맞히면 아직 익숙함 아님(서로 다른 2일)', () => {
+  const l = L(listen('L2-0', 14, 1, 1), { startPoint: 2 });
+  assert.equal(l.here, 2); assert.notEqual(l.stages[1].state, 'passed');
+});
+check('30일이 지난 기록은 익숙함에 안 센다', () => {
+  const l = L(listen('L2-0', 14, 1, 2, NOW - 40 * DAY), { startPoint: 2 });
+  assert.equal(l.here, 2);
+});
+check('2지선다 최근 8답 이상이 찍기+10%p(60%) 미만이면 한 단계 아래를 권함', () => {
+  const ev = [...listen('L2-0', 14, 1, 2), ...listen('L3-0', 10, 0.5, 2, NOW - 2 * DAY)];
+  const l = L(ev, { startPoint: 2 });
+  assert.equal(l.here, 3); assert.equal(l.rec, 2);
+  assert.equal(l.why, '3단계는 조금 더 쌓고 가요. 2단계부터 권해요.');
+});
+check('2지선다 60%는 내려가지 않음(찍기 수준 판정 금지)', () => {
+  const ev = [...listen('L2-0', 14, 1, 2), ...listen('L3-0', 10, 0.6, 2, NOW - 2 * DAY)];
+  assert.equal(L(ev, { startPoint: 2 }).rec, 3);
+});
+check('위 단계를 익혔으면 기록 없는 아래 단계는 건너뛴 것으로', () => {
+  const ev = listen('L3-0', 14, 1, 2); // 기본 시작 4단계 아래이지만 직접 3단계를 익힘
+  const l = L(ev, { startPoint: 0 });
+  assert.equal(l.start, 1); assert.equal(l.here, 4);
+});
+check('듣기 추천 짝은 learner.recommend 와 같다(다른 단계면 그 단계로, 이유 줄)', () => {
+  const ev = listen('L2-0', 6, 0.7);
+  const l = L(ev, { startPoint: 2 }, { listenRec: { id: 'L3-1', why: 'model' } });
+  assert.equal(l.rec, 3); assert.match(l.why, /오늘의 학습과 같은 짝/);
+  assert.equal(stageHref('listen', 3, { pair: l.pair, events: ev }), '#/practice/listen?unit=L3&pair=L3-1');
+  assert.match(startLabel('listen', 3, { pair: l.pair }), /^자음 .+ 시작$/);
+});
+check('고른 짝(pin)이면 그 짝의 단계', () => {
+  const l = L([], {}, { listenRec: { id: 'L5-0', why: 'pin' } });
+  assert.equal(l.rec, 5); assert.match(l.why, /고르신/);
+});
+
+check('입 모양: 준비 중 단계는 추천하지 않고 상태는 곧 열려요', () => {
+  const l = ladderOf('lips', { events: [], rounds: [], profile: {}, now: NOW });
+  assert.equal(l.rec, 1); assert.equal(l.stages[2].state, 'soon'); assert.equal(l.stages[2].ready, false);
+  assert.equal(stageHref('lips', 3), ''); assert.equal(pickNote(l, 3), '곧 열려요. 지금은 다른 단계를 골라요.');
+});
+check('입 모양 비교: 서로 다른 4짝을 보면 다음(낱말 고르기)을 제안', () => {
+  ['o-u', 'u-yu', 'ba-ma', 'ba-pa'].forEach((x, i) => logRound({ k: 'lips', s: 1, x }, NOW - DAY + i));
+  const l = ladderOf('lips', { events: [], profile: {}, now: NOW });
+  assert.equal(l.here, 2); assert.equal(l.rec, 2); assert.match(l.why, /1단계에서 4짝을 봤어요\. 다음 단계도 해 볼래요\?/);
+});
+check('고른 단계 한 줄: 위는 경고, 아래는 복습으로 좋아요, 추천이면 없음', () => {
+  const l = ladderOf('route', { events: [], rounds: [], profile: {}, now: NOW });
+  assert.equal(pickNote(l, 1), ''); assert.equal(pickNote(l, 3), '추천보다 2단계 위예요. 어려우면 언제든 내려가도 돼요.');
+  const l2 = { ...l, rec: 3 }; assert.equal(pickNote(l2, 1), '복습으로 좋아요.');
+});
+check('놀이: 판 기록으로 위치(12문제·2일·85%)', () => {
+  logRound({ k: 'route', s: 1, n: 6, ok: 6 }, NOW - 2 * DAY); logRound({ k: 'route', s: 1, n: 6, ok: 5 }, NOW - DAY);
+  const l = ladderOf('route', { events: [], profile: {}, now: NOW });
+  assert.equal(l.here, 2); assert.equal(l.why, '1단계 최근 12번 중 11번 맞혔어요. 다음으로 권해요.');
+  assert.deepEqual(gameMark('route', { events: [], profile: {}, now: NOW }), { total: 4, at: 2 });
+  assert.equal(stageHref('route', 2), '#/play/route?band=2');
+});
+check('상황 대화: 끝까지 2번 하면 긴 대화를 제안, 주소에 장소·길이·대화 번호', () => {
+  logRound({ k: 'talk', s: 1, x: 'bank' }, NOW - DAY); logRound({ k: 'talk', s: 1, x: 'cafe' }, NOW - 1000);
+  const l = ladderOf('talk', { events: [], profile: {}, now: NOW });
+  assert.equal(l.rec, 2); assert.match(l.why, /1단계를 2번 끝까지 했어요/);
+  assert.equal(stageHref('talk', 2, { place: 'hospital', variant: 1 }), '#/practice/situation?place=hospital&len=long&v=1');
+  assert.deepEqual(recentOf('talk'), ['cafe', 'bank']);
+});
+check('말하기: 목소리 공 1단계 판이 말하기 1단계 기록으로도 센다', () => {
+  logRound({ k: 'ball', s: 1 }, NOW - 2000); logRound({ k: 'ball', s: 1 }, NOW - 1000);
+  const l = ladderOf('speak', { events: [], profile: {}, now: NOW });
+  assert.equal(l.stages[0].state, 'passed'); assert.equal(l.rec, 2);
+});
+
+check('장소 자동: 안 해 본 곳 먼저, 최근 한 곳은 뒤로, 다른 장소로는 지금 곳을 뺀다', () => {
+  const items = [{ id: 'a', text: '' }, { id: 'b', text: '' }, { id: 'c', text: '' }];
+  const p = pickPlace(items, { recent: ['a', 'b'], day: 1 });
+  assert.equal(p.id, 'c'); assert.equal(p.why, 'new');
+  assert.notEqual(pickPlace(items, { recent: ['a', 'b'], not: ['c'], day: 1 }).id, 'c');
+  assert.equal(pickPlace(items, { recent: ['c', 'b', 'a'], day: 1 }).id, 'a'); // 모두 해 봤으면 가장 오래전 곳
+});
+check('장소 자동: 헷갈린 소리가 많이 나오는 곳에 점수', () => {
+  const items = [{ id: 'x', text: '가나다' }, { id: 'y', text: '사자 수저 주세요' }];
+  const p = pickPlace(items, { recent: ['x', 'y'].reverse(), weak: ['ㅅ', 'ㅈ'], day: 3 });
+  assert.equal(p.id, 'y');
+  assert.equal(jamoCount('사자', ['ㅅ', 'ㅈ']), 2);
+});
+check('입모양 퀴즈 b → 단계(빠르기)', () => { assert.deepEqual([1, 2, 3, 4].map(quizStageOfBand), [1, 2, 2, 3]); });
+check('판 기록은 최대 개수까지만', () => {
+  for (let i = 0; i < RULE.maxRounds + 5; i++) logRound({ k: 'quiz', s: 1, n: 1, ok: 1 }, NOW - i);
+  assert.equal(JSON.parse(store.get('liplab.curr.v1')).rounds.length, RULE.maxRounds);
+});
+
+if (failed) { console.log(`${failed}개 실패`); process.exit(1); }
+console.log('curriculum: 모두 통과');
