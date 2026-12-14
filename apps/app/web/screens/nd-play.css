@@ -495,3 +495,29 @@ html:is([data-text-scale], [data-big-text]) .npl-tabs .n-pick__opt { white-space
 
 /* 같이 겨루는 사람이 아직 없을 때(순위표가 비어 있음) */
 .npl-board__alone { margin: auto 0; max-width: 28em; color: var(--n-ink-sub); }
+/* ---------- 한 화면 맞추기: 태블릿·PC·폰 가로만(폰 세로는 내려서 본다) ---------- */
+@media (min-width: 768px), (min-width: 600px) and (orientation: landscape) {
+  .npl-hubpage { min-height: 100dvh; }
+  .npl-hub { flex: 1 1 0; min-height: 0; grid-template-rows: repeat(4, minmax(var(--fit-row, 112px), 1fr)); grid-auto-rows: auto; }
+  .npl-cell { min-height: 0; overflow: hidden; }
+  .npl-cell__pic { flex: 1 1 0; min-height: 0; }
+}
+@media (min-width: 1280px) { .npl-hub { grid-template-rows: repeat(3, minmax(var(--fit-row, 112px), 1fr)); } }
+@media (min-width: 768px) and (max-height: 760px), (min-width: 600px) and (orientation: landscape) and (max-height: 760px) { .npl-hubpage { padding-top: 20px; } .npl-hub { gap: 12px; margin-top: 12px; } .npl-cell { padding: 12px 16px; gap: 4px; } }
+/* 폰 가로: 4열 두 줄, 제목 줄은 작게 */
+@media (min-width: 600px) and (orientation: landscape) and (max-height: 640px) {
+  .npl-hub { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas: "quiz route twenty hidden" "order ball riddle rank"; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .npl-hubpage { padding-top: 8px; }
+  .npl-hubpage .n-head { min-height: 32px; }
+  .npl-hubpage .n-head__title { font-size: var(--n-fs-card); }
+  .npl-cell { padding: 8px 12px; gap: 2px; }
+  .npl-cell__name { font-size: var(--n-fs-sub); line-height: 1.25; }
+}
+/* 칸이 낮아도 그림 안의 글이 이름을 덮지 않게: 그림 칸 안에서만 보이고, 말풍선·빈칸 글은 칸 크기에 맞춘다 */
+@media (min-width: 768px), (min-width: 600px) and (orientation: landscape) {
+  .npl-hubpage .npl-cell__pic { overflow: hidden; }
+  .npl-hubpage .npl-say { padding: 6px 12px; font-size: min(var(--n-fs-sub), 13cqi); line-height: 1.3; }
+  .npl-hubpage .npl-say::after { height: 9px; }
+  .npl-hubpage .npl-hush { height: 16px; }
+  .npl-hubpage .npl-blank { font-size: min(var(--n-fs-card), 19.6cqi); }
+}

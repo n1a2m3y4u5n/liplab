@@ -207,7 +207,7 @@ export function mount(root, ctx) {
     if (!t || t.logged) return;
     t.logged = true;
     const band = t.result?.band;
-    logAttempt({ kind: 'speak', item: t.entry.text, ok: band ? band !== 'low' : true, ms: t.ms, extra: band ? { band } : {} });
+    logAttempt({ kind: 'speak', item: t.entry.text, ok: band ? band !== 'low' : true, ms: t.ms, extra: band ? { band } : {}, heard: typeof t.result?.heard === 'string' ? t.result.heard : '' });
   };
 
   async function start() {
