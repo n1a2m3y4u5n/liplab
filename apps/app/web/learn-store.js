@@ -8,6 +8,7 @@ import {
 import authClient from './auth-client.js';
 import { api, ensureLearner } from './api-client.js';
 import { isExhibit } from './exhibit.js';
+import { reviewStore } from './review-store.js';
 
 const KEY = 'liplab.r5.learn.v1';
 const MAX_EVENTS = 400;
@@ -103,6 +104,9 @@ function familiarSet() {
   return new Set(PHONEMES.filter((p) => p.state === 'familiar').map((p) => p.label));
 }
 
+/** 예전 연습 기록의 틀린 것을 복습 목록으로 한 번 가져온다(이미 했으면 아무것도 안 함). 새 기록을 쓰기 전에 불러야 겹쳐 세지 않는다 */
+export function migrateReview() { try { reviewStore().migrate(load().events); } catch { /* 계속 */ } }
+
 export function beginSession(kind) {
   load();
   applyLearning();
@@ -111,11 +115,13 @@ export function beginSession(kind) {
 }
 
 /** 한 문제(또는 한 문장)를 풀었을 때 부른다. ok: 맞음/해냄, chosen: 고른 답(틀렸을 때 헷갈림 짝 계산) */
-export function logAttempt({ kind, item, chosen = '', ok, ms = 0, options = null, hinted = false, extra = {} }) {
+export function logAttempt({ kind, item, chosen = '', ok, ms = 0, options = null, hinted = false, where = '', extra = {} }) {
   const s = load();
+  migrateReview();
   if (!cur || cur.kind !== kind) beginSession(kind);
   const now = Date.now();
   const ev = { t: now, kind, item: String(item || '').slice(0, 60), ok: !!ok, ...extra };
+  if (options && options.length >= 2) ev.opts = options.slice(0, 4).map((o) => String(o).slice(0, 20)); // 헷갈린 짝의 맞힌 비율을 실제 기록으로 셈하는 데 쓴다
   if (kind === 'speak') ev.jamo = jamoOf(item);
   else {
     ev.jamo = kind === 'talk' ? [] : jamoOf(item).slice(0, 2);
@@ -135,6 +141,8 @@ export function logAttempt({ kind, item, chosen = '', ok, ms = 0, options = null
     }
   }
   save();
+  // 복습 목록: 틀린 문항을 모으고, 다시 맞히면 '맞힌 것'으로 옮긴다(review-store.js). 복습 문제(kind 'review')는 듣기 문항이다
+  try { reviewStore().record({ at: now, type: kind === 'review' ? 'listen' : kind, where: where || (kind === 'review' ? '듣기 > 복습' : ''), item, chosen, answer: item, ok, options: options || [] }); } catch { /* 복습 목록이 안 돼도 연습은 계속 */ }
   applyLearning();
 }
 
@@ -374,19 +382,29 @@ export function applyLearning() {
     for (const e of s.events) {
       if (!e.pair) continue;
       const key = [...e.pair].sort().join('');
-      const a = pairStat.get(key) || { a: e.pair[0], b: e.pair[1], miss: 0 };
+      const a = pairStat.get(key) || { a: e.pair[0], b: e.pair[1], miss: 0, right: 0 };
       a.miss += 1;
       pairStat.set(key, a);
+    }
+    // 맞힌 문제도 센다: 보기에 그 짝의 다른 소리가 있었던 맞힘은 그 짝의 '맞힌 횟수'
+    for (const e of s.events) {
+      if (!e.ok || !e.opts) continue;
+      for (const o of e.opts) {
+        const dp = o === e.item ? null : diffPair(e.item, o);
+        const hit = dp && pairStat.get([...dp].sort().join(''));
+        if (hit) hit.right += 1;
+      }
     }
     const conf = base.confused.map((x) => ({ ...x }));
     pairStat.forEach((v, key) => {
       const hit = conf.find((c) => [c.a, c.b].sort().join('') === key);
+      const real = Math.round((100 * v.right) / (v.right + v.miss)); // 실제 기록의 맞힌 비율
       if (hit) {
         const tot = hit.count + v.miss;
-        hit.acc = Math.max(0, Math.round((hit.acc * hit.count) / tot));
+        hit.acc = Math.max(0, Math.round((hit.acc * hit.count + real * v.miss) / tot));
         hit.count = tot;
       } else {
-        conf.push({ pair: `${v.a} ↔ ${v.b}`, a: v.a, b: v.b, acc: Math.max(0, 70 - v.miss * 6), count: v.miss, href: '#/practice/review' });
+        conf.push({ pair: `${v.a} ↔ ${v.b}`, a: v.a, b: v.b, acc: real, count: v.miss, href: '#/practice/review' });
       }
     });
     conf.sort((x, y) => x.acc - y.acc);

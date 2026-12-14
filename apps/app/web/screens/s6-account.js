@@ -9,7 +9,7 @@ import authClient from '../auth-client.js';
 import { USER } from '../data.js';
 import { resetLearning } from '../learn-store.js';
 import { applyPrefs } from './dc1-extra.js';
-import { nsHead, nsRow, nsFolds, bindFolds, nsAsk, askError, setAskError, setFieldError, userName, seenWord, EMAIL_RE } from './nd-settings.js';
+import { nsHead, nsRow, nsFolds, bindFolds, nsAsk, askError, setAskError, setFieldError, userName, EMAIL_RE } from './nd-settings.js';
 
 export const nd = true;
 
@@ -41,17 +41,13 @@ const terms = () => `${nsHead({ title: '약관과 개인정보 안내', back: lo
   <div class="ns-terms">${TERMS.map(([g, t, items]) => `<section class="ns-terms__group" data-g="${g}"><h2 class="n-t-card">${t}</h2>${nsFolds(items, g === 'terms' ? 0 : -1)}</section>`).join('')}</div>`;
 
 /* ───────── 계정 ───────── */
-const thisDevice = () => {
-  if (window.matchMedia('(min-width: 1024px) and (orientation: landscape), (min-width: 1367px)').matches) return '이 컴퓨터';
-  return window.matchMedia('(min-width: 600px)').matches ? '이 태블릿' : '이 휴대폰';
-};
-const CLIENT = { web: '컴퓨터', ios: '아이폰', android: '휴대폰' };
+/** '로그인한 기기' 이름: 서버가 로그인할 때 적어 둔 짧은 이름(예: Chrome · Windows 11). 예전에 만든 로그인은 이름이 없다 */
+const deviceName = (d) => d.deviceName || '알 수 없는 기기';
 
 function sample() {
-  const now = new Date(); const y = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 14, 0);
   return {
     sample: true, user: { displayName: USER.name, email: 'yeongsuk@example.com' }, hasPassword: true, providers: PROVIDERS.map((p) => ({ ...p, enabled: true })), identities: [],
-    sessions: [{ id: 's1', client: 'web', current: true, lastSeenAt: now.toISOString() }, { id: 's2', client: thisDevice() === '이 휴대폰' ? 'web' : 'android', current: false, lastSeenAt: y.toISOString() }],
+    sessions: [{ id: 's1', client: 'web', current: true, deviceName: 'Chrome · Windows 11' }, { id: 's2', client: 'android', current: false, deviceName: '립랩 앱 · SM-S921N (Android 15)' }],
   };
 }
 
@@ -69,8 +65,8 @@ function signedIn(s) {
       <div class="ns-rows ns-acct-rows">${needsMail(s) ? nsRow({ label: '메일 확인하기', attrs: { 'data-do': 'verify' } }) : ''}${nsRow({ label: '내 정보 변경', attrs: { 'data-do': 'info' } })}${s.hasPassword ? nsRow({ label: '비밀번호 변경', attrs: { 'data-do': 'password' } }) : ''}${nsRow({ label: '로그인 방법', attrs: { 'data-do': 'logins' } })}${nsRow({ label: '내 기록 내려받기', attrs: { 'data-do': 'export' } })}${TERMS_ROW}</div></div>
     <section class="ns-group ns-dev" aria-labelledby="s6-dev"><h2 class="n-t-card" id="s6-dev">로그인한 기기</h2>
       <div class="ns-rows">${s.sessions.map((d) => {
-        const name = d.current ? thisDevice() : CLIENT[d.client] ?? d.client;
-        return `<div class="ns-row is-two"><div class="ns-row__text"><span class="ns-row__value">${esc(name)}</span><span class="ns-row__label">${d.current ? '지금 쓰는 중' : esc(seenWord(d.lastSeenAt))}</span></div>${nButton({ label: '로그아웃', attrs: { 'data-out': d.id, 'data-cur': d.current ? '1' : false, 'data-name': name, 'aria-label': `${name} 로그아웃` } })}</div>`;
+        const name = deviceName(d);
+        return `<div class="ns-row"><div class="ns-row__text"><span class="ns-row__value">${esc(name)}${d.current ? '<span class="ns-here">이 기기</span>' : ''}</span></div>${nButton({ label: '로그아웃', attrs: { 'data-out': d.id, 'data-cur': d.current ? '1' : false, 'data-name': name, 'aria-label': `${name} 로그아웃` } })}</div>`;
       }).join('') || (s.loading ? '' : '<p class="n-t-body n-c-sub">기기를 불러오지 못했어요.</p>')}</div>
       <button type="button" class="ns-small" data-do="leave">탈퇴하기</button></section>
   </div>`;

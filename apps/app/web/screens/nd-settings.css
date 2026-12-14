@@ -213,6 +213,7 @@ button.ns-tile__value .n-ico { width: 16px; height: 16px; color: var(--n-ink-sub
 .ns-small[data-do="leave"] { margin-top: 4px; }
 .ns-dev .n-btn { min-height: 48px; min-width: 120px; font-size: var(--n-fs-sub); }
 .ns-dev .ns-row__value { font-weight: 700; }
+.ns-here { margin-inline-start: 10px; padding: 2px 10px; border: 1px solid var(--n-line); border-radius: var(--n-r-full); font-size: var(--n-fs-sub); font-weight: 500; color: var(--n-ink-sub); white-space: nowrap; }
 
 /* ---------- 9. 접었다 펴는 글 ---------- */
 .ns-folds { display: flex; flex-direction: column; }
