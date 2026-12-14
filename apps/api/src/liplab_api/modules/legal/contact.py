@@ -2,7 +2,8 @@
 
 Signed-in people keep using the in-app inquiry screen (#/help/contact). A message sent here becomes the same support
 ticket as an anonymous ``POST /api/v1/support/tickets`` (encrypted email, title and body, same retention, same staff
-reply by mail). No script, no inline style.
+reply: the operator writes back by hand from the support mailbox, the server sends no mail; the email is required
+here because there is no app account to read the answer in). No script, no inline style.
 
 Spam limits, all server side because the page has no script:
   * the IP bucket the support API uses (``support.create.ip``) and one per address (``support.create.email``)
@@ -127,6 +128,8 @@ async def contact_submit(request: Request, ctx: Ctx = Depends(get_anon_ctx)) -> 
         fields = {str(e["loc"][0]) for e in exc.errors() if e.get("loc")}
         msg = "이메일 주소를 다시 확인해 주세요. 예: name@example.com" if "email" in fields else "제목과 내용을 적어 주세요."
         return again(msg, 422)
+    if body.email is None:  # 로그인 전 문의는 앱에서 답을 볼 수 없어 이메일이 꼭 필요해요
+        return again("이메일 주소를 다시 확인해 주세요. 예: name@example.com", 422)
     limiter = request.app.state.limiter
     try:
         limiter.check("support.create.ip", ip_subject(ctx.ip))

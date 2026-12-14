@@ -15,12 +15,25 @@ export const SUPPORT_CATEGORIES = [
 /** 문의 폼에 보이는 종류. '제안'은 답이 필요 없는 의견이라 피드백(의견 보내기)으로 옮겼다. 서버의 suggestion 은 옛 문의를 위해 그대로 둔다 */
 export const ASK_CATEGORIES = SUPPORT_CATEGORIES.filter((c) => c.id !== 'suggestion');
 
+/** 지원 메일: 앱 안 문의와 별개로 메일로 직접 문의하고 싶은 사람을 위한 주소(사장님이 직접 회신한다) */
+export const SUPPORT_EMAIL = 'namyunsu1001@naver.com';
+/** 메일 보내기 링크: 제목에 '[립랩 문의]'와 앱(웹) 빌드 이름, 본문 끝에 기기 정보 한 줄(사용 기록 동의와 상관없는 것만: 종류·화면 크기·언어) */
+export function mailtoHref({ build = '', native = false, platform = 'web' } = {}) {
+  const subject = `[립랩 문의] ${native ? '앱' : '웹'} ${build || 'dev'}`.trim();
+  let size = '';
+  try { size = `${Math.round(innerWidth)}x${Math.round(innerHeight)}`; } catch { /* 화면 없음 */ }
+  const lang = (typeof navigator !== 'undefined' && navigator.language) || '';
+  const body = `\n\n----\n기기: ${[platform, size, lang].filter(Boolean).join(' · ')}`;
+  return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 export const CATEGORY_LABEL = Object.fromEntries(SUPPORT_CATEGORIES.map((c) => [c.id, c.label]));
 
 export const STATUS_LABEL = {
   open: '접수',
   in_progress: '확인 중',
   answered: '답변 완료',
+  closed: '마무리',
 };
 
 async function csrfHeader() {

@@ -5121,6 +5121,7 @@
    },
    "TicketCreateIn": {
     "additionalProperties": false,
+    "description": "로그인한 사람: 기본은 앱 '내 문의'에서 답을 받아요. wantsEmail=true 일 때만 email 이 필요해요.\n로그인 전(비로그인) 문의는 앱에서 답을 볼 수 없어 email 이 꼭 필요해요(wantsEmail 는 무시, 항상 true).\n옛 클라이언트: wantsEmail 없이 email 만 보내면 wantsEmail=true 로 봐요.",
     "properties": {
      "appInfo": {
       "anyOf": [
@@ -5159,8 +5160,15 @@
       "type": "string"
      },
      "email": {
-      "title": "Email",
-      "type": "string"
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
      },
      "includeAppInfo": {
       "default": false,
@@ -5172,10 +5180,20 @@
       "minLength": 1,
       "title": "Title",
       "type": "string"
+     },
+     "wantsEmail": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Wantsemail"
      }
     },
     "required": [
-     "email",
      "category",
      "title",
      "body"
@@ -5204,8 +5222,15 @@
       "type": "string"
      },
      "email": {
-      "title": "Email",
-      "type": "string"
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
      },
      "id": {
       "format": "uuid",
@@ -5225,7 +5250,8 @@
       "enum": [
        "open",
        "in_progress",
-       "answered"
+       "answered",
+       "closed"
       ],
       "title": "Status",
       "type": "string"
@@ -5233,6 +5259,10 @@
      "ticketNo": {
       "title": "Ticketno",
       "type": "string"
+     },
+     "wantsEmail": {
+      "title": "Wantsemail",
+      "type": "boolean"
      }
     },
     "required": [
@@ -5240,7 +5270,7 @@
      "ticketNo",
      "category",
      "status",
-     "email",
+     "wantsEmail",
      "createdAt",
      "lookupToken",
      "lookupExpiresAt"
@@ -5288,8 +5318,15 @@
       "type": "string"
      },
      "email": {
-      "title": "Email",
-      "type": "string"
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
      },
      "id": {
       "format": "uuid",
@@ -5307,7 +5344,8 @@
       "enum": [
        "open",
        "in_progress",
-       "answered"
+       "answered",
+       "closed"
       ],
       "title": "Status",
       "type": "string"
@@ -5324,6 +5362,10 @@
       "format": "date-time",
       "title": "Updatedat",
       "type": "string"
+     },
+     "wantsEmail": {
+      "title": "Wantsemail",
+      "type": "boolean"
      }
     },
     "required": [
@@ -5332,7 +5374,7 @@
      "category",
      "title",
      "status",
-     "email",
+     "wantsEmail",
      "createdAt",
      "updatedAt",
      "messages",
@@ -5427,7 +5469,8 @@
       "enum": [
        "open",
        "in_progress",
-       "answered"
+       "answered",
+       "closed"
       ],
       "title": "Status",
       "type": "string"
@@ -5444,6 +5487,10 @@
       "format": "date-time",
       "title": "Updatedat",
       "type": "string"
+     },
+     "wantsEmail": {
+      "title": "Wantsemail",
+      "type": "boolean"
      }
     },
     "required": [
@@ -5452,6 +5499,7 @@
      "category",
      "title",
      "status",
+     "wantsEmail",
      "createdAt",
      "updatedAt",
      "messageCount"

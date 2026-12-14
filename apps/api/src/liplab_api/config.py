@@ -284,6 +284,7 @@ class Settings(BaseSettings):
     content_dir: Path = REPO_ROOT / "packages" / "content"
     deletion_grace_days: int = 7
     support_retention_days: int = 365 * 3  # 3 years default retention for support tickets
+    support_email: str = "namyunsu1001@naver.com"  # 운영자가 직접 회신하는 지원 메일(서버는 메일을 보내지 않아요). 운영 명령·/contact 안내에 써요. LIPLAB_SUPPORT_EMAIL
     # Retention the privacy policy promises (jobs/retention.py, run hourly by the desk task LIPLAB-maintenance).
     audit_retention_days: int = 365  # security audit log
     deletion_request_retention_days: int = 365  # web "delete my account" requests

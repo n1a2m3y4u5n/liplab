@@ -12,6 +12,9 @@ import { vibrationFor } from '../nd-listen.js';
 import { hapticPattern } from '../motion.js';
 import { isExhibit } from '../exhibit.js';
 import { feedbackBox, mountFeedbackBox } from '../feedback-ui.js';
+import authClient from '../auth-client.js';
+import { listTickets } from '../support-client.js';
+import { hasNewAnswer } from '../feedback-store.js';
 
 export const nd = true;
 
@@ -171,6 +174,14 @@ export function mount(root, ctx) {
   let alive = true;
   fetchNotices().then((r) => { if (alive && r.fresh && JSON.stringify(r.items) !== JSON.stringify(shownNotices)) { shownNotices = r.items; paintNotices(r.items); } });
   const offFeedback = mountFeedbackBox(root); // 베타 동안 오늘 탭 의견 칸
+  // 내 문의에 새 답이 오면 위쪽에 한 줄(로그인한 사람만, 한 번 물어본다. 실패하면 조용히 없음)
+  if (!isExhibit() && authClient.getCachedSession().authenticated && navigator.onLine !== false) {
+    listTickets().then((list) => {
+      if (!alive || !hasNewAnswer(list || [])) return;
+      const top = root.querySelector('.nt-top'); if (!top || top.querySelector('.nt-answer')) return;
+      top.insertAdjacentHTML('beforeend', `<a class="nt-answer" href="#/help/inquiries">${nIcon('inquiry')}<span class="nt-answer__t">문의에 답이 왔어요</span><span class="fb-dot" aria-hidden="true"></span>${nIcon('more', { cls: 'nt-answer__more' })}</a>`);
+    }).catch(() => {});
+  }
   root.addEventListener('click', onClick);
   window.addEventListener('online', redraw);
   window.addEventListener('offline', redraw);
