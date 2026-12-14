@@ -4,9 +4,9 @@
 import { nHead, nButton, esc } from '../nd.js';
 import { listenSpeed } from '../nd-listen.js';
 import { say, stop as stopTts } from '../tts-play.js';
-import { haptic, prefersReducedMotion } from '../motion.js';
+import { haptic, reducedMotion } from '../motion.js';
 import { createListenQuiz } from './p1-listen.js';
-import { reviewStore, syncReview, whereText, TYPES, TYPE_NAME } from '../review-store.js';
+import { reviewStore, syncReview, whereText, canQuiz, redoHref, dayText, dayStart, TYPES, TYPE_NAME } from '../review-store.js';
 import { migrateReview } from '../learn-store.js';
 
 export const nd = true;
@@ -16,7 +16,6 @@ const HERE = '#/practice/review';
 const store = () => reviewStore();
 const VIEWS = [['open', '남은 것'], ['solved', '맞힌 것'], ['hidden', '숨긴 것']];
 const SORTS = [['recent', '최근 틀린 순'], ['many', '많이 틀린 순']];
-const REDO_HREF = { lips: '#/practice/lipread', speak: '#/practice/speak', talk: '#/practice/situation', play: '#/play' };
 const GO_MAX = 10;
 
 /** 여러 소리를 차례로 들려준다(소리 비교 화면들이 같이 쓴다). steps: [() => Promise], onStep(i): 지금 나오는 것(-1 이면 끝). 돌려주는 함수를 부르면 멈춘다 */
@@ -42,29 +41,14 @@ export const sayStep = (text) => async () => {
 };
 
 /* ───────── 글 만들기 ───────── */
-const DAY = 86_400_000;
-const dayStart = (t) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
-/** 오늘 · 어제 · 12월 14일 (해가 다르면 2025년 12월 14일) */
-export function dayText(t, now = Date.now()) {
-  const diff = Math.round((dayStart(now) - dayStart(t)) / DAY);
-  if (diff <= 0) return '오늘';
-  if (diff === 1) return '어제';
-  const d = new Date(t);
-  const md = `${d.getMonth() + 1}월 ${d.getDate()}일`;
-  return d.getFullYear() === new Date(now).getFullYear() ? md : `${d.getFullYear()}년 ${md}`;
-}
 /** 한 줄 설명. 남은 것: '3번 틀림 · 듣기 > 소리 구별 · 12월 14일' (여러 날에 걸치면 12월 10일부터) */
 export function metaText(it, view, now = Date.now()) {
   const where = whereText(it);
   if (view === 'solved') return `${it.wrong}번 틀렸다가 맞힘 · ${where} · ${dayText(it.statusAt, now)}`;
   if (view === 'hidden') return `${it.wrong}번 틀림 · ${where} · ${dayText(it.last, now)} · 숨김`;
-  const since = dayStart(it.first) !== dayStart(it.last) ? `${dayText(it.first, now)}부터 ${dayText(it.last, now)}` : dayText(it.last, now);
+  const since = dayStart(it.first) !== dayStart(it.last) ? `${dayText(it.first, now)} ~ ${dayText(it.last, now)}` : dayText(it.last, now);
   return `${it.wrong}번 틀림 · ${where} · ${since}`;
 }
-
-/** 다시 풀 수 있는 듣기 문항(보기가 둘 이상)이면 복습 문제로, 아니면 그 유형의 연습 화면으로 */
-const canQuiz = (it) => it.type === 'listen' && it.options.length >= 2 && it.options.includes(it.item);
-const redoHref = (it) => (canQuiz(it) ? `${HERE}?go=1&k=${encodeURIComponent(it.key)}` : (REDO_HREF[it.type] || '#/practice/listen'));
 
 /** 같은 문항은 늘 같은 자리에 정답이 오지 않게, 문항 이름으로 정해 둔 순서로 섞는다 */
 function shuffled(it) {
@@ -123,7 +107,7 @@ function listBody(st) {
   if (!rows.length) return { html: emptyBody(st, total), rows };
   const quizzable = st.view === 'open' ? rows.filter(canQuiz).length : 0;
   const bar = st.selecting
-    ? `<div class="nrev-bar"><p class="nrev-bar__n" role="status">${st.picked.size}개 골랐어요</p><button type="button" class="nrev-btn" data-allpick>${st.picked.size === rows.length ? '모두 풀기' : '모두 고르기'}</button><button type="button" class="nrev-btn" data-endpick>고르기 끝내기</button></div>`
+    ? `<div class="nrev-bar is-pick"><p class="nrev-bar__n" role="status">${st.picked.size}개 골랐어요</p><button type="button" class="nrev-btn" data-allpick>${st.picked.size === rows.length ? '모두 풀기' : '모두 고르기'}</button><button type="button" class="nrev-btn" data-endpick>고르기 끝내기</button></div>`
     : `<div class="nrev-bar">${quizzable ? nButton({ label: `듣기 ${Math.min(quizzable, GO_MAX)}문제 복습 시작`, kind: 'main', href: `${HERE}?go=1`, cls: 'nrev-start' }) : ''}<button type="button" class="nrev-btn" data-startpick>여러 개 고르기</button></div>`;
   const acts = st.selecting && st.picked.size
     ? `<div class="nrev-actions" role="group" aria-label="고른 것 정리">${st.view === 'open' ? '<button type="button" class="nrev-btn" data-bulk="hidden">숨기기</button>' : `<button type="button" class="nrev-btn" data-bulk="open">${st.view === 'solved' ? '되살리기' : '다시 꺼내기'}</button>`}<button type="button" class="nrev-btn" data-bulk="deleted">삭제</button></div>`
@@ -144,8 +128,7 @@ export function render(ctx) {
   const list = listBody(st0);
   void list;
   return `<div class="n-page nrev">${nHead({ title: '복습', back: '#/practice' })}
-    <div class="nrev-wrap" id="nrev-wrap"></div>
-    <div class="nrev-undo" id="nrev-undo" role="status" aria-live="polite" hidden></div></div>`;
+    <div class="nrev-wrap" id="nrev-wrap"></div></div>`;
 }
 
 export function mount(root, ctx) {
@@ -153,7 +136,10 @@ export function mount(root, ctx) {
   // 길잡이 표에 이 화면의 메뉴가 없어서 여기서 '연습'을 켠다
   document.querySelectorAll('[data-tab="practice"]').forEach((el) => { el.classList.add('is-active'); el.setAttribute('aria-current', 'page'); });
   const wrap = root.querySelector('#nrev-wrap');
-  const undoBox = root.querySelector('#nrev-undo');
+  // 되돌리기 알림은 화면 위에 떠 있어야 하므로(옮겨 다니는 쪽 틀 바깥) 겹침 층에 붙인다
+  const undoBox = document.createElement('div');
+  undoBox.className = 'nrev-undo'; undoBox.setAttribute('role', 'status'); undoBox.setAttribute('aria-live', 'polite'); undoBox.hidden = true;
+  (document.getElementById('overlay-root') ?? document.body).appendChild(undoBox);
   if (!wrap) return undefined;
   const st = { view: 'open', type: 'all', sort: 'recent', selecting: false, picked: new Set() };
   const empty = ctx.query.get('empty') === '1';
@@ -228,7 +214,7 @@ export function mount(root, ctx) {
 
   /* 줄 밀어서 지우기 / 길게 눌러 고르기 (손가락·펜. 마우스는 삭제 단추를 쓴다) */
   let drag = null;
-  const rm = prefersReducedMotion?.() ?? false;
+  const rm = reducedMotion();
   const onDown = (e) => {
     if (e.pointerType === 'mouse' || st.selecting) return;
     const li = e.target.closest('.nrev-row');
@@ -257,7 +243,7 @@ export function mount(root, ctx) {
   const onCancel = () => { if (drag) { clearTimeout(drag.long); drag.li.style.transform = ''; drag = null; } };
 
   wrap.addEventListener('click', onClick);
-  root.addEventListener('click', onClick);
+  undoBox.addEventListener('click', onClick);
   wrap.addEventListener('change', onChange);
   root.addEventListener('n-switch', onSwitch);
   wrap.addEventListener('pointerdown', onDown);
@@ -269,8 +255,8 @@ export function mount(root, ctx) {
   // 로그인했으면 다른 기기의 삭제·숨김·맞힘을 받아 와 합친다
   syncReview().then((r) => { if (r === 'ok' && !st.selecting) paint(); });
   return () => {
-    clearTimeout(undoTimer); off();
-    wrap.removeEventListener('click', onClick); root.removeEventListener('click', onClick); wrap.removeEventListener('change', onChange);
+    clearTimeout(undoTimer); off(); undoBox.remove();
+    wrap.removeEventListener('click', onClick); undoBox.removeEventListener('click', onClick); wrap.removeEventListener('change', onChange);
     root.removeEventListener('n-switch', onSwitch);
     wrap.removeEventListener('pointerdown', onDown); wrap.removeEventListener('pointermove', onMove);
     wrap.removeEventListener('pointerup', onUp); wrap.removeEventListener('pointercancel', onCancel);

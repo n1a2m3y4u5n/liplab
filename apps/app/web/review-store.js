@@ -220,6 +220,26 @@ export function createReviewStore({ storage, now = Date.now, key = KEY } = {}) {
   return { record, setStatus, undo, list, counts, statusCounts, get, autoTidy, setAutoTidy, applyRemote, forSync, isDirty, markClean, migrate, wipe, subscribe };
 }
 
+/* ───────── 날짜 글 ───────── */
+export const dayStart = (t) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+/** 오늘 · 어제 · 12월 14일 (해가 다르면 2025년 12월 14일) */
+export function dayText(t, now = Date.now()) {
+  const diff = Math.round((dayStart(now) - dayStart(t)) / DAY);
+  if (diff <= 0) return '오늘';
+  if (diff === 1) return '어제';
+  const d = new Date(t);
+  const md = `${d.getMonth() + 1}월 ${d.getDate()}일`;
+  return d.getFullYear() === new Date(now).getFullYear() ? md : `${d.getFullYear()}년 ${md}`;
+}
+
+/* ───────── 다시 풀기 길 ───────── */
+const REVIEW_HREF = '#/practice/review';
+const REDO_HREF = { lips: '#/practice/lipread', speak: '#/practice/speak', talk: '#/practice/situation', play: '#/play' };
+/** 보기가 둘 이상이고 정답이 그 안에 있는 듣기 문항이면 복습 문제로 바로 풀 수 있다 */
+export const canQuiz = (it) => it.type === 'listen' && it.options.length >= 2 && it.options.includes(it.item);
+/** 다시 풀 곳: 풀 수 있는 듣기 문항은 그 문항 하나의 복습 문제, 그 밖은 그 유형의 연습 화면 */
+export const redoHref = (it) => (canQuiz(it) ? `${REVIEW_HREF}?go=1&k=${encodeURIComponent(it.key)}` : (REDO_HREF[it.type] || '#/practice/listen'));
+
 /* ───────── 이 기기의 하나뿐인 저장소 ───────── */
 let shared = null;
 export function reviewStore() {
