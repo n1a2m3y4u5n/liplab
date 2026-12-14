@@ -26,6 +26,8 @@ mkdir -p "$OUT/web" "$OUT/brand" "$OUT/app-assets" "$OUT/apps" "$OUT/packages" "
 # 2) 화면: 압축본(.gz/.br)은 서버가 직접 압축하므로 뺀다. 브랜드는 /brand/ 로 따로 낸다(deploy/stage.sh 와 같음)
 cp -r "$APP/dist/." "$OUT/web/"
 find "$OUT/web" -type f \( -name '*.gz' -o -name '*.br' \) -delete
+printf '/* 전시 모드 꺼짐(집 서버는 실제 서비스) */
+' > "$OUT/web/exhibit-config.js"   # 없으면 index.html 의 <script> 가 404 로 콘솔 오류
 cp -r "$APP/web/brand/." "$OUT/brand/"
 rm -rf "$OUT/brand/_tool" "$OUT/brand/brand.html"
 
