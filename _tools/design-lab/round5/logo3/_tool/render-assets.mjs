@@ -18,7 +18,7 @@ for (const p of PLAYWRIGHT_PATHS) {
 if (!playwright) throw new Error('Playwright not found');
 
 const OUT_ROOT = 'D:/work/liplab-next/_tools/design-lab/round5/logo3';
-const WEB_DIR = 'D:/work/liplab-next/_tools/design-lab/round5/web';
+const WEB_DIR = 'D:/work/liplab-next/apps/app/web';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',

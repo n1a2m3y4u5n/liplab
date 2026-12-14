@@ -7,8 +7,8 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/.." && pwd)"
 
 # ---- 바꿀 곳은 여기 변수뿐 -------------------------------------------------------------
-APP_DIR="${APP_DIR:-$REPO/_tools/design-lab/round5/web}"      # 앱 화면 원본(나중에 apps/app 으로 옮기면 여기만)
-BRAND_DIR="${BRAND_DIR:-$REPO/_tools/design-lab/round5/brand}" # index.html 이 ../brand/ 로 부르는 로고·아이콘
+APP_DIR="${APP_DIR:-$REPO/apps/app/web}"                       # 앱 화면 원본(12-14 apps/app/web 로 승격)
+BRAND_DIR="${BRAND_DIR:-$APP_DIR/brand}"                        # index.html 이 ./brand/ 로 부르는 로고·아이콘·글꼴
 ASSETS_DIR="${LIPLAB_DEV_ASSETS:-/d/work/liplab-dev-assets}"   # 개발용 파일(git 밖)
 MODEL_DIR="${LIPLAB_DGOP_DIR:-/d/work/models/dgop_ours}"       # 채점기 모델(aligner/, scorer/)
 GLBS=(mh_head_web mh_head_hq mh_head_lite mh_outfit_web mh_outfit_hq)  # 앱이 부르는 것만(practice-3d.js, index.html)
@@ -23,11 +23,11 @@ mkdir -p "$S/web" "$S/brand" "$S/dev/tts" "$S/dev/model" "$S/apps" "$S/packages"
 
 # 1) 앱 화면: 작업 폴더(_*)·스크린샷(shots)·문서·png/jpg 보드 제외
 cp -r "$APP_DIR/." "$S/web/"
-find "$S/web" -mindepth 1 -maxdepth 1 \( -name '_*' -o -name shots \) -exec rm -rf {} +
+find "$S/web" -mindepth 1 -maxdepth 1 \( -name '_*' -o -name shots -o -name dist -o -name node_modules \) -exec rm -rf {} +
 find "$S/web" -type f \( -name '*.md' -o -name '*.tmp' -o -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' -o -name '*.mjs' \) -delete
 find "$S/web" -type d -name '_*' -prune -exec rm -rf {} + 2>/dev/null || true
 cp -r "$BRAND_DIR/." "$S/brand/"
-rm -rf "$S/brand/_tool" "$S/brand/brand.html" "$S/brand/assets"
+rm -rf "$S/web/brand" "$S/brand/_tool" "$S/brand/brand.html"   # 브랜드는 /brand/ 로 따로 낸다(글꼴 assets 포함)
 # 브랜드 png 는 앱이 쓰는 것만 다시 넣는다(위에서 web 아래 png 만 지웠고 brand 는 그대로 둔다)
 
 # 2) 개발용 파일: 음성(m4a/ogg, 해시 이름만), 3D 얼굴(앱이 부르는 것만)

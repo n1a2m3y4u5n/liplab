@@ -6,7 +6,7 @@
 
 | 영역 | 상태 |
 |---|---|
-| 화면 | 실제로 쓰는 앱은 `_tools/design-lab/round5/web`(일반 자바스크립트 모듈, 빌드 없음). 새 디자인은 `new-design` 브랜치(피그마 'LipLab New'). 옛 React 앱 `apps/web`에는 Capacitor 껍데기(android·ios 폴더)만 있고 디자인은 폐기됨 |
+| 화면 | 실제로 쓰는 앱은 `apps/app/web`(일반 자바스크립트 모듈, 12-14 `_tools/design-lab/round5/web`에서 옮김. `apps/app`에서 `npm run build` → `apps/app/dist`). 새 디자인은 `new-design` 브랜치(피그마 'LipLab New'). 옛 React 앱 `apps/web`에는 Capacitor 껍데기(android·ios 폴더)만 있고 디자인은 폐기됨 |
 | 서버 | FastAPI(`apps/api`): 로그인·학습 기록·복습·청력·공유·숙제·개인정보·문장 생성. SQLite 1개, alembic 있음. 로그인은 쿠키(`credentials: 'same-origin'`) |
 | 채점기 | `apps/scorer` 말하기 참고 점수. 배포 서버 공유 CPU에서 첫 로딩 약 50초, 1회 약 1.8초 |
 | 배포 | liplab-dev.fly.dev에 전시 모드로 올라가 있음(한 대, 볼륨 1개, 백업 없음) |
