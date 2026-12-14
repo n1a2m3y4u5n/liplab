@@ -133,3 +133,5 @@ html:is([data-text-scale], [data-big-text]) .np-pair__set { flex-wrap: wrap; whi
   .np-cell { padding: 8px 12px; }
   .np-cell__name { font-size: var(--n-fs-sub); line-height: 1.25; }
 }
+
+@media (min-width: 600px) and (max-height: 760px) { .np-pairs { grid-auto-rows: minmax(clamp(96px, 16dvh, 192px), auto); gap: 12px; margin-top: 16px; } .np-steps { margin-top: 12px; } }

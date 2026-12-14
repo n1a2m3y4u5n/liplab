@@ -67,3 +67,19 @@ html:is([data-text-scale], [data-big-text]) .nt-week .n-day { width: auto; flex:
   .nt-page[data-state="offline"] .nt-top > .n-head { display: contents; }
   .nt-page[data-state="offline"] .n-head__me { order: 2; margin-left: 0; }
 }
+
+/* 한 화면 맞추기(PC·태블릿): 이번 주는 오늘 카드 옆에 두고, 낮은 화면에서는 간격을 줄인다 */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .nt-page { row-gap: 24px; }
+  .nt-week { grid-column: 2; grid-row: 2; align-self: start; }
+  .nt-clear { grid-column: 2; grid-row: 3; }
+}
+@media (min-width: 600px) and (max-height: 860px) {
+  .nt-page { row-gap: 20px; }
+  .nt-today { padding: 20px 24px; gap: 12px; }
+  .nt-today__sounds { gap: 8px; }
+  .nt-sound { padding: 8px 16px; }
+  .nt-sound .n-t-practice { font-size: var(--n-fs-title); }
+  .nt-top { margin-bottom: 0; }
+}
+@media (min-width: 600px) and (max-width: 1023.98px) and (orientation: portrait) { .nt-page { row-gap: 32px; } }
