@@ -7,6 +7,7 @@ from .modules.adaptive.models import Confusion, ItemRating, SkillEstimate, Stair
 from .modules.auth.models import (
     AppAuthCode,
     AuthIdentity,
+    EmailToken,
     AuthSession,
     LoginAttempt,
     OAuthState,
@@ -30,6 +31,7 @@ from .security.keyring import KeyRingEntry
 
 __all__ = [
     "AppAuthCode",
+    "EmailToken",
     "RefreshToken",
     "Attempt",
     "AuditLog",

@@ -54,6 +54,7 @@ class UserOut(ApiModel):
     status: str
     display_name: str | None = None
     has_password: bool = True
+    email_verified: bool = False
 
 
 class SessionOut(ApiModel):

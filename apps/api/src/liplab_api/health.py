@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import time
 from typing import Any
 
@@ -13,13 +14,13 @@ router = APIRouter(tags=["system"])
 SCORER_CACHE_S = 5.0
 
 
-async def scorer_state(request: Request) -> str:
+async def scorer_state(request: Request, max_age: float = SCORER_CACHE_S) -> str:
     """``ready`` | ``loading`` | ``down``. Cached a few seconds so a probe loop cannot hammer the scorer. A test double
     without ``health`` counts as ready."""
     state = request.app.state
     cached = getattr(state, "scorer_health_cache", None)
     now = time.monotonic()
-    if cached and now - cached[0] < SCORER_CACHE_S:
+    if cached and now - cached[0] < max_age:
         return cached[1]
     from .modules.speaking.scorer_client import scorer_for
 
@@ -27,6 +28,17 @@ async def scorer_state(request: Request) -> str:
     result = await client.health() if hasattr(client, "health") else "ready"
     state.scorer_health_cache = (now, result)
     return result
+
+
+async def wait_for_scorer(request: Request, wait_s: float) -> str:
+    """The scorer's state, waiting up to ``wait_s`` while it is still ``loading``/``warming`` (checked every half
+    second). Other states (ready, down) answer at once: a dead scorer is not worth waiting for."""
+    deadline = time.monotonic() + max(0.0, wait_s)
+    state = await scorer_state(request, max_age=0.5)
+    while state == "loading" and time.monotonic() < deadline:
+        await asyncio.sleep(0.25)
+        state = await scorer_state(request, max_age=0.5)
+    return state
 
 
 @router.get("/health")

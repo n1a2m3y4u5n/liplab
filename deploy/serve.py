@@ -7,6 +7,8 @@
   /               앱 화면(web/ 의 index.html, 같은 출처, 해시 라우팅)
   /brand/*        로고·아이콘(index.html 이 ./brand/ 로 부른다)
   /dev-model/*.glb 3D 얼굴(Range 지원)      /dev-tts/<16hex>.(m4a|ogg) 합성 음성(Range 지원)
+  /app-assets/manifest.json  앱이 처음 쓸 때 받을 파일 목록(배포 단계에서 LIPLAB_APP_ASSETS_DIR 에 넣는다, 저장소에는 없다)
+  위 세 경로는 앱 주소(LIPLAB_APP_ORIGINS)에 CORS 를 열고, 이어받기(Range→206·Content-Range)·Content-Length·ETag 를 낸다.
   /dev-sound, /dev-lips 는 폴더가 있을 때만(지금 앱은 부르지 않는다)
 
 왜 바깥에서 가르나: API 쪽 EdgeMiddleware 는 모든 응답에 API 용 CSP(style-src 'self', 인라인 스타일 금지)와
@@ -17,11 +19,13 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import json
 import mimetypes
 import os
 import re
 from pathlib import Path
 
+from starlette.exceptions import HTTPException
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.responses import PlainTextResponse
 from starlette.staticfiles import StaticFiles
@@ -42,6 +46,20 @@ HERE = Path(__file__).resolve().parent
 WEB = Path(os.environ.get("LIPLAB_WEB_DIR", HERE / "web"))
 BRAND = Path(os.environ.get("LIPLAB_BRAND_DIR", HERE / "brand"))
 DEV = Path(os.environ.get("LIPLAB_DEV_DIR", HERE / "dev"))
+APP_ASSETS = Path(os.environ.get("LIPLAB_APP_ASSETS_DIR", HERE / "app-assets"))
+
+
+def app_origins() -> frozenset[str]:
+    """LIPLAB_APP_ORIGINS (JSON list, same variable the API reads for its CORS) — the app's own web view addresses."""
+    raw = os.environ.get("LIPLAB_APP_ORIGINS")
+    try:
+        items = json.loads(raw) if raw else ["capacitor://localhost", "https://localhost"]
+    except ValueError:
+        items = []
+    return frozenset(str(o).rstrip("/") for o in items if o and o != "*")
+
+
+CORS_EXPOSE = b"Content-Length, Content-Range, Accept-Ranges, ETag"
 
 NO_CACHE = "no-cache"  # 항상 서버에 물어보되(ETag) 안 바뀌었으면 304
 DAY = "public, max-age=86400"
@@ -91,6 +109,7 @@ STATIC_HEADERS = [
 
 _TTS = re.compile(r"^[0-9a-f]{16}\.(m4a|ogg)$")
 _GLB = re.compile(r"^[a-z0-9_-]+\.glb$")
+_MANIFEST = re.compile(r"^manifest\.json$")
 _LIPS = re.compile(r"^[a-z0-9_-]+\.webp$")
 _SOUND = re.compile(r"^([0-9a-f]{16}\.(ogg|m4a)|noise/(ssn|babble)\.(ogg|m4a))$")
 
@@ -98,15 +117,35 @@ _SOUND = re.compile(r"^([0-9a-f]{16}\.(ogg|m4a)|noise/(ssn|babble)\.(ogg|m4a))$"
 class Static:
     """한 폴더를 내주는 정적 처리기: 파일 이름 검사, 캐시 정책, CSP 와 보안 머리글."""
 
-    def __init__(self, directory: Path, *, name_ok=None, cache=NO_CACHE, cache_for=None, html=False, csp: str) -> None:
+    def __init__(self, directory: Path, *, name_ok=None, cache=NO_CACHE, cache_for=None, html=False, csp: str,
+                 cors: frozenset[str] | None = None) -> None:
         self.dir = directory
+        self.cors = cors  # origins that may read this path from another origin (the app); None = same origin only
         self.name_ok = name_ok
         self.cache = cache
         self.cache_for = cache_for  # (path)->cache 문자열, 파일마다 다르게
         self.csp = csp.encode()
         self.files: ASGIApp | None = StaticFiles(directory=str(directory), html=html) if directory.is_dir() else None
 
+    def _allowed_origin(self, scope: Scope) -> bytes | None:
+        if not self.cors:
+            return None
+        origin = dict(scope.get("headers", [])).get(b"origin", b"").decode("latin-1").rstrip("/")
+        return origin.encode("latin-1") if origin in self.cors else None
+
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        origin = self._allowed_origin(scope)
+        if scope["method"] == "OPTIONS":  # preflight: a Range header makes the app's request non-simple
+            if origin is None:
+                await PlainTextResponse("forbidden", status_code=403)(scope, receive, send)
+                return
+            await PlainTextResponse("", status_code=204, headers={
+                "access-control-allow-origin": origin.decode("latin-1"), "vary": "Origin",
+                "access-control-allow-methods": "GET, HEAD, OPTIONS",
+                "access-control-allow-headers": "Range, If-Range, If-None-Match, If-Modified-Since",
+                "access-control-max-age": "86400", "cache-control": "no-store",
+            })(scope, receive, send)
+            return
         rel = scope["path"].lstrip("/")
         if self.files is None or (self.name_ok and not self.name_ok.match(rel)) or ".." in rel:
             await PlainTextResponse("not found", status_code=404)(scope, receive, send)
@@ -118,17 +157,24 @@ class Static:
                 headers = [(k, v) for k, v in message.get("headers", []) if k.lower() not in (b"cache-control", b"content-security-policy")]
                 headers.append((b"cache-control", (cache if message["status"] in (200, 206, 304) else "no-store").encode()))
                 headers.append((b"content-security-policy", self.csp))
+                if origin is not None:
+                    headers += [(b"access-control-allow-origin", origin), (b"vary", b"Origin"),
+                                (b"access-control-expose-headers", CORS_EXPOSE)]
                 have = {k.lower() for k, _ in headers}
                 headers.extend(h for h in STATIC_HEADERS if h[0] not in have)
                 message = {**message, "headers": headers}
             await send(message)
 
-        await self.files(scope, receive, send_h)
+        try:
+            await self.files(scope, receive, send_h)
+        except HTTPException as exc:  # StaticFiles raises (404 for a missing file, 405...) and expects a handler above it
+            await PlainTextResponse(exc.detail or "error", status_code=exc.status_code)(scope, receive, send_h)
 
 
 def build_app() -> ASGIApp:
     api = create_app()
     csp = static_csp()
+    cors = app_origins()
 
     def web_cache(rel: str) -> str:
         if rel.startswith("assets/"):  # 글꼴·아이콘: 바뀌는 일이 거의 없다
@@ -138,8 +184,9 @@ def build_app() -> ASGIApp:
     web = GZipMiddleware(Static(WEB, html=True, cache_for=web_cache, csp=csp), minimum_size=1024)
     routes: list[tuple[str, ASGIApp]] = [
         ("/brand/", Static(BRAND, cache=DAY, csp=csp)),
-        ("/dev-model/", Static(DEV / "model", name_ok=_GLB, cache=WEEK, csp=csp)),
-        ("/dev-tts/", Static(DEV / "tts", name_ok=_TTS, cache=LONG, csp=csp)),
+        ("/app-assets/", Static(APP_ASSETS, name_ok=_MANIFEST, cache=NO_CACHE, csp=csp, cors=cors)),
+        ("/dev-model/", Static(DEV / "model", name_ok=_GLB, cache=WEEK, csp=csp, cors=cors)),
+        ("/dev-tts/", Static(DEV / "tts", name_ok=_TTS, cache=LONG, csp=csp, cors=cors)),
         ("/dev-sound/", Static(DEV / "sound", name_ok=_SOUND, cache=DAY, csp=csp)),
         ("/dev-lips/", Static(DEV / "lips", name_ok=_LIPS, cache=DAY, csp=csp)),
     ]
@@ -155,8 +202,9 @@ def build_app() -> ASGIApp:
         if path == "/api" or path.startswith("/api/"):
             await api(scope, receive, send)
             return
-        if scope["method"] not in ("GET", "HEAD"):
-            await PlainTextResponse("method not allowed", status_code=405, headers={"allow": "GET, HEAD"})(scope, receive, send)
+        allowed = ("GET", "HEAD", "OPTIONS") if path.startswith(("/app-assets/", "/dev-model/", "/dev-tts/")) else ("GET", "HEAD")
+        if scope["method"] not in allowed:
+            await PlainTextResponse("method not allowed", status_code=405, headers={"allow": ", ".join(allowed)})(scope, receive, send)
             return
         for prefix, handler in routes:
             if path.startswith(prefix):

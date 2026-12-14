@@ -99,3 +99,42 @@ def test_dev_token_file(tmp_path):
     assert server.resolve_token({"LIPLAB_SCORER_TOKEN": "x" * 40}) == "x" * 40
     with pytest.raises(SystemExit):
         server.resolve_token({"LIPLAB_ENV": "prod"})
+
+
+def test_separate_machine_needs_a_token_and_can_bind_elsewhere(tmp_path):
+    env = {"LIPLAB_SCORER_BIND": "10.0.0.5", "LIPLAB_SCORER_TOKEN_FILE": str(tmp_path / "t")}
+    with pytest.raises(SystemExit):  # a scorer that listens beyond localhost never invents its own token
+        server.resolve_token(env)
+    assert server.resolve_token({**env, "LIPLAB_SCORER_TOKEN": "y" * 40}) == "y" * 40
+    cfg = server.Config.from_env({"LIPLAB_SCORER_BIND": "::", "LIPLAB_SCORER_TOKEN": "y" * 40})
+    assert cfg.bind == "::" and server.Config.from_env({"LIPLAB_SCORER_TOKEN": "y" * 40}).bind == "127.0.0.1"
+
+
+def test_ipv6_bind_for_a_private_network():
+    try:
+        s = server.ScorerServer(0, "t", None, {"status": "loading"}, host="::1")
+    except OSError:
+        pytest.skip("no IPv6 loopback here")
+    try:
+        assert s.address_family.name == "AF_INET6"
+    finally:
+        s.server_close()
+
+
+def test_warm_up_runs_the_whole_path_and_survives_noise_that_cannot_align():
+    from liplab_scorer import calibration
+    from liplab_scorer.__main__ import warm_up
+
+    calls = []
+
+    class Engine:
+        def log_probs(self, normalized):
+            calls.append(len(normalized))
+            import torch
+
+            frames = max(2, len(normalized) // 320)
+            lp = torch.log_softmax(torch.zeros(frames, len(jamo.VOCAB)), dim=-1)
+            return lp, lp
+
+    warm_up(Engine(), calibration.PLACEHOLDER, workers=2)
+    assert len(calls) == 6 and calls[0] < calls[-1]  # three lengths, once per worker

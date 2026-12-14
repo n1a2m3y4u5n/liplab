@@ -13,7 +13,7 @@ def test_page_is_plain_html_with_no_script_or_inline_style(h: Harness) -> None:
     assert "계정 삭제 요청" in html and 'action="/account/delete"' in html and 'type="email"' in html
     assert "<script" not in html.lower() and "style=" not in html.lower() and "<style" not in html.lower()
     assert "default-src 'self'" in r.headers["content-security-policy"]
-    css = h.client.get("/account/delete.css")
+    css = h.client.get("/account/page.css")
     assert css.status_code == 200 and css.headers["content-type"].startswith("text/css") and "Pretendard" in css.text
     assert "prefers-color-scheme" not in css.text and "gradient" not in css.text
     assert not re.search(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]", html + css.text)  # no emoji
@@ -24,6 +24,7 @@ def test_page_is_plain_html_with_no_script_or_inline_style(h: Harness) -> None:
 def test_api_request_is_recorded_without_the_address_and_deletes_nothing(h: Harness, user: User) -> None:
     r = h.client.post(API + "/account/delete-request", json={"email": user.email})
     assert r.status_code == 202 and r.json()["received"] is True
+    h.settle()
     rows = h.sql("SELECT status, user_id, email_bidx FROM deletion_requests")
     assert len(rows) == 1 and rows[0][0] == "received" and rows[0][1] is not None
     assert user.email.encode() not in h.raw_bytes()
@@ -32,6 +33,7 @@ def test_api_request_is_recorded_without_the_address_and_deletes_nothing(h: Harn
     assert ("account.delete_request",) in h.sql("SELECT action FROM audit_log")
     # the same address again today: same answer, no second row
     assert h.client.post(API + "/account/delete-request", json={"email": user.email}).status_code == 202
+    h.settle()
     assert h.sql("SELECT count(*) FROM deletion_requests")[0][0] == 1
 
 
@@ -39,6 +41,7 @@ def test_unknown_address_gets_the_same_answer(h: Harness, user: User) -> None:
     known = h.client.post(API + "/account/delete-request", json={"email": user.email})
     unknown = h.client.post(API + "/account/delete-request", json={"email": "nobody-here@example.com"})
     assert known.status_code == unknown.status_code == 202 and known.json() == unknown.json()
+    h.settle()
     assert sorted(r[0] is None for r in h.sql("SELECT user_id FROM deletion_requests")) == [False, True]
 
 
@@ -49,6 +52,7 @@ def test_bad_address_is_422(h: Harness) -> None:
 def test_form_post_shows_the_same_page_for_everyone(h: Harness, user: User) -> None:
     r = h.client.post("/account/delete", content=f"email={user.email}".encode(), headers={"Content-Type": "application/x-www-form-urlencoded"})
     assert r.status_code == 200 and "요청을 받았어요" in r.text and user.email not in r.text
+    h.settle()
     bad = h.client.post("/account/delete", content=b"email=oops", headers={"Content-Type": "application/x-www-form-urlencoded"})
     assert bad.status_code == 422 and "다시 확인" in bad.text
     assert h.sql("SELECT count(*) FROM deletion_requests")[0][0] == 1

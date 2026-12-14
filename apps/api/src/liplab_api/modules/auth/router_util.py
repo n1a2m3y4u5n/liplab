@@ -24,4 +24,5 @@ async def user_out(ctx: Ctx, user: User, email: str) -> UserOut:
         status=user.status,
         display_name=await user_display_name(ctx, user),
         has_password=bool(user.password_hash),
+        email_verified=user.email_verified_at is not None,
     )

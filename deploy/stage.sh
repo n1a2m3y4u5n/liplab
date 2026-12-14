@@ -17,7 +17,7 @@ WITH_SCORER="${WITH_SCORER:-1}"                                 # 0 이면 채�
 
 S="$HERE/_stage"
 rm -rf "$S"
-mkdir -p "$S/web" "$S/brand" "$S/dev/tts" "$S/dev/model" "$S/apps" "$S/packages"
+mkdir -p "$S/web" "$S/brand" "$S/dev/tts" "$S/dev/model" "$S/app-assets" "$S/apps" "$S/packages"
 
 [ -f "$APP_DIR/index.html" ] || { echo "앱 폴더에 index.html 이 없어요: $APP_DIR" >&2; exit 1; }
 
@@ -33,6 +33,9 @@ rm -rf "$S/web/brand" "$S/brand/_tool" "$S/brand/brand.html"   # 브랜드는 /b
 # 2) 개발용 파일: 음성(m4a/ogg, 해시 이름만), 3D 얼굴(앱이 부르는 것만)
 for f in "$ASSETS_DIR"/tts-ming/*.m4a "$ASSETS_DIR"/tts-ming/*.ogg; do cp "$f" "$S/dev/tts/"; done
 for g in "${GLBS[@]}"; do cp "$ASSETS_DIR/mh-glb/$g.glb" "$S/dev/model/"; done
+
+# 2b) 앱이 처음 쓸 때 받을 파일 목록: apps/app/tools/make-asset-manifest.mjs 가 만든 것을 LIPLAB_APP_MANIFEST 로 알려 주면 넣는다(저장소에는 없다)
+if [ -n "${LIPLAB_APP_MANIFEST:-}" ] && [ -f "$LIPLAB_APP_MANIFEST" ]; then cp "$LIPLAB_APP_MANIFEST" "$S/app-assets/manifest.json"; fi
 
 # 3) API(.env·가상환경·DB·시험·캐시 제외), 콘텐츠
 cp -r "$REPO/apps/api" "$S/apps/api"
