@@ -279,7 +279,7 @@ export async function syncAttempts(deps = {}) {
     const st = readSync();
     const base = `/learners/${encodeURIComponent(me.id)}/attempts`;
     // 1) 올리기: 100개씩
-    const fresh = (s.attempts || []).filter((a) => a.t > (st.upTo || 0));
+    const fresh = (s.attempts || []).filter((a) => !a.onServer); // 서버에서 받아 온 기록(onServer)은 다시 올리지 않는다
     for (let i = 0; i < fresh.length; i += 100) {
       const chunk = fresh.slice(i, i + 100);
       let r = await call(base, { method: 'POST', body: { attempts: chunk } }); // eslint-disable-line no-await-in-loop
@@ -292,8 +292,8 @@ export async function syncAttempts(deps = {}) {
         }
       }
       if (!r.ok) return 'fail';
-      st.upTo = Math.max(st.upTo || 0, ...chunk.map((a) => a.t));
-      writeSync(st);
+      chunk.forEach((a) => { a.onServer = true; }); // 올렸거나 서버가 거절한 기록은 다시 올리지 않는다(같은 시각의 기록도 빠지지 않게 시각 대신 표시로)
+      save();
     }
     // 2) 받기: 최근 90일, 받은 순서의 커서 뒤부터
     const have = new Set((s.attempts || []).map((a) => a.id));
@@ -302,7 +302,7 @@ export async function syncAttempts(deps = {}) {
       const q = st.cursor ? `?after=${encodeURIComponent(st.cursor)}&limit=200` : `?since=${Date.now() - ATTEMPT_DAYS * 86400000}&limit=200`;
       const r = await call(`${base}${q}`); // eslint-disable-line no-await-in-loop
       if (!r.ok) return 'fail';
-      for (const a of r.data?.items || []) if (!have.has(a.id)) { have.add(a.id); (s.attempts || (s.attempts = [])).push(a); added += 1; }
+      for (const a of r.data?.items || []) if (!have.has(a.id)) { have.add(a.id); (s.attempts || (s.attempts = [])).push({ ...a, onServer: true }); added += 1; }
       if (r.data?.nextCursor) st.cursor = r.data.nextCursor;
       writeSync(st);
       if (!r.data?.hasMore) break;

@@ -28,12 +28,13 @@ assert.ok(attemptsOfDay(day).some((a) => a.id === 'a-remote-1')); // 다른 기�
 // 다시 하면 올릴 것이 없고, 받은 기록은 겹치지 않는다
 posted = [];
 assert.equal(await syncAttempts({ api, ensureLearner: async () => ({ id: 'L1' }) }), 'ok');
-assert.deepEqual(posted.filter((a) => !a.id.startsWith('a-remote')).length, 0);
+assert.equal(posted.length, 0); // 받아 온 기록(a-remote-1)도 다시 올리지 않는다
 assert.equal(attemptsOfDay(day).filter((a) => a.id === 'a-remote-1').length, 1);
 // 로그인 안 했거나 서버가 안 되면 기기 안에 그대로
 assert.equal(await syncAttempts({ api, ensureLearner: async () => ({ reason: 'login' }) }), 'skip');
 assert.equal(await syncAttempts({ api: async () => ({ ok: false, status: 0, down: true }), ensureLearner: async () => ({ id: 'L1' }) }), 'fail');
 // 한 기록이 422 로 거절돼도 나머지는 올라가고, 오래 둔 문항의 ms 는 한 시간으로 줄여 보낸다
+await new Promise((r) => setTimeout(r, 5)); // 앞 기록과 같은 시각이 되지 않게
 logAttempt({ kind: 'listen', item: '가', chosen: '가', ok: true, ms: 9_000_000, options: ['가', '나'] });
 logAttempt({ kind: 'listen', item: '다', chosen: '다', ok: true, options: ['다', '라'] });
 const sent = []; let batchTried = 0;
