@@ -86,6 +86,7 @@ def main() -> None:
         "loadSeconds": info.load_seconds,
         "warmupSeconds": warm,
         "threads": info.threads,
+        "device": info.device,
         "rssMb": rss_mb(),
     })
     from . import recheck
@@ -93,8 +94,8 @@ def main() -> None:
     rp = recheck.load_params() if recheck.enabled() else None
     health["recheck"] = rp.version if rp else "off"
     server.pool = Pool(engine, workers=cfg.workers, queue=cfg.queue, lead_trim=cfg.lead_trim, table=table, recheck_params=rp)
-    log.info("ready: load %.2fs, warm-up %.2fs, threads %d, workers %d, rss %s MB", info.load_seconds, warm, info.threads,
-             server.pool.workers, health["rssMb"])
+    log.info("ready: load %.2fs, warm-up %.2fs, device %s, threads %d, workers %d, rss %s MB", info.load_seconds, warm,
+             info.device, info.threads, server.pool.workers, health["rssMb"])
     try:
         while True:
             time.sleep(1)  # interruptible by Ctrl+C on Windows, unlike Event.wait()

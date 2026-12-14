@@ -62,12 +62,40 @@ async function freshCsrf(signal?: AbortSignal): Promise<string | null> {
   return csrf;
 }
 
-export type ScoreRequest = { learnerId: string; wav: ArrayBuffer; text: string; signal?: AbortSignal; timeoutMs?: number };
+export type ScoreRequest = {
+  learnerId: string; wav: ArrayBuffer; text: string; signal?: AbortSignal; timeoutMs?: number;
+  /** the server's line is full: called with the seconds it asked us to wait before the one automatic retry */
+  onWait?: (seconds: number) => void;
+};
 
-export async function requestScore({ learnerId, wav, text, signal, timeoutMs = 12_000 }: ScoreRequest): Promise<ScoreOutcome> {
+/** A busy answer that asks for at most this long is waited out once (with "잠시 기다려요 n초" on the card). */
+export const MAX_AUTO_WAIT_S = 12;
+
+/** `waitS` from the problem body (the API's queue estimate), else Retry-After; null when neither is usable. */
+export function busyWaitSeconds(body: unknown, retryAfter: string | null): number | null {
+  const fromBody = isObj(body) ? num(body.waitS) : null;
+  const fromHeader = retryAfter !== null && /^\d+$/.test(retryAfter.trim()) ? Number(retryAfter.trim()) : null;
+  const s = fromBody ?? fromHeader;
+  return s !== null && s >= 0 ? Math.max(1, Math.ceil(s)) : null;
+}
+
+function pause(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    const t = setTimeout(done, ms);
+    function done() {
+      clearTimeout(t);
+      signal?.removeEventListener('abort', done);
+      resolve();
+    }
+    signal?.addEventListener('abort', done, { once: true });
+  });
+}
+
+export async function requestScore({ learnerId, wav, text, signal, timeoutMs = 12_000, onWait }: ScoreRequest): Promise<ScoreOutcome> {
   if (isNative) return { kind: 'native' };
   const url = `${API_V1}/learners/${encodeURIComponent(learnerId)}/speaking/check?${new URLSearchParams({ text })}`;
-  for (let attempt = 0; attempt < 2; attempt++) {
+  let waited = false;
+  for (let attempt = 0; attempt < 3; attempt++) {
     let res: Response;
     const ctrl = new AbortController();
     const relay = () => ctrl.abort();
@@ -97,7 +125,19 @@ export async function requestScore({ learnerId, wav, text, signal, timeoutMs = 1
     if (res.status === 401) return { kind: 'signed-out' };
     if (res.status === 429) return { kind: 'limited' };
     if (res.status === 403 && code === 'QUOTA_EXCEEDED') return { kind: 'quota' };
-    if (res.status === 503) return { kind: 'abstain', reason: 'busy' };
+    if (res.status === 503) {
+      // The scoring line is full. If the server says the wait is short, wait it out once (the card shows the
+      // seconds) instead of asking the learner to read the sentence again.
+      const wait = code === 'SCORER_BUSY' ? busyWaitSeconds(body, res.headers.get('retry-after')) : null;
+      if (!waited && wait !== null && wait <= MAX_AUTO_WAIT_S) {
+        waited = true;
+        onWait?.(wait);
+        await pause(wait * 1000, signal);
+        if (signal?.aborted) return { kind: 'abstain', reason: 'busy' };
+        continue;
+      }
+      return { kind: 'abstain', reason: 'busy' };
+    }
     if (res.status === 422 && code === 'INVALID_AUDIO') return { kind: 'abstain', reason: 'bad_audio' };
     if (res.status === 404) return { kind: 'signed-out' }; // learner not on this account any more
     return UNAVAILABLE;
