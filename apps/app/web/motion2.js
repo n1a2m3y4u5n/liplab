@@ -201,6 +201,10 @@ export function runRouteTransition(view, prevRoute, nextRoute, doDomSwap) {
     clearFallbackClasses();
     delete document.documentElement.dataset.moDir;
     swap();
+    // 같은 화면을 다시 그릴 때(로그인 확인이 로그인 화면으로 되돌림, 같은 주소 다시 열기): 예전 등장 효과(투명→불투명)가
+    // 다시 돌면 같은 화면이 한 프레임 하얘졌다 나타난다(운영 liplab.app 60fps 녹화로 잡음). 등장 없이 그대로 바꿔 끼운다
+    view.classList.add('mo-vt-swapped', 'mo-vt-fresh');
+    window.setTimeout(() => view.classList.remove('mo-vt-fresh'), 600);
     return;
   }
 
