@@ -104,7 +104,7 @@ _SHELL = """<!doctype html>
 <main class="wrap" id="doc">
 {body}
 </main>
-<footer class="foot"><div class="wrap"><p>립랩은 듣기·말하기 연습 앱이에요. 의료기기가 아니며 진단이나 치료를 하지 않아요.</p><p><a href="/terms">이용약관</a> · <a href="/privacy"><strong>개인정보 처리방침</strong></a> · <a href="/contact">문의하기</a> · <a href="/account/delete">계정 삭제 요청</a></p></div></footer>
+<footer class="foot"><div class="wrap"><p>립랩은 듣기·말하기 연습 앱이에요. 의료기기가 아니며 진단이나 치료를 하지 않아요.</p><p><a href="/terms">이용약관</a> · <a href="/privacy"><strong>개인정보 처리방침</strong></a> · <a href="/contact">문의하기</a> · <a href="/account/delete">계정 삭제</a></p></div></footer>
 </body>
 </html>
 """

@@ -50,6 +50,7 @@ td:first-child{font-weight:600}
 .versions li{margin:.75rem 0}
 .tag{display:inline-block;margin-left:.5rem;padding:0 .5rem;border:1px solid var(--line);border-radius:999px;font-size:.8125rem;color:var(--ink-2)}
 .note{color:var(--ink-2);font-size:.9375rem}
+.addr{word-break:break-all;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .foot{margin-top:3rem;border-top:1px solid var(--line);color:var(--ink-2);font-size:.875rem;padding:1.5rem 0 2.5rem}
 .foot p{margin:.25rem 0}
 .foot strong{font-weight:700;color:var(--ink)}
