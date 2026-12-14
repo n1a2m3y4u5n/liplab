@@ -594,3 +594,6 @@ html.is-kb .toast-stack { bottom: 20px !important; }
 .n-empty.is-small .n-empty__t { font-size: var(--n-fs-card); }
 /* 창 안 글 링크: 밑줄+파랑으로 링크임을 보인다(동의 창 처리방침 보기) */
 .n-win__link { color: var(--n-blue); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; font-weight: 600; }
+/* 창 안 항목 목록(사용 기록 동의): 항목 사이 10px, 머리말 굵게 본문 색 */
+.n-win__points { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; color: var(--n-ink-sub); font-size: var(--n-fs-body); font-weight: 500; line-height: 1.5; letter-spacing: -0.025em; }
+.n-win__points b { color: var(--n-ink); font-weight: 700; margin-right: 2px; }
