@@ -130,3 +130,8 @@
 /* 말하기: 알림이 아래쪽 단추를 가리지 않게 말하기 자리 위에 띄운다 */
 .app[data-screen="P5"][data-layout="focus"] ~ .toast-stack { bottom: calc(var(--n-safe-b) + 172px) !important; }
 @media (min-width: 600px) { .app[data-screen="P5"][data-layout="focus"] ~ .toast-stack { bottom: calc(var(--n-safe-b) + 212px) !important; } }
+
+/* 낮은 화면에서도 짝 목록이 한 화면에 */
+@media (min-width: 600px) and (max-height: 760px) { .nrev-pairs { grid-auto-rows: minmax(clamp(110px, 20dvh, 240px), 1fr); gap: 12px; } .nrev-pair { gap: 8px; padding: 8px; } }
+
+@media (min-width: 600px) and (max-height: 1100px) { .nspk-act { min-height: 96px; gap: 12px; } }

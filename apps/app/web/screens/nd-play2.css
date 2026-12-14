@@ -370,3 +370,16 @@ html:is([data-text-scale], [data-big-text]) .np2-riddle .n-choose .n-answers:has
   .np2-riddle .n-choose .n-answers:has(~ .np2-rankbtns), html:is([data-text-scale], [data-big-text]) .np2-riddle .n-choose .n-answers:has(~ .np2-rankbtns) { grid-auto-rows: 120px; }
   .np2-ask__h.is-on ~ .np2-qs .np2-q { min-height: 72px; }
 }
+
+/* 한 화면 맞추기: 그림은 칸 높이에 맞춰 줄어들고 칸을 밀어내지 않는다 */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .np2-start__art { position: relative; overflow: hidden; }
+  .np2-start__art > svg { position: absolute; inset: 0; }
+}
+
+/* 낮은 화면(작업표시줄·주소창이 있는 노트북): 오른쪽 칸 큰 글자와 간격을 줄인다 */
+@media (min-width: 600px) and (max-height: 760px) {
+  .np2-record__v { font-size: var(--n-fs-title); line-height: 1.2; }
+  .np2-start .n-choose { gap: 8px; padding-top: 16px; padding-bottom: 16px; }
+  .np2-facts > li { min-height: 40px; padding: 4px 0; }
+}

@@ -551,3 +551,26 @@ html.is-kb .toast-stack { bottom: 20px !important; }
 .n-playbtn.is-playing .n-round__go { display: none; }
 @media (min-width: 600px) { .n-done__big { gap: 16px; } .n-bars { gap: 8px; height: 180px; } .n-done__sum { gap: 20px; padding-top: 80px; } .n-done__unit { font-size: var(--n-fs-title); line-height: 1.28; letter-spacing: -0.045em; } .n-playline { min-height: 97px; } .n-done__side > h2 + * { margin-top: 20px; } }
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .n-done .n-stage { flex: 1; } .n-done .n-choose { padding-top: 48px; } .n-done__acts { flex-direction: column; } .n-done__acts > * { flex: 0 0 auto; } }
+
+/* 낮은 화면(노트북 작업표시줄·주소창이 있는 높이): 위·아래 여백을 줄여 한 화면에 더 들어오게 */
+@media (min-width: 600px) and (max-height: 820px) {
+  :root { --n-top: 28px; }
+  .n-page { padding-bottom: calc(var(--n-tabs-h) + var(--n-safe-b) + 16px); }
+}
+@media (min-width: 1024px) and (orientation: landscape) and (max-height: 820px), (min-width: 1367px) and (max-height: 820px) { .n-page { padding-bottom: 24px; } }
+
+/* 문제 화면: 낮은 화면에서는 보기 칸 높이와 위·아래 여백을 화면 높이에 맞춰 줄인다 */
+@media (min-width: 600px) and (max-height: 1100px) {
+  .n-answers.is-two { grid-auto-rows: minmax(clamp(120px, 22dvh, 280px), 1fr); }
+  .n-answers.is-four { grid-auto-rows: minmax(clamp(88px, 13dvh, 160px), 1fr); }
+  .n-stage { padding-bottom: 24px; }
+  .n-choose { padding-top: 24px; padding-bottom: calc(var(--n-safe-b) + 24px); }
+  .n-stage__q { margin-top: 12px; }
+  .n-stage__mid { padding-top: 12px; }
+}
+
+@media (min-width: 600px) and (max-height: 860px) {
+  .n-done .n-choose { padding-top: 24px; padding-bottom: 24px; gap: 8px; }
+  .n-done .n-row { min-height: 56px; }
+  .n-done__acts { gap: 8px; }
+}
