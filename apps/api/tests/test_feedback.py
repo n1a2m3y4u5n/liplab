@@ -213,6 +213,45 @@ def test_purge_expired_keeps_the_one_year_promise(h: Harness, tmp_path: Path, ca
     assert "지운 피드백 0건" in capsys.readouterr().out
 
 
+def test_ai_report_keeps_generated_lines_sealed_and_validates(h: Harness, capsys) -> None:
+    """생성형 AI 대화 신고(플레이 정책): 대화 id·신고된 문장·이유, 문장은 암호화, 내보내기·운영 명령에 따로 보인다."""
+    u = _signed_in(h)
+    lines = "손님: 어서 오세요\n나: 따뜻한 커피 주세요 비밀생성문장"
+    ok = u.post("/feedback", {"kind": "ai_report", "reason": "inappropriate", "itemId": "talk:abc123", "context": lines,
+                              "body": "말투가 이상해요", "practiceKind": "talk", "entry": "ai", "screen": "/practice/my-situation/play"})
+    assert ok.status_code == 201, ok.text
+    assert u.post("/feedback", {"kind": "ai_report", "reason": "other", "itemId": "talk:abc123"}).status_code == 201  # 문장·한 줄 없이도
+    for bad in (
+        {"kind": "ai_report", "reason": "sound", "itemId": "x"},  # 문제 알리기 이유는 안 됨
+        {"kind": "ai_report", "reason": "wrong_content"},  # 대화 id 필요
+        {"kind": "ai_report", "itemId": "x"},  # 이유 필요
+        {"kind": "problem", "reason": "inappropriate", "itemId": "x"},  # AI 신고 이유는 문제 알리기에 안 됨
+        {"kind": "problem", "reason": "sound", "itemId": "x", "context": "x"},  # context 는 ai_report 만
+        {"kind": "ai_report", "reason": "other", "itemId": "x", "context": "가" * 4001},
+    ):
+        assert u.post("/feedback", bad).status_code == 422, bad
+    raw = h.sql("SELECT context_enc, body_enc FROM feedback WHERE kind = 'ai_report' ORDER BY created_at, id")
+    assert "비밀생성문장" not in "".join(str(c) for row in raw for c in row)
+    assert h.sql("SELECT count(*) FROM key_ring WHERE owner_type = 'feedback'") == [(1,)]  # 문장·글이 있는 한 건만 키
+    ex = u.post("/me/export").json()["feedback"]
+    assert ex[0]["context"] == lines and ex[0]["body"] == "말투가 이상해요" and ex[1]["context"] is None
+
+    # 운영: ai 명령은 ai_report 만, 문제 알리기·연습 끝 집계에는 섞이지 않는다
+    u.post("/feedback", {"kind": "problem", "reason": "sound", "itemId": "listen:L3-4:소"})
+    assert tool.main(["ai"], settings=h.settings) == 0
+    out = capsys.readouterr().out
+    assert "AI 대화 신고 2건" in out and "부적절함 1건" in out and "기타 1건" in out and "talk:abc123  2건" in out
+    assert "생성 문장: 손님: 어서 오세요 나: 따뜻한 커피 주세요 비밀생성문장" in out and "listen:L3-4:소" not in out
+    assert tool.main(["screens"], settings=h.settings) == 0
+    assert "talk:abc123" not in capsys.readouterr().out  # 문제 알리기 상위 문항에 안 섞임
+    today = utcnow().astimezone(KST).date()
+    assert tool.main(["digest", "--out", str(h.db_path.parent / "dg"), "--day", today.isoformat()], settings=h.settings) == 0
+    md = (h.db_path.parent / "dg" / f"feedback-{today.isoformat()}.md").read_text(encoding="utf-8")
+    assert "## AI 대화 신고" in md and "> 나: 따뜻한 커피 주세요 비밀생성문장" in md and "한 줄: 말투가 이상해요" in md
+    # 계정 삭제 때 문장 키도 같이 파기
+    assert u.delete("/me", {"password": PASSWORD}).status_code == 202
+
+
 # ---- summaries (pure) -----------------------------------------------------------------------------------------------
 T0 = datetime(2026, 12, 14, 3, 0, tzinfo=timezone.utc)
 

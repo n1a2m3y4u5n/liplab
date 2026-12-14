@@ -8,14 +8,15 @@
 
 | 필드 | 뜻 |
 |---|---|
-| `kind` | `practice` 연습 끝 그림 · `general` 자유 의견 · `problem` 문제 알리기 |
+| `kind` | `practice` 연습 끝 그림 · `general` 자유 의견 · `problem` 문제 알리기 · `ai_report` AI가 만든 대화 신고(플레이 정책: 생성형 AI 콘텐츠는 앱 안 신고 경로 필수) |
 | `mood` | 1 어려웠어요 · 2 적당해요 · 3 쉬웠어요. `practice` 는 필수 |
 | `body` | 글 1~1000자(앞뒤 공백 뺌, 공백만이면 422). `general` 은 필수 |
-| `reason` | `sound` `wrong_answer` `picture` `other`. `problem` 은 필수, 다른 종류에서 보내면 422 |
+| `reason` | `problem`: `sound` `wrong_answer` `picture` `other` · `ai_report`: `inappropriate` `wrong_content` `other`. 각각 필수, 다른 종류에서 보내거나 이유가 안 맞으면 422 |
 | `screen` | 화면 경로(예 `/practice/listen`). `?`·`#` 뒤는 서버가 버려요 |
 | `itemId` | 문항 id(예 `listen:L3-4:소`). `problem` 은 `itemId` 또는 `screen` 중 하나 필수 |
 | `practiceKind` | `listen` `lips` `speak` `talk` `review` |
-| `entry` | 어디서 열었는지: `done` `today` `menu` `sidebar` `problem` |
+| `entry` | 어디서 열었는지: `done` `today` `menu` `sidebar` `problem` `ai` |
+| `context` | `ai_report` 만: 신고된 생성 문장(대화 전체, 신고한 자리 ▶, 4000자). 암호화 저장(`context_enc`, 마이그레이션 `0017`) |
 | `appBuild` | 앱 빌드(32자) |
 | `includeDevice`, `device` | `includeDevice:true` 일 때만 `device`(`kind` `platform` `osVersion` `appVersion` `locale`)를 저장해요. false 면 받아도 버려요 |
 
@@ -41,6 +42,7 @@ python -m liplab_api.tools.feedback recent [--n 20] [--kind practice|general|pro
 python -m liplab_api.tools.feedback mood [--days 30]
 python -m liplab_api.tools.feedback screens [--days 30]
 python -m liplab_api.tools.feedback digest [--out DIR] [--day YYYY-MM-DD]
+python -m liplab_api.tools.feedback ai [--days 30] [--n 20]   # AI 대화 신고만: 이유별·대화별 건수, 최근 신고(대화 id·생성 문장·한 줄)
 python -m liplab_api.tools.feedback purge-expired   # 보관 기간이 지난 피드백·키 삭제(건수만 출력)
 ```
 
@@ -58,3 +60,7 @@ schtasks /Create /SC DAILY /ST 00:10 /TN "liplab-feedback-digest" /TR "cmd /c cd
 # 크론(서버 시간이 서울일 때)
 10 0 * * *  cd /path/to/apps/api && .venv/bin/python -m liplab_api.tools.feedback digest
 ```
+
+## AI 대화 신고 (`kind=ai_report`)
+
+'내 상황 만들기'·상황 대화 화면 위 줄의 **이 대화 알리기** → 부적절해요 / 틀린 내용이에요 / 기타 + 선택 한 줄. `itemId` 는 대화 번호(장소 대화 `talk:place:<장소>:<길이>:<변형>`, 내 상황 `talk:gen:<대화 글 지문 8자>`), `context` 에 대화 문장이 자동으로 붙어요(창에 "이 대화의 문장이 함께 가요" 안내). 운영자는 `tools.feedback ai` 와 하루 요약의 'AI 대화 신고' 칸에서 따로 봐요(문제 알리기·연습 끝 집계에는 섞이지 않아요).

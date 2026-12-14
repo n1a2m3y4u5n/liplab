@@ -3,6 +3,7 @@
   python -m liplab_api.tools.feedback recent [--n 20] [--kind practice|general|problem]
   python -m liplab_api.tools.feedback mood [--days 30]          # 연습 끝 그림 3단계 비율, 연습 종류별
   python -m liplab_api.tools.feedback screens [--days 30]       # 화면별 건수·종류·평균 그림, 문제 알리기 문항 상위 10
+  python -m liplab_api.tools.feedback ai [--days 30] [--n 20]   # AI 대화 신고(kind=ai_report)만: 이유별·대화별 건수와 최근 신고(대화 id·신고된 생성 문장·한 줄)
   python -m liplab_api.tools.feedback digest [--out DIR] [--day 2026-12-14]   # 그날(서울 시간) 요약 파일, 기본 어제 (먼저 보관 기간이 지난 것을 지움)
   python -m liplab_api.tools.feedback purge-expired                           # 보관 기간(기본 1년)이 지난 피드백과 그 키를 지움. 처리방침의 '최대 1년 보관'을 지키는 명령
 
@@ -39,8 +40,8 @@ DIGEST_ENV = "LIPLAB_FEEDBACK_DIGEST_DIR"
 DEFAULT_DIGEST_DIR = API_ROOT / "var" / "feedback-digest"
 MAX_DIGEST_NOTES = 30
 UNREADABLE = "(글을 풀 수 없어요)"
-KIND_LABELS = {"practice": "연습 끝", "general": "의견", "problem": "문제 알리기"}
-REASON_LABELS = {"sound": "소리", "wrong_answer": "정답", "picture": "그림", "other": "기타"}
+KIND_LABELS = {"practice": "연습 끝", "general": "의견", "problem": "문제 알리기", "ai_report": "AI 대화 신고"}
+REASON_LABELS = {"sound": "소리", "wrong_answer": "정답", "picture": "그림", "inappropriate": "부적절함", "wrong_content": "틀린 내용", "other": "기타"}
 
 
 @dataclass(frozen=True)
@@ -55,6 +56,7 @@ class Row:
     item_id: str | None = None
     practice_kind: str | None = None
     body: str | None = None
+    context: str | None = None  # ai_report: 신고된 생성 문장
 
 
 # ---- pure summaries (no DB) ----------------------------------------------------------------------------------------
@@ -97,6 +99,14 @@ def screen_summary(rows: list[Row], top_items: int = 10) -> dict[str, Any]:
     return {"screens": screens, "problem_items": [{"item_id": i, "n": n} for i, n in top]}
 
 
+def ai_summary(rows: list[Row], top_items: int = 10) -> dict[str, Any]:
+    """AI 대화 신고만(kind=ai_report): 이유별, 대화(item id)별 건수 상위."""
+    rep = [r for r in rows if r.kind == "ai_report"]
+    reasons = Counter(r.reason or "-" for r in rep)
+    items = sorted(Counter(r.item_id for r in rep if r.item_id).items(), key=lambda kv: (-kv[1], kv[0]))[:top_items]
+    return {"total": len(rep), "reasons": dict(sorted(reasons.items())), "items": [{"item_id": i, "n": n} for i, n in items]}
+
+
 def kst_day_bounds(day: date) -> tuple[datetime, datetime]:
     """[start, end) of a Seoul calendar day as UTC instants."""
     start = datetime(day.year, day.month, day.day, tzinfo=KST)
@@ -123,11 +133,12 @@ def _one_line(text: str | None, n: int) -> str:
 
 def recent_line(r: Row) -> str:
     kind = KIND_LABELS.get(r.kind, r.kind)
-    if r.kind == "problem" and r.reason:
+    if r.kind in ("problem", "ai_report") and r.reason:
         kind += f"·{REASON_LABELS.get(r.reason, r.reason)}"
-    return "  ".join([
-        _kst(r.at), kind, _mood_text(r.mood), r.screen or "-", r.item_id or "-", _one_line(r.body, 80),
-    ]).rstrip()
+    parts = [_kst(r.at), kind, _mood_text(r.mood), r.screen or "-", r.item_id or "-", _one_line(r.body, 80)]
+    if r.kind == "ai_report":
+        parts.append("생성 문장: " + _one_line(r.context, 80))
+    return "  ".join(parts).rstrip()
 
 
 def _mood_lines(m: dict[str, Any]) -> list[str]:
@@ -157,18 +168,40 @@ def render_screens(summary: dict[str, Any]) -> str:
     return "\n".join(lines) or "아직 피드백이 없어요."
 
 
+def render_ai(summary: dict[str, Any], rows: list[Row] | None = None, n: int = 20) -> str:
+    if not summary["total"]:
+        return "AI 대화 신고가 아직 없어요."
+    lines = [f"AI 대화 신고 {summary['total']}건: " + " · ".join(f"{REASON_LABELS.get(k, k)} {v}건" for k, v in summary["reasons"].items())]
+    if summary["items"]:
+        lines += ["", "신고가 많은 대화"] + [f"  {p['item_id']}  {p['n']}건" for p in summary["items"]]
+    recent = sorted((r for r in rows or [] if r.kind == "ai_report"), key=lambda r: r.at, reverse=True)[:n]
+    if recent:
+        lines += ["", "최근 신고"] + [f"  {recent_line(r)}" for r in recent]
+    return "\n".join(lines)
+
+
 def render_digest(day: date, rows: list[Row]) -> str:
     """The day's markdown: counts, mood shares, per-screen, top problem items, then up to 30 notes with words."""
     mood = mood_summary(rows)
     scr = screen_summary(rows)
     kinds = Counter(r.kind for r in rows)
     out = [f"# 피드백 요약 {day.isoformat()} (서울 시간)", "", f"- 건수 {len(rows)}건: " + (", ".join(f"{KIND_LABELS[k]} {kinds[k]}" for k in KIND_LABELS if kinds[k]) or "없음"), ""]
+    ai = ai_summary(rows)
     out += ["## 연습 끝 그림", ""] + [f"- {ln}" for ln in render_mood(mood).splitlines()] + [""]
     out += ["## 화면별", ""]
     out += [f"- {ln}" for ln in render_screens({"screens": scr["screens"], "problem_items": []}).splitlines()] if scr["screens"] else ["- 없음"]
     out += ["", "## 문제 알리기 상위 문항", ""]
     out += [f"- {p['item_id']}: {p['n']}건" for p in scr["problem_items"]] or ["- 없음"]
-    noted = sorted((r for r in rows if r.body), key=lambda r: r.at)
+    out += ["", "## AI 대화 신고", ""]
+    if ai["total"]:
+        out += [f"- {ai['total']}건: " + " · ".join(f"{REASON_LABELS.get(k, k)} {v}건" for k, v in ai["reasons"].items())]
+        for r in sorted((r for r in rows if r.kind == "ai_report"), key=lambda r: r.at)[:MAX_DIGEST_NOTES]:
+            out += ["", f"### {_kst(r.at)} · {REASON_LABELS.get(r.reason or '', r.reason or '-')} · {r.item_id or '-'}", "", *("> " + ln for ln in (r.context or "(생성 문장 없음)").splitlines() or [""])]
+            if r.body:
+                out += ["", f"한 줄: {r.body}"]
+    else:
+        out.append("- 없음")
+    noted = sorted((r for r in rows if r.body and r.kind != "ai_report"), key=lambda r: r.at)
     out += ["", f"## 글이 있는 것 ({min(len(noted), MAX_DIGEST_NOTES)}/{len(noted)}건)", ""]
     for r in noted[:MAX_DIGEST_NOTES]:
         head = f"{_kst(r.at)} · {KIND_LABELS.get(r.kind, r.kind)} · {r.screen or '-'}"
@@ -205,13 +238,18 @@ async def load_rows(
         keys = KeyRing(db, provider)
         out = []
         for f in found:
-            body = None
+            body = context = None
             if with_body and f.body_enc is not None:
                 try:
                     body = await keys.open(OWNER_FEEDBACK, f.id, "feedback", "body_enc", f.id, f.body_enc)
                 except CryptoError:
                     body = UNREADABLE
-            out.append(Row(f.created_at, f.kind, f.mood, f.reason, f.screen, f.item_id, f.practice_kind, body))
+            if with_body and f.context_enc is not None:
+                try:
+                    context = await keys.open(OWNER_FEEDBACK, f.id, "feedback", "context_enc", f.id, f.context_enc)
+                except CryptoError:
+                    context = UNREADABLE
+            out.append(Row(f.created_at, f.kind, f.mood, f.reason, f.screen, f.item_id, f.practice_kind, body, context))
         return out
 
 
@@ -247,6 +285,9 @@ async def run(args: argparse.Namespace, settings: Settings | None = None) -> int
         elif args.cmd in ("mood", "screens"):
             rows = await load_rows(maker, provider, since=utcnow() - timedelta(days=args.days))
             print(render_mood(mood_summary(rows)) if args.cmd == "mood" else render_screens(screen_summary(rows)))
+        elif args.cmd == "ai":
+            rows = await load_rows(maker, provider, since=utcnow() - timedelta(days=args.days), kind="ai_report", with_body=True)
+            print(render_ai(ai_summary(rows), rows, args.n))
         elif args.cmd == "purge-expired":
             print(f"지운 피드백 {await purge_expired(maker, provider)}건")
         elif args.cmd == "digest":
@@ -267,9 +308,12 @@ def main(argv: list[str] | None = None, settings: Settings | None = None) -> int
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("recent")
     r.add_argument("--n", type=int, default=20)
-    r.add_argument("--kind", choices=("practice", "general", "problem"))
+    r.add_argument("--kind", choices=("practice", "general", "problem", "ai_report"))
     for name in ("mood", "screens"):
         sub.add_parser(name).add_argument("--days", type=int, default=30)
+    a = sub.add_parser("ai")
+    a.add_argument("--days", type=int, default=30)
+    a.add_argument("--n", type=int, default=20)
     sub.add_parser("purge-expired")
     d = sub.add_parser("digest")
     d.add_argument("--out")

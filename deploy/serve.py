@@ -91,6 +91,7 @@ EXHIBIT_EMPTY = b"/* not an exhibit build */"
 DAY = "public, max-age=86400"
 LONG = "public, max-age=31536000, immutable"
 WEEK = "public, max-age=604800"
+HASHED = re.compile(r"-[A-Za-z0-9_-]{8}\.(?:js|css|woff2?|ttf|svg|png|webp|jpg|wasm|json)$")
 
 
 def _inline_script_hashes(index: Path) -> list[str]:
@@ -204,8 +205,10 @@ def build_app() -> ASGIApp:
     canonical = (os.environ.get("LIPLAB_PUBLIC_BASE_URL") or "").rstrip("/")
 
     def web_cache(rel: str) -> str:
-        if rel.startswith("assets/"):  # 글꼴·아이콘: 바뀌는 일이 거의 없다
-            return DAY
+        if rel.startswith("assets/"):
+            # Vite가 내용 해시를 이름에 넣은 파일(index-Gs1vAmDD.js)은 내용이 바뀌면 이름이 바뀐다 → 1년 immutable.
+            # Cloudflare와 브라우저가 다시 묻지 않으니 desk 업로드·CPU를 아낀다(작업 SCALE). 해시 없는 파일은 하루.
+            return LONG if HASHED.search(rel) else DAY
         if rel == "" or rel.endswith(".html"):
             return HTML_CACHE
         return NO_CACHE

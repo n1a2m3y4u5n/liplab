@@ -8,7 +8,7 @@ import { haptic } from './motion.js';
 import { isExhibit } from './exhibit.js';
 import { isNativeApp } from './native/native.js';
 import { openStore } from './native/version-check.js';
-import { MOODS, REPORT_REASONS, MAX_BODY, BETA_FEEDBACK, askAfterPractice, cleanBody } from './feedback-plan.js';
+import { MOODS, REPORT_REASONS, AI_REPORT_REASONS, MAX_BODY, BETA_FEEDBACK, askAfterPractice, cleanBody } from './feedback-plan.js';
 import { countDone, lastAsked, markAsked } from './feedback-store.js';
 import { sendFeedback, addFeedbackBody } from './feedback-client.js';
 
@@ -167,15 +167,51 @@ export function openReportSheet(q) {
   return o;
 }
 
-/** 문제 화면 위 줄 오른쪽 끝에 작은 단추를 붙인다. getQuestion() 은 누른 순간의 문제를 돌려준다. 떼는 함수를 돌려준다 */
-export function mountReportCorner(root, getQuestion) {
-  const bar = root.querySelector('.n-topbar');
+/** 위 줄 오른쪽 끝에 작은 단추를 붙인다. getQuestion() 은 누른 순간의 문제를 돌려준다. 떼는 함수를 돌려준다.
+    bar: 위 줄 선택자 · label: 단추 글 · open: 누르면 여는 창(기본 '이 문제 알리기') */
+export function mountReportCorner(root, getQuestion, { bar: barSel = '.n-topbar', label = '이 문제 알리기', open = openReportSheet } = {}) {
+  const bar = root.querySelector(barSel);
   if (!bar || isExhibit()) return () => {};
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'fb-report';
-  btn.innerHTML = `${nIcon('alert')}<span>이 문제 알리기</span>`;
-  const click = () => { const q = getQuestion(); if (q) openReportSheet(q); };
+  btn.innerHTML = `${nIcon('alert')}<span>${esc(label)}</span>`;
+  const click = () => { const q = getQuestion(); if (q) open(q); };
   btn.addEventListener('click', click);
   bar.append(btn);
   return () => { btn.removeEventListener('click', click); btn.remove(); };
 }
+
+/* ───────── 대화 화면 구석 '이 대화 알리기' (AI가 만든 대화 신고: 플레이 정책 필수) ───────── */
+/** q: {id:'talk:gen:28e4c710', context:'점원: …'} — 대화 번호와 생성 문장은 자동으로 같이 간다 */
+export function openAiReportSheet(q) {
+  let busy = false; let reason = '';
+  const o = openAsk({
+    title: '이 대화, 무엇이 문제였나요?',
+    body: `<div class="fb-sheet"><div class="fb-reasons" role="group" aria-label="이유">${AI_REPORT_REASONS.map((r) => nButton({ label: r.label, block: true, attrs: { 'data-ai-reason': r.id, 'aria-pressed': 'false' } })).join('')}</div>${area('fb-ai-text', '한 줄로 알려 주세요 (선택)', '어떤 말이 문제였는지 적어 주세요', 2)}<p class="fb-msg" id="fb-ai-note">이 대화의 문장이 함께 가요.</p><div class="fb-state" aria-live="polite"></div></div>`,
+    actions: [{ label: '닫기', kind: 'plain' }, {
+      label: '알리기', keepOpen: true,
+      onClick: async () => {
+        if (busy) return;
+        const state = o.win.querySelector('.fb-state');
+        if (!reason) { state.innerHTML = status('이유를 골라 주세요.', 'err'); return; }
+        busy = true; const send = o.win.querySelector('[data-act="1"]'); send.disabled = true;
+        try {
+          await sendFeedback({ kind: 'ai_report', entry: 'ai', reason, itemId: q.id, practiceKind: 'talk', context: q.context, body: o.win.querySelector('#fb-ai-text').value });
+          haptic('ok'); o.close(); toast('알려 주셔서 고마워요', { icon: 'check-circle' });
+        } catch { state.innerHTML = status('보내지 못했어요. 적은 글은 그대로 있어요.', 'err'); send.disabled = false; } finally { busy = false; }
+      },
+    }],
+  });
+  o.over.classList.add('ns-ask', 'is-form');
+  o.win.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ai-reason]'); if (!b) return;
+    reason = b.dataset.aiReason; haptic('select');
+    o.win.querySelectorAll('[data-ai-reason]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    o.win.querySelector('.fb-state').innerHTML = '';
+  });
+  o.win.querySelector('[data-ai-reason]')?.focus();
+  return o;
+}
+
+/** 대화 화면 위 줄(.nk-top)에 '이 대화 알리기'를 붙인다. 대화 화면은 차례마다 다시 그려지므로 그릴 때마다 다시 부른다 */
+export const mountAiReportCorner = (root, getReport) => mountReportCorner(root, getReport, { bar: '.nk-top', label: '이 대화 알리기', open: openAiReportSheet });

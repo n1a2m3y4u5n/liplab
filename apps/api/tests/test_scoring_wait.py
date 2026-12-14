@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import io
+import math
 import struct
 import wave
 
@@ -38,7 +39,8 @@ def test_gate_waits_a_little_then_says_busy() -> None:
                 async with gate.slot(0.05):
                     out.append("ran")
             except AppError as exc:
-                out.append(f"{exc.status}:{exc.headers.get('Retry-After')}")
+                assert exc.headers["Retry-After"] == str(exc.extra["waitS"])  # the app shows "잠시 기다려요 n초"
+                out.append(f"{exc.status}:{exc.extra['waitS']}")
 
         first = asyncio.create_task(hold())
         await asyncio.sleep(0.01)
@@ -48,7 +50,18 @@ def test_gate_waits_a_little_then_says_busy() -> None:
         await impatient()  # and the worker is free again
         return out
 
-    assert asyncio.run(run()) == ["503:5", "ran"]
+    # one request running (seeded 1.5 s a slot), this one second in line: ceil(2 x 1.5 + 0.5) = 4 s
+    assert asyncio.run(run()) == ["503:4", "ran"]
+
+
+def test_wait_estimate_follows_measured_slot_time() -> None:
+    gate = ScoringGate(workers=2, queue=10, service_s=0.2)
+    assert gate.wait_estimate_s(0) == 1  # nobody ahead: the floor
+    assert gate.wait_estimate_s(9) == math.ceil(4 * 0.2 + 0.5)
+    for _ in range(40):
+        gate._observe(1.0)  # scoring got slower: the hint follows
+    assert gate.wait_estimate_s(9) == math.ceil(4 * gate.service_s + 0.5) and gate.service_s > 0.95
+    assert gate.wait_estimate_s(10_000) == 30  # capped
 
 
 def test_full_queue_is_503_at_once() -> None:

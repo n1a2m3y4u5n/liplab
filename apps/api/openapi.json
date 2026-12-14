@@ -1361,6 +1361,19 @@
       ],
       "title": "Body"
      },
+     "context": {
+      "anyOf": [
+       {
+        "maxLength": 4000,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Context"
+     },
      "device": {
       "anyOf": [
        {
@@ -1379,7 +1392,8 @@
          "today",
          "menu",
          "sidebar",
-         "problem"
+         "problem",
+         "ai"
         ],
         "type": "string"
        },
@@ -1410,7 +1424,8 @@
       "enum": [
        "practice",
        "general",
-       "problem"
+       "problem",
+       "ai_report"
       ],
       "title": "Kind",
       "type": "string"
@@ -1453,6 +1468,8 @@
          "sound",
          "wrong_answer",
          "picture",
+         "inappropriate",
+         "wrong_content",
          "other"
         ],
         "type": "string"

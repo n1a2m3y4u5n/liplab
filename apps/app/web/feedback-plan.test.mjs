@@ -1,6 +1,6 @@
 // 피드백 규칙(feedback-plan.js) 단위 시험.  node web/feedback-plan.test.mjs
 import assert from 'node:assert/strict';
-import { askAfterPractice, dayKey, questionId, cleanBody, MOODS, MAX_BODY, FIRST_EVERY_TIME } from './feedback-plan.js';
+import { askAfterPractice, dayKey, questionId, cleanBody, MOODS, MAX_BODY, FIRST_EVERY_TIME, dialogueId, dialogueContext, shortHash, MAX_CONTEXT } from './feedback-plan.js';
 
 let failed = 0;
 const check = (name, fn) => { try { fn(); console.log('ok  ', name); } catch (e) { failed += 1; console.log('FAIL', name, e.message); } };
@@ -31,5 +31,18 @@ check('글 다듬기: 앞뒤 공백 없애고 길이 제한', () => {
   assert.equal(cleanBody('  좋아요 \n'), '좋아요');
   assert.equal(cleanBody(null), '');
   assert.equal(cleanBody('가'.repeat(MAX_BODY + 50)).length, MAX_BODY);
+});
+check('대화 번호: 장소 대화는 장소·길이·변형, 내 상황은 글 지문(같은 글이면 같은 번호)', () => {
+  assert.equal(dialogueId({ sceneId: 'cafe', len: 'short', variant: 2 }), 'talk:place:cafe:short:2');
+  const a = dialogueId({ lines: ['안녕하세요', '커피요'] });
+  assert.match(a, /^talk:gen:[0-9a-f]{8}$/);
+  assert.equal(a, dialogueId({ lines: ['안녕하세요', '커피요'] }));
+  assert.notEqual(a, dialogueId({ lines: ['안녕하세요', '차요'] }));
+  assert.equal(shortHash('x').length, 8);
+});
+check('신고에 붙는 생성 문장: 말한 사람과 신고한 자리(▶), 4000자까지', () => {
+  const turns = [{ speaker: 'other', speakerName: '점원', text: '어서 오세요' }, { speaker: 'me', text: '커피요' }];
+  assert.equal(dialogueContext(turns, 1), '점원: 어서 오세요'+String.fromCharCode(10)+'▶ 나: 커피요');
+  assert.equal(dialogueContext([{ speaker: 'me', text: '가'.repeat(5000) }], 0).length, MAX_CONTEXT);
 });
 if (failed) { console.log(`${failed}개 실패`); process.exit(1); }

@@ -57,7 +57,9 @@ class Rule:
 
       match  : the closest candidate is within ``primed_match_max`` of the primed text AND ``free_match_max`` of the free text,
                and when the primed text is not exactly the candidate the context must have helped (free farther than primed):
-               if both readings agree on the same one-syllable difference the audio supports it, so it is not a match
+               if both readings agree on the same one-syllable difference the audio supports it, so it is not a match.
+               A candidate of ``exact_under`` syllables or fewer needs the primed reading to equal it exactly, and a candidate
+               that has a twin (another candidate one syllable away) is never a match.
       differ : the closest candidate is farther than ``primed_differ_min`` from the primed text
       unsure : in between (the learner is asked to say it once more, never told they are wrong)
     """
@@ -65,7 +67,8 @@ class Rule:
     primed_match_max: float = 0.2
     free_match_max: float = 0.6
     primed_differ_min: float = 0.5
-    version: str = "turbo-2026-12-14b"
+    exact_under: int = 10  # a candidate this short (syllables) is matched only when the primed reading equals it exactly
+    version: str = "turbo-2026-12-14c"
 
 
 DEFAULT = Rule()
@@ -81,7 +84,11 @@ def judge(free: str, primed: str | None, expected: list[str], rule: Rule = DEFAU
         rows.append((d_primed, d_free, i))
     d_p, d_f, best = min(rows)
     helped = primed is None or d_p == 0 or d_f > d_p
-    if d_p <= rule.primed_match_max and d_f <= rule.free_match_max and helped:
+    # A short sentence differs from its neighbour by one syllable (머리/다리): a small distance cannot tell them apart.
+    short = primed is not None and len(norm(expected[best])) <= rule.exact_under and d_p > 0
+    # Two candidates one syllable apart cannot be told apart either: never say "match", ask once more.
+    twin = any(j != best and dist(expected[best], c) * max(len(norm(expected[best])), len(norm(c))) <= 1.0 for j, c in enumerate(expected))
+    if d_p <= rule.primed_match_max and d_f <= rule.free_match_max and helped and not short and not twin:
         verdict = "match"
     elif d_p > rule.primed_differ_min:
         verdict = "differ"

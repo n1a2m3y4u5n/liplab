@@ -303,6 +303,9 @@ button.nr-c[aria-pressed="true"], button.nr-c:focus-visible { outline: 3px solid
 .nr-wk em { font-style: normal; font-size: var(--n-fs-sub); font-weight: 700; line-height: 1.2; }
 .nr-wk i { display: block; width: 68%; border-radius: 6px; background: var(--n-blue-soft); }
 .nr-wk.is-now i:not(.is-none) { box-sizing: border-box; background: var(--n-blue-soft); border: 2px dashed var(--n-blue); }
+.nr-wk { position: relative; }
+.nr-wk:last-child small { position: absolute; right: 0; bottom: 0; } /* '이번 주'는 오른쪽 끝에 붙여, 글자가 커져도 화면 밖이 아니라 왼쪽으로 자란다 */
+.nr-wk:first-child small { position: absolute; left: 0; bottom: 0; }
 .nr-wk i.is-none { height: 3px; border-radius: 2px; background: var(--n-line); }
 .nr-wk small { font-size: var(--n-fs-sub); font-weight: 600; color: var(--n-ink-sub); white-space: nowrap; line-height: 22px; }
 .nr-wk.is-now small { color: var(--n-ink); font-weight: 800; }
@@ -349,6 +352,8 @@ button.nr-c[aria-pressed="true"], button.nr-c:focus-visible { outline: 3px solid
 html[data-text-scale="150"] .nr-home, html[data-text-scale="200"] .nr-home { height: auto; overflow: visible; display: flex; flex-direction: column; }
 html[data-text-scale="150"] .nr-day, html[data-text-scale="200"] .nr-day { overflow: visible; }
 html[data-text-scale="150"] .nr-hub, html[data-text-scale="200"] .nr-hub { grid-template-columns: minmax(0, 1fr); }
+html[data-text-scale="150"] .nr-wk:not(:first-child):not(:last-child) small, html[data-text-scale="200"] .nr-wk:not(:first-child):not(:last-child) small { visibility: hidden; } /* 글자가 커지면 처음 주와 이번 주 이름만 */
+html[data-text-scale="150"] .nr-t__map, html[data-text-scale="200"] .nr-t__map { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(48px, auto); }
 @media (min-width: 600px) and (orientation: landscape) and (max-height: 600px) {
   .nr-home { height: auto; overflow: visible; display: flex; flex-direction: column; }
   .nr-day { overflow: visible; }
