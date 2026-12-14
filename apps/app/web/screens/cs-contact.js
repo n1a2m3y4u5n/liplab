@@ -2,7 +2,7 @@
 // 답이 필요한 1:1(안 됨·계정·결제·오류)만 여기서 받는다. 답 없이 보내는 의견은 '의견 보내기'(feedback-ui.js). 나 목록의 '문의하기'가 이 화면으로 바로 온다.
 // 보내고 나면 화면을 옮기지 않고 그 자리에서 알려 준다. cs-done.js · cs-list.js 도 이 화면을 쓴다.
 // ?state=sample 은 서버 없이 보는 본보기.
-import { nButton, nField, nIcon, esc } from '../nd.js';
+import { nButton, nField, nIcon, nEmpty, esc } from '../nd.js';
 import { toast } from '../components.js';
 import { haptic } from '../motion.js';
 import authClient from '../auth-client.js';
@@ -87,14 +87,14 @@ export function bindContact(root, ctx) {
   const paintList = (items, foot = '') => {
     if (!alive) return;
     lastItems = items; paintCount(items);
-    list.innerHTML = `${items.length ? `<div class="ns-rows">${items.map(item).join('')}</div>` : '<p class="n-t-body ns-mine__empty">보낸 문의가 아직 없어요.</p>'}${foot}`;
+    list.innerHTML = `${items.length ? `<div class="ns-rows">${items.map(item).join('')}</div>` : nEmpty({ title: '보낸 문의가 아직 없어요', subHtml: '궁금한 게 생기면 새 문의로 보내 주세요.' })}${foot}`;
   };
   const guest = () => {
     const t = readLastCreated();
     const mine = t?.lookupToken ? [{ id: t.id, status: t.status ?? 'open', title: t.title || '보낸 문의', href: `#/help/inquiries/lookup?no=${encodeURIComponent(t.ticketNo)}&t=${encodeURIComponent(t.lookupToken)}` }] : [];
     paintList(mine, '<button type="button" class="ns-small" data-find>접수 번호로 찾기</button>');
   };
-  const listFail = () => { if (alive) list.innerHTML = '<p class="n-t-body ns-mine__empty">내 문의를 불러오지 못했어요.</p><button type="button" class="ns-small" data-again>다시 불러오기</button>'; };
+  const listFail = () => { if (alive) list.innerHTML = nEmpty({ title: '내 문의를 불러오지 못했어요', subHtml: '잠시 뒤에 다시 해 보세요.', action: '<button type="button" class="ns-small" data-again>다시 불러오기</button>' }); };
   async function loadList(force) {
     if (sample) { paintList(SAMPLE); return; }
     const snap = await authClient.getSession({ force: !!force });

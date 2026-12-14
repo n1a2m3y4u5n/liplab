@@ -504,8 +504,9 @@ html:is([data-text-scale], [data-big-text]) .npl-answers.is-rows { --npl-rows: 2
 html:is([data-text-scale], [data-big-text]) .npl-tabs { flex-wrap: wrap; }
 html:is([data-text-scale], [data-big-text]) .npl-tabs .n-pick__opt { white-space: normal; }
 
-/* 같이 겨루는 사람이 아직 없을 때(순위표가 비어 있음) */
-.npl-board__alone { margin: auto 0; max-width: 28em; color: var(--n-ink-sub); }
+/* 같이 겨루는 사람이 아직 없을 때(순위표가 비어 있음): 공용 .n-empty 를 쓴다 */
+.npl-board__empty { margin: auto 0; min-height: 0; }
+.npl-board__art:has(.n-empty) { flex: 1; min-height: 0; display: flex; margin-top: 0; }
 /* ---------- 한 화면 맞추기: 태블릿·PC·폰 가로만(폰 세로는 내려서 본다) ---------- */
 @media (min-width: 768px), (min-width: 600px) and (orientation: landscape) {
   .npl-hubpage { min-height: 100dvh; }

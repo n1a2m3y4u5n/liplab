@@ -1,5 +1,5 @@
 // QA 전 화면 눈 검수 + 자동 검사 (작업 QA)
-// 사용: node web/_qa/qa-scan.mjs --mode real|exh --vp phone|land|tab|pc --scale 100|200 [--out 폴더] [--only /경로,/경로] [--base 주소]
+// 사용: node web/_qa/qa-scan.mjs --mode real|exh --vp phone|land|tab|pc   (검수 기본 크기: 폰 390 · 태블릿 834 세로 · PC 1440. tab 을 빼먹지 말 것) --scale 100|200 [--out 폴더] [--only /경로,/경로] [--base 주소]
 //   빌드본 미리보기가 떠 있어야 한다: npx vite build && npx vite preview --port 4173  (LIPLAB_API_UP=https://liplab.app 이면 /dev-model·/dev-tts 읽기 전용으로 받는다. /api 는 여기서 가로채 가짜 세션을 준다)
 // 하는 일: routes.js 의 모든 경로를 (모드 × 크기 × 글자 배율)로 열어
 //   1) 사진(위·아래) 2) 자동 검사: 글자 겹침·상자 겹침·대비 4.5:1·가로 넘침·잘림·화면 밖·깨진 그림·영어/개발용 글·이모지·빈 화면·콘솔 오류

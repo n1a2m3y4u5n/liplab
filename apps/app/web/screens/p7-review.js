@@ -1,7 +1,7 @@
 // P7 · 복습 (작업 REVIEW)
 // 틀린 문제를 한 줄씩 모아 보여 준다: 무엇을 · 몇 번 틀렸는지 · 어디서 · 언제. 유형별로 나눠 보고, 골라서 숨기거나 지우고, 다시 풀면 '맞힌 것'으로 옮긴다.
 // 보기: 남은 것 · 맞힌 것 · 숨긴 것. ?go=1 은 남은 듣기 문제를 이어서 푸는 화면(?k=문항 하나만), ?empty=1 은 비었을 때를 본다.
-import { nHead, nButton, esc } from '../nd.js';
+import { nHead, nButton, nEmpty, esc } from '../nd.js';
 import { listenSpeed } from '../nd-listen.js';
 import { say, stop as stopTts } from '../tts-play.js';
 import { haptic, reducedMotion } from '../motion.js';
@@ -82,10 +82,10 @@ const row = (it, st) => {
 
 const emptyBody = (st, total) => {
   if (!total) {
-    return `<section class="nrev-none"><p class="nrev-none__t">틀린 문제가 없어요</p><p class="nrev-none__s">연습하다 틀린 문제는 여기에 모여요.</p>${nButton({ label: '연습 바로 가기', kind: 'main', href: '#/practice', cls: 'nrev-none__go' })}</section>`;
+    return nEmpty({ title: '틀린 문제가 없어요', subHtml: '연습하다 틀린 문제는 여기에 모여요.', action: nButton({ label: '연습 바로 가기', kind: 'main', href: '#/practice' }) });
   }
   const what = st.view === 'solved' ? '맞힌 것이 아직 없어요' : st.view === 'hidden' ? '숨긴 것이 없어요' : (st.type === 'all' ? '남은 문제가 없어요' : `${TYPE_NAME[st.type]}에는 남은 문제가 없어요`);
-  return `<section class="nrev-none is-small"><p class="nrev-none__t">${what}</p>${st.view === 'open' ? nButton({ label: '연습 바로 가기', kind: 'plain', href: '#/practice', cls: 'nrev-none__go' }) : ''}</section>`;
+  return nEmpty({ title: what, small: true, action: st.view === 'open' ? nButton({ label: '연습 바로 가기', kind: 'plain', href: '#/practice' }) : '' });
 };
 
 function controls(st) {

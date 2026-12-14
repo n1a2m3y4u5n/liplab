@@ -8,10 +8,10 @@ const STUB_SR = () => { const S = window.SpeechRecognition || window.webkitSpeec
 
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const BASE = arg('base', 'http://127.0.0.1:4173');
-const VPS = arg('vp', 'both') === 'both' ? ['phone', 'pc'] : [arg('vp', 'both')];
+const VPS = arg('vp', 'both') === 'both' ? ['phone', 'tab', 'pc'] : [arg('vp', 'both')];
 const SCALE = arg('scale', '100');
 const ONLY = arg('only', '');
-const SIZE = { phone: { width: 390, height: 844, touch: true }, pc: { width: 1440, height: 900, touch: false } };
+const SIZE = { phone: { width: 390, height: 844, touch: true }, tab: { width: 834, height: 1194, touch: true }, pc: { width: 1440, height: 900, touch: false } };
 const src = fs.readFileSync(new URL('../routes.js', import.meta.url), 'utf8');
 let routes = [...src.matchAll(/id: '([^']+)', path: '([^']+)'/g)].map((m) => ({ id: m[1], url: m[2].replace(':id', '1') }));
 routes.push({ id: 'S6-terms', url: '/settings/account?view=terms' });
