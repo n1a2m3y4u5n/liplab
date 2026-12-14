@@ -1,6 +1,6 @@
 // 말한 것 견주기 시험.  node apps/app/web/speak-heard.test.mjs
 import assert from 'node:assert/strict';
-import { compare, usable, sameWord, wordsOf } from './speak-heard.js';
+import { compare, usable, sameWord, wordsOf, cleanExpected, fromServer, heardSupported, listen } from './speak-heard.js';
 import { unitsOf, sinoValue } from './speak-numbers.js';
 
 const c = compare('네, 맞아요. 어디서 기다리면 되나요?', '네 맞아요 어디서 기다리면 되나요');
@@ -55,4 +55,22 @@ assert.equal(usable({ text: '   ' }), false);
 assert.equal(usable({ text: '안녕', confidence: 0.2 }), false);
 assert.equal(usable({ text: '안녕', confidence: 0.8 }), true);
 assert.equal(usable({ text: '안녕', confidence: 0 }), true); // 0 은 '알 수 없음'
+
+// 서버 인식 답을 화면 모양으로: 철자로 쓴 whisper 글만 보이고, CTC 읽기·바쁨·실패는 '쓸 수 없음'
+const heardOk = { ok: true, data: { recognition: { status: 'heard', engine: 'whisper', heard: { text: ' 예약하고 왔어요 ', form: 'spelled', confidence: 0.4 }, expected: { verdict: 'match', best: 1 } } } };
+assert.deepEqual(fromServer(heardOk), { text: '예약하고 왔어요', confidence: null, error: '', engine: 'server', verdict: 'match', best: 1 });
+assert.equal(fromServer({ ok: true, data: { recognition: { status: 'heard', engine: 'ctc', heard: { text: '예야카고', form: 'pronounced' } } } }).error, 'network'); // CTC 글은 보이지 않는다
+assert.equal(fromServer({ ok: true, data: { recognition: { status: 'abstain', abstain: 'unavailable' } } }).error, 'network');
+assert.equal(fromServer({ ok: true, data: { recognition: { status: 'abstain', abstain: 'busy' } } }).error, 'network');
+assert.deepEqual(fromServer({ ok: true, data: { recognition: { status: 'abstain', abstain: 'unclear' } } }), { text: '', error: '', engine: 'server' }); // 잘 안 들렸어요 쪽
+assert.equal(fromServer({ ok: false, status: 503 }).error, 'network');
+assert.equal(fromServer(null).error, 'network');
+
+assert.deepEqual(cleanExpected(['  물  좀 주세요 ', '물 좀 주세요', '', null, 'a'.repeat(90)]), ['물 좀 주세요', 'a'.repeat(80)]);
+assert.equal(cleanExpected(['1', '2', '3', '4', '5', '6', '7']).length, 5);
+assert.deepEqual(cleanExpected('네'), ['네']);
+
+// 브라우저 기본 인식(소리가 밖으로 감)은 쓰지 않는다: 기기 안 인식을 못 하는 곳에서는 듣기를 시작하지 않는다
+assert.equal(heardSupported(), false);
+await new Promise((resolve) => listen({ mode: 'local', onEnd: (r) => { assert.equal(r.error, 'unsupported'); resolve(); } }));
 console.log('speak-heard: 시험 통과');
