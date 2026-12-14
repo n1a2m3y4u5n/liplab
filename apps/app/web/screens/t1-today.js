@@ -7,6 +7,7 @@ import { getSeason, loadProgress, isEpisodeDone } from './story-data.js';
 import { say, stop as stopTts, preload } from '../tts-play.js';
 import { applyLearning, sessionToday } from '../learn-store.js';
 import { isExhibit } from '../exhibit.js';
+import { startHref } from '../learner.js';
 
 export const nd = true;
 
@@ -48,7 +49,7 @@ function body(state) {
   const on = Math.round(OPEN_METRICS.clarity / 5);
   const start = state === 'offline'
     ? nButton({ label: '인터넷이 연결되면 시작해요', kind: 'main', block: true, disabled: true })
-    : nButton({ label: done ? '한 번 더 연습' : empty ? '첫 연습 5분 시작' : '5분 연습 시작', kind: done ? 'white' : 'main', block: true, href: '#/practice/listen' });
+    : nButton({ label: done ? '한 번 더 연습' : empty ? '첫 연습 5분 시작' : '5분 연습 시작', kind: done ? 'white' : 'main', block: true, href: startHref() });
 
   return `<div class="n-page nt-page" data-state="${state}">
     <div class="nt-top">

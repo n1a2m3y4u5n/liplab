@@ -7,6 +7,10 @@
 
 import { ND_ICONS } from './nd-icons.js';
 import { reducedMotion } from './motion.js';
+import { keyOf } from './tts-play.js';
+// 진짜 소리 모양(313KB)은 시작 묶음에 넣지 않고 따로 받는다. 오는 동안(보통 로딩 화면 사이)은 옛 방식으로 그린다
+let SHAPES = {};
+export const shapesReady = import('./data/listen-shapes.json', { with: { type: 'json' } }).then((m) => { SHAPES = m.default; }).catch(() => {});
 
 /* ───────── 기본 도구 ───────── */
 export function esc(s) {
@@ -145,6 +149,19 @@ function vowelY(jung, t) {
 export function soundShape(syl, n = 420, dense = 1) { // dense: 크게 볼 때 첫소리를 더 잘게
   const { cho, jung } = splitSyllable(syl);
   const kind = KIND[cho];
+  const real = SHAPES[keyOf(syl)]; // 진짜 소리 크기(data/listen-shapes.json). 없으면 아래 옛 방식
+  if (real?.p?.length) {
+    const cyc = Math.max(4, Math.round(real.d * 11)); const sp = kind && real.s ? real.s : 0;
+    const onset = []; const vowel = [];
+    for (let i = 0; i <= n; i += 1) {
+      const x = i / n; const f = x * (real.p.length - 1); const a = Math.floor(f);
+      const amp = real.p[a] + (real.p[Math.min(real.p.length - 1, a + 1)] - real.p[a]) * (f - a);
+      const pt = [x, 0.92 * amp * Math.sin(x * Math.PI * 2 * cyc)];
+      if (x < sp) onset.push(pt); else vowel.push(pt);
+    }
+    if (onset.length) onset.push(vowel[0]);
+    return { split: sp, onset, vowel, cho: sp ? cho : '', jung };
+  }
   const split = kind ? SPLIT[kind] : 0;
   const onset = []; const vowel = [];
   for (let i = 0; i <= n; i += 1) {
