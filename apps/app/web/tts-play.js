@@ -99,6 +99,29 @@ function urlFor(key, ext = preferredExt()) {
   return `${TTS_BASE}/${key}.${ext}`;
 }
 
+// 앱(Capacitor) 안: 화면 묶음이 기기 안 주소(http(s)://localhost)에서 열리므로 <audio src="/dev-tts/…"> 는 그대로 두면 404.
+// 앱의 fetch(native/boot.js)는 /dev-tts 를 저장본(없으면 처음 쓸 때 받기)으로 답하니, 그 응답을 blob 주소로 바꿔 넣는다.
+const inApp = () => { try { return !!window.Capacitor?.isNativePlatform?.(); } catch { return false; } };
+const appSrcCache = new Map();
+let playSeq = 0;
+function appSrc(key, ext) {
+  const ck = `${key}.${ext}`;
+  if (!appSrcCache.has(ck)) {
+    appSrcCache.set(ck, fetch(urlFor(key, ext))
+      .then((r) => (r.ok ? r.blob() : null))
+      .then((b) => (b && b.size ? URL.createObjectURL(b) : null))
+      .catch(() => null));
+  }
+  return appSrcCache.get(ck);
+}
+/** 앱 안에서는 재생 전에 소리 주소를 준비한다. 못 받으면 원래 주소를 넣어 error → ogg → 기계 음성 순서로 넘어가게 둔다 */
+function readySrc(key, ext) {
+  if (!inApp()) return Promise.resolve();
+  const el = getOrCreateAudio(key, ext);
+  if (el.dataset.src) return Promise.resolve();
+  return appSrc(key, ext).then((u) => { if (!el.dataset.src) { el.dataset.src = u ? 'blob' : 'missing'; el.src = u || urlFor(key, ext); } });
+}
+
 function getOrCreateAudio(key, ext = preferredExt()) {
   const cacheKey = `${key}.${ext}`;
   let el = audioCache.get(cacheKey);
@@ -108,7 +131,7 @@ function getOrCreateAudio(key, ext = preferredExt()) {
     el.playsInline = true;
     el.hidden = true;
     el.dataset.liplabTts = key;
-    el.src = urlFor(key, ext);
+    if (!inApp()) el.src = urlFor(key, ext);
     if (document.body) document.body.appendChild(el);
     audioCache.set(cacheKey, el);
   }
@@ -250,6 +273,7 @@ export function syncSpeed(trackDuration, audioDuration, rate = 1) {
 }
 
 export function stop() {
+  playSeq += 1; // 준비 중이던 소리도 시작하지 않게
   if (activeCancel) {
     const fn = activeCancel;
     activeCancel = null;
@@ -274,6 +298,7 @@ export function preload(list = []) {
     const text = typeof item === 'string' ? item : item?.text;
     const key = keyOf(text);
     if (!key || !has(text)) continue;
+    if (inApp()) { readySrc(key, ext); continue; }
     const audio = getOrCreateAudio(key, ext);
     if (audio.readyState === 0) {
       try { audio.load(); } catch { /* ignore */ }
@@ -316,7 +341,9 @@ export function say(text, opts = {}) {
   const knownDur = getKnownDuration(clean);
   if (knownDur > 0) onDuration?.(knownDur);
 
-  const playWithExt = (tryExt) => new Promise((resolve) => {
+  const mySeq = playSeq;
+  const playWithExt = (tryExt) => readySrc(key, tryExt).then(() => (mySeq === playSeq ? playFile(tryExt) : { duration: 0, played: false, source: 'file', key }));
+  const playFile = (tryExt) => new Promise((resolve) => {
     const audio = getOrCreateAudio(key, tryExt);
     activeAudio = audio;
     const appliedRate = setRatePreservePitch(audio, rate);
