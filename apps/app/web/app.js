@@ -5,9 +5,9 @@
 
 import './native/boot.js'; // 앱(Capacitor) 안에서만 동작. 웹에서는 아무 일도 안 함
 import './real-purge.js'; // 실제 모드인데 전시 시안 기록이 남아 있으면 지움(다른 모듈이 저장소를 읽기 전에)
-import { ROUTES, ROUTE_MAP, matchRoute } from './routes.js';
+import { ROUTE_MAP, matchRoute } from './routes.js';
 import { iconButton, progress, setProgress, enhance, installPressFeedback, closeAllOverlays, toast } from './components.js';
-import { initTheme, mountThemeSwitcher } from './theme.js';
+import { initTheme } from './theme.js';
 import { showLoading } from './loading.js';
 import { applyPrefs } from './screens/dc1-extra.js';
 import { stop as stopTts } from './tts-play.js';
@@ -53,7 +53,7 @@ async function loginGate(path) {
 }
 // 인터넷 없이도 쓰는 화면: 대화 카드, 기기에 남은 기록, 이미 받은 짝으로 하는 복습(소리 파일이 없으면 기기 음성으로 읽는다)
 const OFFLINE_SAFE_PATHS = new Set(['/today', '/cards', '/cards/show', '/cards/across', '/cards/edit', '/cards/together',
-  '/practice', '/practice/review', '/practice/complete', '/records', '/records/words', '/error']);
+  '/practice', '/practice/review', '/practice/complete', '/records', '/error']);
 
 
 /** 옆 메뉴(PC)·나 화면의 계정 자리: 로그인한 사람의 이름(소셜 닉네임, 없으면 '내 계정')과 로그인한 회사 로고 */
@@ -350,7 +350,7 @@ async function renderRoute() {
 
 function installLoginPreviewGuard() {
   const st = document.createElement('style');
-  st.textContent = '.theme-fab,#btn-theme-switcher,#au-dev,.au-dev-tag,.au-alert{display:none !important}';
+  st.textContent = '#au-dev,.au-dev-tag,.au-alert{display:none !important}';
   document.head.appendChild(st);
   const msg = () => toast('미리보기 화면이라 실제 로그인은 되지 않아요', { icon: 'info' });
   document.addEventListener('submit', (e) => { e.preventDefault(); e.stopImmediatePropagation(); msg(); }, true);
@@ -376,10 +376,6 @@ async function boot() {
   installPressFeedback();
   installMotion2();
   installNd();
-  // 개발용 '전체 화면 바로가기' 단추는 ?dev=1 일 때만 보인다
-  if (new URLSearchParams(location.search).get('dev') === '1') {
-    mountThemeSwitcher({ routes: ROUTES, onReplayLoading: () => showLoading() });
-  }
 
   installBackKey();
   installDevice();
