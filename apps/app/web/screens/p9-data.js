@@ -50,6 +50,7 @@ export const p9State = {
   place: 'hospital',
   role: '',
   length: 'long',    // 'short' (4턴) | 'long' (8턴) — 장소 대화에서 쓴다
+  variant: 0,        // 같은 장소·길이의 몇 번째 대화인지
   turns: 8,          // 내 상황 만들기: 2~12턴
   myRole: '',        // 내 역할 (비우면 적은 글로 알아서)
   otherRole: '',     // 상대 역할 (비우면 적은 글로 알아서)
@@ -87,15 +88,16 @@ export function getActiveTurns() {
 }
 
 /** 장소 상황 대화(data/situations.json)를 대화 연습 흐름으로 적재. length: 'short'(4턴) | 'long'(8턴) */
-export function loadPlaceDialogue(scene, captionStart = '', length = p9State.length) {
+export function loadPlaceDialogue(scene, captionStart = '', length = p9State.length, variant = 0) {
   if (!scene) return;
   const len = lengthKey(length);
-  const turns = placeTurns(scene.id, len);
+  const turns = placeTurns(scene.id, len, variant);
   if (!turns) return;
   p9State.prompt = `${scene.title} 상황 대화`;
   p9State.place = scene.id;
   p9State.role = scene.role || '';
   p9State.length = len;
+  p9State.variant = Number(variant) || 0;
   p9State.captionStart = captionStart;
   p9State.swapped = {};
   p9State.genMeta = null;

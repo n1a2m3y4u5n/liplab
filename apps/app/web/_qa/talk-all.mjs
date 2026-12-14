@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://127.0.0.1:5333';
 const args = new Set(process.argv.slice(2));
 const RAW = JSON.parse(readFileSync(new URL('../data/situations.json', import.meta.url), 'utf8'));
-const { PLACES, placeTurns } = makeSituations(RAW);
+const { PLACES, placeTurns, variantCount } = makeSituations(RAW);
 const KNOWN_NOISE = /exhibit-config|listen-shapes|dev-model|dev-tts|dev-sound|favicon|\/api\/v1\/auth\/session|status of 40[14]|status of 404/;
 const FAKE_SR = `window.__sr = { text: '', conf: 0.9 };
 class FakeSR { start(){ this._t = setTimeout(() => this._f(), 20000); this.onstart && this.onstart(); }
@@ -56,10 +56,10 @@ if (args.has('--routes')) {
 if (args.has('--talk')) {
   let walked = 0; let turnsSeen = 0;
   for (const place of PLACES) {
-    for (const len of ['short', 'long']) {
-      const want = placeTurns(place.id, len); log = [];
-      const tag = `${place.title}/${len}`;
-      await go(`/practice/situation?place=${place.id}&len=${len}`, 1400);
+    for (const [len, v] of ['short', 'long'].flatMap((l) => Array.from({ length: variantCount(place.id, l) }, (_, k) => [l, k]))) {
+      const want = placeTurns(place.id, len, v); log = [];
+      const tag = `${place.title}/${len}#${v + 1}`;
+      await go(`/practice/situation?place=${place.id}&len=${len}&v=${v}`, 1400);
       for (let i = 0; i < want.length; i += 1) {
         const t = want[i];
         try {
@@ -102,7 +102,7 @@ if (args.has('--talk')) {
       if (log.length) problems.push(`${tag}: ${log.slice(0, 2).join(' / ')}`);
     }
   }
-  console.log(`대화 ${walked}/${PLACES.length * 2}개를 끝까지 걸었어요(턴 ${turnsSeen}개)`);
+  console.log(`대화 ${walked}/${PLACES.reduce((a, p) => a + variantCount(p.id, 'short') + variantCount(p.id, 'long'), 0)}개를 끝까지 걸었어요(턴 ${turnsSeen}개)`);
 }
 
 await browser.close();

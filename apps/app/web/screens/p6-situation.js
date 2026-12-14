@@ -4,7 +4,7 @@
 // 대화 자료는 data/situations.json (장소마다 짧게 4턴·길게 8턴이 따로 완결되는 대화)
 import { nHead, nRow, nButton, nPick } from '../nd.js';
 import { renderTalk, mountTalk } from './p9-play.js';
-import { PLACES, placeOf, lengthKey } from './situation-data.js';
+import { PLACES, placeOf, lengthKey, nextVariant } from './situation-data.js';
 import { p9State } from './p9-data.js';
 
 export const nd = true;
@@ -19,14 +19,16 @@ const wanted = (ctx) => {
 export const lenOf = (ctx) => lengthKey(ctx.query.get('len') || p9State.length);
 
 const LEN_OPTIONS = [{ value: 'short', label: '짧게 4번' }, { value: 'long', label: '길게 8번' }];
-const hrefFor = (id, len) => `#/practice/situation?place=${encodeURIComponent(id)}&len=${len}`;
+const hrefFor = (id, len) => `#/practice/situation?place=${encodeURIComponent(id)}&len=${len}&v=${nextVariant(id, len)}`;
+/** 주소의 v 값(몇 번째 대화). 없으면 첫째 대화 */
+export const variantOf = (ctx) => Math.max(0, Number(ctx.query.get('v')) || 0);
 
 export function render(ctx) {
   const scene = wanted(ctx);
   if (scene) {
     // 대화 화면은 메뉴 없이 꽉 차게. 장소 목록과 주소가 같아서 배치를 여기서 바꾼다
     document.getElementById('app').dataset.layout = 'focus';
-    return renderTalk(ctx, scene, lenOf(ctx));
+    return renderTalk(ctx, scene, lenOf(ctx), variantOf(ctx));
   }
   const len = lenOf(ctx);
   return `<div class="n-page">
@@ -41,7 +43,7 @@ export function render(ctx) {
 
 export function mount(view, ctx) {
   const scene = wanted(ctx);
-  if (scene) return mountTalk(view, ctx, scene, lenOf(ctx));
+  if (scene) return mountTalk(view, ctx, scene, lenOf(ctx), variantOf(ctx));
   const pick = view.querySelector('#nk-len');
   pick?.addEventListener('n-pick', (e) => {
     const len = lengthKey(e.detail.value);

@@ -2,6 +2,8 @@
 // - 점수·퍼센트는 만들지 않는다. 같게 들린 낱말과 다르게 들린 낱말만 알려 준다('참고').
 // - 소리는 기기·브라우저 밖에 남기지 않는다. 인식은 브라우저가 한다(기기에 따라 브라우저 제공 업체의 인식 서비스를 쓸 수 있다).
 
+import { unitsOf } from './speak-numbers.js';
+
 const SR = typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
 export const heardSupported = () => !!SR;
 
@@ -27,6 +29,7 @@ export function sameWord(a, b) {
   const x = norm(a); const y = norm(b);
   if (!x || !y) return false;
   if (x === y) return true;
+  if (/\d/.test(x) || /\d/.test(y)) return false; // 숫자가 들어 있으면 한 글자만 달라도 다른 말(23000 ≠ 24000)
   const long = Math.max(x.length, y.length);
   return long >= 4 && 1 - lev(x, y) / long >= 0.75;
 }
@@ -36,9 +39,11 @@ export function sameWord(a, b) {
  * 반환: { words:[{ text, ok }], missed:[낱말], same:boolean }  (ok 가 false 인 낱말이 '다르게 들린 낱말')
  */
 export function compare(expected, heard) {
-  const e = wordsOf(expected); const h = wordsOf(heard);
-  const joined = norm(heard);
-  if (e.length && norm(expected) === joined) return { words: e.map((text) => ({ text, ok: true })), missed: [], same: true }; // 띄어쓰기만 다른 경우
+  // 숫자 말(삼십 분 · 30분)은 하나로 묶어 같은 값이면 같은 말로 본다
+  const eu = unitsOf(expected); const hu = unitsOf(heard);
+  const e = eu.map((u) => u.key); const h = hu.map((u) => u.key);
+  const joined = norm(h.join(''));
+  if (e.length && norm(e.join('')) === joined) return { words: eu.map((u) => ({ text: u.text, ok: true })), missed: [], same: true }; // 띄어쓰기·숫자 쓰는 법만 다른 경우
   // 낱말끼리 최장 공통 순서(LCS)로 짝짓기
   const dp = Array.from({ length: e.length + 1 }, () => Array(h.length + 1).fill(0));
   for (let i = e.length - 1; i >= 0; i -= 1) {
@@ -49,7 +54,7 @@ export function compare(expected, heard) {
   while (i < e.length && j < h.length) {
     if (sameWord(e[i], h[j])) { hit.add(i); i += 1; j += 1; } else if (dp[i + 1][j] >= dp[i][j + 1]) i += 1; else j += 1;
   }
-  const words = e.map((text, k) => ({ text, ok: hit.has(k) || (norm(text).length >= 2 && joined.includes(norm(text))) }));
+  const words = eu.map((u, k) => ({ text: u.text, ok: hit.has(k) || (!/\d/.test(u.key) && norm(u.key).length >= 2 && joined.includes(norm(u.key))) }));
   const missed = words.filter((w) => !w.ok).map((w) => w.text);
   return { words, missed, same: missed.length === 0 };
 }

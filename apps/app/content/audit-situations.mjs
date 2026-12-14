@@ -36,7 +36,8 @@ const dentalTexts = [...dentalSrc.slice(dentalSrc.indexOf('export const DENTAL_T
 
 /* ───────── 고친 뒤 ───────── */
 const RAW = JSON.parse(readFileSync(resolve(ROOT, 'apps/app/web/data/situations.json'), 'utf8'));
-const { PLACES, placeTurns } = makeSituations(RAW);
+const { PLACES, placeTurns, variantCount } = makeSituations(RAW);
+const RUNS = PLACES.flatMap((p) => ['short', 'long'].flatMap((len) => Array.from({ length: variantCount(p.id, len) }, (_, v) => ({ p, len, v }))));
 
 const esc = (s) => String(s ?? '').replace(/\|/g, '\\|');
 const out = [];
@@ -72,16 +73,16 @@ out.push('### 1-2. 내 상황 화면에서 만든 대화가 없을 때의 옛 �
 out.push('', '1·2번 다음에 바로 마취 이야기(5·6번)가 나와서 "증상 묻기" 차례가 통째로 빠져 있었어요.', '');
 
 out.push('## 2. 고친 뒤: 장소 × 길이 전체 대화', '');
-out.push(`장소 ${PLACES.length}곳 × (짧게 4턴 + 길게 8턴) = ${PLACES.length * 2}개 대화. 자막 시작 옵션(\`initial\`/빈값)은 화면 표시만 바꾸고 문장은 같아서 조합마다 같은 대화예요. 같은 대화를 \`situation-data.test.mjs\` 가 아래를 자동으로 점검해요: 상대가 먼저·번갈아·끝은 내 말 / 핵심 낱말이 문장에 있음 / 오답이 문장에 없음 / 바꿔 말하기가 다름 / 존댓말 끝맺음·40자 이하 / 다시 말해 달라기·글로 써 달라기가 한 번 이상 / 다른 장소 낱말·치과·금지 낱말 없음.`, '');
+out.push(`장소 ${PLACES.length}곳 × (짧게 4턴·길게 8턴) × 대화 ${RUNS.length / (PLACES.length * 2)}개씩 = ${RUNS.length}개 대화. 같은 장소·길이의 두 대화는 이름·숫자·상황이 달라요(다음에 장소를 열면 번갈아 나옴). 자막 시작 옵션(\`initial\`/빈값)은 화면 표시만 바꾸고 문장은 같아서 조합마다 같은 대화예요. 같은 대화를 \`situation-data.test.mjs\` 가 아래를 자동으로 점검해요: 상대가 먼저·번갈아·끝은 내 말 / 핵심 낱말이 문장에 있음 / 오답이 문장에 없음 / 바꿔 말하기가 다름 / 존댓말 끝맺음·40자 이하 / 다시 말해 달라기·글로 써 달라기가 한 번 이상 / 다른 장소 낱말·치과·금지 낱말 없음.`, '');
 let total = 0;
-for (const p of PLACES) {
-  for (const len of ['short', 'long']) {
-    const ts = placeTurns(p.id, len);
-    out.push(`**${p.title} · ${len === 'short' ? '짧게 4턴' : '길게 8턴'}**`, '', '| # | 말하는 사람 | 문장 | 바꿔 말하기(다른 답) | 핵심 낱말 |', '|---|---|---|---|---|');
+for (const { p, len, v } of RUNS) {
+  {
+    const ts = placeTurns(p.id, len, v);
+    out.push(`**${p.title} · ${len === 'short' ? '짧게 4턴' : '길게 8턴'} · 대화 ${v + 1}**`, '', '| # | 말하는 사람 | 문장 | 바꿔 말하기(다른 답) | 핵심 낱말 |', '|---|---|---|---|---|');
     ts.forEach((t, i) => { total += 1; out.push(`| ${i + 1} | ${esc(t.speakerName)} | ${esc(t.text)} | ${t.speaker === 'me' ? esc(t.altText) : ''} | ${t.speaker === 'other' ? esc(t.hardWords[0]) : ''} |`); });
     out.push('');
   }
 }
-out.push(`고친 뒤 합계: ${PLACES.length * 2}개 대화, ${total}턴. 치과 예시로 떨어지는 경로와 0·1·4·5번 뽑기는 코드에서 지웠어요.`, '');
+out.push(`고친 뒤 합계: ${RUNS.length}개 대화, ${total}턴. 치과 예시로 떨어지는 경로와 0·1·4·5번 뽑기는 코드에서 지웠어요.`, '');
 writeFileSync(resolve(ROOT, 'docs/03-eval/situation-dialogue-audit.md'), `${out.join('\n')}\n`);
-console.log(`옛 ${OLD_SCENES.length}곳/${oldRows}턴 · 새 ${PLACES.length * 2}개 대화/${total}턴 → docs/03-eval/situation-dialogue-audit.md`);
+console.log(`옛 ${OLD_SCENES.length}곳/${oldRows}턴 · 새 ${RUNS.length}개 대화/${total}턴 → docs/03-eval/situation-dialogue-audit.md`);
