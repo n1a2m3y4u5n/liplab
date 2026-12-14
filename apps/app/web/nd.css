@@ -606,3 +606,8 @@ html.is-kb .toast-stack { bottom: 20px !important; }
 .n-win:has(.n-win__points) { display: flex; flex-direction: column; max-height: calc(100dvh - 56px - env(safe-area-inset-top, 0px)); overflow: hidden; }
 .n-win:has(.n-win__points) > div:first-child, .n-win:has(.n-win__points) > .n-win__text, .n-win:has(.n-win__points) > .n-btns { flex: none; }
 .n-win:has(.n-win__points) .n-win__points { flex: 1 1 auto; min-height: 72px; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 4px; }
+/* 사용 기록 동의 창(넓은 화면): 세 단추 같은 폭·한 줄(가운데 '오류만 보내기'만 꺾이던 것) */
+@media (min-width: 481px) {
+  .n-win:has(.n-win__points) .n-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .n-win:has(.n-win__points) .n-btns > * { width: 100%; white-space: nowrap; padding-inline: 10px; }
+}
