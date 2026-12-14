@@ -1,0 +1,158 @@
+{
+ "results": [
+  {
+   "label": "cold",
+   "browser": "chromium",
+   "vp": "820x1180",
+   "cpu": 4,
+   "query": "mode=speak",
+   "readyMs": 2625,
+   "worst": [
+    [
+     17,
+     17
+    ],
+    [
+     33,
+     17
+    ],
+    [
+     50,
+     17
+    ],
+    [
+     67,
+     17
+    ],
+    [
+     83,
+     17
+    ],
+    [
+     100,
+     17
+    ]
+   ],
+   "n": 598,
+   "fpsAvg": 60,
+   "fps1pct": 59.5,
+   "long": [
+    72,
+    306,
+    103,
+    146,
+    530
+   ],
+   "longMax": 530,
+   "bytes": 5707984,
+   "glb": [
+    "mh_head_lite.glb:2.0MB",
+    "mh_outfit_web.glb:1.3MB"
+   ],
+   "heap": 72,
+   "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "states": [
+    "ready"
+   ],
+   "ll": {
+    "marks": {
+     "fetched": 1144,
+     "renderer0": 1144,
+     "env": 1449,
+     "headParsed": 1587,
+     "outfitParsed": 1684,
+     "attached": 1685,
+     "compiled": 1894,
+     "shots": 1897,
+     "preRender": 2419,
+     "firstRender": 2424
+    },
+    "tier": "mid",
+    "step": 0,
+    "dpr": 1.75,
+    "w": 754,
+    "h": 560,
+    "renders": 606,
+    "head": "mh_head_lite.glb",
+    "forced": false
+   }
+  },
+  {
+   "label": "warm",
+   "browser": "chromium",
+   "vp": "820x1180",
+   "cpu": 4,
+   "query": "mode=speak",
+   "readyMs": 1388,
+   "worst": [
+    [
+     17,
+     17
+    ],
+    [
+     33,
+     17
+    ],
+    [
+     50,
+     17
+    ],
+    [
+     67,
+     17
+    ],
+    [
+     83,
+     17
+    ],
+    [
+     100,
+     17
+    ]
+   ],
+   "n": 598,
+   "fpsAvg": 60,
+   "fps1pct": 59.5,
+   "long": [
+    171,
+    116,
+    130,
+    566
+   ],
+   "longMax": 566,
+   "bytes": 62794,
+   "glb": [
+    "mh_head_lite.glb:0.0MB",
+    "mh_outfit_web.glb:0.0MB"
+   ],
+   "heap": 72,
+   "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "states": [
+    "ready"
+   ],
+   "ll": {
+    "marks": {
+     "fetched": 102,
+     "renderer0": 102,
+     "env": 273,
+     "headParsed": 438,
+     "outfitParsed": 557,
+     "attached": 559,
+     "compiled": 687,
+     "shots": 689,
+     "preRender": 1246,
+     "firstRender": 1252
+    },
+    "tier": "mid",
+    "step": 0,
+    "dpr": 1.75,
+    "w": 754,
+    "h": 560,
+    "renders": 606,
+    "head": "mh_head_lite.glb",
+    "forced": false
+   }
+  }
+ ],
+ "errs": []
+}

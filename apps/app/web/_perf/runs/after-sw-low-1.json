@@ -1,0 +1,271 @@
+{
+ "results": [
+  {
+   "label": "cold",
+   "browser": "chromium",
+   "vp": "820x1180",
+   "cpu": 1,
+   "query": "mode=speak&q=low&qstep=3",
+   "readyMs": 1910,
+   "worst": [
+    [
+     8733,
+     233
+    ],
+    [
+     4650,
+     217
+    ],
+    [
+     5450,
+     217
+    ],
+    [
+     6266,
+     217
+    ],
+    [
+     4433,
+     200
+    ],
+    [
+     4850,
+     200
+    ]
+   ],
+   "n": 57,
+   "fpsAvg": 5.9,
+   "fps1pct": 4.3,
+   "long": [
+    415,
+    147,
+    1218,
+    156,
+    152,
+    152,
+    151,
+    146,
+    145,
+    146,
+    150,
+    146,
+    143,
+    144,
+    145,
+    143,
+    145,
+    143,
+    145,
+    147,
+    151,
+    145,
+    143,
+    150,
+    153,
+    178,
+    191,
+    150,
+    148,
+    146,
+    158,
+    160,
+    149,
+    157,
+    201,
+    201,
+    205,
+    196,
+    188,
+    212,
+    204,
+    207,
+    197,
+    204,
+    205,
+    185,
+    162,
+    158,
+    165,
+    172,
+    197,
+    207,
+    197,
+    201,
+    197,
+    186,
+    235,
+    166,
+    159,
+    156,
+    160,
+    165,
+    157,
+    162
+   ],
+   "longMax": 1218,
+   "bytes": 5707984,
+   "glb": [
+    "mh_head_lite.glb:2.0MB",
+    "mh_outfit_web.glb:1.3MB"
+   ],
+   "heap": 77,
+   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+   "states": [
+    "ready"
+   ],
+   "ll": {
+    "marks": {
+     "fetched": 1102,
+     "renderer0": 1102,
+     "env": 1150,
+     "headParsed": 1591,
+     "outfitParsed": 1613,
+     "attached": 1613,
+     "compiled": 1640,
+     "shots": 1640,
+     "preRender": 1786,
+     "firstRender": 1787
+    },
+    "tier": "low",
+    "step": 3,
+    "dpr": 1.15,
+    "w": 754,
+    "h": 560,
+    "renders": 65,
+    "head": "mh_head_lite.glb",
+    "forced": true
+   }
+  },
+  {
+   "label": "warm",
+   "browser": "chromium",
+   "vp": "820x1180",
+   "cpu": 1,
+   "query": "mode=speak&q=low&qstep=3",
+   "readyMs": 932,
+   "worst": [
+    [
+     2483,
+     217
+    ],
+    [
+     3500,
+     217
+    ],
+    [
+     4283,
+     217
+    ],
+    [
+     4500,
+     217
+    ],
+    [
+     4716,
+     217
+    ],
+    [
+     4933,
+     217
+    ]
+   ],
+   "n": 51,
+   "fpsAvg": 5.2,
+   "fps1pct": 4.6,
+   "long": [
+    51,
+    376,
+    289,
+    1400,
+    197,
+    193,
+    196,
+    199,
+    202,
+    182,
+    185,
+    188,
+    184,
+    188,
+    163,
+    179,
+    192,
+    209,
+    201,
+    203,
+    201,
+    199,
+    199,
+    202,
+    219,
+    184,
+    197,
+    189,
+    215,
+    206,
+    221,
+    215,
+    209,
+    209,
+    213,
+    217,
+    178,
+    159,
+    173,
+    170,
+    176,
+    205,
+    204,
+    194,
+    205,
+    152,
+    147,
+    147,
+    159,
+    168,
+    146,
+    158,
+    197,
+    196,
+    201,
+    202,
+    202,
+    216
+   ],
+   "longMax": 1400,
+   "bytes": 62794,
+   "glb": [
+    "mh_head_lite.glb:0.0MB",
+    "mh_outfit_web.glb:0.0MB"
+   ],
+   "heap": 77,
+   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+   "states": [
+    "ready"
+   ],
+   "ll": {
+    "marks": {
+     "fetched": 33,
+     "renderer0": 33,
+     "env": 84,
+     "headParsed": 491,
+     "outfitParsed": 516,
+     "attached": 516,
+     "compiled": 545,
+     "shots": 546,
+     "preRender": 834,
+     "firstRender": 834
+    },
+    "tier": "low",
+    "step": 3,
+    "dpr": 1.15,
+    "w": 754,
+    "h": 560,
+    "renders": 59,
+    "head": "mh_head_lite.glb",
+    "forced": true
+   }
+  }
+ ],
+ "errs": []
+}

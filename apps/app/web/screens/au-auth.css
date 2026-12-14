@@ -1,0 +1,1176 @@
+/* =====================================================================
+   립랩 인증 화면 (AU1~AU4) · 계정 관리(S6) 전용 스타일
+   - 흰 바탕(순백 카드), 큰 둥근 타일, 굵은 한 줄, 작은 회색 설명 줄·점 이름표 금지
+   - 소셜 단추는 각 회사 공식 가이드 색·문구(공식 로고 미보유 시 글자만)
+   - 390px 모바일 + 1512px PC 모두 빈 공간 균형·가로 넘침 0px·우하단 시안 버튼 여유
+   ===================================================================== */
+
+.au-page {
+  gap: var(--s-4);
+  padding-bottom: 96px;
+}
+
+.au-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+}
+.au-grid > * {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .au-page {
+    gap: var(--s-6);
+    padding-bottom: 84px;
+  }
+  .au-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: var(--s-6);
+    align-items: start;
+  }
+}
+
+.au-card {
+  background: var(--c-surface);
+  border-radius: 24px;
+  padding: 24px 20px;
+  box-shadow: 0 2px 10px rgba(16, 24, 40, 0.035), 0 12px 32px -12px rgba(16, 24, 40, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .au-card {
+    padding: 32px 32px;
+    gap: 20px;
+  }
+}
+
+.au-hero {
+  background: var(--grad-hero-brand);
+  border-radius: 24px;
+  padding: 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .au-hero {
+    padding: 34px 32px;
+    gap: 22px;
+  }
+}
+
+.au-hero__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.au-hero__art {
+  width: 96px;
+  height: 82px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+.au-hero__art svg {
+  width: 100%;
+  height: 100%;
+}
+
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .au-hero__art {
+    width: 132px;
+    height: 112px;
+  }
+}
+
+.au-hero__title {
+  font-size: clamp(24px, 2.3vw, 32px);
+  line-height: 1.24;
+  font-weight: 800;
+  letter-spacing: -0.032em;
+  color: var(--c-ink);
+}
+
+.au-hero__list {
+  display: flex;
+  flex-direction: column;
+  background: var(--c-surface);
+  border-radius: 20px;
+  padding: 4px 18px;
+}
+.au-hero__list .row {
+  margin: 0;
+  padding-left: 0;
+  padding-right: 0;
+  min-height: 54px;
+  gap: 12px;
+}
+.au-hero__list .row__right {
+  min-width: 0;
+  max-width: 62%;
+}
+.au-hero__list .row__value {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.au-hero__list .row + .row {
+  border-top: 1px solid var(--c-line-soft);
+}
+
+/* 상태 알림 띠 (서버 꺼짐 / 안내) */
+.au-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  font-size: var(--t-base);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.au-alert--warn {
+  background: #FEF3C7;
+  color: #78350F;
+}
+.au-alert--info {
+  background: var(--c-brand-tint);
+  color: var(--c-brand-ink);
+}
+.au-alert--err {
+  background: var(--c-err-bg);
+  color: var(--c-err-ink);
+}
+.au-alert--ok {
+  background: var(--c-ok-bg);
+  color: var(--c-ok-ink);
+}
+
+/* 소셜 로그인 큰 단추 4종 (공식 브랜드 색·문구, 로고 흉내 없이 글자만) */
+.au-social-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.au-social-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 20px;
+  border-radius: 16px;
+  border: 1.5px solid transparent;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  transition: transform var(--m-fast) var(--ease-out), filter var(--m-fast) var(--ease-out), box-shadow var(--m-fast) var(--ease-out);
+}
+.au-social-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(0.97);
+}
+.au-social-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+.au-social-btn:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
+}
+.au-social-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* 카카오 공식 색: #FEE500 / #191919 */
+.au-social-btn[data-provider="kakao"] {
+  background: #FEE500;
+  color: #191919;
+}
+/* 네이버: 공식 녹색 계열 중 WCAG AA(4.75:1) 충족 짙은 녹색 */
+.au-social-btn[data-provider="naver"] {
+  background: #02853C;
+  color: #FFFFFF;
+}
+/* 구글 공식 가이드: #FFFFFF / #1F1F1F / #747775 테두리 */
+.au-social-btn[data-provider="google"] {
+  background: #FFFFFF;
+  color: #1F1F1F;
+  border-color: #747775;
+}
+/* 애플 공식 HIG: #000000 / #FFFFFF */
+.au-social-btn[data-provider="apple"] {
+  background: #000000;
+  color: #FFFFFF;
+}
+
+.au-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--c-ink-2);
+  font-size: 15px;
+  font-weight: 700;
+}
+.au-divider::before,
+.au-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--c-line-soft);
+}
+
+/* 이메일 폼 & 칸 바로 아래 한 줄 오류 */
+.au-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.au-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.au-field__label {
+  font-size: var(--t-base);
+  font-weight: 700;
+  color: var(--c-ink);
+}
+
+.au-field__wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.au-input {
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1.5px solid var(--c-line);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-family: var(--font-sans);
+  font-size: var(--t-md);
+  font-weight: 500;
+}
+.au-input:focus {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 1px;
+  border-color: var(--c-focus);
+}
+.au-input[aria-invalid="true"] {
+  border-color: var(--c-err);
+  background: var(--c-err-bg);
+}
+.au-input--pw {
+  padding-right: 60px;
+}
+
+.au-pw-toggle {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--c-ink-2);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.au-pw-toggle:hover {
+  background: var(--c-bg);
+  color: var(--c-ink);
+}
+.au-pw-toggle:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 1px;
+}
+
+.au-field__err {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--c-err-ink);
+  min-height: 0;
+}
+.au-field__err:empty {
+  display: none;
+}
+
+.au-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.au-text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 2px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--c-brand-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* 완료 화면 (지나가는 화면) */
+.au-done-shell {
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.au-done-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+/* S6 계정 관리 목록 (연결 수단 · 로그인된 기기) */
+.au-item-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.au-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 0;
+  border-top: 1px solid var(--c-line-soft);
+}
+.au-item-row:first-child {
+  border-top: 0;
+}
+
+.au-item-row__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.au-item-row__title {
+  font-size: var(--t-base);
+  font-weight: 700;
+  color: var(--c-ink);
+}
+
+.au-item-row__val {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--c-ink-2);
+  overflow-wrap: anywhere;
+}
+
+.au-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--c-brand-tint);
+  color: var(--c-brand-ink);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.au-pill--ok {
+  background: var(--c-ok-bg);
+  color: var(--c-ok-ink);
+}
+
+.au-acct-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.au-acct-actions .btn {
+  flex: 1 1 160px;
+}
+
+.au-dev-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #FEF3C7;
+  color: #78350F;
+  font-size: 14px;
+  font-weight: 700;
+  align-self: flex-start;
+}
+
+/* =====================================================================
+   문의 화면 (CS1~CS4) 전용 스타일
+   ===================================================================== */
+.cs-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+@media (min-width: 600px) {
+  .cs-cat-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.cs-cat-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 58px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 2px solid var(--c-line-soft);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--m-fast) var(--ease-out), border-color var(--m-fast) var(--ease-out), background-color var(--m-fast) var(--ease-out);
+}
+.cs-cat-tile:hover {
+  background: var(--c-surface-hover);
+  border-color: var(--c-line);
+}
+.cs-cat-tile[aria-pressed="true"] {
+  border-color: var(--c-brand);
+  background: var(--c-brand-tint);
+  color: var(--c-brand-ink);
+}
+.cs-cat-tile:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.cs-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.cs-counter {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c-ink-2);
+}
+
+.cs-textarea {
+  min-height: 132px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.cs-att-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cs-file-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  width: auto;
+  padding: 0 18px;
+}
+
+.cs-att-list,
+.cs-detail-atts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.cs-att-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px 6px 6px;
+  border-radius: 14px;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  text-decoration: none;
+  max-width: 100%;
+}
+.cs-att-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--c-surface);
+}
+.cs-att-name {
+  font-size: 14px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 160px;
+}
+.cs-att-del {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+}
+
+.cs-switch-box {
+  background: var(--c-bg);
+  border-radius: 16px;
+  padding: 6px 14px;
+}
+
+/* 내 문의 목록 — 줄 높이 고정 + 상태 칩 */
+.cs-inq-card {
+  padding: 12px 20px;
+}
+.cs-inq-list {
+  display: flex;
+  flex-direction: column;
+}
+.cs-inq-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 76px;
+  min-height: 76px;
+  padding: 0 4px;
+  border-top: 1px solid var(--c-line-soft);
+  text-decoration: none;
+  color: var(--c-ink);
+}
+.cs-inq-row:first-child {
+  border-top: 0;
+}
+.cs-inq-row__left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+.cs-inq-row__title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--c-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs-inq-row__right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.cs-inq-row__meta {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--c-ink-2);
+  white-space: nowrap;
+}
+
+.cs-status-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.cs-status-chip.is-open {
+  background: var(--c-brand-tint);
+  color: var(--c-brand-ink);
+}
+.cs-status-chip.is-in_progress {
+  background: #FEF3C7;
+  color: #78350F;
+}
+.cs-status-chip.is-answered {
+  background: var(--c-ok-bg);
+  color: var(--c-ok-ink);
+}
+
+/* 대화형 상세 */
+.cs-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cs-msg {
+  padding: 16px 18px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cs-msg.is-user {
+  background: #F4F6FA;
+  color: var(--c-ink);
+}
+.cs-msg.is-staff {
+  background: var(--c-brand-tint);
+  color: var(--c-ink);
+}
+.cs-msg__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--c-ink-2);
+}
+.cs-msg__head strong {
+  color: var(--c-ink);
+  font-weight: 800;
+}
+.cs-msg__body {
+  margin: 0;
+  font-size: var(--t-base);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* S7 도움말 문의 타일 */
+.cs-help-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: var(--grad-hero-brand);
+  color: var(--c-ink);
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: 800;
+  min-height: 76px;
+}
+.cs-help-tile:hover {
+  transform: translateY(-1px);
+}
+.cs-help-tile__left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.au-terms-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* =====================================================================
+   모바일 집중형 Auth/CS 화면 개선 (Carbon 리뷰 반영)
+   - AU1~AU4, CS1~CS4는 뒤로가기 화살표가 있는 집중형 흐름 -> 모바일 하단 고정 5탭바 숨김(입력·버튼 가림 방지)
+   - 토스트를 상단으로 배치 + pointer-events: none -> 하단 CTA 버튼 가림 완전 방지
+   - 390px 접수 정보 등 긴 이메일 행을 세로 2줄 배치 -> 라벨/이메일 깨짐 방지
+   ===================================================================== */
+@media (max-width: 1023.98px), (max-width: 1366px) and (orientation: portrait) {
+  .app[data-screen="AU1"] .tabbar,
+  .app[data-screen="AU2"] .tabbar,
+  .app[data-screen="AU3"] .tabbar,
+  .app[data-screen="AU4"] .tabbar,
+  .app[data-screen="CS1"] .tabbar,
+  .app[data-screen="CS2"] .tabbar,
+  .app[data-screen="CS3"] .tabbar,
+  .app[data-screen="CS4"] .tabbar {
+    display: none !important;
+  }
+
+  .app[data-screen="AU1"] .au-page,
+  .app[data-screen="AU2"] .au-page,
+  .app[data-screen="AU3"] .au-page,
+  .app[data-screen="AU4"] .au-page,
+  .app[data-screen="CS1"] .au-page,
+  .app[data-screen="CS2"] .au-page,
+  .app[data-screen="CS3"] .au-page,
+  .app[data-screen="CS4"] .au-page {
+    padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 640px) {
+  .au-hero__list .row {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 4px;
+    padding: 12px 0;
+  }
+  .au-hero__list .row__left {
+    white-space: nowrap;
+  }
+  .au-hero__list .row__right {
+    max-width: 100%;
+    width: 100%;
+    padding-left: 28px;
+    justify-content: flex-start;
+  }
+  .au-hero__list .row__value {
+    text-align: left;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+}
+
+/* 토스트가 하단 버튼(추가 질문 보내기 등)을 가리지 않도록 상단 배치 */
+body:has(.au-page) .toast-stack {
+  top: 16px;
+  bottom: auto;
+  pointer-events: none;
+}
+
+/* E1 오류 본문 외톨이 단어 방지 */
+.e1-text {
+  max-width: 44ch;
+}
+
+
+
+/* =====================================================================
+   로그인 좌우 분할 (AU1 · AU2 · AU3 — 왼쪽 파도 타는 도카 + 오른쪽 로그인 창)
+   - PC(1024+): 왼쪽 50%(최대 640px) 화면 높이 가득 SVG 모션 패널 + 오른쪽 최대 400px 세로 가운데
+   - 휴대폰(1023 이하): 위쪽 낮은 파도 띠(214px, 둥근 아래 모서리) + 바로 아래 로그인 단추(390×844 첫 화면 완결)
+   ===================================================================== */
+.app[data-screen="AU1"],
+.app[data-screen="AU2"],
+.app[data-screen="AU3"] {
+  background: var(--c-surface);
+}
+
+.app[data-screen="AU1"] .onboard-top,
+.app[data-screen="AU2"] .onboard-top,
+.app[data-screen="AU3"] .onboard-top {
+  display: none !important;
+}
+
+.app[data-screen="AU1"] .view,
+.app[data-screen="AU2"] .view,
+.app[data-screen="AU3"] .view {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 0 !important;
+}
+
+/* AU1↔AU2↔AU3 이동 시 왼쪽 파도 장면은 흔들리지 않고 오른쪽 폼만 부드럽게 전환 */
+.app[data-screen="AU1"] .view.is-entering > .au-split,
+.app[data-screen="AU2"] .view.is-entering > .au-split,
+.app[data-screen="AU3"] .view.is-entering > .au-split {
+  animation: none;
+}
+
+@keyframes au-pane-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.app[data-screen="AU1"] .view.is-entering .au-form-box,
+.app[data-screen="AU2"] .view.is-entering .au-form-box,
+.app[data-screen="AU3"] .view.is-entering .au-form-box {
+  animation: au-pane-in 180ms var(--ease-out) both;
+}
+
+.au-split {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  background: var(--c-surface);
+  overflow-x: clip;
+}
+
+/* 왼쪽(휴대폰은 위쪽) 파도 타는 도카 장면 패널 */
+.au-surf-pane {
+  position: relative;
+  width: 100%;
+  height: 260px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 0 0 28px 28px;
+  background: #155DFC;
+  isolation: isolate;
+}
+
+.au-surf-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.au-surf-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.au-surf-copy {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 20px 20px 14px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(8, 32, 110, 0) 0%, rgba(8, 32, 110, 0.50) 56%, rgba(7, 26, 94, 0.72) 100%);
+  pointer-events: none;
+}
+
+.au-surf__tagline {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  color: #FFFFFF;
+  text-shadow: 0 1px 8px rgba(6, 22, 82, 0.45);
+}
+
+.au-surf__br {
+  display: none;
+}
+
+/* 오른쪽(휴대폰은 아래쪽) 로그인 창 */
+.au-form-pane {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 20px 22px calc(18px + env(safe-area-inset-bottom, 0px));
+  background: var(--c-surface);
+}
+
+.au-form-box {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.au-brand-mark {
+  display: inline-flex;
+  align-items: center;
+}
+
+.au-brand-mark__logo {
+  height: 24px;
+  width: auto;
+  display: block;
+}
+
+.au-sub-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: -2px;
+}
+
+.au-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--c-ink-2);
+  border-radius: 10px;
+  transition: color var(--m-fast) var(--ease-out);
+}
+.au-back-link:hover {
+  color: var(--c-ink);
+}
+.au-back-link:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.au-login-title {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.22;
+  font-weight: 800;
+  letter-spacing: -0.032em;
+  color: var(--c-ink);
+}
+
+.au-slot:empty {
+  display: none;
+}
+
+.au-dev-slot {
+  display: flex;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.au-split .au-dev-tag {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #F4F6FA;
+  color: var(--c-ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  align-self: center;
+}
+
+.au-split .au-social-stack {
+  gap: 10px;
+}
+
+.au-split .au-social-btn {
+  min-height: 54px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  font-size: 17px;
+}
+
+.au-split .au-divider {
+  margin: 2px 0;
+  font-size: 15px;
+}
+
+.au-email-cta .btn-secondary {
+  min-height: 52px;
+  border-radius: 14px;
+  background: #F4F6FA;
+  border: 1.5px solid #BFC8D6 !important;
+  color: var(--c-ink);
+  font-size: 16.5px;
+  font-weight: 700;
+}
+.au-email-cta .btn-secondary:hover {
+  background: #EAF0F8;
+  border-color: #98A2B3 !important;
+}
+
+.au-foot-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.au-foot-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 10px;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--c-ink-2);
+  border-radius: 10px;
+  transition: color var(--m-fast) var(--ease-out), background-color var(--m-fast) var(--ease-out);
+}
+.au-foot-link:hover {
+  color: var(--c-ink);
+  background: #F4F6FA;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.au-foot-link:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.au-foot-sep {
+  color: var(--c-ink-3);
+  font-size: 14px;
+  user-select: none;
+}
+
+/* PC 배치 (1024px 이상): 좌우 분할 */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .au-split {
+    flex-direction: row;
+    align-items: stretch;
+    padding: 16px 0 16px 16px;
+  }
+
+  .au-surf-pane {
+    position: sticky;
+    top: 16px;
+    width: clamp(560px, 60vw, 1240px);
+    height: calc(100vh - 32px);
+    height: calc(100dvh - 32px);
+    border-radius: 28px;
+    box-shadow: 0 22px 54px -24px rgba(15, 62, 190, 0.30);
+  }
+
+  .au-surf-copy {
+    padding: 40px 44px 52px;
+    background: linear-gradient(180deg, rgba(8, 32, 110, 0) 0%, rgba(8, 32, 110, 0.24) 100%);
+  }
+
+  .au-surf__tagline {
+    font-size: clamp(28px, 2.25vw, 34px);
+    line-height: 1.38;
+    letter-spacing: -0.032em;
+    text-shadow: 0 2px 14px rgba(6, 22, 82, 0.32);
+  }
+
+  .au-surf__br {
+    display: inline;
+  }
+
+  .au-form-pane {
+    justify-content: center;
+    padding: 36px 48px 56px;
+  }
+
+  .au-form-box {
+    max-width: 400px;
+    gap: 16px;
+  }
+
+  .au-brand-mark__logo {
+    height: 30px;
+  }
+
+  .au-login-title {
+    font-size: 32px;
+    line-height: 1.22;
+  }
+
+  .au-split .au-social-stack {
+    gap: 11px;
+  }
+
+  .au-split .au-social-btn {
+    min-height: 56px;
+    border-radius: 15px;
+    font-size: 17px;
+  }
+
+  .au-email-cta .btn-secondary {
+    min-height: 54px;
+    border-radius: 15px;
+    font-size: 16px;
+  }
+
+  .au-foot-links {
+    margin-top: 6px;
+  }
+}
+
+/* 1024×768 같은 낮은 높이 노트북 화면에서도 스크롤 없이 여유롭게 */
+@media (min-width: 1024px) and (orientation: landscape) and (max-height: 800px), (min-width: 1367px) and (max-height: 800px) {
+  .au-form-pane {
+    padding: 20px 36px 48px;
+  }
+  .au-form-box {
+    gap: 13px;
+  }
+  .au-split .au-social-stack {
+    gap: 9px;
+  }
+  .au-split .au-social-btn {
+    min-height: 52px;
+  }
+  .au-email-cta .btn-secondary {
+    min-height: 50px;
+  }
+  .au-surf-copy {
+    padding: 28px 36px 40px;
+  }
+}
+
+/* 글자 확대 150%·200% 안전 대응 */
+html[data-text-scale="150"] .au-surf-pane,
+html[data-text-scale="200"] .au-surf-pane {
+  min-height: 200px;
+}
+html[data-text-scale="150"] .au-split .au-social-btn,
+html[data-text-scale="200"] .au-split .au-social-btn {
+  height: auto;
+  white-space: normal;
+  text-align: center;
+}
+
+/* 12-10 태블릿 세로(600~1023px): 휴대폰 배치가 그대로 커져 아래가 비던 것 — 그림 띠를 화면 높이에 맞춰 키우고 로그인 칸을 가운데로 */
+@media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) {
+  .au-surf-pane {
+    height: clamp(320px, 44vh, 560px);
+    height: clamp(320px, 44dvh, 560px);
+    border-radius: 0 0 36px 36px;
+  }
+  .au-surf-copy { padding: 28px 32px 26px; }
+  .au-surf__tagline { font-size: clamp(24px, 3.4vw, 32px); }
+  .au-form-pane {
+    justify-content: center;
+    padding: 32px 48px calc(32px + env(safe-area-inset-bottom, 0px));
+  }
+  .au-form-box { max-width: 480px; gap: 16px; }
+  .au-login-title { font-size: 32px; line-height: 1.22; }
+  .au-split .au-social-btn { min-height: 60px; font-size: 18px; }
+}
+
+/* 12-10 사장님 "애니메이션 영역을 좀 더 키우면" — 파도 장면 칸 확대 */
+@media (max-width: 599.98px) {
+  .au-surf-pane {
+    height: clamp(260px, 34vh, 340px);
+    height: clamp(260px, 34dvh, 340px);
+  }
+}
+@media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) {
+  .au-surf-pane {
+    height: clamp(360px, 46vh, 680px);
+    height: clamp(360px, 46dvh, 680px);
+  }
+}
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .au-surf-pane { width: max(560px, calc(100vw - 500px)); }
+  .au-form-pane { padding-left: 32px; padding-right: 40px; }
+}

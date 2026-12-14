@@ -1,0 +1,379 @@
+// 립랩 5바퀴 · 한 페이지 앱 틀과 해시 라우터
+// - index.html 하나에서 32화면(#/today, #/practice/listen 등)을 갈아 끼운다.
+// - 틀: 휴대폰 아래 4탭(+ 위 설정), PC 왼쪽 사이드바, 집중 화면 위 진행 막대.
+// - 처음 열면 round4/loading2 기반 로딩 화면이 나온 뒤 오늘 화면으로 간다.
+
+import { ROUTES, ROUTE_MAP, matchRoute } from './routes.js';
+import { iconButton, progress, setProgress, enhance, installPressFeedback, closeAllOverlays, toast } from './components.js';
+import { initTheme, mountThemeSwitcher } from './theme.js';
+import { showLoading } from './loading.js';
+import { applyPrefs } from './screens/dc1-extra.js';
+import { stop as stopTts } from './tts-play.js';
+import authClient from './auth-client.js';
+import { isExhibit, isLoginPreview, installExhibitStyle, applyBaseRecords, applyMemorySeed, installIdleReset, takeResume } from './exhibit.js';
+import { installMotion2, runRouteTransition, enhanceMotion2 } from './motion2.js';
+import { nIcon, nPhoto, installNd, closeNdOverlays, esc } from './nd.js';
+import { USER } from './data.js';
+
+const TABS = [
+  { id: 'today', label: '오늘', href: '#/today' },
+  { id: 'practice', label: '연습', href: '#/practice' },
+  { id: 'play', label: '놀이', href: '#/play' },
+  { id: 'cards', label: '카드', href: '#/cards' },
+  { id: 'records', label: '기록', href: '#/records' },
+];
+// 로그인 필수(사장님 12-10 "메뉴로 들어가려면 로그인 필수로"): 아래 경로만 로그인 없이 열린다.
+// 서버가 꺼진 시연 환경에서는 막지 않고 그대로 연다(앱을 아예 못 쓰는 일을 막음).
+const PUBLIC_PATHS = new Set(['/auth', '/auth/email', '/auth/reset', '/auth/done', '/help/contact', '/help/contact/done', '/cards/view', '/error']);
+async function loginGate(path) {
+  if (PUBLIC_PATHS.has(path)) return true;
+  if (path === '/settings/account' && /[?&]view=terms/.test(location.hash)) return true; // 가입하기 전에도 약관은 읽을 수 있어야 한다
+  let snap;
+  try { snap = await authClient.getSession(); } catch { return true; }
+  if (!snap || snap.authenticated || snap.serverDown) return true;
+  if (isExhibit()) {
+    // 전시 모드: 세션이 없으면 로그인 화면 대신 데모 계정으로 바로 들어간다. 실패해도 막지 않는다.
+    try { await authClient.demoLogin(); } catch { /* 서버 꺼짐·데모 닫힘이어도 앱은 연다 */ }
+    return true;
+  }
+  const next = location.hash && location.hash !== '#' && location.hash !== '#/' ? location.hash.replace(/^#/, '') : '/today';
+  location.replace(`#/auth?next=${encodeURIComponent(next)}`);
+  return false;
+}
+const OFFLINE_SAFE_PATHS = new Set(['/today', '/cards', '/cards/show', '/cards/across', '/cards/edit', '/cards/together', '/error']);
+
+
+function buildShell() {
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <aside class="n-side" aria-label="옆 메뉴">
+      <a class="n-side__logo" href="#/today" aria-label="립랩, 오늘로 가기">
+        <img src="./brand/lockup-ko.svg" alt="" />
+      </a>
+      <nav class="n-side__menu" aria-label="메뉴">
+        ${TABS.map((t) => `<a class="n-side__item" data-tab="${t.id}" href="${t.href}">${nIcon(t.id)}<span>${t.label}</span></a>`).join('')}
+      </nav>
+      <a class="n-side__item n-side__me" data-tab="settings" href="#/settings" aria-label="프로필">${nPhoto()}<span data-n-user>${esc(USER.name)}</span></a>
+    </aside>
+
+    <div class="app-col">
+
+      <header class="focus-top" id="focus-top" aria-label="연습 진행">
+        ${iconButton({ icon: 'x', label: '연습 나가기', href: '#/today', id: 'focus-exit' })}
+        ${progress({ value: 1, max: 12, label: '연습 진행률', id: 'focus-progress' })}
+        <span class="focus-top__count num" id="focus-count"></span>
+        <div class="focus-top__extra" id="focus-extra"></div>
+      </header>
+
+      <header class="onboard-top" aria-label="시작 안내">
+        <a class="onboard-top__brand" href="#/today" aria-label="립랩">
+          <img class="onboard-top__logo" src="./brand/lockup-ko.svg" alt="립랩" />
+        </a>
+        <a class="btn btn-tertiary" href="#/today">처음 화면 건너뛰기</a>
+      </header>
+
+      <main class="view" id="view" tabindex="-1"></main>
+    </div>
+
+    <nav class="n-tabs" aria-label="메뉴">
+      ${TABS.map((t) => `<a class="n-tabs__item" data-tab="${t.id}" href="${t.href}">${nIcon(t.id)}<span>${t.label}</span></a>`).join('')}
+    </nav>
+  `;
+}
+
+function parseHash() {
+  const raw = location.hash.replace(/^#/, '');
+  if (!raw || raw === '/') return { path: '/today', query: new URLSearchParams(), isRoot: true };
+  const [p, q = ''] = raw.split('?');
+  let path = p.startsWith('/') ? p : `/${p}`;
+  if (path === '/explore') path = '/practice/situation';
+  if (path === '/play/doka') {
+    path = '/play';
+    try { history.replaceState(null, '', '#/play'); } catch { /* ignore */ }
+  }
+  if (path === '/play/cafe') {
+    path = '/play/situation';
+    try { history.replaceState(null, '', `#/play/situation${q ? `?${q}` : ''}`); } catch { /* ignore */ }
+  }
+  // 12-10 FX5: 합친 화면으로 옛 주소 돌리기 (죽은 링크 0)
+  const qs = new URLSearchParams(q);
+  if (path === '/play/quiz' && qs.get('mode') === 'rank') {
+    path = '/rank';
+    qs.delete('mode');
+    try { history.replaceState(null, '', '#/rank'); } catch { /* ignore */ }
+  } else if (path === '/rank/board' && qs.get('game') === 'quiz') {
+    qs.set('game', 'lipread');
+    try { history.replaceState(null, '', '#/rank/board?game=lipread'); } catch { /* ignore */ }
+  } else if (path === '/practice/my-situation/preview') {
+    path = '/practice/my-situation';
+    qs.set('made', '1');
+    try { history.replaceState(null, '', '#/practice/my-situation?made=1'); } catch { /* ignore */ }
+  }
+  return { path, query: qs, isRoot: false };
+}
+
+let cleanupScreen = null;
+let cleanupEnhance = null;
+let renderSeq = 0;
+let lastValidHash = '#/today';
+
+function updateNav(route, { deferLayout = false } = {}) {
+  const app = document.getElementById('app');
+  // 화면 밀림(CLS): 틀(위 줄·탭)이 바뀌면 보던 화면이 통째로 밀리므로, 새 화면이 그려지는 순간에 같이 바꾼다.
+  const applyLayout = () => {
+    const changed = app.dataset.screen && app.dataset.layout !== route.layout;
+    app.dataset.layout = route.layout;
+    app.dataset.screen = route.id;
+    if (changed) {
+      // 틀이 바뀌어 #view가 위아래로 움직이는 한두 프레임은 보이지 않게 둔다(같은 칸이 밀린 것으로 세어지지 않도록, 새 화면은 투명에서 시작).
+      const v = document.querySelector('#app .app-col') || document.getElementById('view');
+      if (v) {
+        v.style.visibility = 'hidden';
+        requestAnimationFrame(() => requestAnimationFrame(() => { v.style.visibility = ''; }));
+      }
+    }
+  };
+  if (!deferLayout) applyLayout();
+  document.querySelectorAll('[data-tab]').forEach((el) => {
+    const on = el.dataset.tab === route.tab;
+    el.classList.toggle('is-active', on);
+    if (on) el.setAttribute('aria-current', 'page');
+    else el.removeAttribute('aria-current');
+  });
+  const top = document.getElementById('focus-top');
+  if (top) top.classList.remove('is-fallback');
+  const exit = document.getElementById('focus-exit');
+  if (exit) exit.setAttribute('href', route.back || '#/today');
+  const extra = document.getElementById('focus-extra');
+  if (extra) extra.innerHTML = '';
+  const count = document.getElementById('focus-count');
+  if (count) count.textContent = '';
+  setProgress(document.getElementById('focus-progress'), 0, 1);
+  return applyLayout;
+}
+
+/** 새 디자인 화면은 모듈에서 `export const nd = true` 로 알린다. 배치를 바꾸려면 `export const layout = 'focus'` */
+function applyScreenMode(mod, route) {
+  const app = document.getElementById('app');
+  if (mod.nd) app.dataset.nd = 'true'; else delete app.dataset.nd;
+  app.dataset.layout = mod.layout || route.layout;
+}
+
+async function mountErrorScreen(seq, kind, { from = '', retry = lastValidHash } = {}) {
+  const errRoute = ROUTE_MAP.get('/error');
+  if (!errRoute || seq !== renderSeq) return;
+  const q = new URLSearchParams();
+  q.set('kind', kind);
+  if (from) q.set('from', from);
+  if (retry) q.set('retry', retry);
+  updateNav(errRoute);
+  document.title = `립랩 — ${errRoute.title}`;
+  const mod = await errRoute.load();
+  if (seq !== renderSeq) return;
+  const ctx = {
+    route: errRoute,
+    query: q,
+    lastValidHash,
+    go(to) { location.hash = to.startsWith('#') ? to : `#${to}`; },
+    back() { location.hash = '#/today'; },
+    setFocusProgress() {},
+    setFocusExtra() { return null; },
+    setFocusFallback() {},
+  };
+  const view = document.getElementById('view');
+  applyScreenMode(mod, errRoute);
+  view.classList.remove('is-entering');
+  view.innerHTML = mod.render(ctx);
+  void view.offsetWidth;
+  view.classList.add('is-entering');
+  cleanupEnhance = enhance(view);
+  if (typeof mod.mount === 'function') {
+    const ret = mod.mount(view, ctx);
+    if (typeof ret === 'function') cleanupScreen = ret;
+  }
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+let prevMotionRoute = null;
+
+async function renderRoute() {
+  const seq = ++renderSeq;
+  stopTts();
+  closeNdOverlays();
+  closeAllOverlays();
+  const { path, query, isRoot } = parseHash();
+  const matched = matchRoute(path);
+  const found = matched.route;
+  const params = matched.params;
+
+  if (cleanupScreen) { try { cleanupScreen(); } catch { /* ignore */ } cleanupScreen = null; }
+  if (cleanupEnhance) { try { cleanupEnhance(); } catch { /* ignore */ } cleanupEnhance = null; }
+
+  if (isLoginPreview() && !(path === '/auth' || path.startsWith('/auth/'))) {
+    // 로그인 화면 미리보기: 로그인 화면들 밖으로는 나가지 않음
+    location.replace('#/auth');
+    return;
+  }
+  if (isExhibit() && (path === '/story' || path.startsWith('/story/'))) {
+    // 전시 모드: 스토리 모드는 다시 설계 전까지 숨김(사장님 12-10)
+    location.replace('#/today');
+    return;
+  }
+  if (isExhibit() && (path === '/auth' || path.startsWith('/auth/') || path.startsWith('/onboarding'))) {
+    // 전시 모드: 로그인·첫 시작·소리 체크 화면은 건너뛰고 홈으로
+    if (!(await loginGate('/today'))) return;
+    if (seq !== renderSeq) return;
+    location.replace('#/today');
+    return;
+  }
+  if (!(await loginGate(found ? path : '/today'))) return;
+  if (seq !== renderSeq) return;
+
+  if (!found && !isRoot) {
+    await mountErrorScreen(seq, 'notfound', { from: path });
+    return;
+  }
+
+  if (typeof navigator !== 'undefined' && navigator.onLine === false && !OFFLINE_SAFE_PATHS.has(path)) {
+    await mountErrorScreen(seq, 'offline', { retry: location.hash || '#/today' });
+    return;
+  }
+
+  const route = found || ROUTE_MAP.get('/today');
+  if (route.path !== '/error') {
+    lastValidHash = location.hash || `#${route.path}`;
+  }
+
+  const applyLayout = updateNav(route, { deferLayout: true });
+  document.title = `립랩 — ${route.title}`;
+
+  let mod;
+  try {
+    mod = await route.load();
+  } catch {
+    await mountErrorScreen(seq, 'load', { retry: location.hash || '#/today' });
+    return;
+  }
+  if (seq !== renderSeq) return; // 그사이 다른 화면으로 이동함
+
+  const ctx = {
+    route,
+    query,
+    params,
+    lastValidHash,
+    go(to) { location.hash = to.startsWith('#') ? to : `#${to}`; },
+    back() { location.hash = route.back || '#/today'; },
+    setFocusProgress(value, max) {
+      setProgress(document.getElementById('focus-progress'), value, max);
+      const c = document.getElementById('focus-count');
+      if (c) c.textContent = max ? `${value}/${max}` : '';
+    },
+    setFocusExtra(html) {
+      const ex = document.getElementById('focus-extra');
+      if (ex) { ex.innerHTML = html; enhance(ex); }
+      return ex;
+    },
+    setFocusFallback(on) {
+      const top = document.getElementById('focus-top');
+      if (top) top.classList.toggle('is-fallback', !!on);
+    },
+  };
+
+  try {
+    const view = document.getElementById('view');
+    const prev = prevMotionRoute;
+    prevMotionRoute = route;
+    runRouteTransition(view, prev, route, () => {
+      applyLayout();
+      applyScreenMode(mod, route);
+      view.classList.remove('is-entering');
+      view.innerHTML = mod.render(ctx);
+      void view.offsetWidth;
+      view.classList.add('is-entering');
+
+      cleanupEnhance = enhance(view);
+      if (typeof mod.mount === 'function') {
+        const ret = mod.mount(view, ctx);
+        if (typeof ret === 'function') cleanupScreen = ret;
+      }
+      try { enhanceMotion2(view); } catch { /* ignore */ }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+  } catch {
+    if (route.path !== '/error') {
+      await mountErrorScreen(seq, 'load', { retry: location.hash || '#/today' });
+    }
+  }
+}
+
+function installLoginPreviewGuard() {
+  const st = document.createElement('style');
+  st.textContent = '.theme-fab,#btn-theme-switcher,#au-dev,.au-dev-tag,.au-alert{display:none !important}';
+  document.head.appendChild(st);
+  const msg = () => toast('미리보기 화면이라 실제 로그인은 되지 않아요', { icon: 'info' });
+  document.addEventListener('submit', (e) => { e.preventDefault(); e.stopImmediatePropagation(); msg(); }, true);
+  document.addEventListener('click', (e) => {
+    if (e.target.closest?.('.au-social-btn, [data-provider]')) { e.preventDefault(); e.stopImmediatePropagation(); msg(); }
+  }, true);
+}
+
+async function boot() {
+  if (isLoginPreview()) installLoginPreviewGuard();
+  if (isExhibit()) {
+    installExhibitStyle();
+    applyBaseRecords();
+    try { await applyMemorySeed(); } catch { /* 시안 데이터가 없어도 앱은 열린다 */ }
+  }
+  initTheme();
+  applyPrefs();
+  buildShell();
+  installPressFeedback();
+  installMotion2();
+  installNd();
+  // 개발용 '전체 화면 바로가기' 단추는 ?dev=1 일 때만 보인다
+  if (new URLSearchParams(location.search).get('dev') === '1') {
+    mountThemeSwitcher({ routes: ROUTES, onReplayLoading: () => showLoading() });
+  }
+
+  window.addEventListener('hashchange', renderRoute);
+  window.addEventListener('offline', () => {
+    const { path } = parseHash();
+    if (OFFLINE_SAFE_PATHS.has(path)) {
+      toast('오프라인 상태예요. 대화 카드는 그대로 쓸 수 있어요.', { icon: 'info' });
+    } else {
+      const seq = ++renderSeq;
+      if (cleanupScreen) { try { cleanupScreen(); } catch { /* ignore */ } cleanupScreen = null; }
+      if (cleanupEnhance) { try { cleanupEnhance(); } catch { /* ignore */ } cleanupEnhance = null; }
+      mountErrorScreen(seq, 'offline', { retry: location.hash || '#/today' });
+    }
+  });
+  window.addEventListener('online', () => {
+    const app = document.getElementById('app');
+    if (app?.dataset.screen === 'E1') {
+      toast('인터넷이 다시 연결됐어요', { icon: 'check-circle' });
+      const target = lastValidHash && !lastValidHash.startsWith('#/error') ? lastValidHash : '#/today';
+      if (location.hash === target) renderRoute();
+      else location.hash = target;
+    }
+  });
+
+  const qs = new URLSearchParams(location.search);
+  const { isRoot } = parseHash();
+  const exhibit = isExhibit();
+  const resumeLoading = exhibit && takeResume();
+  const forceLoading = qs.get('loading') === '1' || resumeLoading;
+  const skipLoading = qs.get('nol') === '1' || qs.get('clean') === '1';
+  const seen = sessionStorage.getItem('liplab.loaded') === '1';
+
+  await renderRoute();
+
+  if (forceLoading || (isRoot && !skipLoading && !seen)) {
+    sessionStorage.setItem('liplab.loaded', '1');
+    await showLoading();
+    if (!exhibit && isRoot && localStorage.getItem('liplab.start') === 'onboarding') {
+      location.hash = '#/onboarding/welcome';
+    }
+  }
+}
+
+boot().then(() => { if (isExhibit()) installIdleReset({ stopMedia: stopTts }); });

@@ -1,0 +1,18 @@
+390 home 영숙? false 남윤수? true 62%,70%,62%
+390 practice 선명도 선명도 62% → 다음 목표 70%
+390 speak btns 보기 설정;사용법;말하기 시작;본보기 듣기
+390 exit→ #/practice
+390 after idle #/today
+390 ISSUES [] LOG []
+820 home 영숙? false 남윤수? true 62%,70%,62%
+820 practice 선명도 선명도 62% → 다음 목표 70%
+820 speak btns 보기 설정;사용법;말하기 시작;본보기 듣기
+820 exit→ #/practice
+820 after idle #/today
+820 ISSUES [] LOG []
+1512 home 영숙? false 남윤수? true 62%,70%,62%
+1512 practice 선명도 선명도 62% → 다음 목표 70%
+1512 speak btns 보기 설정;사용법;말하기 시작;본보기 듣기
+1512 exit→ #/practice
+1512 after idle #/today
+1512 ISSUES ["speak-done hscroll 9"] LOG []

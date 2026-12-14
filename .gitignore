@@ -61,10 +61,10 @@ _tools/design-lab/round5/brand/_tool/
 deploy/_stage/
 deploy/_check/
 # 12-10 작업 탭 촬영 원본(크다) — 보고·비교판·점검표만 커밋
-_tools/design-lab/round5/web/_tab/*/
-_tools/design-lab/round5/web/_qa/*/
-_tools/design-lab/round5/web/_perf/**/*.png
-_tools/design-lab/round5/web/_exh/*.png
-_tools/design-lab/round5/web/_gen/*.png
-_tools/design-lab/round5/web/_cls/**/*.png
-_tools/design-lab/round5/web/_wire/**/*.png
+apps/app/web/_tab/*/
+apps/app/web/_qa/*/
+apps/app/web/_perf/**/*.png
+apps/app/web/_exh/*.png
+apps/app/web/_gen/*.png
+apps/app/web/_cls/**/*.png
+apps/app/web/_wire/**/*.png
