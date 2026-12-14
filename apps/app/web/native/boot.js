@@ -8,6 +8,7 @@ import { isNativeApp, platform, secureToken, setupChrome, onNetwork, haptic, kee
 import { API_ORIGIN, EXHIBIT_BUILD } from './config.js';
 import * as assets from './assets.js';
 import { installAssetUi, assetUi } from './asset-ui.js';
+import { runVersionCheck } from './version-check.js';
 
 export const native = { isNativeApp, haptic, keepAwake, scheduleReminder, cancelReminder, openLogin, assets };
 
@@ -114,8 +115,12 @@ function installNative() {
 
   // 안드로이드 출시 범위에서는 애플 로그인을 뺀다(화면 코드는 그대로 두고 버튼만 가린다)
   if (client === 'android') { const st = document.createElement('style'); st.textContent = '[data-provider="apple"],[data-link="apple"]{display:none !important}'; document.head.appendChild(st); }
+  // 화면 열기 딥링크: kr.liplab.app://open/<경로> → 앱 안 해시 경로로 이동(영문·숫자·-·/ 만 허용)
+  const goto = (u) => { const m = /^kr\.liplab\.app:\/\/open(\/[a-z0-9\-/]*)$/.exec(u || ''); if (m) location.hash = `#${m[1]}`; };
+  try { window.Capacitor.Plugins.App.addListener('appUrlOpen', ({ url }) => goto(url)); window.Capacitor.Plugins.App.getLaunchUrl?.().then((r) => goto(r?.url)).catch(() => {}); } catch { /* 앱 플러그인 없음 */ }
   setupChrome();
   installAssetUi();
+  setTimeout(() => runVersionCheck({ origin, realFetch }).catch(() => {}), 2500); // 시작 때 한 번 앱 버전 확인(오프라인이면 건너뜀)
   // 와이파이면 이 기기에 맞는 3D 얼굴과 기본 음성을 조용히 미리 받는다(없으면 처음 쓸 때 받음)
   setTimeout(async () => { const t = assets.pickTier(); await assets.prefetch({ kind: 'model', tier: t }); await assets.prefetch({ kind: 'tts', group: 'core' }); }, 4000);
   onNetwork((online) => window.dispatchEvent(new CustomEvent('liplab:network', { detail: { online } })));

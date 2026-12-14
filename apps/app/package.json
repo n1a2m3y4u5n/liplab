@@ -12,7 +12,7 @@
     "cap:android": "cap add android && cap sync android",
     "android:debug": "cd android && gradlew assembleDebug",
     "build:android": "node tools/build-android.mjs",
-    "test:native": "node web/native/native.test.mjs && node web/native/assets.test.mjs",
+    "test:native": "node web/native/native.test.mjs && node web/native/assets.test.mjs && node web/native/version-check.test.mjs",
     "assets:manifest": "node tools/make-asset-manifest.mjs"
   },
   "devDependencies": {

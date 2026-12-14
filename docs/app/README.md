@@ -19,3 +19,7 @@
 - `npm run build:android -- --mode staging` → `https://liplab-dev.fly.dev` + 전시 모드로 시작(시험 빌드 전용)
 - 에뮬레이터 확인용 `--mode emu`(PC `dev/emu-proxy.mjs` 로 연결). 빌드 뒤 `cd android && ./gradlew.bat assembleDebug`(또는 `bundleRelease`).
 - 3D 얼굴·음성 받기: `web/native/assets.js`(저장·해시·이어받기·재시도·공간 부족·데이터 확인·기기 단계), `asset-ui.js`(진행률 창). 목록은 `tools/make-asset-manifest.mjs`. 시험: `npm run test:native`.
+
+## 추가 지시 5
+- 앱 버전 확인: `web/native/version-check.js`(시작 2.5초 뒤 한 번, 필수=닫히지 않는 창+스토어 이동, 선택=최신 버전당 한 번 알림, 오프라인·오류면 건너뜀). 시험 `web/native/version-check.test.mjs`.
+- 화면 열기 딥링크 `kr.liplab.app://open/<경로>`(알림 누르기·스크린샷 촬영용). 구글 로그인 준비: `docs/app/google-login-setup.md`.

@@ -30,6 +30,14 @@
                 <data android:scheme="kr.liplab.app" android:host="auth" />
             </intent-filter>
 
+            <!-- 화면 열기 딥링크: kr.liplab.app://open/practice/lipread (알림 누르기·스크린샷 촬영용) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="kr.liplab.app" android:host="open" />
+            </intent-filter>
+
         </activity>
 
         <provider
