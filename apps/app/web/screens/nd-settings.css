@@ -346,3 +346,10 @@ textarea.ns-reply__in { resize: none; height: 60px; max-height: 180px; }
 .ns-bellbox:empty { display: none; }
 .ns-bellnote { margin: 4px 0 0; color: var(--n-ink); }
 .ns-bellnote__btn { align-self: flex-start; margin-top: 8px; }
+
+/* 글자 150·200% 폰: 이름 옆 설명을 아래 줄로, 켜고 끄는 두 칸은 한 줄에 하나 */
+@media (max-width: 599.98px) {
+  html:is([data-text-scale="150"], [data-text-scale="200"]) .ns-row { flex-wrap: wrap; row-gap: 0; }
+  html:is([data-text-scale="150"], [data-text-scale="200"]) .ns-row__name { flex: 1 1 60%; word-break: keep-all; }
+  html:is([data-text-scale="150"], [data-text-scale="200"]) .ns-tiles { grid-template-columns: minmax(0, 1fr); }
+}

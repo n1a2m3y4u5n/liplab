@@ -11,6 +11,7 @@ import { backTarget } from '../nav-back.js';
 import { get, set } from './dc1-extra.js';
 import { firstFrame, question, agreeRow } from './nd-first.js';
 import { serverAllowed, setServerConsent, pullHearing, pushHearing } from '../hearing-sync.js';
+import { healthConsentBody } from '../legal-links.js';
 
 export const nd = true;
 
@@ -108,7 +109,7 @@ export function mount(root, ctx) {
   });
   agree.addEventListener('change', () => { haptic('select'); paint(); });
   $('o3-about').addEventListener('click', () => openAsk({
-    title: '건강정보 저장 안내', text: serverAllowed() ? '검사표 숫자는 립랩 서버에 암호화해 저장해요. 동의는 설정의 ‘내 듣기 정보’에서 언제든 끄고 지울 수 있어요.' : '검사표 숫자는 이 기기에만 저장해요. 동의는 설정의 ‘내 듣기 정보’에서 언제든 끌 수 있어요.', actions: [{ label: '알겠어요' }],
+    title: '건강정보 저장 안내', body: serverAllowed() ? healthConsentBody() : '', text: serverAllowed() ? '동의는 설정의 ‘내 듣기 정보’에서 언제든 끄고 지울 수 있어요.' :'검사표 숫자는 이 기기에만 저장해요. 동의는 설정의 ‘내 듣기 정보’에서 언제든 끌 수 있어요.', actions: [{ label: '알겠어요' }],
   }));
   $('o3-none').addEventListener('click', () => ctx.go(home));
   save.addEventListener('click', () => {
