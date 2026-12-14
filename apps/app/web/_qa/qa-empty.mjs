@@ -7,7 +7,8 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 const STUB_SR = () => { const S = window.SpeechRecognition || window.webkitSpeechRecognition; if (S) S.available = async () => 'unavailable'; };
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
-const BASE = arg('base', 'http://127.0.0.1:4173'); const SCALE = arg('scale', '100'); const OUT = arg('out', '');
+const BASE = arg('base', 'http://127.0.0.1:4173'); const LIVE = process.argv.includes('--live'); const STATE = arg('state', ''); const SCALE = arg('scale', '100'); const OUT = arg('out', '');
+// --live --state 파일: 운영 서버를 가로채지 않고 로그인 저장본으로 본다
 const SIZES = { phone: [390, 844], tab: [834, 1194], pc: [1440, 900] };
 // 빈 상태가 나오는 화면. mock: 이 주소 조각이 오면 이 답을 준다(서버 없이 '비어 있음'을 만든다)
 const ROUTES = [
@@ -24,17 +25,17 @@ const browser = await chromium.launch({ args: ['--mute-audio'] });
 const fails = []; let n = 0;
 if (OUT) fs.mkdirSync(OUT, { recursive: true });
 for (const [vn, [W, H]] of Object.entries(SIZES)) {
-  const ctx = await browser.newContext({ viewport: { width: W, height: H }, locale: 'ko-KR', hasTouch: vn !== 'pc' }); await ctx.addInitScript(STUB_SR);
+  const ctx = await browser.newContext({ ...(STATE ? { storageState: STATE } : {}), viewport: { width: W, height: H }, locale: 'ko-KR', hasTouch: vn !== 'pc' }); await ctx.addInitScript(STUB_SR);
   await ctx.addInitScript((scale) => { try { const c = JSON.parse(localStorage.getItem('liplab.dc1.v1') || '{}'); c.prefs = { ...(c.prefs || {}), size: scale }; localStorage.setItem('liplab.dc1.v1', JSON.stringify(c)); } catch { /* */ } }, SCALE);
   const page = await ctx.newPage();
   for (const r of ROUTES) {
     await page.unroute('**/api/**').catch(() => {});
-    await page.route('**/api/**', (rt) => { const u = rt.request().url(); const j = (o, s = 200) => rt.fulfill({ status: s, contentType: 'application/json', body: JSON.stringify(o) });
+    if (!LIVE) await page.route('**/api/**', (rt) => { const u = rt.request().url(); const j = (o, s = 200) => rt.fulfill({ status: s, contentType: 'application/json', body: JSON.stringify(o) });
       if (/\/auth\/(session|demo)/.test(u)) return j(SESSION);
       for (const [k, v] of Object.entries(r.mock || {})) if (u.includes(k)) return j(v);
       return rt.request().method() === 'GET' ? j({ detail: 'none' }, 404) : j({ ok: true }); });
     await page.goto(`${BASE}/?nol=1&clean=1&k=${Math.random().toString(36).slice(2, 6)}#${r.url}`, { waitUntil: 'load' }).catch(() => {});
-    await page.waitForTimeout(2200);
+    await page.waitForTimeout(LIVE ? 5000 : 2200);
     const res = await page.evaluate(({ legacy }) => {
       const vis = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
       const els = [...document.querySelectorAll('.n-empty')].filter(vis);
