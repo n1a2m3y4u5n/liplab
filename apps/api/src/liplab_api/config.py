@@ -30,7 +30,11 @@ class RateRule(BaseModel):
 
 # 05-architecture §6.3 (initial values). Keys are "scope"; the subject (ip / user) is chosen by the caller.
 DEFAULT_RATE_RULES: dict[str, RateRule] = {
-    "anon.default": RateRule(burst=300, per_sec=5),
+    "anon.default": RateRule(burst=300, per_sec=5),  # requests without credentials, per IP (EdgeMiddleware)
+    # Requests that carry a credential (Bearer token or session cookie), EdgeMiddleware: first per presented credential
+    # (one account's flood stops at its own bucket), then a per-IP ceiling that grows with the accounts using that IP.
+    "edge.cred": RateRule(burst=300, per_sec=5),
+    "edge.ip": RateRule(burst=600, per_sec=10),
     "auth.login": RateRule(burst=10, per_sec=1 / 6),
     "auth.signup": RateRule(burst=5, per_sec=1 / 720),
     "auth.oauth": RateRule(burst=20, per_sec=1 / 3),
@@ -79,6 +83,31 @@ DEFAULT_RATE_RULES: dict[str, RateRule] = {
     # 웹 계정 삭제 요청(로그인 없이): IP당 시간당 5회, 같은 이메일은 하루 2회
     "account.delete_request": RateRule(burst=5, per_sec=1 / 720),
     "account.delete_request.email": RateRule(burst=2, per_sec=2 / 86400),
+}
+
+# Per-IP limits that grow with the people behind one address (a school, a welfare centre, an office on one Wi-Fi):
+# effective = base x institution factor + n x share, where n = distinct accounts seen authenticated from that IP in the
+# last ``ip_activity_window_s`` (an account younger than ``ip_new_account_age_s`` counts ``ip_new_account_weight``, so
+# a burst of fresh sign-ups cannot buy a bigger limit), capped at ``ip_share_max_accounts``. Scopes not listed stay fixed.
+DEFAULT_IP_SHARES: dict[str, RateRule] = {
+    "anon.default": RateRule(burst=30, per_sec=0.5),
+    "edge.ip": RateRule(burst=60, per_sec=1),
+    "static.default": RateRule(burst=60, per_sec=2),
+    "static.media": RateRule(burst=30, per_sec=0.3),
+    "speaking.score.ip": RateRule(burst=10, per_sec=1 / 6),
+    "gen.ip": RateRule(burst=3, per_sec=3 / 60),
+    "gen.ip.day": RateRule(burst=30, per_sec=30 / 86400),
+    "auth.login": RateRule(burst=2, per_sec=1 / 30),
+    "auth.token": RateRule(burst=2, per_sec=1 / 30),
+    "auth.refresh": RateRule(burst=3, per_sec=1 / 20),
+    "auth.oauth": RateRule(burst=2, per_sec=1 / 30),
+    "auth.signup": RateRule(burst=0.5, per_sec=1 / 3600),
+    "auth.reset": RateRule(burst=0.5, per_sec=1 / 3600),
+    "share.redeem.ip": RateRule(burst=1, per_sec=1 / 300),
+    "support.create.ip": RateRule(burst=1, per_sec=1 / 3600),
+    "support.lookup": RateRule(burst=2, per_sec=1 / 30),
+    "notices.read": RateRule(burst=6, per_sec=0.1),
+    "app.version": RateRule(burst=6, per_sec=0.1),
 }
 
 
@@ -138,6 +167,16 @@ class Settings(BaseSettings):
 
     # Limits (§6.3)
     rate_limits: dict[str, RateRule] = Field(default_factory=lambda: dict(DEFAULT_RATE_RULES))
+    # Elastic per-IP limits (DEFAULT_IP_SHARES above) and the institution list (docs/ops/institution-ips.md).
+    ip_shares: dict[str, RateRule] = Field(default_factory=lambda: dict(DEFAULT_IP_SHARES))
+    ip_activity_window_s: float = 900.0
+    ip_share_max_accounts: int = 300
+    ip_new_account_age_s: float = 86400.0
+    ip_new_account_weight: float = 0.2
+    # A text file of "CIDR [factor] [# name]" lines (the owner keeps it; reloaded when it changes, no restart).
+    # Listed networks get every per-IP base limit multiplied by the factor (default ``institution_factor``).
+    institution_ips_file: str | None = None
+    institution_factor: float = 20.0
     scorer_workers: int = 2
     scorer_queue: int = 8
     # How many API processes this deployment runs (uvicorn/gunicorn workers). Limits, the scoring gate, the argon2
