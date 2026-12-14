@@ -47,23 +47,37 @@ export async function keepAwake(on) {
 // ── 보안 저장소(토큰) ── 앱: 키체인/키스토어. 웹: sessionStorage(탭 닫으면 사라짐), 막히면 메모리.
 const mem = new Map();
 const TOKEN_PREFIX = 'liplab.token.';
+// 보안 저장소는 없는 키를 읽거나 지우면 거절하고(잡아도 콘솔에 오류로 남는다), 그래서 있는 키 목록을 한 번 읽어 두고 그 안에서만 부른다.
+let secureKeys = null;
+const knownKeys = (S) => {
+  if (!secureKeys) secureKeys = safe(async () => new Set((await S.keys()).value || []), null);
+  return secureKeys;
+};
 export const secureToken = {
   async get(key = 'access') {
     const S = plug('SecureStoragePlugin');
-    if (S) return safe(async () => (await S.get({ key: TOKEN_PREFIX + key })).value, null);
+    if (S) {
+      const keys = await knownKeys(S);
+      if (keys && !keys.has(TOKEN_PREFIX + key)) return null;
+      return safe(async () => (await S.get({ key: TOKEN_PREFIX + key })).value, null);
+    }
     const v = await safe(() => sessionStorage.getItem(TOKEN_PREFIX + key), null);
     return v ?? mem.get(key) ?? null;
   },
   async set(key, value) {
     const S = plug('SecureStoragePlugin');
-    if (S) return safe(() => S.set({ key: TOKEN_PREFIX + key, value: String(value) }));
+    if (S) { const keys = await knownKeys(S); keys?.add(TOKEN_PREFIX + key); return safe(() => S.set({ key: TOKEN_PREFIX + key, value: String(value) })); }
     mem.set(key, String(value));
     await safe(() => sessionStorage.setItem(TOKEN_PREFIX + key, String(value)));
   },
   async clear() {
     for (const key of ['access', 'refresh']) {
       const S = plug('SecureStoragePlugin');
-      if (S) await safe(() => S.remove({ key: TOKEN_PREFIX + key }));
+      if (S) {
+        const keys = await knownKeys(S);
+        if (!keys || keys.has(TOKEN_PREFIX + key)) await safe(() => S.remove({ key: TOKEN_PREFIX + key }));
+        keys?.delete(TOKEN_PREFIX + key);
+      }
       mem.delete(key);
       await safe(() => sessionStorage.removeItem(TOKEN_PREFIX + key));
     }

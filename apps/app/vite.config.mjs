@@ -100,6 +100,18 @@ function finishDist() {
   };
 }
 
+// 앱(Capacitor) 빌드에서만(tools/build-android.mjs 가 LIPLAB_APP_BUILD=1 로 부름): index.html 의 3D 얼굴 미리 불러오기를 뺀다.
+// 앱 화면은 기기 안 주소에서 열려 /dev-model/… 미리 불러오기가 404 로 끝나고, 3D 는 저장본(native/assets.js)으로 따로 받는다. 웹 빌드는 그대로.
+function appOnlyHtml() {
+  return {
+    name: 'liplab-app-only-html',
+    transformIndexHtml(html) {
+      if (process.env.LIPLAB_APP_BUILD !== '1') return html;
+      return html.replace(/[ \t]*<link rel="preload"[^>]*href="\/dev-[^"]*"[^>]*>\r?\n?/g, '');
+    },
+  };
+}
+
 // 앱(Capacitor) 빌드 종류별 서버 주소 — web/native/config.js 가 읽는다. 웹 빌드에서는 쓰이지 않는다.
 const API_ORIGINS = { staging: 'https://liplab-dev.fly.dev', production: '', emu: 'http://localhost:8799' /* 에뮬레이터 시험용(dev/emu-proxy.mjs) */ };
 
@@ -111,7 +123,7 @@ export default defineConfig(({ mode }) => ({
   root: WEB,
   base: './',
   publicDir: false,
-  plugins: [...keepCssMarkers(), finishDist()],
+  plugins: [...keepCssMarkers(), appOnlyHtml(), finishDist()],
   optimizeDeps: { entries: ['index.html'] },
   server: { host: '127.0.0.1', port: 5173, strictPort: false, proxy: PROXY },
   preview: { host: '127.0.0.1', port: 4173, proxy: PROXY },

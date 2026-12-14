@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const i = process.argv.indexOf('--mode');
 const mode = i > -1 ? process.argv[i + 1] : 'production';
-const run = (cmd, args) => { const r = spawnSync(cmd, args, { cwd: root, stdio: 'inherit', shell: true }); if (r.status) process.exit(r.status); };
+const run = (cmd, args) => { const r = spawnSync(cmd, args, { cwd: root, stdio: 'inherit', shell: true, env: { ...process.env, LIPLAB_APP_BUILD: '1' } }); if (r.status) process.exit(r.status); };
 console.log(`앱 빌드 종류: ${mode}`);
 run('npx', ['vite', 'build', '--mode', mode]);
 for (const f of readdirSync(join(root, 'dist'), { recursive: true })) if (/\.(gz|br)$/.test(f)) rmSync(join(root, 'dist', f));
