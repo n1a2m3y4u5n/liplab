@@ -76,7 +76,8 @@ function result(want) {
 /* ───────── 목록 한 줄 ───────── */
 const playBtn = (label, data) => `<button type="button" class="n-playbtn" aria-label="${esc(label)}" ${data}>${nIcon('start', { cls: 'n-round__go' })}${nIcon('stop', { cls: 'n-round__stop' })}</button>`;
 const words = (p) => `<span class="n-playline__text ${p.some((t) => t.length > 6) ? 'n-t-card nfin-words is-long' : 'n-t-title nfin-words'}">${p.map((t) => `<span>${esc(t)}</span>`).join('')}</span>`;
-const pairRow = (p, i, lips) => `<li class="n-playline">${words(p)}${lips
+// 입 모양 비교 화면은 6글자까지만 받으므로, 문장 짝(문장 읽기)은 두 문장을 차례로 들려주며 글자를 짚는다
+const pairRow = (p, i, lips) => `<li class="n-playline">${words(p)}${lips && p.every((t) => t.length <= 6)
   ? `<a class="n-playbtn" href="#/practice/lipread/compare?a=${encodeURIComponent(p[0])}&b=${encodeURIComponent(p[1])}" aria-label="${esc(`${p[0]}, ${p[1]} 입 모양 비교해 보기`)}">${nIcon('start')}</a>`
   : playBtn(`${p[0]}, ${p[1]} 비교해 듣기`, `data-pair="${i}"`)}</li>`;
 const scoreText = (s) => (typeof s.score === 'number' ? `참고 점수 ${s.score}점` : (BAND_LABEL[s.band] ? `참고 점수 · ${BAND_LABEL[s.band]}` : ''));

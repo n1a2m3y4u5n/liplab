@@ -21,13 +21,13 @@ export const nd = true;
 const NEXT_MS = { right: 1300, wrong: 2600 };
 const TRANS_MS = 500;
 const SLOW = 0.75;
-const WHERE = '입 모양 문장 읽기';
+const WHERE = '입 모양 보기'; // 기록 탭 줄: '입 모양 보기 · 문장 읽기'
 const QA = () => /[?&]qa=1/.test(location.search + location.hash);
 let ITEMS = [];
 
 const answers = (it) => `<div class="n-answers nps-answers" id="nps-answers" role="group" aria-label="답 고르기">${it.options.map((o) => nAnswer({ label: o, size: 'card' })).join('')}</div>`;
 const player = () => `<div class="n-faceplayer" id="nps-face">${nFaceBox({ label: '문장을 말하는 얼굴' })}${nTime({ now: '0:01', total: '0:01', p: 1 })}
-  <div class="n-playrow">${nButton({ label: '천천히 보기', kind: 'white', id: 'nps-slow' })}${nRound({ label: '다시 보기', attrs: { 'data-n-play': true } })}${nGear({ label: '보기 설정' })}</div></div>`;
+  <div class="n-playrow">${nButton({ label: '천천히', kind: 'white', id: 'nps-slow' })}${nRound({ label: '다시 보기', attrs: { 'data-n-play': true } })}${nGear({ label: '보기 설정' })}</div></div>`;
 
 export function render() {
   const day = Math.floor(Date.now() / 86_400_000);

@@ -145,3 +145,5 @@ html:is([data-text-scale], [data-big-text]) .np-pair__set { flex-wrap: wrap; whi
 .nps .n-playrow > .n-btn { justify-self: end; white-space: nowrap; }
 .nps .n-playrow > .n-btn:disabled, .nps .n-playrow > .n-round:disabled { opacity: 0.5; }
 @media (min-width: 600px) { .nps .nps-answers { grid-auto-rows: minmax(80px, 1fr); gap: 12px; } .nps .nps-answers .n-answer { min-height: 80px; } }
+/* 끝 화면의 헷갈린 문장 짝: 한 줄에 한 문장 */
+.nfin-words.is-long { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
