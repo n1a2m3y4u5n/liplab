@@ -30,6 +30,12 @@ SNR_MIN_DB = 10.0
 # Scored but noisy: on TTS takes the median display score fell from 87 (clean) to 69 at ~15 dB and 59 at ~13 dB
 # (scripts/bench.py, 2026-12-09), so below 20 dB the learner is told the room may have pulled the result down.
 NOISY_DB = 20.0
+# A refusal for 'mismatch' or 'alignment' while the room is this loud is the room's doing, not the reader's: with
+# babble at a nominal 10 dB the aligner reads the background talkers as extra words and 71 % of correct reads came back
+# 'mismatch' (docs/03-eval/speaking-robustness-2026-12-14.md). Whether we refuse is unchanged; only the reason shown
+# is 'low_snr' ("조용한 곳에서 다시"), never "다른 말로 들렸어요". The estimator reads ~3 dB above the nominal SNR
+# (nominal 20 dB → ~22-23, nominal 10 dB → ~14), so 25 covers a nominal 20 dB room and below; a quiet room reads ≥ 30.
+NOISE_RELABEL_DB = 25.0
 MIN_SPEECH_S = 0.35
 MIN_S_PER_SYLLABLE = 0.08
 MAX_SPEECH_S = 12.0
@@ -66,6 +72,13 @@ def pre_inference_abstain(speech_s: float, active_s: float, snr_db: float | None
     if snr_db < th.snr_min_db:
         return "low_snr"
     return None
+
+
+def noise_reason(reason: str, snr_db: float | None) -> str:
+    """The reason to show: a model-side refusal in a loud room is reported as the room (see NOISE_RELABEL_DB)."""
+    if reason in ("mismatch", "alignment") and snr_db is not None and snr_db < NOISE_RELABEL_DB:
+        return "low_snr"
+    return reason
 
 
 def greedy_tokens(log_probs: torch.Tensor, blank: int = 0, delim: int = 2) -> list[int]:

@@ -68,6 +68,11 @@ def score_wav(engine: LogProbEngine, data: bytes, text: str, lead_trim: bool = T
     del trimmed
     result = scoring.score_log_probs(tokens, a_lp, s_lp, offset / signal.SR, set(jamo.silent_linking_h(text)), th, table)
     result["quality"] = {**quality, **result.get("quality", {})}
+    if result["status"] == "abstain":
+        shown = scoring.noise_reason(result["abstain"], stats.snr_db)
+        if shown != result["abstain"]:
+            result["quality"]["abstainWas"] = result["abstain"]  # for the therapist/log view; the learner sees the room's reason
+            result["abstain"] = shown
     if result["status"] == "scored":
         result["quality"]["noisy"] = stats.snr_db is not None and stats.snr_db < scoring.NOISY_DB
     return done(result, infer_ms)

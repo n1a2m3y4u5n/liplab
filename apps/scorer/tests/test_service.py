@@ -91,3 +91,21 @@ def test_noisy_flag_only_on_scored_results():
     noisy = clean + rng.standard_normal(len(clean)).astype(np.float32) * np.sqrt(speech_power / 10 ** 1.5)  # ~15 dB
     r = service.score_wav(eng, wav_bytes(noisy), TEXT)
     assert r["status"] == "scored" and r["quality"]["noisy"] is True
+
+
+def test_model_refusal_in_a_loud_room_is_reported_as_the_room():
+    """A 'mismatch' while the estimated SNR is under 25 dB shows as low_snr ('조용한 곳에서 다시'); in a quiet room it stays."""
+    from liplab_scorer import scoring
+
+    assert scoring.noise_reason("mismatch", 14.0) == "low_snr"
+    assert scoring.noise_reason("alignment", 22.9) == "low_snr"
+    assert scoring.noise_reason("mismatch", 32.0) == "mismatch"
+    assert scoring.noise_reason("mismatch", None) == "mismatch"
+    assert scoring.noise_reason("too_short", 14.0) == "too_short"  # the signal's own reasons are not touched
+    eng = FakeEngine(jamo.text_to_tokens("안녕하세요."))  # reads a different sentence than the target
+    quiet = service.score_wav(eng, wav_bytes(speech_like()), TEXT)
+    assert quiet["status"] == "abstain" and quiet["abstain"] in ("mismatch", "alignment")
+    rng = np.random.default_rng(3)
+    y = speech_like(); loud = (y + 0.2 * np.std(y) * rng.standard_normal(len(y))).astype(np.float32)  # ~16 dB
+    noisy = service.score_wav(eng, wav_bytes(loud), TEXT)
+    assert noisy["status"] == "abstain" and noisy["abstain"] == "low_snr" and noisy["quality"]["abstainWas"] == "mismatch"
