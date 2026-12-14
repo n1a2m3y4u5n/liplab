@@ -112,9 +112,6 @@ button.npl-cell { border: 0; margin: 0; font: inherit; text-align: left; cursor:
   .ncu-pic.is-sounds { min-height: 76px; padding: 4px 8px; }
   .ncu-snd .n-wave { height: 30px; }
 }
-/* 상황 대화(P6): 화면 제목이 같아서 판 제목은 읽기 전용으로 */
-.ncu-solo { margin-top: 16px; max-width: 760px; }
-.ncu-solo .ncu-head > :first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* 태블릿: 칸들이 한 화면을 채우던 배치(nd-play.css 한 화면 맞추기)를 그대로 두려고 감싼 상자도 세로로 늘린다 */
 @media (min-width: 768px), (min-width: 600px) and (orientation: landscape) {
   .ncu-playdesk { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }

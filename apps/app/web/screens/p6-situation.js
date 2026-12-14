@@ -1,13 +1,10 @@
 // P6 · 상황 대화
 // - 장소가 정해져 있으면(?place=hospital&len=short) 바로 대화 화면 (한 사람씩 크게). 대화 화면은 p9-play.js 와 같은 것을 쓴다.
-// - 장소가 없으면 장소를 고르지 않고 자동으로 고른 장소 + 단계 사다리(짧은 대화 → 긴 대화) + '다른 장소로' · '내 상황 만들기'
-//   (docs/app/curriculum-ui.md 5절. 같은 판이 연습 탭 '상황 대화'에도 있다)
+// - 장소가 없으면 연습 탭 '상황 대화'(#/practice?t=talk)와 같은 판이라 거기로 보낸다(같은 화면 두 벌을 없앴다. 옛 주소·알림·즐겨찾기는 이쪽으로 와도 끊기지 않는다)
 // 대화 자료는 data/situations.json (장소마다 짧게 4턴·길게 8턴이 따로 완결되는 대화)
-import { nHead } from '../nd.js';
 import { renderTalk, mountTalk } from './p9-play.js';
 import { PLACES, placeOf, lengthKey } from './situation-data.js';
 import { p9State } from './p9-data.js';
-import { currPanel, bindCurr, autoPlace } from './curr-parts.js';
 
 export const nd = true;
 
@@ -30,18 +27,12 @@ export function render(ctx) {
     document.getElementById('app').dataset.layout = 'focus';
     return renderTalk(ctx, scene, lenOf(ctx), variantOf(ctx));
   }
-  talk = { key: 'talk', open: null, place: autoPlace() };
-  return `<div class="n-page ncu-page">
-    ${nHead({ title: '상황 대화', back: '#/practice' })}
-    <div class="ncu-solo" id="ncu-panel">${currPanel({ ...talk, uid: 'ncu-t' })}</div>
-  </div>`;
+  return '<div class="n-page ncu-page"></div>';
 }
-
-let talk = { key: 'talk', open: null, place: null };
 
 export function mount(view, ctx) {
   const scene = wanted(ctx);
   if (scene) return mountTalk(view, ctx, scene, lenOf(ctx), variantOf(ctx));
-  const host = view.querySelector('#ncu-panel');
-  return bindCurr(host, { get: () => talk, set: (next) => { talk = next; host.innerHTML = currPanel({ ...talk, uid: 'ncu-t' }); } });
+  location.replace('#/practice?t=talk');
+  return undefined;
 }
