@@ -325,3 +325,7 @@ textarea.ns-reply__in { resize: none; height: 60px; max-height: 180px; }
   body:has(.ns-page) .toast-stack { max-width: none; padding-left: calc(var(--n-side-w) + 20px); }
   .ns-fail { left: calc(50% + var(--n-side-w) / 2); }
 }
+
+/* 버전 정보(OTA) */
+.ns-version { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--n-line); }
+.ns-version p { margin: 0; }

@@ -7,7 +7,7 @@ Import-EnvFile "$Root\secrets\scorer.env"
 Get-ChildItem "$Root\secrets" -Filter 'oauth-*.env' -ErrorAction SilentlyContinue | ForEach-Object { Import-EnvFile $_.FullName }
 $env:PYTHONPATH = "$App\apps\api\src"
 $env:PYTHONUNBUFFERED = '1'
-$env:LIPLAB_WEB_DIR = "$App\web"; $env:LIPLAB_BRAND_DIR = "$App\brand"; $env:LIPLAB_DEV_DIR = "$App\dev"; $env:LIPLAB_APP_ASSETS_DIR = "$App\app-assets"
+$env:LIPLAB_WEB_DIR = "$App\web"; $env:LIPLAB_BRAND_DIR = "$App\brand"; $env:LIPLAB_DEV_DIR = "$App\dev"; $env:LIPLAB_APP_ASSETS_DIR = "$App\app-assets"; $env:LIPLAB_APP_UPDATE_DIR = "$Root\app-update"
 $migrate = {
   $ErrorActionPreference = 'Continue'   # alembic logs to stderr; judge by exit code
   Push-Location "$App\apps\api"

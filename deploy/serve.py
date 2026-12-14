@@ -9,6 +9,8 @@
   /brand/*        로고·아이콘(index.html 이 ./brand/ 로 부른다)
   /dev-model/*.glb 3D 얼굴(Range 지원)      /dev-tts/<16hex>.(m4a|ogg) 합성 음성(Range 지원)
   /app-assets/manifest.json  앱이 처음 쓸 때 받을 파일 목록(배포 단계에서 LIPLAB_APP_ASSETS_DIR 에 넣는다, 저장소에는 없다)
+  /app-update/latest.json, /app-update/bundles/<이름>.zip  설치된 앱의 화면 묶음 실시간 업데이트(OTA). 서명된 latest.json 과 묶음.
+    LIPLAB_APP_UPDATE_DIR 에 deploy/home/ota_tools.py 가 넣는다(저장소에는 없다). 앱 주소(LIPLAB_APP_ORIGINS)에 CORS 를 연다.
   위 세 경로는 앱 주소(LIPLAB_APP_ORIGINS)에 CORS 를 열고, 이어받기(Range→206·Content-Range)·Content-Length·ETag 를 낸다.
   /dev-sound, /dev-lips 는 폴더가 있을 때만(지금 앱은 부르지 않는다)
 
@@ -42,12 +44,14 @@ mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/javascript", ".mjs")
 mimetypes.add_type("image/svg+xml", ".svg")
 mimetypes.add_type("application/wasm", ".wasm")
+mimetypes.add_type("application/zip", ".zip")
 
 HERE = Path(__file__).resolve().parent
 WEB = Path(os.environ.get("LIPLAB_WEB_DIR", HERE / "web"))
 BRAND = Path(os.environ.get("LIPLAB_BRAND_DIR", HERE / "brand"))
 DEV = Path(os.environ.get("LIPLAB_DEV_DIR", HERE / "dev"))
 APP_ASSETS = Path(os.environ.get("LIPLAB_APP_ASSETS_DIR", HERE / "app-assets"))
+APP_UPDATE = Path(os.environ.get("LIPLAB_APP_UPDATE_DIR", HERE / "app-update"))
 
 
 def app_origins() -> frozenset[str]:
@@ -120,6 +124,7 @@ STATIC_HEADERS = [
 _TTS = re.compile(r"^[0-9a-f]{16}\.(m4a|ogg)$")
 _GLB = re.compile(r"^[a-z0-9_-]+\.glb$")
 _MANIFEST = re.compile(r"^manifest\.json$")
+_UPDATE = re.compile(r"^(latest\.json|bundles/(?!\.)[0-9A-Za-z._-]{1,64}\.zip)$")
 _LIPS = re.compile(r"^[a-z0-9_-]+\.webp$")
 _SOUND = re.compile(r"^([0-9a-f]{16}\.(ogg|m4a)|noise/(ssn|babble)\.(ogg|m4a))$")
 
@@ -197,6 +202,7 @@ def build_app() -> ASGIApp:
     routes: list[tuple[str, ASGIApp]] = [
         ("/brand/", Static(BRAND, cache=DAY, csp=csp)),
         ("/app-assets/", Static(APP_ASSETS, name_ok=_MANIFEST, cache=NO_CACHE, csp=csp, cors=cors)),
+        ("/app-update/", Static(APP_UPDATE, name_ok=_UPDATE, cache=NO_CACHE, csp=csp, cors=cors)),  # 같은 이름으로 다시 게시할 수 있어 길게 캐시하지 않는다(ETag)
         ("/dev-model/", Static(DEV / "model", name_ok=_GLB, cache=WEEK, csp=csp, cors=cors)),
         ("/dev-tts/", Static(DEV / "tts", name_ok=_TTS, cache=LONG, csp=csp, cors=cors)),
         ("/dev-sound/", Static(DEV / "sound", name_ok=_SOUND, cache=DAY, csp=csp)),
@@ -222,7 +228,7 @@ def build_app() -> ASGIApp:
         if path in ("/api", "/account") or path.startswith(("/api/", "/account/")):
             await api(scope, receive, send)
             return
-        allowed = ("GET", "HEAD", "OPTIONS") if path.startswith(("/app-assets/", "/dev-model/", "/dev-tts/")) else ("GET", "HEAD")
+        allowed = ("GET", "HEAD", "OPTIONS") if path.startswith(("/app-assets/", "/app-update/", "/dev-model/", "/dev-tts/")) else ("GET", "HEAD")
         if scope["method"] not in allowed:
             await PlainTextResponse("method not allowed", status_code=405, headers={"allow": ", ".join(allowed)})(scope, receive, send)
             return

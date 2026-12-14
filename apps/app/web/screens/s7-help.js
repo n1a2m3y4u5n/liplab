@@ -1,6 +1,7 @@
 // S7 · 도움말과 문의 (피그마 '설정' 확정 화면): 자주 묻는 다섯 가지 · 글로 물어보기
 import { nButton } from '../nd.js';
 import { nsHead, nsFolds, bindFolds } from './nd-settings.js';
+import { versionBlock, mountVersion } from './s7-version.js';
 
 export const nd = true;
 
@@ -19,7 +20,8 @@ export function render() {
       <section aria-label="자주 묻는 질문">${nsFolds(FAQ, 0)}</section>
       <section class="ns-card ns-ask-card" aria-label="글로 물어보기"><div><h2 class="n-t-card">글로 물어보세요</h2><p class="n-t-body n-c-sub">답장은 이메일로 보내 드려요.</p></div>${nButton({ label: '문의하기', kind: 'main', block: true, href: '#/help/contact?from=/settings/help' })}</section>
     </div>
+    ${versionBlock()}
   </div>`;
 }
 
-export function mount(root) { return bindFolds(root); }
+export function mount(root) { const a = bindFolds(root); const b = mountVersion(root); return () => { a?.(); b?.(); }; }

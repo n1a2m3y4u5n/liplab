@@ -10,3 +10,4 @@ ios/App/build/
 *.keystore
 *.jks
 dev/manifest-out/
+dist-ota/

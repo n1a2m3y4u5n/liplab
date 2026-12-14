@@ -20,6 +20,7 @@ import { USER } from './data.js';
 import { installBackKey, takeHold } from './back-key.js';
 import { installDevice } from './device.js';
 import { flushOutbox } from './learn-store.js';
+import { otaStart } from './native/ota.js';
 
 const TABS = [
   { id: 'today', label: '오늘', href: '#/today' },
@@ -392,6 +393,7 @@ async function boot() {
 
   await renderRoute();
   upload();
+  otaStart(); // 앱에서만: 첫 화면이 그려졌음을 알리고(안 알리면 새 묶음을 이전 것으로 되돌림) 새 화면 묶음을 조용히 확인
 
   if (forceLoading || (isRoot && !skipLoading && !seen)) {
     sessionStorage.setItem('liplab.loaded', '1');
