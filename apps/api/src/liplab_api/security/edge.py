@@ -1,8 +1,10 @@
 """Outer ASGI middleware: request id, security headers (§6.6), per-IP anonymous rate limit, body-size cap."""
 from __future__ import annotations
 
+import asyncio
 import json
 import math
+import time
 
 from starlette.exceptions import HTTPException
 from starlette.requests import Request
@@ -34,6 +36,13 @@ SECURITY_HEADERS = [
 ]
 
 
+class BodyTimeout(HTTPException):
+    """408 ``REQUEST_TIMEOUT``: the body stalled (slowloris) or took too long overall (Settings.body_idle_s/body_total_s)."""
+
+    def __init__(self) -> None:
+        super().__init__(status_code=408)
+
+
 class BodyTooLarge(HTTPException):
     """413, rendered as problem+json ``PAYLOAD_TOO_LARGE`` by the HTTPException handler (errors.py).
 
@@ -62,6 +71,7 @@ class EdgeMiddleware:
     def __init__(self, app: ASGIApp, docs_prefix: str = "/api/v1/docs") -> None:
         self.app = app
         self.docs_prefix = docs_prefix
+        self.inflight = 0  # API requests being handled right now (one process; see Settings.max_inflight)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -115,16 +125,46 @@ class EdgeMiddleware:
             await _problem(send_with_headers, 429, "RATE_LIMITED", request_id, retry_after=retry)
             return
 
+        # In-flight cap: past it, answer at once (503 + Retry-After) instead of queueing without bound. Health stays open
+        # so the watchdog does not restart a server that is only busy.
+        cap = getattr(settings, "max_inflight", 0)
+        if cap and self.inflight >= cap and not scope["path"].endswith("/health"):
+            await _problem(send_with_headers, 503, "SERVER_BUSY", request_id, retry_after=2)
+            return
+
         received = 0
         started = False
+        body_done = False
+        idle_s = getattr(settings, "body_idle_s", 0) or None
+        total_s = getattr(settings, "body_total_s", 0) or None
+        deadline: float | None = None
 
         async def capped_receive() -> Message:
-            nonlocal received
-            message = await receive()
+            # Slow bodies (slowloris): every chunk must come within idle_s and the whole body within total_s. After the
+            # body is complete, receive() only waits for a disconnect, which must never time out.
+            nonlocal received, body_done, deadline
+            if body_done or (idle_s is None and total_s is None):
+                message = await receive()
+            else:
+                now = time.monotonic()
+                if deadline is None and total_s is not None:
+                    deadline = now + total_s
+                wait = idle_s
+                if deadline is not None:
+                    left = deadline - now
+                    wait = left if wait is None else min(wait, left)
+                try:
+                    message = await asyncio.wait_for(receive(), max(wait, 0.001))
+                except TimeoutError:
+                    raise BodyTimeout() from None
             if message["type"] == "http.request":
                 received += len(message.get("body", b""))
                 if received > limit:
                     raise BodyTooLarge()
+                if not message.get("more_body", False):
+                    body_done = True
+            else:
+                body_done = True
             return message
 
         async def send_tracked(message: Message) -> None:
@@ -133,13 +173,19 @@ class EdgeMiddleware:
                 started = True
             await send_with_headers(message)
 
+        self.inflight += 1
         try:
             await self.app(scope, capped_receive, send_tracked)
-        except BodyTooLarge:
+        except (BodyTooLarge, BodyTimeout) as exc:
             # Normally the route's exception handler renders it; this covers a read outside a route.
             if started:
                 raise
-            await _problem(send_with_headers, 413, "PAYLOAD_TOO_LARGE", request_id)
+            if isinstance(exc, BodyTimeout):
+                await _problem(send_with_headers, 408, "REQUEST_TIMEOUT", request_id)
+            else:
+                await _problem(send_with_headers, 413, "PAYLOAD_TOO_LARGE", request_id)
+        finally:
+            self.inflight -= 1
 
 
 def _client_ip(scope: Scope, headers: dict[bytes, bytes], trusted: str | None) -> str:

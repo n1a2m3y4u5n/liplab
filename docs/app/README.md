@@ -23,3 +23,6 @@
 ## 추가 지시 5
 - 앱 버전 확인: `web/native/version-check.js`(시작 2.5초 뒤 한 번, 필수=닫히지 않는 창+스토어 이동, 선택=최신 버전당 한 번 알림, 오프라인·오류면 건너뜀). 시험 `web/native/version-check.test.mjs`.
 - 화면 열기 딥링크 `kr.liplab.app://open/<경로>`(알림 누르기·스크린샷 촬영용). 구글 로그인 준비: `docs/app/google-login-setup.md`.
+
+- 화면 묶음 실시간 업데이트(OTA): 설치된 앱이 다시 깔지 않고 화면만 바뀜 → `docs/app/ota.md`
+- 똑똑한 연습 알림·자동 리뷰 요청·문의 및 리뷰 메뉴: `docs/app/notifications.md`

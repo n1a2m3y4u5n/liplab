@@ -5,6 +5,7 @@ import { nButton, nQuit, esc, appear } from '../nd.js';
 import { haptic, setRecording } from '../motion.js';
 import { VOICE_BALL_META } from './play-gm1-data.js';
 import { getBest, setBest } from './play-gm1-shared.js';
+import { stageFor, logRound } from '../curriculum.js';
 import {
   nTicks, setTicks, setAll, nLives, setLives, nRules, nBest, playStart, playDone, nWords, bindWords, overOpen, isPhone, isPC,
 } from './nd-play-parts.js';
@@ -99,11 +100,12 @@ function estimatePitchHz(buf, sampleRate) {
   return { rms, hz: bestOffset > 0 ? sampleRate / bestOffset : 0 };
 }
 
-export const render = () => `<div id="gb-slot">${startHtml(1, getBest('ball', 0))}</div>`;
+// 바람 세기 = 단계(?lv=1~3, docs/app/curriculum-ui.md). 없으면 추천 단계. 시작 화면에서 바꿀 수 있다
+export const render = (ctx) => `<div id="gb-slot">${startHtml(stageFor(ctx, 'ball'), getBest('ball', 0))}</div>`;
 
 export function mount(root, ctx) {
   const slot = root.querySelector('#gb-slot');
-  let phase = 'start'; let level = 1; let dist = 0; let holding = false; let disposed = false; let asking = false;
+  let phase = 'start'; let level = stageFor(ctx, 'ball'); let dist = 0; let holding = false; let disposed = false; let asking = false;
   let raf = 0; let onResize = null;
   let audioCtx = null; let analyser = null; let micStream = null; let micBuf = null;
 
@@ -137,6 +139,7 @@ export function mount(root, ctx) {
   const showResult = () => {
     stopLoop(); stopMic(); phase = 'result';
     const now = Math.round(dist); const prev = getBest('ball', 0); const isNew = now > 0 && setBest('ball', now);
+    logRound({ k: 'ball', s: level }); // 끝까지 한 판(말하기 1·2단계 기록으로도 센다)
     const art = { dist: now, best: isNew ? now : prev, prev: isNew ? prev : 0 };
     slot.innerHTML = playDone({
       title: isNew ? '새 최고 기록이에요!' : now >= 80 ? '구름 사이를 부드럽게 날았어요!' : '편안하게 비행했어요!',

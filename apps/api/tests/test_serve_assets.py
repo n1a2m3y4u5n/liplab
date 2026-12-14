@@ -1,4 +1,5 @@
-"""deploy/serve.py: resumable downloads (Range/206, Content-Length, ETag) and app-origin CORS on the asset paths."""
+"""deploy/serve.py: resumable downloads (Range/206, Content-Length, ETag), public CORS on the asset paths, HTML headers,
+the exhibit-config fallback and the per-IP static limit (작업 SEC)."""
 from __future__ import annotations
 
 import importlib.util
@@ -54,7 +55,7 @@ def test_manifest_is_served_fresh_with_cors(served: TestClient) -> None:
     r = served.get("/app-assets/manifest.json", headers={"Origin": APP})
     assert r.status_code == 200 and r.json()["files"][0]["path"] == "/dev-model/mh_head_web.glb"
     assert r.headers["content-type"].startswith("application/json")
-    assert r.headers["access-control-allow-origin"] == APP and r.headers["vary"] == "Origin"
+    assert r.headers["access-control-allow-origin"] == "*" and "vary" not in r.headers
     assert r.headers["cache-control"] == "no-cache"
     assert served.get("/app-assets/other.json").status_code == 404  # only the manifest, nothing else in that folder
 
@@ -89,18 +90,49 @@ def test_preflight_for_a_range_request(served: TestClient, origin: str) -> None:
     for path in ("/dev-model/mh_head_web.glb", f"/dev-tts/{TTS_NAME}", "/app-assets/manifest.json"):
         r = served.options(path, headers={"Origin": origin, "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "range"})
         assert r.status_code == 204, path
-        assert r.headers["access-control-allow-origin"] == origin
+        assert r.headers["access-control-allow-origin"] == "*"
         assert "range" in r.headers["access-control-allow-headers"].lower()
 
 
-def test_other_origins_get_no_cors(served: TestClient) -> None:
-    for path in ("/dev-model/mh_head_web.glb", "/app-assets/manifest.json"):
-        r = served.get(path, headers={"Origin": "https://evil.example"})
-        assert r.status_code == 200 and "access-control-allow-origin" not in r.headers
-        pre = served.options(path, headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "GET"})
-        assert pre.status_code == 403
-    # no wildcard, and the page itself does not become cross-origin readable
+def test_public_assets_answer_the_same_to_everyone(served: TestClient) -> None:
+    """Cloudflare caches one copy per URL (no Vary: Origin on the free plan), so the CORS answer must not depend on the
+    Origin: '*' for all, never with credentials. The files are public; the app fetches them with credentials: 'omit'."""
+    for path in ("/dev-model/mh_head_web.glb", f"/dev-tts/{TTS_NAME}", "/app-assets/manifest.json"):
+        for headers in ({}, {"Origin": APP}, {"Origin": "https://other.example"}):
+            r = served.get(path, headers=headers)
+            assert r.status_code == 200 and r.headers["access-control-allow-origin"] == "*", (path, headers)
+            assert "access-control-allow-credentials" not in r.headers and "vary" not in r.headers
+    # the page itself and the API do not become cross-origin readable
     assert "access-control-allow-origin" not in served.get("/", headers={"Origin": APP}).headers
+    assert "access-control-allow-origin" not in served.get("/api/v1/health", headers={"Origin": "https://other.example"}).headers
+
+
+def test_html_is_not_rewritten_by_the_cdn(served: TestClient) -> None:
+    """no-transform stops Cloudflare from injecting scripts (Web Analytics beacon) that the CSP would block."""
+    r = served.get("/")
+    assert r.status_code == 200 and r.headers["cache-control"] == "no-cache, no-transform"
+    assert "frame-ancestors 'none'" in r.headers["content-security-policy"]
+    assert r.headers["x-content-type-options"] == "nosniff" and "max-age=" in r.headers["strict-transport-security"]
+    assert r.headers["permissions-policy"] == "microphone=(self), camera=()"
+
+
+def test_missing_exhibit_config_is_an_empty_script(served: TestClient, tmp_path: Path) -> None:
+    r = served.get("/exhibit-config.js")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/javascript")
+    assert b"LIPLAB_EXHIBIT" not in r.content and r.headers["x-content-type-options"] == "nosniff"
+    (tmp_path / "web" / "exhibit-config.js").write_text("window.LIPLAB_EXHIBIT = true;", encoding="utf-8")
+    assert b"LIPLAB_EXHIBIT = true" in served.get("/exhibit-config.js").content  # an exhibit build still wins
+
+
+def test_static_files_have_a_per_ip_limit(served: TestClient) -> None:
+    rules = sys.modules["liplab_api.config"].DEFAULT_RATE_RULES
+    burst = int(rules["static.media"].burst)
+    first_429 = next(i for i in range(burst * 3)
+                     if served.get(f"/dev-tts/{TTS_NAME}", headers={"Range": "bytes=0-0"}).status_code == 429)
+    assert first_429 >= burst  # the whole burst is served first (it refills while the loop runs, so >=)
+    r = served.get(f"/dev-tts/{TTS_NAME}")
+    assert r.status_code == 429 and int(r.headers["retry-after"]) >= 1 and r.headers["cache-control"] == "no-store"
+    assert served.get("/").status_code == 200  # the page has its own, wider bucket
 
 
 def test_only_asset_paths_accept_options(served: TestClient) -> None:

@@ -4,13 +4,13 @@
 //   · 로그인·가입·로그아웃은 토큰 경로(/auth/token/*)로 바꿔 보내고 토큰을 보안 저장소에 넣고
 //   · 소셜 로그인은 외부 브라우저+딥링크 교환으로 하고
 //   · 401 이면 새로고침 토큰으로 한 번 갱신한 뒤 다시 보낸다.
-import { isNativeApp, platform, secureToken, setupChrome, installBackButton, onNetwork, haptic, keepAwake, scheduleReminder, cancelReminder, openLogin } from './native.js';
+import { isNativeApp, platform, secureToken, setupChrome, hideSplash, installBackButton, onNetwork, haptic, keepAwake, scheduleReminder, cancelReminder, openLogin, notifications, review } from './native.js';
 import { API_ORIGIN, EXHIBIT_BUILD } from './config.js';
 import * as assets from './assets.js';
 import { installAssetUi, assetUi } from './asset-ui.js';
 import { runVersionCheck } from './version-check.js';
 
-export const native = { isNativeApp, haptic, keepAwake, scheduleReminder, cancelReminder, openLogin, assets };
+export const native = { hideSplash, isNativeApp, haptic, keepAwake, scheduleReminder, cancelReminder, openLogin, assets, notifications, review };
 
 if (typeof window !== 'undefined') window.LiplabNative = native;
 if (typeof window !== 'undefined' && EXHIBIT_BUILD && isNativeApp()) window.LIPLAB_EXHIBIT = true;
@@ -117,6 +117,7 @@ function installNative() {
   const goto = (u) => { const m = /^kr\.liplab\.app:\/\/open(\/[a-z0-9\-/]*)$/.exec(u || ''); if (m) location.hash = `#${m[1]}`; };
   try { window.Capacitor.Plugins.App.addListener('appUrlOpen', ({ url }) => goto(url)); window.Capacitor.Plugins.App.getLaunchUrl?.().then((r) => goto(r?.url)).catch(() => {}); } catch { /* 앱 플러그인 없음 */ }
   setupChrome();
+  setTimeout(hideSplash, 12000); // 첫 화면이 안 그려져도(오류) 로고가 영원히 남지 않게. 보통은 app.js 가 첫 화면 뒤에 바로 숨긴다
   installAssetUi();
   setTimeout(() => runVersionCheck({ origin, realFetch }).catch(() => {}), 2500); // 시작 때 한 번 앱 버전 확인(오프라인이면 건너뜀)
   // 와이파이면 이 기기에 맞는 3D 얼굴과 기본 음성을 조용히 미리 받는다(없으면 처음 쓸 때 받음)

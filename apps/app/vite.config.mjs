@@ -79,15 +79,17 @@ function walk(dir, out = []) {
 
 // 실행 중에 부르는 파일 복사 + 압축본(.gz·.br) 만들기
 function finishDist() {
+  let out = DIST; // --outDir 로 다른 폴더(화면 묶음 zip 용 dist-ota)에 빌드해도 그 폴더를 마무리한다
   return {
     name: 'liplab-finish-dist',
     apply: 'build',
+    configResolved(cfg) { out = resolve(cfg.root, cfg.build.outDir); },
     closeBundle() {
       for (const rel of RUNTIME_FILES) {
         const from = join(WEB, rel);
-        if (existsSync(from)) cpSync(from, join(DIST, rel), { recursive: true });
+        if (existsSync(from)) cpSync(from, join(out, rel), { recursive: true });
       }
-      for (const f of walk(DIST)) {
+      for (const f of walk(out)) {
         if (!/\.(js|css|html|svg|json|txt)$/.test(f)) continue;
         const buf = readFileSync(f);
         if (buf.length < 1024) continue;
@@ -116,12 +118,23 @@ function appOnlyHtml() {
 // home: 집 서버(desk) 데모 — Cloudflare Tunnel 로 공개한 주소(liplab.app). 화면도 같은 서버가 내준다.
 const API_ORIGINS = { staging: 'https://liplab-dev.fly.dev', exhibit: 'https://liplab-dev.fly.dev', production: '', home: 'https://liplab.app', emu: 'http://localhost:8799' /* 에뮬레이터 시험용(dev/emu-proxy.mjs) */ };
 
+/** 서명 공개키(SPKI base64): deploy/home/ota-public-key.txt (공개해도 되는 값, 저장소에 있다) */
+function otaPublicKey(mode) {
+  if (mode !== 'home') return '';
+  try { return readFileSync(resolve(HERE, '..', '..', 'deploy', 'home', 'ota-public-key.txt'), 'utf8').trim(); } catch { return ''; }
+}
+
 export default defineConfig(({ mode }) => ({
   define: {
     __API_ORIGIN__: JSON.stringify(API_ORIGINS[mode] ?? ''),
     // 전시 모드(시안 기록·데모 자동 로그인)는 '전시 앱 전용'으로만 켠다: mode 가 exhibit 일 때만.
     // staging(liplab-dev 시험판)·emu·production 은 실제 서비스 모드 — 일반 가입/소셜 로그인으로 쓰고 시안 값은 나오지 않는다.
     __EXHIBIT__: JSON.stringify(mode === 'exhibit'),
+    // 화면 묶음 실시간 업데이트(OTA, native/ota.js): 주소·공개키가 둘 다 있을 때만 켜진다(home 빌드). 개인키는 desk secrets 에만 있다.
+    __OTA_BASE__: JSON.stringify(process.env.LIPLAB_OTA_BASE ?? (mode === 'home' ? 'https://liplab.app/app-update' : '')),
+    __OTA_PUBKEY__: JSON.stringify(process.env.LIPLAB_OTA_PUBKEY ?? otaPublicKey(mode)),
+    __OTA_HTTP__: JSON.stringify(process.env.LIPLAB_OTA_HTTP === '1'), // 에뮬레이터 시험(localhost http)만
+    __BUILD_ID__: JSON.stringify(process.env.LIPLAB_BUILD_ID ?? 'dev'), // YYYY.MM.DD.HHMM-커밋 (deploy/home/make-ota.sh 가 정한다)
   },
   root: WEB,
   base: './',

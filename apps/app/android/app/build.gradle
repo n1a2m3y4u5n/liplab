@@ -12,7 +12,7 @@ android {
         applicationId "kr.liplab.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode Integer.parseInt((project.findProperty("appVersionCode") ?: "1").toString())
+        versionCode Integer.parseInt((project.findProperty("appVersionCode") ?: "2").toString())
         versionName (project.findProperty("appVersionName") ?: "1.0.0").toString()
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

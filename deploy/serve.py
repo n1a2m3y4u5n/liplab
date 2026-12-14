@@ -9,7 +9,10 @@
   /brand/*        로고·아이콘(index.html 이 ./brand/ 로 부른다)
   /dev-model/*.glb 3D 얼굴(Range 지원)      /dev-tts/<16hex>.(m4a|ogg) 합성 음성(Range 지원)
   /app-assets/manifest.json  앱이 처음 쓸 때 받을 파일 목록(배포 단계에서 LIPLAB_APP_ASSETS_DIR 에 넣는다, 저장소에는 없다)
-  위 세 경로는 앱 주소(LIPLAB_APP_ORIGINS)에 CORS 를 열고, 이어받기(Range→206·Content-Range)·Content-Length·ETag 를 낸다.
+  /app-update/latest.json, /app-update/bundles/<이름>.zip  설치된 앱의 화면 묶음 실시간 업데이트(OTA). 서명된 latest.json 과 묶음.
+    LIPLAB_APP_UPDATE_DIR 에 deploy/home/ota_tools.py 가 넣는다(저장소에는 없다). 앱 주소(LIPLAB_APP_ORIGINS)에 CORS 를 연다.
+  위 세 경로는 쿠키 없이 받는 공개 파일이라 CORS 를 `*` 로 연다(작업 SEC: Cloudflare 가 Origin 별로 캐시를 나누지 못해서,
+  앱 주소만 되비추면 캐시된 응답이 다른 쪽에 잘못 나간다). 이어받기(Range→206·Content-Range)·Content-Length·ETag 를 낸다.
   /dev-sound, /dev-lips 는 폴더가 있을 때만(지금 앱은 부르지 않는다)
 
 왜 바깥에서 가르나: API 쪽 EdgeMiddleware 는 모든 응답에 API 용 CSP(style-src 'self', 인라인 스타일 금지)와
@@ -21,6 +24,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import math
 import mimetypes
 import os
 import re
@@ -28,11 +32,12 @@ from pathlib import Path
 
 from starlette.exceptions import HTTPException
 from starlette.middleware.gzip import GZipMiddleware
-from starlette.responses import PlainTextResponse, RedirectResponse
+from starlette.responses import PlainTextResponse, RedirectResponse, Response
 from starlette.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from liplab_api.main import create_app
+from liplab_api.security.ratelimit import ip_subject
 
 mimetypes.add_type("model/gltf-binary", ".glb")
 mimetypes.add_type("audio/mp4", ".m4a")
@@ -42,12 +47,14 @@ mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/javascript", ".mjs")
 mimetypes.add_type("image/svg+xml", ".svg")
 mimetypes.add_type("application/wasm", ".wasm")
+mimetypes.add_type("application/zip", ".zip")
 
 HERE = Path(__file__).resolve().parent
 WEB = Path(os.environ.get("LIPLAB_WEB_DIR", HERE / "web"))
 BRAND = Path(os.environ.get("LIPLAB_BRAND_DIR", HERE / "brand"))
 DEV = Path(os.environ.get("LIPLAB_DEV_DIR", HERE / "dev"))
 APP_ASSETS = Path(os.environ.get("LIPLAB_APP_ASSETS_DIR", HERE / "app-assets"))
+APP_UPDATE = Path(os.environ.get("LIPLAB_APP_UPDATE_DIR", HERE / "app-update"))
 
 
 def app_origins() -> frozenset[str]:
@@ -72,6 +79,13 @@ def redirect_hosts() -> frozenset[str]:
 CORS_EXPOSE = b"Content-Length, Content-Range, Accept-Ranges, ETag"
 
 NO_CACHE = "no-cache"  # 항상 서버에 물어보되(ETag) 안 바뀌었으면 304
+# HTML 은 no-transform 도: Cloudflare 가 페이지에 스크립트(Web Analytics 비컨·Rocket Loader·메일 가림)를 끼워 넣지 않게.
+# 끼워 넣은 스크립트는 CSP(script-src 'self')에 막혀 콘솔 오류만 낸다.
+HTML_CACHE = "no-cache, no-transform"
+# index.html 이 늘 부르는 전시 설정. 전시 배포가 아니면 파일이 없어 404(text/plain)가 나고, nosniff 때문에 브라우저가
+# MIME 오류를 낸다 → 파일이 없으면 빈 스크립트로 답한다.
+EXHIBIT_CONFIG = "exhibit-config.js"
+EXHIBIT_EMPTY = b"/* not an exhibit build */"
 DAY = "public, max-age=86400"
 LONG = "public, max-age=31536000, immutable"
 WEEK = "public, max-age=604800"
@@ -120,6 +134,7 @@ STATIC_HEADERS = [
 _TTS = re.compile(r"^[0-9a-f]{16}\.(m4a|ogg)$")
 _GLB = re.compile(r"^[a-z0-9_-]+\.glb$")
 _MANIFEST = re.compile(r"^manifest\.json$")
+_UPDATE = re.compile(r"^(latest\.json|bundles/(?!\.)[0-9A-Za-z._-]{1,64}\.zip)$")
 _LIPS = re.compile(r"^[a-z0-9_-]+\.webp$")
 _SOUND = re.compile(r"^([0-9a-f]{16}\.(ogg|m4a)|noise/(ssn|babble)\.(ogg|m4a))$")
 
@@ -130,7 +145,7 @@ class Static:
     def __init__(self, directory: Path, *, name_ok=None, cache=NO_CACHE, cache_for=None, html=False, csp: str,
                  cors: frozenset[str] | None = None) -> None:
         self.dir = directory
-        self.cors = cors  # origins that may read this path from another origin (the app); None = same origin only
+        self.cors = cors  # public files any origin may read without credentials ("*"); None = same origin only
         self.name_ok = name_ok
         self.cache = cache
         self.cache_for = cache_for  # (path)->cache 문자열, 파일마다 다르게
@@ -138,10 +153,9 @@ class Static:
         self.files: ASGIApp | None = StaticFiles(directory=str(directory), html=html) if directory.is_dir() else None
 
     def _allowed_origin(self, scope: Scope) -> bytes | None:
-        if not self.cors:
-            return None
-        origin = dict(scope.get("headers", [])).get(b"origin", b"").decode("latin-1").rstrip("/")
-        return origin.encode("latin-1") if origin in self.cors else None
+        # "*" for every request (with or without Origin), so a response cached by Cloudflare fits every reader.
+        # The app fetches these with credentials: 'omit', and the files are public anyway.
+        return b"*" if self.cors is not None else None
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         origin = self._allowed_origin(scope)
@@ -150,7 +164,7 @@ class Static:
                 await PlainTextResponse("forbidden", status_code=403)(scope, receive, send)
                 return
             await PlainTextResponse("", status_code=204, headers={
-                "access-control-allow-origin": origin.decode("latin-1"), "vary": "Origin",
+                "access-control-allow-origin": "*",
                 "access-control-allow-methods": "GET, HEAD, OPTIONS",
                 "access-control-allow-headers": "Range, If-Range, If-None-Match, If-Modified-Since",
                 "access-control-max-age": "86400", "cache-control": "no-store",
@@ -168,8 +182,7 @@ class Static:
                 headers.append((b"cache-control", (cache if message["status"] in (200, 206, 304) else "no-store").encode()))
                 headers.append((b"content-security-policy", self.csp))
                 if origin is not None:
-                    headers += [(b"access-control-allow-origin", origin), (b"vary", b"Origin"),
-                                (b"access-control-expose-headers", CORS_EXPOSE)]
+                    headers += [(b"access-control-allow-origin", origin), (b"access-control-expose-headers", CORS_EXPOSE)]
                 have = {k.lower() for k, _ in headers}
                 headers.extend(h for h in STATIC_HEADERS if h[0] not in have)
                 message = {**message, "headers": headers}
@@ -191,17 +204,31 @@ def build_app() -> ASGIApp:
     def web_cache(rel: str) -> str:
         if rel.startswith("assets/"):  # 글꼴·아이콘: 바뀌는 일이 거의 없다
             return DAY
+        if rel == "" or rel.endswith(".html"):
+            return HTML_CACHE
         return NO_CACHE
 
     web = GZipMiddleware(Static(WEB, html=True, cache_for=web_cache, csp=csp), minimum_size=1024)
     routes: list[tuple[str, ASGIApp]] = [
         ("/brand/", Static(BRAND, cache=DAY, csp=csp)),
         ("/app-assets/", Static(APP_ASSETS, name_ok=_MANIFEST, cache=NO_CACHE, csp=csp, cors=cors)),
+        ("/app-update/", Static(APP_UPDATE, name_ok=_UPDATE, cache=NO_CACHE, csp=csp, cors=cors)),  # 같은 이름으로 다시 게시할 수 있어 길게 캐시하지 않는다(ETag)
         ("/dev-model/", Static(DEV / "model", name_ok=_GLB, cache=WEEK, csp=csp, cors=cors)),
         ("/dev-tts/", Static(DEV / "tts", name_ok=_TTS, cache=LONG, csp=csp, cors=cors)),
         ("/dev-sound/", Static(DEV / "sound", name_ok=_SOUND, cache=DAY, csp=csp)),
         ("/dev-lips/", Static(DEV / "lips", name_ok=_LIPS, cache=DAY, csp=csp)),
     ]
+
+    limiter = api.state.limiter
+    trusted_ip = api.state.settings.trusted_ip_header
+
+    def client_ip(scope: Scope) -> str:
+        if trusted_ip:
+            value = dict(scope.get("headers", [])).get(trusted_ip.lower().encode())
+            if value:
+                return value.decode("latin-1").strip()
+        client = scope.get("client")
+        return client[0] if client else "unknown"
 
     async def app(scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] == "lifespan":  # 시작·종료는 API 앱(DB·콘텐츠 동기화)이 한다
@@ -222,9 +249,22 @@ def build_app() -> ASGIApp:
         if path in ("/api", "/account") or path.startswith(("/api/", "/account/")):
             await api(scope, receive, send)
             return
-        allowed = ("GET", "HEAD", "OPTIONS") if path.startswith(("/app-assets/", "/dev-model/", "/dev-tts/")) else ("GET", "HEAD")
+        allowed = ("GET", "HEAD", "OPTIONS") if path.startswith(("/app-assets/", "/app-update/", "/dev-model/", "/dev-tts/")) else ("GET", "HEAD")
         if scope["method"] not in allowed:
             await PlainTextResponse("method not allowed", status_code=405, headers={"allow": ", ".join(allowed)})(scope, receive, send)
+            return
+        # 정적 파일도 IP당 한도(API 는 EdgeMiddleware 가 센다). 큰 파일(3D 얼굴·음성)은 더 좁게.
+        rule = "static.media" if path.startswith(("/dev-model/", "/dev-tts/", "/dev-sound/")) else "static.default"
+        ok, retry = limiter.hit(rule, ip_subject(client_ip(scope)))
+        if not ok:
+            await PlainTextResponse("too many requests", status_code=429, headers={
+                "retry-after": str(max(1, math.ceil(retry))), "cache-control": "no-store",
+                **{k.decode(): v.decode() for k, v in STATIC_HEADERS}})(scope, receive, send)
+            return
+        if path == "/" + EXHIBIT_CONFIG and not (WEB / EXHIBIT_CONFIG).is_file():
+            await Response(EXHIBIT_EMPTY, media_type="text/javascript", headers={
+                "cache-control": NO_CACHE, "content-security-policy": csp,
+                **{k.decode(): v.decode() for k, v in STATIC_HEADERS}})(scope, receive, send)
             return
         for prefix, handler in routes:
             if path.startswith(prefix):
@@ -232,6 +272,7 @@ def build_app() -> ASGIApp:
                 return
         await web(scope, receive, send)
 
+    app.api = api  # type: ignore[attr-defined]  # the inner FastAPI app (load tests swap in a mock generator)
     return app
 
 

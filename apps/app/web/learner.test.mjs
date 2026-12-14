@@ -49,7 +49,7 @@ check('추천: 고도면 경로, 아니면 모음 짝부터', () => {
   assert.deepEqual(recommend({ events: [], profile: {} }), { id: 'L4-0', why: 'start' }); // 소리 체크를 건너뛰면 기본 시작점(낱말·문장)
 });
 check('소리 체크 시작점이 처음 권하는 짝을 정한다(가벼움·중간·고도·건너뛰기)', () => {
-  assert.deepEqual(recommend({ events: [], profile: { startPoint: 4 } }), { id: 'L6-0', why: 'start' }); // 가벼움: 실생활 듣기
+  assert.deepEqual(recommend({ events: [], profile: { startPoint: 4 } }), { id: 'L7-0', why: 'start' }); // 가벼움: 시작은 4단계(낱말과 숫자)까지
   assert.deepEqual(recommend({ events: [], profile: { startPoint: 3 } }), { id: 'L4-0', why: 'start' }); // 중간: 낱말·문장
   assert.deepEqual(recommend({ events: [], profile: { startPoint: 2 } }), { id: 'L2-0', why: 'start' }); // 소리 구별: 모음 짝
   assert.deepEqual(recommend({ events: [], profile: { startPoint: 1 } }), { id: 'L0-0', why: 'severe' }); // 고도: 소리 있음·없음부터

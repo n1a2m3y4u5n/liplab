@@ -187,7 +187,62 @@ export async function cancelReminder(id = 1001) {
   if (L) await safe(() => L.cancel({ notifications: [{ id }] }));
 }
 
-// ── 네트워크 상태 ── 콜백(online:boolean). 해제 함수를 돌려준다.
+// ── 똑똑한 연습 알림(작업 NOTI) ── 다음 알림 몇 건만 예약한다(notify.js 가 계산). 안드로이드 13+ 는 POST_NOTIFICATIONS 권한을 물어본다.
+// 정확한 알람 권한 없이 쓴다(allowWhileIdle 끔 = 시각이 몇 분 어긋날 수 있는 일반 알람).
+export const notifications = {
+  /** 'granted' | 'denied' | 'prompt' | 'unsupported' (앱이 아니면 unsupported) */
+  async permission() {
+    const L = plug('LocalNotifications');
+    if (!L) return 'unsupported';
+    return safe(async () => { const p = (await L.checkPermissions()).display; return p === 'granted' ? 'granted' : p === 'denied' ? 'denied' : 'prompt'; }, 'unsupported');
+  },
+  async request() {
+    const L = plug('LocalNotifications');
+    if (!L) return 'unsupported';
+    return safe(async () => { const p = (await L.requestPermissions()).display; return p === 'granted' ? 'granted' : p === 'denied' ? 'denied' : 'prompt'; }, 'unsupported');
+  },
+  /** items: [{id, at(ms), title, body, link, key}] — 같은 번호는 덮어쓴다 */
+  async schedule(items) {
+    const L = plug('LocalNotifications');
+    if (!L) return { ok: false, reason: 'unsupported' };
+    return safe(async () => {
+      await L.cancel({ notifications: items.map((i) => ({ id: i.id })) });
+      if (!items.length) return { ok: true };
+      await L.schedule({ notifications: items.map((i) => ({ id: i.id, title: i.title, body: i.body, schedule: { at: new Date(i.at), allowWhileIdle: false }, extra: { link: i.link, key: i.key, at: i.at } })) });
+      return { ok: true };
+    }, { ok: false, reason: 'error' });
+  },
+  async cancelAll(ids) {
+    const L = plug('LocalNotifications');
+    if (L) await safe(() => L.cancel({ notifications: ids.map((id) => ({ id })) }));
+  },
+  /** 알림을 눌렀을 때 cb({link, key}). 앱이 닫혀 있다가 눌려도 켜진 뒤에 한 번 불린다 */
+  onTap(cb) {
+    const L = plug('LocalNotifications');
+    if (!L) return () => {};
+    let h; let off = false;
+    safe(async () => { h = await L.addListener('localNotificationActionPerformed', (e) => { try { cb(e?.notification?.extra || {}); } catch { /* 무시 */ } }); if (off) h.remove(); });
+    return () => { off = true; safe(() => h?.remove()); };
+  },
+  /** 이 앱의 알림 설정 화면(OS) 열기. 열었으면 true */
+  async openSettings() {
+    const S = plug('NativeSettings');
+    if (!S) return false;
+    return safe(async () => { await S.open({ optionAndroid: 'app_notification', optionIOS: 'app' }); return true; }, false);
+  },
+};
+
+// ── 구글 플레이 인앱 리뷰 ── 표시 여부는 구글이 정한다(안 뜰 수도 있다). 별점을 유도하거나 미리 물어 거르지 않는다.
+export const review = {
+  available() { return !!plug('InAppReview'); },
+  async request() {
+    const R = plug('InAppReview');
+    if (!R) return { ok: false, reason: 'unsupported' };
+    return safe(async () => { await R.requestReview(); return { ok: true }; }, { ok: false, reason: 'error' });
+  },
+};
+
+// ── 네트워크 상태 ── 콜백(online:boolean) 콜백(online:boolean). 해제 함수를 돌려준다.
 export function onNetwork(cb) {
   const N = plug('Network');
   if (N) {
@@ -207,7 +262,12 @@ export async function setupChrome() {
   if (!isNativeApp()) return;
   const S = plug('StatusBar');
   if (S) await safe(() => S.setStyle({ style: 'DARK' })); // 밝은 바탕 → 어두운 글자(Capacitor 에서 DARK = 어두운 글자)
-  await safe(() => plug('SplashScreen')?.hide());
+  // 시작 화면(로고)은 첫 화면이 그려질 때까지 둔다(hideSplash). 화면 묶음 업데이트(OTA)에서 새 묶음이 깨져 이전 묶음으로 돌아오는 동안
+  // 빈 흰 화면 대신 로고가 보이게 하려는 것. JS 가 못 돌아도 플러그인이 되돌린 뒤 새 화면이 숨긴다.
+}
+export async function hideSplash() {
+  if (!isNativeApp()) return;
+  await safe(() => plug('SplashScreen')?.hide({ fadeOutDuration: 200 }));
 }
 
 // ── 소리 재생 세션 ──
@@ -231,7 +291,7 @@ export const audioSession = {
 
 export default {
   isNativeApp, platform, haptic, keepAwake, secureToken, openLogin, tokenLogin, makePkce,
-  scheduleReminder, cancelReminder, onNetwork, setupChrome, audioSession,
+  scheduleReminder, cancelReminder, onNetwork, setupChrome, hideSplash, audioSession, notifications, review,
 };
 
 // ── 안드로이드 뒤로 단추 ──

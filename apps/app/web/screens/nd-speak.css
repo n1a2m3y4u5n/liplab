@@ -102,3 +102,8 @@
 @media (min-width: 600px) and (max-height: 760px) { .nrev-pairs { grid-auto-rows: minmax(clamp(110px, 20dvh, 240px), 1fr); gap: 12px; } .nrev-pair { gap: 8px; padding: 8px; } }
 
 @media (min-width: 600px) and (max-height: 1100px) { .nspk-act { min-height: 96px; gap: 12px; } }
+
+/* 연습 완료 아래 작은 카드(알림 허용 묻기 · 리뷰) */
+.nfin-card { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; padding: 16px; border-radius: var(--n-r-answer); background: var(--n-card); }
+.nfin-card__btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.nfin-card__btns:empty { display: none; }

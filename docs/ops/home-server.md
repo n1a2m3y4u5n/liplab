@@ -35,6 +35,10 @@ ssh desk "powershell -NoProfile -Command \"Stop-ScheduledTask LIPLAB-api; Start-
 
 긴 명령은 .ps1 파일로 보내 실행해요(원격 PowerShell 인용 문제). 설치 같은 오래 걸리는 일은 `ssh` 안에서 `Start-Process`로 띄우면 연결이 끊길 때 같이 죽으니 작업 스케줄러 작업으로 돌려요.
 
+## 앱 화면 묶음 업데이트(OTA)
+
+`https://liplab.app/app-update/`가 설치된 앱에 새 화면 묶음을 내줘요(서명된 `latest.json` + zip, 이전 3개 보관). 올리기는 `push-home.sh --code`가 자동으로, 되돌리기는 `rollback-ota.ps1` 한 줄. 서명 개인키는 `secrets\ota-private.pem`(desk 에만). 자세히: `docs/app/ota.md`.
+
 ## 설정과 비밀
 
 - 비밀이 아닌 설정은 `config\home.env`(저장소의 `deploy/home/home.env`가 원본). 운영 모드(`LIPLAB_ENV=prod`), 공개 주소는 `set-public-origin.ps1 -HostName liplab.app -RedirectFrom app.liplab.app`가 맞춰요(공개 주소·CORS·같은 출처·접속 IP 머리글 `cf-connecting-ip`).
