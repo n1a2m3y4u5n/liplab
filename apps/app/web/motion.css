@@ -109,11 +109,36 @@ html:not(.mo-rm):is([data-mo-dir="tab-fwd"], [data-mo-dir="tab-back"], [data-mo-
   animation: mo-in var(--mo-tab) var(--mo-ease-out) both;
   animation-delay: calc(var(--mo-i, 0) * var(--mo-stagger));
 }
-/* 맞았어요: 칸이 한 번 볼록 + 체크가 튀어나옴 / 틀렸어요: 좌우 3px 두 번 */
-@keyframes mo-right { 40% { transform: scale(1.03); } }
+/* 틀렸어요: 좌우 3px 로 한 번 짧게(판단을 방해하지 않게) */
 @keyframes mo-wrong { 20% { transform: translateX(-3px); } 50% { transform: translateX(3px); } 80% { transform: translateX(-2px); } }
-html:not(.mo-rm) .n-answer.is-right { animation: mo-right 260ms var(--mo-ease-out); }
 html:not(.mo-rm) .n-answer.is-wrong { animation: mo-wrong 240ms linear; }
+
+/* 답 칸 파도 (nd.js markAnswer 가 .n-ans-fx 를 넣는다)
+   맞음: 초록 파도가 아래에서 차오르고(520ms) 거품이 올라와 터지며(700ms) O 가 그려진다(280ms). 끝나면 연한 초록 면으로 멈춘다.
+   틀림: 같은 결의 빨간 파도 + X 두 획. 정답 다시 보여 주기: 파도 없이 면 + O 만 조용히 */
+.n-answer { position: relative; isolation: isolate; overflow: hidden; }
+.n-answer > :not(.n-ans-fx) { position: relative; z-index: 1; }
+.n-answer.is-right, .n-answer.is-wrong { background: var(--n-screen); } /* 면은 파도가 채운다 */
+.n-ans-fx { --fx-wash: var(--n-right-wash); --fx-ink: var(--n-right); position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; }
+.n-ans-fx.is-wrong { --fx-wash: var(--n-wrong-wash); --fx-ink: var(--n-point); }
+.n-ans-fx.is-reveal { background: var(--n-right-bg); animation: mo-fade-in 200ms var(--mo-ease-out) both; }
+.n-ans-fx::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 3px var(--fx-ink); }
+.n-ans-fx__sea { position: absolute; inset: 0; background: var(--fx-wash); animation: fx-rise 520ms var(--mo-ease-out) both; }
+.n-ans-fx__wave { position: absolute; left: 0; bottom: calc(100% - 1px); width: 200%; height: 14px; fill: var(--fx-wash); animation: fx-drift 720ms linear both; }
+.n-ans-fx__b { position: absolute; left: var(--x); bottom: 10%; width: var(--z); height: var(--z); border-radius: 50%; background: color-mix(in srgb, var(--n-screen) 70%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--fx-ink) 60%, transparent); opacity: 0; animation: fx-bubble 700ms var(--mo-ease-out) var(--d) both; }
+.n-ans-fx__mark { position: absolute; left: 50%; top: 50%; height: min(78%, 150px); aspect-ratio: 1; transform: translate(-50%, -50%); fill: none; stroke: var(--fx-ink); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1; opacity: 0.7; }
+.n-ans-fx__mark > * { animation: fx-draw 280ms var(--mo-ease-out) 80ms both; }
+.n-ans-fx.is-wrong .n-ans-fx__mark > * { animation-duration: 170ms; }
+.n-ans-fx.is-wrong .n-ans-fx__mark > :nth-child(2) { animation-delay: 230ms; }
+.n-ans-fx.is-reveal .n-ans-fx__mark > * { animation: none; }
+@keyframes fx-rise { from { transform: translateY(100%); } }
+@keyframes fx-drift { to { transform: translateX(-25%); } }
+@keyframes fx-bubble { 0% { opacity: 0; transform: translateY(0) scale(0.5); } 25% { opacity: 1; } 80% { opacity: 0.95; transform: translateY(-64px) scale(1); } 100% { opacity: 0; transform: translateY(-70px) scale(1.6); } }
+@keyframes fx-draw { from { stroke-dashoffset: 1; } }
+/* 움직임 줄이기: 파도·거품 없이 면이 0.2초에 차오르고 O/X 는 바로 보인다 */
+html.mo-rm .n-ans-fx__wave, html.mo-rm .n-ans-fx__b { display: none; }
+html.mo-rm .n-ans-fx__sea { animation-name: mo-fade-in !important; animation-duration: 200ms !important; }
+html.mo-rm .n-ans-fx__mark > * { animation: none !important; }
 .n-answer .n-result { --mo-y: 6px; animation: mo-in var(--mo-micro) var(--mo-ease-out) both; }
 .n-answer .n-result__mark { --mo-s: var(--mo-pop); animation: mo-in 220ms var(--mo-ease-out) 40ms both; }
 

@@ -29,6 +29,8 @@
   --n-point: #FC4C5C;        /* 포인트 */
   --n-right: #00A63E;        /* 정답 테두리 */
   --n-right-bg: #DCFCE7;     /* 정답 바탕 */
+  --n-right-wash: color-mix(in srgb, var(--n-right) 22%, var(--n-screen)); /* 맞음 파도 면(글자 대비 12:1 이상) */
+  --n-wrong-wash: color-mix(in srgb, var(--n-point) 20%, var(--n-screen)); /* 틀림 파도 면(글자 대비 12:1 이상) */
   --n-dim: rgba(16, 24, 40, 0.5);
   --n-float: 0 12px 32px rgba(16, 24, 40, 0.18);
 
