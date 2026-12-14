@@ -1,0 +1,36 @@
+// 문항 기록 서버 동기화(learn-store.js syncAttempts) 확인.  node web/attempts-sync.test.mjs
+import assert from 'node:assert/strict';
+
+const store = new Map();
+globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
+globalThis.window = globalThis; globalThis.document = { addEventListener() {}, querySelector: () => null, getElementById: () => null, createElement: () => ({ dataset: {} }), head: { appendChild() {} } };
+globalThis.addEventListener = () => {};
+const { logAttempt, syncAttempts, attemptsOfDay } = await import('./learn-store.js');
+
+const t = Date.now();
+logAttempt({ kind: 'listen', item: '소', chosen: '조', ok: false, options: ['소', '조'] });
+logAttempt({ kind: 'listen', item: '소', chosen: '소', ok: true, options: ['소', '조'] });
+const mine = attemptsOfDay(new Date(new Date(t).getFullYear(), new Date(t).getMonth(), new Date(t).getDate()).getTime());
+assert.equal(mine.length, 2);
+
+const remote = { id: 'a-remote-1', v: 1, t: t - 60_000, kind: 'lips', where: '입 모양 보기', itemId: '바', shown: '바', answer: '바', picked: '파', ok: false };
+let posted = []; let gets = 0;
+const api = async (path, opts = {}) => {
+  if (opts.method === 'POST') { posted.push(...opts.body.attempts); return { ok: true, data: { created: opts.body.attempts.length } }; }
+  gets += 1;
+  return { ok: true, data: { items: [remote], nextCursor: 'cur-1', hasMore: false } };
+};
+assert.equal(await syncAttempts({ api, ensureLearner: async () => ({ id: 'L1' }) }), 'ok');
+assert.equal(posted.length, 2); // 이 기기의 기록 올림
+assert.ok(posted.every((a) => a.v === 1 && a.id && a.itemId));
+const day = new Date(new Date(t).getFullYear(), new Date(t).getMonth(), new Date(t).getDate()).getTime();
+assert.ok(attemptsOfDay(day).some((a) => a.id === 'a-remote-1')); // 다른 기기 기록 받아 합침
+// 다시 하면 올릴 것이 없고, 받은 기록은 겹치지 않는다
+posted = [];
+assert.equal(await syncAttempts({ api, ensureLearner: async () => ({ id: 'L1' }) }), 'ok');
+assert.deepEqual(posted.filter((a) => !a.id.startsWith('a-remote')).length, 0);
+assert.equal(attemptsOfDay(day).filter((a) => a.id === 'a-remote-1').length, 1);
+// 로그인 안 했거나 서버가 안 되면 기기 안에 그대로
+assert.equal(await syncAttempts({ api, ensureLearner: async () => ({ reason: 'login' }) }), 'skip');
+assert.equal(await syncAttempts({ api: async () => ({ ok: false, status: 0, down: true }), ensureLearner: async () => ({ id: 'L1' }) }), 'fail');
+console.log('모두 통과');

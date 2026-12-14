@@ -616,7 +616,7 @@ async def complete_oauth_login(
             raise AppError(401, "UNAUTHENTICATED")
         if user.status != "active":
             raise AppError(403, "ACCOUNT_PENDING_DELETION")
-        session, token = await create_session(ctx.db, ctx.settings, user.id, "web") if web_session else (None, "")
+        session, token = await create_session(ctx.db, ctx.settings, user.id, "web", request=ctx.request) if web_session else (None, "")
         await ctx.db.commit()
         email = await ctx.keys.open(OWNER_USER, user.id, "users", "email_enc", user.id, user.email_enc)
         await ctx.audit("auth.oauth_login", actor_id=user.id, target=f"user:{user.id}", detail={"provider": info.provider})
@@ -665,7 +665,7 @@ async def complete_oauth_login(
         await record_consent(ctx.db, user_id, consent_kind, TERMS_VERSION, True)
     display_name = (info.display_name or "").strip()[:40] or "나"
     await create_learner(ctx.db, ctx.keys, user_id, "self", display_name)
-    session, token = await create_session(ctx.db, ctx.settings, user_id, "web") if web_session else (None, "")
+    session, token = await create_session(ctx.db, ctx.settings, user_id, "web", request=ctx.request) if web_session else (None, "")
     try:
         await ctx.db.commit()
     except IntegrityError as exc:
