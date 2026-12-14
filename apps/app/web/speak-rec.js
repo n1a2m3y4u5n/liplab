@@ -183,6 +183,10 @@ const ABSTAIN_TEXT = {
   unavailable: '발음 참고 기능이 아직 준비 중이에요. 녹음은 그대로 들어 볼 수 있어요.',
 };
 
+/** 채점기가 바쁘거나 막 켜지는 중일 때(busy·unavailable·5xx·연결 안 됨) 같은 녹음으로 다시 묻는 간격과 횟수 */
+export const RETRY_WAIT_MS = 6000;
+export const RETRY_MAX = 2;
+
 export const BAND_TEXT = {
   low: { head: '목표와 조금 달라요', hint: '본보기를 한 번 더 들어 보고, 천천히 다시 말해 볼까요?', fill: 1 },
   mid: { head: '목표와 꽤 비슷해요', hint: '거의 다 왔어요. 한 번 더 하면 더 또렷해져요.', fill: 2 },
@@ -204,11 +208,11 @@ export async function checkSentence(wav, text) {
   });
   clearTimeout(to);
   if (res.code === 'ABORTED') return { kind: 'abstain', reason: 'busy', text: ABSTAIN_TEXT.busy };
-  if (res.down) return { kind: 'down', text: '지금은 서버에 연결할 수 없어요. 녹음은 그대로 들어 볼 수 있어요.' };
+  if (res.down) return { kind: 'down', retry: typeof navigator === 'undefined' || navigator.onLine !== false, text: '지금은 서버에 연결할 수 없어요. 녹음은 그대로 들어 볼 수 있어요.' };
   if (res.status === 401) return { kind: 'login', text: '로그인하면 발음 참고 결과를 받을 수 있어요. 녹음은 지금도 들어 볼 수 있어요.' };
   if (res.status === 429) return { kind: 'rate', text: '오늘은 참고 결과를 많이 받았어요. 잠시 뒤에 다시 해 보세요.' };
   if (res.status === 422) return { kind: 'invalid', text: '녹음을 읽지 못했어요. 한 번 더 말해 볼까요?' };
-  if (!res.ok) return { kind: 'abstain', reason: 'unavailable', text: ABSTAIN_TEXT.unavailable };
+  if (!res.ok) return { kind: 'abstain', reason: 'unavailable', retry: res.status >= 500, text: ABSTAIN_TEXT.unavailable };
   const d = res.data || {};
   const sc = d.scorer;
   const level = { loud: !!d.clipped, quiet: typeof d.activeLevelDbfs === 'number' && d.activeLevelDbfs < -38 };
@@ -217,7 +221,8 @@ export async function checkSentence(wav, text) {
   const recheck = Array.isArray(sc.recheck) ? sc.recheck.filter((x) => Number.isInteger(x?.syllable)).slice(0, 1) : [];
   if (sc.status === 'scored' && BAND_TEXT[sc.band]) return { kind: 'band', band: sc.band, level, recheck, ...BAND_TEXT[sc.band] };
   const reason = sc.abstain || 'unavailable';
-  return { kind: 'abstain', reason, level, text: ABSTAIN_TEXT[reason] || ABSTAIN_TEXT.unavailable };
+  // 채점기가 바쁘거나 막 켜지는 중이면 잠시 뒤 같은 녹음으로 다시 물어볼 수 있다(화면이 이어서 시도)
+  return { kind: 'abstain', reason, level, retry: reason === 'busy' || reason === 'unavailable', text: ABSTAIN_TEXT[reason] || ABSTAIN_TEXT.unavailable };
 }
 
 /** 내 목소리 변화 화면(R2)에 쓰는 작은 그림과 말 속도 */

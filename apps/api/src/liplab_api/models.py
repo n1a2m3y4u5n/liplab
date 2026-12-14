@@ -4,6 +4,7 @@ from __future__ import annotations
 from .db import Base
 from .jobs.models import Job
 from .modules.adaptive.models import Confusion, ItemRating, SkillEstimate, Staircase
+from .modules.attempts.models import AttemptRecord
 from .modules.auth.models import (
     AppAuthCode,
     AuthIdentity,
@@ -20,9 +21,11 @@ from .modules.entitlements.models import EntitlementGrant, EntitlementWouldBlock
 from .modules.hearing.models import HearingProfile, SoundCheck
 from .modules.homework.models import Homework
 from .modules.learners.models import LearnerProfile
+from .modules.notices.models import Notice
 from .modules.practice.models import PracticeLogDigest, PracticeLogSession
 from .modules.privacy.models import Consent, DeletionRequest
 from .modules.review.models import SrsCard
+from .modules.reviewstate.models import ReviewState
 from .modules.sharing.models import CareLink, LinkCode
 from .modules.support.models import SupportAttachment, SupportMessage, SupportTicket
 from .modules.training.models import Attempt, TrainingSession
@@ -31,6 +34,7 @@ from .security.keyring import KeyRingEntry
 
 __all__ = [
     "AppAuthCode",
+    "AttemptRecord",
     "EmailToken",
     "RefreshToken",
     "Attempt",
@@ -57,9 +61,11 @@ __all__ = [
     "LinkCode",
     "LoginAttempt",
     "OAuthState",
+    "Notice",
     "Phoneme",
     "PracticeLogDigest",
     "PracticeLogSession",
+    "ReviewState",
     "SkillEstimate",
     "SoundCheck",
     "SrsCard",
@@ -74,5 +80,5 @@ __all__ = [
 
 # Learner-scoped tables, deleted when a learner is deleted (children before parents).
 LEARNER_TABLES = (
-    Homework, Attempt, TrainingSession, PracticeLogDigest, PracticeLogSession, SrsCard, SkillEstimate, Staircase, Confusion, SoundCheck, HearingProfile,
+    Homework, Attempt, TrainingSession, ReviewState, AttemptRecord, PracticeLogDigest, PracticeLogSession, SrsCard, SkillEstimate, Staircase, Confusion, SoundCheck, HearingProfile,
 )

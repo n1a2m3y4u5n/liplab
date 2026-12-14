@@ -234,3 +234,16 @@ html:is([data-text-scale], [data-big-text]) .nk-choices > * { padding-left: 4px;
 /* 기기 글자가 아주 클 때: 문장 조각이 화면 밖으로 밀리지 않게 줄을 바꾼다 */
 html:is([data-text-scale], [data-big-text]) .nk-sent__part { flex-wrap: wrap; }
 html:is([data-text-scale], [data-big-text]) .nk-sent .n-t-practice { overflow-wrap: anywhere; }
+
+/* 낮은 화면: 내가 한 말 줄 높이를 화면 높이에 맞춘다 */
+@media (min-width: 600px) and (max-height: 860px) {
+  .nk-saids { max-height: none; gap: 8px; }
+  .nk-saids__row { flex: 0 1 clamp(64px, 12dvh, 128px); }
+  .nk-done .n-done__sum { padding-top: 24px; }
+  .nk-mine { min-height: 64px; }
+}
+@media (min-width: 1024px) and (orientation: landscape) and (max-height: 860px) {
+  .nk-done { height: 100dvh; min-height: 0; overflow: hidden; }
+  .nk-done .n-done__side { min-height: 0; overflow-y: auto; }
+  .nk-done .nk-saids { overflow-y: auto; min-height: 0; }
+}

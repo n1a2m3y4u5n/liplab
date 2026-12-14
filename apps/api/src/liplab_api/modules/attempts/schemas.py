@@ -1,0 +1,68 @@
+"""Wire shape of one question record (docs/app/attempt-record.md v1; the web learn-store.js ``attempts``).
+
+Unknown extra fields from a newer app are ignored (and not stored) so an update never blocks syncing.
+"""
+from __future__ import annotations
+
+from typing import Annotated, Literal
+
+from pydantic import ConfigDict, Field, StrictBool, StrictInt
+
+from ...schemas import ApiModel
+
+MAX_BATCH = 100
+ID = r"^[A-Za-z0-9_-]{1,64}$"
+EpochMs = Annotated[StrictInt, Field(ge=0, le=10**14)]
+Text120 = Annotated[str, Field(max_length=120)]
+Kind = Literal["listen", "lips", "speak", "talk", "review"]
+
+
+class Turn(ApiModel):
+    model_config = ConfigDict(alias_generator=ApiModel.model_config["alias_generator"], populate_by_name=True, extra="ignore")
+    who: Literal["them", "me"]
+    text: Text120
+
+
+class AttemptIn(ApiModel):
+    model_config = ConfigDict(alias_generator=ApiModel.model_config["alias_generator"], populate_by_name=True, extra="ignore")
+    v: Literal[1]
+    id: str = Field(pattern=ID)
+    t: EpochMs
+    kind: Kind
+    where: str = Field(default="", max_length=40)
+    step: str | None = Field(default=None, max_length=40)
+    session: str | None = Field(default=None, max_length=64)
+    item_id: str = Field(max_length=120)
+    shown: Text120 = ""
+    answer: Text120 = ""
+    picked: Text120 = ""
+    ok: StrictBool
+    options: list[Annotated[str, Field(max_length=40)]] | None = Field(default=None, max_length=8)
+    heard: Text120 | None = None
+    turns: list[Turn] | None = Field(default=None, max_length=12)
+    ms: StrictInt | None = Field(default=None, ge=0, le=3_600_000)
+    hinted: StrictBool | None = None
+    pair: list[Annotated[str, Field(max_length=8)]] | None = Field(default=None, min_length=2, max_length=2)
+    speed: float | None = Field(default=None, ge=0, le=4, allow_inf_nan=False)
+
+
+class AttemptsIn(ApiModel):
+    attempts: list[AttemptIn] = Field(min_length=1, max_length=MAX_BATCH)
+
+
+class AttemptResult(ApiModel):
+    id: str
+    status: Literal["created", "duplicate", "conflict"]
+
+
+class AttemptsOut(ApiModel):
+    results: list[AttemptResult]
+    created: int
+    duplicate: int
+    conflict: int
+
+
+class AttemptsPage(ApiModel):
+    items: list[AttemptIn]
+    next_cursor: str | None
+    has_more: bool

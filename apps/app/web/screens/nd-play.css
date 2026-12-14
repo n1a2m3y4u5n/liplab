@@ -521,3 +521,23 @@ html:is([data-text-scale], [data-big-text]) .npl-tabs .n-pick__opt { white-space
   .npl-hubpage .npl-hush { height: 16px; }
   .npl-hubpage .npl-blank { font-size: min(var(--n-fs-card), 19.6cqi); }
 }
+
+/* 한 화면 맞추기: 낮은 화면에서 오른쪽 칸 간격을 줄인다 */
+@media (min-width: 600px) and (max-height: 860px) {
+  .npl-start__side { gap: 8px; }
+  .npl-go { gap: 12px; }
+  .npl-rules > li { min-height: 40px; padding: 4px 0; }
+  .npl-best__num { font-size: var(--n-fs-card); }
+  .npl-start .n-choose { padding-top: 16px; padding-bottom: 16px; }
+}
+@media (min-width: 600px) and (max-height: 900px) {
+  .npl-res .npl-done__art { flex: 0 1 clamp(180px, 36dvh, 470px); min-height: 180px; max-height: 470px; }
+  .npl-res .n-stage { padding-bottom: 24px; }
+  .npl-weeks { min-height: 0; }
+  .npl-res .n-done__sum, .n-done__sum { padding-top: 24px; gap: 12px; }
+}
+/* 세로 태블릿: 위 칸이 남은 높이만큼만 차지해 아래 칸과 함께 한 화면에 */
+@media (min-width: 600px) and (max-height: 1100px) {
+  .npl-start .n-stage, .npl-res .n-stage { flex: 1 1 0; min-height: 0; }
+  .npl-start__art { min-height: 80px; }
+}

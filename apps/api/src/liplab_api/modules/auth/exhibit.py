@@ -147,7 +147,7 @@ async def auth_demo(request: Request, response: Response, ctx: Ctx = Depends(get
     from .router import _auth_out  # 순환 import 피하려고 늦게 가져온다
 
     user = await ensure_demo_user(ctx)
-    session, token = await create_session(ctx.db, ctx.settings, user.id, "web")
+    session, token = await create_session(ctx.db, ctx.settings, user.id, "web", request=ctx.request)
     await ctx.db.commit()
     await ctx.audit("auth.demo", actor_id=user.id, target=f"user:{user.id}")
     return await _auth_out(ctx, user, await user_email(ctx, user), session, token, response, ctx.settings)
