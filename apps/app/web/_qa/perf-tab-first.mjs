@@ -3,7 +3,7 @@
 // 사용: node web/_qa/perf-tab-first.mjs [--base 주소] [--tab 놀이] [--from /today] [--cpu 4] [--net none|4g|3g] [--runs 3] [--wait 3000] [--probe 텍스트]
 import { chromium } from 'playwright';
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
-const BASE = arg('base', 'http://127.0.0.1:4173'); const TAB = arg('tab', '놀이'); const FROM = arg('from', '/today'); const CPU = Number(arg('cpu', '4')); const NET = arg('net', 'none'); const RUNS = Number(arg('runs', '3')); const WAIT = Number(arg('wait', '3000')); const EARLY = process.argv.includes('--early'); const PROBE = arg('probe', '이번 주 랭킹전');
+const BASE = arg('base', 'http://127.0.0.1:4173'); const TAB = arg('tab', '놀이'); const FROM = arg('from', '/today'); const CPU = Number(arg('cpu', '4')); const NET = arg('net', 'none'); const RUNS = Number(arg('runs', '3')); const WAIT = Number(arg('wait', '3000')); const EARLY = process.argv.includes('--early'); const PROBE = arg('probe', '소리 숨은그림');
 const NETS = { '4g': { latency: 100, down: 4 * 125000, up: 125000 }, '3g': { latency: 400, down: 1.6 * 125000, up: 0.75 * 125000 } };
 const SESSION = { user: { id: 'q', displayName: '나', providers: ['naver'] }, session: { id: 's' }, csrfToken: 'x' };
 const STUB = () => { const S = window.SpeechRecognition || window.webkitSpeechRecognition; if (S) S.available = async () => 'unavailable'; };
@@ -28,6 +28,7 @@ for (let r = 0; r < RUNS; r++) {
     requestAnimationFrame(poll);
     document.addEventListener('pointerdown', () => { if (!window.__pf.t0) window.__pf.t0 = performance.now(); }, { capture: true });
   }, { probe: PROBE });
+  if (await page.evaluate((t) => document.body.innerText.includes(t), PROBE)) { console.log(`판별 글자 '${PROBE}' 가 누르기 전 화면에 이미 있어요 — --probe 를 그 탭에만 있는 글자로 바꿔 주세요`); process.exit(2); }
   const tab = page.locator('a[data-tab]:visible', { hasText: TAB }).first();
   await tab.tap({ timeout: 5000 }).catch(async () => { await tab.click({ timeout: 5000 }); });
   await page.waitForFunction(() => window.__pf.tFirstPaint > 0, null, { timeout: 30000 }).catch(() => {});
