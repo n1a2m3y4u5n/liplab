@@ -13,6 +13,7 @@
     "android:debug": "cd android && gradlew assembleDebug",
     "build:android": "node tools/build-android.mjs",
     "test:learner": "node web/learner.test.mjs",
+    "test:notify": "node web/notify-plan.test.mjs && node web/review-plan.test.mjs",
     "test:native": "node web/native/native.test.mjs && node web/native/assets.test.mjs && node web/native/version-check.test.mjs && node web/native/busy-retry.test.mjs && node web/native/ota.test.mjs && node web/native/ota-tools.test.mjs",
     "assets:manifest": "node tools/make-asset-manifest.mjs"
   },
@@ -23,6 +24,7 @@
     "vite": "^7.3.8"
   },
   "dependencies": {
+    "@capacitor-community/in-app-review": "^7.1.0",
     "@capacitor-community/keep-awake": "^7.0.0",
     "@capacitor/android": "^7.0.0",
     "@capacitor/app": "^7.0.0",
@@ -36,6 +38,7 @@
     "@capacitor/splash-screen": "^7.0.0",
     "@capacitor/status-bar": "^7.0.0",
     "@capgo/capacitor-updater": "^7.53.0",
+    "capacitor-native-settings": "^7.0.2",
     "capacitor-secure-storage-plugin": "^0.11.0"
   }
 }

@@ -4,13 +4,13 @@
 //   · 로그인·가입·로그아웃은 토큰 경로(/auth/token/*)로 바꿔 보내고 토큰을 보안 저장소에 넣고
 //   · 소셜 로그인은 외부 브라우저+딥링크 교환으로 하고
 //   · 401 이면 새로고침 토큰으로 한 번 갱신한 뒤 다시 보낸다.
-import { isNativeApp, platform, secureToken, setupChrome, hideSplash, installBackButton, onNetwork, haptic, keepAwake, scheduleReminder, cancelReminder, openLogin } from './native.js';
+import { isNativeApp, platform, secureToken, setupChrome, hideSplash, installBackButton, onNetwork, haptic, keepAwake, scheduleReminder, cancelReminder, openLogin, notifications, review } from './native.js';
 import { API_ORIGIN, EXHIBIT_BUILD } from './config.js';
 import * as assets from './assets.js';
 import { installAssetUi, assetUi } from './asset-ui.js';
 import { runVersionCheck } from './version-check.js';
 
-export const native = { hideSplash, isNativeApp, haptic, keepAwake, scheduleReminder, cancelReminder, openLogin, assets };
+export const native = { hideSplash, isNativeApp, haptic, keepAwake, scheduleReminder, cancelReminder, openLogin, assets, notifications, review };
 
 if (typeof window !== 'undefined') window.LiplabNative = native;
 if (typeof window !== 'undefined' && EXHIBIT_BUILD && isNativeApp()) window.LIPLAB_EXHIBIT = true;

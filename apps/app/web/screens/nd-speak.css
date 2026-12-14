@@ -130,3 +130,8 @@
 /* 말하기: 알림이 아래쪽 단추를 가리지 않게 말하기 자리 위에 띄운다 */
 .app[data-screen="P5"][data-layout="focus"] ~ .toast-stack { bottom: calc(var(--n-safe-b) + 172px) !important; }
 @media (min-width: 600px) { .app[data-screen="P5"][data-layout="focus"] ~ .toast-stack { bottom: calc(var(--n-safe-b) + 212px) !important; } }
+
+/* 연습 완료 아래 작은 카드(알림 허용 묻기 · 리뷰) */
+.nfin-card { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; padding: 16px; border-radius: var(--n-r-answer); background: var(--n-card); }
+.nfin-card__btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.nfin-card__btns:empty { display: none; }

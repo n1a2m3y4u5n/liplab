@@ -14,6 +14,8 @@ import { stop as stopTts } from './tts-play.js';
 import authClient from './auth-client.js';
 import { isExhibit, isLoginPreview, installExhibitStyle, applyBaseRecords, applyMemorySeed, installIdleReset, takeResume } from './exhibit.js';
 import { applyRealDefaults } from './real-data.js';
+import { startNotify } from './notify.js';
+import { initReview, noteError } from './review.js';
 import { installMotion2, runRouteTransition, enhanceMotion2 } from './motion2.js';
 import { nIcon, nMePhoto, installNd, closeNdOverlays, esc, setShellUser, loginProvider } from './nd.js';
 import { USER } from './data.js';
@@ -181,6 +183,7 @@ function applyScreenMode(mod, route) {
 async function mountErrorScreen(seq, kind, { from = '', retry = lastValidHash } = {}) {
   const errRoute = ROUTE_MAP.get('/error');
   if (!errRoute || seq !== renderSeq) return;
+  if (kind !== 'offline') noteError(); // 오류 화면이 뜬 때를 적어 둔다(리뷰 요청은 최근 오류가 없을 때만)
   const q = new URLSearchParams();
   q.set('kind', kind);
   if (from) q.set('from', from);
@@ -396,6 +399,7 @@ async function boot() {
   window.LiplabNative?.hideSplash?.(); // 시작 화면(로고)은 첫 화면이 그려진 지금 숨긴다
   window.__liplabBooted = true; document.getElementById('boot-guard')?.remove(); // index.html 의 로고 대기 화면 지움 + OTA 되돌림 감시 해제
   otaStart(); // 앱에서만: 첫 화면이 그려졌음을 알리고(안 알리면 새 묶음을 이전 것으로 되돌림) 새 화면 묶음을 조용히 확인
+  if (!isExhibit()) { initReview(); startNotify(); } // 똑똑한 연습 알림: 켜 둔 사람에게만 계산·예약(꺼져 있으면 아무것도 안 함)
 
   if (forceLoading || (isRoot && !skipLoading && !seen)) {
     sessionStorage.setItem('liplab.loaded', '1');

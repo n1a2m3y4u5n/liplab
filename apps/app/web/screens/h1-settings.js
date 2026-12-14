@@ -1,15 +1,19 @@
 // H1 · 프로필 (피그마 '설정' 페이지 확정 화면)
 // 이름표를 누르면 내 계정. 진동 · 연습 알림은 여기서 바로, 나머지는 다섯 줄로 들어간다.
-import { nIcon, nMePhoto, nSwitch, setShellUser, esc, loginProvider } from '../nd.js';
-import { prefs, getNotifyTime, setNotifyTime, NOTIFY_TIMES } from './dc1-extra.js';
+import { nIcon, nMePhoto, nSwitch, nButton, setShellUser, esc, loginProvider } from '../nd.js';
+import { prefs } from './dc1-extra.js';
+import { status as notifyStatus, enable as notifyEnable, disable as notifyDisable, openOsSettings, devSoon } from '../notify.js';
 import { haptic } from '../motion.js';
 import { applyLearning } from '../learn-store.js';
 import authClient from '../auth-client.js';
-import { nsHead, nsRow, sizeName, bindPrefs, askChoice, userName } from './nd-settings.js';
+import { nsHead, nsRow, sizeName, bindPrefs, userName } from './nd-settings.js';
 
 export const nd = true;
 
-let lastTime = NOTIFY_TIMES[1];
+/** 연습 알림 상태(권한 포함). 화면을 열면 status() 로 채운다 */
+let bell = { on: false, perm: 'prompt', kind: 'web' };
+let bellDenied = false; // 방금 켜 보려다 거절됐을 때
+const DEV = () => { try { return new URLSearchParams(location.search).get('dev') === '1' || localStorage.getItem('liplab.dev') === '1'; } catch { return false; } };
 
 const rows = () => [
   { icon: 'listen', label: '내 듣기 정보', href: '#/settings/profile' },
@@ -19,11 +23,20 @@ const rows = () => [
   { icon: 'help', label: '문의 및 리뷰', href: '#/settings/help' },
 ];
 
+/** 스위치 아래 한 줄 안내(굵은 이름 + 작은 설명 줄이 아니라 따로 놓은 한 줄) */
+function bellNote() {
+  if (bell.perm === 'denied' || bellDenied) {
+    return `<p class="ns-bellnote n-t-body" role="status">알림이 꺼져 있어요. 설정에서 켤 수 있어요.</p>${bell.kind === 'native' ? nButton({ label: '설정 열기', id: 'h1-os', cls: 'ns-bellnote__btn' }) : ''}`;
+  }
+  if (bell.kind === 'none') return '<p class="ns-bellnote n-t-body" role="status">이 브라우저는 알림을 지원하지 않아요. 앱에서 받을 수 있어요.</p>';
+  if (bell.kind === 'web') return '<p class="ns-bellnote n-t-body" role="status">앱에서 잘 와요. 웹은 이 화면을 열어 둔 동안만 알려 드려요.</p>';
+  return '';
+}
 function tiles() {
-  const vib = !!prefs().vib; const time = getNotifyTime();
-  if (time) lastTime = time;
+  const vib = !!prefs().vib;
+  const noBell = bell.kind === 'none';
   return `<div class="ns-tile"><p class="ns-tile__name">${nIcon('vibrate')}<span>진동</span></p><span class="ns-tile__value">${vib ? '켜짐' : '꺼짐'}</span>${nSwitch({ on: vib, label: '진동', attrs: { 'data-ns-pref': 'vib' } })}</div>
-    <div class="ns-tile"><p class="ns-tile__name">${nIcon('bell')}<span>연습 알림</span></p>${time ? `<button type="button" class="ns-tile__value" id="h1-time" aria-label="연습 알림 시간 바꾸기, 지금 ${esc(time)}"><span>${esc(time)}</span>${nIcon('more')}</button>` : '<span class="ns-tile__value">꺼짐</span>'}${nSwitch({ on: !!time, label: '연습 알림', id: 'h1-bell' })}</div>`;
+    <div class="ns-tile"><p class="ns-tile__name">${nIcon('bell')}<span>연습 알림 받기</span></p><span class="ns-tile__value">${bell.on ? '켜짐' : '꺼짐'}</span>${noBell ? '' : nSwitch({ on: bell.on, label: '연습 알림 받기', id: 'h1-bell' })}</div>`;
 }
 
 export function render() {
@@ -33,7 +46,7 @@ export function render() {
     ${nsHead({ back: '#/today' })}
     <a class="ns-me" href="#/settings/account">${nMePhoto('ns-me__photo', loginProvider(authClient.getCachedSession()))}<span class="ns-me__text"><strong class="ns-me__name n-t-title" id="h1-name">${esc(userName())}</strong><span class="n-t-sub n-c-sub">내 계정 보기</span></span>${nIcon('more', { cls: 'ns-me__more' })}</a>
     <div class="ns-two">
-      <section class="ns-col" aria-label="바로 바꾸기"><div class="ns-tiles" id="h1-tiles">${tiles()}</div></section>
+      <section class="ns-col" aria-label="바로 바꾸기"><div class="ns-tiles" id="h1-tiles">${tiles()}</div><div id="h1-bellnote" class="ns-bellbox">${bellNote()}</div>${DEV() ? nButton({ label: '1분 뒤 알림 시험(개발용)', id: 'h1-dev', cls: 'ns-bellnote__btn' }) : ''}</section>
       <nav class="ns-rows" aria-label="설정">${rows().map(nsRow).join('')}</nav>
     </div>
   </div>`;
@@ -41,25 +54,39 @@ export function render() {
 
 export function mount(root, ctx) {
   if (ctx?.query?.get('tab') === 'account') { ctx.go('#/settings/account'); return undefined; }
-  const box = root.querySelector('#h1-tiles');
+  const box = root.querySelector('#h1-tiles'); const noteBox = root.querySelector('#h1-bellnote');
+  let alive = true;
   const paint = (focusId) => {
-    box.innerHTML = tiles();
-    if (focusId) box.querySelector(focusId)?.focus({ preventScroll: true });
+    box.innerHTML = tiles(); noteBox.innerHTML = bellNote();
+    if (focusId) root.querySelector(focusId)?.focus({ preventScroll: true });
   };
+  const refresh = async () => { const st = await notifyStatus(); if (!alive) return; bell = st; if (st.on) bellDenied = false; paint(); };
+  refresh();
   const offPrefs = bindPrefs(root, (k) => { if (k === 'vib') paint('[data-ns-pref="vib"]'); });
-  const onSwitch = (e) => {
+  const onSwitch = async (e) => {
     if (e.target.id !== 'h1-bell') return;
-    setNotifyTime(e.detail.on ? lastTime : ''); haptic('select'); paint('#h1-bell');
+    haptic('select');
+    if (e.detail.on) {
+      const r = await notifyEnable();
+      if (!r.ok) { bellDenied = r.reason === 'denied'; if (r.reason === 'unsupported') bell = { ...bell, kind: 'none' }; }
+    } else { await notifyDisable(); bellDenied = false; }
+    await refresh(); paint('#h1-bell');
   };
-  const onClick = (e) => {
-    if (!e.target.closest('#h1-time')) return;
-    askChoice({ title: '연습 알림 시간', options: NOTIFY_TIMES, value: getNotifyTime(), onSave: (v) => { setNotifyTime(v); haptic('ok'); paint('#h1-time'); } });
+  const onClick = async (e) => {
+    if (e.target.closest('#h1-os')) { await openOsSettings(); return; }
+    if (e.target.closest('#h1-dev')) {
+      const r = await devSoon(1);
+      const b = root.querySelector('#h1-dev');
+      if (b) b.querySelector('span').textContent = r.ok ? `1분 뒤 도착: ${r.title}` : '먼저 알림을 켜 주세요';
+    }
   };
   root.addEventListener('n-switch', onSwitch); root.addEventListener('click', onClick);
+  const onVisible = () => { if (document.visibilityState === 'visible') refresh(); }; // 설정 앱에서 돌아오면 권한을 다시 본다
+  document.addEventListener('visibilitychange', onVisible);
 
   const name = root.querySelector('#h1-name');
   const paintName = (snap) => { const n = userName(snap); name.textContent = n; setShellUser({ name: n, provider: loginProvider(snap) }); };
   const offAuth = authClient.subscribe(paintName);
   authClient.getSession();
-  return () => { offPrefs(); offAuth(); root.removeEventListener('n-switch', onSwitch); root.removeEventListener('click', onClick); };
+  return () => { alive = false; offPrefs(); offAuth(); document.removeEventListener('visibilitychange', onVisible); root.removeEventListener('n-switch', onSwitch); root.removeEventListener('click', onClick); };
 }
