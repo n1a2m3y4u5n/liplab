@@ -114,6 +114,17 @@ def _plain(row: Any, skip: set[str] | None = None) -> dict[str, Any]:
     return out
 
 
+async def _review_state(db: AsyncSession, keys: KeyRing, learner_id: uuid.UUID) -> list[dict[str, Any]]:
+    import json
+
+    from ..reviewstate.models import ReviewState
+
+    row = await db.get(ReviewState, learner_id)
+    if row is None:
+        return []
+    return json.loads(await keys.open(OWNER_LEARNER, learner_id, "review_states", "payload_enc", learner_id, row.payload_enc))
+
+
 async def export_user(db: AsyncSession, keys: KeyRing, user: User) -> dict[str, Any]:
     from ..auth.service import is_placeholder_email  # here, not at the top: auth.service imports this module
 
@@ -150,6 +161,8 @@ async def export_user(db: AsyncSession, keys: KeyRing, user: User) -> dict[str, 
             "confusions": await rows(Confusion, Confusion.target_unit),
             "srs_cards": await rows(SrsCard, SrsCard.card_key),
             # On-device practice sessions backed up by sync, decrypted into the web SessionLog shape (re-importable).
+            # The review list (wrong items, counts, times, solved/hidden/deleted), decrypted.
+            "review_state": await _review_state(db, keys, lid),
             "practice_log": [
                 {**_plain(r, skip={"payload_mac"}), "session": await open_session(keys, r)} for r in await learner_rows(db, lid)
             ],

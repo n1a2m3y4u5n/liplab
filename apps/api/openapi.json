@@ -2098,6 +2098,58 @@
     "title": "MessageCreateIn",
     "type": "object"
    },
+   "NoticeOut": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "title": "Body",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "important": {
+      "title": "Important",
+      "type": "boolean"
+     },
+     "publishedAt": {
+      "format": "date-time",
+      "title": "Publishedat",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "body",
+     "important",
+     "publishedAt"
+    ],
+    "title": "NoticeOut",
+    "type": "object"
+   },
+   "NoticesOut": {
+    "additionalProperties": false,
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/NoticeOut"
+      },
+      "title": "Items",
+      "type": "array"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "title": "NoticesOut",
+    "type": "object"
+   },
    "OAuthProviderInfo": {
     "additionalProperties": false,
     "properties": {
@@ -2644,6 +2696,141 @@
      "response"
     ],
     "title": "ReviewAnswerIn",
+    "type": "object"
+   },
+   "ReviewItem": {
+    "additionalProperties": false,
+    "properties": {
+     "first": {
+      "maximum": 100000000000000.0,
+      "minimum": 0.0,
+      "title": "First",
+      "type": "integer"
+     },
+     "item": {
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Item",
+      "type": "string"
+     },
+     "key": {
+      "maxLength": 90,
+      "minLength": 3,
+      "title": "Key",
+      "type": "string"
+     },
+     "last": {
+      "maximum": 100000000000000.0,
+      "minimum": 0.0,
+      "title": "Last",
+      "type": "integer"
+     },
+     "options": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 4,
+      "title": "Options",
+      "type": "array"
+     },
+     "right": {
+      "maximum": 100000.0,
+      "minimum": 0.0,
+      "title": "Right",
+      "type": "integer"
+     },
+     "status": {
+      "enum": [
+       "open",
+       "solved",
+       "hidden",
+       "deleted"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "statusAt": {
+      "maximum": 100000000000000.0,
+      "minimum": 0.0,
+      "title": "Statusat",
+      "type": "integer"
+     },
+     "type": {
+      "enum": [
+       "listen",
+       "lips",
+       "speak",
+       "talk",
+       "play"
+      ],
+      "title": "Type",
+      "type": "string"
+     },
+     "where": {
+      "default": "",
+      "maxLength": 40,
+      "title": "Where",
+      "type": "string"
+     },
+     "wrong": {
+      "maximum": 100000.0,
+      "minimum": 0.0,
+      "title": "Wrong",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "key",
+     "type",
+     "item",
+     "first",
+     "last",
+     "wrong",
+     "right",
+     "status",
+     "statusAt"
+    ],
+    "title": "ReviewItem",
+    "type": "object"
+   },
+   "ReviewStateIn": {
+    "additionalProperties": false,
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/ReviewItem"
+      },
+      "maxItems": 500,
+      "title": "Items",
+      "type": "array"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "title": "ReviewStateIn",
+    "type": "object"
+   },
+   "ReviewStateOut": {
+    "additionalProperties": false,
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/ReviewItem"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "rev": {
+      "title": "Rev",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "rev",
+     "items"
+    ],
+    "title": "ReviewStateOut",
     "type": "object"
    },
    "ScopesIn": {
@@ -7400,6 +7587,101 @@
     ]
    }
   },
+  "/api/v1/learners/{learner_id}/review-state": {
+   "get": {
+    "operationId": "review_state_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReviewStateOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Review State Get",
+    "tags": [
+     "review"
+    ]
+   },
+   "put": {
+    "description": "Send this device's list; the server merges it with what other devices sent (counts take the larger value, the\nnewest status change wins) and answers with the merged list, which the device then keeps.",
+    "operationId": "review_state_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "learner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Learner Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReviewStateIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReviewStateOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Review State Put",
+    "tags": [
+     "review"
+    ]
+   }
+  },
   "/api/v1/learners/{learner_id}/review/answer": {
    "post": {
     "operationId": "review_answer",
@@ -8204,6 +8486,51 @@
     "summary": "Privacy Export",
     "tags": [
      "privacy"
+    ]
+   }
+  },
+  "/api/v1/notices": {
+   "get": {
+    "operationId": "notices_notices",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 50,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NoticesOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Notices",
+    "tags": [
+     "notices"
     ]
    }
   },

@@ -22,6 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...config import Settings
 from ...errors import AppError
+from ...security.device import clean
 from ...ids import utcnow, uuid7
 from ...security.crypto import b64e
 from .models import AppAuthCode, AuthSession, RefreshToken, User
@@ -80,7 +81,7 @@ def parse_access_token(settings: Settings, token: str) -> uuid.UUID | None:
 def promote_app_session(settings: Settings, session: AuthSession, device_name: str | None) -> None:
     """Turn a freshly created native session into a device session: longer absolute life, idle set by refresh use."""
     now = utcnow()
-    session.device_name = (device_name or "").strip()[:64] or None
+    session.device_name = clean(device_name, 64) or session.device_name  # the name the app typed, else the one read from the request
     session.expires_at = now + timedelta(days=settings.app_session_days)
     session.idle_expires_at = min(session.expires_at, now + timedelta(days=settings.refresh_idle_days))
 
