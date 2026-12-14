@@ -6,7 +6,7 @@ import uuid
 from ...deps import Ctx
 from .models import AuthSession, User
 from .schemas import SessionOut, UserOut
-from .service import user_display_name
+from .service import is_placeholder_email, user_display_name
 
 
 def session_out(s: AuthSession, current_id: uuid.UUID | None = None) -> SessionOut:
@@ -20,7 +20,7 @@ async def user_out(ctx: Ctx, user: User, email: str) -> UserOut:
     return UserOut(
         id=user.id,
         kind=user.kind,
-        email=email,
+        email="" if is_placeholder_email(email) else email,
         status=user.status,
         display_name=await user_display_name(ctx, user),
         has_password=bool(user.password_hash),

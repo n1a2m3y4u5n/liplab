@@ -27,6 +27,15 @@ from .models import AuthIdentity, AuthSession, LoginAttempt, User
 
 TERMS_VERSION = "2026-12"
 
+# A social sign-in that returns no email (Kakao without the email consent) still needs a unique, never-mailed address for
+# the account row. It is shown to nobody: user_out hides it and account deletion asks for DELETE_CONFIRM_WORD instead.
+PLACEHOLDER_EMAIL_DOMAIN = "social.liplab.local"
+DELETE_CONFIRM_WORD = "삭제"
+
+
+def is_placeholder_email(email: str | None) -> bool:
+    return bool(email) and email.strip().lower().endswith("@" + PLACEHOLDER_EMAIL_DOMAIN)
+
 
 async def create_session(db: AsyncSession, settings: Settings, user_id: uuid.UUID, client: str) -> tuple[AuthSession, str]:
     """256-bit opaque token; only its SHA-256 is stored. Keeps at most N live sessions (oldest revoked)."""
