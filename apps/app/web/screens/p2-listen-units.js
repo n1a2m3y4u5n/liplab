@@ -4,6 +4,10 @@ import { nHead, nIcon, esc } from '../nd.js';
 import { LISTEN_STEPS } from '../data.js';
 import { haptic } from '../motion.js';
 import { UNIT_CONTRASTS } from './practice-extra.js';
+import STAGES from '../data/listen-stages.json' with { type: 'json' };
+
+// 소리가 다 있는 짝만 열린다(data/listen-stages.json 의 ready)
+const readyOf = (id) => STAGES.pairs.find((p) => p.id === id)?.ready === true;
 
 export const nd = true;
 
@@ -19,15 +23,18 @@ const MARK = {
 
 const stepButton = (s, on) => `<button type="button" class="np-step${s.state === 'done' ? ' is-done' : ''}" data-step="${s.n}" aria-pressed="${s.n === on}" aria-label="${esc(`${s.n} ${s.title}${s.state === 'done' ? ', 다 했어요' : ''}`)}"><span class="np-step__n n-num">${s.n}</span> ${s.state === 'done' ? nIcon('check', { cls: 'np-step__check' }) : ''}<span class="np-step__name">${esc(s.title)}</span></button>`; // 이름은 보이는 글자(숫자·단계 이름) 그대로
 
-function pairCell(unit, it, stepDone) {
+function pairCell(unit, it, stepDone, id) {
+  if (!readyOf(id)) {
+    return `<div class="np-pair is-soon${it.set.some((x) => x.length > 1) ? ' is-words' : ''}" role="group" aria-label="${esc(`${it.set.join(', ')}, 곧 열려요`)}"><span class="np-pair__set">${it.set.map((x) => `<span>${esc(x)}</span>`).join(' ')}</span><span class="np-pair__soon n-t-sub">곧 열려요</span></div>`;
+  }
   const state = it.current ? 'now' : it.done || stepDone ? 'done' : '';
   const words = it.set.some((x) => x.length > 1);
   const say = `${it.set.join(', ')} 듣기${state === 'done' ? ', 다 했어요' : state === 'now' ? ', 지금 할 차례예요' : ''}`;
-  return `<a class="np-pair${words ? ' is-words' : ''}${state ? ` is-${state}` : ''}" href="#/practice/listen?unit=${unit}" aria-label="${esc(say)}"><span class="np-pair__set">${it.set.map((x) => `<span>${esc(x)}</span>`).join(' ')}</span>${MARK[state] ?? ''}</a>`;
+  return `<a class="np-pair${words ? ' is-words' : ''}${state ? ` is-${state}` : ''}" href="#/practice/listen?unit=${unit}&pair=${id}" aria-label="${esc(say)}"><span class="np-pair__set">${it.set.map((x) => `<span>${esc(x)}</span>`).join(' ')}</span>${MARK[state] ?? ''}</a>`;
 }
 const pairs = (n) => {
   const stepDone = LISTEN_STEPS.find((s) => s.n === n)?.state === 'done';
-  return UNITS[n].flatMap((u) => (UNIT_CONTRASTS[u] ?? []).map((it) => pairCell(u, it, stepDone))).join('');
+  return UNITS[n].flatMap((u) => (UNIT_CONTRASTS[u] ?? []).map((it, i) => pairCell(u, it, stepDone, `${u}-${i}`))).join('');
 };
 const nameOf = (n) => LISTEN_STEPS.find((s) => s.n === n)?.title ?? '';
 

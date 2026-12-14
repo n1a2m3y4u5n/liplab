@@ -7,7 +7,8 @@
 import { nRound, nGear, nTime, setNTime, nPick, nSwitchRow, openPanel, soundShape, speechShape, wavePath, waveBody, esc, clock } from './nd.js';
 import { getSavedSpeed, setSavedSpeed, getAutoplayEnabled } from './components.js';
 import { setPref, prefs } from './screens/dc1-extra.js';
-import { say, stop as stopTts, getKnownDuration } from './tts-play.js';
+import { say, stop as stopTts, getKnownDuration, keyOf } from './tts-play.js';
+import SHAPES from './data/listen-shapes.json' with { type: 'json' };
 import { reducedMotion } from './motion.js';
 
 export const SPEEDS = [{ value: '0.75', label: '천천히' }, { value: '1', label: '보통' }, { value: '1.25', label: '빠르게' }];
@@ -20,11 +21,25 @@ export function listenVoice() { try { return localStorage.getItem('liplab.voice'
 export function setListenVoice(v) { try { localStorage.setItem('liplab.voice', v); } catch { /* 저장 못 해도 계속 */ } }
 
 const W = 740; const H = 260;
+/** 진짜 소리 모양(data/listen-shapes.json): 20ms 칸의 실제 크기(p)에 부드러운 물결을 얹어 점으로. 없으면 null */
+function realPoints(text, n = 520) {
+  const e = SHAPES[keyOf(text)];
+  if (!e || !e.p?.length) return null;
+  const cyc = Math.max(4, Math.round(e.d * 11));
+  const pts = [];
+  for (let i = 0; i <= n; i += 1) {
+    const x = i / n; const f = x * (e.p.length - 1); const a = Math.floor(f);
+    const amp = e.p[a] + (e.p[Math.min(e.p.length - 1, a + 1)] - e.p[a]) * (f - a);
+    pts.push([x, 0.92 * amp * Math.sin(x * Math.PI * 2 * cyc)]);
+  }
+  return { pts, split: e.s ?? 0 };
+}
 function waveInner(text) {
   const one = /^[가-힣]$/.test(String(text).trim());
-  const s = one ? soundShape(text.trim(), 560, 2) : null;
-  const pts = one ? [...s.onset.slice(0, -1), ...s.vowel] : speechShape(text);
-  const split = one && s.cho ? s.split : 0;
+  const real = realPoints(text);
+  const s = one && !real ? soundShape(text.trim(), 560, 2) : null;
+  const pts = real ? real.pts : one ? [...s.onset.slice(0, -1), ...s.vowel] : speechShape(text);
+  const split = real ? real.split : one && s.cho ? s.split : 0;
   return {
     split,
     html: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="n-lwave__body" d="${waveBody(pts, W, H, 0)}"/><path class="n-lwave__rest" d="${wavePath(pts, W, H, 14)}"/></svg>${split ? `<i class="n-lwave__cut" style="left:${split * 100}%"></i>` : ''}<div class="n-lwave__played"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="n-lwave__line" d="${wavePath(pts, W, H, 14)}"/></svg></div><i class="n-lwave__now"></i>`,

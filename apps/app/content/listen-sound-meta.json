@@ -1,0 +1,289 @@
+{
+ "note": "3차 소리의 만드는 법·수치. 소리 파일은 git 밖(/dev-tts/<key>.m4a|ogg). 음량은 -16 LUFS 기준(최대 -17.5 LUFS까지 차이, 최대 표본 0.98 상한), 조용함은 일부러 -62 dBFS 그대로.",
+ "sounds": {
+  "@생활/doorbell/1": {
+   "key": "50ba4d28953409b4",
+   "dur_s": 2.37,
+   "kind": "synth",
+   "src": "code"
+  },
+  "@생활/doorbell/2": {
+   "key": "c869f711c1e1bdb0",
+   "dur_s": 2.37,
+   "kind": "synth",
+   "src": "code"
+  },
+  "@생활/phone/1": {
+   "key": "ebba2046b1fcb4da",
+   "dur_s": 2.87,
+   "kind": "synth",
+   "src": "code"
+  },
+  "@생활/phone/2": {
+   "key": "b7aa958277d5eca5",
+   "dur_s": 3.97,
+   "kind": "synth",
+   "src": "code"
+  },
+  "@생활/boil/1": {
+   "key": "0ee8349238f28aa3",
+   "dur_s": 3.17,
+   "kind": "synth",
+   "src": "code"
+  },
+  "@생활/boil/2": {
+   "key": "d4aee23be4141ca4",
+   "dur_s": 3.17,
+   "kind": "synth",
+   "src": "code"
+  },
+  "@생활/alarm/1": {
+   "key": "2fa205ff72e68451",
+   "dur_s": 2.77,
+   "kind": "synth",
+   "src": "code"
+  },
+  "@생활/alarm/2": {
+   "key": "698f9612d5fabc05",
+   "dur_s": 2.77,
+   "kind": "synth",
+   "src": "code"
+  },
+  "@생활/knock3/1": {
+   "key": "376ec5dee3d7f38b",
+   "dur_s": 1.63,
+   "kind": "synth",
+   "src": "code"
+  },
+  "@생활/knock3/2": {
+   "key": "bf31fe04c828f53e",
+   "dur_s": 1.63,
+   "kind": "synth",
+   "src": "code"
+  },
+  "@생활/knock1/1": {
+   "key": "994bd4cee621b65e",
+   "dur_s": 0.79,
+   "kind": "synth",
+   "src": "code"
+  },
+  "@생활/knock1/2": {
+   "key": "454627339943e87f",
+   "dur_s": 0.79,
+   "kind": "synth",
+   "src": "code"
+  },
+  "@생활/knock2/1": {
+   "key": "a70449370786331c",
+   "dur_s": 1.21,
+   "kind": "synth",
+   "src": "code"
+  },
+  "@생활/knock2/2": {
+   "key": "0fd21890d9895ed4",
+   "dur_s": 1.21,
+   "kind": "synth",
+   "src": "code"
+  },
+  "@생활/long/1": {
+   "key": "0e2dc6496a92e6e0",
+   "dur_s": 1.77,
+   "kind": "synth",
+   "src": "code"
+  },
+  "@생활/long/2": {
+   "key": "30e4556a5c3473dd",
+   "dur_s": 1.97,
+   "kind": "synth",
+   "src": "code"
+  },
+  "@생활/short/1": {
+   "key": "4aedd797d64097b9",
+   "dur_s": 0.45,
+   "kind": "synth",
+   "src": "code"
+  },
+  "@생활/short/2": {
+   "key": "89de55bcb2c7addd",
+   "dur_s": 0.47,
+   "kind": "synth",
+   "src": "code"
+  },
+  "@생활/quiet/1": {
+   "key": "85e56a4f69af9eb8",
+   "dur_s": 2.4,
+   "kind": "synth",
+   "src": "code",
+   "level_dbfs_rms": -62
+  },
+  "@생활/quiet/2": {
+   "key": "a0537ac42ea0a3c8",
+   "dur_s": 2.4,
+   "kind": "synth",
+   "src": "code",
+   "level_dbfs_rms": -62
+  },
+  "아—": {
+   "key": "d963e4ecff2e6698",
+   "dur_s": 2.597,
+   "kind": "ming-derived",
+   "from": "아",
+   "stretch": "vowel sustain +1.1s"
+  },
+  "네?": {
+   "key": "292a8c4bec0b7a71",
+   "dur_s": 0.749,
+   "kind": "ming-derived",
+   "from": "네.",
+   "target_semitones_end": 7.0,
+   "measured_semitones_end_vs_start": 3.2
+  },
+  "네.": {
+   "key": "30eef53d0b0becf1",
+   "dur_s": 0.749,
+   "kind": "ming-derived",
+   "from": "네.",
+   "target_semitones_end": -6.0,
+   "measured_semitones_end_vs_start": -2.7
+  },
+  "@소음/1/10": {
+   "key": "22b8cec73a59270f",
+   "dur_s": 1.837,
+   "kind": "mix",
+   "from": "약은 하루 세 번 드세요",
+   "noise": "babble(자체 합성)",
+   "snr_db": 10
+  },
+  "@소음/1/5": {
+   "key": "12a9cd8e319c0c63",
+   "dur_s": 1.837,
+   "kind": "mix",
+   "from": "약은 하루 세 번 드세요",
+   "noise": "babble(자체 합성)",
+   "snr_db": 5
+  },
+  "@소음/1/0": {
+   "key": "ae2111b08b48fdfb",
+   "dur_s": 1.837,
+   "kind": "mix",
+   "from": "약은 하루 세 번 드세요",
+   "noise": "babble(자체 합성)",
+   "snr_db": 0
+  },
+  "@전화/1": {
+   "key": "246270e7ea30cb6a",
+   "dur_s": 1.837,
+   "kind": "phone",
+   "from": "약은 하루 세 번 드세요",
+   "band_hz": [
+    300,
+    3400
+   ],
+   "resample_hz": 8000
+  },
+  "@소음/2/10": {
+   "key": "91dad5df68a3bd6a",
+   "dur_s": 1.822,
+   "kind": "mix",
+   "from": "따뜻한 물 한 잔 주세요",
+   "noise": "babble(자체 합성)",
+   "snr_db": 10
+  },
+  "@소음/2/5": {
+   "key": "88589a91417a237b",
+   "dur_s": 1.822,
+   "kind": "mix",
+   "from": "따뜻한 물 한 잔 주세요",
+   "noise": "babble(자체 합성)",
+   "snr_db": 5
+  },
+  "@소음/2/0": {
+   "key": "156ace208a94fb68",
+   "dur_s": 1.822,
+   "kind": "mix",
+   "from": "따뜻한 물 한 잔 주세요",
+   "noise": "babble(자체 합성)",
+   "snr_db": 0
+  },
+  "@전화/2": {
+   "key": "f18bbd912d9a4018",
+   "dur_s": 1.822,
+   "kind": "phone",
+   "from": "따뜻한 물 한 잔 주세요",
+   "band_hz": [
+    300,
+    3400
+   ],
+   "resample_hz": 8000
+  },
+  "@소음/3/10": {
+   "key": "91efccdc19733ec9",
+   "dur_s": 1.837,
+   "kind": "mix",
+   "from": "내일 아침 아홉 시에 만나요",
+   "noise": "babble(자체 합성)",
+   "snr_db": 10
+  },
+  "@소음/3/5": {
+   "key": "dda5a0f9ee62f89a",
+   "dur_s": 1.837,
+   "kind": "mix",
+   "from": "내일 아침 아홉 시에 만나요",
+   "noise": "babble(자체 합성)",
+   "snr_db": 5
+  },
+  "@소음/3/0": {
+   "key": "e0c0e8099bf2ec11",
+   "dur_s": 1.837,
+   "kind": "mix",
+   "from": "내일 아침 아홉 시에 만나요",
+   "noise": "babble(자체 합성)",
+   "snr_db": 0
+  },
+  "@전화/3": {
+   "key": "921b7e3ba340abb1",
+   "dur_s": 1.837,
+   "kind": "phone",
+   "from": "내일 아침 아홉 시에 만나요",
+   "band_hz": [
+    300,
+    3400
+   ],
+   "resample_hz": 8000
+  },
+  "@방송/지하철/1": {
+   "key": "ae5fb1b0529ab53f",
+   "dur_s": 4.516,
+   "kind": "pa",
+   "from": "이번 역은 서울역입니다",
+   "chime": "2음",
+   "reverb_s": 1.6,
+   "rumble_snr_db": 6
+  },
+  "@방송/지하철/2": {
+   "key": "5bda31387519e236",
+   "dur_s": 4.631,
+   "kind": "pa",
+   "from": "다음 역은 시청역입니다",
+   "chime": "2음",
+   "reverb_s": 1.6,
+   "rumble_snr_db": 6
+  },
+  "@방송/병원/1": {
+   "key": "5fb6197d9e34562a",
+   "dur_s": 4.28,
+   "kind": "pa",
+   "from": "김민수 님, 접수 창구로 오세요",
+   "chime": "3음",
+   "reverb_s": 0.5
+  },
+  "@방송/병원/2": {
+   "key": "b994ef29a24d5ebc",
+   "dur_s": 3.935,
+   "kind": "pa",
+   "from": "이영희 님, 진료실로 들어오세요",
+   "chime": "3음",
+   "reverb_s": 0.5
+  }
+ }
+}

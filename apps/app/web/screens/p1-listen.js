@@ -8,6 +8,7 @@ import { LISTEN_ITEMS } from '../data.js';
 import { haptic } from '../motion.js';
 import { preload } from '../tts-play.js';
 import { beginSession, logAttempt } from '../learn-store.js';
+import STAGES from '../data/listen-stages.json' with { type: 'json' };
 
 export const nd = true;
 
@@ -28,7 +29,7 @@ export function createListenQuiz({ kind, items, exit, done }) {
         <section class="n-stage" aria-label="소리 듣기">
           <div class="n-topbar">${nQuit({ href: exit })}${nProgress({ value: 1, max: items.length, id: 'lq-progress' })}</div>
           <h1 class="n-stage__q n-t-title">어떤 소리가 들렸어요?</h1>
-          <div class="n-stage__mid">${nPlayer({ id: 'lq-player', syl: it.answer })}</div>
+          <div class="n-stage__mid">${nPlayer({ id: 'lq-player', syl: it.play ?? it.answer })}</div>${items.chip ? `<p class="lq-tag"><span class="nk-tag n-t-sub n-c-sub">${items.chip}</span></p>` : ''}
         </section>
         <section class="n-choose">${answers(it)}</section>
         <p class="sr-only" id="lq-say" role="status"></p>
@@ -36,11 +37,11 @@ export function createListenQuiz({ kind, items, exit, done }) {
     },
     mount(root, ctx) {
       beginSession(kind);
-      preload(items.map((x) => x.answer));
+      preload(items.map((x) => x.play ?? x.answer));
       const speed = ctx.query.get('speed');
       if (speed) setSavedSpeed(speed);
       let idx = 0; let judged = false; let timer = 0; let t0 = Date.now();
-      const player = bindPlayer(root.querySelector('#lq-player'), { text: () => items[idx].answer });
+      const player = bindPlayer(root.querySelector('#lq-player'), { text: () => items[idx].play ?? items[idx].answer });
       const box = () => root.querySelector('#lq-answers');
       const tiles = () => [...box().querySelectorAll('.n-answer')];
 
@@ -49,7 +50,7 @@ export function createListenQuiz({ kind, items, exit, done }) {
         judged = false; t0 = Date.now();
         setNProgress(root.querySelector('#lq-progress'), idx + 1, items.length);
         root.querySelector('#lq-say').textContent = idx > 0 ? `${items.length}문제 중 ${idx + 1}번째예요` : '';
-        if (idx > 0) { box().outerHTML = answers(it); player.setSound(it.answer); }
+        if (idx > 0) { box().outerHTML = answers(it); player.setSound(it.play ?? it.answer); }
         if (getAutoplayEnabled()) timer = setTimeout(player.play, 250);
       };
       const next = () => {
@@ -86,6 +87,17 @@ export function createListenQuiz({ kind, items, exit, done }) {
   };
 }
 
-const quiz = createListenQuiz({ kind: 'listen', items: ITEMS, exit: '#/today', done: '#/practice/complete' });
-export const render = quiz.render;
-export const mount = quiz.mount;
+/** 소리 짝 하나(?pair=L3-4)면 그 짝의 문항으로, 아니면 처음 시안 문항으로 */
+function quizFor(ctx) {
+  const pair = STAGES.pairs.find((p) => p.id === ctx?.query?.get('pair'));
+  if (pair?.ready) {
+    const items = Array.from({ length: Math.max(TOTAL_PAIR, pair.items.length) }, (_, i) => pair.items[i % pair.items.length]);
+    items.chip = pair.chip;
+    return createListenQuiz({ kind: 'listen', items, exit: '#/practice/listen/units?unit=' + pair.unit, done: '#/practice/complete' });
+  }
+  return createListenQuiz({ kind: 'listen', items: ITEMS, exit: '#/today', done: '#/practice/complete' });
+}
+const TOTAL_PAIR = 8;
+let current = quizFor();
+export const render = (ctx) => { current = quizFor(ctx); return current.render(ctx); };
+export const mount = (root, ctx) => current.mount(root, ctx);

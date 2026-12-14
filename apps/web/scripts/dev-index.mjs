@@ -64,6 +64,13 @@ export const LEGACY = [
 ];
 
 /**
+ * L2 모음 짝(애/에, 우/으, 야/요, 요/유)과 L3 경음·받침 짝(빠, 따, 각, 갈)의 소리(2026-12-14). 옛 앱과 같은 엔진·설정(Supertonic 3, 8단계,
+ * 속도 1.05)으로 만들고 `python -m clipqa check` 되읽기 검수를 통과한 것만 매니페스트에 넣었다. 통과 못 한 목소리 칸은 비어 있고,
+ * 그 칸이 사람 녹음이 들어올 자리다(장면·단원은 있는 목소리로 소리를 낸다).
+ */
+export const CONTRAST_SYLLABLES = ['애', '에', '으', '야', '요', '유', '빠', '따', '각', '갈'];
+
+/**
  * The 상황 대화 scenes' lines to hear, per scene id (screens/practice/scenes.ts: hospital = data/curriculum HOSPITAL,
  * bank = scenes.ts BANK), in the scene's order and spelling. A new scene goes here once its lines have clips.
  */
@@ -114,6 +121,13 @@ export function unitWants(banks) {
     add(it.q, PRACTICE_VOICES);
     add(it.s, PRACTICE_VOICES);
   }
+  return want;
+}
+
+/** CONTRAST_SYLLABLES in the practice voices, as the same Map shape. */
+export function contrastWants(texts = CONTRAST_SYLLABLES) {
+  const want = new Map();
+  for (const t of texts) want.set(t, { voices: new Set(PRACTICE_VOICES) });
   return want;
 }
 
@@ -212,7 +226,7 @@ export function generate({ sound = PATHS.sound, banks = readBanks(), qa = readQa
   if (!fs.existsSync(file)) return null;
   const clips = JSON.parse(fs.readFileSync(file, 'utf8')).clips;
   const exists = (id) => fs.existsSync(path.join(sound, 'clips', `${id}.ogg`));
-  const { index, missing } = buildIndex(clips, mergeWants(legacyWants(), unitWants(banks), situationWants()), exists, qa);
+  const { index, missing } = buildIndex(clips, mergeWants(legacyWants(), unitWants(banks), situationWants(), contrastWants()), exists, qa);
   return { text: serialize(index), index, missing };
 }
 
