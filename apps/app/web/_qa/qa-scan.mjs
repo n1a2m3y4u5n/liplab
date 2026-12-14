@@ -7,6 +7,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
 
+// Playwright 헤드리스 Chromium(159.0.8154.6)은 SpeechRecognition.available({processLocally}) 를 부르면 탭이 죽는다(실제 Chrome 158·Edge 159 는 정상). 도구에서만 막는다.
+const STUB_SR = () => { const S = window.SpeechRecognition || window.webkitSpeechRecognition; if (S) S.available = async () => 'unavailable'; };
+
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const MODE = arg('mode', 'real');
 const VP = arg('vp', 'phone');
@@ -209,6 +212,7 @@ function inPage() {
 const SESSION = { user: { id: 'qa', displayName: '윤수', email: 'qa@example.test', emailVerified: true, hasPassword: false, providers: ['naver'] }, session: { id: 's' }, csrfToken: 'x' };
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
 const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, locale: 'ko-KR', hasTouch: vp.touch, isMobile: vp.touch && vp.width < 900 && VP !== 'tab', deviceScaleFactor: 1 });
+await ctx.addInitScript(STUB_SR);
 await ctx.addInitScript(({ scale, mode }) => {
   try {
     if (!sessionStorage.getItem('qa.init')) { sessionStorage.setItem('qa.init', '1'); }
