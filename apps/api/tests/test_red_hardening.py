@@ -78,6 +78,31 @@ def test_generator_output_strips_markup() -> None:
     assert "<" not in blob and ">" not in blob, "no markup may survive into the generated reply"
 
 
+# ---- T2: an idle-expired session is refused on the access-token and refresh paths too -----------------------------
+
+def test_idle_expired_session_is_refused_on_access_and_refresh(h: Harness) -> None:
+    out = _signup(h)
+    # the live session authenticates and refreshes normally
+    assert _tok_get(h, "/auth/session", out["accessToken"]).status_code == 200
+    # force the session's idle window into the past (what a long-dormant device would hit)
+    n = h.exec("UPDATE auth_sessions SET idle_expires_at = ?", ("2000-01-01 00:00:00.000000",))
+    assert n >= 1
+    # a still-MAC-valid access token must no longer authenticate, and refresh must not rotate
+    assert _tok_get(h, "/auth/session", out["accessToken"]).status_code == 401
+    assert _tok_post(h, "/auth/token/refresh", {"refreshToken": out["refreshToken"]}).status_code == 401
+
+
+# ---- CORS: a lone Access-Control-Allow-Credentials is not sent to a rejected origin -------------------------------
+
+def test_cors_credentials_only_with_an_allowed_origin(h: Harness) -> None:
+    bad = h.client.get(API + "/health", headers={"Origin": "https://evil.example"})
+    assert "access-control-allow-origin" not in bad.headers
+    assert "access-control-allow-credentials" not in bad.headers  # tidied away (was 'true' before)
+    good = h.client.get(API + "/health", headers={"Origin": "http://127.0.0.1:5173"})
+    assert good.headers.get("access-control-allow-origin") == "http://127.0.0.1:5173"
+    assert good.headers.get("access-control-allow-credentials") == "true"
+
+
 # ---- S1: unauthenticated ticket POST enforces the per-address daily cap -------------------------------------------
 
 def test_anonymous_ticket_create_caps_per_email(h: Harness) -> None:

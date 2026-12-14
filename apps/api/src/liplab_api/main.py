@@ -48,7 +48,7 @@ from .security import logging as security_logging
 from .security.audit import AuditWriter
 from .security.concurrency import ScoringGate
 from .security.crypto import StaticKeyProvider
-from .security.edge import EdgeMiddleware
+from .security.edge import CorsCredentialsTidy, EdgeMiddleware
 from .security.passwords import Passwords
 from .security.ratelimit import Institutions, IpActivity, TokenBucketLimiter
 
@@ -120,6 +120,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         expose_headers=["Retry-After", "X-Request-ID", "Content-Disposition"],
         max_age=600,
     )
+    # Outermost: tidy away a lone Access-Control-Allow-Credentials when CORS rejected the origin (no ACAO).
+    app.add_middleware(CorsCredentialsTidy)
 
     api = APIRouter(prefix=API_PREFIX)
     for router in (
