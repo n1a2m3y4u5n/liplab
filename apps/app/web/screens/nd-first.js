@@ -45,9 +45,7 @@ const LAST_KEY = 'liplab.auth.last.v1';
 export function rememberLastProvider(id) { try { if (['kakao', 'naver', 'google'].includes(id)) localStorage.setItem(LAST_KEY, id); } catch { /* 저장소 없음 */ } }
 export function lastProvider() { try { const v = localStorage.getItem(LAST_KEY); return ['kakao', 'naver', 'google'].includes(v) ? v : ''; } catch { return ''; } }
 // 로그인 전 문의는 앱 껍데기 없는 서버 페이지(/contact)를 새 탭으로. 로그인 뒤 문의는 앱 안 #/help/contact 그대로.
-export const contactLink = () => ({ label: '문의하기', href: contactUrl('account'), ext: true });
-/** 이용약관·개인정보 처리방침 링크 두 개(새 탭) */
-export const legalLinks = () => [{ label: '이용약관', href: termsUrl(), ext: true }, { label: '개인정보 처리방침', href: privacyUrl(), ext: true }];
+export const contactLink = (_from) => ({ label: '문의하기', href: contactUrl('account'), ext: true });
 
 export const emailField = ({ id, value = draft.email } = {}) => `<div class="n-field"><label class="n-field__label" for="${id}">이메일</label><input class="n-input"${at({ id, name: 'email', type: 'email', inputmode: 'email', autocomplete: 'email', placeholder: '예: name@example.com', value, required: true })}></div>`;
 export const passwordField = ({ id, label = '비밀번호', autocomplete = 'current-password' }) => `<div class="n-field"><label class="n-field__label" for="${id}">${esc(label)}</label><span class="nf-pw"><input class="n-input"${at({ id, name: 'password', type: 'password', autocomplete, required: true })}><button type="button" class="nf-link is-strong" data-nf-see="${id}" aria-pressed="false" aria-label="비밀번호 보기">보기</button></span></div>`;
