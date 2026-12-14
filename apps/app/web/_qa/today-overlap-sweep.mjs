@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(process.env.PW_FROM || 'D:/work/liplab-next/package.json');
 const { chromium } = require('playwright');
 const BASE = process.argv[2] || 'http://127.0.0.1:5173'; const SCALE = process.argv[3] || '100'; const MODE = process.argv[4] || 'wrong'; // wrong: 틀린 문제가 있음 · empty: 기록 없음('바로 복습' 기본 줄)
-const BOXES = ['.nt-top', '.nt-today', '.nt-side .nt-notices', '.nt-side .nt-weak', '.nt-week', '.nt-clear'];
+const BOXES = ['.nt-top', '.nt-today', '.nt-side .nt-notices', '.nt-side .nt-fb', '.nt-side .nt-weak', '.nt-week', '.nt-clear'];
 const json = (o) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(o) });
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1024, height: 768 }, locale: 'ko-KR' });
