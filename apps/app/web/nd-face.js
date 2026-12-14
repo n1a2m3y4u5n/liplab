@@ -70,7 +70,8 @@ export function bindFace(el, opts = {}) {
   load();
   return {
     play, stop, isReady: () => ok, isPlaying: () => playing,
-    setText(t) { halt(); len = 1; ctl?.setText?.(t); put(1); },
+    setText(t) { halt(); ctl?.stop?.(); stopTts(); len = 1; ctl?.setText?.(t); put(1); }, // 이전 재생·소리를 멈추고 새 말을 준비한다
+    neutral() { halt(); ctl?.neutral?.(); },
     setCamera(v) { ctl?.setCamera?.(v); },
     destroy() { dead = true; halt(); stopTts(); ctl?.dispose?.(); ctl = null; btn?.removeEventListener('click', onBtn); gear?.removeEventListener('click', onGear); },
   };

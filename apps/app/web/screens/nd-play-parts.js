@@ -3,7 +3,7 @@
 import { esc, at, nButton, nQuit, nDone, nAnswer, markAnswer, setNTime, nPick, openPanel, closeNdOverlays } from '../nd.js';
 import { FACE_SIZES, faceCam, openFaceSettings, nFacePlayer } from '../nd-face.js';
 import { setSavedCam } from '../components.js';
-import { mountHead3D } from './practice-3d.js';
+import { mountHead3D, prefetchTrack } from './practice-3d.js';
 import { say, stop as stopTts, getKnownDuration, syncSpeed } from '../tts-play.js';
 import { haptic } from '../motion.js';
 import { RANK_SEASON } from '../data.js';
@@ -124,7 +124,7 @@ export function playFace(el, opts = {}) {
   const halt = () => { turn += 1; cancelAnimationFrame(raf); playing = false; btn?.classList.remove('is-playing'); btn?.setAttribute('aria-label', '입 모양 보기'); };
   const stop = () => { halt(); ctl?.stop?.(); stopTts(); put(1); };
   const play = () => {
-    const text = val(opts.text); if (!text || dead) return;
+    const text = val(opts.text); if (!text || dead || val(opts.hold)) return; // hold: 문제 전환 카드가 덮는 동안은 시작하지 않는다
     stopTts(); halt(); playing = true; const my = turn;
     btn?.classList.add('is-playing'); btn?.setAttribute('aria-label', '멈추기');
     const rate = Number(val(opts.rate)) || 1; const sound = !!val(opts.sound);
@@ -154,7 +154,10 @@ export function playFace(el, opts = {}) {
   btn?.addEventListener('click', onBtn);
   return {
     play, stop, isPlaying: () => playing,
-    setText(t) { halt(); ctl?.setText?.(t); put(1); },
+    setText(t) { halt(); ctl?.stop?.(); stopTts(); ctl?.setText?.(t); put(1); },
+    /** 지금 재생을 즉시 멈추고(소리 포함) 입을 다문 얼굴로 */
+    neutral() { halt(); ctl?.stop?.(); stopTts(); ctl?.neutral?.(); put(1); },
+    prefetch(t) { try { prefetchTrack(t); } catch { /* 미리 만들기는 못 해도 된다 */ } },
     setCamera(v) { ctl?.setCamera?.(v); },
     destroy() { dead = true; halt(); stopTts(); ctl?.dispose?.(); ctl = null; btn?.removeEventListener('click', onBtn); },
   };
@@ -292,9 +295,11 @@ export async function needLogin() {
 /* ───────── 입 모양을 보고 낱말 고르기 (입모양 퀴즈 · 랭킹전 경기) ───────── */
 /** 시간은 틀린 답을 보는 동안과 설정을 여는 동안 멈춘다. best: 위쪽에 함께 보여 줄 말(점수를 받아 글을 돌려준다) */
 export function runLipQuiz(slot, { items, loop = false, startSec = 60, bonus = false, no3d = false, exit, rate = 1, best, isLong = () => false, settings, hint, onDone }) {
-  const OK_MS = 700; const MISS_MS = 2400;
+  const OK_MS = 700; const MISS_MS = 2400; const QA = /[?&]qa=1/.test(location.search + location.hash);
   let idx = 0; let score = 0; let combo = 0; let sec = startSec; let locked = false; let review = false; let inSettings = false; let over = false;
   let timer = 0; const missed = []; const hits = [];
+  let trans = false; let qTok = 0; // trans: 전환 카드가 덮는 중(시간·답 누르기 멈춤). qTok: 문제 번호 토큰(늦게 온 것이 새 문제를 덮지 못하게)
+  const TRANS_MS = 500;
   const item = () => items[idx % items.length];
   const answers = () => item().o.map((o) => nAnswer({ label: o, size: 'title' })).join('');
   const bestTxt = () => (best ? best(score) : '');
@@ -328,19 +333,39 @@ export function runLipQuiz(slot, { items, loop = false, startSec = 60, bonus = f
     box.classList.toggle('is-rows', long);
     box.innerHTML = answers(); fit(); paintHint(); status.textContent = '';
     $('[data-q]').textContent = long ? '무슨 말일까요?' : '어떤 낱말일까요?';
+    if (QA) { slot.firstElementChild.dataset.qaN = String(idx + 1); slot.firstElementChild.dataset.qaWord = item().w; } // 시험용(?qa=1 일 때만): 지금 문제 번호와 얼굴이 보여 줘야 할 말
   };
   show();
   slot.firstElementChild.focus({ preventScroll: true });
-  const face = playFace($('#npl-face'), { text: () => item().w, rate, no3d });
+  const face = playFace($('#npl-face'), { text: () => item().w, rate, no3d, hold: () => trans });
+  const facebox = $('#npl-face .n-facebox');
+  const card = document.createElement('div'); card.className = 'npl-trans'; card.setAttribute('aria-hidden', 'true');
+  facebox.append(card);
+  const nextLabel = (n) => `${n}`;
   const finish = () => { if (over) return; over = true; destroy(); onDone({ score, missed, hits }); };
   const next = () => {
     clearTimeout(timer); if (over) return;
     idx += 1;
     if (!loop && idx >= items.length) { finish(); return; }
-    show(); face.setText(item().w); face.play();
+    // 문제가 바뀌는 순간: 이전 재생(소리 포함)을 바로 멈추고, 전환 카드로 얼굴 칸을 덮은 채 다음 입 움직임을 미리 준비한다.
+    // 카드가 걷히면 새 입 움직임이 처음부터 재생된다. 카드가 덮는 동안은 시간도 멈춘다(전환 시간이 점수에 안 들어간다).
+    const mine = ++qTok;
+    trans = true; locked = true;
+    face.neutral();
+    card.innerHTML = `<span class="npl-trans__s n-t-card">다음 문제</span><strong class="npl-trans__n n-t-practice n-num">${nextLabel(idx + 1)}</strong>`;
+    card.classList.add('is-on'); facebox.classList.add('is-covered');
+    show(); locked = true; // show() 가 풀어 둔 답 누르기를 카드가 걷힐 때까지 다시 잠근다
+    status.textContent = `다음 문제 ${idx + 1}번`;
+    face.setText(item().w); face.neutral(); // 새 말을 준비한 뒤에도 입은 다문 중립 얼굴(setText 가 대표 입 모양을 잠깐 남기지 않게)
+    face.prefetch(items[(idx + 1) % items.length].w);
+    timer = setTimeout(() => {
+      if (mine !== qTok || over) return;
+      trans = false; locked = false; card.classList.remove('is-on'); facebox.classList.remove('is-covered');
+      face.play();
+    }, TRANS_MS);
   };
   const judge = (el) => {
-    if (!el || locked || over) return;
+    if (!el || locked || over || trans) return;
     locked = true;
     const it = item(); const picked = el.dataset.answer; const ok = picked === it.w;
     tiles().forEach((t) => { t.disabled = true; });
@@ -359,7 +384,7 @@ export function runLipQuiz(slot, { items, loop = false, startSec = 60, bonus = f
     timer = setTimeout(next, ok ? OK_MS : MISS_MS);
   };
   const tick = setInterval(() => {
-    if (over || review || inSettings) return;
+    if (over || review || inSettings || trans) return;
     sec = Math.max(0, sec - 1); paintTime();
     if (sec === 0) finish();
   }, 1000);
@@ -372,13 +397,13 @@ export function runLipQuiz(slot, { items, loop = false, startSec = 60, bonus = f
     if (over || overOpen()) return;
     if (e.code === 'Space' && !e.target.closest?.('button, a')) { e.preventDefault(); face.play(); }
     else if (/^[1-4]$/.test(e.key)) judge(tiles()[Number(e.key) - 1]);
-    else if (e.key === 'Enter' && locked) { e.preventDefault(); next(); }
+    else if (e.key === 'Enter' && locked && !trans) { e.preventDefault(); next(); }
   };
   slot.addEventListener('click', onClick);
   document.addEventListener('keydown', onKey);
   window.addEventListener('resize', fit);
   function destroy() {
-    over = true; clearInterval(tick); clearTimeout(timer); face.destroy(); closeNdOverlays();
+    over = true; qTok += 1; clearInterval(tick); clearTimeout(timer); face.destroy(); closeNdOverlays();
     slot.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', fit);
   }
   return destroy;

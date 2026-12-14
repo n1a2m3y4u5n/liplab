@@ -247,6 +247,16 @@ export function buildMouthTrack(text) {
   return { segs, syllables, duration, stillT };
 }
 
+/** 같은 글자의 입 움직임은 한 번만 만든다. 다음 문제 것을 미리 만들어 두는 데도 쓴다(prefetchTrack) */
+const TRACKS = new Map();
+export function trackFor(text) {
+  const key = String(text ?? '');
+  let tr = TRACKS.get(key);
+  if (!tr) { tr = buildMouthTrack(key); TRACKS.set(key, tr); if (TRACKS.size > 96) TRACKS.delete(TRACKS.keys().next().value); }
+  return tr;
+}
+export const prefetchTrack = (text) => { trackFor(text); };
+
 function evalTrack(track, t) {
   const { segs } = track;
   let i = 0;
@@ -853,7 +863,9 @@ export function mountHead3D(canvas, {
   let headRig = null;
   let torsoRig = null;
   let backdropTex = null;
-  let track = buildMouthTrack(text);
+  let track = trackFor(text);
+  let trackText = String(text ?? '');
+  let clipSeq = 0; // 시험용: 입 움직임을 새로 정할 때마다 올라가는 번호
   let raf = 0;
   let ro = null;
   let loaded = false;
@@ -916,7 +928,7 @@ export function mountHead3D(canvas, {
       c.infl[c.idx] = w;
     }
     // 시험용 값: 입 모프의 크기를 남겨 두면 자동 시험(_qa/quiz-face.mjs)이 입이 실제로 움직이는지 잴 수 있다
-    stats.pose = { t: tSec, dur: track.duration, playing, jaw: morphs.jawOpen ?? 0, n: (stats.pose?.n ?? 0) + 1 };
+    stats.pose = { t: tSec, dur: track.duration, playing, jaw: morphs.jawOpen ?? 0, n: (stats.pose?.n ?? 0) + 1, text: trackText, seq: clipSeq };
     const u = track.duration > 0 ? clamp01(tSec / track.duration) : 0;
     onProgress?.({ u, t: tSec, duration: track.duration, syl, playing });
   };
@@ -1419,7 +1431,9 @@ export function mountHead3D(canvas, {
     readyPromise,
     setText(nextText) {
       playing = false;
-      track = buildMouthTrack(nextText);
+      track = trackFor(nextText);
+      trackText = String(nextText ?? '');
+      clipSeq += 1;
       playT = track.stillT;
       applyPoseAt(playT);
       renderOnce();
@@ -1431,10 +1445,19 @@ export function mountHead3D(canvas, {
       playT = 0;
       lastNow = 0;
       playing = true;
+      (stats.plays ||= []).push({ text: trackText, ts: Math.round(performance.now()) }); // 시험용: 재생이 시작된 순간과 그때의 말
+      if (stats.plays.length > 200) stats.plays.shift();
       startLoop();
     },
     stop() {
       playing = false;
+    },
+    /** 문제가 바뀔 때: 재생을 멈추고 입을 다문 중립 얼굴(0초 지점)로 돌린다. 이전 입 모양이 남지 않게 */
+    neutral() {
+      playing = false;
+      playT = 0;
+      applyPoseAt(0);
+      renderOnce();
     },
     seek(u) {
       playing = false;
