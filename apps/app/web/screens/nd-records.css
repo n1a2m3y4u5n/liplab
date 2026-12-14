@@ -343,38 +343,11 @@ html[data-text-scale="150"] .nr-stack > span, html[data-text-scale="200"] .nr-st
 
 .nr-pickword { flex-shrink: 0; }
 
-/* 폰 가로(높이 500px 이하): 칸 안 스크롤 없이 세 칸이 한눈에 보이게 줄여 배치 */
+/* 폰 가로(높이 500px 이하): 누르는 칸은 44px 이상을 우선하고, 한 화면에 안 들어오면 페이지를 내려서 본다(칸 안 스크롤 없음) */
 @media (min-width: 600px) and (orientation: landscape) and (max-height: 500px) {
-  .nr-page.nr-home { padding-top: 8px; padding-bottom: calc(var(--n-tabs-h) + var(--n-safe-b) + 4px); gap: 4px 16px; }
-  .nr-home .n-t-title, .nr-home .n-t-card { font-size: var(--n-fs-body); line-height: 1.25; }
-  .nr-clear__sub, .nr-say > p, .nr-weeks .nr-say > p, .nr-cal__top p { display: none; }
-  .nr-clear .n-t-title br { display: none; }
-  .nr-letters { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; margin: 6px 0 4px; }
-  .nr-letters .nr-jamo { height: 26px; border-radius: 8px; }
-  .nr-letters .nr-jamo > b { font-size: var(--n-fs-sub); line-height: 1; }
-  .nr-letters .nr-jamo__mark { display: none; }
-  .nr-legend { gap: 2px 12px; }
-  .nr-legend li { font-size: calc(var(--n-fs-sub) * 0.85); }
-  .nr-cal { gap: 2px; }
-  .nr-cal__body { gap: 2px; }
-  .nr-cal__dow { margin-bottom: 0; font-size: calc(var(--n-fs-sub) * 0.85); line-height: 16px; }
-  .nr-g { height: 26px; border-radius: 6px; font-size: calc(var(--n-fs-sub) * 0.9); line-height: 1; }
-  .nr-gr, .nr-gr + .nr-gr { gap: 2px; margin-top: 2px; }
-  .nr-cal__top h3 { font-size: var(--n-fs-sub); }
-  .nr-grass-key { gap: 3px; font-size: calc(var(--n-fs-sub) * 0.8); }
-  .nr-grass-key > .nr-g { width: 14px; height: 14px; }
-  .nr-grass-say { min-height: 0; }
-  .nr-grass-say .n-t-body-b { font-size: calc(var(--n-fs-sub) * 0.9); }
-  .nr-day__groups { display: none; }
-  .nr-stacks { gap: 4px; }
-  .nr-stack { gap: 2px; font-size: calc(var(--n-fs-sub) * 0.75); line-height: 1.2; }
-  .nr-stack > div { height: 56px; gap: 2px; }
-  .nr-stack > span { font-size: calc(var(--n-fs-sub) * 0.75); }
-  .nr-more .n-row { min-height: 36px; }
-  .nr-more .n-row__name { font-size: calc(var(--n-fs-sub) * 0.95); }
-  .nr-more .n-row__note { display: none; }
-}
-@media (min-width: 600px) and (orientation: landscape) and (max-height: 400px) {
-  .nr-g { height: 22px; } .nr-letters .nr-jamo { height: 22px; } .nr-stack > div { height: 44px; } .nr-more .n-row { min-height: 32px; }
-  .nr-home .n-t-title, .nr-home .n-t-card { font-size: var(--n-fs-sub); }
+  .nr-home { height: auto; min-height: 0; overflow: visible; }
+  .nr-clear, .nr-cal, .nr-more { overflow: visible; }
+  .nr-g { height: 44px; }
+  .nr-letters .nr-jamo { height: 44px; }
+  .nr-more .n-row { min-height: 48px; }
 }
