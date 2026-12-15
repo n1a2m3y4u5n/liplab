@@ -99,15 +99,11 @@ html:is([data-text-scale], [data-big-text]) .nrev-chip { white-space: normal; }
 @media (min-width: 1024px) { .nt-notice-q { font-size: calc(20px * var(--n-ts)); } }
 .nt-notice-q__t { flex: 1 1 9em; min-width: 0; overflow-wrap: anywhere; }
 .nt-notice-q__d { font-weight: 500; font-size: var(--n-fs-sub); white-space: nowrap; color: var(--n-ink-sub); }
-.nt-notice-q__more { width: 24px; height: 24px; flex-shrink: 0; transform: rotate(90deg); transition: transform 160ms var(--n-ease); }
-.nt-notice-q[aria-expanded="true"] .nt-notice-q__more { transform: rotate(-90deg); }
-@media (prefers-reduced-motion: reduce) { .nt-notice-q__more { transition: none; } }
+.nt-notice-q__more { width: 24px; height: 24px; flex-shrink: 0; } /* 눌러서 창을 여니 오른쪽 화살표 그대로 */
 .nt-new { width: 10px; height: 10px; border-radius: var(--n-r-full); background: var(--nt-purple); flex-shrink: 0; }
 .nt-newtag { display: inline-flex; align-items: center; gap: 6px; margin-right: 8px; color: var(--nt-purple); font-size: var(--n-fs-sub); font-weight: 700; vertical-align: 0.05em; }
 .nt-imp { display: inline-block; margin-right: 8px; padding: 0 8px; border-radius: var(--n-r-btn); background: var(--nt-purple); color: var(--n-ink-on); font-size: var(--n-fs-sub); font-weight: 700; vertical-align: 0.05em; }
 .nt-notice-item.is-imp { border-top: 4px solid var(--nt-purple); }
-.nt-notice-a { margin: 0; padding: 4px 0 20px; color: var(--n-ink); font-size: calc(17px * var(--n-ts)); font-weight: 500; line-height: 1.6; letter-spacing: -0.02em; white-space: pre-line; overflow-wrap: anywhere; }
-.nt-notice-a[hidden] { display: none; }
 .nt-weak-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; color: var(--n-ink); }
 .nt-weak-row__item { flex: 1; min-width: 0; font-size: var(--n-fs-card); font-weight: 500; line-height: 1.35; letter-spacing: -0.03em; overflow-wrap: anywhere; }
 .nt-weak-row__n { font-size: var(--n-fs-body); font-weight: 500; white-space: nowrap; }
@@ -136,16 +132,34 @@ html:is([data-text-scale], [data-big-text]) .nrev-chip { white-space: normal; }
 .nrev-ctrl .nrev-group + .nrev-group { padding-top: 12px; border-top: 1.5px solid var(--n-line); }
 @media (max-width: 599.98px) { .nrev-group + .nrev-group { padding-top: 12px; border-top: 1.5px solid var(--n-line); } }
 
-/* 공지 모두 보기: 아래에서 올라오는 판. 떠 있는 것이라 그림자는 --n-float */
-.nt-sheet { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-end; justify-content: center; }
-.nt-sheet__bg { position: absolute; inset: 0; background: var(--n-dim); animation: nt-fade 200ms var(--n-ease) both; }
-.nt-sheet__panel { --nt-purple: var(--n-blue); position: relative; display: flex; flex-direction: column; gap: 8px; width: min(100%, 640px); max-height: min(86dvh, 860px); overflow-y: auto; overscroll-behavior: contain; padding: 20px 20px 24px; border-radius: var(--n-r-card) var(--n-r-card) 0 0; background: var(--n-screen); box-shadow: var(--n-float); animation: nt-up 260ms cubic-bezier(0.22, 1, 0.36, 1) both; outline: none; }
-.nt-sheet__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.nt-sheet__top .n-btn { min-height: 48px; padding: 0 20px; }
-@keyframes nt-fade { from { opacity: 0; } }
-@keyframes nt-up { from { transform: translateY(40px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .nt-sheet__bg, .nt-sheet__panel { animation: none; } }
-@media (min-width: 600px) { .nt-sheet { align-items: center; } .nt-sheet__panel { border-radius: var(--n-r-card); } }
+/* 공지 크게 읽는 창(nd.js openRead). 떠 있는 것이라 그림자는 --n-float, 나타남·사라짐은 .n-win 과 같다(nd.css·motion.css).
+   폰: 아래에서 올라오는 거의 전체 높이 판. 태블릿·PC: 가운데 넓은 창(최대 720px). 스크롤은 창 안 본문에서만 */
+.n-over.is-read { display: flex; align-items: flex-end; justify-content: center; padding: calc(env(safe-area-inset-top, 0px) + 24px) 0 0; }
+.n-over.is-read .n-win { --nt-purple: var(--n-blue); width: 100%; height: 100%; max-height: none; padding: 0; gap: 0; overflow: hidden; border-radius: var(--n-r-card) var(--n-r-card) 0 0; }
+.n-over.is-read.is-list .n-win { height: auto; max-height: 100%; }
+@media (min-width: 600px) {
+  .n-over.is-read { align-items: center; padding: 32px 24px; }
+  .n-over.is-read .n-win { width: min(100%, 720px); height: auto; max-height: calc(100dvh - 64px); border-radius: var(--n-r-card); }
+}
+.nt-read__bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 8px 12px 8px 24px; border-bottom: 1px solid var(--n-line); }
+.nt-read__meta { margin: 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; color: var(--n-ink-sub); font-size: var(--n-fs-sub); font-weight: 700; line-height: 1.4; letter-spacing: -0.02em; }
+.nt-read__meta .nt-imp { margin: 0; }
+.nt-read__meta .nt-imp, .nt-read__no { white-space: nowrap; } /* 넘치면 조각째 다음 줄로(가운뎃점 없이 간격만) */
+.nt-read__x { flex: none; margin: 0; padding: 0; }
+.nt-read__x .n-ico { width: 24px; height: 24px; }
+.nt-read__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 24px; padding: 24px 24px calc(var(--n-safe-b) + 32px); }
+.nt-read.is-list .nt-read__body { gap: 0; padding-top: 4px; }
+.nt-read.is-list .nt-notice-item:first-child { border-top: 0; }
+.nt-read__title { margin: 0; color: var(--n-ink); font-size: var(--n-fs-title); font-weight: 700; line-height: 1.3; letter-spacing: -0.04em; overflow-wrap: anywhere; }
+.nt-read__text { display: flex; flex-direction: column; gap: 16px; color: var(--n-ink); font-size: var(--n-fs-body); font-weight: 500; line-height: 1.7; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.nt-read__text p { margin: 0; }
+.nt-read__link { color: var(--n-blue); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; word-break: break-all; }
+.nt-read__pics { display: flex; flex-direction: column; gap: 16px; }
+.nt-read__fig { margin: 0; overflow: hidden; border: 1px solid var(--n-line); border-radius: var(--n-r-answer); background: var(--n-screen); }
+.nt-read__fig img { display: block; width: 100%; height: auto; max-height: 75dvh; object-fit: contain; }
+.nt-read__fail { margin: 0; display: flex; align-items: flex-start; gap: 8px; padding: 16px; color: var(--n-ink-sub); font-size: var(--n-fs-sub); font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.nt-read__fail .n-ico { flex: none; width: 22px; height: 22px; margin-top: 2px; }
+@media (min-width: 600px) { .nt-read__body { padding: 28px 32px 32px; } .nt-read__bar { padding-left: 32px; } }
 html.nt-sheet-on { overflow: hidden; }
 
 /* 통일: 누르는 칸은 앱 공통 볼록(오늘 카드와 같은 토큰). 고른 칸은 파란 테두리 그대로 */

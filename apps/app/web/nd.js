@@ -288,7 +288,7 @@ function openOver(html, { cls, onClose, closeOnBack = true }) {
     if (closed) return; closed = true; document.removeEventListener('keydown', onKey, true);
     if (now === true) over.remove();
     else { over.classList.add('is-leaving'); setTimeout(() => over.remove(), 170); }
-    onClose?.(); prev?.focus?.({ preventScroll: true });
+    onClose?.(now === true); prev?.focus?.({ preventScroll: true });
   };
   const onKey = trap(win, close);
   over._close = close;
@@ -325,6 +325,11 @@ export function openAsk({ title, text = '', body = '', actions = [], onClose } =
   const o = openOver(`<section class="n-win" role="dialog" aria-modal="true" aria-labelledby="${id}" tabindex="-1"><div><h2 class="n-t-card" id="${id}">${esc(title)}</h2>${text ? `<p class="n-win__text">${esc(text)}</p>` : ''}</div>${body}<div class="n-btns">${actions.map((a, i) => nButton({ label: a.label, kind: a.kind ?? (i === actions.length - 1 ? 'main' : 'plain'), href: a.href, attrs: { 'data-act': i } })).join('')}</div></section>`, { cls: 'is-ask has-dim', onClose });
   o.over.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (!b) return; const a = actions[Number(b.dataset.act)]; if (!a?.keepOpen) o.close(); a?.onClick?.(e, o.close); });
   return o;
+}
+/** 크게 읽는 창(공지 등): 폰은 아래에서 올라오는 거의 전체 높이 판, 태블릿·PC는 가운데 넓은 창. html 은 .n-win 하나를 담는다.
+    닫기([data-close])·배경·Esc·뒤로 가기로 닫히고 포커스는 창 안에 머문다. onClose(now): now 는 화면을 떠나며 바로 닫힐 때 true */
+export function openRead(html, { onClose, cls = '' } = {}) {
+  return openOver(html, { cls: `is-read has-dim${cls ? ` ${cls}` : ''}`, onClose });
 }
 export function closeNdOverlays() { document.querySelectorAll('#overlay-root .n-over').forEach((o) => o._close?.(true)); }
 
