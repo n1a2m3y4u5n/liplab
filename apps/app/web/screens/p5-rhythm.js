@@ -32,7 +32,7 @@ const RESULT_ICON = { ok: 'check', long: 'again', short: 'again', count: 'again'
 const GOAL = { S: 0.3, L: 0.8 };
 const WORD_OF = { ok: '맞음', long: '길었음', short: '짧았음', miss: '안 냄' };
 function barsHTML(p) {
-  return `<ol class="nrhy-bars" id="nrhy-bars" aria-label="${esc(patternName(p))}">${[...p].map((c, i) => `<li class="nrhy-bar is-${c}${i ? '' : ' is-now'}" data-i="${i}" style="--end:${GOAL[c]}"><span class="nrhy-bar__mark" aria-hidden="true"></span><span class="nrhy-bar__name">${NAME[c]}</span><span class="nrhy-bar__box"><i class="nrhy-bar__fill"></i><i class="nrhy-bar__end"></i></span></li>`).join('')}</ol>`;
+  return `<ol class="nrhy-bars" id="nrhy-bars" aria-label="${esc(patternName(p))}">${[...p].map((c, i) => `<li class="nrhy-bar is-${c}${i ? '' : ' is-now'}" data-i="${i}" style="--end:${GOAL[c]}"><span class="nrhy-bar__mark" aria-hidden="true"></span><span class="nrhy-bar__name">${NAME[c]}</span><span class="nrhy-bar__box"><i class="nrhy-bar__fill"></i><i class="nrhy-bar__end"></i></span></li>`).join('')}</ol><p class="nrhy-legend n-t-body-b" aria-hidden="true"><i class="nrhy-legend__line"></i>검은 선까지 · 짧게 0.4초 · 길게 1.2초</p>`;
 }
 /** 제목 한 줄: 지금 낼 소리(i). 끝나면 결과 보기 */
 function cueText(p, i) {
@@ -84,7 +84,7 @@ export function render() {
     <section class="n-stage" aria-label="박자">
       <div class="n-topbar">${nQuit({ href: EXIT })}${nProgress({ value: 1, max: list.length, id: 'nrhy-progress' })}</div>
       <h1 class="n-stage__q n-t-title nrhy-title" id="nrhy-name">${cueText(list[0], 0)}</h1>
-      <div class="n-stage__mid nrhy-stage" id="nrhy-stage">${barsHTML(list[0])}</div>
+      <div class="n-stage__mid nrhy-mid"><div class="nrhy-stage" id="nrhy-stage">${barsHTML(list[0])}</div></div>
     </section>
     <section class="n-choose" aria-label="내 소리">
       <ul class="npl-rules nrhy-rules"><li class="n-t-body-b">검은 선까지가 목표 길이예요</li><li class="n-t-body-b">소리는 저장하지 않아요</li></ul>
