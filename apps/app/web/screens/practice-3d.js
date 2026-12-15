@@ -695,6 +695,14 @@ function makeHairPhysicalMaterial(THREE, srcMat, tanMap, { softPass = false } = 
         if ( hairA < alphaTest ) discard;
         #endif`,
       );
+    } else {
+      // 부드러운 겹(끝 0~0.34 구간)은 코어가 이미 덮은 곳을 건너뛴다: 같은 자리에 값비싼 조명 계산을 두 번 하지 않고, 끝만 반투명으로 채운다
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <alphatest_fragment>',
+        `#ifdef USE_ALPHATEST
+        if ( diffuseColor.a < alphaTest || texture2D( map, vMapUv, 1.25 ).a >= 0.34 ) discard;
+        #endif`,
+      );
     }
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <common>',
@@ -741,6 +749,13 @@ function makeHairPhysicalMaterial(THREE, srcMat, tanMap, { softPass = false } = 
   return mat;
 }
 
+function hairSoftOn() {
+  try {
+    if (/[?&#]hairsoft=1/.test(location.search + location.hash)) return true;
+    return getQualityTier() !== 'low';
+  } catch { return true; }
+}
+
 /** 보조 의상·머리·눈썹·접촉 그림자 재질을 메타휴먼 실사 피부 수준에 맞춰 업그레이드한다 */
 function tuneOutfitMaterials(outfitRoot, THREE) {
   const toAdd = [];
@@ -753,15 +768,31 @@ function tuneOutfitMaterials(outfitRoot, THREE) {
     if (o.name === 'hair_cards') {
       const tanMap = src.emissiveMap || null;
       const coreMat = makeHairPhysicalMaterial(THREE, src, tanMap, { softPass: false });
-      const softMat = makeHairPhysicalMaterial(THREE, src, tanMap, { softPass: true });
+      // 끝 0~0.34 구간 겹은 화면에 보이는 면적이 작아 값비싼 물리 재질 대신 가벼운 램버트로 그린다(휴대폰 프레임 보호)
+      const softMat = new THREE.MeshLambertMaterial({
+        map: src.map || null, vertexColors: true, side: THREE.DoubleSide, transparent: true, depthWrite: false,
+        alphaTest: 0.02, opacity: 0.92, envMapIntensity: 0.5,
+      });
+      softMat.onBeforeCompile = (shader) => {
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <alphatest_fragment>',
+          `#ifdef USE_ALPHATEST
+          if ( diffuseColor.a < alphaTest || texture2D( map, vMapUv, 1.25 ).a >= 0.34 ) discard;
+          #endif`,
+        );
+      };
+      softMat.customProgramCacheKey = () => 'liplab-hair-soft-lambert';
+      if (softMat.map) { softMat.map.anisotropy = Math.max(softMat.map.anisotropy || 1, 8); }
       o.material = coreMat;
       o.renderOrder = 3;
       // 2패스: 부드러운 잔머리·가닥 끝 반투명 층 (동일 지오메트리 공유)
       const softMesh = new THREE.Mesh(o.geometry, softMat);
       softMesh.name = 'hair_cards_soft';
       softMesh.frustumCulled = false;
+      softMesh.position.copy(o.position); softMesh.quaternion.copy(o.quaternion); softMesh.scale.copy(o.scale); // 원본 가닥 메시의 변환을 그대로(안 맞추면 겹이 엉뚱한 곳에 그려져 안 보임)
       softMesh.renderOrder = 5;
-      toAdd.push({ parent: o.parent, mesh: softMesh });
+      // 휴대폰(low 등급)은 소프트웨어 렌더 실측에서 프레임이 10% 넘게 떨어져 끝 겹을 건너뛴다(?hairsoft=1 로 강제로 켜 볼 수 있음). 데스크톱·태블릿만 적용.
+      if (hairSoftOn()) toAdd.push({ parent: o.parent, mesh: softMesh });
       src.dispose?.();
     } else if (o.name === 'hair_scalp_shell') {
       // 두피 머리색 셸 2패스: 불투명 코어(피부 비침 0% + 깊이 기록) + 이마 헤어라인 부드러운 페이드
@@ -786,6 +817,7 @@ function tuneOutfitMaterials(outfitRoot, THREE) {
       const softScalp = new THREE.Mesh(o.geometry, makeScalpMat(true));
       softScalp.name = 'hair_scalp_shell_soft';
       softScalp.frustumCulled = false;
+      softScalp.position.copy(o.position); softScalp.quaternion.copy(o.quaternion); softScalp.scale.copy(o.scale);
       softScalp.renderOrder = 2;
       toAdd.push({ parent: o.parent, mesh: softScalp });
       src.dispose?.();
