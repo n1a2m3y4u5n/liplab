@@ -101,13 +101,13 @@ button.npl-cell { border: 0; margin: 0; font: inherit; text-align: left; cursor:
 
 /* ---------- 태블릿 ---------- */
 @media (min-width: 600px) {
-  .npl-hub.ncu-hub { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "listen listen lips" "listen listen speak" "talk review review"; grid-template-rows: none; grid-auto-rows: minmax(220px, auto); }
+  .npl-hub.ncu-hub { grid-template-areas: "listen lips" "speak talk" "review review"; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: minmax(220px, auto); }
   .ncu-pic { height: 120px; }
   .ncu-pic .np-art { height: 100px; }
 }
-/* ---------- PC: 칸들이 화면을 꽉 채운다(오른쪽 판 없음). 듣기 칸이 2×2 ---------- */
+/* ---------- PC: 칸들이 화면을 꽉 채운다(오른쪽 판 없음). 위 셋·아래 둘, 어느 칸도 혼자 크지 않게 ---------- */
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
-  .npl-hub.ncu-hub { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas: "listen listen lips speak" "listen listen talk review"; }
+  .npl-hub.ncu-hub { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-areas: "listen listen lips lips speak speak" "talk talk talk review review review"; }
 }
 
 /* ---------- 폰: 추천 단계의 시작 단추가 첫 화면(아래 탭 위) 안에 들게 ---------- */
@@ -142,3 +142,7 @@ button.npl-cell { border: 0; margin: 0; font: inherit; text-align: left; cursor:
 .npl-shopnow { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .npl-shopnow p { margin: 0; }
 .npl-shopnow .n-btn { min-height: 48px; box-shadow: inset 0 0 0 1.5px var(--n-line-input); }
+
+/* 복습 칸은 단계 눈금이 없어도 이름 줄 높이가 다른 칸과 같게 */
+.ncu-gtick.is-blank { visibility: hidden; }
+.ncu-gtick.is-blank::before { content: ""; display: block; width: 1px; height: 6px; }
