@@ -504,7 +504,7 @@ export function greetDoka(svg) {
     const hop = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     hop.setAttribute('class', 'nf-greet');
     while (g.firstChild) hop.appendChild(g.firstChild);
-    hop.insertAdjacentHTML('beforeend', `<g class="nf-hand"><path d="M204 118C210 92 222 56 240 42C254 31 272 40 268 58C263 80 246 110 224 130Z" fill="${fill}"/><circle cx="252" cy="52" r="9" fill="#FFFFFF" fill-opacity="0.32"/></g>`);
+    hop.insertAdjacentHTML('beforeend', `<g class="nf-hand"><path d="M186 128C192 100 212 62 236 46C251 36 271 44 267 62C262 84 240 110 208 138C200 145 188 140 186 128Z" fill="${fill}"/><circle cx="252" cy="52" r="9" fill="#FFFFFF" fill-opacity="0.32"/></g>`);
     g.appendChild(hop);
   });
 }
