@@ -1,5 +1,5 @@
 // S6 · 계정 (피그마 '설정' 확정 화면)
-// 내 정보 · 비밀번호 · 내 기록 내려받기 · 약관(로그인 방식 연결·끊기는 같은 화면 안에 바로), 오른쪽에 로그인한 기기와 탈퇴하기.
+// 내 정보 · 비밀번호 · 약관(로그인 방식 연결·끊기는 같은 화면 안에 바로), 오른쪽에 로그인한 기기와 탈퇴하기.
 // 서버 일은 auth-client 가 그대로 한다. ?view=terms 는 약관과 개인정보 안내, ?state=sample 은 서버 없이 보는 본보기.
 import { nButton, nField, nIcon, nMePhoto, setShellUser, esc, loginProvider } from '../nd.js';
 import { toast } from '../components.js';
@@ -66,7 +66,7 @@ function loginRows(s) {
 function signedIn(s) {
   return `<div class="ns-two">
     <div class="ns-col">${card(acctTitle(s.user), s.user.email, s.identities?.[0]?.provider || s.user.providers?.[0] || '')}
-      <div class="ns-rows ns-acct-rows">${nsRow({ label: '이름 바꾸기', attrs: { 'data-do': 'info' } })}${s.hasPassword ? nsRow({ label: '비밀번호 변경', attrs: { 'data-do': 'password' } }) : ''}${nsRow({ label: '내 기록 내려받기', attrs: { 'data-do': 'export' } })}${TERMS_ROW}</div>${s.loading ? '' : loginRows(s)}</div>
+      <div class="ns-rows ns-acct-rows">${nsRow({ label: '이름 바꾸기', attrs: { 'data-do': 'info' } })}${s.hasPassword ? nsRow({ label: '비밀번호 변경', attrs: { 'data-do': 'password' } }) : ''}${TERMS_ROW}</div>${s.loading ? '' : loginRows(s)}</div>
     <section class="ns-group ns-dev" aria-labelledby="s6-dev"><h2 class="n-t-card" id="s6-dev">로그인한 기기</h2>
       <div class="ns-rows">${s.sessions.map((d) => {
         const name = deviceName(d);
@@ -173,10 +173,6 @@ export function mount(root, ctx) {
       b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/(보기|숨기기)$/, b.textContent)); i.focus();
     });
   }
-  const exportWin = () => nsAsk({
-    title: '내 기록을 내려받을까요?', text: '파일 하나로 저장돼요.\n녹음은 들어 있지 않아요.',
-    actions: [{ label: '취소' }, { label: '내려받기', onClick: async () => { if (sampleStop()) return; try { await authClient.exportData(); ok('내려받았어요'); } catch (err) { bad(err); } } }],
-  });
   const outWin = (b) => {
     const cur = !!b.dataset.cur;
     const name = b.dataset.name;
@@ -222,7 +218,7 @@ export function mount(root, ctx) {
     title: '이 기기의 기록을 지울까요?', text: '이 기기에 저장된 설정과\n연습 기록이 지워져요.',
     actions: [{ label: '그대로 두기' }, { label: '지우기', onClick: () => { try { localStorage.removeItem('liplab.dc1.v1'); } catch { /* 저장소 없음 */ } resetLearning(); applyPrefs(); ok('기록을 지웠어요'); } }],
   });
-  const WINS = { info: infoWin, password: passwordWin, export: exportWin, leave: leaveWin, wipe: wipeWin };
+  const WINS = { info: infoWin, password: passwordWin, leave: leaveWin, wipe: wipeWin };
   const onClick = async (e) => {
     const out = e.target.closest('[data-out]'); if (out) { outWin(out); return; }
     const link = e.target.closest('[data-link]'); const cut = e.target.closest('[data-unlink]');
