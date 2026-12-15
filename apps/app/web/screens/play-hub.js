@@ -1,11 +1,11 @@
 // G0 · 놀이 메뉴 (피그마 '놀이' 42:803 / 79:11296 / 42:1120, 시안 '가. 그림판')
 // 여덟 칸이 같은 규칙: 위에 그림, 아래에 이름. 칸 아래 작은 눈금 = 그 놀이의 지금 단계(docs/app/curriculum-ui.md).
-// 놀이 칸을 누르면 그 놀이의 단계 사다리(지금 여기 · 추천 · 시작)가 자세히 창으로 뜬다: 폰은 아래에서 올라오는 창, 태블릿·PC는 가운데 창.
-// 칸들은 모든 크기에서 화면을 꽉 채운다(PC 오른쪽 판은 없앴다). 창이 열린 상태는 주소(#/play?g=quiz)로 남고, 뒤로 가기는 창을 닫는다.
+// 놀이 칸을 누르면 안쪽 화면(#/play/stages?g=quiz, stage-page.js)으로 들어가 단계를 고른다(뒤로 가기 = 놀이 탭).
+// 칸들은 모든 크기에서 화면을 꽉 채운다. 예전 주소(#/play?g=quiz)는 안쪽 화면으로 돌려보낸다.
 // 랭킹전 칸은 단계 없이 그대로 랭킹전으로 간다(겹치지 않게).
 import { nHead, esc } from '../nd.js';
-import { GAMES, gameMark, rememberPick } from '../curriculum.js';
-import { openCurrSheet, gameTicks } from './curr-parts.js';
+import { GAMES, gameMark } from '../curriculum.js';
+import { gameTicks } from './curr-parts.js';
 import { QUIZ_ART, SIDE_FACE, NOISE_WORD, svg } from './nd-play-art.js'; // 게임 데이터·3D 를 끌고 오지 않는 작은 그림 모듈
 
 export const nd = true;
@@ -33,25 +33,21 @@ const CELLS = [
   { area: 'rank', href: '#/rank', name: '이번 주 랭킹전', desc: ['모두 소리를', '끄고 겨뤄요'], pic: RANK },
 ];
 
-const picOf = (key) => CELLS.find((c) => c.key === key)?.pic ?? '';
-const pathOf = () => (location.hash || '').replace(/^#/, '').split('?')[0];
-/** 창 상태를 주소에 남긴다(화면을 다시 그리지 않게 replaceState). 다른 화면으로 떠났으면 건드리지 않는다 */
-function markUrl(key) {
-  if (pathOf() !== '/play') return;
-  try { history.replaceState(history.state, '', key ? `#/play?g=${key}` : '#/play'); } catch { /* 막힌 환경 */ }
-}
+/** 놀이 그림(안쪽 단계 화면도 같은 그림을 쓴다) */
+export const picOf = (key) => CELLS.find((c) => c.key === key)?.pic ?? '';
 
 function cell(g) {
   if (!g.key) return `<a class="npl-cell${g.wide ? ' is-wide' : ''}" href="${g.href}" style="grid-area:${g.area}"><span class="npl-cell__pic" aria-hidden="true">${g.pic}</span><span><span class="npl-cell__name">${esc(g.name)}</span></span></a>`;
   const m = gameMark(g.key);
   const where = m && m.at ? `, 지금 ${m.at}단계` : '';
-  return `<button type="button" class="npl-cell${g.wide ? ' is-wide' : ''}" data-game="${g.key}" aria-haspopup="dialog" style="grid-area:${g.area}"><span class="npl-cell__pic" aria-hidden="true">${g.pic}</span><span><span class="npl-cell__name">${esc(g.name)}</span><span class="sr-only">${esc(where)}, 단계 고르기</span>${m ? gameTicks(m.total, m.at) : ''}</span></button>`;
+  return `<a class="npl-cell${g.wide ? ' is-wide' : ''}" href="#/play/stages?g=${g.key}" data-game="${g.key}" style="grid-area:${g.area}"><span class="npl-cell__pic" aria-hidden="true">${g.pic}</span><span><span class="npl-cell__name">${esc(g.name)}</span><span class="sr-only">${esc(where)}, 단계 고르기</span>${m ? gameTicks(m.total, m.at) : ''}</span></a>`;
 }
 
-let firstOpen = null;
+let moveTo = null;
 export function render(ctx) {
   const g = ctx?.query?.get('g');
-  firstOpen = g && GAMES[g] ? g : null;
+  moveTo = g && GAMES[g] ? `#/play/stages?g=${g}` : null;
+  if (moveTo) return '<div class="n-page"></div>';
   return `<div class="n-page npl-hubpage">
   ${nHead({ title: '놀이' })}
   <div class="ncu-playdesk">
@@ -60,22 +56,7 @@ export function render(ctx) {
 </div>`;
 }
 
-export function mount(root) {
-  let sheet = null;
-  const openSheet = (key, from) => {
-    sheet?.close();
-    rememberPick('play', key);
-    markUrl(key);
-    const me = openCurrSheet({ key, title: GAMES[key].name, gamePic: picOf(key), from,
-      onClose: () => { if (sheet === me) sheet = null; markUrl(null); setTimeout(() => { if (!sheet && new URLSearchParams(location.hash.split('?')[1] || '').get('g')) markUrl(null); }, 400); } });
-    sheet = me;
-  };
-  const onClick = (e) => {
-    const b = e.target.closest('[data-game]'); if (!b) return;
-    openSheet(b.dataset.game, b);
-  };
-  const hub = root.querySelector('.npl-hub');
-  hub.addEventListener('click', onClick);
-  if (firstOpen) openSheet(firstOpen, hub.querySelector(`[data-game="${firstOpen}"]`));
-  return () => { hub.removeEventListener('click', onClick); const s = sheet; sheet = null; s?.close(); };
+export function mount() {
+  if (moveTo) location.replace(moveTo);
+  return () => {};
 }

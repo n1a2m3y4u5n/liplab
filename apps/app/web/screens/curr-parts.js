@@ -1,7 +1,7 @@
 // 커리큘럼 판(연습 탭·놀이 탭·상황 대화가 같이 쓴다) — docs/app/curriculum-ui.md 6·9절
 // 세로 줄 사다리: 줄 = 단계 단추(잠금 없음). 고른 줄이 그 자리에서 펼쳐져 그림 · 한 줄 · 이유(최근 답 눈금) · 시작 단추.
 // 상황 대화는 장소를 자동으로 고르고 '다른 장소로'만 남긴다.
-import { nButton, nIcon, nSoundWave, esc, appear, openPanel } from '../nd.js';
+import { nButton, nIcon, nSoundWave, esc, appear } from '../nd.js';
 import { doka } from '../mascot.js';
 import { TOP_CONFUSED } from './dc3-extra.js';
 import {
@@ -71,7 +71,7 @@ function ticks(lad, n) {
  * key: 유형·놀이 열쇠, open: 펼친 단계(없으면 추천), place: 상황 대화 자동 장소, gamePic: 놀이 그림, titleTag: 제목 태그
  * 돌려주는 값: 판 HTML
  */
-export function currPanel({ key, open = null, place = null, pair = null, gamePic = '', titleTag = 'h2', uid = 'ncu', split = false }) {
+export function currPanel({ key, open = null, place = null, pair = null, gamePic = '', titleTag = 'h2', uid = 'ncu', split = false, bare = false }) {
   const lad = ladderOf(key);
   const def = defOf(key);
   const on = open && lad.stages[open - 1] ? open : lad.rec;
@@ -88,8 +88,9 @@ export function currPanel({ key, open = null, place = null, pair = null, gamePic
     if (!isOpen || split) return `<li class="${cls}">${btn}</li>`;
     return `<li class="${cls}">${btn}<div class="ncu-detail" id="${uid}-d${s.n}">${detail(key, s, lad, place, gamePic, pair)}</div></li>`;
   }).join('');
-  return `<section class="ncu" data-key="${key}" aria-labelledby="${uid}-h">
-    <div class="ncu-head"><${titleTag} class="n-t-card" id="${uid}-h">${esc(def.name)}</${titleTag}><span class="ncu-pos n-t-body">${esc(pos)}</span></div>
+  // bare: 안쪽 화면처럼 머리줄에 이름이 이미 있으면 '지금 4 / 6' 줄만
+  return `<section class="ncu${bare ? ' is-bare' : ''}" data-key="${key}" ${bare ? `aria-label="${esc(def.name)} 단계"` : `aria-labelledby="${uid}-h"`}>
+    <div class="ncu-head">${bare ? '' : `<${titleTag} class="n-t-card" id="${uid}-h">${esc(def.name)}</${titleTag}>`}<span class="ncu-pos n-t-body">${esc(pos)}</span></div>
     ${split ? `<div class="ncu-split"><ol class="ncu-rows">${rows}</ol><div class="ncu-detail ncu-pane" id="${uid}-d${on}">${detail(key, lad.stages[on - 1], lad, place, gamePic, pair)}</div></div>` : `<ol class="ncu-rows">${rows}</ol>`}
   </section>`;
 }
@@ -108,14 +109,19 @@ function detail(key, s, lad, place, gamePic, pairId) {
     ? nButton({ label, kind: 'main', href, block: true, cls: 'ncu-go', attrs: { 'data-go': n } })
     : nButton({ label, kind: 'main', block: true, disabled: true, cls: 'ncu-go' });
   const talkActs = key === 'talk' ? `<div class="ncu-acts">${nButton({ label: '다른 장소로', kind: 'white', icon: 'again', attrs: { 'data-reroll': '' } })}${nButton({ label: '내 상황 만들기', kind: 'white', href: '#/practice/my-situation' })}</div>` : '';
-  const chips = key === 'listen' && s.ready ? pairChips(n, lp, mix) : '';
-  return `${mix ? mixPic(n) : stagePic(key, n, lad, place, gamePic, lp)}${chips}
+  const own = key === 'listen' && s.ready ? ownPick(n, lp, mix) : '';
+  return `${mix ? mixPic(n) : stagePic(key, n, lad, place, gamePic, lp)}
     <p class="ncu-line n-t-body">${esc(line)}</p>
     ${why ? `<p class="ncu-why n-t-body">${lad.whyN ? ticks(lad, lad.whyN) : ''}<span>${esc(why)}</span></p>` : ''}
-    ${start}${talkActs}`;
+    ${start}${talkActs}${own}`;
 }
 
-/** 듣기: 이 단계의 다른 소리 짝을 바로 고르는 칩(예전 '듣기 단원' 화면의 짝 고르기를 창 안으로 옮겼다) */
+/** 듣기: 소리 짝 직접 고르기는 작은 선택지로만(접힘). 기본은 자동 섞기, 짝을 고른 상태면 펼쳐 둔다 */
+function ownPick(n, lp, mix) {
+  const chips = pairChips(n, lp, mix);
+  return chips ? `<details class="ncu-own"${mix ? '' : ' open'}><summary class="ncu-own__sum"><span>소주제 직접 고르기</span></summary>${chips}</details>` : '';
+}
+/** 듣기: 이 단계의 소리 짝 칩(맨 앞은 '자동 섞기') */
 function pairChips(n, lp, mix) {
   const ps = pairsOfStage(n);
   if (ps.length < 2) return '';
@@ -166,25 +172,4 @@ export function bindCurr(host, { get, set, onGo }) {
 /** 놀이 칸 아래 작은 눈금(지금 단계까지 채움). 기록이 적으면 빈 눈금 */
 export function gameTicks(total, at) {
   return `<span class="ncu-gtick" aria-hidden="true">${Array.from({ length: total }, (_, i) => `<i${i < at ? ' class="is-on"' : ''}></i>`).join('')}</span>`;
-}
-
-/**
- * 자세히 창(놀이 탭에서 쓰던 아래에서 올라오는 창을 연습 탭도 같이 쓴다). 폰은 아래 창, 태블릿·PC는 가운데 창(nd-curr.css).
- * key: 유형·놀이 열쇠, state: 처음 상태 {open, place, pair}, gamePic: 놀이 그림, from: 닫으면 돌아갈 단추,
- * onGo(state, n): 시작 단추를 누를 때, onClose(): 닫힐 때. 돌려주는 값 {close}
- */
-export function openCurrSheet({ key, title, state = {}, gamePic = '', from = null, onGo, onClose }) {
-  let st = { key, open: null, place: null, pair: null, ...state, gamePic };
-  const wide = window.matchMedia('(min-width: 1024px)'); // 창이 넓으면(PC·가로 태블릿) 두 칸(왼쪽 단계 목록, 오른쪽 펼친 단계)
-  const draw = () => currPanel({ ...st, uid: 'ncu-s', split: wide.matches });
-  const o = openPanel({ title, body: `<div class="ncu-sheetbody">${draw()}</div>`, width: 520, dim: true, onClose: () => { off(); wide.removeEventListener('change', onWide); from?.focus({ preventScroll: true }); onClose?.(); } });
-  o.over.classList.add('ncu-sheet');
-  const body = o.win.querySelector('.ncu-sheetbody');
-  const off = bindCurr(body, { get: () => st, set: (next) => { st = next; body.innerHTML = draw(); }, onGo });
-  const onWide = () => { body.innerHTML = draw(); }; wide.addEventListener('change', onWide);
-  // 칩 줄을 끝까지 밀면 오른쪽 흐림을 걷는다
-  body.addEventListener('scroll', (e) => { const r = e.target; if (r.classList?.contains('ncu-pairs')) r.classList.toggle('is-end', r.scrollLeft + r.clientWidth >= r.scrollWidth - 2); }, true);
-  // 작은 폰에서도 펼친 단계의 시작 단추가 처음부터 보이게 창 안을 내려 둔다
-  const go = body.querySelector('.ncu-go'); if (go) { const w = o.win; const gb = go.getBoundingClientRect(); const wb = w.getBoundingClientRect(); if (gb.bottom > wb.bottom - 16) w.scrollTop += gb.bottom - wb.bottom + 16; }
-  return { close: () => o.close(), get: () => st };
 }
