@@ -24,7 +24,9 @@
     "test:release": "node tools/release-lib.test.mjs",
     "release:android": "node tools/release-android.mjs",
     "assets:manifest": "node tools/make-asset-manifest.mjs",
+    "test:speakdrill": "node web/speak-rhythm.test.mjs && node web/speak-vowel.test.mjs",
     "test:situations": "node web/screens/situation-data.test.mjs && node web/screens/situation-input.test.mjs && node web/speak-heard.test.mjs",
+    "test:lipsent": "node web/lip-sentences.test.mjs && node web/talk-noise.test.mjs",
     "audit:situations": "node content/audit-situations.mjs"
   },
   "devDependencies": {

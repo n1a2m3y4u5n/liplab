@@ -48,6 +48,7 @@ ssh desk "powershell -NoProfile -Command \"Stop-ScheduledTask LIPLAB-api; Start-
 ## 백업·복구
 
 - 매일 03:30 `pg_dump`(압축 형식) → 검증 → 최근 7개만 보관 → lab-black(`cnsai@100.87.95.61`, `liplab-home-backup\`)으로 복사. 복사는 desk 전용 백업 키(lab-black 쪽에서 `restrict`, desk의 테일넷 IP에서만 허용)로 해요. 실패하면 `logs\backup-FAILED.txt` 또는 `logs\backup-copy-FAILED.txt`가 생기고 `status.ps1`이 경고해요.
+- 공지 사진(`notice-img\`, DB 밖)도 같은 작업에서 `backup\daily\notice-img-<시각>.zip`(+ `.sha256`, 최근 7개)으로 묶어 덤프와 함께 lab-black으로 복사해요. 사진이 없으면 묶지 않아요. 사진 묶기가 실패해도 DB 백업은 성공으로 치고 `logs\backup-photos-FAILED.txt`만 남겨요. 복구: `Expand-Archive <zip> C:\liplab-server\notice-img`.
 - 복구 연습: `restore-drill.ps1`이 최신 덤프를 **새 DB**(`liplab_restore_test`)에 복구 → 다른 포트(8010)에서 API를 켜 건강 확인·로그인 확인 → 시험 DB 삭제. 2026-12-14 연습: 복구 3초, 전체 8초, 복구본에서 로그인 성공.
 - 실제 복구 순서는 `backup-restore.md`와 같고, 새 DB에 먼저 복구한 뒤 `config`/`secrets\api.env`의 DB 주소를 바꿔 API를 켜요.
 

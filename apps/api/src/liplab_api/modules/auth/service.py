@@ -27,7 +27,7 @@ from ..learners.service import create_learner
 from ..privacy.service import record_consent
 from .models import AuthIdentity, AuthSession, LoginAttempt, User
 
-TERMS_VERSION = "2026-12-15"  # 이용약관·개인정보 처리방침 판(modules/legal/pages.py VERSIONS 의 key 와 같게)
+TERMS_VERSION = "2026-12-15-2"  # 이용약관·개인정보 처리방침 판(modules/legal/pages.py VERSIONS 의 key 와 같게)
 
 # A social sign-in that returns no email (Kakao without the email consent) still needs a unique, never-mailed address for
 # the account row. It is shown to nobody: user_out hides it and account deletion asks for DELETE_CONFIRM_WORD instead.
@@ -268,3 +268,115 @@ async def revoke_all(db: AsyncSession, user_id: uuid.UUID) -> int:
         update(AuthSession).where(AuthSession.user_id == user_id, AuthSession.revoked_at.is_(None)).values(revoked_at=utcnow())
     )
     return result.rowcount or 0
+
+
+async def change_password(ctx: Ctx, current_password: str, new_password: str) -> tuple[int, AuthSession | None, str | None]:
+    """Signed-in password change. Returns (other sessions revoked, new web session or None, its raw token or None).
+
+    The current password goes through ``verify_credentials`` so it counts toward the same login lock (5 per network,
+    50 per account per window) as a login: a stolen session cannot be used to guess the password here. The new password
+    follows the sign-up policy. Every other session of the user is revoked, which also kills their refresh tokens (rotate
+    refuses a revoked session) and access tokens (every request loads the session row). A web cookie session is replaced
+    by a fresh one (a copied cookie dies too); an app device keeps its session and tokens."""
+    p = ctx.principal
+    assert p is not None
+    user = p.user
+    if not user.password_hash:  # social-only account: the row is hidden in the app, nothing to change
+        raise AppError(409, "NO_PASSWORD")
+    email = await user_email(ctx, user)
+    # The policy is public, so check it before spending a lock attempt on the current password.
+    check_policy(new_password, None if is_placeholder_email(email) else email)
+    try:
+        await verify_credentials(ctx, email, current_password)
+    except AppError as exc:
+        if exc.code == "INVALID_CREDENTIALS":
+            raise AppError(403, "REAUTH_FAILED") from exc
+        raise
+    await ctx.db.commit()  # keep the cleared lock counters even if the change stops below
+    if hmac.compare_digest(current_password.encode(), new_password.encode()):
+        raise AppError(422, "SAME_PASSWORD")
+    new_hash = await ctx.state.passwords.hash(new_password)
+    now = utcnow()
+    async with ctx.state.user_locks.get(user.id):
+        user = await ctx.db.get(User, user.id)
+        assert user is not None
+        user.password_hash = new_hash
+        keep = p.session.id if p.session.client != "web" else None
+        q = update(AuthSession).where(AuthSession.user_id == user.id, AuthSession.revoked_at.is_(None))
+        if keep is not None:
+            q = q.where(AuthSession.id != keep)
+        result = await ctx.db.execute(q.values(revoked_at=now))
+        revoked = result.rowcount or 0
+        new_session: AuthSession | None = None
+        token: str | None = None
+        if keep is None:  # web: the old cookie is revoked above, hand this browser a fresh one
+            revoked = max(0, revoked - 1)
+            new_session, token = await create_session(ctx.db, ctx.settings, user.id, "web", request=ctx.request)
+        await ctx.db.commit()
+    await ctx.audit(
+        "auth.password_change", actor_id=user.id, target=f"user:{user.id}",
+        detail={"client": p.session.client, "revoked_others": revoked},
+    )
+    # No notice mail: no flow sends mail (사장님 결정 2026-12-14, tests/test_log_privacy.py).
+    return revoked, new_session, token
+
+
+# ---- forgotten password: a one-time link the operator hands over (no mail is sent by the server) ----------------------
+# The server sends no mail (사장님 결정 2026-12-14). Someone who forgot their password asks through 문의하기; the operator
+# checks the request came from the account's address, runs ``python -m liplab_api.tools.account reset-link <email>`` and
+# replies with the link from the support mailbox. The token needs no table: it is signed and bound to the current
+# password hash, so it stops working the moment the password changes (one use) and after ``RESET_TTL_H`` hours.
+RESET_PREFIX = "lpw1."
+RESET_TTL_H = 24
+
+
+def _reset_mac(settings: Settings, user: User, exp: int) -> str:
+    key = hmac.new(settings.bidx_key_bytes, b"liplab:password-reset", hashlib.sha256).digest()
+    bound = hashlib.sha256((user.password_hash or "").encode()).hexdigest()
+    msg = f"{user.id.hex}.{exp}.{bound}".encode()
+    return hmac.new(key, msg, hashlib.sha256).hexdigest()[:48]
+
+
+def make_reset_token(settings: Settings, user: User, now=None) -> str:  # noqa: ANN001
+    exp = int(((now or utcnow()) + timedelta(hours=RESET_TTL_H)).timestamp())
+    return f"{RESET_PREFIX}{user.id.hex}.{exp}.{_reset_mac(settings, user, exp)}"
+
+
+async def reset_user(db: AsyncSession, settings: Settings, token: str) -> User:
+    """The account a reset token names, or ``RESET_LINK_INVALID`` (wrong, expired, used, or account not active)."""
+    invalid = AppError(400, "RESET_LINK_INVALID")
+    if not token.startswith(RESET_PREFIX):
+        raise invalid
+    parts = token[len(RESET_PREFIX):].split(".")
+    if len(parts) != 3:
+        raise invalid
+    try:
+        uid = uuid.UUID(hex=parts[0])
+        exp = int(parts[1])
+    except ValueError:
+        raise invalid from None
+    if exp <= int(utcnow().timestamp()):
+        raise invalid
+    user = await db.get(User, uid)
+    if user is None or user.status != "active" or not user.password_hash:
+        raise invalid
+    if not hmac.compare_digest(parts[2], _reset_mac(settings, user, exp)):
+        raise invalid
+    return user
+
+
+async def reset_password(ctx: Ctx, token: str, new_password: str) -> None:
+    """Set a new password from a reset link; every session of the account is logged out."""
+    user = await reset_user(ctx.db, ctx.settings, token)
+    email = await user_email(ctx, user)
+    await ctx.db.commit()
+    check_policy(new_password, None if is_placeholder_email(email) else email)
+    new_hash = await ctx.state.passwords.hash(new_password)
+    async with ctx.state.user_locks.get(user.id):
+        user = await reset_user(ctx.db, ctx.settings, token)  # again under the lock: two tabs can't both use one link
+        user.password_hash = new_hash
+        n = await revoke_all(ctx.db, user.id)
+        bidx = user.email_bidx
+        await clear_attempts(ctx.db, bidx)  # the per-account login lock; the new password should work right away
+        await ctx.db.commit()
+    await ctx.audit("auth.password_reset", actor_id=user.id, target=f"user:{user.id}", detail={"revoked": n})

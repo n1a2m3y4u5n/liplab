@@ -26,7 +26,7 @@ TEXTS = Path(__file__).parent / "texts"
 
 @dataclass(frozen=True)
 class Version:
-    key: str  # "2026-12-15": the URL segment and the file suffix
+    key: str  # "2026-12-15" (같은 날 또 고치면 "2026-12-15-2"): the URL segment and the file suffix
     effective: date  # 시행일
     note: str = ""  # what changed, one line (shown in the history list)
 
@@ -49,13 +49,19 @@ class Doc:
 
 
 DOCS: dict[str, Doc] = {
-    "terms": Doc("terms", "이용약관", (Version("2026-12-15", date(2026, 12, 15), "처음 만든 약관"),)),
-    "privacy": Doc("privacy", "개인정보 처리방침", (Version("2026-12-15", date(2026, 12, 15), "처음 만든 처리방침"),)),
+    "terms": Doc("terms", "이용약관", (
+        Version("2026-12-15", date(2026, 12, 15), "처음 만든 약관"),
+        Version("2026-12-15-2", date(2026, 12, 15), "경미한 변경: 내 기록을 받는 방법을 앱의 내려받기 줄에서 문의하기 요청으로 바꿈"),
+    )),
+    "privacy": Doc("privacy", "개인정보 처리방침", (
+        Version("2026-12-15", date(2026, 12, 15), "처음 만든 처리방침"),
+        Version("2026-12-15-2", date(2026, 12, 15), "경미한 변경: 사용 기록 동의 철회 방법을 설정에서 문의하기로 바꾸고, 내 기록 받아 보기를 문의 요청으로 바꿈"),
+    )),
 }
 OTHER = {"terms": "privacy", "privacy": "terms"}
 
 _H2 = re.compile(r'<h2 id="([a-z0-9-]+)">(.*?)</h2>', re.S)
-_KEY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_KEY = re.compile(r"^\d{4}-\d{2}-\d{2}(-\d+)?$")  # 같은 날 다시 고치면 -2, -3 을 붙인다
 
 
 @cache
@@ -65,6 +71,12 @@ def _read(name: str) -> str:
 
 def _day(d: date) -> str:
     return f"{d.year}년 {d.month}월 {d.day}일"
+
+
+def _vday(v: Version) -> str:
+    """시행일 글자. 같은 날 다시 고친 판(-2 ...)은 '2판'을 붙여 구분한다"""
+    n = v.key.rsplit("-", 1)[1] if v.key.count("-") > 2 else ""
+    return f"{_day(v.effective)}{f' {n}판' if n else ''}"
 
 
 _TABLE = re.compile(r"<table>(.*?)</table>", re.S)
@@ -127,12 +139,12 @@ def render_doc(doc: Doc, v: Version) -> HTMLResponse:
     items = "".join(f'<li><a href="#{i}">{html.escape(t)}</a></li>' for i, t in toc(body))
     old = "" if is_current else (
         f'<p class="old" role="note">이 글은 지난 판이에요. 지금 적용되는 판은 '
-        f'<a href="/{doc.slug}">{_day(doc.current.effective)} 시행 {doc.title}</a>이에요.</p>'
+        f'<a href="/{doc.slug}">{_vday(doc.current)} 시행 {doc.title}</a>이에요.</p>'
     )
     history = f'<a href="/{doc.slug}/history">{"지난 판 보기" if len(doc.versions) > 1 else "판 기록"}</a>'
     head = (
         f'<div class="doc-head"><h1>{doc.title}</h1>'
-        f'<p class="meta"><span>시행일 <time datetime="{v.effective.isoformat()}">{_day(v.effective)}</time></span>'
+        f'<p class="meta"><span>시행일 <time datetime="{v.effective.isoformat()}">{_vday(v)}</time></span>'
         f'<span>{history}</span></p></div>{old}'
     )
     nav = f'<nav class="toc" aria-labelledby="toc-h"><h2 class="toc-h" id="toc-h">차례</h2><ol>{items}</ol></nav>'
@@ -142,7 +154,7 @@ def render_doc(doc: Doc, v: Version) -> HTMLResponse:
     other = DOCS[OTHER[doc.slug]]
     tail = f'<p class="next">함께 읽어 주세요: <a href="/{other.slug}">{other.title}</a></p>'
     intro_html = f'<div class="doc doc-intro">{intro}</div>' if intro.strip() else ""
-    return shell(doc.title, head + intro_html + nav + article + tail, current=doc.slug, desc=f"립랩 {doc.title} ({_day(v.effective)} 시행)")
+    return shell(doc.title, head + intro_html + nav + article + tail, current=doc.slug, desc=f"립랩 {doc.title} ({_vday(v)} 시행)")
 
 
 def render_history(doc: Doc) -> HTMLResponse:
@@ -150,7 +162,7 @@ def render_history(doc: Doc) -> HTMLResponse:
     for v in reversed(doc.versions):
         label = "지금 적용" if v == doc.current else "지난 판"
         href = f"/{doc.slug}" if v == doc.current else f"/{doc.slug}/{v.key}"
-        rows.append(f'<li><a href="{href}">{_day(v.effective)} 시행</a> <span class="tag">{label}</span>'
+        rows.append(f'<li><a href="{href}">{_vday(v)} 시행</a> <span class="tag">{label}</span>'
                     f'{f"<br><span class=\"note\">{html.escape(v.note)}</span>" if v.note else ""}</li>')
     body = (
         f'<div class="doc-head"><h1>{doc.title} 판 기록</h1>'

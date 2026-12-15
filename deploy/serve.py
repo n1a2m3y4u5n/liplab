@@ -14,6 +14,7 @@
     LIPLAB_APP_UPDATE_DIR 에 deploy/home/ota_tools.py 가 넣는다(저장소에는 없다). 앱 주소(LIPLAB_APP_ORIGINS)에 CORS 를 연다.
   위 세 경로는 쿠키 없이 받는 공개 파일이라 CORS 를 `*` 로 연다(작업 SEC: Cloudflare 가 Origin 별로 캐시를 나누지 못해서,
   앱 주소만 되비추면 캐시된 응답이 다른 쪽에 잘못 나간다). 이어받기(Range→206·Content-Range)·Content-Length·ETag 를 낸다.
+  /notice-img/<32hex>.(jpg|png|webp)  공지 사진(운영자 도구가 LIPLAB_NOTICE_IMAGES_DIR 에 넣는다, 저장소에는 없다). 같은 출처만.
   /dev-sound, /dev-lips 는 폴더가 있을 때만(지금 앱은 부르지 않는다)
 
 왜 바깥에서 가르나: API 쪽 EdgeMiddleware 는 모든 응답에 API 용 CSP(style-src 'self', 인라인 스타일 금지)와
@@ -37,6 +38,7 @@ from starlette.responses import PlainTextResponse, RedirectResponse, Response
 from starlette.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from liplab_api.config import resolve_api_path
 from liplab_api.main import create_app
 from liplab_api.security.ratelimit import hit_ip
 
@@ -138,6 +140,7 @@ _TTS = re.compile(r"^[0-9a-f]{16}\.(m4a|ogg)$")
 _GLB = re.compile(r"^[a-z0-9_-]+\.glb$")
 _MANIFEST = re.compile(r"^manifest\.json$")
 _UPDATE = re.compile(r"^(latest\.json|bundles/(?!\.)[0-9A-Za-z._-]{1,64}\.zip)$")
+_NOTICE_IMG = re.compile(r"^[0-9a-f]{32}\.(jpg|png|webp)$")
 _LIPS = re.compile(r"^[a-z0-9_-]+\.webp$")
 _SOUND = re.compile(r"^([0-9a-f]{16}\.(ogg|m4a)|noise/(ssn|babble)\.(ogg|m4a))$")
 
@@ -222,6 +225,8 @@ def build_app() -> ASGIApp:
         ("/dev-tts/", Static(DEV / "tts", name_ok=_TTS, cache=LONG, csp=csp, cors=cors)),
         ("/dev-sound/", Static(DEV / "sound", name_ok=_SOUND, cache=DAY, csp=csp)),
         ("/dev-lips/", Static(DEV / "lips", name_ok=_LIPS, cache=DAY, csp=csp)),
+        # 이름이 무작위라 같은 이름으로 내용이 바뀌지 않는다 → 길게 캐시. 앱(기기 안 주소)이 <img> 로 부르므로 CORS 는 필요 없다
+        ("/notice-img/", Static(resolve_api_path(api.state.settings.notice_images_dir), name_ok=_NOTICE_IMG, cache=LONG, csp=csp)),
     ]
 
     limiter = api.state.limiter

@@ -107,6 +107,8 @@ alembic/            마이그레이션(0001 초기 스키마, 0002 연습 기록
 | auth | POST | `/auth/logout-all` | `auth_logout_all` |
 | auth | GET | `/auth/sessions` | `auth_sessions` |
 | auth | DELETE | `/auth/sessions/{session_id}` | `auth_revoke_session` |
+| auth | POST | `/auth/password` (지금 비밀번호 확인 → 바꾸고 다른 기기 모두 로그아웃, 웹은 새 쿠키) | `auth_change_password` |
+| auth | POST | `/auth/password-reset/check` · `/auth/password-reset/confirm` (운영자가 보낸 한 번 쓰는 링크) | `auth_password_reset_check` · `auth_password_reset_confirm` |
 | learners | GET · POST | `/learners` | `learners_list` · `learners_create` |
 | learners | GET · PATCH · DELETE | `/learners/{learner_id}` | `learners_get` · `learners_update` · `learners_delete` |
 | hearing | GET · PUT | `/learners/{learner_id}/hearing-profile` | `hearing_get_profile` · `hearing_put_profile` |

@@ -78,10 +78,23 @@ check('고른 짝(pin)이면 그 짝의 단계', () => {
   assert.equal(l.rec, 5); assert.match(l.why, /고르신/);
 });
 
-check('입 모양: 준비 중 단계는 추천하지 않고 상태는 곧 열려요', () => {
+check('입 모양 3단계 문장 읽기: 열려 있고 주소가 있으며, 문장 답(sent)은 3단계 기록으로만 센다', () => {
   const l = ladderOf('lips', { events: [], rounds: [], profile: {}, now: NOW });
-  assert.equal(l.rec, 1); assert.equal(l.stages[2].state, 'soon'); assert.equal(l.stages[2].ready, false);
-  assert.equal(stageHref('lips', 3), ''); assert.equal(pickNote(l, 3), '곧 열려요. 지금은 다른 단계를 골라요.');
+  assert.equal(l.rec, 1); assert.equal(l.stages[2].ready, true); assert.notEqual(l.stages[2].state, 'soon');
+  assert.equal(stageHref('lips', 3), '#/practice/lipread/sentence'); assert.equal(startLabel('lips', 3), '문장 읽기 시작');
+  const ev = (sent, i, ok = true) => ({ kind: 'lips', item: 'x', ok, t: NOW - (i % 2) * DAY - i * 1000, ...(sent ? { sent: 1 } : {}) });
+  const events = [...Array.from({ length: 12 }, (_, i) => ev(true, i)), ev(false, 20, false)];
+  const l2 = ladderOf('lips', { events, rounds: [], profile: {}, now: NOW });
+  assert.equal(l2.stages[2].stat.n, 12); assert.equal(l2.stages[2].state, 'passed');
+  assert.equal(l2.stages[1].stat.n, 1); assert.equal(l2.stages[1].stat.ok, 0);
+});
+check('상황 대화 3단계 시끄러운 곳: 짧은 대화 + 소음 주소, 판 기록 2번이면 익숙해요', () => {
+  assert.equal(stageHref('talk', 3, { place: 'cafe', variant: 2 }), '#/practice/situation?place=cafe&len=short&v=2&noise=1');
+  assert.equal(stageHref('talk', 1, { place: 'cafe' }), '#/practice/situation?place=cafe&len=short&v=0');
+  assert.equal(startLabel('talk', 3, { placeName: '카페' }), '카페에서 시끄러운 곳 대화 시작');
+  logRound({ k: 'talk', s: 3, x: 'cafe' }, NOW - DAY); logRound({ k: 'talk', s: 3, x: 'bank' }, NOW - 1000);
+  const l = ladderOf('talk', { events: [], profile: {}, now: NOW });
+  assert.equal(l.stages[2].ready, true); assert.equal(l.stages[2].state, 'passed');
 });
 check('입 모양 비교: 서로 다른 4짝을 보면 다음(낱말 고르기)을 제안', () => {
   ['o-u', 'u-yu', 'ba-ma', 'ba-pa'].forEach((x, i) => logRound({ k: 'lips', s: 1, x }, NOW - DAY + i));
@@ -112,6 +125,21 @@ check('말하기: 목소리 공 1단계 판이 말하기 1단계 기록으로도
   logRound({ k: 'ball', s: 1 }, NOW - 2000); logRound({ k: 'ball', s: 1 }, NOW - 1000);
   const l = ladderOf('speak', { events: [], profile: {}, now: NOW });
   assert.equal(l.stages[0].state, 'passed'); assert.equal(l.rec, 2);
+});
+
+check('말하기: 길이와 박자·모음 만들기는 열려 있고, 판 기록으로 해 봤어요·익숙해요', () => {
+  const l0 = ladderOf('speak', { events: [], profile: {}, now: NOW });
+  assert.equal(l0.stages[2].ready, true); assert.equal(l0.stages[3].ready, true);
+  assert.equal(stageHref('speak', 3), '#/practice/speak/rhythm'); assert.equal(stageHref('speak', 4), '#/practice/speak/vowel');
+  logRound({ k: 'speak', s: 3, n: 5, ok: 3 }, NOW - 1000);
+  assert.equal(ladderOf('speak', { events: [], profile: {}, now: NOW }).stages[2].state, 'tried');
+  logRound({ k: 'speak', s: 3, n: 5, ok: 4 }, NOW - 500);
+  assert.equal(ladderOf('speak', { events: [], profile: {}, now: NOW }).stages[2].state, 'passed');
+});
+check('말하기: 박자·모음 문항 기록(sk)은 5단계 문장 수로 세지 않는다', () => {
+  const ev = [{ kind: 'speak', t: NOW - 3000, sk: 'rhythm' }, { kind: 'speak', t: NOW - 2000, sk: 'vowel' }, { kind: 'speak', t: NOW - 1000 }];
+  const l = ladderOf('speak', { events: ev, rounds: [], profile: {}, now: NOW });
+  assert.equal(l.stages[4].stat.tries, 1);
 });
 
 check('장소 자동: 안 해 본 곳 먼저, 최근 한 곳은 뒤로, 다른 장소로는 지금 곳을 뺀다', () => {

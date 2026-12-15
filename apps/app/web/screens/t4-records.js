@@ -189,7 +189,7 @@ const clock = (t) => { const d = new Date(t); const h = d.getHours(); return `${
 const KIND_NAME = { listen: '듣기', lips: '입 모양', speak: '말하기', talk: '상황 대화', review: '복습' };
 function attemptRow(a, i) {
   const quiz = a.kind !== 'talk' && a.kind !== 'speak';
-  const hear = a.kind === 'listen' || a.kind === 'review' ? `<button type="button" class="nr-q__btn is-icon" data-hear="${esc(a.answer)}" aria-label="${esc(a.answer)} 다시 듣기">${nIcon('listen', { size: 20 })}</button>` : '';
+  const hear = a.kind === 'listen' || a.kind === 'review' ? `<button type="button" class="nr-q__btn is-icon" data-hear="${esc(a.answer)}" aria-label="${esc(a.answer)} 다시 듣기">${nIcon('sound', { size: 22 })}</button>` : '';
   const keep = a.ok || !quiz ? '' : `<button type="button" class="nr-q__btn" data-keep="${esc(`${a.answer} / ${a.picked}`)}">복습에 담기</button>`;
   let text;
   if (a.kind === 'talk') text = (a.turns || []).filter((x) => x.who === 'me').map((x) => x.text).join(' / ') || a.shown;
@@ -206,7 +206,7 @@ function sessionHtml(g) {
   const name = KIND_NAME[g.kind] || g.kind;
   const where = [g.where && g.where !== name ? g.where : '', g.step].filter(Boolean).join(' · ');
   const n = g.items.length; const okN = g.items.filter((x) => x.ok).length;
-  const res = g.kind === 'speak' ? `문장 ${n}개를 말했어요` : g.kind === 'talk' ? `대화 ${n}번을 주고받았어요` : `${n}문항 중 ${okN}개 맞혔어요`;
+  const res = g.kind === 'speak' ? (g.step === '길이와 박자' ? `박자 ${n}개를 해 봤어요` : g.step === '모음 만들기' ? `모음 ${n}개를 내 봤어요` : `문장 ${n}개를 말했어요`) : g.kind === 'talk' ? `대화 ${n}번을 주고받았어요` : `${n}문항 중 ${okN}개 맞혔어요`;
   const verb = g.kind === 'lips' ? '봤어요' : '들었어요';
   const miss = QUIZ.has(g.kind) ? [...new Map(g.items.filter((x) => !x.ok && x.picked && x.picked !== x.answer).map((x) => [`${x.answer}/${x.picked}`, x])).values()].slice(0, 3) : [];
   return `<details class="nr-ses"><summary>

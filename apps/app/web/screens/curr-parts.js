@@ -59,7 +59,7 @@ export function currPanel({ key, open = null, place = null, gamePic = '', titleT
     const here = !lad.learning && lad.here === s.n;
     const start = lad.learning && lad.start === s.n;
     const rec = lad.rec === s.n;
-    const word = here ? (rec ? '지금 여기 · 추천' : '지금 여기') : start ? (rec ? '시작 위치 · 추천' : '시작 위치') : rec ? '추천' : !s.ready ? STATE_WORD.soon : s.state === 'passed' ? STATE_WORD.passed : relTag(lad, s.n);
+    const word = here ? (rec ? '지금 여기 · 추천' : '지금 여기') : start ? (rec ? '시작 위치 · 추천' : '시작 위치') : rec ? '추천' : !s.ready ? STATE_WORD.soon : s.state === 'passed' ? STATE_WORD.passed : s.state === 'tried' ? STATE_WORD.tried : relTag(lad, s.n);
     const mark = here || start ? `<span class="ncu-doka${start ? ' is-start' : ''}" aria-hidden="true">${doka({ size: 30, blink: false, label: '' })}</span>` : '';
     const cls = `ncu-row${isOpen ? ' is-open' : ''}${s.ready ? '' : ' is-soon'}${s.state === 'passed' ? ' is-passed' : ''}${rec ? ' is-rec' : ''}`;
     const btn = `<button type="button" class="ncu-row__btn" data-stage="${s.n}" aria-expanded="${isOpen}" aria-controls="${uid}-d${s.n}"><span class="ncu-n n-num" aria-hidden="true">${s.state === 'passed' ? nIcon('check', { cls: 'ncu-n__ok' }) : s.n}</span><span class="ncu-name"><span class="sr-only">${s.n}단계 </span>${esc(s.name)}</span>${word ? `<span class="ncu-state${rec ? ' is-rec' : ''}">${mark}<span>${esc(word)}</span></span>` : ''}</button>`;

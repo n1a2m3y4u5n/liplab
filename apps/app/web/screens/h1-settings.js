@@ -6,14 +6,12 @@ import { status as notifyStatus, enable as notifyEnable, disable as notifyDisabl
 import { haptic } from '../motion.js';
 import { applyLearning } from '../learn-store.js';
 import authClient from '../auth-client.js';
-import { nsHead, nsRow, nsSwitchRow, sizeName, bindPrefs, askChoice, userName } from './nd-settings.js';
+import { nsHead, nsRow, nsSwitchRow, sizeName, bindPrefs, userName } from './nd-settings.js';
 import { versionLine, mountVersion } from './s7-version.js';
 import { listTickets } from '../support-client.js';
 import { hasNewAnswer } from '../feedback-store.js';
 import { isExhibit } from '../exhibit.js';
 import { devNow } from '../review.js';
-import { usage } from '../usage-log.js';
-import { USAGE_OPTIONS, usageLabel, applyUsageLevel } from '../usage-consent.js';
 
 export const nd = true;
 
@@ -30,7 +28,6 @@ const rows = () => [
   { icon: 'homework', label: '숙제', href: '#/settings/homework' },
   { icon: 'plan', label: '요금제', href: '#/settings/plans' },
   { icon: 'help', label: '문의하기', href: '#/help/contact?from=/settings', dot: newAnswer },
-  { icon: 'report', label: '사용 기록 보내기', note: usageLabel(usage.level()), id: 'h1-usage' }, // 버튼: 누르면 고르는 창
 ];
 const rowHtml = (r) => nsRow(r).replace('</span>', `</span>${r.dot ? '<span class="fb-dot" aria-hidden="true"></span><span class="sr-only">새 답이 있어요</span>' : ''}`)
   + (r.label === '요금제' ? nsSwitchRow({ label: '출시 소식 한 번 받기', on: !!get('launchNews', false), id: 'h1-news' }) : ''); // 요금제 소개는 바로 열리고, 소식 받기는 이 줄 바로 아래
@@ -38,7 +35,7 @@ const rowHtml = (r) => nsRow(r).replace('</span>', `</span>${r.dot ? '<span clas
 /** 스위치 아래 한 줄 안내(굵은 이름 + 작은 설명 줄이 아니라 따로 놓은 한 줄) */
 function bellNote() {
   if (bell.perm === 'denied' || bellDenied) {
-    return `<p class="ns-bellnote n-t-body" role="status">알림이 꺼져 있어요. 설정에서 켤 수 있어요.</p>${bell.kind === 'native' ? nButton({ label: '설정 열기', id: 'h1-os', cls: 'ns-bellnote__btn' }) : ''}`;
+    return `<p class="ns-bellnote n-t-body" role="status">${bell.kind === 'native' ? '휴대폰 설정에서 알림이 꺼져 있어요.' : '브라우저가 알림을 막고 있어요. 주소창 왼쪽 아이콘을 눌러 알림을 허용해 주세요.'}</p>${bell.kind === 'native' ? nButton({ label: '설정 열기', id: 'h1-os', cls: 'ns-bellnote__btn' }) : ''}`;
   }
   if (bell.kind === 'none') return '<p class="ns-bellnote n-t-body" role="status">이 브라우저는 알림을 지원하지 않아요. 앱에서 받을 수 있어요.</p>';
   if (bell.kind === 'web') return '<p class="ns-bellnote n-t-body" role="status">앱에서 잘 와요. 웹은 이 화면을 열어 둔 동안만 알려 드려요.</p>';
@@ -94,10 +91,6 @@ export function mount(root, ctx) {
     await refresh(); paint('#h1-bell');
   };
   const onClick = async (e) => {
-    if (e.target.closest('#h1-usage')) {
-      askChoice({ title: '사용 기록 보내기', options: USAGE_OPTIONS, value: usage.level() === 'pending' ? 'off' : usage.level(), onSave: async (v) => { await applyUsageLevel(v); haptic('ok'); const note = root.querySelector('#h1-usage .ns-row__note'); if (note) note.textContent = usageLabel(usage.level()); } });
-      return;
-    }
     if (e.target.closest('#h1-os')) { await openOsSettings(); return; }
     if (e.target.closest('#h1-feedback')) { haptic('select'); import('../feedback-ui.js').then((m) => m.openFeedbackSheet({ entry: 'menu' })); return; }
     if (e.target.closest('#h1-rv')) {

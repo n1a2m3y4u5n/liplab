@@ -681,10 +681,21 @@ function makeHairPhysicalMaterial(THREE, srcMat, tanMap, { softPass = false } = 
     alphaTest: softPass ? 0.02 : 0.34,
     opacity: softPass ? 0.92 : 1.0,
   });
+  for (const t of [mat.map, mat.normalMap, tanMap]) if (t) { t.anisotropy = Math.max(t.anisotropy || 1, 8); t.needsUpdate = true; }
 
   mat.customProgramCacheKey = () => `liplab-kajiya-hair-${softPass ? 'soft' : 'core'}-${tanMap ? 1 : 0}`;
   mat.onBeforeCompile = (shader) => {
     if (tanMap) shader.uniforms.uHairTanMap = { value: tanMap };
+    if (!softPass) {
+      // 머리카락 끝 톱니(2026-12-15): 가닥 알파 질감이 거칠어 그대로 자르면 끝이 톱니·점으로 갈라진다. 알파만 한 단계 흐린 밉맵에서 읽어 잘라 낸다(alphaToCoverage는 점박이가 돼 버려 쓰지 않음)
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <alphatest_fragment>',
+        `#ifdef USE_ALPHATEST
+        float hairA = texture2D( map, vMapUv, 1.25 ).a;
+        if ( hairA < alphaTest ) discard;
+        #endif`,
+      );
+    }
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <common>',
       `#include <common>

@@ -1,5 +1,5 @@
 // S6 · 계정 (피그마 '설정' 확정 화면)
-// 내 정보 · 비밀번호 · 내 기록 내려받기 · 약관(로그인 방식 연결·끊기는 같은 화면 안에 바로), 오른쪽에 로그인한 기기와 탈퇴하기.
+// 내 정보 · 비밀번호 · 약관(로그인 방식 연결·끊기는 같은 화면 안에 바로), 오른쪽에 로그인한 기기와 탈퇴하기.
 // 서버 일은 auth-client 가 그대로 한다. ?view=terms 는 약관과 개인정보 안내, ?state=sample 은 서버 없이 보는 본보기.
 import { nButton, nField, nIcon, nMePhoto, setShellUser, esc, loginProvider } from '../nd.js';
 import { toast } from '../components.js';
@@ -46,7 +46,9 @@ function sample() {
 
 /** 이메일 없는 소셜 계정의 탈퇴 확인 낱말(서버 auth.service.DELETE_CONFIRM_WORD 와 같아야 함) */
 const WORD = '삭제';
-const card = (name, mail, provider = '') => `<section class="ns-acct" aria-label="내 계정">${nMePhoto('ns-acct__photo', provider)}<div class="ns-acct__text"><h2 class="ns-acct__name n-t-title">${esc(name)}</h2>${mail ? `<p class="ns-acct__mail">${esc(mail)}</p>` : ''}</div></section>`;
+/** 위 카드 제목: 정한 이름, 없으면 '내 계정'(가린 이메일을 큰 제목으로 쓰면 줄이 끊기고 밑 이메일과 겹쳐 보임) */
+const acctTitle = (u) => { const n = (u?.displayName || '').trim(); return n && n !== '나' ? n : '내 계정'; };
+const card = (name, mail, provider = '') => `<section class="ns-acct" aria-label="내 계정">${nMePhoto('ns-acct__photo', provider)}<div class="ns-acct__text"><h2 class="ns-acct__name n-t-title">${esc(name)}</h2>${mail ? `<p class="ns-acct__mail">${esc(mail).replace('@', '<wbr>@')}</p>` : ''}</div></section>`;
 const TERMS_ROW = nsRow({ label: '약관과 개인정보 안내', href: '#/settings/account?view=terms' });
 
 
@@ -63,8 +65,8 @@ function loginRows(s) {
 
 function signedIn(s) {
   return `<div class="ns-two">
-    <div class="ns-col">${card(authClient.formatAccountLabel(s.user), s.user.email, s.identities?.[0]?.provider || s.user.providers?.[0] || '')}
-      <div class="ns-rows ns-acct-rows">${nsRow({ label: '내 정보 변경', attrs: { 'data-do': 'info' } })}${s.hasPassword ? nsRow({ label: '비밀번호 변경', attrs: { 'data-do': 'password' } }) : ''}${nsRow({ label: '내 기록 내려받기', attrs: { 'data-do': 'export' } })}${TERMS_ROW}</div>${s.loading ? '' : loginRows(s)}</div>
+    <div class="ns-col">${card(acctTitle(s.user), s.user.email, s.identities?.[0]?.provider || s.user.providers?.[0] || '')}
+      <div class="ns-rows ns-acct-rows">${nsRow({ label: '이름 바꾸기', attrs: { 'data-do': 'info' } })}${s.hasPassword ? nsRow({ label: '비밀번호 변경', attrs: { 'data-do': 'password' } }) : ''}${TERMS_ROW}</div>${s.loading ? '' : loginRows(s)}</div>
     <section class="ns-group ns-dev" aria-labelledby="s6-dev"><h2 class="n-t-card" id="s6-dev">로그인한 기기</h2>
       <div class="ns-rows">${s.sessions.map((d) => {
         const name = deviceName(d);
@@ -102,6 +104,20 @@ async function saveName(displayName) {
 
 const pwField = (label, id, ac) => `<div class="ns-pw">${nField({ label, id, type: 'password', attrs: { autocomplete: ac } }).replace('</div>', `<button type="button" class="ns-pw__see" data-see="${id}" aria-label="${esc(label)} 보기">보기</button></div>`)}</div>`;
 
+// 비밀번호 변경 실패를 어느 칸에 어떤 말로 보여 줄지
+const WEAK = { length: '8자 이상 적어 주세요', common: '너무 흔한 비밀번호예요. 다른 걸 적어 주세요', email: '이메일과 다른 비밀번호를 적어 주세요', repetitive: '같은 글자가 너무 많아요. 섞어서 적어 주세요' };
+function pwError(err) {
+  const code = err?.code;
+  if (code === 'REAUTH_FAILED') return ['cur', '지금 비밀번호가 맞지 않아요'];
+  if (code === 'WEAK_PASSWORD') return ['new', WEAK[err.extra?.reason] || '다른 비밀번호를 적어 주세요'];
+  if (code === 'SAME_PASSWORD') return ['new', '지금 비밀번호와 다르게 적어 주세요'];
+  if (code === 'ACCOUNT_LOCKED') return ['', '틀린 시도가 많았어요. 15분 뒤에 다시 해 주세요'];
+  if (code === 'RATE_LIMITED') return ['', '요청이 많아요. 잠시 뒤에 다시 해 주세요'];
+  if (err?.serverDown) return ['', typeof navigator !== 'undefined' && navigator.onLine === false ? '인터넷에 연결되지 않았어요. 연결한 뒤 다시 해 주세요' : '지금은 바꿀 수 없어요. 잠시 뒤에 다시 해 주세요'];
+  if (code === 'UNAUTHENTICATED') return ['', '로그인이 끝났어요. 다시 로그인한 뒤 바꿔 주세요'];
+  return ['', authClient.errorMessage(err)];
+}
+
 export function mount(root, ctx) {
   if (isTerms(ctx)) return bindFolds(root);
   const host = root.querySelector('#s6-root');
@@ -132,15 +148,14 @@ export function mount(root, ctx) {
   /* 창 */
   function infoWin() {
     const o = nsAsk({
-      form: true, title: '내 정보 변경',
-      body: `${nField({ label: '이름', id: 's6-name', value: (s.user.displayName || '').trim(), attrs: { maxlength: 40, autocomplete: 'name' } })}${s.user.email ? nField({ label: '이메일', id: 's6-mail', type: 'email', value: s.user.email, attrs: { autocomplete: 'email' } }) : ''}${askError()}`,
+      form: true, title: '이름 바꾸기',
+      body: `${nField({ label: '이름', id: 's6-name', value: (s.user.displayName || '').trim(), attrs: { maxlength: 40, autocomplete: 'name' } })}${s.user.email ? `<div class="n-field ns-mailro"><span class="n-field__label">로그인 이메일</span><span class="ns-mailro__v">${esc(s.user.email)}</span></div>` : ''}${askError()}`,
       actions: [{ label: '취소' }, {
         label: '저장하기', keepOpen: true,
         onClick: async (e, close) => {
-          const nameIn = o.win.querySelector('#s6-name'); const mailIn = o.win.querySelector('#s6-mail'); const name = nameIn.value.trim();
-          setFieldError(nameIn, ''); if (mailIn) setFieldError(mailIn, ''); setAskError(o.win, '');
+          const nameIn = o.win.querySelector('#s6-name'); const name = nameIn.value.trim();
+          setFieldError(nameIn, ''); setAskError(o.win, '');
           if (!name) { setFieldError(nameIn, '이름을 적어 주세요'); nameIn.focus(); return; }
-          if (mailIn && mailIn.value.trim() !== s.user.email) { setFieldError(mailIn, '이메일은 아직 바꿀 수 없어요'); mailIn.focus(); return; } // 서버에 이메일 바꾸기가 아직 없다
           if (name === (s.user.displayName || '').trim()) { close(); return; }
           if (sampleStop()) { close(); return; }
           const b = e.target.closest('button'); b.disabled = true;
@@ -155,13 +170,27 @@ export function mount(root, ctx) {
       body: `${pwField('지금 비밀번호', 's6-pw', 'current-password')}${pwField('새 비밀번호 (8자 이상)', 's6-new', 'new-password')}${askError()}`,
       actions: [{ label: '취소' }, {
         label: '저장하기', keepOpen: true,
-        onClick: () => {
+        onClick: async (e, close) => {
           const a = o.win.querySelector('#s6-pw'); const b = o.win.querySelector('#s6-new');
           setFieldError(a, ''); setFieldError(b, ''); setAskError(o.win, '');
           if (!a.value) { setFieldError(a, '지금 비밀번호를 적어 주세요'); a.focus(); return; }
           if (b.value.length < 8) { setFieldError(b, '8자 이상 적어 주세요'); b.focus(); return; }
-          // 로그인한 채로 비밀번호를 바꾸는 길이 서버에 아직 없다. 적은 글은 어디로도 보내지 않는다.
-          setAskError(o.win, '비밀번호는 아직 여기서 바꿀 수 없어요');
+          if (b.value === a.value) { setFieldError(b, '지금 비밀번호와 다르게 적어 주세요'); b.focus(); return; }
+          if (sampleStop()) { close(); return; }
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) { setAskError(o.win, '인터넷에 연결되지 않았어요. 연결한 뒤 다시 해 주세요'); return; }
+          const btn = e.target.closest('button'); btn.disabled = true;
+          try {
+            const r = await authClient.changePassword({ currentPassword: a.value, newPassword: b.value });
+            close(); haptic('ok');
+            ok(r?.signedOutOthers ? '비밀번호를 바꿨어요. 다른 기기에서는 로그아웃됐어요' : '비밀번호를 바꿨어요');
+            await refresh();
+          } catch (err) {
+            btn.disabled = false;
+            const [field, text] = pwError(err);
+            if (field === 'cur') { setFieldError(a, text); a.focus(); a.select?.(); }
+            else if (field === 'new') { setFieldError(b, text); b.focus(); }
+            else setAskError(o.win, text);
+          }
         },
       }],
     });
@@ -172,10 +201,6 @@ export function mount(root, ctx) {
       b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/(보기|숨기기)$/, b.textContent)); i.focus();
     });
   }
-  const exportWin = () => nsAsk({
-    title: '내 기록을 내려받을까요?', text: '파일 하나로 저장돼요.\n녹음은 들어 있지 않아요.',
-    actions: [{ label: '취소' }, { label: '내려받기', onClick: async () => { if (sampleStop()) return; try { await authClient.exportData(); ok('내려받았어요'); } catch (err) { bad(err); } } }],
-  });
   const outWin = (b) => {
     const cur = !!b.dataset.cur;
     const name = b.dataset.name;
@@ -221,7 +246,7 @@ export function mount(root, ctx) {
     title: '이 기기의 기록을 지울까요?', text: '이 기기에 저장된 설정과\n연습 기록이 지워져요.',
     actions: [{ label: '그대로 두기' }, { label: '지우기', onClick: () => { try { localStorage.removeItem('liplab.dc1.v1'); } catch { /* 저장소 없음 */ } resetLearning(); applyPrefs(); ok('기록을 지웠어요'); } }],
   });
-  const WINS = { info: infoWin, password: passwordWin, export: exportWin, leave: leaveWin, wipe: wipeWin };
+  const WINS = { info: infoWin, password: passwordWin, leave: leaveWin, wipe: wipeWin };
   const onClick = async (e) => {
     const out = e.target.closest('[data-out]'); if (out) { outWin(out); return; }
     const link = e.target.closest('[data-link]'); const cut = e.target.closest('[data-unlink]');
