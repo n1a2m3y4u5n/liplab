@@ -23,15 +23,19 @@
 
 /* ---------- 길이와 박자: 소리마다 화면 폭 회색 트랙 한 줄 ---------- */
 .nrhy-title .nrhy-now { color: var(--n-blue); }
-.nrhy-stage { justify-content: center; } /* 트랙들은 남은 높이 가운데 */
-.nrhy-bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px; width: 100%; }
+.nrhy-stage { flex: 1 1 auto; min-height: 0; justify-content: center; } /* 트랙들은 남은 높이 가운데 */
+/* 폰·태블릿: 무대는 단추 자리를 뺀 남은 높이만 갖고, 줄이 많으면 줄 높이가 줄어든다 */
+.nrhy .n-stage { flex: 1 1 0; min-height: 0; }
+.nrhy-bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; gap: 20px; width: 100%; flex: 1 1 auto; min-height: 0; }
+/* 줄 높이는 남은 높이를 나눠 갖는다: 줄이 적을수록 두껍게(최대 96px), 모자라면 최소 높이까지 */
+.nrhy-bar { flex: 0 1 96px; min-height: 72px; }
 .nrhy-bar { display: grid; grid-template-columns: 40px calc(var(--n-fs-card) * 2.4) minmax(0, 1fr); align-items: center; gap: 10px; }
 .nrhy-bar__mark { width: 40px; height: 40px; border-radius: var(--n-r-full); display: grid; place-items: center; }
 .nrhy-bar__mark:empty { visibility: hidden; }
 .nrhy-bar__mark .n-ico { width: 24px; height: 24px; }
 .nrhy-bar.is-ok .nrhy-bar__mark { background: var(--n-right); color: var(--n-ink-on); }
 .nrhy-bar:is(.is-long, .is-short, .is-miss) .nrhy-bar__mark { background: var(--n-line); color: var(--n-ink); }
-.nrhy-bar__box { position: relative; height: 72px; border-radius: var(--n-r-full); background: var(--n-screen); box-shadow: inset 0 0 0 2px var(--n-line-input); overflow: hidden; }
+.nrhy-bar__box { position: relative; height: 100%; align-self: stretch; border-radius: var(--n-r-full); background: var(--n-screen); box-shadow: inset 0 0 0 2px var(--n-line-input); overflow: hidden; }
 .nrhy-bar__fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--fill, 0) * 100%); background: var(--n-blue); border-radius: var(--n-r-full); }
 .nrhy-bar__end { position: absolute; top: 0; bottom: 0; left: calc(var(--end) * 100%); width: 6px; margin-left: -3px; border-radius: 3px; background: var(--n-ink); }
 .nrhy-bar__name { color: var(--n-ink); font-size: var(--n-fs-card); font-weight: 700; line-height: 1.2; white-space: nowrap; }
@@ -78,6 +82,6 @@
   .nvow-map { width: min(100%, 520px); }
 }
 /* 폰: 트랙 높이 64px, 글자 크게(200%)여도 트랙 안 글자는 한 줄 */
-@media (max-width: 599.98px) { .nrhy-bar__box { height: 64px; } .nrhy-bar { grid-template-columns: 32px calc(min(var(--n-fs-card), 24px) * 2.4) minmax(0, 1fr); gap: 8px; } .nrhy-bar__mark { width: 32px; height: 32px; } .nrhy-bar__mark .n-ico { width: 20px; height: 20px; } .nrhy-bar__name { font-size: min(var(--n-fs-card), 24px); } }
+@media (max-width: 599.98px) { .nrhy-bar { min-height: 64px; } .nrhy-bar { grid-template-columns: 32px calc(min(var(--n-fs-card), 24px) * 2.4) minmax(0, 1fr); gap: 8px; } .nrhy-bar__mark { width: 32px; height: 32px; } .nrhy-bar__mark .n-ico { width: 20px; height: 20px; } .nrhy-bar__name { font-size: min(var(--n-fs-card), 24px); } }
 /* PC: 박자 화면 오른쪽은 말하기 자리 하나뿐이라 세로 가운데 */
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .nrhy .n-choose { justify-content: center; } }
