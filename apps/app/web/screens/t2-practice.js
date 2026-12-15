@@ -28,7 +28,7 @@ function tile(key) {
   const where = lad?.here ? `, 지금 ${lad.here}단계` : '';
   return `<button type="button" class="npl-cell ncu-cell" data-theme="${key}" aria-haspopup="dialog" style="grid-area:${key}"><span class="npl-cell__pic" aria-hidden="true">${art(THEMES[key].art)}</span><span><span class="npl-cell__name">${esc(NAME[key])}</span><span class="sr-only">${esc(where)}, 단계 고르기</span>${lad ? gameTicks(lad.total, lad.learning ? 0 : (lad.here ?? lad.total)) : ''}</span></button>`;
 }
-const review = () => `<a class="npl-cell ncu-cell is-wide" href="#/practice/review" style="grid-area:review"><span class="npl-cell__pic" aria-hidden="true">${art('review', 'xMidYMin')}</span><span><span class="npl-cell__name">틀린 것 복습</span></span></a>`;
+const review = () => `<a class="npl-cell ncu-cell is-wide" href="#/practice/review" style="grid-area:review"><span class="npl-cell__pic" aria-hidden="true">${art('review', 'xMidYMin')}</span><span><span class="npl-cell__name">틀린 것 복습</span><span class="ncu-gtick is-blank" aria-hidden="true"></span></span></a>`;
 
 let firstOpen = null;
 export function render(ctx) {
