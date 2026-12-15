@@ -325,7 +325,7 @@ html[data-reduce-motion="true"] :is(.nf-loud__move, .nf-loud__bar, .nf-hear__tim
 }
 /* 로그인 첫 화면(폰): 파도 장면을 화면 높이에 맞춰 키우고 로고를 단추와 떼어, 아래 빈칸·로고 붙음 없앰(사장님 지적 12-15) */
 @media (max-width: 599px) {
-  .nf-auth.is-start .nf-wave { height: clamp(287px, 46dvh, 420px); }
+  .nf-auth.is-start .nf-wave { height: clamp(220px, min(46dvh, calc(100dvh - 440px)), 420px); }
   .nf-auth.is-start .nf-auth__side { padding-top: 28px; }
   .nf-auth.is-start .nf-auth__top > .nf-logo { margin: 0 0 14px; }
 }
