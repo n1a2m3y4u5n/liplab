@@ -92,6 +92,7 @@ body:has(.ns-page) .toast { min-width: min(350px, calc(100vw - 40px)); }
 .ns-me__photo.n-photo { width: 64px; height: 64px; }
 .ns-me__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .ns-me__name { overflow-wrap: anywhere; }
+.ns-me__name.is-mail { font-size: var(--n-fs-body); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
 .ns-me__more { color: var(--n-ink-sub); width: 20px; height: 20px; }
 @media (hover: hover) { a.ns-me:hover { background: var(--n-line); } }
 @media (min-width: 600px) { .ns-me { gap: 20px; padding: 20px; border-radius: var(--n-r-card); } .ns-me__photo.n-photo { width: 96px; height: 96px; } .ns-me__more { width: 24px; height: 24px; } }
@@ -208,6 +209,7 @@ button.ns-tile__value .n-ico { width: 16px; height: 16px; color: var(--n-ink-sub
 .ns-acct__photo.n-photo { width: 64px; height: 64px; }
 .ns-acct__text { flex: 1; min-width: 0; }
 .ns-acct__name { overflow-wrap: anywhere; }
+.ns-acct__name.is-mail { font-size: var(--n-fs-body); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
 .ns-acct__mail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--n-ink-sub); font-size: var(--n-fs-sub); font-weight: 500; line-height: 1.4; letter-spacing: -0.02em; }
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .ns-acct { gap: 20px; padding: 32px; } .ns-acct__photo.n-photo { width: 96px; height: 96px; } .ns-acct__mail { font-size: var(--n-fs-body); line-height: 1.55; letter-spacing: -0.025em; } }
 .ns-acct-rows .ns-row { min-height: 64px; }

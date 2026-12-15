@@ -6,14 +6,12 @@ import { status as notifyStatus, enable as notifyEnable, disable as notifyDisabl
 import { haptic } from '../motion.js';
 import { applyLearning } from '../learn-store.js';
 import authClient from '../auth-client.js';
-import { nsHead, nsRow, nsSwitchRow, sizeName, bindPrefs, askChoice, userName } from './nd-settings.js';
+import { nsHead, nsRow, nsSwitchRow, sizeName, bindPrefs, userName } from './nd-settings.js';
 import { versionLine, mountVersion } from './s7-version.js';
 import { listTickets } from '../support-client.js';
 import { hasNewAnswer } from '../feedback-store.js';
 import { isExhibit } from '../exhibit.js';
 import { devNow } from '../review.js';
-import { usage } from '../usage-log.js';
-import { USAGE_OPTIONS, usageLabel, applyUsageLevel } from '../usage-consent.js';
 
 export const nd = true;
 
@@ -30,7 +28,6 @@ const rows = () => [
   { icon: 'homework', label: '숙제', href: '#/settings/homework' },
   { icon: 'plan', label: '요금제', href: '#/settings/plans' },
   { icon: 'help', label: '문의하기', href: '#/help/contact?from=/settings', dot: newAnswer },
-  { icon: 'report', label: '사용 기록 보내기', note: usageLabel(usage.level()), id: 'h1-usage' }, // 버튼: 누르면 고르는 창
 ];
 const rowHtml = (r) => nsRow(r).replace('</span>', `</span>${r.dot ? '<span class="fb-dot" aria-hidden="true"></span><span class="sr-only">새 답이 있어요</span>' : ''}`)
   + (r.label === '요금제' ? nsSwitchRow({ label: '출시 소식 한 번 받기', on: !!get('launchNews', false), id: 'h1-news' }) : ''); // 요금제 소개는 바로 열리고, 소식 받기는 이 줄 바로 아래
@@ -56,7 +53,7 @@ export function render() {
   return `<div class="n-page ns-page ns-home">
     <h1 class="sr-only">프로필과 설정</h1>
     ${nsHead({ back: '#/today' })}
-    <a class="ns-me" href="#/settings/account">${nMePhoto('ns-me__photo', loginProvider(authClient.getCachedSession()))}<span class="ns-me__text"><strong class="ns-me__name n-t-title" id="h1-name">${esc(userName())}</strong><span class="n-t-sub n-c-sub">내 계정 보기</span></span>${nIcon('more', { cls: 'ns-me__more' })}</a>
+    <a class="ns-me" href="#/settings/account">${nMePhoto('ns-me__photo', loginProvider(authClient.getCachedSession()))}<span class="ns-me__text"><strong class="ns-me__name n-t-title${userName().includes('@') ? ' is-mail' : ''}" id="h1-name">${esc(userName())}</strong><span class="n-t-sub n-c-sub">내 계정 보기</span></span>${nIcon('more', { cls: 'ns-me__more' })}</a>
     ${isExhibit() ? '' : `<button type="button" class="ns-feedback" id="h1-feedback">${nIcon('inquiry')}<span>의견 보내기</span></button>`}
     <div class="ns-two">
       <section class="ns-col" aria-label="바로 바꾸기"><div class="ns-tiles" id="h1-tiles">${tiles()}</div><div id="h1-bellnote" class="ns-bellbox">${bellNote()}</div>${DEV() ? nButton({ label: '1분 뒤 알림 시험(개발용)', id: 'h1-dev', cls: 'ns-bellnote__btn' }) : ''}</section>
@@ -94,10 +91,6 @@ export function mount(root, ctx) {
     await refresh(); paint('#h1-bell');
   };
   const onClick = async (e) => {
-    if (e.target.closest('#h1-usage')) {
-      askChoice({ title: '사용 기록 보내기', options: USAGE_OPTIONS, value: usage.level() === 'pending' ? 'off' : usage.level(), onSave: async (v) => { await applyUsageLevel(v); haptic('ok'); const note = root.querySelector('#h1-usage .ns-row__note'); if (note) note.textContent = usageLabel(usage.level()); } });
-      return;
-    }
     if (e.target.closest('#h1-os')) { await openOsSettings(); return; }
     if (e.target.closest('#h1-feedback')) { haptic('select'); import('../feedback-ui.js').then((m) => m.openFeedbackSheet({ entry: 'menu' })); return; }
     if (e.target.closest('#h1-rv')) {
@@ -117,7 +110,7 @@ export function mount(root, ctx) {
   document.addEventListener('visibilitychange', onVisible);
 
   const name = root.querySelector('#h1-name');
-  const paintName = (snap) => { const n = userName(snap); name.textContent = n; setShellUser({ name: n, provider: loginProvider(snap) }); };
+  const paintName = (snap) => { const n = userName(snap); name.textContent = n; name.classList.toggle('is-mail', n.includes('@')); setShellUser({ name: n, provider: loginProvider(snap) }); };
   const offAuth = authClient.subscribe(paintName);
   authClient.getSession();
   return () => { alive = false; offVersion?.(); offPrefs(); offAuth(); document.removeEventListener('visibilitychange', onVisible); root.removeEventListener('n-switch', onSwitch); root.removeEventListener('click', onClick); };

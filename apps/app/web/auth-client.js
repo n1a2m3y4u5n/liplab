@@ -332,19 +332,6 @@ export async function restoreAccount({ email, password }) {
   });
 }
 
-export async function exportData() {
-  const res = await rawFetch('/me/export', { method: 'POST', rawResponse: true });
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'liplab-export.json';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 export async function deleteAccount({ password, confirmEmail }) {
   const body = {};
   if (password) body.password = password;
@@ -388,7 +375,6 @@ export const authClient = {
   startOAuth,
   requestPasswordReset,
   restoreAccount,
-  exportData,
   deleteAccount,
   requireLogin,
   errorMessage,
