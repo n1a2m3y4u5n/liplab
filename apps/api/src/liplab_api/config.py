@@ -245,9 +245,10 @@ class Settings(BaseSettings):
     error_dsn: SecretStr | None = None
     error_sample_rate: float = 1.0
 
-    # PostgreSQL 연결 풀(요청이 연결을 못 얻으면 pool_timeout_s 뒤 503). 관리형 DB의 최대 연결 수보다 작게.
-    db_pool_size: int = 20
-    db_max_overflow: int = 20
+    # PostgreSQL 연결 풀(요청이 연결을 못 얻으면 pool_timeout_s 뒤 503). 합(풀+넘침)은 DB가 내줄 수 있는 연결보다
+    # 작게: 집 서버 max_connections 40 - 예약 3 = 37, 그중 이주·도구·백업 몫 7을 남겨 30(보안 점검 #22).
+    db_pool_size: int = 15
+    db_max_overflow: int = 15
     db_pool_timeout_s: float = 10.0
 
     # 메일: console(기본, 밖으로 안 나감) | smtp | ses | resend. 키가 없으면 console로 동작한다.

@@ -6,7 +6,7 @@
 #     migration step (alembic, run-api.ps1) uses it, through secrets\migrate.env (LIPLAB_MIGRATE_DATABASE_URL).
 #   - "liplab" (the API) may only SELECT/INSERT/UPDATE/DELETE rows and use sequences. No DDL, no TRUNCATE, no new
 #     schemas or temp tables, and server-side time limits on every statement. No per-role connection limit: the API
-#     pool (LIPLAB_DB_POOL_SIZE + LIPLAB_DB_MAX_OVERFLOW = 40) and postgresql.conf max_connections already bound it,
+#     pool (LIPLAB_DB_POOL_SIZE + LIPLAB_DB_MAX_OVERFLOW = 30) and postgresql.conf max_connections already bound it,
 #     and a role limit below the pool turned load into 500s (capacity test 2026-12-14).
 # PRECONDITION: desk\scripts\run-api.ps1 must be the version that migrates with secrets\migrate.env. An older
 # run-api.ps1 migrates as the app role and a deploy with a new migration then fails to start (outage 2026-12-14

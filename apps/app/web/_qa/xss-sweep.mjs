@@ -4,7 +4,8 @@
 // 사용: 로컬 서버(deploy/serve.py, SQLite, 버리는 키, dist 빌드)를 띄운 뒤
 //   node apps/app/web/_qa/xss-sweep.mjs http://127.0.0.1:8793 [출력.json]
 // 넣는 곳: 내 이름(가입·설정), 학습자 이름, 듣기 프로필 이름표, 문항 기록(보인 글·답·고른 것·들은 것·대화), 듣기 기록(제목·초점·답),
-//   문의(제목·본문·추가 글), 가족 연결(보호자 이름·보이는 이름), 숙제(대상·초점·메모 — 다른 계정이 씀), 순위 별명,
+//   문의(제목·본문·추가 글), 가족 연결(보호자 이름·보이는 이름), 숙제(대상·초점·메모 — 다른 계정이 씀), 순위 별명(기기·서버, 남의 별명 포함),
+//   랭킹전 기록, 다시 보기 서버 상태(문항·위치·보기), 의견 보내기,
 //   기기에 저장된 모든 한글 문자열(learn-store 등, 앱이 쓴 뒤 바꿔치기), 각 화면의 입력칸(채우기만, 보내지 않음).
 // 걸리는 조건: data-xss 속성 요소가 DOM에 한 번이라도 생김(MutationObserver), javascript: 링크, 대화상자(alert).
 import { createRequire } from 'node:module';
@@ -18,6 +19,7 @@ const OUT = process.argv[3] || '';
 const P = `"'><i data-xss=1>x</i>`;
 const ONE = process.env.XSS_ONLY_SEED === '1';                       // 짧은 칸(이름 등)
 const PL = `${P}<img data-xss=2 src=x onerror=alert(1)><svg data-xss=3 onload=alert(1)></svg>{{7*7}}\${7*7}`; // 긴 칸
+const NICK = `"><i data-xss>`; // 순위 별명(14자 제한). 서버가 <> 등을 거부(422 RANK_NICK_INVALID)하는 것이 정상 — 기기 쪽(liplab.rank.nick)은 2바퀴째에 오염시킴
 const pick = (max) => (max >= PL.length ? PL : P);
 
 const routesSrc = fs.readFileSync(new URL('../routes.js', import.meta.url), 'utf8');
@@ -72,6 +74,15 @@ async function seed(browser) {
     const day = new Date().toISOString().slice(0, 10);
     await step('homework (B)', B.call('POST', `/shared/${lid}/homework`, { target: 'L1', focus: P.slice(0, 20), perWeek: 3, startOn: day, dueOn: day, note: PL }));
   }
+  // 순위 별명(서버, 금칙어 검사 거침) — B의 별명이 A의 순위표에 남의 글로 보인다. A도 자기 별명.
+  for (const [who, X] of [['B', B], ['A', A]]) {
+    await step(`rank nick ${who}`, X.call('PUT', '/rank/me', { nick: NICK, show: { lipread: true, twenty: true, riddle: true, route: true } }));
+    await step(`rank round ${who}`, X.call('POST', '/rank/rounds', { game: 'lipread', roundId: `xss${who}${now}`, score: 30, timeSec: 60, items: Array.from({ length: 30 }, (_, i) => `x${i}`), playedAt: Date.now() }));
+  }
+  // 다시 보기(오답 노트) 서버 상태 — 문항 글·위치·보기
+  await step('review-state', A.call('PUT', `/learners/${lid}/review-state`, { items: ['listen', 'lips', 'speak', 'talk', 'play'].map((type, i) => ({
+    key: `xss-${type}-${i}`, type, item: P.slice(0, 60), where: P.slice(0, 40), options: [P, P], first: now - 9e5, last: now, wrong: 2, right: 0, status: 'open', statusAt: now })) }));
+  await step('feedback', A.call('POST', '/feedback', { kind: 'general', mood: 2, body: PL, screen: '/today' }));
   await B.ctx.close();
   return { A, lid, tid };
 }

@@ -1,3 +1,4 @@
+/// <reference types="node" /> // vitest 5부터 node 타입을 따라 끌고 오지 않아 시험 파일에서 직접 부른다
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
