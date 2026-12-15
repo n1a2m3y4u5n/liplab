@@ -15,7 +15,7 @@ import { lengthKey, rememberVariant } from './situation-data.js';
 import { findScene } from './p6-situation.js';
 import { compare, usable, verdictView } from '../speak-heard.js';
 import { createTalkNoise, placeNoise, LEVELS, levelOf, readLevel, saveLevel } from '../talk-noise.js';
-import { NK_TAG, nkTop, nkTurn, nkToggle, nkWordWaves, paintWave, nkVoice, bindSay, nkSayButton, nkMarked, nkHeardPanel, nkChoices } from './nd-talk-parts.js';
+import { NK_TAG, nkTop, nkTurn, nkToggle, nkWordWaves, paintWave, nkVoice, bindSay, nkSayButton, nkMarked, nkHeardPanel, nkChoices, nkWriteButton } from './nd-talk-parts.js';
 
 export const nd = true;
 
@@ -59,6 +59,7 @@ export function mountTalk(view, ctx, scene = null, len = 'long', variant = 0) {
   const reportOf = () => { const now = getActiveTurns(); return { id: dialogueId({ sceneId: scene?.id, len, variant, lines: now.map((x) => x.text) }), context: dialogueContext(now, at) }; };
 
   beginSession('talk');
+  if (at === 0) p9State.heard = {}; // 처음부터 하는 대화면 내 차례 결과를 새로 적는다
   preload(turns.filter((t) => t.speaker === 'other').map((t) => t.text));
 
   /** 소음 상태 한 줄: 못 불러왔으면 소음 없이 이어간다고, 소리가 막혔으면 화면을 누르라고 */
@@ -95,7 +96,7 @@ export function mountTalk(view, ctx, scene = null, len = 'long', variant = 0) {
       <section class="nk-me">${nkTurn('mic', '말할 차례예요')}
         <div class="nk-sayline"><div class="nk-sayline__top"><p class="n-t-body n-c-sub">이렇게 말해 보세요</p>${swap ? '<button type="button" class="nk-other n-t-body-b" id="nk-other">다른 답</button>' : ''}</div><p class="n-t-practice" id="nk-line">${esc(t.text)}</p></div>
         <p class="nk-note n-t-sub n-c-sub" id="nk-note" role="status" hidden></p>
-        <div class="nk-acts">${nkSayButton('nk-main')}</div>
+        <div class="nk-acts">${nkSayButton('nk-main')}${nkWriteButton()}</div>
       </section></div>`;
   }
 
@@ -143,30 +144,35 @@ export function mountTalk(view, ctx, scene = null, len = 'long', variant = 0) {
         const acts = root.querySelector('[data-heardbox]') || root.querySelector('.nk-acts'); const note = root.querySelector('#nk-note');
         note.hidden = true; root.querySelector('#nk-other')?.remove();
         acts.outerHTML = nkHeardPanel(kind, { ...o, last: at + 1 >= turns.length });
+        if (kind === 'heard') p9State.heard[at] = o.typed ? 'typed' : o.manual ? 'picked' : o.cmp?.same ? 'same' : 'differ';
         root.querySelector('.nk-talk').classList.add('is-checked');
         const box = root.querySelector('[data-heardbox]'); appear(box);
         box.querySelector('.nk-verdict')?.focus({ preventScroll: true });
         box.scrollIntoView({ block: 'nearest', behavior: 'instant' });
         box.querySelector('#nk-ok')?.addEventListener('click', () => { logTalk(at); go(at + 1); });
         box.querySelector('#nk-retry')?.addEventListener('click', () => draw(false));
-        box.querySelector('#nk-pick')?.addEventListener('click', () => {
-          const cur = getActiveTurns()[at]; const opts = [...new Set([cur.text, cur.altText].filter(Boolean))];
-          box.outerHTML = nkChoices(opts);
-          const b2 = root.querySelector('[data-heardbox]');
-          b2.querySelector('#nk-retry').addEventListener('click', () => draw(false));
-          b2.addEventListener('click', (e) => {
-            const pick = e.target.closest('[data-choice]'); if (!pick) return;
-            const said = opts[Number(pick.dataset.choice)];
-            root.querySelector('#nk-line').textContent = said;
-            showPanel('heard', { heard: said, cmp: compare(said, said), manual: true });
-          });
-          b2.querySelector('[data-choice]')?.focus({ preventScroll: true });
-        });
+        box.querySelector('#nk-pick')?.addEventListener('click', () => choose(box, false));
       };
+      /** 문장 고르기: 말한 뒤 '글자로 고르기'(typed=false) · 말하지 않고 '글로 답하기'(typed=true) */
+      const choose = (box, typed) => {
+        const cur = getActiveTurns()[at]; const opts = [...new Set([cur.text, cur.altText].filter(Boolean))];
+        box.outerHTML = nkChoices(opts, { typed });
+        const b2 = root.querySelector('[data-heardbox]');
+        if (typed) { root.querySelector('#nk-note').hidden = true; root.querySelector('#nk-other')?.remove(); root.querySelector('.nk-talk').classList.add('is-checked'); }
+        b2.querySelector('#nk-retry').addEventListener('click', () => draw(false));
+        b2.addEventListener('click', (e) => {
+          const pick = e.target.closest('[data-choice]'); if (!pick) return;
+          const said = opts[Number(pick.dataset.choice)];
+          root.querySelector('#nk-line').textContent = said;
+          showPanel('heard', { heard: said, cmp: compare(said, said), manual: true, typed });
+        });
+        b2.querySelector('[data-choice]')?.focus({ preventScroll: true });
+      };
+      root.querySelector('#nk-write')?.addEventListener('click', () => { offSay?.(); offSay = null; voice.stop(); if (again) off(); choose(root.querySelector('.nk-acts'), true); });
       offSay = bindSay(root.querySelector('#nk-say'), root.querySelector('#nk-note'), {
         onStart: () => { voice.stop(); if (again) off(); },
         expected: () => { const cur = getActiveTurns()[at]; return [cur.text, cur.altText].filter(Boolean); },
-        onSkip: () => { logTalk(at); go(at + 1); },
+        onSkip: () => { p9State.heard[at] = 'skip'; logTalk(at); go(at + 1); },
         onResult: (res) => {
           offSay?.(); offSay = null;
           const target = getActiveTurns()[at].text;

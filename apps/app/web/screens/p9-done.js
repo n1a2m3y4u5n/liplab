@@ -36,6 +36,15 @@ function art(turns) {
     <div class="nk-saids__who n-t-sub-b" style="${width([a0, b0])}" aria-hidden="true">${a0 ? `<span style="flex:${a0} 1 0">${esc(rows[0].other.speakerName)}</span>` : ''}${b0 ? `<span style="flex:${b0} 1 0">나</span>` : ''}</div>
     ${rows.map((r, i) => `<div class="nk-saids__row" style="${width(len[i])}">${r.other ? nkSaidWave(r.other.text, false, len[i][0]) : ''}${r.me ? nkSaidWave(r.me.text, true, len[i][1]) : ''}</div>`).join('')}</div>`;
 }
+/** 끝 화면 제목: 칭찬은 실제 결과와 맞게(페르소나 평가 12-15: 다르게 들린 낱말이 6개인데 '끝까지 이야기했어요!').
+ *  말한 차례가 모두 같게 들렸을 때만 '또렷하게', 다르게 들린 차례가 있으면 마친 것만 말한다 */
+function titleOf(noisy) {
+  const v = Object.values(p9State.heard || {});
+  const spoke = v.filter((x) => x === 'same' || x === 'differ');
+  if (spoke.length && spoke.every((x) => x === 'same')) return noisy ? '소음 속에서도 또렷하게 말했어요!' : '끝까지 또렷하게 말했어요!';
+  if (spoke.some((x) => x === 'differ')) return noisy ? '소음 속 대화를 끝까지 마쳤어요' : '대화를 끝까지 마쳤어요';
+  return noisy ? '소음 속 대화를 끝까지 했어요!' : '끝까지 이야기했어요!';
+}
 const kept = () => `<span class="nk-mine__in n-t-btn">${nIcon('check')}담았어요</span>`;
 const has = (text) => store.cards.some((c) => c.text === text);
 
@@ -50,9 +59,9 @@ export function render(ctx) {
   const noisy = !!scene && ctx.query.get('noise') === '1'; // 시끄러운 곳 대화(3단계)
   const again = scene ? `#/practice/situation?place=${encodeURIComponent(scene.id)}&len=${len}&v=${variant}${noisy ? '&noise=1' : ''}` : '#/practice/my-situation/play';
   return nDone({
-    exit: '#/practice', title: noisy ? '소음 속에서도 끝까지 이야기했어요!' : '끝까지 이야기했어요!', cls: 'nk-done', art: art(turns),
+    exit: '#/practice', title: titleOf(noisy), cls: 'nk-done', art: art(turns),
     sideTitle: '내가 한 말',
-    side: `<div>${mine.map((text, i) => `<div class="nk-mine"><p class="n-t-card">${esc(text)}</p>${has(text) ? kept() : nButton({ label: '카드에 담기', attrs: { 'data-keep': i } })}</div>`).join('')}</div>`,
+    side: `<div>${mine.map((text, i) => `<div class="nk-mine"><p class="n-t-card">${esc(text)}</p>${has(text) ? kept() : nButton({ label: '카드에 담기', attrs: { 'data-keep': i, 'aria-label': `‘${text}’ 카드에 담기` } })}</div>`).join('')}</div>`,
     actions: [{ label: '한 번 더 하기', href: again }, { label: '나가기', href: '#/practice' }],
   });
 }

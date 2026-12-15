@@ -41,7 +41,7 @@ let shownThisLaunch = false;
 
 /** 묻는 곳: 첫 연습을 끝낸 완료 화면(앱을 켜자마자 막지 않게, 2026-12-15 사장님 결정).
  *  아직 안 골랐으면 한 번 묻고, 닫기만 하면 3일 뒤 다음 완료 화면에서 다시 물어요. 고르기 전에는 아무것도 모으지 않는다(usage-log.js) */
-export const ASK_PATHS = ['/practice/complete'];
+export const ASK_PATHS = ['/practice/complete', '/practice/my-situation/done']; // 연습 완료 · 상황 대화 마침
 export function maybeAskUsageConsent(path) {
   if (shownThisLaunch || !ASK_PATHS.includes(path) || usage.level() !== 'pending' || isExhibit()) return;
   try { if (Date.now() - Number(localStorage.getItem(ASKED_KEY) || 0) < 3 * 86400_000) return; } catch { /* 저장소 없음: 물어본다 */ }

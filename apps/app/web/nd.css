@@ -627,3 +627,8 @@ html.is-kb .toast-stack { bottom: 20px !important; }
 .nt-sound .n-wave__names { height: calc(var(--n-fs-card) * 1.5); }
 .nt-sound .n-wave__names > span { font-size: calc(var(--n-fs-card) * 1.4); font-weight: 800; line-height: calc(var(--n-fs-card) * 1.5); color: var(--n-ink); }
 .n-lwave__names > span { color: var(--n-ink); }
+
+/* 상황 대화 말할 차례 '글로 답하기'(말하기 어려운 사람): 말하기 단추 옆 작은 단추, 건너뛰기 칸과 같은 크기 (FIXP 12-15) */
+.nk-acts .nk-write { flex: 0 0 132px; padding-left: 8px; padding-right: 8px; }
+@media (min-width: 600px) { .nk-acts .nk-write { flex-basis: 180px; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .nk-acts .nk-write { order: 2; } }
