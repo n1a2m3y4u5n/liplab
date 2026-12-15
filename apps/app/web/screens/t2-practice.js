@@ -36,7 +36,7 @@ export function render(ctx) {
       <div class="ncu-tiles" role="group" aria-label="연습 고르기">${THEME_ORDER.map((k) => tile(k, k === state.key)).join('')}</div>
       <div class="ncu-side">
         <div id="ncu-panel">${panel()}</div>
-        <a class="ncu-review" href="#/practice/review"><span class="ncu-review__art" aria-hidden="true">${practiceArt('review')}</span><span class="ncu-review__name">복습 · 틀린 것 다시 하기</span>${nIcon('more', { cls: 'ncu-review__more' })}</a>
+        <a class="ncu-review" href="#/practice/review"><span class="ncu-n ncu-review__n" aria-hidden="true">${nIcon('again', { cls: 'ncu-n__ok' })}</span><span class="ncu-review__name">복습 · 틀린 것 다시 하기</span>${nIcon('more', { cls: 'ncu-review__more' })}</a>
       </div>
     </div>
   </div>`;

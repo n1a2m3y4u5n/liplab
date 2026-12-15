@@ -74,10 +74,11 @@ export function render() {
     <section class="n-stage" aria-label="본보기">
       <div class="n-topbar">${nQuit({ href: EXIT })}${nProgress({ value: 1, max: plan.items.length, id: 'nvow-progress' })}</div>
       <h1 class="n-stage__q n-t-title nspk-line" id="nvow-name">${titleHTML(cal ? 'ㅏ' : v, cal)}</h1>
-      <div class="n-stage__mid">${nFacePlayer({ id: 'nvow-face', playLabel: '입 모양 보기' }).replace('class="n-round"', 'class="n-round is-white"')}</div>
+      <div class="n-stage__mid nvow-mid">${nFacePlayer({ id: 'nvow-face', playLabel: '입 모양 보기' }).replace('class="n-round"', 'class="n-round is-white"')}
+        <div class="nvow-board" id="nvow-board">${mapHTML(plan.set, cal ? 'ㅏ' : v)}</div></div>
     </section>
-    <section class="n-choose" aria-label="모음 지도">
-      <div class="nvow-board" id="nvow-board">${mapHTML(plan.set, cal ? 'ㅏ' : v)}</div>
+    <section class="n-choose" aria-label="내 소리">
+      <ul class="npl-rules nrhy-rules"><li class="n-t-body-b">점을 목표 칸 안에 머물게 해요</li><li class="n-t-body-b">소리는 저장하지 않아요</li></ul>
       <div class="nspk-act nrhy-act" id="nvow-act">${actHTML(cal ? 'cal' : 'ready')}</div>
     </section>
     <p class="sr-only" id="nvow-sr" role="status"></p>
