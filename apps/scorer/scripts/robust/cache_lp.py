@@ -13,7 +13,7 @@ import os
 TAG = os.environ.get('TAG', '')
 if TAG:
     from pathlib import Path as _P
-    eng = GpuEngine('c', aligner_dir=_P('D:/work/models/dgop_ours/aligner'), scorer_dir=_P(os.environ['SCORER_DIR']), device='cuda')
+    eng = GpuEngine('c', aligner_dir=_P(os.environ.get('LIPLAB_DGOP_DIR', 'D:/work/models/dgop_ours')) / 'aligner', scorer_dir=_P(os.environ['SCORER_DIR']), device='cuda')
 else:
     eng = GpuEngine('base', device='cuda')
 n = 0
