@@ -326,11 +326,19 @@ html[data-reduce-motion="true"] :is(.nf-loud__move, .nf-loud__bar, .nf-hear__tim
 /* 로그인 첫 화면, 휴대폰: 장면은 PC처럼 둘레를 띄운 둥근 판(화면 높이 약 52%), 아래는 로고·단추 묶음을 남은 높이 가운데에 두어 위아래 여백을 같게 */
 @media (max-width: 599.98px) {
   .nf-auth.is-start { height: 100vh; height: 100dvh; min-height: 560px; }
-  .nf-auth.is-start .nf-wave { flex: 0 1 52dvh; height: auto; min-height: 220px; margin: calc(env(safe-area-inset-top, 0px) + 12px) 12px 0; border-radius: var(--n-r-card); }
+  .nf-auth.is-start .nf-wave { flex: 0 1 40dvh; height: auto; min-height: 200px; margin: calc(env(safe-area-inset-top, 0px) + 12px) 12px 0; border-radius: var(--n-r-card); }
   .nf-auth.is-start .nf-auth__side { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; padding: 20px var(--n-pad-x) calc(var(--n-safe-b) + 20px); }
 }
 /* 로그인 첫 화면(폰): 로고와 첫 단추 사이 띄움(로고 붙음 지적 12-15) */
-@media (max-width: 599.98px) { .nf-auth.is-start .nf-auth__top > .nf-logo { margin: 0 0 14px; } }
+@media (max-width: 599.98px) {
+  /* 휴대폰 첫 화면: 장면 약 40%, 아래는 숨 쉬게(로고·단추·안내 사이 여백 넉넉히) */
+  .nf-auth.is-start .nf-auth__body { gap: 0; }
+  .nf-auth.is-start .nf-auth__top { margin-bottom: 28px; }
+  .nf-auth.is-start .nf-auth__top > .nf-logo { margin: 0; }
+  .nf-auth.is-start .nf-social { gap: 12px; }
+  .nf-auth.is-start .nf-social + .nf-legal { margin-top: 20px; font-size: calc(15px * var(--n-ts)); line-height: 1.55; }
+  .nf-auth.is-start .nf-legal ~ .nf-links, .nf-auth.is-start .nf-legal + * { margin-top: 24px; }
+}
 /* 로그인 첫 화면, 태블릿·PC 오른쪽 칸: 로고·단추·약관·문의를 위아래로 여유 있게(뭉쳐 보이지 않게) */
 @media (min-width: 600px) {
   .nf-auth.is-start .nf-auth__body { gap: 0; }
