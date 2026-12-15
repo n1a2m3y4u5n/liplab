@@ -70,17 +70,18 @@ export const secureToken = {
     mem.set(key, String(value));
     await safe(() => sessionStorage.setItem(TOKEN_PREFIX + key, String(value)));
   },
-  async clear() {
-    for (const key of ['access', 'refresh']) {
-      const S = plug('SecureStoragePlugin');
-      if (S) {
-        const keys = await knownKeys(S);
-        if (!keys || keys.has(TOKEN_PREFIX + key)) await safe(() => S.remove({ key: TOKEN_PREFIX + key }));
-        keys?.delete(TOKEN_PREFIX + key);
-      }
-      mem.delete(key);
-      await safe(() => sessionStorage.removeItem(TOKEN_PREFIX + key));
+  async remove(key) {
+    const S = plug('SecureStoragePlugin');
+    if (S) {
+      const keys = await knownKeys(S);
+      if (!keys || keys.has(TOKEN_PREFIX + key)) await safe(() => S.remove({ key: TOKEN_PREFIX + key }));
+      keys?.delete(TOKEN_PREFIX + key);
     }
+    mem.delete(key);
+    await safe(() => sessionStorage.removeItem(TOKEN_PREFIX + key));
+  },
+  async clear() {
+    for (const key of ['access', 'refresh']) await secureToken.remove(key);
   },
 };
 
@@ -122,11 +123,82 @@ export async function tokenLogin(email, password, { apiBase = '/api/v1', origin 
 //     → 서버가 kr.liplab.app://auth/callback?code=…&provider=…&new=0|1 (실패면 ?error=…) 로 돌려보냄
 //     → POST /auth/token/exchange {code, codeVerifier, client} 로 토큰 받기.
 // 웹: 기존 쿠키 로그인 흐름(화면 쪽 auth-client)이 그대로 하므로 여기서는 아무것도 안 함.
-export async function openLogin(provider, { apiBase = '/api/v1', origin = '', deviceName } = {}) {
+//
+// 폰에서 로그인이 안 되던 원인(12-15 APPLOGIN):
+//   ① 딥링크로 앱에 돌아오는 순간 브라우저가 닫혀 browserFinished 가 같이 온다. 예전에는 0.6초 뒤 '닫음'으로 끝내 버려서
+//      코드 교환(폰 망에서 0.6초 넘기 쉬움)이 끝나기 전에 로그인이 조용히 버려졌다(화면은 아무 일 없음).
+//      카카오톡 앱으로 다녀오는 로그인도 그 사이 브라우저가 가려져 같은 일이 났다(듣개가 먼저 지워짐).
+//   ② 브라우저에 가 있는 동안 안드로이드가 앱을 내리면 PKCE verifier(메모리)가 사라져 돌아와도 교환을 못 했다.
+// 그래서: 닫힘 알림은 화면 단추를 푸는 데만 쓰고(onClosed) 기다림은 딥링크가 올 때까지(15분) 유지한다.
+//         verifier 는 보안 저장소에 두고, 앱이 딥링크로 새로 켜져도(getLaunchUrl) 교환한다.
+const PENDING_KEY = 'oauth';
+const PENDING_TTL = 15 * 60 * 1000;
+let cbConf = { origin: '', apiBase: '/api/v1', deviceName: undefined, onResult: null };
+let waiter = null; // 지금 열려 있는 openLogin 의 결과 받는 곳
+let listening = false;
+const handled = new Set(); // 같은 딥링크를 두 번(시작 주소 + appUrlOpen) 처리하지 않게
+
+async function loadPending() {
+  const v = await secureToken.get(PENDING_KEY);
+  try { const p = v ? JSON.parse(v) : null; return p && p.verifier && p.exp > Date.now() ? p : null; } catch { return null; }
+}
+
+/** kr.liplab.app://auth/callback?... 을 처리한다. 다른 주소거나 이미 처리했으면 null. */
+export async function handleAuthCallback(url) {
+  if (typeof url !== 'string' || !url.startsWith(AUTH_CALLBACK)) return null;
+  let q;
+  try { q = new URL(url).searchParams; } catch { return null; }
+  const code = q.get('code');
+  const err = q.get('error');
+  const key = code || `error:${err}:${url}`;
+  if (handled.has(key)) return null;
+  handled.add(key);
+  const w = waiter;
+  if (w) w.exchanging = true;
+  const pending = await loadPending();
+  // 기다리는 로그인이 없는 묵은 딥링크(로그인 성공 뒤 새로고침 때 다시 읽힌 시작 주소 등)는 조용히 넘긴다
+  if (!pending && !w) return null;
+  let result;
+  if (err) result = { ok: false, reason: err };
+  else if (!code) result = { ok: false, reason: 'nocode' };
+  else if (!pending) result = { ok: false, reason: 'nopending' };
+  else {
+    result = await safe(async () => {
+      const res = await fetch(`${cbConf.origin}${cbConf.apiBase}/auth/token/exchange`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, codeVerifier: pending.verifier, client: clientName(), deviceName: cbConf.deviceName }),
+      });
+      if (!res.ok) return { ok: false, reason: 'exchange' };
+      await storeTokens(await res.json());
+      return { ok: true, isNew: q.get('new') === '1' };
+    }, { ok: false, reason: 'network' });
+  }
+  await secureToken.remove(PENDING_KEY); // 코드는 한 번만 쓸 수 있다: 성공·실패 모두 지운다
+  result.next = pending?.next;
+  if (waiter === w) waiter = null;
+  safe(() => plug('Browser')?.close());
+  if (w) w.resolve(result);
+  else safe(() => cbConf.onResult?.(result)); // 앱이 딥링크로 새로 켜진 경우(기다리는 openLogin 없음)
+  return { ...result, hadWaiter: !!w };
+}
+
+/** 앱 시작 때 한 번: 딥링크 듣개를 달고, 앱이 딥링크로 켜졌으면(로그인 중 앱이 내려간 경우) 바로 처리한다. */
+export function installAuthCallback({ apiBase = '/api/v1', origin = '', deviceName, onResult } = {}) {
+  cbConf = { origin, apiBase, deviceName, onResult };
+  const App = plug('App');
+  if (!App || listening) return;
+  listening = true;
+  safe(() => App.addListener('appUrlOpen', ({ url }) => { handleAuthCallback(url); }));
+  safe(async () => { const r = await App.getLaunchUrl?.(); if (r?.url) await handleAuthCallback(r.url); });
+}
+
+export async function openLogin(provider, { apiBase = '/api/v1', origin = '', deviceName, next, onClosed } = {}) {
   if (!isNativeApp()) return { ok: false, web: true, reason: 'web' };
   const Browser = plug('Browser');
   const App = plug('App');
   if (!Browser || !App) return { ok: false, reason: 'plugin' };
+  if (!listening) installAuthCallback({ apiBase, origin, deviceName, onResult: cbConf.onResult });
+  else cbConf = { ...cbConf, apiBase, origin, deviceName };
   const { verifier, challenge } = await makePkce();
   let start;
   try {
@@ -137,34 +209,17 @@ export async function openLogin(provider, { apiBase = '/api/v1', origin = '', de
     if (!r.ok) return { ok: false, reason: 'start' };
     start = await r.json();
   } catch { return { ok: false, reason: 'network' }; }
+  await secureToken.set(PENDING_KEY, JSON.stringify({ verifier, provider, next: typeof next === 'string' ? next : undefined, exp: Date.now() + PENDING_TTL }));
+  if (waiter) { const old = waiter; waiter = null; old.resolve({ ok: false, reason: 'closed' }); } // 앞의 시도는 닫은 것으로
   return new Promise((resolve) => {
-    let done = false;
-    let handle;
-    const finish = async (r) => {
-      if (done) return;
-      done = true;
-      try { (await handle)?.remove?.(); } catch { /* 무시 */ }
-      safe(() => Browser.close());
-      resolve(r);
-    };
-    handle = App.addListener('appUrlOpen', async ({ url: u }) => {
-      if (!u || !u.startsWith(AUTH_CALLBACK)) return;
-      const q = new URL(u).searchParams;
-      if (q.get('error')) return finish({ ok: false, reason: q.get('error') });
-      const code = q.get('code');
-      if (!code) return finish({ ok: false, reason: 'nocode' });
-      try {
-        const res = await fetch(`${origin}${apiBase}/auth/token/exchange`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ code, codeVerifier: verifier, client: clientName(), deviceName }),
-        });
-        if (!res.ok) return finish({ ok: false, reason: 'exchange' });
-        await storeTokens(await res.json());
-        finish({ ok: true, isNew: q.get('new') === '1' });
-      } catch { finish({ ok: false, reason: 'network' }); }
-    });
+    const w = { resolve, exchanging: false };
+    waiter = w;
+    const fin = safe(() => Browser.addListener?.('browserFinished', () => {
+      safe(async () => (await fin)?.remove?.());
+      // 딥링크로 돌아올 때도 이 알림이 온다: 그사이 딥링크가 안 왔을 때만 '닫음'(화면 단추 풀기). 기다림 자체는 유지한다.
+      setTimeout(() => { if (waiter === w && !w.exchanging) safe(() => onClosed?.()); }, 1500);
+    }));
     safe(() => Browser.open({ url: start.authorizeUrl }));
-    Browser.addListener?.('browserFinished', () => setTimeout(() => finish({ ok: false, reason: 'closed' }), 600));
   });
 }
 

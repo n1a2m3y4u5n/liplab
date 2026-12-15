@@ -11,6 +11,7 @@ const { chromium } = createRequire(process.env.PW_FROM || 'D:/work/liplab-next/a
 
 // ── 가짜 서버 ──
 let access = 'A1', refresh = 'R1', refreshCalls = 0, rejectRefresh = false;
+let oauthChallenge = '', exchangeCalls = 0, exchangeDelay = 1200;
 const log = [];
 const server = createServer((req, res) => {
   const path = req.url.split('?')[0];
@@ -40,6 +41,22 @@ const server = createServer((req, res) => {
       return json(200, { accessToken: access, refreshToken: refresh, user: { id: 'demo' }, session: { id: 's2' } });
     }
     if (path === '/api/v1/auth/token/revoke') return json(200, { ok: true });
+    // 소셜 로그인(앱): 시작 → 교환. 교환은 폰 망처럼 느리게(1.2초) 답한다
+    if (/^\/api\/v1\/auth\/oauth\/[a-z]+\/start$/.test(path)) {
+      const b = JSON.parse(body);
+      oauthChallenge = b.appChallenge;
+      return json(200, { authorizeUrl: 'https://auth.example/authorize', state: 's' });
+    }
+    if (path === '/api/v1/auth/token/exchange') {
+      const b = JSON.parse(body);
+      exchangeCalls++;
+      return setTimeout(async () => {
+        const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(b.codeVerifier || ''));
+        const ch = Buffer.from(d).toString('base64url');
+        if (b.code !== 'C1' || ch !== oauthChallenge || b.client !== 'android') return json(400, { code: 'APP_CODE_INVALID' });
+        json(200, { accessToken: 'O1', refreshToken: 'OR1', user: { id: 'u9' }, session: { id: 's9' } });
+      }, exchangeDelay);
+    }
     if (path === '/api/v1/me') {
       if (req.headers.authorization !== `Bearer ${access}`) return json(401, { code: 'EXPIRED' });
       return json(200, { name: 'ok' });
@@ -197,6 +214,108 @@ async function appRun(fn, arg) {
   check('boot: 이후 /me 에 Bearer 가 붙음', r.me === 200 && log.some((l) => l.includes('/api/v1/me Bearer L1')), JSON.stringify(log.slice(-3)));
   check('boot: 전시 데모 로그인(/auth/demo) → 토큰 데모 경로, 이후 /me 에 Bearer D1', r.demo === 200 && r.demoUser === 'demo' && !r.demoToken && r.me2 === 200 && log.some((l) => l.includes('/api/v1/me Bearer D1')), JSON.stringify(r));
   check('boot: 페이지 오류 0', errors.length === 0, errors.join(' | '));
+  await page.close();
+}
+
+// ── 3b) 소셜 로그인 되돌아오기(APPLOGIN 12-15): 딥링크와 브라우저 닫힘이 같이 와도, 앱이 내려갔다 켜져도 로그인된다 ──
+const fakeCap = () => {
+  const store = {};
+  const ls = { appUrlOpen: [], browserFinished: [] };
+  window.__cap = { store, ls, opened: [], launchUrl: null, closes: 0 };
+  window.Capacitor = {
+    isNativePlatform: () => true, getPlatform: () => 'android',
+    Plugins: {
+      SecureStoragePlugin: {
+        keys: async () => ({ value: Object.keys(store) }),
+        get: async ({ key }) => { if (!(key in store)) throw new Error('none'); return { value: store[key] }; },
+        set: async ({ key, value }) => { store[key] = value; }, remove: async ({ key }) => { delete store[key]; },
+      },
+      App: { addListener: async (ev, cb) => { (ls[ev] ||= []).push(cb); return { remove() { ls[ev] = ls[ev].filter((f) => f !== cb); } }; }, getLaunchUrl: async () => (window.__cap.launchUrl ? { url: window.__cap.launchUrl } : undefined) },
+      Browser: {
+        open: async ({ url }) => { window.__cap.opened.push(url); },
+        close: async () => { window.__cap.closes++; },
+        addListener: async (ev, cb) => { (ls[ev] ||= []).push(cb); return { remove() { ls[ev] = ls[ev].filter((f) => f !== cb); } }; },
+      },
+    },
+  };
+};
+async function capPage(init) {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.addInitScript(fakeCap);
+  if (init) await page.addInitScript(init);
+  await page.goto(origin + '/');
+  return { page, errors };
+}
+{
+  // 가) 따뜻한 복귀: 딥링크(appUrlOpen)와 browserFinished 가 동시에, 교환은 1.2초 → 예전 코드는 0.6초 뒤 '닫음'으로 버렸다
+  exchangeCalls = 0; exchangeDelay = 1200;
+  const { page, errors } = await capPage();
+  const r = await page.evaluate(async (o) => {
+    const n = await import(o + '/native.js');
+    let closed = 0;
+    const p = n.openLogin('kakao', { origin: o, next: '/practice', onClosed: () => closed++ });
+    while (!window.__cap.opened.length) await new Promise((res) => setTimeout(res, 10));
+    const pendingSaved = 'liplab.token.oauth' in window.__cap.store;
+    window.__cap.ls.browserFinished.forEach((f) => f());
+    window.__cap.ls.appUrlOpen.forEach((f) => f({ url: 'kr.liplab.app://auth/callback?code=C1&provider=kakao&new=0' }));
+    const res = await p;
+    await new Promise((x) => setTimeout(x, 1700)); // 닫힘 1.5초 타이머가 지나도 '닫음' 알림이 없어야
+    return { res, closed, pendingSaved, access: await n.secureToken.get('access'), pendingLeft: 'liplab.token.oauth' in window.__cap.store, closes: window.__cap.closes };
+  }, origin);
+  check('소셜(따뜻한 복귀): 닫힘 알림이 같이 와도 느린 교환 끝까지 → 로그인 성공·다음 화면 전달', r.res.ok === true && r.res.next === '/practice' && r.access === 'O1' && exchangeCalls === 1, JSON.stringify(r));
+  check('소셜(따뜻한 복귀): 닫음 알림 0, verifier 저장했다가 지움, 브라우저 닫기 호출', r.closed === 0 && r.pendingSaved && !r.pendingLeft && r.closes >= 1, JSON.stringify(r));
+  check('  페이지 오류 0', errors.length === 0, errors.join(' | '));
+  await page.close();
+}
+{
+  // 나) 그냥 닫았다가(단추 풀림) 늦게 딥링크가 와도(카카오톡 앱 다녀오기 등) 로그인된다
+  exchangeCalls = 0; exchangeDelay = 50;
+  const { page, errors } = await capPage();
+  const r = await page.evaluate(async (o) => {
+    const n = await import(o + '/native.js');
+    let closed = 0;
+    const p = n.openLogin('naver', { origin: o, onClosed: () => closed++ });
+    while (!window.__cap.opened.length) await new Promise((res) => setTimeout(res, 10));
+    window.__cap.ls.browserFinished.forEach((f) => f());
+    await new Promise((x) => setTimeout(x, 1700));
+    const closedBefore = closed;
+    window.__cap.ls.appUrlOpen.forEach((f) => f({ url: 'kr.liplab.app://auth/callback?code=C1&provider=naver&new=1' }));
+    const res = await p;
+    return { res, closedBefore, access: await n.secureToken.get('access') };
+  }, origin);
+  check('소셜(닫은 뒤 늦은 복귀): 닫음 알림 1번(단추 풀기) 뒤에도 딥링크로 로그인 성공', r.closedBefore === 1 && r.res.ok && r.res.isNew === true && r.access === 'O1', JSON.stringify(r));
+  check('  페이지 오류 0', errors.length === 0, errors.join(' | '));
+  await page.close();
+}
+{
+  // 다) 앱이 내려갔다가 딥링크로 새로 켜짐: 저장해 둔 verifier 로 교환 → onResult. 새로고침 뒤 같은 시작 주소는 무시
+  exchangeCalls = 0; exchangeDelay = 50;
+  const first = await capPage();
+  const verifier = await first.page.evaluate(async (o) => {
+    const n = await import(o + '/native.js');
+    n.openLogin('google', { origin: o, next: '/today' });
+    while (!window.__cap.opened.length) await new Promise((res) => setTimeout(res, 10));
+    return window.__cap.store['liplab.token.oauth'];
+  }, origin);
+  await first.page.close();
+  const { page, errors } = await capPage(`window.__seed = ${JSON.stringify(verifier)};`);
+  const r = await page.evaluate(async (o) => {
+    window.__cap.store['liplab.token.oauth'] = window.__seed;
+    window.__cap.launchUrl = 'kr.liplab.app://auth/callback?code=C1&provider=google&new=0';
+    const n = await import(o + '/native.js');
+    const got = [];
+    n.installAuthCallback({ origin: o, onResult: (x) => got.push(x) });
+    for (let i = 0; i < 100 && !got.length; i++) await new Promise((res) => setTimeout(res, 20));
+    window.__cap.ls.appUrlOpen.forEach((f) => f({ url: window.__cap.launchUrl })); // 같은 주소가 한 번 더 와도
+    await new Promise((x) => setTimeout(x, 200));
+    const again = await n.handleAuthCallback('kr.liplab.app://auth/callback?code=C2&provider=google'); // 기다림 없는 묵은 주소
+    return { got, access: await n.secureToken.get('access'), again };
+  }, origin);
+  check('소셜(냉시작 복귀): 저장된 verifier 로 교환 1번 → 로그인·다음 화면', r.got.length === 1 && r.got[0].ok && r.got[0].next === '/today' && r.access === 'O1' && exchangeCalls === 1, JSON.stringify(r));
+  check('소셜(냉시작 복귀): 기다리는 로그인 없는 묵은 딥링크는 무시(새로고침 뒤 실패 화면 방지)', r.again === null, JSON.stringify(r.again));
+  check('  페이지 오류 0', errors.length === 0 && first.errors.length === 0, [...errors, ...first.errors].join(' | '));
   await page.close();
 }
 
