@@ -42,7 +42,7 @@ const store = (page) => page.evaluate(() => ({
   await page.screenshot({ path: path.join(OUT, 'e2e-rhythm-mic.png') });
   const word = await page.locator('.nrhy-res strong').textContent().catch(() => '');
   ok(word === '맞음', `마이크 소리 0.4초·0.4초 → '${word}'(맞음이어야)`);
-  ok(await page.locator('.nrhy-bar.is-ok .nrhy-bar__tag', { hasText: '맞음' }).count() === 2, '두 막대 위에 맞음 표시');
+  ok(await page.locator('.nrhy-bar.is-ok .nrhy-bar__mark .n-ico').count() === 2, '두 줄 왼쪽에 맞음 체크');
   // 2번째: 단추로 짧게·길게(또는 길게·짧게)
   await page.click('#nrhy-next'); await page.waitForTimeout(300);
   const name2 = await page.locator('#nrhy-bars').getAttribute('aria-label');
