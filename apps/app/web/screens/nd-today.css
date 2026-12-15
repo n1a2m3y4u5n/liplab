@@ -172,3 +172,12 @@ html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-b
 /* 순위판 늘 여섯 줄(같은 크기). 예시 표시·빈자리 */
 .nt-board__row.is-blank { color: var(--n-ink-sub); font-weight: 500; }
 .nt-today.is-rank .nt-board__rows { gap: 6px; }
+/* 순위판 입체: 카드는 다른 상자(nt-box)와 같은 올림 면·그림자, 줄은 흰 단추처럼 살짝 떠 있게, 내 줄은 파란 면이 눌린 듯 안쪽 그림자.
+   카드 전체가 눌리는 링크라 누르면 살짝 내려앉는다 */
+.nt-today.is-rank { background: var(--n-raise-face); box-shadow: var(--n-raise-shadow); transition: var(--n-raise-move); }
+@media (hover: hover) { .nt-today.is-rank:has(.nt-board:hover) { box-shadow: var(--n-raise-shadow-up); transform: translateY(-1px); } }
+.nt-today.is-rank:has(.nt-board:active) { box-shadow: var(--n-raise-shadow-down); transform: translateY(1px); }
+.nt-today.is-rank .nt-board__row { background: var(--n-screen); box-shadow: var(--n-raise-white); }
+.nt-today.is-rank .nt-board__row.is-me { background: var(--n-raise-blue-face); box-shadow: var(--n-raise-blue-shadow); color: #FFFFFF; }
+.nt-today.is-rank .nt-board__row.is-blank { background: transparent; box-shadow: inset 0 0 0 1.5px var(--n-line); }
+@media (prefers-reduced-motion: reduce) { .nt-today.is-rank { transition: none; transform: none !important; } }
