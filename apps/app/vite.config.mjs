@@ -35,7 +35,7 @@ const proxyTo = () => ({
   },
 });
 // 키가 '/' 로 시작하면 Vite 는 앞부분만 맞춰 본다('/api' 가 '/api-client.js' 까지 잡는다). '^' 로 시작하는 정규식으로 폴더 경로만 넘긴다.
-const PROXY = Object.fromEntries(['api', 'dev-model', 'dev-tts', 'dev-sound', 'dev-lips'].map((p) => [`^/${p}/`, proxyTo()]));
+const PROXY = Object.fromEntries(['api', 'dev-model', 'dev-tts', 'dev-sound', 'dev-lips', 'notice-img'].map((p) => [`^/${p}/`, proxyTo()]));
 // 약관·개인정보 처리방침·로그인 전 문의(앱 껍데기 없는 서버 페이지)와 그 CSS·글꼴. /terms 처럼 끝에 / 가 없는 주소도 넘긴다.
 PROXY['^/(terms|privacy|contact)([/?]|$)'] = proxyTo();
 PROXY['^/(legal|account)/'] = proxyTo();

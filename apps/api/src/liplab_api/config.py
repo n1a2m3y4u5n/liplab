@@ -129,6 +129,12 @@ def _default_db_url() -> str:
     return f"sqlite+aiosqlite:///{(API_ROOT / 'var' / 'dev.db').as_posix()}"
 
 
+def resolve_api_path(p: str) -> Path:
+    """Absolute paths as given; relative ones are taken from apps/api (not the current folder)."""
+    path = Path(p)
+    return path if path.is_absolute() else API_ROOT / path
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="LIPLAB_",
@@ -266,6 +272,10 @@ class Settings(BaseSettings):
     tts_cache_max_mb: int = 512
     tts_timeout_s: float = 30.0
     tts_wait_s: float = 8.0  # 앞사람 생성이 끝나길 기다리는 최대 시간
+
+    # 공지 사진 폴더(작업 NOTICE): 운영자 도구가 넣고 serve.py 가 /notice-img/ 로 내준다. 상대 경로는 apps/api 기준.
+    # desk 는 home.env 의 LIPLAB_NOTICE_IMAGES_DIR(C:\liplab-server\notice-img).
+    notice_images_dir: str = "var/notice-img"
 
     # 전시 모드(작업 EXH): true일 때만 POST /auth/demo가 열린다(꺼져 있으면 404). 배포 설정 LIPLAB_EXHIBIT_DEMO.
     exhibit_demo: bool = False
