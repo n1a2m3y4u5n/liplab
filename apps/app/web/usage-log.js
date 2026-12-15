@@ -187,7 +187,7 @@ export function createUsageLog(deps) {
       visit = { kind, t0: now(), n: 0, ok: 0 };
       const q = queryOf(hash);
       const pid = q.get('pair') || (kind === 'play' ? path.split('/').pop() : '');
-      track('practice_start', { kind, pid: token(pid, 24) || undefined, step: token(q.get('unit') || '', 24) || undefined }, path);
+      track('practice_start', { kind, pid: token(pid, 24) || undefined, step: token(q.get('unit') || (q.get('mix') ? `mix${q.get('mix')}` : ''), 24) || undefined }, path);
     }
   }
 

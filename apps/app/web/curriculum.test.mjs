@@ -175,5 +175,26 @@ check('판 기록은 최대 개수까지만', () => {
   assert.equal(JSON.parse(store.get('liplab.curr.v1')).rounds.length, RULE.maxRounds);
 });
 
+check('자동 섞기: 안 해 본 짝·자주 틀린 짝이 무겁고, 문항마다 짝 id가 달려 주제별로 기록된다', () => {
+  const ps = C.mixPlan(4, []);
+  assert.ok(ps.length >= 2);
+  const [a, b] = ps.map((x) => x.p.id);
+  const ev = [...listen(a, 8, 1, 2, NOW - DAY), ...listen(b, 8, 0.25, 2, NOW - DAY)];
+  const plan = C.mixPlan(4, ev);
+  const w = Object.fromEntries(plan.map((x) => [x.p.id, x.w]));
+  assert.ok(w[b] > w[a], '자주 틀린 짝이 더 무겁다');
+  assert.ok(plan.filter((x) => ![a, b].includes(x.p.id)).every((x) => x.w > w[a]), '안 해 본 짝이 익숙한 짝보다 무겁다');
+  let r = 0; const rand = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
+  const items = C.mixItems(4, { total: 8, events: ev, rand });
+  assert.equal(items.length, 8);
+  assert.ok(new Set(items.map((x) => x.pid)).size >= 2, '짝이 둘 이상 섞인다');
+  for (const it of items) { assert.ok(it.pid && it.answer && it.options.includes(it.answer)); assert.equal(C.stageOfUnit(ps.find((x) => x.p.id === it.pid).p.unit), 4); }
+  const one = C.mixItems(4, { total: 8, events: ev, rand: () => 0 });
+  assert.ok(new Set(one.map((x) => x.pid)).size >= 2, '난수가 한쪽으로 쏠려도 둘 이상');
+  // 섞기 문항 기록(pid 달림)은 사다리 단계 기록으로 그대로 들어간다
+  const lad = L(items.map((it, i) => ({ kind: 'listen', pid: it.pid, ok: true, n: 2, t: NOW - 1000 + i })));
+  assert.equal(lad.stages[3].stat.ever, 8);
+});
+
 if (failed) { console.log(`${failed}개 실패`); process.exit(1); }
 console.log('curriculum: 모두 통과');

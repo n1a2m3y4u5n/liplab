@@ -5,7 +5,7 @@ import { nButton, nIcon, nSoundWave, esc, appear, openPanel } from '../nd.js';
 import { doka } from '../mascot.js';
 import { TOP_CONFUSED } from './dc3-extra.js';
 import {
-  ladderOf, relTag, stageHref, startLabel, STATE_WORD, listenPairOf, pickPlace, PLACE_WHY, recentOf, THEMES, GAMES, stageOfUnit,
+  ladderOf, relTag, stageHref, startLabel, STATE_WORD, listenPairOf, pickPlace, PLACE_WHY, recentOf, THEMES, GAMES, stageOfUnit, mixPlan,
 } from '../curriculum.js';
 import { practiceArt } from './nd-practice-art.js';
 import STAGES from '../data/listen-stages.json' with { type: 'json' };
@@ -20,6 +20,12 @@ const pairsOfStage = (n) => STAGES.pairs.filter((p) => p.ready && stageOfUnit(p.
 const listenPick = (lad, n, pairId) => {
   const mine = pairId ? PAIR_BY_ID.get(pairId) : null;
   return listenPairOf(n, mine && stageOfUnit(mine.unit) === n ? mine : lad.pair);
+};
+/** 듣기: 자동 섞기인가. 짝이 둘 이상인 단계에서 내가 그 단계 짝을 직접 고르지 않았으면 섞기(기본) */
+const listenMix = (n, pairId) => {
+  if (pairsOfStage(n).length < 2) return false;
+  const mine = pairId && pairId !== 'mix' ? PAIR_BY_ID.get(pairId) : null;
+  return !(mine && stageOfUnit(mine.unit) === n);
 };
 
 /** 내 헷갈린 소리(자모). 기록이 없으면 빈 목록 */
@@ -42,6 +48,12 @@ function stagePic(key, n, lad, place, gamePic, lp) {
   if (key === 'talk' && place) return `<div class="ncu-pic is-place" aria-hidden="true">${practiceArt('talk')}<span class="ncu-pic__name n-t-title">${esc(place.name)}</span></div>`;
   if (THEMES[key]) return `<div class="ncu-pic" aria-hidden="true">${practiceArt(THEMES[key].art)}</div>`;
   return gamePic ? `<div class="ncu-pic is-game" aria-hidden="true">${gamePic}</div>` : '';
+}
+
+/** 자동 섞기 그림: 이번에 많이 섞일 짝 3개에서 낱말 하나씩(파형 셋이 서로 다른 주제) */
+function mixPic(n) {
+  const top = mixPlan(n).slice(0, 3).map((x) => x.p.set[0]);
+  return `<div class="ncu-pic is-sounds is-mix" aria-hidden="true">${top.map((w, i) => `<span class="ncu-snd"><span class="ncu-snd__w">${esc(w)}</span>${nSoundWave({ syl: w, tone: i ? 'point' : 'blue', thin: true, label: '' }).replace(/ role="img" aria-label="[^"]*"/, '')}</span>`).join('')}</div>`;
 }
 
 /** 최근 답 눈금(맞음 = 채움, 다시 = 빈 칸). 판 기록은 '한 번 = 한 칸' */
@@ -85,28 +97,30 @@ export function currPanel({ key, open = null, place = null, pair = null, gamePic
 function detail(key, s, lad, place, gamePic, pairId) {
   const n = s.n;
   const st = s.def;
-  const lp = key === 'listen' ? listenPick(lad, n, pairId) : null;
+  const mix = key === 'listen' && s.ready && listenMix(n, pairId);
+  const lp = key === 'listen' && !mix ? listenPick(lad, n, pairId) : null;
   let line = s.line;
   if (key === 'talk' && place && s.ready) line = `${s.line} ${place.why}`;
   const why = n === lad.rec ? lad.why : '';
-  const href = s.ready ? stageHref(key, n, { pair: lp || lad.pair, place: place?.id, variant: place ? nextVariant(place.id, st.len || 'long') : 0 }) : '';
-  const label = s.ready ? startLabel(key, n, { pair: lp || lad.pair, placeName: place?.name }) : '곧 열려요';
+  const href = !s.ready ? '' : mix ? `#/practice/listen?mix=${n}` : stageHref(key, n, { pair: lp || lad.pair, place: place?.id, variant: place ? nextVariant(place.id, st.len || 'long') : 0 });
+  const label = !s.ready ? '곧 열려요' : mix ? `${st.name} 시작` : startLabel(key, n, { pair: lp || lad.pair, placeName: place?.name });
   const start = s.ready
     ? nButton({ label, kind: 'main', href, block: true, cls: 'ncu-go', attrs: { 'data-go': n } })
     : nButton({ label, kind: 'main', block: true, disabled: true, cls: 'ncu-go' });
   const talkActs = key === 'talk' ? `<div class="ncu-acts">${nButton({ label: '다른 장소로', kind: 'white', icon: 'again', attrs: { 'data-reroll': '' } })}${nButton({ label: '내 상황 만들기', kind: 'white', href: '#/practice/my-situation' })}</div>` : '';
-  const chips = key === 'listen' && s.ready ? pairChips(n, lp) : '';
-  return `${stagePic(key, n, lad, place, gamePic, lp)}${chips}
+  const chips = key === 'listen' && s.ready ? pairChips(n, lp, mix) : '';
+  return `${mix ? mixPic(n) : stagePic(key, n, lad, place, gamePic, lp)}${chips}
     <p class="ncu-line n-t-body">${esc(line)}</p>
     ${why ? `<p class="ncu-why n-t-body">${lad.whyN ? ticks(lad, lad.whyN) : ''}<span>${esc(why)}</span></p>` : ''}
     ${start}${talkActs}`;
 }
 
 /** 듣기: 이 단계의 다른 소리 짝을 바로 고르는 칩(예전 '듣기 단원' 화면의 짝 고르기를 창 안으로 옮겼다) */
-function pairChips(n, lp) {
+function pairChips(n, lp, mix) {
   const ps = pairsOfStage(n);
   if (ps.length < 2) return '';
-  return `<div class="ncu-pairs" role="group" aria-label="${n}단계 소리 짝 고르기">${ps.map((p) => {
+  const auto = `<button type="button" class="n-pick__opt ncu-pair is-mix" data-pair="mix" aria-pressed="${mix}">${nIcon('again', { cls: 'ncu-pair__ok' })}<span>자동 섞기</span></button>`;
+  return `<div class="ncu-pairs" role="group" aria-label="${n}단계 소리 짝 고르기">${auto}${ps.map((p) => {
     const on = lp?.id === p.id; const done = pairDone(p.id);
     return `<button type="button" class="n-pick__opt ncu-pair${done ? ' is-done' : ''}" data-pair="${p.id}" aria-pressed="${on}"${done ? ` aria-label="${esc(`${p.set.join(', ')}, 익숙해요`)}"` : ''}>${done ? nIcon('check', { cls: 'ncu-pair__ok' }) : ''}<span>${esc(p.set.join('·'))}</span></button>`;
   }).join('')}</div>`;
@@ -143,7 +157,7 @@ export function bindCurr(host, { get, set, onGo }) {
       return;
     }
     const go = e.target.closest('[data-go]');
-    if (go) onGo?.(get(), Number(go.dataset.go));
+    if (go) onGo?.(get(), Number(go.dataset.go), go.getAttribute('href') || '');
   };
   host.addEventListener('click', onClick);
   return () => host.removeEventListener('click', onClick);
