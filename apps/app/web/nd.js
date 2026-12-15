@@ -78,12 +78,14 @@ export function setNProgress(el, value, max) {
 /** 시간 줄: 지금 시간 — 줄 — 전체 시간 */
 /** 시간 글: 1분이 안 되면 '0:01' 대신 '1초'(페르소나 평가: 0:01 뜻을 모름). 숫자(초)나 'm:ss' 글을 받는다 */
 export const timeText = (v) => { const sec = typeof v === 'number' ? Math.max(0, Math.round(v)) : /^0:(\d\d)$/.test(String(v)) ? Number(String(v).slice(2)) : null; return sec === null ? String(v) : sec < 60 ? `${sec}초` : clock(sec); };
-export const nTime = ({ now = '0:00', total = '0:00', p = 0, id } = {}) => `<div class="n-time"${at({ id })}><span data-now>${esc(timeText(now))}</span><span class="n-time__bar" style="--p:${p}"><i></i></span><span data-total>${esc(timeText(total))}</span></div>`;
+/** 재생 길이 글자: 1초 미만은 소수 한 자리('0.6초'), 그 위는 timeText */
+export const lenText = (v) => (typeof v === 'number' && v > 0 && v < 0.95 ? `${Math.max(0.1, Math.round(v * 10) / 10)}초` : timeText(v));
+/** 재생 막대: 왼쪽은 늘 '0초'(시작), 오른쪽은 길이(12-15). now 는 예전 호출과 맞추려고 받기만 한다 */
+export const nTime = ({ now = '0:00', total = '0:00', p = 0, id } = {}) => `<div class="n-time"${at({ id })}><span data-now>0초</span><span class="n-time__bar" style="--p:${p}"><i></i></span><span data-total>${esc(lenText(total))}</span></div>`;
 export const clock = (sec) => { const s = Math.max(0, Math.round(sec || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 export function setNTime(el, { now, total, p }) {
   if (!el) return;
-  if (now !== undefined) el.querySelector('[data-now]').textContent = timeText(now);
-  if (total !== undefined) el.querySelector('[data-total]').textContent = timeText(total);
+  if (total !== undefined) el.querySelector('[data-total]').textContent = lenText(total); // 왼쪽 '0초'는 그대로 둔다
   if (p !== undefined) el.querySelector('.n-time__bar').style.setProperty('--p', Math.max(0, Math.min(1, p)));
 }
 

@@ -5,7 +5,7 @@
 //   mount : const face = bindFace(root.querySelector('#fp'), { text: () => item.answer, sound: false, onEnd });
 //           face.play(); face.setText('오이'); face.setCamera('mouth'); face.destroy();
 // 얼굴 파일을 못 불러오면 빈 얼굴과 '얼굴을 불러오지 못했어요'가 나오고, play()는 시간 줄만 움직인다.
-import { nRound, nGear, nTime, setNTime, nPick, nSwitchRow, openPanel, nFaceBlank, esc } from './nd.js';
+import { nRound, nGear, nTime, setNTime, nPick, nSwitchRow, openPanel, nFaceBlank, esc, lenText } from './nd.js';
 import { getSavedCam, setSavedCam, setSavedSpeed, getAutoplayEnabled } from './components.js';
 import { listenSpeed } from './nd-listen.js';
 import { mountHead3D, prefetchTrack } from './screens/practice-3d.js';
@@ -94,10 +94,10 @@ export function bindFace(el, opts = {}) {
   };
   const put = (p, sec = len) => {
     pos = Math.max(0, Math.min(1, p));
-    const total = Math.max(1, Math.round(sec));
-    setNTime(time, { now: pos >= 1 ? total : Math.floor(sec * pos), total, p: pos });
+    const total = Math.max(0.1, sec);
+    setNTime(time, { total, p: pos });
     bar?.setAttribute('aria-valuenow', String(Math.round(pos * 100)));
-    bar?.setAttribute('aria-valuetext', `${total}초 중 ${Math.floor(sec * pos)}초`);
+    bar?.setAttribute('aria-valuetext', `${lenText(total)} 중 ${pos <= 0 ? '0초' : lenText(Math.max(0.1, sec * pos))}`);
   };
   const showBtn = (on) => { btn?.classList.toggle('is-playing', on); btn?.setAttribute('aria-label', on ? '멈추기' : playName); };
   const halt = () => { turn += 1; cancelAnimationFrame(raf); raf = 0; clearTimeout(endTimer); moving = false; box.classList.remove('is-talking'); };

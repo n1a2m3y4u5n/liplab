@@ -54,7 +54,7 @@ export function mount(root, ctx) {
     const d = buildMouthTrack(syl(i)).duration;
     return d / (sound() && known > 0 ? syncSpeed(d, known, rate) : rate);
   };
-  const put = (p, sec) => { pos = p; setNTime(time, { now: p >= 1 ? Math.max(1, sec) : Math.floor(sec * p), total: Math.max(1, sec), p }); time.querySelector('.n-time__bar')?.setAttribute('aria-valuenow', String(Math.round(p * 100))); };
+  const put = (p, sec) => { pos = p; setNTime(time, { total: sec, p }); time.querySelector('.n-time__bar')?.setAttribute('aria-valuenow', String(Math.round(p * 100))); };
   const playLabel = () => `${pair.a}, ${pair.b} 입 모양 차례로 보기`;
   const say = root.querySelector('#np-say');
   const talk = (i) => sides.forEach((el, k) => el.querySelector('.n-facebox').classList.toggle('is-talking', k === i)); // 말하는 쪽 파란 테두리(-1 = 없음)
