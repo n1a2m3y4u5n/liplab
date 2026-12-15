@@ -165,6 +165,8 @@ export function openCurrSheet({ key, title, state = {}, gamePic = '', from = nul
   o.over.classList.add('ncu-sheet');
   const body = o.win.querySelector('.ncu-sheetbody');
   const off = bindCurr(body, { get: () => st, set: (next) => { st = next; body.innerHTML = draw(); }, onGo });
+  // 칩 줄을 끝까지 밀면 오른쪽 흐림을 걷는다
+  body.addEventListener('scroll', (e) => { const r = e.target; if (r.classList?.contains('ncu-pairs')) r.classList.toggle('is-end', r.scrollLeft + r.clientWidth >= r.scrollWidth - 2); }, true);
   // 작은 폰에서도 펼친 단계의 시작 단추가 처음부터 보이게 창 안을 내려 둔다
   const go = body.querySelector('.ncu-go'); if (go) { const w = o.win; const gb = go.getBoundingClientRect(); const wb = w.getBoundingClientRect(); if (gb.bottom > wb.bottom - 16) w.scrollTop += gb.bottom - wb.bottom + 16; }
   return { close: () => o.close(), get: () => st };
