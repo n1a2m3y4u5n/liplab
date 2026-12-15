@@ -220,3 +220,12 @@ html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-b
 .nt-page .nt-notices .nt-notice-q { min-height: 76px; padding-block: 14px; font-size: calc(20px * var(--n-ts)); }
 @media (min-width: 1024px) { .nt-page .nt-notices .nt-notice-q { min-height: 84px; font-size: calc(22px * var(--n-ts)); } }
 .nt-page .nt-notices .nt-notice-q__d { font-size: var(--n-fs-body); }
+
+/* PC 가로 화면: 오늘 탭이 왼쪽 위에 몰리지 않게 화면 폭·높이를 다 쓴다(사장님 지시 12-15).
+   폭 제한을 풀고, 두 줄기가 화면 아래까지 늘어나 순위판 줄·의견 칸이 남는 높이를 나눠 갖는다(아주 큰 화면은 960px까지만) */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .nt-page.n-page { max-width: none; min-height: min(100dvh, 960px); grid-template-rows: auto minmax(0, 1fr); }
+  .nt-page .nt-cols { grid-row: 2; align-self: stretch; column-gap: 48px; }
+  .nt-page .nt-cols .nt-col { height: 100%; }
+  .nt-page .nt-cols .nt-col--b > .nt-notices { flex: none; }
+}
