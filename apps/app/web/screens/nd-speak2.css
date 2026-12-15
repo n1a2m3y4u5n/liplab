@@ -1,0 +1,91 @@
+/* 새 디자인 · 말하기 3단계 길이와 박자(nrhy-) · 4단계 모음 만들기(nvow-). 값은 nd.css 의 --n-* 만 쓴다.
+   틀은 말하기(nspk)와 같다: 위(왼쪽) 무대, 아래(오른쪽) 말하기 자리 */
+
+/* ---------- 함께 쓰는 말하기 자리 ---------- */
+.nrhy-act { gap: 12px; }
+.nrhy-say { margin: 0; text-align: center; }
+.nrhy-link { align-self: center; min-height: 44px; padding: 8px 12px; background: none; border: 0; color: var(--n-ink-sub); font-size: var(--n-fs-body); font-weight: 700; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+.nrhy-live { display: flex; align-items: center; gap: 16px; }
+.nrhy-live > :first-child { flex: 1; min-width: 0; }
+.nvow-live { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.nvow-live .nrhy-say { text-align: left; }
+.nrhy-vol { height: 16px; border-radius: 8px; background: var(--n-line); overflow: hidden; }
+.nrhy-vol > i { display: block; height: 100%; width: calc(var(--v, 0) * 100%); background: var(--n-blue); border-radius: 8px; transition: width 60ms linear; }
+.nrhy-hold { min-height: var(--n-btn-h); touch-action: none; user-select: none; -webkit-user-select: none; }
+.nrhy-hold.is-holding { background: var(--n-blue-press); box-shadow: var(--n-raise-blue-down); }
+.nrhy-tip { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; border-radius: var(--n-r-answer); background: var(--n-card); }
+.nrhy-tip[hidden] { display: none; }
+.nrhy-tip p { margin: 0; }
+.nrhy-res { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; margin: 0; }
+.nrhy-res__mark { width: 36px; height: 36px; border-radius: var(--n-r-full); display: grid; place-items: center; background: var(--n-line); color: var(--n-ink); flex-shrink: 0; }
+.nrhy-res__mark .n-ico { width: 22px; height: 22px; }
+.nrhy-res.is-ok .nrhy-res__mark { background: var(--n-right); color: var(--n-ink-on); }
+
+/* ---------- 길이와 박자: 막대 줄 ---------- */
+.nrhy-stage { justify-content: center; }
+.nrhy-bars { list-style: none; margin: 0; padding: 0; display: flex; gap: 12px; width: 100%; }
+.nrhy-bar { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.nrhy-bar.is-S { flex: 16 1 0; }
+.nrhy-bar.is-L { flex: 48 1 0; }
+.nrhy-bar__box { position: relative; height: 72px; border-radius: var(--n-r-answer); background: var(--n-screen); box-shadow: inset 0 0 0 2px var(--n-line-input); overflow: hidden; }
+.nrhy-bar__fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--fill, 0) * 100%); background: var(--n-blue); }
+/* 끝 선: 목표 길이(칸의 62.5%) */
+.nrhy-bar__end { position: absolute; top: 8px; bottom: 8px; left: 62.5%; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--n-ink); }
+.nrhy-bar__name { text-align: center; color: var(--n-ink); font-size: var(--n-fs-body); font-weight: 700; line-height: 1.3; white-space: nowrap; }
+.nrhy-bar.is-now .nrhy-bar__box { box-shadow: inset 0 0 0 3px var(--n-blue); }
+.nrhy-bar.is-over .nrhy-bar__end { background: var(--n-ink-on); }
+/* 판정 뒤: 맞은 막대는 파랑 그대로, 길거나 짧은 막대는 연한 파랑 + 아래 글자 */
+.nrhy-bar:is(.is-long, .is-short, .is-miss) .nrhy-bar__fill { background: var(--n-blue-soft); }
+.nrhy-bar:is(.is-long, .is-short, .is-miss) .nrhy-bar__end { background: var(--n-ink); }
+.nrhy-bar.is-long .nrhy-bar__name::after { content: ' · 길었어요'; }
+.nrhy-bar.is-short .nrhy-bar__name::after { content: ' · 짧았어요'; }
+.nrhy-bar.is-miss .nrhy-bar__name::after { content: ' · 안 남'; }
+.nrhy-bar:is(.is-long, .is-short, .is-miss) .nrhy-bar__name { white-space: normal; }
+
+/* 결과 목록 한 줄: 이름 왼쪽, 참고 판정 오른쪽 */
+.nrhy-row { justify-content: space-between; gap: 12px; min-height: 64px; }
+.nrhy-row__r { color: var(--n-ink-sub); font-size: var(--n-fs-body); font-weight: 700; white-space: nowrap; }
+.nrhy-row__r.is-ok { color: var(--n-ink); }
+
+/* ---------- 모음 만들기: 모음 지도 ---------- */
+.nvow-board { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.nvow-map { display: flex; flex-direction: column; gap: 6px; width: min(100%, 420px); margin-inline: auto; }
+.nvow-axes { display: flex; justify-content: space-between; gap: 12px; }
+.nvow-axes span, .nvow-down { color: var(--n-ink-sub); font-size: var(--n-fs-sub); font-weight: 700; line-height: 1.3; }
+.nvow-down { margin: 0; text-align: center; }
+.nvow-map svg { display: block; width: 100%; height: auto; }
+.nvow-bg { fill: var(--n-card); stroke: var(--n-line); stroke-width: 2; }
+.nvow-zone circle:first-child { fill: var(--n-screen); stroke: var(--n-line); stroke-width: 2; }
+.nvow-zone text { fill: var(--n-ink-sub); font-size: 28px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.nvow-zone.is-target circle:first-child { fill: var(--n-blue-soft); stroke: var(--n-blue); stroke-width: 3; }
+.nvow-zone.is-target text { fill: var(--n-ink); }
+.nvow-zone.is-target.is-in circle:first-child { fill: var(--n-blue); }
+.nvow-zone.is-target.is-in text { fill: var(--n-ink-on); }
+.nvow-ring { fill: none; stroke: var(--n-blue); stroke-width: 6; stroke-linecap: round; transition: stroke-dasharray 90ms linear; }
+.nvow-trail { fill: none; stroke: var(--n-ink-sub); stroke-opacity: 0.35; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.nvow-dot { fill: var(--n-ink); stroke: var(--n-screen); stroke-width: 3; }
+.nvow-dot.is-rest { opacity: 0.3; }
+
+@media (max-width: 599.98px) {
+  .nrhy-bars { gap: 8px; }
+  .nrhy-bar__box { height: 88px; }
+  .nrhy-bar__name { font-size: var(--n-fs-sub); }
+  .nvow .n-facebox { min-height: 140px; }
+  .nvow-map { width: min(100%, 300px); }
+  .nrhy .n-choose, .nvow .n-choose { padding-bottom: calc(var(--n-safe-b) + 32px); }
+}
+@media (min-width: 600px) {
+  .nrhy-bar__box { height: 120px; }
+  .nvow .n-facebox { min-height: 180px; }
+  .nrhy-act { min-height: 136px; justify-content: flex-end; gap: 16px; }
+}
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .nrhy.n-focus, .nvow.n-focus { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nrhy-bar__box { height: 140px; }
+  .nvow-board { flex: 1; }
+  .nvow-map { width: min(100%, 520px); }
+}
+/* 글자를 크게 키웠을 때: 막대 이름이 넘치지 않게 줄을 허락 */
+@media (max-width: 599.98px) { .nrhy-bar__name { white-space: normal; overflow-wrap: anywhere; } }
+/* PC: 박자 화면 오른쪽은 말하기 자리 하나뿐이라 세로 가운데 */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .nrhy .n-choose { justify-content: center; } }

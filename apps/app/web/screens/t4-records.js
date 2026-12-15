@@ -206,7 +206,7 @@ function sessionHtml(g) {
   const name = KIND_NAME[g.kind] || g.kind;
   const where = [g.where && g.where !== name ? g.where : '', g.step].filter(Boolean).join(' · ');
   const n = g.items.length; const okN = g.items.filter((x) => x.ok).length;
-  const res = g.kind === 'speak' ? `문장 ${n}개를 말했어요` : g.kind === 'talk' ? `대화 ${n}번을 주고받았어요` : `${n}문항 중 ${okN}개 맞혔어요`;
+  const res = g.kind === 'speak' ? (g.step === '길이와 박자' ? `박자 ${n}개를 해 봤어요` : g.step === '모음 만들기' ? `모음 ${n}개를 내 봤어요` : `문장 ${n}개를 말했어요`) : g.kind === 'talk' ? `대화 ${n}번을 주고받았어요` : `${n}문항 중 ${okN}개 맞혔어요`;
   const verb = g.kind === 'lips' ? '봤어요' : '들었어요';
   const miss = QUIZ.has(g.kind) ? [...new Map(g.items.filter((x) => !x.ok && x.picked && x.picked !== x.answer).map((x) => [`${x.answer}/${x.picked}`, x])).values()].slice(0, 3) : [];
   return `<details class="nr-ses"><summary>
