@@ -147,7 +147,9 @@ button.npl-cell { border: 0; margin: 0; font: inherit; text-align: left; cursor:
   .nst-art .ncu-pic { min-height: 96px; }
   .nst-art .ncu-pic .np-art { height: 80px; }
 }
-/* 단계가 적어 막대가 넓어도 얼굴은 랭킹전 크기만큼만 */
-.nst-stairs .npl-stair__me { width: min(100%, 146px); left: 50%; transform: translateX(-50%); }
-@media (max-width: 599.98px) { .nst-stairs .npl-stair__me { width: min(100%, 60px); } }
+/* 단계가 적어도 막대는 랭킹전 폭까지만 넓어지고 가운데 모인다 — 얼굴 그림이 늘 막대 폭과 같다(사장님 지시 12-15: 막대와 캐릭터 크기 맞추기) */
+.nst-stairs { justify-content: center; }
+.nst-stairs .npl-stair { flex: 1 1 0; max-width: 146px; }
+.nst-stairs .npl-stair__me { width: 100%; left: 0; transform: none; }
+@media (max-width: 599.98px) { .nst-stairs .npl-stair { max-width: 72px; } }
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .nst-pairs .n-pick__opt { font-size: var(--n-fs-sub); } }
