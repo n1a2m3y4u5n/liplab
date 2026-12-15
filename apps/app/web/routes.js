@@ -38,6 +38,8 @@ export const ROUTES = [
     summary: '1~8단계 대조 목록·조건(속도·소음) 직접 선택', load: () => import('./screens/p2-listen-units.js') },
   { id: 'P3', path: '/practice/lipread', title: '입 모양 문제', group: '2층 · 연습 실행', layout: 'focus', back: '#/practice',
     summary: '실시간 3D 얼굴 무대·시작/끝 재생·0.75배속·글자 병기·보기 선택', load: () => import('./screens/p3-lipread.js') },
+  { id: 'P3S', path: '/practice/lipread/sentence', title: '입 모양 문장 읽기', group: '2층 · 연습 실행', layout: 'focus', back: '#/practice',
+    summary: '실시간 3D 얼굴이 짧은 문장을 소리 없이 말함 · 다시 보기·천천히 보기 · 입 모양 비슷한 문장 4개 중 고르기', load: () => import('./screens/p3-lipread-sentence.js') },
   { id: 'P4', path: '/practice/lipread/compare', title: '입 모양 비교', group: '2층 · 연습 실행', layout: 'sub', tab: 'practice', back: '#/practice',
     summary: 'ㅍ·ㅗ/ㅜ/ㅠ 나란히 비교 및 입력 문장 3D 입모양 보기', load: () => import('./screens/p4-lipread-compare.js') },
   { id: 'P5', path: '/practice/speak', title: '말하기', group: '2층 · 연습 실행', layout: 'focus', back: '#/practice',

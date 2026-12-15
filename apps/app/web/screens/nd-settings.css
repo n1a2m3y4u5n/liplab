@@ -208,7 +208,7 @@ button.ns-tile__value .n-ico { width: 16px; height: 16px; color: var(--n-ink-sub
 .ns-acct__photo.n-photo { width: 64px; height: 64px; }
 .ns-acct__text { flex: 1; min-width: 0; }
 .ns-acct__name { overflow-wrap: anywhere; }
-.ns-acct__mail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--n-ink-sub); font-size: var(--n-fs-sub); font-weight: 500; line-height: 1.4; letter-spacing: -0.02em; }
+.ns-acct__mail { overflow-wrap: anywhere; color: var(--n-ink-sub); font-size: var(--n-fs-sub); font-weight: 500; line-height: 1.4; letter-spacing: -0.02em; }
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .ns-acct { gap: 20px; padding: 32px; } .ns-acct__photo.n-photo { width: 96px; height: 96px; } .ns-acct__mail { font-size: var(--n-fs-body); line-height: 1.55; letter-spacing: -0.025em; } }
 .ns-acct-rows .ns-row { min-height: 64px; }
 @media (min-width: 600px) { .ns-acct-rows .ns-row { min-height: 72px; } }
@@ -354,3 +354,6 @@ textarea.ns-reply__in { resize: none; height: 60px; max-height: 180px; }
   html:is([data-text-scale="150"], [data-text-scale="200"]) .ns-row__name { flex: 1 1 60%; word-break: keep-all; }
   html:is([data-text-scale="150"], [data-text-scale="200"]) .ns-tiles { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* 내 정보: 로그인 이메일은 입력칸이 아니라 읽기 전용 글(로그인 아이디라 못 바꿈) */
+.ns-mailro__v { display: block; padding: 4px 2px 0; color: var(--n-ink); font-size: var(--n-fs-body); font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }

@@ -1,6 +1,7 @@
 // CS1 · 문의하기 (피그마 '설정' 확정 화면): PC는 새 문의와 내 문의를 나란히, 휴대폰·태블릿은 나눠 보기
 // 답이 필요한 1:1(안 됨·계정·결제·오류)만 여기서 받는다. 답 없이 보내는 의견은 '의견 보내기'(feedback-ui.js). 나 목록의 '문의하기'가 이 화면으로 바로 온다.
 // 보내고 나면 화면을 옮기지 않고 그 자리에서 알려 준다. 옛 '문의 접수'·'내 문의' 화면은 없앴다: 주소 ?tab=mine 이 '내 문의' 칸으로 연다(옛 #/help/inquiries 도 여기로 넘어온다).
+// '사용 기록 그만 보내기' 줄: 설정에서 뺀 사용 기록 고르기 줄을 대신하는 길. 누르면 그 자리에서 보내기를 끄고 서버에 있는 기록도 지운다(문의를 보내지 않아도 된다).
 // ?state=sample 은 서버 없이 보는 본보기.
 import { nButton, nField, nIcon, nEmpty, esc } from '../nd.js';
 import { toast } from '../components.js';
@@ -8,9 +9,12 @@ import { haptic } from '../motion.js';
 import authClient from '../auth-client.js';
 import { ASK_CATEGORIES, SUPPORT_EMAIL, mailtoHref, uploadAttachment, createTicket, listTickets, saveLastCreated, readLastCreated } from '../support-client.js';
 import { hasNewAnswer, markAnswersSeen } from '../feedback-store.js';
-import { nsHead, nsRow2, nsCells, nsToggle, nsAsk, nsSwitchRow, setFieldError, EMAIL_RE } from './nd-settings.js';
+import { nsHead, nsRow, nsRow2, nsCells, nsToggle, nsAsk, nsSwitchRow, setFieldError, EMAIL_RE } from './nd-settings.js';
 import { isNativeApp, platform } from '../native/native.js';
 import { BUILD_ID } from '../native/ota.js';
+import { usage } from '../usage-log.js';
+import { applyUsageLevel } from '../usage-consent.js';
+import { isExhibit } from '../exhibit.js';
 
 export const nd = true;
 
@@ -24,6 +28,7 @@ const SAMPLE = [
 const justSent = new Set(); // 이번에 보낸 문의는 '방금 보냈어요'
 const mails = { value: '' }; // 화면을 오가도 적은 이메일을 기억한다
 const opt = { wantMail: false }; // '메일로도 답 받기'(기본 꺼짐)
+const USAGE_LINE = '\n\n[사용 기록 그만 보내기: 앱에서 껐고 서버 기록도 지웠어요]'; // 문의 글 끝에 남기는 한 줄
 
 const TABS = [{ value: 'new', label: '새 문의' }, { value: 'mine', label: '내 문의' }];
 const start = (ctx) => {
@@ -43,6 +48,7 @@ export function view(ctx, tab = 'new') {
           <div class="ns-group"><h2 class="n-t-card ns-only-wide">무엇을 도와드릴까요?</h2>${nsCells({ options: ASK_CATEGORIES.map((c) => ({ value: c.id, label: c.label })), value: start(ctx), label: '무엇을 도와드릴까요?', id: 'cs-cat', n: 3 }).replace('ns-cells', 'ns-cells ns-cats')}</div>
           <div class="n-field"><label class="n-field__label" for="cs-body">내용</label><textarea class="n-input ns-area" id="cs-body" maxlength="2000" placeholder="편하게 적어 주세요."></textarea></div>
           <div class="ns-rows" id="cs-mail-row">${mailRows(false)}</div>
+          ${isExhibit() ? '' : `<div class="ns-rows" id="cs-usage-row">${usageRow(false)}</div>`}
           <div class="ns-shots" id="cs-shots" hidden></div>
           <div class="n-btns">${nButton({ label: '그림 붙이기', id: 'cs-add' })}${nButton({ label: '문의 보내기', kind: 'main', id: 'cs-send' })}</div>
           <input type="file" id="cs-file" accept="image/png,image/jpeg,image/webp" hidden/>
@@ -60,6 +66,8 @@ const mailRow = (label = '답장 받을 이메일') => nsRow2({ label, value: ma
 const mailRows = (guest) => (guest
   ? `${mailRow('답 받을 이메일 (꼭 적어 주세요)')}<p class="ns-mailnote n-t-sub n-c-sub">로그인하지 않아서 앱에서 답을 볼 수 없어요. 이메일이 없으면 답을 받을 수 없어요.</p>`
   : `${nsSwitchRow({ label: '메일로도 답 받기', on: opt.wantMail, id: 'cs-wantmail' })}${opt.wantMail ? mailRow() : ''}`);
+/** 사용 기록 그만 보내기: 이미 보내지 않는 중이면 눌러지지 않고 상태만 보인다 */
+const usageRow = (stopped) => { const off = stopped || usage.level() === 'off'; return nsRow({ label: '사용 기록 그만 보내기', note: off ? '보내지 않아요' : usage.level() === 'pending' ? '아직 안 보내요' : '보내는 중', id: 'cs-usage-stop', attrs: off ? { disabled: true } : {} }); };
 /** 앱 밖에서 직접 메일로 문의하고 싶은 사람: 눌러서 메일 앱, 주소 글자는 길게 눌러 복사, 복사 단추도 있다 */
 const directMail = () => `<div class="ns-directmail"><span class="n-t-sub n-c-sub">메일로 직접 문의하기</span><span class="ns-directmail__row"><a class="ns-directmail__a n-t-body" id="cs-mailto" href="${esc(mailtoHref({ build: BUILD_ID, native: isNativeApp(), platform: platform() }))}">${esc(SUPPORT_EMAIL)}</a><button type="button" class="ns-small ns-directmail__copy" id="cs-copy-mail">복사</button></span></div>`;
 
@@ -122,6 +130,18 @@ export function bindContact(root, ctx) {
   const ready = () => { if (sent) { sent = false; send.disabled = false; } };
   $('#cs-cat').addEventListener('n-pick', (e) => { category = e.detail.value; haptic('select'); ready(); });
   bodyIn.addEventListener('input', () => { if (bodyIn.getAttribute('aria-invalid')) setFieldError(bodyIn, ''); ready(); });
+
+  /* 사용 기록 그만 보내기 */
+  let stoppedHere = false; // 이 화면에서 껐다: 문의 글 끝에 한 줄 남긴다
+  const usageBox = $('#cs-usage-row');
+  usageBox?.addEventListener('click', (e) => {
+    if (!e.target.closest('#cs-usage-stop')) return;
+    haptic('select');
+    nsAsk({
+      title: '사용 기록을 그만 보낼까요?', text: '바로 꺼지고, 서버에 있던\n내 기록도 지워요.',
+      actions: [{ label: '그대로 두기' }, { label: '그만 보내기', onClick: async () => { await applyUsageLevel('off'); stoppedHere = true; haptic('ok'); if (alive) usageBox.innerHTML = usageRow(true); } }],
+    });
+  });
 
   let noLogin = false; // 로그인 전이면 앱에서 답을 볼 수 없어 이메일이 필수
   const paintMail = () => { $('#cs-mail-row').innerHTML = mailRows(noLogin); };
@@ -200,9 +220,10 @@ export function bindContact(root, ctx) {
     const needMail = noLogin || opt.wantMail; // 메일을 보낼 곳이 필요한 경우만 이메일을 받는다
     if (needMail && !EMAIL_RE.test(mails.value)) { mailWin(); return; }
     busy = true; send.disabled = true;
+    const body = stoppedHere ? `${text.slice(0, 2000 - USAGE_LINE.length)}${USAGE_LINE}` : text;
     const title = (text.split('\n').find((l) => l.trim()) || text).trim().replace(/(.)\.+$/, '$1').slice(0, 120); // 제목 칸이 없어 첫 줄을 제목으로
     try {
-      const res = await createTicket({ ...(needMail ? { email: mails.value } : {}), wantsEmail: needMail, category: category || 'other', title, body: text, attachments: shots.map((s) => ({ id: s.id, claimToken: s.claimToken })), includeAppInfo: false, appInfo: null });
+      const res = await createTicket({ ...(needMail ? { email: mails.value } : {}), wantsEmail: needMail, category: category || 'other', title, body, attachments: shots.map((s) => ({ id: s.id, claimToken: s.claimToken })), includeAppInfo: false, appInfo: null });
       const snap = authClient.getCachedSession();
       saveLastCreated({ ...res, title }, { authenticated: snap.authenticated });
       justSent.add(res.id);

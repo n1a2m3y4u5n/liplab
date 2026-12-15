@@ -27,7 +27,7 @@ from ..learners.service import create_learner
 from ..privacy.service import record_consent
 from .models import AuthIdentity, AuthSession, LoginAttempt, User
 
-TERMS_VERSION = "2026-12-15"  # 이용약관·개인정보 처리방침 판(modules/legal/pages.py VERSIONS 의 key 와 같게)
+TERMS_VERSION = "2026-12-15-2"  # 이용약관·개인정보 처리방침 판(modules/legal/pages.py VERSIONS 의 key 와 같게)
 
 # A social sign-in that returns no email (Kakao without the email consent) still needs a unique, never-mailed address for
 # the account row. It is shown to nobody: user_out hides it and account deletion asks for DELETE_CONFIRM_WORD instead.

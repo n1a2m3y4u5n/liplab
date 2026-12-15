@@ -15,12 +15,21 @@ from .models import Notice
 router = APIRouter(tags=["notices"])
 
 
+class NoticeImageOut(ApiModel):
+    src: str  # same-origin path /notice-img/<32hex>.(jpg|png|webp)
+    alt: str
+    w: int | None = None
+    h: int | None = None
+
+
 class NoticeOut(ApiModel):
     id: str
+    number: int  # public number (공지 #3), 1, 2, 3 … in creation order
     title: str
     body: str
     important: bool
     published_at: datetime
+    images: list[NoticeImageOut] = []
 
 
 class NoticesOut(ApiModel):
@@ -40,5 +49,7 @@ async def notices(response: Response, ctx: Ctx = Depends(get_anon_ctx), limit: i
     ).scalars().all()
     response.headers["cache-control"] = "public, max-age=300"  # same for everyone, no cookies involved
     return NoticesOut(items=[
-        NoticeOut(id=str(n.id), title=n.title, body=n.body, important=n.important, published_at=n.starts_at or n.created_at) for n in rows
+        NoticeOut(id=str(n.id), number=n.seq, title=n.title, body=n.body, important=n.important, published_at=n.starts_at or n.created_at,
+                  images=[NoticeImageOut(src=i["src"], alt=i["alt"], w=i.get("w"), h=i.get("h")) for i in (n.images or []) if isinstance(i, dict) and i.get("src") and i.get("alt")])
+        for n in rows
     ])

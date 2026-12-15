@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import Boolean, Index, String, Text
+from sqlalchemy import Boolean, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from ...db import Base, IdMixin, TimestampMixin, UTCDateTime
+from ...db import Base, IdMixin, JSONType, TimestampMixin, UTCDateTime
 
 
 class Notice(Base, IdMixin, TimestampMixin):
@@ -21,3 +21,7 @@ class Notice(Base, IdMixin, TimestampMixin):
     published: Mapped[bool] = mapped_column(Boolean, default=False)
     starts_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     ends_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    # 공지 #3 처럼 보이는 공개 번호(1부터 차례). DB id 는 내보이지 않는다.
+    seq: Mapped[int] = mapped_column(Integer, unique=True)
+    # 사진 [{src:"/notice-img/<32hex>.webp", alt, w, h}]. 파일은 운영자 도구가 공지 사진 폴더에 넣는다.
+    images: Mapped[list | None] = mapped_column(JSONType, nullable=True)

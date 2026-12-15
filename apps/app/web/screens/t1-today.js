@@ -1,9 +1,9 @@
 // T1 · 오늘 (피그마 '오늘' 페이지 확정 화면)
 // 오늘 연습 하나를 크게, 옆에 더 하고 싶을 때 네 줄, 아래에 이번 주와 소리 지도 선명도.
 // 상황: 보통 · 기록이 없을 때(?state=empty) · 인터넷이 끊겼을 때(?state=offline) · 오늘 연습을 마쳤을 때(?state=done)
-import { nHead, nButton, nWeek, nSoundWave, nIcon, esc } from '../nd.js';
+import { nHead, nButton, nWeek, nSoundWave, nIcon, esc, openRead } from '../nd.js';
 import { reviewStore, redoHref, dayText } from '../review-store.js';
-import { cachedNotices, fetchNotices, readIds, markRead } from '../notices-store.js';
+import { cachedNotices, fetchNotices, readIds, markRead, noticeDate, noticeBodyHtml, noticeImageUrl } from '../notices-store.js';
 import { USER, TODAY } from '../data.js';
 import { say, stop as stopTts, preload } from '../tts-play.js';
 import { applyLearning, sessionToday, migrateReview } from '../learn-store.js';
@@ -40,23 +40,48 @@ const soundRow = (syl, tone, shown = syl) => `<button type="button" class="nt-so
 
 
 /* ───────── 공지사항 상자 · 약한 부분 바로 복습 상자 ───────── */
-/** 공지: 상자엔 맨 위 공지 1개만(중요한 공지가 있으면 그것). 제목은 본문 크기 이상, 안 읽은 것은 점과 '새 공지'. 눌러서 그 자리에서 전체를 펼침.
- *  여러 개면 '공지 n개 모두 보기' → 아래에서 올라오는 판(시트)에서 목록과 펼침. 새 화면 없음. */
+/** 공지: 상자엔 맨 위 공지 1개만(중요한 공지가 있으면 그것). 한 줄 = 중요 꼬리표·새 공지 점 + 제목 + 번호·게시일.
+ *  누르면 크게 읽는 창(nd.js openRead: 폰은 아래에서 올라오는 판, 태블릿·PC는 가운데 넓은 창)에 번호·게시일·제목·본문·사진.
+ *  여러 개면 '공지 n개 모두 보기' → 같은 창 모양의 목록. 목록에서 연 공지를 닫으면 목록으로 돌아온다. 새 화면 없음. */
 const sortNotices = (items) => [...items.filter((n) => n.important), ...items.filter((n) => !n.important)];
-function noticeItem(n, read, open, pre = 'nt-n') {
-  const id = `${pre}-${n.id.replace(/[^A-Za-z0-9_-]/g, '')}`;
+function noticeItem(n, read) {
   const fresh = !read.has(n.id);
   const tags = `${n.important ? '<span class="nt-imp">중요</span>' : ''}${fresh ? '<span class="nt-newtag"><span class="nt-new" aria-hidden="true"></span>새 공지</span>' : ''}`;
-  return `<li class="nt-notice-item${n.important ? ' is-imp' : ''}"><button type="button" class="nt-notice-q" data-notice="${esc(n.id)}" aria-expanded="${open}" aria-controls="${id}"><span class="nt-notice-q__t">${tags}<span>${esc(n.title)}</span></span><span class="nt-notice-q__d num">${esc(dayText(Date.parse(n.publishedAt) || Date.now()))}</span>${nIcon('more', { cls: 'nt-notice-q__more' })}</button><p class="nt-notice-a" id="${id}"${open ? '' : ' hidden'}>${esc(n.body)}</p></li>`;
+  const no = n.number ? `<span class="sr-only">공지 </span>#${n.number} · ` : '';
+  return `<li class="nt-notice-item${n.important ? ' is-imp' : ''}"><button type="button" class="nt-notice-q" data-notice="${esc(n.id)}" aria-haspopup="dialog"><span class="nt-notice-q__t">${tags}<span>${esc(n.title)}</span></span><span class="nt-notice-q__d num">${no}${esc(dayText(Date.parse(n.publishedAt) || Date.now()))}</span>${nIcon('more', { cls: 'nt-notice-q__more' })}</button></li>`;
 }
-function noticeBox(items, opened = new Set()) {
+function noticeBox(items) {
   if (!items.length) return '';
   const read = readIds(); const list = sortNotices(items);
-  return `<h2 class="n-t-card">공지사항</h2><ul class="nt-notice-list">${noticeItem(list[0], read, opened.has(list[0].id))}</ul>${list.length > 1 ? `<button type="button" class="n-btn is-block" data-allnotices>공지 ${list.length}개 모두 보기</button>` : ''}`;
+  return `<h2 class="n-t-card">공지사항</h2><ul class="nt-notice-list">${noticeItem(list[0], read)}</ul>${list.length > 1 ? `<button type="button" class="n-btn is-block" data-allnotices aria-haspopup="dialog">공지 ${list.length}개 모두 보기</button>` : ''}`;
 }
-function noticeSheet(items, opened) {
+const closeX = `<button type="button" class="n-win__close nt-read__x" data-close aria-label="닫기">${nIcon('close')}</button>`;
+/** 공지 하나를 크게: 맨 위 중요·번호·게시일, 큰 제목, 문단 본문(주소는 안전한 링크), 사진(폭에 맞춤, 대체 글) */
+function noticeWin(n) {
+  const id = `nt-read-${Date.now()}`;
+  const day = noticeDate(n.publishedAt);
+  const meta = `${n.important ? '<span class="nt-imp">중요</span>' : ''}${n.number ? `<span class="nt-read__no num">공지 #${n.number}</span>` : ''}${day ? `<time class="nt-read__day num" datetime="${esc(n.publishedAt)}">${esc(day)}</time>` : ''}`;
+  const pics = (n.images || []).map((im) => {
+    const src = noticeImageUrl(im.src); if (!src) return '';
+    const wh = im.w && im.h ? ` width="${im.w}" height="${im.h}"` : '';
+    return `<figure class="nt-read__fig"><img src="${esc(src)}" alt="${esc(im.alt)}"${wh} loading="lazy" decoding="async"></figure>`;
+  }).join('');
+  return `<section class="n-win nt-read" role="dialog" aria-modal="true" aria-labelledby="${id}" tabindex="-1"><div class="nt-read__bar"><p class="nt-read__meta">${meta}</p>${closeX}</div><div class="nt-read__body"><h2 class="nt-read__title" id="${id}">${esc(n.title)}</h2><div class="nt-read__text">${noticeBodyHtml(n.body)}</div>${pics ? `<div class="nt-read__pics">${pics}</div>` : ''}</div></section>`;
+}
+function noticeListWin(items) {
   const read = readIds();
-  return `<div class="nt-sheet" data-nt-sheet><div class="nt-sheet__bg" data-close-sheet></div><section class="nt-sheet__panel" role="dialog" aria-modal="true" aria-label="공지사항 모두 보기" tabindex="-1"><div class="nt-sheet__top"><h2 class="n-t-card">공지사항 ${items.length}개</h2><button type="button" class="n-btn" data-close-sheet>닫기</button></div><ul class="nt-notice-list">${sortNotices(items).map((n) => noticeItem(n, read, opened.has(n.id), 'nt-s')).join('')}</ul></section></div>`;
+  return `<section class="n-win nt-read is-list" role="dialog" aria-modal="true" aria-labelledby="nt-all-t" tabindex="-1"><div class="nt-read__bar"><h2 class="n-t-card" id="nt-all-t">공지사항 ${items.length}개</h2>${closeX}</div><div class="nt-read__body"><ul class="nt-notice-list">${sortNotices(items).map((n) => noticeItem(n, read)).join('')}</ul></div></section>`;
+}
+/** 사진을 못 불러오면 그 자리에 한 줄(대체 글은 그대로 읽히게) */
+function watchImages(win) {
+  win.querySelectorAll('.nt-read__fig img').forEach((img) => {
+    const fail = () => {
+      const fig = img.closest('.nt-read__fig'); if (!fig) return;
+      fig.classList.add('is-fail');
+      fig.innerHTML = `<p class="nt-read__fail">${nIcon('alert')}<span>사진을 불러오지 못했어요. ${esc(img.alt)}</span></p>`;
+    };
+    if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) fail(); else img.addEventListener('error', fail, { once: true });
+  });
 }
 /** 약한 부분: 틀린 횟수가 많은 것부터 3개(문항 · 몇 번 틀림), 누르면 그 문항 다시 풀기. 없으면 오늘의 기본 연습 한 줄 */
 function weakBox(title) {
@@ -79,8 +104,7 @@ function rankRow(state) {
   const up = r.kind === 'rank' && r.delta ? `<span class="nt-rank__up n-t-sub-b num">${upArrow}<span class="sr-only">지난주보다 </span>${r.delta}<span class="sr-only">위 올랐어요</span></span>` : '';
   return `<a class="nt-rank" data-kind="${r.kind}" href="#/rank">${r.step >= 0 ? stairs(r.step) : ''}<span class="nt-rank__t n-t-body-b">${text}</span>${up}${nIcon('more', { cls: 'nt-rank__more' })}</a>`;
 }
-let noticeNow = null;
-let shownNotices = []; // 이 화면에서 펼친 공지·지난 공지 보기 상태
+let shownNotices = []; // 이 화면에 보이는 공지(서버에서 새로 받으면 바뀐다)
 
 function body(state) {
   const done = state === 'done' ? (sessionToday('listen') ?? { count: 0, wrong: 0 }) : null;
@@ -116,7 +140,7 @@ function body(state) {
       <div class="nt-today__act">${start}${rankRow(state)}</div>
     </section>
     <div class="nt-side">
-      <section class="nt-box nt-notices" aria-label="공지사항"${cachedNotices().length ? '' : ' hidden'}>${noticeBox(cachedNotices(), noticeNow?.opened)}</section>
+      <section class="nt-box nt-notices" aria-label="공지사항"${cachedNotices().length ? '' : ' hidden'}>${noticeBox(cachedNotices())}</section>
       ${feedbackBox()}
       <section class="nt-box nt-weak" aria-label="약한 부분 바로 복습">${weakBox(titleOf(today?.pair))}</section>
     </div>
@@ -148,43 +172,45 @@ export function mount(root, ctx) {
       return;
     }
     if (e.target.closest('#nt-retry')) { redraw(); return; }
-    if (toggleNotice(e)) return;
-    if (e.target.closest('[data-allnotices]')) openSheet(e.target.closest('[data-allnotices]'));
+    const q = e.target.closest('[data-notice]');
+    if (q) { openNotice(q.dataset.notice); return; }
+    if (e.target.closest('[data-allnotices]')) openList();
   };
-  let sheet = null; let sheetFrom = null;
-  const toggleNotice = (e) => {
-    const q = e.target.closest('[data-notice]'); if (!q) return false;
-    const on = q.getAttribute('aria-expanded') !== 'true'; // 그 자리에서 펼치고 접는다. 펼치면 읽음
-    q.setAttribute('aria-expanded', String(on));
-    const panel = document.getElementById(q.getAttribute('aria-controls'));
-    if (panel) panel.hidden = !on;
-    (noticeNow ||= { opened: new Set() });
-    if (on) { noticeNow.opened.add(q.dataset.notice); markRead(q.dataset.notice); q.querySelectorAll('.nt-newtag').forEach((x) => x.remove()); } else noticeNow.opened.delete(q.dataset.notice);
-    return true;
+  // 크게 읽는 창은 한 번에 하나(nd.js openRead). 목록에서 연 공지를 닫으면(화면을 떠나는 게 아니면) 목록으로 돌아온다
+  let win = null;
+  const lock = (on) => document.documentElement.classList.toggle('nt-sheet-on', on);
+  const seen = (id) => { // 읽음: 기기에 저장하고, 보이는 줄의 '새 공지'만 지운다(줄을 다시 그리면 포커스가 사라진다)
+    markRead(id);
+    document.querySelectorAll('[data-notice]').forEach((b) => { if (b.dataset.notice === id) b.querySelectorAll('.nt-newtag').forEach((x) => x.remove()); });
   };
-  const closeSheet = () => { if (!sheet) return; sheet.remove(); sheet = null; document.removeEventListener('keydown', onKey); document.documentElement.classList.remove('nt-sheet-on'); paintNotices(); (sheetFrom?.isConnected ? sheetFrom : root.querySelector('[data-allnotices]'))?.focus(); };
-  const onKey = (e) => {
-    if (e.key === 'Escape') { closeSheet(); return; }
-    if (e.key !== 'Tab' || !sheet) return;
-    const f = [...sheet.querySelectorAll('button:not([hidden])')]; if (!f.length) return;
-    const first = f[0]; const last = f[f.length - 1];
-    if (e.shiftKey && (document.activeElement === first || document.activeElement === sheet.querySelector('.nt-sheet__panel'))) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  const openNotice = (id, { back = false } = {}) => {
+    const n = shownNotices.find((x) => x.id === id) ?? cachedNotices().find((x) => x.id === id); if (!n) return;
+    win?.close(true);
+    seen(id); lock(true);
+    const o = openRead(noticeWin(n), { onClose: (now) => {
+      if (win === o) { win = null; lock(false); }
+      if (back && !now && alive) queueMicrotask(() => openList(id)); // 닫힌 창이 포커스를 되돌린 뒤에 연다
+    } });
+    win = o;
+    watchImages(o.win);
   };
-  const openSheet = (from) => {
-    if (sheet) return; sheetFrom = from;
-    (noticeNow ||= { opened: new Set() });
-    document.body.insertAdjacentHTML('beforeend', noticeSheet(cachedNotices(), noticeNow.opened));
-    sheet = document.body.lastElementChild;
-    document.documentElement.classList.add('nt-sheet-on');
-    sheet.addEventListener('click', (e) => { if (e.target.closest('[data-close-sheet]')) closeSheet(); else toggleNotice(e); });
-    document.addEventListener('keydown', onKey);
-    sheet.querySelector('.nt-sheet__panel').focus();
+  const openList = (focusId) => {
+    const items = shownNotices.length ? shownNotices : cachedNotices(); if (!items.length) return;
+    win?.close(true);
+    lock(true);
+    const o = openRead(noticeListWin(items), { cls: 'is-list', onClose: () => { if (win === o) { win = null; lock(false); } } });
+    win = o;
+    o.win.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-notice]'); if (!b) return;
+      const id = b.dataset.notice; o.close(true); openNotice(id, { back: true });
+    });
+    if (focusId) [...o.win.querySelectorAll('[data-notice]')].find((b) => b.dataset.notice === focusId)?.focus({ preventScroll: false });
   };
   const redraw = () => { root.innerHTML = body(stateOf(ctx)); };
   const paintNotices = (items = cachedNotices()) => {
     const box = root.querySelector('.nt-notices'); if (!box) return;
     box.hidden = !items.length;
-    box.innerHTML = noticeBox(items, noticeNow?.opened);
+    box.innerHTML = noticeBox(items);
   };
   // 공지는 화면이 열릴 때 서버에서 새로 받는다(서버가 5분 캐시, 안 되면 기기에 있던 것)
   let alive = true;
@@ -206,7 +232,7 @@ export function mount(root, ctx) {
     root.removeEventListener('click', onClick);
     window.removeEventListener('online', redraw);
     window.removeEventListener('offline', redraw);
-    if (sheet) { sheet.remove(); sheet = null; document.removeEventListener('keydown', onKey); document.documentElement.classList.remove('nt-sheet-on'); }
+    if (win) { win.close(true); win = null; lock(false); }
     alive = false;
     stopTts();
   };

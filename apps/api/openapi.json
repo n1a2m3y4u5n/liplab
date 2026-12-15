@@ -2937,6 +2937,47 @@
     "title": "MessageCreateIn",
     "type": "object"
    },
+   "NoticeImageOut": {
+    "additionalProperties": false,
+    "properties": {
+     "alt": {
+      "title": "Alt",
+      "type": "string"
+     },
+     "h": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "H"
+     },
+     "src": {
+      "title": "Src",
+      "type": "string"
+     },
+     "w": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "W"
+     }
+    },
+    "required": [
+     "src",
+     "alt"
+    ],
+    "title": "NoticeImageOut",
+    "type": "object"
+   },
    "NoticeOut": {
     "additionalProperties": false,
     "properties": {
@@ -2948,9 +2989,21 @@
       "title": "Id",
       "type": "string"
      },
+     "images": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/NoticeImageOut"
+      },
+      "title": "Images",
+      "type": "array"
+     },
      "important": {
       "title": "Important",
       "type": "boolean"
+     },
+     "number": {
+      "title": "Number",
+      "type": "integer"
      },
      "publishedAt": {
       "format": "date-time",
@@ -2964,6 +3017,7 @@
     },
     "required": [
      "id",
+     "number",
      "title",
      "body",
      "important",

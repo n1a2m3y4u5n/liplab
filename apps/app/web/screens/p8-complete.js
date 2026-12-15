@@ -17,7 +17,8 @@ export const nd = true;
 export const speakLog = [];
 export const BAND_LABEL = { low: '조금 달라요', mid: '꽤 비슷해요', high: '아주 가까워요' };
 
-const KINDS = { listen: 'listen', lipread: 'lips', speak: 'speak', situation: 'talk', review: 'review' };
+const KINDS = { listen: 'listen', lipread: 'lips', 'lipread-sentence': 'lips', speak: 'speak', situation: 'talk', review: 'review' };
+const AGAIN = { 'lipread-sentence': '#/practice/lipread/sentence' }; // 같은 유형 안에서 다른 단계로 왔을 때 '한 번 더 하기' 주소
 const COPY = {
   listen: { title: '끝까지 들었어요!', did: '들었어요', side: '헷갈린 소리', none: '헷갈린 소리가 없어요', again: '#/practice/listen' },
   review: { title: '끝까지 들었어요!', did: '들었어요', side: '헷갈린 소리', none: '헷갈린 소리가 없어요', again: '#/practice/review?go=1' },
@@ -74,8 +75,9 @@ function result(want) {
 
 /* ───────── 목록 한 줄 ───────── */
 const playBtn = (label, data) => `<button type="button" class="n-playbtn" aria-label="${esc(label)}" ${data}>${nIcon('start', { cls: 'n-round__go' })}${nIcon('stop', { cls: 'n-round__stop' })}</button>`;
-const words = (p) => `<span class="n-playline__text n-t-title nfin-words">${p.map((t) => `<span>${esc(t)}</span>`).join('')}</span>`;
-const pairRow = (p, i, lips) => `<li class="n-playline">${words(p)}${lips
+const words = (p) => `<span class="n-playline__text ${p.some((t) => t.length > 6) ? 'n-t-card nfin-words is-long' : 'n-t-title nfin-words'}">${p.map((t) => `<span>${esc(t)}</span>`).join('')}</span>`;
+// 입 모양 비교 화면은 6글자까지만 받으므로, 문장 짝(문장 읽기)은 두 문장을 차례로 들려주며 글자를 짚는다
+const pairRow = (p, i, lips) => `<li class="n-playline">${words(p)}${lips && p.every((t) => t.length <= 6)
   ? `<a class="n-playbtn" href="#/practice/lipread/compare?a=${encodeURIComponent(p[0])}&b=${encodeURIComponent(p[1])}" aria-label="${esc(`${p[0]}, ${p[1]} 입 모양 비교해 보기`)}">${nIcon('start')}</a>`
   : playBtn(`${p[0]}, ${p[1]} 비교해 듣기`, `data-pair="${i}"`)}</li>`;
 const scoreText = (s) => (typeof s.score === 'number' ? `참고 점수 ${s.score}점` : (BAND_LABEL[s.band] ? `참고 점수 · ${BAND_LABEL[s.band]}` : ''));
@@ -84,7 +86,8 @@ const sayRow = (s, i) => `<li class="n-playline nfin-say"><span class="nfin-say_
 let shown = null;
 
 export function render(ctx) {
-  const r = shown = result(KINDS[ctx.query.get('from')] ?? 'listen');
+  const from = ctx.query.get('from');
+  const r = shown = result(KINDS[from] ?? 'listen');
   const c = COPY[r.kind] ?? COPY.listen;
   if (r.empty) return `<div class="n-page nfin-empty"><div class="n-topbar">${nQuit({ href: '#/today', label: '나가기' })}</div>${nEmpty({ title: '아직 마친 연습이 없어요', subHtml: '연습을 마치면 여기에서 결과를 볼 수 있어요.', action: nButton({ label: '듣기 연습하기', kind: 'main', href: '#/practice/listen' }) })}</div>`;
   const n = r.oks.length; const ok = r.oks.filter(Boolean).length;
@@ -96,7 +99,7 @@ export function render(ctx) {
   return nDone({
     exit: '#/today', cls: 'nfin', title: c.title, big, unit, art: nBars(said ? r.oks.map(() => true) : r.oks, label),
     sideTitle: rows.length ? c.side : c.none, side: `${rows.length ? `<ul class="nfin-list">${rows.join('')}</ul>` : ''}<div id="nfin-feedback"></div><div id="nfin-extra"></div>`,
-    actions: [{ label: '한 번 더 하기', href: r.kind === 'listen' && severeStep() ? startHref() : c.again }, { label: '나가기', href: '#/today' }], // 고도 경로면 경로의 지금 짝(됐으면 다음 짝)
+    actions: [{ label: '한 번 더 하기', href: r.kind === 'listen' && severeStep() ? startHref() : (AGAIN[from] ?? c.again) }, { label: '나가기', href: '#/today' }], // 고도 경로면 경로의 지금 짝(됐으면 다음 짝)
   });
 }
 

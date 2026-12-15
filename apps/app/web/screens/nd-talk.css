@@ -309,3 +309,11 @@ button.nk-chip:not([aria-pressed="true"]):not(.is-added):not(:disabled) { backgr
 @media (hover: hover) { button.nk-chip:not([aria-pressed="true"]):not(.is-added):not(:disabled):hover { transform: translateY(-2px); } }
 button.nk-chip:not([aria-pressed="true"]):not(.is-added):not(:disabled):active { transform: translateY(1px); background: var(--n-raise-face-down); box-shadow: var(--n-raise-shadow-down); }
 @media (prefers-reduced-motion: reduce) { button.nk-chip, button.nk-chip:hover, button.nk-chip:active { transform: none !important; } }
+
+/* ---------- 상황 대화 3단계 시끄러운 곳 대화: 소음 이름 + 소음 크기 고르기(p9-play.js, talk-noise.js) ---------- */
+.nk-noise { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+.nk-noise__name { margin: 0; white-space: nowrap; }
+.nk-noise .n-pick { flex: 0 1 264px; }
+.nk-noise .n-pick__opt { flex: 1 0 auto; min-width: 72px; padding: 8px 14px; white-space: nowrap; }
+.nk-noise__note { margin: 8px 0 0; color: var(--n-ink); }
+.nk-noise__note[hidden] { display: none; }

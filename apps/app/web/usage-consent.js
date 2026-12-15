@@ -1,4 +1,4 @@
-// 사용 기록 동의 (작업 LOG): 처음 한 번 묻는 창, 나 > 설정에서 바꾸는 창이 같이 쓰는 글과 동작.
+// 사용 기록 동의 (작업 LOG): 처음 한 번 묻는 창, 문의하기에서 그만 보내는 길이 같이 쓰는 글과 동작.
 // 고르기 전에는 usage-log.js 가 아무것도 모으지 않는다. 세 선택은 같은 무게로 보여 준다(보내기가 눈에 띄게 하지 않음).
 import { nsAsk } from './screens/nd-settings.js';
 import { toast } from './components.js';
@@ -11,7 +11,6 @@ export const USAGE_OPTIONS = [
   { value: 'errors', label: '오류만 보내기' },
   { value: 'off', label: '보내지 않기' },
 ];
-export const usageLabel = (level) => (level === 'full' ? '모두 보냄' : level === 'errors' ? '오류만 보냄' : level === 'off' ? '보내지 않음' : '아직 안 골랐어요');
 
 // 글: docs/app/consent-flow.md 2-4 (LEGAL 수정안 그대로)
 export const USAGE_POINTS = [
@@ -19,7 +18,7 @@ export const USAGE_POINTS = [
   '모으는 것: 본 화면과 머문 시간, 연습을 그만둔 곳, 문제마다 맞았는지·푼 시간·다시 들은 횟수, 오류, 기기 종류',
   '담지 않는 것: 목소리, 얼굴, 내가 쓴 글, 이름, 이메일, 청력 정보',
   '보관: 13개월 뒤 원본을 지우고 숫자 집계만 남겨요.',
-  '보내지 않아도 립랩은 모두 쓸 수 있어요. 나 > 설정에서 언제든 바꾸거나 지울 수 있어요.',
+  '보내지 않아도 립랩은 모두 쓸 수 있어요. 그만 보내려면 문의하기에서 언제든 끌 수 있어요.',
 ];
 
 /** 동의 글 다섯 줄: '머리말:'은 굵게, 항목 사이 작은 간격(경계가 보이게) */
