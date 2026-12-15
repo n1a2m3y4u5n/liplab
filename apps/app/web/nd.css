@@ -632,3 +632,19 @@ html.is-kb .toast-stack { bottom: 20px !important; }
 .nk-acts .nk-write { flex: 0 0 132px; padding-left: 8px; padding-right: 8px; }
 @media (min-width: 600px) { .nk-acts .nk-write { flex-basis: 180px; } }
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .nk-acts .nk-write { order: 2; } }
+
+/* 틀렸을 때 '다음 문제'는 재생 줄 자리에(답 칸을 덮지 않게, 줄 높이 그대로) — 메인 지적 12-15 */
+.n-playrow.is-next { position: relative; }
+.n-playrow.is-next > :not(.n-next) { visibility: hidden; }
+.n-next.n-next--row { position: absolute; left: 50%; bottom: auto; top: 50%; transform: translate(-50%, -50%); width: min(100%, 320px); min-height: 56px; margin: 0; }
+.n-next.n-next--row:active { transform: translate(-50%, -50%) scale(0.985); }
+@media (prefers-reduced-motion: no-preference) { .n-next.n-next--row { animation: n-next-row-in 220ms var(--n-ease) both; } }
+@keyframes n-next-row-in { from { opacity: 0; transform: translate(-50%, -50%) scale(0.96); } to { opacity: 1; transform: translate(-50%, -50%); } }
+
+/* 판정 표('정답이에요'·'틀렸어요')가 답 칸 높이를 늘려 위 줄이 밀리던 것(FIXP 12-15): 표는 칸 아래쪽에 겹쳐 놓고, 글자는 transform 으로만 비켜 올린다(배치 흔들림 0) */
+.n-answer { position: relative; }
+.n-answer > .n-result.n-result { position: absolute; left: 0; right: 0; bottom: 6px; justify-content: center; white-space: nowrap; pointer-events: none; }
+.n-answer:has(> .n-result) > .n-answer__text { transform: translateY(-12px); transition: transform 160ms var(--n-ease); }
+/* 줄 칸(문장 읽기·줄로 놓인 보기)은 높이가 빠듯해서: 판정은 왼쪽 끝 표시만(색 테두리·O/X 와 같이 보임), 글자는 제자리 */
+.nps-answers .n-answer > .n-result.n-result, .npl-answers.is-rows .n-answer > .n-result.n-result { left: 12px; right: auto; top: 0; bottom: 0; font-size: 0; gap: 0; }
+.nps-answers .n-answer:has(> .n-result) > .n-answer__text, .npl-answers.is-rows .n-answer:has(> .n-result) > .n-answer__text { transform: none; }

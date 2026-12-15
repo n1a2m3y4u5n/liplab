@@ -103,16 +103,16 @@ export function markAnswer(el, state, text) {
 }
 /** 답을 고른 뒤 다음 문제로 (2026-12-15 페르소나 평가: 1.1초라 정답을 놓침)
  *  맞으면 RIGHT_HOLD_MS(1.6초) 보여 주고 저절로 넘어간다.
- *  틀리면 정답을 보여 준 채 멈추고, host 아래쪽에 뜨는 '다음 문제' 단추·빈 곳 누르기·Enter 로 넘어간다.
+ *  틀리면 정답을 보여 준 채 멈추고, 재생 줄 자리에 바뀌어 나오는 '다음 문제' 단추·빈 곳 누르기·Enter 로 넘어간다(답 칸을 덮지 않음).
  *  (다시 듣기·설정 같은 다른 단추는 그대로 쓸 수 있다.) 뜨는 단추는 겹쳐 떠서 화면 배치가 흔들리지 않는다.
  *  돌려주는 함수: 기다림 취소(화면을 나가거나 다른 길로 넘어갈 때) */
 export const RIGHT_HOLD_MS = 1600;
 export function afterAnswer({ ok, host, next, label = '다음 문제', rightMs = RIGHT_HOLD_MS }) {
-  let done = false; let t = 0; let btn = null;
+  let done = false; let t = 0; let btn = null; let row = null;
   const off = () => {
     done = true; clearTimeout(t);
     document.removeEventListener('click', onTap, true); document.removeEventListener('keydown', onKey, true);
-    btn?.remove(); host?.classList.remove('n-next-host');
+    btn?.remove(); host?.classList.remove('n-next-host'); row?.classList.remove('is-next');
   };
   const go = () => { if (done) return; off(); next(); };
   const onTap = (e) => {
@@ -124,7 +124,15 @@ export function afterAnswer({ ok, host, next, label = '다음 문제', rightMs =
   };
   const onKey = (e) => { if (e.key === 'Enter' && !e.target.closest?.('a, input, textarea, select') && !(e.target.closest?.('button') && e.target !== btn)) { e.preventDefault(); e.stopPropagation(); go(); } };
   if (ok) { t = setTimeout(go, rightMs); return off; }
-  if (host) {
+  // '다음 문제'는 답 칸을 덮지 않게 재생 줄(.n-playrow, 재생·설정 단추) 자리에 놓는다: 줄 높이는 그대로, 재생·설정만 잠시 숨긴다(흔들림 0).
+  // 재생 줄이 없는 화면은 높이를 미리 잡아 둔 빈 줄(.n-next-slot)에
+  const scope = host?.closest('.n-screen, main, [data-screen]') || document;
+  row = scope.querySelector('.n-playrow') || scope.querySelector('.n-next-slot');
+  if (row) {
+    row.classList.add('is-next');
+    row.insertAdjacentHTML('beforeend', `<button type="button" class="n-btn is-main n-next n-next--row" data-track="next-after-wrong"><span>${esc(label)}</span></button>`);
+    btn = row.lastElementChild;
+  } else if (host) {
     host.classList.add('n-next-host');
     host.insertAdjacentHTML('beforeend', `<button type="button" class="n-btn is-main n-next" data-track="next-after-wrong"><span>${esc(label)}</span></button>`);
     btn = host.lastElementChild;
