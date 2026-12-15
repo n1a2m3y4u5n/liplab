@@ -484,7 +484,7 @@ export function renderResultScreen({
       <div class="gm2-hw-box">
         <div class="gm2-hw-box__head">
           <h2 class="gm2-h2">어려웠던 말</h2>
-          <a class="btn btn-head-link" href="#/records/hard-words">모음 보기 ${icon('caret-right', { size: 'xs' })}</a>
+          <a class="btn btn-head-link" href="#/practice/review">복습에서 보기 ${icon('caret-right', { size: 'xs' })}</a>
         </div>
         <div class="gm2-hw-list">${wordsHtml}</div>
       </div>

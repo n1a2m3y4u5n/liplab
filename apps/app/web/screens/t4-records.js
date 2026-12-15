@@ -5,14 +5,13 @@
 // 상황: 보통 · 기록이 없을 때(?state=empty 또는 ?empty=1) · 오래 쉬었을 때(마지막 연습이 7일보다 전)
 import { nButton, nIcon, nEmpty, esc, at } from '../nd.js';
 import { PHONEMES } from '../data.js';
-import { applyLearning, attemptsOfDay, groupAttempts, syncAttempts } from '../learn-store.js';
-import { newWhere } from '../review-store.js';
+import { applyLearning, attemptsOfDay, groupAttempts, syncAttempts, migrateReview } from '../learn-store.js';
+import { newWhere, reviewStore } from '../review-store.js';
 import { say as sayText, stop as stopSay } from '../tts-play.js';
 import { haptic } from '../motion.js';
 import { store, saveShared } from './dc3-extra.js';
 import { isExhibit } from '../exhibit.js';
 import { weeksOf } from './r2-trends.js';
-import { hardWords } from './r3-hard-words.js';
 
 export const nd = true;
 
@@ -269,13 +268,12 @@ function tilesPart(state) {
     <span class="nr-t__bars" aria-hidden="true">${bars}</span>
     ${seen < 2 ? '<span class="nr-t__note n-t-sub-b">두 주가 쌓이면 지난주와 견줘 봐요</span>' : ''}</a>`;
 
-  const words = empty ? [] : hardWords();
-  const chips = words.slice(0, 6).map((w) => {
-    const src = store.hardWords.find((x) => x.id === w.id); const b = String(src?.text || '').split(' / ')[1];
-    return `<span class="nr-chip"><b>${esc(w.text)}</b>${b ? `<span>${esc(josa(b.trim(), '으로', '로'))} ${src?.kind === '독화' ? '봄' : '들음'}</span>` : ''}</span>`;
-  }).join('');
-  const hardTile = `<a class="nr-t nr-t--hard" href="#/records/hard-words${empty ? '?state=empty' : ''}"${at({ 'aria-label': `어려웠던 말, ${words.length ? `${words.length}개` : '아직 없어요'}. 누르면 자세히 봐요` })}>
-    <span class="nr-t__name"><b>어려웠던 말</b><span class="n-num">${words.length ? `${words.length}개` : '없어요'}</span>${nIcon('more', { cls: 'nr-t__more' })}</span>
+  // 어려웠던 말은 복습 한 곳으로 합쳤다(12-15). 같은 말은 한 줄, 틀린 횟수로
+  if (!empty) migrateReview();
+  const words = empty ? [] : reviewStore().list({ status: 'open', sort: 'many' });
+  const chips = words.slice(0, 6).map((w) => `<span class="nr-chip"><b>${esc(w.item)}</b><span class="n-num">${w.wrong}번 틀림</span></span>`).join('');
+  const hardTile = `<a class="nr-t nr-t--hard" href="#/practice/review${empty ? '?empty=1' : ''}"${at({ 'aria-label': `복습할 말, ${words.length ? `${words.length}개` : '아직 없어요'}. 누르면 복습으로 가요` })}>
+    <span class="nr-t__name"><b>복습할 말</b><span class="n-num">${words.length ? `${words.length}개` : '없어요'}</span>${nIcon('more', { cls: 'nr-t__more' })}</span>
     ${words.length ? `<span class="nr-t__chips" aria-hidden="true">${chips}</span>` : `<span class="nr-t__empty n-t-body-b">${nIcon('check', { size: 20 })}연습에서 놓친 말이 여기 모여요</span>`}</a>`;
   return `<nav class="nr-hub" aria-label="기록 자세히">${mapTile}${trendTile}${hardTile}</nav>`;
 }

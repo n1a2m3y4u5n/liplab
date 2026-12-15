@@ -150,7 +150,8 @@ function familiarSet() {
 }
 
 /** 예전 연습 기록의 틀린 것을 복습 목록으로 한 번 가져온다(이미 했으면 아무것도 안 함). 새 기록을 쓰기 전에 불러야 겹쳐 세지 않는다 */
-export function migrateReview() { try { const s = load(); reviewStore().migrate(s.attempts || [], s.events || []); } catch { /* 계속 */ } }
+// 어려웠던 말 모음(shared.hardWords)도 복습 목록 하나로 합친다(12-15). 모음 자체는 지우지 않고 남겨 둔다(가져온 말은 다시 세지 않는다)
+export function migrateReview() { try { const s = load(); reviewStore().migrate(s.attempts || [], s.events || []); reviewStore().importHard(shared.hardWords); } catch { /* 계속 */ } }
 
 export function beginSession(kind) {
   load();

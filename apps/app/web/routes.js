@@ -27,7 +27,7 @@ export const ROUTES = [
   { id: 'T3', path: '/cards', title: '카드', group: '1층 · 하단 5탭과 설정', layout: 'tab', tab: 'cards',
     summary: '직접 입력 큰 글씨 + 자주 쓰는 대화 카드 6장 + 마주 보고 글로·함께 카드', load: () => import('./screens/t3-cards.js') },
   { id: 'T4', path: '/records', title: '기록', group: '1층 · 하단 5탭과 설정', layout: 'tab', tab: 'records',
-    summary: '네 유형 진척, 연습 달력, 헷갈린 짝, 어려웠던 말 모음', load: () => import('./screens/t4-records.js') },
+    summary: '네 유형 진척, 연습 달력, 헷갈린 짝, 복습할 말', load: () => import('./screens/t4-records.js') },
   { id: 'H1', path: '/settings', title: '프로필과 설정', group: '1층 · 하단 5탭과 설정', layout: 'tab', tab: 'settings',
     summary: '내 정도 프로필, 접근성 빠른 조절, 숙제 연결, 요금제, 데이터', load: () => import('./screens/h1-settings.js') },
 
@@ -51,7 +51,7 @@ export const ROUTES = [
   { id: 'P6', path: '/practice/situation', title: '상황 대화', group: '2층 · 연습 실행', layout: 'sub', tab: 'practice', back: '#/practice',
     summary: '맨 위 한 줄 입력으로 내 상황 만들기 + 대표 장소 대화 연습', load: () => import('./screens/p6-situation.js') },
   { id: 'P7', path: '/practice/review', title: '복습', group: '2층 · 연습 실행', layout: 'sub', tab: 'practice', back: '#/practice',
-    summary: '간격 반복(FSRS) 헷갈린 소리 쌍 집중 재시험', load: () => import('./screens/p7-review.js') },
+    summary: '틀린 말·어려웠던 말을 한 곳에: 듣기 칸, 틀린 횟수, 다시 풀기', load: () => import('./screens/p7-review.js') },
   { id: 'P8', path: '/practice/complete', title: '연습 완료', group: '2층 · 연습 실행', layout: 'full', back: '#/today',
     summary: '새로 익숙해진 소리, 구체 칭찬, 5단계 힘듦 평정, 내일 복습 예약', load: () => import('./screens/p8-complete.js') },
   { id: 'P9-1', path: '/practice/my-situation', title: '내 상황 만들기', group: '2층 · 연습 실행', layout: 'sub', tab: 'practice', back: '#/practice/situation',
@@ -61,7 +61,7 @@ export const ROUTES = [
   { id: 'P9-4', path: '/practice/my-situation/play', title: '대화 연습', group: '2층 · 연습 실행', layout: 'focus', back: '#/practice/my-situation?made=1',
     summary: '상대 차례 3D 얼굴·자막 3단계·이해 확인, 내 차례 녹음·참고 높낮이 선·대화 카드', load: () => import('./screens/p9-play.js') },
   { id: 'P9-5', path: '/practice/my-situation/done', title: '대화 마침', group: '2층 · 연습 실행', layout: 'full', back: '#/practice/my-situation',
-    summary: '다시 하기, 대화 카드로 저장, 어려웠던 말 복습, 기기 내 목록 저장', load: () => import('./screens/p9-done.js') },
+    summary: '다시 하기, 대화 카드로 저장, 복습, 기기 내 목록 저장', load: () => import('./screens/p9-done.js') },
 
   // 2층 · 카드 세부 (4)
   { id: 'C1', path: '/cards/show', title: '큰 글씨 보여 주기', group: '2층 · 카드 세부', layout: 'full', back: '#/cards',
@@ -80,8 +80,6 @@ export const ROUTES = [
     summary: '자모별 첫 시도 정답률·혼동 짝 확인·바로 연습 진입', load: () => import('./screens/r1-sound-map.js') },
   { id: 'R2', path: '/records/trends', title: '주간 추이', group: '2층 · 기록 세부', layout: 'sub', tab: 'records', back: '#/records',
     summary: '새 목소리·소음 조건 전이 결과와 힘듦 추이', load: () => import('./screens/r2-trends.js') },
-  { id: 'R3', path: '/records/hard-words', title: '어려웠던 말', group: '2층 · 기록 세부', layout: 'sub', tab: 'records', back: '#/records',
-    summary: '연습 중 표시해 둔 낱말과 문장 목록, 찾기, 묶어서 복습하기', load: () => import('./screens/r3-hard-words.js') },
 
   // 2층 · 설정 세부 (5) — 문의는 나 목록에서 바로 문의하기(CS1)로, 의견은 어디서나 의견 보내기 창으로
   { id: 'S1', path: '/settings/profile', title: '내 듣기 정보', group: '2층 · 설정 세부', layout: 'sub', tab: 'settings', back: '#/settings',
@@ -150,6 +148,7 @@ export function matchRoute(rawPath) {
   if (path === '/explore') path = '/practice/situation';
   if (path === '/settings/help') path = '/help/contact'; // 옛 '문의 및 리뷰' 중간 화면은 없앴다
   if (path === '/help/contact/done' || path === '/help/inquiries') path = '/help/contact'; // 접수 확인·내 문의 목록은 문의하기 화면의 '내 문의' 칸으로 합쳤다(?tab=mine)
+  if (path === '/records/hard-words') path = '/practice/review'; // 어려웠던 말은 복습 한 곳으로 합쳤다(12-15)
   if (path === '/play/doka') path = '/play';
   if (path === '/play/cafe') path = '/play/situation';
   if (path === '/practice/my-situation/preview') path = '/practice/my-situation'; // FX5: 설정+미리보기 한 화면

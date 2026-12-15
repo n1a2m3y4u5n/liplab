@@ -185,3 +185,25 @@ html.nt-sheet-on { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .nrev-btn.is-main, .nrev-btn.is-main:hover, .nrev-btn.is-main:active { transform: none !important; } }
 
 .nrev-ctrl .nrev-group[aria-label="정렬"] { flex-wrap: wrap; } /* 묶음 이름 줄 아래에 두 칩이 나란히 */
+
+/* 듣기 칸(12-15 '어려웠던 말'을 복습으로 합침): 고른 말을 듣기 창과 같은 가는 선 물결로 다시 듣는다. 재생 중엔 물결이 차오른다 */
+.nrev-hear { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: var(--n-r-card); background: var(--n-card); min-width: 0; }
+.nrev-hear[hidden] { display: none; }
+.nrev-hear__say { display: flex; flex-direction: column; gap: 4px; text-align: center; min-width: 0; }
+.nrev-hear__word { margin: 0; font-size: calc(32px * var(--n-ts)); font-weight: 800; line-height: 1.3; letter-spacing: -0.03em; color: var(--n-ink); overflow-wrap: anywhere; }
+.nrev-hear__line { margin: 0; font-size: var(--n-fs-body); font-weight: 600; line-height: 1.5; letter-spacing: -0.02em; color: var(--n-ink); }
+.nrev-hear .n-player { gap: 8px; }
+.nrev-hear .n-lwave { height: 112px; }
+.nrev-hear .n-lwave__names:empty { display: none; }
+.nrev-row.is-now .nrev-row__item { color: var(--n-blue); }
+.nrev-btn[data-hear][aria-pressed="true"] { background: var(--n-blue-soft); color: var(--n-blue); }
+@media (min-width: 600px) {
+  .nrev-hear { padding: 24px 32px; }
+  .nrev-hear .n-lwave { height: 136px; }
+}
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .nrev-wrap.has-hear > .nrev-ctrl { grid-column: 1; grid-row: 1 / span 2; }
+  .nrev-wrap.has-hear > .nrev-hear { grid-column: 2; grid-row: 1; margin-bottom: 20px; }
+  .nrev-wrap.has-hear > .nrev-main { grid-column: 2; grid-row: 2; }
+  .nrev-hear__word { font-size: calc(40px * var(--n-ts)); }
+}

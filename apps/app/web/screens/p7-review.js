@@ -1,8 +1,9 @@
 // P7 · 복습 (작업 REVIEW)
 // 틀린 문제를 한 줄씩 모아 보여 준다: 무엇을 · 몇 번 틀렸는지 · 어디서 · 언제. 유형별로 나눠 보고, 골라서 숨기거나 지우고, 다시 풀면 '맞힌 것'으로 옮긴다.
 // 보기: 남은 것 · 맞힌 것 · 숨긴 것. ?go=1 은 남은 듣기 문제를 이어서 푸는 화면(?k=문항 하나만), ?empty=1 은 비었을 때를 본다.
+// 12-15: '어려웠던 말'(옛 #/records/hard-words)을 여기로 합쳤다. 같은 말은 한 줄·틀린 횟수로, 위 듣기 칸에서 듣기 창과 같은 물결로 다시 듣는다.
 import { nHead, nButton, nEmpty, esc } from '../nd.js';
-import { listenSpeed } from '../nd-listen.js';
+import { listenSpeed, nPlayer, bindPlayer } from '../nd-listen.js';
 import { say, stop as stopTts } from '../tts-play.js';
 import { haptic, reducedMotion } from '../motion.js';
 import { createListenQuiz } from './p1-listen.js';
@@ -68,13 +69,24 @@ let quiz = null;
 
 /* ───────── 화면 ───────── */
 const countText = (n) => (n > 99 ? '99+' : String(n));
+/** 받침이 있으면 '으로', 없거나 ㄹ 받침이면 '로' */
+const ro = (w) => { const c = String(w).trim().slice(-1).codePointAt(0) - 0xac00; const end = c >= 0 && c <= 11171 ? c % 28 : 0; return `${w}${end && end !== 8 ? '으로' : '로'}`; };
+/** 듣기 칸 아래 한 줄: '바지·파도로 들었어요 · 2번 틀림' */
+export function hearLine(it) {
+  const others = (it.options || []).filter((o) => o && o !== it.item);
+  const how = others.length ? `${ro(others.join('·'))} ${it.type === 'lips' ? '봤어요' : '들었어요'} · ` : '';
+  return `${how}${it.wrong}번 틀림`;
+}
+const hearHtml = (it) => `<div class="nrev-hear__say"><p class="nrev-hear__word" id="nrev-hear-word">${esc(it?.item ?? '')}</p><p class="nrev-hear__line" id="nrev-hear-line">${esc(it ? hearLine(it) : '')}</p></div>
+  ${nPlayer({ id: 'nrev-player', syl: it?.item ?? '' })}`;
 const row = (it, st) => {
   const sel = st.selecting;
   const name = esc(it.item);
-  return `<li class="nrev-row${sel && st.picked.has(it.key) ? ' is-picked' : ''}" data-key="${esc(it.key)}">
+  return `<li class="nrev-row${sel && st.picked.has(it.key) ? ' is-picked' : ''}${!sel && st.hear === it.key ? ' is-now' : ''}" data-key="${esc(it.key)}">
     ${sel ? `<label class="nrev-row__check"><input type="checkbox" data-pick="${esc(it.key)}"${st.picked.has(it.key) ? ' checked' : ''} /><span class="sr-only">${name} 고르기</span></label>` : ''}
     <div class="nrev-row__main"><p class="nrev-row__item">${name}</p><p class="nrev-row__meta">${esc(metaText(it, st.view))}</p></div>
     ${sel ? '' : `<div class="nrev-row__acts">
+      <button type="button" class="nrev-btn" data-hear="${esc(it.key)}" aria-label="${name} 듣기"${st.hear === it.key ? ' aria-pressed="true"' : ''}>듣기</button>
       ${st.view === 'open' ? `<a class="nrev-btn is-main" href="${esc(redoHref(it))}" aria-label="${name} 다시 풀기">다시 풀기</a>` : `<button type="button" class="nrev-btn" data-restore="${esc(it.key)}" aria-label="${name} ${st.view === 'solved' ? '되살리기' : '다시 꺼내기'}">${st.view === 'solved' ? '되살리기' : '다시 꺼내기'}</button>`}
       <button type="button" class="nrev-btn" data-del="${esc(it.key)}" aria-label="${name} 삭제">삭제</button></div>`}
   </li>`;
@@ -141,17 +153,39 @@ export function mount(root, ctx) {
   undoBox.className = 'nrev-undo'; undoBox.setAttribute('role', 'status'); undoBox.setAttribute('aria-live', 'polite'); undoBox.hidden = true;
   (document.getElementById('overlay-root') ?? document.body).appendChild(undoBox);
   if (!wrap) return undefined;
-  const st = { view: 'open', type: 'all', sort: 'recent', selecting: false, picked: new Set() };
+  const st = { view: 'open', type: 'all', sort: 'recent', selecting: false, picked: new Set(), hear: null };
   const empty = ctx.query.get('empty') === '1';
   const S = store();
 
+  /* 듣기 칸: 목록을 다시 그려도 그대로 두고(재생이 끊기지 않게) 자리만 맨 앞에 둔다 */
+  const hearBox = document.createElement('section');
+  hearBox.className = 'nrev-hear'; hearBox.setAttribute('aria-label', '고른 말 다시 듣기'); hearBox.hidden = true;
+  const hearIt = () => (st.hear ? S.get(st.hear) : null);
+  hearBox.innerHTML = hearHtml(null);
+  const player = bindPlayer(hearBox.querySelector('#nrev-player'), { text: () => hearIt()?.item ?? '' });
+  const setHear = (key) => {
+    const changed = key !== st.hear;
+    st.hear = key;
+    const it = hearIt();
+    hearBox.hidden = !it;
+    if (!it || !changed) return;
+    player.stop();
+    hearBox.querySelector('#nrev-hear-word').textContent = it.item;
+    hearBox.querySelector('#nrev-hear-line').textContent = hearLine(it);
+    player.setSound(it.item);
+  };
+
   const paint = (focusSel) => {
     const keepScroll = window.scrollY;
-    const { html } = empty ? { html: emptyBody(st, 0) } : listBody(st);
+    const { html, rows } = empty ? { html: emptyBody(st, 0), rows: [] } : listBody(st);
+    // 고른 말이 이 목록에 없으면 첫 줄을 듣기 칸에(맞힌 것·숨긴 것 보기에서도 들을 수 있다)
+    if (!rows.some((r) => r.key === st.hear)) { setHear(rows[0]?.key ?? null); if (rows.length) return paint(focusSel); } else if (hearIt()) hearBox.querySelector('#nrev-hear-line').textContent = hearLine(hearIt());
     const total = S.statusCounts();
     wrap.innerHTML = empty || !(total.open + total.solved + total.hidden)
       ? `<div class="nrev-main">${html}</div>`
       : `${controls(st)}<div class="nrev-main">${html}</div>`;
+    wrap.prepend(hearBox);
+    wrap.classList.toggle('has-hear', !hearBox.hidden);
     window.scrollTo(0, keepScroll);
     if (focusSel) wrap.querySelector(focusSel)?.focus();
   };
@@ -181,6 +215,7 @@ export function mount(root, ctx) {
     const t = e.target;
     const btn = t.closest('button, a');
     if (!btn) return;
+    if (btn.dataset.hear) { haptic('select'); setHear(btn.dataset.hear); paint(`[data-hear="${CSS.escape(btn.dataset.hear)}"]`); player.play(); return; }
     if (btn.dataset.view) { st.view = btn.dataset.view; st.picked.clear(); st.selecting = false; paint(`[data-view="${st.view}"]`); return; }
     if (btn.dataset.type) { st.type = btn.dataset.type; st.picked.clear(); paint(`[data-type="${st.type}"]`); return; }
     if (btn.dataset.sort) { st.sort = btn.dataset.sort; paint(`[data-sort="${st.sort}"]`); return; }
@@ -255,7 +290,7 @@ export function mount(root, ctx) {
   // 로그인했으면 다른 기기의 삭제·숨김·맞힘을 받아 와 합친다
   syncReview().then((r) => { if (r === 'ok' && !st.selecting) paint(); });
   return () => {
-    clearTimeout(undoTimer); off(); undoBox.remove();
+    clearTimeout(undoTimer); off(); undoBox.remove(); player.destroy();
     wrap.removeEventListener('click', onClick); undoBox.removeEventListener('click', onClick); wrap.removeEventListener('change', onChange);
     root.removeEventListener('n-switch', onSwitch);
     wrap.removeEventListener('pointerdown', onDown); wrap.removeEventListener('pointermove', onMove);

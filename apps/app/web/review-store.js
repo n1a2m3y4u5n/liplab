@@ -62,7 +62,10 @@ function clean(raw) {
   };
 }
 
-function blank() { return { v: 1, items: {}, auto: true, migrated: false, dirty: false }; }
+function blank() { return { v: 1, items: {}, auto: true, migrated: false, dirty: false, hard: [] }; }
+
+/** 예전 '어려웠던 말 모음'(store.hardWords)의 갈래 이름 → 복습 유형 */
+const HARD_TYPE = { 듣기: 'listen', 독화: 'lips', '입 모양': 'lips', 말하기: 'speak', '상황 대화': 'talk', '내 상황': 'talk', 대화: 'talk' };
 
 /**
  * 복습 목록. storage: { getItem, setItem } (기본은 localStorage), now: () => 밀리초.
@@ -81,6 +84,7 @@ export function createReviewStore({ storage, now = Date.now, key = KEY } = {}) {
       if (raw && raw.v === 1 && raw.items) {
         for (const x of Object.values(raw.items)) { const c = clean(x); if (c) state.items[c.key] = c; }
         state.auto = raw.auto !== false; state.migrated = !!raw.migrated; state.dirty = !!raw.dirty;
+        state.hard = Array.isArray(raw.hard) ? raw.hard.filter((x) => typeof x === 'string') : [];
       }
     } catch { /* 저장소가 막혔거나 깨졌으면 빈 목록으로 */ }
     return state;
@@ -215,11 +219,50 @@ export function createReviewStore({ storage, now = Date.now, key = KEY } = {}) {
     return n;
   }
 
+  /**
+   * '어려웠던 말 모음'을 복습 목록 하나로 합친다(12-15 사장님: 어려웠던 말과 복습이 따로 있어 헷갈림).
+   * hard: [{ text, kind }] — text 는 '정답 / 고른 답' 이거나 말 한 줄. 한 번 가져온 말(text)은 다시 세지 않는다.
+   * 같은 말은 한 줄로 모으고 틀린 횟수를 더한다. 다만 이미 있던 줄의 보기에 같은 '고른 답'이 있으면
+   * (연습 문항 '정답 / 고른 답') 문항 기록으로 이미 셌으니 다시 세지 않는다. 돌려주는 값: 새로 생긴 줄 수
+   */
+  function importHard(hard, at = now()) {
+    const s = read();
+    const seen = new Set(s.hard || []);
+    const made = new Set();
+    let n = 0; let changed = false;
+    for (const w of hard || []) {
+      const text = String(w?.text ?? '').trim();
+      if (!text || seen.has(text)) continue;
+      seen.add(text); changed = true;
+      const [a, b] = text.split(' / ');
+      const item = clip(a.trim(), 60);
+      if (!item) continue;
+      const type = HARD_TYPE[w.kind] || 'play';
+      const k = keyOf(type, item);
+      const cur = s.items[k] || Object.values(s.items).find((x) => x.item === item && x.status !== 'deleted');
+      if (cur) {
+        const alt = b ? clip(b.trim(), 40) : '';
+        // 이미 있던 줄에 같은 '고른 답'이 있으면 문항 기록으로 이미 센 것. 다른 답으로 놓친 것·놀이에서 담은 것은 한 번 더 센다
+        if (made.has(cur.key) || !alt || !cur.options.includes(alt)) { cur.wrong += 1; cur.last = Math.max(cur.last, at); }
+        if (alt && !cur.options.includes(alt)) cur.options = [...new Set([...cur.options, item, alt])].slice(0, 4);
+        continue;
+      }
+      const where = w.kind && w.kind !== TYPE_NAME[type] && !HARD_TYPE[w.kind] ? w.kind : DEFAULT_WHERE[type];
+      const c = clean({ type, item, where, options: b ? [item, b.trim()] : [], first: at, last: at, wrong: 1, right: 0, status: 'open', statusAt: at });
+      if (!c) continue;
+      s.items[c.key] = c; made.add(c.key); n += 1;
+    }
+    if (!changed) return 0;
+    s.hard = [...seen].slice(-1000);
+    write({ dirty: n > 0 || made.size > 0 });
+    return n;
+  }
+
   /** 이 기기의 복습 기록을 모두 지운다('이 기기의 기록 지우기') */
   function wipe() { state = blank(); try { disk?.setItem(key, JSON.stringify(state)); } catch { /* 계속 */ } listeners.forEach((fn) => fn()); }
   const subscribe = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 
-  return { record, setStatus, undo, list, counts, statusCounts, get, autoTidy, setAutoTidy, applyRemote, forSync, isDirty, markClean, migrate, wipe, subscribe };
+  return { record, setStatus, undo, list, counts, statusCounts, get, autoTidy, setAutoTidy, applyRemote, forSync, isDirty, markClean, migrate, importHard, wipe, subscribe };
 }
 
 /* ───────── 날짜 글 ───────── */
