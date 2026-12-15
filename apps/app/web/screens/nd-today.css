@@ -197,7 +197,7 @@ html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-b
    두 줄기 아래 끝을 맞추려고 오른쪽 의견 칸이 남는 높이를 채운다(글칸이 늘어남). 폰은 한 줄로 풀고 차례를 정한다 */
 .nt-cols, .nt-col { display: contents; }
 @media (max-width: 599.98px) {
-  .nt-page .nt-today { order: 0; } .nt-page .nt-notices { order: 1; } .nt-page .nt-fb { order: 2; } .nt-page .nt-weak { order: 3; } .nt-page .nt-week { order: 4; }
+  .nt-page .nt-today { order: 0; } .nt-page .nt-notices { order: 1; } .nt-page .nt-fb { order: 2; } .nt-page .nt-week { order: 3; }
 }
 @media (min-width: 600px) {
   .nt-page .nt-cols { display: grid; grid-column: 1 / -1; grid-template-columns: minmax(0, 590fr) minmax(0, 434fr); column-gap: 40px; align-items: stretch; }
@@ -206,6 +206,17 @@ html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-b
   .nt-page .nt-cols .nt-col > .nt-fb { flex: 1 1 auto; display: flex; flex-direction: column; }
   .nt-page .nt-cols .nt-fb .n-field { flex: 1 1 auto; display: flex; }
   .nt-page .nt-cols .nt-fb .fb-area { flex: 1 1 auto; resize: none; }
-  .nt-page .nt-cols .nt-col--b > .nt-week { margin-top: 4px; }
+  .nt-page .nt-cols .nt-col--a > .nt-week { margin-top: 4px; }
+  /* 왼쪽(순위판·이번 주)이 오른쪽보다 짧으면 순위판 줄이 고르게 늘어나 아래 끝을 맞춘다 */
+  .nt-page .nt-cols .nt-col--a > .nt-today.is-rank { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .nt-page .nt-cols .nt-today.is-rank .nt-today__act { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .nt-page .nt-cols .nt-today.is-rank .nt-board { flex: 1 1 auto; }
+  .nt-page .nt-cols .nt-today.is-rank .nt-board__rows { flex: 1 1 auto; }
+  .nt-page .nt-cols .nt-today.is-rank .nt-board__row { flex: 1 1 52px; }
 }
 @media (min-width: 600px) and (max-width: 899.98px) { .nt-page .nt-cols { column-gap: 20px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+/* 공지사항: 오늘 탭에서는 위에서 3개까지, 줄과 글자를 크게 */
+.nt-page .nt-notices .nt-notice-q { min-height: 76px; padding-block: 14px; font-size: calc(20px * var(--n-ts)); }
+@media (min-width: 1024px) { .nt-page .nt-notices .nt-notice-q { min-height: 84px; font-size: calc(22px * var(--n-ts)); } }
+.nt-page .nt-notices .nt-notice-q__d { font-size: var(--n-fs-body); }

@@ -2,12 +2,12 @@
 // 오늘 연습 하나를 크게, 옆에 더 하고 싶을 때 네 줄, 아래에 이번 주와 소리 지도 선명도.
 // 상황: 보통 · 기록이 없을 때(?state=empty) · 인터넷이 끊겼을 때(?state=offline) · 오늘 연습을 마쳤을 때(?state=done)
 import { nHead, nButton, nWeek, nSoundWave, nIcon, esc, openRead } from '../nd.js';
-import { reviewStore, redoHref, dayText } from '../review-store.js';
+import { dayText } from '../review-store.js';
 import { cachedNotices, fetchNotices, readIds, markRead, noticeDate, noticeBodyHtml, noticeImageUrl } from '../notices-store.js';
 import { USER, TODAY } from '../data.js';
 import { say, stop as stopTts, preload } from '../tts-play.js';
 import { applyLearning, sessionToday, migrateReview } from '../learn-store.js';
-import { startHref, severeStep, eyesFirst, todayPair } from '../learner.js';
+import { severeStep, eyesFirst, todayPair } from '../learner.js';
 import { vibrationFor } from '../nd-listen.js';
 import { hapticPattern } from '../motion.js';
 import { isExhibit } from '../exhibit.js';
@@ -41,8 +41,8 @@ function focusOf(state) {
 // 이름은 보이는 글자에서 나온다(보이는 글자와 이름이 어긋나지 않게). 소리 모양·자모 이름표는 그림이라 읽지 않는다
 
 
-/* ───────── 공지사항 상자 · 약한 부분 바로 복습 상자 ───────── */
-/** 공지: 상자엔 맨 위 공지 1개만(중요한 공지가 있으면 그것). 한 줄 = 중요 꼬리표·새 공지 점 + 제목 + 번호·게시일.
+/* ───────── 공지사항 상자 ───────── */
+/** 공지: 상자엔 위에서 3개까지(중요한 공지 먼저). 한 줄 = 중요 꼬리표·새 공지 점 + 제목 + 번호·게시일.
  *  누르면 크게 읽는 창(nd.js openRead: 폰은 아래에서 올라오는 판, 태블릿·PC는 가운데 넓은 창)에 번호·게시일·제목·본문·사진.
  *  여러 개면 '공지 n개 모두 보기' → 같은 창 모양의 목록. 목록에서 연 공지를 닫으면 목록으로 돌아온다. 새 화면 없음. */
 const sortNotices = (items) => [...items.filter((n) => n.important), ...items.filter((n) => !n.important)];
@@ -53,10 +53,11 @@ function noticeItem(n, read) {
   return `<li class="nt-notice-item${n.important ? ' is-imp' : ''}"><button type="button" class="nt-notice-q" data-notice="${esc(n.id)}" aria-haspopup="dialog"><span class="nt-notice-q__t">${tags}<span>${esc(n.title)}</span></span><span class="nt-notice-q__d num">${no}${esc(dayText(Date.parse(n.publishedAt) || Date.now()))}</span>${nIcon('more', { cls: 'nt-notice-q__more' })}</button></li>`;
 }
 /** first: 뼈대 자리를 채울 때. 한 줄(맨 위 공지)만 넣고 '모두 보기' 단추는 다음에 열 때부터(늘어나면 아래가 밀린다) */
+const NOTICE_N = 3;
 function noticeBox(items, { first = false } = {}) {
   if (!items.length) return '';
   const read = readIds(); const list = sortNotices(items);
-  return `<h2 class="n-t-card">공지사항</h2><ul class="nt-notice-list">${noticeItem(list[0], read)}</ul>${list.length > 1 && !first ? `<button type="button" class="n-btn is-block" data-allnotices aria-haspopup="dialog">공지 ${list.length}개 모두 보기</button>` : ''}`;
+  return `<h2 class="n-t-card">공지사항</h2><ul class="nt-notice-list">${list.slice(0, NOTICE_N).map((n) => noticeItem(n, read)).join('')}</ul>${list.length > NOTICE_N && !first ? `<button type="button" class="n-btn is-block" data-allnotices aria-haspopup="dialog">공지 ${list.length}개 모두 보기</button>` : ''}`;
 }
 /** 받아 둔 공지가 없을 때의 뼈대: 안 읽은 공지 한 줄과 같은 짜임(같은 클래스·비슷한 길이의 글)을 보이지 않는 글자와 회색 막대로 그린다.
  *  누를 수 없고 읽히지 않는다(inert·aria-hidden). 움직이는 반짝임은 없다 */
@@ -93,12 +94,6 @@ function watchImages(win) {
     };
     if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) fail(); else img.addEventListener('error', fail, { once: true });
   });
-}
-/** 약한 부분: 틀린 횟수가 많은 것부터 3개(문항 · 몇 번 틀림), 누르면 그 문항 다시 풀기. 없으면 오늘의 기본 연습 한 줄 */
-function weakBox(title) {
-  const rows = reviewStore().list({ status: 'open', sort: 'many' }).slice(0, 3);
-  if (!rows.length) return `<h2 class="n-t-card">바로 복습</h2><ul class="nt-weak-list"><li><a class="nt-weak-row" href="${esc(startHref())}"><span class="nt-weak-row__item">오늘의 학습 · ${esc(title)}</span>${nIcon('more', { cls: 'nt-weak-row__more' })}</a></li></ul>`;
-  return `<h2 class="n-t-card">약한 부분 바로 복습</h2><ul class="nt-weak-list">${rows.map((r) => `<li><a class="nt-weak-row" href="${esc(redoHref(r))}" aria-label="${esc(`${r.item} ${r.wrong}번 틀림, 다시 풀기`)}"><span class="nt-weak-row__item">${esc(r.item)}</span><span class="nt-weak-row__n num">${r.wrong}번 틀림</span>${nIcon('more', { cls: 'nt-weak-row__more' })}</a></li>`).join('')}</ul><a class="n-btn is-block" href="#/practice/review">복습 전체 보기</a>`;
 }
 /* ───────── 랭킹전 순위판 ─────────
  * 오늘 카드의 '오늘의 학습' 단추 아래. 이번 주 내 리그와 위 3명, 3위 밖이면 내 줄(강조). 누르면 순위표 전체(#/rank/board).
@@ -154,10 +149,6 @@ function body(state) {
   const before = isExhibit() ? 0 : beforeCount(week.map((d) => d.state), firstDay(authClient.getCachedSession().user?.id));
   const days = week.map((d, i) => (i < before && d.state !== 'done' ? { ...d, before: true } : d));
   const count = empty ? 0 : USER.weekDays;
-  const focus = focusOf(state);
-  // 고도 경로: 짝의 보기마다 첫 소리(진짜 소리 모양), 눌러 들으면 진동도 함께
-  // 오늘 짝: 고도 경로의 짝 또는 내 기록으로 추천한 짝(시작점·청력 정보·최근 답이 반영된다)
-  const today = focus?.kind === 'eyes' ? null : todayPair();
 
   return `<div class="n-page nt-page" data-state="${state}">
     <div class="nt-top">
@@ -170,12 +161,11 @@ function body(state) {
     <section class="n-card nt-today is-rank" aria-label="이번 주 랭킹전">
       <div class="nt-today__act">${rankRow(state)}</div>
     </section>
-      <section class="nt-box nt-weak" aria-label="약한 부분 바로 복습">${weakBox(titleOf(today?.pair))}</section>
+    <section class="nt-week"><div class="nt-line"><h2 class="n-t-body-b">이번 주에 ${count}일 했어요</h2><span class="n-t-sub n-c-sub">${count >= USER.goalDays ? '목표를 채웠어요' : `목표 ${USER.goalDays}일`}</span></div>${nWeek(days)}</section>
     </div>
     <div class="nt-col nt-col--b">
       ${cachedNotices().length ? `<section class="nt-box nt-notices" aria-label="공지사항">${noticeBox(cachedNotices())}</section>` : `<section class="nt-box nt-notices" aria-label="공지사항" aria-busy="true" data-skel>${noticeSkel()}</section>`}
       ${feedbackBox()}
-    <section class="nt-week"><div class="nt-line"><h2 class="n-t-body-b">이번 주에 ${count}일 했어요</h2><span class="n-t-sub n-c-sub">${count >= USER.goalDays ? '목표를 채웠어요' : `목표 ${USER.goalDays}일`}</span></div>${nWeek(days)}</section>
     </div>
     </div>
   </div>`;
