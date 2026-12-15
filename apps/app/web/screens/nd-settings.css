@@ -357,3 +357,9 @@ textarea.ns-reply__in { resize: none; height: 60px; max-height: 180px; }
 
 /* 내 정보: 로그인 이메일은 입력칸이 아니라 읽기 전용 글(로그인 아이디라 못 바꿈) */
 .ns-mailro__v { display: block; padding: 4px 2px 0; color: var(--n-ink); font-size: var(--n-fs-body); font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+
+/* 계정 카드: 이메일 아래 '구글 계정으로 로그인 중'(공식 로고 칸 + 글) */
+.ns-acct__via { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; color: var(--n-ink); font-size: var(--n-fs-body); font-weight: 600; line-height: 1.4; letter-spacing: -0.025em; }
+.ns-acct__chip.n-brand-chip { width: 28px; height: 28px; border-radius: 7px; }
+.ns-acct__chip.n-brand-chip svg { width: 16px; height: 16px; }
+.ns-acct__chip.n-brand-chip.is-naver svg { width: 12px; height: 12px; }

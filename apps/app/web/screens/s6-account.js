@@ -1,7 +1,7 @@
 // S6 · 계정 (피그마 '설정' 확정 화면)
 // 내 정보 · 비밀번호 · 약관(로그인 방식 연결·끊기는 같은 화면 안에 바로), 오른쪽에 로그인한 기기와 탈퇴하기.
 // 서버 일은 auth-client 가 그대로 한다. ?view=terms 는 약관과 개인정보 안내, ?state=sample 은 서버 없이 보는 본보기.
-import { nButton, nField, nIcon, nMePhoto, setShellUser, esc, loginProvider } from '../nd.js';
+import { nButton, nField, nMePhoto, nBrandChip, loginName, setShellUser, esc, loginProvider } from '../nd.js';
 import { toast } from '../components.js';
 import { haptic } from '../motion.js';
 import { isExhibit } from '../exhibit.js';
@@ -48,25 +48,14 @@ function sample() {
 const WORD = '삭제';
 /** 위 카드 제목: 정한 이름, 없으면 '내 계정'(가린 이메일을 큰 제목으로 쓰면 줄이 끊기고 밑 이메일과 겹쳐 보임) */
 const acctTitle = (u) => { const n = (u?.displayName || '').trim(); return n && n !== '나' ? n : '내 계정'; };
-const card = (name, mail, provider = '') => `<section class="ns-acct" aria-label="내 계정">${nMePhoto('ns-acct__photo', provider)}<div class="ns-acct__text"><h2 class="ns-acct__name n-t-title">${esc(name)}</h2>${mail ? `<p class="ns-acct__mail">${esc(mail).replace('@', '<wbr>@')}</p>` : ''}</div></section>`;
+const card = (name, mail, provider = '') => `<section class="ns-acct" aria-label="내 계정">${nMePhoto('ns-acct__photo', provider)}<div class="ns-acct__text"><h2 class="ns-acct__name n-t-title">${esc(name)}</h2>${mail ? `<p class="ns-acct__mail">${esc(mail).replace('@', '<wbr>@')}</p>` : ''}${loginName(provider) ? `<p class="ns-acct__via">${nBrandChip(provider, 'ns-acct__chip')}<span>${loginName(provider)} 계정으로 로그인 중</span></p>` : ''}</div></section>`;
 const TERMS_ROW = nsRow({ label: '약관과 개인정보 안내', href: '#/settings/account?view=terms' });
 
-
-/** 로그인 방식: 연결된 것 하나(끊기) 또는 연결할 수 있는 것(연결). 이메일은 계정 카드에 이미 보인다 */
-function loginRows(s) {
-  const linked = s.identities?.[0]; // 한 계정에 다른 로그인은 하나만
-  const enabled = (id) => s.providers.find((p) => p.id === id)?.enabled !== false;
-  const row = (ic, name, btn, prov = '') => `<div class="ns-row"${prov ? ` data-provider="${prov}"` : ''}>${nIcon(ic)}<div class="ns-row__text"><span class="ns-row__value">${esc(name)}</span></div>${btn}</div>`;
-  const rows = linked
-    ? row(linked.provider, provName(linked.provider), s.hasPassword ? nButton({ label: '끊기', attrs: { 'data-unlink': linked.provider, 'aria-label': `${provName(linked.provider)} 끊기` } }) : '')
-    : PROVIDERS.map((p) => row(p.id, p.label, nButton({ label: '연결', disabled: !enabled(p.id), attrs: { 'data-link': p.id, 'aria-label': `${p.label} 연결` } }), p.id)).join('');
-  return `<div class="ns-rows ns-logins" aria-label="다른 로그인 연결">${rows}</div>`;
-}
 
 function signedIn(s) {
   return `<div class="ns-two">
     <div class="ns-col">${card(acctTitle(s.user), s.user.email, s.identities?.[0]?.provider || s.user.providers?.[0] || '')}
-      <div class="ns-rows ns-acct-rows">${nsRow({ label: '이름 바꾸기', attrs: { 'data-do': 'info' } })}${s.hasPassword ? nsRow({ label: '비밀번호 변경', attrs: { 'data-do': 'password' } }) : ''}${TERMS_ROW}</div>${s.loading ? '' : loginRows(s)}</div>
+      <div class="ns-rows ns-acct-rows">${nsRow({ label: '이름 바꾸기', attrs: { 'data-do': 'info' } })}${s.hasPassword ? nsRow({ label: '비밀번호 변경', attrs: { 'data-do': 'password' } }) : ''}${TERMS_ROW}</div></div>
     <section class="ns-group ns-dev" aria-labelledby="s6-dev"><h2 class="n-t-card" id="s6-dev">로그인한 기기</h2>
       <div class="ns-rows">${s.sessions.map((d) => {
         const name = deviceName(d);
