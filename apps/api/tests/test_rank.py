@@ -275,6 +275,47 @@ def test_profile(h: Harness, clock: Clock) -> None:
     assert u.get("/rank/me").json()["nick"] == "고요한 아침 19"
 
 
+def test_profile_blocks_cursing_and_impersonating_nicks(h: Harness, clock: Clock) -> None:
+    """욕설·비하·성적 표현·사칭 별명은 422 RANK_NICK_BLOCKED(응답에 별명·낱말을 되풀이하지 않음), 저장된 별명은 그대로."""
+    u = _user(h)
+    assert u.put("/rank/me", {"nick": "고요한 아침 19", "show": {"lipread": True}}).status_code == 200
+    for bad in ("시발", "시 1 발", "ㅅㅂ", "tlqkf", "귀머거리", "개새끼", "섹스", "립랩", "LipLab", "관리자", "운영자", "admin", "진짜 립랩"):
+        r = u.put("/rank/me", {"nick": bad})
+        assert r.status_code == 422 and r.json()["code"] == "RANK_NICK_BLOCKED", bad
+        assert r.json()["detail"] == "다른 별명을 써 주세요." and bad not in r.text
+    assert u.put("/rank/me", {"nick": "시발점", "show": {"riddle": True}}).status_code == 200  # 정상 말
+    assert u.put("/rank/me", {"nick": "수박"}).status_code == 200
+    # 거절된 요청은 별명도 보이기도 바꾸지 않는다
+    assert u.put("/rank/me", {"nick": "시발", "show": {"twenty": True}}).status_code == 422
+    me = u.get("/rank/me").json()
+    assert me["nick"] == "수박" and me["show"]["twenty"] is False
+    # 형식 오류는 예전처럼 RANK_NICK_INVALID
+    assert u.put("/rank/me", {"nick": "someone@mail.com"}).json()["code"] == "RANK_NICK_INVALID"
+
+
+def test_already_saved_blocked_nick_reads_as_anonymous(h: Harness, clock: Clock) -> None:
+    """거르기를 넣기 전에 저장된 별명이 걸리면 읽을 때 '익명 ○○'(내 줄은 '나'). 저장된 값은 그대로, 순위·명예의 전당도 같다."""
+    a, b = _user(h), _user(h)
+    _play(a, clock, score=12)
+    _play(b, clock, score=10)
+    a.put("/rank/me", {"nick": "맑은 파도 12", "show": {"lipread": True}})
+    b.put("/rank/me", {"nick": "고요한 아침 19", "show": {"lipread": True}})
+    seen = b.get("/rank/board").json()
+    assert [r["name"] for r in seen["top"]] == ["맑은 파도 12", "고요한 아침 19"]
+    # 예전에 저장된 것처럼 DB 에 바로 넣는다(지금은 API 로 못 넣는다)
+    h.exec("UPDATE rank_profiles SET nick = ? WHERE nick = ?", ("개새끼 왕", "맑은 파도 12"))
+    h.exec("UPDATE rank_profiles SET nick = ? WHERE nick = ?", ("관리자 1", "고요한 아침 19"))
+    seen = b.get("/rank/board").json()
+    names = [r["name"] for r in seen["top"]]
+    assert names[0].startswith("익명 ") and names[1] == "나", names
+    assert all(w not in str(seen) for w in ("개새끼", "관리자"))
+    assert h.sql("SELECT nick FROM rank_profiles WHERE nick = ?", ("개새끼 왕",)) == [("개새끼 왕",)]  # 데이터는 그대로
+    mine = a.get("/rank/board").json()
+    assert mine["top"][0]["me"] and mine["top"][0]["name"] == "나"
+    hof = b.get("/rank/hall-of-fame").json()
+    assert all("개새끼" not in r["name"] and "관리자" not in r["name"] for r in hof["rows"])
+
+
 def test_demo_user_cannot_submit(harness_factory: Harness, clock: Clock) -> None:
     h = harness_factory
     h.start(exhibit_demo=True)

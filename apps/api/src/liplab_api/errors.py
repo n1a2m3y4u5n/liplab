@@ -68,6 +68,7 @@ DETAILS: dict[str, str] = {
     "RANK_WEEK_CLOSED": "지난주 판이라 이번 주 순위에는 넣지 않았어요.",
     "RANK_DAILY_LIMIT": "오늘은 이 경기를 충분히 했어요. 내일 다시 겨뤄요.",
     "RANK_NICK_INVALID": "별명은 14자 안으로, 이메일이나 전화번호 없이 적어 주세요.",
+    "RANK_NICK_BLOCKED": "다른 별명을 써 주세요.",
     "SCORER_BUSY": "지금 요청이 많아요. 잠시 뒤에 다시 해 주세요.",
     "EMAIL_TOKEN_INVALID": "확인 주소가 맞지 않거나 시간이 지났어요. 다시 요청해 주세요.",
     "APP_CODE_INVALID": "앱 로그인 확인이 끝났거나 맞지 않아요. 다시 로그인해 주세요.",

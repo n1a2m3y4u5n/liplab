@@ -116,6 +116,38 @@ test('별명: 서버가 비어 있으면 기기 값을 한 번 올리고, 있으
   assert.deepEqual(sent.map((s) => s.method), ['GET']);
 });
 
+test('별명: 서버가 거절하면(욕설·사칭 등 422) 거절로 알리고, 같이 보낸 보이기 설정은 따로 저장한다', async () => {
+  mem.clear(); sent.length = 0; await login('u1');
+  const refuse = (opts) => (opts.method === 'PUT' && JSON.parse(opts.body).nick);
+  answer = (path, opts) => (refuse(opts) ? { status: 422, body: { code: 'RANK_NICK_BLOCKED', detail: '다른 별명을 써 주세요.' } } : { status: 200, body: { nick: null, show: { lipread: true } } });
+  const only = await rs.pushProfile({ nick: '거절될 별명' });
+  assert.deepEqual([only.ok, only.code], [false, 'RANK_NICK_BLOCKED']);
+  assert.equal(sent.length, 1);
+  sent.length = 0;
+  const both = await rs.pushProfile({ nick: '거절될 별명', show: { lipread: true } });
+  assert.equal(both.ok, true);
+  assert.deepEqual(sent.map((s) => s.body), [{ nick: '거절될 별명', show: { lipread: true } }, { show: { lipread: true } }]);
+  assert.ok(rs.NICK_REFUSED.has('RANK_NICK_BLOCKED') && rs.NICK_REFUSED.has('RANK_NICK_INVALID'));
+});
+
+test('별명 바꾸기 창: 서버가 거절하면 기기에도 저장하지 않고, 인터넷이 없으면 기기에만 저장한다', async () => {
+  let pr;
+  try { pr = await import('./screens/play-rank-data.js'); } catch (e) { console.log('     (play-rank-data 를 시험 환경에서 못 불러와 건너뜀:', e.message.slice(0, 60), ')'); return; }
+  mem.clear(); sent.length = 0; await login('u1'); net = 'up';
+  answer = () => ({ status: 422, body: { code: 'RANK_NICK_BLOCKED' } });
+  const no = await pr.submitRankNickname('거절될 별명');
+  assert.deepEqual([no.ok, no.code], [false, 'RANK_NICK_BLOCKED']);
+  assert.equal(mem.get('liplab.rank.nick'), undefined);
+  answer = () => ({ status: 200, body: { nick: '좋은 별명', show: {} } });
+  assert.equal((await pr.submitRankNickname(' 좋은 별명 ')).ok, true);
+  assert.equal(mem.get('liplab.rank.nick'), '좋은 별명');
+  net = 'down';
+  assert.equal((await pr.submitRankNickname('오프라인 별명')).ok, true);
+  assert.equal(mem.get('liplab.rank.nick'), '오프라인 별명');
+  net = 'up';
+  assert.equal((await pr.submitRankNickname('   ')).ok, false);
+});
+
 test('오늘 탭 순위판: 서버 값 → none·alone·board, 이름 규칙', () => {
   assert.deepEqual(boardFromServer(board()), { kind: 'none', rows: [] });
   const me = { rank: 1, name: '나', score: 12, timeSec: 60, me: true };

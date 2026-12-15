@@ -14,6 +14,7 @@ from ...errors import AppError
 from ...ids import kst_day, utcnow
 from ..auth.models import User
 from .models import RankProfile, RankRound, RankTier
+from .nickfilter import blocked as nick_blocked
 from .rules import (
     DAILY_ROUNDS,
     GAMES,
@@ -132,7 +133,8 @@ async def _names(db: AsyncSession, game: str, me: uuid.UUID, ids: list[uuid.UUID
     out = {}
     for uid in ids:
         p = profiles.get(uid)
-        shown = p is not None and bool(p.nick) and bool((p.show or {}).get(game))
+        # 걸러내기 전에 저장된 별명이 지금 금칙어에 걸리면 별명 대신 익명 이름으로(저장된 값은 그대로 둔다)
+        shown = p is not None and bool(p.nick) and bool((p.show or {}).get(game)) and not nick_blocked(p.nick)
         if uid == me:
             out[uid] = p.nick if shown else "나"
         else:
@@ -304,6 +306,8 @@ async def put_profile(ctx: Ctx, body: ProfileIn) -> ProfileOut:
         nick = clean_nick(body.nick)
         if nick is None:
             raise AppError(422, "RANK_NICK_INVALID")
+        if nick_blocked(nick):  # 욕설·비하·성적 표현·사칭. 어느 말에 걸렸는지는 알려 주지 않는다
+            raise AppError(422, "RANK_NICK_BLOCKED")
     async with ctx.state.user_locks.get(ctx.user.id):
         p = await db.get(RankProfile, ctx.user.id)
         if p is None:

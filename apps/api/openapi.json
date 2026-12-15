@@ -10863,7 +10863,7 @@
     ]
    },
    "put": {
-    "description": "순위표 별명(1~14자, 이메일·전화번호처럼 보이면 422 RANK_NICK_INVALID)과 경기마다 '순위표에 내 별명 보이기'.",
+    "description": "순위표 별명(1~14자, 이메일·전화번호처럼 보이면 422 RANK_NICK_INVALID, 욕설·비하·성적 표현·사칭이면 422 RANK_NICK_BLOCKED)과\n경기마다 '순위표에 내 별명 보이기'.",
     "operationId": "rank_profile_put",
     "requestBody": {
      "content": {

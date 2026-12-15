@@ -11,6 +11,8 @@ const QUEUE = 'liplab.rank.queue';
 const EVENT = 'liplab:rank';
 const GAMES = ['lipread', 'twenty', 'riddle', 'route'];
 const MAX_QUEUE = 40;
+/** 서버가 별명을 거절한 이유: 모양이 안 맞음 · 욕설·비하·성적 표현·사칭 */
+export const NICK_REFUSED = new Set(['RANK_NICK_INVALID', 'RANK_NICK_BLOCKED']);
 const DAY = 86400000;
 
 const session = () => authClient.getCachedSession();
@@ -102,7 +104,9 @@ export async function pushProfile({ nick, show } = {}) {
   const body = {};
   if (nick) body.nick = nick;
   if (show) body.show = show;
-  const r = await api('/rank/me', { method: 'PUT', body });
+  let r = await api('/rank/me', { method: 'PUT', body });
+  // 별명이 거절돼도(욕설·사칭 등 422) 같이 보낸 '보이기' 설정은 저장한다
+  if (!r.ok && nick && show && NICK_REFUSED.has(r.code)) r = await api('/rank/me', { method: 'PUT', body: { show } });
   if (!r.ok || !r.data) return { ok: false, code: r.code };
   const c = cache(); c.profile = r.data; saveCache(c);
   GAMES.forEach((g) => { delete c.boards[`${g}:this`]; delete c.boards[`${g}:last`]; }); // 이름이 바뀌었으니 다시 받는다
