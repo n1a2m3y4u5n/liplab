@@ -10,12 +10,12 @@ import { chromium } from 'playwright';
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const BASE = arg('base', 'http://127.0.0.1:8851'); const FROM = arg('from', '/practice'); const TO = arg('to', '/practice/lipread');
 const PHONE = process.argv.includes('--phone'); const GPU = process.argv.includes('--gpu'); const RUNS = Number(arg('runs', '1')); const SHOT = arg('shot', ''); const TAG = arg('tag', TO.replace(/\W+/g, '-').replace(/^-|-$/g, ''));
-const CLICK = arg('click', ''); const COLD = process.argv.includes('--cold'); // 들어간 뒤 시작 단추를 눌러야 얼굴이 붙는 화면(예: 독화 퀴즈 '시작')
+const CLICK = arg('click', ''); const COLD = process.argv.includes('--cold'); const REDUCE = process.argv.includes('--reduce'); // 들어간 뒤 시작 단추를 눌러야 얼굴이 붙는 화면(예: 독화 퀴즈 '시작')
 const SESSION = { user: { id: 'q', displayName: '나', email: 'q@example.test', emailVerified: true, providers: ['naver'] }, session: { id: 's' }, csrfToken: 'x' };
 const browser = await chromium.launch({ args: [...(GPU ? ['--use-angle=d3d11'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']), '--enable-webgl', '--ignore-gpu-blocklist', '--mute-audio'] });
 const rows = [];
 for (let r = 0; r < RUNS; r++) {
-  const ctx = await browser.newContext(PHONE ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36' } : { viewport: { width: 1440, height: 900 }, locale: 'ko-KR' });
+  const ctx = await browser.newContext(PHONE ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36' } : { viewport: { width: 1440, height: 900 }, locale: 'ko-KR', ...(REDUCE ? { reducedMotion: 'reduce' } : {}) });
   await ctx.addInitScript(() => {
     const S = window.SpeechRecognition || window.webkitSpeechRecognition; if (S) S.available = async () => 'unavailable';
     try { localStorage.setItem('liplab.usage.level', 'off'); } catch { /* */ }
@@ -78,7 +78,7 @@ for (let r = 0; r < RUNS; r++) {
   if (CLICK) { await page.waitForSelector(CLICK, { timeout: 20000 }); await page.waitForTimeout(400); await page.evaluate(() => { window.__pf.t0 = performance.now(); }); await page.click(CLICK); }
   const shots = [];
   if (SHOT) fs.mkdirSync(SHOT, { recursive: true });
-  const name = (k) => path.join(SHOT, `${TAG}-${PHONE ? 'phone' : 'pc'}${COLD ? '-cold' : ''}-r${r}-${k}.png`);
+  const name = (k) => path.join(SHOT, `${TAG}-${PHONE ? 'phone' : 'pc'}${COLD ? '-cold' : ''}${REDUCE ? '-reduce' : ''}-r${r}-${k}.png`);
   // 로딩 중 사진: 물이 30% 넘었을 때
   await page.waitForFunction(() => { const g = document.querySelector('.loading-overlay--gate [data-pct]'); return g && Number(g.textContent) >= 30; }, null, { timeout: 60000, polling: 50 }).catch(() => {});
   if (SHOT) { await page.screenshot({ path: name('1-loading') }); shots.push(name('1-loading')); }
