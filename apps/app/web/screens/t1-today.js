@@ -107,10 +107,8 @@ function weakBox(title) {
  * 아직 안 했거나 인터넷이 없으면 한 줄 칸('한 판 하기', 랭킹전 입구로). 계산이 실패해도 그 한 줄. */
 const score = (n) => `${n}개`;
 /* 순위판은 사람 수와 상관없이 늘 여섯 줄(위 다섯 + 내 줄)로 같은 크기.
- * 같이 겨루는 사람이 둘보다 적으면(서비스 초기) 예시 순위를 채우고 머리에 '예시'를 붙인다(실제 순위처럼 보이지 않게).
- * 사람이 조금 있으면 남는 자리는 빈 줄. */
+ * 같이 겨루는 사람이 적으면(서비스 초기) 있는 사람만 보이고 남는 자리는 '빈자리'. 지어낸 별명·점수는 넣지 않는다(실제 사람 기록으로 읽히지 않게). */
 const SLOTS = 6;
-const SAMPLE = [['바다거북', 42], ['새벽달', 38], ['민트초코', 35], ['파도소리', 31], ['느린토끼', 27]];
 const line = ({ rank, name, score: sc, me, blank }) => `<span class="nt-board__row${me ? ' is-me' : ''}${blank ? ' is-blank' : ''}"><span class="nt-board__rank num">${rank ? `${rank}위` : '–'}</span><span class="nt-board__name">${esc(name)}</span><span class="nt-board__score num">${sc == null ? '' : typeof sc === 'number' ? score(sc) : esc(sc)}</span></span>`;
 function rankRow(state) {
   const b = state === 'offline' ? { kind: 'offline', rows: [] } : todayBoard();
@@ -119,10 +117,9 @@ function rankRow(state) {
   const realMe = rows.find((r) => r.me);
   const ready = b.kind === 'ready' || b.kind === 'none' || b.kind === 'offline' || !realMe;
   const myRow = ready ? { rank: null, name: '나', score: '아직 안 했어요', me: true } : { ...realMe, rank: b.kind === 'alone' ? null : realMe.rank, score: b.kind === 'alone' ? `최고 ${score(realMe.score)}` : realMe.score };
-  const sample = others.length < 2;
+  const sample = others.length === 0;
   let list;
-  if (sample) list = [...SAMPLE.map(([name, sc], i) => ({ rank: i + 1, name, score: sc })), myRow];
-  else {
+  {
     const top = rows.filter((r) => r.rank).sort((x, y) => x.rank - y.rank);
     const meIn = top.slice(0, SLOTS).some((r) => r.me);
     const head = meIn ? top.slice(0, SLOTS) : top.filter((r) => !r.me).slice(0, SLOTS - 1);
@@ -132,9 +129,9 @@ function rankRow(state) {
   const league = b.league || '새싹 리그';
   const href = ready ? '#/rank' : '#/rank/board';
   const act = ready ? '한 판 하기' : '전체 순위';
-  const said = `${sample ? '예시 순위. ' : ''}이번 주 ${league}. ${list.filter((r) => !r.blank).map((r) => `${r.rank ? `${r.rank}위` : ''} ${r.name} ${r.score ?? ''}`).join(', ')}. ${act}`;
+  const said = `${sample ? '아직 함께 겨룬 사람이 없어요. ' : ''}이번 주 ${league}. ${list.filter((r) => !r.blank).map((r) => `${r.rank ? `${r.rank}위` : ''} ${r.name} ${r.score ?? ''}`).join(', ')}. ${act}`;
   return `<a class="nt-board${sample ? ' is-sample' : ''}" data-kind="${b.kind}" href="${href}" aria-label="${esc(said)}">`
-    + `<span class="nt-board__head" aria-hidden="true"><span class="nt-board__league n-t-body-b">이번 주 ${esc(league)}${sample ? '<span class="nt-board__eg">예시</span>' : ''}</span><span class="nt-board__all n-t-sub-b">${act}${nIcon('more', { cls: 'nt-board__more' })}</span></span>`
+    + `<span class="nt-board__head" aria-hidden="true"><span class="nt-board__league n-t-body-b">이번 주 ${esc(league)}</span><span class="nt-board__all n-t-sub-b">${act}${nIcon('more', { cls: 'nt-board__more' })}</span></span>`
     + `<span class="nt-board__rows" aria-hidden="true">${list.map(line).join('')}</span></a>`;
 }
 /* 내 문의 목록(답 왔는지만 보면 되는 id·상태·바뀐 때)을 기기에 적어 둔다: 오늘 탭을 그릴 때 기다리지 않고 쓴다 */
