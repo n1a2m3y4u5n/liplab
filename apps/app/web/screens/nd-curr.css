@@ -125,7 +125,7 @@ button.npl-cell { border: 0; margin: 0; font: inherit; text-align: left; cursor:
 .nst .ncu { flex: 1 1 auto; }
 .nst .ncu-head { min-height: 24px; }
 .nst .ncu-split { flex: 1 1 auto; }
-.nst .ncu-pane .ncu-pic { flex: 1 1 auto; height: auto; min-height: 140px; max-height: 340px; }
+.nst .ncu-pane .ncu-pic { flex: 1 1 auto; height: auto; min-height: 140px; } /* 그림 판이 남는 높이를 먹어 아래 묶음(설명·시작·소주제)이 칸 바닥에 붙는다 */
 .nst .ncu-pane .ncu-pic .np-art { height: min(100%, 220px); max-height: 220px; }
 .nst .ncu-pane .ncu-go { margin-top: 0; }
 /* 소주제 직접 고르기: 작게 접어 둔 선택지 */
@@ -150,3 +150,11 @@ button.npl-cell { border: 0; margin: 0; font: inherit; text-align: left; cursor:
   .nst .ncu-split .ncu-row__btn { min-height: 56px; }
 }
 .nst .ncu-head { padding-top: 4px; }
+/* 태블릿·PC: 그림 판이 커진 만큼 안의 낱말·파형·놀이 그림도 키운다 */
+@media (min-width: 768px) {
+  .nst .ncu-pane .ncu-snd { gap: 12px; }
+  .nst .ncu-pane .ncu-snd__w { font-size: var(--n-fs-title); }
+  .nst .ncu-pane .ncu-snd .n-wave { height: clamp(48px, 12vh, 112px); }
+  .nst .ncu-pane .ncu-pic.is-game > svg, .nst .ncu-pane .ncu-pic.is-game > div { max-height: min(70%, 220px); width: 100%; }
+  .nst .ncu-pane .ncu-pic.is-game > div { transform: scale(1.3); transform-origin: center; width: auto; }
+}
