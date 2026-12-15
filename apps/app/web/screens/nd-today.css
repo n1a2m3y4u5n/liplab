@@ -150,3 +150,12 @@ html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-b
 html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-board[data-kind="board"] .nt-board__name { grid-column: 1 / -1; grid-row: 2; white-space: normal; overflow-wrap: anywhere; }
 /* 낮은 PC 화면(높이 1000 이하): 오늘 카드 + 순위판이 한 화면에 들어가게 소리 모양 높이를 줄인다(태블릿과 같은 방식) */
 @media (min-width: 1024px) and (max-height: 1000px) { .nt-sound svg { max-height: 84px; } }
+
+/* 오늘 카드 = 랭킹전 순위판만(사장님 지시: 듣기 학습 빼고 랭킹만). 카드가 곧 순위판이라 안쪽 판 테두리·그림자는 뺀다 */
+.nt-today.is-rank { gap: 0; }
+.nt-today.is-rank .nt-board { padding: 0; background: transparent; box-shadow: none; gap: 8px; }
+.nt-today.is-rank .nt-board__head { padding: 0 0 4px; }
+.nt-today.is-rank .nt-board__league { font-size: var(--n-fs-card); font-weight: 700; letter-spacing: -0.04em; }
+.nt-today.is-rank .nt-board__row { min-height: 52px; padding: 0 16px; background: var(--n-screen); }
+.nt-today.is-rank .nt-board__row.is-me { background: var(--n-blue-soft); }
+.nt-today.is-rank .nt-board__note { padding: 4px 0; }
