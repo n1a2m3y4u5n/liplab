@@ -312,8 +312,8 @@ def test_oauth_and_reset_rate_limits(harness_factory: Harness) -> None:
     codes = [u.post("/auth/oauth/kakao/start", {"mode": "login"}).status_code for _ in range(4)]
     assert codes == [200, 200, 200, 429]
 
-    r_codes = [u.post("/auth/password-reset/request", {"email": f"x{i}@example.com"}).status_code for i in range(3)]
-    assert r_codes == [200, 200, 429]
+    # 비밀번호 찾기는 없앴다(소셜 로그인 전용, 2026-12-15): 옛 경로는 남아 있지 않다
+    assert u.post("/auth/password-reset/request", {"email": "x@example.com"}).status_code in (404, 405)
 
 
 def _kakao_harness(harness_factory: Harness, **over) -> Harness:
