@@ -166,7 +166,7 @@ function calendarPart(by, ym, selTs) {
     const rec = by.get(keyOf(d)); const isToday = d.getTime() === now.getTime();
     const off = d > now || (d < start && !rec);
     const label = `${d.getMonth() + 1}월 ${d.getDate()}일${isToday ? ' 오늘' : ''}, ${d > now ? '아직 오지 않은 날' : rec ? amount(rec) : d < start ? '기록 시작 전' : '쉰 날'}`;
-    const cls = `nr-c${rec ? ' is-on' : off ? '' : ' is-rest'}${isToday ? ' is-today' : ''}${off ? ' is-off' : ''}`;
+    const cls = `nr-c${rec ? ' is-on' : off ? '' : ' is-rest'}${isToday ? ' is-today' : ''}${off ? ' is-off' : ''}${d > now ? ' is-future' : d < now ? ' is-past' : ''}`;
     const unit = rec ? (rec.q ? `${rec.q}문항` : rec.s ? `${rec.s}문장` : `${rec.talk}번`) : '';
     const inner = `<b class="n-num">${d.getDate()}</b>${rec ? `<small class="n-num">${unit}</small>` : ''}`;
     if (off) return `<span class="${cls}" role="img"${at({ 'aria-label': label })}>${inner}</span>`;
