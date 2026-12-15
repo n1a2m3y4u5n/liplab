@@ -2,7 +2,7 @@
 // 오늘 연습 하나를 크게, 옆에 더 하고 싶을 때 네 줄, 아래에 이번 주와 소리 지도 선명도.
 // 상황: 보통 · 기록이 없을 때(?state=empty) · 인터넷이 끊겼을 때(?state=offline) · 오늘 연습을 마쳤을 때(?state=done)
 import { nHead, nButton, nWeek, nSoundWave, nIcon, esc, openRead } from '../nd.js';
-import { dayText } from '../review-store.js';
+import { dayText, reviewStore } from '../review-store.js';
 import { cachedNotices, fetchNotices, readIds, markRead, noticeDate, noticeBodyHtml, noticeImageUrl } from '../notices-store.js';
 import { USER, TODAY } from '../data.js';
 import { say, stop as stopTts, preload } from '../tts-play.js';
@@ -12,7 +12,6 @@ import { vibrationFor } from '../nd-listen.js';
 import { hapticPattern } from '../motion.js';
 import { isExhibit } from '../exhibit.js';
 import { toast } from '../components.js';
-import { feedbackBox, mountFeedbackBox } from '../feedback-ui.js';
 import authClient from '../auth-client.js';
 import { listTickets } from '../support-client.js';
 import { hasNewAnswer } from '../feedback-store.js';
@@ -140,6 +139,15 @@ const savedTickets = () => { try { const v = JSON.parse(localStorage.getItem(TIC
 const saveTickets = (list) => { try { localStorage.setItem(TICKETS, JSON.stringify({ owner: owner(), list: list.map(({ id, status, updatedAt }) => ({ id, status, updatedAt })) })); } catch { /* 못 적으면 다음에 다시 받는다 */ } };
 const answerLine = () => (!isExhibit() && authClient.getCachedSession().authenticated && hasNewAnswer(savedTickets())
   ? `<a class="nt-answer" href="#/help/contact?tab=mine">${nIcon('inquiry')}<span class="nt-answer__t">문의에 답이 왔어요</span><span class="fb-dot" aria-hidden="true"></span>${nIcon('more', { cls: 'nt-answer__more' })}</a>` : '');
+/* ───────── 복습 상자 ─────────
+   오늘 탭 오른쪽 아래 칸. 예전 '의견 보내기' 칸 자리(문의 12-15: 의견 보내기가 너무 여러 곳에 있다).
+   의견은 나 화면·옆 메뉴·연습 끝에서 그대로 받는다. 여기는 다시 볼 말 수와 바로 가는 단추 하나. */
+function reviewBox() {
+  let n = 0;
+  try { n = reviewStore().counts('open').all; } catch { n = 0; }
+  return `<section class="nt-box nt-rv" aria-label="복습"><h2 class="n-t-card">${n ? `다시 볼 말 <span class="num">${n}</span>개` : '다시 볼 말이 없어요'}</h2>${nButton({ label: n ? '복습하기' : '연습하러 가기', kind: 'main', href: n ? '#/practice/review' : '#/practice' })}</section>`;
+}
+
 let shownNotices = []; // 이 화면에 보이는 공지(서버에서 새로 받으면 바뀐다)
 
 function body(state) {
@@ -165,7 +173,7 @@ function body(state) {
     </div>
     <div class="nt-col nt-col--b">
       ${cachedNotices().length ? `<section class="nt-box nt-notices" aria-label="공지사항">${noticeBox(cachedNotices())}</section>` : `<section class="nt-box nt-notices" aria-label="공지사항" aria-busy="true" data-skel>${noticeSkel()}</section>`}
-      ${feedbackBox()}
+      ${reviewBox()}
     </div>
     </div>
   </div>`;
@@ -257,7 +265,6 @@ export function mount(root, ctx) {
     shownNotices = r.items;
     if (!same) paintNotices(r.items);
   });
-  const offFeedback = mountFeedbackBox(root); // 베타 동안 오늘 탭 의견 칸
   // 내 문의에 새 답: 위쪽 한 줄은 지난번에 받아 둔 목록으로 처음부터 그린다(늦게 끼워 넣으면 화면 전체가 밀린다).
   // 여기서는 목록만 새로 받아 적어 두고, 이번에 처음 알게 된 새 답은 밀림 없는 알림(토스트)으로만 알린다 → 다음에 열면 한 줄로 보인다
   if (!isExhibit() && authClient.getCachedSession().authenticated && navigator.onLine !== false) {
@@ -281,7 +288,6 @@ export function mount(root, ctx) {
   window.addEventListener('online', redraw);
   window.addEventListener('offline', redraw);
   return () => {
-    offFeedback();
     window.removeEventListener(RANK_EVENT, paintRank);
     root.removeEventListener('click', onClick);
     window.removeEventListener('online', redraw);

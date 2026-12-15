@@ -193,19 +193,17 @@ html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-b
 /* 예시 표(같이 겨룬 사람이 없을 때) */
 .nt-board__eg { display: inline-flex; align-items: center; margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: var(--n-blue-soft); color: var(--n-blue); font-size: var(--n-fs-sub); font-weight: 700; vertical-align: 2px; }
 
-/* 두 줄기(12-15 사장님 "왼쪽 아래 비는 것, 비율 편안하게"): 왼쪽 순위판·바로 복습, 오른쪽 공지·의견·이번 주.
-   두 줄기 아래 끝을 맞추려고 오른쪽 의견 칸이 남는 높이를 채운다(글칸이 늘어남). 폰은 한 줄로 풀고 차례를 정한다 */
+/* 두 줄기(12-15 사장님 "왼쪽 아래 비는 것, 비율 편안하게"): 왼쪽 순위판·바로 복습, 오른쪽 공지·복습.
+   두 줄기 아래 끝을 맞추려고 오른쪽 복습 칸이 남는 높이를 채운다(단추는 아래로). 의견 칸은 12-15 문의로 뺐다. 폰은 한 줄로 풀고 차례를 정한다 */
 .nt-cols, .nt-col { display: contents; }
 @media (max-width: 599.98px) {
-  .nt-page .nt-today { order: 0; } .nt-page .nt-notices { order: 1; } .nt-page .nt-fb { order: 2; } .nt-page .nt-week { order: 3; }
+  .nt-page .nt-today { order: 0; } .nt-page .nt-notices { order: 1; } .nt-page .nt-rv { order: 2; } .nt-page .nt-week { order: 3; }
 }
 @media (min-width: 600px) {
   .nt-page .nt-cols { display: grid; grid-column: 1 / -1; grid-template-columns: minmax(0, 590fr) minmax(0, 434fr); column-gap: 40px; align-items: stretch; }
   .nt-page .nt-cols .nt-col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
   .nt-page .nt-cols .nt-col > * { grid-column: auto; grid-row: auto; align-self: stretch; flex: none; margin: 0; }
-  .nt-page .nt-cols .nt-col > .nt-fb { flex: 1 1 auto; display: flex; flex-direction: column; }
-  .nt-page .nt-cols .nt-fb .n-field { flex: 1 1 auto; display: flex; }
-  .nt-page .nt-cols .nt-fb .fb-area { flex: 1 1 auto; resize: none; }
+  .nt-page .nt-cols .nt-col > .nt-rv { flex: 1 1 auto; justify-content: space-between; }
   .nt-page .nt-cols .nt-col--a > .nt-week { margin-top: 4px; }
   /* 왼쪽(순위판·이번 주)이 오른쪽보다 짧으면 순위판 줄이 고르게 늘어나 아래 끝을 맞춘다 */
   .nt-page .nt-cols .nt-col--a > .nt-today.is-rank { flex: 1 1 auto; display: flex; flex-direction: column; }
@@ -231,3 +229,7 @@ html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-b
 }
 /* 낮은 PC 화면(높이 820 이하)에서도 이번 주 동그라미가 화면 끝에 붙지 않게 아래 여백 40px */
 @media (min-width: 1024px) and (orientation: landscape) and (max-height: 820px), (min-width: 1367px) and (max-height: 820px) { .nt-page.n-page { padding-bottom: 40px; } }
+
+/* 복습 칸: 큰 제목 한 줄 + 단추(폰은 꽉, 넓은 화면은 글 길이만큼) */
+.nt-rv .n-btn { width: 100%; }
+@media (min-width: 600px) { .nt-rv .n-btn { width: auto; align-self: flex-start; } }

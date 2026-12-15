@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 const mem = new Map();
 globalThis.localStorage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => { mem.set(k, String(v)); } };
-const { firstDay, beforeCount, dayKey } = await import('./today-week.js');
+const { firstDay, beforeCount, dayKey, joinedAt } = await import('./today-week.js');
+// UUIDv7: 앞 48비트가 만든 시각(ms)
+const v7 = (t) => { const h = t.toString(16).padStart(12, '0'); return `${h.slice(0, 8)}-${h.slice(8, 12)}-7abc-8def-0123456789ab`; };
 const TUE = new Date(2026, 11, 15, 10).getTime(); // 2026-12-15 화요일
 const SUN = new Date(2026, 11, 20, 10).getTime();
 const W = (...s) => [...s, ...Array(7 - s.length).fill('none')];
@@ -16,6 +18,12 @@ const tests = [
     mem.clear(); assert.equal(firstDay('u1', TUE), '2026-12-15'); assert.equal(firstDay('u1', SUN), '2026-12-15');
   }],
   ['firstDay: 계정마다 따로', () => { mem.clear(); firstDay('u1', TUE); assert.equal(firstDay('u2', SUN), '2026-12-20'); }],
+  ['joinedAt: v7 계정 번호에서 만든 시각을 읽고, v7이 아니면 null', () => {
+    assert.equal(joinedAt(v7(TUE)), TUE); assert.equal(joinedAt('u1'), null); assert.equal(joinedAt('0f8fad5b-d9cb-469f-a165-70867728950e'), null);
+  }],
+  ['firstDay: v7 계정은 기기 기록과 상관없이 가입한 날(다른 기기·다시 설치해도 같음)', () => {
+    mem.clear(); const id = v7(TUE); assert.equal(firstDay(id, SUN), '2026-12-15');
+  }],
   ['dayKey 는 기기 시각 기준 날짜', () => assert.equal(dayKey(TUE), '2026-12-15')],
 ];
 let bad = 0;

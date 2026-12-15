@@ -215,7 +215,7 @@ export function nWeek(days) {
     const done = d.state === 'done';
     const missed = !done && !d.before && now >= 0 && i < now;
     const say = done ? '했어요' : missed ? '못 했어요' : i === now ? '오늘' : d.before ? '시작 전' : '아직이에요';
-    return `<div class="n-day${done ? ' is-done' : ''}${missed ? ' is-missed' : ''}${i === now ? ' is-today' : ''}" role="listitem" aria-label="${esc(d.label)}요일 ${say}"><span aria-hidden="true">${esc(d.label)}</span><span class="n-day__mark" aria-hidden="true">${done ? nIcon('check') : missed ? nIcon('close') : ''}</span></div>`;
+    return `<div class="n-day${done ? ' is-done' : ''}${missed ? ' is-missed' : ''}${!done && d.before ? ' is-before' : ''}${i === now ? ' is-today' : ''}" role="listitem" aria-label="${esc(d.label)}요일 ${say}"><span aria-hidden="true">${esc(d.label)}</span><span class="n-day__mark" aria-hidden="true">${done ? nIcon('check') : missed ? nIcon('close') : ''}</span></div>`;
   }).join('')}</div>`;
 }
 export const nGauge = (on, total = 20) => `<div class="n-gauge" role="img" aria-label="소리 ${total}개 중 ${on}개">${Array.from({ length: total }, (_, i) => `<i${i < on ? ' class="is-on"' : ''}></i>`).join('')}</div>`;
@@ -354,7 +354,7 @@ export function openPanel({ title, body, anchor, width = 360, place = 'above', d
   const phone = window.matchMedia('(max-width: 599.98px)').matches;
   const useDim = dim ?? phone;
   const id = `n-win-${Date.now()}`;
-  const o = openOver(`<section class="n-win" role="dialog" aria-modal="true" aria-labelledby="${id}" tabindex="-1" style="--n-win-w:${width}px"><div class="n-win__head"><h2 class="n-t-card" id="${id}">${esc(title)}</h2><button type="button" class="n-win__close" data-close>닫기</button></div>${body}</section>`, {
+  const o = openOver(`<section class="n-win" role="dialog" aria-modal="true" aria-labelledby="${id}" tabindex="-1" style="--n-win-w:${width}px"><div class="n-win__head"><h2 class="n-t-card" id="${id}">${esc(title)}</h2><button type="button" class="n-win__close" data-close aria-label="닫기">${nIcon('close')}</button></div>${body}</section>`, {
     cls: `is-panel${useDim ? ' has-dim' : ''}${anchor && !phone ? ' is-placed' : ''}`,
     onClose: () => { anchor?.setAttribute('aria-expanded', 'false'); onClose?.(); },
   });
