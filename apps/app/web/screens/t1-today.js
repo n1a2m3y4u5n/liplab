@@ -235,9 +235,18 @@ export function mount(root, ctx) {
     box.hidden = !items.length;
     box.innerHTML = noticeBox(items);
   };
-  // 공지는 화면이 열릴 때 서버에서 새로 받는다(서버가 5분 캐시, 안 되면 기기에 있던 것)
+  // 공지는 화면이 열릴 때 서버에서 새로 받아 기기에 둔다(서버가 5분 캐시). 상자는 처음부터 기기에 받아 둔 목록으로 그려
+  // 높이가 정해져 있고, 서버 값으로 보이는 글자가 같으면 다시 그리지 않는다(아래 상자가 밀리지 않게).
+  // 기기에 받아 둔 공지가 없어 상자가 없던 화면에는 지금 끼워 넣지 않는다(아래가 통째로 밀린다). 다음에 오늘 화면을 열 때부터 보인다.
   let alive = true;
-  fetchNotices().then((r) => { if (alive && r.fresh && JSON.stringify(r.items) !== JSON.stringify(shownNotices)) { shownNotices = r.items; paintNotices(r.items); } });
+  fetchNotices().then((r) => {
+    if (!alive || !r.fresh) return;
+    const box = root.querySelector('.nt-notices');
+    if (!box || box.hidden) return;
+    const same = noticeBox(r.items) === noticeBox(shownNotices);
+    shownNotices = r.items;
+    if (!same) paintNotices(r.items);
+  });
   const offFeedback = mountFeedbackBox(root); // 베타 동안 오늘 탭 의견 칸
   // 내 문의에 새 답: 위쪽 한 줄은 지난번에 받아 둔 목록으로 처음부터 그린다(늦게 끼워 넣으면 화면 전체가 밀린다).
   // 여기서는 목록만 새로 받아 적어 두고, 이번에 처음 알게 된 새 답은 밀림 없는 알림(토스트)으로만 알린다 → 다음에 열면 한 줄로 보인다
