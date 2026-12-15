@@ -45,9 +45,6 @@ from .schemas import (
     OAuthStartOut,
     PasswordChangeIn,
     PasswordChangeOut,
-    PasswordResetCheckIn,
-    PasswordResetConfirmIn,
-    PasswordResetRequestIn,
     RestoreIn,
     SessionOut,
     SignupIn,
@@ -58,8 +55,6 @@ from .service import (
     list_identities,
     list_sessions,
     login,
-    reset_password,
-    reset_user,
     revoke_all,
     signup,
     unlink_identity,
@@ -162,35 +157,6 @@ async def auth_restore(body: RestoreIn, request: Request, ctx: Ctx = Depends(get
     await cancel_deletion(ctx.db, user)
     await ctx.db.commit()
     await ctx.audit("privacy.delete_cancel", actor_id=user.id, target=f"user:{user.id}")
-    return OkOut()
-
-
-@router.post("/password-reset/request", response_model=OkOut, dependencies=[Depends(ip_limit("auth.reset"))])
-async def auth_password_reset_request(
-    body: PasswordResetRequestIn, request: Request, ctx: Ctx = Depends(get_anon_ctx)
-) -> OkOut:
-    """Kept for older app builds; sends nothing (the server sends no mail). The app now sends people to 문의하기, and
-    the operator answers with a one-time link (``tools.account reset-link``) that ``/password-reset/confirm`` spends."""
-    check_origin_if_present(request, ctx.settings)
-    await ctx.audit("auth.password_reset_request", target="email:redacted")
-    return OkOut()
-
-
-@router.post("/password-reset/check", response_model=OkOut, dependencies=[Depends(ip_limit("auth.login"))])
-async def auth_password_reset_check(body: PasswordResetCheckIn, request: Request, ctx: Ctx = Depends(get_anon_ctx)) -> OkOut:
-    """Is this reset link still good? (so the page can say so before the person types a new password)"""
-    check_origin_if_present(request, ctx.settings)
-    await reset_user(ctx.db, ctx.settings, body.token)
-    return OkOut()
-
-
-@router.post("/password-reset/confirm", response_model=OkOut, dependencies=[Depends(ip_limit("auth.login"))])
-async def auth_password_reset_confirm(
-    body: PasswordResetConfirmIn, request: Request, ctx: Ctx = Depends(get_anon_ctx)
-) -> OkOut:
-    """Set a new password from a reset link. Every device is logged out; the person then logs in with the new one."""
-    check_origin_if_present(request, ctx.settings)
-    await reset_password(ctx, body.token, body.new_password)
     return OkOut()
 
 

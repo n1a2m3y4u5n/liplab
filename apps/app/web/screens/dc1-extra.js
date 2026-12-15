@@ -35,6 +35,9 @@ export function set(k, v) {
   try { localStorage.setItem(KEY, JSON.stringify({ ...read(), [k]: v })); } catch { /* 저장 못 해도 계속 */ }
 }
 
+// 없앤 설정의 저장값을 지운다: '출시 소식 한 번 받기'(launchNews, 2026-12-15 사장님 결정으로 스위치 삭제)
+try { const o = read(); if ('launchNews' in o) { delete o.launchNews; localStorage.setItem(KEY, JSON.stringify(o)); } } catch { /* 저장소 없음 */ }
+
 /* 연습 알림은 notify.js(똑똑한 연습 알림)가 맡는다. 예전 '시간 직접 고르기'는 없앴다. */
 
 /* ───────── 보기 설정 (H1·S2 공용) ───────── */

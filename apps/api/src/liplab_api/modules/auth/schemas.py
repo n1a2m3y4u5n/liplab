@@ -52,14 +52,6 @@ class PasswordChangeIn(ApiModel):
     new_password: str = Field(min_length=1, max_length=256)
 
 
-class PasswordResetCheckIn(ApiModel):
-    token: str = Field(min_length=10, max_length=200)
-
-
-class PasswordResetConfirmIn(PasswordResetCheckIn):
-    new_password: str = Field(min_length=1, max_length=256)
-
-
 class PasswordChangeOut(ApiModel):
     ok: bool = True
     signed_out_others: int = 0
@@ -194,9 +186,3 @@ class AuthIdentityOut(ApiModel):
 class IdentitiesOut(ApiModel):
     has_password: bool
     identities: list[AuthIdentityOut]
-
-
-class PasswordResetRequestIn(ApiModel):
-    email: str
-
-    _v_email = field_validator("email")(_email)

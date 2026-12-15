@@ -1,6 +1,6 @@
 // 비밀번호 변경·비밀번호 찾기 흐름 검사(로컬 또는 운영). 시험 계정을 만들어 바꾸고, 다른 세션이 끊기는지 보고, 마지막에 탈퇴한다.
-// 사용: node web/_qa/pw-flow.mjs <주소> <사진 폴더> [--shots] [--reset-token 토큰]
-//   --shots: 390·1440·글자 200% 사진을 남긴다. --reset-token: 그 링크 화면(새 비밀번호 정하기)도 찍는다(그 계정 것이 아니면 '쓸 수 없어요' 화면).
+// 사용: node web/_qa/pw-flow.mjs <주소> <사진 폴더> [--shots]
+//   --shots: 390·1440·글자 200% 사진을 남긴다. 옛 '비밀번호 찾기' 주소가 로그인 시작으로 가는지, 설정에 '출시 소식' 스위치가 없는지도 본다.
 // 비밀번호는 출력하지 않는다.
 import { chromium } from 'playwright';
 import crypto from 'node:crypto';
@@ -8,7 +8,6 @@ import fs from 'node:fs';
 
 const [,, base = 'http://127.0.0.1:5293', out = '.', ...rest] = process.argv;
 const SHOTS = rest.includes('--shots');
-const ti = rest.indexOf('--reset-token'); const RESET = ti >= 0 ? rest[ti + 1] : '';
 fs.mkdirSync(out, { recursive: true });
 const STUB = () => { const S = window.SpeechRecognition || window.webkitSpeechRecognition; if (S) S.available = async () => 'unavailable'; };
 const sizeInit = (scale) => { try { const c = JSON.parse(localStorage.getItem('liplab.dc1.v1') || '{}'); c.prefs = { ...(c.prefs || {}), size: scale }; localStorage.setItem('liplab.dc1.v1', JSON.stringify(c)); } catch { /* */ } };
@@ -79,19 +78,20 @@ if (SHOTS) {
   await api(pe, '/auth/login', { email, password: pw2, client: 'web' });
   await openWin(pe); await pe.screenshot({ path: `${out}/pw-390-200-open.png` });
   await fillWin(pe, 'wrong-password-zz', 'another-calm-field-9'); await pe.screenshot({ path: `${out}/pw-390-200-wrong.png`, fullPage: false });
-  for (const [w, s] of [[390, '100'], [1440, '100'], [390, '200']]) {
-    const F = await ctxAt(w, s); const pf = await F.newPage();
-    await pf.goto(`${base}/#/auth/reset`, { waitUntil: 'load' }); await pf.waitForTimeout(1500);
-    await pf.screenshot({ path: `${out}/reset-ask-${w}-${s}.png` });
-    if (RESET) {
-      await pf.goto(`${base}/#/auth/reset?token=${encodeURIComponent(RESET)}`, { waitUntil: 'load' }); await pf.waitForTimeout(2000);
-      await pf.screenshot({ path: `${out}/reset-token-${w}-${s}.png` });
-    }
-    await F.close();
-  }
 }
 
-// 4) 정리: 탈퇴
+// 4) 없앤 것: 옛 비밀번호 찾기 주소, 출시 소식 스위치
+const G = await ctxAt(390); const pg = await G.newPage(); // 로그인 안 한 기기
+await pg.goto(`${base}/#/auth/reset?next=%2Ftoday`, { waitUntil: 'load' }); await pg.waitForTimeout(1500);
+check('옛 #/auth/reset → 로그인 시작', (await pg.evaluate(() => location.hash)) === '#/auth');
+await pg.goto(`${base}/#/auth/reset?mode=restore`, { waitUntil: 'load' }); await pg.waitForTimeout(1500);
+check('지운 계정 되살리기는 그대로', (await pg.locator('h1').first().innerText()).includes('되살리기'));
+await pc.goto(`${base}/#/settings`, { waitUntil: 'load' }); await pc.waitForTimeout(2000);
+check('설정에 출시 소식 스위치 없음', !(await pc.locator('body').innerText()).includes('출시 소식'));
+await pg.goto(`${base}/#/auth/email?mode=login`, { waitUntil: 'load' }); await pg.waitForTimeout(1500);
+check('이메일 로그인에 비밀번호 찾기 링크 없음', (await pg.locator('#au-form').count()) === 1 && !(await pg.locator('body').innerText()).includes('비밀번호를 잊'));
+
+// 5) 정리: 탈퇴
 const del = await pc.evaluate(async (pw) => {
   const s = await (await fetch('/api/v1/auth/session', { credentials: 'same-origin' })).json();
   const r = await fetch('/api/v1/me', { method: 'DELETE', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': s.csrfToken || '' }, body: JSON.stringify({ password: pw }), credentials: 'same-origin' });

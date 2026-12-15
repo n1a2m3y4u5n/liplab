@@ -100,8 +100,8 @@ export const ROUTES = [
     summary: '앱 첫 관문: 카카오·네이버·구글 로그인(공식 로고). 이메일 로그인은 이 기기에서 쓴 적이 있을 때만 작은 링크', load: () => import('./screens/au-start.js') },
   { id: 'AU2', path: '/auth/email', title: '이메일 로그인', group: '인증 · 로그인과 계정', layout: 'onboard', back: '#/auth',
     summary: '이메일·비밀번호 가입과 로그인, 비밀번호 보기, 칸별 오류 안내', load: () => import('./screens/au-email.js') },
-  { id: 'AU3', path: '/auth/reset', title: '비밀번호 찾기', group: '인증 · 로그인과 계정', layout: 'onboard', back: '#/auth/email',
-    summary: '비밀번호 찾기 안내와 삭제 예정 계정 되살리기', load: () => import('./screens/au-reset.js') },
+  { id: 'AU3', path: '/auth/reset', title: '지운 계정 되살리기', group: '인증 · 로그인과 계정', layout: 'onboard', back: '#/auth/email',
+    summary: '삭제 예정 계정 되살리기(?mode=restore). 그 밖의 #/auth/reset 은 로그인 시작으로', load: () => import('./screens/au-reset.js') },
   { id: 'AU4', path: '/auth/done', title: '로그인 완료', group: '인증 · 로그인과 계정', layout: 'full', back: '#/today',
     summary: '로그인·가입 완료 후 원래 자리로 돌아가기(지나가는 화면)', load: () => import('./screens/au-done.js') },
 

@@ -28,7 +28,7 @@ function loginBody(ctx, next, msg) {
       ${passwordField({ id: 'au-pw' })}
       ${submitButton('로그인하기')}
     </form>
-    ${links([{ label: '비밀번호를 잊었어요', href: `#/auth/reset?next=${encodeURIComponent(next)}` }, contactLink('/auth/email')], '도움')}
+    ${links([contactLink('/auth/email')], '도움')}
     ${orLine('처음이라면')}
     ${nButton({ label: '계정 만들기', block: true, href: link(ctx, 'signup') })}`;
 }
