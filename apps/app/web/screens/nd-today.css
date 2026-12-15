@@ -159,18 +159,14 @@ html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-b
 .nt-today.is-rank .nt-board__row { min-height: 52px; padding: 0 16px; background: var(--n-screen); }
 .nt-today.is-rank .nt-board__row.is-me { background: var(--n-blue-soft); }
 .nt-today.is-rank .nt-board__note { padding: 4px 0; }
-/* PC: 순위판 카드가 짧아 왼쪽 아래가 비던 것 → 두 줄기를 고르게. 왼쪽 순위판·의견, 오른쪽 공지·바로 복습·이번 주 */
+/* PC: 왼쪽 순위판(늘 여섯 줄)·이번 주, 오른쪽 공지·의견·바로 복습을 쌓는다(각 상자는 내용 높이, 두 줄기 높이가 비슷) */
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
-  .nt-page .nt-side { display: contents; }
-  .nt-page .nt-today.is-rank { grid-column: 1; grid-row: 2; align-self: stretch; }
-  .nt-page .nt-notices { grid-column: 2; grid-row: 2; }
-  .nt-page .nt-fb { grid-column: 1; grid-row: 3 / span 2; align-self: stretch; display: flex; flex-direction: column; }
-  .nt-page .nt-fb .n-field { flex: 1; display: flex; }
-  .nt-page .nt-fb .fb-area { flex: 1; resize: none; }
-  .nt-page .nt-weak { grid-column: 2; grid-row: 3; }
-  .nt-page .nt-week { grid-column: 2; grid-row: 4; align-self: start; }
-  .nt-page .nt-clear { grid-column: 2; grid-row: 5; }
-  .nt-page:not(:has(.nt-fb)) .nt-today.is-rank { grid-row: 2 / span 3; }
+  .nt-page .nt-today.is-rank { grid-column: 1; grid-row: 2; align-self: start; }
+  .nt-page .nt-side { grid-column: 2; grid-row: 2 / span 2; display: flex; flex-direction: column; gap: 24px; align-self: start; }
+  .nt-page .nt-side > * { flex: none; }
+  .nt-page .nt-week { grid-column: 1; grid-row: 3; align-self: start; }
+  .nt-page .nt-clear { grid-column: 1; grid-row: 4; }
+}
 }
 
 /* 순위판 늘 여섯 줄(같은 크기). 예시 표시·빈자리 */
