@@ -353,6 +353,21 @@ function toMetaHumanMorphs(p, { blink = 0, restWeight = 0, gazeX = 0, gazeY = 0 
   };
 }
 
+/**
+ * 가벼운 얼굴(lite) 보정. lite GLB 에는 고화질판에 있는 '짝 보정 모프'(mouthFunnel__mouthPucker 등)가 없다.
+ * 'ㅗ·ㅜ·ㅛ·ㅠ'처럼 오므림(pucker)과 깔때기(funnel)를 같이 켜면 두 모프의 이동이 그냥 더해져
+ * 입술이 과하게 앞으로 나오고 구멍이 뚫리며 이가 나비넥타이처럼 오므라든 채 입술 밖으로 떠 보인다.
+ * 고화질판이 짝 모프로 하는 일(깔때기를 줄이고 입술을 살짝 더 맞물림)을 같은 비율로 어림해 준다.
+ */
+function compensateLite(m) {
+  const p = m.mouthPucker ?? 0;
+  const f = m.mouthFunnel ?? 0;
+  if (p <= 0 || f <= 0) return m;
+  m.mouthFunnel = f * (1 - 0.7 * p);
+  m.mouthClose = Math.max(m.mouthClose ?? 0, 0.4 * p * f);
+  return m;
+}
+
 let webglSupported = null;
 export function hasWebGL() {
   if (webglSupported !== null) return webglSupported;
@@ -961,6 +976,7 @@ export function mountHead3D(canvas, {
     if (!loaded) return;
     const { params, syl, restWeight } = evalTrack(track, tSec);
     const morphs = toMetaHumanMorphs(params, { blink, restWeight, gazeX: gx, gazeY: gy });
+    if (combos.length === 0) compensateLite(morphs);
     for (const [k, list] of bindings) {
       const v = morphs[k] ?? 0;
       for (const b of list) b.infl[b.idx] = v;
