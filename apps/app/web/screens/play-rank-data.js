@@ -4,6 +4,7 @@
 // - 안전장치: 선택 참여, 자동/변경 닉네임, 실명·사진·청력·기기·나이 비표시, 강등 없음(승급·유지 구역), 하위 강조 금지, 전역 순위 숨기기
 
 import { isExhibit } from '../exhibit.js';
+import { serverRank, queueRound, pushProfile, cachedHof } from '../rank-server.js';
 
 export const RANK_GAME_ORDER = ['lipread', 'twenty', 'riddle', 'route'];
 
@@ -114,7 +115,8 @@ export function generateNickname() {
 export function getRankNickname() {
   let nick = localStorage.getItem('liplab.rank.nick');
   if (!nick || !nick.trim()) {
-    nick = '은빛 물결 37';
+    // 전시판은 그림과 같은 이름, 실제 사용자는 저마다 다른 별명으로 시작(모두 같은 별명이면 순위표에서 헷갈린다)
+    nick = isExhibit() ? '은빛 물결 37' : generateNickname();
     localStorage.setItem('liplab.rank.nick', nick);
   }
   return nick;
@@ -123,6 +125,7 @@ export function getRankNickname() {
 export function setRankNickname(nick) {
   const clean = String(nick || '').trim().slice(0, 14);
   if (clean) localStorage.setItem('liplab.rank.nick', clean);
+  if (clean && serverRank()) pushProfile({ nick: clean });
   return getRankNickname();
 }
 
@@ -163,6 +166,24 @@ export function getGameRankJoined(gameId = 'lipread') {
 export function setGameRankJoined(gameId = 'lipread', on = true) {
   const g = normalizeRankGameId(gameId);
   localStorage.setItem(joinKey(g), on ? '1' : '0');
+  if (serverRank()) pushProfile({ nick: getRankNickname(), show: { [g]: !!on } });
+}
+
+/** 서버에 적힌 별명·보이기를 기기에 옮긴다(다른 기기에서 바꾼 것). 서버로 다시 보내지는 않는다 */
+export function applyServerProfile(p) {
+  if (!p) return;
+  try {
+    if (p.nick) localStorage.setItem('liplab.rank.nick', p.nick);
+    Object.entries(p.show || {}).forEach(([g, on]) => { if (RANK_GAMES[g]) localStorage.setItem(joinKey(g), on ? '1' : '0'); });
+  } catch { /* 저장 못 해도 화면은 서버 값으로 그린다 */ }
+}
+/** 서버로 올릴 지금 기기 설정 */
+export function localProfile() {
+  const show = {};
+  RANK_GAME_ORDER.forEach((g) => { show[g] = getGameRankJoined(g); });
+  let nick = null;
+  try { nick = localStorage.getItem('liplab.rank.nick'); } catch { /* 없음 */ }
+  return { nick, show };
 }
 
 export function isBetterResult(gameId, aScore, aTime, bScore, bTime) {
@@ -218,7 +239,8 @@ export function getGameRankRecord(gameId = 'lipread') {
   };
 }
 
-export function saveGameRankResult(gameId, score, timeSec = 0) {
+/** meta.items: 이번 판 문제 id 목록(있으면 로그인한 사람은 서버 순위로 보낸다). meta.server === false 면 보내지 않는다(시연용 짧은 시간 등) */
+export function saveGameRankResult(gameId, score, timeSec = 0, meta = {}) {
   const g = normalizeRankGameId(gameId);
   const cur = getGameRankRecord(g);
   const cleanScore = Math.max(0, Number(score) || 0);
@@ -242,6 +264,7 @@ export function saveGameRankResult(gameId, score, timeSec = 0) {
       if (cleanScore > prevLegacy) localStorage.setItem('liplab.best.rank', String(cleanScore));
     }
   } catch { /* ignore */ }
+  if (meta.items && meta.server !== false) queueRound({ game: g, score: cleanScore, timeSec: cleanTime, items: meta.items });
   return { ...next, isNewBest };
 }
 
@@ -407,7 +430,10 @@ export function getGameLeague(gameId = 'lipread', period = 'this') {
 
 export function getGameHallOfFame(gameId = 'lipread') {
   const g = normalizeRankGameId(gameId);
-  return isExhibit() ? (HOF_BY_GAME[g] || HOF_BY_GAME.lipread) : [];
+  if (isExhibit()) return HOF_BY_GAME[g] || HOF_BY_GAME.lipread;
+  // 로그인했으면 서버가 정한 지난 주들의 1위(이름 규칙은 순위표와 같음)
+  const rows = serverRank() ? cachedHof(g) : null;
+  return (rows || []).map((r) => ({ season: r.week, league: r.league, nick: r.me && r.name !== '나' ? `${r.name} (나)` : r.name, score: r.score, timeSec: r.timeSec, pal: nickColorIndex(r.name) }));
 }
 
 export function getMyRankSummary(gameId = 'lipread') {

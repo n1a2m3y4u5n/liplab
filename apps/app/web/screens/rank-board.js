@@ -4,26 +4,28 @@ import { nButton, nEmpty, nGear, nPick, nQuit, nSwitch, nSwitchRow, nField, open
 import { haptic } from '../motion.js';
 import { RANK_SEASON } from '../data.js';
 import { RANK_GAME_ORDER, RANK_GAMES, normalizeRankGameId, getRankNickname, setRankNickname, generateNickname, getRankHideOthers, setRankHideOthers, getGameRankJoined, setGameRankJoined, getGameHallOfFame } from './play-rank-data.js';
-import { RANK_NAMES, RANK_RULES, rankScore, tierOf, leagueAt, keepNickOff, myBest, hasRecord, pastWeeks, rankList, rankLeague, nStairs, nWeeks, weekSlots, needLogin, isPhone, isPC } from './nd-play-parts.js';
+import { RANK_NAMES, RANK_RULES, rankScore, tierOf, leagueAt, keepNickOff, myBest, hasRecord, pastWeeks, rankList, rankLeague, rankPromote, rankDaysLeft, rankWeekName, watchRank, fetchRankGame, nStairs, nWeeks, weekSlots, needLogin, isPhone, isPC } from './nd-play-parts.js';
 
 export const nd = true;
 export const layout = 'focus';
 
 const TABS = [{ value: 'this', label: '이번 주' }, { value: 'last', label: '지난주' }, { value: 'hof', label: '명예의 전당' }];
-const nickOf = (p) => `${p.nick}${p.isMe ? ' (나)' : ''}`;
+const nickOf = (p) => `${p.nick}${p.isMe && p.nick !== '나' ? ' (나)' : ''}`;
+/** 다섯 칸보다 적으면 왼쪽(낮은 칸)을 빈 칸으로 채운다: 칸 너비·높이가 다섯 사람 판과 같게(두 사람이면 얼굴이 커져 제목을 덮었다) */
+const five = (cols) => [...Array(Math.max(0, 5 - cols.length)).fill({ ghost: true }), ...cols];
 const line = (a, b, c, me) => `<li class="npl-li${me ? ' is-me' : ''}"><strong class="n-t-body-b">${esc(a)}</strong><span class="n-t-body">${esc(b)}</span><strong class="n-t-body-b">${esc(c)}</strong></li>`;
 const bar = (i, a, b, c, me) => `<li class="npl-hbar${me ? ' is-me' : ''}" style="--i:${i}"><strong class="n-t-body-b">${esc(a)}</strong><span class="n-t-sub-b">${esc(b)}</span><strong class="n-t-body-b">${esc(c)}</strong></li>`;
 
 /** 탭마다 다른 글과 줄 */
 function boardOf(game, tab) {
-  const name = RANK_NAMES[game]; const left = `${RANK_SEASON.daysLeft}일 남았어요`;
+  const name = RANK_NAMES[game]; const left = `${rankDaysLeft(game)}일 남았어요`;
   if (tab === 'hof') {
     const all = getGameHallOfFame(game); const week = (h) => h.season.replace(/\s*시즌$/, '');
     const top = all.slice(0, 5); const old = all.slice(5);
     if (!all.length) return { title: '명예의 전당', sub: name, up: '', alone: '아직 명예의 전당에 오른 사람이 없어요.', stairs: '', bars: '', list: '', listName: '', cls: 'is-hof' };
     return {
       title: '명예의 전당', sub: name, up: game === 'twenty' ? '주마다 가장 적게 물어본 사람이에요' : '주마다 가장 많이 맞힌 사람이에요',
-      stairs: nStairs([...top].reverse().map((h) => ({ top: rankScore(game, h.score), name: h.nick, low: week(h) })), { cls: 'is-weeks', label: top.map((h) => `${week(h)} ${h.nick} ${rankScore(game, h.score)}`).join(', ') }),
+      stairs: nStairs(five([...top].reverse().map((h) => ({ top: rankScore(game, h.score), name: h.nick, low: week(h) }))), { cls: 'is-weeks', label: top.map((h) => `${week(h)} ${h.nick} ${rankScore(game, h.score)}`).join(', ') }),
       bars: top.map((h, i) => bar(i, week(h), h.nick, rankScore(game, h.score))).join(''),
       head: old.length ? '<h2 class="npl-list__head npl-notphone n-t-card">그전 주</h2>' : '',
       list: old.map((h) => line(week(h), h.nick, rankScore(game, h.score))).join(''), listName: '그전 주', cls: 'is-hof',
@@ -31,13 +33,15 @@ function boardOf(game, tab) {
   }
   const last = tab === 'last'; const rows = rankList(game, tab); const league = rankLeague(game, tab); const tier = tierOf(league);
   const alone = rows.every((p) => p.isMe) ? '아직 같이 겨루는 사람이 없어요. 함께 겨루는 사람이 생기면 순위가 여기에 보여요.' : '';
-  const top = rows.slice(0, 5); const past = pastWeeks(game); const lastWeek = (past[past.length - 1] || RANK_SEASON.history?.[0])?.week || '지난주';
-  const up = tier >= 5 ? '가장 높은 리그예요' : last ? `5위까지 ${leagueAt(tier + 1)}로 올라갔어요` : `5위까지 다음 주에 ${leagueAt(tier + 1)}로 올라가요`;
+  const top = rows.slice(0, 5); const past = pastWeeks(game); const lastWeek = rankWeekName(game, 'last') || (past[past.length - 1] || RANK_SEASON.history?.[0])?.week || '지난주';
+  const k = rankPromote(game, tab);
+  const up = tier >= 5 ? '가장 높은 리그예요' : !k ? '함께 겨루는 사람이 늘면 위 리그로 올라갈 수 있어요'
+    : last ? `${k}위까지 ${leagueAt(tier + 1)}로 올라갔어요` : `${k}위까지 다음 주에 ${leagueAt(tier + 1)}로 올라가요`;
   const low = !last && rows.findIndex((p) => p.isMe) >= rows.length - 5;
   return {
     alone,
     title: league, sub: last ? lastWeek : left, subPre: `${name}, `, preAll: !last, up,
-    stairs: nStairs([...top].reverse().map((p) => ({ top: `${p.rank}위`, name: nickOf(p), low: rankScore(game, p.score), me: p.isMe })), { label: top.map((p) => `${p.rank}위 ${nickOf(p)} ${rankScore(game, p.score)}`).join(', ') }),
+    stairs: nStairs(five([...top].reverse().map((p) => ({ top: `${p.rank}위`, name: nickOf(p), low: rankScore(game, p.score), me: p.isMe }))), { label: top.map((p) => `${p.rank}위 ${nickOf(p)} ${rankScore(game, p.score)}`).join(', ') }),
     bars: top.map((p, i) => bar(i, `${p.rank}위`, nickOf(p), rankScore(game, p.score), p.isMe)).join(''),
     list: rows.slice(5).map((p) => line(`${p.rank}위`, nickOf(p), rankScore(game, p.score), p.isMe)).join(''), listName: '6위부터', cls: '',
     note: low && !alone ? '<p class="npl-list__note n-t-sub">리그는 내려가지 않아요. 월요일에 새로 시작해요</p>' : '',
@@ -127,7 +131,7 @@ export function mount(root, ctx) {
     win = openPanel({ title: '경기 바꾸기', anchor: btn, width: 472, body: nPick({ id: 'rb-pick', cls: 'npl-pick4', label: '경기 고르기', value: game, options: RANK_GAME_ORDER.map((g) => ({ value: g, label: RANK_NAMES[g] })) }) });
     const o = win;
     if (!isPhone()) { const r = btn.getBoundingClientRect(); o.win.style.left = `${isPC() ? r.left - 12 : r.left}px`; o.win.style.top = `${Math.max(20, r.top - (isPC() ? 8 : 16) - o.win.offsetHeight)}px`; }
-    o.win.addEventListener('n-pick', (e) => { game = normalizeRankGameId(e.detail.value); haptic('select'); close(); draw(true); slot.querySelector('#rb-game')?.focus({ preventScroll: true }); });
+    o.win.addEventListener('n-pick', (e) => { game = normalizeRankGameId(e.detail.value); haptic('select'); close(); draw(true); fetchRankGame(game); slot.querySelector('#rb-game')?.focus({ preventScroll: true }); });
   }
 
   slot.addEventListener('n-pick', (e) => {
@@ -144,5 +148,7 @@ export function mount(root, ctx) {
     if (e.target.closest('#rb-show')) { setRankHideOthers(false); draw(true); slot.querySelector('#rb-gear')?.focus({ preventScroll: true }); }
   });
   toMine();
-  return close;
+  // 로그인했으면 서버 순위를 받아 다시 그린다(설정 창이 열려 있으면 닫힌 뒤 다음 값에서)
+  const stop = watchRank(() => game, () => { if (!win?.over?.isConnected) draw(); });
+  return () => { stop(); close(); };
 }

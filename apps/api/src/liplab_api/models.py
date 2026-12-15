@@ -25,6 +25,7 @@ from .modules.learners.models import LearnerProfile
 from .modules.notices.models import Notice
 from .modules.practice.models import PracticeLogDigest, PracticeLogSession
 from .modules.privacy.models import Consent, DeletionRequest
+from .modules.rank.models import RankProfile, RankRound, RankTier
 from .modules.review.models import SrsCard
 from .modules.reviewstate.models import ReviewState
 from .modules.sharing.models import CareLink, LinkCode
@@ -68,6 +69,9 @@ __all__ = [
     "Phoneme",
     "PracticeLogDigest",
     "PracticeLogSession",
+    "RankProfile",
+    "RankRound",
+    "RankTier",
     "ReviewState",
     "SkillEstimate",
     "SoundCheck",

@@ -3,6 +3,7 @@
 import { nButton, esc } from '../nd.js';
 import { getRankLastScore, getRankHardWords } from './play-gm1-shared.js';
 import { getGameRankJoined } from './play-rank-data.js';
+import { serverRank, RANK_EVENT } from '../rank-server.js';
 import { playDone, nWords, bindWords, nWeeks, weekSlots, keepNickOff, hasRecord, myBest, myRank, rankList, rankLeague, pastWeeks, lastRound, withEul } from './nd-play-parts.js';
 
 export const nd = true;
@@ -18,7 +19,8 @@ export const render = () => {
   const rows = saved
     ? (saved.missed.length ? saved.missed.map((m) => ({ text: m.w, note: `“${m.picked}”${withEul(m.picked).slice(m.picked.length)} 골랐어요` })) : saved.hits.map((w) => ({ text: w })))
     : (played ? getRankHardWords().map((w) => ({ text: w })) : []);
-  const rank = getGameRankJoined('lipread') ? myRank('lipread') : null;
+  // 로그인했으면 서버 순위(올린 판이 들어간 뒤 다시 그림), 아니면 별명을 켰을 때만 기기 순위
+  const rank = getGameRankJoined('lipread') || serverRank() ? myRank('lipread') : null;
   const low = rank && rank > rankList('lipread').length - 5;
   const mine = rank ? `<div class="npl-mine"><p class="npl-mine__txt"><strong class="n-t-card">${low ? esc(rankLeague('lipread')) : `${rank}위`}</strong><span class="n-t-sub n-c-sub">${low ? '리그는 내려가지 않아요' : '이번 주 내 순위'}</span></p>${nButton({ label: '순위표 보기', href: '#/rank/board?game=lipread', cls: 'npl-btn48' })}</div>` : '';
   return playDone({
@@ -32,4 +34,17 @@ export const render = () => {
   });
 };
 
-export const mount = (root) => bindWords(root);
+export function mount(root) {
+  bindWords(root);
+  if (!serverRank()) return undefined;
+  // 방금 판이 서버에 들어가 순위가 새로 오면 '이번 주 내 순위'만 바꾼다(나머지는 그대로)
+  const onRank = (e) => {
+    if (e.detail?.game && e.detail.game !== 'lipread') return;
+    const t = document.createElement('div'); t.innerHTML = render();
+    const next = t.querySelector('.npl-mine'); const cur = root.querySelector('.npl-mine');
+    if (next && cur) cur.replaceWith(next); else if (next && !cur) root.innerHTML = t.innerHTML;
+    if (!cur && next) bindWords(root);
+  };
+  window.addEventListener(RANK_EVENT, onRank);
+  return () => window.removeEventListener(RANK_EVENT, onRank);
+}

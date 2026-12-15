@@ -28,6 +28,7 @@ from .modules.hearing.router import router as hearing_router
 from .modules.learners.router import router as learners_router
 from .modules.notices.router import router as notices_router
 from .modules.practice.router import router as practice_router
+from .modules.rank.router import router as rank_router
 from .modules.reviewstate.router import router as reviewstate_router
 from .modules.privacy.router import router as privacy_router
 from .modules.privacy.web_delete import page_router as account_delete_page
@@ -127,7 +128,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     for router in (
         health_router, app_router, auth_router, learners_router, hearing_router, content_router, training_router, review_router,
         speaking_router, entitlements_router, billing_router, privacy_router, practice_router, sharing_router,
-        homework_router, support_router, feedback_router, gen_router, tts_router, notices_router, reviewstate_router, attempts_router, usage_router,
+        homework_router, support_router, feedback_router, gen_router, tts_router, notices_router, reviewstate_router, attempts_router, usage_router, rank_router,
     ):
         api.include_router(router)
     app.include_router(api)

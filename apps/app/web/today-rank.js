@@ -2,6 +2,7 @@
 // 무거운 놀이 부품(nd-play-parts.js·play-gm1-data.js)은 오늘 탭에 끌어오지 않는다.
 import { RANK_SEASON } from './data.js';
 import { RANK_GAMES, getGameLeague, getGameRankRecord, getGameRankJoined, getRankNickname } from './screens/play-rank-data.js';
+import { serverRank, cachedBoard } from './rank-server.js';
 
 /** 리그 다섯 단계(앱의 랭킹전 입구와 같은 순서). 계단 세 칸으로 줄여 보여 준다: 새싹·구리 / 은 / 금·별빛 */
 export const LEAGUE_NAMES = ['새싹 리그', '구리 리그', '은 리그', '금 리그', '별빛 리그'];
@@ -52,6 +53,9 @@ export function todayRank(game = 'lipread') {
  */
 export function todayBoard(game = 'lipread') {
   try {
+    // 로그인했고 이번 주 서버 순위표를 받아 두었으면 그것(이번 주에 아직 안 했으면 none). 없으면 아래 기기 계산
+    const b = serverRank() ? cachedBoard(game, 'this') : null;
+    if (b) return boardFromServer(b);
     const rec = getGameRankRecord(game);
     if (!rec.hasPlayed || rec.bestScore == null) return { kind: 'none', rows: [] };
     const league = leagueOf(game);
@@ -66,4 +70,15 @@ export function todayBoard(game = 'lipread') {
   } catch {
     return { kind: 'none', rows: [] };
   }
+}
+
+/** 서버 순위표 → 오늘 탭 순위판. 내 줄 이름: 별명을 켰으면 '별명 (나)', 아니면 '나' */
+export function boardFromServer(b) {
+  if (!b?.me) return { kind: 'none', rows: [] };
+  const nameOf = (r) => (r.me ? (r.name === '나' ? '나' : `${r.name} (나)`) : r.name);
+  const mine = { rank: b.me.rank, name: nameOf(b.me), score: b.me.score, me: true };
+  if (!(b.size > 1)) return { kind: 'alone', league: b.league, rows: [{ ...mine, rank: null }] };
+  const rows = b.top.slice(0, 3).map((r) => ({ rank: r.rank, name: nameOf(r), score: r.score, me: !!r.me }));
+  if (!rows.some((r) => r.me)) rows.push(mine);
+  return { kind: 'board', league: b.league, rows };
 }

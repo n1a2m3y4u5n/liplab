@@ -163,7 +163,7 @@ export function mount(view, ctx) {
     if (!rank && oks.length) logRound({ k: 'riddle', s: stage, n: oks.length, ok: n });
     let o;
     if (rank) {
-      const saved = saveGameRankResult('riddle', n, used);
+      const saved = saveGameRankResult('riddle', n, used, { items: items.map((x) => x.id), server: startSec === RANK_SEC });
       o = { title: saved.isNewBest ? '새 최고 기록이에요!' : '랭킹전을 마쳤어요!', best: `내 최고 기록 ${RANK_GAMES.riddle.formatScore(saved.bestScore).replace('문제', '개')}`, links: `<div class="np2-done__link">${boardLink('riddle')}</div>` };
     } else {
       const old = getBest('riddle', 0); const { best, isNew } = saveBest('riddle', n);

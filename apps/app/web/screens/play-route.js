@@ -225,7 +225,7 @@ export function mount(view, ctx) {
     if (!rank && oks.length) logRound({ k: 'route', s: stage, n: oks.length, ok: n });
     let o;
     if (rank) {
-      const saved = saveGameRankResult('route', n, used);
+      const saved = saveGameRankResult('route', n, used, { items: items.map((x) => x.id) });
       o = { title: saved.isNewBest ? '새 최고 기록이에요!' : '끝까지 잘 찾아갔어요!', best: `내 최고 기록 ${saved.bestScore}곳`, links: `<div class="np2-done__link">${boardLink('route')}</div>` };
     } else {
       const old = getBest('route', 0); const { best, isNew } = saveBest('route', n);

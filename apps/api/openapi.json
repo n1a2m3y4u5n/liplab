@@ -659,6 +659,91 @@
     "title": "AuthOut",
     "type": "object"
    },
+   "BoardOut": {
+    "additionalProperties": false,
+    "properties": {
+     "game": {
+      "enum": [
+       "lipread",
+       "twenty",
+       "riddle",
+       "route"
+      ],
+      "title": "Game",
+      "type": "string"
+     },
+     "league": {
+      "title": "League",
+      "type": "string"
+     },
+     "me": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RankRow"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "myWeeks": {
+      "items": {
+       "$ref": "#/components/schemas/MyWeek"
+      },
+      "title": "Myweeks",
+      "type": "array"
+     },
+     "period": {
+      "enum": [
+       "this",
+       "last"
+      ],
+      "title": "Period",
+      "type": "string"
+     },
+     "played": {
+      "title": "Played",
+      "type": "boolean"
+     },
+     "promote": {
+      "title": "Promote",
+      "type": "integer"
+     },
+     "size": {
+      "title": "Size",
+      "type": "integer"
+     },
+     "tier": {
+      "title": "Tier",
+      "type": "integer"
+     },
+     "top": {
+      "items": {
+       "$ref": "#/components/schemas/RankRow"
+      },
+      "title": "Top",
+      "type": "array"
+     },
+     "week": {
+      "$ref": "#/components/schemas/WeekInfo"
+     }
+    },
+    "required": [
+     "game",
+     "period",
+     "week",
+     "league",
+     "tier",
+     "size",
+     "promote",
+     "top",
+     "me",
+     "played",
+     "myWeeks"
+    ],
+    "title": "BoardOut",
+    "type": "object"
+   },
    "CandidateDistanceOut": {
     "properties": {
      "distance": {
@@ -2223,6 +2308,73 @@
     "title": "HearingProfileOut",
     "type": "object"
    },
+   "HofOut": {
+    "additionalProperties": false,
+    "properties": {
+     "game": {
+      "enum": [
+       "lipread",
+       "twenty",
+       "riddle",
+       "route"
+      ],
+      "title": "Game",
+      "type": "string"
+     },
+     "rows": {
+      "items": {
+       "$ref": "#/components/schemas/HofRow"
+      },
+      "title": "Rows",
+      "type": "array"
+     }
+    },
+    "required": [
+     "game",
+     "rows"
+    ],
+    "title": "HofOut",
+    "type": "object"
+   },
+   "HofRow": {
+    "additionalProperties": false,
+    "properties": {
+     "league": {
+      "title": "League",
+      "type": "string"
+     },
+     "me": {
+      "default": false,
+      "title": "Me",
+      "type": "boolean"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "score": {
+      "title": "Score",
+      "type": "integer"
+     },
+     "timeSec": {
+      "title": "Timesec",
+      "type": "number"
+     },
+     "week": {
+      "title": "Week",
+      "type": "string"
+     }
+    },
+    "required": [
+     "week",
+     "league",
+     "name",
+     "score",
+     "timeSec"
+    ],
+    "title": "HofRow",
+    "type": "object"
+   },
    "HomeworkIn": {
     "additionalProperties": false,
     "properties": {
@@ -2937,6 +3089,30 @@
     "title": "MessageCreateIn",
     "type": "object"
    },
+   "MyWeek": {
+    "additionalProperties": false,
+    "properties": {
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "league": {
+      "title": "League",
+      "type": "string"
+     },
+     "score": {
+      "title": "Score",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "label",
+     "score",
+     "league"
+    ],
+    "title": "MyWeek",
+    "type": "object"
+   },
    "NoticeImageOut": {
     "additionalProperties": false,
     "properties": {
@@ -3484,6 +3660,76 @@
     "title": "PracticeLogPage",
     "type": "object"
    },
+   "ProfileIn": {
+    "additionalProperties": false,
+    "properties": {
+     "nick": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nick"
+     },
+     "show": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "boolean"
+        },
+        "propertyNames": {
+         "enum": [
+          "lipread",
+          "twenty",
+          "riddle",
+          "route"
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Show"
+     }
+    },
+    "title": "ProfileIn",
+    "type": "object"
+   },
+   "ProfileOut": {
+    "additionalProperties": false,
+    "properties": {
+     "nick": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nick"
+     },
+     "show": {
+      "additionalProperties": {
+       "type": "boolean"
+      },
+      "title": "Show",
+      "type": "object"
+     }
+    },
+    "required": [
+     "nick",
+     "show"
+    ],
+    "title": "ProfileOut",
+    "type": "object"
+   },
    "Progress": {
     "additionalProperties": false,
     "description": "Counted on the server from the synced practice log: sessions on the target since ``startOn`` (up to ``dueOn``),\nand this Korean week (Monday start).",
@@ -3514,6 +3760,40 @@
      "lastAt"
     ],
     "title": "Progress",
+    "type": "object"
+   },
+   "RankRow": {
+    "additionalProperties": false,
+    "properties": {
+     "me": {
+      "default": false,
+      "title": "Me",
+      "type": "boolean"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "rank": {
+      "title": "Rank",
+      "type": "integer"
+     },
+     "score": {
+      "title": "Score",
+      "type": "integer"
+     },
+     "timeSec": {
+      "title": "Timesec",
+      "type": "number"
+     }
+    },
+    "required": [
+     "rank",
+     "name",
+     "score",
+     "timeSec"
+    ],
+    "title": "RankRow",
     "type": "object"
    },
    "RecheckOut": {
@@ -3919,6 +4199,118 @@
      "items"
     ],
     "title": "ReviewStateOut",
+    "type": "object"
+   },
+   "RoundIn": {
+    "additionalProperties": false,
+    "properties": {
+     "game": {
+      "enum": [
+       "lipread",
+       "twenty",
+       "riddle",
+       "route"
+      ],
+      "title": "Game",
+      "type": "string"
+     },
+     "items": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Items",
+      "type": "array"
+     },
+     "playedAt": {
+      "description": "끝낸 시각(epoch ms)",
+      "maximum": 100000000000000.0,
+      "minimum": 0.0,
+      "title": "Playedat",
+      "type": "integer"
+     },
+     "roundId": {
+      "maxLength": 40,
+      "minLength": 8,
+      "pattern": "^[A-Za-z0-9_\\-]+$",
+      "title": "Roundid",
+      "type": "string"
+     },
+     "score": {
+      "maximum": 1000.0,
+      "minimum": 0.0,
+      "title": "Score",
+      "type": "integer"
+     },
+     "timeSec": {
+      "maximum": 36000.0,
+      "minimum": 0.0,
+      "title": "Timesec",
+      "type": "number"
+     }
+    },
+    "required": [
+     "game",
+     "roundId",
+     "score",
+     "timeSec",
+     "items",
+     "playedAt"
+    ],
+    "title": "RoundIn",
+    "type": "object"
+   },
+   "RoundOut": {
+    "additionalProperties": false,
+    "properties": {
+     "bestScore": {
+      "title": "Bestscore",
+      "type": "integer"
+     },
+     "bestTimeSec": {
+      "title": "Besttimesec",
+      "type": "number"
+     },
+     "counted": {
+      "default": true,
+      "title": "Counted",
+      "type": "boolean"
+     },
+     "league": {
+      "title": "League",
+      "type": "string"
+     },
+     "newBest": {
+      "title": "Newbest",
+      "type": "boolean"
+     },
+     "rank": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rank"
+     },
+     "weekStart": {
+      "format": "date",
+      "title": "Weekstart",
+      "type": "string"
+     }
+    },
+    "required": [
+     "weekStart",
+     "bestScore",
+     "bestTimeSec",
+     "newBest",
+     "rank",
+     "league"
+    ],
+    "title": "RoundOut",
     "type": "object"
    },
    "ScopesIn": {
@@ -6608,6 +7000,38 @@
      "outcomes"
     ],
     "title": "WebhookOut",
+    "type": "object"
+   },
+   "WeekInfo": {
+    "additionalProperties": false,
+    "properties": {
+     "daysLeft": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Daysleft"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "start": {
+      "format": "date",
+      "title": "Start",
+      "type": "string"
+     }
+    },
+    "required": [
+     "start",
+     "label",
+     "daysLeft"
+    ],
+    "title": "WeekInfo",
     "type": "object"
    },
    "WeekOut": {
@@ -10468,6 +10892,235 @@
     "summary": "Notices",
     "tags": [
      "notices"
+    ]
+   }
+  },
+  "/api/v1/rank/board": {
+   "get": {
+    "description": "내 리그 순위: 위 ``top`` 명 + 내 줄 + 리그 인원·올라가는 수. 다른 사람은 별명을 켰을 때만 별명, 아니면 '익명 ○○'.",
+    "operationId": "rank_board",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "game",
+      "required": false,
+      "schema": {
+       "default": "lipread",
+       "enum": [
+        "lipread",
+        "twenty",
+        "riddle",
+        "route"
+       ],
+       "title": "Game",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "period",
+      "required": false,
+      "schema": {
+       "default": "this",
+       "enum": [
+        "this",
+        "last"
+       ],
+       "title": "Period",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "top",
+      "required": false,
+      "schema": {
+       "default": 30,
+       "maximum": 30,
+       "minimum": 1,
+       "title": "Top",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BoardOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rank Board",
+    "tags": [
+     "rank"
+    ]
+   }
+  },
+  "/api/v1/rank/hall-of-fame": {
+   "get": {
+    "description": "지난 8주 동안 주마다 가장 높은 리그 1위.",
+    "operationId": "rank_hall_of_fame",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "game",
+      "required": false,
+      "schema": {
+       "default": "lipread",
+       "enum": [
+        "lipread",
+        "twenty",
+        "riddle",
+        "route"
+       ],
+       "title": "Game",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HofOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rank Hall Of Fame",
+    "tags": [
+     "rank"
+    ]
+   }
+  },
+  "/api/v1/rank/me": {
+   "get": {
+    "operationId": "rank_profile",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProfileOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Rank Profile",
+    "tags": [
+     "rank"
+    ]
+   },
+   "put": {
+    "description": "순위표 별명(1~14자, 이메일·전화번호처럼 보이면 422 RANK_NICK_INVALID)과 경기마다 '순위표에 내 별명 보이기'.",
+    "operationId": "rank_profile_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProfileIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProfileOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rank Profile Put",
+    "tags": [
+     "rank"
+    ]
+   }
+  },
+  "/api/v1/rank/rounds": {
+   "post": {
+    "description": "랭킹전 한 판 결과. 이번 주(월요일 00:00 KST부터) 기록으로만 받는다. 같은 판 번호는 한 번만(409 RANK_DUPLICATE),\n지난주에 한 판은 409 RANK_WEEK_CLOSED, 나올 수 없는 값은 422 RANK_REJECTED, 하루 30판 넘으면 429 RANK_DAILY_LIMIT.",
+    "operationId": "rank_submit",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RoundIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RoundOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rank Submit",
+    "tags": [
+     "rank"
     ]
    }
   },

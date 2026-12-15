@@ -17,6 +17,7 @@ import authClient from '../auth-client.js';
 import { listTickets } from '../support-client.js';
 import { hasNewAnswer } from '../feedback-store.js';
 import { todayBoard } from '../today-rank.js';
+import { serverRank, fetchBoard, flushRounds, RANK_EVENT } from '../rank-server.js';
 
 export const nd = true;
 
@@ -92,7 +93,8 @@ function weakBox(title) {
 }
 /* ───────── 랭킹전 순위판 ─────────
  * 오늘 카드의 '오늘의 학습' 단추 아래. 이번 주 내 리그와 위 3명, 3위 밖이면 내 줄(강조). 누르면 순위표 전체(#/rank/board).
- * 값은 기존 순위표 계산(today-rank.js todayBoard)에서 바로 읽는다(기다림 없음 → 그려진 뒤 높이가 바뀌지 않는다).
+ * 값은 today-rank.js todayBoard: 로그인했으면 받아 둔 서버 순위표, 없으면 기기 계산으로 바로 그린다(기다리지 않음).
+ * 화면이 열리면 서버 값을 새로 받고, 달라졌을 때만 이 칸 하나를 바꾼다(그 사이 자리는 받아 둔 값이 차지한다).
  * 아직 안 했거나 인터넷이 없으면 한 줄 칸('한 판 하기', 랭킹전 입구로). 계산이 실패해도 그 한 줄. */
 const score = (n) => `${n}개`;
 function boardRow(r, alone) {
@@ -244,11 +246,22 @@ export function mount(root, ctx) {
       if (alive && !had && hasNewAnswer(list || []) && !root.querySelector('.nt-answer')) toast('문의에 답이 왔어요. 나 > 문의에서 볼 수 있어요', { icon: 'info' });
     }).catch(() => {});
   }
+  // 랭킹전 순위판: 서버 값이 새로 오면 이 칸만 바꾼다(같으면 그대로 → 흔들림 없음)
+  const paintRank = () => {
+    const el = root.querySelector('.nt-today__act > .nt-board, .nt-today__act > .nt-rank'); if (!el || !alive) return;
+    const t = document.createElement('div'); t.innerHTML = rankRow(stateOf(ctx));
+    const next = t.firstElementChild; if (next && next.outerHTML !== el.outerHTML) el.replaceWith(next);
+  };
+  if (serverRank() && navigator.onLine !== false) {
+    window.addEventListener(RANK_EVENT, paintRank);
+    flushRounds().then(() => fetchBoard('lipread', 'this')).catch(() => { /* 못 받으면 기기 값 그대로 */ });
+  }
   root.addEventListener('click', onClick);
   window.addEventListener('online', redraw);
   window.addEventListener('offline', redraw);
   return () => {
     offFeedback();
+    window.removeEventListener(RANK_EVENT, paintRank);
     root.removeEventListener('click', onClick);
     window.removeEventListener('online', redraw);
     window.removeEventListener('offline', redraw);
