@@ -34,7 +34,7 @@ export const ROUTES = [
   // 2층 · 연습 실행 (8)
   { id: 'P1', path: '/practice/listen', title: '듣기 문제', group: '2층 · 연습 실행', layout: 'focus', back: '#/today',
     summary: '소리 재생·연속 파형·2~4지 보기 → 비교 듣기 → 3D 힌트 → 소리만 재시험', load: () => import('./screens/p1-listen.js') },
-  { id: 'P2S', path: '/practice/stages', title: '단계 고르기', group: '2층 · 연습 실행', layout: 'sub', tab: 'practice', back: '#/practice',
+  { id: 'P2S', path: '/practice/stages', title: '단계 고르기', group: '2층 · 연습 실행', layout: 'focus', tab: 'practice', back: '#/practice',
     summary: '유형 하나의 1~6단계 목록(지금 여기·추천) + 고른 단계 시작(듣기는 소리 짝 자동 섞기)', load: () => import('./screens/stage-page.js') },
   { id: 'P2', path: '/practice/listen/units', title: '듣기', group: '2층 · 연습 실행', layout: 'sub', tab: 'practice', back: '#/practice',
     summary: '1~8단계 대조 목록·조건(속도·소음) 직접 선택', load: () => import('./screens/p2-listen-units.js') },
@@ -118,7 +118,7 @@ export const ROUTES = [
   // VIS4 · 놀이 · 독화 랭킹전
   { id: 'G0', path: '/play', title: '놀이', group: '놀이 · 즐길 콘텐츠', layout: 'tab', tab: 'play',
     summary: '대표 놀이 3종, 가볍게 즐기는 놀이 4종, 4종 놀이 랭킹', load: () => import('./screens/play-hub.js') },
-  { id: 'G0S', path: '/play/stages', title: '단계 고르기', group: '놀이 · 즐길 콘텐츠', layout: 'sub', tab: 'play', back: '#/play',
+  { id: 'G0S', path: '/play/stages', title: '단계 고르기', group: '놀이 · 즐길 콘텐츠', layout: 'focus', tab: 'play', back: '#/play',
     summary: '놀이 하나의 단계 목록(지금 여기·추천) + 고른 단계 시작', load: () => import('./screens/stage-page.js') },
   { id: 'G1', path: '/play/quiz', title: '독화 퀴즈', group: '놀이 · 즐길 콘텐츠', layout: 'focus', tab: 'play', back: '#/play',
     summary: '연습용 캐주얼 퀴즈: 3D 얼굴과 큰 보기 4개, 60초 고리, 콤보 · 랭킹은 독화 랭킹전', load: () => import('./screens/play-quiz.js') },
