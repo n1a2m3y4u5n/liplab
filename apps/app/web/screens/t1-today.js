@@ -17,6 +17,7 @@ import authClient from '../auth-client.js';
 import { listTickets } from '../support-client.js';
 import { hasNewAnswer } from '../feedback-store.js';
 import { todayBoard } from '../today-rank.js';
+import { firstDay, beforeCount } from '../today-week.js';
 
 export const nd = true;
 
@@ -127,7 +128,10 @@ let shownNotices = []; // 이 화면에 보이는 공지(서버에서 새로 받
 function body(state) {
   const done = state === 'done' ? (sessionToday('listen') ?? { count: 0, wrong: 0 }) : null;
   const empty = state === 'empty';
-  const days = empty ? USER.week.map((d) => ({ ...d, state: d.state === 'done' ? 'none' : d.state })) : USER.week;
+  const week = empty ? USER.week.map((d) => ({ ...d, state: d.state === 'done' ? 'none' : d.state })) : USER.week;
+  // 시작하기 전 날(가입 전)은 '못 한 날(✕)'이 아니라 빈 칸. 전시판은 예시 그대로
+  const before = isExhibit() ? 0 : beforeCount(week.map((d) => d.state), firstDay(authClient.getCachedSession().user?.id));
+  const days = week.map((d, i) => (i < before && d.state !== 'done' ? { ...d, before: true } : d));
   const count = empty ? 0 : USER.weekDays;
   const focus = focusOf(state);
   const start = state === 'offline'
