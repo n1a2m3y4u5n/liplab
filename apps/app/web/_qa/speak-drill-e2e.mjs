@@ -36,7 +36,7 @@ const store = (page) => page.evaluate(() => ({
   const { browser, page, logs } = await open(arg('rhythm'));
   await page.goto(`${BASE}/?nol=1&clean=1#/practice/speak/rhythm`, { waitUntil: 'load' });
   await page.waitForTimeout(800);
-  ok(await page.locator('#nrhy-name').textContent() === '짧게·짧게', '첫 패턴은 짧게·짧게');
+  ok(await page.locator('#nrhy-bars').getAttribute('aria-label') === '짧게·짧게', '첫 패턴은 짧게·짧게');
   await page.click('#nrhy-start');
   await page.waitForSelector('.nrhy-res', { timeout: 9000 }).catch(() => {});
   await page.screenshot({ path: path.join(OUT, 'e2e-rhythm-mic.png') });
@@ -45,7 +45,7 @@ const store = (page) => page.evaluate(() => ({
   ok(await page.locator('.nrhy-bar.is-ok .nrhy-bar__tag', { hasText: '맞음' }).count() === 2, '두 막대 위에 맞음 표시');
   // 2번째: 단추로 짧게·길게(또는 길게·짧게)
   await page.click('#nrhy-next'); await page.waitForTimeout(300);
-  const name2 = await page.locator('#nrhy-name').textContent();
+  const name2 = await page.locator('#nrhy-bars').getAttribute('aria-label');
   await page.click('#nrhy-hand'); await page.waitForTimeout(200);
   const box = await page.locator('#nrhy-hold').boundingBox();
   for (const ms of name2.split('·').map((w) => (w === '길게' ? 1200 : 400))) {
@@ -72,7 +72,7 @@ const store = (page) => page.evaluate(() => ({
   await page.screenshot({ path: path.join(OUT, 'e2e-records.png'), fullPage: false });
   // 둘째 판(한 번 더 하기): 단추 모드로 다섯 패턴을 '다 했어요' → 끝 → 단계가 익숙해요(2판)
   await page.goto(`${BASE}/?nol=1&clean=1#/practice/speak/rhythm`, { waitUntil: 'load' }); await page.waitForTimeout(700);
-  ok(await page.locator('#nrhy-name').textContent() !== '짧게·짧게', '둘째 판은 패턴이 바뀐다');
+  ok(await page.locator('#nrhy-bars').getAttribute('aria-label') !== '짧게·짧게', '둘째 판은 패턴이 바뀐다');
   await page.click('#nrhy-hand'); await page.waitForTimeout(200);
   for (let i = 0; i < 5; i += 1) { await page.click('#nrhy-stop'); await page.waitForTimeout(250); await page.click('#nrhy-next'); await page.waitForTimeout(250); }
   await page.waitForSelector('.nrhy-done', { timeout: 3000 }).catch(() => {});

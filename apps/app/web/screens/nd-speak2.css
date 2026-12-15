@@ -21,30 +21,28 @@
 .nrhy-res__mark .n-ico { width: 22px; height: 22px; }
 .nrhy-res.is-ok .nrhy-res__mark { background: var(--n-right); color: var(--n-ink-on); }
 
-/* ---------- 길이와 박자: 막대 줄(무대 가운데를 채운다) ---------- */
-.nrhy-stage { justify-content: flex-start; gap: 20px; }
-.nrhy-cue { margin: 0; color: var(--n-ink); }
-.nrhy-cue b { color: var(--n-blue); }
-.nrhy-bars { list-style: none; margin: 0; padding: 0; display: flex; gap: 12px; width: 100%; flex: 1 1 auto; min-height: 0; max-height: 560px; }
-.nrhy-bar { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.nrhy-bar.is-S { flex: 2 1 0; }
-.nrhy-bar.is-L { flex: 4 1 0; }
-/* 막대 위 표시: 지금 낼 칸 · 낸 칸의 판정(참고). 자리는 늘 비워 둬 막대가 움직이지 않게 */
-.nrhy-bar__tag { align-self: flex-start; min-height: 36px; max-width: 100%; padding: 4px 10px; border-radius: var(--n-r-full); font-size: var(--n-fs-sub); font-weight: 700; line-height: 28px; white-space: nowrap; overflow-wrap: anywhere; }
-.nrhy-bar__tag:empty { visibility: hidden; padding: 0; }
+/* ---------- 길이와 박자: 소리마다 가로 한 줄 ---------- */
+.nrhy-title .nrhy-now { color: var(--n-blue); }
+.nrhy-stage { justify-content: flex-start; }
+/* 폰·태블릿: 무대는 줄 높이만큼만, 말하기 자리가 바로 아래에 붙는다(빈 무대 없이) */
+.nrhy .n-stage { flex: none; }
+.nrhy-bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; width: 100%; }
+.nrhy-bar { display: grid; grid-template-columns: calc(var(--n-fs-card) * 2.3) minmax(0, 1fr) calc(var(--n-fs-sub) * 3.3 + 20px); align-items: center; gap: 12px; } /* 이름·표시 칸 너비를 고정해 모든 줄의 시간 눈금이 같게 */
+.nrhy-bar__name { color: var(--n-ink); font-size: var(--n-fs-card); font-weight: 700; line-height: 1.3; white-space: nowrap; }
+/* 줄(box)은 눈에 안 보이는 1.6초 눈금. 막대(goal)가 목표 길이: 짧게는 짧은 막대, 길게는 긴 막대, 끝선은 막대 끝.
+   파랑(fill)은 왼쪽에서 차오르고, 목표보다 길면 막대 밖으로 이어진다 */
+.nrhy-bar__box { position: relative; height: 64px; }
+.nrhy-bar__goal { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--end) * 100%); border-radius: var(--n-r-answer); background: var(--n-screen); box-shadow: inset 0 0 0 2px var(--n-line-input); }
+.nrhy-bar__fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--fill, 0) * 100%); border-radius: var(--n-r-answer); background: var(--n-blue); }
+.nrhy-bar__end { position: absolute; top: -6px; bottom: -6px; left: calc(var(--end) * 100%); width: 6px; margin-left: -3px; border-radius: 3px; background: var(--n-ink); }
+.nrhy-bar.is-now .nrhy-bar__goal { box-shadow: inset 0 0 0 4px var(--n-blue); }
+/* 줄 오른쪽 표시: 지금 낼 줄 · 낸 줄의 판정(참고). 자리는 늘 비워 둬 줄이 움직이지 않게 */
+.nrhy-bar__tag { justify-self: end; padding: 4px 10px; border-radius: var(--n-r-full); font-size: var(--n-fs-sub); font-weight: 700; line-height: 28px; white-space: nowrap; }
+.nrhy-bar__tag:empty { visibility: hidden; }
 .nrhy-bar.is-now .nrhy-bar__tag { background: var(--n-blue); color: var(--n-ink-on); }
 .nrhy-bar.is-ok .nrhy-bar__tag { background: var(--n-right-bg); color: var(--n-ink); box-shadow: inset 0 0 0 2px var(--n-right); }
 .nrhy-bar:is(.is-long, .is-short, .is-miss) .nrhy-bar__tag { background: var(--n-line); color: var(--n-ink); }
-.nrhy-bar__box { position: relative; flex: 1 1 auto; height: auto; min-height: 160px; border-radius: var(--n-r-card); background: var(--n-screen); box-shadow: inset 0 0 0 2px var(--n-line-input); overflow: hidden; }
-.nrhy-bar__fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--fill, 0) * 100%); background: var(--n-blue); }
-/* 끝 선: 목표 길이(칸의 62.5%) */
-.nrhy-bar__end { position: absolute; top: 12px; bottom: 12px; left: 62.5%; width: 5px; margin-left: -2.5px; border-radius: 3px; background: var(--n-ink); }
-.nrhy-bar__name { text-align: center; color: var(--n-ink); font-size: var(--n-fs-card); font-weight: 700; line-height: 1.3; }
-.nrhy-bar.is-now .nrhy-bar__box { box-shadow: inset 0 0 0 5px var(--n-blue); }
-.nrhy-bar.is-over .nrhy-bar__end { background: var(--n-ink-on); }
-/* 판정 뒤: 맞은 막대는 파랑 그대로, 길거나 짧은 막대는 연한 파랑 */
 .nrhy-bar:is(.is-long, .is-short, .is-miss) .nrhy-bar__fill { background: var(--n-blue-soft); }
-.nrhy-bar:is(.is-long, .is-short, .is-miss) .nrhy-bar__end { background: var(--n-ink); }
 
 /* 결과 목록 한 줄: 이름 왼쪽, 참고 판정 오른쪽 */
 .nrhy-row { justify-content: space-between; gap: 12px; min-height: 64px; }
@@ -71,26 +69,23 @@
 .nvow-dot.is-rest { opacity: 0.3; }
 
 @media (max-width: 599.98px) {
-  .nrhy-bars { gap: 8px; }
-  .nrhy-bar__box { min-height: 180px; }
-  .nrhy-bar__tag { padding: 4px 8px; }
   .nvow .n-facebox { min-height: 140px; }
   .nvow-map { width: min(100%, 300px); }
   .nrhy .n-choose, .nvow .n-choose { padding-bottom: calc(var(--n-safe-b) + 32px); }
 }
 @media (min-width: 600px) {
-  .nrhy-bar__box { min-height: 220px; }
+  .nrhy-bar__box { height: 72px; }
+  .nrhy-bars { gap: 20px; }
   .nvow .n-facebox { min-height: 180px; }
   .nrhy-act { min-height: 136px; justify-content: flex-end; gap: 16px; }
 }
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
   .nrhy.n-focus, .nvow.n-focus { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .nrhy-bar__box { min-height: 260px; }
   .nvow-board { flex: 1; }
   .nvow-map { width: min(100%, 520px); }
 }
 /* 글자를 크게 키웠을 때: 막대 이름이 넘치지 않게 줄을 허락 */
-/* 폰: 짧은 막대는 폭이 50px 안팎이라 글자를 크게 키워도 막대 위·아래 글은 한 줄 크기로 묶는다(내용은 위 한 줄·아래 결과에 크게 있음) */
-@media (max-width: 599.98px) { .nrhy-bar__tag { font-size: min(var(--n-fs-sub), 17px); padding: 4px 6px; } .nrhy-bar__name { font-size: min(var(--n-fs-card), 24px); white-space: nowrap; } }
+/* 폰·글자 크게: 이름과 표시 칸 너비는 글자 크기를 따라가되 줄(막대)이 너무 좁아지지 않게 */
+@media (max-width: 599.98px) { .nrhy-bar { grid-template-columns: calc(min(var(--n-fs-card), 26px) * 2.3) minmax(0, 1fr) calc(min(var(--n-fs-sub), 19px) * 3.3 + 16px); gap: 8px; } .nrhy-bar__name { font-size: min(var(--n-fs-card), 26px); } .nrhy-bar__tag { font-size: min(var(--n-fs-sub), 19px); padding: 4px 8px; } .nrhy-bar__box { height: 56px; } }
 /* PC: 박자 화면 오른쪽은 말하기 자리 하나뿐이라 세로 가운데 */
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .nrhy .n-choose { justify-content: center; } }
