@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>립랩 첫 화면</title>
+<style>
+@font-face{font-family:P;src:url(../brand/assets/PretendardVariable.woff2) format("woff2-variations");font-weight:45 920}
+:root{--ink:#101828;--ink2:#42527A;--blue:#155DFC;--bg:#EFF5FF;--line:#D9E7FF;--white:#fff;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg)}
+body{font-family:P,"Noto Sans KR",sans-serif;color:var(--ink);overflow:hidden;word-break:keep-all}
+#fit{position:absolute;left:50%;top:50%;width:1440px;height:900px;transform-origin:0 0}
+svg.art{position:absolute;inset:0;width:1440px;height:900px;overflow:visible}
+.top{position:absolute;left:56px;right:56px;top:32px;height:48px;display:flex;align-items:center;justify-content:space-between}
+.top img{height:44px;display:block}
+.top nav{display:flex;gap:32px;font-size:19px;font-weight:700;letter-spacing:-.025em}
+.copy{position:absolute;left:0;right:0;top:112px;height:140px;text-align:center}
+.copy>div{position:absolute;inset:0;opacity:0;will-change:transform,opacity}
+h1{font-size:84px;line-height:97px;font-weight:700;letter-spacing:-.05em;white-space:nowrap}
+.copy p{font-size:19px;line-height:29px;font-weight:500;letter-spacing:-.025em;margin-top:12px}
+.bar{position:absolute;left:56px;right:56px;top:812px;height:60px;display:flex;align-items:center;gap:20px}
+.bar button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
+.bar .go{width:220px;height:60px;border-radius:14px;background:var(--blue);color:#fff;font-size:20px;font-weight:700;letter-spacing:-.025em;margin-left:36px;flex:none}
+.bar .go:active{background:#1447E6}
+.seg{flex:1;height:48px;text-align:left;font-size:19px;letter-spacing:-.025em}
+.seg i{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-bottom:8px}
+.seg b{display:block;height:100%;width:100%;background:var(--blue);border-radius:4px;transform-origin:0 50%;transform:scaleX(0)}
+.seg span{font-weight:700;color:var(--ink2)}
+.seg[aria-current=true] span{color:var(--ink)}
+.bar #pause{width:48px;height:48px;border-radius:14px;background:#fff;display:grid;place-items:center;flex:none}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+</style>
+</head>
+<body>
+<div id="fit">
+  <svg class="art" id="art" viewBox="0 0 1440 900" aria-hidden="true"></svg>
+  <div class="top"><img src="../brand/lockup-ko.svg" alt="립랩"><nav><span>연습 방법</span><span>요금</span><span>질문</span></nav></div>
+  <div class="copy" id="copy"></div>
+  <div class="bar" id="bar"></div>
+</div>
+<script>
+const C={ink:[16,24,40],ink2:[66,82,122],mid:[116,132,173],blue:[21,93,252],deep:[20,71,230],sky:[188,215,255],white:[255,255,255],point:[252,76,92]};
+const rgb=c=>`rgb(${c.map(Math.round)})`,lerp=(a,b,t)=>a+(b-a)*t,mixc=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t)),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,out=t=>1-Math.pow(1-t,3);
+const f1=n=>n.toFixed(1);
+const SC=[
+ {k:'독화',h:'입 모양으로 소리를 들어요',s:'말하는 입을 크게 보고, 무슨 말인지 한 글자씩 읽어요.'},
+ {k:'듣기',h:'귀로 정확하게 소리를 들어요',s:'낮은 소리부터 높은 소리까지, 비슷한 소리를 하나씩 구별해요.'},
+ {k:'말하기',h:'정확한 입 모양으로 소리를 내요',s:'소리마다 다른 입 모양을 보고, 따라 하면서 또렷하게 말해요.'}];
+const CX=720,n5=['w','up','lo','iw','iu','il'];
+/* 장면 0 독화: 큰 입 / 장면 1 듣기: 건반 / 장면 2 말하기: 아, 이, 오 입 모양 */
+const READ={cy:540,w:850,up:246,lo:238,iw:548,iu:152,il:160};
+const KEYS={cy:540,w:850,up:0,lo:238,iw:548,iu:0,il:0};
+const SAY=[{c:'아',cy:540,w:338,up:238,lo:238,iw:226,iu:148,il:154,ls:214},{c:'이',cy:540,w:400,up:172,lo:176,iw:296,iu:70,il:74,ls:118},{c:'오',cy:540,w:246,up:214,lo:214,iw:122,iu:98,il:104,ls:136}];
+const mix=(a,b,t)=>{const o={};for(const k in a)if(typeof a[k]==='number')o[k]=lerp(a[k],b[k]??a[k],t);return o};
+/* 독화: 글자마다 입이 조금씩 움직인다 */
+/* 시간(초) → 벌린 정도. 안 녕 하 세 요를 말하고 다시 처음부터, 멈추지 않고 이어진다 */
+const TALK=[[0,.62],[.28,1],[.62,.66],[.95,.9],[1.3,.7],[1.65,1.06],[2.05,.6],[2.35,.82],[2.7,.56],[3.05,.86],[3.45,.62]],TALKLEN=3.45;
+const open=t=>{if(t<0)return 1;const u=t%TALKLEN;for(let i=1;i<TALK.length;i++)if(u<=TALK[i][0]){const [a,x]=TALK[i-1],[b,y]=TALK[i],k=(u-a)/(b-a);return lerp(x,y,.5-.5*Math.cos(Math.PI*k))}return TALK[0][1]};
+function pose(s,f){
+ if(s===0){const o=open(f),p={...READ};p.open=o;p.iu*=o;p.il*=o;p.up-=READ.iu*(1-o)*.62;p.lo-=READ.il*(1-o)*.78;return p}
+ if(s===1)return {...KEYS};
+ const a=clamp(Math.floor(f),0,2),b=Math.min(2,a+1);return mix(SAY[a],SAY[b],f-a)}
+
+const upperD=({cy,w,up})=>{const T=cy-up,n=up*.15;return `M${f1(CX-w)} ${f1(cy)}C${f1(CX-w*.82)} ${f1(cy-up*.3)} ${f1(CX-w*.46)} ${f1(T)} ${f1(CX-w*.19)} ${f1(T)}C${f1(CX-w*.09)} ${f1(T)} ${f1(CX-w*.06)} ${f1(T+n)} ${CX} ${f1(T+n)}C${f1(CX+w*.06)} ${f1(T+n)} ${f1(CX+w*.09)} ${f1(T)} ${f1(CX+w*.19)} ${f1(T)}C${f1(CX+w*.46)} ${f1(T)} ${f1(CX+w*.82)} ${f1(cy-up*.3)} ${f1(CX+w)} ${f1(cy)}Z`};
+const lowerD=({cy,w,lo})=>{const B=cy+lo;return `M${f1(CX-w)} ${f1(cy)}C${f1(CX-w*.8)} ${f1(cy+lo*.5)} ${f1(CX-w*.5)} ${f1(B)} ${CX} ${f1(B)}C${f1(CX+w*.5)} ${f1(B)} ${f1(CX+w*.8)} ${f1(cy+lo*.5)} ${f1(CX+w)} ${f1(cy)}Z`};
+const holeD=({cy,iw,iu,il})=>`M${f1(CX-iw)} ${f1(cy)}C${f1(CX-iw)} ${f1(cy-iu*.62)} ${f1(CX-iw*.62)} ${f1(cy-iu)} ${CX} ${f1(cy-iu)}C${f1(CX+iw*.62)} ${f1(cy-iu)} ${f1(CX+iw)} ${f1(cy-iu*.62)} ${f1(CX+iw)} ${f1(cy)}C${f1(CX+iw)} ${f1(cy+il*.66)} ${f1(CX+iw*.6)} ${f1(cy+il)} ${CX} ${f1(cy+il)}C${f1(CX-iw*.6)} ${f1(cy+il)} ${f1(CX-iw)} ${f1(cy+il*.66)} ${f1(CX-iw)} ${f1(cy)}Z`;
+
+/* 소리 건반: 다 시안의 흰 건반 */
+const J=[...'ㅜㅡㅁㄴㅇㅗㅓㅏㄹㅂㅍㄱㅎㅋㅣㄷㅌㅈㅊㅅ'],A=38,ST=2*A/J.length,R1=778,R2=1118,KY=768-R2,SEGN=6,DOWN=22;
+/* 눌린 건반 색: 모음은 먹색, 첫소리는 파랑, ㅈ만 포인트 색 */
+const LIT=Object.fromEntries(J.map(c=>[c,'ㅜㅡㅗㅓㅏㅣ'.includes(c)?[C.ink,C.white,C.white]:c==='ㅈ'?[C.point,C.ink,C.ink]:[C.blue,C.white,C.white]])),REST3='ㅗㅈㅅ';
+/* 피아노 치듯이: [건반, 박자]. 빠르게 내려가고 천천히 올라와서 앞뒤 소리가 겹친다 */
+const TUNE='ㅗ0 ㅎ1 ㅣ1.5 ㅈ2 ㄴ3 ㄱ3.5 ㅏ4 ㅅ5 ㅌ5.5 ㅋ6 ㅁ7 ㅂ7.5 ㅎ8 ㄷ8.5 ㅜ9 ㅓ10 ㄱ10.5 ㅊ11 ㅡ12 ㅏ12.5 ㅍ13 ㅣ13.5 ㅈ14 ㄹ15 ㅇ15.5 ㅅ16'.split(' ').map(s=>[J.indexOf(s[0]),+s.slice(1)]);
+const BEAT=.35,DOWNT=.16,STAY=.12,UPT=.42,START=.1;
+const pol=(r,g)=>{const q=g*Math.PI/180;return [CX+r*Math.sin(q),KY+r*Math.cos(q)]};
+const bez=(a,b,c,d,t)=>{const u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d};
+function lipPt(u,{cy,w,lo}){const B=cy+lo,s=u<=.5,t=s?u*2:(1-u)*2;return [CX+(s?-1:1)*bez(w,w*.8,w*.5,0,t),bez(cy,cy+lo*.5,B,B,t)]}
+function cellPts(i,p,k,press){
+ const a=lerp(0,7,k),dn=press*DOWN*k,r1=R1+dn+a,r2=R2+dn-a,g0=-A+ST*i+.17*k,g1=-A+ST*(i+1)-.17*k,d1=a/r1*57.3,d2=a/r2*57.3,pts=[];
+ for(let n=0;n<=SEGN;n++){const t=n/SEGN,[x]=lipPt((i+t)/J.length,p),q=pol(r1,lerp(g0+d1,g1-d1,t));pts.push([lerp(x,q[0],k),lerp(p.cy,q[1],k)])}
+ for(let n=SEGN;n>=0;n--){const t=n/SEGN,b=lipPt((i+t)/J.length,p),q=pol(r2,lerp(g0+d2,g1-d2,t));pts.push([lerp(b[0],q[0],k),lerp(b[1],q[1],k)])}
+ return pts}
+const line=pts=>'M'+pts.map(q=>f1(q[0])+' '+f1(q[1])).join('L');
+const NC=J.map((_,i)=>Math.max(1,Math.round(2*Math.pow(8.5,i/19))/2)),AC=J.map((_,i)=>13-5*i/19);
+function keyWave(i,press,ph){const gm=-A+ST*(i+.5),q=gm*Math.PI/180,r1=R1+press*DOWN,a0=r1+42,a1=r1+186,N=150,o=[];for(let n=0;n<=N;n++){const t=n/N,off=AC[i]*Math.sin(t*NC[i]*6.2832+ph),[x,y]=pol(lerp(a0,a1,t),gm);o.push([x+off*Math.cos(q),y-off*Math.sin(q)])}return o}
+const keyTxt=(i,press)=>pol(R1+press*DOWN+262,-A+ST*(i+.5));
+/* 말하기: 입에서 양옆으로 나가는 소리 물결 */
+function outWave(side,p,ph,len){const x0=p.w+30,x1=745,N=300,o=[];for(let n=0;n<=N;n++){const t=n/N;if(t>len)break;const x=lerp(x0,x1,t),env=(1-.55*t)*Math.min(1,t/.06)*(.6+.4*Math.sin(t*13-ph*.3));o.push([CX+side*x,p.cy-70*env*Math.sin((x-x0)/50*6.2832-ph)])}return o}
+
+const WORD=[['안',330,112,C.mid],['녕',478,168,C.sky],['하',720,322,C.white],['세',962,168,C.sky],['요',1110,112,C.mid]].map(([c,x,s,col])=>[c,CX+(x-720)*.9,s*.84,col]);
+
+const NS='http://www.w3.org/2000/svg',art=document.getElementById('art');
+const el=(n,at,par=art)=>{const e=document.createElementNS(NS,n);for(const k in at)e.setAttribute(k,at[k]);par.appendChild(e);return e};
+const E={};
+E.wl=el('path',{fill:'none','stroke-width':12,'stroke-linecap':'round','stroke-linejoin':'round',stroke:rgb(C.point)});
+E.wr=E.wl.cloneNode();art.appendChild(E.wr);
+E.up=el('path',{fill:rgb(C.deep)}); /* 이음새가 비치지 않게 아랫입술을 윗입술보다 먼저 겹친다 */E.low=el('path',{fill:rgb(C.blue)});
+E.cells=J.map(()=>el('path',{'stroke-linejoin':'round'}));
+E.hole=el('path',{fill:rgb(C.ink)});
+E.kw=J.map(()=>el('path',{fill:'none','stroke-width':5,'stroke-linecap':'round','stroke-linejoin':'round'}));
+const tx=(c,at)=>{const t=el('text',at);t.textContent=c;return t};
+E.kt=J.map(c=>tx(c,{'font-size':54,'font-weight':700,'text-anchor':'middle','dominant-baseline':'central'}));
+E.ends=[tx('낮은 소리',{x:56,y:300,'font-size':19,'font-weight':700,'letter-spacing':'-.025em',fill:rgb(C.ink)}),tx('높은 소리',{x:1384,y:300,'text-anchor':'end','font-size':19,'font-weight':700,'letter-spacing':'-.025em',fill:rgb(C.ink)})];
+E.word=WORD.map(([c,x,s,col])=>tx(c,{'font-weight':800,'text-anchor':'middle',fill:rgb(col)}));
+E.say=SAY.map(o=>tx(o.c,{'font-weight':800,'text-anchor':'middle',fill:'#fff'}));
+const copy=document.getElementById('copy'),bar=document.getElementById('bar');
+SC.forEach((s,i)=>{const d=document.createElement('div');d.innerHTML=`<h1>${s.h}</h1><p>${s.s}</p>`;copy.appendChild(d);
+ const b=document.createElement('button');b.className='seg';b.innerHTML=`<i><b></b></i><span>${s.k}</span>`;b.onclick=()=>go(i);bar.appendChild(b)});
+const pb=document.createElement('button');pb.id='pause';bar.appendChild(pb);
+const cta=document.createElement('button');cta.className='go';cta.textContent='5분 해 보기';bar.appendChild(cta);
+const icon=p=>{pb.setAttribute('aria-label',p?'다시 움직이기':'멈추기');pb.innerHTML=p?'<svg width="24" height="24" viewBox="0 0 24 24"><path fill="#101828" d="M7 4.2v15.6a1 1 0 0 0 1.5.86l12.6-7.8a1 1 0 0 0 0-1.72L8.5 3.34A1 1 0 0 0 7 4.2Z"/></svg>':'<svg width="24" height="24" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1" fill="#101828"/><rect x="14" y="4" width="5" height="16" rx="1" fill="#101828"/></svg>'};
+const show=(n,v)=>{n.style.display=v?'':'none'};
+
+/* 눌린 동안만 그 건반의 물결이 흐른다 */
+const drift=J.map(()=>0);
+/* a 장면에서 b 장면으로 t만큼. fa, fb는 각 장면 안의 흐름 */
+function draw({a,b,t,fa,fb,shown,press,ph,prog}){
+ /* 건반으로 갈 때는 입을 먼저 다물고 갈라지고, 건반에서 나올 때는 먼저 모인 뒤 입을 연다 */
+ const tm=a===b?1:b===1?clamp(t/.42):a===1?clamp((t-.5)/.5):t,tk=b===1?clamp((t-.36)/.64):clamp(t/.6);
+ const e=ease(tm),p=mix(pose(a,fa),pose(b,fb),e);
+ const K=i=>{const ka=a===1?1:0,kb=b===1?1:0;if(ka===kb)return ka;const del=Math.abs(i-9.5)/9.5*.2;return lerp(ka,kb,ease(clamp((tk-(b===1?del:.2-del))/.8)))};
+ const ks=J.map((_,i)=>K(i)),flat=ks.every(k=>k<.001);
+ E.up.setAttribute('d',upperD(p));show(E.up,p.up>=1);
+ E.low.setAttribute('d',lowerD(p));E.low.setAttribute('stroke',rgb(C.blue));E.low.setAttribute('stroke-width',1.5);show(E.low,flat);
+ J.forEach((c,i)=>{const k=ks[i],pr=press[i]*k,g=E.cells[i],lit=LIT[c]||[C.white,C.ink,C.mid];show(g,!flat);
+  if(!flat){const col=rgb(mixc(mixc(C.blue,C.white,clamp(k*1.3)),lit[0],pr));g.setAttribute('d',line(cellPts(i,p,k,pr))+'Z');g.setAttribute('fill',col);g.setAttribute('stroke',col);g.setAttribute('stroke-width',f1(lerp(1.4,14,k)))}
+  const vis=clamp((k-.75)/.25),w=E.kw[i],x=E.kt[i];show(w,vis>0);show(x,vis>0);
+  if(vis>0){w.setAttribute('d',line(keyWave(i,pr,-drift[i])));w.setAttribute('stroke',rgb(mixc(C.mid,lit[2],pr)));w.setAttribute('opacity',vis);
+   const [kx,ky]=keyTxt(i,pr);x.setAttribute('transform',`translate(${f1(kx)} ${f1(ky)}) rotate(${f1(A-ST*(i+.5))})`);x.setAttribute('fill',rgb(mixc(C.ink,lit[1],pr)));x.setAttribute('opacity',vis)}});
+ E.ends.forEach((n,j)=>{const v=clamp((ks[j?19:0]-.75)/.25);n.setAttribute('opacity',v);show(n,v>0)});
+ E.hole.setAttribute('d',holeD(p));show(E.hole,p.iu>=1);
+ const wv=a===b?(b===2?1:0):b===2?clamp((t-.6)/.4):a===2?1-clamp(t/.35):0;
+ [['wl',-1],['wr',1]].forEach(([n,s])=>{const q=wv>0?outWave(s,p,ph,out(wv)):[];show(E[n],q.length>1);if(q.length>1)E[n].setAttribute('d',line(q))});
+ const wa=a===b?(b===0?1:0):a===0?1-clamp(t/.28):0;
+ WORD.forEach(([c,x,s],j)=>{const o=wa*(a===0?shown[j]:0),z=lerp(.82,1,o)*lerp(1,clamp(p.iu/READ.iu,0,1.04),.94),n=E.word[j];show(n,o>0);n.setAttribute('font-size',f1(s*z));n.setAttribute('x',f1(x));n.setAttribute('y',f1(p.cy+4+s*z*.366));n.setAttribute('opacity',o.toFixed(3))});
+ const sa=a===b?(b===2?1:0):b===2?clamp((t-.75)/.25):a===2?1-clamp(t/.28):0,f=a===2&&b!==2?fa:fb;
+ SAY.forEach((o,j)=>{const v=sa*clamp(1-Math.abs(f-j)*2.4),n=E.say[j],s=o.ls*lerp(.82,1,v);show(n,v>0);n.setAttribute('font-size',f1(s));n.setAttribute('x',CX);n.setAttribute('y',f1(p.cy+4+s*.366));n.setAttribute('opacity',v.toFixed(3))});
+ [...copy.children].forEach((n,i)=>{let o=0,y=0;if(a===b)o=i===a?1:0;else if(i===a){o=1-clamp(t/.32);y=-14*clamp(t/.32)}else if(i===b){o=clamp((t-.5)/.5);y=18*(1-out(o))}n.style.opacity=o;n.style.transform=`translateY(${y}px)`;n.setAttribute('aria-hidden',o<.5)});
+ [...bar.querySelectorAll('.seg')].forEach((n,i)=>{n.setAttribute('aria-current',i===(t>.5?b:a));n.querySelector('b').style.transform=`scaleX(${prog[i]})`});
+}
+
+const HOLD=[5.2,START+BEAT*16+.6,5],TR=1.35;
+let cur=0,clock=0,from=null,paused=false,last=0;
+const press=J.map(()=>0),shown=WORD.map(()=>0);
+/* 장면마다 안에서 흐르는 값 */
+function flow(s,t){
+ if(s===0)return t;
+ if(s===2){const q=clamp((t-.3)/1.5,0,2.999),i=Math.floor(q),r=q-i;return i===2?2:i+ease(clamp((r-.62)/.38))}
+ return 0}
+const soft=t=>.5-.5*Math.cos(Math.PI*clamp(t));
+const hold=(i,t)=>{let v=0;for(const [k,b] of TUNE)if(k===i){const u=t-START-b*BEAT;v=Math.max(v,soft(u/DOWNT)*(1-soft((u-DOWNT-STAY)/UPT)))}return v};
+function go(i){if(i===cur&&clock>=0){clock=0;shown.fill(0);return kick()}from={s:cur,f:flow(cur,clock)};cur=i;clock=-TR;kick()}
+function step(dt){
+ clock+=dt;if(clock>=HOLD[cur]){from={s:cur,f:flow(cur,clock)};cur=(cur+1)%3;clock=-TR}
+ const tr=clock<0,t=tr?1+clock/TR:1;if(!tr)from=null;
+ press.forEach((v,i)=>press[i]=cur===1&&!tr?hold(i,clock):v*Math.exp(-dt*7));
+ press.forEach((v,i)=>drift[i]+=v*dt*4.5);
+ if(cur===0)shown.forEach((v,j)=>{const on=!tr&&clock>.1+j*.62;shown[j]+=((on?1:0)-v)*(1-Math.exp(-dt*12));if(!on)shown[j]=0});
+ draw({a:tr?from.s:cur,b:cur,t,fa:tr?from.f:flow(cur,clock),fb:flow(cur,Math.max(0,clock)),shown,press,ph:performance.now()/1000*7,prog:SC.map((_,i)=>i===cur?clamp(clock/HOLD[cur]):0)});
+}
+const q=new URLSearchParams(location.search);let raf=0;
+function loop(now){const dt=clamp((now-last)/1000||0,0,.05);last=now;step(dt);raf=paused?0:requestAnimationFrame(loop)}
+function kick(){if(!raf&&!paused){last=performance.now();raf=requestAnimationFrame(loop)}}
+/* 한 장면만 멈춰서 보기 */
+const REST=[.28,0,0];
+function still(a,b,t,f){const pr=J.map(c=>REST3.includes(c)?1:0);draw({a,b,t,fa:REST[a],fb:f??REST[b],shown:WORD.map(()=>1),press:pr,ph:1.2,prog:SC.map((_,i)=>i===b&&a===b?.5:0)})}
+pb.onclick=()=>{paused=!paused;icon(paused);if(!paused){if(reduced)reduced=false;kick()}};
+let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches&&!q.has('move');
+function fit(){const s=Math.min(innerWidth/1440,innerHeight/900);document.getElementById('fit').style.transform=`scale(${s}) translate(-50%,-50%)`}
+addEventListener('resize',fit);fit();
+document.fonts.load('800 100px P','안녕하세요').then(()=>{
+ if(q.has('s')){paused=true;icon(true);const s=+q.get('s'),t=q.has('t')?+q.get('t'):1;still(q.has('t')?(s+2)%3:s,s,t,q.has('f')?+q.get('f'):undefined)}
+ else if(reduced){paused=true;icon(true);still(0,0,1);[...bar.querySelectorAll('.seg')].forEach((n,i)=>n.onclick=()=>{cur=i;clock=0;reduced?still(i,i,1):go(i)})}
+ else{icon(false);kick()}
+});
+</script>
+</body>
+</html>

@@ -182,3 +182,62 @@ def test_hashed_build_files_are_immutable_for_the_cdn(served: TestClient, tmp_pa
     (assets / "plain.js").write_text("export{};", encoding="utf-8")
     assert served.get("/assets/index-Gs1vAmDD.js").headers["cache-control"] == "public, max-age=31536000, immutable"
     assert served.get("/assets/plain.js").headers["cache-control"] == "public, max-age=86400"
+
+
+PC = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+PHONE = "Mozilla/5.0 (Linux; Android 14; SM-S921N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36"
+GOOGLE_PHONE = "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+
+
+@pytest.fixture
+def with_landing(served: TestClient, tmp_path: Path) -> TestClient:
+    (tmp_path / "web" / "landing.html").write_text("<!doctype html><title>landing</title>", encoding="utf-8")
+    served.cookies.clear()
+    return served
+
+
+def _is_landing(r) -> bool:
+    return r.status_code == 200 and "<title>landing</title>" in r.text
+
+
+def test_first_pc_guest_gets_the_landing(with_landing: TestClient) -> None:
+    r = with_landing.get("/", headers={"User-Agent": PC})
+    assert _is_landing(r)
+    assert r.headers["cache-control"] == "no-cache, no-transform" and "content-security-policy" in r.headers
+    assert "Cookie" in r.headers["vary"] and "User-Agent" in r.headers["vary"]
+    assert _is_landing(with_landing.get("/?utm_source=kakao&fbclid=x", headers={"User-Agent": PC}))
+
+
+@pytest.mark.parametrize("headers,query", [
+    ({"User-Agent": PC, "Cookie": "__Host-lp_sid=abc"}, ""),  # 로그인 됨
+    ({"User-Agent": PC, "Cookie": "x=1; lp_sid=abc"}, ""),
+    ({"User-Agent": PHONE}, ""),  # 휴대폰 → 앱 로그인(파도 장면)
+    ({"User-Agent": PC, "Sec-CH-UA-Mobile": "?1"}, ""),
+    ({"User-Agent": PC}, "?theme=bc2"),  # 앱이 읽는 질의
+])
+def test_signed_in_phone_and_app_queries_get_the_app(with_landing: TestClient, headers: dict, query: str) -> None:
+    r = with_landing.get("/" + query, headers=headers)
+    assert r.status_code == 200 and "<title>x</title>" in r.text
+
+
+def test_bots_get_the_landing_even_as_a_phone(with_landing: TestClient) -> None:
+    assert _is_landing(with_landing.get("/", headers={"User-Agent": GOOGLE_PHONE}))
+
+
+def test_fixed_addresses(with_landing: TestClient) -> None:
+    for p in ("/about", "/landing"):
+        assert _is_landing(with_landing.get(p, headers={"User-Agent": PHONE, "Cookie": "__Host-lp_sid=a"}))
+    r = with_landing.get("/app", headers={"User-Agent": PC})
+    assert r.status_code == 200 and "<title>x</title>" in r.text and r.headers["x-robots-tag"] == "noindex"
+    r = with_landing.get("/app/", follow_redirects=False)
+    assert r.status_code == 301 and r.headers["location"] == "/app"
+
+
+def test_landing_can_be_switched_off(with_landing: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LIPLAB_LANDING", "0")
+    assert "<title>x</title>" in with_landing.get("/", headers={"User-Agent": PC}).text
+    assert with_landing.get("/about").status_code == 404
+
+
+def test_without_a_landing_file_root_is_the_app(served: TestClient) -> None:
+    assert "<title>x</title>" in served.get("/", headers={"User-Agent": PC}).text

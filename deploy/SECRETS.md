@@ -10,6 +10,7 @@
 | `LIPLAB_WORKERS` | `1` | prod 는 프로세스 1개만 허용 |
 | `LIPLAB_BETA_ALL_FREE` | `true` | 베타: 유료 기능 모두 열림 |
 | `LIPLAB_OAUTH_APP_BASE` | `/` | 소셜 로그인 뒤 돌아올 앱 위치(앱이 `/` 에 있다) |
+| `LIPLAB_LANDING` | `1` | `0` 이면 소개 페이지(web/landing.html)를 끄고 `/` 를 늘 앱으로. `/app` 은 늘 앱, `/about`·`/landing` 은 늘 소개 페이지 |
 | `LIPLAB_DATABASE_URL` | `sqlite+aiosqlite:////data/liplab.db` | 볼륨 `/data` 의 SQLite |
 | `LIPLAB_SCORER_THREADS` | `2` | 채점기 torch 스레드 |
 
