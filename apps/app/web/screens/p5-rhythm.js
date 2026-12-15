@@ -26,16 +26,18 @@ const QUIET_HINT_MS = 6000; // 이만큼 소리가 안 잡히면 할 일을 알�
 const RESULT_ICON = { ok: 'check', long: 'again', short: 'again', count: 'again' };
 
 /* ───────── 막대 줄 ─────────
-   막대 한 칸 = 목표 길이의 1.6배. 앞 62.5% 자리에 세로 끝 선이 있다: 소리를 내는 동안 채워지는 파랑이 끝 선에 닿으면 목표 길이.
-   (짧게 0.4초·길게 1.2초 모두 끝 선의 1.6배까지가 '맞음' 위쪽 끝과 거의 같다) */
-const SLOT = 1.6;
+   소리 하나 = 가로 한 줄(위아래로 쌓음). 모든 줄이 같은 시간 눈금: 줄 끝까지 1.6초.
+   연한 파랑 막대가 목표 길이(짧게 0.4초 = 줄의 1/4, 길게 1.2초 = 3/4)이고 그 끝에 검은 끝선.
+   소리를 내는 동안 파랑이 왼쪽에서 차오르고, 끝선에 닿으면 목표 길이. */
+const TRACK = 1600;
 const TAG = { now: '지금', ok: '맞음', long: '길었음', short: '짧았음', miss: '안 냄' };
 function barsHTML(p) {
-  return `<p class="nrhy-cue n-t-title" id="nrhy-cue-top">${cueText(p, 0)}</p><ol class="nrhy-bars" id="nrhy-bars" aria-label="${esc(patternName(p))}">${[...p].map((c, i) => `<li class="nrhy-bar is-${c}${i ? '' : ' is-now'}" data-i="${i}"><span class="nrhy-bar__tag" aria-hidden="true">${i ? '' : TAG.now}</span><span class="nrhy-bar__box"><i class="nrhy-bar__fill"></i><i class="nrhy-bar__end"></i></span><span class="nrhy-bar__name">${NAME[c]}</span></li>`).join('')}</ol>`;
+  return `<ol class="nrhy-bars" id="nrhy-bars" aria-label="${esc(patternName(p))}">${[...p].map((c, i) => `<li class="nrhy-bar is-${c}${i ? '' : ' is-now'}" data-i="${i}" style="--end:${(UNIT[c] / TRACK).toFixed(3)}"><span class="nrhy-bar__name">${NAME[c]}</span><span class="nrhy-bar__box"><i class="nrhy-bar__goal"></i><i class="nrhy-bar__fill"></i><i class="nrhy-bar__end"></i></span><span class="nrhy-bar__tag" aria-hidden="true">${i ? '' : TAG.now}</span></li>`).join('')}</ol>`;
 }
-/** 위 한 줄: 지금 낼 칸(i)의 길이. i 가 끝을 넘으면 패턴 전체 */
+/** 제목 한 줄: 지금 낼 소리(i). 끝나면 결과 보기 */
 function cueText(p, i) {
-  return i < p.length ? `‘아—’ 소리를 <b>${NAME[p[i]]}</b>` : '막대 위 표시를 봐요';
+  if (i >= p.length) return '막대 옆 표시를 봐요';
+  return `‘아—’ ${p.length > 1 ? `${i + 1}번째 ` : ''}<span class="nrhy-now">${NAME[p[i]]}</span>`;
 }
 /** 막대 위 표시: 'now' | 'ok' | 'long' | 'short' | 'miss' | '' */
 function tagBar(bar, key) {
@@ -48,11 +50,11 @@ function tagBar(bar, key) {
 function fillBar(root, i, ms, kind) {
   const bar = root.querySelector(`.nrhy-bar[data-i="${i}"]`); if (!bar) return;
   const p = Math.max(0, ms / UNIT[kind]);
-  bar.style.setProperty('--fill', (Math.min(SLOT, p) / SLOT).toFixed(3));
+  bar.style.setProperty('--fill', (Math.min(TRACK, ms) / TRACK).toFixed(3));
   bar.classList.toggle('is-over', p > 1);
 }
 function clearBars(root) { root.querySelectorAll('.nrhy-bar').forEach((b) => { b.style.removeProperty('--fill'); b.classList.remove('is-over'); tagBar(b, ''); }); }
-const setCue = (root, p, i) => { const c = root.querySelector('#nrhy-cue-top'); if (c) c.innerHTML = cueText(p, i); };
+const setCue = (root, p, i) => { const c = root.querySelector('#nrhy-name'); const h = cueText(p, i); if (c && c.innerHTML !== h) c.innerHTML = h; };
 
 /* ───────── 말하기 자리 ───────── */
 function actHTML(st, { res = null, help = '' } = {}) {
@@ -79,7 +81,7 @@ export function render() {
   return `<div class="n-focus nspk nrhy">
     <section class="n-stage" aria-label="박자">
       <div class="n-topbar">${nQuit({ href: EXIT })}${nProgress({ value: 1, max: list.length, id: 'nrhy-progress' })}</div>
-      <h1 class="n-stage__q n-t-title" id="nrhy-name">${esc(patternName(list[0]))}</h1>
+      <h1 class="n-stage__q n-t-title nrhy-title" id="nrhy-name">${cueText(list[0], 0)}</h1>
       <div class="n-stage__mid nrhy-stage" id="nrhy-stage">${barsHTML(list[0])}</div>
     </section>
     <section class="n-choose" aria-label="내 소리">
@@ -245,7 +247,7 @@ export function mount(root, ctx) {
     if (idx >= list.length - 1) { done(); return; }
     idx += 1;
     setNProgress($('#nrhy-progress'), idx + 1, list.length);
-    $('#nrhy-name').textContent = patternName(list[idx]);
+    $('#nrhy-name').innerHTML = cueText(list[idx], 0);
     $('#nrhy-stage').innerHTML = barsHTML(list[idx]);
     appear($('#nrhy-name')); appear($('#nrhy-stage'));
     setAct(mode === 'hand' ? 'hand' : 'ready');
