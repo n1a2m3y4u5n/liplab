@@ -1574,10 +1574,11 @@ export function mountHead3D(canvas, {
       renderOnce();
       return track;
     },
-    play(speed = 1) {
+    /** from(0~1): 재생 바를 끌어 둔 자리부터 이어서 말한다 */
+    play(speed = 1, from = 0) {
       if (!loaded || disposed) return;
       playSpeed = speed;
-      playT = 0;
+      playT = clamp01(from) * track.duration;
       lastNow = 0;
       playing = true;
       (stats.plays ||= []).push({ text: trackText, ts: Math.round(performance.now()) }); // 시험용: 재생이 시작된 순간과 그때의 말

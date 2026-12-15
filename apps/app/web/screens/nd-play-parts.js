@@ -1,10 +1,8 @@
 // 새 디자인 · 놀이에서 같이 쓰는 부품 (입모양 퀴즈 · 목소리 공 · 손님 응대 · 랭킹전)
 // 피그마 '놀이' 페이지(16:392). 모양은 nd-play.css 의 npl- 이름이 정한다.
 import { esc, at, nButton, nQuit, nDone, nAnswer, markAnswer, afterAnswer, setNTime, nPick, openPanel, closeNdOverlays } from '../nd.js';
-import { FACE_SIZES, faceCam, openFaceSettings, nFacePlayer } from '../nd-face.js';
+import { FACE_SIZES, faceCam, openFaceSettings, nFacePlayer, bindFace } from '../nd-face.js';
 import { setSavedCam } from '../components.js';
-import { mountHead3D, prefetchTrack } from './practice-3d.js';
-import { say, stop as stopTts, getKnownDuration, syncSpeed } from '../tts-play.js';
 import { haptic } from '../motion.js';
 import { stepTo } from './nd-step.js';
 import { RANK_SEASON } from '../data.js';
@@ -112,52 +110,11 @@ export function fitAnswers(box, sizes) {
 }
 
 /* ───────── 말하는 얼굴 (빠르기와 목소리를 놀이가 정한다) ───────── */
-/** el: nFacePlayer 한 덩어리. opts: text, rate, sound(함수나 값), speaker, onPlay, onEnd */
+/** el: nFacePlayer 한 덩어리. opts: text, rate, sound(함수나 값), speaker, onPlay, onEnd, hold, no3d
+ *  재생·되풀이·재생 바는 bindFace 와 같다(12-15). 놀이는 얼굴이 뜨면(못 떠도) 바로 보여 준다 */
 export function playFace(el, opts = {}) {
-  const val = (v) => (typeof v === 'function' ? v() : v);
-  const box = el.querySelector('.n-facebox'); const time = el.querySelector('.n-time'); const btn = el.querySelector('[data-n-play]');
-  let ctl = null; let ok = false; let dead = false; let raf = 0; let playing = false; let turn = 0;
-  const put = (p, sec = 1) => setNTime(time, { now: p >= 1 ? Math.max(1, sec) : Math.floor(sec * p), total: Math.max(1, sec), p });
-  const halt = () => { turn += 1; cancelAnimationFrame(raf); playing = false; btn?.classList.remove('is-playing'); btn?.setAttribute('aria-label', '입 모양 보기'); };
-  const stop = () => { halt(); ctl?.stop?.(); stopTts(); put(1); };
-  const play = () => {
-    const text = val(opts.text); if (!text || dead || val(opts.hold)) return; // hold: 문제 전환 카드가 덮는 동안은 시작하지 않는다
-    stopTts(); halt(); playing = true; const my = turn;
-    btn?.classList.add('is-playing'); btn?.setAttribute('aria-label', '멈추기');
-    const rate = Number(val(opts.rate)) || 1; const sound = !!val(opts.sound);
-    const known = getKnownDuration(text); const tr = ctl?.getTrack?.();
-    const eff = sound && tr && known > 0 ? syncSpeed(tr.duration, known, rate) : rate;
-    const sec = ok && tr ? tr.duration / eff : (known || Math.max(0.8, String(text).length * 0.2)) / rate;
-    opts.onPlay?.();
-    if (ok) ctl.play(eff);
-    if (sound) say(text, { rate, speaker: opts.speaker });
-    const t0 = performance.now();
-    const end = () => { if (my !== turn) return; halt(); put(1, sec); opts.onEnd?.(); };
-    const step = (now) => { if (my !== turn) return; const p = Math.min(1, (now - t0) / 1000 / sec); put(p, sec); if (p < 1) raf = requestAnimationFrame(step); else end(); };
-    raf = requestAnimationFrame(step);
-    setTimeout(end, sec * 1000 + 400); // 화면이 뒤로 가 그리기가 멈춰도 끝낸다
-  };
-  if (!opts.no3d) {
-    ctl = mountHead3D(box.querySelector('canvas'), {
-      text: val(opts.text) || '아', camera: faceCam(), backdrop: false,
-      onState(st) {
-        if (dead) return;
-        if (st === 'ready') { ok = true; box.classList.add('is-ready'); play(); }
-        else if (st === 'fail') { ok = false; box.classList.add('is-fail'); box.querySelector('.n-facebox__fail').hidden = false; play(); }
-      },
-    });
-  } else { box.classList.add('is-fail'); play(); }
-  const onBtn = () => (playing ? stop() : play());
-  btn?.addEventListener('click', onBtn);
-  return {
-    play, stop, isPlaying: () => playing,
-    setText(t) { halt(); ctl?.stop?.(); stopTts(); ctl?.setText?.(t); put(1); },
-    /** 지금 재생을 즉시 멈추고(소리 포함) 입을 다문 얼굴로 */
-    neutral() { halt(); ctl?.stop?.(); stopTts(); ctl?.neutral?.(); put(1); },
-    prefetch(t) { try { prefetchTrack(t); } catch { /* 미리 만들기는 못 해도 된다 */ } },
-    setCamera(v) { ctl?.setCamera?.(v); },
-    destroy() { dead = true; halt(); stopTts(); ctl?.dispose?.(); ctl = null; btn?.removeEventListener('click', onBtn); },
-  };
+  const face = bindFace(el, { ...opts, settings: false, autoplay: true, onReady: (ok) => { if (!ok) face.play(); } });
+  return face;
 }
 const STOP_NOTE = '<p class="n-t-sub n-c-sub">설정을 여는 동안 시간은 멈춰요</p>';
 /** 설정 창은 톱니바퀴 위쪽에. PC는 얼굴 옆, 태블릿은 오른쪽 끝에 맞춘다 */
@@ -410,6 +367,8 @@ export function runLipQuiz(slot, { items, calm = false, loop = false, startSec =
   };
   const judge = (el) => {
     if (!el || locked || over || trans) return;
+    face.answered(); // 답을 고르면 입 되풀이를 멈춘다(키보드 1~4로 골라도)
+    face.answered(); // 답을 고르면 입 되풀이를 멈춘다(키보드 1~4로 골라도)
     locked = true;
     const it = item(); const picked = el.dataset.answer; const ok = picked === it.w;
     tiles().forEach((t) => { t.disabled = true; });
