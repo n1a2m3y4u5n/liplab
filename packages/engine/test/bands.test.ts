@@ -20,7 +20,7 @@ describe('bands: parity with apps/web profile.ts', () => {
   it('estimateBand agrees with the web implementation on every vector', async () => {
     // Variable specifier on purpose: the web file is read at test time only, never type-checked as part of this package.
     const spec = '../../../apps/web/src/state/profile.ts';
-    const web = (await import(/* @vite-ignore */ spec)) as { estimateBand: (p: unknown) => number };
+    const web = (await import(/* @vite-ignore */ new URL(spec, import.meta.url).href)) as { estimateBand: (p: unknown) => number };
     expect(typeof web.estimateBand).toBe('function');
     for (const c of v.cases as any[]) {
       expect(web.estimateBand(c.profile), c.name).toBe(c.expected);
