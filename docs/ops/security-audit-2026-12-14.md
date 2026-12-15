@@ -59,3 +59,18 @@ HSTS는 Cloudflare 값(6개월)이 오리진 값(2년+하위 도메인)을 덮�
 - **개발 도구 npm 취약점 13건은 그대로예요**(vitest 5, `@capacitor/assets` 4로 메이저 올림 필요). 빌드 PC가 악성 패키지·파일을 다룰 때만 문제지만, 언젠가 올려야 해요.
 - 메일 발송이 아직 꺼져 있어(console) SPF·DKIM·DMARC는 볼 대상이 없었어요.
 - PostgreSQL 최소 권한은 desk에서 로그인 실패(쓰기)·건강 확인·부하 시험으로 확인했지만, 모든 쓰기 경로를 운영 DB 위에서 한 번씩 밟아 본 것은 아니에요. 권한 부족이면 500이 나니 `logs\api.err.log`에 `permission denied`가 보이면 이 변경을 의심하세요(되돌리기: `alter database liplab owner to liplab; reassign owned by liplab_owner to liplab;`를 관리자 계정으로).
+
+## 5. 이어서 한 것 (SEC2, 2026-12-15)
+
+- **#22 DB 연결 수**: 코드 기본값을 풀 15 + 넘침 15(합 30)로 낮춤(`config.py`, `db.py`). desk `home.env`도 이미 15+15. `max_connections 40 − 예약 3 = 37`에서 이주·도구·백업 몫 7을 남김. 시험 `apps/api/tests/test_db_pool_budget.py`가 기본값·`home.env` 합계 ≤ 30, `setup-postgres.ps1`의 `max_connections − 3`보다 작음을 지킴.
+- **#11 DB 최소 권한**: 12-15 11시대 desk를 읽기만 해서 확인 — 이미 다시 적용돼 있음(DB·표 50개 소유자 `liplab_owner`, `secrets\migrate.env` 12-14 21:59). desk `scripts\run-api.ps1`·`app\apps\api\alembic\env.py`가 product와 SHA-256 같음, `api.err.log`에 `permission denied` 0건. 그래서 새로 적용할 것은 없고, 아래 점검·되돌리기만 MERGE에 남김.
+  - 점검(읽기만): `ssh desk "powershell -Command (Get-FileHash C:\liplab-server\scripts\run-api.ps1).Hash"` 값이 product의 `deploy/home/run-api.ps1`과 같은지, `Select-String C:\liplab-server\logs\api.err.log -Pattern 'permission denied'`가 0건인지.
+  - 다시 돌릴 일이 생기면: ① 그 시간 다른 배포 없음을 MERGE가 확인 ② `backup-db.ps1` ③ `db-least-privilege.ps1`(새 `run-api.ps1`이 아니면 스스로 거부) ④ 건강 확인·로그인 실패 401·`api.err.log` 확인.
+  - 되돌리기: `powershell -NoProfile -File C:\liplab-server\scripts\db-least-privilege.ps1 -Undo` 후 API 재시작(앱 계정이 다시 모두 소유, `migrate.env` 삭제).
+- **화면 XSS 전수 자동 시험**: `apps/app/web/_qa/xss-sweep.mjs`(12-14 작성)에 순위 별명(서버, 남의 별명 포함)·랭킹전 기록·다시 보기 서버 상태·의견 보내기를 더함. 로컬 서버(SQLite, 버리는 키, CSP 없이)에서 57경로(+문의 상세) × 2바퀴(서버 글, 기기 저장소 23개 키 오염) — **걸린 곳 0**, 28경로에서 공격 문자열이 글자로만 보임(대조군). 서버 순위 별명은 `<>` 등을 422로 거부해 HTML이 들어갈 길이 없음. 고칠 곳이 없어 `esc` 변경 없음.
+- **요청 한도를 DB로 옮길지(판단만)**: 지금은 옮기지 않는 것이 낫다.
+  - 득: 재시작해도 로그인 실패 잠금·가입 한도가 남는다. 여러 프로세스로 늘릴 때 한도를 나눠 쓸 수 있다.
+  - 실: 모든 요청에 DB 쓰기가 붙어 방금 30으로 줄인 연결 풀과 단일 PostgreSQL을 한도 계산이 먹는다(폭주 때 가장 먼저 무너지는 곳이 한도 자체가 됨). 봇넷(IP가 많은 공격)은 DB로 옮겨도 못 막는다. 재시작은 배포·감시 재시작 때만이고, 공격자가 일부러 일으킬 길은 메모리 1.5GB 초과 정도.
+  - 나중에 한다면: 실패 로그인 잠금만 DB 표로(실패할 때만 쓰므로 가벼움). 나머지 속도 한도는 메모리 + Cloudflare 유지. 워커를 2개 이상으로 늘리는 날이 옮길 때.
+- **개발 도구 npm 취약점**: vitest 3→5, `@capacitor/assets` 3→4로 올림 → 13건이 5건(critical 0, high 1, moderate 4). vitest 5에서 깨진 시험 두 곳만 고침(시험 파일에 노드 타입 참조, engine 시험의 상대 경로 import를 `import.meta.url` 기준으로). 결과는 올리기 전과 같음(apps/web 1건 실패는 원래부터 있던 권한 키 목록 불일치, engine 168·avatar 101 통과). 남은 5건: `tar`(high, `@capacitor/cli` 7·8이 7.x를 묶음 — capacitor가 올려야 함)와 `css-what`(moderate, `@capacitor/assets` 4 안쪽, 고친 판 없음). 둘 다 빌드 PC에서만 돎. `@capacitor/assets` 4의 아이콘 생성은 이 PC에서 `sharp`가 막혀 실제로 돌려 보지 못함(명령이 뜨는 것만 확인) — 맥북에서 `npm run cap:assets` 한 번 확인 필요.
+- **Bot Fight Mode가 안드로이드 앱 API를 막는지(폰 필요, 방법만)**: 폰에 앱 설치 → 와이파이·LTE 각각에서 로그인·연습 한 판·순위표 열기 → 같은 시각 Cloudflare 대시보드 보안 › 이벤트에서 서비스 'Bot Fight Mode', 경로 `/api/` 차단이 있는지, 앱에 '연결이 불안정해요'가 뜨는지 본다. 막히면 Bot Fight Mode를 끄고 속도 제한 규칙만 남기는 것이 무료 요금제의 유일한 선택(경로별 예외 불가).
