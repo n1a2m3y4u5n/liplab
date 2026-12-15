@@ -284,7 +284,7 @@ export const AUDIOGRAM_HZ = [250, 500, 1000, 2000, 4000, 8000];
 
 /* ── 기록·설정 (ia.md 2절, 4절) ──────────────────────────────────── */
 export const RECORD_TOOLS = [
-  { title: '어려웠던 말 모음', value: '6개', to: '#/records/hard-words', icon: 'notebook' },
+  { title: '복습할 말', value: '6개', to: '#/practice/review', icon: 'notebook' },
 ];
 export const SETTINGS_QUICK = ['글자 크게', '큰 버튼', '소리 없이 화면으로만', '기본 속도', '움직임 줄이기', '진동'];
 export const PLANS = [

@@ -13,7 +13,6 @@ const SIZES = { phone: [390, 844], tab: [834, 1194], pc: [1440, 900] };
 // 빈 상태가 나오는 화면. mock: 이 주소 조각이 오면 이 답을 준다(서버 없이 '비어 있음'을 만든다)
 const ROUTES = [
   { id: 'P7 복습', url: '/practice/review' },
-  { id: 'R3 어려웠던 말', url: '/records/hard-words' },
   { id: 'CS3 내 문의', url: '/help/contact?tab=mine', mock: { '/support/tickets': [] }, xPanel: true },
   { id: 'P8 마친 연습 없음', url: '/practice/complete' },
   { id: 'RK4 순위표', url: '/rank/board', xPanel: true, yPanel: true }, // 순위표 위쪽 칸 안에서 가운데

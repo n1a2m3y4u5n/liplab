@@ -209,6 +209,30 @@ test('문항 기록(attempt record v1)에서 만든다: 복습에서 푼 것(kin
   assert.deepEqual([s2.get('listen:바').wrong, s2.get('listen:마').wrong], [1, 1]);
 });
 
+test('어려웠던 말 합치기: 같은 말은 한 줄·틀린 횟수로, 이미 센 연습 문항은 다시 세지 않고, 두 번 가져오지 않는다', () => {
+  const { s } = make();
+  s.record({ t, kind: 'listen', where: '소리 구별', itemId: '공', answer: '공', picked: '콩', ok: false, options: ['공', '콩'] });
+  s.record({ t, kind: 'listen', where: '소리 구별', itemId: '물', answer: '물', picked: '불', ok: false, options: ['물', '불'] });
+  const hard = [
+    { text: '바다 / 바지', kind: '듣기' }, { text: '바다 / 파도', kind: '듣기' }, { text: '공 / 콩', kind: '듣기' }, { text: '물 / 풀', kind: '듣기' },
+    { text: '티끌 모아 태산', kind: '수수께끼·속담' }, { text: '오이 / 우유', kind: '독화' }, { text: '처방전은 어디서 받나요?', kind: '상황 대화' },
+  ];
+  assert.equal(s.importHard(hard), 4);
+  assert.equal(s.get('listen:바다').wrong, 2);
+  assert.deepEqual(s.get('listen:바다').options, ['바다', '바지', '파도']);
+  assert.equal(s.get('listen:공').wrong, 1);
+  assert.equal(s.get('listen:물').wrong, 2);
+  assert.equal(s.get('play:티끌 모아 태산').where, '수수께끼·속담');
+  assert.equal(s.get('lips:오이').type, 'lips');
+  assert.equal(s.get('talk:처방전은 어디서 받나요?').where, '상황 대화');
+  assert.equal(s.importHard(hard), 0);
+  assert.equal(s.get('listen:바다').wrong, 2);
+  assert.equal(s.list().filter((x) => x.item === '바다').length, 1);
+  // 놀이에서 다시 담은 같은 말은 한 번 더 센다
+  s.importHard([{ text: '바다', kind: '수수께끼·속담' }]);
+  assert.equal(s.get('listen:바다').wrong, 3);
+});
+
 test('기록 지우기', () => {
   const { s } = make(); wrong(s); s.wipe();
   assert.equal(s.list().length, 0);
