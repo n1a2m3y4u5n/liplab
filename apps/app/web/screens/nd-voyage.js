@@ -233,7 +233,9 @@ function pickFit(view, w, h) {
     const near = BAND_PC.reduce((a, b) => (Math.abs(b.h - h) < Math.abs(a.h - h) ? b : a));
     return { ...BASE_PC, H: h * 1.1333, y: near.y };
   }
-  return { ...BASE_PHONE, H: h * 1.2543, y: h > 220 ? same(210) : BAND_PHONE };
+  // 휴대폰: 판이 높을수록(로그인 첫 화면 약 52%) 아래 바닷속만 늘지 않게 보는 자리를 올려 하늘을 더 보인다(수면이 판의 약 40% 높이)
+  const H = h * 1.2543;
+  return { ...BASE_PHONE, H, y: h > 220 ? same(h > 300 ? Math.max(0, Math.min(210, 372 - H * 0.42)) : 210) : BAND_PHONE };
 }
 
 let uid = 0;
