@@ -31,7 +31,7 @@ export const TODAY = {
   go: 'ㅅ·ㅈ 듣기 5분 시작',
   review: { line: '복습 예약 · 공·콩 외 2짝', pairs: [['공과 콩', '거센소리'], ['ㅍ과 ㅂ', '입술소리'], ['ㅅ과 ㅆ', '된소리']] },
   types: [
-    { id: 'listen', name: '듣기', icon: 'ear', step: '3단계', to: '#/practice/listen/units' },
+    { id: 'listen', name: '듣기', icon: 'ear', step: '3단계', to: '#/practice?t=listen' },
     { id: 'lips', name: '독화', icon: 'lips', step: '1단계', to: '#/practice/lipread' },
     { id: 'speak', name: '말하기', icon: 'mic', step: '선택', to: '#/practice/speak' },
     { id: 'talk', name: '상황 대화', icon: 'chat', step: '병원', to: '#/practice/situation' },
@@ -365,5 +365,5 @@ export const EXPLORE_AREAS = [
   { id: 'bank', name: '은행·관공서', count: '36문항', icon: 'bank', href: '#/practice/situation?place=bank', type: 'listen' },
   { id: 'work', name: '직장·회의', count: '44문항', icon: 'users', href: '#/practice/situation?place=meeting', type: 'listen' },
   { id: 'phone', name: '전화·안내 방송', count: '32문항', icon: 'phone', href: '#/practice/situation?place=phone', type: 'lips' },
-  { id: 'daily', name: '교통·쇼핑·여행', count: '54문항', icon: 'car', href: '#/practice/listen/units', type: 'speak' },
+  { id: 'daily', name: '교통·쇼핑·여행', count: '54문항', icon: 'car', href: '#/practice?t=listen', type: 'speak' },
 ];
