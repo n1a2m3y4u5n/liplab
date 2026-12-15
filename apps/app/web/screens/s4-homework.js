@@ -20,7 +20,7 @@ const PACK = { hospital: '병원', pharmacy: '약국', bank: '은행', office: '
 
 /** 서버 숙제의 target → 보이는 글과 갈 곳 */
 function view(t = '') {
-  if (LISTEN[t]) return { kind: '듣기', sound: LISTEN[t], href: '#/practice/listen/units' };
+  if (LISTEN[t]) return { kind: '듣기', sound: LISTEN[t], href: '#/practice?t=listen' };
   if (/^S\d$/.test(t)) return { kind: '말하기', sound: `${t.slice(1)}단계`, href: '#/practice/speak' };
   if (t.startsWith('lips:')) return { kind: '입 모양', sound: LIPS[t.slice(5)] || t.slice(5), href: '#/practice/lipread' };
   if (t.startsWith('pack:')) return { kind: '상황 대화', sound: PACK[t.slice(5)] || t.slice(5), href: '#/practice/situation' };

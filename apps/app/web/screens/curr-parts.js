@@ -1,16 +1,26 @@
 // 커리큘럼 판(연습 탭·놀이 탭·상황 대화가 같이 쓴다) — docs/app/curriculum-ui.md 6·9절
 // 세로 줄 사다리: 줄 = 단계 단추(잠금 없음). 고른 줄이 그 자리에서 펼쳐져 그림 · 한 줄 · 이유(최근 답 눈금) · 시작 단추.
 // 상황 대화는 장소를 자동으로 고르고 '다른 장소로'만 남긴다.
-import { nButton, nIcon, nSoundWave, esc, appear } from '../nd.js';
+import { nButton, nIcon, nSoundWave, esc, appear, openPanel } from '../nd.js';
 import { doka } from '../mascot.js';
 import { TOP_CONFUSED } from './dc3-extra.js';
 import {
-  ladderOf, relTag, stageHref, startLabel, STATE_WORD, listenPairOf, pickPlace, PLACE_WHY, recentOf, THEMES, GAMES,
+  ladderOf, relTag, stageHref, startLabel, STATE_WORD, listenPairOf, pickPlace, PLACE_WHY, recentOf, THEMES, GAMES, stageOfUnit,
 } from '../curriculum.js';
 import { practiceArt } from './nd-practice-art.js';
+import STAGES from '../data/listen-stages.json' with { type: 'json' };
+import { pairDone } from '../learner.js';
 import { PLACES, placeTurns, nextVariant } from './situation-data.js';
 
 const defOf = (key) => THEMES[key] || GAMES[key];
+const PAIR_BY_ID = new Map(STAGES.pairs.map((p) => [p.id, p]));
+/** 듣기 n단계의 소리 짝(소리가 다 있는 것만) */
+const pairsOfStage = (n) => STAGES.pairs.filter((p) => p.ready && stageOfUnit(p.unit) === n);
+/** 듣기: 고른 짝(pair id)이 그 단계 것이면 그 짝, 아니면 사다리가 정한 짝 */
+const listenPick = (lad, n, pairId) => {
+  const mine = pairId ? PAIR_BY_ID.get(pairId) : null;
+  return listenPairOf(n, mine && stageOfUnit(mine.unit) === n ? mine : lad.pair);
+};
 
 /** 내 헷갈린 소리(자모). 기록이 없으면 빈 목록 */
 const weakJamo = () => [...new Set(TOP_CONFUSED.flatMap((c) => [c.a, c.b]).filter((x) => /^[ㄱ-ㅣ]$/.test(x || '')))];
@@ -23,9 +33,9 @@ export function autoPlace(not = []) {
 }
 
 /* ───────── 그림 ───────── */
-function stagePic(key, n, lad, place, gamePic) {
+function stagePic(key, n, lad, place, gamePic, lp) {
   if (key === 'listen') {
-    const p = listenPairOf(n, lad.pair);
+    const p = lp;
     if (!p) return '';
     return `<div class="ncu-pic is-sounds" aria-hidden="true">${p.set.slice(0, 3).map((w, i) => `<span class="ncu-snd"><span class="ncu-snd__w">${esc(w)}</span>${nSoundWave({ syl: w, tone: i ? 'point' : 'blue', thin: true, label: '' }).replace(/ role="img" aria-label="[^"]*"/, '')}</span>`).join('')}</div>`;
   }
@@ -49,7 +59,7 @@ function ticks(lad, n) {
  * key: 유형·놀이 열쇠, open: 펼친 단계(없으면 추천), place: 상황 대화 자동 장소, gamePic: 놀이 그림, titleTag: 제목 태그
  * 돌려주는 값: 판 HTML
  */
-export function currPanel({ key, open = null, place = null, gamePic = '', titleTag = 'h2', uid = 'ncu' }) {
+export function currPanel({ key, open = null, place = null, pair = null, gamePic = '', titleTag = 'h2', uid = 'ncu' }) {
   const lad = ladderOf(key);
   const def = defOf(key);
   const on = open && lad.stages[open - 1] ? open : lad.rec;
@@ -64,7 +74,7 @@ export function currPanel({ key, open = null, place = null, gamePic = '', titleT
     const cls = `ncu-row${isOpen ? ' is-open' : ''}${s.ready ? '' : ' is-soon'}${s.state === 'passed' ? ' is-passed' : ''}${rec ? ' is-rec' : ''}`;
     const btn = `<button type="button" class="ncu-row__btn" data-stage="${s.n}" aria-expanded="${isOpen}" aria-controls="${uid}-d${s.n}"><span class="ncu-n n-num" aria-hidden="true">${s.state === 'passed' ? nIcon('check', { cls: 'ncu-n__ok' }) : s.n}</span><span class="ncu-name"><span class="sr-only">${s.n}단계 </span>${esc(s.name)}</span>${word ? `<span class="ncu-state${rec ? ' is-rec' : ''}">${mark}<span>${esc(word)}</span></span>` : ''}</button>`;
     if (!isOpen) return `<li class="${cls}">${btn}</li>`;
-    return `<li class="${cls}">${btn}<div class="ncu-detail" id="${uid}-d${s.n}">${detail(key, s, lad, place, gamePic)}</div></li>`;
+    return `<li class="${cls}">${btn}<div class="ncu-detail" id="${uid}-d${s.n}">${detail(key, s, lad, place, gamePic, pair)}</div></li>`;
   }).join('');
   return `<section class="ncu" data-key="${key}" aria-labelledby="${uid}-h">
     <div class="ncu-head"><${titleTag} class="n-t-card" id="${uid}-h">${esc(def.name)}</${titleTag}><span class="ncu-pos n-t-body">${esc(pos)}</span></div>
@@ -72,22 +82,34 @@ export function currPanel({ key, open = null, place = null, gamePic = '', titleT
   </section>`;
 }
 
-function detail(key, s, lad, place, gamePic) {
+function detail(key, s, lad, place, gamePic, pairId) {
   const n = s.n;
   const st = s.def;
+  const lp = key === 'listen' ? listenPick(lad, n, pairId) : null;
   let line = s.line;
   if (key === 'talk' && place && s.ready) line = `${s.line} ${place.why}`;
   const why = n === lad.rec ? lad.why : '';
-  const href = s.ready ? stageHref(key, n, { pair: lad.pair, place: place?.id, variant: place ? nextVariant(place.id, st.len || 'long') : 0 }) : '';
-  const label = s.ready ? startLabel(key, n, { pair: lad.pair, placeName: place?.name }) : '곧 열려요';
+  const href = s.ready ? stageHref(key, n, { pair: lp || lad.pair, place: place?.id, variant: place ? nextVariant(place.id, st.len || 'long') : 0 }) : '';
+  const label = s.ready ? startLabel(key, n, { pair: lp || lad.pair, placeName: place?.name }) : '곧 열려요';
   const start = s.ready
     ? nButton({ label, kind: 'main', href, block: true, cls: 'ncu-go', attrs: { 'data-go': n } })
     : nButton({ label, kind: 'main', block: true, disabled: true, cls: 'ncu-go' });
   const talkActs = key === 'talk' ? `<div class="ncu-acts">${nButton({ label: '다른 장소로', kind: 'white', icon: 'again', attrs: { 'data-reroll': '' } })}${nButton({ label: '내 상황 만들기', kind: 'white', href: '#/practice/my-situation' })}</div>` : '';
-  return `${stagePic(key, n, lad, place, gamePic)}
+  const chips = key === 'listen' && s.ready ? pairChips(n, lp) : '';
+  return `${stagePic(key, n, lad, place, gamePic, lp)}${chips}
     <p class="ncu-line n-t-body">${esc(line)}</p>
     ${why ? `<p class="ncu-why n-t-body">${lad.whyN ? ticks(lad, lad.whyN) : ''}<span>${esc(why)}</span></p>` : ''}
     ${start}${talkActs}`;
+}
+
+/** 듣기: 이 단계의 다른 소리 짝을 바로 고르는 칩(예전 '듣기 단원' 화면의 짝 고르기를 창 안으로 옮겼다) */
+function pairChips(n, lp) {
+  const ps = pairsOfStage(n);
+  if (ps.length < 2) return '';
+  return `<div class="ncu-pairs" role="group" aria-label="${n}단계 소리 짝 고르기">${ps.map((p) => {
+    const on = lp?.id === p.id; const done = pairDone(p.id);
+    return `<button type="button" class="n-pick__opt ncu-pair${done ? ' is-done' : ''}" data-pair="${p.id}" aria-pressed="${on}"${done ? ` aria-label="${esc(`${p.set.join(', ')}, 익숙해요`)}"` : ''}>${done ? nIcon('check', { cls: 'ncu-pair__ok' }) : ''}<span>${esc(p.set.join('·'))}</span></button>`;
+  }).join('')}</div>`;
 }
 
 /**
@@ -104,6 +126,12 @@ export function bindCurr(host, { get, set, onGo }) {
       const again = host.querySelector(`.ncu-row__btn[data-stage="${n}"]`);
       again?.focus({ preventScroll: true });
       const d = host.querySelector('.ncu-detail'); if (d) appear(d, { y: 6, ms: 200 });
+      return;
+    }
+    const chip = e.target.closest('[data-pair]');
+    if (chip) {
+      set({ ...get(), pair: chip.dataset.pair });
+      host.querySelector(`[data-pair="${chip.dataset.pair}"]`)?.focus({ preventScroll: true });
       return;
     }
     if (e.target.closest('[data-reroll]')) {
@@ -123,4 +151,21 @@ export function bindCurr(host, { get, set, onGo }) {
 /** 놀이 칸 아래 작은 눈금(지금 단계까지 채움). 기록이 적으면 빈 눈금 */
 export function gameTicks(total, at) {
   return `<span class="ncu-gtick" aria-hidden="true">${Array.from({ length: total }, (_, i) => `<i${i < at ? ' class="is-on"' : ''}></i>`).join('')}</span>`;
+}
+
+/**
+ * 자세히 창(놀이 탭에서 쓰던 아래에서 올라오는 창을 연습 탭도 같이 쓴다). 폰은 아래 창, 태블릿·PC는 가운데 창(nd-curr.css).
+ * key: 유형·놀이 열쇠, state: 처음 상태 {open, place, pair}, gamePic: 놀이 그림, from: 닫으면 돌아갈 단추,
+ * onGo(state, n): 시작 단추를 누를 때, onClose(): 닫힐 때. 돌려주는 값 {close}
+ */
+export function openCurrSheet({ key, title, state = {}, gamePic = '', from = null, onGo, onClose }) {
+  let st = { key, open: null, place: null, pair: null, ...state, gamePic };
+  const draw = () => currPanel({ ...st, uid: 'ncu-s' });
+  const o = openPanel({ title, body: `<div class="ncu-sheetbody">${draw()}</div>`, width: 520, dim: true, onClose: () => { off(); from?.focus({ preventScroll: true }); onClose?.(); } });
+  o.over.classList.add('ncu-sheet');
+  const body = o.win.querySelector('.ncu-sheetbody');
+  const off = bindCurr(body, { get: () => st, set: (next) => { st = next; body.innerHTML = draw(); }, onGo });
+  // 작은 폰에서도 펼친 단계의 시작 단추가 처음부터 보이게 창 안을 내려 둔다
+  const go = body.querySelector('.ncu-go'); if (go) { const w = o.win; const gb = go.getBoundingClientRect(); const wb = w.getBoundingClientRect(); if (gb.bottom > wb.bottom - 16) w.scrollTop += gb.bottom - wb.bottom + 16; }
+  return { close: () => o.close(), get: () => st };
 }
