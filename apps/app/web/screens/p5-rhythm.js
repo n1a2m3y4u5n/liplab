@@ -9,7 +9,7 @@ import { haptic, setRecording } from '../motion.js';
 import { openMic } from '../speak-rec.js';
 import { beginSession, logAttempt, finishSession } from '../learn-store.js';
 import { logRound, readRounds } from '../curriculum.js';
-import { roundPatterns, patternName, patternSay, judgePattern, makeSegmenter, isDone, patternLimit, UNIT, NAME } from '../speak-rhythm.js';
+import { roundPatterns, patternName, patternSay, judgePattern, judgeNote, makeSegmenter, isDone, patternLimit, UNIT, NAME } from '../speak-rhythm.js';
 
 export const nd = true;
 
@@ -29,8 +29,20 @@ const RESULT_ICON = { ok: 'check', long: 'again', short: 'again', count: 'again'
    막대 한 칸 = 목표 길이의 1.6배. 앞 62.5% 자리에 세로 끝 선이 있다: 소리를 내는 동안 채워지는 파랑이 끝 선에 닿으면 목표 길이.
    (짧게 0.4초·길게 1.2초 모두 끝 선의 1.6배까지가 '맞음' 위쪽 끝과 거의 같다) */
 const SLOT = 1.6;
+const TAG = { now: '지금', ok: '맞음', long: '길었음', short: '짧았음', miss: '안 냄' };
 function barsHTML(p) {
-  return `<ol class="nrhy-bars" id="nrhy-bars" aria-label="${esc(patternName(p))}">${[...p].map((c, i) => `<li class="nrhy-bar is-${c}" data-i="${i}"><span class="nrhy-bar__box"><i class="nrhy-bar__fill"></i><i class="nrhy-bar__end"></i></span><span class="nrhy-bar__name">${NAME[c]}</span></li>`).join('')}</ol>`;
+  return `<p class="nrhy-cue n-t-title" id="nrhy-cue-top">${cueText(p, 0)}</p><ol class="nrhy-bars" id="nrhy-bars" aria-label="${esc(patternName(p))}">${[...p].map((c, i) => `<li class="nrhy-bar is-${c}${i ? '' : ' is-now'}" data-i="${i}"><span class="nrhy-bar__tag" aria-hidden="true">${i ? '' : TAG.now}</span><span class="nrhy-bar__box"><i class="nrhy-bar__fill"></i><i class="nrhy-bar__end"></i></span><span class="nrhy-bar__name">${NAME[c]}</span></li>`).join('')}</ol>`;
+}
+/** 위 한 줄: 지금 낼 칸(i)의 길이. i 가 끝을 넘으면 패턴 전체 */
+function cueText(p, i) {
+  return i < p.length ? `‘아—’ 소리를 <b>${NAME[p[i]]}</b>` : '막대 위 표시를 봐요';
+}
+/** 막대 위 표시: 'now' | 'ok' | 'long' | 'short' | 'miss' | '' */
+function tagBar(bar, key) {
+  if (!bar) return;
+  bar.classList.remove('is-now', 'is-ok', 'is-long', 'is-short', 'is-miss');
+  if (key) bar.classList.add(`is-${key}`);
+  const t = bar.querySelector('.nrhy-bar__tag'); if (t) t.textContent = TAG[key] || '';
 }
 /** 막대 i 를 ms 만큼 채운다 */
 function fillBar(root, i, ms, kind) {
@@ -39,7 +51,8 @@ function fillBar(root, i, ms, kind) {
   bar.style.setProperty('--fill', (Math.min(SLOT, p) / SLOT).toFixed(3));
   bar.classList.toggle('is-over', p > 1);
 }
-function clearBars(root) { root.querySelectorAll('.nrhy-bar').forEach((b) => { b.style.removeProperty('--fill'); b.classList.remove('is-over', 'is-now', 'is-ok', 'is-long', 'is-short', 'is-miss'); }); }
+function clearBars(root) { root.querySelectorAll('.nrhy-bar').forEach((b) => { b.style.removeProperty('--fill'); b.classList.remove('is-over'); tagBar(b, ''); }); }
+const setCue = (root, p, i) => { const c = root.querySelector('#nrhy-cue-top'); if (c) c.innerHTML = cueText(p, i); };
 
 /* ───────── 말하기 자리 ───────── */
 function actHTML(st, { res = null, help = '' } = {}) {
@@ -121,13 +134,14 @@ export function mount(root, ctx) {
       for (const x of plan) {
         if (t >= x.from) fillBar(root, x.i, Math.min(t, x.to) - x.from, x.c);
         const live = t >= x.from && t < x.to; if (live) on = true;
-        root.querySelector(`.nrhy-bar[data-i="${x.i}"]`)?.classList.toggle('is-now', live);
+        const bar = root.querySelector(`.nrhy-bar[data-i="${x.i}"]`);
+        if (live && !bar?.classList.contains('is-now')) { tagBar(bar, 'now'); setCue(root, p, x.i); } else if (!live && t >= x.to && bar?.classList.contains('is-now')) tagBar(bar, '');
       }
       try { if (gain && actx) gain.gain.setTargetAtTime(on ? 0.12 : 0, actx.currentTime, 0.015); } catch { /* 소리는 덤 */ }
       if (t < at) id = requestAnimationFrame(tick); else end();
     };
     const end = () => { cancelAnimationFrame(id); try { osc?.stop(); actx?.close(); } catch { /* 이미 멈춤 */ } demoStop = null; };
-    demoStop = () => { end(); clearBars(root); };
+    demoStop = () => { end(); clearBars(root); setCue(root, p, 0); };
     id = requestAnimationFrame(tick);
     tell(`본보기: ${patternName(p)}`);
   };
@@ -166,7 +180,7 @@ export function mount(root, ctx) {
     if (t > 400 && $('#nrhy-cue')?.textContent === '준비해요') { $('#nrhy-cue').textContent = '지금 소리 내요'; tell('지금 소리 내요'); }
     if (ev === 'start' || seg.on) lastSound = now;
     if (ev === 'noise') toast('주변 소리가 커요. 조용한 곳에서 해 볼까요?', { icon: 'info' });
-    paint(seg.lengths(), seg.current(t), p);
+    paint(seg.lengths(), seg.current(t), p); setCue(root, p, seg.lengths().length);
     if (!hintShown && now - lastSound > QUIET_HINT_MS && !seg.segs.length) {
       hintShown = true;
       const tip = $('#nrhy-tip');
@@ -179,7 +193,8 @@ export function mount(root, ctx) {
   const paint = (lens, cur, p) => {
     const all = cur > 0 ? [...lens, cur] : lens;
     root.querySelectorAll('.nrhy-bar').forEach((b, i) => {
-      b.classList.toggle('is-now', cur > 0 && i === lens.length);
+      const key = i < lens.length ? judgeNote(p[i], lens[i]) : i === lens.length ? 'now' : '';
+      if (!b.classList.contains(`is-${key}`) || (!key && b.querySelector('.nrhy-bar__tag').textContent)) tagBar(b, key);
       if (i < all.length) fillBar(root, i, all[i], p[i]); else { b.style.removeProperty('--fill'); b.classList.remove('is-over'); }
     });
   };
@@ -196,7 +211,7 @@ export function mount(root, ctx) {
     if (gone || st !== 'hand') return;
     raf = requestAnimationFrame(handLoop);
     const p = list[idx];
-    paint(handSegs, holdOn ? now - holdOn : 0, p);
+    paint(handSegs, holdOn ? now - holdOn : 0, p); setCue(root, p, handSegs.length);
     const lastEnd = handSegs.length ? handSegs.endAt : 0;
     if (!holdOn && handSegs.length >= p.length && now - lastEnd > 700) finish(handSegs.slice());
   };
@@ -212,10 +227,10 @@ export function mount(root, ctx) {
     if (st !== 'listen' && st !== 'hand') return;
     stopLoop(); setRecording(false);
     const p = list[idx]; const res = judgePattern(p, lens);
-    clearBars(root);
+    clearBars(root); setCue(root, p, p.length);
     res.notes.forEach((x, i) => {
       if (x.ms) fillBar(root, i, x.ms, x.kind);
-      root.querySelector(`.nrhy-bar[data-i="${i}"]`)?.classList.add(`is-${x.r}`);
+      tagBar(root.querySelector(`.nrhy-bar[data-i="${i}"]`), x.r);
     });
     const prev = results.findIndex((r) => r.i === idx);
     const rec = { i: idx, p, res, hand: mode === 'hand' };
@@ -277,7 +292,7 @@ export function mount(root, ctx) {
   const show = ctx.query.get('show');
   for (let i = Number(ctx.query.get('at')) || 0; preview && i > 0 && idx < list.length - 1; i -= 1) next(); // ?at=4: 다섯째 패턴
   if (ctx.query.get('nomic') === '1') setAct('nomic', { help: MIC_HELP.denied });
-  if (show === 'listen') { st = 'listen'; $('#nrhy-act').innerHTML = actHTML('listen'); $('#nrhy-cue').textContent = '지금 소리 내요'; const pp = list[idx]; paint([...pp].slice(0, -1).map((c) => UNIT[c]), UNIT[pp[pp.length - 1]] * 0.6, pp); }
+  if (show === 'listen') { st = 'listen'; $('#nrhy-act').innerHTML = actHTML('listen'); $('#nrhy-cue').textContent = '지금 소리 내요'; const pp = list[idx]; paint([...pp].slice(0, -1).map((c) => UNIT[c]), UNIT[pp[pp.length - 1]] * 0.6, pp); setCue(root, pp, pp.length - 1); }
   if (show === 'after') { st = 'listen'; finish([...list[idx]].map((c, i) => (i === 1 ? UNIT[c] * 1.9 : UNIT[c] * 1.05))); }
   if (show === 'done') { results.push({ i: 0, p: list[0], res: judgePattern(list[0], [1250]) }, { i: 1, p: list[1], res: judgePattern(list[1], [420, 600]) }, { i: 2, p: list[2], res: judgePattern(list[2], [400, 1000, 400]) }); done(); }
 

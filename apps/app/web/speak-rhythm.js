@@ -16,7 +16,7 @@ export const NAME = { S: '짧게', L: '길게' };
 
 /** 패턴 묶음(쉬움 → 어려움) */
 export const POOL = [
-  ['L', 'SS'],
+  ['SS', 'LL'],
   ['SL', 'LS'],
   ['SSL', 'LSS', 'SLS'],
   ['SLSL', 'LSSL', 'SSLS', 'LSLS'],
