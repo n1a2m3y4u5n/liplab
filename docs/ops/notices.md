@@ -20,5 +20,6 @@ cd C:\liplab-server\app\apps\api
 - 번호(공지 #3)는 만든 차례로 자동으로 붙어요(지금 있는 가장 큰 번호 다음). 게시일은 `--from`, 없으면 만든 날이에요.
 - **사진**: `--image 파일 --alt "사진 설명"` 을 짝으로 여러 번(공지 하나에 6장까지). jpg·png·webp, 한 장 2MB 이하, 설명(대체 글) 필수. 파일 내용으로 형식을 확인하고 이름을 무작위로 바꿔 `C:\liplab-server\notice-img`(LIPLAB_NOTICE_IMAGES_DIR)에 복사해요. 앱은 같은 주소의 `/notice-img/<이름>` 으로 받아요. 바깥 주소 사진은 받지 않아요. `remove` 하면 그 공지의 사진 파일도 지워요(`unpublish` 는 그대로 둬요).
 - JSON 으로 올릴 때 사진은 `"images": [{"file": "today.png", "alt": "오늘 화면"}]`(파일 경로는 JSON 파일이 있는 폴더 기준).
+- 사진 폴더는 매일 03:30 DB 백업 때 함께 zip 으로 묶여 lab-black 으로 복사돼요(`home-server.md` 백업·복구).
 - 첫 공지 예시(베타 안내)는 `apps/api/notices-example.json` — `publish: false` 라 올리기 전까지 앱에 안 나와요.
 - 읽음 표시는 각 기기에만 저장돼요(서버는 누가 읽었는지 몰라요). 서버가 5분 캐시를 하니 올리고 내린 뒤 최대 5분 뒤에 반영돼요.
