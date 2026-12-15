@@ -39,7 +39,6 @@ function focusOf(state) {
 
 
 // 이름은 보이는 글자에서 나온다(보이는 글자와 이름이 어긋나지 않게). 소리 모양·자모 이름표는 그림이라 읽지 않는다
-const soundRow = (syl, tone, shown = syl) => `<button type="button" class="nt-sound${[...shown].length > 3 ? ' is-word' : ''}" data-syl="${esc(syl)}"><span class="nt-sound__syl n-t-practice">${esc(shown)}</span><span class="sr-only"> 듣기</span>${nSoundWave({ syl, tone, names: shown === syl, label: `${shown} 소리 모양` }).replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"')}</button>`;
 
 
 /* ───────── 공지사항 상자 · 약한 부분 바로 복습 상자 ───────── */
@@ -145,7 +144,6 @@ const answerLine = () => (!isExhibit() && authClient.getCachedSession().authenti
 let shownNotices = []; // 이 화면에 보이는 공지(서버에서 새로 받으면 바뀐다)
 
 function body(state) {
-  const done = state === 'done' ? (sessionToday('listen') ?? { count: 0, wrong: 0 }) : null;
   const empty = state === 'empty';
   const week = empty ? USER.week.map((d) => ({ ...d, state: d.state === 'done' ? 'none' : d.state })) : USER.week;
   // 시작하기 전 날(가입 전)은 '못 한 날(✕)'이 아니라 빈 칸. 전시판은 예시 그대로
@@ -153,19 +151,9 @@ function body(state) {
   const days = week.map((d, i) => (i < before && d.state !== 'done' ? { ...d, before: true } : d));
   const count = empty ? 0 : USER.weekDays;
   const focus = focusOf(state);
-  const start = state === 'offline'
-    ? nButton({ label: '인터넷이 연결되면 시작해요', kind: 'main', block: true, disabled: true })
-    : focus?.kind === 'eyes'
-      ? `${nButton({ label: '입 모양 보기 3분 시작', kind: 'main', block: true, href: '#/practice/lipread' })}${nButton({ label: '대화 카드 꺼내기', kind: 'white', block: true, href: '#/cards' })}`
-      : nButton({ label: done ? '한 번 더 연습' : '오늘의 학습', kind: done ? 'white' : 'main', block: true, href: startHref() });
   // 고도 경로: 짝의 보기마다 첫 소리(진짜 소리 모양), 눌러 들으면 진동도 함께
   // 오늘 짝: 고도 경로의 짝 또는 내 기록으로 추천한 짝(시작점·청력 정보·최근 답이 반영된다)
   const today = focus?.kind === 'eyes' ? null : todayPair();
-  const sev = focus?.kind === 'severe' ? focus.step : null;
-  const sounds = isExhibit() && !sev ? `${soundRow(TODAY.pair[0], 'blue')}${soundRow(TODAY.pair[1], 'point')}` : today
-    ? today.pair.set.slice(0, 3).map((o, i) => { const it = today.pair.items.find((x) => x.answer === o); return it ? soundRow(it.play, i ? 'point' : 'blue', o) : ''; }).join('')
-    : '';
-  const head = focus?.kind === 'eyes' ? ['입 모양 보기부터', '오늘은 눈으로 먼저 연습해요. 소리 알아차리기는 연습 탭에 있어요.'] : sev?.card ?? null;
 
   return `<div class="n-page nt-page" data-state="${state}">
     <div class="nt-top">
@@ -173,13 +161,8 @@ function body(state) {
       ${state === 'offline' ? `<div class="nt-notice" role="status">${nIcon('alert')}<span>인터넷이 끊겼어요</span><button type="button" id="nt-retry">다시 연결</button></div>` : ''}
       ${answerLine()}
     </div>
-    <section class="n-card nt-today" aria-label="오늘 연습">
-      <div class="nt-today__head">
-        <div class="nt-today__text"><h2 class="n-t-card">${done ? '오늘 연습을 마쳤어요' : head ? esc(head[0]) : esc(titleOf(today?.pair))}</h2><p class="n-t-body n-c-sub">${done ? `${done.count}문제 중 ${done.count - done.wrong}문제를 맞혔어요.` : head ? esc(head[1]) : lineOf(today?.pair)}</p></div>
-        ${done ? `<span class="nt-today__done" aria-hidden="true">${nIcon('check')}</span>` : ''}
-      </div>
-      ${focus?.kind === 'eyes' || !sounds ? '' : `<div class="nt-today__sounds">${sounds}</div>`}
-      <div class="nt-today__act">${start}${rankRow(state)}</div>
+    <section class="n-card nt-today is-rank" aria-label="이번 주 랭킹전">
+      <div class="nt-today__act">${rankRow(state)}</div>
     </section>
     <div class="nt-side">
       ${cachedNotices().length ? `<section class="nt-box nt-notices" aria-label="공지사항">${noticeBox(cachedNotices())}</section>` : `<section class="nt-box nt-notices" aria-label="공지사항" aria-busy="true" data-skel>${noticeSkel()}</section>`}
