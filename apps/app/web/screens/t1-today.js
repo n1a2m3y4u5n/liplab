@@ -113,7 +113,7 @@ const line = ({ rank, name, score: sc, me, blank }) => `<span class="nt-board__r
 function rankRow(state) {
   const b = state === 'offline' ? { kind: 'offline', rows: [] } : todayBoard();
   const rows = b.rows || [];
-  const others = rows.filter((r) => !r.me);
+  const others = rows.filter((r) => !r.me && r.rank && r.name); // 순위·이름이 있는 다른 사람만 센다
   const realMe = rows.find((r) => r.me);
   const ready = b.kind === 'ready' || b.kind === 'none' || b.kind === 'offline' || !realMe;
   const myRow = ready ? { rank: null, name: '나', score: '아직 안 했어요', me: true } : { ...realMe, rank: b.kind === 'alone' ? null : realMe.rank, score: b.kind === 'alone' ? `최고 ${score(realMe.score)}` : realMe.score };
