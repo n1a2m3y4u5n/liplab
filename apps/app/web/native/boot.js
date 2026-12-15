@@ -4,7 +4,7 @@
 //   · 로그인·가입·로그아웃은 토큰 경로(/auth/token/*)로 바꿔 보내고 토큰을 보안 저장소에 넣고
 //   · 소셜 로그인은 외부 브라우저+딥링크 교환으로 하고
 //   · 401 이면 새로고침 토큰으로 한 번 갱신한 뒤 다시 보낸다.
-import { isNativeApp, platform, secureToken, setupChrome, hideSplash, installBackButton, onNetwork, haptic, keepAwake, scheduleReminder, cancelReminder, openLogin, notifications, review } from './native.js';
+import { isNativeApp, platform, secureToken, setupChrome, hideSplash, installBackButton, onNetwork, haptic, keepAwake, scheduleReminder, cancelReminder, openLogin, installAuthCallback, notifications, review } from './native.js';
 import { API_ORIGIN, EXHIBIT_BUILD } from './config.js';
 import * as assets from './assets.js';
 import { installAssetUi, assetUi } from './asset-ui.js';
@@ -61,17 +61,19 @@ function installNative() {
   }
 
   // 소셜 로그인: 시작 응답은 비워 돌려주고(화면이 페이지를 옮기지 않게) 외부 브라우저 흐름은 따로 진행
+  const goNext = (n) => { location.hash = `#${typeof n === 'string' && n.startsWith('/') && !n.startsWith('//') ? n : '/today'}`; location.reload(); };
+  const failed = (detail) => window.dispatchEvent(new CustomEvent('liplab:login-failed', { detail }));
+  // 로그인 중 앱이 내려갔다가 딥링크로 새로 켜진 경우: 기다리던 화면이 없으니 여기서 마무리한다
+  installAuthCallback({ origin, onResult: (res) => {
+    if (res.ok) goNext(res.next);
+    else location.hash = `#/auth?oauth_error=${res.reason === 'cancelled' ? 'cancelled' : 'failed'}`;
+  } });
   async function oauth(provider, init) {
     const b = bodyOf(init);
     if (b.mode === 'link') return null; // 연결은 로그인 상태에서 일반 경로로
-    openLogin(provider, { origin }).then((res) => {
-      if (res.ok) {
-        const next = typeof b.next === 'string' && b.next.startsWith('/') ? b.next : '/today';
-        location.hash = `#${next}`;
-        location.reload();
-      } else {
-        window.dispatchEvent(new CustomEvent('liplab:login-failed', { detail: res }));
-      }
+    openLogin(provider, { origin, next: b.next, onClosed: () => failed({ ok: false, reason: 'closed' }) }).then((res) => {
+      if (res.ok) goNext(res.next || b.next);
+      else failed(res);
     });
     return json({ provider, mode: 'login', authorizeUrl: '' });
   }
