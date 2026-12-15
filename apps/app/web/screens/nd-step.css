@@ -21,5 +21,6 @@
 .nd-step__n.is-word { color: var(--n-blue); }
 .nd-step__bar { position: fixed; display: block; border-radius: 6px; background: var(--n-line); overflow: hidden; }
 .nd-step__bar > i { display: block; height: 100%; width: 100%; border-radius: 6px; background: var(--n-blue); transform: translateX(calc((var(--p, 0) - 1) * 100%)); transition: transform 300ms var(--mo-ease-move, var(--n-ease)); }
-.nd-step.is-calm, .nd-step.is-calm .nd-step__mid, .nd-step.is-calm .nd-step__bar > i { transition: none; transform: none; animation: none; }
+.nd-step.is-calm, .nd-step.is-calm .nd-step__mid { transition: none; transform: none; animation: none; }
+.nd-step.is-calm .nd-step__bar > i { transition: none; } /* 막대는 움직임 없이 바로 다음 칸 */
 .nd-step.is-calm .nd-step__doka { animation: none; }
