@@ -6,7 +6,11 @@
   /api/*          기존 FastAPI 앱 그대로(EdgeMiddleware 의 보안 머리글·속도 제한 포함)
   /account/*      같은 API 앱의 공개 화면(웹 계정 삭제 요청, 메일 확인 링크)
   /terms /privacy /contact  이용약관·개인정보 처리방침(지난 판 /terms/history 등)·로그인 전 문의. 같은 API 앱의 공개 화면
-  /               앱 화면(web/ 의 index.html, 같은 출처, 해시 라우팅)
+  /               PC 로 처음 온 손님(로그인 쿠키 없음)·검색 로봇 → 소개 페이지(web/landing.html), 그 밖(로그인 됨·휴대폰·
+                  ?theme= 같은 앱 질의) → 앱 화면(web/ 의 index.html, 같은 출처, 해시 라우팅). 해시(#/auth/done 등)는 서버에
+                  안 오므로 소개 페이지 맨 앞 스크립트가 해시가 있으면 /app#… 으로 넘긴다(OAuth 돌아오는 주소는 그대로).
+  /app            늘 앱 화면(소개 페이지의 '시작하기' → /app#/auth). 검색에는 안 나오게 X-Robots-Tag: noindex
+  /about /landing 늘 소개 페이지      LIPLAB_LANDING=0 이면 소개 페이지를 끄고 '/' 는 예전처럼 앱
   /brand/*        로고·아이콘(index.html 이 ./brand/ 로 부른다)
   /dev-model/*.glb 3D 얼굴(Range 지원)      /dev-tts/<16hex>.(m4a|ogg) 합성 음성(Range 지원)
   /app-assets/manifest.json  앱이 처음 쓸 때 받을 파일 목록(배포 단계에서 LIPLAB_APP_ASSETS_DIR 에 넣는다, 저장소에는 없다)
@@ -135,6 +139,32 @@ STATIC_HEADERS = [
     (b"x-frame-options", b"DENY"),
     (b"cross-origin-opener-policy", b"same-origin"),
 ]
+
+LANDING_FILE = "landing.html"
+LANDING_PATHS = frozenset({"/about", "/about/", "/landing", "/landing/"})
+# 이 질의만 붙은 '/' 는 손님 첫 화면으로 본다(광고·공유 꼬리표). 그 밖의 질의(?theme= 등)는 앱이 읽으므로 앱으로.
+_MARKETING_Q = re.compile(r"^(utm_[a-z_]+|gclid|fbclid|ref|src|n_media|n_query|n_rank|n_ad|n_campaign_type)$")
+_BOT_UA = re.compile(r"bot|crawl|spider|slurp|yeti|daum|kakaotalk-scrap|facebookexternalhit|embedly|preview|whatsapp|telegram", re.I)
+_MOBILE_UA = re.compile(r"mobi|android|iphone|ipad|ipod|silk|kindle|opera mini|iemobile", re.I)
+
+
+def wants_landing(scope: Scope) -> bool:
+    """'/' 에 온 사람에게 소개 페이지를 보일지. 로그인 쿠키가 있거나, 휴대폰이거나, 앱이 읽는 질의가 있으면 앱."""
+    raw_q = scope.get("query_string", b"").decode("latin-1")
+    for part in filter(None, raw_q.split("&")):
+        if not _MARKETING_Q.match(part.split("=", 1)[0].lower()):
+            return False
+    headers = dict(scope.get("headers", []))
+    ua = headers.get(b"user-agent", b"").decode("latin-1")
+    if _BOT_UA.search(ua):  # 검색·공유 미리보기는 늘 소개 페이지(휴대폰 로봇 포함)
+        return True
+    cookie = headers.get(b"cookie", b"").decode("latin-1")
+    if re.search(r"(^|;\s*)(__Host-)?lp_sid=[^;\s]", cookie):
+        return False
+    if headers.get(b"sec-ch-ua-mobile", b"").strip() == b"?1" or _MOBILE_UA.search(ua):
+        return False
+    return True
+
 
 _TTS = re.compile(r"^[0-9a-f]{16}\.(m4a|ogg)$")
 _GLB = re.compile(r"^[a-z0-9_-]+\.glb$")
@@ -277,6 +307,26 @@ def build_app() -> ASGIApp:
             await Response(EXHIBIT_EMPTY, media_type="text/javascript", headers={
                 "cache-control": NO_CACHE, "content-security-policy": csp,
                 **{k.decode(): v.decode() for k, v in STATIC_HEADERS}})(scope, receive, send)
+            return
+        landing_on = os.environ.get("LIPLAB_LANDING", "1") != "0" and (WEB / LANDING_FILE).is_file()
+        if path == "/" or path in LANDING_PATHS or path in ("/app", "/app/"):
+            if path == "/app/":
+                await RedirectResponse("/app", status_code=301)(scope, receive, send)
+                return
+            page = LANDING_FILE if landing_on and (path in LANDING_PATHS or (path == "/" and wants_landing(scope))) else "index.html"
+            if path in LANDING_PATHS and page != LANDING_FILE:
+                await PlainTextResponse("not found", status_code=404)(scope, receive, send)
+                return
+            extra = [(b"vary", b"Cookie, User-Agent, Sec-CH-UA-Mobile")] if path == "/" else []
+            if path == "/app":
+                extra.append((b"x-robots-tag", b"noindex"))
+
+            async def send_x(message: Message) -> None:
+                if message["type"] == "http.response.start" and extra:
+                    message = {**message, "headers": [*message.get("headers", []), *extra]}
+                await send(message)
+
+            await web({**scope, "path": "/" + page, "raw_path": ("/" + page).encode()}, receive, send_x)
             return
         for prefix, handler in routes:
             if path.startswith(prefix):

@@ -10,6 +10,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, gzipSync, constants as zc } from 'node:zlib';
 import { execSync } from 'node:child_process';
+import { buildLanding } from './landing/build-landing.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const WEB = resolve(HERE, 'web');
@@ -92,6 +93,8 @@ function finishDist() {
         const from = join(WEB, rel);
         if (existsSync(from)) cpSync(from, join(out, rel), { recursive: true, filter: (src) => !/[\\/]brand[\\/]assets([\\/]|$)/.test(src) });
       }
+      // 웹 소개 페이지(liplab.app 에 처음 온 PC 손님이 보는 첫 화면). 앱·OTA 묶음(LIPLAB_APP_BUILD=1)과 전시 빌드에는 넣지 않는다.
+      if (process.env.LIPLAB_APP_BUILD !== '1' && process.env.LIPLAB_EXHIBIT_CFG !== '1') buildLanding(out);
       for (const f of walk(out)) {
         if (!/\.(js|css|html|svg|json|txt)$/.test(f)) continue;
         const buf = readFileSync(f);
