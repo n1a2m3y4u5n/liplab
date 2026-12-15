@@ -35,7 +35,7 @@ const rowHtml = (r) => nsRow(r).replace('</span>', `</span>${r.dot ? '<span clas
 /** 스위치 아래 한 줄 안내(굵은 이름 + 작은 설명 줄이 아니라 따로 놓은 한 줄) */
 function bellNote() {
   if (bell.perm === 'denied' || bellDenied) {
-    return `<p class="ns-bellnote n-t-body" role="status">알림이 꺼져 있어요. 설정에서 켤 수 있어요.</p>${bell.kind === 'native' ? nButton({ label: '설정 열기', id: 'h1-os', cls: 'ns-bellnote__btn' }) : ''}`;
+    return `<p class="ns-bellnote n-t-body" role="status">${bell.kind === 'native' ? '휴대폰 설정에서 알림이 꺼져 있어요.' : '브라우저가 알림을 막고 있어요. 주소창 왼쪽 아이콘을 눌러 알림을 허용해 주세요.'}</p>${bell.kind === 'native' ? nButton({ label: '설정 열기', id: 'h1-os', cls: 'ns-bellnote__btn' }) : ''}`;
   }
   if (bell.kind === 'none') return '<p class="ns-bellnote n-t-body" role="status">이 브라우저는 알림을 지원하지 않아요. 앱에서 받을 수 있어요.</p>';
   if (bell.kind === 'web') return '<p class="ns-bellnote n-t-body" role="status">앱에서 잘 와요. 웹은 이 화면을 열어 둔 동안만 알려 드려요.</p>';
