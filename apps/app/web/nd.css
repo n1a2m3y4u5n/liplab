@@ -621,3 +621,9 @@ html.is-kb .toast-stack { bottom: 20px !important; }
 .n-next:active { transform: translateX(-50%) scale(0.985); }
 @media (prefers-reduced-motion: no-preference) { .n-next { animation: n-next-in 220ms var(--n-ease) both; } }
 @keyframes n-next-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translateX(-50%); } }
+
+/* 오늘 카드 물결 아래 자모(ㅅ ㅗ): 작고 연해서 안 보인다는 평가 → 카드 제목 크기·진한 글자, 글자 크기 설정을 따른다 (FIXP 12-15) */
+/* 한글 낱자(ㅅ·ㅗ)는 글꼴에서 작게 그려져서 카드 제목의 1.4배로 둔다 */
+.nt-sound .n-wave__names { height: calc(var(--n-fs-card) * 1.5); }
+.nt-sound .n-wave__names > span { font-size: calc(var(--n-fs-card) * 1.4); font-weight: 800; line-height: calc(var(--n-fs-card) * 1.5); color: var(--n-ink); }
+.n-lwave__names > span { color: var(--n-ink); }
