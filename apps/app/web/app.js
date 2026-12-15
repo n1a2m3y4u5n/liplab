@@ -364,6 +364,20 @@ function installLoginPreviewGuard() {
   }, true);
 }
 
+/** 본문 글꼴(Pretendard)을 기다린다. 이미 받아 둔 기기는 바로 true, 못 받거나 ms 넘게 늦으면 false */
+const BODY_FONT = '500 19px "Pretendard Variable"';
+function fontReady(ms) {
+  const load = document.fonts?.load?.(BODY_FONT);
+  if (!load) return Promise.resolve(true);
+  return Promise.race([load.then((f) => f.length > 0, () => false), new Promise((r) => { setTimeout(() => r(false), ms); })]);
+}
+/** 글꼴이 늦으면 첫 화면은 기기 글꼴로 그리고(html.font-wait), 글꼴이 도착해도 그 화면에서는 바꾸지 않는다.
+ *  다음에 화면이 바뀔 때(어차피 새로 그릴 때) 바꾼다 → 글꼴 바뀜으로 화면이 밀리지 않는다 */
+const fontSwapOnRoute = () => {
+  const html = document.documentElement;
+  if (html.classList.contains('font-wait') && document.fonts?.check?.(BODY_FONT)) html.classList.remove('font-wait');
+};
+
 async function boot() {
   if (isLoginPreview()) installLoginPreviewGuard();
   if (isExhibit()) {
@@ -385,7 +399,7 @@ async function boot() {
   installBackKey();
   installDevice();
   startUsageLog(); // 사용 기록: 고르기 전에는 아무것도 모으지 않는다(usage-consent.js)
-  window.addEventListener('hashchange', () => { if (!takeHold()) renderRoute(); });
+  window.addEventListener('hashchange', () => { if (!takeHold()) { fontSwapOnRoute(); renderRoute(); } });
   window.addEventListener('offline', () => {
     const { path } = parseHash();
     if (OFFLINE_SAFE_PATHS.has(path)) {
@@ -417,6 +431,9 @@ async function boot() {
   const skipLoading = qs.get('nol') === '1' || qs.get('clean') === '1';
   const seen = sessionStorage.getItem('liplab.loaded') === '1';
 
+  // 첫 화면은 본문 글꼴이 온 뒤에 그린다(최대 1.5초, 그동안은 index.html 의 로고 대기 화면).
+  // 글꼴이 그린 뒤에 도착해 바뀌면 글줄 길이·높이가 달라져 오늘 탭 등 화면 전체가 몇 px 밀린다(느린 회선 CLS 0.02)
+  if (!(await fontReady(1500))) document.documentElement.classList.add('font-wait');
   await renderRoute();
   upload();
   window.LiplabNative?.hideSplash?.(); // 시작 화면(로고)은 첫 화면이 그려진 지금 숨긴다
