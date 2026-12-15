@@ -1,7 +1,7 @@
 // 오늘 탭 '랭킹전 한 줄 칸'의 값. 새 API·새 저장소 없이 기존 순위표 계산(play-rank-data.js)을 그대로 쓴다.
 // 무거운 놀이 부품(nd-play-parts.js·play-gm1-data.js)은 오늘 탭에 끌어오지 않는다.
 import { RANK_SEASON } from './data.js';
-import { RANK_GAMES, getGameLeague, getGameRankRecord } from './screens/play-rank-data.js';
+import { RANK_GAMES, getGameLeague, getGameRankRecord, getGameRankJoined, getRankNickname } from './screens/play-rank-data.js';
 
 /** 리그 다섯 단계(앱의 랭킹전 입구와 같은 순서). 계단 세 칸으로 줄여 보여 준다: 새싹·구리 / 은 / 금·별빛 */
 export const LEAGUE_NAMES = ['새싹 리그', '구리 리그', '은 리그', '금 리그', '별빛 리그'];
@@ -39,5 +39,31 @@ export function todayRank(game = 'lipread') {
     return { kind: 'rank', ...base, rank: me.rank, size: rows.length, delta };
   } catch {
     return { kind: 'none', step: -1 };
+  }
+}
+
+/**
+ * 오늘 카드 아래 작은 순위판(이번 주). 순위표 화면(rank-board.js)과 같은 줄·같은 이름 규칙:
+ * 다른 사람은 별명만, 내 별명은 '순위표에 내 별명 보이기'를 켰을 때만 '별명 (나)', 아니면 '나'.
+ * kind: 'board' 다른 사람이 있음 → 위 3명 + (3위 밖이면) 내 줄
+ *       'alone' 같이 겨루는 사람이 아직 없음 → 내 최고 기록 한 줄(순위를 지어내지 않는다)
+ *       'none'  아직 안 함
+ * 줄: { rank: 숫자|null, name, score: 숫자, me }
+ */
+export function todayBoard(game = 'lipread') {
+  try {
+    const rec = getGameRankRecord(game);
+    if (!rec.hasPlayed || rec.bestScore == null) return { kind: 'none', rows: [] };
+    const league = leagueOf(game);
+    const joined = getGameRankJoined(game);
+    const nick = joined ? `${getRankNickname()} (나)` : '나';
+    const list = getGameLeague(game, 'this').filter((p) => !p.isMe || joined).map((p, i) => ({ rank: i + 1, name: p.isMe ? nick : p.nick, score: p.score, me: !!p.isMe }));
+    const mine = { rank: null, name: nick, score: rec.bestScore, me: true };
+    if (!list.some((p) => !p.me)) return { kind: 'alone', league, rows: [mine] };
+    const rows = list.slice(0, 3);
+    if (!rows.some((p) => p.me)) rows.push(list.find((p) => p.me) || mine);
+    return { kind: 'board', league, rows };
+  } catch {
+    return { kind: 'none', rows: [] };
   }
 }
