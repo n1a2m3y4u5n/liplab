@@ -8,7 +8,7 @@ import './real-purge.js'; // 실제 모드인데 전시 시안 기록이 남아 
 import { ROUTE_MAP, matchRoute } from './routes.js';
 import { iconButton, progress, setProgress, enhance, installPressFeedback, closeAllOverlays, toast } from './components.js';
 import { initTheme } from './theme.js';
-import { showLoading } from './loading.js';
+import { showLoading, openGate } from './loading.js';
 import { applyPrefs } from './screens/dc1-extra.js';
 import { stop as stopTts } from './tts-play.js';
 import authClient from './auth-client.js';
@@ -290,14 +290,20 @@ async function renderRoute() {
   const applyLayout = updateNav(route, { deferLayout: true });
   document.title = `립랩 — ${route.title}`;
 
+  // 3D 얼굴 화면: 화면 코드를 받는 동안부터 물 차오름 로딩 화면을 띄운다(느린 회선에서 누른 뒤 반응 없는 시간이 없게).
+  // 화면이 얼굴을 붙이면 그 얼굴이 같은 로딩 화면을 이어받고, 다 준비되면 걷힌다. 여기 손잡이는 화면을 붙인 뒤 놓는다.
+  const preGate = route.face3d && !/(?:^|[?&])no3d=1/.test(location.search + location.hash) ? openGate() : null;
+  const dropPreGate = () => preGate?.cancel();
+  if (preGate) setTimeout(dropPreGate, 20000);
   let mod;
   try {
     mod = await route.load();
   } catch {
+    dropPreGate();
     await mountErrorScreen(seq, 'load', { retry: location.hash || '#/today' });
     return;
   }
-  if (seq !== renderSeq) return; // 그사이 다른 화면으로 이동함
+  if (seq !== renderSeq) { dropPreGate(); return; } // 그사이 다른 화면으로 이동함
 
   const ctx = {
     route,
@@ -341,8 +347,10 @@ async function renderRoute() {
       }
       try { enhanceMotion2(view); } catch { /* ignore */ }
       window.scrollTo({ top: 0, behavior: 'instant' });
+      dropPreGate();
     });
   } catch {
+    dropPreGate();
     if (route.path !== '/error') {
       await mountErrorScreen(seq, 'load', { retry: location.hash || '#/today' });
     }

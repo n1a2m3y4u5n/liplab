@@ -5,6 +5,7 @@ import { nAnswer, markAnswer, appear } from '../nd.js';
 import { stageFor, logRound } from '../curriculum.js';
 import { haptic } from '../motion.js';
 import { stepTo, stepBusy } from './nd-step.js';
+import { whenGateClear } from '../loading.js';
 import { TWENTY_ITEMS } from './play-gm2-data.js';
 import { buildQuestions, FIRST_SAY } from './play-twenty-core.js';
 import { RANK_GAMES, getGameRankRecord, saveGameRankResult } from './play-rank-data.js';
@@ -112,6 +113,7 @@ export function mount(view, ctx) {
       textLabel: rank ? '' : '대답 글 보기', onText: () => bubble(),
     });
     draw();
+    const t0 = startedAt; whenGateClear().then(() => { if (startedAt === t0) startedAt = performance.now(); }); // 얼굴 로딩 화면이 걷힌 때부터 잰다
   };
   const bubble = () => setBubble(root, textOn() ? esc(q.say) : '');
   const tell = (say) => { q.say = say; bubble(); face.say(say); };

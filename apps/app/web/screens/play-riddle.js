@@ -6,6 +6,7 @@ import { stageFor, logRound } from '../curriculum.js';
 import { getAutoplayEnabled } from '../components.js';
 import { haptic } from '../motion.js';
 import { stepTo, stepBusy } from './nd-step.js';
+import { isGateOpen, whenGateClear } from '../loading.js';
 import { RIDDLE_ITEMS } from './play-gm2-data.js';
 import { RANK_GAMES, getGameRankRecord, saveGameRankResult } from './play-rank-data.js';
 import { clearStaleToasts, getBest, saveBest, pickSessionItems } from './play-gm2-common.js';
@@ -107,7 +108,8 @@ export function mount(view, ctx) {
       game: 'riddle', text: speech, sound: () => !silent(), textLabel: rank ? '' : '문제 글 보기', onText: () => bubble(),
     });
     draw();
-    if (rank) tick = setInterval(() => { if (stepBusy()) return; sec = Math.max(0, sec - 1); root.querySelectorAll('[data-np2-note]').forEach((el) => { el.textContent = note(); }); if (!sec) done(); }, 1000);
+    const t0 = startedAt; whenGateClear().then(() => { if (startedAt === t0) startedAt = performance.now(); }); // 얼굴 로딩 화면이 걷힌 때부터 잰다
+    if (rank) tick = setInterval(() => { if (stepBusy() || isGateOpen()) return; sec = Math.max(0, sec - 1); root.querySelectorAll('[data-np2-note]').forEach((el) => { el.textContent = note(); }); if (!sec) done(); }, 1000);
   };
   const note = () => `${idx + 1}/${total} · ${sec}초`;
   const bubble = () => {
