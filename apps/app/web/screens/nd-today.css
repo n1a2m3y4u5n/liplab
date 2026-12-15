@@ -172,3 +172,9 @@ html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-b
   .nt-page .nt-clear { grid-column: 2; grid-row: 5; }
   .nt-page:not(:has(.nt-fb)) .nt-today.is-rank { grid-row: 2 / span 3; }
 }
+
+/* 순위판 늘 여섯 줄(같은 크기). 예시 표시·빈자리 */
+.nt-board__eg { display: inline-flex; align-items: center; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--n-blue-soft); color: var(--n-blue); font-size: var(--n-fs-sub); font-weight: 700; vertical-align: 2px; }
+.nt-board.is-sample .nt-board__row:not(.is-me) { color: var(--n-ink-sub); }
+.nt-board__row.is-blank { color: var(--n-ink-sub); font-weight: 500; }
+.nt-today.is-rank .nt-board__rows { gap: 6px; }
