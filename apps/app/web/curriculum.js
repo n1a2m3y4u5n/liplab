@@ -45,8 +45,8 @@ export const THEMES = {
     stages: [
       { name: '목소리 크기', line: '같은 크기로 소리 이어 내기', ...R(2, '판'), href: () => '#/play/ball?lv=1' },
       { name: '높낮이', line: '낮은 소리·높은 소리 오가기', ...R(2, '판'), href: () => '#/play/ball?lv=2' },
-      { name: '길이와 박자', line: '길고 짧은 소리 박자 맞추기', ready: false },
-      { name: '모음 만들기', line: 'ㅏ·ㅣ·ㅜ 모음 또렷하게 내기', ready: false },
+      { name: '길이와 박자', line: '길고 짧은 소리 박자 맞추기', ...R(2, '판'), href: () => '#/practice/speak/rhythm' },
+      { name: '모음 만들기', line: 'ㅏ·ㅣ·ㅜ 모음 또렷하게 내기', ...R(2, '판'), href: () => '#/practice/speak/vowel' },
       { name: '문장 읽기', line: '문장 읽고 높낮이 선 보기', ...R(6, '문장'), href: () => '#/practice/speak' },
     ],
   },
@@ -149,7 +149,7 @@ export function recordsOf(key, { events = readEvents(), rounds = readRounds() } 
   } else if (key === 'lips') {
     for (const e of events) if (e.kind === 'lips') slot(e.sent ? 3 : 2).answers.push({ t: e.t, ok: !!e.ok, c: Math.max(2, e.opts?.length || 4) });
   } else if (key === 'speak') {
-    for (const e of events) if (e.kind === 'speak') slot(5).rounds.push({ t: e.t, n: 1, ok: 1 });
+    for (const e of events) if (e.kind === 'speak' && !e.sk) slot(5).rounds.push({ t: e.t, n: 1, ok: 1 }); // sk: 박자·모음(3·4단계)은 판 기록으로 센다
   }
   for (const r of rounds) {
     if (r.k === key) slot(r.s).rounds.push(r);
