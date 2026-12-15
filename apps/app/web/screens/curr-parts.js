@@ -173,3 +173,22 @@ export function bindCurr(host, { get, set, onGo }) {
 export function gameTicks(total, at) {
   return `<span class="ncu-gtick" aria-hidden="true">${Array.from({ length: total }, (_, i) => `<i${i < at ? ' class="is-on"' : ''}></i>`).join('')}</span>`;
 }
+
+/**
+ * 단계 하나의 시작 정보(안쪽 단계 화면이 쓴다). pair: 고른 소리 짝 id('mix'·없음 = 자동 섞기), place: 상황 대화 자동 장소
+ * 돌려주는 값: { s, href, label, mix, lp(고른 짝), pairs(그 단계 짝들, 둘 이상일 때만) }
+ */
+export function stageInfo(key, n, { pair = null, place = null, lad = ladderOf(key) } = {}) {
+  const s = lad.stages[n - 1];
+  const st = s.def;
+  const mix = key === 'listen' && s.ready && listenMix(n, pair);
+  const lp = key === 'listen' && !mix ? listenPick(lad, n, pair) : null;
+  const href = !s.ready ? '' : mix ? `#/practice/listen?mix=${n}` : stageHref(key, n, { pair: lp || lad.pair, place: place?.id, variant: place ? nextVariant(place.id, st.len || 'long') : 0 });
+  const label = !s.ready ? '곧 열려요' : mix ? `${st.name} 시작` : startLabel(key, n, { pair: lp || lad.pair, placeName: place?.name });
+  const ps = key === 'listen' ? pairsOfStage(n) : [];
+  return { s, href, label, mix, lp, pairs: ps.length >= 2 ? ps : [] };
+}
+/** 단계 그림(듣기 자동 섞기면 섞일 짝 낱말 셋) */
+export function stageArt(key, n, { lad = ladderOf(key), place = null, gamePic = '', mix = false, lp = null } = {}) {
+  return mix ? mixPic(n) : stagePic(key, n, lad, place, gamePic, lp);
+}
