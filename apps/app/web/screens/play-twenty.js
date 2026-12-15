@@ -4,6 +4,7 @@
 import { nAnswer, markAnswer, appear } from '../nd.js';
 import { stageFor, logRound } from '../curriculum.js';
 import { haptic } from '../motion.js';
+import { stepTo, stepBusy } from './nd-step.js';
 import { TWENTY_ITEMS } from './play-gm2-data.js';
 import { buildQuestions, FIRST_SAY } from './play-twenty-core.js';
 import { RANK_GAMES, getGameRankRecord, saveGameRankResult } from './play-rank-data.js';
@@ -64,11 +65,11 @@ export function mount(view, ctx) {
   let offset = 0;
   let items = []; let idx = 0; let first = []; let missed = []; let asks = 0; let startedAt = 0;
   let q = null; // 지금 문제 { item, questions, options, asked:Set, wrong:Map, tab, say, solved }
-  let face = null; let timer = 0;
+  let face = null; let timer = 0; let step = () => {};
 
   const silent = () => rank || mute;
   const textOn = () => rank || textShown('twenty');
-  const clear = () => { clearTimeout(timer); timer = 0; face?.destroy(); face = null; };
+  const clear = () => { step(); clearTimeout(timer); timer = 0; face?.destroy(); face = null; };
 
   /* ── 시작 ── */
   const start = () => {
@@ -165,10 +166,15 @@ export function mount(view, ctx) {
   };
   const next = () => {
     clearTimeout(timer);
-    if (idx + 1 >= total) { done(); return; }
-    idx += 1; open(); draw(); bubble();
-    face.say(q.say, { play: false });
-    appear(root.querySelector('#np2-ask'));
+    if (stepBusy()) return;
+    const last = idx + 1 >= total;
+    face?.stop();
+    // 문제 사이 전환 화면(nd-step.js): 덮인 동안 다음 문제를 그린다
+    step = stepTo({
+      n: idx + 2, total, last,
+      swap: () => { if (last) { done(); return; } idx += 1; open(); draw(); bubble(); face?.say(q.say, { play: false }); },
+      done: () => { if (!last) appear(root.querySelector('#np2-ask')); },
+    });
   };
 
   /* ── 끝 ── */

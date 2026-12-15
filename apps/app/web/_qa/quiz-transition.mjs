@@ -1,4 +1,5 @@
 // QA: 입 모양 퀴즈·랭킹전에서 문제가 바뀔 때 3D 얼굴의 재생이 문제와 맞는지 매 프레임 기록해 검사한다(영상도 남김).
+// 전환 화면은 screens/nd-step.js(.nd-step, 12-15). 덮는 중 = .nd-step.is-on 이고 아직 걷히기(is-out) 전
 // 규칙: (1) 얼굴이 재생 중일 때 재생하는 말 == 지금 문제의 말  (2) 전환 카드가 덮는 동안은 재생하지 않음  (3) 카드가 덮는 동안 남은 시간이 줄지 않음
 //       (4) 카드가 걷힌 뒤 새 재생이 처음(0.3초 안)부터  (5) 문제 번호가 1씩 늘고 카드가 450ms 이상 보임  (6) 재생 시작 전에 이전 문제 말을 재생하지 않음
 // 사용: node web/_qa/quiz-transition.mjs [--base 주소] [--route 경로] [--mode fast|normal] [--slow] [--reduce] [--n 12] [--out 폴더]
@@ -15,11 +16,11 @@ await ctx.addInitScript(() => { const S = window.SpeechRecognition || window.web
 await ctx.addInitScript(() => {
   window.__qa = { log: [], cards: [] };
   // 카드가 켜지고 꺼지는 순간을 직접 기록(프레임이 느려도 보인 시간이 정확하다)
-  new MutationObserver((ms) => { for (const m of ms) { const el = m.target; if (!el.classList?.contains('npl-trans')) continue; const on = el.classList.contains('is-on'); const L = window.__qa.cards; if (!L.length || L[L.length - 1].on !== on) L.push({ on, ts: Math.round(performance.now()), n: Number(document.querySelector('.npl-play')?.dataset.qaN || 0), word: document.querySelector('.npl-play')?.dataset.qaWord ?? '', sec: document.querySelector('[data-sec]')?.textContent ?? '', label: el.textContent.trim() }); } }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(() => { { const el = document.querySelector('.nd-step') || document.body; const on = !!document.querySelector('.nd-step.is-on:not(.is-out)'); const L = window.__qa.cards; if (!L.length || L[L.length - 1].on !== on) L.push({ on, ts: Math.round(performance.now()), n: Number(document.querySelector('.npl-play')?.dataset.qaN || 0), word: document.querySelector('.npl-play')?.dataset.qaWord ?? '', sec: document.querySelector('[data-sec]')?.textContent ?? '', label: on ? el.textContent.trim() : '' }); } }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
   const tick = () => {
-    const root = document.querySelector('.npl-play'); const pose = window.__ll3d?.pose; const card = document.querySelector('.npl-trans');
+    const root = document.querySelector('.npl-play'); const pose = window.__ll3d?.pose; const card = document.querySelector('.nd-step.is-on:not(.is-out)');
     window.__qa.log.push({ ts: Math.round(performance.now()), n: root ? Number(root.dataset.qaN) : 0, word: root?.dataset.qaWord ?? '', text: pose?.text ?? null, seq: pose?.seq ?? null, playing: !!pose?.playing, t: pose?.t ?? null,
-      card: !!card?.classList.contains('is-on'), sec: document.querySelector('[data-sec]')?.textContent ?? '', cardTxt: card?.textContent?.trim() ?? '' });
+      card: !!card, sec: document.querySelector('[data-sec]')?.textContent ?? '', cardTxt: card?.textContent?.trim() ?? '' });
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);

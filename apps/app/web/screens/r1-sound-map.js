@@ -9,7 +9,7 @@ import { josa, learnRaw, recordState, soundList, jamoCell, STATE_NAME } from './
 
 export const nd = true;
 
-const MODES = [{ value: 'listen', label: '듣기' }, { value: 'lips', label: '입 모양' }, { value: 'speak', label: '말하기' }];
+const MODES = [{ value: 'listen', label: '듣기' }, { value: 'lips', label: '독화' }, { value: 'speak', label: '말하기' }];
 const SORTS = [{ value: 'hard', label: '어려운 순' }, { value: 'easy', label: '잘하는 순' }];
 const GO = { listen: '#/practice/listen', lips: '#/practice/lipread', speak: '#/practice/speak' };
 const WORD = { listen: '정답', lips: '정답', speak: '잘 된 것' }; // '맞힌 비율'은 어려운 말(페르소나 평가 12-15)
@@ -74,7 +74,7 @@ function rowHtml(mode, s) {
 }
 
 function emptyHtml(mode) {
-  const what = { listen: '듣기', lips: '입 모양', speak: '말하기' }[mode];
+  const what = { listen: '듣기', lips: '독화', speak: '말하기' }[mode];
   return `<section class="nr-first"><h2 class="n-t-card">처음이에요</h2><p class="n-t-body">${what} 연습을 하면 소리마다 맞힌 비율이 여기에 쌓여요.</p>${nButton({ label: '첫 연습 시작', kind: 'main', href: GO[mode] })}</section>`;
 }
 

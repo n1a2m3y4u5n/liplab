@@ -13,6 +13,7 @@ import { vibrateFor } from '../learner.js';
 import { hapticOn } from '../motion.js';
 import { mountReportCorner } from '../feedback-ui.js';
 import { questionId } from '../feedback-plan.js';
+import { stepTo } from './nd-step.js';
 
 export const nd = true;
 
@@ -50,23 +51,26 @@ export function createListenQuiz({ kind, items, exit, done }) {
       preload(items.map((x) => x.play ?? x.answer));
       const speed = ctx.query.get('speed');
       if (speed) setSavedSpeed(speed);
-      let idx = 0; let judged = false; let timer = 0; let t0 = Date.now(); let hold = () => {};
+      let idx = 0; let judged = false; let timer = 0; let t0 = Date.now(); let hold = () => {}; let step = () => {};
       const player = bindPlayer(root.querySelector('#lq-player'), { text: () => items[idx].play ?? items[idx].answer, vibrate: () => buzzOn(items) });
       const offReport = mountReportCorner(root, () => ({ kind, id: questionId(kind, items[idx].answer, items.pid) })); // 구석 '이 문제 알리기'(눌렀을 때만 열림)
       const box = () => root.querySelector('#lq-answers');
       const tiles = () => [...box().querySelectorAll('.n-answer')];
 
-      const show = () => {
+      const show = ({ auto = true } = {}) => {
         const it = items[idx];
         judged = false; t0 = Date.now();
         setNProgress(root.querySelector('#lq-progress'), idx + 1, items.length);
         root.querySelector('#lq-say').textContent = idx > 0 ? `${items.length}문제 중 ${idx + 1}번째예요` : '';
         if (idx > 0) { box().outerHTML = answers(it); player.setSound(it.play ?? it.answer); }
-        if (getAutoplayEnabled()) timer = setTimeout(player.play, 250);
+        if (auto && getAutoplayEnabled()) timer = setTimeout(player.play, 250);
       };
       const next = () => {
         clearTimeout(timer); hold();
-        if (idx < items.length - 1) { idx += 1; player.stop(); show(); } else ctx.go(done);
+        player.stop();
+        // 문제 사이 전환 화면(nd-step.js): 덮인 동안 다음 문제를 그리고, 걷힐 때 소리를 낸다
+        if (idx < items.length - 1) step = stepTo({ n: idx + 2, total: items.length, swap: () => { idx += 1; show({ auto: false }); }, done: () => { if (getAutoplayEnabled()) player.play(); } });
+        else step = stepTo({ last: true, swap: () => ctx.go(done) });
       };
       const judge = (el) => {
         if (judged || !el) return;
@@ -91,7 +95,7 @@ export function createListenQuiz({ kind, items, exit, done }) {
       document.addEventListener('keydown', onKey);
       show();
       return () => {
-        clearTimeout(timer); hold(); player.destroy(); offReport();
+        clearTimeout(timer); hold(); step(); player.destroy(); offReport();
         root.removeEventListener('click', onClick);
         document.removeEventListener('keydown', onKey);
       };

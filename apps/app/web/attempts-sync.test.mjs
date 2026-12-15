@@ -13,7 +13,7 @@ logAttempt({ kind: 'listen', item: '소', chosen: '소', ok: true, options: ['�
 const mine = attemptsOfDay(new Date(new Date(t).getFullYear(), new Date(t).getMonth(), new Date(t).getDate()).getTime());
 assert.equal(mine.length, 2);
 
-const remote = { id: 'a-remote-1', v: 1, t: t - 60_000, kind: 'lips', where: '입 모양 보기', itemId: '바', shown: '바', answer: '바', picked: '파', ok: false };
+const remote = { id: 'a-remote-1', v: 1, t: t - 60_000, kind: 'lips', where: '독화', itemId: '바', shown: '바', answer: '바', picked: '파', ok: false };
 let posted = []; let gets = 0;
 const api = async (path, opts = {}) => {
   if (opts.method === 'POST') { posted.push(...opts.body.attempts); return { ok: true, data: { created: opts.body.attempts.length } }; }

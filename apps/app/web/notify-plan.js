@@ -146,9 +146,9 @@ export const POOL = [
   { id: 'w3', kind: 'weekly', title: '주간 정리', body: '이번 주 연습한 날은 {days}일. 일요일 저녁에 소리 지도를 볼까요?' },
   { id: 'w4', kind: 'weekly', title: '수고했어요', body: '이번 주 {days}일 해냈어요. 내일부터 새 한 주예요.' },
 
-  { id: 'e1', kind: 'eyes', title: '입 모양부터', body: '오늘은 입 모양을 눈으로 먼저 볼까요? 3분이면 돼요.' },
+  { id: 'e1', kind: 'eyes', title: '독화부터', body: '오늘은 입 모양을 눈으로 먼저 볼까요? 3분이면 돼요.' },
   { id: 'e2', kind: 'eyes', title: '눈으로 먼저', body: '도카의 입 모양을 따라 봐요. 소리는 그다음이에요.' },
-  { id: 'e3', kind: 'eyes', title: '대화 카드도 있어요', body: '입 모양 연습 3분, 대화 카드도 한 번 꺼내 봐요.' },
+  { id: 'e3', kind: 'eyes', title: '대화 카드도 있어요', body: '독화 연습 3분, 대화 카드도 한 번 꺼내 봐요.' },
   { id: 'v1', kind: 'severe', title: '큰 차이부터', body: '소리가 있는지 없는지부터, 큰 차이를 느껴 봐요.' },
   { id: 'v2', kind: 'severe', title: '진동으로 느껴 봐요', body: '소리 모양을 보면서 진동도 함께 느껴 봐요.' },
   { id: 'v3', kind: 'severe', title: '짧고 쉽게', body: '오늘은 짧은 소리 짝 하나만 해요. 천천히요.' },

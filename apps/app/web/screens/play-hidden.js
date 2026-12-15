@@ -8,6 +8,7 @@ import { faceSpeed } from '../nd-face.js';
 import { setSavedSpeed, getAutoplayEnabled } from '../components.js';
 import { getKnownDuration } from '../tts-play.js';
 import { haptic } from '../motion.js';
+import { stepTo, stepBusy } from './nd-step.js';
 import { HIDDEN_SCENES } from './play-gm2-data.js';
 import { stageFor, logRound } from '../curriculum.js';
 import { clearStaleToasts, getBest, saveBest, speakKo, stopSpeak, playSceneSound } from './play-gm2-common.js';
@@ -83,7 +84,7 @@ export function mount(view, ctx) {
   let mode = ctx.query.get('sound') === '0' ? 'caption' : 'sound'; // sound 소리 | caption 글 | lips 입모양
   let phase = 'start'; let step = 0; let oks = []; let missed = []; let missedNow = false;
   let state = 'find'; let picked = -1; let hint = false; // find | right | wrong
-  let face = null; let stopVoice = null; let playing = false; let timer = 0; let ro = null; let shown = ''; let gone = false;
+  let face = null; let stopVoice = null; let playing = false; let timer = 0; let ro = null; let shown = ''; let gone = false; let stepOff = () => {};
 
   const scene = () => HIDDEN_SCENES[sceneIdx];
   const target = () => scene().targets[step];
@@ -91,7 +92,7 @@ export function mount(view, ctx) {
   /** 어느 크기 그림을 쓸지. PC에서도 시작 화면과 입 모양 화면은 태블릿 그림을 쓴다 */
   const variant = () => (isPhone() ? 'm' : isPc() && mode !== 'lips' && phase === 'play' ? 'p' : 't');
   const halt = () => { stopVoice?.(); stopVoice = null; stopSpeak(); playing = false; root.querySelector('[data-np2-sound]')?.classList.remove('is-playing'); };
-  const clear = () => { clearTimeout(timer); timer = 0; halt(); face?.destroy(); face = null; ro?.disconnect(); ro = null; };
+  const clear = () => { stepOff(); clearTimeout(timer); timer = 0; halt(); face?.destroy(); face = null; ro?.disconnect(); ro = null; };
   const watch = (el, fn) => { ro?.disconnect(); ro = new ResizeObserver(() => fn()); ro.observe(el); };
 
   /* ── 시작 ── */
@@ -151,7 +152,7 @@ export function mount(view, ctx) {
       : '<p class="np2-head n-t-practice" data-np2-word></p>';
     root.innerHTML = lips
       ? `<div class="n-focus np2 np2-hidden is-lips" data-phase="play">
-          <section class="n-stage np2-look" aria-label="입 모양 보기">${topbar(top)}<div data-np2-count="side"></div>${faceBlock({ id: 'np2-face', playLabel: '입 모양 다시 보기', left: hintBtn('is-row') })}${hintBtn('is-low')}</section>${pic}`
+          <section class="n-stage np2-look" aria-label="독화">${topbar(top)}<div data-np2-count="side"></div>${faceBlock({ id: 'np2-face', playLabel: '입 모양 다시 보기', left: hintBtn('is-row') })}${hintBtn('is-low')}</section>${pic}`
       : `<div class="n-focus np2 np2-hidden is-${mode}" data-phase="play">${pic}
           <section class="np2-ctl" aria-label="소리 듣기"><div data-np2-count="side"></div><div class="np2-ctl__mid"><div data-np2-wave></div>${mid}</div><div class="np2-ctl__end">${mode === 'caption' ? nGear({ label: '듣기 설정' }) : ''}${hintBtn()}</div></section>`;
     root.firstElementChild.insertAdjacentHTML('beforeend', '<p class="sr-only" id="np2-live" role="status"></p>');
@@ -260,10 +261,15 @@ export function mount(view, ctx) {
   };
   const next = () => {
     clearTimeout(timer);
-    if (step >= 3) { done(); return; }
-    halt(); step += 1; state = 'find'; picked = -1; hint = false; missedNow = false;
-    face?.say(null, { play: false });
-    draw(); if (getAutoplayEnabled()) play();
+    if (stepBusy()) return;
+    halt();
+    // 찾을 것 사이 전환 화면(nd-step.js, '2 / 4'): 덮인 동안 다음 것을 그리고, 걷힐 때 소리를 낸다
+    const last = step >= 3;
+    stepOff = stepTo({
+      n: step + 2, total: 4, last,
+      swap: () => { if (last) { done(); return; } step += 1; state = 'find'; picked = -1; hint = false; missedNow = false; face?.say(null, { play: false }); draw(); },
+      done: () => { if (!last && getAutoplayEnabled()) play(); },
+    });
   };
 
   /* ── 끝 ── */

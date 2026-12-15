@@ -6,6 +6,7 @@
 import { nButton, nQuit, nAnswer, markAnswer, afterAnswer, nSwitchRow, esc, appear } from '../nd.js';
 import { nFacePlayer, faceSpeed } from '../nd-face.js';
 import { haptic } from '../motion.js';
+import { stepTo, stepBusy } from './nd-step.js';
 import { SITUATION_LIST } from './play-gm1-data.js';
 import { stageFor, stageTag, logRound, pickPlace, recentOf } from '../curriculum.js';
 import { TOP_CONFUSED } from './dc3-extra.js';
@@ -94,7 +95,7 @@ export function mount(root, ctx) {
   const cfg = () => getStageCfg(served + base);
   let phase = 'start'; let pool = []; let idx = 0; let served = 0; let lives = 3;
   let captionOn = false; let locked = false; let inSettings = false; let face = null; let timer = 0; let pre = '';
-  let missed = []; let hold = () => {}; let lastOk = true;
+  let missed = []; let hold = () => {}; let lastOk = true; let step = () => {};
   const noise = createAmbientNoise();
   const $ = (s) => slot.querySelector(s);
   const item = () => pool[idx % pool.length];
@@ -160,9 +161,15 @@ export function mount(root, ctx) {
   const next = () => {
     clearTimeout(timer); hold();
     if (phase !== 'play') return;
-    if (lives <= 0) { showResult(); return; }
-    idx += 1; showCustomer();
-    face.setText(item().t); face.play();
+    if (stepBusy()) return;
+    // 손님 사이 전환 화면(nd-step.js): 정해진 수가 없어 번호만. 마지막(목숨이 다함)은 '결과'
+    const last = lives <= 0;
+    face?.stop?.();
+    step = stepTo({
+      n: idx + 2, last,
+      swap: () => { if (phase !== 'play') return; if (last) { showResult(); return; } idx += 1; showCustomer(); face.setText(item().t); },
+      done: () => { if (!last && phase === 'play') face.play(); },
+    });
   };
   /** 정답을 보여 준 뒤: 맞으면 1.6초 뒤 저절로, 틀리면 '다음 문제'를 누를 때까지(nd.js afterAnswer) */
   const wait = () => { hold(); hold = afterAnswer({ ok: lastOk, host: slot.querySelector('.n-choose'), next }); };
@@ -226,7 +233,7 @@ export function mount(root, ctx) {
   if (ctx.query.get('auto') === 'play') startPlay();
 
   return () => {
-    phase = 'gone'; clear(); noise.stop(); unbind();
+    phase = 'gone'; step(); clear(); noise.stop(); unbind();
     document.removeEventListener('keydown', onKey); window.removeEventListener('resize', fit);
   };
 }

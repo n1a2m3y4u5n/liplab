@@ -33,7 +33,7 @@ export const THEMES = {
     ],
   },
   lips: {
-    key: 'lips', name: '입 모양', art: 'lips',
+    key: 'lips', name: '독화', art: 'lips',
     stages: [
       { name: '입 모양 비교', line: '두 얼굴을 나란히 놓고 비교', ...R(4, '짝'), href: () => '#/practice/lipread/compare' },
       { name: '낱말 고르기', line: '소리 없이 입만 보고 보기 4개', href: () => '#/practice/lipread' },
@@ -63,7 +63,7 @@ export const THEME_ORDER = ['listen', 'lips', 'speak', 'talk'];
 
 /** 놀이(놀이 탭). param: 놀이 주소에 붙는 단계 값 이름 */
 export const GAMES = {
-  quiz: { key: 'quiz', name: '입모양 퀴즈', href: '#/play/quiz', param: 'band', stages: [
+  quiz: { key: 'quiz', name: '독화 퀴즈', href: '#/play/quiz', param: 'band', stages: [
     { name: '천천히', line: '말 0.8배, 느려요' },
     { name: '보통 빠르기', line: '말 1배, 보통이에요' },
     { name: '빠르게', line: '말 1.2배, 빨라요' },

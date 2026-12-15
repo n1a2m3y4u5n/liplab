@@ -23,7 +23,7 @@ const ORDER = `<div class="npl-say"><span class="npl-say__first">따뜻한${NOIS
 const RIDDLE = '<div class="npl-blank">발 없는 말이<span><i></i>간다</span></div>';
 
 const CELLS = [
-  { area: 'quiz', key: 'quiz', href: '#/play/quiz', name: '입모양 퀴즈', desc: ['60초 동안 입모양만 보고 맞혀요'], wide: true, pic: `<svg class="npl-onlyphone"${quizPhone.slice(4)}${QUIZ_ART(350).replace('<svg', '<svg class="npl-notphone"').replace('xMinYMax', 'xMinYMin')}` },
+  { area: 'quiz', key: 'quiz', href: '#/play/quiz', name: '독화 퀴즈', desc: ['60초 동안 입모양만 보고 맞혀요'], wide: true, pic: `<svg class="npl-onlyphone"${quizPhone.slice(4)}${QUIZ_ART(350).replace('<svg', '<svg class="npl-notphone"').replace('xMinYMax', 'xMinYMin')}` },
   { area: 'route', key: 'route', href: '#/play/route', name: '길 찾기', desc: ['안내를 보고', '건물을 찾아요'], pic: ROUTE },
   { area: 'twenty', key: 'twenty', href: '#/play/twenty', name: '스무고개', desc: ['물어보며', '답을 좁혀요'], pic: TWENTY },
   { area: 'hidden', key: 'hidden', href: '#/play/hidden', name: '소리 숨은그림', desc: ['소리 나는', '물건을 찾아요'], pic: HIDDEN },

@@ -6,6 +6,7 @@
 import { nQuit, nProgress, setNProgress, nRound, nButton, nIcon, nDone, nBars, appear, esc } from '../nd.js';
 import { toast } from '../components.js';
 import { haptic, setRecording } from '../motion.js';
+import { stepTo, stepBusy } from './nd-step.js';
 import { openMic } from '../speak-rec.js';
 import { beginSession, logAttempt, finishSession } from '../learn-store.js';
 import { logRound, readRounds } from '../curriculum.js';
@@ -101,7 +102,7 @@ export function mount(root, ctx) {
   const preview = !!ctx.query.get('show'); // 사진용 미리 보기는 기록하지 않는다
   let list = roundPatterns(roundNo());
   let results = []; // [{ i, p, res }]
-  let idx = 0; let st = 'ready'; let gone = false; let opening = false;
+  let idx = 0; let st = 'ready'; let gone = false; let opening = false; let step = () => {};
   let ac = null; let an = null; let stream = null; let buf = null; let raf = 0; let demoStop = null;
   let seg = null; let t0 = 0; let lastSound = 0; let hintShown = false; let holdOn = 0; let handSegs = []; let mode = 'mic';
   beginSession('speak');
@@ -246,15 +247,23 @@ export function mount(root, ctx) {
   };
 
   const next = () => {
+    if (stepBusy()) return;
     stopDemo(); haptic('select');
-    if (idx >= list.length - 1) { done(); return; }
-    idx += 1;
-    setNProgress($('#nrhy-progress'), idx + 1, list.length);
-    $('#nrhy-name').innerHTML = cueText(list[idx], 0);
-    $('#nrhy-stage').innerHTML = barsHTML(list[idx]);
-    appear($('#nrhy-name')); appear($('#nrhy-stage'));
-    setAct(mode === 'hand' ? 'hand' : 'ready');
-    if (mode === 'hand') startHand();
+    // 박자 사이 전환 화면(nd-step.js): 덮인 동안 다음 박자를 그리고, 걷힐 때 손 박자를 시작한다
+    const last = idx >= list.length - 1;
+    step = stepTo({
+      n: idx + 2, total: list.length, last,
+      swap: () => {
+        if (gone) return;
+        if (last) { done(); return; }
+        idx += 1;
+        setNProgress($('#nrhy-progress'), idx + 1, list.length);
+        $('#nrhy-name').innerHTML = cueText(list[idx], 0);
+        $('#nrhy-stage').innerHTML = barsHTML(list[idx]);
+        setAct(mode === 'hand' ? 'hand' : 'ready');
+      },
+      done: () => { if (!gone && !last && mode === 'hand') startHand(); },
+    });
   };
 
   /* 판 끝: 같은 화면에서 결과(연습 완료와 같은 모양) */
@@ -304,7 +313,7 @@ export function mount(root, ctx) {
   if (show === 'done') { results.push({ i: 0, p: list[0], res: judgePattern(list[0], [1250]) }, { i: 1, p: list[1], res: judgePattern(list[1], [420, 600]) }, { i: 2, p: list[2], res: judgePattern(list[2], [400, 1000, 400]) }); done(); }
 
   return () => {
-    gone = true; stopLoop(); stopDemo(); closeMic();
+    gone = true; step(); stopLoop(); stopDemo(); closeMic();
     root.removeEventListener('click', onClick);
     document.removeEventListener('keydown', onKeyDown); document.removeEventListener('keyup', onKeyUp);
     window.removeEventListener('blur', onUp);

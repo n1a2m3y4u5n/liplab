@@ -11,7 +11,7 @@ const WEEKS = 8;
 const DAY = 86400000;
 const KINDS = [
   { id: 'listen', label: '듣기', href: '#/practice/listen' },
-  { id: 'lips', label: '입 모양', href: '#/practice/lipread' },
+  { id: 'lips', label: '독화', href: '#/practice/lipread' },
   { id: 'speak', label: '말하기', href: '#/practice/speak' },
   { id: 'talk', label: '대화', href: '#/practice/situation' },
 ];

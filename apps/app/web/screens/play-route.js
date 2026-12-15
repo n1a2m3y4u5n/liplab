@@ -5,6 +5,7 @@ import { nAnswer, markAnswer, afterAnswer, appear } from '../nd.js';
 import { stageFor, logRound } from '../curriculum.js';
 import { getAutoplayEnabled } from '../components.js';
 import { haptic } from '../motion.js';
+import { stepTo, stepBusy } from './nd-step.js';
 import { WAYFINDING_ITEMS } from './play-gm2-data.js';
 import { getGameRankRecord, saveGameRankResult } from './play-rank-data.js';
 import { clearStaleToasts, getBest, saveBest, pickSessionItems } from './play-gm2-common.js';
@@ -124,8 +125,8 @@ export function mount(view, ctx) {
   let startedAt = 0; let sec = 0; let face = null; let timer = 0; let tick = 0;
 
   const silent = () => rank || how === 'lips';
-  let hold = () => {};
-  const clear = () => { hold(); clearTimeout(timer); clearInterval(tick); timer = 0; tick = 0; face?.destroy(); face = null; };
+  let hold = () => {}; let step = () => {};
+  const clear = () => { hold(); step(); clearTimeout(timer); clearInterval(tick); timer = 0; tick = 0; face?.destroy(); face = null; };
   const score = () => oks.filter(Boolean).length;
   const note = () => `${idx + 1}/${total} · ${Math.floor(sec)}초`;
 
@@ -170,7 +171,7 @@ export function mount(view, ctx) {
       textLabel: rank ? '' : '안내 글 보기', textOn: () => show, onText: (on) => { show = on; guide(); },
     });
     draw();
-    if (rank) tick = setInterval(() => { sec = (performance.now() - startedAt) / 1000; root.querySelectorAll('[data-np2-note]').forEach((el) => { el.textContent = note(); }); }, 250);
+    if (rank) tick = setInterval(() => { if (stepBusy()) return; sec = (performance.now() - startedAt) / 1000; root.querySelectorAll('[data-np2-note]').forEach((el) => { el.textContent = note(); }); }, 250);
   };
   const guide = () => {
     const [a, b] = items[idx].steps; const on = show || judged;
@@ -212,9 +213,15 @@ export function mount(view, ctx) {
   };
   const next = () => {
     clearTimeout(timer); hold();
-    if (idx + 1 >= total) { done(); return; }
-    idx += 1; judged = false; face.say(null, { play: false }); draw();
-    if (getAutoplayEnabled()) face.play();
+    if (stepBusy()) return;
+    // 문제 사이 전환 화면(nd-step.js). 덮는 동안 걸린 시간은 랭킹전 시간에 넣지 않는다
+    const last = idx + 1 >= total; const t = performance.now();
+    face?.stop();
+    step = stepTo({
+      n: idx + 2, total, last,
+      swap: () => { if (last) { startedAt += performance.now() - t; done(); return; } idx += 1; judged = false; face?.say(null, { play: false }); draw(); },
+      done: () => { if (last) return; startedAt += performance.now() - t; if (getAutoplayEnabled()) face?.play(); },
+    });
   };
 
   /* ── 끝 ── */

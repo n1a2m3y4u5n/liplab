@@ -6,6 +6,7 @@ import { nQuit, nProgress, setNProgress, nRound, nButton, nIcon, appear, esc } f
 import { nFacePlayer, bindFace } from '../nd-face.js';
 import { toast } from '../components.js';
 import { haptic, setRecording } from '../motion.js';
+import { stepTo, stepBusy } from './nd-step.js';
 import { SPEAK_SESSION_ITEMS } from './practice-extra.js';
 import { stop as stopTts, preload, getKnownDuration } from '../tts-play.js';
 import { openMic, startRecording, toWav16k, pitchPath, checkSentence, voiceSnapshot, RETRY_WAIT_MS, RETRY_MAX } from '../speak-rec.js';
@@ -175,7 +176,7 @@ function trimQuiet(samples) {
 
 export function mount(root, ctx) {
   const $ = (s) => root.querySelector(s);
-  let idx = 0; let st = 'ready'; let gone = false; let seq = 0; let told = false; let opening = false;
+  let idx = 0; let st = 'ready'; let gone = false; let seq = 0; let told = false; let opening = false; let step = () => {};
   let rec = null; let offPitch = null; let levels = [];
   let take = null; // 지금 문장에서 마지막으로 말한 것 { entry, ms, result, logged }
   let audio = null;
@@ -314,17 +315,24 @@ export function mount(root, ctx) {
   };
 
   const next = () => {
+    if (stepBusy()) return;
     quiet(); commit(take); take = null; seq += 1;
     haptic('select');
-    if (idx >= ITEMS.length - 1) { ctx.go(speakLog.length ? '#/practice/complete?from=speak' : '#/practice'); return; }
-    idx += 1;
-    const it = ITEMS[idx];
-    setNProgress($('#nspk-progress'), idx + 1, ITEMS.length);
-    $('#nspk-line').innerHTML = lineHTML(it);
-    $('#nspk-board').innerHTML = chartHTML(it);
-    appear($('#nspk-line')); appear($('#nspk-board'));
-    face.setText(textOf(it));
-    setAct(st === 'nomic' ? 'nomic' : 'ready');
+    // 문장 사이 전환 화면(nd-step.js): 덮인 동안 다음 문장을 그린다
+    if (idx >= ITEMS.length - 1) { step = stepTo({ last: true, swap: () => ctx.go(speakLog.length ? '#/practice/complete?from=speak' : '#/practice') }); return; }
+    step = stepTo({
+      n: idx + 2, total: ITEMS.length,
+      swap: () => {
+        if (gone) return;
+        idx += 1;
+        const it = ITEMS[idx];
+        setNProgress($('#nspk-progress'), idx + 1, ITEMS.length);
+        $('#nspk-line').innerHTML = lineHTML(it);
+        $('#nspk-board').innerHTML = chartHTML(it);
+        face.setText(textOf(it));
+        setAct(st === 'nomic' ? 'nomic' : 'ready');
+      },
+    });
   };
   const micOn = async () => {
     haptic('select');
@@ -360,7 +368,7 @@ export function mount(root, ctx) {
   }
 
   return () => {
-    gone = true; seq += 1; offReport();
+    gone = true; seq += 1; step(); offReport();
     commit(take);
     setRecording(false);
     offPitch?.();

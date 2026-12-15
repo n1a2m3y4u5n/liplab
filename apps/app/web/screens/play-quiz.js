@@ -28,7 +28,7 @@ function shufflePool(items) {
 // 단계(docs/app/curriculum-ui.md): 문항 b(1~4)는 말 빠르기와 짝 → 1 천천히 · 2 보통 · 3 빠르게. 얼굴 빠르기도 단계에 맞춘다
 const STAGE_RATE = [0.8, 1, 1.2];
 const startHtml = (best, stage) => playStart({
-  title: '입모양 퀴즈', exit: EXIT, art: QUIZ_ART(330), h: 432, ht: 700, under: `<p class="npl-stagetag n-t-body-b">${esc(stageTag('quiz', stage))}</p>`,
+  title: '독화 퀴즈', exit: EXIT, art: QUIZ_ART(330), h: 432, ht: 700, under: `<p class="npl-stagetag n-t-body-b">${esc(stageTag('quiz', stage))}</p>`,
   parts: [
     `<div class="npl-clock"><span class="npl-clock__sec">60초</span>${nTicks(60)}</div>`,
     best > 0 ? nBest({ label: '내 최고 기록', value: `${best}개` }) : '',
@@ -57,7 +57,7 @@ export function mount(root, ctx) {
       best: prev ? `${isNew ? '지난' : '내'} 최고 기록 ${prev}개` : '', bestShort: prev && isNew ? `지난 최고 ${prev}개` : '',
       art: nScoreBars({ score, best: prev, prev: isNew ? prev : 0 }),
       sideTitle: rows.length ? (missed.length ? '어려웠던 낱말' : '이번에 맞힌 낱말') : '',
-      side: rows.length ? nWords(rows, { kind: '입모양 퀴즈' }) : '',
+      side: rows.length ? nWords(rows, { kind: '독화 퀴즈' }) : '',
       actions: [{ label: '한 판 더 하기', id: 'gq-retry' }, { label: '나가기', href: EXIT }],
     });
     window.scrollTo(0, 0);
