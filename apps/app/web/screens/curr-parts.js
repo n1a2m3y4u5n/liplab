@@ -169,9 +169,9 @@ export function bindCurr(host, { get, set, onGo }) {
   return () => host.removeEventListener('click', onClick);
 }
 
-/** 놀이 칸 아래 작은 눈금(지금 단계까지 채움). 기록이 적으면 빈 눈금 */
-export function gameTicks(total, at) {
-  return `<span class="ncu-gtick" aria-hidden="true">${Array.from({ length: total }, (_, i) => `<i${i < at ? ' class="is-on"' : ''}></i>`).join('')}</span>`;
+/** 놀이 칸 아래 작은 눈금 — 사장님 지시(12-15)로 연습·놀이 모두 뺐다. 부르는 곳이 남아 있어도 아무것도 그리지 않는다 */
+export function gameTicks() {
+  return '';
 }
 
 /**
