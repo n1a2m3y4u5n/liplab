@@ -106,32 +106,34 @@ function weakBox(title) {
  * 화면이 열리면 서버 값을 새로 받고, 달라졌을 때만 이 칸 하나를 바꾼다(그 사이 자리는 받아 둔 값이 차지한다).
  * 아직 안 했거나 인터넷이 없으면 한 줄 칸('한 판 하기', 랭킹전 입구로). 계산이 실패해도 그 한 줄. */
 const score = (n) => `${n}개`;
-function boardRow(r, alone) {
-  const rank = alone ? '' : `<span class="nt-board__rank num">${r.rank ? `${r.rank}위` : '–'}</span>`;
-  return `<span class="nt-board__row${r.me ? ' is-me' : ''}">${rank}<span class="nt-board__name">${esc(r.name)}</span><span class="nt-board__score num">${alone ? '최고 ' : ''}${score(r.score)}</span></span>`;
-}
+/* 순위판은 사람 수와 상관없이 늘 여섯 줄(위 다섯 + 내 줄)로 같은 크기.
+ * 같이 겨루는 사람이 적으면(서비스 초기) 있는 사람만 보이고 남는 자리는 '빈자리'. 지어낸 별명·점수는 넣지 않는다(실제 사람 기록으로 읽히지 않게). */
+const SLOTS = 6;
+const line = ({ rank, name, score: sc, me, blank }) => `<span class="nt-board__row${me ? ' is-me' : ''}${blank ? ' is-blank' : ''}"><span class="nt-board__rank num">${rank ? `${rank}위` : '–'}</span><span class="nt-board__name">${esc(name)}</span><span class="nt-board__score num">${sc == null ? '' : typeof sc === 'number' ? score(sc) : esc(sc)}</span></span>`;
 function rankRow(state) {
   const b = state === 'offline' ? { kind: 'offline', rows: [] } : todayBoard();
-  if (b.kind === 'board' || b.kind === 'alone') {
-    const alone = b.kind === 'alone';
-    const said = alone ? `나 최고 ${score(b.rows[0].score)}. 겨룰 사람이 생기면 순위가 보여요`
-      : b.rows.map((r) => `${r.rank ? `${r.rank}위` : '순위 없음'} ${r.name} ${score(r.score)}`).join(', ');
-    return `<a class="nt-board" data-kind="${b.kind}" href="#/rank/board" aria-label="${esc(`이번 주 ${b.league} 순위. ${said}. 전체 순위 보기`)}">`
-      + `<span class="nt-board__head" aria-hidden="true"><span class="nt-board__league n-t-body-b">이번 주 ${esc(b.league)}</span><span class="nt-board__all n-t-sub-b">전체 순위${nIcon('more', { cls: 'nt-board__more' })}</span></span>`
-      + `<span class="nt-board__rows" aria-hidden="true">${b.rows.map((r) => boardRow(r, alone)).join('')}${alone ? '<span class="nt-board__note">겨룰 사람이 생기면 순위가 보여요</span>' : ''}</span></a>`;
+  const rows = b.rows || [];
+  const others = rows.filter((r) => !r.me);
+  const realMe = rows.find((r) => r.me);
+  const ready = b.kind === 'ready' || b.kind === 'none' || b.kind === 'offline' || !realMe;
+  const myRow = ready ? { rank: null, name: '나', score: '아직 안 했어요', me: true } : { ...realMe, rank: b.kind === 'alone' ? null : realMe.rank, score: b.kind === 'alone' ? `최고 ${score(realMe.score)}` : realMe.score };
+  const sample = others.length === 0;
+  let list;
+  {
+    const top = rows.filter((r) => r.rank).sort((x, y) => x.rank - y.rank);
+    const meIn = top.slice(0, SLOTS).some((r) => r.me);
+    const head = meIn ? top.slice(0, SLOTS) : top.filter((r) => !r.me).slice(0, SLOTS - 1);
+    const blanks = Array.from({ length: Math.max(0, SLOTS - head.length - (meIn ? 0 : 1)) }, () => ({ rank: null, name: '빈자리', score: null, blank: true }));
+    list = meIn ? [...head, ...blanks] : [...head, ...blanks, myRow];
   }
-  if (b.kind === 'ready') {
-    // 이번 주에 아직 안 했어도 순위판 모양 그대로: 내 리그 위 3명 + 내 줄('아직 안 했어요 · 한 판 하기'), 누르면 랭킹전
-    const said = b.rows.length ? b.rows.map((r) => `${r.rank}위 ${r.name} ${score(r.score)}`).join(', ') : '아직 이번 주 기록이 없어요';
-    return `<a class="nt-board" data-kind="ready" href="#/rank" aria-label="${esc(`이번 주 ${b.league} 순위. ${said}. 나는 아직 안 했어요. 한 판 하기`)}">`
-      + `<span class="nt-board__head" aria-hidden="true"><span class="nt-board__league n-t-body-b">이번 주 ${esc(b.league)}</span><span class="nt-board__all n-t-sub-b">한 판 하기${nIcon('more', { cls: 'nt-board__more' })}</span></span>`
-      + `<span class="nt-board__rows" aria-hidden="true">${b.rows.map((r) => boardRow(r, false)).join('')}${b.rows.length ? '' : '<span class="nt-board__note">이번 주 첫 기록을 세워 보세요</span>'}`
-      + `<span class="nt-board__row is-me"><span class="nt-board__rank num">–</span><span class="nt-board__name">나</span><span class="nt-board__score">아직 안 했어요</span></span></span></a>`;
-  }
-  // 두 조각: 한 줄에 들어가면 가운뎃점으로 잇고, 모자라면 점 없이 두 줄로(점은 CSS가 둘째 조각 앞에 그린다)
-  const two = (a, c) => `<span class="nt-rank__k">${a}</span><span class="nt-rank__k">${c}</span>`;
-  const text = b.kind === 'none' ? two('이번 주 랭킹전', '한 판 하기') : '랭킹전 한 판 하기';
-  return `<a class="nt-rank" data-kind="${b.kind}" href="#/rank"><span class="nt-rank__t n-t-body-b">${text}</span>${nIcon('more', { cls: 'nt-rank__more' })}</a>`;
+  const league = b.league || '새싹 리그';
+  const href = ready ? '#/rank' : '#/rank/board';
+  const act = ready ? '한 판 하기' : '전체 순위';
+  const said = `${sample ? '아직 함께 겨룬 사람이 없어요. ' : ''}이번 주 ${league}. ${list.filter((r) => !r.blank).map((r) => `${r.rank ? `${r.rank}위` : ''} ${r.name} ${r.score ?? ''}`).join(', ')}. ${act}`;
+  return `<a class="nt-board${sample ? ' is-sample' : ''}" data-kind="${b.kind}" href="${href}" aria-label="${esc(said)}">`
+    + `<span class="nt-board__head" aria-hidden="true"><span class="nt-board__league n-t-body-b">이번 주 ${esc(league)}</span><span class="nt-board__all n-t-sub-b">${act}${nIcon('more', { cls: 'nt-board__more' })}</span></span>`
+    + `${sample ? '<span class="nt-board__note nt-board__first" aria-hidden="true">이번 주 첫 기록을 세워 보세요</span>' : ''}`
+    + `<span class="nt-board__rows" aria-hidden="true">${list.map(line).join('')}</span></a>`;
 }
 /* 내 문의 목록(답 왔는지만 보면 되는 id·상태·바뀐 때)을 기기에 적어 둔다: 오늘 탭을 그릴 때 기다리지 않고 쓴다 */
 // 계정마다 따로(같은 기기에서 다른 사람이 로그인해도 남의 '답이 왔어요'가 보이지 않게)
@@ -271,7 +273,7 @@ export function mount(root, ctx) {
   }
   // 랭킹전 순위판: 서버 값이 새로 오면 이 칸만 바꾼다(같으면 그대로 → 흔들림 없음)
   const paintRank = () => {
-    const el = root.querySelector('.nt-today__act > .nt-board, .nt-today__act > .nt-rank'); if (!el || !alive) return;
+    const el = root.querySelector('.nt-today__act > .nt-board'); if (!el || !alive) return;
     const t = document.createElement('div'); t.innerHTML = rankRow(stateOf(ctx));
     const next = t.firstElementChild; if (next && next.outerHTML !== el.outerHTML) el.replaceWith(next);
   };
