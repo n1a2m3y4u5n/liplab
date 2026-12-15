@@ -6,6 +6,7 @@ import { stageFor, logRound } from '../curriculum.js';
 import { getAutoplayEnabled } from '../components.js';
 import { haptic } from '../motion.js';
 import { stepTo, stepBusy } from './nd-step.js';
+import { isGateOpen, whenGateClear } from '../loading.js';
 import { WAYFINDING_ITEMS } from './play-gm2-data.js';
 import { getGameRankRecord, saveGameRankResult } from './play-rank-data.js';
 import { clearStaleToasts, getBest, saveBest, pickSessionItems } from './play-gm2-common.js';
@@ -171,7 +172,8 @@ export function mount(view, ctx) {
       textLabel: rank ? '' : '안내 글 보기', textOn: () => show, onText: (on) => { show = on; guide(); },
     });
     draw();
-    if (rank) tick = setInterval(() => { if (stepBusy()) return; sec = (performance.now() - startedAt) / 1000; root.querySelectorAll('[data-np2-note]').forEach((el) => { el.textContent = note(); }); }, 250);
+    const t0 = startedAt; whenGateClear().then(() => { if (startedAt === t0) startedAt = performance.now(); }); // 얼굴 로딩 화면이 걷힌 때부터 잰다
+    if (rank) tick = setInterval(() => { if (stepBusy() || isGateOpen()) return; sec = (performance.now() - startedAt) / 1000; root.querySelectorAll('[data-np2-note]').forEach((el) => { el.textContent = note(); }); }, 250);
   };
   const guide = () => {
     const [a, b] = items[idx].steps; const on = show || judged;

@@ -7,6 +7,7 @@ import { haptic } from '../motion.js';
 import { stepTo } from './nd-step.js';
 import { RANK_SEASON } from '../data.js';
 import { isExhibit } from '../exhibit.js';
+import { isGateOpen } from '../loading.js';
 import { RANK_LEAGUES, RANK_SET_ITEMS } from './play-gm1-data.js';
 import { getSavedCardSet, saveWordToCards, setRankLastScore, setRankHardWords } from './play-gm1-shared.js';
 import {
@@ -393,7 +394,7 @@ export function runLipQuiz(slot, { items, calm = false, loop = false, startSec =
     timer = setTimeout(next, ok ? OK_MS : MISS_MS);
   };
   const tick = setInterval(() => {
-    if (over || review || inSettings || trans) return;
+    if (over || review || inSettings || trans || isGateOpen()) return; // 얼굴 로딩 화면이 덮고 있는 동안은 시간이 가지 않는다
     sec = Math.max(0, sec - 1); paintTime();
     if (sec === 0) finish();
   }, 1000);

@@ -126,6 +126,174 @@ function blinkOpen(T, times) {
   return 1;
 }
 
+
+/**
+ * 물 차오름 장면(캔버스). 첫 로딩 화면과 '다 불러온 뒤 들어가는' 로딩 화면이 같이 쓴다.
+ * frame(dt, T, f, cover): f(0~1) = 물이 찬 정도, cover(0~1) = 다 찬 뒤 화면을 덮는 정도.
+ */
+function createWaterScene(canvas, { reduced = false } = {}) {
+  const ctx = canvas.getContext('2d');
+  let W = 0; let H = 0; let dpr = 1;
+  const rand = rng(1207);
+  const bubbles = [];
+  const drops = [];
+  let acc = 0;
+  const BLINK = [0.68, 1.52];
+
+  const resize = () => {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+  window.addEventListener('resize', resize);
+
+  const fillLevel = (f) => lerp(0.86 * H, 0.44 * H, clamp(f, 0, 1));
+  const levelOf = (f, cover) => lerp(fillLevel(f), -0.22 * H, clamp(cover, 0, 1));
+  const frontY = (x, t, lv) => lv + 6.5 * Math.sin(((x - 75 * t) * TAU) / 230) + 2.2 * Math.sin(((x + 38 * t) * TAU) / 97 + 1.3);
+  const backY = (x, t, lv) => lv - 10 + 8 * Math.sin(((x + 44 * t) * TAU) / 320 + 2) + 2.4 * Math.sin(((x - 30 * t) * TAU) / 130 + 0.4);
+
+  const wavePath = (fn, t, lv) => {
+    const p = new Path2D();
+    p.moveTo(-2, H + 2);
+    for (let x = -2; x <= W + 8; x += 8) p.lineTo(x, fn(x, t, lv));
+    p.lineTo(W + 8, H + 2);
+    p.closePath();
+    return p;
+  };
+
+  const step = (dt, t, f, cover) => {
+    const rate = cover <= 0 ? 10 + 8 * f : 5;
+    const lv = levelOf(f, cover);
+    acc += rate * dt;
+    while (acc >= 1) {
+      acc -= 1;
+      if (bubbles.length < 56) {
+        const r = 2.5 + 11 * Math.pow(rand(), 2);
+        const y0 = rand() < 0.5 ? H + r + rand() * 12 : Math.min(H + r, lv + 26 + rand() * 150);
+        bubbles.push({ x0: 14 + rand() * (W - 28), x: 0, y: y0, r, r0: r, vy: 80 + r * 9 + rand() * 30, ph: rand() * TAU, wf: 1.8 + rand() * 2.2, wa: 1.5 + rand() * 3.5, age: 0, pop: -1, py: 0 });
+      }
+    }
+    for (let i = bubbles.length - 1; i >= 0; i--) {
+      const b = bubbles[i];
+      if (b.pop >= 0) {
+        b.pop += dt;
+        if (b.pop > 0.22) bubbles.splice(i, 1);
+        continue;
+      }
+      b.age += dt;
+      b.y -= b.vy * dt;
+      b.r = b.r0 * (1 + 0.12 * Math.min(1, b.age / 3));
+      b.x = b.x0 + Math.sin(b.age * b.wf + b.ph) * b.wa;
+      const lim = frontY(b.x, t, lv);
+      if (b.y - b.r * 0.55 <= lim) {
+        b.pop = 0; b.py = b.y;
+        if (b.r0 >= 4.5) {
+          for (let k = 0; k < 2; k++) {
+            drops.push({ x: b.x + (rand() - 0.5) * b.r, y: lim, vx: (rand() - 0.5) * 70, vy: -(70 + rand() * 80), r: 1.4 + rand() * 1.3, age: 0 });
+          }
+        }
+      }
+    }
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const d = drops[i];
+      d.age += dt; d.vy += 500 * dt; d.x += d.vx * dt; d.y += d.vy * dt;
+      if (d.age > 0.4) drops.splice(i, 1);
+    }
+  };
+
+  const draw = (t, f, cover) => {
+    const pal = readPalette();
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, W, H);
+    const lv = levelOf(f, cover);
+    const fl = fillLevel(f);
+
+    const gb = ctx.createLinearGradient(0, lv - 10, 0, lv + 320);
+    gb.addColorStop(0, rgba(pal.tone(0.64), 0.92));
+    gb.addColorStop(1, rgba(pal.tone(0.46), 0.92));
+    ctx.fillStyle = gb;
+    ctx.fill(wavePath(backY, t, lv));
+
+    const cx = W / 2;
+    const s = window.matchMedia('(min-width: 1024px) and (orientation: landscape), (min-width: 1367px)').matches ? 0.84 : 0.72;
+    const surf = frontY(cx, t, fl);
+    const slope = (frontY(cx + 18, t, fl) - frontY(cx - 18, t, fl)) / 36;
+    const bob = reduced ? 0 : Math.sin(t * 2.3) * 3;
+    const by = surf + 0.16 * 192 * s + bob;
+    const rot = Math.atan(slope) * 0.9 + (reduced ? 0 : Math.sin(t * 1.7 + 0.5) * 0.025);
+    const breathe = reduced ? 0 : 0.014 * Math.sin(t * 2.3 + 1);
+    if (BODY_PATH) drawDoka(ctx, pal, cx, by, s, { rot, sx: 1 + breathe, sy: 1 - breathe, open: reduced ? 1 : blinkOpen(t, BLINK) });
+
+    const gf = ctx.createLinearGradient(0, lv - 8, 0, lv + 420);
+    const fa = 0.88 + 0.12 * clamp(cover, 0, 1);
+    gf.addColorStop(0, rgba(pal.tone(0.46), fa));
+    gf.addColorStop(1, rgba(pal.tone(0.32), fa));
+    ctx.fillStyle = gf;
+    ctx.fill(wavePath(frontY, t, lv));
+
+    ctx.beginPath();
+    for (let x = -2; x <= W + 8; x += 8) {
+      const y = frontY(x, t, lv);
+      if (x === -2) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+    ctx.lineWidth = 2; ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    if (!reduced) {
+      ctx.lineWidth = 1.6;
+      for (const b of bubbles) {
+        ctx.beginPath();
+        if (b.pop < 0) {
+          ctx.arc(b.x, b.y, b.r, 0, TAU);
+          ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.stroke();
+        } else {
+          const e = b.pop / 0.22;
+          ctx.globalAlpha = 1 - e;
+          ctx.arc(b.x, b.py, b.r * (1 + 0.85 * (1 - (1 - e) * (1 - e))), 0, TAU);
+          ctx.strokeStyle = rgba(pal.tone(0.22), 0.85); ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+      }
+      ctx.fillStyle = rgba(pal.tone(0.42));
+      for (const d of drops) {
+        ctx.globalAlpha = 1 - d.age / 0.4;
+        ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, TAU); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+  };
+
+  return {
+    frame(dt, t, f, cover = 0) {
+      if (!reduced) step(dt, t, f, cover);
+      draw(t, f, cover);
+    },
+    /** 미리 몇 틱 채워서 시작하자마자 물속 기포가 보이게 */
+    prime(f = 0) { if (!reduced) for (let i = 0; i < 40; i++) step(1 / 60, 0, f, 0); },
+    destroy() { window.removeEventListener('resize', resize); },
+  };
+}
+
+function overlayMarkup({ phrase, pct, skip }) {
+  return `
+      <canvas class="loading-overlay__cv" aria-hidden="true"></canvas>
+      <div class="loading-overlay__head">
+        <div class="loading-overlay__brand"><img class="loading-overlay__logo" src="./brand/lockup-ko.svg" alt="립랩" /></div>
+        <p class="loading-overlay__phrase">${phrase}</p>
+        <div class="loading-overlay__pct num" role="progressbar" aria-label="준비 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}">
+          <span data-pct>${pct}</span><span class="loading-overlay__unit">%</span>
+        </div>
+      </div>
+      <button type="button" class="loading-overlay__skip" data-skip${skip ? '' : ' hidden'}>바로 들어가기</button>
+    `;
+}
+
 /**
  * 첫 로딩 화면을 보여 주고 끝나면 resolve한다.
  * @param {object} [o]
@@ -134,7 +302,7 @@ function blinkOpen(T, times) {
  */
 export function showLoading({ fillSec = 1.8, coverSec = 0.55 } = {}) {
   return new Promise((resolve) => {
-    const existing = document.querySelector('.loading-overlay');
+    const existing = document.querySelector('.loading-overlay:not(.loading-overlay--gate)');
     if (existing) existing.remove();
 
     const reduced = reducedMotion();
@@ -143,168 +311,20 @@ export function showLoading({ fillSec = 1.8, coverSec = 0.55 } = {}) {
     wrap.setAttribute('role', 'status');
     wrap.setAttribute('aria-live', 'polite');
     wrap.setAttribute('aria-label', '립랩 불러오는 중');
-    wrap.innerHTML = `
-      <canvas class="loading-overlay__cv" aria-hidden="true"></canvas>
-      <div class="loading-overlay__head">
-        <div class="loading-overlay__brand"><img class="loading-overlay__logo" src="./brand/lockup-ko.svg" alt="립랩" /></div>
-        <p class="loading-overlay__phrase">오늘 연습을 준비하고 있어요</p>
-        <div class="loading-overlay__pct num" role="progressbar" aria-label="준비 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${reduced ? 50 : 0}">
-          <span data-pct>${reduced ? 50 : 0}</span><span class="loading-overlay__unit">%</span>
-        </div>
-      </div>
-      <button type="button" class="loading-overlay__skip" data-skip>바로 들어가기</button>
-    `;
+    wrap.innerHTML = overlayMarkup({ phrase: '오늘 연습을 준비하고 있어요', pct: reduced ? 50 : 0, skip: true });
     document.body.appendChild(wrap);
 
-    const canvas = wrap.querySelector('canvas');
-    const ctx = canvas.getContext('2d');
+    const scene = createWaterScene(wrap.querySelector('canvas'), { reduced });
     const numEl = wrap.querySelector('[data-pct]');
     const barEl = wrap.querySelector('[role="progressbar"]');
-    let W = 0; let H = 0; let dpr = 1;
     let raf = 0; let done = false; let T = 0; let last = 0;
-    const rand = rng(1207);
-    const bubbles = [];
-    const drops = [];
-    let acc = 0;
-    const BLINK = [0.68, 1.52];
     const total = fillSec + coverSec;
-
-    const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = window.innerWidth;
-      H = window.innerHeight;
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-    window.addEventListener('resize', resize);
-
-    const fillLevel = (t) => (reduced ? lerp(0.86 * H, 0.44 * H, 0.5) : lerp(0.86 * H, 0.44 * H, easeIO(t / fillSec)));
-    const level = (t) => (reduced ? fillLevel(t) : lerp(fillLevel(t), -0.22 * H, easeIO((t - fillSec) / coverSec)));
-    const frontY = (x, t, lv) => lv + 6.5 * Math.sin(((x - 75 * t) * TAU) / 230) + 2.2 * Math.sin(((x + 38 * t) * TAU) / 97 + 1.3);
-    const backY = (x, t, lv) => lv - 10 + 8 * Math.sin(((x + 44 * t) * TAU) / 320 + 2) + 2.4 * Math.sin(((x - 30 * t) * TAU) / 130 + 0.4);
-
-    const wavePath = (fn, t, lv) => {
-      const p = new Path2D();
-      p.moveTo(-2, H + 2);
-      for (let x = -2; x <= W + 8; x += 8) p.lineTo(x, fn(x, t, lv));
-      p.lineTo(W + 8, H + 2);
-      p.closePath();
-      return p;
-    };
-
-    const step = (dt, t) => {
-      const p = easeIO(t / fillSec);
-      const rate = t < fillSec + 0.25 ? 10 + 8 * p : 5;
-      acc += rate * dt;
-      while (acc >= 1) {
-        acc -= 1;
-        if (bubbles.length < 56) {
-          const r = 2.5 + 11 * Math.pow(rand(), 2);
-          const lv = level(t);
-          const y0 = rand() < 0.5 ? H + r + rand() * 12 : Math.min(H + r, lv + 26 + rand() * 150);
-          bubbles.push({ x0: 14 + rand() * (W - 28), x: 0, y: y0, r, r0: r, vy: 80 + r * 9 + rand() * 30, ph: rand() * TAU, wf: 1.8 + rand() * 2.2, wa: 1.5 + rand() * 3.5, age: 0, pop: -1, py: 0 });
-        }
-      }
-      for (let i = bubbles.length - 1; i >= 0; i--) {
-        const b = bubbles[i];
-        if (b.pop >= 0) {
-          b.pop += dt;
-          if (b.pop > 0.22) bubbles.splice(i, 1);
-          continue;
-        }
-        b.age += dt;
-        b.y -= b.vy * dt;
-        b.r = b.r0 * (1 + 0.12 * Math.min(1, b.age / 3));
-        b.x = b.x0 + Math.sin(b.age * b.wf + b.ph) * b.wa;
-        const lim = frontY(b.x, t, level(t));
-        if (b.y - b.r * 0.55 <= lim) {
-          b.pop = 0; b.py = b.y;
-          if (b.r0 >= 4.5) {
-            for (let k = 0; k < 2; k++) {
-              drops.push({ x: b.x + (rand() - 0.5) * b.r, y: lim, vx: (rand() - 0.5) * 70, vy: -(70 + rand() * 80), r: 1.4 + rand() * 1.3, age: 0 });
-            }
-          }
-        }
-      }
-      for (let i = drops.length - 1; i >= 0; i--) {
-        const d = drops[i];
-        d.age += dt; d.vy += 500 * dt; d.x += d.vx * dt; d.y += d.vy * dt;
-        if (d.age > 0.4) drops.splice(i, 1);
-      }
-    };
-
-    const draw = (t) => {
-      const pal = readPalette();
-      ctx.fillStyle = pal.bg;
-      ctx.fillRect(0, 0, W, H);
-      const lv = level(t);
-      const fl = fillLevel(t);
-      const cover = reduced ? 0 : easeIO((t - fillSec) / coverSec);
-
-      const gb = ctx.createLinearGradient(0, lv - 10, 0, lv + 320);
-      gb.addColorStop(0, rgba(pal.tone(0.64), 0.92));
-      gb.addColorStop(1, rgba(pal.tone(0.46), 0.92));
-      ctx.fillStyle = gb;
-      ctx.fill(wavePath(backY, t, lv));
-
-      const cx = W / 2;
-      const s = window.matchMedia('(min-width: 1024px) and (orientation: landscape), (min-width: 1367px)').matches ? 0.84 : 0.72;
-      const surf = frontY(cx, t, fl);
-      const slope = (frontY(cx + 18, t, fl) - frontY(cx - 18, t, fl)) / 36;
-      const bob = reduced ? 0 : Math.sin(t * 2.3) * 3;
-      const by = surf + 0.16 * 192 * s + bob;
-      const rot = Math.atan(slope) * 0.9 + (reduced ? 0 : Math.sin(t * 1.7 + 0.5) * 0.025);
-      const breathe = reduced ? 0 : 0.014 * Math.sin(t * 2.3 + 1);
-      if (BODY_PATH) drawDoka(ctx, pal, cx, by, s, { rot, sx: 1 + breathe, sy: 1 - breathe, open: reduced ? 1 : blinkOpen(t, BLINK) });
-
-      const gf = ctx.createLinearGradient(0, lv - 8, 0, lv + 420);
-      const fa = 0.88 + 0.12 * cover;
-      gf.addColorStop(0, rgba(pal.tone(0.46), fa));
-      gf.addColorStop(1, rgba(pal.tone(0.32), fa));
-      ctx.fillStyle = gf;
-      ctx.fill(wavePath(frontY, t, lv));
-
-      ctx.beginPath();
-      for (let x = -2; x <= W + 8; x += 8) {
-        const y = frontY(x, t, lv);
-        if (x === -2) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = 'rgba(255,255,255,0.7)';
-      ctx.lineWidth = 2; ctx.lineJoin = 'round';
-      ctx.stroke();
-
-      if (!reduced) {
-        ctx.lineWidth = 1.6;
-        for (const b of bubbles) {
-          ctx.beginPath();
-          if (b.pop < 0) {
-            ctx.arc(b.x, b.y, b.r, 0, TAU);
-            ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fill();
-            ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.stroke();
-          } else {
-            const e = b.pop / 0.22;
-            ctx.globalAlpha = 1 - e;
-            ctx.arc(b.x, b.py, b.r * (1 + 0.85 * (1 - (1 - e) * (1 - e))), 0, TAU);
-            ctx.strokeStyle = rgba(pal.tone(0.22), 0.85); ctx.stroke();
-            ctx.globalAlpha = 1;
-          }
-        }
-        ctx.fillStyle = rgba(pal.tone(0.42));
-        for (const d of drops) {
-          ctx.globalAlpha = 1 - d.age / 0.4;
-          ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, TAU); ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-      }
-    };
 
     const finish = () => {
       if (done) return;
       done = true;
       cancelAnimationFrame(raf);
-      window.removeEventListener('resize', resize);
+      scene.destroy();
       wrap.classList.add('is-leaving');
       setTimeout(() => { wrap.remove(); resolve(); }, reduced ? 0 : 280);
     };
@@ -312,13 +332,12 @@ export function showLoading({ fillSec = 1.8, coverSec = 0.55 } = {}) {
     wrap.querySelector('[data-skip]').addEventListener('click', finish);
 
     if (reduced) {
-      draw(0);
+      scene.frame(0, 0, 0.5, 0);
       setTimeout(finish, 700);
       return;
     }
 
-    // 미리 몇 틱 채워서 시작하자마자 물속 기포가 보이게
-    for (let i = 0; i < 40; i++) step(1 / 60, 0);
+    scene.prime(0);
 
     const frame = (now) => {
       if (done) return;
@@ -326,9 +345,9 @@ export function showLoading({ fillSec = 1.8, coverSec = 0.55 } = {}) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       T += dt;
-      step(dt, T);
-      draw(T);
-      const pct = Math.round(easeIO(T / fillSec) * 100);
+      const f = easeIO(T / fillSec);
+      scene.frame(dt, T, f, easeIO((T - fillSec) / coverSec));
+      const pct = Math.round(f * 100);
       numEl.textContent = pct;
       barEl.setAttribute('aria-valuenow', pct);
       if (T >= total) { finish(); return; }
@@ -336,4 +355,160 @@ export function showLoading({ fillSec = 1.8, coverSec = 0.55 } = {}) {
     };
     raf = requestAnimationFrame(frame);
   });
+}
+
+/* ───────────────────────────────────────────────────────────────
+ * 다 불러온 뒤에 들어가는 로딩 화면(로드 게이트)
+ * - 3D 얼굴처럼 '반쯤 된 상태'를 보이면 안 되는 화면이 열면, 같은 물 차오름 화면이 화면 전체를 덮는다.
+ * - 물은 실제 진행률(받은 바이트·단계)만큼 차오른다. 모두 done() 하면 끝까지 차고 덮은 뒤 걷힌다.
+ * - 같은 순간에 여러 곳이 열면(얼굴 두 개 등) 한 화면을 같이 쓰고, 진행률은 평균이다.
+ * - 아주 빨리 끝나면(캐시) 덮는 움직임 없이 짧게 걷는다. 움직임 줄이기면 물 높이만 바뀐다.
+ * - 오래 걸리면(15초) '바로 들어가기'가 나온다.
+ * ─────────────────────────────────────────────────────────────── */
+const gateState = { el: null, scene: null, handles: new Set(), raf: 0, waiters: [], closing: false, t0: 0, f: 0, T: 0, last: 0, cover: 0, skipTimer: 0, reduced: false };
+
+function gateTarget() {
+  const hs = [...gateState.handles];
+  if (!hs.length) return 1;
+  return hs.reduce((s, h) => s + (h.finished ? 1 : h.p), 0) / hs.length;
+}
+
+function gateResolveWaiters() {
+  const ws = gateState.waiters.splice(0);
+  ws.forEach((fn) => { try { fn(); } catch { /* */ } });
+  try { window.dispatchEvent(new CustomEvent('liplab:gate-clear')); } catch { /* */ }
+}
+
+function gateRemove() {
+  const g = gateState;
+  cancelAnimationFrame(g.raf); g.raf = 0;
+  clearTimeout(g.skipTimer);
+  g.scene?.destroy();
+  const el = g.el;
+  g.el = null; g.scene = null; g.closing = false; g.cover = 0; g.f = 0; g.T = 0; g.last = 0;
+  g.handles.clear();
+  document.documentElement.classList.remove('gate-open');
+  if (el) {
+    const fast = g.reduced || performance.now() - g.t0 < 450;
+    el.classList.add(fast ? 'is-leaving-fast' : 'is-leaving');
+    el.setAttribute('aria-busy', 'false');
+    setTimeout(() => el.remove(), g.reduced ? 0 : fast ? 160 : 280);
+  }
+  gateResolveWaiters();
+}
+
+function gateCheck() {
+  const g = gateState;
+  if (!g.el || g.closing) return;
+  const hs = [...g.handles];
+  if (hs.length && hs.every((h) => h.finished)) {
+    g.closing = true;
+    // 아주 빨리 끝났거나(캐시) 움직임 줄이기면 덮는 움직임 없이 바로 걷는다
+    if (g.reduced || performance.now() - g.t0 < 450) gateRemove();
+  } else if (!hs.length) {
+    gateRemove();
+  }
+}
+
+function gateFrame(now) {
+  const g = gateState;
+  if (!g.el) return;
+  if (!g.last) g.last = now;
+  const dt = Math.min(0.05, (now - g.last) / 1000);
+  g.last = now;
+  g.T += dt;
+  const target = gateTarget();
+  // 물 높이는 진행률을 부드럽게 따라가고 내려가지 않는다
+  g.f = Math.max(g.f, g.f + (target - g.f) * Math.min(1, dt * 7));
+  if (g.closing && target >= 1 && g.f > 0.985) g.f = 1;
+  if (g.closing && g.f >= 1) g.cover = Math.min(1, g.cover + dt / 0.42);
+  g.scene.frame(dt, g.T, g.f, easeIO(g.cover));
+  const pct = Math.round(g.f * 100);
+  const num = g.el.querySelector('[data-pct]');
+  if (num && num.textContent !== String(pct)) {
+    num.textContent = pct;
+    g.el.querySelector('[role="progressbar"]')?.setAttribute('aria-valuenow', pct);
+  }
+  if (g.cover >= 1) { gateRemove(); return; }
+  g.raf = requestAnimationFrame(gateFrame);
+}
+
+function gateMount(phrase) {
+  const g = gateState;
+  if (g.el) return;
+  g.reduced = reducedMotion();
+  g.t0 = performance.now();
+  const el = document.createElement('div');
+  el.className = 'loading-overlay loading-overlay--gate';
+  el.setAttribute('role', 'status');
+  el.setAttribute('aria-live', 'polite');
+  el.setAttribute('aria-busy', 'true');
+  el.setAttribute('aria-label', phrase);
+  el.innerHTML = overlayMarkup({ phrase, pct: 0, skip: false });
+  document.body.appendChild(el);
+  document.documentElement.classList.add('gate-open');
+  g.el = el;
+  g.scene = createWaterScene(el.querySelector('canvas'), { reduced: g.reduced });
+  g.scene.prime(0);
+  g.scene.frame(0, 0, 0, 0); // 붙이자마자 한 장 그려 둔다(첫 rAF 전에 빈 바탕이 보이지 않게)
+  const skip = el.querySelector('[data-skip]');
+  skip.addEventListener('click', () => {
+    g.handles.forEach((h) => { h.finished = true; });
+    gateRemove();
+  });
+  g.skipTimer = setTimeout(() => { if (g.el === el) skip.hidden = false; }, 15000);
+  g.raf = requestAnimationFrame(gateFrame);
+}
+
+/**
+ * 로딩 게이트 열기. 돌려주는 손잡이로 진행률(0~1)을 알리고, 다 되면 done(), 그만두면 cancel().
+ * @param {{ phrase?: string }} [o]
+ */
+export function openGate({ phrase = '입 모양을 볼 얼굴을 준비하고 있어요' } = {}) {
+  if (typeof document === 'undefined') return { set() {}, done() {}, cancel() {} };
+  const g = gateState;
+  if (g.el && g.closing) {
+    // 걷히는 중에 새로 열리면 이어서 쓴다(다시 덮는다)
+    g.closing = false; g.cover = 0;
+  }
+  gateMount(phrase);
+  const h = { p: 0, finished: false };
+  g.handles.add(h);
+  return {
+    set(p) { if (!h.finished) h.p = Math.max(h.p, clamp(Number(p) || 0, 0, 0.99)); },
+    done() { h.finished = true; h.p = 1; gateCheck(); },
+    cancel() { g.handles.delete(h); gateCheck(); },
+  };
+}
+
+/** 게이트가 열려 있으면 다 걷힌 뒤에, 아니면 바로 resolve */
+export function whenGateClear() {
+  if (!gateState.el) return Promise.resolve();
+  return new Promise((r) => gateState.waiters.push(r));
+}
+
+export const isGateOpen = () => !!gateState.el;
+
+/**
+ * 기다리는 일 하나를 게이트로 덮는다. 0.3초 안에 끝나면 아예 띄우지 않는다(깜빡임 방지).
+ * progress(fn) 를 받는 일이면 진행률도 물 높이로 보인다.
+ * @template T
+ * @param {(set: (p:number)=>void) => Promise<T>} work
+ * @param {{ phrase?: string, delayMs?: number }} [o]
+ * @returns {Promise<T>}
+ */
+export async function withGate(work, { phrase = '준비하고 있어요', delayMs = 300 } = {}) {
+  let h = null; let p = 0;
+  const set = (v) => { p = v; h?.set(v); };
+  const timer = setTimeout(() => { h = openGate({ phrase }); h.set(p); }, delayMs);
+  try {
+    const out = await work(set);
+    clearTimeout(timer);
+    if (h) { h.done(); await whenGateClear(); }
+    return out;
+  } catch (e) {
+    clearTimeout(timer);
+    h?.cancel();
+    throw e;
+  }
 }

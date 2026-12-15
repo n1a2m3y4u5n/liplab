@@ -3,6 +3,8 @@
 // - 같은 출처의 /dev-model/mh_head_web.glb와 보조 의상·헤어(/dev-model/mh_outfit_web.glb)를 받아 three.js(MIT)로 그린다.
 // - 파일이 없거나 WebGL이 지원되지 않으면 즉시 fallback으로 넘겨 ia.md '3D 미지원' 상태를 띄운다.
 
+import { openGate, whenGateClear } from '../loading.js';
+
 const HEAD_LITE_URL = '/dev-model/mh_head_lite.glb';
 const HEAD_HQ_URL = '/dev-model/mh_head_hq.glb';
 const MODEL_URL = '/dev-model/mh_head_web.glb';
@@ -104,6 +106,13 @@ export function getTierConfig() {
 
 function isDesktopHQ() {
   return getTierConfig().upgrade;
+}
+
+/** 이 기기가 처음부터 고화질판을 쓰는지(LOADGATE: 들어간 뒤 품질 교체를 하지 않으므로 최종 품질판을 로딩 중에 받는다).
+ *  PC만 고화질. 태블릿(코어 8개 이상)은 fps를 보고 올리던 기기라 가벼운 판으로 고정한다. */
+function startsHQ() {
+  const t = getTierConfig();
+  return !!t.upgrade && !t.idleUpgrade && readStepOverride() < 2 && !!pickUpgradeOutfitUrl();
 }
 
 const yieldToMain = () => new Promise((r) => setTimeout(r, 0));
@@ -478,26 +487,27 @@ function fetchGlbCached(url, { priority = 'high' } = {}) {
   return p;
 }
 
-export function loadHeadBuffer({ hq = false } = {}) {
+export function loadHeadBuffer({ hq = false, priority = 'high' } = {}) {
   const url = hq ? HEAD_HQ_URL : HEAD_LITE_URL;
-  return fetchGlbCached(url, { priority: hq ? 'low' : 'high' }).then((r) => {
-    if (!r.ok && url !== MODEL_URL) return fetchGlbCached(MODEL_URL, { priority: hq ? 'low' : 'high' });
+  return fetchGlbCached(url, { priority }).then((r) => {
+    if (!r.ok && url !== MODEL_URL) return fetchGlbCached(MODEL_URL, { priority });
     return r;
   });
 }
 
-function loadOutfitBuffer({ hq = false } = {}) {
+function loadOutfitBuffer({ hq = false, priority = 'high' } = {}) {
   const url = hq ? (pickUpgradeOutfitUrl() || OUTFIT_HQ_URL) : pickInitialOutfitUrl();
-  return fetchGlbCached(url, { priority: hq ? 'low' : 'high' }).then((r) => {
+  return fetchGlbCached(url, { priority }).then((r) => {
     if (!r.ok && url !== OUTFIT_MOBILE_URL) return fetchGlbCached(OUTFIT_MOBILE_URL, { priority: 'high' });
     return r;
   });
 }
 
-// 페이지 모듈 로드 즉시 첫 표시용 경량 두상·의상 미리 받기 시작
+// 페이지 모듈 로드 즉시 이 기기가 쓸 두상·의상(PC는 고화질판) 미리 받기 시작
 if (typeof window !== 'undefined' && canFetchDevModel() && hasWebGL()) {
-  loadHeadBuffer({ hq: false });
-  loadOutfitBuffer({ hq: false });
+  const hq = startsHQ();
+  loadHeadBuffer({ hq });
+  loadOutfitBuffer({ hq });
 }
 
 let lipLoaderStyleInjected = false;
@@ -591,13 +601,10 @@ export function prefetch3D() {
     const conn = navigator.connection;
     if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) return;
     loadThreeModules();
-    loadHeadBuffer({ hq: false });
-    loadOutfitBuffer({ hq: false });
-    if (isDesktopHQ()) {
-      loadHeadBuffer({ hq: true });
-      loadOutfitBuffer({ hq: true });
-    }
-    // 받은 뒤 한가할 때 첫 표시용 경량 두상·의상을 미리 풀어(파싱·텍스처 디코딩) 둔다 → 화면에 들어갈 때 조립만 하면 된다.
+    const hq = startsHQ();
+    loadHeadBuffer({ hq });
+    loadOutfitBuffer({ hq });
+    // 받은 뒤 한가할 때 이 기기가 쓸 두상·의상을 미리 풀어(파싱·텍스처 디코딩) 둔다 → 화면에 들어갈 때 조립만 하면 된다.
     // 한 번에 하나씩, 한가한 틈마다. 풀어 둔 것은 주소별 템플릿 캐시에 남고(GPU 자원은 아직 안 씀) 화면이 그대로 가져다 쓴다.
     const idle = () => new Promise((r) => ('requestIdleCallback' in window ? window.requestIdleCallback(() => r(), { timeout: 4000 }) : setTimeout(r, 300)));
     const warm = async (resP, kind) => {
@@ -609,8 +616,8 @@ export function prefetch3D() {
       releaseTemplate(e); // 참조만 돌려준다(GPU 해제 아님): 템플릿은 캐시에 남는다
     };
     (async () => {
-      await warm(loadHeadBuffer({ hq: false }), 'head');
-      await warm(loadOutfitBuffer({ hq: false }), 'outfit');
+      await warm(loadHeadBuffer({ hq }), 'head');
+      await warm(loadOutfitBuffer({ hq }), 'outfit');
     })().catch(() => {});
   } catch { /* 미리 받기는 실패해도 괜찮다 */ }
 }
@@ -927,6 +934,7 @@ export function mountHead3D(canvas, {
   backdrop = true, // false: 배경 없이 얼굴만 (새 디자인은 화면 바탕색 위에 바로 놓는다)
   onState,
   onProgress,
+  gate = true, // LOADGATE: 화면 전체 물 차오름 로딩 화면으로 덮고, 다 준비된 뒤에 걷는다(false 면 3D 칸 안 로딩 판)
 } = {}) {
   let disposed = false;
   let renderer = null;
@@ -958,22 +966,32 @@ export function mountHead3D(canvas, {
   let inView = true;
   let io = null;
   let lockedLight = LADDER[ladderStep].light && tier.upgrade; // 더 가벼운 GLB로 내려간 뒤에는 고화질 교체를 하지 않는다
+  const useHQ = startsHQ(); // PC: 처음부터 고화질판(들어간 뒤 교체 없음)
   let mods = null;
   const tpls = { head: null, outfit: null };
   const t0m = performance.now();
   const mk = (n) => { stats.marks[n] = Math.round(performance.now() - t0m); };
   const stats = { marks: {}, tier: tierKey, step: 0, dpr: 0, w: 0, h: 0, renders: 0, head: '', forced: qualityForced };
   if (typeof window !== 'undefined') window.__ll3d = stats;
-  // 자동 낮춤 측정 창: 얼굴이 뜨고(고화질 교체가 있으면 끝난 뒤) 2.5초 동안 rAF 간격으로 fps를 본다
-  const WIN_MS = 2500;
+  // 자동 낮춤: 로딩 게이트가 덮고 있는 동안에만 fps를 재어 해상도·판을 정한다(들어간 뒤에는 바꾸지 않는다)
   const MIN_FPS = 45;
-  const MAX_DROPS = 3;
-  let adaptArmed = false;
-  let adaptSettled = false; // 측정이 끝났는지(첫 판정 완료)
-  let winStart = 0;
-  let winFrames = 0;
-  let drops = 0;
-  let prevFps = 0;
+  const rafWait = () => new Promise((r) => requestAnimationFrame(r));
+  /** 프레임 간격이 세 번 잇달아 50ms 안이 될 때까지(최대 maxMs) 기다린다 */
+  const settleFrames = async (maxMs) => {
+    const t0 = performance.now();
+    let last = await rafWait(); let ok = 0;
+    while (!disposed && ok < 3 && performance.now() - t0 < maxMs) {
+      const now = await rafWait();
+      ok = now - last < 50 ? ok + 1 : 0;
+      last = now;
+    }
+  };
+  /** ms 동안 rAF 횟수로 fps를 어림한다 */
+  const measureFps = async (ms) => {
+    const t0 = await rafWait(); let n = 0; let now = t0;
+    while (!disposed && now - t0 < ms) { now = await rafWait(); n += 1; }
+    return now > t0 ? (n * 1000) / (now - t0) : 60;
+  };
 
   // 자연스러운 생동감 상태 (3~6초 무작위 깜빡임 · 미세 시선 · 호흡/고개 미세 흔들림)
   const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
@@ -1044,28 +1062,7 @@ export function mountHead3D(canvas, {
     if (document.hidden || !inView) {
       raf = 0;
       lastNow = 0;
-      winStart = 0;
       return;
-    }
-    // 자동 낮춤: rAF 호출 간격으로 fps 추정
-    if (adaptArmed) {
-      if (!winStart) { winStart = now; winFrames = 0; }
-      else {
-        winFrames += 1;
-        const el = now - winStart;
-        if (el >= WIN_MS) {
-          const fps = (winFrames * 1000) / el;
-          winStart = 0;
-          if (fps >= MIN_FPS) { adaptArmed = false; adaptSettled = true; } // 충분히 부드러우면 측정을 끝낸다
-          else if (drops > 0 && fps < prevFps * 1.1) {
-            // 한 칸 낮췄는데도 나아지지 않았다 = 병목이 해상도가 아니다 → 되돌리고 끝낸다(필요 없이 화질만 깎지 않게)
-            adaptArmed = false;
-            adaptSettled = true;
-            restoreStep();
-          } else if (drops < MAX_DROPS && ladderStep < LADDER.length - 1) { prevFps = fps; drops += 1; degrade(); }
-          else { adaptArmed = false; adaptSettled = true; }
-        }
-      }
     }
     // 쉴 때는 30fps, 말할 때는 최대 60fps(120Hz 화면에서도 60으로 묶어 아이패드 프로 발열을 줄인다)
     if (now - lastRenderNow < (playing ? 15 : 33)) {
@@ -1159,17 +1156,6 @@ export function mountHead3D(canvas, {
   };
 
   let swapModels = null;
-  const degrade = () => {
-    if (disposed || ladderStep >= LADDER.length - 1) return;
-    ladderStep += 1;
-    resize(); // setSize 직후 같은 작업 안에서 바로 다시 그려 깜빡임이 없다
-    if (LADDER[ladderStep].light && !lockedLight) {
-      lockedLight = true;
-      Promise.all([loadHeadBuffer({ hq: false }), loadOutfitBuffer({ hq: false })])
-        .then(([h, o]) => (disposed || !swapModels ? null : swapModels(h, o)))
-        .catch(() => {});
-    }
-  };
   const restoreStep = () => {
     if (disposed || ladderStep <= 0) return;
     ladderStep -= 1;
@@ -1185,7 +1171,12 @@ export function mountHead3D(canvas, {
   };
   canvas.addEventListener('webglcontextlost', onContextLost);
 
-  const lipLoader = mountLipLoaderOverlay(canvas);
+  // 로딩 표시: 화면 전체 게이트(기본) 또는 3D 칸 안 로딩 판. 둘 다 setProgress(0~100)·busy·done·destroy 를 같은 모양으로 쓴다
+  const lipLoader = gate ? (() => {
+    const h = openGate();
+    return { setProgress(pct) { h.set(pct / 100); }, busy() {}, done() { h.done(); }, destroy() { h.cancel(); } };
+  })() : mountLipLoaderOverlay(canvas);
+  const stage = (p) => lipLoader.setProgress(p); // 받은 뒤 단계별 진행률(%)
 
   const readyPromise = (async () => {
     if (forceNo3d || !hasWebGL()) {
@@ -1194,14 +1185,15 @@ export function mountHead3D(canvas, {
       return false;
     }
 
-    // 1단계(경량판) 실시간 다운로드 진행률을 입술 윤곽 SVG 애니메이션에 반영
-    const initHeadUrl = HEAD_LITE_URL;
-    const initOutfitUrl = pickInitialOutfitUrl();
-    const progState = { hL: 0, hT: 2050000, oL: 0, oT: 1600000 };
+    // 이 기기가 쓸 두상·의상(PC는 고화질판)의 받은 바이트를 진행률로 쓴다. 게이트에서는 받기가 0~70%, 조립·준비가 70~100%
+    const initHeadUrl = useHQ ? HEAD_HQ_URL : HEAD_LITE_URL;
+    const initOutfitUrl = useHQ ? pickUpgradeOutfitUrl() : pickInitialOutfitUrl();
+    const progState = useHQ ? { hL: 0, hT: 5250000, oL: 0, oT: 3380000 } : { hL: 0, hT: 1970000, oL: 0, oT: 1340000 };
+    const DL_SHARE = gate ? 70 : 96;
     const updateLoaderPct = () => {
       const tot = Math.max(1, progState.hT + progState.oT);
       const cur = Math.min(tot, progState.hL + progState.oL);
-      lipLoader.setProgress((cur / tot) * 96);
+      lipLoader.setProgress((cur / tot) * DL_SHARE);
     };
     const unsubH = trackUrlProgress(initHeadUrl, (l, t) => {
       progState.hL = l;
@@ -1215,16 +1207,18 @@ export function mountHead3D(canvas, {
     });
 
     const [modelRes, outfitRes, threeMods] = await Promise.all([
-      loadHeadBuffer({ hq: false }),
-      loadOutfitBuffer({ hq: false }),
+      loadHeadBuffer({ hq: useHQ }),
+      loadOutfitBuffer({ hq: useHQ }),
       loadThreeModules(),
     ]);
     unsubH();
     unsubO();
     mk('fetched');
     lipLoader.busy();
-    // 화면 전환 움직임이 끝난 뒤에 조립·셰이더 준비를 시작한다(전환과 겹치면 전환이 멈칫한다)
-    await waitTransitionsQuiet();
+    stage(DL_SHARE);
+    // 화면 전환 움직임이 끝난 뒤에 조립·셰이더 준비를 시작한다(전환과 겹치면 전환이 멈칫한다). 게이트가 덮고 있으면 기다릴 것 없다
+    if (!gate) await waitTransitionsQuiet();
+    else await yieldToMain();
     mk('quiet');
     if (disposed) {
       lipLoader.destroy();
@@ -1275,9 +1269,11 @@ export function mountHead3D(canvas, {
       scene.add(key, fill, beauty, rim, bounce);
 
       mk('env');
+      stage(73);
       await yieldToMain();
       const headTpl = await acquireTemplate(modelRes, 'head', threeMods);
       mk('headParsed');
+      stage(80);
       await yieldToMain();
       tpls.head = headTpl;
       stats.head = headTpl.url.split('/').pop();
@@ -1353,6 +1349,7 @@ export function mountHead3D(canvas, {
           const outfitTpl = await acquireTemplate(outfitRes, 'outfit', threeMods);
           tpls.outfit = outfitTpl;
           mk('outfitParsed');
+          stage(86);
           if (!disposed) attachOutfitScene(threeMods.SkeletonUtils.clone(outfitTpl.root));
         } catch {
           // 의상·헤어 보조 파일 로드 실패 시 두상만으로 정상 계속
@@ -1363,6 +1360,29 @@ export function mountHead3D(canvas, {
       // 셰이더 컴파일을 브라우저 병렬 컴파일에 맡겨 첫 그리기에서 메인 스레드가 길게 멈추지 않게 한다
       try { if (renderer.compileAsync) await renderer.compileAsync(scene, cam); } catch { /* 컴파일 선행 실패는 첫 그리기에서 처리된다 */ }
       mk('compiled');
+      stage(91);
+      if (disposed) {
+        lipLoader.destroy();
+        return false;
+      }
+      // 텍스처(피부·머리카락·옷)를 GPU에 미리 다 올린다: 첫 그리기 뒤에 하나씩 늦게 붙는 일이 없게
+      {
+        const texs = new Set();
+        scene.traverse((o) => {
+          if (!o.isMesh) return;
+          for (const m of Array.isArray(o.material) ? o.material : [o.material]) for (const v of Object.values(m || {})) if (v?.isTexture) texs.add(v);
+        });
+        let i = 0;
+        for (const t of texs) {
+          if (disposed) break;
+          try { renderer.initTexture(t); } catch { /* 첫 그리기에서 올린다 */ }
+          i += 1;
+          stage(91 + (6 * i) / Math.max(1, texs.size));
+          await yieldToMain();
+        }
+        stats.texs = texs.size;
+        mk('textures');
+      }
       if (disposed) {
         lipLoader.destroy();
         return false;
@@ -1516,44 +1536,46 @@ export function mountHead3D(canvas, {
       await nextFrame();
       if (disposed) { lipLoader.destroy(); return false; }
       mk('firstFrame');
-      lipLoader.done();
-      startLoop();
-      onState?.('ready');
-
-      // 2단계(PC 고품질판): 첫 얼굴 표시 직후 뒤에서 받아 자연스럽게 교체 (깜빡임 없음)
-      const armAdapt = (delay) => {
-        if (qualityForced || reduceMotion) { adaptSettled = true; return; }
-        setTimeout(() => { if (!disposed) { winStart = 0; adaptArmed = true; } }, delay);
-      };
-      const upOutfitUrl = tier.upgrade ? pickUpgradeOutfitUrl() : null;
-      if (upOutfitUrl && !disposed) {
-        (async () => {
-          try {
-            const [hqHeadRes, hqOutfitRes] = await Promise.all([
-              loadHeadBuffer({ hq: true }),
-              loadOutfitBuffer({ hq: true }),
-            ]);
-            if (disposed || lockedLight) return;
-            if (tier.idleUpgrade) {
-              // 태블릿: 첫 2.5초 fps가 충분하고 말하는 중이 아닐 때만 올린다(교체 때 잠깐 걸리는 일이 말하는 장면에 걸리지 않게)
-              const t0 = performance.now();
-              while (!disposed && !lockedLight && (adaptArmed || playing || !adaptSettled) && performance.now() - t0 < 20000) {
-                await new Promise((r) => setTimeout(r, 400));
-              }
-              if (disposed || lockedLight || playing) return;
-            }
-            await swapModels(hqHeadRes, hqOutfitRes, { upgrade: true });
-          } catch {
-            // 백그라운드 고품질 교체 실패 시 경량판으로 정상 유지
-          } finally {
-            // 태블릿 고화질 교체 뒤에는 fps를 한 번 더 확인해, 모자라면 다시 가벼운 판으로 내린다
-            if (tier.idleUpgrade) { adaptSettled = false; armAdapt(800); } else armAdapt(1200);
+      stage(98);
+      if (gate) {
+        // 첫 프레임 안정: 그리기 루프를 게이트 뒤에서 먼저 돌려, 프레임 간격이 고르게 될 때까지(최대 1.2초) 기다린다.
+        // 그다음 짧게 fps를 재어 모자라면 해상도를 낮추고, 더 가벼운 판이 필요하면 그 교체도 여기(로딩 중)에서 끝낸다.
+        // → 들어간 뒤에는 텍스처·품질 교체가 한 번도 일어나지 않는다.
+        startLoop();
+        await settleFrames(1200);
+        mk('stable');
+        if (!qualityForced && !reduceMotion && !disposed) {
+          let prevFps = 0;
+          for (let i = 0; i < 2 && !disposed; i++) {
+            const fps = await measureFps(500);
+            stats.fps = Math.round(fps);
+            if (fps >= MIN_FPS) break;
+            if (i > 0 && fps < prevFps * 1.1) { restoreStep(); break; } // 낮춰도 안 나아지면 병목이 해상도가 아니다
+            if (ladderStep >= LADDER.length - 1) break;
+            prevFps = fps;
+            ladderStep += 1;
+            resize();
           }
-        })();
+          if (!disposed && LADDER[ladderStep].light && useHQ && !lockedLight) {
+            lockedLight = true;
+            const [h, o] = await Promise.all([loadHeadBuffer({ hq: false }), loadOutfitBuffer({ hq: false })]);
+            if (!disposed) await swapModels(h, o);
+            await settleFrames(600);
+          }
+          mk('adapted');
+        }
+        if (disposed) { lipLoader.destroy(); return false; }
+        lipLoader.done();
+        await whenGateClear();
+        if (disposed) return false;
+        mk('entered');
+        startLoop();
+        onState?.('ready');
       } else {
-        armAdapt(1200);
+        lipLoader.done();
+        startLoop();
+        onState?.('ready');
       }
-      if (tier.idleUpgrade) armAdapt(1200);
       return true;
     } catch {
       lipLoader.destroy();
