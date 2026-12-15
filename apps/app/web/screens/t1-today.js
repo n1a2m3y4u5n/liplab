@@ -123,7 +123,7 @@ function rankRow(state) {
   }
   // 두 조각: 한 줄에 들어가면 가운뎃점으로 잇고, 모자라면 점 없이 두 줄로(점은 CSS가 둘째 조각 앞에 그린다)
   const two = (a, c) => `<span class="nt-rank__k">${a}</span><span class="nt-rank__k">${c}</span>`;
-  const text = b.kind === 'none' ? two('이번 주 랭킹전 아직 안 했어요', '한 판 하기') : '랭킹전 한 판 하기';
+  const text = b.kind === 'none' ? two('이번 주 랭킹전', '한 판 하기') : '랭킹전 한 판 하기';
   return `<a class="nt-rank" data-kind="${b.kind}" href="#/rank"><span class="nt-rank__t n-t-body-b">${text}</span>${nIcon('more', { cls: 'nt-rank__more' })}</a>`;
 }
 /* 내 문의 목록(답 왔는지만 보면 되는 id·상태·바뀐 때)을 기기에 적어 둔다: 오늘 탭을 그릴 때 기다리지 않고 쓴다 */

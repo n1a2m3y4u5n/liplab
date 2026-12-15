@@ -87,6 +87,7 @@ export function render() {
       <div class="n-stage__mid nrhy-stage" id="nrhy-stage">${barsHTML(list[0])}</div>
     </section>
     <section class="n-choose" aria-label="내 소리">
+      <ul class="npl-rules nrhy-rules"><li class="n-t-body-b">검은 선까지가 목표 길이예요</li><li class="n-t-body-b">소리는 저장하지 않아요</li></ul>
       <div class="nspk-act nrhy-act" id="nrhy-act">${actHTML('ready')}</div>
     </section>
     <p class="sr-only" id="nrhy-sr" role="status"></p>

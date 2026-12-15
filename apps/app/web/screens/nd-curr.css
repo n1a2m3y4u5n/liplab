@@ -15,10 +15,11 @@
 @media (prefers-reduced-motion: reduce) { .ncu-tile, .ncu-tile:active { transform: none; transition: none; } }
 
 .ncu-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.ncu-review { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 4px 0; border-top: 1px solid var(--n-line); border-bottom: 1px solid var(--n-line); color: var(--n-ink); }
-.ncu-review__art { flex: 0 0 56px; height: 40px; display: grid; place-items: center; }
-.ncu-review__art .np-art { width: 100%; height: 100%; }
-.ncu-review__name { flex: 1; font-size: var(--n-fs-body); font-weight: 600; line-height: 1.4; }
+/* 복습 줄: 단계 줄과 같은 모양(흰 칸 + 테두리, 왼쪽 동그라미 안 되돌이 표시) */
+.ncu-review { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px 8px 12px; border-radius: var(--n-r-answer); background: var(--n-screen); box-shadow: inset 0 0 0 1.5px var(--n-line); color: var(--n-ink); }
+.ncu-review__n { color: var(--n-ink); }
+.ncu-review__name { flex: 1; min-width: 0; font-size: var(--n-fs-body); font-weight: 600; line-height: 1.35; letter-spacing: -0.02em; word-break: keep-all; }
+@media (hover: hover) { .ncu-review:hover { box-shadow: inset 0 0 0 1.5px var(--n-blue); } }
 .ncu-review__more { width: 24px; height: 24px; }
 
 /* ---------- 판 ---------- */

@@ -508,6 +508,19 @@ html:is([data-text-scale], [data-big-text]) .npl-tabs .n-pick__opt { white-space
 /* 같이 겨루는 사람이 아직 없을 때(순위표가 비어 있음): 공용 .n-empty 를 쓴다 */
 .npl-board__empty { margin: auto 0; min-height: 0; }
 .npl-board__art:has(.n-empty) { flex: 1; min-height: 0; display: flex; margin-top: 0; }
+/* 빈 순위표: 도카·제목은 작게(제목 한 줄), 빈 목록 자리는 빼고 단추 줄은 늘 화면 맨 아래 */
+.npl-board:has(.npl-board__empty) .n-stage { flex: 1 1 auto; padding-bottom: 24px; }
+.npl-board:has(.npl-board__empty) .n-choose { flex: 0 0 auto; }
+.npl-board .npl-board__empty .n-empty__t { font-size: var(--n-fs-card); line-height: 1.35; letter-spacing: -0.04em; white-space: nowrap; }
+html[data-text-scale] .npl-board .npl-board__empty .n-empty__t { white-space: normal; }
+.npl-board .npl-board__empty { padding: 20px 0; }
+.npl-board:has(.npl-board__empty) .npl-list { display: none; }
+.npl-board:has(.npl-board__empty) .npl-nick { margin-top: 0; }
+@media (min-width: 600px) { .npl-board:has(.npl-board__empty) .n-stage { flex: 1 1 auto; min-height: 0; } }
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .npl-board:has(.npl-board__empty) .n-stage { min-height: 100dvh; padding-bottom: 56px; }
+  .npl-board:has(.npl-board__empty) .n-choose { flex: 1 1 auto; justify-content: flex-end; padding-bottom: 56px; }
+}
 /* ---------- 한 화면 맞추기: 태블릿·PC·폰 가로만(폰 세로는 내려서 본다) ---------- */
 @media (min-width: 768px), (min-width: 600px) and (orientation: landscape) {
   .npl-hubpage { min-height: 100dvh; }
