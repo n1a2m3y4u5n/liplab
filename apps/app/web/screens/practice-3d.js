@@ -107,6 +107,20 @@ function isDesktopHQ() {
 }
 
 const yieldToMain = () => new Promise((r) => setTimeout(r, 0));
+const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
+// 화면 전환(뷰 트랜지션·들어오는 움직임)이 도는 동안 무거운 일(셰이더 링크·텍스처 올리기)을 하면 전환이 멈춰 보인다 → 끝날 때까지(최대 900ms) 미룬다
+async function waitTransitionsQuiet(maxMs = 900) {
+  if (typeof document === 'undefined') return;
+  const t0 = performance.now();
+  const busy = () => {
+    if (document.documentElement.classList.contains('mo-vt-active')) return true;
+    const view = document.getElementById('view');
+    if (!view?.classList.contains('is-entering')) return false;
+    try { return document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getTiming?.().iterations !== Infinity && view.contains(a.effect?.target ?? null)); } catch { return false; }
+  };
+  while (busy() && performance.now() - t0 < maxMs) await nextFrame();
+  await new Promise((r) => ('requestIdleCallback' in window ? window.requestIdleCallback(() => r(), { timeout: 250 }) : setTimeout(r, 50)));
+}
 
 function pickInitialOutfitUrl() {
   return getOutfitOverride() || OUTFIT_MOBILE_URL;
@@ -487,24 +501,28 @@ if (typeof window !== 'undefined' && canFetchDevModel() && hasWebGL()) {
 }
 
 let lipLoaderStyleInjected = false;
+const FACE_SIL = '<svg class="ll3d-wait__sil" viewBox="0 0 366 480" aria-hidden="true"><path d="M183 0C254 0 311 58 311 142C311 232 262 326 242 326V366C242 384 256 390 276 396C330 412 366 440 366 480H0C0 440 36 412 90 396C110 390 124 384 124 366V326C104 326 55 232 55 142C55 58 112 0 183 0Z"/></svg>';
+// 3D 칸 자리에 같은 크기로 먼저 보이는 로딩 판. 흰 단색 + 얼굴 실루엣(n-facebox 안이면 이미 있는 실루엣을 그대로 쓴다) + 가는 진행 막대.
+// 받는 동안은 받은 만큼 차고, 받은 뒤(조립·셰이더 준비)는 짧은 조각이 오간다. 얼굴이 실제로 한 번 그려진 뒤에 걷힌다(교차 페이드 240ms).
 function mountLipLoaderOverlay(canvas) {
   const parent = canvas?.parentElement;
-  if (!parent || typeof document === 'undefined') return { setProgress() {}, done() {}, destroy() {} };
+  if (!parent || typeof document === 'undefined') return { setProgress() {}, busy() {}, done() {}, destroy() {} };
 
   if (!lipLoaderStyleInjected) {
     lipLoaderStyleInjected = true;
     const st = document.createElement('style');
     st.textContent = `
-      .liplab-3d-loader{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.88),var(--c-brand-tint,#EFF6FF) 58%,var(--c-bg,#F3F4F6) 100%);pointer-events:none;transition:opacity .26s ease;}
-      .liplab-3d-loader.is-done{opacity:0;}
-      .liplab-3d-loader svg{width:132px;height:86px;overflow:visible;}
-      .liplab-lip-breath{transform-origin:80px 44px;animation:liplabLipBreath 2.1s ease-in-out infinite;}
-      .liplab-lip-ring{stroke-dasharray:264;stroke-dashoffset:264;transition:stroke-dashoffset .18s ease-out;}
-      .liplab-3d-loader-bar{width:128px;height:4px;border-radius:999px;background:rgba(15,23,42,.10);overflow:hidden;}
-      .liplab-3d-loader-fill{height:100%;width:6%;border-radius:999px;background:var(--c-brand,#155DFC);transition:width .16s ease-out;}
-      .liplab-3d-loader-txt{font:600 13px/1.3 -apple-system,BlinkMacSystemFont,"Pretendard","Malgun Gothic",sans-serif;color:var(--c-muted,#475569);letter-spacing:-0.01em;}
-      @keyframes liplabLipBreath{0%,100%{transform:scaleY(1);}50%{transform:scaleY(1.13);}}
-      @media (prefers-reduced-motion:reduce){.liplab-lip-breath{animation:none;}}
+      .ll3d-wait{position:absolute;inset:0;z-index:6;pointer-events:none;background:var(--n-screen,#FFFFFF);transition:opacity 240ms ease;}
+      .ll3d-wait.is-bare{background:transparent;}
+      .ll3d-wait__sil{position:absolute;left:50%;bottom:0;height:88%;width:auto;max-width:100%;transform:translateX(-50%);fill:var(--n-line,#E5E7EB);}
+      .ll3d-wait.is-bare .ll3d-wait__sil{display:none;}
+      .ll3d-wait__bar{position:absolute;left:50%;bottom:20px;width:120px;height:4px;margin-left:-60px;border-radius:2px;background:#FFFFFF;overflow:hidden;}
+      .ll3d-wait__fill{position:absolute;inset:0;background:var(--n-blue,#155DFC);transform-origin:0 50%;transform:scaleX(.06);transition:transform 160ms ease-out;}
+      .ll3d-wait.is-busy .ll3d-wait__fill{transition:none;transform:translateX(-100%) scaleX(.4);animation:ll3dSlide 1.1s cubic-bezier(.45,0,.55,1) infinite;}
+      .ll3d-wait.is-done{opacity:0;}
+      .n-facebox .n-face{transition:opacity 240ms ease;}
+      @keyframes ll3dSlide{0%{transform:translateX(-45%) scaleX(.4);}100%{transform:translateX(105%) scaleX(.4);}}
+      @media (prefers-reduced-motion:reduce){.ll3d-wait,.n-facebox .n-face{transition:none;}.ll3d-wait.is-busy .ll3d-wait__fill{animation:none;transform:scaleX(1);opacity:.5;}}
     `;
     document.head.appendChild(st);
   }
@@ -513,52 +531,37 @@ function mountLipLoaderOverlay(canvas) {
     parent.style.position = 'relative';
   }
   const el = document.createElement('div');
-  el.className = 'liplab-3d-loader';
-  el.setAttribute('aria-live', 'polite');
-  el.innerHTML = `
-    <svg viewBox="0 0 160 88" fill="none" aria-hidden="true">
-      <ellipse cx="80" cy="44" rx="64" ry="34" stroke="rgba(21,93,252,0.14)" stroke-width="2" />
-      <ellipse class="liplab-lip-ring" cx="80" cy="44" rx="64" ry="34" stroke="var(--c-brand,#155DFC)" stroke-width="2.4" stroke-linecap="round" />
-      <g class="liplab-lip-breath">
-        <path d="M34 44 C46 31, 64 29, 73 35 C77 37.5, 83 37.5, 87 35 C96 29, 114 31, 126 44" stroke="var(--c-brand,#155DFC)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M34 44 C48 59, 66 63, 80 63 C94 63, 112 59, 126 44" stroke="var(--c-brand,#155DFC)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M40 44 C56 47.5, 104 47.5, 120 44" stroke="var(--c-ink,#0F172A)" stroke-opacity="0.45" stroke-width="1.8" stroke-linecap="round" />
-      </g>
-    </svg>
-    <div class="liplab-3d-loader-bar"><div class="liplab-3d-loader-fill"></div></div>
-    <div class="liplab-3d-loader-txt">3D 입모양 준비 중 · 0%</div>
-  `;
+  // 새 디자인 얼굴 칸(n-facebox)은 같은 자리에 실루엣이 이미 있으니 막대만 얹는다
+  const bare = !!parent.querySelector(':scope > .n-face');
+  el.className = `ll3d-wait${bare ? ' is-bare' : ''}`;
+  el.setAttribute('role', 'progressbar');
+  el.setAttribute('aria-label', '얼굴 준비 중');
+  el.innerHTML = `${bare ? '' : FACE_SIL}<div class="ll3d-wait__bar"><div class="ll3d-wait__fill"></div></div>`;
   parent.appendChild(el);
-  const ring = el.querySelector('.liplab-lip-ring');
-  const fill = el.querySelector('.liplab-3d-loader-fill');
-  const txt = el.querySelector('.liplab-3d-loader-txt');
+  const fill = el.querySelector('.ll3d-wait__fill');
   let removed = false;
+  const remove = () => { if (!removed) { removed = true; el.remove(); } };
 
   return {
     setProgress(pct) {
-      if (removed) return;
+      if (removed || el.classList.contains('is-busy')) return;
       const p = Math.max(0, Math.min(100, Math.round(pct)));
-      if (ring) ring.style.strokeDashoffset = String(264 - (264 * p) / 100);
-      if (fill) fill.style.width = `${Math.max(6, p)}%`;
-      if (txt) txt.textContent = p >= 99 ? '3D 얼굴 그리는 중…' : `3D 입모양 준비 중 · ${p}%`;
+      if (fill) fill.style.transform = `scaleX(${Math.max(0.06, p / 100)})`;
+      el.setAttribute('aria-valuenow', String(p));
+    },
+    /** 받기는 끝났고 조립·셰이더 준비 중: 막대가 오간다(메인 스레드가 멈춰도 합성기에서 돈다) */
+    busy() {
+      if (removed) return;
+      if (fill) fill.style.transform = '';
+      el.classList.add('is-busy');
+      el.removeAttribute('aria-valuenow');
     },
     done() {
       if (removed) return;
-      this.setProgress(100);
       el.classList.add('is-done');
-      setTimeout(() => {
-        if (!removed) {
-          removed = true;
-          el.remove();
-        }
-      }, 280);
+      setTimeout(remove, 260);
     },
-    destroy() {
-      if (!removed) {
-        removed = true;
-        el.remove();
-      }
-    },
+    destroy: remove,
   };
 }
 
@@ -594,6 +597,21 @@ export function prefetch3D() {
       loadHeadBuffer({ hq: true });
       loadOutfitBuffer({ hq: true });
     }
+    // 받은 뒤 한가할 때 첫 표시용 경량 두상·의상을 미리 풀어(파싱·텍스처 디코딩) 둔다 → 화면에 들어갈 때 조립만 하면 된다.
+    // 한 번에 하나씩, 한가한 틈마다. 풀어 둔 것은 주소별 템플릿 캐시에 남고(GPU 자원은 아직 안 씀) 화면이 그대로 가져다 쓴다.
+    const idle = () => new Promise((r) => ('requestIdleCallback' in window ? window.requestIdleCallback(() => r(), { timeout: 4000 }) : setTimeout(r, 300)));
+    const warm = async (resP, kind) => {
+      const [res, mods] = await Promise.all([resP, loadThreeModules()]);
+      if (!res?.ok || tplCache.has(res.url)) return;
+      await idle();
+      if (tplCache.has(res.url)) return;
+      const e = await acquireTemplate(res, kind, mods);
+      releaseTemplate(e); // 참조만 돌려준다(GPU 해제 아님): 템플릿은 캐시에 남는다
+    };
+    (async () => {
+      await warm(loadHeadBuffer({ hq: false }), 'head');
+      await warm(loadOutfitBuffer({ hq: false }), 'outfit');
+    })().catch(() => {});
   } catch { /* 미리 받기는 실패해도 괜찮다 */ }
 }
 
@@ -1204,6 +1222,10 @@ export function mountHead3D(canvas, {
     unsubH();
     unsubO();
     mk('fetched');
+    lipLoader.busy();
+    // 화면 전환 움직임이 끝난 뒤에 조립·셰이더 준비를 시작한다(전환과 겹치면 전환이 멈칫한다)
+    await waitTransitionsQuiet();
+    mk('quiet');
     if (disposed) {
       lipLoader.destroy();
       return false;
@@ -1391,10 +1413,56 @@ export function mountHead3D(canvas, {
           releaseTemplate(no);
           return;
         }
+        // 새 모델의 셰이더·텍스처를 바꾸기 전에 미리 준비한다. 준비 없이 바꾸면 바꾼 첫 그리기에서
+        // 셰이더 링크를 기다리느라 얼굴이 1~2초 멈춘다(PC 고화질 교체에서 잰 값).
+        const nextHead = nh && nh !== tpls.head ? threeMods.SkeletonUtils.clone(nh.root) : null;
+        const nextOutfit = no && no !== tpls.outfit ? threeMods.SkeletonUtils.clone(no.root) : null;
+        if (nextHead || nextOutfit) {
+          const warm = new THREE.Group();
+          if (nextHead) warm.add(nextHead);
+          if (nextOutfit) warm.add(nextOutfit);
+          try { if (renderer.compileAsync) await renderer.compileAsync(warm, cam, scene); } catch { /* 첫 그리기에서 처리된다 */ }
+          const texs = new Set();
+          warm.traverse((o) => {
+            if (!o.isMesh) return;
+            for (const m of Array.isArray(o.material) ? o.material : [o.material]) for (const v of Object.values(m || {})) if (v?.isTexture) texs.add(v);
+          });
+          for (const t of texs) { if (disposed) break; try { renderer.initTexture(t); } catch { /* */ } await yieldToMain(); }
+          // 남은 준비(입 모양 변형 텍스처 만들기·올리기, 병렬 컴파일이 없는 기기의 링크 대기)는 한 번에 200ms 남짓 걸린다
+          // → 말하는 중이면 끝날 때까지 미루고(최대 15초), 화면 밖 4x4 판에 한 번 그려 두어 바꾸는 순간에는 아무것도 기다리지 않게 한다
+          if (upgrade) await new Promise((r) => setTimeout(r, 1200)); // 얼굴이 막 드러나는 교차 페이드와 겹치지 않게
+          const t0 = performance.now();
+          while (!disposed && playing && performance.now() - t0 < 15000) await new Promise((r) => setTimeout(r, 200));
+          await new Promise((r) => ('requestIdleCallback' in window ? window.requestIdleCallback(() => r(), { timeout: 600 }) : setTimeout(r, 50)));
+          if (!disposed && renderer && scene && cam) {
+            const hidden = [curHeadRoot, curOutfitHead, curOutfitTorso].filter(Boolean);
+            // 같은 화면(캔버스)에 1픽셀만 잘라 그린다: 렌더 타깃에 그리면 출력 방식이 달라 셰이더를 또 컴파일한다
+            scene.add(warm);
+            hidden.forEach((o) => { o.visible = false; });
+            try {
+              renderer.setScissorTest(true);
+              renderer.setScissor(0, 0, 1, 1);
+              renderer.render(scene, cam);
+            } catch { /* */ } finally {
+              renderer.setScissorTest(false);
+              hidden.forEach((o) => { o.visible = true; });
+              scene.remove(warm);
+              renderOnce(); // 같은 작업 안에서 원래 얼굴로 다시 그려 깜빡임이 없다
+            }
+            await nextFrame();
+          }
+          if (nextHead) warm.remove(nextHead);
+          if (nextOutfit) warm.remove(nextOutfit);
+        }
+        if (disposed || (upgrade && lockedLight)) {
+          releaseTemplate(nh);
+          releaseTemplate(no);
+          return;
+        }
         if (nh) {
           if (nh === tpls.head) releaseTemplate(nh);
           else {
-            const next = threeMods.SkeletonUtils.clone(nh.root);
+            const next = nextHead;
             next.position.set(0, -pivotY, 0);
             detach(curHeadRoot);
             headRig.add(next);
@@ -1412,7 +1480,7 @@ export function mountHead3D(canvas, {
             detach(curOutfitTorso);
             curOutfitHead = null;
             curOutfitTorso = null;
-            attachOutfitScene(threeMods.SkeletonUtils.clone(no.root));
+            attachOutfitScene(nextOutfit);
             releaseTemplate(tpls.outfit, { freeGpu: true });
             tpls.outfit = no;
           }
@@ -1440,6 +1508,14 @@ export function mountHead3D(canvas, {
       mk('preRender');
       renderOnce();
       mk('firstRender');
+      // 첫 그리기 명령이 GPU에서 끝나 화면에 나갈 때까지 두 프레임 기다린 뒤 걷는다
+      // → 로딩 판이 걷힌 다음에 얼굴이 멈칫하는 일(셰이더 링크 대기)이 없다
+      await nextFrame();
+      if (disposed) { lipLoader.destroy(); return false; }
+      renderOnce();
+      await nextFrame();
+      if (disposed) { lipLoader.destroy(); return false; }
+      mk('firstFrame');
       lipLoader.done();
       startLoop();
       onState?.('ready');
