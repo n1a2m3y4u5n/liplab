@@ -25,33 +25,35 @@ const MIC_HELP = {
 const QUIET_HINT_MS = 6000; // 이만큼 소리가 안 잡히면 할 일을 알려 준다
 const RESULT_ICON = { ok: 'check', long: 'again', short: 'again', count: 'again' };
 
-/* ───────── 막대 줄 ─────────
-   소리 하나 = 가로 한 줄(위아래로 쌓음). 모든 줄이 같은 시간 눈금: 줄 끝까지 1.6초.
-   연한 파랑 막대가 목표 길이(짧게 0.4초 = 줄의 1/4, 길게 1.2초 = 3/4)이고 그 끝에 검은 끝선.
-   소리를 내는 동안 파랑이 왼쪽에서 차오르고, 끝선에 닿으면 목표 길이. */
-const TRACK = 1600;
-const TAG = { now: '지금', ok: '맞음', long: '길었음', short: '짧았음', miss: '안 냄' };
+/* ───────── 소리 줄 ─────────
+   소리 하나 = 화면 폭 전체 회색 트랙 한 줄(위아래로 쌓음). 검은 목표선: 짧게는 트랙 30%, 길게는 80% 자리.
+   소리를 내는 동안 파랑이 왼쪽부터 차오르고 목표선에 닿으면 목표 길이(짧게 0.4초·길게 1.2초). 길면 선을 넘어 더 찬다.
+   지금 낼 줄은 파란 테두리, 끝난 줄은 왼쪽에 표시(맞음 체크 · 길었음/짧았음 되돌이)와 트랙 안 오른쪽 글자. */
+const GOAL = { S: 0.3, L: 0.8 };
+const WORD_OF = { ok: '맞음', long: '길었음', short: '짧았음', miss: '안 냄' };
 function barsHTML(p) {
-  return `<ol class="nrhy-bars" id="nrhy-bars" aria-label="${esc(patternName(p))}">${[...p].map((c, i) => `<li class="nrhy-bar is-${c}${i ? '' : ' is-now'}" data-i="${i}" style="--end:${(UNIT[c] / TRACK).toFixed(3)}"><span class="nrhy-bar__name">${NAME[c]}</span><span class="nrhy-bar__box"><i class="nrhy-bar__goal"></i><i class="nrhy-bar__fill"></i><i class="nrhy-bar__end"></i></span><span class="nrhy-bar__tag" aria-hidden="true">${i ? '' : TAG.now}</span></li>`).join('')}</ol>`;
+  return `<ol class="nrhy-bars" id="nrhy-bars" aria-label="${esc(patternName(p))}">${[...p].map((c, i) => `<li class="nrhy-bar is-${c}${i ? '' : ' is-now'}" data-i="${i}" style="--end:${GOAL[c]}"><span class="nrhy-bar__mark" aria-hidden="true"></span><span class="nrhy-bar__name">${NAME[c]}</span><span class="nrhy-bar__box"><i class="nrhy-bar__fill"></i><i class="nrhy-bar__end"></i></span></li>`).join('')}</ol>`;
 }
 /** 제목 한 줄: 지금 낼 소리(i). 끝나면 결과 보기 */
 function cueText(p, i) {
-  if (i >= p.length) return '막대 옆 표시를 봐요';
+  if (i >= p.length) return '줄마다 표시를 봐요';
   return `‘아—’ ${p.length > 1 ? `${i + 1}번째 ` : ''}<span class="nrhy-now">${NAME[p[i]]}</span>`;
 }
-/** 막대 위 표시: 'now' | 'ok' | 'long' | 'short' | 'miss' | '' */
+/** 줄 표시: 'now' | 'ok' | 'long' | 'short' | 'miss' | '' */
 function tagBar(bar, key) {
   if (!bar) return;
   bar.classList.remove('is-now', 'is-ok', 'is-long', 'is-short', 'is-miss');
   if (key) bar.classList.add(`is-${key}`);
-  const t = bar.querySelector('.nrhy-bar__tag'); if (t) t.textContent = TAG[key] || '';
+  const m = bar.querySelector('.nrhy-bar__mark');
+  if (m) m.innerHTML = key === 'ok' ? nIcon('check') : key && key !== 'now' ? nIcon('again') : '';
+  bar.setAttribute('aria-label', WORD_OF[key] ? `${NAME[bar.classList.contains('is-S') ? 'S' : 'L']} · ${WORD_OF[key]}` : '');
 }
-/** 막대 i 를 ms 만큼 채운다 */
+/** 줄 i 를 ms 만큼 채운다(목표 길이가 목표선 자리) */
 function fillBar(root, i, ms, kind) {
   const bar = root.querySelector(`.nrhy-bar[data-i="${i}"]`); if (!bar) return;
-  const p = Math.max(0, ms / UNIT[kind]);
-  bar.style.setProperty('--fill', (Math.min(TRACK, ms) / TRACK).toFixed(3));
-  bar.classList.toggle('is-over', p > 1);
+  const f = Math.max(0, (ms / UNIT[kind]) * GOAL[kind]);
+  bar.style.setProperty('--fill', Math.min(1, f).toFixed(3));
+  bar.classList.toggle('is-over', ms > UNIT[kind]);
 }
 function clearBars(root) { root.querySelectorAll('.nrhy-bar').forEach((b) => { b.style.removeProperty('--fill'); b.classList.remove('is-over'); tagBar(b, ''); }); }
 const setCue = (root, p, i) => { const c = root.querySelector('#nrhy-name'); const h = cueText(p, i); if (c && c.innerHTML !== h) c.innerHTML = h; };
@@ -292,6 +294,8 @@ export function mount(root, ctx) {
 
   // 모양만 볼 때(사진): ?show=listen 듣는 중, ?show=after 판정 뒤, ?show=done 결과, ?nomic=1 마이크 없음
   const show = ctx.query.get('show');
+  const pat = ctx.query.get('pat'); // 사진용: ?pat=SLS 로 첫 패턴 고정
+  if (preview && /^[SL]{1,4}$/.test(pat || '')) { list[0] = pat; $('#nrhy-name').innerHTML = cueText(pat, 0); $('#nrhy-stage').innerHTML = barsHTML(pat); }
   for (let i = Number(ctx.query.get('at')) || 0; preview && i > 0 && idx < list.length - 1; i -= 1) next(); // ?at=4: 다섯째 패턴
   if (ctx.query.get('nomic') === '1') setAct('nomic', { help: MIC_HELP.denied });
   if (show === 'listen') { st = 'listen'; $('#nrhy-act').innerHTML = actHTML('listen'); $('#nrhy-cue').textContent = '지금 소리 내요'; const pp = list[idx]; paint([...pp].slice(0, -1).map((c) => UNIT[c]), UNIT[pp[pp.length - 1]] * 0.6, pp); setCue(root, pp, pp.length - 1); }
