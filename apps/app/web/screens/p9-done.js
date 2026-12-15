@@ -47,9 +47,10 @@ export function render(ctx) {
   if (!hasDialogue(scene) && !isExhibit()) { setTimeout(() => location.replace('#/practice/my-situation')); return '<div></div>'; } // 만든 대화가 없으면 만들기 화면으로
   const turns = getActiveTurns();
   const mine = [...new Set(turns.filter((t) => t.speaker === 'me').map((t) => t.text))];
-  const again = scene ? `#/practice/situation?place=${encodeURIComponent(scene.id)}&len=${len}&v=${variant}` : '#/practice/my-situation/play';
+  const noisy = !!scene && ctx.query.get('noise') === '1'; // 시끄러운 곳 대화(3단계)
+  const again = scene ? `#/practice/situation?place=${encodeURIComponent(scene.id)}&len=${len}&v=${variant}${noisy ? '&noise=1' : ''}` : '#/practice/my-situation/play';
   return nDone({
-    exit: '#/practice', title: '끝까지 이야기했어요!', cls: 'nk-done', art: art(turns),
+    exit: '#/practice', title: noisy ? '소음 속에서도 끝까지 이야기했어요!' : '끝까지 이야기했어요!', cls: 'nk-done', art: art(turns),
     sideTitle: '내가 한 말',
     side: `<div>${mine.map((text, i) => `<div class="nk-mine"><p class="n-t-card">${esc(text)}</p>${has(text) ? kept() : nButton({ label: '카드에 담기', attrs: { 'data-keep': i } })}</div>`).join('')}</div>`,
     actions: [{ label: '한 번 더 하기', href: again }, { label: '나가기', href: '#/practice' }],
@@ -65,7 +66,8 @@ export function mount(root, ctx) {
   if (!scene && p9State.customTurns?.length && p9State.genMeta) saveCurrentSituation(); // 내가 만든 상황만 '전에 만든 상황'에 담는다(장소 대화는 담지 않는다)
   const fin = finishSession('talk');
   // 커리큘럼: 장소 대화를 끝까지 했으면 단계(짧은 대화 1 · 긴 대화 2)와 장소를 적는다(다음 장소 자동 고르기에 쓴다). 같은 끝 화면을 다시 열면(요약을 다시 받음) 다시 적지 않는다
-  if (scene && fin && !fin.logged) { fin.logged = true; logRound({ k: 'talk', s: lengthKey(ctx.query.get('len') || p9State.length) === 'short' ? 1 : 2, x: scene.id }); }
+  // 시끄러운 곳 대화(?noise=1)는 3단계
+  if (scene && fin && !fin.logged) { fin.logged = true; logRound({ k: 'talk', s: ctx.query.get('noise') === '1' ? 3 : lengthKey(ctx.query.get('len') || p9State.length) === 'short' ? 1 : 2, x: scene.id }); }
   const mine = [...new Set(getActiveTurns().filter((t) => t.speaker === 'me').map((t) => t.text))];
   root.addEventListener('click', (e) => {
     const b = e.target.closest('[data-keep]'); if (!b) return;

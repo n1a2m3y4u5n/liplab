@@ -2,7 +2,7 @@
 // 한 사람씩 크게: 들을 차례는 상대 칸이, 말할 차례는 내 칸이 하늘색으로 커진다.
 // - 들을 차례: 낱말마다 한 줄씩 소리 물결. '입 모양'과 '글자'를 누르면 물결 자리에 얼굴이나 글자가 나온다.
 // - 말할 차례: 할 말이 크게 보이고, 말하고 나면 '이렇게 들렸어요'와 같고 다른 낱말을 보여 준다. 다음으로는 내가 누를 때만 간다. 점수는 매기지 않는다.
-import { esc, nButton, nIcon, setNProgress, appear } from '../nd.js';
+import { esc, nButton, nIcon, nPick, setNProgress, appear } from '../nd.js';
 import { nFaceBox, bindFace } from '../nd-face.js';
 import { getAutoplayEnabled } from '../components.js';
 import { beginSession, logAttempt } from '../learn-store.js';
@@ -14,6 +14,7 @@ import { dialogueId, dialogueContext } from '../feedback-plan.js';
 import { lengthKey, rememberVariant } from './situation-data.js';
 import { findScene } from './p6-situation.js';
 import { compare, usable, verdictView } from '../speak-heard.js';
+import { createTalkNoise, placeNoise, LEVELS, levelOf, readLevel, saveLevel } from '../talk-noise.js';
 import { NK_TAG, nkTop, nkTurn, nkToggle, nkWordWaves, paintWave, nkVoice, bindSay, nkSayButton, nkMarked, nkHeardPanel, nkChoices } from './nd-talk-parts.js';
 
 export const nd = true;
@@ -42,10 +43,15 @@ export function mountTalk(view, ctx, scene = null, len = 'long', variant = 0) {
   if (scene) rememberVariant(scene.id, len, variant); // 다음에 이 장소를 열면 다른 대화가 나오게
   if (!turns.length) { location.replace('#/practice/my-situation'); return undefined; } // 만든 대화가 없으면 예시로 채우지 않고 만들기 화면으로
   const exit = scene ? '#/practice' : '#/practice/my-situation';
-  const doneHref = `#/practice/my-situation/done${scene ? `?from=p6&place=${encodeURIComponent(scene.id)}&len=${len}&v=${variant}` : ''}`;
+  // 시끄러운 곳 대화(상황 대화 3단계, ?noise=1): 들을 차례에 장소 소음을 깐다(talk-noise.js). 장소 대화에서만
+  const noisy = !!scene && ctx.query.get('noise') === '1';
+  const doneHref = `#/practice/my-situation/done${scene ? `?from=p6&place=${encodeURIComponent(scene.id)}&len=${len}&v=${variant}${noisy ? '&noise=1' : ''}` : ''}`;
+  const bed = noisy ? placeNoise(scene.id) : null;
+  let level = readLevel();
+  const noise = noisy ? createTalkNoise({ bed: bed.bed, onState: (st) => noteNoise(st) }) : null;
   const title = titleOf(scene, turns);
   // 오늘 탭 '바로 복습'이 어느 상황의 어느 대화였는지 보여 줄 수 있게 장소와 앞뒤 대화를 함께 적는다
-  const logTalk = (i) => logAttempt({ kind: 'talk', item: turns[i].text, ok: true, where: p9State.genMeta?.title || p9State.prompt || '상황 대화', turns: turns.slice(Math.max(0, i - 3), i + 1).map((x) => ({ who: x.speaker === 'me' ? 'me' : 'them', text: x.text })) });
+  const logTalk = (i) => logAttempt({ kind: 'talk', item: turns[i].text, ok: true, where: `${p9State.genMeta?.title || p9State.prompt || '상황 대화'}${noisy ? ' · 시끄러운 곳' : ''}`, turns: turns.slice(Math.max(0, i - 3), i + 1).map((x) => ({ who: x.speaker === 'me' ? 'me' : 'them', text: x.text })), ...(noisy ? { extra: { noise: levelOf(level).snr } } : {}) });
   const voice = nkVoice();
   let at = Math.max(0, Math.min(turns.length - 1, (Number(ctx.query.get('turn')) || 1) - 1));
   let shown = at; let face = null; let offSay = null; let dead = false; let offReport = null;
@@ -55,6 +61,15 @@ export function mountTalk(view, ctx, scene = null, len = 'long', variant = 0) {
   beginSession('talk');
   preload(turns.filter((t) => t.speaker === 'other').map((t) => t.text));
 
+  /** 소음 상태 한 줄: 못 불러왔으면 소음 없이 이어간다고, 소리가 막혔으면 화면을 누르라고 */
+  function noteNoise(st) {
+    const el = root.querySelector('#nk-noise-note'); if (!el) return;
+    const txt = st === 'fail' ? '소음을 불러오지 못했어요. 소음 없이 이어서 해요.' : st === 'blocked' ? '화면을 한 번 누르면 소음이 나와요.' : '';
+    el.textContent = txt; el.hidden = !txt;
+  }
+  const noiseRow = () => (noisy ? `<div class="nk-noise"><p class="n-t-body-b nk-noise__name">${esc(bed.name)}</p>${nPick({ id: 'nk-noise', options: LEVELS.map(({ value, label }) => ({ value, label })), value: level, label: '소음 크기' })}</div><p class="nk-noise__note n-t-sub" id="nk-noise-note" role="status" hidden></p>` : '');
+  const wake = () => { noise?.wake(); };
+  if (noise) root.addEventListener('pointerdown', wake);
   const clear = () => { voice.stop(); face?.destroy(); face = null; offSay?.(); offSay = null; offReport?.(); offReport = null; };
   const go = (n) => {
     if (dead) return;
@@ -65,7 +80,7 @@ export function mountTalk(view, ctx, scene = null, len = 'long', variant = 0) {
   function listenView(t) {
     const next = turns[at + 1];
     return `<div class="nk-talk is-listen">${nkTop({ title, href: exit, value: shown + 1, max: turns.length })}
-      <section class="nk-them" aria-label="${esc(t.speakerName)}"><div class="nk-who"><p class="n-t-title nk-who__name">${esc(t.speakerName)}</p>${NK_TAG}</div><div class="nk-stage" data-stage></div></section>
+      <section class="nk-them" aria-label="${esc(t.speakerName)}"><div class="nk-who"><p class="n-t-title nk-who__name">${esc(t.speakerName)}</p>${NK_TAG}</div><div class="nk-stage" data-stage></div>${noiseRow()}</section>
       <section class="nk-me">${nkTurn('listen', '들을 차례예요')}
         <div class="nk-turns"><div class="nk-choices">${nButton({ label: '다시 듣기', id: 'nk-again' })}${nkToggle({ id: 'nk-lips', label: '입 모양', on: show === 'lips' })}${nkToggle({ id: 'nk-text', label: '글자', on: show === 'text' })}</div>
         ${nButton({ label: next ? (next.speaker === 'me' ? '답하기' : '다음') : '마치기', kind: 'main', id: 'nk-next', block: true })}</div>
@@ -109,6 +124,9 @@ export function mountTalk(view, ctx, scene = null, len = 'long', variant = 0) {
     root.innerHTML = t.speaker === 'me' ? speakView(t) : listenView(t);
     offReport = mountAiReportCorner(root, reportOf);
     if (shown !== at) requestAnimationFrame(() => { shown = at; setNProgress(root.querySelector('#nk-progress'), at + 1, turns.length); });
+    noise?.level(t.speaker === 'me' ? null : levelOf(level).snr); // 들을 차례에만 소음. 말할 차례는 마이크를 위해 조용히
+    if (noise) noteNoise(noise.state);
+    root.querySelector('#nk-noise')?.addEventListener('n-pick', (e) => { level = levelOf(e.detail.value).value; saveLevel(level); noise.level(levelOf(level).snr); });
     if (t.speaker === 'me') {
       const again = root.querySelector('#nk-again'); const prev = turns.slice(0, at).reverse().find((x) => x.speaker === 'other');
       const off = () => again.classList.remove('is-playing');
@@ -179,7 +197,7 @@ export function mountTalk(view, ctx, scene = null, len = 'long', variant = 0) {
     }
   }
   draw(false);
-  return () => { dead = true; clear(); };
+  return () => { dead = true; clear(); noise?.destroy(); root.removeEventListener('pointerdown', wake); };
 }
 
 export function render(ctx) { return renderTalk(ctx, sceneOf(ctx), lenIn(ctx)); }
