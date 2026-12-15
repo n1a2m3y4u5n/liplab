@@ -118,7 +118,7 @@ function quizFor(ctx) {
     const items = mixItems(mixN, { total: TOTAL_PAIR });
     if (items.length) {
       items.mix = true;
-      return createListenQuiz({ kind: 'listen', items, exit: `#/practice?t=listen&n=${mixN}`, done: '#/practice/complete' });
+      return createListenQuiz({ kind: 'listen', items, exit: `#/practice/stages?t=listen&n=${mixN}`, done: '#/practice/complete' });
     }
   }
   const pair = STAGES.pairs.find((p) => p.id === ctx?.query?.get('pair'));

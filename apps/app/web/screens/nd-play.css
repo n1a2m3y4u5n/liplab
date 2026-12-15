@@ -14,9 +14,9 @@
 .npl-hub { display: grid; gap: 12px; margin-top: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(200px, auto); grid-template-areas: "quiz quiz" "route twenty" "hidden order" "ball ball" "riddle rank"; }
 /* 부드러운 볼록(사장님 12-14 시안 B): 올리면 2px 뜨고, 누르면 1px 가라앉는다 */
 .npl-cell { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-width: 0; padding: 20px; border-radius: var(--n-r-card); background: var(--n-raise-face); box-shadow: var(--n-raise-shadow); color: var(--n-ink); transition: var(--n-raise-move); }
-@media (hover: hover) { .npl-cell:hover { transform: translateY(-2px); box-shadow: var(--n-raise-shadow-up); } }
+/* 칸은 마우스를 올려도 움직이지 않는다. 누를 때만 살짝 눌린다 */
 .npl-cell:active { transform: translateY(1px); background: var(--n-raise-face-down); box-shadow: var(--n-raise-shadow-down); }
-@media (prefers-reduced-motion: reduce) { .npl-cell, .npl-cell:hover, .npl-cell:active { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .npl-cell, .npl-cell:active { transform: none; } }
 .npl-cell__pic { position: relative; flex: 1 1 72px; min-height: 72px; container-type: inline-size; }
 .npl-cell__pic > svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 .npl-cell__name { display: block; font-size: var(--n-fs-body); font-weight: 700; line-height: 1.4; letter-spacing: -0.025em; }
