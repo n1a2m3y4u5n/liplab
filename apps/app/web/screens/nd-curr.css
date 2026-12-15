@@ -63,20 +63,28 @@ button.npl-cell { border: 0; margin: 0; font: inherit; text-align: left; cursor:
 .ncu-sheet .ncu-go { max-width: none; }
 @media (min-width: 600px) {
   .n-over.is-panel.ncu-sheet { align-items: center; padding: 32px; }
-  .n-over.is-panel.ncu-sheet .n-win { max-width: 600px; padding: 24px; max-height: calc(100dvh - 64px); }
+  .n-over.is-panel.ncu-sheet .n-win { width: 80vw; max-width: 80vw; padding: 24px; max-height: calc(100dvh - 64px); }
 }
-/* PC: 창을 넓혀 칩이 두 줄에 들고, 그림·줄을 낮춰 마지막 단계까지 한 번에 보이게 */
+/* PC: 화면 폭 65%(1440 → 936px), 최대 1040px */
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
-  .n-over.is-panel.ncu-sheet .n-win { max-width: 720px; padding: 20px 24px; }
-  .ncu-sheet .ncu-rows { gap: 6px; }
-  .ncu-sheet .ncu-row__btn { min-height: 48px; padding-top: 4px; padding-bottom: 4px; }
-  .ncu-sheet .ncu-detail { gap: 10px; padding-bottom: 14px; }
-  .ncu-sheet .ncu-pic { height: 88px; }
-  .ncu-sheet .ncu-pic .np-art { height: 72px; }
-  .ncu-sheet .ncu-pic.is-sounds { min-height: 80px; padding: 4px 12px; }
-  .ncu-sheet .ncu-snd .n-wave { height: 30px; }
+  .n-over.is-panel.ncu-sheet .n-win { width: min(max(65vw, 820px), 1040px, calc(100vw - 64px)); max-width: none; padding: 24px 28px; }
 }
 .ncu-sheet .ncu-acts .n-btn { white-space: nowrap; font-size: var(--n-fs-sub); }
+/* 두 칸(창 너비 768px 이상): 왼쪽 단계 목록, 오른쪽 펼친 단계(그림·칩·설명·시작) */
+.ncu-split { display: grid; grid-template-columns: minmax(260px, 2fr) minmax(0, 3fr); gap: 20px; align-items: stretch; }
+/* 왼쪽 줄들이 오른쪽 높이만큼 고르게 늘어나 빈자리가 없게 */
+.ncu-split .ncu-rows { min-height: 100%; }
+.ncu-split .ncu-row { flex: 1 1 0; display: flex; }
+.ncu-split .ncu-row__btn { min-height: 52px; }
+.ncu-pane { display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: var(--n-r-answer); box-shadow: inset 0 0 0 3px var(--n-blue); align-self: stretch; }
+.ncu-pane .ncu-pic { height: 140px; }
+.ncu-pane .ncu-pic .np-art { height: 116px; }
+.ncu-pane .ncu-pic.is-sounds { min-height: 120px; }
+.ncu-pane .ncu-snd .n-wave { height: 48px; }
+.ncu-pane .ncu-go { margin-top: auto; }
+.ncu-pane .ncu-pic.is-game > svg, .ncu-pane .ncu-pic.is-game > div { max-height: 120px; }
+.ncu-pane .ncu-pairs { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; -webkit-mask-image: none; mask-image: none; }
+
 /* 듣기: 그 단계의 소리 짝 칩 */
 .ncu-pairs { display: flex; flex-wrap: wrap; gap: 8px; }
 .ncu-pair { flex: 0 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 48px; padding: 6px 14px; font-size: var(--n-fs-sub); word-break: keep-all; }
