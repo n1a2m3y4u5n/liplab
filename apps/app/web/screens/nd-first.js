@@ -7,12 +7,10 @@ import { haptic } from '../motion.js';
 import { get, set } from './dc1-extra.js';
 import { voyageHtml } from './nd-voyage.js';
 import { picture } from './nd-first-art.js';
-import { doka } from '../mascot.js';
 import { termsUrl, privacyUrl, contactUrl, NEW_TAB } from '../legal-links.js';
 
 /** 휴대폰에서만 줄을 바꾸는 글. ['고르는 크기', '를 …'] 처럼 나눠 준다 */
 const lines = (t) => (Array.isArray(t) ? t.map(esc).join(' <br class="nf-br">') : esc(t));
-const GATE_LINE = '보고 듣고 말하는 연습';
 export const logo = '<img class="nf-logo" src="./brand/lockup-ko.svg" alt="립랩" width="99" height="40" />';
 
 /** 내 계정 이름. 아직 없으면(소셜 가입 직후 '나' 등) 빈 글자 — 호출하는 쪽이 '님' 없이 쓴다 */
@@ -28,15 +26,6 @@ const COPY = '<p class="nf-wave__copy">입모양이 보이기 <br class="nf-br-p
 /** band: 태블릿 띠 높이 'tall' 480 | 'mid' 400 | 'short' 320. start 는 로그인 첫 화면(휴대폰 띠도 높다) */
 /** hideTitle: 제목은 화면 읽기에만(로그인 첫 화면은 로고 아래 바로 단추) */
 export function authFrame({ band = 'tall', start = false, back, title, hideTitle = false, text = '', body, id }) {
-  if (start) {
-    // 로그인 첫 화면: 위아래 두 덩어리. 위(화면 높이 약 55%)는 가운데에 로고·한 줄 소개·2D 도카, 아래는 화면 아래쪽에 단추 묶음.
-    return `<div class="nf-auth nf-gate"${at({ id })}><section class="nf-gate__hero">
-      <img class="nf-gate__logo" src="./brand/lockup-ko.svg" alt="립랩" width="180" height="73" />
-      <h1 class="sr-only">${esc(title)}</h1>
-      <p class="nf-gate__line">${esc(GATE_LINE)}</p>
-      <span class="nf-gate__doka" aria-hidden="true">${doka({ pose: 'happy', size: 132, blink: false, label: '' })}</span>
-    </section><section class="nf-gate__bottom"><div class="nf-auth__body">${body}</div></section></div>`;
-  }
   return `<div class="nf-auth is-${band}${start ? ' is-start' : ''}"${at({ id })}>${voyageHtml({ copy: COPY })}<section class="nf-auth__side"><div class="nf-auth__body">
     <div class="nf-auth__top">${back ? `<div class="nf-auth__bar"><a class="nf-link is-back"${at({ href: back.href, id: back.id })}>${nIcon('back')}<span>${esc(back.label)}</span></a>${logo}</div>` : logo}
     <h1 class="${hideTitle ? 'sr-only' : 'n-t-title'}">${esc(title)}</h1>${text ? `<p class="n-t-body n-c-sub nf-pre">${esc(text)}</p>` : ''}</div>
