@@ -22,4 +22,4 @@ $os = Get-CimInstance Win32_OperatingSystem
 '--- disk / backup'
 Get-PSDrive C | ForEach-Object { "C: free {0} GB" -f [int]($_.Free / 1GB) }
 Get-ChildItem "$Root\backup\daily" -Filter '*.dump' -ErrorAction SilentlyContinue | Sort-Object Name -Descending | Select-Object -First 3 | ForEach-Object { "{0} {1} KB" -f $_.Name, [int]($_.Length / 1KB) }
-foreach ($f in 'backup-FAILED.txt', 'backup-copy-FAILED.txt') { if (Test-Path "$Root\logs\$f") { "WARNING: $f exists" } }
+foreach ($f in 'backup-FAILED.txt', 'backup-copy-FAILED.txt', 'backup-photos-FAILED.txt') { if (Test-Path "$Root\logs\$f") { "WARNING: $f exists" } }
