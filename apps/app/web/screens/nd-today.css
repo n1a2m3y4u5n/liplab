@@ -172,3 +172,6 @@ html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-b
 /* 순위판 늘 여섯 줄(같은 크기). 예시 표시·빈자리 */
 .nt-board__row.is-blank { color: var(--n-ink-sub); font-weight: 500; }
 .nt-today.is-rank .nt-board__rows { gap: 6px; }
+/* 폰: 빈자리 줄은 숨겨 순위판이 첫 화면을 다 차지하지 않게(사람 수만큼 + 내 줄). 아무도 없으면 한 줄 안내. PC는 빈자리로 두 줄기 높이를 맞추므로 안내를 숨긴다 */
+@media (max-width: 599.98px) { .nt-board__row.is-blank { display: none; } }
+@media (min-width: 600px) { .nt-board__first { display: none; } }

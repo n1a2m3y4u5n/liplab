@@ -132,6 +132,7 @@ function rankRow(state) {
   const said = `${sample ? '아직 함께 겨룬 사람이 없어요. ' : ''}이번 주 ${league}. ${list.filter((r) => !r.blank).map((r) => `${r.rank ? `${r.rank}위` : ''} ${r.name} ${r.score ?? ''}`).join(', ')}. ${act}`;
   return `<a class="nt-board${sample ? ' is-sample' : ''}" data-kind="${b.kind}" href="${href}" aria-label="${esc(said)}">`
     + `<span class="nt-board__head" aria-hidden="true"><span class="nt-board__league n-t-body-b">이번 주 ${esc(league)}</span><span class="nt-board__all n-t-sub-b">${act}${nIcon('more', { cls: 'nt-board__more' })}</span></span>`
+    + `${sample ? '<span class="nt-board__note nt-board__first" aria-hidden="true">이번 주 첫 기록을 세워 보세요</span>' : ''}`
     + `<span class="nt-board__rows" aria-hidden="true">${list.map(line).join('')}</span></a>`;
 }
 /* 내 문의 목록(답 왔는지만 보면 되는 id·상태·바뀐 때)을 기기에 적어 둔다: 오늘 탭을 그릴 때 기다리지 않고 쓴다 */
