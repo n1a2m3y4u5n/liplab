@@ -1,6 +1,6 @@
 // QA: 말하기 3·4단계를 '가짜 마이크에 소리 파일을 넣어' 끝까지 해 본다(판정 → 결과 → 기록 → 단계 상태)
 // 사용: node web/_qa/speak-drill-e2e.mjs --rhythm 박자.wav --vowel 모음.wav [--base http://127.0.0.1:5191] [--out 폴더]
-// 박자.wav: 1초 쉼 + 1.25초 '아' + 쉼(첫 패턴 '길게'가 맞음이어야 함). 모음.wav: 6초 이어지는 '아'
+// 박자.wav: 1초 쉼 + 0.4초 '아' + 0.45초 쉼 + 0.4초 '아' + 쉼(첫 패턴 '짧게·짧게'가 맞음이어야 함). 모음.wav: 6초 이어지는 '아'
 import path from 'node:path';
 import fs from 'node:fs';
 import { chromium } from 'playwright';
@@ -36,12 +36,13 @@ const store = (page) => page.evaluate(() => ({
   const { browser, page, logs } = await open(arg('rhythm'));
   await page.goto(`${BASE}/?nol=1&clean=1#/practice/speak/rhythm`, { waitUntil: 'load' });
   await page.waitForTimeout(800);
-  ok(await page.locator('#nrhy-name').textContent() === '길게', '첫 패턴은 길게');
+  ok(await page.locator('#nrhy-name').textContent() === '짧게·짧게', '첫 패턴은 짧게·짧게');
   await page.click('#nrhy-start');
   await page.waitForSelector('.nrhy-res', { timeout: 9000 }).catch(() => {});
   await page.screenshot({ path: path.join(OUT, 'e2e-rhythm-mic.png') });
   const word = await page.locator('.nrhy-res strong').textContent().catch(() => '');
-  ok(word === '맞음', `마이크 소리 1.25초 → '${word}'(맞음이어야)`);
+  ok(word === '맞음', `마이크 소리 0.4초·0.4초 → '${word}'(맞음이어야)`);
+  ok(await page.locator('.nrhy-bar.is-ok .nrhy-bar__tag', { hasText: '맞음' }).count() === 2, '두 막대 위에 맞음 표시');
   // 2번째: 단추로 짧게·길게(또는 길게·짧게)
   await page.click('#nrhy-next'); await page.waitForTimeout(300);
   const name2 = await page.locator('#nrhy-name').textContent();
@@ -71,7 +72,7 @@ const store = (page) => page.evaluate(() => ({
   await page.screenshot({ path: path.join(OUT, 'e2e-records.png'), fullPage: false });
   // 둘째 판(한 번 더 하기): 단추 모드로 다섯 패턴을 '다 했어요' → 끝 → 단계가 익숙해요(2판)
   await page.goto(`${BASE}/?nol=1&clean=1#/practice/speak/rhythm`, { waitUntil: 'load' }); await page.waitForTimeout(700);
-  ok(await page.locator('#nrhy-name').textContent() !== '길게', '둘째 판은 패턴이 바뀐다');
+  ok(await page.locator('#nrhy-name').textContent() !== '짧게·짧게', '둘째 판은 패턴이 바뀐다');
   await page.click('#nrhy-hand'); await page.waitForTimeout(200);
   for (let i = 0; i < 5; i += 1) { await page.click('#nrhy-stop'); await page.waitForTimeout(250); await page.click('#nrhy-next'); await page.waitForTimeout(250); }
   await page.waitForSelector('.nrhy-done', { timeout: 3000 }).catch(() => {});
