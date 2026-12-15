@@ -43,6 +43,10 @@ from .schemas import (
     OAuthProvidersOut,
     OAuthStartIn,
     OAuthStartOut,
+    PasswordChangeIn,
+    PasswordChangeOut,
+    PasswordResetCheckIn,
+    PasswordResetConfirmIn,
     PasswordResetRequestIn,
     RestoreIn,
     SessionOut,
@@ -50,9 +54,12 @@ from .schemas import (
     UserOut,
 )
 from .service import (
+    change_password,
     list_identities,
     list_sessions,
     login,
+    reset_password,
+    reset_user,
     revoke_all,
     signup,
     unlink_identity,
@@ -162,9 +169,28 @@ async def auth_restore(body: RestoreIn, request: Request, ctx: Ctx = Depends(get
 async def auth_password_reset_request(
     body: PasswordResetRequestIn, request: Request, ctx: Ctx = Depends(get_anon_ctx)
 ) -> OkOut:
-    """Anti-enumeration password reset request (always returns 200 without revealing account existence)."""
+    """Kept for older app builds; sends nothing (the server sends no mail). The app now sends people to 문의하기, and
+    the operator answers with a one-time link (``tools.account reset-link``) that ``/password-reset/confirm`` spends."""
     check_origin_if_present(request, ctx.settings)
     await ctx.audit("auth.password_reset_request", target="email:redacted")
+    return OkOut()
+
+
+@router.post("/password-reset/check", response_model=OkOut, dependencies=[Depends(ip_limit("auth.login"))])
+async def auth_password_reset_check(body: PasswordResetCheckIn, request: Request, ctx: Ctx = Depends(get_anon_ctx)) -> OkOut:
+    """Is this reset link still good? (so the page can say so before the person types a new password)"""
+    check_origin_if_present(request, ctx.settings)
+    await reset_user(ctx.db, ctx.settings, body.token)
+    return OkOut()
+
+
+@router.post("/password-reset/confirm", response_model=OkOut, dependencies=[Depends(ip_limit("auth.login"))])
+async def auth_password_reset_confirm(
+    body: PasswordResetConfirmIn, request: Request, ctx: Ctx = Depends(get_anon_ctx)
+) -> OkOut:
+    """Set a new password from a reset link. Every device is logged out; the person then logs in with the new one."""
+    check_origin_if_present(request, ctx.settings)
+    await reset_password(ctx, body.token, body.new_password)
     return OkOut()
 
 
@@ -199,6 +225,18 @@ async def auth_logout_all(response: Response, ctx: Ctx = Depends(get_ctx)) -> Ok
     _clear_cookie(response, ctx.settings)
     await ctx.audit("auth.logout_all", target=f"user:{ctx.user.id}", detail={"revoked": n})
     return OkOut()
+
+
+@router.post("/password", response_model=PasswordChangeOut, dependencies=[Depends(user_rate_limit)])
+async def auth_change_password(body: PasswordChangeIn, response: Response, ctx: Ctx = Depends(get_ctx)) -> PasswordChangeOut:
+    """Change the password while signed in; every other device is logged out (see service.change_password)."""
+    forbid_demo(ctx)
+    revoked, session, token = await change_password(ctx, body.current_password, body.new_password)
+    out = PasswordChangeOut(signed_out_others=revoked)
+    if session is not None and token is not None:
+        _set_cookie(response, ctx.settings, token)
+        out.csrf_token = csrf_token(session.csrf_secret, session.id)
+    return out
 
 
 @router.get("/sessions", response_model=list[SessionOut], dependencies=[Depends(user_rate_limit)])

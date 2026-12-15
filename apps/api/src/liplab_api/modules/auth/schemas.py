@@ -47,6 +47,25 @@ class ReauthIn(ApiModel):
     password: str = Field(min_length=1, max_length=256)
 
 
+class PasswordChangeIn(ApiModel):
+    current_password: str = Field(min_length=1, max_length=256)
+    new_password: str = Field(min_length=1, max_length=256)
+
+
+class PasswordResetCheckIn(ApiModel):
+    token: str = Field(min_length=10, max_length=200)
+
+
+class PasswordResetConfirmIn(PasswordResetCheckIn):
+    new_password: str = Field(min_length=1, max_length=256)
+
+
+class PasswordChangeOut(ApiModel):
+    ok: bool = True
+    signed_out_others: int = 0
+    csrf_token: str | None = None  # web: the cookie was replaced, so the page needs the new session's CSRF token
+
+
 class UserOut(ApiModel):
     id: uuid.UUID
     kind: str
