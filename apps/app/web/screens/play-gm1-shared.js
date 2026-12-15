@@ -378,8 +378,8 @@ export function getRankLastScore() {
   const rec = getGameRankRecord('lipread');
   return rec.lastScore ?? 16;
 }
-export function setRankLastScore(n) {
-  saveGameRankResult('lipread', n, 60);
+export function setRankLastScore(n, meta = {}) {
+  saveGameRankResult('lipread', n, 60, meta);
 }
 export function getRankBestScore() {
   const rec = getGameRankRecord('lipread');

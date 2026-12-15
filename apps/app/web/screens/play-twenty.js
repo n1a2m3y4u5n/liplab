@@ -180,7 +180,7 @@ export function mount(view, ctx) {
     const balls = first.map((ok) => ({ ok, html: `<i class="np2-ball${ok ? ' is-on' : ''}"></i>` }));
     let o;
     if (rank) {
-      const n = Math.max(1, asks); const saved = saveGameRankResult('twenty', n, sec);
+      const n = Math.max(1, asks); const saved = saveGameRankResult('twenty', n, sec, { items: items.map((x) => x.id) });
       o = { title: saved.isNewBest ? '새 최고 기록이에요!' : '다섯 문제를 모두 맞혔어요!', big: `${n}번`, unit: '물어봤어요', best: `내 최고 기록 ${RANK_GAMES.twenty.formatScore(saved.bestScore).replace('회', '번')}`, links: `<div class="np2-done__link">${boardLink('twenty')}</div>` };
     } else {
       const old = getBest('twenty', 0); const { best, isNew } = saveBest('twenty', score);

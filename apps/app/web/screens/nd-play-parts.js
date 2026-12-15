@@ -8,12 +8,13 @@ import { say, stop as stopTts, getKnownDuration, syncSpeed } from '../tts-play.j
 import { haptic } from '../motion.js';
 import { RANK_SEASON } from '../data.js';
 import { isExhibit } from '../exhibit.js';
-import { RANK_LEAGUES } from './play-gm1-data.js';
+import { RANK_LEAGUES, RANK_SET_ITEMS } from './play-gm1-data.js';
 import { getSavedCardSet, saveWordToCards, setRankLastScore, setRankHardWords } from './play-gm1-shared.js';
 import {
   RANK_GAME_ORDER, RANK_GAMES, normalizeRankGameId, getGameLeague, getGameRankRecord,
-  getGameRankJoined, setGameRankJoined, getRankNickname,
+  getGameRankJoined, setGameRankJoined, getRankNickname, applyServerProfile, localProfile,
 } from './play-rank-data.js';
+import { serverRank, cachedBoard, fetchBoard, fetchHof, flushRounds, syncProfile, RANK_EVENT } from '../rank-server.js';
 
 export const isPhone = () => window.matchMedia('(max-width: 599.98px)').matches;
 export const isPC = () => window.matchMedia('(min-width: 1024px) and (orientation: landscape), (min-width: 1367px)').matches;
@@ -200,7 +201,7 @@ export const leagueAt = (tier) => RANK_LEAGUES[Math.max(0, Math.min(RANK_LEAGUES
 const joinKey = (g) => (g === 'lipread' ? 'liplab.rank.join' : `liplab.rank.join.${g}`);
 /** 별명 보이기는 꺼진 채로 시작하고, 저절로 켜지지 않는다: 고른 적이 없으면 꺼짐으로 적어 둔다 */
 export function keepNickOff() {
-  try { RANK_GAME_ORDER.forEach((g) => { if (localStorage.getItem(joinKey(g)) === null) setGameRankJoined(g, false); }); } catch { /* 저장 못 해도 계속 */ }
+  try { RANK_GAME_ORDER.forEach((g) => { if (localStorage.getItem(joinKey(g)) === null) localStorage.setItem(joinKey(g), '0'); }); } catch { /* 저장 못 해도 계속 */ }
 }
 /** 이 경기를 해 본 적이 있는지(앱에 든 예시 점수는 치지 않는다) */
 export function hasRecord(game) {
@@ -213,7 +214,23 @@ export const myBest = (game) => (hasRecord(game) ? getGameRankRecord(game).bestS
 const SINCE = 'liplab.rank.since';
 /** 처음 한 주를 적어 둔다. 이번 주에 처음 왔다면 지난 주 기록은 보여 주지 않는다 */
 export const markSince = () => { try { if (!hasRecord('lipread') && !localStorage.getItem(SINCE)) localStorage.setItem(SINCE, THIS_WEEK); } catch { /* 저장 못 해도 계속 */ } };
+/** 로그인했으면 서버 순위표(받아 둔 값). 없으면 null → 기기 계산 */
+const srv = (game, period = 'this') => (serverRank() ? cachedBoard(normalizeRankGameId(game), period) : null);
+/** 서버 순위표 줄 → 화면 줄. 내 줄이 위 몇 명 밖이면 끝에 붙인다. 내 이름은 별명을 켰으면 별명, 아니면 '나' */
+const srvRows = (b) => {
+  const rows = b.top.map((r) => ({ nick: r.name, score: r.score, timeSec: r.timeSec, rank: r.rank, isMe: !!r.me }));
+  if (b.me && !rows.some((r) => r.isMe)) rows.push({ nick: b.me.name, score: b.me.score, timeSec: b.me.timeSec, rank: b.me.rank, isMe: true });
+  return rows;
+};
+/** 다음 주에 올라가는 사람 수(서버: 리그 인원으로 정함, 기기: 5) */
+export const rankPromote = (game, period = 'this') => { const b = srv(game, period); return b ? b.promote : 5; };
+/** 남은 날(서버 값이 있으면 그것) */
+/** 서버가 준 주 이름('12월 셋째 주'), 없으면 null */
+export const rankWeekName = (game, period = 'this') => srv(game, period)?.week?.label ?? null;
+export const rankDaysLeft = (game) => srv(game)?.week?.daysLeft ?? RANK_SEASON.daysLeft;
 export const pastWeeks = (game) => {
+  const b = srv(game);
+  if (b) return b.myWeeks.map((w) => ({ week: w.label, league: w.league, score: w.score }));
   try { if (game !== 'lipread' || !hasRecord(game) || localStorage.getItem(SINCE) === THIS_WEEK) return []; } catch { return []; }
   return [...(RANK_SEASON.history || [])].reverse();
 };
@@ -222,6 +239,8 @@ const LAST_COPPER = [['잔잔한 들판 68', 17], ['시원한 이슬 07', 16], [
 /** 순위표 줄. 내 줄은 별명을 켰고 기록이 있을 때만 */
 export function rankList(game, period = 'this') {
   const g = normalizeRankGameId(game);
+  const b = srv(g, period);
+  if (b) return srvRows(b);
   const past = pastWeeks(g); const lastMine = past[past.length - 1];
   const keep = getGameRankJoined(g) && hasRecord(g) && (period === 'this' || !!lastMine);
   let list = getGameLeague(g, period).filter((p) => !p.isMe || keep);
@@ -234,20 +253,49 @@ export function rankList(game, period = 'this') {
 export const myRank = (game) => rankList(game).find((p) => p.isMe)?.rank ?? null;
 /** 내가 있는 리그. 아직 기록이 없거나 이번 주에 처음 왔으면 새싹 리그부터 */
 export const rankLeague = (game, period = 'this') => {
+  const b = srv(game, period);
+  if (b) return b.league;
   const past = pastWeeks(game);
   if (period === 'last' && past.length) return past[past.length - 1].league;
   if (!hasRecord(game) || (game === 'lipread' && !past.length)) return RANK_LEAGUES[0].name;
   return RANK_GAMES[game].league;
 };
+/**
+ * 랭킹전 화면이 열릴 때: 남은 판 보내기 → 별명 맞추기 → 순위표(이번 주·지난주)·명예의 전당 받기.
+ * 새 값이 오면 redraw() 를 부른다. 돌려주는 함수로 멈춘다.
+ */
+export function watchRank(getGame, redraw, { last = true, hof = true } = {}) {
+  if (!serverRank()) return () => {};
+  let alive = true; let timer = 0;
+  const onChange = () => { if (!alive) return; clearTimeout(timer); timer = setTimeout(() => { if (alive) redraw(); }, 30); };
+  window.addEventListener(RANK_EVENT, onChange);
+  (async () => {
+    await flushRounds();
+    const p = await syncProfile(localProfile());
+    if (p && alive) { const before = JSON.stringify(localProfile()); applyServerProfile(p); if (JSON.stringify(localProfile()) !== before) onChange(); }
+    const g = normalizeRankGameId(getGame());
+    await Promise.all([fetchBoard(g, 'this'), last ? fetchBoard(g, 'last') : null, hof ? fetchHof(g) : null]);
+  })().catch(() => { /* 받지 못하면 받아 둔 값·기기 값 그대로 */ });
+  return () => { alive = false; clearTimeout(timer); window.removeEventListener(RANK_EVENT, onChange); };
+}
+/** 경기를 바꿨을 때 그 경기 순위표 받기 */
+export function fetchRankGame(game) {
+  if (!serverRank()) return;
+  const g = normalizeRankGameId(game);
+  Promise.all([fetchBoard(g, 'this'), fetchBoard(g, 'last'), fetchHof(g)]).catch(() => {});
+}
 const ROUND = 'liplab.rank.round';
 /** 랭킹전 한 판을 적는다. 처음이면 앱에 든 예시 점수(16)가 아니라 이번 점수가 첫 기록이 된다 */
-export function saveLipRound({ score, missed, hits }) {
+/** server: false 면 서버 순위로 보내지 않는다(시연용 짧은 시간) */
+export function saveLipRound({ score, missed, hits }, { server = true } = {}) {
   keepNickOff(); markSince();
   const first = !hasRecord('lipread') || !myBest('lipread'); const prev = first ? 0 : (myBest('lipread') || 0);
   try {
     if (first) localStorage.setItem('liplab.rank.rec.lipread', JSON.stringify({ bestScore: score, bestTime: 60, lastScore: score, lastTime: 60, hasPlayed: true }));
   } catch { /* 저장 못 해도 계속 */ }
-  setRankLastScore(score);
+  const idOf = new Map(RANK_SET_ITEMS.map((it) => [it.w, it.id]));
+  const items = [...hits, ...missed.map((m) => m.w)].map((w) => idOf.get(w)).filter(Boolean);
+  setRankLastScore(score, { items, server });
   setRankHardWords(missed.length ? missed.slice(0, 3).map((m) => m.w) : hits.slice(0, 3));
   try { sessionStorage.setItem(ROUND, JSON.stringify({ score, prev, first, missed: missed.slice(0, 3), hits: hits.slice(0, 3) })); } catch { /* 결과 화면은 저장된 점수로 그린다 */ }
 }
@@ -261,7 +309,7 @@ const SHOULDER_FIT = `<g transform="scale(${SH_X.toFixed(5)} 1) translate(-1.95 
 const ME_HEAD = `${svg(228, 310, `<g transform="translate(0 -20)">${SIDE_FACE.replace(SHOULDER, SHOULDER_FIT)}</g>`, 'xMidYMax meet')}${svg(228, 310, `<g transform="translate(110 310) scale(.745) translate(-110 -330)">${SIDE_FACE.replace(SHOULDER, '')}</g><g transform="translate(0 310) scale(${SH_X.toFixed(5)} .76) translate(-1.95 -330)">${SHOULDER}</g>`, 'xMidYMax meet')}`;
 /** 계단. cols: [{top, name, score, me, week}] 왼쪽(낮은 칸)부터. 내 칸은 검은색이고 옆얼굴이 올라간다 */
 export function nStairs(cols, { label, cls = '' }) {
-  return `<div class="npl-stairs${cls ? ` ${cls}` : ''}" role="img" aria-label="${esc(label)}">${cols.map((c, i) => `<div class="npl-stair${c.me ? ' is-me' : ''}" style="--s:${i}">${c.me ? `<span class="npl-stair__me">${ME_HEAD}</span>` : ''}<span class="npl-stair__body">${c.top ? `<strong class="n-t-title">${esc(c.top)}</strong>` : ''}<span class="npl-stair__foot">${c.name ? `<span class="npl-stair__name">${esc(c.name)}</span>` : ''}${c.low ? `<span class="npl-stair__low">${esc(c.low)}</span>` : ''}</span></span></div>`).join('')}</div>`;
+  return `<div class="npl-stairs${cls ? ` ${cls}` : ''}" role="img" aria-label="${esc(label)}">${cols.map((c, i) => `<div class="npl-stair${c.me ? ' is-me' : ''}${c.ghost ? ' is-ghost' : ''}" style="--s:${i}"${c.ghost ? ' aria-hidden="true"' : ''}>${c.me ? `<span class="npl-stair__me">${ME_HEAD}</span>` : ''}<span class="npl-stair__body">${c.top ? `<strong class="n-t-title">${esc(c.top)}</strong>` : ''}<span class="npl-stair__foot">${c.name ? `<span class="npl-stair__name">${esc(c.name)}</span>` : ''}${c.low ? `<span class="npl-stair__low">${esc(c.low)}</span>` : ''}</span></span></div>`).join('')}</div>`;
 }
 /** '11월 셋째 주'는 좁은 화면에서 두 줄로 나뉜다 */
 const twoLines = (s) => { const m = s.match(/^(\S+월) (.+)$/); return m ? `<span>${esc(m[1])} </span><span>${esc(m[2])}</span>` : `<span>${esc(s)}</span>`; };

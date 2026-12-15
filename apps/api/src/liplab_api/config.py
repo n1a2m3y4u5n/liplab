@@ -87,6 +87,9 @@ DEFAULT_RATE_RULES: dict[str, RateRule] = {
     "auth.token": RateRule(burst=20, per_sec=1 / 3),
     "auth.refresh": RateRule(burst=30, per_sec=1 / 2),
     "app.version": RateRule(burst=60, per_sec=1),
+    # 랭킹전(작업 RANK): 한 판은 빨라도 20초쯤, 순위표는 화면 열 때마다 1~2번
+    "rank.submit": RateRule(burst=10, per_sec=1 / 20),
+    "rank.read": RateRule(burst=40, per_sec=1 / 2),
     "auth.email": RateRule(burst=3, per_sec=3 / 3600),  # 확인 메일 다시 보내기: 계정당 시간당 3통
     "auth.email.confirm": RateRule(burst=20, per_sec=1 / 6),
     # 웹 계정 삭제 화면 보내기: IP당 시간당 5회(로그인한 사람만 지울 수 있음)
