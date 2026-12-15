@@ -138,10 +138,9 @@ html:is([data-text-scale], [data-big-text]) .nrev-chip { white-space: normal; }
 @media (max-width: 599.98px) { .nrev-group + .nrev-group { padding-top: 12px; border-top: 1.5px solid var(--n-line); } }
 
 /* 공지 크게 읽는 창(nd.js openRead). 떠 있는 것이라 그림자는 --n-float, 나타남·사라짐은 .n-win 과 같다(nd.css·motion.css).
-   폰: 아래에서 올라오는 거의 전체 높이 판. 태블릿·PC: 가운데 넓은 창(최대 720px). 스크롤은 창 안 본문에서만 */
+   폰: 아래에서 올라오는 판(글 길이만큼, 길면 거의 전체 높이). 태블릿·PC: 가운데 넓은 창(최대 720px). 스크롤은 창 안 본문에서만 */
 .n-over.is-read { display: flex; align-items: flex-end; justify-content: center; padding: calc(env(safe-area-inset-top, 0px) + 24px) 0 0; }
-.n-over.is-read .n-win { --nt-purple: var(--n-blue); width: 100%; height: 100%; max-height: none; padding: 0; gap: 0; overflow: hidden; border-radius: var(--n-r-card) var(--n-r-card) 0 0; }
-.n-over.is-read.is-list .n-win { height: auto; max-height: 100%; }
+.n-over.is-read .n-win { --nt-purple: var(--n-blue); width: 100%; height: auto; max-height: 100%; padding: 0; gap: 0; overflow: hidden; border-radius: var(--n-r-card) var(--n-r-card) 0 0; } /* 글 길이만큼(짧은 공지에 빈 흰 판이 남지 않게), 길면 화면 높이까지 */
 @media (min-width: 600px) {
   .n-over.is-read { align-items: center; padding: 32px 24px; }
   .n-over.is-read .n-win { width: min(100%, 720px); height: auto; max-height: calc(100dvh - 64px); border-radius: var(--n-r-card); }

@@ -138,12 +138,13 @@ html:is([data-text-scale], [data-big-text]) .np-pair__set { flex-wrap: wrap; whi
 
 /* ---------- 입 모양 3단계 문장 읽기(P3S, p3-lipread-sentence.js) ----------
    보기가 문장이라 한 줄에 하나씩 네 줄. 재생 줄은 [천천히 보기] (다시 보기) [보기 설정]. 문제 전환 카드는 nd-play.css 의 .npl-trans 를 그대로 쓴다 */
-.nps .nps-answers { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(60px, auto); gap: 8px; }
+.nps .nps-answers { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(60px, auto); gap: 12px; }
 .nps .nps-answers .n-answer { min-height: 60px; padding: 8px 16px; gap: 4px; }
-@media (max-width: 599.98px) { .nps .n-choose { padding-top: 16px; padding-bottom: calc(var(--n-safe-b) + 20px); } }
 .nps .nps-answers .n-answer__text { word-break: keep-all; overflow-wrap: anywhere; }
 .nps .n-playrow > .n-btn { justify-self: end; white-space: nowrap; }
 .nps .n-playrow > .n-btn:disabled, .nps .n-playrow > .n-round:disabled { opacity: 0.5; }
-@media (min-width: 600px) { .nps .nps-answers { grid-auto-rows: minmax(80px, 1fr); gap: 12px; } .nps .nps-answers .n-answer { min-height: 80px; } }
+/* 태블릿·PC: 낱말 고르기와 같은 보기 칸(간격 20px, 칸이 남은 높이를 나눠 가짐)에 문장 글자도 제목 크기로 채운다 */
+@media (min-width: 600px) { .nps .nps-answers { grid-auto-rows: minmax(96px, 1fr); gap: 20px; } .nps .nps-answers .n-answer { min-height: 96px; padding: 12px 24px; } .nps .nps-answers .n-answer__text { font-size: var(--n-fs-title); line-height: 1.28; letter-spacing: -0.045em; } }
+@media (min-width: 600px) { html[data-text-scale] .nps .nps-answers .n-answer__text { font-size: var(--n-fs-card); line-height: 1.35; letter-spacing: -0.04em; } }
 /* 끝 화면의 헷갈린 문장 짝: 한 줄에 한 문장 */
 .nfin-words.is-long { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
