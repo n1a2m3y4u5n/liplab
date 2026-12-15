@@ -55,7 +55,7 @@ export function setBubble(root, html) {
   const b = root.querySelector('[data-np2-bubble]'); if (!b) return;
   b.innerHTML = html || ''; b.hidden = !html;
 }
-const guess = (text) => Math.max(1, (getKnownDuration(text) || Math.max(0.8, String(text || '').length * 0.22)) / (Number(faceSpeed()) || 1));
+const guess = (text) => Math.max(0.1, (getKnownDuration(text) || Math.max(0.8, String(text || '').length * 0.22)) / (Number(faceSpeed()) || 1));
 /** bindFace 에 놀이가 쓰는 설정 창(글 보기 스위치)을 붙인다. opts.textLabel 이 있으면 스위치 한 줄이 더 있다 */
 export function playFace(el, { text, sound, game, textLabel = '', textOn, onText, onSettingsOpen, onSettingsClose, onEnd, autoplay, ownGear = false }) {
   const val = (v) => (typeof v === 'function' ? v() : v);

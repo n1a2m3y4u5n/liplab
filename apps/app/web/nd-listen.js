@@ -4,7 +4,7 @@
 //   mount : const player = bindPlayer(root.querySelector('#lp'), { text: () => item.answer });
 //           player.play(); player.stop(); player.setSound('조'); player.destroy();
 //   톱니바퀴는 bindPlayer 가 듣기 설정 창까지 알아서 연다.
-import { nRound, nGear, nTime, setNTime, nPick, nSwitchRow, openPanel, soundShape, speechShape, wavePath, waveBody, esc, clock } from './nd.js';
+import { nRound, nGear, nTime, setNTime, nPick, nSwitchRow, openPanel, soundShape, speechShape, wavePath, waveBody, esc } from './nd.js';
 import { getSavedSpeed, setSavedSpeed, getAutoplayEnabled } from './components.js';
 import { setPref, prefs } from './screens/dc1-extra.js';
 import { say, stop as stopTts, getKnownDuration, keyOf } from './tts-play.js';
@@ -80,7 +80,7 @@ export function nPlayer({ id = 'n-player', syl = '', gear = true, controls = '' 
   return `<div class="n-player" id="${esc(id)}">
     <div class="n-lwave" style="--p:1" data-split="${w.split}" role="img" aria-label="소리 물결"><div class="n-lwave__in">${w.html}</div></div>
     <div class="n-lwave__names" aria-hidden="true">${names(w.split)}</div>
-    ${nTime({ now: clock(Math.max(1, sec)), total: clock(Math.max(1, sec)), p: 1 })}
+    ${nTime({ total: sec, p: 1 })}
     ${controls || `<div class="n-playrow">${nRound({ label: '소리 듣기', attrs: { 'data-n-play': true } })}${gear ? nGear() : ''}</div>`}
   </div>`;
 }
@@ -98,7 +98,7 @@ export function bindPlayer(el, opts = {}) {
     const split = Number(lw.dataset.split) || 0;
     const [a, b] = nameBox.children;
     a?.classList.toggle('is-now', p <= split); b?.classList.toggle('is-now', p > split);
-    setNTime(time, { now: p >= 1 ? Math.max(1, sec) : Math.floor(sec * p), total: Math.max(1, sec), p });
+    setNTime(time, { total: sec, p });
   };
   const wantBuzz = () => (typeof opts.vibrate === 'function' ? opts.vibrate() : !!opts.vibrate) && hapticOn();
   let buzzing = false;

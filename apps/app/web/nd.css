@@ -326,6 +326,14 @@ html.is-kb .toast-stack { bottom: 20px !important; }
 .n-time { display: flex; align-items: center; gap: 12px; color: var(--n-ink-sub); font-size: var(--n-fs-sub); font-weight: 500; line-height: 1.4; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .n-time__bar { flex: 1; height: 6px; border-radius: 3px; background: var(--n-line); overflow: hidden; }
 .n-time__bar > i { display: block; height: 100%; width: 100%; border-radius: 3px; background: var(--n-blue); transform-origin: left; transform: scaleX(var(--p, 0)); }
+/* 얼굴 재생 바(12-15): 복습 듣기 막대와 같은 꼴 + 지금 자리 점. 끌어서 입 모양을 옮긴다. 단색 */
+.n-time--seek .n-time__bar { position: relative; overflow: visible; cursor: pointer; touch-action: none; }
+.n-time--seek .n-time__bar::before { content: ""; position: absolute; inset: -19px -12px; } /* 손가락 닿는 곳을 44px 높이로 */
+.n-time--seek .n-time__bar:focus-visible { outline: 3px solid var(--n-blue); outline-offset: 10px; }
+.n-time__dot { position: absolute; top: 50%; left: calc(var(--p, 0) * 100%); width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--n-blue); pointer-events: none; }
+.n-time__bar.is-drag .n-time__dot { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+@media (min-width: 600px) { .n-time__dot { width: 20px; height: 20px; margin: -10px 0 0 -10px; } }
+.n-time--face { flex: none; width: 100%; }
 
 /* 진행 (3 / 10) */
 .n-progress { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; }
