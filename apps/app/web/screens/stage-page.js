@@ -2,10 +2,11 @@
 // 틀은 이번 주 랭킹전 입구(rank-entry.js)와 같다: 옆 메뉴 없는 전체 화면, 왼쪽 연한 파란 판에 큰 이름과 1~6단계 계단 막대
 // (낮은 단계 → 높은 단계로 높아짐, 지금 단계는 진한 막대 위 얼굴), 오른쪽 흰 판에 고른 단계 이름·소주제 칩·안내 두 줄·시작 단추.
 // 듣기는 '자동 섞기'가 기본(그 단계 소리 짝을 섞어 8문제). 칩으로 짝 하나만 고를 수도 있다. 보던 단계·짝은 주소(&n=4&p=L4-1)에 남는다.
+// 상황 대화도 같은 '소주제 고르기' 칩: '자동 추천'(기본, 안 해 본 곳·덜 한 곳 위주) + 장소 칩 전부. 고른 장소는 주소(&pl=hospital)에 남는다.
 import { nButton, nPick, esc } from '../nd.js';
 import { haptic } from '../motion.js';
 import { THEMES, GAMES, rememberPick, ladderOf } from '../curriculum.js';
-import { stageInfo, stageArt, autoPlace } from './curr-parts.js';
+import { stageInfo, stageArt, autoPlace, talkPlaces } from './curr-parts.js';
 import { playStart, nRules, ME_HEAD } from './nd-play-parts.js';
 import { pinPair } from '../learner.js';
 import { applyLearning, migrateReview } from '../learn-store.js';
@@ -17,19 +18,12 @@ export const layout = 'focus';
 let st = null;
 const isPlay = (ctx) => String(ctx?.route?.path || '').startsWith('/play');
 
-/** 이름을 두 줄로(낱말과 숫자 → 낱말과 / 숫자) */
-const twoLines = (name) => {
-  const w = String(name).split(' ');
-  if (w.length < 2) return `<span>${esc(name)}</span>`;
-  const cut = Math.ceil(w.length / 2);
-  return `<span>${esc(w.slice(0, cut).join(' '))} </span><span>${esc(w.slice(cut).join(' '))}</span>`;
-};
 
 /** 왼쪽 계단 막대: 단계마다 하나, 누르면 그 단계를 고른다 */
 function stairs(lad, on) {
   const me = lad.learning ? lad.start : lad.here;
   const N = lad.stages.length;
-  return `<div class="npl-stairs is-league nst-stairs" role="group" aria-label="단계 고르기">${lad.stages.map((s, i) => {
+  return `<div class="npl-stairs is-league nst-stairs${N > 5 ? ' is-many' : ''}" role="group" aria-label="단계 고르기">${lad.stages.map((s, i) => {
     const isMe = s.n === me; const rec = s.n === lad.rec;
     const tag = [isMe ? (lad.learning ? '시작 위치' : '지금 여기') : '', rec ? '추천' : '', s.ready ? '' : '곧 열려요'].filter(Boolean).join(', ');
     return `<button type="button" class="npl-stair${isMe ? ' is-me' : ''}${rec && !isMe ? ' is-rec' : ''}${s.n === on ? ' is-on' : ''}${s.ready ? '' : ' is-soon'}" style="--s:${N > 1 ? ((i * 4) / (N - 1)).toFixed(3) : 0}" data-stage="${s.n}" aria-pressed="${s.n === on}" aria-label="${esc(`${s.n}단계 ${s.name}${tag ? `, ${tag}` : ''}`)}">${isMe ? `<span class="npl-stair__me">${ME_HEAD}</span>` : ''}<span class="npl-stair__body"><strong class="nst-stair__n n-num">${s.n}</strong><span class="npl-stair__foot"><span class="npl-stair__name">${esc(s.name)}</span></span></span></button>`;
@@ -40,13 +34,19 @@ function html() {
   const lad = ladderOf(st.key);
   const def = st.play ? GAMES[st.key] : THEMES[st.key];
   const on = st.open && lad.stages[st.open - 1] ? st.open : lad.rec;
-  const info = stageInfo(st.key, on, { pair: st.pair, place: st.place, lad });
+  // 상황 대화: 칩으로 고른 장소, 아니면 자동 추천 장소(시작 주소에만 쓰고 단추 글엔 장소 이름을 넣지 않는다)
+  const chosen = st.key === 'talk' && st.pick !== 'auto' ? talkPlaces().find((p) => p.id === st.pick) : null;
+  const place = st.key === 'talk' ? (chosen || st.place) : null;
+  const info = stageInfo(st.key, on, { pair: st.pair, place, lad });
+  if (st.key === 'talk' && !chosen && info.s.ready) info.label = `${info.s.name} 시작`;
   const { s } = info;
   const pos = lad.learning ? '내 단계 찾는 중' : lad.here ? `지금 ${lad.here}단계, 모두 ${lad.total}단계` : `${lad.total}단계 모두 익혔어요`;
   const why = on === lad.rec ? lad.why : '';
   // 가운데: 듣기는 소주제 칩, 상황 대화는 자동으로 고른 장소, 나머지는 단계 그림
   let mid;
-  if (info.pairs.length) {
+  if (st.key === 'talk') {
+    mid = `<div class="nst-art is-talk">${stageArt(st.key, on, { lad, place: chosen ? place : null })}</div><div><h2 class="npl-label">소주제 고르기</h2>${nPick({ id: 'nst-place', cls: 'npl-games nst-pairs', label: '소주제 고르기', value: chosen ? chosen.id : 'auto', options: [{ value: 'auto', label: '자동 추천' }, ...talkPlaces().map((p) => ({ value: p.id, label: p.name }))] })}</div>`;
+  } else if (info.pairs.length) {
     mid = `<div><h2 class="npl-label">소주제 고르기</h2>${nPick({ id: 'nst-pair', cls: 'npl-games nst-pairs', label: '소주제 고르기', value: info.mix ? 'mix' : info.lp?.id, options: [{ value: 'mix', label: '자동 섞기' }, ...info.pairs.map((p) => ({ value: p.id, label: p.set.join('·') }))] })}</div>`;
   } else {
     mid = `<div class="nst-art">${stageArt(st.key, on, { lad, place: st.place, gamePic: st.gamePic, mix: info.mix, lp: info.lp })}</div>`;
@@ -54,22 +54,20 @@ function html() {
   let rules;
   if (st.key === 'listen' && info.mix) rules = ['소주제를 섞어서 8문제를 풀어요', '안 해 본 것·자주 틀린 것이 더 자주 나와요'];
   else if (st.key === 'listen' && info.lp) rules = [`${info.lp.set.join('·')}만 골라 8문제를 풀어요`, s.line];
-  else if (st.key === 'talk' && st.place) rules = [s.line, st.place.why];
+  else if (st.key === 'talk') rules = [s.line, chosen ? `${chosen.name}에서 나누는 대화예요` : '안 해 본 곳·덜 한 곳 위주로 골라요'];
   else rules = [s.line, why];
   rules = rules.filter(Boolean).slice(0, 2);
   const go = s.ready
     ? nButton({ label: info.label, kind: 'main', href: info.href, attrs: { 'data-go': on } })
     : nButton({ label: '곧 열려요', kind: 'main', disabled: true });
-  const second = st.key === 'talk'
-    ? `${nButton({ label: '다른 장소로', attrs: { 'data-reroll': '' } })}`
-    : `<a class="n-btn" href="#/records">기록 보기</a>`;
+  const second = `<a class="n-btn" href="#/records">기록 보기</a>`;
   return playStart({
     title: def.name, exit: st.back, h: 374, ht: 660, cls: 'npl-rankin nst-rk',
     topSide: `<span class="npl-onlyphone n-t-body-b">${esc(pos)}</span>`,
     under: `<p class="npl-days npl-notphone n-t-body">${esc(pos)}</p>`,
     art: stairs(lad, on),
     parts: [
-      `<h2 class="npl-first n-t-title">${twoLines(s.name)}</h2>`,
+      `<h2 class="npl-first nst-title n-t-title">${esc(s.name)}</h2>`,
       mid,
       `<div class="npl-go">${nRules(rules)}<div class="npl-acts is-lean">${go}${second}</div></div>`,
     ],
@@ -87,6 +85,7 @@ export function render(ctx) {
     open: Number(ctx.query.get('n')) || null,
     pair: key === 'listen' ? ctx.query.get('p') : null,
     place: key === 'talk' ? autoPlace() : null,
+    pick: key === 'talk' && talkPlaces().some((p) => p.id === ctx.query.get('pl')) ? ctx.query.get('pl') : 'auto',
     gamePic: play ? picOf(key) : '',
   };
   return `<div id="nst-slot">${html()}</div>`;
@@ -95,7 +94,7 @@ export function render(ctx) {
 /** 보던 단계·고른 짝을 주소에 남긴다(화면을 다시 그리지 않게 replaceState) */
 function markUrl() {
   const base = st.play ? `#/play/stages?g=${st.key}` : `#/practice/stages?t=${st.key}`;
-  const p = st.key === 'listen' && st.pair && st.pair !== 'mix' ? `&p=${st.pair}` : '';
+  const p = st.key === 'listen' && st.pair && st.pair !== 'mix' ? `&p=${st.pair}` : st.key === 'talk' && st.pick !== 'auto' ? `&pl=${st.pick}` : '';
   if (!location.hash.startsWith(base.split('?')[0])) return;
   try { history.replaceState(history.state, '', `${base}${st.open > 0 ? `&n=${st.open}` : ''}${p}`); } catch { /* 막힌 환경 */ }
 }
@@ -108,12 +107,12 @@ export function mount(root) {
   const onClick = (e) => {
     const bar = e.target.closest('.nst-stairs [data-stage]');
     if (bar) { st.open = Number(bar.dataset.stage); haptic('select'); redraw(`.nst-stairs [data-stage="${st.open}"]`); return; }
-    if (e.target.closest('[data-reroll]')) { st.place = autoPlace(st.place ? [st.place.id] : []); haptic('select'); redraw('[data-reroll]'); return; }
     const go = e.target.closest('[data-go]');
     // 내가 칩으로 고른 짝은 추천보다 앞선다(24시간, 예전 듣기 단원 화면과 같은 규칙)
     if (go && st.key === 'listen' && st.pair && st.pair !== 'mix' && !(go.getAttribute('href') || '').includes('mix=')) pinPair(st.pair);
   };
   const onPick = (e) => {
+    if (e.target.closest('#nst-place')) { st.pick = e.detail.value; haptic('select'); redraw(`#nst-place [data-value="${st.pick}"]`); return; }
     if (!e.target.closest('#nst-pair')) return;
     st.pair = e.detail.value; haptic('select');
     redraw(`#nst-pair [data-value="${st.pair}"]`);
