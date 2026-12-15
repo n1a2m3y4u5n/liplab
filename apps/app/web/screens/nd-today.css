@@ -184,3 +184,9 @@ html:is([data-text-scale="150"], [data-text-scale="200"], [data-big-text]) .nt-b
 /* 폰: 빈자리 줄은 숨겨 순위판이 첫 화면을 다 차지하지 않게(사람 수만큼 + 내 줄). 아무도 없으면 한 줄 안내. PC는 빈자리로 두 줄기 높이를 맞추므로 안내를 숨긴다 */
 @media (max-width: 599.98px) { .nt-board__row.is-blank { display: none; } }
 @media (min-width: 600px) { .nt-board__first { display: none; } }
+/* 휴대폰: 상자 사이 여백이 32px로 커서 허전하던 것 → 16px(머리와 첫 상자 사이는 그대로 12px) */
+@media (max-width: 599.98px) {
+  .nt-page { gap: 16px; }
+  .nt-page .nt-top { margin-bottom: -4px; }
+  .nt-page .nt-side { gap: 16px; }
+}
