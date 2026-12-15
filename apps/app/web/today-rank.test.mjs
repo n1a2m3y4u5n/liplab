@@ -51,9 +51,9 @@ test('다른 사람 줄이 있을 때(전시판) 순위·사람 수·지난주 �
   assert.ok(Number.isInteger(r.delta) && r.delta >= 0);
 });
 
-test('순위판: 기록이 없으면 none(줄 없음)', () => {
+test('순위판: 기록이 없으면 ready(빈 판 + 내 줄은 아직 안 했어요)', () => {
   reset();
-  assert.deepEqual(todayBoard(), { kind: 'none', rows: [] });
+  assert.deepEqual(todayBoard(), { kind: 'ready', league: '새싹 리그', rows: [] });
 });
 
 test('순위판: 같이 겨루는 사람이 없으면 alone — 내 최고 기록 한 줄, 순위 없음', () => {

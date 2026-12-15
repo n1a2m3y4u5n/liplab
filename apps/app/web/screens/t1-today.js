@@ -121,6 +121,14 @@ function rankRow(state) {
       + `<span class="nt-board__head" aria-hidden="true"><span class="nt-board__league n-t-body-b">이번 주 ${esc(b.league)}</span><span class="nt-board__all n-t-sub-b">전체 순위${nIcon('more', { cls: 'nt-board__more' })}</span></span>`
       + `<span class="nt-board__rows" aria-hidden="true">${b.rows.map((r) => boardRow(r, alone)).join('')}${alone ? '<span class="nt-board__note">겨룰 사람이 생기면 순위가 보여요</span>' : ''}</span></a>`;
   }
+  if (b.kind === 'ready') {
+    // 이번 주에 아직 안 했어도 순위판 모양 그대로: 내 리그 위 3명 + 내 줄('아직 안 했어요 · 한 판 하기'), 누르면 랭킹전
+    const said = b.rows.length ? b.rows.map((r) => `${r.rank}위 ${r.name} ${score(r.score)}`).join(', ') : '아직 이번 주 기록이 없어요';
+    return `<a class="nt-board" data-kind="ready" href="#/rank" aria-label="${esc(`이번 주 ${b.league} 순위. ${said}. 나는 아직 안 했어요. 한 판 하기`)}">`
+      + `<span class="nt-board__head" aria-hidden="true"><span class="nt-board__league n-t-body-b">이번 주 ${esc(b.league)}</span><span class="nt-board__all n-t-sub-b">한 판 하기${nIcon('more', { cls: 'nt-board__more' })}</span></span>`
+      + `<span class="nt-board__rows" aria-hidden="true">${b.rows.map((r) => boardRow(r, false)).join('')}${b.rows.length ? '' : '<span class="nt-board__note">이번 주 첫 기록을 세워 보세요</span>'}`
+      + `<span class="nt-board__row is-me"><span class="nt-board__rank num">–</span><span class="nt-board__name">나</span><span class="nt-board__score">아직 안 했어요</span></span></span></a>`;
+  }
   // 두 조각: 한 줄에 들어가면 가운뎃점으로 잇고, 모자라면 점 없이 두 줄로(점은 CSS가 둘째 조각 앞에 그린다)
   const two = (a, c) => `<span class="nt-rank__k">${a}</span><span class="nt-rank__k">${c}</span>`;
   const text = b.kind === 'none' ? two('이번 주 랭킹전', '한 판 하기') : '랭킹전 한 판 하기';

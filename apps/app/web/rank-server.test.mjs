@@ -148,8 +148,8 @@ test('별명 바꾸기 창: 서버가 거절하면 기기에도 저장하지 않
   assert.equal((await pr.submitRankNickname('   ')).ok, false);
 });
 
-test('오늘 탭 순위판: 서버 값 → none·alone·board, 이름 규칙', () => {
-  assert.deepEqual(boardFromServer(board()), { kind: 'none', rows: [] });
+test('오늘 탭 순위판: 서버 값 → ready·alone·board, 이름 규칙', () => {
+  { const r = boardFromServer(board()); assert.equal(r.kind, 'ready'); assert.ok(r.rows.every((x) => !x.me && x.rank >= 1) && r.rows.length <= 3, JSON.stringify(r)); } // 이번 주 안 했어도 내 리그 위 3명
   const me = { rank: 1, name: '나', score: 12, timeSec: 60, me: true };
   assert.deepEqual(boardFromServer(board({ me, top: [me], size: 1 })), { kind: 'alone', league: '새싹 리그', rows: [{ rank: null, name: '나', score: 12, me: true }] });
   const top = [
