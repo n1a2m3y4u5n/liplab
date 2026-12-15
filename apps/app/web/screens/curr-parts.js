@@ -38,6 +38,9 @@ export function autoPlace(not = []) {
   return place ? { id: place.id, name: place.title, why: PLACE_WHY[p.why] } : null;
 }
 
+/** 상황 대화 장소 칩(장소마다 짧게·길게 대화가 다 있어 모든 단계에서 고를 수 있다) */
+export const talkPlaces = () => PLACES.map((x) => ({ id: x.id, name: x.title }));
+
 /* ───────── 그림 ───────── */
 function stagePic(key, n, lad, place, gamePic, lp) {
   if (key === 'listen') {
@@ -46,6 +49,7 @@ function stagePic(key, n, lad, place, gamePic, lp) {
     return `<div class="ncu-pic is-sounds" aria-hidden="true">${p.set.slice(0, 3).map((w, i) => `<span class="ncu-snd"><span class="ncu-snd__w">${esc(w)}</span>${nSoundWave({ syl: w, tone: i ? 'point' : 'blue', thin: true, label: '' }).replace(/ role="img" aria-label="[^"]*"/, '')}</span>`).join('')}</div>`;
   }
   if (key === 'talk' && place) return `<div class="ncu-pic is-place" aria-hidden="true">${practiceArt('talk')}<span class="ncu-pic__name n-t-title">${esc(place.name)}</span></div>`;
+  if (key === 'talk') return `<div class="ncu-pic" aria-hidden="true">${practiceArt('talk')}</div>`;
   if (THEMES[key]) return `<div class="ncu-pic" aria-hidden="true">${practiceArt(THEMES[key].art)}</div>`;
   return gamePic ? `<div class="ncu-pic is-game" aria-hidden="true">${gamePic}</div>` : '';
 }
