@@ -1,13 +1,23 @@
 // 오늘 탭 '이번 주' 줄: 시작하기 전 날을 '못 한 날(✕)'로 보이지 않게 한다.
-// 서버 세션에 가입 시각이 없어서, 이 계정이 이 기기에서 오늘 탭을 처음 본 날을 계정별로 적어 두고 그날을 시작으로 본다.
+// 가입 날은 계정 번호(UUIDv7 앞 48비트 = 만든 시각)에서 읽는다. 번호가 v7이 아니면(손님 등) 이 기기에서 오늘 탭을 처음 본 날을 쓴다.
 // 그보다 앞서 연습한 날(✓)이 이번 주에 있으면 그날부터 시작한 것으로 본다(다른 기기에서 하던 사람).
 const KEY = 'liplab.today.first';
 const DAY = 86400000;
 export const dayKey = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
-/** 이 계정의 시작 날('YYYY-MM-DD'). 처음이면 오늘로 적는다. 저장소를 못 쓰면 오늘 */
+/** UUIDv7 계정 번호에서 만든 시각(ms). v7이 아니면 null */
+export function joinedAt(id) {
+  const hex = String(id || '').replace(/-/g, '');
+  if (!/^[0-9a-f]{32}$/i.test(hex) || hex[12] !== '7') return null;
+  const t = parseInt(hex.slice(0, 12), 16);
+  return Number.isFinite(t) && t > 0 ? t : null;
+}
+
+/** 이 계정의 시작 날('YYYY-MM-DD'). 계정 번호에 가입 시각이 있으면 그날, 없으면 처음 본 날(처음이면 오늘로 적는다). 저장소를 못 쓰면 오늘 */
 export function firstDay(owner, now = Date.now()) {
   const today = dayKey(now);
+  const joined = joinedAt(owner);
+  if (joined && joined <= now) return dayKey(joined);
   try {
     const all = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
     const id = String(owner || 'guest');
