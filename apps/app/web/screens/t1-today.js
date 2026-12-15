@@ -11,11 +11,12 @@ import { startHref, severeStep, eyesFirst, todayPair } from '../learner.js';
 import { vibrationFor } from '../nd-listen.js';
 import { hapticPattern } from '../motion.js';
 import { isExhibit } from '../exhibit.js';
+import { toast } from '../components.js';
 import { feedbackBox, mountFeedbackBox } from '../feedback-ui.js';
 import authClient from '../auth-client.js';
 import { listTickets } from '../support-client.js';
 import { hasNewAnswer } from '../feedback-store.js';
-import { todayRank } from '../today-rank.js';
+import { todayBoard } from '../today-rank.js';
 
 export const nd = true;
 
@@ -89,21 +90,38 @@ function weakBox(title) {
   if (!rows.length) return `<h2 class="n-t-card">바로 복습</h2><ul class="nt-weak-list"><li><a class="nt-weak-row" href="${esc(startHref())}"><span class="nt-weak-row__item">오늘의 학습 · ${esc(title)}</span>${nIcon('more', { cls: 'nt-weak-row__more' })}</a></li></ul>`;
   return `<h2 class="n-t-card">약한 부분 바로 복습</h2><ul class="nt-weak-list">${rows.map((r) => `<li><a class="nt-weak-row" href="${esc(redoHref(r))}" aria-label="${esc(`${r.item} ${r.wrong}번 틀림, 다시 풀기`)}"><span class="nt-weak-row__item">${esc(r.item)}</span><span class="nt-weak-row__n num">${r.wrong}번 틀림</span>${nIcon('more', { cls: 'nt-weak-row__more' })}</a></li>`).join('')}</ul><a class="n-btn is-block" href="#/practice/review">복습 전체 보기</a>`;
 }
-/* ───────── 랭킹전 한 줄 칸 ─────────
- * 오늘 카드의 '오늘의 학습' 단추 아래. 기록·순위는 기존 순위표 계산(today-rank.js)에서 바로 읽는다(기다림 없음).
- * 칸 높이는 늘 같아서(min-height) 값이 바뀌어도 아래가 밀리지 않는다. 기록이 없거나 인터넷이 없으면 숨기지 않고 '한 판 하기'. */
-const stairs = (step) => `<svg class="nt-rank__stairs" viewBox="0 0 48 32" aria-hidden="true">${[0, 1, 2].map((i) => `<rect x="${i * 17}" y="${22 - i * 10}" width="14" height="${10 + i * 10}" rx="3"${i === step ? ' class="is-me"' : ''}/>`).join('')}</svg>`;
-const upArrow = '<svg class="nt-rank__up-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function rankRow(state) {
-  const r = state === 'offline' ? { kind: 'offline', step: -1 } : todayRank();
-  // 두 조각: 한 줄에 들어가면 가운뎃점으로 잇고, 모자라면 점 없이 두 줄로(점은 CSS가 둘째 조각 앞에 그린다)
-  const two = (a, b) => `<span class="nt-rank__k">${a}</span><span class="nt-rank__k">${b}</span>`;
-  const text = r.kind === 'rank' ? two(`이번 주 랭킹 <span class="num">${r.rank}</span>위`, esc(r.league))
-    : r.kind === 'played' ? two(`랭킹전 최고 <span class="num">${r.best}</span>개`, esc(r.league))
-      : r.kind === 'none' ? two('이번 주 랭킹전 아직 안 했어요', '한 판 하기') : '랭킹전 한 판 하기';
-  const up = r.kind === 'rank' && r.delta ? `<span class="nt-rank__up n-t-sub-b num">${upArrow}<span class="sr-only">지난주보다 </span>${r.delta}<span class="sr-only">위 올랐어요</span></span>` : '';
-  return `<a class="nt-rank" data-kind="${r.kind}" href="#/rank">${r.step >= 0 ? stairs(r.step) : ''}<span class="nt-rank__t n-t-body-b">${text}</span>${up}${nIcon('more', { cls: 'nt-rank__more' })}</a>`;
+/* ───────── 랭킹전 순위판 ─────────
+ * 오늘 카드의 '오늘의 학습' 단추 아래. 이번 주 내 리그와 위 3명, 3위 밖이면 내 줄(강조). 누르면 순위표 전체(#/rank/board).
+ * 값은 기존 순위표 계산(today-rank.js todayBoard)에서 바로 읽는다(기다림 없음 → 그려진 뒤 높이가 바뀌지 않는다).
+ * 아직 안 했거나 인터넷이 없으면 한 줄 칸('한 판 하기', 랭킹전 입구로). 계산이 실패해도 그 한 줄. */
+const score = (n) => `${n}개`;
+function boardRow(r, alone) {
+  const rank = alone ? '' : `<span class="nt-board__rank num">${r.rank ? `${r.rank}위` : '–'}</span>`;
+  return `<span class="nt-board__row${r.me ? ' is-me' : ''}">${rank}<span class="nt-board__name">${esc(r.name)}</span><span class="nt-board__score num">${alone ? '최고 ' : ''}${score(r.score)}</span></span>`;
 }
+function rankRow(state) {
+  const b = state === 'offline' ? { kind: 'offline', rows: [] } : todayBoard();
+  if (b.kind === 'board' || b.kind === 'alone') {
+    const alone = b.kind === 'alone';
+    const said = alone ? `나 최고 ${score(b.rows[0].score)}. 겨룰 사람이 생기면 순위가 보여요`
+      : b.rows.map((r) => `${r.rank ? `${r.rank}위` : '순위 없음'} ${r.name} ${score(r.score)}`).join(', ');
+    return `<a class="nt-board" data-kind="${b.kind}" href="#/rank/board" aria-label="${esc(`이번 주 ${b.league} 순위. ${said}. 전체 순위 보기`)}">`
+      + `<span class="nt-board__head" aria-hidden="true"><span class="nt-board__league n-t-body-b">이번 주 ${esc(b.league)}</span><span class="nt-board__all n-t-sub-b">전체 순위${nIcon('more', { cls: 'nt-board__more' })}</span></span>`
+      + `<span class="nt-board__rows" aria-hidden="true">${b.rows.map((r) => boardRow(r, alone)).join('')}${alone ? '<span class="nt-board__note">겨룰 사람이 생기면 순위가 보여요</span>' : ''}</span></a>`;
+  }
+  // 두 조각: 한 줄에 들어가면 가운뎃점으로 잇고, 모자라면 점 없이 두 줄로(점은 CSS가 둘째 조각 앞에 그린다)
+  const two = (a, c) => `<span class="nt-rank__k">${a}</span><span class="nt-rank__k">${c}</span>`;
+  const text = b.kind === 'none' ? two('이번 주 랭킹전 아직 안 했어요', '한 판 하기') : '랭킹전 한 판 하기';
+  return `<a class="nt-rank" data-kind="${b.kind}" href="#/rank"><span class="nt-rank__t n-t-body-b">${text}</span>${nIcon('more', { cls: 'nt-rank__more' })}</a>`;
+}
+/* 내 문의 목록(답 왔는지만 보면 되는 id·상태·바뀐 때)을 기기에 적어 둔다: 오늘 탭을 그릴 때 기다리지 않고 쓴다 */
+// 계정마다 따로(같은 기기에서 다른 사람이 로그인해도 남의 '답이 왔어요'가 보이지 않게)
+const TICKETS = 'liplab.today.tickets';
+const owner = () => String(authClient.getCachedSession().user?.id ?? '');
+const savedTickets = () => { try { const v = JSON.parse(localStorage.getItem(TICKETS) || 'null'); return v && v.owner === owner() ? v.list : []; } catch { return []; } };
+const saveTickets = (list) => { try { localStorage.setItem(TICKETS, JSON.stringify({ owner: owner(), list: list.map(({ id, status, updatedAt }) => ({ id, status, updatedAt })) })); } catch { /* 못 적으면 다음에 다시 받는다 */ } };
+const answerLine = () => (!isExhibit() && authClient.getCachedSession().authenticated && hasNewAnswer(savedTickets())
+  ? `<a class="nt-answer" href="#/help/contact?tab=mine">${nIcon('inquiry')}<span class="nt-answer__t">문의에 답이 왔어요</span><span class="fb-dot" aria-hidden="true"></span>${nIcon('more', { cls: 'nt-answer__more' })}</a>` : '');
 let shownNotices = []; // 이 화면에 보이는 공지(서버에서 새로 받으면 바뀐다)
 
 function body(state) {
@@ -130,6 +148,7 @@ function body(state) {
     <div class="nt-top">
       ${nHead({ title: '오늘', me: true })}
       ${state === 'offline' ? `<div class="nt-notice" role="status">${nIcon('alert')}<span>인터넷이 끊겼어요</span><button type="button" id="nt-retry">다시 연결</button></div>` : ''}
+      ${answerLine()}
     </div>
     <section class="n-card nt-today" aria-label="오늘 연습">
       <div class="nt-today__head">
@@ -216,12 +235,13 @@ export function mount(root, ctx) {
   let alive = true;
   fetchNotices().then((r) => { if (alive && r.fresh && JSON.stringify(r.items) !== JSON.stringify(shownNotices)) { shownNotices = r.items; paintNotices(r.items); } });
   const offFeedback = mountFeedbackBox(root); // 베타 동안 오늘 탭 의견 칸
-  // 내 문의에 새 답이 오면 위쪽에 한 줄(로그인한 사람만, 한 번 물어본다. 실패하면 조용히 없음)
+  // 내 문의에 새 답: 위쪽 한 줄은 지난번에 받아 둔 목록으로 처음부터 그린다(늦게 끼워 넣으면 화면 전체가 밀린다).
+  // 여기서는 목록만 새로 받아 적어 두고, 이번에 처음 알게 된 새 답은 밀림 없는 알림(토스트)으로만 알린다 → 다음에 열면 한 줄로 보인다
   if (!isExhibit() && authClient.getCachedSession().authenticated && navigator.onLine !== false) {
     listTickets().then((list) => {
-      if (!alive || !hasNewAnswer(list || [])) return;
-      const top = root.querySelector('.nt-top'); if (!top || top.querySelector('.nt-answer')) return;
-      top.insertAdjacentHTML('beforeend', `<a class="nt-answer" href="#/help/contact?tab=mine">${nIcon('inquiry')}<span class="nt-answer__t">문의에 답이 왔어요</span><span class="fb-dot" aria-hidden="true"></span>${nIcon('more', { cls: 'nt-answer__more' })}</a>`);
+      const had = hasNewAnswer(savedTickets());
+      saveTickets(list || []);
+      if (alive && !had && hasNewAnswer(list || []) && !root.querySelector('.nt-answer')) toast('문의에 답이 왔어요. 나 > 문의에서 볼 수 있어요', { icon: 'info' });
     }).catch(() => {});
   }
   root.addEventListener('click', onClick);

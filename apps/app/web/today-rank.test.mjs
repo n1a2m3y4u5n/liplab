@@ -8,7 +8,7 @@ const EXH = process.argv.includes('--exhibit');
 if (EXH) globalThis.window = { LIPLAB_EXHIBIT: true };
 const mem = new Map();
 globalThis.localStorage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => { mem.set(k, String(v)); }, removeItem: (k) => { mem.delete(k); } };
-const { todayRank, stepOfLeague } = await import('./today-rank.js');
+const { todayRank, todayBoard, stepOfLeague } = await import('./today-rank.js');
 
 const tests = [];
 const test = (name, fn) => { if ((name.includes('전시판') ? true : false) === EXH) tests.push([name, fn]); };
@@ -49,6 +49,46 @@ test('다른 사람 줄이 있을 때(전시판) 순위·사람 수·지난주 �
   assert.equal(r.kind, 'rank');
   assert.ok(r.rank >= 1 && r.rank <= r.size && r.size > 1, JSON.stringify(r));
   assert.ok(Number.isInteger(r.delta) && r.delta >= 0);
+});
+
+test('순위판: 기록이 없으면 none(줄 없음)', () => {
+  reset();
+  assert.deepEqual(todayBoard(), { kind: 'none', rows: [] });
+});
+
+test('순위판: 같이 겨루는 사람이 없으면 alone — 내 최고 기록 한 줄, 순위 없음', () => {
+  reset(); rec(7);
+  const b = todayBoard();
+  assert.equal(b.kind, 'alone'); assert.equal(b.rows.length, 1);
+  assert.deepEqual(b.rows[0], { rank: null, name: '나', score: 7, me: true });
+});
+
+test('순위판: 별명을 켜도 혼자면 alone, 이름은 별명 (나)', () => {
+  reset(); rec(7); mem.set('liplab.rank.join', '1'); mem.set('liplab.rank.nick', '맑은 바람 12');
+  const b = todayBoard();
+  assert.equal(b.kind, 'alone'); assert.equal(b.rows[0].name, '맑은 바람 12 (나)'); assert.equal(b.rows[0].rank, null);
+});
+
+test('전시판 순위판: 위 3명 + 3위 밖이면 내 줄(강조), 순위는 순서대로', () => {
+  reset(); rec(12); mem.set('liplab.rank.join', '1'); mem.set('liplab.rank.nick', '맑은 바람 12');
+  const b = todayBoard();
+  assert.equal(b.kind, 'board'); assert.equal(b.rows.length, 4);
+  assert.deepEqual(b.rows.slice(0, 3).map((r) => r.rank), [1, 2, 3]);
+  assert.ok(b.rows.slice(0, 3).every((r) => !r.me));
+  assert.equal(b.rows[3].me, true); assert.ok(b.rows[3].rank > 3); assert.equal(b.rows[3].name, '맑은 바람 12 (나)');
+});
+
+test('전시판 순위판: 내가 3위 안이면 3줄, 내 줄이 그 안에서 강조', () => {
+  reset(); rec(40); mem.set('liplab.rank.join', '1');
+  const b = todayBoard();
+  assert.equal(b.rows.length, 3); assert.equal(b.rows[0].me, true); assert.equal(b.rows[0].rank, 1);
+});
+
+test('전시판 순위판: 별명을 안 켰으면 다른 사람 3명 + 순위 없는 "나" 줄(내 별명은 안 보임)', () => {
+  reset(); rec(12);
+  const b = todayBoard();
+  assert.equal(b.kind, 'board'); assert.equal(b.rows.length, 4);
+  assert.deepEqual(b.rows[3], { rank: null, name: '나', score: 12, me: true });
 });
 
 let bad = 0;
