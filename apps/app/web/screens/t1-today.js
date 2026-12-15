@@ -53,12 +53,21 @@ function noticeItem(n, read) {
   const no = n.number ? `<span class="sr-only">공지 </span>#${n.number} · ` : '';
   return `<li class="nt-notice-item${n.important ? ' is-imp' : ''}"><button type="button" class="nt-notice-q" data-notice="${esc(n.id)}" aria-haspopup="dialog"><span class="nt-notice-q__t">${tags}<span>${esc(n.title)}</span></span><span class="nt-notice-q__d num">${no}${esc(dayText(Date.parse(n.publishedAt) || Date.now()))}</span>${nIcon('more', { cls: 'nt-notice-q__more' })}</button></li>`;
 }
-function noticeBox(items) {
+/** first: 뼈대 자리를 채울 때. 한 줄(맨 위 공지)만 넣고 '모두 보기' 단추는 다음에 열 때부터(늘어나면 아래가 밀린다) */
+function noticeBox(items, { first = false } = {}) {
   if (!items.length) return '';
   const read = readIds(); const list = sortNotices(items);
-  return `<h2 class="n-t-card">공지사항</h2><ul class="nt-notice-list">${noticeItem(list[0], read)}</ul>${list.length > 1 ? `<button type="button" class="n-btn is-block" data-allnotices aria-haspopup="dialog">공지 ${list.length}개 모두 보기</button>` : ''}`;
+  return `<h2 class="n-t-card">공지사항</h2><ul class="nt-notice-list">${noticeItem(list[0], read)}</ul>${list.length > 1 && !first ? `<button type="button" class="n-btn is-block" data-allnotices aria-haspopup="dialog">공지 ${list.length}개 모두 보기</button>` : ''}`;
 }
-const closeX = `<button type="button" class="n-win__close nt-read__x" data-close aria-label="닫기">${nIcon('close')}</button>`;
+/** 받아 둔 공지가 없을 때의 뼈대: 안 읽은 공지 한 줄과 같은 짜임(같은 클래스·비슷한 길이의 글)을 보이지 않는 글자와 회색 막대로 그린다.
+ *  누를 수 없고 읽히지 않는다(inert·aria-hidden). 움직이는 반짝임은 없다 */
+function noticeSkel() {
+  const row = noticeItem({ id: 'skel', number: 1, title: '공지를 불러오는 중', important: false, publishedAt: new Date(Date.now() - 10 * 86400e3).toISOString(), images: [] }, new Set())
+    .replace('<li class="nt-notice-item"', '<li class="nt-notice-item is-skel" inert aria-hidden="true"')
+    .replace(/ data-notice="[^"]*"/, '').replace(' aria-haspopup="dialog"', ' tabindex="-1"');
+  return `<h2 class="n-t-card">공지사항</h2><ul class="nt-notice-list">${row}</ul><p class="sr-only">공지를 불러오고 있어요</p>`;
+}
+const closeX =`<button type="button" class="n-win__close nt-read__x" data-close aria-label="닫기">${nIcon('close')}</button>`;
 /** 공지 하나를 크게: 맨 위 중요·번호·게시일, 큰 제목, 문단 본문(주소는 안전한 링크), 사진(폭에 맞춤, 대체 글) */
 function noticeWin(n) {
   const id = `nt-read-${Date.now()}`;
@@ -165,7 +174,7 @@ function body(state) {
       <div class="nt-today__act">${start}${rankRow(state)}</div>
     </section>
     <div class="nt-side">
-      <section class="nt-box nt-notices" aria-label="공지사항"${cachedNotices().length ? '' : ' hidden'}>${noticeBox(cachedNotices())}</section>
+      ${cachedNotices().length ? `<section class="nt-box nt-notices" aria-label="공지사항">${noticeBox(cachedNotices())}</section>` : `<section class="nt-box nt-notices" aria-label="공지사항" aria-busy="true" data-skel>${noticeSkel()}</section>`}
       ${feedbackBox()}
       <section class="nt-box nt-weak" aria-label="약한 부분 바로 복습">${weakBox(titleOf(today?.pair))}</section>
     </div>
@@ -239,12 +248,22 @@ export function mount(root, ctx) {
   };
   // 공지는 화면이 열릴 때 서버에서 새로 받아 기기에 둔다(서버가 5분 캐시). 상자는 처음부터 기기에 받아 둔 목록으로 그려
   // 높이가 정해져 있고, 서버 값으로 보이는 글자가 같으면 다시 그리지 않는다(아래 상자가 밀리지 않게).
-  // 기기에 받아 둔 공지가 없어 상자가 없던 화면에는 지금 끼워 넣지 않는다(아래가 통째로 밀린다). 다음에 오늘 화면을 열 때부터 보인다.
+  // 기기에 받아 둔 공지가 없으면(처음 온 사람) 한 줄짜리 상자 뼈대로 자리를 잡아 두고, 받으면 글만 채운다(noticeSkel).
   let alive = true;
   fetchNotices().then((r) => {
-    if (!alive || !r.fresh) return;
+    if (!alive) return;
     const box = root.querySelector('.nt-notices');
-    if (!box || box.hidden) return;
+    if (!box) return;
+    if (box.hasAttribute('data-skel')) { // 처음 온 기기: 뼈대 자리에 글만 채운다. 높이는 뼈대 높이 아래로 줄지 않게
+      const h = box.offsetHeight;
+      box.removeAttribute('data-skel'); box.removeAttribute('aria-busy');
+      if (!r.items.length) { box.hidden = true; box.innerHTML = ''; return; } // 서버에 공지가 없거나 못 받았을 때만 접는다
+      shownNotices = r.items;
+      box.innerHTML = noticeBox(r.items, { first: true });
+      box.style.minHeight = `${h}px`;
+      return;
+    }
+    if (!r.fresh || box.hidden) return;
     const same = noticeBox(r.items) === noticeBox(shownNotices);
     shownNotices = r.items;
     if (!same) paintNotices(r.items);
