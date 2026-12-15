@@ -104,6 +104,11 @@ html:is([data-text-scale], [data-big-text]) .nrev-chip { white-space: normal; }
 .nt-newtag { display: inline-flex; align-items: center; gap: 6px; margin-right: 8px; color: var(--nt-purple); font-size: var(--n-fs-sub); font-weight: 700; vertical-align: 0.05em; }
 .nt-imp { display: inline-block; margin-right: 8px; padding: 0 8px; border-radius: var(--n-r-btn); background: var(--nt-purple); color: var(--n-ink-on); font-size: var(--n-fs-sub); font-weight: 700; vertical-align: 0.05em; }
 .nt-notice-item.is-imp { border-top: 4px solid var(--nt-purple); }
+/* 처음 온 기기의 공지 뼈대(t1-today noticeSkel): 진짜 한 줄과 같은 짜임, 글자는 투명하고 글자 자리만 연한 회색 막대. 움직임 없음 */
+.nt-notice-item.is-skel .nt-notice-q { pointer-events: none; transition: none; }
+.nt-notice-item.is-skel .nt-notice-q * { color: transparent !important; }
+.nt-notice-item.is-skel .nt-notice-q__t > span:last-child, .nt-notice-item.is-skel .nt-notice-q__d { background: var(--n-line); border-radius: var(--n-r-btn); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.nt-notice-item.is-skel .nt-newtag, .nt-notice-item.is-skel .nt-notice-q__more { visibility: hidden; }
 .nt-weak-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; color: var(--n-ink); }
 .nt-weak-row__item { flex: 1; min-width: 0; font-size: var(--n-fs-card); font-weight: 500; line-height: 1.35; letter-spacing: -0.03em; overflow-wrap: anywhere; }
 .nt-weak-row__n { font-size: var(--n-fs-body); font-weight: 500; white-space: nowrap; }
