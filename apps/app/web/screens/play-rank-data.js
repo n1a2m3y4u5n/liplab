@@ -4,7 +4,7 @@
 // - 안전장치: 선택 참여, 자동/변경 닉네임, 실명·사진·청력·기기·나이 비표시, 강등 없음(승급·유지 구역), 하위 강조 금지, 전역 순위 숨기기
 
 import { isExhibit } from '../exhibit.js';
-import { serverRank, queueRound, pushProfile, cachedHof } from '../rank-server.js';
+import { serverRank, queueRound, pushProfile, cachedHof, NICK_REFUSED } from '../rank-server.js';
 
 export const RANK_GAME_ORDER = ['lipread', 'twenty', 'riddle', 'route'];
 
@@ -127,6 +127,19 @@ export function setRankNickname(nick) {
   if (clean) localStorage.setItem('liplab.rank.nick', clean);
   if (clean && serverRank()) pushProfile({ nick: clean });
   return getRankNickname();
+}
+
+/** 별명 바꾸기 창에서 쓴다. 서버가 거절하면(욕설·비하·사칭 등) 기기에도 저장하지 않고 { ok: false } 를 돌려준다.
+ *  인터넷이 없으면 기기에만 저장해 두고 다음에 다시 맞춘다. */
+export async function submitRankNickname(nick) {
+  const clean = String(nick || '').trim().slice(0, 14);
+  if (!clean) return { ok: false, code: 'EMPTY' };
+  if (serverRank()) {
+    const r = await pushProfile({ nick: clean });
+    if (r && !r.ok && NICK_REFUSED.has(r.code)) return { ok: false, code: r.code };
+  }
+  localStorage.setItem('liplab.rank.nick', clean);
+  return { ok: true };
 }
 
 export function getRankHideOthers() {

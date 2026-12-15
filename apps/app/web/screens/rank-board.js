@@ -1,9 +1,9 @@
 // RK4 · 랭킹전 순위표 (피그마 '놀이' 125:3747 이번 주 · 127:3641 지난주 · 127:3946 명예의 전당)
 // 다섯 사람까지는 계단(휴대폰은 막대), 나머지는 목록. 내 줄은 별명을 켠 사람에게만 보인다.
-import { nButton, nEmpty, nGear, nPick, nQuit, nSwitch, nSwitchRow, nField, openPanel, esc, appear } from '../nd.js';
+import { nButton, nEmpty, nGear, nIcon, nPick, nQuit, nSwitch, nSwitchRow, nField, openPanel, esc, appear } from '../nd.js';
 import { haptic } from '../motion.js';
 import { RANK_SEASON } from '../data.js';
-import { RANK_GAME_ORDER, RANK_GAMES, normalizeRankGameId, getRankNickname, setRankNickname, generateNickname, getRankHideOthers, setRankHideOthers, getGameRankJoined, setGameRankJoined, getGameHallOfFame } from './play-rank-data.js';
+import { RANK_GAME_ORDER, RANK_GAMES, normalizeRankGameId, getRankNickname, submitRankNickname, generateNickname, getRankHideOthers, setRankHideOthers, getGameRankJoined, setGameRankJoined, getGameHallOfFame } from './play-rank-data.js';
 import { RANK_NAMES, RANK_RULES, rankScore, tierOf, leagueAt, keepNickOff, myBest, hasRecord, pastWeeks, rankList, rankLeague, rankPromote, rankDaysLeft, rankWeekName, watchRank, fetchRankGame, nStairs, nWeeks, weekSlots, needLogin, isPhone, isPC } from './nd-play-parts.js';
 
 export const nd = true;
@@ -104,10 +104,21 @@ export function mount(root, ctx) {
     }
     input.focus({ preventScroll: true }); input.setSelectionRange(input.value.length, input.value.length);
     o.win.querySelector('#rb-dice').addEventListener('click', () => { input.value = generateNickname(); haptic('select'); });
-    o.win.querySelector('#rb-form').addEventListener('submit', (e) => {
+    const form = o.win.querySelector('#rb-form'); let busy = false;
+    form.addEventListener('submit', async (e) => {
       e.preventDefault(); const name = input.value.trim(); if (!name) { input.focus(); return; }
-      setRankNickname(name); close(); draw();
+      if (busy) return; busy = true;
+      const r = await submitRankNickname(name); busy = false;
+      if (!r.ok) { // 서버가 거절(욕설·비하·사칭 등): 이유는 밝히지 않고 다른 별명만 부탁한다
+        const field = input.closest('.n-field'); field.classList.add('is-error'); input.setAttribute('aria-invalid', 'true');
+        let help = form.querySelector('#rb-name-help');
+        if (!help) { help = document.createElement('p'); help.id = 'rb-name-help'; help.className = 'n-field__help'; help.setAttribute('role', 'alert'); field.append(help); input.setAttribute('aria-describedby', 'rb-name-help'); }
+        help.innerHTML = `${nIcon('alert')}<span>다른 별명을 써 주세요</span>`;
+        input.focus(); return;
+      }
+      close(); draw();
     });
+    input.addEventListener('input', () => { input.removeAttribute('aria-invalid'); input.closest('.n-field').classList.remove('is-error'); form.querySelector('#rb-name-help')?.remove(); input.removeAttribute('aria-describedby'); });
   }
   function openSettings(gear) {
     if (gear.getAttribute('aria-expanded') === 'true') return;
