@@ -366,7 +366,7 @@ export function runLipQuiz(slot, { items, calm = false, loop = false, startSec =
   const box = $('#npl-opts'); const status = $('#npl-say');
   const tiles = () => [...box.querySelectorAll('.n-answer')];
   const paintTime = () => { setAll(slot, '[data-sec]', `${sec}초`); setTicks(slot, Math.min(60, sec)); };
-  const paintHint = () => { const h = $('[data-hint]'); if (h) { h.hidden = !hint.on(); h.textContent = hint.text(item().w); } };
+  const paintHint = () => { const h = $('[data-hint]'); if (h) { h.hidden = !hint.on(); h.textContent = hint.text(item().w, item().o); } }; // 보기와 견주어 정답만 가리키는 힌트(lip-hint.js)
   const fit = () => {
     const long = box.classList.contains('is-rows');
     fitAnswers(box, isPhone() ? (long ? ['body-b'] : ['title', 'card', 'body-b']) : (long ? ['card', 'body-b'] : ['title', 'card', 'body-b']));

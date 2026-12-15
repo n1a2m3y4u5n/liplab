@@ -9,6 +9,7 @@ import { beginSession, logAttempt } from '../learn-store.js';
 import { mountReportCorner } from '../feedback-ui.js';
 import { questionId } from '../feedback-plan.js';
 import { LIP_QUESTIONS } from './practice-extra.js';
+import { lipHint } from '../lip-hint.js';
 import { openLipSettings, showCam } from './nd-practice-lips.js';
 
 export const nd = true;
@@ -18,7 +19,7 @@ const TOTAL = 8;
 const ITEMS = Array.from({ length: TOTAL }, (_, i) => {
   const q = LIP_QUESTIONS[i % LIP_QUESTIONS.length];
   const again = Math.floor(i / LIP_QUESTIONS.length) % 2 === 1;
-  return { answer: q.answer, options: again ? [...q.options].reverse() : q.options, hint: q.captionHint.split(' · ')[0] };
+  return { answer: q.answer, options: again ? [...q.options].reverse() : q.options, hint: lipHint(q.answer, q.options) }; // 보기끼리 구별되는 힌트(예전 captionHint 앞부분은 '첫소리 …'라 어렵고 보기 둘에 맞기도 했다)
 });
 
 const answers = (it) => `<div class="n-answers is-four" id="np-answers" role="group" aria-label="답 고르기">${it.options.map((o) => nAnswer({ label: o, size: 'title' })).join('')}</div>`;
