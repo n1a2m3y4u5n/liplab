@@ -69,26 +69,26 @@ test('순위판: 별명을 켜도 혼자면 alone, 이름은 별명 (나)', () =
   assert.equal(b.kind, 'alone'); assert.equal(b.rows[0].name, '맑은 바람 12 (나)'); assert.equal(b.rows[0].rank, null);
 });
 
-test('전시판 순위판: 위 3명 + 3위 밖이면 내 줄(강조), 순위는 순서대로', () => {
+test('전시판 순위판: 위 6명 + 6위 밖이면 내 줄(강조), 순위는 순서대로', () => {
   reset(); rec(12); mem.set('liplab.rank.join', '1'); mem.set('liplab.rank.nick', '맑은 바람 12');
   const b = todayBoard();
-  assert.equal(b.kind, 'board'); assert.equal(b.rows.length, 4);
-  assert.deepEqual(b.rows.slice(0, 3).map((r) => r.rank), [1, 2, 3]);
-  assert.ok(b.rows.slice(0, 3).every((r) => !r.me));
-  assert.equal(b.rows[3].me, true); assert.ok(b.rows[3].rank > 3); assert.equal(b.rows[3].name, '맑은 바람 12 (나)');
+  assert.equal(b.kind, 'board'); assert.equal(b.rows.length, 7);
+  assert.deepEqual(b.rows.slice(0, 6).map((r) => r.rank), [1, 2, 3, 4, 5, 6]);
+  assert.ok(b.rows.slice(0, 6).every((r) => !r.me));
+  assert.equal(b.rows[6].me, true); assert.ok(b.rows[6].rank > 6); assert.equal(b.rows[6].name, '맑은 바람 12 (나)');
 });
 
-test('전시판 순위판: 내가 3위 안이면 3줄, 내 줄이 그 안에서 강조', () => {
+test('전시판 순위판: 내가 6위 안이면 6줄, 내 줄이 그 안에서 강조', () => {
   reset(); rec(40); mem.set('liplab.rank.join', '1');
   const b = todayBoard();
-  assert.equal(b.rows.length, 3); assert.equal(b.rows[0].me, true); assert.equal(b.rows[0].rank, 1);
+  assert.equal(b.rows.length, 6); assert.equal(b.rows[0].me, true); assert.equal(b.rows[0].rank, 1);
 });
 
-test('전시판 순위판: 별명을 안 켰으면 다른 사람 3명 + 순위 없는 "나" 줄(내 별명은 안 보임)', () => {
+test('전시판 순위판: 별명을 안 켰으면 다른 사람 6명 + 순위 없는 "나" 줄(내 별명은 안 보임)', () => {
   reset(); rec(12);
   const b = todayBoard();
-  assert.equal(b.kind, 'board'); assert.equal(b.rows.length, 4);
-  assert.deepEqual(b.rows[3], { rank: null, name: '나', score: 12, me: true });
+  assert.equal(b.kind, 'board'); assert.equal(b.rows.length, 7);
+  assert.deepEqual(b.rows[6], { rank: null, name: '나', score: 12, me: true });
 });
 
 let bad = 0;

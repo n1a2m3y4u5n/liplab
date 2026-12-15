@@ -65,7 +65,7 @@ export function todayBoard(game = 'lipread') {
     const list = getGameLeague(game, 'this').filter((p) => !p.isMe || joined).map((p, i) => ({ rank: i + 1, name: p.isMe ? nick : p.nick, score: p.score, me: !!p.isMe }));
     const mine = { rank: null, name: nick, score: rec.bestScore, me: true };
     if (!list.some((p) => !p.me)) return { kind: 'alone', league, rows: [mine] };
-    const rows = list.slice(0, 3);
+    const rows = list.slice(0, 6);
     if (!rows.some((p) => p.me)) rows.push(list.find((p) => p.me) || mine);
     return { kind: 'board', league, rows };
   } catch {
@@ -76,11 +76,11 @@ export function todayBoard(game = 'lipread') {
 /** 서버 순위표 → 오늘 탭 순위판. 내 줄 이름: 별명을 켰으면 '별명 (나)', 아니면 '나' */
 export function boardFromServer(b) {
   // 이번 주에 아직 안 했어도 내 리그 순위(위 3명)는 보여 준다. 내 줄은 '아직 안 했어요'로(순위를 지어내지 않는다)
-  if (!b?.me) return { kind: 'ready', league: b?.league || LEAGUE_NAMES[0], rows: (b?.top || []).slice(0, 3).map((r) => ({ rank: r.rank, name: r.name, score: r.score, me: false })) };
+  if (!b?.me) return { kind: 'ready', league: b?.league || LEAGUE_NAMES[0], rows: (b?.top || []).slice(0, 6).map((r) => ({ rank: r.rank, name: r.name, score: r.score, me: false })) };
   const nameOf = (r) => (r.me ? (r.name === '나' ? '나' : `${r.name} (나)`) : r.name);
   const mine = { rank: b.me.rank, name: nameOf(b.me), score: b.me.score, me: true };
   if (!(b.size > 1)) return { kind: 'alone', league: b.league, rows: [{ ...mine, rank: null }] };
-  const rows = b.top.slice(0, 3).map((r) => ({ rank: r.rank, name: nameOf(r), score: r.score, me: !!r.me }));
+  const rows = b.top.slice(0, 6).map((r) => ({ rank: r.rank, name: nameOf(r), score: r.score, me: !!r.me }));
   if (!rows.some((r) => r.me)) rows.push(mine);
   return { kind: 'board', league: b.league, rows };
 }
