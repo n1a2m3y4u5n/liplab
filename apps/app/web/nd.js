@@ -158,13 +158,14 @@ export function nField({ label, id, type = 'text', value = '', placeholder = '',
 }
 
 /* ───────── 이번 주 · 소리 지도 선명도 ───────── */
-/** days: USER.week. 지난 날에 안 했으면 X, 오늘은 파란 테두리, 앞으로 올 날은 빈 동그라미 */
+/** days: USER.week. 지난 날에 안 했으면 X, 오늘은 파란 테두리, 앞으로 올 날은 빈 동그라미.
+ *  d.before(시작하기 전 날, 가입 전)는 X 없이 빈 동그라미 */
 export function nWeek(days) {
   const now = days.findIndex((d) => d.today || d.state === 'today');
   return `<div class="n-week" role="list" aria-label="이번 주 연습">${days.map((d, i) => {
     const done = d.state === 'done';
-    const missed = !done && now >= 0 && i < now;
-    const say = done ? '했어요' : missed ? '못 했어요' : i === now ? '오늘' : '아직이에요';
+    const missed = !done && !d.before && now >= 0 && i < now;
+    const say = done ? '했어요' : missed ? '못 했어요' : i === now ? '오늘' : d.before ? '시작 전' : '아직이에요';
     return `<div class="n-day${done ? ' is-done' : ''}${missed ? ' is-missed' : ''}${i === now ? ' is-today' : ''}" role="listitem" aria-label="${esc(d.label)}요일 ${say}"><span aria-hidden="true">${esc(d.label)}</span><span class="n-day__mark" aria-hidden="true">${done ? nIcon('check') : missed ? nIcon('close') : ''}</span></div>`;
   }).join('')}</div>`;
 }
