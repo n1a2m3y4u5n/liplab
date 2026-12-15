@@ -63,7 +63,18 @@ button.npl-cell { border: 0; margin: 0; font: inherit; text-align: left; cursor:
 .ncu-sheet .ncu-go { max-width: none; }
 @media (min-width: 600px) {
   .n-over.is-panel.ncu-sheet { align-items: center; padding: 32px; }
-  .ncu-sheet .n-win { max-width: 600px; padding: 24px; max-height: calc(100dvh - 64px); }
+  .n-over.is-panel.ncu-sheet .n-win { max-width: 600px; padding: 24px; max-height: calc(100dvh - 64px); }
+}
+/* PC: 창을 넓혀 칩이 두 줄에 들고, 그림·줄을 낮춰 마지막 단계까지 한 번에 보이게 */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .n-over.is-panel.ncu-sheet .n-win { max-width: 720px; padding: 20px 24px; }
+  .ncu-sheet .ncu-rows { gap: 6px; }
+  .ncu-sheet .ncu-row__btn { min-height: 48px; padding-top: 4px; padding-bottom: 4px; }
+  .ncu-sheet .ncu-detail { gap: 10px; padding-bottom: 14px; }
+  .ncu-sheet .ncu-pic { height: 88px; }
+  .ncu-sheet .ncu-pic .np-art { height: 72px; }
+  .ncu-sheet .ncu-pic.is-sounds { min-height: 80px; padding: 4px 12px; }
+  .ncu-sheet .ncu-snd .n-wave { height: 30px; }
 }
 .ncu-sheet .ncu-acts .n-btn { white-space: nowrap; font-size: var(--n-fs-sub); }
 /* 듣기: 그 단계의 소리 짝 칩 */
@@ -74,6 +85,9 @@ button.npl-cell { border: 0; margin: 0; font: inherit; text-align: left; cursor:
 @media (max-width: 599.98px) {
   .ncu-pairs { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px; scroll-padding-inline: 16px; }
   .ncu-pairs::-webkit-scrollbar { display: none; }
+  /* 오른쪽 끝을 흐리게: 잘린 칩이 '옆으로 더 있다'로 읽히게(끝까지 밀면 흐림이 없어진다) */
+  .ncu-pairs { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+  .ncu-pairs.is-end { -webkit-mask-image: none; mask-image: none; }
   .ncu-pair { flex: 0 0 auto; white-space: nowrap; }
 }
 
