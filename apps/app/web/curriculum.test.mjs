@@ -17,7 +17,7 @@ const L = (events, profile = {}, extra = {}) => ladderOf('listen', { events, rou
 check('기록이 없으면 위치를 찍지 않고 시작 위치만(기본: 4단계 낱말과 숫자)', () => {
   const l = L([]);
   assert.equal(l.learning, true); assert.equal(l.here, null); assert.equal(l.start, 4); assert.equal(l.rec, 4);
-  assert.match(l.why, /처음이라 4단계부터/);
+  assert.match(l.why, /소리 체크 전이라 기본 4단계부터/);
 });
 check('소리 확인 시작점이 4(실생활)여도 시작은 4단계까지', () => {
   const l = L([], { startPoint: 4 });
@@ -66,12 +66,26 @@ check('위 단계를 익혔으면 기록 없는 아래 단계는 건너뛴 것�
   const l = L(ev, { startPoint: 0 });
   assert.equal(l.start, 1); assert.equal(l.here, 4);
 });
-check('듣기 추천 짝은 learner.recommend 와 같다(다른 단계면 그 단계로, 이유 줄)', () => {
+check('듣기 단계는 사다리 하나로: 모델이 다른 단계 짝을 골라도 추천·지금 여기는 그대로, 짝만 그 단계 것으로', () => {
   const ev = listen('L2-0', 6, 0.7);
   const l = L(ev, { startPoint: 2 }, { listenRec: { id: 'L3-1', why: 'model' } });
-  assert.equal(l.rec, 3); assert.match(l.why, /오늘의 학습과 같은 짝/);
-  assert.equal(stageHref('listen', 3, { pair: l.pair, events: ev }), '#/practice/listen?unit=L3&pair=L3-1');
-  assert.match(startLabel('listen', 3, { pair: l.pair }), /^자음 .+ 시작$/);
+  assert.equal(l.rec, 2); assert.equal(l.here, 2); assert.doesNotMatch(l.why, /오늘의 학습과 같은 짝/);
+  assert.equal(l.pair.unit, 'L2');
+});
+check('모델이 같은 단계 짝을 고르면 그 짝을 쓴다', () => {
+  const ev = listen('L2-0', 6, 0.7);
+  const l = L(ev, { startPoint: 2 }, { listenRec: { id: 'L3-1', why: 'model' } });
+  const l3 = L([...listen('L2-0', 14, 13 / 14, 2), ...listen('L3-0', 6, 0.7, 2, NOW - 2 * DAY)], { startPoint: 2 }, { listenRec: { id: 'L3-1', why: 'model' } });
+  assert.equal(l3.rec, 3); assert.equal(l3.pair.id, 'L3-1');
+  assert.equal(stageHref('listen', 3, { pair: l3.pair, events: ev }), '#/practice/listen?unit=L3&pair=L3-1');
+  assert.match(startLabel('listen', 3, { pair: l3.pair }), /^자음 .+ 시작$/);
+  assert.ok(l);
+});
+check('실제 모델(listenRec 없이)도 사다리 단계 안의 짝만: 4단계 8답 6개 맞힘 → 추천 4단계, 지금 여기 4단계', () => {
+  const t0 = NOW - 60_000;
+  const ev = Array.from({ length: 8 }, (_, i) => ({ kind: 'listen', pid: 'L4-0', ok: i < 6, n: 3, t: t0 + i * 1000, item: 'x' }));
+  const l = ladderOf('listen', { events: ev, rounds: [], profile: {}, now: NOW });
+  assert.equal(l.rec, 4); assert.equal(l.here, 4); assert.equal(l.pair && ['L4', 'L7'].includes(l.pair.unit), true);
 });
 check('고른 짝(pin)이면 그 짝의 단계', () => {
   const l = L([], {}, { listenRec: { id: 'L5-0', why: 'pin' } });

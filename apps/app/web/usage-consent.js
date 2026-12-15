@@ -39,14 +39,16 @@ export async function applyUsageLevel(next, { quiet = false } = {}) {
 const ASKED_KEY = 'liplab.usage.asked';
 let shownThisLaunch = false;
 
-/** 오늘 화면에 들어왔을 때 한 번: 아직 안 골랐으면 묻는다. 닫기만 하면 3일 뒤에 다시 물어요 */
+/** 묻는 곳: 첫 연습을 끝낸 완료 화면(앱을 켜자마자 막지 않게, 2026-12-15 사장님 결정).
+ *  아직 안 골랐으면 한 번 묻고, 닫기만 하면 3일 뒤 다음 완료 화면에서 다시 물어요. 고르기 전에는 아무것도 모으지 않는다(usage-log.js) */
+export const ASK_PATHS = ['/practice/complete'];
 export function maybeAskUsageConsent(path) {
-  if (shownThisLaunch || path !== '/today' || usage.level() !== 'pending' || isExhibit()) return;
+  if (shownThisLaunch || !ASK_PATHS.includes(path) || usage.level() !== 'pending' || isExhibit()) return;
   try { if (Date.now() - Number(localStorage.getItem(ASKED_KEY) || 0) < 3 * 86400_000) return; } catch { /* 저장소 없음: 물어본다 */ }
   shownThisLaunch = true;
   setTimeout(() => {
-    if (usage.level() !== 'pending' || !location.hash.startsWith('#/today') && location.hash !== '' && location.hash !== '#/') return;
-    if (document.querySelector('#overlay-root .n-over')) return;
+    if (usage.level() !== 'pending' || !ASK_PATHS.some((p) => location.hash.startsWith(`#${p}`))) { shownThisLaunch = false; return; }
+    if (document.querySelector('#overlay-root .n-over')) { shownThisLaunch = false; return; }
     try { localStorage.setItem(ASKED_KEY, String(Date.now())); } catch { /* 계속 */ }
     const pick = (v) => ({ label: USAGE_OPTIONS.find((o) => o.value === v).label, kind: 'plain', onClick: () => { applyUsageLevel(v, { quiet: v !== 'off' }); } });
     nsAsk({ title: '사용 기록을 보내도 될까요?', body: `${pointsList()}<p class="n-win__text"><a class="n-win__link" href="${privacyUrl()}#usage" target="_blank" rel="noopener">개인정보 처리방침 제8조 보기</a></p>`, actions: [pick('off'), pick('errors'), pick('full')] });

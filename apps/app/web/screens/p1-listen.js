@@ -1,7 +1,7 @@
 // P1 · 듣기 문제 (피그마 '연습' 페이지, 나. 소리가 크게)
 // 소리를 크게 보며 듣고 두 글자 중 하나를 고른다 → 맞았어요/틀렸어요만 보이고 바로 다음 문제.
 // 복습(P7)도 같은 화면을 쓴다: createListenQuiz({ kind: 'review', items, exit, done })
-import { nQuit, nProgress, setNProgress, nAnswer, markAnswer } from '../nd.js';
+import { nQuit, nProgress, setNProgress, nAnswer, markAnswer, afterAnswer } from '../nd.js';
 import { nPlayer, bindPlayer, listenSpeed } from '../nd-listen.js';
 import { getAutoplayEnabled, setSavedSpeed } from '../components.js';
 import { LISTEN_ITEMS } from '../data.js';
@@ -17,7 +17,6 @@ import { questionId } from '../feedback-plan.js';
 export const nd = true;
 
 const TOTAL = 12;
-const NEXT_MS = 1100;
 const ITEMS = Array.from({ length: TOTAL }, (_, i) => {
   const it = LISTEN_ITEMS[i % LISTEN_ITEMS.length];
   return { answer: it.answer, options: it.two };
@@ -51,7 +50,7 @@ export function createListenQuiz({ kind, items, exit, done }) {
       preload(items.map((x) => x.play ?? x.answer));
       const speed = ctx.query.get('speed');
       if (speed) setSavedSpeed(speed);
-      let idx = 0; let judged = false; let timer = 0; let t0 = Date.now();
+      let idx = 0; let judged = false; let timer = 0; let t0 = Date.now(); let hold = () => {};
       const player = bindPlayer(root.querySelector('#lq-player'), { text: () => items[idx].play ?? items[idx].answer, vibrate: () => buzzOn(items) });
       const offReport = mountReportCorner(root, () => ({ kind, id: questionId(kind, items[idx].answer, items.pid) })); // 구석 '이 문제 알리기'(눌렀을 때만 열림)
       const box = () => root.querySelector('#lq-answers');
@@ -66,7 +65,7 @@ export function createListenQuiz({ kind, items, exit, done }) {
         if (getAutoplayEnabled()) timer = setTimeout(player.play, 250);
       };
       const next = () => {
-        clearTimeout(timer);
+        clearTimeout(timer); hold();
         if (idx < items.length - 1) { idx += 1; player.stop(); show(); } else ctx.go(done);
       };
       const judge = (el) => {
@@ -76,9 +75,10 @@ export function createListenQuiz({ kind, items, exit, done }) {
         logAttempt({ kind, item: it.answer, chosen: picked, ok, options: it.options, ms: Date.now() - t0, extra: { speed: Number(listenSpeed()) || 1, ...(items.pid ? { pid: items.pid, n: it.options.length, play: it.play ?? it.answer } : {}) } });
         tiles().forEach((x) => { x.disabled = true; });
         markAnswer(el, ok ? 'right' : 'wrong');
+        if (!ok) markAnswer(tiles().find((x) => x.dataset.answer === it.answer), 'reveal'); // 틀리면 정답 칸도 보여 준다
         haptic(ok ? 'ok' : 'err');
-        root.querySelector('#lq-say').textContent = ok ? '맞았어요' : `틀렸어요. 정답은 ${it.answer}`;
-        timer = setTimeout(next, NEXT_MS);
+        root.querySelector('#lq-say').textContent = ok ? '맞았어요' : `틀렸어요. 정답은 ${it.answer}. 다음 문제 단추를 누르면 넘어가요`;
+        hold = afterAnswer({ ok, host: root.querySelector('.n-choose'), next });
       };
       const onClick = (e) => judge(e.target.closest('.n-answer'));
       const onKey = (e) => {
@@ -91,7 +91,7 @@ export function createListenQuiz({ kind, items, exit, done }) {
       document.addEventListener('keydown', onKey);
       show();
       return () => {
-        clearTimeout(timer); player.destroy(); offReport();
+        clearTimeout(timer); hold(); player.destroy(); offReport();
         root.removeEventListener('click', onClick);
         document.removeEventListener('keydown', onKey);
       };

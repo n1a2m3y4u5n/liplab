@@ -65,7 +65,7 @@ export function mount(root, ctx) {
   const startPlay = () => {
     stop?.();
     stop = runLipQuiz(slot, {
-      items: shufflePool(pool.length ? pool : SPEED_QUIZ_ITEMS), loop: true, startSec, bonus: true, no3d: ctx.query.get('no3d') === '1', exit: EXIT,
+      items: shufflePool(pool.length ? pool : SPEED_QUIZ_ITEMS), calm: true, loop: true, startSec, bonus: true, no3d: ctx.query.get('no3d') === '1', exit: EXIT,
       rate: () => (Number(faceSpeed()) || 1) * STAGE_RATE[stage - 1], hint: { on: getHint, text: getLipShapeHint },
       settings: (gear, hooks) => openPlaySettings(gear, { hint: true, ...hooks }), onDone: showResult,
     });

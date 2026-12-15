@@ -25,6 +25,7 @@ import { flushOutbox } from './learn-store.js';
 import { otaStart } from './native/ota.js';
 import { startUsageLog } from './usage-log.js';
 import { maybeAskUsageConsent } from './usage-consent.js';
+import './curriculum.js'; // 듣기 다음 짝을 연습 탭 사다리와 같게(learner.useLadder 를 이 모듈이 건다)
 
 const TABS = [
   { id: 'today', label: '오늘', href: '#/today' },

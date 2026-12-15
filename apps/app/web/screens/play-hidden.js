@@ -18,7 +18,7 @@ import {
 
 export const nd = true;
 
-const RIGHT_MS = 1500;
+const RIGHT_MS = 1600;
 const WRONG_MS = 2600;
 const MODES = [{ value: 'sound', label: '소리' }, { value: 'caption', label: '글' }, { value: 'lips', label: '입모양' }];
 const SIZE = { p: [1440, 640], t: [834, 846], m: [390, 560] };

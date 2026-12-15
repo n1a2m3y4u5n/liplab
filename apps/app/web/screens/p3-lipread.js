@@ -1,6 +1,6 @@
 // P3 · 입 모양 문제 (피그마 '연습' 페이지)
 // 소리 없이 입 모양만 보고 낱말 넷 중 하나를 고른다 → 맞았어요/틀렸어요만 보이고 바로 다음 문제.
-import { nQuit, nProgress, setNProgress, nAnswer, markAnswer, esc } from '../nd.js';
+import { nQuit, nProgress, setNProgress, nAnswer, markAnswer, afterAnswer, esc } from '../nd.js';
 import { nFacePlayer, bindFace, faceCam, getHint, faceSpeed } from '../nd-face.js';
 import { getAutoplayEnabled, getSavedSoundOn } from '../components.js';
 import { haptic } from '../motion.js';
@@ -14,7 +14,6 @@ import { openLipSettings, showCam } from './nd-practice-lips.js';
 export const nd = true;
 
 const TOTAL = 8;
-const NEXT_MS = { right: 1100, wrong: 1500 };
 // 문항이 모자라면 한 번 더 돌되, 자리를 외우지 않게 보기 순서를 뒤집는다
 const ITEMS = Array.from({ length: TOTAL }, (_, i) => {
   const q = LIP_QUESTIONS[i % LIP_QUESTIONS.length];
@@ -44,7 +43,7 @@ export function mount(root, ctx) {
   const screen = root.querySelector('.np-lips');
   const gear = root.querySelector('.n-gear');
   const hint = root.querySelector('#np-hint');
-  let idx = 0; let judged = false; let timer = 0; let t0 = Date.now();
+  let idx = 0; let judged = false; let timer = 0; let t0 = Date.now(); let hold = () => {};
   const face = bindFace(root.querySelector('#np-face'), { text: () => ITEMS[idx].answer, sound: () => getSavedSoundOn(false), settings: false });
   const offReport = mountReportCorner(root, () => ({ kind: 'lips', id: questionId('lips', ITEMS[idx].answer) })); // 구석 '이 문제 알리기'
   const box = () => root.querySelector('#np-answers');
@@ -61,7 +60,7 @@ export function mount(root, ctx) {
     if (getAutoplayEnabled() && face.isReady()) timer = setTimeout(face.play, 250);
   };
   const next = () => {
-    clearTimeout(timer);
+    clearTimeout(timer); hold();
     if (idx < TOTAL - 1) { idx += 1; show(); } else ctx.go('#/practice/complete?from=lipread');
   };
   const judge = (el) => {
@@ -73,8 +72,8 @@ export function mount(root, ctx) {
     markAnswer(el, ok ? 'right' : 'wrong');
     if (!ok) markAnswer(tiles().find((x) => x.dataset.answer === it.answer), 'reveal');
     haptic(ok ? 'ok' : 'err');
-    root.querySelector('#np-say').textContent = ok ? '맞았어요' : `틀렸어요. 정답은 ${it.answer}`;
-    timer = setTimeout(next, ok ? NEXT_MS.right : NEXT_MS.wrong);
+    root.querySelector('#np-say').textContent = ok ? '맞았어요' : `틀렸어요. 정답은 ${it.answer}. 다음 문제 단추를 누르면 넘어가요`;
+    hold = afterAnswer({ ok, host: root.querySelector('.n-choose'), next });
   };
   const onClick = (e) => judge(e.target.closest('.n-answer'));
   const onGear = () => openLipSettings({
@@ -92,7 +91,7 @@ export function mount(root, ctx) {
   gear.addEventListener('click', onGear);
   document.addEventListener('keydown', onKey);
   return () => {
-    clearTimeout(timer); face.destroy(); offReport();
+    clearTimeout(timer); hold(); face.destroy(); offReport();
     root.removeEventListener('click', onClick);
     gear.removeEventListener('click', onGear);
     document.removeEventListener('keydown', onKey);

@@ -4,7 +4,7 @@
 // - 듣기의 추천 짝은 오늘 탭과 같은 learner.recommend() 를 쓴다(오늘 탭 '오늘의 학습'과 같은 곳으로 간다).
 // 화면 모듈을 부르지 않는 순수한 계산이라 node 로 시험한다(curriculum.test.mjs).
 import STAGES from './data/listen-stages.json' with { type: 'json' };
-import { recommend, pairDone, hearingTier } from './learner.js';
+import { recommend, pairDone, hearingTier, useLadder } from './learner.js';
 
 const DAY = 86_400_000;
 const KEY = 'liplab.curr.v1';
@@ -247,24 +247,30 @@ export function ladderOf(key, opts = {}) {
     else if (hs.ever) { why = whyOf(at(here).def, here, hs, 'more'); whyN = here; }
     else why = `${here}단계를 시작해요.`;
   }
-  // 듣기: 추천 짝은 오늘 탭과 같은 엔진(learner.recommend)
-  let pair = null;
+  // 듣기: 단계는 위 사다리 규칙 하나로 정하고, 그 단계 안의 짝만 학습자 모델(learner.recommend)이 고른다.
+  // 오늘 탭·완료 화면도 이 답을 쓴다(learner.todayPair → useLadder). 예전에는 모델이 다른 단계를 고르면 '추천 1단계'와 '지금 여기 4단계'가 함께 떴다.
+  // 사용자가 고른 짝(pin)과 고도 경로(severe)는 사람이 정한 것이라 그 짝의 단계를 따른다.
+  let pair = null; let pairWhy = '';
   if (key === 'listen') {
     const r = opts.listenRec !== undefined ? opts.listenRec : safeRecommend(opts);
-    pair = r ? PAIRS.get(r.id) || null : null;
-    if (pair) {
-      const s = stageOfUnit(pair.unit);
-      if (r.why === 'pin') { rec = s; why = `고르신 ${pair.set.slice(0, 3).join('·')} 짝부터 이어서 해요.`; whyN = 0; }
-      else if (r.why === 'severe') { rec = s; why = '청력 정보에 맞춰 소리 알아차리기부터 천천히 해요.'; whyN = 0; }
-      else if (s !== rec) { rec = s; why = `오늘의 학습과 같은 짝(${pair.set.slice(0, 3).join('·')})이에요.`; whyN = 0; }
-    }
+    const first = r ? PAIRS.get(r.id) || null : null;
+    if (first && (r.why === 'pin' || r.why === 'severe')) {
+      pair = first; pairWhy = r.why; rec = stageOfUnit(first.unit); whyN = 0;
+      why = r.why === 'pin' ? `고르신 ${first.set.slice(0, 3).join('·')} 짝부터 이어서 해요.` : '청력 정보에 맞춰 소리 알아차리기부터 천천히 해요.';
+    } else if (first && stageOfUnit(first.unit) === rec) { pair = first; pairWhy = r.why; }
+    else if (opts.listenRec === undefined) {
+      const r2 = safeRecommend({ ...opts, stage: rec });
+      pair = (r2 && PAIRS.get(r2.id)) || listenPairOf(rec, null, opts.events); pairWhy = r2?.why || 'model';
+    } else { pair = listenPairOf(rec, null, opts.events); pairWhy = 'model'; }
+    if (here !== null && rec !== here && !at(here).stat.hard) here = rec; // 지금 여기와 추천이 갈라지지 않게(한 칸만 보인다)
   }
   for (const s of stages) {
     s.state = !s.ready ? 'soon' : s.stat.passed ? 'passed' : (here !== null && s.n < here && s.n < start && !s.stat.ever) ? 'skipped' : (s.stat.ever && (here === null || s.n > here)) ? 'tried' : '';
   }
-  return { key, name: def.name, auto: !!def.auto, stages, here, start, rec, learning, why, whyN, total: stages.length, pair };
+  return { key, name: def.name, auto: !!def.auto, stages, here, start, rec, learning, why, whyN, total: stages.length, pair, pairWhy };
 }
-function safeRecommend(opts) { try { return recommend({ events: opts.events, profile: opts.profile }); } catch { return null; } }
+function safeRecommend(opts) { try { return recommend({ events: opts.events, profile: opts.profile, stage: opts.stage || 0 }); } catch { return null; } }
+useLadder((o) => ladderOf('listen', o)); // 오늘 탭의 다음 짝도 이 사다리를 따른다
 
 /** 시작 단계(기록이 적을 때). 듣기: 소리 확인에서 고른 답(시작점), 고도면 1단계. 다른 것: 1단계 */
 export function startStageOf(key, profile = readProfile()) {
@@ -277,9 +283,9 @@ function startWhy(key, profile, start) {
   if (key === 'listen') {
     if (hearingTier(profile) === 'severe') return '청력 정보에 맞춰 소리 알아차리기부터 천천히 해요.';
     if (Number.isInteger(profile.startPoint)) return `소리 확인에서 고른 답을 보고 ${start}단계부터 시작해요.`;
-    return `처음이라 ${start}단계부터 시작해요.`;
+    return `소리 체크 전이라 기본 ${start}단계부터 해요. 몇 번 하면 내 단계를 찾아요.`; // 다른 유형의 '1단계부터'와 왜 다른지 보이게
   }
-  return `처음이라 ${start}단계부터 시작해요.`;
+  return `${start}단계부터 시작해요. 몇 번 하면 내 단계를 찾아요.`;
 }
 
 /** 고른 단계에 붙는 한 줄(추천과 다를 때). 막지 않는다 */

@@ -3,7 +3,7 @@
 // 자막은 꺼진 채로 시작하고(답이 먼저 보이지 않게), 답을 고른 뒤에는 손님이 한 말을 글로 보여 준다.
 // 가게는 고르지 않는다: 안 해 본 가게·최근에 안 한 가게·헷갈린 소리를 보고 자동으로 고르고 '다른 가게로'만 남긴다.
 // 단계(?stage=1~4, docs/app/curriculum-ui.md)는 시작 소음 단계다. 없으면 추천 단계.
-import { nButton, nQuit, nAnswer, markAnswer, nSwitchRow, esc, appear } from '../nd.js';
+import { nButton, nQuit, nAnswer, markAnswer, afterAnswer, nSwitchRow, esc, appear } from '../nd.js';
 import { nFacePlayer, faceSpeed } from '../nd-face.js';
 import { haptic } from '../motion.js';
 import { SITUATION_LIST } from './play-gm1-data.js';
@@ -18,8 +18,6 @@ import {
 export const nd = true;
 
 const EXIT = '#/play';
-const OK_MS = 1600;
-const MISS_MS = 3200;
 const STAGE_CFG = [
   { stage: 1, rate: 0.9, noiseLv: 0, k: 0.3 },
   { stage: 2, rate: 1.0, noiseLv: 1, k: 1 },
@@ -96,7 +94,7 @@ export function mount(root, ctx) {
   const cfg = () => getStageCfg(served + base);
   let phase = 'start'; let pool = []; let idx = 0; let served = 0; let lives = 3;
   let captionOn = false; let locked = false; let inSettings = false; let face = null; let timer = 0; let pre = '';
-  let missed = [];
+  let missed = []; let hold = () => {}; let lastOk = true;
   const noise = createAmbientNoise();
   const $ = (s) => slot.querySelector(s);
   const item = () => pool[idx % pool.length];
@@ -111,7 +109,7 @@ export function mount(root, ctx) {
     }
     return out.length ? out : s.items.slice();
   };
-  const clear = () => { clearTimeout(timer); timer = 0; noise.setLevel(0); face?.destroy(); face = null; };
+  const clear = () => { hold(); clearTimeout(timer); timer = 0; noise.setLevel(0); face?.destroy(); face = null; };
 
   const showStart = () => {
     clear(); phase = 'start';
@@ -160,12 +158,14 @@ export function mount(root, ctx) {
     noise.setLevel(st.noiseLv);
   };
   const next = () => {
-    clearTimeout(timer);
+    clearTimeout(timer); hold();
     if (phase !== 'play') return;
     if (lives <= 0) { showResult(); return; }
     idx += 1; showCustomer();
     face.setText(item().t); face.play();
   };
+  /** 정답을 보여 준 뒤: 맞으면 1.6초 뒤 저절로, 틀리면 '다음 문제'를 누를 때까지(nd.js afterAnswer) */
+  const wait = () => { hold(); hold = afterAnswer({ ok: lastOk, host: slot.querySelector('.n-choose'), next }); };
   const judge = (el) => {
     if (!el || locked || phase !== 'play') return;
     const it = item(); const picked = el.dataset.answer; const ok = picked === it.ans;
@@ -175,8 +175,8 @@ export function mount(root, ctx) {
     if (ok) served += 1;
     else { lives -= 1; missed.push({ t: it.t, picked: rest(picked, pre) }); markAnswer(tiles().find((t) => t.dataset.answer === it.ans), 'reveal'); }
     paintHud(); paintCaption();
-    $('#gs-say').textContent = ok ? `맞았어요. ${it.t}` : `틀렸어요. ${it.t}`;
-    timer = setTimeout(next, ok ? OK_MS : MISS_MS);
+    $('#gs-say').textContent = ok ? `맞았어요. ${it.t}` : `틀렸어요. ${it.t}. 다음 문제 단추를 누르면 넘어가요`;
+    lastOk = ok; wait();
   };
 
   const startPlay = () => {
@@ -198,8 +198,8 @@ export function mount(root, ctx) {
     if (gear) {
       const o = openPlaySettings(gear, {
         timed: false, extra: nSwitchRow({ id: 'gs-cap-on', label: '자막 보기', on: captionOn }), onCam: (v) => face?.setCamera(v),
-        onOpen: () => { inSettings = true; if (locked) clearTimeout(timer); },
-        onClose: () => { if (!inSettings) return; inSettings = false; if (locked && phase === 'play') timer = setTimeout(next, 800); },
+        onOpen: () => { inSettings = true; if (locked) { clearTimeout(timer); hold(); } },
+        onClose: () => { if (!inSettings) return; inSettings = false; if (locked && phase === 'play') wait(); },
       });
       o?.win.querySelector('#gs-cap-on')?.addEventListener('n-switch', (ev) => { captionOn = ev.detail.on; paintCaption(); });
       return;

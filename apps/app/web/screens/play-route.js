@@ -1,7 +1,7 @@
 // G5 · 길 찾기 (피그마 '놀이' 페이지, PC는 지도 크게 · 휴대폰은 얼굴 크게)
 // 얼굴이 들려주는 안내 두 마디를 듣고 지도의 흰 건물을 바로 누른다 → 정답까지 가는 길이 그려진다.
 // 연습 다섯 곳 · 랭킹전 이번 주 여덟 곳(소리 없이, 찾은 수가 같으면 빠른 쪽이 위)
-import { nAnswer, markAnswer, appear } from '../nd.js';
+import { nAnswer, markAnswer, afterAnswer, appear } from '../nd.js';
 import { stageFor, logRound } from '../curriculum.js';
 import { getAutoplayEnabled } from '../components.js';
 import { haptic } from '../motion.js';
@@ -17,8 +17,6 @@ export const nd = true;
 
 const PRACTICE_LEN = 5;
 const RANK_LEN = 8;
-const RIGHT_MS = 1600;
-const WRONG_MS = 2400;
 const WEEKLY_ROUTE_SET = Array.from({ length: RANK_LEN }, (_, i) => WAYFINDING_ITEMS[(i * 5 + 1) % WAYFINDING_ITEMS.length]);
 
 /* ───────── 지도 ─────────
@@ -126,7 +124,8 @@ export function mount(view, ctx) {
   let startedAt = 0; let sec = 0; let face = null; let timer = 0; let tick = 0;
 
   const silent = () => rank || how === 'lips';
-  const clear = () => { clearTimeout(timer); clearInterval(tick); timer = 0; tick = 0; face?.destroy(); face = null; };
+  let hold = () => {};
+  const clear = () => { hold(); clearTimeout(timer); clearInterval(tick); timer = 0; tick = 0; face?.destroy(); face = null; };
   const score = () => oks.filter(Boolean).length;
   const note = () => `${idx + 1}/${total} · ${Math.floor(sec)}초`;
 
@@ -208,10 +207,11 @@ export function mount(view, ctx) {
     haptic(ok ? 'ok' : 'err');
     root.querySelector('#np2-say').textContent = ok ? `맞았어요. ${it.destination}` : `틀렸어요. 정답은 ${it.destination}`;
     count(); guide();
-    timer = setTimeout(next, rank ? (ok ? 650 : 850) : ok ? RIGHT_MS : WRONG_MS);
+    if (rank) timer = setTimeout(next, ok ? 650 : 850); // 랭킹전은 빠르게
+    else hold = afterAnswer({ ok, host: root.querySelector('.n-choose'), next }); // 맞으면 1.6초, 틀리면 '다음 문제'까지 멈춤
   };
   const next = () => {
-    clearTimeout(timer);
+    clearTimeout(timer); hold();
     if (idx + 1 >= total) { done(); return; }
     idx += 1; judged = false; face.say(null, { play: false }); draw();
     if (getAutoplayEnabled()) face.play();
