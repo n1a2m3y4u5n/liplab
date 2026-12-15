@@ -53,7 +53,6 @@ export function render() {
     <h1 class="sr-only">프로필과 설정</h1>
     ${nsHead({ back: '#/today' })}
     <a class="ns-me" href="#/settings/account">${nMePhoto('ns-me__photo', loginProvider(authClient.getCachedSession()))}<span class="ns-me__text"><strong class="ns-me__name n-t-title" id="h1-name">${esc(userName())}</strong><span class="n-t-sub n-c-sub">내 계정 보기</span></span>${nIcon('more', { cls: 'ns-me__more' })}</a>
-    ${isExhibit() ? '' : `<button type="button" class="ns-feedback" id="h1-feedback">${nIcon('inquiry')}<span>의견 보내기</span></button>`}
     <div class="ns-two">
       <section class="ns-col" aria-label="바로 바꾸기"><div class="ns-tiles" id="h1-tiles">${tiles()}</div><div id="h1-bellnote" class="ns-bellbox">${bellNote()}</div>${DEV() ? nButton({ label: '1분 뒤 알림 시험(개발용)', id: 'h1-dev', cls: 'ns-bellnote__btn' }) : ''}</section>
       <nav class="ns-rows" id="h1-rows" aria-label="설정">${rows().map(rowHtml).join('')}</nav>
@@ -90,7 +89,6 @@ export function mount(root, ctx) {
   };
   const onClick = async (e) => {
     if (e.target.closest('#h1-os')) { await openOsSettings(); return; }
-    if (e.target.closest('#h1-feedback')) { haptic('select'); import('../feedback-ui.js').then((m) => m.openFeedbackSheet({ entry: 'menu' })); return; }
     if (e.target.closest('#h1-rv')) {
       const r = await devNow();
       if (r.card) { import('../feedback-ui.js').then((m) => m.openFeedbackSheet({ entry: 'menu' })); return; }

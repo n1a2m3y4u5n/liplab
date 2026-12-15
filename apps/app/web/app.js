@@ -73,7 +73,6 @@ function buildShell() {
       <nav class="n-side__menu" aria-label="메뉴">
         ${TABS.map((t) => `<a class="n-side__item" data-tab="${t.id}" href="${t.href}">${nIcon(t.id)}<span>${t.label}</span></a>`).join('')}
       </nav>
-      ${isExhibit() ? '' : `<button type="button" class="n-side__item n-side__fb" id="side-feedback">${nIcon('inquiry')}<span>의견 보내기</span></button>`}
       <a class="n-side__item n-side__me" data-tab="settings" href="#/settings">${nMePhoto()}<span data-n-user>${esc(USER.name || '내 정보')}</span><span class="sr-only"> 프로필</span></a>
     </aside>
 
@@ -102,10 +101,6 @@ function buildShell() {
   `;
 }
 
-/** 옆 메뉴 '의견 보내기': 어느 화면에서든 한 번 누르면 바로 적는 창. 연습 화면(집중)에서는 옆 메뉴 자체가 숨는다 */
-function installFeedbackEntry() {
-  document.getElementById('side-feedback')?.addEventListener('click', () => { import('./feedback-ui.js').then((m) => m.openFeedbackSheet({ entry: 'sidebar' })); });
-}
 
 function parseHash() {
   const raw = location.hash.replace(/^#/, '');
@@ -392,7 +387,6 @@ async function boot() {
   initTheme();
   applyPrefs();
   buildShell();
-  installFeedbackEntry();
   installPressFeedback();
   installMotion2();
   installNd();

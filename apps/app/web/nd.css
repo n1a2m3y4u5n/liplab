@@ -71,21 +71,25 @@
   --n-btn-h: 60px;
   --n-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* 부드러운 볼록(연습·놀이 칸): 위는 밝고 아래로 살짝 짙은 면 + 위 테두리 빛 + 넓고 옅은 파랑 그림자 */
-  --n-raise-face: linear-gradient(180deg, color-mix(in srgb, var(--n-card) 50%, var(--n-screen)) 0%, color-mix(in srgb, var(--n-card) 70%, var(--n-line)) 100%);
-  --n-raise-face-down: linear-gradient(180deg, color-mix(in srgb, var(--n-card) 85%, var(--n-line)) 0%, color-mix(in srgb, var(--n-card) 60%, var(--n-line)) 100%);
-  --n-raise-shadow: inset 0 1px 0 color-mix(in srgb, var(--n-screen) 95%, transparent), inset 0 -2px 0 color-mix(in srgb, var(--n-blue) 6%, transparent), 0 1px 2px color-mix(in srgb, var(--n-ink) 5%, transparent), 0 10px 24px -14px color-mix(in srgb, var(--n-blue) 30%, transparent);
-  --n-raise-shadow-up: inset 0 1px 0 var(--n-screen), inset 0 -2px 0 color-mix(in srgb, var(--n-blue) 6%, transparent), 0 2px 4px color-mix(in srgb, var(--n-ink) 5%, transparent), 0 16px 32px -14px color-mix(in srgb, var(--n-blue) 36%, transparent);
-  --n-raise-shadow-down: inset 0 2px 4px color-mix(in srgb, var(--n-blue) 10%, transparent), 0 1px 2px color-mix(in srgb, var(--n-ink) 4%, transparent);
+  /* 볼록(12-15 사장님: 그라데이션 없이 단색): 단색 면 + 위 1px 밝은 선 + 아래 3px 진한 테두리.
+     떠오름은 흐린 그림자 대신 아래로 2px 단단한 그림자, 누름은 진한 선이 위로 옮겨 가라앉아 보인다 */
+  --n-raise-edge: color-mix(in srgb, var(--n-line) 55%, var(--n-blue-soft));          /* 연한 칸 아래 테두리(단색) */
+  --n-raise-blue-edge: color-mix(in srgb, var(--n-blue-press) 78%, var(--n-ink));       /* 파란 단추 아래 테두리(단색) */
+  --n-raise-hi: inset 0 1px 0 color-mix(in srgb, var(--n-screen) 85%, transparent);  /* 위 안쪽 밝은 선 */
+  --n-raise-face: var(--n-card);
+  --n-raise-face-down: color-mix(in srgb, var(--n-card) 55%, var(--n-line));
+  --n-raise-shadow: var(--n-raise-hi), inset 0 -3px 0 var(--n-raise-edge);
+  --n-raise-shadow-up: var(--n-raise-hi), inset 0 -3px 0 var(--n-raise-edge), 0 2px 0 var(--n-raise-edge);
+  --n-raise-shadow-down: inset 0 2px 0 var(--n-raise-edge);
   --n-raise-move: transform 160ms var(--n-ease), box-shadow 160ms var(--n-ease);
   /* 앱 전체 입체감(모션 묶음): 흰 칸 · 파란 단추 · 누를 수 없는 정보 칸(더 약하게) */
-  --n-raise-white: inset 0 0 0 1.5px var(--n-line), inset 0 -3px 0 color-mix(in srgb, var(--n-blue) 5%, transparent), 0 1px 2px color-mix(in srgb, var(--n-ink) 5%, transparent), 0 10px 22px -14px color-mix(in srgb, var(--n-blue) 30%, transparent);
-  --n-raise-white-up: inset 0 0 0 1.5px var(--n-line), inset 0 -3px 0 color-mix(in srgb, var(--n-blue) 5%, transparent), 0 2px 4px color-mix(in srgb, var(--n-ink) 5%, transparent), 0 16px 30px -14px color-mix(in srgb, var(--n-blue) 36%, transparent);
-  --n-raise-white-down: inset 0 0 0 1.5px var(--n-line), inset 0 2px 4px color-mix(in srgb, var(--n-blue) 10%, transparent);
-  --n-raise-blue-face: linear-gradient(180deg, color-mix(in srgb, var(--n-blue) 94%, var(--n-screen)) 0%, var(--n-blue) 55%, color-mix(in srgb, var(--n-blue) 80%, var(--n-blue-press)) 100%); /* 흰 글자 대비 4.8:1 이상 */
-  --n-raise-blue-shadow: inset 0 1px 0 color-mix(in srgb, var(--n-screen) 28%, transparent), inset 0 -2px 0 color-mix(in srgb, var(--n-ink) 14%, transparent), 0 1px 2px color-mix(in srgb, var(--n-ink) 8%, transparent), 0 10px 22px -12px color-mix(in srgb, var(--n-blue) 55%, transparent);
-  --n-raise-blue-down: inset 0 2px 5px color-mix(in srgb, var(--n-ink) 24%, transparent);
-  --n-raise-soft: inset 0 1px 0 color-mix(in srgb, var(--n-screen) 90%, transparent), 0 1px 2px color-mix(in srgb, var(--n-ink) 4%, transparent), 0 8px 20px -16px color-mix(in srgb, var(--n-blue) 26%, transparent);
+  --n-raise-white: inset 0 0 0 1.5px var(--n-line), inset 0 -3px 0 var(--n-line);
+  --n-raise-white-up: inset 0 0 0 1.5px var(--n-line), inset 0 -3px 0 var(--n-line), 0 2px 0 var(--n-line);
+  --n-raise-white-down: inset 0 0 0 1.5px var(--n-line), inset 0 2px 0 var(--n-line);
+  --n-raise-blue-face: var(--n-blue); /* 흰 글자 대비 4.8:1 이상 */
+  --n-raise-blue-shadow: inset 0 1px 0 color-mix(in srgb, var(--n-screen) 24%, transparent), inset 0 -3px 0 var(--n-raise-blue-edge);
+  --n-raise-blue-down: inset 0 2px 0 var(--n-raise-blue-edge);
+  --n-raise-soft: var(--n-raise-hi), inset 0 -2px 0 var(--n-line);
 }
 @media (min-width: 600px) {
   :root {
