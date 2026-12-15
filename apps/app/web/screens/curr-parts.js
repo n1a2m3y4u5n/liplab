@@ -59,7 +59,7 @@ function ticks(lad, n) {
  * key: 유형·놀이 열쇠, open: 펼친 단계(없으면 추천), place: 상황 대화 자동 장소, gamePic: 놀이 그림, titleTag: 제목 태그
  * 돌려주는 값: 판 HTML
  */
-export function currPanel({ key, open = null, place = null, pair = null, gamePic = '', titleTag = 'h2', uid = 'ncu' }) {
+export function currPanel({ key, open = null, place = null, pair = null, gamePic = '', titleTag = 'h2', uid = 'ncu', split = false }) {
   const lad = ladderOf(key);
   const def = defOf(key);
   const on = open && lad.stages[open - 1] ? open : lad.rec;
@@ -73,12 +73,12 @@ export function currPanel({ key, open = null, place = null, pair = null, gamePic
     const mark = here || start ? `<span class="ncu-doka${start ? ' is-start' : ''}" aria-hidden="true">${doka({ size: 30, blink: false, label: '' })}</span>` : '';
     const cls = `ncu-row${isOpen ? ' is-open' : ''}${s.ready ? '' : ' is-soon'}${s.state === 'passed' ? ' is-passed' : ''}${rec ? ' is-rec' : ''}`;
     const btn = `<button type="button" class="ncu-row__btn" data-stage="${s.n}" aria-expanded="${isOpen}" aria-controls="${uid}-d${s.n}"><span class="ncu-n n-num" aria-hidden="true">${s.state === 'passed' ? nIcon('check', { cls: 'ncu-n__ok' }) : s.n}</span><span class="ncu-name"><span class="sr-only">${s.n}단계 </span>${esc(s.name)}</span>${word ? `<span class="ncu-state${rec ? ' is-rec' : ''}">${mark}<span>${esc(word)}</span></span>` : ''}</button>`;
-    if (!isOpen) return `<li class="${cls}">${btn}</li>`;
+    if (!isOpen || split) return `<li class="${cls}">${btn}</li>`;
     return `<li class="${cls}">${btn}<div class="ncu-detail" id="${uid}-d${s.n}">${detail(key, s, lad, place, gamePic, pair)}</div></li>`;
   }).join('');
   return `<section class="ncu" data-key="${key}" aria-labelledby="${uid}-h">
     <div class="ncu-head"><${titleTag} class="n-t-card" id="${uid}-h">${esc(def.name)}</${titleTag}><span class="ncu-pos n-t-body">${esc(pos)}</span></div>
-    <ol class="ncu-rows">${rows}</ol>
+    ${split ? `<div class="ncu-split"><ol class="ncu-rows">${rows}</ol><div class="ncu-detail ncu-pane" id="${uid}-d${on}">${detail(key, lad.stages[on - 1], lad, place, gamePic, pair)}</div></div>` : `<ol class="ncu-rows">${rows}</ol>`}
   </section>`;
 }
 
@@ -122,7 +122,8 @@ export function bindCurr(host, { get, set, onGo }) {
     if (row) {
       const n = Number(row.dataset.stage);
       const cur = get();
-      set({ ...cur, open: cur.open === n && row.getAttribute('aria-expanded') === 'true' ? -1 : n });
+      const keep = !!host.querySelector('.ncu-split'); // 두 칸 창: 같은 줄을 다시 눌러도 오른쪽은 그대로
+      set({ ...cur, open: !keep && cur.open === n && row.getAttribute('aria-expanded') === 'true' ? -1 : n });
       const again = host.querySelector(`.ncu-row__btn[data-stage="${n}"]`);
       again?.focus({ preventScroll: true });
       const d = host.querySelector('.ncu-detail'); if (d) appear(d, { y: 6, ms: 200 });
@@ -160,11 +161,13 @@ export function gameTicks(total, at) {
  */
 export function openCurrSheet({ key, title, state = {}, gamePic = '', from = null, onGo, onClose }) {
   let st = { key, open: null, place: null, pair: null, ...state, gamePic };
-  const draw = () => currPanel({ ...st, uid: 'ncu-s' });
-  const o = openPanel({ title, body: `<div class="ncu-sheetbody">${draw()}</div>`, width: 520, dim: true, onClose: () => { off(); from?.focus({ preventScroll: true }); onClose?.(); } });
+  const wide = window.matchMedia('(min-width: 1024px)'); // 창이 넓으면(PC·가로 태블릿) 두 칸(왼쪽 단계 목록, 오른쪽 펼친 단계)
+  const draw = () => currPanel({ ...st, uid: 'ncu-s', split: wide.matches });
+  const o = openPanel({ title, body: `<div class="ncu-sheetbody">${draw()}</div>`, width: 520, dim: true, onClose: () => { off(); wide.removeEventListener('change', onWide); from?.focus({ preventScroll: true }); onClose?.(); } });
   o.over.classList.add('ncu-sheet');
   const body = o.win.querySelector('.ncu-sheetbody');
   const off = bindCurr(body, { get: () => st, set: (next) => { st = next; body.innerHTML = draw(); }, onGo });
+  const onWide = () => { body.innerHTML = draw(); }; wide.addEventListener('change', onWide);
   // 칩 줄을 끝까지 밀면 오른쪽 흐림을 걷는다
   body.addEventListener('scroll', (e) => { const r = e.target; if (r.classList?.contains('ncu-pairs')) r.classList.toggle('is-end', r.scrollLeft + r.clientWidth >= r.scrollWidth - 2); }, true);
   // 작은 폰에서도 펼친 단계의 시작 단추가 처음부터 보이게 창 안을 내려 둔다
