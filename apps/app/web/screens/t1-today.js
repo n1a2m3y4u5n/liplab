@@ -106,9 +106,11 @@ function weakBox(title) {
  * 화면이 열리면 서버 값을 새로 받고, 달라졌을 때만 이 칸 하나를 바꾼다(그 사이 자리는 받아 둔 값이 차지한다).
  * 아직 안 했거나 인터넷이 없으면 한 줄 칸('한 판 하기', 랭킹전 입구로). 계산이 실패해도 그 한 줄. */
 const score = (n) => `${n}개`;
-/* 순위판은 사람 수와 상관없이 늘 여섯 줄(위 다섯 + 내 줄)로 같은 크기.
- * 같이 겨루는 사람이 적으면(서비스 초기) 있는 사람만 보이고 남는 자리는 '빈자리'. 지어낸 별명·점수는 넣지 않는다(실제 사람 기록으로 읽히지 않게). */
+/* 순위판은 사람 수와 상관없이 늘 여섯 줄(위 다섯 + 내 줄)로 같은 크기(사장님 지시 12-15: 화면이 허전하지 않게, 크기 고정).
+ * 같이 겨룬 사람이 아무도 없으면(서비스 초기) 예시 순위로 채우고 머리에 '예시' 표를 붙인다(실제 사람 기록으로 읽히지 않게, 읽기 도구에도 '예시 순위').
+ * 사람이 조금 있으면 있는 사람만 보이고 남는 자리는 '빈자리'(실제 순위와 예시를 섞지 않는다). */
 const SLOTS = 6;
+const SAMPLE = [['바다거북', 42], ['새벽달', 38], ['민트초코', 35], ['파도소리', 31], ['느린토끼', 27]];
 const line = ({ rank, name, score: sc, me, blank }) => `<span class="nt-board__row${me ? ' is-me' : ''}${blank ? ' is-blank' : ''}"><span class="nt-board__rank num">${rank ? `${rank}위` : '–'}</span><span class="nt-board__name">${esc(name)}</span><span class="nt-board__score num">${sc == null ? '' : typeof sc === 'number' ? score(sc) : esc(sc)}</span></span>`;
 function rankRow(state) {
   const b = state === 'offline' ? { kind: 'offline', rows: [] } : todayBoard();
@@ -119,7 +121,8 @@ function rankRow(state) {
   const myRow = ready ? { rank: null, name: '나', score: '아직 안 했어요', me: true } : { ...realMe, rank: b.kind === 'alone' ? null : realMe.rank, score: b.kind === 'alone' ? `최고 ${score(realMe.score)}` : realMe.score };
   const sample = others.length === 0;
   let list;
-  {
+  if (sample) list = [...SAMPLE.map(([name, sc], i) => ({ rank: i + 1, name, score: sc })), myRow];
+  else {
     const top = rows.filter((r) => r.rank).sort((x, y) => x.rank - y.rank);
     const meIn = top.slice(0, SLOTS).some((r) => r.me);
     const head = meIn ? top.slice(0, SLOTS) : top.filter((r) => !r.me).slice(0, SLOTS - 1);
@@ -129,10 +132,9 @@ function rankRow(state) {
   const league = b.league || '새싹 리그';
   const href = ready ? '#/rank' : '#/rank/board';
   const act = ready ? '한 판 하기' : '전체 순위';
-  const said = `${sample ? '아직 함께 겨룬 사람이 없어요. ' : ''}이번 주 ${league}. ${list.filter((r) => !r.blank).map((r) => `${r.rank ? `${r.rank}위` : ''} ${r.name} ${r.score ?? ''}`).join(', ')}. ${act}`;
+  const said = `${sample ? '예시 순위. 아직 함께 겨룬 사람이 없어요. ' : ''}이번 주 ${league}. ${list.filter((r) => !r.blank).map((r) => `${r.rank ? `${r.rank}위` : ''} ${r.name} ${r.score ?? ''}`).join(', ')}. ${act}`;
   return `<a class="nt-board${sample ? ' is-sample' : ''}" data-kind="${b.kind}" href="${href}" aria-label="${esc(said)}">`
-    + `<span class="nt-board__head" aria-hidden="true"><span class="nt-board__league n-t-body-b">이번 주 ${esc(league)}</span><span class="nt-board__all n-t-sub-b">${act}${nIcon('more', { cls: 'nt-board__more' })}</span></span>`
-    + `${sample ? '<span class="nt-board__note nt-board__first" aria-hidden="true">이번 주 첫 기록을 세워 보세요</span>' : ''}`
+    + `<span class="nt-board__head" aria-hidden="true"><span class="nt-board__league n-t-body-b">이번 주 ${esc(league)}${sample ? '<span class="nt-board__eg">예시</span>' : ''}</span><span class="nt-board__all n-t-sub-b">${act}${nIcon('more', { cls: 'nt-board__more' })}</span></span>`
     + `<span class="nt-board__rows" aria-hidden="true">${list.map(line).join('')}</span></a>`;
 }
 /* 내 문의 목록(답 왔는지만 보면 되는 id·상태·바뀐 때)을 기기에 적어 둔다: 오늘 탭을 그릴 때 기다리지 않고 쓴다 */
@@ -163,15 +165,19 @@ function body(state) {
       ${state === 'offline' ? `<div class="nt-notice" role="status">${nIcon('alert')}<span>인터넷이 끊겼어요</span><button type="button" id="nt-retry">다시 연결</button></div>` : ''}
       ${answerLine()}
     </div>
+    <div class="nt-cols">
+    <div class="nt-col nt-col--a">
     <section class="n-card nt-today is-rank" aria-label="이번 주 랭킹전">
       <div class="nt-today__act">${rankRow(state)}</div>
     </section>
-    <div class="nt-side">
-      ${cachedNotices().length ? `<section class="nt-box nt-notices" aria-label="공지사항">${noticeBox(cachedNotices())}</section>` : `<section class="nt-box nt-notices" aria-label="공지사항" aria-busy="true" data-skel>${noticeSkel()}</section>`}
       <section class="nt-box nt-weak" aria-label="약한 부분 바로 복습">${weakBox(titleOf(today?.pair))}</section>
-      ${feedbackBox()}
     </div>
+    <div class="nt-col nt-col--b">
+      ${cachedNotices().length ? `<section class="nt-box nt-notices" aria-label="공지사항">${noticeBox(cachedNotices())}</section>` : `<section class="nt-box nt-notices" aria-label="공지사항" aria-busy="true" data-skel>${noticeSkel()}</section>`}
+      ${feedbackBox()}
     <section class="nt-week"><div class="nt-line"><h2 class="n-t-body-b">이번 주에 ${count}일 했어요</h2><span class="n-t-sub n-c-sub">${count >= USER.goalDays ? '목표를 채웠어요' : `목표 ${USER.goalDays}일`}</span></div>${nWeek(days)}</section>
+    </div>
+    </div>
   </div>`;
 }
 
