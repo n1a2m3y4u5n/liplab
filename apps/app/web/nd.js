@@ -72,12 +72,14 @@ export function setNProgress(el, value, max) {
   const n = el.querySelector('.n-progress__num'); if (n) n.textContent = `${value} / ${max}`;
 }
 /** 시간 줄: 지금 시간 — 줄 — 전체 시간 */
-export const nTime = ({ now = '0:00', total = '0:00', p = 0, id } = {}) => `<div class="n-time"${at({ id })}><span data-now>${esc(now)}</span><span class="n-time__bar" style="--p:${p}"><i></i></span><span data-total>${esc(total)}</span></div>`;
+/** 시간 글: 1분이 안 되면 '0:01' 대신 '1초'(페르소나 평가: 0:01 뜻을 모름). 숫자(초)나 'm:ss' 글을 받는다 */
+export const timeText = (v) => { const sec = typeof v === 'number' ? Math.max(0, Math.round(v)) : /^0:(\d\d)$/.test(String(v)) ? Number(String(v).slice(2)) : null; return sec === null ? String(v) : sec < 60 ? `${sec}초` : clock(sec); };
+export const nTime = ({ now = '0:00', total = '0:00', p = 0, id } = {}) => `<div class="n-time"${at({ id })}><span data-now>${esc(timeText(now))}</span><span class="n-time__bar" style="--p:${p}"><i></i></span><span data-total>${esc(timeText(total))}</span></div>`;
 export const clock = (sec) => { const s = Math.max(0, Math.round(sec || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 export function setNTime(el, { now, total, p }) {
   if (!el) return;
-  if (now !== undefined) el.querySelector('[data-now]').textContent = typeof now === 'number' ? clock(now) : now;
-  if (total !== undefined) el.querySelector('[data-total]').textContent = typeof total === 'number' ? clock(total) : total;
+  if (now !== undefined) el.querySelector('[data-now]').textContent = timeText(now);
+  if (total !== undefined) el.querySelector('[data-total]').textContent = timeText(total);
   if (p !== undefined) el.querySelector('.n-time__bar').style.setProperty('--p', Math.max(0, Math.min(1, p)));
 }
 
@@ -98,6 +100,41 @@ export function markAnswer(el, state, text) {
   el.classList.add(`is-${state}`);
   if (el.classList.contains('n-answer')) el.insertAdjacentHTML('afterbegin', answerFx(state)); // 지도 건물 같은 다른 칸은 테두리만
   el.insertAdjacentHTML('beforeend', nResult(state, text));
+}
+/** 답을 고른 뒤 다음 문제로 (2026-12-15 페르소나 평가: 1.1초라 정답을 놓침)
+ *  맞으면 RIGHT_HOLD_MS(1.6초) 보여 주고 저절로 넘어간다.
+ *  틀리면 정답을 보여 준 채 멈추고, host 아래쪽에 뜨는 '다음 문제' 단추·빈 곳 누르기·Enter 로 넘어간다.
+ *  (다시 듣기·설정 같은 다른 단추는 그대로 쓸 수 있다.) 뜨는 단추는 겹쳐 떠서 화면 배치가 흔들리지 않는다.
+ *  돌려주는 함수: 기다림 취소(화면을 나가거나 다른 길로 넘어갈 때) */
+export const RIGHT_HOLD_MS = 1600;
+export function afterAnswer({ ok, host, next, label = '다음 문제', rightMs = RIGHT_HOLD_MS }) {
+  let done = false; let t = 0; let btn = null;
+  const off = () => {
+    done = true; clearTimeout(t);
+    document.removeEventListener('click', onTap, true); document.removeEventListener('keydown', onKey, true);
+    btn?.remove(); host?.classList.remove('n-next-host');
+  };
+  const go = () => { if (done) return; off(); next(); };
+  const onTap = (e) => {
+    if (e.target === btn || btn?.contains(e.target)) { e.preventDefault(); go(); return; }
+    if (document.querySelector('#overlay-root .n-over, #overlay-root .scrim')) return;
+    const hit = e.target.closest?.('a, button, input, select, textarea, label, summary, [role="button"], [role="switch"], [role="slider"], [contenteditable]');
+    if (hit && !hit.classList.contains('n-answer')) return; // 다시 듣기 등 다른 단추는 원래 일을 한다
+    go();
+  };
+  const onKey = (e) => { if (e.key === 'Enter' && !e.target.closest?.('a, input, textarea, select') && !(e.target.closest?.('button') && e.target !== btn)) { e.preventDefault(); e.stopPropagation(); go(); } };
+  if (ok) { t = setTimeout(go, rightMs); return off; }
+  if (host) {
+    host.classList.add('n-next-host');
+    host.insertAdjacentHTML('beforeend', `<button type="button" class="n-btn is-main n-next" data-track="next-after-wrong"><span>${esc(label)}</span></button>`);
+    btn = host.lastElementChild;
+  }
+  setTimeout(() => {
+    if (done) return;
+    document.addEventListener('click', onTap, true); document.addEventListener('keydown', onKey, true);
+    try { btn?.focus({ preventScroll: true }); } catch { /* 계속 */ }
+  }, 0);
+  return off;
 }
 /* 답 칸 파도: 맞음은 초록 파도 + O, 틀림은 빨간 파도 + X(두 획), 정답 다시 보여 주기는 면 + O 만.
    움직임은 motion.css 4절. 파도는 미리 만든 물결을 옆으로 흘리고, 칸 모양으로 잘린다 */

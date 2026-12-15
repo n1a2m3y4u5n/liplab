@@ -4,7 +4,7 @@
 // - 문제가 바뀔 때는 랭킹전과 같이 재생을 바로 멈추고 '다음 문제 N' 카드로 얼굴 칸을 덮은 뒤, 카드가 걷히면 새 문장을 처음부터 보여 준다
 //   (이전 문장의 입 움직임이 남아 재생되지 않게. 늦게 뜬 3D 얼굴도 카드가 덮는 동안에는 시작하지 않는다)
 // - 기록: learn-store 회차(kind 'lips', sent:1) → 기록 탭 회차·커리큘럼 입 모양 3단계
-import { nQuit, nProgress, setNProgress, nAnswer, markAnswer, nRound, nGear, nButton, nTime, esc } from '../nd.js';
+import { nQuit, nProgress, setNProgress, nAnswer, markAnswer, afterAnswer, nRound, nGear, nButton, nTime, esc } from '../nd.js';
 import { nFaceBox, bindFace, faceCam, getHint, faceSpeed } from '../nd-face.js';
 import { getAutoplayEnabled, getSavedSoundOn } from '../components.js';
 import { haptic } from '../motion.js';
@@ -18,7 +18,6 @@ import { prefetchTrack } from './practice-3d.js';
 
 export const nd = true;
 
-const NEXT_MS = { right: 1300, wrong: 2600 };
 const TRANS_MS = 500;
 const SLOW = 0.75;
 const WHERE = '입 모양 보기'; // 기록 탭 줄: '입 모양 보기 · 문장 읽기'
@@ -54,7 +53,7 @@ export function mount(root, ctx) {
   const hint = root.querySelector('#nps-hint');
   const slowBtn = root.querySelector('#nps-slow');
   const say = root.querySelector('#nps-say');
-  let idx = 0; let judged = false; let timer = 0; let t0 = Date.now(); let trans = false; let tok = 0; let dead = false;
+  let idx = 0; let judged = false; let timer = 0; let t0 = Date.now(); let trans = false; let tok = 0; let dead = false; let hold = () => {};
   let slowUsed = false; let plays = 0; const missed = [];
   const it = () => ITEMS[idx];
   const mark = () => { if (QA()) { screen.dataset.qaN = String(idx + 1); screen.dataset.qaWord = it().answer; } }; // 시험용(?qa=1): 지금 문제와 얼굴이 보여 줘야 할 말
@@ -80,7 +79,7 @@ export function mount(root, ctx) {
     mark();
   };
   const next = () => {
-    clearTimeout(timer);
+    clearTimeout(timer); hold();
     if (idx >= ITEMS.length - 1) { finish(); return; }
     idx += 1;
     // 문제가 바뀌는 순간: 재생을 바로 멈추고(입 다문 얼굴) 카드로 덮은 채 새 문장을 준비한다. 카드가 걷히면 처음부터 재생
@@ -119,8 +118,8 @@ export function mount(root, ctx) {
     markAnswer(el, ok ? 'right' : 'wrong');
     if (!ok) markAnswer(tiles().find((x) => x.dataset.answer === cur.answer), 'reveal');
     haptic(ok ? 'ok' : 'err');
-    say.textContent = ok ? '맞았어요' : `틀렸어요. 정답은 ${cur.answer}`;
-    timer = setTimeout(next, ok ? NEXT_MS.right : NEXT_MS.wrong);
+    say.textContent = ok ? '맞았어요' : `틀렸어요. 정답은 ${cur.answer}. 다음 문제 단추를 누르면 넘어가요`;
+    hold = afterAnswer({ ok, host: root.querySelector('.n-choose'), next });
   };
   const onClick = (e) => {
     if (e.target.closest('#nps-slow')) { playSlow(); return; }
@@ -144,7 +143,7 @@ export function mount(root, ctx) {
   document.addEventListener('keydown', onKey);
   slowBtn.setAttribute('aria-label', '천천히 다시 보기');
   return () => {
-    dead = true; tok += 1; clearTimeout(timer); face.destroy(); offReport();
+    dead = true; tok += 1; clearTimeout(timer); hold(); face.destroy(); offReport();
     root.removeEventListener('click', onClick);
     gear.removeEventListener('click', onGear);
     document.removeEventListener('keydown', onKey);

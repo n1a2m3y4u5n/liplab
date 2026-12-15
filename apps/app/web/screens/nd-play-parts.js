@@ -1,6 +1,6 @@
 // 새 디자인 · 놀이에서 같이 쓰는 부품 (입모양 퀴즈 · 목소리 공 · 손님 응대 · 랭킹전)
 // 피그마 '놀이' 페이지(16:392). 모양은 nd-play.css 의 npl- 이름이 정한다.
-import { esc, at, nButton, nQuit, nDone, nAnswer, markAnswer, setNTime, nPick, openPanel, closeNdOverlays } from '../nd.js';
+import { esc, at, nButton, nQuit, nDone, nAnswer, markAnswer, afterAnswer, setNTime, nPick, openPanel, closeNdOverlays } from '../nd.js';
 import { FACE_SIZES, faceCam, openFaceSettings, nFacePlayer } from '../nd-face.js';
 import { setSavedCam } from '../components.js';
 import { mountHead3D, prefetchTrack } from './practice-3d.js';
@@ -336,11 +336,12 @@ export async function needLogin() {
 }
 
 /* ───────── 입 모양을 보고 낱말 고르기 (입모양 퀴즈 · 랭킹전 경기) ───────── */
-/** 시간은 틀린 답을 보는 동안과 설정을 여는 동안 멈춘다. best: 위쪽에 함께 보여 줄 말(점수를 받아 글을 돌려준다) */
-export function runLipQuiz(slot, { items, loop = false, startSec = 60, bonus = false, no3d = false, exit, rate = 1, best, isLong = () => false, settings, hint, onDone }) {
+/** 시간은 틀린 답을 보는 동안과 설정을 여는 동안 멈춘다. best: 위쪽에 함께 보여 줄 말(점수를 받아 글을 돌려준다)
+ *  calm: 놀이(랭킹전 아님) — 맞으면 1.6초 보여 주고, 틀리면 정답을 보여 준 채 '다음 문제'를 누를 때까지 멈춘다(그동안 시간도 멈춤) */
+export function runLipQuiz(slot, { items, calm = false, loop = false, startSec = 60, bonus = false, no3d = false, exit, rate = 1, best, isLong = () => false, settings, hint, onDone }) {
   const OK_MS = 700; const MISS_MS = 2400; const QA = /[?&]qa=1/.test(location.search + location.hash);
   let idx = 0; let score = 0; let combo = 0; let sec = startSec; let locked = false; let review = false; let inSettings = false; let over = false;
-  let timer = 0; const missed = []; const hits = [];
+  let timer = 0; let hold = () => {}; const missed = []; const hits = [];
   let trans = false; let qTok = 0; // trans: 전환 카드가 덮는 중(시간·답 누르기 멈춤). qTok: 문제 번호 토큰(늦게 온 것이 새 문제를 덮지 못하게)
   const TRANS_MS = 500;
   const item = () => items[idx % items.length];
@@ -365,7 +366,7 @@ export function runLipQuiz(slot, { items, loop = false, startSec = 60, bonus = f
   const box = $('#npl-opts'); const status = $('#npl-say');
   const tiles = () => [...box.querySelectorAll('.n-answer')];
   const paintTime = () => { setAll(slot, '[data-sec]', `${sec}초`); setTicks(slot, Math.min(60, sec)); };
-  const paintHint = () => { const h = $('[data-hint]'); if (h) { h.hidden = !hint.on(); h.textContent = hint.text(item().w); } };
+  const paintHint = () => { const h = $('[data-hint]'); if (h) { h.hidden = !hint.on(); h.textContent = hint.text(item().w, item().o); } }; // 보기와 견주어 정답만 가리키는 힌트(lip-hint.js)
   const fit = () => {
     const long = box.classList.contains('is-rows');
     fitAnswers(box, isPhone() ? (long ? ['body-b'] : ['title', 'card', 'body-b']) : (long ? ['card', 'body-b'] : ['title', 'card', 'body-b']));
@@ -387,7 +388,7 @@ export function runLipQuiz(slot, { items, loop = false, startSec = 60, bonus = f
   const nextLabel = (n) => `${n}`;
   const finish = () => { if (over) return; over = true; destroy(); onDone({ score, missed, hits }); };
   const next = () => {
-    clearTimeout(timer); if (over) return;
+    clearTimeout(timer); hold(); if (over) return;
     idx += 1;
     if (!loop && idx >= items.length) { finish(); return; }
     // 문제가 바뀌는 순간: 이전 재생(소리 포함)을 바로 멈추고, 전환 카드로 얼굴 칸을 덮은 채 다음 입 움직임을 미리 준비한다.
@@ -423,6 +424,12 @@ export function runLipQuiz(slot, { items, loop = false, startSec = 60, bonus = f
       if (!missed.some((m) => m.w === it.w)) missed.push({ w: it.w, picked });
       markAnswer(tiles().find((t) => t.dataset.answer === it.w), 'reveal');
     }
+    if (calm) {
+      review = true; // 정답을 보는 동안은 시간이 가지 않는다
+      status.textContent = ok ? '맞았어요' : `틀렸어요. 정답은 ${it.w}. 다음 문제 단추를 누르면 넘어가요`;
+      hold = afterAnswer({ ok, host: slot.querySelector('.n-choose'), next });
+      return;
+    }
     status.textContent = ok ? '맞았어요' : `틀렸어요. 정답은 ${it.w}`;
     timer = setTimeout(next, ok ? OK_MS : MISS_MS);
   };
@@ -446,7 +453,7 @@ export function runLipQuiz(slot, { items, loop = false, startSec = 60, bonus = f
   document.addEventListener('keydown', onKey);
   window.addEventListener('resize', fit);
   function destroy() {
-    over = true; qTok += 1; clearInterval(tick); clearTimeout(timer); face.destroy(); closeNdOverlays();
+    over = true; qTok += 1; clearInterval(tick); clearTimeout(timer); hold(); face.destroy(); closeNdOverlays();
     slot.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', fit);
   }
   return destroy;

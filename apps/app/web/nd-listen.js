@@ -71,7 +71,7 @@ function waveInner(text) {
     html: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="n-lwave__body" d="${waveBody(pts, W, H, 0)}"/><path class="n-lwave__rest" d="${wavePath(pts, W, H, 14)}"/></svg>${split ? `<i class="n-lwave__cut" style="left:${split * 100}%"></i>` : ''}<div class="n-lwave__played"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="n-lwave__line" d="${wavePath(pts, W, H, 14)}"/></svg></div><i class="n-lwave__now"></i>`,
   };
 }
-const names = (split) => (split ? `<span style="left:${split * 50}%">첫소리</span><span style="left:${(1 + split) * 50}%">모음</span>` : '');
+const names = (split) => (split ? `<span style="left:${split * 50}%">앞부분</span><span style="left:${(1 + split) * 50}%">뒷부분</span>` : ''); // '첫소리·모음'은 어려운 말(페르소나 평가 12-15)
 
 /** 큰 물결 + 시간 줄 + 둥근 듣기 단추(+톱니바퀴). controls: 듣기 단추 대신 넣을 것 */
 export function nPlayer({ id = 'n-player', syl = '', gear = true, controls = '' } = {}) {

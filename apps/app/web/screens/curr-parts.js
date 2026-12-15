@@ -53,7 +53,7 @@ export function currPanel({ key, open = null, place = null, gamePic = '', titleT
   const lad = ladderOf(key);
   const def = defOf(key);
   const on = open && lad.stages[open - 1] ? open : lad.rec;
-  const pos = lad.learning ? '아직 알아보는 중' : lad.here ? `지금 ${lad.here} / ${lad.total}` : `${lad.total}단계 모두 익혔어요`;
+  const pos = lad.learning ? '내 단계 찾는 중' : lad.here ? `지금 ${lad.here} / ${lad.total}` : `${lad.total}단계 모두 익혔어요`;
   const rows = lad.stages.map((s) => {
     const isOpen = s.n === on;
     const here = !lad.learning && lad.here === s.n;

@@ -1,5 +1,6 @@
 // GM1 공용 도우미 · CSS 로드, 합성 음성 + 소음 생성, 입모양 힌트, 개인 최고 기록, 카드 담기, 2D 도카 아바타, 리더보드 데이터
 import { button, doka, icon, toast, esc } from '../components.js';
+import { lipHint } from '../lip-hint.js';
 import { store, newCardId } from './dc3-extra.js';
 import { say as ttsSay, stop as ttsStop, preload as ttsPreload, getKnownDuration as ttsKnownDuration } from '../tts-play.js';
 import {
@@ -36,31 +37,7 @@ export function ensureGm1CSS() {
 const ONSETS = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
 const VOWELS = ['ㅏ', 'ㅐ', 'ㅑ', 'ㅒ', 'ㅓ', 'ㅔ', 'ㅕ', 'ㅖ', 'ㅗ', 'ㅘ', 'ㅙ', 'ㅚ', 'ㅛ', 'ㅜ', 'ㅝ', 'ㅞ', 'ㅟ', 'ㅠ', 'ㅡ', 'ㅢ', 'ㅣ'];
 
-export function getLipShapeHint(word) {
-  const chars = [...String(word || '').normalize('NFC')].filter((c) => {
-    const code = c.codePointAt(0) ?? 0;
-    return code >= 0xac00 && code <= 0xd7a3;
-  });
-  if (!chars.length) return '입술 모양의 변화를 천천히 살펴보세요.';
-
-  const firstCode = chars[0].codePointAt(0) - 0xac00;
-  const onset = ONSETS[Math.floor(firstCode / 588)];
-  const vowel = VOWELS[Math.floor((firstCode % 588) / 28)];
-
-  let onsetCue = '';
-  if ('ㅁㅂㅃㅍ'.includes(onset)) onsetCue = '첫소리에서 두 입술이 닫혔다 열려요';
-  else if ('ㅅㅆㅈㅉㅊ'.includes(onset)) onsetCue = '첫소리에서 윗니·아랫니가 살짝 보여요';
-  else if ('ㄴㄷㄸㅌㄹ'.includes(onset)) onsetCue = '첫소리에서 혀끝이 윗니 뒤로 닿아요';
-  else onsetCue = '첫소리는 입 안쪽에서 시작해요';
-
-  let vowelCue = '';
-  if ('ㅗㅛㅜㅠㅘㅝㅟ'.includes(vowel)) vowelCue = '입술을 동그랗게 내밀어요';
-  else if ('ㅏㅑㅓㅕ'.includes(vowel)) vowelCue = '입을 시원하게 벌려요';
-  else if ('ㅣㅐㅔㅖㅢ'.includes(vowel)) vowelCue = '입꼬리가 양옆으로 펴져요';
-  else vowelCue = '입술을 편하게 옆으로 열어요';
-
-  return `${onsetCue} · ${vowelCue}`;
-}
+export function getLipShapeHint(word, options = []) { return lipHint(word, options); } // lip-hint.js 로 옮김(보기와 견주는 힌트)
 
 /* ───────── 2. 내 최고 기록 (로컬 저장) ───────── */
 export function getBest(key, fallback = 0) {

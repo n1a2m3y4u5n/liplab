@@ -158,24 +158,27 @@ export const START_PAIR = { 0: 'L0-0', 1: 'L0-0', 2: 'L2-0', 3: 'L4-0', 4: 'L7-0
  * 다음에 하면 좋을 짝. 사용자가 고른 짝(pin) → 고도 경로(청력 정보가 고도면, 경로를 마칠 때까지) → 모델 추천(예상 정답률이 목표 78% 띠에 가장 가까운 짝, 기록이 5답 미만이면 쉬운 단계부터)
  * → 끄면 null(화면은 예전 방식). exclude: 이미 충분히 익숙한 짝(최근 8답 정답률 85% 이상).
  */
-export function recommend({ events = readEvents(), profile = readProfile() } = {}) {
+export const UNIT_STAGE = { L0: 1, L1: 1, L2: 2, L3: 3, L4: 4, L7: 4, L5: 5, L6: 6 }; // 짝 묶음(unit) → 연습 탭 단계(curriculum.js 와 같은 표)
+export function recommend({ events = readEvents(), profile = readProfile(), stage = 0 } = {}) {
   const pin = pinnedPair();
   if (pin) return { id: pin, why: 'pin' };
   const sev = severeStep({ events, profile });
   if (sev) return { id: sev.id, why: 'severe' };
   if (!learnerEnabled()) return null;
   const { l, n } = fitFromLog(events);
-  const ready = STAGES.pairs.filter((p) => p.ready);
+  // stage: 단계를 사다리(curriculum.js)가 이미 정했으면 그 단계 안에서만 짝을 고른다
+  const ready = STAGES.pairs.filter((p) => p.ready && (!stage || UNIT_STAGE[p.unit] === stage));
+  if (stage && !ready.length) return null;
   if (n < 5) { // 기록이 아직 적으면 소리 체크가 찾은 시작점(건너뛰었으면 기본 '낱말·문장')에서 시작한다
     const point = Number.isInteger(profile.startPoint) && START_PAIR[profile.startPoint] ? profile.startPoint : DEFAULT_POINT;
-    const first = ready.find((p) => p.id === START_PAIR[point]) || ready.find((p) => p.unit === 'L2') || ready[0];
+    const first = ready.find((p) => p.id === START_PAIR[point]) || ready.find((p) => p.unit === 'L2') || ready.find((p) => !pairDone(p.id, events)) || ready[0];
     return first ? { id: first.id, why: 'start' } : null;
   }
   const recent = new Map();
   for (const e of events.filter((x) => x.pid)) { const a = recent.get(e.pid) || []; a.push(e.ok ? 1 : 0); recent.set(e.pid, a.slice(-8)); }
   const familiar = (id) => { const a = recent.get(id) || []; return a.length >= 8 && a.reduce((x, y) => x + y, 0) / a.length >= 0.85; };
   const cands = ready.filter((p) => !familiar(p.id)).map((p) => ({ p, P: pairP(l, p) })).filter((x) => Number.isFinite(x.P));
-  if (!cands.length) return null;
+  if (!cands.length) return stage ? { id: ready[0].id, why: 'model' } : null;
   cands.sort((a, b) => bandFit(b.P) - bandFit(a.P));
   return { id: cands[0].p.id, why: 'model', p: cands[0].P };
 }
@@ -188,10 +191,18 @@ export function reviewOrder(items, pairId) {
     .sort((a, b) => a.P - b.P || a.i - b.i).map((x) => x.it);
 }
 
+/** 오늘 탭·완료 화면·알림이 쓰는 '다음 짝': 연습 탭 사다리(curriculum.js ladderOf)와 같은 답.
+ *  사다리 모듈을 쓸 수 없으면(시험 등) 모델 추천 그대로. curriculum.js 는 이 파일을 가져오므로 부를 때만 읽는다 */
+let ladderFn = null;
+export function useLadder(fn) { ladderFn = fn; }
+function nextPair(opts = {}) {
+  if (ladderFn) { try { const lad = ladderFn(opts); if (lad?.pair) return { id: lad.pair.id, why: lad.pairWhy || 'model' }; } catch { /* 모델 추천으로 */ } }
+  return recommend(opts);
+}
 const hrefOf = (id) => { const p = PAIRS.get(id); return p ? `#/practice/listen?unit=${p.unit}&pair=${p.id}` : '#/practice/listen'; };
 /** 오늘 화면 '연습 시작' 단추가 갈 곳: 추천 짝이 있으면 그 짝, 없으면 예전 길 */
 export function startHref() {
-  const r = recommend();
+  const r = nextPair();
   return r ? hrefOf(r.id) : '#/practice/listen';
 }
 
@@ -199,7 +210,7 @@ export function startHref() {
 export function todayPair(opts = {}) {
   const sev = severeStep(opts);
   if (sev) return { pair: sev.pair, card: sev.card ?? null, why: 'severe' };
-  const r = recommend(opts);
+  const r = nextPair(opts);
   const pair = r ? PAIRS.get(r.id) : null;
   return pair ? { pair, card: null, why: r.why } : null;
 }

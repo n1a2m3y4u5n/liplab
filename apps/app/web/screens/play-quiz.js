@@ -4,7 +4,8 @@ import { nButton, appear, esc } from '../nd.js';
 import { faceSpeed, getHint } from '../nd-face.js';
 import { haptic } from '../motion.js';
 import { SPEED_QUIZ_ITEMS } from './play-gm1-data.js';
-import { getBest, setBest, getLipShapeHint } from './play-gm1-shared.js';
+import { getBest, setBest } from './play-gm1-shared.js';
+import { lipHint } from '../lip-hint.js';
 import { stageFor, stageTag, quizStageOfBand, logRound } from '../curriculum.js';
 import {
   QUIZ_ART, nTicks, nRules, nBest, playStart, playDone, nWords, bindWords, nScoreBars,
@@ -65,8 +66,8 @@ export function mount(root, ctx) {
   const startPlay = () => {
     stop?.();
     stop = runLipQuiz(slot, {
-      items: shufflePool(pool.length ? pool : SPEED_QUIZ_ITEMS), loop: true, startSec, bonus: true, no3d: ctx.query.get('no3d') === '1', exit: EXIT,
-      rate: () => (Number(faceSpeed()) || 1) * STAGE_RATE[stage - 1], hint: { on: getHint, text: getLipShapeHint },
+      items: shufflePool(pool.length ? pool : SPEED_QUIZ_ITEMS), calm: true, loop: true, startSec, bonus: true, no3d: ctx.query.get('no3d') === '1', exit: EXIT,
+      rate: () => (Number(faceSpeed()) || 1) * STAGE_RATE[stage - 1], hint: { on: getHint, text: lipHint },
       settings: (gear, hooks) => openPlaySettings(gear, { hint: true, ...hooks }), onDone: showResult,
     });
   };

@@ -33,7 +33,7 @@ function buildAnswerOptions(item, seed) {
   return all.map((_, i) => all[(i + rot) % 4]);
 }
 
-const NEXT_MS = 1500;
+const NEXT_MS = 1600; // 맞힌 정답을 보여 주는 시간(틀리면 이 놀이는 넘어가지 않고 힌트를 더 준다)
 const RANK_NEXT_MS = 900;
 
 /* 시작 그림: 스무 개의 물음. 휴대폰·태블릿은 일곱 칸 세 줄, PC는 다섯 칸 네 줄. 마지막 자리는 물음표 */

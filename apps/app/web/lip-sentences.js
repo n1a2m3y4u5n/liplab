@@ -3,6 +3,8 @@
 //   3D 얼굴(practice-3d.js buildMouthTrack)은 한글이면 어떤 문장이든 입 움직임을 만든다. 숫자·영문은 입 움직임이 없어서 넣지 않았다.
 // - 보기 4개: 정답 + 입 모양이 가장 비슷한 문장 3개. 입 모양 비슷함은 글자마다 (입술 닫힘·혀끝·안쪽) 첫소리, (벌림·옆으로 폄·둥글게) 모음,
 //   (입술 닫힘·그 밖) 받침을 묶어 비교한다. 소리는 다르지만 입만 보면 헷갈리는 짝이 보기로 나온다.
+import { lipHint } from './lip-hint.js';
+
 export const SENTENCES = [
   { text: '처음 오셨어요?', where: '병원' },
   { text: '어디가 불편해서 오셨어요?', where: '병원' },
@@ -104,4 +106,12 @@ export function saveSeen({ seen = [], missed = [] }) { try { ls()?.setItem(KEY, 
 
 const KO = ['', '한', '두', '세', '네', '다섯'];
 /** 힌트 한 줄: "병원에서 · 세 마디" */
-export const hintOf = (it) => `${it.where === '일상' ? '일상에서' : `${it.where}에서`} · ${KO[it.words] || it.words} 마디`;
+const baseHint = (where, words) => `${where === '일상' ? '일상에서' : `${where}에서`} · ${KO[words] || words} 마디`;
+/** 문장 힌트: 장소 · 마디 수. 같은 장소·마디 수인 보기가 있으면 정답에만 맞는 입 모양 하나를 더한다(페르소나 평가 12-15: 힌트가 보기 둘에 맞음) */
+export function hintOf(it) {
+  const base = baseHint(it.where, it.words);
+  const twins = (it.options || []).filter((o) => o !== it.answer && (() => { const s = SENTENCES.find((x) => x.text === o); return s && baseHint(s.where, wordCount(o)) === base; })());
+  if (!twins.length) return base;
+  const h = lipHint(it.answer, twins);
+  return h.includes('같은 보기가 있어요') ? base : `${base} · ${h.split(' · ')[0]}`;
+}

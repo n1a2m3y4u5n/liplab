@@ -204,8 +204,9 @@ html.mo-rm .n-over.is-leaving, html.mo-rm .n-over.is-leaving .n-win { animation-
 
 /* ---------- 9. 앱 전체 입체감 (B 부드러운 볼록) ----------
    값은 nd.css 의 --n-raise-*. 누를 수 있는 칸은 볼록(올리면 2px 뜨고 누르면 1px 가라앉음),
-   누를 수 없는 정보 칸은 더 약한 볼록. 고른 상태(파란 테두리)·결과 상태는 원래 모양을 그대로 둔다. */
-:is(.n-btn:not(.is-main):not(.is-text):not(.is-white):not(.is-recording):not([data-provider]), .n-sq:not(.is-quit), .n-playbtn:not(.is-playing), .n-pick__opt:not([aria-pressed="true"]):not([aria-checked="true"]):not([aria-selected="true"]):not([aria-current="true"]), .np-pair:not(.is-soon):not(.is-now), .ns-me, .nr-map button.nr-jamo):not(:disabled):not([aria-disabled="true"]) {
+   누를 수 없는 정보 칸은 더 약한 볼록. 고른 상태(파란 테두리)·결과 상태는 원래 모양을 그대로 둔다.
+   (켜고 끄는 단추 aria-pressed=true 도 빼야 켜진 게 보인다: 상황 대화 '입 모양'·'글자'가 켜져도 꺼진 것처럼 보였음, 12-15) */
+:is(.n-btn:not(.is-main):not(.is-text):not(.is-white):not(.is-recording):not([data-provider]):not([aria-pressed="true"]), .n-sq:not(.is-quit), .n-playbtn:not(.is-playing), .n-pick__opt:not([aria-pressed="true"]):not([aria-checked="true"]):not([aria-selected="true"]):not([aria-current="true"]), .np-pair:not(.is-soon):not(.is-now), .ns-me, .nr-map button.nr-jamo):not(:disabled):not([aria-disabled="true"]) {
   background: var(--n-raise-face); box-shadow: var(--n-raise-shadow); transition: var(--n-raise-move), background-color 150ms var(--n-ease);
 }
 :is(.n-btn.is-white, .n-sq.is-quit, .n-gear:not([aria-expanded="true"]), .n-answer:not([class*=" is-"]), .nc-item:not([aria-pressed="true"]), .ns-size:not([aria-pressed="true"]):not([aria-checked="true"])):not(:disabled):not([aria-disabled="true"]) {

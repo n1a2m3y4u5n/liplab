@@ -181,18 +181,18 @@ export const nkMarked = (words) => `<p class="n-t-practice nk-marked" id="nk-lin
  *  - 'quiet': 서버 인식이 안 와서 글자 없이 다음·다시 말하기만
  *  - 'none' : 이 기기에서는 들린 글자를 보여 줄 수 없어요 → 글자로 고르기 · 다음
  */
-export function nkHeardPanel(kind, { heard = '', cmp = null, last = false, manual = false } = {}) {
+export function nkHeardPanel(kind, { heard = '', cmp = null, last = false, manual = false, typed = false } = {}) {
   const next = nButton({ label: last ? '마치기' : '다음', kind: 'main', id: 'nk-ok' });
-  const again = nButton({ label: '다시 말하기', kind: 'white', id: 'nk-retry' });
+  const again = nButton({ label: typed ? '말로 해 보기' : '다시 말하기', kind: 'white', id: 'nk-retry' });
   const pick = nButton({ label: '글자로 고르기', kind: 'white', id: 'nk-pick' });
   if (kind === 'heard') {
     const verdict = manual
-      ? `<p class="nk-verdict n-t-body-b" role="status" tabindex="-1">${nIcon('check')}<span>고른 문장으로 기록했어요</span></p>`
+      ? `<p class="nk-verdict n-t-body-b" role="status" tabindex="-1">${nIcon('check')}<span>${typed ? '글로 답했어요' : '고른 문장으로 기록했어요'}</span></p>`
       : cmp.same
       ? `<p class="nk-verdict n-t-body-b" role="status" tabindex="-1">${nIcon('check')}<span>적힌 말과 같게 들렸어요</span></p>`
       : `<p class="nk-verdict n-t-body-b" role="status" tabindex="-1">${nIcon('again')}<span>다르게 들린 낱말이 ${cmp.missed.length}개 있어요</span></p>`;
     return `<div class="nk-heardbox" data-heardbox>
-      <div><p class="n-t-body n-c-sub">${manual ? '내가 고른 문장' : '이렇게 들렸어요'}</p><p class="n-t-card nk-heardtext">‘${esc(heard)}’</p></div>
+      <div><p class="n-t-body n-c-sub">${typed ? '내 답' : manual ? '내가 고른 문장' : '이렇게 들렸어요'}</p><p class="n-t-card nk-heardtext">‘${esc(heard)}’</p></div>
       ${verdict}
       ${manual ? '' : '<p class="n-t-sub n-c-sub nk-refnote">참고로 보여 드려요. 점수는 아니에요</p>'}
       <div class="nk-acts">${next}${again}</div></div>`;
@@ -207,6 +207,8 @@ export function nkHeardPanel(kind, { heard = '', cmp = null, last = false, manua
   return `<div class="nk-heardbox" data-heardbox><p class="nk-verdict n-t-body-b" role="status" tabindex="-1">${nIcon('alert')}<span>이 기기에서는 들린 글자를 보여 드릴 수 없어요</span></p>
     <div class="nk-acts">${next}${pick}</div></div>`;
 }
-/** 글자로 고르기: 내가 말한 문장을 골라 주세요 */
-export const nkChoices = (options) => `<div class="nk-heardbox" data-heardbox><p class="n-t-body-b">내가 말한 문장을 골라 주세요</p>
-  <div class="nk-turns">${options.map((o, i) => nButton({ label: o, block: true, attrs: { 'data-choice': i } })).join('')}${nButton({ label: '다시 말하기', id: 'nk-retry' })}</div></div>`;
+/** 글자로 고르기: 내가 말한 문장을 골라 주세요. typed: 말하지 않고 글로 답하기(말하기 어려운 사람, 페르소나 평가 12-15) */
+export const nkChoices = (options, { typed = false } = {}) => `<div class="nk-heardbox" data-heardbox><p class="n-t-body-b">${typed ? '글로 답할 문장을 골라요' : '내가 말한 문장을 골라 주세요'}</p>
+  <div class="nk-turns">${options.map((o, i) => nButton({ label: o, block: true, attrs: { 'data-choice': i } })).join('')}${nButton({ label: typed ? '말로 해 보기' : '다시 말하기', id: 'nk-retry' })}</div></div>`;
+/** 말할 차례 아래 '글로 답하기' 단추 */
+export const nkWriteButton = () => nButton({ label: '글로 답하기', kind: 'white', id: 'nk-write', cls: 'nk-write' });
