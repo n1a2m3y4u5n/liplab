@@ -6,6 +6,7 @@
 import { nQuit, nProgress, setNProgress, nRound, nButton, nIcon, nDone, nBars, appear, esc } from '../nd.js';
 import { nFacePlayer, bindFace } from '../nd-face.js';
 import { haptic, setRecording } from '../motion.js';
+import { stepTo, stepBusy } from './nd-step.js';
 import { stop as stopTts } from '../tts-play.js';
 import { openMic } from '../speak-rec.js';
 import { beginSession, logAttempt, finishSession } from '../learn-store.js';
@@ -89,7 +90,7 @@ export function mount(root, ctx) {
   const $ = (s) => root.querySelector(s);
   const preview = !!ctx.query.get('show');
   let plan = planOf(moreOpen()); let k = readK() || { ...K_DEFAULT }; let calibrating = !readK();
-  let idx = 0; let st = calibrating ? 'cal' : 'ready'; let gone = false; let opening = false;
+  let idx = 0; let st = calibrating ? 'cal' : 'ready'; let gone = false; let opening = false; let step = () => {};
   let results = []; // [{ i, v, key, word }]
   let ac = null; let an = null; let stream = null; let buf = null; let raf = 0;
   let held = 0; let best = 9; let t0 = 0; let last = 0; let frameN = 0; let lastVoice = 0; let hinted = false;
@@ -208,10 +209,13 @@ export function mount(root, ctx) {
   const next = () => {
     if (face.isPlaying()) face.stop(); else stopTts();
     haptic('select');
-    if (idx >= plan.items.length - 1) { done(); return; }
-    idx += 1;
-    setNProgress($('#nvow-progress'), idx + 1, plan.items.length);
-    redraw(); setAct('ready');
+    if (stepBusy()) return;
+    // 모음 사이 전환 화면(nd-step.js)
+    const last = idx >= plan.items.length - 1;
+    step = stepTo({
+      n: idx + 2, total: plan.items.length, last,
+      swap: () => { if (gone) return; if (last) { done(); return; } idx += 1; setNProgress($('#nvow-progress'), idx + 1, plan.items.length); redraw(); setAct('ready'); },
+    });
   };
   const skip = () => { // 마이크가 안 될 때: 기록 없이 다음 모음(마지막이면 결과)
     if (calibrating) { calibrating = false; redraw(); setAct('nomic', { help: MIC_HELP.denied }); return; }
@@ -257,7 +261,7 @@ export function mount(root, ctx) {
   if (show === 'done') { results = [{ i: 0, v: 'ㅏ', key: 'ok', word: WORD.ok }, { i: 1, v: 'ㅣ', key: 'ok', word: WORD.ok }, { i: 2, v: 'ㅜ', key: 'near', word: WORD.near }]; done(); }
 
   return () => {
-    gone = true; stopLoop(); closeMic(); if (st !== 'done') face.destroy(); stopTts();
+    gone = true; step(); stopLoop(); closeMic(); if (st !== 'done') face.destroy(); stopTts();
     root.removeEventListener('click', onClick);
   };
 }

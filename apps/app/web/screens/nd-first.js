@@ -121,7 +121,7 @@ export function saveStartPoint({ heard, sounds, right, words, full }) {
 /** 첫 연습 네 가지(정도 질문의 답) */
 export const PRACTICES = [
   { value: 'listen', label: '듣기', pic: 'listen', href: '#/practice/listen' },
-  { value: 'lips', label: '입 모양 보기', pic: 'lips', href: '#/practice/lipread' },
+  { value: 'lips', label: '독화', pic: 'lips', href: '#/practice/lipread' },
   { value: 'speak', label: '말하기', pic: 'speak', href: '#/practice/speak' },
   { value: 'talk', label: '대화하기', pic: 'talk', href: '#/practice/situation?place=hospital' },
 ];

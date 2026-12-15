@@ -6,6 +6,7 @@
 import { nButton, nIcon, nEmpty, esc, at } from '../nd.js';
 import { PHONEMES } from '../data.js';
 import { applyLearning, attemptsOfDay, groupAttempts, syncAttempts } from '../learn-store.js';
+import { newWhere } from '../review-store.js';
 import { say as sayText, stop as stopSay } from '../tts-play.js';
 import { haptic } from '../motion.js';
 import { store, saveShared } from './dc3-extra.js';
@@ -35,7 +36,7 @@ export function josa(word, withEnd, noEnd) {
 function exhibitRaw() {
   const J = ['ㅁ', 'ㄴ', 'ㅇ', 'ㅏ', 'ㅜ', 'ㄹ', 'ㅣ', 'ㅅ', 'ㅈ', 'ㅊ', 'ㅍ', 'ㅂ', 'ㄱ', 'ㄷ', 'ㅎ'];
   const W = [['사과', '자과'], ['공', '콩'], ['불', '풀'], ['밤', '맘'], ['소', '조'], ['달', '탈'], ['바다', '파다']];
-  const WHERE = { listen: '소리 구별', lips: '입 모양 보기', speak: '말하기', review: '복습' };
+  const WHERE = { listen: '소리 구별', lips: '독화', speak: '말하기', review: '복습' };
   const now = new Date(); const d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const raw = { events: [], sessions: [], efforts: [], attempts: [] };
   let seed = 7; const r = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
@@ -186,7 +187,7 @@ function calendarPart(by, ym, selTs) {
 
 /* ═════════ 3. 고른 날 한 일: 회차마다 유형·시각·결과 점·놓친 말. 펼치면 문항마다 ═════════ */
 const clock = (t) => { const d = new Date(t); const h = d.getHours(); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
-const KIND_NAME = { listen: '듣기', lips: '입 모양', speak: '말하기', talk: '상황 대화', review: '복습' };
+const KIND_NAME = { listen: '듣기', lips: '독화', speak: '말하기', talk: '상황 대화', review: '복습' };
 function attemptRow(a, i) {
   const quiz = a.kind !== 'talk' && a.kind !== 'speak';
   const hear = a.kind === 'listen' || a.kind === 'review' ? `<button type="button" class="nr-q__btn is-icon" data-hear="${esc(a.answer)}" aria-label="${esc(a.answer)} 다시 듣기">${nIcon('sound', { size: 22 })}</button>` : '';
@@ -204,7 +205,8 @@ function okMarks(ok, n) {
 }
 function sessionHtml(g) {
   const name = KIND_NAME[g.kind] || g.kind;
-  const where = [g.where && g.where !== name ? g.where : '', g.step].filter(Boolean).join(' · ');
+  const gw = newWhere(g.where);
+  const where = [gw && gw !== name ? gw : '', g.step].filter(Boolean).join(' · ');
   const n = g.items.length; const okN = g.items.filter((x) => x.ok).length;
   const res = g.kind === 'speak' ? (g.step === '길이와 박자' ? `박자 ${n}개를 해 봤어요` : g.step === '모음 만들기' ? `모음 ${n}개를 내 봤어요` : `문장 ${n}개를 말했어요`) : g.kind === 'talk' ? `대화 ${n}번을 주고받았어요` : `${n}문항 중 ${okN}개 맞혔어요`;
   const verb = g.kind === 'lips' ? '봤어요' : '들었어요';
@@ -217,7 +219,7 @@ function sessionHtml(g) {
 }
 const PRACTICE = [
   { label: '소리 듣고 고르기', icon: 'listen', href: '#/practice/listen' },
-  { label: '입 모양 보고 고르기', icon: 'lips', href: '#/practice/lipread' },
+  { label: '독화 낱말 고르기', icon: 'lips', href: '#/practice/lipread' },
   { label: '문장 따라 말하기', icon: 'mic', href: '#/practice/speak' },
 ];
 const practiceRows = (big = false) => `<nav class="nr-go${big ? ' is-big' : ''}" aria-label="연습 고르기">${PRACTICE.map((p) => `<a class="nr-go__row" href="${p.href}">${nIcon(p.icon)}<span>${p.label}</span>${nIcon('more', { cls: 'nr-go__more' })}</a>`).join('')}</nav>`;

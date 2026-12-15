@@ -12,7 +12,7 @@ import { openCurrSheet, autoPlace, gameTicks } from './curr-parts.js';
 
 export const nd = true;
 
-const NAME = { listen: '듣기', lips: '입 모양 보기', speak: '말하기', talk: '상황 대화' };
+const NAME = { listen: '듣기', lips: '독화', speak: '말하기', talk: '상황 대화' };
 const art = (name, par = 'xMinYMin') => practiceArt(name).replace('<svg class="np-art"', `<svg class="np-art" preserveAspectRatio="${par} meet"`);
 const pathOf = () => (location.hash || '').replace(/^#/, '').split('?')[0];
 
@@ -52,7 +52,7 @@ export function mount(root) {
     rememberPick('practice', key);
     markUrl(key, n);
     const me = openCurrSheet({
-      key, title: THEMES[key].name === '입 모양' ? '입 모양 보기' : THEMES[key].name, from,
+      key, title: THEMES[key].name, from,
       state: { open: n, pair, place: key === 'talk' ? autoPlace() : null },
       // 내가 칩으로 고른 짝은 추천보다 앞선다(24시간, 예전 듣기 단원 화면과 같은 규칙)
       onGo: (st) => { if (st.key === 'listen' && st.pair) pinPair(st.pair); },

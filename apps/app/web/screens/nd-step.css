@@ -1,0 +1,25 @@
+/* 문제 사이 전환 화면 (nd-step.js). 흰 바탕 · 가운데 큰 '2 / 8' · 2D 도카 한 번 통통 · 진행 막대는 제자리에서 한 칸.
+   글자는 오른쪽에서 들어와 왼쪽으로 나간다. 움직임 줄이기면 움직임 없이 번호만 */
+.nd-step { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; background: var(--n-screen); color: var(--n-ink);
+  opacity: 0; transition: opacity 180ms var(--n-ease); pointer-events: auto; touch-action: none; }
+.nd-step.is-on { opacity: 1; }
+.nd-step.is-out { opacity: 0; transition: opacity 200ms var(--mo-ease-in, ease-in); }
+.nd-step__mid { display: flex; flex-direction: column; align-items: center; gap: 12px; transform: translateX(40px); transition: transform 260ms var(--n-ease); }
+.nd-step.is-on .nd-step__mid { transform: none; }
+.nd-step.is-out .nd-step__mid { transform: translateX(-40px); transition: transform 200ms var(--mo-ease-in, ease-in); }
+.nd-step__doka { display: block; line-height: 0; transform-origin: 50% 100%; }
+.nd-step.is-on .nd-step__doka { animation: nd-step-hop 420ms 120ms var(--n-ease) both; }
+@keyframes nd-step-hop {
+  0% { transform: translateY(0) scale(1, 1); }
+  30% { transform: translateY(2px) scale(1.06, 0.92); }
+  60% { transform: translateY(-14px) scale(0.97, 1.04); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+.nd-step__n { display: block; font-size: calc(var(--n-fs-practice) * 1.35); font-weight: 800; line-height: 1; letter-spacing: -0.03em; white-space: nowrap; }
+.nd-step__now { color: var(--n-blue); }
+.nd-step__of { color: var(--n-ink-sub); }
+.nd-step__n.is-word { color: var(--n-blue); }
+.nd-step__bar { position: fixed; display: block; border-radius: 6px; background: var(--n-line); overflow: hidden; }
+.nd-step__bar > i { display: block; height: 100%; width: 100%; border-radius: 6px; background: var(--n-blue); transform: translateX(calc((var(--p, 0) - 1) * 100%)); transition: transform 300ms var(--mo-ease-move, var(--n-ease)); }
+.nd-step.is-calm, .nd-step.is-calm .nd-step__mid, .nd-step.is-calm .nd-step__bar > i { transition: none; transform: none; animation: none; }
+.nd-step.is-calm .nd-step__doka { animation: none; }

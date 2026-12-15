@@ -11,6 +11,7 @@ import { questionId } from '../feedback-plan.js';
 import { LIP_QUESTIONS } from './practice-extra.js';
 import { lipHint } from '../lip-hint.js';
 import { openLipSettings, showCam } from './nd-practice-lips.js';
+import { stepTo } from './nd-step.js';
 
 export const nd = true;
 
@@ -27,7 +28,7 @@ const answers = (it) => `<div class="n-answers is-four" id="np-answers" role="gr
 export function render() {
   const it = ITEMS[0];
   return `<div class="n-focus np-lips${faceCam() === 'mouth' ? ' np-mouth' : ''}">
-    <section class="n-stage" aria-label="입 모양 보기">
+    <section class="n-stage" aria-label="독화">
       <div class="n-topbar">${nQuit({ href: '#/practice' })}${nProgress({ value: 1, max: TOTAL, id: 'np-progress' })}</div>
       <h1 class="n-stage__q n-t-title">어떤 낱말일까요?</h1>
       <p class="np-hint n-t-body n-c-sub" id="np-hint"${getHint() ? '' : ' hidden'}>${esc(it.hint)}</p>
@@ -44,13 +45,13 @@ export function mount(root, ctx) {
   const screen = root.querySelector('.np-lips');
   const gear = root.querySelector('.n-gear');
   const hint = root.querySelector('#np-hint');
-  let idx = 0; let judged = false; let timer = 0; let t0 = Date.now(); let hold = () => {};
+  let idx = 0; let judged = false; let timer = 0; let t0 = Date.now(); let hold = () => {}; let step = () => {};
   const face = bindFace(root.querySelector('#np-face'), { text: () => ITEMS[idx].answer, sound: () => getSavedSoundOn(false), settings: false });
   const offReport = mountReportCorner(root, () => ({ kind: 'lips', id: questionId('lips', ITEMS[idx].answer) })); // 구석 '이 문제 알리기'
   const box = () => root.querySelector('#np-answers');
   const tiles = () => [...box().querySelectorAll('.n-answer')];
 
-  const show = () => {
+  const show = ({ auto = true } = {}) => {
     const it = ITEMS[idx];
     judged = false; t0 = Date.now();
     setNProgress(root.querySelector('#np-progress'), idx + 1, TOTAL);
@@ -58,11 +59,14 @@ export function mount(root, ctx) {
     hint.textContent = it.hint;
     box().outerHTML = answers(it);
     face.stop(); face.setText(it.answer);
-    if (getAutoplayEnabled() && face.isReady()) timer = setTimeout(face.play, 250);
+    if (auto && getAutoplayEnabled() && face.isReady()) timer = setTimeout(face.play, 250);
   };
+  const autoplay = () => { if (getAutoplayEnabled() && face.isReady()) face.play(); };
   const next = () => {
     clearTimeout(timer); hold();
-    if (idx < TOTAL - 1) { idx += 1; show(); } else ctx.go('#/practice/complete?from=lipread');
+    // 문제 사이 전환 화면(nd-step.js): 덮인 동안 다음 문제를 그리고, 걷힐 때 재생한다
+    if (idx < TOTAL - 1) step = stepTo({ n: idx + 2, total: TOTAL, swap: () => { idx += 1; show({ auto: false }); }, done: autoplay });
+    else step = stepTo({ last: true, swap: () => ctx.go('#/practice/complete?from=lipread') });
   };
   const judge = (el) => {
     if (judged || !el) return;
@@ -92,7 +96,7 @@ export function mount(root, ctx) {
   gear.addEventListener('click', onGear);
   document.addEventListener('keydown', onKey);
   return () => {
-    clearTimeout(timer); hold(); face.destroy(); offReport();
+    clearTimeout(timer); hold(); step(); face.destroy(); offReport();
     root.removeEventListener('click', onClick);
     gear.removeEventListener('click', onGear);
     document.removeEventListener('keydown', onKey);

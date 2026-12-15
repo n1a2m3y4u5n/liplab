@@ -7,9 +7,11 @@
 export const TYPES = [['listen', '듣기'], ['lips', '독화'], ['speak', '말하기'], ['talk', '대화'], ['play', '놀이']];
 export const TYPE_NAME = Object.fromEntries(TYPES);
 /** 화면(어디서)의 기본 이름(learn-store 의 KIND_WHERE 와 같다) */
-export const DEFAULT_WHERE = { listen: '소리 구별', lips: '입 모양 보기', speak: '말하기', talk: '상황 대화', play: '놀이' };
+export const DEFAULT_WHERE = { listen: '소리 구별', lips: '독화', speak: '말하기', talk: '상황 대화', play: '놀이' };
 /** 화면에 쓰는 '듣기 > 소리 구별'. 화면 이름이 유형 이름과 같으면 유형 이름만 */
-export const whereText = (it) => (!it.where || it.where === TYPE_NAME[it.type] ? TYPE_NAME[it.type] : `${TYPE_NAME[it.type]} > ${it.where}`);
+/** 예전 이름으로 적힌 기록('입 모양 보기'·'입모양 퀴즈')을 지금 이름('독화'·'독화 퀴즈')으로 보여 준다(12-15 이름 바꿈) */
+export const newWhere = (w) => (w === '입 모양 보기' ? '독화' : typeof w === 'string' ? w.replace(/^입모양 퀴즈/, '독화 퀴즈') : w);
+export const whereText = (it) => { const w = newWhere(it.where); return !w || w === TYPE_NAME[it.type] ? TYPE_NAME[it.type] : `${TYPE_NAME[it.type]} > ${w}`; };
 
 const KEY = 'liplab.review.v1';
 const DAY = 86_400_000;
