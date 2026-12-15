@@ -29,6 +29,16 @@ python -m liplab_api.tools.support close <접수번호|uuid>
 - `mailed`: 메일로 회신했다고 표시(`mailed_at`, 다시 하면 갱신). 메일을 원하지 않은 문의에는 못 써요.
 - 예전 `scripts/support_reply.py` 는 `reply` 로 넘겨 주는 얇은 껍데기예요(deprecated).
 
+### 비밀번호를 잊었다는 문의
+
+서버는 메일을 보내지 않으므로(2026-12-14 결정) 앱의 '비밀번호를 잊었나요?' 화면은 문의하기(로그인·계정)로 보낸다. 운영자는:
+
+1. 문의를 보낸 메일 주소가 가입 이메일과 **같은지** 확인한다(다르면 링크를 만들지 않고 가입한 주소로 다시 보내 달라고 답한다).
+2. `python -m liplab_api.tools.account reset-link <가입 이메일>` → `https://liplab.app/#/auth/reset?token=…` 한 줄이 나온다.
+3. 그 링크를 지원 메일에서 답장으로 보내고 `support reply`·`mailed` 로 기록한다. 링크는 24시간, 한 번만 쓸 수 있고(비밀번호가 바뀌면 바로 못 씀), 쓰면 그 계정의 모든 기기가 로그아웃된다.
+
+링크 자체가 비밀번호와 같은 비밀이라 답장 말고 다른 곳(슬랙·문의 답 글)에 붙이지 않는다. 소셜 로그인만 쓰는 계정·없는 계정·삭제 중인 계정은 명령이 거절한다.
+
 지원 메일 주소는 `Settings.support_email`(환경변수 `LIPLAB_SUPPORT_EMAIL`, 기본 `namyunsu1001@naver.com`).
 
 ## 개인정보

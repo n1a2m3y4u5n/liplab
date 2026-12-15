@@ -12,6 +12,8 @@ const ERROR_TEXT = {
   ACCOUNT_LOCKED: '시도가 많았어요. 15분 뒤에 다시 해 주세요.',
   ACCOUNT_PENDING_DELETION: '삭제 예정 계정이에요. 계정 복구에서 되살릴 수 있어요.',
   REAUTH_FAILED: '입력한 정보가 맞지 않아요. 다시 확인해 주세요.',
+  SAME_PASSWORD: '지금 비밀번호와 다르게 적어 주세요.',
+  RESET_LINK_INVALID: '링크가 맞지 않거나 시간이 지났어요. 문의하기로 새 링크를 받아 주세요.',
   CSRF_FAILED: '보안 확인에 실패했어요. 새로고침 뒤 다시 해 주세요.',
   RATE_LIMITED: '요청이 많아요. 잠시 뒤에 다시 해 주세요.',
   OAUTH_PROVIDER_UNAVAILABLE: '지금은 이 로그인 방식을 쓸 수 없어요.',
@@ -295,6 +297,13 @@ export async function revokeSession(sessionId) {
   return rawFetch(`/auth/sessions/${encodeURIComponent(sessionId)}`, { method: 'DELETE' });
 }
 
+// 로그인한 채로 비밀번호 바꾸기. 서버가 다른 기기를 모두 로그아웃시키고, 웹은 이 브라우저에 새 쿠키를 준다(CSRF 토큰도 새로).
+export async function changePassword({ currentPassword, newPassword }) {
+  const data = await rawFetch('/auth/password', { method: 'POST', body: { currentPassword, newPassword } });
+  if (data?.csrfToken) state.csrfToken = data.csrfToken;
+  return data;
+}
+
 export async function listIdentities() {
   return rawFetch('/auth/identities', { method: 'GET' });
 }
@@ -322,6 +331,17 @@ export async function requestPasswordReset(email) {
     body: { email: email.trim() },
     csrf: false,
   });
+}
+
+// 운영자가 보낸 한 번 쓰는 링크(#/auth/reset?token=…)로 새 비밀번호 정하기. 성공하면 모든 기기가 로그아웃된다.
+export async function checkResetLink(token) {
+  return rawFetch('/auth/password-reset/check', { method: 'POST', body: { token }, csrf: false });
+}
+
+export async function resetPassword({ token, newPassword }) {
+  const data = await rawFetch('/auth/password-reset/confirm', { method: 'POST', body: { token, newPassword }, csrf: false });
+  setSignedOut({ serverDown: false });
+  return data;
 }
 
 export async function restoreAccount({ email, password }) {
@@ -383,6 +403,9 @@ export const authClient = {
   logoutAll,
   listSessions,
   revokeSession,
+  changePassword,
+  checkResetLink,
+  resetPassword,
   listIdentities,
   unlinkIdentity,
   startOAuth,

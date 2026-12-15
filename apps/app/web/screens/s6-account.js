@@ -102,6 +102,20 @@ async function saveName(displayName) {
 
 const pwField = (label, id, ac) => `<div class="ns-pw">${nField({ label, id, type: 'password', attrs: { autocomplete: ac } }).replace('</div>', `<button type="button" class="ns-pw__see" data-see="${id}" aria-label="${esc(label)} 보기">보기</button></div>`)}</div>`;
 
+// 비밀번호 변경 실패를 어느 칸에 어떤 말로 보여 줄지
+const WEAK = { length: '8자 이상 적어 주세요', common: '너무 흔한 비밀번호예요. 다른 걸 적어 주세요', email: '이메일과 다른 비밀번호를 적어 주세요', repetitive: '같은 글자가 너무 많아요. 섞어서 적어 주세요' };
+function pwError(err) {
+  const code = err?.code;
+  if (code === 'REAUTH_FAILED') return ['cur', '지금 비밀번호가 맞지 않아요'];
+  if (code === 'WEAK_PASSWORD') return ['new', WEAK[err.extra?.reason] || '다른 비밀번호를 적어 주세요'];
+  if (code === 'SAME_PASSWORD') return ['new', '지금 비밀번호와 다르게 적어 주세요'];
+  if (code === 'ACCOUNT_LOCKED') return ['', '틀린 시도가 많았어요. 15분 뒤에 다시 해 주세요'];
+  if (code === 'RATE_LIMITED') return ['', '요청이 많아요. 잠시 뒤에 다시 해 주세요'];
+  if (err?.serverDown) return ['', typeof navigator !== 'undefined' && navigator.onLine === false ? '인터넷에 연결되지 않았어요. 연결한 뒤 다시 해 주세요' : '지금은 바꿀 수 없어요. 잠시 뒤에 다시 해 주세요'];
+  if (code === 'UNAUTHENTICATED') return ['', '로그인이 끝났어요. 다시 로그인한 뒤 바꿔 주세요'];
+  return ['', authClient.errorMessage(err)];
+}
+
 export function mount(root, ctx) {
   if (isTerms(ctx)) return bindFolds(root);
   const host = root.querySelector('#s6-root');
@@ -155,13 +169,27 @@ export function mount(root, ctx) {
       body: `${pwField('지금 비밀번호', 's6-pw', 'current-password')}${pwField('새 비밀번호 (8자 이상)', 's6-new', 'new-password')}${askError()}`,
       actions: [{ label: '취소' }, {
         label: '저장하기', keepOpen: true,
-        onClick: () => {
+        onClick: async (e, close) => {
           const a = o.win.querySelector('#s6-pw'); const b = o.win.querySelector('#s6-new');
           setFieldError(a, ''); setFieldError(b, ''); setAskError(o.win, '');
           if (!a.value) { setFieldError(a, '지금 비밀번호를 적어 주세요'); a.focus(); return; }
           if (b.value.length < 8) { setFieldError(b, '8자 이상 적어 주세요'); b.focus(); return; }
-          // 로그인한 채로 비밀번호를 바꾸는 길이 서버에 아직 없다. 적은 글은 어디로도 보내지 않는다.
-          setAskError(o.win, '비밀번호는 아직 여기서 바꿀 수 없어요');
+          if (b.value === a.value) { setFieldError(b, '지금 비밀번호와 다르게 적어 주세요'); b.focus(); return; }
+          if (sampleStop()) { close(); return; }
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) { setAskError(o.win, '인터넷에 연결되지 않았어요. 연결한 뒤 다시 해 주세요'); return; }
+          const btn = e.target.closest('button'); btn.disabled = true;
+          try {
+            const r = await authClient.changePassword({ currentPassword: a.value, newPassword: b.value });
+            close(); haptic('ok');
+            ok(r?.signedOutOthers ? '비밀번호를 바꿨어요. 다른 기기에서는 로그아웃됐어요' : '비밀번호를 바꿨어요');
+            await refresh();
+          } catch (err) {
+            btn.disabled = false;
+            const [field, text] = pwError(err);
+            if (field === 'cur') { setFieldError(a, text); a.focus(); a.select?.(); }
+            else if (field === 'new') { setFieldError(b, text); b.focus(); }
+            else setAskError(o.win, text);
+          }
         },
       }],
     });
