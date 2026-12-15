@@ -10,6 +10,7 @@ import { preload } from '../tts-play.js';
 import { beginSession, logAttempt } from '../learn-store.js';
 import STAGES from '../data/listen-stages.json' with { type: 'json' };
 import { vibrateFor } from '../learner.js';
+import { mixItems } from '../curriculum.js';
 import { hapticOn } from '../motion.js';
 import { mountReportCorner } from '../feedback-ui.js';
 import { questionId } from '../feedback-plan.js';
@@ -24,9 +25,12 @@ const ITEMS = Array.from({ length: TOTAL }, (_, i) => {
 });
 
 /** 소리 아래 작은 표: 소리 출처(합성 등), 고도 경로에서 진동을 같이 쓰면 '진동도 함께' */
-const buzzOn = (items) => !!items.pid && vibrateFor(items.pid) && hapticOn();
-const tags = (items) => {
-  const xs = [items.chip ? `<span class="nk-tag n-t-sub n-c-sub">${items.chip}</span>` : '', buzzOn(items) ? '<span class="nk-tag n-t-sub">진동도 함께</span>' : ''].filter(Boolean);
+// 자동 섞기(?mix=n)는 문항마다 짝이 달라서 i번째 문항의 짝(pid)·표(chip)를 본다
+const pidOf = (items, i = 0) => items[i]?.pid || items.pid;
+const buzzOn = (items, i = 0) => !!pidOf(items, i) && vibrateFor(pidOf(items, i)) && hapticOn();
+const tags = (items, i = 0) => {
+  const chip = items[i]?.chip ?? items.chip;
+  const xs = [chip ? `<span class="nk-tag n-t-sub n-c-sub">${chip}</span>` : '', buzzOn(items, i) ? '<span class="nk-tag n-t-sub">진동도 함께</span>' : ''].filter(Boolean);
   return xs.length ? `<p class="lq-tag">${xs.join('')}</p>` : '';
 };
 
@@ -52,8 +56,8 @@ export function createListenQuiz({ kind, items, exit, done }) {
       const speed = ctx.query.get('speed');
       if (speed) setSavedSpeed(speed);
       let idx = 0; let judged = false; let timer = 0; let t0 = Date.now(); let hold = () => {}; let step = () => {};
-      const player = bindPlayer(root.querySelector('#lq-player'), { text: () => items[idx].play ?? items[idx].answer, vibrate: () => buzzOn(items) });
-      const offReport = mountReportCorner(root, () => ({ kind, id: questionId(kind, items[idx].answer, items.pid) })); // 구석 '이 문제 알리기'(눌렀을 때만 열림)
+      const player = bindPlayer(root.querySelector('#lq-player'), { text: () => items[idx].play ?? items[idx].answer, vibrate: () => buzzOn(items, idx) });
+      const offReport = mountReportCorner(root, () => ({ kind, id: questionId(kind, items[idx].answer, pidOf(items, idx)) })); // 구석 '이 문제 알리기'(눌렀을 때만 열림)
       const box = () => root.querySelector('#lq-answers');
       const tiles = () => [...box().querySelectorAll('.n-answer')];
 
@@ -63,6 +67,10 @@ export function createListenQuiz({ kind, items, exit, done }) {
         setNProgress(root.querySelector('#lq-progress'), idx + 1, items.length);
         root.querySelector('#lq-say').textContent = idx > 0 ? `${items.length}문제 중 ${idx + 1}번째예요` : '';
         if (idx > 0) { box().outerHTML = answers(it); player.setSound(it.play ?? it.answer); }
+        if (idx > 0 && items.mix) { // 섞기: 짝이 바뀌면 소리 표도 바꾼다
+          const old = root.querySelector('.lq-tag'); const html = tags(items, idx);
+          if (old) old.outerHTML = html; else if (html) root.querySelector('.n-stage__mid').insertAdjacentHTML('afterend', html);
+        }
         if (auto && getAutoplayEnabled()) timer = setTimeout(player.play, 250);
       };
       const next = () => {
@@ -76,7 +84,7 @@ export function createListenQuiz({ kind, items, exit, done }) {
         if (judged || !el) return;
         judged = true; clearTimeout(timer);
         const it = items[idx]; const picked = el.dataset.answer; const ok = picked === it.answer;
-        logAttempt({ kind, item: it.answer, chosen: picked, ok, options: it.options, ms: Date.now() - t0, extra: { speed: Number(listenSpeed()) || 1, ...(items.pid ? { pid: items.pid, n: it.options.length, play: it.play ?? it.answer } : {}) } });
+        logAttempt({ kind, item: it.answer, chosen: picked, ok, options: it.options, ms: Date.now() - t0, extra: { speed: Number(listenSpeed()) || 1, ...(pidOf(items, idx) ? { pid: pidOf(items, idx), n: it.options.length, play: it.play ?? it.answer, ...(items.mix ? { mix: 1 } : {}) } : {}) } });
         tiles().forEach((x) => { x.disabled = true; });
         markAnswer(el, ok ? 'right' : 'wrong');
         if (!ok) markAnswer(tiles().find((x) => x.dataset.answer === it.answer), 'reveal'); // 틀리면 정답 칸도 보여 준다
@@ -103,8 +111,16 @@ export function createListenQuiz({ kind, items, exit, done }) {
   };
 }
 
-/** 소리 짝 하나(?pair=L3-4)면 그 짝의 문항으로, 아니면 처음 시안 문항으로 */
+/** 자동 섞기(?mix=4)면 그 단계 짝들을 섞은 문항, 소리 짝 하나(?pair=L3-4)면 그 짝의 문항, 아니면 처음 시안 문항 */
 function quizFor(ctx) {
+  const mixN = Number(ctx?.query?.get('mix')) || 0;
+  if (mixN) {
+    const items = mixItems(mixN, { total: TOTAL_PAIR });
+    if (items.length) {
+      items.mix = true;
+      return createListenQuiz({ kind: 'listen', items, exit: `#/practice?t=listen&n=${mixN}`, done: '#/practice/complete' });
+    }
+  }
   const pair = STAGES.pairs.find((p) => p.id === ctx?.query?.get('pair'));
   if (pair?.ready) {
     const items = Array.from({ length: Math.max(TOTAL_PAIR, pair.items.length) }, (_, i) => pair.items[i % pair.items.length]);

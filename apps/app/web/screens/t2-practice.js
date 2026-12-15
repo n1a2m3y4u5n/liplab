@@ -55,7 +55,7 @@ export function mount(root) {
       key, title: THEMES[key].name, from,
       state: { open: n, pair, place: key === 'talk' ? autoPlace() : null },
       // 내가 칩으로 고른 짝은 추천보다 앞선다(24시간, 예전 듣기 단원 화면과 같은 규칙)
-      onGo: (st) => { if (st.key === 'listen' && st.pair) pinPair(st.pair); },
+      onGo: (st, n, href) => { if (st.key === 'listen' && st.pair && !href.includes('mix=')) pinPair(st.pair); },
       onClose: () => { if (sheet === me) sheet = null; markUrl(null); setTimeout(() => { if (!sheet && new URLSearchParams(location.hash.split('?')[1] || '').get('t')) markUrl(null); }, 400); },
     });
     sheet = me;

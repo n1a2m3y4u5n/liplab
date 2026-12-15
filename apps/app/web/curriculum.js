@@ -314,6 +314,35 @@ export function listenPairOf(n, recPair = null, events) {
   const ps = STAGES.pairs.filter((p) => p.ready && stageOfUnit(p.unit) === n);
   return ps.find((p) => !pairDone(p.id, events)) || ps[0] || null;
 }
+/**
+ * 듣기 '자동 섞기': n단계의 소리 짝들에 무게를 매긴다. 안 해 본 짝·최근 자주 틀린 짝은 무겁게, 익숙한 짝은 가볍게.
+ * 돌려주는 값: [{p, w}] 무거운 것부터(같으면 원래 순서)
+ */
+export function mixPlan(n, events = readEvents()) {
+  const ps = STAGES.pairs.filter((p) => p.ready && stageOfUnit(p.unit) === n);
+  const recent = new Map();
+  for (const e of events) if (e.pid && !e.retest) { const a = recent.get(e.pid) || []; a.push(e.ok ? 1 : 0); recent.set(e.pid, a.slice(-8)); }
+  return ps.map((p, i) => {
+    const a = recent.get(p.id) || [];
+    const acc = a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+    const w = acc === null ? 2 : pairDone(p.id, events) ? 0.5 : 1 + (1 - acc) * 2;
+    return { p, w, i };
+  }).sort((a, b) => b.w - a.w || a.i - b.i).map(({ p, w }) => ({ p, w }));
+}
+/** 자동 섞기 문항 total개: 무게대로 짝을 뽑고(짝 2개 이상 섞임), 문항마다 그 짝 id(pid)를 달아 기록이 주제별로 남게 한다 */
+export function mixItems(n, { total = 8, events, rand = Math.random } = {}) {
+  const plan = mixPlan(n, events);
+  if (!plan.length) return [];
+  const sum = plan.reduce((a, x) => a + x.w, 0);
+  const pick = () => { let r = rand() * sum; for (const x of plan) { r -= x.w; if (r < 0) return x.p; } return plan[plan.length - 1].p; };
+  const seq = Array.from({ length: total }, pick);
+  if (plan.length > 1 && new Set(seq.map((p) => p.id)).size < 2) seq[seq.length - 1] = plan.find((x) => x.p.id !== seq[0].id).p;
+  const used = new Map();
+  return seq.map((p) => {
+    const k = used.get(p.id) ?? Math.floor(rand() * p.items.length); used.set(p.id, k + 1);
+    return { ...p.items[k % p.items.length], pid: p.id, chip: p.chip || '' };
+  });
+}
 /** 단계 시작 주소. place: 상황 대화·손님 응대의 자동 장소 id, variant: 상황 대화 번호 */
 export function stageHref(key, n, { pair = null, place = '', variant = 0, events } = {}) {
   const def = defOf(key); const st = def?.stages[n - 1];
