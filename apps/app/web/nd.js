@@ -53,7 +53,11 @@ const LOGIN_KO = { kakao: '카카오', naver: '네이버', google: '구글' };
 /** 어떤 회사 계정으로 로그인했는지 사진 오른쪽 아래의 작은 공식 로고. 이메일 계정·모를 때는 비운다 */
 export const nLoginMark = (provider) => (BRAND_LOGO[provider] ? `<span class="n-login-mark is-${provider}" role="img" aria-label="${LOGIN_KO[provider]}로 로그인">${BRAND_LOGO[provider]}</span>` : '');
 /** 내 사진 + 로그인 표. 표 자리는 setShellUser 가 채운다 */
-export const nMePhoto = (cls = '', provider = '') => `<span class="n-me-photo">${nPhoto(cls)}<span data-n-login>${nLoginMark(provider)}</span></span>`;
+/** 사진에는 회사 표를 붙이지 않는다(작은 로고만 덩그러니 있어 허술해 보였다). 로그인 회사는 계정 화면에 로고+글로 보인다 */
+export const nMePhoto = (cls = '', provider = '') => `<span class="n-me-photo">${nPhoto(cls)}</span>`; // eslint-disable-line no-unused-vars
+/** 회사 공식 로고를 그 회사 바탕색 칸에 담은 것(카카오 노랑·네이버 초록·구글 흰 바탕+회색 테두리). 장식이라 읽지 않는다 */
+export const nBrandChip = (provider, cls = '') => (BRAND_LOGO[provider] ? `<span class="n-brand-chip is-${provider}${cls ? ` ${cls}` : ''}" aria-hidden="true">${BRAND_LOGO[provider]}</span>` : '');
+export const loginName = (provider) => LOGIN_KO[provider] || '';
 /** 세션에서 로그인한 회사(연결된 첫 소셜). 없으면 '' */
 export const loginProvider = (snap) => (snap?.authenticated && snap.user?.providers?.[0]) || '';
 
