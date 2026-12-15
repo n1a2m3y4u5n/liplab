@@ -331,3 +331,12 @@ html[data-reduce-motion="true"] :is(.nf-loud__move, .nf-loud__bar, .nf-hear__tim
 }
 /* 로그인 첫 화면(폰): 로고와 첫 단추 사이 띄움(로고 붙음 지적 12-15) */
 @media (max-width: 599.98px) { .nf-auth.is-start .nf-auth__top > .nf-logo { margin: 0 0 14px; } }
+/* 로그인 첫 화면, 태블릿·PC 오른쪽 칸: 로고·단추·약관·문의를 위아래로 여유 있게(뭉쳐 보이지 않게) */
+@media (min-width: 600px) {
+  .nf-auth.is-start .nf-auth__body { gap: 0; }
+  .nf-auth.is-start .nf-auth__top { margin-bottom: 48px; }
+  .nf-auth.is-start .nf-auth__top > .nf-logo { height: 48px; width: auto; margin: 0; }
+  .nf-auth.is-start .nf-social { gap: 16px; }
+  .nf-auth.is-start .nf-social + .nf-legal { margin-top: 28px; }
+  .nf-auth.is-start .nf-legal ~ .nf-links, .nf-auth.is-start .nf-legal + * { margin-top: 48px; }
+}
