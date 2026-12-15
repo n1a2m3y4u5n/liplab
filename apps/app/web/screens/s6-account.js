@@ -46,13 +46,9 @@ function sample() {
 
 /** 이메일 없는 소셜 계정의 탈퇴 확인 낱말(서버 auth.service.DELETE_CONFIRM_WORD 와 같아야 함) */
 const WORD = '삭제';
-const card = (name, mail, provider = '', nameIsMail = false) => `<section class="ns-acct" aria-label="내 계정">${nMePhoto('ns-acct__photo', provider)}<div class="ns-acct__text"><h2 class="ns-acct__name n-t-title${nameIsMail ? ' is-mail' : ''}">${esc(name)}</h2>${mail ? `<p class="ns-acct__mail">${esc(mail)}</p>` : ''}</div></section>`;
-/** 이름이 없거나 '나'면 큰 줄에 이메일 한 줄만(같은 이메일이 작은 줄에 또 나오지 않게). 이메일도 없으면 '내 계정' */
-function accountCard(user, provider) {
-  const name = (user.displayName || '').trim();
-  if (name && name !== '나') return card(name, user.email, provider);
-  return card(user.email || '내 계정', '', provider, !!user.email);
-}
+/** 위 카드 제목: 정한 이름, 없으면 '내 계정'(가린 이메일을 큰 제목으로 쓰면 줄이 끊기고 밑 이메일과 겹쳐 보임) */
+const acctTitle = (u) => { const n = (u?.displayName || '').trim(); return n && n !== '나' ? n : '내 계정'; };
+const card = (name, mail, provider = '') => `<section class="ns-acct" aria-label="내 계정">${nMePhoto('ns-acct__photo', provider)}<div class="ns-acct__text"><h2 class="ns-acct__name n-t-title">${esc(name)}</h2>${mail ? `<p class="ns-acct__mail">${esc(mail).replace('@', '<wbr>@')}</p>` : ''}</div></section>`;
 const TERMS_ROW = nsRow({ label: '약관과 개인정보 안내', href: '#/settings/account?view=terms' });
 
 
@@ -69,7 +65,7 @@ function loginRows(s) {
 
 function signedIn(s) {
   return `<div class="ns-two">
-    <div class="ns-col">${accountCard(s.user, s.identities?.[0]?.provider || s.user.providers?.[0] || '')}
+    <div class="ns-col">${card(acctTitle(s.user), s.user.email, s.identities?.[0]?.provider || s.user.providers?.[0] || '')}
       <div class="ns-rows ns-acct-rows">${nsRow({ label: '이름 바꾸기', attrs: { 'data-do': 'info' } })}${s.hasPassword ? nsRow({ label: '비밀번호 변경', attrs: { 'data-do': 'password' } }) : ''}${TERMS_ROW}</div>${s.loading ? '' : loginRows(s)}</div>
     <section class="ns-group ns-dev" aria-labelledby="s6-dev"><h2 class="n-t-card" id="s6-dev">로그인한 기기</h2>
       <div class="ns-rows">${s.sessions.map((d) => {

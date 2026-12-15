@@ -53,7 +53,7 @@ export function render() {
   return `<div class="n-page ns-page ns-home">
     <h1 class="sr-only">프로필과 설정</h1>
     ${nsHead({ back: '#/today' })}
-    <a class="ns-me" href="#/settings/account">${nMePhoto('ns-me__photo', loginProvider(authClient.getCachedSession()))}<span class="ns-me__text"><strong class="ns-me__name n-t-title${userName().includes('@') ? ' is-mail' : ''}" id="h1-name">${esc(userName())}</strong><span class="n-t-sub n-c-sub">내 계정 보기</span></span>${nIcon('more', { cls: 'ns-me__more' })}</a>
+    <a class="ns-me" href="#/settings/account">${nMePhoto('ns-me__photo', loginProvider(authClient.getCachedSession()))}<span class="ns-me__text"><strong class="ns-me__name n-t-title" id="h1-name">${esc(userName())}</strong><span class="n-t-sub n-c-sub">내 계정 보기</span></span>${nIcon('more', { cls: 'ns-me__more' })}</a>
     ${isExhibit() ? '' : `<button type="button" class="ns-feedback" id="h1-feedback">${nIcon('inquiry')}<span>의견 보내기</span></button>`}
     <div class="ns-two">
       <section class="ns-col" aria-label="바로 바꾸기"><div class="ns-tiles" id="h1-tiles">${tiles()}</div><div id="h1-bellnote" class="ns-bellbox">${bellNote()}</div>${DEV() ? nButton({ label: '1분 뒤 알림 시험(개발용)', id: 'h1-dev', cls: 'ns-bellnote__btn' }) : ''}</section>
@@ -110,7 +110,7 @@ export function mount(root, ctx) {
   document.addEventListener('visibilitychange', onVisible);
 
   const name = root.querySelector('#h1-name');
-  const paintName = (snap) => { const n = userName(snap); name.textContent = n; name.classList.toggle('is-mail', n.includes('@')); setShellUser({ name: n, provider: loginProvider(snap) }); };
+  const paintName = (snap) => { const n = userName(snap); name.textContent = n; setShellUser({ name: n, provider: loginProvider(snap) }); };
   const offAuth = authClient.subscribe(paintName);
   authClient.getSession();
   return () => { alive = false; offVersion?.(); offPrefs(); offAuth(); document.removeEventListener('visibilitychange', onVisible); root.removeEventListener('n-switch', onSwitch); root.removeEventListener('click', onClick); };

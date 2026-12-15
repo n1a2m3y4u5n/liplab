@@ -113,7 +113,7 @@ export function formatAccountLabel(user) {
   if (!user) return '로그인 안 함';
   const name = (user.displayName || '').trim();
   if (name && name !== '나') return name;
-  return maskEmail(user.email || '') || '내 계정'; // 이메일 없는 소셜 가입(서버가 빈 값으로 보냄)은 이름이 없을 때 '내 계정'
+  return '내 계정'; // 이름이 없으면 '내 계정'(가린 이메일을 제목으로 쓰면 줄이 끊긴다. 이메일은 계정 화면 카드 밑에 전체가 보인다)
 }
 
 export class AuthApiError extends Error {

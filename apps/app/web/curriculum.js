@@ -37,7 +37,7 @@ export const THEMES = {
     stages: [
       { name: '입 모양 비교', line: '두 얼굴을 나란히 놓고 비교', ...R(4, '짝'), href: () => '#/practice/lipread/compare' },
       { name: '낱말 고르기', line: '소리 없이 입만 보고 보기 4개', href: () => '#/practice/lipread' },
-      { name: '문장 읽기', line: '입 모양으로 짧은 문장 읽기', ready: false },
+      { name: '문장 읽기', line: '입 모양으로 짧은 문장 읽기', href: () => '#/practice/lipread/sentence' },
     ],
   },
   speak: {
@@ -55,7 +55,7 @@ export const THEMES = {
     stages: [
       { name: '짧은 대화', line: '주고받기 4번', len: 'short', ...R(2) },
       { name: '긴 대화', line: '주고받기 8번', len: 'long', ...R(2) },
-      { name: '시끄러운 곳 대화', line: '소음 속에서 주고받기', ready: false },
+      { name: '시끄러운 곳 대화', line: '소음 속에서 주고받기', len: 'short', noise: true, ...R(2) },
     ],
   },
 };
@@ -147,7 +147,7 @@ export function recordsOf(key, { events = readEvents(), rounds = readRounds() } 
       if (s) slot(s).answers.push({ t: e.t, ok: !!e.ok, c: Math.max(2, e.n || 2) });
     }
   } else if (key === 'lips') {
-    for (const e of events) if (e.kind === 'lips') slot(2).answers.push({ t: e.t, ok: !!e.ok, c: Math.max(2, e.opts?.length || 4) });
+    for (const e of events) if (e.kind === 'lips') slot(e.sent ? 3 : 2).answers.push({ t: e.t, ok: !!e.ok, c: Math.max(2, e.opts?.length || 4) });
   } else if (key === 'speak') {
     for (const e of events) if (e.kind === 'speak') slot(5).rounds.push({ t: e.t, n: 1, ok: 1 });
   }
@@ -313,7 +313,7 @@ export function stageHref(key, n, { pair = null, place = '', variant = 0, events
   const def = defOf(key); const st = def?.stages[n - 1];
   if (!st || !isReady(st)) return '';
   if (key === 'listen') { const p = listenPairOf(n, pair, events); return p ? `#/practice/listen?unit=${p.unit}&pair=${p.id}` : '#/practice/listen/units'; }
-  if (key === 'talk') return place ? `#/practice/situation?place=${encodeURIComponent(place)}&len=${st.len}&v=${variant}` : '#/practice/situation';
+  if (key === 'talk') return place ? `#/practice/situation?place=${encodeURIComponent(place)}&len=${st.len}&v=${variant}${st.noise ? '&noise=1' : ''}` : '#/practice/situation';
   if (st.href) return st.href();
   if (GAMES[key]) {
     return `${def.href}?${def.param}=${n}${place ? `&shop=${encodeURIComponent(place)}` : ''}`;
