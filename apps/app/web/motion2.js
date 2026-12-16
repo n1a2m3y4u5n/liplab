@@ -173,6 +173,8 @@ function makeGhost(view) {
 
 export function runRouteTransition(view, prevRoute, nextRoute, doDomSwap) {
   let dir = computeNavDirection(prevRoute, nextRoute);
+  // 기록 탭은 들어갈 때 움직임 없이 바로 완성된 모습으로(사장님 12-16 RECFIX). 다른 화면으로 나갈 때는 그대로
+  if (nextRoute?.path === '/records' && dir !== 'first') dir = 'none';
   const rm = reducedMotion();
   if (rm && dir !== 'none' && dir !== 'first') dir = 'fade';
   const animate = dir !== 'none' && dir !== 'first';

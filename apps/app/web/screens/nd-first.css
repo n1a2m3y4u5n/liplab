@@ -110,15 +110,11 @@ div.nf-form { gap: 12px; } /* 단추만 있는 묶음 */
 .nf-done__go { position: absolute; left: 20px; right: 20px; bottom: calc(var(--n-safe-b) + 32px); max-width: 480px; margin: 0 auto; --mo-y: 12px; animation: mo-in var(--mo-tab, 240ms) var(--mo-ease-out, ease-out) both; }
 .nf-done__go[hidden] { display: none; }
 @media (min-width: 600px) { .nf-done__go { bottom: calc(var(--n-safe-b) + 56px); } .nf-done:has(.nf-done__go:not([hidden])) .nf-done__hello { bottom: calc(var(--n-safe-b) + 56px + var(--n-btn-h) + 40px); } }
-/* 도카 인사: 손 흔들기 3번 + 통통 2번, 한 번만 */
+/* 도카 인사: 통통 2번, 한 번만(손 흔들기는 12-16에 뺌) */
 .nf-greet { transform-box: fill-box; transform-origin: 50% 100%; animation: nf-hop 900ms var(--mo-ease-out, ease-out) 200ms both; }
-.nf-hand { transform-box: fill-box; transform-origin: 17.2% 90.8%; /* 손 밑동(200,132)이 몸 안에 있어 어느 각도에서도 몸과 붙어 있다 */ opacity: 0; animation: nf-hand 1500ms ease-in-out 150ms both; }
 @keyframes nf-hop { 0%, 100% { transform: none; } 22% { transform: translateY(-14px); } 44% { transform: none; } 64% { transform: translateY(-7px); } 82% { transform: none; } }
-@keyframes nf-hand { 0% { opacity: 0; transform: rotate(-30deg); } 10% { opacity: 1; transform: rotate(0); } 25% { transform: rotate(-22deg); } 40% { transform: rotate(8deg); } 55% { transform: rotate(-22deg); } 70% { transform: rotate(8deg); } 85% { opacity: 1; transform: rotate(-10deg); } 100% { opacity: 0; transform: rotate(-30deg); } }
-/* 움직임 줄이기: 통통 없이 손만 작게·느리게 */
+/* 움직임 줄이기: 통통 없이 가만히 */
 html.mo-rm .nf-greet { animation: none !important; }
-html.mo-rm .nf-hand { animation: nf-hand-calm 2400ms ease-in-out both !important; }
-@keyframes nf-hand-calm { 0% { opacity: 0; transform: rotate(-6deg); } 15% { opacity: 1; } 40% { transform: rotate(4deg); } 65% { transform: rotate(-6deg); } 85% { opacity: 1; transform: rotate(2deg); } 100% { opacity: 0; transform: none; } }
 
 /* ---------- 시작 질문 쪽 ---------- */
 .view.is-entering:has(> .nf-auth, > .nf-first, > .nf-done) { overflow: clip; } /* 들어올 때 잠깐 생기는 스크롤 막대를 막는다 */
