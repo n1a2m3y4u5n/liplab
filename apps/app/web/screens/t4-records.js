@@ -18,7 +18,6 @@ export const nd = true;
 /* ═════════ 같이 쓰는 계산 (r1~r3 도 가져다 쓴다) ═════════ */
 const DAY = 86400000;
 export const DOW = ['월', '화', '수', '목', '금', '토', '일'];
-const DOW_SUN = ['일', '월', '화', '수', '목', '금', '토'];
 
 /** 받침이 있으면 앞 것, 없으면 뒤 것. 자음 이름(시옷·지읒…)은 모두 받침이 있고 모음은 없다 */
 export function josa(word, withEnd, noEnd) {
@@ -114,7 +113,7 @@ function amount(rec, min = 0) {
   if (!rec) return '';
   return [rec.q ? `문항 ${rec.q}개` : '', rec.s ? `문장 ${rec.s}개` : '', rec.talk ? `대화 ${rec.talk}번` : '', min ? `${min}분` : ''].filter(Boolean).join(' · ');
 }
-const dayName = (d) => `${d.getMonth() + 1}월 ${d.getDate()}일 ${DOW_SUN[d.getDay()]}요일`;
+const dayName = (d) => `${d.getMonth() + 1}월 ${d.getDate()}일`;
 
 /* ═════════ 1. 결론 한 문장 ═════════ */
 function streakOf(by) {
@@ -175,9 +174,8 @@ function calendarPart(by, ym, selTs) {
   return `<section class="nr-cal" aria-label="연습 달력">
     <div class="nr-cal__top">
       <button type="button" class="nr-cal__nav" data-month="-1" aria-label="지난달"${prevOk ? '' : ' disabled'}>${nIcon('back', { size: 22 })}</button>
-      <h2 class="n-t-card n-num">${ym.y === now.getFullYear() ? '' : `${ym.y}년 `}${ym.m + 1}월</h2>
       <button type="button" class="nr-cal__nav" data-month="1" aria-label="다음 달"${isNow ? ' disabled' : ''}>${nIcon('more', { size: 22 })}</button>
-      ${days ? `<p class="nr-cal__sum n-t-body-b n-num">연습한 날 ${days}일</p>` : ''}
+      <div class="nr-cal__sum n-num"><h2 class="nr-cal__month">${ym.y === now.getFullYear() ? '' : `${ym.y}년 `}${ym.m + 1}월</h2>${days ? `<p class="n-t-body-b">연습한 날 ${days}일</p>` : ''}</div>
     </div>
     <div class="nr-cal__dow" aria-hidden="true">${DOW.map((d) => `<span>${d}</span>`).join('')}</div>
     <div class="nr-cal__grid">${cells.map(cell).join('')}</div>
@@ -226,7 +224,7 @@ const practiceRows = (big = false) => `<nav class="nr-go${big ? ' is-big' : ''}"
 /** 그날 한 일 (달력 옆·아래 칸). 새 화면이 아니다 */
 export function dayDetail(d, state = 'normal') {
   const d0 = d.getTime(); const isToday = d0 === today0().getTime();
-  const head = (line) => `<div class="nr-day__head"><h2 class="n-t-card">${isToday ? `오늘 · ${d.getMonth() + 1}월 ${d.getDate()}일` : esc(dayName(d))}</h2>${line ? `<p class="n-t-body-b n-num">${esc(line)}</p>` : ''}</div>`;
+  const head = (line) => `<div class="nr-day__head"><h2 class="n-t-card">${isToday ? '오늘' : esc(dayName(d))}</h2>${line ? `<p class="n-t-body-b n-num">${esc(line)}</p>` : ''}</div>`;
   if (state === 'empty') return `${head('')}<p class="nr-day__none n-t-body-b">무엇부터 해 볼까요?</p>${practiceRows(true)}`;
   const rec = dayCounts().get(keyOf(d)); const list = attemptsOfDay(d0);
   if (!rec && !list.length) return `${head('')}<p class="nr-day__none n-t-body-b">${isToday ? '오늘은 아직 연습하지 않았어요' : '이날은 쉬었어요'}</p>${practiceRows(true)}`;
@@ -254,16 +252,21 @@ function tilesPart(state) {
     <span class="nr-t__name"><b>소리 지도</b><span class="n-num">${mapVal}</span>${nIcon('more', { cls: 'nr-t__more' })}</span>
     <span class="nr-t__map" aria-hidden="true">${list.map(jamoCell).join('')}</span></a>`;
 
-  const weeks = weeksOf(empty ? { events: [], sessions: [] } : learnRaw());
+  // 주간 추이 막대(12-16 RECFIX): 기록이 시작된 주부터만(최소 4주, 최대 8주) 보여 빈 주가 한쪽에 몰리지 않게.
+  // 가장 많은 주가 칸 높이를 거의 채우고(숫자 자리 20px 빼고), 막대 폭은 칸에 맞추되 너무 뚱뚱해지지 않게(CSS 최대 폭).
+  const all = weeksOf(empty ? { events: [], sessions: [] } : learnRaw());
+  const firstOn = all.findIndex((w) => w.items > 0 || w.days > 0);
+  const weeks = all.slice(Math.min(firstOn < 0 ? all.length : firstOn, all.length - 4));
   const cur = weeks[weeks.length - 1]; const seen = weeks.filter((w) => w.items > 0).length;
-  const top = Math.max(20, ...weeks.map((w) => w.items)) * 1.4;
+  const top = Math.max(1, ...weeks.map((w) => w.items));
   const md = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
   const bars = weeks.map((w, i) => {
     const last = i === weeks.length - 1;
-    return `<span class="nr-wk${last ? ' is-now' : ''}"><span class="nr-wk__col">${w.items ? `<em class="n-num">${w.items}</em><i style="height:${Math.max(10, (w.items / top) * 100).toFixed(1)}%"></i>` : '<i class="is-none"></i>'}</span><small class="n-num">${last ? '이번 주' : i === 0 || i === 4 ? md(w.start) : ''}</small></span>`;
+    const h = Math.max(0.1, w.items / top);
+    return `<span class="nr-wk${last ? ' is-now' : ''}"><span class="nr-wk__col">${w.items ? `<em class="n-num">${w.items}</em><i style="height:calc((100% - 20px) * ${h.toFixed(3)})"></i>` : '<i class="is-none"></i>'}</span><small class="n-num">${last ? '이번 주' : i === 0 ? md(w.start) : ''}</small></span>`;
   }).join('');
   const wkVal = empty || !seen ? '첫 주' : `이번 주 ${cur.items}문항`;
-  const trendTile = `<a class="nr-t nr-t--trend" href="#/records/trends${empty ? '?state=empty' : ''}"${at({ 'aria-label': `주간 추이, ${empty || !seen ? '아직 기록이 없어요' : `최근 8주 푼 문항 ${weeks.map((w) => w.items).join(', ')}개`}. 누르면 자세히 봐요` })}>
+  const trendTile = `<a class="nr-t nr-t--trend" href="#/records/trends${empty ? '?state=empty' : ''}"${at({ 'aria-label': `주간 추이, ${empty || !seen ? '아직 기록이 없어요' : `최근 ${weeks.length}주 푼 문항 ${weeks.map((w) => w.items).join(', ')}개`}. 누르면 자세히 봐요` })}>
     <span class="nr-t__name"><b>주간 추이</b><span class="n-num">${wkVal}</span>${nIcon('more', { cls: 'nr-t__more' })}</span>
     <span class="nr-t__bars" aria-hidden="true">${bars}</span>
     ${seen < 2 ? '<span class="nr-t__note n-t-sub-b">두 주가 쌓이면 지난주와 견줘 봐요</span>' : ''}</a>`;
@@ -272,8 +275,8 @@ function tilesPart(state) {
   if (!empty) migrateReview();
   const words = empty ? [] : reviewStore().list({ status: 'open', sort: 'many' });
   const chips = words.slice(0, 6).map((w) => `<span class="nr-chip"><b>${esc(w.item)}</b><span class="n-num">${w.wrong}번 틀림</span></span>`).join('');
-  const hardTile = `<a class="nr-t nr-t--hard" href="#/practice/review${empty ? '?empty=1' : ''}"${at({ 'aria-label': `복습할 말, ${words.length ? `${words.length}개` : '아직 없어요'}. 누르면 복습으로 가요` })}>
-    <span class="nr-t__name"><b>복습할 말</b><span class="n-num">${words.length ? `${words.length}개` : '없어요'}</span>${nIcon('more', { cls: 'nr-t__more' })}</span>
+  const hardTile = `<a class="nr-t nr-t--hard" href="#/practice/review${empty ? '?empty=1' : ''}"${at({ 'aria-label': `복습, ${words.length ? `${words.length}개` : '아직 없어요'}. 누르면 복습으로 가요` })}>
+    <span class="nr-t__name"><b>복습</b><span class="n-num">${words.length ? `${words.length}개` : '없어요'}</span>${nIcon('more', { cls: 'nr-t__more' })}</span>
     ${words.length ? `<span class="nr-t__chips" aria-hidden="true">${chips}</span>` : `<span class="nr-t__empty n-t-body-b">${nIcon('check', { size: 20 })}연습에서 놓친 말이 여기 모여요</span>`}</a>`;
   return `<nav class="nr-hub" aria-label="기록 자세히">${mapTile}${trendTile}${hardTile}</nav>`;
 }

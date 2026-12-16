@@ -535,17 +535,15 @@ export function mountVoyage(svg, { view = 'panel', first = 'surf', hold = false 
   };
 }
 
-/** 인사: 장면 속 도카에 2D 손을 붙여 세 번 흔들고 두 번 통통 뛴다(한 번만, 끝나면 손은 사라짐).
-    움직임 줄이기면 손만 작고 느리게 두 번(nd-first.css). 도카가 탈것을 타고 움직이는 건 그대로 */
+/** 인사: 장면 속 도카가 두 번 통통 뛴다(한 번만). 움직임 줄이기면 가만히(nd-first.css). 도카가 탈것을 타고 움직이는 건 그대로 */
 export function greetDoka(svg) {
+  // 손 흔들기는 뺐다(사장님 12-16 RECFIX). 파도·서핑 장면은 그대로
   if (!svg) return;
   svg.querySelectorAll('[data-doka] > g').forEach((g) => {
-    if (g.querySelector('.nf-hand')) return;
-    const fill = g.querySelector('path:nth-of-type(2)')?.getAttribute('fill') || '#155DFC';
+    if (g.querySelector('.nf-greet')) return;
     const hop = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     hop.setAttribute('class', 'nf-greet');
     while (g.firstChild) hop.appendChild(g.firstChild);
-    hop.insertAdjacentHTML('beforeend', `<g class="nf-hand"><path d="M186 128C192 100 212 62 236 46C251 36 271 44 267 62C262 84 240 110 208 138C200 145 188 140 186 128Z" fill="${fill}"/><circle cx="252" cy="52" r="9" fill="#FFFFFF" fill-opacity="0.32"/></g>`);
     g.appendChild(hop);
   });
 }

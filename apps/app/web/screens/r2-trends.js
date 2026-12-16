@@ -95,8 +95,11 @@ export function daysOf(raw = learnRaw(), now = Date.now()) {
 
 const phone = () => typeof matchMedia === 'function' && matchMedia('(max-width: 599.98px)').matches;
 /** 그래프 크기: 폰은 화면의 약 40%(300px 안팎), 넓은 화면은 낮고 넓게 */
+const wide = () => typeof matchMedia === 'function' && matchMedia('(min-width: 1024px)').matches;
 function dims() {
-  return phone() ? { W: 800, H: 700, left: 12, right: 100, top: 120, base: 560, dateY: 62 } : { W: 800, H: 340, left: 12, right: 84, top: 70, base: 268, dateY: 40 };
+  if (phone()) return { W: 800, H: 700, left: 12, right: 100, top: 120, base: 560, dateY: 62 };
+  // PC: 높이 제한(최대 380px)에 걸려 그래프가 칸 폭보다 좁아지지 않게 가로로 더 길게(12-16 RECFIX)
+  return wide() ? { W: 1200, H: 340, left: 12, right: 84, top: 70, base: 268, dateY: 40 } : { W: 800, H: 340, left: 12, right: 84, top: 70, base: 268, dateY: 40 };
 }
 /** 그래프 머리줄: 막대·선이 무엇인지 그래프 안에 적는다(따로 범례 줄 없음) */
 function legend(d, barName) {
@@ -113,7 +116,7 @@ const SR = (cap, head, rows) => `<table class="n-vh"><caption>${cap}</caption><t
 /** 기록이 두 주 미만일 때: 이번 주 요일별 막대(푼 문항 수) + 맞힌 비율 선 */
 function dayChart(days) {
   const d = dims(); const { W, H, left, right, top, base } = d;
-  const n = days.length; const step = (W - left - right) / n; const bw = step * 0.64;
+  const n = days.length; const step = (W - left - right) / n; const bw = Math.min(step * 0.64, 72);
   const max = Math.max(5, ...days.map((x) => x.items));
   const x = (i) => left + step * i + step / 2;
   const yItem = (v) => base - ((base - top) * v) / max;
@@ -134,7 +137,7 @@ function dayChart(days) {
 /** 막대(주별 연습한 날 0~7, 이번 주 진한 파랑) + 꺾은선(맞힌 비율, 오른쪽 축). 두 주 이상 쌓였을 때 */
 function chart(weeks, sel) {
   const d = dims(); const { W, H, left, right, top, base } = d;
-  const step = (W - left - right) / weeks.length; const bw = step * 0.64; const n = weeks.length;
+  const step = (W - left - right) / weeks.length; const bw = Math.min(step * 0.64, 72); const n = weeks.length;
   const x = (i) => left + step * i + step / 2;
   const yDay = (v) => base - ((base - top) * v) / 7;
   const yRate = (r) => base - ((base - top) * r) / 100;

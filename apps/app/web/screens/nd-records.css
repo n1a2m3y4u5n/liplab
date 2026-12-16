@@ -203,12 +203,14 @@
 /* 달력 */
 .nr-cal { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
 .nr-cal__top { display: flex; align-items: center; gap: 4px; min-height: 48px; }
-.nr-cal__top h2 { margin: 0; min-width: 3.4em; text-align: center; }
 .nr-cal__nav { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--n-r-btn); color: var(--n-ink); }
 .nr-cal__nav:disabled { color: var(--n-line-input); opacity: 0.45; cursor: default; }
 @media (hover: hover) { .nr-cal__nav:not(:disabled):hover { background: var(--n-card); } }
 .nr-cal__nav:focus-visible { outline: 3px solid var(--n-blue); outline-offset: 2px; }
-.nr-cal__sum { margin: 0 0 0 auto; }
+/* 화살표 둘은 왼쪽에 글자 없이 나란히, 달 이름과 '연습한 날'은 같은 줄 오른쪽 끝에(12-16 RECFIX) */
+.nr-cal__sum { margin: 0 0 0 auto; display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.nr-cal__month { margin: 0; font-size: var(--n-fs-card); font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
+.nr-cal__sum > p { margin: 0; white-space: nowrap; }
 .nr-cal__dow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: var(--n-fs-sub); font-weight: 600; line-height: 24px; color: var(--n-ink-sub); }
 .nr-cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: 52px; gap: 4px; }
 .nr-c { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; border-radius: var(--n-r-btn); color: var(--n-ink); font-size: var(--n-fs-sub); line-height: 1.2; letter-spacing: -0.02em; }
@@ -301,16 +303,16 @@ button.nr-c:focus-visible { outline-offset: -3px; }
 .nr-j.is-practicing { background: var(--n-blue-soft); box-shadow: none; color: var(--n-ink); }
 .nr-j.is-familiar { background: var(--n-blue); box-shadow: none; color: var(--n-ink-on); }
 .nr-j__ok { position: absolute; top: 3px; right: 3px; width: 10px; height: 10px; }
-.nr-t__bars { display: flex; align-items: stretch; gap: 4px; height: 112px; flex: 1; min-height: 80px; }
+.nr-t__bars { display: flex; align-items: stretch; gap: 8px; height: 112px; flex: 1 1 auto; min-height: 96px; }
 .nr-wk { flex: 1; min-width: 0; display: grid; grid-template-rows: minmax(0, 1fr) 22px; gap: 4px; text-align: center; }
-.nr-wk__col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; min-height: 0; }
+.nr-wk__col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; min-height: 0; height: 100%; }
 .nr-wk em { font-style: normal; font-size: var(--n-fs-sub); font-weight: 700; line-height: 1.2; }
-.nr-wk i { display: block; width: 68%; border-radius: 6px; background: var(--n-blue-soft); }
+.nr-wk i { display: block; width: 64%; max-width: 32px; min-height: 6px; border-radius: 6px; background: var(--n-blue-soft); }
 .nr-wk.is-now i:not(.is-none) { box-sizing: border-box; background: var(--n-blue-soft); border: 2px dashed var(--n-blue); }
 .nr-wk { position: relative; }
 .nr-wk:last-child small { position: absolute; right: 0; bottom: 0; } /* '이번 주'는 오른쪽 끝에 붙여, 글자가 커져도 화면 밖이 아니라 왼쪽으로 자란다 */
 .nr-wk:first-child small { position: absolute; left: 0; bottom: 0; }
-.nr-wk i.is-none { height: 3px; border-radius: 2px; background: var(--n-line); }
+.nr-wk i.is-none { height: 3px; min-height: 0; border-radius: 2px; background: var(--n-line); }
 .nr-wk small { font-size: var(--n-fs-sub); font-weight: 600; color: var(--n-ink-sub); white-space: nowrap; line-height: 22px; }
 .nr-wk.is-now small { color: var(--n-ink); font-weight: 800; }
 .nr-t__note { color: var(--n-ink); }
@@ -335,7 +337,7 @@ button.nr-c:focus-visible { outline-offset: -3px; }
   .nr-cal__grid { flex: 1; min-height: 0; grid-auto-rows: minmax(36px, 1fr); }
   .nr-day { grid-column: 2; grid-row: 2; min-height: 0; overflow-y: auto; }
   .nr-hub { grid-column: 1 / -1; grid-row: 3; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .nr-t__bars { height: 96px; }
+  .nr-t__bars { height: auto; }
 }
 @media (min-width: 1024px) and (min-height: 1000px) {
   .nr-t__map { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(38px, 1fr); }
@@ -351,7 +353,7 @@ button.nr-c:focus-visible { outline-offset: -3px; }
   .nr-home { gap: 16px 32px; }
   .nr-t { padding: 14px 18px; gap: 10px; }
   .nr-t__map { grid-auto-rows: minmax(34px, 1fr); }
-  .nr-t__bars { height: 80px; }
+  .nr-t__bars { min-height: 80px; }
 }
 html[data-text-scale="150"] .nr-home, html[data-text-scale="200"] .nr-home { height: auto; overflow: visible; display: flex; flex-direction: column; }
 html[data-text-scale="150"] .nr-day, html[data-text-scale="200"] .nr-day { overflow: visible; }
@@ -364,3 +366,6 @@ html[data-text-scale="150"] .nr-t__map, html[data-text-scale="200"] .nr-t__map {
   .nr-cal__grid { grid-auto-rows: 48px; }
 }
 
+
+/* 기록 탭은 들어갈 때 카드 떠오름·막대 자라남 같은 진입 움직임 없이 바로 완성된 모습(사장님 12-16 RECFIX) */
+.nr-home, .nr-home * { animation: none !important; }

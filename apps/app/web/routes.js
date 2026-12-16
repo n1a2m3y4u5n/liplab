@@ -27,7 +27,7 @@ export const ROUTES = [
   { id: 'T3', path: '/cards', title: '카드', group: '1층 · 하단 5탭과 설정', layout: 'tab', tab: 'cards',
     summary: '직접 입력 큰 글씨 + 자주 쓰는 대화 카드 6장 + 마주 보고 글로·함께 카드', load: () => import('./screens/t3-cards.js') },
   { id: 'T4', path: '/records', title: '기록', group: '1층 · 하단 5탭과 설정', layout: 'tab', tab: 'records',
-    summary: '네 유형 진척, 연습 달력, 헷갈린 짝, 복습할 말', load: () => import('./screens/t4-records.js') },
+    summary: '네 유형 진척, 연습 달력, 헷갈린 짝, 복습', load: () => import('./screens/t4-records.js') },
   { id: 'H1', path: '/settings', title: '프로필과 설정', group: '1층 · 하단 5탭과 설정', layout: 'tab', tab: 'settings',
     summary: '내 정도 프로필, 접근성 빠른 조절, 숙제 연결, 요금제, 데이터', load: () => import('./screens/h1-settings.js') },
 
