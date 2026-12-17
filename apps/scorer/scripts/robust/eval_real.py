@@ -13,7 +13,7 @@ from robust import perturb
 from liplab_scorer import jamo, signal
 from rowlib import make_row
 which, tag = sys.argv[1], sys.argv[2]
-MD = Path('D:/work/models/dgop_ours')
+MD = Path(os.environ.get('LIPLAB_DGOP_DIR', 'D:/work/models/dgop_ours'))
 eng = GpuEngine('base', device='cuda') if which == 'base' else GpuEngine('c', aligner_dir=MD / 'aligner', scorer_dir=Path(which), device='cuda')
 CACHE = Path(os.environ['LIPLAB_ROBUST_CACHE']) / 'items'
 out = {}

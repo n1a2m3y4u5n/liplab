@@ -1,0 +1,142 @@
+// 오늘 탭 '코치 추천' 카드에 보일 값(TODAY2). 고르는 규칙은 curriculum.js todayPlan 그대로, 여기서는
+// 줄 이름·오른쪽 글(4문제·3문장)·오늘 끝냈는지·한 줄 이유(실제 기록에서 나온 말만)·바꾸기(순서 돌리기)를 만든다.
+import { todayPlan, mapOf, confusedOf, roParticle, RULE, wrongItems } from './curriculum.js';
+
+const DAY = 86_400_000;
+const EVENTS_KEY = 'liplab.r5.learn.v1';
+const ROT_KEY = 'liplab.today.rot';
+const SEEN_KEY = 'liplab.today.seen';
+
+const readEvents = () => { try { const v = JSON.parse(localStorage.getItem(EVENTS_KEY) || 'null'); return Array.isArray(v?.events) ? v.events : []; } catch { return []; } };
+export const dayKey = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+/** 받침이 있으면 '을', 없으면 '를'(자모 낱자는 이름으로 읽는다: ㅅ 시옷 → 을, ㅏ 아 → 를) */
+const JAMO_BATCHIM = new Set('ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㄲㄸㅃㅆㅉ');
+export function eul(w) {
+  const ch = String(w || '').slice(-1); if (!ch) return '를';
+  if (JAMO_BATCHIM.has(ch)) return '을';
+  const code = ch.charCodeAt(0) - 0xac00;
+  if (code < 0 || code > 11171) return /[0-9]$/.test(ch) ? ('2459'.includes(ch) ? '를' : '을') : '를';
+  return code % 28 === 0 ? '를' : '을';
+}
+const COUNT = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
+/** 3 → '세 번', 12 → '12번' */
+export const times = (n) => (n >= 1 && n <= 10 ? `${COUNT[n]} 번` : `${n}번`);
+/** 그 일이 있었던 날들 → '오늘'·'어제'·'그저께'·'최근'(여러 날에 걸쳤으면) */
+export function whenWord(ts, now = Date.now()) {
+  const days = new Set(ts.map(dayKey));
+  if (days.size !== 1) return '최근';
+  const d = Math.round((new Date(`${dayKey(now)}T12:00`) - new Date(`${[...days][0]}T12:00`)) / DAY);
+  return d === 0 ? '오늘' : d === 1 ? '어제' : d === 2 ? '그저께' : `${d}일 전`;
+}
+
+/** 오늘 이 칸에서 한 기록이 있는지(문제 답 또는 판) */
+export function doneToday(cell, now = Date.now()) {
+  const k = dayKey(now); const rec = cell?.rec; if (!rec) return false;
+  return rec.answers.some((a) => dayKey(a.t) === k) || rec.rounds.some((r) => dayKey(r.t) === k);
+}
+
+/** 오른쪽 글: 문제 칸은 통과까지 남은 문제 수, 판 칸은 남은 판(문장·짝·번) 수. 다 채웠으면 '' */
+export function leftOf(cell) {
+  const st = cell?.stat; if (!st) return '';
+  if (cell.kind === 'rounds') { const left = cell.enough - Math.min(st.tries || 0, cell.enough); return left > 0 ? `${left}${cell.word}` : ''; }
+  const left = RULE.passN - Math.min(st.n || 0, RULE.passN);
+  return left > 0 ? `${left}문제` : '';
+}
+
+/** 헷갈린 짝 하나가 나온 때들(confusedOf 와 같은 기준: 그 단계 듣기 기록 중 틀린 답, 최근 30일) */
+function confusedTimes(stage, heard, as, events, now) {
+  const since = now - RULE.recentDays * DAY;
+  return events.filter((e) => {
+    if (e.ok || e.retest || e.t < since || !e.pid || (e.kind !== 'listen' && e.kind !== 'review')) return false;
+    const a = Array.isArray(e.pair) ? e.pair[0] : e.item; const b = Array.isArray(e.pair) ? e.pair[1] : e.chosen;
+    return a === heard && b === as;
+  }).map((e) => e.t);
+}
+
+/**
+ * 한 줄 이유(왜 골랐는지). 실제 기록·지도에서 나온 말만 쓴다(지어낸 수 없음).
+ *  wrong: '어제 ㅅ을 ㅈ으로 세 번 들어서 이 짝을 골랐어요'
+ *  now:   '3단계 소리만 듣기를 9문제 풀어서 이어서 골랐어요' / '9칸을 통과해서 다음 차례를 골랐어요' / '아직 기록이 없어서 4단계 소리 구별부터 골랐어요'
+ *  next:  '지금 단계를 다 통과해서 복습으로 골랐어요'
+ */
+export function whyOf(item, { map, events, now }) {
+  if (!item) return '';
+  const cell = map.cells.find((x) => x.id === item.id);
+  if (item.why === 'wrong' && item.confused) {
+    const { heard, as, n } = item.confused;
+    const ts = confusedTimes(item.stage, heard, as, events, now);
+    return `${whenWord(ts.length ? ts : [now], now)} ${heard}${eul(heard)} ${as}${roParticle(as)} ${times(n)} 들어서 이 짝을 골랐어요`;
+  }
+  if (item.why === 'wrong') return `${item.stage}단계에서 최근 틀린 소리가 있어서 이 칸을 골랐어요`; // 짝 기록이 없는 틀림
+  if (item.why === 'wrongOnly') return `${item.stage}단계에서 아직 못 맞힌 문제 ${item.wrongN}개를 먼저 골랐어요`;
+  if (item.why === 'now' || item.why === 'next') {
+    const all = map.rows.find((r) => r.n === item.stage)?.cells.every((x) => x.status !== 'open' || x.state === 'passed');
+    if (item.why === 'next' && all) return '지금 단계를 다 통과해서 복습으로 골랐어요';
+    const st = cell?.stat;
+    const name = `${item.stage}단계 ${cell?.name || ''}`;
+    if (st && cell.kind === 'rounds' && st.tries > 0) return `${name}${eul(cell.name)} ${st.tries}${cell.word} 해서 이어서 골랐어요`;
+    if (st && cell.kind !== 'rounds' && st.n > 0) return `${name}${eul(cell.name)} ${st.n}문제 풀어서 이어서 골랐어요`;
+    const passed = map.cells.filter((x) => x.state === 'passed').length;
+    if (passed) return `${passed}칸을 통과해서 다음 차례를 골랐어요`;
+    return `아직 기록이 없어서 ${name}부터 골랐어요`;
+  }
+  return '';
+}
+
+/** 오늘 '바꾸기' 횟수(하루 지나면 0) */
+export function readRot(now = Date.now()) {
+  try { const v = JSON.parse(localStorage.getItem(ROT_KEY) || 'null'); return v && v.day === dayKey(now) ? v.n | 0 : 0; } catch { return 0; }
+}
+export function bumpRot(now = Date.now()) {
+  const n = readRot(now) + 1;
+  try { localStorage.setItem(ROT_KEY, JSON.stringify({ day: dayKey(now), n })); } catch { /* 못 적으면 이번 화면만 */ }
+  return n;
+}
+
+/**
+ * 코치 추천 카드 값.
+ * 돌려주는 값: { items:[{ id, href, name, right, done, next, why }], why, allDone }
+ *  name: 헷갈린 짝 줄은 'ㅅ·ㅈ 소리 구별', 그 밖은 '3단계 소리만 듣기'
+ *  next: 아직 안 끝낸 첫 줄(파란 단추 줄). right: next 줄은 '4문제 시작', 다른 줄은 '4문제'
+ * state: { events, map, now, rot } (없으면 저장소에서)
+ */
+export function planCard(state = {}) {
+  const now = state.now ?? Date.now();
+  const events = state.events ?? readEvents();
+  const map = state.map ?? mapOf({ ...state, events, now });
+  const raw = todayPlan({ ...state, events, map, now });
+  const items = raw.map((p) => {
+    const cell = map.cells.find((x) => x.id === p.id);
+    let name = `${p.stage}단계 ${cell?.name || p.name}`; let confused = null;
+    if (p.why === 'wrong') {
+      confused = confusedOf(p.stage, { events, now, max: 1 })[0] || null;
+      if (confused) name = `${confused.heard}·${confused.as} 소리 구별`;
+    }
+    return { id: p.id, href: p.href, name, why: p.why, stage: p.stage, confused, left: leftOf(cell), done: doneToday(cell, now) };
+  });
+  // POLISH1: 지금 단계 칸이 '곧 열려요'라 다음 단계 칸으로 건너뛸 때 — 지금 단계에 아직 못 맞힌 문제(틀린 것만)가 있으면 그걸 먼저,
+  // 그래도 남는 다음 단계 줄은 이름 앞에 '다음 단계 ·' 를 붙여 왜 건너뛰었는지 보이게 한다
+  const cur = map.curRow;
+  const jump = items.findIndex((x) => x.stage > cur);
+  if (jump >= 0) {
+    let wrongN = 0; try { wrongN = wrongItems(cur, { events, now }).length; } catch { wrongN = 0; }
+    if (wrongN > 0) items.splice(jump, 1, { id: `wrong.s${cur}`, href: `#/practice/listen?wrong=${cur}`, name: `${cur}단계 틀린 것만`, why: 'wrongOnly', stage: cur, wrongN, confused: null, left: `${wrongN}문제`, done: false });
+  }
+  for (const x of items) if (x.stage > cur) x.name = `다음 단계 · ${x.name}`;
+  const rot = items.length ? (state.rot ?? readRot(now)) % items.length : 0;
+  const order = [...items.slice(rot), ...items.slice(0, rot)];
+  const nextIdx = order.findIndex((x) => !x.done);
+  const out = order.map((x, i) => ({ ...x, next: i === nextIdx, right: i === nextIdx ? (x.left ? `${x.left} 시작` : '시작') : x.left }));
+  return { items: out, why: whyOf(order[0], { map, events, now }), allDone: !!out.length && nextIdx < 0, map };
+}
+
+/** 지난번에 이 화면에서 본 '끝낸 줄'·'오늘 한 날' → 이번에 새로 생긴 것만 팝(한 번만) */
+export function newlyDone(ids, weekToday, now = Date.now()) {
+  let seen = { day: '', ids: [], week: false };
+  try { const v = JSON.parse(localStorage.getItem(SEEN_KEY) || 'null'); if (v && v.day === dayKey(now)) seen = v; } catch { /* 처음 */ }
+  const fresh = ids.filter((id) => !seen.ids.includes(id));
+  const week = !!weekToday && !seen.week;
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify({ day: dayKey(now), ids: [...new Set([...seen.ids, ...ids])], week: seen.week || !!weekToday })); } catch { /* 계속 */ }
+  return { ids: fresh, week, first: !seen.day };
+}

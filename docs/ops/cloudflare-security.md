@@ -13,7 +13,7 @@
 |---|---|
 | DNS | `liplab.app`, `app.liplab.app` 모두 Cloudflare 주소(104.21.x / 172.67.x / 2606:4700::)만 나옴. `www`·`mail`·`api` 기록 없음, MX 없음 → 집 IP가 DNS로 새지 않음 |
 | 오리진 | 터널뿐. 공유기 포트포워딩 없음(`home-server.md`) |
-| 보안 머리글 | 오리진이 직접 붙임: CSP, HSTS 2년, nosniff, X-Frame-Options DENY, Referrer-Policy no-referrer, Permissions-Policy(마이크 자기 자신만, 카메라 금지) |
+| 보안 머리글 | 오리진이 직접 붙임: CSP, HSTS 2년, nosniff, X-Frame-Options DENY, Referrer-Policy no-referrer(폼 화면 /contact·/account/* 만 same-origin), Permissions-Policy(마이크 자기 자신만, 카메라 금지) |
 | Web Analytics 비컨 | Cloudflare가 HTML에 `static.cloudflareinsights.com/beacon.min.js`를 끼워 넣고 있었고 CSP가 막아 콘솔 오류가 났음 → 오리진이 HTML에 `Cache-Control: no-transform`을 붙여 끼워 넣기를 멈춤(코드 쪽, 아래 2-9) |
 
 ## 1. 바로 할 것 (순서대로)

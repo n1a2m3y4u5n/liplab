@@ -1,0 +1,92 @@
+// 오늘 탭 코치 추천 카드 값(today-plan.js) 확인.  node web/today-plan.test.mjs
+import assert from 'node:assert/strict';
+
+const store = new Map();
+globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k), clear: () => store.clear() };
+const P = await import('./today-plan.js');
+const C = await import('./curriculum.js');
+const { planCard, eul, times, whenWord, newlyDone, readRot, bumpRot } = P;
+
+const DAY = 86_400_000;
+const NOW = new Date(2026, 11, 17, 15).getTime();
+let failed = 0;
+const check = (name, fn) => { try { store.clear(); fn(); console.log('ok  ', name); } catch (e) { failed += 1; console.log('FAIL', name, e.message); } };
+// 1·2단계 통과, 3단계 ①② 통과로 저장(curr6-shots 데모와 같은 모양)
+const passes = {}; const PASSES0 = passes; for (const id of ['s1.distinguish', 's1.listen-only', 's1.speak', 's2.distinguish', 's2.lips', 's2.listen-only', 's2.speak', 's3.distinguish', 's3.lips']) passes[id] = { t: NOW - 3 * DAY, by: 'rule' };
+const wrong = (t, a, b) => ({ t, kind: 'listen', pid: 'L3-4', item: '소리', ok: false, pair: [a, b], chosen: '조리', n: 2 });
+
+check('조사: 을/를, 횟수 말', () => {
+  assert.equal(eul('ㅅ'), '을'); assert.equal(eul('ㅏ'), '를'); assert.equal(eul('듣기'), '를'); assert.equal(eul('구별'), '을');
+  assert.equal(times(3), '세 번'); assert.equal(times(12), '12번');
+});
+check('때 말: 하루면 오늘·어제, 여러 날이면 최근', () => {
+  assert.equal(whenWord([NOW - DAY], NOW), '어제'); assert.equal(whenWord([NOW], NOW), '오늘');
+  assert.equal(whenWord([NOW - DAY, NOW - 3 * DAY], NOW), '최근');
+});
+check('어제 ㅅ을 ㅈ으로 세 번 → 맨 위 줄은 ㅅ·ㅈ 소리 구별, 이유는 기록 그대로', () => {
+  const events = [wrong(NOW - DAY, 'ㅅ', 'ㅈ'), wrong(NOW - DAY + 1000, 'ㅅ', 'ㅈ'), wrong(NOW - DAY + 2000, 'ㅅ', 'ㅈ')];
+  const c = planCard({ events, rounds: [], passes, profile: { startPoint: 1 }, now: NOW, rot: 0 });
+  assert.equal(c.items.length, 3);
+  assert.equal(c.items[0].name, 'ㅅ·ㅈ 소리 구별');
+  assert.equal(c.why, '어제 ㅅ을 ㅈ으로 세 번 들어서 이 짝을 골랐어요');
+  assert.equal(c.items[0].next, true); assert.match(c.items[0].right, /문제 시작$/);
+  assert.equal(c.items.filter((x) => x.next).length, 1);
+});
+check('오늘 한 줄은 끝냄(체크), 파란 단추는 다음 줄로', () => {
+  const events = [wrong(NOW - DAY, 'ㅅ', 'ㅈ'), { t: NOW - 3600e3, kind: 'listen', pid: 'L3-4', item: '사과', ok: true, n: 2 }];
+  const c = planCard({ events, rounds: [], passes, profile: { startPoint: 1 }, now: NOW, rot: 0 });
+  assert.equal(c.items[0].done, true); assert.equal(c.items[0].next, false);
+  assert.equal(c.items[1].next, true); assert.match(c.items[1].right, /시작$/);
+  assert.doesNotMatch(c.items[0].right, /시작/);
+});
+check('기록이 없으면 지어낸 수 없이 시작 칸부터', () => {
+  const c = planCard({ events: [], rounds: [], passes: {}, profile: {}, now: NOW, rot: 0 });
+  assert.ok(c.items.length >= 1);
+  assert.match(c.why, /^아직 기록이 없어서 \d단계 .+부터 골랐어요$/);
+  assert.equal(c.items[0].right, '12문제 시작');
+});
+check('통과한 칸이 있으면 통과 칸 수로', () => {
+  const c = planCard({ events: [], rounds: [], passes, profile: { startPoint: 1 }, now: NOW, rot: 0 });
+  assert.equal(c.items[0].name, '3단계 소리만 듣기');
+  assert.equal(c.why, '9칸을 통과해서 다음 차례를 골랐어요');
+});
+check('판 칸 오른쪽 글은 남은 판 수(문장)', () => {
+  const all = {}; for (const r of C.STAGES6) for (const x of r.cells) if ((x.n <= 4 || x.id === 's5.distinguish') && x.status === 'open') all[x.id] = { t: NOW - DAY, by: 'rule' };
+  const c = planCard({ events: [], rounds: [], passes: all, profile: { startPoint: 1 }, now: NOW, rot: 0 });
+  const sp = c.items.find((x) => x.id === 's5.speak');
+  assert.ok(sp, '5단계 말해 보기가 추천에 있어야 함'); assert.match(sp.right, /^6문장/);
+});
+check('바꾸기: 하루 동안 순서가 돌아가고 다음 날 0', () => {
+  assert.equal(readRot(NOW), 0); bumpRot(NOW); bumpRot(NOW); assert.equal(readRot(NOW), 2); assert.equal(readRot(NOW + DAY), 0);
+  const a = planCard({ events: [], rounds: [], passes, profile: { startPoint: 1 }, now: NOW, rot: 0 });
+  const b = planCard({ events: [], rounds: [], passes, profile: { startPoint: 1 }, now: NOW, rot: 1 });
+  assert.equal(b.items[0].id, a.items[1].id); assert.equal(b.items[2].id, a.items[0].id);
+  assert.equal(b.items[0].next, true);
+});
+check('새로 끝낸 줄·오늘 칸은 한 번만 팝', () => {
+  const x = newlyDone(['a'], true, NOW); assert.deepEqual(x.ids, ['a']); assert.equal(x.week, true);
+  const y = newlyDone(['a', 'b'], true, NOW); assert.deepEqual(y.ids, ['b']); assert.equal(y.week, false);
+});
+check('다음 단계로 건너뛴 줄은 「다음 단계 ·」 이름, 지금 단계에 틀린 것이 있으면 그것 먼저', () => {
+  const p0 = C.listenLessons(3)[0].p; const it = p0.items[0].answer;
+  // SPEAK34 로 3단계 ④가 열려 있으므로, 다음 단계 줄이 생기게 3단계 ④를 통과로 둔다(PRACT3 합치기)
+  const passes = { ...PASSES0, 's3.speak': { t: NOW - 3 * DAY, by: 'rule' } };
+  const plain = planCard({ events: [], rounds: [], passes, profile: { startPoint: 1 }, now: NOW, rot: 0 });
+  const cur = plain.map.curRow;
+  for (const x of plain.items) { if (x.stage > cur) assert.match(x.name, /^다음 단계 · \d단계 /); else assert.doesNotMatch(x.name, /^다음 단계/); }
+  assert.ok(plain.items.some((x) => x.stage > cur), '지금 단계 ③만 남아 다음 단계 줄이 있어야 함');
+  const events = [{ t: NOW - DAY, kind: 'listen', pid: p0.id, item: it, ok: false, n: 2 }];
+  const c = planCard({ events, rounds: [], passes, profile: { startPoint: 1 }, now: NOW, rot: 0 });
+  // SPEAK34 합친 뒤(MERGE 12-17): 3단계 ④가 열려 다음 단계 줄이 하나뿐이라, 틀린 기록이 있으면 todayPlan 이 먼저 지금 단계 '틀린 짝' 줄을
+  // 넣고 다음 단계 줄이 빠질 수 있다. 그때는 'wrongOnly' 대신 첫 줄이 지금 단계 틀림 줄이면 된다(지금 단계 틀린 것이 먼저라는 뜻은 같음)
+  const w = c.items.find((x) => x.why === 'wrongOnly');
+  if (w) { assert.equal(w.name, `${cur}단계 틀린 것만`); assert.equal(w.href, `#/practice/listen?wrong=${cur}`); assert.equal(w.left, '1문제'); }
+  else { assert.equal(c.items[0].stage, cur); assert.ok(['wrong', 'confused'].includes(c.items[0].why), c.items[0].why); assert.ok(!c.items.some((x) => x.stage > cur)); }
+  assert.equal(c.items.length, 3);
+  assert.ok(c.items.filter((x) => x.stage > cur).length < plain.items.filter((x) => x.stage > cur).length);
+  assert.ok(c.why.length > 0);
+});
+check('통과 규칙(RULE)은 그대로', () => assert.deepEqual([C.RULE.passN, C.RULE.passAcc, C.RULE.passDays], [12, 0.85, 2]));
+
+if (failed) { console.log(`\n${failed}개 실패`); process.exit(1); }
+console.log('\n모두 통과');
