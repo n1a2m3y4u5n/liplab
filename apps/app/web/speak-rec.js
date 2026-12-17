@@ -21,7 +21,8 @@ export function micSupported() {
 export async function openMic() {
   if (!micSupported()) return { error: 'unsupported' };
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+    // 자동 음량(AGC)은 끈다(SCORERPATH 12-17): 크롬 기본값은 켜짐이라 보통 크기(-22dBFS) 녹음도 +7dB 올라 꼭대기가 깨져(clipped) "너무 커서 깨졌어요"가 났다. 채점 결과는 켜고 끄고 같다.
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: false } });
     return { stream };
   } catch (e) {
     const n = e?.name || '';
