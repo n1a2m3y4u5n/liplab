@@ -14,7 +14,7 @@ def test_scored_result_shape_has_no_text_or_audio():
     eng = FakeEngine(jamo.text_to_tokens(TEXT))
     r = service.score_wav(eng, wav_bytes(speech_like()), TEXT)
     assert r["status"] == "scored" and r["band"] in ("low", "mid", "high")
-    assert set(r) == {"status", "band", "therapist", "quality", "heard", "scorerVersion", "calibration", "timing"}
+    assert set(r) == {"status", "band", "score", "therapist", "quality", "heard", "scorerVersion", "calibration", "timing"}
     # the target sentence is never echoed; "heard" is what the model read out of the audio (derived from speech, see heard.py)
     rest = str({k: v for k, v in r.items() if k != "heard"})
     assert TEXT not in rest and "머리" not in rest
