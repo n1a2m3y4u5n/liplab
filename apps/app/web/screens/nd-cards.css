@@ -23,7 +23,7 @@
 .nc-list__title { margin-bottom: 0; }
 .nc-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 12px 16px; border-radius: var(--n-r-answer); background: var(--n-screen); color: var(--n-ink); box-shadow: inset 0 0 0 1.5px var(--n-line); text-align: left; font-size: var(--n-fs-body); font-weight: 700; line-height: 1.4; letter-spacing: -0.025em; transition: box-shadow 150ms var(--n-ease), background-color 150ms var(--n-ease); }
 .nc-item > span { flex: 1; min-width: 0; }
-.nc-item > b { color: var(--n-blue); font-weight: 700; flex-shrink: 0; }
+.nc-item > b { color: var(--n-blue-text); font-weight: 700; flex-shrink: 0; }
 .nc-item:active { background: var(--n-card); }
 .nc-item[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--n-blue); }
 @media (hover: hover) { .nc-item:hover:not([aria-pressed="true"]) { box-shadow: inset 0 0 0 1.5px var(--n-blue); } }
@@ -199,7 +199,7 @@
 .nc-tg__n { min-width: 16px; color: var(--n-ink-sub); flex-shrink: 0; }
 .nc-tg__t { flex: 1; min-width: 0; text-wrap: balance; }
 .nc-tg__pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; color: inherit; border-radius: var(--n-r-btn); }
-.nc-tg__out { align-self: stretch; min-width: 48px; margin-right: -8px; padding: 0 8px; display: grid; place-items: center end; color: var(--n-blue); font-size: var(--n-fs-sub); font-weight: 700; line-height: 1.4; letter-spacing: -0.02em; border-radius: var(--n-r-btn); }
+.nc-tg__out { align-self: stretch; min-width: 48px; margin-right: -8px; padding: 0 8px; display: grid; place-items: center end; color: var(--n-blue-text); font-size: var(--n-fs-sub); font-weight: 700; line-height: 1.4; letter-spacing: -0.02em; border-radius: var(--n-r-btn); }
 .nc-tg__pick:focus-visible, .nc-tg__out:focus-visible { outline-offset: -3px; }
 .nc-tg__none { padding: 14px 0; }
 .nc-tg__tools { display: flex; flex-direction: column; gap: 12px; padding: 16px var(--n-pad-x) calc(var(--n-safe-b) + 32px); }
@@ -232,7 +232,7 @@
   .nc-tg__row.is-field .nc-tg__n { min-width: 16px; }
   .nc-tg__in { flex: 1; min-width: 0; padding: 0; border: 0; background: none; resize: none; overflow: hidden; color: inherit; caret-color: var(--n-blue); font-size: var(--n-fs-card); font-weight: 700; line-height: 1.35; letter-spacing: -0.04em; word-break: keep-all; }
   .nc-tg__in:focus { outline: none; }
-  .nc-tg__pick:hover .nc-tg__t { color: var(--n-blue); }
+  .nc-tg__pick:hover .nc-tg__t { color: var(--n-blue-text); }
   .nc-tg__acts { display: flex; flex-wrap: wrap; gap: 12px; }
   .nc-tg__side { display: flex; flex-direction: column; gap: 20px; min-width: 0; min-height: 0; padding: 56px 32px 32px; }
   .nc-tg__side > .nc-list { flex: 1; margin: -5px; padding: 5px; }

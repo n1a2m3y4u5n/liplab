@@ -19,7 +19,7 @@ const ROUTES = [
   ['c1', '/practice/stages?c=1'], ['c1-s4', '/practice/stages?c=1', 4],
   ['c2', '/practice/stages?c=2'], ['c3', '/practice/stages?c=3'],
   ['c4-s3', '/practice/stages?c=4', 3], ['c4-s4', '/practice/stages?c=4', 4],
-  ['old-listen', '/practice/stages?t=listen&n=3'],
+  ['old-listen', '/practice/stages?t=listen&n=3'], ['map', '/practice/map'], ['today', '/today'],
 ].filter(([k]) => !ONLY || ONLY.split(',').includes(k));
 const H = { 390: 844, 375: 667, 360: 780, 834: 1194, 1024: 768, 1280: 800, 1440: 900 };
 const SESSION = { user: { id: 'qa', displayName: '윤수', email: 'qa@example.test', emailVerified: true, providers: ['naver'] }, session: { id: 's' }, csrfToken: 'x' };

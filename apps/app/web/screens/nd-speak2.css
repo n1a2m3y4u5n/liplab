@@ -24,7 +24,7 @@
 /* ---------- 길이와 박자: 흰 박자 판 안에 소리마다 트랙 한 줄 ---------- */
 /* 무대(하늘색) 안 흰 판이 남은 높이를 다 채우고, 트랙은 판 가운데. 트랙은 연한 면 + 검은 목표선,
    지금 낼 줄은 테두리 대신 왼쪽 파란 점과 파란 이름으로(입력 칸처럼 보이지 않게) */
-.nrhy-title .nrhy-now { color: var(--n-blue); }
+.nrhy-title .nrhy-now { color: var(--n-blue-text); }
 /* 흰 판은 내용(트랙 + 목표 한 줄)만큼, 남는 높이는 위아래 같게(무대 가운데) */
 .nrhy-mid { justify-content: center; }
 .nrhy-stage { display: flex; flex-direction: column; gap: 20px; padding: 20px 16px; border-radius: var(--n-r-card); background: var(--n-screen); }
@@ -47,7 +47,7 @@
 .nrhy-bar__end { position: absolute; top: 0; bottom: 0; left: calc(var(--end) * 100%); width: 6px; margin-left: -3px; border-radius: 3px; background: var(--n-ink); }
 .nrhy-bar__name { color: var(--n-ink-sub); font-size: var(--n-fs-card); font-weight: 700; line-height: 1.2; white-space: nowrap; }
 .nrhy-bar:is(.is-now, .is-ok, .is-long, .is-short, .is-miss) .nrhy-bar__name { color: var(--n-ink); }
-.nrhy-bar.is-now .nrhy-bar__name { color: var(--n-blue); }
+.nrhy-bar.is-now .nrhy-bar__name { color: var(--n-blue-text); }
 .nrhy-bar.is-now .nrhy-bar__box { background: var(--n-line); }
 .nrhy-bar:is(.is-long, .is-short, .is-miss) .nrhy-bar__fill { background: var(--n-blue-soft); }
 /* 오른쪽 아래 규칙 두 줄(목소리 공 시작 화면과 같은 줄): PC 에서만 */

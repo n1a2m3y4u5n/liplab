@@ -459,10 +459,10 @@ export function appear(el, { y = 8, ms = 240 } = {}) {
 /* ───────── 끝난 화면 (연습 완료 · 놀이 끝 · 대화 마침 · 이야기 마침이 같은 틀) ─────────
    왼쪽(위) 하늘색: 그만하기 X · 제목 · 큰 숫자 · 그림(막대나 눈금) / 오른쪽(아래): 제목 · 목록 · 단추 두 개
    actions 는 [하고 싶은 것(파랑), 나가기] 차례. PC는 위아래, 휴대폰·태블릿은 [나가기][파랑] 나란히 */
-export function nDone({ exit = '#/today', title, big = '', unit = '', art = '', sideTitle = '', side = '', actions = [], cls = '' }) {
+export function nDone({ exit = '#/today', title, big = '', unit = '', art = '', sideTitle = '', side = '', actions = [], cls = '', after = '' }) {
   return `<div class="n-focus n-done${cls ? ` ${cls}` : ''}">
     <section class="n-stage"><div class="n-topbar">${nQuit({ href: exit, label: '나가기' })}</div><h1 class="n-stage__q n-t-title">${esc(title)}</h1><div class="n-done__sum">${big ? `<p class="n-done__big"><strong class="n-t-practice n-num">${esc(big)}</strong>${unit ? `<span class="n-done__unit">${esc(unit)}</span>` : ''}</p>` : ''}${art}</div></section>
-    <section class="n-choose"><div class="n-done__side">${sideTitle ? `<h2 class="n-t-card">${esc(sideTitle)}</h2>` : ''}${side}</div><div class="n-done__acts">${actions.map((a, i) => nButton({ kind: i === 0 ? 'main' : 'plain', ...a })).join('')}</div></section>
+    <section class="n-choose"><div class="n-done__side">${sideTitle ? `<h2 class="n-t-card">${esc(sideTitle)}</h2>` : ''}${side}</div><div class="n-done__acts">${actions.map((a, i) => nButton({ kind: i === 0 ? 'main' : 'plain', ...a })).join('')}</div>${after}</section>
   </div>`;
 }
 /**
