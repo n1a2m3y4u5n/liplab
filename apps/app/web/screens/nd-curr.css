@@ -175,3 +175,9 @@ button.npl-cell { border: 0; margin: 0; font: inherit; text-align: left; cursor:
 .nst-art .ncu-pic.is-game > svg { width: 100%; height: 120px; max-height: none; }
 @media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) { .nst-art .ncu-pic.is-game > svg { height: 196px; } }
 @media (max-width: 599.98px) { .nst-art .ncu-pic.is-game > svg { height: 80px; } }
+/* PC 듣기 단계 오른쪽 판(POLISH1, 피그마 stage-pc): 제목 바로 아래 과 고르기, 칩 바로 아래 두 줄, 단추만 아래에 붙인다 — 가운데 빈자리 없이 */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .nst-rk .npl-start__side { justify-content: flex-start; gap: 24px; }
+  .nst-rk .npl-start__side > .npl-go { flex: 1 0 auto; gap: 24px; margin-top: -4px; }
+  .nst-rk .npl-go > .npl-acts { margin-top: auto; }
+}
