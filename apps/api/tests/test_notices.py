@@ -106,7 +106,7 @@ def test_numbers_and_photos(h: Harness, tmp_path: Path, monkeypatch: pytest.Monk
     for p in pics:  # random same-origin names, file really copied
         assert re.fullmatch(r"/notice-img/[0-9a-f]{32}\.(png|jpg)", p["src"])
         assert (folder / p["src"].rsplit("/", 1)[1]).is_file()
-    assert "a.png" not in pics[0]["src"]
+    assert pics[0]["src"].rsplit("/", 1)[1] != "a.png"  # 원래 파일 이름이 아님(임의 16진 이름이 우연히 ...a.png 로 끝나도 통과, MERGE 12-17)
 
 
 def test_photo_rules(h: Harness, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
