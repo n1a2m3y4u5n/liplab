@@ -614,6 +614,7 @@ html.is-kb .toast-stack { bottom: 20px !important; }
 /* 사용 기록 묻기 카드(판 끝 결과·단추 아래, FIXA): 세 선택은 같은 무게로 세로로 */
 .nuc-card { margin-top: 20px; gap: 12px; }
 .nuc-card .nuc-btns { flex-direction: column; gap: 8px; }
+.nuc-card .nuc-btns .n-btn { background: var(--n-screen); box-shadow: inset 0 0 0 1.5px #C9DCFF, inset 0 -3px 0 #C9DCFF; } /* 연한 파랑 카드 안 단추는 흰 바탕+테두리(IMPL 규칙, nd-path.css npa-chip 과 같은 값) */
 /* 사용 기록 동의 창: 폰에서 세 단추가 두 줄로 꺾이지 않게 세로로 쌓는다(같은 무게 유지) */
 @media (max-width: 480px) {
   .n-win:has(.n-win__points) .n-btns { display: grid; grid-template-columns: 1fr; gap: 8px; }
