@@ -10,8 +10,9 @@
 // - 높낮이 반음 폭: 내 높낮이 선의 10~90 백분위 폭(반음) (speak-voice.js ysSpanSemis). 기준은 그 문장 본보기 선의 폭 × 0.6~1.7 (PITCH_FLAT·WIDE)
 // - 빠르기 초당 글자 수: 한글 글자 수 ÷ 말한 길이(앞뒤 조용한 곳 뺀 초). 기준 범위 = 본보기 글자/초 ÷ 1.45 ~ ÷ 0.7 (PACE_SLOW·FAST)
 // - 문장 평균 점수: 점수가 나온 문장만 산술 평균(반올림). 지난번 대비 = 이번 평균 − 같은 판(같은 열쇠) 바로 전 회차 평균
-// - 소리별 정확도: 점수가 나온 문장들의 글자를 초성(소리 없는 ㅇ 뺌)·중성·종성(받침 있을 때만)으로 나눠 '전체' 자리 수,
-//   채점기가 짚은 자리(recheck token, 문장마다 최대 1개)를 뺀 것이 '맞음'. % = 맞음/전체 반올림
+// - 짚힌 소리: 점수가 나온 문장마다 채점기가 짚은 소리(recheck token, 최대 1개)를 자모별로 센 횟수. 많이 짚힌 순(% 없음, 메인 검수 12-17)
+// - 크기 말: 사용자에게는 dB 값을 보이지 않고 기준 범위와의 차이만('기준보다 4dB 작아요')
+// - 띠 칩: 점수 구간(80/65/50, scoreLabel 주석)
 // - 목소리 목표 범위 안 비율: 잰 문장 중 그 줄 판정이 '알맞아요'(key ok)인 문장 수 / 잰 문장 수
 import { split } from './speak-feedback.js';
 import { codaRep } from './sound-classes.js';
@@ -51,9 +52,31 @@ export function loudQ(db, { clipped = false } = {}) {
   const fill = Math.max(0, Math.min(1, (db + 60) / 50)); // 녹음 중 크기 막대와 같은 눈금
   const base = { db: Math.round(db), lo, hi, fill };
   if (clipped) return { ...base, key: 'loud', word: '너무 커서 깨졌어요' };
-  if (db < lo) return { ...base, key: 'quiet', word: '조금 작아요' };
-  if (db > hi) return { ...base, key: 'loud', word: '조금 커요' };
+  if (db < lo) return { ...base, key: 'quiet', word: loudWord(db) };
+  if (db > hi) return { ...base, key: 'loud', word: loudWord(db) };
   return { ...base, key: 'ok', word: '알맞아요' };
+}
+/** 크기 말(메인 검수 12-17: 음수 dBFS 는 사용자에게 뜻이 안 잡힌다 → 기준 범위와의 차이만). '알맞아요' | '기준보다 4dB 작아요/커요' (차이는 1dB 이상으로) */
+export function loudWord(db) {
+  if (!num(db)) return '';
+  const [lo, hi] = DB_OK;
+  if (db < lo) return `기준보다 ${Math.max(1, Math.round(lo - db))}dB 작아요`;
+  if (db > hi) return `기준보다 ${Math.max(1, Math.round(db - hi))}dB 커요`;
+  return '알맞아요';
+}
+
+/* ───────── 점수 → 띠 이름(메인 검수 12-17) ─────────
+   점수 구간에서 칩을 낸다: 80+ 아주 가까워요 · 65+ 가까워요 · 50+ 조금 달라요 · 그 아래 많이 달라요.
+   근거: 채점기 띠 문턱(calibration.py: display high ≥ 65, low < 50)과 BAND 의 학습자 점수 구간(scoring.py SCORE_RANGE: high 80~100, mid 50~79, low 0~49).
+   80 = BAND high 의 아래 끝, 65 = display high 문턱(BAND 점수로는 mid 의 위쪽 절반), 50 = 두 척도 모두 low 문턱.
+   짚은 글자가 있으면 한 단계 낮춘다(FIXA 규칙 유지) */
+export const SCORE_LABELS = [[80, '아주 가까워요'], [65, '가까워요'], [50, '조금 달라요'], [0, '많이 달라요']];
+export function scoreLabel(score, { lower = false } = {}) {
+  if (!num(score)) return '';
+  let i = SCORE_LABELS.findIndex(([min]) => score >= min);
+  if (i < 0) i = SCORE_LABELS.length - 1;
+  if (lower) i = Math.min(SCORE_LABELS.length - 1, i + 1);
+  return SCORE_LABELS[i][1];
 }
 
 /** 높낮이 줄: {semi, lo, hi, goal, key, word, fill} */
@@ -101,36 +124,18 @@ export function spotsOf(text) {
 const tokSlot = (tok) => (typeof tok === 'string' && tok.includes(':') ? { o: 0, n: 1, c: 2 }[tok.split(':')[0]] : undefined);
 const tokJamo = (tok) => (typeof tok === 'string' && tok.includes(':') ? tok.split(':')[1] : '');
 
-/** says: [{text, score|null, tok}] — 점수가 나온 문장만 센다. → [{k, name, part, ok, n, pct}] (자리가 하나도 없으면 그 줄 없음) */
-export function slotAccuracy(says) {
-  const rows = SLOT.map((s) => ({ ...s, ok: 0, n: 0 }));
-  (says || []).filter((s) => num(s?.score)).forEach((s) => {
-    const sp = spotsOf(s.text); const hit = tokSlot(s.tok);
-    sp.forEach((p) => { rows[p.slot].n += 1; rows[p.slot].ok += 1; });
-    if (hit != null && sp.some((p) => p.slot === hit)) rows[hit].ok -= 1; // 짚은 자리 하나는 '맞음'에서 뺀다(그 문장에 그 자리가 있을 때만)
-  });
-  return rows.filter((r) => r.n > 0).map((r) => ({ ...r, pct: Math.round((r.ok / r.n) * 100) }));
-}
-
-/** 자모별 정확도(기록 탭 약점): [{tok:'o:ㅊ', slot, jamo, label, ok, n, pct, miss}] 짚힌 적 있는 것만, 낮은 % → 많이 짚힘 순 */
-export function jamoAccuracy(says) {
+/* 짚힌 소리 횟수(메인 검수 12-17): 채점기는 문장마다 최대 1개만 짚어 '정확도 %'가 늘 90%대로 나와 오해를 준다 → %를 빼고 짚힌 횟수만.
+   says: [{text, score|null, tok}] — 점수가 나온 문장만 센다. → [{tok:'o:ㅊ', slot, jamo, name:'ㅊ'|'받침 ㄴ', label:'첫소리 ㅊ', miss}] 많이 짚힌 순 */
+export function hitCounts(says) {
   const m = new Map();
-  (says || []).filter((s) => num(s?.score)).forEach((s) => {
-    const seen = new Map();
-    spotsOf(s.text).forEach((p) => { const key = `${SLOT[p.slot].k}:${p.jamo}`; seen.set(key, (seen.get(key) || 0) + 1); });
-    seen.forEach((c, key) => { const r = m.get(key) || { tok: key, n: 0, miss: 0 }; r.n += c; m.set(key, r); });
-    // 짚힌 소리가 철자에는 없을 때(연음 등 소리 나는 대로 바뀐 자리): 그 문장에서 한 번 나온 것으로 센다
-    const hit = tokSlot(s.tok);
-    if (hit != null && tokJamo(s.tok)) {
-      if (!seen.has(s.tok)) { const r = m.get(s.tok) || { tok: s.tok, n: 0, miss: 0 }; r.n += 1; m.set(s.tok, r); }
-      m.get(s.tok).miss += 1;
-    }
-  });
-  return [...m.values()].filter((r) => r.miss > 0).map((r) => {
-    const slot = tokSlot(r.tok); const jamo = tokJamo(r.tok);
-    return { ...r, slot, jamo, label: `${SLOT[slot].part} ${jamo}`, ok: r.n - r.miss, pct: Math.round(((r.n - r.miss) / r.n) * 100) };
-  }).sort((a, b) => a.pct - b.pct || b.miss - a.miss || a.tok.localeCompare(b.tok));
+  (says || []).filter((s) => num(s?.score) && tokSlot(s.tok) != null && tokJamo(s.tok)).forEach((s) => { m.set(s.tok, (m.get(s.tok) || 0) + 1); });
+  return [...m.entries()].map(([tok, miss]) => {
+    const slot = tokSlot(tok); const jamo = tokJamo(tok);
+    return { tok, slot, jamo, miss, name: slot === 2 ? `받침 ${jamo}` : jamo, label: `${SLOT[slot].part} ${jamo}` };
+  }).sort((a, b) => b.miss - a.miss || a.slot - b.slot || a.jamo.localeCompare(b.jamo));
 }
+/** 'ㅊ 2번 · ㅓ 1번' | '짚힌 소리 없어요' */
+export const hitsLine = (hits) => (hits?.length ? hits.map((h) => `${h.name} ${h.miss}번`).join(' · ') : '짚힌 소리 없어요');
 
 /* ───────── 판 끝 요약 ───────── */
 const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
@@ -145,14 +150,13 @@ export function roundSummary(log) {
     if (!vs.length) return null;
     return { value: r1(mean(vs.map(f))), inside: vs.filter((v) => v.key === 'ok').length, n: vs.length, lo: vs[0].lo, hi: vs[0].hi };
   };
-  const loud = voiceOf('loud', (v) => v.db); if (loud) loud.value = Math.round(loud.value);
+  const loud = voiceOf('loud', (v) => v.db); if (loud) { loud.value = Math.round(loud.value); loud.word = loudWord(loud.value); } // 평균도 기준과의 차이 말로
   const pitch = voiceOf('pitch', (v) => v.semi);
   if (pitch) { pitch.lo = null; pitch.hi = null; } // 문장마다 본보기 폭이 달라 기준 범위를 하나로 말할 수 없다(범위 안 비율만)
   const pace = voiceOf('pace', (v) => v.sps);
   if (pace) { const ls = list.map((x) => x.voice?.pace).filter(Boolean); pace.lo = r1(Math.min(...ls.map((v) => v.lo))); pace.hi = r1(Math.max(...ls.map((v) => v.hi))); }
-  const slots = slotAccuracy(list);
-  const weak = jamoAccuracy(list)[0] || null;
-  return { scores, avg, scored: got.length, loud, pitch, pace, slots, weak };
+  const hits = hitCounts(list);
+  return { scores, avg, scored: got.length, loud, pitch, pace, hits, weak: hits[0] || null };
 }
 
 /** 지난번 같은 판 평균. sessions: learn-store 회차 기록 [{kind, key, avg, id, t}] */
@@ -187,11 +191,11 @@ export function weekAvg(events, now = Date.now()) {
   const xs = (events || []).filter((e) => e.kind === 'speak' && num(e.score) && e.t >= from).map((e) => e.score);
   return xs.length ? Math.round(mean(xs)) : null;
 }
-/** 최근 7일 약점 소리 상위 3 */
+/** 최근 7일 많이 짚힌 소리 상위 3(횟수) */
 export function weekWeak(events, now = Date.now()) {
   const from = day0(now) - 6 * DAY;
   const says = (events || []).filter((e) => e.kind === 'speak' && num(e.score) && e.t >= from).map((e) => ({ text: e.item, score: e.score, tok: e.tok || '' }));
-  return jamoAccuracy(says).slice(0, 3);
+  return hitCounts(says).slice(0, 3);
 }
 
 /* ───────── 가장 약한 소리 연습 주소 ───────── */

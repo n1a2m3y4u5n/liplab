@@ -1,6 +1,6 @@
-// node web/speak-quant.test.mjs — 말하기 정량 분석(SPEAKQ): 점수·dB·반음·자/초·지난번 대비·소리별 정확도
+// node web/speak-quant.test.mjs — 말하기 정량 분석(SPEAKQ): 점수·띠 칩·크기 말·반음·자/초·지난번 대비·짚힌 소리 횟수
 import assert from 'node:assert/strict';
-import { scoreOf, activeDbfs, loudQ, pitchQ, paceQ, spotsOf, slotAccuracy, jamoAccuracy, roundSummary, lastAvg, deltaText, weekTrend, weekAvg, weekWeak, weakPractice, DB_OK } from './speak-quant.js';
+import { scoreOf, activeDbfs, loudQ, pitchQ, paceQ, spotsOf, hitCounts, hitsLine, loudWord, scoreLabel, SCORE_LABELS, roundSummary, lastAvg, deltaText, weekTrend, weekAvg, weekWeak, weakPractice, DB_OK } from './speak-quant.js';
 import { BOARDS } from './speak-words.js';
 
 /* 점수: BAND 새 점수(score) → therapist.display → 보류는 null */
@@ -24,7 +24,24 @@ assert.equal(loudQ(null), null);
 assert.equal(loudQ(-30).word, '알맞아요');
 assert.equal(loudQ(-30).db, -30);
 assert.equal(loudQ(-41).key, 'quiet');
-assert.equal(loudQ(-18).word, '조금 커요');
+assert.equal(loudQ(-41).word, '기준보다 3dB 작아요'); // 음수 dBFS 는 보이지 않고 기준 범위(−38~−22)와의 차이만
+assert.equal(loudQ(-18).word, '기준보다 4dB 커요');
+assert.equal(loudWord(-38.4), '기준보다 1dB 작아요'); // 0.4dB 차이도 1dB 로(범위 밖인데 '0dB' 라고 하지 않게)
+assert.equal(loudWord(-22), '알맞아요');
+assert.equal(loudWord(null), '');
+
+/* 띠 칩: 점수 구간 80/65/50, 짚은 글자가 있으면 한 단계 낮춤 */
+assert.deepEqual(SCORE_LABELS.map(([n]) => n), [80, 65, 50, 0]);
+assert.equal(scoreLabel(91), '아주 가까워요');
+assert.equal(scoreLabel(80), '아주 가까워요');
+assert.equal(scoreLabel(79), '가까워요');
+assert.equal(scoreLabel(65), '가까워요');
+assert.equal(scoreLabel(64), '조금 달라요');
+assert.equal(scoreLabel(50), '조금 달라요');
+assert.equal(scoreLabel(49), '많이 달라요');
+assert.equal(scoreLabel(78, { lower: true }), '조금 달라요');
+assert.equal(scoreLabel(30, { lower: true }), '많이 달라요'); // 맨 아래에서 더 내려가지 않음
+assert.equal(scoreLabel(null), '');
 assert.equal(loudQ(-30, { clipped: true }).word, '너무 커서 깨졌어요');
 
 /* 높낮이 반음: 내 폭 3, 본보기 6 → 기준 3.6~10.2, 조금 평평 */
@@ -49,17 +66,21 @@ assert.equal(sp.filter((x) => x.slot === 0).length, 3);
 assert.equal(sp.filter((x) => x.slot === 2).length, 2);
 assert.equal(spotsOf('아이').filter((x) => x.slot === 0).length, 0);
 
-/* 소리별 정확도: 점수가 나온 문장만, 짚힌 자리 하나씩 뺀다 */
+/* 짚힌 소리 횟수: 점수가 나온 문장만, 많이 짚힌 순, % 없음 */
 const says = [
   { text: '천천히', score: 80, tok: 'o:ㅊ' },
+  { text: '천천히', score: 70, tok: 'o:ㅊ' },
+  { text: '천천히', score: 75, tok: 'n:ㅓ' },
+  { text: '안녕', score: 60, tok: 'c:ㄴ' },
   { text: '천천히', score: 90, tok: '' },
   { text: '천천히', score: null, tok: 'o:ㅊ' }, // 보류 — 세지 않음
 ];
-const acc = slotAccuracy(says);
-assert.deepEqual(acc.map((r) => [r.name, r.ok, r.n, r.pct]), [['초성', 5, 6, 83], ['중성', 6, 6, 100], ['종성', 4, 4, 100]]);
-const ja = jamoAccuracy(says);
-assert.equal(ja.length, 1);
-assert.equal(ja[0].tok, 'o:ㅊ'); assert.equal(ja[0].n, 4); assert.equal(ja[0].ok, 3); assert.equal(ja[0].pct, 75); assert.equal(ja[0].label, '첫소리 ㅊ');
+const hc = hitCounts(says);
+assert.deepEqual(hc.map((h) => [h.name, h.miss]), [['ㅊ', 2], ['ㅓ', 1], ['받침 ㄴ', 1]]);
+assert.equal(hc[0].label, '첫소리 ㅊ');
+assert.equal(hitsLine(hc), 'ㅊ 2번 · ㅓ 1번 · 받침 ㄴ 1번');
+assert.equal(hitsLine([]), '짚힌 소리 없어요');
+assert.ok(!('pct' in hc[0]));
 
 /* 판 끝 요약 */
 const sum = roundSummary([
@@ -70,7 +91,7 @@ const sum = roundSummary([
 assert.equal(sum.avg, 86); // (80+91)/2 = 85.5 → 86
 assert.equal(sum.scored, 2);
 assert.deepEqual(sum.scores, [80, 91, null]);
-assert.equal(sum.loud.value, -35); assert.equal(sum.loud.inside, 1); assert.equal(sum.loud.n, 2);
+assert.equal(sum.loud.value, -35); assert.equal(sum.loud.word, '알맞아요'); assert.equal(sum.loud.inside, 1); assert.equal(sum.loud.n, 2);
 assert.equal(sum.pitch.value, 4.5); assert.equal(sum.pitch.inside, 1);
 assert.equal(sum.pace.value, 6.5); assert.equal(sum.pace.inside, 1);
 assert.equal(sum.weak.tok, 'o:ㅊ');
@@ -106,7 +127,7 @@ assert.deepEqual(tr.map((x) => [x.avg, x.n]), [[76, 2], [88, 1]]);
 assert.equal(weekAvg(ev, now), 80); // (70+81+88)/3 = 79.7 → 80, 7일 밖·점수 없는 기록은 뺌
 assert.equal(weekAvg([], now), null);
 const ww = weekWeak(ev, now);
-assert.deepEqual(ww.map((x) => x.tok), ['n:ㅓ', 'o:ㅊ']); // 첫소리 ㅊ 6자리 중 1번 짚힘(83%), 모음 ㅓ 6자리 중 1번(83%) — 같으면 많이 짚힌 쪽, 그다음 글자 순
+assert.deepEqual(ww.map((x) => [x.tok, x.miss]), [['o:ㅊ', 1], ['n:ㅓ', 1]]); // 같은 횟수면 첫소리 → 모음 → 받침 순, 7일 밖은 뺌
 assert.ok(ww.length <= 3);
 
 /* 약한 소리 연습: 첫소리 ㅊ(ㅈ처럼) → ㅈ·ㅊ 판, 모음 → 모음 만들기, 받침 ㄴ → L3-11 */
@@ -116,10 +137,7 @@ assert.equal(weakPractice({ slot: 2, jamo: 'ㄴ' }, BOARDS[3]).href, '#/practice
 assert.equal(weakPractice({ slot: 0, jamo: 'ㅎ' }, BOARDS[3]), null); // 연습 판이 없으면 지어내지 않음
 assert.equal(weakPractice(null), null);
 
-/* 받침은 대표음(옷 → c:ㄷ), 철자에 없는 짚힌 소리(약은 → 야근의 o:ㄱ)도 한 번 나온 것으로 센다 */
+/* 받침은 대표음(옷 → c:ㄷ) */
 assert.deepEqual(spotsOf('옷').filter((x) => x.slot === 2).map((x) => x.jamo), ['ㄷ']);
-const lia = jamoAccuracy([{ text: '약은', score: 70, tok: 'o:ㄱ' }]);
-assert.equal(lia[0].n, 1); assert.equal(lia[0].miss, 1); assert.equal(lia[0].pct, 0);
-assert.deepEqual(slotAccuracy([{ text: '약은', score: 70, tok: 'o:ㄱ' }]).map((r) => r.name), ['중성', '종성']); // 초성 자리가 없는 문장이면 초성 줄을 만들지 않는다
 
 console.log('speak-quant: 모두 통과');

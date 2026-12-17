@@ -17,7 +17,7 @@ import { questionId } from '../feedback-plan.js';
 import { speakLog, speakRound, BAND_LABEL } from './p8-complete.js';
 import { recheckView, noMarkLine } from '../speak-feedback.js';
 import { ysSpanSemis, pathSpanSemis, sylCount } from '../speak-voice.js';
-import { activeDbfs, loudQ, pitchQ, paceQ } from '../speak-quant.js';
+import { activeDbfs, loudQ, pitchQ, paceQ, scoreLabel } from '../speak-quant.js';
 import { logRound, readRounds, worstListenPair } from '../curriculum.js';
 import { pickBoard, boardItems, wordNote, WORD_STAGE } from '../speak-words.js';
 
@@ -84,11 +84,14 @@ function lineHTML(it) {
 const LOWER = { high: 'mid', mid: 'low' }; // 글자를 짚었을 때 머리글 띠
 /* 한 문장 직후(SPEAKQ 12-17, 피그마 10:8 speak-after-num): 큰 숫자 'NN점 참고' + 띠 이름은 옆 작은 칩.
    점수는 채점 응답에서만(speak-quant.js scoreOf). 점수가 없고 띠만 있으면(예전 채점기) 띠 이름을 크게 */
+const chipLabel = (r) => (typeof r?.score === 'number' ? scoreLabel(r.score, { lower: !!r.marked }) : BAND_LABEL[r?.band] || '');
 function scoreHTML(r) {
   if (!r) return '';
   if (r.kind === 'checking') return '<span class="nspk-big__v">살펴보는 중</span><span class="nspk-wait" role="img" aria-label="살펴보는 중"><i></i><i></i><i></i></span>';
-  const chip = BAND_LABEL[r.band] ? `<span class="nspk-big__chip" aria-hidden="true">${BAND_LABEL[r.band]}</span>` : '';
-  if (typeof r.score === 'number') return `<span class="nspk-big__v n-num" aria-hidden="true"><b class="nspk-big__n">${r.score}</b><span class="nspk-big__u">점</span></span><span class="nspk-big__tag" aria-hidden="true">참고</span>${chip}<span class="sr-only">참고 점수 ${r.score}점${chip ? `, ${BAND_LABEL[r.band]}` : ''}</span>`;
+  // 칩: 점수가 있으면 점수 구간에서(80/65/50, speak-quant scoreLabel). 짚은 글자가 있으면 한 단계 낮춤(r.marked). 점수가 없으면 채점기 띠
+  const label = chipLabel(r);
+  const chip = label ? `<span class="nspk-big__chip" aria-hidden="true">${label}</span>` : '';
+  if (typeof r.score === 'number') return `<span class="nspk-big__v n-num" aria-hidden="true"><b class="nspk-big__n">${r.score}</b><span class="nspk-big__u">점</span></span><span class="nspk-big__tag" aria-hidden="true">참고</span>${chip}<span class="sr-only">참고 점수 ${r.score}점${label ? `, ${label}` : ''}</span>`;
   if (BAND_LABEL[r.band]) return `<span class="nspk-big__v">${BAND_LABEL[r.band]}</span><span class="nspk-big__tag">참고</span>`;
   return '';
 }
@@ -156,14 +159,13 @@ function fbHTML(view, note, part) {
 }
 /* 목소리 줄(SPEAKQ): 이름 · 막대(연한 칸 = 기준 범위, 파랑 = 내 값) · '−30dB · 알맞아요'. ok: 막대 눈금으로 옮긴 기준 범위 [시작, 끝](0~1) */
 const pc = (v) => `${Math.round(Math.max(0, Math.min(1, v)) * 1000) / 10}%`;
-const meterRow = (name, b, val, ok, aria) => (b ? `<li class="nspk-m${b.key === 'ok' ? '' : ' is-off'}"><span class="n-t-body-b">${name}</span><span class="nr-meter__bar" role="img" aria-label="${esc(aria)}">${ok ? `<b class="nspk-m__ok" style="left:${pc(ok[0])};width:${pc(ok[1] - ok[0])}"></b>` : ''}<i style="width:${pc(b.fill)}"></i></span><span class="n-t-body-b n-num"><span class="nspk-m__v">${esc(val)}</span> · ${esc(b.word)}</span></li>` : '');
-export const sgn = (n) => (n < 0 ? `−${Math.abs(n)}` : String(n));
+const meterRow = (name, b, val, ok, aria) => (b ? `<li class="nspk-m${b.key === 'ok' ? '' : ' is-off'}"><span class="n-t-body-b">${name}</span><span class="nr-meter__bar" role="img" aria-label="${esc(aria)}">${ok ? `<b class="nspk-m__ok" style="left:${pc(ok[0])};width:${pc(ok[1] - ok[0])}"></b>` : ''}<i style="width:${pc(b.fill)}"></i></span><span class="n-t-body-b n-num">${val ? `<span class="nspk-m__v">${esc(val)}</span> · ${esc(b.word)}` : `<span class="nspk-m__v">${esc(b.word)}</span>`}</span></li>` : '');
 /** 목소리 카드: 크기 dB·높낮이 반음·빠르기 자/초(잴 수 있는 줄만, speak-quant.js). 머리에 [내 목소리] 전체 듣기 */
 function voiceHTML(v = {}) {
   const { loud, pitch, pace } = v;
   const rows = [
-    meterRow('크기', loud, loud && `${sgn(loud.db)}dB`, loud && [(loud.lo + 60) / 50, (loud.hi + 60) / 50],
-      loud && `크기 ${loud.word}, 마이크 기준 ${sgn(loud.db)}데시벨, 알맞은 범위 ${sgn(loud.lo)}에서 ${sgn(loud.hi)}데시벨`),
+    // 크기: 음수 dBFS 는 보이지 않고 기준 범위와의 차이만(메인 검수). 막대의 기준 칸은 그대로
+    meterRow('크기', loud, '', loud && [(loud.lo + 60) / 50, (loud.hi + 60) / 50], loud && `크기 ${loud.word}`),
     meterRow('높낮이', pitch, pitch && `반음 ${pitch.semi.toFixed(1)}`, pitch && [0.6 / 2, 1.7 / 2],
       pitch && `높낮이 ${pitch.word}, 오르내린 폭 ${pitch.semi.toFixed(1)}반음, 본보기 ${pitch.goal.toFixed(1)}반음, 알맞은 범위 ${pitch.lo}에서 ${pitch.hi}반음`),
     meterRow('빠르기', pace, pace && `초당 ${pace.sps.toFixed(1)}자`, pace && [(1 / 1.45) / 2, (1 / 0.7) / 2],
@@ -386,7 +388,7 @@ export function mount(root, ctx) {
       const view = recheckView(text, res.recheck?.[0]);
       const shownView = view && markRecheck(res) ? view : null;
       // 앱이 글자를 짚었으면 머리글을 한 단계 낮춘다('아주 가까워요'와 빨간 글자가 같이 나오지 않게, MERGE-scorer·QAPROD). 기록(logAttempt)은 채점기 띠 그대로
-      const shown = shownView && LOWER[res.band] ? { ...res, band: LOWER[res.band] } : res;
+      const shown = shownView ? { ...res, band: LOWER[res.band] || res.band, marked: true } : res;
       if (shown !== res && (take === mine || entry.url === got.url)) entry.band = shown.band;
       if (take === mine) said[idx] = { score: typeof res.score === 'number' ? res.score : null, band: BAND_LABEL[shown.band] ? shown.band : null };
       const html = scoreHTML(shown);
@@ -414,7 +416,7 @@ export function mount(root, ctx) {
         }
       }
       const reMsg = shownView?.line || note;
-      if (html) { haptic(shown.band === 'low' ? 'select' : 'ok'); tell(`참고 결과 ${BAND_LABEL[shown.band]}${reMsg ? `. ${reMsg}` : ''}`); return; }
+      if (html) { haptic(shown.band === 'low' ? 'select' : 'ok'); tell(`참고 결과 ${typeof shown.score === 'number' ? `${shown.score}점, ` : ''}${chipLabel(shown)}${reMsg ? `. ${reMsg}` : ''}`); return; }
       tell(res.text || '');
       // 이유와 할 일은 '들린 대로' 카드에 그대로 남는다(RESULT2). 카드가 없을 때만 알림으로
       if (res.text && fb?.hidden) toast(res.text, { icon: 'info' });

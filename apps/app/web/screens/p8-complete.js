@@ -15,7 +15,7 @@ import { severeStep, startHref } from '../learner.js';
 import { isExhibit } from '../exhibit.js';
 import { mountExtras } from './p8-extras.js';
 import { mountDoneFeedback } from '../feedback-ui.js';
-import { roundSummary, lastAvg, deltaText, weakPractice, DB_OK } from '../speak-quant.js';
+import { roundSummary, lastAvg, deltaText, weakPractice, hitsLine } from '../speak-quant.js';
 import { BOARDS } from '../speak-words.js';
 
 export const nd = true;
@@ -234,26 +234,23 @@ function clsCard(cls, where) {
    큰 숫자 = 문장 평균 참고 점수 + '지난번보다 +N점'(같은 판, 처음이면 없음) · 문장별 점수 막대 ·
    카드(RESULT3 .nr-cls 모양): 소리별 정확도(초성·중성·종성 맞음/전체 %) · 목소리 평균(크기 dB·높낮이 반음·빠르기 자/초, 범위 안 n/m) · 가장 약한 소리 한 줄.
    주 단추 = 그 소리 연습. 숫자는 모두 speak-quant.js 계산, 셀 수 없으면 '–' */
-const sgn = (n) => (n < 0 ? `−${Math.abs(n)}` : String(n));
 function scoreBars(scores) {
   const aria = `문장별 참고 점수 ${scores.map((v, i) => `${i + 1}번 ${v == null ? '점수 없음' : `${v}점`}`).join(', ')}`;
   return `<div class="nq-bars" role="img" aria-label="${esc(aria)}">${scores.map((v, i) => `<span class="nq-bar${v == null ? ' is-none' : ''}" style="--p:${v == null ? 0 : (v / 100).toFixed(2)};--i:${i}"><b class="n-num">${v == null ? '–' : v}</b><span class="nq-bar__col"><i></i></span><small class="n-num">${i + 1}</small></span>`).join('')}</div>`;
 }
 const qRow = (name, p, val, { weak = false, aria = '', i = 0 } = {}) => `<li class="nr-cls__row${weak ? ' is-weak' : ''}" style="--i:${i}"><span class="nr-cls__name n-t-body-b">${esc(name)}</span><span class="nr-cls__bar" role="img" aria-label="${esc(aria)}"><i style="--p:${p == null ? 0 : p.toFixed(3)}"></i></span><span class="nr-cls__n n-t-body-b n-num">${val}</span></li>`;
 function quantCard(q, where) {
-  // 빨강(is-weak)은 85% 아래에서 가장 낮은 자리 하나(RESULT3 칭찬 문턱과 같게)
-  const minPct = q.slots.length ? Math.min(...q.slots.map((s) => s.pct)) : 100;
-  const slotRows = q.slots.map((s, i) => qRow(s.name, s.ok / s.n, `<b>${s.ok}</b> / ${s.n} · ${s.pct}%`, { weak: s.pct < 85 && s.pct === minPct, i, aria: `${s.name}(${s.part}) ${s.n}자리 중 ${s.ok}자리 짚힘 없음, ${s.pct}%` })).join('');
+  // 짚힌 소리: %는 빼고 횟수만(메인 검수 12-17 — 채점기가 문장마다 최대 1개만 짚어 %가 늘 90%대라 오해를 준다)
+  const hits = q.scored ? `<p class="nq-hits n-t-card n-num">${esc(hitsLine(q.hits))}</p>` : '<p class="n-t-body-b nq-none">점수가 나온 문장이 없어 셀 수 없어요</p>';
+  // 목소리 평균: 크기는 dB 값 대신 기준 범위와의 차이 말('알맞아요' · '기준보다 3dB 작아요')
   const v = [
-    ['크기', q.loud, q.loud && `${sgn(q.loud.value)}dB`, q.loud && `알맞은 범위 ${sgn(DB_OK[0])}~${sgn(DB_OK[1])}데시벨`],
-    ['높낮이', q.pitch, q.pitch && `반음 ${q.pitch.value.toFixed(1)}`, '본보기 폭의 0.6~1.7배'],
-    ['빠르기', q.pace, q.pace && `${q.pace.value.toFixed(1)}자/초`, q.pace && `알맞은 범위 초당 ${q.pace.lo}~${q.pace.hi}글자`],
-  ].map(([name, x, val, range], i) => (x
-    ? qRow(name, x.inside / x.n, `${val} · <b>${x.inside}</b>/${x.n}`, { i: i + 3, aria: `${name} 평균 ${val}, ${x.n}문장 중 ${x.inside}문장이 범위 안, ${range}` })
-    : qRow(name, null, '–', { i: i + 3, aria: `${name} 잴 수 없었어요` }))).join('');
-  const w = q.weak;
-  const tip = w ? `가장 약한 소리는 ${w.label}예요. ${w.n}번 중 ${w.miss}번 짚혔어요(참고).` : q.scored ? '앱이 짚은 소리가 없었어요(참고).' : '';
-  return `<section class="nr-cls nq-card nr-cls--${where}" aria-label="말하기 정량 분석"><h2 class="n-t-card">소리별 정확도</h2>${slotRows ? `<ul class="nr-cls__rows">${slotRows}</ul>` : '<p class="n-t-body-b nq-none">점수가 나온 문장이 없어 셀 수 없어요</p>'}<h2 class="n-t-card">목소리 평균 · 범위 안 문장</h2><ul class="nr-cls__rows">${v}</ul>${tip ? `<p class="nr-cls__tip n-t-body-b">${esc(tip)}</p>` : ''}</section>`;
+    ['크기', q.loud, q.loud && q.loud.word],
+    ['높낮이', q.pitch, q.pitch && `반음 ${q.pitch.value.toFixed(1)}`],
+    ['빠르기', q.pace, q.pace && `${q.pace.value.toFixed(1)}자/초`],
+  ].map(([name, x, val], i) => (x
+    ? qRow(name, x.inside / x.n, `${esc(val)} · <b>${x.inside}</b>/${x.n}`, { i, aria: `${name} 평균 ${val}, ${x.n}문장 중 ${x.inside}문장이 알맞은 범위 안` })
+    : qRow(name, null, '–', { i, aria: `${name} 잴 수 없었어요` }))).join('');
+  return `<section class="nr-cls nq-card nr-cls--${where}" aria-label="말하기 정량 분석"><h2 class="n-t-card">짚힌 소리</h2>${hits}<h2 class="n-t-card">목소리 평균 · 범위 안 문장</h2><ul class="nr-cls__rows">${v}</ul></section>`;
 }
 function speakDone(r, rows, from, c) {
   const q = r.q;

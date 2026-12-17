@@ -101,3 +101,5 @@ html[data-text-scale="150"] .nr-home .nr-hub, html[data-text-scale="200"] .nr-ho
   html:not([data-reduce-motion="true"]) .nr-sp__dot { animation: nq-dot 300ms var(--mo-ease-out, ease-out) both; animation-delay: calc(var(--i, 0) * 30ms); }
 }
 @keyframes nq-dot { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+/* 짚힌 소리 한 줄(메인 검수 12-17: % 대신 횟수) */
+.nq-hits { margin: 0; color: var(--n-ink); overflow-wrap: anywhere; }

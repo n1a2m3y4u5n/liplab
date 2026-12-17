@@ -297,9 +297,9 @@ function speakTile(empty) {
   const line = pts.length > 1 ? `<svg class="nr-sp__line" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map((p) => `${x(p.i).toFixed(4)},${y(p.v).toFixed(4)}`).join(' ')}" vector-effect="non-scaling-stroke"/></svg>` : '';
   const dots = pts.map((p) => `<span class="nr-sp__dot" style="left:${(x(p.i) * 100).toFixed(2)}%;top:${(y(p.v) * 100).toFixed(2)}%;--i:${p.i}"><em class="n-num">${p.v}</em></span>`).join('');
   const labels = days.map((t, i) => `<small class="n-num">${i === 6 ? '오늘' : DOW[(new Date(t).getDay() + 6) % 7]}</small>`).join('');
-  const chips = weak.map((w) => `<span class="nr-chip"><b>${esc(w.label)}</b><span class="n-num">${w.pct}%</span></span>`).join('');
+  const chips = weak.map((w) => `<span class="nr-chip"><b>${esc(w.name)}</b><span class="n-num">${w.miss}번</span></span>`).join(''); // 짚힌 횟수(%는 늘 90%대라 뺌, 메인 검수)
   const aria = avg == null ? '말하기 점수, 최근 7일 기록이 없어요'
-    : `말하기 점수, 최근 7일 평균 참고 ${avg}점, 날짜별 ${trend.map((d) => `${new Date(d.t).getMonth() + 1}월 ${new Date(d.t).getDate()}일 ${d.avg}점`).join(', ')}${weak.length ? `, 약한 소리 ${weak.map((w) => `${w.label} ${w.n}번 중 ${w.miss}번 짚힘, 정확도 ${w.pct}%`).join(', ')}` : ''}. 누르면 문장 읽기로 가요`;
+    : `말하기 점수, 최근 7일 평균 참고 ${avg}점, 날짜별 ${trend.map((d) => `${new Date(d.t).getMonth() + 1}월 ${new Date(d.t).getDate()}일 ${d.avg}점`).join(', ')}${weak.length ? `, 많이 짚힌 소리 ${weak.map((w) => `${w.label} ${w.miss}번`).join(', ')}` : ''}. 누르면 문장 읽기로 가요`;
   const body = avg == null
     ? `<span class="nr-t__empty n-t-body-b">${nIcon('mic', { size: 20 })}문장을 말하면 참고 점수가 쌓여요</span>`
     : `<span class="nr-sp" aria-hidden="true"><span class="nr-sp__plot">${line}${dots}</span><span class="nr-sp__days">${labels}</span></span>${chips ? `<span class="nr-t__chips" aria-hidden="true">${chips}</span>` : ''}`;
