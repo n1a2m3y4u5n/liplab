@@ -59,7 +59,10 @@ export function mountTalk(view, ctx, scene = null, len = 'long', variant = 0) {
   const reportOf = () => { const now = getActiveTurns(); return { id: dialogueId({ sceneId: scene?.id, len, variant, lines: now.map((x) => x.text) }), context: dialogueContext(now, at) }; };
 
   beginSession('talk');
-  if (at === 0) p9State.heard = {}; // 처음부터 하는 대화면 내 차례 결과를 새로 적는다
+  if (at === 0) { p9State.heard = {}; p9State.aids = {}; } // 처음부터 하는 대화면 내 차례 결과·들을 때 쓴 도움을 새로 적는다
+  if (!p9State.aids) p9State.aids = {};
+  /** 들을 차례에 쓴 도움(판 끝 분석 RESULT4): 다시 듣기 수·글자·입 모양. i 는 상대 차례 번호 */
+  const aid = (i, k) => { if (i < 0) return; const a = p9State.aids[i] || (p9State.aids[i] = { again: 0, text: false, lips: false }); if (k === 'again') a.again += 1; else a[k] = true; };
   preload(turns.filter((t) => t.speaker === 'other').map((t) => t.text));
 
   /** 소음 상태 한 줄: 못 불러왔으면 소음 없이 이어간다고, 소리가 막혔으면 화면을 누르라고 */
@@ -106,6 +109,7 @@ export function mountTalk(view, ctx, scene = null, len = 'long', variant = 0) {
     voice.stop(); face?.destroy(); face = null;
     root.querySelector('#nk-lips').setAttribute('aria-pressed', String(show === 'lips'));
     root.querySelector('#nk-text').setAttribute('aria-pressed', String(show === 'text'));
+    if (show !== 'wave') aid(at, show); // 글자·입 모양을 켠 채로 들었으면 그 줄은 도움을 쓴 줄
     if (show === 'lips') {
       box.innerHTML = `<div class="nk-show">${nFaceBox({ label: `${t.speakerName} 입 모양` })}</div>`;
       face = bindFace(box.querySelector('.n-facebox'), { text: () => t.text, sound: true, autoplay });
@@ -133,7 +137,7 @@ export function mountTalk(view, ctx, scene = null, len = 'long', variant = 0) {
       const off = () => again.classList.remove('is-playing');
       again?.addEventListener('click', () => {
         if (voice.isPlaying()) { voice.stop(); off(); return; }
-        again.classList.add('is-playing'); voice.play(prev.text, { onEnd: off });
+        again.classList.add('is-playing'); voice.play(prev.text, { onEnd: off }); aid(turns.lastIndexOf(prev), 'again');
       });
       root.querySelector('#nk-other')?.addEventListener('click', () => {
         p9State.swapped[t.id] = !p9State.swapped[t.id];
@@ -190,7 +194,7 @@ export function mountTalk(view, ctx, scene = null, len = 'long', variant = 0) {
         },
       });
     } else {
-      root.querySelector('#nk-again').addEventListener('click', () => hear(t));
+      root.querySelector('#nk-again').addEventListener('click', () => { aid(at, 'again'); hear(t); });
       root.querySelector('#nk-lips').addEventListener('click', () => { show = show === 'lips' ? 'wave' : 'lips'; stage(t, true); });
       root.querySelector('#nk-text').addEventListener('click', () => { show = show === 'text' ? 'wave' : 'text'; stage(t, false); });
       root.querySelector('#nk-next').addEventListener('click', () => go(at + 1));

@@ -9,6 +9,8 @@ import { haptic, setRecording } from '../motion.js';
 import { stepTo, stepBusy } from './nd-step.js';
 import { openMic } from '../speak-rec.js';
 import { beginSession, logAttempt, finishSession } from '../learn-store.js';
+import { rhythmReport, allGood } from '../round-report.js';
+import { withRoundCard } from './nd-round-card.js';
 import { logRound, readRounds } from '../curriculum.js';
 import { roundPatterns, patternName, patternSay, judgePattern, judgeNote, makeSegmenter, isDone, patternLimit, UNIT, NAME } from '../speak-rhythm.js';
 
@@ -101,7 +103,8 @@ export function mount(root, ctx) {
   const $ = (s) => root.querySelector(s);
   const preview = !!ctx.query.get('show'); // 사진용 미리 보기는 기록하지 않는다
   let list = roundPatterns(roundNo());
-  let results = []; // [{ i, p, res }]
+  let results = []; // [{ i, p, res }] 패턴마다 마지막 시도(목록에 보임)
+  const firsts = []; // 패턴마다 첫 시도만(판 끝 숫자·분석, RESULT4 — 다시 하기는 세지 않는다)
   let idx = 0; let st = 'ready'; let gone = false; let opening = false; let step = () => {};
   let ac = null; let an = null; let stream = null; let buf = null; let raf = 0; let demoStop = null;
   let seg = null; let t0 = 0; let lastSound = 0; let hintShown = false; let holdOn = 0; let handSegs = []; let mode = 'mic';
@@ -241,6 +244,7 @@ export function mount(root, ctx) {
     const prev = results.findIndex((r) => r.i === idx);
     const rec = { i: idx, p, res, hand: mode === 'hand' };
     if (prev >= 0) results[prev] = rec; else results.push(rec);
+    if (!firsts.some((r) => r.i === idx)) firsts.push(rec);
     if (!preview) logAttempt({ kind: 'speak', item: patternSay(p), ok: res.ok, ms: lens.reduce((a, b) => a + b, 0), where: '말하기', step: STEP, shown: patternName(p), answer: patternName(p), heard: res.word, extra: { sk: 'rhythm', ...(mode === 'hand' ? { hand: 1 } : {}) } });
     haptic(res.ok ? 'ok' : 'select');
     setAct('after', { res }); tell(`${res.word}. 참고로만 봐요`);
@@ -271,13 +275,16 @@ export function mount(root, ctx) {
     stopLoop(); closeMic(); stopDemo(); st = 'done';
     const okN = results.filter((r) => r.res.ok).length;
     if (results.length && !preview) { logRound({ k: 'speak', s: 3, n: results.length, ok: okN }); finishSession('speak'); }
+    // 판 끝 숫자·막대·분석은 첫 시도만(RESULT4). 커리큘럼 기록(logRound)은 예전 그대로 둔다(통과 규칙을 바꾸지 않음)
+    const firstOk = firsts.filter((r) => r.res.ok).length; const rep = rhythmReport(firsts);
     const rows = results.map((r) => `<li class="n-playline nrhy-row"><span class="n-t-card">${esc(patternName(r.p))}</span><span class="nrhy-row__r is-${r.res.key}">${esc(r.res.word)}</span></li>`).join('');
-    root.innerHTML = nDone({
+    root.innerHTML = withRoundCard(nDone({
       exit: EXIT, cls: 'nfin nrhy-done', title: results.length ? '박자를 끝까지 맞춰 봤어요!' : '다음에 다시 해 봐요',
-      big: `${okN}개`, unit: '맞음', art: nBars(results.map((r) => r.res.ok), `${results.length}개 중 ${okN}개 맞음`),
-      sideTitle: results.length ? '참고로 본 박자' : '', side: rows ? `<ul class="nfin-list">${rows}</ul>` : '',
-      actions: [{ label: '한 번 더 하기', id: 'nrhy-retry' }, { label: '나가기', href: EXIT }],
-    });
+      big: firsts.length ? `${firstOk} / ${firsts.length}` : '0개', unit: firsts.length ? '처음에 맞음' : '맞음', art: nBars(firsts.map((r) => r.res.ok), `${firsts.length}개 중 처음에 ${firstOk}개 맞음`),
+      sideTitle: results.length ? (results.some((r) => r !== firsts.find((f) => f.i === r.i)) ? '다시 해 본 뒤 박자' : '참고로 본 박자') : '', side: rows ? `<ul class="nfin-list">${rows}</ul>` : '',
+      // 다음에 할 것 하나: 모두 85% 이상이면 다음 단계(모음 만들기), 아니면 한 번 더
+      actions: rep && allGood(rep.rows) ? [{ label: '모음 만들기 하기', href: '#/practice/speak/vowel' }, { label: '한 번 더 하기', id: 'nrhy-retry' }] : [{ label: '한 번 더 하기', id: 'nrhy-retry' }, { label: '나가기', href: EXIT }],
+    }), rep);
     window.scrollTo(0, 0); appear(root.firstElementChild);
   };
 
@@ -310,7 +317,7 @@ export function mount(root, ctx) {
   if (ctx.query.get('nomic') === '1') setAct('nomic', { help: MIC_HELP.denied });
   if (show === 'listen') { st = 'listen'; $('#nrhy-act').innerHTML = actHTML('listen'); $('#nrhy-cue').textContent = '지금 소리 내요'; const pp = list[idx]; paint([...pp].slice(0, -1).map((c) => UNIT[c]), UNIT[pp[pp.length - 1]] * 0.6, pp); setCue(root, pp, pp.length - 1); }
   if (show === 'after') { st = 'listen'; finish([...list[idx]].map((c, i) => (i === 1 ? UNIT[c] * 1.9 : UNIT[c] * 1.05))); }
-  if (show === 'done') { results.push({ i: 0, p: list[0], res: judgePattern(list[0], [1250]) }, { i: 1, p: list[1], res: judgePattern(list[1], [420, 600]) }, { i: 2, p: list[2], res: judgePattern(list[2], [400, 1000, 400]) }); done(); }
+  if (show === 'done') { results.push({ i: 0, p: list[0], res: judgePattern(list[0], [1250]) }, { i: 1, p: list[1], res: judgePattern(list[1], [420, 600]) }, { i: 2, p: list[2], res: judgePattern(list[2], [400, 1000, 400]) }); firsts.push(...results); done(); }
 
   return () => {
     gone = true; step(); stopLoop(); stopDemo(); closeMic();

@@ -17,6 +17,9 @@ import {
   startFrame, pick, wordRows, doneFrame, doneTitle, onSaveClick,
 } from './nd-play2-parts.js';
 
+import { hiddenReport } from '../round-report.js';
+import { withRoundCard, bindRoundCard } from './nd-round-card.js';
+
 export const nd = true;
 
 const RIGHT_MS = 1600;
@@ -83,6 +86,7 @@ export function mount(view, ctx) {
   let sceneIdx = q >= 1 && q <= HIDDEN_SCENES.length ? q - 1 : list[0];
   let mode = ctx.query.get('sound') === '0' ? 'caption' : 'sound'; // sound 소리 | caption 글 | lips 입모양
   let phase = 'start'; let step = 0; let oks = []; let missed = []; let missedNow = false;
+  let tries = []; // 판 끝 분석(RESULT4): 찾을 것마다 { label, cue, tries: 찾을 때까지 누른 수, picks: [먼저 고른 물건] }
   let state = 'find'; let picked = -1; let hint = false; // find | right | wrong
   let face = null; let stopVoice = null; let playing = false; let timer = 0; let ro = null; let shown = ''; let gone = false; let stepOff = () => {};
 
@@ -138,7 +142,7 @@ export function mount(view, ctx) {
   /* ── 놀이 ── */
   const begin = async () => {
     await loadArt(); if (gone) return;
-    clear(); phase = 'play'; step = 0; oks = []; missed = []; missedNow = false; state = 'find'; picked = -1; hint = false;
+    clear(); phase = 'play'; step = 0; oks = []; missed = []; missedNow = false; tries = []; state = 'find'; picked = -1; hint = false;
     frame(); if (getAutoplayEnabled()) play();
   };
   /** 찾는 방법이 바뀌면 틀부터 다시 그린다 */
@@ -250,6 +254,8 @@ export function mount(view, ctx) {
     if (phase !== 'play' || state === 'right' || !(k >= oks.length && k < 4)) return;
     clearTimeout(timer); picked = k;
     const c = target(); const live = root.querySelector('#np2-live');
+    const rec = tries[step] || (tries[step] = { label: c.label, cue: c.cue, tries: 0, picks: [] }); rec.tries += 1;
+    if (k !== step) rec.picks.push(scene().targets[k].label);
     if (k === step) {
       state = 'right'; oks.push(!missedNow);
       if (missedNow) missed.push(c);
@@ -278,13 +284,13 @@ export function mount(view, ctx) {
     const n = oks.filter(Boolean).length; const all = n === 4; const old = getBest('hidden', 0);
     if (oks.length) logRound({ k: 'hidden', s: HIDDEN_SCENES[sceneIdx].band || stage, n: oks.length, ok: n }); const { best, isNew } = saveBest('hidden', n);
     const bar = isNew && old > 0 && !all; const a = ART[sceneIdx + 1].p;
-    root.innerHTML = doneFrame({
+    root.innerHTML = withRoundCard(doneFrame({
       cls: 'np2-hidden', title: doneTitle({ all, isNew, plain: '소리를 모두 찾았어요!' }), big: `${n}개`, unit: '한 번에 찾았어요',
       best: bar ? `지난 최고 기록 ${old}개` : best ? `내 최고 기록 ${best}개` : '', prev: bar ? old : 0, sayMarks: `네 가지 가운데 ${n}개를 한 번에 찾았어요`,
       marks: oks.map((ok, k) => ({ ok, html: objectSvg(a, k, ok ? 'is-on' : '') })),
       sideTitle: missed.length ? '어려웠던 소리' : '이번에 찾은 소리',
-      side: wordRows((missed.length ? missed : scene().targets).map((t) => ({ text: t.label, note: t.cue })), { kind: '소리 숨은그림' }),
-    });
+      side: wordRows((missed.length ? missed : scene().targets).map((t) => ({ text: t.label, note: t.cue, ...(missed.length ? { say: [t.cue] } : {}) })), { kind: '소리 숨은그림' }),
+    }), hiddenReport(tries));
   };
 
   const openSettings = (gear) => {
@@ -323,7 +329,8 @@ export function mount(view, ctx) {
   root.addEventListener('click', onClick);
   root.addEventListener('n-pick', onPick);
   document.addEventListener('keydown', onKey);
+  const offCard = bindRoundCard(root); // 끝 화면 다시 듣기(RESULT4)
   start();
   loadArt().then(() => { if (!gone && phase === 'start') startScene(); });
-  return () => { gone = true; clear(); document.removeEventListener('keydown', onKey); };
+  return () => { gone = true; clear(); offCard(); document.removeEventListener('keydown', onKey); };
 }

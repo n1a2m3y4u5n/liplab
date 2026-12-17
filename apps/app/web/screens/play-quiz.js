@@ -12,7 +12,13 @@ import {
   openPlaySettings, runLipQuiz,
 } from './nd-play-parts.js';
 
+import { choiceReport } from '../round-report.js';
+import { withRoundCard } from './nd-round-card.js';
+
 export const nd = true;
+
+/** 독화 퀴즈·리그 판 끝 분석(RESULT4): 입 모양 계열(같은 글자 수 보기끼리), 없으면 글자 수(리그는 낱말·짧은 문장)로 묶은 줄 */
+export const lipRoundReport = (trials) => choiceReport((trials || []).map((t) => ({ ...t, group: t.k || `${t.answer.length}글자 낱말` })), { mode: 'lips', groupTitle: '어떤 말이 어려웠나' });
 
 const EXIT = '#/play';
 
@@ -46,7 +52,8 @@ export function mount(root, ctx) {
   const stage = stageFor(ctx, 'quiz');
   const pool = SPEED_QUIZ_ITEMS.filter((x) => quizStageOfBand(x.b) === stage);
 
-  const showResult = ({ score, missed, hits, wrongs = [] }) => {
+  const showResult = ({ score, missed, hits, wrongs = [], trials = [] }) => {
+    const rep = lipRoundReport(trials);
     const prev = getBest('quiz', 0); const isNew = score > 0 && setBest('quiz', score);
     const clean = score > 0 && !missed.length;
     if (score + missed.length > 0) logRound({ k: 'quiz', s: stage, n: score + missed.length, ok: score });
@@ -58,14 +65,15 @@ export function mount(root, ctx) {
     const words = [...new Set(misses.map((m) => m.answer))];
     const saveAll = words.length ? `<div class="nmiss-review">${nButton({ label: `틀린 낱말 ${words.length}개 카드에 담기`, kind: 'white', id: 'gq-save-all', attrs: { 'data-words': JSON.stringify(words) } })}</div>` : '';
     const wrongHtml = misses.length ? `${nMissRows(misses)}${tally.some((t) => t.n > 1) ? nMissTally(tally) : ''}${saveAll}` : '';
-    slot.innerHTML = playDone({
+    slot.innerHTML = withRoundCard(playDone({
       title, big: score ? `${score}개` : '', unit: score ? '맞혔어요' : '',
       best: prev ? `${isNew ? '지난' : '내'} 최고 기록 ${prev}개` : '', bestShort: prev && isNew ? `지난 최고 ${prev}개` : '',
       art: nScoreBars({ score, best: prev, prev: isNew ? prev : 0 }),
       sideTitle: wrongHtml ? '틀린 낱말' : rows.length ? '이번에 맞힌 낱말' : '',
       side: wrongHtml || (rows.length ? nWords(rows, { kind: '독화 퀴즈' }) : ''),
-      actions: [{ label: '한 판 더 하기', id: 'gq-retry' }, { label: '나가기', href: EXIT }],
-    });
+      // 다음에 할 것 하나: 약한 입 모양 계열이 있으면 그 낱말 입 모양 견주기, 없으면 한 판 더
+      actions: rep?.act ? [rep.act, { label: '한 판 더 하기', id: 'gq-retry' }] : [{ label: '한 판 더 하기', id: 'gq-retry' }, { label: '나가기', href: EXIT }],
+    }), rep);
     window.scrollTo(0, 0);
     appear(slot.firstElementChild);
   };

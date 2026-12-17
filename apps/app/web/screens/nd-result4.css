@@ -1,0 +1,25 @@
+/* 판 끝 분석 카드(RESULT4 12-17): 분석이 없던 연습·놀이 끝 화면. 카드 모양은 nd-result2.css 의 .nr-cls(RESULT3)를 그대로 쓰고
+   여기에는 대화의 '막힌 말' 목록, 다시 듣기 단추, 놀이 끝 화면 배치만 둔다. 색은 토큰만. 그라디언트·이모지 없음 */
+.rr-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--n-line); }
+.rr-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 0; border-bottom: 1px solid var(--n-line); }
+.rr-line__t { min-width: 0; color: var(--n-ink); word-break: keep-all; overflow-wrap: anywhere; }
+.rr-chip { flex: none; padding: 6px 12px; border-radius: var(--n-r-full); background: var(--n-screen); box-shadow: inset 0 0 0 1.5px #C9DCFF; color: var(--n-ink); white-space: nowrap; }
+.rr-chip.is-me { color: var(--n-blue-press, #1447E6); }
+
+/* 목록 줄 끝 다시 듣기(놀이 낱말 목록에 덧붙임) */
+.rr-play { flex: none; }
+.np2-word .rr-play, .npl-word .rr-play { margin-left: auto; }
+.np2-word:has(.rr-play) .np2-save, .npl-word:has(.rr-play) .npl-save { margin-left: 8px; }
+
+/* 카드가 오른쪽(아래) 판 맨 위에 올 때 아래 목록과 띄움 */
+.has-rr .n-done__side { display: flex; flex-direction: column; }
+.has-rr .rr-card.nr-cls--side + * { margin-top: 16px; }
+@media (max-width: 599.98px) {
+  .has-rr .n-done__acts { flex-direction: column; } /* 주 단추를 위에, 폭 가득(RESULT3 휴대폰 그림과 같게) */
+}
+/* PC 가로: 왼쪽 판 위에서부터 차례로(큰 숫자 → 그림 → 카드). 그림이 남는 높이를 차지하던 판은 카드 자리를 내준다 */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1367px) {
+  .has-rr .n-done__sum { justify-content: flex-start; gap: 20px; padding-top: 24px; }
+  .has-rr .rr-card.nr-cls--stage { flex: none; width: 100%; max-width: 760px; }
+  .has-rr .rr-card.nr-cls--side + * { margin-top: 0; }
+}

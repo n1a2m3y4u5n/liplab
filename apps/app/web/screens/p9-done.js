@@ -9,6 +9,8 @@ import { findScene } from './p6-situation.js';
 import { lengthKey } from './situation-data.js';
 import { nkSaidWave } from './nd-talk-parts.js';
 import { logRound } from '../curriculum.js';
+import { talkReport } from '../round-report.js';
+import { withRoundCard } from './nd-round-card.js';
 
 export const nd = true;
 
@@ -58,12 +60,15 @@ export function render(ctx) {
   const mine = [...new Set(turns.filter((t) => t.speaker === 'me').map((t) => t.text))];
   const noisy = !!scene && ctx.query.get('noise') === '1'; // 시끄러운 곳 대화(3단계)
   const again = scene ? `#/practice/situation?place=${encodeURIComponent(scene.id)}&len=${len}&v=${variant}${noisy ? '&noise=1' : ''}` : '#/practice/my-situation/play';
-  return nDone({
+  // 판 끝 분석(RESULT4): 도움 없이 들은 말·앱에 그대로 들린 내 말, 도움을 쓴 말·막힌 말, 다음엔 이 줄부터
+  const rep = talkReport(turns, p9State.aids || {}, p9State.heard || {});
+  const from = rep?.from ? { label: `${rep.from}번째 말부터 다시`, href: `${again}${again.includes('?') ? '&' : '?'}turn=${rep.from}` } : null;
+  return withRoundCard(nDone({
     exit: '#/practice', title: titleOf(noisy), cls: 'nk-done', art: art(turns),
     sideTitle: '내가 한 말',
     side: `<div>${mine.map((text, i) => `<div class="nk-mine"><p class="n-t-card">${esc(text)}</p>${has(text) ? kept() : nButton({ label: '카드에 담기', attrs: { 'data-keep': i, 'aria-label': `‘${text}’ 카드에 담기` } })}</div>`).join('')}</div>`,
-    actions: [{ label: '한 번 더 하기', href: again }, { label: '나가기', href: '#/practice' }],
-  });
+    actions: from ? [from, { label: '처음부터 다시', href: again }] : [{ label: '한 번 더 하기', href: again }, { label: '나가기', href: '#/practice' }],
+  }), rep);
 }
 
 export function mount(root, ctx) {
