@@ -260,6 +260,7 @@ html:is([data-text-scale="150"], [data-text-scale="200"]) .nt2-row:has(> .nt2-ro
   .nt2-top, .nt2 .npa-path__top { min-height: 28px; }
   .nt2 .npa-more, .nt2-swap { min-height: 28px; margin-block: 0; }
   .nt3-line { min-height: 52px; }
+  .nt2-row { min-height: 50px; } /* 코치 이유가 두 줄(FIXA '· 통과까지 N판')이어도 390×844 한 화면(터치 48 이상 유지, MERGE 12-17) */
   .nt3-line__t .nt-board__eg { display: none; } /* 폭이 모자라 예시 표는 시트 안 순위판에서만(읽기 도구에는 '예시 순위') */
   .nt3-half { padding: 6px 8px 6px 14px; gap: 4px; }
 }
