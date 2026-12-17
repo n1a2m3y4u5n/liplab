@@ -6,7 +6,7 @@
 // 상황 대화도 같은 '소주제 고르기' 칩: '자동 추천'(기본, 안 해 본 곳·덜 한 곳 위주) + 장소 칩 전부. 고른 장소는 주소(&pl=hospital)에 남는다.
 import { nButton, nPick, nIcon, esc } from '../nd.js';
 import { haptic, reducedMotion } from '../motion.js';
-import { cellStageHtml, wrongRow } from './cell-stage.js';
+import { cellStageHtml, wrongRow, jamo, jamoBtn } from './cell-stage.js';
 import { THEMES, GAMES, rememberPick, ladderOf, ROWS6, listenLessons, wrongItems, passLine, mapOf } from '../curriculum.js';
 import { pairDone } from '../learner.js';
 import { stageInfo, stageArt, autoPlace, talkPlaces } from './curr-parts.js';
@@ -68,7 +68,7 @@ function html() {
   if (st.key === 'talk') {
     mid = `<div class="nst-art is-talk">${stageArt(st.key, on, { lad, place: chosen ? place : null })}</div><div><h2 class="npl-label">소주제 고르기</h2>${nPick({ id: 'nst-place', cls: 'npl-games nst-pairs', label: '소주제 고르기', value: chosen ? chosen.id : 'auto', options: [{ value: 'auto', label: '자동 추천' }, ...talkPlaces().map((p) => ({ value: p.id, label: p.name }))] })}</div>`;
   } else if (listen && lessons.length) {
-    const opt = (v, label, on2, extra = '', dis = false) => `<button type="button" class="n-pick__opt nst-lesson" data-lesson="${v}" aria-pressed="${on2}"${dis ? ' disabled' : ''}>${extra}<span>${esc(label)}</span></button>`;
+    const opt = (v, label, on2, extra = '', dis = false) => `<button type="button" class="n-pick__opt nst-lesson" data-lesson="${v}" aria-pressed="${on2}"${dis ? ' disabled' : ''}>${extra}<span>${jamo(esc(label))}</span></button>`;
     const cur = wrong ? 'wrong' : info.mix ? 'mix' : info.lp?.id;
     mid = `<div><h2 class="npl-label">과 고르기</h2><div class="npl-games nst-pairs nst-lessons" role="group" aria-label="과 고르기">${lessons.map((l) => { const done = pairDone(l.p.id); return opt(l.p.id, l.label, cur === l.p.id, done ? `<span class="nst-lesson__ok" aria-hidden="true">${nIcon('check')}</span>` : ''); }).join('')}${lessons.length > 1 ? opt('mix', '자동 섞기', cur === 'mix') : ''}</div>${wrongRow(wrongN, cur === 'wrong')}</div>`;
   } else if (info.pairs.length) {
@@ -87,13 +87,13 @@ function html() {
   const second = `<a class="n-btn" href="#/records">기록 보기</a>`;
   return playStart({
     title: def.name, exit: st.back, h: 374, ht: 660, cls: 'npl-rankin nst-rk',
-    topSide: `<span class="npl-onlyphone n-t-body-b">${esc(pos)}</span>`,
-    under: `<p class="npl-days npl-notphone n-t-body">${esc(pos)}</p>`,
+    topSide: `<span class="nst-pos npl-onlyphone">${esc(pos)}</span>`,
+    under: `<p class="nst-pos-row npl-notphone"><span class="nst-pos">${esc(pos)}</span></p>`,
     art: stairs(lad, on, listen, map),
     parts: [
       `<h2 class="npl-first nst-title n-t-title">${esc(s.name)}</h2>`,
       mid,
-      `<div class="npl-go">${nRules(rules)}<div class="npl-acts is-lean">${go}${second}</div></div>`,
+      `<div class="npl-go">${nRules(rules)}<div class="npl-acts is-lean">${jamoBtn(go)}${second}</div></div>`,
     ],
   });
 }

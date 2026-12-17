@@ -77,10 +77,15 @@ function stairs(map, c, on) {
   }).join('')}</div>`;
 }
 
+/** 낱자모(ㅅ·ㅈ)는 글꼴에서 완성 글자의 60% 높이라 작아 보인다 — 자모 덩어리만 감싸 CSS(.n-jamo)로 키운다. s 는 이미 esc 된 글 */
+export const jamo = (s) => s.replace(/[ㄱ-ㆎ]+/g, (m) => `<span class="n-jamo">${m}</span>`);
+/** 단추 html 안 글자에도 같은 처리 */
+export const jamoBtn = (html) => html.replace(/<span>([^<]*)<\/span>/, (m, t) => `<span>${jamo(t)}</span>`);
+
 /** '틀린 것만 다시': 과 칩 아래 따로 한 줄(피그마 40:2). 틀린 문제가 없으면 아예 그리지 않는다 */
 export const wrongRow = (n, on) => (n ? `<button type="button" class="nst-wrong" data-lesson="wrong" aria-pressed="${on}" aria-label="틀린 것만 다시, ${n}문제"><span>틀린 것만 다시</span><span class="nst-wrong__n n-num" aria-hidden="true">${n}개</span></button>` : '');
 
-const chip = (v, label, on, { done = false, dis = false } = {}) => `<button type="button" class="n-pick__opt nst-lesson" data-lesson="${esc(v)}" aria-pressed="${on}"${dis ? ' disabled' : ''}>${done ? `<span class="nst-lesson__ok" aria-hidden="true">${nIcon('check')}</span>` : ''}<span>${esc(label)}</span></button>`;
+const chip = (v, label, on, { done = false, dis = false } = {}) => `<button type="button" class="n-pick__opt nst-lesson" data-lesson="${esc(v)}" aria-pressed="${on}"${dis ? ' disabled' : ''}>${done ? `<span class="nst-lesson__ok" aria-hidden="true">${nIcon('check')}</span>` : ''}<span>${jamo(esc(label))}</span></button>`;
 
 /**
  * 화면 html. st: { col, open, pick, back }. 돌려주는 값과 함께 st.on(보이는 단계)을 채운다.
@@ -138,13 +143,13 @@ export function cellStageHtml(st) {
     html: playStart({
       title: `${col.short === '구별' ? '소리 구별' : col.short === '말하기' ? '말해 보기' : col.short === '소리만' ? '소리만 듣기' : '입 모양 보기'}`,
       exit: st.back, h: 374, ht: 660, cls: 'npl-rankin nst-rk nst-cell',
-      topSide: `<span class="npl-onlyphone n-t-body-b">${esc(pos)}</span>`,
-      under: `<p class="npl-days npl-notphone n-t-body">${esc(pos)}</p>`,
+      topSide: `<span class="nst-pos npl-onlyphone">${esc(pos)}</span>`,
+      under: `<p class="nst-pos-row npl-notphone"><span class="nst-pos">${esc(pos)}</span></p>`,
       art: stairs(map, c, on),
       parts: [
         `<h2 class="npl-first nst-title n-t-title">${esc(title)}</h2>`,
         mid,
-        `<div class="npl-go">${nRules(rules)}<div class="npl-acts is-lean">${go}${second}</div></div>`,
+        `<div class="npl-go">${nRules(rules)}<div class="npl-acts is-lean">${jamoBtn(go)}${second}</div></div>`,
       ],
     }),
   };
