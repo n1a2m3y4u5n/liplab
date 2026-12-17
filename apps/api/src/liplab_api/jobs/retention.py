@@ -10,6 +10,7 @@ idempotent and bounded, so a missed day only means the next run deletes a little
 | usage events (LOG) | 13 months, then day totals without ids | ``tools.usage.prune`` when the module is present |
 | security audit log | 1 year (``audit_retention_days``) | oldest rows deleted, chain re-anchored (``audit.prune``) |
 | web deletion requests | 1 year (``deletion_request_retention_days``) | rows deleted |
+| security counters (SECLOG) | 90 days (``seclog_retention_days``) | rows deleted |
 | finished background jobs | 90 days | rows deleted |
 """
 from __future__ import annotations
@@ -29,6 +30,7 @@ from ..modules.support.models import SupportTicket
 from ..security.audit import AuditLog, AuditWriter
 from ..security.crypto import KeyProvider
 from ..security.keyring import KeyRing
+from ..security.seclog import SecurityCounter
 from .models import Job
 
 log = logging.getLogger("liplab.retention")
@@ -89,6 +91,9 @@ async def prune_expired(
 
         cutoff = now - timedelta(days=settings.deletion_request_retention_days)
         out["deletion_requests"] = (await db.execute(delete(DeletionRequest).where(DeletionRequest.created_at < cutoff))).rowcount or 0
+        out["security_counters"] = (
+            await db.execute(delete(SecurityCounter).where(SecurityCounter.hour_start < now - timedelta(days=settings.seclog_retention_days)))
+        ).rowcount or 0
         jobs_cutoff = now - timedelta(days=settings.job_retention_days)
         out["jobs"] = (
             await db.execute(delete(Job).where(Job.status.in_(("done", "failed")), Job.updated_at < jobs_cutoff))

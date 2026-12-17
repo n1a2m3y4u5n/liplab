@@ -48,9 +48,9 @@ def check_origin_if_present(request: Request, settings: Settings) -> None:
     # and a cookie a foreign origin got cannot be used by it (cookie requests still check ``allowed_origins`` only).
     app = {o.rstrip("/") for o in settings.app_origins}
     if origin is not None and origin.rstrip("/") not in allowed_origins(settings) | app:
-        raise AppError(403, "CSRF_FAILED")
+        raise AppError(403, "CSRF_FAILED", sec_kind="origin")
     if request.headers.get("sec-fetch-site") == "cross-site":
-        raise AppError(403, "CSRF_FAILED")
+        raise AppError(403, "CSRF_FAILED", sec_kind="origin")
 
 
 def check_cookie_request(request: Request, settings: Settings, csrf_secret: bytes, session_id: uuid.UUID) -> None:
