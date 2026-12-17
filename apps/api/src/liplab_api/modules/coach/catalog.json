@@ -1,0 +1,156 @@
+[
+ {
+  "id": "s1.distinguish",
+  "title": "1단계 소리 · ① 소리 구별",
+  "kind": "answers",
+  "status": "open",
+  "line": "생활 소리, 길고 짧은 소리를 하나씩 비교"
+ },
+ {
+  "id": "s1.listen-only",
+  "title": "1단계 소리 · ③ 소리만 듣기",
+  "kind": "answers",
+  "status": "open",
+  "line": "생활 소리를 섞어서 소리만 듣고 고르기"
+ },
+ {
+  "id": "s1.speak",
+  "title": "1단계 소리 · ④ 말해 보기",
+  "kind": "rounds",
+  "status": "open",
+  "line": "목소리 크기·높낮이·박자 맞추기"
+ },
+ {
+  "id": "s2.distinguish",
+  "title": "2단계 모음 · ① 소리 구별",
+  "kind": "answers",
+  "status": "open",
+  "line": "ㅏ·ㅣ처럼 모음 두 개 비교"
+ },
+ {
+  "id": "s2.lips",
+  "title": "2단계 모음 · ② 입 모양 보기",
+  "kind": "rounds",
+  "status": "open",
+  "line": "오·우, 아·어 입 모양 나란히 보기"
+ },
+ {
+  "id": "s2.listen-only",
+  "title": "2단계 모음 · ③ 소리만 듣기",
+  "kind": "answers",
+  "status": "open",
+  "line": "모음 짝을 섞어서 소리만 듣고 고르기"
+ },
+ {
+  "id": "s2.speak",
+  "title": "2단계 모음 · ④ 말해 보기",
+  "kind": "rounds",
+  "status": "open",
+  "line": "ㅏ·ㅣ·ㅜ 모음 또렷하게 내기"
+ },
+ {
+  "id": "s3.distinguish",
+  "title": "3단계 자음 · ① 소리 구별",
+  "kind": "answers",
+  "status": "open",
+  "line": "ㅅ·ㅈ처럼 비슷한 자음 비교"
+ },
+ {
+  "id": "s3.lips",
+  "title": "3단계 자음 · ② 입 모양 보기",
+  "kind": "rounds",
+  "status": "open",
+  "line": "바·마, 사·자 입 모양 나란히 보기"
+ },
+ {
+  "id": "s3.listen-only",
+  "title": "3단계 자음 · ③ 소리만 듣기",
+  "kind": "answers",
+  "status": "open",
+  "line": "자음 짝을 섞어서 소리만 듣고 고르기"
+ },
+ {
+  "id": "s3.speak",
+  "title": "3단계 자음 · ④ 말해 보기",
+  "kind": "answers",
+  "status": "soon",
+  "line": ""
+ },
+ {
+  "id": "s4.distinguish",
+  "title": "4단계 낱말 · ① 소리 구별",
+  "kind": "answers",
+  "status": "open",
+  "line": "손·산·선, 가격·시간 같은 낱말 비교"
+ },
+ {
+  "id": "s4.lips",
+  "title": "4단계 낱말 · ② 입 모양 보기",
+  "kind": "answers",
+  "status": "open",
+  "line": "소리 없이 입만 보고 낱말 고르기"
+ },
+ {
+  "id": "s4.listen-only",
+  "title": "4단계 낱말 · ③ 소리만 듣기",
+  "kind": "answers",
+  "status": "open",
+  "line": "낱말을 섞어서 소리만 듣고 고르기"
+ },
+ {
+  "id": "s4.speak",
+  "title": "4단계 낱말 · ④ 말해 보기",
+  "kind": "answers",
+  "status": "soon",
+  "line": ""
+ },
+ {
+  "id": "s5.distinguish",
+  "title": "5단계 문장 · ① 소리 구별",
+  "kind": "answers",
+  "status": "open",
+  "line": "짧은 문장·질문 두 개 비교"
+ },
+ {
+  "id": "s5.lips",
+  "title": "5단계 문장 · ② 입 모양 보기",
+  "kind": "answers",
+  "status": "open",
+  "line": "입 모양으로 짧은 문장 읽기"
+ },
+ {
+  "id": "s5.listen-only",
+  "title": "5단계 문장 · ③ 소리만 듣기",
+  "kind": "answers",
+  "status": "open",
+  "line": "문장을 섞어서 소리만 듣고 고르기"
+ },
+ {
+  "id": "s5.speak",
+  "title": "5단계 문장 · ④ 말해 보기",
+  "kind": "rounds",
+  "status": "open",
+  "line": "문장 읽고 높낮이 선 보기"
+ },
+ {
+  "id": "s6.distinguish",
+  "title": "6단계 대화 · ① 소리 구별",
+  "kind": "answers",
+  "status": "open",
+  "line": "소음 속·전화 음질로 비교"
+ },
+ {
+  "id": "s6.listen-only",
+  "title": "6단계 대화 · ③ 소리만 듣기",
+  "kind": "rounds",
+  "status": "open",
+  "line": "장소 대화를 듣고 주고받기"
+ },
+ {
+  "id": "s6.speak",
+  "title": "6단계 대화 · ④ 말해 보기",
+  "kind": "rounds",
+  "status": "open",
+  "line": "내 상황 대화에서 내 차례 말하기"
+ }
+]

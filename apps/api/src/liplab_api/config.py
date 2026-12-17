@@ -81,6 +81,10 @@ DEFAULT_RATE_RULES: dict[str, RateRule] = {
     "gen.day": RateRule(burst=30, per_sec=30 / 86400),
     "gen.minute.exhibit": RateRule(burst=20, per_sec=20 / 60),
     "gen.day.exhibit": RateRule(burst=500, per_sec=500 / 86400),
+    # AI 코치(modules/coach): 계정당 분당 6번·하루 30번, IP당 하루 150번(기관 와이파이는 계정 수만큼 늘어남). 넘으면 200 + 정중한 안내.
+    "coach.minute": RateRule(burst=6, per_sec=6 / 60),
+    "coach.day": RateRule(burst=30, per_sec=30 / 86400),
+    "coach.ip.day": RateRule(burst=150, per_sec=150 / 86400),
     # 전시 모드 자동 데모 로그인(POST /auth/demo): IP당 분당 10회
     "auth.demo": RateRule(burst=10, per_sec=10 / 60),
     # 앱 토큰: 로그인·교환은 IP당, 새로고침은 IP당 넉넉히(앱을 켤 때마다 한 번)
@@ -114,6 +118,7 @@ DEFAULT_IP_SHARES: dict[str, RateRule] = {
     "speaking.score.ip": RateRule(burst=10, per_sec=1 / 6),
     "gen.ip": RateRule(burst=3, per_sec=3 / 60),
     "gen.ip.day": RateRule(burst=30, per_sec=30 / 86400),
+    "coach.ip.day": RateRule(burst=30, per_sec=30 / 86400),
     "auth.login": RateRule(burst=2, per_sec=1 / 30),
     "auth.token": RateRule(burst=2, per_sec=1 / 30),
     "auth.refresh": RateRule(burst=3, per_sec=1 / 20),
@@ -227,6 +232,13 @@ class Settings(BaseSettings):
     gen_fallback_model: str = "claude-haiku-5-5"
     gen_timeout_s: float = 20.0  # 대체 모델 시도까지 합친 전체 한도
     gen_cache_ttl_s: int = 24 * 3600
+
+    # AI 코치(modules/coach). 비용 우선: 가장 싼 최신 Haiku, 생각 깊이 low. 같은 ANTHROPIC_API_KEY 를 쓴다(없으면 규칙 추천으로 대체).
+    coach_model: str = "claude-haiku-5-5"
+    coach_effort: str = "low"
+    coach_max_tokens: int = 1500
+    coach_timeout_s: float = 15.0  # 다시 묻기까지 합친 전체 한도
+    coach_concurrency: int = 4  # 전체 동시 호출 상한(넘으면 '잠시 뒤에')
 
     # 앱(Capacitor) 로그인: 짧은 접근 토큰 + 돌려 쓰는 새로고침 토큰. 웹은 쿠키 그대로.
     access_token_ttl_s: int = 15 * 60
